@@ -1,0 +1,112 @@
+!                    *******************
+                     SUBROUTINE FILTER_H
+!                    *******************
+!
+     &(VEC,T1,MESH,MSK,MASKEL,N,FLODEL,YAFLODEL,DT,W1,UNSV2D)
+!
+!***********************************************************************
+! TELEMAC2D   V6P0                                   21/08/2010
+!***********************************************************************
+!
+!brief    SMOOTHES NEGATIVE DEPTHS AND COMPUTES CORRESPONDING
+!+                FLUXES IN THE EQUATION OF CONTINUITY.
+!
+!history  J-M HERVOUET (LNHE)
+!+        20/05/2008
+!+        V5P9
+!+
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| DT             |---|
+!| FLODEL         |---|
+!| MSK,MASKEL     |-->| LOGIQUE ET TABLEAU POUR LE MASQUAGE
+!| N              |-->| NOMBRE DE FOIS OU ON FAIT L'OPERATION.
+!| T1             |-->| TABLEAU DE TRAVAIL.
+!| UNSV2D         |---|
+!| VEC            |<->| VECTEUR A FILTRER
+!| W1             |---|
+!| YAFLODEL       |---|
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+!
+      IMPLICIT NONE
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN)           :: N
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      LOGICAL, INTENT(IN)           :: MSK,YAFLODEL
+      TYPE(BIEF_MESH), INTENT(INOUT):: MESH
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: VEC,T1,FLODEL,W1
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,UNSV2D
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I,NELEM
+!
+!-----------------------------------------------------------------------
+!
+      IF(YAFLODEL) CALL OV('X=C     ',W1%R,W1%R,W1%R,0.D0,3*MESH%NELMAX)
+!
+      DO 10 I=1,N
+!
+!-----------------------------------------------------------------------
+!
+!     COMPUTES FLUXES DUE TO SMOOTHING (SEE RELEASE NOTES 5.9)
+!
+      IF(YAFLODEL) THEN
+        NELEM=MESH%NELEM
+        CALL SMOOTHING_FLUX(-1.D0/DT,VEC,VEC%R,MESH%SURFAC%R,
+     &                      MESH%IKLE%I(      1  :  NELEM),
+     &                      MESH%IKLE%I(NELEM+1  :2*NELEM),
+     &                      MESH%IKLE%I(2*NELEM+1:3*NELEM),
+     &                      NELEM,MESH%NELMAX,W1%R)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     COMPUTES THE MATRIX/VETOR PRODUCT OF MASS X VEC
+!
+      CALL VECTOR(T1 ,'=','MASVEC          ',VEC%ELM,
+     &            1.D0,VEC,VEC,VEC,VEC,VEC,VEC,MESH,MSK,MASKEL)
+      IF(NCSIZE.GT.1) CALL PARCOM(T1,2,MESH)
+!
+!-----------------------------------------------------------------------
+!
+!     DIVIDES BY THE MASS OF THE BASES: F = M * F / (ASSEMBLED M)
+!
+      CALL OS('X=YZ    ',X=VEC,Y=T1,Z=UNSV2D)
+!
+!-----------------------------------------------------------------------
+!
+10    CONTINUE
+!
+!     TAKES FLUXES DUE TO THE SMOOTHING OF NEGATIVE DEPTHS INTO ACCOUNT
+!
+      IF(YAFLODEL) THEN
+!
+        CALL FLUX_EF_VF(FLODEL%R,W1%R,MESH%NSEG,MESH%NELEM,
+     &                  MESH%ELTSEG%I,MESH%ORISEG%I,
+     &                  MESH%IKLE%I,.TRUE.,0)
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END

@@ -1,0 +1,352 @@
+!                    *****************
+                     SUBROUTINE MT12AA
+!                    *****************
+!
+     &(  A11 , A12 , A13 ,
+     &   A21 , A22 , A23 ,
+     &   A31 , A32 , A33 ,
+     &   XMUL,SF,SU,SV,F,U,V,
+     &   XEL,YEL,SURFAC,
+     &   IKLE1,IKLE2,IKLE3,
+     &   NELEM,NELMAX,ICOORD)
+!
+!***********************************************************************
+! BIEF   V6P0                                   21/08/2010
+!***********************************************************************
+!
+!brief    COMPUTES THE COEFFICIENTS OF THE FOLLOWING MATRIX:
+!code
+!+  EXAMPLE WITH ICOORD=1
+!+
+!+                  /                -->  --->
+!+  A(I,J) = XMUL  /   PSIJ GRAD(F)   U .GRAD(PSII) D(OMEGA)
+!+                /OMEGA
+!+                                 -->
+!+                      F VECTOR    U  VECTOR WITH COMPONENTS U,V,W
+!+
+!+
+!+  BEWARE THE MINUS SIGN !!
+!+
+!+  PSI1: LINEAR
+!+  PSI2: LINEAR
+!+
+!+  IT WOULD BE A DERIVATIVE WRT Y WITH ICOORD=2
+!+  IT WOULD BE A DERIVATIVE WRT Z WITH ICOORD=3
+!
+!warning  THE JACOBIAN MUST BE POSITIVE
+!
+!history  J-M HERVOUET (LNH)    ; C MOULIN (LNH)
+!+        09/12/94
+!+        V5P1
+!+
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| A11,A12        |<--| ELEMENTS DE LA MATRICE
+!| A13            |---|
+!| A21            |---|
+!| A22            |---|
+!| A23            |---|
+!| A31            |---|
+!| A32            |---|
+!| A33            |---|
+!| ICOORD         |-->| 1: DERIVEE SUIVANT X, 2:SUIVANT Y
+!| IKLE1          |-->| PASSAGE DE LA NUMEROTATION LOCALE A GLOBALE
+!| IKLE2          |---|
+!| IKLE3          |---|
+!| NELEM          |-->| NOMBRE D'ELEMENTS DU MAILLAGE
+!| NELMAX         |-->| NOMBRE MAXIMUM D'ELEMENTS DU MAILLAGE
+!|                |   | (CAS D'UN MAILLAGE ADAPTATIF)
+!| SURFAC         |-->| SURFACE DES TRIANGLES.
+!| XMUL           |-->| FACTEUR MULTIPLICATIF
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF, EX_MT12AA => MT12AA
+!
+      IMPLICIT NONE
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NELEM,NELMAX,ICOORD
+      INTEGER, INTENT(IN) :: IKLE1(NELMAX),IKLE2(NELMAX),IKLE3(NELMAX)
+!
+      DOUBLE PRECISION, INTENT(INOUT) :: A11(*),A12(*),A13(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: A21(*),A22(*),A23(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: A31(*),A32(*),A33(*)
+!
+      DOUBLE PRECISION, INTENT(IN) :: XMUL
+      DOUBLE PRECISION, INTENT(IN) :: F(*),U(*),V(*)
+!
+!     STRUCTURES OF F, U, V
+      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SU,SV
+!
+      DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,3),YEL(NELMAX,3)
+      DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELMAX)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER IELEM,IELMF,IELMU,IELMV
+      DOUBLE PRECISION XSUR12,XSUR48,X2,X3,Y2,Y3,F1,F2,F3,DEN
+      DOUBLE PRECISION U1,U2,U3,V1,V2,V3,U123,V123
+!
+!-----------------------------------------------------------------------
+!
+      XSUR12 = XMUL/12.D0
+      XSUR48 = XMUL/48.D0
+!
+!-----------------------------------------------------------------------
+!
+      IELMF=SF%ELM
+      IELMU=SU%ELM
+      IELMV=SV%ELM
+!
+!  CASE WHERE F IS OF TYPE P1 AND U P0
+!
+      IF(IELMF.EQ.11.AND.IELMU.EQ.10.AND.IELMV.EQ.10) THEN
+!
+!================================
+!  DERIVATIVE WRT X  =
+!================================
+!
+      IF(ICOORD.EQ.1) THEN
+!
+!   LOOP ON THE ELEMENTS
+!
+      DO 1 IELEM = 1 , NELEM
+!
+!   INITIALISES THE GEOMETRICAL VARIABLES
+!
+      X2 = XEL(IELEM,2)
+      X3 = XEL(IELEM,3)
+      Y2 = YEL(IELEM,2)
+      Y3 = YEL(IELEM,3)
+!
+      F1  =  F(IKLE1(IELEM))
+      F2  =  F(IKLE2(IELEM)) - F1
+      F3  =  F(IKLE3(IELEM)) - F1
+!
+      DEN = (F3*Y2 - F2*Y3) * XSUR12 / SURFAC(IELEM)
+!
+!   EXTRADIAGONAL TERMS
+!
+      A23(IELEM) = (  X3 *V(IELEM) -  Y3    *U(IELEM) )*DEN
+      A31(IELEM) =-(  X2 *V(IELEM) -     Y2 *U(IELEM) )*DEN
+!
+      A12(IELEM) = - A23(IELEM) - A31(IELEM)
+      A13(IELEM) =   A12(IELEM)
+      A21(IELEM) =   A23(IELEM)
+      A32(IELEM) =   A31(IELEM)
+!
+! DIAGONAL TERMS (THE SUM OF EACH COLUMN IS 0)
+!
+      A11(IELEM) = - A21(IELEM) - A31(IELEM)
+      A22(IELEM) = - A12(IELEM) - A32(IELEM)
+      A33(IELEM) = - A13(IELEM) - A23(IELEM)
+!
+1     CONTINUE
+!
+      ELSEIF(ICOORD.EQ.2) THEN
+!
+!================================
+!  DERIVATIVE WRT Y  =
+!================================
+!
+      DO 2 IELEM = 1 , NELEM
+!
+!   INITIALISES THE GEOMETRICAL VARIABLES
+!
+      X2  =  XEL(IELEM,2)
+      X3  =  XEL(IELEM,3)
+      Y2  =  YEL(IELEM,2)
+      Y3  =  YEL(IELEM,3)
+!
+      F1  =  F(IKLE1(IELEM))
+      F2  =  F(IKLE2(IELEM)) - F1
+      F3  =  F(IKLE3(IELEM)) - F1
+!
+      DEN = (F3*X2 - F2*X3) * XSUR12 / SURFAC(IELEM)
+!
+!   EXTRADIAGONAL TERMS
+!
+      A23(IELEM) = -( X3*V(IELEM) - Y3*U(IELEM) ) * DEN
+      A31(IELEM) =  ( X2*V(IELEM) - Y2*U(IELEM) ) * DEN
+!
+      A12(IELEM) = - A23(IELEM) - A31(IELEM)
+      A13(IELEM) =   A12(IELEM)
+      A21(IELEM) =   A23(IELEM)
+      A32(IELEM) =   A31(IELEM)
+!
+! DIAGONAL TERMS (THE SUM OF EACH COLUMN IS 0)
+!
+      A11(IELEM) = - A21(IELEM) - A31(IELEM)
+      A22(IELEM) = - A12(IELEM) - A32(IELEM)
+      A33(IELEM) = - A13(IELEM) - A23(IELEM)
+!
+2     CONTINUE
+!
+        ELSE
+!
+          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
+          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+200       FORMAT(1X,'MT12AA (BIEF) : COMPOSANTE IMPOSSIBLE ',
+     &              1I6,' VERIFIER ICOORD')
+201       FORMAT(1X,'MT12AA (BIEF) : IMPOSSIBLE COMPONENT ',
+     &              1I6,' CHECK ICOORD')
+          CALL PLANTE(0)
+          STOP
+!
+        ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      ELSEIF(IELMF.EQ.11.AND.IELMU.EQ.11) THEN
+!
+!================================
+!  DERIVATIVE WRT X  =
+!================================
+!
+      IF(ICOORD.EQ.1) THEN
+!
+!   LOOP ON THE ELEMENTS
+!
+      DO 3 IELEM = 1 , NELEM
+!
+!   INITIALISES THE GEOMETRICAL VARIABLES
+!
+      X2 = XEL(IELEM,2)
+      X3 = XEL(IELEM,3)
+      Y2 = YEL(IELEM,2)
+      Y3 = YEL(IELEM,3)
+!
+      F1  =  F(IKLE1(IELEM))
+      F2  =  F(IKLE2(IELEM)) - F1
+      F3  =  F(IKLE3(IELEM)) - F1
+!
+      U1  =  U(IKLE1(IELEM))
+      U2  =  U(IKLE2(IELEM))
+      U3  =  U(IKLE3(IELEM))
+!
+      V1  =  V(IKLE1(IELEM))
+      V2  =  V(IKLE2(IELEM))
+      V3  =  V(IKLE3(IELEM))
+!
+      U123 = U1 + U2 + U3
+      V123 = V1 + V2 + V3
+!
+      DEN = (F3*Y2 - F2*Y3) * XSUR48 / SURFAC(IELEM)
+!
+!   EXTRADIAGONAL TERMS
+!
+      A12(IELEM) = ( (X2-X3)*(V123+V2) + (Y3-Y2)*(U123+U2) )*DEN
+!
+      A13(IELEM) = ( (X2-X3)*(V123+V3) + (Y3-Y2)*(U123+U3) )*DEN
+!
+      A23(IELEM) = ( X3*(V123+V3) - Y3*(U123+U3) )*DEN
+!
+      A21(IELEM) = ( X3*(V123+V1) - Y3*(U123+U1) )*DEN
+!
+      A31(IELEM) =-( X2*(V123+V1) - Y2*(U123+U1) )*DEN
+!
+      A32(IELEM) =-( X2*(V123+V2) - Y2*(U123+U2) )*DEN
+!
+! DIAGONAL TERMS (THE SUM OF EACH COLUMN IS 0)
+!
+      A11(IELEM) = - A21(IELEM) - A31(IELEM)
+      A22(IELEM) = - A12(IELEM) - A32(IELEM)
+      A33(IELEM) = - A13(IELEM) - A23(IELEM)
+!
+3     CONTINUE
+!
+      ELSEIF(ICOORD.EQ.2) THEN
+!
+!================================
+!  DERIVATIVE WRT Y  =
+!================================
+!
+      DO 4 IELEM = 1 , NELEM
+!
+!   INITIALISES THE GEOMETRICAL VARIABLES
+!
+      X2  =  XEL(IELEM,2)
+      X3  =  XEL(IELEM,3)
+      Y2  =  YEL(IELEM,2)
+      Y3  =  YEL(IELEM,3)
+!
+      F1  =  F(IKLE1(IELEM))
+      F2  =  F(IKLE2(IELEM)) - F1
+      F3  =  F(IKLE3(IELEM)) - F1
+!
+      U1  =  U(IKLE1(IELEM))
+      U2  =  U(IKLE2(IELEM))
+      U3  =  U(IKLE3(IELEM))
+!
+      V1  =  V(IKLE1(IELEM))
+      V2  =  V(IKLE2(IELEM))
+      V3  =  V(IKLE3(IELEM))
+!
+      U123 = U1 + U2 + U3
+      V123 = V1 + V2 + V3
+!
+      DEN = (F3*X2 - F2*X3) * XSUR48 / SURFAC(IELEM)
+!
+!   EXTRADIAGONAL TERMS
+!
+      A12(IELEM) =-( (X2-X3)*(V123+V2) + (Y3-Y2)*(U123+U2) )*DEN
+!
+      A13(IELEM) =-( (X2-X3)*(V123+V3) + (Y3-Y2)*(U123+U3) )*DEN
+!
+      A23(IELEM) =-( X3*(V123+V3) - Y3*(U123+U3) )*DEN
+!
+      A21(IELEM) =-( X3*(V123+V1) - Y3*(U123+U1) )*DEN
+!
+      A31(IELEM) = ( X2*(V123+V1) - Y2*(U123+U1) )*DEN
+!
+      A32(IELEM) = ( X2*(V123+V2) - Y2*(U123+U2) )*DEN
+!
+! DIAGONAL TERMS (THE SUM OF EACH COLUMN IS 0)
+!
+      A11(IELEM) = - A21(IELEM) - A31(IELEM)
+      A22(IELEM) = - A12(IELEM) - A32(IELEM)
+      A33(IELEM) = - A13(IELEM) - A23(IELEM)
+!
+4     CONTINUE
+!
+        ELSE
+          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
+          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+          CALL PLANTE(0)
+          STOP
+        ENDIF
+!
+!     OTHER TYPES OF F FUNCTIONS
+!
+!-----------------------------------------------------------------------
+!
+      ELSE
+       IF (LNG.EQ.1) WRITE(LU,100) IELMF,IELMU
+       IF (LNG.EQ.2) WRITE(LU,101) IELMF,IELMU
+100    FORMAT(1X,'MT12AA (BIEF) :',/,
+     &        1X,'COMBINAISON DE F ET U: ',1I6,2X,1I6,' NON PREVUE')
+101    FORMAT(1X,'MT12AA (BIEF) :',/,
+     &        1X,'COMBINATION OF F AND U: ',1I6,2X,1I6,' NOT AVAILABLE')
+       CALL PLANTE(0)
+       STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END
