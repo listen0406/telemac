@@ -1,7 +1,3 @@
-
-
-
-
 #------------------------------makefile.wnt----------------------------
 #     Système TELEMAC Version 6.0     PLG / INGEROP
 #
@@ -20,12 +16,12 @@
 #----- Paramétrage Telemac
 #
 NOM_GENERIQUE = sisyphe
-VERSION	  = V6P0
-V_BIEF 	  = V6P0
-V_DAMOCLES    = V6P0
-V_PARAVOID    = V6P0
-V_PARALLEL    = V6P0
-V_SPECIAL     = V6P0
+VERSION	  = V6P1
+V_BIEF 	  = V6P1
+V_DAMOCLES    = V6P1
+V_PARAVOID    = V6P1
+V_PARALLEL    = V6P1
+V_SPECIAL     = V6P1
 
 #--- Definitions pour SYSTEME TELEMAC
 !include <$(SYSTELCFG)\cfgmak.mak>
@@ -74,10 +70,6 @@ LKLIB         = $(PROJECT)\bief\bief_$(V_BIEF)\$(DIRLIB)\bief$(MODE)$(V_BIEF).li
                 $(PROJECT)\special\special_$(V_SPECIAL)\$(DIRLIB)\special$(MODE)$(V_SPECIAL).lib \
                 $(LK_LIB_SPECIAL) $(LIBMUMPSPAR)
 #
-
-
-
-
 LKLIBPARA     = $(PROJECT)\bief\bief_$(V_BIEF)\$(DIRLIB)\bief$(MODE)$(V_BIEF).lib \
                 $(PROJECT)\damocles\damo_$(V_DAMOCLES)\$(DIRLIB)\damo$(MODE)$(V_DAMOCLES).lib \
                 $(PROJECT)\parallel\parallel_$(V_PARALLEL)\$(DIRLIB)\parallel$(MODE)$(V_PARALLEL).lib \
@@ -100,7 +92,7 @@ bedload_main.f             qsform.f\
 sis_arret.f                bedload_meyer.f            rescue_sisyphe.f\
 bedload_bailard.f          diricl.f     ride.f\
 bedload_bijker.f           entete_sisyphe.f\
-bedload_nerbed_vf.f        suspension_bilan.f\
+bedload_nerbed_vf.f                     suspension_bilan.f\
 bedload_calcdw.f           suspension_computation.f  \
 bedload_dibwat.f           init_avai.f                suspension_dispersion.f \
 bedload_diffin.f           bedload_solidischarge.f    init_compo.f\
@@ -110,10 +102,10 @@ bedload_direction.f        bedload_solvs_fe.f         init_constant.f\
 suspension_depot.f\
 bedload_solvs_vf.f         integ.f                    suspension_conv.f\
 bedload_effpnt.f           bedload_soulsby.f          suspension_bijker.f\
-suspension_fredsoe.f\
+suspension_fredsoe.f       suspension_vanrijn.f\
 bedload_einst.f            flusec_sisyphe.f           fluxpr_sisyphe.f\
 bedload_engel.f            bedload_vanrijn.f          suspension_listing.f\
-bedload_engel_old.f        bedload_seccurrent.f       bilan_sisyphe.f\
+bedload_engel_cc.f        bedload_seccurrent.f       bilan_sisyphe.f\
 suspension_main.f\
 bedload_evol.f             calcuw.f                   lecdon_sisyphe.f   \
 bedload_formula.f          leclis.f                   suspension_rouse.f\
@@ -128,7 +120,7 @@ dredgesim_interface.f\
 bedload_interact.f         conlit.f                   point_sisyphe.f  \
 corstr_sisyphe.f           predes.f                         maxslope.f \
 init_transport.f           init_mixte.f               init_zero.f\
-init_sediment.f\
+init_sediment.f            ks_sisyphe.f\
 sisyphe.f                 read_sections_sisyphe.f rescue_sisyphe_notperma.f   tassement.f
 
 #
@@ -195,15 +187,15 @@ parallel: $(LIBRARY) $(EXEDEFPARA)
 libdebug:
 	@echo  -
 	@echo ---------------------Cree/Installe la librairie DEBUG de $(NOM_GENERIQUE) dans $(DEST).
-	nmake /f makefile.wnt "FCO=$(FC_OPT_DEBUG)"  "MODE=d"
-	nmake /f makefile.wnt install  "MODE=d"
+	nmake /f makefile.gfo "FCO=$(FC_OPT_DEBUG)"  "MODE=d"
+	nmake /f makefile.gfo install  "MODE=d"
 
 #--- Librairie en PROFILE
 libprofile:
 	@echo  -
 	@echo ---------------------Cree/Installe la librairie PROFILE de $(NOM_GENERIQUE) dans $(DEST).
-	nmake /f makefile.wnt "FCO=$(FC_OPT_PROFILE)"  "MODE=p"
-	nmake /f makefile.wnt install  "MODE=p"
+	nmake /f makefile.gfo "FCO=$(FC_OPT_PROFILE)"  "MODE=p"
+	nmake /f makefile.gfo install  "MODE=p"
 
 #------- Modules
 #
@@ -237,7 +229,3 @@ interface_sisyphe_suspension.o:
     if EXIST $(DEST)\interface_sisyphe_suspension.mod del /f $(DEST)\interface_sisyphe_suspension.mod
 	  if NOT EXIST $(DEST)\NUL mkdir $(DEST)
     move interface_sisyphe_suspension.mod $(DIRINC)
-
-
-
-
