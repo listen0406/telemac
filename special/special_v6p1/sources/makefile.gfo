@@ -15,8 +15,8 @@
 #
 #--- Definitions pour SYSTEME TELEMAC
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION       = V6P0
-V_BIEF        = v6p0
+VERSION       = V6P1
+V_BIEF        = v6p1
 
 
 DIRINC    = $(PROJECT)\special\special_$(VERSION)\$(DIRLIB)
@@ -44,7 +44,7 @@ DEST          = $(PROJECT)\special\special_$(VERSION)\$(DIRLIB)
 #------- Sources Fortran
 
 SRCS= \
-gracestop.f     plante.f
+gracestop.f     special_plante.f
 #
 #------- Objets
 #
@@ -82,15 +82,15 @@ install: $(LIBRARY)
 libdebug:
 	@echo  -
 	@echo ---------------------Cree/Installe la librairie DEBUG de $(NOM_GENERIQUE) dans $(DEST).
-	nmake /f makefile.wnt "FCO=$(FC_OPT_DEBUG)"  "MODE=d"
-	nmake /f makefile.wnt install  "MODE=d"
+	nmake /f makefile.gfo "FCO=$(FC_OPT_DEBUG)"  "MODE=d"
+	nmake /f makefile.gfo install  "MODE=d"
 
 #--- Librairie en PROFILE
 libprofile:
 	@echo  -
 	@echo ---------------------Cree/Installe la librairie PROFILE de $(NOM_GENERIQUE) dans $(DEST).
-	nmake /f makefile.wnt "FCO=$(FC_OPT_PROFILE)"  "MODE=p"
-	nmake /f makefile.wnt install  "MODE=p"
+	nmake /f makefile.gfo "FCO=$(FC_OPT_PROFILE)"  "MODE=p"
+	nmake /f makefile.gfo install  "MODE=p"
 
 #--- Modules
 #
