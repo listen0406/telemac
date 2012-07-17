@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   28/10/2010
+! TELEMAC2D   V6P2                                   28/10/2010
 !***********************************************************************
 !
 !brief    FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
@@ -22,6 +22,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_TELEMAC2D
       USE TPXO
 !
       IMPLICIT NONE
@@ -42,7 +43,11 @@
 !     PARAMETERS FOR TIDAL BOUNDARY CONDITIONS
 !
 !     CTIDEV: COEFFICIENT TO CALIBRATE THE VELOCITIES, DEFAULT = SQRT(CTIDE)
-      IF(CTIDEV.EQ.-999.D0) CTIDEV = SQRT(CTIDE)
+!     ACCORDING TO DV, IF A CORRECTION COEFFICIENT CTIDE IS APPLIED
+!     FOR WATER DEPTHS, ANOTHER ONE MUST BE APPLIED FOR VELOCITIES
+!     = SQRT(CTIDE)
+!
+      IF(CTIDEV.EQ.999999.D0) CTIDEV = SQRT(CTIDE)
 !
 !     TIDALBCGEN: LOGICAL FOR GENERATION OF TIDAL BOUNDARY CONDITIONS OR NOT
 !                 CURRENTLY WORKS ONLY FOR SCALAR COMPUTATIONS
@@ -69,10 +74,12 @@
 !             OR AUTOMATICALLY CHOSEN, IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
 !             IN SUBROUTINE BORD_TIDE
 !             DEFAULT = 0 (AUTOMATICALLY CHOSEN)
+!             FOR JMJ DATA BASE ONLY AT THE MOMENT
 !
       ICALHW = 0
 !
 !     OPTIONAL SHIFT OF COORDINATES
+!     FOR JMJ DATA BASE ONLY AT THE MOMENT
 !
       XSHIFT = 0.D0
       YSHIFT = 0.D0
@@ -111,12 +118,10 @@
      &                      NPOIN,NPTFR,AT,NCOTE,NVITES,
      &                      NUMLIQ%I,KENT,KENTU,MESH,
      &                      T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
-     &                      CTIDE,MSL,
-     &                      CTIDEV,NODALCORR,T2D_FILES(T2DFO1)%LU,
+     &                      CTIDE,MSL,CTIDEV,NODALCORR,
      &                      BOUNDARY_COLOUR,
      &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHW,
-     &                      MARDAT,MARTIM,
-     &                      T2D_FILES,T2DBB1,T2DBB2,
+     &                      MARDAT,MARTIM,T2D_FILES,T2DBB1,T2DBB2,
      &                      X,Y,GEOSYST,NUMZONE,LAMBD0,PHI0,INTMICON)
       ENDIF
 !
