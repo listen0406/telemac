@@ -7,7 +7,7 @@
 
 
 /---------------------------------------------------------------------
-/ FILES NAME
+/ FILE INPUTS - OUTPUTS
 /---------------------------------------------------------------------
 
 
@@ -33,7 +33,7 @@ TITLE ='REFLECTION ON AN ELLIPTICAL OBSTACLE'
 / LISTING
 /---------------------------------------------------------------------
 
-WAVE HEIGHTS SMOOTHING          = NON
+WAVE HEIGHTS SMOOTHING          = NO
 
 VARIABLES FOR GRAPHIC PRINTOUTS ='HS,PHAS,ZF,INC,QB,C'
 
@@ -41,9 +41,9 @@ VARIABLES FOR GRAPHIC PRINTOUTS ='HS,PHAS,ZF,INC,QB,C'
 / INITIAL CONDITIONS
 /---------------------------------------------------------------------
 
-INITIAL CONDITIONS ='CONSTANT ELEVATION'
+INITIAL CONDITIONS   ='CONSTANT ELEVATION'
 
-INITIAL WATER LEVEL         =0.4957
+INITIAL WATER LEVEL  =0.4957
 
 
 /--------------------------------------------------------------------/
@@ -63,7 +63,7 @@ SOLVER =8
 / PHYSICAL PARAMETERS
 /---------------------------------------------------------------------
 
-BREAKING =NON
+BREAKING = NO
 
 RAPIDLY VARYING TOPOGRAPHY = 3
 
