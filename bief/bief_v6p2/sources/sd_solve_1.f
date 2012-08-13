@@ -173,9 +173,10 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !history  J-M HERVOUET (LNHE)
-!+        08/06/2012
+!+        10/08/2012
 !+        V6P2
-!+   Dimensions changed in declarations and allocation.
+!+   Dimensions changed in declarations and allocation. Size of ISP
+!+   doubled in non symmetric cases.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DA             |-->| MATRIX DIAGONAL COEFFICIENTS
@@ -350,13 +351,28 @@
         SIZE_ACTRI=    NPBLK
       ENDIF
 !
-      IF(SIZE_ISP.EQ.0) THEN
-        ALLOCATE(ISP(NSP))
-        SIZE_ISP=    NSP
-      ELSEIF(        NSP.GT.SIZE_ISP) THEN
-        DEALLOCATE(ISP)
-        ALLOCATE(ISP(NSP))
-        SIZE_ISP=    NSP
+      IF(TYPEXT.EQ.'S') THEN
+!
+        IF(SIZE_ISP.EQ.0) THEN
+          ALLOCATE(ISP(NSP))
+          SIZE_ISP=    NSP
+        ELSEIF(        NSP.GT.SIZE_ISP) THEN
+          DEALLOCATE(ISP)
+          ALLOCATE(ISP(NSP))
+          SIZE_ISP=    NSP
+        ENDIF
+!
+      ELSE
+!
+        IF(SIZE_ISP.EQ.0) THEN
+          ALLOCATE(ISP(2*NSP))
+          SIZE_ISP=    2*NSP
+        ELSEIF(      2*NSP.GT.SIZE_ISP) THEN
+          DEALLOCATE(ISP)
+          ALLOCATE(ISP(2*NSP))
+          SIZE_ISP=    2*NSP
+        ENDIF
+!
       ENDIF
 !
       IF(SIZE_RSP.EQ.0) THEN
@@ -375,14 +391,17 @@
       CALL SD_STRSSD(NPBLK,NSEGBLK,GLOSEG(1,1),GLOSEG(1,2),
      &               IN,IP,ISEGIP,IW1)     
 !
-      IF(TYPEXT.EQ.'S') THEN
-        CALL SD_FABCAD(NPBLK,NSEGBLK,IN,IP,ISEGIP,
-     &                 INDTRI,IW1,INX,IPX,ACTRI,XA,XA,DA,AC)
+!     JMH 10/08/2012: IN ALL CASES THE FULL SYSTEM IS BUILT, SO WHAT ??
+!
+!     IF(TYPEXT.EQ.'S') THEN
+!       CALL SD_FABCAD(NPBLK,NSEGBLK,IN,IP,ISEGIP,
+!    &                 INDTRI,IW1,INX,IPX,ACTRI,XA,XA,DA,AC)
 !                             ISTRI
-      ELSE
+!     ELSE
         CALL SD_FABCAD(NPBLK,NSEGBLK,IN,IP,ISEGIP,
      &                 INDTRI,IW1,INX,IPX,ACTRI,XA,XA(NSEGBLK+1),DA,AC)
-      ENDIF
+!     ENDIF
+!
 !
 !     4. MINIMUM DEGREE PERMUTATION (YSMP PACKAGE)
 !     =======================================================================
@@ -418,6 +437,7 @@
       ENDIF
 !
       IF(TYPEXT.EQ.'S') THEN
+!
       IF(FLAG.NE.0) THEN
         IERR=FLAG-8*NPBLK
         IF(IERR.GT.0) THEN
@@ -440,6 +460,7 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!
       ELSE
 !
 !---> COMMENTS THE ERROR: FLAG_SD_NDRV:
@@ -456,29 +477,30 @@
 !            8N+K   ZERO PIVOT  --  ROW = K
 !           10N+1   INSUFFICIENT STORAGE IN NDRV
 !           11N+1   ILLEGAL PATH SPECIFICATION (INDIC)
-      IF(FLAG.NE.0) THEN
-        IERR=INT(FLAG/NPBLK)
-        IF(IERR.EQ.3.OR.IERR.EQ.5.OR.IERR.EQ.8) THEN
-          IERRK=FLAG-IERR*NPBLK
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MATRICE AVEC PIVOT NUL A LA LIGNE'
-            WRITE(LU,*) IERRK
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'MATRIX WITH ZERO PIVOT AT ROW'
-            WRITE(LU,*) IERRK
-          ENDIF
-        ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AUGMENTER LE FACTEUR MEMOIRE (MEMFACTOR)',
-     &                  ' DANS LE SOUS-PROGRAMME SD_SOLVE_1'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'INCREASE THE MEMORY FACTOR (MEMFACTOR)',
-     &                  ' IN SUBROUTINE SD_SOLVE_1'
+!
+        IF(FLAG.NE.0) THEN
+          IERR=INT(FLAG/NPBLK)
+          IF(IERR.EQ.3.OR.IERR.EQ.5.OR.IERR.EQ.8) THEN
+            IERRK=FLAG-IERR*NPBLK
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'MATRICE AVEC PIVOT NUL A LA LIGNE'
+              WRITE(LU,*) IERRK
+            ELSEIF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'MATRIX WITH ZERO PIVOT AT ROW'
+              WRITE(LU,*) IERRK
+            ENDIF
+          ELSE
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'AUGMENTER LE FACTEUR MEMOIRE (MEMFACTOR)',
+     &                    ' DANS LE SOUS-PROGRAMME SD_SOLVE_1'
+            ELSEIF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'INCREASE THE MEMORY FACTOR (MEMFACTOR)',
+     &                    ' IN SUBROUTINE SD_SOLVE_1'
           ENDIF
         ENDIF
         CALL PLANTE(1)
         STOP
-      ENDIF
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
