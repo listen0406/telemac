@@ -25,10 +25,10 @@ REFERENCE FILE                     : r2d_tide-jmj_type_gen.slf
 /COMPUTATION CONTINUED                           : NO
 VARIABLES FOR GRAPHIC PRINTOUTS                 : 'U,V,H,S,M'
 /VARIABLES TO BE PRINTED                        : ''
-TIME STEP                                       : 6.
-NUMBER OF TIME STEPS                            : 15000
-GRAPHIC PRINTOUT PERIOD                         : 150
-LISTING PRINTOUT PERIOD                         : 1500
+TIME STEP                                       : 60.
+NUMBER OF TIME STEPS                            : 1500
+GRAPHIC PRINTOUT PERIOD                         : 15
+LISTING PRINTOUT PERIOD                         : 150
 MASS-BALANCE                                    : YES
 /
 /----------------------------------------------------------------------/
@@ -49,6 +49,7 @@ OPTION FOR LIQUID BOUNDARIES                    : 2
 /----------------------------------------------------------------------/
 /
 OPTION FOR TIDAL BOUNDARY CONDITIONS            : 3
+TIDAL DATA BASE                                 : 1
 COEFFICIENT TO CALIBRATE TIDAL RANGE            : 1.01
 COEFFICIENT TO CALIBRATE SEA LEVEL              : 5.58
 GEOGRAPHIC SYSTEM                               : 4
@@ -77,7 +78,7 @@ CORIOLIS COEFFICIENT                            : 1.10E-4
 /
 DISCRETIZATIONS IN SPACE                        : 11 ; 11 
 MATRIX STORAGE                                  : 3
-FREE SURFACE GRADIENT COMPATIBILITY             : 0.9
+FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 /
 TREATMENT OF THE LINEAR SYSTEM                  : 2
 /

@@ -51,6 +51,12 @@
 !+        V6P2
 !+   Rain taken into account on prescribed depths to compute FLUEXT.  
 !
+!history  J-M HERVOUET(LNHE)
+!+        23/08/2012
+!+        V6P2
+!+   Call to na_flux3d_lim added to limit the non assembled fluxes
+!+   stored into WEL and subsequent re-assembly of FLUINT. 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BYPASS         |---| IF YES, BYPASS VOID VOLUMES
 !| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
@@ -103,7 +109,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC, ONLY : ADV_NSC,ADV_PSI,ADV_NSC_TF
+      USE DECLARATIONS_TELEMAC,   ONLY : ADV_NSC,ADV_PSI,ADV_NSC_TF
+      USE DECLARATIONS_TELEMAC3D, ONLY : LV
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -126,8 +133,8 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SVIDE,TRA01,TRA02,TRA03,W1,TRAV2
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH3, MESH2
 !
-      DOUBLE PRECISION, INTENT(IN)    :: DT
-      LOGICAL, INTENT(IN)             :: MSK,SIGMAG,RAIN,YACVVF,BYPASS
+      DOUBLE PRECISION, INTENT(IN)  :: DT
+      LOGICAL, INTENT(IN)           :: MSK,SIGMAG,RAIN,YACVVF,BYPASS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -164,6 +171,18 @@
           DO I=1,6*MESH3%NELEM
             WEL%R(I)=MESH3%W%R(I)
           ENDDO
+          IF(OPT_HNEG.EQ.2) THEN
+!           LIMITATION OF NON-ASSEMBLED FLUXES STORED IN WEL
+            CALL NA_FLUX3D_LIM(WEL%R,FLULIM%R,
+     &                         MESH2%NSEG,
+     &                         MESH3%NELEM,MESH3%NELMAX,
+     &                         MESH2%NELEM,MESH2%NELMAX,
+     &                         MESH2%ELTSEG%I,MESH2%ORISEG%I)
+!           REASSEMBLING FLUINT
+            CALL ASSVEC(FLUINT%R,MESH3%IKLE%I,NPOIN3,MESH3%NELEM,
+     &                MESH3%NELMAX,IELM3,WEL%R,.TRUE.,
+     &                LV,MSK,MASKEL%R,6)
+          ENDIF
         ELSEIF(IELM3.EQ.51) THEN
           DO I=1,4*MESH3%NELEM
             WEL%R(I)=MESH3%W%R(I)
@@ -176,15 +195,19 @@
       ENDIF
 !
 !     COMPUTING POINT TO POINT FLUXES:
-!     FOR ADVECTION SCHEMES ADV_LEO OR ADV_LEO_TF
+!     FOR ADVECTION SCHEMES ADV_LEO OR ADV_LEO_TF, TO HAVE FLODEL
+!     OR IN CASE THERE IS A LIMITATION WITH FLULIM (OPT_HNEG=2) BECAUSE
+!     IN THAT CASE A NEW FLUINT CONSISTENT WITH THE NEW CONTINUITY
+!     EQUATION MUST BE BUILT
 !
 !     HERE THE CONVENTION FOR SEGMENTS, DUE TO THE CHOICE OF FLUINT, IS
 !     THAT A SEGMENT WITH POSITIVE FLUX IS MEANT WITH A FLOW FROM POINT 2
 !     TO POINT 1.
 !
 !     NOT YET DONE FOR TETRAHEDRA
+      IF(IELM3.EQ.41) THEN
 !
-      IF(IELM3.EQ.41.AND.YACVVF) THEN
+      IF(YACVVF) THEN
 !
         IOPT=2
 !       BEWARE, WITH IELM3=51 RETURNS FLODEL IN 2D
@@ -197,12 +220,14 @@
 !
         IF(OPT_HNEG.EQ.2) THEN
 !         LIMITATION OF 3D FLUXES WITH 2D LIMITATIONS
-          CALL FLUX3DLIM(FLODEL%R,FLULIM%R,NPLAN,MESH2%NSEG)
+          CALL FLUX3DLIM(FLODEL%R,FLULIM%R,NPLAN,MESH2%NSEG,NPOIN2,1)
 !         NEW ASSEMBLY OF FLUINT (IN THIS CASE ASSEMBLING FLUINT
 !                                 IN VECTOR ABOVE IS USELESS)
           CALL ASSEG_3D(FLODEL%R,FLUINT%R,NPOIN3,NPLAN,MESH2%NSEG,
      &                  MESH3%GLOSEG%I,MESH3%GLOSEG%DIM1,.TRUE.)
         ENDIF
+!
+      ENDIF
 !
       ENDIF
 !
@@ -304,7 +329,7 @@
 !
       ENDIF
 !
-!  ASSEMBLED VERSION OF FLUEXT
+!     ASSEMBLED VERSION OF FLUEXT
 !
       IF(NCSIZE.GT.1) THEN
         CALL OS('X=Y     ',X=FLUEXTPAR,Y=FLUEXT)

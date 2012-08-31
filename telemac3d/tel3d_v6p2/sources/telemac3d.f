@@ -148,6 +148,9 @@
         DO I=ADR_TRAC,ADR_TRAC+NTRAC-1
           ALIRE3D(I)=1
         ENDDO
+        DO I=37,36+NTRAC
+          ALIRE2D(I)=1
+        ENDDO
       ENDIF
 !
 !=======================================================================
@@ -1714,7 +1717,7 @@
 !     FLUX LIMITATION (FLULIM IS 2D, SO NUMBERING FROM TOP TO BOTTOM
 !                      MAKES NO PROBLEM)
       IF(OPT_HNEG.EQ.2) THEN
-        CALL FLUX3DLIM(FLODEL%R,FLULIM%R,NPLAN,MESH2D%NSEG)
+        CALL FLUX3DLIM(FLODEL%R,FLULIM%R,NPLAN,MESH2D%NSEG,NPOIN2,1)
       ENDIF
       MESH3D%Z%R=>SAVEZ
 !

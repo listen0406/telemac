@@ -1,3 +1,4 @@
+!CV verrouillafez options pour sediments mixte
 !                    *************************
                      SUBROUTINE LECDON_SISYPHE
 !                    *************************
@@ -466,7 +467,7 @@ C     CONTROL SECTIONS
 !
 !     OBSOLETE KEY WORD : CSF_VASE = MOTREA( ADRESS(2, 29) )
 !
-      CSF_VASE = CONC_VASE(1)/XMVS
+!      CSF_VASE = CONC_VASE(1)/XMVS
 ! 
       IF(DIMENS(2,34).GT.0) THEN
         DO K=1,DIMENS(2,34)
@@ -689,7 +690,7 @@ C     USED TO CHECK SIS_FILES(SISPRE)%NAME
      &       (SORLEO(I+28+(NOMBLAY+4)*NSICLA+NOMBLAY).OR.
      &        SORIMP(I+28+(NOMBLAY+4)*NSICLA+NOMBLAY))) THEN
 ! JWI END
-  	            NPRIV=MAX(NPRIV,I)
+           NPRIV=MAX(NPRIV,I)
          ENDIF
       ENDDO
 C
@@ -972,6 +973,13 @@ C       FILLS VOIDS WITH MUD:
 C CV: vérifier que la concentration en cohésif est non nulle
 C
         CSF_SABLE= 1.D0
+CV: verrouiller les options
+        NSICLA=2
+        SEDCO(1)=.FALSE.
+        SEDCO(2)=.TRUE.
+        CHARR=.FALSE.
+        SUSP=.TRUE.
+CV
       ELSE
         CSF_SABLE= (1.D0-XKV)
       ENDIF

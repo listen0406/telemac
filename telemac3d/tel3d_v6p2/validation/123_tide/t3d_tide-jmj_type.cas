@@ -39,6 +39,7 @@ OPTION FOR LIQUID BOUNDARIES                    : 2
 /                       TIDE CONDITIONS
 /--------------------------------------------------
 OPTION FOR TIDAL BOUNDARY CONDITIONS            : 3
+TIDAL DATA BASE                                 : 1
 COEFFICIENT TO CALIBRATE TIDAL RANGE            : 1.01
 COEFFICIENT TO CALIBRATE SEA LEVEL              : 5.58
 /--------------------------------------------------
@@ -65,7 +66,7 @@ SCHEME FOR ADVECTION OF DEPTH                   : 5
 SUPG OPTION                                     : 0;0
 NON-HYDROSTATIC VERSION                         : YES
 MATRIX STORAGE                                  : 3
-FREE SURFACE GRADIENT COMPATIBILITY             : 0.9
+FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 TREATMENT OF FLUXES AT THE BOUNDARIES           : 1;1
 /
 ACCURACY FOR DIFFUSION OF VELOCITIES            : 1.E-6
