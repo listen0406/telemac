@@ -234,6 +234,7 @@ class ACTION:
             if not path.exists(exeFile) or cfg['REBUILD'] == 0:
                print '     +> compiling princi file: ' + path.basename(princiFile)
                copyFile(princiFile,active['safe'])
+               print '*********copying '+princiFile+' '+active['safe']
                princiSafe = path.join(active['safe'],path.basename(princiFile))
                confirmed = True
          else:
@@ -247,11 +248,13 @@ class ACTION:
             princiFilePlage = path.join(active['path'],eval(value[0]))
             if path.exists(princiFilePlage):
                if princiSafe != '':
+                  print '*********adding content of '+path.basename(princiFilePlage)+' to '+princiSafe
                   putFileContent(princiSafe,getFileContent(princiSafe)+['']+getFileContent(princiFilePlage))
                else:
                   print '     +> compiling princi file: ' + path.basename(princiFilePlage)
                   exeFile = path.join(active['safe'],path.splitext(eval(value[0]))[0] + cfg['SYSTEM']['sfx_exe'])
                   princiSafe = path.join(active['safe'],path.basename(princiFilePlage))
+                  print '*********copying '+path.basename(princiFilePlage)+ ' ' + active['safe']
                   copyFile(princiFilePlage,active['safe'])
                confirmed = True
             else:
@@ -534,11 +537,25 @@ def runXML(xmlFile,xmlConfig,bypass):
          # ~~> Action type D. Compilation of PRINCI file
          # Contrary to the other step, Step 8 is completed where the original CAS file is
          # (for no particularly good reason)
+<<<<<<< .courant
          if "compile" in doable.split(';'):
-            try:
-               do.compilePRINCI(cfg,cfg['REBUILD'])
-            except Exception as e:
-               xcpt.append(filterMessage({'name':'runXML','msg':'   +> compile'},e,bypass))
+           #try:
+           #   do.compilePRINCI(cfg,cfg['REBUILD'])
+           #except Exception as e:
+           #   xcpt.append(filterMessage({'name':'runXML','msg':'   +> compile'},e,bypass))
+           print 'doing nothing but doing it right'
+=======
+        # YA: Removed because generating error when coupling copying the merged fortran file 
+        # as the main module file
+        # runcode is compiling the code anyway so what is the point of this action?
+        # TODO:
+        #    See what to do of this action
+        #if "compile" in doable.split(';'):
+        #   try:
+        #      do.compilePRINCI(cfg,cfg['REBUILD'])
+        #   except Exception as e:
+        #      xcpt.append(filterMessage({'name':'runXML','msg':'   +> compile'},e,bypass))
+>>>>>>> .fusion-droit.r2654
 
          # ~~> Action type E. Running CAS files
          if "run" in doable.split(';'):
@@ -583,7 +600,7 @@ def runXML(xmlFile,xmlConfig,bypass):
             try:
                findlayer = plot.findLayerConfig(do.dids[xref],src)
             except Exception as e:
-               xcpt.append(filterMessage({'name':'runXML'},e))
+               xcpt.append(filterMessage({'name':'runXML','msg':'could not find reference to draw the action: '+xref},e))
                continue    # bypass the rest of the for loop
             else:
                plot.targetLayer(findlayer)
@@ -627,10 +644,10 @@ def runXML(xmlFile,xmlConfig,bypass):
          for cfglist in alayers:
             # ~~> Figure name
             if len(alayers) == 1:
-               figureName = '.'.join([xref,draw['outFormat']])
+               figureName = '.'.join([xref.replace(' ','_'),draw['outFormat']])
             else:
                nbFig += 1
-               figureName = '.'.join([xref,str(nbFig),draw['outFormat']])
+               figureName = '.'.join([xref.replace(' ','_'),str(nbFig),draw['outFormat']])
             print '       ~> saved as: ',figureName
             figureName = path.join(path.dirname(xmlFile),figureName)
             # ~~> Figure size
