@@ -5,7 +5,7 @@
      &(M,OP,FORMUL,IELM1,IELM2,XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    OPERATIONS BETWEEN MATRICES.
@@ -64,6 +64,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        25/12/2012
+!+        V6P3
+!+   Arguments added to MATRIY
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE FORMULA
 !| FORMUL         |-->| FORMULA DESCRIBING THE RESULTING MATRIX
@@ -109,6 +114,7 @@
 !
       INTEGER NELMAX,NELEM,NPT,SS
       INTEGER, DIMENSION(:), POINTER :: IKLE
+      INTEGER, DIMENSION(:), POINTER :: ELTSEG,ORISEG
       DOUBLE PRECISION, DIMENSION(:), POINTER :: SURFAC,XX,YY,ZZ
       DOUBLE PRECISION C
       LOGICAL LEGO
@@ -136,6 +142,8 @@
         XX=>MESH%XEL%R
         YY=>MESH%YEL%R
         ZZ=>MESH%ZEL%R
+        ELTSEG=>MESH%ELTSEG%I
+        ORISEG=>MESH%ORISEG%I
       ELSE
 !       BOUNDARY MATRIX
         NELEM  = MESH%NELEB
@@ -145,6 +153,8 @@
         XX=>MESH%X%R
         YY=>MESH%Y%R
         ZZ=>MESH%Z%R
+        ELTSEG=>MESH%ELTSEGBOR%I
+        ORISEG=>MESH%ORISEGBOR%I
       ENDIF
 !
 !     MATRIY FILLS THE DIAGONAL AND EXTRA DIAGONAL TERMS
@@ -166,6 +176,7 @@
      &              XMUL,F,G,H,U,V,W,
      &              F%R,G%R,H%R,U%R,V%R,W%R,
      &              MESH%W%R,LEGO,XX,YY,ZZ,
+     &              MESH%X%R,MESH%Y%R,MESH%Z%R,
      &              SURFAC,IKLE,MESH%NBOR%I ,
      &              NELEM,NELMAX,IELM1,IELM2,SS,
      &              MESH%NPOIN/BIEF_NBPTS(11,MESH),
@@ -231,7 +242,7 @@
      &                  BIEF_DIM1_EXT(IELM1,IELM2,MESH%M%STO,
      &                                MESH%M%TYPEXT,MESH),
      &                  2,
-     &                  MESH,MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I)
+     &                  MESH,NELMAX,ELTSEG,ORISEG)
           ELSE
             CALL ASSEX3(MESH%MSEG%X%R,MESH%M%STO,MESH%M%NAME,
      &                  MESH%M%ELMLIN,MESH%M%ELMCOL,
@@ -241,7 +252,7 @@
      &                  BIEF_DIM2_EXT(IELM1,IELM2,MESH%M%STO,
      &                                MESH%M%TYPEXT,MESH),
      &                  1,
-     &                  MESH,MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I)
+     &                  MESH,NELMAX,ELTSEG,ORISEG)
           ENDIF
         ENDIF
         MESH%MSEG%TYPEXT=MESH%M%TYPEXT
