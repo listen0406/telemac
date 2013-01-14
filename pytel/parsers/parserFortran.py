@@ -26,6 +26,9 @@
       valid configurations in an array. Testing for validity is now done
       within config.py
 """
+"""@history 10/01/2013 -- Yoann Audouin
+   ScanSources goes through subdirectories as well now
+"""
 """@brief
 """
 
@@ -35,6 +38,7 @@
 # ~~> dependencies towards standard python
 import re
 import sys
+import os
 from os import path,walk, environ
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC
@@ -675,7 +679,14 @@ def scanSources(cfgdir,cfg,BYPASS):
       fic.update({mod:{}})
       # ~~ Scans the sources that are relevant to the model ~~~~~~~~
       SrcDir = path.join(cfg['MODULES'][mod]['path'],'sources')     # assumes the sources are under ./sources
+
+      # In case of subdirectories loop on the subdirectories as well
       FileList = getTheseFiles(SrcDir,['.f','.f90'])
+      for subDir in os.listdir(SrcDir) : 
+         if path.isdir(path.join(SrcDir,subDir)) and subDir[0] != '.':
+            print "Scanning subfolder "+subDir
+            subDirFileList = getTheseFiles(SrcDir+subDir,['.f','.f90'])
+            FileList.extend(subDirFileList)
       if len(FileList) == 0:
          print '... found an empty module: ' + mod
          sys.exit()

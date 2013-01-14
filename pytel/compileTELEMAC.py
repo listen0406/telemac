@@ -185,7 +185,7 @@ def getScanContent(file,bypass):
 
 def createObjFiles(oname,oprog,odict,ocfg,bypass):
    # ~~ Assumes that the source filenames are in lower case ~~~~~~~~
-   Root,Suffix = path.splitext(oname)
+   Root,Suffix = path.splitext(path.basename(oname))
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjDir = path.join(cfg['MODULES'][odict['libname']]['path'],ocfg)
@@ -230,7 +230,7 @@ def createLibFiles(lname,lcfg,lprog,bypass):
    # ~~ recreates the lib regardless ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   LibDir = path.join(cfg['MODULES'][lname]['path'],lcfg)
+   LibDir = path.join(cfg['MODULES'][path.basename(lname)]['path'],lcfg)
    chdir(LibDir)
 
    # LibFile is now created directly within prg[0]'s directory - /!\ hopefuly, the directory exists
@@ -239,10 +239,10 @@ def createLibFiles(lname,lcfg,lprog,bypass):
    # ~~ Lists all objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjFiles = ''
    for obj,lib in HOMERES[item]['add'] :
-      Root,Suffix = path.splitext(obj)
-      if lib == lname: ObjFiles = ObjFiles + (Root.lower()+cfg['SYSTEM']['sfx_obj']+' ')
+      Root,Suffix = path.splitext(path.basename(obj))
+      if lib == lname: ObjFiles = ObjFiles + (Root+cfg['SYSTEM']['sfx_obj']+' ')
    for obj,lib in HOMERES[item]['tag'] :
-      if lib == lname: ObjFiles = ObjFiles + (obj.lower()+cfg['SYSTEM']['sfx_obj']+' ')
+      if lib == lname: ObjFiles = ObjFiles + (path.basename(obj)+cfg['SYSTEM']['sfx_obj']+' ')
 
    # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3 and path.exists(LibFile): remove(LibFile)
@@ -254,7 +254,7 @@ def createLibFiles(lname,lcfg,lprog,bypass):
 
    # ~~ creation of the librairies (according to makefile.wnt + systel.ini):
    # ~~ xilink.exe -lib /nologo /out:postel3dV5P9.lib declarations_postel3d.obj coupeh.obj lecdon_postel3d.obj postel3d.obj coupev.obj lecr3d.obj pre2dh.obj pre2dv.obj ecrdeb.obj nomtra.obj homere_postel3d.obj point_postel3d.obj
-   cmd = cfg['MODULES'][lname]['xlib']
+   cmd = cfg['MODULES'][path.basename(lname)]['xlib']
    cmd = cmd.replace('<objs>',ObjFiles)
    cmd = cmd.replace('<libname>',LibFile)
 
@@ -308,15 +308,15 @@ def createExeFiles(ename,ecfg,eprog,bypass):
    # ~~ Lists local objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjFiles = ''
    for obj,lib in HOMERES[ename.upper()]['add'] :
-      Root,Suffix = path.splitext(obj)
+      Root,Suffix = path.splitext(path.basename(obj))
       if lib == eprog and obj.lower()+cfg['SYSTEM']['sfx_obj'] not in ObjFiles.split():
          o = Root.lower()+cfg['SYSTEM']['sfx_obj']
          if not path.exists(o): raise Exception([{'name':'createExeFiles','msg':'Object missing:\n      '+o}])
          ObjFiles = ObjFiles + o + ' '
    #if ObjFiles.strip() == '' and path.exists(ExeFile): return True
    for obj,lib in HOMERES[ename.upper()]['tag'] :
-      if lib == eprog and obj.lower()+cfg['SYSTEM']['sfx_obj'] not in ObjFiles.split():
-         o = obj.lower()+cfg['SYSTEM']['sfx_obj']
+      if lib == eprog and (path.basename(obj)).lower()+cfg['SYSTEM']['sfx_obj'] not in ObjFiles.split():
+         o = (path.basename(obj)).lower()+cfg['SYSTEM']['sfx_obj']
          if not path.exists(o): raise Exception([{'name':'createExeFiles','msg':'Object missing:\n      '+o}])
          ObjFiles = ObjFiles + o +' '
 
@@ -424,11 +424,11 @@ if __name__ == "__main__":
                       dest="bypass",
                       default=False,
                       help="will bypass execution failures and try to carry on (final report at the end)" )
-   parser.add_option("-x","--noscan",
+   parser.add_option("-x","--scan",
                       action="store_true",
-                      dest="noscan",
+                      dest="scan",
                       default=False,
-                      help="will bypass the scan of sources by checking only the cmdf files present" )
+                      help="will construct the cmdf files by running the scan of sources files" )
    options, args = parser.parse_args()
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
@@ -465,9 +465,8 @@ if __name__ == "__main__":
       print '    +> options:       ' +  cfgs[cfgname]['options'] + '\n\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
 
-      # Only if we ask ofr a scan
-      # TODO: Change that option for the opposite version so that the scan is optionel
-      if not options.noscan:
+      # Only if we ask for a scan
+      if options.scan:
 # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
          fic,mdl,sbt,fct,prg,dep,all = scanSources(cfgname,cfg,BYPASS)
 
@@ -484,7 +483,7 @@ if __name__ == "__main__":
                MAKSYSTEL['deps'] = sorted(MAKSYSTEL['deps'],key=MAKSYSTEL['deps'].get,reverse=True) # /!\ careful of MAKSYSTEL['deps'][1:]
                HOMERES.update({item:MAKSYSTEL})
 # ~~ Prepare the cmdf file to avoid future scans ~~~~~~~~~~~~~~~~~~~
-               print '\nUpdating your cmdf file for compilation with no scan for ' + item + '\n\
+               print '\nUpdating your cmdf file for compilation without scan for ' + item + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
                ForDir = path.join(cfg['MODULES'][prg[item][0]]['path'],'sources')
                if 'homere' in item.lower() or 'systeme' in item.lower():
@@ -498,14 +497,14 @@ if __name__ == "__main__":
                   except  Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> missmatch between Fortran name and file name for: '+path.splitext(obj)[0].upper()},e,options.bypass)])
                   if not FileList.has_key(lib): FileList.update({lib:{'path':fic['path'],'files':[]}})
-                  FileList[lib]['files'].append(fic['file'])
+                  FileList[lib]['files'].append(fic['path']+sep+fic['file'])
                for obj,lib in HOMERES[item]['tag']:
                   try:
                      fic = all[lib][path.splitext(obj)[0].upper()]
                   except  Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> missmatch between Fortran name and file name for: '+path.splitext(obj)[0].upper()},e,options.bypass)])
                   if not FileList.has_key(lib): FileList.update({lib:{'path':fic['path'],'files':[]}})
-                  FileList[lib]['files'].append(fic['file'])
+                  FileList[lib]['files'].append(fic['path']+sep+fic['file'])
                if True or not path.exists(ForCmd) or rebuild == 2: putScanContent(ForCmd,FileList)
                else:
                   FixeList = getScanContent(ForCmd,options.bypass)
@@ -539,13 +538,12 @@ if __name__ == "__main__":
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
             MAKSYSTEL = {'add':[],'tag':[],'deps':cmdf['general']['liborder']}
             HOMERES.update({item:MAKSYSTEL})
-            print "tag"+str(HOMERES[item]['tag'])
-            print "add"+str(HOMERES[item]['add'])
             for lib in cmdfFiles[mod][item].keys():
                if lib == 'general': continue
                for file in cmdfFiles[mod][item][lib]['files'] :
-                  srcName = cmdfFiles[mod][item][lib]['path'] + sep + file                        
-                  objName = path.dirname(cmdfFiles[mod][item][lib]['path']) + sep + cfgname +sep + path.splitext(file)[0] + cfg['SYSTEM']['sfx_obj']
+                  srcName = file                        
+                  srcDir, baseName = path.split(file)
+                  objName = path.dirname(cmdfFiles[mod][item][lib]['path']) + sep + cfgname +sep + path.splitext(baseName)[0] + cfg['SYSTEM']['sfx_obj']
                   try:
                      if (isNewer(srcName,objName) == 1) and rebuild < 2:
                         HOMERES[item]['tag'].append((path.splitext(file)[0],lib))
@@ -555,9 +553,8 @@ if __name__ == "__main__":
                         xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)},e,options.bypass)])
 # ~~ Creates modules and objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             for obj,lib in HOMERES[item]['add'] :
-               Root,Suffix = path.splitext(obj)
                try:
-                  createObjFiles(obj.lower(),item,{'libname':lib,'type':'','path':cmdfFiles[mod][item][lib]['path']},cfgname,options.bypass)
+                  createObjFiles(obj,item,{'libname':lib,'type':'','path':cmdfFiles[mod][item][lib]['path']},cfgname,options.bypass)
                except Exception as e:
                   xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating objects: '+path.basename(obj)},e,options.bypass)])
 # ~~ Creates libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
