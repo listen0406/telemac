@@ -39,7 +39,7 @@
 import re
 import sys
 import os
-from os import path,walk, environ
+from os import path,walk, environ, sep
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC
 # ~~> dependencies towards other pytel/modules
@@ -681,11 +681,11 @@ def scanSources(cfgdir,cfg,BYPASS):
       SrcDir = path.join(cfg['MODULES'][mod]['path'],'sources')     # assumes the sources are under ./sources
 
       # In case of subdirectories loop on the subdirectories as well
-      FileList = getTheseFiles(SrcDir,['.f','.f90'])
+      FileList = getTheseFiles(SrcDir,['.f','.f90','.F','.F90'])
       for subDir in os.listdir(SrcDir) : 
          if path.isdir(path.join(SrcDir,subDir)) and subDir[0] != '.':
             print "Scanning subfolder "+subDir
-            subDirFileList = getTheseFiles(SrcDir+subDir,['.f','.f90'])
+            subDirFileList = getTheseFiles(SrcDir+subDir,['.f','.f90','.F','.F90'])
             FileList.extend(subDirFileList)
       if len(FileList) == 0:
          print '... found an empty module: ' + mod
@@ -703,8 +703,8 @@ def scanSources(cfgdir,cfg,BYPASS):
          if not fic.has_key(mod): fic.update({mod:{}})
          fic[mod].update({File:[]})
          #pbar.write(File,ibar)
-         who = { 'path':path.abspath(path.dirname(File)), \
-            'file':path.basename(File), \
+         who = { 'path':SrcDir, \
+            'file':File.replace(SrcDir+sep,''), \
             'libname':mod,   \
             'type':'',       \
             'name':'',       \

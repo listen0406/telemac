@@ -71,7 +71,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import path, sep, walk, chdir, remove, environ
+from os import path, sep, walk, chdir, remove, environ, mkdir
 import ConfigParser
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC
@@ -245,10 +245,15 @@ def createLibFiles(lname,lcfg,lprog,bypass):
       if lib == lname: ObjFiles = ObjFiles + (path.basename(obj)+cfg['SYSTEM']['sfx_obj']+' ')
 
    # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3 and path.exists(LibFile): remove(LibFile)
+   if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3 and path.exists(LibFile): 
+      print "Removed first if"
+      remove(LibFile)
    if path.exists(LibFile):
       refresh = False
-      for o in ObjFiles.split(): refresh = refresh or ( isNewer(o,LibFile) == 0 ) or ( not path.exists(o) )
+      for o in ObjFiles.split(): 
+         print o
+         refresh = refresh or ( isNewer(o,LibFile) == 0 ) or ( not path.exists(o) )
+      print "Refresh"+str(refresh)
       if refresh: remove(LibFile)
    if path.exists(LibFile): return True
 
@@ -424,11 +429,11 @@ if __name__ == "__main__":
                       dest="bypass",
                       default=False,
                       help="will bypass execution failures and try to carry on (final report at the end)" )
-   parser.add_option("-x","--scan",
+   parser.add_option("-x","--noscan",
                       action="store_true",
-                      dest="scan",
+                      dest="noscan",
                       default=False,
-                      help="will construct the cmdf files by running the scan of sources files" )
+                      help="will bypass the scan of sources by checking only the cmdf files present" )
    options, args = parser.parse_args()
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
@@ -466,7 +471,7 @@ if __name__ == "__main__":
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
 
       # Only if we ask for a scan
-      if options.scan:
+      if not options.noscan:
 # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
          fic,mdl,sbt,fct,prg,dep,all = scanSources(cfgname,cfg,BYPASS)
 
@@ -480,12 +485,16 @@ if __name__ == "__main__":
                MAKSYSTEL = {'add':[],'tag':[],'deps':{}}
                t,r = getTree(item,prg[item][0],all,0,rebuild)
                #del MAKSYSTEL['deps'][prg[item][0]]
+               print MAKSYSTEL['deps']
                MAKSYSTEL['deps'] = sorted(MAKSYSTEL['deps'],key=MAKSYSTEL['deps'].get,reverse=True) # /!\ careful of MAKSYSTEL['deps'][1:]
                HOMERES.update({item:MAKSYSTEL})
 # ~~ Prepare the cmdf file to avoid future scans ~~~~~~~~~~~~~~~~~~~
                print '\nUpdating your cmdf file for compilation without scan for ' + item + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-               ForDir = path.join(cfg['MODULES'][prg[item][0]]['path'],'sources')
+               ForDir = path.join(cfg['MODULES'][prg[item][0]]['path'],cfgname)
+               # If this is the first time we are compiling the cfgname subfolder might not exists
+               # If it is the case we create one
+               if not path.exists(ForDir): mkdir(ForDir)
                if 'homere' in item.lower() or 'systeme' in item.lower():
                   ForCmd = path.join(ForDir,prg[item][0] + cfgs[cfgname]['version'] + '.cmdf')
                else:
@@ -493,18 +502,20 @@ if __name__ == "__main__":
                FileList = {'general':{'path':cfg['MODULES'][prg[item][0]]['path'],'version':cfgs[cfgname]['version'],'name':item,'module':prg[item][0],'liborder':MAKSYSTEL['deps']}}
                for obj,lib in HOMERES[item]['add']:
                   try:
-                     fic = all[lib][path.splitext(obj)[0].upper()]
+                     fic = all[lib][path.splitext(path.basename(obj))[0].upper()]
                   except  Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> missmatch between Fortran name and file name for: '+path.splitext(obj)[0].upper()},e,options.bypass)])
                   if not FileList.has_key(lib): FileList.update({lib:{'path':fic['path'],'files':[]}})
-                  FileList[lib]['files'].append(fic['path']+sep+fic['file'])
+                  print fic['file']
+                  FileList[lib]['files'].append(fic['file'])
                for obj,lib in HOMERES[item]['tag']:
                   try:
-                     fic = all[lib][path.splitext(obj)[0].upper()]
+                     fic = all[lib][path.splitext(path.basename(obj))[0].upper()]
                   except  Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> missmatch between Fortran name and file name for: '+path.splitext(obj)[0].upper()},e,options.bypass)])
                   if not FileList.has_key(lib): FileList.update({lib:{'path':fic['path'],'files':[]}})
-                  FileList[lib]['files'].append(fic['path']+sep+fic['file'])
+                  FileList[lib]['files'].append(fic['file'])
+                  print fic['file']
                if True or not path.exists(ForCmd) or rebuild == 2: putScanContent(ForCmd,FileList)
                else:
                   FixeList = getScanContent(ForCmd,options.bypass)
@@ -518,39 +529,45 @@ if __name__ == "__main__":
 
 # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
       cmdfFiles = {}; HOMERES = {} 
+      LIBDEPS = ['special', 'paravoid', 'parallel', 'mumpsvoid', 'damocles', 'bief', 'postel3d', 'sisyphe', 'artemis', 'tomawac', 'stbtel', 'estel3d', 'telemac2d', 'telemac3d']
       rebuild = cfg['COMPILER']['REBUILD']
       for mod in cfg['COMPILER']['MODULES']:
          cmdfFiles.update({mod:{}})
          for verpath,vernames,file in walk(path.join(cfgs[cfgname]['root'],mod)) : break
          for vername in vernames:
             if cfgs[cfgname]['version'] in vername:
-               for p,d,filenames in walk(path.join(verpath,vername+sep+'sources')) : break
+               print path.join(verpath,vername+sep+cfgname)
+               if not path.isdir(path.join(verpath,vername+sep+cfgname)):
+                  print '\nError while reading the cmdf file\nFirst time compiling the telemac system? \
+                         \nRemove the -x/--noscan option\nYou need to run the scan once before using that option'
+                  sys.exit()
+               for p,d,filenames in walk(path.join(verpath,vername+sep+cfgname)) : break
                for file in filenames:
                   if path.splitext(file)[1] == '.cmdf':
                      try: cmdf = getScanContent(path.join(p,file),options.bypass)
                      except Exception as e:
                         xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Scanning the cmdf file: '+path.basename(file)},e,options.bypass)])
                      cmdfFiles[mod].update({cmdf['general']['name']:cmdf})
-         MAKSYSTEL = {'add':[],'tag':[],'deps':cmdf['general']['liborder']}
 # ~~ Look whether .o older than .f ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          for item in cmdfFiles[mod].keys():
             print '\n\nCompiling the program ' + item + ' and dependents\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
             MAKSYSTEL = {'add':[],'tag':[],'deps':cmdf['general']['liborder']}
             HOMERES.update({item:MAKSYSTEL})
-            for lib in cmdfFiles[mod][item].keys():
-               if lib == 'general': continue
-               for file in cmdfFiles[mod][item][lib]['files'] :
-                  srcName = file                        
-                  srcDir, baseName = path.split(file)
-                  objName = path.dirname(cmdfFiles[mod][item][lib]['path']) + sep + cfgname +sep + path.splitext(baseName)[0] + cfg['SYSTEM']['sfx_obj']
-                  try:
-                     if (isNewer(srcName,objName) == 1) and rebuild < 2:
-                        HOMERES[item]['tag'].append((path.splitext(file)[0],lib))
-                     else:
-                        HOMERES[item]['add'].append((file,lib))
-                  except Exception as e:
-                        xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)},e,options.bypass)])
+            for lib in LIBDEPS:
+               if lib in cmdfFiles[mod][item].keys():
+                  if lib == 'general': continue
+                  for file in cmdfFiles[mod][item][lib]['files'] :
+                     srcName = cmdfFiles[mod][item][lib]['path']+sep+file                        
+                     srcDir, baseName = path.split(file)
+                     objName = path.dirname(cmdfFiles[mod][item][lib]['path']) + sep + cfgname +sep + path.splitext(baseName)[0] + cfg['SYSTEM']['sfx_obj']
+                     try:
+                        if (isNewer(srcName,objName) == 1) and rebuild < 2:
+                           HOMERES[item]['tag'].append((path.splitext(file)[0],lib))
+                        else:
+                           HOMERES[item]['add'].append((file,lib))
+                     except Exception as e:
+                           xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)},e,options.bypass)])
 # ~~ Creates modules and objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             for obj,lib in HOMERES[item]['add'] :
                try:
