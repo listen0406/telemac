@@ -63,6 +63,10 @@
       created on first build, without having to re-scan the entire
       source code.
 """
+"""@history 18/01/2013 -- Yoann Audouin
+   Change compilation behaviour alway read the cmdf file even if we do a scan
+   So that the compilation part is the same with or without the scan
+"""
 """@brief
 """
 
@@ -240,20 +244,15 @@ def createLibFiles(lname,lcfg,lprog,bypass):
    ObjFiles = ''
    for obj,lib in HOMERES[item]['add'] :
       Root,Suffix = path.splitext(path.basename(obj))
-      if lib == lname: ObjFiles = ObjFiles + (Root+cfg['SYSTEM']['sfx_obj']+' ')
+      if lib == lname: ObjFiles = ObjFiles + (Root.lower()+cfg['SYSTEM']['sfx_obj']+' ')
    for obj,lib in HOMERES[item]['tag'] :
-      if lib == lname: ObjFiles = ObjFiles + (path.basename(obj)+cfg['SYSTEM']['sfx_obj']+' ')
+      if lib == lname: ObjFiles = ObjFiles + (path.basename(obj).lower()+cfg['SYSTEM']['sfx_obj']+' ')
 
    # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3 and path.exists(LibFile): 
-      print "Removed first if"
-      remove(LibFile)
+   if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3 and path.exists(LibFile): remove(LibFile)
    if path.exists(LibFile):
       refresh = False
-      for o in ObjFiles.split(): 
-         print o
-         refresh = refresh or ( isNewer(o,LibFile) == 0 ) or ( not path.exists(o) )
-      print "Refresh"+str(refresh)
+      for o in ObjFiles.split(): refresh = refresh or ( isNewer(o,LibFile) == 0 ) or ( not path.exists(o) )
       if refresh: remove(LibFile)
    if path.exists(LibFile): return True
 
@@ -485,7 +484,6 @@ if __name__ == "__main__":
                MAKSYSTEL = {'add':[],'tag':[],'deps':{}}
                t,r = getTree(item,prg[item][0],all,0,rebuild)
                #del MAKSYSTEL['deps'][prg[item][0]]
-               print MAKSYSTEL['deps']
                MAKSYSTEL['deps'] = sorted(MAKSYSTEL['deps'],key=MAKSYSTEL['deps'].get,reverse=True) # /!\ careful of MAKSYSTEL['deps'][1:]
                HOMERES.update({item:MAKSYSTEL})
 # ~~ Prepare the cmdf file to avoid future scans ~~~~~~~~~~~~~~~~~~~
@@ -494,7 +492,11 @@ if __name__ == "__main__":
                ForDir = path.join(cfg['MODULES'][prg[item][0]]['path'],cfgname)
                # If this is the first time we are compiling the cfgname subfolder might not exists
                # If it is the case we create one
-               if not path.exists(ForDir): mkdir(ForDir)
+               if not path.exists(ForDir): 
+                  try:
+                     mkdir(ForDir) 
+                  except Exception as e:
+                     xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Failed to create folder : '+ForDir},e,options.bypass)])
                if 'homere' in item.lower() or 'systeme' in item.lower():
                   ForCmd = path.join(ForDir,prg[item][0] + cfgs[cfgname]['version'] + '.cmdf')
                else:
@@ -506,7 +508,6 @@ if __name__ == "__main__":
                   except  Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> missmatch between Fortran name and file name for: '+path.splitext(obj)[0].upper()},e,options.bypass)])
                   if not FileList.has_key(lib): FileList.update({lib:{'path':fic['path'],'files':[]}})
-                  print fic['file']
                   FileList[lib]['files'].append(fic['file'])
                for obj,lib in HOMERES[item]['tag']:
                   try:
@@ -515,7 +516,6 @@ if __name__ == "__main__":
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> missmatch between Fortran name and file name for: '+path.splitext(obj)[0].upper()},e,options.bypass)])
                   if not FileList.has_key(lib): FileList.update({lib:{'path':fic['path'],'files':[]}})
                   FileList[lib]['files'].append(fic['file'])
-                  print fic['file']
                if True or not path.exists(ForCmd) or rebuild == 2: putScanContent(ForCmd,FileList)
                else:
                   FixeList = getScanContent(ForCmd,options.bypass)
@@ -529,6 +529,8 @@ if __name__ == "__main__":
 
 # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
       cmdfFiles = {}; HOMERES = {} 
+      #Liborder in the cmdf file is incorrect using fixed order instead
+      #TODO: Solve order error
       LIBDEPS = ['special', 'paravoid', 'parallel', 'mumpsvoid', 'damocles', 'bief', 'postel3d', 'sisyphe', 'artemis', 'tomawac', 'stbtel', 'estel3d', 'telemac2d', 'telemac3d']
       rebuild = cfg['COMPILER']['REBUILD']
       for mod in cfg['COMPILER']['MODULES']:
@@ -536,10 +538,11 @@ if __name__ == "__main__":
          for verpath,vernames,file in walk(path.join(cfgs[cfgname]['root'],mod)) : break
          for vername in vernames:
             if cfgs[cfgname]['version'] in vername:
-               print path.join(verpath,vername+sep+cfgname)
                if not path.isdir(path.join(verpath,vername+sep+cfgname)):
-                  print '\nError while reading the cmdf file\nFirst time compiling the telemac system? \
-                         \nRemove the -x/--noscan option\nYou need to run the scan once before using that option'
+                  print '\nError while searching the cmdf file\n\
+                         The subfolder'+cfgname+' does not exist\n\
+                         First time compiling the telemac system with this configuration?\n\
+                         Remove the -x/--noscan option\nYou need to run the scan once before using that option'
                   sys.exit()
                for p,d,filenames in walk(path.join(verpath,vername+sep+cfgname)) : break
                for file in filenames:

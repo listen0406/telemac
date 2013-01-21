@@ -27,7 +27,9 @@
       within config.py
 """
 """@history 10/01/2013 -- Yoann Audouin
-   ScanSources goes through subdirectories as well now
+   ScanSources goes through subdirectories as well now ignore 
+   hidden directories
+   Adding scan of .F and .F90 files as well
 """
 """@brief
 """
@@ -38,8 +40,7 @@
 # ~~> dependencies towards standard python
 import re
 import sys
-import os
-from os import path,walk, environ, sep
+from os import path,walk, environ, sep, listdir
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC
 # ~~> dependencies towards other pytel/modules
@@ -682,7 +683,7 @@ def scanSources(cfgdir,cfg,BYPASS):
 
       # In case of subdirectories loop on the subdirectories as well
       FileList = getTheseFiles(SrcDir,['.f','.f90','.F','.F90'])
-      for subDir in os.listdir(SrcDir) : 
+      for subDir in listdir(SrcDir): 
          if path.isdir(path.join(SrcDir,subDir)) and subDir[0] != '.':
             print "Scanning subfolder "+subDir
             subDirFileList = getTheseFiles(SrcDir+subDir,['.f','.f90','.F','.F90'])

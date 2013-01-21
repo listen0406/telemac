@@ -5,7 +5,7 @@
      &(MOTCAR,FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -40,6 +40,11 @@
 !+        02/04/2012
 !+        V6P2
 !+   A clean restart implemented: RESTART_MODE and restart file.
+!
+!history  J-M HERVOUET (LNHE)
+!+        18/01/2013
+!+        V6P3
+!+   Keyword for spherical coordinates added.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
@@ -777,7 +782,7 @@ C END OF SOGREAH ADDITIONS
         INFMAS       = MOTLOG(ADRESS(3,14))
         RAIN         = MOTLOG(ADRESS(3,15))
         INCHYD       = MOTLOG(ADRESS(3,16))
-!       QUABUB       = MOTLOG(ADRESS(3,17))
+        SPHERI       = MOTLOG(ADRESS(3,17))
 !       VARSUB       = MOTLOG(ADRESS(3,18))
         VALID        = MOTLOG(ADRESS(3,19))
         RESTART_MODE = MOTLOG(ADRESS(3,20))
@@ -1243,7 +1248,6 @@ C     TO KEEP DHN FREE FOR CALLING CONTIN
 !     HERE 2 BECAUSE IT WILL AVOID AN INTEGRATION OF SMH IN PROPAG
       OPTSOU = 2
       TETAD  = 1.D0
-      SPHERI = .FALSE.
 !
 !-----------------------------------------------------------------------
 ! SETS VARIABLES WHEN THE ADVECTION STEP IS NOT REQUIRED
