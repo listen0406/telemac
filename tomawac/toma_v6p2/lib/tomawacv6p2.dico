@@ -523,7 +523,7 @@ NOM = 'RANG DE LA DONNEE TELEMAC A RECUPERER'
 NOM1 = 'RANK OF THE TELEMAC DATA ITEM TO BE RECOVERED' 
 TYPE = ENTIER 
 INDEX = 16 
-MNEMO = 'Variable IDTEL' 
+MNEMO = 'IDTEL' 
 TAILLE= 0 
 DEFAUT = 0 
 DEFAUT1 = 0 
@@ -546,7 +546,7 @@ NOM = 'NUMERO DU PAS DE TEMPS DU FICHIER TELEMAC'
 NOM1 = 'TIME INCREMENT NUMBER IN TELEMAC FILE' 
 TYPE = ENTIER 
 INDEX = 17 
-MNEMO = 'VARIABLE NPTT' 
+MNEMO = 'NPTT' 
 TAILLE= 0 
 DEFAUT = 1 
 DEFAUT1 = 1 
@@ -1659,10 +1659,8 @@ NOM = 'ABSCISSES DES POINTS DE SORTIE DU SPECTRE'
 NOM1 = 'ABSCISSAE OF SPECTRUM PRINTOUT POINTS' 
 TYPE = REEL 
 INDEX = 4 
-TAILLE = 10 
-MNEMO = 'Variable XLEO' 
-DEFAUT = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0. 
-DEFAUT1 = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0. 
+TAILLE = 2 
+MNEMO = 'XLEO' 
 RUBRIQUE = 'RESULTATS' 
 RUBRIQUE1 = 'RESULTS' 
 NIVEAU = 1 
@@ -1683,10 +1681,8 @@ NOM = 'ORDONNEES DES POINTS DE SORTIE DU SPECTRE'
 NOM1 = 'ORDINATES OF SPECTRUM PRINTOUT POINTS' 
 TYPE = REEL 
 INDEX = 5 
-MNEMO = 'Variable YLEO' 
-TAILLE = 10 
-DEFAUT = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0. 
-DEFAUT1 = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0. 
+MNEMO = 'YLEO' 
+TAILLE = 2 
 RUBRIQUE = 'RESULTATS' 
 RUBRIQUE1 = 'RESULTS' 
 NIVEAU = 1 
@@ -2638,7 +2634,7 @@ NOM = 'COTE INITIALE DU PLAN D''EAU AU REPOS'
 NOM1 = 'INITIAL STILL WATER LEVEL' 
 TYPE = REEL 
 INDEX = 46 
-MNEMO = 'Variable ZREPOS' 
+MNEMO = 'ZREPOS' 
 TAILLE= 0 
 DEFAUT = 0. 
 RUBRIQUE = 'CONDITIONS INITIALES' 
@@ -4394,7 +4390,7 @@ NOM = 'BINAIRE DU FICHIER DU NIVEAU DE LA MAREE'
 NOM1 = 'TIDAL WATER LEVEL FILE BINARY' 
 TYPE = CARACTERE 
 INDEX = 37 
-MNEMO = 'Variable BINMAR' 
+MNEMO = 'BINMAR' 
 TAILLE= 0 
 DEFAUT = 'STD' 
 DEFAUT1 = 'STD' 
@@ -4540,7 +4536,7 @@ NOM = 'PRISE EN COMPTE D''UN COURANT STATIONNAIRE'
 NOM1 = 'CONSIDERATION OF A STATIONARY CURRENT' 
 TYPE = LOGIQUE 
 INDEX = 6 
-MNEMO = 'Variable COUSTA' 
+MNEMO = 'COUSTA' 
 TAILLE= 0 
 DEFAUT = .FALSE. 
 DEFAUT1 = .FALSE. 
@@ -4908,3 +4904,87 @@ RUBRIQUE1 = 'GENERAL'
 NIVEAU = 1 
 AIDE= 'Pour imprimer la sequence des appels, mettre 1' 
 AIDE1 = 'If 1, calls of subroutines will be printed in the listing' 
+/ 
+/ ADDED BY JMH ON 31/01/2013 
+/ 
+NOM = 'NOMS DES VARIABLES' 
+NOM1 = 'NAMES OF VARIABLES' 
+TYPE = CARACTERE 
+INDEX = 45 
+MNEMO = 'NAMEU,NAMEV,NAMEWX,NAMEWY,NAMEH' 
+TAILLE = 5
+DEFAUT  = 'VITESSE U       M/S             ';
+          'VITESSE V       M/S             ';
+          'VENT X          M/S             ';
+          'VENT Y          M/S             ';
+          'HAUTEUR D''EAU   M               '
+/ FRENCH IS HERE INTENTIONAL, NOT A MISTAKE
+DEFAUT1 = 'VITESSE U       M/S             ';
+          'VITESSE V       M/S             ';
+          'VENT X          M/S             ';
+          'VENT Y          M/S             ';
+          'HAUTEUR D''EAU   M               '
+NIVEAU = 2 
+RUBRIQUE = 'FICHIERS DE DONNEES' 
+RUBRIQUE1 = 'DATA FILE' 
+AIDE = 'Nom des variables dans les fichiers au format SERAFIN
+        1: Vitesse U
+        2: Vitesse V
+        3: Vitesse du vent suivant X
+        4: Vitesse du vent suivant Y
+        5: Profondeur' 
+AIDE1= 'Names of variables in SERAFIN format files 
+        1: Velocity U
+        2: Velocity V
+        3: Wind velocity along X
+        4: Wind velocity along Y
+        5: Depth' 
+/
+NOM = 'UNITE DE TEMPS DU FICHIER DES COURANTS' 
+NOM1 = 'TIME UNIT IN CURRENTS FILE' 
+TYPE = REEL 
+INDEX = 81 
+MNEMO = 'UNITCOB' 
+TAILLE= 0 
+DEFAUT = 1.
+DEFAUT1 = 1.
+RUBRIQUE = 'FICHIERS DE DONNEES' 
+RUBRIQUE1 = 'DATA FILE'  
+NIVEAU = 2 
+AIDE = 'Unite donnee en secondes, par exemple 3600. si le temps
+est donne en heures' 
+AIDE1 = 'Unit given in seconds, for example 3600. if time
+is given in hours'
+/
+NOM = 'UNITE DE TEMPS DU FICHIER DU NIVEAU DE LA MARE' 
+NOM1 = 'TIME UNIT IN TIDAL WATER LEVEL FILE' 
+TYPE = REEL 
+INDEX = 82 
+MNEMO = 'UNITMAB' 
+TAILLE= 0 
+DEFAUT = 1.
+DEFAUT1 = 1.
+RUBRIQUE = 'FICHIERS DE DONNEES' 
+RUBRIQUE1 = 'DATA FILE'  
+NIVEAU = 2 
+AIDE = 'Unite donnee en secondes, par exemple 3600. si le temps
+est donne en heures' 
+AIDE1 = 'Unit given in seconds, for example 3600. if time
+is given in hours'
+/
+NOM = 'UNITE DE TEMPS DU FICHIER DES VENTS' 
+NOM1 = 'TIME UNIT IN WINDS FILE' 
+TYPE = REEL 
+INDEX = 83 
+MNEMO = 'UNITVEB' 
+TAILLE= 0 
+DEFAUT = 1.
+DEFAUT1 = 1.
+RUBRIQUE = 'FICHIERS DE DONNEES' 
+RUBRIQUE1 = 'DATA FILE'  
+NIVEAU = 2 
+AIDE = 'Unite donnee en secondes, par exemple 3600. si le temps
+est donne en heures' 
+AIDE1 = 'Unit given in seconds, for example 3600. if time
+is given in hours'
+/

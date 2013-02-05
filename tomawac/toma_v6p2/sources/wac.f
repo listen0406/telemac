@@ -13,6 +13,12 @@
 !+               SOLVES THE EQUATION FOR THE
 !+               DIRECTIONAL WAVE SPECTRUM
 !
+!history  J-M HERVOUET (EDF - LNHE)
+!+        29/01/2013
+!+        V6P3
+!+   Radiation stresses for Telemac now computed independently of the
+!+   printouts on results file.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| CALLING PROGRAM (IF COUPLING)
 !| DT_TEL         |-->| TELEMAC MODEL TIME STEP
@@ -64,7 +70,7 @@
 !
       DOUBLE PRECISION LAMBD0,DTSI,AT,AT0,TV1,TV2,TC1,TC2,TM1,TM2
       DOUBLE PRECISION VITVEN,VITMIN
-      INTEGER ADC,MDC,JDC,HDC,NVHMA,NVCOU,NBD,K,IPLAN,IFREQ
+      INTEGER ADC,MDC,JDC,HDC,NVHMA,NVCOU,NVWIN,NBD,K,IPLAN,IFREQ
       LOGICAL IMPRES, DEBRES
 !
       INTEGER, ALLOCATABLE :: QINDI(:)
@@ -282,34 +288,35 @@
 !
 !-----------------------------------------------------------------------
 !
-! PREPARATION DES SORTIES GRAPHIQUES
+!     PREPARATION DES SORTIES GRAPHIQUES
 !
-        ! CREATION DU JEU DE DONNEES POUR UN FORMAT DE FICHIER
-        ! FORMAT_RES.
-        ! LE JEU DE DONNEES EST CREE DANS LE FICHIER NRES, ET EST
-        ! DEFINIT PAR UN TITRE ET LES VARIABLES A ECRIRE.
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CREATE_DATASET'
-        CALL CREATE_DATASET(WAC_FILES(WACRES)%FMT, ! FORMAT FICHIER RESULTAT
-     &                      WAC_FILES(WACRES)%LU,  ! LU FICHIER RESULTAT
-     &                      TITCAS,     ! TITRE DE L'ETUDE
-     &                      MAXVAR,     ! MAX VARIABLES SORTIE
-     &                      TEXTE,      ! NOMS VARIABLES SORTIE
-     &                      SORLEO)     ! SORTIE OU PAS DES VARIABLES
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CREATE_DATASET'
-        ! ECRITURE DU MAILLAGE DANS LE FICHIER SORTIE :
-        ! SI ON EST ON PARALLEL, FAUT L'INDIQUER VIA NCSIZE ET NPTIR.
-        ! LES AUTRES INFORMATIONS SONT DANS MESH.
-        ! EN PLUS : DATE/TEMPS DE DEPART ET LES COORDONNEES DE
-        ! L'ORIGINE.
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
-        CALL WRITE_MESH(WAC_FILES(WACRES)%FMT, ! FORMAT FICHIER RESULTAT
-     &                  WAC_FILES(WACRES)%LU,  ! LU FICHIER RESULTAT
-     &                  MESH,          ! DESCRIPTEUR MAILLAGE
-     &                  1,             ! NOMBRE DE PLAN /NA/
-     &                  DATE,          ! DATE DEBUT
-     &                  TIME,          ! HEURE DEBUT
-     &                  I_ORIG,J_ORIG) ! COORDONNEES DE L'ORIGINE.
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
+!     CREATION DU JEU DE DONNEES POUR UN FORMAT DE FICHIER FORMAT_RES.
+!     LE JEU DE DONNEES EST CREE DANS LE FICHIER NRES, ET EST DEFINI  
+!     PAR UN TITRE ET LES VARIABLES A ECRIRE.
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CREATE_DATASET'
+      CALL CREATE_DATASET(WAC_FILES(WACRES)%FMT, ! FORMAT FICHIER RESULTAT
+     &                    WAC_FILES(WACRES)%LU,  ! LU FICHIER RESULTAT
+     &                    TITCAS,     ! TITRE DE L'ETUDE
+     &                    MAXVAR,     ! MAX VARIABLES SORTIE
+     &                    TEXTE,      ! NOMS VARIABLES SORTIE
+     &                    SORLEO)     ! SORTIE OU PAS DES VARIABLES
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CREATE_DATASET'
+!
+!     ECRITURE DU MAILLAGE DANS LE FICHIER SORTIE :
+!     SI ON EST ON PARALLEL, FAUT L'INDIQUER VIA NCSIZE ET NPTIR.
+!     LES AUTRES INFORMATIONS SONT DANS MESH.
+!     EN PLUS : DATE/TEMPS DE DEPART ET LES COORDONNEES DE L'ORIGINE.
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
+      CALL WRITE_MESH(WAC_FILES(WACRES)%FMT, ! FORMAT FICHIER RESULTAT
+     &                WAC_FILES(WACRES)%LU,  ! LU FICHIER RESULTAT
+     &                MESH,          ! DESCRIPTEUR MAILLAGE
+     &                1,             ! NOMBRE DE PLAN /NA/
+     &                DATE,          ! DATE DEBUT
+     &                TIME,          ! HEURE DEBUT
+     &                I_ORIG,J_ORIG) ! COORDONNEES DE L'ORIGINE.
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
 !
 !-----------------------------------------------------------------------
 !
@@ -320,6 +327,7 @@
 !=====C INITIALISATION DES VECTEURS DE DISCRETISATION, DU COURANT,
 !  2  C DU VENT ET DU SPECTRE DE VARIANCE.
 !=====C===========================================================
+!
       LT=0
       DTSI=DT/NSITS
 !
@@ -343,6 +351,12 @@
 !
 !-----------------------------------------------------------------------
 !
+!     INITIALISING DZHDT (BUT MAYBE REDONE IN LECSUI OR CONDIW)
+!
+      DO IP=1,NPOIN2
+        SDZHDT%R(IP)=0.D0
+      ENDDO
+!
       IF(SUIT) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LECSUI'
         CALL LECSUI(SF%R  ,NPLAN ,NF    ,STETA%R, SFR%R  ,
@@ -357,16 +371,12 @@
       ELSE
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CONDIW'
         CALL CONDIW(AT,LT,TC1,TC2,TV1,TV2,TM1,TM2, 
-     &              NVHMA,NVCOU,PART,U_TEL,V_TEL,H_TEL)
+     &              NVHMA,NVCOU,NVWIN,PART,U_TEL,V_TEL,H_TEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CONDIW'
-!
-!       JMH: DEPTH MAY BE INITIALISED IN CONDIW
-!       IF(PART.EQ.0) THEN
-          DO IP=1,NPOIN2
-            SDZHDT%R(IP)=0.D0
-            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
-          ENDDO
-!       ENDIF
+!       JMH: DEPTH MAY BE MODIFIED IN CONDIW
+        DO IP=1,NPOIN2
+          IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
+        ENDDO
       ENDIF
       AT0=AT
 !
@@ -498,12 +508,12 @@
         ENDDO
       ENDIF
 !
-!
-!
 !=====C
 !  6  C INITIALISATION DE CERTAINS TABLEAUX UTILES.
 !=====C============================================
-!COUPLAGE TELEMAC-TOMAWAC si PART=0
+!
+!     COUPLAGE TELEMAC-TOMAWAC si PART=0
+!
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INITAB'
       CALL INITAB( SIBOR%I, MESH%IFABOR%I, NELEM2, PART)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE INITAB'
@@ -511,7 +521,6 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE IMPR'
       CALL IMPR(LISPRD,LT,AT,LT,3)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE IMPR'
-!
 !
 !=====C
 !  7  C AFFECTATION DES CONDITIONS AUX LIMITES A L'INSTANT INITIAL.
@@ -531,11 +540,10 @@
      & DEPTH   , FRABL   , BOUNDARY_COLOUR%I)
        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
 !
-!
-!
 !=====C CALCUL DES NOMBRES D'ONDE (XK), DE LA VITESSE DE GROUPE (CG) ET
 !  8  C DU FACTEUR DE PASSAGE (B) EN SPECTRE DE VARIANCE EN (FR,TETA).
 !=====C=================================================================
+!
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INIPHY'
       CALL INIPHY
      &( SXK%R   , SCG%R , SB%R , SDEPTH%R , SFR%R ,
@@ -552,21 +560,22 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRETE'
       ENDIF
 !
-!
 !=====C
 !  9  C SORTIES GRAPHIQUES (EVENTUELLES) A L'ETAT INITIAL.
 !=====C===================================================
 !
 !.....9.1 CHOIX DES POINTS DE SORTIE DU SPECTRE DIRECTIONNEL.
-!     """""""""""""""""""""""""""""""""""""""""""""""""""""""
+!     
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PROXIM'
-      CALL PROXIM(NOLEO,XLEO,YLEO,MESH%X%R,MESH%Y%R,
-     &            NPLEO,NPOIN2,MESH%IKLE%I,NELEM2,NELEM2)
+      IF(NPLEO.GT.0) THEN
+        CALL PROXIM(NOLEO,XLEO,YLEO,MESH%X%R,MESH%Y%R,
+     &              NPLEO,NPOIN2,MESH%IKLE%I,NELEM2,NELEM2)
+      ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PROXIM'
 !
 !.....9.2 TEST POUR SAVOIR SI ON IMPRIME OU PAS.
-!     """"""""""""""""""""""""""""""""""""""""""
+!     
       IMPRES=.FALSE.
       DEBRES=.FALSE.
       IF(LT.EQ.GRADEB) THEN
@@ -577,9 +586,13 @@
       IF(IMPRES) THEN
 !
 !.....9.3 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
-!     """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DUMP2D'
+!
+!       THE VARIABLES ARE COMPUTED HERE WITH THE ORIGINAL SPECTRUM
+!       DONE IN SPEINI, THERE IS NO CALL TRANSF BEFORE BECAUSE
+!       CURRENTS ARE NOT TAKEN INTO ACCOUNT IN SPEINI
+!
         CALL DUMP2D(LT,SF%R,NPOIN3*NF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
 !
@@ -591,7 +604,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
 !
 !.....9.4 IMPRESSION (EVENTUELLE) DES SPECTRES DIRECTIONNELS.
-!     """""""""""""""""""""""""""""""""""""""""""""""""""""""
+!    
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         CALL ECRSPE
      &( SF%R    , STETA%R, NPLAN ,
@@ -603,12 +616,12 @@
 !
       ENDIF
 !
-!
 !=====C
 !  10 C PREPARATION DE LA PROPAGATION (REMONTEE DES CARACTERISTIQUES).
 !=====C===============================================================
 !
-      IF (PROP) THEN
+      IF(PROP) THEN
+!
         CALL IMPR(LISPRD,LT,AT,LT,1)
         CALL IMPR(LISPRD,LT,AT,LT,2)
 !
@@ -665,7 +678,7 @@
       DO 10 LT_WAC=1,NIT
 !
 !.....11.1 AFFECTATION DE LA DATE DE FIN DU PAS DE TEMPS COURANT.
-!     """""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+!    
       AT=AT+DT
 !Calcul de LT (NOTE JMH: WHY NOT LT=LT+1 ?)
       LT=NINT((AT-AT0)/DT)
@@ -674,8 +687,8 @@
 !
       CALL IMPR(LISPRD,LT,AT,LT,3)
 !
-!.....11.2 AFFECTATION DES CONDITIONS AUX LIMITES.
-!     """"""""""""""""""""""""""""""""""""""""""""
+!     11.2 AFFECTATION DES CONDITIONS AUX LIMITES.
+!     
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
       CALL LIMWAC
      &(SF%R    , SFBOR%R , SLIFBR%I , NPTFR  , NPLAN , NF    ,
@@ -690,25 +703,25 @@
      & DEPTH      , FRABL   ,BOUNDARY_COLOUR%I)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
 !
-!.....11.2b MISE A ZERO DU SPECTRE SUR LES POINTS OU PROF < PROMIN
-!     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+!     11.2b MISE A ZERO DU SPECTRE SUR LES POINTS OU PROF < PROMIN
+!     
       IF (.NOT.PROINF) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRETE'
         CALL ECRETE( SF%R    , SDEPTH%R, NPOIN2, NPLAN , NF , PROMIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRETE'
       ENDIF
 !
-      IF (MAREE) THEN
-       LT1=MAX((LT/LAM)*LAM,2)
-       IF (LT.EQ.LT1) THEN
-        DO IP=1,NPOIN2
-          DEPTH(IP)=ZREPOS-ZF(IP)
-        ENDDO
-       ENDIF
+      IF(MAREE) THEN
+        LT1=MAX((LT/LAM)*LAM,2)
+        IF(LT.EQ.LT1) THEN
+          DO IP=1,NPOIN2
+            DEPTH(IP)=ZREPOS-ZF(IP)
+          ENDDO
+        ENDIF
       ENDIF
 !
 !......11.3 A JOUR DE LA BATHY ET DES COURANTS
-!      """"""""""""""""""""""""""""""""""""""""
+!      
 !COUPLAGE TELEMAC-TOMAWAC : en cas de couplage, actualisation
 !         des courants et de l'hauteur d'eau (et de leurs gradients)
 !         tous les DT_TEL
@@ -829,7 +842,7 @@
      &  NF1,NF2,NT1,NCONF,NCONFM,SEUIL,LBUF,DIMBUF,F_POIN,T_POIN,
      &  F_COEF,F_PROJ,TB_SCA,K_IF1,K_1P,K_1M,K_IF2,K_IF3,K_1P2P,K_1P2M,
      &  K_1P3P,K_1P3M,K_1M2P,K_1M2M,K_1M3P,K_1M3M,IDCONF,TB_V14,TB_V24,
-     &  TB_V34,TB_TPM,TB_TMP,TB_FAC,MDIA,IANMDI,COEMDI)
+     &  TB_V34,TB_TPM,TB_TMP,TB_FAC,MDIA,IANMDI,COEMDI,NVWIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
       ENDIF
 !
@@ -857,13 +870,13 @@
         ENDIF
 !
 !.....11.7 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
-!     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+!     
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DUMP2D'
         IF(COURAN.OR.PART.EQ.1) THEN
           CALL DUMP2D(LT,STSTOT%R,NPOIN3*NF)
         ELSE
           CALL DUMP2D(LT,SF%R,NPOIN3*NF)
-        ENDIF
+        ENDIF       
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DUMP2D'
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
@@ -874,7 +887,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
 !
 !.....11.8 IMPRESSION (EVENTUELLE) DES SPECTRES DIRECTIONNELS.
-!     """"""""""""""""""""""""""""""""""""""""""""""""""""""""
+!     
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IF(COURAN.OR.PART.EQ.1) THEN
           CALL ECRSPE(STSTOT%R,STETA%R,NPLAN,
@@ -893,11 +906,22 @@
 !
       ENDIF
 !
-!     Passage a TELEMAC des valeurs de FX, FY et des vents (si presents)
+!     RADIATION STRESSES COMPUTED HERE FOR TELEMAC INDEPENDENTLY
+!     OF THE PRINTS TO RESULT FILE, WHICH IS NOT MANDATORY  
 !
       IF(PART.EQ.1.AND.LT_WAC.EQ.NIT) THEN
-        CALL OV('X=Y     ',FX_WAC%R,STRA51%R,STRA51%R,0.D0,NPOIN2)
-        CALL OV('X=Y     ',FY_WAC%R,STRA52%R,STRA52%R,0.D0,NPOIN2)
+!       STSTOT WORK ARRAY (ABSOLUTE FREQUENCY) FOR CALL RADIAT BELOW
+        CALL TRANSF(STSTOT%R , SF%R  , SFR%R , SDFR%R, SCOSTE%R,
+     &              SSINTE%R , SUC%R , SVC%R , SXK%R , SITR11%I,
+     &              SITR12%I , SITR13%I      , STRA31%R, STRA32%R,
+     &              NPOIN2   , NPLAN , NF    , RAISF ,
+!                   TO FORCE THE WORK WHATEVER LT,GRADEB,GRAPRD
+     &              1,1,1)                   
+        CALL RADIAT(FX_WAC%R,FY_WAC%R,STRA53%R,STRA54%R,STRA55%R,
+     &              SXK%R,STSTOT%R,SCG%R,SDEPTH%R,
+!                   STSDER%R WORK TABLE HERE
+     &              STSDER%R,
+     &              STRA36%R,STRA37%R,STRA38%R,STRA39%R)        
         IF(VENT) THEN
           CALL OV('X=Y     ',UV_WAC%R,SUV%R,SUV%R,0.D0,NPOIN2)
           CALL OV('X=Y     ',VV_WAC%R,SVV%R,SVV%R,0.D0,NPOIN2)

@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( AT, LT , TC1, TC2, TV1, TV2, TM1, TM2 , 
-     &  NVHMA  , NVCOU, PART , U_TEL, V_TEL , H_TEL )
+     &  NVHMA,NVCOU,NVWIN, PART , U_TEL, V_TEL , H_TEL )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   10/06/2011
@@ -47,8 +47,9 @@
 !| AT             |<--| COMPUTATION TIME
 !| H_TEL          |-->| TELEMAC WATER DEPTH
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
-!| NVCOU          |---| NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
-!| NVHMA          |<--| N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
+!| NVCOU          |---| NUMBER OF VARIABLES OF THE CURRENT FILE
+!| NVHMA          |<--| N.OF VARIABLES OF THE WATER LEVEL FILE
+!| NVWIN          |<--| N.OF VARIABLES OF THE WIND FILE
 !| PART           |-->| FLAG FOR DIRECT COUPLING WITH TELEMAC
 !| TC1            |<--| TIME T1 IN THE CURRENT FILE
 !| TC2            |<--| TIME T2 IN THE CURRENT FILE
@@ -73,30 +74,28 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: PART,LT
-      INTEGER, INTENT(INOUT)          :: NVHMA,NVCOU
+      INTEGER, INTENT(INOUT)          :: NVHMA,NVCOU,NVWIN
       DOUBLE PRECISION, INTENT(INOUT) :: AT,TC1,TC2,TV1,TV2,TM1,TM2
       TYPE(BIEF_OBJ), INTENT(IN)      :: U_TEL,V_TEL,H_TEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IBID,UL
-      CHARACTER(LEN=7) CHDON
+      LOGICAL TROUVE(3)
 !
 !-----------------------------------------------------------------------
 !
-      AT  = 0.D0
+      AT = 0.D0
 !
 !-----------------------------------------------------------------------
 !
 !     INITIALISES THE TIDAL CURRENT AND WATER LEVEL
 !
-      IF(MAREE) THEN
+      TROUVE(1)=.FALSE.
+      TROUVE(2)=.FALSE.
+      TROUVE(3)=.FALSE.
 !
-        IF(LNG.EQ.1) THEN
-          CHDON='COURANT'
-        ELSE
-          CHDON='CURRENT'
-        ENDIF
+      IF(MAREE) THEN
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
@@ -121,15 +120,33 @@
      &                SZM2%R,SDZHDT%R,MESH%X%R,MESH%Y%R ,
      &                NPOIN2,AT,DDC,LT)
         ELSE
-!         READS IN THE TIDAL CURRENT FROM BINARY FILE
-          CALL LECDOI(SUC%R,SVC%R,MESH%X%R,MESH%Y%R,
+!
+!         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
+!
+          CALL LECDOI(SUC%R,NAMEU,
+     &                      'VELOCITY U      M/S             ',2,    
+     &                SVC%R,NAMEV,
+     &                      'VELOCITY V      M/S             ',2, 
+     &                SDEPTH%R,NAMEH,
+     &                         'WATER DEPTH     M               ',1, 
+     &                MESH%X%R,MESH%Y%R,
      &                NPOIN2,WAC_FILES(WACCOB)%LU,BINCOU,NBOR,NPTFR,
-     &                AT,DDC,TC1,TC2,SUC1%R,SVC1%R,SUC2%R,SVC2%R,
-     &                INDIC,CHDON,NVCOU)
+     &                AT,DDC,TC1,TC2,SUC1%R,SUC2%R,SVC1%R,SVC2%R,
+     &                SZM1%R,SZM2%R,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
+     &                UNITCOB)
+!         IF DEPTH READ
+          IF(TROUVE(3)) THEN
+            CALL OV('X=Y-Z   ',DZHDT,SZM2%R,SZM1%R,0.D0,NPOIN2)
+            CALL OV('X=CX    ',DZHDT,DZHDT,DZHDT,1.D0/(TC2-TC1),NPOIN2)
+          ELSE
+            CALL OV('X=C     ',DZHDT,DZHDT,DZHDT,0.D0,NPOIN2)
+          ENDIF
+!
         ENDIF
 !
-!       READS IN THE TIDAL WATER LEVEL
+!       READS IN THE TIDAL WATER LEVEL IF NOT FOUND IN CURRENT FILE
 !
+        IF(.NOT.TROUVE(3)) THEN
         IF(WAC_FILES(WACMAF)%NAME(1:1).EQ.' '.AND.
      &     WAC_FILES(WACMAB)%NAME(1:1).EQ.' ') THEN
           IF(WAC_FILES(WACCOF)%NAME.NE.' '.OR.
@@ -148,21 +165,32 @@
           ENDIF
         ELSE
           IF(WAC_FILES(WACMAF)%NAME(1:1).NE.' ') THEN
-            WRITE(LU,*) 'LECTURE COURANT DANS FICHIER LECHAM MAF'
+            IF(LNG.EQ.1) WRITE(LU,*) 'LECTURE HAUTEUR DANS FICHIER MAF'
+            IF(LNG.EQ.2) WRITE(LU,*) 'READING DEPTH IN FILE MAF'
             UL=WAC_FILES(WACMAF)%LU
           ELSE
-            WRITE(LU,*) 'LECTURE COURANT DANS FICHIER LECHAM MAB'
+            IF(LNG.EQ.1) WRITE(LU,*) 'LECTURE HAUTEUR DANS FICHIER MAB'
+            IF(LNG.EQ.1) WRITE(LU,*) 'READING DEPTH IN FILE MAB'
             UL=WAC_FILES(WACMAB)%LU
           ENDIF
-          CALL LECHAM(STRA31%R,SDZHDT%R,MESH%X%R,MESH%Y%R,
-     &                NPOIN2,UL,BINMAR,NBOR,NPTFR,AT,DDC,TM1,TM2, 
-     &                SZM1%R,SZM2%R,INDIM,IDHMA,NVHMA)
+          CALL LECDOI(SUC%R,NAMEU,
+     &                      'VELOCITY U      M/S             ',0,    
+     &                SVC%R,NAMEV,
+     &                      'VELOCITY V      M/S             ',0, 
+     &                SDEPTH%R,NAMEH,
+     &                         'WATER DEPTH     M               ',2, 
+     &                MESH%X%R,MESH%Y%R,NPOIN2,UL,BINMAR,NBOR,NPTFR,
+     &                AT,DDC,TM1,TM2,SUC1%R,SUC2%R,SVC1%R,SVC2%R,
+     &                SZM1%R,SZM2%R,INDIM,'HAUTEUR',NVHMA,TEXMAB,TROUVE,
+     &                UNITMAB)
+          CALL OV('X=Y-Z   ',DZHDT,SZM2%R,SZM1%R,0.D0,NPOIN2)
+          CALL OV('X=CX    ',DZHDT,DZHDT,DZHDT,1.D0/(TM2-TM1),NPOIN2)
         ENDIF
-        CALL OV('X=X+Y   ',SDEPTH%R,STRA31%R,ST1%R,0.D0,NPOIN2)
 !
       ENDIF
+      ENDIF
 !
-!     INITIALISES THE CURRENT
+!     INITIALISES THE CONSTANT CURRENT
 !
       IF(COUSTA) THEN
         IF(WAC_FILES(WACCOF)%NAME(1:1).EQ.' '.AND.
@@ -197,17 +225,17 @@
           ELSE
             UL=WAC_FILES(WACCOB)%LU
           ENDIF
-!         HERE DEPTH READ AS THIRD VARIABLE
-          CALL LECDON(SUC%R,'VITESSE U       M/S             ',
+!         HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
+          CALL LECDON(SUC%R,NAMEU,
      &                      'VELOCITY U      M/S             ',2,    
-     &                SVC%R,'VITESSE V       M/S             ',
+     &                SVC%R,NAMEV,
      &                      'VELOCITY V      M/S             ',2, 
-     &                SDEPTH%R,'HAUTEUR D''EAU   M               ',
+     &                SDEPTH%R,NAMEH,
      &                         'WATER DEPTH     M               ',1, 
      &                MESH%X%R,MESH%Y%R,NPOIN2,UL,BINCOU,NBOR,NPTFR,
-     &                NPTT,INDIC,'COURANT')
+     &                NPTT,INDIC,'COURANT',TEXCOB,TROUVE)
         ENDIF
-        DZHDT = 0.D0
+        CALL OV('X=C     ',DZHDT,DZHDT,DZHDT,0.D0,NPOIN2)
       ENDIF
 !
       IF(PART.EQ.0) THEN
@@ -221,11 +249,6 @@
 !   INITIALISES THE WIND
 !
       IF(VENT) THEN
-        IF(LNG.EQ.1) THEN
-          CHDON='VENT   '
-        ELSEIF(LNG.EQ.2) THEN
-          CHDON='WIND   '
-        ENDIF
 !
         IF(WAC_FILES(WACVEF)%NAME(1:1).EQ.' '.AND.
      &     WAC_FILES(WACVEB)%NAME(1:1).EQ.' '     ) THEN
@@ -249,19 +272,26 @@
             UL=WAC_FILES(WACVEB)%LU
           ENDIF
           IF(VENSTA) THEN
-            CALL LECDON(SUV%R,'VENT X          M/S             ',
+            CALL LECDON(SUV%R,NAMEWX,
      &                        'WIND ALONG X    M/S             ',2,    
-     &                  SVV%R,'VENT Y          M/S             ',
+     &                  SVV%R,NAMEWY,
      &                        'WIND ALONG Y    M/S             ',2, 
      &                  SVV%R,'????????????????????????????????',
      &                        '????????????????????????????????',0, 
      &                  MESH%X%R,MESH%Y%R,NPOIN2,UL,BINVEN,NBOR,NPTFR,
-     &                  NPTT,INDIC,'WIND   ')
+     &                  NPTT,INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
-            CALL LECDOI(SUV%R,SVV%R,MESH%X%R,MESH%Y%R,
+            CALL LECDOI(SUV%R,NAMEWX,
+     &                        'WIND ALONG X    M/S             ',2, 
+     &                  SVV%R,NAMEWY,
+     &                        'WIND ALONG Y    M/S             ',2, 
+     &                  SVV%R,'????????????????????????????????',
+     &                        '????????????????????????????????',0, 
+     &                  MESH%X%R,MESH%Y%R,
      &                  NPOIN2,UL,BINVEN,NBOR,NPTFR,
-     &                  AT,DDC,TV1,TV2,SUV1%R,SVV1%R,SUV2%R,SVV2%R,
-     &                  INDIV,CHDON,IBID)
+     &                  AT,DDC,TV1,TV2,SUV1%R,SUV2%R,SVV1%R,SVV2%R,
+     &                  SVV1%R,SVV2%R,INDIV,'VENT   ',NVWIN,TEXVEB,
+     &                  TROUVE,UNITVEB)
           ENDIF
         ENDIF
       ENDIF
@@ -270,12 +300,11 @@
 !
 !     INITIALISES F
 !
-      CALL SPEINI
-     &  ( SF%R  , TRA01(1:NF)   , TRA01(NF+1:NF+NPLAN),
-     &    SUV%R , SVV%R      , SFR%R  , STETA%R  , GRAVIT,
-     &    FREMAX   , FETCH , SIGMAA, SIGMAB , GAMMA  , FPIC  , HM0   ,
-     &    ALPHIL   , TETA1 , SPRED1, TETA2  , SPRED2 , XLAMDA, NPOIN2,
-     &    NPLAN    , NF    , INISPE, E2FMIN , DEPTH  , FRABI  )
+      CALL SPEINI(SF%R,TRA01(1:NF),TRA01(NF+1:NF+NPLAN),
+     &            SUV%R,SVV%R,SFR%R,STETA%R,GRAVIT,
+     &            FREMAX,FETCH,SIGMAA,SIGMAB,GAMMA,FPIC,HM0,
+     &            ALPHIL,TETA1,SPRED1,TETA2,SPRED2,XLAMDA,NPOIN2,
+     &            NPLAN,NF,INISPE,E2FMIN,DEPTH,FRABI)
 !
 !-----------------------------------------------------------------------
 !
