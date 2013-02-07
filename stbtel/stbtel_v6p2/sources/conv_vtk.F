@@ -35,6 +35,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+#if defined(HAVE_VTK)
       INTEGER :: IERR,ITIME,I,J
       INTEGER, ALLOCATABLE :: CELL_TYPE(:), CONNECT(:)
       CHARACTER(LEN=MAXLENHARD) :: FILENAME
@@ -119,5 +120,14 @@
       IF(LNG.EQ.1) WRITE(LU,*) '------FIN ECRITURE DU FICHIER VTK'
       IF(LNG.EQ.2) WRITE(LU,*) '------ENDING WRITTING OF VTK FILE'
       WRITE(LU,*) '----------------------------------------------------'
+#else
+      IF(LNG.EQ.1) WRITE(LU,*) 
+     &       'ERREUR : TENTATIVE D ECRITURE D UN FICHIER VTK ',
+     &       'SANS LA BIBLIOTHEQUE'
+      IF(LNG.EQ.2) WRITE(LU,*) 
+     &       'ERROR : TRYING TO WRITE VTK FILE WITHOUT VTK LIBRARY'
+      CALL PLANTE2(-1)
+
+#endif
       END SUBROUTINE
       END MODULE

@@ -627,7 +627,7 @@
       WRITE(LU,*) '----------------------------------------------------'
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 
-     &       'ERREUR : TENTQTIVE DE LECTURE D UN FICHIER MED ',
+     &       'ERREUR : TENTATIVE DE LECTURE D UN FICHIER MED ',
      &       'SANS LA BIBLIOTHEQUE'
       IF(LNG.EQ.2) WRITE(LU,*) 
      &       'ERROR : TRYING TO READ MED FILE WITHOUT MED LIBRARY'

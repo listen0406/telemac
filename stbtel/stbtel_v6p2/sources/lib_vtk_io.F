@@ -2,6 +2,7 @@
 !------------------------------------------------------
       implicit none
       private
+#if defined(HAVE_VTK)
       ! functions for VTK LEGACY
       public:: VTK_INI
       public:: VTK_GEO
@@ -3674,6 +3675,7 @@
         return
         !--------------------------------------------------------------------------------------------------------------------------------
         end function VTK_END_XML
+#endif
       end module LIB_VTK_IO
       !!
       !!\appendix
