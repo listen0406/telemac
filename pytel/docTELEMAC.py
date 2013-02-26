@@ -141,7 +141,7 @@ if __name__ == "__main__":
            docDir = cfg['MODULES'][codeName]['path'] + sep + 'documentation' + sep + 'validation'
            chdir(docDir)
            if options.cleanup:
-             print '\nCleaning up folder '+docDir+'\n\ 
+             print '\nCleaning up folder '+docDir+'\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
              cleanDoc(docDir)
            else:
