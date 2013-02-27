@@ -149,7 +149,7 @@ if __name__ == "__main__":
            if options.cleanup or options.fullcleanup:
              print '\nCleaning up folder '+docDir+'\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-             cleanDoc(docDir,fullcleanup)
+             cleanDoc(docDir,options.fullcleanup)
            else:
              print '\nCompilation of the validation documentation for '+ codeName +'\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
