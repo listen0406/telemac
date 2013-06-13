@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -43,6 +43,31 @@
 !+   Modification for culvert management (no declared sources)
 !+   Allocation for Tubes/Bridges
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        12/02/2013
+!+        V6P3
+!+   Treatment of drogues (floats) changed.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        14/03/2013
+!+        V6P3
+!+   Treatment of latitude-longitude coordinates (call to almesh).
+!
+!history  C. COULET (ARTELIA)
+!+        23/04/2013
+!+        V6P3
+!+   Correction of a bug in BUSE.F
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        22/05/2013
+!+        V6P3
+!+   Size of arrays in TB modified in case of floats.
+!
+!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
+!+        12/06/2013
+!+        V6P3
+!+   Adaptation to the dynamic allocation of weirs
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -59,7 +84,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,I3,I4,ITRAC
+      INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,I3,I4,ITRAC,SIZ
       INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT
       INTEGER IELBU,IELBH,IELBT,IELBK,IELBE,IELB1
       INTEGER IELBX,CFG(2),CFGBOR(2),ERR
@@ -111,7 +136,8 @@
 !
       CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,T2D_FILES(T2DGEO)%LU,
      &            EQUA,I3=I3,I4=I4,
-     &            FILE_FORMAT=T2D_FILES(T2DGEO)%FMT)
+     &            FILE_FORMAT=T2D_FILES(T2DGEO)%FMT,
+     &            PROJECTION=PROTYP,LATI0=LAMBD0,LONGI0=PHI0)
 !
 !     IF COORDINATES OF ORIGIN ARE IN GEOMETRY FILE AND NOT IN STEERING
 !     FILE, THE VALUES OF GEOMETRY FILE ARE TAKEN
@@ -493,7 +519,11 @@
 !
       CALL ALLBLO(TB ,'TB    ')
 !
-      CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',IELMX,1,2,MESH)
+      IF(NFLOT_MAX.GT.BIEF_NBPTS(IELMX,MESH)) THEN
+        CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',NFLOT_MAX,1,0,MESH)
+      ELSE
+        CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',IELMX,1,2,MESH)
+      ENDIF
 !
 !     ALIAS FOR THE FIRST 22 WORKING ARRAYS OF THE BLOCK: TB
 !
@@ -731,6 +761,18 @@
         CALL BIEF_ALLVEC(1,PLUIE,'PLUIE ',0    ,1,0,MESH)
       ENDIF
 !
+!     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
+!
+      IF(INCLUS(COUPLING,'SISYPHE').AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+        CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',IELMH,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',0    ,1,0,MESH)
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 ! ALLOCATES THE BLOCKS
@@ -795,16 +837,10 @@
 !
 !_______________________________________________________________________
 !
-      IF(NFLOT.NE.0) THEN
-        CALL BIEF_ALLVEC(1,XFLOT ,'XFLOT ',NITFLO*NFLOT,1,0,MESH)
-        CALL BIEF_ALLVEC(1,YFLOT ,'YFLOT ',NITFLO*NFLOT,1,0,MESH)
-        CALL BIEF_ALLVEC(1,SHPFLO,'SHPFLO',
-     &                     BIEF_NBPEL(IELM1,MESH)*NFLOT,1,0,MESH)
-      ELSE
-        CALL BIEF_ALLVEC(1,XFLOT ,'XFLOT ',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,YFLOT ,'YFLOT ',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,SHPFLO,'SHPFLO',0,1,0,MESH)
-      ENDIF
+      CALL BIEF_ALLVEC(1,XFLOT ,'XFLOT ',NFLOT_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,YFLOT ,'YFLOT ',NFLOT_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(1,SHPFLO,'SHPFLO',
+     &                        BIEF_NBPEL(IELM1,MESH)*NFLOT_MAX,1,0,MESH)
 !
 !_______________________________________________________________________
 !
@@ -889,9 +925,11 @@
         CALL BIEF_ALLVEC(1,DBUS  ,'DBUS  ',NBUSE,1,0,MESH)
         CALL BIEF_ALLVEC(1,LRGBUS,'LRGBUS',NBUSE,1,0,MESH)
         CALL BIEF_ALLVEC(1,HAUBUS,'HAUBUS',NBUSE,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SECBUS,'SECBUS',NBUSE,1,0,MESH)
         CALL BIEF_ALLVEC(2,CLPBUS,'CLPBUS',NBUSE,1,0,MESH)
         DO I=1, NBUSE
           DBUS%R(I)=0.D0
+          SECBUS%R(I)=1.D0
         ENDDO
         CALL ALLBLO(TBUS ,'TBUS  ')
         IF(NTRAC.GT.0) THEN
@@ -914,7 +952,8 @@
         CALL BIEF_ALLVEC(1,DBUS  ,'DBUS  ',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,LRGBUS,'LRGBUS',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,HAUBUS,'HAUBUS',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,CLPBUS,'CLPBUS',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SECBUS,'SECBUS',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,CLPBUS,'CLPBUS',0,1,0,MESH)
         CALL ALLBLO(TBUS ,'TBUS  ')
         IF(NTRAC.GT.0) THEN
           CALL BIEF_ALLVEC_IN_BLOCK(TBUS,NTRAC,1,'TBUS  ',
@@ -996,17 +1035,24 @@
 !
 !     INTEGER WORKING ARRAY (MINIMUM SIZE NELEM)
 !
-      IF(IELMX.GT.11) THEN
-        CALL BIEF_ALLVEC(2,IT1,'IT1   ',IELMX,1,2,MESH)
-        CALL BIEF_ALLVEC(2,IT2,'IT2   ',IELMX,1,2,MESH)
-        CALL BIEF_ALLVEC(2,IT3,'IT3   ',IELMX,1,2,MESH)
-        CALL BIEF_ALLVEC(2,IT4,'IT4   ',IELMX,1,2,MESH)
-      ELSE
-        CALL BIEF_ALLVEC(2,IT1,'IT1   ',   10,1,2,MESH)
-        CALL BIEF_ALLVEC(2,IT2,'IT2   ',   10,1,2,MESH)
-        CALL BIEF_ALLVEC(2,IT3,'IT3   ',   10,1,2,MESH)
-        CALL BIEF_ALLVEC(2,IT4,'IT4   ',   10,1,2,MESH)
-      ENDIF
+      SIZ=MAX(BIEF_NBPTS(IELMX,MESH),
+     &        BIEF_NBPTS(10,MESH),
+     &        NFLOT_MAX)
+      CALL BIEF_ALLVEC(2,IT1,'IT1   ',SIZ,1,0,MESH)
+      CALL BIEF_ALLVEC(2,IT2,'IT2   ',SIZ,1,0,MESH)
+      CALL BIEF_ALLVEC(2,IT3,'IT3   ',SIZ,1,0,MESH)
+      CALL BIEF_ALLVEC(2,IT4,'IT4   ',SIZ,1,0,MESH)
+!     IF(IELMX.GT.11) THEN
+!       CALL BIEF_ALLVEC(2,IT1,'IT1   ',IELMX,1,2,MESH)
+!       CALL BIEF_ALLVEC(2,IT2,'IT2   ',IELMX,1,2,MESH)
+!       CALL BIEF_ALLVEC(2,IT3,'IT3   ',IELMX,1,2,MESH)
+!       CALL BIEF_ALLVEC(2,IT4,'IT4   ',IELMX,1,2,MESH)
+!     ELSE
+!       CALL BIEF_ALLVEC(2,IT1,'IT1   ',   10,1,2,MESH)
+!       CALL BIEF_ALLVEC(2,IT2,'IT2   ',   10,1,2,MESH)
+!       CALL BIEF_ALLVEC(2,IT3,'IT3   ',   10,1,2,MESH)
+!       CALL BIEF_ALLVEC(2,IT4,'IT4   ',   10,1,2,MESH)
+!     ENDIF
 !
 !_______________________________________________________________________
 !
@@ -1014,12 +1060,10 @@
 !
 !_______________________________________________________________________
 !
-!     IF THERE ARE NO DRIFTS, NO TEST ON NFLOT
-!     IF NFLOT IS 0, THE VECTORS WILL HAVE NO SIZE
-      CALL BIEF_ALLVEC(2,DEBFLO,'DEBFLO',NFLOT         ,1,0,MESH)
-      CALL BIEF_ALLVEC(2,FINFLO,'FINFLO',NFLOT         ,1,0,MESH)
-      CALL BIEF_ALLVEC(2,ELTFLO,'ELTFLO',NFLOT         ,1,0,MESH)
-      CALL BIEF_ALLVEC(2,IKLFLO,'IKLFLO',NFLOT*NITFLO*3,1,0,MESH)
+      CALL BIEF_ALLVEC(2,DEBFLO,'DEBFLO',NFLOT_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(2,FINFLO,'FINFLO',NFLOT_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(2,ELTFLO,'ELTFLO',NFLOT_MAX,1,0,MESH)
+      CALL BIEF_ALLVEC(2,TAGFLO,'TAGFLO',NFLOT_MAX,1,0,MESH)
 !
 !_______________________________________________________________________
 !
@@ -1035,21 +1079,6 @@
         CALL BIEF_ALLVEC(2,DEBLAG,'DEBLAG',0         ,1,0,MESH)
         CALL BIEF_ALLVEC(2,FINLAG,'FINLAG',0         ,1,0,MESH)
         CALL BIEF_ALLVEC(2,ELTLAG,'ELTLAG',0         ,1,0,MESH)
-      ENDIF
-!
-!_______________________________________________________________________
-!
-!  ARRAYS USED FOR WEIRS
-!
-!-----------------------------------------------------------------------
-!
-!     NUMDIG (2, NWEIRS, NPSMAX) IN ACTUAL FACT
-!     NPOIN IS GREATER THAN NWEIRS * NPSMAX, WHICH ARE BOTH
-!     READ IN THE SINGULARITY FILES
-      IF(NWEIRS.NE.0) THEN
-        CALL BIEF_ALLVEC(2,NUMDIG,'NUMDIG',2*NPOIN,1,0,MESH)
-      ELSE
-        CALL BIEF_ALLVEC(2,NUMDIG,'NUMDIG',    0  ,1,0,MESH)
       ENDIF
 !
 !_______________________________________________________________________

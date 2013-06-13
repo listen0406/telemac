@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief
@@ -44,30 +44,59 @@
 !history  J-M HERVOUET (LNHE)
 !+        02/08/2011
 !+        V6P1   
-!+        CALL MITTIT(18,AT,LT) changed into CALL MITTIT(19,AT,LT)
-!+        CALL MITTIT(19,AT,LT) changed into CALL MITTIT(20,AT,LT)
-!+        2 fractional steps were not correctly labelled in the listing
+!+   CALL MITTIT(18,AT,LT) changed into CALL MITTIT(19,AT,LT)
+!+   CALL MITTIT(19,AT,LT) changed into CALL MITTIT(20,AT,LT)
+!+   2 fractional steps were not correctly labelled in the listing
 !
 !history  J-M HERVOUET (LNHE)
 !+        12/08/2011
 !+        V6P2   
-!+        Calls to CHECK and BIL3D changed
+!+   Calls to CHECK and BIL3D changed
 !
 !history  J-M HERVOUET (LNHE)
 !+        02/04/2012
 !+        V6P2   
-!+        Clean restart implemented.
+!+   Clean restart implemented.
 !
 !history  J-M HERVOUET (LNHE)
 !+        01/06/2012
 !+        V6P2   
-!+        Call to vector before call to Tel4del corrected (GRAZCO)
-!+        Initialasation of TAN after call to condim.
+!+   Call to vector before call to Tel4del corrected (GRAZCO)
+!+   Initialisation of TAN after call to condim.
 !
 !history  J-M HERVOUET (LNHE)
-!+        10/09/2012
+!+        18/129/2012
 !+        V6P3   
-!+        Call to IFAB3DT added.
+!+   Call to IFAB3DT added, arguments of cstkep removed.
+!
+!history  J-M HERVOUET (LNHE)
+!+        25/01/2013
+!+        V6P3   
+!+   TAN renamed TRN, copy of TRN on TA moved from after CONDIM to
+!+   after BIEF_SUITE, FLULIM set to 1 before first call to PREADV 
+!
+!history  J-M HERVOUET (LNHE)
+!+        11/03/2013
+!+        V6P3   
+!+   Call to METEO modified. Stop if variables not found for a 2D
+!+   continuation.
+!
+!history  R. KOPMANN (EDF R&D, LNHE)
+!+        16/04/2013
+!+        V6P3
+!+   Adding the file format in calls to FIND_IN_SEL.
+!
+!history  J-M HERVOUET (LNHE)
+!+        18/03/2013
+!+        V6P3   
+!+   Dealing with the newly created FILE FOR 2D CONTINUATION.
+!
+!history  J-M HERVOUET (LNHE)
+!+        25/04/2013
+!+        V6P3   
+!+   AKN and EPN initialised in case of computation continued, for the
+!+   first call to PREADV.
+!+   Mesh better updated in case of coupling with Sisyphe.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -102,10 +131,10 @@
       INTEGER ALIRE2D(MAXVAR),TROUVE(MAXVAR+10),ALIRE3D(MAXVAR)
       INTEGER IBID,I,K,I3D,IP
 !
-      DOUBLE PRECISION LAMBD0,TETADIVER
+      DOUBLE PRECISION TETADIVER
       DOUBLE PRECISION UMIN,  UMAX,  SIGMAU, VMIN,  VMAX, SIGMAV
       DOUBLE PRECISION WMIN,  WMAX,  SIGMAW
-      DOUBLE PRECISION TAMIN, TAMAX, SIGMTA,TETATRA,C
+      DOUBLE PRECISION TAMIN, TAMAX, SIGMTA,TETATRA
 !
       DOUBLE PRECISION HIST(1)
       DATA HIST /9999.D0/
@@ -159,6 +188,12 @@
       ENDIF
 !
 !=======================================================================
+! FOR DROGUES (CALLS TO FLOT3D WILL INCREASE OR DECREASE NFLOT)
+!=======================================================================
+!
+      NFLOT=0 
+!
+!=======================================================================
 ! FOR COMPUTING FLUXES OF ADVECTED VARIABLES
 !=======================================================================
 !
@@ -193,7 +228,7 @@
 !=======================================================================
 !
       LT     = 0       ! INITIALISES TIMESTEP
-!     INITIALISES NUMBER OF SUB-ITERATIONS, LOOK IN PRECON
+!     INITIALISES NUMBER OF SUB-ITERATIONS, LOOK IN PREADV
       ISOUSI = 0
       NVARCL = 0
       IF(NTRAC.GT.0) THEN
@@ -229,7 +264,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INBIEF POUR MESH2D'
       CALL INBIEF(LIHBOR%I,KLOG,IT1,IT2,IT3,
-     &            LVMAC,IELMX,LAMBD0,SPHERI,MESH2D,
+     &            LVMAC,IELMX,LATIT,SPHERI,MESH2D,
      &            T2_01,T2_02,OPTASS2D,PRODUC,EQUA)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE INBIEF'
 !
@@ -257,7 +292,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INBIEF POUR MESH3D'
       CALL INBIEF(LIHBOR%I,KLOG,IT1,IT2,IT3,
-     &            LVMAC,IELM3,LAMBD0,SPHERI,MESH3D,
+     &            LVMAC,IELM3,LATIT,SPHERI,MESH3D,
      &            T3_01,T3_02,OPTASS,PRODUC,EQUA,MESH2D)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE INBIEF'
 !
@@ -273,7 +308,7 @@
      &   (MESH3D%IFABOR%I,LIUBOF%I,LIUBOL%I,LIUBOS%I,
      &    MESH2D%KP1BOR%I,MESH2D%NELBOR%I,
      &    MESH2D%NULONE%I,IKLE2%I,
-     &    NELEM2,NPOIN2,NPTFR2,NPLAN,NPLINT,NETAGE,
+     &    NELEM2,NPOIN2,NPTFR2,NPLAN,NETAGE,
      &    KLOG,TRANSF)
       ELSEIF(IELM3.EQ.51) THEN
         CALL IFAB3DT
@@ -281,7 +316,7 @@
      &    MESH2D%IFABOR%I,LIUBOF%I,LIUBOL%I,LIUBOS%I,
      &    MESH2D%KP1BOR%I,MESH2D%NELBOR%I,
      &    MESH2D%NULONE%I,IKLE2%I,IKLE3%I,
-     &    NELEM2,MESH3D%NELMAX,NPOIN2,NPTFR2,NPLAN,NPLINT,NETAGE,
+     &    NELEM2,MESH3D%NELMAX,NPOIN2,NPTFR2,NPLAN,NETAGE,
      &    KLOG,TRANSF)
       ENDIF
 !
@@ -297,6 +332,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FONSTR'
       CALL FONSTR(T2_01,ZF,T2_02,RUGOF,T3D_FILES(T3DGEO)%LU,
+     &            T3D_FILES(T3DGEO)%FMT,
      &            T3D_FILES(T3DFON)%LU,T3D_FILES(T3DFON)%NAME,
      &            MESH2D,RUGOF0,LISTIN)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FONSTR'
@@ -372,17 +408,7 @@
 !
 !     SETS TURBULENCE CONSTANTS (ALL MODELS)
 !
-      CALL CSTKEP(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,VIRT,SCHMIT,
-     &            KMIN,KMAX,EMIN,EMAX,PRANDTL,ALPHA,BETA,BETAS,OMSTAR,
-     &            ITURBV)
-!
-! INITIALISES DILATATION COEFFICIENTS AND REFERENCE VALUES
-! FOR ALL ACTIVE TRACERS, DEFAULT RHO = RHO0
-!
-!
-! COMPUTES VERTICAL AND HORIZONTAL CORIOLIS PARAMETERS
-!
-      IF(NONHYD.AND.CORIOL) CALL CORPAR (FVER, FHOR, PHILAT)
+      CALL CSTKEP
 !
 !-----------------------------------------------------------------------
 ! READS INITIAL CONDITIONS FROM A PREVIOUS 3D COMPUTATION FILE
@@ -400,10 +426,28 @@
       IF(SUIT2) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SUITE AVEC UN FICHIER 2D'
          CALL BIEF_SUITE(VARSOR,VARCL,IBID,
-     &                   T3D_FILES(T3DBI1)%LU,T3D_FILES(T3DBI1)%FMT,
+     &                   T3D_FILES(T3DS2D)%LU,T3D_FILES(T3DS2D)%FMT,
      &                   HIST,0,NPOIN2,AT,TEXTPR,VARCLA,
      &                   NVARCL,TROUVE,ALIRE2D,LISTIN,.TRUE.,MAXVAR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SUITE'
+        IF(TROUVE(1).NE.1.OR.TROUVE(2).NE.1.OR.
+     &     TROUVE(4).NE.1) THEN
+         WRITE(LU,*)
+         IF(LNG.EQ.1) THEN
+           WRITE(LU,*) 'TELEMAC3D : VARIABLES U2D, V2D OU H ABSENTES'
+           WRITE(LU,*) '            SUITE 2D IMPOSSIBLE'
+           WRITE(LU,*) '            EN CAS DE PROBLEME DE LANGUE'
+           WRITE(LU,*) '            MODIFIER NOMVAR_2D_IN_3D'
+         ENDIF
+         IF(LNG.EQ.2) THEN
+           WRITE(LU,*) 'TELEMAC3D: VARIABLES U2D, V2D OR H NOT FOUND'
+           WRITE(LU,*) '           2D CONTINUATION IMPOSSIBLE'
+           WRITE(LU,*) '           IF IT IS A LANGUAGE PROBLEM'
+           WRITE(LU,*) '           YOU CAN MODIFY NOMVAR_2D_IN_3D'
+         ENDIF
+         CALL PLANTE(1)
+         STOP
+        ENDIF
       ENDIF
 !
 !     COPIES THE BOTTOM TOPOGRAPHY INTO Z (= MESH3D%Z%R)
@@ -419,10 +463,6 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CONDIM'
       CALL CONDIM
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CONDIM'
-!
-!     ONLY TA IS INITIALISED IN CONDIM
-!
-      IF(NTRAC.GT.0) CALL OS ('X=Y     ', X=TAN, Y=TA)
 !
 !     COMPUTES TRANSF AND ZCHAR
 !
@@ -444,12 +484,6 @@
      &                  START_RECORD.EQ.0,MAXVAR,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SUITE'
 !
-        IF(RAZTIM) THEN
-          AT=0.D0
-          IF(LNG.EQ.1) WRITE(LU,*) 'TEMPS ECOULE REMIS A ZERO'
-          IF(LNG.EQ.2) WRITE(LU,*) 'ELAPSED TIME RESET TO ZERO'
-        ENDIF
-!
         DO K=1,NPOIN2
           H%R(K)=Z(K+NPOIN2*(NPLAN-1))-Z(K)
           ZF%R(K)=Z(K)
@@ -458,6 +492,10 @@
 !       SEE VARSO3 IN POINT FOR INDICES 8 AND 9 (K AND EPSILON)
         IF(TROUVE(8).EQ.1.AND.TROUVE(9).EQ.1) THEN
           AKEP=.FALSE.
+          AKOM=.FALSE.
+!         WILL BE USED BY FIRST CALL TO PREADV
+          CALL OS('X=Y     ',X=AKN,Y=AK)
+          CALL OS('X=Y     ',X=EPN,Y=EP)
         ENDIF
 !
         IF(TROUVE(19).EQ.1) THEN
@@ -473,6 +511,18 @@
         ENDIF
 !
       ENDIF 
+!
+!     TIME OPTIONALLY RESET TO ZERO
+!
+      IF(RAZTIM) THEN
+        AT=0.D0
+        IF(LNG.EQ.1) WRITE(LU,*) 'TEMPS ECOULE REMIS A ZERO'
+        IF(LNG.EQ.2) WRITE(LU,*) 'ELAPSED TIME RESET TO ZERO'
+      ENDIF
+!
+!     ONLY TA IS INITIALISED IN CONDIM OR BIEF_SUITE
+!
+      IF(NTRAC.GT.0) CALL OS ('X=Y     ', X=TRN, Y=TA)
 !
 !     INITIALISES SEDIMENT PROPERTIES
 !
@@ -600,16 +650,21 @@
 ! INITIALISES THE METEOROLOGICAL VARIABLES
 !
       IF (VENT.OR.ATMOS) CALL METEO
-     &   (PATMOS%R, WIND%ADR(1)%P%R, WIND%ADR(2)%P%R, FUAIR, FVAIR,
-     &    X2%R, Y2%R, AT, LT, NPOIN2, VENT, ATMOS, H%R, T2_01%R,
-     &    GRAV, RHO0, 0.D0, PRIVE)
+     &   (PATMOS%R,WIND%ADR(1)%P%R,WIND%ADR(2)%P%R,FUAIR,FVAIR,
+     &    X2%R,Y2%R,AT,LT,NPOIN2,VENT,ATMOS,H%R,T2_01%R,
+     &    GRAV,RHO0,0.D0,PRIVE,T3DFO1,T3D_FILES,LISTIN)
 !
 !-----------------------------------------------------------------------
 ! INITIALISES K AND EPSILON
 ! IF AKEP = .FALSE. K AND EPSILON HAVE BEEN GIVEN IN LECSUI OR CONDIM
 !
-      IF (ITURBV.EQ.3.AND.AKEP) CALL KEPINI(AK%R,EP%R,U%R,V%R,Z,
+      IF(ITURBV.EQ.3.AND.AKEP) THEN
+        CALL KEPINI(AK%R,EP%R,U%R,V%R,Z,
      &             ZF%R,NPOIN2,NPLAN,DNUVIH,DNUVIV,KARMAN,CMU,KMIN,EMIN)
+!       WILL BE USED BY FIRST CALL TO PREADV
+        CALL OS('X=Y     ',X=AKN,Y=AK)
+        CALL OS('X=Y     ',X=EPN,Y=EP)
+      ENDIF
 !
       IF(ITURBV.EQ.7.AND.AKOM) THEN
         CALL OS('X=C     ',X=AK,C=KMIN)
@@ -702,13 +757,6 @@
         CALL VISCLIP(VISCVI,VISCTA,H,NPLAN,NPOIN3,NPOIN2,NTRAC,HLIM)
 !
       ENDIF
-!
-!-----------------------------------------------------------------------
-! FLOATS (EHM... TRACERS...)
-!
-      IF (NFLOT.NE.0) CALL FLOT3D
-     &   (XFLOT%R, YFLOT%R, ZFLOT%R, NFLOT, NITFLO, FLOPRD, X, Y, Z,
-     &    NPOIN3, DEBFLO%I, FINFLO%I, NIT)
 !
 !------------------------------------
 ! PREPARES THE 3D OUTPUT FILE :
@@ -904,7 +952,7 @@
         ENDIF
       ENDIF
 !
-! SOURCE TERMS : FINDS LOCATION OF SOURCES (USED IN PRECON HEREAFTER)
+! SOURCE TERMS : FINDS LOCATION OF SOURCES (USED IN PREADV HEREAFTER)
 !                WILL SUBSEQUENTLY BE DONE AT EACH TIMESTEP
 !
       IF(NSCE.GT.0) THEN
@@ -930,7 +978,7 @@
       IF(DEBU.OR.(.NOT.DEBU.AND.TROUVE(15).NE.1)) THEN
         CALL OS('X=Y     ',X=VCONV,Y=V)
       ENDIF
-!     USED ONLY FOR TRIDW3 IN PRECON
+!     USED ONLY FOR TRIDW3 IN PREADV
       IF(NONHYD) THEN
         IF(DEBU.OR.(.NOT.DEBU.AND.TROUVE(16).NE.1)) THEN
           CALL OS('X=Y     ',X=WCONV,Y=W)
@@ -994,11 +1042,20 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SOURCES_SINKS'  
       CALL SOURCES_SINKS
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOURCES_SINKS'
-      IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE PRECON'
 !
-      CALL PRECON(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
+!     FLULIM NOT INITIALISED AND USED IN PREADV, THROUGH FLUX3D
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE PRECON' 
+      IF(OPT_HNEG.EQ.2) THEN
+        DO I=1,MESH2D%NSEG
+          FLULIM%R(I)=1.D0
+        ENDDO
+      ENDIF
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE PREADV'
+!
+      CALL PREADV(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE PREADV' 
 !
 !     NOW SETTING VOLUN=VOLU (IN CASE OF COMPUTATION CONTINUED IT HAS
 !     BEEN RETRIEVED FROM THE PREVIOUS COMPUTATION)
@@ -1035,7 +1092,7 @@
      &               LBID,IBID,LBID,CODE1,PERCOU_SIS,
      &               U,V,AT,VISCVI,DT,CHARR,SUSP,
 !                          1 PRECLUDES THE USE OF THE FOLLOWING ARGUMENTS
-     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV)
+     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,DIRMOY,HM0,TPR5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE SISYPHE'
         CALL CONFIG_CODE(1)
 !
@@ -1061,9 +1118,9 @@
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
 !       CALL WAC(0,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,DT,NIT,
-!                PERCOU_WAC)
+!                PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(0,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,DT,NIT,
-     *           PERCOU_WAC)
+     *           PERCOU_WAC,DIRMOY,HM0,TPR5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1131,8 +1188,10 @@
         CALL SISYPHE(1,LT,GRAPRD,LISPRD,NIT,U2D,V2D,H,HN,ZF,UETCAR,
      &               CF,RUGOF,LBID,IBID,LBID,CODE1,PERCOU_SIS,
      &               U,V,AT,VISCVI,DT*PERCOU_SIS,CHARR,SUSP,
-!                          1 PRECLUDES THE USE OF THE FOLLOWING ARGUMENTS
-     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV)
+!                          1 PRECLUDES THE USE OF THE 4 FOLLOWING ARGUMENTS
+     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,
+!                    VARIABLES TRANSMITTED FROM TOMAWAC
+     &               DIRMOY,HM0,TPR5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SISYPHE'
         CALL CONFIG_CODE(1)
 !
@@ -1157,9 +1216,9 @@
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TOMAWAC'
 !       CALL WAC(1,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,
-!    *           DT,NIT,PERCOU_WAC)
+!    *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(1,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,
-     *           DT,NIT,PERCOU_WAC)
+     *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1168,7 +1227,7 @@
 !=======================================================================
 !
 ! SAVES H, TA, TP, AK, EP
-! IN    HN,TAN,TPN,AKN,EPN
+! IN    HN,TRN,TPN,AKN,EPN
 !
       CALL OS ( 'X=Y     ', X=HN,    Y=H     )
       CALL OS ( 'X=Y     ', X=VOLUN, Y=VOLU  )
@@ -1177,8 +1236,8 @@
       CALL OS ( 'X=Y     ', X=VN,    Y=V     )
       IF(NONHYD) CALL OS ( 'X=Y     ' , X=WN, Y=W)
       CALL OS ( 'X=Y     ', X=GRADZN,Y=GRADZS)
-!     TRACERS (IF LT=1 DONE AFTER CALL CONDIM)
-      IF(NTRAC.GT.0.AND.LT.GT.1) CALL OS ('X=Y     ', X=TAN, Y=TA)
+!     TRACERS (IF LT=1 DONE AFTER CALL CONDIM AND BIEF_SUITE)
+      IF(NTRAC.GT.0.AND.LT.GT.1) CALL OS ('X=Y     ', X=TRN, Y=TA)
 !
       IF(ITURBV.EQ.3.OR.ITURBV.EQ.7) THEN
         CALL OS ( 'X=Y     ', X=AKN, Y=AK )
@@ -1234,7 +1293,7 @@
       IF (VENT.OR.ATMOS) CALL METEO
      &   (PATMOS%R, WIND%ADR(1)%P%R, WIND%ADR(2)%P%R, FUAIR, FVAIR,
      &    X2%R, Y2%R, AT, LT, NPOIN2, VENT, ATMOS, H%R, T2_01%R,
-     &    GRAV, RHO0, 0.D0, PRIVE)
+     &    GRAV, RHO0, 0.D0, PRIVE,T3DFO1,T3D_FILES,LISTIN)
 !
 !-----------------------------------------------------------------------
 !
@@ -1456,7 +1515,7 @@
           DO ITRAC=1,NTRAC
             DO IP=1,NPTFR3
               TRBORSAVE%ADR(ITRAC)%P%R(IP)=
-     &        TAN%ADR(ITRAC)%P%R(NBOR3%I(IP))
+     &        TRN%ADR(ITRAC)%P%R(NBOR3%I(IP))
             ENDDO
           ENDDO
         ENDIF
@@ -1489,7 +1548,7 @@
         IF(NTRAC.GT.0) THEN
           DO ITRAC=1,NTRAC
             DO IP=1,NPTFR3
-          TAN%ADR(ITRAC)%P%R(NBOR3%I(IP))=TRBORSAVE%ADR(ITRAC)%P%R(IP)
+          TRN%ADR(ITRAC)%P%R(NBOR3%I(IP))=TRBORSAVE%ADR(ITRAC)%P%R(IP)
             ENDDO
           ENDDO
         ENDIF
@@ -1593,7 +1652,7 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETADI,YAWCHU,WCHU,
      &  AGGLOD,NSCE,SOURCES,U_SCE%R,NUMLIQ%I,DIRFLU,NFRLIQ,
      &  VOLUT,ZT,ZPROP,CALCRAIN(1),PLUIE,PARAPLUIE,0.D0,
-     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I)
+     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR U'
 !
        SIGMAV = 1.D0
@@ -1624,7 +1683,7 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETADI,YAWCHU,WCHU,
      &  AGGLOD,NSCE,SOURCES,V_SCE%R,NUMLIQ%I,DIRFLU,NFRLIQ,
      &  VOLUT,ZT,ZPROP,CALCRAIN(2),PLUIE,PARAPLUIE,0.D0,
-     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I)
+     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR V'
 !
       IF(NONHYD) THEN
@@ -1659,7 +1718,7 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,
      &  TETADIVER,YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,W_SCE%R,NUMLIQ%I,
      &  DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(3),PLUIE,
-     &  PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I)
+     &  PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
 !
       ENDIF
 !
@@ -1944,9 +2003,9 @@
 !     ALL ADVECTION SCHEMES EXCEPT SUPG
 !
       IF (INFOGR .AND. (.NOT.NONHYD)) CALL MITTIT(9,AT,LT)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PRECON'
-      CALL PRECON(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PRECON'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREADV'
+      CALL PREADV(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREADV'
 !
 !-----------------------------------------------------------------------
 !     NOW CVDF3D WILL DO SUPG AND DIFFUSION
@@ -1977,7 +2036,7 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
      &  YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,AK_SCE%R,
      &  NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(4),
-     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I)
+     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR AK'
 !
@@ -2008,7 +2067,7 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
      &  YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,EP_SCE%R,
      &  NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(5),
-     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I)
+     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR EP'
 !
@@ -2120,7 +2179,7 @@
           ENDIF
 !
           CALL CVDF3D
-     &   (TA%ADR(ITRAC)%P,TAC%ADR(ITRAC)%P,TAN%ADR(ITRAC)%P,
+     &   (TA%ADR(ITRAC)%P,TAC%ADR(ITRAC)%P,TRN%ADR(ITRAC)%P,
      &   VISCTA%ADR(ITRAC)%P,SIGMTA,
      &   S0TA%ADR(ITRAC)%P,.TRUE.,S1TA%ADR(ITRAC)%P,.TRUE.,
      &   TABORL%ADR(ITRAC)%P,TABORF%ADR(ITRAC)%P,TABORS%ADR(ITRAC)%P,
@@ -2132,13 +2191,13 @@
      &   SCHDTA,SLVD,TRBATA,INFOGR,NEWDIF,CALCFLU(5+ITRAC),
      &   T2_01,T2_02,T2_03,T3_01,T3_02,T3_03,T3_04,MESH3D,IKLE3,MASKEL,
      &   MTRA1,W1,NPTFR3,MMURD,MURD_TF,VOLU,VOLUPAR,VOLUN,VOLUNPAR,
-     &   NBOR3,NPOIN3,NPOIN2,DT,MSK,NELEM2,NELEM3,
-     &   NPLAN,LV,IELM3,MSUPG,IELM2H,IELM2V,MDIFF,MTRA2,
-     &   INCHYD,MASKBR,MASKPT,SEM3D,YASEM3D,SVIDE,IT1,IT2,
-     &   TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
+     &   NBOR3,NPOIN3,NPOIN2,DT,MSK,NELEM2,NELEM3,NPLAN,LV,IELM3,MSUPG,
+     &   IELM2H,IELM2V,MDIFF,MTRA2,INCHYD,MASKBR,MASKPT,SEM3D,YASEM3D,
+     &   SVIDE,IT1,IT2,TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
      &   YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,TA_SCE%ADR(ITRAC)%P%R,
      &   NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(5+ITRAC),
-     &   PLUIE,PARAPLUIE,TRAIN(ITRAC),FLODEL,FLOPAR,SIGMAG,IPBOT%I)
+     &   PLUIE,PARAPLUIE,TRAIN(ITRAC),FLODEL,FLOPAR,SIGMAG,IPBOT%I,
+     &   MAXADV)     
 !
 !         NEWDIF=.FALSE. (POSSIBLE IF SIGMTA UNCHANGED)
 !
@@ -2189,14 +2248,23 @@
         CALL GRAD2D(GRADZF%ADR(1)%P,GRADZF%ADR(2)%P,ZPROP,NPLAN,SVIDE,
      &              UNSV2D,T2_02,T2_03,T2_04,
      &              IELM2H,MESH2D,MSK,MASKEL)
-!       USEFUL ? NOT SURE, IS DONE AT EACH TIME-STEP ELSEWHERE, SO..
 !       COMPUTES NEW Z COORDINATES
-!       CALL CALCOT(Z,H%R)
+        CALL CALCOT(Z,H%R)
 !       USEFUL ? NOT SURE, IS DONE AT EACH TIMESTEP ELSEWHERE, SO..
 !       CALL CALCOT(ZPROP%R,HPROP%R)
-!       CALL FSGRAD(GRADZS,ZFLATS,Z(NPOIN3-NPOIN2+1:NPOIN3),
-!    *              ZF,IELM2H,MESH2D,MSK,MASKEL,
-!    *              UNSV2D,T2_01,NPOIN2,OPTBAN,SVIDE)
+        CALL FSGRAD(GRADZS,ZFLATS,Z(NPOIN3-NPOIN2+1:NPOIN3),
+     &              ZF,IELM2H,MESH2D,MSK,MASKEL,
+     &              UNSV2D,T2_01,NPOIN2,OPTBAN,SVIDE)
+        CALL VECTOR(VOLU, '=', 'MASBAS          ',IELM3,1.D0-AGGLOH,
+     &       SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,.FALSE.,MASKEL)
+        IF(AGGLOH.GT.1.D-6) THEN
+          CALL VECTOR(VOLU, '+', 'MASBAS2         ',IELM3,AGGLOH,
+     &        SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,.FALSE.,MASKEL)
+        ENDIF
+        IF(NCSIZE.GT.1) THEN
+          CALL OS('X=Y     ',X=VOLUPAR,Y=VOLU)
+          CALL PARCOM(VOLUPAR,2,MESH3D)
+        ENDIF
 !
       ENDIF
 !
@@ -2275,18 +2343,44 @@
 ! DROGUES/FLOATS/BUOYS
 !=======================================================================
 !
-      IF(NFLOT.GT.0) THEN
+      IF(NFLOT_MAX.GT.0) THEN
 !
-         IF(INFOGR) CALL MITTIT(12,AT,LT)
+        IF(SPHERI) THEN
+          CALL OS('X=Y/Z   ',UCONV,UCONV,MESH2D%COSLAT)
+          CALL OS('X=Y/Z   ',VCONV,VCONV,MESH2D%COSLAT)
+        ENDIF
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DERI3D'
-         CALL DERI3D(UCONV%R,VCONV%R,WSCONV%R,DT,X,Y,ZCHAR%R,Z,IKLE2%I,
-     &               MESH3D%IFABOR%I,LT,NPOIN2,NELEM2,NPLAN,
-     &               MESH2D%SURDET%R,XFLOT%R,YFLOT%R,ZFLOT%R,ZSFLOT%R,
-     &               SHPFLO%R,SHZFLO%R,DEBFLO%I,FINFLO%I,ELTFLO%I,
-     &               ETAFLO%I,NFLOT,NITFLO,FLOPRD,
-     &               MESH3D,T3_01%R,T3_02%R,T3_03%R)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DERI3D'
+!       ADDING AND REMOVING DROGUES
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FLO3D'
+        CALL FLOT3D(XFLOT%R,YFLOT%R,ZFLOT%R,NFLOT,NFLOT_MAX,X,Y,Z,
+     &              MESH3D%IKLE%I,
+     &              MESH3D%NELEM,MESH3D%NELMAX,NPOIN3,NPLAN,
+     &              TAGFLO%I,SHPFLO%R,SHZFLO%R,ELTFLO%I,ETAFLO%I,
+     &              MESH3D,LT,NIT,AT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLO3D'
+!
+        IF(INFOGR) CALL MITTIT(12,AT,LT)
+!
+!       MOVING THEM
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DERIVE'
+        CALL DERIVE(UCONV%R,VCONV%R,WCONV%R,DT,AT,
+     &              X,Y,Z,
+     &              MESH2D%IKLE%I,MESH3D%IFABOR%I,LT,IELM3,UCONV%ELM,
+     &              3,NPOIN3,NPOIN2,NELEM2,MESH2D%NELMAX,
+     &              MESH2D%SURDET%R,XFLOT%R,YFLOT%R,ZFLOT%R,
+     &              SHPFLO%R,SHZFLO%R,TAGFLO%I,ELTFLO%I,ETAFLO%I,
+     &              NFLOT,NFLOT_MAX,FLOPRD,MESH3D,T3D_FILES(T3DFLO)%LU,
+     &              IT1%I,T3_01%R,T3_02%R,T3_03%R,IT2%I,
+!                                              NO STOCHASTIC DIFFUSION
+     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,0,SVIDE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
+!
+        IF(SPHERI) THEN
+          CALL OS('X=XY    ',UCONV,MESH2D%COSLAT)
+          CALL OS('X=XY    ',VCONV,MESH2D%COSLAT)
+        ENDIF
 !
       ENDIF
 !
@@ -2353,19 +2447,6 @@ C     ENDIF
 !=======================================================================
 ! THE TIME LOOP ENDS HERE
 !=======================================================================
-!
-! TRACER/FLOAT OUTPUT
-!
-! NOTE: BINHYD DOES NOT CORRESPOND TO NOMRBI (BUT THERE IS NO SPECIFIC
-!                                             KEYWORD FOR WHAT BINRBI
-!                                             SHOULD BE)
-!
-      IF(NFLOT.NE.0) THEN
-        CALL SFLO3D(XFLOT%R,YFLOT%R,ZFLOT%R,IKLFLO%I,
-     &              TRAFLO%I,DEBFLO%I,FINFLO%I,NFLOT,NITFLO,FLOPRD,
-     &              T3D_FILES(T3DRBI)%LU,LISTIN,TITCAS,BINHYD,
-     &              T3D_FILES(T3DRBI)%NAME,NIT,I_ORIG,J_ORIG)
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !

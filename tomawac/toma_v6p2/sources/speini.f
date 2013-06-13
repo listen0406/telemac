@@ -85,8 +85,11 @@
 !
       IMPLICIT NONE
 !
-!.....VARIABLES IN ARGUMENT
-!     """"""""""""""""""""
+      INTEGER LNG,LU
+      COMMON/INFO/ LNG,LU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER  NPOIN2, NPLAN , NF    , INISPE, FRABI
       DOUBLE PRECISION GRAVIT, FREMAX, FETCH , SIGMAA, SIGMAB, GAMMA
       DOUBLE PRECISION FPIC  , HM0   , ALPHIL, TETA1 , SPRED1, TETA2
@@ -95,14 +98,13 @@
       DOUBLE PRECISION UV(NPOIN2) , VV(NPOIN2), DEPTH(NPOIN2)
       DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
 !
-!.....LOCAL VARIABLES
-!     """""""""""""""""
-      INTEGER  NPOIN4, IP    , JF    , JP
-      DOUBLE PRECISION GX    , GXU   , UG     , AL    , FP
-      DOUBLE PRECISION UVMIN  , COEFA , COEFB , COEFD
-      DOUBLE PRECISION COEFE , UVENT , FPMIN  , SPR1  , SPR2  , XLAM
-      DOUBLE PRECISION TET1  , TET2  , COEF
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER  NPOIN4, IP    , JF    , JP
+      DOUBLE PRECISION GX    , GXU   , UG    , AL    , FP
+      DOUBLE PRECISION UVMIN , COEFA , COEFB , COEFD
+      DOUBLE PRECISION COEFE , UVENT , FPMIN , SPR1  , SPR2  , XLAM
+      DOUBLE PRECISION TET1  , TET2  , COEF
 !
       NPOIN4= NPOIN2*NPLAN*NF
       UVMIN = 1.D-6
@@ -118,9 +120,9 @@
 !     (ALSO WORKS TO INITIALISE TO OTHER VALUES)
 !     ===========================================================
 !
-      CALL OV ('X=C     ',F,F,F,0.D0,NPOIN4)
-      IF (INISPE.EQ.0) RETURN
+      IF(INISPE.EQ.0) THEN
 !
+      CALL OV('X=C     ',F,F,F,0.D0,NPOIN4)
 !
 !     ==/ INISPE = 1 /===========================================
 !     IF NON ZERO WIND -E(F): JONSWAP FUNCTION OF THE WIND (AL,FP)
@@ -129,14 +131,14 @@
 !                      -FRA : ZERO
 !     ===========================================================
 !
-      IF (INISPE.EQ.1) THEN
+      ELSEIF(INISPE.EQ.1) THEN
 !
         DO 100 IP=1,NPOIN2
           UVENT=SQRT(UV(IP)**2+VV(IP)**2)
           IF (UVENT.GT.UVMIN) THEN
 !
-!...........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!           """""""""""""""""""""""""""""""""""""""""
+!           COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
+!           
             GXU=GX/(UVENT*UVENT)
             UG = UVENT/GRAVIT
             FP = MAX(0.13D0,COEFA*GXU**COEFD)
@@ -147,34 +149,28 @@
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
-!...........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!           """""""""""""""""""""""""""""""""""""""""""""""
+!           COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!           
             SPR1=SPRED1
             TET1=ATAN2(UV(IP),VV(IP))
             SPR2=1.D0
             TET2=0.D0
             XLAM=1.D0
             IF(FRABI.EQ.2) THEN
-              CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSEIF(FRABI.EQ.3) THEN
-              CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSE
-              CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ENDIF
 !
-!...........COMPUTES THE DIRECTIONAL SPECTRUM
-!           """""""""""""""""""""""""""""""
-            DO 140 JF=1,NF
-              DO 150 JP=1,NPLAN
+!           COMPUTES THE DIRECTIONAL SPECTRUM
+!           
+            DO JF=1,NF
+              DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  150         CONTINUE
-  140       CONTINUE
+              ENDDO
+            ENDDO
           ENDIF
 !
   100   CONTINUE
@@ -185,15 +181,16 @@
 !     IF ZERO WIND     -E(F): PARAMETERISED JONSWAP (AL,FP)
 !                      -FRA : PARAMETERISED UNIMODAL
 !     ===========================================================
+!
       ELSEIF (INISPE.EQ.2) THEN
 !
         DO 200 IP=1,NPOIN2
           UVENT=SQRT(UV(IP)**2+VV(IP)**2)
 !
-!.........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         """""""""""""""""""""""""""""""""""""""""
-          IF (UVENT.GT.UVMIN) THEN
-            GXU=GX/(UVENT*UVENT)
+!         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
+!         
+          IF(UVENT.GT.UVMIN) THEN
+            GXU=GX/UVENT**2
             UG = UVENT/GRAVIT
             FP = MAX(0.13D0,COEFA*GXU**COEFD)
             FP = MIN(FP,FREMAX*UG)
@@ -207,8 +204,8 @@
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
-!.........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         """""""""""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!         
           IF (UVENT.GT.UVMIN) THEN
             TET1=ATAN2(UV(IP),VV(IP))
           ELSE
@@ -219,26 +216,20 @@
           TET2=0.D0
           XLAM=1.D0
           IF(FRABI.EQ.2) THEN
-            CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
-            CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSE
-            CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
-!.........COMPUTES THE DIRECTIONAL SPECTRUM
-!         """""""""""""""""""""""""""""""
-          DO 240 JF=1,NF
-            DO 250 JP=1,NPLAN
+!         COMPUTES THE DIRECTIONAL SPECTRUM
+!         
+          DO JF=1,NF
+            DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  250       CONTINUE
-  240     CONTINUE
+            ENDDO
+          ENDDO
 !
   200   CONTINUE
 !
@@ -248,11 +239,12 @@
 !     IF ZERO WIND     -E(F): ZERO
 !                      -FRA : ZERO
 !     ===========================================================
+!
       ELSEIF (INISPE.EQ.3) THEN
 !
         DO 300 IP=1,NPOIN2
           UVENT=SQRT(UV(IP)**2+VV(IP)**2)
-          IF (UVENT.GT.UVMIN) THEN
+          IF(UVENT.GT.UVMIN) THEN
 !
 !...........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
 !           """""""""""""""""""""""""""""""""""""""""
@@ -262,34 +254,28 @@
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
-!...........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!           """""""""""""""""""""""""""""""""""""""""""""""
+!           COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!           
             SPR1=SPRED1
             TET1=ATAN2(UV(IP),VV(IP))
             SPR2=1.D0
             TET2=0.D0
             XLAM=1.D0
             IF(FRABI.EQ.2) THEN
-              CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSEIF(FRABI.EQ.3) THEN
-              CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSE
-              CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ENDIF
 !
-!...........COMPUTES THE DIRECTIONAL SPECTRUM
-!           """""""""""""""""""""""""""""""
-            DO 340 JF=1,NF
-              DO 350 JP=1,NPLAN
+!           COMPUTES THE DIRECTIONAL SPECTRUM
+!           
+            DO JF=1,NF
+              DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  350         CONTINUE
-  340       CONTINUE
+              ENDDO
+            ENDDO
           ENDIF
 !
   300   CONTINUE
@@ -300,46 +286,41 @@
 !     IF ZERO WIND     -E(F): PARAMETERISED JONSWAP (AL,FP)
 !                      -FRA : PARAMETERISED UNIMODAL
 !     ===========================================================
+!
       ELSEIF (INISPE.EQ.4) THEN
 !
         DO 400 IP=1,NPOIN2
 !
-!.........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         """""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
+!        
           AL = ALPHIL
           FP = FPIC
           CALL SPEJON
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
-!.........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         """""""""""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!         
           SPR1=SPRED1
           TET1=TETA1
           SPR2=SPRED2
           TET2=TETA2
           XLAM=XLAMDA
           IF(FRABI.EQ.2) THEN
-            CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
-            CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSE
-            CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
-!.........COMPUTES THE DIRECTIONAL SPECTRUM
-!         """""""""""""""""""""""""""""""
-          DO 440 JF=1,NF
-            DO 450 JP=1,NPLAN
+!         COMPUTES THE DIRECTIONAL SPECTRUM
+!         
+          DO JF=1,NF
+            DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  450       CONTINUE
-  440     CONTINUE
+            ENDDO
+          ENDDO
 !
   400   CONTINUE
 !
@@ -349,51 +330,46 @@
 !     IF ZERO WIND     -E(F): ZERO
 !                      -FRA : ZERO
 !     ===========================================================
+!
       ELSEIF (INISPE.EQ.5) THEN
 !
         COEF=0.0624D0/(0.230D0+0.0336D0*GAMMA-0.185D0/(1.9D0+GAMMA))
-     &      *(DEUPI*FPIC)**4*HM0*HM0/GRAVIT**2
+     &      *(DEUPI*FPIC)**4*HM0**2/GRAVIT**2
 !
         DO 500 IP=1,NPOIN2
           UVENT=SQRT(UV(IP)**2+VV(IP)**2)
           IF (UVENT.GT.UVMIN) THEN
 !
-!...........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!           """""""""""""""""""""""""""""""""""""""""
+!           COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
+!           
             AL=COEF
             FP = FPIC
             CALL SPEJON
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
-!...........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!           """""""""""""""""""""""""""""""""""""""""""""""
+!           COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!           
             SPR1=SPRED1
             TET1=ATAN2(UV(IP),VV(IP))
             SPR2=1.D0
             TET2=0.D0
             XLAM=1.D0
             IF(FRABI.EQ.2) THEN
-              CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSEIF(FRABI.EQ.3) THEN
-              CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ELSE
-              CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+              CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
             ENDIF
 !
-!...........COMPUTES THE DIRECTIONAL SPECTRUM
-!           """""""""""""""""""""""""""""""
-            DO 540 JF=1,NF
-              DO 550 JP=1,NPLAN
+!           COMPUTES THE DIRECTIONAL SPECTRUM
+!           
+            DO JF=1,NF
+              DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  550         CONTINUE
-  540       CONTINUE
+              ENDDO
+            ENDDO
           ENDIF
 !
   500   CONTINUE
@@ -404,49 +380,44 @@
 !     IF ZERO WIND     -E(F): PARAMETERISED JONSWAP (HM0,FP)
 !                      -FRA : PARAMETERISED UNIMODAL
 !     ===========================================================
+!
       ELSEIF (INISPE.EQ.6) THEN
 !
         COEF=0.0624D0/(0.230D0+0.0336D0*GAMMA-0.185D0/(1.9D0+GAMMA))
-     &      *(DEUPI*FPIC)**4*HM0*HM0/GRAVIT**2
+     &      *(DEUPI*FPIC)**4*HM0**2/GRAVIT**2
 !
         DO 600 IP=1,NPOIN2
 !
-!.........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         """""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
+!         
           AL = COEF
           FP = FPIC
           CALL SPEJON
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
-!.........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         """""""""""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!         
           SPR1=SPRED1
           TET1=TETA1
           SPR2=SPRED2
           TET2=TETA2
           XLAM=XLAMDA
           IF(FRABI.EQ.2) THEN
-            CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
-            CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSE
-            CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
-!.........COMPUTES THE DIRECTIONAL SPECTRUM
-!         """""""""""""""""""""""""""""""
-          DO 640 JF=1,NF
-            DO 650 JP=1,NPLAN
+!         COMPUTES THE DIRECTIONAL SPECTRUM
+!         
+          DO JF=1,NF
+            DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  650       CONTINUE
-  640     CONTINUE
+            ENDDO
+          ENDDO
 !
   600   CONTINUE
 !
@@ -456,15 +427,16 @@
 !     IF ZERO WIND     -E(F): PARAMETERISED TMA (HM0,FP)
 !                      -FRA : PARAMETERISED UNIMODAL
 !     ===========================================================
+!
       ELSEIF (INISPE.EQ.7) THEN
 !
         COEF=0.0624D0/(0.230D0+0.0336D0*GAMMA-0.185D0/(1.9D0+GAMMA))
-     &      *(DEUPI*FPIC)**4*HM0*HM0/GRAVIT**2
+     &      *(DEUPI*FPIC)**4*HM0**2/GRAVIT**2
 !
         DO 700 IP=1,NPOIN2
 !
-!.........COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         """""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
+!         
           AL = COEF
           FP = FPIC
 !
@@ -472,37 +444,39 @@
      &( SPEC  , FREQ  , NF    , AL    , FP     , GAMMA , SIGMAA, SIGMAB,
      &  DEUPI , GRAVIT, E2FMIN, FPMIN , DEPTH(IP) )
 !
-!.........COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         """""""""""""""""""""""""""""""""""""""""""""""
+!         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
+!         
           SPR1=SPRED1
           TET1=TETA1
           SPR2=SPRED2
           TET2=TETA2
           XLAM=XLAMDA
           IF(FRABI.EQ.2) THEN
-            CALL FSPRD2
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD2(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSEIF(FRABI.EQ.3) THEN
-            CALL FSPRD3
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD3(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ELSE
-            CALL FSPRD1
-     &( FRA   , TETA  , NPLAN , SPR1  , TET1  , SPR2  , TET2  , XLAM  ,
-     &  DEUPI )
+            CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
 !
-!.........COMPUTES THE THE DIRECTIONAL SPECTRUM
-!         """""""""""""""""""""""""""""""
-          DO 740 JF=1,NF
-            DO 750 JP=1,NPLAN
+!         COMPUTES THE THE DIRECTIONAL SPECTRUM
+!         
+          DO JF=1,NF
+            DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
-  750       CONTINUE
-  740     CONTINUE
+            ENDDO
+          ENDDO
 !
   700   CONTINUE
+!
+      ELSE
+        IF(LNG.EQ.1) WRITE(LU,*) 'SPEINI: OPTION INCONNUE : ',INISPE
+        IF(LNG.EQ.1) WRITE(LU,*) 'SPEINI: UNKNOWN OPTION: ',INISPE
+        CALL PLANTE(1)
+        STOP
       ENDIF
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

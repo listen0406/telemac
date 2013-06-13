@@ -11,10 +11,12 @@
      & FXWAVE,FYWAVE,RAIN,RAIN_MMPD,PLUIE,
      & T2D_FILES,T2DBI1,BANDEC,OPTBAN,
      & NSIPH,ENTSIP,SORSIP,DSIP,USIP,VSIP,
-     & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS)
+     & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
+     & TYPSEUIL,NWEIRS,
+     & NPSING,NDGA1,NDGB1,NBOR)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCE TERMS IN THE CONTINUITY EQUATION
@@ -67,11 +69,6 @@
 !note  SOURCE TERMS FU AND FV ARE FIRST COMPUTED IN P1.
 !+         THEY ARE THEN EXTENDED TO QUASI-BUBBLE IF REQUIRED.
 !
-!history  J-M HERVOUET (LNHE)
-!+        08/04/2008
-!+        V6P0
-!+
-!
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
 !+        V6P0
@@ -95,6 +92,22 @@
 !+        V6P2
 !+   Modification for culvert management
 !+   Addition of Tubes management
+!
+!history  R. KOPMANN (EDF R&D, LNHE)
+!+        16/04/2013
+!+        V6P3
+!+   Adding the file format in calls to FIND_IN_SEL.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        21/05/2013
+!+        V6P3
+!+   Possibility of negative depths taken into account when limiting
+!+   evaporation on dry zones.
+!
+!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
+!+        07/06/2013
+!+        V6P3
+!+   Modification for new treatment of weirs
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
@@ -126,16 +139,20 @@
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
+!| NBOR           |-->| INDICES OF BOUNDARY POINTS
 !| NBUSE          |-->| NUMBER OF TUBES
 !| NORD           |-->| DIRECTION OF NORTH WITH RESPECT TO Y AXIS
 !|                |   | (TRIGONOMETRIC SENSE) IN DEGREES.
+!| NPSING         |-->| NUMBER OF POINTS OF WEIRS
 !| NPTH           |-->| RECORD NUMBER IN THE WAVE CURRENTS FILE
 !| NREJET         |-->| NUMBER OF POINT SOURCES
 !| NREJEU         |-->| NUMBER OF POINT SOURCES WITH GIVEN VELOCITY
 !|                |   | IF NREJEU=0 VELOCITY OF SOURCES IS TAKEN EQUAL
 !|                |   | TO VELOCITY.
 !| NSIPH          |-->| NUMBER OF CULVERTS
+!| NDGA1,NDGB1    |-->| INDICES OF POINTS OF WEIRS
 !| NVARCL         |-->| NUMBER OF CLANDESTINE VARIABLES
+!| NWEIRS         |-->| NUMBER OF WEIRS
 !| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
 !| PHI0           |-->| LATITUDE OF ORIGIN POINT
@@ -148,8 +165,9 @@
 !| SORSIP         |-->| INDICES OF CULVERTS EXISTS IN GLOBAL NUMBERING
 !| SPHERI         |-->| IF TRUE : SPHERICAL COORDINATES
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T2D_FILES      |-->| BIEF_FILE STRUCTURE WITH AL TELEMAC-2D FILES
+!| T2D_FILES      |-->| BIEF_FILE STRUCTURE WITH ALL TELEMAC-2D FILES
 !| T2D_BI1        |-->| RANK OF BINARY FILE 1
+!| TYPSEUIL       |-->| TYPE OS WEIRS (ONLY TYPSEUIL=2 IS MANAGE HERE)
 !| UBUS           |-->| VELOCITY U AT TUBE EXTREMITY
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !| USIP           |-->| VELOCITY U AT CULVERT EXTREMITY
@@ -166,7 +184,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
 !     FOR SEEING OTHER VARIABLES IN DECLARATIONS_TELEMAC2D:
-      USE DECLARATIONS_TELEMAC2D, ONLY : V2DPAR
+      USE DECLARATIONS_TELEMAC2D, ONLY : V2DPAR,QW1,QW2
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
 !
@@ -178,45 +196,48 @@
 !
 !     WORKING ARRAYS
 !
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T1
 !
 !-----------------------------------------------------------------------
 !
 !     VECTORS
 !
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: FU,FV,SMH,FXWAVE,FYWAVE
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,UN,VN,HN,UNSV2D
-      TYPE(BIEF_OBJ), INTENT(IN)    :: WINDX,WINDY,COSLAT,SINLAT
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: FU,FV,SMH,FXWAVE,FYWAVE
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: MASKEL,UN,VN,HN,UNSV2D
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: WINDX,WINDY,COSLAT,SINLAT
 !
 !-----------------------------------------------------------------------
 !
 !     MESH STRUCTURE
 !
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+      TYPE(BIEF_MESH)  , INTENT(INOUT) :: MESH
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER, INTENT(IN)           :: NVARCL,LT,NREJET,NREJEU,OPTSOU
-      INTEGER, INTENT(IN)           :: NPTH,T2DBI1,OPTBAN
-      INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3),ISCE(NREJET)
-      DOUBLE PRECISION, INTENT(IN)  :: HWIND,AT,FAIR,FCOR,DSCE(NREJET)
-      DOUBLE PRECISION, INTENT(IN)  :: GRAV,NORD,PHI0,RAIN_MMPD,DT
-      CHARACTER(LEN=32), INTENT(IN) :: VARCLA(NVARCL)
-      LOGICAL, INTENT(IN)           :: VENT,MAREE,CORIOL,SPHERI,MSK
-      LOGICAL, INTENT(IN)           :: COUROU,RAIN,BANDEC
-      LOGICAL, INTENT(INOUT)        :: YASMH
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: VARCL,PLUIE
-      TYPE(BIEF_FILE), INTENT(IN)   :: T2D_FILES(*)
+      INTEGER          , INTENT(IN)    :: NVARCL,LT,NREJET,NREJEU,OPTSOU
+      INTEGER          , INTENT(IN)    :: NPTH,T2DBI1,OPTBAN
+      INTEGER          , INTENT(IN)    :: MARDAT(3),MARTIM(3),ISCE(NREJET)
+      DOUBLE PRECISION , INTENT(IN)    :: HWIND,AT,FAIR,FCOR,DSCE(NREJET)
+      DOUBLE PRECISION , INTENT(IN)    :: GRAV,NORD,PHI0,RAIN_MMPD,DT
+      CHARACTER(LEN=32), INTENT(IN)    :: VARCLA(NVARCL)
+      LOGICAL          , INTENT(IN)    :: VENT,MAREE,CORIOL,SPHERI,MSK
+      LOGICAL          , INTENT(IN)    :: COUROU,RAIN,BANDEC
+      LOGICAL          , INTENT(INOUT) :: YASMH
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE
+      TYPE(BIEF_FILE)  , INTENT(IN)    :: T2D_FILES(*)
 !
-      INTEGER          , INTENT(IN) :: NSIPH
-      INTEGER          , INTENT(IN) :: ENTSIP(NSIPH),SORSIP(NSIPH)
-      DOUBLE PRECISION , INTENT(IN) :: DSIP(NSIPH)
-      DOUBLE PRECISION , INTENT(IN) :: USIP(NSIPH,2),VSIP(NSIPH,2)
+      INTEGER          , INTENT(IN)    :: NSIPH
+      INTEGER          , INTENT(IN)    :: ENTSIP(NSIPH),SORSIP(NSIPH)
+      DOUBLE PRECISION , INTENT(IN)    :: DSIP(NSIPH)
+      DOUBLE PRECISION , INTENT(IN)    :: USIP(NSIPH,2),VSIP(NSIPH,2)
 !
-      INTEGER          , INTENT(IN) :: NBUSE
-      INTEGER          , INTENT(IN) :: ENTBUS(NBUSE),SORBUS(NBUSE)
-      DOUBLE PRECISION , INTENT(IN) :: DBUS(NBUSE)
-      DOUBLE PRECISION , INTENT(IN) :: UBUS(NBUSE,2),VBUS(NBUSE,2)
+      INTEGER          , INTENT(IN)    :: NBUSE
+      INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
+      DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
+      DOUBLE PRECISION , INTENT(IN)    :: UBUS(NBUSE,2),VBUS(NBUSE,2)
+!
+      INTEGER          , INTENT(IN)    :: TYPSEUIL,NWEIRS
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NPSING,NDGA1,NDGB1
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -376,7 +397,7 @@
         IF(BANDEC) THEN
 !         EVAPORATION (TENTATIVELY...) LIMITED BY AVAILABLE WATER
           DO I=1,NPOIN
-            PLUIE%R(I)=MAX(RAIN_MPS,-HN%R(I)*SURDT)
+            PLUIE%R(I)=MAX(RAIN_MPS,-MAX(HN%R(I),0.D0)*SURDT)
           ENDDO
         ELSE
           CALL OS('X=C     ',X=PLUIE,C=RAIN_MPS)
@@ -504,6 +525,22 @@
         ENDDO
       ENDIF
 !
+!     WEIRS (ONLY IF TYPSEUIL=2)
+!
+      IF(NWEIRS.GT.0.AND.TYPSEUIL.EQ.2) THEN
+!
+        YASMH = .TRUE.
+!
+         DO N=1,NWEIRS
+            DO I=1,NPSING%I(N)
+               IR=NBOR%I(NDGA1%ADR(N)%P%I(I))
+               SMH%R(IR)=SMH%R(IR)+QW1%ADR(N)%P%R(I)*UNSV2D%R(IR)
+               IR=NBOR%I(NDGB1%ADR(N)%P%I(I))
+               SMH%R(IR)=SMH%R(IR)+QW2%ADR(N)%P%R(I)*UNSV2D%R(IR)
+            ENDDO
+         ENDDO
+      ENDIF
+!
 !***********************************************************************
 !
 !     * WITH WAVE DRIVEN CURRENTS
@@ -548,23 +585,24 @@
             NOMX='FORCE FX        '
             NOMY='FORCE FY        '
             CALL FIND_IN_SEL(FXWAVE,NOMX,T2D_FILES(T2DBI1)%LU,
-     &                       W,OKX,NPTH,NP,ATH)
+     &                       T2D_FILES(T2DBI1)%FMT,W,OKX,NPTH,NP,ATH)
             CALL FIND_IN_SEL(FYWAVE,NOMY,T2D_FILES(T2DBI1)%LU,
-     &                       W,OKY,NPTH,NP,ATH)
+     &                       T2D_FILES(T2DBI1)%FMT,W,OKY,NPTH,NP,ATH)
             IF(.NOT.OKX.OR..NOT.OKY) THEN
 !             SECOND TRY (OLD VERSIONS OF ARTEMIS OR TOMAWAC)
               NOMX='FORCE_FX        '
               NOMY='FORCE_FY        '
               CALL FIND_IN_SEL(FXWAVE,NOMX,T2D_FILES(T2DBI1)%LU,
-     &                         W,OKX,NPTH,NP,ATH)
+     &                         T2D_FILES(T2DBI1)%FMT,W,OKX,NPTH,NP,ATH)
               CALL FIND_IN_SEL(FYWAVE,NOMY,T2D_FILES(T2DBI1)%LU,
-     &                         W,OKY,NPTH,NP,ATH)
+     &                         T2D_FILES(T2DBI1)%FMT,W,OKY,NPTH,NP,ATH)
             ENDIF
 !           CLANDESTINE VARIABLES FROM TOMAWAC TO SISYPHE
             IF(NVARCL.GT.0) THEN
               DO I=1,NVARCL
               CALL FIND_IN_SEL(VARCL%ADR(I)%P,VARCLA(I)(1:16),
      &                         T2D_FILES(T2DBI1)%LU,
+     &                         T2D_FILES(T2DBI1)%FMT,
      &                         W,OKC,NPTH,NP,ATH)
               IF(.NOT.OKC) THEN
                 IF(LNG.EQ.1) WRITE(LU,7) VARCLA(I)(1:16)

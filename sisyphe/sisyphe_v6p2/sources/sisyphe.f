@@ -6,15 +6,16 @@
      & U_TEL,V_TEL,H_TEL,HN_TEL,ZF_SIS,UETCAR,CF_TEL,KS_TEL,
      & CONSTFLOW,NSIS_CFD,SISYPHE_CFD,CODE,PERICOU,
      & U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
-     & FLBOR_TEL,SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV)
+     & FLBOR_TEL,SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
+     & THETAW_TEL,HW_TEL,TW_TEL)
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   31/07/2012
+! SISYPHE   V6P3                                   31/07/2012
 !***********************************************************************
 !
-!brief
+!brief  The real main program of Sisyphe, with the time loop.
 !
-!history  C. LENORMANT; J.-M. HERVOUET; C. MACHET; C. VILLARET; U. MERKEL; R. KOPMANN
+!history  C. LENORMANT; J-M HERVOUET; C. MACHET; C. VILLARET; U. MERKEL; R. KOPMANN
 !+        20/03/2011
 !+        V6P1
 !+
@@ -51,20 +52,37 @@
 !+        V6P2
 !+   updated version with HRW's development (wave orbital velocities) + Soulsby-van Rijn's concentration
 !
-!history CV (LNHE) 
-!+ 		 12/06/2012
-!+       V6P2 
-!+    added AT0 to CALL CONLIT(MESH%NBOR%I,AT0)
+!history  CV (LNHE) 
+!+        12/06/2012
+!+        V6P2 
+!+   added AT0 to CALL CONLIT(MESH%NBOR%I,AT0)
 !
-!history CV (LNHE) 
-!+       02/07/2012 
-!+       V6P2 
-!+ DT changed to DTS in CALL FLUSEC_SISYPHE
+!history  CV (LNHE) 
+!+        02/07/2012 
+!+        V6P2 
+!+   DT changed to DTS in CALL FLUSEC_SISYPHE
 !
-!history CV (LNHE) 
-!+       28/08/2012 
-!+       V6P2 
-!+ modification call to init_sediment and suspension_main
+!history  CV (LNHE) 
+!+        28/08/2012 
+!+        V6P2 
+!+   Modification call to init_sediment and suspension_main
+!
+!history  J-M HERVOUET (EDF R&D, LNHE) 
+!+        08/03/2013 
+!+        V6P3 
+!+   Adding multiclass treatment in slides.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE) 
+!+        22/03/2013 
+!+        V6P3 
+!+   Adding arguments THETAW_TEL, HW_TEL, TW_TEL for variables
+!+   transmitted from Tomawac to Sisyphe through Telemac-2D or 3D in the
+!+   of triple coupling.
+!
+!history  R. KOPMANN (EDF R&D, LNHE)
+!+        16/04/2013
+!+        V6P3
+!+   Adding the file format in the call to FONSTR.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
@@ -104,7 +122,7 @@
 !| ZF_SIS         |<->| BOTTOM ELEVATION SENT TO TELEMAC
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! CV      USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
+      USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SISYPHE
@@ -130,6 +148,7 @@
       INTEGER,           INTENT(IN)    :: SOLSYS
       TYPE(BIEF_OBJ),    INTENT(IN)    :: FLBOR_TEL,DM1,ZCONV
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UCONV_TEL,VCONV_TEL
+      TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -150,16 +169,14 @@
       DOUBLE PRECISION   :: AT,VCUMU,MASS_GF
       DOUBLE PRECISION   :: HIST(1)
       LOGICAL            :: PASS,PASS_SUSP
-      LOGICAL            :: ENTETS,CHGMSK,YAZR
+      LOGICAL            :: ENTETS,YAZR
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZF,SAVEQU,SAVEQV
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEUW
-! JWI END
 !
-      ! SAVES LOCAL VARIABLES
-      ! --------------------------------
+!     SAVES LOCAL VARIABLES
+! 
       SAVE VCUMU       ! FOR THE BALANCE
       SAVE MASS_GF             ! FOR GRAIN-FEEDING
       SAVE PASS, PASS_SUSP     ! IDENTIFIES 1ST TIMESTEP
@@ -168,12 +185,12 @@
 !     NUMEN0 : 1ST RECORD TO READ
       INTEGER :: NUMEN0
 !
-      ! VARIABLES TO READ IF COMPUTATION IS CONTINUED
-      ! --------------------------------
-      ! 0 : DISCARD
-      ! 1 : READ  (SEE SUBROUTINE NOMVAR)
+!     VARIABLES TO READ IF COMPUTATION IS CONTINUED
+!     --------------------------------
+!     0 : DISCARD
+!     1 : READ  (SEE SUBROUTINE NOMVAR)
 !
-!   HYDRO + EVOLUTION
+!     HYDRO + EVOLUTION
       DATA ALIRE /1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -203,10 +220,8 @@
 !     PART 1 : INITIALISATION
 !------------------------------------------------------------------
 !
-
-            PERCOU = PERICOU !UHM!!!!!!!
-
-
+      PERCOU = PERICOU !UHM!!!!!!!
+!
       IF(PART==0.OR.PART==-1) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'INITIALIZATION'
 !
@@ -222,9 +237,7 @@
           ALIRE(12)=1
           ALIRE(13)=1
           ALIRE(14)=1
-! JWI 31/05/2012 - added line to include wave orbital velocities
           ALIRE(22)=1
-! JWI END
         ENDIF
 !
 !       READS THE SEDIMENTOLOGICAL DATA IN THE CONTINUATION FILE
@@ -239,29 +252,22 @@
           ALIRE(21)=1
 !         READS AVAI FROM THE PREVIOUS COMPUTATION FILE
           DO I=1,NSICLA*NOMBLAY
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
             ALIRE(22+I)=1
-! JWI END
           ENDDO
 !         READS CS (CONCENTRATION) FROM THE PREVIOUS COMPUTATION FILE
           IF(SUSP) THEN
             DO I=1,NSICLA
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
              ALIRE(22+(NOMBLAY+1)*NSICLA+I)=1
-! JWI END
             ENDDO
           ENDIF
 !         READS THE LAYER THICKNESSES
           DO I=1,NOMBLAY
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
             ALIRE(28+(NOMBLAY+4)*NSICLA+I)=1
-! JWI END
           ENDDO
         ENDIF
-!V6P2 CV lecture concentration des couches
-          IF(TASS) THEN
+!       V6P2 CV lecture concentration des couches
+        IF(TASS) THEN
           DO I=1,NOMBLAY
-! PAT 14/06/2012 - added 1 to include wave orbital velocities
             ALIRE(28+(NOMBLAY+4)*NSICLA+I+NOMBLAY)=1
           ENDDO
         ENDIF
@@ -344,6 +350,7 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'FONSTR'
         CALL FONSTR(T1,ZF,T2,CHESTR,SIS_FILES(SISGEO)%LU,
+     &              SIS_FILES(SISGEO)%FMT,
      &              SIS_FILES(SISFON)%LU,SIS_FILES(SISFON)%NAME,
      &              MESH,SFON,.TRUE.)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_FONSTR'
@@ -355,21 +362,21 @@
 !       STANDARD SELAFIN FORMAT
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'ECRGEO'
-        ! CREATES DATA FILE USING A GIVEN FILE FORMAT : FORMAT_RES
-        ! THE DATA ARE CREATED IN THE FILE: SISRES, AND ARE
-        ! CHARACTERISED BY A TITLE AND NAME OF OUTPUT VARIABLES
-        ! CONTAINED IN THE FILE.
+!       CREATES DATA FILE USING A GIVEN FILE FORMAT : FORMAT_RES
+!       THE DATA ARE CREATED IN THE FILE: SISRES, AND ARE
+!       CHARACTERISED BY A TITLE AND NAME OF OUTPUT VARIABLES
+!       CONTAINED IN THE FILE.
         CALL CREATE_DATASET(SIS_FILES(SISRES)%FMT, ! RESULTS FILE FORMAT
      &                      SIS_FILES(SISRES)%LU,  ! LU FOR RESULTS FILE
      &                      TITCA,      ! TITLE
      &                      MAXVAR,     ! MAX NUMBER OF OUTPUT VARIABLES
      &                      TEXTE,      ! NAMES OF OUTPUT VARIABLES
      &                      SORLEO)     ! PRINT TO FILE OR NOT
-        ! WRITES THE MESH IN THE OUTPUT FILE :
-        ! IN PARALLEL, REQUIRES NCSIZE AND NPTIR.
-        ! THE REST OF THE INFORMATION IS IN MESH.
-        ! ALSO WRITES : START DATE/TIME AND COORDINATES OF THE
-        ! ORIGIN.
+!       WRITES THE MESH IN THE OUTPUT FILE :
+!       IN PARALLEL, REQUIRES NCSIZE AND NPTIR.
+!       THE REST OF THE INFORMATION IS IN MESH.
+!       ALSO WRITES : START DATE/TIME AND COORDINATES OF THE
+!       ORIGIN.
         CALL WRITE_MESH(SIS_FILES(SISRES)%FMT, ! RESULTS FILE FORMAT
      &                  SIS_FILES(SISRES)%LU,  ! LU FOR RESULTS FILE
      &                  MESH,          ! CHARACTERISES MESH
@@ -392,8 +399,6 @@
           ELSE
             MASK%R(K) = 0.D0
           ENDIF
-! JMH 24/07/2012: NOW READ IN LECLIS
-!         LIQBOR%I(K) = KSORT
         ENDDO
 !
 !=======================================================================
@@ -429,7 +434,6 @@
             NCALCU=1
             NIDT=NPAS
             NIT=NIDT
-!V
             NSOUS=1
           ELSE
             NCALCU = NMAREE
@@ -519,7 +523,6 @@
               IF(TROUVE(12).EQ.1) HW%TYPR='Q'
               IF(TROUVE(13).EQ.1) TW%TYPR='Q'
               IF(TROUVE(14).EQ.1) THETAW%TYPR='Q'
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
               IF(TROUVE(22).EQ.1) UW%TYPR='Q'
               IF(UW%TYPR=='Q') THEN
                 WRITE(LU,*)
@@ -535,7 +538,6 @@
                 WRITE(LU,*) 'WILL BE COMPUTED IN CALCUW'
                 WRITE(LU,*)
               ENDIF
-! JWI END
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'END_BIEF_SUITE'
             IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE'
@@ -601,9 +603,9 @@
         ENDIF
 !
         IF(CODE(1:7) == 'TELEMAC'.AND.PART==0) THEN
-!V
+!
           AT0=T_TEL
-!V
+!
           WRITE(LU,*) 'INITIALISATION EN CAS DE COUPLAGE : PART=',PART
 !         INFORMATION ON SUSPENSION SENT BACK
           CHARR_TEL = CHARR
@@ -629,6 +631,21 @@
              ENDIF
             ENDDO
           ENDIF
+!
+!         CASE OF TRIPLE COUPLING
+!
+          IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!           incident wave direction
+            CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+!           Wave period
+            CALL OS( 'X=Y     ', TW, TW_TEL)
+!           significant wave height
+            CALL OS( 'X=Y     ', HW , HW_TEL)
+            HW%TYPR='Q'
+            TW%TYPR='Q'
+            THETAW%TYPR='Q' 
+          ENDIF
+!
         ENDIF
 !
 !  ---- END COUPLING  -------------
@@ -663,11 +680,9 @@
 !       CHECKS THE WAVE DATA
 !
         IF(HOULE) THEN
-! JWI 31/05/2012 - added/modified lines to include wave orbital velocities
-         IF(UW%TYPR    .EQ.'Q') THEN
+         IF(UW%TYPR.EQ.'Q') THEN
 !          IF(HW%TYPR    .NE.'Q'.OR.
          ELSEIF(HW%TYPR    .NE.'Q'.OR.
-! JWI END
      &       TW%TYPR    .NE.'Q'.OR.
      &       THETAW%TYPR.NE.'Q') THEN
             WRITE(LU,*) ' '
@@ -707,7 +722,7 @@
          CALL OS('X=1/Y   ',X=UNSV2D,Y=V2DPAR,
      &           IOPT=2,INFINI=0.D0,ZERO=1.D-12)
 !
-! START OF MODIFICATIONS FOR MIXED SEDIMENTS
+!        START OF MODIFICATIONS FOR MIXED SEDIMENTS
 !
 !        SETTING THE NON-ERODABLE BED (IT CAN BE SET BEFORE
 !                                      IF COMPUTATION CONTINUED, I.E. DEBU)
@@ -723,12 +738,13 @@
 !
          IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_SEDIMENT'
          CALL INIT_SEDIMENT(NSICLA,ELAY,ZF,ZR,NPOIN,
-     &                    AVAIL,FRACSED_GF,AVA0,LGRAFED,CALWC,
-     &                    XMVS,XMVE,GRAV,VCE,XWC,FDM,CALAC,AC,
-     &                    SEDCO, ES, ES_SABLE, ES_VASE,
-     &          NCOUCH_TASS,CONC_VASE,
-     &         MS_SABLE, MS_VASE,ACLADM, UNLADM,TOCE_SABLE,
-     &         CONC,NLAYER,DEBU,MIXTE)
+     &                      AVAIL,FRACSED_GF,AVA0,LGRAFED,CALWC,
+     &                      XMVS,XMVE,GRAV,VCE,XWC,FDM,CALAC,AC,
+     &                      SEDCO,ES,ES_SABLE,ES_VASE,
+     &                      NCOUCH_TASS,CONC_VASE,
+     &                      MS_SABLE, MS_VASE,ACLADM,
+     &                      UNLADM,TOCE_SABLE,
+     &                      CONC,NLAYER,DEBU,MIXTE)
          IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_SEDIMENT'
 !
 !
@@ -742,13 +758,15 @@
 !  WAVE ORBITAL VELOCITY
 ! =====================================================================
         IF(HOULE) THEN
-! JWI 31/05/2012 - added lines to use wave orbital velocities directly if found in hydro file; otherwise compute with CALCUW
+!         JWI 31/05/2012 - added lines to use wave orbital velocities 
+!         directly if found in hydro file; otherwise compute with CALCUW
           IF(UW%TYPR    .NE.'Q') THEN
             CALL CALCUW(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN)
           ENDIF
-! JWI END
-           ENDIF
-! ======================================================================
+        ENDIF
+!
+! =====================================================================
+!
         IF(DEBUG.GT.0) WRITE(LU,*) 'TOB_SISYPHE'
         CALL TOB_SISYPHE(TOB,TOBW,MU,KS,KSP,KSR,CF,FW,
      &                   CHESTR,UETCAR,CF_TEL,KS_TEL,CODE ,
@@ -874,7 +892,6 @@
           CHARR = CHARR_TEL
           SUSP= SUSP_TEL
           AT0=T_TEL
-!UM 28.02.2011 MORPHOLOGIGCAL FACTOR
           DT=MOFAC*DT
 ! 
         ENDIF
@@ -961,16 +978,12 @@
                SAVEQU=>QU%R
                SAVEQV=>QV%R
                SAVEZ =>Z%R
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
                IF(HOULE.AND.UW%TYPR=='Q') SAVEUW=>UW%R
-! JWI END
                ZF%R  =>T4%R
                QU%R  =>DEL_QU%R
                QV%R  =>DEL_QV%R
                Z%R   =>DEL_Z%R
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
                IF(HOULE.AND.UW%TYPR=='Q') UW%R  =>DEL_UW%R
-! JWI END
 !
                NUMDEB=NUMDEB+1
 !
@@ -993,19 +1006,16 @@
                QU%R=>SAVEQU
                QV%R=>SAVEQV
                Z%R=>SAVEZ
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
                IF(HOULE.AND.UW%TYPR=='Q') UW%R=>SAVEUW
-! JWI END
 !
 !              INCREMENT OF QU, QV AND Z PER SUB-TIME-STEP
                DO I = 1,NPOIN
                  DEL_QU%R(I) = (DEL_QU%R(I)-QU%R(I))/NSOUS
                  DEL_QV%R(I) = (DEL_QV%R(I)-QV%R(I))/NSOUS
                  DEL_Z%R(I)  = (DEL_Z%R(I) -Z%R(I)) /NSOUS
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
-                 IF(HOULE.AND.UW%TYPR=='Q') DEL_UW%R(I) = 
-     &                (DEL_UW%R(I)-UW%R(I))/NSOUS
-! JWI END
+                 IF(HOULE.AND.UW%TYPR=='Q') THEN
+                   DEL_UW%R(I) = (DEL_UW%R(I)-UW%R(I))/NSOUS
+                 ENDIF
                ENDDO
 !
 !              UPDATES UNSTEADY HYDRO
@@ -1068,6 +1078,20 @@
           ENDIF
 !         FREE SURFACE
           CALL OS('X=Y+Z   ', X=Z, Y=ZF, Z=HN)
+!
+!         CV: COPY OF TOMAWAC VARIABLES
+!
+          IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!           direction houle incidente
+            CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+!           Wave period
+            CALL OS( 'X=Y     ', TW, TW_TEL)
+!           hauteur significative
+            CALL OS( 'X=Y     ', HW , HW_TEL)
+            HW%TYPR='Q'
+            TW%TYPR='Q'
+            THETAW%TYPR='Q' 
+          ENDIF
 !
         ENDIF
 !
@@ -1150,8 +1174,7 @@
 !  ---   WAVE ORBITAL VELOCITY --> UW
 !
          IF(HOULE) THEN
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file; otherwise compute with CALCUW
-           IF(UW%TYPR    .NE.'Q') THEN
+           IF(UW%TYPR.NE.'Q') THEN
              CALL CALCUW(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN)
            ENDIF
          ENDIF
@@ -1188,33 +1211,36 @@
      &         QSCL_C,QSCL_S,QS_C,QSCLXC,QSXC,QSCLYC,
      &         QSYC,SALFA,ZF_C,ZFCL_C,NSOUS,ENTETS,
      &         SECCURRENT,SLOPEFF,PHISED,DEVIA,BETA2,BIJK,
-     &         SEDCO,HOULE,U3D,V3D,CODE,FLBCLA)
+     &         SEDCO,HOULE,U3D,V3D,CODE,FLBCLA,MAXADV)
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_BEDLOAD_MAIN'
 !
 !         UPDATES THE BOTTOM
 !
-          CALL OS('X=X+Y   ',X=ZF,Y=ZF_C)
+! mak:
+          IF(.NOT.STAT_MODE) THEN
+            CALL OS('X=X+Y   ',X=ZF,Y=ZF_C)
+          ENDIF
+! end mak
+!     CALL OS('X=X+Y   ',X=ZF,Y=ZF_C)
 !
 !         UPDATES THE LAYERS  --> ELAY
 !
-!! PAT !!           print*,'VSMTYPE: ',VSMTYPE
-          if(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
-            if(DEBUG.GT.0) WRITE(LU,*) 'LAYER'
-            if(VSMTYPE.eq.0) THEN !UHM
-            call LAYER(ZFCL_C,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                 ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                 AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
-            else !UHM
-            !UHM
-            call CVSP_MAIN(ZFCL_C,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                 ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                 AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
-            endif !UHM
-            if(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
-          else
-            call OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
-          endif
+          IF(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'LAYER AFTER BEDLOAD'
+            IF(VSMTYPE.EQ.0) THEN 
+              CALL LAYER(ZFCL_C,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                   ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                   AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+            ELSE
+              CALL CVSP_MAIN(ZFCL_C,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                       ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                       AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+            ENDIF 
+            IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
+          ELSE
+            CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
+          ENDIF
 ! END OF BEDLOAD
         endif
       ! ********************** !
@@ -1242,40 +1268,44 @@
      & ZREF,SEDCO,VISC_TEL,CODE,DIFT,DM1,UCONV_TEL,VCONV_TEL,
      & ZCONV,SOLSYS,FLBOR_TEL,FLBOR_SIS,FLBORTRA,NUMLIQ%I,NFRLIQ,
      & MIXTE,NCOUCH_TASS,CONC,TOCE_VASE,TOCE_SABLE,
-     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU)
+     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,MAXADV)
          IF(DEBUG.GT.0) WRITE(LU,*) 'END_SUSPENSION_MAIN'
 !
 !      UPDATES THE BOTTOM
 !
-       CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
+! mak:
+       IF(.NOT.STAT_MODE) THEN
+         CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
+       ENDIF
+! end mak
+!       CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
 !
 !      UPDATES THE LAYERS
 !      REDEFINES THE LAYER OF ERODABLE SEDIMENT
 !      EXTENDED GRANULOMETRY (TO BE REPLACED WITH NOMBLAY>1
 !
-!           print*,'VSMTYPE: ',VSMTYPE
-        if(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
-          if(DEBUG.GT.0) WRITE(LU,*) 'LAYER'
-          if (VSMTYPE.eq.0) THEN !UHM
-          call LAYER(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &               ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &               AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
-          else !UHM
-          call CVSP_MAIN(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &               ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &               AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
-          endif ! UHM
-          if(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
-        else
-          call OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
-        endif
+        IF(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'LAYER AFTER SUSPENSION'
+          IF(VSMTYPE.EQ.0) THEN 
+            CALL LAYER(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                 ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                 AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+          ELSE 
+            CALL CVSP_MAIN(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                     ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                     AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+          ENDIF 
+          IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
+        ELSE
+          CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
+        ENDIF
 ! END OF SUSPENSION
       ENDIF
 !
 ! RECONSTITUTES THE BEDLOAD AND/OR SUSPENSION DATA
 ! -----------------------------------------------------
 !
-        IF( DEBUG.GT.0) WRITE(LU,*) 'QS_RESULT'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'QS_RESULT'
 !
         DO I = 1, NSICLA
           CALL OS('X=Y+Z   ',X=T1,Y=QSCLXC%ADR(I)%P,Z=QSCLXS%ADR(I)%P)
@@ -1301,17 +1331,27 @@
         IF(ENTET) CALL ENTETE_SISYPHE(14,AT0,LT)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MAXSLOPE'
-        CALL MAXSLOPE(PHISED,ZF%R,ZR%R,MESH%XEL%R,MESH%YEL%R,MESH%NELEM,
-     &                MESH%NELMAX,NPOIN,MESH%IKLE%I,T1,UNSV2D,MESH)
+        CALL MAXSLOPE(PHISED,ZF%R,ZR%R,MESH%XEL%R,MESH%YEL%R,
+     &                MESH%NELEM,
+     &                MESH%NELMAX,NPOIN,MESH%IKLE%I,T1,UNSV2D,MESH,
+     &                ZFCL_MS,AVAIL,NOMBLAY,NSICLA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MAXSLOPE'
         CALL OS('X=X+Y   ',X=ZF,Y=T1)
 !
-        IF(NSICLA.EQ.1) THEN
-          CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
+        IF(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'LAYER AFTER SLIDE'
+          IF(VSMTYPE.EQ.0) THEN 
+            CALL LAYER(ZFCL_MS,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                 ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                 AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+          ELSE 
+            CALL CVSP_MAIN(ZFCL_MS,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                     ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                     AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+          ENDIF 
+          IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
         ELSE
-          WRITE(LU,*) 'SLIDE NOT IMPLEMENTED WITH GRADED SEDIMENT'
-          CALL PLANTE(1)
-          STOP
+          CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
         ENDIF
 !
       ENDIF
@@ -1350,7 +1390,12 @@ C!!! ONLY FOR ONE CLASS
 !
 !       UPDATES ZF (ELAY HAS BEEN UPDATED IN TASSEMENT)
 !
-        CALL OS('X=X+Y   ',X=ZF,Y=T3)
+! mak:
+       IF(.NOT.STAT_MODE) THEN
+          CALL OS('X=X+Y   ',X=ZF,Y=T3)
+       ENDIF
+! end mak
+!        CALL OS('X=X+Y   ',X=ZF,Y=T3)
 !
       ENDIF
 !
@@ -1376,7 +1421,12 @@ C!!! ONLY FOR ONE CLASS
 !
         IF(PART.EQ.-1) THEN
 !
-        CALL OS('X=X-Y   ',X=HN,Y=E)
+! mak:
+       IF(.NOT.STAT_MODE) THEN
+         CALL OS('X=X-Y   ',X=HN,Y=E)
+       ENDIF
+! end mak
+!      CALL OS('X=X-Y   ',X=HN,Y=E)
         IF(OPTBAN.GT.0) THEN
           DO I = 1,HN%DIM1
             IF(HN%R(I).LT.HMIN) THEN
@@ -1427,14 +1477,15 @@ C!!! ONLY FOR ONE CLASS
 !       COMPUTES THE COMPONENTS OF SAND TRANSPORT FOR THE MASS BALANCE,
 !       GRAPHIC OUTPUTS AND VALIDATION STAGE
 !
-        IF(BILMA.AND.CHARR) THEN
+        IF(BILMA) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'BILAN_SISYPHE'
           CALL BILAN_SISYPHE(E,ESOMT,MESH,MSK,MASKEL,T1,T2,S,
      &                       IELMU_SIS,VCUMU,DTS,NPTFR,ENTETS,
-     &                       ZFCL_C,ZFCL_S,
+     &                       ZFCL_C,ZFCL_S,ZFCL_MS,
      &                       QSCLXC,QSCLYC,NSICLA,VOLTOT,DZF_GF,MASS_GF,
      &                       LGRAFED,NUMLIQ%I,NFRLIQ,FLBCLA,VF,LT,NIT,
-     &                       NPOIN,VOLU2D,CSF_SABLE,MASDEP,MASDEPT,SUSP)
+     &                       NPOIN,VOLU2D,CSF_SABLE,MASDEP,MASDEPT,
+     &                       CHARR,SUSP,SLIDE)
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_BILAN_SISYPHE'
         ENDIF
 !
@@ -1442,9 +1493,6 @@ C!!! ONLY FOR ONE CLASS
 !
         IF(NCP.GT.0) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'FLUSEC_SISYPHE'
-!
-! correction CV 2/07/2012
-!
           CALL FLUSEC_SISYPHE(U2D,V2D,HN,
      &                        QSXC,QSYC,CHARR,QSXS,QSYS,SUSP,
      &                        MESH%IKLE%I,
@@ -1466,8 +1514,7 @@ C!!! ONLY FOR ONE CLASS
             CALL OS('X=X+Y   ', X=QV, Y=DEL_QV)
             CALL OS('X=X+Y   ', X=Z , Y=DEL_Z)
 ! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
-            IF(HOULE.AND.UW%TYPR=='Q') 
-     &      CALL OS('X=X+Y   ', X=UW, Y=DEL_UW)
+            IF(HOULE.AND.UW%TYPR=='Q') CALL OS('X=X+Y   ',X=UW,Y=DEL_UW)
 ! JWI END
           ENDIF
           CALL OS('X=Y-Z   ', X=HN, Y=Z, Z=ZF)
@@ -1491,10 +1538,9 @@ C!!! ONLY FOR ONE CLASS
         ENDIF
 !
 !       END OF THE LOOP ON SUB-TIMESTEPS NSOUS
-! ---------------------------------------------------------
-        IF(DEBUG.GT.0) WRITE(LU,*) 'SOUS_ITERATION_NEXT'
-        IF (ISOUS < NSOUS) GOTO 702
-        IF(DEBUG.GT.0) WRITE(LU,*) 'END_SOUS_ITERATION'
+!
+        IF(ISOUS.LT.NSOUS) GO TO 702
+!
 !=======================================================================
 ! : 9        PRINTS OUT EXTREME VALUES
 !=======================================================================
@@ -1621,7 +1667,7 @@ C!!! ONLY FOR ONE CLASS
 !
 !       SENDS THE NEW ZF TO TELEMAC-2D OR 3D
 !
-        IF(CODE(1:7) == 'TELEMAC') THEN
+        IF(CODE(1:7).EQ.'TELEMAC') THEN
           CALL OV ('X=Y     ', ZF_SIS%R, ZF%R, ZF%R, 0.D0, NPOIN)
         ENDIF
 !
@@ -1664,5 +1710,3 @@ C!!! ONLY FOR ONE CLASS
 !
       RETURN
       END
-!
-!

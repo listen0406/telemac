@@ -7,10 +7,11 @@
      & T1,T2,T3,T4,T5,T6,T7,T8,HNT,HT,AGGLOH,TE1,DT,ENTET,BILAN,
      & OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,LIMTRA,KDIR,KDDL,NPTFR,FLBOR,
      & YAFLBOR,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,GLOSEG1,GLOSEG2,NBOR,
-     & OPTION,FLULIM,YAFLULIM,RAIN,PLUIE,TRAIN,GIVEN_FLUX,FLUX_GIVEN)
+     & OPTION,FLULIM,YAFLULIM,RAIN,PLUIE,TRAIN,GIVEN_FLUX,FLUX_GIVEN,
+     & NITMAX)
 !
 !***********************************************************************
-! BIEF   V6P2                                   21/08/2010
+! BIEF   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    FINITE VOLUMES, UPWIND, EXPLICIT AND MONOTONIC
@@ -66,6 +67,16 @@
 !+   T2 set to 0 to start with required in parallel
 !+   Arguments flux_given and given_flux added.
 !
+!history  J-M HERVOUET   (LNHE)
+!+        16/04/2013
+!+        V6P2
+!+   Intent of FLBOR changed and conditional building of FLBOR added
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        30/05/2013
+!+        V6P2
+!+   Argument NITMAX added.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING UTILISE DANS L'EQUATION DE CONTINUITE
 !| BILAN          |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
@@ -114,6 +125,7 @@
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
+!| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
 !| OPTION         |-->| OPTION OF ALGORITHM FOR EDGE-BASED ADVECTION
@@ -164,7 +176,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: OPDTRA,OPTSOU,KDIR,NPTFR,SOLSYS
-      INTEGER, INTENT(IN)             :: KDDL,IOPT,OPTION
+      INTEGER, INTENT(IN)             :: KDDL,IOPT,OPTION,NITMAX
       INTEGER, INTENT(IN)             :: GLOSEG1(*),GLOSEG2(*)
       INTEGER, INTENT(IN)             :: LIMTRA(NPTFR),NBOR(NPTFR)
 !                                                         NSEG
@@ -179,7 +191,8 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: FBOR,UDEL,VDEL,FN,SMI,SMH
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE1,FLBORTRA
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,T5,T6,T7,T8
-      TYPE(BIEF_OBJ), INTENT(IN)      :: FSCEXP,S,MASKTR,FLBOR
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FSCEXP,S,MASKTR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBOR
       TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE,GIVEN_FLUX
       TYPE(BIEF_MESH)                 :: MESH
 !
@@ -373,6 +386,13 @@
 !                                                VALUE IN RAIN
           F%R(I)=F%R(I)+DT/MAX(HT%R(I),1.D-4)*C*(TRAIN-F%R(I))
         ENDDO       
+      ENDIF
+!
+      IF(.NOT.YAFLBOR) THEN
+!       MASK=8 FOR LIQUID BOUNDARIES
+        CALL VECTOR(FLBOR,'=','FLUBDF          ',1,1.D0,
+     &              HPROP,HPROP,HPROP,
+     &              UDEL , VDEL, VDEL,MESH,.TRUE.,MASKTR%ADR(8)%P)
       ENDIF
 !
 !     BOUNDARY FLUXES : ADDING THE ENTERING (NEGATIVE) FLUXES
@@ -696,7 +716,7 @@
       IF(C.NE.CPREV.AND.ABS(C-CPREV).GT.CINIT*1.D-9
      &             .AND.C.NE.0.D0) THEN
         CPREV=C
-        GO TO 777
+        IF(NITER.LT.NITMAX) GO TO 777
       ENDIF
 !
 !     RAIN-EVAPORATION: RAIN DONE ABOVE, NOW EVAPORATION

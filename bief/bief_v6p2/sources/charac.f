@@ -5,21 +5,27 @@
      &( FN    , FTILD  , NOMB  , UCONV  , VCONV , WCONV  , FRCONV , 
      &  ZSTAR , FREQ   ,
      &  DT    , IFAMAS , IELM  , NPOIN2 , NPLAN , JF     , NF     ,
-     &  MSK   , MASKEL , SHP   , SHZ    , SHF   , TB     , ELT ,
+     &  MSK   , MASKEL , SHP   , SHZ    , SHF   , TB     , ELT    ,
      &  ETA   , FRE    , IT3   , ISUB   , FREBUF, MESH   ,
-     &  NELEM2, NELMAX2, IKLE2 , SURDET2, APOST , PERIODIC )
+     &  NELEM2, NELMAX2, IKLE2 , SURDET2, AM1   , RHS    , SLV    , 
+     &  AGGLO , LISTIN , NGAUSS, UNSV   , OPTWEA, POST   , PERIO  , 
+     &  YA4D  , SIGMA  , STOCHA, VISC )
 !
 !***********************************************************************
-! BIEF   V6P2                                   21/08/2010
+! BIEF   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    CALLS THE METHOD OF CHARACTERISTICS
 !+               (SUBROUTINE CARACT).
 !
+!warning  So far the size of some arrays cannot be checked:
+!+        FRE, ELT, ETA, IT3, ISUB, FREBUF, it would be better to send
+!+        BIEF_OBJ structures.        
+!
 !history  J-M HERVOUET (LNHE)
 !+        12/02/2010
 !+        V6P0
-!+
+!+   First version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -39,16 +45,34 @@
 !+   NPOIN instead of NPOIN2 in the call to SCARACT at the position
 !+   of argument NPLOT (goes with corrections in Streamline.f)
 !
+!history  J-M HERVOUET (LNHE)
+!+        18/04/2013
+!+        V6P3
+!+   NPOIN instead of NPOIN2 in the call to SCARACT at the position
+!+   of argument NPLOT (goes with corrections in Streamline.f)
+!
+!history  J-M HERVOUET (LNHE)
+!+        02/05/2013
+!+        V6P3
+!+   Arguments STOCHA and VISC added. Attribute target added for some
+!+   others (it helps prepare weak form of characteristics).
+!
+!history  J-M HERVOUET (LNHE)
+!+        16/05/2013
+!+        V6P3
+!+   Attribute target for ISUB.
+!
+!history  J-M HERVOUET (LNHE)
+!+        30/05/2013
+!+        V6P3
+!+   8 new arguments for preparing weak form of characteristics.
+!+   Otherwise they are not used.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AGGLO          |-->| MASS-LUMPING (FOR WEAK FORM)
+!| AM1            |<->| A MATRIX (FOR WEAK FORM)
+!| RHS            |<->| A RIGHT-HAND SIDE (FOR WEAK FORM)
 !| DT             |-->| TIME STEP
-!| FN             |-->| VARIABLES AT TIME N .
-!| FTILD          |<--| VARIABLES AFTER ADVECTION .
-!| IELM           |-->| TYPE OF ELEMENT : 11 : TRIANGLE P1
-!|                |   |                   41 : PRISM IN TELEMAC3D
-!| IFAMAS         |-->| A MODIFIED IFABOR WHEN ELEMENTS ARE MASKED
-!| IKLE2          |-->| CONNECTIVITY TABLE FOR TRIANGLES
-!| APOST          |-->| IF YES, DATA MUST BE KEPT FOR A POSTERIORI
-!|                |   | INTERPOLATION
 !| ELT            |<->| ARRIVAL ELEMENT
 !| ETA            |<->| ARRIVAL LAYER (IN 3D WITH PRISMS)
 !| FRCONV         |-->| FREQUENCY COMPONENT OF ADVECTION FIELD
@@ -56,9 +80,16 @@
 !| FREBUF         |<->| INTEGER WORK ARRAY (IN 4D)
 !| FREQ           |-->| DISCRETISED FREQUENCIES (IN 4D).
 !|                |   | IF NOT TOMAWAC, MUST BE ZSTAR !!!!!!!!!!!
-!| JF             |-->| FREQUENCY (IN A RANGE OF 1 TO NF)
+!| FN             |-->| VARIABLES AT TIME N .
+!| FTILD          |<--| VARIABLES AFTER ADVECTION .
+!| IELM           |-->| TYPE OF ELEMENT : 11 : TRIANGLE P1
+!|                |   |                   41 : PRISM IN TELEMAC3D
+!| IFAMAS         |-->| A MODIFIED IFABOR WHEN ELEMENTS ARE MASKED
+!| IKLE2          |-->| CONNECTIVITY TABLE FOR TRIANGLES
 !| IT3            |<->| INTEGER WORK ARRAY
 !| ISUB           |<->| ARRIVAL SUB-DOMAIN (IN PARALLEL)
+!| JF             |-->| FREQUENCY (IN A RANGE OF 1 TO NF)
+!| LISTIN         |-->| IF YES, PRINTS INFORMATIONS ON LISTING (WEAK FORM)
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
@@ -66,18 +97,31 @@
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
 !| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NF             |-->| NUMBER OF FREQUENCIES (IN 4D)
+!| NGAUSS         |-->| NUMBER OF GAUSS POINTS (WEAK FORM)
 !| NOMB           |-->| NUMBER OF VARIABLES TO BE ADVECTED
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
-!| PERIODIC       |-->| IF YES, PERIODIC VERSION ON THE VERTICAL
+!| OPTWEA         |-->| OPTION FOR THE FORM OF CHARACTERISTICS
+!|                |   | 0 : STRONG (CLASSICAL) FORM
+!|                |   | 1 : BACKWARD WEAK FORM
+!| PERIO          |-->| IF YES, PERIODIC VERSION ON THE VERTICAL
+!| POST           |-->| IF YES, DATA MUST BE KEPT FOR A POSTERIORI
+!|                |   | INTERPOLATION
 !| SHP            |<->| BARYCENTRIC COORDINATES OF POINTS IN TRIANGLES
 !| SHZ            |<->| BARYCENTRIC COORDINATES ON VERTICAL
 !| SHF            |<->| BARYCENTRIC COORDINATES ON THE FREQUENCY AXIS
+!| SIGMA          |-->| IF YES, TRANSFORMES MESH FOR TELEMAC-3D
+!| SLV            |-->| A SOLVER CONFIGURATION (FOR WEAK FORM)
+!| STOCHA         |-->| STOCHASTIC DIFFUSION MODEL
+!|                |   | 0: NO DIFFUSION 1: oil spill       2: algae
 !| SURDET2        |-->| GEOMETRIC COEFFICIENT USED IN PARAMETRIC TRANSFORMATION
 !| TB             |<->| BLOCK CONTAINING THE BIEF_OBJ WORK ARRAYS
 !| UCONV          |-->| X-COMPONENT OF ADVECTION FIELD
+!| UNSV           |-->| 1/(INTEGRAL OF TEST FUNCTIONS)
 !| VCONV          |-->| Y-COMPONENT OF ADVECTION FIELD
+!| VISC           |-->| VISCOSITY (MAY BE TENSORIAL)
 !| WCONV          |-->| Z-COMPONENT OF ADVECTION FIELD IN THE TRANSFORMED MESH
+!| YA4D           |-->| IF YES, 4D VERSION FOR TOMAWAC
 !| ZSTAR          |-->| TRANSFORMED VERTICAL COORDINATES IN 3D 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -90,58 +134,107 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)         :: NOMB
-      INTEGER         , INTENT(IN)         :: NPLAN,JF,NF,NELEM2
-      INTEGER         , INTENT(IN)         :: NPOIN2,NELMAX2
-      INTEGER         , INTENT(INOUT)      :: IELM
-      INTEGER         , INTENT(INOUT)      :: ELT(*),ETA(*),FRE(*)
-      INTEGER         , INTENT(INOUT)      :: IT3(*),ISUB(*),FREBUF(*)
-      TYPE(BIEF_OBJ)  , INTENT(IN)         :: FN,UCONV,VCONV,WCONV
-      TYPE(BIEF_OBJ)  , INTENT(IN)         :: FRCONV
-      TYPE(BIEF_OBJ)  , INTENT(IN)         :: ZSTAR,MASKEL,IKLE2,SURDET2
-      TYPE(BIEF_OBJ)  , INTENT(IN)         :: FREQ
-      TYPE(BIEF_OBJ)  , INTENT(INOUT)      :: FTILD,TB,SHP,SHZ,SHF
-      LOGICAL         , INTENT(IN)         :: MSK
-      DOUBLE PRECISION, INTENT(IN)         :: DT
-      TYPE(BIEF_MESH) , INTENT(INOUT)      :: MESH
-      TYPE(BIEF_OBJ)  , INTENT(IN), TARGET :: IFAMAS
-      LOGICAL, OPTIONAL, INTENT(IN)        :: APOST,PERIODIC
+      INTEGER         , INTENT(IN)           :: NOMB,OPTWEA,NGAUSS
+      INTEGER         , INTENT(IN)           :: NPLAN,JF,NF,NELEM2
+      INTEGER         , INTENT(IN)           :: NPOIN2,NELMAX2
+      INTEGER         , INTENT(INOUT)        :: IELM,FRE(*)
+!     NEXT 4 DIMENSIONS ARE A MINIMUM
+      INTEGER         , INTENT(INOUT),TARGET :: ELT(NPOIN2*NPLAN)
+      INTEGER         , INTENT(INOUT),TARGET :: ETA(NPOIN2*NPLAN)
+      INTEGER         , INTENT(INOUT),TARGET :: IT3(NPOIN2*NPLAN)
+      INTEGER         , INTENT(INOUT),TARGET :: ISUB(NPOIN2*NPLAN)
+      INTEGER         , INTENT(INOUT)        :: FREBUF(*)
+      TYPE(BIEF_OBJ)  , INTENT(IN)           :: FN,UCONV,VCONV,WCONV
+      TYPE(BIEF_OBJ)  , INTENT(IN)           :: FRCONV
+      TYPE(BIEF_OBJ)  , INTENT(IN)           :: ZSTAR,MASKEL,IKLE2
+      TYPE(BIEF_OBJ)  , INTENT(IN)           :: SURDET2,FREQ,UNSV
+      TYPE(BIEF_OBJ)  , INTENT(INOUT)        :: TB,SHF,AM1,RHS
+      TYPE(BIEF_OBJ)  , INTENT(INOUT),TARGET :: FTILD,SHP,SHZ
+      LOGICAL         , INTENT(IN)           :: MSK,LISTIN
+      DOUBLE PRECISION, INTENT(IN)           :: DT,AGGLO
+      TYPE(BIEF_MESH) , INTENT(INOUT)        :: MESH
+      TYPE(BIEF_OBJ)  , INTENT(IN), TARGET   :: IFAMAS
+      TYPE(SLVCFG)    , INTENT(INOUT)        :: SLV
+!
+      LOGICAL, INTENT(IN), OPTIONAL          :: POST,PERIO,YA4D,SIGMA
+      INTEGER, INTENT(IN), OPTIONAL          :: STOCHA
+      TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL, TARGET :: VISC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NPOIN,IELMU,IELEM,SIZEBUF    
+      INTEGER NPOIN,IELMU,IELEM,SIZEBUF,ASTOCHA    
 !
 !-----------------------------------------------------------------------
 !
-      TYPE(BIEF_OBJ), POINTER :: T1,T2,T3,T4,T5,T6,T7,T8,T9,T10
+      TYPE(BIEF_OBJ), POINTER :: T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,AVISC
       INTEGER, DIMENSION(:), POINTER :: IFA
-      INTEGER I,J,K,NPT,DIM1F
-      LOGICAL QUAD,QUAB,DEJA,POST,PERIO,YA4D
-      DATA DEJA/.FALSE./   
+      INTEGER I,J,K,NPT,DIM1F,IPLAN
+      LOGICAL QUAD,QUAB,APOST,APERIO,AYA4D,ASIGMA  
 !
       INTRINSIC MIN
+! 
+!-----------------------------------------------------------------------
+!  OPTIONAL OPTIONS
+!-----------------------------------------------------------------------
 !
 !     ENABLING A POSTERIORI INTERPOLATION
 !
-      IF(PRESENT(APOST)) THEN
-        POST=APOST
+      IF(PRESENT(POST)) THEN
+        APOST=POST
       ELSE
-        POST=.FALSE.      
+        APOST=.FALSE.      
       ENDIF
 !
-      IF(PRESENT(PERIODIC)) THEN
-        PERIO=PERIODIC
+!     PERIODICITY FOR TOMAWAC
+!
+      IF(PRESENT(PERIO)) THEN
+        APERIO=PERIO
       ELSE
-        PERIO=.FALSE.      
+        APERIO=.FALSE.      
       ENDIF
 !
-!     YA4D: 4 DIMENSIONS (TOMAWAC).
-!     WE LOOK IF FREQ AND ZSTAR HAVE A DIFFERENT NAME.
+!     4D FOR TOMAWAC
 !
-      IF(FREQ%NAME.NE.ZSTAR%NAME) THEN
-        YA4D=.TRUE.
+      IF(PRESENT(YA4D)) THEN
+        AYA4D=YA4D
       ELSE
-        YA4D=.FALSE.
+        AYA4D=.FALSE.
+      ENDIF
+!
+!     TRANSFORMED MESH FOR TELEMAC-3D
+!
+      IF(PRESENT(SIGMA)) THEN
+        ASIGMA=SIGMA
+      ELSE
+        ASIGMA=.FALSE.
+      ENDIF
+!
+!     STOCHASTIC DIFFUSION
+!
+      IF(PRESENT(STOCHA)) THEN
+        ASTOCHA=STOCHA
+      ELSE
+        ASTOCHA=0
+      ENDIF
+      IF(PRESENT(VISC)) THEN
+        AVISC => VISC
+      ELSE
+        IF(ASTOCHA.NE.0) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'CHARAC : AVEC DIFFUSION STOCHASTIQUE'
+            WRITE(LU,*) '         UN ARGUMENT VISC DOIT ETRE DONNE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'CHARAC: WITH STOCHASTIC DIFFUSION'
+            WRITE(LU,*) '        AN ARGUMENT VISC MUST BE GIVEN'
+          ENDIF
+          CALL PLANTE(1)
+          STOP          
+        ELSE
+!         HERE A DUMMY TARGET, WILL NOT BE USED 
+!         MAYBE NULLIFY WOULD BE BETTER ?
+          AVISC => IFAMAS
+        ENDIF
       ENDIF
 ! 
 !-----------------------------------------------------------------------
@@ -186,11 +279,11 @@
 !     THE OFF-DIAGONAL TERMS OF WORK MATRIX IN MESH WILL BE USED AS
 !     SHPBUF(3,SIZEBUF)
 !
-      SIZEBUF=(MESH%M%X%DIM1*MESH%M%X%DIM2)/3
+      SIZEBUF=(MESH%M%X%MAXDIM1*MESH%M%X%MAXDIM2)/3
 !
 !     T7 WILL BE USED AS SHZBUF(SIZEBUF)
 !
-      SIZEBUF=MIN(SIZEBUF,T7%DIM1)
+      SIZEBUF=MIN(SIZEBUF,T7%MAXDIM1)
 !
 !     IT3 WILL BE USED AS ELTBUF
 !
@@ -222,7 +315,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     CHECKING SHP SIZE (ONCE A BUG...)
+!     CHECKING DIMENSIONS OF ARRAYS 
 !-----------------------------------------------------------------------
 !
       IF(3*NPT.GT.SHP%MAXDIM1*SHP%MAXDIM2) THEN
@@ -238,7 +331,22 @@
         ENDIF
         CALL PLANTE(1)
         STOP
-      ENDIF   
+      ENDIF
+!
+      IF(MAX(NPOIN2,NPT).GT.T2%MAXDIM1) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'TAILLE DE T2:',T2%MAXDIM1
+          WRITE(LU,*) 'TROP PETITE DANS CHARAC, ',MAX(NPOIN2,NPT)
+          WRITE(LU,*) 'REQUISE'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'SIZE OF T2:',T2%MAXDIM1
+          WRITE(LU,*) 'TOO SMALL IN CHARAC, ',MAX(NPOIN2,NPT)
+          WRITE(LU,*) 'REQUESTED'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF         
 !
 !-----------------------------------------------------------------------
 !  APPEL DE CARACT
@@ -272,17 +380,18 @@
         DIM1F=NPT
       ELSEIF(IELM.EQ.41) THEN
 !       STARTING Z OF POINTS (T3=ZCONV)
-        DO I=1,NPLAN
-          CALL OV('X=C     ',T3%R((I-1)*NPOIN2+1:I*NPOIN2),
-     &            T3%R,T3%R,ZSTAR%R(I),NPOIN2)
+        DO IPLAN=1,NPLAN
+          DO I= (IPLAN-1)*NPOIN2+1,IPLAN*NPOIN2
+            T3%R(I)=ZSTAR%R(IPLAN)
+          ENDDO
         ENDDO 
 !       IN 4D, STARTING F OF POINTS (T9=FCONV)
-        IF(YA4D) THEN
+        IF(AYA4D) THEN
           CALL OV('X=C     ',T9%R,T9%R,T9%R,FREQ%R(JF),NPOIN2*NPLAN)
         ENDIF   
         CALL GTSH41(SHP%R,SHZ%R,SHF%R,WCONV%R,FRCONV%R,
      &              ELT,ETA,FRE,IKLE2%I,MESH%ELTCAR%I,
-     &              NPOIN2,NELMAX2,NPLAN,JF,NF,YA4D)
+     &              NPOIN2,NELMAX2,NPLAN,JF,NF,AYA4D)
         DIM1F=NPOIN2
       ELSE
         WRITE(LU,*) 'ELEMENT NOT IMPLEMENTED IN CHARAC: ',IELM
@@ -299,7 +408,7 @@
      &             IELM,IELMU,NELEM2,NELMAX2,NOMB,NPOIN,NPOIN2,
      &             3,NPLAN,NF,MESH,NPT,DIM1F,-1,
      &             MESH%M%X%R,T7%R,T10%R,FREBUF,SIZEBUF,
-     &             POST,PERIO,YA4D)  
+     &             APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC)  
 ! 
 !     PARALLEL COMMUNICATION
 !    

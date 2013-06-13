@@ -22,8 +22,8 @@
    <action xref="1"
        do="translate;compile;run;cas;princi"
        code="telemac2d" target="t2d_cons_vase-t2d.cas"
-       title="concentration vase T2D+SIS"
-   /> 
+       title="concentration vase T2D+SIS scalar mode"
+   />
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 

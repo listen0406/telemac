@@ -53,20 +53,37 @@
          A new option (--rank) added to the command line, in order for
          Jenkins to select ranking depending on the day of the week.
 """
+"""@history 04/12/2012 -- Juliette Parisi and Sebastien E. Bourban
+   Simplifying call to parseConfigFile, which now takes two arguments
+      options.configFile, and options.configName and return one or more
+      valid configurations in an array. Testing for validity is now done
+      within config.py
+"""
+"""@history 15/02/2013 -- Juliette Parisi
+         Validation Reports written, only with the bypass option.
+"""
+"""@history 07/03/2013 -- Juliette Parisi
+         New options created : --runcase, --postprocess, --criteria to run
+         respectively the simulation, the post process steps and the validation
+         criteria. A validation summary is produced for each step.
+		 Before running one the step, the previous step Validation Summary is read
+		 in order to run only successful cases in the next step.
+"""
 """@brief
 """
-
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
 import sys
 import time
+from datetime import date
 from os import path,walk,environ
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_ValidateTELEMAC
 # ~~> dependencies towards other pytel/modules
 from parsers.parserXML import runXML
+from parsers.parserCSV import putDataCSV,getValidationSummary
 from utils.messages import MESSAGES,filterMessage
 
 # _____             ________________________________________________
@@ -122,6 +139,15 @@ if __name__ == "__main__":
       help="will bypass execution failures and try to carry on (final report at the end)" )
    parser.add_option("-k","--rank",type="string",dest="rank",default='',
       help="the suite of validation ranks (all by default)" )
+   parser.add_option("--revision",type="string",dest="revision",default='',
+      help="will use the SVN revision number in the Validation Summary Name (useful for Jenkins)" )   
+   parser.add_option("--runcase",action="store_true",dest="runcase",default='',
+      help="will only do the actions from the xml file" )
+   parser.add_option("-p","--postprocess",action="store_true",dest="postprocess",default='',
+      help="will only do the extracts and plots from the xml file" )
+   parser.add_option("--criteria",action="store_true",dest="criteria",default='',
+      help="will only do the criteria from the xml file" )
+	  
    options, args = parser.parse_args()
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
@@ -136,16 +162,26 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-   cfgs = parseConfigFile(options.configFile)
-   cfgnames = cfgs.keys()
-   if options.configName != '':
-      if options.configName not in cfgnames:
-         print '\nNot able to find your configuration in the configuration file: ' + options.configFile + '\n'
-         print ' ... use instead:'
-         for cfgname in cfgnames : print '    +> ',cfgname
-         sys.exit()
-      cfgnames = [options.configName]
+   cfgs = parseConfigFile(options.configFile,options.configName)
+ 
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~ Manage options to run only cases or only Post processing ~~~~~
+# (Running only the validation criteria has not been implemented yet )
 
+   if options.runcase == '' and options.postprocess == ''and options.criteria == '': 
+      options.runcase = True
+      options.postprocess = True
+      options.criteria = True
+   elif options.runcase == True : 
+      options.postprocess = False 
+      options.criteria = False
+   elif options.postprocess == True :
+      options.runcase = True 
+      options.criteria = False
+   elif options.criteria == True :
+      options.runcase = False
+      options.postprocess = False
+	  
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Forces not to use any Xwindows backend for Jenkins ~~~~~~~~~~
    if not options.display:
@@ -162,7 +198,7 @@ if __name__ == "__main__":
       print '\n\nScanning XML files and configurations\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
       xmls = {}
-      for cfgname in cfgnames:
+      for cfgname in cfgs.keys():
          # still in lower case
          if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
          if options.version != '': cfgs[cfgname]['version'] = options.version
@@ -186,7 +222,7 @@ if __name__ == "__main__":
          print '\n\nFocused validation on ' + xmlFile + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
          try:
-            runXML(path.realpath(xmlFile),xmls[xmlFile],options.bypass)
+            runXML(path.realpath(xmlFile),xmls[xmlFile],options.bypass,options.runcase,options.postprocess,options.criteria)
          except Exception as e:
             xcpts.addMessages([filterMessage({'name':'runXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)])
 
@@ -196,9 +232,21 @@ if __name__ == "__main__":
       print '\n\nScanning XML files and configurations\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
       xmls = {}
-      for cfgname in cfgnames:
+# ~~~~ Variables needed to generate the Validattion report ~~~~~~~~~
+      cas=[]
+      casrun=[]
+      cas.append('TestCase')
+      module=[]
+      module.append('Module')
+      status=[]
+      status.append('Duration(s)')
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~     
+      for cfgname in cfgs.keys():
          # still in lower case
-         if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
+         if options.rootDir != '': 
+            cfgs[cfgname]['root'] = path.abspath(options.rootDir)
+            root = path.abspath(options.rootDir)
+         else : root = cfgs[cfgname]['root']  
          if options.version != '': cfgs[cfgname]['version'] = options.version
          if options.modules != '': cfgs[cfgname]['modules'] = options.modules
          cfgs[cfgname]['display'] = options.display
@@ -218,27 +266,129 @@ if __name__ == "__main__":
                      xmlPath = path.join(xmlDir,xmlFile)
                      if not xmls[codeName][key].has_key(xmlPath): xmls[codeName][key].update({xmlPath:{}})
                      xmls[codeName][key][xmlPath].update({cfgname: { 'cfg':cfg, 'options':options } })
-      # ~~> Print summary
+      
+      # Reading last step Validation Summary in order to run only successful 
+      # cases in the next step
+      
+      d = date.today()
+ 
+      if options.revision != '': 
+         if options.postprocess == True and options.criteria == False :
+            LastSummary = path.join(root,'Revision#'+ options.revision + '_' + 'ValidationSummaryRun.csv')
+         elif options.postprocess == False and options.criteria == True :
+            LastSummary = path.join(root,'Revision#'+ options.revision + '_' + 'ValidationSummaryPostProcess.csv')
+         else : LastSummary = ''
+      else :
+         if options.postprocess == True and options.criteria == False :
+            LastSummary = path.join(root,d.isoformat() + '_' + 'ValidationSummaryRun.csv')
+         elif options.postprocess == False and options.criteria == True :
+            LastSummary = path.join(root,d.isoformat() + '_' + 'ValidationSummaryPostProcess.csv')
+         else : LastSummary = ''
+      
+      if LastSummary != '':
+         Summary = getValidationSummary(LastSummary)
+         Lastcas = Summary['TestCase']
+         Laststatus = Summary['Status']        
+      
+      # ~~> Print summary of test cases which will be run
+      i=0
       for codeName in xmls.keys():
          print '    +> ',codeName
          for key in xmls[codeName]:
-            print '    |    +> ',key
-            for xmlFile in xmls[codeName][key]:
-               print '    |    |    +> ',path.basename(xmlFile),xmls[codeName][key][xmlFile].keys()
-
+            if LastSummary != '':
+            # If one test case failed or has not been run in the last step,
+            # that test case won't be run either in the next step
+               cas.append(key)
+               module.append(codeName)
+               if Laststatus[i]== 'failed' or Laststatus[i]== 'NotRun' : continue
+               else :
+                  print '    |    +> ',key
+                  casrun.append(key)
+                  for xmlFile in xmls[codeName][key]:
+                     print '    |    |    +> ',path.basename(xmlFile),xmls[codeName][key][xmlFile].keys()
+               i += 1      
+            else : 
+               print '    |    +> ',key
+               cas.append(key)
+               casrun.append(key)
+               module.append(codeName)
+               for xmlFile in xmls[codeName][key]:
+                  print '    |    |    +> ',path.basename(xmlFile),xmls[codeName][key][xmlFile].keys()
+               
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Running the XML commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       print "%s" % (time.ctime(time.time()))
+      i=0
+      cpt = 0
       for codeName in xmls.keys():
          for key in xmls[codeName]:
-            print '\n\nValidation of ' + key + ' of module ' + codeName + '\n\
+            if LastSummary != '':
+               if Laststatus[i]== 'failed' or Laststatus[i]== 'NotRun' :
+                  status.append('NotRun')
+                  continue
+               else :
+                  cpt += 1
+                  print '\n\nValidation of ' + key + ' of module ' + codeName + ' '+ str(cpt) + '/' + str(len(casrun)) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-            for xmlFile in xmls[codeName][key]:
-               try:
-                  runXML(xmlFile,xmls[codeName][key][xmlFile],options.bypass)
-               except Exception as e:
-                  xcpts.addMessages([filterMessage({'name':'_____________\nrunXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)])
+                  for xmlFile in xmls[codeName][key]:        
+
+                     try:
+                        tic = time.time()
+                        runXML(xmlFile,xmls[codeName][key][xmlFile],options.bypass,options.runcase,options.postprocess,options.criteria)
+                        toc = time.time()
+                        ttime = toc-tic
+                        status.append(ttime)
+                     except Exception as e: 
+                        status.append('failed')
+                        xcpts.addMessages([filterMessage({'name':'_____________\nrunXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)])
+               i += 1
+            else :
+               cpt += 1
+               print '\n\nValidation of ' + key + ' of module ' + codeName + ' '+ str(cpt) + '/' + str(len(casrun)) + '\n\
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+               for xmlFile in xmls[codeName][key]:        
+                     try:
+                        tic = time.time()
+                        runXML(xmlFile,xmls[codeName][key][xmlFile],options.bypass,options.runcase,options.postprocess,options.criteria)
+                        toc = time.time()
+                        ttime = toc-tic
+                        status.append(ttime)
+                     except Exception as e: 
+                        status.append('failed')
+                        xcpts.addMessages([filterMessage({'name':'_____________\nrunXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)])
+                                
       print "%s" % (time.ctime(time.time()))
+      
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<         
+# ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~
+      print '\n\nWritting Validation Report.\n\
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+
+      columns = []
+      if options.revision != '': 
+         if options.postprocess == False and options.criteria == False : 
+            SummaryFile  = path.join(root,'Revision#'+ options.revision + '_' + 'ValidationSummaryRun.csv')
+         elif options.postprocess == True and options.criteria == False : 
+            SummaryFile = path.join(root,'Revision#'+ options.revision + '_' + 'ValidationSummaryPostProcess.csv')
+         elif options.criteria == True and options.postprocess == False :
+            SummaryFile = path.join(root,'Revision#'+ options.revision + '_' + 'ValidationSummaryCriteria.csv')
+         elif options.criteria == True and options.postprocess == True and options.runcase == True: 
+            SummaryFile = path.join(root,'Revision#'+ options.revision + '_' + 'ValidationSummary.csv')
+      else : 
+         if options.postprocess == False and options.criteria == False :
+            SummaryFile  = path.join(root,d.isoformat() + '_' + 'ValidationSummaryRun.csv')
+         elif options.postprocess == True and options.criteria == False : 
+            SummaryFile = path.join(root,d.isoformat() + '_' + 'ValidationSummaryPostProcess.csv')
+         elif options.criteria == True and options.postprocess == False: 
+            SummaryFile = path.join(root,d.isoformat() + '_' + 'ValidationSummaryCriteria.csv')
+         elif options.criteria == True and options.postprocess == True and options.runcase == True:
+            SummaryFile = path.join(root,d.isoformat() + '_' + 'ValidationSummary.csv')
+            
+      columns = [cas,module,status]
+      
+      try : putDataCSV(SummaryFile,columns)
+      except : xcpts.addMessages(['I could not write properly the Validation Summary, something went wrong'])
+
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,9 +396,14 @@ if __name__ == "__main__":
       print '\n\nHummm ... I could not complete my work.\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n' \
       + xcpts.exceptMessages()
+    
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else: print '\n\nMy work is done\n\n'
+   
 
+ 
+   
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< 
    sys.exit()

@@ -5,7 +5,7 @@
      &(MOTCAR,FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -37,6 +37,21 @@
 !+        19/07/2012
 !+        V6P2
 !+   Modification for adding breaches management during simulation
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        12/02/2013
+!+        V6P3
+!+   Treatment of drogues (floats) modified.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        14/03/2013
+!+        V6P3
+!+   Treatment of spatial projection type.
+!
+!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
+!+        30/04/2013
+!+        V6P3
+!+   Modification for new treatment of weirs
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
@@ -191,7 +206,7 @@
       CLOSE(2)
       CLOSE(3)
 !
-!     DECODES 'SUBMIT' CHAINS
+!     ANALYSIS OF 'SUBMIT' CHAINS
 !
       CALL READ_SUBMIT(T2D_FILES,MAXLU_T2D,CODE1,FILE_DESC,300)
 !
@@ -280,13 +295,24 @@
           T2DBUS=I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DBRC') THEN
           T2DBRC=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DFLO') THEN
+          T2DFLO=I
         ELSEIF(I.NE.02.AND.I.NE.03.AND.I.NE.05.AND.I.NE.06.AND.
-     &         I.NE.09.AND.I.NE.21.AND.I.NE.27.AND.I.NE.30.AND.
-     &         I.NE.31.AND.I.NE.32.AND.I.LE.47) THEN
+
+     &         I.NE.30.AND.I.NE.31.AND.I.NE.32) THEN
 !         ONE FILE THAT SHOULD HAVE A STRING 'SUBMIT' IN DICTIONARY
 !         HAS RECEIVED NO NAME
-          WRITE(LU,*) 'LECDON_TELEMAC2D: ERROR IN FILES NAMES' 
-          WRITE(LU,*) 'I=',I,' NAME=',T2D_FILES(I)%TELNAME 
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'LECDON_TELEMAC2D: ERREUR POUR LE FICHIER' 
+            WRITE(LU,*) 'I=',I,' NOM=',T2D_FILES(I)%TELNAME
+            WRITE(LU,*) 'IL MANQUE UNE CHAINE SUBMIT DANS LE'
+            WRITE(LU,*) 'DICTIONNAIRE'
+          ELSEIF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'LECDON_TELEMAC2D: ERROR FOR FILE NUMBER' 
+            WRITE(LU,*) 'I=',I,' NAME=',T2D_FILES(I)%TELNAME
+            WRITE(LU,*) 'THIS FILE SHOULD HAVE A STRING SUBMIT'
+            WRITE(LU,*) 'IN DICTIONARY'
+          ENDIF 
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -300,23 +326,25 @@
 !
 ! INTEGER KEYWORDS:
 !
-         LEOPRD           = MOTINT( ADRESS(1, 1) )
+      LEOPRD           = MOTINT( ADRESS(1, 1) )
 !
-!        'LISTING PRINTOUT PERIOD'
-         LISPRD           = MOTINT( ADRESS(1, 2) )
-!        ALIAS 'LISTING PRINTOUT PERIOD'
-         IF(TROUVE(1,64).EQ.2) THEN
-           LISPRD = MOTINT( ADRESS(1,64) )
-         ENDIF
+!     'LISTING PRINTOUT PERIOD'
+      LISPRD           = MOTINT( ADRESS(1, 2) )
 !
-         NIT              = MOTINT( ADRESS(1, 3) )
-!        FREE KEYWORD
-!        ??????           = MOTINT( ADRESS(1, 4) )
-         IF(DIMEN(1,5).NE.0) THEN
-           DO 20 K=1,DIMEN(1,5)
-            ICONVF(K)     = MOTINT( ADRESS(1,5) + K-1 )
-20         CONTINUE
-         ENDIF
+!     LISTING PRINTOUT PERIOD
+!
+      IF(TROUVE(1,64).EQ.2) THEN
+        LISPRD = MOTINT( ADRESS(1,64) )
+      ENDIF
+!
+      NIT              = MOTINT( ADRESS(1, 3) )
+!     FREE KEYWORD
+!     ??????           = MOTINT( ADRESS(1, 4) )
+      IF(DIMEN(1,5).NE.0) THEN
+        DO K=1,DIMEN(1,5)
+          ICONVF(K)     = MOTINT( ADRESS(1,5) + K-1 )
+        ENDDO
+      ENDIF
 !        INDEX 6, SEE AFTER 46 (NBUSE)
          ITURB            = MOTINT( ADRESS(1, 7) )
          KFROT            = MOTINT( ADRESS(1, 8) )
@@ -346,7 +374,7 @@
          SLVK%PRECON    = MOTINT( ADRESS(1,26) )
          SLVEP%PRECON = SLVK%PRECON
          LISRUG    = MOTINT( ADRESS(1,27) )
-         NFLOT     = MOTINT( ADRESS(1,28) )
+         NFLOT_MAX = MOTINT( ADRESS(1,28) )
          FLOPRD    = MOTINT( ADRESS(1,29) )
          NLAG      = MOTINT( ADRESS(1,30) )
          LISFON    = MOTINT( ADRESS(1,31) )
@@ -492,6 +520,21 @@
              ENDDO
            ENDIF
          ENDIF
+!        SPATIAL PROJECTION TYPE
+         PROTYP = MOTINT(ADRESS(1,81))
+!        ALGAE TYPE
+         ALGTYP = MOTINT(ADRESS(1,82))
+!        OPTION FOR CHARACTERISTICS
+         OPTCHA = MOTINT(ADRESS(1,83))
+!        MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES
+         MAXADV = MOTINT(ADRESS(1,84))
+!        STOCHASTIC DIFFUSION MODEL
+         STOCHA = MOTINT(ADRESS(1,85))
+!        NUMBER OF GAUSS POINTS FOR CHARACTERISTICS
+         NGAUSS = MOTINT(ADRESS(1,86))
+!
+!        OPTION FOR WEIR TREATMENT
+         TYPSEUIL = MOTINT(ADRESS(1,87))
 !
 ! REAL KEYWORDS:
 !
@@ -714,6 +757,14 @@
              ENDDO
            ENDIF
          ENDIF
+!        DIAMETRE OF ALGAE
+         DALGAE   = MOTREA( ADRESS(2,68) )
+!        DENSITY OF ALGAE
+         RALGAE   = MOTREA( ADRESS(2,69) )
+!        THICKNESS OF ALGAE
+         EALGAE   = MOTREA( ADRESS(2,70) )
+!        MASS-LUMPING FOR WEAK CHARACTERISTICS
+         AGGLOW   = MOTREA( ADRESS(2,71) )
 !
 ! LOGICAL KEYWORDS:
 !
@@ -722,7 +773,8 @@
          ELSE
            DEBU = .TRUE.
          ENDIF
-!
+!        BREACHES
+         BRECHE    = MOTLOG( ADRESS(3, 2) )
          LISTIN    = MOTLOG( ADRESS(3, 3) )
          DIFVIT    = MOTLOG( ADRESS(3, 4) )
          ATMOS     = MOTLOG( ADRESS(3, 5) )
@@ -770,10 +822,10 @@
          SPILL_MODEL  = MOTLOG( ADRESS(3,45) )
 !        INFERENCE OF MINOR CONSTITUENTS OF TPXO TIDAL DATABASE
          INTMICON  = MOTLOG( ADRESS(3,46) )
+!        ALGAE TRANSPORT MODEL
+         ALGAE     = MOTLOG( ADRESS(3,47) )
 !
          IF(.NOT.DEFZON) NZONE=0
-!        BREACHES
-         BRECHE    = MOTLOG( ADRESS(3,2) )
 !
 ! CHARACTER STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
 !                             PROCEDURE
@@ -930,6 +982,8 @@
          T2D_FILES(T2DBUS)%NAME=MOTCAR( ADRESS(4,90) )
 !        BREACHES DATA FILE
          T2D_FILES(T2DBRC)%NAME=MOTCAR( ADRESS(4,91) )
+!        DROGUES FILE
+         T2D_FILES(T2DFLO)%NAME=MOTCAR( ADRESS(4,92) )
       IF(LISTIN) THEN
          IF(LNG.EQ.1) WRITE(LU,1000)
          IF(LNG.EQ.2) WRITE(LU,1001)
@@ -1497,12 +1551,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!  NUMER OF OUTPUTS FOR FLOATS
-!
-      NITFLO = (NIT-1)/FLOPRD + 1
-!
-!-----------------------------------------------------------------------
-!
 !  NPRIV MOFIFIED FOR OUTPUT OF USER-BUILT VARIABLES
 !
       DO I=1,4
@@ -1534,39 +1582,39 @@
 !
       IF(NCSIZE.GT.1) THEN
         IF(PRODUC.EQ.2) THEN
-           IF(LNG.EQ.1) WRITE(LU,2714)
-           IF(LNG.EQ.2) WRITE(LU,2715)
-2714       FORMAT(1X,'PRODUIT FRONTAL',/,1X,
-     &               'NON PROGRAMME EN PARALLELISME',/,1X,
-     &               'L''OPTION 1 EST CHOISIE A LA PLACE')
-2715       FORMAT(1X,'FRONTAL PRODUCT',/,1X,
-     &               'NOT IMPLEMENTED WITH PARALLELISM',/,1X,
-     &               'OPTION 1 IS TAKEN INSTEAD')
-           PRODUC = 1
+          IF(LNG.EQ.1) WRITE(LU,2714)
+          IF(LNG.EQ.2) WRITE(LU,2715)
+2714      FORMAT(1X,'PRODUIT FRONTAL',/,1X,
+     &           'NON PROGRAMME EN PARALLELISME',/,1X,
+     &           'L''OPTION 1 EST CHOISIE A LA PLACE')
+2715      FORMAT(1X,'FRONTAL PRODUCT',/,1X,
+     &           'NOT IMPLEMENTED WITH PARALLELISM',/,1X,
+     &           'OPTION 1 IS TAKEN INSTEAD')
+          PRODUC = 1
         ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-! CHECKS FRICTION COEFFICIENT
-! FH-FRDATA
-      IF ((FRICTB).AND.(ESTIME.NE.' ')) THEN
-         IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'LES MOTS CLES :'
-            WRITE(LU,*)'DONNEES POUR LE FROTTEMENT ET '
-     &               //'ESTIMATION DE PARAMETRE'
-            WRITE(LU,*)'NE PEUVENT ETRE UTILISES SIMULTANEMENT'
-         ENDIF
-         IF (LNG.EQ.2) THEN
-            WRITE(LU,*)'THE KEYWORDS :'
-            WRITE(LU,*)'FRICTION DATA FILE AND PARAMETER ESTIMATION'
-            WRITE(LU,*)'CAN''T BE USED TOGETHER'
-         ENDIF
-         CALL PLANTE(1)
+!     CHECKS FRICTION COEFFICIENT
+! 
+      IF(FRICTB.AND.ESTIME.NE.' ') THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'LES MOTS CLES :'
+          WRITE(LU,*) 'DONNEES POUR LE FROTTEMENT ET '
+          WRITE(LU,*) 'ESTIMATION DE PARAMETRE'
+          WRITE(LU,*) 'NE PEUVENT ETRE UTILISES SIMULTANEMENT'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'THE KEYWORDS :'
+          WRITE(LU,*) 'FRICTION DATA FILE AND PARAMETER ESTIMATION'
+          WRITE(LU,*) 'CANNOT BE USED TOGETHER'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
-      IF (FRICTB) KFROT = 0 !ELSE THE NEXT TEST CAN BE FALSE
-! FH-FRDATA
+      IF(FRICTB) KFROT = 0 !ELSE THE NEXT TEST CAN BE FALSE
       IF(KFROT.NE.0.AND.TROUVE(2,4).NE.2) THEN
         IF(LNG.EQ.1) WRITE(LU,2716) KFROT
         IF(LNG.EQ.2) WRITE(LU,2717) KFROT
@@ -1576,6 +1624,13 @@
      &            'GIVE THE CORRESPONDING FRICTION COEFICIENT')
         CALL PLANTE(1)
         STOP
+      ELSEIF(TROUVE(1,8).NE.2) THEN
+        IF(LNG.EQ.1) WRITE(LU,2718) 
+        IF(LNG.EQ.2) WRITE(LU,2719) 
+2718    FORMAT(1X,'AUCUNE LOI DE FROTTEMENT N''EST DONNEE !')
+2719    FORMAT(1X,'NO FRICTION LAW IS PRESCRIBED!') 
+        CALL PLANTE(1)
+        STOP    
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1920,6 +1975,25 @@
         ENDIF
         CALL PLANTE(1)
         STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!  SPATIAL PROJECTION TYPE CHECKED IF SPHERICAL COORDINATES ASKED
+!
+      IF(SPHERI) THEN
+        IF(PROTYP.NE.2.AND.PROTYP.NE.3) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'TYPE DE PROJECTION SPATIALE : ',PROTYP
+            WRITE(LU,*) 'IMPOSSIBLE AVEC DES COORDONNEES SPHERIQUES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'SPATIAL PROJECTION TYPE: ',PROTYP
+            WRITE(LU,*) 'IMPOSSIBLE WITH SPHERICAL COORDINATES'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

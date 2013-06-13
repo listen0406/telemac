@@ -91,6 +91,12 @@
             and now two other variables are available: <nctile> and <ncnodes>.
          ncsize must be ncnodes x nctile.
 """
+"""@history 04/12/2012 -- Juliette Parisi and Sebastien E. Bourban
+   Simplifying call to parseConfigFile, which now takes two arguments
+      options.configFile, and options.configName and return one or more
+      valid configurations in an array. Testing for validity is now done
+      within config.py
+"""
 """@brief
          runcode is the execution launcher for all TELEMAC modules
 """
@@ -104,7 +110,7 @@ import shutil
 import threading
 from time import gmtime, strftime
 from subprocess import *
-from os import path,walk,mkdir,chdir,remove,system,sep,environ
+from os import path,walk,mkdir,chdir,remove,system,sep,environ,listdir
 # ~~> dependencies towards other modules
 from config import OptionParser,parseConfigFile,parseConfig_RunningTELEMAC
 # ~~> dependencies towards other pytel/modules
@@ -125,7 +131,12 @@ def checkConsistency(cas,dico,frgb,cfg):
 
    # ~~ check language on one of the input file names ~~~~~~~~~~~~~~
    lang = 1
-   if cas.keys()[0] not in frgb['FR'].keys(): lang = 2
+   # Look to find the first key that is different in both language
+   i = 0
+   while cas.keys()[i] in frgb['FR'].keys()\
+         and cas.keys()[i] in frgb['GB'].keys():
+      i+=1
+   if cas.keys()[i] not in frgb['FR'].keys(): lang = 2
 
    # ~~ check for parallel consistency ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    value,defaut = getKeyWord('PROCESSEURS PARALLELES',cas,dico,frgb)
@@ -149,7 +160,12 @@ def processCAS(casFile,dico,frgb):
 
    # ~~ check language on one of the input file names ~~~~~~~~~~~~~~
    lang = 1
-   if cas.keys()[0] not in frgb['FR'].keys(): lang = 2
+   # Look to find the first key that is different in both language
+   i = 0
+   while cas.keys()[i] in frgb['FR'].keys()\
+         and cas.keys()[i] in frgb['GB'].keys():
+      i+=1
+   if cas.keys()[i] not in frgb['FR'].keys(): lang = 2
 
    # ~~ check language on one of the input file names ~~~~~~~~~~~~~~
    if lang == 1:
@@ -205,7 +221,13 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update):
             if iFiles[k].split(';')[5][0:3] == 'CAS':
                print ' re-writing: ', crun
                putFileContent(crun,rewriteCAS(cas))
+               # An input mesh may be a binary or an ascii file
+               # It depends on the selected format (Selafin, Ideas, Med)
+            elif iFiles[k].split(';')[5][0:12] == 'SELAFIN-GEOM':
+               print '    copying: ', path.basename(cref),crun
+               shutil.copy(cref,crun)
             else:
+               # FD : this is not a true copy. Why ?
                print '    copying: ', path.basename(cref),crun
                putFileContent(crun,getFileContent(cref)+[''])
          else:
@@ -244,7 +266,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                   print '  moving: ', path.basename(cref)
                   nptime = nptime + 1
                npsize = npsize + 1
-         elif oFiles[k].split(';')[5] == 'PARAL': # MAIN MODULE
+         elif oFiles[k].split(';')[5] == 'PARAL' and ncsize > 1: # MAIN MODULE
             npsize = 1
             cb,ce = path.splitext(eval(cas[k][0]))
             while 1:
@@ -256,6 +278,13 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                #print ' copying: ', path.basename(cref)
                print '  moving: ', path.basename(cref)
                npsize = npsize + 1
+         elif oFiles[k].split(';')[5] == 'MULTI2':
+            for crun in listdir('.') :
+               if crun.count(oFiles[k].split(';')[1]) == 1:
+                  cref = path.join(CASDir,crun.lower().replace(oFiles[k].split(';')[1].lower(),eval(cas[k][0]).split('.')[0])) + '.' + eval(cas[k][0]).split('.')[1]
+                  if path.isfile(cref): shutil.move(cref,cref+'.old') #shutil.copy2(cref,cref+'.old')
+                  shutil.move(crun,cref)
+                  print '  moving: ', path.basename(cref)
          else:
             cref = path.join(CASDir,eval(cas[k][0]))
             if path.isfile(cref): shutil.move(cref,cref+'.old') #shutil.copy2(cref,cref+'.old')
@@ -383,7 +412,7 @@ def compilePRINCI(princiFile,codeName,cfgName,cfg,bypass):
    exeFile = path.join(path.join(cfg['MODULES'][codeName]['path'],cfgName),codeName+cfg['version']+'.cmdx')
    if not path.exists(objFile) or not path.exists(exeFile):
       raise Exception([{'name':'compilePRINCI','msg':'... could not find:' + exeFile + \
-         '~~~> you may need to compile your system with the configuration: ' + cfgName }])
+         '\n    ~~~> you may need to compile your system with the configuration: ' + cfgName }])
    objCmd = getFileContent(objFile)[0]
    exeCmd = getFileContent(exeFile)[0]
    chdir(path.dirname(princiFile))
@@ -496,7 +525,8 @@ def runCode(exe,sortiefile):
    #       a zero return code is returned, indicating successful completion.
    proc.wait()
    if proc.returncode == 0: return True
-
+   raise Exception({'name':'runCode','msg':'Fail to run\n'+exe+
+      '\n~~~~~~~~~~~~~~~~~~\n'+str(proc.stderr.read().strip())+'\n~~~~~~~~~~~~~~~~~~'})
    return False
 
 def runRecollection(gretel,cas,glogeo,oFiles,ncsize,bypass):
@@ -669,7 +699,7 @@ def runCAS(cfgName,cfg,codeName,casFile,options):
       useFile = path.join(CASDir,path.splitext(eval(value[0]))[0]+cfg['SYSTEM']['sfx_exe'])
       # /!\ removing dependency over cfg['REBUILD']:
       if path.exists(useFile):
-         if isNewer(useFile,useFort) == 1: remove(useFile)
+         if isNewer(useFile,useFort) == 1 or cfg['REBUILD'] == 1 : remove(useFile)
       #> default command line compilation and linkage
    if not path.exists(path.join(path.join(cfg['MODULES'][codeName]['path'],cfgName),codeName+cfg['version']+'.cmdo')):
       raise Exception([{'name':'runCAS','msg': \
@@ -691,78 +721,55 @@ def runCAS(cfgName,cfg,codeName,casFile,options):
          raise Exception([filterMessage({'name':'runCAS','msg':'could not compile: ' + path.basename(useFile)},e,options.bypass)])  # only one item here
       shutil.move(path.basename(useFile),exename) # rename executable because of firewall issues
 
-   if not options.compileonly:
-
    # ~~ Handling the parallelisation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   if ncsize > 0:
+      # >>> Parallel execution configuration
+      mpiCmd = ''
+      if cfg.has_key('MPI') and not options.merge:
+         # ~~> MPI host file provided through the command line
+         if options.hosts != '':
+            if cfg['MPI'].has_key('HOSTS'): cfg['MPI']['HOSTS'] = options.hosts.replace(':',' ')
+            else: cfg['MPI'].update( {'HOSTS':options.hosts.replace(':',' ')} )
+         # ~~> MPI Command line ( except <exename> )
+         mpiCmd = getMPICommand(cfg['MPI']) # /!\ cfg['MPI'] is also modified
+         mpiCmd = mpiCmd.replace('<ncsize>',str(ncsize))
+         mpiCmd = mpiCmd.replace('<wdir>',WDir)   # /!\ Make sure WDir works in UNC convention
+         hostfile = cfg['MPI']['HOSTFILE']
+         # ~~> MPI host file ( may be re-written by the HPC INFILE script )
+         hosts = []; n = 0
+         while n < ncsize:
+            for i in cfg['MPI']['HOSTS'].split():
+               hosts.append(i); n += 1
+               if n == ncsize: break
+         putFileContent(hostfile,hosts)
+
+         # >>> Replace running command
+         runCmd = mpiCmd.replace('<exename>',exename)
+
+      # >>> Parallel tools
+      # ~~> Path
+      PARDir = path.join(cfg['MODULES']['parallel']['path'],cfgName)
+      if cfg['PARALLEL'].has_key('PATH'): PARDir = cfg['PARALLEL']['PATH'].replace('<root>',cfg['root']).replace('<config>',path.join(cfg['MODULES']['parallel']['path'],cfgName))
+      # ~~> Call to PARTEL
+      parCmd = path.join('<config>'+sep+'partel'+cfg['SYSTEM']['sfx_exe']+' < PARTEL.PAR >> <partel.log>')
+      if cfg['PARALLEL'].has_key('EXEC'): parCmd = cfg['PARALLEL']['EXEC']
+      parCmd = parCmd.replace('<mpi_cmdexec>',mpiCmd).replace('<exename>','')
+      parCmd = parCmd.replace('<root>',cfg['root']).replace('<config>',PARDir)
+      # ~~> Creating the PARA files
+      if not options.merge: processPARALLEL(ncsize,WDir+sep)  # /!\ Make sure WDir works in UNC convention
+
+
+   if options.compileonly:
+      print '\n\n... Your simulation is ready for launch and you can now :\n'
+      print '    +> re-run without option -x (--compileonly) or with option --run\n'
+      print '    +> or run the following command within : ',path.basename(WDir)
+      print '       ~>    run with EXE: ',path.basename(exename)
+      if cfg.has_key('MPI'): print '       ~> or run with MPI: ',mpiCmd.replace('<exename>',path.basename(exename))
+      return []
+
+   # ~~ Handling the partionning ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   if not options.compileonly:
       if ncsize > 0:
-         # >>> Parallel execution configuration
-         mpiCmd = ''
-         if cfg.has_key('MPI') and not options.merge:
-            # ~~> MPI host file provided through the command line
-            if options.hosts != '':
-               if cfg['MPI'].has_key('HOSTS'): cfg['MPI']['HOSTS'] = options.hosts.replace(';',' ')
-               else: cfg['MPI'].update( {'HOSTS':options.hosts.replace(';',' ')} )
-            # ~~> MPI Command line ( except <exename> )
-            mpiCmd = getMPICommand(cfg['MPI']) # /!\ cfg['MPI'] is also modified
-            mpiCmd = mpiCmd.replace('<ncsize>',str(ncsize))
-            mpiCmd = mpiCmd.replace('<wdir>',WDir)   # /!\ Make sure WDir works in UNC convention
-            hostfile = cfg['MPI']['HOSTFILE']
-            # ~~> MPI host file ( may be re-written by the HPC INFILE script )
-            hosts = []; n = 0
-            while n < ncsize:
-               for i in cfg['MPI']['HOSTS'].split():
-                  hosts.append(i); n += 1
-                  if n == ncsize: break
-            putFileContent(hostfile,hosts)
-
-            # >>> Replace running command
-            runCmd = mpiCmd.replace('<exename>',exename)
-
-         # >>> HPC execution configuration
-         hpcCmd = ''
-         if cfg.has_key('HPC') and not options.merge:
-            # ~~> HPC Command line ( except <exename> )
-            hpcCmd = getHPCCommand(cfg['HPC']) # /!\ cfg['HPC'] is also modified
-            hpcCmd = hpcCmd.replace('<ncsize>',str(ncsize))
-            hpcCmd = hpcCmd.replace('<nctile>',str(nctile))
-            hpcCmd = hpcCmd.replace('<ncnodes>',str(ncnodes))
-            hpcCmd = hpcCmd.replace('<wdir>',WDir)   # /!\ Make sure WDir works in UNC convention
-            # ~~> HPC queueing script
-            if cfg['HPC'].has_key('STDIN'):
-               stdinfile = cfg['HPC']['STDIN'].keys()[0] # only one key for now
-               stdin = cfg['HPC']['STDIN'][stdinfile]
-               stdin = stdin.replace('<sortiefile>',sortiefile)
-               stdin = stdin.replace('<hosts>',cfg['MPI']['HOSTS'])
-               stdin = stdin.replace('<ncsize>',str(ncsize))
-               stdin = stdin.replace('<nctile>',str(nctile))
-               stdin = stdin.replace('<ncnodes>',str(ncnodes))
-               stdin = stdin.replace('<wdir>',WDir)
-               stdin = stdin.replace('<email>',options.email)
-               stdin = stdin.replace('<jobname>',options.jobname)
-               stdin = stdin.replace('\n ','\n')
-               if cfg.has_key('MPI'):
-                  stdin = stdin.replace('<mpi_cmdexec>',mpiCmd)
-                  stdin = stdin.replace('<exename>',exename)
-                  stdin = stdin.replace('<hostfile>',hostfile)
-               putFileContent(stdinfile,stdin.split('\n'))
-               hpcCmd = hpcCmd.replace('<ncsize>',str(ncsize))
-
-            # >>> Replace running command
-            runCmd = hpcCmd.replace('<mpi_cmdexec>',mpiCmd)
-            runCmd = hpcCmd.replace('<exename>',exename)
-
-         # >>> Parallel tools
-         # ~~> Path
-         PARDir = path.join(cfg['MODULES']['parallel']['path'],cfgName)
-         if cfg['PARALLEL'].has_key('PATH'): PARDir = cfg['PARALLEL']['PATH'].replace('<root>',cfg['root']).replace('<config>',path.join(cfg['MODULES']['parallel']['path'],cfgName))
-         # ~~> Call to PARTEL
-         parCmd = path.join('<config>'+sep+'partel'+cfg['SYSTEM']['sfx_exe']+' < PARTEL.PAR >> <partel.log>')
-         if cfg['PARALLEL'].has_key('EXEC'): parCmd = cfg['PARALLEL']['EXEC']
-         parCmd = parCmd.replace('<mpi_cmdexec>',mpiCmd).replace('<exename>','')
-         parCmd = parCmd.replace('<root>',cfg['root']).replace('<config>',PARDir)
-         # ~~> Creating the PARA files
-         if not options.merge: processPARALLEL(ncsize,WDir+sep)  # /!\ Make sure WDir works in UNC convention
-
          # >>> Running the partionning
          # ~~> Run PARTEL
          CONLIM = getCONLIM(cas,iFS)    # Global CONLIM file
@@ -781,21 +788,19 @@ def runCAS(cfgName,cfg,codeName,casFile,options):
       # >>> Running the Executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if not options.merge:
          if options.split:
-            print '\n\n... Your simulation is ready for launch and you can now :\n'
-            print '    +> re-run without option --split or with option --run\n'
-            print '    +> or run the following command within : ',WDir
-            print '       ~>    run with EXE: ',path.basename(exename)
-            if cfg.has_key('MPI'): print '       ~> or run with MPI: ',mpiCmd.replace('<exename>',path.basename(exename))
-            if cfg.has_key('HPC'): print '       ~> or run with HPC: ',hpcCmd.replace('<exename>',path.basename(exename))
+            if path.exists(exename):
+               print '\n\n... Unless you wish to re-compile your executable, your simulation is ready for launch and you can now :\n'
+               print '    +> re-run without option --split or with option --run'
+               print '    +> or run the following command within : ',path.basename(WDir)
+               print '       ~>    run with EXE: ',path.basename(exename)
+               if cfg.has_key('MPI'): print '       ~> or run with MPI: ',mpiCmd.replace('<exename>',path.basename(exename))
+            else:
+               print '\n\n... Your simulation is almost ready for launch. You need to compile your executable with the option -x (--compileonly)\n'
             return []          # Split only: do not proceed any further
          print '\n\nRunning your simulation :\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n'
-         print runCmd
-         if not runCode(runCmd,sortiefile): raise Exception([{'name':'runCAS','msg':'fail to run\n      ' + runCmd}])
-         if cfg.has_key('HPC'):
-            print '\n... You must wait for the simulation to complete before using option --merge\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-            return []          # Case of HPC: do not proceed any further, just wait
+         print runCmd+'\n\n'
+         if not runCode(runCmd,sortiefile): raise Exception([filterMessage({'name':'runCAS','msg':'Did not seem to catch that error...'})])
       if options.run:
          print '\n\n... Your simulation has been completed but you need to re-collect files using the option --merge\n'
          return []  # Run only: do not proceed any further
@@ -826,7 +831,7 @@ def runCAS(cfgName,cfg,codeName,casFile,options):
 
    # ~~ Handling Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    chdir(CASDir)
-   if options.tmpdirectory or options.compileonly: removeDirectories(WDir)
+   if options.tmpdirectory: removeDirectories(WDir)
 
    return sortiefiles
 
@@ -894,8 +899,18 @@ if __name__ == "__main__":
    parser.add_option("--jobname",
                       type="string",
                       dest="jobname",
-                      default='project',
+                      default='job_unamed',
                       help="specify a jobname for HPC queue tracking" )
+   parser.add_option("--queue",
+                      type="string",
+                      dest="hpc_queue",
+                      default='',
+                      help="specify a queue for HPC queue tracking" )
+   parser.add_option("--walltime",
+                      type="string",
+                      dest="walltime",
+                      default='01:00:00',
+                      help="specify a walltime for HPC queue tracking" )
    parser.add_option("--email",
                       type="string",
                       dest="email",
@@ -931,6 +946,11 @@ if __name__ == "__main__":
                       dest="run",
                       default=False,
                       help="will only run the simulation if option there" )
+   parser.add_option("--hpc",
+                      action="store_true",
+                      dest="hpc",
+                      default=False,
+                      help="Run hpc_cmdexec instead of runcode.py" )
    options, args = parser.parse_args()
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
@@ -954,28 +974,76 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   cfgs = parseConfigFile(options.configFile)
-   cfgnames = cfgs.keys()
-   cfgname = options.configName
-   if options.configName == '':
-      cfgname = cfgnames[0]
-   if cfgname not in cfgnames:
-      print '\nNot able to get to find your configuration in the configuration file: ' + options.configFile + '\n'
-      print ' ... use instead:'
-      for cfgname in cfgnames : print '    +> ',cfgname
-      sys.exit()
+   cfgs = parseConfigFile(options.configFile,options.configName)
+   cfgname = cfgs.keys()[0]
 
    # still in lower case
    if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
    if options.version != '': cfgs[cfgname]['version'] = options.version
    options.bypass = False
+   if options.split or options.merge or options.run:
+      if options.wDir == '':
+         print '\nPlease use option -w (--workdirectory) with either of the options --split, --run or --merge\n'
+         sys.exit()
+   if (options.split and options.merge) or (options.split and options.run) or (options.split and options.compileonly) or \
+      (options.merge and options.run) or (options.merge and options.compileonly) or \
+      (options.run and options.compileonly):
+      print '\nOnly one of the options --split, --run, --merge or --compileonly (-x) can be used at a time'
+      sys.exit()
    # parsing for proper naming
    cfg = parseConfig_RunningTELEMAC(cfgs[cfgname])
+   # in case we are launching on a cluster
+   if cfg.has_key('HPC') and options.hpc: 
+      ncsize = int(options.ncsize)
+      nctile = max( 1,int(options.nctile) )
+      ncnodes = int(ncsize/nctile)
+      hpcCmd = getHPCCommand(cfg['HPC'])
+      if cfg['HPC'].has_key('STDIN'):
+         stdinfile = cfg['HPC']['STDIN'].keys()[0] # only one key for now
+         stdin = cfg['HPC']['STDIN'][stdinfile]
+         # Recreate the options for runcode.py
+         hpc_options = ''
+         if options.configName != '': hpc_options = hpc_options + ' -c ' + options.configName
+         if options.configFile != '': hpc_options = hpc_options + ' -f ' + options.configFile
+         if options.rootDir != '': hpc_options = hpc_options + ' -r ' + options.rootDir
+         if options.version != '': hpc_options = hpc_options + ' -v ' + options.version
+         if options.sortieFile: hpc_options = hpc_options + ' -s '
+         if options.tmpdirectory: hpc_options = hpc_options + ' -t '
+         if options.compileonly: hpc_options = hpc_options + ' -x '
+         if options.wDir != '': hpc_options = hpc_options + ' -w ' + options.wDir
+         if options.ncsize != '': hpc_options = hpc_options + ' --ncsize ' + options.ncsize
+         if options.split: hpc_options = hpc_options + ' --split '
+         if options.merge: hpc_options = hpc_options + ' --merge '
+         if options.run: hpc_options = hpc_options + ' --run '
+         print 'hpc_options '+hpc_options
+         # Replace the parameter in the hpc_stdin script
+         stdin = stdin.replace('<options>',hpc_options)
+         stdin = stdin.replace('<ncsize>',str(ncsize))
+         stdin = stdin.replace('<nctile>',str(nctile))
+         stdin = stdin.replace('<ncnodes>',str(ncnodes))
+         stdin = stdin.replace('<wdir>',options.wDir)
+         stdin = stdin.replace('<email>',options.email)
+         stdin = stdin.replace('<time>',strftime("%Y-%m-%d-%Hh%Mmin%Ss", gmtime()))
+         stdin = stdin.replace('<jobname>',options.jobname)
+         stdin = stdin.replace('<queue>',options.hpc_queue)
+         stdin = stdin.replace('<walltime>',options.walltime)
+         stdin = stdin.replace('<codename>',codeName)
+         casFilesStr = ''
+         for cas in casFiles:
+           casFilesStr = casFilesStr + ' ' + cas
+         stdin = stdin.replace('<casfiles>',casFilesStr)
+         putFileContent(stdinfile,stdin.split('\n'))
+      print '\n\nRunning python in hpc mode\n\
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+      runCode(hpcCmd,None)
+      sys.exit()
+      
    print '\n\nRunning your CAS file for:\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
    print '    +> configuration: ' +  cfgname
    print '    +> root:          ' +  cfgs[cfgname]['root']
    print '    +> version        ' +  cfgs[cfgname]['version']
+   print '    +> options:       ' +  cfgs[cfgname]['options']
    if options.wDir != '':
       print '    +> directory      ' +  options.wDir
       options.tmpdirectory = False
@@ -983,9 +1051,8 @@ if __name__ == "__main__":
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
 
 # >>> Check wether the config has been compiled for the runcode
-   if options.compileonly: cfg['REBUILD'] = 2
-   cfg.update({'TELCOD':codeName})
-   if codeName not in cfg['MODULES']:
+   if options.compileonly: cfg['REBUILD'] = 1
+   if codeName not in cfg['MODULES'].keys():
       print '\nThe code requested is not installed on this system : ' + codeName + '\n'
       sys.exit()
 

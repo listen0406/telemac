@@ -5,7 +5,7 @@
      &( X , Y )
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    COPIES A VECTOR STRUCTURE ONTO ANOTHER.
@@ -26,6 +26,11 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (LNH)
+!+        22/05/2013
+!+        V6P3
+!+   STATUS now also considered.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| X              |-->| STRUCTURE TO BE COPIED
@@ -71,11 +76,11 @@
         IF(LNG.EQ.1) WRITE(LU,300) X%NAME,SIZEX,Y%NAME,SIZEY
         IF(LNG.EQ.2) WRITE(LU,301) X%NAME,SIZEX,Y%NAME,SIZEY
  300    FORMAT(1X,'CPSTVC : CAS NON PREVU POUR X ET Y:',/,1X,
-     &            'X=',A6,' TAILLE         :',1I6,/,1X,
-     &            'Y=',A6,' TAILLE MAXIMUM :',1I6)
+     &            'X=',A6,' TAILLE         :',1I8,/,1X,
+     &            'Y=',A6,' TAILLE MAXIMUM :',1I8)
  301    FORMAT(1X,'CPSTVC : FORBIDDEN CASE FOR X AND Y:',/,1X,
-     &            'X=',A6,' SIZE        :',1I6,/,1X,
-     &            'Y=',A6,' MAXIMUM SIZE:',1I6)
+     &            'X=',A6,' SIZE        :',1I8,/,1X,
+     &            'Y=',A6,' MAXIMUM SIZE:',1I8)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -97,6 +102,13 @@
       Y%DIM2 = X%DIM2
 !     CASE OF DISCONTINUOUS VECTORS
       Y%DIMDISC = X%DIMDISC
+!
+!     A VECTOR WITH PREVIOUS STATUS 0 NOW DEFINED ON A MESH
+!     IT IS DECLARED AS STATUS 2 (DISCRETISATION THAT CAN BE CHANGED)
+!
+      IF(Y%STATUS.EQ.0.AND.(X%STATUS.EQ.1.OR.X%STATUS.EQ.2)) THEN
+        Y%STATUS=2
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -137,10 +137,10 @@
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: ISUB(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: FRE(NPOIN3,NF)
-      INTEGER, INTENT(IN) :: IKLE2(NELEM2,3)
-      INTEGER, INTENT(IN) :: ETAP1(NPLAN)
+      INTEGER, INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER, INTENT(IN)    :: ETAP1(NPLAN)
       INTEGER, INTENT(INOUT) :: ITR01(NPOIN3,3),IFABOR(NELEM2,7)
-      LOGICAL, INTENT(IN) :: COURAN,SPHE,PROINF,MAREE
+      LOGICAL, INTENT(IN)    :: COURAN,SPHE,PROINF,MAREE
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SHP,SHZ,SHF,CX,CY,CT,CF,TB
       TYPE(BIEF_OBJ), INTENT(IN)    :: SIKLE2,TETA,FREQ
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH,MESH3D
@@ -149,19 +149,11 @@
 !
       INTEGER JF,IEL,I1,I2,I3
       TYPE(BIEF_OBJ) :: BID
-!
-!     JUST FOR CALL INIPIE FOR DIFFRACTION, TO BE REMOVED
-!
-      INTEGER,DIMENSION(:,:,:), ALLOCATABLE :: GOODELT
-!
-      LOGICAL DEJA
-      DATA DEJA/.FALSE./
-!
-      SAVE
+      TYPE(SLVCFG) :: SLVBID
 !
 !----------------------------------------------------------------------
 !
-      IF (.NOT.COURAN) THEN
+      IF(.NOT.COURAN) THEN
 !
 !   -------------------------------------------------------------------
 !
@@ -175,8 +167,8 @@
 !      COMPUTES THE ADVECTION FIELD
 !
          CALL CONWAC
-     &( CY%R  , CX%R  , CT%R , XK    , CG    , COSF  , TGF   , DEPTH ,
-     &  DZY   , DZX   , FREQ%R , COSTET, SINTET, NPOIN2, NPLAN , JF  ,
+     &( CX%R  , CY%R  , CT%R , XK    , CG    , COSF  , TGF   , DEPTH ,
+     &  DZX   , DZY   , FREQ%R , COSTET, SINTET, NPOIN2, NPLAN , JF  ,
      &  NF    , PROINF, SPHE , PROMIN, TRA01)
 !
 !      ----------------------------------------------------------------         
@@ -193,53 +185,21 @@
      &     IFABOR(IEL,3).GT.0) IFABOR(IEL,3)=-1
       ENDDO
 !
-      IF(DIFFRA.EQ.0) THEN      
+      WRITE(LU,*) 'FREQUENCE :',JF
 !
-!       CALLING CHARAC WITH NOMB=0, FN AND FTILD, THOUGH NOT USED
-!       WILL GIVE THE NUMBER OF POINTS, HENCE SHZ
-!
-        WRITE(LU,*) 'FREQUENCE :',JF
-!
-        CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
-     &              CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
-     &              NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(JF)%P,
-     &              SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,TB,
-     &              ELT(1,JF),ETA(1,JF),ETA(1,JF),ITR01,
-     &              ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
-     &              SIKLE2,
-     &              MESH%SURDET,
-!                   A POSTERIORI INTERPOLATION
-     &              .TRUE.,
-!                   AND PERIODICITY 
-     &              .TRUE.)
-!    
-      ELSE
-!
-        IF(.NOT.DEJA) THEN
-          ALLOCATE(GOODELT(NPOIN2,NPLAN,NF))
-          DEJA=.TRUE.
-        ENDIF
-!
-        CALL INIPIE
-     &( CX%R,CY%R,CT%R,X,Y,
-     &  SHP%ADR(JF)%P%R,
-     &  SHZ%ADR(JF)%P%R,
-     &  ELT(1,JF),ETA(1,JF),
-     &  TRA01,TRA01(1,2),TRA01(1,3),TETA%R,IKLE2,NPOIN2,NELEM2,NPLAN,
-     &  ITR01,ITR01,ITR01,NELEM2,NPOIN2,IFABOR,GOODELT(1,1,JF))
-!
-        CALL MPOINT
-     &  (CX%R,CY%R,CT%R,
-     &   DT,X,Y,TETA%R,IKLE2,IFABOR,ETAP1,TRA01,TRA01(1,2),
-     &   TRA01(1,3),TRA01(1,4),TRA01(1,5),TRA01(1,6),
-     &   SHP%ADR(JF)%P%R(         1:  NPOIN3),
-     &   SHP%ADR(JF)%P%R(  NPOIN3+1:2*NPOIN3),
-     &   SHP%ADR(JF)%P%R(2*NPOIN3+1:3*NPOIN3),
-     &   SHZ%ADR(JF)%P%R,ELT(1,JF),ETA(1,JF),
-     &   ITR01(1,1),NPOIN3,
-     &   NPOIN2,NELEM2,NPLAN,JF,SURDET,-1,ITR01(1,2))
-!
-      ENDIF   
+      CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
+     &            CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
+     &            NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(JF)%P,
+     &            SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,TB,
+     &            ELT(1,JF),ETA(1,JF),ETA(1,JF),ITR01,
+     &            ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
+     &            SIKLE2,
+     &            MESH%SURDET,
+     &            BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
+!                 A POSTERIORI INTERPOLATION
+     &            .TRUE.,
+!                 AND PERIODICITY 
+     &            .TRUE.)
 !
 200   CONTINUE
 !
@@ -252,16 +212,14 @@
 !
       DO JF=1,NF
 !
-        CALL CONW4D(CY%R,CX%R,CT%R,CF%R,
-     &              V,U,XK,CG,COSF,TGF,DEPTH,DZHDT,DZY,DZX,DVY,DVX,
+        CALL CONW4D(CX%R,CY%R,CT%R,CF%R,
+     &              U,V,XK,CG,COSF,TGF,DEPTH,DZHDT,DZY,DZX,DVY,DVX,
      &              DUY,DUX,FREQ%R,COSTET,SINTET,NPOIN2,NPLAN,
      &              JF,NF,PROINF,SPHE,COURAN,MAREE,TRA01)
 !
       ENDDO
 !
       DO JF=1,NF       
-!
-        WRITE(LU,*) 'FREQUENCE :',JF
 !
         CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
      &              CX,CY,CT,CF,TETA,FREQ,DT,MESH3D%IFABOR,IELM3,
@@ -270,10 +228,13 @@
      &              ELT(1,JF),ETA(1,JF),FRE(1,JF),ITR01,
      &              ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
      &              SIKLE2,MESH%SURDET,
+     &              BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                   A POSTERIORI INTERPOLATION
      &              .TRUE.,
 !                   AND PERIODICITY 
-     &              .TRUE.)   
+     &              .TRUE.,
+!                   AND 4D
+     &              .TRUE.) 
 !
       ENDDO
 !

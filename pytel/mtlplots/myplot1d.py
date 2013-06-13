@@ -12,6 +12,9 @@
 """
 """@history 30/08/2011 -- Sebastien E. Bourban
 """
+"""@history 08/03/2013 -- Juliette Parisi
+         Added drawCSV
+"""
 """@brief
 """
 
@@ -20,6 +23,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
+#import matplotlib.pyplot.legend as legend
 
 # _____                   __________________________________________
 # ____/ Plotting Toolbox /_________________________________________/
@@ -68,9 +72,22 @@ def drawPolylineLines(plt,(x,ys),deco):
          for i in range(len(y0)):
             #plt.ylabel(n0[i])
             plt.plot(x0,y0[i])
+      elif dim == 3:
+         n0,n1,n2,y0 = y
+         for i in range(len(y0)):
+            for j in range(len(y0[i])):
+               #plt.ylabel(str(n1[i]))
+               plt.plot(x0,y0[i][j])
 
       if deco['grid']: plt.grid(True)
 
+   return
+
+def drawCSV(plt,(x,y),deco):
+
+   plt.plot(x,y,'ro',label='Experiment')
+   plt.legend()
+   if deco['grid']: plt.grid(True)
    return
 
 # _____             ________________________________________________

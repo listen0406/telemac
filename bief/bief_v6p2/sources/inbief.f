@@ -56,10 +56,16 @@
 !+   Checking elements for building GLOSEG. New optional argument MESH2D.
 !+   for prisms split into tetrahedrons (call of STOSEG51)
 !
-!history  J-M HERVOUET (LNHE) ; REGINA NEBAUER; LAM MINH PHUONG; EMILE RAZAFINDRAKOTO
+!history  J-M HERVOUET (LNHE) 
 !+        10/09/2012
 !+        V6P2
 !+   Different call to VOISIN31, and call added for IELM=51
+!
+!history  J-M HERVOUET (LNHE) 
+!+        06/03/2013
+!+        V6P3
+!+   XEL, YEL now built in 3D. SURFAC based on XEL and YEL. Mercator
+!+   projection treated in 3D.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
@@ -100,10 +106,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IELEM,NELEM,NELMAX,NPTFR,NPOIN,IELM
+      INTEGER I,IELEM,NELEM,NELMAX,NPTFR,NPOIN,IELM,IPLAN,I3D
       INTEGER MXPTVS,NPLAN
       INTEGER LV,NDP,IDP,I1,I2,I3,NPOIN2
-      INTEGER NPTFR2,NELEM2,NELMAX2,NELEB
+      INTEGER NPTFR2,NELEM2,NELMAX2,NELEB2,NELEB
 !
       DOUBLE PRECISION C,Z(1),X2,X3,Y2,Y3
 !
@@ -134,6 +140,7 @@
         NELEM2  =NELEM
         NELMAX2 =NELMAX
         NPTFR2  =NPTFR
+        NELEB2  =NELEB
         NPLAN   =1
       ELSE
         WRITE(LU,*) 'UNEXPECTED ELEMENT IN INBIEF:',IELM
@@ -225,7 +232,7 @@
 !
         CALL VOISIN31(MESH%IFABOR%I,NELEM,NELMAX,IELM,MESH%IKLE%I,
      &                MESH%IKLE%DIM1,NPOIN,MESH%NBOR%I,NPTFR,
-     &                LIHBOR,KLOG,MESH%INDPU%I)
+     &                LIHBOR,KLOG,MESH%INDPU%I,IKLESTR,NELEB2)
 !
         CALL ELEBD31(MESH%NELBOR%I,MESH%NULONE%I,MESH%IKLBOR%I,
      &               MESH%IFABOR%I,MESH%NBOR%I,MESH%IKLE%I,
@@ -298,55 +305,85 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(SPHERI.AND.IELM.EQ.11) THEN
+!     MERCATOR PROJECTION (TRIANGLES AND PRISMS ONLY)
 !
-        CALL LATITU(MESH%COSLAT%R,MESH%SINLAT%R,LAMBD0,MESH%Y%R,NPOIN)
+      IF(SPHERI.AND.IELM.NE.11.AND.IELM.NE.41) THEN
+        IF(LNG.EQ.1) WRITE(LU,398)
+        IF(LNG.EQ.2) WRITE(LU,399)
+398     FORMAT(1X,'INBIEF (BIEF) : ELEMENT NON PROGRAMME',/,1X,
+     &            'EN PROJECTION DE MERCATOR : ',1I3)
+399     FORMAT(1X,'INBIEF (BIEF) : ELEMENT NOT IMPLEMENTED WITH',/,1X,
+     &            'MERCATOR PROJECTION:',1I3)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+      IF(SPHERI) THEN
+!
+        CALL LATITU(MESH%COSLAT%R,MESH%SINLAT%R,LAMBD0,MESH%Y%R,NPOIN2)
         CALL CORLAT
-!
-! RELEASE 5.5
         CALL CPSTVC(MESH%X,T1)
         CALL CPSTVC(MESH%Y,T2)
-        DO I=1,NPOIN
-          T1%R(I)=MESH%X%R(I)*MESH%COSLAT%R(I)
-          T2%R(I)=MESH%Y%R(I)*MESH%COSLAT%R(I)
-        ENDDO
 !
-! RELEASE 5.4 (IN PARAMETER ESTIMATION COSLAT MAY HAVE BEEN CHANGED
-!              INTO QUASI-BUBBLE BY A PREVIOUS RUN, AND OS STOPS)
-!       CALL OS( 'X=YZ    ' , T1 , MESH%X , MESH%COSLAT , C )
-!       CALL OS( 'X=YZ    ' , T2 , MESH%Y , MESH%COSLAT , C )
+        IF(IELM.EQ.11.OR.IELM.EQ.41) THEN
+          DO I=1,NPOIN2
+            T1%R(I)=MESH%X%R(I)*MESH%COSLAT%R(I)
+            T2%R(I)=MESH%Y%R(I)*MESH%COSLAT%R(I)
+          ENDDO
+        ENDIF
+!       COMPLETING UPPER LAYERS FOR 3D MESHES     
+        IF(IELM.EQ.41) THEN
+          DO IPLAN=2,NPLAN
+            DO I=1,NPOIN2
+              I3D=(IPLAN-1)*NPOIN2+I
+              T1%R(I3D)=MESH%X%R(I3D)*MESH%COSLAT%R(I)
+              T2%R(I3D)=MESH%Y%R(I3D)*MESH%COSLAT%R(I)
+            ENDDO
+          ENDDO
+        ENDIF
+!
+!       CONVERTS TO COORDINATES BY ELEMENTS (STARTING WITH X AND Y)
+        CALL PTTOEL(MESH%XEL,T1,MESH)
+        CALL PTTOEL(MESH%YEL,T2,MESH)       
 !
       ELSE
 !
-        CALL OS( 'X=Y     ' , X=T1 , Y=MESH%X )
-        CALL OS( 'X=Y     ' , X=T2 , Y=MESH%Y )
+!       NOTE: IN 3D MESH%X AND MESH%Y FULLY BUILT IN ALMESH
+!
+!       CONVERTS TO COORDINATES BY ELEMENTS (STARTING WITH X AND Y)
+!
+        CALL PTTOEL(MESH%XEL,MESH%X,MESH)
+        CALL PTTOEL(MESH%YEL,MESH%Y,MESH)
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!  CONVERTS TO COORDINATES BY ELEMENTS (ONLY IN TRIANGLES)
+!     CONVERTS TO A LOCAL SYSTEM IN X AND Y, WITH POINT 1 AT ORIGIN
 !
-      IF(IELM.EQ.11) THEN
-!
-        CALL PTTOEL(MESH%XEL,T1,MESH)
-        CALL PTTOEL(MESH%YEL,T2,MESH)
-!
-!  CONVERTS TO A LOCAL SYSTEM IN X AND Y
-!
-        DO 10 IDP=2,NDP
+      DO IDP=2,NDP
         CALL OV_2('X=X-Y   ',MESH%XEL%R,IDP,
      &                       MESH%XEL%R,1  ,
-     &                       MESH%XEL%R,1  , C , NELMAX , NELEM )
+     &                       MESH%XEL%R,1  , 0.D0 , NELMAX , NELEM )
         CALL OV_2('X=X-Y   ',MESH%YEL%R,IDP,
      &                       MESH%YEL%R,1  ,
-     &                       MESH%YEL%R,1  , C , NELMAX , NELEM )
-10      CONTINUE
+     &                       MESH%YEL%R,1  , 0.D0 , NELMAX , NELEM )
+      ENDDO
 !
-        CALL OV('X=C     ', MESH%XEL%R , Z , Z , 0.D0 , NELEM )
-        CALL OV('X=C     ', MESH%YEL%R , Z , Z , 0.D0 , NELEM )
+      CALL OV('X=C     ', MESH%XEL%R , Z , Z , 0.D0 , NELEM )
+      CALL OV('X=C     ', MESH%YEL%R , Z , Z , 0.D0 , NELEM )
 !
-      ENDIF
+!     IF DONE FOR Z (BUT IN MOVING MESHES SHOULD NOT BE USED !!!!)
+!
+!     IF(MESH%DIM.EQ.3) THEN
+!       CALL PTTOEL(MESH%ZEL,MESH%Z,MESH)
+!       DO IDP=2,NDP
+!         CALL OV_2('X=X-Y   ',MESH%ZEL%R,IDP,
+!    &                         MESH%ZEL%R,1  ,
+!    &                         MESH%ZEL%R,1  , 0.D0 , NELMAX , NELEM )
+!       ENDDO 
+!       CALL OV('X=C     ', MESH%ZEL%R , Z , Z , 0.D0 , NELEM )
+!     ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -363,41 +400,36 @@
 !
         IF(SPHERI) THEN
 !
-         DO IELEM = 1 , NELEM
-!
-         I1 = MESH%IKLE%I(IELEM)
-         I2 = MESH%IKLE%I(IELEM+NELMAX)
-         I3 = MESH%IKLE%I(IELEM+2*NELMAX)
-         X2 = - MESH%X%R(I1) + MESH%X%R(I2)
-         X3 = - MESH%X%R(I1) + MESH%X%R(I3)
-         Y2 = - MESH%Y%R(I1) + MESH%Y%R(I2)
-         Y3 = - MESH%Y%R(I1) + MESH%Y%R(I3)
-!
-         MESH%SURDET%R(IELEM) = 1.D0 / (X2*Y3 - X3*Y2)
-!
-         ENDDO
+          DO IELEM = 1 , NELEM
+            I1 = MESH%IKLE%I(IELEM)
+            I2 = MESH%IKLE%I(IELEM+NELMAX)
+            I3 = MESH%IKLE%I(IELEM+2*NELMAX)
+            X2 = - MESH%X%R(I1) + MESH%X%R(I2)
+            X3 = - MESH%X%R(I1) + MESH%X%R(I3)
+            Y2 = - MESH%Y%R(I1) + MESH%Y%R(I2)
+            Y3 = - MESH%Y%R(I1) + MESH%Y%R(I3)
+            MESH%SURDET%R(IELEM) = 1.D0 / (X2*Y3 - X3*Y2)
+          ENDDO
 !
         ENDIF
 !
       ELSEIF(IELM.EQ.41.OR.IELM.EQ.51.OR.IELM.EQ.31) THEN
 !
-!        FOR PRISMS, SURFAC IS THE SURFACE OF THE TRIANGLES
+!       FOR PRISMS, SURFAC IS THE SURFACE OF THE TRIANGLES
+!       FOR ELEMENTS 51 AND 31 ???????? SHOULD NOT BE USED...
 !
-         DO IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
+          X2 = MESH%XEL%R(IELEM+NELMAX)
+          X3 = MESH%XEL%R(IELEM+2*NELMAX)
+          Y2 = MESH%YEL%R(IELEM+NELMAX)
+          Y3 = MESH%YEL%R(IELEM+2*NELMAX)
+          MESH%SURFAC%R(IELEM) = 0.5D0 * (X2*Y3 - X3*Y2)
+        ENDDO
 !
-         I1 = MESH%IKLE%I(IELEM)
-         I2 = MESH%IKLE%I(IELEM+NELMAX)
-         I3 = MESH%IKLE%I(IELEM+2*NELMAX)
-         X2 = - MESH%X%R(I1) + MESH%X%R(I2)
-         X3 = - MESH%X%R(I1) + MESH%X%R(I3)
-         Y2 = - MESH%Y%R(I1) + MESH%Y%R(I2)
-         Y3 = - MESH%Y%R(I1) + MESH%Y%R(I3)
-!
-         MESH%SURFAC%R(IELEM) = 0.5D0 * (X2*Y3 - X3*Y2)
-!
-         ENDDO
       ELSE
         WRITE(LU,*) 'UNEXPECTED ELEMENT IN INBIEF:',IELM
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -410,9 +442,9 @@
       CALL NORMAB(MESH%XNEBOR%R,MESH%YNEBOR%R,
      &            MESH%XSGBOR%R,MESH%YSGBOR%R,
      &            MESH%DISBOR%R,MESH%SURFAC%R,NELMAX,
-     &            MESH%NBOR%I,MESH%KP1BOR%I,MESH%NELBOR%I,
-     &            MESH%LGSEG%R,NPTFR,
-     &            MESH%X%R,MESH%Y%R,MESH,T1)
+     &            MESH%KP1BOR%I,MESH%NELBOR%I,
+     &            MESH%NULONE%I,MESH%LGSEG%R,NPTFR,MESH,T1,
+     &            MESH%XEL%R,MESH%YEL%R)
 !
       ENDIF
 !
@@ -474,7 +506,7 @@
       IF(IELM.EQ.51) THEN
         CALL VOISIN31(MESH%IFABOR%I,NELEM,NELMAX,IELM,MESH%IKLE%I,
      &                MESH%IKLE%DIM1,NPOIN,MESH%NBOR%I,NPTFR,
-     &                LIHBOR,KLOG,MESH%INDPU%I)
+     &                LIHBOR,KLOG,MESH%INDPU%I,IKLESTR,1)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -582,3 +614,4 @@
 !
       RETURN
       END
+

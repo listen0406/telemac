@@ -39,6 +39,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELT            |<--| ELEMENT CHOSEN FOR EVERY POINT
 !| ELTCAR         |-->| STARTING ELEMENT FOR LINEAR AND QUADRATIC POINTS
+!|                |   | MUST HAVE THE RELEVANT SIZE.
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
@@ -57,9 +58,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN,NELEM,NELMAX,NSEG
-      INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),ELTCAR(NPOIN)
-      INTEGER, INTENT(INOUT)          :: ELT(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPOIN)
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),ELTCAR(*)
+!                                            NPOIN
+!                                            NPOIN+NELEM
+!                                            NPOIN+NSEG
+      INTEGER, INTENT(INOUT)          :: ELT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       LOGICAL, INTENT(IN)             :: QUAB,QUAD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

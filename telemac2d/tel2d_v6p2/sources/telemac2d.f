@@ -5,7 +5,7 @@
      &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -149,6 +149,31 @@
 !+        V6P2
 !+   Modification for adding breaches management during simulation
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        12/02/2013
+!+        V6P1
+!+   Call to FLOT and DERIVE modified, call to SORFLO removed.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        11/03/2013
+!+        V6P3
+!+   Call to METEO modified.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        22/03/2013
+!+        V6P3
+!+   Call to WAC and SISYPHE modified.
+!
+!history  R. KOPMANN (EDF R&D, LNHE)
+!+        16/04/2013
+!+        V6P3
+!+   Adding the file format in calls to FIND_IN_SEL.
+!
+!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
+!+        12/06/2013
+!+        V6P3
+!+   Modification for new treatment of weirs
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATDEP          |-->| STARTING TIME WHEN CALLED FOR COUPLING
 !| CODE           |-->| CALLING PROGRAM (IF COUPLING)
@@ -221,7 +246,6 @@
       LOGICAL YASMI(MAXTRA)
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
-      CHARACTER(LEN=16) :: FORMUL
 !
 !-----------------------------------------------------------------------
 !
@@ -282,6 +306,7 @@
       CHARR=.FALSE.
       SUSP=.FALSE.
       DISCLIN=11
+      NFLOT=0
 !
 !-----------------------------------------------------------------------
 !
@@ -420,6 +445,7 @@
      &   .AND..NOT.INCLU2(ESTIME,'FRICTION'  )  ) THEN
 !       NO PARAMETER ESTIMATION
         CALL FONSTR(T1,ZF,T2,CHESTR,T2D_FILES(T2DGEO)%LU,
+     &              T2D_FILES(T2DGEO)%FMT,
      &              T2D_FILES(T2DFON)%LU,T2D_FILES(T2DFON)%NAME,
      &              MESH,FFON,LISTIN)
         CORBOT=.TRUE.
@@ -428,6 +454,7 @@
 !       FONSTR CALLED ONCE TO GET
 !       THE BOTTOM TOPOGRAPHY AND THE INITIAL FRICTION (CALL TO STRCHE)
         CALL FONSTR(T1,ZF,T2,CHESTR,T2D_FILES(T2DGEO)%LU,
+     &              T2D_FILES(T2DGEO)%FMT,
      &              T2D_FILES(T2DFON)%LU,T2D_FILES(T2DFON)%NAME,
      &              MESH,FFON,LISTIN)
 !       IF OPTID=0, VALUES OF SETSTR ARE GIVEN BY FILE, MUST NOT BE ERASED
@@ -677,6 +704,20 @@
      &                  NVARCL,TROUVE,ALIRE,LISTIN,
      &                  START_RECORD.EQ.0,MAXVAR)
         ALIRE(19)=0
+        IF(INCLUS(COUPLING,'SISYPHE').AND.TROUVE(6).NE.1) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'SUITE DE CALCUL ET COUPLAGE AVEC SISYPHE :'
+            WRITE(LU,*) 'LE FOND DOIT ETRE DANS LE FICHIER DU CALCUL'
+            WRITE(LU,*) 'PRECEDENT'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'COMPUTATION CONTINUED, COUPLING WITH SISYPHE :'
+            WRITE(LU,*) 'THE BOTTOM MUST BE IN THE PREVIOUS COMPUTATION'
+            WRITE(LU,*) 'FILE'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         IF(RAZTIM) THEN
           AT=0.D0
           IF(LNG.EQ.1) WRITE(LU,*) 'TEMPS ECOULE REMIS A ZERO'
@@ -744,7 +785,8 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING METEO'
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
-     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE)
+     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
+     &             T2DFO1,T2D_FILES,LISTIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM METEO'
       ENDIF
 !
@@ -765,9 +807,7 @@
 !
       IF(NWEIRS.GT.0) THEN
        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING LECSNG'
-       CALL LECSNG(NWEIRS,NWRMAX,NPSING,NUMDIG%I,
-     &             ZDIG%R,PHIDIG%R,IOPTAN,NPSMAX,NPOIN,
-     &             T2D_FILES(T2DSEU)%LU,NPTFR,MESH)
+       CALL LECSNG(IOPTAN,T2D_FILES(T2DSEU)%LU)
        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECSNG'
       ENDIF
       IF(NSIPH.GT.0) THEN
@@ -813,9 +853,9 @@
 !
       IF(NWEIRS.GT.0) THEN
 !
-        CALL CLSING(NWEIRS,NPSING,NPSMAX,NUMDIG%I,
+        CALL CLSING(NWEIRS,TYPSEUIL,NPSING,NDGA1,NDGB1,
      &              MESH%X%R,MESH%Y%R,ZF%R,CHESTR%R,NKFROT%I,
-     &              KARMAN,ZDIG%R,PHIDIG%R,MESH%NBOR%I,
+     &              KARMAN,ZDIG,PHIDIG,MESH%NBOR%I,
      &              H%R,T,NTRAC,IOPTAN,T1%R,UBOR%R,VBOR%R,TBOR,
      &              LIHBOR%I,LIUBOR%I,LIVBOR%I,LITBOR,GRAV)
 !
@@ -826,8 +866,8 @@
 !     TYPES OF CONDITIONS FOR TRACER:
 !
       IF(NTRAC.GT.0) THEN
-        IF(NWEIRS.GT.0) CALL CLTRAC(NWEIRS,NPSING,NPSMAX,NUMDIG%I,
-     &                 ZF%R,ZDIG%R,H%R,T,MESH%NBOR%I,LITBOR,TBOR,NTRAC)
+        IF(NWEIRS.GT.0) CALL CLTRAC(NWEIRS,NPSING,NDGA1,NDGB1,
+     &                 ZF%R,ZDIG,H%R,T,MESH%NBOR%I,LITBOR,TBOR,NTRAC)
         DO ITRAC=1,NTRAC
         CALL DIFFIN(MASKTR,LIMTRA%I,LITBOR%ADR(ITRAC)%P%I,
      &              IT1%I,U%R,V%R,MESH%XNEBOR%R,MESH%YNEBOR%R,
@@ -892,13 +932,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-!-----------------------------------------------------------------------
-!  DROGUE(S)
-!
-      IF(NFLOT.NE.0) CALL FLOT(XFLOT%R,YFLOT%R,NFLOT,NITFLO,
-     &                         FLOPRD,MESH%X%R,MESH%Y%R,
-     &                         NPOIN,DEBFLO%I,FINFLO%I,NIT)
 !
 !-----------------------------------------------------------------------
 !  LAGRANGIAN DRIFT(S)
@@ -1110,6 +1143,25 @@
         IF(LNG.EQ.2) WRITE(LU,*) 'TELEMAC2D COUPLED WITH: ',COUPLING
       ENDIF
 !
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!
+        IF(LNG.EQ.1) THEN
+          WRITE (LU,*) 'TELEMAC-2D : COUPLAGE INTERNE AVEC TOMAWAC'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE (LU,*) 'TELEMAC-2D: INTERNAL COUPLING WITH TOMAWAC'
+        ENDIF
+        CALL CONFIG_CODE(3)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
+!       CALL WAC(0,U,V,H,FXWAVE,FYWAVE,WINDX,WINDY,CODE1,AT,DT,NIT,
+!                PERCOU_WAC,DIRMOY,HM0,TPR5)
+        CALL WAC(0,U,V,H,FXWAVE,FYWAVE,T1   ,T2   ,CODE1,AT,DT,NIT,
+     &           PERCOU_WAC,DIRMOY,HM0,TPR5)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
+        CALL CONFIG_CODE(1)
+!
+       ENDIF
+!
 !     INITIALISES CONSTANT FLOW DISCHARGE (SEE SISYPHE)
 !     ------------------------------------------------------------------
 !
@@ -1143,7 +1195,8 @@
      &                  U,V,AT,VISC,DT,CHARR,SUSP,
 !                                      CHARR,SUSP : RETURNED BY SISYPHE
 !                                                   BUT THEN GIVEN TO IT
-     &                  FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV)
+     &                  FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
+     &                  DIRMOY,HM0,TPR5)
            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SISYPHE'
            CALL CONFIG_CODE(1)
 !          AVOIDS TWO OUTPUTS WHEN SISYPHE IS CALLED TWICE
@@ -1154,25 +1207,6 @@
            ENDIF
 !
          ENDIF
-!
-       ENDIF
-!
-      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
-!
-        IF(LNG.EQ.1) THEN
-          WRITE (LU,*) 'TELEMAC-2D : COUPLAGE INTERNE AVEC TOMAWAC'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE (LU,*) 'TELEMAC-2D: INTERNAL COUPLING WITH TOMAWAC'
-        ENDIF
-        CALL CONFIG_CODE(3)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
-!       CALL WAC(0,U,V,H,FXWAVE,FYWAVE,WINDX,WINDY,CODE1,AT,DT,NIT,
-!                PERCOU_WAC)
-        CALL WAC(0,U,V,H,FXWAVE,FYWAVE,T1   ,T2   ,CODE1,AT,DT,NIT,
-     &           PERCOU_WAC)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
-        CALL CONFIG_CODE(1)
 !
        ENDIF
 !
@@ -1259,9 +1293,9 @@
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING TOMAWAC'
 !       CALL WAC(1,U,V,H,FXWAVE,FYWAVE,WINDX,WINDY,CODE1,AT,
-!    *           DT,NIT,PERCOU_WAC)
+!    *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(1,U,V,H,FXWAVE,FYWAVE,T1   ,T2   ,CODE1,AT,
-     &           DT,NIT,PERCOU_WAC)
+     &           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1402,9 +1436,9 @@
       IF(NWEIRS.GT.0) THEN
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CLSING'
-        CALL CLSING(NWEIRS,NPSING,NPSMAX,NUMDIG%I,
+        CALL CLSING(NWEIRS,TYPSEUIL,NPSING,NDGA1,NDGB1,
      &              MESH%X%R,MESH%Y%R,ZF%R,CHESTR%R,NKFROT%I,
-     &              KARMAN,ZDIG%R,PHIDIG%R,MESH%NBOR%I,
+     &              KARMAN,ZDIG,PHIDIG,MESH%NBOR%I,
      &              H%R,T,NTRAC,IOPTAN,T1%R,UBOR%R,VBOR%R,TBOR,
      &              LIHBOR%I,LIUBOR%I,LIVBOR%I,LITBOR,GRAV)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CLSING'
@@ -1654,7 +1688,9 @@
      &              MSK   , MASKEL , BM1%X    , BM1%D , BM1%D , TB   ,
      &              IT1%I , IT2%I  , IT2%I    ,IT3%I  , IT4%I , IT2%I,
      &              MESH  , MESH%NELEM        ,MESH%NELMAX    ,
-     &              MESH%IKLE,MESH%SURDET)
+     &              MESH%IKLE,MESH%SURDET,
+!                   FOR WEAK FORM OF ADVECTION
+     &              AM1,CV1,SLVPRO,AGGLOW,ENTET,NGAUSS,UNSV2D,OPTCHA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHARAC'
 !
         IF(SPHERI) THEN
@@ -1691,7 +1727,8 @@
       IF(VENT.OR.ATMOS) THEN
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
-     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE)
+     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
+     &             T2DFO1,T2D_FILES,LISTIN)
       ENDIF
 !
 !  COMPUTES THE DENSITY WHEN IT IS VARIABLE
@@ -1704,23 +1741,23 @@
 !  SOURCE TERMS DUE TO NOZZLES AND SIPHONS.
 !
       IF(NSIPH.GT.0) THEN
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SIPHON'
-      CALL SIPHON(RELAXS,NSIPH,ENTSIP%I,SORSIP%I,GRAV,
-     &            H%R,ZF%R,DSIP%R,SECSIP%R,ALTSIP%R,CSSIP%R,CESIP%R,
-     &            DELSIP%R,ANGSIP%R,LSIP%R,
-     &            NTRAC,T,TSIP,USIP%R,VSIP%R,U%R,V%R,ENTET)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SIPHON'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SIPHON'
+        CALL SIPHON(RELAXS,NSIPH,ENTSIP%I,SORSIP%I,GRAV,
+     &              H%R,ZF%R,DSIP%R,SECSIP%R,ALTSIP%R,CSSIP%R,CESIP%R,
+     &              DELSIP%R,ANGSIP%R,LSIP%R,
+     &              NTRAC,T,TSIP,USIP%R,VSIP%R,U%R,V%R,ENTET)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SIPHON'
       ENDIF
 !
 !  SOURCE TERMS DUE TO TUBES OR BRIDGES.
 !
       IF(NBUSE.GT.0) THEN
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BUSE'
-      CALL BUSE(RELAXB,NBUSE,ENTBUS%I,SORBUS%I,GRAV,
-     &          H%R,ZF%R,DBUS%R,LRGBUS%R,HAUBUS%R,CLPBUS%I,
-     &          ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
-     &          NTRAC,T,TBUS,UBUS%R,VBUS%R,U%R,V%R,ENTET)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BUSE'
+        CALL BUSE(RELAXB,NBUSE,ENTBUS%I,SORBUS%I,GRAV,
+     &            H%R,ZF%R,DBUS%R,LRGBUS%R,HAUBUS%R,CLPBUS%I,
+     &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
+     &            NTRAC,T,TBUS,UBUS%R,VBUS%R,U%R,V%R,ENTET)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
       ENDIF
 !
 !  SOURCE TERMS FOR PROPAGATION.
@@ -1736,7 +1773,9 @@
      &            RAIN,RAIN_MMPD,PLUIE,T2D_FILES,T2DBI1,
      &            BANDEC,OPTBAN,
      &            NSIPH,ENTSIP%I,SORSIP%I,DSIP%R,USIP%R,VSIP%R,
-     &            NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R)
+     &            NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
+     &            TYPSEUIL,NWEIRS,
+     &            NPSING,NDGA1,NDGB1,MESH%NBOR)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU'
 !
 !  PROPAGATION.
@@ -1761,8 +1800,8 @@
 !                       TB HERE TO REPLACE BD SUPPRESSED, NOT USED
      & OPTSOU,NFRLIQ,SLVPRO,EQUA,VERTIC,ADJO,ZFLATS,TETAZCOMP,
      & UDEL,VDEL,DM1,ZCONV,COUPLING,FLBOR,BM1S,BM2S,CV1S,
-     & VOLU2D,V2DPAR,UNSV2D,NUMDIG%I,NWEIRS,NPSING,HFROT,
-     & FLULIM,YAFLULIM,RAIN,PLUIE)
+     & VOLU2D,V2DPAR,UNSV2D,NDGA1,NDGB1,NWEIRS,NPSING,HFROT,
+     & FLULIM,YAFLULIM,RAIN,PLUIE,MAXADV)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROPAG'
 !
       IF(ADJO) THEN
@@ -1959,7 +1998,7 @@
      &            MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
      &            OPTSOU,SLVTRA,FLBOR,V2DPAR,UNSV2D,2,FLBORTRA,
      &            FLULIM,YAFLULIM,DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
-     &            FLODEL,.FALSE.)
+     &            FLODEL,.FALSE.,MAXADV)
 !
       ELSE
       CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
@@ -1977,7 +2016,7 @@
      &            MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
      &            OPTSOU,SLVTRA,FLBOR,V2DPAR,UNSV2D,2,FLBORTRA,
      &            FLULIM,YAFLULIM,DIRFLU,RAIN,PLUIE,TRAIN(ITRAC),
-     &            FLODEL,YAFLODEL)
+     &            FLODEL,YAFLODEL,MAXADV)
       ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CVDFTR'
 !
@@ -2073,7 +2112,7 @@
 !                           DROGUE(S)
 !=======================================================================
 !
-      IF(NFLOT.NE.0) THEN
+      IF(NFLOT_MAX.NE.0) THEN
 !
         IF(ENTET) CALL ENTETE(12,AT,LT)
 !
@@ -2082,12 +2121,27 @@
           CALL OS('X=Y/Z   ',VCONV,VCONV,MESH%COSLAT,C)
         ENDIF
 !
-        CALL DERIVE(UCONV%R,VCONV%R,DT,
-     &              MESH%X%R,MESH%Y%R,MESH%IKLE%I,MESH%IFABOR%I,
-     &              LT,IELM,UCONV%ELM,3,NPOIN,
-     &              NELEM,NELMAX,MESH%SURDET%R,XFLOT%R,YFLOT%R,
-     &              SHPFLO%R,DEBFLO%I,FINFLO%I,ELTFLO%I,
-     &              NFLOT,NITFLO,FLOPRD,MESH)
+!       ADDING AND REMOVING DROGUES
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FLOT'
+        CALL FLOT(XFLOT%R,YFLOT%R,NFLOT,NFLOT_MAX,MESH%X%R,MESH%Y%R,
+     &            MESH%IKLE%I,NELEM,NELMAX,NPOIN,TAGFLO%I,
+     &            SHPFLO%R,ELTFLO%I,MESH,LT,NIT,AT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FLOT'
+!
+!       MOVING THEM
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DERIVE'
+        CALL DERIVE(UCONV%R,VCONV%R,VCONV%R,DT,AT,
+     &              MESH%X%R,MESH%Y%R,MESH%Y%R,
+     &              MESH%IKLE%I,MESH%IFABOR%I,LT,IELM,UCONV%ELM,3,NPOIN,
+     &              NPOIN,
+     &              NELEM,NELMAX,MESH%SURDET%R,XFLOT%R,YFLOT%R,YFLOT%R,
+     &              SHPFLO%R,SHPFLO%R,TAGFLO%I,ELTFLO%I,ELTFLO%I,
+     &              NFLOT,NFLOT_MAX,FLOPRD,MESH,T2D_FILES(T2DFLO)%LU,
+     &              IT1%I,T1%R,T2%R,T2%R,IT2%I,W1%R,W1%R,NPOIN,STOCHA,
+     &              VISC)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !
         IF(SPHERI) THEN
           CALL OS('X=XY    ',UCONV,MESH%COSLAT,S,C)
@@ -2173,14 +2227,14 @@
         CALL CONFIG_CODE(2)
 !
         SUSP1=SUSP.AND.PERCOU.EQ.1
-!RK     IF(SUSP1.OR.(CHARR.AND.(PERCOU*((LT-1)/PERCOU).EQ.LT-1))) THEN
         IF(SUSP1.OR.(CHARR.AND.(PERCOU*(LT/PERCOU).EQ.LT))) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, CHARRIAGE'
           CALL SISYPHE(1,LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,HN,ZF,
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,PERCOU,U,V,AT,VISC,DT*PERCOU,CHARR,SUSP1,
-     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV)
+     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
+     &                 DIRMOY,HM0,TPR5)
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL SISYPHE, CHARRIAGE'
 !
         ENDIF
@@ -2191,7 +2245,8 @@
           CALL SISYPHE(1,LT,LEOPRD,LISPRD,NIT,U,V,H,HN,ZF,
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,1,U,V,AT,VISC,DT,CHARR_TEL,SUSP,
-     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV)
+     &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
+     &                 DIRMOY,HM0,TPR5)
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL DE SISYPHE, SUSPENSION'
 !
         ENDIF
@@ -2362,14 +2417,6 @@
       IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
 18    FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
 19    FORMAT(/,1X,'END OF TIME LOOP',////)
-!
-!-----------------------------------------------------------------------
-!
-      IF (NFLOT.NE.0) CALL SORFLO
-     &   (XFLOT%R,YFLOT%R,IKLFLO%I,DEBFLO%I,FINFLO%I,
-     &    NFLOT,NITFLO,FLOPRD,T2D_FILES(T2DRBI)%LU,TITCAS,
-     &    'STD',T2D_FILES(T2DRBI)%NAME,
-     &    NIT,MAXVAR,MARDAT,MARTIM,MESH,I_ORIG,J_ORIG)
 !
 !-----------------------------------------------------------------------
 !

@@ -3,10 +3,10 @@
 !                    *****************
 !
      &(MESH,NOM,IELM,SPHERI,CFG,NFIC,EQUA,NPLAN,NPMAX,NPTFRX,NELMAX,
-     & I3,I4,FILE_FORMAT)
+     & I3,I4,FILE_FORMAT,PROJECTION,LATI0,LONGI0)
 !
 !***********************************************************************
-! BIEF   V6P2                                   21/08/2010
+! BIEF   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    ALLOCATES A BIEF_MESH MESH STRUCTURE.
@@ -40,6 +40,16 @@
 !+   Finding the original number of nodes in parallel, and completing
 !+   KNOLG for upper planes in 3D.
 !
+!history  J-M HERVOUET (LNHE)
+!+        07/02/2013
+!+        V6P3
+!+   Argument NELMAX removed in call to SEGBOR.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        11/03/2013
+!+        V6P3
+!+   Dimension of LIMVOI now set to (11,2).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| NAME IN 20 CHARACTERS TO ENABLE DIFFERENT
 !|                |   | OPTIONS. OPTIONS ARE:
@@ -50,6 +60,8 @@
 !| I4             |-->| ORDINATE IN METERS OF ORIGIN POINT (OPTIONAL)
 !| IELM           |-->| ELEMENT TYPE WITH THE LARGET NUMBER OF DEGREES
 !|                |   | OF FREEDOM THAT WILL BE USED
+!| LATI0          |-->| LATITUDE OF ORIGIN POINT
+!| LONGI0         |-->| LONGITUDE OF ORIGIN POINT
 !| MESH           |-->| MESH STRUCTURE TO BE ALLOCATED
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN THE MESH
 !| NFIC           |-->| LOGICAL UNIT WHERE TO READ THE MESH
@@ -57,6 +69,7 @@
 !| NPLAN          |-->| NUMBER OF PLANES (OPTIONAL,3D MESHES OF PRISMS)
 !| NPMAX          |-->| MAXIMUM NUMBER OF POINTS IN THE MESH
 !| NPTFRX         |-->| MAXIMUM NUMBER OF BOUNDARY NODES
+!| PROJECTION     |<->| SPATIAL PROJECTION TYPE
 !| SPHERI         |-->| LOGICAL, IF YES : SPHERICAL COORDINATES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -79,8 +92,9 @@
       INTEGER          , INTENT(IN),    OPTIONAL :: NPMAX
       INTEGER          , INTENT(IN),    OPTIONAL :: NPTFRX
       INTEGER          , INTENT(IN),    OPTIONAL :: NELMAX
-      INTEGER          , INTENT(INOUT), OPTIONAL :: I3,I4
+      INTEGER          , INTENT(INOUT), OPTIONAL :: I3,I4,PROJECTION
       CHARACTER(LEN=8) , INTENT(IN),    OPTIONAL :: FILE_FORMAT
+      DOUBLE PRECISION , INTENT(IN),    OPTIONAL :: LATI0,LONGI0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -97,15 +111,43 @@
       INTEGER, ALLOCATABLE :: IPOBO(:)
 !
       INTEGER IELB0V,IELB1V,I
-      INTEGER, EXTERNAL :: P_ISUM,P_IMAX
+      INTEGER, EXTERNAL :: P_IMAX
+!
+      CHARACTER(LEN=8) FFORMAT
+!
+      INTEGER PROJEC
+      DOUBLE PRECISION LATI,LONGI
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=8) FFORMAT
       IF(PRESENT(FILE_FORMAT)) THEN
         FFORMAT=FILE_FORMAT
       ELSE
         FFORMAT='SERAFIN '
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(PRESENT(PROJECTION)) THEN
+        PROJEC=PROJECTION
+      ELSE
+        PROJEC=1
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(PRESENT(LATI0)) THEN
+        LATI=LATI0
+      ELSE
+        LATI=0.D0
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(PRESENT(LONGI0)) THEN
+        LONGI=LONGI0
+      ELSE
+        LONGI=0.D0
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -211,7 +253,7 @@
 !
 !     IN PARALLEL MODE NSEGBOR (COMPUTED IN SEGBOR) IS NOT NPTFR
 !
-        CALL SEGBOR(NSEGBOR,IKLES,NELEM,NELMAX,NPOIN)
+        CALL SEGBOR(NSEGBOR,IKLES,NELEM,NPOIN)
       ELSE
         NSEGBOR=NPTFR
       ENDIF
@@ -443,6 +485,7 @@
       ALLOCATE(MESH%NELEM)
       MESH%NELEM  = BIEF_NBPTS(IELM0,MESH)
       ALLOCATE(MESH%NELMAX)
+!     WILL GIVE BACK NNELMAX FEEDED TO BIEF_ININDS ABOVE...
       MESH%NELMAX = BIEF_NBMPTS(IELM0,MESH)
 !
 !
@@ -621,7 +664,8 @@
 !       FOR OPTASS=3: SYM AND NOT SYM ARE DIFFERENT
         CALL BIEF_ALLVEC(2,MESH%IKLEM1,'IKLEM1',
      &                   BIEF_NBMPTS(IELM1,MESH)*MXPTVS,8,0,MESH)
-        CALL BIEF_ALLVEC(2,MESH%LIMVOI,'LIMVOI',MXPTVS,2,0,MESH)
+!       11 IS HERE THE MAXIMUM MXPTVS PROGRAMMED IN OPASS
+        CALL BIEF_ALLVEC(2,MESH%LIMVOI,'LIMVOI',11,2,0,MESH)
       ELSEIF(CFG(2).NE.1) THEN
         IF(LNG.EQ.1) WRITE(LU,96) CFG(2)
         IF(LNG.EQ.2) WRITE(LU,97) CFG(2)
@@ -638,6 +682,10 @@
       ALLOCATE(MESH%GLOSEG)
       ALLOCATE(MESH%ELTSEG)
       ALLOCATE(MESH%ORISEG)
+      ALLOCATE(MESH%GLOSEGBOR)
+      ALLOCATE(MESH%ELTSEGBOR)
+      ALLOCATE(MESH%ORISEGBOR)
+      !
       CALL BIEF_ALLVEC(2,MESH%GLOSEG,'GLOSEG',
      &                 BIEF_NBSEG(IELM,MESH),2,0,MESH)
       CALL BIEF_ALLVEC(2,MESH%ELTSEG,'ELTSEG',
@@ -646,6 +694,14 @@
       CALL BIEF_ALLVEC(2,MESH%ORISEG,'ORISEG',
      &                 BIEF_NBMPTS(IELM0,MESH),
      &                 BIEF_NBSEGEL(IELM,MESH),0,MESH)
+      CALL BIEF_ALLVEC(2,MESH%GLOSEGBOR,'GLOSEGBOR',
+     &                 BIEF_NBSEG(IELB1,MESH),2,0,MESH)
+      CALL BIEF_ALLVEC(2,MESH%ELTSEGBOR,'ELTSEGBOR',
+     &                 BIEF_NBMPTS(IELB0,MESH),
+     &                 BIEF_NBSEGEL(IELB1,MESH),0,MESH)
+      CALL BIEF_ALLVEC(2,MESH%ORISEGBOR,'ORISEGBOR',
+     &                 BIEF_NBMPTS(IELB0,MESH),
+     &                 BIEF_NBSEGEL(IELB1,MESH),0,MESH)
 !
 !     INTEGER ARRAY FOR THE METHOD OF CHARACTERISTICS
 !     THE STARTING ELEMENT (0 IF NOT IN THIS SUBDOMAIN)
@@ -745,7 +801,7 @@
 !
 !       NOTE : NO Z HERE, AS IELM.EQ.41, SEE NOTE BELOW
         CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     *                FFORMAT)
+     *                FFORMAT,PROJEC,LATI,LONGI)
 !
         CALL CPIKLE3(MESH%IKLE%I,IKLES,NELEM,NNELMAX,NPOIN,NNPLAN,
      *               MESH%KNOLG%I)
@@ -757,7 +813,7 @@
 !       NOTE : WITH PRISMS Z IS COMPUTED WITH ZF AND H, OR
 !              READ IN THE PREVIOUS COMPUTATION FILE, HENCE NO Z HERE
         CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     *                FFORMAT)
+     *                FFORMAT,PROJEC,LATI,LONGI)
 !
         CALL CPIKLE2(MESH%IKLE%I,MESH%KLEI%I,IKLES,
      &               NELEM,NNELMAX,NPOIN,NNPLAN)
@@ -776,11 +832,11 @@
         ENDDO
         IF(IELM.EQ.11.OR.IELM.EQ.12.OR.IELM.EQ.13.OR.IELM.EQ.14) THEN
           CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     &                  FFORMAT)
+     &                  FFORMAT,PROJEC,LATI,LONGI)
         ELSEIF(IELM.EQ.31) THEN
 !         TETRAHEDRONS: READS THE Z COORDINATE AFTER X AND Y
           CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     &                  FFORMAT,MESH%Z%R)
+     &                  FFORMAT,PROJEC,LATI,LONGI,Z=MESH%Z%R)
         ENDIF
 !
       ELSE
@@ -831,32 +887,12 @@
         ENDIF
       ENDIF
 !
-!
-!  WATCH OUT - D Y N A M I T E
-!
-! FOR 3D MATRICES COMPUTATION, X,Y,Z (PER NODE) ARE USED INSTEAD
-! OF XEL,YEL,ZEL (PER ELEMENT)...  -- REQUIRES A THOROUGH CHECKING
-! OF BIEF5, WHERE XEL,YEL,ZEL ARE USED IN CALLS FOR 3D CASES
-! I SET SIMPLY:
-!                      TEMPORARY
-!CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-!C START 3D MESH
-!CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-      IF(IELM.EQ.31.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
-        MESH%XEL => MESH%X
-        MESH%YEL => MESH%Y
-        MESH%ZEL => MESH%Z
-      ENDIF
-!CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-!C END 3D MESH
-!CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-!
-!
 !-----------------------------------------------------------------------
 !
 ! DEALLOCATES TEMPORARY ARRAYS
 !
       DEALLOCATE(IKLES)
+!
 !-----------------------------------------------------------------------
 !
       IF(LNG.EQ.1) WRITE(LU,*) 'MAILLAGE : ',NOM,' ALLOUE'

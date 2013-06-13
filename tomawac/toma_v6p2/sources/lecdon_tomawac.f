@@ -5,7 +5,7 @@
      & (FILE_DESC,PATH,NCAR,CODE)
 !
 !***********************************************************************
-! TOMAWAC   V6P2                                   25/06/2012
+! TOMAWAC   V6P3                                   25/06/2012
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -42,6 +42,12 @@
 !+        25/06/2012
 !+        V6P2
 !+   Declaration of new keywords for representing diffraction
+!
+!history  J-M HERVOUET (EDF R&D LNHE)
+!+        01/02/2013
+!+        V6P3
+!+   New keywords added. Call to tomawac_constants added.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
@@ -170,7 +176,9 @@
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACRES') THEN
           WACRES=I
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACREF') THEN
-          WACREF=I
+          WACREF=I	  
+        ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACSPE') THEN
+          WACSPE=I
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACLEO') THEN
           WACLEO=I
         ELSEIF(WAC_FILES(I)%TELNAME.EQ.'WACPRE') THEN
@@ -200,11 +208,17 @@
 !
 !-----------------------------------------------------------------------
 !
-!   ASSIGNS THE STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
+!     SETTING CONSTANTS (PI, GRAVITY, ETC.)
+!
+      CALL TOMAWAC_CONSTANTS
 !
 !-----------------------------------------------------------------------
 !
-! INTEGER KEYWORDS
+!     ASSIGNS THE STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
+!
+!-----------------------------------------------------------------------
+!
+!     INTEGER KEYWORDS
 !
       GRAPRD = MOTINT( ADRESS(1,  1) )
       LISPRD = MOTINT( ADRESS(1,  2) )
@@ -263,6 +277,12 @@
 !V6P2 End diffraction
 !     GEOMETRY FILE STANDARD
       STDGEO = 3
+!
+      DIAGHF = MOTINT( ADRESS(1, 47) )
+!
+!     OPTION FOR SECOND DERIVATIVES
+!
+      OPTDER = MOTINT( ADRESS(1, 48) )
 !
 ! REAL KEYWORDS
 !
@@ -355,7 +375,6 @@
       VX_CTE = MOTREA( ADRESS(2, 66) )
       VY_CTE = MOTREA( ADRESS(2, 67) )
       CIMPLI = MOTREA( ADRESS(2, 68) )
-!GM V6P1 - NEW SOURCE TERMS
       COEFWD = MOTREA( ADRESS(2, 69) )
       COEFWE = MOTREA( ADRESS(2, 70) )
       COEFWF = MOTREA( ADRESS(2, 71) )
@@ -367,10 +386,15 @@
       SEUIL  = MOTREA( ADRESS(2, 77) )
       SEUIL1 = MOTREA( ADRESS(2, 78) )
       SEUIL2 = MOTREA( ADRESS(2, 79) )
-!GM Fin
-!V6P2 Diffraction
       F2DIFM = MOTREA( ADRESS(2, 80) )
-!V6P2 End diffraction
+!     TIME UNITS IN FILES
+      UNITCOB= MOTREA( ADRESS(2, 81) )
+      UNITMAB= MOTREA( ADRESS(2, 82) )
+      UNITVEB= MOTREA( ADRESS(2, 83) )
+!     TIME SHIFTS IN FILES
+      PHASCOB= MOTREA( ADRESS(2, 84) )
+      PHASMAB= MOTREA( ADRESS(2, 85) )
+      PHASVEB= MOTREA( ADRESS(2, 86) )
 !
 ! LOGICAL KEYWORDS
 !
@@ -388,9 +412,7 @@
       MAREE  = MOTLOG( ADRESS(3, 12) )
       TRIGO  = MOTLOG( ADRESS(3, 13) )
       SPEULI = MOTLOG( ADRESS(3, 14) )
-!V6P2 Diffraction
       FLTDIF = MOTLOG( ADRESS(3, 15) )
-!V6P2 End diffraction
 !
 ! STRING KEYWORDS
 !
@@ -433,6 +455,9 @@
       BINMAR = MOTCAR( ADRESS(4,37) )(1:3)
       EQUA   = 'TOMAWAC-COWADIS'
 !BD_INCKA FILE FORMATS
+!     GEOMETRY FILE
+      WAC_FILES(WACGEO)%FMT = MOTCAR( ADRESS(4,39) )(1:8)
+      CALL MAJUS(WAC_FILES(WACGEO)%FMT)
 !     RESULTS FILE FORMAT
       WAC_FILES(WACRES)%FMT = MOTCAR( ADRESS(4,40) )(1:8)
       CALL MAJUS(WAC_FILES(WACRES)%FMT)
@@ -450,8 +475,18 @@
       WAC_FILES(WACLEO)%FMT = MOTCAR( ADRESS(4,44) )(1:8)
       CALL MAJUS(WAC_FILES(WACLEO)%FMT)
 !
-!  CORRECTS OR COMPUTES OTHER PARAMETERS FROM THOSE THAT
-!  HAVE JUST BEEN READ
+!     NAMES OF VARIABLES
+!
+      NAMEU =MOTCAR( ADRESS(4,45)   )(1:32)
+      NAMEV =MOTCAR( ADRESS(4,45)+1 )(1:32)
+      NAMEWX=MOTCAR( ADRESS(4,45)+2 )(1:32)
+      NAMEWY=MOTCAR( ADRESS(4,45)+3 )(1:32)
+      NAMEH =MOTCAR( ADRESS(4,45)+4 )(1:32)
+!     
+      WAC_FILES(WACSPE)%NAME=MOTCAR( ADRESS(4,50) )      
+!
+!     CORRECTS OR COMPUTES OTHER PARAMETERS FROM THOSE THAT
+!     HAVE JUST BEEN READ
 !
       IF(COUSTA.OR.MAREE) THEN
         COURAN=.TRUE.
@@ -476,19 +511,6 @@
         BDISPB = PISUR2-BDISPB
         BDSSPB = PISUR2-BDSSPB
       ENDIF
-      IF(LIMIT.LT.0.OR.LIMIT.GT.2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INCOHERENCE DE L OPTION DE LIMITEUR'
-          WRITE(LU,*) 'VALEUR LUE = ',LIMIT
-          WRITE(LU,*) 'ON PREND LA VALEUR PAR DEFAUT LIMIT=1'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCOMPATIBILITY OF LIMITER OPTION'
-          WRITE(LU,*) 'VALUE READ = ',LIMIT
-          WRITE(LU,*) 'WE TAKE THE DEFAULT VALUE LIMIT=1'
-        ENDIF
-        LIMIT=1
-      ENDIF
       IF(CIMPLI.LT.0.OR.CIMPLI.GT.1) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'INCOHERENCE DU COEFFICIENT D IMPLICITATION'
@@ -512,6 +534,7 @@
           WRITE(LU,*) 'INCOMPATIBILITY OF DEPTH AND'
           WRITE(LU,*) 'NON-LINEAR TRANSFER TERM'
         ENDIF
+        CALL PLANTE(1)
         STOP
       ENDIF
 !GM Fin

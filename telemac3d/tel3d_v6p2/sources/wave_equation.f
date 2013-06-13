@@ -138,7 +138,7 @@
 !
       FORMUL='MATDIF          '
       IF(INCHYD) FORMUL(7:7)='2'
-!
+!     NOTE: COULD BE OPTIMISED IF SCHDVI=0
       CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
      &            VISCVI%ADR(1)%P,VISCVI%ADR(2)%P,VISCVI%ADR(3)%P,
      &            SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
@@ -793,7 +793,20 @@
         CALL OS( 'X=X+CY  ' , X=VCONVC, Y=V  , C=     TETAU )
       ENDIF
 !
+!     MERCATOR PROJECTION, ADVECTING FIELD MODIFIED FOR CHARACTERISTICS
+!
+      IF(SPHERI) THEN
+        DO IPLAN=1,NPLAN
+          DO I=1,NPOIN2
+            I3D=(IPLAN-1)*NPOIN2+I
+            UCONVC%R(I3D)=UCONVC%R(I3D)/MESH3D%COSLAT%R(I)
+            VCONVC%R(I3D)=VCONVC%R(I3D)/MESH3D%COSLAT%R(I)
+          ENDDO
+        ENDDO
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

@@ -19,10 +19,11 @@
      & SOLSYS,FLBOR_TEL,FLBOR_SIS,FLBORTRA,CODE,
      & VOLU2D,V2DPAR,UNSV2D,NUMLIQ,NFRLIQ,LICBOR,MIXTE,AVAIL,NSICLA,
      & ES,ES_SABLE,ES_VASE,NOMBLAY,CONC,TOCE_VASE,TOCE_SABLE,
-     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,QSCLXS,QSCLYS)
+     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,QSCLXS,QSCLYS,
+     & MAXADV)
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   18/06/2012
+! SISYPHE   V6P3                                   18/06/2012
 !***********************************************************************
 !
 !brief    MAIN SUBROUTINE FOR THE COMPUTATION OF THE
@@ -131,6 +132,11 @@
 !+   modification for limitation of FLUER with rigid lid
 !+   calling to suspension_bilan_coh
 !
+!history  J.-M. HERVOUET (LNHE)
+!+        15/04/2013
+!+        V6P3
+!+   YAFLULIM was not initialised in one case. 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -216,6 +222,7 @@
 !| MASTCP         |<--| ??? NE SERT A RIEN, A SUPPRIMER 
 !| MASTEN         |<->| MASS ENTERED THROUGH LIQUID BOUNDARY
 !| MASTOU         |<->| MASS CREATED BY SOURCE TERM
+!| MAXADV         |<->| MAXIMUM NUMBER OF ITERATIONS OF ADVECTION SCHEMES
 !| MBOR           |<->| MATRIX OBJECT
 !| MESH           |<->| MESH STRUCTURE
 !| MIXTE          |-->| MIXTURE OF COHESIVE AND NON COHESIVE SEDIMENT
@@ -308,9 +315,9 @@
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
-
-      ! 2/ GLOBAL VARIABLES
-      ! -------------------
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       TYPE (SLVCFG),    INTENT(INOUT) :: SLVTRA
       TYPE (BIEF_OBJ),  INTENT(IN)    :: ZF,VOLU2D,V2DPAR,UNSV2D
       TYPE (BIEF_OBJ),  INTENT(IN), TARGET    :: HN,HN_TEL
@@ -326,11 +333,10 @@
       INTEGER,          INTENT(IN)    :: KDIR,OPTSUP,OPDTRA,SOLSYS
       INTEGER,          INTENT(IN)    :: KSORT,KLOG,KINC,KNEU
       INTEGER,          INTENT(IN)    :: NFRLIQ,NSICLA,NOMBLAY
-      INTEGER,          INTENT(IN)    :: DEBUG,DIRFLU
-      INTEGER,          INTENT(IN)    :: NUMLIQ(NFRLIQ)
+      INTEGER,          INTENT(IN)    :: DEBUG,DIRFLU,MAXADV
+      INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: TETA_SUSP, DT, MASED0
       DOUBLE PRECISION, INTENT(IN)    :: XWC,FDM,FD90
-! FD90
       DOUBLE PRECISION, INTENT(IN)    :: CSF_SABLE,AVA(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN, XMVE, XMVS,VCE, GRAV
       DOUBLE PRECISION, INTENT(IN)    :: VITCD,VITCE,PARTHENIADES,HMIN
@@ -349,17 +355,14 @@
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: ZFCL_S
       TYPE (BIEF_OBJ),  INTENT(IN)    :: UCONV_TEL,VCONV_TEL
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: FLUDPT,FLUDP,FLUER,FLBORTRA
-!mak      TYPE (BIEF_OBJ),  INTENT(INOUT) :: HPROP, DISP_C, CSTAEQ
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: HPROP, DISP_C, CSTAEQ,CSRATIO
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: FLUER_VASE,TOCE_MIXTE
-      TYPE (BIEF_OBJ),  INTENT(INOUT)  :: QSCLXS,QSCLYS
-!CV
-      DOUBLE PRECISION,  INTENT(INOUT) :: MS_SABLE(NPOIN, NOMBLAY)
-      DOUBLE PRECISION,  INTENT(INOUT) :: MS_VASE(NPOIN, NOMBLAY)
+      TYPE (BIEF_OBJ),  INTENT(INOUT) :: QSCLXS,QSCLYS
+      DOUBLE PRECISION, INTENT(INOUT) :: MS_SABLE(NPOIN, NOMBLAY)
+      DOUBLE PRECISION, INTENT(INOUT) :: MS_VASE(NPOIN, NOMBLAY)
       DOUBLE PRECISION, INTENT(INOUT) :: ES_SABLE(NPOIN,NOMBLAY)
-      DOUBLE PRECISION, INTENT(INOUT) :: ES_VASE(NPOIN,NOMBLAY)
-!CV      
-      DOUBLE PRECISION, INTENT(INOUT)  :: MASFIN,MASDEPT,MASDEP
+      DOUBLE PRECISION, INTENT(INOUT) :: ES_VASE(NPOIN,NOMBLAY)     
+      DOUBLE PRECISION, INTENT(INOUT) :: MASFIN,MASDEPT,MASDEP
       DOUBLE PRECISION, INTENT(IN)    :: ZERO
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
       DOUBLE PRECISION, INTENT(INOUT) :: AVAIL(NPOIN,NOMBLAY,NSICLA)
@@ -371,14 +374,7 @@
       INTEGER,          INTENT(IN)    :: ICQ
       CHARACTER(LEN=24), INTENT(IN)   :: CODE
 !
-!======================================================================!
-!======================================================================!
-!                               PROGRAM                                !
-!======================================================================!
-!======================================================================!
-!
-! 3/ LOCAL VARIABLES
-! ------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I,K,SOLSYS_SIS,OPTVF,BID(1),RESOL_MOD,IELMT
       DOUBLE PRECISION :: TETAH,AGGLOT
@@ -461,6 +457,8 @@
 !                                   SEE CVTRVF IN BIEF AND
 !                                   V5.7 RELEASE NOTES      
 !
+      YAFLULIM=.FALSE.
+!
       IF(CORR_CONV.AND.(.NOT.SEDCO)) THEN
 !
         CALL CPSTVC(U2D,T12)
@@ -521,8 +519,8 @@
          IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_EROSION'
           CALL SUSPENSION_EROSION(T4,HN,FDM,FD90,AVA,NPOIN,CHARR,XMVE,
      &                            XMVS,VCE,GRAV,HMIN,XWC,ZERO,
-     &                   ZREF,AC,FLUER,CSTAEQ,QS_C,ICQ,U2D,V2D,CSRATIO,
-     &        T14,DEBUG)
+     &                            ZREF,AC,FLUER,CSTAEQ,QS_C,ICQ,U2D,V2D,
+     &                            CSRATIO,T14,DEBUG)
          IF (DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_EROSION'
 !
 !        NOTE JMH : THIS SHOULD BE INCLUDED IN SUSPENSION_EROSION
@@ -593,10 +591,10 @@
 !
       IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_DEPOT'
       CALL SUSPENSION_DEPOT(TOB,HN,NPOIN,HMIN,XWC,VITCD,ZERO,KARMAN,
-! TO ADD? mak   &    FDM,FD90,XMVE,T1,T2,T14,ZREF,FLUDPT,DEBUG,SEDCO,U2D,V2D,CSTAEQ,DT)
+     &    FDM,FD90,XMVE,T1,T2,ZREF,FLUDPT,DEBUG,SEDCO,CSTAEQ)     
 ! TO ADD? mak   &    FDM,FD90,XMVE,T1,CSRATIO,T14,ZREF,FLUDPT,DEBUG,SEDCO,U2D,V2D,
 ! TO ADD? mak   &    CSTAEQ,DT)
-     &                      XMVE,T1,T2,ZREF,FLUDPT,DEBUG,SEDCO)
+!     &                      XMVE,T1,T2,ZREF,FLUDPT,DEBUG,SEDCO)
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !  5. DIFFIN A SPECIFIC TREATMENT IS DONE IF THE ADVECTION METHOD
@@ -663,7 +661,8 @@
      &              IELMT,NPOIN,1,1,1,
      &              MSK,MASKEL,AM1_S%X,AM1_S%D,AM1_S%D,
      &              TB,IT1%I,IT2%I,IT2%I,IT3%I,IT4%I,IT2%I,
-     &              MESH,MESH%NELEM,MESH%NELMAX,MESH%IKLE,MESH%SURDET)
+     &              MESH,MESH%NELEM,MESH%NELMAX,MESH%IKLE,MESH%SURDET,
+     &              AM2_S,T14,SLVTRA,1.D0,ENTETS,3,UNSV2D,1)
         IF (DEBUG > 0) WRITE(LU,*) 'END_CHARAC'
       ENDIF
 !
@@ -766,7 +765,7 @@
      &  MASSOU, 1,     SLVTRA,FLBOR_SIS,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
      &  FLULIM,YAFLULIM,DIRFLU,.FALSE.,T8    ,0.D0,
 !                               RAIN  ,PLUIE ,TRAIN
-     &  FLULIM     ,.FALSE.)
+     &  FLULIM     ,.FALSE.,MAXADV)
 !       GIVEN_FLUX   FLUX_GIVEN (NOW THE FLUX CAN BE GIVEN, THIS COULD
 !       BE AN OPTIMISATION, AS HERE IT IS RECOMPUTED FOR EVERY CLASS...)
 !
@@ -783,8 +782,7 @@
 !     COMPUTES EVOLUTION AND UPDATES DATA
 !     TASS TO BE PASSED IN ARGUMENT
 !
-! 
-       
+!       
        IF(.NOT.SEDCO) THEN
          IF(.NOT.MIXTE) THEN
            CALL OS('X=Y-Z   ', X=ZFCL_S, Y=FLUDP, Z=FLUER)

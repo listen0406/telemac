@@ -65,7 +65,13 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+#if defined (HAVE_SCOTCH)
+      USE ISO_C_BINDING
+#endif
       IMPLICIT NONE
+#if defined (HAVE_SCOTCH)
+      include 'scotchf.h'
+#endif
 !
 !     MAXIMUM GEOMETRICAL MULTIPLICITY OF A NODE (VARIABLE AUSSI
 !     PRESENTE DANS LA BIEF, NE PAS CHANGER L'UNE SANS L'AUTRE)
@@ -80,22 +86,22 @@
       INTEGER, PARAMETER :: MAXVAR = 100  ! MAX NUMBER OF VARIABLES
 !
       INTEGER PMETHOD
-      INTEGER NVAR, NREC, NPLAN, NPTFR, NPTIR, NPTFRMAX
+      INTEGER NVAR, NREC, NPLAN, NPTFR, NPTFRMAX
       INTEGER NELEM, NPOIN, NDP, NELEM2, NPOIN2, NDUM
       INTEGER IB(10)
 !
       INTEGER, ALLOCATABLE :: IKLES(:), IKLES_P(:)
       INTEGER, ALLOCATABLE :: IKLES3D(:),IKLES3D_P(:,:,:)
-      INTEGER, ALLOCATABLE :: IRAND(:), IRAND_P(:)
+      INTEGER, ALLOCATABLE :: IRAND(:)
       INTEGER, ALLOCATABLE :: LIHBOR(:), LIUBOR(:), LIVBOR(:)
       INTEGER, ALLOCATABLE :: LITBOR(:)
       INTEGER, ALLOCATABLE :: NPOIN_P(:), NELEM_P(:), NPTFR_P(:)
-      INTEGER, ALLOCATABLE :: NBOR(:), NBOR_P(:), NPTIR_P(:)
+      INTEGER, ALLOCATABLE :: NBOR(:), NPTIR_P(:)
       INTEGER, ALLOCATABLE :: NUMLIQ(:), NUMSOL(:)
       INTEGER, ALLOCATABLE :: KNOLG(:,:), KNOGL(:,:),CHECK(:)
-      INTEGER, ALLOCATABLE :: ELELG(:,:), ELEGL(:)
+      INTEGER, ALLOCATABLE :: ELELG(:,:)
       INTEGER, ALLOCATABLE :: CUT(:), CUT_P(:,:), SORT(:)
-      INTEGER, ALLOCATABLE :: PART_P(:,:), PART(:)
+      INTEGER, ALLOCATABLE :: PART_P(:,:)
 !
 !     FOR DOUBLE PRECISION SERAFIN FORMAT
 !
@@ -109,42 +115,46 @@
       REAL TIMES, TIMED
       DOUBLE PRECISION TIMES_D, TIMED_D
 !
-      INTEGER :: NINP=10, NCLI=11, NMET=12,NSCT=13,NINPFORMAT=52
-      INTEGER :: NEPART=15, NNPART=16, NOUT=17, NCLM=18
+      INTEGER :: NINP=10, NCLI=11, NSCT=13
+      INTEGER :: NOUT=17, NCLM=18
       INTEGER TIME(3),DATE(3),TIME_TMP(3), DATE_TMP(3)
 !
       CHARACTER(LEN=80)  :: TITLE
       CHARACTER(LEN=32)  :: VARI, VARIABLE(MAXVAR)
       CHARACTER(LEN=MAXLENHARD)  :: NAMEINP, NAMECLI, NAMEOUT, NAMECLM
-      CHARACTER(LEN=MAXLENHARD)  :: NAMEMET,NAMEEPART,NAMENPART
-      CHARACTER(LEN=MAXLENHARD)  :: NAMENINPFORMAT,NAMEOUTFORMA
-      CHARACTER(LEN=5)   :: CHCH  
+      CHARACTER(LEN=MAXLENHARD)  :: NAMEMET
       CHARACTER(LEN=12)  :: FMT4
 !
-      INTEGER MAX_NELEM_P, MIN_NELEM_P
+      INTEGER MAX_NELEM_P
       INTEGER  MAX_NPOIN_P,MAX_N_NEIGH
-      INTEGER I, J, K, L , M, N, P, ERR, ISO, IDUM
-      INTEGER ISTOP, ISTART, ISEG, II, ILOOP
+      INTEGER I, J, K, L , M, N, ERR, ISO, IDUM
+      INTEGER ISEG, II, ILOOP
       INTEGER I_LEN, I_S, I_SP, I_LENCLI, I_LENINP
-      INTEGER IELEM_P, IPOIN_P, IPTFR_P,JJ
+      INTEGER JJ
 !
-      REAL XSEG, YSEG, RDUM
-      DOUBLE PRECISION AREA, X1, X2, X3, Y1, Y2, Y3
-      LOGICAL IS, WRT, TIMECOUNT
+      REAL XSEG, YSEG
+      LOGICAL IS, TIMECOUNT
 !
 ! METISOLOGY
 !
-      INTEGER NPARTS, ETYPE, NUMFLAG, EDGECUT, NCOMMONNODES
+      INTEGER NPARTS, NUMFLAG, EDGECUT, NCOMMONNODES
       INTEGER, ALLOCATABLE :: EPART(:), NPART(:)
       INTEGER, ALLOCATABLE :: EPTR(:), EIND(:)
       INTEGER, ALLOCATABLE :: NULLTABLE(:)
-      CHARACTER(LEN=10) :: FMT1, FMT2, FMT3
+!
+! SCOTCH
+!
+#if defined (HAVE_SCOTCH)
+!
+      REAL*8, DIMENSION(SCOTCH_GRAPHDIM) :: SCOTCHGRAPH
+      REAL*8, DIMENSION(SCOTCH_STRATDIM) :: SCOTCHSTRAT
+      TYPE(C_PTR), POINTER :: PTXADJ(:), PTADJNCY(:)
+      INTEGER, POINTER :: XADJ2(:), ADJNCY2(:)
+      INTEGER, ALLOCATABLE :: RECVBUF(:)
+#endif
 !
 ! FOR CALLING FRONT2
 !
-      INTEGER, PARAMETER :: MAXFRO = 300   ! MAX NUMBER OF BOUNDARIES
-      INTEGER NFRLIQ, NFRSOL, DEBLIQ(MAXFRO), FINLIQ(MAXFRO)
-      INTEGER DEBSOL(MAXFRO), FINSOL(MAXFRO)
       INTEGER, ALLOCATABLE :: DEJAVU(:), KP1BOR(:,:)
 !
 ! FOR CALLING BIEF MESH SUBROUTINES (TO BE OPTIMISED SOON):
@@ -164,9 +174,6 @@
 ! TIME MEASURING 
 !
       INTEGER  TDEB, TFIN, TDEBP, TFINP, TEMPS, PARSEC
-      INTEGER  TDEB_GLOB, TFIN_GLOB
-      INTEGER  TIME_IN_SECONDS
-      EXTERNAL TIME_IN_SECONDS
 !
 ! PARTEL_EXTENS FUNCTION
 !
@@ -197,10 +204,10 @@
       INTEGER EF,POS
       INTEGER, ALLOCATABLE :: NBRE_EF(:),NBRE_EF_LOC(:),EF_I(:)
       INTEGER, ALLOCATABLE :: TAB_TMP(:),EF_II(:)
-      LOGICAL TROUVE,HALO
+      LOGICAL HALO
       INTEGER NOEUD,NBRE_NOEUD_INTERNE
       INTEGER NBRE_NOEUD_INTERF
-      INTEGER FRONTIERE,NBRE_EF_I
+      INTEGER NBRE_EF_I
       LOGICAL INTERFACE      
 !
 ! #### FOR SECTIONS 
@@ -216,7 +223,7 @@
       INTEGER, PARAMETER :: NSEMAX=500 ! MAX NUMBER OF SEGMENTS IN A SECTION 
       INTEGER, ALLOCATABLE :: LISTE(:,:), ANPBEG(:),ANPEND(:) 
       INTEGER :: NSEC, IHOWSEC, ISEC, IELEM, IM(1), IN(1), NPBEG, NPEND 
-      INTEGER :: NCP, PT, I1,I2,I3, ARR,DEP, ILPREC,ILBEST,ELBEST,IGBEST 
+      INTEGER :: NCP, PT, I1,I2,I3, ARR,DEP, ILPREC,ILBEST,ELBEST,IGBEST
       DOUBLE PRECISION :: XA, YA, DISTB, DISTE, DMINB, DMINE
       DOUBLE PRECISION :: DIST1, DIST2, DIST3, DIST
       CHARACTER(LEN=MAXLENHARD) :: NAMESEC
@@ -230,7 +237,7 @@
 !
       NDP_2D=3
       NDP_3D=6
-
+!
       CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
       TIMECOUNT = .TRUE.
       IF (PARSEC==0) TIMECOUNT = .FALSE.  ! COUNT_RATE == 0 : NO CLOCK
@@ -238,7 +245,9 @@
 !
       LNG=2 ! JE NE PARLE FRANCAIS, JE SUIS BARBARIEN
       LU=6  ! FORTRAN STANDARD OUPUT CHANNEL
-      LI=5  ! FORTRAN STANDARD INPUT CHANNEL       
+      LI=5  ! FORTRAN STANDARD INPUT CHANNEL
+!
+!     ALLOCATE(NULLTABLE(0))       
 !
 !----------------------------------------------------------------------
 ! INTRODUCE YOURSELF
@@ -246,22 +255,20 @@
       WRITE(LU,*) ' '
       WRITE(LU,*) '+-------------------------------------------------+'
       WRITE(LU,*) '  PARTEL: TELEMAC SELAFIN METISOLOGIC PARTITIONER'
-      WRITE(LU,*) '                                                   '          
+      WRITE(LU,*) '                                                   '
       WRITE(LU,*) '  REBEKKA KOPMANN & JACEK A. JANKOWSKI (BAW)'
       WRITE(LU,*) '                 JEAN-MICHEL HERVOUET (LNHE)'
       WRITE(LU,*) '                 CHRISTOPHE DENIS     (SINETICS) '
+      WRITE(LU,*) '                 YOANN AUDOUIN        (LNHE) '
       WRITE(LU,*) '  PARTEL (C) COPYRIGHT 2000-2002 '
       WRITE(LU,*) '  BUNDESANSTALT FUER WASSERBAU, KARLSRUHE'
       WRITE(LU,*) ' '
-      WRITE(LU,*) '  METIS 4.0.1 (C) COPYRIGHT 1998 '
+      WRITE(LU,*) '  METIS 5.0.2 (C) COPYRIGHT 2012 '
       WRITE(LU,*) '  REGENTS OF THE UNIVERSITY OF MINNESOTA '
       WRITE(LU,*) ' '
-      WRITE(LU,*) '  BIEF 5.9 (C) COPYRIGHT 2008 EDF'
+      WRITE(LU,*) '  BIEF 6.2 (C) COPYRIGHT 2012 EDF'
       WRITE(LU,*) '+-------------------------------------------------+'
       WRITE(LU,*) ' '
-!JAJ ////
-      WRITE(LU,*) '  => THIS IS A PRELIMINARY DEVELOPMENT VERSION '
-      WRITE(LU,*) '     DATED:  TUE JAN 27 11:11:20 CET 2009'
       WRITE(LU,*) ' '
       WRITE(LU,*) '  MAXIMUM NUMBER OF PARTITIONS: ',MAXNPROC
       WRITE(LU,*) ' '
@@ -271,23 +278,20 @@
 !----------------------------------------------------------------------
 ! NAMES OF THE INPUT FILES:
 !
-!###> SEB@HRW
       INQUIRE(FILE='partel.par',EXIST=FOUND)
       IF( FOUND ) OPEN(UNIT=72,FILE='partel.par')
-!###< SEB@HRW
 
       DO 
-        IF( FOUND ) THEN                      !###> SEB@HRW
-           READ(72,*) NAMEINP                 !###> SEB@HRW
-        ELSE                                  !###> SEB@HRW
+        IF( FOUND ) THEN                  
+           READ(72,*) NAMEINP             
+        ELSE                              
            WRITE(LU, ADVANCE='NO', FMT=
      &         '(/,'' SELAFIN INPUT NAME <INPUT_NAME>: '')')
            READ(LI,'(A)') NAMEINP
-        ENDIF                                 !###> SEB@HRW
+        ENDIF                            
         IF (NAMEINP.EQ.' ') THEN
           WRITE (LU,'('' NO FILENAME'')') 
         ELSE
-!=>FABS
           IF (NAMEINP(1:3)=='ES3') THEN
 !----------------------------------------------------------------------
 ! NAMES OF THE INPUT FILE TO EVENTUALLY GUIDE TO PARES3D
@@ -296,13 +300,10 @@
             CALL PARES3D(NAMEINP,LI,FOUND)
             GOTO 299
           ELSE
-!<=FABS
 ! CONTINUE WITH TELEMAC CODES
             WRITE(LU,*) 'INPUT: ',NAMEINP
             EXIT 
-!=>FABS
           ENDIF
-!<=FABS
         END IF  
       END DO
 
@@ -314,13 +315,13 @@
       END IF  
 !
       DO
-        IF( FOUND ) THEN                      !###> SEB@HRW
-           READ(72,*) NAMECLI                 !###> SEB@HRW
-        ELSE                                  !###> SEB@HRW
+        IF( FOUND ) THEN                      
+           READ(72,*) NAMECLI                 
+        ELSE                                  
            WRITE(LU, ADVANCE='NO', FMT=
      &           '(/,'' BOUNDARY CONDITIONS FILE NAME : '')')
            READ(LI,'(A)') NAMECLI
-        ENDIF                                 !###> SEB@HRW
+        ENDIF                                
         IF (NAMECLI.EQ.' ') THEN
           WRITE (LU,'('' NO FILENAME'')') 
         ELSE
@@ -337,14 +338,14 @@
       END IF  
 !
       DO 
-        IF( FOUND ) THEN                      !###> SEB@HRW
-           READ(72,*) NPARTS                  !###> SEB@HRW
-        ELSE                                  !###> SEB@HRW
+        IF( FOUND ) THEN                     
+           READ(72,*) NPARTS                 
+        ELSE                                 
            WRITE(LU, ADVANCE='NO',FMT=
      &    '(/,'' NUMBER OF PARTITIONS <NPARTS> [2 -'',I6,'']: '')') 
      &        MAXNPROC
            READ(LI,*) NPARTS
-        ENDIF                                 !###> SEB@HRW
+        ENDIF                               
         IF ( (NPARTS > MAXNPROC) .OR. (NPARTS < 2) ) THEN
           WRITE(LU,
      &    '('' NUMBER OF PARTITIONS MUST BE IN [2 -'',I6,'']'')') 
@@ -356,19 +357,16 @@
       END DO
 !
       WRITE(LU,FMT='(/,'' PARTITIONING OPTIONS: '')')
-!      WRITE(LU,*) '  1: DUAL  GRAPH', 
-!     & ' (EACH ELEMENT OF THE MESH BECOMES A VERTEX OF THE GRAPH)'
-!      WRITE(LU,*) '  2: NODAL GRAPH', 
-!     & ' (EACH NODE OF THE MESH BECOMES A VERTEX OF THE GRAPH)'
 
       DO 
-        IF( FOUND ) THEN                      !###> SEB@HRW
-           READ(72,*) PMETHOD                 !###> SEB@HRW
-        ELSE                                  !###> SEB@HRW
+        IF( FOUND ) THEN                     
+           READ(72,*) PMETHOD                
+        ELSE                                 
            WRITE(LU, ADVANCE='NO',FMT=
-     &    '(/,'' PARTITIONING METHOD <PMETHOD> [1 OR 2]: '')') 
+     &    '(/,'' PARTITIONING METHOD <PMETHOD> 
+     &    [1 (metis) OR 2 (scotch)]: '')') 
            READ(LI,*) PMETHOD
-        ENDIF                                 !###> SEB@HRW
+        ENDIF                                 
         IF ( (PMETHOD > 2) .OR. (PMETHOD < 1) ) THEN
           WRITE(LU,
      &    '('' PARTITIONING METHOD MUST BE 1 OR 2'')') 
@@ -381,13 +379,13 @@
 ! #### THE SECTIONS FILE NAME 
 !
       DO
-        IF( FOUND ) THEN                      !###> SEB@HRW
-           READ(72,*) I                       !###> SEB@HRW
-        ELSE                                  !###> SEB@HRW
+        IF( FOUND ) THEN                      
+           READ(72,*) I                       
+        ELSE                                  
            WRITE(LU, ADVANCE='NO',FMT=
      &    '(/,'' WITH SECTIONS? [1:YES 0:NO]: '')') 
            READ(LI,*) I
-        ENDIF                                 !###> SEB@HRW
+        ENDIF                                
         IF ( I<0 .OR. I>1 ) THEN
           WRITE(LU,'('' PLEASE ANSWER 1:YES OR 0:NO '')') 
         ELSE
@@ -422,9 +420,7 @@
         ENDIF  
       ENDIF
 !
-!###> SEB@HRW
       IF( FOUND ) CLOSE(72)
-!###< SEB@HRW
 !
 !
 ! FIND THE INPUT FILE CORE NAME LENGTH
@@ -491,7 +487,7 @@
       NREC  = IB(1)
       NPLAN = IB(7) 
       IF(IB(10).EQ.1) THEN 
-        READ(NINP) DATE(1),DATE(2),DATE(3),TIME(1),TIME(2),TIME(3)        
+        READ(NINP) DATE(1),DATE(2),DATE(3),TIME(1),TIME(2),TIME(3)
       ENDIF 
 !
       READ(NINP) NELEM,NPOIN,NDP,NDUM
@@ -584,18 +580,8 @@
 !
       READ(NINP) (IRAND(J),J=1,NPOIN)
 !
-! COMPUTATION OF NPTFR DONE LATER WITH THE BOUNDARY CONDITIONS FILE
-! (MODIFICATION BY J-M HERVOUET ON 10/04/02)
 ! IRAND IS NOT ALWAYS CORRECT AND MAY LEAD TO ERRORS
-!
-! NUMBER OF BOUNDARY POINTS IN 2D MESH
-!      NPTFR = 0
-!      DO J=1,NPOIN2
-!        IF(IRAND(J).NE.0) NPTFR = NPTFR+1
-!      END DO 
-!      WRITE (LU,*) ' '
-!      WRITE (LU,*) 'NPTFR NUMBER OF BOUNDARY NODES IN 2D MESH',NPTFR
-!      WRITE (LU,*) ' '
+! THE BO0UNDARY FILE IS USED INSTEAD
 !
 ! X-, Y-COORDINATES
 !
@@ -727,19 +713,10 @@
      &             HBOR(K),UBOR(K),VBOR(K),AUBOR(K),LITBOR(K),
      &             TBOR(K),ATBOR(K),BTBOR(K),NBOR(K),CHECK(K)
 !
-!     NOW CHECK IS THE BOUNDARY NODE COLOUR
-!     IF(CHECK(K).NE.K) THEN
-!       WRITE(LU,*) 'ERROR IN BOUNDARY CONDITIONS FILE AT LINE ',K
-!       CALL PARTEL_PLANTE2(-1)
-!       STOP
-!     ENDIF
       K=K+1
       GOTO 900
  901  CONTINUE
       NPTFR = K-1
-!      WRITE (LU,*) ' '
-!      WRITE (LU,*) 'NUMBER OF BOUNDARY NODES IN 2D MESH: ',NPTFR
-!      WRITE (LU,*) ' '
       CLOSE(NCLI)
 !
 !----------------------------------------------------------------------
@@ -757,7 +734,6 @@
       IF (ERR.NE.0) CALL PARTEL_ALLOER (LU, 'DEJAVU')
       ALLOCATE (KP1BOR(NPTFR,2),STAT=ERR)
       IF (ERR.NE.0) CALL PARTEL_ALLOER (LU, 'KP1BOR')
-!JAJ----------V ////
 !     CHANGED NELEM TO NELEM2, NDP TO 3 HUH! 
 !     CAUSING ERRORS WHEN 3D RESTART/REFERENCE FILES ARE PARTITIONED
 !     AND BC FILE IS WRITTEN AGAIN (WHAT FOR, ACTUALLY???) 
@@ -794,15 +770,11 @@
       CALL PARTEL_VOISIN(IFABOR, NELEM2, NELEM2, 11, IKLE, NELEM2,
      &                   NPOIN2, IT1, IT2)
 !
-!      WRITE(LU,'(/,'' CALLING ELEBD'')')
-!
       CALL PARTEL_ELEBD (NELBOR, NULONE, KP1BOR, IFABOR, NBOR, IKLE, 
      &                   NELEM2, IKLBOR, NELEM2, NELEM2, NPTFRMAX,
      &                   NPOIN2, NPTFR, 11, LIHBOR, 2, IFANUM,
      &                   1, ISEGF, IT1, IT2, IT3,NPOIN_TOT )
 !
-!      WRITE(LU,'(/,'' BOUNDARY TYPE NUMBERING USING FRONT2'')')
-!      
       IF (NAMEINP(1:3)== 'ART') THEN
          OPEN(UNIT=89,FILE='FRONT_GLOB.DAT')
          WRITE(89,*) NPOIN_TOT
@@ -816,11 +788,10 @@
          DO K=1,NPTFR
             WRITE(89,*) KP1BOR(K,2)
          END DO 
-!         CALL FLUSH(89)
          CLOSE(89)
       END IF
-      CALL PARTEL_FRONT2 (NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
-     &             LIHBOR,LIUBOR,F(1:NPOIN2,1),F(1:NPOIN2,2),
+      CALL PARTEL_FRONT2 
+     &             (LIHBOR,LIUBOR,F(1:NPOIN2,1),F(1:NPOIN2,2),
      &             NBOR,KP1BOR(1:NPTFR,1),DEJAVU,NPOIN2,NPTFR,
      &             2,.TRUE.,NUMLIQ,NUMSOL,NPTFRMAX)  
 !
@@ -829,45 +800,11 @@
 !!!!      DEALLOCATE (IFABOR)
       DEALLOCATE (IFANUM)
       DEALLOCATE (IKLBOR)
-!     DEALLOCATE (NELBOR)
       DEALLOCATE (NULONE)
       DEALLOCATE (ISEGF)
-!      DEALLOCATE (IKLE) !JAJ #### WE NEED IT FOR SECTIONS 
       DEALLOCATE (IT1)
       DEALLOCATE (IT2)
       DEALLOCATE (IT3)
-!    COMMENTED BY CD 
-
-!----------------------------------------------------------------------
-! OPEN AND REWRITE METIS SOFTWARE INPUT FILES
-! NOT NECESSARY IF VISUALISATION OR MANUAL DECOMPOSITIONS 
-! ARE NOT REQUIRED
-!
-C$$$      WRITE(LU,*) ' '
-C$$$      WRITE(LU,*) '---------------------------'
-C$$$      WRITE(LU,*) ' METIS & PMVIS INPUT FILES '
-C$$$      WRITE(LU,*) '---------------------------'
-C$$$      WRITE(LU,*) ' '
-C$$$!
-C$$$      OPEN(NMET,FILE=NAMEMET,STATUS='UNKNOWN',FORM='FORMATTED')
-C$$$      REWIND NMET
-C$$$      WRITE(LU,*) 'INPUT FILE FOR PARTITIONING: ', NAMEMET
-C$$$!
-C$$$! THE FIRST LINE IS NOT NECESSARY IN THE LATEST VERSION
-C$$$! WE WRITE THE FILES USING C CONVENTION
-C$$$!
-C$$$! HERE THE IKLE 2D IS WRITTEN, EVEN IN 3D (HENCE NDP CONSIDERED TO BE 3)
-C$$$!
-C$$$      WRITE(NMET,*) NELEM2,'1'
-C$$$      DO K=1,NELEM2
-C$$$        WRITE(NMET,'(3(I7,1X))') (IKLES((K-1)*3+J)-1, J=1,3)
-C$$$      END DO
-C$$$      CLOSE(NMET)
-C$$$!
-! WRITE THE NODE COORDINATES FOR VISUALISATION 
-! A CHECK FIRST...
-!
-C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
 !
 !======================================================================
 ! PARTITIONING
@@ -887,92 +824,238 @@ C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
       IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EPART')
       ALLOCATE(NPART(NPOIN2),STAT=ERR)
       IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'NPART')
-!
-!----------------------------------------------------------------------
-!     NEW METIS INTERFACE (>= VERSION 5) :
-!
-!     EPTR, EIND: THESE ARRAYS SPECIFIES THE ELEMENTS
-!     THAT ARE STORED LOCALLY AT EACH PROCESSOR. 
-!     CF. DISCUSSION IN SECTION 4.3 (?)
-!
-      ALLOCATE(EPTR(NELEM2+1),STAT=ERR)
-      IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EPTR')
-      ALLOCATE(EIND(NELEM2*NDP),STAT=ERR)
-      IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EIND')     
-!
-!     CORRECTION JMH 04/07/2012 : BELOW NDP MUST BE 3
-!     IT WOULD NOT WORK IN 3D WITH NDP=6
-!
-      DO I=1,NELEM2+1
-!       EPTR(I) = (I-1)*NDP + 1
-        EPTR(I) = (I-1)*3 + 1
-      ENDDO
-!     
-      K=1
-      DO I=1,NELEM2
-!       DO J=1,NDP
-        DO J=1,3
-          EIND(K) = IKLES((I-1)*3+J)
-          K = K + 1
-        ENDDO   
-      ENDDO    
-!
-!     END OF CORRECTION JMH 04/07/2012
-!     
-!     SWITCH TO C NUMBERING
-      EIND = EIND -1
-      EPTR = EPTR -1
-!
-!     METIS REQUIRES THE NUMBER OF COMMON POINT NEEDED BETWEEN 2 ELEMENTS TO MAKE AN EDGE
-!     NCOMMONNODES = 2   FOR TRIANGLE OR RECTANGLE
-!     NCOMMONNODES = 3   FOR TETRAHEDRE
-!     NCOMMONNODES = 4   FOR HEXAHEDRE
 
 !
-      IF (NDP==3.OR.NDP==6) THEN 
-         NCOMMONNODES = 2 ! FOR TRIANGLE OR PRISM
-      ELSE
-         WRITE(LU,*) 'METIS: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
-         CALL PARTEL_PLANTE2(-1)
-         STOP
-      ENDIF 
+!     PARTITIONNING METHOD
+!     1 : METIS
+!     2 : SCOTCH
+!
+      IF(PMETHOD.EQ.1) THEN
+!
+!----------------------------------------------------------------------
+!       NEW METIS INTERFACE (>= VERSION 5) :
+!       
+!       EPTR, EIND: THESE ARRAYS SPECIFIES THE ELEMENTS
+!       THAT ARE STORED LOCALLY AT EACH PROCESSOR. 
+!       CF. DISCUSSION IN SECTION 4.3 (?)
+!       
+        ALLOCATE(EPTR(NELEM2+1),STAT=ERR)
+        IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EPTR')
+        ALLOCATE(EIND(NELEM2*NDP),STAT=ERR)
+        IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EIND')     
+!       
+!       CORRECTION JMH 04/07/2012 : BELOW NDP MUST BE 3
+!       IT WOULD NOT WORK IN 3D WITH NDP=6
+!       
+        DO I=1,NELEM2+1
+!         EPTR(I) = (I-1)*NDP + 1
+          EPTR(I) = (I-1)*3 + 1
+        ENDDO
+!       
+        K=1
+        DO I=1,NELEM2
+!         DO J=1,NDP
+          DO J=1,3
+            EIND(K) = IKLES((I-1)*3+J)
+            K = K + 1
+          ENDDO   
+        ENDDO    
+!       
+!       END OF CORRECTION JMH 04/07/2012
+!       
+!       SWITCH TO C NUMBERING
+        EIND = EIND -1
+        EPTR = EPTR -1
+!       
+!       METIS REQUIRES THE NUMBER OF COMMON POINT NEEDED BETWEEN 2 ELEMENTS TO MAKE AN EDGE
+!       NCOMMONNODES = 2   FOR TRIANGLE OR RECTANGLE
+!       NCOMMONNODES = 3   FOR TETRAHEDRE
+!       NCOMMONNODES = 4   FOR HEXAHEDRE
+        
+!       
+        IF (NDP==3.OR.NDP==6) THEN 
+           NCOMMONNODES = 2 ! FOR TRIANGLE OR PRISM
+        ELSE
+           WRITE(LU,*) 'METIS: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
+           CALL PARTEL_PLANTE2(-1)
+           STOP
+        ENDIF 
+!        
+!       WE ONLY USE METIS_PARTMESHDUAL AS ONLY THE FINITE ELEMENTS PARTITION
+!       IS RELEVANT HERE.
+!       
+!       IMPORTANT: WE USE FORTRAN-LIKE FIELD ELEMENTS NUMBERING 1...N
+!       IN C VERSION, 0...N-1 NUMBERING IS APPLIED!!!
+!       
+        NUMFLAG = 1
+!       
+        WRITE(LU,*) 'USING ONLY METIS_PARTMESHDUAL SUBROUTINE'
+!       
+        IF(TIMECOUNT) THEN 
+          CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
+          TDEBP = TEMPS
+        ENDIF
+!     
+        WRITE(LU,*) ' THE MESH PARTITIONING STEP METIS STARTS' 
+!  
+        CALL METIS_PARTMESHDUAL 
+     &        (NELEM2, NPOIN2, EPTR, EIND, NULLTABLE,
+     &         NULLTABLE, NCOMMONNODES, NPARTS, NULLTABLE, 
+     &         NULLTABLE, EDGECUT, EPART, NPART)
+!       
+        WRITE(LU,*) ' THE MESH PARTITIONING STEP HAS FINISHED'
+        IF (TIMECOUNT) THEN
+          CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
+          TFINP = TEMPS
+          WRITE(LU,*) ' RUNTIME OF METIS ',
+     &              (1.0*(TFINP-TDEBP))/(1.0*PARSEC),' SECONDS'
+        ENDIF
+!       
+!       DEALLOCATING TEMPORARY ARRAYS FOR METIS
+!       
+!       EPART IS AN ARRAY
+        EPART = EPART+1
+        DEALLOCATE(EPTR)
+        DEALLOCATE(EIND)
+      ELSE IF(PMETHOD.EQ.2) THEN
+#if defined (HAVE_SCOTCH)      
+!
+!       SCOTCH PARTITIONER
 !      
-!     WE ONLY USE METIS_PARTMESHDUAL AS ONLY THE FINITE ELEMENTS PARTITION
-!     IS RELEVANT HERE.
-!     
-!     IMPORTANT: WE USE FORTRAN-LIKE FIELD ELEMENTS NUMBERING 1...N
-!     IN C VERSION, 0...N-1 NUMBERING IS APPLIED!!!
-!     
-      NUMFLAG = 1
+        WRITE(LU,*) 'BEGIN PARTITIONING WITH SCOTCH'
+        ALLOCATE (EPTR(NELEM2+1),STAT=ERR)
+        IF (ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EPTR')
+        ALLOCATE (EIND(NELEM2*NDP),STAT=ERR)
+        IF (ERR.NE.0) CALL PARTEL_ALLOER (LU, 'EIND')
 !
-      WRITE(LU,*) 'USING ONLY METIS_PARTMESHDUAL SUBROUTINE'
+!       bUILDING EPTR AND EIND SAME AS BEFORE.
 !
-      IF(TIMECOUNT) THEN 
-        CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
-        TDEBP = TEMPS
-      ENDIF
+        DO I=1,NELEM2+1
+           EPTR(I) = (I-1)*NDP + 1
+        ENDDO
 ! 
-      WRITE(LU,*) ' THE MESH PARTITIONING STEP METIS STARTS'
-!    
-      CALL METIS_PARTMESHDUAL 
-     &      (NELEM2, NPOIN2, EPTR, EIND, NULLTABLE,
-     &       NULLTABLE, NCOMMONNODES, NPARTS, NULLTABLE, 
-     &       NULLTABLE, EDGECUT, EPART, NPART)
-!     
-      WRITE(LU,*) ' THE MESH PARTITIONING STEP HAS FINISHED'
-      IF (TIMECOUNT) THEN
-        CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
-        TFINP = TEMPS
-        WRITE(LU,*) ' RUNTIME OF METIS ',
-     &            (1.0*(TFINP-TDEBP))/(1.0*PARSEC),' SECONDS'
+        K=1
+        DO I=1,NELEM2
+           DO J=1,NDP
+              EIND(K) = IKLES((I-1)*NDP+J)
+              K = K + 1
+           ENDDO   
+        ENDDO    
+!       THE NUMBER OF COMMON POINT NEEDED BETWEEN 2 ELEMENTS TO MAKE AN
+!       EDGE
+!       NCOMMONNODES = 2 FOR TRIANGLE OR RECTANGLE
+!       NCOMMONNODES = 3 FOR TETRAHEDRE
+!       NCOMMONNODES = 4 FOR HEXAHEDRE
+        IF (NDP==3.OR.NDP==6) THEN 
+           NCOMMONNODES = 2 ! FOR TRIANGLE OR RECTANGLE
+        ELSE
+           WRITE(LU,*)'SCOTCH: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
+           CALL PARTEL_PLANTE2(-1)
+           STOP
+        ENDIF 
+
+!
+!       mETIS_MESHTODUAL USES POINTER OF POINTER (PTXADJ, PTADJNCY) SO IN ORDER TO USE THAT
+!       IN FORTRAN WE USE THE ISO_BINDING MODULE
+!        
+        ALLOCATE(PTXADJ(1))
+        ALLOCATE(PTADJNCY(1))
+!
+!       BUILD THE DUAL GRAPH BY CALLING THE METIS SUBROUTINE
+!        
+        NUMFLAG = 1
+        CALL METIS_MESHTODUAL
+     &       (NELEM2, NPOIN2, EPTR, EIND, NCOMMONNODES, NUMFLAG,
+     &        PTXADJ, PTADJNCY)
+
+!
+!       TRANSFORM THE C POINTER OF POINTER BACK TO A FORTRAN ARRAY
+!        
+        ALLOCATE(RECVBUF(1))
+        RECVBUF(1) = NELEM2+1
+        CALL C_F_POINTER(PTXADJ(1),XADJ2,RECVBUF)
+!        
+        RECVBUF(1) = XADJ2(NELEM2+1)-1
+        CALL C_F_POINTER(PTADJNCY(1),ADJNCY2,RECVBUF)
+        DEALLOCATE(RECVBUF)
+!
+!       INITIALIZE THE GRAPH AND THE STRATEGY USED BY SCOTCH FOR THE
+!       PARTITIONING WE USE THE DEFAULT STRATEGY
+!        
+        CALL SCOTCHFSTRATINIT(SCOTCHSTRAT, ERR)
+        IF (ERR.NE.0) THEN
+          WRITE(LU,*) 'SCOTCH ERROR: CANNOT INITIALIZE STRAT'
+          CALL PARTEL_PLANTE2(-1)
+        ENDIF
+!
+        CALL sCOTCHfGRAPHiNIT(SCOTCHGRAPH, ERR)
+        IF (ERR.NE.0) THEN
+          WRITE(LU,*) 'SCOTCH ERROR: CANNOT INITIALIZE GRAPH'
+          CALL PARTEL_PLANTE2(-1)
+        ENDIF
+!
+        CALL SCOTCHFGRAPHBUILD ( SCOTCHGRAPH,         ! GRAFDAT
+     &                           NUMFLAG,             ! BASEVAL
+     &                           NELEM2,              ! VERTNBR
+     &                           XADJ2(1:NELEM2),     ! VERTTAB
+     &                           XADJ2(2:NELEM2+1),   ! VENDTAB 
+     &                           XADJ2(1:NELEM2),     ! VELOTAB, VERTEX WEIGHTS (nULL)
+     &                           XADJ2(1:NELEM2),     ! VLBLTAB, VERTEX LABELS (nULL)
+     &                           XADJ2(NELEM2+1)-1,   ! EDGENBR 
+     &                           ADJNCY2,             ! EDGETAB 
+     &                           ADJNCY2,             ! EDLOTAB (nULL)
+     &                           ERR )
+!
+        IF (ERR.NE.0) THEN
+          WRITE(LU,*) 'SCOTCH ERROR: CANNOT BUILD GRAPH'
+          CALL PARTEL_PLANTE2(-1)
+        ENDIF
+!
+        CALL SCOTCHFGRAPHCHECK(SCOTCHGRAPH,ERR)
+        IF (ERR.NE.0) THEN
+          WRITE(LU,*) 'SCOTCH ERROR: GRAPH NOT CONSISTANT'
+          CALL PARTEL_PLANTE2(-1)
+        ENDIF
+!
+        ! RUN PARTITIONING
+        WRITE(LU,*) ' THE MESH PARTITIONING STEP SCOTCH STARTS'
+        CALL SCOTCHFGRAPHPART ( SCOTCHGRAPH, 
+     &                          NPARTS, 
+     &                          SCOTCHSTRAT,
+     &                          EPART, 
+     &                          ERR )
+!
+        IF (ERR.NE.0) THEN
+          WRITE(LU,*) 'SCOTCH ERROR: CANNOT PARTITION GRAPH'
+          CALL PARTEL_PLANTE2(-1)
+        END IF
+        WRITE(LU,*) ' THE MESH PARTITIONING STEP HAS FINISHED'
+        IF (TIMECOUNT) THEN
+          CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
+          TFINP = TEMPS
+          WRITE(LU,*) ' RUNTIME OF SCOTCH ',
+     &              (1.0*(TFINP-TDEBP))/(1.0*PARSEC),' SECONDS'
+        ENDIF
+!!!! CHANGING EPART NUMBERING TO 1-NPART
+        EPART = EPART + 1
+
+        CALL SCOTCHFGRAPHEXIT (SCOTCHGRAPH)
+        CALL SCOTCHFSTRATEXIT (SCOTCHSTRAT)
+
+!
+!        THOSE DEALLOCATION CAN GENERATE ERROR WITH SOME COMPILER
+!        DEALLOCATE(XADJ2)
+!        DEALLOCATE(ADJNCY2)
+        DEALLOCATE(PTXADJ)
+        DEALLOCATE(PTADJNCY)
+        DEALLOCATE(EIND)
+        DEALLOCATE(EPTR)
+#else
+        WRITE(LU,*) "TRYING TO USE SCOTCH TO PARTIONNE WHEN SCOTCH",
+     &              " IS NOT INSTALLED"
+        CALL PARTEL_PLANTE2(-1)
+#endif        
       ENDIF
-!
-!     DEALLOCATING TEMPORARY ARRAYS FOR METIS
-!
-!     EPART IS AN ARRAY
-      EPART = EPART+1
-      DEALLOCATE(EPTR)
-      DEALLOCATE(EIND)
 !      
 !======================================================================
 ! STEP 3 : ALLOCATE THE GLOBAL  ARRAYS NOT DEPENDING OF THE PARTITION
@@ -1212,7 +1295,8 @@ C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
 !        FILLING IFAPAR
 !
          NHALO(I)=0
-         DO J=1,NBRE_EF_I  ! ON PARCOURT JUSTE LES ELEMENTS FINIS INTERFACES POUR                             ! DETERMINER DES HALO
+         DO J=1,NBRE_EF_I  ! ON PARCOURT JUSTE LES ELEMENTS FINIS INTERFACES POUR   
+                           ! DETERMINER DES HALO
             EF=EF_I(J)
             HALO=.FALSE.
             IFALOC(:)=IFABOR(EF,:)
@@ -1293,16 +1377,9 @@ C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
 ! NBOR_P CANNOT BE USED, IT IS NOT FULLY FILLED WITH DATA
 !
            ISO = 0
-!     MODIF JMH ON 10/03/2003 : CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
+!     CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
 !     SUB-DOMAIN
            IF (EPART(NELBOR(K)).NE.I) THEN
-!     THIS WAS A TEST : IF NEXT BOUNDARY POINT NOT IN THE SUBDOMAIN
-!     BUT IT CAN BE IN WHEREAS THE SEGMENT IS NOT.
-!     IF ( KNOGL(NBOR(M)) == 0 ) THEN
-!                  WRITE(LU,*) 
-!     &                 'GLOBAL BOUNDARY LEAVES @NODE (#G,#L): ',
-!     &                 NBOR(K), KNOGL(NBOR(K),I),
-!     &                 ' --> (#G) ', NBOR(M)
 !     
                   ISEG = NBOR(M)
                   IF(SERAFIND) THEN
@@ -1317,7 +1394,7 @@ C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
 !     
             M = KP1BOR(K,2)
 !     
-!     MODIF JMH ON 10/03/2003 : SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
+!     SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
             IF (EPART(NELBOR(M)).NE.I) THEN
                ISEG = -NBOR(M)
                IF(SERAFIND) THEN
@@ -1338,8 +1415,6 @@ C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
                WRITE(LU,*) 'ISOLATED BOUNDARY POINT', 
      &              NBOR(K), KNOGL(NBOR(K),I)
             ENDIF
-!     
-!            NBOR_P(J) = IRAND_P(KNOGL(NBOR(K)))
 !     
 !     WRITE A LINE OF THE FIRST (CLASSICAL) PART OF THE BOUNDARY FILE
 ! CONCERNING THE NODE WHICH HAS BEEN RESEARCHED
@@ -1563,14 +1638,14 @@ C$$$      WRITE (LU,'(/,'' AS COORDINATES FOR VISUALISATION TAKEN: '')')
 !
 ! TIME STAMP (SECONDS) 
 !
-CD
-CD   -------------------------------------------------------------------
-CD   MODIFICATION TO PUT ALL THE RECORDINGS IN PARALLEL 
-CD   GEO FILE 08/06/2011
-CD   -------------------------------------------------------------------
-CD     FIRST STEP : CLOSE/REOPEN/REWIND THE FILE AND READ ALL THE RECORDINGS UNTIL
-CD     THOSE CONCERNING THE TIME-DEPENDENT  VARIABLES
-CD
+!!
+!!   -------------------------------------------------------------------
+!!   MODIFICATION TO PUT ALL THE RECORDINGS IN PARALLEL 
+!!   GEO FILE 08/06/2011
+!!   -------------------------------------------------------------------
+!!     FIRST STEP : CLOSE/REOPEN/REWIND THE FILE AND READ ALL THE RECORDINGS UNTIL
+!!     THOSE CONCERNING THE TIME-DEPENDENT  VARIABLES
+!!
         CLOSE(NINP)
         OPEN(NINP,FILE=NAMEINP,STATUS='OLD',FORM='UNFORMATTED')
         REWIND(NINP)
@@ -1641,81 +1716,6 @@ CD   -------------------------------------------------------------------
 CD   END OF THE MODIFICATION TO PUT ALL THE
 CD   RECORDINGS IN PARALLEL GEO FILE 08/06/2011
 CD   -------------------------------------------------------------------
-!
-! CD I HAVE COMMENTED THIS ... AVOIDING MULTIPLES FILES MAKING BUG ON SGI
-!
-!======================================================================
-! WRITING EPART AND NPART 
-!
-C$$$      CHCH='00000'
-C$$$      IF (NPARTS<10) THEN
-C$$$        WRITE (CHCH(5:5),'(I1)') NPARTS
-C$$$        NAMEEPART=NAMEINP(1:I_LENINP) // '.EPART.' // CHCH(5:5)
-C$$$        NAMENPART=NAMEINP(1:I_LENINP) // '.NPART.' // CHCH(5:5)
-C$$$      ELSEIF (NPARTS<100) THEN
-C$$$        WRITE (CHCH(4:5),'(I2)') NPARTS
-C$$$        NAMEEPART=NAMEINP(1:I_LENINP) // '.EPART.' // CHCH(4:5)
-C$$$        NAMENPART=NAMEINP(1:I_LENINP) // '.NPART.' // CHCH(4:5)
-C$$$      ELSEIF (NPARTS<1000) THEN
-C$$$        WRITE (CHCH(3:5),'(I3)') NPARTS
-C$$$        NAMEEPART=NAMEINP(1:I_LENINP) // '.EPART.' // CHCH(3:5)
-C$$$        NAMENPART=NAMEINP(1:I_LENINP) // '.NPART.' // CHCH(3:5)
-C$$$      ELSEIF (NPARTS<10000) THEN
-C$$$        WRITE (CHCH(2:5),'(I4)') NPARTS
-C$$$        NAMEEPART=NAMEINP(1:I_LENINP) // '.EPART.' // CHCH(2:5)
-C$$$        NAMENPART=NAMEINP(1:I_LENINP) // '.NPART.' // CHCH(2:5)
-C$$$      ELSE 
-C$$$        WRITE (CHCH(1:5),'(I5)') NPARTS
-C$$$        NAMEEPART=NAMEINP(1:I_LENINP) // '.EPART.' // CHCH(1:5)
-C$$$        NAMENPART=NAMEINP(1:I_LENINP) // '.NPART.' // CHCH(1:5)
-C$$$      ENDIF
-C$$$!
-C$$$      WRITE(LU,*) ' '
-C$$$      WRITE(LU,*) '------------------'
-C$$$      WRITE(LU,*) ' PARTITION FILES  '
-C$$$      WRITE(LU,*) '------------------'
-C$$$      WRITE(LU,*) ' '
-C$$$!
-C$$$      OPEN(NEPART,FILE=NAMEEPART,STATUS='UNKNOWN',FORM='FORMATTED')
-C$$$      REWIND NEPART
-C$$$      WRITE(LU,*) 'ELEMENT PARTITION FILE: ', NAMEEPART
-C$$$!
-C$$$      OPEN(NNPART,FILE=NAMENPART,STATUS='UNKNOWN',FORM='FORMATTED')
-C$$$      REWIND NNPART
-C$$$      WRITE(LU,*) 'NODE PARTITION FILE: ', NAMENPART
-C$$$!
-C$$$! OUTPUT ABSOLUTELY THE SAME AS FROM PARTDNMESH (A C-PROGRAM)
-C$$$! THAT'S WHY 1 SUBSTRACTED AND THE FORMATS
-C$$$!
-C$$$      FMT1 = '(I1)'
-C$$$      FMT2 = '(I2)'
-C$$$      FMT3 = '(I3)'
-C$$$!
-C$$$      DO J=1,NELEM2
-C$$$         K = EPART(J) - 1
-C$$$         IF (K<10) THEN
-C$$$           WRITE (NEPART,FMT=FMT1) K
-C$$$         ELSEIF (K<100) THEN
-C$$$           WRITE (NEPART,FMT=FMT2) K
-C$$$         ELSE 
-C$$$           WRITE (NEPART,FMT=FMT3) K
-C$$$         ENDIF
-C$$$      END DO
-C$$$      CLOSE(NEPART)
-C$$$!
-C$$$      DO J=1,NPOIN2
-C$$$         K = NPART(J) - 1
-C$$$         IF (K<10) THEN
-C$$$           WRITE (NNPART,FMT=FMT1) K
-C$$$         ELSEIF (K<100) THEN
-C$$$           WRITE (NNPART,FMT=FMT2) K
-C$$$         ELSE
-C$$$           WRITE (NNPART,FMT=FMT3) K
-C$$$         ENDIF
-C$$$      END DO
-C$$$      CLOSE(NNPART)
-!
-!
 ! //// JAJ: LA FINITA COMMEDIA FOR PARALLEL CHARACTERISTICS, BYE! 
 !----------------------------------------------------------------------
 ! !JAJ #### DEAL WITH SECTIONS 
@@ -1910,7 +1910,7 @@ C$$$      CLOSE(NNPART)
              IF (IM(1)==IN(1)) THEN  
                CHAIN(ISEC)%LISTE(ISEG,3)=IM(1) 
              ELSE ! THEY BELONG TO DIFFERENT SUBDOMAINS? HOW COME?
-               WRITE(LU,*) 'IMPOSSIBLE CASE (1) BY SECTIONS???'
+               WRITE(LU,*) 'IMPOSSIBLE CASE (1) BY SECTIONS'
                CALL PARTEL_PLANTE2(-1)
                STOP
              ENDIF 
@@ -1922,7 +1922,7 @@ C$$$      CLOSE(NNPART)
               IF ( KNOGL(CHAIN(ISEC)%LISTE(ISEG,2),IM(1))>0 ) THEN  
                 CHAIN(ISEC)%LISTE(ISEG,3) = IM(1) 
               ELSE 
-                WRITE(LU,*) 'IMPOSSIBLE CASE (2) BY SECTIONS???'
+                WRITE(LU,*) 'IMPOSSIBLE CASE (2) BY SECTIONS'
                 CALL PARTEL_PLANTE2(-1)
                 STOP
               ENDIF 
@@ -1931,7 +1931,7 @@ C$$$      CLOSE(NNPART)
               IF ( KNOGL(CHAIN(ISEC)%LISTE(ISEG,1),IN(1))>0 ) THEN  
                 CHAIN(ISEC)%LISTE(ISEG,3) = IN(1) 
               ELSE 
-                WRITE(LU,*) 'IMPOSSIBLE CASE (3) BY SECTIONS???'
+                WRITE(LU,*) 'IMPOSSIBLE CASE (3) BY SECTIONS'
                 CALL PARTEL_PLANTE2(-1)
                 STOP
               ENDIF 
@@ -1972,7 +1972,7 @@ C$$$      CLOSE(NNPART)
               IF (.NOT.FOUND) THEN 
                 WRITE(LU,*) 'BY SECTION WITH NODES: ',
      &            CHAIN(ISEC)%LISTE(ISEG,1),CHAIN(ISEC)%LISTE(ISEG,2)
-                WRITE(LU,*) 'IMPOSSIBLE CASE (4) BY SECTIONS???'
+                WRITE(LU,*) 'IMPOSSIBLE CASE (4) BY SECTIONS'
                 CALL PARTEL_PLANTE2(-1)
                 STOP
               ENDIF 
@@ -2223,9 +2223,9 @@ C                       ************************
                         SUBROUTINE PARTEL_FRONT2
 C                       ************************
 C
-     *(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,LIHBOR,LIUBOR,
-     * X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,NUMSOL,
-     * NPTFRMAX)
+     &(LIHBOR,LIUBOR,
+     & X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,NUMSOL,
+     & NPTFRMAX)
 C
 C***********************************************************************
 C BIEF VERSION 5.5           04/05/04    J-M HERVOUET  01 30 87 80 18
@@ -2273,26 +2273,13 @@ C
 C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 C
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,KLOG,NPTFRMAX
-      INTEGER, INTENT(OUT) :: NFRLIQ,NFRSOL
-C                                    *=MAXFRO (300 DANS TELEMAC-2D)
-      INTEGER, INTENT(OUT) :: DEBLIQ(*),FINLIQ(*),DEBSOL(*),FINSOL(*)
-CCCCCCMOULINEC BEGIN
       INTEGER , INTENT(IN) :: LIHBOR(NPTFRMAX),LIUBOR(NPTFRMAX)
-C      INTEGER , INTENT(IN) :: LIHBOR(NPTFR),LIUBOR(NPTFR)
-CCCCCCMOULINEC END
       REAL, INTENT(IN) :: X(NPOIN) , Y(NPOIN)
-CCCCCCMOULINEC BEGIN
       INTEGER, INTENT(IN) :: NBOR(2*NPTFRMAX),KP1BOR(NPTFR)
-C      INTEGER, INTENT(IN) :: NBOR(NPTFR),KP1BOR(NPTFR)
-CCCCCCMOULINEC END
       INTEGER, INTENT(OUT) :: DEJAVU(NPTFR)
       LOGICAL, INTENT(IN) :: LISTIN
-CCCCCCMOULINEC BEGIN
       INTEGER, INTENT(OUT) :: NUMLIQ(NPTFRMAX)
       INTEGER, INTENT(OUT) :: NUMSOL(NPTFRMAX)
-C      INTEGER, INTENT(OUT) :: NUMLIQ(NPTFR)
-C      INTEGER, INTENT(OUT) :: NUMSOL(NPTFR)
-CCCCCCMOULINEC END
 C
 C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 C 
@@ -2301,6 +2288,10 @@ C
       LOGICAL SOLF,LIQF,SOLD,LIQD
 C
       REAL MINNS,MAXNS,EPS,YMIN,NS
+C
+      INTEGER :: NFRLIQ,NFRSOL
+      INTEGER, ALLOCATABLE :: DEBLIQ(:),FINLIQ(:),DEBSOL(:),FINSOL(:)
+      INTEGER :: ERR
 C
       INTRINSIC ABS
 C
@@ -2313,8 +2304,6 @@ C  NILE   : NOMBRE D'ILES
 C
       DO 10 K=1,NPTFR
         DEJAVU(K) = 0
-        NUMLIQ(K) = 0
-        NUMSOL(K) = 0
 10    CONTINUE
 C
       NILE = 0
@@ -2367,6 +2356,141 @@ C
 C  NUMEROTATION ET REPERAGE DES FRONTIERES DU CONTOUR COMMENCANT
 C  AU POINT IDEP.
 C
+      K = IDEP
+C
+C NATURE DU PREMIER SEGMENT
+C
+C     LOI DE DOMINANCE DU SOLIDE SUR LE LIQUIDE
+      IF(LIHBOR(K).EQ.KLOG.OR.LIHBOR(KP1BOR(K)).EQ.KLOG) THEN
+C       LE PREMIER SEGMENT EST SOLIDE
+        NFRSOL = NFRSOL + 1
+      ELSE
+C       LE PREMIER SEGMENT EST LIQUIDE
+        NFRLIQ = NFRLIQ + 1
+      ENDIF
+C
+      DEJAVU(K) = 1
+      KPREV = K
+      K = KP1BOR(K)
+C
+50    CONTINUE
+C
+C RECHERCHE DES POINTS DE TRANSITION A PARTIR DU POINT SUIVANT IDEB
+C
+C ON CHERCHE AUSSI LES CAS DE POINTS ISOLES POUR DETECTER LES ERREURS
+C DANS LES DONNEES.
+C
+      L1 = LIHBOR(KPREV)
+      L2 = LIHBOR(K)
+      L3 = LIHBOR(KP1BOR(K))
+C
+      IF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
+C     TRANSITION SOLIDE-LIQUIDE AU POINT K
+        NFRLIQ = NFRLIQ + 1
+      ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
+C     TRANSITION LIQUIDE-SOLIDE AU POINT K
+        NFRSOL = NFRSOL + 1
+      ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
+C     RECHERCHE DES TRANSITIONS LIQUIDE-LIQUIDE AU POINT K
+        IF(L2.NE.L3.OR.LIUBOR(K).NE.LIUBOR(KP1BOR(K))) THEN
+          NFRLIQ = NFRLIQ + 1
+        ENDIF
+      ELSEIF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
+C     ERREUR DANS LES DONNEES
+        IF(LNG.EQ.1) WRITE(LU,102) K
+        IF(LNG.EQ.2) WRITE(LU,103) K
+        CALL PARTEL_PLANTE2(-1)
+        STOP
+      ELSEIF(L1.NE.KLOG.AND.L2.EQ.KLOG.AND.L3.NE.KLOG) THEN
+C     ERREUR DANS LES DONNEES
+        IF(LNG.EQ.1) WRITE(LU,104) K
+        IF(LNG.EQ.2) WRITE(LU,105) K
+        CALL PARTEL_PLANTE2(-1)
+        STOP
+      ENDIF
+C
+      DEJAVU(K) = 1
+      KPREV = K
+      K = KP1BOR(K)
+      IF(K.NE.IDEP) GO TO 50
+C
+C-----------------------------------------------------------------------
+C
+C  ON REGARDE S'IL RESTE DES CONTOURS :
+C
+      DO 60 K = 1 , NPTFR
+        IF(DEJAVU(K).EQ.0) THEN
+          IDEP = K
+          NILE = NILE + 1
+          GO TO 20
+        ENDIF
+60    CONTINUE
+C
+C-----------------------------------------------------------------------
+C
+      ALLOCATE(DEBSOL(NFRSOL),STAT=ERR)
+      IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'DEBSOL')
+      DEBSOL(:)=0
+      ALLOCATE(FINSOL(NFRSOL),STAT=ERR)
+      IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'FINSOL')
+      FINSOL(:)=0
+      ALLOCATE(DEBLIQ(NFRLIQ),STAT=ERR)
+      IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'DEBLIQ')
+      DEBLIQ(:)=0
+      ALLOCATE(FINLIQ(NFRLIQ),STAT=ERR)
+      IF(ERR.NE.0) CALL PARTEL_ALLOER (LU, 'FINLIQ')
+      FINLIQ(:)=0
+C
+      NILE = 0
+      IDEP = 1
+      NFRLIQ = 0
+      NFRSOL = 0
+C
+C-----------------------------------------------------------------------
+C
+C  ON REVIENDRA A L'ETIQUETTE 201 S'IL Y A AU MOINS UNE ILE
+C
+201   CONTINUE
+C
+C  RECHERCHE DU POINT LE PLUS SUD-OUEST (IL PEUT Y EN AVOIR PLUSIEURS)
+C
+      MINNS = X(NBOR(IDEP)) + Y(NBOR(IDEP))
+      MAXNS = MINNS
+      YMIN  = Y(NBOR(IDEP))
+C
+      DO 301 K = 1 , NPTFR
+      IF(DEJAVU(K).EQ.0) THEN
+        NS = X(NBOR(K)) + Y(NBOR(K))
+        IF(NS.LT.MINNS) THEN
+         IDEP = K
+         MINNS = NS
+         YMIN = Y(NBOR(K))
+        ENDIF
+        IF(NS.GT.MAXNS) MAXNS = NS
+      ENDIF
+301   CONTINUE
+C
+      EPS = (MAXNS-MINNS) * 1.D-4
+C
+C  CHOIX DU POINT LE PLUS SUD PARMI LES CANDIDATS SUD-OUEST
+C
+      DO 401 K = 1 , NPTFR
+      IF(DEJAVU(K).EQ.0) THEN
+        NS = X(NBOR(K)) + Y(NBOR(K))
+        IF(ABS(MINNS-NS).LT.EPS) THEN
+          IF(Y(NBOR(K)).LT.YMIN) THEN
+           IDEP = K
+           YMIN = Y(NBOR(K))
+          ENDIF
+        ENDIF
+      ENDIF
+401   CONTINUE
+C
+C-----------------------------------------------------------------------
+C
+C  NUMEROTATION ET REPERAGE DES FRONTIERES DU CONTOUR COMMENCANT
+C  AU POINT IDEP.
+C
 C  SOLD = .TRUE. : LA FRONTIERE AU DEPART DE IDEP EST SOLIDE
 C  LIQD = .TRUE. : LA FRONTIERE AU DEPART DE IDEP EST LIQUIDE
 C  SOLF = .TRUE. : LA FRONTIERE AU RETOUR A IDEP EST SOLIDE
@@ -2402,7 +2526,7 @@ C
       KPREV = K
       K = KP1BOR(K)
 C
-50    CONTINUE
+501   CONTINUE
 C
 C RECHERCHE DES POINTS DE TRANSITION A PARTIR DU POINT SUIVANT IDEB
 C
@@ -2451,7 +2575,7 @@ C
       DEJAVU(K) = 1
       KPREV = K
       K = KP1BOR(K)
-      IF(K.NE.IDEP) GO TO 50
+      IF(K.NE.IDEP) GO TO 501
 C
 C  CAS D'UN CHANGEMENT DE FRONTIERE AU POINT DE DEPART IDEP
 C
@@ -2503,18 +2627,20 @@ C-----------------------------------------------------------------------
 C
 C  ON REGARDE S'IL RESTE DES CONTOURS :
 C
-      DO 60 K = 1 , NPTFR
+      DO 601 K = 1 , NPTFR
         IF(DEJAVU(K).EQ.0) THEN
           IDEP = K
           NILE = NILE + 1
-          GO TO 20
+          GO TO 201
         ENDIF
-60    CONTINUE
+601   CONTINUE
+C
 C
 C-----------------------------------------------------------------------
 C
       DO 79 K=1,NPTFR
-        NUMLIQ(K)=0
+        NUMLIQ(K) = 0
+        NUMSOL(K) = 0
 79    CONTINUE
 C
 C  IMPRESSION DES RESULTATS ET CALCUL DE NUMLIQ
@@ -2581,37 +2707,42 @@ C
 110     CONTINUE
       ENDIF
 C
+      DEALLOCATE(DEBSOL)
+      DEALLOCATE(FINSOL)
+      DEALLOCATE(DEBLIQ)
+      DEALLOCATE(FINLIQ)
+C
 C-----------------------------------------------------------------------
 C
 C  FORMATS
 C
-69    FORMAT(/,1X,'IL Y A ',1I3,' ILE(S) DANS LE DOMAINE')
-169   FORMAT(/,1X,'THERE IS ',1I3,' ISLAND(S) IN THE DOMAIN')
-70    FORMAT(/,1X,'IL Y A ',1I3,' FRONTIERE(S) LIQUIDE(S) :')
-170   FORMAT(/,1X,'THERE IS ',1I3,' LIQUID BOUNDARIES:')
-100   FORMAT(/,1X,'IL Y A ',1I3,' FRONTIERE(S) SOLIDE(S) :')
-101   FORMAT(/,1X,'THERE IS ',1I3,' SOLID BOUNDARIES:')
-102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I5,
+69    FORMAT(/,1X,'IL Y A ',1I9,' ILE(S) DANS LE DOMAINE')
+169   FORMAT(/,1X,'THERE IS ',1I9,' ISLAND(S) IN THE DOMAIN')
+70    FORMAT(/,1X,'IL Y A ',1I9,' FRONTIERE(S) LIQUIDE(S) :')
+170   FORMAT(/,1X,'THERE IS ',1I9,' LIQUID BOUNDARIES:')
+100   FORMAT(/,1X,'IL Y A ',1I9,' FRONTIERE(S) SOLIDE(S) :')
+101   FORMAT(/,1X,'THERE IS ',1I9,' SOLID BOUNDARIES:')
+102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I9,
      *       /,1X,'         POINT LIQUIDE ENTRE DEUX POINTS SOLIDES')
-103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
+103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I9,
      *       /,1X,'         LIQUID POINT BETWEEN TWO SOLID POINTS')
-104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I5,
+104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I9,
      *       /,1X,'         POINT SOLIDE ENTRE DEUX POINTS LIQUIDES')
-105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
+105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I9,
      *       /,1X,'         SOLID POINT BETWEEN TWO LIQUID POINTS')
-90    FORMAT(/,1X,'FRONTIERE ',1I3,' : ',/,1X,
-     *            ' DEBUT AU POINT DE BORD ',1I8,
-     *            ' , DE NUMERO GLOBAL ',1I8,/,1X,
+90    FORMAT(/,1X,'FRONTIERE ',1I9,' : ',/,1X,
+     *            ' DEBUT AU POINT DE BORD ',1I9,
+     *            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      *            ' ET DE COORDONNEES : ',G16.7,3X,G16.7,
-     *       /,1X,' FIN AU POINT DE BORD ',1I8,
-     *            ' , DE NUMERO GLOBAL ',1I8,/,1X,
+     *       /,1X,' FIN AU POINT DE BORD ',1I9,
+     *            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      *            ' ET DE COORDONNEES : ',G16.7,3X,G16.7)
-190   FORMAT(/,1X,'BOUNDARY ',1I3,' : ',/,1X,
-     *            ' BEGINS AT BOUNDARY POINT: ',1I8,
-     *            ' , WITH GLOBAL NUMBER: ',1I8,/,1X,
+190   FORMAT(/,1X,'BOUNDARY ',1I9,' : ',/,1X,
+     *            ' BEGINS AT BOUNDARY POINT: ',1I9,
+     *            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,
      *            ' AND COORDINATES: ',G16.7,3X,G16.7,
-     *       /,1X,' ENDS AT BOUNDARY POINT: ',1I8,
-     *            ' , WITH GLOBAL NUMBER: ',1I8,/,1X,
+     *       /,1X,' ENDS AT BOUNDARY POINT: ',1I9,
+     *            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,
      *            ' AND COORDINATES: ',G16.7,3X,G16.7)
 C
 C-----------------------------------------------------------------------
@@ -2620,15 +2751,15 @@ C
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
           WRITE(LU,*) '         AUGMENTER MAXFRO DANS LE CODE APPELANT' 
-          WRITE(LU,*) '         A LA VALEUR ',MAX(NILE,NFRSOL,NFRLIQ)             
+          WRITE(LU,*) '         A LA VALEUR ',MAX(NILE,NFRSOL,NFRLIQ)
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
           WRITE(LU,*) '        INCREASE MAXFRO IN THE CALLING PROGRAM' 
-          WRITE(LU,*) '        UP TO THE VALUE ',MAX(NILE,NFRSOL,NFRLIQ)             
+          WRITE(LU,*) '        UP TO THE VALUE ',MAX(NILE,NFRSOL,NFRLIQ)
         ENDIF
-        CALL PARTEL_PLANTE2(-1)
-        STOP
+!!! CM        CALL PARTEL_PLANTE2(-1)
+!!! CM        STOP
       ENDIF
 C
 C-----------------------------------------------------------------------
@@ -2676,9 +2807,9 @@ C
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 C
-      INTEGER IR1,IR2,IR3,IR4,SIZIKL
+      INTEGER SIZIKL
 C
-      INTEGER NELEM,NELMAX,IELM,IDIMAT,NPOIN,I,J,ERR,NDP
+      INTEGER NELEM,NELMAX,IELM,IDIMAT,NPOIN,I,ERR,NDP
       INTEGER NFACE,KEL,I1,I2,IMAX,IFACE,IELEM,M1,M2,IV,IELEM2,IFACE2
       INTEGER IFABOR(NELMAX,*),IKLE(SIZIKL,*),NVOIS(NPOIN),IADR(NPOIN)
 C
@@ -3137,10 +3268,10 @@ C
       INTEGER :: NINP=10,NLOG=11,NINP2=12,NLOG2=13
       INTEGER :: NPARTS,I_S,I_SP,I,I_LEN,I_LENINP,IERR,J,K,COMPT,
      &           N,NUMTET,NUMTRI,NUMTRIG,I_LENLOG,L,NI,NF,NT,IBID,IDD,
-     &           COMPT1,COMPT2,COMPT3,NBTRIIDD,IBID1,M,NI1,NF1,COLOR1,
-     &           COLOR2,PR1,PR2,IDDBIS,IDDTERCE,NBTETJ,IDDNT,NIT,NFT,MT,
+     &           COMPT1,COMPT2,COMPT3,NBTRIIDD,M,COLOR1,
+     &           COLOR2,PR1,PR2,NBTETJ,IDDNT,NIT,NFT,MT,
      &           NUMTRIB,NUMTETB,IBIDC,NBRETOUCHE
-      LOGICAL :: IS,ISBIS,ISTERCE,LINTER
+      LOGICAL :: IS,LINTER
       CHARACTER(LEN=300) :: TEXTERROR  ! TEXTE MSG D'ERREUR
       CHARACTER(LEN=8)   :: STR8       ! TEXTE MSG D'ERREUR
       CHARACTER(LEN=300) :: STR26      ! TEXTE MSG D'ERREUR
@@ -3195,7 +3326,7 @@ C
                                                   ! PAR NOEUDS
       INTEGER, DIMENSION(:), ALLOCATABLE :: CONVTRI,CONVTET ! CONVERTISSEUR 
          ! NUMERO LOCAL TRIA/TETRA NUMERO GLOBAL; INVERSE DE TYPELEM(:,2)
-      INTEGER            ::  TDEB,TFIN,TEMPS,PARSEC  ! RUNTIME
+      INTEGER            ::  PARSEC  ! RUNTIME
       CHARACTER(LEN=11), EXTERNAL :: PARTEL_EXTENS ! PARTEL_EXTENSION DES NOMS FICHIER
       INTEGER, DIMENSION(:), ALLOCATABLE :: NPOINTSD, NELEMSD ! NBRE
                             ! DE POINTS ET D'ELEMENTS PAR SOUS-DOMAINE
@@ -3236,10 +3367,9 @@ C
       INTEGER, DIMENSION(:  ), ALLOCATABLE  :: TEMPO,GLOB_2_LOC
       INTEGER, DIMENSION(:,:), ALLOCATABLE  :: IKLES,IKLE,IFABOR
       INTEGER, DIMENSION(:,:), ALLOCATABLE  :: NULONE,IKLBOR
-      INTEGER                               :: N1,N2,N3,IKL,IFACE
+      INTEGER                               :: N1,N2,N3,IKL
       INTEGER                               :: NSOLS,NSOLS_OLD
-      INTEGER                               :: IFACEBIS,IELEMBIS
-      INTEGER                               :: IELEM,IPTFR,IELEB,IPOIN
+      INTEGER                               :: IELEM,IPTFR,IELEB
       LOGICAL, DIMENSION(:), ALLOCATABLE    :: FACE_CHECK
       INTEGER, PARAMETER                    :: NCOL = 256
       INTEGER, DIMENSION(NCOL  )            :: COLOR_PRIO
@@ -3650,7 +3780,7 @@ CD    *******************************
                    IF (NSOLS.GT.0.AND.NSOLS.LT.100) THEN
 
                       IF ( NSOLS > NCOL ) THEN
-                         WRITE(LU,*) 'COLOR ID POUR SURFACES EXTERNES ', 
+                         WRITE(LU,*) 'COLOR ID POUR SURFACES EXTERNES ',
      &                        ' TROP GRAND. LA LIMITE EST : ',NCOL
                       END IF
 
@@ -3658,7 +3788,7 @@ CD    *******************************
 
                       IF ( PRIO_NEW .EQ. 0 ) THEN
                          WRITE(LU,*) ' NUMERO DE FACE NON DECLARE',
-     &                        'DANS LE TABLEAU UTILISATEUR LOGFAMILY ',      
+     &                        'DANS LE TABLEAU UTILISATEUR LOGFAMILY ',
      &                        'VOIR LE FICHIER DES PARAMETRES '
                          CALL PARTEL_PLANTE2(1)
                       END IF
@@ -3704,7 +3834,7 @@ CD    *******************************
                             GLOB_2_LOC(IKL) = NPTFR        
                             IPTFR           = NPTFR
 
-                         END IF                                                        
+                         END IF
                          
                     ENDDO  ! LOOP OVER THE NODES OF THE ELEMENT
 
@@ -4170,6 +4300,7 @@ CD     COMPUTATION OF THE MAXIMUM NUMBER OF FINITE ELEMENTS ASSIGNED TO ONE SUBD
          NELEM_P(EPART(I))=NELEM_P(EPART(I))+1
       END DO
       MAX_NELEM_P=MAXVAL(NELEM_P)
+      WRITE(LU,*) 'NB MAX OF TETRAS PER SUBDOMAIN : ',MAX_NELEM_P
       NELEM_P(:)=0
 CD     ALLOCATION OF THE ELEGL ARRAY 
       ALLOCATE(ELEGL(MAX_NELEM_P,NPARTS),STAT=IERR)
@@ -4347,7 +4478,7 @@ C$$$      NODES4(:)=-1
 !                    WRITE(LU,*)'JE SAUTE LE TETRA ',NT,EPART(NT),
 !     &                          TETTRI2(NT),' NODES ',J
                     GOTO 21
-                  ENDIF		  
+                  ENDIF	
                 ENDDO
               ENDIF            ! FIN SI TETTRI
 !             LE TETRA NT EST POTENTIELLEMENT OUBLIE, ON LE TRAITE AU CAS OU
@@ -4651,7 +4782,7 @@ C OB F
               ENDIF 
             ENDDO  ! EN K
 !            WRITE(NLOG2,561,ERR=113)J,(VECTNB(K),K=1,NBSDOMVOIS-3)
-             NT = NBSDOMVOIS-3	     
+             NT = NBSDOMVOIS-3
              NI=NT/6
              NF=NT-6*NI+1
              WRITE(NLOG2,640,ERR=113)J,(VECTNB(K),K=1,5)
@@ -4730,12 +4861,12 @@ C OB F
   544 FORMAT(4I10)        ! DERNIERE LIGNE DE BLOC KNOLG
   545 FORMAT(5I10)        ! DERNIERE LIGNE DE BLOC KNOLG
 
-  641 FORMAT(I7)         ! DERNIERE LIGNE DE BLOC NACHB
-  642 FORMAT(2I7)        ! DERNIERE LIGNE DE BLOC NACHB
-  643 FORMAT(3I7)        ! DERNIERE LIGNE DE BLOC NACHB
-  644 FORMAT(4I7)        ! DERNIERE LIGNE DE BLOC NACHB
-  645 FORMAT(5I7)        ! DERNIERE LIGNE DE BLOC NACHB
-  640 FORMAT(6I7)        ! DERNIERE LIGNE DE BLOC NACHB
+  641 FORMAT(I9)         ! DERNIERE LIGNE DE BLOC NACHB
+  642 FORMAT(2I9)        ! DERNIERE LIGNE DE BLOC NACHB
+  643 FORMAT(3I9)        ! DERNIERE LIGNE DE BLOC NACHB
+  644 FORMAT(4I9)        ! DERNIERE LIGNE DE BLOC NACHB
+  645 FORMAT(5I9)        ! DERNIERE LIGNE DE BLOC NACHB
+  640 FORMAT(6I9)        ! DERNIERE LIGNE DE BLOC NACHB
 
 
   
@@ -4843,7 +4974,7 @@ C OB F
       GOTO 999
   147 TEXTERROR='! PROBLEM WHILE WRITING: '//NAMEINP2//' !'
       GOTO 999
-  148 TEXTERROR='! SEVERAL ELEMENTS MAY BE FORGOTTEN BY PARTITIONNING !' 
+  148 TEXTERROR='! SEVERAL ELEMENTS MAY BE FORGOTTEN BY PARTITIONNING !'
       GOTO 999
   149 TEXTERROR='! NO INPUT UNV FILE !' 
       GOTO 999
@@ -4898,7 +5029,7 @@ C OB F
 ! |    IKLBOR      |<-- | NUMERO LOCAL DES NOEUDS A PARTIR D'UN ELEMENT
 ! |                |    |  DE BORD
 ! |    IFABOR      | -->| TABLEAU DES VOISINS DES FACES.
-! |    NBOR        | -->| NUMERO GLOBAL D'UN NOEUD A PARTIR DU NÃÃÂÂÃÃÂÃÂÃÂÃÂÃÂÂ° LOCAL
+! |    NBOR        | -->| NUMERO GLOBAL D'UN NOEUD A PARTIR DU NUMERO LOCAL
 ! |    IKLE        | -->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT.
 ! |    NBTET       | -->| NOMBRE TOTAL D'ELEMENTS DANS LE MAILLAGE.
 ! |    NPOINT      | -->| NOMBRE TOTAL DE POINTS DU DOMAINE.
@@ -5098,12 +5229,7 @@ C$$$      INTEGER, DIMENSION(NPOIN)            :: NBOR_INV
       INTEGER :: I1, I2, I3 ! LES TROIS NOEUDS D'UN TRIANGLE   
       INTEGER :: M1, M2, M3 ! LA MEME CHOSE EN ORDONNE.
 
-      INTEGER :: I,J,K      ! CA SERT ...
-
-      !????
-      INTEGER :: IR1,IR2,IR3,IR4,IR5,IR6,COMPT
-      LOGICAL :: BORD
-
+      INTEGER :: I      ! CA SERT ...
 
 !   ~~~~~~~~~~~~~~~~~~~~~~~   
 !     DEFINITION DES QUATRE TRIANGLES DU TETRAEDRE : LA PREMIERE

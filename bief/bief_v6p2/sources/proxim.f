@@ -74,7 +74,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO 10 K=1,NP
+      IF(NP.GT.0) THEN
+      DO K=1,NP
         IP(K)=0
         DIST2=1.D10
         ALERT=0.D0
@@ -130,7 +131,7 @@
             WRITE(LU,*) 'SOURCE POINT ',K,' PUT ON POINT ',IP(K)
             WRITE(LU,*) 'LOCATED AT ',SQRT(DIST2),' METRES'
           ENDIF
-          IF(SQRT(DIST2).GT.1.D-6.AND.NCSIZE.GT.1) THEN
+          IF(SQRT(DIST2).GT.1.D-4.AND.NCSIZE.GT.1) THEN
             XX=X(IP(K))
             YY=Y(IP(K))
             ALERT=1.D0
@@ -158,7 +159,8 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-10    CONTINUE
+      ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

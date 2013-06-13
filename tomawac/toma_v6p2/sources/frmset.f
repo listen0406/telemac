@@ -59,7 +59,7 @@
 !.....LOCAL VARIABLES 
 !     """"""""""""""" 
       INTEGER IP, IPOIN, IP2, I 
-      INTEGER ICLM, J, IELEM, ICLM2, ICLM3, ILM 
+      INTEGER ICLM, J, IELEM,ILM 
       INTEGER M, ICST, ICST2, NCST, IP_S, ILP, L(2) 
       DOUBLE PRECISION AC,QUO,RAD1 
       INTEGER,ALLOCATABLE:: ILM_POIN(:,:), CLM(:), KACC(:) 
@@ -72,6 +72,7 @@
       DATA DEJA/.FALSE./
       
       SAVE
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
 ! 
       IF(.NOT.DEJA)THEN
@@ -86,11 +87,11 @@
          ALLOCATE(MINDIST(NPOIN2))
          DEJA=.TRUE.
       ENDIF
-
+!
 ! ILM_POIN array with the elements to which a point belongs 
 ! CLM(IP) array with the number of elements for each point 
 !  for IP belong to the elements  ILM_POIN(CLM(IP-1)+1:CLM(IP)) 
-      ICLM2=0 
+! 
       DO IPOIN =1, NPOIN2 
         ICLM=0 
         DO  IELEM=1,NELEM2 
@@ -209,8 +210,9 @@
 ! 
 ! CALCULATE THE RADIAL FUNCTION OF RPI 
 ! AND INVERSE MATRICES OF EACH SUB DOMAIN 
-        QUO = 1.03 
-        AC = 8. 
+!
+        QUO = 1.03D0 
+        AC = 8.D0 
         DO I=1,NPOIN2 
          CALL RPI_INVR(X, Y, NEIGB, NB_CLOSE, 
      &      RK(1,I), RX(1,I), RY(1,I), RXX(1,I), RYY(1,I), 

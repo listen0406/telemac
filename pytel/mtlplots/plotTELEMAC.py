@@ -24,6 +24,9 @@
          (re-interpolate) vectors on a regular mesh, given the roi
          (region-of-interest) and the extract (="[nx,ny]").
 """
+"""@history 08/03/2013 -- Juliette Parisi:
+         Plot1D from csv file
+"""
 """@brief
 """
 
@@ -46,15 +49,17 @@ if hide_default:
    mpl.use('Agg')
 import matplotlib.pyplot as plt
 # ~~> dependencies from within pytel/parsers
-from myplot1d import drawHistoryLines,drawPolylineLines
+from myplot1d import drawHistoryLines,drawPolylineLines,drawCSV
 from myplot2d import drawMesh2DElements,drawMeshLines, \
    drawLabeledTriContours,drawColouredTriMaps, \
    drawColouredTriVects
 # ~~> dependencies towards other pytel/modules
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) ) # clever you !
 from utils.files import getFileContent
+from parsers.parserCSV import get2VariablesCSV
 from parsers.parserSortie import getValueHistorySortie
-from parsers.parserSELAFIN import SELAFIN,getValueHistorySLF,parseSLF,crossLocateMeshSLF,xyLocateMeshSLF,getValuePolylineSLF,subsetVariablesSLF
+from parsers.parserSELAFIN import SELAFIN,getValueHistorySLF,parseSLF,getValuePolylineSLF,subsetVariablesSLF
+from samplers.meshes import crossMesh,xysLocateMesh
 from parsers.parserStrings import parseArrayPaires
 
 # _____                   __________________________________________
@@ -218,6 +223,15 @@ class Figure1D:
          # ~~> Deco
          # ~~> Draw data
          drawHistoryLines(plt,data,deco)
+         
+      elif 'csv' in type.lower():
+         # ~~> Load & Extract data
+         #data = getColumnCSV(what['file'],what['columns'][0])
+         var1,var2 = what['columns'].split(':')
+         data = get2VariablesCSV(what['file'],var1,var2)
+         # ~~> Deco
+         # ~~> Draw data
+         drawCSV(plt,data,deco)   
 
       elif 'SELAFIN' in type.upper():
          # ~~> Load data
@@ -226,8 +240,8 @@ class Figure1D:
          if what['type'] == 'history':
             # ~~> Extract data
             vars = subsetVariablesSLF(what["vars"],slf.VARNAMES)
-            support = xyLocateMeshSLF(what["extract"],slf.NELEM3,slf.IKLE,slf.MESHX,slf.MESHY)
-            data = getValueHistorySLF(slf.file,slf.tags,what['time'],support,slf.TITLE,slf.NVAR,slf.NPOIN3,vars)
+            support,tree,neighbours = xysLocateMesh(what["extract"],slf.IKLE,slf.MESHX,slf.MESHY)
+            data = getValueHistorySLF(slf.file,slf.tags,what['time'],(support[1],slf.IKLE[support[1]],support[2]),slf.TITLE,slf.NVAR,slf.NPOIN3,vars)
             # ~~> Deco
             if what.has_key('roi'):
                if what['roi'] != []: deco['roi'] = what['roi']
@@ -237,8 +251,8 @@ class Figure1D:
          elif what['type'] == 'v-section':
             # ~~> Extract data
             vars = subsetVariablesSLF(what["vars"],slf.VARNAMES)
-            support = crossLocateMeshSLF(what["extract"],slf.NELEM3,slf.IKLE,slf.MESHX,slf.MESHY)
-            data = getValuePolylineSLF(slf.file,slf.tags,what['time'],support,slf.TITLE,slf.NVAR,slf.NPOIN3,vars)
+            support,tree,neighbours = crossMesh(what["extract"],slf.IKLE,slf.MESHX,slf.MESHY)
+            data = getValuePolylineSLF(slf.file,slf.tags,what['time'],(support[0],slf.IKLE[support[1]],support[2]),slf.TITLE,slf.NVAR,slf.NPOIN3,vars)
             # ~~> Deco
             deco['roi'] = [ [np.min(slf.MESHX),np.min(slf.MESHY)], [np.max(slf.MESHX),np.max(slf.MESHY)] ]
             if what.has_key('roi'):
@@ -321,7 +335,8 @@ class Figure2D:
                         dy = (ymax-ymin)/what['extract'][0][1]
                         grid = np.meshgrid(np.arange(xmin, xmax+dx, dx),np.arange(ymin, ymax+dy, dy))
                         MESHX = np.concatenate(grid[0]); MESHY = np.concatenate(grid[1])
-                        le,ln,bn = xyLocateMeshSLF(np.dstack((MESHX,MESHY))[0],slf.NELEM3,slf.IKLE,slf.MESHX,slf.MESHY)
+                        support,tree,neighbours = xysLocateMesh(np.dstack((MESHX,MESHY))[0],slf.IKLE,slf.MESHX,slf.MESHY)
+                        le,ln,bn = support[1],slf.IKLE[support[1]],support[2]
                         VARSOR = [np.zeros(len(le),np.float32),np.zeros(len(le),np.float32)]
                         for xy in range(len(bn)):
                            if le[xy] >= 0:
@@ -353,7 +368,7 @@ class Figure2D:
 
 class Figure(Figure1D,Figure2D):
    plt = None; fig = None
-
+   
    def __init__(self,type,plot,display,figureName):
       self.typePlot = type
       self.figureName = figureName
@@ -365,16 +380,17 @@ class Figure(Figure1D,Figure2D):
       if self.typePlot == "plot1d":
          Figure1D.draw(self,type,what,(self.plt,self.fig))
       elif self.typePlot == "plot2d":
-         try:
-            import plt.tricontour
-            tricontour_loaded = True
-         except:
-            tricontour_loaded = False
-         if tricontour_loaded:
-            Figure2D.draw(self,type,what,(self.plt,self.fig))
-         else:
-            print '\ntricontour not available on your system'
-            print ' ... unable to plot 2D figures'
+         Figure2D.draw(self,type,what,(self.plt,self.fig))
+         #try:
+         #   import plt.tricontour
+         #   tricontour_loaded = True
+         #except:
+         #   tricontour_loaded = False
+         #if tricontour_loaded:
+         #   Figure2D.draw(self,type,what,(self.plt,self.fig))
+         #else:
+         #   print '\ntricontour not available on your system'
+         #   print ' ... unable to plot 2D figures'
       else:
          print '... do not know how to draw this type: ' + type
          sys.exit()
@@ -423,7 +439,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Debuging drawFigure1D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   if True:
+   if False:
    # ~~ sortie file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       draw = { 'title':'openTELEMAC','type':'sortie' }
       figure = Figure('plot1d',draw,True,'')
@@ -434,12 +450,12 @@ if __name__ == "__main__":
 
       figure.show()
 
-   if True:
+   if False:
    # ~~ SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      draw = { 'title':'openTELEMAC','type':'SELAFIN' }
+      draw = { 'title':'openTELEMAC','type':'SELAFIN','size':[[10,5]] }
       figure = Figure('plot1d',draw,True,'')
 
-      fileName = 'C:\\opentelemac\\validation\\telemac2d\\tel2d_v6p2\\011_bumpflu\\1\\wing95s\\r2d_bumpflu_v1p0.slf'
+      fileName = 'C:\\home\\opentelemac\\trunk\\telemac2d\\tel2d_v6p2\\validation\\011_bumpflu\\f2d_bumpflu.slf'
       figure.draw( draw['type'], { 'file':fileName, 'type': 'history',
          'extract': parseArrayPaires('[10;1][0;1]'),
          'time':parseArrayPaires("[0;-1]")[0],'vars': 'surface libre:time' })
@@ -448,12 +464,12 @@ if __name__ == "__main__":
 
    if True:
    # ~~ SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      draw = { 'title':'openTELEMAC','type':'SELAFIN' }
+      draw = { 'title':'openTELEMAC','type':'SELAFIN','size':[[10,5]] }
       figure = Figure('plot1d',draw,True,'')
 
-      fileName = 'C:\\opentelemac\\validation\\telemac2d\\tel2d_v6p2\\011_bumpflu\\1\\wing95s\\r2d_bumpflu_v1p0.slf'
+      fileName = 'C:\\home\\opentelemac\\trunk\\telemac2d\\tel2d_v6p2\\validation\\011_bumpflu\\f2d_bumpflu.slf'
       figure.draw( draw['type'], { 'file':fileName, 'type': 'v-section',
-         'extract': parseArrayPaires('[0.0;1.0][20;1.0]'),
+         'extract': parseArrayPaires('[0.0;1.0][20.0;1.0]'),
          'time':parseArrayPaires("[-1]")[0],'vars': 'surface libre:distance;fond:distance' })
 
       figure.show()
@@ -461,7 +477,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Debuging drawFigure2D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   if True:
+   if False:
    # ~~ SELAFIN file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       draw = { 'title':'openTELEMAC','type':'SELAFIN' }
       figure = Figure('plot2d',draw,True,'')
@@ -475,7 +491,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Debuging drawFigure2D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   if True:
+   if False:
    # ~~ SPECTRAL file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       draw = { 'title':'openTELEMAC','type':'WACLEO' }
       figure = Figure('plot2d',draw,True,'')

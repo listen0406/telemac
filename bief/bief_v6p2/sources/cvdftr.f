@@ -11,10 +11,10 @@
      & ISOUSI,LT,NIT,OPDTRA,OPTBAN,MSK,MASKEL,MASKPT,MBOR,
      & S,MASSOU,OPTSOU,SLVTRA,FLBOR,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
      & FLULIM,YAFLULIM,DIRFLU,RAIN,PLUIE,TRAIN,
-     & GIVEN_FLUX,FLUX_GIVEN)
+     & GIVEN_FLUX,FLUX_GIVEN,MAXADV)
 !
 !***********************************************************************
-! BIEF   V6P2                                   21/08/2010
+! BIEF   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    DIFFUSION, ADVECTION AND SOURCE TERMS FOR A TRACER.
@@ -108,6 +108,12 @@
 !+   Mass balance programmed in case of implicit source term.
 !+   Arguments GIVEN_FLUX and FLUX_GIVEN added.
 !
+!history  J-M HERVOUET (LNHE)
+!+        09/04/2013
+!+        V6P3
+!+   DIMGLO=MESH%GLOSEG%DIM1 used in call to CVTRVF_POS. Strangely 
+!+   avoids an "array temporary created" with Intel compiler.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBOR,BFBOR    |-->| COEFFICIENTS OF NEUMANN CONDITION
 !|                |   | VISC*DF/DN = AFBOR*F + BFBOR
@@ -163,6 +169,7 @@
 !| MASKPT         |-->| MASKING PER POINT.
 !| MASSOU         |-->| MASS OF TRACER ADDED BY SOURCE TERM
 !|                |   | SEE DIFSOU
+!| MAXADV         |-->| MAXIMUM NUMBER OF ITERATIONS OF ADVECTION SCHEMES
 !| MBOR           |-->| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
@@ -226,7 +233,7 @@
 !
       INTEGER, INTENT(IN)           :: ICONVF,ISOUSI,OPTSUP,OPDTRA,KENT
       INTEGER, INTENT(IN)           :: LT,NIT,OPTBAN,OPTSOU,KDIR,SOLSYS
-      INTEGER, INTENT(IN)           :: KDDL,OPTVF,DIRFLU
+      INTEGER, INTENT(IN)           :: KDDL,OPTVF,DIRFLU,MAXADV
       DOUBLE PRECISION, INTENT(IN)  :: TETAT,AGGLOT,TETAH,DT,TRAIN
       DOUBLE PRECISION, INTENT(INOUT)  :: MASSOU
       LOGICAL, INTENT(IN)           :: INFOGT,BILAN,CONV,YASMH,RAIN
@@ -242,18 +249,19 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TE1,TE2,TE3,W
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T10
       TYPE(BIEF_OBJ), INTENT(IN)    :: FSCEXP,DM1,ZCONV
-      TYPE(BIEF_OBJ), INTENT(IN)    :: S,LIMTRA,FLBOR,V2DPAR,UNSV2D
+      TYPE(BIEF_OBJ), INTENT(IN)    :: S,LIMTRA,V2DPAR,UNSV2D
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: VISC_S,VISC
       TYPE(BIEF_OBJ), INTENT(INOUT) :: AM1,AM2,MBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TB
       TYPE(BIEF_OBJ), INTENT(IN)    :: MASKTR,GIVEN_FLUX
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_MESH)               :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION C,CFLMAX
 !
-      INTEGER IELMF,IELMH,IELMS,IELMU,MSKNEU,I,N,IOPT
+      INTEGER IELMF,IELMH,IELMS,MSKNEU,I,N,IOPT,DIMGLO
 !
       LOGICAL MSQ,FV_SCHEME
 !
@@ -264,7 +272,7 @@
       IELMF = F%ELM
       IELMH = H%ELM
       IELMS = SM%ELM
-      IELMU = UCONV%ELM
+      DIMGLO=MESH%GLOSEG%DIM1
 !
 !-----------------------------------------------------------------------
 !
@@ -571,11 +579,11 @@
 !                                                       YAFLBOR
      &              LIMTRA%I,KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
-     &            MESH%GLOSEG%I(                 1:  MESH%GLOSEG%DIM1),
-     &            MESH%GLOSEG%I(MESH%GLOSEG%DIM1+1:2*MESH%GLOSEG%DIM1),
-     &            MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,TRAIN,
-     &            GIVEN_FLUX,FLUX_GIVEN)
-!                             2:HARDCODED OPTION FOR ALGORITHM
+     &              MESH%GLOSEG%I(       1:  DIMGLO),
+     &              MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
+     &              MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,TRAIN,
+     &              GIVEN_FLUX,FLUX_GIVEN,MAXADV)
+!                               2:HARDCODED OPTION FOR ALGORITHM
 !                               INDEPENDENT OF SEGMENT NUMBERING.
 !       IF EXITS AT THIS POINT, THE DIRICHLET ARE NOT DONE, ALSO WORKS
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY

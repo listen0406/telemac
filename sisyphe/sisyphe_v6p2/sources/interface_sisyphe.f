@@ -3,7 +3,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   30/07/2012
+! SISYPHE   V6P3                                   12/02/2013
 !***********************************************************************
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -39,27 +39,26 @@ C
 C
       INTERFACE
         SUBROUTINE BILAN_SISYPHE
-     &( E      , ESOMT  , MESH   , MSK    , MASKEL ,
-     &  T1     , T2     , S      , IELMU  , VCUMU  , DT     , NPTFR  ,
-     &  INFO   , ZFCL_C , ZFCL_S , QSCLXC , QSCLYC , NSICLA ,
-     &  VOLTOT , DZF_GF , MASS_GF, LGRAFED, NUMLIQ , NFRLIQ,FLBCLA,VF,
-     &  LT     , NIT    , NPOIN  , VOLU2D , CSF_SABLE,MASDEP,MASDEPC,
-     &  SUSP )
-      USE BIEF
+     &(E,ESOMT,MESH,MSK,MASKEL,T1,T2,S,IELMU,VCUMU,DT,NPTFR,
+     & INFO,ZFCL_C,ZFCL_S,ZFCL_MS,
+     & QSCLXC,QSCLYC,NSICLA,VOLTOT,DZF_GF,MASS_GF,LGRAFED,
+     & NUMLIQ,NFRLIQ,FLBCLA,VF,LT,NIT,NPOIN,VOLU2D,CSF_SABLE,MASDEP,
+     & MASDEPT,CHARR,SUSP,SLIDE)
+      USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER, INTENT(IN)          :: NPTFR,NFRLIQ,IELMU,NSICLA
-      INTEGER, INTENT(IN)          :: LT,NIT,NPOIN
-      INTEGER, INTENT(IN)          :: NUMLIQ(NPTFR)
-      DOUBLE PRECISION, INTENT(IN) :: DT,CSF_SABLE
-      LOGICAL, INTENT(IN)          :: MSK,INFO,VF
-      LOGICAL,          INTENT(IN)    :: LGRAFED,SUSP
+      INTEGER, INTENT(IN)          :: NPTFR,NFRLIQ,IELMU,NSICLA,LT,NIT
+      INTEGER, INTENT(IN)          :: NPOIN,NUMLIQ(NPTFR)
+      DOUBLE PRECISION, INTENT(IN) :: DT
+      LOGICAL, INTENT(IN)          :: MSK,INFO,VF,SUSP,SLIDE,CHARR
+      LOGICAL, INTENT(IN)          :: LGRAFED
       DOUBLE PRECISION, INTENT(INOUT) :: MASS_GF,VCUMU
-      DOUBLE PRECISION, INTENT(IN) :: VOLTOT(NSICLA)
-      DOUBLE PRECISION, INTENT(IN) :: MASDEP(NSICLA)
-      DOUBLE PRECISION, INTENT(INOUT) :: MASDEPC(NSICLA)
-      TYPE(BIEF_OBJ), INTENT(IN)   :: MASKEL,S,ZFCL_C,QSCLXC,QSCLYC
-      TYPE(BIEF_OBJ), INTENT(IN)   :: E,ESOMT,DZF_GF,VOLU2D,ZFCL_S
-      TYPE(BIEF_OBJ), INTENT(INOUT):: T1,T2,FLBCLA
+      DOUBLE PRECISION, INTENT(IN)    :: CSF_SABLE,VOLTOT(NSICLA)
+      DOUBLE PRECISION, INTENT(IN)    :: MASDEP(NSICLA)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASDEPT(NSICLA)
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,ZFCL_C,QSCLXC,QSCLYC
+      TYPE(BIEF_OBJ), INTENT(IN)    :: E,ESOMT,DZF_GF,VOLU2D,ZFCL_S
+      TYPE(BIEF_OBJ), INTENT(IN)    :: ZFCL_MS
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,FLBCLA
       TYPE(BIEF_MESH) :: MESH
         END SUBROUTINE
       END INTERFACE
@@ -176,7 +175,7 @@ C UHM + PAT: required to compile with Python
          INTEGER,          INTENT(IN)   :: I
          double precision, INTENT(IN)    :: Z_HIGH
          double precision, INTENT(IN)    :: Z_LOW
-         double precision, INTENT(out)   :: a(10)
+         double precision, INTENT(out)   :: a(*)
          END FUNCTION
       END INTERFACE
 C
@@ -504,18 +503,20 @@ C
 C
       INTERFACE
         SUBROUTINE MAXSLOPE
-     &(SLOPE,ZF,ZR,XEL,YEL,NELEM,NELMAX,NPOIN,IKLE,EVOL,UNSV2D,MESH)
+     &(SLOPE,ZF,ZR,XEL,YEL,NELEM,NELMAX,NPOIN,IKLE,EVOL,UNSV2D,MESH,
+     & ZFCL_MS,AVAIL,NOMBLAY,NSICLA)
       USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN
+      INTEGER, INTENT(IN) :: NELEM,NELMAX,NPOIN,NOMBLAY,NSICLA
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       DOUBLE PRECISION, INTENT(IN   ) :: SLOPE
       DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: ZR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: XEL(NELMAX,3),YEL(NELMAX,3)
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: EVOL
+      DOUBLE PRECISION, INTENT(INOUT) :: AVAIL(NPOIN,NOMBLAY,NSICLA)
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: EVOL,ZFCL_MS
       TYPE(BIEF_OBJ), INTENT(IN)      :: UNSV2D
-      TYPE(BIEF_MESH)                 :: MESH
+      TYPE(BIEF_MESH) :: MESH
         END SUBROUTINE
       END INTERFACE
 C
@@ -652,7 +653,8 @@ C
      &                     CONSTFLOW,NSIS_CFD,SISYPHE_CFD,CODE,PERICOU,
      &                     U3D,V3D,T_TEL,VISC_TEL,
      &                     DT_TEL,CHARR_TEL,SUSP_TEL,FLBOR_TEL,
-     &                     SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV)
+     &                     SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
+     &                     THETAW_TEL,HW_TEL,TW_TEL)
           USE BIEF_DEF
           IMPLICIT NONE
           INTEGER,          INTENT(IN)   :: PART,LOOPCOUNT,GRAFCOUNT
@@ -670,6 +672,7 @@ C
           INTEGER,           INTENT(IN)  :: SOLSYS
           TYPE(BIEF_OBJ), INTENT(IN)     :: FLBOR_TEL,DM1,ZCONV
           TYPE(BIEF_OBJ), INTENT(IN)     :: UCONV_TEL,VCONV_TEL
+          TYPE(BIEF_OBJ), INTENT(IN)     :: THETAW_TEL,HW_TEL,TW_TEL
         END SUBROUTINE
       END INTERFACE
 C

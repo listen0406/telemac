@@ -2,10 +2,11 @@
                      SUBROUTINE FLOT
 !                    ***************
 !
-     &(XFLOT,YFLOT,NFLOT,NITFLO,FLOPRD,X,Y,NPOIN,DEBFLO,FINFLO,NIT)
+     &(XFLOT,YFLOT,NFLOT,NFLOT_MAX,X,Y,IKLE,NELEM,NELMAX,NPOIN,
+     & TAGFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    THE USER MUST GIVE :
@@ -36,19 +37,28 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUETIN (EDF R&D, LNHE)
+!+        22/02/2013
+!+        V6P3
+!+   New version called at every time step, compatible with //.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBFLO         |<--| TIME STEP OF INITIAL RELEASE
-!| FINFLO         |<--| TIME STEP FOR END OF FOLLOW UP
-!| FLOPRD         |-->| NUMBER OF TIME-STEPS BETWEEN 2 RECORDS OF
-!|                |   | SUCCESSIVE POSITIONS OF FLOATING BODIES.
-!| NFLOT          |-->| NOMBRE DE FLOTTEURS.
+!| AT             |-->| TIME
+!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!| LT             |-->| CURRENT TIME STEP
+!| MESH           |<->| MESH STRUCTURE
+!| NFLOT          |-->| NUMBER OF FLOATS
+!| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
 !| NIT            |-->| NUMBER OF TIME STEPS
-!| NITFLO         |-->| MAXIMUM NUMBER OF RECORDS OF SUCCESIVE
-!|                |   | POSITIONS OF FLOATING BODIES.
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
+!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR 
+!|                |   | ELEMENTS.
 !| X,Y            |-->| COORDINATES OF POINTS IN THE MESH
 !| XFLOT,YFLOT    |<--| POSITIONS OF FLOATING BODIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE STREAMLINE, ONLY : ADD_PARTICLE,DEL_PARTICLE
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -56,40 +66,40 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,NIT,NFLOT,NITFLO,FLOPRD
-      INTEGER, INTENT(INOUT)          :: DEBFLO(NFLOT),FINFLO(NFLOT)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NITFLO,NFLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NITFLO,NFLOT)
+      INTEGER, INTENT(IN)             :: NPOIN,NIT,NFLOT_MAX,LT
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
+      INTEGER, INTENT(INOUT)          :: NFLOT
+      INTEGER, INTENT(INOUT)          :: TAGFLO(NFLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ELTFLO(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),AT
+      DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
+      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+! 
+!     EXAMPLE : AT ITERATION 1 AND EVERY 10 ITERATIONS AFTER 600
+!               A PARTICLE IS RELEASED WITH COORDINATES
+!               X=-220.
+!               Y=400.D0+LT/3.D0
+!               AND TAG NUMBER LT
 !
-      INTEGER IFLOT
+!     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
+!       CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,0.D0,LT,NFLOT,
+!    &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,
+!    &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
+!    &                    0.D0,0.D0,0.D0,0.D0,0,0)
+!     ENDIF
 !
-!-----------------------------------------------------------------------
+!     EXAMPLE : PARTICLE WITH TAG 20 REMOVED AT ITERATION 600
 !
-!  1) STEP FOR THE BEGINNING OF RELEASE (DEBFLO)
-!  2) STEP FOR THE END OF RELEASE (FINFLO)
-!
-      DO 10 IFLOT=1,NFLOT
-         DEBFLO(IFLOT) = 1
-         FINFLO(IFLOT) = NIT
-10    CONTINUE
-!
-!-----------------------------------------------------------------------
-!
-!  3) COORDINATES OF FLOATING BODIES AT THE BEGINNING
-!
-!     INITIAL POSITION OF FLOATING BODIES WHEN RELEASED.
-!     DEFAULT VALUE NUMBER "IFLOT" IS RELEASED AT POINT "IFLOT"
-!
-!-----------------------------------------------------------------------
-!
-!     XFLOT(1,1)=-300000.D0
-!     YFLOT(1,1)= 300000.D0
-!
-!     XFLOT(1,2)= 0.D0
-!     YFLOT(1,2)= 300000.D0
+!     IF(LT.EQ.600) THEN
+!        CALL DEL_PARTICLE(20,NFLOT,NFLOT_MAX,
+!    &                     XFLOT,YFLOT,YFLOT,TAGFLO,SHPFLO,SHPFLO,
+!    &                     ELTFLO,ELTFLO,MESH%TYPELM)
+!     ENDIF
 !
 !-----------------------------------------------------------------------
 !

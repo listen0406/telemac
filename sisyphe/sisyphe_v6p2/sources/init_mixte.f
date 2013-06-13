@@ -66,7 +66,7 @@
       USE DECLARATIONS_SISYPHE, ONLY :MASVT,MASV0,T1,BILMA,VOLU2D
       USE DECLARATIONS_SISYPHE, ONLY :MASST,MASS0,T2
 !
-       IMPLICIT NONE
+      IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
@@ -93,10 +93,8 @@
 !
 !     LOCAL VARIABLES
 !
-      INTEGER I,J,K
-      DOUBLE PRECISION HAUTSED,TEST1
-! Ajout CV
-      INTEGER NK
+      INTEGER I,J,K,NK
+      DOUBLE PRECISION HAUTSED
       DOUBLE PRECISION DIFF,EST
       DOUBLE PRECISION, EXTERNAL :: P_DSUM
 !
@@ -117,19 +115,20 @@
           CALL INIT_COMPO_COH(ES,CONC_VASE,CONC,NPOIN,
      *       NOMBLAY,NSICLA,AVAIL,AVA0)
 !
-! Recalcul des epaisseurs pour satisfaire : Sum (ES)=ZF-ZR
+!         Recalcul des epaisseurs pour satisfaire : Sum (ES)=ZF-ZR
 ! 
-         DO I=1,NPOIN 
+          DO I=1,NPOIN 
 !
-           ELAY(I)=ZF(I)-ZR(I)
+            ELAY(I)=ZF(I)-ZR(I)
 !
 !
-!       THE HEIGHT OF SEDIMENT (SUM OF ES) MUST BE EQUAL TO ZF-ZR
-!       IF SO, THE HEIGHT OF THE LAST LAYER IS REDUCED
-!       IF THERE ARE LAYERS UNDER ZR, THEY ARE NOT TAKEN INTO ACCOUNT
+!           THE HEIGHT OF SEDIMENT (SUM OF ES) MUST BE EQUAL TO ZF-ZR
+!           IF SO, THE HEIGHT OF THE LAST LAYER IS REDUCED
+!           IF THERE ARE LAYERS UNDER ZR, THEY ARE NOT TAKEN INTO ACCOUNT
 !
             HAUTSED = 0.D0
 !
+            NK=NOMBLAY
             DO K=1,NOMBLAY
 !
               IF(HAUTSED + ES(I,K) .GE. ELAY(I)) THEN
@@ -144,7 +143,7 @@
 !	   
 144        CONTINUE
 !
-!!       FOR CLEAN OUTPUTS
+!          FOR CLEAN OUTPUTS
 !
            IF(NK.LT.NOMBLAY) THEN
              DO K=NK+1,NOMBLAY
@@ -152,17 +151,18 @@
              ENDDO
            ENDIF
 !
-!        THE THICKNESS OF THE LAST LAYER IS ENLARGED SO THAT
-!        THE HEIGHT OF SEDIMENT (SUM OF ES) IS EQUAL TO ZF-ZR
+!          THE THICKNESS OF THE LAST LAYER IS ENLARGED SO THAT
+!          THE HEIGHT OF SEDIMENT (SUM OF ES) IS EQUAL TO ZF-ZR
 !
            IF(HAUTSED.LT.ELAY(I)) THEN
              ES(I,NOMBLAY)=ES(I,NOMBLAY)+ELAY(I)-HAUTSED
            ENDIF
 !
          ENDDO
-
+!
        ELSE
-! En cas de suite de calcul       
+!
+!       En cas de suite de calcul       
 !       Check that sum of layers (simple precision) is equal to ZF-ZR 
 !
          DO I=1,NPOIN
@@ -252,36 +252,29 @@
 !     
           MASVT=MASV0
           IF(MIXTE) MASST=MASS0
-	  IF (.NOT.MIXTE) THEN 
+          IF (.NOT.MIXTE) THEN 
             IF(LNG.EQ.1) WRITE(LU,1) MASV0
             IF(LNG.EQ.2) WRITE(LU,2) MASV0
-	  ELSE
+          ELSE
             IF(LNG.EQ.1) WRITE(LU,10) MASV0, MASS0
             IF(LNG.EQ.2) WRITE(LU,20) MASV0, MASS0
-	  ENDIF  
+          ENDIF  
        ENDIF                   
 !
-      !----------------------------------------------------------------!
 001   FORMAT(1X,'MASSE INITIALE DU LIT DE VASE  : ', G20.11, ' KG')
-      !----------------------------------------------------------------!
 002   FORMAT(1X,'INITIAL MASS OF THE MUD BED: ', G20.11, ' KG')
-      !----------------------------------------------------------------!
-      !----------------------------------------------------------------!
 010    FORMAT(1X,'MASSE INITIALE DU LIT DE VASE  : ', G20.11, ' KG',
-     *   /,1X,'MASSE INITIALE DU LIT DE SABLE : ', G20.11, ' KG')
-      !----------------------------------------------------------------!
+     *      /,1X,'MASSE INITIALE DU LIT DE SABLE : ', G20.11, ' KG')
 020   FORMAT(1X,'INITIAL MASS OF THE MUD BED: ', G20.11, ' KG',
-     *   /,1X,'INITIAL MASS OF THE SAND BED: ', G20.11, ' KG')
-
-      !----------------------------------------------------------------!
-
+     *     /,1X,'INITIAL MASS OF THE SAND BED: ', G20.11, ' KG')
+!
 !-----------------------------------------------------------------------
 !
 1800  FORMAT(1X,'IL Y A PLUS DE ',1I6,' COUCHES DANS LA STRATIFICATION')
 1815  FORMAT(1X,'THERE ARE MORE THAN ',1I6,' LAYERS IN STRATIFICATION')
 !
 !-----------------------------------------------------------------------
-
+!
       RETURN
       END
 

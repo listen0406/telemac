@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   30/07/2012
+! SISYPHE   V6P3                                   12/02/2013
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL SISYPHE VARIABLES
@@ -54,6 +54,18 @@
 !+        30/07/2012
 !+        V6P2
 !+ added new variable ZFCL_MS 
+!
+!history  Pablo Tassi PAT (EDF-LNHE)
+!+        12/02/2013
+!+        V6P3
+!+ Preparing for the use of a higher NSICLM value
+!+ (by Rebekka Kopmann)
+!
+!history  Pablo Tassi PAT (EDF-LNHE)
+!+        12/02/2013
+!+        V6P3
+!+ Settling lag: determines choice between Rouse and Miles concentration profile
+!+ (by Michiel Knaapen HRW)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -622,7 +634,7 @@ C
 !
 !     MAXIMUM NUMBER OF (LIQUID BOUNDARIES, SOLID BOUNDARIES)
 !
-      INTEGER, PARAMETER :: MAXFRO = 300
+      INTEGER, PARAMETER :: MAXFRO = 3000
 !
 !     NUMBER OF LIQUID, SOLID BOUNDARIES
 !
@@ -673,43 +685,44 @@ C
 C
       INTEGER IELMT,IELMH_SIS,IELMU_SIS,IELMX
 !> @brief
-C standard du fichier de geometrie
+! standard du fichier de geometrie
       INTEGER STDGEO
 !> @brief
-C
+!
       INTEGER LOGDES ,LOGPRE ,OPTBAN ,LVMAC
 !> @brief HYDRODYNAMIC CODE
-C code de calcul utilise pour l'hydrodynamique
+! code de calcul utilise pour l'hydrodynamique
       INTEGER HYDRO
 !> @brief MATRIX STORAGE
-C stockage des matrices
+! stockage des matrices
       INTEGER OPTASS
 !> @brief NUMBER OF SUB-ITERATIONS
-C nombre de sous-iterations
+! nombre de sous-iterations
       INTEGER NSOUS
 !> @brief
-C
+!
       INTEGER MARDAT(3),MARTIM(3),PRODUC
-!> @brief OPTION FOR THE TREATMENT OF NON ERODABLE BEDS
-C option de traitement des fonds non erodables
+!
+!     OPTION FOR THE TREATMENT OF NON ERODABLE BEDS
+! 
       INTEGER CHOIX
 !> @brief
-C
-      INTEGER PTINIL, PTINIG
+!
+      INTEGER PTINIL,PTINIG
 !> @brief NUMBER OF PRIVATE ARRAYS
-C nombre de tableaux prives
+! nombre de tableaux prives
       INTEGER NPRIV
 !> @brief COUPLING PERIOD
-C periode de couplage
+! periode de couplage
       INTEGER PERCOU
 !> @brief NUMERO DU PAS DE TEMPS
-C
+!
       INTEGER LT
 !> @brief
-C
+!
       INTEGER RESOL
 !> @brief
-C
+!
       INTEGER DEPER
 !
 !     FORMULA FOR DEVIATION
@@ -788,7 +801,7 @@ C
 !     NUMBER OF GIVEN SSOLID DISCHARGES GIVEN BY USER
 !
       INTEGER NSOLDIS
-
+!
 !// UHM // For the Continous Vertical Sorting MODEL
 !
 !     Type of the Vertical Grain Sorting: Hirano Layers or Continous-VSM
@@ -810,8 +823,10 @@ C
 !     CHOOSE A MODEL FOR ESTIMATION OF A DYNAMIC ACTIVE LAYER THICKNESS
 !
       INTEGER ALT_MODEL
-
-!// UHM //
+!
+!     MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES
+!
+      INTEGER MAXADV
 !
 !-----------------------------------------------------------------------
 !
@@ -927,6 +942,15 @@ C si oui, couplage avec dredgesim
 !> @brief BED FRICTION PREDICTION
 C 
       LOGICAL :: KSPRED
+!
+! MAK
+!     Settling lag: determines choice between Rouse and Miles concentration profile
+!     SET_LAG = TRUE : Miles
+!             = FALSE: Rouse
+!
+      LOGICAL :: SET_LAG
+!     STATIONARY MODE: calculate sediment transport without updating the bed.
+      LOGICAL :: STAT_MODE
 C
 C-----------------------------------------------------------------------
 C
@@ -1145,7 +1169,7 @@ C
       CHARACTER(LEN=3) BINRESSIS,BINREFSIS
 !> @brief
 C
-      CHARACTER(LEN=32) VARCLA(10),TEXTE(MAXVAR),TEXTPR(MAXVAR)
+      CHARACTER(LEN=32) VARCLA(NSICLM),TEXTE(MAXVAR),TEXTPR(MAXVAR)
 !> @brief
 C
       CHARACTER(LEN=20) EQUA

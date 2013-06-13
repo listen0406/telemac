@@ -19,6 +19,13 @@
 !brief    TREATS LIQUID BOUNDARIES USING THOMPSON METHOD
 !+                BASED ON CHARACTERISTICS.
 !
+!warning  This is probably not correct with spherical coordinates,
+!+        because in this case with characteristics we divide the 
+!+        advection field by cos(latitude). This is only possible if
+!+        U is different from UCONV, which is not done in the theory 
+!+        as non linear terms are dealt with. Here the advected
+!+        velocity U and the advection field UCONV are the same.
+!
 !history  J-M HERVOUET (LNHE)
 !+        01/09/2008
 !+
@@ -175,7 +182,7 @@
       DOUBLE PRECISION HMIN,HHBOR,DETADX,DETADY,TBAR(100),TT(100)
       DOUBLE PRECISION UCSI,UCSIBAR,UETA,UETABAR,CBAR,HH,TETA
       DOUBLE PRECISION ZSTAR(1),ZCONV(1,1),SHZ(1),Z(1,1),UNORM,NORMZS
-      INTEGER ELM_UFIELD,ELM_VFIELD,ELM_HFIELD,IELEM,SIZEBUF
+      INTEGER IELEM,SIZEBUF
 !
       DATA HMIN  /2.D-2/
 !      
@@ -195,15 +202,6 @@
 !     SIZE OF BUFFER FOR SHP
 !
       SIZEBUF=SHPBUF%DIM1/3
-!
-!-----------------------------------------------------------------------
-!
-!     INTERPOLATED VARIABLES MUST BE DECLARED AS LINEAR
-!     HERE WORK BIEF_OBJ STRUCTURES MAY BE OF DIFFERENT DISCRETISATION
-!
-      ELM_UFIELD=UFIELD%ELM
-      ELM_VFIELD=VFIELD%ELM
-      ELM_HFIELD=HFIELD%ELM
 !
 !-----------------------------------------------------------------------
 !
@@ -244,14 +242,14 @@
       CALL OS('X=Y     ',X=UFIELD,Y=U)
       CALL OS('X=Y     ',X=VFIELD,Y=V)
 !
-!     FORCING DISCRETISATION
+!     FORCING DISCRETISATION TO IELM
 !
       UFIELD%ELM=IELM
       VFIELD%ELM=IELM
       HFIELD%ELM=IELM
 !
       UFIELD%DIM1=BIEF_NBPTS(IELM,MESH)
-      VFIELD%DIM1=BIEF_NBPTS(IELM,MESH)
+      VFIELD%DIM1=BIEF_NBPTS(IELM,MESH) 
       HFIELD%DIM1=BIEF_NBPTS(IELM,MESH)
 !      
       TETA=1.D0
@@ -360,8 +358,7 @@
      &             SURDET,DT,IKLE,IFABOR,ELT_T,
      &             ETA,ETA,IT3%I,IT4%I,IELM,IELMU,NELEM,NELMAX,
      &             NOMB,NPOIN,NPOIN,NDP,NPLAN,1,MESH,NPT,U%DIM1,-1,
-     &             SHPBUF%R,SHPBUF%R,SHPBUF%R,FREBUF,SIZEBUF,
-     &             .FALSE.,.FALSE.,.FALSE.)
+     &             SHPBUF%R,SHPBUF%R,SHPBUF%R,FREBUF,SIZEBUF)
 !
 !----------------------------------------------------------------------
 !     UBTIL, VBTIL, HBTIL, TBTIL AT BOUNDARY NODES NUMBERING
@@ -512,8 +509,7 @@
      &             SURDET,DT,IKLE,IFABOR,ELT_T,ETA,ETA,
      &             IT3%I,IT4%I,IELM,IELMU,NELEM,NELMAX,NOMB,NPOIN,
      &             NPOIN,NDP,NPLAN,1,MESH,NPT,U%DIM1,-1,
-     &             SHPBUF%R,SHPBUF%R,SHPBUF%R,FREBUF,SIZEBUF,
-     &             .FALSE.,.FALSE.,.FALSE.)
+     &             SHPBUF%R,SHPBUF%R,SHPBUF%R,FREBUF,SIZEBUF)
 !
 !----------------------------------------------------------------------
 !     UBTIL, VBTIL, HBTIL AT BOUNDARY NODES NUMBERING
@@ -567,7 +563,7 @@
           CBAR=C%R(N)
           HH  =HBTIL%R(K)
           UETA=UBTIL%R(K)*DETADX+VBTIL%R(K)*DETADY
-          W2R(K)=(HH+ZBTIL%R(K)-ZF%R(N))*CBAR+HH*(UETA-UETABAR)                               
+          W2R(K)=(HH+ZBTIL%R(K)-ZF%R(N))*CBAR+HH*(UETA-UETABAR)
         ENDIF
         ENDIF 
       ENDDO          
@@ -617,8 +613,7 @@
      &             IT3%I,IT4%I,IELM,
      &             IELMU,NELEM,NELMAX,NOMB,NPOIN,NPOIN,NDP,NPLAN,1, 
      &             MESH,NPT,U%DIM1,-1,
-     &             SHPBUF%R,SHPBUF%R,SHPBUF%R,FREBUF,SIZEBUF,
-     &             .FALSE.,.FALSE.,.FALSE.)
+     &             SHPBUF%R,SHPBUF%R,SHPBUF%R,FREBUF,SIZEBUF)
 !
 !----------------------------------------------------------------------
 !     UBTIL, VBTIL, HBTIL AT BOUNDARY NODES NUMBERING
@@ -699,14 +694,14 @@
             ENDIF
           ENDIF     
           IF(C%R(N)**2.GT.GRAV*HMIN) THEN
-            HBOR(K)=(W2R(K)+W3R(K))/(2*C%R(N))                                      
+            HBOR(K)=(W2R(K)+W3R(K))/(2*C%R(N))
             IF(HBOR(K).GT.HMIN) THEN
 !             BEWARE TIDAL FLATS, AND HIDDEN PARAMETER 0.1
               HHBOR=MAX(0.1D0,HBOR(K))
               UBOR(K)=(       DETADY* W1R(K)
-     &                 +0.5D0*DETADX*(W2R(K)-W3R(K)))/HHBOR+U%R(N)              
+     &                 +0.5D0*DETADX*(W2R(K)-W3R(K)))/HHBOR+U%R(N)
               VBOR(K)=(      -DETADX* W1R(K)
-     &                 +0.5D0*DETADY*(W2R(K)-W3R(K)))/HHBOR+V%R(N)            
+     &                 +0.5D0*DETADY*(W2R(K)-W3R(K)))/HHBOR+V%R(N)
               IF(NTRAC.GT.0) THEN
                 DO ITRAC=1,NTRAC
 !                 REMEMBER THAT W4 IS STORED INTO SECOND DIMENSION OF TBOR
@@ -728,18 +723,6 @@
         ENDIF
         ENDIF
       ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     RESTORING ORIGINAL DISCRETISATIONS
-!                                       
-      UFIELD%ELM=ELM_UFIELD
-      VFIELD%ELM=ELM_VFIELD
-      HFIELD%ELM=ELM_HFIELD
-!      
-      UFIELD%DIM1=BIEF_NBPTS(ELM_UFIELD,MESH)
-      VFIELD%DIM1=BIEF_NBPTS(ELM_VFIELD,MESH)
-      HFIELD%DIM1=BIEF_NBPTS(ELM_HFIELD,MESH) 
 !
 !-----------------------------------------------------------------------
 !

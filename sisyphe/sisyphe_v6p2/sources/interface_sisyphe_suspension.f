@@ -45,7 +45,7 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ZFCL_S,MASKEL,FLBORTRA
       INTEGER,          INTENT(IN)    :: IELMT,ITRA,LT,NIT
       INTEGER,          INTENT(IN)    :: NFRLIQ,NPTFR
-      INTEGER,          INTENT(IN)    :: NUMLIQ(NFRLIQ)
+      INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,CSF
       DOUBLE PRECISION, INTENT(IN)    :: MASSOU,MASED0,AGGLOT
       LOGICAL,          INTENT(IN)    :: MSK,ENTET
@@ -100,7 +100,8 @@
      & SOLSYS,FLBOR_TEL,FLBOR_SIS,FLBORTRA,CODE,
      & VOLU2D,V2DPAR,UNSV2D,NUMLIQ,NFRLIQ,LICBOR,MIXTE,AVAIL,NSICLA,
      & ES,ES_SABLE,ES_VASE,NOMBLAY,CONC,TOCE_VASE,TOCE_SABLE,
-     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,QSCLXS,QSCLYS)
+     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,QSCLXS,QSCLYS,
+     & MAXADV)
       USE BIEF
       IMPLICIT NONE
       TYPE (SLVCFG),    INTENT(INOUT) :: SLVTRA
@@ -118,7 +119,7 @@
       INTEGER,          INTENT(IN)    :: KDIR,OPTSUP,OPDTRA,SOLSYS
       INTEGER,          INTENT(IN)    :: KSORT,KLOG,KINC,KNEU
       INTEGER,          INTENT(IN)    :: NFRLIQ,NSICLA,NOMBLAY
-      INTEGER,          INTENT(IN)    :: DEBUG,DIRFLU
+      INTEGER,          INTENT(IN)    :: DEBUG,DIRFLU,MAXADV
       INTEGER,          INTENT(IN)    :: NUMLIQ(NFRLIQ)
       DOUBLE PRECISION, INTENT(IN)    :: TETA_SUSP, DT, MASED0
       DOUBLE PRECISION, INTENT(IN)    :: XWC,FDM,FD90
@@ -207,14 +208,14 @@
       SUBROUTINE SUSPENSION_DEPOT    ! 
       ! **************************** !   
      &(TOB,HN, NPOIN, HMIN,XWC,VITCD,
-     & ZERO,KARMAN,XMVE, T1,T2,ZREF,FLUDPT,DEBUG,SEDCO)
+     & ZERO,KARMAN,FDM,FD90,XMVE, T1,T2,ZREF,FLUDPT,DEBUG,SEDCO,CSTAEQ)
       USE BIEF
       IMPLICIT NONE
-      TYPE (BIEF_OBJ),  INTENT(IN)    ::  HN, TOB
-      INTEGER,          INTENT(IN)    ::  NPOIN,DEBUG
+      TYPE (BIEF_OBJ),  INTENT(IN)    :: HN, TOB, CSTAEQ
+      INTEGER,          INTENT(IN)    :: NPOIN,DEBUG
       LOGICAL,          INTENT(IN)    :: SEDCO
-      DOUBLE PRECISION, INTENT(IN)    ::  HMIN
-      DOUBLE PRECISION, INTENT(IN)    :: XWC
+      DOUBLE PRECISION, INTENT(IN)    :: HMIN
+      DOUBLE PRECISION, INTENT(IN)    :: FDM,FD90,XWC
       DOUBLE PRECISION, INTENT(IN)    :: VITCD
       DOUBLE PRECISION, INTENT(IN)    :: ZERO, KARMAN,XMVE
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: T1,T2
@@ -362,7 +363,7 @@
      & DIFT,DM1,UCONV_TEL,VCONV_TEL,ZCONV,SOLSYS,FLBOR_TEL,FLBOR_SIS,
      & FLBORTRA,NUMLIQ,NFRLIQ,MIXTE,NOMBLAY,CONC,
      & TOCE_VASE,TOCE_SABLE,FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,
-     & DIRFLU)
+     & DIRFLU,MAXADV)
       USE BIEF
       IMPLICIT NONE
       TYPE (SLVCFG),    INTENT(INOUT) :: SLVTRA
@@ -377,7 +378,7 @@
       INTEGER,          INTENT(IN)    :: OPTBAN,OPTSUP,OPDTRA,NFRLIQ
       INTEGER,          INTENT(IN)    :: KENT, KSORT, KLOG, KINC, KNEU
       INTEGER,          INTENT(IN)    :: KDIR,KDDL
-      INTEGER,          INTENT(IN)    :: DEBUG,SOLSYS,NOMBLAY
+      INTEGER,          INTENT(IN)    :: DEBUG,SOLSYS,NOMBLAY,MAXADV
       INTEGER,          INTENT(IN)    :: NUMLIQ(NFRLIQ)
       DOUBLE PRECISION, INTENT(IN)    :: DTS,CSF_SABLE
       DOUBLE PRECISION, INTENT(IN)    :: ZERO,GRAV
@@ -519,6 +520,21 @@
 !======================================================================!
 !======================================================================!
 
+!================================================================!
+      SUBROUTINE SUSPENSION_MILES
+    !================================================================!
+!
+     & (HN,NPOIN,KARMAN,HMIN,ZERO,FDM,FD90,XWC,ZREF,T2)
+      USE BIEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(IN) :: HN,ZREF
+      INTEGER,          INTENT(IN) :: NPOIN
+      DOUBLE PRECISION, INTENT(IN) :: FDM,FD90,KARMAN,XWC,HMIN,ZERO
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2
+      !----------------------------------------------------------------!
+      END SUBROUTINE SUSPENSION_MILES
+      !================================================================!
+     
       END INTERFACE
       END MODULE INTERFACE_SISYPHE_SUSPENSION
 C

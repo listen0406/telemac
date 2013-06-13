@@ -155,7 +155,7 @@ NOM = 'PERIODE POUR LES SORTIES GRAPHIQUES'
 NOM1 = 'GRAPHIC PRINTOUT PERIOD'
 TYPE = ENTIER
 INDEX = 7
-MNEMO = 'exemple de chaine avec une cote en colonne 72                '
+MNEMO = 'GRAPRD'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
@@ -475,7 +475,7 @@ CHOIX1 = '0="NO ADVECTION"';
          '3="EXPLICIT LEO POSTMA"';
          '4="EXPLICIT + MURD SCHEME N"';
          '5="EXPLICIT + MURD SCHEME PSI"';
-         '13="LEOPOSTMA FOR TIDAL FLATS"';
+         '13="LEO POSTMA FOR TIDAL FLATS"';
          '14="N-SCHEME FOR TIDAL FLATS"'
 CONTROLE = 0 ; 14
 DEFAUT = 5
@@ -526,7 +526,7 @@ CHOIX1 = '0="NO ADVECTION"';
          '3="EXPLICIT LEO POSTMA"';
          '4="EXPLICIT + MURD SCHEME N"';
          '5="EXPLICIT + MURD SCHEME PSI"';
-         '13="LEOPOSTMA FOR TIDAL FLATS"';
+         '13="LEO POSTMA FOR TIDAL FLATS"';
          '14="N-SCHEME FOR TIDAL FLATS"'
 CONTROLE = 0 ; 5
 DEFAUT = 1
@@ -564,7 +564,7 @@ NOM = 'SCHEMA POUR LA DIFFUSION DES VITESSES'
 NOM1 = 'SCHEME FOR DIFFUSION OF VELOCITIES'
 TYPE = ENTIER
 INDEX = 23
-MNEMO = ''
+MNEMO = 'SCHDVI'
 TAILLE = 0
 CHOIX = '0="PAS DE DIFFUSION"';
         '1="IMPLICITE"'
@@ -1414,8 +1414,8 @@ NIVEAU = 1
 AIDE = 'Valeur du traceur pour laquelle la densite est donnee.'
 AIDE1 = 'Reference value of tracers corresponding to given density'
 
-NOM = 'MASSE VOLUMIQUE DE REFERENCE'
-NOM1 = 'DENSITY FOR STANDARD VALUE'
+NOM = 'MASSE VOLUMIQUE MOYENNE DE L''EAU'
+NOM1 = 'AVERAGE WATER DENSITY'
 TYPE = REEL
 INDEX = 10
 MNEMO = 'RHO0'
@@ -1425,8 +1425,8 @@ DEFAUT1 = 1025.
 RUBRIQUE = 'CONSTANTES PHYSIQUES'
 RUBRIQUE1 = 'PHYSICAL CONSTANTS'
 NIVEAU = 1
-AIDE = 'Valeur de la densite a la concentration de reference.'
-AIDE1 = 'Density'
+AIDE = 'Valeur de la densite moyenne dans le domaine, voir DRSURR'
+AIDE1 = 'Average water density in the domain, see subroutine drsurr'
 
 NOM = 'COEFFICIENT DE FROTTEMENT POUR LE FOND'
 NOM1 = 'FRICTION COEFFICIENT FOR THE BOTTOM'
@@ -2113,7 +2113,7 @@ DEFAUT1 = 'DEFAUT'
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
 NIVEAU = 1
-AIDE = 'Nom du fichier FORTRAN à soumettre.'
+AIDE = 'Nom du fichier FORTRAN a soumettre.'
 AIDE1 = 'Name of FORTRAN file to be submitted.'
 
 NOM = 'FICHIER DES PARAMETRES'
@@ -2352,10 +2352,9 @@ RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
 NIVEAU = 1
 AIDE = 'Fichier de donnees code en binaire mis a la disposition
-de l''utilisateur. Format Selafin, utilise en cas 
-de suite 2D et de flotteurs'
+de l''utilisateur. Format Selafin, utilise en cas de suite 2D'
 AIDE1 = 'Data file in binary mode, Selafin format, 
-used in case of 2D continuation and buoys'
+used in case of 2D continuation'
 
 NOM = 'FICHIER DE DONNEES BINAIRE 2'
 NOM1 = 'BINARY DATA FILE 2'
@@ -2788,20 +2787,29 @@ NIVEAU = 1
 AIDE = 'permet de filtrer les inconsistances hydrostatiques'
 AIDE1 = 'allows to filter hydrostatic inconsistancies'
 
-NOM = 'OPTION QUASI-BULLE'
-NOM1 = 'QUASI-BUBBLE OPTION'
-TYPE = LOGIQUE
-INDEX = 17
-MNEMO = 'QUABUB'
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
+NOM = 'COORDONNEES SPHERIQUES' 
+NOM1 = 'SPHERICAL COORDINATES' 
+TYPE = LOGIQUE 
+INDEX = 17 
+MNEMO = 'SPHERI' 
+TAILLE = 0 
+DEFAUT = NON 
+DEFAUT1 = NO 
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
-NIVEAU = 1
-AIDE = 'calcule la SL avec l option quasi bulle' 
-AIDE1 = 'allows computing the free surface with 
-the quasi-bubble elements option'
+NIVEAU = 1 
+AIDE = 'Choix des coordonnees spheriques pour la realisation du calcul 
+( pour les grands domaines de calcul). 
+Attention : cette option est etroitement liee au maillage qui doit avoir 
+ete saisi sur une carte marine en projection de Mercator. 
+Il faut de plus relever sur la carte la LATITUDE DU POINT ORIGINE 
+(autre mot-cle) qui correspond dans le maillage a l''ordonnee y = 0.' 
+AIDE1 = 'Selection of spherical coordinates to perform the computation 
+(for large computation domains). 
+Warning: this option is closely related to the mesh that should have 
+been entered onto a nautical chart drawn as per Mercator projection 
+The LATITUDE OF ORIGIN POINT (another keyword), which corresponds to 
+ordinate y=0 in the mesh, must moreover be given.' 
 
 NOM = 'FREE LOGICAL'
 NOM1 = 'FREE LOGICAL'
@@ -2829,12 +2837,12 @@ RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
 NIVEAU = 1
 AIDE = 'Option utilisee principalement pour le dossier de validation. Le
-fichier des resultats du calcul precedent est alors considere comme une
+FICHIER DE REFERENCE est alors considere comme une
 reference a laquelle on va comparer le calcul. La comparaison
 est effectuee par le sous-programme VALIDA qui peut etre une comparaison
 avec une solution exacte par exemple.'
 AIDE1 = 'This option is primarily used for the validation documents.
-The PREVIOUS COMPUTATION FILE is then considered as a
+The REFERENCE FILE is then considered as a
 reference which the computation is going to be compared with.
 The comparison is made by the subroutine VALIDA, which can be
 modified as to
@@ -3564,7 +3572,7 @@ TYPE = ENTIER
 INDEX = 79
 MNEMO = ''
 TAILLE = 0
-DEFAUT = 6
+DEFAUT = 1
 DEFAUT1 = 1
 CHOIX = '1="GRADIENT CONJUGE"';
         '2="RESIDU CONJUGE"';
@@ -3823,7 +3831,8 @@ NIVEAU = 1
 COMPORT = 
 'Foreground ("EQUATIONS")
 IS BRUT (brown)'
-AIDE = 'utilise un resultat 2d dans FICHIER DE DONNEES BINAIRE
+AIDE = 'utilise un resultat 2d dans 
+ FICHIER DE DONNEES BINAIRE 1
  comme fichier de conditions initiales'
 AIDE1 = 'uses a 2D results file in BINARY DATA FILE 1 FORMAT
  as initial conditions file'
@@ -3934,24 +3943,24 @@ MNEMO = 'PROTYP'
 TAILLE = 0
 DEFAUT = 2
 DEFAUT1 = 2
-CHOIX = '1="LAMBERT"';
+CHOIX = '1="CARTESIEN, NON GEOREFERENCE"';
         '2="MERCATOR"';
-        '3="UTILISATEUR"'
-CHOIX1 = '1="LAMBERT"';
+        '3="LATITUDE LONGITUDE"'
+CHOIX1 = '1="CARTESIAN, NOT GEOREFERENCED"';
          '2="MERCATOR"';
-         '3="USER"'
+         '3="LATITUDE LONGITUDE"'
 CONTROLE = 1 ; 3
 RUBRIQUE = 'EQUATIONS';'GENERAL'
 RUBRIQUE1 = 'EQUATIONS';'GENERAL'
 NIVEAU = 1
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Option 2 ou 3 obligatoire pour les coordonnees spheriques'
+AIDE1 = 'Option 2 or 3 mandatory for spherical coordinates'
 
 NOM = 'LATITUDE DU POINT ORIGINE'
-NOM1 = 'LATITUDE OF THE ORIGIN POINT'
+NOM1 = 'LATITUDE OF ORIGIN POINT'
 TYPE = REEL
 INDEX = 77
-MNEMO = 'LATITU'
+MNEMO = 'LATIT'
 TAILLE = 0
 DEFAUT = 0.E0
 DEFAUT1 = 0.E0
@@ -3962,7 +3971,7 @@ AIDE = ''
 AIDE1 = ''
 
 NOM = 'LONGITUDE DU POINT ORIGINE'
-NOM1 = 'LONGITUDE OF THE ORIGIN POINT'
+NOM1 = 'LONGITUDE OF ORIGIN POINT'
 TYPE = REEL
 INDEX = 78
 MNEMO = 'LONGIT'
@@ -4113,8 +4122,8 @@ TYPE = ENTIER
 INDEX = 87
 MNEMO = 'OPTASS'
 TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 3
+DEFAUT1 = 3
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = 1
@@ -5801,6 +5810,72 @@ AIDE1 = 'For TPXO tidal data base only.
 Inference of minor constituents from the one read in input files 
 linked to keywords BINARY DATABASE 1 FOR TIDE 
 and BINARY DATABASE 2 FOR TIDE'
+/
+/ VERSION 6.2
+/ 
+NOM = 'FICHIER DES FLOTTEURS'
+NOM1 = 'DROGUES FILE'
+TYPE = CARACTERE 
+INDEX = 91
+MNEMO = 'T3D_FILES(T3DFLO)%NAME' 
+SUBMIT = 'T3DFLO-WRITE-14;T3DFLO;FACUL;ASC;ECR;SCAL' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
+NIVEAU = 1 
+AIDE = 'Fichier de resultat avec les positions des flotteurs' 
+AIDE1 = 'Results file with positions of drogues' 
+
+NOM = 'FICHIER POUR SUITE 2D'
+NOM1 = 'FILE FOR 2D CONTINUATION'
+TYPE = CARACTERE 
+INDEX = 92
+MNEMO = 'T3D_FILES(T3DS2D)%NAME' 
+SUBMIT = 'T3DS2D-READ-15;T3DS2D;FACUL;BIN;LIT;SELAFIN' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
+NIVEAU = 1 
+AIDE = 'Fichier utilise en cas de suite 2D' 
+AIDE1 = 'File to be used in case of 2D continuation' 
+
+NOM = 'FORMAT DU FICHIER POUR SUITE 2D'
+NOM1 = 'FILE FOR 2D CONTINUATION FORMAT'
+TYPE = CARACTERE
+INDEX = 93
+MNEMO = 'T3D_FILES(T3DS2D)%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+NIVEAU = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+AIDE = 'Format du fichier pour suite 2D.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac; 
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'File for 2D continuation format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac; 
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5'
+
+NOM = 'MAXIMUM D''ITERATIONS POUR LES SCHEMAS DE CONVECTION' 
+NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES' 
+TYPE = ENTIER
+INDEX = 115
+MNEMO = 'MAXADV'
+TAILLE = 0
+DEFAUT = 10
+DEFAUT1 = 10
+RUBRIQUE = 'PARAMETRES NUMERIQUES'
+RUBRIQUE1 = 'NUMERICAL PARAMETERS'
+NIVEAU = 2
+AIDE = 'Seulement pour schemes 13 et 14'
+AIDE1 = 'Only for schemes 13 and 14'
 
 /
 /---------------------------------------------------------------------
@@ -5825,7 +5900,7 @@ TYPE = CARACTERE
 INDEX = 99
 /
 MNEMO = ''
-TAILLE = 41
+TAILLE = 43
 DEFAUT  = 'FICHIER DES PARAMETRES';
           'DICTIONNAIRE';
           'FICHIER FORTRAN';
@@ -5866,7 +5941,9 @@ DEFAUT  = 'FICHIER DES PARAMETRES';
           'FICHIER DU MODELE DE MAREE';
           'BASE ASCII DE DONNEES DE MAREE';
           'BASE BINAIRE 1 DE DONNEES DE MAREE';
-          'BASE BINAIRE 2 DE DONNEES DE MAREE'
+          'BASE BINAIRE 2 DE DONNEES DE MAREE';
+          'FICHIER DES FLOTTEURS';
+          'FICHIER POUR SUITE 2D'
 DEFAUT1 = 'STEERING FILE';
           'DICTIONARY';
           'FORTRAN FILE';
@@ -5907,7 +5984,9 @@ DEFAUT1 = 'STEERING FILE';
           'TIDAL MODEL FILE';
           'ASCII DATABASE FOR TIDE';
           'BINARY DATABASE 1 FOR TIDE';
-          'BINARY DATABASE 2 FOR TIDE'
+          'BINARY DATABASE 2 FOR TIDE';
+          'DROGUES FILE';
+          'FILE FOR 2D CONTINUATION'
 RUBRIQUE  = 'FICHIERS'
 RUBRIQUE1 = 'FILES'
 NIVEAU = 1

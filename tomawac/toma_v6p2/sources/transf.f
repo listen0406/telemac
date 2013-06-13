@@ -86,8 +86,8 @@
 !-----------------------------------------------------------------------
 !
       IMP=.FALSE.
-      IF ((LT.GE.GRADEB).AND.(MOD(LT-GRADEB,GRAPRD).EQ.0)) IMP=.TRUE.
-      IF (.NOT.(IMP)) RETURN
+      IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) IMP=.TRUE.
+      IF(.NOT.IMP) RETURN
 !
 !-----------------------------------------------------------------------
 !
@@ -130,7 +130,7 @@
                 KNEW(IP)=JP
               ELSE
                 KNEW(IP)=1+MOD(JP+NPLAN/2-1,NPLAN)
-                FNEW=-FNEW
+                FNEW=0.D0
               ENDIF
 !
 !             -------------------------------------------------------

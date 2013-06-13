@@ -5,7 +5,7 @@
      &(NFIC,NFRLIQ,STA_DIS_CURVES,PTS_CURVES)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    READS STAGE-DISCHARGE CURVES IN THEIR FILE (STORED IN QZ)
@@ -26,6 +26,13 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (LNHE)
+!+        27/05/2013
+!+        V6P3
+!+   Now works with tabs as well as spaces as delimiters, and the 
+!+   variable FIRST introduced (NAG compiler refuses two successive
+!+   reads at an end of file, so error redirected as end).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NFIC           |-->| LOGICAL UNIT OF FILE
@@ -53,17 +60,29 @@
       CHARACTER(LEN=144) :: LIGNE
       CHARACTER(LEN=1)   :: WHAT
 !
+      INTRINSIC CHAR
+!
+      LOGICAL FIRST
+!
 !-----------------------------------------------------------------------
 !
       NMAXPTS=0
 !     FILE WILL BE READ TWICE, THE FIRST TIME (PASS=0) TO COUNT DATA
 !                              THE SECOND TIME (PASS=1) TO READ THEM
       PASS=0
+      FIRST=.TRUE.
 !
 10    CONTINUE
       REWIND(NFIC)
 !     SKIPS COMMENTS
-1     READ(NFIC,FMT='(A)',END=1000,ERR=999) LIGNE
+1     CONTINUE
+      IF(FIRST) THEN
+        READ(NFIC,FMT='(A)',END=1000,ERR=999) LIGNE
+      ELSE
+!       FOR SOME COMPILERS READING AFTER END IS AN ERROR
+!       SO HERE ERROR IS TREATED AS END
+        READ(NFIC,FMT='(A)',END=1000,ERR=1000) LIGNE
+      ENDIF
       IF(LIGNE(1:1).EQ.'#') GO TO 1
 !
 !     NOW A LINE ANNOUNCING Q(??) OR Z(??)
@@ -71,7 +90,8 @@
 !     IDENTIFIES FIRST CHARACTER OF NAME
 2     CONTINUE
       IDEB=1
-      IF(LIGNE(IDEB:IDEB).EQ.' ') THEN
+!     SKIPPING SPACES OR TABS
+      IF(LIGNE(IDEB:IDEB).EQ.' '.OR.LIGNE(IDEB:IDEB).EQ.CHAR(9)) THEN
         IDEB=IDEB+1
         IF(IDEB.EQ.145) THEN
           READ(NFIC,FMT='(A)') LIGNE
@@ -104,7 +124,8 @@
 !       SKIPS UNITS (UNITS NOT CHECKED)
         READ(NFIC,FMT='(A)',END=1000,ERR=999) LIGNE
         PTS_CURVES(ICURVE)=0
-4       READ(NFIC,FMT='(A)',END=1001,ERR=999) LIGNE
+4       CONTINUE
+        READ(NFIC,FMT='(A)',END=1001,ERR=999) LIGNE
         IF(LIGNE(1:1).NE.'#') THEN
           PTS_CURVES(ICURVE)=PTS_CURVES(ICURVE)+1
           IF(PASS.EQ.1) THEN
@@ -123,6 +144,7 @@
 !       END OF BLOCK FOR CURVE ICURVE
 1001    NMAXPTS=MAX(NMAXPTS,PTS_CURVES(ICURVE))
 !       TREATS THE NEXT CURVE
+        FIRST=.FALSE.
         GO TO 1
       ELSE
         IF(LNG.EQ.1) THEN
@@ -177,7 +199,7 @@
           STOP
         ENDIF
         PASS=1
-!       SHOOT AGAIN
+!       SHOOT AGAIN WITH PASS = 1
         GO TO 10
       ENDIF
 !

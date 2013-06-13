@@ -5,11 +5,12 @@
      &(VEC,OP,FORMUL,
      & XMUL,F,G,H,U,V,W,SF,SG,SH,SU,SV,SW,
      & T,LEGO,
-     & XEL,YEL,ZEL, SURFAC,IKLE,NBOR,
-     & XNOR,YNOR,ZNOR,NPT,NELEM,NELMAX,IELM1,LV,MSK,MASKEL,MESH)
+     & XEL,YEL,ZEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
+     & XNOR,YNOR,ZNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
+     & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE)
 !
 !***********************************************************************
-! BIEF   V6P2                                  21/08/2010
+! BIEF   V6P3                                  21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES VECTORS.
@@ -54,23 +55,39 @@
 !+        V6P2
 !+   Call of VC13TT modified.
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        07/01/2013
+!+        V6P3
+!+   Arguments XPT, YPT and ZPT added, various XEL, YEL and ZEL changed
+!+   into XPT, etc. in the calls to 3D vectors.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| DIM1T          |-->| FIRST DIMENSION OF T (NELMAX OR NELEBX)
 !| F              |-->| FUNCTION USED IN THE VECTOR FORMULA 
 !| FORMUL         |-->| STRING WITH THE FORMULA DESCRIBING THE VECTOR
 !| G              |-->| FUNCTION USED IN THE VECTOR FORMULA 
 !| H              |-->| FUNCTION USED IN THE VECTOR FORMULA 
 !| IELM1          |-->| TYPE OF ELEMENT
+!| IKLBOR         |-->| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS.
 !| IKLE           |-->| CONNECTIVITY TABLE.
 !| LEGO           |-->| IF YES : THE VECTOR WILL BE ASSEMBLED
+!| LGSEG          |-->| LENGTH OF BOUNDARY SEGMENTS
 !| LV             |-->| VECTOR LENGTH OF THE MACHINE
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
+!| NELBOR         |-->| ADJACENT ELEMENT NUMBER
+!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
+!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
 !| NELEM          |-->| NUMBER OF ELEMENTS
+!| NELEM_AS       |-->| NUMBER OF ELEMENTS FOR THE CALL TO ASSVEC
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| NPT            |-->| NOMBRE OF POINTS OF VECTOR.
+!| NELMAX_AS      |-->| MAXIMUM NUMBER OF ELEMENTS FOR THE CALL TO ASSVEC
+!| NPT            |-->| NUMBER OF POINTS OF VECTOR.
+!| NULONE         |-->| LOCAL NUMBERING OF BOUNDARY ELEMENT IN ADJACENT
+!|                |   | ELEMENT.
 !| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
 !| SF             |-->| BIEF_OBJ STRUCTURE OF F
 !| SG             |-->| BIEF_OBJ STRUCTURE OF G
@@ -93,7 +110,7 @@
 !| ZNOR           |-->| Z-COMPONENT OF NORMAL VECTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF !, EX_VECTOS => VECTOS
+      USE BIEF, EX_VECTOS => VECTOS
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -101,13 +118,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NELMAX,NPT,NELEM,IELM1,LV
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),NBOR(*)
+      INTEGER, INTENT(IN) :: NELMAX,NPT,NELEM,IELM1,LV,NELEB,NELEBX
+      INTEGER, INTENT(IN) :: DIM1T
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),NBOR(*),IKLBOR(NELEBX,*)
+      INTEGER, INTENT(IN) :: NELBOR(NELEBX),NULONE(NELEBX,*)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX),LGSEG(NELEB)
       DOUBLE PRECISION, INTENT(IN)    :: XEL(*),YEL(*),ZEL(*)
+      DOUBLE PRECISION, INTENT(IN)    :: XPT(*),YPT(*),ZPT(*)
       DOUBLE PRECISION, INTENT(IN)    :: XNOR(*),YNOR(*),ZNOR(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,*),VEC(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: T(DIM1T,*),VEC(*)
       DOUBLE PRECISION, INTENT(IN)    :: XMUL,MASKEL(NELMAX)
 !
 !     STRUCTURES OF FUNCTIONS F, G, H, U, V, W AND REAL DATA
@@ -179,7 +199,7 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-          CALL VC00PP(XMUL,ZEL,SURFAC,
+          CALL VC00PP(XMUL,ZPT,SURFAC,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),T(1,5),T(1,6),FORMUL)
@@ -190,7 +210,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-          CALL VC00TT(XMUL,XEL,YEL,ZEL,SURFAC,
+          CALL VC00TT(XMUL,XPT,YPT,ZPT,SURFAC,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL,
      &                BIEF_NBPTS(11,MESH),BIEF_NBPTS(10,MESH),IELM1)
@@ -202,9 +222,9 @@
 !
         ELSEIF(IELM1.EQ.61) THEN
 !
-             CALL VC00FT(XMUL,XEL,YEL,ZEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NBOR,
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+             CALL VC00FT(XMUL,XPT,YPT,ZPT,
+     &                   IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),NBOR,
+     &                   NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
 !
 !
 !-----------------------------------------------------------------------
@@ -214,9 +234,11 @@
         ELSEIF(IELM1.EQ.71) THEN
 !
 !              FOR VERTICAL RECTANGULAR SIDES OF THE PRISMS
-               CALL VC00FF(XMUL,XEL,YEL,ZEL,
-     &                     IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NBOR,
-     &                     NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
+               CALL VC00FF(XMUL,XEL,YEL,ZPT,
+     &                     IKLBOR(1,1),IKLBOR(1,2),
+     &                     IKLBOR(1,3),IKLBOR(1,4),NBOR,
+     &                     NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
+     &                     NELBOR,NULONE,NELMAX)
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -264,14 +286,16 @@
 !
            IF(FORMUL(7:7).NE.'2') THEN
 !
-              CALL VC01FT(XMUL,SF,F,XEL,YEL,ZEL,
-     &             IKLE(1,1),IKLE(1,2),IKLE(1,3),NBOR,
-     &             NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+              CALL VC01FT(XMUL,SF,F,XPT,YPT,ZPT,
+     &                    IKLBOR(1,1),IKLBOR(1,2),
+     &                    IKLBOR(1,3),NBOR,
+     &                    NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
            ELSE
 !
-              CALL VC01FT2(XMUL,SF,F,SG,G,XEL,YEL,ZEL,
-     &             IKLE(1,1),IKLE(1,2),IKLE(1,3),NBOR,
-     &             NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+              CALL VC01FT2(XMUL,SF,F,SG,G,XPT,YPT,ZPT,
+     &                     IKLBOR(1,1),IKLBOR(1,2),
+     &                     IKLBOR(1,3),NBOR,
+     &                     NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
            ENDIF
 !
 !-----------------------------------------------------------------------
@@ -290,20 +314,22 @@
 !
         ELSEIF(IELM1.EQ.1) THEN
 !
-             CALL VC01OO(XMUL,SF,F,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
+             CALL VC01OO(XMUL,SF,F,LGSEG,
+     &                   IKLBOR(1,1),IKLBOR(1,2),NBOR,NELEB,NELEBX,
      &                   T(1,1),T(1,2)  )
 !
 !-----------------------------------------------------------------------
 !
-!       ELEMENT P1 QUADRILATERAL
+!       ELEMENT P1 QUADRILATERAL (IN A 3D MESH OF PRISMS)
 !
         ELSEIF(IELM1.EQ.71) THEN
 !
 !              FOR VERTICAL RECTANGULAR SIDES OF THE PRISMS
-               CALL VC01FF(XMUL,SF,F,XEL,YEL,ZEL,
-     &                     IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NBOR,
-     &                     NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
+               CALL VC01FF(XMUL,SF,F,XEL,YEL,ZPT,
+     &                     IKLBOR(1,1),IKLBOR(1,2),
+     &                     IKLBOR(1,3),IKLBOR(1,4),NBOR,
+     &                     NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
+     &                     NELBOR,NULONE,NELMAX)
 !
 !-----------------------------------------------------------------------
 !
@@ -311,7 +337,7 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-             CALL VC01PP(XMUL,SF,F,ZEL,SURFAC,
+             CALL VC01PP(XMUL,SF,F,ZPT,SURFAC,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4),T(1,5),T(1,6))
@@ -322,7 +348,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-             CALL VC01TT(XMUL,SF,F,XEL,YEL,ZEL,
+             CALL VC01TT(XMUL,SF,F,XPT,YPT,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
 !
@@ -332,7 +358,7 @@
 !
         ELSEIF(IELM1.EQ.30) THEN
 !
-             CALL VC01TT0(XMUL,SF,F,XEL,YEL,ZEL,
+             CALL VC01TT0(XMUL,SF,F,XPT,YPT,ZPT,
      &                   IKLE(:,1),IKLE(:,2),IKLE(:,3),IKLE(:,4),
      &                   NELEM,NELMAX,VEC)
 !
@@ -374,7 +400,7 @@
 !
         IF(IELM1.EQ.41.AND.FORMUL(8:8).EQ.'*') THEN
 !
-          CALL VC02PP_STAR(XMUL,SF,SG,SH,SU,F,G,H,U,XEL,YEL,ZEL,SURFAC,
+          CALL VC02PP_STAR(XMUL,SF,SG,SH,SU,F,G,H,U,XEL,YEL,ZPT,SURFAC,
      &                     IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                     IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),
      &                     T(1,2),T(1,3),T(1,4),T(1,5),T(1,6),FORMUL)
@@ -479,7 +505,7 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XEL,YEL,ZEL,
+          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XEL,YEL,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),T(1,5),T(1,6),SPECAD,FORMUL,
@@ -492,7 +518,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-          CALL VC04TT(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XEL,YEL,ZEL,
+          CALL VC04TT(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XPT,YPT,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),FORMUL,SPECAD,
@@ -529,39 +555,30 @@
 !
 !-----------------------------------------------------------------------
 !
-!       ELEMENT P1 TRIANGLE (BOTTOM OR SURFACE OF A 3D MESH ?)
-!
-        IF(IELM1.EQ.11) THEN
-!
-             CALL VC05AA(XMUL,SW,W,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3) )
-!
-!-----------------------------------------------------------------------
-!
 !       ELEMENT P1 TRIANGLE FOR VERTICAL SIDES OF THE PRISMS SPLIT
 !       IN TETRAHEDRONS
 !
-        ELSEIF(IELM1.EQ.61) THEN
+        IF(IELM1.EQ.61) THEN
 !
-          CALL VC05FT(XMUL,SU,SV,U,V,XEL,YEL,ZEL,
-     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NBOR,
-     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+          CALL VC05FT(XMUL,SU,SV,U,V,XPT,YPT,ZPT,
+     &                IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),NBOR,
+     &                NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
 !
 !       ELEMENT P1 QUADRILATERAL FOR VERTICAL SIDES OF THE PRISMS
 !
         ELSEIF(IELM1.EQ.71) THEN
 !
-          CALL VC05FF(XMUL,SU,SV,U,V,XEL,YEL,ZEL,
-     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NBOR,
-     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
+          CALL VC05FF(XMUL,SU,SV,U,V,XEL,YEL,ZPT,
+     &                IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),IKLBOR(1,4),
+     &                NBOR,NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
+     &                NELBOR,NULONE,NELMAX)
 !
 !       ELEMENT LINEAR SEGMENT
 !
         ELSEIF(IELM1.EQ.1) THEN
 !
-          CALL VC05OO(XMUL,SU,SV,U,V,XNOR,YNOR,SURFAC,
-     &                IKLE,NBOR,NELEM,NELMAX,T(1,1),T(1,2))
+          CALL VC05OO(XMUL,SU,SV,U,V,XNOR,YNOR,LGSEG,
+     &                IKLBOR,NBOR,NELEB,NELEBX,T(1,1),T(1,2))
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -638,7 +655,7 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-             CALL VC08PP(XMUL,SF,SU,SV,SW,F,U,V,W,XEL,YEL,ZEL,
+             CALL VC08PP(XMUL,SF,SU,SV,SW,F,U,V,W,XEL,YEL,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4),T(1,5),T(1,6))
@@ -649,7 +666,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-             CALL VC08TT(XMUL,SF,SU,SV,SW,F,U,V,W,XEL,YEL,ZEL,
+             CALL VC08TT(XMUL,SF,SU,SV,SW,F,U,V,W,XPT,YPT,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4))
@@ -675,8 +692,6 @@
 !
         ENDIF
 !
-! A.D. MODIFICATION 25/11/04
-!
 !=======================================================================
 !     VECTOR U GRAD(F) 2
 !=======================================================================
@@ -701,7 +716,7 @@
 !
         IF(IELM1.EQ.41) THEN
 !
-             CALL VC18PP(XMUL,SF,SU,SV,F,U,V,XEL,YEL,ZEL,
+             CALL VC18PP(XMUL,SF,SU,SV,F,U,V,XEL,YEL,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3))
@@ -731,7 +746,6 @@
 !
         ENDIF
 !
-!  A.D. END OF MODIFICATION 25/11/04
 !=======================================================================
 !     VECTOR Q GRAD(F)
 !=======================================================================
@@ -803,8 +817,8 @@
 !
         IF(IELM1.EQ.1) THEN
 !
-             CALL VC10OO(XMUL,SF,SU,SV,F,U,V,XNOR,YNOR,SURFAC,
-     &                   IKLE,NBOR,NELEM,NELMAX,T(1,1),T(1,2)  )
+             CALL VC10OO(XMUL,SF,SU,SV,F,U,V,XNOR,YNOR,LGSEG,
+     &                   IKLBOR,NBOR,NELEB,NELEBX,T(1,1),T(1,2))
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -849,7 +863,7 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-! CHECKS IF G IS DISC P1
+! CHECKS IF G IS DISCONTINUOUS P1
 !
          IF (SG%DIM1.EQ.NELEM.AND.SG%DIM2.EQ.3.AND.
      &       SG%DIMDISC.EQ.11) THEN
@@ -894,7 +908,7 @@
         ELSEIF(IELM1.EQ.41) THEN
 !
              CALL VC11PP(XMUL,SF,SG,F,G,
-     &                   XEL,YEL,ZEL,
+     &                   XEL,YEL,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
@@ -906,7 +920,7 @@
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
              CALL VC11TT(XMUL,SF,SG,F,G,
-     &                   XEL,YEL,ZEL,
+     &                   XPT,YPT,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4),ICOORD)
@@ -921,11 +935,11 @@
 ! CALLING ASSVEC AT THE END OF THE SUBROUTINE.
 !
              CALL VC11TT0(XMUL,SF,SG,F,G,
-     &                   XEL,YEL,ZEL,
-     &                   IKLE(1:NELEM,1),IKLE(1:NELEM,2),
-     &                   IKLE(1:NELEM,3),IKLE(1:NELEM,4),
-     &                   NELEM,MESH%NPOIN,
-     &                   VEC,ICOORD)
+     &                    XPT,YPT,ZPT,
+     &                    IKLE(1:NELEM,1),IKLE(1:NELEM,2),
+     &                    IKLE(1:NELEM,3),IKLE(1:NELEM,4),
+     &                    NELEM,MESH%NPOIN,
+     &                    VEC,ICOORD)
 !
 !
 !-----------------------------------------------------------------------
@@ -1031,13 +1045,13 @@
 !
              IF(FORMUL(1:15).EQ.'GRADF(X,Y)     ') THEN
 !            SIMPLIFIED FORMULATION FOR EFFICIENCY AND ACCURACY
-             CALL VC13PP2(XMUL,SF,F,XEL,YEL,ZEL,
+             CALL VC13PP2(XMUL,SF,F,XEL,YEL,ZPT,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
              ELSEIF( FORMUL(8:15).EQ.'        ') THEN
 !                    FORMUL(6:7) IS LEFT FOR OPTIONS
-             CALL VC13PP(XMUL,SF,F,XEL,YEL,ZEL,
+             CALL VC13PP(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                   T(1,3),T(1,4),T(1,5),T(1,6),ICOORD,FORMUL)
@@ -1058,7 +1072,7 @@
              IF(FORMUL(1:5).EQ.'GRADF'.AND.
      &          FORMUL(8:15).EQ.'        ') THEN
 !              FORMUL(6:7) IS LEFT FOR OPTIONS
-               CALL VC13TT(XMUL,SF,F,XEL,YEL,ZEL,
+               CALL VC13TT(XMUL,SF,F,XPT,YPT,ZPT,
      &                     IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                     NELEM,NELMAX,T(1,1),T(1,2),
      &                     T(1,3),T(1,4),ICOORD,FORMUL)
@@ -1338,8 +1352,13 @@
           STOP
         ENDIF
 !
-        CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
-     &              T,INIT,LV,MSK,MASKEL,BIEF_NBPEL(IELM1,MESH))
+        IF(DIMENS(IELM1).EQ.MESH%DIM) THEN
+          CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
+     &                T,INIT,LV,MSK,MASKEL,BIEF_NBPEL(IELM1,MESH))
+        ELSEIF(NELEB.GT.0) THEN
+          CALL ASSVEC(VEC, IKLBOR, NPT ,NELEB,NELEBX,IELM1,
+     &                T,INIT,LV,MSK,MASKEL,BIEF_NBPEL(IELM1,MESH))
+        ENDIF
 !
       ENDIF
 !

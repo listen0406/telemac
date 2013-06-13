@@ -15,10 +15,10 @@
      & MAT,RHS,UNK,TB,S,BD,PRECCU,SOLSYS,CFLMAX,OPDVIT,OPTSOU,
      & NFRLIQ,SLVPRO,EQUA,VERTIC,ADJO,ZFLATS,TETAZCOMP,UDEL,VDEL,DM1,
      & ZCONV,COUPLING,FLBOR,BM1S,BM2S,CV1S,VOLU2D,V2DPAR,UNSV2D,
-     & NUMDIG,NWEIRS,NPSING,HFROT,FLULIM,YAFLULIM,RAIN,PLUIE)
+     & NDGA1,NDGB1,NWEIRS,NPSING,HFROT,FLULIM,YAFLULIM,RAIN,PLUIE,MAXADV)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    PROPAGATION - DIFFUSION - SOURCE TERMS STEP TO SOLVE
@@ -120,6 +120,22 @@
 !+        V6P2
 !+   Rain and evaporation added
 !
+!history  J-M HERVOUET (LNHE)
+!+        09/04/2013
+!+        V6P3
+!+   DIMGLO=MESH%GLOSEG%DIM1 used in call to CVTRVF_POS_2. Strangely 
+!+   avoids an "array temporary created" with Intel compiler.
+!
+!history  J-M HERVOUET (LNHE)
+!+        12/04/2013
+!+        V6P3
+!+   Value of NELBOR controlled for allowing bound checking.
+!
+!history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
+!+        12/06/2013
+!+        V6P3
+!+   Adaptation to the dynamic allocation of weirs
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
 !| A32            |<->| MATRIX
@@ -203,14 +219,17 @@
 !|                |   | =1. : NORMAL   =0. : MASKED
 !| MASSES         |-->| MASS OF WATER ADDED BY SOURCE TERM
 !| MASS_RAIN      |-->| MASS ADDED BY RAIN OR EVAPORATION
+!| MAXADV         |-->| MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES
 !| MAT            |<--| BLOCK OF MATRICES
 !| MBOR           |<--| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPSING         |-->| NUMBER OF POINTS FOR EVERY SINGULARITY.
-!| NUMDIG         |-->| NUMDIG(K,I,NP) : BOUNDARY NUMBER OF POINT NP
-!|                |   | OF SIDE K OF WEIR I.
+!| NDGA1          |-->| NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
+!|                |   | OF WEIR I (side1)
+!| NDGB1          |-->| NDGB1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
+!|                |   | OF WEIR I (side2)
 !| NWEIRS         |-->| NUMBER OF SINGULARITIES
 !| OPDVIT         |-->| OPTION FOR DIFFUSION OF VELOCITIES
 !| OPTBAN         |-->| KEYWORD: 'OPTION FOR THE TREATMENT OF TIDAL FLATS' 
@@ -291,7 +310,7 @@
 !
       INTEGER, INTENT(IN) :: LT,OPTSUP(4),KDIR,KFROT,ICONVF(4),NWEIRS
       INTEGER, INTENT(IN) :: IORDRH,IORDRU,ISOUSI,OPTBAN,OPTSOU,SOLSYS
-      INTEGER, INTENT(IN)             :: OPDVIT,NFRLIQ,HFROT
+      INTEGER, INTENT(IN)             :: OPDVIT,NFRLIQ,HFROT,MAXADV
       DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOH,AGGLOU
       DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU
       DOUBLE PRECISION, INTENT(IN)    :: TETAZCOMP
@@ -302,11 +321,10 @@
       TYPE(SLVCFG), INTENT(INOUT)     :: SLVPRO
       CHARACTER(LEN=20),  INTENT(IN)  :: EQUA
       CHARACTER(LEN=*) ,  INTENT(IN)  :: COUPLING
-!                                                           NPSMAX
-      INTEGER, INTENT(IN) :: NPSING(NWEIRS),NUMDIG(2,NWEIRS,*     )
 !
 !  STRUCTURES OF VECTORS
 !
+      TYPE(BIEF_OBJ), INTENT(IN)    :: NPSING,NDGA1,NDGB1
       TYPE(BIEF_OBJ), INTENT(IN)    :: UCONV,VCONV,SMH,UN,VN,HN
       TYPE(BIEF_OBJ), INTENT(IN)    :: VOLU2D,V2DPAR,UNSV2D,FLULIM
       TYPE(BIEF_OBJ), INTENT(INOUT) :: RO,UDEL,VDEL,DM1,ZCONV,FLBOR
@@ -348,7 +366,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IELMU,IELMH,UDIR,UDDL,UNEU,HOND,UNONNEU,IELEM,NELEM
-      INTEGER I1,I2,I3,DIMLIM,N,IOPT,DISCLIN
+      INTEGER I1,I2,I3,DIMLIM,DIMGLO,N,IOPT,DISCLIN
 !
       DOUBLE PRECISION Z(1),SL1,SL1U,C,FL1,FL2
 !
@@ -362,6 +380,7 @@
 !-----------------------------------------------------------------------
 !
       DIMLIM=LIMPRO%DIM1
+      DIMGLO=MESH%GLOSEG%DIM1
 !
       IELMH=H%ELM
       IELMU=U%ELM
@@ -904,9 +923,10 @@
      &      LIMPRO%I(1+2*DIMLIM:3*DIMLIM),
      &      KDIR,3,MESH%NPTFR,FLBOR,.FALSE.,
      &      V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,MASKPT,
-     &      MESH%GLOSEG%I(                 1:  MESH%GLOSEG%DIM1),
-     &      MESH%GLOSEG%I(MESH%GLOSEG%DIM1+1:2*MESH%GLOSEG%DIM1),
-     &      MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,0.D0)
+     &      MESH%GLOSEG%I(       1:  DIMGLO),
+     &      MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
+     &      MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,0.D0,
+     &      MAXADV)
 !                       2: HARDCODED OPTION
 !
         IF(IELMU.NE.11) THEN
@@ -1140,7 +1160,11 @@
 !
       IF(OPTBAN.EQ.3) THEN
         DO I=1,MESH%NPTFR
-          FLBOR%R(I)=FLBOR%R(I)*TE5%R(MESH%NELBOR%I(I))
+          N=MESH%NELBOR%I(I)
+!         N MAY BE 0 IN PARALLELISM
+          IF(N.GT.0) THEN
+            FLBOR%R(I)=FLBOR%R(I)*TE5%R(N)
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -1149,9 +1173,9 @@
 !
       IF(NWEIRS.GT.0) THEN
         DO N=1,NWEIRS
-          DO I=1,NPSING(N)
-            I1=NUMDIG(1,N,I)
-            I2=NUMDIG(2,N,I)
+          DO I=1,NPSING%I(N)
+            I1=NDGA1%ADR(N)%P%I(I)
+            I2=NDGB1%ADR(N)%P%I(I)
             IF(I1.GT.0) THEN
               FL1=FLBOR%R(I1)
             ELSE
@@ -1208,8 +1232,12 @@
      &            1.D0,T6,S,S,S,S,S,MESH,.TRUE.,MASK%ADR(HOND)%P)
       IF(OPTBAN.EQ.3) THEN
         DO I=1,MESH%NPTFR
-          T2%R(I)=T2%R(I)*TE5%R(MESH%NELBOR%I(I))
-          T5%R(I)=T5%R(I)*TE5%R(MESH%NELBOR%I(I))
+          N=MESH%NELBOR%I(I)
+!         N MAY BE 0 IN PARALLELISM
+          IF(N.GT.0) THEN
+            T2%R(I)=T2%R(I)*TE5%R(N)
+            T5%R(I)=T5%R(I)*TE5%R(N)
+          ENDIF
         ENDDO
       ENDIF
       CALL OSDB( 'X=X+Y   ' , CV1 , T2 , S , C , MESH )

@@ -4,7 +4,8 @@
 !
      &(MESH,S,EBOR,MASKEL,MASK,QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,
      & LIMTEC,DT,MSK,ENTET,T1,T2,T3,T4,T8,ZFCL,HZ,HZN,GLOSEG,DIMGLO,
-     & FLODEL,FLULIM,NSEG,UNSV2D,CSF_SABLE,ICLA,FLBCLA,AVA,LIQBOR,QBOR)
+     & FLODEL,FLULIM,NSEG,UNSV2D,CSF_SABLE,ICLA,FLBCLA,AVA,LIQBOR,QBOR,
+     & MAXADV)
 !
 !***********************************************************************
 ! SISYPHE   V6P2                                   21/07/2011
@@ -75,6 +76,11 @@
 !+  Optimisation, and FLBCLA built and kept for use in bilan_sisyphe
 !+  Treatment of QBOR added     
 !
+!history  J-M HERVOUET (EDF-LNHE)
+!+        25/12/2012
+!+        V6P3
+!+  3 arguments added to VECTOS.    
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| DT             |-->| TIME STEP
@@ -96,6 +102,7 @@
 !| MASK           |-->| BLOCK OF MASKS, EVERY ONE FOR A TYPE OF BOUNDARY
 !|                |   | SEE DIFFIN.F IN LIBRARY BIEF.
 !| MASKEL         |-->| MASKING OF ELEMENTS
+!| MAXADV         |-->| MAXIMUM NUMBER OF ITERATIONS (IN POSITIVE_DEPTH)
 !| MESH           |<->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -126,7 +133,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN)    :: S,MASKEL,MASK,QSX,QSY
       INTEGER,          INTENT(IN)    :: IELMT,NPOIN,NPTFR,KENT,KDIR
-      INTEGER,          INTENT(IN)    :: DIMGLO,NSEG,ICLA,KDDL
+      INTEGER,          INTENT(IN)    :: DIMGLO,NSEG,ICLA,KDDL,MAXADV
       INTEGER,          INTENT(IN)    :: GLOSEG(DIMGLO,2)
       DOUBLE PRECISION, INTENT(IN)    :: DT,CSF_SABLE,AVA(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLULIM(NSEG)
@@ -171,22 +178,11 @@
         ENDIF
       ENDDO
 !
-!     CALL VECTOR(T1,'=','VGRADP          ',QSX%ELM,-1.D0,
-!    *            S,S,S,QSX,QSY,S,MESH,MSK,MASKEL)
-!                 T1 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
-!                 BUT TO GET THE NON ASSEMBLED FORM MESH%W
-!     JUST LIKE CALL VECTOR BUT WITHOUT ASSEMBLING T1 BECAUSE LEGO IS SET
-!     TO FALSE (ONLY NON ASSEMBLED MESH%W%R IS USED AFTER)
-      CALL VECTOS(T1%R,'=','VGRADP          ',-1.D0,
-     &            S%R,S%R,S%R,QSX%R,QSY%R,S%R,
-     &            S,S,S,QSX,QSY,S,
-!                           LEGO
-     &            MESH%W%R,.FALSE.,
-     &            MESH%XEL%R  , MESH%YEL%R  , MESH%ZEL%R  ,
-     &            MESH%SURFAC%R,MESH%IKLE%I,MESH%NBOR%I,
-     &            MESH%XSGBOR%R, MESH%YSGBOR%R, MESH%ZSGBOR%R,
-     &            BIEF_NBPTS(QSX%ELM,MESH),MESH%NELEM,MESH%NELMAX,
-     &            QSX%ELM,MESH%LV,MSK,MASKEL%R,MESH)
+!     HERE T1 MAY NOT BE ASSEMBLED, WE WORK DIRECTLY ON MESH%W%R AFTER
+!     ADD LEGO=.FALSE. WHEN IT IS AN OPTIONAL ARGUMENT
+!
+      CALL VECTOR(T1,'=','VGRADP          ',QSX%ELM,-1.D0,
+     *            S,S,S,QSX,QSY,S,MESH,MSK,MASKEL,LEGO=.FALSE.)
 !
       CALL POSITIVE_DEPTHS(T1,T2,T3,T4,HZ,HZN,MESH,
      &                     FLODEL,.TRUE.,FLBCLA,DT,UNSV2D,NPOIN,
@@ -196,7 +192,7 @@
      &                     1,FLULIM,
      &                     LIMTEC%I,T8%R  ,KDIR,ENTET,MESH%W%R,
 !                                   EBOR%R
-     &                     'SISYPHE                 ',2)
+     &                     'SISYPHE                 ',2,MAXADV)
 !                                                     2 : HARDCODED
 !                             OPTION FOR POSITIVE DEPTHS ALGORITHMS
 !                             HERE CHOICE OF OPTION INDEPENDENT OF

@@ -55,6 +55,8 @@ DATE          = `date '+%d/%m/%y %H:%M'`
 MESSAGE       = @echo "$(PWD) $(LIBRARY) $(LOGNAME) $(DATE) $@ ($?)" >>$(JOURNAL);echo
 
 PARTEL        = partel
+PARTEL_PARA   = partel_para
+PARTEL_PRELIM = partel_prelim
 GRETEL        = gretel
 GREDELPTS     = gredelpts
 GREDELSEG     = gredelseg
@@ -65,7 +67,7 @@ DIFFSEL       = diffsel
 DEST	      = $(PROJECT)/parallel/parallel_$(VERSION)/$(DIRLIB)
 #
 
-LKLIB         = $(PROJECT)/parallel/parallel_$(VERSION)/$(DIRLIB)/libmetis.a 
+LKLIB         = $(LIBS_MPI) $(PROJECT)/parallel/parallel_$(VERSION)/$(DIRLIB)/libmetis.a 
 
 INSTALL	      = cp
 
@@ -75,9 +77,7 @@ SRCS	      = interface_parallel.f \
 		errpvm.f \
 		get_mpi_parameters.f \
 		org_charac_type1.f \
-		p_org_fonction_type.f \
-		p_org_charac_type_4d.f \
-		p_org_fonction_type_4d.f \
+		org_charac_type_alg.f \
 		p_dmax.f \
 		p_dmin.f \
 		p_dsum.f \
@@ -93,6 +93,7 @@ SRCS	      = interface_parallel.f \
 		p_mpi_address3.f \
 		p_mpi_alltoall.f \
 		p_mpi_alltoallv.f \
+		p_mpi_alltoallv_alg.f \
 		p_mpi_alltoallv_i.f \
 		p_mpi_type_commit.f \
 		p_mpi_type_get_extent.f \
@@ -106,12 +107,11 @@ SRCS	      = interface_parallel.f \
 		p_wait_paraco.f \
 		p_writ.f \
 		p_iwrit.f \
-		p_iwrit_c.f \
-		p_mpi_alltoallv_toma2.f \
-		p_mpi_alltoallv_toma3.f \
-		p_mpi_alltoallv_toma4.f
+		p_iwrit_c.f 
 
-SRCS_PARTEL= partel.f
+SRCS_PARTEL= partel.F
+SRCS_PARTEL_PARA= partel_para.F 
+SRCS_PARTEL_PRELIM= partel_prelim.f
 SRCS_GRETEL= gretel_autop.f
 SRCS_GREDELPTS= gredelpts_autop.f
 SRCS_GREDELSEG= gredelseg_autop.f
@@ -122,8 +122,11 @@ SRCS_DIFFSEL=diffsel.f
 #
 #------- Objets
 #
-OBJS = $(SRCS:.f=.o)
-OBJS_PARTEL = $(SRCS_PARTEL:.f=.o)
+TMP= $(SRCS:.f=.o)
+OBJS= $(TMP:.F=.o)
+OBJS_PARTEL = $(SRCS_PARTEL:.F=.o)
+OBJS_PARTEL_PARA = $(SRCS_PARTEL_PARA:.F=.o)
+OBJS_PARTEL_PRELIM = $(SRCS_PARTEL_PRELIM:.f=.o)
 OBJS_GRETEL = $(SRCS_GRETEL:.f=.o)
 OBJS_GREDELPTS = $(SRCS_GREDELPTS:.f=.o)
 OBJS_GREDELSEG = $(SRCS_GREDELSEG:.f=.o)
@@ -139,7 +142,7 @@ SHELL	      = /bin/sh
 # Definition des cibles
 #
 
-all:		$(LIBRARY) $(PARTEL) $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) $(DIFFSEL)
+all:		$(LIBRARY) $(PARTEL) $(PARTEL_PARA) $(PARTEL_PRELIM) $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) $(DIFFSEL)
 
 $(LIBRARY):	$(OBJS)
 		$(MESSAGE) "Archive $(LIBRARY) ..."
@@ -147,9 +150,11 @@ $(LIBRARY):	$(OBJS)
 		@if [ $(LIB_RANLIB) ]; then $(LIB_RANLIB) $(LIBRARY) > /dev/null ; fi
 		@echo "Termine."
 
-$(PARTEL) : $(OBJS_PARTEL) $(OBJS_GRETEL) $(OBJS_GREDELPTS) $(OBJS_GREDELSEG) $(OBJS_GREDELMET) $(OBJS_GREDELHYD) $(OBJS_DIFFSEL)
+$(PARTEL) : $(OBJS_PARTEL) $(OBJS_PARTEL_PARA) $(OBJS_PARTEL_PRELIM) $(OBJS_GRETEL) $(OBJS_GREDELPTS) $(OBJS_GREDELSEG) $(OBJS_GREDELMET) $(OBJS_GREDELHYD) $(OBJS_DIFFSEL)
 		$(MESSAGE) "Link de PARTEL/GRETEL/GREDELPTS/GREDELSEG/GREDELMET/GREDELHYD ..."
 		$(FC2) $(LKO) $(LK_OPT_OUTNAME) $(PARTEL) $(OBJS_PARTEL) $(LKLIB) 
+		$(FC) $(LKO) $(LK_OPT_OUTNAME) $(PARTEL_PARA) $(OBJS_PARTEL_PARA) $(LKLIB) 
+		$(FC2) $(LKO) $(LK_OPT_OUTNAME) $(PARTEL_PRELIM) $(OBJS_PARTEL_PRELIM) $(LKLIB) 
 		$(FC2) $(LKO) $(LK_OPT_OUTNAME) $(GRETEL) $(OBJS_GRETEL) $(LKLIB) 
 		$(FC2) $(LKO) $(LK_OPT_OUTNAME) $(GREDELPTS) $(OBJS_GREDELPTS) $(LKLIB) 
 		$(FC2) $(LKO) $(LK_OPT_OUTNAME) $(GREDELSEG) $(OBJS_GREDELSEG) $(LKLIB) 
@@ -159,7 +164,7 @@ $(PARTEL) : $(OBJS_PARTEL) $(OBJS_GRETEL) $(OBJS_GREDELPTS) $(OBJS_GREDELSEG) $(
 		@echo "Termine."
 
 menage:;	$(MESSAGE) "Efface les objets, librairies, executables et core-file."
-		@rm -f $(OBJS) $(OBJS_PARTEL) $(OBJS_GRETEL) $(OBJS_GREDELPTS) $(OBJS_GREDELSEG) $(OBJS_GREDELMET) $(OBJS_GREDELHYD) $(OBJS_DIFFSEL) *.a $(PARTEL) $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) $(DIFFSEL) *.g90 core
+		@rm -f $(OBJS) $(OBJS_PARTEL) $(OBJS_PARTEL_PARA) $(OBJS_PARTEL_PRELIM) $(OBJS_GRETEL) $(OBJS_GREDELPTS) $(OBJS_GREDELSEG) $(OBJS_GREDELMET) $(OBJS_GREDELHYD) $(OBJS_DIFFSEL) *.a $(PARTEL) $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) $(DIFFSEL) *.g90 core
 
 Menage:;	$(MESSAGE) "Efface les objets, bibliotheques et core-file."
 		@rm -f $(OBJS) *$(VERSION).a core tags
@@ -220,6 +225,27 @@ libcray:
 		remsh $(NAME_CRAY) -l $(USR_CRAY) "rm -rf compilation "
 		
 #------- Regles de compilation des sources FORTRAN
+
+.F.o:
+	@echo "=> Compilation de $< :"
+	@if [ ! -d ../$(DIRLIB) ]; then \
+	echo "creation du repertoire $(DIRLIB)";mkdir ../$(DIRLIB); fi
+	@if [ "$(DIRLIB)" = "unicos" ]; then \
+          DIR="`whoami`@`uname -n`:`pwd`" ; \
+          remsh $(NAME_CRAY) -l $(USR_CRAY) \
+	  "cd compilation ;\
+	  rcp $$DIR/$(<F) . ;\
+	  $(FC_CRAY) $(FCFLAG_CRAY) $(<F) ;\
+	  rm $(*F).F ;\
+	  rcp $(*F).o $$DIR/. ";\
+	else \
+	  $(FC) $(FFLAGS) $< ; fi;
+	@if [ -r *.mod ]; then \
+	 echo "Transfert du module $(@F:.o=.mod) ";\
+	 cp  *.mod $(DEST)/.; /bin/rm *.mod; fi;
+	@if [ -r *.MOD ]; then \
+	 echo "Transfert du module $(@F:.o=.MOD) ";\
+	 cp  *.MOD $(DEST)/.; /bin/rm *.MOD; fi;
 
 .f.o:
 	@echo "=> Compilation de $< :"

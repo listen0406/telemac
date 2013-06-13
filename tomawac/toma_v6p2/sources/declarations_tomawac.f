@@ -50,28 +50,33 @@
 !
 !     DECLARES BIEF STRUCTURES
 !
-!> @brief
-! variables 4d a convecter
+!     variables 4d a convecter
+!
       TYPE (BIEF_OBJ), TARGET :: SF
-!> @brief
-! coefficient b pour convection
+!
+!     coefficient b pour convection
+!
       TYPE (BIEF_OBJ), TARGET :: SB
-!> @brief
-! tableaux des frequences de discretisation
+!
+!     tableaux des frequences de discretisation
+!
       TYPE (BIEF_OBJ), TARGET :: SFR
-!> @brief
-! tableaux des pas de frequence
+!
+!     tableaux des pas de frequence
+!
       TYPE (BIEF_OBJ), TARGET :: SDFR
-!> @brief
-! tableaux pour les interactions non lineaires
+!
+!     tableaux pour les interactions non lineaires
+!
       TYPE (BIEF_OBJ), TARGET :: SCOEF
-!> @brief
-! tableau des pieds des caracteristiques
+!
+!     tableau des pieds des caracteristiques
+!
       TYPE (BIEF_OBJ), TARGET :: SSHP1
-!> @brief
-! tableau des pieds des caracteristiques
+!
+!     tableau des pieds des caracteristiques
+!
       TYPE (BIEF_OBJ), TARGET :: SSHZ
-!> @brief
 !
       TYPE (BIEF_OBJ), TARGET ::SCT,SCF,SSHF,SXK,SCG ,
      & SZF,SDEPTH,SUC,SVC,SUC1,SVC1,SUC2,SVC2,SDZHDT,SDZX ,
@@ -96,7 +101,6 @@
 !     EXTENSION OF IKLE2 (WITH LARGER NUMBER OF ELEMENTS)
 !
       TYPE(BIEF_OBJ) :: IKLE_EXT
-!
 !
 !     BIEF_OBJ STRUCTURES FOR ARRAYS OF DIMENSION NPOIN3
 !
@@ -124,119 +128,157 @@
 !     NUMBER OF DISCRETISED FREQUENCIES
 ! 
       INTEGER NF
-!> @brief PERIOD FOR LISTING PRINTOUTS
-! periode pour les sorties listing
+!
+!     PERIOD FOR LISTING PRINTOUTS
+! 
       INTEGER LISPRD
-!> @brief PERIOD FOR GRAPHIC PRINTOUTS
-! periode pour les sorties graphiques
+!
+!     PERIOD FOR GRAPHIC PRINTOUTS
+! 
       INTEGER GRAPRD
-!> @brief NUMBER OF TIME STEP
-! nombre de pas de temps
+!
+!     NUMBER OF TIME STEP
+! 
       INTEGER NIT
-!> @brief TIDE REFRESHING PERIOD
-! periode d'actualisation de la maree
+!
+!     TIDE REFRESHING PERIOD
+! 
       INTEGER LAM
-!> @brief RANK OF THE WATER LEVEL DATA IN THE TELEMAC FILE
-! rang du niveau de la maree dans le fichier telemac
+!
+!     RANK OF THE WATER LEVEL DATA IN THE TELEMAC FILE
+! 
       INTEGER IDHMA
-!> @brief NUMBER OF FIRST ITERATION FOR GRAPHICS PRINTOUTS
-! numero de la premiere iteration pour les sorties graphiques
+!
+!     NUMBER OF FIRST ITERATION FOR GRAPHICS PRINTOUTS
+! 
       INTEGER GRADEB
-!> @brief NUMBER OF BOTTOM SMOOTHINGS
-! nombre de lissages du fond
+!
+!     NUMBER OF BOTTOM SMOOTHINGS
+! 
       INTEGER LISFON
-!> @brief WIND GENERATION
-! indicateur de type de terme input par vent
+!
+!     WIND GENERATION
+!     
       INTEGER SVENT
-!> @brief WHITECAPPING DISSIPATION
-! indicateur de type de terme moutonnement
+!
+!     WHITECAPPING DISSIPATION
+! 
       INTEGER SMOUT
-!> @brief BOTTOM FRICTION DISSIPATION
-! indicateur de type de terme frottement
+!
+!     BOTTOM FRICTION DISSIPATION
+! 
       INTEGER SFROT
-!> @brief NON-LINEAR TRANSFERS BETWEEN FREQUENCIES
-! indicateur de type de terme interactions non_lineaires
+!
+!     NON-LINEAR TRANSFERS BETWEEN FREQUENCIES
+! 
       INTEGER STRIF
-!> @brief DEPTH-INDUCED BREAKING DISSIPATION
-! indicateur de type de terme deferlement
+!
+!     DEPTH-INDUCED BREAKING DISSIPATION
+! 
       INTEGER SBREK
-!> @brief DEPTH-INDUCED BREAKING 1 (BJ) QB COMPUTATION METHOD
-! modele deferlement bj : mode calcul de qb
+!
+!     DEPTH-INDUCED BREAKING 1 (BJ) QB COMPUTATION METHOD
+! 
       INTEGER IQBBJ
-!> @brief DEPTH-INDUCED BREAKING 1 (BJ) HM COMPUTATION METHOD
-! modele deferlement bj : mode calcul de hm
+!
+!     DEPTH-INDUCED BREAKING 1 (BJ) HM COMPUTATION METHOD
+! 
       INTEGER IHMBJ
-!> @brief DEPTH-INDUCED BREAKING 1 (BJ) CHARACTERISTIC FREQUENCY
-! modele deferlement bj : mode calcul de freq. caracteristique
+!
+!     DEPTH-INDUCED BREAKING 1 (BJ) CHARACTERISTIC FREQUENCY
+! 
       INTEGER IFRBJ
-!> @brief DEPTH-INDUCED BREAKING 2 (TG) CHARACTERISTIC FREQUENCY
-! modele deferlement tg : mode calcul de freq. caracteristique
+!
+!     DEPTH-INDUCED BREAKING 2 (TG) CHARACTERISTIC FREQUENCY
+! 
       INTEGER IFRTG
-!> @brief DEPTH-INDUCED BREAKING 2 (TG) WEIGHTING FUNCTION
-! modele deferlement tg : mode calcul de w(h)
+!
+!     DEPTH-INDUCED BREAKING 2 (TG) WEIGHTING FUNCTION
+! 
       INTEGER IWHTG
-!> @brief DEPTH-INDUCED BREAKING 3 (RO) WAVE HEIGHT DISTRIBUTION
-! modele deferlement ro : distribution houle
+!
+!     DEPTH-INDUCED BREAKING 3 (RO) WAVE HEIGHT DISTRIBUTION
+! 
       INTEGER IDISRO
-!> @brief DEPTH-INDUCED BREAKING 3 (RO) EXPONENT WEIGHTING FUNCTION
-! modele deferlement ro : exposant n
+!
+!     DEPTH-INDUCED BREAKING 3 (RO) EXPONENT WEIGHTING FUNCTION
+! 
       INTEGER IEXPRO
-!> @brief DEPTH-INDUCED BREAKING 3 (RO) CHARACTERISTIC FREQUENCY
-! modele deferlement ro : mode calcul de freq. caracteristique
+!
+!     DEPTH-INDUCED BREAKING 3 (RO) CHARACTERISTIC FREQUENCY
+! 
       INTEGER IFRRO
-!> @brief DEPTH-INDUCED BREAKING 4 (IH) CHARACTERISTIC FREQUENCY
-! modele deferlement ih : mode calcul de freq. caracteristique
+!
+!     DEPTH-INDUCED BREAKING 4 (IH) CHARACTERISTIC FREQUENCY
+! 
       INTEGER IFRIH
-!> @brief NUMBER OF BREAKING TIME STEPS
-! nombre de sous-pas de temps de deferlement
+!
+!     NUMBER OF BREAKING TIME STEPS
+! 
       INTEGER NDTBRK
-!> @brief WAVE GROWTH LIMITER
-! limiteur de croissance
+!
+!     WAVE GROWTH LIMITER
+! 
       INTEGER LIMIT
-!> @brief CURRENTS FILE FORMAT
-! format du fichier des courants
+!
+!     CURRENTS FILE FORMAT
+! 
       INTEGER INDIC
-!> @brief WINDS FILE FORMAT
-! format du fichier des vents
+!
+!     WINDS FILE FORMAT
+! 
       INTEGER INDIV
-!> @brief TIDAL WATER LEVEL FILE FORMAT
-! format du fichier du niveau de la maree
+!
+!     TIDAL WATER LEVEL FILE FORMAT
+! 
       INTEGER INDIM
-!> @brief TYPE OF INITIAL DIRECTIONAL SPECTRUM
-! type de spectre directionnel initial
+!
+!     TYPE OF INITIAL DIRECTIONAL SPECTRUM
+! 
       INTEGER INISPE
-!> @brief TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
-! type de spectre directionnel aux limites
+!
+!     TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
+! 
       INTEGER LIMSPE
-!> @brief TRIAD INTERACTIONS
-! indicateur de transferts entre triplets de frequences
+!
+!     TRIAD INTERACTIONS
+! 
       INTEGER STRIA
-!> @brief NUMBER OF ITERATIONS FOR THE SOURCE TERMS
-! nombre de sous-iterations pour les termes sources
+!
+!     NUMBER OF ITERATIONS FOR THE SOURCE TERMS
+! 
       INTEGER NSITS
-!> @brief RANK OF THE TELEMAC DATA ITEM TO BE RECOVERED
-! rang de la donnee telemac a recuperer
+!
+!     RANK OF THE TELEMAC DATA ITEM TO BE RECOVERED
+! 
       INTEGER IDTEL
-!> @brief TIME INCREMENT NUMBER IN TELEMAC FILE
-! numero du pas de temps du fichier telemac
+!
+!     TIME INCREMENT NUMBER IN TELEMAC FILE
+! 
       INTEGER NPTT
-!> @brief VECTOR LENGTH
-! longueur du vecteur
+!
+!     VECTOR LENGTH
+! 
       INTEGER LVMAC
-!> @brief NUMBER OF PRIVATE ARRAYS
-! nombre de tableaux prives
+!
+!     NUMBER OF PRIVATE ARRAYS
+! 
       INTEGER NPRIV
-!> @brief INITIAL ANGULAR DISTRIBUTION FUNCTION
-! fonction de repartition angulaire initiale
+!
+!     INITIAL ANGULAR DISTRIBUTION FUNCTION
+!
       INTEGER FRABI
-!> @brief BOUNDARY ANGULAR DISTRIBUTION FUNCTION
-! fonction de repartition angulaire aux limites
+!
+!     BOUNDARY ANGULAR DISTRIBUTION FUNCTION
+! 
       INTEGER FRABL
+!
 !> @brief
 !
       INTEGER NPLEO
-!> @brief DEBUGGER
-! debugger
+!
+!     DEBUGGER
+! 
       INTEGER DEBUG
 !> @brief
 ! indicateur de sortie des variables 2d
@@ -255,39 +297,53 @@
 !> @brief SETTING FOR INTEGRATION ON OMEGA1
 ! reglage pour integration sur omega1 - QNL4 methode GQM
       INTEGER IQ_OM1
-!> @brief SETTING FOR INTEGRATION ON THETA1
-! reglage pour integration sur theta1 - QNL4 methode GQM
-      INTEGER NQ_TE1
-!> @brief SETTING FOR INTEGRATION ON OMEGA2
-! Nombre point d integration sur omega2 - QNL4 methode GQM
-      INTEGER NQ_OM2
-!GM Fin
-!V6P2 Diffraction
-!> @brief DIFFRACTION
-! prise en compte de la diffraction
-      INTEGER DIFFRA
-!> @brief STARTING TIME STEP FOR DIFFRACTION
-! Pas de temps debut diffraction 
-      INTEGER NPTDIF
-!V6P2 End diffraction
 !
-!> @brief TIME STEP
-! pas de temps
+!     SETTING FOR INTEGRATION ON THETA1
+! 
+      INTEGER NQ_TE1
+!
+!     SETTING FOR INTEGRATION ON OMEGA2
+! 
+      INTEGER NQ_OM2
+!
+!     DIFFRACTION
+! 
+      INTEGER DIFFRA
+!
+!     STARTING TIME STEP FOR DIFFRACTION
+! 
+      INTEGER NPTDIF
+!
+!     DIAGNOSTIC TAIL OPTION
+! 
+      INTEGER DIAGHF
+!
+!     OPTION FOR SECOND DERIVATIVES
+!
+      INTEGER OPTDER
+!
+!     TIME STEP
+!
       DOUBLE PRECISION DT
-!> @brief MINIMAL FREQUENCY
-! frequence minimale (premiere frequence de discretisation)
+!
+!     MINIMAL FREQUENCY
+! 
       DOUBLE PRECISION F1
-!> @brief FREQUENTIAL RATIO
-! raison frequentielle de discretisation
+!
+!     FREQUENTIAL RATIO
+! 
       DOUBLE PRECISION RAISF
-!> @brief DATE OF COMPUTATION BEGINNING
-! date de debut du calcul
+!
+!     DATE OF COMPUTATION BEGINNING
+! 
       DOUBLE PRECISION DDC
-!> @brief BOTTOM FRICTION COEFFICIENT
-! coefficient pour le terme de frottement sur le fond
+!
+!     BOTTOM FRICTION COEFFICIENT
+! 
       DOUBLE PRECISION CFROT1
-!> @brief WHITE CAPPING DISSIPATION COEFFICIENT
-! coefficient de dissipation par moutonnement
+!
+!     WHITE CAPPING DISSIPATION COEFFICIENT
+! 
       DOUBLE PRECISION CMOUT1
 !> @brief WHITE CAPPING WEIGHTING COEFFICIENT
 ! coefficient de ponderation pour le moutonnement
@@ -358,8 +414,9 @@
 !> @brief IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 ! coefficient implicitation pour termes sources
       DOUBLE PRECISION CIMPLI
-!> @brief INITIAL STILL WATER LEVEL
-! cote initiale du plan d'eau au repos
+!
+!     INITIAL STILL WATER LEVEL
+! 
       DOUBLE PRECISION ZREPOS
 !> @brief TRIADS 1 (LTA) COEFFICIENT ALPHA
 ! triads 1 (lta) constante alpha
@@ -947,67 +1004,89 @@
       INTEGER, DIMENSION(:), POINTER :: KNI , KNOGL  
       INTEGER, DIMENSION(:), POINTER :: ELI,ITR31,ITR32,ITR33
 !
-!V6P2 Diffraction
+!     Diffraction
+!
       INTEGER, DIMENSION(:), POINTER ::   NB_CLOSE, NEIGB
       DOUBLE PRECISION, DIMENSION(:), POINTER :: A, A_RMSE, CCG, DELTA,
-     & DIV, DDX, DDY, RK, RX, RXX, RY, RYY, XKONPT
-!V6P2 End diffraction
-
-!> @brief GEOMETRY FILE
-! fichier de geometrie
+     &                DIV, DDX, DDY, RK, RX, RXX, RY, RYY, XKONPT
+!
+!     GEOMETRY FILE
+! 
       INTEGER :: WACGEO
-!> @brief STEERING FILE
-! fichier des parametres
+!
+!     STEERING FILE
+! 
       INTEGER :: WACCAS
-!> @brief BOUNDARY CONDITIONS FILE
-! fichier des conditions aux limites
+!
+!     BOUNDARY CONDITIONS FILE
+! 
       INTEGER :: WACCLI
-!> @brief BOTTOM TOPOGRAPHY FILE
-! fichier des fonds
+!
+!     BOTTOM TOPOGRAPHY FILE
+! 
       INTEGER :: WACFON
-!> @brief 2D RESULTS FILE
-! fichier des resultats 2d
+!
+!     2D RESULTS FILE
+! 
       INTEGER :: WACRES
-!> @brief PUNCTUAL RESULTS FILE
-! fichier des resultats ponctuels
+!
+!     1D SPECTRA RESULTS FILE
+!
+      INTEGER :: WACSPE
+!
+!     PUNCTUAL RESULTS FILE
+!
       INTEGER :: WACLEO
-!> @brief PREVIOUS COMPUTATION FILE
-! fichier du calcul precedent
+!
+!     PREVIOUS COMPUTATION FILE
+! 
       INTEGER :: WACPRE
-!> @brief GLOBAL RESULT FILE
-! fichier des resultats globaux
+!
+!     GLOBAL RESULT FILE
+! 
       INTEGER :: WACRBI
-!> @brief BINARY CURRENTS FILE
-! fichier des courants binaire
+!
+!     BINARY CURRENTS FILE
+! 
       INTEGER :: WACCOB
-!> @brief FORMATTED CURRENTS FILE
-! fichier des courants formate
+!
+!     FORMATTED CURRENTS FILE
+! 
       INTEGER :: WACCOF
-!> @brief BINARY FILE 1
-! fichier binaire 1
+!
+!     BINARY FILE 1
+! 
       INTEGER :: WACBI1
-!> @brief FORMATTED FILE 1
-! fichier formate 1
+!
+!     FORMATTED FILE 1
+! 
       INTEGER :: WACFO1
-!> @brief BINARY WINDS FILE
-! fichier des vents binaire
+!
+!     BINARY WINDS FILE
+! 
       INTEGER :: WACVEB
-!> @brief FORMATTED WINDS FILE
-! fichier des vents formate
+!
+!     FORMATTED WINDS FILE
+! 
       INTEGER :: WACVEF
-!> @brief PARALLELISM FILE
-! fichier de parallelisme
+!
+!     PARALLELISM FILE (???)
+!  
       INTEGER :: WACPAR
-!> @brief VALIDATION FILE
-! fichier de reference
+!
+!     VALIDATION FILE
+! 
       INTEGER :: WACREF
-!> @brief BINARY TIDAL WATER LEVEL FILE
-! fichier du niveau de la maree binaire
+!
+!     BINARY TIDAL WATER LEVEL FILE
+! 
       INTEGER :: WACMAB
-!> @brief FORMATTED TIDAL WATER LEVEL FILE
-! fichier du niveau de la maree formate
+!
+!     FORMATTED TIDAL WATER LEVEL FILE
+! 
       INTEGER :: WACMAF
-!> @brief
+!
+!     MAXIMUM OF LOGICAL UNITS NUMBERS
 !
       INTEGER, PARAMETER :: MAXLU_WAC = 44
 !
@@ -1019,6 +1098,25 @@
 !
       DOUBLE PRECISION :: PI,DEUPI,GRAVIT,PISUR2,GRADEG,DEGRAD
       DOUBLE PRECISION :: SR,R2,USDPI
+!
+!     FOR READING NAMES OF VARIABLES IN SERAFIN DATA FILES
+!     30 IS HERE A MAXIMUM OF VARIABLES PER FILE
+!
+      CHARACTER(LEN=32) :: TEXCOB(30),TEXMAB(30),TEXVEB(30)
+!
+!     NAMES OF VARIABLES IN SERAFIN DATA FILES (VELOCITY ALONG X AND Y
+!                                               WIND ALONG X AND Y
+!                                               DEPTH)
+!
+      CHARACTER(LEN=32) :: NAMEU,NAMEV,NAMEWX,NAMEWY,NAMEH
+!
+!     UNIT OF TIME IN SERAFIN DATA FILES
+!
+      DOUBLE PRECISION :: UNITCOB,UNITMAB,UNITVEB
+!
+!     TIME SHIFT IN SERAFIN DATA FILES
+!
+      DOUBLE PRECISION :: PHASCOB,PHASMAB,PHASVEB
 !
       SAVE
 !
