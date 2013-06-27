@@ -61,7 +61,7 @@
       IERR = 0
       RECV_BUFFER(1)%MYPID = 0
 #if defined (HAVE_MPI)
-
+!
       CALL MPI_ALLTOALLV(SEND_BUFFER,NSEND,SEND_DISPL,SEND_DATYP,
      &                   RECV_BUFFER,NRECV,RECV_DISPL,RECV_DATYP,
      &                   COMM,IERR)
