@@ -82,7 +82,7 @@ import sys
 from os import path, sep, walk, chdir, remove, environ
 import ConfigParser
 # ~~> dependencies towards the root of pytel
-from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC,cleanConfig
+from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC,cleanConfig,getFolders_ModulesTELEMAC
 from parsers.parserFortran import scanSources
 # ~~> dependencies towards other pytel/modules
 from utils.files import createDirectories,putFileContent,isNewer
@@ -551,7 +551,8 @@ if __name__ == "__main__":
                   putScanContent(ForCmd,cfg['root'],FixeList)
 
          options.rescan = False
-         cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
+#  This generates an error if you do the compilation afterwords
+#         cfg['MODULES'] = getFolders_ModulesTELEMAC(cfg['root'])
 
       #Liborder in the cmdf file is incorrect using fixed order instead
       #TODO: Solve order error for example jultim and gregtim

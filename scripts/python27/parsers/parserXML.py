@@ -53,7 +53,7 @@
 #
 # ~~> dependencies towards standard python
 import os
-from os import path,remove,walk
+from os import path,remove
 from optparse import Values
 import sys
 from copy import deepcopy
