@@ -24,6 +24,21 @@
        code="telemac2d" target="t2d_weirs.cas" 
        title="weirs scalar mode" 
    />
+   <action xref="2" rank="2"
+       do="translate;compile;run;cas;princi" 
+       code="telemac2d" target="t2d_weirs_typ2.cas" 
+       title="weirs type2 scalar mode" 
+   />
+   <action xref="3" rank="2"
+       do="translate;compile;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_weirs.cas" 
+       title="weirs parallel mode" 
+   />
+   <action xref="4" rank="2"
+       do="translate;compile;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_weirs_typ2.cas" 
+       title="weirs type2 parallel mode" 
+   />
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    /!\ This section is being ignored at the moment --> 
  

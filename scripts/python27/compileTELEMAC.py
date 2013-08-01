@@ -86,7 +86,7 @@ import sys
 from os import path, sep, walk, chdir, remove, environ
 import ConfigParser
 # ~~> dependencies towards the root of pytel
-from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC,cleanConfig,getFolders_ModulesTELEMAC
+from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC,cleanConfig
 from parsers.parserFortran import scanSources
 # ~~> dependencies towards other pytel/modules
 from utils.files import createDirectories,putFileContent,isNewer
@@ -577,8 +577,7 @@ if __name__ == "__main__":
                   putScanContent(ForCmd,cfg['root'],FixeList)
 
          options.rescan = False
-#  This generates an error if you do the compilation afterwords
-#         cfg['MODULES'] = getFolders_ModulesTELEMAC(cfg['root'])
+         cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
 
 # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
       cmdfFiles = {}; HOMERES = {}; found = False
