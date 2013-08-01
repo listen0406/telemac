@@ -67,7 +67,7 @@ MAKEFILE      = makefile
 
 SRCS= \
 bief_def.f declarations_telemac.f bief.f \
-streamline.f m_med.F \
+streamline.f algae_transp.f  m_med.F \
 addblo.f  allblo.f allblo_in_block.f             \
 almesh.f     appdots.f      asmve1.f       attend.f  \
 asmvec.f     asseg_3d.f     assex3.f      assve1.f      assvec.f \
@@ -78,7 +78,7 @@ bief_desimp.f  bief_dim1_ext.f bief_dim2_ext.f bief_ininds.f bief_init.f \
 bief_erf.f  bief_gser.f bief_gammp.f bief_gcf.f bief_gammln.f \
 bief_nbfel.f bief_nbmpts.f  bief_nbpel.f  bief_nbpts.f  bief_nbseg.f  bief_nbsegel.f \
 bief_open_files.f bief_sum.f bief_suite.f  bief_valida.f \
-bilant.f     build_ikle_ext.f             cflp11.f       cflp12.f \
+bilant.f     build_ikle_ext.f  centre_mass_seg.f           cflp11.f       cflp12.f \
 cflpsi.f     cflvf.f        cg1112.f      cg1113.f      cgsqua.f    cgstab.f \
 charac.f     char_gauss.f   char_weak.f   check_digits.f check_dot.f   chgdis.f  \
 clip.f       cmpobj.f       comp_fac.f    comp_ikle.f \
@@ -153,7 +153,8 @@ vc11bb.f     vc11pp.f       vc11tt.f      vc11tt0.f \
 vc13aa.f     vc13bb.f       vc13cc.f      vc13pp.f      vc13pp2.f     vc13tt.f  vc14aa.f \
 vc15aa.f     vc16aa.f       vc18pp.f      vc19aa.f      vecle3.f  vecle4.f vecle6.f \
 veclen.f     vector.f       vectos.f      vgfpsi.f  \
-voisin.f     voisin31.f     waitfor.f     write_data.f write_data_serafin.f   write_mesh.f write_mesh_serafin.f
+voisin.f     voisin31.f     waitfor.f     write_data.f write_data_serafin.f   write_mesh.f write_mesh_serafin.f \
+solve_mumps_par.F pre4_mumps.F solve_mumps.F 
 #
 #------- Objets
 #

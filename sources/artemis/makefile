@@ -48,7 +48,6 @@ LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).a
 EXEDEF        = $(NOM_GENERIQUE)$(MODE)$(VERSION).exe
 LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/damo$(MODE)$(VERSION).a \
-                $(PROJECT)/builds/$(DIRLIB)/lib/mumps$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)
@@ -73,12 +72,12 @@ declarations_artemis.f interface_artemis.f \
 artemis.f        berkho.f         borh.f           calcfw.f       caldir.f  \
 calcmn.f         calcqb.f         calctm.f         calcue.f         \
 calre2.f         calres.f         cntpre.f         condih.f         \
-corfon.f         dirale.f         dismoy.f         entart.f         \
+art_corfon.f         dirale.f         dismoy.f         entart.f         \
 fcte1.f          fcte2.f          fwspec.f         homere_artemis.f \
 lecdon_artemis.f masque_artemis.f nomvar_artemis.f                  \
 pentco.f         perale.f         phbor.f          point_artemis.f \
-radia1.f         radia2.f         solvelambda.f    spd.f            spe.f            \
-utimp.f              
+radia1.f         radia2.f         spd.f            spe.f            \
+utimp.f          solvelambda.f        
 
 #
 #------- Objets

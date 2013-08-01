@@ -174,6 +174,12 @@
 !+        V6P3
 !+   Modification for new treatment of weirs
 !
+!history  A. JOLY (EDF R&D, LNHE)
+!+        15/07/2013
+!+        V6P3
+!+   Allocating algae variables and initialising them for the next
+!+   time step
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATDEP          |-->| STARTING TIME WHEN CALLED FOR COUPLING
 !| CODE           |-->| CALLING PROGRAM (IF COUPLING)
@@ -199,6 +205,8 @@
       USE M_COUPLING_ESTEL3D
 !     OIL SPILL MODEL
       USE OILSPILL
+!     ALGAE MODEL
+      USE ALGAE_TRANSP
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -964,6 +972,25 @@
      &              MESH%X%R,MESH%Y%R,
      &              NREJET,NPOIN,
      &              MESH%IKLE%I,NELEM,NELMAX)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!  INITIALISING THE ALGAE VARIABLES
+!
+      IF(ALGAE) THEN
+!       ALLOCATE THE ALGAE VARIABLES IF NEEDED
+        CALL ALLOC_ALGAE(NFLOT_MAX,MESH,DT)
+        CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
+        CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
+        CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
+        CALL OS('X=Y     ',X=K_AV_0  ,Y=K_AV)
+        CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
+        CALL OS('X=Y     ',X=U_X_0   ,Y=U_X)
+        CALL OS('X=Y     ',X=U_Y_0   ,Y=U_Y)
+        CALL OS('X=Y     ',X=U_Z_0   ,Y=U_Z)
+        CALL OS('X=Y     ',X=V_X_0   ,Y=V_X)
+        CALL OS('X=Y     ',X=V_Y_0   ,Y=V_Y)
+        CALL OS('X=Y     ',X=V_Z_0   ,Y=V_Z)
       ENDIF
 !
 !=======================================================================
@@ -1869,14 +1896,13 @@
 !      CM1%D%R : HT
 !
        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN'
-       CALL VOLFIN(W1%R,AT,DT,LT,NIT,NELEM,NPTFR,
+       CALL VOLFIN(W1%R,AT,DT,LT,NELEM,NPTFR,
      &      TB,ZF%R,CHESTR%R,NPOIN,HN%R,H%R,U%R,V%R,QU%R,QV%R,
-     &      GRAV,ENTET,S,MSK,MASKEL,MESH,LIMPRO%I,
+     &      GRAV,ENTET,MESH,LIMPRO%I,
      &      MESH%NBOR%I,KDIR,KNEU,KDDL,HBOR%R,UBOR%R,VBOR%R,
      &      MASSES,FLUENT,FLUSOR,CFLWTD,DTVARI,KFROT,
      &      NREJET,ISCE,TSCE2,MAXSCE,MAXTRA,YASMH,SMH%R,
      &      NTRAC,T%ADR(1)%P%DIM1,T,HT,TN,
-     &      LIMTRA%DIM1,LIMTRA%I,
      &      TBOR,MASSOU,FLUTENT,FLUTSOR,MESH%DTHAUT%R,
      &      MESH%DPX%R,MESH%DPY%R,CM1%X%R,CM2%X%R,
      &      MESH%CMI%R,MESH%JMI%I,TE1%R,TE2%R,
@@ -1885,7 +1911,7 @@
      &      HSTOK%R,HCSTOK%R,LOGFR%I,DSZ%R,FLUXT,FLUHBOR,
      &      FLBOR,DTN,FLUSORTN,FLUENTN,
      &      LTT,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
-     &      TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I)
+     &      TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I,V2DPAR)
        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
        AT = AT + DT
@@ -2172,7 +2198,9 @@
      &              SHPFLO%R,SHPFLO%R,TAGFLO%I,ELTFLO%I,ELTFLO%I,
      &              NFLOT,NFLOT_MAX,FLOPRD,MESH,T2D_FILES(T2DFLO)%LU,
      &              IT1%I,T1%R,T2%R,T2%R,IT2%I,W1%R,W1%R,NPOIN,STOCHA,
-     &              VISC)
+     &              VISC,
+     &              AALGAE=ALGAE,DALGAE=DALGAE,RALGAE=RALGAE,
+     &              EALGAE=EALGAE,ALGTYP=ALGTYP,AK=AK%R,EP=EP%R,H=H%R)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !
         IF(SPHERI) THEN
@@ -2380,6 +2408,29 @@
      &                   MAXVAR,NPOIN,LT,NIT,ALIRE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_VALIDA'
       ENDIF
+
+
+!=======================================================================
+!              REDEFINING THE ALGAE VARIABLES FOR THE NEXT 
+!                            TIME STEP
+!=======================================================================
+!
+! DAJ
+! UPDATE THE ALGAE VARIABLES AT T_0 FOR THE CALCULATIONS OF THE NEXT TIME STEP
+      IF(ALGAE) THEN
+        CALL OS('X=Y     ',X=U_X_AV_0,Y=U_X_AV)
+        CALL OS('X=Y     ',X=U_Y_AV_0,Y=U_Y_AV)
+        CALL OS('X=Y     ',X=U_Z_AV_0,Y=U_Z_AV)
+        CALL OS('X=Y     ',X=K_AV_0,Y=K_AV)
+        CALL OS('X=Y     ',X=EPS_AV_0,Y=EPS_AV)
+        CALL OS('X=Y     ',X=U_X_0,Y=U_X)
+        CALL OS('X=Y     ',X=U_Y_0,Y=U_Y)
+        CALL OS('X=Y     ',X=U_Z_0,Y=U_Z)
+        CALL OS('X=Y     ',X=V_X_0,Y=V_X)
+        CALL OS('X=Y     ',X=V_Y_0,Y=V_Y)
+        CALL OS('X=Y     ',X=V_Z_0,Y=V_Z)
+      ENDIF
+! FAJ
 !
 !=======================================================================
 !
@@ -2453,4 +2504,4 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END
+      END SUBROUTINE TELEMAC2D

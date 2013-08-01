@@ -10,12 +10,12 @@
 ! TOMAWAC   V6P3                                   25/06/2012 
 !*********************************************************************** 
 ! 
-!brief    FREE-MESH METHOD FOR DIFFRACTION COMPUTATION 
+!brief    FREE-MESH METHOD FOR DIFFRACTION COMPUTATION  
 !+ 
 !+            CALCULATES FIRST AND SECOND DERIVATIVE OF 
 !+            VARIABLE FFD 
 ! 
-!history  E. KRIEZI (LNH) 
+!history  E. KRIEZI (LNH)  
 !+        04/12/2006 
 !+        V5P5 
 !+ 

@@ -4,20 +4,15 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    SOLVES THE MODIFIED BERKHOFF EQUATION.
 !
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
-!
 !history  D. AELBRECHT (LNH)
 !+        21/04/1999
 !+        V5P1
-!+
+!+   First version.
 !
 !history  C. DENIS (SINETICS)
 !+        21/06/2010
@@ -54,7 +49,7 @@
 !
 ! INTEGERS
 !
-      INTEGER LT,NPERBA,I,J
+      INTEGER LT,NPERBA,I
       INTEGER NELBRD,NPFMAX,NELBRX
 !      INTEGER LPER,LDIR
       INTEGER ALIRE(MAXVAR)
@@ -75,7 +70,6 @@
 !
 ! USED FOR DUMMY ARGUMENTS
 !
-      INTEGER IBID
       DOUBLE PRECISION BID
 !
       INTEGER  P_IMAX,P_IMIN
@@ -157,7 +151,6 @@
 !       This way LECLIM ONLY READ the boundary conditions file and
 !       DO NOT CHANGE the LIHBOR values
 !
-!      WRITE(6,*) 'ON ENTRE DANS LECLIM'
       CALL LECLIM (LIHBOR%I   , LIUBOR%I , ITB1%I , ITB1%I,
      &             TB1%R      , TB1%R    , TB1%R  , TB1%R ,
      &             TB1%R      , TB1%R    , TB1%R  ,
@@ -165,8 +158,7 @@
      &             ART_FILES(ARTCLI)%LU,
      &             0       , 0    , 0 ,  0 , 0 , 0,
      &             NUMLIQ%I   ,MESH,BOUNDARY_COLOUR%I)
-!      WRITE(6,*) 'ON SORT DE LECLIM'
-
+!
 !-----------------------------------------------------------------------
 !
 ! COMPLEMENTS THE DATA STRUCTURE FOR BIEF
@@ -241,7 +233,7 @@
 !
 ! STANDARD SUBROUTINE DOES NOT DO ANYTHING
 !
-      CALL CORFON
+      CALL ART_CORFON
 !
 !
 !=======================================================================
@@ -360,9 +352,9 @@
 !
 !=======================================================================
 !
-      WRITE(6,*) 'ENTREE DANS BERKHO'
+!      WRITE(6,*) 'ENTREE DANS BERKHO'
       CALL BERKHO (LT)
-      WRITE(6,*) 'SORTIE DANS BERKHO'
+!      WRITE(6,*) 'SORTIE  DE  BERKHO'
 
 !
 !=======================================================================
@@ -372,8 +364,10 @@
 !
 !=======================================================================
 !
+!      WRITE(6,*) 'ENTREE  DS  CALRES'
       CALL CALRES
 !
+!      WRITE(6,*) 'SORTIE  DE  CALRES'
       IF (ALEMON .OR. ALEMUL) THEN
 !
 !        CUMULATIVELY COMPUTES THE M1, M2, AND MT1 MOMENTUMS
@@ -419,6 +413,7 @@
      & GRAV,PER,OMEGA,MESH%IKLE%I,MESH%NBOR%I,MESH%KP1BOR%I,
      & NELEM,NELMAX,IELM,IELMB,NPTFR,NPOIN,PRIVE)
 !
+!      WRITE(6,*) 'SORTIE  DE  UTIMP'
 !=======================================================================
 !
 ! : 7                  PRINTS OUT THE RESULTS
@@ -577,6 +572,7 @@
 !
       ENDIF
 !
+!      WRITE(6,*) 'SORTIE  DE  ARTEMIS'
 !-----------------------------------------------------------------------
 !
       RETURN

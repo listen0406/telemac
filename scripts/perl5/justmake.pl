@@ -17,12 +17,13 @@
 #Libs : Bief, Damocles, Parallel, Special, Mumps
         "sources|utils|special",
         "sources|utils|parallel",
-        "sources|utils|mumps",
         "sources|utils|damocles",
         "sources|utils|bief",
         "sources|utils|partel",
         "sources|utils|gretel",
         "sources|utils|diffsel",
+#dredgesim
+        "sources|dredgesim",
 #Sisyphe
 	"sources|sisyphe",
 #Tomawac

@@ -48,7 +48,6 @@ LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).a
 EXEDEF        = $(NOM_GENERIQUE)$(MODE)$(VERSION).exe
 LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/damo$(MODE)$(VERSION).a \
-                $(PROJECT)/builds/$(DIRLIB)/lib/mumps$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)
@@ -71,7 +70,7 @@ MAKEFILE      = makefile
 SRCS= \
 declarations_tomawac.f interface_tomawac.f \
 anacos.f anamar.f anaven.f angles.f bornes.f \
-condiw.f conw4d.f conwac.f corfon.f \
+condiw.f conw4d.f conwac.f tom_corfon.f \
 cormar.f couple.f couuti.f cqueue.f delfra.f diffrac.f dump2d.f \
 ecrete.f ecrspe.f f1f1f1.f filt_sa.f\
 foncro.f fpread.f frem01.f frem02.f fremoy.f frepic.f frmset.f fsprd1.f \

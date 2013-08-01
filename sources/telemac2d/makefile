@@ -46,10 +46,10 @@ LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).a
 
 EXEDEF        = $(NOM_GENERIQUE)$(MODE)$(VERSION).exe
 LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/sisyphe$(MODE)$(VERSION).a \
+                $(PROJECT)/builds/$(DIRLIB)/lib/dredgesim$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/tomawac$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/damo$(MODE)$(VERSION).a \
-                $(PROJECT)/builds/$(DIRLIB)/lib/mumps$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)
@@ -82,6 +82,7 @@ clsing.f cltrac.f   coefmat.f coefro.f complim.f condin.f  condin_adj.f  \
 conv_mercator_to_degdec.f conv_lambert_to_degdec.f  \
 corfon.f corpor.f   cornor.f  correction_depth_2d.f  corstr.f  \
 corvis.f cosake.f   cost_function.f cubeequation.f \
+calcul_q_weir.f calcul_tang_w2.f collect_values.f \
 debimp.f debsce.f   def_zones.f  \
 difsou.f disper.f   dragcoeff.f dragfo.f entete.f exlim.f fdnrst.f filter_h.f flot.f \
 flucin.f flucint.f fluhyd.f \
@@ -95,7 +96,7 @@ gestio.f  gradnod.f gradnodt.f gradz.f grad_zconv.f \
 homere_adj_t2d.f hpropa.f hyd_hllc.f hyd_waf.f interpol.f  \
 href.f   incide.f   initstr.f intemp.f isitok.f  \
 kepscl.f kepsil.f   kepsin.f lagran.f lecbus.f lecbreach.f \
-lecsip.f lecsng.f  limiter.f loiden.f loinoy.f  majtrac.f majzz.f \
+lecsip.f lecsng.f  limiter.f loiden.f loinoy.f loi_w_inc.f  majtrac.f majzz.f \
 marast.f masbas2d.f maskob.f   matbou.f mesures.f meteo.f  metgra.f \
 newstr.f nodalf_pugh.f nodalf_schureman.f nodalupv_pugh.f nodalupv_schureman.f \
 nomvar_telemac2d.f oil_flot.f output_telemac2d.f point_telemac2d.f point_adj_t2d.f  \

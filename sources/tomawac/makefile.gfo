@@ -42,11 +42,10 @@ LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).lib
 DEST          = $(PROJECT)\builds\$(DIRLIB)
 
 EXEDEF	  = $(NOM_GENERIQUE)$(MODE)$(VERSION).exe
-LKLIB         = $(PROJECT)\builds\$(drilib)\lib\bief$(MODE)$(VERSION).lib \
-                $(PROJECT)\builds\$(drilib)\lib\damo$(MODE)$(VERSION).lib \
-                $(PROJECT)\builds\$(drilib)\lib\mumps$(MODE)$(VERSION).lib  \
-                $(PROJECT)\builds\$(drilib)\lib\parallel$(MODE)$(VERSION).lib \
-                $(PROJECT)\builds\$(drilib)\lib\special$(MODE)$(VERSION).lib  \
+LKLIB         = $(PROJECT)\builds\$(DIRLIB)\lib\bief$(MODE)$(VERSION).lib \
+                $(PROJECT)\builds\$(DIRLIB)\lib\damo$(MODE)$(VERSION).lib \
+                $(PROJECT)\builds\$(DIRLIB)\lib\parallel$(MODE)$(VERSION).lib \
+                $(PROJECT)\builds\$(DIRLIB)\lib\special$(MODE)$(VERSION).lib  \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)
 
 #------------------------ Liste des fichiers
@@ -56,7 +55,7 @@ LKLIB         = $(PROJECT)\builds\$(drilib)\lib\bief$(MODE)$(VERSION).lib \
 SRCS= \
 declarations_tomawac.f interface_tomawac.f \
 anacos.f anamar.f anaven.f angles.f bornes.f \
-condiw.f conw4d.f conwac.f corfon.f \
+condiw.f conw4d.f conwac.f tom_corfon.f \
 cormar.f couple.f couuti.f cqueue.f \
 delfra.f diffrac.f dump2d.f \
 ecrete.f ecrspe.f f1f1f1.f filt_sa.f\

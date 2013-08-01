@@ -12,7 +12,7 @@
 !
 !history  C. COULET (ARTELIA)
 !+        13/06/2013
-!+ Inpirated from CARIMA program
+!+ Inspired from CARIMA program
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

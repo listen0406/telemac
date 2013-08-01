@@ -56,6 +56,11 @@
 !+        V6P2
 !+   In parallel, P_DSUM on MASSOU must be done once at the end
 !
+!history  C.COULET (ARTELIA)
+!+        14/06/2013
+!+        V6P2
+!+   Modification for weirs (type 2) management
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DBUS           |-->| DISCHARGE OF TUBES.

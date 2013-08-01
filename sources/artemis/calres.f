@@ -47,8 +47,6 @@
 !
       DOUBLE PRECISION PI,RADDEG
       DOUBLE PRECISION ZERO, BID
-      DOUBLE PRECISION A1, A2 ,ALPHA0, D1, D2, PHI, PHI1, PHI2 ,MODPHI
-      DOUBLE PRECISION TETA01, XU1 ,XU2, XV1, XV2, WT0
 !
       INTRINSIC SQRT, ATAN2, DMOD, ABS, COS, SIN
 !
@@ -104,9 +102,7 @@ C     WE USE OMEGA
 !=======================================================================
 ! WAVE INIDENCE USING SPEEDS AT THE SURFACE (AT T=0 AND T=OMEGA/4)
 !=======================================================================
-      WRITE(6,*) 'AVANT CALDIR'
       CALL CALDIR()
-      WRITE(6,*) 'APRES CALDIR'
 !=======================================================================
 !    NOMBRES D INTERET POUR LE COURANT, ATTENTION IL FAUT DECLARER 4 VARIABLES
 !                                                 PRIVEES DANS LE .cas
