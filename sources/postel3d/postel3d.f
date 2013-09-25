@@ -117,6 +117,8 @@
         ENDDO
       ENDIF
 !
+      READ(NPRE) (IB2(I),I=1,10)
+      IF(IB2(10).EQ.1) READ(NPRE)
       READ(NPRE)
       READ(NPRE) (IB2(I),I=1,10)
       IF(IB2(10).EQ.1) READ(NPRE)
