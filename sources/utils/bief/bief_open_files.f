@@ -2,7 +2,7 @@
                      SUBROUTINE BIEF_OPEN_FILES
 !                    **************************
 !
-     &(CODE,FILES,NFILES,PATH,NCAR,FLOT,IFLOT,ICODE)
+     &(CODE,FILES,NFILES,PATH,NCAR,FLOT,IFLOT,ICODE,FULLNAME)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -60,12 +60,14 @@
       INTEGER           , INTENT(IN)    :: NCAR,ICODE
       INTEGER           , INTENT(INOUT) :: IFLOT
       LOGICAL           , INTENT(IN)    :: FLOT
+      LOGICAL           , INTENT(IN)    :: FULLNAME
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
 !
       CHARACTER(LEN=11) :: FORME,EXTENS
+      CHARACTER(LEN=250)    :: FILE_NAME
       EXTERNAL EXTENS
 !
 !-----------------------------------------------------------------------
@@ -100,20 +102,30 @@
           ENDIF
 !
 !         OPENS THE FILE
+          ! If fullname name is true we use the real name of the file not the temporary foldare name
+          IF(FULLNAME) THEN
+            FILE_NAME = FILES(I)%NAME
+          ELSE
+            FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+          ENDIF
+          write(lu,*) 'FILE_NAME ',FILE_NAME
+          write(lu,*) 'action ',files(i)%action
+          write(lu,*) 'forme ', FORME
+          write(lu,*) 'lu ',files(i)%lu
 !
           IF(FILES(I)%FMT.EQ.'MED     ') THEN
 !
             IF(NCSIZE.LE.1) THEN
-              CALL OPEN_FILE_MED(FILES(I)%TELNAME,FILES(I)%LU,
+              CALL OPEN_FILE_MED(FILE_NAME,FILES(I)%LU,
      &                           FILES(I)%ACTION)
             ELSE
 !             PARALLEL MODE, FILE TYPE: SCAL
               IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-              CALL OPEN_FILE_MED(PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+              CALL OPEN_FILE_MED(FILE_NAME
      &               ,FILES(I)%LU,FILES(I)%ACTION)
 !             PARALLEL MODE, OTHER FILE TYPE
               ELSE
-              CALL OPEN_FILE_MED(PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+              CALL OPEN_FILE_MED(TRIM(FILE_NAME)
      &               //EXTENS(NCSIZE-1,IPID),FILES(I)%LU,
      &               FILES(I)%ACTION)
               ENDIF
@@ -123,18 +135,18 @@
 !
             IF(NCSIZE.LE.1) THEN
 !             SCALAR
-              OPEN(FILES(I)%LU,FILE=FILES(I)%TELNAME,
+              OPEN(FILES(I)%LU,FILE=FILE_NAME,
      &             FORM=FORME,ACTION=FILES(I)%ACTION)
             ELSE
 !             PARALLEL, FILE TYPE: SCAL
               IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
                 OPEN(FILES(I)%LU,
-     &               FILE=PATH(1:NCAR)//TRIM(FILES(I)%TELNAME),
+     &               FILE=FILE_NAME,
      &               FORM=FORME,ACTION=FILES(I)%ACTION)
 !             PARALLEL, OTHER FILE TYPE
               ELSE
                 OPEN(FILES(I)%LU,
-     &               FILE=PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+     &               FILE=TRIM(FILE_NAME)
      &               //EXTENS(NCSIZE-1,IPID),
      &               FORM=FORME,ACTION=FILES(I)%ACTION)
               ENDIF

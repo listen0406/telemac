@@ -608,11 +608,11 @@
 !
 !     GEOMETRY FILE NUMBER
 ! 
-      INTEGER T2DGEO
+      INTEGER, TARGET :: T2DGEO
 !
 !     BOUNDARY CONDITIONS FILE NUMBER
 ! 
-      INTEGER T2DCLI
+      INTEGER, TARGET :: T2DCLI
 !
 !     PREVIOUS COMPUTATION FILE NUMBER
 !
@@ -620,7 +620,7 @@
 !
 !     RESULTS FILE NUMBER
 ! 
-      INTEGER T2DRES
+      INTEGER, TARGET :: T2DRES
 !
 !     BOTTOM TOPOGRAPHY FILE NUMBER
 ! 
@@ -725,7 +725,7 @@
 !
 !     NUMBER OF TIME STEPS
 ! 
-      INTEGER NIT
+      INTEGER, target :: NIT
 !
 !     TYPE OF ADVECTION (1:u and v, 2:h, 3:tracers, 4:k and epsilon)
 !
@@ -929,7 +929,7 @@
 !
 !     CURRENT ITERATION NUMBER
 ! 
-      INTEGER LT
+      INTEGER, target :: LT
 !
 !     RECORD NUMBER IN THE WAVE DRIVEN CURRENTS FILE
 ! 
@@ -997,7 +997,7 @@
 !
 !     DEBUGGER
 !  
-      INTEGER DEBUG
+      INTEGER, target :: DEBUG
 !
 !     DEPTH IN FRICTION TERMS
 !  
@@ -1375,7 +1375,7 @@
 !
 !     PRESCRIBED ELEVATIONS
 ! 
-      DOUBLE PRECISION COTE(MAXFRO)
+      DOUBLE PRECISION, TARGET :: COTE(MAXFRO)
 !
 !     PRESCRIBED VELOCITIES
 ! 
@@ -1387,7 +1387,7 @@
 !
 !     FLUXES AT BOUNDARIES
 !
-      DOUBLE PRECISION FLUX_BOUNDARIES(MAXFRO)
+      DOUBLE PRECISION, TARGET :: FLUX_BOUNDARIES(MAXFRO)
 !
 !     ABSCISSAE, ORDINATES OF SOURCES
 ! 
@@ -1605,7 +1605,7 @@
 !
 !     MESH STRUCTURE
 !
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_MESH), TARGET :: MESH
 !
 !-----------------------------------------------------------------------
 !
@@ -1895,7 +1895,7 @@
 !
 !     TELEMAC-2D FILES
 !
-      TYPE(BIEF_FILE) :: T2D_FILES(MAXLU_T2D)
+      TYPE(BIEF_FILE), target :: T2D_FILES(MAXLU_T2D)
 !
 !-----------------------------------------------------------------------
 !
