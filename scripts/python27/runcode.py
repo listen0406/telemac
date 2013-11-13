@@ -608,7 +608,10 @@ def runCAS(cfgName,cfg,codeName,casFile,options):
          '    +> you may be using an inappropriate configuration: '+cfgName+ \
          '    +> or may be wishing for parallel mode while using scalar configuration'}])
    ncsize = getNCSIZE(cas,dico,frgb)
-   nctile = max( 1,int(options.nctile) )
+   if options.nctile == '':
+     nctile = 1
+   else:
+     nctile = max( 1,int(options.nctile) )
    ncnodes = int(ncsize/nctile)
    if ncnodes*nctile != ncsize:
       raise Exception([{'name':'runCAS','msg':'ncsize not a multiple of nctile'}])
