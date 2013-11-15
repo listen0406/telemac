@@ -55,6 +55,7 @@
         TYPE(BIEF_OBJ), POINTER :: TE5
         TYPE(BIEF_OBJ), POINTER :: ZF
         TYPE(BIEF_OBJ), POINTER :: H
+        TYPE(BIEF_OBJ), POINTER :: DH
 !
         INTEGER, POINTER :: DEBUG
         ! LIST OF ALL THE VARIABLE FOR STATE
@@ -142,6 +143,7 @@
         INSTANCE_LIST(ID)%UBOR   =>  UBOR
         INSTANCE_LIST(ID)%VBOR   =>  VBOR
         INSTANCE_LIST(ID)%H      =>  H
+        INSTANCE_LIST(ID)%DH     =>  DH
         INSTANCE_LIST(ID)%U      =>  U
         INSTANCE_LIST(ID)%V      =>  V
         INSTANCE_LIST(ID)%FLUX_BOUNDARIES => FLUX_BOUNDARIES
