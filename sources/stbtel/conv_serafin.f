@@ -4,7 +4,7 @@
                         SUBROUTINE READ_SERAFIN 
 !                       ***********************
 !
-     &(SLFFILE,LIMFILE)
+     &(SLFFILE,LIMFILE,SERAFIND)
 !
 !***********************************************************************
 ! STBTEL   V6P1                                   11/07/2011
@@ -20,6 +20,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| SLFFILE        |-->| NAME OF THE SERAFIN FILE IN THE TEMPORARY FOLDER
 !| LIMFILE        |-->| NAME OF THE BOUNDARY FILE IN THE TEMPORARY FOLDER
+!| SERAFIND       |-->| TRUE IF SERAFIN IS IN DOUBLE PRECISION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_STBTEL
@@ -35,6 +36,7 @@
 !
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: SLFFILE
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: LIMFILE
+      LOGICAL, INTENT(IN)                   :: SERAFIND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -58,9 +60,9 @@
 !      
 !-----------------------------------------------------------------------
 !
-      ! IF THE OPTION DOUBLE PRECISION IS TRUE WE READ IN DOUBLE
+      ! IF THE OPTION SERAFIND IS TRUE WE READ IN DOUBLE
       ! PRECISION SINGLE OTHERWISE
-      IF(SERAFIN_DOUBLE) THEN
+      IF(SERAFIND) THEN
         RF='R8'
         WRITE(LU,*) 'DOUBLE PRECISION'
         FFORMAT='SERAFIND'
@@ -233,8 +235,8 @@
         CALL FNCT_CHECK(IERR,'OPEN '//TRIM(SLFFILE))
       write(lu,*) 'open passed'
         ! ADVANCING IN THE FILE TO THE RESULTS
-        CALL QUICKREAD(NINP)
-      write(lu,*) 'quickreqd passed'
+        CALL QUICKREAD(NINP,SERAFIND)
+      write(lu,*) 'quickread passed'
         ! ALLOCATING RESULTS TABLES
         ALLOCATE(MESH2%TIMES(MESH2%TIMESTEP),STAT=IERR)
         CALL FNCT_CHECK(IERR,'ALLOCATE MESH2%TIMES')
@@ -306,7 +308,7 @@
 !                       ***************** 
                         SUBROUTINE WRITE_SERAFIN 
 !                       *****************
-     &(SLFFILE,LIMFILE)
+     &(SLFFILE,LIMFILE,SERAFIND)
 !
 !***********************************************************************
 ! STBTEL   V6P1                                   11/07/2011
@@ -336,8 +338,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=MAXLENHARD) :: SLFFILE
-      CHARACTER(LEN=MAXLENHARD) :: LIMFILE
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: SLFFILE
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: LIMFILE
+      LOGICAL, INTENT(IN)                   :: SERAFIND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -359,7 +362,7 @@
 !
       ! IF THE OPTION DOUBLE PRECISION IS TRUE WE WRITE IN DOUBLE
       ! PRECISION SINGLE OTHERWISE
-      IF(SERAFIN_DOUBLE) THEN
+      IF(SERAFIND) THEN
         RF='R8'
       ELSE
         RF='R4'
@@ -451,7 +454,7 @@
 !                       ***************** 
                         SUBROUTINE QUICKREAD 
 !                       *****************
-     &(IDFILE)
+     &(IDFILE,SERAFIND)
 !
 !***********************************************************************
 ! STBTEL   V6P1                                   11/07/2011
@@ -476,6 +479,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: IDFILE
+      LOGICAL, INTENT(IN) :: SERAFIND
 !      
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -491,7 +495,7 @@
 !
       ! IF THE OPTION DOUBLE PRECISION IS TRUE WE WRITE IN DOUBLE
       ! PRECISION SINGLE OTHERWISE
-      IF(SERAFIN_DOUBLE) THEN
+      IF(SERAFIND) THEN
         RF='R8'
       ELSE
         RF='R4'
