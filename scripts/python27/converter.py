@@ -21,7 +21,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import system, remove
+from os import system, remove, sep, path
 import ConfigParser
 from optparse import OptionParser
 
@@ -56,11 +56,17 @@ if __name__ == "__main__":
              default="output.med",
              help="name of the output file also defines the output format")
    # the boundary file option
+   parser.add_option("", "--output-boundary-file",
+             type="string",
+             dest="outBoundaryFile",
+             default="",
+             help="name of the output boundary file")
+   # the boundary file option
    parser.add_option("-b","--boundary-file",
              type="string",
              dest="boundaryFile",
              default="",
-             help="name of the output file")
+             help="name of the boundary file")
    # the log file option
    parser.add_option("-l","--log-file",
              type="string",
@@ -144,29 +150,33 @@ if __name__ == "__main__":
           extens=str(ndomains-1).zfill(5)+'-'+str(idom).zfill(5)
       # Writting the steering file
       fichier = open("stb"+extens+".cas","w")
-      fichier.write("CONVERTER : YES\n")
+      fichier.write("CONVERTER : 'YES'\n")
       if options.debug:
-          fichier.write("DEBUG : YES\n")
-      fichier.write("INPUT FILE FORMAT : "+inputFormat+"\n")
-      fichier.write("INPUT FILE : "+inputFile+extens+"\n")
+          fichier.write("DEBUG : 'YES'\n")
+      fichier.write("INPUT FILE FORMAT : '"+inputFormat+"'\n")
+      fichier.write("INPUT FILE : '"+inputFile+extens+"'\n")
       if options.boundaryFile != "":
-          fichier.write("BOUNDARY FILE : "+options.boundaryFile+extens+"\n")
+          fichier.write("BOUNDARY FILE : '"+options.boundaryFile+extens+"'\n")
       if options.logFile != "":
-          fichier.write("LOG FILE : "+options.logFile+extens+"\n")
-      fichier.write("OUTPUT FILE FORMAT : "+outputFormat+"\n")
-      fichier.write("OUTPUT FILE : "+outputFile+extens+"\n")
+          fichier.write("LOG FILE : '"+options.logFile+extens+"'\n")
+      fichier.write("OUTPUT FILE FORMAT : '"+outputFormat+"'\n")
+      fichier.write("OUTPUT FILE : '"+outputFile+extens+"'\n")
       if options.isdble:
-          fichier.write("SELAFIN IN DOUBLE PRECISION : YES\n")
+          fichier.write("SELAFIN IN DOUBLE PRECISION : 'YES'\n")
       # if 
       if outputFormat == "SERAFIN":
-          fichier.write("OUTPUT BOUNDARY FILE : "+outputFile[0:(n-3)]+"cli"+extens+"\n")
+          if options.outBoundaryFile != "":
+              filename = options.outBoundaryFile
+          else:
+              filename = outputFile[0:(n-3)]+"cli"+extens
+          fichier.write("OUTPUT BOUNDARY FILE : '"+filename+"'\n")
       # If th output is in UNV format add the name of the lof file
       if outputFormat == "UNV":
-          fichier.write("OUTPUT LOG FILE : "+outputFile[0:(n-3)]+"log"+extens+"\n")
+          fichier.write("OUTPUT LOG FILE : '"+outputFile[0:(n-3)]+"log"+extens+"'\n")
       fichier.close()
       # Running stbtel
-      system("stbtel.py stb"+extens+".cas")
+      system("%sstbtel.py stb%s.cas"% (path.join(path.dirname(sys.argv[0]))+sep, extens))
       # Remove the case file
-      remove("stb"+extens+".cas")
+      remove("stb%s.cas" % extens)
    
    sys.exit()
