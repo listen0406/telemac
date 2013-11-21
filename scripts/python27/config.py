@@ -208,11 +208,10 @@ def getConfigs(file,name,bypass=False):
          
       cfgnames = [name]
    # ~~ Verify presence of configs ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if not bypass:
-      for cfg in cfgnames:
-         if cfg not in cfgfile.sections():
-            print '\nNot able to find the configuration [' + cfg + '] in the configuration file: ' + file
-            sys.exit()
+   for cfg in cfgnames:
+      if cfg not in cfgfile.sections():
+         print '\nNot able to find the configuration [' + cfg + '] in the configuration file: ' + file
+         sys.exit()
    # ~~ Read General ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    try:
       general = dict(cfgfile.items('general'))
