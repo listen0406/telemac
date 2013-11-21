@@ -38,7 +38,7 @@
    -->
    <plot1d xref="Section" type="v-section" config="together" size="[10;7]" > 
       <layer vars="wave height:line" extract="[0;915][1800;915]" target="1:ARTRES"  time="[0]" /> 
-      <layer columns="x:h" target="exp:csv" />
+   <!--    <layer columns="x:h" target="exp:csv" /> -->
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
