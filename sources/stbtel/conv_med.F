@@ -3,7 +3,7 @@
 !                       ***************** 
                         SUBROUTINE READ_MED 
 !                       *****************
-     &(MEDFILE,LIMFILE)
+     &(MEDFILE,FAMFILE)
 !
 !***********************************************************************
 ! STBTEL   V6P1                                   11/07/2011
@@ -18,11 +18,10 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MEDFILE        |-->| NAME OF THE MED FILE IN THE TEMPORARY FOLDER
-!| LIMFILE        |-->| NAME OF THE BOUNDARY FILE IN THE TEMPORARY FOLDER
+!| FAMFILE        |-->| NAME OF THE BOUNDARY FILE IN THE TEMPORARY FOLDER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_STBTEL
-      USE CONV_LIM
 !      
       IMPLICIT NONE      
       ! LANGAE AND OUTPUT VALUE
@@ -32,7 +31,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: MEDFILE
-      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: LIMFILE
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: FAMFILE
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -254,6 +253,7 @@
      &                  MESH2%GROUPFAM(I,1:MESH2%NGROUPFAM(I)),IERR) 
           ENDIF
           CALL FNCT_CHECK(IERR,'MFAFAI')
+        !!!!!!! TODO: Read from log file instead
           ! IDENTIFYING COLOR VALUE FROM NAME
           POS = INDEX(MESH2%NAMEFAM(I),':')
           IF (POS.EQ.0) THEN
@@ -378,12 +378,12 @@
         ALLOCATE(MESH2%IPOBO(MESH2%NPOIN),STAT=IERR)
         CALL FNCT_CHECK(IERR,'ALLOCATE MESH2%IPOBO')
         MESH2%IPOBO=0
-        IF(LIMFILE(1:1).EQ.' ') THEN
+        IF(FAMFILE(1:1).EQ.' ') THEN
           IF(LNG.EQ.1) WRITE(LU,*) 'LE FICHIER MED NE CONTIENT PAS DE ',
      &                        'CONDITIONS LIMITES'
           IF(LNG.EQ.2) WRITE(LU,*) 'THE MED FILE CONTAINS NO BOUNDARY'
         ELSE
-          CALL READ_LIM(LIMFILE)
+          !CALL READ_LIM(FAMFILE)
           IF(DEBUG) WRITE(LU,*) 'NPTFR :',MESH2%NPTFR
           ! FILLING IPOBO
           DO I=1,MESH2%NPTFR

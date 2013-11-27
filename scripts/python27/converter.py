@@ -119,7 +119,7 @@ if __name__ == "__main__":
    if options.inputFormat == "":
      # Finding the input format by checking the extension
      n = len(inputFile)
-     i = inputFile.find('.')
+     i = inputFile.rfind('.')
      inputExtension = inputFile[i+1:n]
      if not inputExtension in formats:
        print("The input file extension is unknown")
@@ -130,7 +130,7 @@ if __name__ == "__main__":
    if options.outputFormat == "":
      # Finding the output format
      n = len(outputFile)
-     i = outputFile.find('.')
+     i = outputFile.rfind('.')
      outputExtension = outputFile[i+1:n]
      if not outputExtension in formats:
        print("The output file extension is unknown")
