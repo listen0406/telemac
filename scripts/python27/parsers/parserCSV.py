@@ -29,6 +29,7 @@
 import sys
 import re
 from os import path,remove
+from types import *
 import numpy as np
 
 # _____                   __________________________________________
@@ -85,8 +86,8 @@ class CSV:
          self.colunits = xunit
          self.colcore = np.array([x0])
       elif len(x[1]) != len(self.colcore[0]):
-         print '... aggregating columns of different support: ',x[0]
-         sys.exit()
+         print '... cannot aggregate columns of different supports: ',x[0]
+         sys.exit(1)
       u0 = '(-)'
       for y in ys:
          dim = len(y) - 1
@@ -111,11 +112,30 @@ class CSV:
             self.colcore = np.vstack((self.colcore,y0))
          elif dim == 3:
             n0,n1,n2,y0 = y
+            # i is likely to vary with the extracted location
             for i in range(len(y0)):
+               # j is likely to vary with the extracted layers
                for j in range(len(y0[i])):
+                  # y0[i][j] is likely to vary with the extracted time stamps
                   self.rowvars.append(n0+':'+str(n1[i])+'_'+str(n2[j]))
                   self.rowunits.append(u0)
                self.colcore = np.vstack((self.colcore,y0[i]))
+         elif dim == 4:
+            n0,n1,n2,n3,y0 = y
+            print len(y0),n1
+            # i is likely to vary with the extracted location
+            for i in range(len(y0)):
+               print len(y0[i]),n2
+               # j is likely to vary with the extracted layers
+               for j in range(len(y0[i])):
+                  # Debug lines ???
+                  #print n0,n1,n2,n3
+                  #print len(y0[i]),y0[i]
+                  #sys.exit()
+                  for k in range(len(y0[i][j])):
+                     self.rowvars.append(n0+':'+str(n1[i])+'_'+str(n2[j])+'_'+str(n3[k]))
+                     self.rowunits.append(u0)
+                  self.colcore = np.vstack((self.colcore,y0[i][j]))
 
    def putFileContent(self,fileName):
       if path.exists(fileName): remove(fileName)
@@ -130,7 +150,7 @@ class CSV:
    def getFileContent(self,fileName):
       if not path.exists(fileName):
          print '... could not find your CSV file: ',fileName
-         sys.exit()
+         sys.exit(1)
       SrcF = open(fileName,'r')
       # ~~> parse header
       isHead = True
@@ -139,6 +159,10 @@ class CSV:
          if line[0] == '#': self.rowheader.append(line.rstrip())
          else: isHead = False
       # ~~> parse variables / units
+      if ',' not in line.rstrip():
+         print '... could not find more than one column in your CSV file: ',fileName
+         print 'you need at one support column, either T(time), L(length), X and Y (coordinates), but found only ',line
+         sys.exit(1)
       vars = line.rstrip().split(',')
       self.colvars = vars[0]
       self.rowvars = vars[1:]
@@ -148,7 +172,7 @@ class CSV:
       self.rowunits = units[1:]
       # ~~> parse main values
       SrcF.seek(0)
-      data = np.loadtxt(SrcF, comments='#', skiprows=2, delimiter=',')
+      data = np.loadtxt(SrcF, comments='#', skiprows=4, delimiter=',')
       self.colcore = data.T
       # ~~> closure
       SrcF.close()
@@ -161,4 +185,4 @@ if __name__ == "__main__":
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nMy work is done\n\n'
 
-   sys.exit()
+   sys.exit(0)

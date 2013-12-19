@@ -159,7 +159,7 @@ cmd_obj:    gfortran [fflags] <mods> <incs> <f95name>
 # ~~> dependencies towards standard python
 import re
 import sys
-from os import path, walk, listdir, environ
+from os import path, walk, listdir, environ, sep
 from socket import gethostname
 import ConfigParser
 from optparse import OptionParser
@@ -189,12 +189,12 @@ def getConfigs(file,name,bypass=False):
       cfgfile.read(file)
    except:
       parser.error("Could not access required parameters in config file")
-      sys.exit()
+      sys.exit(1)
    # ~~ Read Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgs = cfgfile.get('Configurations','configs')
    if cfgs == '' :
       print '\nPlease specify appropriate configuration names for key Configuration in config file\n'
-      sys.exit()
+      sys.exit(1)
    # ~~ Filter Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgnames = cfgs.split()
    if name != '':
@@ -204,14 +204,14 @@ def getConfigs(file,name,bypass=False):
          else:
             print '\n ... use instead:'
             for cfg in cfgnames : print '    +> ',cfg
-            sys.exit()
+            sys.exit(1)
          
       cfgnames = [name]
    # ~~ Verify presence of configs ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    for cfg in cfgnames:
       if cfg not in cfgfile.sections():
          print '\nNot able to find the configuration [' + cfg + '] in the configuration file: ' + file
-         sys.exit()
+         sys.exit(1)
    # ~~ Read General ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    try:
       general = dict(cfgfile.items('general'))
@@ -238,18 +238,17 @@ def parseConfigFile(file,name,bypass=False):
    generalDict,configDict = getConfigs(file,name,bypass)
    
    # ~~ Replacing user keys throughout ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   key_sqbrack = re.compile(r'(?P<before>.*?)\[(?P<key>[\w_.-~=+]*)\](?P<after>.*?)\Z')
-   for cfgname in configDict.keys():
+   key_sqbrack = re.compile(r'(?P<brack>\[[\w_.-~=+]*?\])') #,re.I)
+   for cfgname in configDict:
       # ~~> making sure cfgname also includes all keys from general
-      for genkey in generalDict.keys() :
-         if not configDict[cfgname].has_key(genkey): configDict[cfgname].update({genkey:generalDict[genkey]})
+      for genkey in generalDict :
+         if not genkey in configDict[cfgname]: configDict[cfgname].update({genkey:generalDict[genkey]})
       # ~~> replacing [key] by its value
-      for cfgkey in configDict[cfgname].keys():
-         proc = re.match(key_sqbrack,configDict[cfgname][cfgkey])
-         if proc:
-            k = proc.group('key')
-            if configDict[cfgname].has_key(k): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace('['+k+']',generalDict[k])
-            elif environ.has_key(k): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace('['+k+']',environ[k])
+      for cfgkey in configDict[cfgname]:
+         for k in re.findall(key_sqbrack,configDict[cfgname][cfgkey]):
+            key = k.strip('[]')
+            if configDict[cfgname].has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,configDict[cfgname][key])
+            elif environ.has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,environ[key])
             else:
                print '... Could not find your special key ',k,' in key ',cfgkey,' of configuration ',cfgname
    globals()["CONFIGS"] = configDict
@@ -261,13 +260,13 @@ def parseConfigFile(file,name,bypass=False):
 """
 def getConfigKey(cfg,key,there,empty):
    # ~~ Get the root of the System ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if there and not cfg.has_key(key):
+   if there and not key in cfg:
       print ('\nKey %s required in configuration (or on the command line as an option) \n' % (key))
-      sys.exit()
+      sys.exit(1)
    if empty and cfg[key] == '':
       print ('\nKey %s required non empty field \n' % (key))
-      sys.exit()
-   if not cfg.has_key(key): return ''
+      sys.exit(1)
+   if not key in cfg: return ''
    return cfg[key]
 
 # _____                  ___________________________________________
@@ -287,7 +286,7 @@ def parseConfig_CompileTELEMAC(cfg):
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc...
@@ -305,13 +304,13 @@ def parseConfig_CompileTELEMAC(cfg):
    # Get libs_all: ... libs_artemis: ... mods_all: ... etc.
    # for every module in the list of modules to account for
    # specific external includes for all or each module
-   for mod in cfgTELEMAC['MODULES'].keys():
+   for mod in cfgTELEMAC['MODULES']:
       cfgTELEMAC['MODULES'][mod].update({'mods':addEXTERNALs(cfg,'mods',mod).replace('<root>',cfgTELEMAC['root'])})
       cfgTELEMAC['MODULES'][mod].update({'incs':addEXTERNALs(cfg,'incs',mod).replace('<root>',cfgTELEMAC['root'])})
       cfgTELEMAC['MODULES'][mod].update({'libs':addEXTERNALs(cfg,'libs',mod).replace('<root>',cfgTELEMAC['root'])})
    # Get cmd_obj: ... cmd_lib: ... cmd_exe: ...
    # the compiler dependent command lines to create obj, lib and exe
-   for mod in cfgTELEMAC['MODULES'].keys():
+   for mod in cfgTELEMAC['MODULES']:
       cfgTELEMAC['MODULES'][mod].update({'xobj':getEXTERNALs(cfg,'cmd_obj',mod).replace('<root>',cfgTELEMAC['root'])})
       cfgTELEMAC['MODULES'][mod].update({'xlib':getEXTERNALs(cfg,'cmd_lib',mod).replace('<root>',cfgTELEMAC['root'])})
       cfgTELEMAC['MODULES'][mod].update({'xexe':getEXTERNALs(cfg,'cmd_exe',mod).replace('<root>',cfgTELEMAC['root'])})
@@ -326,11 +325,11 @@ def parseConfig_CompileTELEMAC(cfg):
    cfgTELEMAC['COMPILER'].update({'MODULES':get.split()})
    cfgTELEMAC['COMPILER'].update({'REBUILD':tbd})
    for mod in get.split():
-      if mod not in cfgTELEMAC['MODULES'].keys():
+      if mod not in cfgTELEMAC['MODULES']:
          print ('\nThe following module does not exist %s \n' % (mod))
-         sys.exit()
+         sys.exit(1)
    for mod in get.split():
-      if mod not in cfgTELEMAC['MODULES'].keys():
+      if mod not in cfgTELEMAC['MODULES']:
          del cfgTELEMAC['COMPILER']['MODULES'][cfgTELEMAC['COMPILER']['MODULES'].index(mod)]
 
    # Get command_zip: and command_piz:
@@ -344,6 +343,13 @@ def parseConfig_CompileTELEMAC(cfg):
    system.update({'sfx_lib':getConfigKey(cfg,'sfx_lib',True,False).lower()})
    system.update({'sfx_mod':getConfigKey(cfg,'sfx_mod',True,False).lower()})
    cfgTELEMAC.update({'SYSTEM':system})
+
+   # tagged fields for cmdx and cmdo
+   cfgTELEMAC.update({'TRACE':{}})
+   for k in cfg:
+      if k[0:4] in ['root','libs']:
+          get = getConfigKey(cfg,k,False,False)
+          if get != '': cfgTELEMAC['TRACE'].update({k:get})
 
    return cfgTELEMAC
 
@@ -359,7 +365,7 @@ def parseConfig_TranslateTELEMAC(cfg):
    get = getConfigKey(CONFIGS[cfg],'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC[cfg].update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc...
@@ -379,11 +385,11 @@ def parseConfig_TranslateTELEMAC(cfg):
    get,tbd = parseUserModules(CONFIGS[cfg],cfgTELEMAC[cfg]['MODULES'])
    cfgTELEMAC[cfg]['COMPILER'].update({'MODULES':get.split()})
    for mod in get.split():
-      if mod not in cfgTELEMAC[cfg]['MODULES'].keys():
+      if mod not in cfgTELEMAC[cfg]['MODULES']:
          print ('\nThe following module does not exist %s \n' % (mod))
-         sys.exit()
+         sys.exit(1)
    for mod in get.split():
-      if mod not in cfgTELEMAC[cfg]['MODULES'].keys():
+      if mod not in cfgTELEMAC[cfg]['MODULES']:
          del cfgTELEMAC[cfg]['COMPILER']['MODULES'][cfgTELEMAC[cfg]['COMPILER']['MODULES'].index(mod)]
 
    return cfgTELEMAC
@@ -400,7 +406,7 @@ def parseConfig_TranslateCAS(cfg):
    get = getConfigKey(CONFIGS[cfg],'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC[cfg].update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc...
@@ -420,11 +426,11 @@ def parseConfig_TranslateCAS(cfg):
    get,tbd = parseUserModules(CONFIGS[cfg],cfgTELEMAC[cfg]['MODULES'])
    cfgTELEMAC[cfg]['COMPILER'].update({'MODULES':get.split()})
    for mod in get.split():
-      if mod not in cfgTELEMAC[cfg]['MODULES'].keys():
+      if mod not in cfgTELEMAC[cfg]['MODULES']:
          print ('\nThe following module does not exist %s \n' % (mod))
-         sys.exit()
+         sys.exit(1)
    for mod in get.split():
-      if mod not in cfgTELEMAC[cfg]['MODULES'].keys():
+      if mod not in cfgTELEMAC[cfg]['MODULES']:
         del cfgTELEMAC[cfg]['COMPILER']['MODULES'][cfgTELEMAC[cfg]['COMPILER']['MODULES'].index(mod)]
 
    # Get tellng:
@@ -447,7 +453,7 @@ def parseConfig_DoxygenTELEMAC(cfg):
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc...
@@ -476,11 +482,11 @@ def parseConfig_DoxygenTELEMAC(cfg):
    cfgTELEMAC['COMPILER'].update({'MODULES':get.split()})
    cfgTELEMAC['COMPILER'].update({'REBUILD':tbd})
    for mod in get.split():
-      if mod not in cfgTELEMAC['MODULES'].keys():
+      if mod not in cfgTELEMAC['MODULES']:
          print ('\nThe following module does not exist %s \n' % (mod))
-         sys.exit()
+         sys.exit(1)
    for mod in get.split():
-      if mod not in cfgTELEMAC['MODULES'].keys():
+      if mod not in cfgTELEMAC['MODULES']:
         del cfgTELEMAC['COMPILER']['MODULES'][cfgTELEMAC['COMPILER']['MODULES'].index(mod)]
 
    # Get command_zip: and command_piz:
@@ -509,7 +515,7 @@ def parseConfig_CompactTELEMAC(cfg):
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc...
@@ -552,7 +558,7 @@ def parseConfig_ValidateTELEMAC(cfg):
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc..
@@ -570,7 +576,7 @@ def parseConfig_ValidateTELEMAC(cfg):
    # Get libs_all: ... libs_artemis: ... mods_all: ... etc.
    # for every module in the list of modules to account for
    # specific external includes for all or each module
-   for mod in cfgTELEMAC['MODULES'].keys():
+   for mod in cfgTELEMAC['MODULES']:
       cfgTELEMAC['MODULES'][mod].update({'mods':addEXTERNALs(cfg,'mods',mod).replace('<root>',cfgTELEMAC['root'])})
       cfgTELEMAC['MODULES'][mod].update({'incs':addEXTERNALs(cfg,'incs',mod).replace('<root>',cfgTELEMAC['root'])})
       cfgTELEMAC['MODULES'][mod].update({'libs':addEXTERNALs(cfg,'libs',mod).replace('<root>',cfgTELEMAC['root'])})
@@ -582,24 +588,24 @@ def parseConfig_ValidateTELEMAC(cfg):
    # in which 'n' means all ranks equal to n,
    # in which '>n' means all ranks greater than n,
    # where 'n', '>n', and '<n' can be combined if necessary
-   if not cfg.has_key('val_rank'): val_ranks = range(10)
+   if not 'val_rank' in cfg: val_ranks = range(10)
    else: val_ranks = parseValidationRanks(cfg['val_rank'])
    # Get validation: user list of module and there associated directories
    # in which 'system' means all existing modules,
    # and in which 'update' means a continuation, ignoring previously completed runs
    # and in which 'clean' means a re-run of all validation tests
-   if not cfg.has_key('val_root'):
+   if not 'val_root' in cfg:
       val_root = path.realpath(path.join(cfgTELEMAC['root'],'validation'))
       if not path.isdir(val_root):
          print '\nNot able to find your validation set from the path: ' + val_root + '\n'
          print ' ... check the val_root key in your configuration file'
-         sys.exit()
+         sys.exit(1)
    else:
       val_root = cfg['val_root'].replace('<root>',cfgTELEMAC['root'])
    get,tbd = parseUserModules(cfg,cfgTELEMAC['MODULES'])
    cfgTELEMAC.update({'REBUILD':tbd})
    for mod in get.split():
-      if mod in cfgTELEMAC['MODULES'].keys():
+      if mod in cfgTELEMAC['MODULES']:
          val_dir = path.join(val_root,mod)
          if path.isdir(val_dir):
             val_mod = getFiles_ValidationTELEMAC(val_dir,val_ranks)
@@ -607,20 +613,14 @@ def parseConfig_ValidateTELEMAC(cfg):
                cfgTELEMAC['VALIDATION'].update({mod:{'path':path.realpath(val_dir)}})
                cfgTELEMAC['VALIDATION'][mod].update(val_mod)
 
-   # Get path_parallel: for parallel option
-   # the parallel dependent command line executables (partel, gretel, ...)
-   get = getPARALLEL(cfg)
-   cfgTELEMAC.update({'PARALLEL':get})
+   # Get path_parallel for partel
+   cfgTELEMAC.update({'PARTEL':getPARTEL(cfg)})
    # Get mpi_cpulist and mpi_cmdexec: for mpi option
    # .. in theory, mpi could be replaced by something else (?)
-   if cfgTELEMAC['PARALLEL'] != None:
-      get = getMPI(cfg)
-      if get != None: cfgTELEMAC.update({'MPI':get})
+   cfgTELEMAC.update({'MPI':getMPI(cfg)})
    # Get hpc_cmdexec and hpc_infile for hpc option
    # .. in theory, bsub could be replaced by another queueing system
-   if cfgTELEMAC['PARALLEL'] != None:
-      get = getHPC(cfg)
-      if get != None: cfgTELEMAC.update({'HPC':get})
+   cfgTELEMAC.update({'HPC':getHPC(cfg)})
 
    # Get command_zip: and command_piz:
    # the command lines to zip/unzip respectively
@@ -633,6 +633,13 @@ def parseConfig_ValidateTELEMAC(cfg):
    system.update({'sfx_lib':getConfigKey(cfg,'sfx_lib',True,False).lower()})
    system.update({'sfx_mod':getConfigKey(cfg,'sfx_mod',True,False).lower()})
    cfgTELEMAC.update({'SYSTEM':system})
+
+   # tagged fields for cmdx and cmdo
+   cfgTELEMAC.update({'TRACE':{}})
+   for k in cfg:
+      if k[0:4] in ['root','libs']:
+          get = getConfigKey(cfg,k,False,False)
+          if get != '': cfgTELEMAC['TRACE'].update({k:get})
 
    return cfgTELEMAC
 
@@ -648,7 +655,7 @@ def parseConfig_RunningTELEMAC(cfg):
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
-      sys.exit()
+      sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get telver:
    # TELEMAC version number, to build relative path names to \sources\ etc...
@@ -670,18 +677,13 @@ def parseConfig_RunningTELEMAC(cfg):
 
    # Get path_parallel: for parallel option
    # the parallel dependent command line executables (partel, gretel, ...)
-   get = getPARALLEL(cfg)
-   cfgTELEMAC.update({'PARALLEL':get})
+   cfgTELEMAC.update({'PARTEL':getPARTEL(cfg)})
    # Get mpi_cpulist and mpi_cmdexec: for mpi option
    # .. in theory, mpi could be replaced by something else (?)
-   if cfgTELEMAC['PARALLEL'] != None:
-      get = getMPI(cfg)
-      if get != None: cfgTELEMAC.update({'MPI':get})
+   cfgTELEMAC.update({'MPI':getMPI(cfg)})
    # Get hpc_cmdexec and hpc_infile for hpc option
    # .. in theory, bsub could be replaced by another queueing system
-   if cfgTELEMAC['PARALLEL'] != None:
-      get = getHPC(cfg)
-      if get != None: cfgTELEMAC.update({'HPC':get})
+   cfgTELEMAC.update({'HPC':getHPC(cfg)})
 
    # Get command_zip: and command_piz:
    # the command lines to zip/unzip respectively
@@ -695,6 +697,13 @@ def parseConfig_RunningTELEMAC(cfg):
    system.update({'sfx_mod':getConfigKey(cfg,'sfx_mod',True,False).lower()})
    cfgTELEMAC.update({'SYSTEM':system})
 
+   # tagged fields for cmdx and cmdo
+   cfgTELEMAC.update({'TRACE':{}})
+   for k in cfg:
+      if k[0:4] in ['root','libs']:
+          get = getConfigKey(cfg,k,False,False)
+          if get != '': cfgTELEMAC['TRACE'].update({k:get})
+
    return cfgTELEMAC
 
 """
@@ -705,13 +714,13 @@ def parseConfig_RunningTELEMAC(cfg):
 def getFiles_ValidationTELEMAC(root,ranks):
    validation = {}
 
-   for dirpath,dirnames,filenames in walk(root) : break
-   for dir in dirnames:
-      val = { dir:[] }
-      for valpath,valnames,filenames in walk(path.join(dirpath,dir)) : break
-      for file in filenames:
-         if path.splitext(file)[1] == '.xml' : val[dir].append(file)
-      if val[dir] != []: validation.update(val)
+   dirpath, dirnames, _ = walk(root).next()
+   for ddir in dirnames:
+      val = { ddir:[] }
+      _, _, filenames = walk(path.join(dirpath,ddir)).next()
+      for fle in filenames:
+         if path.splitext(fle)[1] == '.xml' : val[ddir].append(fle)
+      if val[ddir] != []: validation.update(val)
 
    return validation
 
@@ -726,65 +735,65 @@ def getFolders_ModulesTELEMAC(root):
    if not path.exists(sources):
       print '... I could not locate the source code in ',sources
       print '\nEither the root key in your cfg file is not valid, or you are using a past version of the system.'
-      sys.exit()
+      sys.exit(1)
    for moddir in listdir(sources) :
       if not (moddir[0] == '.' or path.isfile(path.join(sources,moddir))) :
          modroot = path.join(sources,moddir.lower())
          if path.exists(modroot) :
-            for dirpath,dirnames,filenames in walk(modroot): break
+            dirpath, dirnames, filenames = walk(modroot).next()
             # ~~> One level in modroot
-            for file in filenames :
-               f = path.splitext(file)
+            for fle in filenames :
+               f = path.splitext(fle)
                if f[len(f)-1].lower() in ['.dico']:   # /!\ you found an executable module
-                  if not modules.has_key(moddir): modules.update({moddir:{'path':dirpath,'dico':file,'cmdfs':[]}})
-                  else: modules[moddir].update({'dico':file})
+                  if not moddir in modules: modules.update({moddir:{'path':dirpath,'dico':fle,'cmdfs':[]}})
+                  else: modules[moddir].update({'dico':fle})
                if f[len(f)-1].lower() in ['.cmdf']:   # /!\ you found at least one cmdf file
-                  if not modules.has_key(moddir): modules.update({moddir:{'path':dirpath,'cmdfs':[path.join(dirpath,file)]}})
-                  elif not modules[moddir].has_key('cmdfs'): modules[moddir].update({'cmdfs':[path.join(dirpath,file)]})
-                  else: modules[moddir]['cmdfs'].append(path.join(dirpath,file))
+                  if not moddir in modules: modules.update({moddir:{'path':dirpath,'cmdfs':[path.join(dirpath,fle)]}})
+                  elif not 'cmdfs' in modules[moddir]: modules[moddir].update({'cmdfs':[path.join(dirpath,fle)]})
+                  else: modules[moddir]['cmdfs'].append(path.join(dirpath,fle))
                if f[len(f)-1].lower() in ['.f','.f90']:      # /!\ you found a source file
-                  if not modules.has_key(moddir): modules.update({moddir:{'path':dirpath,'files':[path.join(dirpath,file)],'cmdfs':[]}})
-                  elif not modules[moddir].has_key('files'): modules[moddir].update({'files':[path.join(dirpath,file)]})
-                  else: modules[moddir]['files'].append(path.join(dirpath,file))
+                  if not moddir in modules: modules.update({moddir:{'path':dirpath,'files':[path.join(dirpath,fle)],'cmdfs':[]}})
+                  elif not 'files' in modules[moddir]: modules[moddir].update({'files':[path.join(dirpath,fle)]})
+                  else: modules[moddir]['files'].append(path.join(dirpath,fle))
             # ~~> Two levels in modroot
             
             for subdir in dirnames:
                if subdir[0] != '.':
                   # Special treatment for folders in utils as they are like the one
                   if path.basename(modroot) == 'utils':
-                     for subpath,subnames,filenames in walk(path.join(modroot,subdir)): break
-                     for file in filenames :
-                        f = path.splitext(file)
+                     subpath, subnames, filenames = walk(path.join(modroot,subdir)).next()
+                     for fle in filenames :
+                        f = path.splitext(fle)
                         if f[len(f)-1].lower() in ['.dico']:   # /!\ you found an executable module
-                           if not modules.has_key(subdir): modules.update({subdir:{'path':subpath,'dico':file,'cmdfs':[]}})
-                           else: modules[subdir].update({'dico':file})
+                           if not subdir in modules: modules.update({subdir:{'path':subpath,'dico':fle,'cmdfs':[]}})
+                           else: modules[subdir].update({'dico':fle})
                         if f[len(f)-1].lower() in ['.cmdf']:   # /!\ you found at least one cmdf file
-                           if not modules.has_key(subdir): modules.update({subdir:{'path':subpath,'cmdfs':[path.join(subpath,file)]}})
-                           elif not modules[subdir].has_key('cmdfs'): modules[subdir].update({'cmdfs':[path.join(subpath,file)]})
-                           else: modules[subdir]['cmdfs'].append(path.join(subpath,file))
+                           if not subdir in modules: modules.update({subdir:{'path':subpath,'cmdfs':[path.join(subpath,fle)]}})
+                           elif not 'cmdfs' in modules[subdir]: modules[subdir].update({'cmdfs':[path.join(subpath,fle)]})
+                           else: modules[subdir]['cmdfs'].append(path.join(subpath,fle))
                         if f[len(f)-1].lower() in ['.f','.f90']:      # /!\ you found a source file
-                           if not modules.has_key(subdir): modules.update({subdir:{'path':subpath,'files':[path.join(subpath,file)],'cmdfs':[]}})
-                           elif not modules[subdir].has_key('files'): modules[subdir].update({'files':[path.join(subpath,file)]})
-                           else: modules[subdir]['files'].append(path.join(subpath,file))
+                           if not subdir in modules: modules.update({subdir:{'path':subpath,'files':[path.join(subpath,fle)],'cmdfs':[]}})
+                           elif not 'files' in modules[subdir]: modules[subdir].update({'files':[path.join(subpath,fle)]})
+                           else: modules[subdir]['files'].append(path.join(subpath,fle))
                      for subsubdir in subnames:
                         if subsubdir[0] != '.':
-                           for subsubpath,subsubnames,filenames in walk(path.join(modroot,subdir,subsubdir)): break
-                           for file in filenames :
+                           _, _, filenames = walk(path.join(modroot,subdir,subsubdir)).next()
+                           for fle in filenames :
                               modName=path.basename(subsubdir)
-                              f = path.splitext(file)
+                              f = path.splitext(fle)
                               if f[len(f)-1].lower() in ['.f','.f90']:      # /!\ you found a source file
-                                 if not modules.has_key(modName): modules.update({modName:{'path':subpath,'files':[path.join(subpath,file)],'cmdfs':[]}})
-                                 elif not modules[modName].has_key('files'): modules[modName].update({'files':[path.join(subpath,file)]})
-                                 else: modules[modName]['files'].append(path.join(subpath,file))
+                                 if not modName in modules: modules.update({modName:{'path':subpath,'files':[path.join(subpath,fle)],'cmdfs':[]}})
+                                 elif not 'files' in modules[modName]: modules[modName].update({'files':[path.join(subpath,fle)]})
+                                 else: modules[modName]['files'].append(path.join(subpath,fle))
                   else:
-                     for subpath,subnames,filenames in walk(path.join(modroot,subdir)): break
-                     for file in filenames :
+                     subpath, _, filenames = walk(path.join(modroot,subdir)).next()
+                     for fle in filenames :
                         modName=path.basename(modroot)
-                        f = path.splitext(file)
+                        f = path.splitext(fle)
                         if f[len(f)-1].lower() in ['.f','.f90']:      # /!\ you found a source file
-                           if not modules.has_key(modName): modules.update({modName:{'path':subpath,'files':[path.join(subpath,file)],'cmdfs':[]}})
-                           elif not modules[modName].has_key('files'): modules[modName].update({'files':[path.join(subpath,file).replace(sep,'|')]})
-                           else: modules[modName]['files'].append(path.join(subpath,file))
+                           if not modName in modules: modules.update({modName:{'path':subpath,'files':[path.join(subpath,fle)],'cmdfs':[]}})
+                           elif not 'files' in modules[modName]: modules[modName].update({'files':[path.join(subpath,fle).replace(sep,'|')]})
+                           else: modules[modName]['files'].append(path.join(subpath,fle))
                   
 
    return modules
@@ -797,9 +806,11 @@ def getFolders_ModulesTELEMAC(root):
 def addEXTERNALs(cfgDict,ext,mod): # key ext_all and ext_..., with ext = mods, incs, libs, cmd_*
    # ~~ Loads External Dependencies ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    extList = ''
-   if cfgDict.has_key(ext): extList = cfgDict[ext]
-   if cfgDict.has_key(ext+'_all'): extList = extList + ' ' + cfgDict[ext+'_all']
-   if cfgDict.has_key(ext+'_'+mod): extList = extList + ' ' + cfgDict[ext+'_'+mod]
+   if ext in cfgDict: extList = cfgDict[ext]
+   ext_all = ext + '_all'
+   if ext_all in cfgDict: extList += ' ' + cfgDict[ext_all]
+   ext_mod = ext + '_' + mod
+   if ext_mod in cfgDict: extList += ' ' + cfgDict[ext_mod]
    return extList
 
 """
@@ -810,24 +821,23 @@ def addEXTERNALs(cfgDict,ext,mod): # key ext_all and ext_..., with ext = mods, i
 def getEXTERNALs(cfgDict,ext,mod): # key ext_all and ext_..., with ext = mods, incs, libs, cmd_*
    # ~~ Loads External Dependencies ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    extList = ''
-   if cfgDict.has_key(ext): extList = cfgDict[ext]
-   if cfgDict.has_key(ext+'_all'): extList = cfgDict[ext+'_all']
-   if cfgDict.has_key(ext+'_'+mod): extList = cfgDict[ext+'_'+mod]
+   if ext in cfgDict: extList = cfgDict[ext]
+   ext_all = ext + '_all'
+   if ext_all in cfgDict: extList = cfgDict[ext_all]
+   ext_mod = ext + '_' + mod
+   if ext_mod in cfgDict: extList = cfgDict[ext_mod]
    return extList
 
 """
    Extract full user defined comand line
-   for the treatment of the option 'parallel'
+   for the treatment of the PARTEL in parallel
 """
-def getPARALLEL(cfgDict):
+def getPARTEL(cfgDict):
    # ~~ Loads Compiler Commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   parallel = None
-   if cfgDict.has_key('options'):
-      if 'parallel' in cfgDict['options'].lower():
-         parallel = {}
-         if cfgDict.has_key('par_path'): parallel.update({'PATH':cfgDict['par_path']})
-         if cfgDict.has_key('par_cmdexec'): parallel.update({'EXEC':cfgDict['par_cmdexec']})
-   return parallel
+   partel = {}
+   if cfgDict.has_key('par_path'): partel.update({'PATH':cfgDict['par_path']})
+   if cfgDict.has_key('par_cmdexec'): partel.update({'EXEC':cfgDict['par_cmdexec']})
+   return partel
 
 """
    Extract full user defined comand line
@@ -835,20 +845,14 @@ def getPARALLEL(cfgDict):
 """
 def getMPI(cfgDict):
    # ~~ Loads Compiler Commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   mpi = None
-   if cfgDict.has_key('options'):
-      if 'mpi' in cfgDict['options'].lower():
-         mpi = {}
-         mpi.update({'HOSTS':gethostname().split('.')[0]}) # /!\ defaulting on  the local hostname
-         if cfgDict.has_key('mpi_hosts'):
-            if len(cfgDict['mpi_hosts'].split()) > 0: mpi['HOSTS'] = cfgDict['mpi_hosts']
-         mpi.update({'HOSTFILE': 'MPI_HOSTFILE'})
-         if cfgDict.has_key('mpi_infile'): mpi.update({'INFILE':cfgDict['mpi_infile']})
-         if cfgDict.has_key('mpi_cmdexec'):
-            mpi.update({'EXEC':cfgDict['mpi_cmdexec']})
-         else:
-            print '... I do not know how to run MPI, can you help ?'
-            sys.exit()
+   mpi = {}
+   if cfgDict.has_key('mpi_cmdexec'):
+      mpi.update({'EXEC':cfgDict['mpi_cmdexec']})
+      if cfgDict.has_key('mpi_infile'): mpi.update({'INFILE':cfgDict['mpi_infile']})
+      mpi.update({'HOSTS':gethostname().split('.')[0]}) # /!\ defaulting on  the local hostname
+      if cfgDict.has_key('mpi_hosts'):
+         if len(cfgDict['mpi_hosts'].split()) > 0: mpi['HOSTS'] = cfgDict['mpi_hosts']
+      mpi.update({'HOSTFILE': 'MPI_HOSTFILE'})
    return mpi
 
 """
@@ -857,16 +861,13 @@ def getMPI(cfgDict):
 """
 def getHPC(cfgDict):
    # ~~ Loads Compiler Commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   hpc = None
-   if cfgDict.has_key('options'):
-      if 'hpc' in cfgDict['options'].lower():
-         hpc = {}
-         if cfgDict.has_key('hpc_stdin'): hpc.update({'STDIN':cfgDict['hpc_stdin']})
-         if cfgDict.has_key('hpc_cmdexec'):
-            hpc.update({'EXEC':cfgDict['hpc_cmdexec']})
-         else:
-            print '... I do not know how to run on HPC, can you help ?'
-            sys.exit()
+   hpc = {}
+   if cfgDict.has_key('hpc_cmdexec'):
+      hpc.update({'EXCODE':cfgDict['hpc_cmdexec']})
+      if cfgDict.has_key('hpc_stdin'): hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
+   if cfgDict.has_key('hpc_runcode'):
+      hpc.update({'PYCODE':cfgDict['hpc_runcode']})
+      if cfgDict.has_key('hpc_stdin'): hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
    return hpc
 
 """
@@ -884,7 +885,7 @@ def parseUserModules(cfgDict,modules):
    # ~~ Loads To-Be Compiled ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    typeBuild = 0; userList = ''
    userList = 'clean ' + ' '.join(modules.keys())
-   if cfgDict.has_key('modules'):
+   if 'modules' in cfgDict:
       if cfgDict['modules'].strip() != '': userList = cfgDict['modules']
    # ~~ Loads To-Be Compiled ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    word = r'\s*(?P<before>.*)\s*(?P<this>(\b(%s)\b))\s*(?P<after>.*)\s*\Z'
@@ -911,24 +912,10 @@ def parseUserModules(cfgDict,modules):
    for mod in userList.split():
       if '-' == mod[0:1]:
          print '\nCould not find the following module:',mod[1:]
-         sys.exit()
+         sys.exit(1)
    # ~~ Deal with all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if 'system' in userList : userList = ' '.join(modules.keys())
-   # ~~ Activates parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # TODO : update pytel for all library switches
-   #if cfgDict.has_key('options'):
-   #   if 'parallel' in cfgDict['options'].lower():
-   #      userList = userList.replace('paravoid','')
-   #      if modules.has_key('paravoid'): del modules['paravoid']
-   #   else:
-   #      userList = userList.replace('parallel','')
-   #      if modules.has_key('parallel'): del modules['parallel']
-   #else:
-   #   userList = userList.replace('parallel','')
-   #   if modules.has_key('parallel'): del modules['parallel']
-   # ~~ Activates openmi ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   #if cfgDict.has_key('options'):
-   #   if 'openmi' in cfgDict['options'].lower():
+
    return userList,typeBuild
 
 """
@@ -973,24 +960,11 @@ def parseValidationRanks(userList):
 
 def cleanConfig(cfg,cfgname):
 
-   found = False
    cfgDir = path.join(path.join(cfg['root'],'builds'),cfgname)
    if path.exists(cfgDir):
-      found = True
       removeDirectories(cfgDir)
       print '\n    +> build deleted!'
    else: print '\n ... Found no build to delete!'
-   # The cmdf files are to be versioned, therefore no delete required.
-   # The cmdf files are recreated when the --rescan option is used
-   #found = False
-   #for mod in cfg['MODULES'].keys():
-   #   for dirpath,dirnames,filenames in walk(cfg['MODULES'][mod]['path']) : break
-   #   for file in filenames:
-   #      if path.splitext(file)[1] == '.cmdf':
-   #         found = True
-   #         remove(path.join(dirpath,file))
-   #if found: print '    +> cmdf files deleted!\n'
-   #else: print ' ... found no cmdf file to delete!\n'
 
 
 # _____             ________________________________________________
@@ -1006,10 +980,10 @@ if __name__ == "__main__":
    print '\n\nLoading Options and Configurations\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
    USETELCFG = ''
-   if environ.has_key('USETELCFG'): USETELCFG = environ['USETELCFG']
+   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
    PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
    SYSTELCFG = path.join(PWD,'configs')
-   if environ.has_key('SYSTELCFG'): SYSTELCFG = environ['SYSTELCFG']
+   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
    if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    parser.add_option("-c", "--configname",
@@ -1046,15 +1020,15 @@ if __name__ == "__main__":
       dircfg = path.dirname(options.configFile)
       if path.isdir(dircfg) :
          print ' ... in directory: ' + dircfg + '\n ... use instead: '
-         for dirpath,dirnames,filenames in walk(dircfg) : break
-         for file in filenames :
-            head,tail = path.splitext(file)
-            if tail == '.cfg' : print '    +> ',file
-      sys.exit()
+         _, _, filenames = walk(dircfg).next()
+         for fle in filenames:
+            head,tail = path.splitext(fle)
+            if tail == '.cfg' : print '    +> ',fle
+      sys.exit(1)
 
    cfgs = parseConfigFile(options.configFile,options.configName,True)
 
-   for cfgname in cfgs.keys():
+   for cfgname in cfgs:
       print '\n\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
       # still in lower case
@@ -1067,7 +1041,6 @@ if __name__ == "__main__":
       print '    +> root:    ',cfg['root']
       print '    +> version: ',cfg['version']
       print '    +> module:  ',' / '.join(cfg['MODULES'].keys())
-      print '    +> options: ',cfg['options']
       if options.configDelete: cleanConfig(cfg,cfgname)
    
    print '\n\n\
@@ -1076,4 +1049,4 @@ if __name__ == "__main__":
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nMy work is done\n\n'
    
-   sys.exit()
+   sys.exit(0)

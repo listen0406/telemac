@@ -5,16 +5,16 @@
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
-   <meta xref="default">
+   <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="port" author="artemis" contact="www.opentelemac.org" />
-   </meta>
-   <meta xref="vect">
+   </deco>
+   <deco xref="vect">
       <look colour="jet.xml" />
-   </meta>
-   <meta xref="line">
+   </deco>
+   <deco xref="line">
       <look colour="k" />
-   </meta>
+   </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
@@ -30,16 +30,16 @@
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
    <plot1d xref="Section1" type="v-section" config="together" size="[10;7]" > 
-      <layer vars="wave height:line" extract="[1;3][9;3]" target="1:ARTRES" /> 
+      <layer vars="wave height:line" extract="(1;3)(9;3)" target="1:ARTRES" /> 
    </plot1d>
    <plot1d xref="Section2" type="v-section" config="together" size="[10;7]" > 
-      <layer vars="wave height:line" extract="[1;4][9;4]" target="1:ARTRES" time="[0]" /> 
+      <layer vars="wave height:line" extract="(1;4)(9;4)" target="1:ARTRES" time="[0]" /> 
    </plot1d>
    <plot1d xref="Section3" type="v-section" config="together" size="[10;7]" > 
-      <layer vars="wave height:line" extract="[1;5][8;5]" target="1:ARTRES" time="[0]" /> 
+      <layer vars="wave height:line" extract="(1;5)(8;5)" target="1:ARTRES" time="[0]" /> 
    </plot1d>
    <plot1d xref="Section4" type="v-section" config="together" size="[10;7]" > 
-      <layer vars="wave height:line" extract="[1;6][8;6]" target="1:ARTRES" time="[0]" /> 
+      <layer vars="wave height:line" extract="(1;6)(8;6)" target="1:ARTRES" time="[0]" /> 
    </plot1d>   
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

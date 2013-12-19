@@ -5,16 +5,16 @@
  
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    /!\ This section is being ignored at the moment --> 
-   <meta xref="default"> 
+   <deco xref="default"> 
       <look format="png" colourbar="jet.xml" /> 
       <data title="weirs" author="telemac2d" contact="www.opentelemac.org" /> 
-   </meta> 
-   <meta xref="vect"> 
+   </deco> 
+   <deco xref="vect"> 
       <look colour="jet.xml" /> 
-   </meta> 
-   <meta xref="line"> 
+   </deco> 
+   <deco xref="line"> 
       <look colour="k" /> 
-   </meta> 
+   </deco> 
  
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    /!\ do="cas;princi" are being ignored at the moment 
@@ -44,9 +44,8 @@
  
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    --> 
-   <plot1d xref="FreeSurface_Section" type="v-section" size="[12;5]" config="together" time="[0]">
-      <layer vars="surface libre:line" extract="[-4000;0][4000;0]" target="1:T2DRES" time="[0]"/> 
-      <layer vars="surface libre:line" extract="[-4000;0][4000;0]" target="1:T2DRES" time="[1]"/> 
+   <plot1d xref="FreeSurface_Section" type="v-section" size="[12;5]" config="together" >
+      <layer vars="surface libre:line" extract="(-4000;0)(4000;0)" target="1:T2DRES" time="[0:-1]"/> 
    </plot1d>  
  
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
