@@ -16,7 +16,7 @@
 #
 #--- Definitions pour SYSTEME TELEMAC
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION    = V6P3
+VERSION    = V7P0
 
 
 
@@ -62,7 +62,7 @@ SRCS	      = diffsel.f
 #
 #------- Objets
 #
-TEMP = $(SCRS:.f=.obj)
+TEMP = $(SRCS:.f=.obj)
 OBJS = $(TEMP:.F=.obj)
 #
 #------------------------ Cibles

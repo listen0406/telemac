@@ -1,5 +1,5 @@
 #------------------------------makefile.wnt----------------------------
-#     Système TELEMAC Version 6.0     CCT - MHL
+#     Système TELEMAC Version 7.0     CCT - MHL
 #
 # Makefile de PARALLEL pour WindowsNT (avec Intel).
 #
@@ -16,7 +16,7 @@
 #
 #--- Definitions pour SYSTEME TELEMAC
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION    = V6P3
+VERSION    = V7P0
 
 
 
@@ -88,13 +88,13 @@ SRCS	      = interface_parallel.f \
 		p_mpi_type_create_struct.F \
 		p_read.F \
 		p_iread.F \
-		p_iread_c.F \
+		p_ireadi.F \
 		p_sync.F \
 		p_time.F \
 		p_wait_paraco.F \
 		p_writ.F \
 		p_iwrit.F \
-		p_iwrit_c.F 
+		p_iwriti.F  
 
 #
 #------- Objets

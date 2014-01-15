@@ -1,5 +1,5 @@
 #------------------------------makefile.wnt----------------------------
-#     Système TELEMAC Version 6.0     CCT - MHL
+#     Système TELEMAC Version 7.0     CCT - MHL
 #
 # Makefile de PARALLEL pour WindowsNT (avec Intel).
 #
@@ -16,7 +16,7 @@
 #
 #--- Definitions pour SYSTEME TELEMAC
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION    = V6P3
+VERSION    = V7P0
 
 
 
@@ -62,10 +62,10 @@ LKLIB         = $(PROJECT)\builds\$(DIRLIB)\lib\bief$(MODE)$(VERSION).lib \
 #
 #------- Sources Fortran
 
-SRCS	      = partel.F pares3d.f partitioner.F
+SRCS = partitioner.F util_pares.f pares3d.F partel.F
 #------- Objets
 #
-TEMP = $(SCRS:.f=.obj)
+TEMP = $(SRCS:.f=.obj)
 OBJS = $(TEMP:.F=.obj)
 #
 #------------------------ Cibles

@@ -36,7 +36,7 @@
 /!RUBRIQUE 'CONSTANTES PHYSIQUES' 
 /!BACKGROUND 'LightGray' 
 /!FOREGROUND 'Brown' 
-/---SYSTEME-TELEMAC-V6P3------------------------------TELEMAC-2D------------- 
+/---SYSTEME-TELEMAC-V7P0------------------------------TELEMAC-2D------------- 
 / 
 /Signification des differents mode d'acquisition/restitution 
 /des fichiers vis a vis du parallelisme : 
@@ -70,7 +70,7 @@
 /     Sections input file, to be treated in parallel by partel in  
 /     a similar way as CONLIM !jaj #### 
 / 
-/---SYSTEME-TELEMAC-V6P3------------------------DeltaCAD-/-Septembre-2003---- 
+/---SYSTEME-TELEMAC-V7P0------------------------DeltaCAD-/-Septembre-2003---- 
  
 NOM = 'FICHIER DE GEOMETRIE' 
 NOM1 = 'GEOMETRY FILE' 
@@ -2057,8 +2057,8 @@ TYPE = CARACTERE
 INDEX = 12 
 MNEMO = '' 
 TAILLE = 0 
-DEFAUT = 'V6P3' 
-DEFAUT1 = 'V6P3' 
+DEFAUT = 'V7P0' 
+DEFAUT1 = 'V7P0' 
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
 NIVEAU = -3 
@@ -2289,7 +2289,7 @@ NOM1 = 'FORMATTED RESULTS FILE'
 TYPE = CARACTERE 
 INDEX = 25 
 MNEMO = 'T2D_FILES(T2DRFO)%NAME' 
-SUBMIT = 'T2DRFO-WRITE-29;T2DRFO;FACUL;ASC;ECR;PARAL' 
+SUBMIT = 'T2DRFO-WRITE-29;T2DRFO;FACUL;ASC;ECR;SCAL' 
 DEFAUT = ' ' 
 DEFAUT1 = ' ' 
 NIVEAU = 1 
@@ -4613,7 +4613,7 @@ NOM1 = 'SECTIONS OUTPUT FILE'
 TYPE = CARACTERE 
 INDEX = 80 
 MNEMO = 'T2D_FILES%ADR(T2DSEO)' 
-SUBMIT = 'NSEO-WRITE-46;T2DSEO;FACUL;ASC;ECR;PARAL' 
+SUBMIT = 'NSEO-WRITE-46;T2DSEO;FACUL;ASC;ECR;SCAL' 
 DEFAUT = ' ' 
 DEFAUT1 = ' ' 
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
@@ -5320,8 +5320,10 @@ CONTROLE = 1 ; 3
 RUBRIQUE = 'EQUATIONS';'GENERAL'
 RUBRIQUE1 = 'EQUATIONS';'GENERAL'
 NIVEAU = 1
-AIDE = 'Option 2 ou 3 obligatoire pour les coordonnees spheriques'
-AIDE1 = 'Option 2 or 3 mandatory for spherical coordinates'
+AIDE = 'Option 2 ou 3 obligatoire pour les coordonnees spheriques
+Option 3 : latitude et longitude en degres !'
+AIDE1 = 'Option 2 or 3 mandatory for spherical coordinates
+Option 3: latitude and longitude in degrees!'
 
 NOM = 'MODELE DE TRANSPORT DES ALGUES' 
 NOM1 = 'ALGAE TRANSPORT MODEL' 

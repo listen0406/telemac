@@ -5,7 +5,7 @@
      &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P0                                  02/01/2014
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -180,6 +180,22 @@
 !+   Allocating algae variables and initialising them for the next
 !+   time step
 !
+!history R.ATA (EDF R&D, LNHE)
+!+        10/10/2013
+!+        V6P3
+!+   FORCING LISTING AND GRAPHIC OUTPUTS FOR LAST TIME STEP, FOR FV
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        30/12/2013
+!+        V7P0
+!+   Initialisation of YAFLODEL added (overlooked bug?).
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        02/01/2014
+!+        V7P0
+!+   Removing a use of KNOGL. KNOGL suppressed in call to 
+!+   flusec_telemac2d.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATDEP          |-->| STARTING TIME WHEN CALLED FOR COUPLING
 !| CODE           |-->| CALLING PROGRAM (IF COUPLING)
@@ -323,6 +339,7 @@
       CHARR_TEL=.FALSE.
       CHARR=.FALSE.
       SUSP=.FALSE.
+      YAFLODEL=.FALSE.
       DISCLIN=11
       NFLOT=0
 !
@@ -451,7 +468,7 @@
 !
       IF(NPTS.GT.0.AND.NCSIZE.GT.1) THEN
         DO I=1,NPTS
-          LIST_PTS(I)=MESH%KNOGL%I(LIST_PTS(I))
+          LIST_PTS(I)=GLOBAL_TO_LOCAL_POINT(LIST_PTS(I),MESH)
         ENDDO
       ENDIF
 !
@@ -762,7 +779,28 @@
 !
         CALL OS( 'X=YZ    ' , QU , U , H , C )
         CALL OS( 'X=YZ    ' , QV , V , H , C )
-!
+!       PREPARES SIMULATION TIME WHEN DURATION =0
+        IF(DUREE.EQ.0.D0) THEN
+          IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
+            DUREE = NIT*DT
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'DUREE DE SIMULATION DEMANDEE :',DUREE 
+            ELSEIF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'SIMULATION DURATION:',DUREE 
+            ENDIF
+          ELSE
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'FOURNIR DUREE DE SIMULATION' 
+              WRITE(LU,*) 'OU NOMBRE D''ITERATIONS '
+            ELSEIF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'PLEASE GIVE AT LEAST A DURATION' 
+              WRITE(LU,*) 'OR A NUMBER OF ITERATIONS'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
+! 
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1030,7 +1068,7 @@
           CALL FLUSEC_TELEMAC2D(U,V,H,MESH%IKLE%I,MESH%XEL%R,MESH%YEL%R,
      &                          MESH%NELMAX,MESH%NELEM,
      &                          MESH%X%R,MESH%Y%R,
-     &                          0.D0,NCP,CTRLSC,ENTET,AT,MESH%KNOGL%I,
+     &                          0.D0,NCP,CTRLSC,ENTET,AT,
      &                          MSKSEC,BM1,BM2,T1,H,MESH,S,CV1,
      &                          MESH%IFABOR%I,COMFLU,CUMFLO)
         ENDIF
@@ -1923,9 +1961,11 @@
        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
        AT = AT + DT
-       IF(AT.GE.TMAX) THEN
-         NIT = LT
-         IF(LISTIN) CALL ENTETE(1,AT,LT)
+       IF (LT.GE.NIT.OR.AT.GE.TMAX) THEN !LAST TIME STEP
+          NIT = LT         
+          LEOPRD = LT ! TO GET OUTPUT OF LAST TIME STEP IN RESULT FILE
+          ENTET = .TRUE.
+          CALL ENTETE(1,AT,LT)
        ENDIF
 !
       ELSE
@@ -2142,7 +2182,7 @@
         CALL FLUSEC_TELEMAC2D(U,V,H,MESH%IKLE%I,MESH%XEL%R,MESH%YEL%R,
      &                        MESH%NELMAX,MESH%NELEM,
      &                        MESH%X%R,MESH%Y%R,DT,NCP,
-     &                        CTRLSC,ENTET,AT,MESH%KNOGL%I,
+     &                        CTRLSC,ENTET,AT,
      &                        MSKSEC,BM1,BM2,T1,HPROP,MESH,S,CV1,
      &                        MESH%IFABOR%I,COMFLU,CUMFLO)
       ENDIF

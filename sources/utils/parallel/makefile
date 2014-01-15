@@ -15,7 +15,7 @@
 #
 NOM_GENERIQUE = parallel
 
-VERSION	      = v6p3
+VERSION	      = v7p0
 
 ###########################
 # Definition des macros
@@ -95,13 +95,13 @@ SRCS	      = interface_parallel.f \
 		p_mpi_type_create_struct.F \
 		p_read.F \
 		p_iread.F \
-		p_iread_c.F \
+		p_ireadi.F \
 		p_sync.F \
 		p_time.F \
 		p_wait_paraco.F \
 		p_writ.F \
 		p_iwrit.F \
-		p_iwrit_c.F 
+		p_iwriti.F 
 #
 #------- Objets
 #

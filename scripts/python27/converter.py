@@ -21,7 +21,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import remove, sep, path
+from os import remove
 import subprocess as sp
 from optparse import OptionParser
 
@@ -55,13 +55,13 @@ if __name__ == "__main__":
              dest="outputFile",
              default="output.med",
              help="name of the output file also defines the output format")
-   # input format
+   # output fomrat
    parser.add_option("","--input-format",
              type="string",
              dest="inputFormat",
              default="",
              help="name of the input format, overwrites input detected by extension")
-   # output format
+   # output fomrat
    parser.add_option("","--output-format",
              type="string",
              dest="outputFormat",
@@ -164,11 +164,7 @@ if __name__ == "__main__":
      fichier.write("OUTPUT FILE : '%s%s'\n" % (outputFile, extens))
      # if the output is serafin format we add the boundary file 
      if outputFormat == "SERAFIN":
-       if options.outBoundaryFile != "":
-           filename = options.outBoundaryFile
-       else:
-           filename = outputFile[0:(n-3)]+"cli"+extens
-       fichier.write("OUTPUT BOUNDARY FILE : '"+filename+"'\n")
+       fichier.write("OUTPUT BOUNDARY FILE : '%scli%s'\n" % (outputFile[0:(n-3)], extens))
      # If th output is in UNV format add the name of the log file
      if outputFormat == "UNV":
        fichier.write("OUTPUT LOG FILE : '%slog%s'\n" % (outputFile[0:(n-3)], extens))
@@ -178,8 +174,7 @@ if __name__ == "__main__":
      # Remove the case file
      remove("stb%s.cas" % extens)
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+   print '\n\n'+'~'*72
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nMy work is done\n\n'

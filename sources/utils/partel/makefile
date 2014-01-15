@@ -14,9 +14,9 @@
 #
 # definition des noms de fichiers
 #
-NOM_GENERIQUE = parallel
+NOM_GENERIQUE = partel
 
-VERSION	      = v6p3
+VERSION	      = v7p0
 
 ###########################
 # Definition des macros
@@ -67,9 +67,9 @@ MAKEFILE      = makefile
 #
 #------- Sources Fortran
 
-SRCS_PARTEL= partel.F partitioner.F pares3d.f
-SRCS_PARTEL_PARA= partel_para.F partitioner_para.F
-SRCS_PARTEL_PRELIM= partel_prelim.F partitioner.F
+SRCS_PARTEL= util_pares.f partitioner.F pares3d.F partel.F 
+SRCS_PARTEL_PARA= partitioner_para.F partel_para.F
+SRCS_PARTEL_PRELIM= partitioner.F partel_prelim.F 
 
 #
 #------- Objets

@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    1) READS ALL NECESSARY DATA.
@@ -63,7 +63,7 @@
      &14X,'     T    E      L      E      M   M  A   A  C    ',/,
      &14X,'     T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC',/,
      &14X,'                                                  ',/,
-     &14X,'           2D    VERSION 6.3    FORTRAN 90        ',/,
+     &14X,'           2D    VERSION 7.0    FORTRAN 90        ',/,
      &14X,'                 WITH SEVERAL TRACERS             ',/,
      &14X,'           COUPLED WITH SISYPHE AND TOMAWAC       ',/,
      &14X,/////)
@@ -110,7 +110,7 @@
      &  14X,'       S I      S   Y   P     H   H E     ',/,
      &  14X,'   SSSS  I  SSSS    Y   P     H   H EEEEE' ,/,
      &  14X,'                                          ',/,
-     &  14X,'                VERSION 6.3               ',/,
+     &  14X,'                VERSION 7.0               ',/,
      &  14X,'      COUPLED WITH TELEMAC-2D INTERNALLY  ',/,
      &  14X,/////)
 !
@@ -160,7 +160,7 @@
      &  ,/,15X,
      &  '           _____|____|____|____\\\__       '
      &  ,/,15X,
-     &  '  ---------\               6.3  /---------  '
+     &  '  ---------\               7.0  /---------  '
      &  ,/,15X,
      & '    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
      &  ,/,15X,
