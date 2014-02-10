@@ -474,6 +474,9 @@ files: bief_def.f
   mxptel.f
   cpikle2.f
   almesh.f
+  paracoi.f
+  parcom2i.f
+  parcom2i_seg.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -597,6 +600,8 @@ files: declarations_parallel.F
   p_imin.F
   p_init.F
   p_exit.F
+  p_ireadi.F
+  p_iwriti.F
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -889,6 +894,7 @@ files: friction_def.f
   telemac2d.f
   read_sections_telemac2d.f
   point_telemac2d.f
+  dis_sta_cur.f
 
 [tomawac]
 path: <root>|sources|tomawac

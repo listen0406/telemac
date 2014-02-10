@@ -889,8 +889,11 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          exeCmd = getFileContent(path.join(plib,CASFiles[name]['code']+'.cmdx'))[0]
          # ~~> Make the keys portable (no full path)
          for k in cfg['TRACE']:
-            objCmd = objCmd.replace('['+k+']',path.realpath(cfg['TRACE'][k]))
-            exeCmd = exeCmd.replace('['+k+']',path.realpath(cfg['TRACE'][k]))
+            mypath = cfg['TRACE'][k]
+            if path.isfile(mypath) or path.isdir(mypath):
+               mypath = path.realpath(mypath)
+            objCmd = objCmd.replace('['+k+']', mypath)
+            exeCmd = exeCmd.replace('['+k+']', mypath)
          # >>> Compiling the executable if required
          exename = path.join(CASFiles[name]['wir'],'out_'+path.basename(useFile))
          CASFiles[name].update({ 'run':exename, 'exe':exename })

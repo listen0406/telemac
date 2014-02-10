@@ -106,7 +106,6 @@
       DOUBLE PRECISION , INTENT(IN),    OPTIONAL :: LATI0,LONGI0
         END SUBROUTINE
 !
-<<<<<<< .courant
         SUBROUTINE DEALMESH (MESH)
           USE BIEF_DEF
           IMPLICIT NONE
