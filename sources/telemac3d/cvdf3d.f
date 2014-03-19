@@ -16,10 +16,11 @@
      & TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETADI,
      & YAWCC,WCC,AGGLOD,NSCE,SOURCES,FSCE,NUMLIQ,DIRFLU,NFRLIQ,
      & VOLUT,ZT,ZPROP,RAIN,PLUIE,PARAPLUIE,TRAIN,
-     & FLODEL,FLOPAR,SIGMAG,IPBOT,MAXADV)
+     & FLODEL,FLOPAR,SIGMAG,IPBOT,MAXADV,FLUDPT,FLUDP,FLUER,
+     & VOLU2D,V2DPAR,SETDEP)
 !
 !***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    SOLVES THE ADVECTION-DIFFUSION STEP.
@@ -57,6 +58,19 @@
 !+   S0F%TYPR now restored at the end, for a possible new use if there
 !+   iterations for non linearities.
 !
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
+!
+!history  J.M. HERVOUET (LNHE)
+!+        11/03/2014
+!+        V6P3
+!+   Call to DIFFV removed (other solution prepared to remove
+!+   horizontal diffusion if necessary). To remove vertical diffusion
+!+   now component TYPR used (with corresponding implementation in
+!+   MT02PP.F.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
 !|                |   |  NU*DF/DN = AFBORF*U + BFBORF
@@ -78,6 +92,7 @@
 !| CLIMIN         |-->| LOGICAL FOR CLIPPING (MIN VALUE)
 !| DIRFLU         |-->| TREATMENT OF FLUXES AT THE BOUNDARIES
 !| DT             |-->| TIME STEP
+!|    SETDEP      |-->| INTEGER FOR SETTLING AND DEPOSITION CONVECTION SCHEME
 !| FBORF          |<->| DIRICHLET CONDITIONS ON F AT THE BOTTOM
 !| FBORL          |<->| DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
 !| FBORS          |<->| DIRICHLET CONDITIONS ON F AT THE SURFACE
@@ -85,6 +100,8 @@
 !| FD             |<->| VARIABLE AFTER DIFFUSION
 !| FLODEL         |-->| FLUXES BY SEGMENT
 !| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
+!| FLUDPT         |-->| IMPLICIT DEPOSITION FLUX (SEDIMENT)
+!| FLUER          |-->| EROSION FLUX (SEDIMENT)
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
 !| FLUXF          |<->| FLUX FOR F
@@ -221,20 +238,24 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MMURD,MURD_TF,MTRA1
       TYPE(BIEF_OBJ), INTENT(IN)      :: VOLUN,VOLUNPAR,VOLUPAR
       TYPE(BIEF_OBJ), TARGET, INTENT(IN) :: VOLU
-      LOGICAL, INTENT(IN)             :: INCHYD,YASEM3D,YAWCC
+      LOGICAL, INTENT(IN)             :: INCHYD,YASEM3D
+      LOGICAL, INTENT(INOUT)          :: YAWCC
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKPT,MASKBR,H,SVIDE
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
       INTEGER, INTENT(IN)             :: IELM3,IELM2H,IELM2V,NSCE
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D,IT1,IT2,TRAV3,MTRA2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MSUPG,MDIFF,MATR2H
       DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE)
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FLUDPT, VOLU2D, V2DPAR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUDP, FLUER
+      INTEGER, INTENT(IN)             :: SETDEP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IP,K,IPTFR,IS,I,IIS,PARA,DIM1X
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
       DOUBLE PRECISION STOFD,TETASUPG
-      CHARACTER(LEN=1) :: S0FTYPR
+      CHARACTER(LEN=1) :: S0FTYPR,NUZTYPR
       TYPE(BIEF_OBJ), POINTER :: VOLUME,S0F2
 !
 !     FUNCTIONS
@@ -250,9 +271,10 @@
 !
       DIM1X=BIEF_DIM2_EXT(IELM3,IELM3,1,'Q',MESH3D)
 !
-!     SAVING S0F%TYPR
+!     SAVING S0F%TYPR AND NUZ%TYPR
 !
       S0FTYPR=S0F%TYPR
+      NUZTYPR=VISCF%ADR(3)%P%TYPR
 !
 !     DEALING WITH A VELOCITY ?
 !      
@@ -490,6 +512,24 @@
 !
 !-----------------------------------------------------------------------
 !
+!     EXPLICIT VERTICAL DIFFUSION SCHEME FOR SEDIMENTS ADDED HERE
+!
+      IF(YAWCC.AND.SETDEP.EQ.1) THEN
+!
+        CALL SET_DIF(FC%R,VOLU2D,MESH3D,NPOIN2,NPOIN3,DT,FLUXF,NPLAN,
+     &               WCC,FLUDPT,FLUDP,FLUER,IPBOT,VISCF%ADR(3)%P)
+!
+!       VERTICAL DIFFUSION HAS ALREADY BEEN TREATED THEN IT IS SET
+!       TO 0 (VIRTUALLY, WITH COMPONENT TYPR, SEE HOW MT02PP IS WRITTEN).
+!       IDEM WITH SETTLING VELOCITY
+!
+        VISCF%ADR(3)%P%TYPR='0'
+        YAWCC=.FALSE.
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     RE-ENFORCES DIRICHLET POINTS (MAY CAUSE MASS ERRORS)
 !     IN FACT NOT DONE IF LIFBOL HAS BEEN CHANGED ABOVE INTO KSORT
 !     HENCE NO EFFECT WHEN YADIRFLU=.TRUE.
@@ -557,7 +597,7 @@
 !         RAIN HAS ALREADY BEEN TREATED BY DISTRIBUTIVE SCHEMES
           YARAIN=.FALSE.
         ENDIF
-!
+! 
         CALL DIFF3D(FD,FC,FN,VISCF,SIGMAF,
      &              S0F,YAS0F,S1F,YAS1F,
      &              FBORL,FBORF,FBORS,AFBORL,AFBORF,AFBORS,
@@ -572,7 +612,7 @@
      &              NPLAN,OPTBAN,OPTDIF,TETADI,YAWCC,WCC,AGGLOD,
      &              VOLUME,YASCE,NSCE,FSCE,SOURCES,TETASUPG,
      &              VELOCITY,YARAIN,PLUIE%R,TRAIN,SIGMAG,IPBOT)
-!
+! 
         IF(SCHCF.EQ.ADV_SUP.AND..NOT.VELOCITY) THEN
 !         MESH3D%Z RESTORED
           MESH3D%Z%R=>SAVEZ
@@ -675,6 +715,10 @@
 !                        SUB ITERATION)
 !
       S0F%TYPR=S0FTYPR
+!
+!     RESTORING NUZ FOR FURTHER USES
+!
+      VISCF%ADR(3)%P%TYPR=NUZTYPR
 !
 !-----------------------------------------------------------------------
 !

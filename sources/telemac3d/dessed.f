@@ -6,7 +6,7 @@
      &  NIT,GRAPRD,LT,DTC,TASSE,GIBSON,NRSED,TITCAS,BIRSED,GRADEB)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    PROVIDES GRAPHICAL OUTPUTS
@@ -46,6 +46,11 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BIRSED         |-->| BINARY OF FILE OF SEDIMENT TRANSPORT RESULTS
@@ -99,13 +104,11 @@
       INTEGER, INTENT(IN)          :: NPF(NPOIN2)
 !#####> SEB-CHANGES
 !@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-!      DOUBLE PRECISION, INTENT(IN) :: EPAI((NPFMAX-1)*NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPFMAX-1,NPOIN2)
-!      DOUBLE PRECISION, INTENT(IN) :: IVIDE(NPFMAX*NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: IVIDE(NPFMAX,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) :: IVIDE(NPOIN2,NCOUCH+1)
       DOUBLE PRECISION, INTENT(IN) :: HDEP(NPOIN2), ZR(NPOIN2)
-!      DOUBLE PRECISION, INTENT(IN) :: CONC(NCOUCH), TEMP(NCOUCH*NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: CONC(NCOUCH), TEMP(NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: CONC(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) ::  TEMP(NCOUCH,NPOIN2)
 !@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 !#####< SEB-changes
       DOUBLE PRECISION, INTENT(IN) :: DTC
@@ -382,7 +385,7 @@
                JPLAN = JPLAN + 1
                ECOUCH=(IVIDE(IPLAN,IPOIN)+IVIDE(IPLAN+1,IPOIN))/2.D0
                ZPLAN = ZPLAN +
-     &               ( 1.D0+ECOUCH ) * EPAI(IPLAN,IPOIN)
+     &               ( 1.D0+ECOUCH ) * EPAI(IPOIN,IPLAN)
                WSEB(IPOIN+(JPLAN-1)*NPOIN2) = ZPLAN
             ENDDO
             WSEB(IPOIN+(NPFMAX-1)*NPOIN2) = ZPLAN +
@@ -400,7 +403,7 @@
               JPLAN = JPLAN + 1
               ECOUCH=(IVIDE(IPLAN,IPOIN)+IVIDE(IPLAN+1,IPOIN))/2.D0
               WSEB(IPOIN+(JPLAN-1)*NPOIN2) =
-     &            (1.D0+ECOUCH)*EPAI(IPLAN,IPOIN)*UNITCONV
+     &            (1.D0+ECOUCH)*EPAI(IPOIN,IPLAN)*UNITCONV
             ENDDO
             WSEB(IPOIN+(NPFMAX-1)*NPOIN2) = HDEP(IPOIN) *UNITCONV
             WSEB(IPOIN) = 1.D0 * NPF(IPOIN) ! RESET THIS ONE ! OR NOT ?
