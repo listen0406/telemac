@@ -33,7 +33,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)  :: NVAL,SOURCE,ITAG,IREQ
-      INTEGER, INTENT(OUT) :: BUFFER(*)
+      INTEGER, INTENT(OUT) :: BUFFER(NVAL)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
