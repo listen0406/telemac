@@ -101,18 +101,6 @@
         ELSE
           MESH2%TITLE = MESHNAME
         ENDIF
-        IF(DEBUG.AND.(LNG.EQ.1)) WRITE(LU,*) 
-     &          'NOM DU MAILLAGE : ',MESH2%TITLE
-        IF(DEBUG.AND.(LNG.EQ.2)) WRITE(LU,*) 'MESH NAME: ',MESH2%TITLE
-        IF(DEBUG) WRITE(LU,*) 'NDIM :',MESH2%NDIM
-        IF(DEBUG.AND.(LNG.EQ.1)) WRITE(LU,*) 'NOM DE COO: ',
-     &                          MESH2%NAMECOO
-        IF(DEBUG.AND.(LNG.EQ.1)) WRITE(LU,*) 'UNITE DE COO: ',
-     &                          MESH2%UNITCOO
-        IF(DEBUG.AND.(LNG.EQ.2)) WRITE(LU,*) 'NAME OF COO: ',
-     &                                        MESH2%NAMECOO
-        IF(DEBUG.AND.(LNG.EQ.2)) WRITE(LU,*) 'UNIT OF COO: ',
-     &                          MESH2%UNITCOO
       ELSE
         IF(LNG.EQ.1) WRITE(LU,*) 'ERREUR : NOMBRE DE MAILLAGE ',
      &                           'DIFFERENT DE 1'
@@ -122,6 +110,19 @@
       ! READING THE NUMBER OF ELEMENTS 
       CALL MED_GET_NELEM(MESHNAME,TYPGEO)
       CALL MED_GET_NELEM_BND(MESHNAME,TYPGEO2)
+!
+      IF(DEBUG.AND.(LNG.EQ.1)) WRITE(LU,*) 
+     &        'NOM DU MAILLAGE : ',MESH2%TITLE
+      IF(DEBUG.AND.(LNG.EQ.2)) WRITE(LU,*) 'MESH NAME: ',MESH2%TITLE
+      IF(DEBUG) WRITE(LU,*) 'NDIM :',MESH2%NDIM
+      IF(DEBUG.AND.(LNG.EQ.1)) WRITE(LU,*) 'NOM DE COO: ',
+     &                        MESH2%NAMECOO
+      IF(DEBUG.AND.(LNG.EQ.1)) WRITE(LU,*) 'UNITE DE COO: ',
+     &                        MESH2%UNITCOO
+      IF(DEBUG.AND.(LNG.EQ.2)) WRITE(LU,*) 'NAME OF COO: ',
+     &                                      MESH2%NAMECOO
+      IF(DEBUG.AND.(LNG.EQ.2)) WRITE(LU,*) 'UNIT OF COO: ',
+     &                        MESH2%UNITCOO
       IF(DEBUG) WRITE(LU,*) 'NELEM :',MESH2%NELEM
       IF(MESH2%NELEM2.NE.0.AND.DEBUG) WRITE(LU,*)'NELEM2 :',MESH2%NELEM2
       ! READING THE NUMBER OF NODES
@@ -203,8 +204,12 @@
         CALL FNCT_CHECK(IERR,'ALLOCATE MESH2%Z')
       ENDIF
       ! REDING THE COORDINATES
-      ALLOCATE(COOR(MESH2%NPOIN*MESH2%NDIM),STAT=IERR)
+      ! Setting to 3 dimension in case the mesh is defined in 3d but contains a 2d mesh
+      ! this will make a segfault at the deallocate
+      ! TODO: Maybe change hard coded 3 i find it dirty
+      ALLOCATE(COOR(MESH2%NPOIN*3),STAT=IERR)
       CALL FNCT_CHECK(IERR,'ALLOCATE COOR')
+      
       CALL MMHCOR(NINP,TRIM(MESHNAME),MED_NO_DT,MED_NO_IT,
      &            MED_NO_INTERLACE,COOR,IERR)
       CALL FNCT_CHECK(IERR,'MMHCOR')
@@ -907,76 +912,79 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-        INTEGER IERR,IDUM,NUM
+        INTEGER IERR,IDUM
 !
 !-----------------------------------------------------------------------
 !
-        IF(MESH2%NDIM.EQ.2) THEN
-          ! IF IN 2D WE HAVE TRIANGLE OR QUADRA
-          TYPGEO = MED_TRIA3
-          MESH2%NDP = 3
-          MESH2%TYPE_ELEM = TYPE_TRIA3
-          CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,TYPGEO,
-     &                MED_CONNECTIVITY,MED_NODAL,IDUM,IDUM,NUM,IERR)
-          CALL FNCT_CHECK(IERR,'MMHNME')
-          IF(NUM.EQ.0) THEN
-            TYPGEO = MED_QUAD4
-            MESH2%NDP = 4
-            MESH2%TYPE_ELEM = TYPE_QUAD4
-            CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
-     &                  TYPGEO,MED_CONNECTIVITY,MED_NODAL,
-     &                  IDUM,IDUM,NUM,IERR)
-            CALL FNCT_CHECK(IERR,'MMHNME')
-            IF(NUM.EQ.0) THEN
-              IF(LNG.EQ.1)WRITE(LU,*) 'ERREUR : TYPE D ELEMENTS INCONNU'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: UNKNOWN TYPE OF ELEMENTS'
-              CALL PLANTE2(-1)
-            ENDIF
-            IF(DEBUG) THEN
-            IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_QUAD4'
-            IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_QUAD4'
-            ENDIF
-          ELSE
-            IF(DEBUG) THEN
-            IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_TRIA3'
-            IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_TRIA3'
-            ENDIF
-          ENDIF
-          MESH2%NELEM = NUM
-        ELSE
-          ! IF IN 3D WE HAVE TETRA OR PRISM 
-          TYPGEO = MED_PENTA6
-          MESH2%NDP = 6
-          MESH2%TYPE_ELEM = TYPE_PRISM6
-          CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,TYPGEO,
-     &                MED_CONNECTIVITY,MED_NODAL,IDUM,IDUM,NUM,IERR)
-          CALL FNCT_CHECK(IERR,'MMHNME')
-          IF(NUM.EQ.0) THEN
-            TYPGEO = MED_TETRA4
-            MESH2%NDP = 4
-            MESH2%TYPE_ELEM = TYPE_TETRA4
-            CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
-     &                  TYPGEO,MED_CONNECTIVITY,MED_NODAL,
-     &                  IDUM,IDUM,NUM,IERR)
-            CALL FNCT_CHECK(IERR,'MMHNME')
-            IF(NUM.EQ.0) THEN
-              IF(LNG.EQ.1) WRITE(LU,*) 'ERREUR : TYPE ELEMENTS INCONNU'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: UNKNOWN TYPE OF ELEMENTS'
-              CALL PLANTE2(1)
-            ENDIF
-            IF(DEBUG) THEN
-            IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_TETRA4'
-            IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_TETRA4'
-            ENDIF
-          ELSE
-            IF(DEBUG) THEN
+        ! Search for 3d elements
+        MESH2%NDIM = 3
+        ! In 3d we have either prism or tetrahedron
+        TYPGEO = MED_PENTA6
+        MESH2%NDP = 6
+        MESH2%TYPE_ELEM = TYPE_PRISM6
+        CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,TYPGEO,
+     &              MED_CONNECTIVITY,MED_NODAL,IDUM,IDUM,MESH2%NELEM,
+     &              IERR)
+        CALL FNCT_CHECK(IERR,'MMHNME')
+        IF(MESH2%NELEM.NE.0) THEN
+          IF(DEBUG) THEN
             IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_PENTA6'
             IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_PENTA6'
-            ENDIF
           ENDIF
+          RETURN
         ENDIF
-        MESH2%NELEM = NUM
-
+! 
+        TYPGEO = MED_TETRA4
+        MESH2%NDP = 4
+        MESH2%TYPE_ELEM = TYPE_TETRA4
+        CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
+     &              TYPGEO,MED_CONNECTIVITY,MED_NODAL,
+     &              IDUM,IDUM,MESH2%NELEM,IERR)
+        CALL FNCT_CHECK(IERR,'MMHNME')
+        IF(MESH2%NELEM.NE.0) THEN
+          IF(DEBUG) THEN
+            IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_TETRA4'
+            IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_TETRA4'
+          ENDIF
+          RETURN
+        ENDIF
+!
+        ! NO 3d elements searching for 2d
+        MESH2%NDIM = 2
+        ! IF IN 2D WE HAVE TRIANGLE OR QUADRA
+        TYPGEO = MED_TRIA3
+        MESH2%NDP = 3
+        MESH2%TYPE_ELEM = TYPE_TRIA3
+        CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,TYPGEO,
+     &              MED_CONNECTIVITY,MED_NODAL,IDUM,IDUM,MESH2%NELEM,
+     &              IERR)
+        CALL FNCT_CHECK(IERR,'MMHNME')
+        IF(MESH2%NELEM.NE.0) THEN
+          IF(DEBUG) THEN
+            IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_TRIA3'
+            IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_TRIA3'
+          ENDIF
+          RETURN
+        ENDIF
+!
+        TYPGEO = MED_QUAD4
+        MESH2%NDP = 4
+        MESH2%TYPE_ELEM = TYPE_QUAD4
+        CALL MMHNME(NINP,MESHNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
+     &              TYPGEO,MED_CONNECTIVITY,MED_NODAL,
+     &              IDUM,IDUM,MESH2%NELEM,IERR)
+        CALL FNCT_CHECK(IERR,'MMHNME')
+        IF(MESH2%NELEM.NE.0) THEN
+          IF(DEBUG) THEN
+            IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE TYPE : MED_QUAD4'
+            IF(LNG.EQ.2) WRITE(LU,*) 'ELEMENT TYPE: MED_QUAD4'
+          ENDIF
+        ELSE
+          IF(LNG.EQ.1)WRITE(LU,*) 'ERREUR : TYPE D ELEMENTS INCONNU'
+          IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: UNKNOWN TYPE OF ELEMENTS'
+          CALL PLANTE2(-1)
+        ENDIF
+!
       END SUBROUTINE
 
 !                    ************************
@@ -1028,7 +1036,7 @@
      &                TYPGEO,MED_CONNECTIVITY,MED_NODAL,
      &                IDUM,IDUM,NUM,IERR)
           CALL FNCT_CHECK(IERR,'MMHNME')
-          IF(NUM.EQ.0) THEN
+          IF(NUM.NE.0) THEN
             IF (DEBUG) THEN
             IF (LNG.EQ.1) WRITE(LU,*) 'ELEMENT DE FRONTIERE : MED_SEG2'
             IF (LNG.EQ.2) WRITE(LU,*) 'BOUNDARY ELEMENT TYPE: MED_SEG2'

@@ -31,7 +31,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID   [OUT]    ID OF THE INSTANCE
       !PARAM LU    [IN]    OUTPUT STREAM ID 
-      !PARAM LNG   [IN]    OUTPUT KANGUAGE 2 ENGLISH 1 FRENCH
+      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
       !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL, 
       !+                   ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
