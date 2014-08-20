@@ -239,9 +239,15 @@ CONTAINS
     real time
     INTEGER :: restart_unit, status
     CHARACTER (LEN=31) :: restart_filename
+    
+     REAL (KIND=Double), ALLOCATABLE :: T13_leo(:) ,T14_leo(:)
 
     TYPE(BIEF_OBJ) :: T13, T14
     !
+    !
+    IF (.NOT. ALLOCATED(T13_leo)) ALLOCATE(T13_leo(get_nof_nodes()))
+    IF (.NOT. ALLOCATED(T14_leo)) ALLOCATE(T14_leo(get_nof_nodes()))
+    
     !LEO BUG!!! check if dredge_criterion exists l1 is not used :-(
     IF (get_nof_dredge_poly() .GT. 0) THEN
       l1 = ALL( get_criterion_crit_type(dredge_criterion(:)) == 1 ) 
@@ -506,7 +512,7 @@ CONTAINS
           DO i=1,get_nof_nodes( )
              IF (node_total_volume_loc(i,n) > 0.0_Double) THEN             
                 IF (NCSIZE.GT.1) THEN
-             	   WRITE(6 , FMT = 7120)    &
+                   WRITE(6 , FMT = 7120)    &
                    '%$$%',&
                    time_to_real_seconds(old_time_to_observe(n)-initial_time),&
 !                   time_to_real_seconds(act_time-initial_time),&
@@ -784,6 +790,10 @@ CONTAINS
 !    time=float(ende-start)/float(rate) ! evtl. cmax beachten!
 !    write(6,*) "Zeit in Sekunden 8: ",time
     !
+
+    !LS LEO DEBUG for node_neighb
+    !write(*,*) "LS LEODEBUG node Neighb ", node_neighb(1)
+
 !    call system_clock(start,rate,cmax)
     !
     !! calculating the total amount of actually dredged material
@@ -2177,19 +2187,21 @@ CONTAINS
     !LEO TODO this is not nice since it cauese a dependency on bief for the parallel case
     !an should be replaced
     IF (NCSIZE.GT.1) THEN
-        T13%TYPE=2 ! vector structure
-        T13%N=1
-        T13%R=node_depth
+!LS LEO make it better ;-)
+        !T13%TYPE=2 ! vector structure
+        !T13%N=1
+        !T13%R=node_depth
+        T13_leo = node_depth
 !RK        CALL PARCOM (T13,4,MESH)
 ! das ist der Aufruf aus parcom, wenn vector structure icom=2 und 
 ! kein quasi bubble
-        CALL PARCOM2_DS(T13%R,T13%R,T13%R,get_nof_nodes(),1,4,1, &
+        CALL PARCOM2_DS(T13_leo,T13_leo,T13_leo,get_nof_nodes(),1,4,1, &
    NB_NEIGHB,NB_NEIGHB_PT,LIST_SEND, NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF)
 !!        CALL PARCOM2(X%R,X%R,X%R,NPOIN,NPLAN,ICOM,IAN,MESH)
 
 !      IAN = 1
 
-        node_depth=T13%R    
+        node_depth=T13_leo    
     END IF
     !
 !    IF (ANY(node_supply(:).GE.1.D0)) THEN
@@ -2200,16 +2212,19 @@ CONTAINS
     END DO
 !    END IF
     IF (NCSIZE.GT.1) THEN
-        T14%TYPE=2
-        T14%N=1
-        T14%R=node_depth
+!LS LEO make it better or more worse we will see
+!        T14%TYPE=2
+!        T14%N=1
+!        T14%R=node_depth
+         T14_leo = node_depth
 !!        CALL PARCOM (T14,3,MESH)
-        CALL PARCOM2_DS(T14%R,T14%R,T14%R,get_nof_nodes(),1,3,1, &
+
+        CALL PARCOM2_DS(T14_leo,T14_leo,T14_leo,get_nof_nodes(),1,3,1, &
    NB_NEIGHB,NB_NEIGHB_PT,LIST_SEND, NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF)
 !!        CALL PARCOM2(X%R,X%R,X%R,NPOIN,NPLAN,ICOM,IAN,MESH)
 
 
-        node_depth=T14%R    
+        node_depth=T14_leo    
     END IF
     !
     !! writing real amounts of dredged material to an output file for every observing period 
@@ -2356,9 +2371,16 @@ CONTAINS
 !     STRUCTURES: VECTORS OR BLOCKS
 !
 !RK      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
-      DOUBLE PRECISION, INTENT(INOUT) :: X1(NPOIN,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: X2(NPOIN,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: X3(NPOIN,NPLAN)
+!      DOUBLE PRECISION, INTENT(INOUT) :: X1(NPOIN,NPLAN)
+!      DOUBLE PRECISION, INTENT(INOUT) :: X2(NPOIN,NPLAN)
+!      DOUBLE PRECISION, INTENT(INOUT) :: X3(NPOIN,NPLAN)
+!LS LEO this was wrong i expect an array
+      DOUBLE PRECISION, INTENT(INOUT) :: X1(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: X2(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: X3(NPOIN)
+
+
+
       INTEGER  :: NB_NEIGHB,NB_NEIGHB_PT(NB_NEIGHB),LIST_SEND(NB_NEIGHB)
       INTEGER :: DIMNHCOM
       INTEGER  ::  NH_COM(DIMNHCOM,NB_NEIGHB),DIMBUF
@@ -2367,6 +2389,13 @@ CONTAINS
 !
 !-----------------------------------------------------------------------
 !
+      !WRITE(*,*) "LEODEBUG m_dredgesim_compute in PARCOM2_ds NB_NEIGHB  " , NB_NEIGHB
+      !WRITE(*,*) "LEODEBUG NCSIZE AND ICOM ", NCSIZE, ICOM, X1
+    
+      !WRITE(*,*) "X1, X2, X3, NPOIN ", X1, X2, X3, NPOIN
+      !WRITE(*,*) "ICOM, IAN, NPLAN " , ICOM, IAN, NPLAN
+      !WRITE(*,*) "NB_NEIGHB, NB_NEIGHB_PT, LIST_SEND ", NB_NEIGHB, NB_NEIGHB_PT, LIST_SEND
+      !WRITE(*,*) "NH_COM, DIMNHCOM, BUF_SEND; BUF_RECV, DIMBUF ", NH_COM, DIMNHCOM, BUF_SEND, BUF_RECV, DIMBUF
       CALL PARACO(X1,X2,X3,NPOIN,ICOM,IAN,NPLAN, &
              NB_NEIGHB,NB_NEIGHB_PT,LIST_SEND, &
              NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF)
@@ -2380,6 +2409,8 @@ CONTAINS
 !
       IF(ICOM.EQ.2.AND.NCSIZE.GT.2) THEN
 !
+      !WRITE(*,*) "LEODEBUG m_dredgesim_compute in PARCOM2_ds NB_NEIGHB 2nd. " , NB_NEIGHB
+
       CALL PARACO(X1,X2,X3,NPOIN,1,IAN,NPLAN,&
             NB_NEIGHB,NB_NEIGHB_PT,LIST_SEND, &
              NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF)

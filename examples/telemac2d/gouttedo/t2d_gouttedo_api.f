@@ -1,10 +1,13 @@
       program homere_telemac2d
         USE API_T2D
         IMPLICIT NONE
-        INTEGER ::  I, IERR, ID
+        include 'mpif.h'
+        INTEGER ::  I, IERR, ID, ipid
         INTEGER :: NPOIN,NPTFR,NELEM,NTIME_STEPS,NELMAX
         CHARACTER(LEN=144) :: CAS_FILE, DICO_FILE, RES_FILE
+        CHARACTER(LEN=250) :: NAMEINP, NAMECLI, NAMERES
         CHARACTER(LEN=40) :: VARNAME
+        INTEGER :: NPARTS, pmethod, with_sections, with_zones
         INTEGER LU,LNG
 !       PARAMETER FOR TELEMAC2D/MASCARET COUPLING
         ! TYPE FOR MASCARET BOUNDARY CONDITION
@@ -19,18 +22,41 @@
      &     //'branches/weirdfish/sources/telemac2d/'
      &     //'telemac2d.dico'
         RES_FILE='toto.srf'
+        NAMERES = TRIM(RES_FILE)
 
-        PRINT *, 'ID',ID
+        NAMEINP = 'geo_gouttedo.slf'
+        NAMECLI = 'geo_gouttedo.cli'
+        pmethod = 1
+        with_sections = 0
+        with_zones = 0
+
+        call mpi_init(ierr)
+        call mpi_comm_rank(mpi_comm_world,ipid,ierr)
+        call mpi_comm_size(mpi_comm_world,nparts,ierr)
+        write(*,*) ipid,'ncsize',nparts
+    
+        if(ipid.eq.0) then
+          call partel(NAMEINP, NAMECLI, NPARTS, PMETHOD,
+     &                WITH_SECTIONS, '', WITH_ZONES, '')
+        endif
+        call flush(6)
+        call mpi_barrier(MPI_COMM_WORLD,ierr)
+ 
         CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,IERR)
-        PRINT *, 'IERR',IERR
-        PRINT *, 'ID',ID
+        PRINT *, ipid,'RUN_SET_CONFIG:IERR',IERR
+        call flush(6)
+        call mpi_barrier(MPI_COMM_WORLD,ierr)
 
         CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,IERR)
-        PRINT *, 'IERR',IERR
+        PRINT *, ipid,'RUN_READ_CASE:IERR',IERR
+        call flush(6)
+        call mpi_barrier(MPI_COMM_WORLD,ierr)
 
         VARNAME = 'MODEL.RESULTFILE'
         CALL SET_STRING_T2D(ID,VARNAME,RES_FILE,144,IERR)
-        PRINT *, 'IERR',IERR
+        PRINT *, ipid,'RUN_READ_CASE:IERR',IERR
+        call flush(6)
+        call mpi_barrier(MPI_COMM_WORLD,ierr)
         
         CALL RUN_ALLOCATION_T2D(ID,IERR)
         PRINT *, 'IERR',IERR
@@ -66,64 +92,68 @@
         ENDDO
 !
         CALL RUN_FINALIZE_T2D(ID,IERR)
+!
+        IF (ipid.eq.0) then
+          call gretel_autop(NAMEINP,NAMERES,NPARTS)    
+        ENDIF
 
         end program
-C                       *****************
+!                       *****************
                         SUBROUTINE CONDIN
-C                       *****************
-C
-C***********************************************************************
-C TELEMAC-2D VERSION 5.9         19/08/98  J-M HERVOUET TEL: 30 87 80 18
-C
-C***********************************************************************
-C
-C     FONCTION  : INITIALISATION DES GRANDEURS PHYSIQUES H, U, V ETC
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________
-C |      NOM       |MODE|                   ROLE
-C |________________|____|______________________________________________
-C |                | -- |  
-C |________________|____|______________________________________________
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C***********************************************************************
-C
+!                       *****************
+!
+!***********************************************************************
+! TELEMAC-2D VERSION 5.9         19/08/98  J-M HERVOUET TEL: 30 87 80 18
+!
+!***********************************************************************
+!
+!     FONCTION  : INITIALISATION DES GRANDEURS PHYSIQUES H, U, V ETC
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________
+! |      NOM       |MODE|                   ROLE
+! |________________|____|______________________________________________
+! |                | -- |  
+! |________________|____|______________________________________________
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!***********************************************************************
+!
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
-C
+!
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
-C
-C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-C
-C
-C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-C  
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!  
       INTEGER IPOIN,ITRAC
-C
+!
       DOUBLE PRECISION EIKON
-C
+!
       INTRINSIC EXP
-C
-C-----------------------------------------------------------------------
-C
-C   INITIALISATION DU TEMPS
-C
+!
+!-----------------------------------------------------------------------
+!
+!   INITIALISATION DU TEMPS
+!
       AT = 0.D0
-C
-C-----------------------------------------------------------------------
-C
-C   INITIALISATION DES VITESSES : VITESSES NULLES
-C
+!
+!-----------------------------------------------------------------------
+!
+!   INITIALISATION DES VITESSES : VITESSES NULLES
+!
       CALL OS( 'X=0     ' , X=U )
       CALL OS( 'X=0     ' , X=V )
-C
-C-----------------------------------------------------------------------
-C
-C   INITIALISATION DE H , LA HAUTEUR D'EAU
-C
+!
+!-----------------------------------------------------------------------
+!
+!   INITIALISATION DE H , LA HAUTEUR D'EAU
+!
       IF(CDTINI(1:10).EQ.'COTE NULLE') THEN
         CALL OS( 'X=C     ' , H , H  , H , 0.D0 )
         CALL OS( 'X=X-Y   ' , H , ZF , H , 0.D0 )
@@ -141,11 +171,11 @@ C
         WRITE(LU,*) 'CONDIN : CONDITION INITIALE NON PREVUE : ',CDTINI
         STOP
       ENDIF
-C
-C-----------------------------------------------------------------------
-C
-C   INITIALISATION DU TRACEUR 1
-C
+!
+!-----------------------------------------------------------------------
+!
+!   INITIALISATION DU TRACEUR 1
+!
       IF(NTRAC.GT.0) THEN
         CALL OS( 'X=0     ' , X=T%ADR(1)%P )
         DO IPOIN=1,NPOIN
@@ -154,74 +184,74 @@ C
          ENDIF
         ENDDO
       ENDIF
-C
-C-----------------------------------------------------------------------
-C
-C INITIALISATION DE LA VISCOSITE
-C
+!
+!-----------------------------------------------------------------------
+!
+! INITIALISATION DE LA VISCOSITE
+!
       CALL OS( 'X=C     ' , VISC , VISC , VISC , PROPNU )
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END             
-C                       ***************
+!                       ***************
                         SUBROUTINE HREF
-C                       ***************
-C
-C***********************************************************************
-C PROGICIEL : BIEF 5.0         01/03/90    J-M HERVOUET
-C***********************************************************************
-C
-C  FONCTION  : CALCUL DE LA HAUTEUR DE REFERENCE POUR LES EQUATIONS
-C              DE BOUSSINESQ
-C
-C              PAR DEFAUT ON PREND LA HAUTEUR INITIALE
-C     
-C              CE SOUS-PROGRAMME PEUT ETRE MODIFIE
-C
-C              ON PEUT METTRE PAR EXEMPLE LA HAUTEUR DE LINEARISATION
-C
-C              SI ON VEUT RETOMBER SUR SAINT-VENANT, ON PEUT METTRE
-C              H0 = 0
-C
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________
-C |      NOM       |MODE|                   ROLE
-C |________________|____|_______________________________________________
-C |      H0        |<-- | HAUTEUR DE REFERENCE
-C |      H         | -->| HAUTEUR INITIALE
-C |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
-C |      ZF        | -->| FOND A MODIFIER.
-C |      HAULIN    | -->| PROFONDEUR DE LINEARISATION
-C |      COTINI    | -->| COTE INITIALE
-C |      MESH      | -->| MAILLAGE
-C |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
-C |________________|____|______________________________________________
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C-----------------------------------------------------------------------
-C
-C PROGRAMME APPELANT :
-C PROGRAMMES APPELES : RIEN EN STANDARD
-C
-C***********************************************************************
-C
+!                       ***************
+!
+!***********************************************************************
+! PROGICIEL : BIEF 5.0         01/03/90    J-M HERVOUET
+!***********************************************************************
+!
+!  FONCTION  : CALCUL DE LA HAUTEUR DE REFERENCE POUR LES EQUATIONS
+!              DE BOUSSINESQ
+!
+!              PAR DEFAUT ON PREND LA HAUTEUR INITIALE
+!     
+!              CE SOUS-PROGRAMME PEUT ETRE MODIFIE
+!
+!              ON PEUT METTRE PAR EXEMPLE LA HAUTEUR DE LINEARISATION
+!
+!              SI ON VEUT RETOMBER SUR SAINT-VENANT, ON PEUT METTRE
+!              H0 = 0
+!
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________
+! |      NOM       |MODE|                   ROLE
+! |________________|____|_______________________________________________
+! |      H0        |<-- | HAUTEUR DE REFERENCE
+! |      H         | -->| HAUTEUR INITIALE
+! |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
+! |      ZF        | -->| FOND A MODIFIER.
+! |      HAULIN    | -->| PROFONDEUR DE LINEARISATION
+! |      COTINI    | -->| COTE INITIALE
+! |      MESH      | -->| MAILLAGE
+! |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
+! |________________|____|______________________________________________
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!-----------------------------------------------------------------------
+!
+! PROGRAMME APPELANT :
+! PROGRAMMES APPELES : RIEN EN STANDARD
+!
+!***********************************************************************
+!
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
-C
+!
       IMPLICIT NONE
       INTEGER LNG,LU                                                 
       COMMON/INFO/LNG,LU        
-C
-C-----------------------------------------------------------------------
-C
-C     CALL OS( 'X=Y     ' , H0 , H , H , C )
-C     
+!
+!-----------------------------------------------------------------------
+!
+!     CALL OS( 'X=Y     ' , H0 , H , H , C )
+!     
       CALL OS( 'X=C     ' , H0 , H , H , 2.4D0 )
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END

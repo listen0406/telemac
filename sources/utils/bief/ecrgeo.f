@@ -127,9 +127,9 @@
 !
       IB(1)=0
       IB(2)=0
-      DO 91 I=1,NSOR
+      DO I=1,NSOR
         IF(SORLEO(I)) IB(1) = IB(1) + 1
-91    CONTINUE
+      ENDDO ! I
       CALL ECRI2(XBID,IB,CBID,2,'I ',NFIC,'STD',ISTAT)
       NVAR =  IB(1)  +  IB(2)
 !
@@ -151,9 +151,9 @@
 !   LEC/ECR 4   : LIST OF 10 INTEGER PARAMETERS
 !
         IB(1) = 1
-        DO 29 I = 2,10
-         IB(I) = 0
-29      CONTINUE
+        DO I = 2,10
+          IB(I) = 0
+        ENDDO ! I 
 !
 !       ORIGIN COORDINATES IN METRES
 !
@@ -172,7 +172,7 @@
 !PARA END
 !   IS THE DATE PASSED OVER?
         IF(DATE(1)+DATE(2)+DATE(3)+TIME(1)+TIME(2)+TIME(3).NE.0) THEN
-         IB(10) = 1
+          IB(10) = 1
         ENDIF
 !   WRITES THE ARRAY OF 10 PARAMETERS
         CALL ECRI2(XBID,IB,CBID,10,'I ',NFIC,'STD',ISTAT)
@@ -213,7 +213,7 @@
 !       TETRAHEDRONS REGROUPED INTO PRISMS
         ALLOCATE(IKLES(NELEM*2)  ,STAT=ERR)
       ENDIF
-      IF(ERR.NE.0) STOP 'ECRGEO : ALLOCATION DE IKLES'
+      CALL CHECK_ALLOCATE(ERR,'IKLES')
       YA_IKLES = .TRUE.
 !     INVERTS IKLE  IN IKLES FOR SELAFIN
       IF(NDP.NE.4) THEN
@@ -246,15 +246,15 @@
       IF(IB(8).EQ.0.AND.IB(9).EQ.0) THEN
 !
         ALLOCATE(IPOBO(NPOIN),STAT=ERR)
-        IF(ERR.NE.0) STOP 'ECRGEO : ALLOCATION DE IPOBO'
+        CALL CHECK_ALLOCATE(ERR,'IPOBO')
         YA_IPOBO = .TRUE.
-        DO 40 I=1,NPOIN
-         IPOBO(I) = 0
-40      CONTINUE
+        DO I=1,NPOIN
+          IPOBO(I) = 0
+        ENDDO ! I
 !       ONLY LATERAL BOUNDARY POINTS WITH PRISMS
-        DO 41 I =1,NPTFR
-         IPOBO(NBOR(I)) = I
-41      CONTINUE
+        DO I =1,NPTFR
+          IPOBO(NBOR(I)) = I
+        ENDDO ! I 
         CALL ECRI2(XBID,IPOBO,CBID,NPOIN,'I ',NFIC,'STD',ISTAT)
 !
       ENDIF

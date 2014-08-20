@@ -194,15 +194,15 @@
      &            1 ,  0 ,  12,
      &            2 ,  7 ,  0 ,
      &            3 ,  8 ,  13,
-     &         	  4 ,  9 ,  14,
-     &		  5 ,  10,  15,
+     &            4 ,  9 ,  14,
+     &            5 ,  10,  15,
 ! S=2 NOT IMPLEMENTED
      &            0 ,  0 ,  0 ,
      &            0 ,  0 ,  0 ,
      &            0 ,  0 ,  0 ,
      &            0 ,  0 ,  0 ,
-     &         	  0 ,  0 ,  0 ,
-     &		  0 ,  0 ,  0 /
+     &            0 ,  0 ,  0 ,
+     &            0 ,  0 ,  0 /
 !     NONSYMMETRICAL QUASI-BUBBLE P1 EBE (S=1)
       DATA BAQ/  0 ,  3 ,  5 ,  7 ,
      &           1 ,  0 ,  6 ,  8 ,
@@ -323,7 +323,7 @@
      &                NPT,NELEM,
      &                W(1,1),W(1,2),W(1,3),W(1,4))
 !
-         ELSEIF(IELM2.EQ.13) THEN
+        ELSEIF(IELM2.EQ.13) THEN
 !
           NPT2=BIEF_NBPTS(IELM2,MESH)
           CALL MV0306(OP, X , DA,TYPDIA,

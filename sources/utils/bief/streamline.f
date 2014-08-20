@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! BIEF 6.3
+! BIEF 7.0
 !***********************************************************************
 !
 !brief    MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC2D (OR TELEMAC3D)
@@ -74,13 +74,22 @@
 !
 !history  C. GOEURY (EDF R&D, LNHE)
 !+        29/05/2013
-!+        V6P3
+!+        V7P0
 !+   Routine SCHAR11_STO for stochastic diffusion in 2D.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        08/07/2014
+!+        V7P0
+!+   In subroutines SCHAR41_... updating of coordinates after touching a
+!+   boundary was missing in RECVCHAR and caused a bug if the trajectory
+!+   went to another subdomain just after. Look for 08/07/2014 to trace
+!+   the corrections.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE INTERFACE_PARALLEL
       IMPLICIT NONE   
       PRIVATE
 ! 
@@ -387,7 +396,7 @@
 !=================================================================================
 !                            OILSPILL                                             
 !=================================================================================
-
+!
       SUBROUTINE OIL_ORGANISE_CHARS(NPARAM) ! WATCH OUT 
           USE BIEF_DEF, ONLY: NCSIZE
           IMPLICIT NONE 
@@ -1179,12 +1188,12 @@
           DO I=1,NRANGE 
             IF(RECVCHAR(I)%NEPID.EQ.-1) THEN ! LOCALISED      
               RECVCHAR(I)%BASKET(N) =  
-     *      VAL(IKLE(ELT(I),1)) * (2.D0*SHP(1,I)-1.D0)* SHP(1,I) 
-     *     +VAL(IKLE(ELT(I),2)) * (2.D0*SHP(2,I)-1.D0)* SHP(2,I) 
-     *     +VAL(IKLE(ELT(I),3)) * (2.D0*SHP(3,I)-1.D0)* SHP(3,I) 
-     *     +VAL(IKLE(ELT(I),4)) * 4.D0 * SHP(1,I)*SHP(2,I) 
-     *     +VAL(IKLE(ELT(I),5)) * 4.D0 * SHP(2,I)*SHP(3,I) 
-     *     +VAL(IKLE(ELT(I),6)) * 4.D0 * SHP(3,I)*SHP(1,I) 
+     &      VAL(IKLE(ELT(I),1)) * (2.D0*SHP(1,I)-1.D0)* SHP(1,I) 
+     &     +VAL(IKLE(ELT(I),2)) * (2.D0*SHP(2,I)-1.D0)* SHP(2,I) 
+     &     +VAL(IKLE(ELT(I),3)) * (2.D0*SHP(3,I)-1.D0)* SHP(3,I) 
+     &     +VAL(IKLE(ELT(I),4)) * 4.D0 * SHP(1,I)*SHP(2,I) 
+     &     +VAL(IKLE(ELT(I),5)) * 4.D0 * SHP(2,I)*SHP(3,I) 
+     &     +VAL(IKLE(ELT(I),6)) * 4.D0 * SHP(3,I)*SHP(1,I) 
 !           THIS IS JUST TO AVOID A BUG ON HP COMPILER 
             ELSEIF(RECVCHAR(I)%NEPID.LT.-1) THEN 
               WRITE(LU,*) 'STREAMLINE  INTERP_RECVCHAR_11' 
@@ -1502,38 +1511,38 @@
 !
         ELSE
 !
-         IEL = ELT(IPLOT) 
-!        POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
-!        INTERPOLATION GIVES 0.,
-!        AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
-         IF(IEL.EQ.0) THEN
-           ELT(IPLOT)=1
-           ETA(IPLOT)=1
-           SHP(1,IPLOT)=0.D0
-           SHP(2,IPLOT)=0.D0
-           SHP(3,IPLOT)=0.D0
-           SHZ(IPLOT)=0.D0
-           CYCLE   
-         ENDIF
-         IET = ETA(IPLOT) 
-         I1 = IKLE2(IEL,1) 
-         I2 = IKLE2(IEL,2) 
-         I3 = IKLE2(IEL,3)  
-         DXP =( U(I1,IET  )*SHP(1,IPLOT) 
-     &        + U(I2,IET  )*SHP(2,IPLOT)
-     &        + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
-     &       +( U(I1,IET+1)*SHP(1,IPLOT) 
-     &        + U(I2,IET+1)*SHP(2,IPLOT) 
-     &        + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)  
-         DYP =( V(I1,IET  )*SHP(1,IPLOT) 
-     &        + V(I2,IET  )*SHP(2,IPLOT) 
-     &        + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
-     &       +( V(I1,IET+1)*SHP(1,IPLOT)
-     &        + V(I2,IET+1)*SHP(2,IPLOT) 
-     &        + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT) 
-!        VERTICAL VELOCITY NOT CONSIDERED HERE !!
-         NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
-         ISPDONE=1
+          IEL = ELT(IPLOT) 
+!         POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
+!         INTERPOLATION GIVES 0.,
+!         AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
+          IF(IEL.EQ.0) THEN
+            ELT(IPLOT)=1
+            ETA(IPLOT)=1
+            SHP(1,IPLOT)=0.D0
+            SHP(2,IPLOT)=0.D0
+            SHP(3,IPLOT)=0.D0
+            SHZ(IPLOT)=0.D0
+            CYCLE   
+          ENDIF
+          IET = ETA(IPLOT) 
+          I1 = IKLE2(IEL,1) 
+          I2 = IKLE2(IEL,2) 
+          I3 = IKLE2(IEL,3)  
+          DXP =( U(I1,IET  )*SHP(1,IPLOT) 
+     &         + U(I2,IET  )*SHP(2,IPLOT)
+     &         + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
+     &        +( U(I1,IET+1)*SHP(1,IPLOT) 
+     &         + U(I2,IET+1)*SHP(2,IPLOT) 
+     &         + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)  
+          DYP =( V(I1,IET  )*SHP(1,IPLOT) 
+     &         + V(I2,IET  )*SHP(2,IPLOT) 
+     &         + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
+     &        +( V(I1,IET+1)*SHP(1,IPLOT)
+     &         + V(I2,IET+1)*SHP(2,IPLOT) 
+     &         + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT) 
+!         VERTICAL VELOCITY NOT CONSIDERED HERE !!
+          NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
+          ISPDONE=1
 !
         ENDIF
 ! 
@@ -2063,7 +2072,17 @@
 ! 
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0) 
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1) 
-! 
+!
+!               ADDED BY JMH 08/07/2014
+                IF(ADD) THEN 
+                  RECVCHAR(IPLOT)%XP=XPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%YP=YPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%ZP=ZPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%DX=DX(IPLOT) 
+                  RECVCHAR(IPLOT)%DY=DY(IPLOT)
+                  RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
+                ENDIF 
+!
                 GOTO 50 
 ! 
               ENDIF 
@@ -2093,6 +2112,780 @@
 ! 
       RETURN 
       END SUBROUTINE SCHAR41
+!                       ********************** 
+                        SUBROUTINE SCHAR41_STO 
+!                       ********************** 
+! 
+     &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR , 
+     &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA , 
+     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET , 
+     &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA,VISCVI,STOCHA) 
+! 
+!*********************************************************************** 
+! BIEF VERSION 7.0                       
+! 
+!*********************************************************************** 
+! 
+!  FONCTION : This is a mere copy of SCHAR41, but with a stochastic
+!             model on the horizontal.
+! 
+!----------------------------------------------------------------------- 
+!                             ARGUMENTS 
+! .________________.____.______________________________________________. 
+! |      NOM       |MODE|                   ROLE                       | 
+! |________________|____|______________________________________________| 
+! |    U,V,W       | -->| COMPONENTS OF ADVECTION VELOCITY 
+! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2) 
+! |    DT          | -->| PAS DE TEMPS.                                | 
+! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           | 
+! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          | 
+! |    Z           | -->| COTE DANS LE MAILLAGE REEL                   | 
+! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    | 
+! |                |    | ET GLOBALE DU MAILLAGE 2D.                   | 
+! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE 
+! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL         | 
+! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE   | 
+! |  X..,Y..,ZPLOT |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.         | 
+! |    DX,DY,DZ    | -- | STOCKAGE DES SOUS-PAS .                      | 
+! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES    | 
+! |                |    | COURBES CARACTERISTIQUES.                    | 
+! |    SHZ         |<-->| COORDONNEES BARYCENTRIQUES SUIVANT Z DES     | 
+! |                |    | NOEUDS DANS LEURS ETAGES "ETA" ASSOCIES.     | 
+! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D CHOISIS POUR CHAQUE  | 
+! |                |    | NOEUD.                                       | 
+! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.| 
+! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         | 
+! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             | 
+! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            | 
+! |    NPLAN       | -->| NOMBRE DE PLANS.   
+! |    SIGMA       | -->| IF YES, TRANSFORMED MESH  
+! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM. 
+! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   | 
+! |    ISO         | -- | STOCKAGE BINAIRE DE LA FACE DE SORTIE.       | 
+! |________________|____|______________________________________________| 
+!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE) 
+!----------------------------------------------------------------------- 
+!     - APPELE PAR : CARACT 
+!     - PROGRAMMES APPELES : NEANT 
+! 
+!*********************************************************************** 
+! 
+      USE BIEF
+! 
+      IMPLICIT NONE 
+      INTEGER LNG,LU 
+      COMMON/INFO/LNG,LU 
+! 
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ 
+! 
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,STOCHA 
+      INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK 
+      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3) 
+      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA 
+      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2) 
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT) 
+      DOUBLE PRECISION, INTENT(INOUT) :: ZPLOT(NPLOT) 
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT),SHZ(NPLOT) 
+      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2),Y(NPOIN2),DT 
+      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN) 
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT) 
+      DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT) 
+      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1) 
+      INTEGER         , INTENT(INOUT) :: ETA(NPLOT) 
+      INTEGER         , INTENT(IN)    :: IFAPAR(6,*) 
+      LOGICAL, INTENT(IN)             :: ADD,SIGMA 
+      TYPE (BIEF_OBJ), INTENT(INOUT)  :: VISCVI 
+!  
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ 
+! 
+      INTEGER IELE,ISO,ISPDONE,NSP 
+      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
+! 
+      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,NUM,DENOM 
+      DOUBLE PRECISION DELTAZ,EPSDZ,PAS2,ZUP,ZDOWN,ZZ 
+! 
+      INTRINSIC ABS , INT , MAX , SQRT 
+!
+!     FOR STOCHASTIC DIFFUSION
+      DOUBLE PRECISION RAND1,RAND2,A,B,C,D,E,DIFF_X,DIFF_Y,DEUXPI 
+! 
+      DATA ISUI   / 2 , 3 , 1 / 
+      DATA EPSILO / -1.D-6 / 
+      DATA EPSDZ  /1.D-4/ 
+! 
+!----------------------------------------------------------------------- 
+!     FOR EVERY POINT 
+!----------------------------------------------------------------------- 
+!
+      DO IPLOT = 1 , NPLOT 
+!
+        IF(ADD) THEN
+!
+        XPLOT(IPLOT)   = RECVCHAR(IPLOT)%XP  
+        YPLOT(IPLOT)   = RECVCHAR(IPLOT)%YP  
+        ZPLOT(IPLOT)   = RECVCHAR(IPLOT)%ZP 
+        DX(IPLOT)      = RECVCHAR(IPLOT)%DX  
+        DY(IPLOT)      = RECVCHAR(IPLOT)%DY 
+        DZ(IPLOT)      = RECVCHAR(IPLOT)%DZ  
+        ELT(IPLOT)     = RECVCHAR(IPLOT)%INE 
+        ETA(IPLOT)     = RECVCHAR(IPLOT)%KNE 
+        NSP            = RECVCHAR(IPLOT)%NSP ! R-K STEPS TO BE FULLFILLED 
+        ISPDONE        = RECVCHAR(IPLOT)%ISP ! R-K STEPS ALREADY DONE  
+        IEL = ELT(IPLOT) 
+        IET = ETA(IPLOT)  
+        XP  = XPLOT(IPLOT) 
+        YP  = YPLOT(IPLOT)  
+        ZP  = ZPLOT(IPLOT)  
+        I1 = IKLE2(IEL,1) 
+        I2 = IKLE2(IEL,2) 
+        I3 = IKLE2(IEL,3) 
+        SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2)) 
+     &                 -(Y(I3)-Y(I2))*(XP-X(I2)))*SURDET(IEL) 
+        SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3)) 
+     &                 -(Y(I1)-Y(I3))*(XP-X(I3)))*SURDET(IEL) 
+        SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1)) 
+     &                 -(Y(I2)-Y(I1))*(XP-X(I1)))*SURDET(IEL)
+        IF(SIGMA) THEN 
+          SHZ(IPLOT) = (ZP-ZSTAR(IET)) / (ZSTAR(IET+1)-ZSTAR(IET))
+        ELSE
+          ZDOWN=SHP(1,IPLOT)*Z(I1,IET)
+     &         +SHP(2,IPLOT)*Z(I2,IET)
+     &         +SHP(3,IPLOT)*Z(I3,IET)
+          ZUP  =SHP(1,IPLOT)*Z(I1,IET+1)
+     &         +SHP(2,IPLOT)*Z(I2,IET+1)
+     &         +SHP(3,IPLOT)*Z(I3,IET+1)
+          SHZ(IPLOT) = (ZP-ZDOWN) / MAX(ZUP-ZDOWN,EPSDZ)       
+        ENDIF 
+!       ASSUME ALL ARE LOCALISED, IT WILL BE SET OTHERWISE IF LOST-AGAIN  
+        RECVCHAR(IPLOT)%NEPID=-1 
+!
+        ELSE
+!
+          IEL = ELT(IPLOT) 
+!         POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
+!         INTERPOLATION GIVES 0.,
+!         AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
+          IF(IEL.EQ.0) THEN
+            ELT(IPLOT)=1
+            ETA(IPLOT)=1
+            SHP(1,IPLOT)=0.D0
+            SHP(2,IPLOT)=0.D0
+            SHP(3,IPLOT)=0.D0
+            SHZ(IPLOT)=0.D0
+            CYCLE   
+          ENDIF
+          IET = ETA(IPLOT) 
+          I1 = IKLE2(IEL,1) 
+          I2 = IKLE2(IEL,2) 
+          I3 = IKLE2(IEL,3)  
+          DXP =( U(I1,IET  )*SHP(1,IPLOT) 
+     &         + U(I2,IET  )*SHP(2,IPLOT)
+     &         + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
+     &        +( U(I1,IET+1)*SHP(1,IPLOT) 
+     &         + U(I2,IET+1)*SHP(2,IPLOT) 
+     &         + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)  
+          DYP =( V(I1,IET  )*SHP(1,IPLOT) 
+     &         + V(I2,IET  )*SHP(2,IPLOT) 
+     &         + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
+     &        +( V(I1,IET+1)*SHP(1,IPLOT)
+     &         + V(I2,IET+1)*SHP(2,IPLOT) 
+     &         + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT) 
+!         VERTICAL VELOCITY NOT CONSIDERED HERE !!
+          NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
+          ISPDONE=1
+!
+        ENDIF
+! 
+        PAS = SENS * DT / NSP
+! 
+!       LOOP ON RUNGE-KUTTA SUB-STEPS
+!
+!       COMPILER MUST DO NOTHING IF ISPDONE>NSP
+!       IN MODE "ADD", ISP = ISPDONE HAS NOT BEEN FULLY DONE
+!       IT IS RESTARTED HERE
+!
+      DO ISP = ISPDONE,NSP 
+! 
+!----------------------------------------------------------------------- 
+!       LOCALISING THE ARRIVAL POINT
+!----------------------------------------------------------------------- 
+!  
+        PAS2 = PAS 
+!
+!       IN MODE "ADD" ITERATIONS ALREADY DONE ARE SKIPPED AND
+!                     CHARACTERISTICS GONE IN ANOTHER SUB-DOMAIN SKIPPED                   
+!
+        IF(ADD) THEN
+          IF(ISP.EQ.ISPDONE) GO TO 50
+          IF(RECVCHAR(IPLOT)%NEPID.NE.-1) CYCLE 
+        ENDIF
+!
+        IEL = ELT(IPLOT) 
+        IET = ETA(IPLOT)  
+        I1 = IKLE2(IEL,1) 
+        I2 = IKLE2(IEL,2) 
+        I3 = IKLE2(IEL,3) 
+! 
+        DX(IPLOT) = ((U(I1,IET  )*SHP(1,IPLOT) 
+     &              + U(I2,IET  )*SHP(2,IPLOT) 
+     &              + U(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT)) 
+     &              +(U(I1,IET+1)*SHP(1,IPLOT) 
+     &              + U(I2,IET+1)*SHP(2,IPLOT) 
+     &              + U(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS 
+! 
+        DY(IPLOT) = ((V(I1,IET  )*SHP(1,IPLOT)
+     &              + V(I2,IET  )*SHP(2,IPLOT) 
+     &              + V(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT)) 
+     &              +(V(I1,IET+1)*SHP(1,IPLOT) 
+     &              + V(I2,IET+1)*SHP(2,IPLOT) 
+     &              + V(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS 
+!
+        IF(SIGMA) THEN 
+          DELTAZ =  (Z(I1,IET+1)-Z(I1,IET))*SHP(1,IPLOT) 
+     &            + (Z(I2,IET+1)-Z(I2,IET))*SHP(2,IPLOT) 
+     &            + (Z(I3,IET+1)-Z(I3,IET))*SHP(3,IPLOT) 
+! 
+          IF(DELTAZ.GT.EPSDZ) THEN 
+!           DIVISION BY DELTAZ IS DUE TO THE FACT THAT W IS  
+!           W* MULTIPLIED BY DELTAZ (IT STEMS FROM TRIDW2 IN TELEMAC3D) 
+            DZ(IPLOT) = ((W(I1,IET  )*SHP(1,IPLOT) 
+     &                  + W(I2,IET  )*SHP(2,IPLOT) 
+     &                  + W(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT)) 
+     &                  +(W(I1,IET+1)*SHP(1,IPLOT) 
+     &                  + W(I2,IET+1)*SHP(2,IPLOT)
+     &                  + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) )   
+     &                  * PAS * (ZSTAR(IET+1)-ZSTAR(IET)) / DELTAZ 
+          ELSE 
+            DZ(IPLOT) = 0.D0 
+          ENDIF
+        ELSE
+          DZ(IPLOT) = ((W(I1,IET  )*SHP(1,IPLOT) 
+     &                + W(I2,IET  )*SHP(2,IPLOT) 
+     &                + W(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT)) 
+     &                +(W(I1,IET+1)*SHP(1,IPLOT) 
+     &                + W(I2,IET+1)*SHP(2,IPLOT)
+     &                + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) ) * PAS
+        ENDIF  
+!
+!       STOCHASTIC DIFFUSION
+!
+        IF(STOCHA.EQ.1) THEN
+!         COMPUTING LOCAL VISCOSITY
+          A=MAX(VISCVI%ADR(1)%P%R(I1)*SHP(1,IPLOT)
+     &         +VISCVI%ADR(1)%P%R(I2)*SHP(2,IPLOT)
+     &         +VISCVI%ADR(1)%P%R(I3)*SHP(3,IPLOT),0.D0)
+          B=MAX(VISCVI%ADR(2)%P%R(I1)*SHP(1,IPLOT)
+     &         +VISCVI%ADR(2)%P%R(I2)*SHP(2,IPLOT)
+     &         +VISCVI%ADR(2)%P%R(I3)*SHP(3,IPLOT),0.D0)
+!         DISPLACEMENT DUE TO RANDOM DIFFUSION
+          DEUXPI=2.D0*ACOS(-1.D0) 
+          CALL RANDOM_NUMBER(RAND1)
+          CALL RANDOM_NUMBER(RAND2)
+          C=SQRT(-2.D0*LOG(RAND1))
+          D=C*COS(DEUXPI*RAND2)
+          E=C*SIN(DEUXPI*RAND2)
+          DIFF_X=D*SQRT(2.D0*A/0.72D0)
+          DIFF_Y=E*SQRT(2.D0*B/0.72D0)
+          DX(IPLOT) = DX(IPLOT) + DIFF_X*SQRT(ABS(PAS))
+          DY(IPLOT) = DY(IPLOT) + DIFF_Y*SQRT(ABS(PAS))
+        ENDIF
+
+        XP = XPLOT(IPLOT) + DX(IPLOT) 
+        YP = YPLOT(IPLOT) + DY(IPLOT) 
+        ZP = ZPLOT(IPLOT) + DZ(IPLOT) 
+! 
+        SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2)) 
+     &                 -(Y(I3)-Y(I2))*(XP-X(I2))) * SURDET(IEL) 
+        SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3)) 
+     &                 -(Y(I1)-Y(I3))*(XP-X(I3))) * SURDET(IEL) 
+        SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1)) 
+     &                 -(Y(I2)-Y(I1))*(XP-X(I1))) * SURDET(IEL) 
+        IF(SIGMA) THEN
+          SHZ(IPLOT) = (ZP-ZSTAR(IET)) / (ZSTAR(IET+1)-ZSTAR(IET)) 
+        ELSE
+          ZDOWN=SHP(1,IPLOT)*Z(I1,IET)
+     &         +SHP(2,IPLOT)*Z(I2,IET)
+     &         +SHP(3,IPLOT)*Z(I3,IET)
+          ZUP  =SHP(1,IPLOT)*Z(I1,IET+1)
+     &         +SHP(2,IPLOT)*Z(I2,IET+1)
+     &         +SHP(3,IPLOT)*Z(I3,IET+1)
+          SHZ(IPLOT) = (ZP-ZDOWN) / MAX(ZUP-ZDOWN,EPSDZ) 
+        ENDIF
+! 
+        XPLOT(IPLOT) = XP 
+        YPLOT(IPLOT) = YP 
+        ZPLOT(IPLOT) = ZP 
+!
+        IF(ADD) THEN
+!         CONTINUOUS SETTING OF THE REACHED POSITION FOR IPLOT  
+!         AND THE NUMBER OF STEPS DONE ALREADY
+          RECVCHAR(IPLOT)%XP=XPLOT(IPLOT) 
+          RECVCHAR(IPLOT)%YP=YPLOT(IPLOT) 
+          RECVCHAR(IPLOT)%ZP=ZPLOT(IPLOT) 
+          RECVCHAR(IPLOT)%DX=DX(IPLOT) 
+          RECVCHAR(IPLOT)%DY=DY(IPLOT)
+          RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
+          RECVCHAR(IPLOT)%INE=ELT(IPLOT) 
+          RECVCHAR(IPLOT)%ISP=ISP 
+        ENDIF
+!
+!----------------------------------------------------------------------- 
+!       TEST: IS THE PATHLINE WENT OUT THE ORIGINAL ELEMENT
+!----------------------------------------------------------------------- 
+! 
+50      CONTINUE 
+! 
+        ISO = 0
+        IF(SHP(1,IPLOT).LT.EPSILO)      ISO=IBSET(ISO,2) 
+        IF(SHP(2,IPLOT).LT.EPSILO)      ISO=IBSET(ISO,3) 
+        IF(SHP(3,IPLOT).LT.EPSILO)      ISO=IBSET(ISO,4) 
+        IF(SHZ(IPLOT)  .LT.EPSILO)      ISO=IBSET(ISO,0) 
+        IF(SHZ(IPLOT)  .GT.1.D0-EPSILO) ISO=IBSET(ISO,1) 
+!
+        IF(ISO.NE.0) THEN
+! 
+!----------------------------------------------------------------------- 
+!         HERE WE ARE OUT OF THE ELEMENT
+!----------------------------------------------------------------------- 
+! 
+          ISOH = IAND(ISO,28) 
+          ISOV = IAND(ISO, 3) 
+          IEL = ELT(IPLOT)           
+          IET = ETA(IPLOT) 
+          XP = XPLOT(IPLOT) 
+          YP = YPLOT(IPLOT) 
+          ZP = ZPLOT(IPLOT) 
+! 
+          IF(ISOH.NE.0) THEN 
+! 
+            IF(ISOH.EQ.4) THEN 
+              IFA = 2 
+            ELSEIF(ISOH.EQ.8) THEN 
+              IFA = 3 
+            ELSEIF(ISOH.EQ.16) THEN 
+              IFA = 1 
+            ELSEIF(ISOH.EQ.12) THEN 
+              IFA = 2 
+              IF(DX(IPLOT)*(Y(IKLE2(IEL,3))-YP).LT. 
+     &           DY(IPLOT)*(X(IKLE2(IEL,3))-XP)) IFA = 3 
+            ELSEIF(ISOH.EQ.24) THEN 
+              IFA = 3 
+              IF(DX(IPLOT)*(Y(IKLE2(IEL,1))-YP).LT. 
+     &           DY(IPLOT)*(X(IKLE2(IEL,1))-XP)) IFA = 1 
+            ELSE 
+              IFA = 1 
+              IF(DX(IPLOT)*(Y(IKLE2(IEL,2))-YP).LT. 
+     &           DY(IPLOT)*(X(IKLE2(IEL,2))-XP)) IFA = 2 
+            ENDIF 
+! 
+            IF(ISOV.GT.0) THEN 
+              IF(SIGMA) THEN
+                IF(ABS(DZ(IPLOT)).GT.EPSDZ) THEN 
+!                 PERCENTAGE OF DISPLACEMENT DONE OUT OF THE ELEMENT
+                  A1 = (ZP-ZSTAR(IET+ISOV-1)) / DZ(IPLOT) 
+                ELSE 
+                  A1 = 0.D0 
+                ENDIF 
+                I1 = IKLE2(IEL,IFA) 
+                I2 = IKLE2(IEL,ISUI(IFA)) 
+!               IF EXIT POINT THROUGH LEVEL STILL IN TRIANGLE
+!               THEN THE REAL EXIT WAS FACES 4 OR 5
+!               UPPER AND LOWER TRIANGLE
+                IF ((X(I2)-X(I1))*(YP-A1*DY(IPLOT)-Y(I1)).GT. 
+     &              (Y(I2)-Y(I1))*(XP-A1*DX(IPLOT)-X(I1))) IFA=ISOV+3
+              ELSE
+                DENOM=-(X(I2)-X(I1))*DY(IPLOT)+(Y(I2)-Y(I1))*DX(IPLOT)
+!               PERCENTAGE OF DISPLACEMENT DONE IN THE ELEMENT
+                IF(ABS(DENOM).GT.1.D-10) THEN
+                  NUM=-(XP-X(I1))*DY(IPLOT)+(YP-Y(I1))*DX(IPLOT)
+                  A1=NUM/DENOM
+                ELSE
+                  A1=0.D0  
+                ENDIF
+                ZDOWN=      A1 *Z(I2,IET)
+     &               +(1.D0-A1)*Z(I1,IET)
+                ZUP  =      A1 *Z(I2,IET+1)
+     &               +(1.D0-A1)*Z(I1,IET+1)
+!               ZZ: ELEVATION WHEN CROSSING SEGMENT I1-I2
+                ZZ   = ZP-(1.D0-A1)*DZ(IPLOT)
+!               EXIT THROUGH LOWER OR UPPER TRIANGLE
+                IF(ZZ.GT.ZUP.OR.ZZ.LT.ZDOWN) IFA=ISOV+3                
+              ENDIF 
+            ENDIF 
+! 
+          ELSE 
+! 
+            IFA = ISOV + 3 
+! 
+          ENDIF 
+!
+          IEL = IBOR(IEL,IFA,IET)         
+! 
+          IF(IFA.LE.3) THEN 
+! 
+!----------------------------------------------------------------------- 
+!           HERE WE ARRIVE IN ANOTHER ELEMENT THROUGH A QUADRANGULAR FACE
+!----------------------------------------------------------------------- 
+! 
+            IF(IEL.GT.0) THEN 
+! 
+!----------------------------------------------------------------------- 
+!             RELOCALISING IN ADJACENT ELEMENT
+!----------------------------------------------------------------------- 
+! 
+              I1 = IKLE2(IEL,1) 
+              I2 = IKLE2(IEL,2) 
+              I3 = IKLE2(IEL,3) 
+              ELT(IPLOT) = IEL 
+              SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2)) 
+     &                       -(Y(I3)-Y(I2))*(XP-X(I2)))*SURDET(IEL) 
+              SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3)) 
+     &                       -(Y(I1)-Y(I3))*(XP-X(I3)))*SURDET(IEL) 
+              SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1)) 
+     &                       -(Y(I2)-Y(I1))*(XP-X(I1)))*SURDET(IEL) 
+! 
+              GOTO 50 
+! 
+            ENDIF 
+! 
+!----------------------------------------------------------------------- 
+!           HERE WE PASS TO A NEIGHBOUR SUBDOMAIN AND COLLECT DATA
+!----------------------------------------------------------------------- 
+! 
+          IF(IEL.EQ.-2) THEN
+            IF(.NOT.ADD) THEN
+!             INTERFACE CROSSING 
+              CALL COLLECT_CHAR  
+     &            (IPID,IPLOT,ELT(IPLOT),IFA,ETA(IPLOT),0,ISP,  
+     &             NSP,XPLOT(IPLOT),YPLOT(IPLOT),
+     &             ZPLOT(IPLOT),0.D0,  
+     &             DX(IPLOT),DY(IPLOT),DZ(IPLOT),0.D0,  
+     &             IFAPAR,NCHDIM,NCHARA) 
+            ELSE 
+!             A LOST-AGAIN TRACEBACK DETECTED   
+!             PROCESSOR NUMBER   
+              RECVCHAR(IPLOT)%NEPID=IFAPAR(IFA,ELT(IPLOT))
+              RECVCHAR(IPLOT)%INE=IFAPAR(IFA+3,ELT(IPLOT))  
+              RECVCHAR(IPLOT)%KNE=ETA(IPLOT)       
+            ENDIF
+!           EXITING LOOP ON ISP
+            EXIT
+          ENDIF  
+! 
+!----------------------------------------------------------------------- 
+!           SPECIAL TREATMENT FOR SOLID OR LIQUID BOUNDARIES  
+!----------------------------------------------------------------------- 
+! 
+            DXP = DX(IPLOT) 
+            DYP = DY(IPLOT) 
+            I1  = IKLE2(ELT(IPLOT),IFA) 
+            I2  = IKLE2(ELT(IPLOT),ISUI(IFA)) 
+            DX1 = X(I2) - X(I1) 
+            DY1 = Y(I2) - Y(I1) 
+! 
+            IF(IEL.EQ.-1) THEN 
+! 
+!----------------------------------------------------------------------- 
+!             HERE SOLID BOUNDARY, VELOCITY IS PROJECTED ON THE BOUNDARY
+!             AND WE GO ON
+!----------------------------------------------------------------------- 
+! 
+              A1 = (DXP*DX1+DYP*DY1) / (DX1**2+DY1**2) 
+              DX(IPLOT) = A1 * DX1 
+              DY(IPLOT) = A1 * DY1 
+! 
+              A1=((XP-X(I1))*DX1+(YP-Y(I1))*DY1)/(DX1**2+DY1**2) 
+              SHP(          IFA  ,IPLOT) = 1.D0 - A1 
+              SHP(     ISUI(IFA) ,IPLOT) = A1 
+              SHP(ISUI(ISUI(IFA)),IPLOT) = 0.D0 
+              XPLOT(IPLOT) = X(I1) + A1 * DX1 
+              YPLOT(IPLOT) = Y(I1) + A1 * DY1 
+              IF(ADD) THEN 
+                RECVCHAR(IPLOT)%XP=XPLOT(IPLOT) 
+                RECVCHAR(IPLOT)%YP=YPLOT(IPLOT) 
+                RECVCHAR(IPLOT)%ZP=ZPLOT(IPLOT) 
+                RECVCHAR(IPLOT)%DX=DX(IPLOT) 
+                RECVCHAR(IPLOT)%DY=DY(IPLOT)
+                RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
+              ENDIF
+! 
+              GOTO 50 
+! 
+            ELSEIF(IEL.EQ.0) THEN 
+! 
+!----------------------------------------------------------------------- 
+!           HERE WE HAVE A LIQUID BOUNDARY, THE CHARACTERISTIC IS STOPPED
+!----------------------------------------------------------------------- 
+! 
+            DENOM = DXP*DY1-DYP*DX1 
+            IF(ABS(DENOM).GT.1.D-12) THEN 
+              A1 = (DXP*(YP-Y(I1))-DYP*(XP-X(I1))) / DENOM 
+            ELSE 
+              A1 = 0.D0 
+            ENDIF 
+            IF(A1.GT.1.D0) A1 = 1.D0 
+            IF(A1.LT.0.D0) A1 = 0.D0 
+            SHP(          IFA  ,IPLOT) = 1.D0 - A1 
+            SHP(     ISUI(IFA) ,IPLOT) = A1 
+            SHP(ISUI(ISUI(IFA)),IPLOT) = 0.D0 
+            XPLOT(IPLOT) = X(I1) + A1 * DX1 
+            YPLOT(IPLOT) = Y(I1) + A1 * DY1 
+            IF(ABS(DXP).GT.ABS(DYP)) THEN 
+              A1 = (XP-XPLOT(IPLOT))/DXP 
+            ELSE 
+              A1 = (YP-YPLOT(IPLOT))/DYP 
+            ENDIF 
+            ZPLOT(IPLOT) = ZP - A1*DZ(IPLOT) 
+            IF(SIGMA) THEN
+              SHZ(IPLOT) = (ZPLOT(IPLOT)-ZSTAR(IET)) 
+     &                   / (ZSTAR(IET+1)-ZSTAR(IET))
+            ELSE
+              SHZ(IPLOT) = (ZP-ZDOWN) / MAX(ZUP-ZDOWN,EPSDZ)
+            ENDIF 
+!           THIS IS A MARKER FOR PARTICLES EXITING A DOMAIN
+!           SENS=-1 FOR BACKWARD CHARACTERISTICS
+            ELT(IPLOT) = - SENS * ELT(IPLOT) 
+!           EXITING LOOP ON ISP
+            EXIT
+!
+            ELSE
+!
+              WRITE(LU,*) 'UNEXPECTED CASE IN SCHAR41'
+              WRITE(LU,*) 'IEL=',IEL
+              CALL PLANTE(1)
+              STOP
+!
+            ENDIF
+! 
+          ELSE 
+! 
+!----------------------------------------------------------------------- 
+!  CASE IFA = 4 OR 5  
+!  HERE WE EXIT THROUGH TOP OR BOTTOM OF THE PRISM
+!----------------------------------------------------------------------- 
+! 
+            IFA = IFA - 4 
+!           HENCE IFA NOW EQUALS 0 OR 1 
+! 
+            IF(IEL.EQ.1) THEN 
+! 
+!----------------------------------------------------------------------- 
+!           NO NEED TO RECOMPUTE THE VELOCITIES,
+!           RELOCALISING IN NEW ELEMENT
+!----------------------------------------------------------------------- 
+! 
+              ETA(IPLOT) = IET + IFA + IFA - 1 
+              IF(SIGMA) THEN
+                SHZ(IPLOT) = (ZP-ZSTAR(ETA(IPLOT))) 
+     &                     / (ZSTAR(ETA(IPLOT)+1)-ZSTAR(ETA(IPLOT)))
+              ELSE
+                ZDOWN=SHP(1,IPLOT)*Z(I1,ETA(IPLOT))
+     &               +SHP(2,IPLOT)*Z(I2,ETA(IPLOT))
+     &               +SHP(3,IPLOT)*Z(I3,ETA(IPLOT))
+                ZUP  =SHP(1,IPLOT)*Z(I1,ETA(IPLOT)+1)
+     &               +SHP(2,IPLOT)*Z(I2,ETA(IPLOT)+1)
+     &               +SHP(3,IPLOT)*Z(I3,ETA(IPLOT)+1)
+                SHZ(IPLOT) = (ZP-ZDOWN) / MAX(ZUP-ZDOWN,EPSDZ)
+              ENDIF 
+!
+              IF(ADD) THEN 
+                RECVCHAR(IPLOT)%KNE=ETA(IPLOT) 
+              ENDIF 
+! 
+              ISO = ISOH 
+! 
+              IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0) 
+              IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1) 
+! 
+              GOTO 50 
+! 
+            ENDIF 
+! 
+            IF(IEL.EQ.-1) THEN 
+! 
+!----------------------------------------------------------------------- 
+!  LA, ON SAIT QUE LA FACE DE SORTIE EST UNE FRONTIERE SOLIDE 
+!  ON PROJETTE LE RELIQUAT SUR LA FRONTIERE PUIS ON SE RELOCALISE 
+!----------------------------------------------------------------------- 
+!
+              DZ(IPLOT) = 0.D0
+! 
+              IF(SIGMA) THEN 
+                ZPLOT(IPLOT) = ZSTAR(IET+IFA)                
+              ELSE
+                ZPLOT(IPLOT) = SHP(1,IPLOT)*Z(I1,IET+IFA)
+     &                        +SHP(2,IPLOT)*Z(I2,IET+IFA)
+     &                        +SHP(3,IPLOT)*Z(I3,IET+IFA)
+              ENDIF 
+              SHZ(IPLOT) = IFA
+! 
+              ISO = ISOH 
+              IF(ISOH.NE.0) GOTO 50 
+! 
+            ELSE 
+! 
+!----------------------------------------------------------------------- 
+!  LA, ON SAIT QUE LA FACE DE SORTIE EST UNE FRONTIERE LIQUIDE (CAS 0) 
+!      ON ARRETE ALORS LA REMONTEE DES CARACTERISTIQUES (SIGNE DE ELT) 
+!  OU, QUE L'ON VIENT DE TRAVERSER UN PLAN AVEC RECALCUL DES VITESSES 
+!  DEMANDE (CAS 2) 
+!----------------------------------------------------------------------- 
+!
+              IF(SIGMA) THEN 
+                IF(ABS(DZ(IPLOT)).GT.EPSDZ) THEN 
+                  A1 = (ZP-ZSTAR(IET+IFA)) / DZ(IPLOT) 
+                ELSE 
+                  A1 = 0.D0 
+                ENDIF 
+                XP = XP - A1*DX(IPLOT) 
+                YP = YP - A1*DY(IPLOT) 
+                ZP = ZSTAR(IET+IFA)
+              ELSE
+                WRITE(LU,*) 'SORTIE EN VERTICALE PAR FRONTIERE LIQUIDE'
+                WRITE(LU,*) 'CAS NON PROGRAMME'
+                CALL PLANTE(1)            
+                STOP              
+              ENDIF 
+              IELE = ELT(IPLOT) 
+              I1 = IKLE2(IELE,1) 
+              I2 = IKLE2(IELE,2) 
+              I3 = IKLE2(IELE,3) 
+! 
+              SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2)) 
+     &                       -(Y(I3)-Y(I2))*(XP-X(I2)))*SURDET(IELE) 
+              SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3)) 
+     &                       -(Y(I1)-Y(I3))*(XP-X(I3)))*SURDET(IELE) 
+              SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1)) 
+     &                       -(Y(I2)-Y(I1))*(XP-X(I1)))*SURDET(IELE) 
+! 
+              IF(IEL.EQ.2) THEN 
+! 
+!----------------------------------------------------------------------- 
+!  LA, ON SAIT QUE LA FACE DE SORTIE SE SITUE SUR LE PLAN OU ON DEMANDE 
+!  UN RECALCUL DES VITESSES 
+!----------------------------------------------------------------------- 
+! 
+!               IF IFA = 1 EXIT THROUGH THE TOP 
+!               IF IFA = 0 EXIT THROUGH THE BOTTOM 
+!               THEN NEW IET IS  IET+1 IF IFA = 1 
+!                            AND IET-1 IF IFA = 0 
+!               THIS IS SUMMARISED BY IET=IET+2*IFA-1 
+! 
+!               RECOMPUTED VELOCITIES MUST BE TAKEN AT IET2=IET+IFA 
+!               I.E. BOTTOM IF EXIT THROUGH THE BOTTOM 
+!               AND TOP IF EXIT THROUGH THE TOP 
+! 
+                IET2 = IET + IFA 
+                IET  = IET + IFA + IFA - 1 
+!              
+                PAS2 = PAS2 * A1 
+! 
+                DX(IPLOT) = ( U(I1,IET2)*SHP(1,IPLOT) 
+     &                      + U(I2,IET2)*SHP(2,IPLOT) 
+     &                      + U(I3,IET2)*SHP(3,IPLOT) ) * PAS2 
+! 
+                DY(IPLOT) = ( V(I1,IET2)*SHP(1,IPLOT) 
+     &                      + V(I2,IET2)*SHP(2,IPLOT) 
+     &                      + V(I3,IET2)*SHP(3,IPLOT) ) * PAS2 
+!
+                IF(SIGMA) THEN 
+                  DELTAZ =  (Z(I1,IET+1)-Z(I1,IET))*SHP(1,IPLOT) 
+     &                    + (Z(I2,IET+1)-Z(I2,IET))*SHP(2,IPLOT) 
+     &                    + (Z(I3,IET+1)-Z(I3,IET))*SHP(3,IPLOT) 
+! 
+                  IF(DELTAZ.GT.EPSDZ) THEN 
+                    DZ(IPLOT) = ( W(I1,IET2)*SHP(1,IPLOT) 
+     &                          + W(I2,IET2)*SHP(2,IPLOT) 
+     &                          + W(I3,IET2)*SHP(3,IPLOT) ) * PAS2 
+     &                          * (ZSTAR(IET+1)-ZSTAR(IET)) / DELTAZ 
+                  ELSE 
+                    DZ(IPLOT) = 0.D0 
+                  ENDIF
+                ELSE
+                  DZ(IPLOT)=((W(I1,IET  )*SHP(1,IPLOT) 
+     &                    + W(I2,IET  )*SHP(2,IPLOT) 
+     &                    + W(I3,IET  )*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT)) 
+     &                    +(W(I1,IET+1)*SHP(1,IPLOT) 
+     &                    + W(I2,IET+1)*SHP(2,IPLOT)
+     &                    + W(I3,IET+1)*SHP(3,IPLOT))*SHZ(IPLOT) )*PAS
+                ENDIF 
+! 
+                XP = XP + DX(IPLOT) 
+                YP = YP + DY(IPLOT) 
+                ZP = ZP + DZ(IPLOT) 
+! 
+                SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2)) 
+     &                       -(Y(I3)-Y(I2))*(XP-X(I2))) * SURDET(IELE) 
+                SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3)) 
+     &                       -(Y(I1)-Y(I3))*(XP-X(I3))) * SURDET(IELE) 
+                SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1)) 
+     &                       -(Y(I2)-Y(I1))*(XP-X(I1))) * SURDET(IELE)
+                IF(SIGMA) THEN 
+                  SHZ(IPLOT)=(ZP-ZSTAR(IET))/(ZSTAR(IET+1)-ZSTAR(IET))
+                ELSE
+                  ZDOWN=SHP(1,IPLOT)*Z(I1,IET)
+     &                 +SHP(2,IPLOT)*Z(I2,IET)
+     &                 +SHP(3,IPLOT)*Z(I3,IET)
+                  ZUP  =SHP(1,IPLOT)*Z(I1,IET+1)
+     &                 +SHP(2,IPLOT)*Z(I2,IET+1)
+     &                 +SHP(3,IPLOT)*Z(I3,IET+1)
+                  SHZ(IPLOT) = (ZP-ZDOWN) / MAX(ZUP-ZDOWN,EPSDZ)
+                ENDIF 
+! 
+                XPLOT(IPLOT) = XP 
+                YPLOT(IPLOT) = YP 
+                ZPLOT(IPLOT) = ZP 
+                ETA(IPLOT) = IET 
+! 
+                ISO = 0 
+! 
+                IF(SHP(1,IPLOT).LT.EPSILO) ISO=IBSET(ISO,2) 
+                IF(SHP(2,IPLOT).LT.EPSILO) ISO=IBSET(ISO,3) 
+                IF(SHP(3,IPLOT).LT.EPSILO) ISO=IBSET(ISO,4) 
+! 
+                IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0) 
+                IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1) 
+!
+!               ADDED BY JMH 08/07/2014
+                IF(ADD) THEN 
+                  RECVCHAR(IPLOT)%XP=XPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%YP=YPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%ZP=ZPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%DX=DX(IPLOT) 
+                  RECVCHAR(IPLOT)%DY=DY(IPLOT)
+                  RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
+                ENDIF 
+!
+                GOTO 50 
+! 
+              ENDIF 
+! 
+              XPLOT(IPLOT) = XP 
+              YPLOT(IPLOT) = YP 
+              ZPLOT(IPLOT) = ZP 
+              SHZ  (IPLOT) = IFA 
+!             THIS IS A MARKER FOR PARTICLES EXITING A DOMAIN
+!             SENS=-1 FOR BACKWARD CHARACTERISTICS
+              ELT(IPLOT) = - SENS * ELT(IPLOT)
+!             EXITING LOOP ON ISP 
+              EXIT
+! 
+            ENDIF 
+! 
+          ENDIF 
+! 
+!       IF(ISO.NE.0) 
+        ENDIF 
+! 
+        ENDDO         
+!       
+      ENDDO 
+! 
+!----------------------------------------------------------------------- 
+! 
+      RETURN 
+      END SUBROUTINE SCHAR41_STO
 !                       ************************ 
                         SUBROUTINE SCHAR41_SIGMA 
 !                       ************************ 
@@ -2103,7 +2896,7 @@
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD) 
 ! 
 !*********************************************************************** 
-! BIEF VERSION 6.2           28/04/93     J-M JANIN (LNH) 30 87 72 84 
+! BIEF VERSION 7.0           28/04/93     J-M JANIN (LNH) 30 87 72 84 
 !                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18 
 ! 
 ! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE 
@@ -2253,37 +3046,37 @@
 !
         ELSE
 !
-         IEL = ELT(IPLOT) 
-!        POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
-!        INTERPOLATION GIVES 0.,
-!        AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
-         IF(IEL.EQ.0) THEN
-           ELT(IPLOT)=1
-           ETA(IPLOT)=1
-           SHP(1,IPLOT)=0.D0
-           SHP(2,IPLOT)=0.D0
-           SHP(3,IPLOT)=0.D0
-           SHZ(IPLOT)=0.D0
-           CYCLE   
-         ENDIF
-         IET = ETA(IPLOT) 
-         I1 = IKLE2(IEL,1) 
-         I2 = IKLE2(IEL,2) 
-         I3 = IKLE2(IEL,3)  
-         DXP =( U(I1,IET  )*SHP(1,IPLOT) 
-     &        + U(I2,IET  )*SHP(2,IPLOT)
-     &        + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
-     &       +( U(I1,IET+1)*SHP(1,IPLOT) 
-     &        + U(I2,IET+1)*SHP(2,IPLOT) 
-     &        + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)  
-         DYP =( V(I1,IET  )*SHP(1,IPLOT) 
-     &        + V(I2,IET  )*SHP(2,IPLOT) 
-     &        + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
-     &       +( V(I1,IET+1)*SHP(1,IPLOT)
-     &        + V(I2,IET+1)*SHP(2,IPLOT) 
-     &        + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT) 
-         NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
-         ISPDONE=1
+          IEL = ELT(IPLOT) 
+!         POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
+!         INTERPOLATION GIVES 0.,
+!         AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
+          IF(IEL.EQ.0) THEN
+            ELT(IPLOT)=1
+            ETA(IPLOT)=1
+            SHP(1,IPLOT)=0.D0
+            SHP(2,IPLOT)=0.D0
+            SHP(3,IPLOT)=0.D0
+            SHZ(IPLOT)=0.D0
+            CYCLE   
+          ENDIF
+          IET = ETA(IPLOT) 
+          I1 = IKLE2(IEL,1) 
+          I2 = IKLE2(IEL,2) 
+          I3 = IKLE2(IEL,3)  
+          DXP =( U(I1,IET  )*SHP(1,IPLOT) 
+     &         + U(I2,IET  )*SHP(2,IPLOT)
+     &         + U(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
+     &        +( U(I1,IET+1)*SHP(1,IPLOT) 
+     &         + U(I2,IET+1)*SHP(2,IPLOT) 
+     &         + U(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT)  
+          DYP =( V(I1,IET  )*SHP(1,IPLOT) 
+     &         + V(I2,IET  )*SHP(2,IPLOT) 
+     &         + V(I3,IET  )*SHP(3,IPLOT) )*(1.D0-SHZ(IPLOT)) 
+     &        +( V(I1,IET+1)*SHP(1,IPLOT)
+     &         + V(I2,IET+1)*SHP(2,IPLOT) 
+     &         + V(I3,IET+1)*SHP(3,IPLOT) )*SHZ(IPLOT) 
+          NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
+          ISPDONE=1
 !
         ENDIF
 ! 
@@ -2724,7 +3517,17 @@
 ! 
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0) 
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1) 
-! 
+!
+!               ADDED BY JMH 08/07/2014
+                IF(ADD) THEN 
+                  RECVCHAR(IPLOT)%XP=XPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%YP=YPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%ZP=ZPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%DX=DX(IPLOT) 
+                  RECVCHAR(IPLOT)%DY=DY(IPLOT)
+                  RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
+                ENDIF 
+!
                 GOTO 50 
 ! 
               ENDIF 
@@ -2763,7 +3566,7 @@
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD) 
 ! 
 !*********************************************************************** 
-! BIEF VERSION 6.3           28/04/93     J-M JANIN (LNH) 30 87 72 84 
+! BIEF VERSION 7.0           28/04/93     J-M JANIN (LNH) 30 87 72 84 
 !                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18 
 ! 
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
@@ -2923,50 +3726,50 @@
 !
         ELSE
 !
-         IEL = ELT(IPLOT) 
-!        POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
-!        INTERPOLATION GIVES 0.,
-!        AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
-         IF(IEL.EQ.0) THEN
-           ELT(IPLOT)=1
-           ETA(IPLOT)=1
-           SHP(1,IPLOT)=0.D0
-           SHP(2,IPLOT)=0.D0
-           SHP(3,IPLOT)=0.D0
-           SHZ(IPLOT)=0.D0
-           CYCLE   
-         ENDIF
-         IET = ETA(IPLOT) 
-         I1 = IKLE2(IEL,1) 
-         I2 = IKLE2(IEL,2) 
-         I3 = IKLE2(IEL,3) 
-!        HERE IET+1 IS ALWAYS < NPLAN+1 (SEE GTSH41) 
-         DXP = U(I1,IET  )*SHP(1,IPLOT)*(1.D0-SHZ(IPLOT)) 
-     &       + U(I2,IET  )*SHP(2,IPLOT)*(1.D0-SHZ(IPLOT)) 
-     &       + U(I3,IET  )*SHP(3,IPLOT)*(1.D0-SHZ(IPLOT)) 
-     &       + U(I1,IET+1)*SHP(1,IPLOT)*SHZ(IPLOT) 
-     &       + U(I2,IET+1)*SHP(2,IPLOT)*SHZ(IPLOT) 
-     &       + U(I3,IET+1)*SHP(3,IPLOT)*SHZ(IPLOT)  
-         DYP = V(I1,IET  )*SHP(1,IPLOT)*(1.D0-SHZ(IPLOT)) 
-     &       + V(I2,IET  )*SHP(2,IPLOT)*(1.D0-SHZ(IPLOT)) 
-     &       + V(I3,IET  )*SHP(3,IPLOT)*(1.D0-SHZ(IPLOT)) 
-     &       + V(I1,IET+1)*SHP(1,IPLOT)*SHZ(IPLOT) 
-     &       + V(I2,IET+1)*SHP(2,IPLOT)*SHZ(IPLOT) 
-     &       + V(I3,IET+1)*SHP(3,IPLOT)*SHZ(IPLOT) 
-         NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
-!!       PERIODICITY
-         DZP = W(I1,IET  )*SHP(1,IPLOT)*(1.D0-SHZ(IPLOT))
-     &       + W(I2,IET  )*SHP(2,IPLOT)*(1.D0-SHZ(IPLOT))
-     &       + W(I3,IET  )*SHP(3,IPLOT)*(1.D0-SHZ(IPLOT))
-     &       + W(I1,IET+1)*SHP(1,IPLOT)*SHZ(IPLOT)
-     &       + W(I2,IET+1)*SHP(2,IPLOT)*SHZ(IPLOT)
-     &       + W(I3,IET+1)*SHP(3,IPLOT)*SHZ(IPLOT)
-!
-         NSP=MAX(NSP,INT(NRK*DT*ABS(DZP/(ZSTAR(IET+1)-ZSTAR(IET)))))
-         NSPMAX = MAX(NSPMAX,NSP)
-!!       END PERIODICITY
-!
-         ISPDONE=1
+          IEL = ELT(IPLOT) 
+!         POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
+!         INTERPOLATION GIVES 0.,
+!         AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
+          IF(IEL.EQ.0) THEN
+            ELT(IPLOT)=1
+            ETA(IPLOT)=1
+            SHP(1,IPLOT)=0.D0
+            SHP(2,IPLOT)=0.D0
+            SHP(3,IPLOT)=0.D0
+            SHZ(IPLOT)=0.D0
+            CYCLE   
+          ENDIF
+          IET = ETA(IPLOT) 
+          I1 = IKLE2(IEL,1) 
+          I2 = IKLE2(IEL,2) 
+          I3 = IKLE2(IEL,3) 
+!         HERE IET+1 IS ALWAYS < NPLAN+1 (SEE GTSH41) 
+          DXP = U(I1,IET  )*SHP(1,IPLOT)*(1.D0-SHZ(IPLOT)) 
+     &        + U(I2,IET  )*SHP(2,IPLOT)*(1.D0-SHZ(IPLOT)) 
+     &        + U(I3,IET  )*SHP(3,IPLOT)*(1.D0-SHZ(IPLOT)) 
+     &        + U(I1,IET+1)*SHP(1,IPLOT)*SHZ(IPLOT) 
+     &        + U(I2,IET+1)*SHP(2,IPLOT)*SHZ(IPLOT) 
+     &        + U(I3,IET+1)*SHP(3,IPLOT)*SHZ(IPLOT)  
+          DYP = V(I1,IET  )*SHP(1,IPLOT)*(1.D0-SHZ(IPLOT)) 
+     &        + V(I2,IET  )*SHP(2,IPLOT)*(1.D0-SHZ(IPLOT)) 
+     &        + V(I3,IET  )*SHP(3,IPLOT)*(1.D0-SHZ(IPLOT)) 
+     &        + V(I1,IET+1)*SHP(1,IPLOT)*SHZ(IPLOT) 
+     &        + V(I2,IET+1)*SHP(2,IPLOT)*SHZ(IPLOT) 
+     &        + V(I3,IET+1)*SHP(3,IPLOT)*SHZ(IPLOT) 
+          NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL)))) 
+!!        PERIODICITY
+          DZP = W(I1,IET  )*SHP(1,IPLOT)*(1.D0-SHZ(IPLOT))
+     &        + W(I2,IET  )*SHP(2,IPLOT)*(1.D0-SHZ(IPLOT))
+     &        + W(I3,IET  )*SHP(3,IPLOT)*(1.D0-SHZ(IPLOT))
+     &        + W(I1,IET+1)*SHP(1,IPLOT)*SHZ(IPLOT)
+     &        + W(I2,IET+1)*SHP(2,IPLOT)*SHZ(IPLOT)
+     &        + W(I3,IET+1)*SHP(3,IPLOT)*SHZ(IPLOT)
+!         
+          NSP=MAX(NSP,INT(NRK*DT*ABS(DZP/(ZSTAR(IET+1)-ZSTAR(IET)))))
+          NSPMAX = MAX(NSPMAX,NSP)
+!!        END PERIODICITY
+!         
+          ISPDONE=1
 !
         ENDIF
 ! 
@@ -3442,7 +4245,17 @@
 ! 
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0) 
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1) 
-! 
+!
+!               ADDED BY JMH 08/07/2014
+                IF(ADD) THEN 
+                  RECVCHAR(IPLOT)%XP=XPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%YP=YPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%ZP=ZPLOT(IPLOT) 
+                  RECVCHAR(IPLOT)%DX=DX(IPLOT) 
+                  RECVCHAR(IPLOT)%DY=DY(IPLOT)
+                  RECVCHAR(IPLOT)%DZ=DZ(IPLOT)
+                ENDIF 
+!
                 GOTO 50 
 ! 
               ENDIF 
@@ -3665,94 +4478,94 @@
 !
         ELSE
 !
-         IEL = ELT(IPLOT) 
-!        POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
-!        INTERPOLATION GIVES 0.,
-!        AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
-         IF(IEL.EQ.0) THEN
-           ELT(IPLOT)=1
-           ETA(IPLOT)=1
-           FRE(IPLOT)=1
-           SHP(1,IPLOT)=0.D0
-           SHP(2,IPLOT)=0.D0
-           SHP(3,IPLOT)=0.D0
-           SHZ(IPLOT)=0.D0
-           SHF(IPLOT)=0.D0
-           CYCLE   
-         ENDIF
-         IET = ETA(IPLOT) 
-         IFR = FRE(IPLOT)      
-         I1 = IKLE2(IEL,1) 
-         I2 = IKLE2(IEL,2) 
-         I3 = IKLE2(IEL,3) 
-!        HERE IET+1 IS ALWAYS < NPLAN+1 (SEE GTSH41) 
-         DXP =(1.D0-SHF(IPLOT))*
-     &          ((U(I1,IET  ,IFR)*SHP(1,IPLOT)
-     &          + U(I2,IET  ,IFR)*SHP(2,IPLOT)
-     &          + U(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(U(I1,IET+1,IFR)*SHP(1,IPLOT)
-     &          + U(I2,IET+1,IFR)*SHP(2,IPLOT)
-     &          + U(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
-     &        + SHF(IPLOT)*
-     &          ((U(I1,IET  ,IFR+1)*SHP(1,IPLOT)
-     &          + U(I2,IET  ,IFR+1)*SHP(2,IPLOT)
-     &          + U(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(U(I1,IET+1,IFR+1)*SHP(1,IPLOT)
-     &          + U(I2,IET+1,IFR+1)*SHP(2,IPLOT)
-     &          + U(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
-!
-         DYP =(1.D0-SHF(IPLOT))*
-     &          ((V(I1,IET  ,IFR)*SHP(1,IPLOT)
-     &          + V(I2,IET  ,IFR)*SHP(2,IPLOT)
-     &          + V(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(V(I1,IET+1,IFR)*SHP(1,IPLOT)
-     &          + V(I2,IET+1,IFR)*SHP(2,IPLOT)
-     &          + V(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
-     &        + SHF(IPLOT)*
-     &          ((V(I1,IET  ,IFR+1)*SHP(1,IPLOT)
-     &          + V(I2,IET  ,IFR+1)*SHP(2,IPLOT)
-     &          + V(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(V(I1,IET+1,IFR+1)*SHP(1,IPLOT)
-     &          + V(I2,IET+1,IFR+1)*SHP(2,IPLOT)
-     &          + V(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
-!
-         DZP =(1.D0-SHF(IPLOT))*
-     &          ((W(I1,IET  ,IFR)*SHP(1,IPLOT)
-     &          + W(I2,IET  ,IFR)*SHP(2,IPLOT)
-     &          + W(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(W(I1,IET+1,IFR)*SHP(1,IPLOT)
-     &          + W(I2,IET+1,IFR)*SHP(2,IPLOT)
-     &          + W(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
-     &        + SHF(IPLOT)*
-     &          ((W(I1,IET  ,IFR+1)*SHP(1,IPLOT)
-     &          + W(I2,IET  ,IFR+1)*SHP(2,IPLOT)
-     &          + W(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(W(I1,IET+1,IFR+1)*SHP(1,IPLOT)
-     &          + W(I2,IET+1,IFR+1)*SHP(2,IPLOT)
-     &          + W(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
-!
-         DFP =(1.D0-SHF(IPLOT))*
-     &          ((F(I1,IET  ,IFR)*SHP(1,IPLOT)
-     &          + F(I2,IET  ,IFR)*SHP(2,IPLOT)
-     &          + F(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(F(I1,IET+1,IFR)*SHP(1,IPLOT)
-     &          + F(I2,IET+1,IFR)*SHP(2,IPLOT)
-     &          + F(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
-     &        + SHF(IPLOT)*
-     &          ((F(I1,IET  ,IFR+1)*SHP(1,IPLOT)
-     &          + F(I2,IET  ,IFR+1)*SHP(2,IPLOT)
-     &          + F(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
-     &          +(F(I1,IET+1,IFR+1)*SHP(1,IPLOT)
-     &          + F(I2,IET+1,IFR+1)*SHP(2,IPLOT)
-     &          + F(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
-!
-         NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL))))
-         NSP=MAX(NSP,INT(NRK*DT*ABS(DZP/(ZSTAR(IET+1)-ZSTAR(IET)))))
-         NSP=MAX(NSP,INT(NRK*DT*ABS(DFP/(FREQ(IFR)-FREQ(IFR+1)))))
-         NSPMAX=MAX(NSP,NSPMAX)
-!!       END PERIODICITY
-!
-         ISPDONE=1
+          IEL = ELT(IPLOT) 
+!         POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL
+!         INTERPOLATION GIVES 0.,
+!         AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
+          IF(IEL.EQ.0) THEN
+            ELT(IPLOT)=1
+            ETA(IPLOT)=1
+            FRE(IPLOT)=1
+            SHP(1,IPLOT)=0.D0
+            SHP(2,IPLOT)=0.D0
+            SHP(3,IPLOT)=0.D0
+            SHZ(IPLOT)=0.D0
+            SHF(IPLOT)=0.D0
+            CYCLE   
+          ENDIF
+          IET = ETA(IPLOT) 
+          IFR = FRE(IPLOT)      
+          I1 = IKLE2(IEL,1) 
+          I2 = IKLE2(IEL,2) 
+          I3 = IKLE2(IEL,3) 
+!         HERE IET+1 IS ALWAYS < NPLAN+1 (SEE GTSH41) 
+          DXP =(1.D0-SHF(IPLOT))*
+     &           ((U(I1,IET  ,IFR)*SHP(1,IPLOT)
+     &           + U(I2,IET  ,IFR)*SHP(2,IPLOT)
+     &           + U(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(U(I1,IET+1,IFR)*SHP(1,IPLOT)
+     &           + U(I2,IET+1,IFR)*SHP(2,IPLOT)
+     &           + U(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
+     &         + SHF(IPLOT)*
+     &           ((U(I1,IET  ,IFR+1)*SHP(1,IPLOT)
+     &           + U(I2,IET  ,IFR+1)*SHP(2,IPLOT)
+     &           + U(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(U(I1,IET+1,IFR+1)*SHP(1,IPLOT)
+     &           + U(I2,IET+1,IFR+1)*SHP(2,IPLOT)
+     &           + U(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
+!         
+          DYP =(1.D0-SHF(IPLOT))*
+     &           ((V(I1,IET  ,IFR)*SHP(1,IPLOT)
+     &           + V(I2,IET  ,IFR)*SHP(2,IPLOT)
+     &           + V(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(V(I1,IET+1,IFR)*SHP(1,IPLOT)
+     &           + V(I2,IET+1,IFR)*SHP(2,IPLOT)
+     &           + V(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
+     &         + SHF(IPLOT)*
+     &           ((V(I1,IET  ,IFR+1)*SHP(1,IPLOT)
+     &           + V(I2,IET  ,IFR+1)*SHP(2,IPLOT)
+     &           + V(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(V(I1,IET+1,IFR+1)*SHP(1,IPLOT)
+     &           + V(I2,IET+1,IFR+1)*SHP(2,IPLOT)
+     &           + V(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
+!         
+          DZP =(1.D0-SHF(IPLOT))*
+     &           ((W(I1,IET  ,IFR)*SHP(1,IPLOT)
+     &           + W(I2,IET  ,IFR)*SHP(2,IPLOT)
+     &           + W(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(W(I1,IET+1,IFR)*SHP(1,IPLOT)
+     &           + W(I2,IET+1,IFR)*SHP(2,IPLOT)
+     &           + W(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
+     &         + SHF(IPLOT)*
+     &           ((W(I1,IET  ,IFR+1)*SHP(1,IPLOT)
+     &           + W(I2,IET  ,IFR+1)*SHP(2,IPLOT)
+     &           + W(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(W(I1,IET+1,IFR+1)*SHP(1,IPLOT)
+     &           + W(I2,IET+1,IFR+1)*SHP(2,IPLOT)
+     &           + W(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
+!         
+          DFP =(1.D0-SHF(IPLOT))*
+     &           ((F(I1,IET  ,IFR)*SHP(1,IPLOT)
+     &           + F(I2,IET  ,IFR)*SHP(2,IPLOT)
+     &           + F(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(F(I1,IET+1,IFR)*SHP(1,IPLOT)
+     &           + F(I2,IET+1,IFR)*SHP(2,IPLOT)
+     &           + F(I3,IET+1,IFR)*SHP(3,IPLOT))*SHZ(IPLOT))
+     &         + SHF(IPLOT)*
+     &           ((F(I1,IET  ,IFR+1)*SHP(1,IPLOT)
+     &           + F(I2,IET  ,IFR+1)*SHP(2,IPLOT)
+     &           + F(I3,IET  ,IFR+1)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
+     &           +(F(I1,IET+1,IFR+1)*SHP(1,IPLOT)
+     &           + F(I2,IET+1,IFR+1)*SHP(2,IPLOT)
+     &           + F(I3,IET+1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT))
+!         
+          NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL))))
+          NSP=MAX(NSP,INT(NRK*DT*ABS(DZP/(ZSTAR(IET+1)-ZSTAR(IET)))))
+          NSP=MAX(NSP,INT(NRK*DT*ABS(DFP/(FREQ(IFR)-FREQ(IFR+1)))))
+          NSPMAX=MAX(NSP,NSPMAX)
+!!        END PERIODICITY
+!         
+          ISPDONE=1
 !
         ENDIF
 ! 
@@ -3789,7 +4602,7 @@
         I2 = IKLE2(IEL,2) 
         I3 = IKLE2(IEL,3) 
 !
-         DX(IPLOT) = ( (1.D0-SHF(IPLOT))*
+        DX(IPLOT) = ( (1.D0-SHF(IPLOT))*
      &      ((U(I1,IET  ,IFR)*SHP(1,IPLOT)
      &      + U(I2,IET  ,IFR)*SHP(2,IPLOT)
      &      + U(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
@@ -3804,7 +4617,7 @@
      &      + U(I2,IETP1,IFR+1)*SHP(2,IPLOT)
      &      + U(I3,IETP1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT)))*PAS
 !
-         DY(IPLOT) = ( (1.D0-SHF(IPLOT))*
+        DY(IPLOT) = ( (1.D0-SHF(IPLOT))*
      &      ((V(I1,IET  ,IFR)*SHP(1,IPLOT)
      &      + V(I2,IET  ,IFR)*SHP(2,IPLOT)
      &      + V(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
@@ -3819,7 +4632,7 @@
      &      + V(I2,IETP1,IFR+1)*SHP(2,IPLOT)
      &      + V(I3,IETP1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT)))*PAS
 !
-         DZ(IPLOT) = ( (1.D0-SHF(IPLOT))*
+        DZ(IPLOT) = ( (1.D0-SHF(IPLOT))*
      &      ((W(I1,IET  ,IFR)*SHP(1,IPLOT)
      &      + W(I2,IET  ,IFR)*SHP(2,IPLOT)
      &      + W(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
@@ -3834,7 +4647,7 @@
      &      + W(I2,IETP1,IFR+1)*SHP(2,IPLOT)
      &      + W(I3,IETP1,IFR+1)*SHP(3,IPLOT))*SHZ(IPLOT)))*PAS
 !
-         DF(IPLOT) = ( (1.D0-SHF(IPLOT))*
+        DF(IPLOT) = ( (1.D0-SHF(IPLOT))*
      &      ((F(I1,IET  ,IFR)*SHP(1,IPLOT)
      &      + F(I2,IET  ,IFR)*SHP(2,IPLOT)
      &      + F(I3,IET  ,IFR)*SHP(3,IPLOT))*(1.D0-SHZ(IPLOT))
@@ -4143,9 +4956,9 @@
 !
             ELSE
               IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'PROBLEME DANS SCHAR41_PER_YA4D',IEL,IPLOT
+                WRITE(LU,*) 'PROBLEME DANS SCHAR41_PER_4D',IEL,IPLOT
               ELSE
-                WRITE(LU,*) 'PROBLEM IN SCHAR41_PER_YA4D',IEL,IPLOT
+                WRITE(LU,*) 'PROBLEM IN SCHAR41_PER_4D',IEL,IPLOT
               ENDIF
               CALL PLANTE(1)
               STOP
@@ -4928,9 +5741,9 @@
 !
         IF(STOCHA.EQ.1) THEN
 !         COMPUTING LOCAL VISCOSITY
-          A=VISC(I1)*SHP(1,IPLOT)
+          A=MAX(VISC(I1)*SHP(1,IPLOT)
      &     +VISC(I2)*SHP(2,IPLOT)
-     &     +VISC(I3)*SHP(3,IPLOT)
+     &     +VISC(I3)*SHP(3,IPLOT),0.D0)
 !         DISPLACEMENT DUE TO RANDOM DIFFUSION
           CALL RANDOM_NUMBER(RAND1)
           CALL RANDOM_NUMBER(RAND2)
@@ -6280,7 +7093,7 @@
           STOP  
         ENDIF  
 ! 
-        WRITE(LU,*) 'USING STREAMLINE VERSION 6.3 FOR CHARACTERISTICS' 
+        WRITE(LU,*) 'USING STREAMLINE VERSION 7.0 FOR CHARACTERISTICS' 
 ! 
 !       NOW THE VERY NECESSARY INITIALISATION PROCEDURES
 ! 
@@ -6326,7 +7139,7 @@
           IF(MAXNPLOT.GT.LAST_NPLOT) THEN       
 !           SET DATA STRUCTURES ACCORDINGLY      
             CALL ORGANISE_CHARS_FOR_A(MAXNPLOT,LAST_NOMB,NCHDIM,
-     *                                LAST_NPLOT)
+     &                                LAST_NPLOT)
             LAST_NPLOT=MAXNPLOT
           ENDIF 
         ENDIF    
@@ -6396,42 +7209,50 @@
 !  
 !      APPEL DU SOUS-PROGRAMME DE REMONTEE DES COURBES CARATERISTIQUES 
 !
-         IF(PERIO.AND..NOT.SIGMA) THEN
-           IF(YA4D) THEN
-             CALL SCHAR41_PER_4D(UCONV,VCONV,WCONV,FRCONV,DT,NRK,X,Y,
-     &                           ZSTAR,FREQ,IKLE,IFABOR,
-     &                           XCONV,YCONV,ZCONV,FCONV,DX, 
-     &                           DY,DZ,DF,SHP,SHZ,SHF,ELT,ETA,FRE,NPLOT,
+        IF(STOCHA.EQ.1) THEN
+          CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+     &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
+     &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,NPOIN2, 
+     &                    NELEM,NPLAN,SURDET,SENS,MESH%IFAPAR%I, 
+     &                    NCHDIM,NCHARA,ADD,SIGMA,VISC,STOCHA)
+        ELSE
+          IF(PERIO.AND..NOT.SIGMA) THEN
+            IF(YA4D) THEN
+              CALL SCHAR41_PER_4D(UCONV,VCONV,WCONV,FRCONV,DT,NRK,X,
+     &                           Y,ZSTAR,FREQ,IKLE,IFABOR,
+     &                           XCONV,YCONV,ZCONV,FCONV,DX,DY, 
+     &                           DZ,DF,SHP,SHZ,SHF,ELT,ETA,FRE,NPLOT,
      &                           NPOIN2,NELEM,NPLAN,NF,SURDET,SENS, 
      &                           MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
-           ELSE
-             CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+            ELSE
+              CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
      &                        IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
      &                        DY,DZ,SHP,SHZ,ELT,ETA,NPLOT, 
      &                        NPOIN2,NELEM,NPLAN,SURDET,SENS, 
      &                        MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
-           ENDIF
-         ELSEIF(.NOT.PERIO) THEN 
-           IF(SIGMA) THEN
-!            OPTIMISED FOR SIGMA=.TRUE, OTHERWISE = SCHAR41
-             CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+            ENDIF
+          ELSEIF(.NOT.PERIO) THEN 
+            IF(SIGMA) THEN
+!           OPTIMISED FOR SIGMA=.TRUE, OTHERWISE = SCHAR41
+              CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
      &                          DY,DZ,SHP,SHZ,ELT,ETA,NPLOT, 
      &                          NPOIN2,NELEM,NPLAN,SURDET,SENS, 
      &                          MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
-           ELSE
-             CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
-     &                        Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
-     &                        DY,DZ,SHP,SHZ,ELT,ETA,NPLOT, 
-     &                        NPOIN2,NELEM,NPLAN,SURDET,SENS, 
-     &                        MESH%IFAPAR%I,NCHDIM,NCHARA,ADD,SIGMA)
-           ENDIF
-         ELSE
-           WRITE(LU,*) 'SCARACT: WRONG COMBINATION'
-           WRITE(LU,*) 'PERIO=',PERIO,' SIGMA=',SIGMA
-           CALL PLANTE(1)
-           STOP
-         ENDIF 
+            ELSE
+              CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+     &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
+     &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT, 
+     &                    NPOIN2,NELEM,NPLAN,SURDET,SENS, 
+     &                    MESH%IFAPAR%I,NCHDIM,NCHARA,ADD,SIGMA)
+            ENDIF
+          ELSE
+            WRITE(LU,*) 'SCARACT: WRONG COMBINATION'
+            WRITE(LU,*) 'PERIO=',PERIO,' SIGMA=',SIGMA
+            CALL PLANTE(1)
+            STOP
+          ENDIF 
+        ENDIF
 ! 
 !----------------------------------------------------------------------- 
 ! 
@@ -6629,48 +7450,56 @@
 ! 
             ELSEIF(IELM.EQ.41) THEN
 !
-              IF(PERIO.AND..NOT.SIGMA) THEN
-                IF(YA4D) THEN
-                  CALL SCHAR41_PER_4D(UCONV,VCONV,WCONV,FRCONV,DT,NRK,
-     &                                X,Y,ZSTAR,FREQ,IKLE,IFABOR,
-     &                                XCONV,YCONV,ZCONV,FCONV,
-     &                                DX,DY,DZ,DF,
-     &                                SHPBUF,SHZBUF,SHFBUF,
-     &                                ELTBUF,ETABUF,FREBUF, 
-     &                                NARRV,NPOIN2,NELEM,
-     &                                NPLAN,NF,SURDET,SENS, 
-     &                                MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
-                ELSE
-                  CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
-     &                             IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
-     &                             DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF, 
-     &                             NARRV,NPOIN2,NELEM,NPLAN,SURDET,SENS, 
-     &                             MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
-                ENDIF
-              ELSEIF(.NOT.PERIO) THEN
-                IF(SIGMA) THEN
-!                 OPTIMISED FOR SIGMA=.TRUE, OTHERWISE = SCHAR41
-                  CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
-     &                               Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
-     &                               DY,DZ,SHPBUF,SHZBUF,
-     &                               ELTBUF,ETABUF,NARRV, 
-     &                               NPOIN2,NELEM,NPLAN,SURDET,SENS, 
-     &                               MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
-                ELSE
-                  CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
-     &                         Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
-     &                         DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV, 
-     &                         NPOIN2,NELEM,NPLAN,SURDET,SENS, 
-     &                         MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA)
-                ENDIF
+              IF(STOCHA.EQ.1)THEN
+                CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+     &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
+     &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV, 
+     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS, 
+     &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA,
+     &                          VISC,STOCHA)
               ELSE
-                WRITE(LU,*) 'SCARACT: WRONG COMBINATION'
-                WRITE(LU,*) 'PERIO=',PERIO,' SIGMA=',SIGMA
-                CALL PLANTE(1)
-                STOP
-              ENDIF
+                IF(PERIO.AND..NOT.SIGMA) THEN
+                  IF(YA4D) THEN
+                    CALL SCHAR41_PER_4D(UCONV,VCONV,WCONV,FRCONV,DT,
+     &                                 NRK,X,Y,ZSTAR,FREQ,IKLE,IFABOR,
+     &                                 XCONV,YCONV,ZCONV,FCONV,
+     &                                 DX,DY,DZ,DF,SHPBUF,SHZBUF,SHFBUF,
+     &                                 ELTBUF,ETABUF,FREBUF,NARRV, 
+     &                                 NPOIN2,NELEM,NPLAN,NF,SURDET,
+     &                                 SENS,MESH%IFAPAR%I, 
+     &                                 NCHDIM,NARRV,.TRUE.)
+                  ELSE
+                    CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+     &                              IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
+     &                              DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,
+     &                              NARRV,NPOIN2,NELEM,NPLAN,SURDET,SENS 
+     &                              ,MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
+                  ENDIF
+                ELSEIF(.NOT.PERIO) THEN
+                  IF(SIGMA) THEN
+!                 OPTIMISED FOR SIGMA=.TRUE, OTHERWISE = SCHAR41
+                    CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,
+     &                                ZSTAR,Z,IKLE,IFABOR,XCONV,YCONV,
+     &                                ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
+     &                                ELTBUF,ETABUF,NARRV, 
+     &                                NPOIN2,NELEM,NPLAN,SURDET,SENS, 
+     &                                MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
+                  ELSE
+                    CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR, 
+     &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX, 
+     &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV, 
+     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS, 
+     &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA)
+                  ENDIF
+                ELSE
+                  WRITE(LU,*) 'SCARACT: WRONG COMBINATION'
+                  WRITE(LU,*) 'PERIO=',PERIO,' SIGMA=',SIGMA
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF
 !
-            ENDIF  
+              ENDIF  
+            END IF
 ! 
 !           INTERPOLATE THE -LOCATED- TRACEBACKS -> SOME OF RANGE 1:NARRV 
 !           APPLYING THE JUST VALID ELT, SHP, ETC. JUST SAVED FROM  
@@ -6798,10 +7627,10 @@
 11    FORMAT(1X,'STREAMLINE::SCARACT:: TYPE D''ELEMENT INCONNU : ',I6) 
 12    FORMAT(1X,'STREAMLINE::SCARACT:: UNKNOWN TYPE OF ELEMENT : ',I6) 
 ! 
-13    FORMAT(1X,'STREAMLINE::SCARACT::', 
-     &          ' (PARALLELE) REMONTEE INCOMPLETE POUR : ',I6) 
-14    FORMAT(1X,'STREAMLINE::SCARACT::', 
-     &          ' (PARALLEL) INCOMPLETE PATH LINE FOR : ',I6) 
+!13    FORMAT(1X,'STREAMLINE::SCARACT::', 
+!     &          ' (PARALLELE) REMONTEE INCOMPLETE POUR : ',I6) 
+!14    FORMAT(1X,'STREAMLINE::SCARACT::', 
+!     &          ' (PARALLEL) INCOMPLETE PATH LINE FOR : ',I6) 
 ! 
 15    FORMAT(1X,'STREAMLINE::SCARACT::', 
      &          ' MAUVAIS BLOC DES VARIABLES : ',2I6) 
@@ -6916,9 +7745,9 @@
 !    ============
 !
       DO IP = 1 , NP
-         UTILD(IP) = U(IKLE(ELT(IP),1),1,1) * SHP(1,IP)
-     &             + U(IKLE(ELT(IP),2),1,1) * SHP(2,IP)
-     &             + U(IKLE(ELT(IP),3),1,1) * SHP(3,IP)
+        UTILD(IP) = U(IKLE(ELT(IP),1),1,1) * SHP(1,IP)
+     &            + U(IKLE(ELT(IP),2),1,1) * SHP(2,IP)
+     &            + U(IKLE(ELT(IP),3),1,1) * SHP(3,IP)
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -6930,83 +7759,83 @@
 !
       DO IP = 1 , NP
 !
-!        BARYCENTRIC COORDINATES OF SUB-TRIANGLES AS A FUNCTION OF
-!        BARYCENTRIC COORDINATES OF THE ORIGINAL TRIANGLE
-!        (A NICE GEOMETRY PROBLEM...)
+!       BARYCENTRIC COORDINATES OF SUB-TRIANGLES AS A FUNCTION OF
+!       BARYCENTRIC COORDINATES OF THE ORIGINAL TRIANGLE
+!       (A NICE GEOMETRY PROBLEM...)
 !
-         SHP11=SHP(1,IP)-SHP(3,IP)
-         SHP12=SHP(2,IP)-SHP(3,IP)
-         SHP14=3.D0*SHP(3,IP)
-         SHP22=SHP(2,IP)-SHP(1,IP)
-         SHP23=SHP(3,IP)-SHP(1,IP)
-         SHP24=3.D0*SHP(1,IP)
-         SHP33=SHP(3,IP)-SHP(2,IP)
-         SHP31=SHP(1,IP)-SHP(2,IP)
-         SHP34=3.D0*SHP(2,IP)
+        SHP11=SHP(1,IP)-SHP(3,IP)
+        SHP12=SHP(2,IP)-SHP(3,IP)
+        SHP14=3.D0*SHP(3,IP)
+        SHP22=SHP(2,IP)-SHP(1,IP)
+        SHP23=SHP(3,IP)-SHP(1,IP)
+        SHP24=3.D0*SHP(1,IP)
+        SHP33=SHP(3,IP)-SHP(2,IP)
+        SHP31=SHP(1,IP)-SHP(2,IP)
+        SHP34=3.D0*SHP(2,IP)
 
 !
-!        FINDING IN WHICH SUB-TRIANGLE WE ARE
+!       FINDING IN WHICH SUB-TRIANGLE WE ARE
 !
-!        IF(     SHP11.GT.0.D0 .AND. SHP11.LT.1.D0 .AND.
-!    &           SHP12.GT.0.D0 .AND. SHP12.LT.1.D0 .AND.
-!    &           SHP14.GT.0.D0 .AND. SHP14.LT.1.D0 ) THEN
-!          UTILD(IP) = U(IKLE(ELT(IP),1),1,1) * SHP11
-!    &               + U(IKLE(ELT(IP),2),1,1) * SHP12
-!    &               + U(IKLE(ELT(IP),4),1,1) * SHP14
-!        ELSEIF( SHP22.GT.0.D0 .AND. SHP22.LT.1.D0 .AND.
-!    &           SHP23.GT.0.D0 .AND. SHP23.LT.1.D0 .AND.
-!    &           SHP24.GT.0.D0 .AND. SHP24.LT.1.D0 ) THEN
-!          UTILD(IP) = U(IKLE(ELT(IP),2),1,1) * SHP22
-!    &               + U(IKLE(ELT(IP),3),1,1) * SHP23
-!    &               + U(IKLE(ELT(IP),4),1,1) * SHP24
-!        ELSEIF( SHP33.GT.0.D0 .AND. SHP33.LT.1.D0 .AND.
-!    &           SHP31.GT.0.D0 .AND. SHP31.LT.1.D0 .AND.
-!    &           SHP34.GT.0.D0 .AND. SHP34.LT.1.D0 ) THEN
-!          UTILD(IP) = U(IKLE(ELT(IP),3),1,1) * SHP33
-!    &               + U(IKLE(ELT(IP),1),1,1) * SHP31
-!    &               + U(IKLE(ELT(IP),4),1,1) * SHP34
+!       IF(     SHP11.GT.0.D0 .AND. SHP11.LT.1.D0 .AND.
+!    &          SHP12.GT.0.D0 .AND. SHP12.LT.1.D0 .AND.
+!    &          SHP14.GT.0.D0 .AND. SHP14.LT.1.D0 ) THEN
+!         UTILD(IP) = U(IKLE(ELT(IP),1),1,1) * SHP11
+!    &              + U(IKLE(ELT(IP),2),1,1) * SHP12
+!    &              + U(IKLE(ELT(IP),4),1,1) * SHP14
+!       ELSEIF( SHP22.GT.0.D0 .AND. SHP22.LT.1.D0 .AND.
+!    &          SHP23.GT.0.D0 .AND. SHP23.LT.1.D0 .AND.
+!    &          SHP24.GT.0.D0 .AND. SHP24.LT.1.D0 ) THEN
+!         UTILD(IP) = U(IKLE(ELT(IP),2),1,1) * SHP22
+!    &              + U(IKLE(ELT(IP),3),1,1) * SHP23
+!    &              + U(IKLE(ELT(IP),4),1,1) * SHP24
+!       ELSEIF( SHP33.GT.0.D0 .AND. SHP33.LT.1.D0 .AND.
+!    &          SHP31.GT.0.D0 .AND. SHP31.LT.1.D0 .AND.
+!    &          SHP34.GT.0.D0 .AND. SHP34.LT.1.D0 ) THEN
+!         UTILD(IP) = U(IKLE(ELT(IP),3),1,1) * SHP33
+!    &              + U(IKLE(ELT(IP),1),1,1) * SHP31
+!    &              + U(IKLE(ELT(IP),4),1,1) * SHP34
 !
-!        OPTIMISED VERSION WITH TRUNCATION ERRORS
-!        SHP14, SHP24 AND SHP34 POSITIVITY ALREADY ENSURED
+!       OPTIMISED VERSION WITH TRUNCATION ERRORS
+!       SHP14, SHP24 AND SHP34 POSITIVITY ALREADY ENSURED
 !
-         IF(     SHP11.GT.    -2.D0*EPSILO .AND. 
-     &           SHP11.LT.1.D0+4.D0*EPSILO .AND.
-     &           SHP12.GT.    -2.D0*EPSILO .AND. 
-     &           SHP12.LT.1.D0+4.D0*EPSILO .AND.
-     &           SHP14.LT.1.D0+4.D0*EPSILO ) THEN
-           UTILD(IP) = U(IKLE(ELT(IP),1),1,1) * SHP11
-     &               + U(IKLE(ELT(IP),2),1,1) * SHP12
-     &               + U(IKLE(ELT(IP),4),1,1) * SHP14
-         ELSEIF( SHP22.GT.    -2.D0*EPSILO .AND. 
-     &           SHP22.LT.1.D0+4.D0*EPSILO .AND.
-     &           SHP23.GT.    -2.D0*EPSILO .AND. 
-     &           SHP23.LT.1.D0+4.D0*EPSILO .AND.
-     &           SHP24.LT.1.D0+4.D0*EPSILO ) THEN
-           UTILD(IP) = U(IKLE(ELT(IP),2),1,1) * SHP22
-     &               + U(IKLE(ELT(IP),3),1,1) * SHP23
-     &               + U(IKLE(ELT(IP),4),1,1) * SHP24
-         ELSEIF( SHP33.GT.    -2.D0*EPSILO .AND. 
-     &           SHP33.LT.1.D0+4.D0*EPSILO .AND.
-     &           SHP31.GT.    -2.D0*EPSILO .AND. 
-     &           SHP31.LT.1.D0+4.D0*EPSILO .AND.
-     &           SHP34.LT.1.D0+4.D0*EPSILO ) THEN
-           UTILD(IP) = U(IKLE(ELT(IP),3),1,1) * SHP33
-     &               + U(IKLE(ELT(IP),1),1,1) * SHP31
-     &               + U(IKLE(ELT(IP),4),1,1) * SHP34
+        IF(     SHP11.GT.    -2.D0*EPSILO .AND. 
+     &          SHP11.LT.1.D0+4.D0*EPSILO .AND.
+     &          SHP12.GT.    -2.D0*EPSILO .AND. 
+     &          SHP12.LT.1.D0+4.D0*EPSILO .AND.
+     &          SHP14.LT.1.D0+4.D0*EPSILO ) THEN
+          UTILD(IP) = U(IKLE(ELT(IP),1),1,1) * SHP11
+     &              + U(IKLE(ELT(IP),2),1,1) * SHP12
+     &              + U(IKLE(ELT(IP),4),1,1) * SHP14
+        ELSEIF( SHP22.GT.    -2.D0*EPSILO .AND. 
+     &          SHP22.LT.1.D0+4.D0*EPSILO .AND.
+     &          SHP23.GT.    -2.D0*EPSILO .AND. 
+     &          SHP23.LT.1.D0+4.D0*EPSILO .AND.
+     &          SHP24.LT.1.D0+4.D0*EPSILO ) THEN
+          UTILD(IP) = U(IKLE(ELT(IP),2),1,1) * SHP22
+     &              + U(IKLE(ELT(IP),3),1,1) * SHP23
+     &              + U(IKLE(ELT(IP),4),1,1) * SHP24
+        ELSEIF( SHP33.GT.    -2.D0*EPSILO .AND. 
+     &          SHP33.LT.1.D0+4.D0*EPSILO .AND.
+     &          SHP31.GT.    -2.D0*EPSILO .AND. 
+     &          SHP31.LT.1.D0+4.D0*EPSILO .AND.
+     &          SHP34.LT.1.D0+4.D0*EPSILO ) THEN
+          UTILD(IP) = U(IKLE(ELT(IP),3),1,1) * SHP33
+     &              + U(IKLE(ELT(IP),1),1,1) * SHP31
+     &              + U(IKLE(ELT(IP),4),1,1) * SHP34
 !
-!        THE FOLLOWING CASE MAY HAPPEN IN PARALLEL
-!        BECAUSE EVEN LOST CHARACTERISTICS ARE INTERPOLATED
-!        AT GENERATION 0
+!       THE FOLLOWING CASE MAY HAPPEN IN PARALLEL
+!       BECAUSE EVEN LOST CHARACTERISTICS ARE INTERPOLATED
+!       AT GENERATION 0
 !
-         ELSEIF(NCSIZE.EQ.0) THEN
-           WRITE(LU,*) 'INTERP: POINT ',IP,' NOT IN ELEMENT ',ELT(IP)
-           WRITE(LU,*) 'SHP(1,IP)=',SHP(1,IP)
-           WRITE(LU,*) 'SHP(2,IP)=',SHP(2,IP)
-           WRITE(LU,*) 'SHP(3,IP)=',SHP(3,IP)
-           WRITE(LU,*) 'EPSILO=',EPSILO,' IPID=',IPID
-           CALL PLANTE(1)
-           STOP
-         ENDIF
+        ELSEIF(NCSIZE.EQ.0) THEN
+          WRITE(LU,*) 'INTERP: POINT ',IP,' NOT IN ELEMENT ',ELT(IP)
+          WRITE(LU,*) 'SHP(1,IP)=',SHP(1,IP)
+          WRITE(LU,*) 'SHP(2,IP)=',SHP(2,IP)
+          WRITE(LU,*) 'SHP(3,IP)=',SHP(3,IP)
+          WRITE(LU,*) 'EPSILO=',EPSILO,' IPID=',IPID
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -7017,15 +7846,15 @@
 !    ============
 !
       DO IP = 1 , NP
-         UTILD(IP) = U(IKLE(ELT(IP),1),1,1) *
-     &               (2.D0*SHP(1,IP)-1.D0)* SHP(1,IP)
-     &             + U(IKLE(ELT(IP),2),1,1) *
-     &               (2.D0*SHP(2,IP)-1.D0)* SHP(2,IP)
-     &             + U(IKLE(ELT(IP),3),1,1) *
-     &               (2.D0*SHP(3,IP)-1.D0)* SHP(3,IP)
-     &             + U(IKLE(ELT(IP),4),1,1) * 4.D0 * SHP(1,IP)*SHP(2,IP)
-     &             + U(IKLE(ELT(IP),5),1,1) * 4.D0 * SHP(2,IP)*SHP(3,IP)
-     &             + U(IKLE(ELT(IP),6),1,1) * 4.D0 * SHP(3,IP)*SHP(1,IP)
+        UTILD(IP) = U(IKLE(ELT(IP),1),1,1) *
+     &              (2.D0*SHP(1,IP)-1.D0)* SHP(1,IP)
+     &            + U(IKLE(ELT(IP),2),1,1) *
+     &              (2.D0*SHP(2,IP)-1.D0)* SHP(2,IP)
+     &            + U(IKLE(ELT(IP),3),1,1) *
+     &              (2.D0*SHP(3,IP)-1.D0)* SHP(3,IP)
+     &            + U(IKLE(ELT(IP),4),1,1) * 4.D0 * SHP(1,IP)*SHP(2,IP)
+     &            + U(IKLE(ELT(IP),5),1,1) * 4.D0 * SHP(2,IP)*SHP(3,IP)
+     &            + U(IKLE(ELT(IP),6),1,1) * 4.D0 * SHP(3,IP)*SHP(1,IP)
       ENDDO
 !
 !------------------------------------------------------------------------
@@ -7771,9 +8600,15 @@
               STOP
             ENDIF         
 !           ADDING THE DISPLACEMENT OF THE KNOWN PARTICLE
-            DX(NPLOT+1)=RECVCHAR(I)%DX
-            DY(NPLOT+1)=RECVCHAR(I)%DY
-            DZ(NPLOT+1)=RECVCHAR(I)%DZ
+            IF(PRESENT(DX)) THEN
+              DX(NPLOT+1)=RECVCHAR(I)%DX
+            ENDIF
+            IF(PRESENT(DY)) THEN
+              DY(NPLOT+1)=RECVCHAR(I)%DY
+            ENDIF
+            IF(PRESENT(DZ)) THEN
+              DZ(NPLOT+1)=RECVCHAR(I)%DZ
+            ENDIF
 !           ADDING A PARTICLE WITH ALREADY KNOWN POSITION        
             CALL ADD_PARTICLE(XVOID,YVOID,ZVOID,
      &                        RECVCHAR(I)%IOR,NPLOT,NPLOT_MAX,
@@ -7793,15 +8628,15 @@
 ! 
 !----------------------------------------------------------------------- 
 ! 
-15    FORMAT(1X,'STREAMLINE::SEND_PARTICLES::',/,1X, 
-     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
-16    FORMAT(1X,'STREAMLINE::SEND_PARTICLES::',/,1X, 
-     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
-! 
-17    FORMAT(1X,'STREAMLINE::SEND_PARTICLES',/,1X,
-     &          'TYPE D''OBJET INCONNU : ',2I6) 
-18    FORMAT(1X,'STREAMLINE::SEND_PARTICLES',/,1X,
-     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
+!15    FORMAT(1X,'STREAMLINE::SEND_PARTICLES::',/,1X, 
+!     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
+!16    FORMAT(1X,'STREAMLINE::SEND_PARTICLES::',/,1X, 
+!     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
+!! 
+!17    FORMAT(1X,'STREAMLINE::SEND_PARTICLES',/,1X,
+!     &          'TYPE D''OBJET INCONNU : ',2I6) 
+!18    FORMAT(1X,'STREAMLINE::SEND_PARTICLES',/,1X,
+!     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
 !
 !----------------------------------------------------------------------- 
 ! 
@@ -7825,6 +8660,12 @@
 !+        14/02/2013
 !+        V6P3
 !+   Valentine day!
+!
+!history  C. GOEURY & J-M HERVOUET (EDF LAB, LNHE)
+!+        27/01/2014
+!+        V7P0
+!+   Z now allowed to be higher than the free surface.
+!+   Point then considered to be on the free surface.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELT            |-->| ELEMENT OF THE FLOAT (IF 0, THE POINT WILL BE
@@ -8066,10 +8907,15 @@
           IF(ETAFLO(NFLOT).EQ.0) THEN
             IF(LNG.EQ.1) WRITE(LU,37) TAG
             IF(LNG.EQ.2) WRITE(LU,38) TAG
-37          FORMAT('LARGAGE DU FLOTTEUR',I6,' AU DESSUS DE LA SURFACE')
-38          FORMAT('DROP POINT OF FLOAT',I6,' ABOVE FREE SURFACE')
-            CALL PLANTE(1)
-            STOP
+37          FORMAT('LARGAGE DU FLOTTEUR',I6,
+     &      ' AU DESSUS DE LA SURFACE',/,
+     &      'IL EST REMIS A LA SURFACE.')
+38          FORMAT('DROP POINT OF FLOAT',I6,
+     &      ' ABOVE FREE SURFACE',/,
+     &      'IT IS PUT BACK ON THE FREE SURFACE.')
+            ETAFLO(NFLOT) = NPLAN-1
+            SHZFLO(NFLOT) = 1.D0
+            ZFLOT(NFLOT)  = ZS
           ENDIF
         ENDIF
 !
@@ -8401,7 +9247,7 @@
           DO IDIR=1,NDIR
             DO IWIN=1,NWIN+1
               HEAPALG(NCHARA)%PSI((IDIR-1)*(NWIN+1)+IWIN)=
-     *              PSI(IPLOT,IDIR,IWIN)
+     &              PSI(IPLOT,IDIR,IWIN)
             END DO
           END DO
 !
@@ -8480,7 +9326,7 @@
             DO IDIR=1,NDIR
               DO IWIN=1,NWIN+1
                 PSI(NPLOT+I,IDIR,IWIN)=
-     *              RECVALG(I)%PSI((IDIR-1)*(NWIN+1)+IWIN)
+     &              RECVALG(I)%PSI((IDIR-1)*(NWIN+1)+IWIN)
               END DO
             END DO
           ENDDO
@@ -8490,15 +9336,15 @@
 ! 
 !----------------------------------------------------------------------- 
 ! 
-15    FORMAT(1X,'STREAMLINE::SEND_INFO_ALG::',/,1X, 
-     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
-16    FORMAT(1X,'STREAMLINE::SEND_INFO_ALG::',/,1X, 
-     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
-! 
-17    FORMAT(1X,'STREAMLINE::INFO_ALG',/,1X,
-     &          'TYPE D''OBJET INCONNU : ',2I6) 
-18    FORMAT(1X,'STREAMLINE::INFO_ALG',/,1X,
-     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
+!15    FORMAT(1X,'STREAMLINE::SEND_INFO_ALG::',/,1X, 
+!     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
+!16    FORMAT(1X,'STREAMLINE::SEND_INFO_ALG::',/,1X, 
+!     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
+!! 
+!17    FORMAT(1X,'STREAMLINE::INFO_ALG',/,1X,
+!     &          'TYPE D''OBJET INCONNU : ',2I6) 
+!18    FORMAT(1X,'STREAMLINE::INFO_ALG',/,1X,
+!     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
 !
 !----------------------------------------------------------------------- 
 ! 
@@ -8846,14 +9692,17 @@
      &                        RECVCHAR(I)%INE,RECVCHAR(I)%KNE)    
 
             IF(NFLOT_OIL.EQ.1)THEN
-               NPLOT = NPLOT+1
-               PARTICULES(NPLOT)%XOIL = X(1)
-               PARTICULES(NPLOT)%YOIL = Y(1)
-               PARTICULES(NPLOT)%ID = TAG(1)
-               PARTICULES(NPLOT)%SHPOIL(1) = SHP(1,1)
-               PARTICULES(NPLOT)%SHPOIL(2) = SHP(2,1)
-               PARTICULES(NPLOT)%SHPOIL(3) = SHP(3,1)
-               PARTICULES(NPLOT)%ELTOIL = ELT(1)
+              NPLOT = NPLOT+1
+              PARTICULES(NPLOT)%XOIL = X(1)
+              PARTICULES(NPLOT)%YOIL = Y(1)
+              PARTICULES(NPLOT)%ZOIL = Z(1)
+              PARTICULES(NPLOT)%ID = TAG(1)
+              PARTICULES(NPLOT)%SHPOIL(1) = SHP(1,1)
+              PARTICULES(NPLOT)%SHPOIL(2) = SHP(2,1)
+              PARTICULES(NPLOT)%SHPOIL(3) = SHP(3,1)
+              PARTICULES(NPLOT)%SHZOIL = SHZ(1)
+              PARTICULES(NPLOT)%ELTOIL = ELT(1)
+              PARTICULES(NPLOT)%ETAOIL = ETA(1)
             ENDIF
 !================================================================
 !                         OILSPILL
@@ -8870,15 +9719,15 @@
 ! 
 !----------------------------------------------------------------------- 
 ! 
-15    FORMAT(1X,'STREAMLINE::OIL_SEND_PARTICLES::',/,1X, 
-     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
-16    FORMAT(1X,'STREAMLINE::OIL_SEND_PARTICLES::',/,1X, 
-     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
-! 
-17    FORMAT(1X,'STREAMLINE::SEND_PARTICLES',/,1X,
-     &          'TYPE D''OBJET INCONNU : ',2I6) 
-18    FORMAT(1X,'STREAMLINE::OIL_SEND_PARTICLES',/,1X,
-     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
+!15    FORMAT(1X,'STREAMLINE::OIL_SEND_PARTICLES::',/,1X, 
+!     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
+!16    FORMAT(1X,'STREAMLINE::OIL_SEND_PARTICLES::',/,1X, 
+!     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
+!! 
+!17    FORMAT(1X,'STREAMLINE::SEND_PARTICLES',/,1X,
+!     &          'TYPE D''OBJET INCONNU : ',2I6) 
+!18    FORMAT(1X,'STREAMLINE::OIL_SEND_PARTICLES',/,1X,
+!     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
 !
 !----------------------------------------------------------------------- 
 ! 
@@ -8975,7 +9824,7 @@
 !     DATA ARE SENT TO SUB-DOMAINS WHERE THE PARTICLES HAVE GONE.
 !
       DO IPLOT=1,NPLOT
-         IF(ISUB(IPLOT).NE.IPID) THEN
+        IF(ISUB(IPLOT).NE.IPID) THEN
           NCHARA=NCHARA+1 
           IF(NCHARA.GT.NCHDIM) THEN  
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM 
@@ -9109,15 +9958,15 @@
 ! 
 !----------------------------------------------------------------------- 
 ! 
-15    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X, 
-     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
-16    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X, 
-     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
+!15    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X, 
+!     &          'MAUVAIS BLOC DES VARIABLES : ',2I6) 
+!16    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X, 
+!     &          'WRONG BLOCK OF VARIABLES : ',2I6) 
 ! 
-17    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
-     &          'TYPE D''OBJET INCONNU : ',2I6) 
-18    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
-     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
+!17    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
+!     &          'TYPE D''OBJET INCONNU : ',2I6) 
+!18    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
+!     &          'UNKNOWN TYPE OF OBJECT : ',2I6) 
 !
 !----------------------------------------------------------------------- 
 ! 
@@ -9182,68 +10031,107 @@
 !
       IF(NFLOT.GT.0) THEN
 !
-         DO IFLOT=1,NFLOT
-            IF(PARTICULES(IFLOT)%ID.EQ.TAG) THEN
-               NFLOT=NFLOT-1
+        DO IFLOT=1,NFLOT
+          IF(PARTICULES(IFLOT)%ID.EQ.TAG) THEN
+            NFLOT=NFLOT-1
 !     IF THE PARTICLE TO REMOVE WAS THE LAST IN THE LIST
 !     IT IS USELESS TO UPDATE DATA
-               IF(NFLOT.GT.0.AND.IFLOT.NE.NFLOT+1) THEN
+            IF(NFLOT.GT.0.AND.IFLOT.NE.NFLOT+1) THEN
 !     UPDATING THE DATA
-                  IF(IELM.EQ.10) THEN
-                     DO I=IFLOT,NFLOT
-                       PARTICULES(I)%XOIL=PARTICULES(I+1)%XOIL
-                       PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
-                       PARTICULES(I)%ID=PARTICULES(I+1)%ID
-                       PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
-                       PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)
-                       PARTICULES(I)%SHPOIL(2)=PARTICULES(I+1)%SHPOIL(2)
-                       PARTICULES(I)%SHPOIL(3)=PARTICULES(I+1)%SHPOIL(3)
+              IF(IELM.EQ.10) THEN
+                DO I=IFLOT,NFLOT
+                  PARTICULES(I)%XOIL=PARTICULES(I+1)%XOIL
+                  PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
+                  PARTICULES(I)%ID=PARTICULES(I+1)%ID
+                  PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
+                  PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)
+                  PARTICULES(I)%SHPOIL(2)=PARTICULES(I+1)%SHPOIL(2)
+                  PARTICULES(I)%SHPOIL(3)=PARTICULES(I+1)%SHPOIL(3)
 !========================================================================
 !    ON SUPPRIME LES INFOS SUPPLEMENTAIRES PORTEES PAR LES PARTICULES
 !========================================================================
-                       PARTICULES(I)%STATE=PARTICULES(I+1)%STATE
-                       PARTICULES(I)%TPSECH=PARTICULES(I+1)%TPSECH
-                       PARTICULES(I)%SURFACE=PARTICULES(I+1)%SURFACE
-                       PARTICULES(I)%MASS0=PARTICULES(I+1)%MASS0
-                       PARTICULES(I)%MASS=PARTICULES(I+1)%MASS
-                       PARTICULES(I)%MASS_EVAP=PARTICULES(I+1)%MASS_EVAP
-                       PARTICULES(I)%MASS_DISS=PARTICULES(I+1)%MASS_DISS
-                       DO K=1,NB_HAP
-                          PARTICULES(I)%HAP(K)%MASS=
-     &                         PARTICULES(I+1)%HAP(K)%MASS
-                          PARTICULES(I)%HAP(K)%TB=
-     &                         PARTICULES(I+1)%HAP(K)%TB
-                          PARTICULES(I)%HAP(K)%SOL=
-     &                         PARTICULES(I+1)%HAP(K)%SOl
-                       END DO
-                       DO K=1,NB_COMPO
-                          PARTICULES(I)%COMPO(K)%MASS=
-     &                         PARTICULES(I+1)%COMPO(K)%MASS
-                          PARTICULES(I)%COMPO(K)%TB=
-     &                         PARTICULES(I+1)%COMPO(K)%TB
-                          PARTICULES(I)%COMPO(K)%SOL=
-     &                         PARTICULES(I+1)%COMPO(K)%SOl
-                       END DO
+                  PARTICULES(I)%STATE=PARTICULES(I+1)%STATE
+                  PARTICULES(I)%TPSECH=PARTICULES(I+1)%TPSECH
+                  PARTICULES(I)%SURFACE=PARTICULES(I+1)%SURFACE
+                  PARTICULES(I)%MASS0=PARTICULES(I+1)%MASS0
+                  PARTICULES(I)%MASS=PARTICULES(I+1)%MASS
+                  PARTICULES(I)%MASS_EVAP=PARTICULES(I+1)%MASS_EVAP
+                  PARTICULES(I)%MASS_DISS=PARTICULES(I+1)%MASS_DISS
+                  DO K=1,NB_HAP
+                    PARTICULES(I)%HAP(K)%MASS=
+     &                   PARTICULES(I+1)%HAP(K)%MASS
+                    PARTICULES(I)%HAP(K)%TB=
+     &                   PARTICULES(I+1)%HAP(K)%TB
+                    PARTICULES(I)%HAP(K)%SOL=
+     &                   PARTICULES(I+1)%HAP(K)%SOL
+                  END DO
+                  DO K=1,NB_COMPO
+                    PARTICULES(I)%COMPO(K)%MASS=
+     &                   PARTICULES(I+1)%COMPO(K)%MASS
+                    PARTICULES(I)%COMPO(K)%TB=
+     &                   PARTICULES(I+1)%COMPO(K)%TB
+                    PARTICULES(I)%COMPO(K)%SOL=
+     &                   PARTICULES(I+1)%COMPO(K)%SOL
+                  END DO
 !========================================================================
 !    ON SUPPRIME LES INFOS SUPPLEMENTAIRES PORTEES PAR LES PARTICULES
 !========================================================================
-                     ENDDO
-                  ELSE
-                     WRITE(LU,*) 'DEL_PARTICLE'
-                     IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                     IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
-                     CALL PLANTE(1)
-                     STOP
-                  ENDIF
-                  IF(PRESENT(ISUB)) THEN
-                     DO I=IFLOT,NFLOT
-                        ISUB(I)=ISUB(I+1)         
-                     ENDDO
-                  ENDIF
-               ENDIF
-               EXIT
+                ENDDO
+              ELSEIF(IELM.EQ.40) THEN
+                DO I=IFLOT,NFLOT
+                  PARTICULES(I)%XOIL=PARTICULES(I+1)%XOIL
+                  PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
+                  PARTICULES(I)%ZOIL=PARTICULES(I+1)%ZOIL
+                  PARTICULES(I)%ID=PARTICULES(I+1)%ID
+                  PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
+                  PARTICULES(I)%ETAOIL=PARTICULES(I+1)%ETAOIL
+                  PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)
+                  PARTICULES(I)%SHPOIL(2)=PARTICULES(I+1)%SHPOIL(2)
+                  PARTICULES(I)%SHPOIL(3)=PARTICULES(I+1)%SHPOIL(3)
+                  PARTICULES(I)%SHZOIL=PARTICULES(I+1)%SHZOIL
+!========================================================================
+!    ON SUPPRIME LES INFOS SUPPLEMENTAIRES PORTEES PAR LES PARTICULES
+!========================================================================
+                  PARTICULES(I)%STATE=PARTICULES(I+1)%STATE
+                  PARTICULES(I)%TPSECH=PARTICULES(I+1)%TPSECH
+                  PARTICULES(I)%SURFACE=PARTICULES(I+1)%SURFACE
+                  PARTICULES(I)%MASS0=PARTICULES(I+1)%MASS0
+                  PARTICULES(I)%MASS=PARTICULES(I+1)%MASS
+                  PARTICULES(I)%MASS_EVAP=PARTICULES(I+1)%MASS_EVAP
+                  PARTICULES(I)%MASS_DISS=PARTICULES(I+1)%MASS_DISS
+                  DO K=1,NB_HAP
+                    PARTICULES(I)%HAP(K)%MASS=
+     &                   PARTICULES(I+1)%HAP(K)%MASS
+                    PARTICULES(I)%HAP(K)%TB=
+     &                   PARTICULES(I+1)%HAP(K)%TB
+                    PARTICULES(I)%HAP(K)%SOL=
+     &                   PARTICULES(I+1)%HAP(K)%SOL
+                  END DO
+                  DO K=1,NB_COMPO
+                    PARTICULES(I)%COMPO(K)%MASS=
+     &                   PARTICULES(I+1)%COMPO(K)%MASS
+                    PARTICULES(I)%COMPO(K)%TB=
+     &                   PARTICULES(I+1)%COMPO(K)%TB
+                    PARTICULES(I)%COMPO(K)%SOL=
+     &                   PARTICULES(I+1)%COMPO(K)%SOL
+                  END DO
+                ENDDO
+              ELSE
+                WRITE(LU,*) 'DEL_PARTICLE'
+                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
+                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+              IF(PRESENT(ISUB)) THEN
+                DO I=IFLOT,NFLOT
+                  ISUB(I)=ISUB(I+1)         
+                ENDDO
+              ENDIF
             ENDIF
-         ENDDO
+            EXIT
+          ENDIF
+        ENDDO
 !
       ENDIF
 !
@@ -9251,12 +10139,11 @@
 !
       RETURN
       END SUBROUTINE OIL_DEL_PARTICLE 
-           
 !================================================================
 !                         OILSPILL
 !================================================================
-
 !
 !-----------------------------------------------------------------------
 !   
       END MODULE STREAMLINE
+

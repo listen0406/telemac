@@ -2,15 +2,16 @@
                      SUBROUTINE FLUSED
 !                    *****************
 !
-     & (ATABOF , BTABOF , ATABOS , BTABOS ,
-     &  LITABF , LITABS , TA     , WC     ,
-     &  X      , Y      , Z      , HN     ,
-     &  GRADZFX, GRADZFY, GRADZSX, GRADZSY,
-     &  TOB    , PDEPOT , FLUER  , TOCD   ,
-     &  NPOIN3 , NPOIN2 , NPLAN  , KLOG   , SEDCO)
+     &(ATABOF , BTABOF , ATABOS , BTABOS ,
+     & LITABF , LITABS , TA     , WC     ,
+     & X      , Y      , Z      , HN     ,
+     & GRADZFX, GRADZFY, GRADZSX, GRADZSY,
+     & TOB    , FLUDPT , FLUER  , TOCD   ,
+     & NPOIN3 , NPOIN2 , NPLAN  , KLOG   , 
+     & HMIN, SEDCO, SETDEP)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P0                                   03/06/2014
 !***********************************************************************
 !
 !brief    WRITES THE FLUXES AT THE BOTTOM AND FREE SURFACE
@@ -41,16 +42,29 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C. VILLARET (HR-WALLINGFORD) & J-M HERVOUET (EDF LAB, LNHE)
+!+        20/01/2014
+!+        V7P0
+!+   Erosion and deposition fluxes cancelled on tidal flats.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        03/06/2014
+!+        V7P0
+!+   Crushed planes treated with IPBOT.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
 !| ATABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
 !| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
 !| BTABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
+!| EXPSETDEP      |-->| EXPLICIT DEPOSITION SCHEME 
+!| FLUDPT         |-->| IMPLICIT DEPOSITION FLUX
 !| FLUER          |<->| EROSION  FLUX FOR EACH 2D POINT
 !| GRADZFX        |-->| NOT USED
 !| GRADZFY        |-->| NOT USED
 !| GRADZSX        |-->| NOT USED
 !| GRADZSY        |-->| NOT USED
+!| HMIN           |-->| MINIMUM WATER DEPTH TO PREVENT EROSION ON TIDAL FLATS
 !| HN             |-->| WATER DEPTH AT TIME N
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
 !| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM 
@@ -60,6 +74,7 @@
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| PDEPOT         |<->| PROBABILITY OF DEPOSIT FOR EACH 2D POINT
 !| SEDCO          |-->| LOGICAL FOR COHESIVE SEDIMENT
+!| SETDEP         |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
 !| TA             |-->| CONCENTRATION OF SEDIMENTS
 !| TOB            |<->| BOTTOM FRICTION
 !| TOCD           |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION 
@@ -70,13 +85,14 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,SIGMAG,OPTBAN
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN3, NPOIN2, NPLAN, KLOG
+      INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NPLAN,KLOG,SETDEP
       LOGICAL, INTENT(IN) :: SEDCO
 !
 !     BOTTOM
@@ -106,19 +122,20 @@
 !     OTHER ARRAYS
 !
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN3), Y(NPOIN3), Z(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3), WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: GRADZFX(NPOIN2), GRADZFY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: GRADZSX(NPOIN2), GRADZSY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TOB(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: PDEPOT(NPOIN2), FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPT(NPOIN2), FLUER(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(IN) :: TOCD
+      DOUBLE PRECISION, INTENT(IN) :: HMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I
-!     DOUBLE PRECISION NZ
+      INTEGER I,I3D
 !
       INTRINSIC MAX
 !
@@ -128,52 +145,99 @@
 !
       IF(SEDCO) THEN
 !
-!       COHESIVE SEDIMENT
+!       COHESIVE SEDIMENT (Here FLUDPT >0)
 !
-        DO I=1,NPOIN2
-          IF(LITABF(I).EQ.KLOG) THEN
-            PDEPOT(I)=MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
-          ELSE
-            PDEPOT(I)=0.D0
-          ENDIF
-        ENDDO
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+              I3D=I+IPBOT%I(I)*NPOIN2
+              FLUDPT(I)= WC(I3D)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT(I)= 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPT(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+          ENDDO
+        ENDIF
 !
       ELSE
 !
-!       NON COHESIVE SEDIMENT : PDEPOT = 1.
+!       NON COHESIVE SEDIMENT
 !
-        CALL OV('X=C     ',PDEPOT,PDEPOT,PDEPOT,1.D0,NPOIN2)
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+              FLUDPT(I)= WC(I+IPBOT%I(I)*NPOIN2)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT(I)= 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPT(I)= WC(I)
+          ENDDO
+        ENDIF
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!     COMMON COMPUTATION OF THE TRACER FLUX ON THE BOTTOM
+!     COMPUTATION OF THE TRACER FLUX ON THE BOTTOM
 !
-      DO I=1,NPOIN2
+      IF(SETDEP.EQ.1) THEN
 !
-!       ALREADY DONE IN LIMI3D (AND ALL BOTTOM POINTS ARE KLOG IF NOT
-!                               MODIFIED BY USER IN BORD3D)
-!       ATABOF(I)=0.D0
-!       BTABOF(I)=0.D0
+!       USING HMIN TO CLIP EROSION (DIFFERENT FROM USING IPBOT)
+        DO I=1,NPOIN2
+          IF(HN(I).LE.HMIN) THEN
+            FLUER(I)= 0.D0
+          ENDIF            
+        ENDDO
 !
-        IF(LITABF(I).EQ.KLOG) THEN
+        DO I=1,NPOIN2
+          IF(LITABF(I).EQ.KLOG) THEN
+!           TOM : erosion and deposition are treated with advection  
+            ATABOF(I) = 0.D0
+            BTABOF(I) = 0.D0     
+          ENDIF    
+        ENDDO
 !
-!         COMPONENT ALONG Z OF THE OUTGOING NORMAL VECTOR
+      ELSEIF(SIGMAG.OR.OPTBAN.EQ.1) THEN
 !
-!         NZ = 1.D0+GRADZFX(I)**2+GRADZFY(I)**2
-!         NZ = -1.D0/SQRT(NZ)
-!         WC
-!         ATABOF(I) = - WC(I) * PDEPOT(I) * NZ
-!         BTABOF(I) = - FLUER(I) * NZ
-!         JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1. 
-!              HENCE WRONG FORMULA BELOW IS ACTUALLY CORRECT
-          ATABOF(I) = WC(I) * PDEPOT(I)  
-          BTABOF(I) = FLUER(I)  
+        DO I=1,NPOIN2
+          ATABOF(I)=0.D0
+          BTABOF(I)=0.D0
+          IF(LITABF(I).EQ.KLOG) THEN
+!           NO EROSION AND DEPOSITION ON TIDAL FLATS
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+              ATABOF(I) = - FLUDPT(I)  
+              BTABOF(I) = FLUER(I) 
+            ENDIF
+          ENDIF
+        ENDDO
 !
-        ENDIF
+      ELSE
 !
-      ENDDO
+        DO I=1,NPOIN2
+          IF(LITABF(I).EQ.KLOG) THEN
+!           NZ = 1.D0+GRADZFX(I)**2+GRADZFY(I)**2
+!           NZ = -1.D0/SQRT(NZ)
+!           WC
+!           ATABOF(I) = - WC(I) * PDEPOT(I) * NZ
+!           BTABOF(I) = - FLUER(I) * NZ
+!           JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1. 
+!                HENCE WRONG FORMULA BELOW IS ACTUALLY CORRECT
+            ATABOF(I) = - FLUDPT(I) 
+            BTABOF(I) = FLUER(I)         
+          ENDIF    
+        ENDDO
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -192,3 +256,4 @@
 !
       RETURN
       END
+

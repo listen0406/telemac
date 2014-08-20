@@ -3,7 +3,7 @@
 !                    ******************
 !
      &(PART,LOOPCOUNT,GRAFCOUNT,LISTCOUNT,TELNIT,
-     & U_TEL,V_TEL,H_TEL,HN_TEL,ZF_SIS,UETCAR,CF_TEL,KS_TEL,
+     & U_TEL,V_TEL,H_TEL,HN_TEL,ZF_TEL,UETCAR,CF_TEL,KS_TEL,
      & CONSTFLOW,NSIS_CFD,SISYPHE_CFD,CODE,PERICOU,
      & U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
      & FLBOR_TEL,SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
@@ -89,6 +89,23 @@
 !+        V7P0
 !+   KNOGL removed from call to flusec_sisyphe.
 !
+!history  J-M HERVOUET (EDF R&D, LNHE) 
+!+        28/04/2014 
+!+        V7P0
+!+   Use of KP1BOR removed, replaced by IKLBOR.
+!+   TPREC replaced by (TPREC-AT0) in formulas giving NUMEN0.
+!+   OPTSUP replaced by OPTADV in the call to suspension_main
+!+   (see keyword SCHME OPTION FOR ADVECTION)
+!
+!history  J-M HERVOUET (EDF R&D, LNHE) 
+!+        02/05/2014 
+!+        V7P0
+!+   ZF_SIS renamed ZF_TEL (it is ZF in the memory of Telemac-2D or 3D
+!+   so clearer like this isn't it?
+!+   When a new ZF is received from Telemac, ELAY updated consequently,
+!+   this was a long time overlooked bug, that can be seen when coupling
+!+   with Telemac-3D with non-erodable beds.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -124,7 +141,7 @@
 !| V_TEL          |-->| V VELOCITY FROM TELEMAC
 !| ZCONV          |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
-!| ZF_SIS         |<->| BOTTOM ELEVATION SENT TO TELEMAC
+!| ZF_TEL         |<->| BOTTOM ELEVATION OF THE CALLING TELEMAC 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
@@ -142,7 +159,7 @@
       INTEGER,           INTENT(IN)    :: LISTCOUNT,TELNIT,PERICOU
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U_TEL,V_TEL,H_TEL,HN_TEL
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_SIS,UETCAR,KS_TEL
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL,UETCAR,KS_TEL
       INTEGER,           INTENT(INOUT) :: NSIS_CFD
       LOGICAL,           INTENT(INOUT) :: CONSTFLOW,SISYPHE_CFD
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U3D,V3D,VISC_TEL
@@ -164,7 +181,7 @@
       INTEGER, PARAMETER :: NHIST = 0
       INTEGER, PARAMETER :: NSOR = 100
       INTEGER            :: VALNIT,NLISS
-      INTEGER            :: I,J,K,MN,MT,ISOUS,NIDT,NIT,IMA,IMI
+      INTEGER            :: I,J,K,MN,MT,ISOUS,NIDT,NIT,IMA,IMI,IELEB,KP1
       INTEGER            :: IMIN,IMAX,NCALCU,NUMEN,NUMENX,NUMDEB
       INTEGER            :: ALIRE(MAXVAR),ALIRV(MAXVAR),ALIRH(MAXVAR)
       INTEGER            :: ALIR0(MAXVAR)
@@ -188,7 +205,7 @@
       SAVE NIDT, NCALCU, NUMEN, NIT, VALNIT !
       SAVE AT0                 ! TIME
 !     NUMEN0 : 1ST RECORD TO READ
-      INTEGER :: NUMEN0
+      INTEGER NUMEN0
 !
 !     VARIABLES TO READ IF COMPUTATION IS CONTINUED
 !     --------------------------------
@@ -398,11 +415,13 @@
 !       BUILDING THE MASK FOR LIQUID BOUNDARIES
 !       A SEGMENT IS LIQUID IF BOTH ENDS ARE NOT SOLID
 !
-        DO K = 1, MESH%NPTFR
-          IF(LIEBOR%I(K).NE.2.AND.LIEBOR%I(MESH%KP1BOR%I(K)).NE.2) THEN
-            MASK%R(K) = 1.D0
+        DO IELEB = 1, MESH%NELEB
+          K=MESH%IKLBOR%I(IELEB)
+          KP1=MESH%IKLBOR%I(IELEB+MESH%NELEBX)
+          IF(LIEBOR%I(K).NE.2.AND.LIEBOR%I(KP1).NE.2) THEN
+            MASK%R(IELEB) = 1.D0
           ELSE
-            MASK%R(K) = 0.D0
+            MASK%R(IELEB) = 0.D0
           ENDIF
         ENDDO
 !
@@ -451,26 +470,34 @@
           ENDIF
         ENDIF
 !
-! UNSTEADY MODE : DT IS COMPUTED FROM THE HYDRO FILE
-!                 NUMEN: TOTAL NUMBER OF RECORDS
+!       GETTING NUMEN: TOTAL NUMBER OF RECORDS, AND THE TIME STEP
+!
         IF(SIS_FILES(SISHYD)%NAME(1:1).NE.' ')  THEN
+          IF(PERMA) THEN
+!           STEADY MODE
+!           TO GET NUMEN ONLY
             IF(DEBUG.GT.0) WRITE(LU,*) 'BIEF_SUITE'
-            WRITE(LU,*) 'APPEL DE BIEF_SUITE'
-!           JUST TO GET NUMEN AND DT (SEE ALIR0)
             CALL BIEF_SUITE(VARSOR,VARCL,NUMEN,SIS_FILES(SISHYD)%LU,
-     &                    SIS_FILES(SISHYD)%FMT,HIST,0,NPOIN,AT,
-     &                    TEXTPR,VARCLA,
-     &                    0,TROUVE,ALIR0,.TRUE.,.TRUE.,MAXVAR,DT=DT)
+     &                      SIS_FILES(SISHYD)%FMT,HIST,0,NPOIN,AT,
+     &                      TEXTPR,VARCLA,
+     &                      0,TROUVE,ALIR0,.TRUE.,.TRUE.,MAXVAR)
+            DT=DELT
             IF(DEBUG.GT.0) WRITE(LU,*) 'SORTIE DE BIEF_SUITE'
-            WRITE(LU,*) 'LECTURE FICHIER HYDRODYNAMIQUE:'
-          IF(PERMA) DT = DELT
-          IF(.NOT.PERMA) THEN
-             NIDT =  NINT ( PMAREE / DT + 0.1D0 )
-             IF(ABS(NIDT*DT-PMAREE) > 1.D-3) THEN
-               IF (LNG == 1) WRITE(LU,101) NIDT*DT
-               IF (LNG == 2) WRITE(LU,102) NIDT*DT
-             ENDIF
-             NIT  = NCALCU * NIDT
+          ELSE
+!           UNSTEADY MODE : DT IS TAKEN FROM THE HYDRO FILE
+!           TO GET NUMEN AND DT
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BIEF_SUITE'
+            CALL BIEF_SUITE(VARSOR,VARCL,NUMEN,SIS_FILES(SISHYD)%LU,
+     &                      SIS_FILES(SISHYD)%FMT,HIST,0,NPOIN,AT,
+     &                      TEXTPR,VARCLA,
+     &                      0,TROUVE,ALIR0,.TRUE.,.TRUE.,MAXVAR,DT=DT)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'SORTIE DE BIEF_SUITE'
+            NIDT =  NINT ( PMAREE / DT + 0.1D0 )
+            IF(ABS(NIDT*DT-PMAREE) > 1.D-3) THEN
+              IF(LNG.EQ.1) WRITE(LU,101) NIDT*DT
+              IF(LNG.EQ.2) WRITE(LU,102) NIDT*DT
+            ENDIF
+            NIT  = NCALCU * NIDT
           ENDIF
         ENDIF
 !
@@ -488,39 +515,34 @@
 !
 !  SISYPHE ONLY
 !  -----------------------------------------------------------------------
-!  ---- READS
-!       THE PREVIOUS HYDRODYNAMIC FILE
 !
-!
-! NUMEN : NUMBER OF RECORDS IN THE HYDRODYNAMIC FILE
-! DT    : TIMESTEP OF THE HYDRODYNAMIC RECORDS
-! NUMEN0: 1ST RECORD TO READ FROM HYDRODYNAMIC FILE
-! TPREC : START TIME
-!
-!
-! V5P9      NUMEN0 = INT( (TPREC - ATDEB)/DT + 1.1D0 )
+!  NUMEN : NUMBER OF RECORDS IN THE HYDRODYNAMIC FILE
+!  DT    : TIMESTEP OF THE HYDRODYNAMIC RECORDS
+!  NUMEN0: 1ST RECORD TO READ FROM HYDRODYNAMIC FILE
+!  TPREC : START TIME
 !
         IF(PART.EQ.-1) THEN
           IF(.NOT.PERMA) THEN
             IF(TPREC.GE.0.D0) THEN
-                NUMEN0 = INT( TPREC /DT + 1.1D0 )
+              NUMEN0 = NINT((TPREC-AT0)/DT)+1
             ELSE
-                NUMEN0 = NUMEN-INT(PMAREE/DT+1.1D0)
+              NUMEN0 = NUMEN-INT(PMAREE/DT+1.1D0)
             ENDIF
           ELSE
             IF(TPREC.GE.0.D0) THEN
-               NUMEN0 = INT( TPREC /DT + 1.1D0 )
+              NUMEN0 = NINT((TPREC-AT0)/DT)+1
             ELSE
-               NUMEN0 = NUMEN
+              NUMEN0 = NUMEN
             ENDIF
           ENDIF
 !
           IF(SIS_FILES(SISHYD)%NAME(1:1).NE.' ')  THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'BIEF_SUITE'
             CALL BIEF_SUITE(VARSOR,VARCL,NUMEN0,SIS_FILES(SISHYD)%LU,
-     &                    SIS_FILES(SISHYD)%FMT,HIST,0,NPOIN,AT,
-     &                    TEXTPR,VARCLA,
-     &                    0,TROUVE,ALIRE,.TRUE.,PERMA,MAXVAR)
+     &                      SIS_FILES(SISHYD)%FMT,HIST,0,NPOIN,AT,
+     &                      TEXTPR,VARCLA,
+     &                      0,TROUVE,ALIRE,.TRUE.,PERMA,MAXVAR)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_SUITE'
 !
 !           TRACES IF WAVE DATA HAVE BEEN FOUND
 !
@@ -533,14 +555,15 @@
                 WRITE(LU,*)
                 WRITE(LU,*) 'WAVE RESULTS IN :',SIS_FILES(SISHYD)%NAME
                 WRITE(LU,*)
-      WRITE(LU,*) 'BOTTOM VELOCITY FOUND; THESE WILL BE USED DIRECTLY'
+                WRITE(LU,*) 'BOTTOM VELOCITY FOUND'
+                WRITE(LU,*) 'THESE WILL BE USED DIRECTLY'
                 WRITE(LU,*)
               ELSEIF(HW%TYPR=='Q'.AND.TW%TYPR=='Q') THEN
                 WRITE(LU,*)
                 WRITE(LU,*) 'WAVE RESULTS IN :',SIS_FILES(SISHYD)%NAME
                 WRITE(LU,*)
-      WRITE(LU,*) 'WAVE HEIGHT AND PERIOD FOUND; BOTTOM VELOCITY'
-                WRITE(LU,*) 'WILL BE COMPUTED IN CALCUW'
+                WRITE(LU,*) 'WAVE HEIGHT AND PERIOD FOUND'
+                WRITE(LU,*) 'BOTTOM VELOCITY WILL BE COMPUTED IN CALCUW'
                 WRITE(LU,*)
               ENDIF
             ENDIF
@@ -579,9 +602,9 @@
 !
           IF(SUSP.AND.UNIT) THEN
             DO I=1,NSICLA
-             IF(TROUVE(21+(NOMBLAY+1)*NSICLA+I).EQ.1) THEN
-               CALL OS('X=CX    ',X=CS%ADR(I)%P,C=1.D0/XMVS)
-             ENDIF
+              IF(TROUVE(21+(NOMBLAY+1)*NSICLA+I).EQ.1) THEN
+                CALL OS('X=CX    ',X=CS%ADR(I)%P,C=1.D0/XMVS)
+              ENDIF
             ENDDO
           ENDIF
 !
@@ -623,17 +646,18 @@
           CALL OV( 'X=Y     ', U2D%R, U_TEL%R, U_TEL%R, 0.D0, NPOIN)
           CALL OV( 'X=Y     ', V2D%R, V_TEL%R, V_TEL%R, 0.D0, NPOIN)
           CALL OV( 'X=Y     ', HN%R , H_TEL%R, H_TEL%R, 0.D0, NPOIN)
-          CALL OS( 'X=Y     ', X=ZF,Y=ZF_SIS)
+!         BOTTOM GIVEN BY CALLING PROGRAMME
+          CALL OS( 'X=Y     ', X=ZF,Y=ZF_TEL)
 !
 !         CLIPS NEGATIVE DEPTHS
 !
           IF(OPTBAN.GT.0) THEN
             DO I = 1,NPOIN
-             IF(HN%R(I).LT.HMIN) THEN
-               U2D%R(I)=0.D0
-               V2D%R(I)=0.D0
-               HN%R(I) = HMIN
-             ENDIF
+              IF(HN%R(I).LT.HMIN) THEN
+                U2D%R(I)=0.D0
+                V2D%R(I)=0.D0
+                HN%R(I) = HMIN
+              ENDIF
             ENDDO
           ENDIF
 !
@@ -685,11 +709,11 @@
 !       CHECKS THE WAVE DATA
 !
         IF(HOULE) THEN
-         IF(UW%TYPR.EQ.'Q') THEN
-!          IF(HW%TYPR    .NE.'Q'.OR.
-         ELSEIF(HW%TYPR    .NE.'Q'.OR.
-     &       TW%TYPR    .NE.'Q'.OR.
-     &       THETAW%TYPR.NE.'Q') THEN
+          IF(UW%TYPR.EQ.'Q') THEN
+!           IF(HW%TYPR    .NE.'Q'.OR.
+          ELSEIF(HW%TYPR    .NE.'Q'.OR.
+     &      TW%TYPR    .NE.'Q'.OR.
+     &      THETAW%TYPR.NE.'Q') THEN
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
             IF(LNG.EQ.1) THEN
@@ -714,43 +738,43 @@
 !
 !        COMPUTES AREAS (WITHOUT MASKING)
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'VECTOR FOR VOLU2D'
-         CALL VECTOR(VOLU2D,'=','MASBAS          ',
-     &               IELMH_SIS,1.D0,
-     &               T1,T1,T1,T1,T1,T1,MESH,.FALSE.,MASKEL)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'END VECTOR FOR VOLU2D'
-!        V2DPAR : LIKE VOLU2D BUT IN PARALLEL VALUES COMPLETED AT
-!                 INTERFACES BETWEEN SUBDOMAINS
-         CALL OS('X=Y     ',X=V2DPAR,Y=VOLU2D)
-         IF(NCSIZE.GT.1) CALL PARCOM(V2DPAR,2,MESH)
-!        INVERSE OF VOLUMES (DONE WITHOUT MASKING)
-         CALL OS('X=1/Y   ',X=UNSV2D,Y=V2DPAR,
-     &           IOPT=2,INFINI=0.D0,ZERO=1.D-12)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'VECTOR FOR VOLU2D'
+        CALL VECTOR(VOLU2D,'=','MASBAS          ',
+     &              IELMH_SIS,1.D0,
+     &              T1,T1,T1,T1,T1,T1,MESH,.FALSE.,MASKEL)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'END VECTOR FOR VOLU2D'
+!       V2DPAR : LIKE VOLU2D BUT IN PARALLEL VALUES COMPLETED AT
+!                INTERFACES BETWEEN SUBDOMAINS
+        CALL OS('X=Y     ',X=V2DPAR,Y=VOLU2D)
+        IF(NCSIZE.GT.1) CALL PARCOM(V2DPAR,2,MESH)
+!       INVERSE OF VOLUMES (DONE WITHOUT MASKING)
+        CALL OS('X=1/Y   ',X=UNSV2D,Y=V2DPAR,
+     &          IOPT=2,INFINI=0.D0,ZERO=1.D-12)
 !
-!        START OF MODIFICATIONS FOR MIXED SEDIMENTS
+!       START OF MODIFICATIONS FOR MIXED SEDIMENTS
 !
-!        SETTING THE NON-ERODABLE BED (IT CAN BE SET BEFORE
-!                                      IF COMPUTATION CONTINUED, I.E. DEBU)
+!       SETTING THE NON-ERODABLE BED (IT CAN BE SET BEFORE
+!                                     IF COMPUTATION CONTINUED, I.E. DEBU)
 !
-         IF(.NOT.DEBU.OR..NOT.YAZR) THEN
-           IF(DEBUG.GT.0) WRITE(LU,*) 'NOEROD'
-           CALL NOEROD(HN%R,ZF%R,ZR%R,Z%R,MESH%X%R,
-     &                 MESH%Y%R,NPOIN,CHOIX,NLISS)
-           IF(DEBUG.GT.0) WRITE(LU,*) 'END NOEROD'
-         ENDIF
+        IF(.NOT.DEBU.OR..NOT.YAZR) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'NOEROD'
+          CALL NOEROD(HN%R,ZF%R,ZR%R,Z%R,MESH%X%R,
+     &                MESH%Y%R,NPOIN,CHOIX,NLISS)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'END NOEROD'
+        ENDIF
 !
-!        INITIALISATION FOR SEDIMENT
+!       INITIALISATION FOR SEDIMENT
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_SEDIMENT'
-         CALL INIT_SEDIMENT(NSICLA,ELAY,ZF,ZR,NPOIN,
-     &                      AVAIL,FRACSED_GF,AVA0,LGRAFED,CALWC,
-     &                      XMVS,XMVE,GRAV,VCE,XWC,FDM,CALAC,AC,
-     &                      SEDCO,ES,ES_SABLE,ES_VASE,
-     &                      NCOUCH_TASS,CONC_VASE,
-     &                      MS_SABLE, MS_VASE,ACLADM,
-     &                      UNLADM,TOCE_SABLE,
-     &                      CONC,NLAYER,DEBU,MIXTE)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_SEDIMENT'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_SEDIMENT'
+        CALL INIT_SEDIMENT(NSICLA,ELAY,ZF,ZR,NPOIN,
+     &                     AVAIL,FRACSED_GF,AVA0,LGRAFED,CALWC,
+     &                     XMVS,XMVE,GRAV,VCE,XWC,FDM,CALAC,AC,
+     &                     SEDCO,ES,ES_SABLE,ES_VASE,
+     &                     NCOUCH_TASS,CONC_VASE,
+     &                     MS_SABLE, MS_VASE,ACLADM,
+     &                     UNLADM,TOCE_SABLE,
+     &                     CONC,NLAYER,DEBU,MIXTE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_SEDIMENT'
 !
 !
 ! END OF MODIFICATIONS CV
@@ -805,55 +829,55 @@
 !
         IF(UNIT) CALL OS('X=CX    ',X=CS,C=XMVS)
         CALL PREDES(0,AT0)
-!
+!       
 !       PRINTS OUT THE RESULTS
-!
+!       
         IF(DEBUG.GT.0) WRITE(LU,*) 'BIEF_DESIMP'
         CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
      &                   HIST,0,NPOIN,SIS_FILES(SISRES)%LU,'STD',
      &                   AT0,0,LISPR,LEOPR,SORLEO,SORIMP,MAXVAR,
      &                   TEXTE,PTINIG,PTINIL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END BIEF_DESIMP'
-!
+!       
         IF(UNIT) CALL OS('X=CX    ',X=CS,C=1.D0/XMVS)
 !
 !===============FIN IMPRESSION CONDITIONS INITIALES =================
 !
 !      COUPLING
 !
-       IF(DREDGESIM) THEN
-         CALL DREDGESIM_INTERFACE(1)
-         IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC DREDGESIM'
-         IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH DREDGESIM'
-       ENDIF
-!
-       IF(CODE(1:7).NE.'SISYPHE') THEN
-         IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC : ',CODE
-         IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH: ',CODE
-       ENDIF
+        IF(DREDGESIM) THEN
+          CALL DREDGESIM_INTERFACE(1)
+          IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC DREDGESIM'
+          IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH DREDGESIM'
+        ENDIF
+!      
+        IF(CODE(1:7).NE.'SISYPHE') THEN
+          IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC : ',CODE
+          IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH: ',CODE
+        ENDIF
 !
 !      COUPLING WITH TELEMAC-2D OR 3D
 !
-       IF(CODE(1:7).EQ.'TELEMAC') NCALCU = 1
+        IF(CODE(1:7).EQ.'TELEMAC') NCALCU = 1
 !
 !=======================================================================
 !
 !     INITIAL CONDITION FOR CONSTANT FLOW DISCHARGE
 !
-      IF(LCONDIS) THEN
-        SISYPHE_CFD = LCONDIS
-        NSIS_CFD    = NCONDIS
-        CONSTFLOW   = .FALSE.
-      ELSE
-        SISYPHE_CFD = .FALSE.
-        NSIS_CFD    = 1
-        CONSTFLOW   = .FALSE.
-      ENDIF
+        IF(LCONDIS) THEN
+          SISYPHE_CFD = LCONDIS
+          NSIS_CFD    = NCONDIS
+          CONSTFLOW   = .FALSE.
+        ELSE
+          SISYPHE_CFD = .FALSE.
+          NSIS_CFD    = 1
+          CONSTFLOW   = .FALSE.
+        ENDIF
 !
 !=======================================================================
 !
 !     END OF INITIALISATIONS
-         IF(DEBUG.GT.0) WRITE(LU,*) 'END_INITIALIZATION'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'END_INITIALIZATION'
       ENDIF ! IF (PART==0 OR PART = -1)
 !
 !=======================================================================
@@ -901,7 +925,7 @@
 ! 
         ENDIF
 !
-        DO 710 MN = 1, NCALCU
+        DO MN = 1, NCALCU
 !
           IF(.NOT.PERMA.AND.CODE(1:7).NE.'TELEMAC') THEN
 !           DETERMINES THE FIRST RECORD TO BE READ :
@@ -920,7 +944,7 @@
 !         LOOP ON THE RECORDS (IF PERMA NIDT=1)
 !         ------------------------------
 
-          DO 700 MT = 1, NIDT
+          DO MT = 1, NIDT
 !
 !  ----   DETERMINES THE TIMESTEP NUMBER :
 !
@@ -957,90 +981,90 @@
 !
             IF(.NOT.PERMA.OR.PASS) THEN
 !
-             IF(DEBUG.GT.0) WRITE(LU,*) 'CONDIM_SISYPHE'
-             CALL CONDIM_SISYPHE
-     &       (U2D%R,V2D%R,QU%R,QV%R,HN%R,ZF%R,Z%R,ESOMT%R,THETAW%R,
-     &       Q%R,HW%R,TW%R,MESH%X%R,MESH%Y%R,NPOIN,AT0,PMAREE)
-             IF(DEBUG.GT.0) WRITE(LU,*) 'END_CONDIM_SISYPHE'
+              IF(DEBUG.GT.0) WRITE(LU,*) 'CONDIM_SISYPHE'
+              CALL CONDIM_SISYPHE
+     &        (U2D%R,V2D%R,QU%R,QV%R,HN%R,ZF%R,Z%R,ESOMT%R,THETAW%R,
+     &        Q%R,HW%R,TW%R,MESH%X%R,MESH%Y%R,NPOIN,AT0,PMAREE)
+              IF(DEBUG.GT.0) WRITE(LU,*) 'END_CONDIM_SISYPHE'
+!             
+!             BEWARE : THE VALUE FOR ESOMT IS NOT READ FROM THE FILE SISHYD
+!             NOTE : NAME FOR SISHYD SET TO ' ' IF COUPLING
 !
-!            BEWARE : THE VALUE FOR ESOMT IS NOT READ FROM THE FILE SISHYD
-!            NOTE : NAME FOR SISHYD SET TO ' ' IF COUPLING
-!
-             IF(SIS_FILES(SISHYD)%NAME(1:1).NE.' ')  THEN
-!
-!              WORK ON ZF,QU,QV,Z WILL BE IN FACT DONE ON:
-!              T4,DEL_QU,DEL_QV AND DEL_Z
-!              BY PLAYING WITH POINTERS
-               SAVEZF=>ZF%R
-               SAVEQU=>QU%R
-               SAVEQV=>QV%R
-               SAVEZ =>Z%R
-               IF(HOULE.AND.UW%TYPR=='Q') SAVEUW=>UW%R
-               ZF%R  =>T4%R
-               QU%R  =>DEL_QU%R
-               QV%R  =>DEL_QV%R
-               Z%R   =>DEL_Z%R
-               IF(HOULE.AND.UW%TYPR=='Q') UW%R  =>DEL_UW%R
-!
-               NUMDEB=NUMDEB+1
-!
-               IF(ENTET) WRITE(LU,*) 'DEFINITION INITIALE DES VITESSES'
-!
-               CALL BIEF_SUITE(VARSOR,VARCL,NUMDEB,
-     &            SIS_FILES(SISHYD)%LU,SIS_FILES(SISHYD)%FMT,
-     &            HIST,0,NPOIN,BID,TEXTPR,VARCLA,0,
-     &            TROUVE,ALIRE,ENTET,PERMA,MAXVAR)
-!
-               IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE_NOTPERMA'
-               CALL RESCUE_SISYPHE_NOTPERMA
-     &              (QU%R,QV%R,Q%R,U2D%R,V2D%R,HN%R,Z%R,T4%R,
-     &               HW%R,TW%R,THETAW%R,NPOIN,TROUVE,ALIRE,ICF,ENTET,
-     &               MAXVAR)
-               IF(DEBUG.GT.0) WRITE(LU,*) 'END_RESCUE_SISYPHE_NOTPERMA'
-!
-!              BACK TO ORIGINAL ADDRESSES
-               ZF%R=>SAVEZF
-               QU%R=>SAVEQU
-               QV%R=>SAVEQV
-               Z%R=>SAVEZ
-               IF(HOULE.AND.UW%TYPR=='Q') UW%R=>SAVEUW
-!
-!              INCREMENT OF QU, QV AND Z PER SUB-TIME-STEP
-               DO I = 1,NPOIN
-                 DEL_QU%R(I) = (DEL_QU%R(I)-QU%R(I))/NSOUS
-                 DEL_QV%R(I) = (DEL_QV%R(I)-QV%R(I))/NSOUS
-                 DEL_Z%R(I)  = (DEL_Z%R(I) -Z%R(I)) /NSOUS
-                 IF(HOULE.AND.UW%TYPR=='Q') THEN
-                   DEL_UW%R(I) = (DEL_UW%R(I)-UW%R(I))/NSOUS
-                 ENDIF
-               ENDDO
-!
-!              UPDATES UNSTEADY HYDRO
-!              (TO BE MOVED TO RESCUE_SISYPHE_NOTPERMA)
-!              -----------------------------------
-!              CLIPS NEGATIVE DEPTHS
-!              COMPUTES U2D AND V2D
-!
-               CALL OS('X=Y-Z   ', X=HN, Y=Z, Z=ZF)
-!
-               IF(OPTBAN.GT.0) THEN
-                 DO I = 1,NPOIN
-                   IF(HN%R(I).LT.HMIN) THEN
-                     U2D%R(I)=0.D0
-                     V2D%R(I)=0.D0
-                     HN%R(I) = MAX(HN%R(I),HMIN)
-                   ELSE
-                     U2D%R(I)=QU%R(I)/HN%R(I)
-                     V2D%R(I)=QV%R(I)/HN%R(I)
-                   ENDIF
-                 ENDDO
-               ELSE
-                 CALL OS('X=Y/Z   ', X=U2D, Y=QU,   Z=HN)
-                 CALL OS('X=Y/Z   ', X=V2D, Y=QV,   Z=HN)
-               ENDIF
-!
-             ENDIF ! (SIS_FILES(SISHYD)%NAME(1:1) /=' ')
-           ENDIF ! (NOT.PERMA.OR.PASS)
+              IF(SIS_FILES(SISHYD)%NAME(1:1).NE.' ')  THEN
+!             
+!               WORK ON ZF,QU,QV,Z WILL BE IN FACT DONE ON:
+!               T4,DEL_QU,DEL_QV AND DEL_Z
+!               BY PLAYING WITH POINTERS
+                SAVEZF=>ZF%R
+                SAVEQU=>QU%R
+                SAVEQV=>QV%R
+                SAVEZ =>Z%R
+                IF(HOULE.AND.UW%TYPR=='Q') SAVEUW=>UW%R
+                ZF%R  =>T4%R
+                QU%R  =>DEL_QU%R
+                QV%R  =>DEL_QV%R
+                Z%R   =>DEL_Z%R
+                IF(HOULE.AND.UW%TYPR=='Q') UW%R  =>DEL_UW%R
+!             
+                NUMDEB=NUMDEB+1
+!             
+                IF(ENTET) WRITE(LU,*) 'DEFINITION INITIALE DES VITESSES'
+!             
+                CALL BIEF_SUITE(VARSOR,VARCL,NUMDEB,
+     &             SIS_FILES(SISHYD)%LU,SIS_FILES(SISHYD)%FMT,
+     &             HIST,0,NPOIN,BID,TEXTPR,VARCLA,0,
+     &             TROUVE,ALIRE,ENTET,PERMA,MAXVAR)
+!             
+                IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE_NOTPERMA'
+                CALL RESCUE_SISYPHE_NOTPERMA
+     &               (QU%R,QV%R,Q%R,U2D%R,V2D%R,HN%R,Z%R,T4%R,
+     &                HW%R,TW%R,THETAW%R,NPOIN,TROUVE,ALIRE,ICF,ENTET,
+     &                MAXVAR)
+                IF(DEBUG.GT.0) WRITE(LU,*) 'END_RESCUE_SISYPHE_NOTPERMA'
+!             
+!               BACK TO ORIGINAL ADDRESSES
+                ZF%R=>SAVEZF
+                QU%R=>SAVEQU
+                QV%R=>SAVEQV
+                Z%R=>SAVEZ
+                IF(HOULE.AND.UW%TYPR=='Q') UW%R=>SAVEUW
+!             
+!               INCREMENT OF QU, QV AND Z PER SUB-TIME-STEP
+                DO I = 1,NPOIN
+                  DEL_QU%R(I) = (DEL_QU%R(I)-QU%R(I))/NSOUS
+                  DEL_QV%R(I) = (DEL_QV%R(I)-QV%R(I))/NSOUS
+                  DEL_Z%R(I)  = (DEL_Z%R(I) -Z%R(I)) /NSOUS
+                  IF(HOULE.AND.UW%TYPR=='Q') THEN
+                    DEL_UW%R(I) = (DEL_UW%R(I)-UW%R(I))/NSOUS
+                  ENDIF
+                ENDDO
+!             
+!               UPDATES UNSTEADY HYDRO
+!               (TO BE MOVED TO RESCUE_SISYPHE_NOTPERMA)
+!               -----------------------------------
+!               CLIPS NEGATIVE DEPTHS
+!               COMPUTES U2D AND V2D
+!             
+                CALL OS('X=Y-Z   ', X=HN, Y=Z, Z=ZF)
+!             
+                IF(OPTBAN.GT.0) THEN
+                  DO I = 1,NPOIN
+                    IF(HN%R(I).LT.HMIN) THEN
+                      U2D%R(I)=0.D0
+                      V2D%R(I)=0.D0
+                      HN%R(I) = MAX(HN%R(I),HMIN)
+                    ELSE
+                      U2D%R(I)=QU%R(I)/HN%R(I)
+                      V2D%R(I)=QV%R(I)/HN%R(I)
+                    ENDIF
+                  ENDDO
+                ELSE
+                  CALL OS('X=Y/Z   ', X=U2D, Y=QU,   Z=HN)
+                  CALL OS('X=Y/Z   ', X=V2D, Y=QV,   Z=HN)
+                ENDIF
+!             
+              ENDIF ! (SIS_FILES(SISHYD)%NAME(1:1) /=' ')
+            ENDIF ! (NOT.PERMA.OR.PASS)
 !
         IF(PASS) THEN
 !         IN STEADY STATE LOGICAL FOR READING SET TO FALSE
@@ -1052,7 +1076,7 @@
 !
 !       COUPLING
 !
-        IF(CODE(1:7) == 'TELEMAC') THEN
+        IF(CODE(1:7).EQ.'TELEMAC') THEN
 !
 !         OV INSTEAD OF OS IN ORDER TO AVOID PROBLEMS WITH QUASI-BUBBLE ELEMENTS
 !         OPERATES ONLY ON THE (1:NPOIN) RANGE OF THE TELEMAC FIELDS
@@ -1062,14 +1086,16 @@
           CALL OV( 'X=Y     ',V2D%R, V_TEL%R, V_TEL%R, 0.D0, NPOIN)
           CALL OV( 'X=Y     ', HN%R, H_TEL%R, H_TEL%R, 0.D0, NPOIN)
 !         ADDED BY JMH 01/07/2004 (ZF MAY BE MODIFIED BY CALLING PROGRAM)
-          CALL OS('X=Y     ', X=ZF, Y=ZF_SIS)
+          CALL OS('X=Y     ', X=ZF, Y=ZF_TEL)
+!         ELAY MUST BE UPDATED CONSEQUENTLY (ADDED BY JMH 02/05/2014)
+          CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
 !         CLIPS NEGATIVE DEPTHS
           IF(OPTBAN.GT.0) THEN
             DO I = 1,HN%DIM1
               IF(HN%R(I).LT.HMIN) THEN
-               U2D%R(I)=0.D0
-               V2D%R(I)=0.D0
-               HN%R(I)=HMIN
+                U2D%R(I)=0.D0
+                V2D%R(I)=0.D0
+                HN%R(I)=HMIN
               ENDIF
             ENDDO
           ENDIF
@@ -1135,12 +1161,12 @@
 !
 ! ------------------------------------------------------------------
 !
-702      CONTINUE
+702     CONTINUE
 !
-         ISOUS = ISOUS + 1
-         IF(CODE(1:7).NE.'TELEMAC') AT0=AT0+DTS
-         IF(ENTET.AND.ISOUS.EQ.1) CALL ENTETE_SISYPHE(2,AT0,LT)
-         IF(ENTET.AND.ISOUS.EQ.NSOUS) ENTETS=.TRUE.
+        ISOUS = ISOUS + 1
+        IF(CODE(1:7).NE.'TELEMAC') AT0=AT0+DTS
+        IF(ENTET.AND.ISOUS.EQ.1) CALL ENTETE_SISYPHE(2,AT0,LT)
+        IF(ENTET.AND.ISOUS.EQ.NSOUS) ENTETS=.TRUE.
 !
 !---------------------------------------------------------------------
 !        FRICTION COEFFICIENT VARIABLE IN TIME
@@ -1156,32 +1182,32 @@
 !
 ! =======================================================================
 !
-!        IF 'VARIABLE TIME-STEP = YES' NSOUS WILL BE COMPUTED FURTHER DOWN
-!        THE CONPUTATION OF THE TIMESTEP SIS HAS BEEN MOVED BEFORE READING
-!        THE HYDRO CONDITIONS
+!       IF 'VARIABLE TIME-STEP = YES' NSOUS WILL BE COMPUTED FURTHER DOWN
+!       THE CONPUTATION OF THE TIMESTEP SIS HAS BEEN MOVED BEFORE READING
+!       THE HYDRO CONDITIONS
 !
-!  ---   MEAN DIAMETER FOR THE ACTIVE-LAYER AND UNDER-LAYER
+!  ---  MEAN DIAMETER FOR THE ACTIVE-LAYER AND UNDER-LAYER
 !
-         IF(.NOT.MIXTE.AND.NSICLA.GT.1) CALL MEAN_GRAIN_SIZE
+        IF(.NOT.MIXTE.AND.NSICLA.GT.1) CALL MEAN_GRAIN_SIZE
 !
-!  ---   MEAN VELOCITY UNORM
+!  ---  MEAN VELOCITY UNORM
 !
-         CALL OS('X=N(Y,Z)',X=UNORM,Y=U2D,Z=V2D)
+        CALL OS('X=N(Y,Z)',X=UNORM,Y=U2D,Z=V2D)
 !
-!  ---   WAVE ORBITAL VELOCITY --> UW
+!  ---  WAVE ORBITAL VELOCITY --> UW
 !
-         IF(HOULE) THEN
-           IF(UW%TYPR.NE.'Q') THEN
-             CALL CALCUW(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN)
-           ENDIF
-         ENDIF
+        IF(HOULE) THEN
+          IF(UW%TYPR.NE.'Q') THEN
+            CALL CALCUW(UW%R,HN%R,HW%R,TW%R,GRAV,NPOIN)
+          ENDIF
+        ENDIF
 !
-          CALL TOB_SISYPHE
-     &     (TOB,TOBW, MU, KS, KSP,KSR,CF, FW,
-     &      CHESTR, UETCAR, CF_TEL,KS_TEL, CODE ,
-     &      KFROT, ICR, KSPRATIO,HOULE,
-     &      GRAV,XMVE,  XMVS, VCE, KARMAN,ZERO,
-     &      HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSPRED,IKS)
+        CALL TOB_SISYPHE
+     &    (TOB,TOBW, MU, KS, KSP,KSR,CF, FW,
+     &     CHESTR, UETCAR, CF_TEL,KS_TEL, CODE ,
+     &     KFROT, ICR, KSPRATIO,HOULE,
+     &     GRAV,XMVE,  XMVS, VCE, KARMAN,ZERO,
+     &     HMIN,HN, ACLADM, UNORM,UW, TW, NPOIN,KSPRED,IKS)
 !
 !  END OF INITIALISATION
 !
@@ -1214,12 +1240,9 @@
 !
 !         UPDATES THE BOTTOM
 !
-! mak:
           IF(.NOT.STAT_MODE) THEN
             CALL OS('X=X+Y   ',X=ZF,Y=ZF_C)
           ENDIF
-! end mak
-!     CALL OS('X=X+Y   ',X=ZF,Y=ZF_C)
 !
 !         UPDATES THE LAYERS  --> ELAY
 !
@@ -1239,7 +1262,7 @@
             CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
           ENDIF
 ! END OF BEDLOAD
-        endif
+        ENDIF
       ! ********************** !
       ! SUSPENSION COMPUTATION !
       ! ********************** !
@@ -1250,7 +1273,7 @@
      &(SLVTRA,HN,HN_TEL,MU,TOB,FDM,FD90,KSP,KSR,KS,
      & VOLU2D,V2DPAR,UNSV2D,AFBOR,BFBOR,ZF,LICBOR,
      & IFAMAS,MASKEL,MASKPT,U2D,V2D,NSICLA,
-     & NPOIN,NPTFR,IELMT,OPTDIF,RESOL,LT,NIT,OPTBAN,OPTSUP,
+     & NPOIN,NPTFR,IELMT,OPTDIF,RESOL,LT,NIT,OPTBAN,OPTADV,
      & OPDTRA,KENT,KSORT,KLOG,KINC,KNEU,KDIR,KDDL,
      & DEBUG,DTS,CSF_SABLE,ZERO,GRAV,XKX,XKY,
      & KARMAN,XMVE,XMVS,VCE,HMIN,XWC,VITCD,VITCE,PARTHENIADES,
@@ -1266,38 +1289,38 @@
      & ZCONV,SOLSYS,FLBOR_TEL,FLBOR_SIS,FLBORTRA,NUMLIQ%I,NFRLIQ,
      & MIXTE,NCOUCH_TASS,CONC,TOCE_VASE,TOCE_SABLE,
      & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,MAXADV)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'END_SUSPENSION_MAIN'
+          IF(DEBUG.GT.0) WRITE(LU,*) 'END_SUSPENSION_MAIN'
 !
 !      UPDATES THE BOTTOM
 !
 ! mak:
-       IF(.NOT.STAT_MODE) THEN
-         CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
-       ENDIF
+          IF(.NOT.STAT_MODE) THEN
+            CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
+          ENDIF
 ! end mak
-!       CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
+!        CALL OS('X=X+Y   ',X=ZF,Y=ZF_S)
 !
 !      UPDATES THE LAYERS
 !      REDEFINES THE LAYER OF ERODABLE SEDIMENT
 !      EXTENDED GRANULOMETRY (TO BE REPLACED WITH NOMBLAY>1
 !
-        IF(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
-          IF(DEBUG.GT.0) WRITE(LU,*) 'LAYER AFTER SUSPENSION'
-          IF(VSMTYPE.EQ.0) THEN 
-            CALL LAYER(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                 ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                 AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
-          ELSE 
-            CALL CVSP_MAIN(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                     ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                     AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
-          ENDIF 
-          IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
-        ELSE
-          CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
-        ENDIF
+          IF(.NOT.MIXTE.AND.NSICLA.GT.1) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'LAYER AFTER SUSPENSION'
+            IF(VSMTYPE.EQ.0) THEN 
+              CALL LAYER(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                   ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                   AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+            ELSE 
+              CALL CVSP_MAIN(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
+     &                       ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
+     &                       AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+            ENDIF 
+            IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
+          ELSE
+            CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
+          ENDIF
 ! END OF SUSPENSION
-      ENDIF
+        ENDIF
 !
 ! RECONSTITUTES THE BEDLOAD AND/OR SUSPENSION DATA
 ! -----------------------------------------------------
@@ -1372,12 +1395,12 @@
      &                 ES,XMVS,XKV,TRANS_MASS,CONC_VASE,NCOUCH_TASS,
      &                 MS_SABLE%R,MS_VASE%R)
         ELSEIF(ITASS.EQ.2.OR.ITASS.EQ.3) THEN
-C!!! ONLY FOR ONE CLASS
+!!!! ONLY FOR ONE CLASS
           CALL TASSEMENT_2(ZF,NPOIN,DTS,ELAY,T3,T2,LT,XMVS,XMVE,GRAV,
-     *        NOMBLAY,ES,CONC_VASE,MS_VASE%R,XWC(1),
-     *        COEF_N,CONC_GEL,CONC_MAX)
+     &        NOMBLAY,ES,CONC_VASE,MS_VASE%R,XWC(1),
+     &        COEF_N,CONC_GEL,CONC_MAX)
 !        ELSEIF(ITASS.EQ.3) THEN
-C!!! ONLY FOR ONE CLASS
+!!!! ONLY FOR ONE CLASS
 !          CALL TASSEMENT_3(ZF,NPOIN,DTS,ELAY,
 !     &               T3,T2,LT,XMVS,XMVE,GRAV,NOMBLAY,
 !     &               ES,CONC_VASE,CONC,IVIDE,MS_VASE%R,XWC(1),
@@ -1388,9 +1411,9 @@ C!!! ONLY FOR ONE CLASS
 !       UPDATES ZF (ELAY HAS BEEN UPDATED IN TASSEMENT)
 !
 ! mak:
-       IF(.NOT.STAT_MODE) THEN
-          CALL OS('X=X+Y   ',X=ZF,Y=T3)
-       ENDIF
+        IF(.NOT.STAT_MODE) THEN
+           CALL OS('X=X+Y   ',X=ZF,Y=T3)
+        ENDIF
 ! end mak
 !        CALL OS('X=X+Y   ',X=ZF,Y=T3)
 !
@@ -1416,12 +1439,12 @@ C!!! ONLY FOR ONE CLASS
 !
 !  UPDATES
 !
-        IF(PART.EQ.-1) THEN
+      IF(PART.EQ.-1) THEN
 !
 ! mak:
-       IF(.NOT.STAT_MODE) THEN
-         CALL OS('X=X-Y   ',X=HN,Y=E)
-       ENDIF
+        IF(.NOT.STAT_MODE) THEN
+          CALL OS('X=X-Y   ',X=HN,Y=E)
+        ENDIF
 ! end mak
 !      CALL OS('X=X-Y   ',X=HN,Y=E)
         IF(OPTBAN.GT.0) THEN
@@ -1508,28 +1531,28 @@ C!!! ONLY FOR ONE CLASS
         IF(.NOT.PERMA.AND.SIS_FILES(SISHYD)%NAME(1:1).NE.' ') THEN
 !
 !         UPDATES THE HYDRO
-!
+!         
 !         IF READING ON HYDRODYNAMIC FILE, INCREMENTS QU, QV AND Z
           IF(SIS_FILES(SISHYD)%NAME(1:1).NE.' ')  THEN
             CALL OS('X=X+Y   ', X=QU, Y=DEL_QU)
             CALL OS('X=X+Y   ', X=QV, Y=DEL_QV)
             CALL OS('X=X+Y   ', X=Z , Y=DEL_Z)
 ! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
-            IF(HOULE.AND.UW%TYPR=='Q') CALL OS('X=X+Y   ',X=UW,Y=DEL_UW)
+          IF(HOULE.AND.UW%TYPR=='Q') CALL OS('X=X+Y   ',X=UW,Y=DEL_UW)
 ! JWI END
           ENDIF
           CALL OS('X=Y-Z   ', X=HN, Y=Z, Z=ZF)
 !         CLIPS NEGATIVE DEPTHS
           IF(OPTBAN.GT.0) THEN
             DO I = 1, NPOIN
-             IF(HN%R(I).LT.HMIN) THEN
-               U2D%R(I)=0.D0
-               V2D%R(I)=0.D0
-               HN%R(I) = MAX(HN%R(I),HMIN)
-             ELSE
-               U2D%R(I)= QU%R(I)/HN%R(I)
-               V2D%R(I)= QV%R(I)/HN%R(I)
-             ENDIF
+              IF(HN%R(I).LT.HMIN) THEN
+                U2D%R(I)=0.D0
+                V2D%R(I)=0.D0
+                HN%R(I) = MAX(HN%R(I),HMIN)
+              ELSE
+                U2D%R(I)= QU%R(I)/HN%R(I)
+                V2D%R(I)= QV%R(I)/HN%R(I)
+              ENDIF
             ENDDO
           ELSE
             CALL OS('X=Y/Z   ', X=U2D, Y=QU,   Z=HN)
@@ -1669,7 +1692,7 @@ C!!! ONLY FOR ONE CLASS
 !       SENDS THE NEW ZF TO TELEMAC-2D OR 3D
 !
         IF(CODE(1:7).EQ.'TELEMAC') THEN
-          CALL OV ('X=Y     ', ZF_SIS%R, ZF%R, ZF%R, 0.D0, NPOIN)
+          CALL OV ('X=Y     ', ZF_TEL%R, ZF%R, ZF%R, 0.D0, NPOIN)
         ENDIF
 !
 !       THE SUBROUTINE VALIDA FROM THE LIBRARY IS STANDARD
@@ -1686,14 +1709,14 @@ C!!! ONLY FOR ONE CLASS
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_VALIDA'
         ENDIF
 !
-!       END OF THE LOOP ON THE RECORDS : 700
-700     CONTINUE
+!       END OF THE LOOP ON THE RECORDS 
+        ENDDO !MT
 !
 !=======================================================================
 !
-!       END OF THE LOOP ON THE NUMBER OF EVENTS : 710
+!       END OF THE LOOP ON THE NUMBER OF EVENTS 
 !
-710     CONTINUE
+        ENDDO !MN
 !
 !-----------------------------------------------------------------------
 !
@@ -1703,7 +1726,7 @@ C!!! ONLY FOR ONE CLASS
 !-----------------------------------------------------------------------
 !
       IF(DREDGESIM.AND.(LOOPCOUNT.EQ.TELNIT.AND.PART.EQ.1.
-     &                                            .OR.PART.EQ.-1)) THEN
+     &                                      .OR.PART.EQ.-1)) THEN
         CALL DREDGESIM_INTERFACE(3)
       ENDIF
 !

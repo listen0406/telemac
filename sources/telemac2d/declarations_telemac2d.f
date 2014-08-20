@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -46,6 +46,16 @@
 !+        07/06/2013
 !+        V6P3
 !+   Modification for new treatment of weirs
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        17/01/2014
+!+        V7P0
+!+   Adding a zones data file.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/04/2014
+!+        V7P0
+!+   Adding 2 blocks FTILD2 and FNCAR2 for weak characteristics.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -208,10 +218,6 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FXWAVE,FYWAVE
 !
-!     INITIAL CELERITY OF WAVES
-!
-      TYPE(BIEF_OBJ), TARGET :: C0
-!
 !     INITIAL DEPTH
 !
       TYPE(BIEF_OBJ), TARGET :: H0
@@ -219,10 +225,6 @@
 !     MASK FOR TRACERS
 !
       TYPE(BIEF_OBJ), TARGET :: MASKTR
-!
-!     FREE SURFACE ELEVATION OF INCIDENT WAVE
-! 
-      TYPE(BIEF_OBJ), TARGET :: COTOND
 !
 !     ATMOSPHERIC PRESSURE
 ! 
@@ -537,13 +539,13 @@
 !
       TYPE(BIEF_OBJ), TARGET :: F,FN
 !
-!     BLOCKS OF VARIABLES AFTER ADVECTION BY CHARACTERISTICS
+!     BLOCKS OF VARIABLES AFTER ADVECTION BY CHARACTERISTICS (STRONG AND WEAK)
 !
-      TYPE(BIEF_OBJ), TARGET :: FTILD
+      TYPE(BIEF_OBJ), TARGET :: FTILD,FTILD2
 !
-!     BLOCK OF VARIABLES TO BE ADVECTED BY CHARACTERISTICS
+!     BLOCK OF VARIABLES TO BE ADVECTED BY CHARACTERISTICS (STRONG AND WEAK)
 !
-      TYPE(BIEF_OBJ), TARGET :: FNCAR
+      TYPE(BIEF_OBJ), TARGET :: FNCAR,FNCAR2
 !
 !     BLOCKS OF MATRICES FOR LINEAR SYSTEMS
 !
@@ -715,6 +717,10 @@
 !
       INTEGER T2DFLO
 !
+!     ZONES FILE
+!
+      INTEGER T2DZFI
+!
 !     GRAPHIC PRINTOUT PERIOD
 ! 
       INTEGER LEOPRD
@@ -728,8 +734,9 @@
       INTEGER, target :: NIT
 !
 !     TYPE OF ADVECTION (1:u and v, 2:h, 3:tracers, 4:k and epsilon)
+!     SCHEME FOR ADVECTION OF TRACERS
 !
-      INTEGER ICONVF(4)
+      INTEGER ICONVF(4),ICONVFT(MAXTRA)
 !
 !     TURBULENCE MODEL
 ! 
@@ -1071,6 +1078,15 @@
 !     STORAGE OF MAXIMUM NUMBER OF ELEMENTS ON ALL WEIRS
 !
       INTEGER MAXNPS
+!
+!     PSI SCHEME OPTION
+!
+      INTEGER OPTPSI
+!
+!     ADVECTION SCHEME OPTIONS FOR VARIOUS VARIABLES
+!     VELOCITY, K-EPSILON AND TRACERS
+!
+      INTEGER OPTADV_VI,OPTADV_KE,OPTADV_TR(MAXTRA)
 !
 !-----------------------------------------------------------------------
 !
@@ -1541,35 +1557,35 @@
 !
 !     TITLE OF STUDY
 ! 
-      CHARACTER*72 TITCAS
+      CHARACTER(LEN=72) TITCAS
 !
 !     VARIABLES FOR GRAPHIC PRINTOUT
 !
-      CHARACTER*72 VARDES
+      CHARACTER(LEN=72) VARDES
 !
 !     INITIAL CONDITIONS
 ! 
-      CHARACTER*72 CDTINI
+      CHARACTER(LEN=72) CDTINI
 !
 !     VARIABLES TO BE PRINTED
 ! 
-      CHARACTER*72 VARIMP
+      CHARACTER(LEN=72) VARIMP
 !
 !     EQUATIONS
 ! 
-      CHARACTER*20 EQUA
+      CHARACTER(LEN=20) EQUA
 !
 !     NAMES OF CLANDESTINE VARIABLES
 ! 
-      CHARACTER*32 VARCLA(10)
+      CHARACTER(LEN=32) VARCLA(10)
 !
 !     NAMES AND UNITS OF VARIABLES
 !
-      CHARACTER*32 TEXTE(MAXVAR),TEXTPR(MAXVAR)
+      CHARACTER(LEN=32) TEXTE(MAXVAR),TEXTPR(MAXVAR)
 !
 !     NAMES OF REMARKABLE POINTS
 ! 
-      CHARACTER*32 NAME_PTS(100)
+      CHARACTER(LEN=32) NAME_PTS(100)
 !
 !     NAMES OF TRACERS
 ! 
@@ -1595,7 +1611,7 @@
 !
 !     SOLVER FOR DIFFUSION OF TRACERS
 ! 
-      TYPE(SLVCFG) :: SLVTRA
+      TYPE(SLVCFG) :: SLVTRA(MAXTRA)
 !
 !-----------------------------------------------------------------------
 !

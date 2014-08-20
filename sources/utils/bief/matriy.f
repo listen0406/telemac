@@ -9,7 +9,7 @@
      & SIZEXMT)
 !
 !***********************************************************************
-! BIEF   V6P3                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    OPERATIONS BETWEEN MATRICES.
@@ -82,6 +82,11 @@
 !+   Arguments XPT, YPT and ZPT added, various XEL, YEL and ZEL changed
 !+   into XPT, etc. in the calls to 3D matrices. Arguments NELEBD,
 !+   NELEBX,IKLBOR,NELBOR,NULONE.
+!
+!history  J.M. HERVOUET (EDF LAB, LNHE)
+!+        03/06/2014
+!+        V7P0
+!+   Call to mt15pp (settling velocity matrix) added.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE FORMULA
@@ -1099,15 +1104,15 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.41) THEN
-             CALL MT04PP(T,XM,XMUL,SU,SV,SW,U,V,W,
-     &                   XEL,YEL,ZPT,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
+            CALL MT04PP(T,XM,XMUL,SU,SV,SW,U,V,W,
+     &                  XEL,YEL,ZPT,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
 !
-             TYPDIA='Q'
-             IF(FORMUL(7:7).EQ.'2') THEN
-               TYPEXT='S'
-             ELSE
-               TYPEXT='Q'
-             ENDIF
+            TYPDIA='Q'
+            IF(FORMUL(7:7).EQ.'2') THEN
+              TYPEXT='S'
+            ELSE
+              TYPEXT='Q'
+            ENDIF
 !
 !.......................................................................
 !         OTHER
@@ -1137,15 +1142,15 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.31.OR.IELM2.EQ.51) THEN
-             CALL MT04TT(T,XM,XMUL,SU,SV,SW,U,V,W,
-     &                   XPT,YPT,ZPT,IKLE,NELEM,NELMAX,FORMUL)
+            CALL MT04TT(T,XM,XMUL,SU,SV,SW,U,V,W,
+     &                  XPT,YPT,ZPT,IKLE,NELEM,NELMAX,FORMUL)
 !
-             TYPDIA='Q'
-             IF(FORMUL(7:7).EQ.'2') THEN
-               TYPEXT='S'
-             ELSE
-               TYPEXT='Q'
-             ENDIF
+            TYPDIA='Q'
+            IF(FORMUL(7:7).EQ.'2') THEN
+              TYPEXT='S'
+            ELSE
+              TYPEXT='Q'
+            ENDIF
 !
 !.......................................................................
 !         OTHER
@@ -1599,17 +1604,17 @@
 !         QUADRANGLE COLUMN ELEMENT FOR TELEMAC-3D PRISMS
           IF(IELM2.EQ.71) THEN
 !
-               CALL MT06FF
+            CALL MT06FF
      & (   T(1,1)   ,XM(1,FFS(1,2,S)),XM(1,FFS(1,3,S)),XM(1,FFS(1,4,S)),
      &                      T(1,2)   ,XM(1,FFS(2,3,S)),XM(1,FFS(2,4,S)),
      &                                       T(1,3)   ,XM(1,FFS(3,4,S)),
      &                                                        T(1,4)   ,
-     &         XMUL,SF,F,XEL,YEL,ZPT,
-     &         IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),IKLBOR(1,4),
-     &         NBOR,NELBOR,NULONE,NELEB,NELEBX,NELMAX)
+     &      XMUL,SF,F,XEL,YEL,ZPT,
+     &      IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),IKLBOR(1,4),
+     &      NBOR,NELBOR,NULONE,NELEB,NELEBX,NELMAX)
 !
-               TYPDIA='Q'
-               TYPEXT='S'
+            TYPDIA='Q'
+            TYPEXT='S'
 !
 !.......................................................................
 !         OTHER
@@ -1674,15 +1679,15 @@
 !.......................................................................
 !         P2 SEGMENT COLUMN ELEMENT
           IF(IELM2.EQ.2.AND.S.EQ.1) THEN
-               CALL MT06OC
+            CALL MT06OC
      & (   T(1,1)   ,XM(1,AAS(1,2,S)),XM(1,AAS(1,3,S)),
      &                      T(1,2)   ,XM(1,AAS(2,3,S)),
      &                                       T(1,3)   ,
      &        XMUL,SF,F,LGSEG,IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),
      &                   NBOR,NELEB,NELEBX)
 !
-             TYPDIA='Q'
-             TYPEXT='S'
+            TYPDIA='Q'
+            TYPEXT='S'
 !.......................................................................
 !         OTHER
 !.......................................................................
@@ -2352,7 +2357,7 @@
              CALL MT09OO(   T(1,1)   ,XM(1,OOQ(1,2,S)),
      &                      XM(1,OOQ(2,1,S)),   T(1,2),
      &                   XMUL,SF,F,SG,G,SU,SV,U,V,
-     &	                 IKLBOR(1,1),IKLBOR(1,2),
+     &                   IKLBOR(1,1),IKLBOR(1,2),
      &                   NBOR,NELEB,NELMAX)
 !
              TYPDIA='Q'
@@ -2928,7 +2933,6 @@
           STOP
         ENDIF
 !
-!>>>>
 !=======================================================================
 !     MURD MATRIX
 !=======================================================================
@@ -3033,7 +3037,59 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-!<<<<
+!
+!=======================================================================
+!     SETTLING VELOCITY MATRIX
+!=======================================================================
+!
+      ELSEIF(FORMUL(1:6).EQ.'MATWC ') THEN
+!
+!-----------------------------------------------------------------------
+!
+!       P1 PRISM ROW ELEMENT
+        IF(IELM1.EQ.41) THEN
+!
+!.......................................................................
+!         P1 PRISM COLUMN ELEMENT
+          IF(IELM2.EQ.41) THEN
+            CALL MT15PP(T,XM,PPQ(1,1,S),
+     &                  XMUL,SF,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
+!
+            TYPDIA='Q'
+            TYPEXT='Q'
+!
+!.......................................................................
+!         OTHER
+!.......................................................................
+!
+!
+!.......................................................................
+!         ERROR ON THE COLUMN ELEMENT
+!.......................................................................
+!
+          ELSE
+            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
+            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
+            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
+            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!
+!-----------------------------------------------------------------------
+!       ERROR ON THE ROW ELEMENT
+!-----------------------------------------------------------------------
+!
+        ELSE
+          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
+          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
+          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
 !=======================================================================
 !     BOUSSINESQ MATRIX
@@ -3162,3 +3218,4 @@
 !
       RETURN
       END
+

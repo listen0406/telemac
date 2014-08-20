@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   21/07/2011
+! SISYPHE   V7P0                                   03/06/2014
 !***********************************************************************
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -33,6 +33,7 @@
 !----------------------------------------------------------------------C
 !======================================================================!
 !======================================================================!
+!
       !================================================================!
       SUBROUTINE BEDLOAD_BAILARD !
       !----------------------------------------------------------------!
@@ -127,20 +128,21 @@
 !
       !================================================================!
       SUBROUTINE BEDLOAD_DIFFIN
-      !----------------------------------------------------------------!
-     &  (U, V, NBOR, XNEBOR, YNEBOR, KP1BOR, MASKEL, NELBOR, NPTFR,
-     &   KENT, KSORT, KLOG, KINC, KDIR, KDDL, KNEU, MSK, CLT, LITBOR,
-     &   MASKTR, LIMTRA)
-      !----------------------------------------------------------------!
-      USE BIEF
+!     *************************
+!
+     &(U, V, NBOR, XNEBOR, YNEBOR, MASKEL, NELBOR, NPTFR,
+     & KENT, KSORT, KLOG, KDIR, KDDL, KNEU, MSK, CLT, LITBOR,
+     & MASKTR, LIMTRA,IKLBOR,NELEB,NELEBX)
+      USE BIEF_DEF
       IMPLICIT NONE
-      TYPE(BIEF_OBJ), INTENT(IN)    :: U, V, NBOR, XNEBOR, YNEBOR
-      TYPE(BIEF_OBJ), INTENT(IN)    :: KP1BOR, MASKEL, NELBOR
-      INTEGER,        INTENT(IN)    :: NPTFR, KENT, KSORT, KLOG
-      INTEGER,        INTENT(IN)    :: KINC, KDIR, KDDL, KNEU
+      TYPE(BIEF_OBJ), INTENT(IN)    :: U,V,NBOR,XNEBOR,YNEBOR
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,NELBOR
+      INTEGER,        INTENT(IN)    :: NPTFR,KENT,KSORT,KLOG
+      INTEGER,        INTENT(IN)    :: KDIR,KDDL,KNEU,NELEB,NELEBX
+      INTEGER,        INTENT(IN)    :: IKLBOR(NELEBX,2)
       LOGICAL,        INTENT(IN)    :: MSK
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CLT
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: LITBOR, MASKTR, LIMTRA
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: LITBOR, MASKTR, LIMTRA
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_DIFFIN
       !================================================================!
@@ -497,10 +499,9 @@
 !
 !
       !================================================================!
-      SUBROUTINE BEDLOAD_NERBED_VF   !
-      !----------------------------------------------------------------!
-     &(MESH,LIEBOR,KSORT,ELAY,MASBAS,QSX,QSY,AVA,NPOIN,NSEG,NPTFR,
-     & DT,QS,T1,T2,T3,BREACH, CSF_SABLE)
+      SUBROUTINE BEDLOAD_NERBED_VF !
+     &(MESH,LIEBOR,KSORT,ELAY,V2DPAR,QSX,QSY,AVA,NPOIN,NSEG,NPTFR,
+     & DT,QS,T1,T2,T3,BREACH,CSF_SABLE,NUBO,VNOIN)
       USE BIEF_DEF
       IMPLICIT NONE
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
@@ -510,8 +511,10 @@
       DOUBLE PRECISION, INTENT(IN)    :: DT
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QS, T1, T2, T3
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: BREACH
-      DOUBLE PRECISION, INTENT(IN)    :: ELAY(NPOIN),MASBAS(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN),CSF_SABLE
+      DOUBLE PRECISION, INTENT(IN)    :: ELAY(NPOIN),V2DPAR(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN), CSF_SABLE
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_NERBED_VF
       !================================================================!
@@ -612,19 +615,20 @@
 !
       !================================================================!
       SUBROUTINE BEDLOAD_SOLVS_VF
-      !----------------------------------------------------------------!
-     &(MESH,QSX,QSY,LIEBOR,UNSV2D,EBOR,BREACH,NSEG,NPTFR,NPOIN,
-     & KENT,KDIR,KDDL,DT,T10,ZFCL,FLUX,CSF_SABLE,FLBCLA,AVA,LIQBOR,QBOR)
+     &(MESH,QSX,QSY,LIMTEC,UNSV2D,EBOR,BREACH,NSEG,NPTFR,NPOIN,
+     & KENT,KDIR,KDDL,DT,T10,ZFCL,FLUX,CSF_SABLE,FLBCLA,AVA,LIQBOR,QBOR,
+     & NUBO,VNOIN)
       USE BIEF_DEF
       IMPLICIT NONE
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: QSX, QSY
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: LIEBOR,UNSV2D, EBOR
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: QSX,QSY,LIMTEC,UNSV2D,EBOR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: BREACH,LIQBOR,QBOR
       INTEGER,          INTENT(IN)    :: NSEG,NPTFR,NPOIN,KENT,KDIR,KDDL
-      DOUBLE PRECISION, INTENT(IN)    :: DT,CSF_SABLE,AVA(NPOIN)
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T10,FLBCLA
-      TYPE(BIEF_OBJ),   INTENT(INOUT)   :: ZFCL, FLUX
+      DOUBLE PRECISION, INTENT(IN)    :: DT,CSF_SABLE
+      DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN)
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T10,FLBCLA,ZFCL,FLUX
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOLVS_VF
       !================================================================!

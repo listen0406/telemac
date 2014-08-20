@@ -3,10 +3,10 @@
 !                    ******************************
 !
      &(MESH,LIEBOR,KSORT,ELAY,V2DPAR,QSX,QSY,AVA,NPOIN,NSEG,NPTFR,
-     & DT,QS,T1,T2,T3,BREACH,CSF_SABLE)
+     & DT,QS,T1,T2,T3,BREACH,CSF_SABLE,NUBO,VNOIN)
 !
 !***********************************************************************
-! SISYPHE   V6P1                                   21/07/2011
+! SISYPHE   V7P0                                   03/06/2014
 !***********************************************************************
 !
 !brief    NON ERODABLE METHOD FOR FINITE VOLUMES.
@@ -14,14 +14,9 @@
 !history  M. GONZALES DE LINARES
 !+        07/05/2002
 !+        V5P3
-!+
+!+  First version.
 !
-!history  F. HUVELIN
-!+        14/09/2004
-!+
-!+
-!
-!history  JMH
+!history  J-M HERVOUET (EDF,LNHE)
 !+        31/01/2008
 !+        V6P0
 !+   CORRECTED INITIALISATION ERROR FOR T1 AND T2
@@ -41,8 +36,14 @@
 !history  C.VILLARET (EDF-LNHE), P.TASSI (EDF-LNHE)
 !+        19/07/2011
 !+        V6P1
-!+  Name of variables   
+!+  Names of variables .  
 !+   
+!history  R.ATA (EDF-LNHE)
+!+        02/06/2014
+!+        V7P0
+!+  Corrections of normals and nubo tables 
+!+  after changes in FV data structure of Telemac-2D.
+!+  
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AVA            |-->| PERCENT AVAILABLE
@@ -55,6 +56,7 @@
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS PER CONTROL SECTION 
+!| NUBO           |-->| GLOBAL NUMBER OF EDGE EXTREMITIES  
 !| QS             |<->| BEDLOAD TRANSPORT RATE
 !| QSX            |-->| SOLID DISCHARGE X 
 !| QSY            |-->| SOLID DISCHARGE Y 
@@ -62,6 +64,7 @@
 !| T2             |<->| WORK BIEF_OBJ STRUCTURE
 !| T3             |<->| WORK BIEF_OBJ STRUCTURE
 !| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
+!| VNOIN          |-->| OUTWARD UNIT NORMALS                        
 !| CSF_SABLE      |-->| VOLUME CONCENTRATION OF SAND (1-POROSITY)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -82,13 +85,16 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: BREACH
       DOUBLE PRECISION, INTENT(IN)    :: ELAY(NPOIN),V2DPAR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN), CSF_SABLE
+! RA
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I, K
       INTEGER          :: IEL, IEL1, IEL2, ISEGIN
       DOUBLE PRECISION :: QSP1, QSP2, QSPC
-      DOUBLE PRECISION :: XN, YN, TEMP
+      DOUBLE PRECISION :: XN, YN, TEMP,PROD_SCAL
       DOUBLE PRECISION :: VNOIN1, VNOIN2, RNORM
 !
 !======================================================================!
@@ -127,31 +133,37 @@
 !
       DO ISEGIN = 1, NSEG
 !
-         IEL1 = MESH%NUBO%I(2*ISEGIN - 1)
-         IEL2 = MESH%NUBO%I(2*ISEGIN    )
+        IEL1 = NUBO(1,ISEGIN)
+        IEL2 = NUBO(2,ISEGIN)
 !
-         ! II.1 - SEGMENT LENGTH (RNORM)
-         ! ----------------------------------
-         VNOIN1 = MESH%VNOIN%R(3*ISEGIN - 2)
-         VNOIN2 = MESH%VNOIN%R(3*ISEGIN - 1)
-         RNORM  = MESH%VNOIN%R(3*ISEGIN    )
+        ! II.1 - SEGMENT LENGTH (RNORM)
+        ! ----------------------------------
+        VNOIN1 = VNOIN(1,ISEGIN)
+        VNOIN2 = VNOIN(2,ISEGIN)
+        RNORM  = VNOIN(3,ISEGIN)
+        PROD_SCAL= (MESH%X%R(IEL2)-MESH%X%R(IEL1))*VNOIN1+
+     &             (MESH%Y%R(IEL2)-MESH%Y%R(IEL1))*VNOIN2
+        IF(PROD_SCAL.LT.0.D0)THEN
+          IEL1 = NUBO(2,ISEGIN)
+          IEL2 = NUBO(1,ISEGIN)
+        ENDIF
 !
-         ! II.2 - PROJECTS QS FOR THE SEGMENT ONTO THE SEGMENT NORMAL
-         ! ------------------------------------------------------------
-         QSP1 = VNOIN1*QSX%R(IEL1) + VNOIN2*QSY%R(IEL1)
-         QSP2 = VNOIN1*QSX%R(IEL2) + VNOIN2*QSY%R(IEL2)
-         QSPC = (QSP1+QSP2)*0.5D0
+        ! II.2 - PROJECTS QS FOR THE SEGMENT ONTO THE SEGMENT NORMAL
+        ! ------------------------------------------------------------
+        QSP1 = VNOIN1*QSX%R(IEL1) + VNOIN2*QSY%R(IEL1)
+        QSP2 = VNOIN1*QSX%R(IEL2) + VNOIN2*QSY%R(IEL2)
+        QSPC = (QSP1+QSP2)*0.5D0
 !
-         ! II.3 - QS SUCH AS THE OUTGOING FLUX IS MAXIMUM
-         ! ----------------------------------------------
-         T1%R(IEL1) = T1%R(IEL1) + RNORM*MAX(QSPC,QSP1,0.D0)
-         T1%R(IEL2) = T1%R(IEL2) - RNORM*MIN(QSPC,QSP2,0.D0)
+        ! II.3 - QS SUCH AS THE OUTGOING FLUX IS MAXIMUM
+        ! ----------------------------------------------
+        T1%R(IEL1) = T1%R(IEL1) + RNORM*MAX(QSPC,QSP1,0.D0)
+        T1%R(IEL2) = T1%R(IEL2) - RNORM*MIN(QSPC,QSP2,0.D0)
 !
-         IF(QSPC > 0.D0) THEN
-           T2%R(IEL1) = T2%R(IEL1) + RNORM*QSP1
-         ELSEIF(QSPC < 0.D0) THEN
-           T2%R(IEL2) = T2%R(IEL2) - RNORM*QSP2
-         ENDIF
+        IF(QSPC > 0.D0) THEN
+          T2%R(IEL1) = T2%R(IEL1) + RNORM*QSP1
+        ELSEIF(QSPC < 0.D0) THEN
+          T2%R(IEL2) = T2%R(IEL2) - RNORM*QSP2
+        ENDIF
 !
       ENDDO
 !
@@ -160,29 +172,29 @@
       ! ************************************** !
 !
       DO K = 1, NPTFR
-         IEL = MESH%NBOR%I(K)
+        IEL = MESH%NBOR%I(K)
 !
-         ! III.1 - FREE EVOLUTION: SEDIMENTS ARE FREE TO LEAVE
-         ! ---------------------------------------------------------
-         IF (LIEBOR%I(K) == KSORT) THEN
+        ! III.1 - FREE EVOLUTION: SEDIMENTS ARE FREE TO LEAVE
+        ! ---------------------------------------------------------
+        IF (LIEBOR%I(K) == KSORT) THEN
 !
-            ! XNEBOR (*+NPTFR) AND YNEBOR (*+NPTFR)
-            ! CONTAIN THE VECTOR NORMAL TO A BOUNDARY NODE
-            ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            XN   = MESH%XNEBOR%R(K+NPTFR)
-            YN   = MESH%YNEBOR%R(K+NPTFR)
-            TEMP = QSX%R(IEL)*XN + QSY%R(IEL)*YN
-            IF (TEMP > 0.D0) THEN
-               T1%R(IEL) = T1%R(IEL) + TEMP
-               T2%R(IEL) = T2%R(IEL) + TEMP
-            ENDIF
+          ! XNEBOR (*+NPTFR) AND YNEBOR (*+NPTFR)
+          ! CONTAIN THE VECTOR NORMAL TO A BOUNDARY NODE
+          ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          XN   = MESH%XNEBOR%R(K+NPTFR)
+          YN   = MESH%YNEBOR%R(K+NPTFR)
+          TEMP = QSX%R(IEL)*XN + QSY%R(IEL)*YN
+          IF (TEMP > 0.D0) THEN
+            T1%R(IEL) = T1%R(IEL) + TEMP
+            T2%R(IEL) = T2%R(IEL) + TEMP
+          ENDIF
 !
-         ENDIF
+        ENDIF
 !
-         ! III.2 - FOR A SOLID BOUNDARY: NOTHING TO PROGRAM
-         !         BECAUSE THE SEDIMENT FLUX IS ZERO HERE
-         !         FOR IMPOSED EVOLUTION : SEE BEDLOAD_SOLVS_VF.F
-         ! --------------------------------------------------------
+        ! III.2 - FOR A SOLID BOUNDARY: NOTHING TO PROGRAM
+        !         BECAUSE THE SEDIMENT FLUX IS ZERO HERE
+        !         FOR IMPOSED EVOLUTION : SEE BEDLOAD_SOLVS_VF.F
+        ! --------------------------------------------------------
       ENDDO
 !
       IF(NCSIZE > 1) THEN
@@ -196,17 +208,17 @@
 !
       DO I = 1, NPOIN
 !
-         T3%R(I)=ELAY(I)*V2DPAR(I)*AVA(I)* CSF_SABLE/DT
-         IF (T3%R(I) < 0.D0) T3%R(I) = 0.D0
+        T3%R(I)=ELAY(I)*V2DPAR(I)*AVA(I)* CSF_SABLE/DT
+        IF (T3%R(I) < 0.D0) T3%R(I) = 0.D0
 !
-         ! IF THE OUTGOING FLUX IS TOO LARGE, QS IS CAPPED AT THE NODE
-         ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         IF(T1%R(I) > T3%R(I)) THEN
-            BREACH%I(I) = 1
-            IF(T2%R(I) > T3%R(I)) THEN
-              QS%R(I) = QS%R(I)*T3%R(I)/T2%R(I)
-            ENDIF
-         ENDIF
+        ! IF THE OUTGOING FLUX IS TOO LARGE, QS IS CAPPED AT THE NODE
+        ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        IF(T1%R(I) > T3%R(I)) THEN
+          BREACH%I(I) = 1
+          IF(T2%R(I) > T3%R(I)) THEN
+            QS%R(I) = QS%R(I)*T3%R(I)/T2%R(I)
+          ENDIF
+        ENDIF
 !
       ENDDO
 !
@@ -215,3 +227,4 @@
 !
       RETURN
       END
+

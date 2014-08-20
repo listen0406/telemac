@@ -101,68 +101,68 @@
 !
       IF(IELMF.EQ.0) THEN
 !
-      DO 1 IELEM = 1 , NELEM
-!  TO BE OPTIMISED
-      F1 = F(IELEM)
-      F2 = F(IELEM)
+        DO IELEM = 1 , NELEM
+!         TO BE OPTIMISED...
+          F1 = F(IELEM)
+          F2 = F(IELEM)
 !
-      F12 = F1 + F2
+          F12 = F1 + F2
 !
-      DET1 = LGSEG(IELEM) * SUR12
+          DET1 = LGSEG(IELEM) * SUR12
 !
-      A11(IELEM) = DET1 * (F12+2*F1)
-      A12(IELEM) = DET1 * F12
-      A22(IELEM) = DET1 * (F12+2*F2)
+          A11(IELEM) = DET1 * (F12+2*F1)
+          A12(IELEM) = DET1 * F12
+          A22(IELEM) = DET1 * (F12+2*F2)
 !
-1     CONTINUE
+        ENDDO 
 !
 !     F LINEAR BY SEGMENT, IN A BOUNDARY ARRAY
 !     NOTE: IKLE IS HERE A BOUNDARY IKLE
 !
       ELSEIF(IELMF.EQ.1) THEN
 !
-      DO 2 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
-      F1 = F(IKLE1(IELEM))
-      F2 = F(IKLE2(IELEM))
-      F12 = F1 + F2
-      DET1 = LGSEG(IELEM) * SUR12
-      A11(IELEM) = DET1 * (F12+2*F1)
-      A12(IELEM) = DET1 * F12
-      A22(IELEM) = DET1 * (F12+2*F2)
+          F1 = F(IKLE1(IELEM))
+          F2 = F(IKLE2(IELEM))
+          F12 = F1 + F2
+          DET1 = LGSEG(IELEM) * SUR12
+          A11(IELEM) = DET1 * (F12+2*F1)
+          A12(IELEM) = DET1 * F12
+          A22(IELEM) = DET1 * (F12+2*F2)
 !
-2     CONTINUE
+        ENDDO 
 !
 !     F LINEAR, IN AN ARRAY DEFINED ON THE DOMAIN
 !
       ELSEIF(IELMF.EQ.11.OR.IELMF.EQ.21) THEN
 !
-      DO 3 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
-      F1 = F(NBOR(IKLE1(IELEM)))
-      F2 = F(NBOR(IKLE2(IELEM)))
-      F12 = F1 + F2
-      DET1 = LGSEG(IELEM) * SUR12
-      A11(IELEM) = DET1 * (F12+2*F1)
-      A12(IELEM) = DET1 * F12
-      A22(IELEM) = DET1 * (F12+2*F2)
+          F1 = F(NBOR(IKLE1(IELEM)))
+          F2 = F(NBOR(IKLE2(IELEM)))
+          F12 = F1 + F2
+          DET1 = LGSEG(IELEM) * SUR12
+          A11(IELEM) = DET1 * (F12+2*F1)
+          A12(IELEM) = DET1 * F12
+          A22(IELEM) = DET1 * (F12+2*F2)
 !
-3     CONTINUE
+        ENDDO 
 !
 !     OTHER TYPES OF DISCRETISATION OF F
 !
       ELSE
 !
-       IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-       IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-100    FORMAT(1X,'MT0600 (BIEF) :',/,
-     &        1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-101    FORMAT(1X,'MT0600 (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
-     &        1X,'REAL NAME: ',A6)
-       CALL PLANTE(1)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
+        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
+100     FORMAT(1X,'MT0600 (BIEF) :',/,
+     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+101     FORMAT(1X,'MT0600 (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
+     &         1X,'REAL NAME: ',A6)
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

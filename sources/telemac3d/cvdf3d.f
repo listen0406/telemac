@@ -16,10 +16,11 @@
      & TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETADI,
      & YAWCC,WCC,AGGLOD,NSCE,SOURCES,FSCE,NUMLIQ,DIRFLU,NFRLIQ,
      & VOLUT,ZT,ZPROP,RAIN,PLUIE,PARAPLUIE,TRAIN,
-     & FLODEL,FLOPAR,SIGMAG,IPBOT,MAXADV)
+     & FLODEL,FLOPAR,SIGMAG,IPBOT,MAXADV,FLUDPT,FLUDP,FLUER,
+     & VOLU2D,V2DPAR,SETDEP)
 !
 !***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    SOLVES THE ADVECTION-DIFFUSION STEP.
@@ -57,6 +58,24 @@
 !+   S0F%TYPR now restored at the end, for a possible new use if there
 !+   iterations for non linearities.
 !
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
+!
+!history  J.M. HERVOUET (LNHE)
+!+        11/03/2014
+!+        V6P3
+!+   Call to DIFFV removed (other solution prepared to remove
+!+   horizontal diffusion if necessary). To remove vertical diffusion
+!+   now component TYPR used (with corresponding implementation in
+!+   MT02PP.F.
+!
+!history  J.M. HERVOUET (EDF LAB, LNHE)
+!+        29/04/2014
+!+        V7P0
+!+   Argument SETDEP added to diff3d.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
 !|                |   |  NU*DF/DN = AFBORF*U + BFBORF
@@ -78,6 +97,7 @@
 !| CLIMIN         |-->| LOGICAL FOR CLIPPING (MIN VALUE)
 !| DIRFLU         |-->| TREATMENT OF FLUXES AT THE BOUNDARIES
 !| DT             |-->| TIME STEP
+!|    SETDEP      |-->| INTEGER FOR SETTLING AND DEPOSITION CONVECTION SCHEME
 !| FBORF          |<->| DIRICHLET CONDITIONS ON F AT THE BOTTOM
 !| FBORL          |<->| DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
 !| FBORS          |<->| DIRICHLET CONDITIONS ON F AT THE SURFACE
@@ -85,6 +105,8 @@
 !| FD             |<->| VARIABLE AFTER DIFFUSION
 !| FLODEL         |-->| FLUXES BY SEGMENT
 !| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
+!| FLUDPT         |-->| IMPLICIT DEPOSITION FLUX (SEDIMENT)
+!| FLUER          |-->| EROSION FLUX (SEDIMENT)
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
 !| FLUXF          |<->| FLUX FOR F
@@ -221,20 +243,24 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MMURD,MURD_TF,MTRA1
       TYPE(BIEF_OBJ), INTENT(IN)      :: VOLUN,VOLUNPAR,VOLUPAR
       TYPE(BIEF_OBJ), TARGET, INTENT(IN) :: VOLU
-      LOGICAL, INTENT(IN)             :: INCHYD,YASEM3D,YAWCC
+      LOGICAL, INTENT(IN)             :: INCHYD,YASEM3D
+      LOGICAL, INTENT(INOUT)          :: YAWCC
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKPT,MASKBR,H,SVIDE
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
       INTEGER, INTENT(IN)             :: IELM3,IELM2H,IELM2V,NSCE
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D,IT1,IT2,TRAV3,MTRA2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MSUPG,MDIFF,MATR2H
       DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE)
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FLUDPT, VOLU2D, V2DPAR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUDP, FLUER
+      INTEGER, INTENT(IN)             :: SETDEP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IP,K,IPTFR,IS,I,IIS,PARA,DIM1X
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
       DOUBLE PRECISION STOFD,TETASUPG
-      CHARACTER(LEN=1) :: S0FTYPR
+      CHARACTER(LEN=1) :: S0FTYPR,NUZTYPR
       TYPE(BIEF_OBJ), POINTER :: VOLUME,S0F2
 !
 !     FUNCTIONS
@@ -250,9 +276,10 @@
 !
       DIM1X=BIEF_DIM2_EXT(IELM3,IELM3,1,'Q',MESH3D)
 !
-!     SAVING S0F%TYPR
+!     SAVING S0F%TYPR AND NUZ%TYPR
 !
       S0FTYPR=S0F%TYPR
+      NUZTYPR=VISCF%ADR(3)%P%TYPR
 !
 !     DEALING WITH A VELOCITY ?
 !      
@@ -413,20 +440,20 @@
 !
       ELSEIF(SCHCF.EQ.ADV_LPO) THEN
 !
-         CALL MURD3D(FC%R,FN%R,VOLU%R,VOLUN%R,T3_01%R,T3_01,
-     &               MESH3D%M%D%R,MESH3D%M%X%R,DIM1X,
-     &               T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
-     &               IKLE3%I,MESH3D,
-     &               NELEM3,NPOIN3,DT,SCHCF,LV,MSK,MASKEL%R,INFOR,
-     &               CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,SOURCES,FSCE,
-     &               RAIN,PARAPLUIE%R,TRAIN,NPOIN2,
-     &               TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
-     &               FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
-     &               MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3)
+        CALL MURD3D(FC%R,FN%R,VOLU%R,VOLUN%R,T3_01%R,T3_01,
+     &              MESH3D%M%D%R,MESH3D%M%X%R,DIM1X,
+     &              T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
+     &              IKLE3%I,MESH3D,
+     &              NELEM3,NPOIN3,DT,SCHCF,LV,MSK,MASKEL%R,INFOR,
+     &              CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,SOURCES,FSCE,
+     &              RAIN,PARAPLUIE%R,TRAIN,NPOIN2,
+     &              TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
+     &              FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
+     &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3)
 !
-!        S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
-!        IF DIFF3D IS CALLED AFTER
-         S0F%TYPR='0'
+!       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
+!       IF DIFF3D IS CALLED AFTER
+        S0F%TYPR='0'
 !
 !-----------------------------------------------------------------------
 !
@@ -434,22 +461,22 @@
 !
       ELSEIF(SCHCF.EQ.ADV_LPO_TF) THEN
 !
-         CALL MURD3D_POS(FC%R,FN%R,VOLU%R,VOLU,VOLUN%R,VOLUN,
-     &                   T3_01%R,T3_01,MESH3D%M%X%R,
-     &                   T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
-     &                   MESH2D,MESH3D,
-     &                   NELEM3,NPOIN3,DT,SCHCF,MSK,MASKEL%R,INFOR,
-     &                   CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,SOURCES,FSCE,
-     &                   RAIN,PARAPLUIE%R,TRAIN,NPOIN2,OPTBAN,
-     &                   FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
-     &                   MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
-     &                   TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
-     &                   TRAV3%ADR(8)%P,
-     &                   TRAV3%ADR(9)%P,2,IELM3,MAXADV)
+        CALL MURD3D_POS(FC%R,FN%R,VOLU%R,VOLU,VOLUN%R,VOLUN,
+     &                  T3_01%R,T3_01,MESH3D%M%X%R,
+     &                  T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
+     &                  MESH2D,MESH3D,
+     &                  NELEM3,NPOIN3,DT,SCHCF,MSK,MASKEL%R,INFOR,
+     &                  CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,SOURCES,FSCE,
+     &                  RAIN,PARAPLUIE%R,TRAIN,NPOIN2,OPTBAN,
+     &                  FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
+     &                  MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
+     &                  TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
+     &                  TRAV3%ADR(8)%P,
+     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV)
 !
-!        S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
-!        IF DIFF3D IS CALLED AFTER
-         S0F%TYPR='0'
+!       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
+!       IF DIFF3D IS CALLED AFTER
+        S0F%TYPR='0'
 !
 !-----------------------------------------------------------------------
 !
@@ -457,26 +484,26 @@
 !
       ELSEIF(SCHCF.EQ.ADV_NSC_TF) THEN
 !
-         PARA=0
-         IF(NCSIZE.GT.1) PARA=MESH3D%NSEG
-         CALL MURD3D_POS(FC%R,FN%R,VOLU%R,VOLU,VOLUN%R,VOLUN,
-     &                   T3_01%R,T3_01,MESH3D%M%X%R,
-     &                   T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
-     &                   MESH2D,MESH3D,
-     &                   NELEM3,NPOIN3,DT,SCHCF,MSK,MASKEL%R,INFOR,
-     &                   CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,SOURCES,FSCE,
-     &                   RAIN,PARAPLUIE%R,TRAIN,NPOIN2,OPTBAN,
-     &                   MURD_TF%X%R(1     :MESH3D%NSEG     ),
-     &                   MURD_TF%X%R(1+PARA:MESH3D%NSEG+PARA),
-     &                   MESH3D%GLOSEG%I,
-     &                   MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
-     &                   TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
-     &                   TRAV3%ADR(8)%P,
-     &                   TRAV3%ADR(9)%P,2,IELM3,MAXADV)
+        PARA=0
+        IF(NCSIZE.GT.1) PARA=MESH3D%NSEG
+        CALL MURD3D_POS(FC%R,FN%R,VOLU%R,VOLU,VOLUN%R,VOLUN,
+     &                  T3_01%R,T3_01,MESH3D%M%X%R,
+     &                  T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
+     &                  MESH2D,MESH3D,
+     &                  NELEM3,NPOIN3,DT,SCHCF,MSK,MASKEL%R,INFOR,
+     &                  CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,SOURCES,FSCE,
+     &                  RAIN,PARAPLUIE%R,TRAIN,NPOIN2,OPTBAN,
+     &                  MURD_TF%X%R(1     :MESH3D%NSEG     ),
+     &                  MURD_TF%X%R(1+PARA:MESH3D%NSEG+PARA),
+     &                  MESH3D%GLOSEG%I,
+     &                  MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
+     &                  TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
+     &                  TRAV3%ADR(8)%P,
+     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV)
 !
-!        S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
-!        IF DIFF3D IS CALLED AFTER
-         S0F%TYPR='0'
+!       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
+!       IF DIFF3D IS CALLED AFTER
+        S0F%TYPR='0'
 !
 !-----------------------------------------------------------------------
 !
@@ -485,6 +512,24 @@
       ELSE
 !
         CALL OS ( 'X=Y     ' , X=FC , Y=FN )
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     EXPLICIT VERTICAL DIFFUSION SCHEME FOR SEDIMENTS ADDED HERE
+!
+      IF(YAWCC.AND.SETDEP.EQ.1) THEN
+!
+        CALL SET_DIF(FC%R,VOLU2D,MESH3D,NPOIN2,NPOIN3,DT,FLUXF,NPLAN,
+     &               WCC,FLUDPT,FLUDP,FLUER,IPBOT,VISCF%ADR(3)%P)
+!
+!       VERTICAL DIFFUSION HAS ALREADY BEEN TREATED THEN IT IS SET
+!       TO 0 (VIRTUALLY, WITH COMPONENT TYPR, SEE HOW MT02PP IS WRITTEN).
+!       IDEM WITH SETTLING VELOCITY
+!
+        VISCF%ADR(3)%P%TYPR='0'
+        YAWCC=.FALSE.
 !
       ENDIF
 !
@@ -557,7 +602,7 @@
 !         RAIN HAS ALREADY BEEN TREATED BY DISTRIBUTIVE SCHEMES
           YARAIN=.FALSE.
         ENDIF
-!
+! 
         CALL DIFF3D(FD,FC,FN,VISCF,SIGMAF,
      &              S0F,YAS0F,S1F,YAS1F,
      &              FBORL,FBORF,FBORS,AFBORL,AFBORF,AFBORS,
@@ -571,8 +616,9 @@
      &              MDIFF,MATR2H,MASKBR,SVIDE,MSK,MASKEL,H,
      &              NPLAN,OPTBAN,OPTDIF,TETADI,YAWCC,WCC,AGGLOD,
      &              VOLUME,YASCE,NSCE,FSCE,SOURCES,TETASUPG,
-     &              VELOCITY,YARAIN,PLUIE%R,TRAIN,SIGMAG,IPBOT)
-!
+     &              VELOCITY,YARAIN,PLUIE%R,TRAIN,SIGMAG,IPBOT,
+     &              SETDEP)
+! 
         IF(SCHCF.EQ.ADV_SUP.AND..NOT.VELOCITY) THEN
 !         MESH3D%Z RESTORED
           MESH3D%Z%R=>SAVEZ
@@ -632,21 +678,19 @@
         DO IP=1,NPTFR3
           IF(DIRFLU(NUMLIQ(IP)).EQ.2) THEN
             IF(LIFBOL%I(IP+NPTFR3).EQ.KENT .OR.
-     &         LIFBOL%I(IP+NPTFR3).EQ.KENTU.OR.
-     &         LIFBOL%I(IP+NPTFR3).EQ.KADH     ) THEN
-!              ONLY ENTRANCES
-               I=NBOR3%I(IP)
-               IF(FLUEXTPAR%R(I).LT.0.D0) THEN
-                 STOFD=FD%R(I)
-                 LAMBDA=-FLUEXTPAR%R(I)*TETASUPG*DT/
-     &                   MAX(VOLUPAR%R(I),1.D-10)
-                 FD%R(I)=STOFD+LAMBDA*(FN%R(I)-STOFD)
-!                CORRECTION OF FLUX
-!                IF(CALFLU) THEN
-!                  A POSTERIORI ADDED MASS DUE TO CORRECTION
-                   FLUXF=FLUXF-VOLU%R(I)*(FD%R(I)-STOFD)
-!                ENDIF
-               ENDIF
+     &        LIFBOL%I(IP+NPTFR3).EQ.KENTU.OR.
+     &        LIFBOL%I(IP+NPTFR3).EQ.KADH     ) THEN
+!             ONLY ENTRANCES
+              I=NBOR3%I(IP)
+              IF(FLUEXTPAR%R(I).LT.0.D0) THEN
+                STOFD=FD%R(I)
+                LAMBDA=-FLUEXTPAR%R(I)*TETASUPG*DT/
+     &                  MAX(VOLUPAR%R(I),1.D-10)
+                FD%R(I)=STOFD+LAMBDA*(FN%R(I)-STOFD)
+!               CORRECTION OF FLUX
+!               A POSTERIORI ADDED MASS DUE TO CORRECTION
+                FLUXF=FLUXF-VOLU%R(I)*(FD%R(I)-STOFD)
+              ENDIF
             ENDIF
           ENDIF
         ENDDO
@@ -675,6 +719,10 @@
 !                        SUB ITERATION)
 !
       S0F%TYPR=S0FTYPR
+!
+!     RESTORING NUZ FOR FURTHER USES
+!
+      VISCF%ADR(3)%P%TYPR=NUZTYPR
 !
 !-----------------------------------------------------------------------
 !

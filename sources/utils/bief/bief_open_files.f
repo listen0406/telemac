@@ -136,13 +136,13 @@
               IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
                 IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:5).NE.'WRITE') THEN
                   CALL OPEN_FILE_MED(
-     &                PATH(1:NCAR)//TRIM(FILES(I)%TELNAME),
+     &                FILE_NAME,
      &                FILES(I)%LU,FILES(I)%ACTION)
                 ENDIF
 !             PARALLEL MODE, OTHER FILE TYPE
               ELSE
                 CALL OPEN_FILE_MED(
-     &               PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+     &               FILE_NAME
      &               //EXTENS(NCSIZE-1,IPID),FILES(I)%LU,
      &               FILES(I)%ACTION)
               ENDIF
@@ -161,7 +161,7 @@
               IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
                 IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:5).NE.'WRITE') THEN
                   OPEN(FILES(I)%LU,
-     &                 FILE=PATH(1:NCAR)//TRIM(FILES(I)%TELNAME),
+     &                 FILE=FILE_NAME,
      &                 FORM=FORME,ACTION=FILES(I)%ACTION)
                 ENDIF
 !             PARALLEL, OTHER FILE TYPE
@@ -182,12 +182,12 @@
               IF(TITLE(73:79).EQ.'SERAFIN') THEN
                 IF(FILES(I)%FMT(8:8).NE.TITLE(80:80)) THEN
                   IF(LNG.EQ.1) THEN
-                    WRITE(LU,*) 'FICHIER : ',FILES(I)%NAME
+                    WRITE(LU,*) 'FICHIER : ',FILE_NAME
                     WRITE(LU,*) 'FORMAT ANNONCE : ',FILES(I)%FMT
                     WRITE(LU,*) 'FORMAT REEL : ',TITLE(73:80)
                   ENDIF
                   IF(LNG.EQ.2) THEN
-                    WRITE(LU,*) 'FILE: ',FILES(I)%NAME
+                    WRITE(LU,*) 'FILE: ',FILE_NAME
                     WRITE(LU,*) 'DECLARED FORMAT: ',FILES(I)%FMT
                     WRITE(LU,*) 'REAL FORMAT: ',TITLE(73:80)
                   ENDIF
@@ -213,3 +213,4 @@
 !
       RETURN
       END
+

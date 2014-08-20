@@ -2,8 +2,8 @@
 path: <root>|sources|utils|gretel
 module: gretel
 liborder: special gretel
-version: v7p0
-name: GRETEL_AUTOP
+version: v6p3
+name: HOMERE_GRETEL
 
 [gretel]
 path: <root>|sources|utils|gretel
@@ -11,6 +11,7 @@ files: gretel_read_dataset.f
   gretel_skip_header.f
   gretel_cpikle2.f
   gretel_autop.f
+  homere_gretel.f
 
 [special]
 path: <root>|sources|utils|special

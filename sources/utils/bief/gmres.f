@@ -5,7 +5,7 @@
      & (X,A,B,MESH,R0,V,AV,CFG,INFOGR,AUX)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   12/06/2014
 !***********************************************************************
 !
 !brief    SOLVES A LINEAR SYSTEM A X = B
@@ -104,15 +104,9 @@
 !+                     I
 !+-----------------------------------------------------------------------
 !
-!history  C MOULIN (LNH)
-!+        26/08/93
-!+
-!+
-!
-!history  J-M  HERVOUET  (LNH)
-!+        24/04/97
-!+        V5P6
-!+
+!history  J-M HERVOUET & C. MOULIN (LNH)
+!+        26/08/1993
+!+   First version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -125,6 +119,13 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        12/06/2014
+!+        V7P0
+!+   The case A=diagonal caused a crash, because in that case the Krylov
+!+   space cannot be a basis. This case is now treated since the
+!+   solution is easily found : X=A%D/B
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A              |-->| MATRIX OF THE SYSTEM
@@ -216,7 +217,7 @@
       NR0=SQRT(NR0)
       PREC = NR0/NB
 !
-      IF (PREC.LE.CFG%EPS) GO TO 3000
+      IF(PREC.LE.CFG%EPS) GO TO 3000
 !
 !-----------------------------------------------------------------------
 !                   ITERATIONS LOOP
@@ -237,7 +238,7 @@
 !
 !     K-1 1ST COLUMNS
 !
-      DO 10 J=1,K-1
+      DO J=1,K-1
 !
         IF(PRECO) THEN
           CALL GOUP(B , AUX , V%ADR(J)%P ,'D',MESH,.TRUE.)
@@ -249,20 +250,52 @@
 !
         CALL OS('X=Y     ', V%ADR(J+1)%P ,AV%ADR(J)%P , X , BID )
 !
-        DO 30 I = 1,J
+        DO I = 1,J
 !
           H(I,J) = P_DOTS( V%ADR(J+1)%P , V%ADR(I)%P , MESH )
-!
           CALL OS('X=X+CY  ',V%ADR(J+1)%P,V%ADR(I)%P,V%ADR(I)%P,-H(I,J))
 !
-30      CONTINUE
+        ENDDO
 !
-         H(J+1,J)=P_DOTS(V%ADR(J+1)%P,V%ADR(J+1)%P,MESH)
-         H(J+1,J) = SQRT( H(J+1,J) )
+        H(J+1,J)=P_DOTS(V%ADR(J+1)%P,V%ADR(J+1)%P,MESH)
+        H(J+1,J) = SQRT( H(J+1,J) )
 !
-         CALL OS('X=CX    ',V%ADR(J+1)%P, B, B, 1.D0/H(J+1,J))
+        IF(H(J+1,J).LT.1.D-20) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'GMRES : ECHEC DE L''ALGORITHME, MATRICE'
+            WRITE(LU,*) 'DESORMAIS SUPPOSEE DIAGONALE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'GMRES: ALGORITHM FAILS, MATRIX ASSUMED'
+            WRITE(LU,*) 'DIAGONAL'
+          ENDIF
+!         SIMPLE SOLUTION IF A DIAGONAL...
+!         HERE NOT DONE FOR BLOCKS...
+          IF(A%TYPE.EQ.3) THEN
+            CALL OS('X=Y/Z   ',X=X%ADR(1)%P,Y=B%ADR(1)%P,Z=A%D)
+          ELSE
+            WRITE(LU,*) 'CASE NOT IMPLEMENTED IN GMRES'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          CALL MATRBL('X=AY    ',R0,A,X,BID,MESH)
+          CALL OS('X=X-Y   ', R0 , B , B , BID )
+          NR0=P_DOTS(R0,R0,MESH)
+          NR0=SQRT(NR0)
+          PREC = NR0/NB
+          IF(PREC.LE.CFG%EPS) THEN
+            GO TO 3000
+          ELSE
+            WRITE(LU,*) 'PREC=',PREC,' CFG%EPS=',CFG%EPS
+            WRITE(LU,*) 'GMRES: MATRIX NOT DIAGONAL,'
+            WRITE(LU,*) '       ALGORITHM FAILS.'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
+        CALL OS('X=CX    ',V%ADR(J+1)%P, B, B, 1.D0/H(J+1,J))
 !
-10    CONTINUE
+      ENDDO ! J
 !
 ! K-TH COLUMN (VECTOR V(K+1) IS NOT COMPLETELY BUILT)
 !
@@ -276,12 +309,12 @@
 !
         H(K+1,K) = P_DOTS( AV%ADR(K)%P , AV%ADR(K)%P , MESH )
 !
-        DO 31 I = 1,K
+        DO I = 1,K
 !
           H(I,K) = P_DOTS( AV%ADR(K)%P , V%ADR(I)%P , MESH )
           H(K+1,K) = H(K+1,K) - H(I,K)**2
 !
-31      CONTINUE
+        ENDDO ! I 
 !       IN THEORY H(K+1,K) IS POSITIVE
 !       TO MACHINE ACCURACY
         H(K+1,K) = SQRT( ABS(H(K+1,K)) )
@@ -295,15 +328,15 @@
 !
 !  ROTATIONS IN RANGE [1 - K]
 !
-      DO 40 I = 1 , K
+      DO I = 1 , K
 !
 !     MODIFIES COLUMN I OF H BY THE PREVIOUS ROTATIONS
       IF(I.GE.2) THEN
-        DO 41 J = 1,I-1
+        DO J = 1,I-1
           ZZ       =  C(J) * H(J,I) + S(J) * H(J+1,I)
           H(J+1,I) = -S(J) * H(J,I) + C(J) * H(J+1,I)
           H(J,I) = ZZ
-41      CONTINUE
+        ENDDO ! J 
       ENDIF
 !     MODIFIES COLUMN I OF H BY ROTATION I
       R = SQRT( H(I,I)**2 + H(I+1,I)**2 )
@@ -322,7 +355,7 @@
       E(I+1) = -S(I) * E(I)
       E(I  ) =  C(I) * E(I)
 !
-40    CONTINUE
+      ENDDO ! I 
 !
 !-----------------------------------------------------------------------
 ! SOLVES SYSTEM H*Y = E     (H UPPER TRIANGULAR OF DIMENSION K)
@@ -332,18 +365,18 @@
 !-----------------------------------------------------------------------
 !
       E(K) = E(K) / H(K,K)
-      DO 120 J = K-1,1,-1
-      DO 130 L = J+1,K
+      DO J = K-1,1,-1
+      DO L = J+1,K
         E(J) = E(J) - H(J,L) * E(L)
-130   CONTINUE
+      ENDDO ! L 
       E(J) = E(J) / H(J,J)
-120   CONTINUE
+      ENDDO ! J 
 !
 !-----------------------------------------------------------------------
 ! BUILDS THE SOLUTION FOR STEP M : X(M+1) = X(M) + VK * Y(K)
 !-----------------------------------------------------------------------
 !
-      DO 150 L = 1,K
+      DO L = 1,K
 !
 !  COMPUTES THE NEW SOLUTION X
 !
@@ -353,7 +386,7 @@
 !
         CALL OS('X=X+CY  ', R0 , AV%ADR(L)%P , R0 , E(L) )
 !
-150   CONTINUE
+      ENDDO ! L 
 !
 ! CHECKS THAT THE ACCURACY IS NOT ALREADY REACHED
 ! THE RESIDUAL NORM IS GIVEN BY ABS(E(K+1))
@@ -426,3 +459,4 @@
 !-----------------------------------------------------------------------
 !
       END
+

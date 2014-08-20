@@ -2,11 +2,11 @@
                      SUBROUTINE OIL_FLOT
 !                    *******************
 !
-     &(PARTICULES,NFLOT,NFLOT_MAX,MESH,LT,VOLDEV,RHO_OIL,
-     &NB_COMPO,NB_HAP,FMCOMPO,TBCOMPO,FMHAP,TBHAP,SOLU,ETAL,AREA)
+     &(PARTICULES,NFLOT,NFLOT_MAX,MESH,LT,VOLDEV,RHO_OIL,NB_COMPO,
+     &NB_HAP,FMCOMPO,TBCOMPO,FMHAP,TBHAP,SOLU,ETAL,AREA,NPLAN,GRAV)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D & TELEMAC3D  V6P3                               21/08/2010
 !***********************************************************************
 !
 !brief    THE USER MUST GIVE :
@@ -45,23 +45,27 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| TIME
-!| ELTFLO         |-->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
+!| ETAFLO         |<->| LEVELS WHERE ARE THE FLOATS
 !| LT             |-->| CURRENT TIME STEP
 !| MESH           |<->| MESH STRUCTURE
 !| NFLOT          |-->| NUMBER OF FLOATS
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
 !| NIT            |-->| NUMBER OF TIME STEPS
+!| NPLAN          |-->| NUMBER OF PLANES
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| PARTICULES     |<->| OIL STRUCTURE DEFINED IN BIEF DEF
-!| SHPFLO         |-->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR 
+!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR 
 !|                |   | ELEMENTS.
-!| X,Y            |-->| COORDINATES OF POINTS IN THE MESH
-!| XFLOT,YFLOT    |-->| POSITIONS OF FLOATING BODIES
+!| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR LEVEL
+!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
+!| XFLOT          |<->| ABSCISSAE OF FLOATING BODIES
+!| YFLOT          |<->| ORDINATES OF FLOATING BODIES
+!| ZFLOT          |<->| ELEVATIONS OF FLOATING BODIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY : GRAV
       USE STREAMLINE, ONLY : ADD_PARTICLE
 !
       IMPLICIT NONE
@@ -70,11 +74,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NFLOT_MAX,LT
+      INTEGER, INTENT(INOUT)          :: NFLOT
+      INTEGER, INTENT(IN)             :: NFLOT_MAX,LT,NPLAN
       INTEGER, INTENT(IN)             :: NB_COMPO,NB_HAP
       INTEGER, INTENT(IN)             :: ETAL
-      INTEGER, INTENT(INOUT)          :: NFLOT
       DOUBLE PRECISION, INTENT(IN)    :: VOLDEV,RHO_OIL,AREA
+      DOUBLE PRECISION, INTENT(IN)    :: GRAV
       DOUBLE PRECISION, INTENT(IN)    :: FMCOMPO(NB_COMPO)
       DOUBLE PRECISION, INTENT(IN)    :: TBCOMPO(NB_COMPO)
       DOUBLE PRECISION, INTENT(IN)    :: FMHAP(NB_HAP)
@@ -90,10 +95,12 @@
       DOUBLE PRECISION                :: RHO_EAU,PI,COEF1
       DOUBLE PRECISION                :: COEF2,DELTA,NU,NU2
       DOUBLE PRECISION                :: COORD_X, COORD_Y
-      DOUBLE PRECISION                :: XFLOT(1), YFLOT(1)
+      DOUBLE PRECISION                :: XFLOT(1), YFLOT(1),ZFLOT(1)
       DOUBLE PRECISION                :: SHPFLO(3,1)
+      DOUBLE PRECISION                :: SHZFLO(1)
       INTEGER                         :: TAGFLO(1)
       INTEGER                         :: ELTFLO(1)
+      INTEGER                         :: ETAFLO(1)     
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -122,9 +129,15 @@
                COORD_Y=371000.D0+REAL(k)
                NUM_GLO=NUM_GLO+1
                NFLOT_OIL = 0
-               CALL ADD_PARTICLE(COORD_X,COORD_Y,0.D0,NUM_GLO,NFLOT_OIL,
-     &              1,XFLOT,YFLOT,YFLOT,TAGFLO,SHPFLO,SHPFLO,ELTFLO,
-     &              ELTFLO,MESH,1,0.D0,0.D0,0.D0,0.D0,0,0)
+               IF(MESH%DIM.EQ.3)THEN
+                  CALL ADD_PARTICLE(COORD_X,COORD_Y,COORD_Y,NUM_GLO,
+     &               NFLOT_OIL,1,XFLOT,YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,
+     &               ELTFLO,ETAFLO,MESH,NPLAN,0.D0,0.D0,0.D0,0.D0,0,0)
+               ELSEIF(MESH%DIM.EQ.2)THEN
+                  CALL ADD_PARTICLE(COORD_X,COORD_Y,0.D0,NUM_GLO,
+     &               NFLOT_OIL,1,XFLOT,YFLOT,YFLOT,TAGFLO,SHPFLO,SHPFLO,
+     &               ELTFLO,ELTFLO,MESH,NPLAN,0.D0,0.D0,0.D0,0.D0,0,0)
+               END IF
                IF(NFLOT_OIL.EQ.1)THEN
                   NUM_LOC = NUM_LOC+1
 !=========================================================================
@@ -137,6 +150,11 @@
                   PARTICULES(NUM_LOC)%SHPOIL(2) = SHPFLO(2,1)
                   PARTICULES(NUM_LOC)%SHPOIL(3) = SHPFLO(3,1)
                   PARTICULES(NUM_LOC)%ELTOIL = ELTFLO(1)
+                  IF(MESH%DIM.EQ.3)THEN
+                     PARTICULES(NUM_LOC)%ZOIL = ZFLOT(1)
+                     PARTICULES(NUM_LOC)%ETAOIL = ETAFLO(1)
+                     PARTICULES(NUM_LOC)%SHZOIL = SHZFLO(1)
+                  END IF
 !=========================================================================
 !-----------INITIALIZATION PARAMETERS FOR THE CALCULATION OF OIL----------
 !---------------------------WEATHERING PROCESSES--------------------------
@@ -539,9 +557,9 @@ C
 C  INITIALISATION DE YADEB
 C
       IF(NFRLIQ.GE.1) THEN
-        DO 1 K=1,NFRLIQ
+        DO K=1,NFRLIQ
           YADEB(K)=0
-1       CONTINUE
+        ENDDO
       ENDIF                                                            
 C--------------------------------------------------------------------
 C L'amplitude de la maree est representee par une somme d'harmonique
@@ -595,7 +613,7 @@ C 27 ou NF02
 C
 
 c          plus utilise pour le moment
-          DO 2 IPTFRL = 1,NPTFRLM
+          DO IPTFRL = 1,NPTFRLM
 C
 c             READ(27,*)
 c             READ(27,*)   NIVM(IPTFRL), ALF
@@ -780,7 +798,7 @@ c ----------------------------------------------------------------------
 C
 C            PREMIERE VALEUR SUSPECTE FIDE FL + PAS DE FACTEUR NODAL
 C
-2        CONTINUE
+         ENDDO
 c 777      FORMAT(16X,F4.2,5X,F5.1)
   777   FORMAT(F9.3,F9.3)
 CXC       ENDIF
@@ -790,7 +808,7 @@ C CALCUL DE LA MAREE: amplitude
 C======================================================
 C
       IPTFRL = 1
-      DO 51 K=1,NPTFR
+      DO K=1,NPTFR
 C
 C
 C
@@ -883,7 +901,7 @@ C       U ET V INITIALISES AVEC LES BONNES VALEURS
 !       PRINT*,'H%R(NBOR(K))=',H%R(NBOR(K))
       ENDIF
 C
-51    CONTINUE   
+      ENDDO   
 C                                                                         
 C!
 !-----------------------------------------------------------------------
@@ -909,7 +927,7 @@ C  BOUCLE SUR LES FRONTIERES LIQUIDES
 C
       IF(NFRLIQ.NE.0) THEN
 C
-      DO 10 IFRLIQ = 1 , NFRLIQ
+      DO IFRLIQ = 1 , NFRLIQ
 C
       IF(NDEBIT.NE.0) THEN
         IF(NDEBIT.GE.IFRLIQ) THEN
@@ -939,11 +957,14 @@ C
 C
 C-----------------------------------------------------------------------
 C
-10    CONTINUE
+      ENDDO
 C
       ENDIF
+
+      IF(NCSIZE.GT.1) CALL PARCOM_BORD(HBOR,1,MESH)
 C
 CMB===============================================================
 C                                                               
       RETURN                                                   
       END
+

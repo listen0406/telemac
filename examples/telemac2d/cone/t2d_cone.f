@@ -12,7 +12,7 @@ C
                      SUBROUTINE PROPAG
 !                    *****************
 !
-     &(U,V,H,UCONV,VCONV,CONVV,H0,C0,COTOND,PATMOS,ATMOS,
+     &(U,V,H,UCONV,VCONV,CONVV,H0,PATMOS,ATMOS,
      & HPROP,UN,VN,HN,UTILD,VTILD,HTILD,DH,DU,DV,DHN,VISC,VISC_S,FU,FV,
      & SMH,MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,A23,A32,MBOR,
      & CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
@@ -26,10 +26,10 @@ C
      & NFRLIQ,SLVPRO,EQUA,VERTIC,ADJO,ZFLATS,TETAZCOMP,UDEL,VDEL,DM1,
      & ZCONV,COUPLING,FLBOR,BM1S,BM2S,CV1S,VOLU2D,V2DPAR,UNSV2D,
      & NDGA1,NDGB1,NWEIRS,NPSING,HFROT,FLULIM,YAFLULIM,RAIN,PLUIE,
-     & MAXADV)
+     & MAXADV,OPTADV_VI)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    PROPAGATION - DIFFUSION - SOURCE TERMS STEP TO SOLVE
@@ -147,6 +147,13 @@ C
 !+        V6P3
 !+   Adaptation to the dynamic allocation of weirs
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        13/03/2014
+!+        V7P0
+!+   Now written to enable different numbering of boundary points and
+!+   boundary segments. Arguments C0 and COTOND removed. Incident wave
+!+   removed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
 !| A32            |<->| MATRIX
@@ -165,7 +172,6 @@ C
 !| BM1S           |<->| MATRIX
 !| BM2            |<->| MATRIX
 !| BM2S           |<->| MATRIX
-!| C0             |-->| REFERENCE CELERITY
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| CFLMAX         |<--| MAXIMUM CFL NUMBER (OBSERVED IN CURRENT TIME STEP)
 !| CM1            |<->| MATRIX
@@ -175,7 +181,6 @@ C
 !|                |   | CONVV(1):U,V CONVV(2):H
 !| CORCON         |-->| CONTINUITY CORRECTION ON POINTS WITH
 !|                |   | IMPOSED DEPTH (COMPATIBLE FLUX IS COMPUTED)
-!| COTOND         |<--| ELEVATION USED FOR INCIDENT WAVES CONDITIONS
 !| COUPLING       |-->| STRING WITH THE LIST OF COUPLED PROGRAMMES
 !| CV1            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV2            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
@@ -310,7 +315,7 @@ C
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
      &   ADV_PSI_NC,ADV_NSC_NC,ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
-      USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL
+      USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,OPT_HNEG
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
 !
@@ -322,7 +327,7 @@ C
 !
       INTEGER, INTENT(IN) :: LT,OPTSUP(4),KDIR,KFROT,ICONVF(4),NWEIRS
       INTEGER, INTENT(IN) :: IORDRH,IORDRU,ISOUSI,OPTBAN,OPTSOU,SOLSYS
-      INTEGER, INTENT(IN)             :: OPDVIT,NFRLIQ,HFROT,MAXADV
+      INTEGER, INTENT(IN) :: OPDVIT,NFRLIQ,HFROT,MAXADV,OPTADV_VI
       DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOH,AGGLOU
       DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU
       DOUBLE PRECISION, INTENT(IN)    :: TETAZCOMP
@@ -344,9 +349,9 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT) :: U,V,H,CV1,CV2,CV3,PRIVE,DH,DHN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CV1S
       TYPE(BIEF_OBJ), INTENT(INOUT) :: DU,DV,FU,FV,VISC,VISC_S,HTILD
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR,HBOR,AUBOR,COTOND
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR,HBOR,AUBOR,LIMPRO
       TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,MASKPT,ZF,PLUIE
-      TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP,H0,C0,LIMPRO
+      TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP,H0
 !
 !     TE : BY ELEMENT               TE4,TE5 ONLY IF OPTBAN=3
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TE1,TE2,TE3,TE4,TE5,ZFLATS
@@ -377,17 +382,7 @@ C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IELMU,IELMH,UDIR,UDDL,UNEU,HOND,UNONNEU,IELEM,NELEM
-      INTEGER I1,I2,I3,DIMLIM,DIMGLO,N,IOPT,DISCLIN
-!
-      DOUBLE PRECISION Z(1),SL1,SL1U,C,FL1,FL2
-!
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL         P_DSUM
-!
-      LOGICAL MSKGRA
-!
-      CHARACTER*16 FORMUL
+      INTEGER I
 !
 !-----------------------------------------------------------------------
 !
@@ -397,6 +392,10 @@ C
       DO I=1,3*MESH%NELMAX
         ZCONV%R(I)=0.D0
       ENDDO
+!
+!     TO AVOID CALLING CORRECTION_DEPTH_2D
+!
+      OPT_HNEG=1
 !
 !-----------------------------------------------------------------------
 !
@@ -435,7 +434,7 @@ C
 C
 C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 C  
-      INTEGER IPOIN
+      INTEGER IPOIN,ITRAC
 C
       DOUBLE PRECISION EIKON
 C
@@ -483,13 +482,14 @@ C
 C
 C-----------------------------------------------------------------------
 C
-C   INITIALISATION DU TRACEUR
+C   INITIALISATION DES TRACEURS
 C
       IF(NTRAC.GT.0) THEN
-        DO IPOIN=1,NPOIN
-          EIKON=( (X(IPOIN)-15.D0)**2 + (Y(IPOIN)-10.2D0)**2 ) / 2.D0
-!         T%R(IPOIN) = 1.D0 + EXP(-EIKON)
-          T%ADR(1)%P%R(IPOIN) = EXP(-EIKON)
+        DO ITRAC=1,NTRAC
+          DO IPOIN=1,NPOIN
+            EIKON=( (X(IPOIN)-15.D0)**2 + (Y(IPOIN)-10.2D0)**2 ) / 2.D0
+            T%ADR(ITRAC)%P%R(IPOIN) = EXP(-EIKON)
+          ENDDO
         ENDDO
       ENDIF
 C
@@ -508,12 +508,12 @@ C
 !                    *****************
 !
      &(MASKTR,LIMTRA,LITBOR,CLT,U,V,XNEBOR,YNEBOR,NBOR,
-     & KP1BOR,NPTFR,KENT,KSORT,KLOG,KINC,KNEU,KDIR,KDDL,
+     & NPTFR,KENT,KSORT,KLOG,KNEU,KDIR,KDDL,
      & ICONV,NELBOR,NPOIN,NELMAX,MSK,MASKEL,
-     & NFRLIQ,THOMFR,FRTYPE,TN,TBOR,MESH,NUMLIQ)
+     & NFRLIQ,THOMFR,FRTYPE,TN,TBOR,MESH,NUMLIQ,IKLBOR,NELEB,NELEBX)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    INITIALISES THE BOUNDARY CONDITIONS FOR TRACER DIFFUSION.
@@ -542,20 +542,24 @@ C
 !+   CALL PARCOM_BORD DELETED (NOT USEFUL, WE DEAL HERE WITH SEGMENTS
 !+   WHICH BELONG TO A SINGLE PROCESSOR)
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        13/03/2014
+!+        V7P0
+!+   Now written to enable different numbering of boundary points and
+!+   boundary segments.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CLT            |<--| A MODIFIED COPY OF LITBOR.
 !| FRTYPE         |-->| TYPE OF BOUNDARY CONDITIONS
 !|                |   | 1: NORMAL   2: THOMPSON
 !| ICONV          |-->| OPTION FOR ADVECTION : 1) CHARACTERISTICS
 !|                |   |                        2) SUPG, ETC.
+!| IKLBOR         |-->| CONNECTIVITY TABLE FOR BOUNDARY ELEMENTS
 !| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
 !| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KINC           |-->| CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
 !| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
-!| KP1BOR         |-->| KP1BOR(K,1) NEXT POINT ON THE 2D BOUNDARY
-!|                |   | KP1BOR(K,2) PREVIOUS POINT ON THE 2D BOUNDARY
 !| KSORT          |-->| CONVENTION FOR LIQUID OUTPUT WITH FREE VALUE
 !| LIMTRA         |<--| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
 !| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
@@ -566,6 +570,8 @@ C
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
 !|                |   | ELEMENT.
+!| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
+!| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -589,11 +595,13 @@ C
 !
       TYPE(BIEF_OBJ), INTENT(INOUT) :: MASKTR,TBOR
       TYPE(BIEF_OBJ), INTENT(IN)    :: TN
-      INTEGER, INTENT(IN)           :: NPOIN,NPTFR,NELMAX,ICONV,NFRLIQ
-      INTEGER, INTENT(IN)    :: LITBOR(NPTFR),KP1BOR(NPTFR),NBOR(NPTFR)
+      INTEGER, INTENT(IN)    :: NELEB,NELEBX
+      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,NELMAX,ICONV,NFRLIQ
+      INTEGER, INTENT(IN)    :: LITBOR(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(INOUT) :: LIMTRA(NPTFR),CLT(NPTFR)
-      INTEGER, INTENT(IN)    :: KENT,KSORT,KLOG,KDIR,KDDL,KNEU,KINC
-      INTEGER, INTENT(IN)    :: NELBOR(NPTFR),NUMLIQ(NPTFR)
+      INTEGER, INTENT(IN)    :: IKLBOR(NELEBX,2)
+      INTEGER, INTENT(IN)    :: KENT,KSORT,KLOG,KDIR,KDDL,KNEU
+      INTEGER, INTENT(IN)    :: NELBOR(NELEBX),NUMLIQ(NPTFR)
       INTEGER, INTENT(IN)    :: FRTYPE(NFRLIQ)
 !
       DOUBLE PRECISION, INTENT(IN) :: U(NPOIN), V(NPOIN)
@@ -606,7 +614,7 @@ C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,K1,K2,IELEM,DIR,DDL,NEU,OND,NONEU,IFRLIQ
+      INTEGER K,K1,K2,IELEM,DIR,DDL,NEU,OND,NONEU,IFRLIQ,IELEB
       DOUBLE PRECISION USCALN
 !
 !-----------------------------------------------------------------------
@@ -623,19 +631,19 @@ C
       DO K=1,NPTFR
         CLT(K) = LITBOR(K)
 !       LOCATES THE LIQUID BOUNDARIES:
-C       IF(CLT(K).EQ.KENT) THEN
-C         USCALN = U(NBOR(K))*XNEBOR(K) + V(NBOR(K))*YNEBOR(K)
+!!      IF(CLT(K).EQ.KENT) THEN
+!!        USCALN = U(NBOR(K))*XNEBOR(K) + V(NBOR(K))*YNEBOR(K)
 !         OUTGOING VELOCITY, FREE TRACER
-C         IF(USCALN.GT.0.D0) CLT(K) = KSORT
-C       ELSEIF(CLT(K).EQ.KSORT) THEN
-C         USCALN = U(NBOR(K))*XNEBOR(K) + V(NBOR(K))*YNEBOR(K)
+!!        IF(USCALN.GT.0.D0) CLT(K) = KSORT
+!!      ELSEIF(CLT(K).EQ.KSORT) THEN
+!!        USCALN = U(NBOR(K))*XNEBOR(K) + V(NBOR(K))*YNEBOR(K)
 !
 !         INCOMING VELOCITY, TRACER IMPOSED AT THE LAST VALUE
-C         IF(USCALN.LT.0.D0) THEN
-C           TBOR%R(K)=TN%R(NBOR(K))
-C           CLT(K) = KENT
-C         ENDIF
-C       ENDIF
+!!        IF(USCALN.LT.0.D0) THEN
+!!          TBOR%R(K)=TN%R(NBOR(K))
+!!          CLT(K) = KENT
+!!        ENDIF
+!!      ENDIF
       ENDDO
 !
 !     BUILDS ARRAY MASKTR ACCORDING TO CLT
@@ -649,84 +657,56 @@ C       ENDIF
 !     INITIALISES THE MASKS TO 0
 !
       CALL OS('X=0     ',MASKTR)
-      DO K1 = 1 , NPTFR
-        K2 = KP1BOR(K1)
-!       K2=K1 => IN PARALLEL MODE, NEXT IN OTHER SUB-DOMAIN
-!                                  IN SUCH A CASE THE MASK BY
-!                                  SEGMENT SHOULD NOT BE USED
-        IF(K2.NE.K1) THEN
-          IF(CLT(K1).EQ.KLOG.OR.CLT(K2).EQ.KLOG) THEN
-!           SEGMENTS OF TYPE NEUMANN
-            MASKTR%ADR(NEU)%P%R(K1)=1.D0
-          ELSEIF(CLT(K1).EQ.KENT.AND.CLT(K2).EQ.KSORT) THEN
-!           SEGMENTS OF TYPE EXIT
-            MASKTR%ADR(DDL)%P%R(K1)=1.D0
-          ELSEIF(CLT(K1).EQ.KSORT.OR.CLT(K2).EQ.KSORT) THEN
-            MASKTR%ADR(DDL)%P%R(K1)=1.D0
-          ELSEIF(CLT(K1).EQ.KSORT.AND.CLT(K2).EQ.KENT) THEN
-!           SEGMENTS OF TYPE EXIT
-            MASKTR%ADR(DDL)%P%R(K1)=1.D0
-          ELSEIF(CLT(K1).EQ.KENT.OR.CLT(K2).EQ.KENT) THEN
-            MASKTR%ADR(DIR)%P%R(K1)=1.D0
-          ELSEIF(CLT(K1).EQ.KINC.OR.CLT(K2).EQ.KINC) THEN
-            MASKTR%ADR(OND)%P%R(K1)=1.D0
-          ELSE
-            IF(LNG.EQ.1) WRITE(LU,100)
-            IF(LNG.EQ.2) WRITE(LU,101)
-100         FORMAT(1X,'DIFFIN : CAS NON PREVU')
-101         FORMAT(1X,'DIFFIN : UNEXPECTED CASE')
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+!
+      DO IELEB = 1 , NELEB
+        K1=IKLBOR(IELEB,1)
+        K2=IKLBOR(IELEB,2)
+        IF(CLT(K1).EQ.KLOG.OR.CLT(K2).EQ.KLOG) THEN
+!         SEGMENTS OF TYPE NEUMANN
+          MASKTR%ADR(NEU)%P%R(IELEB)=1.D0
+        ELSEIF(CLT(K1).EQ.KENT.AND.CLT(K2).EQ.KSORT) THEN
+!         SEGMENTS OF TYPE EXIT
+          MASKTR%ADR(DDL)%P%R(IELEB)=1.D0
+        ELSEIF(CLT(K1).EQ.KSORT.OR.CLT(K2).EQ.KSORT) THEN
+          MASKTR%ADR(DDL)%P%R(IELEB)=1.D0
+        ELSEIF(CLT(K1).EQ.KSORT.AND.CLT(K2).EQ.KENT) THEN
+!         SEGMENTS OF TYPE EXIT
+          MASKTR%ADR(DDL)%P%R(IELEB)=1.D0
+        ELSEIF(CLT(K1).EQ.KENT.OR.CLT(K2).EQ.KENT) THEN
+          MASKTR%ADR(DIR)%P%R(IELEB)=1.D0
+        ELSE
+          IF(LNG.EQ.1) WRITE(LU,100)
+          IF(LNG.EQ.2) WRITE(LU,101)
+100       FORMAT(1X,'DIFFIN : CAS NON PREVU')
+101       FORMAT(1X,'DIFFIN : UNEXPECTED CASE')
+          CALL PLANTE(1)
+          STOP
         ENDIF
       ENDDO
-!
-!     IN PARALLEL MODE, RETRIEVES THE 1 GIVEN BY ANOTHER
-!     SUB-DOMAIN (I.E. TAKES THE MAX OF EACH POINT)
-!
-C     IF(NCSIZE.GT.1) THEN
-C       CALL PARCOM_BORD(MASKTR%ADR(NEU)%P%R,3,MESH)
-C       CALL PARCOM_BORD(MASKTR%ADR(DDL)%P%R,3,MESH)
-C       CALL PARCOM_BORD(MASKTR%ADR(DIR)%P%R,3,MESH)
-C       CALL PARCOM_BORD(MASKTR%ADR(OND)%P%R,3,MESH)
-C     ENDIF
 !
 !  POSSIBLE MASKING
 !
       IF(MSK) THEN
-        DO K1 = 1 , NPTFR
-          IELEM=NELBOR(K1)
-          IF(IELEM.GT.0) THEN
-            MASKTR%ADR(DIR)%P%R(K1) = MASKTR%ADR(DIR)%P%R(K1) *
-     &                                                     MASKEL(IELEM)
-            MASKTR%ADR(DDL)%P%R(K1) = MASKTR%ADR(DDL)%P%R(K1) *
-     &                                                     MASKEL(IELEM)
-            MASKTR%ADR(NEU)%P%R(K1) = MASKTR%ADR(NEU)%P%R(K1) *
-     &                                                     MASKEL(IELEM)
-            MASKTR%ADR(OND)%P%R(K1) = MASKTR%ADR(OND)%P%R(K1) *
-     &                                                     MASKEL(IELEM)
-          ENDIF
+        DO IELEB = 1 , NELEB
+          K1=IKLBOR(IELEB,1)
+          IELEM=NELBOR(IELEB)
+          MASKTR%ADR(DIR)%P%R(IELEB) = MASKTR%ADR(DIR)%P%R(IELEB) *
+     &                                                   MASKEL(IELEM)
+          MASKTR%ADR(DDL)%P%R(IELEB) = MASKTR%ADR(DDL)%P%R(IELEB) *
+     &                                                   MASKEL(IELEM)
+          MASKTR%ADR(NEU)%P%R(IELEB) = MASKTR%ADR(NEU)%P%R(IELEB) *
+     &                                                   MASKEL(IELEM)
+          MASKTR%ADR(OND)%P%R(IELEB) = MASKTR%ADR(OND)%P%R(IELEB) *
+     &                                                   MASKEL(IELEM)
         ENDDO
-!
-!       IN PARALLEL MODE, RETRIEVES THE 0S GIVEN BY ANOTHER
-!       SUB-DOMAIN (I.E. TAKES THE MIN OF EACH POINT)
-!
-C       IF(NCSIZE.GT.1) THEN
-C         CALL PARCOM_BORD(MASKTR%ADR(NEU)%P%R,4,MESH)
-C         CALL PARCOM_BORD(MASKTR%ADR(DDL)%P%R,4,MESH)
-C         CALL PARCOM_BORD(MASKTR%ADR(DIR)%P%R,4,MESH)
-C         CALL PARCOM_BORD(MASKTR%ADR(OND)%P%R,4,MESH)
-C       ENDIF
-!
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
 !     LIQUID BOUNDARIES MASK
 !
-      DO K=1,NPTFR
-        K2=KP1BOR(K)
-        IF(K2.NE.K) MASKTR%ADR(NONEU)%P%R(K)=1.D0-MASKTR%ADR(NEU)%P%R(K)
+      DO IELEB=1,NELEB
+        MASKTR%ADR(NONEU)%P%R(IELEB)=1.D0-MASKTR%ADR(NEU)%P%R(IELEB)
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -793,4 +773,241 @@ C       ENDIF
 !-----------------------------------------------------------------------
 !
       RETURN
+      END
+!                    ************************
+                     PROGRAM HOMERE_TELEMAC2D
+!                    ************************
+!
+!
+!***********************************************************************
+! TELEMAC2D   V7P0                                   21/08/2010
+!***********************************************************************
+!
+!brief    1) READS ALL NECESSARY DATA.
+!+
+!+            2) CALLS TELEMAC2D AND SISYPHE IN CASE OF COUPLING.
+!
+!note     IN CASE OF PARAMETER ESTIMATION, HOMERE_ADJ_T2D IS
+!+            CALLED INSTEAD OF HOMERE_TELEMAC2D.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+      USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
+      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
+      USE INTERFACE_TELEMAC2D
+!
+      IMPLICIT NONE
+      INTEGER     LNG,LU
+      COMMON/INFO/LNG,LU
+!
+      INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
+!
+      CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
+      CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
+!
+      CHARACTER(LEN=250) PATH
+      CHARACTER(LEN=144) MOTCAR(MAXKEY),FILE_DESC(4,MAXKEY)
+!
+!======================================================================
+!
+!     INITIALISES FILES (NAMES OF FILES=' ' AND LOGICAL UNITS =0)
+!     GETTING NCSIZE BY CALLING P_INIT
+!
+      CALL BIEF_INIT(CODE1,PATH,NCAR,.TRUE.)
+!
+!     INITIAL TIME FOR COMPUTATION DURATION
+!
+      CALL DATE_AND_TIME(VALUES=TDEB)
+!
+!     PRINTS BANNER TO LISTING
+!
+      IF(LNG.EQ.1) WRITE(LU,100)
+      IF(LNG.EQ.2) WRITE(LU,101)
+      WRITE(LU,102)
+100   FORMAT(/////,1X,'LISTING DE TELEMAC-2D ',78('-'))
+101   FORMAT(/////,1X,'LISTING OF TELEMAC-2D ',78('-'))
+102   FORMAT(/////,
+     &14X,'   TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC',/,
+     &14X,'     T    E      L      E      MM MM  A   A  C    ',/,
+     &14X,'     T    EEE    L      EEE    M M M  AAAAA  C    ',/,
+     &14X,'     T    E      L      E      M   M  A   A  C    ',/,
+     &14X,'     T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC',/,
+     &14X,'                                                  ',/,
+     &14X,'           2D    VERSION 7.0    FORTRAN 90        ',/,
+     &14X,'                 WITH SEVERAL TRACERS             ',/,
+     &14X,'           COUPLED WITH SISYPHE AND TOMAWAC       ',/,
+     &14X,/////)
+!
+!-----------------------------------------------------------------------
+!
+!     READS THE STEERING FILE
+!
+      CALL LECDON_TELEMAC2D(MOTCAR,FILE_DESC,PATH,NCAR)
+!
+!-----------------------------------------------------------------------
+!
+!     OPENS THE FILES FOR TELEMAC2D
+!
+      IFLOT = 0
+      CALL BIEF_OPEN_FILES(CODE1,T2D_FILES,MAXLU_T2D,PATH,NCAR,
+     &                     INCLUS(COUPLING,'SISYPHE').OR.
+     &                     INCLUS(COUPLING,'TOMAWAC')         ,IFLOT,1)
+!
+!-----------------------------------------------------------------------
+!
+!     ALLOCATES MEMORY
+!
+      CALL POINT_TELEMAC2D
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES SISYPHE
+!
+      IF(INCLUS(COUPLING,'SISYPHE')) THEN
+!
+        IF(LNG.EQ.1) WRITE(LU,103)
+        IF(LNG.EQ.2) WRITE(LU,104)
+        WRITE(LU,105)
+103     FORMAT(/////,1X,'LISTING DE SISYPHE AVEC COUPLAGE',78('-'))
+104     FORMAT(/////,1X,'LISTING OF SISYPHE WITH COUPLING',78('-'))
+105     FORMAT(/////,
+     &  14X,'    SSSS I   SSSS Y   Y PPPP  H   H EEEEE' ,/,
+     &  14X,'   S     I  S      Y Y  P   P H   H E    ' ,/,
+     &  14X,'    SSS  I   SSS    Y   PPPP  HHHHH EEEE  ',/,
+     &  14X,'       S I      S   Y   P     H   H E     ',/,
+     &  14X,'   SSSS  I  SSSS    Y   P     H   H EEEEE' ,/,
+     &  14X,'                                          ',/,
+     &  14X,'                VERSION 7.0               ',/,
+     &  14X,'      COUPLED WITH TELEMAC-2D INTERNALLY  ',/,
+     &  14X,/////)
+!
+      CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,CODE1)
+!
+      CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,PATH,NCAR,
+     &                     .TRUE.,IFLOT,2)
+!
+!     RESETS TELEMAC2D CONFIGURATION
+!
+      CALL CONFIG_CODE(1)
+!
+!     MEMORY ORGANISATION
+!
+      CALL POINT_SISYPHE
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES TOMAWAC
+!
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+!
+        WRITE(LU,106)
+        WRITE(LU,107)
+106     FORMAT(100('-'),////////,
+     &  16X,
+     &  'TTTTT  OOOOO  M   M  AAAAA  W   W  AAAAA  CCCCC '
+     &  ,/,16X,
+     &  '  T    O   O  MM MM  A   A  W   W  A   A  C     '
+     &  ,/,16X,
+     &  '  T    O   O  M W M  AAAAA  W W W  AAAAA  C     '
+     &  ,/,16X,
+     &  '  T    O   O  M   M  A   A  WW WW  A   A  C     '
+     &  ,/,16X,
+     &  '  T    OOOOO  M   M  A   A  W   W  A   A  CCCCC '
+     &  ,//)
+107     FORMAT(15X,
+     &  '               |    |    |                 '
+     &  ,/,15X,
+     &  '              )_)  )_)  )_) _              '
+     &  ,/,15X,
+     &  '             )___))___))___)\              '
+     &  ,/,15X,
+     &  '             )____)____)_____)\\           '
+     &  ,/,15X,
+     &  '           _____|____|____|____\\\__       '
+     &  ,/,15X,
+     &  '  ---------\               7.0  /---------  '
+     &  ,/,15X,
+     & '    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
+     &  ,/,15X,
+     &  '         ^^^^      ^^^^     ^^^    ^^      '
+     &  ,/,15X,
+     &  '             ^^^^      ^^^                 '
+     &,///)
+!
+      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
+      CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
+     &                     .TRUE.,IFLOT,3)
+!
+!     RESETS TELEMAC2D CONFIGURATION
+!
+      CALL CONFIG_CODE(1)
+!
+!     MEMORY ORGANISATION
+!
+      CALL POINT_TOMAWAC
+!
+      ENDIF
+!
+!=======================================================================
+!
+      IF(ESTIME.EQ.' ') THEN
+!
+!-----------------------------------------------------------------------
+!
+!     STANDARD MODE: ONE TELEMAC2D CALL
+!
+      CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+!
+!-----------------------------------------------------------------------
+!
+      ELSE
+!
+!-----------------------------------------------------------------------
+!
+!       PARAMETER ESTIMATION MODE : CALLS HOMERE_ADJ_T2D
+!
+        CALL HOMERE_ADJ_T2D
+!
+      ENDIF
+!
+!=======================================================================
+!
+!     CLOSES FILES
+!
+      CALL BIEF_CLOSE_FILES(CODE1,T2D_FILES,MAXLU_T2D,.TRUE.)
+!
+      IF(INCLUS(COUPLING,'SISYPHE')) THEN
+        CALL CONFIG_CODE(2)
+        CALL BIEF_CLOSE_FILES(CODE2,SIS_FILES,MAXLU_SIS,.FALSE.)
+      ENDIF
+!
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+        CALL CONFIG_CODE(3)
+        CALL BIEF_CLOSE_FILES(CODE3,WAC_FILES,MAXLU_WAC,.FALSE.)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(LNG.EQ.1) WRITE(LU,10)
+      IF(LNG.EQ.2) WRITE(LU,11)
+10    FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
+!
+!-----------------------------------------------------------------------
+!
+!     TIME OF END OF COMPUTATION
+!
+      CALL DATE_AND_TIME(VALUES=TFIN)
+      CALL ELAPSE(TDEB,TFIN)
+!
+!-----------------------------------------------------------------------
+!
+      STOP 0
       END

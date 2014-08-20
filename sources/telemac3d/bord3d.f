@@ -5,7 +5,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -50,6 +50,11 @@
 !+        11/03/2013
 !+        V6P3
 !+   Test IFRLIQ.NE.0 line 210.
+!
+!history  C. VILLARET & T. BENSON (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   Case IPROF.EQ.3 added to test IPROF.EQ.2.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
@@ -422,13 +427,27 @@
 !           CASE OF A PROFILE ON THE VERTICAL
             IPROF=VERPROTRA(ITRAC+(IFRLIQ-1)*NTRAC)
             IF(IPROF.NE.1) THEN
-              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),
-     &                         AT,LT,NP,INFOGR,IPROF,ITRAC)
-              IF(IPROF.EQ.2.OR.IPROF.EQ.3) THEN
+              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),AT,LT,NP,
+     &                         INFOGR,IPROF,ITRAC)
+              IF(IPROF.EQ.2.OR.IPROF.EQ.0) THEN
+!               Rouse concentrations profiles (IPROF=2) or values given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
-              ELSE
+              ELSEIF(IPROF.EQ.3) THEN
+!               Normalised concentrations profiles (IPROF=3)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=
      &          TABORL%ADR(ITRAC)%P%R(IBORD)*PROFZ
+              ELSE
+                WRITE(LU,*) 'BORD3D : IPROF=',IPROF
+                IF(LNG.EQ.1) THEN
+                  WRITE(LU,*) 'OPTION INCONNUE POUR LES'
+                  WRITE(LU,*) 'PROFILS DES TRACEURS SUR LA VERTICALE'
+                ENDIF
+                IF(LNG.EQ.2) THEN
+                  WRITE(LU,*) 'UNKNOWN OPTION FOR THE'
+                  WRITE(LU,*) 'TRACERS VERTICAL PROFILES'
+                ENDIF
+                CALL PLANTE(1)
+                STOP
               ENDIF
             ENDIF
           ENDIF
@@ -452,7 +471,7 @@
 !     LOOP ON LIQUID BOUNDARIES
 !
       IF(NFRLIQ.NE.0) THEN
-      DO 10 IFRLIQ = 1 , NFRLIQ
+      DO IFRLIQ = 1 , NFRLIQ
 !
       IF(NDEBIT.NE.0) THEN
 !
@@ -482,7 +501,7 @@
         ENDIF
       ENDIF
 !
-10    CONTINUE
+      ENDDO ! IFRLIQ 
       ENDIF
 !
 !     RESETS BOUNDARY CONDITIONS ON U AND V (WILL BE USED BY TFOND
@@ -530,36 +549,36 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
       IF(VENT) THEN
-         ROEAU = 1000.D0
-         ROAIR = 1.3D0
-         DO IPOIN2 = 1,NPOIN2
-!          RELATIVE WIND
-           WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
-           WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
-           VITV=SQRT(WINDRELX**2+WINDRELY**2)
-!          A MORE ACCURATE TREATMENT
-!          IF(VITV.LE.5.D0) THEN
-!            FAIR = ROAIR/ROEAU*0.565D-3
-!          ELSEIF (VITV.LE.19.22D0) THEN
-!            FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
-!          ELSE
-!            FAIR = ROAIR/ROEAU*2.513D-3
-!          ENDIF
-!          BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
-           IF(H%R(IPOIN2).GT.HWIND) THEN
-!            EXPLICIT PART
-             BUBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(1)%P%R(IPOIN2)
-             BVBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(2)%P%R(IPOIN2)
-!            IMPLICIT PART
-             AUBORS%R(IPOIN2) = -FAIR*VITV
-             AVBORS%R(IPOIN2) = -FAIR*VITV
-           ELSE
-             BUBORS%R(IPOIN2) = 0.D0
-             BVBORS%R(IPOIN2) = 0.D0
-             AUBORS%R(IPOIN2) = 0.D0
-             AVBORS%R(IPOIN2) = 0.D0
-           ENDIF
-         ENDDO
+        ROEAU = 1000.D0
+        ROAIR = 1.3D0
+        DO IPOIN2 = 1,NPOIN2
+!         RELATIVE WIND
+          WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
+          WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
+          VITV=SQRT(WINDRELX**2+WINDRELY**2)
+!         A MORE ACCURATE TREATMENT
+!         IF(VITV.LE.5.D0) THEN
+!           FAIR = ROAIR/ROEAU*0.565D-3
+!         ELSEIF (VITV.LE.19.22D0) THEN
+!           FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
+!         ELSE
+!           FAIR = ROAIR/ROEAU*2.513D-3
+!         ENDIF
+!         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
+          IF(H%R(IPOIN2).GT.HWIND) THEN
+!           EXPLICIT PART
+            BUBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(1)%P%R(IPOIN2)
+            BVBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(2)%P%R(IPOIN2)
+!           IMPLICIT PART
+            AUBORS%R(IPOIN2) = -FAIR*VITV
+            AVBORS%R(IPOIN2) = -FAIR*VITV
+          ELSE
+            BUBORS%R(IPOIN2) = 0.D0
+            BVBORS%R(IPOIN2) = 0.D0
+            AUBORS%R(IPOIN2) = 0.D0
+            AVBORS%R(IPOIN2) = 0.D0
+          ENDIF
+        ENDDO
       ENDIF
 !
 !

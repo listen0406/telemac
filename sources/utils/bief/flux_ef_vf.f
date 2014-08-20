@@ -78,7 +78,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELEM,ISEG,I1,I2,I3,I
+      INTEGER IELEM,ISEG,I1,I2,I3
       DOUBLE PRECISION A1,A2,A3,K1,K2,K3,THIRD,CSTE,F12,F23,F31,F1,F2,F3
       DOUBLE PRECISION FN1,FN2,FN3,F21,F32,F13
       DOUBLE PRECISION BETA1FI,BETA2FI,BETA3FI,FI
@@ -393,7 +393,7 @@
 !
       ELSE
 !
-       IF(LNG.EQ.1) THEN
+        IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'FLUX_EF_VF :'
           WRITE(LU,*) 'OPTION INCONNUE : ',IOPT
 !         IF(IOPT.EQ.3.AND..NOT.PRESENT(FN)) THEN

@@ -5,7 +5,7 @@
      &(MXPTVS,MXELVS,IKLES,IELM,NPOIN,NELEM,NDP,IPOBO,LISTIN)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES THE MAXIMUM NUMBER OF POINTS AND ELEMENTS
@@ -33,6 +33,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        18/04/2014
+!+        V7P0
+!+   Automatic array ITRAV now allocatable.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM           |-->| TYPE OF ELEMENT
 !| IKLES          |-->| LIKE CONNECTIVITY TABLE BUT IN SELAFIN FORMAT
@@ -47,6 +52,9 @@
 !| NPOIN          |-->| NUMBER OF POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE BIEF, EX_MXPTEL => MXPTEL
+      USE INTERFACE_PARALLEL
+!
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -60,8 +68,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!                       ITRAV(NPOIN): AUTOMATIC ARRAY
-      INTEGER I,J,IELEM,ITRAV(NPOIN)
+      INTEGER I,J,IELEM
+      INTEGER, ALLOCATABLE :: ITRAV(:)
+      ALLOCATE(ITRAV(NPOIN))
 !
 !-----------------------------------------------------------------------
 !
@@ -90,7 +99,7 @@
 !                                   FOR BOUNDARY NODES.
 !    SIMULTANEOUSLY LOOKS FOR THE MAXIMUM
 !
-      IF (IELM.EQ.31) THEN
+      IF(IELM.EQ.31) THEN
         CALL MXPTEL31(NELEM,NPOIN,MXELVS,IKLES,MXPTVS)
       ELSE
         MXPTVS = MXELVS
@@ -101,9 +110,20 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(NCSIZE.GT.1) THEN
+        MXPTVS=P_IMAX(MXPTVS)
+        MXELVS=P_IMAX(MXELVS)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       IF(LISTIN) THEN
         IF(LNG.EQ.1) WRITE(LU,97) MXELVS,MXPTVS
         IF(LNG.EQ.2) WRITE(LU,98) MXELVS,MXPTVS
+        IF(NCSIZE.GT.1) THEN
+          IF(LNG.EQ.1) WRITE(LU,*) '(MAILLAGE GLOBAL)'
+          IF(LNG.EQ.2) WRITE(LU,*) '(GLOBAL MESH)'
+        ENDIF
       ENDIF
 97    FORMAT(1X,'MXPTEL (BIEF) : NOMBRE MAXIMUM D''ELEMENTS VOISINS D''
      &UN POINT : ',1I3,/,1X,
@@ -113,6 +133,10 @@
      &NT: ',1I3,/,1X,
      &          '                MAXIMUM NUMBER OF POINTS AROUND A POINT
      &: ',1I3)
+!
+!-----------------------------------------------------------------------
+!
+      DEALLOCATE(ITRAV)
 !
 !-----------------------------------------------------------------------
 !

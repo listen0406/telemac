@@ -55,7 +55,7 @@
 !
       CHARACTER*3  STD
       CHARACTER*9  MAILLE
-      CHARACTER*72 FOND(5)
+      CHARACTER*144 FOND(5)
 !
 !-----------------------------------------------------------------------
 !     CONVERTER
@@ -223,7 +223,7 @@
       IF(IERR.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'ERREUR : DANS LA FONCTION ',FNCTNAME
         IF(LNG.EQ.2) WRITE(LU,*) 'ERROR : IN FUNCTION ',FNCTNAME
-        CALL PLANTE2(-1)
+        CALL PLANTE(1)
       ELSE
         ! SKIP THE DEBUG INFORMATIONS FOR ALLOCATIONS
         IF(DEBUG.AND.FNCTNAME(1:3).NE.'ALL') THEN
@@ -256,25 +256,6 @@
         WRITE(RES,'(I8)') VAL
       ENDIF
       END SUBROUTINE NUMBER2STRING
-!
-      ! ERROR
-      SUBROUTINE PLANTE2 (IVAL)
-      IMPLICIT NONE
-      INTEGER, INTENT(IN) :: IVAL
-      ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-      INTEGER ICODE
-      IF (IVAL < 0) THEN      ! THIS INDICATES A CONTROLLED ERROR
-        ICODE = 1
-      ELSE IF (IVAL==0) THEN  ! THIS INDICATES A PROGRAM FAILURE
-        ICODE = -1
-      ELSE                    ! THIS INDICATES A NORMAL STOP
-        ICODE = 0
-      ENDIF
-      WRITE(LU,*) 'ERROR ICODE=',ICODE
-      STOP    ! WHICH IS USUALLY EQUIVALENT TO CALL EXIT(0)
-      END SUBROUTINE PLANTE2
 !
       SUBROUTINE RENAME_VECTOR(STR,N)
       IMPLICIT NONE
@@ -321,7 +302,7 @@
       END FUNCTION I2CHAR
 !      
             CHARACTER(LEN=11) FUNCTION EXTENS
-     *                               (N,IPID)
+     &                               (N,IPID)
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU

@@ -1,6 +1,7 @@
 !                    ********************
-                     PROGRAM GRETEL_AUTOP
+                     SUBROUTINE GRETEL_AUTOP
 !                    ********************
+     &(GEO,RES,NPROC)
 !
 !
 !***********************************************************************
@@ -66,13 +67,14 @@
       INTEGER LNG,LU
       INTEGER LI
       COMMON/INFO/LNG,LU
+      CHARACTER(LEN=250), INTENT(IN) :: GEO
+      CHARACTER(LEN=250), INTENT(IN) :: RES
+      INTEGER,            INTENT(IN) :: NPROC
 !
-      CHARACTER(LEN=30) GEO
       INTEGER IPID,ERR,FU
       INTEGER NELEM,ECKEN,NDUM,I,J,K,NBV1,NBV2,PARAM(10)
       INTEGER NPLAN,NPOIN2,NPOIN2LOC
-      INTEGER NPROC,NRESU,NPOINMAX
-      INTEGER I_S, I_SP, I_LEN
+      INTEGER NRESU,NPOINMAX
 !
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: NPOIN,IPOBO,VERIF,IPOBO3D
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: KNOLG
@@ -91,8 +93,8 @@
 !
       LOGICAL IS,ENDE,SERAFIND_GEO,SERAFIND_RES
 !
-      CHARACTER*30 RES
-      CHARACTER*50 RESPAR
+      CHARACTER(LEN=300) :: RESPAR
+!
       CHARACTER*80 TITSEL
       CHARACTER*32 TEXTLU(200)
       CHARACTER*11 EXTENS
@@ -101,78 +103,14 @@
 !
 !-------------------------------------------------------------------------
 !
-      LI=5
-      LU=6
-      LNG=2
-!HW
-!JAJ INTRODUCE YOURSELF WITH THE VERSION DATE
-!
-      WRITE(LU,*) 'I AM GRETEL FROM BAW HAMBURG'
-      WRITE(LU,*) 'REINCARNATED BY HOLGER WEILBEER'
-      WRITE(LU,*) 'ON 20TH FEBRUARY 2003'
-      WRITE(LU,*)
-!
-      WRITE (LU, ADVANCE='NO',
-     &    FMT='(/,'' GLOBAL GEOMETRY FILE: '')')
-      READ(LI,*) GEO
-!
-      IF ((GEO.EQ.'E2DSERA').OR.(GEO.EQ.'E2DVOL')
-     &       .OR.(GEO.EQ.'E2DSCAL')) THEN
-!
-!|=======================================================================/
-!|     	                                                                 /
-!| START: MERGES FILES RESULTING FROM THE PARTICULATE DECOMPOSITION      /
-!|                                                                       /
-!| SERAFIN  = INCHANGE => MERE COPY OF ONE OF THE NPROC FILES            /
-!| VOLFIN   = CHANGE => SUM OF THE RESULTS PART_INS,PART_CUM             /
-!| SCALAIRE = CHANGE => SUM OF THE RESULTS NBPART_LOST...                /
-!|                                                                       /
-!|=======================================================================/
-!
-!
-      WRITE(LU,*) 'THE OPTION GEO=',GEO,' HAS BEEN REMOVED'
-      STOP
-!     CALL RECOMPOSITION_PARTICULAIRE(GEO)
-!
 !
 !|==================================================================|
-!|     	                                                            |
-!| END: MERGES FILES RESULTING FROM THE PARTICULATE DECOMPOSITION   |
 !|                                                                  |
-!|==================================================================|
-!
-!
-      ENDIF
-!
-!
-!|==================================================================|
-!|     	                                                            |
 !| START: MERGES FILES RESULTING FROM THE DOMAIN DECOMPOSITION      |
 !|                                                                  |
 !|==================================================================|
 !
 ! READS FILE NAMES AND THE NUMBER OF PROCESSORS / PARTITIONS
-!
-      WRITE(LU, ADVANCE='NO', FMT='(/,'' RESULT FILE: '')')
-      READ(LI,*) RES
-!
-      WRITE (LU,ADVANCE='NO',FMT='(/,'' NUMBER OF PROCESSORS: '')')
-      READ (LI,*) NPROC
-      WRITE (LU,*) ' '
-!
-      INQUIRE (FILE=GEO,EXIST=IS)
-      IF(.NOT.IS) THEN
-        WRITE (LU,*) 'FILE DOES NOT EXIST: ', GEO
-        CALL PLANTE (-1)
-        STOP
-      ENDIF
-!
-      I_S  = LEN (RES)
-      I_SP = I_S + 1
-      DO I=1,I_S
-         IF(RES(I_SP-I:I_SP-I) .NE. ' ') EXIT
-      ENDDO
-      I_LEN=I_SP - I
 !
 !     COMPUTATION GEOMETRY FILE, READ UNTIL THE 10 PARAMETERS:
 !
@@ -183,12 +121,12 @@
       IF(TITSEL(73:80).EQ.'SERAFIND') SERAFIND_GEO=.TRUE. 
 !
       READ(2,ERR=990) NBV1,NBV2
-      DO 10 I=1,NBV1+NBV2
+      DO I=1,NBV1+NBV2
         READ(2,ERR=990)
-10    CONTINUE
+      ENDDO ! I
       GO TO 992
 990   WRITE(LU,*) 'ERROR WHEN OPENING OR READING FILE: ',GEO
-      CALL PLANTE(-1)
+      CALL PLANTE(1)
       STOP
 992   CONTINUE
 !     READS THE 10 PARAMETERS AND THE DATE
@@ -200,27 +138,27 @@
       OPEN(3,FILE=RES,FORM='UNFORMATTED',ERR=991)
       GO TO 993
 991   WRITE(LU,*) 'ERROR WHEN OPENING FILE: ',RES
-      CALL PLANTE(-1)
+      CALL PLANTE(1)
       STOP
 993   CONTINUE
 !
 !     1) STARTS READING THE 1ST RESULT FILE
 !
-      RESPAR=RES(1:I_LEN) // extens(NPROC-1,0)
+      RESPAR=TRIM(RES) // EXTENS(NPROC-1,0)
 !
       INQUIRE (FILE=RESPAR,EXIST=IS)
       IF (.NOT.IS) THEN
         WRITE (LU,*) 'FILE DOES NOT EXIST: ', RESPAR
         WRITE (LU,*) 'CHECK THE NUMBER OF PROCESSORS'
         WRITE (LU,*) 'AND THE RESULT FILE CORE NAME'
-        CALL PLANTE(-1)
+        CALL PLANTE(1)
         STOP
       END IF
 !
       OPEN(4,FILE=RESPAR,FORM='UNFORMATTED',ERR=994)
       GO TO 995
 994   WRITE(LU,*) 'ERROR WHEN OPENING FILE: ',RESPAR
-      CALL PLANTE(-1)
+      CALL PLANTE(1)
       STOP
 995   CONTINUE
 !
@@ -240,11 +178,11 @@
 !
 !  3 : NAMES AND UNITS OF THE VARIABLES
 !
-      DO 500 I=1,NBV1
+      DO I=1,NBV1
         READ(4) TEXTLU(I)
         WRITE(LU,*) 'VARIABLE ',I,' : ',TEXTLU(I)
         WRITE(3) TEXTLU(I)
-500   CONTINUE
+      ENDDO ! I
 !
 !  4 : 10 PARAMETERS
 !
@@ -386,21 +324,21 @@
 ! OPENS FILES AND READS/SKIPS HEADERS -> NPOIN(NPROC), NPOINMAX
 !
       DO IPID = 0,NPROC-1
-         FU = IPID +10
-         RESPAR=RES(1:I_LEN) // extens(NPROC-1,IPID)
-         OPEN (FU,FILE=RESPAR,FORM='UNFORMATTED',ERR=998)
-         GO TO 999
-998      WRITE(LU,*) 'ERROR WHEN OPENING FILE: ',RESPAR,
-     &                      ' USING FILE UNIT: ', FU
-         CALL PLANTE(-1)
-         STOP
-999      REWIND(FU)
-         CALL GRETEL_SKIP_HEADER(FU,NPOIN(IPID+1),NBV1,ERR,LU)
-         IF(ERR.NE.0) THEN
-           WRITE(LU,*) 'ERROR READING FILE '
-           CALL PLANTE(-1)
-           STOP
-         ENDIF
+        FU = IPID +10
+        RESPAR=TRIM(RES) // EXTENS(NPROC-1,IPID)
+        OPEN (FU,FILE=RESPAR,FORM='UNFORMATTED',ERR=998)
+        GO TO 999
+998     WRITE(LU,*) 'ERROR WHEN OPENING FILE: ',RESPAR,
+     &                     ' USING FILE UNIT: ', FU
+        CALL PLANTE(1)
+        STOP
+999     REWIND(FU)
+        CALL GRETEL_SKIP_HEADER(FU,NPOIN(IPID+1),NBV1,ERR,LU)
+        IF(ERR.NE.0) THEN
+          WRITE(LU,*) 'ERROR READING FILE '
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDDO
 !
       NPOINMAX = MAXVAL(NPOIN)
@@ -408,9 +346,9 @@
 !     ARRAY FOR LOCAL-GLOBAL NUMBERS, 2D-FIELD
 !
       IF(NPLAN.EQ.0) THEN
-         ALLOCATE (KNOLG(NPOINMAX,NPROC),STAT=ERR)
+        ALLOCATE (KNOLG(NPOINMAX,NPROC),STAT=ERR)
       ELSE
-         ALLOCATE (KNOLG(NPOINMAX/NPLAN,NPROC),STAT=ERR)
+        ALLOCATE (KNOLG(NPOINMAX/NPLAN,NPROC),STAT=ERR)
       ENDIF
       CALL CHECK_ALLOCATE(ERR, 'KNOLG')
 !
@@ -432,55 +370,55 @@
 ! READS KNOLG(NPOIN,NPROC)
 !
       DO IPID = 0,NPROC-1
-         FU = IPID +10
-         IF(NPLAN.EQ.0) THEN
-            READ(FU) (KNOLG(I,IPID+1),I=1,NPOIN(IPID+1))
-         ELSE
-            READ(FU) (KNOLG(I,IPID+1),I=1,NPOIN(IPID+1)/NPLAN)
-         ENDIF
+        FU = IPID +10
+        IF(NPLAN.EQ.0) THEN
+          READ(FU) (KNOLG(I,IPID+1),I=1,NPOIN(IPID+1))
+        ELSE
+          READ(FU) (KNOLG(I,IPID+1),I=1,NPOIN(IPID+1)/NPLAN)
+        ENDIF
       ENDDO
 !
 ! READS LOCAL X
 !
       DO IPID = 0,NPROC-1
-         FU = IPID +10
-         IF(SERAFIND_RES) THEN
-           READ(FU) (LOCAL_VALUE_D(I,1),I=1,NPOIN(IPID+1))
-         ELSE
-           READ(FU) (LOCAL_VALUE(I,1),I=1,NPOIN(IPID+1))
-         ENDIF
-         IF(NPLAN.EQ.0) THEN
-           IF(SERAFIND_RES) THEN
-             DO I=1,NPOIN(IPID+1)
-               GLOBAL_VALUE_D(KNOLG(I,IPID+1),1)=LOCAL_VALUE_D(I,1)
-               VERIF(KNOLG(I,IPID+1))   = 1
-             ENDDO
-           ELSE
-             DO I=1,NPOIN(IPID+1)
-               GLOBAL_VALUE(KNOLG(I,IPID+1),1)=LOCAL_VALUE(I,1)
-               VERIF(KNOLG(I,IPID+1))   = 1
-             ENDDO
-           ENDIF
-         ELSE
-           NPOIN2LOC = NPOIN(IPID+1)/NPLAN
-           IF(SERAFIND_RES) THEN
-             DO I=1,NPOIN2LOC
-             DO J=1,NPLAN
-               GLOBAL_VALUE_D(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
-     &         LOCAL_VALUE_D(      I         + NPOIN2LOC*(J-1) , 1)
-               VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
-             ENDDO
-             ENDDO
-           ELSE
-             DO I=1,NPOIN2LOC
-             DO J=1,NPLAN
-               GLOBAL_VALUE(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
-     &         LOCAL_VALUE(      I         + NPOIN2LOC*(J-1) , 1)
-               VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
-             ENDDO
-             ENDDO
+        FU = IPID +10
+        IF(SERAFIND_RES) THEN
+          READ(FU) (LOCAL_VALUE_D(I,1),I=1,NPOIN(IPID+1))
+        ELSE
+          READ(FU) (LOCAL_VALUE(I,1),I=1,NPOIN(IPID+1))
+        ENDIF
+        IF(NPLAN.EQ.0) THEN
+          IF(SERAFIND_RES) THEN
+            DO I=1,NPOIN(IPID+1)
+              GLOBAL_VALUE_D(KNOLG(I,IPID+1),1)=LOCAL_VALUE_D(I,1)
+              VERIF(KNOLG(I,IPID+1))   = 1
+            ENDDO
+          ELSE
+            DO I=1,NPOIN(IPID+1)
+              GLOBAL_VALUE(KNOLG(I,IPID+1),1)=LOCAL_VALUE(I,1)
+              VERIF(KNOLG(I,IPID+1))   = 1
+            ENDDO
           ENDIF
-         ENDIF
+        ELSE
+          NPOIN2LOC = NPOIN(IPID+1)/NPLAN
+          IF(SERAFIND_RES) THEN
+            DO I=1,NPOIN2LOC
+            DO J=1,NPLAN
+              GLOBAL_VALUE_D(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
+     &        LOCAL_VALUE_D(      I         + NPOIN2LOC*(J-1) , 1)
+              VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
+            ENDDO
+            ENDDO
+          ELSE
+            DO I=1,NPOIN2LOC
+            DO J=1,NPLAN
+              GLOBAL_VALUE(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
+     &        LOCAL_VALUE(      I         + NPOIN2LOC*(J-1) , 1)
+              VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
+            ENDDO
+            ENDDO
+          ENDIF
+        ENDIF
       ENDDO
 !
 ! COMPARISON WITH GLOBAL VALUES (ON SINGLE PRECISION VALUES)
@@ -541,44 +479,44 @@
 ! READS LOCAL Y (EXACTLY LIKE READS LOCAL X, COULD BE A LOOP...)
 !
       DO IPID = 0,NPROC-1
-         FU = IPID +10
-         IF(SERAFIND_RES) THEN
-           READ(FU) (LOCAL_VALUE_D(I,1),I=1,NPOIN(IPID+1))
-         ELSE
-           READ(FU) (LOCAL_VALUE(I,1),I=1,NPOIN(IPID+1))
-         ENDIF
-         IF(NPLAN.EQ.0) THEN
-           IF(SERAFIND_RES) THEN
-             DO I=1,NPOIN(IPID+1)
-               GLOBAL_VALUE_D(KNOLG(I,IPID+1),1)=LOCAL_VALUE_D(I,1)
-               VERIF(KNOLG(I,IPID+1))   = 1
-             ENDDO
-           ELSE
-             DO I=1,NPOIN(IPID+1)
-               GLOBAL_VALUE(KNOLG(I,IPID+1),1)=LOCAL_VALUE(I,1)
-               VERIF(KNOLG(I,IPID+1))   = 1
-             ENDDO
-           ENDIF
-         ELSE
-           NPOIN2LOC = NPOIN(IPID+1)/NPLAN
-           IF(SERAFIND_RES) THEN
-             DO I=1,NPOIN2LOC
-             DO J=1,NPLAN
-               GLOBAL_VALUE_D(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
-     &         LOCAL_VALUE_D(      I         + NPOIN2LOC*(J-1) , 1)
-               VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
-             ENDDO
-             ENDDO
-           ELSE
-             DO I=1,NPOIN2LOC
-             DO J=1,NPLAN
-               GLOBAL_VALUE(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
-     &         LOCAL_VALUE(      I         + NPOIN2LOC*(J-1) , 1)
-               VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
-             ENDDO
-             ENDDO
+        FU = IPID +10
+        IF(SERAFIND_RES) THEN
+          READ(FU) (LOCAL_VALUE_D(I,1),I=1,NPOIN(IPID+1))
+        ELSE
+          READ(FU) (LOCAL_VALUE(I,1),I=1,NPOIN(IPID+1))
+        ENDIF
+        IF(NPLAN.EQ.0) THEN
+          IF(SERAFIND_RES) THEN
+            DO I=1,NPOIN(IPID+1)
+              GLOBAL_VALUE_D(KNOLG(I,IPID+1),1)=LOCAL_VALUE_D(I,1)
+              VERIF(KNOLG(I,IPID+1))   = 1
+            ENDDO
+          ELSE
+            DO I=1,NPOIN(IPID+1)
+              GLOBAL_VALUE(KNOLG(I,IPID+1),1)=LOCAL_VALUE(I,1)
+              VERIF(KNOLG(I,IPID+1))   = 1
+            ENDDO
           ENDIF
-         ENDIF
+        ELSE
+          NPOIN2LOC = NPOIN(IPID+1)/NPLAN
+          IF(SERAFIND_RES) THEN
+            DO I=1,NPOIN2LOC
+            DO J=1,NPLAN
+              GLOBAL_VALUE_D(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
+     &        LOCAL_VALUE_D(      I         + NPOIN2LOC*(J-1) , 1)
+              VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
+            ENDDO
+            ENDDO
+          ELSE
+            DO I=1,NPOIN2LOC
+            DO J=1,NPLAN
+              GLOBAL_VALUE(KNOLG(I,IPID+1) + NPOIN2   *(J-1) , 1)=
+     &        LOCAL_VALUE(      I         + NPOIN2LOC*(J-1) , 1)
+              VERIF(KNOLG(I,IPID+1) + NPOIN2   *(J-1))  = 1
+            ENDDO
+            ENDDO
+          ENDIF
+        ENDIF
       ENDDO
 !
 ! COMPARISON WITH GLOBAL VALUES
@@ -655,55 +593,55 @@
       WRITE(LU,*) 'TRY TO READ DATASET NO.',NRESU
 !
       DO IPID = 0,NPROC-1
-         FU = IPID +10
-         CALL GRETEL_READ_DATASET(LOCAL_VALUE,LOCAL_VALUE_D,
-     &                            SERAFIND_RES,
-     &                            NPOINMAX,NPOIN(IPID+1),
-     &                            NBV1,AT,AT_D,FU,ENDE)
-         IF(ENDE) GOTO 3000
+        FU = IPID +10
+        CALL GRETEL_READ_DATASET(LOCAL_VALUE,LOCAL_VALUE_D,
+     &                           SERAFIND_RES,
+     &                           NPOINMAX,NPOIN(IPID+1),
+     &                           NBV1,AT,AT_D,FU,ENDE)
+        IF(ENDE) GOTO 3000
 !
-!        STORES EACH DATASET
+!       STORES EACH DATASET
 !
-         IF(NPLAN.EQ.0) THEN
-            IF(SERAFIND_RES) THEN
-              DO I=1,NPOIN(IPID+1)
-              DO K=1,NBV1
-                GLOBAL_VALUE_D(KNOLG(I,IPID+1),K)=LOCAL_VALUE_D(I,K)
-              ENDDO
-              VERIF(KNOLG(I,IPID+1)) = 1
-              ENDDO
-            ELSE
-              DO I=1,NPOIN(IPID+1)
-              DO K=1,NBV1
-                GLOBAL_VALUE(KNOLG(I,IPID+1),K) = LOCAL_VALUE(I,K)
-              ENDDO
-              VERIF(KNOLG(I,IPID+1)) = 1
-              ENDDO
-            ENDIF
-         ELSE
-            NPOIN2LOC = NPOIN(IPID+1)/NPLAN
-            IF(SERAFIND_RES) THEN
-              DO I=1,NPOIN2LOC
-                DO J=1,NPLAN
-                  DO K=1,NBV1
-              GLOBAL_VALUE_D(KNOLG(I,IPID+1)+NPOIN2   *(J-1),K)=
-     &         LOCAL_VALUE_D(      I        +NPOIN2LOC*(J-1),K)
-                  ENDDO
-              VERIF(KNOLG(I,IPID+1) + NPOIN2*(J-1)) = 1
+        IF(NPLAN.EQ.0) THEN
+          IF(SERAFIND_RES) THEN
+            DO I=1,NPOIN(IPID+1)
+            DO K=1,NBV1
+              GLOBAL_VALUE_D(KNOLG(I,IPID+1),K)=LOCAL_VALUE_D(I,K)
+            ENDDO
+            VERIF(KNOLG(I,IPID+1)) = 1
+            ENDDO
+          ELSE
+            DO I=1,NPOIN(IPID+1)
+            DO K=1,NBV1
+              GLOBAL_VALUE(KNOLG(I,IPID+1),K) = LOCAL_VALUE(I,K)
+            ENDDO
+            VERIF(KNOLG(I,IPID+1)) = 1
+            ENDDO
+          ENDIF
+        ELSE
+          NPOIN2LOC = NPOIN(IPID+1)/NPLAN
+          IF(SERAFIND_RES) THEN
+            DO I=1,NPOIN2LOC
+              DO J=1,NPLAN
+                DO K=1,NBV1
+            GLOBAL_VALUE_D(KNOLG(I,IPID+1)+NPOIN2   *(J-1),K)=
+     &       LOCAL_VALUE_D(      I        +NPOIN2LOC*(J-1),K)
                 ENDDO
+            VERIF(KNOLG(I,IPID+1) + NPOIN2*(J-1)) = 1
               ENDDO
-            ELSE
-              DO I=1,NPOIN2LOC
-                DO J=1,NPLAN
-                  DO K=1,NBV1
-              GLOBAL_VALUE(KNOLG(I,IPID+1)+NPOIN2   *(J-1),K)=
-     &         LOCAL_VALUE(      I        +NPOIN2LOC*(J-1),K)
-                  ENDDO
-              VERIF(KNOLG(I,IPID+1) + NPOIN2*(J-1)) = 1
+            ENDDO
+          ELSE
+            DO I=1,NPOIN2LOC
+              DO J=1,NPLAN
+                DO K=1,NBV1
+            GLOBAL_VALUE(KNOLG(I,IPID+1)+NPOIN2   *(J-1),K)=
+     &       LOCAL_VALUE(      I        +NPOIN2LOC*(J-1),K)
                 ENDDO
+            VERIF(KNOLG(I,IPID+1) + NPOIN2*(J-1)) = 1
               ENDDO
-            ENDIF
-         ENDIF
+            ENDDO
+          ENDIF
+        ENDIF
       ENDDO
 !
 ! WRITES GLOBAL DATASET
@@ -721,19 +659,19 @@
 !     VARIABLES
 !
       DO K = 1,NBV1
-         IF(NPLAN.EQ.0) THEN
-            IF(SERAFIND_RES) THEN
-              WRITE(3) (GLOBAL_VALUE_D(I,K),I=1,NPOIN2)
-            ELSE
-              WRITE(3) (GLOBAL_VALUE(I,K),I=1,NPOIN2)
-            ENDIF
-         ELSE
-            IF(SERAFIND_RES) THEN
-              WRITE(3) (GLOBAL_VALUE_D(I,K),I=1,NPOIN2*NPLAN)
-            ELSE
-              WRITE(3) (GLOBAL_VALUE(I,K),I=1,NPOIN2*NPLAN)
-            ENDIF
-         ENDIF
+        IF(NPLAN.EQ.0) THEN
+          IF(SERAFIND_RES) THEN
+            WRITE(3) (GLOBAL_VALUE_D(I,K),I=1,NPOIN2)
+          ELSE
+            WRITE(3) (GLOBAL_VALUE(I,K),I=1,NPOIN2)
+          ENDIF
+        ELSE
+          IF(SERAFIND_RES) THEN
+            WRITE(3) (GLOBAL_VALUE_D(I,K),I=1,NPOIN2*NPLAN)
+          ELSE
+            WRITE(3) (GLOBAL_VALUE(I,K),I=1,NPOIN2*NPLAN)
+          ENDIF
+        ENDIF
       ENDDO
 !
 ! CHECKS ...
@@ -754,21 +692,20 @@
 !
       GO TO 2000
 !
-3000  WRITE(LU,*) 'END OF PROGRAM, ',NRESU-1,' DATASETS FOUND'
+3000  WRITE(LU,*) 'END OF SUBROUTINE, ',NRESU-1,' DATASETS FOUND'
 !
       CLOSE(2)
       CLOSE(3)
       DO IPID = 0,NPROC-1
-         FU = IPID +10
-         CLOSE (FU)
+        FU = IPID +10
+        CLOSE (FU)
       ENDDO
 !
 !|==================================================================|
-!|     	                                                            |
+!|                                                                  |
 !| END: MERGES FILES RESULTING FROM THE DOMAIN DECOMPOSITION        |
 !|                                                                  |
 !|==================================================================|
 !
 !
-      STOP
-      END PROGRAM GRETEL_AUTOP
+      END SUBROUTINE GRETEL_AUTOP

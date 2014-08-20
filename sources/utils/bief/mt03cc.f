@@ -130,7 +130,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -452,7 +452,7 @@
       A55(IELEM) = - A51(IELEM) - A52(IELEM) - A53(IELEM)
      &             - A54(IELEM) - A56(IELEM)
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 ! CASE WHERE U IS OF P2 DISCRETISATION
@@ -463,7 +463,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -875,7 +875,7 @@
      &       4.D0*KXEL*Y2*X2*V6-4.D0*KYEL*X2*Y2*U6
       A54(IELEM)= (ANS1+ANS2)*2.D0*XMUL/(45.D0*(-X2*Y3+Y2*X3))
 !
-       ANS1 = -KYEL*X3*Y2*U2-2.D0*KXEL*Y3**2*U1+3.D0*KXEL*Y3*Y2*U1-
+      ANS1 = -KYEL*X3*Y2*U2-2.D0*KXEL*Y3**2*U1+3.D0*KXEL*Y3*Y2*U1-
      &        2.D0*KXEL*Y3*X2*V1+2.D0*KXEL*Y3*X3*V2+
      &        4.D0*KXEL*Y3**2*U4-4.D0*KXEL*Y3*Y2*U4-
      &        2.D0*KYEL*X3*Y2*U1+2.D0*KYEL*X3*Y3*U1+
@@ -1069,7 +1069,7 @@
       A66(IELEM) = - A61(IELEM) - A62(IELEM) - A63(IELEM)
      &             - A64(IELEM) - A65(IELEM)
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
 !     OTHER TYPES OF FUNCTIONS F AND G
 !
@@ -1077,32 +1077,32 @@
 !
       ELSE
 !
-       IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-       IF (LNG.EQ.1) WRITE(LU,110) IELMG,SG%NAME
-       IF (LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
-       IF (LNG.EQ.1) WRITE(LU,300)
-       IF (LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
-       IF (LNG.EQ.1) WRITE(LU,111) IELMG,SG%NAME
-       IF (LNG.EQ.1) WRITE(LU,201) IELMU,SU%NAME
-       IF (LNG.EQ.1) WRITE(LU,301)
-100    FORMAT(1X,'MT03CC (BIEF) :',/,
-     &        1X,'DISCRETISATION DE F : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-110    FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-200    FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-300    FORMAT(1X,'CAS NON PREVU')
-101    FORMAT(1X,'MT03CC (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF F:',1I6,
-     &        1X,'REAL NAME: ',A6)
-111    FORMAT(1X,'DISCRETIZATION OF G:',1I6,
-     &        1X,'REAL NAME: ',A6)
-201    FORMAT(1X,'DISCRETIZATION OF U:',1I6,
-     &        1X,'REAL NAME: ',A6)
-301    FORMAT(1X,'CASE NOT IMPLEMENTED')
-       CALL PLANTE(1)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
+        IF (LNG.EQ.1) WRITE(LU,110) IELMG,SG%NAME
+        IF (LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
+        IF (LNG.EQ.1) WRITE(LU,300)
+        IF (LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
+        IF (LNG.EQ.1) WRITE(LU,111) IELMG,SG%NAME
+        IF (LNG.EQ.1) WRITE(LU,201) IELMU,SU%NAME
+        IF (LNG.EQ.1) WRITE(LU,301)
+100     FORMAT(1X,'MT03CC (BIEF) :',/,
+     &         1X,'DISCRETISATION DE F : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+110     FORMAT(1X,'DISCRETISATION DE G : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+200     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+300     FORMAT(1X,'CAS NON PREVU')
+101     FORMAT(1X,'MT03CC (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF F:',1I6,
+     &         1X,'REAL NAME: ',A6)
+111     FORMAT(1X,'DISCRETIZATION OF G:',1I6,
+     &         1X,'REAL NAME: ',A6)
+201     FORMAT(1X,'DISCRETIZATION OF U:',1I6,
+     &         1X,'REAL NAME: ',A6)
+301     FORMAT(1X,'CASE NOT IMPLEMENTED')
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

@@ -73,6 +73,28 @@
 !+      remove unused variables
 !+      parallel version
 !
+!history  R. ATA 
+!+        28/01/2014
+!+        V7P0
+!+    change diemensions of CMI
+!+    from (2,nseg) to (nseg,2)
+!
+! history S.PAVAN
+!+        02/05/2014
+!+        V7P0
+!+    Initialization of flux_old
+!+    for kinetic schemes
+!
+! history R. ATA (EDF R&D-LNHE)
+!+        20/06/2014
+!+        V7P0
+!+    change winf values which are directly  
+!+    obtained by bord
+!+    add parcom_bor after cdl routines
+!+    change cdl routines to exactly impose boundary conditions
+!+    initiliaze QU,QV and Hn
+!+
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AIRE           |-->| ELEMENT AREA
 !| AIRS           |-->| CELL AREA
@@ -189,7 +211,7 @@
 !
       LOGICAL, INTENT(IN) :: LISTIN,DTVARI,YASMH,DIFVIT,DIFT
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
-      DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)	
+      DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(IN)    :: AT,VNOIN(3,*),GAMMA
       DOUBLE PRECISION, INTENT(IN)    :: TSCE2(MAXSCE,MAXTRA)
@@ -210,7 +232,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
       DOUBLE PRECISION, INTENT(IN)    :: G,CFLWTD,AIRST(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: HSTOK(*),HCSTOK(2,*),DTT
-      DOUBLE PRECISION, INTENT(INOUT) :: CMI(2,NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: CMI(NSEG,2)
       DOUBLE PRECISION, INTENT(IN)    :: PROPNU,DIFNU,TMAX
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NELMAX),DJY(3,NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
@@ -227,7 +249,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IS,K,ICIN,IVIS,NORDRE,ITRAC
-      DOUBLE PRECISION XNC,W1,DMIN,BETA,TEST,ZZ(1)
+      DOUBLE PRECISION XNC,W1,DMIN,BETA,TEST
 !                                                      
       DOUBLE PRECISION P_DMIN
       EXTERNAL P_DMIN
@@ -265,113 +287,126 @@
 !                                                                       
 !  * WINF CONTAINS BC COMPUTED BY BORD                   
 !                                                                       
+!      DO K=1,NPTFR
+!        IF(LIMPRO(K,1).EQ.KDIR) THEN                              
+!          WINF(1,K) =  HBOR(K)                                  
+!          WINF(2,K) =  HBOR(K)*UBOR(K)                      
+!          WINF(3,K) =  HBOR(K)*VBOR(K)
+!        ELSE
+!          WINF(1,K) =  H(NBOR(K))                              
+!          WINF(2,K) =  H(NBOR(K))*UBOR(K)                 
+!          WINF(3,K) =  H(NBOR(K))*VBOR(K)
+!        ENDIF 
+!       ENDDO
+! ================================
+! VALUES COMPUTED BY BORD ARE GOOD
+!=================================
       DO K=1,NPTFR
-        IF(LIMPRO(K,1).EQ.KDIR) THEN                              
-          WINF(1,K) =  HBOR(K)                                  
-          WINF(2,K) =  HBOR(K)*UBOR(K)                      
-          WINF(3,K) =  HBOR(K)*VBOR(K)
-        ELSE
-          WINF(1,K) =  H(NBOR(K))                              
-          WINF(2,K) =  H(NBOR(K))*UBOR(K)                 
-          WINF(3,K) =  H(NBOR(K))*VBOR(K)
-        ENDIF 
-       ENDDO                                                                                                                                              
+        WINF(1,K) =  H(NBOR(K))                              
+        WINF(2,K) =  H(NBOR(K))*U(NBOR(K))                 
+        WINF(3,K) =  H(NBOR(K))*V(NBOR(K))
+      ENDDO
+      IF(LT.EQ.1) THEN
+!       INITIALIZE QU AND QV
+        CALL OV('X=YZ    ',QU,HN,U,1.D0,NPOIN)
+        CALL OV('X=YZ    ',QV,HN,V,1.D0,NPOIN)
+      ENDIF
                                         
-       IF(ICIN .EQ.0) THEN
+      IF(ICIN .EQ.0) THEN
 !-----------------------------------------------------------------------
 !        ROE SCHEME
 !-----------------------------------------------------------------------
 !
-      IF(LT.EQ.1) THEN
-       WRITE(LU,*) ' '
-       WRITE(LU,*) '          ***************** '
-       WRITE(LU,*) '          *   ROE SCHEME  * '              
-       WRITE(LU,*) '          ***************** '
-       WRITE(LU,*) ' '
+        IF(LT.EQ.1) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) '          ***************** '
+          WRITE(LU,*) '          *   ROE SCHEME  * '              
+          WRITE(LU,*) '          ***************** '
+          WRITE(LU,*) ' '
 
 !INITIALIZATION OF FLUX_OLD
-       DO I=1,NPOIN
-        FLUX_OLD(I,1) = 0.0D0
-        FLUX_OLD(I,2) = 0.0D0
-        FLUX_OLD(I,3) = 0.0D0
-       ENDDO                  
-      ENDIF
+          DO I=1,NPOIN
+            FLUX_OLD(I,1) = 0.0D0
+            FLUX_OLD(I,2) = 0.0D0
+            FLUX_OLD(I,3) = 0.0D0
+          ENDDO                  
+        ENDIF
 
 !
-!    COPY  VARIABLES INTO W
-!
-      DO 111 I=1,NPOIN
-        W(1,I)= HN(I)
-        W(2,I)= QU(I)
-        W(3,I)= QV(I)
-111   CONTINUE
+!      COPY  VARIABLES INTO W
+!     
+        DO I=1,NPOIN
+          W(1,I)= HN(I)
+          W(2,I)= QU(I)
+          W(3,I)= QV(I)
+        ENDDO ! I
 !
 !CALCUL DU DT QUI SATISFAIT CFL
 !
-      CALL CALDT(NPOIN,G,HN,U,V,DTHAUT,DT,AT,TMAX,
-     &           CFLWTD,ICIN,DTVARI,LISTIN)
-!
-!    WINF CONTAINS BORDVALUE AFTER THE USE OF RIEMANN INVARIANTS
-!
-      CALL FLUSEW
-!
-     &   (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &    NPTFR,LIMPRO,NBOR,KDIR,KDDL)    
-!
-!
-      CALL FLUROE(W,FLUSCE,NUBO,VNOIN,
-     &            WINF,FLUX,FLUSORT,FLUENT,NELEM,NSEG,NPTFR,   
-     &            NPOIN,X,Y,AIRS,ZF,EPS,DMIN,G,
-     &            XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
-     &            ELTSEG,IFABOR,MESH)             
+        CALL CALDT(NPOIN,G,HN,U,V,DTHAUT,DT,AT,TMAX,
+     &             CFLWTD,ICIN,DTVARI,LISTIN)
+!       
+!      WINF CONTAINS BORDVALUE AFTER THE USE OF RIEMANN INVARIANTS
+!       
+        CALL FLUSEW
+!       
+     &     (WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+     &      NPTFR,LIMPRO,NBOR,KDIR,KDDL)    
+!       
+!       
+        CALL FLUROE(W,FLUSCE,NUBO,VNOIN,
+     &              WINF,FLUX,FLUSORT,FLUENT,NELEM,NSEG,NPTFR,   
+     &              NPOIN,X,Y,AIRS,ZF,EPS,DMIN,G,
+     &              XNEBOR,YNEBOR,LIMPRO,NBOR,KDIR,KNEU,KDDL,FLBOR,
+     &              ELTSEG,IFABOR,MESH)             
 !
 ! INTEGRATION IN TIME
 ! 
-      CALL INTEMP(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,ZF,CF,EPS,KFROT,
-     &           SMH,HN,QU,QV,LT,GAMMA)  
+        CALL INTEMP(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,ZF,CF,EPS,KFROT,
+     &             SMH,HN,QU,QV,LT,GAMMA)  
 !
 ! VOLUME ADDEED BY SOURCES
 !
-      IF(YASMH) THEN
-        MASSES=0.D0
-        DO I=1,NPOIN
-          MASSES = MASSES + SMH(I)
-        ENDDO
-        MASSES = DT * MASSES
-      ENDIF
-!
-      DO  I=1,NPOIN 
-        H(I)  = W(1,I) 
-        QU(I) = W(2,I)
-        QV(I) = W(3,I)
-! SAVE FLUXES FOR NEXT TIME STEP
-        FLUX_OLD(I,1) = FLUX(I,1)
-        FLUX_OLD(I,2) = FLUX(I,2)
-        FLUX_OLD(I,3) = FLUX(I,3)
-!
-!      COMPUTE U,V 
-!
-        IF (H(I).GT.EPS) THEN
-          U(I)  = W(2,I) / H(I)
-          V(I)  = W(3,I) / H(I) 
-        ELSE
-          U(I) = 0.D0
-          V(I) = 0.D0
+        IF(YASMH) THEN
+          MASSES=0.D0
+          DO I=1,NPOIN
+            MASSES = MASSES + SMH(I)
+          ENDDO
+          MASSES = DT * MASSES
         ENDIF
-      ENDDO
-!
-!
-      XNC = 0.D0
-      DO I=1,NPOIN 
-         IF(H(I).GT.EPS) THEN    
-          W1=SQRT((QU(I)/H(I))**2+(QV(I)/H(I))**2)+SQRT(G*H(I))         
-          IF(W1.GE.XNC) XNC = W1
-          IF(W1.GE.50.D0) THEN
-            QU(I) = 0.D0
-            QV(I) = 0.D0
+!      
+        DO  I=1,NPOIN 
+          H(I)  = W(1,I) 
+          QU(I) = W(2,I)
+          QV(I) = W(3,I)
+! SAVE FLUXES FOR NEXT TIME STEP
+          FLUX_OLD(I,1) = FLUX(I,1)
+          FLUX_OLD(I,2) = FLUX(I,2)
+          FLUX_OLD(I,3) = FLUX(I,3)
+!      
+!        COMPUTE U,V 
+!      
+          IF (H(I).GT.EPS) THEN
+            U(I)  = W(2,I) / H(I)
+            V(I)  = W(3,I) / H(I) 
+          ELSE
+            U(I) = 0.D0
+            V(I) = 0.D0
           ENDIF
-         ENDIF
-      ENDDO
+        ENDDO
+!
+!
+        XNC = 0.D0
+        DO I=1,NPOIN 
+          IF(H(I).GT.EPS) THEN    
+           W1=SQRT((QU(I)/H(I))**2+(QV(I)/H(I))**2)+SQRT(G*H(I))
+           IF(W1.GE.XNC) XNC = W1
+           IF(W1.GE.50.D0) THEN
+             QU(I) = 0.D0
+             QV(I) = 0.D0
+           ENDIF
+          ENDIF
+        ENDDO
 !
       ELSE IF(ICIN.EQ.1) THEN
 !     ************************
@@ -380,102 +415,114 @@
 !            KINETIC SCHEME
 !-----------------------------------------------------------------------
 !
-      IVIS=0
-      IF(DIFVIT.AND.ITURB.EQ.1) IVIS=1
-!
-      IF(LT.EQ.1) THEN
+        IVIS=0
+        IF(DIFVIT.AND.ITURB.EQ.1) IVIS=1
+!      
+        IF(LT.EQ.1) THEN
 !
 !             INITIALIZATIONS FOR THE 1ST TIME STEP
 !             *************************************
 !
-       WRITE(LU,*) ' '
-       WRITE(LU,*) '          **************************'
-       WRITE(LU,*) '          * *** KINETIC SCHEME *** *'
-       IF(NORDRE.EQ.1)THEN
-          WRITE(LU,*) '          *  FIRST ORDRE IN SPACE  * '
-       ELSE
-          WRITE(LU,*)'          *  SECOND ORDRE IN SPACE * '
-       ENDIF
-       WRITE(LU,*) '          **************************'
-       WRITE(LU,*) ' '
+          WRITE(LU,*) ' '
+          WRITE(LU,*) '          **************************'
+          WRITE(LU,*) '          *     KINETIC SCHEME     *'
+          IF(NORDRE.EQ.1)THEN
+            WRITE(LU,*) '          *  FIRST ORDER IN SPACE  * '
+          ELSE
+            WRITE(LU,*)'          *  SECOND ORDER IN SPACE * '
+          ENDIF
+          WRITE(LU,*) '          **************************'
+          WRITE(LU,*) ' '
+!      INITIALIZATION OF FLUX_OLD
+          DO I=1,NPOIN
+            FLUX_OLD(I,1) = 0.0D0
+            FLUX_OLD(I,2) = 0.0D0
+            FLUX_OLD(I,3) = 0.0D0
+          ENDDO     
+!      INITIALIZATION OF FLUX_OLD
+       DO I=1,NPOIN
+        FLUX_OLD(I,1) = 0.0D0
+        FLUX_OLD(I,2) = 0.0D0
+        FLUX_OLD(I,3) = 0.0D0
+       ENDDO     
 !
 !     COMPUTE GRADIENT OF ZF FOR ORDRE2
 !
-       IF(NORDRE.EQ.2) THEN
-        CALL GRADZ(NPOIN,NELMAX,NSEG,IKLE,NUBO,X,Y,AIRE,AIRS,CMI,
-     &           JMI,ZF,DPX,DPY,DSZ,BETA,AIRST,T1,T2,T3,T4,T5,
-     &           ELTSEG,IFABOR,MESH)
-       ENDIF
+          IF(NORDRE.EQ.2) THEN
+            CALL GRADZ(NPOIN,NELMAX,NSEG,IKLE,NUBO,X,Y,AIRE,AIRS,CMI,
+     &               JMI,ZF,DPX,DPY,DSZ,BETA,AIRST,T1,T2,T3,T4,T5,
+     &               ELTSEG,IFABOR,MESH)
+          ENDIF
 !
 !    INITIALIZATION FOR TRACER
 !
 
-       IF(NTRAC.GT.0) THEN
-         DO ITRAC=1,NTRAC
-           MASSOU(ITRAC) = 0.D0
-           FLUTENT(ITRAC)= 0.D0
-           FLUTSOR(ITRAC)= 0.D0
-           DO IS=1,NPOIN
-             HTN%ADR(ITRAC)%P%R(IS) = HN(IS) * TN%ADR(ITRAC)%P%R(IS)
-           ENDDO
-           CALL OS('X=Y     ',X=T%ADR(ITRAC)%P,Y=TN%ADR(ITRAC)%P)
-         ENDDO
-       ENDIF
-!
-!       DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
-!       AND BOUNDARY NODES FOR TRACER ORDRE 2
-! 
-       DO IS=1,NPOIN
-         LOGFR(IS)=0
-       ENDDO
-!
-       IF(NPTFR.GT.0)THEN !FOR PARALLLEL CASES
-         DO K=1,NPTFR
-           IS=NBOR(K)
-           IF(LIMPRO(K,2).EQ.KDIR) LOGFR(IS)=1
-           IF(LIMPRO(K,1).EQ.KDIR) LOGFR(IS)=3
-           IF(LIMPRO(K,1).EQ.KNEU) LOGFR(IS)=2     
-         ENDDO
-       ENDIF 
-      ENDIF
+          IF(NTRAC.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              MASSOU(ITRAC) = 0.D0
+              FLUTENT(ITRAC)= 0.D0
+              FLUTSOR(ITRAC)= 0.D0
+              DO IS=1,NPOIN
+                HTN%ADR(ITRAC)%P%R(IS) = HN(IS) * TN%ADR(ITRAC)%P%R(IS)
+              ENDDO
+              CALL OS('X=Y     ',X=T%ADR(ITRAC)%P,Y=TN%ADR(ITRAC)%P)
+            ENDDO
+          ENDIF
+!         
+!          DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
+!          AND BOUNDARY NODES FOR TRACER ORDRE 2
+!         
+          DO IS=1,NPOIN
+            LOGFR(IS)=0
+          ENDDO
+!         
+          IF(NPTFR.GT.0)THEN !FOR PARALLLEL CASES
+            DO K=1,NPTFR
+              IS=NBOR(K)
+              IF(LIMPRO(K,2).EQ.KDIR) LOGFR(IS)=1
+              IF(LIMPRO(K,1).EQ.KDIR) LOGFR(IS)=3
+              IF(LIMPRO(K,1).EQ.KNEU) LOGFR(IS)=2     
+            ENDDO
+          ENDIF 
+        ENDIF
 !-----------------------------------------------------------------------
 !
-      IF(LT.EQ.1.OR.NTRAC.EQ.0) THEN
-C                                                                       
-C     REWRITE VARIABLES IN W                                      
-C                                                                       
-      DO I=1,NPOIN                                                  
-          W(1,I)= HN(I) 
-        IF (HN(I).GT.EPS) THEN
-          W(2,I) = QU(I) / HN(I)                                       
-          W(3,I) = QV(I) / HN(I)     
-        ELSE
-          W(2,I) = 0.D0
-          W(3,I) = 0.D0
-        ENDIF
-      ENDDO
+        IF(LT.EQ.1.OR.NTRAC.EQ.0) THEN
+!                                                                         
+!       REWRITE VARIABLES IN W                                      
+!                                                                         
+        DO I=1,NPOIN                                                  
+            W(1,I)= HN(I) 
+          IF (HN(I).GT.EPS) THEN
+            W(2,I) = QU(I) / HN(I)
+            W(3,I) = QV(I) / HN(I)     
+          ELSE
+            W(2,I) = 0.D0
+            W(3,I) = 0.D0
+          ENDIF
+        ENDDO
 !
 !  TIME STEP UNDER CFL CONDITION (ORDRE 1)
 !
-       DTN = DT
-       CALL CALDT(NPOIN,G,HN,U,V,DTHAUT,DTN,AT,TMAX,
-     &           CFLWTD,ICIN,DTVARI,LISTIN)
+        DTN = DT
+        CALL CALDT(NPOIN,G,HN,U,V,DTHAUT,DTN,AT,TMAX,
+     &            CFLWTD,ICIN,DTVARI,LISTIN)
 !
 ! COMPUTE HYDRAULIC FLUXES
 !
-       CALL FLUHYD
-     &       (NPOIN,NELMAX,NSEG,NPTFR,NUBO,G,DTN,X,Y,AIRS,IKLE,AIRE,
-     &        W,ZF,VNOIN,FLUX,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
-     &        HBOR,UBOR,VBOR,FLUENTN,FLUSORTN,NORDRE,CMI,JMI,
-     &        DJX,DJY,DX,DY,DTHAUT,CFLWTD,FLBOR,
-     &        DPX,DPY,IVIS,PROPNU,FLUHBTEMP,BETA,DSZ,AIRST,HC,FLUXTEMP,
-     &        NTRAC,ELTSEG,IFABOR,MESH)
+        CALL FLUHYD
+     &        (NPOIN,NELMAX,NSEG,NPTFR,NUBO,G,DTN,X,Y,AIRS,IKLE,AIRE,
+     &         W,ZF,VNOIN,FLUX,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
+     &         HBOR,UBOR,VBOR,FLUENTN,FLUSORTN,NORDRE,CMI,JMI,
+     &         DJX,DJY,DX,DY,DTHAUT,CFLWTD,FLBOR,
+     &         DPX,DPY,IVIS,PROPNU,FLUHBTEMP,BETA,DSZ,AIRST,HC,FLUXTEMP,
+     &         NTRAC,ELTSEG,IFABOR,MESH)
 !
-      IF(NTRAC.GT.0) THEN
-!       INITIALIZATION FOR TRACER
-        CALL REINIT(NPOIN,NSEG,NPTFR,HN,
-     &              SMTR,HSTOK,HC,HCSTOK,FLUXT,FLUHBOR,DTT,NTRAC)
-      ENDIF
+        IF(NTRAC.GT.0) THEN
+!         INITIALIZATION FOR TRACER
+          CALL REINIT(NPOIN,NSEG,NPTFR,HN,
+     &                SMTR,HSTOK,HC,HCSTOK,FLUXT,FLUHBOR,DTT,NTRAC)
+        ENDIF
 !
       ENDIF
 !-----------------------------------------------------------------------
@@ -522,14 +569,14 @@ C
 ! VOLUME ADDEED BY SOURCES
 !
       IF(YASMH) THEN
-      MASSES=0.D0
-      DO  I=1,NPOIN
-      MASSES = MASSES + SMH(I)
-      ENDDO
-       MASSES = DT * MASSES
+        MASSES=0.D0
+        DO  I=1,NPOIN
+          MASSES = MASSES + SMH(I)
+        ENDDO
+        MASSES = DT * MASSES
       ENDIF
 !
-      DO 115 I=1,NPOIN
+      DO I=1,NPOIN
         H(I)  = W(1,I)
         QU(I) = W(2,I)
         QV(I) = W(3,I)
@@ -549,7 +596,7 @@ C
           U(I) = 0.D0
           V(I) = 0.D0
         ENDIF
-115   CONTINUE
+      ENDDO ! I
 !
       IF(NTRAC.EQ.0)  RETURN
 !
@@ -572,6 +619,8 @@ C
 !
 ! TIME STEP UNDER CFL CONDITION (ORDRE 1)
 !
+!  we may use H and not HN for DT computing !!!!  to be verified
+! 
       CALL CALDT(NPOIN,G,HN,U,V,DTHAUT,DTN,AT,TMAX,
      &           CFLWTD,ICIN,DTVARI,LISTIN)
 !
@@ -651,11 +700,11 @@ C
         WRITE(LU,*) '          *********************** '
         WRITE(LU,*) ' '
 !INITIALIZATION OF FLUX_OLD
-       DO I=1,NPOIN
-        FLUX_OLD(I,1) = 0.0D0
-        FLUX_OLD(I,2) = 0.0D0
-        FLUX_OLD(I,3) = 0.0D0
-       ENDDO     
+        DO I=1,NPOIN
+          FLUX_OLD(I,1) = 0.0D0
+          FLUX_OLD(I,2) = 0.0D0
+          FLUX_OLD(I,3) = 0.0D0
+        ENDDO     
 
       ENDIF
 
@@ -664,9 +713,9 @@ C
 !    COPY VARIABLES INTO W
 !
       DO I=1,NPOIN
-          W(1,I)= HN(I) 
-          W(2,I)= QU(I)
-          W(3,I)= QV(I)
+        W(1,I)= HN(I) 
+        W(2,I)= QU(I)
+        W(3,I)= QV(I)
       ENDDO
 !
 ! TIME STEP UNDER CFL CONDITION
@@ -688,9 +737,9 @@ C
         CALL PARCOM2(FLUX(:,1),FLUX(:,2),FLUX(:,3),NPOIN,1,2,3,MESH)
       ENDIF
 !BOUNDARY CONDITIONS
-         CALL CDLZZ(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
-     &              KDDL,G,W,FLUX,FLUENT,FLUSORT,
-     &              FLBOR,ZF,WINF)
+      CALL CDLZZ(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
+     &           KDDL,G,W,FLUX,FLUENT,FLUSORT,
+     &           FLBOR,ZF,WINF)
 !
 !-----------------------------------------------------------------------
 !
@@ -711,7 +760,7 @@ C
         MASSES = DT * MASSES
       ENDIF
 !
-      DO 715 I=1,NPOIN 
+      DO I=1,NPOIN 
         H(I)  = W(1,I)
         QU(I) = W(2,I)
         QV(I) = W(3,I)
@@ -729,7 +778,7 @@ C
           U(I) = 0.D0
           V(I) = 0.D0
         ENDIF
-715   CONTINUE 
+      ENDDO !  I
 !
 !-----------------------------------------------------------------------
 !
@@ -739,7 +788,7 @@ C
 !
 !-----------------------------------------------------------------------
 !             TCHAMEN SCHEME
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
 !
       IF(LT.EQ.1) THEN
@@ -766,9 +815,9 @@ C-----------------------------------------------------------------------
 !   CPY VARIABLES INTO W
 !
       DO I=1,NPOIN
-          W(1,I)= HN(I) 
-          W(2,I)= QU(I)
-          W(3,I)= QV(I)
+        W(1,I)= HN(I) 
+        W(2,I)= QU(I)
+        W(3,I)= QV(I)
       ENDDO
 !
 ! TIME STEP UNDER CFL CONDITION
@@ -777,10 +826,10 @@ C-----------------------------------------------------------------------
      &           CFLWTD,ICIN,DTVARI,LISTIN)
 !
 !
-!INFLOW AND OUTFLOWS
+!INFLOW AND OUTFLOWS ! USELESS
 !
-      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)  
+!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)  
 !
 !-----------------------------------------------------------------------
 ! FLUX COMPUTATION
@@ -818,7 +867,7 @@ C-----------------------------------------------------------------------
         MASSES = DT * MASSES
       ENDIF
 !
-      DO 815 I=1,NPOIN
+      DO I=1,NPOIN
         H(I)  = W(1,I)
         QU(I) = W(2,I)
         QV(I) = W(3,I)
@@ -836,7 +885,7 @@ C-----------------------------------------------------------------------
           U(I) = 0.D0
           V(I) = 0.D0
         ENDIF
-815   CONTINUE   
+      ENDDO !    I
 !
 !    *****************************
       ELSE IF(ICIN.EQ.4) THEN
@@ -851,17 +900,17 @@ C-----------------------------------------------------------------------
 !             INITIALIZATION FOR THE 1ST TIME STEP
 !             *************************************
 !
-       WRITE(LU,*) ' '
-       WRITE(LU,*) '          *********************** '
-       WRITE(LU,*) '          *     HLLC  SCHEME    * '              
-       WRITE(LU,*) '          *********************** '
-       WRITE(LU,*) ' '
+        WRITE(LU,*) ' '
+        WRITE(LU,*) '          *********************** '
+        WRITE(LU,*) '          *     HLLC  SCHEME    * '              
+        WRITE(LU,*) '          *********************** '
+        WRITE(LU,*) ' '
 ! INITIALIZATION OF FLUX_OLD
-      DO I=1,NPOIN
-        FLUX_OLD(I,1) = 0.0D0
-        FLUX_OLD(I,2) = 0.0D0
-        FLUX_OLD(I,3) = 0.0D0
-       ENDDO  
+        DO I=1,NPOIN
+          FLUX_OLD(I,1) = 0.0D0
+          FLUX_OLD(I,2) = 0.0D0
+          FLUX_OLD(I,3) = 0.0D0
+        ENDDO  
 
       ENDIF
 
@@ -869,9 +918,9 @@ C-----------------------------------------------------------------------
 !     COPY VARIABLES INTO W
 !
       DO I=1,NPOIN 
-          W(1,I)= HN(I) 
-          W(2,I)= QU(I)
-          W(3,I)= QV(I) 
+        W(1,I)= HN(I) 
+        W(2,I)= QU(I)
+        W(3,I)= QV(I)  
       ENDDO
 !
 !  TIME STEP UNDER CFL CONDITION
@@ -882,8 +931,8 @@ C-----------------------------------------------------------------------
 ! 
 ! INFLOW AND OUTFLOWS
 !
-      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
-     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)  
+!      CALL FLUSEW(WINF,NPOIN,EPS,G,W,XNEBOR,YNEBOR,
+!     &            NPTFR,LIMPRO,NBOR,KDIR,KDDL)  
 !
 !-----------------------------------------------------------------------
 !  FLUX COMPUTATION
@@ -897,8 +946,17 @@ C-----------------------------------------------------------------------
 !
 ! BOUNDARY CONDITIONS
 !
-        CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
-     &                KDDL,W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,WINF)
+      CALL CDL_HLLC(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,
+     &              W,FLUX,FLUENT,FLUSORT,FLBOR,EPS,WINF,
+     &              G,HBOR,UBOR,VBOR)
+!
+!     ASSEMBLY IN PARALLEL (EVEN IF NPTFR=0)
+!
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM_BORD(FLUX(:,1),2,MESH)
+        CALL PARCOM_BORD(FLUX(:,2),2,MESH)
+        CALL PARCOM_BORD(FLUX(:,3),2,MESH)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -906,7 +964,7 @@ C-----------------------------------------------------------------------
 !                                                                       
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
      &           HN,QU,QV,LT,GAMMA,
-     &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)     
+     &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G) 
 !
 !
 !-----------------------------------------------------------------------
@@ -921,8 +979,8 @@ C-----------------------------------------------------------------------
         MASSES = DT * MASSES
       ENDIF
 !                                                                       
-      DO 915 I=1,NPOIN                                                  
-        H(I)  = W(1,I)                                                
+      DO I=1,NPOIN                                                  
+        H(I)  = W(1,I)                             
         QU(I) = W(2,I)                                                  
         QV(I) = W(3,I)
 !  SAVE FLUXES FOR NEXT TIME STEP
@@ -940,7 +998,7 @@ C-----------------------------------------------------------------------
           V(I) = 0.D0
         ENDIF
 !
-915   CONTINUE
+      ENDDO ! I
 !
 !    *****************************
       ELSEIF(ICIN.EQ.5) THEN
@@ -962,29 +1020,29 @@ C-----------------------------------------------------------------------
         WRITE(LU,*) ' '
 ! INITIALIZATION OF FLUX_OLD
         DO I=1,NPOIN
-         FLUX_OLD(I,1) = 0.0D0
-         FLUX_OLD(I,2) = 0.0D0
-         FLUX_OLD(I,3) = 0.0D0
+          FLUX_OLD(I,1) = 0.0D0
+          FLUX_OLD(I,2) = 0.0D0
+          FLUX_OLD(I,3) = 0.0D0
         ENDDO
 ! INITIALIZATION OF NEISEG
         DO I=1,NSEG
-         NEISEG(1,I) = 0
-         NEISEG(2,I) = 0
+          NEISEG(1,I) = 0
+          NEISEG(2,I) = 0
         ENDDO
 ! SEARCH FOR NEIGHBORS OF SEGMENT (FOR LIMITER)
-!        CALL SEG_NEIGHBORS
-!     &       (X,Y,NPOIN,NVMAX,NELEM,NSEG,
-!     &        ELTSEG,NUBO,IFABOR,KNOLG,NEISEG)
-         CALL SEG_NEIGHBORS
-     &       (X,Y,IKLE,NPOIN,NVMAX,NELEM,NELMAX,NSEG,NEISEG)
+!       CALL SEG_NEIGHBORS
+!    &       (X,Y,NPOIN,NVMAX,NELEM,NSEG,
+!    &        ELTSEG,NUBO,IFABOR,KNOLG,NEISEG)
+        CALL SEG_NEIGHBORS
+     &      (X,Y,IKLE,NPOIN,NVMAX,NELEM,NELMAX,NSEG,NEISEG)
       ENDIF
 !-----------------------------------------------------------------------
 !     COPY VARIABLES INTO W
 !
       DO I=1,NPOIN 
-          W(1,I)= HN(I) 
-          W(2,I)= QU(I)
-          W(3,I)= QV(I) 
+        W(1,I)= HN(I) 
+        W(2,I)= QU(I)
+        W(3,I)= QV(I) 
       ENDDO
 !
 !  TIME STEP UNDER CFL CONDITION
@@ -1001,16 +1059,15 @@ C-----------------------------------------------------------------------
 !
 !-----------------------------------------------------------------------
 !  FLUX COMPUTATION
-       CALL HYD_WAF
-!
-     &    (NPOIN,NSEG,NELEM,NUBO,G,W,ZF,VNOIN,DT,DTHAUT,
-     &     X,Y,FLUX,ELTSEG,NEISEG)
+      CALL HYD_WAF
+     &   (NPOIN,NSEG,NELEM,NUBO,G,W,ZF,VNOIN,DT,DTHAUT,
+     &    X,Y,FLUX,ELTSEG,NEISEG)
 !
 ! BOUNDARY CONDITIONS
 !
-        CALL CDL_WAF(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
-     &               KDDL,W,FLUX,FLUENT,FLUSORT,FLBOR,DTHAUT,DT,
-     &               EPS,WINF)
+      CALL CDL_WAF(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KDIR,KNEU,
+     &             KDDL,W,FLUX,FLUENT,FLUSORT,FLBOR,DTHAUT,DT,
+     &             EPS,WINF)
 !
 !-----------------------------------------------------------------------
 !
@@ -1032,7 +1089,7 @@ C-----------------------------------------------------------------------
         MASSES = DT * MASSES
       ENDIF
 !
-      DO 1015 I=1,NPOIN
+      DO I=1,NPOIN
         H(I)  = W(1,I)
         QU(I) = W(2,I)
         QV(I) = W(3,I)
@@ -1050,7 +1107,7 @@ C-----------------------------------------------------------------------
           U(I) = 0.D0
           V(I) = 0.D0
         ENDIF
-1015   CONTINUE
+      ENDDO ! I
 !
 !-----------------------------------------------------------------------
 !

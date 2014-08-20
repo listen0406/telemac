@@ -30,7 +30,7 @@
 !
       IMPLICIT NONE
 #if defined (HAVE_SCOTCH)
-      include 'scotchf.h'
+      INCLUDE 'scotchf.h'
 #endif
 !     
       INTEGER, INTENT(IN)  :: PMETHOD
@@ -51,7 +51,9 @@
 !
       INTEGER I,J,K,ERR,NUMFLAG,EDGECUT,NCOMMONNODES
       INTEGER, ALLOCATABLE :: EPTR(:), EIND(:)
+#if defined (HAVE_MPI)
       INTEGER, POINTER :: NULLTABLE
+#endif
 !
 ! SCOTCH
 !
@@ -72,13 +74,9 @@
 !       CF. DISCUSSION IN SECTION 4.3 (?)
 !       
         ALLOCATE(EPTR(NELEM+1),STAT=ERR)
-        IF(ERR.NE.0) THEN
-          WRITE(lu,*) 'ERROR: Bad allocation of EPTR'
-        ENDIF 
+        CALL CHECK_ALLOCATE(ERR,'EPTR')
         ALLOCATE(EIND(NELEM*NDP),STAT=ERR)
-        IF(ERR.NE.0) THEN
-          WRITE(lu,*) 'ERROR: Bad allocation of EIND'
-        ENDIF 
+        CALL CHECK_ALLOCATE(ERR,'EIND')
 !       
 !       CORRECTION JMH 04/07/2012 : BELOW NDP MUST BE 3
 !       IT WOULD NOT WORK IN 3D WITH NDP=6
@@ -113,7 +111,7 @@
            NCOMMONNODES = 3 ! FORT TETRAHEDRON
         ELSE
            WRITE(LU,*) 'METIS: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
-           CALL PLANTE(-1)
+           CALL PLANTE(1)
         ENDIF 
 !        
 !       WE ONLY USE METIS_PARTMESHDUAL AS ONLY THE FINITE ELEMENTS PARTITION
@@ -133,7 +131,7 @@
 #else
         WRITE(LU,*) 'ERROR: TRY TO RUN PARTEL WITH A '//
      &              'SERIAL CONFIGURATION'
-        CALL PLANTE(-1)
+        CALL PLANTE(1)
 #endif
 !       
 !       DEALLOCATING TEMPORARY ARRAYS FOR METIS
@@ -175,7 +173,7 @@
            NCOMMONNODES = 2 ! FOR TRIANGLE OR RECTANGLE
         ELSE
            WRITE(LU,*)'SCOTCH: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
-           CALL PLANTE(-1)
+           CALL PLANTE(1)
         ENDIF 
 
 !
@@ -209,13 +207,13 @@
         CALL SCOTCHFSTRATINIT(SCOTCHSTRAT, ERR)
         IF (ERR.NE.0) THEN
           WRITE(LU,*) 'SCOTCH ERROR: CANNOT INITIALIZE STRAT'
-          CALL PLANTE(-1)
+          CALL PLANTE(1)
         ENDIF
 !
         CALL SCOTCHFGRAPHINIT(SCOTCHGRAPH, ERR)
         IF (ERR.NE.0) THEN
           WRITE(LU,*) 'SCOTCH ERROR: CANNOT INITIALIZE GRAPH'
-          CALL PLANTE(-1)
+          CALL PLANTE(1)
         ENDIF
 !
         CALL SCOTCHFGRAPHBUILD ( SCOTCHGRAPH,         ! GRAFDAT
@@ -232,13 +230,13 @@
 !
         IF (ERR.NE.0) THEN
           WRITE(LU,*) 'SCOTCH ERROR: CANNOT BUILD GRAPH'
-          CALL PLANTE(-1)
+          CALL PLANTE(1)
         ENDIF
 !
         CALL SCOTCHFGRAPHCHECK(SCOTCHGRAPH,ERR)
         IF (ERR.NE.0) THEN
           WRITE(LU,*) 'SCOTCH ERROR: GRAPH NOT CONSISTANT'
-          CALL PLANTE(-1)
+          CALL PLANTE(1)
         ENDIF
 !
         ! RUN PARTITIONING
@@ -250,7 +248,7 @@
 !
         IF (ERR.NE.0) THEN
           WRITE(LU,*) 'SCOTCH ERROR: CANNOT PARTITION GRAPH'
-          CALL PLANTE(-1)
+          CALL PLANTE(1)
         END IF
 !!!! CHANGING EPART NUMBERING TO 1-NPART
         EPART = EPART + 1
@@ -269,7 +267,7 @@
 #else
         WRITE(LU,*) "TRYING TO USE SCOTCH TO PARTIONNE WHEN SCOTCH",
      &              " IS NOT INSTALLED"
-        CALL PLANTE(-1)
+        CALL PLANTE(1)
 #endif        
         ENDIF
       END SUBROUTINE PARTITIONER

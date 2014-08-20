@@ -41,29 +41,29 @@
 /Signification des differents mode d'acquisition/restitution 
 /des fichiers vis a vis du parallelisme : 
 / 
-/  - "SCAL" :	 
+/  - "SCAL" : 
 /     Meme fichier pour tous les processeurs lu par tous.
 /     Seule la version du maitre est consideree apres calcul.
 / 
-/  - "SELAFIN" :	 
+/  - "SELAFIN" : 
 /     Le fichier est "decompose/regroupe en sous-domaines" avec les outils 
-/      "partel/gretel" (dans le mode par defaut "parallelisme automatique")	 
+/      "partel/gretel" (dans le mode par defaut "parallelisme automatique") 
 /     Chaque processeur dispose d'un fichier prive. 
 /  - "SELAFIN-GEOM" : 
 /     idem SELAFIN mais pour le fichier de geometrie ='FICHIER DE GEOMETRIE' 
 /      (usage par le regroupeur GRETEL en parallelisme) 
 / 
-/  - "PARAL" :	 
+/  - "PARAL" : 
 /     Le fichier est duplique avant calcul ("LIT") pour chaque processeur 
 /      (avec une extension numerique), sauf s'il pre-existe avec cette   
-/      extension numerique : il est alors utilise (copie).	 
+/      extension numerique : il est alors utilise (copie). 
 /     En mode "non automatique" : les fichiers lus doivent pre-exister avec  
-/      leur extension numerique.	 
+/      leur extension numerique. 
 /     S'il s'agit d'un fichier resultat ("ECR"), le fichier est restitue 
-/      avec son extension numerique (fichier specifique a chaque processeur).	 
+/      avec son extension numerique (fichier specifique a chaque processeur). 
 / 
-/  - "CONLIM" :	 
-/     Cette valeur designe le fichier des "conditions aux limites"	 
+/  - "CONLIM" : 
+/     Cette valeur designe le fichier des "conditions aux limites" 
 /     (utilise par le decoupeur "partel"). 
 / 
 /  - "SECTION" :  
@@ -193,19 +193,21 @@ l''execution du code.'
 AIDE1 = 'Specifies the number of time steps performed when running 
 the code.' 
  
-NOM = 'ENTIER LIBRE 1' 
-NOM1 = 'FREE INTEGER 1' 
-TYPE = ENTIER 
-INDEX = 4 
-MNEMO = 'ICONV' 
-TAILLE = 0 
-DEFAUT = 1 
-DEFAUT1 = 1 
-RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
-RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
-NIVEAU = -13 
-AIDE = 'Non active pour l''instant' 
-AIDE1 = 'So far not implemented' 
+NOM = 'OPTION DU SCHEMA PSI'
+NOM1 = 'PSI SCHEME OPTION'
+TYPE = ENTIER
+INDEX = 4
+MNEMO = 'OPTCHA'
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+CHOIX='1="explicite"';'2="predicteur-correcteur"'
+CHOIX1='1="explicit"';'2="predictor-corrector"'
+RUBRIQUE = 'PARAMETRES PHYSIQUES'
+RUBRIQUE1 = 'PHYSICAL PARAMETERS' 
+NIVEAU = 2
+AIDE = '1: explicite 2: predicteur-correcteur'
+AIDE1 = '1: explicit 2: predictor-corrector'
  
 NOM = 'FORME DE LA CONVECTION' 
 NOM1 = 'TYPE OF ADVECTION' 
@@ -443,8 +445,8 @@ NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS' 
 TYPE = ENTIER 
 INDEX = 9 
-MNEMO = 'NITDIF' 
-TAILLE = 0 
+MNEMO = 'SLVTRA(ITRAC)%NITMAX' 
+TAILLE = 1 
 DEFAUT = 60 
 DEFAUT1 = 60 
 RUBRIQUE = 'EQUATIONS';'TRACEUR';'OPTIONS TRACEUR' 
@@ -461,8 +463,8 @@ NOM = 'SOLVEUR POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'SOLVER FOR DIFFUSION OF TRACERS' 
 TYPE = ENTIER 
 INDEX = 11 
-MNEMO = 'SLVTRA%SLV' 
-TAILLE = 0 
+MNEMO = 'SLVTRA(ITRAC)%SLV' 
+TAILLE = 1 
 DEFAUT = 1 
 DEFAUT1 = 1 
 CHOIX = '1="gradient conjuge"'; 
@@ -660,8 +662,8 @@ NOM = 'PRECONDITIONNEMENT POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'PRECONDITIONING FOR DIFFUSION OF TRACERS' 
 TYPE = ENTIER 
 INDEX = 24 
-MNEMO = 'IPREDI' 
-TAILLE = 0 
+MNEMO = 'SLVTRA(ITRAC)%PRECON' 
+TAILLE = 1
 DEFAUT = 2 
 DEFAUT1 = 2 
 CHOIX = '2="diagonal"'; '0="aucun"'; 
@@ -867,8 +869,8 @@ NOM = 'OPTION DU SOLVEUR POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'SOLVER OPTION FOR TRACERS DIFFUSION' 
 TYPE = ENTIER 
 INDEX = 32 
-MNEMO = 'ISOLDI' 
-TAILLE = 0 
+MNEMO = 'SLVTRA(ITRAC)%KRYLOV' 
+TAILLE = 1 
 DEFAUT = 2 
 DEFAUT1 = 2 
 RUBRIQUE = 'EQUATIONS';'TRACEUR';'OPTIONS TRACEUR' 
@@ -891,7 +893,7 @@ RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER' 
 NIVEAU = 2 
 AIDE = 'si le solveur est GMRES (7) le mot cle est la dimension de 
-l''espace de KRILOV (valeurs conseillees entre 2 et 15)' 
+l''espace de KRYLOV (valeurs conseillees entre 2 et 15)' 
 AIDE1 = 'WHEN GMRES (7) IS CHOSEN, DIMENSION OF THE KRYLOV SPACE 
 TRY VALUES BETWEEN 2 AND 15' 
  
@@ -5502,6 +5504,192 @@ RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = 1
 AIDE = 'Méthode de traitement des seuils'
 AIDE1 = 'Method for treatment of weirs'
+/ 
+/ VERSION 7.0
+/
+NOM = 'FICHIER DES ZONES'
+NOM1 = 'ZONES FILE'
+TYPE = CARACTERE 
+INDEX = 59
+MNEMO = 'T2D_FILES(T2DZFI)%NAME' 
+SUBMIT = 'T2DZFI-READ-30;T2DZFI;FACUL;ASC;LIT;ZONES' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
+NIVEAU = 1 
+AIDE = 'Fichier des zones avec sur chaque ligne
+numero de point  numero de zone' 
+AIDE1 = 'Zones file, with on every line:
+point number   zone number' 
+
+NOM = 'SCHEMA POUR LA CONVECTION DES VITESSES'
+NOM1 = 'SCHEME FOR ADVECTION OF VELOCITIES'
+TYPE = ENTIER
+INDEX = 88
+MNEMO = 'ICONVF(1)'
+TAILLE = 0
+CHOIX = '0="PAS DE CONVECTION"';
+        '1="CARACTERISTIQUES"';
+        '2="EXPLICITE + SUPG"';
+        '3="EXPLICITE LEO POSTMA"';
+        '4="EXPLICITE + MURD SCHEMA N"';
+        '5="EXPLICITE + MURD SCHEMA PSI"';
+        '13="SCHEMA N POUR BANCS DECOUVRANTS"';
+        '14="SCHEMA N POUR BANCS DECOUVRANTS"'
+CHOIX1 = '0="NO ADVECTION"';
+         '1="CHARACTERISTICS"';
+         '2="EXPLICIT + SUPG"';
+         '3="EXPLICIT LEO POSTMA"';
+         '4="EXPLICIT + MURD SCHEME N"';
+         '5="EXPLICIT + MURD SCHEME PSI"';
+         '13="N-SCHEME FOR TIDAL FLATS"';
+         '14="N-SCHEME FOR TIDAL FLATS"'
+CONTROLE = 0 ; 15
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Choix du schema de convection pour les vitesses,
+remplace FORME DE LA CONVECTION'
+AIDE1 = 'Choice of the advection scheme for the velocities,
+replaces TYPE OF ADVECTION'
+
+NOM = 'SCHEMA POUR LA CONVECTION DES TRACEURS'
+NOM1 = 'SCHEME FOR ADVECTION OF TRACERS'
+TYPE = ENTIER
+INDEX = 89
+MNEMO = 'ICONVFT'
+TAILLE = 1
+CHOIX = '0="PAS DE CONVECTION"';
+        '1="CARACTERISTIQUES"';
+        '2="EXPLICITE + SUPG"';
+        '3="EXPLICITE LEO POSTMA"';
+        '4="EXPLICITE + MURD SCHEMA N"';
+        '5="EXPLICITE + MURD SCHEMA PSI"';
+        '13="LEO POSTMA POUR BANCS DECOUVRANTS"';
+        '14="SCHEMA N POUR BANCS DECOUVRANTS"'
+CHOIX1 = '0="NO ADVECTION"';
+         '1="CHARACTERISTICS"';
+         '2="EXPLICIT + SUPG"';
+         '3="EXPLICIT LEO POSTMA"';
+         '4="EXPLICIT + MURD SCHEME N"';
+         '5="EXPLICIT + MURD SCHEME PSI"';
+         '13="LEO POSTMA FOR TIDAL FLATS"';
+         '14="N-SCHEME FOR TIDAL FLATS"'
+CONTROLE = 0 ; 14
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Choix du schema de convection pour les traceurs,
+remplace FORME DE LA CONVECTION'
+AIDE1 = 'Choice of the advection scheme for the tracers,
+replaces TYPE OF ADVECTION'
+
+NOM = 'SCHEMA POUR LA CONVECTION DU K-EPSILON'
+NOM1 = 'SCHEME FOR ADVECTION OF K-EPSILON'
+TYPE = ENTIER
+INDEX = 90
+MNEMO = 'ICONVF(4)'
+TAILLE = 0
+CHOIX = '0="PAS DE CONVECTION"';
+        '1="CARACTERISTIQUES"';
+        '2="EXPLICITE + SUPG"';
+        '3="EXPLICITE LEO POSTMA"';
+        '4="EXPLICITE + MURD SCHEMA N"';
+        '5="EXPLICITE + MURD SCHEMA PSI"';
+        '13="LEO POSTMA POUR BANCS DECOUVRANTS"';
+        '14="SCHEMA N POUR BANCS DECOUVRANTS"'
+CHOIX1 = '0="NO ADVECTION"';
+         '1="CHARACTERISTICS"';
+         '2="EXPLICIT + SUPG"';
+         '3="EXPLICIT LEO POSTMA"';
+         '4="EXPLICIT + MURD SCHEME N"';
+         '5="EXPLICIT + MURD SCHEME PSI"';
+         '13="LEO POSTMA FOR TIDAL FLATS"';
+         '14="N-SCHEME FOR TIDAL FLATS"'
+CONTROLE = 0 ; 5
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Choix du schema de convection pour k et epsilon,
+remplace FORME DE LA CONVECTION'
+AIDE1 = 'Choice of the advection scheme for k and epsilon,
+replaces TYPE OF ADVECTION'
+
+NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
+NOM1 = 'SCHEME OPTION FOR ADVECTION OF TRACERS'
+TYPE = ENTIER
+INDEX = 91
+MNEMO = 'OPTADV_TR'
+TAILLE = 1
+CONTROLE = 0 ; 2
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Si present remplace et a priorite sur :
+OPTION POUR LES CARACTERISTIQUES
+OPTION DE SUPG
+Si schema PSI : 1=explicite 2=predicteur-correcteur
+pour les traceurs'
+AIDE1 = 'If present replaces and has priority over:
+OPTION FOR CHARACTERISTICS
+SUPG OPTION
+IF PSI SCHEME: 1=explicit 2=predictor-corrector
+for tracers'
+
+NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES VITESSES'
+NOM1 = 'SCHEME OPTION FOR ADVECTION OF VELOCITIES'
+TYPE = ENTIER
+INDEX = 92
+MNEMO = 'OPTADV_VI'
+TAILLE = 1
+CONTROLE = 0 ; 2
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Si present remplace et a priorite sur :
+OPTION POUR LES CARACTERISTIQUES
+OPTION DE SUPG
+Si schema PSI : 1=explicite 2=predicteur-correcteur
+pour les traceurs'
+AIDE1 = 'If present replaces and has priority over:
+OPTION FOR CHARACTERISTICS
+SUPG OPTION
+IF PSI SCHEME: 1=explicit 2=predictor-corrector
+for velocities'
+
+NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DU K-EPSILON'
+NOM1 = 'SCHEME OPTION FOR ADVECTION OF K-EPSILON'
+TYPE = ENTIER
+INDEX = 93
+MNEMO = 'OPTADV_KE'
+TAILLE = 1
+CONTROLE = 0 ; 2
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Si present remplace et a priorite sur :
+OPTION POUR LES CARACTERISTIQUES
+OPTION DE SUPG
+Si schema PSI : 1=explicite 2=predicteur-correcteur
+pour k et epsilon'
+AIDE1 = 'If present replaces and has priority over:
+OPTION FOR CHARACTERISTICS
+SUPG OPTION
+IF PSI SCHEME: 1=explicit 2=predictor-corrector
+for k and epsilon'
 
 / 
 / POUR LES LANCEURS PERL : 
@@ -5512,7 +5700,7 @@ NOM1 = 'LIST OF FILES'
 TYPE = CARACTERE 
 INDEX = 99 
 MNEMO = '' 
-TAILLE = 43
+TAILLE = 44
 DEFAUT = 'FICHIER DES PARAMETRES'; 
          'DICTIONNAIRE'; 
          'FICHIER FORTRAN'; 
@@ -5555,7 +5743,8 @@ DEFAUT = 'FICHIER DES PARAMETRES';
          'FICHIER DE DONNEES DES SIPHONS';
          'FICHIER DE DONNEES DES BUSES';
          'FICHIER DE DONNEES DES BRECHES';
-         'FICHIER DES FLOTTEURS'
+         'FICHIER DES FLOTTEURS';
+         'FICHIER DES ZONES'
 DEFAUT1 ='STEERING FILE'; 
          'DICTIONARY'; 
          'FORTRAN FILE'; 
@@ -5598,7 +5787,8 @@ DEFAUT1 ='STEERING FILE';
          'CULVERT DATA FILE';
          'TUBES DATA FILE';
          'BREACHES DATA FILE';
-         'DROGUES FILE'
+         'DROGUES FILE';
+         'ZONES FILE'
 RUBRIQUE  = 'FICHIERS' 
 RUBRIQUE1 = 'FILES' 
 NIVEAU = 1 

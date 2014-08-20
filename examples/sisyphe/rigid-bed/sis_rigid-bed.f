@@ -2,9 +2,9 @@ C                       *************************
                         SUBROUTINE CONDIM_SISYPHE
 C                       *************************
 C
-     * (U      , V   , QU    , QV  , H   , ZF , Z ,
-     *  ESOMT  ,THETAW , Q   , HW  , TW  , 
-     *  X      , Y   , NPOIN , AT  , PMAREE)
+     *(U      , V   , QU    , QV  , H   , ZF , Z ,
+     * ESOMT  ,THETAWR, Q   , HWR , TWR , 
+     * X      , Y   , NPOIN , AT  , PMAREE)
 C
 C***********************************************************************
 C SISYPHE VERSION 5.3                             E. PELTIER    11/09/95
@@ -53,16 +53,27 @@ C
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
-C
-      INTEGER NPOIN , I
-C
-      DOUBLE PRECISION   U(NPOIN) , V(NPOIN)     , H(NPOIN)
-      DOUBLE PRECISION   QU(NPOIN), QV(NPOIN)    , Q(NPOIN)
-      DOUBLE PRECISION   ESOMT(NPOIN)
-      DOUBLE PRECISION   HW(NPOIN), TW(NPOIN) , THETAW(NPOIN)
-      DOUBLE PRECISION   Z(NPOIN) , ZF(NPOIN)
-      DOUBLE PRECISION   X(NPOIN) , Y(NPOIN)
-      DOUBLE PRECISION   AT       , PMAREE 
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN)::NPOIN
+!
+      DOUBLE PRECISION, INTENT(IN):: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN):: AT , PMAREE
+! SEDIMENT
+      DOUBLE PRECISION, INTENT(INOUT) ::  ZF(NPOIN)
+      DOUBLE PRECISION, INTENT (INOUT)::  ESOMT(NPOIN)
+! HYDRODYNAMICS
+      DOUBLE PRECISION, INTENT(INOUT):: Z(NPOIN) , H(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT):: U(NPOIN) , V(NPOIN)
+      DOUBLE PRECISION, INTENT (INOUT)::QU(NPOIN), QV(NPOIN), Q(NPOIN)
+! WAVES
+      DOUBLE PRECISION, INTENT (INOUT):: HWR(NPOIN) , TWR(NPOIN)
+      DOUBLE PRECISION, INTENT (INOUT):: THETAWR(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
 C
 C-----------------------------------------------------------------------
 C
@@ -70,26 +81,26 @@ C  --------------------------------------------------------------
 C  INITIALISATION DES TABLEAUX NON LUS DANS LE FICHIER RESULTATS:
 C  --------------------------------------------------------------
 C
-      DO 1 I=1,NPOIN                                                            
+      DO I=1,NPOIN 
          Z(I)=10.D0                                                
-         ZF(I)=0.D0                                                             
+         ZF(I)=0.D0    
          H(I)=Z(I)-ZF(I)
 C
 C  MODIF JMH : U VARIABLE : CROIT LINEAIREMENT JUSQU'A 10 POUR X=8
 C                           REDESCEND ENSUITE
 C
-         IF(X(I).LT.8.D0) THEN                                                        
+         IF(X(I).LT.8.D0) THEN  
 C          QU(I)=10.D0*X(I)/8.D0
            U(I)=X(I)/8.D0
          ELSE
 C          QU(I)=10.D0*(1.D0-(X(I)-8.D0)/8.D0)
            U(I)=1.D0-(X(I)-8.D0)/8.D0
-         ENDIF                                                             
+         ENDIF                      
 C        QV(I)=0.D0 
-         V(I)=0.D0                                                            
+         V(I)=0.D0                 
 C        Q(I)=SQRT(QU(I)**2+QV(I)**2)
 C                                                     
-1     CONTINUE  
+      ENDDO     
 C-----------------------------------------------------------------------
 C
       RETURN
@@ -135,11 +146,19 @@ C
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN):: NPOIN , CHOIX
+      INTEGER, INTENT(INOUT):: NLISS
+      DOUBLE PRECISION, INTENT(IN)::  Z(NPOIN) , ZF(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)::  X(NPOIN) , Y(NPOIN), H(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT)::  ZR(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
 C
-      INTEGER NPOIN , CHOIX , NLISS , I
-C
-      DOUBLE PRECISION   Z(NPOIN) , ZF(NPOIN)    , ZR(NPOIN)
-      DOUBLE PRECISION   X(NPOIN) , Y(NPOIN), H(NPOIN)
       DOUBLE PRECISION   PI,XMAX,ZEMAX
 C
 C-----------------------------------------------------------------------
@@ -154,11 +173,11 @@ C    ZEMAX: EPAISSEUR MAX DU LIT
         CALL OV( 'X=Y+C     ',ZR,ZF,ZF,-ZEMAX,NPOIN) 
 C    XMAX: LONGUEUR DU PLATIER
         XMAX=6.D0         
-        DO 100 I=1,NPOIN
+        DO I=1,NPOIN
            IF(X(I).LE.XMAX.OR.X(I).GE.10.5D0) THEN
                ZR(I)=ZF(I)
            ENDIF
- 100    CONTINUE                                                                                 
+        ENDDO
 C
 C       NLISS CORRESPOND AU NOMBRE DE LISSAGES EFFECTUEES SUR
 C       LES VALEURS NEGATIVES DE LA VARIABLE (ZF-ZR)

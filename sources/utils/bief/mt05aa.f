@@ -125,7 +125,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2) * SUR24
       X3  =   XEL(IELEM,3) * SUR24
@@ -150,7 +150,7 @@
       A31(IELEM)  = (X3-X2) * QUATRV + (Y2-Y3) * QUATRU
       A32(IELEM)  = -X3     * QUATRV +     Y3  * QUATRU
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 !
@@ -163,50 +163,50 @@
 !
 !     N SCHEME: U AND V ARE TREATED AS IF LINEAR
 !
-      DO 33 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
-         X2 = XEL(IELEM,2)
-         X3 = XEL(IELEM,3)
-         Y2 = YEL(IELEM,2)
-         Y3 = YEL(IELEM,3)
+        X2 = XEL(IELEM,2)
+        X3 = XEL(IELEM,3)
+        Y2 = YEL(IELEM,2)
+        Y3 = YEL(IELEM,3)
 !
-         U1 = U(IKLE(IELEM,1))
-         U2 = U(IKLE(IELEM,2))
-         U3 = U(IKLE(IELEM,3))
-         V1 = V(IKLE(IELEM,1))
-         V2 = V(IKLE(IELEM,2))
-         V3 = V(IKLE(IELEM,3))
+        U1 = U(IKLE(IELEM,1))
+        U2 = U(IKLE(IELEM,2))
+        U3 = U(IKLE(IELEM,3))
+        V1 = V(IKLE(IELEM,1))
+        V2 = V(IKLE(IELEM,2))
+        V3 = V(IKLE(IELEM,3))
 !
-         USUR2 = (U1+U2+U3)*SUR6
-         VSUR2 = (V1+V2+V3)*SUR6
+        USUR2 = (U1+U2+U3)*SUR6
+        VSUR2 = (V1+V2+V3)*SUR6
 !
-         K1 = USUR2 * (Y2-Y3) - VSUR2 * (X2-X3)
-         K2 = USUR2 * (Y3   ) - VSUR2 * (X3   )
-         K3 = USUR2 * (  -Y2) - VSUR2 * (  -X2)
+        K1 = USUR2 * (Y2-Y3) - VSUR2 * (X2-X3)
+        K2 = USUR2 * (Y3   ) - VSUR2 * (X3   )
+        K3 = USUR2 * (  -Y2) - VSUR2 * (  -X2)
 !
-         L12 = MAX(  MIN(K1,-K2) , 0.D0 )
-         L13 = MAX(  MIN(K1,-K3) , 0.D0 )
-         L21 = MAX(  MIN(K2,-K1) , 0.D0 )
-         L23 = MAX(  MIN(K2,-K3) , 0.D0 )
-         L31 = MAX(  MIN(K3,-K1) , 0.D0 )
-         L32 = MAX(  MIN(K3,-K2) , 0.D0 )
+        L12 = MAX(  MIN(K1,-K2) , 0.D0 )
+        L13 = MAX(  MIN(K1,-K3) , 0.D0 )
+        L21 = MAX(  MIN(K2,-K1) , 0.D0 )
+        L23 = MAX(  MIN(K2,-K3) , 0.D0 )
+        L31 = MAX(  MIN(K3,-K1) , 0.D0 )
+        L32 = MAX(  MIN(K3,-K2) , 0.D0 )
 !
 !   DIAGONAL TERMS
 !
-         A11(IELEM)  = L12 + L13
-         A22(IELEM)  = L21 + L23
-         A33(IELEM)  = L31 + L32
+        A11(IELEM)  = L12 + L13
+        A22(IELEM)  = L21 + L23
+        A33(IELEM)  = L31 + L32
 !
 !   EXTRADIAGONAL TERMS
 !
-         A12(IELEM)  = - L12
-         A13(IELEM)  = - L13
-         A23(IELEM)  = - L23
-         A21(IELEM)  = - L21
-         A31(IELEM)  = - L31
-         A32(IELEM)  = - L32
+        A12(IELEM)  = - L12
+        A13(IELEM)  = - L13
+        A23(IELEM)  = - L23
+        A21(IELEM)  = - L21
+        A31(IELEM)  = - L31
+        A32(IELEM)  = - L32
 !
-33    CONTINUE
+      ENDDO ! IELEM 
 !
       ELSEIF(IELMU.EQ.11.AND.IELMV.EQ.11) THEN
 !
@@ -214,7 +214,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2) * SUR24
       X3  =   XEL(IELEM,3) * SUR24
@@ -246,7 +246,7 @@
       A31(IELEM)  = (X3-X2) * (V123+V3) + (Y2-Y3) * (U123+U3)
       A32(IELEM)  = -X3     * (V123+V3) +     Y3  * (U123+U3)
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 !
@@ -256,7 +256,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 3 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -294,7 +294,7 @@
       A22(IELEM) = - A21(IELEM) - A23(IELEM)
       A33(IELEM) = - A31(IELEM) - A32(IELEM)
 !
-3     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 !
@@ -304,7 +304,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 4 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -347,7 +347,7 @@
       A22(IELEM) = - A21(IELEM) - A23(IELEM)
       A33(IELEM) = - A31(IELEM) - A32(IELEM)
 !
-4     CONTINUE
+      ENDDO ! IELEM 
 !
 !     OTHER TYPES OF U AND V DISCRETISATION
 !
@@ -355,24 +355,24 @@
 !
       ELSE
 !
-       IF(IELMU.EQ.IELMV) THEN
-       IF (LNG.EQ.1) WRITE(LU,100) IELMU
-       IF (LNG.EQ.2) WRITE(LU,101) IELMU
-100    FORMAT(1X,'MT05AA (BIEF) :',/,
-     &        1X,'DISCRETISATION DE U ET V : ',1I6,' NON PREVUE')
-101    FORMAT(1X,'MT05AA (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF U AND V : ',1I6,' NOT AVAILABLE')
-       ELSE
-       IF (LNG.EQ.1) WRITE(LU,200) IELMU,IELMV
-       IF (LNG.EQ.2) WRITE(LU,201) IELMU,IELMV
-200    FORMAT(1X,'MT05AA (BIEF) :',/,
-     &        1X,'U ET V DE DISCRETISATIONS DIFFERENTES :',1I6,3X,1I6)
-201    FORMAT(1X,'MT05AA (BIEF) :',/,
-     &        1X,'U AND V OF A DIFFERENT DISCRETISATION:',1I6,3X,1I6)
-       ENDIF
-!
-       CALL PLANTE(1)
-       STOP
+        IF(IELMU.EQ.IELMV) THEN
+        IF (LNG.EQ.1) WRITE(LU,100) IELMU
+        IF (LNG.EQ.2) WRITE(LU,101) IELMU
+100     FORMAT(1X,'MT05AA (BIEF) :',/,
+     &         1X,'DISCRETISATION DE U ET V : ',1I6,' NON PREVUE')
+101     FORMAT(1X,'MT05AA (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF U AND V : ',1I6,' NOT AVAILABLE')
+        ELSE
+        IF (LNG.EQ.1) WRITE(LU,200) IELMU,IELMV
+        IF (LNG.EQ.2) WRITE(LU,201) IELMU,IELMV
+200     FORMAT(1X,'MT05AA (BIEF) :',/,
+     &         1X,'U ET V DE DISCRETISATIONS DIFFERENTES :',1I6,3X,1I6)
+201     FORMAT(1X,'MT05AA (BIEF) :',/,
+     &         1X,'U AND V OF A DIFFERENT DISCRETISATION:',1I6,3X,1I6)
+        ENDIF
+!       
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

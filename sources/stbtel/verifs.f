@@ -70,11 +70,12 @@
       NBPB = 0
       SOMSUI(NDP) = 1
       IF (MESH.NE.2.AND.MESH.NE.3) THEN
-         IF (LNG.EQ.1) WRITE(LU,1000) MESH
-         IF (LNG.EQ.2) WRITE(LU,4000) MESH
-1000     FORMAT(/,1X,'RANBO : CAS DE MAILLAGE NON PREVU, MESH = ',I4,/)
-4000     FORMAT(/,1X,'RANBO : MESH NOT ALLOWED , MESH = ',I4,/)
-         STOP
+        IF (LNG.EQ.1) WRITE(LU,1000) MESH
+        IF (LNG.EQ.2) WRITE(LU,4000) MESH
+1000    FORMAT(/,1X,'RANBO : CAS DE MAILLAGE NON PREVU, MESH = ',I4,/)
+4000    FORMAT(/,1X,'RANBO : MESH NOT ALLOWED , MESH = ',I4,/)
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !=======================================================================
@@ -82,42 +83,43 @@
 !=======================================================================
 !
       NPTFR = 0
-      DO 10 IELEM=1,NELEM
-         DO 20 IFACE=1,NDP
-            IF (IFABOR(IELEM,IFACE).LE.0) THEN
-               NPTFR = NPTFR + 1
-               TRAV1(NPTFR,1) = IKLE(IELEM,       IFACE )
-               TRAV1(NPTFR,2) = IKLE(IELEM,SOMSUI(IFACE))
-            ENDIF
-20       CONTINUE
-10    CONTINUE
+      DO IELEM=1,NELEM
+        DO IFACE=1,NDP
+          IF (IFABOR(IELEM,IFACE).LE.0) THEN
+            NPTFR = NPTFR + 1
+            TRAV1(NPTFR,1) = IKLE(IELEM,       IFACE )
+            TRAV1(NPTFR,2) = IKLE(IELEM,SOMSUI(IFACE))
+          ENDIF
+        ENDDO
+      ENDDO
 !
 !=======================================================================
 ! ON VERIFIE QUE CHAQUE POINT N'APPARAIT QUE DEUX FOIS
 ! ( UNE FOIS COMME NOEUD 1 , UNE FOIS COMME NOEUD 2 )
 !=======================================================================
 !
-      DO 50 I=1,NPTFR
+      DO I=1,NPTFR
         I1 = 1
         I2 = 1
-        DO 60 ISUIV=1,NPTFR
+        DO ISUIV=1,NPTFR
           IF (TRAV1(I,1).EQ.TRAV1(ISUIV,2)) I1 = I1 + 1
           IF (TRAV1(I,2).EQ.TRAV1(ISUIV,1)) I2 = I2 + 1
-60      CONTINUE
+        ENDDO
         IF (I1.NE.2) THEN
           IF (NBPB.EQ.0) THEN
             NBPB = 1
             NUMPB(NBPB) = TRAV1(I,1)
            ELSE
             EXIST = .FALSE.
-            DO 100  J=1,NBPB
+            DO J=1,NBPB
               IF (NUMPB(J).EQ.TRAV1(I,1)) EXIST = .TRUE.
- 100        CONTINUE
+            ENDDO
             IF (.NOT.EXIST) THEN
               NBPB = NBPB + 1
               IF (NBPB.GT.100) THEN
                 IF (LNG.EQ.1) WRITE(LU,9000)
                 IF (LNG.EQ.2) WRITE(LU,9001)
+                CALL PLANTE(1)
                 STOP
               ENDIF
               NUMPB(NBPB) = TRAV1(I,1)
@@ -130,21 +132,22 @@
             NUMPB(NBPB) = TRAV1(I,2)
            ELSE
             EXIST = .FALSE.
-            DO 101 J=1,NBPB
+            DO J=1,NBPB
               IF (NUMPB(J).EQ.TRAV1(I,2)) EXIST = .TRUE.
- 101        CONTINUE
+            ENDDO
             IF (.NOT.EXIST) THEN
               NBPB = NBPB + 1
               IF (NBPB.GT.100) THEN
                 IF (LNG.EQ.1) WRITE(LU,9000)
                 IF (LNG.EQ.2) WRITE(LU,9001)
+                CALL PLANTE(1)
                 STOP
               ENDIF
               NUMPB(NBPB) = TRAV1(I,2)
             ENDIF
           ENDIF
         ENDIF
-50    CONTINUE
+      ENDDO
 !
       RETURN
 !

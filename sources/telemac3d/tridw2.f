@@ -130,36 +130,36 @@
       IAD3=0
       DO IETAGE = 1,NETAGE
 !
-         DO I=1,NPOIN2
-           IAD1=IAD1+1
-           SEM2D%ADR(1)%P%R(I) = FLUINT%R(IAD1)-FLUEXT%R(IAD1)
-     &                          +SURDT*(VOLUN%R(IAD1)-VOLU%R(IAD1))
-         ENDDO
+        DO I=1,NPOIN2
+          IAD1=IAD1+1
+          SEM2D%ADR(1)%P%R(I) = FLUINT%R(IAD1)-FLUEXT%R(IAD1)
+     &                         +SURDT*(VOLUN%R(IAD1)-VOLU%R(IAD1))
+        ENDDO
 !
-!        PARALLELISM
+!       PARALLELISM
 !
-         IF(NCSIZE.GT.1) CALL PARCOM(SEM2D%ADR(1)%P,2,MESH2D)
+        IF(NCSIZE.GT.1) CALL PARCOM(SEM2D%ADR(1)%P,2,MESH2D)
 !
-!        WITH SOURCES (DONE AFTER CALL PARCOM BECAUSE
-!        CALL PARCOM ON SOURCES IS ALREADY DONE IN SOURCES_SINKS)
+!       WITH SOURCES (DONE AFTER CALL PARCOM BECAUSE
+!       CALL PARCOM ON SOURCES IS ALREADY DONE IN SOURCES_SINKS)
 !
-         IF(NSCE.GT.0) THEN
-!          WITH SOURCES
-           DO IS=1,NSCE
-           DO I=1,NPOIN2
-             IAD2=(IETAGE-1)*NPOIN2+I
-             SEM2D%ADR(1)%P%R(I)
-     &      =SEM2D%ADR(1)%P%R(I)+SOURCES%ADR(IS)%P%R(IAD2)
-           ENDDO
-           ENDDO
-         ENDIF
+        IF(NSCE.GT.0) THEN
+!         WITH SOURCES
+          DO IS=1,NSCE
+          DO I=1,NPOIN2
+            IAD2=(IETAGE-1)*NPOIN2+I
+            SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
+     &                            + SOURCES%ADR(IS)%P%R(IAD2)
+          ENDDO
+          ENDDO
+        ENDIF
 !
-!        SOLVES THE SYSTEM (JUST A DIVISION BY DIAGONAL)
+!       SOLVES THE SYSTEM (JUST A DIVISION BY DIAGONAL)
 !
-         DO I=1,NPOIN2
-           IAD3=IAD3+1
-           WSCONV%R(IAD3)=SEM2D%ADR(1)%P%R(I)*UNSV2D%R(I)
-         ENDDO
+        DO I=1,NPOIN2
+          IAD3=IAD3+1
+          WSCONV%R(IAD3)=SEM2D%ADR(1)%P%R(I)*UNSV2D%R(I)
+        ENDDO
 !
       ENDDO
 !
@@ -200,9 +200,9 @@
 ! THE WAY IN WHICH THE EQUATIONS ARE TREATED DOES NOT ALLOW TAKING INTO
 ! ACCOUNT SUCH CONDITIONS (OR MASS ERRORS)
 !
-!     DO 60 IPTFR = 1,NPTFR
+!     DO IPTFR = 1,NPTFR
 !        IPOIN2 = NBOR(IPTFR)
-!        DO 70 IETAGE = 1,NETAGE
+!        DO IETAGE = 1,NETAGE
 !           C = 0.D0
 !           IF (LIWBOL(IPTFR,IETAGE).EQ.KENT.OR.
 !    *          LIWBOL(IPTFR,IETAGE).EQ.KADH)
@@ -211,8 +211,8 @@
 !    *          LIWBOL(IPTFR,IETAGE).EQ.KADH)
 !    *          C = 0.5D0*(WSBORL(IPTFR,IETAGE+1)-WS(IPOIN2,IETAGE)) + C
 !           WS(IPOIN2,IETAGE) = WS(IPOIN2,IETAGE) + C
-!70      CONTINUE
-!60   CONTINUE
+!        ENDDO ! IETAGE 
+!     ENDDO ! IPTFR 
 !
 !     PRINT*,'WSCONV=',DOTS(WSCONV,WSCONV)
 !
