@@ -281,6 +281,21 @@
 !
       CALL BIEF_DEALLOBJ(VARSOR)
 !
+      ! Deallocate some global variables allocated at some point in the code
+      IF(ALLOCATED(CTRLSC)) THEN
+        DEALLOCATE(CTRLSC)
+      ENDIF
+      IF(ALLOCATED(W)) THEN
+        DEALLOCATE(W)
+      ENDIF
+      IF(ALLOCATED(QZ)) THEN
+        DEALLOCATE(QZ)
+      ENDIF
+      IF(ALLOCATED(CHAIN)) THEN
+        DEALLOCATE(CHAIN)
+      ENDIF
+ 
+!
 !=======================================================================
 !
 ! WRITES OUT TO LISTING :
