@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 ######################################################################
 # Project Plateforme Hydro-Environnementale
@@ -413,11 +413,12 @@ def loadGroupFile(groupFileName):
     limitConditions = dict()    
     lines = fromfile(groupFileName).split("\n")
     nb = int(lines[0])
-    for line in lines[1:] :        
-        LIHBOR, LIUBOR, LIVBOR, GRPNAMEV = \
-                                   grpFileLinePattern.findall(line)[0]
-        limitConditions[GRPNAMEV] = ClCondLimit( \
-                                     LIHBOR, LIUBOR, LIVBOR, GRPNAMEV)
+    for line in lines[1:]:
+        if(line != ''):
+            LIHBOR, LIUBOR, LIVBOR, GRPNAMEV = \
+                                  grpFileLinePattern.findall(line)[0]
+            limitConditions[GRPNAMEV] = ClCondLimit( \
+                                  LIHBOR, LIUBOR, LIVBOR, GRPNAMEV)
     return limitConditions
 ######################################################################
 def loadMedFile(medFileName, limitConditions):

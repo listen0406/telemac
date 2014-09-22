@@ -37,6 +37,7 @@
         IF(ASSOCIATED(VEC%I)) DEALLOCATE(VEC%I)
       ELSE
         WRITE(LU,*) 'UNKNOWN NAT IN DEALLVEC FOR :', VEC%NAME
+        CALL PLANTE(1)
         STOP
       ENDIF
 !

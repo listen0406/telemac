@@ -20,7 +20,6 @@
      &     //'telemac2d.dico'
         RES_FILE='toto.srf'
 
-        DO K=1,100
         PRINT *, 'ID',ID
         CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,IERR)
         PRINT *, 'IERR',IERR
@@ -67,7 +66,6 @@
         ENDDO
 !
         CALL RUN_FINALIZE_T2D(ID,IERR)
-        ENDDO
 
         end program
 C                       ***************************

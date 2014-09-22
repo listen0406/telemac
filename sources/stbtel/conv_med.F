@@ -280,8 +280,11 @@
       IF(LNG.EQ.1) WRITE(LU,*) 
      &            '---INFORMATIONS SUR LES CONDITIONS LIMITES'
       IF(LNG.EQ.2) WRITE(LU,*) '---BOUNDARY INFORMATIONS'
-      ! TODO: Add switch for hydor non hydro bnd
-      CALL MED_BUILD_BND(FAMFILE,MESHNAME,TYPGEO,TYPGEO2)
+      IF(SRF_BND) THEN
+        CALL MED_BUILD_BND_HYDRO(FAMFILE)
+      ELSE
+        CALL MED_BUILD_BND(FAMFILE,MESHNAME,TYPGEO,TYPGEO2)
+      ENDIF
 !      
       IF(LNG.EQ.1) WRITE(LU,*) '---INFORMATIONS SUR LES RESULTATS'
       IF(LNG.EQ.2) WRITE(LU,*) '---RESULTS INFORMATIONS'
@@ -1235,7 +1238,7 @@
 !                    ************************
                      SUBROUTINE MED_BUILD_BND_HYDRO
 !                    ************************   
-     & (GRPFILE,MESHNAME,TYPGEO,TYPGEO2)
+     & (LIMFILE)
 !
 !***********************************************************************
 ! STBTEL   V6P1                                   11/07/2011
@@ -1255,6 +1258,7 @@
 !
 !
       USE DECLARATIONS_STBTEL
+      USE CONV_LIM
 !      
       IMPLICIT NONE      
       ! LANGAE AND OUTPUT VALUE
@@ -1263,10 +1267,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: GRPFILE
-      CHARACTER(LEN=NAME_SIZE), INTENT(IN) :: MESHNAME
-      INTEGER, INTENT(INOUT) :: TYPGEO
-      INTEGER, INTENT(INOUT) :: TYPGEO2
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: LIMFILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1278,28 +1279,20 @@
 !
 !-----------------------------------------------------------------------
 !
-
-      ! Get group <-> boundary association from grpfile
-      OPEN(666, FILE=GRPFILE, FORM='FORMATTED', IOSTAT=IERR)
-      CALL FNCT_CHECK(IERR,'OPEN '//TRIM(GRPFILE))
-      READ(666, *) NGRP
-      ALLOCATE(GRP_VALUE(NGRP), STAT=IERR)
-      CALL FNCT_CHECK(IERR,'ALLOCATE GRP_VALUE')
-      ALLOCATE(GRP_NAME(NGRP), STAT=IERR)
-      CALL FNCT_CHECK(IERR,'ALLOCATE GRP_NAME')
-    
-      DO I=1,NGRP
-        READ(666, '(A200)') LINE 
-        POS = INDEX(LINE, ':') 
-        GRP_NAME(I) = LINE(:POS-1)
-        READ(LINE(POS+1:), *) GRP_VALUE(I)
-        WRITE(LU, *) TRIM(GRP_NAME(I)), ' <-> ', GRP_VALUE(I) 
+      ! Get boundary from selafin standard boundary file
+      MESH2%NPTFR = 0
+      CALL READ_LIM(LIMFILE)
+      IF(DEBUG) WRITE(LU,*) 'NPTFR :',MESH2%NPTFR
+      ALLOCATE(MESH2%IPOBO(MESH2%NPOIN),STAT=IERR)
+      CALL FNCT_CHECK(IERR,'ALLOCATE MESH2%IPOBO')
+      ! FILLING IPOBO
+      DO I=1,MESH2%NPOIN
+        MESH2%IPOBO(I) = 0
       ENDDO
-      CLOSE(666)
-
-      !TODO: Build the bnd numbering
-      !TODO: Fill nbor, ipobo, lihbor
-
+      DO I=1,MESH2%NPTFR
+        MESH2%IPOBO(MESH2%NBOR(I)) = 1
+      ENDDO
+!
       END SUBROUTINE
 !
       SUBROUTINE STB2MED_GEO(TYPE_ELEM,TYPGEO)
