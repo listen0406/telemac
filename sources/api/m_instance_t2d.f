@@ -17,11 +17,11 @@
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
       USE INTERFACE_TELEMAC2D
 !
-      PRIVATE
-!
       TYPE INSTANCE_T2D
         ! RUN POSITION
         INTEGER MYPOSITION
+        ! ERROR MESSAGE
+        CHARACTER(LEN=200) :: ERROR_MESSAGE
         ! LIST OF ALL THE VARIABLE FOR MODEL
         TYPE(BIEF_OBJ), POINTER :: HBOR
         TYPE(BIEF_OBJ), POINTER :: UBOR
@@ -78,12 +78,6 @@
       INTEGER, PARAMETER :: MAX_INSTANCES=10
       TYPE(INSTANCE_T2D), POINTER, SAVE :: INSTANCE_LIST(:) 
       LOGICAL, ALLOCATABLE, SAVE :: USED_INSTANCE(:)
-!
-      PUBLIC :: CREATE_INSTANCE_T2D
-      PUBLIC :: DELETE_INSTANCE_T2D
-      PUBLIC :: CHECK_INSTANCE_T2D
-      PUBLIC :: INSTANCE_LIST
-      PUBLIC :: INSTANCE_T2D
 !
       CONTAINS
 !
@@ -233,4 +227,23 @@
         ENDIF
       END SUBROUTINE CHECK_INSTANCE_T2D
 !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !brief Returns the error message of the instance
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
+      !                                                                
+      !history y audouin (edf r&d, lnhe)                                
+      !+       21/08/2013 
+      !+       creation of the file
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !param id    [in]    id of the instance
+      !param mess  [out]   The erro message
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INSTANCE_ERROR_T2D(ID,MESS) 
+        INTEGER, INTENT(IN) :: ID
+        CHARACTER(LEN=200), INTENT(OUT) :: MESS
+!      
+        MESS = INSTANCE_LIST(ID)%ERROR_MESSAGE
+!        
+      END SUBROUTINE GET_INSTANCE_ERROR_T2D
       END MODULE M_INSTANCE_T2D

@@ -615,4 +615,36 @@
 !
       END SUBROUTINE 
 !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !brief Returns the error message of the instance
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
+      !                                                                
+      !history y audouin (edf r&d, lnhe)                                
+      !+       21/08/2013 
+      !+       creation of the file
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !param id    [in]    id of the instance
+      !param ierr  [in]    Error code
+      !param mess  [out]   The erro message
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_ERROR_MESSAGE_T2D(ID,IERR,MESS) 
+        INTEGER, INTENT(IN) :: ID
+        INTEGER, INTENT(IN) :: IERR
+        CHARACTER(LEN=250), INTENT(OUT) :: MESS
+!      
+        CHARACTER(LEN=200) :: INST_MESS
+        CHARACTER(LEN=50) :: ERR_TYPE
+        INTEGER :: IERR2
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR2)
+        IF(IERR2.NE.0) THEN
+          MESS = trim(ERR_MESS)
+        ELSE
+          CALL GET_INSTANCE_ERROR_T2D(ID,INST_MESS)
+          CALL GET_ERROR_TYPE(ID,INST_MESS)
+          MESS = trim(ERR_TYPE) // '\n' // INST_MESS
+        ENDIF
+!        
+      END SUBROUTINE GET_ERROR_MESSAGE_T2D
       END MODULE API_T2D
