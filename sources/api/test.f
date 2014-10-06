@@ -20,7 +20,6 @@
      &     //'telemac2d.dico'
         RES_FILE='toto.srf'
 
-        PRINT *, 'ID',ID
         CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,IERR)
         PRINT *, 'IERR',IERR
         PRINT *, 'ID',ID

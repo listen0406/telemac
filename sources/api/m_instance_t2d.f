@@ -16,6 +16,16 @@
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
       USE INTERFACE_TELEMAC2D
+      IMPLICIT NONE
+
+      PRIVATE
+
+      PUBLIC :: CREATE_INSTANCE_T2D
+      PUBLIC :: DELETE_INSTANCE_T2D
+      PUBLIC :: CHECK_INSTANCE_T2D
+      PUBLIC :: GET_INSTANCE_ERROR_T2D
+      PUBLIC :: INSTANCE_T2D
+      PUBLIC :: INSTANCE_LIST
 !
       TYPE INSTANCE_T2D
         ! RUN POSITION
@@ -99,6 +109,7 @@
         INTEGER, INTENT(OUT) :: ID
         INTEGER, INTENT(OUT) :: IERR
 !
+        INTEGER :: I
         ID = 0
         IERR = 0
         ! If first time createing an instance allocating the instance array
@@ -221,7 +232,7 @@
           RETURN
         ENDIF
         IF(.NOT.USED_INSTANCE(ID)) THEN 
-          IERR = UNUSED_INSTANCE_NUM_ERROR
+          IERR = UNUSED_INSTANCE_ERROR
           ERR_MESS = 'INSTANCE NUMBER WAS NOT CREATED'
           RETURN
         ENDIF

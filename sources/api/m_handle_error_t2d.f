@@ -8,6 +8,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       MODULE M_HANDLE_ERROR_T2D
       
+      IMPLICIT NONE
       ! ERROR HANDLING FLAGS
       INTEGER, PARAMETER :: NO_ERROR=0
       INTEGER, PARAMETER :: UNALLOCATED_ARRAY_ERROR=1
