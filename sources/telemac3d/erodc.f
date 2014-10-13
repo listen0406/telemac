@@ -3,7 +3,8 @@
 !                    ****************
 !
      &( CONC  , EPAI   , FLUER  , TOB    , DENSI  ,
-     &  MPART , DT     , NPOIN2 , NCOUCH ,TOCE,HN,HMIN)
+     &  MPART , DT     , NPOIN2 , NCOUCH ,TOCE, HN, HMIN, 
+     & MIXTE, EPAICO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -45,13 +46,20 @@
 !+        V7P0
 !+   New developments in sediment merged on 25/02/2014.
 !
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CONC           |-->| CONCENTRATION OF BED LAYER
 !| DENSI          |-->| FLUID DENSITY
 !| DT             |-->| TIME STEP
 !| EPAI           |<->| THICKNESS OF SOLID BED LAYER
 !|                |   | (EPAI=DZ/(1+IVIDE), DZ total bed thickness)
+!| EPAICO         |<->| THICKNESS OF COHESIVE SUB-LAYER
 !| FLUER          |<->| EROSION  FLUX
+!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| MPART          |-->| EMPIRICAL COEFFICIENT (PARTHENIADES)
 !| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (GIBSON MODEL)
@@ -72,9 +80,10 @@
       DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH), HN(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TOCE(NPOIN2,NCOUCH)
       DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUER(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2),DENSI(NPOIN2)
-!
+      LOGICAL, INTENT(IN)             :: MIXTE
       DOUBLE PRECISION, INTENT(IN)    :: MPART, DT, HMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -95,11 +104,9 @@
 !        DO IPOIN=1,NPOIN2
 !
 !          FLUER(IPOIN) = 0.D0
-!###>TBE
 !          IF (HN(IPOIN)<HMIN) THEN
 !             GOTO 10
 !          ENDIF
-!###<TBE
 !
 !         TESTS IF TOB > CRITICAL EROSION FRICTION OF SURFACE LAYER
 !
@@ -110,36 +117,32 @@
 !     &               EPAI(IPOIN,1)*CONC(IPOIN,1)/DT)
 !
 !          ENDIF
-!###>TBE
 !10      CONTINUE
-!###<TBE
 !        ENDDO
 !
 !      ELSE
 !CV
 !     ---- TEMPS:TIME COUNTER FOR EROSION ----
 !
+      IF(MIXTE) THEN 
+
         DO IPOIN=1,NPOIN2
 !            
-!###>TBE
         FLUER(IPOIN) = 0.D0
-        IF(HN(IPOIN).LT.HMIN) GOTO 30
-!###<TBE
+        IF(HN(IPOIN).LT.HMIN) GOTO 50
 !
 ! initialisation
-           TEMPS=DT
-           QERODE=0.D0
+          TEMPS=DT
+          QERODE=0.D0
 !
-           DO IC=1, NCOUCH
-!
-            IF (TEMPS.LE.1.D-12) GO TO 20
+            IF (TEMPS.LE.1.D-12) GO TO 40
 !
 !     ---- EROSION OF TOP LAYER IF TOB > CRITICAL SHEAR STRESS ----
 
-           IF (TOB(IPOIN).GT.TOCE(IPOIN,IC)) THEN
+            IF (TOB(IPOIN).GT.TOCE(IPOIN,1)) THEN
 !
-            FLUER_LOC=MPART*((TOB(IPOIN)/TOCE(IPOIN,IC))-1.D0)
-            QS=CONC(IPOIN,IC)*EPAI(IPOIN,IC)
+              FLUER_LOC=MPART*((TOB(IPOIN)/TOCE(IPOIN,1))-1.D0)
+              QS=CONC(IPOIN,1)*EPAICO(IPOIN)
 !CV ...
 !    ---- LAYER THICKNESS AFTER EROSION ----
 !
@@ -148,27 +151,71 @@
 !
 ! ...CV : done in fonvas
 !
-            QS=MIN(FLUER_LOC*TEMPS,CONC(IPOIN,IC)*EPAI(IPOIN,IC))
-            QERODE=QERODE+QS
-            TEMPS= TEMPS-(QS/FLUER_LOC)
+              QS=MIN(FLUER_LOC*TEMPS,CONC(IPOIN,1)*EPAICO(IPOIN))
+              QERODE=QERODE+QS
+              TEMPS= TEMPS-(QS/MAX(FLUER_LOC,1.D-10))
 
-           ENDIF
+            ENDIF
+!
+40      CONTINUE
+!     -----END OF THE EROSION STEP-----
+!
+        FLUER(IPOIN)=QERODE/DT
+!
+50      CONTINUE
+      ENDDO
+
+
+      ELSE
+
+
+      DO IPOIN=1,NPOIN2
+!            
+        FLUER(IPOIN) = 0.D0
+        IF(HN(IPOIN).LT.HMIN) GOTO 30
+!
+! initialisation
+          TEMPS=DT
+          QERODE=0.D0
+!
+          DO IC=1, NCOUCH
+!
+            IF (TEMPS.LE.1.D-12) GO TO 20
+!
+!     ---- EROSION OF TOP LAYER IF TOB > CRITICAL SHEAR STRESS ----
+
+            IF (TOB(IPOIN).GT.TOCE(IPOIN,IC)) THEN
+!
+              FLUER_LOC=MPART*((TOB(IPOIN)/TOCE(IPOIN,IC))-1.D0)
+              QS=CONC(IPOIN,IC)*EPAI(IPOIN,IC)
+!CV ...
+!    ---- LAYER THICKNESS AFTER EROSION ----
+!
+!            EPAI(IC,IPOIN)=MAX(0.D0,EPAI(IC,IPOIN)-
+!     &                             (FLUER(IPOIN)*TEMPS/CONC(IC)))
+!
+! ...CV : done in fonvas
+!
+              QS=MIN(FLUER_LOC*TEMPS,CONC(IPOIN,IC)*EPAI(IPOIN,IC))
+              QERODE=QERODE+QS
+              TEMPS= TEMPS-(QS/FLUER_LOC)
+
+            ENDIF
 !
   
-        ENDDO
+          ENDDO
 !
-20     CONTINUE
+20      CONTINUE
 !
 !     -----END OF THE EROSION STEP-----
 !
-       FLUER(IPOIN)=QERODE/DT
-!###>TBE
-30     CONTINUE
-!###<TBE
-  
-      ENDDO
-!     
-!      ENDIF
+        FLUER(IPOIN)=QERODE/DT
 !
+30      CONTINUE
+!
+      ENDDO
+
+      ENDIF
+!     
       RETURN
       END

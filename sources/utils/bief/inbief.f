@@ -153,18 +153,12 @@
         ALLOCATE(MESH%TI8(NPOIN))
       ENDIF 
 !
-!     PARALLEL MODE : 1) BUILDS KNOGL AND CONVERTS NBOR AND NACHB
-!                        TO SUB-DOMAIN GLOBAL NUMBERS
-!                     2) INITIALISES THE ARRAYS NHP,NHM
+!     PARALLEL MODE : INITIALISES THE ARRAYS NHP,NHM
 !                        INDPU,FAC, ETC.
 !
 !  
       IF(NCSIZE.GT.1) THEN
-!       1)
-        CALL PARAGL(MESH%KNOGL%I,MESH%KNOGL%DIM1,MESH%KNOLG%I,
-     &              MESH%NBOR%I ,MESH%NACHB%I,NPTFR2,NPOIN2)
 !
-!       2)
         CALL PARINI(MESH%NHP%I,MESH%NHM%I,MESH%INDPU%I,MESH%FAC,
      &              NPOIN2,MESH%NACHB%I,NPLAN,MESH,
      &              MESH%NB_NEIGHB,MESH%NB_NEIGHB_SEG,
@@ -599,11 +593,11 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
-       CALL CENTRE_MASS_SEG(MESH%X%R,MESH%Y%R,MESH%COORDG%R,
-     &                      MESH%IKLE%I,NPOIN,MESH%ELTSEG%I,
-     &                      MESH%ORISEG%I,NELEM,MESH%NSEG,
-     &                      MESH%JMI%I,MESH%CMI%R,MESH%GLOSEG%I,
-     &                      MESH%IFABOR%I,MESH)
+        CALL CENTRE_MASS_SEG(MESH%X%R,MESH%Y%R,MESH%COORDG%R,
+     &                       MESH%IKLE%I,NPOIN,MESH%ELTSEG%I,
+     &                       MESH%ORISEG%I,NELEM,MESH%NSEG,
+     &                       MESH%JMI%I,MESH%CMI%R,MESH%GLOSEG%I,
+     &                       MESH%IFABOR%I,MESH)
 !
       ENDIF
 !

@@ -26,6 +26,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  G. ANTOINE (EDF LAB, LNHE)
+!+        19/09/2014
+!+        V7P0
+!+   Adding variables for mixed sediment
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -548,18 +553,20 @@
       DOUBLE PRECISION,DIMENSION(:,:), TARGET, ALLOCATABLE :: CONC
 !
 ! TBE FLOCULATION AND HINDERED SETTLING MODEL 
-!      HINDERED SETTLING SWITCH 
-       LOGICAL HINDER 
-!      HINDERED SETTLING METHOD 
-       INTEGER HIND_TYPE
+!     HINDERED SETTLING SWITCH 
+      LOGICAL HINDER 
+!     HINDERED SETTLING METHOD 
+      INTEGER HIND_TYPE
 !
       DOUBLE PRECISION CGEL, CINI
 !
-!      FLOCULATION SWITCH 
-       LOGICAL FLOC 
-!      FLOCULATION METHOD 
-       INTEGER FLOC_TYPE
-!
+!     FLOCULATION SWITCH 
+      LOGICAL FLOC 
+!     FLOCULATION METHOD 
+      INTEGER FLOC_TYPE
+! 
+! BLOCK OF DATA FOR SETTLING AND DIFFUSION 1D PROFILE MODEL
+      TYPE(BIEF_OBJ), TARGET :: TRAV1
 ! CV...        
 ! uniformisation avec SISYPHE
 !
@@ -578,7 +585,6 @@
       DOUBLE PRECISION,DIMENSION(:,:), TARGET, ALLOCATABLE :: EPAI
 !
       TYPE(BIEF_OBJ), TARGET :: LAYTHI
-!
 !    
 !     MUD CONCENTRATION FOR EACH LAYER (Constante for initialisation)
 !
@@ -638,7 +644,6 @@
 !
       TYPE(BIEF_OBJ), TARGET :: ESOMT
 !
-
 ! ...CV
 ! 
 !     RIDIG BED ELEVATION
@@ -671,7 +676,12 @@
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
 !
-      TYPE(BIEF_OBJ) :: DIRMOY,HM0,TPR5
+      TYPE(BIEF_OBJ),TARGET :: DIRMOY,HM0,TPR5,ORBVEL
+!
+!     VARIABLES USED IN CASE OF MIXED SEDIMENT
+!
+      TYPE(BIEF_OBJ),TARGET :: EPAICO,EPAINCO,PVSCO,PVSNCO,FLUERC
+      TYPE(BIEF_OBJ),TARGET :: FLUDPTC,FLUDPTNC,FLUDPC,FLUDPNC,FLUERNC
 !
 !-----------------------------------------------------------------------
 ! (2) MATRICES
@@ -1089,7 +1099,7 @@
 !
 !     MAXIMUM NUMBER OF HORIZONTAL PLANES WITHIN THE BED (GIBSON MODEL)
 ! OBSOLETE, replaced by NCOUCH ou NLAYMAX
-       INTEGER NPFMAX
+      INTEGER NPFMAX
 
 ! NEW
 !     NUMBER OF LAYERS WITHIN THE BED (MULTILAYER MODEL)
@@ -1341,6 +1351,10 @@
 !
       INTEGER OPTCHA,NGAUSS
 !
+!     ATMOSPHERE-WATER EXCHANGE MODEL
+!
+      INTEGER ATMOSEXCH
+!
 !     MASS-LUMPING FOR WEAK CHARACTERISTICS
 ! 
       DOUBLE PRECISION AGGLOW
@@ -1558,7 +1572,11 @@
       LOGICAL  READ_TOCE
       INTEGER SETDEP
 !###<TBE/DMK changes
-
+!
+!     MIXED SEDIMENT, NON COHESIVE SEDIMENT
+!
+      LOGICAL MIXTE,SEDNCO
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------
@@ -1831,6 +1849,19 @@
 !     COEFFICIENT TO CALIBRATE SEA LEVEL
 !
       DOUBLE PRECISION MSL
+!
+!     COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL
+!
+      DOUBLE PRECISION C_ATMOS
+!
+!     SETTLING VELOCITY OF SAND
+!
+      DOUBLE PRECISION WCS0
+      TYPE(BIEF_OBJ), TARGET :: WCS
+!
+!     INITIAL PERCENTAGE OF NON COHESIVE SEDIMENT
+!
+      DOUBLE PRECISION PVSNCO0
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS
@@ -2227,7 +2258,8 @@
 !     DATA STRUCTURE WITH DATA ON FILES
 !
       TYPE(BIEF_FILE) :: T3D_FILES(MAXLU_T3D)
-C
+!
       SAVE
-C
+!
       END MODULE DECLARATIONS_TELEMAC3D
+

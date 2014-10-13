@@ -12,7 +12,5 @@ files: partitioner.F
 
 [special]
 path: <root>|sources|utils|special
-files: declarations_special.f
-  plante.f
+files: plante.f
   check_allocate.f
-  extens.f

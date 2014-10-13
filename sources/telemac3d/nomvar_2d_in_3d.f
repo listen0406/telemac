@@ -112,6 +112,8 @@
       TEXTE (36) = 'HIGH WATER TIME S               '
 ! CV
       TEXTE (37) = 'BED EVOLUTION   M               '
+      TEXTE (38) = 'MUD PERCENTAGE                 '
+      TEXTE (39) = 'SAND PERCENTAGE                '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -155,6 +157,8 @@
       TEXTPR (35) = 'HIGH WATER MARK M               '
       TEXTPR (36) = 'HIGH WATER TIME S               '
       TEXTPR (37) = 'BED EVOLUTION   M               '
+      TEXTPR (38) = 'MUD PERCENTAGE                 '
+      TEXTPR (39) = 'SAND PERCENTAGE                '
 !
 !-----------------------------------------------------------------------
 !
@@ -363,14 +367,25 @@
       ENDDO
 !   
       NEXT=NEXT+NTRAC
+!
+!
       DO I=1,NCOUCH
 !      
         TEXTE(NEXT+I-1) = TEXTE_ES(I)
         MNEMO(NEXT+I-1) = MNEMO_ES(I)
 !
       ENDDO
+!       
+!     PERCENTAGE OF MUD IN THE BED
+      TEXTE (37+NTRAC+NCOUCH+1) = 'POURCENTAGE VASE                '
+      TEXTPR (37+NTRAC+NCOUCH+1) = 'POURCENTAGE VASE                 '    
+      MNEMO(37+NTRAC+NCOUCH+1)   = 'PVSCO   '
+!     PERCENTAGE OF SAND IN THE BED
+      TEXTE (37+NTRAC+NCOUCH+2) = 'POURCENTAGE SABLE               ' 
+      TEXTPR (37+NTRAC+NCOUCH+2) = 'POURVENTAGE SABLE                 '  
+      MNEMO(37+NTRAC+NCOUCH+2)   = 'PVSNCO  '
 
-      DO I=38,100
+      DO I=43,100
         TEXTPR(I)=TEXTE(I)
       ENDDO
 !

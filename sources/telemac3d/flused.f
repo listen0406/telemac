@@ -8,10 +8,11 @@
      & GRADZFX, GRADZFY, GRADZSX, GRADZSY,
      & TOB    , FLUDPT , FLUER  , TOCD   ,
      & NPOIN3 , NPOIN2 , NPLAN  , KLOG   , 
-     & HMIN, SEDCO, SETDEP)
+     & HMIN, SEDCO, SETDEP, SEDNCO, WCS  ,
+     & MIXTE, FLUDPTC, FLUDPTNC)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
+! TELEMAC3D   V7P0                                   03/06/2014
 !***********************************************************************
 !
 !brief    WRITES THE FLUXES AT THE BOTTOM AND FREE SURFACE
@@ -47,6 +48,16 @@
 !+        V7P0
 !+   Erosion and deposition fluxes cancelled on tidal flats.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        03/06/2014
+!+        V7P0
+!+   Crushed planes treated with IPBOT.
+!
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
 !| ATABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
@@ -54,6 +65,8 @@
 !| BTABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
 !| EXPSETDEP      |-->| EXPLICIT DEPOSITION SCHEME 
 !| FLUDPT         |-->| IMPLICIT DEPOSITION FLUX
+!| FLUDPTC        |<--| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT 
+!| FLUDPTNC       |<--| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
 !| FLUER          |<->| EROSION  FLUX FOR EACH 2D POINT
 !| GRADZFX        |-->| NOT USED
 !| GRADZFY        |-->| NOT USED
@@ -64,11 +77,13 @@
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
 !| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM 
 !| LITABS         |<->| FOR BOUNDARY CONDITION SURFACE (NOT USED)
+!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| PDEPOT         |<->| PROBABILITY OF DEPOSIT FOR EACH 2D POINT
 !| SEDCO          |-->| LOGICAL FOR COHESIVE SEDIMENT
+!| SEDNCO         |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
 !| SETDEP         |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
 !| TA             |-->| CONCENTRATION OF SEDIMENTS
 !| TOB            |<->| BOTTOM FRICTION
@@ -88,7 +103,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NPLAN,KLOG,SETDEP
-      LOGICAL, INTENT(IN) :: SEDCO
+      LOGICAL, INTENT(IN) :: SEDCO, SEDNCO, MIXTE
 !
 !     BOTTOM
 !     ****
@@ -118,19 +133,22 @@
 !
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN3), Y(NPOIN3), Z(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3)
-      DOUBLE PRECISION, INTENT(INOUT) :: WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: GRADZFX(NPOIN2), GRADZFY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: GRADZSX(NPOIN2), GRADZSY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TOB(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUDPT(NPOIN2), FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTNC(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(IN) :: TOCD
+      DOUBLE PRECISION, INTENT(IN) :: WCS(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: HMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I
+      INTEGER I,I3D
 !
       INTRINSIC MAX
 !
@@ -142,55 +160,87 @@
 !
 !       COHESIVE SEDIMENT (Here FLUDPT >0)
 !
-        DO I=1,NPOIN2
-          FLUDPT(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
-        ENDDO
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+              I3D=I+IPBOT%I(I)*NPOIN2
+              FLUDPT(I)= WC(I3D)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT(I)= 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPT(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+          ENDDO
+        ENDIF
 !
-      ELSE
+      ENDIF
+
+      IF(SEDNCO) THEN      
 !
-!       NON COHESIVE SEDIMENT : PDEPOT = 1.
+!       NON COHESIVE SEDIMENT
 !
-        DO I=1,NPOIN2
-          FLUDPT(I)= WC(I)
-        ENDDO
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+              FLUDPT(I)= WC(I)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT(I)= 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPT(I)= WC(I)
+          ENDDO
+        ENDIF
+!
+      ENDIF
+
+      IF(MIXTE) THEN
+
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+             I3D=I+IPBOT%I(I)*NPOIN2
+             FLUDPTC(I)= WC(I3D)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+             FLUDPTNC(I)= WCS(I)
+             FLUDPT(I)=FLUDPTC(I)+FLUDPTNC(I)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT= 0.D0
+              FLUDPTC= 0.D0
+              FLUDPTNC= 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPTC(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+            FLUDPTNC(I)= WCS(I)
+            FLUDPT(I)=FLUDPTC(I)+FLUDPTNC(I)
+          ENDDO
+        ENDIF
 !
       ENDIF
 !
+
 !-----------------------------------------------------------------------
 !
-!     CORRECTION OF EROSION FLUXES ON TIDAL FLATS
-!
-      DO I=1,NPOIN2
-        IF(HN(I).LE.HMIN) THEN
-          FLUER(I)= 0.D0
-        ENDIF            
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     COMMENTED BY JMH ON 28/02/2014 (IF IT IS REALLY A PROBLEM
-!                                     WE NEED TO FIND A CLEANER SOLUTION)
-!
-!     PREVENTING EROSION AND DEPOSITION ON THE EXIT BOUNDARY
-!     (Fixed water depth)
-!
-!     DO IPTFR = 1,NPTFR2
-!       IF(LIHBOR%I(IPTFR).EQ.KENT) THEN
-!         I = NBOR2%I(IPTFR)
-!         FLUDPT(I)=0.D0
-!         FLUER(I)=0.D0
-!         DO IPLAN=1, NPLAN
-!           I3D= I + (IPLAN-1)*NPOIN2
-!           WC(I3D)=0.D0
-!         ENDDO
-!       ENDIF
-!     ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     COMMON COMPUTATION OF THE TRACER FLUX ON THE BOTTOM
+!     COMPUTATION OF THE TRACER FLUX ON THE BOTTOM
 !
       IF(SETDEP.EQ.1) THEN
+!
+!       USING HMIN TO CLIP EROSION (DIFFERENT FROM USING IPBOT)
+        DO I=1,NPOIN2
+          IF(HN(I).LE.HMIN) THEN
+            FLUER(I)= 0.D0
+          ENDIF            
+        ENDDO
 !
         DO I=1,NPOIN2
           IF(LITABF(I).EQ.KLOG) THEN
@@ -249,3 +299,4 @@
 !
       RETURN
       END
+

@@ -64,6 +64,16 @@
 !+        V7P0
 !+   Different advection schemes for different solvers allowed.
 !
+!history  D WANG & P TASSI (LNHE)
+!+        10/07/2014
+!+        V7P0
+!+   Secondary flow correction: set the conditions for \Omega.
+!
+!history  C. VILLARET (HRW)
+!+        03/10/2014
+!+        V7P0
+!+   Friction enhancement
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -98,11 +108,11 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
+      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
       DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
      &                     '10','11','12','13','14','15','16','17','18',
      &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
+     &                     '28','29','30','31','32','33','34'/
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
 !
@@ -490,6 +500,15 @@
 !     NUMBER OF TRACERS
       NTRAC  = MOTINT( ADRESS(1,67)   )
 !
+!======================================================================
+!
+!     HERE A LOGICAL VALUE IS READ IN ADVANCE FOR INCREMENTING
+!     NTRAC
+      SECCURRENTS = MOTLOG (ADRESS(3,48))
+      IF(SECCURRENTS) NTRAC = NTRAC + 1
+!
+!======================================================================
+!
 !     PREVIOUS KEYWORDS DEPENDING ON NTRAC
 !
       IF(NTRAC.GT.0) THEN
@@ -594,52 +613,64 @@
 !
 ! REAL KEYWORDS:
 !
-         DT           = MOTREA( ADRESS(2, 1) )
-         GRAV         = MOTREA( ADRESS(2, 2) )
-         SLVPRO%ZERO  = MOTREA( ADRESS(2, 3) )
-         SLVK%ZERO    = SLVPRO%ZERO
-         SLVEP%ZERO   = SLVPRO%ZERO
-         FFON      = MOTREA( ADRESS(2, 4) )
-         FCOR      = MOTREA( ADRESS(2, 5) )
-         FAIR      = MOTREA( ADRESS(2, 6) )
-         FUAIR     = MOTREA( ADRESS(2, 7) )
-         FVAIR     = MOTREA( ADRESS(2, 8) )
-         IF(NTRAC.GT.0) THEN
-           DO K=1,NTRAC
+       DT           = MOTREA( ADRESS(2, 1) )
+       GRAV         = MOTREA( ADRESS(2, 2) )
+       SLVPRO%ZERO  = MOTREA( ADRESS(2, 3) )
+       SLVK%ZERO    = SLVPRO%ZERO
+       SLVEP%ZERO   = SLVPRO%ZERO
+       FFON      = MOTREA( ADRESS(2, 4) )
+       FCOR      = MOTREA( ADRESS(2, 5) )
+       FAIR      = MOTREA( ADRESS(2, 6) )
+       FUAIR     = MOTREA( ADRESS(2, 7) )
+       FVAIR     = MOTREA( ADRESS(2, 8) )
+       IF(NTRAC.GT.0) THEN
+         DO K=1,NTRAC
+           TRAC0(K)=0.D0
+           IF(DIMEN(2,9).GE.K) THEN
              TRAC0(K) = MOTREA( ADRESS(2, 9) +K-1)
-           ENDDO
-         ENDIF
-         DIFNU     = MOTREA( ADRESS(2,10) )         
-         IF(NTRAC.GT.0) THEN
-           DO ITRAC=1,NTRAC
-             SLVTRA(ITRAC)%ZERO = SLVPRO%ZERO
-             SLVTRA(ITRAC)%EPS  = MOTREA( ADRESS(2,11) )
-           ENDDO
-         ENDIF
-         TETAT     = MOTREA( ADRESS(2,12) )
-         PROPNU    = MOTREA( ADRESS(2,13) )
-         SLVPRO%EPS= MOTREA( ADRESS(2,14) )
-         IF(DIMEN(2,15).NE.0) THEN
-           DO K=1,DIMEN(2,15)
-             BORNES(K) = MOTREA( ADRESS(2,15) + K-1 )
-           ENDDO
-         ENDIF
-         HREC      = MOTREA( ADRESS(2,16) )
-         TETAC     = MOTREA( ADRESS(2,17) )
-         TETAU     = MOTREA( ADRESS(2,18) )
-         TETAD     = MOTREA( ADRESS(2,19) )
-         AGGLOC    = MOTREA( ADRESS(2,20) )
-         AGGLOU    = MOTREA( ADRESS(2,21) )
-         HMIN      = MOTREA( ADRESS(2,22) )
-         REDUC     = MOTREA( ADRESS(2,23) )
-         SLVK%EPS  = MOTREA( ADRESS(2,24) )
-         SLVEP%EPS = MOTREA( ADRESS(2,25) )
-         HAULIN    = MOTREA( ADRESS(2,26) )
-         ROEAU     = MOTREA( ADRESS(2,27) )
-         LAMBD0    = MOTREA( ADRESS(2,28) )
-         SB        = MOTREA( ADRESS(2,29) )
-         COTINI    = MOTREA( ADRESS(2,33) )
-         HAUTIN    = MOTREA( ADRESS(2,34) )
+           ELSE
+             IF(LNG.EQ.1) THEN
+               WRITE(LU,*) 'LA VALEUR INITIALE DU TRACEUR ',K
+               WRITE(LU,*) 'N''EST PAS DONNEE, ELLE EST MISE A 0.D0'
+             ENDIF
+             IF(LNG.EQ.1) THEN
+               WRITE(LU,*) 'THE INITIAL VALUE OF TRACER ',K
+               WRITE(LU,*) 'IS NOT GIVEN, IT IS SET TO 0.D0'
+             ENDIF
+           ENDIF
+         ENDDO
+       ENDIF
+       DIFNU     = MOTREA( ADRESS(2,10) )         
+       IF(NTRAC.GT.0) THEN
+         DO ITRAC=1,NTRAC
+           SLVTRA(ITRAC)%ZERO = SLVPRO%ZERO
+           SLVTRA(ITRAC)%EPS  = MOTREA( ADRESS(2,11) )
+         ENDDO
+       ENDIF
+       TETAT     = MOTREA( ADRESS(2,12) )
+       PROPNU    = MOTREA( ADRESS(2,13) )
+       SLVPRO%EPS= MOTREA( ADRESS(2,14) )
+       IF(DIMEN(2,15).NE.0) THEN
+         DO K=1,DIMEN(2,15)
+           BORNES(K) = MOTREA( ADRESS(2,15) + K-1 )
+         ENDDO
+       ENDIF
+       HREC      = MOTREA( ADRESS(2,16) )
+       TETAC     = MOTREA( ADRESS(2,17) )
+       TETAU     = MOTREA( ADRESS(2,18) )
+       TETAD     = MOTREA( ADRESS(2,19) )
+       AGGLOC    = MOTREA( ADRESS(2,20) )
+       AGGLOU    = MOTREA( ADRESS(2,21) )
+       HMIN      = MOTREA( ADRESS(2,22) )
+       REDUC     = MOTREA( ADRESS(2,23) )
+       SLVK%EPS  = MOTREA( ADRESS(2,24) )
+       SLVEP%EPS = MOTREA( ADRESS(2,25) )
+       HAULIN    = MOTREA( ADRESS(2,26) )
+       ROEAU     = MOTREA( ADRESS(2,27) )
+       LAMBD0    = MOTREA( ADRESS(2,28) )
+       SB        = MOTREA( ADRESS(2,29) )
+       COTINI    = MOTREA( ADRESS(2,33) )
+       HAUTIN    = MOTREA( ADRESS(2,34) )
 !
 !  ARRAYS OF REALS
 !
@@ -825,6 +856,9 @@
          EALGAE   = MOTREA( ADRESS(2,70) )
 !        MASS-LUMPING FOR WEAK CHARACTERISTICS
          AGGLOW   = MOTREA( ADRESS(2,71) )
+!        FOR SECONDARY CURRENTS
+         SEC_AS     = MOTREA( ADRESS(2, 72) )
+         SEC_DS     = MOTREA( ADRESS(2, 73) )
 !
 ! LOGICAL KEYWORDS:
 !
@@ -884,6 +918,10 @@
          INTMICON  = MOTLOG( ADRESS(3,46) )
 !        ALGAE TRANSPORT MODEL
          ALGAE     = MOTLOG( ADRESS(3,47) )
+!        ALREADY DONE BEFORE
+!        SECCURRENTS = MOTLOG (ADRESS(3,48))
+! WAVE ENHANCED FRICTION
+         FRICOU    = MOTLOG( ADRESS(3,50) )
 !
          IF(.NOT.DEFZON) NZONE=0
 !
@@ -1013,6 +1051,13 @@
              NAMETRAC(I) = MOTCAR(ADRESS(4,74)+I-1)(1:32)
            ENDDO
          ENDIF
+!
+!=========================================================================
+         IF(SECCURRENTS)THEN
+           NAMETRAC(NTRAC) ='OMEGA           NA              '
+         ENDIF
+!=========================================================================
+!
 !        SOURCES FILE
          T2D_FILES(T2DVEF)%NAME=MOTCAR( ADRESS(4,75) )
 !        76 AND 77 IN DELWAQ FILES ABOVE

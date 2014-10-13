@@ -325,55 +325,56 @@ C
 !
       RETURN
       END
-C                  *******************
+!                  *******************
                    SUBROUTINE BORD_WAC
-C                  *******************
-C
-     *(F,NPLAN,NF,NPOIN2,IP)
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________.
-C !      NOM       !MODE!                   ROLE                       !
-C !________________!____!______________________________________________!
-C !    F           ! <->!  DENSITE SPECTRALE                           !
-C !    NPLAN       ! -->!  NOMBRE DE DIRECTIONS                        !
-C !    NF          ! -->!  NOMBRE DE FREQUENCES                        !
-C !    NPOIN2      ! -->!  NOMBRE DE POINTS 2D                         !
-C !________________!____!______________________________________________!
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C
-C-----------------------------------------------------------------------
-C
-C SOUS-PROGRAMME APPELE PAR : LIMWAC
-C
-C***********************************************************************
-C
+!                  *******************
+!
+     &(F,NPLAN,NF,NPOIN2,IP)
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________.
+! !      NOM       !MODE!                   ROLE                       !
+! !________________!____!______________________________________________!
+! !    F           ! <->!  DENSITE SPECTRALE                           !
+! !    NPLAN       ! -->!  NOMBRE DE DIRECTIONS                        !
+! !    NF          ! -->!  NOMBRE DE FREQUENCES                        !
+! !    NPOIN2      ! -->!  NOMBRE DE POINTS 2D                         !
+! !________________!____!______________________________________________!
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!
+!-----------------------------------------------------------------------
+!
+! SOUS-PROGRAMME APPELE PAR : LIMWAC
+!
+!***********************************************************************
+!
+      USE BIEF
       USE DECLARATIONS_TOMAWAC ,ONLY : MESH, NCSIZE
-C
+!
       IMPLICIT NONE
-C
+!
       INTEGER LNG,LU
       COMMON/INFO/ LNG,LU
-C
+!
       INTEGER NPLAN,NF,NPOIN2,NPTFR,LT,NPRIV
-C
+!
       DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
-C
+!
       INTEGER IFF,IPLAN
       INTEGER IP, IMIL, IDRO, IGAU
       DOUBLE PRECISION DUMMY(100,100)
       DOUBLE PRECISION P_DMAX, P_DMIN
       EXTERNAL P_DMAX, P_DMIN
-C
-C***********************************************************************
-C
+!
+!***********************************************************************
+!
       IMIL=1117+IP-1
       IF (IMIL.EQ.1156) IMIL=116
       IGAU=180-IP+1
       IDRO= 52+IP-1
-C
-      IMIL=MESH%KNOGL%I(IMIL)
+!
+      IMIL=GLOBAL_TO_LOCAL_POINT(IMIL,MESH)
       IF(IMIL.EQ.0) THEN
         DO IFF=1,NF
           DO IPLAN = 1,NPLAN
@@ -387,16 +388,16 @@ C
           ENDDO
         ENDDO
       ENDIF
-C
+!
       DO IFF=1,NF
         DO IPLAN=1,NPLAN
           DUMMY(IPLAN,IFF) = P_DMAX(DUMMY(IPLAN,IFF))+
      &                       P_DMIN(DUMMY(IPLAN,IFF))
         ENDDO
       ENDDO
-C
-      IGAU=MESH%KNOGL%I(IGAU)
-      IDRO=MESH%KNOGL%I(IDRO)
+!
+      IGAU=GLOBAL_TO_LOCAL_POINT(IGAU,MESH)
+      IDRO=GLOBAL_TO_LOCAL_POINT(IDRO,MESH)
       IF(IGAU.GT.0) THEN
         DO IFF=1,NF
           DO IPLAN = 1,NPLAN
@@ -470,10 +471,10 @@ C
       UCONST=1.0D0
       VCONST=1.0D0
 C
-      DO IP=1,NPOIN2
+      DO 100 IP=1,NPOIN2
         UC(IP)=UCONST
         VC(IP)=VCONST
-      ENDDO
+  100 CONTINUE
 C
       RETURN
       END

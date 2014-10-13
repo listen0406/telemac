@@ -90,33 +90,32 @@
 ! WHEN IT HAS NOT BEEN REQUESTED.
 !
       DO I=1,NPTFR
-         LIDIR%I(I) = KSORT
-!        BEWARE: IT IS ASSUMED HERE THAT NPTFRX=NPTFR
-         LIDIR%I(I+NPTFR) = KSORT
-         IF (LIHBOR%I(I).EQ.KENT) THEN
-           LIHBOR%I(I) = KINC
-         ENDIF
-         APHI1B%R(I) = 0.D0
-         BPHI1B%R(I) = 0.D0
-         CPHI1B%R(I) = 0.D0
-         DPHI1B%R(I) = 0.D0
-         APHI2B%R(I) = 0.D0
-         BPHI2B%R(I) = 0.D0
-         CPHI2B%R(I) = 0.D0
-         DPHI2B%R(I) = 0.D0
-         APHI3B%R(I) = 0.D0
-         BPHI3B%R(I) = 0.D0
-         CPHI3B%R(I) = 0.D0
-         DPHI3B%R(I) = 0.D0
-         APHI4B%R(I) = 0.D0
-         BPHI4B%R(I) = 0.D0
-         CPHI4B%R(I) = 0.D0
-         DPHI4B%R(I) = 0.D0
-         CGRX1B%R(I) = 0.D0
-         CGRY1B%R(I) = 0.D0
-         DGRX1B%R(I) = 0.D0
-         DGRY1B%R(I) = 0.D0
-
+        LIDIR%I(I) = KSORT
+!       BEWARE: IT IS ASSUMED HERE THAT NPTFRX=NPTFR
+        LIDIR%I(I+NPTFR) = KSORT
+        IF (LIHBOR%I(I).EQ.KENT) THEN
+          LIHBOR%I(I) = KINC
+        ENDIF
+        APHI1B%R(I) = 0.D0
+        BPHI1B%R(I) = 0.D0
+        CPHI1B%R(I) = 0.D0
+        DPHI1B%R(I) = 0.D0
+        APHI2B%R(I) = 0.D0
+        BPHI2B%R(I) = 0.D0
+        CPHI2B%R(I) = 0.D0
+        DPHI2B%R(I) = 0.D0
+        APHI3B%R(I) = 0.D0
+        BPHI3B%R(I) = 0.D0
+        CPHI3B%R(I) = 0.D0
+        DPHI3B%R(I) = 0.D0
+        APHI4B%R(I) = 0.D0
+        BPHI4B%R(I) = 0.D0
+        CPHI4B%R(I) = 0.D0
+        DPHI4B%R(I) = 0.D0
+        CGRX1B%R(I) = 0.D0
+        CGRY1B%R(I) = 0.D0
+        DGRX1B%R(I) = 0.D0
+        DGRY1B%R(I) = 0.D0
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -127,47 +126,47 @@
 !
       DO I=1,NPTFR
 !
-!        ********************************
-!        GLOBAL NUMBER OF THE BOUNDARY NODE I
-!        ********************************
+!       ********************************
+!       GLOBAL NUMBER OF THE BOUNDARY NODE I
+!       ********************************
 !
-         IG   = MESH%NBOR%I(I)
+        IG   = MESH%NBOR%I(I)
 !
-!        ******************************************
-!        GLOBAL NUMBER OF THE BOUNDARY NODE PRECEDING I
-!        ******************************************
+!       ******************************************
+!       GLOBAL NUMBER OF THE BOUNDARY NODE PRECEDING I
+!       ******************************************
 !
-         IG0  = MESH%NBOR%I(MESH%KP1BOR%I(I+NPTFR))
+        IG0  = MESH%NBOR%I(MESH%KP1BOR%I(I+NPTFR))
 !
-!        ****************************************
-!        GLOBAL NUMBER OF THE BOUNDARY NODE FOLLOWING I
-!        ****************************************
+!       ****************************************
+!       GLOBAL NUMBER OF THE BOUNDARY NODE FOLLOWING I
+!       ****************************************
 !
-         IGP1 = MESH%NBOR%I(MESH%KP1BOR%I(I))
+        IGP1 = MESH%NBOR%I(MESH%KP1BOR%I(I))
 
-!        -------------------------------------------------
-!              COEFFICIENTS FOR A INCIDENT WAVE
-!        -------------------------------------------------
+!       -------------------------------------------------
+!             COEFFICIENTS FOR A INCIDENT WAVE
+!       -------------------------------------------------
 !
-         IF (LIHBOR%I(I).EQ.KINC) THEN
-!          WRITE(LU,*) 'ENTREE TETAP, I =',TETAP%R(I),I
-          AUXIC      = COS(TETAB%R(I)*DEGRAD)
-          AUXIS      = SIN(TETAB%R(I)*DEGRAD)
-          AUXI1      = GRAV/OMEGA * HB%R(I)/2.D0 
+        IF (LIHBOR%I(I).EQ.KINC) THEN
+!
+          AUXIC = COS(TETAB%R(I)*DEGRAD)
+          AUXIS = SIN(TETAB%R(I)*DEGRAD)
+          AUXI1 = GRAV/OMEGA * HB%R(I)/2.D0 
 
-!---------- AUTOMATIC PHASE CALCULATION (TETAB HAVE TO BE UNIFORM ON THE BOUNDARY)
-          IF (LPHASEAUTO) THEN
-           PHASEOI = KPHREF*AUXIC*(X(IG)-X0)+KPHREF*AUXIS*(Y(IG)-Y0)
+!---------AUTOMATIC PHASE CALCULATION (TETAB HAVE TO BE UNIFORM ON THE BOUNDARY)
+          IF(LPHASEAUTO) THEN
+            PHASEOI = KPHREF*AUXIC*(X(IG)-X0)+KPHREF*AUXIS*(Y(IG)-Y0)
           ENDIF
-!---------- INCIDENT WAVE --> INCIDENT POTENTIAL  (REAL, IMAGINAR)
+!---------INCIDENT WAVE --> INCIDENT POTENTIAL  (REAL, IMAGINAR)
           GRE= AUXI1*SIN( ALFAP%R(I)*DEGRAD + PHASEOI)
           GIM=-AUXI1*COS( ALFAP%R(I)*DEGRAD + PHASEOI)
-! --------- INCIDENT WAVE --> GRADIENTS           (REAL, IMAGINAR)
+! --------INCIDENT WAVE --> GRADIENTS           (REAL, IMAGINAR)
           DDXGRE= AUXI1*COS(ALFAP%R(I)*DEGRAD+PHASEOI)*AUXIC*K%R(IG)
           DDYGRE= AUXI1*COS(ALFAP%R(I)*DEGRAD+PHASEOI)*AUXIS*K%R(IG)
           DDXGIM= AUXI1*SIN(ALFAP%R(I)*DEGRAD+PHASEOI)*AUXIC*K%R(IG)
           DDYGIM= AUXI1*SIN(ALFAP%R(I)*DEGRAD+PHASEOI)*AUXIS*K%R(IG)
-
+!
 ! --------- COEFFICIENTS
 ! -- MATRIX AM AND BM COEFFICIENTS
           APHI1B%R(I) = - K%R(IG) * C%R(IG) * CG%R(IG)
@@ -178,21 +177,20 @@
 ! ----  i * K * Gamma (multiplied by "- cos THETAP" in BERKHO)
           CPHI1B%R(I)  = ( -GIM*K%R(IG) ) *C%R(IG)*CG%R(IG)
           DPHI1B%R(I)  = (  GRE*K%R(IG) ) *C%R(IG)*CG%R(IG)
-
+!
 ! ---- GRAD(Gamma) will be used in BERKHO...
           CGRX1B%R(I)=   ( DDXGRE ) *C%R(IG)*CG%R(IG)
           CGRY1B%R(I)=   ( DDYGRE ) *C%R(IG)*CG%R(IG)
           DGRX1B%R(I)=   ( DDXGIM ) *C%R(IG)*CG%R(IG) 
           DGRY1B%R(I)=   ( DDYGIM ) *C%R(IG)*CG%R(IG)
-         ENDIF
-
+        ENDIF
 !
 !        -------------------------------------------------
 !             COEFFICIENTS FOR AN INCIDENT POTENTIAL
 !        -------------------------------------------------
 !
-         IF (LIHBOR%I(I).EQ.KPOT) THEN
-!          WRITE(LU,*) 'ENTREE TETAP, I =',TETAP%R(I),I
+        IF (LIHBOR%I(I).EQ.KPOT) THEN
+!
 !------------ POTENTIAL (REAL, IMAGINAR)            
           GRE=PRB%R(I)
           GIM=PIB%R(I)
@@ -201,77 +199,64 @@
           DDYGRE= DDYPRB%R(I)
           DDXGIM= DDXPIB%R(I)
           DDYGIM= DDYPIB%R(I)
-! ----------- COEFFICIENTS
-! -- MATRIX AM AND BM COEFFICIENTS
+! --------COEFFICIENTS
+! --      MATRIX AM AND BM COEFFICIENTS
           APHI1B%R(I) = - K%R(IG) * C%R(IG) * CG%R(IG)
-     &                 * COS(TETAP%R(I)*DEGRAD)
+     &                  * COS(TETAP%R(I)*DEGRAD)
           BPHI1B%R(I) = 0.D0
-! -- SECOND MEMBER CV1 AND CV2 COEFFICIENTS
-! ----  i * K * Gamma (multiplied by "- cos THETAP" in BERKHO)
+! --      SECOND MEMBER CV1 AND CV2 COEFFICIENTS
+! ----    i * K * Gamma (multiplied by "- cos THETAP" in BERKHO)
           CPHI1B%R(I)  = ( -GIM*K%R(IG) ) *C%R(IG)*CG%R(IG)
           DPHI1B%R(I)  = (  GRE*K%R(IG) ) *C%R(IG)*CG%R(IG)
-! ---- GRAD(Gamma) will be used in BERKHO...
+! ----    GRAD(Gamma) will be used in BERKHO...
           CGRX1B%R(I)=   ( DDXGRE ) *C%R(IG)*CG%R(IG)
           CGRY1B%R(I)=   ( DDYGRE ) *C%R(IG)*CG%R(IG)
           DGRX1B%R(I)=   ( DDXGIM ) *C%R(IG)*CG%R(IG) 
           DGRY1B%R(I)=   ( DDYGIM ) *C%R(IG)*CG%R(IG)
-         ENDIF
-!        -------------------------------------------------
-!        COEFFICIENTS FOR A FREE EXIT BOUNDARY SEGMENT
-!        -------------------------------------------------
+        ENDIF
+!         -------------------------------------------------
+!         COEFFICIENTS FOR A FREE EXIT BOUNDARY SEGMENT
+!         -------------------------------------------------
 !
-         IF (LIHBOR%I(I).EQ.KSORT) THEN
-!          WRITE(LU,*) 'SORTIE TETAP, I =',TETAP%R(I),I
-            APHI2B%R(I)  = - K%R(IG) * C%R(IG) * CG%R(IG)
+        IF(LIHBOR%I(I).EQ.KSORT) THEN
+!       
+          APHI2B%R(I)  = - K%R(IG) * C%R(IG) * CG%R(IG)
      &                   * COS(TETAP%R(I)*DEGRAD)
-!
-            BPHI2B%R(I)  = 0.D0
-!
-            CPHI2B%R(I)  = 0.D0
-!
-            DPHI2B%R(I)  = 0.D0
+          BPHI2B%R(I)  = 0.D0
+          CPHI2B%R(I)  = 0.D0
+          DPHI2B%R(I)  = 0.D0
 !
         ELSEIF (LIHBOR%I(MESH%KP1BOR%I(I)).EQ.KSORT) THEN
-            APHI2B%R(I)  = - K%R(IG) * C%R(IG) * CG%R(IG)
+          APHI2B%R(I)  = - K%R(IG) * C%R(IG) * CG%R(IG)
      &                   * COS(TETAP%R(MESH%KP1BOR%I(I))*DEGRAD)
-
-            BPHI2B%R(I)  = 0.D0
-
-            CPHI2B%R(I)  = 0.D0
-
-            DPHI2B%R(I)  = 0.D0
+          BPHI2B%R(I)  = 0.D0
+          CPHI2B%R(I)  = 0.D0
+          DPHI2B%R(I)  = 0.D0
 !
         ELSEIF (LIHBOR%I(MESH%KP1BOR%I(I+NPTFR)).EQ.KSORT) THEN
-            APHI2B%R(I)  = - K%R(IG) * C%R(IG) * CG%R(IG)
+          APHI2B%R(I)  = - K%R(IG) * C%R(IG) * CG%R(IG)
      &                  * COS(TETAP%R(MESH%KP1BOR%I(I+NPTFR))*DEGRAD)
-
-            BPHI2B%R(I)  = 0.D0
-
-            CPHI2B%R(I)  = 0.D0
-
-            DPHI2B%R(I)  = 0.D0
+          BPHI2B%R(I)  = 0.D0
+          CPHI2B%R(I)  = 0.D0
+          DPHI2B%R(I)  = 0.D0
 !
-         ELSE
-            APHI2B%R(I)  = 0.D0
+        ELSE
+          APHI2B%R(I)  = 0.D0
+          BPHI2B%R(I)  = 0.D0
+          CPHI2B%R(I)  = 0.D0
+          DPHI2B%R(I)  = 0.D0
+        ENDIF
 !
-            BPHI2B%R(I)  = 0.D0
+!       -------------------------------------------
+!       COEFFICIENTS FOR A SOLID BOUNDARY SEGMENT
+!       -------------------------------------------
 !
-            CPHI2B%R(I)  = 0.D0
+        IF (LIHBOR%I(I).EQ.KLOG) THEN
 !
-            DPHI2B%R(I)  = 0.D0
-!
-         ENDIF
-!
-!        -------------------------------------------
-!        COEFFICIENTS FOR A SOLID BOUNDARY SEGMENT
-!        -------------------------------------------
-!
-         IF (LIHBOR%I(I).EQ.KLOG) THEN
-!          WRITE(LU,*) 'TETAP, I =',TETAP%R(I),I,X(IG),Y(IG)
           AUXI1 = K%R(IG) * C%R(IG) * CG%R(IG) *
-     &      COS(TETAP%R(I)*DEGRAD) /
-     &      ( 1.D0 + RP%R(I)*RP%R(I) +
-     &        2.D0*RP%R(I)*COS(ALFAP%R(I)*DEGRAD) )
+     &             COS(TETAP%R(I)*DEGRAD) /
+     &             (1.D0 + RP%R(I)*RP%R(I) +
+     &             2.D0*RP%R(I)*COS(ALFAP%R(I)*DEGRAD))
 !
           APHI3B%R(I) = - (1.D0 - RP%R(I) * RP%R(I) ) * AUXI1
 !
@@ -281,7 +266,7 @@
 !
           DPHI3B%R(I)  = 0.D0
 !
-         ELSEIF (LIHBOR%I(MESH%KP1BOR%I(I)).EQ.KLOG) THEN
+        ELSEIF (LIHBOR%I(MESH%KP1BOR%I(I)).EQ.KLOG) THEN
           AUXI1 = K%R(IG) * C%R(IG) * CG%R(IG) *
      &      COS(TETAP%R(MESH%KP1BOR%I(I))*DEGRAD) /
      &      (1.D0 + RP%R(MESH%KP1BOR%I(I))*RP%R(MESH%KP1BOR%I(I))
@@ -298,7 +283,7 @@
 !
           DPHI3B%R(I)  = 0.D0
 !
-         ELSEIF (LIHBOR%I(MESH%KP1BOR%I(I+NPTFR)).EQ.KLOG) THEN
+        ELSEIF (LIHBOR%I(MESH%KP1BOR%I(I+NPTFR)).EQ.KLOG) THEN
           AUXI1 = K%R(IG) * C%R(IG) * CG%R(IG) *
      &     COS(TETAP%R(MESH%KP1BOR%I(I+NPTFR))*DEGRAD) /
      &     (1.D0 + RP%R(MESH%KP1BOR%I(I+NPTFR))
@@ -307,7 +292,7 @@
      &       COS(ALFAP%R(MESH%KP1BOR%I(I+NPTFR))*DEGRAD))
 !
           APHI3B%R(I) = - (1.D0-RP%R(MESH%KP1BOR%I(I+NPTFR))*
-     &      RP%R(MESH%KP1BOR%I(I+NPTFR))) * AUXI1
+     &       RP%R(MESH%KP1BOR%I(I+NPTFR))) * AUXI1
 !
           BPHI3B%R(I) = 2.D0*RP%R(MESH%KP1BOR%I(I+NPTFR))
      &      * SIN(ALFAP%R(MESH%KP1BOR%I(I+NPTFR))*DEGRAD) * AUXI1
@@ -316,7 +301,7 @@
 !
           DPHI3B%R(I)  = 0.D0
 !
-         ELSE
+        ELSE
           APHI3B%R(I)  = 0.D0
 !
           BPHI3B%R(I)  = 0.D0
@@ -325,7 +310,7 @@
 !
           DPHI3B%R(I)  = 0.D0
 !
-         ENDIF
+        ENDIF
 !
 !        -------------------------------------------------
 !        COEFFICIENTS FOR AN IMPOSED WAVE BOUNDARY SEGMENT

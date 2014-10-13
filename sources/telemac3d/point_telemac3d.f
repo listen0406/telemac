@@ -46,6 +46,16 @@
 !+        V7P0
 !+   New developments in sediment merged on 25/02/2014.
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        14/05/2014
+!+        V7P0
+!+   ZCONV and ZFLATS now declared as type 15, discontinuous linear.
+!
+!history  G. ANTOINE (EDF LAB, LNHE)
+!+        19/09/2014
+!+        V7P0
+!+   Adding variables for mixed sediment, see IF(MIXTE).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -168,8 +178,8 @@
      &            EQUA,NPLAN=NPLAN,FILE_FORMAT=T3D_FILES(T3DGEO)%FMT,
      &            PROJECTION=PROTYP,LATI0=LATIT,LONGI0=LONGIT)
 !
-C ALIAS FOR CERTAIN COMPONENTS OF THE 3D MESH STRUCTURE
-C THEY ARE DEFINED IN DECLARATIONS
+! ALIAS FOR CERTAIN COMPONENTS OF THE 3D MESH STRUCTURE
+! THEY ARE DEFINED IN DECLARATIONS
 !
       X       => MESH3D%X%R
       Y       => MESH3D%Y%R
@@ -524,47 +534,47 @@ C THEY ARE DEFINED IN DECLARATIONS
 !                                 AND CALL TO TEL4DEL
 !
       CALL BIEF_ALLVEC_IN_BLOCK(TRN,    NTRAC,
-     *                          1, 'TRN   ', IELM, 1, STATUT,MESH3D)
+     &                          1, 'TRN   ', IELM, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(TAC,    NTRAC,
-     *                          1, 'TAC   ', IELM, 1, STATUT,MESH3D)
+     &                          1, 'TAC   ', IELM, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(TA,     MAX(NTRAC,1),
-     *                          1, 'TA    ', IELM, 1, STATUT,MESH3D)
+     &                          1, 'TA    ', IELM, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(S0TA,   NTRAC,
-     *                          1, 'S0TA  ', IELM, 1, STATUT,MESH3D)
+     &                          1, 'S0TA  ', IELM, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(S1TA,   NTRAC,
-     *                          1, 'S1TA  ', IELM, 1, STATUT,MESH3D)
+     &                          1, 'S1TA  ', IELM, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(TABORF, NTRAC,
-     *                          1, 'TABF  ', IELH, 1, STATUT,MESH2D)
+     &                          1, 'TABF  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(TABORL, MAX(NTRAC,1) ,
-     *                          1, 'TABL  ', IELV, 1, STATUT,MESH3D)
+     &                          1, 'TABL  ', IELV, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(TABORS, NTRAC,
-     *                          1, 'TABS  ', IELH, 1, STATUT,MESH2D)
+     &                          1, 'TABS  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(ATABOF, NTRAC,
-     *                          1, 'ATAF  ', IELH, 1, STATUT,MESH2D)
+     &                          1, 'ATAF  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(ATABOL, MAX(NTRAC,1),
-     *                          1, 'ATAL  ', IELV, 1, STATUT,MESH3D)
+     &                          1, 'ATAL  ', IELV, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(ATABOS, NTRAC,
-     *                          1, 'ATAS  ', IELH, 1, STATUT,MESH2D)
+     &                          1, 'ATAS  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(BTABOF, NTRAC,
-     *                          1, 'BTAF  ', IELH, 1, STATUT,MESH2D)
+     &                          1, 'BTAF  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(BTABOL, MAX(NTRAC,1),
-     *                          1, 'BTAL  ', IELV, 1, STATUT,MESH3D)
+     &                          1, 'BTAL  ', IELV, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(BTABOS, NTRAC,
-     *                          1, 'BTAS  ', IELH, 1, STATUT,MESH2D)
+     &                          1, 'BTAS  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(LITABF, NTRAC,
-     *                          2, 'LTAF  ', IELH, 1, STATUT,MESH2D)
+     &                          2, 'LTAF  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(LITABL, MAX(NTRAC,1) ,
-     *                          2, 'LTAL  ', IELV, 2, STATUT,MESH3D)
+     &                          2, 'LTAL  ', IELV, 2, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(LITABS, NTRAC,
-     *                          2, 'LTAS  ', IELH, 1, STATUT,MESH2D)
+     &                          2, 'LTAS  ', IELH, 1, STATUT,MESH2D)
       CALL BIEF_ALLVEC_IN_BLOCK(TRBORSAVE,NTRAC,
-     *                          1, 'TBSA  ', IELV, 1, STATUT,MESH3D)
+     &                          1, 'TBSA  ', IELV, 1, STATUT,MESH3D)
       CALL BIEF_ALLVEC_IN_BLOCK(TA_SCE,NTRAC,
-     *                          1, 'TSCE  ', NSCE, 1, 0     ,MESH3D)
+     &                          1, 'TSCE  ', NSCE, 1, 0     ,MESH3D)
 !                                                     SIZE NSCE ALWAYS
 !
 !=======================================================================
-C K-EPSILON MODEL
+! K-EPSILON MODEL
 !
       IF(ITURBV.EQ.3.OR.ITURBV.EQ.7) THEN
         IELM   = IELM3
@@ -704,10 +714,12 @@ C K-EPSILON MODEL
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',IELMH,1,1,MESH2D)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',IELMH,1,1,MESH2D)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',IELMH,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',IELMH,1,1,MESH2D)
       ELSE
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',0    ,1,0,MESH2D)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',0    ,1,0,MESH2D)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',0    ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH2D)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -857,7 +869,7 @@ C K-EPSILON MODEL
 !
       CALL ALLBLO (PRIVE,'PRIVE ')
       CALL BIEF_ALLVEC_IN_BLOCK(PRIVE,MAX(4,NPRIV),
-     *                          1,'PRIV  ',IELM3,1,2,MESH3D)
+     &                          1,'PRIV  ',IELM3,1,2,MESH3D)
 !
 ! INTEGER WORK FIELDS
 !
@@ -950,9 +962,9 @@ C K-EPSILON MODEL
         ENDIF
       ENDIF
       IF(SCHCKE.EQ.ADV_CAR.AND.(ITURBH.EQ.3.OR.
-     *                          ITURBH.EQ.7.OR.
-     *                          ITURBV.EQ.3.OR.
-     *                          ITURBV.EQ.7)) THEN  
+     &                          ITURBH.EQ.7.OR.
+     &                          ITURBV.EQ.3.OR.
+     &                          ITURBV.EQ.7)) THEN  
         CALL ADDBLO(FN3D,AKN)
         CALL ADDBLO(FC3D,AKC)
         CALL ADDBLO(FN3D,EPN)
@@ -991,7 +1003,7 @@ C K-EPSILON MODEL
         TYPEXT = 'Q'
       ENDIF
       CALL BIEF_ALLMAT(MSUPG,'SUPG  ',
-     *                 IELM3,IELM3,CFG,TYPDIA,TYPEXT,MESH3D)
+     &                 IELM3,IELM3,CFG,TYPDIA,TYPEXT,MESH3D)
 !
 ! M.U.R.D.
 !
@@ -1002,7 +1014,7 @@ C K-EPSILON MODEL
         TYPEXT = 'Q'
       ENDIF
       CALL BIEF_ALLMAT(MMURD,'MURD  ',
-     *                 IELM3,IELM3,CFGMURD,TYPDIA,TYPEXT,MESH3D)
+     &                 IELM3,IELM3,CFGMURD,TYPDIA,TYPEXT,MESH3D)
 !
 ! M.U.R.D. (EDGE-BASED FOR TIDAL FLATS)
 !
@@ -1020,7 +1032,7 @@ C K-EPSILON MODEL
       TYPDIA = 'Q'
       TYPEXT = 'S'
       CALL BIEF_ALLMAT(MDIFF,'DIFF  ',
-     *                 IELM3,IELM3,CFG,TYPDIA,TYPEXT,MESH3D)
+     &                 IELM3,IELM3,CFG,TYPDIA,TYPEXT,MESH3D)
 !
 ! THE 3D WORK MATRICES (ALWAYS ALLOCATED AS NON SYMMETRICAL)
 !                       SEE USE OF MTRA2%X IN WAVE_EQUATION
@@ -1028,9 +1040,9 @@ C K-EPSILON MODEL
       TYPDIA = 'Q'
       TYPEXT = 'Q'
       CALL BIEF_ALLMAT (MTRA2, 'MTRA2 ',
-     *                  IELM3, IELM3, CFG   , TYPDIA, TYPEXT,MESH3D)
+     &                  IELM3, IELM3, CFG   , TYPDIA, TYPEXT,MESH3D)
       CALL BIEF_ALLMAT (MTRA1, 'MTRA1 ',
-     *                  IELM3, IELM3, CFG   , TYPDIA, TYPEXT,MESH3D)
+     &                  IELM3, IELM3, CFG   , TYPDIA, TYPEXT,MESH3D)
 !
 !-----------------------------------------------------------------------
 ! 3 2D MATRICES (IELM2H) - (EACH OF THEM ALLOCATED IN A
@@ -1050,7 +1062,7 @@ C K-EPSILON MODEL
 ! BOUNDARY MATRIX FOR 2D
 !
       CALL BIEF_ALLMAT(MBOR2D, 'MBOR2D',
-     *                 IELM1, IELM1, CFGBOR2D, 'Q','Q',MESH2D)
+     &                 IELM1, IELM1, CFGBOR2D, 'Q','Q',MESH2D)
 !
 ! 2D WORK MATRIX FOR IELMU.
 !
@@ -1203,10 +1215,8 @@ C K-EPSILON MODEL
 !
 !     PIECE-WISE LINEAR FREE SURFACE
 !
-      CALL BIEF_ALLVEC(1,ZFLATS, 'ZFLATS', 10, 3, 1,MESH2D)
-      CALL BIEF_ALLVEC(1,ZCONV , 'ZCONV ', 10, 3, 1,MESH2D)
-      ZFLATS%DIMDISC=11
-      ZCONV%DIMDISC =11
+      CALL BIEF_ALLVEC(1,ZFLATS, 'ZFLATS', 15, 1, 1,MESH2D)
+      CALL BIEF_ALLVEC(1,ZCONV , 'ZCONV ', 15, 1, 1,MESH2D)
 !
 !     TWO COMPONENTS OF ZCONV HORIZONTAL GRADIENT    
 !
@@ -1215,10 +1225,10 @@ C K-EPSILON MODEL
 ! DELWAQ FLOWS BETWEEN POINTS
 !
       CALL BIEF_ALLVEC(1,FLODEL,'FLODEL',
-     *                 NSEG*NPLAN+NETAGE*NPOIN2, 1, 0,MESH3D)
+     &                 NSEG*NPLAN+NETAGE*NPOIN2, 1, 0,MESH3D)
 !     FULL SIZE OF FLOPAR PROBABLY NOT USEFUL IF NOT PARALLEL MODE
       CALL BIEF_ALLVEC(1,FLOPAR,'FLOPAR',
-     *                 NSEG*NPLAN+NETAGE*NPOIN2, 1, 0,MESH3D)
+     &                 NSEG*NPLAN+NETAGE*NPOIN2, 1, 0,MESH3D)
 ! LIMITATION OF 2D SEGMENT FLUXES
       CALL BIEF_ALLVEC(1,FLULIM,'FLULIM',NSEG,1,0,MESH3D)
 !
@@ -1239,6 +1249,9 @@ C K-EPSILON MODEL
 !
       IF(SEDI) THEN
         CALL BIEF_ALLVEC(1, WCHU,      'WCHU  ', IELM3, 1,1,MESH3D)
+! TBE ALSO ALLOCATE 1DV BLOCK (NPLANx11) FOR SET_DIF WORK ARRAYS
+        CALL ALLBLO (TRAV1,'TRAV1 ')
+        CALL BIEF_ALLVEC_IN_BLOCK(TRAV1,11,1,'TRAV1 ',NPLAN,1,0,MESH3D)
       ELSE
         CALL BIEF_ALLVEC(1, WCHU,      'WCHU  ', 0    , 1,0,MESH3D)
       ENDIF
@@ -1289,26 +1302,27 @@ C K-EPSILON MODEL
 !        CALL BIEF_ALLVEC(1, TOCE, 'TOCE  ',      0, 1, 0,MESH2D)
 !      ENDIF
 ! 7.0 Big change
-
-      ALLOCATE(CONC(NPOIN2,NCOUCH))
-      ALLOCATE(EPAI(NPOIN2,NCOUCH))           ! MUD BED LAYER THICKNESS
-      ALLOCATE(TOCE(NPOIN2,NCOUCH))           ! CONCENTRATION OF MUD BED LAYER
 !
-      CALL ALLBLO(LAYTOCE, 'LAYTOCE') ! LAYER BED SHEAR STRESS
-      CALL BIEF_ALLVEC_IN_BLOCK(LAYTOCE,NCOUCH,1,'LAYTOCE',0,1,0,MESH2D)
-      DO K=1,NCOUCH
-            LAYTOCE%ADR(K)%P%R=>TOCE(1:NPOIN2,K)
-            LAYTOCE%ADR(K)%P%MAXDIM1=NPOIN2
-            LAYTOCE%ADR(K)%P%DIM1=NPOIN2
-      ENDDO
-!
-       CALL ALLBLO(LAYTHI, 'LAYTHI') ! LAYER BED THICKNESS
-       CALL BIEF_ALLVEC_IN_BLOCK(LAYTHI,NCOUCH,1,'LAYTHI',0,1,0,MESH2D)
-       DO K=1,NCOUCH
-            LAYTHI%ADR(K)%P%R=>EPAI(1:NPOIN2,K)
-            LAYTHI%ADR(K)%P%MAXDIM1=NPOIN2
-            LAYTHI%ADR(K)%P%DIM1=NPOIN2
-       ENDDO
+        ALLOCATE(CONC(NPOIN2,NCOUCH))
+        ALLOCATE(EPAI(NPOIN2,NCOUCH))           ! MUD BED LAYER THICKNESS
+        ALLOCATE(TOCE(NPOIN2,NCOUCH))           ! CONCENTRATION OF MUD BED LAYER
+!      
+        CALL ALLBLO(LAYTOCE, 'LAYTOCE') ! LAYER BED SHEAR STRESS
+        CALL BIEF_ALLVEC_IN_BLOCK(LAYTOCE,NCOUCH,1,'LAYTOCE',
+     &                            0,1,0,MESH2D)
+        DO K=1,NCOUCH
+          LAYTOCE%ADR(K)%P%R=>TOCE(1:NPOIN2,K)
+          LAYTOCE%ADR(K)%P%MAXDIM1=NPOIN2
+          LAYTOCE%ADR(K)%P%DIM1=NPOIN2
+        ENDDO
+!      
+        CALL ALLBLO(LAYTHI, 'LAYTHI') ! LAYER BED THICKNESS
+        CALL BIEF_ALLVEC_IN_BLOCK(LAYTHI,NCOUCH,1,'LAYTHI',0,1,0,MESH2D)
+        DO K=1,NCOUCH
+          LAYTHI%ADR(K)%P%R=>EPAI(1:NPOIN2,K)
+          LAYTHI%ADR(K)%P%MAXDIM1=NPOIN2
+          LAYTHI%ADR(K)%P%DIM1=NPOIN2
+        ENDDO
 !...CV
         CALL BIEF_ALLVEC(1, ZR,    'ZR    ', IELM2H, 1, 1,MESH2D)
         CALL BIEF_ALLVEC(2, NPF,   'NPF   ', IELM2H, 1, 1,MESH2D)
@@ -1321,6 +1335,32 @@ C K-EPSILON MODEL
         CALL BIEF_ALLVEC(1, PDEPO, 'PDEPO ',      0, 1, 0,MESH2D)
         CALL BIEF_ALLVEC(1, ZR,    'ZR    ',      0, 1, 0,MESH2D)
         CALL BIEF_ALLVEC(2, NPF,   'NPF   ',      0, 1, 0,MESH2D)
+      ENDIF
+!
+!     NEW VARIABLES FOR MIXED SEDIMENT
+!
+      IF(MIXTE) THEN
+        CALL BIEF_ALLVEC(1,EPAICO  ,'EPAICO',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,EPAINCO ,'EPANCO',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,PVSCO   ,'PVSCO ',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,PVSNCO  ,'PVSNCO',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUERC  ,'FLUERC',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUERNC ,'FLUENC',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPTC ,'FLUDTC',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPTNC,'FLUTNC',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPC  ,'FLUDPC',IELM2H,1,1,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPNC ,'FLUPNC',IELM2H,1,1,MESH2D)
+      ELSE
+        CALL BIEF_ALLVEC(1,EPAICO  ,'EPAICO',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,EPAINCO ,'EPANCO',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,PVSCO   ,'PVSCO ',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,PVSNCO  ,'PVSNCO',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUERC  ,'FLUERC',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUERNC ,'FLUENC',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPTC ,'FLUDTC',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPTNC,'FLUTNC',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPC  ,'FLUDPC',0     ,1,0,MESH2D)
+        CALL BIEF_ALLVEC(1,FLUDPNC ,'FLUPNC',0     ,1,0,MESH2D)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1377,11 +1417,15 @@ C K-EPSILON MODEL
 !
 !     LAYTHI: FROM 37+1+NTRAC   TO 37+NTRAC+NCOUCH
 !
-      IF(NCOUCH.GT.1) THEN
+      IF(NCOUCH.GT.0.AND.SEDI) THEN
         DO I=1,NCOUCH
           CALL ADDBLO(VARSOR,LAYTHI%ADR(I)%P) 
         ENDDO
       ENDIF
+!
+      CALL ADDBLO(VARSOR,PVSCO)           ! 38+NTRAC+NCOUCH
+      CALL ADDBLO(VARSOR,PVSNCO)          ! 39+NTRAC+NCOUCH
+!
 !
 ! QUASI - OTHER VARIABLES, AN EMPTY BLOCK
 !

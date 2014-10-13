@@ -31,6 +31,26 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C.PEYRARD(EDF)
+!+        2011
+!+        V6P1
+!+        NEW WORK TABLES 
+!
+!history  C.PEYRARD(EDF)
+!+        2012
+!+        V6P2
+!+        VARIABLES FOR INCIDENT POTENTIAL ADDED
+!
+!history  C.PEYRARD(EDF)
+!+        2013
+!+        V6P3
+!+        VARIABLES FOR CURRENT ADDED
+!
+!history  C.PEYRARD(EDF)
+!+        2014
+!+        V7P0
+!+        VARIABLES FOR AUTOMATIC TETAP CALCULATION ADDED
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -51,8 +71,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-         IF(LNG.EQ.1) WRITE(LU,20)
-         IF(LNG.EQ.2) WRITE(LU,21)
+        IF(LNG.EQ.1) WRITE(LU,20)
+        IF(LNG.EQ.2) WRITE(LU,21)
       ENDIF
 20    FORMAT(1X,///,26X,'*****************************',/,
      &26X,              '* ALLOCATION DE LA MEMOIRE  *',/,
@@ -87,8 +107,8 @@
 !
 !     ALLOCATES THE MESH STRUCTURE
 !
-       CALL ALMESH(MESH,'MESH  ',IELM,SPHERI,CFG,ART_FILES(ARTGEO)%LU,
-     &             EQUA,FILE_FORMAT=ART_FILES(ARTGEO)%FMT)
+      CALL ALMESH(MESH,'MESH  ',IELM,SPHERI,CFG,ART_FILES(ARTGEO)%LU,
+     &            EQUA,FILE_FORMAT=ART_FILES(ARTGEO)%FMT)
 !
 !
 !     ALIAS FOR CERTAIN COMPONENTS OF MESH
@@ -314,18 +334,19 @@
       CALL BIEF_ALLVEC(1,QB    ,'QB    ',IELM, 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,HMU   ,'HMU   ',IELM, 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,HMUANC,'HMUANC',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,UEB   ,'UEB   ',IELM, 1 , 2 ,MESH)
 !
 !
 ! ARRAYS FOR THE WAVE-CURRENT INTERACTION :
 !
 ! --> CURRENT VELOCITY : X and Y DIRECTIONS
-         CALL BIEF_ALLVEC(1, UC    ,'UC    ',IELM, 1 , 2 ,MESH)
-         CALL BIEF_ALLVEC(1, VC    ,'VC    ',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1, UC    ,'UC    ',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1, VC    ,'VC    ',IELM, 1 , 2 ,MESH)
 ! --> RELATIVE ANGULAR FREQUENCY
-         CALL BIEF_ALLVEC(1, WR    ,'WR    ',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1, WR    ,'WR    ',IELM, 1 , 2 ,MESH)
 ! --> STORAGE OF WAVE VECTOR COMPONENTS
-         CALL BIEF_ALLVEC(1, KANCX ,'KANCX ',IELM, 1 , 2 ,MESH)
-         CALL BIEF_ALLVEC(1, KANCY ,'KANCY ',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1, KANCX ,'KANCX ',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1, KANCY ,'KANCY ',IELM, 1 , 2 ,MESH)
 !
 !
 ! ARRAYS FOR RADIATION STRESSES
@@ -336,11 +357,12 @@
       CALL BIEF_ALLVEC(1,FX    ,'FX    ',IELM, 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,FY    ,'FY    ',IELM, 1 , 2 ,MESH)
 !
-! ARRAYS FOR MEAN PERIODS
+! ARRAYS FOR MEAN PERIODS AND PULSATIONS
 !
       CALL BIEF_ALLVEC(1,T01   ,'T01   ',IELM, 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,T02   ,'T02   ',IELM, 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,TM    ,'TM    ',IELM, 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,OMEGAM,'OMEGAM',IELM, 1 , 2 ,MESH)
 !
 !
 ! MASKS FOR BOUNDARY NODES
@@ -382,6 +404,11 @@
 !
       IF(ALEMUL) THEN
         CALL BIEF_ALLVEC(1,DALE,'DALE  ',NDALE,1,0,MESH)
+      ENDIF
+!    
+      IF(CHAINTWC) THEN
+        WRITE(6,*) 'ON PASSE ICI'
+        CALL BIEF_ALLVEC(1,PDALE,'PDALE ',NDALE*NPALE,1,0,MESH)
       ENDIF
 !
 ! ARRAYS AT THE USER'S DISPOSAL
@@ -426,9 +453,9 @@
       CALL ALLBLO(VARSOR,'VARSOR')
 ! 01
       IF (ALEMON .OR. ALEMUL) THEN
-         CALL ADDBLO(VARSOR,HALE)
+        CALL ADDBLO(VARSOR,HALE)
       ELSE
-         CALL ADDBLO(VARSOR,HHO)
+        CALL ADDBLO(VARSOR,HHO)
       ENDIF
 ! 02
       CALL ADDBLO(VARSOR,PHAS)
@@ -486,13 +513,16 @@
 ! CHECKS :
 !
       ISTOP=0
-      IF(ISTOP.EQ.1) STOP
+      IF(ISTOP.EQ.1) THEN
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 ! WRITES OUT :
 !
       IF(LISTIN) THEN
-         IF(LNG.EQ.1) WRITE(LU,22)
-         IF(LNG.EQ.2) WRITE(LU,23)
+        IF(LNG.EQ.1) WRITE(LU,22)
+        IF(LNG.EQ.2) WRITE(LU,23)
       ENDIF
 22    FORMAT(1X,///,21X,'****************************************',/,
      &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,

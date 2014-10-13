@@ -4,7 +4,8 @@
 !
      &(MASBED, MASBED0, MASDEP,WC,TA,EPAI,HDEP,CONC,FLUER,FLUDP,TRA02,
      & NELEM2,NPOIN2,NPOIN3,NPFMAX,NCOUCH,
-     & NPF,AT,TASSE,GIBSON,RHOS,VOLU2D)
+     & NPF,AT,TASSE,GIBSON,RHOS,VOLU2D, 
+     & CFDEP, EPAICO, EPAINCO, MIXTE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -45,6 +46,11 @@
 !+        V7P0
 !+   New developments for sediment, merged on 25/02/2014.
 !
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| CFDEP          |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
@@ -53,6 +59,8 @@
 !| DT             |-->| TIME STEP
 !| EPAI           |-->| THICKNESS OF SOLID BED LAYER
 !|                |   | (EPAI=DZ/(1+IVIDE), DZ TOTAL BED THICKNESS)
+!| EPAICO         |-->| THICKNESS OF COHESIVE SUB-LAYER
+!| EPAINCO        |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
 !| FLUER          |-->| EROSION FLUX AT EACH 2D POINT
 !| GIBSON         |-->| LOGICAL FOR GIBSON SETTLING MODEL
 !| HDEP           |---| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
@@ -60,6 +68,7 @@
 !| IVIDE          |-->| VOID INDEX OF MESH POINTS
 !| LT             |-->| CURRENT TIME STEP NUMBER
 !| MASSE1         |-->| MASS OF SUSPENDED SEDIMENT
+!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (MULTILAYER GIBSON SETTLING MODEL)
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
@@ -99,16 +108,18 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASBED,MASDEP
       DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3),VOLU2D(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: EPAI(NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: HDEP(NPOIN2),FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: FLUDP(NPOIN2),CONC(NCOUCH)
+! BUG FIX T      
+      DOUBLE PRECISION, INTENT(IN) :: FLUDP(NPOIN2),CONC(NPOIN2,NCOUCH)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN2)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: AT,RHOS
+      DOUBLE PRECISION, INTENT(IN)    :: AT,RHOS, CFDEP
       DOUBLE PRECISION, INTENT(IN)    :: MASBED0
 !
-      LOGICAL, INTENT(IN)             :: TASSE , GIBSON
+      LOGICAL, INTENT(IN)             :: TASSE , GIBSON, MIXTE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -168,7 +179,8 @@
 !=======================================================================
 !
       CALL MASSED(MASBED,EPAI,CONC,HDEP,TRA02,NPOIN2,NPFMAX,NCOUCH,
-     &            NPF,TASSE,GIBSON,RHOS,VOLU2D)
+     &            NPF,TASSE,GIBSON,RHOS,VOLU2D, CFDEP, EPAICO, EPAINCO,
+     &            MIXTE)
 !
 !=======================================================================
 ! PRINTOUT

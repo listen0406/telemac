@@ -9,7 +9,7 @@
      & T1,T2,T3,T4,T5,T6,T7,T10,TE1,TE2,TE3,KDIR,KDDL,KENT,DT,ENTET,
      & TETAT,AGGLOT,INFOGT,BILAN,OPTADV,
      & ISOUSI,LT,NIT,OPDTRA,OPTBAN,MSK,MASKEL,MASKPT,MBOR,
-     & S,MASSOU,OPTSOU,SLVTRA,FLBOR,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
+     & S,MASSOU,OPTSOU,SLVTRA,FLBOR,VOLU2D,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
      & FLULIM,YAFLULIM,DIRFLU,RAIN,PLUIE,TRAIN,
      & GIVEN_FLUX,FLUX_GIVEN,MAXADV)
 !
@@ -121,6 +121,17 @@
 !+   boundary segments.
 !+   OPTSUP changed into OPTADV for a more general use.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        16/05/2014
+!+        V7P0
+!+   Argument VOLU2D added for calling CVTRVF.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/09/2014
+!+        V7P0
+!+   Checking mass in case of implicit source terms SMI depends on the
+!+   advection scheme, a section was added for distributive schemes.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBOR,BFBOR    |-->| COEFFICIENTS OF NEUMANN CONDITION
 !|                |   | VISC*DF/DN = AFBOR*F + BFBOR
@@ -220,10 +231,11 @@
 !| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
 !| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
 !| UNSV2D         |-->| =1/V2DPAR
+!| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS (NOT ASSEMBLED IN PARALLEL)
 !| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS (ASSEMBLED IN PARALLEL)
 !| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
 !|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PERR POINT
+!|                |   | IF P1 : PER POINT
 !| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
 !| W              |-->| WORK ARRAY OF DIMENSION :
 !|                |   | NELMAX * (NOMBER OF POINTS IN AN ELEMENT)
@@ -235,6 +247,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVDFTR => CVDFTR
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
      &   ADV_PSI_NC,ADV_NSC_NC,ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
 !
@@ -262,7 +275,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TE1,TE2,TE3,W
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T10
       TYPE(BIEF_OBJ), INTENT(IN)    :: FSCEXP,DM1,ZCONV
-      TYPE(BIEF_OBJ), INTENT(IN)    :: S,V2DPAR,UNSV2D
+      TYPE(BIEF_OBJ), INTENT(IN)    :: S,V2DPAR,UNSV2D,VOLU2D
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR,LIMTRA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: VISC_S,VISC
       TYPE(BIEF_OBJ), INTENT(INOUT) :: AM1,AM2,MBOR
@@ -572,8 +585,8 @@
      &              OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
 !                                                       YAFLBOR
      &              LIMTRA%I,KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
-     &              V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,
-     &              OPTADV)
+     &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
+     &              RAIN,PLUIE,TRAIN,OPTADV)
 !       IF EXITS AT THIS POINT, THE DIRICHLET ARE NOT DONE, ALSO WORKS
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY
         IF(.NOT.DIFT) RETURN
@@ -854,15 +867,26 @@
 !-----------------------------------------------------------------------
 !
       IF(YASMI.AND.BILAN) THEN
-!       NOTE JMH: WE ASSUME HERE THAT AM2 HAS NOT BEEN DESTROYED IN
-!                 SOLVE (THIS WOULD BE THE CASE WITH SOME PRECONDITIONING
-!                 BUT IN THIS CASE AM2 COULD NOT BE USED BEFORE)
-        CALL MATVEC( 'X=AY    ',T2,AM2,F,C,MESH)
-        IF(NCSIZE.GT.1) THEN
-          CALL PARCOM(T2,2,MESH)
-          MASSOU = MASSOU - DT*P_DOTS(T2,HPROP,MESH)
-        ELSE
-          MASSOU = MASSOU - DT*DOTS(T2,HPROP)
+        IF(YASMI.AND..NOT.(FV_SCHEME.AND.CONV)) THEN
+!         NOTE JMH: WE ASSUME HERE THAT AM2 HAS NOT BEEN DESTROYED IN
+!                   SOLVE (THIS WOULD BE THE CASE WITH SOME PRECONDITIONING
+!                   BUT IN THIS CASE AM2 COULD NOT BE USED BEFORE)
+          CALL MATVEC( 'X=AY    ',T2,AM2,F,C,MESH)
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(T2,2,MESH)
+            MASSOU = MASSOU - DT*P_DOTS(T2,HPROP,MESH)
+          ELSE
+            MASSOU = MASSOU - DT*DOTS(T2,HPROP)
+          ENDIF
+        ELSEIF(YASMI.AND.(FV_SCHEME.AND.CONV)) THEN
+!         THIS IS CONSISTENT WITH WHAT IS DONE
+!         AT THE END OF CVTRVF_POS, FOR SCHEME 14.
+          C=0.D0
+          DO I=1,SMI%DIM1
+            C = C + DT*SMI%R(I)*F%R(I)*VOLU2D%R(I)
+          ENDDO
+          IF(NCSIZE.GT.1) C=P_DSUM(C)
+          MASSOU=MASSOU+C
         ENDIF
       ENDIF
 !
@@ -888,3 +912,4 @@
 !
       RETURN
       END
+

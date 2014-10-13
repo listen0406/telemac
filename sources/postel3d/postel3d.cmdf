@@ -28,16 +28,16 @@ files: bief_def.f
   bief_dim1_ext.f
   bief_allmat.f
   bief_ininds.f
-  ielbor.f
+  cpikle2.f
   corrxy.f
   readgeo3.f
   readgeo2.f
   cpikle3.f
+  bief_nbfel.f
+  ielbor.f
+  ov_2.f
   mxptel31.f
   mxptel.f
-  bief_nbfel.f
-  cpikle2.f
-  ov_2.f
   almesh.f
   allblo.f
   read_config.f
@@ -58,12 +58,12 @@ files: preval.f
   precar.f
   carlu.f
   influ.f
-  dico.f
   loglu.f
   classe.f
+  dico.f
   aidelu.f
-  prev.f
   realu.f
+  prev.f
   damoc.f
   damocle.f
 
@@ -71,9 +71,9 @@ files: preval.f
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_imax.F
+  interface_parallel.f
   p_init.F
   p_exit.F
-  interface_parallel.f
 
 [postel3d]
 path: <root>|sources|postel3d
@@ -95,4 +95,5 @@ files: declarations_postel3d.f
 path: <root>|sources|utils|special
 files: declarations_special.f
   plante.f
+  check_allocate.f
   extens.f

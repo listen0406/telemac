@@ -7,7 +7,10 @@
      & TRA02  , TRA03  , NPOIN2, NPOIN3 , NPFMAX , NCOUCH,
      & NPF    , LT     , DT    , DTC    , GRAV   , RHOS  ,
      & CFMAX  , TASSE  , ITASS , 
-     & ZF_S   , ESOMT  , VOLU2D, MASDEP , SETDEP , ZR)
+     & ZF_S   , ESOMT  , VOLU2D, MASDEP , SETDEP , ZR, 
+     & TS, FLUDPTC, FLUDPTNC, FLUERC, FLUERNC, MIXTE, 
+     & FLUDPC, FLUDPNC, PVSCO, PVSNCO, CFDEP,
+     & EPAICO, EPAINCO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -58,6 +61,11 @@
 !+   ZF=ZR+HDEP, not ZF=ZF+evolution, otherwise we find cases where
 !+   ZF<ZR, due to truncation errors.
 !
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CFDEP          |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
 !| CFMAX          |<->| CONCENTRATION OF CONSOLIDATED MUD (G/L)
@@ -68,6 +76,16 @@
 !| EPAI           |<->| THICKNESS OF SOLID FRACTION OF THE BED LAYER
 !|                |   | (EPAI=DZ/(1+IVIDE), DZ BED LAYER THICKNESS
 !| EPAI0          |<->| REFERENCE THICKNESS TP CREATE NEW ELEMENTS
+!| EPAICO         |<->| THICKNESS OF COHESIVE SUB-LAYER
+!| EPAINCO        |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
+!| FLUDPC         |<--| DEPOSITION FLUX FOR COHESIVE SEDIMENT IN 2D
+!| FLUDPNC        |<--| DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
+!| FLUDPT         |<--| IMPLICIT DEPOSITION FLUX
+!| FLUDPTC        |<--| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT 
+!| FLUDPTNC       |<--| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+!| FLUER          |<--| EROSION FLUX FOR POINTS IN 2D
+!| FLUERC         |<--| EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
+!| FLUERNC        |<--| EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
 !| SETDEP         |-->| CHOICE OF ADVECTION SCHEME FOR VERTICAL SETTLING
 !| GIBSON         |-->| LOGICAL FOR GIBSON SETTLING MODEL
 !| GRAV           |-->| GRAVITY ACCELERATION
@@ -76,6 +94,7 @@
 !|                |   | (GIBSON MODEL ONLY)
 !| LT             |-->| CURRENT TIME STEP NUMBER
 !| MASDEP         |<->| DEPOSITED MASS
+!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (GIBSON MULTILAYER SETTLING MODEL)
 !| NPF            |-->| NUMBER OF POINTS OF THE BOTTOM ON ONE VERTICAL
@@ -85,6 +104,7 @@
 !| NPOIN3         |-->| NUMBER OF POINTS  (3D MESH)
 !| PDEPOT         |<->| PROBABILITY OF DEPOSIT
 !| RHOS           |-->| SEDIMENT DENSITY
+!| SEDNCO         |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
 !| TA             |-->| ACTIVE TRACOR
 !| TASSE          |-->| MULTILAYER SETTLING MODEL LOGICAL
 !| TEMP           |<->| TIME COUNTER FOR CONSOLIDATION MODEL
@@ -106,6 +126,8 @@
 !
       IMPLICIT NONE
 !
+      INTEGER LNG,LU
+      COMMON/INFO/LNG,LU
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) ::  LT,NPOIN2,NPOIN3
@@ -117,22 +139,29 @@
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH),ZR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3),WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: TS(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPFMAX,6)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPFMAX),TRA03(NPFMAX)
       DOUBLE PRECISION, INTENT(IN)    :: FLUDPT(NPOIN2),FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUDPTC(NPOIN2),FLUERC(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUDPTNC(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUERNC(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUDP(NPOIN2),ZF_S(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPC(NPOIN2), FLUDPNC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: PVSCO(NPOIN2), PVSNCO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ESOMT(NPOIN2)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: DT,RHOS,GRAV,DTC
+      DOUBLE PRECISION, INTENT(IN)    :: DT,RHOS,GRAV,DTC, CFDEP
       DOUBLE PRECISION, INTENT(INOUT) :: CFMAX,MASDEP
 !
       INTEGER, INTENT(INOUT) ::  NPF(NPOIN2)
 !
-      LOGICAL, INTENT(IN) :: TASSE
+      LOGICAL, INTENT(IN) :: TASSE, MIXTE
       INTEGER, INTENT(IN) :: SETDEP
       INTEGER, INTENT(IN) :: ITASS
 !
@@ -141,6 +170,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION C, TOTMASS, QERODE, QS,DELTAF, FLUX, SEDBED
+      DOUBLE PRECISION MASTMP
+      DOUBLE PRECISION TOTMASSC, QERODEC, QSC,DELTAFC, FLUXC
+      DOUBLE PRECISION TOTMASSNC, QERODENC, QSNC, DELTAFNC, FLUXNC
       INTEGER IPOIN, IC
       INTRINSIC MOD
       DOUBLE PRECISION P_DSUM
@@ -159,7 +191,149 @@
 ! calculate the layers thicknesses and deposited thicknes:  HDEP = sum ( EPAI)
 !       
       FLUX=0.D0
+
+      IF(MIXTE) THEN
+
+        IF(SETDEP.NE.1) THEN
+          IF(OPTBAN.EQ.1) THEN
+            DO IPOIN=1,NPOIN2
+              IF(IPBOT%I(IPOIN).NE.NPLAN-1) THEN
+! Computes first the deposit flux of cohesive sediments
+                FLUDPC(IPOIN)=FLUDPTC(IPOIN)*
+     &          TA(IPBOT%I(IPOIN)*NPOIN2+IPOIN)
+                FLUDPC(IPOIN)=MAX(FLUDPC(IPOIN),0.D0)
+! Then computes the deposit flux of non-cohesive sediments
+                FLUDPNC(IPOIN)=FLUDPTNC(IPOIN)*
+     &          TS(IPBOT%I(IPOIN)*NPOIN2+IPOIN)
+                FLUDPNC(IPOIN)=MAX(FLUDPNC(IPOIN),0.D0)
+! The global deposition flux is the summ of both c & nc
+                FLUDP(IPOIN)=FLUDPC(IPOIN)+FLUDPNC(IPOIN)
+                FLUDP(IPOIN)=MAX(FLUDP(IPOIN),0.D0)
+              ELSE
+                FLUDPC(IPOIN)=0.D0
+                FLUDPNC(IPOIN)=0.D0
+                FLUDP(IPOIN)=0.D0
+              ENDIF  
+            ENDDO
+          ELSE
+            DO IPOIN=1,NPOIN2
+! Computes first the deposit flux of cohesive sediments
+              FLUDPC(IPOIN)=FLUDPTC(IPOIN)*TA(IPOIN)
+              FLUDPC(IPOIN)=MAX(FLUDPC(IPOIN),0.D0)
+! Then computes the deposit flux of non-cohesive sediments
+              FLUDPNC(IPOIN)=FLUDPTNC(IPOIN)*TS(IPOIN)
+              FLUDPNC(IPOIN)=MAX(FLUDPNC(IPOIN),0.D0)
+! The global deposition flux is the summ of both c & nc
+              FLUDP(IPOIN)=FLUDPC(IPOIN)+FLUDPNC(IPOIN)
+              FLUDP(IPOIN)=MAX(FLUDP(IPOIN),0.D0)
+            ENDDO     
+          ENDIF
+        ENDIF    
 !
+!     BED EVOLUTION
+!
+        DO IPOIN=1,NPOIN2
+
+      ! Computes QERODE for cohesive sediment
+
+          DELTAFC=FLUDPC(IPOIN)-FLUERC(IPOIN)
+          FLUXC=FLUXC+DELTAFC*VOLU2D%R(IPOIN)          
+          TOTMASSC=0.D0
+          QERODEC = FLUERC(IPOIN)*DT
+      
+      ! Computes QERODE for non-cohesive sediment
+          
+          DELTAFNC=FLUDPNC(IPOIN)-FLUERNC(IPOIN)
+          FLUXNC=FLUXNC+DELTAFNC*VOLU2D%R(IPOIN)          
+          TOTMASSNC=0.D0
+          QERODENC = FLUERNC(IPOIN)*DT
+        
+      ! Computes QERODE for all the sediments
+        
+          DELTAF=FLUDP(IPOIN)-FLUER(IPOIN)
+          FLUX=FLUX+DELTAF*VOLU2D%R(IPOIN)          
+          TOTMASS=0.D0
+          QERODE = FLUER(IPOIN)*DT
+!
+
+          QSC = CONC(IPOIN,1)*EPAICO(IPOIN)
+          QSNC = CFDEP*EPAINCO(IPOIN)
+          QS = QSC + QSNC
+!               
+          TOTMASSC = TOTMASSC + QSC
+          TOTMASSNC = TOTMASSNC + QSNC
+          TOTMASS = TOTMASS + QS
+        
+!         check if we have eroded enough entire layers
+
+          IF(TOTMASSC.LT.QERODEC) THEN
+            EPAICO(IPOIN) = 0.D0
+          ELSE
+!           we have got to the correct layer. 
+!           How much of it do we need to erode?
+            QSC = TOTMASSC - QERODEC
+!           calculate new thickness
+            EPAICO(IPOIN) = QSC/CONC(IPOIN,1)        
+          ENDIF
+
+          IF(TOTMASSNC.LT.QERODENC) THEN
+            EPAINCO(IPOIN) = 0.D0
+          ELSE
+!           we have got to the correct layer. 
+!           How much of it do we need to erode?
+            QSNC = TOTMASSNC - QERODENC
+!           calculate new thickness
+            EPAINCO(IPOIN) = QSNC/CFDEP        
+          ENDIF
+
+        !EPAI(IPOIN,1) = EPAICO(IPOIN) + EPAINCO(IPOIN)
+! 
+!       Then Deposition in Top layer
+!  
+        EPAICO(IPOIN)=EPAICO(IPOIN)+FLUDPC(IPOIN)*DT/CONC(IPOIN,1)  
+        EPAINCO(IPOIN)=EPAINCO(IPOIN)+FLUDPNC(IPOIN)*DT/CFDEP  
+        EPAI(IPOIN,1) = EPAICO(IPOIN) + EPAINCO(IPOIN) 
+!       
+!       update the pourcentage of classes
+        IF(EPAI(IPOIN, 1).GT.0.D0) THEN
+          PVSCO(IPOIN)=EPAICO(IPOIN)/EPAI(IPOIN,1)
+          PVSNCO(IPOIN)=1.D0-PVSCO(IPOIN)
+        ELSE
+          PVSCO(IPOIN)=0.D0
+          PVSNCO(IPOIN)=0.D0
+        ENDIF
+!
+!       COMPUTING THE NEW SEDIMENT BED THICKNESS
+!
+        SEDBED= 0.D0
+        SEDBED=SEDBED+EPAI(IPOIN,1)
+!        
+!       EVOLUTION OBTAINED FROM OLD AND NEW SEDIMENT HEIGHT
+!
+        ZF_S(IPOIN)=SEDBED-HDEP(IPOIN)
+!
+!       SEDIMENT HEIGHT UPDATED
+!
+        HDEP(IPOIN) = SEDBED
+!  
+      ENDDO
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+! 
+!     UPDATE THE CUMULATED BED EVOLUTION : ESOMT
+!     BOTTOM ELEVATION : ZF 
+!                 
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+        CALL OV( 'X=Y+Z   ',ESOMT,ESOMT,ZF_S,C,NPOIN2)
+        CALL OV( 'X=Y+Z   ' , ZF   ,   ZR, HDEP, C, NPOIN2)     
+      
+      
+!***********************************************************
+! cas non mixte
+!************************************************************      
+      ELSE
+      
 !     EXPLICIT SCHEME (SETDEP=1) FLUDP COMPUTED IN SET_DIF
 !
 !     OTHER SCHEMES : FLUDP BUILT HERE
@@ -253,6 +427,7 @@
 !     CALL OV( 'X=Y+Z   ' , ZF   ,   ZF, ZF_S, C, NPOIN2)
       CALL OV( 'X=Y+Z   ' , ZF   ,   ZR, HDEP, C, NPOIN2)
 !
+      ENDIF
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! TASSEMENT HERE
 ! ---> add the other models here
@@ -319,9 +494,14 @@
 !!+++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 ! COMPUTES HERE DEPOSITED MASS
 !
-!      TOTAL DEPOSITED MASS --> MASDEP
+!     TOTAL DEPOSITED MASS --> MASDEP
 !
-       MASDEP = MASDEP + FLUX*DT
+!###>TBE - fixed bug...add up the deposition flux for all partitions (MASDEP)
+!       MASDEP = MASDEP + FLUX*DT
+        MASTMP = FLUX*DT
+        IF(NCSIZE.GT.1) MASTMP=P_DSUM(MASTMP)
+        MASDEP = MASDEP + MASTMP
+!###<TBE 
 !
 !=======================================================================
 !

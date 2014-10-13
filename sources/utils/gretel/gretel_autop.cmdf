@@ -14,7 +14,6 @@ files: gretel_read_dataset.f
 
 [special]
 path: <root>|sources|utils|special
-files: declarations_special.f
+files: extens.f
   plante.f
   check_allocate.f
-  extens.f

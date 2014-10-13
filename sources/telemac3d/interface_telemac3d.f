@@ -1,30 +1,30 @@
-C
+!
       MODULE INTERFACE_TELEMAC3D
-C
-C~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF_DEF
-C
-C-----------------------------------------------------------------------
-C
-C     DEFINITION OF INTERFACES
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
+!     DEFINITION OF INTERFACES
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE ACTUZF(IVIDE,EPAI,ZF,NPOIN2,NPFMAX,NPF)
-       IMPLICIT NONE
-       INTEGER, INTENT(IN)             :: NPOIN2, NPFMAX
-       DOUBLE PRECISION, INTENT(IN)    :: IVIDE(NPFMAX,NPOIN2)
-       DOUBLE PRECISION, INTENT(IN)    :: EPAI(NPFMAX-1,NPOIN2)
-       DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN2)
-       INTEGER, INTENT(IN)             :: NPF(NPOIN2)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NPOIN2, NPFMAX
+      DOUBLE PRECISION, INTENT(IN)    :: IVIDE(NPFMAX,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: EPAI(NPFMAX-1,NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN2)
+      INTEGER, INTENT(IN)             :: NPF(NPOIN2)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE AIRWIK1
      &(LIHBOR,UBORF,VBORF,LIUBOF,LIVBOF,UBORL,VBORL,LIUBOL,LIVBOL,
@@ -60,9 +60,9 @@ C
       LOGICAL, INTENT(IN)             :: DELWAQ
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE AIRWIK2
      &(LIHBOR,UBORF,VBORF,WBORF,LIUBOF,LIVBOF,LIWBOF,UBORL,VBORL,WBORL,
@@ -92,9 +92,9 @@ C
       LOGICAL, INTENT(IN)             :: VELPROLAT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE AMR_PLAN
      &(ZVALS,OBJSOL,REFTYPE,NPOIN2,NPLAN,NSEG2,GLOSEG,DIMGLO,
@@ -119,9 +119,9 @@ C
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH2D,MESH3D     
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE AIRWIK3
      & (LIHBOR,U,V,XNEBOR,YNEBOR,NBOR,NPTFR,NPLAN,NPOIN2,KLOG)
@@ -132,9 +132,9 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE BIL3D(LT,IKLBORL,NPTFR,NETAG,NELEM)
       USE DECLARATIONS_TELEMAC3D, ONLY:NELEBX
@@ -143,9 +143,9 @@ C
       INTEGER, INTENT(IN) :: IKLBORL(NELEBX,4)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE BISSEL(IVIDE,TRA01,NPFMAX,IMAX,NDEB)
           IMPLICIT NONE
@@ -154,9 +154,19 @@ C
           DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPFMAX,6)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE TRID1D(X,AA,BB,CC,DD,GAM,IMAX)
+          IMPLICIT NONE
+          INTEGER, INTENT(IN) :: IMAX
+           DOUBLE PRECISION, INTENT(INOUT) :: X(IMAX),DD(IMAX),GAM(IMAX)
+           DOUBLE PRECISION, INTENT(INOUT) :: AA(IMAX),BB(IMAX),CC(IMAX)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE BORD3D(AAT,LT,IINFOGR,NPTFR2_DIM,NFRLIQ)
           IMPLICIT NONE
@@ -167,9 +177,9 @@ C
           INTEGER         , INTENT(IN)    :: NFRLIQ
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE BYPASS_CRUSHED_POINTS
      & (VOLU,SVOLU,VOLUN,SVOLUN,FLUX,TRA01,MESH2,MESH3,
@@ -186,9 +196,9 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(*)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CALCG(TRAV2,TRAV3,U,V,UETCAR,NPOIN2,NPLAN)
           IMPLICIT NONE
@@ -199,9 +209,9 @@ C
           DOUBLE PRECISION, INTENT(INOUT) :: TRAV3(NPOIN2*NPLAN)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CALCOT(ZZ,HH)
           USE DECLARATIONS_TELEMAC3D
@@ -210,9 +220,9 @@ C
           DOUBLE PRECISION, INTENT(INOUT) :: ZZ(NPOIN2,NPLAN)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CHECK
      &(IKLE2,NBOR,NELBOR,IKLBOR,NELEB,NELEBX,IKLE3,NELBO3,NULONE,
@@ -229,89 +239,103 @@ C
       LOGICAL, INTENT(IN) :: INFO
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CLSEDI
      &( ATABOF , BTABOF , ATABOS , BTABOS , TA     ,
      &  WC     , GRADZFX, GRADZFY, GRADZSX, GRADZSY,
      &  X      , Y      , Z      , HN     , DELTAR ,
-     &  TOB    , DENSI  , TRA03  ,   EPAI   , CFDEP,
-     &  CONC   , HDEP   , FLUER  , PDEPOT , LITABF ,
+     &  TOB    , DENSI  , TRA03  ,   EPAI   ,CFDEP,
+     &  CONC   , HDEP   , FLUER  , FLUDPT , LITABF ,
      &  LITABS , KLOG   , NPOIN3 , NPOIN2 , NPLAN  ,
-     &  NCOUCH  , ITURBV , DT     , RHO0   ,
-     &  RHOS   , TOCD   , MPART  , TOCE   , UETCAR ,
-     &  GRAV   , SEDCO  , DMOY   , CREF   , ZREF,CF,
-     &  AC     , KSPRATIO,ICR,ICQ,RUGOF,SETDEP,HMIN)
+     &  NCOUCH , ITURBV , DT     , RHO0   ,
+     &  RHOS   ,  TOCD   , MPART  , TOCE   , UETCAR ,
+     &  GRAV   , SEDCO  , DMOY   , CREF   ,ZREF, CF,
+     &  AC     , KSPRATIO,ICR,ICQ,RUGOF, SETDEP,HMIN,
+     &  WCS, EPAICO, EPAINCO, MIXTE, SEDNCO,
+     &  FLUDPTC, FLUDPTNC, FLUERC, FLUERNC,
+     &  NTRAC, ITRAC)
       USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER, INTENT(IN) :: NPOIN2, NPOIN3, KLOG 
-      INTEGER, INTENT(IN) :: NCOUCH, ITURBV, NPLAN, ICR,ICQ
+      INTEGER, INTENT(IN) :: NPOIN2,NPOIN3,KLOG,ICQ, ITRAC, NTRAC
+      INTEGER, INTENT(IN) :: NCOUCH,ITURBV,NPLAN,ICR
+!
       DOUBLE PRECISION, INTENT(INOUT) :: ATABOF(NPOIN2), BTABOF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ATABOS(NPOIN2), BTABOS(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN3), Y(NPOIN3), Z(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3),CFDEP
       DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3), DELTAR(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: WCS(NPOIN3)
+!
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TOB,CREF,ZREF,RUGOF
       TYPE(BIEF_OBJ), INTENT(IN)    :: DMOY,HN,CF
 !      
       DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH)
       DOUBLE PRECISION, INTENT(INOUT) :: DENSI(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA03(NPOIN2),UETCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2),FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: PDEPOT(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUERC(NPOIN2), FLUERNC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPT(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTNC(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: GRADZFX(NPOIN2),GRADZFY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: GRADZSX(NPOIN2),GRADZSY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: DT    , RHO0   , RHOS, HMIN
       DOUBLE PRECISION, INTENT(IN) :: TOCD   , GRAV
       DOUBLE PRECISION, INTENT(IN) :: MPART , TOCE(NPOIN2,NCOUCH)
       INTEGER, INTENT(INOUT) :: LITABF(NPOIN2), LITABS(NPOIN2)
-      LOGICAL, INTENT(IN)             ::  SEDCO
-      INTEGER, INTENT(IN)             ::SETDEP
-      DOUBLE PRECISION, INTENT(IN)    :: AC, KSPRATIO
+      LOGICAL, INTENT(IN)          :: SEDCO, MIXTE, SEDNCO
+      INTEGER, INTENT(IN)          :: SETDEP
+      DOUBLE PRECISION, INTENT(IN) :: AC, KSPRATIO
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE COEF
-     &     (IVIDE , EPAI , TRA01 ,
-     &      NPFMAX, IMAX , NDEB  ,
-     &      RHOS  , GRAV , DTC   , DSIG1    )
-         IMPLICIT NONE
-         INTEGER, INTENT(IN) ::  NPFMAX , IMAX,NDEB
-         DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPFMAX,6)
-         DOUBLE PRECISION, INTENT(IN) :: EPAI(NPFMAX-1), IVIDE(NPFMAX)
-         DOUBLE PRECISION, INTENT(IN) :: RHOS , GRAV ,DTC , DSIG1
+     &  (IVIDE , EPAI , TRA01 ,
+     &   NPFMAX, IMAX , NDEB  ,
+     &   RHOS  , GRAV , DTC   , DSIG1    )
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) ::  NPFMAX , IMAX,NDEB
+      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPFMAX,6)
+      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPFMAX-1), IVIDE(NPFMAX)
+      DOUBLE PRECISION, INTENT(IN) :: RHOS , GRAV ,DTC , DSIG1
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CONDIM
           IMPLICIT NONE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CONDIS
-     &(IVIDE, EPAI  , TREST , CONC , TEMP   , HDEP   ,
-     & ZR   , ZF    , X     , Y    , NPOIN2 , NPOIN3 ,
-     & NPF  ,  NCOUCH, TASSE, ITASS , RHOS, XKV, CFDEP,
-     & ESOMT, TOCE, SEDCO,CONC_LAYER, TOCE_LAYER, ES_LAYER)
+     &(IVIDE, EPAI  , TREST , CONC      , TEMP   , HDEP   ,
+     & ZR   , ZF    , X     , Y         , NPOIN2 , NPOIN3 ,
+     & NPF  , NCOUCH, TASSE , ITASS     , RHOS   , XKV, CFDEP, 
+     & ESOMT, TOCE  , SEDCO , CONC_LAYER, TOCE_LAYER, ES_LAYER,
+     & SEDNCO, MIXTE, EPAICO, EPAINCO, PVSCO, PVSNCO,
+     & PVSNCO0)
           USE BIEF_DEF
           IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,NCOUCH
-      DOUBLE PRECISION, INTENT(OUT)   :: IVIDE(NPOIN2,NCOUCH+1)
+      DOUBLE PRECISION, INTENT(OUT)   :: IVIDE(NPOIN2,NCOUCH+1), CFDEP
 !
-      DOUBLE PRECISION, INTENT(INOUT)   :: EPAI(NPOIN2,NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT)   :: CONC(NPOIN2,NCOUCH),CFDEP
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: PVSCO(NPOIN2), PVSNCO(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: CONC(NPOIN2,NCOUCH)
 !      
       DOUBLE PRECISION, INTENT(OUT)   :: TEMP(NCOUCH,NPOIN2)
 !      
@@ -328,14 +352,14 @@ C
       INTEGER, INTENT(OUT)            :: NPF(NPOIN2)
       TYPE(BIEF_OBJ), INTENT (INOUT)  :: ESOMT      
       LOGICAL, INTENT(IN)             :: TASSE
-      LOGICAL, INTENT(IN)             :: SEDCO
+      LOGICAL, INTENT(IN)             :: SEDCO, SEDNCO, MIXTE
       INTEGER, INTENT(IN)             :: ITASS
-      DOUBLE PRECISION, INTENT(IN)    :: RHOS
-       END SUBROUTINE
+      DOUBLE PRECISION, INTENT(IN)    :: RHOS,XKV, PVSNCO0
+        END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE T3D_CORFON
      &(SZF, ST1, ST2, ZF, T1, T2, X, Y, PRIVE, NPOIN2,
@@ -354,9 +378,9 @@ C
       TYPE (BIEF_OBJ),  INTENT(IN)    :: S
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CORRECTION_DEPTH_3D(W2D,W3D,GLOSEG,DIMGLO)
         USE DECLARATIONS_TELEMAC3D
@@ -366,9 +390,9 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3),W3D(NELEM3,6)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE COUPE
      & (F,FINT,SCURV,NPOIN,IKLE3,IFABOR,X,Y,Z,SURFAC,NELEM2,NPOIN3,
@@ -385,17 +409,17 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: X1,Y1,Z1,X2,Y2,Z2
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CSTKEP
       IMPLICIT NONE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE CVDF3D
      & (FD,FC,FN,VISCF,SIGMAF,S0F,YAS0F,S1F,YAS1F,
@@ -461,9 +485,9 @@ C
       INTEGER, INTENT(IN)             :: SETDEP
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DEBIMP3D
      &(Q,UBOR,VBOR,WBOR,U,V,H,NUMLIQ,IFRLIQ,
@@ -488,9 +512,9 @@ C
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: SVIDE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DEBIMP_3D
      &(Q,UBOR,VBOR,WBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
@@ -511,9 +535,9 @@ C
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: SVIDE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DESSED
      & (NPF,IVIDE,EPAI,HDEP,CONC,TEMP,ZR,NPOIN2,NPFMAX,NCOUCH,
@@ -533,9 +557,9 @@ C
       CHARACTER(LEN=3), INTENT(IN) :: BIRSED
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DIAG_MURD
      &(DIAG,XM,NELEM,NELMAX,NPOIN3,IKLE,IELM3,DIM1X)
@@ -546,9 +570,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: XM(DIM1X,NELMAX)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DIFF3D
      & (FD,FC,FN,VISCF,SIGMAF,S0F,YAS0F,S1F,YAS1F,
@@ -594,10 +618,10 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MATR2H
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
+!
+!-----------------------------------------------------------------------
       INTERFACE
-       SUBROUTINE DIFFV
+        SUBROUTINE DIFFV
      & (FD,FC,FN,VISCF,SIGMAF,S0F,YAS0F,S1F,YAS1F,
      &  FBORL,FBORF,FBORS,AFBORL,AFBORF,AFBORS,
      &  BFBORL,BFBORF,BFBORS,LIFBOF,LIFBOL,LIFBOS,
@@ -641,9 +665,9 @@ C-----------------------------------------------------------------------
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MATR2H
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DRIALG(FRV,FRT,RI,NPOIN3)
           IMPLICIT NONE
@@ -652,9 +676,9 @@ C
           DOUBLE PRECISION, INTENT(INOUT) :: RI(NPOIN3)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DRICV(FRI,FRT,RI,NPOIN3)
           IMPLICIT NONE
@@ -663,9 +687,9 @@ C
           DOUBLE PRECISION, INTENT(IN)    :: RI(NPOIN3)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DRIUTI(FRI,RI,ITYP,ITRAC,NPOIN3)
           IMPLICIT NONE
@@ -674,13 +698,13 @@ C
           DOUBLE PRECISION, INTENT(INOUT) :: RI(NPOIN3)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE DRSURR
      & (DELTAR, TA, BETAC,T0AC,RHO,RHO0,RHOS,DENLAW,SEDI,NTRAC,
-     &  IND_T,IND_S)
+     &  IND_T,IND_S,MIXTE)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)           :: NTRAC, DENLAW,IND_T,IND_S
@@ -689,50 +713,56 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT) :: DELTAR
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: RHO
-      LOGICAL, INTENT(IN)           :: SEDI
+      LOGICAL, INTENT(IN)           :: SEDI,MIXTE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE ERODC( CONC  , EPAI   , FLUER  , TOB    , DENSI  ,
      &                    MPART , DT     , NPOIN2 , NCOUCH, TOCE,
-     &                    HN, HMIN)
+     &                    HN, HMIN, 
+     & MIXTE, EPAICO)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: NPOIN2, NCOUCH
       DOUBLE PRECISION, INTENT(IN)    :: TOCE(NPOIN2,NCOUCH)
       DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2, NCOUCH),HN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUER(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2), DENSI(NPOIN2)
+      LOGICAL, INTENT(IN)             :: MIXTE
       DOUBLE PRECISION, INTENT(IN)    :: MPART, DT, HMIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE ERODNC
-     &(CFDEP  , WC     , HDEP     , FLUER , TOB   , DT    ,
+     &(CFDEP  , WCS     , HDEP     , FLUER , TOB   , DT    ,
      & NPOIN2 , NPOIN3 , KSPRATIO , AC    , RHOS  , RHO0  , HN ,
      & GRAV   , DMOY   , CREF     ,ZREF, CF,ICQ ,RUGOF,
-     &  Z, UETCAR,SETDEP)
+     &  Z, UETCAR,SETDEP, EPAINCO, MIXTE)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,ICQ,SETDEP
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2),FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAINCO(NPOIN2)
+ !     DOUBLE PRECISION, INTENT(IN)    :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: DT,CFDEP,GRAV,RHOS,RHO0
       DOUBLE PRECISION, INTENT(IN)    :: KSPRATIO,AC
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: DMOY,TOB,CF,HN
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: CREF,ZREF,RUGOF
+      DOUBLE PRECISION, INTENT(IN)    :: WCS(NPOIN3)
+      LOGICAL, INTENT(IN)             :: MIXTE
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3), UETCAR(NPOIN2)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE EXTMSK(MASKBR,MASK,NETAGE,NELEB)
       USE BIEF_DEF
@@ -742,9 +772,9 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT) :: MASKBR
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FINDKSCE(NPOIN2,NPLAN,Z,NSCE,ISCE,ZSCE,KSCE,INFO)
           IMPLICIT NONE
@@ -756,9 +786,9 @@ C
           LOGICAL, INTENT(IN) :: INFO
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FLOT3D
      &(XFLOT,YFLOT,ZFLOT,NFLOT,NFLOT_MAX,X,Y,Z,IKLE,NELEM,NELMAX,NPOIN,
@@ -781,20 +811,22 @@ C
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FLUSED
-     & (ATABOF , BTABOF , ATABOS , BTABOS ,
-     &  LITABF , LITABS , TA     , WC     ,
-     &  X      , Y      , Z      , HN     ,
-     &  GRADZFX, GRADZFY, GRADZSX, GRADZSY,
-     &  TOB    , PDEPOT , FLUER  , TOCD   ,
-     &  NPOIN3 , NPOIN2 , NPLAN  , KLOG   , HMIN,SEDCO, SETDEP)
+     &(ATABOF , BTABOF , ATABOS , BTABOS ,
+     & LITABF , LITABS , TA     , WC     ,
+     & X      , Y      , Z      , HN     ,
+     & GRADZFX, GRADZFY, GRADZSX, GRADZSY,
+     & TOB    , FLUDPT , FLUER  , TOCD   ,
+     & NPOIN3 , NPOIN2 , NPLAN  , KLOG   , 
+     & HMIN, SEDCO, SETDEP, SEDNCO, WCS  ,
+     & MIXTE, FLUDPTC, FLUDPTNC)
       IMPLICIT NONE
-      INTEGER, INTENT(IN) :: NPOIN3, NPOIN2, NPLAN, KLOG
-      LOGICAL, INTENT(IN) :: SEDCO
+      INTEGER, INTENT(IN) :: NPOIN3, NPOIN2, NPLAN, KLOG,SETDEP
+      LOGICAL, INTENT(IN) :: SEDCO, SEDNCO, MIXTE
       INTEGER, INTENT(IN) :: LITABF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ATABOF(NPOIN2), BTABOF(NPOIN2)
       INTEGER, INTENT(INOUT) :: LITABS(NPOIN2)
@@ -804,16 +836,20 @@ C
       DOUBLE PRECISION, INTENT(IN) ::  WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: GRADZFX(NPOIN2), GRADZFY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: GRADZSX(NPOIN2), GRADZSY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN2), HMIN
+      DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TOB(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: PDEPOT(NPOIN2), FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPT(NPOIN2), FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTNC(NPOIN2)
+!
       DOUBLE PRECISION, INTENT(IN) :: TOCD
-      INTEGER, INTENT(IN)          :: SETDEP
+      DOUBLE PRECISION, INTENT(IN) :: WCS(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: HMIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FLUPRI(VEC,XMUL,U,V,W,X,Y,Z,IKLE,
      &                    NELEM,NELMAX,NELEM2D,NPOIN2,NPOIN3,T1,T2,T3)
@@ -827,12 +863,12 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: T2(NELEM2D)
       DOUBLE PRECISION, INTENT(INOUT) :: T3(NELEM2D)
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*)
-C
+!
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FLUVER_2
      &(FLUVER2,UP,VP,WP,GRADZF,VOLU2D,DSSUDT,NPLAN,NPOIN2)
@@ -843,9 +879,9 @@ C
       TYPE(BIEF_OBJ), INTENT(IN)    :: UP,VP,WP,GRADZF,VOLU2D,DSSUDT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FLUX3D
      &(FLUINT,FLUEXT,FLUEXTPAR,UCONV,VCONV,TRA01,TRA02,TRA03,
@@ -872,9 +908,9 @@ C
       LOGICAL, INTENT(IN)             :: MSK,SIGMAG,RAIN,YACVVF,BYPASS
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FONVAS
      &(IVIDE  , EPAI   , CONC  , TREST  , TEMP   , HDEP  ,
@@ -882,7 +918,10 @@ C
      & TRA02  , TRA03  , NPOIN2, NPOIN3 , NPFMAX , NCOUCH,
      & NPF    , LT     , DT    , DTC    , GRAV   , RHOS  ,
      & CFMAX  , TASSE  , ITASS , 
-     & ZF_S   , ESOMT  , VOLU2D, MASDEP , SETDEP , ZR)
+     & ZF_S   , ESOMT  , VOLU2D, MASDEP , SETDEP , ZR,
+     & TS, FLUDPTC, FLUDPTNC, FLUERC, FLUERNC, MIXTE, 
+     & FLUDPC, FLUDPNC, PVSCO, PVSNCO, CFDEP,
+     & EPAICO, EPAINCO)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN) ::  LT,NPOIN2,NPOIN3
@@ -892,26 +931,33 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: TEMP(NCOUCH,NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH),ZR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3),WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: TS(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPFMAX,6)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPFMAX),TRA03(NPFMAX)
       DOUBLE PRECISION, INTENT(IN)    :: FLUDPT(NPOIN2),FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUDPTC(NPOIN2),FLUERC(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUDPTNC(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUERNC(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUDP(NPOIN2),ZF_S(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPC(NPOIN2), FLUDPNC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: PVSCO(NPOIN2), PVSNCO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ESOMT(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DT,RHOS,GRAV,DTC
+      DOUBLE PRECISION, INTENT(IN)    :: DT,RHOS,GRAV,DTC, CFDEP
       DOUBLE PRECISION, INTENT(INOUT) :: CFMAX,MASDEP
       INTEGER, INTENT(INOUT) ::  NPF(NPOIN2)
-      LOGICAL, INTENT(IN) :: TASSE
+      LOGICAL, INTENT(IN) :: TASSE, MIXTE
       INTEGER, INTENT(IN) :: SETDEP
       INTEGER, INTENT(IN) :: ITASS
       TYPE(BIEF_OBJ), INTENT(IN) :: VOLU2D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE FSGRAD
      &(GRADZS,ZFLATS,Z,ZF,IELM2H,MESH2D,MSK,MASKEL,UNSV2D,T2_01,
@@ -924,12 +970,12 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT)        :: GRADZS,ZFLATS,T2_01
       TYPE(BIEF_OBJ), INTENT(IN)           :: ZF,UNSV2D,S,MASKEL
       TYPE(BIEF_MESH), INTENT(INOUT)       :: MESH2D
-C
+!
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE GESTDP( IVIDE  , EPAI   , HDEP    ,
      &                     NPOIN2 , NPFMAX , NPF     ,
@@ -944,9 +990,9 @@ C
           INTEGER, INTENT(INOUT) :: NPF(NPOIN2)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE GRAD2D
      &(DFDX,DFDY,FU,NPLAN,S,UNSV2D,FU2,FU3,FU4,IELM2,MESH2D,MSK,MASKEL)
@@ -963,9 +1009,9 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FU2,FU3,FU4
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE IFAB3D
      &(IFABOR,LIUBOF,LIUBOL,LIUBOS,KP1BOR,NELBOR,NULONE,
@@ -982,9 +1028,9 @@ C
       INTEGER, INTENT(IN)          :: KLOG
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE IFAB3DT
      &(IFABOR,IFABOR2D,LIUBOF,LIUBOL,LIUBOS,KP1BOR,NELBOR,NULONE,
@@ -1002,9 +1048,9 @@ C
       INTEGER, INTENT(IN)          :: KP1BOR(NPTFR), NELBOR(NPTFR)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE IMPSED
      &(IVIDE , EPAI  , CONC  , TEMP  , HDEP  , PDEPOT,
@@ -1031,9 +1077,9 @@ C
           LOGICAL, INTENT(IN) :: TASSE , GIBSON
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE KEPCL3
      & (KBORF,EBORF,LIKBOF,LIEBOF,LIUBOF,
@@ -1068,9 +1114,9 @@ C
       DOUBLE PRECISION, INTENT(IN) :: KMIN, KMAX, EMIN, EMAX, FICT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE KEPICL
      & (LIKBOF,LIEBOF,LIUBOF,LIKBOL,LIEBOL,LIUBOL,LIKBOS,LIEBOS,LIUBOS,
@@ -1086,9 +1132,9 @@ C
           INTEGER, INTENT(INOUT) :: LIEBOL(NPTFR,NPLAN)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE KEPINI
      &(AK,EP,U,V,Z,ZF,NPOIN2,NPLAN,DNUVIH,DNUVIV,KARMAN,CMU,KMIN,EMIN)
@@ -1104,9 +1150,9 @@ C
       DOUBLE PRECISION, INTENT(IN)   :: KMIN, EMIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE KOMCL3
      & (KBORF,EBORF,LIKBOF,LIEBOF,LIUBOF,
@@ -1144,9 +1190,9 @@ C
       DOUBLE PRECISION, INTENT(IN) :: KMIN, KMAX, EMIN, EMAX
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR)
           IMPLICIT NONE
@@ -1156,9 +1202,9 @@ C
           INTEGER, INTENT(IN) :: NCAR
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE LICHEK(LIMPRP,NPTFR,IKLBOR,NELEB2,NELEBX2)
       IMPLICIT NONE
@@ -1168,9 +1214,9 @@ C
       INTEGER, INTENT(INOUT) :: IKLBOR(NELEBX2,2),LIMPRP(NELEBX2,6)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE LONGMB
      &(LM,Z,HN,NPOIN3,NPOIN2,NPLAN,U,V,X,Y,P1,P2,P3,NTRAC,TA,KARMAN,ZF)
@@ -1185,9 +1231,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3),ZF(NPOIN2)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE LONGML
      & (LM2,Z,HN,NPOIN3,NPOIN2,NPLAN,MIXING,KARMAN,ZF)
@@ -1198,9 +1244,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MAKE_ZCONV
      &(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,TETAZCOMP,TETAH,NELEM2,OPTBAN,
@@ -1215,9 +1261,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MASK3D
      &(IFABOR3D,MASKEL,MASKPT,MASKBR,
@@ -1241,9 +1287,9 @@ C
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: MASKPT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MASS3D(INFO,LT)
           IMPLICIT NONE
@@ -1251,29 +1297,33 @@ C
           INTEGER, INTENT(IN) :: LT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MASSED
-     &(MASSE,EPAI,CONC,HDEP,TRA02,NPOIN2,  
-     & NPFMAX,NCOUCH,NPF,TASSE,GIBSON,RHOS,VOLU2D)
+     &(MASBED,EPAI,CONC,HDEP,TRA02,NPOIN2,  
+     & NPFMAX,NCOUCH,NPF,TASSE,GIBSON,RHOS,VOLU2D,
+     & CFDEP, EPAICO, EPAINCO, MIXTE)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: NPFMAX,NPOIN2,NCOUCH
+      DOUBLE PRECISION, INTENT(IN)    :: CFDEP
       INTEGER, INTENT(IN)             :: NPF(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: MASSE
-      DOUBLE PRECISION, INTENT(IN)    :: EPAI(NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASBED
+      DOUBLE PRECISION, INTENT(IN)    :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: VOLU2D(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: HDEP(NPOIN2),CONC(NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: HDEP(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RHOS
-      LOGICAL, INTENT(IN)             :: TASSE,GIBSON
+      LOGICAL, INTENT(IN)             :: TASSE, GIBSON, MIXTE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MESH_PROP
      &(HPROP ,HN,H,PROLIN,HAULIN,TETA,NSOUSI,ZPROP,
@@ -1292,9 +1342,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH3D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MITCL2
      & (H,LIHBOR,NBOR,HBOR,AT,NPOIN2,NPTFR,KENT,KSORT,KADH,KLOG,KDEB)
@@ -1305,9 +1355,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR),AT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MITTIT(IETAPE,AT,LT)
           IMPLICIT NONE
@@ -1315,11 +1365,11 @@ C
           DOUBLE PRECISION, INTENT(IN) :: AT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
-         SUBROUTINE MUDSTRESS3D
+        SUBROUTINE MUDSTRESS3D
      &(NGEO,FFORMAT,LAYTOCE,NCOUCH,MESH,LISTIN)
       USE BIEF
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH      
@@ -1330,9 +1380,9 @@ C
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MURD3D
      &(FC,FN,VOLU,VOLUN,VOLU2,SVOLU2,DB,XB,DIM1XB,
@@ -1367,9 +1417,9 @@ C
       LOGICAL, INTENT(IN)             :: MSK,INFOR,CALFLU,RAIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE MURD3D_POS
      &(FC,FN,VOLU,SVOLU,VOLUN,SVOLUN,VOLU2,SVOLU2,RMASS,
@@ -1405,9 +1455,9 @@ C
       LOGICAL, INTENT(IN)             :: MSK,INFOR,CALFLU,RAIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE NOMVAR_2D_IN_3D(TEXTE,TEXTPR,MNEMO,NTRAC,NAMETRAC)
           IMPLICIT NONE
@@ -1417,9 +1467,9 @@ C
           INTEGER, INTENT(IN) :: NTRAC
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE NOMVAR_TELEMAC3D(TEXT3,TEXTP3,MNEMO,NTRAC,NAMETRAC,
      &                              ADR_TRAC)
@@ -1430,9 +1480,9 @@ C
           CHARACTER(LEN=8), INTENT(INOUT)  :: MNEMO(100)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE NUMLIQ_3D
      &(NUMLIQ,NUMLIQ_ELM,NPLAN,NPTFR2,IKLBOR,NELEB,NELEBX)
@@ -1444,9 +1494,9 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT) :: NUMLIQ_ELM       
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE NUWAVE_P0
      &(NUWAVE,DM1,Z,DZ,IKLE,NPOIN2,NPLAN,NELEM,NELMAX,NELEM2,XMUL,IELM3,
@@ -1461,9 +1511,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELEM2)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE PHSTAT
      &   (PH, DELTAR, Z, TRA01, TRA02, RHO0, GRAV,
@@ -1478,9 +1528,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: RHO0, GRAV
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE PLANE_BOTTOM(IPBOT,Z,NPOIN2,NPLAN,SIGMAG,OPTBAN)
       IMPLICIT NONE
@@ -1490,9 +1540,9 @@ C
       LOGICAL, INTENT(IN)          :: SIGMAG
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE PREADV(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
       USE BIEF_DEF
@@ -1502,9 +1552,9 @@ C
       INTEGER, INTENT(IN) :: ISOUSI,LT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE PREDIV(PD,UP,VP,WP,INFO,BC,OPT,DIRSUR,DIRBOT,DIRLAT)
           USE BIEF_DEF
@@ -1516,9 +1566,9 @@ C
           LOGICAL, INTENT(IN)             :: DIRSUR,DIRBOT,DIRLAT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE PREPARE_ADVECTION(FN,S0F,FBORL,LIFBOL,FLUXF,
      &  SCHCF,CALFLU,MESH3D,MASKEL,NPTFR3,VOLUNPAR,FLUEXT,FLUEXTPAR,
@@ -1536,18 +1586,18 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE PRERES_TELEMAC3D(LT)
           IMPLICIT NONE
           INTEGER, INTENT(IN) :: LT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION Q3( I , AT , INFOGR )
           IMPLICIT NONE
@@ -1556,9 +1606,9 @@ C
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE RHS_PRESSURE
      &(DIVU,UP,VP,WP,IELM3,DM1,ZCONV,SVIDE,MESH3D,MSK,MASKEL,FLUEXT,
@@ -1574,9 +1624,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH3D   
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SCOPE
      & (U,V,W,HN,ZF,X,Y,Z,TRA01,TRA02,TRA03,SURFAC,IKLE3,IFABOR,NELEM3,
@@ -1596,36 +1646,38 @@ C
       DOUBLE PRECISION, INTENT(IN) :: DT,AT
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SED3D
-     &(MASBED,MASBED0,MASDEP, WC,TA,EPAI,HDEP,CONC,FLUER,PDEPOT,TRA02,
+     &(MASBED, MASBED0, MASDEP,WC,TA,EPAI,HDEP,CONC,FLUER,FLUDP,TRA02,
      & NELEM2,NPOIN2,NPOIN3,NPFMAX,NCOUCH,
-     & NPF,AT,TASSE,GIBSON,RHOS,VOLU2D)
+     & NPF,AT,TASSE,GIBSON,RHOS,VOLU2D, 
+     & CFDEP, EPAICO, EPAINCO, MIXTE)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: NPFMAX,NCOUCH,NELEM2,NPOIN2,NPOIN3
       INTEGER, INTENT(IN) :: NPF(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: MASBED, MASDEP
-      DOUBLE PRECISION, INTENT(IN) :: MASBED0
+      DOUBLE PRECISION, INTENT(INOUT) :: MASBED,MASDEP
       DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3),VOLU2D(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: EPAI(NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: HDEP(NPOIN2),FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: PDEPOT(NPOIN2),CONC(NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) :: FLUDP(NPOIN2),CONC(NPOIN2,NCOUCH)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,RHOS
-      LOGICAL, INTENT(IN)             :: TASSE , GIBSON
+      DOUBLE PRECISION, INTENT(IN)    :: AT,RHOS, CFDEP
+      DOUBLE PRECISION, INTENT(IN)    :: MASBED0
+      LOGICAL, INTENT(IN)             :: TASSE , GIBSON, MIXTE
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SET_DIF
-     &(FC,VOLU2D,MESH3D,NPOIN2,NPOIN3,DT,FLUX,NPLAN,
+     &(FC,VOLU2D,Z,NPOIN2,NPOIN3,DT,FLUX,NPLAN,
      & WCC,FLUDPT,FLUDP,FLUER,IPBOT,VISCTA)
 !
       USE BIEF_DEF
@@ -1637,19 +1689,17 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN3)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX
-      DOUBLE PRECISION, INTENT(IN)    :: DT
+      DOUBLE PRECISION, INTENT(IN)    :: DT,Z(NPOIN3)
 !
       TYPE(BIEF_OBJ), INTENT(IN)      :: WCC,FLUDPT,VOLU2D
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUDP, FLUER
       TYPE(BIEF_OBJ), INTENT(IN)      :: VISCTA
 !
-      TYPE(BIEF_MESH), INTENT(IN)     :: MESH3D
-!
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SET_FALL
      &(FC,FN,WCC,MESH2D,MESH3D,DT,VOLU,IPBOT,NPOIN2,NPOIN3,NPLAN,T1)
@@ -1663,9 +1713,9 @@ C
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D,MESH2D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SFLO3D
      &(XFLOT,YFLOT,ZFLOT,IKLFLO,TRAFLO,DEBFLO,FINFLO,NFLOT,NITFLO,
@@ -1685,9 +1735,9 @@ C
       LOGICAL, INTENT(IN) :: LISTIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION SL3( I , AT , N , INFOGR )
           IMPLICIT NONE
@@ -1696,9 +1746,9 @@ C
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SMAGO3D
      &(U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
@@ -1715,9 +1765,9 @@ C
       TYPE (BIEF_MESH)               :: MESH3
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SMAGO(U,V,T1,T2,T3,T4,NUSMAG,MESH3,IELM3,MSK,MASKEL)
           USE BIEF_DEF
@@ -1731,9 +1781,9 @@ C
           TYPE (BIEF_MESH), INTENT(INOUT):: MESH3
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SOUKEP
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,RI,
@@ -1756,9 +1806,9 @@ C
       TYPE (BIEF_MESH), INTENT(INOUT) :: MESH3D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SOUKOM(CV1,CV2,S1K,S1E,U,V,W,DELTAR,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
@@ -1784,9 +1834,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SOULSBYFLOC3D
      &(WCHU, FC, MESH3, NPOIN2, NPOIN3, NPLAN, HN, HMIN, UETCAR)
@@ -1800,9 +1850,9 @@ C
       DOUBLE PRECISION, INTENT(IN)  :: HMIN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SOURCE
      & (S0U,S0V,S0W,S1U,S1V,S1W,
@@ -1827,31 +1877,48 @@ C
       DOUBLE PRECISION, INTENT(IN)  :: VSCE(NSCE)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!###>TBE - new SUISED method reads from 2D file
+!      INTERFACE
+!        SUBROUTINE SUISED
+!     &(IVIDE,EPAI,HDEP,CONC,TEMP,FLUER,PDEPOT,ZR,ZF,NPF,
+!     & NPOIN2,NPOIN3,NPFMAX,NCOUCH,TASSE,GIBSON,NSUIS,BISUIS)
+!      IMPLICIT NONE
+!      INTEGER, INTENT(IN)             :: NPOIN2, NPOIN3, NPFMAX, NCOUCH
+!      DOUBLE PRECISION, INTENT(INOUT) :: IVIDE(NPFMAX*NPOIN2)
+!      DOUBLE PRECISION, INTENT(INOUT) :: EPAI((NPFMAX-1)*NPOIN2)
+!      DOUBLE PRECISION, INTENT(INOUT) :: CONC(NCOUCH)
+!      DOUBLE PRECISION, INTENT(INOUT) :: TEMP(NCOUCH*NPOIN2)
+!      DOUBLE PRECISION, INTENT(INOUT) :: ZR(NPOIN2), ZF(NPOIN2)
+!      DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2)
+!      DOUBLE PRECISION, INTENT(INOUT) :: FLUER(NPOIN2), PDEPOT(NPOIN2)
+!      INTEGER, INTENT(INOUT)          :: NPF(NPOIN2)
+!      INTEGER, INTENT(IN)             :: NSUIS
+!      CHARACTER(LEN=3), INTENT(IN)    :: BISUIS
+!      LOGICAL, INTENT(IN)             :: TASSE, GIBSON
+!        END SUBROUTINE
+!      END INTERFACE
+!
       INTERFACE
         SUBROUTINE SUISED
-     &(IVIDE,EPAI,HDEP,CONC,TEMP,FLUER,PDEPOT,ZR,ZF,NPF,
-     & NPOIN2,NPOIN3,NPFMAX,NCOUCH,TASSE,GIBSON,NSUIS,BISUIS)
+     &(EPAI,HDEP,CONC,ZR,ZF,T2,NPOIN2,NCOUCH,ITASS,NSUIS,FFORMAT,PRIVE)
+      USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER, INTENT(IN)             :: NPOIN2, NPOIN3, NPFMAX, NCOUCH
-      DOUBLE PRECISION, INTENT(INOUT) :: IVIDE(NPFMAX*NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: EPAI((NPFMAX-1)*NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: CONC(NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: TEMP(NCOUCH*NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZR(NPOIN2), ZF(NPOIN2)
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T2, PRIVE
+      INTEGER, INTENT(IN)             :: NPOIN2,NCOUCH
+      INTEGER, INTENT(IN)             :: ITASS, NSUIS
+      DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: CONC(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(OUT)   :: ZR(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUER(NPOIN2), PDEPOT(NPOIN2)
-      INTEGER, INTENT(INOUT)          :: NPF(NPOIN2)
-      INTEGER, INTENT(IN)             :: NSUIS
-      CHARACTER(LEN=3), INTENT(IN)    :: BISUIS
-      LOGICAL, INTENT(IN)             :: TASSE, GIBSON
+      CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT 
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE SUMVER(FINT,F,NPOIN2,NPLAN,NPTFR)
           IMPLICIT NONE
@@ -1860,9 +1927,9 @@ C
           DOUBLE PRECISION, INTENT(IN)    :: F(NPTFR,NPLAN)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TASSEC
      &( CONC   , EPAI , TREST , TEMP , DTC , NPOIN2 , NCOUCH )
@@ -1874,9 +1941,9 @@ C
       DOUBLE PRECISION, INTENT(IN)    :: DTC
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TASSEM
      & ( IVIDE , EPAI , NPOIN2, NPFMAX, NPF  ,
@@ -1892,9 +1959,9 @@ C
           DOUBLE PRECISION, INTENT(IN)    :: RHOS,GRAV,DTC,CFMAX
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TBORD
      & (AUBORL,LIUBOL,
@@ -1921,9 +1988,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TFOND
      &(AUBOR,CF,U2D,V2D,U3D,V3D,W3D,KARMAN,LISRUG,PROPNU,Z,NPOIN,KFROT,
@@ -1939,18 +2006,18 @@ C
       LOGICAL, INTENT(IN) :: NONHYD
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE THOMPS_BC(OPTION)
         IMPLICIT NONE
         INTEGER, INTENT(IN) :: OPTION
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TRANSF_ZCHAR(TRANSF,ZCHAR,ZSTAR,TRANSF_PLANE,NPLAN)
       USE BIEF_DEF
@@ -1960,9 +2027,9 @@ C
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZSTAR
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION TR3( I , ITRAC , N , AT , INFOGR )
           IMPLICIT NONE
@@ -1971,9 +2038,9 @@ C
           LOGICAL, INTENT(IN)          :: INFOGR
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION TRA_PROF_Z
      &                          (I,IPOIN2,AT,LT,IPLAN,INFOGR,IOPT,ITRAC)
@@ -1984,9 +2051,9 @@ C
         LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TRIDW2
      &(WSCONV,VOLU,VOLUN,SEM2D,FLUINT,FLUEXT,SOURCES,NSCE,NETAGE,NPOIN2,
@@ -2001,9 +2068,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH2D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TRIDW3
      &(WSCONV,FLUVER,SUMFLU,ERROR,PRESSURE,COR_INT,COR_VER,LT,
@@ -2030,9 +2097,9 @@ C
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH2D,MESH3D 
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE TRISOU
      & (CV1, CV2, SCV1, SCV2, UN3, VN3, TA, X, Y, Z, ZS,
@@ -2075,7 +2142,7 @@ C
       TYPE (BIEF_OBJ), INTENT(INOUT)  :: SVIDE
       TYPE (BIEF_OBJ), INTENT(INOUT)  :: TRAV2, FU2
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: SVOLU,SMU,SMV
-C                                 * = NSCE
+!                                 * = NSCE
       INTEGER, INTENT(IN) :: ISCE(*),KSCE(*)
       DOUBLE PRECISION, INTENT(IN) :: QSCE(*),USCE(*),VSCE(*)
       DOUBLE PRECISION, INTENT(IN) :: GRAV, DT, AT, FCOR
@@ -2084,9 +2151,9 @@ C                                 * = NSCE
       TYPE(BIEF_FILE), INTENT(IN) :: T3D_FILES(*)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION T3D_DEBSCE( TIME , I , DISCE )
           IMPLICIT NONE
@@ -2094,9 +2161,9 @@ C
           INTEGER         , INTENT(IN) :: I
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION T3D_TRSCE( TIME , I , ITRAC )
           IMPLICIT NONE
@@ -2104,29 +2171,31 @@ C
           INTEGER         , INTENT(IN) :: I,ITRAC
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE T3D_STRESS
-     & (SEM3D,OP,T2,T3,BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
-     &  MESH3D,IELM3,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL)
-      USE BIEF_DEF
+     &(SEM3D,OP,T2,T3,BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
+     & MESH3D,IELM3,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,SIGMAG,
+     & OPTBAN,NPLAN)
+      USE BIEF
       IMPLICIT NONE
       TYPE(BIEF_OBJ), INTENT(IN)      :: BFBORL,BFBORF,BFBORS
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKBR,MASKEL,SV
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T3,T2
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D,MESH3D
-      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3
-      INTEGER, INTENT(IN)             :: IELM2H,IELM2V,IELM3
+      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,OPTBAN
+      INTEGER, INTENT(IN)             :: IELM2H,IELM2V,IELM3,NPLAN
+      INTEGER, INTENT(IN)             :: IPBOT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D
-      LOGICAL, INTENT(IN)             :: MSK
+      LOGICAL, INTENT(IN)             :: MSK,SIGMAG
       CHARACTER(LEN=8), INTENT(IN)    :: OP
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE UPWIND(M,WCC,DELTA,MESH2D,MESH3D,NPLAN)
         USE BIEF_DEF
@@ -2138,9 +2207,9 @@ C
         INTEGER, INTENT(IN)            :: NPLAN
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE UPWINDEBE
      &    (D,X,IKLE,NELMAX,NELEM3,NELEM2,SURFAC,NPLAN,WCC,DELTA)
@@ -2152,9 +2221,9 @@ C
           DOUBLE PRECISION, INTENT(INOUT) :: D(*),X(NELMAX,30)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE UPWINDSEG
      &  (D,X,IKLE,NELMAX,NELEM3,NELEM2,SURFAC,NPLAN,WCC,NSEG2D,DELTA)
@@ -2166,9 +2235,9 @@ C
         DOUBLE PRECISION, INTENT(INOUT) :: D(*),X(*)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE UTIMP(LT,AT,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
           IMPLICIT NONE
@@ -2176,9 +2245,9 @@ C
           INTEGER, INTENT(IN) :: LT,GRADEBL,GRAPRDL,LISDEBL,LISPRDL
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION VEL_PROF_Z
      &( I , IPOIN2 , AT , LT , IPLAN , INFOGR , IOPT )
@@ -2188,9 +2257,9 @@ C
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VELRES
      &(U,V,W,DP,PX,PY,PZ,MSK,MASKEL,MESH3D,S,IELM3,NPLAN,OPTBAN,
@@ -2208,9 +2277,9 @@ C
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: MASKEL
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VERMOY
      & (FINT1,FINT2,F1,F2,NFONC,Z,TRA01,TRA02,TRA03,
@@ -2226,9 +2295,9 @@ C
       DOUBLE PRECISION, INTENT(INOUT) :: TRA03(NPOIN2,NPLAN)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VISCKE
      & (VISCVI,VISCTA,AK,EP,NTRAC,CMU,
@@ -2243,9 +2312,9 @@ C
           TYPE(BIEF_OBJ), INTENT(IN)   :: AK,EP
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VISCKO
      & (VISCVI, VISCTA, ROTAT, AK, EP, NTRAC, CMU,
@@ -2260,9 +2329,9 @@ C
           TYPE(BIEF_OBJ), INTENT(IN)   :: ROTAT, AK, EP
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VISCLIP
      & (VISCVI,VISCTA,H,NPLAN,NPOIN3,NPOIN2,NTRAC,HLIM)
@@ -2275,9 +2344,9 @@ C
           TYPE (BIEF_OBJ), INTENT(IN)    :: H
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VISCLM
      & (VISCVI,VISCTA,RI,U,V,DELTAR,X,Y,Z,HN,TRAV1,TRAV2,TRAV3,
@@ -2305,9 +2374,9 @@ C
       TYPE (BIEF_MESH)               :: MESH3D
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VISCOS
      &(VISCVI,VISCTA,DNUTAV,DNUTAH,DNUVIV,DNUVIH,
@@ -2321,9 +2390,9 @@ C
           DOUBLE PRECISION, INTENT(IN)   :: DNUTAH, DNUTAV
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VISSMA
      & (VISCVI,VISCTA,DNUTAH,DNUVIH,DNUVIV,DNUTAV,
@@ -2345,9 +2414,9 @@ C
       DOUBLE PRECISION, INTENT(IN)   :: DNUVIH,DNUTAH,DNUVIV,DNUTAV
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         DOUBLE PRECISION FUNCTION VIT3( I , AT , N , INFOGR )
           IMPLICIT NONE
@@ -2356,9 +2425,9 @@ C
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE VITCHU
      &  (WCHU,WCHU0,TURBWC,U,V,W,H,RUGOF,LISRUF,TURBA,TURBB,
@@ -2377,18 +2446,18 @@ C
       DOUBLE PRECISION, INTENT(IN)  :: WCHU0,TURBA,TURBB,HMIN,CGEL,CINI
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE WAVE_EQUATION(LT,ISOUSI)
           IMPLICIT NONE
           INTEGER, INTENT(IN) :: LT,ISOUSI
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE WCHIND
      &(WC, C, CINI, CGEL, NPOIN3, HIND_TYPE)
@@ -2399,9 +2468,9 @@ C
       INTEGER, INTENT(IN)           :: HIND_TYPE, NPOIN3
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE WCTURB
      &(WC, WCHU0, U, V, W, HN, RUGOF, LISRUF, TRAV1, TRAV2, TRAV3,
@@ -2417,9 +2486,9 @@ C
       TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,HN,RUGOF,UETCAR,U,V,W
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE WSTARW(WW,WSS,WUP,WDOWN,SOMMEW)
           USE BIEF_DEF
@@ -2429,9 +2498,9 @@ C
           DOUBLE PRECISION,INTENT(INOUT) :: WUP(*),WDOWN(*),SOMMEW(*)
         END SUBROUTINE
       END INTERFACE
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       INTERFACE
         SUBROUTINE WSTAR(WS,HWSTAR,Z,NPOIN2,NPLAN)
           USE BIEF_DEF
@@ -2442,7 +2511,7 @@ C
           INTEGER,           INTENT(IN   ) :: NPOIN2,NPLAN
         END SUBROUTINE
       END INTERFACE
-C
-C=======================================================================
-C
+!
+!=======================================================================
+!
       END MODULE INTERFACE_TELEMAC3D

@@ -18,14 +18,15 @@ files: declarations_artemis.f
   dismoy.f
   borh.f
   calcmn.f
+  caltetap.f
   calcqb.f
-  calcfw.f
   phbor.f
   fcte1.f
   fcte2.f
   pentco.f
-  cntpre.f
+  calcfw.f
   solvelambda.f
+  cntpre.f
   caldir.f
   calcue.f
   fwspec.f
@@ -43,17 +44,22 @@ files: declarations_artemis.f
   perale.f
   artemis.f
   homere_artemis.f
-  caltetap.f
-
+  relaxmu.f
+  calcmu.f
+  calueb2.f
+  lecwac1.f
+  stwc.f
+  twcale.f
+  
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
   allblo.f
+  bief_nbmpts.f
   ov.f
   bief_nbpts.f
-  bief_nbmpts.f
   bief_allvec.f
   bief_nbpel.f
   bief_dim2_ext.f
@@ -69,16 +75,16 @@ files: bief_def.f
   lit.f
   readgeo1.f
   bief_ininds.f
-  ielbor.f
+  cpikle2.f
   corrxy.f
   readgeo3.f
   readgeo2.f
   cpikle3.f
+  bief_nbfel.f
+  ielbor.f
+  ov_2.f
   mxptel31.f
   mxptel.f
-  bief_nbfel.f
-  cpikle2.f
-  ov_2.f
   almesh.f
   read_submit.f
   sortie.f
@@ -166,6 +172,7 @@ files: bief_def.f
   mt03cc.f
   mt12ab.f
   mt01aa.f
+  mt12aa.f
   mt99bb.f
   mt04pp.f
   mt08bb.f
@@ -180,7 +187,7 @@ files: bief_def.f
   mt06oo.f
   mt06pp.f
   mt06aa.f
-  mt02pp.f
+  mt04bb.f
   mt05pp.f
   mt04tt.f
   mt12bb.f
@@ -194,7 +201,7 @@ files: bief_def.f
   mt05aa.f
   mt11aa.f
   mt11ab.f
-  mt11ac.f
+  mt02pp.f
   mt03aa.f
   mt02bb.f
   mt01bb.f
@@ -202,7 +209,7 @@ files: bief_def.f
   mt06ff.f
   mt12ac.f
   mt99aa.f
-  mt12aa.f
+  mt11ac.f
   mt04cc.f
   mt08ab.f
   mt08pp.f
@@ -214,7 +221,7 @@ files: bief_def.f
   mt13ab.f
   mt13aa.f
   mt06bb.f
-  mt04bb.f
+  mt15pp.f
   mt06ft.f
   mt03bb.f
   mt07bb.f
@@ -228,6 +235,8 @@ files: bief_def.f
   vc04tt.f
   vc01tt0.f
   vc01aa.f
+  paracoi8.f
+  parcom2i8.f
   vc13aa.f
   vc08pp.f
   vc04pp.f
@@ -252,7 +261,9 @@ files: bief_def.f
   vc10oo.f
   vc01ft2.f
   vc13bb.f
+  assve1i8.f
   vc05ff.f
+  integer_to_double.f
   vc00ff.f
   vc11tt0.f
   vc13tt.f
@@ -271,6 +282,9 @@ files: bief_def.f
   vc01pp.f
   vc05oo.f
   vc14aa.f
+  mini.f
+  maxi.f
+  double_to_integer.f
   vc03aa.f
   vc15aa.f
   vectos.f
@@ -395,7 +409,6 @@ files: bief_def.f
   eleb3d.f
   elebd31.f
   eleb3dt.f
-  paragl.f
   comp_seg.f
   corlat.f
   ptel11.f
@@ -432,13 +445,6 @@ files: bief_def.f
   bief_open_files.f
   time_in_seconds.f
   bief_close_files.f
-  double_to_integer.f
-  integer_to_double.f
-  assve1i8.f
-  parcom2i8.f
-  paracoi8.f
-  mini.f
-  maxi.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -451,12 +457,12 @@ files: majus.f
   precar.f
   carlu.f
   influ.f
-  dico.f
   loglu.f
   classe.f
+  dico.f
   aidelu.f
-  prev.f
   realu.f
+  prev.f
   damoc.f
   damocle.f
 
@@ -464,25 +470,25 @@ files: majus.f
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_imax.F
+  interface_parallel.f
   p_init.F
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
-  p_imin.F
-  p_dsum.F
-  p_dmax.F
-  p_ireadi.F
-  p_iwriti.F
   p_ireadi8.F
   p_iwriti8.F
   p_dmin.F
+  p_dmax.F
+  p_imin.F
+  p_dsum.F
+  p_ireadi.F
+  p_iwriti.F
   p_exit.F
-  interface_parallel.f
 
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.f
   plante.f
   check_allocate.f
-  extens.f
   gracestop.f
+  extens.f

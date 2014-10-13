@@ -1,6 +1,8 @@
 !                    **************
-                     PROGRAM PARTEL
+                     SUBROUTINE PARTEL 
 !                    **************
+     & (NAMEINP, NAMECLI, NPARTS, PMETHOD, WITH_SECTIONS, NAMESEC,
+     &  WITH_ZONES, NAMEZFI)
 !
 !
 !***********************************************************************
@@ -68,19 +70,25 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_PARTEL
       USE BIEF, ONLY : NBMAXNSHARE, NCSIZE, NPTIR, CHAIN_TYPE
       IMPLICIT NONE
 !
-!     MAXIMUM NUMBER OF HALO, IN THE PARALLEL VERSION THE NUMBER OF HALO WILL BE DIRECTLY COMPUTED
-      INTEGER, PARAMETER :: NBMAXHALO=100000
+      INTEGER LNG,LU
+      COMMON /INFO/ LNG,LU
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMEINP
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMECLI
+      INTEGER, INTENT(IN) :: NPARTS
+      INTEGER, INTENT(IN) :: PMETHOD
+      LOGICAL, INTENT(INOUT) :: WITH_SECTIONS
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMESEC
+      LOGICAL, INTENT(INOUT) :: WITH_ZONES
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMEZFI
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      INTEGER, PARAMETER :: MAXNPROC = 100000 ! MAX PARTITION NUMBER [00000..99999]
-      INTEGER, PARAMETER :: MAXLENSOFT = 144 ! SOFT MAX FILE NAME LENGTH
-      INTEGER, PARAMETER :: MAXLENHARD = 250 ! HARD MAX FILE NAME LENGTH
-      INTEGER, PARAMETER :: MAXADDCH = 10 ! MAX ADDED SUFFIX LENGTH
-      INTEGER, PARAMETER :: MAXVAR = 100  ! MAX NUMBER OF VARIABLES
 !
-      INTEGER PMETHOD
       INTEGER NVAR, NPLAN, NPTFR, NPTFRMAX
       INTEGER NELEM, NPOIN, NDP, NELEM2, NPOIN2, NDUM
       INTEGER IB(10)
@@ -116,14 +124,13 @@
 !
       CHARACTER(LEN=80)  :: TITLE
       CHARACTER(LEN=32)  :: VARI, VARIABLE(MAXVAR)
-      CHARACTER(LEN=MAXLENHARD)  :: NAMEINP, NAMECLI, NAMEOUT, NAMECLM
+      CHARACTER(LEN=MAXLENHARD)  :: NAMEOUT, NAMECLM
       CHARACTER(LEN=12)  :: FMT4
 !
       INTEGER MAX_NELEM_P
       INTEGER  MAX_NPOIN_P,MAX_N_NEIGH
       INTEGER I, J, K, L , M, N, ERR, ISO, IDUM
       INTEGER ISEG, II, ILOOP
-      INTEGER I_LEN, I_S, I_SP, I_LENCLI, I_LENINP
       INTEGER JJ
 !
       REAL XSEG, YSEG
@@ -132,7 +139,6 @@
 ! METISOLOGY
 !
       INTEGER, ALLOCATABLE :: EPART(:), NPART(:)
-      INTEGER NPARTS
 !
 ! FOR CALLING FRONT2
 !
@@ -155,8 +161,6 @@
       REAL TMP
       DOUBLE PRECISION TMP_D
 !
-      INTEGER LNG,LU,LI
-      COMMON /INFO/ LNG,LU
 !
 ! TIME MEASURING 
 !
@@ -200,284 +204,28 @@
       INTEGER :: PT, I1,I2,I3, ARR,DEP, ILPREC,ILBEST,ELBEST,IGBEST
       DOUBLE PRECISION :: XA, YA, DISTB, DISTE, DMINB, DMINE
       DOUBLE PRECISION :: DIST1, DIST2, DIST3, DIST
-      CHARACTER(LEN=MAXLENHARD) :: NAMESEC
-      LOGICAL :: WITH_SECTIONS=.FALSE., DONE_SECTIONS=.FALSE.
 !
 ! #### FOR ZONES 
 !
-      LOGICAL :: WITH_ZONES=.FALSE., DONE_ZONES=.FALSE.
       INTEGER, ALLOCATABLE :: FRICTION(:)
-      CHARACTER(LEN=MAXLENHARD) :: NAMEZFI
       INTEGER :: NZFI,I_GLOB,VAL_ZFI
 !
 !     CD: FLAG FOR SERAFIN FORMAT (.TRUE. IF DOUBLE PRECISION)
 !
       LOGICAL SERAFIND
 !     PARTEL EXTENS
-      CHARACTER(len=11) :: EXTENS
+      CHARACTER(LEN=11) :: EXTENS
       EXTERNAL EXTENS
 !
 !----------------------------------------------------------------------
 !
       NDP_2D=3
 !
+!
       CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
       TIMECOUNT = .TRUE.
       IF (PARSEC==0) TIMECOUNT = .FALSE.  ! COUNT_RATE == 0 : NO CLOCK
       IF (TIMECOUNT) TDEB = TEMPS
-!
-      LNG=2 ! JE NE PARLE FRANCAIS, JE SUIS BARBARIEN
-      LU=6  ! FORTRAN STANDARD OUPUT CHANNEL
-      LI=5  ! FORTRAN STANDARD INPUT CHANNEL
-!
-!     ALLOCATE(NULLTABLE(0))       
-!
-!----------------------------------------------------------------------
-! INTRODUCE YOURSELF
-!
-      WRITE(LU,*) ' '
-      WRITE(LU,*) '+-------------------------------------------------+'
-      WRITE(LU,*) '  PARTEL: TELEMAC SELAFIN METISOLOGIC PARTITIONER'
-      WRITE(LU,*) '                                                   '
-      WRITE(LU,*) '  REBEKKA KOPMANN & JACEK A. JANKOWSKI (BAW)'
-      WRITE(LU,*) '                 JEAN-MICHEL HERVOUET (LNHE)'
-      WRITE(LU,*) '                 CHRISTOPHE DENIS     (SINETICS) '
-      WRITE(LU,*) '                 YOANN AUDOUIN        (LNHE) '
-      WRITE(LU,*) '  PARTEL (C) COPYRIGHT 2000-2002 '
-      WRITE(LU,*) '  BUNDESANSTALT FUER WASSERBAU, KARLSRUHE'
-      WRITE(LU,*) ' '
-      WRITE(LU,*) '  METIS 5.0.2 (C) COPYRIGHT 2012 '
-      WRITE(LU,*) '  REGENTS OF THE UNIVERSITY OF MINNESOTA '
-      WRITE(LU,*) ' '
-      WRITE(LU,*) '  BIEF 6.2 (C) COPYRIGHT 2012 EDF'
-      WRITE(LU,*) '+-------------------------------------------------+'
-      WRITE(LU,*) ' '
-      WRITE(LU,*) ' '
-      WRITE(LU,*) '  MAXIMUM NUMBER OF PARTITIONS: ',MAXNPROC
-      WRITE(LU,*) ' '
-      WRITE(LU,*) '+--------------------------------------------------+'
-      WRITE(LU,*) ' '
-!
-!----------------------------------------------------------------------
-! NAMES OF THE INPUT FILES:
-!
-      INQUIRE(FILE='PARTEL.PAR',EXIST=FOUND)
-      IF( FOUND ) OPEN(UNIT=72,FILE='PARTEL.PAR')
-
-      IF (FOUND) REWIND(72)
-      DO 
-        IF( FOUND ) THEN                  
-           READ(72,*) NAMEINP             
-        ELSE                              
-           WRITE(LU, ADVANCE='NO', FMT=
-     &         '(/,'' SELAFIN INPUT NAME <INPUT_NAME>: '')')
-           READ(LI,'(A)') NAMEINP
-        ENDIF                            
-        IF (NAMEINP.EQ.' ') THEN
-          WRITE (LU,'('' NO FILENAME'')') 
-        ELSE
-          IF (NAMEINP(1:3)=='ES3') THEN
-!----------------------------------------------------------------------
-! NAMES OF THE INPUT FILE TO EVENTUALLY GUIDE TO PARES3D
-! IF PARALLEL COMPUTATION WITH ESTEL3D
-! PARTEL ADAPTED TO ESTEL3D CODE
-            CALL PARES3D(NAMEINP,LI,FOUND)
-            GOTO 299
-          ELSE
-! CONTINUE WITH TELEMAC CODES
-            WRITE(LU,*) 'INPUT: ',NAMEINP
-            EXIT 
-          ENDIF
-        END IF  
-      END DO
-
-      INQUIRE (FILE=NAMEINP,EXIST=IS)
-      IF (.NOT.IS) THEN 
-        WRITE (LU,'('' FILE DOES NOT EXIST: '',A30)') NAMEINP
-        CALL PLANTE(1)
-        STOP
-      END IF  
-!
-      DO
-        IF( FOUND ) THEN                      
-           READ(72,*) NAMECLI                 
-        ELSE                                  
-           WRITE(LU, ADVANCE='NO', FMT=
-     &           '(/,'' BOUNDARY CONDITIONS FILE NAME : '')')
-           READ(LI,'(A)') NAMECLI
-        ENDIF                                
-        IF (NAMECLI.EQ.' ') THEN
-          WRITE (LU,'('' NO FILENAME'')') 
-        ELSE
-          WRITE(LU,*) 'INPUT: ',NAMECLI
-          EXIT
-        END IF
-      END DO
-!  
-      INQUIRE (FILE=NAMECLI,EXIST=IS)
-      IF (.NOT.IS) THEN 
-        WRITE (LU,'('' FILE DOES NOT EXIST: '',A30)') NAMECLI
-        CALL PLANTE(1)
-        STOP
-      END IF  
-!
-      DO 
-        IF( FOUND ) THEN                     
-           READ(72,*) NPARTS                 
-        ELSE                                 
-           WRITE(LU, ADVANCE='NO',FMT=
-     &    '(/,'' NUMBER OF PARTITIONS <NPARTS> [2 -'',I6,'']: '')') 
-     &        MAXNPROC
-           READ(LI,*) NPARTS
-        ENDIF                               
-        IF ( (NPARTS > MAXNPROC) .OR. (NPARTS < 2) ) THEN
-          WRITE(LU,
-     &    '('' NUMBER OF PARTITIONS MUST BE IN [2 -'',I6,'']'')') 
-     &      MAXNPROC
-        ELSE
-          WRITE(LU,'('' INPUT: '',I4)') NPARTS
-          EXIT
-        END IF 
-      END DO
-!
-      WRITE(LU,FMT='(/,'' PARTITIONING OPTIONS: '')')
-
-      DO 
-        IF( FOUND ) THEN                     
-           READ(72,*) PMETHOD                
-        ELSE                                 
-           WRITE(LU, ADVANCE='NO',FMT=
-     &    '(/,'' PARTITIONING METHOD <PMETHOD> 
-     &    [1 (metis) OR 2 (scotch)]: '')') 
-           READ(LI,*) PMETHOD
-        ENDIF                                 
-        IF ( (PMETHOD > 2) .OR. (PMETHOD < 1) ) THEN
-          WRITE(LU,
-     &    '('' PARTITIONING METHOD MUST BE 1 OR 2'')') 
-        ELSE
-          WRITE(LU,'('' INPUT: '',I3)') PMETHOD
-          EXIT
-        END IF 
-      END DO
-!
-! #### THE SECTIONS FILE NAME 
-!
-      DO
-        IF( FOUND ) THEN                      
-           READ(72,*) I                       
-        ELSE                                  
-           WRITE(LU, ADVANCE='NO',FMT=
-     &    '(/,'' WITH SECTIONS? [1:YES 0:NO]: '')') 
-           READ(LI,*) I
-        ENDIF                                
-        IF ( I<0 .OR. I>1 ) THEN
-          WRITE(LU,'('' PLEASE ANSWER 1:YES OR 0:NO '')') 
-        ELSE
-          WRITE(LU,'('' INPUT: '',I4)') I
-          EXIT
-        END IF 
-      END DO
-      IF (I==1) WITH_SECTIONS=.TRUE.
-!
-      IF (WITH_SECTIONS) THEN 
-        DO
-          WRITE(LU, ADVANCE='NO', FMT=
-     &      '(/,'' CONTROL SECTIONS FILE NAME (OR RETURN) : '')')
-          IF(FOUND) THEN
-            READ(72,'(A)') NAMESEC
-          ELSE
-            READ(LI,'(A)') NAMESEC
-          ENDIF
-          IF (NAMESEC.EQ.' ') THEN
-            WRITE (LU,'('' NO FILENAME '')') 
-          ELSE
-            WRITE(LU,*) 'INPUT: ',NAMESEC
-            EXIT
-          ENDIF
-        ENDDO
-!  
-        INQUIRE (FILE=NAMESEC,EXIST=IS)
-        IF (.NOT.IS) THEN
-          WRITE (LU,'('' FILE DOES NOT EXIST: '',A30)') NAMESEC
-          CALL PLANTE(1)
-          STOP
-        ENDIF  
-      ENDIF
-      ! Not recalculating section if already done in previous run of partel
-      INQUIRE(FILE=TRIM(NAMESEC)//EXTENS(NPARTS,0),EXIST=DONE_SECTIONS)
-      WITH_SECTIONS = WITH_SECTIONS .AND. (.NOT. DONE_SECTIONS)
-!
-! #### THE ZONES FILE NAME 
-!
-      DO
-        IF( FOUND ) THEN                      
-           READ(72,*) I                       
-        ELSE                                  
-           WRITE(LU, ADVANCE='NO',FMT=
-     &    '(/,'' WITH ZONES? [1:YES 0:NO]: '')') 
-           READ(LI,*) I
-        ENDIF                                
-        IF ( I<0 .OR. I>1 ) THEN
-          WRITE(LU,'('' PLEASE ANSWER 1:YES OR 0:NO '')') 
-        ELSE
-          WRITE(LU,'('' INPUT: '',I4)') I
-          EXIT
-        END IF 
-      END DO
-      IF (I==1) WITH_ZONES=.TRUE.
-!
-      IF (WITH_ZONES) THEN 
-        DO
-          WRITE(LU, ADVANCE='NO', FMT=
-     &      '(/,'' FRICTION ZONES FILE NAME (OR RETURN) : '')')
-          IF(FOUND) THEN
-            READ(72,'(A)') NAMEZFI
-          ELSE
-            READ(LI,'(A)') NAMEZFI
-          ENDIF
-          IF (NAMEZFI.EQ.' ') THEN
-            WRITE (LU,'('' NO FILENAME '')') 
-          ELSE
-            WRITE(LU,*) 'INPUT: ',NAMEZFI
-            EXIT
-          ENDIF
-        ENDDO
-!  
-        INQUIRE (FILE=NAMEZFI,EXIST=IS)
-        IF (.NOT.IS) THEN
-          WRITE (LU,'('' FILE DOES NOT EXIST: '',A30)') NAMEZFI
-          CALL PLANTE(1)
-          STOP
-        ENDIF  
-      ENDIF
-      ! Not recalculating zone if already done in previous run of partel
-      INQUIRE(FILE=TRIM(NAMEZFI)//EXTENS(NPARTS-1,0),EXIST=DONE_ZONES)
-      WITH_ZONES = WITH_ZONES .AND. (.NOT. DONE_ZONES)
-!
-      IF( FOUND ) CLOSE(72)
-!
-!
-! FIND THE INPUT FILE CORE NAME LENGTH
-!
-      I_S  = LEN(NAMEINP)
-      I_SP = I_S + 1
-      DO I=1,I_S
-        IF (NAMEINP(I_SP-I:I_SP-I) .NE. ' ') EXIT
-      ENDDO
-      I_LEN=I_SP - I
-      I_LENINP = I_LEN
-!
-      IF (I_LENINP > MAXLENSOFT) THEN
-        WRITE(LU,*) ' '
-        WRITE(LU,*) 'ATTENTION:'
-        WRITE(LU,*) 'THE NAME OF THE INPUT FILE:'
-        WRITE(LU,*) NAMEINP
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS' 
-        WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
-        WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
-        CALL PLANTE(1)
-        STOP
-      ENDIF
 !
       OPEN(NINP,FILE=NAMEINP,STATUS='OLD',FORM='UNFORMATTED')
       REWIND NINP
@@ -708,28 +456,6 @@
       ALLOCATE (CHECK(NPTFRMAX),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'CHECK')
 !
-! CORE NAME LENGTH
-!
-      I_S  = LEN(NAMECLI)
-      I_SP = I_S + 1
-      DO I=1,I_S
-         IF (NAMECLI(I_SP-I:I_SP-I) .NE. ' ') EXIT
-      ENDDO
-      I_LEN=I_SP - I
-      I_LENCLI = I_LEN
-!
-      IF (I_LENINP > MAXLENSOFT) THEN
-        WRITE(LU,*) ' '
-        WRITE(LU,*) 'ATTENTION:'
-        WRITE(LU,*) 'THE NAME OF THE BOUNDARY CONDITIONS FILE:'
-        WRITE(LU,*) NAMECLI
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS' 
-        WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
-        WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-!
       OPEN(NCLI,FILE=NAMECLI,STATUS='OLD',FORM='FORMATTED')
       REWIND NCLI
 !
@@ -826,19 +552,19 @@
 !                        NELEBX,NELEB (EQUAL NPTFR HERE)
 !
       IF (NAMEINP(1:3)== 'ART') THEN
-         OPEN(UNIT=89,FILE='FRONT_GLOB.DAT')
-         WRITE(89,*) NPOIN_TOT
-         WRITE(89,*) NPTFR
-         DO K=1,NPTFR
-            WRITE(89,*) NBOR(K)
-         END DO 
-         DO K=1,NPTFR
-            WRITE(89,*) KP1BOR(K,1)
-         END DO
-         DO K=1,NPTFR
-            WRITE(89,*) KP1BOR(K,2)
-         END DO 
-         CLOSE(89)
+        OPEN(UNIT=89,FILE='FRONT_GLOB.DAT')
+        WRITE(89,*) NPOIN_TOT
+        WRITE(89,*) NPTFR
+        DO K=1,NPTFR
+          WRITE(89,*) NBOR(K)
+        END DO 
+        DO K=1,NPTFR
+          WRITE(89,*) KP1BOR(K,1)
+        END DO
+        DO K=1,NPTFR
+          WRITE(89,*) KP1BOR(K,2)
+        END DO 
+        CLOSE(89)
       END IF
       NFRLIQ = 0
       NFRSOL = 0
@@ -847,8 +573,8 @@
       DEBLIQ(:) = 0
       FINLIQ(:) = 0
       DO I=1,NPOIN2
-        X_D(I) = dble(F(I,1))
-        Y_D(I) = dble(F(I,2))
+        X_D(I) = DBLE(F(I,1))
+        Y_D(I) = DBLE(F(I,2))
       ENDDO
       CALL FRONT2 
      &       (NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
@@ -961,8 +687,8 @@
       CALL CHECK_ALLOCATE(ERR, 'TAB_TMP')
       
       ALLOCATE(IFAPAR(NPARTS,7,NBMAXHALO),STAT=ERR)
-         CALL CHECK_ALLOCATE(ERR, 'IFAPAR')
-         IFAPAR(:,:,:)=0
+        CALL CHECK_ALLOCATE(ERR, 'IFAPAR')
+        IFAPAR(:,:,:)=0
 !
 !======================================================================
 ! STEP 4 : COMPUTE THE NUMBER OF FINITE ELEMENTS AND POINTS
@@ -976,23 +702,23 @@
 !   
 !     LOOP OVER THE FINITE ELEMENT OF THE MESH 
 !     TO COMPUTE THE NUMBER OF FINITE ELEMENTS CONTAINING EACH POINT NOEUD
-         IF (NAMEINP(1:3) == 'ART') THEN     
-            DO EF=1,NELEM2
-               DO K=1,NDP_2D
-                  NOEUD=IKLES((EF-1)*3+K)
-                  IF (IRAND(NOEUD) .NE. 0) THEN
-                     EPART(EF)=1
-                  END IF
-               END DO 
-            END DO
-         END IF
+        IF (NAMEINP(1:3) == 'ART') THEN     
+          DO EF=1,NELEM2
+            DO K=1,NDP_2D
+              NOEUD=IKLES((EF-1)*3+K)
+              IF (IRAND(NOEUD) .NE. 0) THEN
+                EPART(EF)=1
+              END IF
+            END DO 
+          END DO
+        END IF
          
-         NBRE_EF(:)=0
+        NBRE_EF(:)=0
       DO EF=1,NELEM2
-         DO K=1,NDP_2D
-            NOEUD=IKLES((EF-1)*3+K)
-            NBRE_EF(NOEUD)=NBRE_EF(NOEUD)+1
-         END DO
+        DO K=1,NDP_2D
+          NOEUD=IKLES((EF-1)*3+K)
+          NBRE_EF(NOEUD)=NBRE_EF(NOEUD)+1
+        END DO
       END DO 
       DO I=1,NPARTS    
 !
@@ -1000,20 +726,20 @@
 !     THE NUMBER OF THE FINITE ELEMENT AND POINTS BELONGING 
 !     TO SUBMESH I
 !   
-         NELEM_P(I)=0
-         NPOIN_P(I)=0
-         DO EF=1,NELEM2
-            IF(EPART(EF).EQ.I) THEN
-               NELEM_P(I)=NELEM_P(I)+1
-               DO K=1,NDP_2D
-                  NOEUD=IKLES((EF-1)*3+K)
-                  IF (KNOGL(NOEUD,I) .EQ. 0) THEN
-                     NPOIN_P(I)=NPOIN_P(I)+1
-                     KNOGL(NOEUD,I)=NPOIN_P(I)
-                  END IF
-               END DO 
-            END IF
-         END DO
+        NELEM_P(I)=0
+        NPOIN_P(I)=0
+        DO EF=1,NELEM2
+          IF(EPART(EF).EQ.I) THEN
+            NELEM_P(I)=NELEM_P(I)+1
+            DO K=1,NDP_2D
+              NOEUD=IKLES((EF-1)*3+K)
+              IF (KNOGL(NOEUD,I) .EQ. 0) THEN
+                NPOIN_P(I)=NPOIN_P(I)+1
+                KNOGL(NOEUD,I)=NPOIN_P(I)
+              END IF
+            END DO 
+          END IF
+        END DO
       END DO  
 !    
 !======================================================================
@@ -1057,130 +783,130 @@
 !======================================================================
 !   
       DO I=1,NPARTS
-         NELEM_P(I)=0
-         DO EF=1,NELEM2
+        NELEM_P(I)=0
+        DO EF=1,NELEM2
            IF(EPART(EF).EQ.I) THEN
               NELEM_P(I)=NELEM_P(I)+1
               ELELG(NELEM_P(I),I)=EF
               GELEGL(EF,I)=NELEM_P(I)
            ENDIF
-         ENDDO
-         DO J=1,NPOIN_P(I)
+        ENDDO
+        DO J=1,NPOIN_P(I)
            NBRE_EF_LOC(J)=0
-         ENDDO
+        ENDDO
 !        
 !======================================================================
 !     STEP 5 : COMPUTE THE NUMBER OF BOUNDARY AND INTERFACE POINTS
 !              INITIALISATION OF NBRE_EF_LOC 
 !======================================================================   
 !         
-         NPOIN_P(I)=0
-         NPTFR_P(I)=0
-         NBRE_NOEUD_INTERNE=0
+        NPOIN_P(I)=0
+        NPTFR_P(I)=0
+        NBRE_NOEUD_INTERNE=0
 !         
-         DO J=1,NELEM_P(I)
-           EF=ELELG(J,I)
-           DO K=1,3
-             NOEUD=IKLES((EF-1)*3+K)
-             NBRE_EF_LOC(KNOGL(NOEUD,I))=NBRE_EF_LOC(KNOGL(NOEUD,I))+1 
-             IF(NBRE_EF_LOC(KNOGL(NOEUD,I)) .EQ. 1) THEN
-!              THE POINT NOEUD IS ENCOUNTERED FOR THE FIRST TIME 
-               NPOIN_P(I)=NPOIN_P(I)+1    
-!              IS NOEUD A BOUNDARY POINT ?     
-               IF(IRAND(NOEUD) .NE. 0) THEN
-                 NPTFR_P(I)= NPTFR_P(I)+1
-               ENDIF
-!              MODIFICATION OF KNOGL
-               KNOLG(NPOIN_P(I),I)=NOEUD
-             ENDIF   
-!            NOEUD IS A INTERNAL POINT IF ALL FINITE ELEMENTS
-!            CONTAINING IT BELONGS TO THE SAME SUBMESH
-             IF(NBRE_EF_LOC(KNOGL(NOEUD,I)) .EQ. NBRE_EF(NOEUD)) THEN 
-               NBRE_NOEUD_INTERNE=NBRE_NOEUD_INTERNE+1
-             ENDIF
-           ENDDO
-         ENDDO
+        DO J=1,NELEM_P(I)
+          EF=ELELG(J,I)
+          DO K=1,3
+            NOEUD=IKLES((EF-1)*3+K)
+            NBRE_EF_LOC(KNOGL(NOEUD,I))=NBRE_EF_LOC(KNOGL(NOEUD,I))+1 
+            IF(NBRE_EF_LOC(KNOGL(NOEUD,I)) .EQ. 1) THEN
+!             THE POINT NOEUD IS ENCOUNTERED FOR THE FIRST TIME 
+              NPOIN_P(I)=NPOIN_P(I)+1    
+!             IS NOEUD A BOUNDARY POINT ?     
+              IF(IRAND(NOEUD) .NE. 0) THEN
+                NPTFR_P(I)= NPTFR_P(I)+1
+              ENDIF
+!             MODIFICATION OF KNOGL
+              KNOLG(NPOIN_P(I),I)=NOEUD
+            ENDIF   
+!           NOEUD IS A INTERNAL POINT IF ALL FINITE ELEMENTS
+!           CONTAINING IT BELONGS TO THE SAME SUBMESH
+            IF(NBRE_EF_LOC(KNOGL(NOEUD,I)) .EQ. NBRE_EF(NOEUD)) THEN 
+              NBRE_NOEUD_INTERNE=NBRE_NOEUD_INTERNE+1
+            ENDIF
+          ENDDO
+        ENDDO
 !        
-         NPTIR_P(I)=0 
+        NPTIR_P(I)=0 
 !
 !        NOMBRE DE NOEUD INTERFACE DU SDI
 !
-         NBRE_EF_I=0            ! NOMBRE D'ELEMENTS FINIS INTERFACES DU SDI
-         DO J=1,NELEM_P(I)      ! ON PARCOURS A NOUVEAU LES ELEMENTS FINIS DU SDI
-           INTERFCE=.FALSE.
-           EF=ELELG(J,I)
-           DO K=1,NDP_2D
-             NOEUD=IKLES((EF-1)*3+K)
-             IF(ABS(NBRE_EF_LOC(KNOGL(NOEUD,I))).NE.NBRE_EF(NOEUD))
-     &        THEN
-               INTERFCE=.TRUE.
-             ENDIF
-             IF(NBRE_EF_LOC(KNOGL(NOEUD,I)).NE.NBRE_EF(NOEUD).AND. 
-     &          NBRE_EF_LOC(KNOGL(NOEUD,I)).GT.0) THEN
-!              NOEUD EST INTERFACE CAR IL RESTE DES ELEMENTS FINIS
-!              HORS DE SDI QUI LE CONTIENT
-               INTERFCE=.TRUE.
-               NPTIR_P(I)=NPTIR_P(I)+1
-               CUT_P(NPTIR_P(I),I)=NOEUD
-               PART_P(NOEUD,0)=PART_P(NOEUD,0)+1
-               POS=PART_P(NOEUD,0)
-               IF(POS.GT.NBMAXNSHARE-1) THEN
-                 WRITE(LU,*)  'ERROR : AN INTERFACE NODE BELONGS TO 
-     &                 MORE THAN NBMAXNSHARE-1 SUBDOMAINS'
-                  CALL PLANTE(1)
-                  STOP 
-               ENDIF
-               PART_P(NOEUD,POS)=I
-               NBRE_EF_LOC(KNOGL(NOEUD,I))=-NBRE_EF_LOC(KNOGL(NOEUD,I))
-             ENDIF
-           ENDDO 
-           IF(INTERFCE) THEN 
-             NBRE_EF_I=NBRE_EF_I+1 ! L'ELEMENT FINI EST DONC AUSSI INTERFACE
-             EF_I(NBRE_EF_I)=EF
-             EF_II(NBRE_EF_I)=J
-           ENDIF
-         ENDDO
+        NBRE_EF_I=0            ! NOMBRE D'ELEMENTS FINIS INTERFACES DU SDI
+        DO J=1,NELEM_P(I)      ! ON PARCOURS A NOUVEAU LES ELEMENTS FINIS DU SDI
+          INTERFCE=.FALSE.
+          EF=ELELG(J,I)
+          DO K=1,NDP_2D
+            NOEUD=IKLES((EF-1)*3+K)
+            IF(ABS(NBRE_EF_LOC(KNOGL(NOEUD,I))).NE.NBRE_EF(NOEUD))
+     &       THEN
+              INTERFCE=.TRUE.
+            ENDIF
+            IF(NBRE_EF_LOC(KNOGL(NOEUD,I)).NE.NBRE_EF(NOEUD).AND. 
+     &         NBRE_EF_LOC(KNOGL(NOEUD,I)).GT.0) THEN
+!             NOEUD EST INTERFACE CAR IL RESTE DES ELEMENTS FINIS
+!             HORS DE SDI QUI LE CONTIENT
+              INTERFCE=.TRUE.
+              NPTIR_P(I)=NPTIR_P(I)+1
+              CUT_P(NPTIR_P(I),I)=NOEUD
+              PART_P(NOEUD,0)=PART_P(NOEUD,0)+1
+              POS=PART_P(NOEUD,0)
+              IF(POS.GT.NBMAXNSHARE-1) THEN
+                WRITE(LU,*)  'ERROR : AN INTERFACE NODE BELONGS TO 
+     &                MORE THAN NBMAXNSHARE-1 SUBDOMAINS'
+                CALL PLANTE(1)
+                STOP 
+              ENDIF
+              PART_P(NOEUD,POS)=I
+              NBRE_EF_LOC(KNOGL(NOEUD,I))=-NBRE_EF_LOC(KNOGL(NOEUD,I))
+            ENDIF
+          ENDDO 
+          IF(INTERFCE) THEN 
+            NBRE_EF_I=NBRE_EF_I+1 ! L'ELEMENT FINI EST DONC AUSSI INTERFACE
+            EF_I(NBRE_EF_I)=EF
+            EF_II(NBRE_EF_I)=J
+          ENDIF
+        ENDDO
 !         
 !        FIRST LOOP TO COMPUTE THE NUMBER OF HALO TO ALLOCATE IFAPAR 
 !        
 !        FILLING IFAPAR
 !
-         NHALO(I)=0
-         DO J=1,NBRE_EF_I  ! ON PARCOURT JUSTE LES ELEMENTS FINIS INTERFACES POUR   
+        NHALO(I)=0
+        DO J=1,NBRE_EF_I  ! ON PARCOURT JUSTE LES ELEMENTS FINIS INTERFACES POUR   
                            ! DETERMINER DES HALO
-            EF=EF_I(J)
-            HALO=.FALSE.
-            IFALOC(:)=IFABOR(EF,:)
-            WHERE (IFALOC .GT. 0) 
-               IFALOC=EPART(IFALOC)
-            END WHERE
-            HALO=ANY(IFALOC .GT. 0 .AND. IFALOC .NE. I)
-            IF(HALO) THEN
-               NHALO(I)=NHALO(I)+1
-               IF(NHALO(I) > NBMAXHALO) THEN
+          EF=EF_I(J)
+          HALO=.FALSE.
+          IFALOC(:)=IFABOR(EF,:)
+          WHERE (IFALOC .GT. 0) 
+            IFALOC=EPART(IFALOC)
+          END WHERE
+          HALO=ANY(IFALOC .GT. 0 .AND. IFALOC .NE. I)
+          IF(HALO) THEN
+            NHALO(I)=NHALO(I)+1
+            IF(NHALO(I) > NBMAXHALO) THEN
                  WRITE(LU,*)  'ERROR : NBMAXHALO TOO SMALL'
                  CALL PLANTE(1)
                  STOP 
-               ENDIF
-               IFAPAR(I,1,NHALO(I))=EF_II(J)
-               IFAPAR(I,2:4,NHALO(I))=IFALOC(:)
-               IFAPAR(I,5:7,NHALO(I))=IFABOR(EF_I(J),:)
             ENDIF
-         ENDDO 
+            IFAPAR(I,1,NHALO(I))=EF_II(J)
+            IFAPAR(I,2:4,NHALO(I))=IFALOC(:)
+            IFAPAR(I,5:7,NHALO(I))=IFABOR(EF_I(J),:)
+          ENDIF
+        ENDDO 
       ENDDO
 !         
       MAX_N_NEIGH=MAXVAL(PART_P(:,0))
       IF ( MAX_N_NEIGH > NBMAXNSHARE-1 ) THEN 
-         WRITE(LU,*) 'SERIOUS WARNING: ' 
-         WRITE(LU,*) 
+        WRITE(LU,*) 'SERIOUS WARNING: ' 
+        WRITE(LU,*) 
      &        'AN INTERFACE NODE BELONGS TO ',
      &        'MORE THAN NBMAXNSHARE-1 SUBDOMAINS'
-         WRITE(LU,*) 'TELEMAC MAY PROTEST!'
+        WRITE(LU,*) 'TELEMAC MAY PROTEST!'
       ENDIF 
       IF(MAX_N_NEIGH.GT.MAXNPROC) THEN
-         WRITE (LU,*) 'THERE IS A NODE WHICH BELONGS TO MORE THAN ',
+        WRITE (LU,*) 'THERE IS A NODE WHICH BELONGS TO MORE THAN ',
      &        MAXNPROC,' PROCESSORS, HOW COME?'
-         CALL PLANTE(1)
+        CALL PLANTE(1)
           STOP 
       ENDIF
       IF (MAX_N_NEIGH.LT.NBMAXNSHARE-1) MAX_N_NEIGH = NBMAXNSHARE-1
@@ -1196,7 +922,7 @@
 !----------------------------------------------------------------------
 !     WORK ON THE BOUNDARIES WRITING THE BC FILES SIMULTANEOUSLY...
 !     
-      NAMECLM(I_LENCLI+1:I_LENCLI+11) = EXTENS(NPARTS-1,I-1)
+      NAMECLM = TRIM(NAMECLI)//EXTENS(NPARTS-1,I-1)
       OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
       REWIND(NCLM)
 !     
@@ -1206,76 +932,76 @@
 ! WHEN THE BOUNDARY NODE BELONGS TO THIS SUBDOMAIN IT WILL BE TAKEN
 ! J IS THE RUNNING BOUNDARY NODE NUMBER
 !
-       J = 0
+      J = 0
 !
-       DO K=1,NPTFR
+      DO K=1,NPTFR
 !
 ! BOUNDARY NODES BELONGING TO THIS PARTITION
 !
-         IF(KNOGL(NBOR(K),I).NE.0) THEN
-           J = J + 1
-           ISEG = 0
-           XSEG = 0.0
-           YSEG = 0.0
+        IF(KNOGL(NBOR(K),I).NE.0) THEN
+          J = J + 1
+          ISEG = 0
+          XSEG = 0.0
+          YSEG = 0.0
 !     
 !     IF THE ORIGINAL (GLOBAL) BOUNDARY LEADS FURTHER INTO 
 !     ANOTHER PARTITION THEN ISEG IS SET NOT EQUAL TO ZERO
 !     THE NEXT NODE ALONG THE GLOBAL BOUNDARY HAS IPTFR = M
 !     (BUT CHECK THE CASE THE CIRCLE CLOSES)
 !     
-           M = KP1BOR(K,1)
+          M = KP1BOR(K,1)
 !
 ! NBOR_P CANNOT BE USED, IT IS NOT FULLY FILLED WITH DATA
 !
-           ISO = 0
+          ISO = 0
 !     CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
 !     SUB-DOMAIN
-           IF (EPART(NELBOR(K)).NE.I) THEN
+          IF (EPART(NELBOR(K)).NE.I) THEN
 !     
-                  ISEG = NBOR(M)
-                  IF(SERAFIND) THEN
-                    XSEG = REAL(F_D(ISEG,1))
-                    YSEG = REAL(F_D(ISEG,2))
-                  ELSE
-                    XSEG = F(ISEG,1)
-                    YSEG = F(ISEG,2)
-                  ENDIF
-                  ISO = ISO + 1
+            ISEG = NBOR(M)
+            IF(SERAFIND) THEN
+              XSEG = REAL(F_D(ISEG,1))
+              YSEG = REAL(F_D(ISEG,2))
+            ELSE
+              XSEG = F(ISEG,1)
+              YSEG = F(ISEG,2)
             ENDIF
+             ISO = ISO + 1
+          ENDIF
 !     
-            M = KP1BOR(K,2)
+          M = KP1BOR(K,2)
 !     
 !     SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
-            IF (EPART(NELBOR(M)).NE.I) THEN
-               ISEG = -NBOR(M)
-               IF(SERAFIND) THEN
-                 XSEG = REAL(F_D(-ISEG,1))
-                 YSEG = REAL(F_D(-ISEG,2))
-               ELSE
-                 XSEG = F(-ISEG,1)
-                 YSEG = F(-ISEG,2)
-               ENDIF
-               ISO = ISO + 1
+          IF (EPART(NELBOR(M)).NE.I) THEN
+            ISEG = -NBOR(M)
+            IF(SERAFIND) THEN
+              XSEG = REAL(F_D(-ISEG,1))
+              YSEG = REAL(F_D(-ISEG,2))
+            ELSE
+              XSEG = F(-ISEG,1)
+              YSEG = F(-ISEG,2)
             ENDIF
+            ISO = ISO + 1
+          ENDIF
 !     
 !     WHEN BOTH NEIGHBOURS BOUNDARY NODES BELONG TO ANOTHER PARTITION
 !     
-            IF (ISO == 2) THEN
-               ISEG = -9999
-               ISO = 0
-               WRITE(LU,*) 'ISOLATED BOUNDARY POINT', 
+          IF (ISO == 2) THEN
+            ISEG = -9999
+            ISO = 0
+            WRITE(LU,*) 'ISOLATED BOUNDARY POINT', 
      &              NBOR(K), KNOGL(NBOR(K),I)
-            ENDIF
+          ENDIF
 !     
 !     WRITE A LINE OF THE FIRST (CLASSICAL) PART OF THE BOUNDARY FILE
 ! CONCERNING THE NODE WHICH HAS BEEN RESEARCHED
 !
-            WRITE (NCLM,4000) 
+          WRITE (NCLM,4000) 
      &           LIHBOR(K), LIUBOR(K), LIVBOR(K),
      &           HBOR(K), UBOR(K), VBOR(K), 
      &            AUBOR(K), LITBOR(K), TBOR(K), ATBOR(K), BTBOR(K),
 !     JMH 16/06/2008: INITIAL LINE NUMBER OR COLOUR
-     &           NBOR(K),CHECK(K), ISEG, XSEG, YSEG, NUMLIQ(K)
+     &           KNOGL(NBOR(K),I),CHECK(K), ISEG, XSEG, YSEG, NUMLIQ(K)
 !    &           NBOR(K),    J   , ISEG, XSEG, YSEG, NUMLIQ(K)
      
 !     19/10/2007 ER+JMH SUR RECOMMANDATION CHARLES MOULINEC
@@ -1283,74 +1009,74 @@
  4000       FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
      &           F24.12,3X,I1,1X,3(F24.12,1X),1I9,1X,1I9,
      &           1X,I10,1X,2(F27.15,1X),I8)
-         ENDIF
+        ENDIF
 !     
       END DO
 !      
       FMT4='(I7)'
       WRITE (NCLM,*) NPTIR_P(I)
-       IF (MAX_N_NEIGH < NBMAXNSHARE-1) MAX_N_NEIGH = NBMAXNSHARE-1
-       FMT4='(   (I7,1X))'
-       WRITE (FMT4(2:4),'(I3)') MAX_N_NEIGH+1
+      IF (MAX_N_NEIGH < NBMAXNSHARE-1) MAX_N_NEIGH = NBMAXNSHARE-1
+      FMT4='(   (I7,1X))'
+      WRITE (FMT4(2:4),'(I3)') MAX_N_NEIGH+1
 !  
-!      SORTING NODE NUMBERS TO SORT(J) SO THAT CUT_P(SORT(J)) IS ORDERED 
-!      CUT IS OVERWRITTEN NOW
+!     SORTING NODE NUMBERS TO SORT(J) SO THAT CUT_P(SORT(J)) IS ORDERED 
+!     CUT IS OVERWRITTEN NOW
 !
-         DO J=1,NPTIR_P(I)
-           CUT(J)=CUT_P(J,I)
-         ENDDO
+      DO J=1,NPTIR_P(I)
+        CUT(J)=CUT_P(J,I)
+      ENDDO
 !
 ! IF A NODE HAS BEEN ALREADY FOUND AS MIN, CUT(NODE) GETS 0
 !
-         DO J=1,NPTIR_P(I)
-           IDUM = NPOIN2+1  ! LARGEST POSSIBLE NODE NUMBER + 1
-           K=0
- 401       CONTINUE
-           K = K + 1
-           IF ( CUT(K) /= 0 .AND. CUT_P(K,I) < IDUM ) THEN
-             SORT(J) = K
-             IDUM = CUT_P(K,I)
-           ENDIF
-           IF ( K < NPTIR_P(I) ) THEN
-             GOTO 401
-           ELSE
-             CUT(SORT(J)) = 0
-           ENDIF
-         ENDDO
+      DO J=1,NPTIR_P(I)
+        IDUM = NPOIN2+1  ! LARGEST POSSIBLE NODE NUMBER + 1
+        K=0
+ 401    CONTINUE
+        K = K + 1
+        IF ( CUT(K) /= 0 .AND. CUT_P(K,I) < IDUM ) THEN
+          SORT(J) = K
+          IDUM = CUT_P(K,I)
+        ENDIF
+        IF ( K < NPTIR_P(I) ) THEN
+          GOTO 401
+        ELSE
+          CUT(SORT(J)) = 0
+        ENDIF
+      ENDDO
 !
-         DO J=1,NPTIR_P(I)
-            TAB_TMP=0
-            L=0
-            DO K=1,MAX_N_NEIGH              
-               IF(PART_P(CUT_P(SORT(J),I),K) .NE. I .AND. 
-     &        PART_P(CUT_P(SORT(J),I),K) .NE. 0) THEN
-                  L=L+1
-               TAB_TMP(L)=PART_P(CUT_P(SORT(J),I),K)
-               ENDIF
-            ENDDO 
-         WRITE(NCLM,FMT=FMT4) CUT_P(SORT(J),I),
-     &                  (TAB_TMP(K)-1, K=1,MAX_N_NEIGH)
-         ENDDO
-!                                 !     
-         DO J=1,NHALO(I)
-            DO M=0,2
-               IF (IFAPAR(I,2+M,J)>0) THEN
-                  IFAPAR(I,5+M,J)=GELEGL(IFAPAR(I,5+M,J),
-     &                 IFAPAR(I,2+M,J))
-               END IF
-            ENDDO
-         ENDDO
-          DO J=1,NHALO(I)
-           DO M=0,2
-              IF (IFAPAR(I,2+M,J)>0) THEN
-                 IFAPAR(I,2+M,J)=IFAPAR(I,2+M,J)-1
-              END IF
-           END DO
-        END DO      
+      DO J=1,NPTIR_P(I)
+        TAB_TMP=0
+        L=0
+        DO K=1,MAX_N_NEIGH              
+          IF(PART_P(CUT_P(SORT(J),I),K) .NE. I .AND. 
+     &      PART_P(CUT_P(SORT(J),I),K) .NE. 0) THEN
+            L=L+1
+            TAB_TMP(L)=PART_P(CUT_P(SORT(J),I),K)
+          ENDIF
+        ENDDO 
+        WRITE(NCLM,FMT=FMT4) KNOGL(CUT_P(SORT(J),I),I),
+     &                (TAB_TMP(K)-1, K=1,MAX_N_NEIGH)
+      ENDDO
+!                               !     
+      DO J=1,NHALO(I)
+        DO M=0,2
+          IF (IFAPAR(I,2+M,J)>0) THEN
+            IFAPAR(I,5+M,J)=GELEGL(IFAPAR(I,5+M,J),
+     &               IFAPAR(I,2+M,J))
+          END IF
+        ENDDO
+      ENDDO
+      DO J=1,NHALO(I)
+        DO M=0,2
+          IF (IFAPAR(I,2+M,J)>0) THEN
+            IFAPAR(I,2+M,J)=IFAPAR(I,2+M,J)-1
+          END IF
+        END DO
+      END DO      
 !
       WRITE(NCLM,'(I9)') NHALO(I)
       DO K=1,NHALO(I)
-         WRITE (NCLM,'(7(I9,1X))') IFAPAR(I,:,K) 
+        WRITE (NCLM,'(7(I9,1X))') IFAPAR(I,:,K) 
       END DO 
 !     
       CLOSE(NCLM)
@@ -1390,7 +1116,7 @@
 !     
 !       WRITING GEOMETRY FILES FOR ALL PARTS/PROCESSORS
 !
-        NAMEOUT(I_LENINP+1:I_LENINP+11) = EXTENS(NPARTS-1,I-1)
+        NAMEOUT = TRIM(NAMEINP)//EXTENS(NPARTS-1,I-1)
 !   
         OPEN(NOUT,FILE=NAMEOUT,FORM='UNFORMATTED',STATUS='UNKNOWN') 
 !       
@@ -1562,10 +1288,10 @@
         CLOSE (NINP)
         CLOSE (NOUT)    
       ENDDO
-CD   -------------------------------------------------------------------
-CD   END OF THE MODIFICATION TO PUT ALL THE
-CD   RECORDINGS IN PARALLEL GEO FILE 08/06/2011
-CD   -------------------------------------------------------------------
+!D   -------------------------------------------------------------------
+!D   END OF THE MODIFICATION TO PUT ALL THE
+!D   RECORDINGS IN PARALLEL GEO FILE 08/06/2011
+!D   -------------------------------------------------------------------
 ! //// JAJ: LA FINITA COMMEDIA FOR PARALLEL CHARACTERISTICS, BYE! 
 !----------------------------------------------------------------------
 ! !JAJ #### DEAL WITH SECTIONS 
@@ -1755,15 +1481,15 @@ CD   -------------------------------------------------------------------
           ! THE NICE AND USUAL CASE WHEN BOTH SEGMENT ENDS 
           ! BELONG TO ONE SUBDOMAIN - ONLY ONE POSITION IN KNOGL 
           IF ( NPBEG==1 .AND. NPEND==1) THEN  
-             IM(:) = MAXLOC ( KNOGL(CHAIN(ISEC)%LISTE(ISEG,1),:) ) 
-             IN(:) = MAXLOC ( KNOGL(CHAIN(ISEC)%LISTE(ISEG,2),:) )
-             IF (IM(1)==IN(1)) THEN  
-               CHAIN(ISEC)%LISTE(ISEG,3)=IM(1) 
-             ELSE ! THEY BELONG TO DIFFERENT SUBDOMAINS? HOW COME?
-               WRITE(LU,*) 'IMPOSSIBLE CASE (1) BY SECTIONS'
-               CALL PLANTE(1)
-               STOP
-             ENDIF 
+            IM(:) = MAXLOC ( KNOGL(CHAIN(ISEC)%LISTE(ISEG,1),:) ) 
+            IN(:) = MAXLOC ( KNOGL(CHAIN(ISEC)%LISTE(ISEG,2),:) )
+            IF (IM(1)==IN(1)) THEN  
+              CHAIN(ISEC)%LISTE(ISEG,3)=IM(1) 
+            ELSE ! THEY BELONG TO DIFFERENT SUBDOMAINS? HOW COME?
+              WRITE(LU,*) 'IMPOSSIBLE CASE (1) BY SECTIONS'
+              CALL PLANTE(1)
+              STOP
+            ENDIF 
           ! AT LEAST ONE OF THE TERMINAL NODES IS ON THE INTERFACE
           ! TAKE THE LARGEST COMMON PARTITION NUMBER THEY BOTH BELONG TO
           ELSE 
@@ -1812,7 +1538,7 @@ CD   -------------------------------------------------------------------
               DO I=NPBEG,1,-1
                 DO J=NPEND,1,-1
                   IF (ANPBEG(I)==ANPEND(J)) THEN 
-                     CHAIN(ISEC)%LISTE(ISEG,3) = ANPBEG(I)
+                    CHAIN(ISEC)%LISTE(ISEG,3) = ANPBEG(I)
                     FOUND=.TRUE.
                     EXIT
                   ENDIF 
@@ -1977,9 +1703,10 @@ CD   -------------------------------------------------------------------
         WRITE(LU,*) 'LAST TIME READ WAS ',TIMES,' ILOOP=',ILOOP
       ENDIF  
       CALL PLANTE(1)
+      STOP
 !
- 999  STOP  
+ 999  STOP 0
 !
 !----------------------------------------------------------------------      
 !
-      END PROGRAM PARTEL
+      END SUBROUTINE PARTEL

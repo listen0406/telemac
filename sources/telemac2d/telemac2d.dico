@@ -3681,6 +3681,23 @@ NIVEAU = 1
 AIDE = 'Active la prise en compte des courants de houle' 
 AIDE1 = 'Wave driven currents are taken into account. ' 
  
+NOM = 'AUGMENTATION DU FROTTEMENT PAR LA HOULE' 
+NOM1 = 'WAVE ENHANCED FRICTION FACTOR' 
+TYPE = LOGIQUE 
+INDEX = 50 
+MNEMO = 'FRICOU' 
+TAILLE = 0 
+DEFAUT = NON 
+DEFAUT1 = NO 
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+NIVEAU = 1 
+AIDE = 'Active la prise en compte des interactions non-lineaires entre la houle 
+et les courant pour le calcul du courant de houle 
+(cf OConnor and Yoo, 1988, Coast Eng.12.) ' 
+AIDE1 = 'Wave friction enhancement for the calculation of the wave generated 
+longshore current  (cf OConnor and Yoo, 1988, Coast Eng.12.)'   
+ 
 NOM = 'NUMERO DE L''ENREGISTREMENT DANS LE FICHIER DE HOULE' 
 NOM1 = 'RECORD NUMBER IN WAVE FILE' 
 TYPE = ENTIER 
@@ -5113,27 +5130,23 @@ CHOIX=
 '-1="PAS DE VALEUR PAR DEFAUT. CHOISIR LA BASE PARMI LES CHOIX POSSIBLES"';
 '1="JMJ"';
 '2="TPXO"';
-'3="LEGOS-NEA"';
-'4="FES2004"'
+'3="DIVERS (LEGOS-NEA, FES20XX, PREVIMER...)"'
 CHOIX1=
 '-1="NO DEFAULT VALUE. CHOOSE THE BASE AMONG THE POSSIBLE CHOICES"';
 '1="JMJ"';
 '2="TPXO"';
-'3="LEGOS-NEA"';
-'4="FES2004"'
+'3="MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"'
 RUBRIQUE = 'PARAMETRES NUMERIQUES'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 1
 AIDE = 'Pour JMJ, renseigner la localisation du fichier bdd_jmj et geofin
 dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE MAREE.
-Pour TPXO et LEGOS-NEA, l''utilisateur doit telecharger
-les fichiers de constantes harmoniques sur internet.
-Pour FES2004 : pas encore disponible'
+Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit telecharger
+les fichiers de constantes harmoniques sur internet'
 AIDE1 = 'For JMJ, indicate the location of the files bdd_jmj and geofin with keywords 
 TIDE DATA BASE and TIDAL MODEL FILE.
-For TPXO and LEGOS-NEA, the user have to download
-files of harmonic constituents on the internet.
-For FES2004: not yet available'
+For TPXO, LEGOS-NEA, FES20XX and PREVIMER, the user has to download
+files of harmonic constituents on the internet'
 
 NOM = 'SYSTEME GEOGRAPHIQUE'
 NOM1 = 'GEOGRAPHIC SYSTEM'
@@ -5690,11 +5703,51 @@ OPTION FOR CHARACTERISTICS
 SUPG OPTION
 IF PSI SCHEME: 1=explicit 2=predictor-corrector
 for k and epsilon'
-
+/
+NOM = 'COURANTS SECONDAIRES'
+NOM1 = 'SECONDARY CURRENTS'
+TYPE = LOGIQUE
+INDEX = 48  
+MNEMO = 'SECCURRENTS' 
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'GENERAL'
+RUBRIQUE1 = 'GENERAL'
+NIVEAU = 2
+AIDE = 'Pour prendre en compte les courants secondaires'
+AIDE1 = 'Using the parametrisation for secondary currents'
+/
+NOM = 'COEFFICIENT DE PRODUCTION POUR COURANTS SECONDAIRES' 
+NOM1 = 'PRODUCTION COEFFICIENT FOR SECONDARY CURRENTS' 
+TYPE = REEL 
+INDEX = 72 
+MNEMO = 'SEC_AS' 
+TAILLE = 0 
+DEFAUT = 7.071
+DEFAUT1 = 7.071
+RUBRIQUE = 'GENERAL' 
+RUBRIQUE1 = 'GENERAL' 
+NIVEAU = 2 
+AIDE = 'Une constante dans les termes de creation de Omega' 
+AIDE1 = 'A constant in the production terms of Omega'
+ /
+NOM = 'COEFFICIENT DE DISSIPATION POUR COURANTS SECONDAIRES' 
+NOM1 = 'DISSIPATION COEFFICIENT FOR SECONDARY CURRENTS' 
+TYPE = REEL 
+INDEX = 73 
+MNEMO = 'SEC_DS' 
+TAILLE = 0 
+DEFAUT = 5.E-1 
+DEFAUT1 = 5.E-1 
+RUBRIQUE = 'GENERAL' 
+RUBRIQUE1 = 'GENERAL' 
+NIVEAU = 2 
+AIDE = 'Coefficient de dissipation de Omega' 
+AIDE1 = 'Coefficient of dissipation term of Omega' 
 / 
 / POUR LES LANCEURS PERL : 
 / 
-
 NOM = 'LISTE DES FICHIERS' 
 NOM1 = 'LIST OF FILES' 
 TYPE = CARACTERE 
