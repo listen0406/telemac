@@ -276,7 +276,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         DOUBLE PRECISION,      INTENT(OUT) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -313,7 +313,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         DOUBLE PRECISION,      INTENT(IN) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -350,7 +350,7 @@
      &             INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(OUT) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -387,7 +387,7 @@
      &             INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -424,7 +424,7 @@
      &             VALUELEN, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
         CHARACTER,             INTENT(OUT) :: VALUE(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
@@ -459,7 +459,7 @@
      &             VALUELEN, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
         CHARACTER,             INTENT(IN) :: VALUE(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
@@ -494,7 +494,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           INTEGER,               INTENT(IN) :: ID
-          CHARACTER(len=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(OUT) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -531,7 +531,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           INTEGER,               INTENT(IN) :: ID
-          CHARACTER(len=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(IN) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -567,7 +567,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_T2D
      &        (VARNAME, VARTYPE, READONLY, NDIM, IERR)
-          CHARACTER(len=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
           CHARACTER(LEN=10),     INTENT(OUT) :: VARTYPE
           INTEGER,               INTENT(OUT) :: READONLY
           INTEGER,               INTENT(OUT) :: NDIM
@@ -596,7 +596,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_SIZE_T2D(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(len=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(OUT) :: DIM1
         INTEGER,               INTENT(OUT) :: DIM2
         INTEGER,               INTENT(OUT) :: DIM3
@@ -626,7 +626,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_LIST_T2D(VARNAME, VARINFO, IERR)
 !
-        CHARACTER(len=40), INTENT(OUT) :: VARNAME(NB_VAR_T2D)
+        CHARACTER(LEN=40), INTENT(OUT) :: VARNAME(NB_VAR_T2D)
         CHARACTER(LEN=200), INTENT(OUT) :: VARINFO(NB_VAR_T2D)
         INTEGER, INTENT(OUT) :: IERR
 !
@@ -658,11 +658,11 @@
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR2)
         IF(IERR2.NE.0) THEN
-          MESS = trim(ERR_MESS)
+          MESS = TRIM(ERR_MESS)
         ELSE
           CALL GET_INSTANCE_ERROR_T2D(ID,INST_MESS)
           CALL GET_ERROR_TYPE(ID,INST_MESS)
-          MESS = trim(ERR_TYPE) // '\n' // INST_MESS
+          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
         ENDIF
 !        
       END SUBROUTINE GET_ERROR_MESSAGE_T2D

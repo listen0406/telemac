@@ -731,7 +731,7 @@
 !
 !     NUMBER OF TIME STEPS
 ! 
-      INTEGER, target :: NIT
+      INTEGER, TARGET :: NIT
 !
 !     TYPE OF ADVECTION (1:u and v, 2:h, 3:tracers, 4:k and epsilon)
 !     SCHEME FOR ADVECTION OF TRACERS
@@ -936,7 +936,7 @@
 !
 !     CURRENT ITERATION NUMBER
 ! 
-      INTEGER, target :: LT
+      INTEGER, TARGET :: LT
 !
 !     RECORD NUMBER IN THE WAVE DRIVEN CURRENTS FILE
 ! 
@@ -1004,7 +1004,7 @@
 !
 !     DEBUGGER
 !  
-      INTEGER, target :: DEBUG
+      INTEGER, TARGET :: DEBUG
 !
 !     DEPTH IN FRICTION TERMS
 !  
@@ -1911,7 +1911,7 @@
 !
 !     TELEMAC-2D FILES
 !
-      TYPE(BIEF_FILE), target :: T2D_FILES(MAXLU_T2D)
+      TYPE(BIEF_FILE), TARGET :: T2D_FILES(MAXLU_T2D)
 !
 !-----------------------------------------------------------------------
 !

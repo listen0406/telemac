@@ -121,10 +121,6 @@
           ELSE
             FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
           ENDIF
-          write(lu,*) 'FILE_NAME ',FILE_NAME
-          write(lu,*) 'action ',files(i)%action
-          write(lu,*) 'forme ', FORME
-          write(lu,*) 'lu ',files(i)%lu
 !
           IF(FILES(I)%FMT.EQ.'MED     ') THEN
 !

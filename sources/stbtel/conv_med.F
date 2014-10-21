@@ -1275,7 +1275,7 @@
       INTEGER POS
       INTEGER, ALLOCATABLE :: GRP_VALUE(:)
       CHARACTER(LEN=LNAME_SIZE), ALLOCATABLE :: GRP_NAME(:)
-      CHARACTER(len=200) :: line
+      CHARACTER(LEN=200) :: LINE
 !
 !-----------------------------------------------------------------------
 !
