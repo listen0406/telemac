@@ -4,7 +4,7 @@
 !
      &( CONC  , EPAI   , FLUER  , TOB    , DENSI  ,
      &  MPART , DT     , NPOIN2 , NCOUCH ,TOCE, HN, HMIN, 
-     & MIXTE, EPAICO)
+     &  MIXTE, EPAICO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -46,7 +46,7 @@
 !+        V7P0
 !+   New developments in sediment merged on 25/02/2014.
 !
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
 !+        13/10/2014
 !+        V7P0
 !+   New developments in sediment for mixed sediment transport
@@ -59,6 +59,8 @@
 !|                |   | (EPAI=DZ/(1+IVIDE), DZ total bed thickness)
 !| EPAICO         |<->| THICKNESS OF COHESIVE SUB-LAYER
 !| FLUER          |<->| EROSION  FLUX
+!| HN             |-->| DEPTH AT TIME N
+!| HMIN           |-->| MINIMAL VALUE FOR DEPTH
 !| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| MPART          |-->| EMPIRICAL COEFFICIENT (PARTHENIADES)
 !| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
@@ -68,7 +70,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-!     
+      USE INTERFACE_TELEMAC3D, EX_ERODC => ERODC
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -80,7 +82,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH), HN(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TOCE(NPOIN2,NCOUCH)
       DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: EPAICO(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUER(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2),DENSI(NPOIN2)
       LOGICAL, INTENT(IN)             :: MIXTE
@@ -141,7 +143,8 @@
 
             IF (TOB(IPOIN).GT.TOCE(IPOIN,1)) THEN
 !
-              FLUER_LOC=MPART*((TOB(IPOIN)/TOCE(IPOIN,1))-1.D0)
+              FLUER_LOC=MPART*((TOB(IPOIN)/
+     &        MAX(TOCE(IPOIN,1),1.D-10))-1.D0)
               QS=CONC(IPOIN,1)*EPAICO(IPOIN)
 !CV ...
 !    ---- LAYER THICKNESS AFTER EROSION ----
@@ -165,9 +168,7 @@
 50      CONTINUE
       ENDDO
 
-
       ELSE
-
 
       DO IPOIN=1,NPOIN2
 !            
@@ -186,7 +187,8 @@
 
             IF (TOB(IPOIN).GT.TOCE(IPOIN,IC)) THEN
 !
-              FLUER_LOC=MPART*((TOB(IPOIN)/TOCE(IPOIN,IC))-1.D0)
+              FLUER_LOC=MPART*((TOB(IPOIN)
+     &        /MAX(TOCE(IPOIN,IC),1.D-10))-1.D0)
               QS=CONC(IPOIN,IC)*EPAI(IPOIN,IC)
 !CV ...
 !    ---- LAYER THICKNESS AFTER EROSION ----

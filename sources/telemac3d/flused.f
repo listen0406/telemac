@@ -2,14 +2,14 @@
                      SUBROUTINE FLUSED
 !                    *****************
 !
-     &(ATABOF , BTABOF , ATABOS , BTABOS ,
-     & LITABF , LITABS , TA     , WC     ,
-     & X      , Y      , Z      , HN     ,
-     & GRADZFX, GRADZFY, GRADZSX, GRADZSY,
-     & TOB    , FLUDPT , FLUER  , TOCD   ,
-     & NPOIN3 , NPOIN2 , NPLAN  , KLOG   , 
-     & HMIN, SEDCO, SETDEP, SEDNCO, WCS  ,
-     & MIXTE, FLUDPTC, FLUDPTNC)
+     &(ATABOF , BTABOF , ATABOS , BTABOS  ,
+     & LITABF , LITABS , TA     , WC      ,
+     & X      , Y      , Z      , HN      ,
+     & GRADZFX, GRADZFY, GRADZSX, GRADZSY ,
+     & TOB    , FLUDPT , FLUER  , TOCD    ,
+     & NPOIN3 , NPOIN2 , NPLAN  , KLOG    ,   
+     & HMIN   , SEDCO  , SETDEP , SEDNCO  ,
+     & WCS    , MIXTE  , FLUDPTC, FLUDPTNC)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   03/06/2014
@@ -53,7 +53,7 @@
 !+        V7P0
 !+   Crushed planes treated with IPBOT.
 !
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
 !+        13/10/2014
 !+        V7P0
 !+   New developments in sediment for mixed sediment transport
@@ -63,10 +63,9 @@
 !| ATABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
 !| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
 !| BTABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
-!| EXPSETDEP      |-->| EXPLICIT DEPOSITION SCHEME 
-!| FLUDPT         |-->| IMPLICIT DEPOSITION FLUX
-!| FLUDPTC        |<--| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT 
-!| FLUDPTNC       |<--| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+!| FLUDPT         |<->| IMPLICIT DEPOSITION FLUX
+!| FLUDPTC        |<->| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT 
+!| FLUDPTNC       |<->| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
 !| FLUER          |<->| EROSION  FLUX FOR EACH 2D POINT
 !| GRADZFX        |-->| NOT USED
 !| GRADZFY        |-->| NOT USED
@@ -81,14 +80,14 @@
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| PDEPOT         |<->| PROBABILITY OF DEPOSIT FOR EACH 2D POINT
 !| SEDCO          |-->| LOGICAL FOR COHESIVE SEDIMENT
 !| SEDNCO         |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
 !| SETDEP         |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
 !| TA             |-->| CONCENTRATION OF SEDIMENTS
 !| TOB            |<->| BOTTOM FRICTION
 !| TOCD           |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION 
-!| WC             |-->| SETTLING VELOCITY
+!| WC             |-->| SETTLING VELOCITY OF MUD
+!| WCS            |-->| SETTLING VELOCITY OF SAND
 !| X              |-->| COORDINATE
 !| Y              |-->| COORDINATE
 !| Z              |-->| COORDINATE
@@ -96,6 +95,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,SIGMAG,OPTBAN
+      USE INTERFACE_TELEMAC3D, EX_FLUSED => FLUSED
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -210,19 +210,19 @@
              I3D=I+IPBOT%I(I)*NPOIN2
              FLUDPTC(I)= WC(I3D)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
              FLUDPTNC(I)= WCS(I)
-             FLUDPT(I)=FLUDPTC(I)+FLUDPTNC(I)
+             FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
             ELSE
 !             TIDAL FLAT
-              FLUDPT= 0.D0
-              FLUDPTC= 0.D0
-              FLUDPTNC= 0.D0
+              FLUDPT   = 0.D0
+              FLUDPTC  = 0.D0
+              FLUDPTNC = 0.D0
             ENDIF
           ENDDO
         ELSE
           DO I=1,NPOIN2
             FLUDPTC(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
             FLUDPTNC(I)= WCS(I)
-            FLUDPT(I)=FLUDPTC(I)+FLUDPTNC(I)
+            FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
           ENDDO
         ENDIF
 !
@@ -258,8 +258,8 @@
           IF(LITABF(I).EQ.KLOG) THEN
 !           NO EROSION AND DEPOSITION ON TIDAL FLATS
             IF(IPBOT%I(I).NE.NPLAN-1) THEN
-              ATABOF(I) = - FLUDPT(I)  
-              BTABOF(I) = FLUER(I) 
+              ATABOF(I) = -FLUDPT(I)  
+              BTABOF(I) =  FLUER(I) 
             ENDIF
           ENDIF
         ENDDO
@@ -275,8 +275,8 @@
 !           BTABOF(I) = - FLUER(I) * NZ
 !           JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1. 
 !                HENCE WRONG FORMULA BELOW IS ACTUALLY CORRECT
-            ATABOF(I) = - FLUDPT(I) 
-            BTABOF(I) = FLUER(I)         
+            ATABOF(I) = -FLUDPT(I) 
+            BTABOF(I) =  FLUER(I)         
           ENDIF    
         ENDDO
 !

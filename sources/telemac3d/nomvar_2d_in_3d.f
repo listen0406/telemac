@@ -2,7 +2,7 @@
                      SUBROUTINE NOMVAR_2D_IN_3D
 !                    **************************
 !
-     &(TEXTE,TEXTPR,MNEMO,NTRAC,NAMETRAC)
+     &(TEXTE,TEXTPR,MNEMO,NTRAC,NAMETRAC,MIXTE)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -33,6 +33,7 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| MIXTE          |-->| LOGICAL FOR MIXED SEDIMENT
 !| MNEMO          |<->| MNEMOTECHNIC NAME
 !| NAMETRAC       |-->| NAME OF TRACERS
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
@@ -51,6 +52,7 @@
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
       CHARACTER(LEN=8) , INTENT(INOUT) :: MNEMO(*)
       CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(32)
+      LOGICAL, INTENT(IN) :: MIXTE
 !
       INTEGER, INTENT(IN) :: NTRAC
 ! CV: New array
@@ -110,10 +112,7 @@
       TEXTE (34) = 'SOLID DIS IN Y  M2/S            '
       TEXTE (35) = 'HIGH WATER MARK M               '
       TEXTE (36) = 'HIGH WATER TIME S               '
-! CV
       TEXTE (37) = 'BED EVOLUTION   M               '
-      TEXTE (38) = 'MUD PERCENTAGE                 '
-      TEXTE (39) = 'SAND PERCENTAGE                '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -157,8 +156,6 @@
       TEXTPR (35) = 'HIGH WATER MARK M               '
       TEXTPR (36) = 'HIGH WATER TIME S               '
       TEXTPR (37) = 'BED EVOLUTION   M               '
-      TEXTPR (38) = 'MUD PERCENTAGE                 '
-      TEXTPR (39) = 'SAND PERCENTAGE                '
 !
 !-----------------------------------------------------------------------
 !
@@ -375,17 +372,31 @@
         MNEMO(NEXT+I-1) = MNEMO_ES(I)
 !
       ENDDO
+!
+      NEXT = NEXT + NCOUCH
 !       
-!     PERCENTAGE OF MUD IN THE BED
-      TEXTE (37+NTRAC+NCOUCH+1) = 'POURCENTAGE VASE                '
-      TEXTPR (37+NTRAC+NCOUCH+1) = 'POURCENTAGE VASE                 '    
-      MNEMO(37+NTRAC+NCOUCH+1)   = 'PVSCO   '
-!     PERCENTAGE OF SAND IN THE BED
-      TEXTE (37+NTRAC+NCOUCH+2) = 'POURCENTAGE SABLE               ' 
-      TEXTPR (37+NTRAC+NCOUCH+2) = 'POURVENTAGE SABLE                 '  
-      MNEMO(37+NTRAC+NCOUCH+2)   = 'PVSNCO  '
+      IF(MIXTE) THEN 
+!       PERCENTAGE OF MUD IN THE BED
+        IF (LNG.EQ.2) THEN
+        TEXTE (NEXT)  = 'MUD PERCENTAGE                 '
+        TEXTPR (NEXT) = 'MUD PERCENTAGE                 '
+        ELSE
+        TEXTE (NEXT)  = 'POURCENTAGE VASE                '
+        TEXTPR (NEXT) = 'POURCENTAGE VASE                '
+        ENDIF    
+        MNEMO(NEXT)   = 'PVSCO   '
+!       PERCENTAGE OF SAND IN THE BED
+        IF (LNG.EQ.2) THEN
+        TEXTE (NEXT+1)  = 'SAND PERCENTAGE                '
+        TEXTPR (NEXT+1) = 'SAND PERCENTAGE                '
+        ELSE
+        TEXTE (NEXT+1)  = 'POURCENTAGE SABLE               ' 
+        TEXTPR (NEXT+1) = 'POURVENTAGE SABLE               ' 
+        ENDIF 
+        MNEMO(NEXT+1)   = 'PVSNCO  '
+      ENDIF
 
-      DO I=43,100
+      DO I=NEXT,100
         TEXTPR(I)=TEXTE(I)
       ENDDO
 !

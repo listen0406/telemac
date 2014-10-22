@@ -3,12 +3,12 @@
 !                    *****************
 !
 
-     &(IVIDE, EPAI  , TREST , CONC      , TEMP   , HDEP   ,
-     & ZR   , ZF    , X     , Y         , NPOIN2 , NPOIN3 ,
-     & NPF  , NCOUCH, TASSE , ITASS     , RHOS   , XKV, CFDEP, 
-     & ESOMT, TOCE  , SEDCO , CONC_LAYER, TOCE_LAYER, ES_LAYER,
-     & SEDNCO, MIXTE, EPAICO, EPAINCO, PVSCO, PVSNCO,
-     & PVSNCO0)
+     &(IVIDE   , EPAI  , TREST , CONC  , TEMP      , HDEP      ,
+     & ZR      , ZF    , X     , Y     , NPOIN2    , NPOIN3    ,
+     & NPF     , NCOUCH, TASSE , ITASS , RHOS      , XKV       , 
+     & CFDEP   , ESOMT , TOCE  , SEDCO , CONC_LAYER, TOCE_LAYER,
+     & ES_LAYER, SEDNCO, MIXTE , EPAICO, EPAINCO   , PVSCO     , 
+     & PVSNCO  , PVSNCO0)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -49,7 +49,7 @@
 !+   Call to NOEROD of Sisyphe for non erodable bed in the case of non
 !+   cohesive sediments.
 !
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
 !+        13/10/2014
 !+        V7P0
 !+   New developments in sediment for mixed sediment transport
@@ -58,30 +58,27 @@
 !| CONC           |<--| CONCENTRATION OF MUD BED LAYER
 !| CONC_LAYER     |-->| INPUT CONCENTRATION OF MUD BED LAYER
 !|                |   | (MULTILAYER MODEL)
-!| CONSOL         |-->|
-!| CFDEP          |-->| CONCENTRATION OF SAND LAYER
+!| CFDEP          |<->| CONCENTRATION OF SAND LAYER
 !| EPAI           |<--| THICKNESS OF SOLID FRACTION oF THE BED LAYER
 !|                |   | (EPAI=DZ/(1+IVIDE), DZ BED LAYER THICKNESS)
-!| EPAICO         |<--| THICKNESS OF COHESIVE SUB-LAYER
-!| EPAINCO        |<--| THICKNESS OF NON-COHESIVE SUB-LAYER
+!| EPAICO         |<->| THICKNESS OF COHESIVE SUB-LAYER
+!| EPAINCO        |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
 !| ES_LAYER       |-->| INPUT BED LAYER THICKNESS
 !| ESOMT          |<--| CUMULATED BED EVOLUTION
-!| GIBSON         |-->| GIBSON SETTLING MODEL
 !| HDEP           |<--| THICKNESS OF FRESH DEPOSIT(FLUID MUD LAYER)
+!| ITASS          |-->| INDEX OF MODEL CHOICE
 !| IVIDE          |<--| VOID RATIO
 !|                |   | (GIBSON MODEL ONLY)
 !| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (GIBSON MODEL)
 !| NPF            |<--| NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
-!| NPFMAX         |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES WITHIN THE BED
-!|                |   | (GIBSON MODEL)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPOIN3         |-->| NUMBER OF POINTS IN 3D
-!| PRIVE          |-->| BLOCK OF PRIVATE ARRAYS FOR USER
-!| PVSCO          |<--| VOLUMIC PERCENTAGE OF COHESIVE SEDIMENT
-!| PVSNCO         |<--| VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
+!| PVSCO          |<->| VOLUMIC PERCENTAGE OF COHESIVE SEDIMENT
+!| PVSNCO         |<->| VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
 !| PVSNCO0        |-->| INITIAL VOLUMIC PERCENTAGE OF NON-COHESIVE SEDIMENT
+!| RHOS           |-->| DENSITY OF SEDIMENT
 !| SEDCO          |-->| COHESIVE SEDIMENT (LOGICAL)
 !| SEDNCO         |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
 !| TASSE          |-->| MULTILAYER SETTLING MODEL
@@ -91,13 +88,16 @@
 !| TOCE_LAYER     |-->| INPUT BED SHEAR STRESS
 !| TREST          |<->| CONSOLIDATION TIME SCALE
 !|                |   | (ONLY FOR MULTILAYER MODEL)
-!| X,Y            |-->| COORDINATES OF 2D MESH
+!| X              |-->| FIRST COORDINATE OF 2D MESH
+!| XKV            |-->| NON COHESIVE BED POROSITY
+!| Y              |-->| SECOND COORDINATE OF 2D MESH
 !| ZF             |-->| BOTTOM ELEVATION
 !| ZR             |<--| ELEVATION OF RIDIG BED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : H,Z,NPLAN, DMOY, DEBUG
+      USE INTERFACE_TELEMAC3D, EX_CONDIS => CONDIS
       IMPLICIT NONE
 !
       INTEGER LNG,LU
@@ -133,13 +133,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION ECOUCH,TCAR,MB,PVSCO0
-      INTEGER IPOIN,IC,IPF,CHOIX,NLISS
-      DOUBLE PRECISION, POINTER :: ZS(:)
-!
-!     A POINTER TO THE FREE SURFACE IN Z.
-!
-      ZS => Z(1+(NPLAN-1)*NPOIN2:NPLAN*NPOIN2) 
+      DOUBLE PRECISION ECOUCH,PVSCO0
+      INTEGER IPOIN,IC,IPF
+!      LAST METHOD TO DEFINE HARD BOTTOM
+!      INTEGER CHOIX,NLISS
+!      DOUBLE PRECISION, POINTER :: ZS(:)!
+!      A POINTER TO THE FREE SURFACE IN Z.
+!      ZS => Z(1+(NPLAN-1)*NPOIN2:NPLAN*NPOIN2) 
 !
 !-----------------------------------------------------------------------
 !
@@ -156,17 +156,12 @@
 !       COHESIVE SEDIMENT
 !
         DO IPOIN=1,NPOIN2
+          HDEP(IPOIN) = 0.D0
           DO IC=1, NCOUCH
-            CONC(IPOIN,IC)= CONC_LAYER(IC)
-            TOCE(IPOIN,IC)= TOCE_LAYER(IC)
-          ENDDO
-        ENDDO  
-!       Bed layer thickness HDEP
-        DO IPOIN=1,NPOIN2
-          HDEP(IPOIN) = 0.D0 
-          DO IC=1, NCOUCH
+            CONC(IPOIN,IC) = CONC_LAYER(IC)
+            TOCE(IPOIN,IC) = TOCE_LAYER(IC)
             EPAI(IPOIN,IC) = ES_LAYER(IC)
-            HDEP(IPOIN) = HDEP(IPOIN) + EPAI(IPOIN,IC)  
+            HDEP(IPOIN)    = HDEP(IPOIN) + EPAI(IPOIN,IC)  
           ENDDO        
         ENDDO
 !
@@ -177,58 +172,42 @@
 
 
       IF(SEDNCO) THEN
-!
+!       LAST METHOD TO DEFINE HARD BOTTOM
 !       NON ERODABLE BED: CALLING NOEROD OF SISYPHE
-!
 !       ZS, CHOIX AND NLISS ARE NOT USED IN DEFAULT NOEROD
 !       NOEROD IS IN LIBRARY SISYPHE
-        !CALL NOEROD(H%R,ZF,ZR,ZS,X,Y,NPOIN2,CHOIX,NLISS)
+!       CALL NOEROD(H%R,ZF,ZR,ZS,X,Y,NPOIN2,CHOIX,NLISS)
 !
 !       INITIALISES HDEP=ZF-ZR (NOT USED BY THE MULTILAYER MODEL)
 !
-        !CALL OV('X=Y-Z   ',HDEP,ZF,ZR,0.D0,NPOIN2)
-!
-!       NON COHESIVE SEDIMENT (DIFFERENCE BETWEEN HDEP AND EPAI ?????)
-!                              WHY KEEPING BOTH ??
+!       CALL OV('X=Y-Z   ',HDEP,ZF,ZR,0.D0,NPOIN2)
 !
 !       ONLY ONE LAYER 
         CFDEP = (1.D0-XKV)*RHOS
         DO IPOIN = 1,NPOIN2
           CONC(IPOIN,1) = CFDEP
           EPAI(IPOIN,1) = ES_LAYER(1)
-          HDEP(IPOIN) = EPAI(IPOIN,1)
+          HDEP(IPOIN)   = EPAI(IPOIN,1)
         ENDDO
-!  INITIALISES ZR TO ZF-HDEP
+!       INITIALISES ZR TO ZF-HDEP
         CALL OV('X=Y-Z   ' ,ZR,ZF,HDEP,0.D0,NPOIN2)
-
       ENDIF
 
       IF(MIXTE) THEN
 !
-!       Bed layer concentration
-!
       CFDEP= (1.D0-XKV)*RHOS
-      !PVSNCO0 = 0.5 défini dans les mots clés
       PVSCO0 = 1.D0-PVSNCO0
-
-        DO IPOIN=1,NPOIN2      
-            CONC(IPOIN,1)= CONC_LAYER(1)
-            TOCE(IPOIN,1)= TOCE_LAYER(1)
-        ENDDO  
-!
-!       Bed layer thickness HDEP
 !
         DO IPOIN=1,NPOIN2
-            PVSCO(IPOIN)=PVSCO0
-            PVSNCO(IPOIN)=PVSNCO0
-            EPAICO(IPOIN) = PVSCO(IPOIN) * ES_LAYER(1)
-            EPAINCO(IPOIN) = PVSNCO(IPOIN) * ES_LAYER(1)
-            EPAI(IPOIN,1) = EPAICO(IPOIN) + EPAINCO(IPOIN)
-            HDEP(IPOIN) = EPAI(IPOIN,1)
-! Si c'est possible, ce serait plus simple de faire directement 
-!           HDEP(IPOINT) = HDEP(IPOINT) + ES_LAYER(1)           
+          CONC(IPOIN,1)  = CONC_LAYER(1)
+          TOCE(IPOIN,1)  = TOCE_LAYER(1)
+          PVSCO(IPOIN)   = PVSCO0
+          PVSNCO(IPOIN)  = PVSNCO0
+          EPAICO(IPOIN)  = PVSCO0 * ES_LAYER(1)
+          EPAINCO(IPOIN) = PVSNCO0 * ES_LAYER(1)
+          EPAI(IPOIN,1)  = ES_LAYER(1)
+          HDEP(IPOIN)    = EPAI(IPOIN,1)
         ENDDO
-!
 !
 !       INITIALISES ZR TO ZF-HDEP
         CALL OV('X=Y-Z   ' ,ZR,ZF,HDEP,0.D0,NPOIN2)

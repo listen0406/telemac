@@ -2,10 +2,10 @@
                      SUBROUTINE ERODNC
 !                    *****************
 !
-     &(CFDEP  , WCS     , HDEP     , FLUER , TOB   , DT    ,
-     & NPOIN2 , NPOIN3 , KSPRATIO , AC    , RHOS  , RHO0  , HN ,
-     & GRAV   , DMOY   , CREF     , ZREF  , CF    , ICQ   ,RUGOF,
-     & Z      , UETCAR , SETDEP, EPAINCO, MIXTE)
+     &(CFDEP  , WCS    , HDEP     , FLUER  , TOB   , DT    ,
+     & NPOIN2 , NPOIN3 , KSPRATIO , AC     , RHOS  , RHO0  , HN ,
+     & GRAV   , DMOY   , CREF     , ZREF   , CF    , ICQ   ,RUGOF,
+     & Z      , UETCAR , SETDEP   , EPAINCO, MIXTE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -42,10 +42,11 @@
 !+   depot, which is so far the only official test case of Telemac-3D
 !+   with erosion and deposition. This must be clarified.
 !
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
 !+        13/10/2014
 !+        V7P0
 !+   New developments in sediment for mixed sediment transport
+!+   WC changed into WCS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |-->| CRITICAL SHIELDS PARAMETER
@@ -54,8 +55,7 @@
 !| CREF           |<->| EQUILIBRIUM CONCENTRATION
 !| DMOY           |-->| MEAN DIAMETER OF GRAINS
 !| DT             |-->| TIME STEP
-!| SETDEP         |-->| EXPLICIT SETTLING (INTEGER)
-!| EPAINCO        |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
+!| EPAINCO        |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
 !| FLUER          |<->| EROSION  FLUX
 !| GRAV           |-->| GRAVITY ACCELERATION
 !| HDEP           |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
@@ -72,7 +72,7 @@
 !| TOB            |-->| BOTTOM FRICTION
 !| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
 !| WCS            |-->| SETTLING VELOCITY FOR SAND
-!|     Z          |-->| NODE COORDINATES 
+!| Z              |-->| NODE COORDINATES 
 !| ZREF           |<->| REFERENCE ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -92,9 +92,7 @@
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,ICQ,SETDEP
 !
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2),FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: EPAINCO(NPOIN2)
-!
-!      DOUBLE PRECISION, INTENT(IN)    :: WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: EPAINCO(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(IN)    :: DT,CFDEP,GRAV,RHOS,RHO0
       DOUBLE PRECISION, INTENT(IN)    :: KSPRATIO,AC
@@ -111,7 +109,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IPOIN,I
-      DOUBLE PRECISION USTAR, ROUSE, ROUSE_Z, DELTAZ,QS
+      DOUBLE PRECISION USTAR, ROUSE, ROUSE_Z, DELTAZ, QS
 !
       INTRINSIC MIN,MAX
 !
@@ -175,21 +173,8 @@
         
         DO I=1,NPOIN2
 !
-!       COMPUTES THE EROSION FLUX
-!
         FLUER(I)= WCS(I)*CREF%R(I)
-!
-!       QUANTITY OF SOLID IN THE LAYER BEFORE EROSION
-!
-!       CFDEP IN KG/M3 ( ~ 0.65 RHOS )
         QS=CFDEP*EPAINCO(I)
-!
-!       LAYER THICKNESS AFTER EROSION
-!
-!CV     HDEP(I)=MAX(0.D0,HDEP(I)-(FLUER(I)*DT/CFDEP))
-!
-!       LIMITS THE EROSION FLUX
-!
         FLUER(I)=MIN(FLUER(I),QS/DT)
 !
         ENDDO

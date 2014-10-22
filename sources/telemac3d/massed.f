@@ -4,7 +4,7 @@
 !
      &(MASBED,EPAI,CONC,HDEP,TRA02,NPOIN2,  
      & NPFMAX,NCOUCH,NPF,TASSE,GIBSON,RHOS,VOLU2D,
-     & CFDEP, EPAICO, EPAINCO, MIXTE)
+     & CFDEP,EPAICO,EPAINCO,MIXTE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -45,7 +45,7 @@
 !+        V7P0
 !+   New developments in sediment merged on 25/02/2014.
 !
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
 !+        13/10/2014
 !+        V7P0
 !+   New developments in sediment for mixed sediment transport
@@ -60,12 +60,10 @@
 !| EPAINCO        |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
 !| GIBSON         |-->| LOGICAL FOR GIBSON MODEL
 !| HDEP           |-->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| MASBED         |-->| MASS OF SEDIMENT BED
-!| MASSE          |-->| MASS OF SUSPENDED SEDIMENT
+!| MASBED         |<->| MASS OF SEDIMENT BED
 !| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
 !|                |   | (GIBSON MODEL)
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
 !| NPF            |-->| NUMBER OF POINTS OF THE BOTTOM ON ONE VERTICAL
 !| NPFMAX         |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES THAT
 !|                |   | DISCRETISE MUD BED
@@ -77,6 +75,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_MASSED => MASSED
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU

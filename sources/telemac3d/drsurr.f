@@ -44,7 +44,7 @@
 !+   Comments changed, RHO0 had two meanings, now RHOREF and RHO0.
 !+   Name of corresponding keyword changed.
 !
-!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
 !+        13/10/2014
 !+        V7P0
 !+   New developments in sediment for mixed sediment transport
@@ -66,6 +66,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_DRSURR => DRSURR
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -192,7 +193,7 @@
 !
       IF(SEDI) THEN
         IF(MIXTE) THEN
-          CALL OS('X=X+CY   ',X=DELTAR,Y=TA%ADR(NTRAC-1)%P,
+          CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(NTRAC-1)%P,
      &                       C=(RHOS-RHO0)/(RHO0*RHOS))        
           CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(NTRAC)%P,
      &                       C=(RHOS-RHO0)/(RHO0*RHOS))
