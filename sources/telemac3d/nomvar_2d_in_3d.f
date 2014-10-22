@@ -2,7 +2,7 @@
                      SUBROUTINE NOMVAR_2D_IN_3D
 !                    **************************
 !
-     &(TEXTE,TEXTPR,MNEMO,NTRAC,NAMETRAC,MIXTE)
+     &(TEXTE,TEXTPR,MNEMO,NTRAC,NAMETRAC)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -33,7 +33,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| MIXTE          |-->| LOGICAL FOR MIXED SEDIMENT
 !| MNEMO          |<->| MNEMOTECHNIC NAME
 !| NAMETRAC       |-->| NAME OF TRACERS
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
@@ -41,7 +40,7 @@
 !| TEXTPR         |<->| SEE ABOVE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: NCOUCH, NLAYMAX
+      USE DECLARATIONS_TELEMAC3D, ONLY: NCOUCH, NLAYMAX, MIXTE
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -52,7 +51,6 @@
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
       CHARACTER(LEN=8) , INTENT(INOUT) :: MNEMO(*)
       CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(32)
-      LOGICAL, INTENT(IN) :: MIXTE
 !
       INTEGER, INTENT(IN) :: NTRAC
 ! CV: New array
