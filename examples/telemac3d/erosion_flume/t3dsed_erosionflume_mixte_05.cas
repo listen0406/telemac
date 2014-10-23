@@ -18,7 +18,7 @@ BOUNDARY CONDITIONS FILE        = canalmesh_fond_BC.cli
 2D RESULT FILE                  = r2d_erosionflume_mixte-05.slf
 PARALLEL PROCESSORS             = 8
 VALIDATION = YES
-REFERENCE FILE                  = r3d_erosionflume_mixte-05.ref
+REFERENCE FILE                  = f3d_erosionflume_mixte-05.slf
 /DEBUGGER =1
 /
 /----------------------------------------------

@@ -338,7 +338,7 @@
       IF(NEXT+NTRAC-1.GT.100) THEN
         IF(LNG.EQ.1) WRITE(LU,98)
 98      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR=100 TROP PETIT')
-        IF(LNG.EQ.1) WRITE(LU,99)
+        IF(LNG.EQ.2) WRITE(LU,99)
 99      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR=100 TOO SMALL')
       ENDIF
 !
@@ -375,26 +375,24 @@
 !       
       IF(MIXTE) THEN 
 !       PERCENTAGE OF MUD IN THE BED
-        IF (LNG.EQ.2) THEN
-        TEXTE (NEXT)  = 'MUD PERCENTAGE                 '
-        TEXTPR (NEXT) = 'MUD PERCENTAGE                 '
-        ELSE
-        TEXTE (NEXT)  = 'POURCENTAGE VASE                '
-        TEXTPR (NEXT) = 'POURCENTAGE VASE                '
+        IF(LNG.EQ.1) THEN
+          TEXTE(NEXT) = 'POURCENTAGE VASE                '
         ENDIF    
-        MNEMO(NEXT)   = 'PVSCO   '
+        IF(LNG.EQ.2) THEN
+          TEXTE(NEXT) = 'MUD PERCENTAGE                  '
+        ENDIF
+        MNEMO(NEXT) = 'PVSCO   '
 !       PERCENTAGE OF SAND IN THE BED
-        IF (LNG.EQ.2) THEN
-        TEXTE (NEXT+1)  = 'SAND PERCENTAGE                '
-        TEXTPR (NEXT+1) = 'SAND PERCENTAGE                '
-        ELSE
-        TEXTE (NEXT+1)  = 'POURCENTAGE SABLE               ' 
-        TEXTPR (NEXT+1) = 'POURVENTAGE SABLE               ' 
+        IF(LNG.EQ.1) THEN
+          TEXTE(NEXT+1) = 'POURCENT. SABLE                 ' 
+        ENDIF    
+        IF(LNG.EQ.2) THEN
+          TEXTE(NEXT+1) = 'SAND PERCENTAGE                 '
         ENDIF 
-        MNEMO(NEXT+1)   = 'PVSNCO  '
+        MNEMO(NEXT+1) = 'PVSNCO  '
       ENDIF
 
-      DO I=NEXT,100
+      DO I=38,100
         TEXTPR(I)=TEXTE(I)
       ENDDO
 !

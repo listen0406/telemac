@@ -150,7 +150,7 @@
 !     --------------------------------------------------------
 !     INITIAL CONDITIONS FOR THE MULTILAYER COHESIVE BED MODEL
 !     --------------------------------------------------------
-!      
+!
       IF(SEDCO) THEN
 !
 !       COHESIVE SEDIMENT

@@ -57,7 +57,7 @@
 !| DT             |-->| TIME STEP
 !| EPAI           |<->| THICKNESS OF SOLID BED LAYER
 !|                |   | (EPAI=DZ/(1+IVIDE), DZ total bed thickness)
-!| EPAICO         |<->| THICKNESS OF COHESIVE SUB-LAYER
+!| EPAICO         |-->| THICKNESS OF COHESIVE SUB-LAYER
 !| FLUER          |<->| EROSION  FLUX
 !| HN             |-->| DEPTH AT TIME N
 !| HMIN           |-->| MINIMAL VALUE FOR DEPTH
@@ -67,6 +67,7 @@
 !|                |   | (GIBSON MODEL)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| TOB            |-->| BOTTOM FRICTION
+!| TOCE           |-->| CRITICAL EROSION SHEAR STRESS 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

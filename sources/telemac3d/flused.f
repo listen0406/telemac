@@ -7,7 +7,7 @@
      & X      , Y      , Z      , HN      ,
      & GRADZFX, GRADZFY, GRADZSX, GRADZSY ,
      & TOB    , FLUDPT , FLUER  , TOCD    ,
-     & NPOIN3 , NPOIN2 , NPLAN  , KLOG    ,   
+     & NPOIN3 , NPOIN2 , NPLAN  , KLOG    ,
      & HMIN   , SEDCO  , SETDEP , SEDNCO  ,
      & WCS    , MIXTE  , FLUDPTC, FLUDPTNC)
 !
@@ -165,15 +165,15 @@
             IF(IPBOT%I(I).NE.NPLAN-1) THEN
 !             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
               I3D=I+IPBOT%I(I)*NPOIN2
-              FLUDPT(I)= WC(I3D)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+              FLUDPT(I) = WC(I3D)*MAX(1.D0-TOB(I)/MAX(TOCD,1.D-6),0.D0)
             ELSE
 !             TIDAL FLAT
-              FLUDPT(I)= 0.D0
+              FLUDPT(I) = 0.D0
             ENDIF
           ENDDO
         ELSE
           DO I=1,NPOIN2
-            FLUDPT(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+            FLUDPT(I) = WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
           ENDDO
         ENDIF
 !
@@ -187,15 +187,15 @@
           DO I=1,NPOIN2
             IF(IPBOT%I(I).NE.NPLAN-1) THEN
 !             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
-              FLUDPT(I)= WC(I)
+              FLUDPT(I) = WC(I)
             ELSE
 !             TIDAL FLAT
-              FLUDPT(I)= 0.D0
+              FLUDPT(I) = 0.D0
             ENDIF
           ENDDO
         ELSE
           DO I=1,NPOIN2
-            FLUDPT(I)= WC(I)
+            FLUDPT(I) = WC(I)
           ENDDO
         ENDIF
 !
@@ -207,10 +207,10 @@
           DO I=1,NPOIN2
             IF(IPBOT%I(I).NE.NPLAN-1) THEN
 !             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
-             I3D=I+IPBOT%I(I)*NPOIN2
-             FLUDPTC(I)= WC(I3D)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
-             FLUDPTNC(I)= WCS(I)
-             FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
+              I3D = I+IPBOT%I(I)*NPOIN2
+              FLUDPTC(I) = WC(I3D)*MAX(1.D0-TOB(I)/MAX(TOCD,1.D-6),0.D0)
+              FLUDPTNC(I)= WCS(I)
+              FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
             ELSE
 !             TIDAL FLAT
               FLUDPT   = 0.D0
@@ -220,9 +220,9 @@
           ENDDO
         ELSE
           DO I=1,NPOIN2
-            FLUDPTC(I)= WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
-            FLUDPTNC(I)= WCS(I)
-            FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
+            FLUDPTC(I)  = WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+            FLUDPTNC(I) = WCS(I)
+            FLUDPT(I)   = FLUDPTC(I)+FLUDPTNC(I)
           ENDDO
         ENDIF
 !
@@ -238,7 +238,7 @@
 !       USING HMIN TO CLIP EROSION (DIFFERENT FROM USING IPBOT)
         DO I=1,NPOIN2
           IF(HN(I).LE.HMIN) THEN
-            FLUER(I)= 0.D0
+            FLUER(I) = 0.D0
           ENDIF            
         ENDDO
 !
@@ -253,8 +253,8 @@
       ELSEIF(SIGMAG.OR.OPTBAN.EQ.1) THEN
 !
         DO I=1,NPOIN2
-          ATABOF(I)=0.D0
-          BTABOF(I)=0.D0
+          ATABOF(I) = 0.D0
+          BTABOF(I) = 0.D0
           IF(LITABF(I).EQ.KLOG) THEN
 !           NO EROSION AND DEPOSITION ON TIDAL FLATS
             IF(IPBOT%I(I).NE.NPLAN-1) THEN
