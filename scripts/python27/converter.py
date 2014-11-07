@@ -21,7 +21,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import remove
+import os
 import subprocess as sp
 from optparse import OptionParser
 
@@ -166,7 +166,13 @@ if __name__ == "__main__":
              dest="debug",
              default=False,
              help="Enable debug mode which displays more informations during run time")
-   
+   # root directory
+   parser.add_option("-r", "--rootdir",
+                     type = "string",
+                     dest = "rootDir",
+                     default = None,
+                     help="specify the root, default is taken from config file")
+
    # reading the options
    options, args = parser.parse_args()
 
@@ -219,10 +225,22 @@ if __name__ == "__main__":
       casName = 'stb'+extens+".cas"
       with open(casName,"w") as fobj:
          fobj.write(cas)
+
       # Running stbtel
-      sp.call(["stbtel.py", casName])
+      path_stbtel = "stbtel.py"
+      if options.rootDir is not None:
+        path_stbtel = os.path.join(options.rootDir, "scripts", "python27", path_stbtel)
+      stbtel_args = [path_stbtel, casName]
+      if options.rootDir is not None:
+        stbtel_args += ["-r", options.rootDir]
+      print "Calling:", " ".join(stbtel_args)
+      rc = sp.call(stbtel_args)
+
       # Remove the case file
-      remove(casName)
+      os.remove(casName)
+      
+      if rc != 0:
+        sys.exit(rc)
 
    print '\n\n'+'~'*72
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
