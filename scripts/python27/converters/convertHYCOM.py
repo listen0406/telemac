@@ -16,8 +16,9 @@
 """@details
    Contains server read functions to convert to SELAFIN file
 """
-"""@history 30/04/2011 -- Laure C. Grignon
-   First attempt to extract HYCOM data and dump it into an ASCII file
+"""@history 30/04/2013 -- Sebastien E. Bourban and Juliette C.E. Parisi
+   Complete re-write of the work prototype by Laure Grignon, including
+   the production of 2D and 3D SELAFIN files.
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
