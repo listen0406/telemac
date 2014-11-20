@@ -12,7 +12,7 @@ import string, re, os, sys, getopt, time, shutil
 # Help
 ######################################################################
 pathapp, appname = os.path.split(__file__)
-VERSION = u"0.1.0"
+VERSION = u"0.1.1"
 def help() :
     print (u"""
 Help on %(app)s :
@@ -42,6 +42,11 @@ Help on %(app)s :
  
 """ % ({u"app":appname, u"version" :VERSION  })).decode(u'UTF-8')
 
+######################################################################
+# CParams
+######################################################################
+class CMedFile2BoundaryConditionDataFileException(Exception):
+    pass
 ######################################################################
 # CParams
 ######################################################################
@@ -312,28 +317,68 @@ class CBorder :
                     segPntIndex = 1
             segIndex += 1            
         return segIndex0, segPntIndex    
-            
+
     def createOrderedPointIndexes( self, \
                                    segIndex, \
                                    segPntIndex, \
                                    seg2Connectivity ):
+        """
+segIndex and segPntIndex must point to the end points of the edge, otherwise no 
+values are to be set (None).
+        """            
         if not self.ordered :
             self.ordered = True
-            
             segNb = len( self.segments )
             
+            if segIndex == None :
+                # we have to find one of two border points
+                notFound = True
+                segIndex1 = 0
+                while notFound and ( segIndex1 < segNb ) :
+                    seg = self.segments[ segIndex1 ]
+                    pntIndex1 = 0
+                    while notFound and ( pntIndex1 < 2 ) :
+                        pnt1 = seg2Connectivity[ seg * 2 + pntIndex1 ]
+                        pntCount = 0
+                        segIndex2 = 0
+                        while notFound and ( segIndex2 < segNb ) :
+                            seg2 = self.segments[ segIndex2 ]
+                            pntIndex2 = 0
+                            while notFound and ( pntIndex2 < 2 ) :
+                                pnt2 = seg2Connectivity[ seg2 * 2 + pntIndex2 ]
+                                if pnt2 == pnt1 :
+                                    pntCount += 1
+                                if notFound :
+                                    pntIndex2 += 1                    
+                            if notFound :
+                                segIndex2 += 1                       
+                        if pntCount == 1 :
+                            notFound = False 
+                            segIndex =  segIndex1
+                            segPntIndex = pntIndex1
+                            
+                        if notFound :
+                            pntIndex1 += 1                    
+                    if notFound :
+                        segIndex1 += 1
+                if notFound :
+                    # the border is looped
+                    segIndex =  0
+                    segPntIndex = 0
             loopInc = 0
             while loopInc < segNb :
                 loopInc += 1
                 seg = self.segments[ segIndex ]
                 pnt = seg2Connectivity[seg * 2 + segPntIndex ]
                 self.pointIndexes.append( pnt )
+                
                 if loopInc == segNb :
                     if segPntIndex == 0 :
                         pnt2 = seg2Connectivity[seg * 2 + 1 ]
                     else :
                         pnt2 = seg2Connectivity[seg * 2  ]
                     self.pointIndexes.append( pnt2 )
+                    
                         
                 if segPntIndex == 0 :
                     pntToFind = seg2Connectivity[seg * 2 + 1 ]
@@ -358,6 +403,7 @@ class CBorder :
                             pass                        
                     segIndToFind += 1
                     
+                                
     def toGnuPlotData(self, filename, seg2Connectivity, \
                                           nodeCoordinates, spaceDim ):
         datFile= open( filename, "w" )
@@ -423,12 +469,19 @@ def loadGroupFile(groupFileName):
 ######################################################################
 def loadMedFile(medFileName, limitConditions):
     nodeCoordinates = None
+
+    leftBottomX = sys.float_info.max
+    leftBottomY = sys.float_info.max
     
     boundaryLimitData = CBoundaryLimitData()
     
     ##################################################################
     medFileId = MEDfileOpen(medFileName, MED_ACC_RDONLY)    
     meshNumber = MEDnMesh(medFileId)
+
+    if meshNumber > 1 :
+        raise CMedFile2BoundaryConditionDataFileException( \
+                                             "Med file must have only one mesh")
     
     for meshNum in range(1, meshNumber + 1):
         
@@ -519,21 +572,20 @@ def loadMedFile(medFileName, limitConditions):
                       condLimit.family.append(int(familyNum))
                       
         ##############################################################
-        leftBottomX = sys.float_info.max
-        leftBottomY = sys.float_info.max
         
         borderIndex = -1
         for borderName, limitCond in limitConditions.items() :
             borderIndex += 1            
             fam = limitCond.family
-            border  = CBorder( borderName, limitCond )
-            borderSegmentIndex = -1
+            border  = CBorder( borderName, limitCond )            
             boundaryLimitData.borderList.append( border )
              
-             
+            borderSegmentIndex = -1 
             for seg2 in range(0, seg2nodeNumber) :                                
+                
                 segfam = int(seg2NodeFamily[ seg2 ])                            
                 if segfam in fam  :
+                        
                     border.segments.append( seg2 )
                     borderSegmentIndex += 1
                     
@@ -557,6 +609,7 @@ def loadMedFile(medFileName, limitConditions):
                         point2Z = 0                        
                     else :
                         pass
+
                     
                     if ( leftBottomX > point1X ) or \
                        (leftBottomY>point1Y):
@@ -579,8 +632,47 @@ def loadMedFile(medFileName, limitConditions):
                         boundaryLimitData.lftBtmBrdSegIndex = \
                                                     borderSegmentIndex                                                
                         boundaryLimitData.lftBtmBrdSegPntIndex = 1
-                         
+                                        
+        
     MEDfileClose(medFileId)
+    
+## Look for the nearest node to (leftBottomX,leftBottomY) following the axe(y=x)
+#    diagDistance = sys.float_info.max
+#    borderIndex = -1
+#    for border in boundaryLimitData.borderList :
+#        borderIndex += 1
+#        borderSegmentIndex = -1
+#        for seg in border.segments :
+#            borderSegmentIndex += 1
+#            point1Index = seg2Connectivity[ seg * 2 ]
+#            point2Index = seg2Connectivity[ seg * 2 + 1 ] 
+#
+#            addr1 = ( point1Index - 1) * spaceDim
+#            addr2 = ( point2Index - 1) * spaceDim
+#
+#            pointX = nodeCoordinates[ addr1 ]                        
+#            pointY = nodeCoordinates[ addr1+1 ]            
+#            diagX = (pointX-leftBottomX)+(pointX-leftBottomX)
+#            diagY = (pointY-leftBottomY)+(pointY-leftBottomY)            
+#            diagD= diagX*diagX+diagY*diagY
+#            if diagD < diagDistance :
+#                diagDistance = diagD
+#                boundaryLimitData.lftBtmBrdIndex = borderIndex
+#                boundaryLimitData.lftBtmBrdSegIndex = borderSegmentIndex                                                
+#                boundaryLimitData.lftBtmBrdSegPntIndex = 0
+#
+#            pointX = nodeCoordinates[ addr2 ]
+#            pointY = nodeCoordinates[ addr2+1 ]
+#            diagX = (pointX-leftBottomX)+(pointY-leftBottomY)
+#            diagY = diagX
+#            diagD= diagX*diagX+diagY*diagY
+#            if diagD < diagDistance :
+#                diagDistance = diagD
+#                boundaryLimitData.lftBtmBrdIndex = borderIndex
+#                boundaryLimitData.lftBtmBrdSegIndex = borderSegmentIndex                                                
+#                boundaryLimitData.lftBtmBrdSegPntIndex = 0
+    
+    
     ##################################################################
     boundaryLimitData.nodeNumber = nodeNumber
     boundaryLimitData.nodeCoordinates = nodeCoordinates
@@ -592,7 +684,7 @@ def loadMedFile(medFileName, limitConditions):
 ######################################################################
 def writeBcdLine( bcdFile, pntLineIndex, border, pnt, colorNumber  ):
     if pntLineIndex == 0 :
-      comment = " # %s %d - %d" %( \
+        comment = " # %s %d - %d" %( \
             border.name, \
             border.pointIndexes[0], \
             border.pointIndexes[-1])
@@ -622,10 +714,9 @@ def saveToBcdFile( bcdFilePath, bldData ):
     
     del bldData.borderList[ bldData.lftBtmBrdIndex ]
     externalBorder.createOrderedPointIndexes( \
-                    bldData.lftBtmBrdSegIndex, \
-                    bldData.lftBtmBrdSegPntIndex, \
+                    None, \
+                    None, \
                     bldData.seg2Connectivity )
-    
     borderNb= len( bldData.borderList )
             
     while borderNb > 0 :
@@ -643,6 +734,7 @@ def saveToBcdFile( bcdFilePath, bldData ):
             if segIndex != None :
                 
                 loop.name += "_"+border2.name
+                
                 border2.createOrderedPointIndexes( segIndex, \
                                segPntIndex, bldData.seg2Connectivity )
                 loop.borders.append( border2  )
@@ -660,11 +752,15 @@ def saveToBcdFile( bcdFilePath, bldData ):
             loops.append( loop )
                         
             border = bldData.borderList[0]
+            
             loop.name = border.name 
             loop.borders.append( border )
             
+            
             border.createOrderedPointIndexes( 0, 0, \
                                             bldData.seg2Connectivity )
+                                            
+                                            
             del bldData.borderList[ 0 ]
             borderNb= len( bldData.borderList )
         
@@ -685,6 +781,7 @@ def saveToBcdFile( bcdFilePath, bldData ):
         
         borderNb = len( loop.borders )        
         for border in loop.borders :            
+            
             if borderIndex == 0 :
                 if borderIndex == borderNb-1 :
                     pntLineIndex = 0                
@@ -694,6 +791,7 @@ def saveToBcdFile( bcdFilePath, bldData ):
                         pntLineIndex += 1
                         colorNumber += 1
                 else :
+                    
                     pntLineIndex = 0                
                     for pnt in border.pointIndexes :
                         writeBcdLine( bcdFile, pntLineIndex, border,\
@@ -702,13 +800,15 @@ def saveToBcdFile( bcdFilePath, bldData ):
                         colorNumber += 1                
             else :
                 if borderIndex == borderNb-1 :
+                    
                     pntLineIndex = 0
                     for pnt in border.pointIndexes[ 1:-1 ] :                        
                         writeBcdLine( bcdFile, pntLineIndex, border,\
                                       pnt, colorNumber  )                        
                         pntLineIndex += 1
-                        colorNumber += 1                    
+                        colorNumber += 1  
                 else :
+                    
                     pntLineIndex = 0
                     for pnt in border.pointIndexes[ 1: ] :
                         writeBcdLine( bcdFile, pntLineIndex, border,\
