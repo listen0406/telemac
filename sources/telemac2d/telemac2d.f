@@ -818,8 +818,6 @@
         ENDIF
       ENDIF
 !
-      TMAX=DUREE+AT0
-!
 !-----------------------------------------------------------------------
 !
 !  INITIALISES PARAMETERS SPECIFIC TO FINITE VOLUMES
@@ -851,6 +849,8 @@
             STOP
           ENDIF
         ENDIF
+!
+        TMAX=DUREE+AT0
 ! 
       ENDIF
 !
@@ -1751,7 +1751,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORD'
       CALL BORD(HBOR%R,UBOR%R,VBOR%R,TBOR,
-     &          U,V,H,ZF%R,MESH%NBOR%I,W1,T8,
+     &          U,V,H,ZF%R,MESH%NBOR%I,W1_FV,T8,
      &          LIHBOR%I,LIUBOR%I,LITBOR,
      &          MESH%XNEBOR%R,MESH%YNEBOR%R,NPOIN,NPTFR,
      &          NPTFR2,AT,

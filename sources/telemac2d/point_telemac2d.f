@@ -481,6 +481,10 @@
 !     ARRAY P0 OF SIZE 2
       MEMW1 = MAX(3,1+MEMW1/BIEF_NBMPTS(IELM0,MESH))
       CALL BIEF_ALLVEC(1,W1,'W1    ',IELM0,MEMW1,1,MESH)
+!     WORKING ARRAY FOR FV USED ONLY FOR DEBIMP
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        CALL BIEF_ALLVEC(1,W1_FV,'W1_FV ',IELM0,MESH%NELEB,1,MESH)
+      ENDIF
 !
 !_______________________________________________________________________
 !
