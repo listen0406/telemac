@@ -307,7 +307,7 @@ class CBorder :
             
             if pnt == pntIndex :
                 notFound = False
-                segIndex = segIndex
+                segIndex0 = segIndex
                 segPntIndex = 0
             else :
                 pnt = seg2Connectivity[ seg * 2 + 1 ]
