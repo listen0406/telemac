@@ -667,7 +667,6 @@ class Figure2D(Caster):
       # ~~> unkonwn
       else: # TODO: raise exception
          print '... do not know how to do this type of extraction: ' + what['type'].split(':')[1]
-         print 'three'
 
       # ~~> unkonwn
       #else: # TODO: raise exception
