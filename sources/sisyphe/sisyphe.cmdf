@@ -34,15 +34,15 @@ files: bief_def.f
   cpstvc.f
   bief_nbsegel.f
   segbor.f
-  cpikle3.f
-  bief_ininds.f
   lit.f
   readgeo1.f
+  bief_ininds.f
   corrxy.f
   readgeo3.f
   readgeo2.f
   mxptel31.f
   mxptel.f
+  cpikle3.f
   cpikle2.f
   ov_2.f
   almesh.f
@@ -57,6 +57,7 @@ files: bief_def.f
   fond.f
   strche.f
   fonstr.f
+  mini.f
   paraco.f
   parcom2.f
   parcom2_seg.f
@@ -114,7 +115,6 @@ files: bief_def.f
   vc01pp.f
   vc05oo.f
   vc14aa.f
-  mini.f
   maxi.f
   double_to_integer.f
   vc03aa.f
@@ -544,6 +544,7 @@ files: declarations_parallel.F
   p_init.F
   p_imax.F
   interface_parallel.f
+  p_dsum.F
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
@@ -551,7 +552,6 @@ files: declarations_parallel.F
   p_iwriti8.F
   p_dmax.F
   p_dmin.F
-  p_dsum.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
   p_mpi_type_commit.F

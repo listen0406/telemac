@@ -7,11 +7,18 @@
 !+       CREATION OF THE FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      MODULE M_HANDLE_VAR_T2D
+      MODULE API_HANDLE_VAR_T2D
         
-        USE M_HANDLE_ERROR_T2D
-        USE M_INSTANCE_T2D
+        USE API_HANDLE_ERROR_T2D
+        USE API_INSTANCE_T2D
+        ! Size of the string containing the name of a variable
         INTEGER, PARAMETER :: T2D_VAR_LEN=40
+        ! Size of the string containing the type of a variable
+        INTEGER, PARAMETER :: T2D_TYPE_LEN=10
+        ! Size of the string containing the information about a variable
+        INTEGER, PARAMETER :: T2D_INFO_LEN=200
+        ! The maximum number of variable
+!TODO: Update nb_var_t2d to real value + update all fonctions
         INTEGER, PARAMETER :: NB_VAR_T2D=100
 !  
       CONTAINS
@@ -27,7 +34,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM INST   [IN,OUT]    THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
-      !PARAM VALUE     [OUT]    CONTAINIS THE READ VALUE
+      !PARAM VALUE     [OUT]    CONTAINS THE READ VALUE
       !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
       !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
       !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
@@ -38,7 +45,7 @@
      &     (INST, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
         TYPE(INSTANCE_T2D),         INTENT(IN) :: INST
-        CHARACTER(LEN=40), INTENT(IN) :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN) :: VARNAME
         DOUBLE PRECISION,           INTENT(OUT):: VALUE
         INTEGER,                    INTENT(IN) :: INDEX1
         INTEGER,                    INTENT(IN) :: INDEX2
@@ -109,7 +116,7 @@
      &     (INST, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
         TYPE(INSTANCE_T2D),    INTENT(INOUT) :: INST
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         DOUBLE PRECISION,      INTENT(IN) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -172,7 +179,7 @@
      &     (INST, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(OUT) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -234,7 +241,7 @@
      &     (INST, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           TYPE(INSTANCE_T2D),    INTENT(INOUT) :: INST
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(IN) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -279,7 +286,7 @@
      &     (INST, VARNAME, VALUE, VALUELEN, IERR)
 !
           TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(IN) :: VALUELEN
           CHARACTER,             INTENT(OUT) :: VALUE(VALUELEN)
           INTEGER,               INTENT(OUT) :: IERR
@@ -334,7 +341,7 @@
      &     (INST, VARNAME, VALUE, VALUELEN, IERR)
 !
           TYPE(INSTANCE_T2D),    INTENT(INOUT) :: INST
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(IN) :: VALUELEN
           CHARACTER,             INTENT(IN) :: VALUE(VALUELEN)
           INTEGER,               INTENT(OUT) :: IERR
@@ -344,11 +351,9 @@
           IERR = 0
           IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
             I = INST%T2DRES
-            PRINT *, 'T2DRES',INST%T2D_FILES(I)%ACTION
             DO J=1,VALUELEN
               INST%T2D_FILES(I)%NAME(J:J) = VALUE(J)
             ENDDO
-            PRINT *, 'T2DRES',INST%T2D_FILES(I)%ACTION
           ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
             IERR = 1 
           ELSE
@@ -380,7 +385,7 @@
      &     (INST, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(OUT) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -422,7 +427,7 @@
      &     (INST, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           TYPE(INSTANCE_T2D),    INTENT(INOUT) :: INST
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(IN) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -463,7 +468,7 @@
       SUBROUTINE GET_VAR_SIZE_T2D_D
      &         (INST, VARNAME, DIM1, DIM2, DIM3, IERR)
         TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(OUT) :: DIM1
         INTEGER,               INTENT(OUT) :: DIM2
         INTEGER,               INTENT(OUT) :: DIM3
@@ -480,6 +485,24 @@
           DIM1 = INST%UBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VBOR') THEN
           DIM1 = INST%VBOR%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
+          VALUE = INST%MESH%XNEBOR%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
+          VALUE = INST%MESH%YNEBOR%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
+          VALUE = INST%H%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTH') THEN
+          VALUE = INST%DH%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
+          VALUE = INST%ZF%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYU') THEN
+          VALUE = INST%U%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYV') THEN
+          VALUE = INST%V%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          VALUE = INST%MESH%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          VALUE = INST%MESH%Y%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           DIM1 = INST%TE5%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
@@ -490,8 +513,14 @@
           DIM1 = INST%LIVBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           DIM1 = SIZE(INST%TE5%R)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
+          VALUE = SIZE(INST%COTE)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
+          VALUE = SIZE(INST%FLUX_BOUNDARIES)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           DIM1 = SIZE(INST%CHESTR%R)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
+          DIM1 = 144
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -518,11 +547,11 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_T2D_D
      &        (VARNAME, VARTYPE, READONLY, NDIM, IERR)
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
-          CHARACTER(LEN=10),     INTENT(OUT) :: VARTYPE
-          INTEGER,               INTENT(OUT) :: READONLY
-          INTEGER,               INTENT(OUT) :: NDIM
-          INTEGER,               INTENT(OUT) :: IERR
+          CHARACTER(LEN=T2D_VAR_LEN),  INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_TYPE_LEN), INTENT(OUT) :: VARTYPE
+          INTEGER,                     INTENT(OUT) :: READONLY
+          INTEGER,                     INTENT(OUT) :: NDIM
+          INTEGER,                     INTENT(OUT) :: IERR
 !
           IERR = 0
           VARTYPE = ''
@@ -555,6 +584,54 @@
             NDIM = 1
           ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIVBOR') THEN
             VARTYPE = 'INTEGER'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTH') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYU') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYV') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
+            VARTYPE = 'DOUBLE'
+            READONLY = 1
+            NDIM = 1
+          ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
+            VARTYPE = 'DOUBLE'
             READONLY = 1
             NDIM = 1
           ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
@@ -592,8 +669,8 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_LIST_T2D_D(VARNAME, VARINFO, IERR)
 !
-        CHARACTER(LEN=40), INTENT(OUT) :: VARNAME(NB_VAR_T2D)
-        CHARACTER(LEN=200), INTENT(OUT) :: VARINFO(NB_VAR_T2D)
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(OUT) :: VARNAME(NB_VAR_T2D)
+        CHARACTER(LEN=T2D_INFO_LEN), INTENT(OUT) :: VARINFO(NB_VAR_T2D)
         INTEGER, INTENT(OUT) :: IERR
 !
         INTEGER :: I
@@ -633,16 +710,19 @@
         VARINFO(I) = ''
         I = I + 1
         VARNAME(I) = 'MODEL.WATERDEPTH'
-        VARINFO(I) = ''
+        VARINFO(I) = 'DEPTH OF THE WATER'
+        I = I + 1
+        VARNAME(I) = 'MODEL.INCWATERDEPTH'
+        VARINFO(I) = 'INCREASE IN THE THE DEPTH OF THE WATER'
         I = I + 1
         VARNAME(I) = 'MODEL.BOTTOMELEVATION'
-        VARINFO(I) = ''
+        VARINFO(I) = 'LEVEL OF THE BOTTOM'
         I = I + 1
         VARNAME(I) = 'MODEL.VELOCITYU'
-        VARINFO(I) = ''
+        VARINFO(I) = 'VELOCITY ON U'
         I = I + 1
         VARNAME(I) = 'MODEL.VELOCITYV'
-        VARINFO(I) = ''
+        VARINFO(I) = 'VELOCITY ON V'
         I = I + 1
         VARNAME(I) = 'MODEL.X'
         VARINFO(I) = 'X COORDINATES FOR EACH POINT OF THE MESH'
@@ -654,7 +734,7 @@
         VARINFO(I) = ''
         I = I + 1
         VARNAME(I) = 'MODEL.POROSITY'
-        VARINFO(I) = ''
+        VARINFO(I) = 'POROSITY'
         I = I + 1
         VARNAME(I) = 'MODEL.KP1BOR'
         VARINFO(I) = ''
@@ -666,10 +746,10 @@
         VARINFO(I) = ''
         I = I + 1
         VARNAME(I) = 'MODEL.NPTFR'
-        VARINFO(I) = ''
+        VARINFO(I) = 'NUMBER OF BOUNDARY POINTS'
         I = I + 1
         VARNAME(I) = 'MODEL.NTIMESTEPS'
-        VARINFO(I) = ''
+        VARINFO(I) = 'NUMBER OF TIME STEPS'
         I = I + 1
         VARNAME(I) = 'MODEL.NELMAX'
         VARINFO(I) = ''
@@ -1079,4 +1159,4 @@
 !!         enddo
 !!       end subroutine t2d_set_user_var_z
 !
-      END MODULE M_HANDLE_VAR_T2D
+      END MODULE API_HANDLE_VAR_T2D

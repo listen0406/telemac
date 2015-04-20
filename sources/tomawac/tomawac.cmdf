@@ -389,15 +389,15 @@ files: bief_def.f
   ielbor.f
   bief_nbsegel.f
   segbor.f
-  cpikle3.f
-  bief_ininds.f
   readgeo1.f
+  bief_ininds.f
   corrxy.f
   readgeo3.f
   readgeo2.f
+  bief_nbfel.f
   mxptel31.f
   mxptel.f
-  bief_nbfel.f
+  cpikle3.f
   cpikle2.f
   almesh.f
   read_submit.f
@@ -428,6 +428,7 @@ files: majus.f
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_init.F
+  interface_parallel.f
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
   p_mpi_type_commit.F
@@ -448,7 +449,6 @@ files: declarations_parallel.F
   p_dsum.F
   p_ireadi8.F
   p_iwriti8.F
-  interface_parallel.f
   p_dmax.F
   p_dmin.F
   p_ireadi.F

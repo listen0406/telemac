@@ -7,33 +7,13 @@
 !+       CREATION OF THE FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      MODULE API_T2D
+      MODULE API_INTERFACE_T2D
 !
-      USE M_HANDLE_ERROR_T2D
-      USE M_HANDLE_VAR_T2D
-      USE M_INSTANCE_T2D
-      USE M_RUN_T2D
+      USE API_HANDLE_ERROR_T2D
+      USE API_HANDLE_VAR_T2D
+      USE API_INSTANCE_T2D
+      USE API_RUN_T2D
       IMPLICIT NONE
-      PRIVATE 
-!
-      PUBLIC :: RUN_SET_CONFIG_T2D
-      PUBLIC :: RUN_READ_CASE_T2D
-      PUBLIC :: RUN_ALLOCATION_T2D
-      PUBLIC :: RUN_INIT_T2D
-      PUBLIC :: RUN_TIMESTEP_T2D
-      PUBLIC :: RUN_FINALIZE_T2D
-      PUBLIC :: GET_DOUBLE_T2D
-      PUBLIC :: SET_DOUBLE_T2D
-      PUBLIC :: GET_INTEGER_T2D
-      PUBLIC :: SET_INTEGER_T2D
-      PUBLIC :: GET_STRING_T2D
-      PUBLIC :: SET_STRING_T2D
-      PUBLIC :: GET_BOOLEAN_T2D
-      PUBLIC :: SET_BOOLEAN_T2D
-      PUBLIC :: GET_VAR_TYPE_T2D
-      PUBLIC :: GET_VAR_SIZE_T2D
-      PUBLIC :: GET_VAR_LIST_T2D
-      PUBLIC :: GET_ERROR_MESSAGE_T2D
 !     
       CONTAINS
 !
@@ -276,7 +256,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         DOUBLE PRECISION,      INTENT(OUT) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -313,7 +293,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         DOUBLE PRECISION,      INTENT(IN) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -350,7 +330,7 @@
      &             INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(OUT) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -387,7 +367,7 @@
      &             INDEX1, INDEX2, INDEX3, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUE
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
@@ -424,7 +404,7 @@
      &             VALUELEN, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
         CHARACTER,             INTENT(OUT) :: VALUE(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
@@ -459,7 +439,7 @@
      &             VALUELEN, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
         CHARACTER,             INTENT(IN) :: VALUE(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
@@ -494,7 +474,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(OUT) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -531,7 +511,7 @@
      &     (ID, VARNAME, VALUE, INDEX1, INDEX2, INDEX3, IERR)
 !
           INTEGER,               INTENT(IN) :: ID
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
           INTEGER,               INTENT(IN) :: VALUE
           INTEGER,               INTENT(IN) :: INDEX1
           INTEGER,               INTENT(IN) :: INDEX2
@@ -567,8 +547,8 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_T2D
      &        (VARNAME, VARTYPE, READONLY, NDIM, IERR)
-          CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
-          CHARACTER(LEN=10),     INTENT(OUT) :: VARTYPE
+          CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
+          CHARACTER(LEN=T2D_TYPE_LEN),     INTENT(OUT) :: VARTYPE
           INTEGER,               INTENT(OUT) :: READONLY
           INTEGER,               INTENT(OUT) :: NDIM
           INTEGER,               INTENT(OUT) :: IERR
@@ -596,7 +576,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_SIZE_T2D(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
         INTEGER,               INTENT(IN) :: ID
-        CHARACTER(LEN=40), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(OUT) :: DIM1
         INTEGER,               INTENT(OUT) :: DIM2
         INTEGER,               INTENT(OUT) :: DIM3
@@ -626,8 +606,8 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_LIST_T2D(VARNAME, VARINFO, IERR)
 !
-        CHARACTER(LEN=40), INTENT(OUT) :: VARNAME(NB_VAR_T2D)
-        CHARACTER(LEN=200), INTENT(OUT) :: VARINFO(NB_VAR_T2D)
+        CHARACTER(LEN=T2D_VAR_LEN), INTENT(OUT) :: VARNAME(NB_VAR_T2D)
+        CHARACTER(LEN=T2D_INFO_LEN), INTENT(OUT) :: VARINFO(NB_VAR_T2D)
         INTEGER, INTENT(OUT) :: IERR
 !
         CALL GET_VAR_LIST_T2D_D(VARNAME, VARINFO, IERR)
@@ -650,9 +630,9 @@
       SUBROUTINE GET_ERROR_MESSAGE_T2D(ID,IERR,MESS) 
         INTEGER, INTENT(IN) :: ID
         INTEGER, INTENT(IN) :: IERR
-        CHARACTER(LEN=250), INTENT(OUT) :: MESS
+        CHARACTER(LEN=T2D_ERROR_MESS_LEN), INTENT(OUT) :: MESS
 !      
-        CHARACTER(LEN=200) :: INST_MESS
+        CHARACTER(LEN=T2D_INFO_LEN) :: INST_MESS
         CHARACTER(LEN=50) :: ERR_TYPE
         INTEGER :: IERR2
 !
@@ -666,4 +646,5 @@
         ENDIF
 !        
       END SUBROUTINE GET_ERROR_MESSAGE_T2D
-      END MODULE API_T2D
+!
+      END MODULE API_INTERFACE_T2D

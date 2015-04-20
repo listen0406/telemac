@@ -7,9 +7,9 @@
 !+       Creation of the file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      MODULE M_INSTANCE_T2D
+      MODULE API_INSTANCE_T2D
 !
-      USE M_HANDLE_ERROR_T2D
+      USE API_HANDLE_ERROR_T2D
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_TELEMAC2D
@@ -257,4 +257,4 @@
         MESS = INSTANCE_LIST(ID)%ERROR_MESSAGE
 !        
       END SUBROUTINE GET_INSTANCE_ERROR_T2D
-      END MODULE M_INSTANCE_T2D
+      END MODULE API_INSTANCE_T2D

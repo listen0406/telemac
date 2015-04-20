@@ -6,9 +6,12 @@
 !+       21/08/2013
 !+       CREATION OF THE FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      MODULE M_HANDLE_ERROR_T2D
+      MODULE API_HANDLE_ERROR_T2D
       
       IMPLICIT NONE
+      ! STRING SIZE
+      INTEGER, PARAMETER :: T2D_ERROR_LEN = 50
+      INTEGER, PARAMETER :: T2D_ERROR_MESS_LEN = 250
       ! ERROR HANDLING FLAGS
       INTEGER, PARAMETER :: NO_ERROR=0
       INTEGER, PARAMETER :: UNALLOCATED_ARRAY_ERROR=1
@@ -37,7 +40,7 @@
      &               'RUN_INIT_T2D',
      &               'RUN_TIMESTEP_T2D',
      &               'RUN_FINALIZE_T2D'/
-      CHARACTER(LEN=200) :: ERR_MESS
+      CHARACTER(LEN=T2D_ERROR_MESS_LEN) :: ERR_MESS
 !
       CONTAINS
         ! 
@@ -120,4 +123,4 @@
         ENDIF
       END SUBROUTINE GET_ERROR_TYPE
 !
-      END MODULE M_HANDLE_ERROR_T2D
+      END MODULE API_HANDLE_ERROR_T2D
