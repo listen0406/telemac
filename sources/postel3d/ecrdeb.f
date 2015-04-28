@@ -52,6 +52,7 @@
       CHARACTER*32 TEXTLU(100)
       CHARACTER*15  NOMCOU
       CHARACTER*3 , INTENT(IN) ::  BINCOU
+      INTEGER :: NVAR(2)
 !
       CHARACTER(LEN=2) CB
       DOUBLE PRECISION XB(2)
@@ -84,7 +85,10 @@
 !  ECRITURE DU NOMBRE DE VARIABLES EN SORTIE
 !
 !
-      CALL ECRI2(XB,NBV,CB,2,'I ',CANAL,BINCOU,ISTAT)
+      ! Adding z as output
+      NVAR(1) = NBV(1) + 1
+      NVAR(2) = 0
+      CALL ECRI2(XB,NVAR,CB,2,'I ',CANAL,BINCOU,ISTAT)
 !
 !-----------------------------------------------------------------------
 !
@@ -124,6 +128,8 @@
         ENDDO
         ENDIF
       ENDIF
+      ! Adding z
+      CALL ECRI2(XB,IB,TEXTLU(1),32,'CH',CANAL,BINCOU,ISTAT)
 !
 !-----------------------------------------------------------------------
 !

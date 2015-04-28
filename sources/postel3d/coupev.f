@@ -312,8 +312,16 @@
             ENDDO !J
             CALL ECRI2(TAB1,IBID,CB,IM*JM,'R4',CANAL,BINCOU,ISTAT)
           ENDDO !K
-!
         ENDIF
+        ! Writing z
+        DO J = 1,JM
+          DO I = 1,IM
+            TAB1(I,J) = SHP(I,1,IC)*Z(IKLES(1,ELEM(I,IC)),J)
+     &                + SHP(I,2,IC)*Z(IKLES(2,ELEM(I,IC)),J)
+     &                + SHP(I,3,IC)*Z(IKLES(3,ELEM(I,IC)),J)
+          ENDDO !I
+        ENDDO !J
+        CALL ECRI2(TAB1,IBID,CB,IM*JM,'R4',CANAL,BINCOU,ISTAT)
 !
         CLOSE(CANAL)
       ENDDO !IC

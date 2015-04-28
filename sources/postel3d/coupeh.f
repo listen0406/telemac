@@ -162,17 +162,26 @@
 !
 !
         IF (NVA3.GT.4) THEN
-        DO J=1,NVA3-4
-          DO I = 1,NPOIN2
-            VAR(I) = 0.D0
-            IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
-     &         VAR(I) =
-     &       TAB%ADR(J)%P%R((PLINF(I)-1)*NPOIN2+I)*(1.-SHZ(I))
-     &       + TAB%ADR(J)%P%R( PLINF(I)   *NPOIN2+I)*    SHZ(I)
+          DO J=1,NVA3-4
+            DO I = 1,NPOIN2
+              VAR(I) = 0.D0
+              IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
+     &           VAR(I) =
+     &         TAB%ADR(J)%P%R((PLINF(I)-1)*NPOIN2+I)*(1.-SHZ(I))
+     &         + TAB%ADR(J)%P%R( PLINF(I)   *NPOIN2+I)*    SHZ(I)
+            ENDDO
+            CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
           ENDDO
-          CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
-        ENDDO
         ENDIF
+        ! Writing z
+        DO I = 1,NPOIN2
+          VAR(I) = 0.D0
+          IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
+     &       VAR(I) =
+     &     Z(I,  PLINF(I)  )*(1.-SHZ(I))
+     &     + Z(I,PLINF(I)+1)*    SHZ(I)
+        ENDDO
+        CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
 !
 !
       ENDDO !IC
