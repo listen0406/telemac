@@ -2,7 +2,6 @@
 path: <root>|sources|utils|gretel
 module: gretel
 liborder: special bief gretel
-version: v6p3
 name: GREDELHYD_AUTOP
 
 [bief]

@@ -2,7 +2,6 @@
 path: <root>|sources|sisyphe
 module: sisyphe
 liborder: special parallel damocles bief dredgesim sisyphe
-version: v6p3
 name: HOMERE_SISYPHE
 
 [bief]
@@ -188,9 +187,9 @@ files: bief_def.f
   dlduseg.f
   decldu.f
   dcpldu.f
+  solve_mumps_par.F
   sd_strsg4.f
   sd_fabsg4.f
-  solve_mumps.F
   pre4_mumps.F
   sd_strssd.f
   sd_strtri.f

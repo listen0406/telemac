@@ -311,14 +311,14 @@
       ENDIF
 !
       IF(NCSIZE.LE.1) THEN
-       DO IP=1,40
-         DO IFF=1,NF
-           DO IPLAN = 1,NPLAN
-             F(IGAU(IP),IPLAN,IFF) = F(IMIL(IP),IPLAN,IFF)
-             F(IDRO(IP),IPLAN,IFF) = F(IMIL(IP),IPLAN,IFF)
-           ENDDO
-         ENDDO
-       ENDDO
+        DO IP=1,40
+          DO IFF=1,NF
+            DO IPLAN = 1,NPLAN
+              F(IGAU(IP),IPLAN,IFF) = F(IMIL(IP),IPLAN,IFF)
+              F(IDRO(IP),IPLAN,IFF) = F(IMIL(IP),IPLAN,IFF)
+            ENDDO
+          ENDDO
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -471,10 +471,10 @@
       UCONST=1.0D0
       VCONST=1.0D0
 !
-      DO IP=1,NPOIN2
+      DO 100 IP=1,NPOIN2
         UC(IP)=UCONST
         VC(IP)=VCONST
-      ENDDO
+  100 CONTINUE
 !
       RETURN
       END

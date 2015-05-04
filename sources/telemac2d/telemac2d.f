@@ -217,6 +217,28 @@
 !+   LIMTRA replaced by a copy in the call to cvdftr (some schemes may
 !+   change it and it may cause problems for the next tracers)
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        05/08/2014
+!+        V7P0
+!+   Initialisation of PRIVE move before call to FONSTR (it could be
+!+   used in FONSTR and wrongly cancelled by initialisation).
+!
+!history  C VILLARET (HRW+EDF) & J-M HERVOUET (EDF - LNHE)
+!+        18/09/2014
+!+        V7P0
+!+   Calls to sisyphe and wac changed.
+!
+!history  D WANG & P TASSI (LNHE)
+!+        10/07/2014
+!+        V7P0
+!+   Secondary flow correction:
+!+   add the calculation of \Omega 
+!
+!history  R. ATA (EDF LAB, LNHE)
+!+        05/11/2014
+!+        V7P0
+!+   add optional variables to meteo in a sake of harmonization
+!+   with telemac-3d
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
@@ -457,6 +479,16 @@
         ENDDO
       ENDIF
 !
+! COEFFICIENTS FOR SECONDARY CURRENTS SECURED TO 0.
+!
+      IF(SECCURRENTS) THEN
+        DO I=1,NPTFR
+          TBOR%ADR(NTRAC)%P%R(I)  = 0.D0
+          ATBOR%ADR(NTRAC)%P%R(I) = 0.D0
+          BTBOR%ADR(NTRAC)%P%R(I) = 0.D0
+        ENDDO
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !  COMPLEMENT OF THE DATA STRUCTURE FOR BIEF
 !-----------------------------------------------------------------------
@@ -493,6 +525,19 @@
           LIST_PTS(I)=GLOBAL_TO_LOCAL_POINT(LIST_PTS(I),MESH)
         ENDDO
       ENDIF
+!
+!     INITIALISES SECONDARY CURRENTS VARIABLES
+!
+      IF(SECCURRENTS) THEN
+        CALL OS('X=0     ',X=SEC_TAU)
+        CALL OS('X=0     ',X=SEC_R)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!  INITIALISES PRIVE
+!
+      IF(NPRIV.GT.0) CALL OS('X=0     ',X=PRIVE)
 !
 !-----------------------------------------------------------------------
 !  LOOKS FOR VARIABLES BOTTOM AND BOTTOM FRICTION IN THE GEOMETRY FILE:
@@ -578,10 +623,6 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!
-!     INITIALISES PRIVE
-!
-      IF(NPRIV.GT.0) CALL OS('X=0     ',X=PRIVE)
 !
 !  ENLARGES COSLAT AND SINLAT TO GIVE THEM THE DIMENSION OF U AND V
 !  SAME THING FOR FRICTION
@@ -785,8 +826,6 @@
         ENDIF
       ENDIF
 !
-      TMAX=DUREE+AT0
-!
 !-----------------------------------------------------------------------
 !
 !  INITIALISES PARAMETERS SPECIFIC TO FINITE VOLUMES
@@ -818,6 +857,8 @@
             STOP
           ENDIF
         ENDIF
+!
+        TMAX=DUREE+AT0
 ! 
       ENDIF
 !
@@ -855,12 +896,13 @@
 !-----------------------------------------------------------------------
 ! INITIAL WEATHER CONDITIONS
 !
-      IF (VENT.OR.ATMOS) THEN
+      IF(VENT.OR.ATMOS) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING METEO'
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
      &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
-     &             T2DFO1,T2D_FILES,LISTIN)
+     &             T2DFO1,T2D_FILES,LISTIN,WATQUA,PLUIE,0,
+     &             OPTWIND,WIND_SPD,PATMOS_VALUE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM METEO'
       ENDIF
 !
@@ -1269,7 +1311,7 @@
 !       CALL WAC(0,U,V,H,FXWAVE,FYWAVE,WINDX,WINDY,CODE1,AT,DT,NIT,
 !                PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(0,U,V,H,FXWAVE,FYWAVE,T1   ,T2   ,CODE1,AT,DT,NIT,
-     &           PERCOU_WAC,DIRMOY,HM0,TPR5)
+     &           PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1309,7 +1351,7 @@
 !                                     CHARR,SUSP : RETURNED BY SISYPHE
 !                                                  BUT THEN GIVEN TO IT
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
-     &                 DIRMOY,HM0,TPR5)
+     &                 DIRMOY,HM0,TPR5,ORBVEL)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SISYPHE'
           CALL CONFIG_CODE(1)
 !         AVOIDS TWO OUTPUTS WHEN SISYPHE IS CALLED TWICE
@@ -1408,7 +1450,7 @@
 !       CALL WAC(1,U,V,H,FXWAVE,FYWAVE,WINDX,WINDY,CODE1,AT,
 !    &           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(1,U,V,H,FXWAVE,FYWAVE,T1   ,T2   ,CODE1,AT,
-     &           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
+     &           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1715,7 +1757,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORD'
       CALL BORD(HBOR%R,UBOR%R,VBOR%R,TBOR,
-     &          U,V,H,ZF%R,MESH%NBOR%I,W1,T8,
+     &          U,V,H,ZF%R,MESH%NBOR%I,W1DEB,T8,
      &          LIHBOR%I,LIUBOR%I,LITBOR,
      &          MESH%XNEBOR%R,MESH%YNEBOR%R,NPOIN,NPTFR,
      &          NPTFR2,AT,
@@ -1874,7 +1916,8 @@
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
      &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
-     &             T2DFO1,T2D_FILES,LISTIN)
+     &             T2DFO1,T2D_FILES,LISTIN,WATQUA,PLUIE,0,
+     &             OPTWIND,WIND_SPD,PATMOS_VALUE)
       ENDIF
 !
 !  COMPUTES THE DENSITY WHEN IT IS VARIABLE
@@ -2393,7 +2436,7 @@
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,PERCOU,U,V,AT,VISC,DT*PERCOU,CHARR,SUSP1,
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
-     &                 DIRMOY,HM0,TPR5)
+     &                 DIRMOY,HM0,TPR5,ORBVEL)
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL SISYPHE, CHARRIAGE'
 !
         ENDIF
@@ -2405,7 +2448,7 @@
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,1,U,V,AT,VISC,DT,CHARR_TEL,SUSP,
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
-     &                 DIRMOY,HM0,TPR5)
+     &                 DIRMOY,HM0,TPR5,ORBVEL)
           IF(DEBUG.GT.0) WRITE(LU,*) 'FIN APPEL DE SISYPHE, SUSPENSION'
 !
         ENDIF
@@ -2606,4 +2649,3 @@
 !
       RETURN
       END SUBROUTINE TELEMAC2D
-

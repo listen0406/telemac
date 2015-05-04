@@ -19,7 +19,7 @@
      &  GAMMA,FLUX_OLD,NVMAX,NEISEG,ELTSEG,IFABOR,MESH)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   26/06/2013
+! TELEMAC2D   V7P0                
 !***********************************************************************
 !
 !brief    1. SOLVES THE PROBLEM BY A METHOD OF TYPE ROE OR BY A 
@@ -190,7 +190,7 @@
       USE BIEF_DEF
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_RESOLU => RESOLU
-      USE DECLARATIONS_TELEMAC2D, ONLY:DEBUG ! IF NEEDED DECOMMENT
+!     USE DECLARATIONS_TELEMAC2D, ONLY:DEBUG ! IF NEEDED DECOMMENT
 !
       IMPLICIT NONE
 !
@@ -439,12 +439,6 @@
             FLUX_OLD(I,2) = 0.0D0
             FLUX_OLD(I,3) = 0.0D0
           ENDDO     
-!      INITIALIZATION OF FLUX_OLD
-       DO I=1,NPOIN
-        FLUX_OLD(I,1) = 0.0D0
-        FLUX_OLD(I,2) = 0.0D0
-        FLUX_OLD(I,3) = 0.0D0
-       ENDDO     
 !
 !     COMPUTE GRADIENT OF ZF FOR ORDRE2
 !

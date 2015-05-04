@@ -2,7 +2,6 @@
 path: <root>|sources|utils|gretel
 module: gretel
 liborder: special gretel
-version: v6p3
 name: GREDELPTS_AUTOP
 
 [gretel]

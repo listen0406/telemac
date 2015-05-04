@@ -52,10 +52,25 @@
 !+        V7P0
 !+   Adding a zones data file.
 !
+!history  Y.B. TADESSE (TUHH, INSTITUTE OF RIVER AND COASTAL ENGINEERING)
+!+        14/02/2014
+!+        V6P3R2
+!+   Modification for adding later breach growth option
+!
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        30/04/2014
 !+        V7P0
 !+   Adding 2 blocks FTILD2 and FNCAR2 for weak characteristics.
+!
+!history  C. VILLARET (HRW)
+!+        22/09/2014
+!+        V7P0
+!+   Adding a logical keyword FRICOU for wave-current interactions
+!
+!history  R. ATA (EDF-LNHE)
+!+        10/11/2014
+!+        V7P0
+!+   adding of waq variables
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -265,6 +280,10 @@
 !     WORKING ARRAY (SIZE MULTIPLE OF NELMAX)
 !
       TYPE(BIEF_OBJ), TARGET :: W1
+! 
+!     WORKING ARRAY FOR PRESCRIBED DISCHARGE (FINITE VOLUMES AND FINITE ELEMENTS)
+!
+      TYPE(BIEF_OBJ), TARGET :: W1DEB
 !
 !     FOR FLUXES ACCROSS SECTIONS
 !
@@ -468,10 +487,14 @@
       TYPE(BIEF_OBJ),TARGET :: NEISEG
 !
 !     FOR BREACHES MANAGEMENT
+!
       TYPE(BIEF_OBJ),TARGET :: OPTNBR, TDECBR, DURBR, ZFINBR, ZDECBR
-      TYPE(BIEF_OBJ),TARGET :: NUMPSD, NBNDBR, INDBR, ZCRBR
+      TYPE(BIEF_OBJ),TARGET :: NUMPSD, NBNDBR, INDBR, ZCRBR, POLWDT
+      TYPE(BIEF_OBJ),TARGET :: OPTERO, DKAXCR, DKAYCR, PONDSB, NPONBR
+      TYPE(BIEF_OBJ),TARGET :: CURBRW, FINBRW, INIBRW
 !
 !     FOR WEIR MANAGEMENT
+!
       TYPE(BIEF_OBJ),TARGET :: NPSING
       TYPE(BIEF_OBJ),TARGET :: NDGA1, NDGA2, NDGB1, NDGB2
       TYPE(BIEF_OBJ),TARGET :: WDIG, ZDIG, PHIDIG
@@ -479,6 +502,10 @@
       TYPE(BIEF_OBJ),TARGET :: UWEIRA,UWEIRB,VWEIRA,VWEIRB
       TYPE(BIEF_OBJ),TARGET :: QP0
       TYPE(BIEF_OBJ),TARGET :: TWEIRA,TWEIRB
+!
+!     VARIABLES FOR SECONDARY CURRENTS (SECCURRENTS)
+!
+      TYPE(BIEF_OBJ),TARGET :: SEC_TAU, SEC_R
 !
 !-----------------------------------------------------------------------
 !
@@ -720,6 +747,14 @@
 !     ZONES FILE
 !
       INTEGER T2DZFI
+!
+!     WAQ STEERING FILE (INTERN WAQ NOT THOSE OF DELWAQ)
+!
+      INTEGER T2DWAQ
+!
+!     WAQ DICO (INTERN WAQ NOT THOSE OF DELWAQ)
+!
+      INTEGER T2DWQD
 !
 !     GRAPHIC PRINTOUT PERIOD
 ! 
@@ -990,9 +1025,9 @@
 ! 
       INTEGER NTRAC
 !
-!     INDEX FOR TEMPERATURE, FOR SALINITY
+!     INDEX FOR TEMPERATURE, FOR SALINITY AND FOR SECONDARY CURRENT
 !
-      INTEGER IND_T,IND_S
+      INTEGER IND_T,IND_S,IND_SEC
 !
 !     NUMBER OF POINTS GIVEN FOR EACH DISCHARGE-ELEVATIONS CURVES
 !
@@ -1087,6 +1122,10 @@
 !     VELOCITY, K-EPSILON AND TRACERS
 !
       INTEGER OPTADV_VI,OPTADV_KE,OPTADV_TR(MAXTRA)
+!
+!     OPTION FOR WIND 
+!
+      INTEGER OPTWIND
 !
 !-----------------------------------------------------------------------
 !
@@ -1227,6 +1266,10 @@
 ! 
       LOGICAL COUROU
 !
+!     IF YES, WAVE FRICTION ENHANCEMENT IS TAKEN INTO ACCOUNT
+! 
+      LOGICAL FRICOU
+!
 !     IF YES, VERTICAL STRUCTURES ARE TAKEN INTO ACCOUNT
 ! 
       LOGICAL VERTIC
@@ -1279,6 +1322,14 @@
 !  
       LOGICAL ALGAE
 !
+!     SECONDARY CURRENTS
+!
+      LOGICAL SECCURRENTS
+!
+!     IF YES, WATER QUALITY CONSIDERED
+!  
+      LOGICAL WATQUA
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -1305,9 +1356,9 @@
 ! 
       DOUBLE PRECISION FAIR
 !
-!     COMPONENTS OF WIND VELOCITY
+!     COMPONENTS OF WIND VELOCITY,ITS NORM AND DIRECTION
 !
-      DOUBLE PRECISION FUAIR,FVAIR
+      DOUBLE PRECISION FUAIR,FVAIR,WIND_SPD(2)
 !
 !     INITIAL VALUES OF TRACERS
 ! 
@@ -1549,6 +1600,15 @@
 !
       DOUBLE PRECISION EALGAE
 !
+!     VALUE OF THE ATMOSPHERIC PRESSURE
+!
+      DOUBLE PRECISION PATMOS_VALUE
+!
+!     PRODUCTION COEFFICIENT FOR SECONDARY CURRENTS 
+!     DISSIPATION COEFFICIENT FOR SECONDARY CURRENTS  
+!
+      DOUBLE PRECISION SEC_AS,SEC_DS
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
@@ -1748,7 +1808,7 @@
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
 !
-      TYPE(BIEF_OBJ) :: DIRMOY,HM0,TPR5
+      TYPE(BIEF_OBJ) :: DIRMOY,HM0,TPR5,ORBVEL
 !
 !
 !-----------------------------------------------------------------------

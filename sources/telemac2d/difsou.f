@@ -8,7 +8,7 @@
      & NPSING,NDGA1,NDGB1,TWEIRA,TWEIRB)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V7P0      
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -61,6 +61,18 @@
 !+        V6P2
 !+   Modification for weirs (type 2) management
 !
+!history  D WANG & P TASSI (LNHE)
+!+        10/07/2014
+!+        V7P0
+!+   Secondary flow correction:
+!+   first calculate the local radius r_sec,
+!+   then set the production and dissipation terms of Omega,
+!
+!history  R. ATA (LNHE)
+!+        10/11/2014
+!+        V7P0
+!+   add new water quality processes
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DBUS           |-->| DISCHARGE OF TUBES.
@@ -100,8 +112,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC2D, ONLY : LOITRAC, COEF1TRAC, QWA, QWB,
-     &                                   MAXNPS
+     &   MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,MESH,MSK,MASKEL,
+     &   IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,WATQUA,IND_T
+      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,FORMRS,O2SATU,ADDTR,
+     &                              WATTEMP,RSW,ABRS
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -126,18 +142,31 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IR,ITRAC,N,INDIC
+      INTEGER I,K,IR,ITRAC,N,INDIC,NTRA
 !
       DOUBLE PRECISION DEBIT,TRASCE
+      DOUBLE PRECISION DENOM,NUMER,NORM2,SEC_RMAX,RMAX
 !
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL         P_DSUM
+      DOUBLE PRECISION H1,H2,TRUP,TRDO,AB,DZ
+      DOUBLE PRECISION, PARAMETER :: EPS=1.D-6
+!
+!      DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
+!      EXTERNAL         P_DSUM,P_DMIN,P_DMAX
+!
+      INTRINSIC SQRT
+!
+!-----------------------------------------------------------------------
+!
+!     SECONDARY CURRENTS WILL BE TREATED APART
+!
+      NTRA=NTRAC
+      IF(SECCURRENTS) NTRA=NTRA-1
 !
 !-----------------------------------------------------------------------
 !
 !     EXPLICIT SOURCE TERMS
 !
-      DO ITRAC=1,NTRAC
+      DO ITRAC=1,NTRA
         CALL OS('X=0     ',X=TSCEXP%ADR(ITRAC)%P)
         CALL OS('X=0     ',X=TEXP%ADR(ITRAC)%P)
         MASSOU(ITRAC) = 0.D0
@@ -147,7 +176,7 @@
 !
 !     IMPLICIT SOURCE TERMS (DEPENDING ON THE LAW CHOSEN)
 !
-      DO ITRAC=1,NTRAC
+      DO ITRAC=1,NTRA
         IF(LOITRAC(ITRAC).EQ.0) THEN
           YASMI(ITRAC)=.FALSE.
         ELSEIF(LOITRAC(ITRAC).EQ.1) THEN
@@ -184,7 +213,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO ITRAC=1,NTRAC
+      DO ITRAC=1,NTRA
 !
         IF(NREJTR.GT.0) THEN
 !       
@@ -295,6 +324,8 @@
             DO I = 1 , NPSING%I(N)
               INDIC = (N-1)*MAXNPS + I
               IR = NDGA1%ADR(N)%P%I(I)
+              H1 = 0.D0
+              TRUP = 0.D0
               IF(IR.GT.0) THEN
                 IF(NCSIZE.GT.1) THEN
 !                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
@@ -308,8 +339,19 @@
                 TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
      &             TWEIRA%ADR(ITRAC)%P%R(INDIC) -
      &             (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+!               RECUPERATE H FOR WAQ
+                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
+                  H1   = HPROP%R(IR)
+                  TRUP = TN%ADR(NTRAC-ADDTR+1)%P%R(IR)
+                  IF(NCSIZE.GT.1)THEN 
+                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
+                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
+                  ENDIF
+                ENDIF
               ENDIF
               IR = NDGB1%ADR(N)%P%I(I)
+              H2   = 0.D0
+              TRDO = 0.D0
               IF(IR.GT.0) THEN
                 IF(NCSIZE.GT.1) THEN
 !                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
@@ -323,7 +365,62 @@
                 TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
      &             TWEIRB%ADR(ITRAC)%P%R(INDIC) -
      &             (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-              ENDIF
+!               RECUPERATE H FOR WAQ
+                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN 
+                  H2  = HPROP%R(IR)
+                  IF(NCSIZE.GT.1)THEN 
+                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
+                  ENDIF
+                ENDIF
+!               CONTRIBUTION TO WAQ
+                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
+                  DZ= ABS(H2-H1)
+                  RSW = 0.D0
+!                 LETS'S COMPUTE RS IF IT IS NOT TAKEN CONSTANT
+                  IF(FORMRS.NE.0) THEN
+                    AB=ABRS(1)*ABRS(2)
+!                   GAMESON FORMULA 1
+                    IF(FORMRS.EQ.1)     THEN
+                      RSW=1.D0+0.5D0*AB*DZ
+!                   GAMESON FORMULA2
+                    ELSEIF(FORMRS.EQ.2) THEN
+                      RSW = 0.11D0*AB*(1.D0+0.046D0*WATTEMP)*DZ
+!                   WRL FORMULA 1 (NO NEED TO AB ? )
+                    ELSEIF(FORMRS.EQ.3 )THEN
+                      RSW = 1.D0+0.69D0*DZ*(1.D0-0.11D0*DZ ) 
+     &                      *( 1.D0+0.046D0*WATTEMP)
+!                   WRL FORMULA 2
+                    ELSEIF (FORMRS.EQ.4)THEN
+                      RSW = 1.D0+0.38D0*AB*DZ*(1.D0-0.11D0*DZ)
+     &                      * (1.D0+0.046D0*WATTEMP )
+                    ELSE
+                      IF(LNG.EQ.1)THEN
+                        WRITE(LU,*)'FORMULE DE RS (REAERATION AU SEUIL)'
+                        WRITE(LU,*)'INCONNUE  :',FORMRS
+                        WRITE(LU,*)'LES CHOIX POSSIBLES SONT DE 1 A 4'
+                      ELSE
+                        WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
+                        WRITE(LU,*)' NOT VALID  :',FORMRS
+                        WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
+                      ENDIF
+                      CALL PLANTE(1)
+                      STOP                             
+                    ENDIF
+!
+!                   FORCING O2 DENSITY DOWNSTREAM THE WEIR
+!                   
+                    IF(ABS(RSW).GT.EPS)THEN
+                      TRDO = O2SATU + (TRUP-O2SATU)/RSW
+                    ELSE
+                      WRITE(LU,*)'DIFSOU:RSW VERY SMALL',RSW
+                      CALL PLANTE(1)
+                      STOP
+                    ENDIF
+                    IF(NCSIZE.GT.1)TRDO = P_DMIN(TRDO)+P_DMAX(TRDO)
+                    TN%ADR(NTRAC-ADDTR+1)%P%R(IR)=TRDO
+                  ENDIF
+                ENDIF
+              ENDIF               
             ENDDO
           ENDDO
         ENDIF
@@ -336,7 +433,77 @@
 !
       ENDDO
 !
+!     WATER QUALITY CONTRIBUTION TO TRACER SOURCES
+      IF(WATQUA)THEN
+        CALL SOURCE_WAQ(NPOIN,TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,
+     &                  AT,DT,NTRAC,WAQPROCESS)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     SECONDARY CURRENTS (OMEGA IS THE TRACER OF RANK NTRAC)
+!
+      IF(SECCURRENTS) THEN
+!
+        CALL VECTOR(T1,'=','GRADF          Y',IELMU,
+     &              1.D0,V,S,S,S,S,S,MESH,MSK,MASKEL)
+        CALL VECTOR(T2,'=','GRADF          X',IELMU,
+     &              1.D0,U,S,S,S,S,S,MESH,MSK,MASKEL)
+        CALL VECTOR(T3,'=','GRADF          X',IELMU,
+     &              1.D0,V,S,S,S,S,S,MESH,MSK,MASKEL)
+        CALL VECTOR(T4,'=','GRADF          Y',IELMU,
+     &              1.D0,U,S,S,S,S,S,MESH,MSK,MASKEL)
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM (T1, 2, MESH)
+          CALL PARCOM (T2, 2, MESH)
+          CALL PARCOM (T3, 2, MESH)
+          CALL PARCOM (T4, 2, MESH)
+        ENDIF
+!
+!       INITIALISATIONS
+!
+        CALL OS('X=0     ',X=TSCEXP%ADR(NTRAC)%P)
+        YASMI(NTRAC)=.TRUE.   
+!
+!       SOURCE TERMS
+!
+        DO K=1,NPOIN
+          NORM2=U%R(K)**2+V%R(K)**2
+          NUMER = (U%R(K)*V%R(K)*(T1%R(K)-T2%R(K))+U%R(K)**2*(T3%R(K))
+     &           -V%R(K)**2*(T4%R(K)))*UNSV2D%R(K)
+          SEC_R%R(K)=NUMER/MAX(SQRT(NORM2)**3,1.D-9)
+!         GEOMETRY: R OBVIOUSLY LARGER THAN 0.5 LOCAL MESH SIZE
+!         THEORY ALSO SAYS R > 2H
+!         LOCAL MESH SIZE HERE ASSUMED TO BE SQRT(V2DPAR)
+          RMAX=MAX(2.D0*H%R(K),0.5D0*SQRT(V2DPAR%R(K)))
+!         RMAX=0.5D0*SQRT(V2DPAR%R(K))
+          SEC_RMAX=1.D0/RMAX
+          SEC_R%R(K)=MAX(-SEC_RMAX,MIN(SEC_RMAX,SEC_R%R(K)))
+!         EXPLICIT SOURCE TERMS (CREATION OF OMEGA)
+!         CLIPPING OF H AT 1.D-2
+!         NOTE: IMPLICIT TERMS (DESTRUCTION) IN CVDFTR CLIPPED AT 1.D-4
+          DENOM=MAX(H%R(K),1.D-2)*(9.D0*(H%R(K)*SEC_R%R(K))**2+1.D0)
+          TEXP%ADR(NTRAC)%P%R(K)=
+     &                 SEC_AS*SQRT(0.5D0*CF%R(K))*NORM2*SEC_R%R(K)/DENOM
+!         IMPLICIT SOURCE TERMS (DEPENDING ON THE LAW CHOSEN)
+          TIMP%ADR(NTRAC)%P%R(K)=-SEC_DS*SQRT(0.5D0*CF%R(K)*NORM2)
+        ENDDO
+!
+!       MASS ADDED BY EXPLICIT TERMS
+!       THE MASS ADDED BY IMPLICIT TERMS IS COMPUTED IN CVDFTR
+!
+        MASSOU(NTRAC) = 0.D0
+        DO K=1,NPOIN
+          MASSOU(NTRAC)=MASSOU(NTRAC)
+     &                 +H%R(K)*TEXP%ADR(NTRAC)%P%R(K)*VOLU2D%R(K)
+        ENDDO
+        MASSOU(NTRAC)=MASSOU(NTRAC)*DT
+        IF(NCSIZE.GT.1) MASSOU(NTRAC)=P_DSUM(MASSOU(NTRAC))
+!
+      ENDIF     
+!
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

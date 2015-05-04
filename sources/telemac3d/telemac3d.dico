@@ -105,8 +105,8 @@ MNEMO = 'MIXING'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
-RUBRIQUE = ''
-RUBRIQUE1 = ''
+RUBRIQUE = 'EQUATIONS';'MODELE DE TURBULENCE'
+RUBRIQUE1 = 'EQUATIONS';'TURBULENCE MODEL'
 NIVEAU = 1
 AIDE = '1: PRANDTL 3: NEZU ET NAKAGAWA 5: QUETIN 6: TSANIS
 4 (jet) a ete supprime'
@@ -1957,10 +1957,11 @@ CHOIX = 'U="vitesse suivant l''axe des x (m/s)"';
 'NAX="viscosites pour les tr. suivant l''axe des x (m2/s)"';
 'NAY="viscosites pour les tr. suivant l''axe des y (m2/s)"';
 'NAZ="viscosites pour les tr. suivant l''axe des z (m2/s)"';
-	'RI="nombre de Richardson en cas de modele de longueur de melange"';
+'RI="nombre de Richardson en cas de modele de longueur de melange"';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
 'EPS="dissipation de l''energie turbulente (W/kg)"';
 'DP="pression dynamique (multipliee par DT/RHO)"';
+'PH="pression hydrostatique (en Pascals)"';
 'RHO="densite relative"';
 'P1="variable privee 1"';
 'P2="variable privee 2"';
@@ -1991,6 +1992,7 @@ CHOIX1 = 'U="velocity along x axis (m/s)"';
 'K="turbulent energie for k-epsilon model (J/kg)"';
 'EPS="dissipation of turbulent energie (W/kg)"';
 'DP="dynamic pressure (multiplied by DT/RHO)"';
+'PH="hydrostatic pressure (in Pascals)"';
 'RHO="relative density"';
 'P1="private variable 1"';
 'P2="private variable 2"';
@@ -2020,6 +2022,8 @@ Les possibilites offertes sont les suivantes :
    - RI  : nombre de Richardson en cas de modele de longueur de melange,
    - K   : energie turbulente du modele k-epsilon (J/kg),
    - EPS : dissipation de l''energie turbulente (W/kg),
+   - DP  : pression dynamique (multipliee par DT/RHO),
+   - PH  : pression hydrostatique (en Pascals),
    - RHO : densite relative,
    - P1  : variable privee 1,
    - P2  : variable privee 2,
@@ -2041,6 +2045,8 @@ Free choice of separator. You can ask for:
    - RI  : Richardson number for mixing length model,
    - K   : turbulent kinetic energy for k-epsilon model (J/kg),
    - EPS : dissipation of turbulent kinetic energy (W/kg),
+   - DP  : dynamic pressure (multiplied by DT/RHO),
+   - PH  : hydrostatic pressure (in Pascals),
    - RHO : relative density,
    - P1  : private variable 1,
    - P2  : private variable 2,
@@ -5459,7 +5465,7 @@ AIDE = 'Fichier des parametres de TOMAWAC en cas de couplage interne.'
 AIDE1 = 'TOMAWAC parameter file in case of internal coupling.'
  
 NOM = 'FICHIER DE COMMANDES HYDROCARBURES' 
-NOM1 = 'OILSPILL STEERING FILE' 
+NOM1 = 'OIL SPILL STEERING FILE' 
 TYPE = CARACTERE 
 INDEX = 57
 MNEMO = 'T3D_FILES(T3DMIG)' 
@@ -5783,27 +5789,23 @@ CHOIX=
 '-1="PAS DE VALEUR PAR DEFAUT. CHOISIR LA BASE PARMI LES CHOIX POSSIBLES"';
 '1="JMJ"';
 '2="TPXO"';
-'3="LEGOS-NEA"';
-'4="FES2004"'
+'3="DIVERS (LEGOS-NEA, FES20XX, PREVIMER...)"'
 CHOIX1=
 '-1="NO DEFAULT VALUE. CHOOSE THE BASE AMONG THE POSSIBLE CHOICES"';
 '1="JMJ"';
 '2="TPXO"';
-'3="LEGOS-NEA"';
-'4="FES2004"'
+'3="MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"'
 RUBRIQUE = 'PARAMETRES NUMERIQUES'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 1
 AIDE = 'Pour JMJ, renseigner la localisation du fichier bdd_jmj et geofin
 dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE MAREE.
-Pour TPXO et LEGOS-NEA, l''utilisateur doit telecharger
-les fichiers de constantes harmoniques sur internet.
-Pour FES2004 : pas encore disponible'
+Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit telecharger
+les fichiers de constantes harmoniques sur internet'
 AIDE1 = 'For JMJ, indicate the location of the files bdd_jmj and geofin with keywords 
 TIDE DATA BASE and TIDAL MODEL FILE.
-For TPXO and LEGOS-NEA, the user have to download
-files of harmonic constituents on the internet.
-For FES2004: not yet available'
+For TPXO, LEGOS-NEA, FES20XX and PREVIMER, the user has to download
+files of harmonic constituents on the internet'
 
 NOM = 'SYSTEME GEOGRAPHIQUE'
 NOM1 = 'GEOGRAPHIC SYSTEM'
@@ -5972,8 +5974,8 @@ DEFAUT = 1
 DEFAUT1 = 1
 CHOIX='1="fortes"';'2="faibles"'
 CHOIX1='1="strong"';'2="weak"'
-RUBRIQUE = 'PARAMETRES PHYSIQUES'
-RUBRIQUE1 = 'PHYSICAL PARAMETERS' 
+RUBRIQUE = 'PARAMETRES NUMERIQUES'
+RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 2
 AIDE = '1: forme forte 2: forme faible'
 AIDE1 = '1: strong form 2: weak form'
@@ -6002,8 +6004,8 @@ MNEMO = 'AGGLOW'
 TAILLE = 0
 DEFAUT = 0.
 DEFAUT1 = 0.
-RUBRIQUE = 'PARAMETRES PHYSIQUES'
-RUBRIQUE1 = 'PHYSICAL PARAMETERS'
+RUBRIQUE = 'PARAMETRES NUMERIQUES'
+RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 2
 AIDE = 'Applique a la matrice de masse'
 AIDE1 = 'To be applied to the mass matrix'
@@ -6023,6 +6025,90 @@ RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = 1 
 AIDE = 'Active la prise en compte de la force generatrice de la maree' 
 AIDE1 = 'The tide generating force is taken into account. '  
+
+NOM = 'MODELE D''ECHANGES EAU-ATMOSPHERE'
+NOM1 = 'ATMOSPHERE-WATER EXCHANGE MODEL'
+TYPE = ENTIER
+INDEX = 50
+MNEMO = 'ATMOSEXCH'
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+CHOIX=
+'0="PAS DE MODELE D ECHANGES EAU-ATMOSPHERE"';
+'1="FORMULE LINEARISEE A LA SURFACE"';
+'2="MODELE A BILAN COMPLET"'
+CHOIX1=
+'0="NO MODEL"';
+'1="LINEARISED FORMULA AT THE FREE SURFACE"';
+'2="MODEL WITH COMPLETE BALANCE"'
+RUBRIQUE = 'PARAMETRES PHYSIQUES'
+RUBRIQUE1 = 'PHYSICAL PARAMETERS'
+NIVEAU = 2
+AIDE = 'Choix du modele d echanges entre l eau et l atmosphere'
+AIDE1 = 'Choice of the atmosphere-water exchange model.'
+/
+NOM = 'COEFFICIENT DE CALAGE DU MODELE D''ECHANGES EAU-ATMOSPHERE'
+NOM1 = 'COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL'
+TYPE = REEL
+INDEX = 37
+MNEMO = 'C_ATMOS'
+TAILLE = 0
+DEFAUT = 0.0025
+DEFAUT1 = 0.0025
+RUBRIQUE = 'PARAMETRES PHYSIQUES'
+RUBRIQUE1 = 'PHYSICAL PARAMETERS'
+NIVEAU = 2
+AIDE = 'Valeur du coefficient de calage pour la fonction de vent
+dans le modele d echanges eau-atmosphere a bilan complet.
+Une valeur comprise entre 0.0017 et 0.0035 est conseillee'
+AIDE1 = 'Value of the calibration coefficient for the wind function
+of the atmosphere-water exchange model with a complete balance.
+A value between 0.0017 and 0.0035 is advised'
+/
+NOM = 'SEDIMENT MIXTE'
+NOM1 = 'MIXED SEDIMENT'
+TYPE = LOGIQUE
+INDEX = 92
+MNEMO = 'MIXTE'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'Si oui il y aura un sediment cohesif et un sediment non
+cohesif'
+AIDE1 = 'If yes there will be one cohesive sediment and one non
+cohesive sediment'
+/
+NOM = 'VITESSE DE CHUTE DES SABLES'
+NOM1 = 'SETTLING VELOCITY OF SANDS'
+TYPE = REEL
+INDEX = 105
+TAILLE = 0
+MNEMO = 'WCS'
+DEFAUT  = 0.D0
+DEFAUT1  = 0.D0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 2
+AIDE = 'Vitesse de chute du sediment non cohesif'
+AIDE1 = 'Non cohesive sediment settling velocity'
+/
+NOM = 'POURCENTAGE INITIAL DE SEDIMENT NON COHESIF'
+NOM1 = 'INITIAL PERCENTAGE OF NON COHESIVE SEDIMENT'
+TYPE = REEL
+INDEX = 106
+TAILLE = 0
+MNEMO = 'PVSNCO0'
+DEFAUT  = 0.D0
+DEFAUT1  = 0.D0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 2
+AIDE = 'Pourcentage initial du sediment non cohesif'
+AIDE1 = 'Initial percentage of non cohesive sediment'
 /
 /---------------------------------------------------------------------
 /
@@ -6125,7 +6211,7 @@ DEFAUT1 = 'STEERING FILE';
           'BINARY RESULTS FILE';
           'FORMATTED RESULTS FILE';
           'RESTART FILE';
-          'OILSPILL STEERING FILE';
+          'OIL SPILL STEERING FILE';
           'HARMONIC CONSTANTS FILE';
           'TIDAL MODEL FILE';
           'ASCII DATABASE FOR TIDE';
@@ -6246,16 +6332,12 @@ RUBRIQUE1 = 'SEDIMENT'
 NIVEAU = 1
 AIDE = 'Choix de schema vertical pour la diffusion et le depot du sediment
 : 0 Diffusion implicite
-: 1 schema explicite de convection'
+: 1 schema implicit de convection-diffusion (tridiagonal matrix solver)
+: 2 convection faible sed_fall.f'
 AIDE1 = 'Choice of vertical scheme for diffusion and settling of sediment
 : 0 Implicit-diffusion scheme 
-: 1 Explicit- convection scheme'
-/
-/ CV
-/ 
-/
-/ ATTENTION : IN SISYPHE ,  LAYERS ARE NUMBERED FROM TOP TO BOTTOM
-/             IN TEL3D , LAYERS ARE NUMBERED FROM  BOTTOM TO TOP
+: 1 Implicit- convection scheme (Tridiagonal matrix solver)
+: 2  set_fall.f'
 /
 NOM = 'NOMBRE DE COUCHES DU LIT COHESIF'
 NOM1 = 'NUMBER OF SEDIMENT BED LAYERS' 
@@ -6280,8 +6362,8 @@ TYPE = REEL
 INDEX = 53
 TAILLE = 2
 MNEMO = 'CONC_LAYER'
-DEFAUT  = 100.; 500
-DEFAUT1  = 100.; 500
+DEFAUT  = 100.;500.
+DEFAUT1  = 100.;500.
 RUBRIQUE = 'COHESIVE SEDIMENT'
 RUBRIQUE1 = 'COHESIVE SEDIMENT'
 NIVEAU = 2
@@ -6297,8 +6379,8 @@ TYPE = REEL
 INDEX = 58
 TAILLE = 2
 MNEMO = 'TOCE_LAYER'
-DEFAUT  = 0.05D0
-DEFAUT1 = 0.050D0
+DEFAUT  = 0.05D0;0.05D0
+DEFAUT1 = 0.05D0;0.05D0
 RUBRIQUE = 'COHESIVE SEDIMENT'
 RUBRIQUE1 = 'COHESIVE SEDIMENT'
 NIVEAU = 2
@@ -6312,18 +6394,18 @@ starting from the condolidated bottom layer upwards'
 /
 /
 NOM = 'EPAISSEURS INITIALES DES COUCHES'
-NOM1 = 'INITIAL THICKNESS OF MUD LAYERS'
+NOM1 = 'INITIAL THICKNESS OF SEDIMENT LAYERS'
 TYPE = REEL
 INDEX = 64
 TAILLE = 2
 MNEMO = 'ES_LAYER'
-DEFAUT  = 10.D0
-DEFAUT1  = 10.D0
+DEFAUT  = 10.D0;10.D0
+DEFAUT1  = 10.D0;10.D0
 RUBRIQUE = 'COHESIVE SEDIMENT'
 RUBRIQUE1 = 'COHESIVE SEDIMENT'
 NIVEAU = 2
-AIDE = 'Epaisseurs initiles du lit de vase (m)'
-AIDE1 = 'Mud-bed layer thickness (m) for initialisation'
+AIDE = 'Epaisseurs initiales des sediments (m)'
+AIDE1 = 'Sediment layers thickness (m) for initialisation'
 / 
 / 
 / New Initialization of TOCE
@@ -6414,10 +6496,10 @@ AIDE1 = 'TYPE OF HINDERED SETTLING
          1. WHITEHOUSE ET AL. (2000) - working
          2. WINTERWERP (1999) - not currently working'
 /
-/ FLOCULATION
+/ FLOCULATION (N.B. FLOCCULATION IN ENGLISH)
 / 
 NOM = 'FLOCULATION'
-NOM1 = 'FLOCULATION'
+NOM1 = 'FLOCCULATION'
 TYPE = LOGIQUE
 INDEX = 91
 MNEMO = 'FLOC'
@@ -6433,7 +6515,7 @@ AIDE1 = 'Decides if hindered formulation is to be used to
         compute settling velocity for mud'
         
 NOM = 'FORMULE POUR FLOCULATION'
-NOM1 = 'FLOCULATION FORMULA'
+NOM1 = 'FLOCCULATION FORMULA'
 TYPE = ENTIER
 INDEX = 126
 MNEMO = 'FLOC_TYPE'
@@ -6446,7 +6528,7 @@ NIVEAU = 1
 AIDE = 'FORMULE POUR FLOCULATION
         1. Van Leussen (_
         2. SOULSBY ET  AL. (2013) '
-AIDE1 = 'TYPE OF FLOCULATION FORMULA
+AIDE1 = 'TYPE OF FLOCCULATION FORMULA
          1. Van Leussen
          2. SOULSBY ET  AL. (2013) '
 /
@@ -6466,10 +6548,10 @@ AIDE1 = 'TYPE OF FLOCULATION FORMULA
 /AIDE1 = 'if this key word is equal to yes, the influence of 
 /turbulence on the settling velocity is taken into account'
 /
-/ This is now replaced by Floculation Type = 1
+/ This is now replaced by Flocculation Type = 1
 /
 NOM = 'COEFFICIENT TRADUISANT LA FORMATION DES FLOCS'
-NOM1 = 'FLOCULATION COEFFICIENT'
+NOM1 = 'FLOCCULATION COEFFICIENT'
 TYPE = REEL
 INDEX = 59
 MNEMO = 'TURBA'
@@ -6527,8 +6609,9 @@ DEFAUT = 0.4
 DEFAUT1 = 0.4
 RUBRIQUE = 'TURBULENCE'
 RUBRIQUE1 = 'TURBULENCE'
-AIDE = ''
-AIDE1 = ''
+NIVEAU = 1
+AIDE = 'Valeur de la constante de Von Karman'
+AIDE1 = 'Value of Von Karman constant'
 /
 NOM = 'NOMBRE DE PRANDTL'
 NOM1 = 'PRANDTL NUMBER'
@@ -6540,8 +6623,9 @@ DEFAUT = 1.0
 DEFAUT1 = 1.0
 RUBRIQUE = 'TURBULENCE'
 RUBRIQUE1 = 'TURBULENCE'
-AIDE = 'Ratio between  eddy viscosity and eddy diffusivity'
-AIDE1 = 'Rapport entre viscosite  et diffusivite turbulente'
+NIVEAU = 1
+AIDE = 'Rapport entre viscosite et diffusivite turbulente'
+AIDE1 = 'Ratio between eddy viscosity and eddy diffusivity'
 / 
 NOM = 'HAUTEUR DU LIT FICTIF'
 NOM1 = 'FICTITIOUS BED LEVEL'

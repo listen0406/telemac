@@ -2,9 +2,8 @@
                      SUBROUTINE POINT_TELEMAC2D
 !                    **************************
 !
-!
 !***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
+! TELEMAC2D  
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -66,7 +65,7 @@
 !history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
 !+        12/06/2013
 !+        V6P3
-!+   Adaptation to the dynamic allocation of weirs
+!+   Adaptation to the dynamic allocation of weirs.
 !
 !history  J-M HERVOUET (EDF R&D, LNHE)
 !+        18/06/2013
@@ -91,12 +90,23 @@
 !+   discontinuous linear, quasi-bubble, and quadratic, rather than
 !+   using component DIMDISC=11, 12 or 13. Here case of ZFLATS.
 !
+!history  D. WANG & P. TASSI (EDF LAB, LNHE)
+!+        23/09/2014
+!+        V7P0
+!+   Adding variables for secondary currents.
+!
+!history R. ATA (EDF LAB, LNHE)
+!+        10/11/2014
+!+        V7P0
+!+   adding varibles for waq, wind and rain
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_TELEMAC2D     
+      USE DECLARATIONS_WAQTEL,ONLY:K2
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -108,7 +118,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,I3,I4,ITRAC,SIZ
-      INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT
+      INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT,ILAST
       INTEGER IELBU,IELBH,IELBT,IELBK,IELBE,IELB1
       INTEGER IELBX,CFG(2),CFGBOR(2),ERR
 !
@@ -345,12 +355,18 @@
         CALL BIEF_ALLVEC(1,RO,'RO    ',    0,1,0,MESH)
       ENDIF
 !     WIND GIVEN IN P1
-      IF(VENT) THEN
+      IF(VENT.OR.WATQUA) THEN
         CALL BIEF_ALLVEC(1,WINDX,'WINDX ',IELM1,1,1,MESH)
         CALL BIEF_ALLVEC(1,WINDY,'WINDY ',IELM1,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,WINDX,'WINDX ',    0,1,0,MESH)
         CALL BIEF_ALLVEC(1,WINDY,'WINDY ',    0,1,0,MESH)
+      ENDIF
+!     IF WAQTEL
+      IF(WATQUA) THEN
+        CALL BIEF_ALLVEC(1,K2   ,'K2    ',IELM1,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,K2   ,'K2    ',    0,1,0,MESH)
       ENDIF
 !
 !  SOURCE TERM ARRAYS
@@ -464,7 +480,11 @@
 !     THIS MEMORY SPACE IS RESERVED IN THE FORM OF ONE
 !     ARRAY P0 OF SIZE 2
       MEMW1 = MAX(3,1+MEMW1/BIEF_NBMPTS(IELM0,MESH))
-      CALL BIEF_ALLVEC(1,W1,'W1    ',IELM0,MEMW1,1,MESH)
+      CALL BIEF_ALLVEC(1,W1,   'W1    ',IELM0,MEMW1,1,MESH)
+!
+! WORKING ARRAY (DIFFERENT FROM W1 FOR FINITE VOLUMES, WITH DEBIMP)
+!
+      CALL BIEF_ALLVEC(1,W1DEB,'W1DEB ',IELM0,MEMW1,1,MESH)
 !
 !_______________________________________________________________________
 !
@@ -531,11 +551,12 @@
 !  MAXIMUM USEFUL SIZE
 !
       NTRT=0
+      ILAST=33
       IF(NTRAC.GT.0) THEN
 !       NTRT = 7
 !       BECAUSE OF THE POSITION OF TRACERS IN VARSOR (WILL BE
 !       THE SAME IN TB, USED BY VALIDA)
-        NTRT = 31+NTRAC
+        NTRT = ILAST+NTRAC
         DO ITRAC=1,NTRAC
           IF(SLVTRA(ITRAC)%SLV.EQ.7) THEN
             NTRT = MAX(2+2*SLVTRA(ITRAC)%KRYLOV,NTRT)
@@ -794,7 +815,7 @@
 !
 !     FOR RAIN-EVAPORATION
 !
-      IF(RAIN) THEN
+      IF(RAIN.OR.WATQUA) THEN
         CALL BIEF_ALLVEC(1,PLUIE,'PLUIE ',IELMH,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,PLUIE,'PLUIE ',0    ,1,0,MESH)
@@ -802,15 +823,21 @@
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
 !
-      IF(INCLUS(COUPLING,'SISYPHE').AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+! CV     IF(INCLUS(COUPLING,'SISYPHE').AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',IELMH,1,1,MESH)
+        CALL OS('X=0     ', X=ORBVEL)
       ELSE
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',0    ,1,0,MESH)
-      ENDIF
+        CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH)
+! Cv added
+        FRICOU = .FALSE.
+      ENDIF      
 !
 !-----------------------------------------------------------------------
 !
@@ -1063,8 +1090,20 @@
      &                              0,2,0,MESH)
         ENDIF
       ENDIF
-!        
+!
+!=======================================================================
+!     VARIABLES FOR SECONDARY CURRENTS
 !-----------------------------------------------------------------------
+!
+      IF(SECCURRENTS) THEN
+        CALL BIEF_ALLVEC(1,SEC_TAU,'SECTAU',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,SEC_R  ,'SEC_R ',IELMH,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,SEC_TAU,'SECTAU',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SEC_R  ,'SEC_R ',0    ,1,0,MESH)
+      ENDIF
+!
+!=======================================================================
 !
 !-----------------------------------------------------------------------
 !
@@ -1354,6 +1393,20 @@
       CALL ADDBLO(VARSOR,TMAXV)
 ! 31  FRICTION VELOCITY
       CALL ADDBLO(VARSOR,T7)
+! 32  FOR SECONDARY CURRENTS
+      CALL ADDBLO(VARSOR,SEC_TAU)
+! 33  FOR SECONDARY CURRENTS
+      CALL ADDBLO(VARSOR,SEC_R)
+!
+!     THE LAST RANK IN VARSOR (SO FAR 33)
+!
+      IF(ILAST.NE.VARSOR%N) THEN
+        WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
+        WRITE(LU,*) 'CHANGE ILAST INTO ',VARSOR%N
+        WRITE(LU,*) 'IN POINT_TELEMAC2D'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 !     TRACERS
 !
@@ -1368,8 +1421,8 @@
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
 !         OUTPUT VARIABLES (TO BE CHECKED)
-          SORLEO(31+NTRAC+2*(I-1)+1)=.TRUE.
-          SORLEO(31+NTRAC+2*(I-1)+2)=.TRUE.
+          SORLEO(ILAST+NTRAC+2*(I-1)+1)=.TRUE.
+          SORLEO(ILAST+NTRAC+2*(I-1)+2)=.TRUE.
 !         END OF OUTPUT VARIABLES (TO BE CHECKED)
           CALL ADDBLO(VARSOR,AMPL%ADR(I)%P)
           CALL ADDBLO(VARSOR,PHAS%ADR(I)%P)
@@ -1378,7 +1431,7 @@
 !
 !     OTHER POSSIBLE VARIABLES ADDED BY USER
 !
-      J=32+NTRAC+2*NPERIAF
+      J=ILAST+1+NTRAC+2*NPERIAF
 900   CONTINUE
       IF(SORLEO(J).OR.SORIMP(J)) THEN
         IF(NPRIV.LT.J-27-NTRAC-2*NPERIAF) THEN
@@ -1427,3 +1480,4 @@
 !
       RETURN
       END
+

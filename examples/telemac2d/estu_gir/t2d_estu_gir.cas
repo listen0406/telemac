@@ -87,10 +87,10 @@ VELOCITY DIFFUSIVITY                        : 1.D0
 LAW OF BOTTOM FRICTION                      : 3
 FRICTION COEFFICIENT                        : 60.
 /----------------------------------------------------------------------
-/                            OILSPILL
+/                            OIL SPILL
 /----------------------------------------------------------------------
 OIL SPILL MODEL                             : YES
-OILSPILL STEERING FILE                      : oilspill.txt
+OIL SPILL STEERING FILE                     : oilspill.txt
 NUMBER OF DROGUES                           : 961
 PRINTOUT PERIOD FOR DROGUES                 : 20
 DROGUES FILE                                : oil_displacement.dat
@@ -113,6 +113,7 @@ MASS-LUMPING ON TRACERS                     : 1
 /-----------------------------------------------------------------------
 /
 WIND                                         = YES
+OPTION FOR WIND                              = 1
 WIND VELOCITY ALONG X                        = -1.0D0
 WIND VELOCITY ALONG Y                        = 0.3D0
 /

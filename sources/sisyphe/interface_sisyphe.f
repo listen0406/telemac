@@ -543,7 +543,7 @@
      &  (H , ZF , ZR , Z , X , Y , NPOIN , CHOIX , NLISS )
         IMPLICIT NONE
         INTEGER, INTENT(IN):: NPOIN , CHOIX
-       INTEGER, INTENT(INOUT):: NLISS
+        INTEGER, INTENT(INOUT):: NLISS
         DOUBLE PRECISION, INTENT(IN)::  Z(NPOIN) , ZF(NPOIN)
         DOUBLE PRECISION, INTENT(IN)::  X(NPOIN) , Y(NPOIN), H(NPOIN)
         DOUBLE PRECISION, INTENT(INOUT)::  ZR(NPOIN)
@@ -654,7 +654,7 @@
      &                     U3D,V3D,T_TEL,VISC_TEL,
      &                     DT_TEL,CHARR_TEL,SUSP_TEL,FLBOR_TEL,
      &                     SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
-     &                     THETAW_TEL,HW_TEL,TW_TEL)
+     &                     THETAW_TEL,HW_TEL,TW_TEL,UW_TEL)
           USE BIEF_DEF
           IMPLICIT NONE
           INTEGER,          INTENT(IN)   :: PART,LOOPCOUNT,GRAFCOUNT
@@ -673,6 +673,7 @@
           TYPE(BIEF_OBJ), INTENT(IN)     :: FLBOR_TEL,DM1,ZCONV
           TYPE(BIEF_OBJ), INTENT(IN)     :: UCONV_TEL,VCONV_TEL
           TYPE(BIEF_OBJ), INTENT(IN)     :: THETAW_TEL,HW_TEL,TW_TEL
+          TYPE(BIEF_OBJ), INTENT(IN)     :: UW_TEL
         END SUBROUTINE
       END INTERFACE
 !

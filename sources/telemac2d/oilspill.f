@@ -79,9 +79,9 @@
 !+
 !+
 !+            CALLED IF THE KEYWORD 'OIL SPILL MODEL' IS SET TO YES
-!+                AND USES 'OILSPILL STEERING FILE'.
+!+                AND USES 'OIL SPILL STEERING FILE'.
 !
-!note     LOGICAL UNIT OF OILSPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
+!note     LOGICAL UNIT OF OIL SPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
 !
 !warning  DOES NOTHING BY DEFAULT
 !
@@ -236,11 +236,11 @@
 3       CONTINUE
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'OIL_SPILL_2D: ERREUR A LA LECTURE ',
-     &          'DU FICHIER DE COMMANDE OILSPILL'
+     &          'DU FICHIER DE COMMANDES HYDROCARBURES'
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
-     &          'THE INPUT OILSPILL STEERING FILE'
+     &          'THE INPUT OIL SPILL STEERING FILE'
         ENDIF
         CALL PLANTE(1)
         STOP    
@@ -426,9 +426,9 @@
 !+
 !+
 !+            CALLED IF KEYWORD 'OIL SPILL MODEL' IS SET TO YES
-!+                AND USES 'OILSPILL STEERING FILE'.
+!+                AND USES 'OIL SPILL STEERING FILE'.
 !
-!note     LOGICAL UNIT OF OILSPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
+!note     LOGICAL UNIT OF OIL SPILL STEERING FILE IS: T2D_FILES(T2DMIG)%LU
 !
 !warning  DOES NOTHING BY DEFAULT
 !
@@ -458,7 +458,7 @@
 !| T3D_FILES  |-->| LOGICAL UNIT OF OUTPUT FILE
 !| MAXLU_T3D  |-->| MAXIMUM NUMBER OF OUTPUT FILE
 !| NPOIN2     |-->| NUMBER OF POINTS IN 2D MESH
-!| T3DMIG     |-->| LOGICAL UNIT OF OILSPILL FILE
+!| T3DMIG     |-->| LOGICAL UNIT OF OIL SPILL FILE
 !| UCONV      |-->| X-COMPONENT OF VELOCITY
 !| VCONV      |-->| Y-COMPONENT OF VELOCITY
 !| WCONV      |-->| Z-COMPONENT OF VELOCITY
@@ -661,11 +661,11 @@
 3       CONTINUE
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'OIL_SPILL_2D: ERREUR A LA LECTURE ',
-     &          'DU FICHIER DE COMMANDE OILSPILL'
+     &          'DU FICHIER DE COMMANDES HYDROCARBURES'
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
-     &          'THE INPUT OILSPILL STEERING FILE'
+     &          'THE INPUT OIL SPILL STEERING FILE'
         ENDIF
         CALL PLANTE(1)
         STOP    
@@ -936,7 +936,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IFLOT,FRE(1),FREBUF(1),IPROC,NFLOTG,NPLAN,ELT
-      INTEGER N1,N2,N3,N4,N5,N6,NOMB,SENS,IR,I
+      INTEGER N1,N2,N3,N4,N5,N6,NOMB,SENS,IR
 !
       DOUBLE PRECISION ZSTAR(1)
 !
@@ -1062,7 +1062,7 @@
      &             DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
      &             IKLE,IFABOR,ELTFLO,ETAFLO,
      &             FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,            
-     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,IR,NPOIN2,SENS,        
+     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,IR,NPOIN2,SENS,
      &             SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &             APOST=.TRUE.,ASTOCHA=STOCHA,AVISC=VISC)
 !
@@ -1484,7 +1484,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)          :: NFLOT,NFLOT_MAX,ETAL
-      DOUBLE PRECISION, INTENT(IN) :: DT,RHO_OIL,ETA_OIL,VOLDEV,GRAV       
+      DOUBLE PRECISION, INTENT(IN) :: DT,RHO_OIL,ETA_OIL,VOLDEV,GRAV
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -2138,9 +2138,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I1,I2,I3,IFLOT,ITRAC,I,NFLOTMAX
-      INTEGER P_IMAX 
-      EXTERNAL P_IMAX
+      INTEGER I1,I2,I3,IFLOT,ITRAC,I
 !
 !-----------------------------------------------------------------------
 !

@@ -2,7 +2,6 @@
 path: <root>|sources|utils|partel
 module: partel
 liborder: special bief partel
-version: v6p3
 name: HOMERE_PARTEL
 
 [bief]

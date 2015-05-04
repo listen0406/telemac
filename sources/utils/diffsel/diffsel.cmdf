@@ -2,7 +2,6 @@
 path: <root>|sources|utils|diffsel
 module: diffsel
 liborder: special diffsel
-version: v6p3
 name: DIFFSEL
 
 [diffsel]

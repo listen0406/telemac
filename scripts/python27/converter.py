@@ -225,22 +225,23 @@ if __name__ == "__main__":
       casName = 'stb'+extens+".cas"
       with open(casName,"w") as fobj:
          fobj.write(cas)
-
       # Running stbtel
       path_stbtel = "stbtel.py"
       if options.rootDir is not None:
         path_stbtel = os.path.join(options.rootDir, "scripts", "python27", path_stbtel)
       stbtel_args = [path_stbtel, casName]
       if options.rootDir is not None:
-        stbtel_args += ["-r", options.rootDir]
+         stbtel_args += ["-r", options.rootDir]
       print "Calling:", " ".join(stbtel_args)
       rc = sp.call(stbtel_args)
 
-      # Remove the case file
-      os.remove(casName)
       
       if rc != 0:
-        sys.exit(rc)
+         sys.exit(rc)
+      else:
+         # Remove the case file
+         os.remove(casName)
+
 
    print '\n\n'+'~'*72
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

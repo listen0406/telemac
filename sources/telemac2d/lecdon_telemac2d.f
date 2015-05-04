@@ -2,7 +2,8 @@
                      SUBROUTINE LECDON_TELEMAC2D
 !                    ***************************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
+     &(MOTCAR,WMOTCAR,FILE_DESC,WFILE_DESC,PATH,NCAR,
+     & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   21/08/2010
@@ -64,16 +65,34 @@
 !+        V7P0
 !+   Different advection schemes for different solvers allowed.
 !
+!history  D WANG & P TASSI (LNHE)
+!+        10/07/2014
+!+        V7P0
+!+   Secondary flow correction: set the conditions for \Omega.
+!
+!history  C. VILLARET (HRW)
+!+        03/10/2014
+!+        V7P0
+!+   Friction enhancement
+!
+!history R. ATA
+!+        10/11/2014
+!+        V7P0
+!+   introduction of water quality 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
 !| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
+!| WFILE_DESC     |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY FOR WAQ
+!| WMOTCAR        |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER FOR WAQ
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_WAQTEL
 !
       USE INTERFACE_TELEMAC2D, EX_LECDON_TELEMAC2D => LECDON_TELEMAC2D
 !
@@ -87,6 +106,10 @@
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
       CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEY)
       CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEY)
+!     WAQ
+      CHARACTER(LEN=144), INTENT(INOUT) :: WFILE_DESC(4,MAXKEY)
+      CHARACTER(LEN=144), INTENT(INOUT) :: WMOTCAR(MAXKEY)
+!     API
       CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
 !                                                 
@@ -95,16 +118,17 @@
       INTEGER I,K,ERR,ITRAC,NTRTOT
       INTEGER NREJEX,NREJEY,NCOSUP,NREJEV,NCRITE
 !
-      CHARACTER*8 MNEMO(MAXVAR)
+      CHARACTER(LEN=8) MNEMO(MAXVAR)
       CHARACTER(LEN=250) NOM_CAS,NOM_DIC
+      CHARACTER(LEN=250) NOM_CAS_WAQ,NOM_DIC_WAQ
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
+      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
       DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
      &                     '10','11','12','13','14','15','16','17','18',
      &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
+     &                     '28','29','30','31','32','33','34'/
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
 !
@@ -116,15 +140,23 @@
       DOUBLE PRECISION     MOTREA(MAXKEY)
       INTEGER              MOTINT(MAXKEY)
       LOGICAL              MOTLOG(MAXKEY)
-      CHARACTER*72         MOTCLE(4,MAXKEY,2)
+      CHARACTER(LEN=72)    MOTCLE(4,MAXKEY,2)
       INTEGER              TROUVE(4,MAXKEY)
       LOGICAL DOC
+!     ARRAYS USED IN THE DAMOCLES CALL FOR WAQ
+!
+      INTEGER              WADRESS(4,MAXKEY),WDIMEN(4,MAXKEY)
+      DOUBLE PRECISION     WMOTREA(MAXKEY)
+      INTEGER              WMOTINT(MAXKEY)
+      LOGICAL              WMOTLOG(MAXKEY)
+      CHARACTER(LEN=72)    WMOTCLE(4,MAXKEY,2)
+      INTEGER              WTROUVE(4,MAXKEY)
 !
 !     END OF DECLARATIONS FOR DAMOCLES CALL :
 !
 !-----------------------------------------------------------------------
 !
-      INTRINSIC MAX,INT,MOD
+      INTRINSIC MAX,INT,MOD,ACOS
 !
 !-----------------------------------------------------------------------
 !
@@ -183,9 +215,17 @@
         DIMEN(2,K) = 0
         DIMEN(3,K) = 0
         DIMEN(4,K) = 0
+!
+        WMOTCAR(K)(1:1)=' '
+!
+        WDIMEN(1,K) = 0
+        WDIMEN(2,K) = 0
+        WDIMEN(3,K) = 0
+        WDIMEN(4,K) = 0
       ENDDO ! K
 !     WRITES OUT INFO
       DOC = .FALSE.
+      ADDTR = 0
 !
 !-----------------------------------------------------------------------
 !     OPENS DICTIONNARY AND STEERING FILES
@@ -195,11 +235,17 @@
 !
         NOM_DIC=PATH(1:NCAR)//'T2DDICO'
         NOM_CAS=PATH(1:NCAR)//'T2DCAS'
+!       WAQTEL
+        NOM_DIC_WAQ=PATH(1:NCAR)//'T2DWQD'
+        NOM_CAS_WAQ=PATH(1:NCAR)//'T2DWAQ'
 !
       ELSE
 !
         NOM_DIC='T2DDICO'
         NOM_CAS='T2DCAS'
+!       WAQTEL
+        NOM_DIC_WAQ='T2DWQD'
+        NOM_CAS_WAQ='T2DWAQ'
 !
       ENDIF
       IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
@@ -223,14 +269,41 @@
 !-----------------------------------------------------------------------
 !     CLOSES DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
-!
       CLOSE(2)
-      CLOSE(3)
+      CLOSE(3)  
+!
+!     FIRST VERIFY IF WE CALL WAQ OR NOT
+!
+      WATQUA    = MOTLOG( ADRESS(3, 48) ) 
+!     SECONDARY CURRENT ALSO
+      SECCURRENTS = MOTLOG(ADRESS(3,49))
+      IF(WATQUA)THEN  
+!
+        OPEN(2,FILE=NOM_DIC_WAQ,FORM='FORMATTED',ACTION='READ',ERR=9000)
+        OPEN(3,FILE=NOM_CAS_WAQ,FORM='FORMATTED',ACTION='READ',ERR=9000)
+!
+!       CALLING DAMCOCLE FOR WAQTEL
+!
+        CALL DAMOCLE( WADRESS, WDIMEN, MAXKEY , DOC     , LNG    , LU ,
+     &                WMOTINT , WMOTREA , WMOTLOG , WMOTCAR  , WMOTCLE,
+     &                WTROUVE , 2       , 3    , .FALSE. , WFILE_DESC )
+!
+!-----------------------------------------------------------------------
+!     CLOSES DICTIONNARY AND STEERING FILES
+!-----------------------------------------------------------------------
+!
+        CLOSE(2)
+        CLOSE(3)
+      ENDIF
 !
 !     ANALYSIS OF 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(T2D_FILES,MAXLU_T2D,CODE1,FILE_DESC,300)
+      CALL READ_SUBMIT(T2D_FILES,   MAXLU_T2D,   CODE1,FILE_DESC, 300)
 !
+!      NOT NECESSAY SO FAR, TO ACTIVATE WHEN WORKING IN STANDALONE  
+!      IF(WATQUA) CALL 
+!     &     READ_SUBMIT(WAQTEL_FILES,MAXLU_WAQTEL,CODE1,WFILE_DESC,300)
+
 !-----------------------------------------------------------------------
 !
 !     RETRIEVES FILES NUMBERS IN TELEMAC-2D FORTRAN PARAMETERS
@@ -320,8 +393,11 @@
           T2DFLO=I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DZFI') THEN
           T2DZFI=I
-        ELSEIF(I.NE.02.AND.I.NE.03.AND.I.NE.05.AND.I.NE.06.AND.
-     &         I.NE.31.AND.I.NE.32) THEN
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DWAQ') THEN
+          T2DWAQ=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DWQD') THEN
+          T2DWQD=I
+        ELSEIF(I.NE.02.AND.I.NE.03.AND.I.NE.05.AND.I.NE.06)THEN
 !         ONE FILE THAT SHOULD HAVE A STRING 'SUBMIT' IN DICTIONARY
 !         HAS RECEIVED NO NAME
           IF(LNG.EQ.1) THEN
@@ -341,6 +417,136 @@
           STOP
         ENDIF
       ENDDO
+!
+      IF(WATQUA)THEN
+!
+!     RETRIEVES FILES NUMBERS IN WAQTEL PARAMETERS
+!  
+        DO I=1,MAXLU_WAQTEL
+          IF    (WAQTEL_FILES(I)%TELNAME.EQ.'WAQCAS') THEN
+            WAQCAS=I
+          ELSEIF(WAQTEL_FILES(I)%TELNAME.EQ.'WAQGEO') THEN
+            WAQGEO=I
+          ELSEIF(WAQTEL_FILES(I)%TELNAME.EQ.'WAQRES') THEN
+            WAQRES=I
+          ELSEIF(WAQTEL_FILES(I)%TELNAME.EQ.'WAQREF') THEN
+            WAQREF=I
+          ENDIF
+        ENDDO
+!     
+!     ASSIGNS THE WAQ STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
+!
+!-----------------------------------------------------------------------
+!*******************************
+!   WAQ  INTEGER KEYWORDS      *
+!*******************************
+!
+!       PRINTOUT WAQ PERIOD
+!       WLEOPRD    = WMOTINT( ADRESS(1,  1) )
+!       WAQ PROCESS
+        WAQPROCESS = WMOTINT( WADRESS(1,  2) )
+!       K2 FORMULA
+        FORMK2     = WMOTINT( WADRESS(1,  3) )
+!       CS FORMULA
+        FORMCS     = WMOTINT( WADRESS(1,  5) )
+!       DEBUG KEYWORD
+        DEBUG      = WMOTINT( WADRESS(1, 11) )
+!
+!*******************************
+!       WAQ REAL KEYWORDS        *                   
+!*******************************
+!
+        ROO    = WMOTREA( WADRESS(2,  2) )
+        GRAV   = WMOTREA( WADRESS(2,  5) )
+        VCE    = WMOTREA( WADRESS(2,  8) )
+        LDISP  = WMOTREA( WADRESS(2, 11) )
+        TDISP  = WMOTREA( WADRESS(2, 12) )
+        K120   = WMOTREA( WADRESS(2, 21) )
+        K520   = WMOTREA( WADRESS(2, 22) )
+        O2PHOTO= WMOTREA( WADRESS(2, 25) )
+        O2NITRI= WMOTREA( WADRESS(2, 26) )
+        DEMBEN = WMOTREA( WADRESS(2, 29) )
+        K22    = WMOTREA( WADRESS(2, 31) )
+        O2SATU = WMOTREA( WADRESS(2, 33) )
+        WPOR   = WMOTREA( WADRESS(2, 36) )
+        WNOR   = WMOTREA( WADRESS(2, 39) )
+        CMAX   = WMOTREA( WADRESS(2, 42) )
+        PS     = WMOTREA( WADRESS(2, 45) )
+        KPE    = WMOTREA( WADRESS(2, 48) )
+        BETA   = WMOTREA( WADRESS(2, 51) )
+        IK     = WMOTREA( WADRESS(2, 54) )
+        KP     = WMOTREA( WADRESS(2, 57) )
+        KN     = WMOTREA( WADRESS(2, 60) )
+        CTOXIC = WMOTREA( WADRESS(2, 63) )
+        TRESPIR= WMOTREA( WADRESS(2, 66) )
+        PROPHOC= WMOTREA( WADRESS(2, 69) )
+        DTP    = WMOTREA( WADRESS(2, 71) )
+        K320   = WMOTREA( WADRESS(2, 73) )
+        PRONITC= WMOTREA( WADRESS(2, 75) )
+        PERNITS= WMOTREA( WADRESS(2, 77) )
+        K360   = WMOTREA( WADRESS(2, 79) )
+        CMORALG(1)= WMOTREA(WADRESS(2,81))
+        CMORALG(2)= WMOTREA(WADRESS(2,81)+1)
+        WLOR   = WMOTREA( WADRESS(2, 85) )
+        K1     = WMOTREA( WADRESS(2, 90) )
+        K44    = WMOTREA( WADRESS(2, 93) )
+        PHOTO  = WMOTREA( WADRESS(2, 95) )
+        RESP   = WMOTREA( WADRESS(2, 97) )
+        WATTEMP= WMOTREA( WADRESS(2, 99) )
+        ERO    = WMOTREA( WADRESS(2,104) )
+        TAUR   = WMOTREA( WADRESS(2,106) )
+        TAUS   = WMOTREA( WADRESS(2,109) )
+        VITCHU = WMOTREA( WADRESS(2,111) )
+        CCSEDIM= WMOTREA( WADRESS(2,113) )
+        CDISTRIB= WMOTREA(WADRESS(2,115) )
+        KDESORP= WMOTREA (WADRESS(2,117) )
+        CP_EAU = WMOTREA( WADRESS(2,119) )
+        CP_AIR = WMOTREA( WADRESS(2,121) )
+        CFAER(1)=WMOTREA( WADRESS(2,125) )
+        CFAER(2)=WMOTREA( WADRESS(2,125)+1) 
+        COEF_K = WMOTREA( WADRESS(2,127) )
+        EMA    = WMOTREA( WADRESS(2,129) )
+        EMI_EAU= WMOTREA( WADRESS(2,131) )
+!       INITIALIZE K2 DONE IN CALCS_O2
+!        IF(WAQPROCESS.EQ.1.AND.FORMK2.EQ.0)THEN
+!          CALL OS('X=C     ',K2,K2,K2,K22)
+!        ENDIF      
+!
+!*******************************
+!       LOGICAL KEYWORDS         *
+!*******************************
+!
+        WQBILMAS= WMOTLOG( WADRESS(3,  1) )
+        WQVALID = WMOTLOG( WADRESS(3,  3) )
+!
+!*******************************
+!       STRING KEYWORDS          *
+!*******************************
+!
+        TITWAQCAS = WMOTCAR( WADRESS(4, 2) ) (1:72)
+!       SORTWAQ   = WMOTCAR( WADRESS(4, 3) ) (1:72)
+!
+!       FILES IN THE STEERING FILE (TO ACTIVATE FOR STANALONE RUN)
+!
+!       WAQTEL_FILES(WAQRES)%NAME=WMOTCAR( WADRESS(4,6 ) )
+!       WAQTEL_FILES(WAQGEO)%NAME=WMOTCAR( WADRESS(4,8 ) )
+!       WAQTEL_FILES(WAQREF)%NAME=WMOTCAR( WADRESS(4,12) )
+!       WAQTEL_FILES(WAQHYD)%NAME=WMOTCAR( WADRESS(4,14) )
+!
+      ENDIF
+!     JUMP HERE IF NO WAQ 
+!
+!     LOOKS FOR THE NUMBER OF TRACERS TO BE INCREASED 
+!     DEPENDING ON THE WAQ PROCESS
+!   
+      IF(WATQUA.OR.SECCURRENTS)THEN  
+!                                              
+        CALL INCREASE_NTRAC(ADDTR,WATQUA,WAQPROCESS,SECCURRENTS,
+     &                      MOTCAR,                    ! HERE ARE NAMETRAC
+     &                      DIMEN(4,74),       
+     &                      MOTINT( ADRESS(1,67)   ))  ! HERE IS NTRAC 
+      ENDIF
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -499,6 +705,8 @@
       WAQPRD = MOTINT( ADRESS(1,66)   )
 !     NUMBER OF TRACERS
       NTRAC  = MOTINT( ADRESS(1,67)   )
+!     ADD THE TRACERS OF WAQ  AND SECONDARY CURRENT
+      NTRAC = NTRAC + ADDTR
 !
 !     PREVIOUS KEYWORDS DEPENDING ON NTRAC
 !
@@ -602,6 +810,9 @@
         ICONVF(4) = MOTINT(ADRESS(1,90))
       ENDIF
 !
+!     OPTION FOR WIND MANAGEMENT
+      OPTWIND = MOTINT(ADRESS(1,94))
+!
 ! REAL KEYWORDS:
 !
       DT           = MOTREA( ADRESS(2, 1) )
@@ -616,7 +827,19 @@
       FVAIR     = MOTREA( ADRESS(2, 8) )
       IF(NTRAC.GT.0) THEN
         DO K=1,NTRAC
-          TRAC0(K) = MOTREA( ADRESS(2, 9) +K-1)
+          TRAC0(K)=0.D0
+          IF(DIMEN(2,9).GE.K) THEN
+            TRAC0(K) = MOTREA( ADRESS(2, 9) +K-1)
+          ELSE
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'LA VALEUR INITIALE DU TRACEUR ',K
+              WRITE(LU,*) 'N''EST PAS DONNEE, ELLE EST MISE A 0.D0'
+            ENDIF
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'THE INITIAL VALUE OF TRACER ',K
+              WRITE(LU,*) 'IS NOT GIVEN, IT IS SET TO 0.D0'
+            ENDIF
+          ENDIF
         ENDDO
       ENDIF
       DIFNU     = MOTREA( ADRESS(2,10) )         
@@ -835,6 +1058,19 @@
       EALGAE   = MOTREA( ADRESS(2,70) )
 !     MASS-LUMPING FOR WEAK CHARACTERISTICS
       AGGLOW   = MOTREA( ADRESS(2,71) )
+!     SPEED AND DIRECTION OF WIND
+      WIND_SPD(1)   = MOTREA( ADRESS(2,72)   )
+      WIND_SPD(2)   = MOTREA( ADRESS(2,72)+1 )
+      IF(TROUVE(2,72).EQ.2) THEN
+        FUAIR = WIND_SPD(1)*SIN(WIND_SPD(2)*ACOS(-1.D0)/180.D0)
+        FVAIR = WIND_SPD(1)*COS(WIND_SPD(2)*ACOS(-1.D0)/180.D0)
+      ENDIF
+!
+!     VALUE OF THE ATMOSPHERIC PRESSURE
+      PATMOS_VALUE  = MOTREA( ADRESS(2,73)   )
+!     FOR SECONDARY CURRENTS
+      SEC_AS     = MOTREA( ADRESS(2, 74) )
+      SEC_DS     = MOTREA( ADRESS(2, 75) )
 !
 ! LOGICAL KEYWORDS:
 !
@@ -894,10 +1130,14 @@
       INTMICON  = MOTLOG( ADRESS(3,46) )
 !     ALGAE TRANSPORT MODEL
       ALGAE     = MOTLOG( ADRESS(3,47) )
+!     SECONDARY CURRENTS (DONE IN THE UPPER PART OR LECDON)
+!     SECCURRENTS = MOTLOG(ADRESS(3,49))
+!     WAVE ENHANCED FRICTION
+      FRICOU    = MOTLOG( ADRESS(3,50) )
 !
       IF(.NOT.DEFZON) NZONE=0
 !
-! CHARACTER STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
+!     CHARACTER STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
 !                             PROCEDURE
 !
       TITCAS    = MOTCAR( ADRESS(4, 1) )(1:72)
@@ -1023,6 +1263,12 @@
           NAMETRAC(I) = MOTCAR(ADRESS(4,74)+I-1)(1:32)
         ENDDO
       ENDIF
+!     CHANES DUE TO WAQ
+      IF(WATQUA.OR.SECCURRENTS)THEN
+!       GIVE THEM THEIR NAMES
+        CALL NAMETRAC_WAQ(NAMETRAC,WATQUA,SECCURRENTS,
+     &                    WAQPROCESS,NTRAC-ADDTR,IND_SEC)
+      ENDIF   
 !     SOURCES FILE
       T2D_FILES(T2DVEF)%NAME=MOTCAR( ADRESS(4,75) )
 !     76 AND 77 IN DELWAQ FILES ABOVE
@@ -1057,6 +1303,13 @@
       T2D_FILES(T2DBRC)%NAME=MOTCAR( ADRESS(4,91) )
 !     DROGUES FILE
       T2D_FILES(T2DFLO)%NAME=MOTCAR( ADRESS(4,92) )
+!     WATER QUALITY
+!
+!     WAQ STEERING FILE
+      T2D_FILES(T2DWAQ)%NAME=MOTCAR( ADRESS(4,93) )
+!     WAQ DICTIONARY
+      T2D_FILES(T2DWQD)%NAME=MOTCAR( ADRESS(4,94) )
+
       IF(LISTIN) THEN
         IF(LNG.EQ.1) WRITE(LU,1000)
         IF(LNG.EQ.2) WRITE(LU,1001)
@@ -1109,14 +1362,14 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF'.AND.NCSIZE.GT.1) THEN
         IF(OPTVF.EQ.6) THEN
-        WRITE(LU,*)'++++++++++++++++++++++++++++++++++++++++++++++++++'
-        IF(LNG.EQ.1) WRITE(LU,1) 
-        IF(LNG.EQ.2) WRITE(LU,2) 
-1       FORMAT(1X,'PARALLELISME NON DISPONIBLE POUR LE SCHEMA WAF')
-2       FORMAT(1X,'PARALLEL OPTION NOT AVAILABLE FOR WAF SCHEME')
-        WRITE(LU,*)'++++++++++++++++++++++++++++++++++++++++++++++++++'
-        CALL PLANTE(1)
-        STOP
+          WRITE(LU,*) REPEAT('+',50)
+          IF(LNG.EQ.1) WRITE(LU,1) 
+          IF(LNG.EQ.2) WRITE(LU,2) 
+1         FORMAT(1X,'PARALLELISME NON DISPONIBLE POUR LE SCHEMA WAF')
+2         FORMAT(1X,'PARALLEL OPTION NOT AVAILABLE FOR WAF SCHEME')
+          WRITE(LU,*) REPEAT('+',50)
+          CALL PLANTE(1)
+          STOP
         ENDIF       
       ENDIF
 !
@@ -1573,18 +1826,18 @@
 !  NOT PROGRAMMED FOR THE TIME BEING
 !
       IF(DISCRE(1).NE.DISCRE(2).AND.SLVPRO%PRECON.NE.0) THEN
-      IF((MOD(SLVPRO%PRECON, 7).EQ.0).OR.
-     &   (MOD(SLVPRO%PRECON,11).EQ.0).OR.
-     &   (MOD(SLVPRO%PRECON,13).EQ.0)     ) THEN
-        IF(LNG.EQ.1) WRITE(LU,5002)
-        IF(LNG.EQ.2) WRITE(LU,5003)
-5002    FORMAT(1X,'AVEC DISCRETISATION DIFFERENTE DE H ET DE U',/,1X,
-     &            'PAS DE PRECONDITIONNEMENT DE TYPE CROUT',///)
-5003    FORMAT(1X,'WITH A DIFFERENT DISCRETIZATION OF H AND U',/,1X,
-     &            'NO CROUT-TYPE PRECONDITIONNING',///)
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+        IF((MOD(SLVPRO%PRECON, 7).EQ.0).OR.
+     &     (MOD(SLVPRO%PRECON,11).EQ.0).OR.
+     &     (MOD(SLVPRO%PRECON,13).EQ.0)     ) THEN
+           IF(LNG.EQ.1) WRITE(LU,5002)
+           IF(LNG.EQ.2) WRITE(LU,5003)
+5002       FORMAT(1X,'AVEC DISCRETISATION DIFFERENTE DE H ET DE U',/,1X,
+     &               'PAS DE PRECONDITIONNEMENT DE TYPE CROUT',///)
+5003       FORMAT(1X,'WITH A DIFFERENT DISCRETIZATION OF H AND U',/,1X,
+     &               'NO CROUT-TYPE PRECONDITIONNING',///)
+           CALL PLANTE(1)
+           STOP
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1894,9 +2147,10 @@
         STOP
       ENDIF
 !
-!  LOOKS FOR TEMPERATURE AND SALINITY IN THE TRACERS
+!  LOOKS FOR TEMPERATURE AND SALINITY IN THE TRACERS 
 !
-      IND_T=0
+      IF(.NOT.WATQUA)IND_T=0
+!     IF WATQUA, IND_T IS OBTAINED IN SUBROUTINE INCREASE_NTRAC 
       IND_S=0
       IF(NTRAC.GE.1) THEN
         DO I=1,NTRAC
@@ -2239,4 +2493,13 @@
 !-----------------------------------------------------------------------
 !
       RETURN
+9000  CONTINUE
+      IF(LNG.EQ.1)WRITE(LU,9001)NOM_CAS_WAQ,NOM_DIC_WAQ
+      IF(LNG.EQ.2)WRITE(LU,9002)NOM_CAS_WAQ,NOM_DIC_WAQ
+9001  FORMAT(/1X,'ERREUR DANS L OUVERTURE DU FICHIER WAQ OU DU DICO :',
+     &       /,1X,A172,1X/A172)
+9002  FORMAT(/1X,'PROBLEM IN OPENING WAQ STEERING FILE OR DICO :',
+     &       /,1X,A172,1X/A172)
+      CALL PLANTE(1)
+      STOP
       END
