@@ -11,6 +11,6 @@ files: gredelpts_read_dataset.f
 
 [special]
 path: <root>|sources|utils|special
-files: plante.f
+files: plante.F
   check_allocate.f
   extens.f

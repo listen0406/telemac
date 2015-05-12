@@ -16,8 +16,6 @@
 #
 NOM_GENERIQUE = artemis
 
-VERSION	      = v7p0
-
 ###########################
 # Definition des macros
 #
@@ -48,6 +46,7 @@ LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).a
 
 EXEDEF        = $(NOM_GENERIQUE)$(MODE)$(VERSION).exe
 LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
+                $(PROJECT)/builds/$(DIRLIB)/lib/hermes$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/damo$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \

@@ -11,5 +11,5 @@ files: partitioner.F
 
 [special]
 path: <root>|sources|utils|special
-files: plante.f
+files: plante.F
   check_allocate.f

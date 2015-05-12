@@ -22,8 +22,9 @@
 !
       LOGICAL IS
       CHARACTER(LEN=250) :: GEO
+      CHARACTER(LEN=8)   :: GEOFORMAT,RESFORMAT
       CHARACTER(LEN=250) :: RES
-      INTEGER            :: NPROC
+      INTEGER            :: NPROC, NPLAN
       
 !
 !-------------------------------------------------------------------------
@@ -41,12 +42,24 @@
      &    FMT='(/,'' GLOBAL GEOMETRY FILE: '')')
       READ(LI,*) GEO
 !
+      WRITE (LU,ADVANCE='NO',
+     &    FMT='(/,'' FORMAT OF THE GEOMERTY FILE: '')')
+      READ (LI,*) GEOFORMAT
+      WRITE (LU,*) ' '
+!
       WRITE(LU, ADVANCE='NO', FMT='(/,'' RESULT FILE: '')')
       READ(LI,*) RES
+!
+      WRITE (LU,ADVANCE='NO',FMT='(/,'' FORMAT OF THE RESULT FILE: '')')
+      READ (LI,*) RESFORMAT
+      WRITE (LU,*) ' '
 !
       WRITE (LU,ADVANCE='NO',FMT='(/,'' NUMBER OF PROCESSORS: '')')
       READ (LI,*) NPROC
       WRITE (LU,*) ' '
+!
+      WRITE (LU,ADVANCE='NO',FMT='(/,'' NUMBER OF PLANES: '')')
+      READ (LI,*) NPLAN
 !
       INQUIRE (FILE=GEO,EXIST=IS)
       IF(.NOT.IS) THEN
@@ -62,7 +75,7 @@
         STOP
       ENDIF
 !
-      CALL GRETEL_AUTOP(GEO,RES,NPROC)
+      CALL GRETEL_AUTOP(GEO,GEOFORMAT,RES,RESFORMAT,NPROC,NPLAN)
 !
       STOP 0
       END PROGRAM

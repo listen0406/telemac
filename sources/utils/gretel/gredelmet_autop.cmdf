@@ -20,6 +20,6 @@ files: gredel_fdnrst.f
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.f
-  plante.f
+  plante.F
   check_allocate.f
   extens.f

@@ -16,8 +16,6 @@
 #
 NOM_GENERIQUE = bief
 
-VERSION	      = v7p0
-
 ###########################
 # Definition des macros
 #

@@ -10,4 +10,4 @@ files: diffsel.f
 
 [special]
 path: <root>|sources|utils|special
-files: plante.f
+files: plante.F
