@@ -73,8 +73,8 @@
           AUX1 = MAX(YAM-YSmin-XD*SLOPE, 0.D0)
           AUX2 = MAX(YAM-YSmin-XN*SLOPE, 0.D0)
           AUX3 = AUX1**1.5D0 - AUX2**1.5D0
-          AUX4 = XD*AUX1**1.5D0 + 2.D0/(5.D0*SLOPE)*AUX1**2.5D0 -
-     &           XN*AUX2**1.5D0 - 2.D0/(5.D0*SLOPE)*AUX2**2.5D0
+          AUX4 = XD*AUX1**1.5D0 - 2.D0/(5.D0*SLOPE)*AUX1**2.5D0 -
+     &           XN*AUX2**1.5D0 + 2.D0/(5.D0*SLOPE)*AUX2**2.5D0
           QD = PHI * 2.D0/(3.D0*SLOPE) * (SLOPE*AUX4-AUX0*AUX3)
         ELSE
           QD = PHI * (YAM-YSmin) * SQRT(YAM-YSmin) * (XD-XN)
