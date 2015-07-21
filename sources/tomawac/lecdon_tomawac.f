@@ -5,7 +5,7 @@
      & (FILE_DESC,PATH,NCAR,CODE)
 !
 !***********************************************************************
-! TOMAWAC   V6P3                                   25/06/2012
+! TOMAWAC   V7P0                                  25/06/2012
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -48,6 +48,16 @@
 !+        V6P3
 !+   New keywords added. Call to tomawac_constants added.
 !
+!history  J-M HERVOUET (EDF R&D LNHE)
+!+        09/05/2014
+!+        V7P0
+!+   Retrieving MODASS for new parallel assembly with integers.
+!
+!history  J-M HERVOUET (EDF R&D LNHE)
+!+        12/09/2014
+!+        V7P0
+!+   Retrieving VEGETATION for VEGETATION TAKEN INTO ACCOUNT
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
@@ -76,14 +86,14 @@
 !
       INTEGER, PARAMETER :: NMAX = 300
 !
-      INTEGER          ADRESS(4,NMAX),DIMEN(4,NMAX)
-      DOUBLE PRECISION MOTREA(NMAX)
-      INTEGER          MOTINT(NMAX)
-      LOGICAL          MOTLOG(NMAX)
-      CHARACTER*144    MOTCAR(NMAX)
-      CHARACTER*72     MOTCLE(4,NMAX,2)
-      INTEGER          TROUVE(4,NMAX)
-      LOGICAL          DOC
+      INTEGER            ADRESS(4,NMAX),DIMEN(4,NMAX)
+      DOUBLE PRECISION   MOTREA(NMAX)
+      INTEGER            MOTINT(NMAX)
+      LOGICAL            MOTLOG(NMAX)
+      CHARACTER(LEN=144) MOTCAR(NMAX)
+      CHARACTER(LEN=72)  MOTCLE(4,NMAX,2)
+      INTEGER            TROUVE(4,NMAX)
+      LOGICAL            DOC
       CHARACTER(LEN=250) :: NOM_CAS
       CHARACTER(LEN=250) :: NOM_DIC
 ! ARGUMENTS
@@ -235,7 +245,8 @@
       INDIV  = MOTINT( ADRESS(1, 13) )
       NSITS  = MOTINT( ADRESS(1, 14) )
       INISPE = MOTINT( ADRESS(1, 15) )
-      IDTEL  = MOTINT( ADRESS(1, 16) )
+!     DISSIPATION BY STRONG CURRENT
+      SDSCU  = MOTINT( ADRESS(1, 16) )
       NPTT   = MOTINT( ADRESS(1, 17) )
       LVMAC  = MOTINT( ADRESS(1, 18) )
       SBREK  = MOTINT( ADRESS(1, 19) )
@@ -283,6 +294,12 @@
 !     OPTION FOR SECOND DERIVATIVES
 !
       OPTDER = MOTINT( ADRESS(1, 48) )
+!
+!     49 IS PARALLEL PROCESSORS
+!
+!     PARALLEL ASSEMBLY MODE
+!
+      MODASS = MOTINT( ADRESS(1, 50) )
 !
 ! REAL KEYWORDS
 !
@@ -395,6 +412,8 @@
       PHASCOB= MOTREA( ADRESS(2, 84) )
       PHASMAB= MOTREA( ADRESS(2, 85) )
       PHASVEB= MOTREA( ADRESS(2, 86) )
+!     DISSIPATION COEFFICIENT FOR STRONG CURRENT  
+      CDSCUR = MOTREA( ADRESS(2, 87) )
 !
 ! LOGICAL KEYWORDS
 !
@@ -413,6 +432,8 @@
       TRIGO  = MOTLOG( ADRESS(3, 13) )
       SPEULI = MOTLOG( ADRESS(3, 14) )
       FLTDIF = MOTLOG( ADRESS(3, 15) )
+      RAZTIM = MOTLOG( ADRESS(3, 16) )
+      VEGETATION = MOTLOG( ADRESS(3, 17) )
 !
 ! STRING KEYWORDS
 !
@@ -494,13 +515,13 @@
         COURAN=.FALSE.
       ENDIF
       IF(.NOT.VENT.AND.SVENT.NE.0) THEN
-         IF(LNG.EQ.1)
-     &         WRITE(LU,*)
-     &      'INCOHERENCE DES MOTS CLES DU VENT => PAS DE VENT'
-         IF(LNG.EQ.2)
-     &         WRITE(LU,*)
-     &      'INCOMPATIBILITY OF KEY-WORDS CONCERNING WIND => NO
-     & WIND'
+        IF(LNG.EQ.1)
+     &        WRITE(LU,*)
+     &     'INCOHERENCE DES MOTS CLES DU VENT => PAS DE VENT'
+        IF(LNG.EQ.2)
+     &        WRITE(LU,*)
+     &     'INCOMPATIBILITY OF KEY-WORDS CONCERNING WIND => NO
+     &      WIND'
         SVENT=0
       ENDIF
       IF(TRIGO) THEN

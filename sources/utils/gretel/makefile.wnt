@@ -1,5 +1,5 @@
 #------------------------------makefile.wnt----------------------------
-#     Système TELEMAC Version 6.0     CCT - MHL
+#     Système TELEMAC Version 7.0     CCT - MHL
 #
 # Makefile de PARALLEL pour WindowsNT (avec Intel).
 #
@@ -15,8 +15,9 @@
 #--- Definitions pour PVM
 #
 #--- Definitions pour SYSTEME TELEMAC
+!include <makefile.am>
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION    = V6P3
+VERSION    = V7P0
 
 
 
@@ -32,8 +33,16 @@ LKO       = $(LK_OPT_NORMAL) $(LK_OPT_OTHERS)
 #
 # ----- Règles de compilation Fortran
 #
-.f.obj:
-    $(F90) $(F90_PROJ) $<  
+.f.obj:                                                                                                  
+        @if NOT EXIST $(DEST)\NUL mkdir $(DEST) $(DEST)\lib $(DEST)\bin
+        $(F90) $(F90_PROJ) $<
+        @if EXIST $(@F:.obj=.mod) move $(@F:.obj=.mod) $(DEST)\lib
+        @if EXIST $(@F:.obj=.MOD) move $(@F:.obj=.MOD) $(DEST)\lib
+.F.obj:                                                                                                  
+        @if NOT EXIST $(DEST)\NUL mkdir $(DEST) $(DEST)\lib $(DEST)\bin
+        $(F90) $(F90_PROJ) $<
+        @if EXIST $(@F:.obj=.mod) move $(@F:.obj=.mod) $(DEST)\lib
+        @if EXIST $(@F:.obj=.MOD) move $(@F:.obj=.MOD) $(DEST)\lib 
 #
 #----- Paramétrage Telemac
 #
@@ -56,27 +65,23 @@ LKLIB         = $(PROJECT)\builds\$(DIRLIB)\lib\bief$(MODE)$(VERSION).lib \
 
 #------------------------ Liste des fichiers
 #
-#------- Sources Fortran
-
-SRCS_GRETEL= gretel_autop.f gretel_cpikle2.f gretel_read_dataset_elem.f gretel_read_dataset.f gretel_skip_header.f
-SRCS_GREDELPTS= gredelpts_autop.f gredelpts_read_dataset.f
-SRCS_GREDELSEG= gredelseg_autop.f gredelpts_read_dataset.f
-SRCS_GREDELMET= gredelmet_autop.f gredel_fdnrst.f
-SRCS_GREDELHYD= gredelhyd_autop.f
-
-#
 #------- Objets
 #
-OBJS_GRETEL = $(SRCS_GRETEL:.f=.obj)
-OBJS_GREDELPTS = $(SRCS_GREDELPTS:.f=.obj)
-OBJS_GREDELSEG = $(SRCS_GREDELSEG:.f=.obj)
-OBJS_GREDELMET = $(SRCS_GREDELMET:.f=.obj)
-OBJS_GREDELHYD = $(SRCS_GREDELHYD:.f=.obj)
+TEMP = $(SRCS_GRETEL:.f=.obj)
+OBJS_GRETEL = $(TEMP:.F=.obj)
+TEMP1 = $(SRCS_GREDELPTS:.f=.obj)
+OBJS_GREDELPTS = $(TEMP1:.F=.obj)
+TEMP2 = $(SRCS_GREDELSEG:.f=.obj)
+OBJS_GREDELSEG = $(TEMP2:.F=.obj)
+TEMP3 = $(SRCS_GREDELMET:.f=.obj)
+OBJS_GREDELMET = $(TEMP3:.F=.obj)
+TEMP4 = $(SRCS_GREDELHYD:.f=.obj)
+OBJS_GREDELHYD = $(TEMP4:.F=.obj)
 #
 #------------------------ Cibles
 #
 #--- La librairie (non installée)
-all: $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) 
+all: $(GRETEL)
 
 "$(LIBRARY)" : $(OBJS)
 	@echo  -
@@ -102,7 +107,7 @@ menage:  $(SRCS_GRETEL) $(SRCS_GREDELPTS) $(SRCS_GREDELSEG) $(SRCS_GREDELMET) $(
 	!@if EXIST *.exe del /q  *.exe
 
 #--- Installation de la librairie
-install: $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD)
+install: $(GRETEL)
 	@echo  -
 	if NOT EXIST $(DEST)\NUL mkdir $(DEST) $(DEST)\lib $(DEST)\bin
 	@echo ---------------------Installe GRETEL et autres.

@@ -71,7 +71,7 @@
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF   !, EX_VC11AA => VC11AA
+      USE BIEF, EX_VC11AA => VC11AA
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -115,7 +115,7 @@
 !
       IF(ICOORD.EQ.1) THEN
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         F1 = F(IKLE1(IELEM))
         F2 = F(IKLE2(IELEM))
@@ -133,13 +133,13 @@
         W3(IELEM)=(Y2*(-2*G3*F3+2*G3*F1-G2*F3+G2*F1-G1*F3+G1*F1)+Y3*(
      &             2*G3*F2-2*G3*F1+G2*F2-G2*F1+G1*F2-G1*F1))* XSUR24
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
 !  Y COORDINATE
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         F1 = F(IKLE1(IELEM))
         F2 = F(IKLE2(IELEM))
@@ -157,7 +157,7 @@
         W3(IELEM)=(X2*(2*G3*F3-2*G3*F1+G2*F3-G2*F1+G1*F3-G1*F1)+X3*(-
      &             2*G3*F2+2*G3*F1-G2*F2+G2*F1-G1*F2+G1*F1)) * XSUR24
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
       ELSE
 !
@@ -181,26 +181,26 @@
 !
 !-----------------------------------------------------------------------
 !
-       IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-       IF (LNG.EQ.1) WRITE(LU,200) IELMG,SG%NAME
-       IF (LNG.EQ.1) WRITE(LU,300)
-       IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-       IF (LNG.EQ.2) WRITE(LU,201) IELMG,SG%NAME
-       IF (LNG.EQ.2) WRITE(LU,301)
-100    FORMAT(1X,'VC11AA (BIEF) :',/,
-     &        1X,'DISCRETISATION DE F : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-200    FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-300    FORMAT(1X,'CAS NON PREVU')
-101    FORMAT(1X,'VC11AA (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF F:',1I6,
-     &        1X,'REAL NAME: ',A6)
-201    FORMAT(1X,'DISCRETIZATION OF G:',1I6,
-     &        1X,'REAL NAME: ',A6)
-301    FORMAT(1X,'CASE NOT IMPLEMENTED')
-       CALL PLANTE(0)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
+        IF (LNG.EQ.1) WRITE(LU,200) IELMG,SG%NAME
+        IF (LNG.EQ.1) WRITE(LU,300)
+        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
+        IF (LNG.EQ.2) WRITE(LU,201) IELMG,SG%NAME
+        IF (LNG.EQ.2) WRITE(LU,301)
+100     FORMAT(1X,'VC11AA (BIEF) :',/,
+     &         1X,'DISCRETISATION DE F : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+200     FORMAT(1X,'DISCRETISATION DE G : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+300     FORMAT(1X,'CAS NON PREVU')
+101     FORMAT(1X,'VC11AA (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF F:',1I6,
+     &         1X,'REAL NAME: ',A6)
+201     FORMAT(1X,'DISCRETIZATION OF G:',1I6,
+     &         1X,'REAL NAME: ',A6)
+301     FORMAT(1X,'CASE NOT IMPLEMENTED')
+        CALL PLANTE(0)
+        STOP
 !
       ENDIF
 !

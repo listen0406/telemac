@@ -10,11 +10,12 @@
 !
 !brief FUNCTION:   CALCULATE SECOND ORDER BOTTOM EFFECTS (GRADIENT&CURVATURE) 
 !+                  FOR EXTENDED MILD-SLOPE EQUATION
+!
 !code
 !+        OUTPUT :      
 !+        1 + F = 1 + E1(KH)*grad(H)**2 + E2(KH)/K0*LAPLACIEN(H)
 !+
-!+      WE CAN CHOOSE TO ONTEGRATE ONLY GRADIANT EFFECTS	      : II=1
+!+      WE CAN CHOOSE TO ONTEGRATE ONLY GRADIANT EFFECTS              : II=1
 !+      WE CAN CHOOSE TO ONTEGRATE ONLY CURVATURE EFFECTS             : II=2
 !+      WE CAN CHOOSE TO INTEGRATE BOTH GRADIANT & CURVATURE EFFECTS  : II=3
 !+      DEFAULT VALUE  : IPENTCO=0, ARTEMIS SOLVE CLASSICAL MILD-SLOPE EQUATION
@@ -24,9 +25,9 @@
 !+
 !+     (given X = 2 KH)
 !+     
-!+              ( X**4 + 4 X**3 SH(X) - 9 SH(X)SH(2X) + 3 X (X+2SH(X))*(CH(X)**2-2CH(X)+3) )
-!+     E1(KH) = -----------------------------------------------------------------------------
-!+                                   3 ( X+SH(X) )**4  
+!+          ( X**4 + 4 X**3 SH(X) - 9 SH(X)SH(2X) + 3 X (X+2SH(X))*(CH(X)**2-2CH(X)+3) )
+!+ E1(KH) = -----------------------------------------------------------------------------
+!+                                  3 ( X+SH(X) )**4
 !+
 !+
 !+
@@ -55,10 +56,12 @@
 !+
 !+
 !+ THE SECOND MEMEBER (DIFFUSION) IS MODIFIED
-!+
+!
 !history C.PEYRARD & E.RAZAFINDRAKOTO
 !+        31/05/11
 !+        V6P1
+!+
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|    II          |-->|  OPTION FOR GRADIENT AND CURVATURE EFFECTS  
 !|    T2          |---|  WORK TABLE
@@ -107,8 +110,8 @@
 ! MASS MATRIX
 !
       CALL VECTOR(T2 , '=' , 'MASBAS          ' , IELM ,
-     *            1.D0 , C , C , C , C , C , C ,
-     *            MESH , MSK  , MASKEL )
+     &            1.D0 , C , C , C , C , C , C ,
+     &            MESH , MSK  , MASKEL )
 !
       IF(II.EQ.1.OR.II.EQ.3) THEN
 ! --------------
@@ -120,15 +123,15 @@
 !  DX
 !
       CALL VECTOR(T7 , '=' , 'GRADF          X' , IELM ,
-     *            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     *            MESH , MSK , MASKEL)
+     &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
+     &            MESH , MSK , MASKEL)
       CALL OS( 'X=YZ    ' , T4,T7,T7,0.D0) 
 !
 !  DY 
 !       
       CALL VECTOR(T7 , '=' , 'GRADF          Y' , IELM ,
-     *            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     *            MESH , MSK , MASKEL)
+     &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
+     &            MESH , MSK , MASKEL)
       CALL OS( 'X=YZ    ' , T5,T7,T7,0.D0)
 !
 ! GRAD(H)**2  
@@ -162,13 +165,13 @@
 !---> E2/K0*LAPLACIAN(H)   ---> IN T9
 !  DX
       CALL VECTOR(T7 , '=' , 'GRADF          X' , IELM ,
-     *            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     *            MESH , MSK , MASKEL)
+     &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
+     &            MESH , MSK , MASKEL)
       CALL OS( 'X=Y/Z    ' , T7,T7,T2,0.D0)   
 
       CALL VECTOR(T5 , '=' , 'GRADF          X' , IELM ,
-     *            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
-     *            MESH , MSK , MASKEL)
+     &            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
+     &            MESH , MSK , MASKEL)
 !
 ! COEFF DX
 !
@@ -177,13 +180,13 @@
 !  DY
 !
       CALL VECTOR(T7 , '=' , 'GRADF          Y' , IELM ,
-     *            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     *            MESH , MSK , MASKEL)
+     &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
+     &            MESH , MSK , MASKEL)
       CALL OS( 'X=Y/Z    ' , T7,T7,T2,0.D0) 
 !       
       CALL VECTOR(T6 , '=' , 'GRADF          Y' , IELM ,
-     *            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
-     *            MESH , MSK , MASKEL)
+     &            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
+     &            MESH , MSK , MASKEL)
 !
 ! COEFF DY
 !
@@ -194,7 +197,7 @@
 !---> FUNCTION E2 * 2 H 
 !
       DO I=1,NPOIN
-       T12%R(I)=2.*H%R(I) * FCTE2(K%R(I)*H%R(I))
+        T12%R(I)=2.*H%R(I) * FCTE2(K%R(I)*H%R(I))
       END DO
 !      
 !---> E2/K0*LAPLACIAN(H)
@@ -207,18 +210,18 @@
 ! SUM OF GRADIENT AND CURVTURE EFFECTS, DEPENDING OF OPTION "IPENTCO"
 !
       IF(II.EQ.1)  THEN
-!      F= E1*GRAD(H)**2      
-       CALL OS( 'X=Y      ' , T3,T4,SBID,0.D0)
+!       F= E1*GRAD(H)**2      
+        CALL OS( 'X=Y      ' , T3,T4,SBID,0.D0)
       ENDIF
 !
       IF(II.EQ.2)  THEN
-!      F= E2/K0*LAPLACIAN(H)  
-       CALL OS( 'X=Y      ' , T3,T9,SBID,0.D0)
+!       F= E2/K0*LAPLACIAN(H)  
+        CALL OS( 'X=Y      ' , T3,T9,SBID,0.D0)
       ENDIF
 !      
       IF(II.EQ.3)  THEN
-!      F =  E1*grad(H)**2 + E2/K0*LAPLACIEN(H)
-       CALL OS( 'X=Y+Z    ' , T3,T4,T9,0.D0)
+!       F =  E1*grad(H)**2 + E2/K0*LAPLACIEN(H)
+        CALL OS( 'X=Y+Z    ' , T3,T4,T9,0.D0)
       ENDIF
 !
 ! ADD 1.,  T3 = 1 + F

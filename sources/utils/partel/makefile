@@ -14,9 +14,9 @@
 #
 # definition des noms de fichiers
 #
-NOM_GENERIQUE = parallel
+NOM_GENERIQUE = partel
 
-VERSION	      = v6p3
+VERSION	      = v7p0
 
 ###########################
 # Definition des macros
@@ -31,6 +31,7 @@ VERSION	      = v6p3
 #
 # Options du compilateur :
 #
+include makefile.am
 include $(SYSTELCFG)/cfgmak.mak
 #
 DIRINC           = $(PROJECT)/builds/$(DIRLIB)/lib
@@ -57,20 +58,13 @@ LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \
                 $(PROJECT)/optionals/metis-5.1.0/libmetis/libmetis.a \
-                $(LIBS_MPI)
+                $(LIBS_MPI) $(LK_LIB_SPECIAL)
 
 INSTALL	      = cp
 
 MAKEFILE      = makefile
 
 #------------------------ Liste des fichiers
-#
-#------- Sources Fortran
-
-SRCS_PARTEL= partel.F partitioner.F pares3d.f
-SRCS_PARTEL_PARA= partel_para.F partitioner_para.F
-SRCS_PARTEL_PRELIM= partel_prelim.F partitioner.F
-
 #
 #------- Objets
 #

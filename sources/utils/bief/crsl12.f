@@ -66,7 +66,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO 4 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       IK(1) = IKLE(IELEM,1)
       J (1) = 1
@@ -78,28 +78,28 @@
       J (4) = 4
 !
       IF (ZF(IK(2)).LT.ZF(IK(1)))  THEN
-         J(2)=1
-         J(1)=2
+        J(2)=1
+        J(1)=2
       ENDIF
       IF (ZF(IK(3)).LT.ZF(IK(J(2)))) THEN
-         J(3)=J(2)
-         J(2)=3
-         IF (ZF(IK(3)).LT.ZF(IK(J(1)))) THEN
-            J(2)=J(1)
-            J(1)=3
-         ENDIF
+        J(3)=J(2)
+        J(2)=3
+        IF (ZF(IK(3)).LT.ZF(IK(J(1)))) THEN
+          J(2)=J(1)
+          J(1)=3
+        ENDIF
       ENDIF
       IF (ZF(IK(4)).LT.ZF(IK(J(3)))) THEN
-         J(4)=J(3)
-         J(3)=4
-         IF (ZF(IK(4)).LT.ZF(IK(J(2)))) THEN
-            J(3)=J(2)
-            J(2)=4
-            IF (ZF(IK(4)).LT.ZF(IK(J(1)))) THEN
-               J(2)=J(1)
-               J(1)=4
-            ENDIF
-         ENDIF
+        J(4)=J(3)
+        J(3)=4
+        IF (ZF(IK(4)).LT.ZF(IK(J(2)))) THEN
+          J(3)=J(2)
+          J(2)=4
+          IF (ZF(IK(4)).LT.ZF(IK(J(1)))) THEN
+            J(2)=J(1)
+            J(1)=4
+          ENDIF
+        ENDIF
       ENDIF
 !
       SLM=OLDSL(IK(J(1)))
@@ -110,7 +110,7 @@
       SLM=MAX(SLM,NEWSL(IELEM,J(3)))
       NEWSL(IELEM,J(4))=OLDSL(IK(J(4)))-MAX(0.D0,ZF(IK(J(4)))-SLM)
 !
-4     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 !

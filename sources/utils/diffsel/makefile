@@ -15,7 +15,7 @@
 #
 NOM_GENERIQUE = diffsel
 
-VERSION	      = v6p3
+VERSION	      = v7p0
 
 ###########################
 # Definition des macros
@@ -30,6 +30,7 @@ VERSION	      = v6p3
 #
 # Options du compilateur :
 #
+include makefile.am
 include $(SYSTELCFG)/cfgmak.mak
 #
 DIRINC           = $(PROJECT)/builds/$(DIRLIB)/lib
@@ -50,15 +51,13 @@ MESSAGE       = @echo "$(PWD) $(LIBRARY) $(LOGNAME) $(DATE) $@ ($?)" >>$(JOURNAL
 
 DEST          =  $(PROJECT)/builds/$(DIRLIB)
 
+LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \
+                $(LIBS_MPI) $(LK_LIB_SPECIAL)
 INSTALL       = cp
 
 MAKEFILE      = makefile
 
 #------------------------ Liste des fichiers
-#
-#------- Sources Fortran
-
-SRCS= diffsel.f
 #
 #------- Objets
 #

@@ -5,7 +5,7 @@
      &(LT,ISOUSI)
 !
 !***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    DIFFUSION AND PROPAGATION STEP IN 3D USING THE WAVE
@@ -51,23 +51,29 @@
 !history  J-M HERVOUET (LNHE)
 !+        15/09/2011
 !+        V6P1
-!+
 !+   Call to NUWAVE_P0 modified
 !
 !history  J-M HERVOUET (LNHE)
 !+        02/04/2012
 !+        V6P2
-!+
 !+   Initialization of DH moved to telemac3d.f
 !
 !history  J-M HERVOUET (LNHE)
 !+        19/09/2012
 !+        V6P3
-!+
 !+   Using S0U is now double-checked by the advection scheme to know if
 !+   S0U has been treated before. S0U%TYPR is no longer cancelled in
 !+   CVDF3D, otherwise S0U is forgotten if there are iterations for non
 !+   linearities.
+!
+!history  J-M HERVOUET (LNHE)
+!+        31/07/2014
+!+        V7P0
+!+   Correction in case of atmospheric pressure. Free surface and
+!+   atmospheric pressure did not balance their gradients exactly when
+!+   the free surface gradient compatibility was not 1. Now 
+!+   PATMOS/(RO*G) is added to the free surface also for the non 
+!+   compatible part.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ISOUSI         |-->| RANK OF CURRENT SUB-ITERATION
@@ -92,10 +98,7 @@
       CHARACTER(LEN=16) :: FORMUL
       INTEGER           :: I,IPTFR3,IPOIN2,IPLAN,I1,I2,I3,NP
       INTEGER           :: I3D,IP
-      LOGICAL           :: MSKGRA
       DOUBLE PRECISION  :: C
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL         P_DSUM  
 !
 !-----------------------------------------------------------------------
 !
@@ -128,7 +131,7 @@
       ENDIF
 !
 !=======================================================================
-!    1) COMPUTES THE DIFFUSION TERMS DIFF
+!     COMPUTES THE DIFFUSION TERMS DIFF
 !
 !       AND THEN UC + DT(F - DIFF -G GRAD(Z))
 !
@@ -165,11 +168,11 @@
       CALL T3D_STRESS(T3_01,'X=X-Y   ',T2_02,T3_04,
      &                BUBORL,BUBORF,BUBORS,NPOIN2,NPOIN3,MESH2D,
      &                MESH3D,IELM3,IELM2H,IELM2V,SVIDE,
-     &                MSK,MASKBR,MASKEL)
+     &                MSK,MASKBR,MASKEL,IPBOT%I,SIGMAG,OPTBAN,NPLAN)
       CALL T3D_STRESS(T3_02,'X=X-Y   ',T2_02,T3_04,
      &                BVBORL,BVBORF,BVBORS,NPOIN2,NPOIN3,MESH2D,
      &                MESH3D,IELM3,IELM2H,IELM2V,SVIDE,
-     &                MSK,MASKBR,MASKEL)
+     &                MSK,MASKBR,MASKEL,IPBOT%I,SIGMAG,OPTBAN,NPLAN)
 !
 !     REQUIRES REAL VALUES IN PARALLEL MODE
 !
@@ -223,46 +226,8 @@
         ENDDO
       ENDIF
 !
-!     ATMOSPHERIC PRESSURE: ADDED BY JMH ON 10/11/2010
-!
-      IF(ATMOS) THEN
-!       PRESSURE GRADIENTS WILL BE LOCALLY MASKED
-        IF(MSK.OR.OPTBAN.EQ.1) THEN
-          MSKGRA = .TRUE.
-          IF(OPTBAN.EQ.1) THEN
-            CALL OV('X=Y+Z   ',T2_01%R,HN%R,Z3%R,0.D0,NPOIN2)
-!           Z3 GIVEN AS ZF (FIRST PLANE IS BOTTOM)
-!           WOULD BE REJECTED AS 3D VECTOR
-            I=Z3%ELM
-            Z3%ELM=11
-            CALL DECVRT(TE3,T2_01,Z3,MESH2D)
-            Z3%ELM=I
-          ENDIF
-          IF(OPTBAN.EQ.1.AND.MSK) THEN
-            CALL OV('X=XY    ',TE3%R,MASKEL%R,MASKEL%R,0.D0,NELEM2)
-          ENDIF
-          IF(MSK.AND.OPTBAN.NE.1) THEN
-            CALL OV('X=Y     ',TE3%R,MASKEL%R,MASKEL%R,C,TE3%DIM1)
-          ENDIF
-        ELSE
-          MSKGRA = .FALSE.
-        ENDIF
-!       ATMOSPHERIC PRESSURE GRADIENT
-        CALL VECTOR(T2_01,'=','GRADF          X',IELM2H,
-     &              -DT/RHO0,PATMOS,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &              MESH2D,MSKGRA,TE3)
-        CALL VECTOR(T2_02,'=','GRADF          Y',IELM2H,
-     &              -DT/RHO0,PATMOS,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &              MESH2D,MSKGRA,TE3)
-        DO I=1,U%DIM1
-          I2=MOD(I-1,NPOIN2)+1
-          T3_01%R(I)=T3_01%R(I)+T2_01%R(I2)
-          T3_02%R(I)=T3_02%R(I)+T2_02%R(I2)
-        ENDDO
-      ENDIF
-!
 !=======================================================================
-!    2) COMPUTES 1/(1+DT*(FROT3D+S1U))      IN T3_04
+!     COMPUTES 1/(1+DT*(FROT3D+S1U))      IN T3_04
 !
 !       IT IS ASSUMED THAT S1V=S1U         (IT SHOULD FOR TENSORIALITY)
 !                     THAT AVBORL=AUBORL
@@ -271,7 +236,7 @@
 !
 !=======================================================================
 !
-!     2.1) COMPUTES THE FRICTION TERM FROT3D + IMPLICIT SOURCES
+!     COMPUTES THE FRICTION TERM FROT3D + IMPLICIT SOURCES
 !
       CALL CPSTVC(S1U,T3_04)
 !     ERASES ALL VALUES (ONLY BOUNDARY VALUES WILL BE CHANGED BELOW)
@@ -319,7 +284,7 @@
 !
       IF(NCSIZE.GT.1) CALL PARCOM(T3_04,2,MESH3D)
 !
-!     2.2) COMPUTES THE INVERSE OF THE DENOMINATOR FOR U(N+1) AND V(N+1)
+!     COMPUTES THE INVERSE OF THE DENOMINATOR FOR U(N+1) AND V(N+1)
 !
       IF(S1U%TYPR.NE.'0') THEN
         DO I=1,U%DIM1
@@ -347,7 +312,7 @@
       ENDDO
 !
 !=======================================================================
-!    2) COMPUTES THE NEW DEPTH WITH WAVE EQUATION
+!     COMPUTES THE NEW DEPTH WITH WAVE EQUATION
 !=======================================================================
 !
 !     STARTS COMPUTATION OF THE SECOND MEMBER (IN SEM2D%ADR(1)%P)
@@ -541,6 +506,13 @@
           DO I=1,NPOIN2
             T2_04%R(I)=HN%R(I)+ZF%R(I)
           ENDDO
+          IF(ATMOS) THEN
+!         ADDING ATMOSPHERIC PRESSURE
+            C=1.D0/(RHO0*GRAV)
+            DO I=1,NPOIN2
+              T2_04%R(I)=T2_04%R(I)+C*PATMOS%R(I)
+            ENDDO
+          ENDIF
           CALL VECTOR(FLINT2,'+','VGRADP 2        ',IELM2H,
      &                -(1.D0-TETAZCOMP)/TETAH,
      &                SVIDE,SVIDE,SVIDE,NUWAVE,T2_04,SVIDE,
@@ -635,10 +607,10 @@
      &                NELEM2,OPTBAN,MESH2D%IKLE%I,MESH2D)
 !
 !=======================================================================
-!     3) COMPUTES NEW VELOCITIES
+!     COMPUTES NEW VELOCITIES
 !=======================================================================
 !
-!     3.1) GRADIENT OF DH (IN T2_02 AND T2_03)
+!     GRADIENT OF DH (IN T2_02 AND T2_03)
 !
 !     COMPONENT X (IN T2_02)
 !
@@ -666,7 +638,7 @@
         CALL OS('X=X+CY  ',X=T2_03,Y=GRADZN%ADR(2)%P,C=C)
       ENDIF
 !
-!     3.2) FINAL COMPUTATION OF U AND V
+!     FINAL COMPUTATION OF U AND V
 !
       DO I=1,U%DIM1
         U%R(I)=UAUX(I)+DT*T2_02%R(MOD(I-1,NPOIN2)+1)*DM1%R(I)
@@ -809,4 +781,4 @@
 !
       RETURN
       END
-
+      

@@ -5,7 +5,7 @@
      &(CODE,FILES,NFILES,PATH,NCAR,FLOT,IFLOT,ICODE)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   26/12/2013
 !***********************************************************************
 !
 !brief    OPENS FILES DECLARED IN THE STEERING FILE.
@@ -29,6 +29,18 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        27/11/2013
+!+        V6P3
+!+   Opening by all processors of ACTION='WRITE' file precluded. In this
+!+   case only the processor 0 will do it.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        26/12/2013
+!+        V7P0
+!+   Checking the declared format when possible : case of a SERAFIN file
+!+   in READ mode.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| NAME OF CALLING PROGRAMME
@@ -64,6 +76,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
+      CHARACTER(LEN=80) :: TITLE
 !
       CHARACTER(LEN=11) :: FORME,EXTENS
       EXTERNAL EXTENS
@@ -109,12 +122,16 @@
             ELSE
 !             PARALLEL MODE, FILE TYPE: SCAL
               IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-              CALL OPEN_FILE_MED(PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
-     &               ,FILES(I)%LU,FILES(I)%ACTION)
+                IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:5).NE.'WRITE') THEN
+                  CALL OPEN_FILE_MED(
+     &                PATH(1:NCAR)//TRIM(FILES(I)%TELNAME),
+     &                FILES(I)%LU,FILES(I)%ACTION)
+                ENDIF
 !             PARALLEL MODE, OTHER FILE TYPE
               ELSE
-              CALL OPEN_FILE_MED(PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
-     &               //EXTENS(NCSIZE-1,IPID)//'.med',FILES(I)%LU,
+                CALL OPEN_FILE_MED(
+     &               PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+     &               //EXTENS(NCSIZE-1,IPID),FILES(I)%LU,
      &               FILES(I)%ACTION)
               ENDIF
             ENDIF
@@ -127,10 +144,14 @@
      &             FORM=FORME,ACTION=FILES(I)%ACTION)
             ELSE
 !             PARALLEL, FILE TYPE: SCAL
+!             ALL PROCESSORS CANNOT OPEN THE SAME FILE FOR WRITING
+!             IN THIS CASE, ONLY PROCESSOR 0 MAY OPEN AND WRITE
               IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-                OPEN(FILES(I)%LU,
-     &               FILE=PATH(1:NCAR)//TRIM(FILES(I)%TELNAME),
-     &               FORM=FORME,ACTION=FILES(I)%ACTION)
+                IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:5).NE.'WRITE') THEN
+                  OPEN(FILES(I)%LU,
+     &                 FILE=PATH(1:NCAR)//TRIM(FILES(I)%TELNAME),
+     &                 FORM=FORME,ACTION=FILES(I)%ACTION)
+                ENDIF
 !             PARALLEL, OTHER FILE TYPE
               ELSE
                 OPEN(FILES(I)%LU,
@@ -138,6 +159,31 @@
      &               //EXTENS(NCSIZE-1,IPID),
      &               FORM=FORME,ACTION=FILES(I)%ACTION)
               ENDIF
+            ENDIF
+!
+!           ALREADY EXISTING FILE, CHECKING THE FORMAT
+!           WHEN IT IS WRITTEN IN THE TITLE 
+!
+            IF(FILES(I)%FMT(1:7).EQ.'SERAFIN'.AND.
+     &         FILES(I)%ACTION(1:5).EQ.'READ ') THEN
+              READ(FILES(I)%LU) TITLE
+              IF(TITLE(73:79).EQ.'SERAFIN') THEN
+                IF(FILES(I)%FMT(8:8).NE.TITLE(80:80)) THEN
+                  IF(LNG.EQ.1) THEN
+                    WRITE(LU,*) 'FICHIER : ',FILES(I)%NAME
+                    WRITE(LU,*) 'FORMAT ANNONCE : ',FILES(I)%FMT
+                    WRITE(LU,*) 'FORMAT REEL : ',TITLE(73:80)
+                  ENDIF
+                  IF(LNG.EQ.2) THEN
+                    WRITE(LU,*) 'FILE: ',FILES(I)%NAME
+                    WRITE(LU,*) 'DECLARED FORMAT: ',FILES(I)%FMT
+                    WRITE(LU,*) 'REAL FORMAT: ',TITLE(73:80)
+                  ENDIF
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF      
+              ENDIF
+              REWIND(FILES(I)%LU)
             ENDIF
 !
           ENDIF
@@ -155,3 +201,4 @@
 !
       RETURN
       END
+

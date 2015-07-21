@@ -5,7 +5,7 @@
      &(IOPTAN,IFIC)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    READS THE DATA DEFINING SINGULARITIES
@@ -51,6 +51,16 @@
 !+        V6P3
 !+   Modification for new treatment of weirs and dynamic allocation
 !
+!history  J.-M. HERVOUET (EDF LAB, LNHE)
+!+        05/08/2013
+!+        V6P3
+!+   Setting QP0 to 0 must be protected by a test on TYPSEUIL
+!
+!history  J.-M. HERVOUET (EDF LAB, LNHE)
+!+        01/04/2014
+!+        V7P0
+!+   ERR= statements added in READ commands.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC           |-->| LOGICAL UNIT OF FORMATED DATA FILE 1
 !| IOPTAN         |<--| OPTION FOR TANGENTIAL VELOCITIES
@@ -71,7 +81,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N,I,IPTFR,ISTAT,NNWEIRS
+      INTEGER N,I,IPTFR,NNWEIRS
       DOUBLE PRECISION XDIG1,XDIG2,YDIG1,YDIG2
 !
       CHARACTER(LEN=6) :: NOM
@@ -82,8 +92,10 @@
 !-----------------------------------------------------------------------
 !
       MAXNPS=0
-      READ(IFIC,*,END=900) ! COMMENT LINE
-      READ(IFIC,*,ERR=998) NNWEIRS,IOPTAN
+!     COMMENT LINE
+      READ(IFIC,*,END=900,ERR=900)
+!     NUMBER OF WEIRS, OPTION FOR TANGENTIAL VELOCITY 
+      READ(IFIC,*,END=900,ERR=998) NNWEIRS,IOPTAN
 !
 !     COHERENCE WITH THE STEERING FILE
 !
@@ -140,10 +152,10 @@
         ENDIF
       ENDIF
 !
-      DO 10 N=1,NWEIRS
-        READ(IFIC,*,END=900)
-        READ(IFIC,*,END=900)
-        READ(IFIC,*,ERR=997) NPSING%I(N)
+      DO N=1,NWEIRS
+        READ(IFIC,*,ERR=900,END=900)
+        READ(IFIC,*,ERR=900,END=900)
+        READ(IFIC,*,END=900,ERR=997) NPSING%I(N)
         MAXNPS = MAX(MAXNPS,NPSING%I(N))
 !
 !     ALLOCATIONS IN EACH BLOCK
@@ -160,7 +172,12 @@
           NOM(5:5) = CHIFFRE((N-100*(N/100))/10)
           NOM(6:6) = CHIFFRE((N-100*(N/100))-10*((N-100*(N/100))/10))
         ELSE
-          STOP 'MORE THAN 999 WEIRS ASKED IN LECSNG'
+          IF(LNG.EQ.1) WRITE(LU,*) 'PLUS DE 999 BARRAGES DEMANDEES 
+     &                              DANS LECBREACH'
+          IF(LNG.EQ.2) WRITE(LU,*) 'MORE THAN 999 BREACHS ASKED 
+     &                              IN LECBREACH'
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !       GEENRAL
         NOM(1:3) = 'NA1'
@@ -206,6 +223,8 @@
           ALLOCATE(WDIG%ADR(N)%P)
           CALL BIEF_ALLVEC(1,WDIG%ADR(N)%P,NOM,NPSING%I(N)-1,1,0,MESH)
           NOM(1:3) = 'QP0'
+!         JMH 05/08/2013: IF NOT INCREMENTED, QP0%N WILL REMAIN 0
+          QP0%N=QP0%N+1
           ALLOCATE(QP0%ADR(N)%P)
           CALL BIEF_ALLVEC(1,QP0%ADR(N)%P,NOM,NPSING%I(N)-1,1,0,MESH)
         ELSE
@@ -228,6 +247,7 @@
           WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
           WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
         ENDIF
+        CALL PLANTE(1)
         STOP
       ENDIF
 !
@@ -253,13 +273,13 @@
           YDIG1=YDIG2
         ENDDO
       ELSE
-         IF(LNG.EQ.1) THEN
-           WRITE(LU,*)'LECSNG : TYPE DE SEUIL NON PROGRAMME '
-         ELSEIF(LNG.EQ.2) THEN
-           WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
-         ENDIF
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*)'LECSNG : TYPE DE SEUIL NON PROGRAMME '
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
+        ENDIF
       ENDIF
-10    CONTINUE
+      ENDDO ! N
 !
 !     RETRIEVING BOUNDARY POINTS NUMBERS 
 !     WITH MINUS SIGN TO TRACE POINTS WHICH ARE NOT IN THE DOMAIN
@@ -378,11 +398,11 @@
 !
         ENDIF
       ELSE
-         IF(LNG.EQ.1) THEN
-           WRITE(LU,*)'LECSNG : TYPE DE SEUIL NON PROGRAMME '
-         ELSEIF(LNG.EQ.2) THEN
-           WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
-         ENDIF
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*)'LECSNG : TYPE DE SEUIL NON PROGRAMME '
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
+        ENDIF
       ENDIF
 !
 !     2) NOW PUTTING A POSITIVE NUMBER IF POINT IN DOMAIN
@@ -538,11 +558,10 @@
         ENDIF
       ENDIF
 !
-      DO N=1, NWEIRS
-         CALL OS('X=0     ',X=QP0%ADR(N)%P)
-      ENDDO
-!
       IF(TYPSEUIL.EQ.2) THEN
+        DO N=1, NWEIRS
+          CALL OS('X=0     ',X=QP0%ADR(N)%P)
+        ENDDO
         CALL ALLBLO(TWEIRA,'TWEIRA')
         CALL ALLBLO(TWEIRB,'TWEIRA')
         IF(NTRAC.GT.0) THEN
@@ -557,6 +576,7 @@
      &                              NWEIRS,MAXNPS,0,MESH)
         ENDIF
       ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN

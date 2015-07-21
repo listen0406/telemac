@@ -140,7 +140,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
 !   INITIALISES THE GEOMETRICAL VARIABLES
 !
@@ -171,7 +171,7 @@
       A22(IELEM) = - A12(IELEM) - A32(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
@@ -179,7 +179,7 @@
 !  DERIVATIVE WRT Y  =
 !================================
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
 !   INITIALISES THE GEOMETRICAL VARIABLES
 !
@@ -210,7 +210,7 @@
       A22(IELEM) = - A12(IELEM) - A32(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
         ELSE
 !
@@ -237,7 +237,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 3 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
 !   INITIALISES THE GEOMETRICAL VARIABLES
 !
@@ -283,7 +283,7 @@
       A22(IELEM) = - A12(IELEM) - A32(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-3     CONTINUE
+      ENDDO ! IELEM 
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
@@ -291,7 +291,7 @@
 !  DERIVATIVE WRT Y  =
 !================================
 !
-      DO 4 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
 !   INITIALISES THE GEOMETRICAL VARIABLES
 !
@@ -337,7 +337,7 @@
       A22(IELEM) = - A12(IELEM) - A32(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-4     CONTINUE
+      ENDDO ! IELEM 
 !
         ELSE
           IF (LNG.EQ.1) WRITE(LU,200) ICOORD
@@ -351,14 +351,14 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-       IF (LNG.EQ.1) WRITE(LU,100) IELMF,IELMU
-       IF (LNG.EQ.2) WRITE(LU,101) IELMF,IELMU
-100    FORMAT(1X,'MT12AA (BIEF) :',/,
-     &        1X,'COMBINAISON DE F ET U: ',1I6,2X,1I6,' NON PREVUE')
-101    FORMAT(1X,'MT12AA (BIEF) :',/,
+        IF (LNG.EQ.1) WRITE(LU,100) IELMF,IELMU
+        IF (LNG.EQ.2) WRITE(LU,101) IELMF,IELMU
+100     FORMAT(1X,'MT12AA (BIEF) :',/,
+     &         1X,'COMBINAISON DE F ET U: ',1I6,2X,1I6,' NON PREVUE')
+101     FORMAT(1X,'MT12AA (BIEF) :',/,
      &        1X,'COMBINATION OF F AND U: ',1I6,2X,1I6,' NOT AVAILABLE')
-       CALL PLANTE(0)
-       STOP
+        CALL PLANTE(0)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------

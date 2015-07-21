@@ -52,53 +52,49 @@
 !
 !-----------------------------------------------------------------------
 !
-!
       PARAMETER (ZERO = 1.D-10)
       PARAMETER (PI = 3.1415926535897932384626433D0)
-      PARAMETER (RADDEG = 57.29577951D0)
-      
+      PARAMETER (RADDEG = 57.29577951D0)    
 !
 !=======================================================================
-! WAVE HEIGHT
+! WAVE HEIGHT HHO <=> Hm0
 !=======================================================================
 !
       CALL OS( 'X=N(Y,Z)', T1, PHIR, PHII , BID             )
       IF (COURANT) THEN
-C     WE USE WR (RELATIVE PULSATION) 
-         CALL OS( 'X=CY    ', X=T2   ,Y=WR, C=2.D0/GRAV)
-         CALL OS( 'X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
-!         CALL OS( 'X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
+!     WE USE WR (RELATIVE PULSATION) 
+        CALL OS( 'X=CY    ', X=T2   ,Y=WR, C=2.D0/GRAV)
+        CALL OS( 'X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
       ELSE
-C     WE USE OMEGA 
-         CALL OS( 'X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
+!     WE USE OMEGA 
+        CALL OS( 'X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
       ENDIF
 !
 !=======================================================================
 ! PHASE OF THE POTENTIAL (IN RADIAN)
 !=======================================================================
 !
-      DO 10 I=1,NPOIN
-         IF (T1%R(I).LT.ZERO) THEN
-            PHAS%R(I) = 0.D0
-         ELSE
-            PHAS%R(I) = ATAN2( PHII%R(I),PHIR%R(I) )
-         ENDIF
-10    CONTINUE
+      DO I=1,NPOIN
+        IF (T1%R(I).LT.ZERO) THEN
+          PHAS%R(I) = 0.D0
+        ELSE
+          PHAS%R(I) = ATAN2( PHII%R(I),PHIR%R(I) )
+        ENDIF
+      ENDDO
 !
 !=======================================================================
 ! FREE SURFACE ELEVATION
 !=======================================================================
       IF (COURANT) THEN
-          DO 20 I=1,NPOIN
-             S%R(I) = -WR%R(I)/GRAV*PHII%R(I) + H%R(I) + ZF%R(I)
-20        ENDDO
+        DO I=1,NPOIN
+          S%R(I) = -WR%R(I)/GRAV*PHII%R(I) + H%R(I) + ZF%R(I)
+        ENDDO
       ELSE
-          DO I=1,NPOIN
-             S%R(I) = -OMEGA/GRAV*PHII%R(I) + H%R(I) + ZF%R(I)
-          ENDDO
+        DO I=1,NPOIN
+          S%R(I) = -OMEGA/GRAV*PHII%R(I) + H%R(I) + ZF%R(I)
+        ENDDO
       ENDIF
-
-
+!
 !=======================================================================
 ! WAVE INIDENCE USING SPEEDS AT THE SURFACE (AT T=0 AND T=OMEGA/4)
 !=======================================================================
@@ -119,4 +115,4 @@ C     WE USE OMEGA
 !=======================================================================
 !
       RETURN
-      END
+      END SUBROUTINE

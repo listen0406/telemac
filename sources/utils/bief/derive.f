@@ -353,7 +353,7 @@
      &             SURDET,DT,IKLE,IFABOR,ELTFLO,ETAFLO,
      &             FRE,ELTBUF,ISUB,IELM,IELMU,
      &             NELEM,NELMAX,            
-     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,NFLOT,NPOIN2,SENS,        
+     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
      &             BUFF_2D,BUFF_1D,BUFF_1D,FREBUF,SIZEBUF2,
      &             AALG=ALGAE,APOST=.TRUE.)
         ELSE
@@ -366,7 +366,7 @@
      &             SURDET,DT,IKLE,IFABOR,ELTFLO,ETAFLO,
      &             FRE,ELTBUF,ISUB,IELM,IELMU,
      &             NELEM,NELMAX,            
-     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,NFLOT,NPOIN2,SENS,        
+     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
      &             SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &             AALG=ALGAE,APOST=.TRUE.)
         ENDIF
@@ -376,7 +376,7 @@
      &             DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
      &             IKLE,IFABOR,ELTFLO,ETAFLO,
      &             FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,            
-     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,NFLOT,NPOIN2,SENS,        
+     &             NOMB,NPOIN,NPOIN2,NDP,NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
      &             SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &             APOST=.TRUE.,ASTOCHA=STOCHA,AVISC=VISC)
 !                  APOST=.TRUE. OTHERWISE ISUB IS NOT FILLED
@@ -599,7 +599,7 @@
 !
           IF(IPID.EQ.0) THEN
             WRITE(UL,200) 'ZONE DATAPACKING=POINT, T="G_',AT,
-     &        ' seconds"',', I=',NFLOTG,', SOLUTIONTIME=',AT
+     &        ' SECONDS"',', I=',NFLOTG,', SOLUTIONTIME=',AT
             DO IPROC=1,NCSIZE
               INQUIRE(FILE=EXTENS(NCSIZE,IPROC),EXIST=YESITIS)
               IF(YESITIS) THEN
@@ -623,7 +623,7 @@
 !
         IF(NFLOT.GT.0.AND.(LT.EQ.1.OR.(LT/FLOPRD)*FLOPRD.EQ.LT)) THEN
           WRITE(UL,200) 'ZONE DATAPACKING=POINT, T="G_',AT,
-     &                  ' seconds"',', I=',NFLOT,', SOLUTIONTIME=',AT
+     &                  ' SECONDS"',', I=',NFLOT,', SOLUTIONTIME=',AT
           IF(IELM.EQ.11) THEN
             DO IFLOT=1,NFLOT
               WRITE(UL,300) TAGFLO(IFLOT),XFLOT(IFLOT),YFLOT(IFLOT),1

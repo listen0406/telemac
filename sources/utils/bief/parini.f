@@ -2,24 +2,14 @@
                      SUBROUTINE PARINI
 !                    *****************
 !
-     &(NHP,NHM,INDPU,FAC,NPOIN,NACHB,NPLAN,MESH,NB_NEIGHB,
+     &(NHP,NHM,INDPU,FAC,NPOIN2,NACHB,NPLAN,MESH,NB_NEIGHB,
      & NB_NEIGHB_SEG,NELEM2,IFAPAR)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    INITIALISES THE ARRAYS USED IN PARALLEL MODE.
-!
-!history  REINHARD HINKELMANN (HANNOVER UNI.); PASCAL VEZOLLE (IBM)
-!+
-!+
-!+
-!
-!history  J-M HERVOUET (LNHE)
-!+        02/10/2008
-!+        V5P9
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -32,6 +22,13 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        09/05/2014
+!+        V7P0
+!+   Adding an allocation of BUF_SEND%I and BUF_RECV%I 
+!+   Adding an allocation of BUF_SENDI8 and BUF_RECVI8
+!+   for I4 and I8 integer communications.  
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FAC              |<--| 1/(NUMBER OF NEIGHBOURING SUB-DOMAINS)
@@ -58,10 +55,11 @@
 !| NHM              |<--| NODE NUMBERS OF PROCESSORS WITH SMALLER RANK
 !| NHP              |<--| NODE NUMBERS OF PROCESSORS WITH LARGER RANK
 !| NPLAN            |-->| NUMBER OF PLANES IN 3D
-!| NPOIN            |-->| NUMBER OF POINTS
+!| NPOIN2           |-->| NUMBER OF POINTS IN 2D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_PARINI => PARINI
+      USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -69,13 +67,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN,NPLAN,NELEM2
+      INTEGER, INTENT(IN)            :: NPOIN2,NPLAN,NELEM2
       INTEGER, INTENT(INOUT)         :: NB_NEIGHB,NB_NEIGHB_SEG
       INTEGER, INTENT(INOUT)         :: NHP(NBMAXDSHARE,NPTIR)
       INTEGER, INTENT(INOUT)         :: NHM(NBMAXDSHARE,NPTIR)
       INTEGER, INTENT(IN)            :: NACHB(NBMAXNSHARE,NPTIR)
       INTEGER, INTENT(IN)            :: IFAPAR(6,NELEM2)
-      INTEGER, INTENT(INOUT)         :: INDPU(NPOIN)
+      INTEGER, INTENT(INOUT)         :: INDPU(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: FAC
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
@@ -113,10 +111,10 @@
 !
       IF (IPID.NE.NCSIZE-1) THEN
         IZH=1
-        DO 60 IL=IPID+1,NCSIZE-1
+        DO IL=IPID+1,NCSIZE-1
           II=0
-          DO 50 I=1,NPTIR
-            DO 40 J=2,NBMAXNSHARE
+          DO I=1,NPTIR
+            DO J=2,NBMAXNSHARE
               IF(NACHB(J,I).EQ.IL) THEN
                 IF(IZH.GT.NBMAXDSHARE) THEN
                   IF(LNG.EQ.1) THEN
@@ -131,15 +129,15 @@
                 II=II+1
                 NHP(IZH,II)=NACHB(1,I)
               ENDIF
-40          CONTINUE
-50        CONTINUE
+            ENDDO ! J
+          ENDDO ! I
           IF(II.NE.0) THEN
             IKP(IZH,1)=IL
             IKP(IZH,2)=II
             IZH=IZH+1
             IMAX=IL
           ENDIF
-60      CONTINUE
+        ENDDO ! IL
       ENDIF
 !
 !
@@ -149,10 +147,10 @@
 !
       IF (IPID.NE.0) THEN
         IZH=1
-        DO 90 IL=IPID-1,0,-1
+        DO IL=IPID-1,0,-1
           II=0
-          DO 80 I=1,NPTIR
-           DO 70 J=2,NBMAXNSHARE
+          DO I=1,NPTIR
+           DO J=2,NBMAXNSHARE
               IF(NACHB(J,I).EQ.IL) THEN
                 IF(IZH.GT.NBMAXDSHARE) THEN
                   IF(LNG.EQ.1) THEN
@@ -167,15 +165,15 @@
                 II=II+1
                 NHM(IZH,II)=NACHB(1,I)
               ENDIF
-70          CONTINUE
-80        CONTINUE
+            ENDDO ! J
+          ENDDO ! I
           IF(II.NE.0) THEN
             IKM(IZH,1)=IL
             IKM(IZH,2)=II
             IZH=IZH+1
             IMIN=IL
           ENDIF
-90      CONTINUE
+        ENDDO ! IL
       ENDIF
 !
 !**   DETERMINES ILMAX
@@ -183,9 +181,6 @@
       ILMAX=MAX(IMAX-IPID,IPID-IMIN)
 !
 !-----------------------------------------------------------------------
-!
-!  PASCAL VEZOLLE CODE:
-!
 !
 !====   COMPUTES THE NUMBER OF NEIGHBOURS
 !
@@ -195,23 +190,23 @@
         ILM = 1
 !**     PROCESSOR OF HIGHER RANK
         DO IL=1,ILMAX
-         IPA=IKP(ILP,1)
-         IKA=IKP(ILP,2)
-         IF(IPA.EQ.IPID+IL.AND.IKA.NE.0) THEN
-           NB_NEIGHB = NB_NEIGHB + 1
-           IF(IKA.GT.NB_PT_MX) NB_PT_MX=IKA
-         ENDIF
-         IF(IPA.EQ.IPID+IL) ILP=ILP+1
+          IPA=IKP(ILP,1)
+          IKA=IKP(ILP,2)
+          IF(IPA.EQ.IPID+IL.AND.IKA.NE.0) THEN
+            NB_NEIGHB = NB_NEIGHB + 1
+            IF(IKA.GT.NB_PT_MX) NB_PT_MX=IKA
+          ENDIF
+          IF(IPA.EQ.IPID+IL) ILP=ILP+1
         ENDDO
 !**      PROCESSOR OF LOWER RANK
         DO IL=1,ILMAX
-         IPB=IKM(ILM,1)
-         IKB=IKM(ILM,2)
-         IF(IPB.EQ.IPID-IL.AND.IKB.NE.0) THEN
-           NB_NEIGHB = NB_NEIGHB + 1
-           IF(IKB.GT.NB_PT_MX) NB_PT_MX=IKB
-         ENDIF
-         IF(IPB.EQ.IPID-IL) ILM=ILM+1
+          IPB=IKM(ILM,1)
+          IKB=IKM(ILM,2)
+          IF(IPB.EQ.IPID-IL.AND.IKB.NE.0) THEN
+            NB_NEIGHB = NB_NEIGHB + 1
+            IF(IKB.GT.NB_PT_MX) NB_PT_MX=IKB
+          ENDIF
+          IF(IPB.EQ.IPID-IL) ILM=ILM+1
         ENDDO
 !
 !====   ENDS COMPUTATION OF THE NUMBER OF NEIGHBOURS
@@ -238,33 +233,33 @@
         ILP = 1
         ILM = 1
         DO IL=1,ILMAX
-         IPA=IKP(ILP,1)
-         IKA=IKP(ILP,2)
-         IF(IPA.EQ.IPID+IL.AND.IKA.NE.0) THEN
-           NB_NEIGHB = NB_NEIGHB + 1
-           MESH%NB_NEIGHB_PT%I(NB_NEIGHB) = IKA
-           MESH%LIST_SEND%I(NB_NEIGHB) = IPA
-           DO I=1,IKA
-             MESH%NH_COM%I(DIM1HCOM*(NB_NEIGHB-1)+I)=NHP(ILP,I)
-           ENDDO
-         ENDIF
-         IF(IPA.EQ.IPID+IL) ILP=ILP+1
+          IPA=IKP(ILP,1)
+          IKA=IKP(ILP,2)
+          IF(IPA.EQ.IPID+IL.AND.IKA.NE.0) THEN
+            NB_NEIGHB = NB_NEIGHB + 1
+            MESH%NB_NEIGHB_PT%I(NB_NEIGHB) = IKA
+            MESH%LIST_SEND%I(NB_NEIGHB) = IPA
+            DO I=1,IKA
+              MESH%NH_COM%I(DIM1HCOM*(NB_NEIGHB-1)+I)=NHP(ILP,I)
+            ENDDO
+          ENDIF
+          IF(IPA.EQ.IPID+IL) ILP=ILP+1
         ENDDO
         DO IL=1,ILMAX
-         IPB=IKM(ILM,1)
-         IKB=IKM(ILM,2)
-         IF(IPB.EQ.IPID-IL.AND.IKB.NE.0) THEN
-           NB_NEIGHB = NB_NEIGHB + 1
-           MESH%NB_NEIGHB_PT%I(NB_NEIGHB) = IKB
-           MESH%LIST_SEND%I(NB_NEIGHB) = IPB
-           DO I=1,IKB
-             MESH%NH_COM%I(DIM1HCOM*(NB_NEIGHB-1)+I)=NHM(ILM,I)
-           ENDDO
-         ENDIF
-         IF(IPB.EQ.IPID-IL) ILM=ILM+1
+          IPB=IKM(ILM,1)
+          IKB=IKM(ILM,2)
+          IF(IPB.EQ.IPID-IL.AND.IKB.NE.0) THEN
+            NB_NEIGHB = NB_NEIGHB + 1
+            MESH%NB_NEIGHB_PT%I(NB_NEIGHB) = IKB
+            MESH%LIST_SEND%I(NB_NEIGHB) = IPB
+            DO I=1,IKB
+              MESH%NH_COM%I(DIM1HCOM*(NB_NEIGHB-1)+I)=NHM(ILM,I)
+            ENDDO
+          ENDIF
+          IF(IPB.EQ.IPID-IL) ILM=ILM+1
         ENDDO
 !
-!====   ENDS COMPUTATION OF THE NUMBER OF INTERFACE POINTS PER NEIGHBOUR
+!==== ENDS COMPUTATION OF THE NUMBER OF INTERFACE POINTS PER NEIGHBOUR
 !
 !=== POSSIBILITY OF SORTING LIST_SEND AND RECV FOR TORE BG
 !
@@ -280,13 +275,17 @@
         CALL BIEF_ALLVEC(1,MESH%BUF_SEND,'BUSEND',IL*3,NB_NEIGHB,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%BUF_RECV,'BURECV',IL*3,NB_NEIGHB,0,MESH)
 !
-        DO I=1,IL*3*NB_NEIGHB
-          MESH%BUF_SEND%R(I) = 0.D0
-          MESH%BUF_RECV%R(I) = 0.D0
-        ENDDO
+!       ADDED FOR INTEGER I4 COMMUNICATIONS
 !
+        ALLOCATE(MESH%BUF_SEND%I(IL*3*NB_NEIGHB))
+        ALLOCATE(MESH%BUF_RECV%I(IL*3*NB_NEIGHB))   
 !
-!  END OF PASCAL VEZOLLE CODE
+!       ADDED FOR INTEGER I8 COMMUNICATIONS
+!
+        IF(MODASS.EQ.2) THEN
+          ALLOCATE(MESH%BUF_SENDI8(IL*3*NB_NEIGHB))
+          ALLOCATE(MESH%BUF_RECVI8(IL*3*NB_NEIGHB))
+        ENDIF       
 !
 !-----------------------------------------------------------------------
 !
@@ -378,7 +377,7 @@
 !     IDENTIFIES INTERNAL NODES/PROCESSORS
 !     INDEX TABLE FOR BUFFER IN COMMUNICATION
 !
-      DO I=1,NPOIN
+      DO I=1,NPOIN2
         INDPU(I)=0
       ENDDO
 !

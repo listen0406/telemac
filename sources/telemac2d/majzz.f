@@ -50,6 +50,7 @@
 !|  W             |<--|  (H,HU,HV)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TELEMAC2D, EX_MAJZZ => MAJZZ
       IMPLICIT NONE
 !
       INTEGER LNG,LU
@@ -144,7 +145,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-100   CONTINUE
 !
 !     PROJECTION ON THE SLIPPING BOUNDARY CONDITIONS
 !     **********************************************

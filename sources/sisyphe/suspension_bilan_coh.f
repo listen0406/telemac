@@ -1,4 +1,4 @@
-!     		     *******************************
+!                    *******************************
                      SUBROUTINE SUSPENSION_BILAN_COH
 !                    *******************************
 !
@@ -6,7 +6,7 @@
      & XMVS,MS_VASE, NOMBLAY,NPOIN,
      & MASSOU,MASED0,MSK,ENTET,MASTEN,MASTOU,MASINI,T1,T2,
      & T3,MASFIN,MASDEPT,MASDEP,AGGLOT,
-     & VOLU2D,NUMLIQ,NFRLIQ,NPTFR,FLBORTRA)
+     & VOLU2D,NUMLIQ,NFRLIQ,NPTFR,FLBORTRA,SEDCO)
 !
 !***********************************************************************
 ! SISYPHE   V6P3                                   13/02/2013
@@ -62,9 +62,13 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE,EX_SUSPENSION_BILAN_COH
-     *                    => SUSPENSION_BILAN_COH
+     &                    => SUSPENSION_BILAN_COH
       USE BIEF
+! FOR MUD      
       USE DECLARATIONS_SISYPHE, ONLY: MASV0, MASVT
+! FOR SAND
+      USE DECLARATIONS_SISYPHE, ONLY: MASS0, MASST
+!
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -78,15 +82,16 @@
       INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR), NOMBLAY,NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: DT,XMVS
       DOUBLE PRECISION, INTENT(IN)    :: MASSOU,MASED0,AGGLOT
-      LOGICAL,          INTENT(IN)    :: MSK,ENTET
+      LOGICAL,          INTENT(IN)    :: MSK,ENTET,SEDCO
       DOUBLE PRECISION, INTENT(INOUT) :: MASTEN,MASTOU,MASINI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2,T3,T1
       DOUBLE PRECISION, INTENT(INOUT) :: MASFIN,MASDEPT,MASDEP
       DOUBLE PRECISION, INTENT(IN)    :: MS_VASE(NPOIN, NOMBLAY)
+      
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER IFRLIQ,I,J
-      DOUBLE PRECISION            :: ERREUR, PERDUE, FLUXT, MASV_INIT
+      DOUBLE PRECISION            :: ERREUR, PERDUE, FLUXT, MASS_INIT
 !     HERE 300 IS MAXFRO, THE MAXIMUM NUMBER OF LIQUID BOUNDARIES
       DOUBLE PRECISION FLT_BOUND(300)
       ! 4/ EXTERNAL FUNCTION
@@ -139,28 +144,43 @@
       ! II - TOTAL MASS OF SEDIMENT BED  (KG)  ! 
       !                           ---> MASVT   !
       ! **************************             !
-! SAVE RESULT PAS DE TEMPS PRECEDENT : MASV_INIT
-       MASV_INIT = MASVT
+! SAVE RESULT PAS DE TEMPS PRECEDENT : MASS_INIT
+      IF(SEDCO) THEN
+        MASS_INIT = MASVT
+      ELSE
+        MASS_INIT = MASST
+      ENDIF
 !
       DO I=1,NPOIN
         T1%R(I)=0.D0
         DO J=1,NOMBLAY
           T1%R(I)= T1%R(I)+MS_VASE(I,J)
         ENDDO
-       ENDDO
-       MASVT=DOTS(T1,VOLU2D)      
+      ENDDO
+      IF(SEDCO) THEN
+        MASVT=DOTS(T1,VOLU2D)      
+        IF(NCSIZE.GT.1) MASVT=P_DSUM(MASVT)
+      ELSE
+        MASST=DOTS(T1,VOLU2D)
+        IF(NCSIZE.GT.1) MASST=P_DSUM(MASST)
+      ENDIF    
 !
-       IF(NCSIZE.GT.1) MASVT=P_DSUM(MASVT)
+
 
       ! ***************************************************     !
       ! III - TOTAL MASS OF DEPOSITED (OR ERODED) SEDIMENTS (KG)!
       !                           ---> MASDEP                   !
       ! ***************************************************     !
-       MASDEP = MASVT-MASV0
+      IF(SEDCO)THEN
+        MASDEP = MASVT-MASV0
+        MASDEPT = MASVT - MASS_INIT
+      ELSE
+        MASDEP = MASST-MASS0
+        MASDEPT = MASST - MASS_INIT
+      ENDIF
 !
 !  MASS DEPOSITED DURING TIME STEP : MASDEPT
 !
-       MASDEPT = MASVT - MASV_INIT
 !
 !=======================================================================
 !
@@ -207,8 +227,8 @@
 !
       ERREUR = (MASINI -MASFIN)*XMVS! (MASSE EN SUSP + BED at T-DT)
 !      *          + MASSOU *XMVS  ! (SOURCE TERM In KG)
-     *          - DT*FLUXT*XMVS ! (FLUX IN KG)
-     *          - MASDEPT    !(DEPOSITED MASS IN KG)
+     &          - DT*FLUXT*XMVS ! (FLUX IN KG)
+     &          - MASDEPT    !(DEPOSITED MASS IN KG)
 !
       ! *********** !
       ! X - LISTING !
@@ -242,26 +262,34 @@
       ! XI - LISTING OF THE FINAL MASS-BALANCE !
       ! ************************************** !
       IF(LT.EQ.NIT.AND.ENTET) THEN
-         PERDUE = MASED0*XMVS + MASV0 
-     *          + MASTEN*XMVS 
-     *          - MASFIN*XMVS - MASVT
-!               + MASTOU*XMVS
-         IF(LNG.EQ.1) THEN
+        IF(SEDCO)THEN
+          PERDUE = MASED0*XMVS + MASV0 
+     &         + MASTEN*XMVS 
+     &         - MASFIN*XMVS - MASVT
+!              + MASTOU*XMVS
+        ELSE
+          PERDUE = MASED0*XMVS + MASS0 
+     &         + MASTEN*XMVS 
+     &         - MASFIN*XMVS - MASST
+!              + MASTOU*XMVS
+        ENDIF
+        
+        IF(LNG.EQ.1) THEN
 !
-            WRITE(LU,3000) ITRA
-            WRITE(LU,1160) ITRA, MASED0*XMVS, MASFIN*XMVS
-            IF(ABS(MASTEN) > 1.D-8) WRITE(LU,1161) MASTEN*XMVS
-            IF(ABS(MASTOU) > 1.D-8) WRITE(LU,1164) MASTOU*XMVS
-            IF(ABS(MASDEP) > 1.D-8) WRITE(LU,1167) MASDEP
-            WRITE(LU,1166) PERDUE
-         ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,3100) ITRA
-            WRITE(LU,2160) ITRA,MASED0*XMVS, MASFIN*XMVS
-            IF(ABS(MASTEN) > 1.D-8) WRITE(LU,2161) MASTEN*XMVS
-            IF(ABS(MASTOU) > 1.D-8) WRITE(LU,2164) MASTOU*XMVS
-            IF(ABS(MASDEP) > 1.D-8) WRITE(LU,2167) MASDEP
-            WRITE(LU,2166) PERDUE
-         ENDIF
+          WRITE(LU,3000) ITRA
+          WRITE(LU,1160) ITRA, MASED0*XMVS, MASFIN*XMVS
+          IF(ABS(MASTEN) > 1.D-8) WRITE(LU,1161) MASTEN*XMVS
+          IF(ABS(MASTOU) > 1.D-8) WRITE(LU,1164) MASTOU*XMVS
+          IF(ABS(MASDEP) > 1.D-8) WRITE(LU,1167) MASDEP
+          WRITE(LU,1166) PERDUE
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,3100) ITRA
+          WRITE(LU,2160) ITRA,MASED0*XMVS, MASFIN*XMVS
+          IF(ABS(MASTEN) > 1.D-8) WRITE(LU,2161) MASTEN*XMVS
+          IF(ABS(MASTOU) > 1.D-8) WRITE(LU,2164) MASTOU*XMVS
+          IF(ABS(MASDEP) > 1.D-8) WRITE(LU,2167) MASDEP
+          WRITE(LU,2166) PERDUE
+        ENDIF
       ENDIF
       ! *************************** !
       ! XII - UPDATES INITIAL MASS  !
@@ -277,12 +305,12 @@
      &         ,' EN SUSPENSION AU TEMPS T+DT : ',G20.11,' KG')
 1110  FORMAT(1X,'FRONTIERE ',1I3,' FLUX TRACEUR ',1I2,' = ',G16.7,
      &          ' ( >0 : ENTRANT  <0 : SORTANT )')
-1112  FORMAT(1X,'FLUX IMPOSE DE LA CLASSE ',I2
-     &         ,'                             : ',G20.11,' KG/S')
-1113  FORMAT(1X,'FLUX LIBRE  DE LA CLASSE ',I2
-     &         ,'                             : ',G20.11,' KG/S')
-1114  FORMAT(1X,'FLUX DE LA CLASSE        ',I2
-     &         ,' PAR ONDE INCIDENTE          : ',G20.11,' KG/S')
+!1112  FORMAT(1X,'FLUX IMPOSE DE LA CLASSE ',I2
+!     &         ,'                             : ',G20.11,' KG/S')
+!1113  FORMAT(1X,'FLUX LIBRE  DE LA CLASSE ',I2
+!     &         ,'                             : ',G20.11,' KG/S')
+!1114  FORMAT(1X,'FLUX DE LA CLASSE        ',I2
+!     &         ,' PAR ONDE INCIDENTE          : ',G20.11,' KG/S')
 1115  FORMAT(1X,'MASSE DEPOSEE SUR LE FOND  : ',G20.11,' KG')
 1116  FORMAT(1X,'VOLUME CREE PAR TERME SOURCE  '
      &         ,   '                          : ',G20.11,' KG')
@@ -303,12 +331,12 @@
      &         ,' IN SUSPENSION AT TIME T+DT : ',G20.11,' KG')
 2110  FORMAT(1X,'BOUNDARY ',1I3,' FLUX TRACER ',1I2,' = ',G20.11,
      &          ' ( >0 : ENTERING  <0 : EXITING )')
-2112  FORMAT(1X,'PRESCRIBED SEDIMENT FLUX OF CLASS ',I2
-     &         ,'                            : ',G20.11,' KG/S')
-2113  FORMAT(1X,'FREE FLUX OF CLASS                ',I2
-     &         ,'                            : ',G20.11,' KG/S')
-2114  FORMAT(1X,'FLUX OF SEDIMENT CLASS            ',I2
-     &         ,' ADDED BY INCIDENT WAVE     : ',G20.11,' KG/S')
+!2112  FORMAT(1X,'PRESCRIBED SEDIMENT FLUX OF CLASS ',I2
+!     &         ,'                            : ',G20.11,' KG/S')
+!2113  FORMAT(1X,'FREE FLUX OF CLASS                ',I2
+!     &         ,'                            : ',G20.11,' KG/S')
+!2114  FORMAT(1X,'FLUX OF SEDIMENT CLASS            ',I2
+!     &         ,' ADDED BY INCIDENT WAVE     : ',G20.11,' KG/S')
 2115  FORMAT(1X,'VOLUME OF DEPOSIT           : ',G20.11,' KG')
 2116  FORMAT(1X,'VOLUME CREATED BY SOURCE TERM       '
      &         ,'                            : ',G20.11,' KG')

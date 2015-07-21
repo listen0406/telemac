@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief
@@ -98,12 +98,89 @@
 !+   first call to PREADV.
 !+   Mesh better updated in case of coupling with Sisyphe.
 !
+!history  J-M HERVOUET (LNHE)
+!+        20/09/2013
+!+        V6P3   
+!+   CALL PLANE_BOTTOM added at the beginning of time loop (otherwise
+!+   when calling kepcl3 IPBOT is done with ZPROP at the first iteration
+!+   and with Z for the others, while ZPROP is always sent as argument.
+!+   This could trigger unexpected divisions by 0.
+!
+!history  J-M HERVOUET (LNHE)
+!+        15/11/2013
+!+        V6P3   
+!+   After second call to bief_suite, checking that Z has been found,
+!+   otherwise stop
+!
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
+!
+!history  J-M HERVOUET (LNHE)
+!+        14/03/2014
+!+        V7P0  
+!+   CALL BIL3D put out of the IF(SEDI) test. Address of depth-averaged
+!+   tracers from 38 to 37+NTRAC in ALIRE2D.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        19/03/2014
+!+        V7P0
+!+   Boundary segments have now their own numbering, independent of
+!+   boundary points numbering. Differents calls changed accordingly.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        02/05/2014
+!+        V7P0
+!+   Argument ZR added to FONVAS. HDEP updated differently after calling
+!+   Sisyphe, to avoid truncation errors that would give HDEP<0.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        31/07/2014
+!+        V7P0
+!+   Call to METEO moved just before the first call to FSGRAD, not just
+!+   after (atmospheric pressure gradients now systematically added
+!+   to free surface gradients).
+!
+!history  C VILLARET (HRW+EDF) & J-M HERVOUET (EDF - LNHE)
+!+        18/09/2014
+!+        V7P0
+!+   Calls to sisyphe and wac chenged.
+!
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!
+!history  R. ATA (EDF LAB, LNHE)
+!+        05/11/2014
+!+        V7P0
+!+   add optional variables to meteo in a sake of harmonization
+!+   with telemac-2d
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        31/03/2015
+!+        V7P1
+!+   Just a few extra debugger prints, up to CALL KEPINI, where was the
+!+   last user bug I looked for.
+!
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        26/06/2015
+!+        V7P1
+!+   2D and 3D RESULT FILE can be optional. Tests for writing them added.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE OILSPILL
       USE INTERFACE_TELEMAC3D
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
@@ -152,6 +229,8 @@
       TYPE(SLVCFG) :: SLVD
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
+
+      TYPE(BIEF_OBJ), POINTER :: MULTI1, MULTI2, MULTI3, MULTI4
 !
 !=======================================================================
 !
@@ -182,9 +261,13 @@
         DO I=ADR_TRAC,ADR_TRAC+NTRAC-1
           ALIRE3D(I)=1
         ENDDO
-        DO I=37,36+NTRAC
+        DO I=38,37+NTRAC
           ALIRE2D(I)=1
         ENDDO
+!
+!       THIS IS ESOMT...
+!       IF(SEDI) ALIRE2D(37)=1
+!
       ENDIF
 !
 !=======================================================================
@@ -273,8 +356,9 @@
 !
       CALL CORNOR(MESH2D%XNEBOR%R,MESH2D%YNEBOR%R,
      &            MESH2D%XSGBOR%R,MESH2D%YSGBOR%R,
-     &            MESH2D%KP1BOR%I,NPTFR2,KLOG,LIHBOR%I,
-     &            T2_01,T2_02,MESH2D)
+     &            NPTFR2,KLOG,LIHBOR%I,
+     &            T2_01,T2_02,MESH2D,MESH2D%IKLBOR%I,
+     &            MESH2D%NELEB,MESH2D%NELEBX)
 !
 ! 3D BOUNDARY CONDITIONS (SO FAR SAME FILE AS 2D)
 ! T2_02 IS AUBOR IN T2D, COULD BE KEPT
@@ -369,26 +453,27 @@
 !     COUNTS THE LIQUID BOUNDARIES
 !
       IF(NCSIZE.GT.1) THEN
-       NFRLIQ=0
-       DO I=1,NPTFR2
-         NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
-       ENDDO
-       NFRLIQ=P_IMAX(NFRLIQ)
-       WRITE(LU,*) ' '
-       IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE FRONTIERES LIQUIDES :',NFRLIQ
-       IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
+        NFRLIQ=0
+        DO I=1,NPTFR2
+          NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
+        ENDDO
+        NFRLIQ=P_IMAX(NFRLIQ)
+        WRITE(LU,*) ' '
+        IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE FRONTIERES LIQUIDES :',
+     &                            NFRLIQ
+        IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
       ELSE
-       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRONT2'
-       CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
-     &             LIHBOR%I,LIUBOL%I,X,Y,NBOR2%I,MESH2D%KP1BOR%I,
-     &             IT1%I,NPOIN2,NPTFR2,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
-       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRONT2'
+        CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
+     &              LIHBOR%I,LIUBOL%I,X,Y,NBOR2%I,MESH2D%KP1BOR%I,
+     &              IT1%I,NPOIN2,NPTFR2,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
       ENDIF
 !
 !     3D EXTENSION OF NUMLIQ
 !
       CALL NUMLIQ_3D(NUMLIQ%I,NUMLIQ_ELM,NPLAN,MESH2D%NPTFR,
-     &               MESH2D%KP1BOR%I)
+     &               MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX)
 !
 !     SAVING AND MODIFYING BOUNDARY CONDITIONS FOR THOMPSON METHOD
 !
@@ -425,28 +510,28 @@
 !
       IF(SUIT2) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SUITE AVEC UN FICHIER 2D'
-         CALL BIEF_SUITE(VARSOR,VARCL,IBID,
-     &                   T3D_FILES(T3DS2D)%LU,T3D_FILES(T3DS2D)%FMT,
-     &                   HIST,0,NPOIN2,AT,TEXTPR,VARCLA,
-     &                   NVARCL,TROUVE,ALIRE2D,LISTIN,.TRUE.,MAXVAR)
+          CALL BIEF_SUITE(VARSOR,VARCL,IBID,
+     &                    T3D_FILES(T3DS2D)%LU,T3D_FILES(T3DS2D)%FMT,
+     &                    HIST,0,NPOIN2,AT,TEXTPR,VARCLA,
+     &                    NVARCL,TROUVE,ALIRE2D,LISTIN,.TRUE.,MAXVAR)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SUITE'
         IF(TROUVE(1).NE.1.OR.TROUVE(2).NE.1.OR.
      &     TROUVE(4).NE.1) THEN
-         WRITE(LU,*)
-         IF(LNG.EQ.1) THEN
-           WRITE(LU,*) 'TELEMAC3D : VARIABLES U2D, V2D OU H ABSENTES'
-           WRITE(LU,*) '            SUITE 2D IMPOSSIBLE'
-           WRITE(LU,*) '            EN CAS DE PROBLEME DE LANGUE'
-           WRITE(LU,*) '            MODIFIER NOMVAR_2D_IN_3D'
-         ENDIF
-         IF(LNG.EQ.2) THEN
-           WRITE(LU,*) 'TELEMAC3D: VARIABLES U2D, V2D OR H NOT FOUND'
-           WRITE(LU,*) '           2D CONTINUATION IMPOSSIBLE'
-           WRITE(LU,*) '           IF IT IS A LANGUAGE PROBLEM'
-           WRITE(LU,*) '           YOU CAN MODIFY NOMVAR_2D_IN_3D'
-         ENDIF
-         CALL PLANTE(1)
-         STOP
+          WRITE(LU,*)
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'TELEMAC3D : VARIABLES U2D, V2D OU H ABSENTES'
+            WRITE(LU,*) '            SUITE 2D IMPOSSIBLE'
+            WRITE(LU,*) '            EN CAS DE PROBLEME DE LANGUE'
+            WRITE(LU,*) '            MODIFIER NOMVAR_2D_IN_3D'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'TELEMAC3D: VARIABLES U2D, V2D OR H NOT FOUND'
+            WRITE(LU,*) '           2D CONTINUATION IMPOSSIBLE'
+            WRITE(LU,*) '           IF IT IS A LANGUAGE PROBLEM'
+            WRITE(LU,*) '           YOU CAN MODIFY NOMVAR_2D_IN_3D'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
         ENDIF
       ENDIF
 !
@@ -482,6 +567,19 @@
      &                  HIST,0,NPOIN3,AT,TEXTP3,VARCLA,NVARCL,
      &                  TROUVE,ALIRE3D,LISTIN,
      &                  START_RECORD.EQ.0,MAXVAR,NPLAN)
+        IF(TROUVE(1).NE.1) THEN
+          WRITE(LU,*) ' '
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'COORDONNEE Z MANQUANTE DANS LE'
+            WRITE(LU,*) 'FICHIER DU CALCUL PRECEDENT'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'Z COORDINATE MISSING IN THE'
+            WRITE(LU,*) 'PREVIOUS COMPUTATION FILE'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SUITE'
 !
         DO K=1,NPOIN2
@@ -527,17 +625,47 @@
 !     INITIALISES SEDIMENT PROPERTIES
 !
       IF(SEDI) THEN
-        IF(T3D_FILES(T3DSUS)%NAME(1:1).EQ.' ') THEN
-          CALL CONDIS(IVIDE%R,EPAI%R,TREST,CONC%R,TEMP%R,HDEP%R,
-     &                ZR%R,ZF%R,X,Y,NPOIN2,NPOIN3,NPF%I,NPFMAX,
-     &                NCOUCH,TASSE,GIBSON,PRIVE,CONSOL)
 !
-        ELSE
-          CALL SUISED(IVIDE%R,EPAI%R,HDEP%R,CONC%R,TEMP%R,FLUER%R,
-     &                PDEPO%R,ZR%R,ZF%R,NPF%I,
-     &                NPOIN2,NPOIN3,NPFMAX,NCOUCH,TASSE,GIBSON,
-     &                T3D_FILES(T3DSUS)%LU,BISUIS)
+!###>TBE/CV MODIFICATION:
+!    THE CALL TO CONDIS SHOULD ALWAYS BE DONE FIRST 
+!    VALUES THEN MAY BE MODIFIED FROM SEDIMENTOLOGICAL 2D RESULT
+!      
+!        IF(T3D_FILES(T3DSUS)%NAME(1:1).EQ.' ') THEN
+!GA: CONDIS HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CONDIS'
+          CALL CONDIS(IVIDE%R,EPAI,TREST,CONC,TEMP%R,HDEP%R,
+     &                ZR%R,ZF%R,X,Y,NPOIN2,NPOIN3,NPF%I,
+     &                NCOUCH,TASSE,ITASS, RHOS,XKV,CFDEP,
+     &                ESOMT, TOCE, SEDCO,CONC_LAYER, 
+     &                TOCE_LAYER, ES_LAYER, SEDNCO, MIXTE, 
+     &                EPAICO%R, EPAINCO%R, PVSCO%R, PVSNCO%R,
+     &                PVSNCO0)
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CONDIS'
+!
+!        ELSE
+!
+        IF(T3D_FILES(T3DSUS)%NAME(1:1).NE.' ') THEN
+!
+! IMPORTANT NOTE: SUISED NOW READS A 2D FILE PREVIOUS SEDIMENTOLOGICAL
+!                 FILE
+!
+          CALL SUISED(EPAI,HDEP%R,CONC,ZR%R,ZF%R,T2_05,
+     &                NPOIN2,NCOUCH,ITASS,
+     &                T3D_FILES(T3DSUS)%LU,T3D_FILES(T3DSUS)%FMT,
+     &                PRIVE)
+!
         ENDIF
+!###<TBE/CV - END OF MODIFICATION
+!
+! LOOK FOR CRITICAL SHEAR STRESS FOR EROSION IN GEOMETRY FILE
+        IF (READ_TOCE) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MUDSTRESS3D'
+          CALL MUDSTRESS3D(T3D_FILES(T3DGEO)%LU,T3D_FILES(T3DGEO)%FMT,
+     &                 LAYTOCE,NCOUCH,MESH2D,.TRUE.)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MUDSTRESS3D'
+        ENDIF
+!
 !       SO FAR CONSTANT MEAN DIAMETER=D50
         CALL OS('X=C     ',X=DMOY,C=D50)
       ENDIF
@@ -588,7 +716,8 @@
 ! INITIALISES BOUNDARY CONDITIONS FOR TELEMAC
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LICHEK'
-      CALL LICHEK(LIMPRO%I,NPTFR2)
+      CALL LICHEK(LIMPRO%I,NPTFR2,
+     &            MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LICHEK'
 !
 !-----------------------------------------------------------------------
@@ -632,12 +761,22 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASBAS2D'
 !
 !-----------------------------------------------------------------------
+!
+! INITIALISES THE METEOROLOGICAL VARIABLES
+!
+      IF(VENT.OR.ATMOS) CALL METEO
+     &  (PATMOS%R,WIND%ADR(1)%P%R,WIND%ADR(2)%P%R,FUAIR,FVAIR,
+     &   X2%R,Y2%R,AT,LT,NPOIN2,VENT,ATMOS,H%R,T2_01%R,
+     &   GRAV,RHO0,0.D0,PRIVE,T3DFO1,T3D_FILES,LISTIN,
+     &   .FALSE.,PLUIE,ATMOSEXCH)
+!
+!-----------------------------------------------------------------------
 ! FREE SURFACE AND BOTTOM GRADIENTS
 ! INITIALISES DSSUDT = 0
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE GRAD2D'
       CALL GRAD2D(GRADZF%ADR(1)%P,GRADZF%ADR(2)%P,ZPROP,NPLAN,SVIDE,
-     *            UNSV2D,T2_02,T2_03,T2_04,IELM2H,MESH2D,MSK,MASKEL)
+     &            UNSV2D,T2_02,T2_03,T2_04,IELM2H,MESH2D,MSK,MASKEL)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE GRAD2D'
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FSGRAD'
       CALL FSGRAD(GRADZS,ZFLATS,Z(NPOIN3-NPOIN2+1:NPOIN3),
@@ -646,13 +785,6 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FSGRAD'
 !
       CALL OS('X=C     ',X=DSSUDT,C=0.D0)
-!
-! INITIALISES THE METEOROLOGICAL VARIABLES
-!
-      IF (VENT.OR.ATMOS) CALL METEO
-     &   (PATMOS%R,WIND%ADR(1)%P%R,WIND%ADR(2)%P%R,FUAIR,FVAIR,
-     &    X2%R,Y2%R,AT,LT,NPOIN2,VENT,ATMOS,H%R,T2_01%R,
-     &    GRAV,RHO0,0.D0,PRIVE,T3DFO1,T3D_FILES,LISTIN)
 !
 !-----------------------------------------------------------------------
 ! INITIALISES K AND EPSILON
@@ -676,9 +808,10 @@
 !
 ! COMPUTES (DELTA RHO)/RHO FOR THE INITIAL OUTPUT
 !
+!GA: DRSURR HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DRSURR'
       CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,RHOS,DENLAW,SEDI,
-     &            NTRAC,IND_T,IND_S)
+     &            NTRAC,IND_T,IND_S, MIXTE)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DRSURR'
 !
 !-----------------------------------------------------------------------
@@ -709,14 +842,14 @@
 !
       IF(ITURBV.EQ.2) THEN
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCLM'
-         CALL VISCLM(VISCVI,VISCTA,RI,U,V,DELTAR,X3,Y3,Z3,H,
-     &               T3_01, T3_02, T3_03, T3_04, T3_05, T3_06, T3_07,
-     &               SVIDE, MESH3D, IELM3, GRAV, NPLAN,
-     &               NPOIN3, NPOIN2, NTRAC, MSK, MASKEL,
-     &               TA,MIXING,DAMPING,IND_T,DNUVIV,DNUTAV,KARMAN,
-     &               PRANDTL,UETCAR,KFROT,RUGOF,ZF,LINLOG,IPBOT%I)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCLM'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCLM'
+        CALL VISCLM(VISCVI,VISCTA,RI,U,V,DELTAR,X3,Y3,Z3,H,
+     &              T3_01, T3_02, T3_03, T3_04, T3_05, T3_06, T3_07,
+     &              SVIDE, MESH3D, IELM3, GRAV, NPLAN,
+     &              NPOIN3, NPOIN2, NTRAC, MSK, MASKEL,
+     &              TA,MIXING,DAMPING,IND_T,DNUVIV,DNUTAV,KARMAN,
+     &              PRANDTL,UETCAR,KFROT,RUGOF,ZF,LINLOG,IPBOT%I)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCLM'
 !
       ENDIF
 !
@@ -778,55 +911,63 @@
 !
       IF(INCLUS(COUPLING,'DELWAQ')) THEN
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TEL4DEL'
-         CALL TEL4DEL(NPOIN3,NPOIN2,NELEM3,MESH2D%NSEG,IKLE2%I,
-     &   MESH2D%ELTSEG%I,MESH2D%GLOSEG%I,MESH2D%ORISEG%I,
-     &   MESH2D%GLOSEG%DIM1,X,Y,MESH3D%NPTFR,LIHBOR%I,MESH3D%NBOR%I,
-     &   NPLAN,AT,DT,LT,NIT,H%R,HPROP%R,MESH3D%Z%R,U%R,V%R,
-     &   TA%ADR(MAX(IND_S,1))%P%R,
-     &   TA%ADR(MAX(IND_T,1))%P%R,VISCVI%ADR(3)%P%R,TITCAS,
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TEL4DEL'
+        CALL TEL4DEL(NPOIN3,NPOIN2,NELEM3,MESH2D%NSEG,IKLE2%I,
+     &  MESH2D%ELTSEG%I,MESH2D%GLOSEG%I,MESH2D%ORISEG%I,
+     &  MESH2D%GLOSEG%DIM1,X,Y,MESH3D%NPTFR,LIHBOR%I,MESH3D%NBOR%I,
+     &  NPLAN,AT,DT,LT,NIT,H%R,HPROP%R,MESH3D%Z%R,U%R,V%R,
+     &  TA%ADR(MAX(IND_S,1))%P%R,
+     &  TA%ADR(MAX(IND_T,1))%P%R,VISCVI%ADR(3)%P%R,TITCAS,
      &T3D_FILES(T3DGEO)%NAME,T3D_FILES(T3DCLI)%NAME,WAQPRD,
      &T3D_FILES(T3DDL1)%LU,T3D_FILES(T3DDL1)%NAME,T3D_FILES(T3DDL2)%LU,
      &T3D_FILES(T3DDL2)%NAME,T3D_FILES(T3DDL3)%LU,
      &T3D_FILES(T3DDL3)%NAME,T3D_FILES(T3DDL5)%LU,
      &T3D_FILES(T3DDL5)%NAME,
-     &   T3D_FILES(T3DDL6)%LU,T3D_FILES(T3DDL6)%NAME,
-     &   T3D_FILES(T3DDL7)%LU,T3D_FILES(T3DDL7)%NAME,
-     &   T3D_FILES(T3DL11)%LU,T3D_FILES(T3DL11)%NAME,
-     &   T3D_FILES(T3DDL4)%LU,T3D_FILES(T3DDL4)%NAME,
-     &   T3D_FILES(T3DDL8)%LU,T3D_FILES(T3DDL8)%NAME,
+     &  T3D_FILES(T3DDL6)%LU,T3D_FILES(T3DDL6)%NAME,
+     &  T3D_FILES(T3DDL7)%LU,T3D_FILES(T3DDL7)%NAME,
+     &  T3D_FILES(T3DL11)%LU,T3D_FILES(T3DL11)%NAME,
+     &  T3D_FILES(T3DDL4)%LU,T3D_FILES(T3DDL4)%NAME,
+     &  T3D_FILES(T3DDL8)%LU,T3D_FILES(T3DDL8)%NAME,
      &T3D_FILES(T3DDL9)%LU,T3D_FILES(T3DDL9)%NAME,T3D_FILES(T3DL10)%LU,
      &T3D_FILES(T3DL10)%NAME,INFOGR,NELEM2,SALI_DEL,TEMP_DEL,VELO_DEL,
      &DIFF_DEL,MARDAT,MARTIM,FLODEL%R,V2DPAR%R,MESH2D%KNOLG%I)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TEL4DEL'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TEL4DEL'
 !
       ENDIF
 !
 !     3D OUTPUT
 !
-      CALL CREATE_DATASET(T3D_FILES(T3DRES)%FMT, ! RESULT FILE FORMAT
+      IF(T3D_FILES(T3DRES)%NAME(1:1).NE.' ') THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_HEADER'
+        CALL WRITE_HEADER(T3D_FILES(T3DRES)%FMT, ! RESULT FILE FORMAT
      &                    T3D_FILES(T3DRES)%LU,  ! RESULT FILE LU
      &                    TITCAS,     ! TITLE
      &                    MAXVA3,     ! MAX NUMBER OF OUTPUT VARIABLES
      &                    TEXT3,      ! NAMES OF OUTPUT VARIABLES
      &                    SORG3D)     ! OUTPUT OR NOT
-      CALL WRITE_MESH(T3D_FILES(T3DRES)%FMT, ! RESULT FILE FORMAT
-     &                T3D_FILES(T3DRES)%LU,  ! RESULT FILE LU
-     &                MESH3D,          ! MESH
-     &                NPLAN,           ! NUMBER OF PLANE /NA/
-     &                DATE,            ! START DATE
-     &                TIME,            ! START HOUR
-     &                I_ORIG,J_ORIG)   ! COORDINATES OF THE ORIGIN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
+        CALL WRITE_MESH(T3D_FILES(T3DRES)%FMT, ! RESULT FILE FORMAT
+     &                  T3D_FILES(T3DRES)%LU,  ! RESULT FILE LU
+     &                  MESH3D,
+     &                  NPLAN,           ! NUMBER OF PLANE /NA/
+     &                  DATE,            ! START DATE
+     &                  TIME)            ! START HOUR
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
+      ENDIF
 !
 !     3D OUTPUT FOR RESTART
 !
       IF(RESTART_MODE.AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
-        CALL CREATE_DATASET(T3D_FILES(T3DRST)%FMT, ! RESULT FILE FORMAT
-     &                      T3D_FILES(T3DRST)%LU,  ! RESULT FILE LU
-     &                      TITCAS,     ! TITLE
-     &                      MAXVA3,     ! MAX NUMBER OF OUTPUT VARIABLES
-     &                      TEXT3,      ! NAMES OF OUTPUT VARIABLES
-     &                      SOREST)     ! OUTPUT OR NOT
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_HEADER EN RESTART'
+        CALL WRITE_HEADER(T3D_FILES(T3DRST)%FMT, ! RESULT FILE FORMAT
+     &                    T3D_FILES(T3DRST)%LU,  ! RESULT FILE LU
+     &                    TITCAS,     ! TITLE
+     &                    MAXVA3,     ! MAX NUMBER OF OUTPUT VARIABLES
+     &                    TEXT3,      ! NAMES OF OUTPUT VARIABLES
+     &                    SOREST)     ! OUTPUT OR NOT
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER EN RESTART'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH EN RESTART'
         CALL WRITE_MESH(T3D_FILES(T3DRST)%FMT, ! RESULT FILE FORMAT
      &                  T3D_FILES(T3DRST)%LU,  ! RESULT FILE LU
      &                  MESH3D,          ! MESH
@@ -834,6 +975,7 @@
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
      &                  I_ORIG,J_ORIG)   ! COORDINATES OF THE ORIGIN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH EN RESTART'
       ENDIF
 !
 !     THESE VARIABLES ARE INITIALISED FOR THE FIRST CALL TO BIEF_DESIMP
@@ -850,18 +992,18 @@
       IF(SORG3D(24)) CALL OS('X=0     ',X=WD)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
-       CALL BIEF_DESIMP(T3D_FILES(T3DRES)%FMT,VARSO3,
-     &                  HIST,0,NPOIN3,T3D_FILES(T3DRES)%LU,'STD',AT,LT,
-     &                  LISPRD,GRAPRD,
-     &                  SORG3D,SORIM3,MAXVA3,TEXT3,GRADEB,LISDEB)
+        CALL BIEF_DESIMP(T3D_FILES(T3DRES)%FMT,VARSO3,
+     &                   HIST,0,NPOIN3,T3D_FILES(T3DRES)%LU,'STD',AT,LT,
+     &                   LISPRD,GRAPRD,
+     &                   SORG3D,SORIM3,MAXVA3,TEXT3,GRADEB,LISDEB)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF DESIMP'
 !
 !     SEDIMENTOLOGY OUTPUT
 !
       IF(SEDI.AND.T3D_FILES(T3DSED)%NAME(1:1).NE.' ') THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DESSED'
-        CALL DESSED(NPF%I,IVIDE%R,EPAI%R,HDEP%R,
-     &              CONC%R,TEMP%R,ZR%R,NPOIN2,NPFMAX,
+        CALL DESSED(NPF%I,IVIDE%R,EPAI,HDEP%R,
+     &              CONC,TEMP%R,ZR%R,NPOIN2,NPFMAX,
      &              NCOUCH,NIT,GRAPRD,LT,DTC,TASSE,GIBSON,
      &              T3D_FILES(T3DSED)%LU,TITCAS,BIRSED,0)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DESSED'
@@ -869,54 +1011,73 @@
 !
 ! PREPARES THE 2D OUTPUT FILE : NHYD CHANNEL, NSOR VARIABLES (?)
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRGEO'
-      CALL CREATE_DATASET(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
+      IF(T3D_FILES(T3DHYD)%NAME(1:1).NE.' ') THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_HEADER'
+        CALL WRITE_HEADER(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
      &                    T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
      &                    TITCAS,     ! TITRE DE L'ETUDE
      &                    MAXVAR,     ! MAX VARIABLES SORTIE
      &                    TEXTE,      ! NOMS VARIABLES SORTIE
      &                    SORG2D)     ! SORTIE OU PAS DES VARIABLES
-      CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
-     &                T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
-     &                MESH2D,          ! DESCRIPTEUR MAILLAGE
-     &                1,               ! NOMBRE DE PLAN /NA/
-     &                DATE,            ! DATE DEBUT
-     &                TIME,            ! HEURE DEBUT
-     &                I_ORIG,J_ORIG)   ! COORDONNEES DE L'ORIGINE.
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRGEO'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
+        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
+     &                  T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
+     &                  MESH2D,
+     &                  1,               ! NOMBRE DE PLAN /NA/
+     &                  DATE,            ! DATE DEBUT
+     &                  TIME)            ! HEURE DEBUT
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
 !
-! 2D OUTPUT
+!       2D OUTPUT
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP POUR 2D'
-      CALL BIEF_DESIMP(T3D_FILES(T3DHYD)%FMT,VARSOR,
-     &                 HIST,0,NPOIN2,T3D_FILES(T3DHYD)%LU,'STD',AT,LT,
-     &                 LISPRD,GRAPRD,
-     &                 SORG2D,SORIMP,MAXVAR,TEXTE,GRADEB,LISDEB)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP POUR 2D'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP POUR 2D'
+        CALL BIEF_DESIMP(T3D_FILES(T3DHYD)%FMT,VARSOR,
+     &                   NPOIN2,T3D_FILES(T3DHYD)%LU,'STD',AT,LT,
+     &                   LISPRD,GRAPRD,
+     &                   SORG2D,SORIMP,MAXVAR,TEXTE,GRADEB,LISDEB)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP POUR 2D'
+      ENDIF
 !
 !-----------------------------------------------------------------------
 ! INITIALISES MASS BALANCE AND CUMULATIVE FLUXES
 !
       IF(BILMAS) THEN
 !
-         CALL MITTIT(10,AT,LT)
+        CALL MITTIT(10,AT,LT)
 !
-         CALL MASS3D(.TRUE.,LT)
+        CALL MASS3D(.TRUE.,LT)
 !
-         CALL OS ( 'X=Y     ', X=MASINI, Y=MASSE)
-         CALL OS ( 'X=0     ', X=FLUCUM         )
-         MASINI_WATER=MASSE_WATER
-         FLUXTOTCUM=0.D0
-!        MAYBE NOT USEFUL
-         CALL OS ( 'X=0     ', X=FLUX           )
+        CALL OS ( 'X=Y     ', X=MASINI, Y=MASSE)
+        CALL OS ( 'X=0     ', X=FLUCUM         )
+        MASINI_WATER=MASSE_WATER
+        FLUXTOTCUM=0.D0
+!       MAYBE NOT USEFUL
+        CALL OS ( 'X=0     ', X=FLUX           )
 !
-         IF(SEDI) THEN
-           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MASSED'
-           CALL MASSED(MASSE%R(5+NTRAC),EPAI%R,CONC%R,HDEP%R,
-     &                 T2_01%R,NPOIN2,NPFMAX,NCOUCH,NPF%I,
-     &                 TASSE,GIBSON,RHOS,CFDEP,VOLU2D%R)
-           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASSED'
-         ENDIF
+!       INITIALIZATION OF BED PROPERTIES
+!       MASBED0 INITIAL MASS
+!       ESOMT : CUMULATED BED EVOLUTION 
+!       --> Set to Zero but could be read from 2D file
+!       MASDEP : Set to Zero 
+!
+!GA: MASSED HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
+        IF(SEDI) THEN      
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE MASSED'
+          CALL MASSED(MASBED0,EPAI,CONC,HDEP%R,T2_01%R,NPOIN2,NPFMAX,
+     &                NCOUCH,NPF%I,TASSE,GIBSON,RHOS,VOLU2D%R,
+     &                CFDEP, EPAICO%R, EPAINCO%R, MIXTE)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASSED'
+          MASDEP = 0.D0        
+          CALL OS('X=0     ',X=ESOMT)
+!         PRINT INITIAL MASS 
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'MASSE INITIALE DU LIT :',MASBED0
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'INITIAL MASS OF SEDIMENT BED :',MASBED0
+          ENDIF
+        ENDIF
 !
       ENDIF
 !
@@ -924,8 +1085,8 @@
 ! RETURNS WHEN THE NUMBER OF REQUIRED TIMESTEPS IS 0
 !
       IF(NIT.EQ.0) THEN
-        IF (LNG == 1) WRITE(LU,11)
-        IF (LNG == 2) WRITE(LU,12)
+        IF(LNG.EQ.1) WRITE(LU,11)
+        IF(LNG.EQ.2) WRITE(LU,12)
         RETURN
       ENDIF
 !
@@ -1092,7 +1253,8 @@
      &               LBID,IBID,LBID,CODE1,PERCOU_SIS,
      &               U,V,AT,VISCVI,DT,CHARR,SUSP,
 !                          1 PRECLUDES THE USE OF THE FOLLOWING ARGUMENTS
-     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,DIRMOY,HM0,TPR5)
+     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,DIRMOY,HM0,TPR5,
+     &               ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE SISYPHE'
         CALL CONFIG_CODE(1)
 !
@@ -1120,7 +1282,7 @@
 !       CALL WAC(0,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,DT,NIT,
 !                PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(0,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,DT,NIT,
-     *           PERCOU_WAC,DIRMOY,HM0,TPR5)
+     &           PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1131,9 +1293,28 @@
 !     INITIALISES THE SEDIMENT SETTLING VELOCITY
 !     NEGLECTS TURBULENCE HERE
 !     WCHU COMPUTED HERE IS USED IN BORD3D FOR ROUSE PROFILES
+!     CV:Floculation and  hindered settling
+!        Soulsby flocculation and hindered settling is now coded in VITCHU
+!        along with all the previous telemac methods
+!        NOTE: moved settling calculation to after CLSEDI since 
+!        soulsby floc requires bed shear stress
 !
-      IF(SEDI) CALL VITCHU(WCHU,WCHU0)
-!
+      IF(SEDI) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VITCHU'
+        CALL VITCHU(WCHU,WCHU0,TURBWC,U,V,W,H,RUGOF,LISRUF,
+     &              TURBA,TURBB,T3_01,T3_02,T3_03,SVIDE,MESH3D,
+     &              IELM3,NPOIN2,NPOIN3,NPLAN,NTRAC,MSK,MASKEL,
+!###>TBE: REPLACED HMIN WITH HSED
+     &              UETCAR,TA,HN,HSED,FLOC, FLOC_TYPE,
+!###<TBE
+     &              HINDER,HIND_TYPE,CGEL,CINI)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VITCHU'
+!        
+        IF(MIXTE) THEN
+          CALL OS( 'X=C     ' , X=WCS , C=WCS0 )   
+        ENDIF
+      ENDIF
+! 
 !=======================================================================
 ! THE TIME LOOP BEGINS HERE
 !=======================================================================
@@ -1147,6 +1328,17 @@
       IF (MOD(LT,LISPRD) == 0) INFOGR = .TRUE.
       INFOGR = LISTIN .AND. INFOGR
       IF (INFOGR) CALL MITTIT(1,AT,LT)
+!
+!=======================================================================
+!
+!     CORRECTION JMH 20/09/2013
+!            
+!     IPBOT HAS BEEN MODIFIED FOR CVDF3D IN THE PREVIOUS TIME STEP, 
+!     IT IS RESTORED HERE WITH ZPROP
+!     NOTE: DIFFERENT IPBOT_Z AND IPBOT_ZPROP WOULD BE CLEARER....
+      IF(LT.GT.1) THEN
+        CALL PLANE_BOTTOM(IPBOT%I,ZPROP%R,NPOIN2,NPLAN,SIGMAG,OPTBAN)
+      ENDIF             
 !
 !=======================================================================
 ! SOURCES : COMPUTES INPUTS WHEN VARYING IN TIME
@@ -1177,26 +1369,23 @@
         CALL CPSTVC(U2D,U)
         CALL CPSTVC(V2D,V)
 !
-!       HDEP MUST INCLUDE BEDLOAD AND SUSPENSION
-        IF(SEDI) CALL OS('X=X-Y   ',X=HDEP,Y=ZF)
-!
 !       NOW RUNS ONE TURN OF SISYPHE'S TIME LOOP AND RETURNS
         CALL CONFIG_CODE(2)
         IBID=1
         LBID=.FALSE.
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SISYPHE'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SISYPHE'     
         CALL SISYPHE(1,LT,GRAPRD,LISPRD,NIT,U2D,V2D,H,HN,ZF,UETCAR,
      &               CF,RUGOF,LBID,IBID,LBID,CODE1,PERCOU_SIS,
      &               U,V,AT,VISCVI,DT*PERCOU_SIS,CHARR,SUSP,
 !                          1 PRECLUDES THE USE OF THE 4 FOLLOWING ARGUMENTS
      &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,
 !                    VARIABLES TRANSMITTED FROM TOMAWAC
-     &               DIRMOY,HM0,TPR5)
+     &               DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SISYPHE'
         CALL CONFIG_CODE(1)
 !
-!       HDEP MUST INCLUDE BEDLOAD AND SUSPENSION
-        IF(SEDI) CALL OS('X=X+Y   ',X=HDEP,Y=ZF)
+!       HDEP MUST BE UPDATED BECAUSE SISYPHE CHANGED ZF
+        IF(SEDI) CALL OS('X=Y-Z   ',X=HDEP,Y=ZF,Z=ZR)     
 !
 !       RETRIEVES ORIGINAL U AND V STRUCTURE
         CALL CPSTVC(UN,U)
@@ -1211,14 +1400,14 @@
 !     COUPLING WITH TOMAWAC
 !
       IF(INCLUS(COUPLING,'TOMAWAC').AND.
-     *   PERCOU_WAC*((LT-1)/PERCOU_WAC).EQ.LT-1) THEN
+     &   PERCOU_WAC*((LT-1)/PERCOU_WAC).EQ.LT-1) THEN
 !
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TOMAWAC'
 !       CALL WAC(1,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,
 !    *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
         CALL WAC(1,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,
-     *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
+     &           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !
@@ -1273,7 +1462,8 @@
 ! CHECKS AND HARMONISES THE BOUNDARY CONDITION TYPES
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LICHEK'
-      CALL LICHEK(LIMPRO%I,NPTFR2)
+      CALL LICHEK(LIMPRO%I,NPTFR2,
+     &             MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LICHEK'
 !
 ! BOUNDARY CONDITIONS FOR THE K-EPSILON MODEL
@@ -1293,7 +1483,8 @@
       IF (VENT.OR.ATMOS) CALL METEO
      &   (PATMOS%R, WIND%ADR(1)%P%R, WIND%ADR(2)%P%R, FUAIR, FVAIR,
      &    X2%R, Y2%R, AT, LT, NPOIN2, VENT, ATMOS, H%R, T2_01%R,
-     &    GRAV, RHO0, 0.D0, PRIVE,T3DFO1,T3D_FILES,LISTIN)
+     &    GRAV, RHO0, 0.D0, PRIVE,T3DFO1,T3D_FILES,LISTIN,
+     &   .FALSE., PLUIE, ATMOSEXCH)
 !
 !-----------------------------------------------------------------------
 !
@@ -1303,16 +1494,46 @@
 !
 !       COMPUTES THE SEDIMENT SETTLING VELOCITY
 !
-        IF(.NOT.TURBWC) THEN
-          CALL VITCHU(WCHU,WCHU0)
-        ELSE
-          CALL WCTURB(WCHU,WCHU0,U,V,W,H,RUGOF,LISRUF,T3_01,T3_02,T3_03,
-     &    SVIDE,MESH3D,IELM3,NPOIN2,NPLAN,TURBA,TURBB,MSK,MASKEL,UETCAR)
-        ENDIF
+        CALL VITCHU(WCHU,WCHU0,TURBWC,U,V,W,H,RUGOF,LISRUF,
+     &  TURBA,TURBB,T3_01,T3_02,T3_03,SVIDE,MESH3D,IELM3,NPOIN2,NPOIN3,
+!###>TBE: REPLACED HMIN WITH HSED
+     &  NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN,HSED,FLOC, FLOC_TYPE,
+!###<TBE
+     &  HINDER,HIND_TYPE,CGEL,CINI)
 !
 !       BOUNDARY CONDITIONS FOR THE SEDIMENTOLOGY
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CLSEDI'
+!GA: CLSEDI HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
+        IF(MIXTE) THEN
+
+          DO ITRAC = NTRAC-1,NTRAC
+
+            CALL CLSEDI
+     &       (ATABOF%ADR(ITRAC)%P%R,BTABOF%ADR(ITRAC)%P%R,
+     &        ATABOS%ADR(ITRAC)%P%R,BTABOS%ADR(ITRAC)%P%R,
+     &        TA%ADR(ITRAC)%P%R,WCHU%R,
+     &        GRADZF%ADR(1)%P%R,GRADZF%ADR(2)%P%R,
+     &        GRADZS%ADR(1)%P%R,GRADZS%ADR(2)%P%R,
+     &        X, Y, Z, H, DELTAR%R, T3_01, T3_02%R, T3_03%R,
+     &        EPAI, CFDEP,CONC, HDEP%R, FLUER%R,
+     &        FLUDPT%R, LITABF%ADR(ITRAC)%P%I, LITABS%ADR(ITRAC)%P%I,
+     &        KLOG, NPOIN3, NPOIN2, NPLAN, NCOUCH,
+     &        ITURBV, DT, RHO0, RHOS,
+     &        TOCD,MPART,TOCE,UETCAR%R,
+     &        GRAV,SEDCO,DMOY,CREF,ZREF,CF,AC,KSPRATIO,ICR,ICQ,
+     &        RUGOF,SETDEP,HSED,
+     &        WCS%R, EPAICO%R, EPAINCO%R, MIXTE, SEDNCO,
+     &        FLUDPTC%R, FLUDPTNC%R, FLUERC%R, FLUERNC%R,
+     &        NTRAC, ITRAC)
+!       ATABOF AND BTABOF ARE NO LONGER 0 FOLLOWING CLSEDI
+        ATABOF%ADR(ITRAC)%P%TYPR='Q'
+        BTABOF%ADR(ITRAC)%P%TYPR='Q'
+
+          ENDDO 
+
+        ELSEIF (SEDCO.OR.SEDNCO) THEN   
+
         CALL CLSEDI
      &   (ATABOF%ADR(NTRAC)%P%R,BTABOF%ADR(NTRAC)%P%R,
      &    ATABOS%ADR(NTRAC)%P%R,BTABOS%ADR(NTRAC)%P%R,
@@ -1320,19 +1541,37 @@
      &    GRADZF%ADR(1)%P%R,GRADZF%ADR(2)%P%R,
      &    GRADZS%ADR(1)%P%R,GRADZS%ADR(2)%P%R,
      &    X, Y, Z, H, DELTAR%R, T3_01, T3_02%R, T3_03%R,
-     &    IVIDE%R, EPAI%R, CONC%R, HDEP%R, FLUER%R,
-     &    PDEPO%R, LITABF%ADR(NTRAC)%P%I, LITABS%ADR(NTRAC)%P%I,
-     &    KLOG, NPOIN3, NPOIN2, NPLAN, NPFMAX, NCOUCH,
-     &    NPF%I, ITURBV, DT, RHO0, RHOS,
-     &    CFDEP,TOCD,MPART,TOCE,TASSE,GIBSON, PRIVE,UETCAR%R,
-     &    GRAV,SEDCO,DMOY,CREF,ZREF,CF,AC,KSPRATIO,ICR,ICQ,RUGOF)
+     &    EPAI, CFDEP,CONC, HDEP%R, FLUER%R,
+     &    FLUDPT%R, LITABF%ADR(NTRAC)%P%I, LITABS%ADR(NTRAC)%P%I,
+     &    KLOG, NPOIN3, NPOIN2, NPLAN, NCOUCH,
+     &    ITURBV, DT, RHO0, RHOS,
+     &    TOCD,MPART,TOCE,UETCAR%R,
+     &    GRAV,SEDCO,DMOY,CREF,ZREF,CF,AC,KSPRATIO,ICR,ICQ,
+     &    RUGOF,SETDEP,HSED,
+     &    WCS%R, EPAICO%R, EPAINCO%R, MIXTE, SEDNCO,
+     &    FLUDPTC%R, FLUDPTNC%R, FLUERC%R, FLUERNC%R,
+     &    NTRAC, ITRAC)
 !
-!         ATABOF AND BTABOF ARE NO LONGER 0 FOLLOWING CLSEDI
-          ATABOF%ADR(NTRAC)%P%TYPR='Q'
-          BTABOF%ADR(NTRAC)%P%TYPR='Q'
-!         ATABOS%ADR(NTRAC)%P%TYPR='Q'
-!         BTABOS%ADR(NTRAC)%P%TYPR='Q'
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CLSEDI'
+!       ATABOF AND BTABOF ARE NO LONGER 0 FOLLOWING CLSEDI
+        ATABOF%ADR(NTRAC)%P%TYPR='Q'
+        BTABOF%ADR(NTRAC)%P%TYPR='Q'
+!
+
+        ELSE
+!
+            WRITE(LU,*) ' '
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'SEDI3D : ERREUR DE MOT CLE SEDIMENT'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'SEDI3D : ERROR ON SEDIMENT KEY WORD'
+          ENDIF
+           CALL PLANTE(1)
+           STOP
+!
+        ENDIF
+
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CLSEDI'
       ENDIF
 !
 !     PREPARING BOUNDARY CONDITIONS FOR THOMPSON METHOD
@@ -1397,31 +1636,32 @@
 ! AT THE BOTTOM AND LATERAL BOUNDARIES IF K-EPSILON IS REQUIRED
 !
       IF(ITURBV.EQ.3) THEN
-         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE KEPCL3'
-         CALL KEPCL3(KBORF%R,EBORF%R,LIKBOF%I,LIEBOF%I,LIUBOF%I,
-     &               KBORL%R,EBORL%R,LIKBOL%I,LIEBOL%I,LIUBOL%I,
-     &               RUGOL%R,KBORS%R,EBORS%R,
-     &               LIKBOS%I,LIEBOS%I,LIUBOS%I,
-     &               MESH2D%DISBOR%R,AK%R,U%R,V%R,H%R,ZPROP%R,
-     &               NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
-     &               KARMAN,CMU,LISRUF,LISRUL,
-     &               VIRT,KMIN,KMAX,EMIN,EMAX,
-     &               KENT,KENTU,KSORT,KADH,KLOG,UETCAR%R,UETCAL%R)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE KEPCL3'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE KEPCL3'
+        CALL KEPCL3(KBORF%R,EBORF%R,LIKBOF%I,LIEBOF%I,LIUBOF%I,
+     &              KBORL%R,EBORL%R,LIKBOL%I,LIEBOL%I,LIUBOL%I,
+     &              RUGOL%R,KBORS%R,EBORS%R,
+     &              LIKBOS%I,LIEBOS%I,LIUBOS%I,
+     &              MESH2D%DISBOR%R,AK%R,U%R,V%R,H%R,ZPROP%R,
+     &              NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
+     &              KARMAN,CMU,LISRUF,LISRUL,
+     &              VIRT,KMIN,KMAX,EMIN,EMAX,
+     &              KENT,KENTU,KSORT,KADH,KLOG,
+     &              UETCAR%R,UETCAL%R, FICT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE KEPCL3'
 !
       ELSEIF(ITURBV.EQ.7) THEN
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE KOMCL3'
-         CALL KOMCL3(KBORF%R,EBORF%R,LIKBOF%I,LIEBOF%I,LIUBOF%I,
-     &               KBORL%R,EBORL%R,LIKBOL%I,LIEBOL%I,LIUBOL%I,
-     &               RUGOL%R,KBORS%R,EBORS%R,LIKBOS%I,LIEBOS%I,
-     &               LIUBOS%I,MESH2D%DISBOR%R,AK%R,EP%R,
-     &               U%R,V%R,W%R,H%R,ZPROP%R,
-     &               NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
-     &               KARMAN,ALPHA,BETA,BETAS,OMSTAR,SCHMIT,LISRUF,
-     &               LISRUL,VIRT,GRAV,KMIN,KMAX,EMIN,EMAX,
-     &               KENTU,KENT,KSORT,KADH,KLOG,UETCAR%R,UETCAL%R)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE KOMCL3'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE KOMCL3'
+        CALL KOMCL3(KBORF%R,EBORF%R,LIKBOF%I,LIEBOF%I,LIUBOF%I,
+     &              KBORL%R,EBORL%R,LIKBOL%I,LIEBOL%I,LIUBOL%I,
+     &              RUGOL%R,KBORS%R,EBORS%R,LIKBOS%I,LIEBOS%I,
+     &              LIUBOS%I,MESH2D%DISBOR%R,AK%R,EP%R,
+     &              U%R,V%R,W%R,H%R,ZPROP%R,
+     &              NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
+     &              KARMAN,ALPHA,BETA,BETAS,OMSTAR,SCHMIT,LISRUF,
+     &              LISRUL,VIRT,GRAV,KMIN,KMAX,EMIN,EMAX,
+     &              KENTU,KENT,KSORT,KADH,KLOG,UETCAR%R,UETCAL%R)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE KOMCL3'
 !
       ENDIF
 !
@@ -1652,18 +1892,19 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETADI,YAWCHU,WCHU,
      &  AGGLOD,NSCE,SOURCES,U_SCE%R,NUMLIQ%I,DIRFLU,NFRLIQ,
      &  VOLUT,ZT,ZPROP,CALCRAIN(1),PLUIE,PARAPLUIE,0.D0,
-     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
+     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV,FLUDPT,FLUDP, FLUER,
+     &  VOLU2D, V2DPAR, SETDEP)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR U'
 !
-       SIGMAV = 1.D0
-       VMIN   = 0.D0
-       VMAX   = 1.D0
-       CLVMIN = .FALSE.
-       CLVMAX = .FALSE.
-       YAWCHU = .FALSE.
-!      YASEM3D = DONE IN TRISOU
-!      MDIFF ALREADY COMPUTED FOR U
-       NEWDIF=.FALSE.
+      SIGMAV = 1.D0
+      VMIN   = 0.D0
+      VMAX   = 1.D0
+      CLVMIN = .FALSE.
+      CLVMAX = .FALSE.
+      YAWCHU = .FALSE.
+!     YASEM3D = DONE IN TRISOU
+!     MDIFF ALREADY COMPUTED FOR U
+      NEWDIF=.FALSE.
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CVDF3D POUR V'
 !     USE OF AUBORL,AUBORF,AUBORS IS NOT A MISTAKE
@@ -1683,22 +1924,23 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETADI,YAWCHU,WCHU,
      &  AGGLOD,NSCE,SOURCES,V_SCE%R,NUMLIQ%I,DIRFLU,NFRLIQ,
      &  VOLUT,ZT,ZPROP,CALCRAIN(2),PLUIE,PARAPLUIE,0.D0,
-     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
+     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV,FLUDPT,FLUDP, FLUER,
+     &  VOLU2D, V2DPAR, SETDEP)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR V'
 !
       IF(NONHYD) THEN
 !
-       SIGMAW = 1.D0
-       WMIN   = 0.D0
-       WMAX   = 1.D0
-       CLWMIN = .FALSE.
-       CLWMAX = .FALSE.
-       YASEM3D= .FALSE.
-       YAWCHU = .FALSE.
-       NEWDIF=.TRUE.
-!      TETADI MAY BE EQUAL TO 2 FOR U AND V, WHEN THE WAVE EQUATION
-!      IS USED - NOT DONE ON W SO FAR
-       TETADIVER = MIN(TETADI,1.D0)
+        SIGMAW = 1.D0
+        WMIN   = 0.D0
+        WMAX   = 1.D0
+        CLWMIN = .FALSE.
+        CLWMAX = .FALSE.
+        YASEM3D= .FALSE.
+        YAWCHU = .FALSE.
+        NEWDIF=.TRUE.
+!       TETADI MAY BE EQUAL TO 2 FOR U AND V, WHEN THE WAVE EQUATION
+!       IS USED - NOT DONE ON W SO FAR
+        TETADIVER = MIN(TETADI,1.D0)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CVDF3D POUR W'
 !       USE OF AUBORL,AUBORF,AUBORS IS NOT A MISTAKE
@@ -1718,8 +1960,11 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,
      &  TETADIVER,YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,W_SCE%R,NUMLIQ%I,
      &  DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(3),PLUIE,
-     &  PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
+     &  PARAPLUIE,0.D0,
+     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV,FLUDPT,FLUDP, FLUER,
+     &  VOLU2D, V2DPAR, SETDEP)
 !
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR W'
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -2036,7 +2281,9 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
      &  YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,AK_SCE%R,
      &  NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(4),
-     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
+     &  PLUIE,PARAPLUIE,0.D0,
+     &  FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV,FLUDPT,FLUDP, FLUER,
+     &  VOLU2D, V2DPAR, SETDEP)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR AK'
 !
@@ -2067,7 +2314,9 @@
      &  TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
      &  YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,EP_SCE%R,
      &  NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(5),
-     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,MAXADV)
+     &  PLUIE,PARAPLUIE,0.D0,FLODEL,FLOPAR,SIGMAG,IPBOT%I,
+     &  MAXADV,FLUDPT,FLUDP, FLUER, VOLU2D, V2DPAR, SETDEP)
+!
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CVDF3D POUR EP'
 !
@@ -2088,14 +2337,14 @@
 !
       IF(ITURBV.EQ.2) THEN
 !
-         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCLM'
-         CALL VISCLM(VISCVI,VISCTA,RI,U,V,DELTAR,X3,Y3,Z3,H,
-     &               T3_01, T3_02, T3_03, T3_04, T3_05, T3_06, T3_07,
-     &               SVIDE, MESH3D, IELM3, GRAV, NPLAN,
-     &               NPOIN3, NPOIN2, NTRAC, MSK, MASKEL,
-     &               TA,MIXING,DAMPING,IND_T,DNUVIV,DNUTAV,KARMAN,
-     &               PRANDTL,UETCAR,KFROT,RUGOF,ZF,LINLOG,IPBOT%I)
-         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCLM'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCLM'
+        CALL VISCLM(VISCVI,VISCTA,RI,U,V,DELTAR,X3,Y3,Z3,H,
+     &              T3_01, T3_02, T3_03, T3_04, T3_05, T3_06, T3_07,
+     &              SVIDE, MESH3D, IELM3, GRAV, NPLAN,
+     &              NPOIN3, NPOIN2, NTRAC, MSK, MASKEL,
+     &              TA,MIXING,DAMPING,IND_T,DNUVIV,DNUTAV,KARMAN,
+     &              PRANDTL,UETCAR,KFROT,RUGOF,ZF,LINLOG,IPBOT%I)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCLM'
 !
       ENDIF
 !
@@ -2142,13 +2391,23 @@
 !
       IF(SPILL_MODEL) THEN
 !
-        CALL OIL_SPILL_3D
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE OIL_SPILL_3D'
+          CALL OIL_SPILL_3D(LT,IELM2H,MESH2D,NFLOT_MAX,T3D_FILES,
+     &                     MAXLU_T3D,NPOIN2,T3DMIG,UCONV,VCONV,WCONV,
+     &                     NFLOT,NPLAN,MESH3D,AT,DT,GRAV,CF,X,Y,Z,H,HN,
+     &                     IELM3,NPOIN3,NELEM2,XFLOT,YFLOT,ZFLOT,SHPFLO,
+     &                     SHZFLO,TAGFLO,ELTFLO,ETAFLO,FLOPRD,T3DFLO,
+     &                     IT1,IT2,T3_01,T3_02,T3_03,MTRA1,MTRA2,VISCVI,
+     &                     WIND,UNSV3D,NTRAC,TRN,TRAV3,ATABOS,T2_17,
+     &                     T2_18,VENT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE OIL_SPILL_3D'
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 ! ADVECTION-DIFFUSION OF TRACERS
 !
+!GA: POINTERS ARE USED TO ALLOW TWO SEDIMENT CLASSES (MULTI1,2,3,4)
       IF(NTRAC.GT.0) THEN
 !
         IF (INFOGR) CALL MITTIT(5,AT,LT)
@@ -2164,6 +2423,11 @@
 !
         DO ITRAC = 1,NTRAC
 !
+            MULTI1 => FLUDPT
+            MULTI2 => FLUDP
+            MULTI3 => FLUER
+            MULTI4 => WCHU
+!
           IF(SEDI.AND.ITRAC.EQ.NTRAC) THEN
             YAWCHU=.TRUE.
 !           SOLVER STRUCTURE
@@ -2174,30 +2438,44 @@
             SLVD=SLVDTA(ITRAC)
           ENDIF
 !
+          IF(SEDI.AND.MIXTE.AND.ITRAC.EQ.(NTRAC-1)) THEN
+            YAWCHU=.TRUE.
+            SLVD=SLVDSE
+            MULTI1 => FLUDPTNC
+            MULTI2 => FLUDPNC
+            MULTI3 => FLUERNC
+            MULTI4 => WCS
+          ELSEIF(SEDI.AND.MIXTE.AND.ITRAC.EQ.NTRAC) THEN
+            MULTI1 => FLUDPTC
+            MULTI2 => FLUDPC
+            MULTI3 => FLUERC
+          ENDIF
+!
+!
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*) 'APPEL DE CVDF3D POUR TRACEUR ',ITRAC
           ENDIF
 !
           CALL CVDF3D
      &   (TA%ADR(ITRAC)%P,TAC%ADR(ITRAC)%P,TRN%ADR(ITRAC)%P,
-     &   VISCTA%ADR(ITRAC)%P,SIGMTA,
-     &   S0TA%ADR(ITRAC)%P,.TRUE.,S1TA%ADR(ITRAC)%P,.TRUE.,
-     &   TABORL%ADR(ITRAC)%P,TABORF%ADR(ITRAC)%P,TABORS%ADR(ITRAC)%P,
-     &   ATABOL%ADR(ITRAC)%P,ATABOF%ADR(ITRAC)%P,ATABOS%ADR(ITRAC)%P,
-     &   BTABOL%ADR(ITRAC)%P,BTABOF%ADR(ITRAC)%P,BTABOS%ADR(ITRAC)%P,
-     &   LITABL%ADR(ITRAC)%P,LITABF%ADR(ITRAC)%P,LITABS%ADR(ITRAC)%P,
-     &   FLUX%R(5+ITRAC),FLUEXT,FLUEXTPAR,
-     &   TAMIN,CTAMIN,TAMAX,CTAMAX,SCHCTA(ITRAC),
-     &   SCHDTA,SLVD,TRBATA,INFOGR,NEWDIF,CALCFLU(5+ITRAC),
-     &   T2_01,T2_02,T2_03,T3_01,T3_02,T3_03,T3_04,MESH3D,IKLE3,MASKEL,
-     &   MTRA1,W1,NPTFR3,MMURD,MURD_TF,VOLU,VOLUPAR,VOLUN,VOLUNPAR,
-     &   NBOR3,NPOIN3,NPOIN2,DT,MSK,NELEM2,NELEM3,NPLAN,LV,IELM3,MSUPG,
-     &   IELM2H,IELM2V,MDIFF,MTRA2,INCHYD,MASKBR,MASKPT,SEM3D,YASEM3D,
-     &   SVIDE,IT1,IT2,TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
-     &   YAWCHU,WCHU,AGGLOD,NSCE,SOURCES,TA_SCE%ADR(ITRAC)%P%R,
-     &   NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(5+ITRAC),
-     &   PLUIE,PARAPLUIE,TRAIN(ITRAC),FLODEL,FLOPAR,SIGMAG,IPBOT%I,
-     &   MAXADV)     
+     &    VISCTA%ADR(ITRAC)%P,SIGMTA,
+     &    S0TA%ADR(ITRAC)%P,.TRUE.,S1TA%ADR(ITRAC)%P,.TRUE.,
+     &    TABORL%ADR(ITRAC)%P,TABORF%ADR(ITRAC)%P,TABORS%ADR(ITRAC)%P,
+     &    ATABOL%ADR(ITRAC)%P,ATABOF%ADR(ITRAC)%P,ATABOS%ADR(ITRAC)%P,
+     &    BTABOL%ADR(ITRAC)%P,BTABOF%ADR(ITRAC)%P,BTABOS%ADR(ITRAC)%P,
+     &    LITABL%ADR(ITRAC)%P,LITABF%ADR(ITRAC)%P,LITABS%ADR(ITRAC)%P,
+     &    FLUX%R(5+ITRAC),FLUEXT,FLUEXTPAR,
+     &    TAMIN,CTAMIN,TAMAX,CTAMAX,SCHCTA(ITRAC),
+     &    SCHDTA,SLVD,TRBATA,INFOGR,NEWDIF,CALCFLU(5+ITRAC),
+     &    T2_01,T2_02,T2_03,T3_01,T3_02,T3_03,T3_04,MESH3D,IKLE3,MASKEL,
+     &    MTRA1,W1,NPTFR3,MMURD,MURD_TF,VOLU,VOLUPAR,VOLUN,VOLUNPAR,
+     &    NBOR3,NPOIN3,NPOIN2,DT,MSK,NELEM2,NELEM3,NPLAN,LV,IELM3,MSUPG,
+     &    IELM2H,IELM2V,MDIFF,MTRA2,INCHYD,MASKBR,MASKPT,SEM3D,YASEM3D,
+     &    SVIDE,IT1,IT2,TRAV3,MESH2D,MATR2H,H,OPTBAN,OPTDIF,TETATRA,
+     &    YAWCHU,MULTI4,AGGLOD,NSCE,SOURCES,TA_SCE%ADR(ITRAC)%P%R,
+     &    NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(5+ITRAC),
+     &    PLUIE,PARAPLUIE,TRAIN(ITRAC),FLODEL,FLOPAR,SIGMAG,IPBOT%I,
+     &    MAXADV,MULTI1,MULTI2,MULTI3,VOLU2D,V2DPAR,SETDEP)
 !
 !         NEWDIF=.FALSE. (POSSIBLE IF SIGMTA UNCHANGED)
 !
@@ -2211,10 +2489,10 @@
 ! COMPUTES DELRA RHO / RHO FOR THE BUOYANCY TERMS
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DRSURR'
-        CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,RHOS,DENLAW,
-     &              SEDI,NTRAC,IND_T,IND_S)
+        CALL DRSURR(DELTAR,TA,BETAC,T0AC,T3_01,RHO0,RHOS,DENLAW,SEDI,
+     &              NTRAC,IND_T,IND_S,MIXTE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DRSURR'
-
+!
       ENDIF
 !
       END DO SUBITER
@@ -2226,15 +2504,50 @@
       IF(SEDI) THEN
 !
 !       FONVAS DOES ZF=ZR+HDEP, THUS HDEP MUST INCLUDE BEDLOAD
-!       EROSION HAS BEEN TAKEN INTO ACCOUNT INTO CLSEDI ABOVE
+!       EROSION, HAS BEEN TAKEN INTO ACCOUNT INTO CLSEDI ABOVE
+!   GA: FONVAS HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
+        IF (MIXTE) THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FONVAS MIXTE'
+          CALL FONVAS
+     &       (IVIDE%R,EPAI,CONC,TREST,TEMP%R,HDEP%R, 
+     &        FLUDP%R,FLUDPT%R,FLUER%R,ZF%R,TA%ADR(NTRAC)%P%R,
+     &        WCHU%R,T3_01%R,T3_02%R,T3_03%R,NPOIN2,NPOIN3,NPFMAX,
+     &        NCOUCH,NPF%I,LT,DT,DTC,GRAV,RHOS,CFMAX,TASSE,ITASS,
+     &        ZF_S%R,ESOMT%R,VOLU2D,MASDEP,SETDEP,ZR%R,
+     &        TA%ADR(NTRAC-1)%P%R,FLUDPTC%R,FLUDPTNC%R,
+     &        FLUERC%R,FLUERNC%R,MIXTE,FLUDPC%R, 
+     &        FLUDPNC%R,PVSCO%R,PVSNCO%R,CFDEP, 
+     &        EPAICO%R,EPAINCO%R)  
+
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FONVAS MIXTE'
 !
-        CALL FONVAS
-     &  (IVIDE%R, EPAI%R, CONC%R, TREST, TEMP%R, HDEP%R, PDEPO%R,
-     &   ZR%R, ZF%R,TA%ADR(NTRAC)%P%R, WCHU%R,
-     &   T3_01%R, T3_02%R, T3_03%R, NPOIN2, NPOIN3, NPFMAX, NCOUCH,
-     &   NPF%I, LT, DT, DTC, GRAV, RHOS, CFMAX, CFDEP, EPAI0,
-     &   TASSE,GIBSON)
+        ELSEIF (SEDCO.OR.SEDNCO) THEN
+
+          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FONVAS '
+          CALL FONVAS
+     &       (IVIDE%R,EPAI,CONC,TREST,TEMP%R,HDEP%R, 
+     &        FLUDP%R,FLUDPT%R,FLUER%R,ZF%R,TA%ADR(NTRAC)%P%R,
+     &        WCHU%R,T3_01%R,T3_02%R,T3_03%R,NPOIN2,NPOIN3,NPFMAX,
+     &        NCOUCH,NPF%I,LT,DT,DTC,GRAV,RHOS,CFMAX,TASSE,ITASS,
+     &        ZF_S%R,ESOMT%R,VOLU2D,MASDEP,SETDEP,ZR%R,
+     &        TA%ADR(NTRAC)%P%R,FLUDPTC%R,FLUDPTNC%R,
+     &        FLUERC%R,FLUERNC%R,MIXTE,FLUDPC%R, 
+     &        FLUDPNC%R,PVSCO%R,PVSNCO%R,CFDEP, 
+     &        EPAICO%R,EPAINCO%R)   
+
+          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FONVAS '
+        ELSE
 !
+            WRITE(LU,*) ' '
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'SEDI3D : ERREUR DE MOT CLE SEDIMENT'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'SEDI3D : ERROR ON SEDIMENT KEY WORD'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
 ! UPDATES GEOMETRY IF THE BOTTOM HAS EVOLVED
@@ -2280,29 +2593,32 @@
 !
       IF(MOD(LT,GRAPRD).EQ.0.AND.LT.GE.GRADEB) THEN
 !
-! 3D OUTPUT
+!       3D OUTPUT
 !
-      CALL BIEF_DESIMP(T3D_FILES(T3DRES)%FMT,VARSO3,
-     &                 HIST,0,NPOIN3,T3D_FILES(T3DRES)%LU,BINRES,AT,LT,
-     &                 LISPRD,GRAPRD,
-     &                 SORG3D,SORIM3,MAXVA3,TEXT3,GRADEB,LISDEB)
+        IF(T3D_FILES(T3DRES)%NAME(1:1).NE.' ') THEN
+          CALL BIEF_DESIMP(T3D_FILES(T3DRES)%FMT,VARSO3,
+     &                     NPOIN3,T3D_FILES(T3DRES)%LU,BINRES,AT,LT,
+     &                     LISPRD,GRAPRD,
+     &                     SORG3D,SORIM3,MAXVA3,TEXT3,GRADEB,LISDEB)
+        ENDIF
 !
-! 3D OUTPUT FOR RESTART
+!       3D OUTPUT FOR RESTART
 !
-      IF(LT.EQ.NIT.AND.RESTART_MODE
-     &            .AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
-        CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,HIST,0,NPOIN3,
-     &                   T3D_FILES(T3DRST)%LU,BINRES,AT,LT,
-     &                   1,NIT,
-     &                   SOREST,SORIS3,MAXVA3,TEXT3,1,NIT)
-      ENDIF
+        IF(LT.EQ.NIT.AND.RESTART_MODE
+     &              .AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
+          CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
+     &                     T3D_FILES(T3DRST)%LU,BINRES,AT,LT,
+     &                     1,NIT,SOREST,SORIS3,MAXVA3,TEXT3,1,NIT)
+        ENDIF
 !
-! 2D OUTPUT
+!       2D OUTPUT
 !
-      CALL BIEF_DESIMP(T3D_FILES(T3DHYD)%FMT,VARSOR,
-     &                 HIST,0,NPOIN2,T3D_FILES(T3DHYD)%LU,BINHYD,AT,LT,
-     &                 LISPRD,GRAPRD,
-     &                 SORG2D,SORIMP,MAXVAR,TEXTE,GRADEB,LISDEB)
+        IF(T3D_FILES(T3DHYD)%NAME(1:1).NE.' ') THEN
+          CALL BIEF_DESIMP(T3D_FILES(T3DHYD)%FMT,VARSOR,
+     &                     NPOIN2,T3D_FILES(T3DHYD)%LU,BINHYD,AT,LT,
+     &                     LISPRD,GRAPRD,
+     &                     SORG2D,SORIMP,MAXVAR,TEXTE,GRADEB,LISDEB)
+        ENDIF
 !
       ENDIF
 !
@@ -2310,8 +2626,8 @@
 !
       IF(SEDI.AND.T3D_FILES(T3DSED)%NAME(1:1).NE.' ') THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DESSED'
-        CALL DESSED(NPF%I,IVIDE%R,EPAI%R,HDEP%R,
-     &              CONC%R,TEMP%R,ZR%R,NPOIN2,NPFMAX,
+        CALL DESSED(NPF%I,IVIDE%R,EPAI,HDEP%R,
+     &              CONC,TEMP%R,ZR%R,NPOIN2,NPFMAX,
      &              NCOUCH,NIT,GRAPRD,LT,DTC,TASSE,GIBSON,
      &              T3D_FILES(T3DSED)%LU,TITCAS,BIRSED,0)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DESSED'
@@ -2332,7 +2648,7 @@
 !
       IF(SEDI) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE IMPSED'
-        CALL IMPSED(IVIDE%R,EPAI%R,CONC%R,TEMP%R,HDEP%R,PDEPO%R,FLUER%R,
+        CALL IMPSED(IVIDE%R,EPAI,CONC,TEMP%R,HDEP%R,PDEPO%R,FLUER%R,
      &              ZR%R,ZF%R,TA%ADR(NTRAC)%P%R,WCHU%R,X,Y,
      &              NPOIN2,NPOIN3,NPFMAX,NCOUCH,NPF%I,LT,RHOS,CFMAX,
      &              CFDEP,EPAI0,TASSE,GIBSON,PRIVE,LISPRD)
@@ -2343,7 +2659,7 @@
 ! DROGUES/FLOATS/BUOYS
 !=======================================================================
 !
-      IF(NFLOT_MAX.GT.0) THEN
+      IF(NFLOT_MAX.GT.0.AND..NOT.SPILL_MODEL) THEN
 !
         IF(SPHERI) THEN
           CALL OS('X=Y/Z   ',UCONV,UCONV,MESH2D%COSLAT)
@@ -2398,13 +2714,29 @@
         CALL MASS3D(INFOGR,LT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE MASS3D'
 !
-        IF(SEDI.AND.INFOGR) THEN
-          IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SED3D'
-          CALL SED3D(MASSE%R(5+NTRAC),WCHU%R,TA%ADR(NTRAC)%P%R,
-     &               EPAI%R,HDEP%R,CONC%R,FLUER%R,PDEPO%R,T2_01%R,
-     &               NELEM2,NPOIN2,NPOIN3,NPFMAX,NCOUCH,
-     &               NPF%I,DT,TASSE,GIBSON,RHOS,CFDEP,VOLU2D%R)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SED3D'
+!
+        IF(SEDI) THEN
+!           
+!         DETERMINE MASSUSP: MASS IN SUSPENSION
+!         MASBED: MASS OF SEDIMENT BED
+!         MASDEP: DEPOSITED MASS
+          MASSUSP = MASSE%R(5+NTRAC)
+!         INITIALISATION
+          IF(LT.EQ.1) MASSUSP0 = MASSUSP
+!
+!GA: SED3D HAS BEEN MODIFIED TO ALLOW TWO SEDIMENT CLASSES
+          IF(INFOGR) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SED3D'
+            CALL SED3D(MASBED,MASBED0, MASDEP, WCHU%R,
+     &                 TA%ADR(NTRAC)%P%R,
+     &                 EPAI,HDEP%R,CONC,FLUER%R,FLUDP%R,T2_01%R,
+     &                 NELEM2,NPOIN2,NPOIN3,NPFMAX,NCOUCH,
+     &                 NPF%I,AT,TASSE,GIBSON,RHOS,VOLU2D%R,
+     &                 CFDEP, EPAICO%R, EPAINCO%R, MIXTE)
+!
+            IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SED3D'
+          ENDIF
+!
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIL3D'
@@ -2428,15 +2760,15 @@
 !
 ! CHECKS VALUES SHARED BETWEEN SUBDOMAINS
 !
-C     CALL CHECK_DIGITS(H ,T2_01,MESH2D)
-C     CALL CHECK_DIGITS(U ,T3_01,MESH3D)
-C     CALL CHECK_DIGITS(V ,T3_01,MESH3D)
-C     CALL CHECK_DIGITS(W ,T3_01,MESH3D)
-C     IF(NTRAC.GT.0) THEN
-C       DO ITRAC=1,NTRAC
-C         CALL CHECK_DIGITS(TA%ADR(ITRAC)%P,T3_01,MESH3D)
-C       ENDDO
-C     ENDIF
+!     CALL CHECK_DIGITS(H ,T2_01,MESH2D)
+!     CALL CHECK_DIGITS(U ,T3_01,MESH3D)
+!     CALL CHECK_DIGITS(V ,T3_01,MESH3D)
+!     CALL CHECK_DIGITS(W ,T3_01,MESH3D)
+!     IF(NTRAC.GT.0) THEN
+!       DO ITRAC=1,NTRAC
+!         CALL CHECK_DIGITS(TA%ADR(ITRAC)%P,T3_01,MESH3D)
+!       ENDDO
+!     ENDIF
 !
 !
 !
@@ -2452,3 +2784,4 @@ C     ENDIF
 !
       RETURN
       END
+

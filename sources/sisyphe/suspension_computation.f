@@ -6,7 +6,7 @@
      & ELAY, AVA, AFBOR, BFBOR, LIMDIF, CLT, MASKEL, MASKTR,
      & MASKPT, IFAMAS, NPOIN, IELM, NPTFR, ITRA, LT, NIT, RESOL,
      & OPTBAN, KENT,KDDL,KDIR,KSORT,KLOG,KINC,KNEU,
-     & OPTSUP, OPDTRA, DEBUG,CSF_SABLE,
+     & OPTADV, OPDTRA, DEBUG,CSF_SABLE,
      & TETA_SUSP, DT, MASED0, ZERO, XWC, KARMAN, XMVE, XMVS, VCE,GRAV,
      & HMIN, VITCD, VITCE,PARTHENIADES, ENTETS,
      & BILMA,MSK,CHARR,IMP_INFLOW_C,MESH,ZF,CS,
@@ -23,7 +23,7 @@
      & MAXADV)
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   18/06/2012
+! SISYPHE   V7P1
 !***********************************************************************
 !
 !brief    MAIN SUBROUTINE FOR THE COMPUTATION OF THE
@@ -137,6 +137,25 @@
 !+        V6P3
 !+   YAFLULIM was not initialised in one case. 
 !
+!history  J.-M. HERVOUET (LNHE)
+!+        18/11/2013
+!+        V6P3
+!+   Pointers GLOSEG1 and GLOSEG2 added to avoid an unwanted copy of
+!+   arrays in call to suspension_conv (after message by Intel compiler) 
+!
+!history  J.-M. HERVOUET (LNHE)
+!+        28/04/2014
+!+        V7P0
+!+   Call to diffin modified. 
+!+   OPTSUP replaced by OPTADV in the call to cvdftr.
+!+   (see keyword SCHME OPTION FOR ADVECTION)
+!
+!history  J.-M. HERVOUET (LNHE)
+!+        28/05/2015
+!+        V7P1
+!+   Call to cvdftr modified, 3 extra arguments
+!+   (for implicit distributive schemes)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -155,7 +174,7 @@
 !| CORR_CONV      |-->| CORRECTION ON CONVECTION VELOCITY
 !| CS             |<->| CONCENTRATION AT TIME N
 !| CSF_SABLE      |-->| VOLUME CONCENTRATION OF THE SAND BED
-!!| CSRATIO        |<->| EQUILIBRIUM CONCENTRATION FOR SOULSBY-VAN RIJN EQ.
+!| CSRATIO        |<->| EQUILIBRIUM CONCENTRATION FOR SOULSBY-VAN RIJN EQ.
 !| CST            |<->| CONCENTRATION AT TIME T(N+1)
 !| CSTAEQ         |<->| EQUILIBRIUM CONCENTRATION
 !| CTILD          |<->| CONCENTRATION AFTER ADVECTION
@@ -240,7 +259,7 @@
 !| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
 !| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !| OPTDIF         |-->| OPTION FOR THE DISPERSION 
-!| OPTSUP         |-->| SUPG OPTION
+!| OPTADV         |-->| SCHEME OPTION FOR ADVECTION
 !| PARTHENIADES   |-->| CONSTANT OF THE KRONE AND PARTHENIADES EROSION LAW (M/S)
 !| PASS           |<->| IN FACT PASS_SUSP IN SISYPHE.F, ARRIVES AS .TRUE.
 !|                |   | AT FIRST CALL AND IS CHANGED INTO .FALSE. BELOW
@@ -311,7 +330,7 @@
       USE INTERFACE_SISYPHE,
      &    EX_SUSPENSION_COMPUTATION => SUSPENSION_COMPUTATION
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY : FLULIM
+      USE DECLARATIONS_SISYPHE, ONLY : FLULIM,TB2,NCO_DIST,NSP_DIST
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -330,7 +349,7 @@
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: MASKTR,LIMDIF,CLT
       INTEGER,          INTENT(IN)    :: NPOIN,IELM,NPTFR,ITRA,LT
       INTEGER,          INTENT(IN)    :: NIT,RESOL,OPTBAN,KENT,KDDL
-      INTEGER,          INTENT(IN)    :: KDIR,OPTSUP,OPDTRA,SOLSYS
+      INTEGER,          INTENT(IN)    :: KDIR,OPTADV,OPDTRA,SOLSYS
       INTEGER,          INTENT(IN)    :: KSORT,KLOG,KINC,KNEU
       INTEGER,          INTENT(IN)    :: NFRLIQ,NSICLA,NOMBLAY
       INTEGER,          INTENT(IN)    :: DEBUG,DIRFLU,MAXADV
@@ -381,10 +400,13 @@
       LOGICAL          :: YASMI2,YAFLULIM
       TYPE (BIEF_OBJ),  POINTER :: HOLD
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVE_UCONV,SAVE_VCONV
-! Ajout CV
       DOUBLE PRECISION :: MSTOT
       DOUBLE PRECISION :: CONC_SABLE(NPOIN, NOMBLAY)
-      INTEGER 	       ::J
+      INTEGER          :: J
+!
+      INTEGER, POINTER, DIMENSION(:) :: GLOSEG1,GLOSEG2
+!
+!-----------------------------------------------------------------------
 !
 !     IN CHARAC IELMT IS INTENT(INOUT)
       IELMT=IELM
@@ -393,6 +415,8 @@
 !    
       SAVE_UCONV=>UCONV%R
       SAVE_VCONV=>VCONV%R
+      GLOSEG1=>MESH%GLOSEG%I(1:MESH%GLOSEG%DIM1)
+      GLOSEG2=>MESH%GLOSEG%I(MESH%GLOSEG%DIM1+1:2*MESH%GLOSEG%DIM1)
 !
 !======================================================================!
 !======================================================================!
@@ -464,10 +488,9 @@
         CALL CPSTVC(U2D,T12)
         CALL SUSPENSION_CONV(TOB,XMVE, KSR,NPOIN,ZREF,U2D,V2D,HN,HMIN,
      &                       UCONV,VCONV,KARMAN,ZERO,XWC,T1,T12,RESOL,
-     &                       MESH%GLOSEG%I(1:MESH%GLOSEG%DIM1),
-     &            MESH%GLOSEG%I(MESH%GLOSEG%DIM1+1:2*MESH%GLOSEG%DIM1),
-     &            MESH%NSEG,FLULIM,YAFLULIM,SOLSYS_SIS,SOLSYS,
-     &            UCONV_TEL,VCONV_TEL)
+     &                       GLOSEG1,GLOSEG2,MESH%NSEG,FLULIM,
+     &                       YAFLULIM,SOLSYS_SIS,SOLSYS,
+     &                       UCONV_TEL,VCONV_TEL)
 !
 !       ADVECTION FORM WHICH ACCEPTS AN ADVECTION FIELD
 !       THAT DOES NOT SATISFY CONTINUITY + LEO-POSTMA CONSTANT
@@ -516,18 +539,18 @@
 !       
       IF(.NOT.MIXTE) THEN
         IF(.NOT.SEDCO) THEN
-         IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_EROSION'
+          IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_EROSION'
           CALL SUSPENSION_EROSION(T4,HN,FDM,FD90,AVA,NPOIN,CHARR,XMVE,
      &                            XMVS,VCE,GRAV,HMIN,XWC,ZERO,
      &                            ZREF,AC,FLUER,CSTAEQ,QS_C,ICQ,U2D,V2D,
      &                            CSRATIO,T14,DEBUG)
-         IF (DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_EROSION'
-!
-!        NOTE JMH : THIS SHOULD BE INCLUDED IN SUSPENSION_EROSION
-!
-         DO I=1,NPOIN
-           FLUER%R(I)=MIN(FLUER%R(I),ELAY%R(I)*AVA(I)/DT*CSF_SABLE)
-         ENDDO
+          IF (DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_EROSION'
+!         
+!         NOTE JMH : THIS SHOULD BE INCLUDED IN SUSPENSION_EROSION
+!         
+          DO I=1,NPOIN
+            FLUER%R(I)=MIN(FLUER%R(I),ELAY%R(I)*AVA(I)/DT*CSF_SABLE)
+          ENDDO
 !
 !       MUD ONLY 
 !
@@ -546,8 +569,8 @@
      &                      PARTHENIADES,ZERO,FLUER,
      &                      TOCE_VASE,NOMBLAY,DT,MS_VASE)
 ! 
-           IF(NOMBLAY.EQ.1) THEN
-             DO I=1,NPOIN
+          IF(NOMBLAY.EQ.1) THEN
+            DO I=1,NPOIN
               FLUER%R(I)=MIN(FLUER%R(I),MS_VASE(I,1)/DT/XMVS)
             ENDDO
           ELSE
@@ -559,13 +582,13 @@
               FLUER%R(I)=MIN(FLUER%R(I),MSTOT/DT/XMVS)
             ENDDO
           ENDIF
-         ENDIF
+        ENDIF
 !
 !       MIXED SEDIMENT
 !       FIRST CLASS= SAND, SECOND CLASS = MUD
 !
-       ELSE
-         IF(.NOT.SEDCO) THEN
+      ELSE
+        IF(.NOT.SEDCO) THEN
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_FLUX_MIXTE'
           CALL SUSPENSION_FLUX_MIXTE(T4,HN,FDM,NPOIN,CHARR,XMVE,XMVS,
      &                               VCE,GRAV,HMIN,XWC,ZERO,
@@ -609,13 +632,14 @@
       IF (DEBUG > 0) WRITE(LU,*) 'DIFFIN'
       CALL DIFFIN(MASKTR,LIMDIF%I,LICBOR%I,CLT%I,U2D%R,V2D%R,
      &            MESH%XNEBOR%R,MESH%YNEBOR%R,
-     &            MESH%NBOR%I,MESH%KP1BOR%I,NPTFR,
-     &            KENT,KSORT,KLOG,KINC,KNEU,KDIR,KDDL,RESOL_MOD,
+     &            MESH%NBOR%I,NPTFR,
+     &            KENT,KSORT,KLOG,KNEU,KDIR,KDDL,RESOL_MOD,
      &            MESH%NELBOR%I,NPOIN,MESH%NELMAX,
 !                              NFRLIQ
      &            MSK,MASKEL%R,0,
 !                  THOMFR FRTYPE
-     &            .FALSE.,BID,    CS,CBOR,MESH,NUMLIQ)
+     &            .FALSE.,BID,    CS,CBOR,MESH,NUMLIQ,
+     &            MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
       IF (DEBUG > 0) WRITE(LU,*) 'END DIFFIN'
 !
 !+++++++++++++++++++++++++++++++++++ELEVATION OF BOTTOM++++++++++++++++++++++++++++++++++++
@@ -668,7 +692,7 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !  8. SOURCE AND SINKS
-!     IMPLICIT SOURCE TERM FOR THE DEPOSITION 	    : T9
+!     IMPLICIT SOURCE TERM FOR THE DEPOSITION       : T9
 !     EXPLICIT SOURCE TERM WITHOUT PUNCTUAL SOURCES : T11
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
@@ -746,7 +770,7 @@
         HOLD=>HN
       ENDIF
 !
-      IF (DEBUG > 0) WRITE(LU,*) 'APPEL DE CVDFTR'
+      IF(DEBUG > 0) WRITE(LU,*) 'APPEL DE CVDFTR'
 !      
       CALL CVDFTR
      & (CST, CTILD, CS, T2,
@@ -759,17 +783,18 @@
      &  W1, TB, T8, T12, T3, T4, T5, T6, T7, T10, TE1, TE2, TE3,
      &  KDIR,KDDL,KENT,DT,ENTETS,TETA_SUSP,
 !                      BILAN
-     &  AGGLOT,ENTETS,.FALSE.,OPTSUP,
+     &  AGGLOT,ENTETS,.FALSE.,OPTADV,
      &  1, LT, NIT, OPDTRA, OPTBAN, MSK, MASKEL, MASKPT, MBOR, S,
 !               OPTSOU
-     &  MASSOU, 1,     SLVTRA,FLBOR_SIS,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
+     &  MASSOU, 1,     SLVTRA,FLBOR_SIS,VOLU2D,V2DPAR,UNSV2D,
+     &  OPTVF,FLBORTRA,
      &  FLULIM,YAFLULIM,DIRFLU,.FALSE.,T8    ,0.D0,
 !                               RAIN  ,PLUIE ,TRAIN
-     &  FLULIM     ,.FALSE.,MAXADV)
+     &  FLULIM     ,.FALSE.,MAXADV,TB2,NCO_DIST,NSP_DIST)
 !       GIVEN_FLUX   FLUX_GIVEN (NOW THE FLUX CAN BE GIVEN, THIS COULD
 !       BE AN OPTIMISATION, AS HERE IT IS RECOMPUTED FOR EVERY CLASS...)
 !
-      IF (DEBUG > 0) WRITE(LU,*) 'END_CVDFTR'
+      IF(DEBUG > 0) WRITE(LU,*) 'END_CVDFTR'
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! 10. BED EVOLUTION DUE TO NET EROSION/DEPOSITUON FLUX
@@ -783,25 +808,25 @@
 !     TASS TO BE PASSED IN ARGUMENT
 !
 !       
-       IF(.NOT.SEDCO) THEN
-         IF(.NOT.MIXTE) THEN
-           CALL OS('X=Y-Z   ', X=ZFCL_S, Y=FLUDP, Z=FLUER)
-           CALL OS('X=CX    ', X=ZFCL_S, C=DT/CSF_SABLE)
-         ELSE 
+      IF(.NOT.SEDCO) THEN
+        IF(.NOT.MIXTE) THEN
+          CALL OS('X=Y-Z   ', X=ZFCL_S, Y=FLUDP, Z=FLUER)
+          CALL OS('X=CX    ', X=ZFCL_S, C=DT/CSF_SABLE)
+        ELSE 
           DO I=1, NPOIN
-             DO J= 1, NOMBLAY
-               CONC_SABLE(I,J)=XMVS
-             ENDDO
-           ENDDO
-           CALL SUSPENSION_EVOL(ZFCL_S,FLUDP,FLUER,DT,
+            DO J= 1, NOMBLAY
+              CONC_SABLE(I,J)=XMVS
+            ENDDO
+          ENDDO
+          CALL SUSPENSION_EVOL(ZFCL_S,FLUDP,FLUER,DT,
      &                NPOIN,XMVS,T3,MS_SABLE,ES_SABLE,
      &                   CONC_SABLE,NOMBLAY)           
         ENDIF                 
-       ELSE
-         CALL SUSPENSION_EVOL(ZFCL_S,FLUDP,FLUER,DT,
-     &       NPOIN,XMVS,T3,MS_VASE,ES_VASE,
-     &       CONC,NOMBLAY)
-       ENDIF
+      ELSE
+        CALL SUSPENSION_EVOL(ZFCL_S,FLUDP,FLUER,DT,
+     &      NPOIN,XMVS,T3,MS_VASE,ES_VASE,
+     &      CONC,NOMBLAY)
+      ENDIF
 !
 !     WRITES OUT THE MIN/MAX VALUES TO THE LISTING
 !
@@ -816,25 +841,37 @@
 !
       IF(BILMA) THEN
         IF(SEDCO) THEN
-         IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BILAN_COH'
-         CALL SUSPENSION_BILAN_COH
-     &        (MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,DT,XMVS,
-     &        MS_VASE,NOMBLAY,NPOIN,
-     &        MASSOU,MASED0,MSK,ENTETS,MASTEN,MASTOU,
-     &        MASINI,T1,T2,T3,MASFIN,MASDEPT,MASDEP,AGGLOT,VOLU2D,
-     &        NUMLIQ,NFRLIQ,NPTFR,FLBORTRA)
-        IF(DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_BILAN'
-        IF(DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_BILAN_COH'
-       ELSE
-        IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BILAN'
-        CALL SUSPENSION_BILAN
-     &        (MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,
-     &         DT,CSF_SABLE,MASSOU,MASED0,MSK,ENTETS,MASTEN,MASTOU,
-     &         MASINI,T2,T3,MASFIN,MASDEPT,MASDEP,AGGLOT,VOLU2D,
-     &         NUMLIQ,NFRLIQ,NPTFR,FLBORTRA)
-        IF(DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_BILAN'
-       ENDIF
-       ENDIF    
+          IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BILAN_COH'
+          CALL SUSPENSION_BILAN_COH
+     &         (MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,DT,XMVS,
+     &         MS_VASE,NOMBLAY,NPOIN,
+     &         MASSOU,MASED0,MSK,ENTETS,MASTEN,MASTOU,
+     &         MASINI,T1,T2,T3,MASFIN,MASDEPT,MASDEP,AGGLOT,VOLU2D,
+     &         NUMLIQ,NFRLIQ,NPTFR,FLBORTRA,SEDCO)     
+          IF(DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_BILAN_COH'
+        ELSE
+!Modifs CVL       
+          IF(MIXTE) THEN
+            IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BILAN_COH'     
+            CALL SUSPENSION_BILAN_COH
+     &           (MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,DT,XMVS,
+     &           MS_SABLE,NOMBLAY,NPOIN,
+     &           MASSOU,MASED0,MSK,ENTETS,MASTEN,MASTOU,
+     &           MASINI,T1,T2,T3,MASFIN,MASDEPT,MASDEP,AGGLOT,VOLU2D,
+     &           NUMLIQ,NFRLIQ,NPTFR,FLBORTRA,SEDCO)
+            IF(DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_BILAN_COH'    
+          ELSE              
+! fin modifs CVL        
+            IF (DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BILAN'
+            CALL SUSPENSION_BILAN
+     &          (MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,
+     &           DT,CSF_SABLE,MASSOU,MASED0,MSK,ENTETS,MASTEN,MASTOU,
+     &           MASINI,T2,T3,MASFIN,MASDEPT,MASDEP,AGGLOT,VOLU2D,
+     &           NUMLIQ,NFRLIQ,NPTFR,FLBORTRA)
+            IF(DEBUG > 0) WRITE(LU,*) 'END_SUSPENSION_BILAN'
+          ENDIF  
+        ENDIF
+      ENDIF    
 !
 !
       CALL OS('X=Y     ', X=CS, Y=CST)

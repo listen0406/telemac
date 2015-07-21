@@ -8,10 +8,10 @@
      & DISBOR,AK,U,V,H,Z,NBOR,NPOIN2,NPLAN,NPTFR,
      & DNUVIH,DNUVIV,KARMAN,CMU,LISRUF,LISRUL,
      & VIRT,KMIN,KMAX,EMIN,EMAX,KENT,KENTU,KSORT,KADH,KLOG,
-     & UETCAR,UETCAL)
+     & UETCAR,UETCAL,FICTIF)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
@@ -38,6 +38,11 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |-->| TURBULENT ENERGY
@@ -88,7 +93,7 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY : IPBOT,AEBORF,BEBORF,SIGMAE
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,RUGOF
 !
       IMPLICIT NONE
 !
@@ -125,6 +130,7 @@
       DOUBLE PRECISION, INTENT(IN) :: VIRT, DNUVIH, DNUVIV, KARMAN
       DOUBLE PRECISION, INTENT(IN) :: CMU
       DOUBLE PRECISION, INTENT(IN) :: KMIN, KMAX, EMIN, EMAX
+      DOUBLE PRECISION, INTENT(IN) :: FICTIF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -134,12 +140,8 @@
 !
       INTEGER IPTFR,IPLAN,IPOIN2,IP,IBOT
 !
-      DOUBLE PRECISION ESURF, HAUT
-      DOUBLE PRECISION SSQCMU, DIST, PROPNU
-      DOUBLE PRECISION DISTFOND
-!                                    VINCENT BOYER'S CHOICE
-      DOUBLE PRECISION, PARAMETER :: FICTIFUET = 2.D0
-      DOUBLE PRECISION, PARAMETER :: FICTIFEPS = 2.D0
+      DOUBLE PRECISION ESURF,HAUT,Z0,SSQCMU,DIST,PROPNU,DISTFOND
+!
       DOUBLE PRECISION, PARAMETER :: NIVTURB = 0.005D0
       DOUBLE PRECISION, PARAMETER :: TESTREICH = 1.D-4
       INTEGER, PARAMETER :: MAXITEREICH = 30
@@ -165,7 +167,7 @@
 !
         IF(IPBOT%I(IPOIN2).EQ.0) THEN
 !         NORMAL CASE
-          DIST =(Z(IPOIN2,2)-Z(IPOIN2,1))/FICTIFUET
+          DIST =(Z(IPOIN2,2)-Z(IPOIN2,1))/FICTIF
           IF(LIEBOF(IPOIN2).EQ.KENT) THEN
             EBORF(IPOIN2)=MAX(UETCAR(IPOIN2)*SQRT(UETCAR(IPOIN2))
      &                                             /(KARMAN*DIST),EMIN)
@@ -186,7 +188,7 @@
             IF(LIKBOF(IPOIN2).EQ.KENT) KBORF(IPOIN2)=KMIN
           ELSE
 !           CASE OF SMASHED PLANES : DIST COMPUTED ON FIRST FREE LAYER
-            DIST =(Z(IPOIN2,IPLAN+1)-Z(IPOIN2,IPLAN))/FICTIFUET
+            DIST =(Z(IPOIN2,IPLAN+1)-Z(IPOIN2,IPLAN))/FICTIF
             IF(LIEBOF(IPOIN2).EQ.KENT) THEN
               EBORF(IPOIN2)=MAX(UETCAR(IPOIN2)*
      &                         SQRT(UETCAR(IPOIN2))/(KARMAN*DIST),EMIN)
@@ -232,121 +234,129 @@
 !
       DO IPTFR=1,NPTFR
 !
-         IPOIN2 = NBOR(IPTFR)
-         DIST   = DISBOR(IPTFR) / FICTIFUET
-         HAUT   = MAX(H(IPOIN2),1.D-7)
+        IPOIN2 = NBOR(IPTFR)
+        DIST   = DISBOR(IPTFR) / FICTIF
+        HAUT   = MAX(H(IPOIN2),1.D-7)
+!   
+        Z0=RUGOF%R(IPOIN2)/30.D0
 !
-         DO IPLAN=1,NPLAN
+        DO IPLAN=1,NPLAN
 !
-            IP=MAX(IPLAN,2)
-            IBOT=MIN(IPBOT%I(IPOIN2)+1,NPLAN-1)
-!           DISTANCE TO BOTTOM (WILL BE 0 WITH TIDAL FLATS)
-            DISTFOND = (Z(IPOIN2,IP)-Z(IPOIN2,IBOT))
+          IP=MAX(IPLAN,2)
+          IBOT=MIN(IPBOT%I(IPOIN2)+1,NPLAN-1)
+!         DISTANCE TO BOTTOM (WILL BE 0 WITH TIDAL FLATS)
+          DISTFOND = (Z(IPOIN2,IP)-Z(IPOIN2,IBOT))
 !
-!           DIRICHLET ON K
-!           ---------------
+!         DIRICHLET ON K
+!         ---------------
 !
-            IF(LIKBOL(IPTFR,IPLAN).EQ.KENT) THEN
-!           ------------------------------------
+          IF(LIKBOL(IPTFR,IPLAN).EQ.KENT) THEN
+!         ------------------------------------
 !
-!              ************************************
-               IF(LIUBOL(IPTFR,IPLAN).EQ.KENT.OR.
-     &            LIUBOL(IPTFR,IPLAN).EQ.KENTU.OR.
-     &            LIUBOL(IPTFR,IPLAN).EQ.KSORT     ) THEN
-!              ************************************
+!           ************************************
+            IF(LIUBOL(IPTFR,IPLAN).EQ.KENT.OR.
+     &         LIUBOL(IPTFR,IPLAN).EQ.KENTU.OR.
+     &         LIUBOL(IPTFR,IPLAN).EQ.KSORT     ) THEN
+!           ************************************
 !
-!            THEORY BY VINCENT BOYER (SEE ALSO KEPINI)
+!          THEORY BY VINCENT BOYER (SEE ALSO KEPINI)
 !
-!            KBORL(IPTFR,IPLAN) = MAX(NIVTURB*U(IPOIN2,IPLAN)**2,KMIN)
+!          KBORL(IPTFR,IPLAN) = MAX(NIVTURB*U(IPOIN2,IPLAN)**2,KMIN)
 !
-!            NO TURBULENCE
+!          NO TURBULENCE
 !
-             KBORL(IPTFR,IPLAN) = KMIN
+!           KBORL(IPTFR,IPLAN) = KMIN
+!           CV  HANS AND BURCHARD CL FOR K
+            KBORL(IPTFR,IPLAN)=UETCAR(IPOIN2)
+     &                        *(1.D0-DISTFOND/HAUT)/SQRT(CMU)
 !
-!              ****************************************
-               ELSEIF(LIUBOL(IPTFR,IPLAN).EQ.KLOG .OR.
-     &                LIUBOL(IPTFR,IPLAN).EQ.KADH) THEN
-!              ****************************************
+!            ****************************************
+            ELSEIF(LIUBOL(IPTFR,IPLAN).EQ.KLOG .OR.
+     &             LIUBOL(IPTFR,IPLAN).EQ.KADH) THEN
+!           ****************************************
 !
-!                WALL
+!             WALL
 !
-!                KBORL(IPTFR,IPLAN)=MAX(SSQCMU*UETCAL(IPTFR,IPLAN),KMIN)
-                 KBORL(IPTFR,IPLAN)=KMIN
+!             KBORL(IPTFR,IPLAN)=MAX(SSQCMU*UETCAL(IPTFR,IPLAN),KMIN)
+              KBORL(IPTFR,IPLAN)=KMIN
 !
-!              ****
-               ELSE
-!              ****
+!           ****
+            ELSE
+!           ****
 !
-                 IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
-                 IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
-                 CALL PLANTE(1)
-                 STOP
+              IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
+              IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
+              CALL PLANTE(1)
+              STOP
 !
-!              *****
-               ENDIF
-!              *****
-!
+!           *****
             ENDIF
-!           -----
+!           *****
 !
-!           DIRICHLET ON EPSILON
-!           ---------------------
+          ENDIF
+!         -----
 !
-            IF(LIEBOL(IPTFR,IPLAN).EQ.KENT) THEN
-!           ------------------------------------
+!         DIRICHLET ON EPSILON
+!         ---------------------
 !
-!              ************************************
-               IF(LIUBOL(IPTFR,IPLAN).EQ.KENT.OR.
-     &            LIUBOL(IPTFR,IPLAN).EQ.KENTU.OR.
-     &            LIUBOL(IPTFR,IPLAN).EQ.KSORT     ) THEN
-!              ************************************
+          IF(LIEBOL(IPTFR,IPLAN).EQ.KENT) THEN
+!         ------------------------------------
 !
-!                 COMING IN THE DOMAIN: TURBULENCE DUE TO THE
-!                 BOTTOM AS IN KEPINI; COMPUTES EBORL ACCORDING
-!                 TO KBORL AT THE BOTTOM
+!           ************************************
+            IF(LIUBOL(IPTFR,IPLAN).EQ.KENT.OR.
+     &         LIUBOL(IPTFR,IPLAN).EQ.KENTU.OR.
+     &         LIUBOL(IPTFR,IPLAN).EQ.KSORT     ) THEN
+!           ************************************
 !
-!                 EBORL(IPTFR,IPLAN)=CMU**0.75*SQRT(KBORL(IPTFR,1)**3)
-!    &                              /KARMAN/MAX(DISTFOND,1.D-6)
-!                 EBORL(IPTFR,IPLAN)= MAX(EBORL(IPTFR,IPLAN),EMIN)
-                  EBORL(IPTFR,IPLAN)=EMIN
+!              COMING IN THE DOMAIN: TURBULENCE DUE TO THE
+!              BOTTOM AS IN KEPINI; COMPUTES EBORL ACCORDING
+!              TO KBORL AT THE BOTTOM
 !
-!              ****************************************
-               ELSEIF(LIUBOL(IPTFR,IPLAN).EQ.KLOG .OR.
-     &                LIUBOL(IPTFR,IPLAN).EQ.KADH) THEN
-!              ****************************************
+!              EBORL(IPTFR,IPLAN)=CMU**0.75*SQRT(KBORL(IPTFR,1)**3)
+!    &                           /KARMAN/MAX(DISTFOND,1.D-6)
+!              EBORL(IPTFR,IPLAN)= MAX(EBORL(IPTFR,IPLAN),EMIN)
+!               EBORL(IPTFR,IPLAN)=EMIN
+!             Hans et Burchard
+!             CV ...
+              EBORL(IPTFR,IPLAN)=SQRT(UETCAR(IPOIN2))**3
+     &                          *(1.D0-DISTFOND/HAUT)
+     &                          /KARMAN/MAX(DISTFOND,Z0)
 !
-!                 WALL
+!           ****************************************
+            ELSEIF(LIUBOL(IPTFR,IPLAN).EQ.KLOG .OR.
+     &             LIUBOL(IPTFR,IPLAN).EQ.KADH) THEN
+!           ****************************************
 !
-!                 EBORL(IPTFR,IPLAN) =
-!    &            MAX(UETCAL(IPTFR,IPLAN)*SQRT(UETCAL(IPTFR,IPLAN))/
-!    &            (KARMAN*DIST*FICTIFUET/FICTIFEPS),EMIN)
-                  EBORL(IPTFR,IPLAN)=EMIN
+!             WALL
 !
-!              ****
-               ELSE
-!              ****
+!             EBORL(IPTFR,IPLAN) =
+!    &        MAX(UETCAL(IPTFR,IPLAN)*SQRT(UETCAL(IPTFR,IPLAN))/
+!    &        (KARMAN*DIST*FICTIFUET/FICTIFEPS),EMIN)
+              EBORL(IPTFR,IPLAN)=EMIN
 !
-!                 OTHER
+!           ****
+            ELSE
+!           ****
 !
-                  IF (LNG.EQ.1) WRITE(LU,121) IPTFR,LIUBOL(IPTFR,IPLAN)
-                  IF (LNG.EQ.2) WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
-                  CALL PLANTE(1)
-                  STOP
+!             OTHER
 !
-!              *****
-               ENDIF
-!              *****
+              IF (LNG.EQ.1) WRITE(LU,121) IPTFR,LIUBOL(IPTFR,IPLAN)
+              IF (LNG.EQ.2) WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
+              CALL PLANTE(1)
+              STOP
 !
+!           *****
             ENDIF
-!           -----
+!           *****
 !
-         ENDDO
+          ENDIF
+!          -----
+!
+        ENDDO
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
-101   FORMAT(' KEPCL3 : REGIME DE TURBULENCE INCONNU : ',I6)
-102   FORMAT(' KEPCL3 : UNKNOWN TURBULENCE MODEL : ',I6)
 111   FORMAT(' KEPCL3 : POINT DE BORD',I6,
      &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' KEPCL3 : BOUNDARY NODE',I6,

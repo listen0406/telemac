@@ -6,7 +6,7 @@
      &  NIT,GRAPRD,LT,DTC,TASSE,GIBSON,NRSED,TITCAS,BIRSED,GRADEB)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    PROVIDES GRAPHICAL OUTPUTS
@@ -47,6 +47,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BIRSED         |-->| BINARY OF FILE OF SEDIMENT TRANSPORT RESULTS
 !| CONC           |<--| CONCENTRATION OF MUD BED LAYER
@@ -77,9 +82,9 @@
 !
       USE BIEF, ONLY: NCSIZE,NPTIR
       USE DECLARATIONS_TELEMAC3D, ONLY: MESH2D,RHOS
-!#####< SEB-changes
+!
       IMPLICIT NONE
-!#####> SEB-CHANGES
+!
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
@@ -99,13 +104,11 @@
       INTEGER, INTENT(IN)          :: NPF(NPOIN2)
 !#####> SEB-CHANGES
 !@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-!      DOUBLE PRECISION, INTENT(IN) :: EPAI((NPFMAX-1)*NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPFMAX-1,NPOIN2)
-!      DOUBLE PRECISION, INTENT(IN) :: IVIDE(NPFMAX*NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: IVIDE(NPFMAX,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: EPAI(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) :: IVIDE(NPOIN2,NCOUCH+1)
       DOUBLE PRECISION, INTENT(IN) :: HDEP(NPOIN2), ZR(NPOIN2)
-!      DOUBLE PRECISION, INTENT(IN) :: CONC(NCOUCH), TEMP(NCOUCH*NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: CONC(NCOUCH), TEMP(NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: CONC(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN) ::  TEMP(NCOUCH,NPOIN2)
 !@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 !#####< SEB-changes
       DOUBLE PRECISION, INTENT(IN) :: DTC
@@ -151,25 +154,25 @@
         CALL ECRI2(XB,IB,CB,2,'I ',NRSED,BIRSED,ISTAT)
 !
 !   LEC/ECR 3: NAMES AND UNITS OF THE VARIABLES
-      IF(TASSE) THEN
-           TITSEL(1:32) = 'ELEVATION Z     M               '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-           TITSEL(1:32) = 'EPAISSEUR VRAIE M               '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-           TITSEL(1:32) = 'CONC. VASE      KG/M3           '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-           TITSEL(1:32) = 'COMPTEUR TEMPS  S               '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-      ELSEIF(GIBSON) THEN
-           TITSEL(1:32) = 'ELEVATION Z     M               '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-           TITSEL(1:32) = 'EPAISSEUR VRAIE M               '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-           TITSEL(1:32) = 'DENSITE VRAIE   KG/M3           '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-           TITSEL(1:32) = 'LAYER IPF                       '
-           CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
-      ENDIF
+        IF(TASSE) THEN
+          TITSEL(1:32) = 'ELEVATION Z     M               '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+          TITSEL(1:32) = 'EPAISSEUR VRAIE M               '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+          TITSEL(1:32) = 'CONC. VASE      KG/M3           '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+          TITSEL(1:32) = 'COMPTEUR TEMPS  S               '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+        ELSEIF(GIBSON) THEN
+          TITSEL(1:32) = 'ELEVATION Z     M               '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+          TITSEL(1:32) = 'EPAISSEUR VRAIE M               '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+          TITSEL(1:32) = 'DENSITE VRAIE   KG/M3           '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+          TITSEL(1:32) = 'LAYER IPF                       '
+          CALL ECRI2(XB,IB,TITSEL(1:32),32,'CH',NRSED,BIRSED,ISTAT)
+        ENDIF
 !
 !   LEC/ECR 4: LIST OF 10 INTEGER PARAMETERS (AND DATE)
         IB(1) = 1
@@ -177,14 +180,14 @@
           IB(I) = 0
         ENDDO
         IF (TASSE) THEN
-           IB(7) = NCOUCH
+          IB(7) = NCOUCH
         ELSEIF (GIBSON) THEN
-           IB(7) = NPFMAX
+          IB(7) = NPFMAX
         ENDIF
         NPLAN = IB(7)
         IF(NCSIZE.GT.1) THEN       ! CAN YOU MAKE SURE THESE ARE 3D
-           IB(8) = NPTFR2*NPLAN    ! 3D -> TO BE CALCULATED FROM 2D
-           IB(9) = NPTIR           ! CAN THIS ONLY BE 2D ?
+          IB(8) = NPTFR2*NPLAN    ! 3D -> TO BE CALCULATED FROM 2D
+          IB(9) = NPTIR           ! CAN THIS ONLY BE 2D ?
         ENDIF
 !        IF(DATE(1)+DATE(2)+DATE(3)+TIME(1)+TIME(2)+TIME(3).NE.0) THEN
 !           IB(10) = 1
@@ -215,17 +218,17 @@
 !   LEC/ECR 6: IKLE
 !   BUILDS 3D LAYERED PRISMATIC MESH OUT OF 2D IMPRINT
         ALLOCATE(IKLES(NELEM3*NDP),STAT=ERR)  ! PARTICULAR CASE OF PRISMS
-        IF(ERR.NE.0) STOP 'DESSED : ALLOCATION DE IKLES'
+        CALL CHECK_ALLOCATE(ERR, 'IKLES')
         DO IPLAN = 1,NPLAN-1
-         DO IELEM = 1,NELEM2
-          I = ((IPLAN-1)*NELEM2+IELEM-1)*NDP
-          IKLES(I+1)=MESH2D%IKLE%I(IELEM)+(IPLAN-1)*NPOIN2
-          IKLES(I+2)=MESH2D%IKLE%I(IELEM+NELEM2)+(IPLAN-1)*NPOIN2
-          IKLES(I+3)=MESH2D%IKLE%I(IELEM+2*NELEM2)+(IPLAN-1)*NPOIN2
-          IKLES(I+4)=MESH2D%IKLE%I(IELEM)+IPLAN*NPOIN2
-          IKLES(I+5)=MESH2D%IKLE%I(IELEM+NELEM2)+IPLAN*NPOIN2
-          IKLES(I+6)=MESH2D%IKLE%I(IELEM+2*NELEM2)+IPLAN*NPOIN2
-         ENDDO
+          DO IELEM = 1,NELEM2
+            I = ((IPLAN-1)*NELEM2+IELEM-1)*NDP
+            IKLES(I+1)=MESH2D%IKLE%I(IELEM)+(IPLAN-1)*NPOIN2
+            IKLES(I+2)=MESH2D%IKLE%I(IELEM+NELEM2)+(IPLAN-1)*NPOIN2
+            IKLES(I+3)=MESH2D%IKLE%I(IELEM+2*NELEM2)+(IPLAN-1)*NPOIN2
+            IKLES(I+4)=MESH2D%IKLE%I(IELEM)+IPLAN*NPOIN2
+            IKLES(I+5)=MESH2D%IKLE%I(IELEM+NELEM2)+IPLAN*NPOIN2
+            IKLES(I+6)=MESH2D%IKLE%I(IELEM+2*NELEM2)+IPLAN*NPOIN2
+          ENDDO
         ENDDO
         CALL ECRI2(XB,IKLES,CB,NELEM3*NDP,'I ',NRSED,BIRSED,ISTAT)
         DEALLOCATE(IKLES)
@@ -233,47 +236,43 @@
 !   LEC/ECR 7: IPOBO (CASE OF FILES WITHOUT PARALLELISM)
 !
         IF( IB(8).EQ.0.AND.IB(9).EQ.0 ) THEN
-           ALLOCATE(IPOBO(NPLAN*NPOIN2),STAT=ERR)
-           IF(ERR.NE.0) STOP 'DESSED : ALLOCATION DE IPOBO'
-           DO IPOIN = 1,NPLAN*NPOIN2            ! THIS IS INDEED 3D
-             IPOBO(IPOIN) = 0
-           ENDDO
-           DO IPLAN = 1,NPLAN
-             DO IPOIN = 1,NPTFR2
-               IPOBO(MESH2D%NBOR%I(IPOIN)+(IPLAN-1)*NPOIN2) =
-     &         IPOIN+(IPLAN-1)*NPTFR2
-             ENDDO
-           ENDDO
-           CALL ECRI2(XB,IPOBO,CB,NPLAN*NPOIN2,'I ',NRSED,BIRSED,ISTAT)
-           DEALLOCATE(IPOBO)
+          ALLOCATE(IPOBO(NPLAN*NPOIN2),STAT=ERR)
+          CALL CHECK_ALLOCATE(ERR, 'IPOBO')
+          DO IPOIN = 1,NPLAN*NPOIN2            ! THIS IS INDEED 3D
+            IPOBO(IPOIN) = 0
+          ENDDO
+          DO IPLAN = 1,NPLAN
+            DO IPOIN = 1,NPTFR2
+              IPOBO(MESH2D%NBOR%I(IPOIN)+(IPLAN-1)*NPOIN2) =
+     &        IPOIN+(IPLAN-1)*NPTFR2
+            ENDDO
+          ENDDO
+          CALL ECRI2(XB,IPOBO,CB,NPLAN*NPOIN2,'I ',NRSED,BIRSED,ISTAT)
+          DEALLOCATE(IPOBO)
         ENDIF
 !   LEC/ECR 7.1: KNOLG (ONLY IN THE EVENT OF PARALLEL MODE)
         IF(IB(8).NE.0.OR.IB(9).NE.0) THEN
-           ALLOCATE(IPOBO(NPLAN*NPOIN2),STAT=ERR)
-           IF(ERR.NE.0) STOP 'DESSED : ALLOCATION DE IPOBO'
-           DO IPOIN = 1,NPLAN*NPOIN2            ! THIS IS INDEED 3D
-             IPOBO(IPOIN) = 0
-           ENDDO
-           DO IPLAN = 1,NPLAN
-              DO IPOIN = 1,NPOIN2
-                 IPOBO(IPOIN+(IPLAN-1)*NPOIN2) =
-     &              MESH2D%KNOLG%I(IPOIN)+(IPLAN-1)*NPOIN2
-              ENDDO
-           ENDDO
-           CALL ECRI2(XB,IPOBO,CB,NPOIN3,'I ',NRSED,BIRSED,ISTAT)
+          ALLOCATE(IPOBO(NPLAN*NPOIN2),STAT=ERR)
+          CALL CHECK_ALLOCATE(ERR, 'IPOBO')
+          DO IPOIN = 1,NPLAN*NPOIN2            ! THIS IS INDEED 3D
+            IPOBO(IPOIN) = 0
+          ENDDO
+          DO IPLAN = 1,NPLAN
+            DO IPOIN = 1,NPOIN2
+              IPOBO(IPOIN+(IPLAN-1)*NPOIN2) =
+     &           MESH2D%KNOLG%I(IPOIN)+(IPLAN-1)*NPOIN2
+            ENDDO
+          ENDDO
+          CALL ECRI2(XB,IPOBO,CB,NPOIN3,'I ',NRSED,BIRSED,ISTAT)
         ENDIF
 !
 !   LEC/ECR 8 AND 9: X AND Y COORDINATES OF THE MESH NODES
 !
         ALLOCATE(WSEB(NPLAN*NPOIN2),STAT=ERR)
-        IF(ERR.NE.0) THEN
-           IF(LNG.EQ.1) WRITE(LU,*) 'FONSTR : MAUVAISE ALLOCATION DE W'
-           IF(LNG.EQ.2) WRITE(LU,*) 'FONSTR: WRONG ALLOCATION OF W'
-           STOP
-        ENDIF
+        CALL CHECK_ALLOCATE(ERR,'FONSTR:WSEB')
         DO IPOIN = 1, NPOIN2
           DO IPLAN = 1,NPLAN
-             WSEB(IPOIN+(IPLAN-1)*NPOIN2) = MESH2D%X%R(IPOIN)
+            WSEB(IPOIN+(IPLAN-1)*NPOIN2) = MESH2D%X%R(IPOIN)
           ENDDO
         ENDDO
         CALL ECRI2(WSEB,IB,CB,NPOIN3,'R4',NRSED,BIRSED,ISTAT)
@@ -298,46 +297,42 @@
 !#####> SEB-CHANGES
 !@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 !  /!\ THIS PART SHOULD BE ENTIRELY REVISITED ...
-         UNITCONV = 1.D0                     ! VARIABLES CAN BE ENLARGED
-         ALLOCATE(WSEB(NCOUCH*NPOIN2),STAT=ERR)
-         IF(ERR.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,*) 'FONSTR : MAUVAISE ALLOCATION DE W'
-            IF(LNG.EQ.2) WRITE(LU,*) 'FONSTR: WRONG ALLOCATION OF W'
-            STOP
-         ENDIF
+        UNITCONV = 1.D0                     ! VARIABLES CAN BE ENLARGED
+        ALLOCATE(WSEB(NCOUCH*NPOIN2),STAT=ERR)
+        CALL CHECK_ALLOCATE(ERR,'FONSTR:WSEB')
 ! THIS IS THE Z FOR THE LAYERING -
-         DO IPOIN = 1, NPOIN2
-!>            WSEB(IPOIN) = ZR(IPOIN) + EPAI(IPOIN)
-         ENDDO
-         DO IPLAN = 2,NCOUCH
-            DO IPOIN = 1, NPOIN2
-!>               WSEB(IPOIN+NPOIN2*(IPLAN-1)) =
+        DO IPOIN = 1, NPOIN2
+!>        WSEB(IPOIN) = ZR(IPOIN) + EPAI(IPOIN)
+        ENDDO
+        DO IPLAN = 2,NCOUCH
+          DO IPOIN = 1, NPOIN2
+!>          WSEB(IPOIN+NPOIN2*(IPLAN-1)) =
 !>     & WSEB(IPOIN+NPOIN2*(IPLAN-2)) + EPAI(IPOIN+NPOIN2*(IPLAN-1))
-            ENDDO
-         ENDDO
-         CALL ECRI2(WSEB,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+           ENDDO
+        ENDDO
+        CALL ECRI2(WSEB,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !
-         DO IPOIN = 1, (NCOUCH-1)*NPOIN2
-!>            WSEB(IPOIN) = EPAI(IPOIN+NPOIN2) * UNITCONV
-         ENDDO
-!        DO IPOIN = 1, NPOIN2
-!            WSEB(IPOIN+(NCOUCH-1)*NPOIN2) = HDEP(IPOIN) * UNITCONV
-!        ENDDO
-         CALL ECRI2(WSEB,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
-!        CALL ECRI2(EPAI,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+        DO IPOIN = 1, (NCOUCH-1)*NPOIN2
+!>        WSEB(IPOIN) = EPAI(IPOIN+NPOIN2) * UNITCONV
+        ENDDO
+!       DO IPOIN = 1, NPOIN2
+!         WSEB(IPOIN+(NCOUCH-1)*NPOIN2) = HDEP(IPOIN) * UNITCONV
+!       ENDDO
+        CALL ECRI2(WSEB,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+!       CALL ECRI2(EPAI,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !!
-         DO IPLAN = 1,NCOUCH
-            DO IPOIN = 1, NPOIN2
-!>               WSEB(IPOIN+NPOIN2*(IPLAN-1)) = CONC(IPLAN) * UNITCONV
-            ENDDO
-         ENDDO
-         CALL ECRI2(WSEB,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
-!        CALL ECRI2(CONC,IB,CB,NCOUCH,'R4',NRSED,BIRSED,ISTAT)
+        DO IPLAN = 1,NCOUCH
+          DO IPOIN = 1, NPOIN2
+!>          WSEB(IPOIN+NPOIN2*(IPLAN-1)) = CONC(IPLAN) * UNITCONV
+          ENDDO
+        ENDDO
+        CALL ECRI2(WSEB,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+!       CALL ECRI2(CONC,IB,CB,NCOUCH,'R4',NRSED,BIRSED,ISTAT)
 !#####< SEB-changes
 !
         CALL ECRI2(TEMP,IB,CB,NCOUCH*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !#####> SEB-CHANGES
-         DEALLOCATE(WSEB)
+        DEALLOCATE(WSEB)
 !#####< SEB-changes
 !
       ELSEIF (GIBSON) THEN
@@ -363,80 +358,81 @@
 !  * B KENUE'S NPFMAX-TH THICKNESS STORES HDEP
 !  * FOR STORAGE PURPOSES, B KENUE'S 1ST PLANE HOLDS THE NPF
 !
-         UNITCONV = 1.D0                     ! VARIABLES CAN BE ENLARGED
-         ALLOCATE(WSEB(NPFMAX*NPOIN2),STAT=ERR)
-         IF(ERR.NE.0) THEN
+        UNITCONV = 1.D0                     ! VARIABLES CAN BE ENLARGED
+        ALLOCATE(WSEB(NPFMAX*NPOIN2),STAT=ERR)
+        IF(ERR.NE.0) THEN
           IF(LNG.EQ.1) WRITE(LU,*) 'FONSTR : MAUVAISE ALLOCATION DE W'
           IF(LNG.EQ.2) WRITE(LU,*) 'FONSTR: WRONG ALLOCATION OF W'
           STOP
-         ENDIF
+        ENDIF
 !> TRUE LAYERING - ELEVATION Z
-         DO IPOIN = 1, NPOIN2
-            JPLAN = 0
-            ZPLAN = ZR(IPOIN)
-            DO IPLAN = 1,NPFMAX-NPF(IPOIN)
-               JPLAN = JPLAN + 1
-               WSEB(IPOIN+(JPLAN-1)*NPOIN2) = ZPLAN
-            ENDDO
-            DO IPLAN = 1,NPF(IPOIN)-1
-               JPLAN = JPLAN + 1
-               ECOUCH=(IVIDE(IPLAN,IPOIN)+IVIDE(IPLAN+1,IPOIN))/2.D0
-               ZPLAN = ZPLAN +
-     &               ( 1.D0+ECOUCH ) * EPAI(IPLAN,IPOIN)
-               WSEB(IPOIN+(JPLAN-1)*NPOIN2) = ZPLAN
-            ENDDO
-            WSEB(IPOIN+(NPFMAX-1)*NPOIN2) = ZPLAN +
-     &               HDEP(IPOIN)
-         ENDDO
-         CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+        DO IPOIN = 1, NPOIN2
+           JPLAN = 0
+           ZPLAN = ZR(IPOIN)
+           DO IPLAN = 1,NPFMAX-NPF(IPOIN)
+             JPLAN = JPLAN + 1
+             WSEB(IPOIN+(JPLAN-1)*NPOIN2) = ZPLAN
+           ENDDO
+           DO IPLAN = 1,NPF(IPOIN)-1
+             JPLAN = JPLAN + 1
+             ECOUCH=(IVIDE(IPLAN,IPOIN)+IVIDE(IPLAN+1,IPOIN))/2.D0
+             ZPLAN = ZPLAN +
+     &             ( 1.D0+ECOUCH ) * EPAI(IPOIN,IPLAN)
+             WSEB(IPOIN+(JPLAN-1)*NPOIN2) = ZPLAN
+           ENDDO
+           WSEB(IPOIN+(NPFMAX-1)*NPOIN2) = ZPLAN +
+     &              HDEP(IPOIN)
+        ENDDO
+        CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !> TRUE THICKNESS - THICKNESS DZ
-         DO IPOIN = 1, NPOIN2
-            JPLAN = 0
-            DO IPLAN = 1,NPFMAX-NPF(IPOIN)
-               JPLAN = JPLAN + 1
-               WSEB(IPOIN+(JPLAN-1)*NPOIN2) = 0.D0
-            ENDDO
-            DO IPLAN = 1,NPF(IPOIN)-1
-              JPLAN = JPLAN + 1
-              ECOUCH=(IVIDE(IPLAN,IPOIN)+IVIDE(IPLAN+1,IPOIN))/2.D0
-              WSEB(IPOIN+(JPLAN-1)*NPOIN2) =
-     &            (1.D0+ECOUCH)*EPAI(IPLAN,IPOIN)*UNITCONV
-            ENDDO
-            WSEB(IPOIN+(NPFMAX-1)*NPOIN2) = HDEP(IPOIN) *UNITCONV
-            WSEB(IPOIN) = 1.D0 * NPF(IPOIN) ! RESET THIS ONE ! OR NOT ?
-         ENDDO
-         CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+        DO IPOIN = 1, NPOIN2
+          JPLAN = 0
+          DO IPLAN = 1,NPFMAX-NPF(IPOIN)
+            JPLAN = JPLAN + 1
+            WSEB(IPOIN+(JPLAN-1)*NPOIN2) = 0.D0
+          ENDDO
+          DO IPLAN = 1,NPF(IPOIN)-1
+            JPLAN = JPLAN + 1
+            ECOUCH=(IVIDE(IPLAN,IPOIN)+IVIDE(IPLAN+1,IPOIN))/2.D0
+            WSEB(IPOIN+(JPLAN-1)*NPOIN2) =
+     &          (1.D0+ECOUCH)*EPAI(IPOIN,IPLAN)*UNITCONV
+          ENDDO
+          WSEB(IPOIN+(NPFMAX-1)*NPOIN2) = HDEP(IPOIN) *UNITCONV
+          WSEB(IPOIN) = 1.D0 * NPF(IPOIN) ! RESET THIS ONE ! OR NOT ?
+        ENDDO
+        CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !> TRUE DENSITY
-         DO IPOIN = 1, NPOIN2
-            JPLAN = NPFMAX
-            DO IPLAN = NPF(IPOIN),1,-1
-          WSEB(IPOIN+(JPLAN-1)*NPOIN2)=RHOS/(1.D0+IVIDE(IPLAN,IPOIN))
-              JPLAN = JPLAN - 1
-            ENDDO
-            DO IPLAN = NPFMAX,NPF(IPOIN)+1,-1
-              WSEB(IPOIN+(JPLAN-1)*NPOIN2) = 0.D0
-              JPLAN = JPLAN - 1
-            ENDDO
-         ENDDO
-         CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+        DO IPOIN = 1, NPOIN2
+          JPLAN = NPFMAX
+          DO IPLAN = NPF(IPOIN),1,-1
+            WSEB(IPOIN+(JPLAN-1)*NPOIN2) = 
+     &                 RHOS/(1.D0+IVIDE(IPLAN,IPOIN))
+            JPLAN = JPLAN - 1
+          ENDDO
+          DO IPLAN = NPFMAX,NPF(IPOIN)+1,-1
+            WSEB(IPOIN+(JPLAN-1)*NPOIN2) = 0.D0
+            JPLAN = JPLAN - 1
+          ENDDO
+        ENDDO
+        CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !> LAYERING - LAYER IPF
-         DO IPOIN = 1, NPOIN2
-            DO IPLAN = 1,NPFMAX-1
-               WSEB(IPOIN+(IPLAN-1)*NPOIN2) = IPLAN
-            ENDDO
-         ENDDO
-         CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
-!        CALL ECRI2(IVIDE,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
-!        CALL ECRI2(XB,NPF,CB,NPOIN2,'I',NRSED,BIRSED,ISTAT)
-!        CALL ECRI2(EPAI,IB,CB,(NPFMAX-1)*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
-         DEALLOCATE(WSEB)
+        DO IPOIN = 1, NPOIN2
+          DO IPLAN = 1,NPFMAX-1
+            WSEB(IPOIN+(IPLAN-1)*NPOIN2) = IPLAN
+          ENDDO
+        ENDDO
+        CALL ECRI2(WSEB,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+!       CALL ECRI2(IVIDE,IB,CB,NPFMAX*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+!       CALL ECRI2(XB,NPF,CB,NPOIN2,'I',NRSED,BIRSED,ISTAT)
+!       CALL ECRI2(EPAI,IB,CB,(NPFMAX-1)*NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+        DEALLOCATE(WSEB)
 !#####< SEB-changes
 !
       ENDIF
 !
-!      CALL ECRI2(HDEP,IB,CB,NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+!     CALL ECRI2(HDEP,IB,CB,NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !
-!      CALL ECRI2(ZR,IB,CB,NPOIN2,'R4',NRSED,BIRSED,ISTAT)
+!     CALL ECRI2(ZR,IB,CB,NPOIN2,'R4',NRSED,BIRSED,ISTAT)
 !
 !----------------------------------------------------------------------
 !

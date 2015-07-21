@@ -16,8 +16,9 @@
 ! TELEMAC2D   V6P2                                   21/08/2010
 !***********************************************************************
 !
-!brief    TREATS LIQUID BOUNDARIES USING THOMPSON METHOD
-!+                BASED ON CHARACTERISTICS.
+!brief    Treats liquid boundaries with the Thompson method based
+!+        on characteristics. See XVIIIth Telemac User Club proceedings
+!+        page 142.
 !
 !warning  This is probably not correct with spherical coordinates,
 !+        because in this case with characteristics we divide the 
@@ -54,6 +55,12 @@
 !+   Use of data structure MESH%ELTCAR to have the same starting element
 !+   in scalar mode and in parallel, for the treatment of characteristic
 !+   curves.
+!
+!history  J-M HERVOUET (LNHE)
+!+        15/07/2014
+!+        V7P0
+!+   Size of IT1 changed from 2*NPTFR to NPOIN (to avoid a problem of
+!+   bound checking when NPTFR=0)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| WORK ARRAY: CELERITY OF WAVES
@@ -148,7 +155,8 @@
       INTEGER, INTENT(IN) :: IKLE(NELMAX,3),IFABOR(*)
       INTEGER, INTENT(IN) :: LIHBOR(NPTFR),LIUBOR(NPTFR),LIVBOR(NPTFR)
       INTEGER, INTENT(IN) :: FRTYPE(NFRLIQ),NUMLIQ(NPTFR)
-      INTEGER, INTENT(INOUT),TARGET  :: IT1(2*NPTFR)
+!                                           2*NPTFR REALLY USED HERE
+      INTEGER, INTENT(INOUT),TARGET  :: IT1(NPOIN)
 !     ITRAV2 : OF DIMENSION NPOIN
       INTEGER, INTENT(INOUT) :: ITRAV2(*)
       LOGICAL, INTENT(IN) :: MSK
@@ -698,6 +706,8 @@
             IF(HBOR(K).GT.HMIN) THEN
 !             BEWARE TIDAL FLATS, AND HIDDEN PARAMETER 0.1
               HHBOR=MAX(0.1D0,HBOR(K))
+!             formulas 37 and 38 of proceedings but coefficient 0.5
+!             is missing in this document.
               UBOR(K)=(       DETADY* W1R(K)
      &                 +0.5D0*DETADX*(W2R(K)-W3R(K)))/HHBOR+U%R(N)
               VBOR(K)=(      -DETADX* W1R(K)
@@ -706,7 +716,7 @@
                 DO ITRAC=1,NTRAC
 !                 REMEMBER THAT W4 IS STORED INTO SECOND DIMENSION OF TBOR
                   TBOR%ADR(ITRAC)%P%R(K)=
-     *            TBOR%ADR(ITRAC)%P%R(K+NPTFR)/HHBOR+T%ADR(ITRAC)%P%R(N)
+     &            TBOR%ADR(ITRAC)%P%R(K+NPTFR)/HHBOR+T%ADR(ITRAC)%P%R(N)
                 ENDDO
               ENDIF
             ELSE

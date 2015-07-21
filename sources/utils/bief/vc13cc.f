@@ -7,7 +7,7 @@
      & W1,W2,W3,W4,W5,W6,ICOORD)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
@@ -43,6 +43,13 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        12/05/2014
+!+        V7P0
+!+   Discontinuous elements better treated: new types 15, 16 and 17 for
+!+   discontinuous linear, quasi-bubble, and quadratic, rather than
+!+   using component DIMDISC=11, 12 or 13.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
 !| ICOORD         |-->| 1: DERIVATIVE ALONG X, 2: ALONG Y
@@ -67,7 +74,7 @@
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF !, EX_VC13CC => VC13CC
+      USE BIEF, EX_VC13CC => VC13CC
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -92,7 +99,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELEM,IELMF,DISCF
+      INTEGER IELEM,IELMF
       DOUBLE PRECISION F1,F2,F3,F4,F5,F6
       DOUBLE PRECISION X2,X3,Y2,Y3
       DOUBLE PRECISION XSUR6,XSUR30
@@ -100,7 +107,6 @@
 !-----------------------------------------------------------------------
 !
       IELMF=SF%ELM
-      DISCF = SF%DIMDISC
       XSUR6 = XMUL / 6.D0
       XSUR30= XMUL / 30.D0
 !
@@ -116,7 +122,7 @@
 !
         IF(ICOORD.EQ.1) THEN
 !
-        DO 1 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
         F1  = F(IKLE1(IELEM))
         F2  = F(IKLE2(IELEM))
@@ -132,7 +138,7 @@
         W5(IELEM) = W4(IELEM)
         W6(IELEM) = W4(IELEM)
 !
-1       CONTINUE
+        ENDDO ! IELEM 
 !
 !================================
 !  DERIVATIVE WRT Y  =
@@ -140,7 +146,7 @@
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
-        DO 2 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
         F1  = F(IKLE1(IELEM))
         F2  = F(IKLE2(IELEM))
@@ -156,7 +162,7 @@
         W5(IELEM) = W4(IELEM)
         W6(IELEM) = W4(IELEM)
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
         ELSE
 !
@@ -170,13 +176,13 @@
 !
 !     BEWARE: HERE F IS LINEAR BUT DISCONTINUOUS BETWEEN THE ELEMENTS
 !
-      ELSEIF(IELMF.EQ.10.AND.DISCF.EQ.11) THEN
+      ELSEIF(IELMF.EQ.15) THEN
 !
 !  X COORDINATE
 !
       IF(ICOORD.EQ.1) THEN
 !
-      DO 3 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         F1  = F(IELEM)
         F2  = F(IELEM+NELMAX)
@@ -192,13 +198,13 @@
         W5(IELEM) = W4(IELEM)
         W6(IELEM) = W4(IELEM)
 !
-3     CONTINUE
+      ENDDO ! IELEM 
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
 !  Y COORDINATE
 !
-      DO 4 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         F1  = F(IELEM)
         F2  = F(IELEM+NELMAX)
@@ -214,7 +220,7 @@
         W5(IELEM) = W4(IELEM)
         W6(IELEM) = W4(IELEM)
 !
-4     CONTINUE
+      ENDDO ! IELEM 
 !
         ELSE
 !
@@ -236,7 +242,7 @@
 !
       IF(ICOORD.EQ.1) THEN
 !
-        DO 5 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
         Y2 = YEL(IELEM,2)
         Y3 = YEL(IELEM,3)
@@ -261,7 +267,7 @@
         W6(IELEM) = ((4.D0*(F4-F5)+3.D0*(F1-F3)       )*Y2
      &            +  (4.D0*F4-3.D0*F1+8.D0*(F5-F6)-F2 )*Y3) * XSUR30
 !
-5     CONTINUE
+      ENDDO ! IELEM 
 !
 !================================
 !  DERIVATIVE WRT Y  =
@@ -269,7 +275,7 @@
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
-        DO 6 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
         X2 = XEL(IELEM,2)
         X3 = XEL(IELEM,3)
@@ -294,7 +300,7 @@
         W6(IELEM) = ((3.D0*(F3-F1)-4.D0*(F4-F5)      )*X2
      &            +  (8.D0*(F6-F5)+3.D0*F1+F2-4.D0*F4)*X3) * XSUR30
 !
-6     CONTINUE
+      ENDDO ! IELEM 
 !
         ELSE
 !
@@ -302,13 +308,14 @@
           IF (LNG.EQ.2) WRITE(LU,201) ICOORD
           CALL PLANTE(1)
           STOP
+!
         ENDIF
 !
 !-----------------------------------------------------------------------
 !     F IS P2 BUT DISCONTINUOUS BETWEEN THE ELEMENTS
 !-----------------------------------------------------------------------
 !
-      ELSEIF(IELMF.EQ.10.AND.DISCF.EQ.13) THEN
+      ELSEIF(IELMF.EQ.17) THEN
 !
 !================================
 !  DERIVATIVE WRT X  =
@@ -316,7 +323,7 @@
 !
       IF(ICOORD.EQ.1) THEN
 !
-        DO 7 IELEM = 1 , NELEM
+        DO IELEM = 1 , NELEM
 !
         Y2 = YEL(IELEM,2)
         Y3 = YEL(IELEM,3)
@@ -341,7 +348,7 @@
         W6(IELEM) = ((4.D0*(F4-F5)+3.D0*(F1-F3)       )*Y2
      &            +  (4.D0*F4-3.D0*F1+8.D0*(F5-F6)-F2 )*Y3) * XSUR30
 !
-7     CONTINUE
+      ENDDO
 !
 !================================
 !  DERIVATIVE WRT Y  =
@@ -349,7 +356,7 @@
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
-      DO 8 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         X2 = XEL(IELEM,2)
         X3 = XEL(IELEM,3)
@@ -374,13 +381,15 @@
         W6(IELEM) = ((3.D0*(F3-F1)-4.D0*(F4-F5)      )*X2
      &            +  (8.D0*(F6-F5)+3.D0*F1+F2-4.D0*F4)*X3) * XSUR30
 !
-8     CONTINUE
+      ENDDO 
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+!
+          IF(LNG.EQ.1) WRITE(LU,200) ICOORD
+          IF(LNG.EQ.2) WRITE(LU,201) ICOORD
           CALL PLANTE(1)
           STOP
+!
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -390,23 +399,23 @@
 !
       ELSE
 !
-       IF(LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-       IF(LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-100    FORMAT(1X,'VC13CC (BIEF) :',/,
-     &        1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-101    FORMAT(1X,'VC13CC (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
-     &        1X,'REAL NAME: ',A6)
-       CALL PLANTE(1)
-       STOP
+        IF(LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
+        IF(LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
+100     FORMAT(1X,'VC13CC (BIEF) :',/,
+     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+101     FORMAT(1X,'VC13CC (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
+     &         1X,'REAL NAME: ',A6)
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !
-200       FORMAT(1X,'VC13CC (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &              1I6,' VERIFIER ICOORD')
-201       FORMAT(1X,'VC13CC (BIEF) : IMPOSSIBLE COMPONENT ',
-     &              1I6,' CHECK ICOORD')
+200   FORMAT(1X,'VC13CC (BIEF) : COMPOSANTE IMPOSSIBLE ',
+     &       1I6,' VERIFIER ICOORD')
+201   FORMAT(1X,'VC13CC (BIEF) : IMPOSSIBLE COMPONENT ',
+     &       1I6,' CHECK ICOORD')
 !
 !-----------------------------------------------------------------------
 !

@@ -6,7 +6,7 @@
      & I3,I4,FILE_FORMAT,PROJECTION,LATI0,LONGI0)
 !
 !***********************************************************************
-! BIEF   V6P3                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    ALLOCATES A BIEF_MESH MESH STRUCTURE.
@@ -49,6 +49,11 @@
 !+        11/03/2013
 !+        V6P3
 !+   Dimension of LIMVOI now set to (11,2).
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        10/06/2015
+!+        V7P1
+!+   Introducing MESH%IFAC, to replace MESH%FAC.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| NAME IN 20 CHARACTERS TO ENABLE DIFFERENT
@@ -170,30 +175,12 @@
 ! ALLOCATES THE TEMPORARY CONNECTIVITY TABLE
 !
       ALLOCATE(IKLES(NELEM*NDP),STAT=ERR)
-!
-      IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ALMESH : ALLOCATION DE IKLES DEFECTUEUSE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ALMESH : WRONG ALLOCATION OF IKLES'
-        ENDIF
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(ERR,'ALMESH:IKLES')
 !
 ! ALLOCATES THE TEMPORARY TABLE FOR THE BOUNDARY NODES
 !
       ALLOCATE(IPOBO(NPOIN),STAT=ERR)
-!
-      IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ALMESH : ALLOCATION DE IPOBO DEFECTUEUSE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ALMESH : WRONG ALLOCATION OF IPOBO'
-        ENDIF
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(ERR,'ALMESH:IPOBO')
 !
 !CCCCCCCCCCCCCCCCCCCCCC
 ! READGEO2 WILL ALSO TAKE IPOBO (ARRAY READ IN THIS SUBROUTINE) IN
@@ -464,6 +451,7 @@
       ALLOCATE(MESH%XSEG)
       ALLOCATE(MESH%YSEG)
       ALLOCATE(MESH%FAC)
+      ALLOCATE(MESH%IFAC)
 !     THERE ALLVEC IS IN PARINI
       ALLOCATE(MESH%BUF_SEND)
       ALLOCATE(MESH%BUF_RECV)
@@ -475,12 +463,15 @@
 !       YSEG
         CALL BIEF_ALLVEC(1,MESH%YSEG,'YSEG  ',IELBOR(IELM1,2),1,2,MESH)
 !       FAC
-        CALL BIEF_ALLVEC(1,MESH%FAC,'FAC   ',IELM ,1,2,MESH)
+        CALL BIEF_ALLVEC(1,MESH%FAC ,'FAC   ',IELM ,1,2,MESH)
+!       IFAC
+        CALL BIEF_ALLVEC(2,MESH%IFAC,'IFAC  ',IELM ,1,2,MESH)
 !
       ELSE
         CALL BIEF_ALLVEC(1,MESH%XSEG  ,'XSEG  ',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%YSEG  ,'YSEG  ',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%FAC   ,'FAC   ',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,MESH%IFAC  ,'IFAC  ',0,1,0,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -676,6 +667,7 @@
         IF(LNG.EQ.2) WRITE(LU,97) CFG(2)
 96      FORMAT(1X,'ALMESH : PRODUIT MATRICE-VECTEUR INCONNU :',1I6)
 97      FORMAT(1X,'ALMESH: UNKNOWN MATRIX-VECTOR PRODUCT:',1I6)
+        CALL PLANTE(1)
         STOP
       ELSE
         CALL BIEF_ALLVEC(2,MESH%IKLEM1,'IKLEM1',0,4,0,MESH)
@@ -719,7 +711,6 @@
 !     KNOLG
 !     NACHB
 !     ISEG
-!     KNOGL
 !     INDPU
 !     NHP
 !     NHM
@@ -727,7 +718,6 @@
       ALLOCATE(MESH%KNOLG)
       ALLOCATE(MESH%NACHB)
       ALLOCATE(MESH%ISEG)
-      ALLOCATE(MESH%KNOGL)
       ALLOCATE(MESH%INDPU)
       ALLOCATE(MESH%NHP)
       ALLOCATE(MESH%NHM)
@@ -742,8 +732,7 @@
       ALLOCATE(MESH%LIST_SEND_SEG)
       ALLOCATE(MESH%NH_COM_SEG)
 !
-!     DATA STRUCTURE IN PARALLEL (KNOGL WILL BE ALLOCATED
-!                                 FURTHER DOWN)
+!     DATA STRUCTURE IN PARALLEL 
 !
       IF(NCSIZE.GT.1) THEN
 !
@@ -806,10 +795,10 @@
 !
 !       NOTE : NO Z HERE, AS IELM.EQ.41, SEE NOTE BELOW
         CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     *                FFORMAT,PROJEC,LATI,LONGI)
+     &                FFORMAT,PROJEC,LATI,LONGI)
 !
         CALL CPIKLE3(MESH%IKLE%I,IKLES,NELEM,NNELMAX,NPOIN,NNPLAN,
-     *               MESH%KNOLG%I)
+     &               MESH%KNOLG%I)
 !
 !     PRISMS
 !
@@ -818,7 +807,7 @@
 !       NOTE : WITH PRISMS Z IS COMPUTED WITH ZF AND H, OR
 !              READ IN THE PREVIOUS COMPUTATION FILE, HENCE NO Z HERE
         CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     *                FFORMAT,PROJEC,LATI,LONGI)
+     &                FFORMAT,PROJEC,LATI,LONGI)
 !
         CALL CPIKLE2(MESH%IKLE%I,MESH%KLEI%I,IKLES,
      &               NELEM,NNELMAX,NPOIN,NNPLAN)
@@ -854,7 +843,7 @@
 !
       ENDIF
 !
-!     NOW WE HAVE KNOGL IN 2D
+!     NOW WE HAVE KNOLG IN 2D
 !     FINDING THE NUMBER OF POINTS IN THE ORIGINAL MESH
 !     = MAXIMUM OF ALL KNOLG OF ALL SUB-DOMAINS
 !
@@ -865,12 +854,6 @@
         ENDDO
         NPOIN_GLOB=P_IMAX(NPOIN_GLOB)
       ENDIF
-!
-!     NOW WE HAVE NPOIN_GLOB, WE CAN ALLOCATE KNOGL
-!     (WITH SIZE 0 IF NOT IN PARALLEL)
-!
-      CALL BIEF_ALLVEC(2,MESH%KNOGL,'KNOGL ',
-     &                   NPOIN_GLOB,1,0,MESH)
 !
 !     COMPLEMENTS: ARRAYS X, Y FOR PRISMS AND TETRAHEDRONS
 !                  KNOLG FOR PRISMS AND TETRAHEDRONS     

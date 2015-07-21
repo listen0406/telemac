@@ -5,16 +5,16 @@
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
-   <meta xref="default">
+   <deco xref="default">
       <look format="png" colourbar="jet.xml" />
       <data title="reso_canal" author="artemis" contact="www.opentelemac.org" />
-   </meta>
-   <meta xref="vect">
+   </deco>
+   <deco xref="vect">
       <look colour="jet.xml" />
-   </meta>
-   <meta xref="line">
+   </deco>
+   <deco xref="line">
       <look colour="k" />
-   </meta>
+   </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
@@ -32,13 +32,13 @@
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
    <plot1d xref="Period" type="history" config="together" time="[0;-1]" size="[12;5]" > 
-      <layer vars="wave height:line" extract="[2700;2000]" target="1:ARTRES" />
+      <layer vars="wave height:line" extract="(2700;2000)" target="1:ARTRES" />
    </plot1d> 
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
    <plot2d xref="Mesh" size="[7;10]" > 
-      <layer vars="bottom:mesh" target="1:ARTGEO" config="oneofall" /> 
+      <layer vars="maillage:mesh" target="1:ARTGEO" config="oneofall" /> 
    </plot2d>
    <plot2d xref="Wave height" size="[7;10]" > 
       <layer vars="wave height:map" target="1:ARTRES" config="together" time="[-5]" /> 

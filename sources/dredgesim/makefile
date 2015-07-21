@@ -15,7 +15,7 @@
 #
 NOM_GENERIQUE = dredgesim
 
-VERSION	      = v6p3
+VERSION	      = v7p0
 
 ###########################
 # Definition des macros
@@ -30,6 +30,7 @@ VERSION	      = v6p3
 #
 # Options du compilateur :
 #
+include makefile.am
 include $(SYSTELCFG)/cfgmak.mak
 #
 DIRINC           = $(PROJECT)/builds/$(DIRLIB)/lib
@@ -45,7 +46,8 @@ MODE          =
 LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).a
 
 EXEDEF        = $(NOM_GENERIQUE)$(MODE)$(VERSION).exe
-LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
+LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
+                $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)
 
@@ -61,30 +63,6 @@ INSTALL       = cp
 MAKEFILE      = makefile
 
 #------------------------ Liste des fichiers
-#
-#------- Sources Fortran
-
-SRCS= \
-b_error.f90 b_constants.f90 b_carry.f90 b_time.f90 \
-b_cmds.f90 b_file.f90 b_date.f90 b_datetime.f90 \
-b_dim.f90 b_var.f90 b_phy.f90 b_att.f90 \
-b_io_info.f90 b_grain.f90 l_criterion.f90 m_dredgesim_data.f90 \
-m_dredgesim_output.f90 m_dredgesim_interpolations.f90 m_dredgesim_compute.f90 m_dredgesim_update.f90 \
-m_dictionary_data.f90 m_stdat_types.f90 m_stringliste.f90 m_stdat_checks.f90 \
-m_lesehilfe.f90 m_dic_checks.f90 m_felder.f90 m_diction_ein.f90 \
-p_dictionary_ui.f90 m_dredgesim_steer.f90 m_dredgesim_errors.f90 \
-b_omi_space.f90 b_omi_xyz.f90 b_omi_ind.f90 b_omi_ele.f90 \
-b_omi_stamp.f90 b_omi_span.f90 b_omi_dim.f90 b_omi_unit.f90 \
-b_omi_quant.f90 b_omi_arg.f90 b_omi_dope.f90 b_omi_exch.f90 \
-m_h_grid_data.f90 b_point_2d.f90 m_h_grid_derive.f90 m_h_grid_omi.f90 \
-m_h_grid_delft3d.f90 m_h_grid_gitter05.f90 m_h_grid_errors.f90 m_h_grid_selafin.f90 \
-m_h_grid_convert.f90 m_h_grid_untrim.f90 m_h_grid_dimensions.f90 b_omi_exch_r.f90 \
-p_h_grid_ui.f90 m_ipds_phydef.f90 m_ipds_phyval.f90 m_ipds_physet.f90 \
-m_ipds_mespos.f90 m_ipds_region.f90 m_ipds_regphyset.f90 m_ipds_data.f90 \
-m_ipds_errors.f90 m_ipds_readfile.f90 m_ipds_derive.f90 m_ipds_omi.f90 \
-m_ipds_interpolation.f90 m_ipds_access.f90 io_ipds_ui.f90 \
-p_dredgesim_ui.f90 ext_ds_dredge_node_index.f90 p_sisyphe_ui.f90
-
 #------- Objets
 #
 TMP = $(SRCS:.f90=.o)
@@ -139,7 +117,10 @@ libprofile:
 
 #------- Regles de compilation des sources FORTRAN
 
-%.o:   	%.f90
+.SUFFIXES:
+.SUFFIXES: .f .F .F90 .f90 .o .mod .MOD
+
+.f90.o:
 	@echo "=> Compilation de $< :"
 	@if [ ! -d $(DEST)/lib ]; then \
 	echo "creation du repertoire $(DEST)";mkdir $(DEST) $(DEST)/lib $(DEST)/bin; fi
@@ -151,7 +132,7 @@ libprofile:
 	 echo "Transfert du module $(@F:.o=.MOD) ";\
 	 cp  *.MOD $(DEST)/lib/.; /bin/rm *.MOD; fi;
 
-%.f90%.o:
+.F90.o:
 	@echo "=> Compilation de $< :"
 	@if [ ! -d $(DEST)/lib ]; then \
 	echo "creation du repertoire $(DEST)";mkdir $(DEST) $(DEST)/lib $(DEST)/bin; fi

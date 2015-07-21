@@ -10,7 +10,8 @@
 !***********************************************************************
 !
 !brief    OPERATIONS ON MATRICES WITH AN EDGE-BASED STORAGE
-!         WHERE N IS A BOUNDARY MATRIX
+!+         WHERE N IS A BOUNDARY MATRIX
+!
 !code
 !+   D: DIAGONAL MATRIX
 !+   C: CONSTANT
@@ -23,6 +24,7 @@
 !+      OP = 'M=M+N   '  : ADDS N TO M
 !
 !history  F. DECUNG (LNHE)
+!+        2012
 !+        V6P3
 !+   Adapted from omseg.f
 !
@@ -69,7 +71,7 @@
 !
       INTEGER, INTENT(IN) :: NDIAG,MSEG1,MSEG2,NSEG1,NSEG2,SIZGLO,NPTFR
       INTEGER, INTENT(IN) :: GLOSEG(SIZGLO,2)
-      INTEGER, INTENT(IN) :: NBOR(NPTFR,*)
+      INTEGER, INTENT(IN) :: NBOR(*)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
       DOUBLE PRECISION, INTENT(IN)    :: DN(*),D(*)
 !     XM AND XN MAY ONLY BE OF SIZE NSEG1 IF THE MATRIX IS SYMMETRICAL

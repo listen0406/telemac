@@ -7,14 +7,14 @@
      & VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,AM1,AM2,
      & ZF,FBOR,AFBOR,BFBOR,LIMTRA,MASKTR,MESH,W,TB,
      & T1,T2,T3,T4,T5,T6,T7,T10,TE1,TE2,TE3,KDIR,KDDL,KENT,DT,ENTET,
-     & TETAT,AGGLOT,INFOGT,BILAN,OPTSUP,
+     & TETAT,AGGLOT,INFOGT,BILAN,OPTADV,
      & ISOUSI,LT,NIT,OPDTRA,OPTBAN,MSK,MASKEL,MASKPT,MBOR,
-     & S,MASSOU,OPTSOU,SLVTRA,FLBOR,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
+     & S,MASSOU,OPTSOU,SLVTRA,FLBOR,VOLU2D,V2DPAR,UNSV2D,OPTVF,FLBORTRA,
      & FLULIM,YAFLULIM,DIRFLU,RAIN,PLUIE,TRAIN,
-     & GIVEN_FLUX,FLUX_GIVEN,MAXADV)
+     & GIVEN_FLUX,FLUX_GIVEN,MAXADV,TB2,NCO_DIST,NSP_DIST)
 !
 !***********************************************************************
-! BIEF   V6P3                                   21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    DIFFUSION, ADVECTION AND SOURCE TERMS FOR A TRACER.
@@ -114,6 +114,30 @@
 !+   DIMGLO=MESH%GLOSEG%DIM1 used in call to CVTRVF_POS. Strangely 
 !+   avoids an "array temporary created" with Intel compiler.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        01/04/2014
+!+        V7P0
+!+   Now written to enable different numbering of boundary points and
+!+   boundary segments.
+!+   OPTSUP changed into OPTADV for a more general use.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        16/05/2014
+!+        V7P0
+!+   Argument VOLU2D added for calling CVTRVF.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/09/2014
+!+        V7P0
+!+   Checking mass in case of implicit source terms SMI depends on the
+!+   advection scheme, a section was added for distributive schemes.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        19/06/2015
+!+        V7P1
+!+   Adaptation to new subroutine cvtrvf with locally implicit
+!+   predictor-corrector distributive schemes.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBOR,BFBOR    |-->| COEFFICIENTS OF NEUMANN CONDITION
 !|                |   | VISC*DF/DN = AFBOR*F + BFBOR
@@ -173,15 +197,23 @@
 !| MBOR           |-->| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
+!| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+!| NSP_DIST       |-->| NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
 !| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
+!| OPTADV         |-->| ADVECTION SCHEME OPTION, THE MEANING DEPENDS ON
+!|                |   | ICONVF
+!|                |   | IF SCHEME IS SUPG:
+!|                |   | 0: NO SUPG UPWIND
+!|                |   | 1: CLASSIC SUPG
+!|                |   | 2: MODIFIED SUPG
+!|                |   | IF SCHEME IS PSI:
+!|                |   | 1: EXPLICIT
+!|                |   | 2: PREDICTOR-CORRECTOR
 !| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !|                |   | 1:NORMAL   2:WITH MASKING
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
-!| OPTSUP         |-->| SUPG OPTION
-!|                |   | 1: CLASSIC SUPG
-!|                |   | 2: MODIFIED SUPG
 !| OPTVF          |-->| OPTIONS FOR FINITE VOLUMES (SEE CVTRVF)
 !| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
 !| RAIN           |-->| IF YES: RAIN OR EVAPORATION
@@ -201,16 +233,19 @@
 !| T6             |<->| WORK BIEF_OBJ STRUCTURE
 !| T7             |<->| WORK BIEF_OBJ STRUCTURE
 !| TB             |<->| BLOCK OF WORK BIEF_OBJ STRUCTURES (CONTAINS T1,...)
+!| TB2            |<->| SECOND BLOCK OF WORK BIEF_OBJ STRUCTURES
+!|                |   | FOR IMPLICIT SCHEMES ONLY
 !| TE1,TE2,TE3    |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TETAH          |-->| IMPLICITATION BETWEEN H AND HN
 !| TETAT          |-->| IMPLICITATION COEFFICIENT OF ADVECTION
 !| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
 !| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
 !| UNSV2D         |-->| =1/V2DPAR
+!| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS (NOT ASSEMBLED IN PARALLEL)
 !| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS (ASSEMBLED IN PARALLEL)
 !| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
 !|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PERR POINT
+!|                |   | IF P1 : PER POINT
 !| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
 !| W              |-->| WORK ARRAY OF DIMENSION :
 !|                |   | NELMAX * (NOMBER OF POINTS IN AN ELEMENT)
@@ -222,6 +257,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVDFTR => CVDFTR
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
      &   ADV_PSI_NC,ADV_NSC_NC,ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
 !
@@ -231,9 +267,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: ICONVF,ISOUSI,OPTSUP,OPDTRA,KENT
+      INTEGER, INTENT(IN)           :: ICONVF,ISOUSI,OPTADV,OPDTRA,KENT
       INTEGER, INTENT(IN)           :: LT,NIT,OPTBAN,OPTSOU,KDIR,SOLSYS
       INTEGER, INTENT(IN)           :: KDDL,OPTVF,DIRFLU,MAXADV
+      INTEGER, INTENT(IN)           :: NCO_DIST,NSP_DIST
       DOUBLE PRECISION, INTENT(IN)  :: TETAT,AGGLOT,TETAH,DT,TRAIN
       DOUBLE PRECISION, INTENT(INOUT)  :: MASSOU
       LOGICAL, INTENT(IN)           :: INFOGT,BILAN,CONV,YASMH,RAIN
@@ -243,17 +280,17 @@
       TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,MASKPT,H,HN,AFBOR,BFBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: HPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: F,SM,FLBORTRA
-      TYPE(BIEF_OBJ), INTENT(IN)    :: FBOR,UCONV,VCONV,ZF
+      TYPE(BIEF_OBJ), INTENT(IN)    :: UCONV,VCONV,ZF
       TYPE(BIEF_OBJ), INTENT(IN)    :: FTILD,FN,SMI,FLULIM,PLUIE
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: SMH
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: SMH,FBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TE1,TE2,TE3,W
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T10
       TYPE(BIEF_OBJ), INTENT(IN)    :: FSCEXP,DM1,ZCONV
-      TYPE(BIEF_OBJ), INTENT(IN)    :: S,LIMTRA,V2DPAR,UNSV2D
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR
+      TYPE(BIEF_OBJ), INTENT(IN)    :: S,V2DPAR,UNSV2D,VOLU2D
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR,LIMTRA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: VISC_S,VISC
       TYPE(BIEF_OBJ), INTENT(INOUT) :: AM1,AM2,MBOR
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TB
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TB,TB2
       TYPE(BIEF_OBJ), INTENT(IN)    :: MASKTR,GIVEN_FLUX
       TYPE(BIEF_MESH)               :: MESH
 !
@@ -265,7 +302,7 @@
 !
       LOGICAL MSQ,FV_SCHEME
 !
-      CHARACTER*16 FORMUL
+      CHARACTER(LEN=16) FORMUL
 !
 !-----------------------------------------------------------------------
 !
@@ -331,16 +368,25 @@
 !
 !       ADDS SUPG CONTRIBUTION TO AM2
 !
-        IF(OPTSUP.EQ.1) THEN
+        IF(OPTADV.EQ.1) THEN
 !         CLASSICAL SUPG
           CALL KSUPG(TE1,TE2,1.D0,UCONV,VCONV,MESH)
           CALL MATRIX(AM2,'M=M+N   ','MASUPG          ',IELMF,IELMF,
      &                1.D0,TE1,TE2,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
 !
-        ELSEIF(OPTSUP.EQ.2) THEN
+        ELSEIF(OPTADV.EQ.2) THEN
 !         MODIFIED SUPG
           CALL MATRIX(AM2,'M=M+N   ','MAUGUG          ',IELMF,IELMF,
      &                0.5D0*DT,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+        ELSEIF(OPTADV.NE.0) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'CVDFTR : OPTION POUR SUPG INCONNUE =',OPTADV
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
+          ENDIF
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !     NON CONSERVATIVE, IMPLICIT N-SCHEME EQUATION
@@ -444,16 +490,25 @@
 !
 !       SUPG CONTRIBUTION TO THE MASS MATRIX
 !
-        IF(OPTSUP.EQ.1) THEN
+        IF(OPTADV.EQ.1) THEN
 !         CLASSICAL SUPG
 !         TE1 AND TE2 ALREADY COMPUTED
           CALL MATRIX(AM1,'M=M+TN    ','MATVGR          ',IELMF,IELMF,
      &                1.D0/DT,S,S,S,TE1,TE2,S,MESH,MSK,MASKEL)
 !
-        ELSEIF(OPTSUP.EQ.2) THEN
+        ELSEIF(OPTADV.EQ.2) THEN
 !         MODIFIED SUPG
           CALL MATRIX(AM1,'M=M+TN    ','MATVGR          ',IELMF,IELMF,
      &                0.5D0,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+        ELSEIF(OPTADV.NE.0) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'CVDFTR : OPTION POUR SUPG INCONNUE =',OPTADV
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
+          ENDIF
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !       END OF THE SUPG CONTRIBUTION TO THE MASS MATRIX
@@ -532,16 +587,13 @@
         ENDIF
         CALL CVTRVF(F,FN,FSCEXP,DIFT,CONV,H,HN,HPROP,UCONV,VCONV,
      &              DM1,ZCONV,SOLSYS,VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,
-     &              FBOR,MASKTR,MESH,
-     &              TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
-     &              TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &              TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
-     &              TB%ADR(22)%P,
-     &              AGGLOT,TE1,DT,ENTET,BILAN,
+     &              FBOR,MASKTR,MESH,AGGLOT,TE1,DT,ENTET,BILAN,
      &              OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
 !                                                       YAFLBOR
      &              LIMTRA%I,KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
-     &              V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN)
+     &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
+     &              RAIN,PLUIE,TRAIN,OPTADV,TB,12,AM2,TB2,
+     &              NCO_DIST,NSP_DIST,YAFLULIM,FLULIM%R)
 !       IF EXITS AT THIS POINT, THE DIRICHLET ARE NOT DONE, ALSO WORKS
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY
         IF(.NOT.DIFT) RETURN
@@ -648,11 +700,14 @@
 !   TAKES THE BOUNDARY TERMS INTO ACCOUNT IN THE DIFFUSION MATRIX
 !
         MSKNEU=3
-        CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
-     &              IELBOR(IELMF,1),IELBOR(IELMF,1),
-     &              -1.D0,AFBOR,S,S,S,S,S,
-     &              MESH,.TRUE.,MASKTR%ADR(MSKNEU)%P)
-        CALL OM( 'M=M+N   ' , AM2 , MBOR , S , C , MESH )
+!
+        IF(MESH%NELEB.GT.0) THEN
+          CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
+     &                IELBOR(IELMF,1),IELBOR(IELMF,1),
+     &                -1.D0,AFBOR,S,S,S,S,S,
+     &                MESH,.TRUE.,MASKTR%ADR(MSKNEU)%P)
+          CALL OM( 'M=M+N   ' , AM2 , MBOR , S , C , MESH )
+        ENDIF
 !
 !       EXPLICIT DIFFUSION TERM
 !
@@ -819,15 +874,26 @@
 !-----------------------------------------------------------------------
 !
       IF(YASMI.AND.BILAN) THEN
-!       NOTE JMH: WE ASSUME HERE THAT AM2 HAS NOT BEEN DESTROYED IN
-!                 SOLVE (THIS WOULD BE THE CASE WITH SOME PRECONDITIONING
-!                 BUT IN THIS CASE AM2 COULD NOT BE USED BEFORE)
-        CALL MATVEC( 'X=AY    ',T2,AM2,F,C,MESH)
-        IF(NCSIZE.GT.1) THEN
-          CALL PARCOM(T2,2,MESH)
-          MASSOU = MASSOU - DT*P_DOTS(T2,HPROP,MESH)
-        ELSE
-          MASSOU = MASSOU - DT*DOTS(T2,HPROP)
+        IF(YASMI.AND..NOT.(FV_SCHEME.AND.CONV)) THEN
+!         NOTE JMH: WE ASSUME HERE THAT AM2 HAS NOT BEEN DESTROYED IN
+!                   SOLVE (THIS WOULD BE THE CASE WITH SOME PRECONDITIONING
+!                   BUT IN THIS CASE AM2 COULD NOT BE USED BEFORE)
+          CALL MATVEC( 'X=AY    ',T2,AM2,F,C,MESH)
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(T2,2,MESH)
+            MASSOU = MASSOU - DT*P_DOTS(T2,HPROP,MESH)
+          ELSE
+            MASSOU = MASSOU - DT*DOTS(T2,HPROP)
+          ENDIF
+        ELSEIF(YASMI.AND.(FV_SCHEME.AND.CONV)) THEN
+!         THIS IS CONSISTENT WITH WHAT IS DONE
+!         AT THE END OF CVTRVF_POS, FOR SCHEME 13 OR 14.
+          C=0.D0
+          DO I=1,SMI%DIM1
+            C = C + DT*SMI%R(I)*F%R(I)*VOLU2D%R(I)
+          ENDDO
+          IF(NCSIZE.GT.1) C=P_DSUM(C)
+          MASSOU=MASSOU+C
         ENDIF
       ENDIF
 !
@@ -853,3 +919,4 @@
 !
       RETURN
       END
+

@@ -120,7 +120,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
 !   INITIALISES THE GEOMETRICAL VARIABLES
 !
@@ -147,7 +147,7 @@
       A22(IELEM) = - A12(IELEM) - A32(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
@@ -155,7 +155,7 @@
 !  CASE OF DERIVATIVE WRT Y =
 !================================
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
 !   INITIALISES THE GEOMETRICAL VARIABLES
 !
@@ -182,7 +182,7 @@
       A22(IELEM) = -A12(IELEM) -A32(IELEM)
       A33(IELEM) = -A13(IELEM) -A23(IELEM)
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
         ELSE
 !
@@ -201,14 +201,14 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-       IF (LNG.EQ.1) WRITE(LU,100) IELMF
-       IF (LNG.EQ.2) WRITE(LU,101) IELMF
-100    FORMAT(1X,'MT08AA (BIEF) :',/,
-     &        1X,'DISCRETISATION DE F : ',1I6,' NON PREVUE')
-101    FORMAT(1X,'MT08AA (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF F : ',1I6,' NOT AVAILABLE')
-       CALL PLANTE(1)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELMF
+        IF (LNG.EQ.2) WRITE(LU,101) IELMF
+100     FORMAT(1X,'MT08AA (BIEF) :',/,
+     &         1X,'DISCRETISATION DE F : ',1I6,' NON PREVUE')
+101     FORMAT(1X,'MT08AA (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF F : ',1I6,' NOT AVAILABLE')
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------

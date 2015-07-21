@@ -130,9 +130,9 @@ NIVEAU= 2
 AIDE = '1 : Ancien Produit  2 : Nouveau Produit Frontal' 
 AIDE1 = '1 : Classical Product  2 : New Frontal Product' 
  
-NOM = 'USER CRAY' 
+NOM = 'USER CRAY'  
 NOM1 = 'USER CRAY' 
-TYPE = CARACTERE 
+TYPE = CARACTERE   
 INDEX = 4 
 TAILLE = 0 
 DEFAUT = ' ' 
@@ -875,8 +875,8 @@ TYPE = REEL
 INDEX = 4 
 MNEMO = 'ZERO' 
 TAILLE = 0 
-DEFAUT = 1.E-12 
-DEFAUT1 = 1.E-12 
+DEFAUT = 1.E-10 
+DEFAUT1 = 1.E-10 
 RUBRIQUE = 'PARAMETRES NUMERIQUES,SOLVEUR';'INFORMATION' 
 RUBRIQUE1 = 'NUMERICAL PARAMETERS,SOLVER';'INFORMATION' 
 COMPORT = 
@@ -1447,8 +1447,8 @@ NOM1 = 'RELEASE'
 TYPE = CARACTERE 
 INDEX = 11 
 TAILLE = 0 
-DEFAUT =  V6P3 
-DEFAUT1 = V6P3
+DEFAUT =  V7P0 
+DEFAUT1 = V7P0
 RUBRIQUE = 'ENTREES-SORTIES,GENERALITES';'CALCUL' 
 RUBRIQUE1 = 'INPUT-OUTPUT,INFORMATION';'COMPUTATIONAL INFORMATION' 
 COMPORT = 'Foreground ("ENTREES-SORTIES,GENERALITES*CALCUL")  
@@ -1561,6 +1561,30 @@ utilisee pour le calcul.'
 AIDE1 = ' 
 Name of a potential bathymetry file. If this key-word is specified, 
 the bathymetry which it is defining is accounted for.' 
+ 
+ 
+NOM = 'FICHIER DE DONNEES TOMAWAC 1' 
+NOM1 = 'TOMAWAC DATA FILE 1' 
+TYPE = CARACTERE 
+INDEX = 35 
+MNEMO = 'NOMTC1' 
+TAILLE = 0 
+SUBMIT = 'NTC1-READ-30;ARTTC1;FACUL;BIN;LIT;SCAL' 
+DEFAUT = ' ' 
+DEFAUT1 = ' ' 
+RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES ' 
+COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)' 
+CHOIX = 'binaire1' 
+APPARENCE = 'LISTE IS EDITABLE' 
+NIVEAU= 1  
+AIDE = ' 
+Fichier binaire contenant un spectre issu de TOMAWAC. 
+Les donnees de ce fichier seront a lire sur le canal 30.' 
+AIDE1 = ' 
+Data file, written in binary mode, given a tomawac spectrum. 
+Data of this file must be read on unit 30.' 
+ 
  
 NOM = 'FICHIER DE DONNEES BINAIRE 1' 
 NOM1 = 'BINARY DATA FILE 1' 
@@ -1774,8 +1798,8 @@ Possible values are :
            the machine on which the user is working. 
            It then concerns usual READ and WRITE instructiions.' 
  
-NOM = 'PRECISION SUR LES SOUS-ITERATIONS' 
-NOM1 = 'SUB-ITERATIONS ACCURACY' 
+NOM = 'PRECISION SUR LES SOUS-ITERATIONS POUR LA DISSIPATION' 
+NOM1 = 'SUB-ITERATIONS ACCURACY FOR DISSIPATION' 
 TYPE = REEL 
 INDEX = 18 
 MNEMO = 'EPSDIS' 
@@ -1794,6 +1818,43 @@ du coefficient de dissipation.'
 AIDE1 = ' 
 Fixes the accuracy requested for sub-iterations necessary to 
 determine the dissipation coefficients.' 
+ 
+NOM = 'PRECISION SUR LES SOUS-ITERATIONS POUR COURANT' 
+NOM1 = 'SUB-ITERATIONS ACCURACY FOR CURRENT' 
+TYPE = REEL 
+INDEX = 36 
+MNEMO = 'EPSDIR' 
+TAILLE = 0 
+DEFAUT = 1.E-2 
+DEFAUT1 = 1.E-2 
+RUBRIQUE = 'COURANT';'GENERALITES' 
+RUBRIQUE1 = 'CURRENT';'INFORMATION' 
+NIVEAU= 3 
+AIDE = ' 
+Donne la precision requise pour les sous-iterations du calcul 
+du nombre d''onde en presencede courant (vecteur d''onde).' 
+AIDE1 = ' 
+Fixes the accuracy requested for sub-iterations necessary to 
+determine the wave vector.' 
+ 
+NOM = 'PRECISION SUR LES SOUS-ITERATIONS POUR TETAP' 
+NOM1 = 'SUB-ITERATIONS ACCURACY FOR TETAP' 
+TYPE = REEL 
+INDEX = 37 
+MNEMO = 'EPSTP' 
+TAILLE = 0 
+DEFAUT = 1.E-2 
+DEFAUT1 = 1.E-2 
+RUBRIQUE = 'TETAP CONVERGENCE';'GENERALITES' 
+RUBRIQUE1 = 'TETAP CONVERGENCE';'INFORMATION' 
+NIVEAU= 3 
+AIDE = ' 
+Donne la precision requise pour les sous-iterations du calcul 
+automatique de cos(TETAP).                                   ' 
+AIDE1 = ' 
+Fixes the accuracy requested for sub-iterations necessary to 
+determine value of TETAP (criterion on cos(TETAP).           ' 
+ 
  
 NOM = 'DEFERLEMENT' 
 NOM1 = 'BREAKING' 
@@ -1857,7 +1918,84 @@ AIDE =
 AIDE1 = 
  'TRUE : WAVE REFRACTION DUE TO CURRENT IS
   DESCRIBED USING KOSTENSE MODEL (1988)'
- 
+
+NOM = 'CALCUL AUTOMATIQUE DE TETAP' 
+NOM1 = 'AUTOMATIC TETAP CALCULATION' 
+TYPE = LOGIQUE 
+INDEX = 14 
+MNEMO = 'LANGAUTO' 
+TAILLE = 0 
+DEFAUT = NON 
+DEFAUT1 = NON 
+RUBRIQUE = 'ANGLE DE REFLEXION';'TETAP' 
+RUBRIQUE1 = 'REFLEXION ANGLE';'TETAP' 
+NIVEAU= 1 
+AIDE = 
+ 'TRUE : CALCUL AUTO DES ANGLES TETAP
+ (basee sur la direction de la vitesse)'
+AIDE1 = 
+ 'TRUE : AUTOMATIC CALCULATION OF TETAP
+  (based on velocity direction)        '
+
+NOM =  'CALCUL AUTOMATIQUE DE LA PHASE' 
+NOM1 = 'AUTOMATIC CALCULATION OF PHASE' 
+TYPE = LOGIQUE 
+INDEX = 15 
+MNEMO = 'LPHASEAUTO' 
+TAILLE = 0 
+DEFAUT = NON 
+DEFAUT1 = NON 
+RUBRIQUE = 'PHASE DE L ONDE INCIDENTE';'PHASE' 
+RUBRIQUE1 = 'INCIDENT WAVE PHASE';'PHASE' 
+NIVEAU= 1 
+AIDE = 
+ 'TRUE : CALCUL AUTOMATIQUE DE LA PHASE
+ (basee sur une profondeur de reference)'
+AIDE1 = 
+ 'TRUE : AUTOMATIC CALCULATION OF INCIDENTE PHASE
+  (based on reference water depth)        '
+
+
+NOM  = 'PROFONDEUR DE REFERENCE POUR LA PHASE AUTOMATIQUE' 
+NOM1 = 'REFERENCE WATER DEPTH FOR AUTOMATIC PHASE' 
+TYPE = REEL 
+INDEX = 34 
+MNEMO = 'DEPREF' 
+TAILLE = 0 
+DEFAUT = -1.0 
+DEFAUT1 = -1.0 
+RUBRIQUE  = 'DEFINITION DE LA PHASE';' PROFONDEUR DE REFERENCE' 
+RUBRIQUE1 = 'PHASE DEFINITION';'REFERENCE WATER DEPTH' 
+NIVEAU = 1 
+AIDE = 
+'PROFONDEUR DE REFERENCE POUR LE CALCUL DE LA PHASE.
+ ESSAYEZ DE METTRE LA FRONTIERE INCIDENTE SUR UNE ZONE
+ DE BATHYMETRIE HOMOGENE. LA PROFONDEUR A RENSEIGNER 
+ DOIT ETRE REPRESENTATIVE DE LA PROFONDEUR D EAU SUR
+ LA FRONTIERE'
+AIDE1 = 
+'WATER DEPTH FOR AUTOMATIC INCIDENT PHASE CALCULATION.
+ TRY TO PUT THE INCIDENT WAVE BOUNDARY ON A REGULAR 
+ TOPOGRAPHY ZONE. THE REFERENCE WATER DEPTH SHOULD BE
+ REPRESENTATIVE OF THE WATER DEPTH ON THE BOUNDARY'
+
+NOM = 'COORDONNEES DE REFERENCE POUR LA PHASE' 
+NOM1 = 'PHASE REFERENCE COORDINATES' 
+TYPE = REEL 
+INDEX = 35 
+MNEMO = 'X_PHREF,Y_PHREF' 
+TAILLE = 2 
+DEFAUT  = 0;0 
+DEFAUT1 = 0;0 
+RUBRIQUE = 'GENERALITES';'DEFINITION DE LA PHASE' 
+RUBRIQUE1 = 'INFORMATION';'PHASE DEFINITION' 
+NIVEAU = 1 
+AIDE = 'Coordonnees pour l origine des phases. Ne change rien
+        aux hauteurs de vagues calculees' 
+AIDE1 = 'Coordinates of reference point for phase.Will 
+         not change the wave height computed' 
+
+
 NOM = 'KDALLY' 
 NOM1 = 'KDALLY'  
 TYPE = REEL 
@@ -1957,6 +2095,135 @@ AIDE1 = '
 Fixes the relaxation coefficient used between two sub-iterations 
 for the computation of the dissipation term.' 
  
+NOM = 'MAXIMUM DE SOUS-ITERATIONS POUR TETAP' 
+NOM1 = 'MAXIMUM OF SUB-ITERATIONS FOR TETAP' 
+TYPE = ENTIER 
+INDEX = 27 
+MNEMO = 'NITTP' 
+TAILLE = 0 
+DEFAUT = 15 
+DEFAUT1 = 15 
+RUBRIQUE = 'DISSIPATION';'GENERALITES' 
+RUBRIQUE1 = 'DISSIPATION';'INFORMATION' 
+COMPORT = 'Foreground 
+("DISSIPATION*GENERALITES") 
+IS VALEUR (RED)' 
+NIVEAU= 3 
+AIDE = ' 
+Donne le nombre maximum admis de sous-iterations pour le calcul 
+automatique de tetap' 
+AIDE1 = ' 
+Fixes the maximum number of sub-iterations for the automatic 
+computation of tetap' 
+ 
+NOM = 'RELAXATION SUR TETAP' 
+NOM1 = 'RELAXATION ON TETAP'  
+TYPE = REEL 
+INDEX = 38 
+MNEMO = 'RELTP' 
+TAILLE = 0 
+DEFAUT = 1. 
+DEFAUT1 = 1. 
+RUBRIQUE = 'DISSIPATION';'GENERALITES' 
+RUBRIQUE1 = 'DISSIPATION';'INFORMATION' 
+COMPORT = 'Foreground 
+("DISSIPATION*GENERALITES") 
+IS VALEUR (RED)' 
+NIVEAU= 3 
+AIDE = ' 
+Donne le coefficient de relaxation entre deux sous-iterations 
+pour le calcul de l angle d incidence automatique.' 
+AIDE1 = ' 
+Fixes the relaxation coefficient used between two sub-iterations 
+for the computation of automatic tetap.' 
+
+
+NOM = 'CHAINAGE TOMAWAC 1' 
+NOM1 = 'CHAINING TOMAWAC 1' 
+TYPE = LOGIQUE 
+INDEX = 16 
+MNEMO = 'CHAINTWC' 
+TAILLE = 0 
+DEFAUT =  NON 
+DEFAUT1 =  NON 
+RUBRIQUE = 'CHAINAGE';'TOMAWAC'  
+RUBRIQUE1 = 'CHAINAGE';'TOMAWAC' 
+COMPORT = 'Foreground 
+("CHAINAGE*TOMAWAC") 
+IS VALEUR (BLUE)' 
+NIVEAU= 1 
+AIDE = ' 
+Oui, si on imposer un spectre tomawac unique sur la frontiere
+onde incidente.' 
+AIDE1 = ' 
+Yes, if one wants to use a spectrum from TOMAWAC on the incident
+boundary.' 
+
+NOM = 'NOMBRE DE DIRECTION DANS LE SPECTRE TOMAWAC' 
+NOM1 = 'NUMBER OF DIRECTIONS IN TOMAWAC SPECTRUM'  
+TYPE = INTEGER 
+INDEX = 28 
+MNEMO = 'NDTWC' 
+TAILLE = 0 
+DEFAUT = 0 
+DEFAUT1 = 0 
+RUBRIQUE = 'CHAINAGE';'TOMAWAC' 
+RUBRIQUE1 = 'CHAINING';'TOMAWAC' 
+COMPORT = 'Foreground 
+("CHAINAGE*TOMAWAC") 
+IS VALEUR (RED)' 
+NIVEAU= 3 
+AIDE = ' 
+Indique le nombre de directions dans le spectre importe 
+depuis TOMAWAC' 
+AIDE1 = ' 
+Give the number of direction in the TOMAWAC imported
+spectrum' 
+
+NOM = 'NOMBRE DE FREQUENCES DANS LE SPECTRE TOMAWAC' 
+NOM1 = 'NUMBER OF FREQUENCIES IN TOMAWAC SPECTRUM'  
+TYPE = INTEGER 
+INDEX = 29 
+MNEMO = 'NFTWC' 
+TAILLE = 0 
+DEFAUT = 0 
+DEFAUT1 = 0 
+RUBRIQUE = 'CHAINAGE';'TOMAWAC' 
+RUBRIQUE1 = 'CHAINING';'TOMAWAC' 
+COMPORT = 'Foreground 
+("CHAINAGE*TOMAWAC") 
+IS VALEUR (RED)' 
+NIVEAU= 3 
+AIDE = ' 
+Indique le nombre de frequences dans le spectre importe 
+depuis TOMAWAC' 
+AIDE1 = ' 
+Give the number of frequences in the TOMAWAC imported
+spectrum' 
+
+NOM = 'INSTANT DE LECTURE DU SPECTRE TOMAWAC' 
+NOM1 = 'INSTANT FOR READING TOMAWAC SPECTRUM'  
+TYPE = REEL 
+INDEX = 39 
+MNEMO = 'TPSTWC' 
+TAILLE = 0 
+DEFAUT = 0. 
+DEFAUT1 = 0. 
+RUBRIQUE = 'CHAINAGE';'TOMAWAC' 
+RUBRIQUE1 = 'CHAINING';'TOMAWAC' 
+COMPORT = 'Foreground 
+("CHAINAGE*TOMAWAC") 
+IS VALEUR (RED)' 
+NIVEAU= 3 
+AIDE = ' 
+Indique l instant de calcul TOMAWAC associe au spectre
+qui doit etre importe dans ARTEMIS' 
+AIDE1 = ' 
+Give the instant of the TOMAWAC computation at which we
+want to import the spectrum for ARTEMIS' 
+
+
+
 NOM = 'ALPHA' 
 NOM1 = 'ALPHA'  
 TYPE = REEL 
@@ -2667,6 +2934,31 @@ Possible values are:
 - SERAFIND: classical double precision format in Telemac; 
 - MED     : MED format based on HDF5' 
  
+
+
+NOM = 'FORMAT DU FICHIER DE DONNEES TOMAWAC 1' 
+NOM1 = 'TOMAWAC DATA FILE 1 FORMAT' 
+TYPE = CARACTERE 
+INDEX = 34 
+MNEMO = 'ART_FILES(ARTTC1)%FMT' 
+DEFAUT = 'SERAFIN ' 
+DEFAUT1 = 'SERAFIN ' 
+CHOIX = 'SERAFIN ';'SERAFIND';'MED     ' 
+NIVEAU = 2 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES' 
+AIDE = 'Format du fichier de resultats du calcul precedent. 
+Les valeurs possibles sont : 
+- SERAFIN : format standard simple precision pour Telemac;  
+- SERAFIND: format standard double precision pour Telemac; 
+- MED     : format MED base sur HDF5' 
+AIDE1 = 'Previous computation results file format. 
+Possible values are: 
+- SERAFIN : classical single precision format in Telemac;  
+- SERAFIND: classical double precision format in Telemac; 
+- MED     : MED format based on HDF5' 
+
+
  
 NOM = 'FORMAT DU FICHIER DE DONNEES BINAIRE 1' 
 NOM1 = 'BINARY DATA FILE 1 FORMAT' 
@@ -2769,7 +3061,7 @@ NOM1 = 'LIST OF FILES'
 TYPE = CARACTERE 
 INDEX = 99 
 MNEMO = '' 
-TAILLE = 14 
+TAILLE = 15 
 DEFAUT = 'FICHIER DES PARAMETRES'; 
          'DICTIONNAIRE'; 
          'FICHIER FORTRAN'; 
@@ -2783,7 +3075,8 @@ DEFAUT = 'FICHIER DES PARAMETRES';
          'FICHIER DE DONNEES FORMATE 2'; 
          'FICHIER DE RESULTATS BINAIRE'; 
          'FICHIER DE RESULTATS FORMATE'; 
-         'FICHIER DE REFERENCE' 
+         'FICHIER DE REFERENCE'; 
+         'FICHIER DE DONNEES TOMAWAC 1' 
 DEFAUT1 ='STEERING FILE'; 
          'DICTIONARY'; 
          'FORTRAN FILE'; 
@@ -2797,8 +3090,8 @@ DEFAUT1 ='STEERING FILE';
          'FORMATTED DATA FILE 2'; 
          'BINARY RESULTS FILE'; 
          'FORMATTED RESULTS FILE'; 
-         'REFERENCE FILE' 
- 
+         'REFERENCE FILE' ;
+         'TOMAWAC DATA FILE 1'
  
 //----Librairies du code------------------------------------------- 
 // 

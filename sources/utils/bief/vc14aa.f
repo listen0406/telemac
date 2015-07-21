@@ -63,7 +63,7 @@
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF !, EX_VC14AA => VC14AA
+      USE BIEF, EX_VC14AA => VC14AA
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -106,7 +106,7 @@
      &     .OR.(IELMU.EQ.12.AND.IELMV.EQ.12)
      &     .OR.(IELMU.EQ.13.AND.IELMV.EQ.13)) THEN
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         X2  = XEL(IELEM,2)
         X3  = XEL(IELEM,3)
@@ -126,7 +126,7 @@
         W2(IELEM) = FACT
         W3(IELEM) = FACT
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 !
@@ -134,26 +134,26 @@
 !
 !-----------------------------------------------------------------------
 !
-       IF (LNG.EQ.1) WRITE(LU,100) IELMU,SU%NAME
-       IF (LNG.EQ.1) WRITE(LU,200) IELMV,SV%NAME
-       IF (LNG.EQ.1) WRITE(LU,300)
-       IF (LNG.EQ.2) WRITE(LU,101) IELMU,SU%NAME
-       IF (LNG.EQ.2) WRITE(LU,201) IELMV,SV%NAME
-       IF (LNG.EQ.2) WRITE(LU,301)
-100    FORMAT(1X,'VC14AA (BIEF) :',/,
-     &        1X,'DISCRETISATION DE U : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-200    FORMAT(1X,'DISCRETISATION DE V : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-300    FORMAT(1X,'CAS NON PREVU')
-101    FORMAT(1X,'VC14AA (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF U:',1I6,
-     &        1X,'REAL NAME: ',A6)
-201    FORMAT(1X,'DISCRETIZATION OF V:',1I6,
-     &        1X,'REAL NAME: ',A6)
-301    FORMAT(1X,'CASE NOT IMPLEMENTED')
-       CALL PLANTE(1)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELMU,SU%NAME
+        IF (LNG.EQ.1) WRITE(LU,200) IELMV,SV%NAME
+        IF (LNG.EQ.1) WRITE(LU,300)
+        IF (LNG.EQ.2) WRITE(LU,101) IELMU,SU%NAME
+        IF (LNG.EQ.2) WRITE(LU,201) IELMV,SV%NAME
+        IF (LNG.EQ.2) WRITE(LU,301)
+100     FORMAT(1X,'VC14AA (BIEF) :',/,
+     &         1X,'DISCRETISATION DE U : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+200     FORMAT(1X,'DISCRETISATION DE V : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+300     FORMAT(1X,'CAS NON PREVU')
+101     FORMAT(1X,'VC14AA (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF U:',1I6,
+     &         1X,'REAL NAME: ',A6)
+201     FORMAT(1X,'DISCRETIZATION OF V:',1I6,
+     &         1X,'REAL NAME: ',A6)
+301     FORMAT(1X,'CASE NOT IMPLEMENTED')
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

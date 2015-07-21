@@ -64,16 +64,14 @@
         IF(LNG.EQ.1) WRITE(LU,*) 'P_DMAX : ERREUR DANS MPI_ALLREDUCE'
         IF(LNG.EQ.2) WRITE(LU,*) 'P_DMAX: ERROR IN MPI_ALLREDUCE'
         WRITE(LU,*) 'MPI ERROR ',IER
+        CALL PLANTE(1)
         STOP
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_DMAX VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_DMAX IN ITS VOID VERSION'
 !
       P_DMAX=MYPART
 !
-      STOP
 #endif
 !
 !-----------------------------------------------------------------------

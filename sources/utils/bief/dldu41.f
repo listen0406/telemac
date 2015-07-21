@@ -112,12 +112,12 @@
 ! REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY
 !
       IF(TYPDIA(1:1).NE.'I'.AND.NCSIZE.LE.1) THEN
-         IF (LNG.EQ.1) WRITE(LU,1000) TYPDIA(1:1)
-         IF (LNG.EQ.2) WRITE(LU,1001) TYPDIA(1:1)
-1000     FORMAT(1X,'DLDU41 (BIEF) : DIAGONALE DE A NON EGALE A I :',A1)
-1001     FORMAT(1X,'DLDU41 (BIEF) : DIAGONAL OF A NOT EQUAL TO I :',A1)
-         CALL PLANTE(0)
-         STOP
+        IF (LNG.EQ.1) WRITE(LU,1000) TYPDIA(1:1)
+        IF (LNG.EQ.2) WRITE(LU,1001) TYPDIA(1:1)
+1000    FORMAT(1X,'DLDU41 (BIEF) : DIAGONALE DE A NON EGALE A I :',A1)
+1001    FORMAT(1X,'DLDU41 (BIEF) : DIAGONAL OF A NOT EQUAL TO I :',A1)
+        CALL PLANTE(0)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -126,7 +126,7 @@
 !
         IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*15 )
 !
-        DO 100 IELEM=1,NELEM
+        DO IELEM=1,NELEM
 !
 ! MATRIX TO FACTORISE (SYMMETRICAL WITH 1S ON THE DIAGONAL)
 !
@@ -242,7 +242,7 @@
            W(IELEM,5)    = BETA55
            W(IELEM,6)    = BETA66
 !
-100     CONTINUE
+        ENDDO ! IELEM
 !
 !-----------------------------------------------------------------------
 !
@@ -250,7 +250,7 @@
 !
         IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*30 )
 !
-        DO 200 IELEM=1,NELEM
+        DO IELEM=1,NELEM
 !
 ! MATRIX TO FACTORISE (WITH 1S ON THE DIAGONAL)
 !
@@ -402,17 +402,17 @@
            W(IELEM,5)    = BETA55
            W(IELEM,6)    = BETA66
 !
-200     CONTINUE
+        ENDDO ! IELEM
 !
 !-----------------------------------------------------------------------
 !
       ELSE
-         IF (LNG.EQ.1) WRITE(LU,2000) TYPEXA(1:1)
-         IF (LNG.EQ.2) WRITE(LU,2001) TYPEXA(1:1)
-2000     FORMAT(1X,'DLDU41 (BIEF) : TYPE DE MATRICE NON PREVU :',A1)
-2001     FORMAT(1X,'DLDU41 (BIEF) : TYPE OF MATRIX NOT AVAILABLE :',A1)
-         CALL PLANTE(0)
-         STOP
+        IF (LNG.EQ.1) WRITE(LU,2000) TYPEXA(1:1)
+        IF (LNG.EQ.2) WRITE(LU,2001) TYPEXA(1:1)
+2000    FORMAT(1X,'DLDU41 (BIEF) : TYPE DE MATRICE NON PREVU :',A1)
+2001    FORMAT(1X,'DLDU41 (BIEF) : TYPE OF MATRIX NOT AVAILABLE :',A1)
+        CALL PLANTE(0)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------

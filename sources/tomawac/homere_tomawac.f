@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TOMAWAC   V6P3                                   21/08/2010
+! TOMAWAC   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    MAIN PROGRAM FOR TOMAWAC.
@@ -33,6 +33,11 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  C VILLARET (HRW+EDF) & J-M HERVOUET (EDF - LNHE)
+!+        18/09/2014
+!+        V7P0
+!+   Adding STRA01 for the variable ORBVEL_TEL in wac arguments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,7 +71,7 @@
 !
       WRITE(LU,100)
       WRITE(LU,110)
-100   FORMAT(100(1H-),////////,
+100   FORMAT(100('-'),////////,
      &16X,
      &'TTTTT  OOOOO  M   M  AAAAA  W   W  AAAAA  CCCCC '
      &,/,16X,
@@ -89,7 +94,7 @@
      &,/,15X,
      &'           _____|____|____|____\\\__       '
      &,/,15X,
-     &'  ---------\               6.3  /---------  '
+     &'  ---------\               7.0  /---------  '
      &,/,15X,
      &'    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
      &,/,15X,
@@ -123,7 +128,7 @@
 !     CALLS THE REAL MAIN PROGRAM
 !
       CALL WAC(-1,STRA01,STRA01,STRA01,STRA01,STRA01,STRA01,STRA01,
-     &         CODE,0.D0,0.D0,0,1,STRA01,STRA01,STRA01)
+     &         CODE,0.D0,0.D0,0,1,STRA01,STRA01,STRA01,STRA01)
 !
 !-----------------------------------------------------------------------
 !
@@ -147,5 +152,5 @@
 !
 !-----------------------------------------------------------------------
 !
-      STOP
+      STOP 0
       END

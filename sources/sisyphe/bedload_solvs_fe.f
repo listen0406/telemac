@@ -181,13 +181,13 @@
 !     ADD LEGO=.FALSE. WHEN IT IS AN OPTIONAL ARGUMENT
 !
       CALL VECTOR(T1,'=','VGRADP          ',QSX%ELM,-1.D0,
-     *            S,S,S,QSX,QSY,S,MESH,MSK,MASKEL,LEGO=.FALSE.)
+     &            S,S,S,QSX,QSY,S,MESH,MSK,MASKEL,LEGO=.FALSE.)
 !
       CALL POSITIVE_DEPTHS(T1,T2,T3,T4,HZ,HZN,MESH,
      &                     FLODEL,.TRUE.,FLBCLA,DT,UNSV2D,NPOIN,
      &                     GLOSEG(1:DIMGLO,1),GLOSEG(1:DIMGLO,2),
-     &                     MESH%NBOR%I,NPTFR,.FALSE.,T8,.FALSE.,
-!                                                    VOID
+     &                     MESH%NBOR%I,NPTFR,T8,.FALSE.,
+!                                            VOID
      &                     1,FLULIM,
      &                     LIMTEC%I,T8%R  ,KDIR,ENTET,MESH%W%R,
 !                                   EBOR%R

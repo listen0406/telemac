@@ -3,7 +3,7 @@
 !                       *********************
 !
 !***********************************************************************
-!  STBTEL VERSION 6.3     19/02/2009   J-M HERVOUET (LNH) 01 30 87 80 18
+!  STBTEL VERSION 7.0     19/02/2009   J-M HERVOUET (LNH) 01 30 87 80 18
 !
 !***********************************************************************
 !
@@ -121,7 +121,7 @@
      &14X,'   SSSSS    T    BBBB     T    EEEE   L    ',/,
      &14X,'       S    T    B   B    T    E      L    ',/,
      &14X,'   SSSSS    T    BBBB     T    EEEEE  LLLLL',//,
-     &14X,'            VERSION 6.3  FORTRAN 90                 ',/////)
+     &14X,'            VERSION 7.0  FORTRAN 90                 ',/////)
 !
 !=======================================================================
 ! LECTURE DU FICHIER CAS
@@ -216,18 +216,18 @@
       NSFOND = 0
 !
       IF (MAILLE.EQ.'SELAFIN') THEN
-         CALL INISEL (NPOIN1,TYPELE,STD,NSFOND,FUSION,IHAUT,
+        CALL INISEL (NPOIN1,TYPELE,STD,NSFOND,FUSION,IHAUT,
      &                NGEO , NFO1)
       ELSEIF (MAILLE.EQ.'TRIGRID') THEN
-         CALL INITRI (NPOIN1,TYPELE,NGEO,NFO1)
+        CALL INITRI (NPOIN1,TYPELE,NGEO,NFO1)
       ELSEIF (MAILLE.EQ.'FASTTABS') THEN
-         CALL INIFAS (TYPELE,NGEO)
+        CALL INIFAS (TYPELE,NGEO)
       ELSEIF (MAILLE.EQ.'SIMAIL') THEN
-         CALL INISIM (NPOIN1,TYPELE,INOP5,NGEO)
+        CALL INISIM (NPOIN1,TYPELE,INOP5,NGEO)
       ELSEIF (MAILLE.EQ.'ADCIRC') THEN
-         CALL INIADC (NPOIN1,TYPELE,NSFOND,IHAUT,NGEO,TITRE)
+        CALL INIADC (NPOIN1,TYPELE,NSFOND,IHAUT,NGEO,TITRE)
       ELSE
-         CALL INISTB (NPOIN1,TYPELE,MAILLE,PRECIS,NGEO,
+        CALL INISTB (NPOIN1,TYPELE,MAILLE,PRECIS,NGEO,
      &                NSEC2,NSEC11,NSEC12)
       ENDIF
 !
@@ -279,5 +279,5 @@
 !
 !-----------------------------------------------------------------------
 !
-      STOP
+      STOP 0
       END

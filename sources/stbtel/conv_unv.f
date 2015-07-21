@@ -261,7 +261,7 @@
             CASE DEFAULT
               IF(LNG.EQ.1) WRITE(LU,*) 'TYPE UNV INCONNU :',ELEM
               IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN UNV TYPE:',ELEM
-              CALL PLANTE2(-1)
+              CALL PLANTE(1)
             END SELECT
           ENDDO
           DEALLOCATE(TEMPO)
@@ -468,7 +468,11 @@
       DOUBLE PRECISION :: XB(3)
       CHARACTER*80 :: TITLE2
       INTEGER, ALLOCATABLE :: NCOLOR(:)
+      INTEGER, ALLOCATABLE :: MYVALFAM(:)
+      INTEGER, ALLOCATABLE :: SORT(:)
       INTEGER :: ELEM
+      INTEGER :: TEMPMIN
+      INTEGER :: POS(1)
 !      
       WRITE(LU,*) '----------------------------------------------------'
       IF(LNG.EQ.1) WRITE(LU,*) '------DEBUT ECRITURE DU FICHIER UNV'
@@ -477,17 +481,47 @@
 !      
 !-----------------------------------------------------------------------
 !
+      NOUT = 666
       OPEN(NOUT,IOSTAT=IERR,FILE=LOGFILE2,STATUS='NEW',FORM='FORMATTED')
       CALL FNCT_CHECK(IERR,'OPEN '//TRIM(LOGFILE2))
       WRITE(NOUT,*) 'TOTAL NO. OF NODES                   :',MESH2%NPOIN
       WRITE(NOUT,*) 'TOTAL NO. OF ELEMENTS                :',
      &              MESH2%NELEM+MESH2%NELEM2
-      WRITE(NOUT,*) 'TOTAL NO. OF FAMILIES                :',MESH2%NFAM
-      WRITE(NOUT,*) 'LIST OF FAMILIES, FAMILY_ID, COLOR_ID :'
-      DO I=1,MESH2%NFAM
-        WRITE(NOUT,'(A16,A2,I4,A1,I4)') MESH2%NAMEFAM(I),' :',
-     &               MESH2%IDFAM(I),',',MESH2%VALFAM(I)
-      ENDDO
+      IF(MESH2%NFAM.NE.0) THEN
+        WRITE(NOUT,*)'TOTAL NO. OF FAMILIES                :',MESH2%NFAM
+        WRITE(NOUT,*) 'LIST OF FAMILIES, FAMILY_ID, COLOR_ID :'
+        DO I=1,MESH2%NFAM
+          WRITE(NOUT,'(A,A2,I4,A1,I4)') MESH2%NAMEFAM(I),' :',
+     &                 MESH2%IDFAM(I),',',MESH2%VALFAM(I)
+        ENDDO
+        ALLOCATE(MYVALFAM(MESH2%NFAM))
+        ALLOCATE(SORT(MESH2%NFAM))
+        MYVALFAM = MESH2%VALFAM
+        SORT = -1
+        I = 0
+        TEMPMIN = MINVAL(MYVALFAM)
+        DO WHILE (TEMPMIN.LT.100)
+          I = I + 1
+          SORT(I) = TEMPMIN
+          POS = MINLOC(MYVALFAM)
+          DO WHILE (MYVALFAM(POS(1)).EQ.TEMPMIN)
+            MYVALFAM(POS(1)) = 100
+            POS = MINLOC(MYVALFAM)
+          ENDDO
+          TEMPMIN = MINVAL(MYVALFAM)
+        ENDDO
+        WRITE(NOUT,*) 'NUMBER OF EXTERNAL FACES         :',
+     &                I-1
+        WRITE(NOUT,*) 'PRIORITY FOR THE EXTERNAL FACES  :',
+     &     (SORT(J),J=2,I)
+        DEALLOCATE(MYVALFAM)
+        DEALLOCATE(SORT)
+      ELSE
+        WRITE(NOUT,*) 'TOTAL NO. OF FAMILIES                :  0'
+        WRITE(NOUT,*) 'LIST OF FAMILIES, FAMILY_ID, COLOR_ID :'
+        WRITE(NOUT,*) 'NUMBER OF EXTERNAL FACES         :'
+        WRITE(NOUT,*) 'PRIORITY FOR THE EXTERNAL FACES  :'
+      ENDIF
 
       CLOSE(NOUT,IOSTAT=IERR)
       CALL FNCT_CHECK(IERR,'CLOSE '//TRIM(LOGFILE2))
@@ -565,6 +599,12 @@
         DO J=1,MESH2%NDP
           IB(J) = MESH2%IKLES((I-1)*MESH2%NDP+J)
         ENDDO
+        ! Estel 3d convention we need to swap order 1 and 2 for tetrahedron
+        IF (ELEM.EQ.111) THEN
+          IERR = IB(1)
+          IB(1) = IB(2)
+          IB(2) = IERR
+        ENDIF
         WRITE(NOUT,'(6I10)') (IB(J),J=1,MESH2%NDP)
       ENDDO
       DEALLOCATE(NCOLOR)

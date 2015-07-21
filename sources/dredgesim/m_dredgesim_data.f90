@@ -110,8 +110,8 @@ MODULE m_dredgesim_data
   INTEGER, PUBLIC, SAVE :: leopr_ds
   INTEGER, PUBLIC, SAVE :: ptinig_ds
   INTEGER, PUBLIC, SAVE :: NB_NEIGHB
-  INTEGER, PUBLIC, SAVE :: dimbuf
-  INTEGER, PUBLIC, SAVE :: dimnhcom
+  INTEGER, PUBLIC, POINTER :: dimbuf
+  INTEGER, PUBLIC, POINTER :: dimnhcom
   !
   ! [B.2.3] scalars and arrays (original data) to point at
   !
@@ -599,11 +599,11 @@ MODULE m_dredgesim_data
  !! list_send(i) : list of processor number (i)
   INTEGER , PUBLIC , POINTER , SAVE :: list_send(:)  !
  !! nh_com(i,j) : global number of point i in list of shared points with processor j
-  INTEGER , PUBLIC , POINTER , SAVE :: nh_com(:,:)  !
+  INTEGER , PUBLIC , POINTER , SAVE :: nh_com(:)  !
   !! buf_send(i,j) : buffer for sending data
-  REAL (KIND=Double) , PUBLIC , POINTER , SAVE :: buf_send(:,:)  !
+  REAL (KIND=Double) , PUBLIC , POINTER , SAVE :: buf_send(:)  !
  !! buf_recv(i,j) : buffer for receiving data
-  REAL (KIND=Double) , PUBLIC , POINTER , SAVE :: buf_recv(:,:)  !
+  REAL (KIND=Double) , PUBLIC , POINTER , SAVE :: buf_recv(:)  !
   !! node depths
   !! node_depth(l) : depth of node l
   REAL (KIND=Double) , PUBLIC , POINTER , SAVE :: node_depth(:)  ! 
@@ -944,7 +944,14 @@ MODULE m_dredgesim_data
   INTERFACE set_ds_poly_area_ref
      MODULE PROCEDURE set_ds_poly_area_ref_d
   END INTERFACE
-  !! setting a pointer on external data for array node_area(:)
+!LS LEO 13.12.2013 add two new set funtions for dimbuf and dimnhcom
+  INTERFACE set_ds_dimbuf_ref
+     MODULE PROCEDURE set_ds_dimbuf_i
+  END INTERFACE
+  INTERFACE set_ds_dimnhcom_ref
+     MODULE PROCEDURE set_ds_dimnhcom_i
+  END INTERFACE
+!  !! setting a pointer on external data for array node_area(:)
   INTERFACE set_ds_node_area_ref
      MODULE PROCEDURE set_ds_node_area_ref_d
   END INTERFACE
@@ -1187,6 +1194,9 @@ MODULE m_dredgesim_data
   PUBLIC :: set_ds_poly_area_ref
   PUBLIC :: set_ds_node_area_ref
   PUBLIC :: set_ds_knolg_ref
+!LS LEO ADD dimbuf_and_dimnhcom
+  PUBLIC :: set_ds_dimbuf_ref
+  PUBLIC :: set_ds_dimnhcom_ref
   PUBLIC :: set_ds_node_neighb_ref
   PUBLIC :: set_ds_nb_neighb_pt_ref 
   PUBLIC :: set_ds_list_send_ref         
@@ -2557,7 +2567,7 @@ CONTAINS
     END IF
     IF ( no_error( ) ) THEN
        IF ( ASSOCIATED(buf_recv) ) THEN
-          CALL print_array_shape( buf_recv, 'buf_recv(:,:)',   & ! 
+          CALL print_array_shape( buf_recv, 'buf_recv(:)',   & ! 
                'buf_recv' )
        ELSE
           CALL print_array_not_alloc( 'buf_recv(:,:)' )
@@ -2565,10 +2575,10 @@ CONTAINS
     END IF
     IF ( no_error( ) ) THEN
        IF ( ASSOCIATED(buf_send) ) THEN
-          CALL print_array_shape( buf_send, 'buf_send(:,:)',   & ! 
+          CALL print_array_shape( buf_send, 'buf_send(:)',   & ! 
                'buf_send' )
        ELSE
-          CALL print_array_not_alloc( 'buf_send(:,:)' )
+          CALL print_array_not_alloc( 'buf_send(:)' )
        END IF
     END IF
     IF ( no_error( ) ) THEN
@@ -3265,17 +3275,17 @@ CONTAINS
     END IF
     IF ( no_error( ) ) THEN
        IF ( ASSOCIATED(nh_com) ) THEN
-          CALL print_array_contents( nh_com, 'nh_com(:,:)' )
+          CALL print_array_contents( nh_com, 'nh_com(:)' )
        END IF
     END IF
     IF ( no_error( ) ) THEN
        IF ( ASSOCIATED(buf_recv) ) THEN
-          CALL print_array_contents( buf_recv, 'buf_recv(:,:)' )
+          CALL print_array_contents( buf_recv, 'buf_recv(:)' )
        END IF
     END IF
     IF ( no_error( ) ) THEN
        IF ( ASSOCIATED(buf_send) ) THEN
-          CALL print_array_contents( buf_recv, 'buf_send(:,:)' )
+          CALL print_array_contents( buf_send, 'buf_send(:)' )
        END IF
     END IF
     IF ( no_error( ) ) THEN
@@ -3776,6 +3786,28 @@ CONTAINS
     !
   END SUBROUTINE set_ds_node_area_ref_d
 
+!===========================================================
+!LS LEO dimbuf dimnhcom
+
+  SUBROUTINE set_ds_dimbuf_i (var) 
+    !! 
+    INTEGER, Pointer  :: var 
+    !
+    dimbuf => var
+    !
+  END SUBROUTINE set_ds_dimbuf_i
+
+  SUBROUTINE set_ds_dimnhcom_i (var) 
+    !! 
+    INTEGER, Pointer  :: var 
+    !
+    dimnhcom => var
+    !
+  END SUBROUTINE set_ds_dimnhcom_i
+
+
+!==========================================================
+
   !! setting a pointer on external data for array knolg(:) 
   !! subroutine does not throw error messages
   SUBROUTINE set_ds_knolg_ref_i ( arr ) 
@@ -3783,6 +3815,7 @@ CONTAINS
     INTEGER , POINTER :: arr(:) ! 
     !
     knolg => arr
+    write(*,*) "LEOdebug knolg" , knolg
     !
   END SUBROUTINE set_ds_knolg_ref_i
 
@@ -3817,7 +3850,7 @@ CONTAINS
   !! subroutine does not throw error messages
   SUBROUTINE set_ds_nh_com_ref_i ( arr ) 
     !! 
-    INTEGER , POINTER :: arr(:,:) ! 
+    INTEGER , POINTER :: arr(:) ! 
     !
     nh_com => arr
     !
@@ -3826,7 +3859,7 @@ CONTAINS
   !! subroutine does not throw error messages
   SUBROUTINE set_ds_buf_recv_ref_d ( arr ) 
     !! 
-    DOUBLE PRECISION , POINTER :: arr(:,:) ! 
+    DOUBLE PRECISION , POINTER :: arr(:) ! 
     !
     buf_recv => arr
     !
@@ -3835,7 +3868,7 @@ CONTAINS
   !! subroutine does not throw error messages
   SUBROUTINE set_ds_buf_send_ref_d ( arr ) 
     !! 
-    DOUBLE PRECISION , POINTER :: arr(:,:) ! 
+    DOUBLE PRECISION , POINTER :: arr(:) ! 
     !
     buf_send => arr
     !

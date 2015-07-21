@@ -236,16 +236,16 @@
       ELSE
 !       CALL OS( 'X=0     ' , X=U )
         DO IPLAN=1,NPLAN
-        DO I=1,NPOIN2
-         IF(IPLAN.EQ.1) THEN
-           DELTAZ=(MESH3D%Z%R(I+NPOIN2)-MESH3D%Z%R(I))
-     *             /2.71828182845D0**2
-         ELSE
-           DELTAZ=MESH3D%Z%R(I+(IPLAN-1)*NPOIN2)-MESH3D%Z%R(I)
-         ENDIF
-         AUX=MAX(30.D0*DELTAZ/0.0162D0,1.D0)
-         U%R(I+(IPLAN-1)*NPOIN2)=(0.0703D0/0.41D0)*LOG(AUX)
-        ENDDO
+          DO I=1,NPOIN2
+            IF(IPLAN.EQ.1) THEN
+              DELTAZ=(MESH3D%Z%R(I+NPOIN2)-MESH3D%Z%R(I))
+     &                /2.71828182845D0**2
+            ELSE
+              DELTAZ=MESH3D%Z%R(I+(IPLAN-1)*NPOIN2)-MESH3D%Z%R(I)
+            ENDIF
+            AUX=MAX(30.D0*DELTAZ/0.0162D0,1.D0)
+            U%R(I+(IPLAN-1)*NPOIN2)=(0.0703D0/0.41D0)*LOG(AUX)
+          ENDDO
         ENDDO
         CALL OS( 'X=0     ' , X=V )
       ENDIF
@@ -379,10 +379,10 @@
 !
       IF(LISFON.GT.0) THEN
 !
-         MAS = .TRUE.
+        MAS = .TRUE.
 !
-         CALL FILTER(SZF,MAS,ST1,ST2,MATR2D,'MATMAS          ',
-     &               1.D0,S,S,S,S,S,S,MESH2D,MSK,MASKEL,LISFON)
+        CALL FILTER(SZF,MAS,ST1,ST2,MATR2D,'MATMAS          ',
+     &              1.D0,S,S,S,S,S,S,MESH2D,MSK,MASKEL,LISFON)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -468,9 +468,9 @@
 !
 !-----------------------------------------------------------------------
 !
-C SPECIFIQUE PROFIL DE ROUSE
-C
-C ESSAI JMH
+! SPECIFIQUE PROFIL DE ROUSE
+!
+! ESSAI JMH
       N=46
       IF(NCSIZE.GT.1) THEN
         NODE=0
@@ -484,14 +484,14 @@ C ESSAI JMH
       IF(NTRAC.GT.0) THEN
         PRINT*,'        Z                      U                  ULOG'
         DO I=1,NPLAN
-         IF(I.EQ.1) THEN
-           DELTAZ=(MESH3D%Z%R(NODE+NPOIN2)-MESH3D%Z%R(NODE))
-     &             /2.71828182845D0**2
-         ELSE
-           DELTAZ=MESH3D%Z%R(NODE+(I-1)*NPOIN2)-MESH3D%Z%R(NODE)
-         ENDIF
-         AUX=MAX(30.D0*DELTAZ/0.0162D0,1.D0)
-         ULOG=(0.0703D0/0.41D0)*LOG(AUX)
+          IF(I.EQ.1) THEN
+            DELTAZ=(MESH3D%Z%R(NODE+NPOIN2)-MESH3D%Z%R(NODE))
+     &              /2.71828182845D0**2
+          ELSE
+            DELTAZ=MESH3D%Z%R(NODE+(I-1)*NPOIN2)-MESH3D%Z%R(NODE)
+          ENDIF
+          AUX=MAX(30.D0*DELTAZ/0.0162D0,1.D0)
+          ULOG=(0.0703D0/0.41D0)*LOG(AUX)
           PRINT*,MESH3D%Z%R(NODE+(I-1)*NPOIN2),U%R(NODE+(I-1)*NPOIN2),
      &           ULOG
         ENDDO
@@ -509,16 +509,16 @@ C ESSAI JMH
       ELSE
         PRINT*,'        Z                       U                  ULOG'
         DO I=1,NPLAN
-         IF(I.EQ.1) THEN
-           DELTAZ=(MESH3D%Z%R(NODE+NPOIN2)-MESH3D%Z%R(NODE))
-     &             /2.71828182845D0**2
-         ELSE
-           DELTAZ=MESH3D%Z%R(NODE+(I-1)*NPOIN2)-MESH3D%Z%R(NODE)
-         ENDIF
-         AUX=MAX(30.D0*DELTAZ/0.0162D0,1.D0)
-         ULOG=(0.0703D0/0.41D0)*LOG(AUX)
-          PRINT*,MESH3D%Z%R(NODE+(I-1)*NPOIN2),U%R(NODE+(I-1)*NPOIN2),
-     &           ULOG
+          IF(I.EQ.1) THEN
+            DELTAZ=(MESH3D%Z%R(NODE+NPOIN2)-MESH3D%Z%R(NODE))
+     &              /2.71828182845D0**2
+          ELSE
+            DELTAZ=MESH3D%Z%R(NODE+(I-1)*NPOIN2)-MESH3D%Z%R(NODE)
+          ENDIF
+          AUX=MAX(30.D0*DELTAZ/0.0162D0,1.D0)
+          ULOG=(0.0703D0/0.41D0)*LOG(AUX)
+           PRINT*,MESH3D%Z%R(NODE+(I-1)*NPOIN2),U%R(NODE+(I-1)*NPOIN2),
+     &            ULOG
         ENDDO
         PRINT*,'         Z                  NUT VIT '
         DO I=1,NPLAN
@@ -527,7 +527,7 @@ C ESSAI JMH
         ENDDO
       ENDIF
       ENDIF
-C FIN ESSAI JMH
+! FIN ESSAI JMH
 !
 !=======================================================================
 ! CELERITY OF WAVES = SQRT(GH) : PUT INTO T2_10
@@ -544,7 +544,7 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(5)) THEN
-         CALL OS( 'X=Y+Z   ' , T2_01 , H  , ZF , 0.D0 )
+        CALL OS( 'X=Y+Z   ' , T2_01 , H  , ZF , 0.D0 )
       ENDIF
 !
 !=======================================================================
@@ -563,8 +563,8 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(8)) THEN
-         CALL OS( 'X=N(Y,Z)' , X=T2_03 , Y=U2D, Z=V2D )
-         CALL OS( 'X=XY    ' , X=T2_03 , Y=H )
+        CALL OS( 'X=N(Y,Z)' , X=T2_03 , Y=U2D, Z=V2D )
+        CALL OS( 'X=XY    ' , X=T2_03 , Y=H )
       ENDIF
 !
 !=======================================================================
@@ -572,7 +572,7 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(13)) THEN
-         CALL OS( 'X=YZ    ' , X=T2_04 , Y=H , Z=U2D )
+        CALL OS( 'X=YZ    ' , X=T2_04 , Y=H , Z=U2D )
       ENDIF
 !
 !=======================================================================
@@ -580,7 +580,7 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(14)) THEN
-         CALL OS( 'X=YZ    ' , X=T2_05 , Y=H , Z=V2D )
+        CALL OS( 'X=YZ    ' , X=T2_05 , Y=H , Z=V2D )
       ENDIF
 !
 !=======================================================================
@@ -588,7 +588,7 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(15)) THEN
-         CALL OS( 'X=N(Y,Z)' , X=T2_06 , Y=U2D , Z=V2D )
+        CALL OS( 'X=N(Y,Z)' , X=T2_06 , Y=U2D , Z=V2D )
       ENDIF
 !
 !=======================================================================
@@ -596,7 +596,7 @@ C FIN ESSAI JMH
 ! FIRST TIMESTEP : SETS HERE TO 0 IF LT=0
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
+!     IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
       IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUER)
       IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=PDEPO)
 !
@@ -605,7 +605,7 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(31)) THEN
-         CALL OS( 'X=SQR(Y)' , X=T2_07 , Y=UETCAR )
+        CALL OS( 'X=SQR(Y)' , X=T2_07 , Y=UETCAR )
       ENDIF
 !
 !=======================================================================
@@ -613,38 +613,38 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(LEO.AND.(SORG2D(32).OR.SORG2D(33).OR.SORG2D(34))) THEN
-!        QS IN T2_11, QSX IN T2_12, QSY IN T2_13
-!        GIVING A STRUCTURE OF LINEAR 2D VECTOR, LIKE H
-         CALL CPSTVC(H,T2_11)
-         CALL CPSTVC(H,T2_12)
-         CALL CPSTVC(H,T2_13)
-!        INITIALISES QSX AND QSY
-         CALL OS('X=0     ',X=T2_12)
-         CALL OS('X=0     ',X=T2_13)
-         DO IPLAN=1,NPLAN-1
-           DO I=1,NPOIN2
-             I3=I+NPOIN2*(IPLAN-1)
-             DELTAZ=Z(I3+NPOIN2)-Z(I3)
-!            INTEGRATES U*C ON THE VERTICAL
-             U_0=U%R(I3)
-             U_1=U%R(I3+NPOIN2)
-             V_0=V%R(I3)
-             V_1=V%R(I3+NPOIN2)
-             C_0=TA%ADR(NTRAC)%P%R(I3)
-             C_1=TA%ADR(NTRAC)%P%R(I3+NPOIN2)
-             T2_12%R(I)=T2_12%R(I)+DELTAZ*((U_0*C_1+U_1*C_0)/2.D0
-     &                                    +(U_1-U_0)*(C_1-C_0)/3.D0)
-             T2_13%R(I)=T2_13%R(I)+DELTAZ*((V_0*C_1+V_1*C_0)/2.D0
-     &                                    +(V_1-V_0)*(C_1-C_0)/3.D0)
-           ENDDO
-         ENDDO
-!        SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
-         CALL OS('X=CX    ',X=T2_12,C=1.D0/RHOS)
-         CALL OS('X=CX    ',X=T2_13,C=1.D0/RHOS)
-!        QS AS NORM OF QSX AND QSY
-         IF(SORG2D(32)) THEN
-           CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )
-         ENDIF
+!       QS IN T2_11, QSX IN T2_12, QSY IN T2_13
+!       GIVING A STRUCTURE OF LINEAR 2D VECTOR, LIKE H
+        CALL CPSTVC(H,T2_11)
+        CALL CPSTVC(H,T2_12)
+        CALL CPSTVC(H,T2_13)
+!       INITIALISES QSX AND QSY
+        CALL OS('X=0     ',X=T2_12)
+        CALL OS('X=0     ',X=T2_13)
+        DO IPLAN=1,NPLAN-1
+          DO I=1,NPOIN2
+            I3=I+NPOIN2*(IPLAN-1)
+            DELTAZ=Z(I3+NPOIN2)-Z(I3)
+!           INTEGRATES U*C ON THE VERTICAL
+            U_0=U%R(I3)
+            U_1=U%R(I3+NPOIN2)
+            V_0=V%R(I3)
+            V_1=V%R(I3+NPOIN2)
+            C_0=TA%ADR(NTRAC)%P%R(I3)
+            C_1=TA%ADR(NTRAC)%P%R(I3+NPOIN2)
+            T2_12%R(I)=T2_12%R(I)+DELTAZ*((U_0*C_1+U_1*C_0)/2.D0
+     &                                   +(U_1-U_0)*(C_1-C_0)/3.D0)
+            T2_13%R(I)=T2_13%R(I)+DELTAZ*((V_0*C_1+V_1*C_0)/2.D0
+     &                                   +(V_1-V_0)*(C_1-C_0)/3.D0)
+          ENDDO
+        ENDDO
+!       SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
+        CALL OS('X=CX    ',X=T2_12,C=1.D0/RHOS)
+        CALL OS('X=CX    ',X=T2_13,C=1.D0/RHOS)
+!       QS AS NORM OF QSX AND QSY
+        IF(SORG2D(32)) THEN
+          CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )
+        ENDIF
       ENDIF
 !
 !=======================================================================
@@ -652,13 +652,14 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(NTRAC.GT.0) THEN
-      DO I=1,NTRAC
-      IF(LEO.AND.SORG2D(34+I)) THEN
-        CALL VERMOY(TRAV2%ADR(13+I)%P%R,TRAV2%ADR(13+I)%P%R,
-     &              TA%ADR(I)%P%R,TA%ADR(I)%P%R,1,Z,
-     &              T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,OPTBAN)
-      ENDIF
-      ENDDO
+        DO I=1,NTRAC
+          IF(LEO.AND.SORG2D(34+I)) THEN
+            CALL VERMOY(TRAV2%ADR(13+I)%P%R,TRAV2%ADR(13+I)%P%R,
+     &                  TA%ADR(I)%P%R,TA%ADR(I)%P%R,1,Z,
+     &                  T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
+     &                  NPLAN,OPTBAN)
+          ENDIF
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -673,8 +674,8 @@ C FIN ESSAI JMH
 !=======================================================================
 !
       IF(NONHYD.AND.LEO.AND.SORG3D(12)) THEN
-         CALL PHSTAT(PH%R,DELTAR%R,Z,T3_01%R,T3_02%R,RHO0,GRAV,
-     &               NPOIN3,NPOIN2,NPLAN,PRIVE)
+        CALL PHSTAT(PH%R,DELTAR%R,Z,T3_01%R,T3_02%R,RHO0,GRAV,
+     &              NPOIN3,NPOIN2,NPLAN,PRIVE)
       ENDIF
 !
 !=======================================================================
@@ -682,30 +683,29 @@ C FIN ESSAI JMH
 1000  CONTINUE
       RETURN
       END
+!
+!
+!     FLUER AND FLUDPT CANCELLED IN FOLLOWING SUBROUTINES
+!
 !                    *****************
                      SUBROUTINE ERODNC
 !                    *****************
 !
-     &(CFDEP  , WC     , HDEP     , FLUER , TOB   , DT    ,
-     & NPOIN2 , NPOIN3 , KSPRATIO , AC    , RHOS  , RHO0  , HN ,
-     & GRAV   , DMOY   , CREF     , ZREF  , CF    , ICQ   ,RUGOF)
+     &(CFDEP  , WCS    , HDEP     , FLUER  , TOB   , DT    ,
+     & NPOIN2 , NPOIN3 , KSPRATIO , AC     , RHOS  , RHO0  , HN ,
+     & GRAV   , DMOY   , CREF     , ZREF   , CF    , ICQ   ,RUGOF,
+     & Z      , UETCAR , SETDEP   , EPAINCO, MIXTE)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
-!brief    MODELS EROSION
-!+                FOR NON-COHESIVE SEDIMENTS.
+!brief    MODELS EROSION FOR NON-COHESIVE SEDIMENTS.
 !
 !history  CAMILLE LEQUETTE
-!+        **/06/2003
-!+
-!+
-!
-!history  J.-M. HERVOUET
-!+        12/09/2007
-!+        V6P0
-!+
+!+        06/06/2003
+!+        V5P3
+!+   First version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -719,6 +719,24 @@ C FIN ESSAI JMH
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        05/05/2014
+!+        V7P0
+!+   New extrapolation of Rouse profile removed. It spoils the test case
+!+   depot, which is so far the only official test case of Telemac-3D
+!+   with erosion and deposition. This must be clarified.
+!
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!+   WC changed into WCS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |-->| CRITICAL SHIELDS PARAMETER
 !| CF             |-->| QUADRATIC FRICTION COEFFICIENT (NOT USED)
@@ -726,23 +744,30 @@ C FIN ESSAI JMH
 !| CREF           |<->| EQUILIBRIUM CONCENTRATION
 !| DMOY           |-->| MEAN DIAMETER OF GRAINS
 !| DT             |-->| TIME STEP
+!| EPAINCO        |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
 !| FLUER          |<->| EROSION  FLUX
 !| GRAV           |-->| GRAVITY ACCELERATION
 !| HDEP           |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
 !| HN             |-->| WATER DEPTH AT TIME N
 !| ICQ            |-->| FLAG FOR REFERENCE CONCENTRATION FORMULA
 !| KSPRATIO       |-->| NOT USED
+!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| RHO0           |-->| WATER DENSITY AT REFERENCE CONCENTRATION
 !| RHOS           |-->| SEDIMENT DENSITY
 !| RUGOF          |<->| FRICTION COEFFICIENT ON THE BOTTOM
+!| SETDEP         |-->| OPTION FOR THE TREATMENT OF SETTLING VELOCITY
 !| TOB            |-->| BOTTOM FRICTION
-!| WC             |-->| SETTLING VELOCITY
+!| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
+!| WCS            |-->| SETTLING VELOCITY FOR SAND
+!| Z              |-->| NODE COORDINATES
 !| ZREF           |<->| REFERENCE ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC3D, ONLY: KARMAN,PRANDTL,FICT
+!      
       USE INTERFACE_TELEMAC3D, EX_ERODNC => ERODNC
 !     TRIGGERS A PGI COMPILER ERROR
       USE INTERFACE_SISYPHE,ONLY:SUSPENSION_FREDSOE,SUSPENSION_VANRIJN
@@ -750,25 +775,30 @@ C FIN ESSAI JMH
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
-C
-C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-C
-      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3, ICQ
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,ICQ,SETDEP
 !
       DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2),FLUER(NPOIN2)
-!
-      DOUBLE PRECISION, INTENT(IN)    :: WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: EPAINCO(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(IN)    :: DT,CFDEP,GRAV,RHOS,RHO0
       DOUBLE PRECISION, INTENT(IN)    :: KSPRATIO,AC
 !
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: DMOY,TOB,CF,HN
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: CREF,ZREF,RUGOF
-C
-C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-C
-      INTEGER I
-      DOUBLE PRECISION QS
+!      
+      DOUBLE PRECISION, INTENT(IN)    :: WCS(NPOIN3)
+
+      LOGICAL, INTENT(IN)             :: MIXTE
+
+      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3), UETCAR(NPOIN2)
+! 
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER IPOIN,I
+      DOUBLE PRECISION USTAR, ROUSE, ROUSE_Z, DELTAZ, QS
 !
       INTRINSIC MIN,MAX
 !
@@ -778,6 +808,9 @@ C
 !  ------- COMPUTES THE REFERENCE CONCENTRATION CREF (IN G/L) ----------
 !  ---------------------------------------------------------------------
 !
+!     CV depth to extrapolate the near bed concentrations (see also KEPLC)
+!     For FV scheme use delta= Dz1/4
+!     FE scheme          = Dz1/2
 !
 !     ZYSERMAN & FREDSOE (1994) (BY DEFAULT)
 ! 
@@ -789,24 +822,59 @@ C
      &                        GRAV,RHO0,RHOS,1.D-6,AC,CREF)
         CALL OS('X=CY    ', X=ZREF, Y=DMOY, C=2.D0)
       ELSEIF(ICQ.EQ.3) THEN
-         CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)      
-         CALL SUSPENSION_VANRIJN(DMOY%R(1),TOB,NPOIN2,
+        CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)      
+        CALL SUSPENSION_VANRIJN(DMOY%R(1),TOB,NPOIN2,
      &                 GRAV,RHO0,RHOS,1.D-06,1.D-06,AC,CREF,ZREF)
       ENDIF
 !
 !     UNITS FOR CREF G/L, NOT LIKE IN SISYPHE
 !
       CALL OS('X=CX    ',X=CREF,C=RHOS)
+!      
+!     JMH ON 05/05/2014
+!     Following lines put under condition of SETDEP=1, they change a
+!     lot the test case depot (76 cm of deposition at the
+!     entrance, while the bed should not evolve too much, as
+!     we simulate a Rouse profile. Lines below are probably compatible
+!     with FLUDPT done when SETDEP=1.
+!
+!     CV: Extrapolation of Rouse profile from ZREF to 1/2 or 1/4 of first grid mesh
+!
+      IF(SETDEP.EQ.1) THEN
+!
+        DO IPOIN =1,NPOIN2
+          USTAR=MAX(SQRT(UETCAR(IPOIN)),1.D-6) 
+          ROUSE=PRANDTL*WCS(IPOIN)/KARMAN/USTAR
+!         rouse profile extrapolation up to 1/4 of the first layer
+          DELTAZ=(Z(IPOIN +NPOIN2)-Z(IPOIN))/FICT
+          ROUSE_Z=ZREF%R(IPOIN)/(HN%R(IPOIN)-ZREF%R(IPOIN))
+     &           *(HN%R(IPOIN)-DELTAZ)/DELTAZ
+          CREF%R(IPOIN)=CREF%R(IPOIN)*ROUSE_Z**ROUSE
+        ENDDO
+!
+      ENDIF
 !
 !  ------------------------------------------------------------
 !  -----------------     EROSION STEP    ----------------------
 !  ------------------------------------------------------------
 !
-      DO I=1,NPOIN2
+      IF(MIXTE) THEN
+
+        DO I=1,NPOIN2
+!
+        FLUER(I)= WCS(I)*CREF%R(I)
+        QS=CFDEP*EPAINCO(I)
+        FLUER(I)=MIN(FLUER(I),QS/DT)
+!
+        ENDDO
+
+      ELSE
+
+        DO I=1,NPOIN2
 !
 !       COMPUTES THE EROSION FLUX
 !
-        FLUER(I)=-WC(I)*CREF%R(I)
+        FLUER(I)= WCS(I)*CREF%R(I)
 !
 !       QUANTITY OF SOLID IN THE LAYER BEFORE EROSION
 !
@@ -815,37 +883,37 @@ C
 !
 !       LAYER THICKNESS AFTER EROSION
 !
-        HDEP(I)=MAX(0.D0,HDEP(I)-(FLUER(I)*DT/CFDEP))
+!CV     HDEP(I)=MAX(0.D0,HDEP(I)-(FLUER(I)*DT/CFDEP))
 !
 !       LIMITS THE EROSION FLUX
 !
-        FLUER(I)=MIN(FLUER(I),QS/DT)
-!
-!  MODIFICATION POUR CE CAS
+!       SPECIFIC TO THIS CASE
+!       FLUER(I)=MIN(FLUER(I),QS/DT)
         FLUER(I)=0.D0
-!  FIN DE MODIFICATION POUR CE CAS
-!
+!       END OF SPECIFIC TO THIS CASE
 !
       ENDDO
 !
+      ENDIF
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-
 !                    *****************
                      SUBROUTINE FLUSED
 !                    *****************
 !
-     & (ATABOF , BTABOF , ATABOS , BTABOS ,
-     &  LITABF , LITABS , TA     , WC     ,
-     &  X      , Y      , Z      , HN     ,
-     &  GRADZFX, GRADZFY, GRADZSX, GRADZSY,
-     &  TOB    , PDEPOT , FLUER  , TOCD   ,
-     &  NPOIN3 , NPOIN2 , NPLAN  , KLOG   , SEDCO)
+     &(ATABOF , BTABOF , ATABOS , BTABOS  ,
+     & LITABF , LITABS , TA     , WC      ,
+     & X      , Y      , Z      , HN      ,
+     & GRADZFX, GRADZFY, GRADZSX, GRADZSY ,
+     & TOB    , FLUDPT , FLUER  , TOCD    ,
+     & NPOIN3 , NPOIN2 , NPLAN  , KLOG    ,
+     & HMIN   , SEDCO  , SETDEP , SEDNCO  ,
+     & WCS    , MIXTE  , FLUDPTC, FLUDPTNC)
 !
 !***********************************************************************
-! TELEMAC3D   V6P0                                   21/08/2010
+! TELEMAC3D   V7P0                                   03/06/2014
 !***********************************************************************
 !
 !brief    WRITES THE FLUXES AT THE BOTTOM AND FREE SURFACE
@@ -876,41 +944,67 @@ C
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C. VILLARET (HR-WALLINGFORD) & J-M HERVOUET (EDF LAB, LNHE)
+!+        20/01/2014
+!+        V7P0
+!+   Erosion and deposition fluxes cancelled on tidal flats.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        03/06/2014
+!+        V7P0
+!+   Crushed planes treated with IPBOT.
+!
+!history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
+!+        13/10/2014
+!+        V7P0
+!+   New developments in sediment for mixed sediment transport
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATABOF         |---|
-!| ATABOS         |---|
-!| BTABOF         |---|
-!| BTABOS         |---|
-!| FLUER          |-->| FLUX D'EROSION EN CHAQUE POINT 2D
-!| GRADZFX        |---|
-!| GRADZFY        |---|
-!| GRADZSX        |---|
-!| GRADZSY        |---|
-!| HN             |-->| HAUTEUR D'EAU
-!| KLOG           |-->| INDICATEUR DE PAROI SOLIDE
-!| LITABF         |---|
-!| LITABS         |---|
-!| NPLAN          |-->| NOMBRE DE PLANS DISCRETISANT LA VERTICALE
-!| NPOIN2         |-->| NOMBRE DE POINTS 2D
-!| NPOIN3         |-->| NOMBRE DE POINTS 3D
-!| PDEPOT         |<--| PROBABILITE DE DEPOT EN CHAQUE POINT 2D
-!| SEDCO          |-->| LOGIQUE POUR SEDIMENT COHESIF
-!| TA             |-->| CONCENTRATION EN SEDIMENTS
-!| TOB            |-->| CONTRAINTE DE FROTTEMENT AU FOND
-!| TOCD           |-->| CONTRAINTE CRITIQUE DE DEPOT
-!| WC             |-->| VITESSE DE CHUTE DU SEDIMENT
-!| X,Y,Z          |-->| COORDONNEES DU MAILLAGE
+!| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
+!| ATABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
+!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
+!| BTABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
+!| FLUDPT         |<->| IMPLICIT DEPOSITION FLUX
+!| FLUDPTC        |<->| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
+!| FLUDPTNC       |<->| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+!| FLUER          |<->| EROSION  FLUX FOR EACH 2D POINT
+!| GRADZFX        |-->| NOT USED
+!| GRADZFY        |-->| NOT USED
+!| GRADZSX        |-->| NOT USED
+!| GRADZSY        |-->| NOT USED
+!| HMIN           |-->| MINIMUM WATER DEPTH TO PREVENT EROSION ON TIDAL FLATS
+!| HN             |-->| WATER DEPTH AT TIME N
+!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
+!| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM 
+!| LITABS         |<->| FOR BOUNDARY CONDITION SURFACE (NOT USED)
+!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
+!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
+!| NPOIN2         |-->| NUMBER OF 2D POINTS
+!| NPOIN3         |-->| NUMBER OF 3D POINTS
+!| SEDCO          |-->| LOGICAL FOR COHESIVE SEDIMENT
+!| SEDNCO         |-->| LOGICAL, SEDIMENT NON-COHESIVE OR NOT
+!| SETDEP         |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
+!| TA             |-->| CONCENTRATION OF SEDIMENTS
+!| TOB            |<->| BOTTOM FRICTION
+!| TOCD           |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION 
+!| WC             |-->| SETTLING VELOCITY OF MUD
+!| WCS            |-->| SETTLING VELOCITY OF SAND
+!| X              |-->| COORDINATE
+!| Y              |-->| COORDINATE
+!| Z              |-->| COORDINATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,SIGMAG,OPTBAN
+      USE INTERFACE_TELEMAC3D, EX_FLUSED => FLUSED
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN3, NPOIN2, NPLAN, KLOG
-      LOGICAL, INTENT(IN) :: SEDCO
+      INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NPLAN,KLOG,SETDEP
+      LOGICAL, INTENT(IN) :: SEDCO, SEDNCO, MIXTE
 !
 !     BOTTOM
 !     ****
@@ -939,19 +1033,23 @@ C
 !     OTHER ARRAYS
 !
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN3), Y(NPOIN3), Z(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3), WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: TA(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN) :: GRADZFX(NPOIN2), GRADZFY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: GRADZSX(NPOIN2), GRADZSY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: HN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TOB(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: PDEPOT(NPOIN2), FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPT(NPOIN2), FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTC(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPTNC(NPOIN2)
 !
       DOUBLE PRECISION, INTENT(IN) :: TOCD
+      DOUBLE PRECISION, INTENT(IN) :: WCS(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN) :: HMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I
-      DOUBLE PRECISION NZ
+      INTEGER I,I3D
 !
       INTRINSIC MAX
 !
@@ -961,53 +1059,135 @@ C
 !
       IF(SEDCO) THEN
 !
-!       COHESIVE SEDIMENT
+!       COHESIVE SEDIMENT (Here FLUDPT >0)
+!
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+              I3D=I+IPBOT%I(I)*NPOIN2
+              FLUDPT(I) = WC(I3D)*MAX(1.D0-TOB(I)/MAX(TOCD,1.D-6),0.D0)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT(I) = 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPT(I) = WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+          ENDDO
+        ENDIF
+!
+      ENDIF
+
+      IF(SEDNCO) THEN
+!
+!       NON COHESIVE SEDIMENT
+!
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+!             SPECIFIC TO THIS CASE !!!!!!!!!!!!!!!!
+!             FLUDPT(I) = WC(I)
+              FLUDPT(I) = 0.D0
+!             END OF SPECIFIC TO THIS CASE !!!!!!!!!!!!!!!!
+            ELSE
+!             TIDAL FLAT
+              FLUDPT(I) = 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+!   SPECIFIC TO THIS CASE !!!!!!!!!!!!!!!!
+!           FLUDPT(I) = WC(I)
+            FLUDPT(I) = 0.D0
+!   END OF SPECIFIC TO THIS CASE !!!!!!!!!!!!!!!!
+          ENDDO
+        ENDIF
+!
+      ENDIF
+
+      IF(MIXTE) THEN
+
+        IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+          DO I=1,NPOIN2
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+!             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
+              I3D = I+IPBOT%I(I)*NPOIN2
+              FLUDPTC(I) = WC(I3D)*MAX(1.D0-TOB(I)/MAX(TOCD,1.D-6),0.D0)
+              FLUDPTNC(I)= WCS(I)
+              FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
+            ELSE
+!             TIDAL FLAT
+              FLUDPT   = 0.D0
+              FLUDPTC  = 0.D0
+              FLUDPTNC = 0.D0
+            ENDIF
+          ENDDO
+        ELSE
+          DO I=1,NPOIN2
+            FLUDPTC(I)  = WC(I)*MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
+            FLUDPTNC(I) = WCS(I)
+            FLUDPT(I)   = FLUDPTC(I)+FLUDPTNC(I)
+          ENDDO
+        ENDIF            
+!
+      ENDIF
+!
+
+!-----------------------------------------------------------------------
+!
+!     COMPUTATION OF THE TRACER FLUX ON THE BOTTOM
+!
+      IF(SETDEP.EQ.1) THEN
+!
+!       USING HMIN TO CLIP EROSION (DIFFERENT FROM USING IPBOT)
+        DO I=1,NPOIN2
+          IF(HN(I).LE.HMIN) THEN
+            FLUER(I) = 0.D0
+          ENDIF
+        ENDDO
 !
         DO I=1,NPOIN2
           IF(LITABF(I).EQ.KLOG) THEN
-            PDEPOT(I)=MAX(1.D0-(TOB(I)/MAX(TOCD,1.D-6)),0.D0)
-          ELSE
-            PDEPOT(I)=0.D0
+!           TOM : erosion and deposition are treated with advection  
+            ATABOF(I) = 0.D0
+            BTABOF(I) = 0.D0     
+          ENDIF    
+        ENDDO
+!
+      ELSEIF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+!
+        DO I=1,NPOIN2
+          ATABOF(I) = 0.D0
+          BTABOF(I) = 0.D0
+          IF(LITABF(I).EQ.KLOG) THEN
+!           NO EROSION AND DEPOSITION ON TIDAL FLATS
+            IF(IPBOT%I(I).NE.NPLAN-1) THEN
+              ATABOF(I) = -FLUDPT(I)
+              BTABOF(I) =  FLUER(I)
+            ENDIF
           ENDIF
         ENDDO
 !
       ELSE
 !
-!       NON COHESIVE SEDIMENT : PDEPOT = 1.
-!
-!       PARTIE MODIFIEE
-!
-!       CALL OV('X=C     ',PDEPOT,PDEPOT,PDEPOT,1.D0,NPOIN2)
-        CALL OV('X=C     ',PDEPOT,PDEPOT,PDEPOT,0.D0,NPOIN2)
-!
-!       FIN DE PARTIE MODIFIEE
+        DO I=1,NPOIN2
+          IF(LITABF(I).EQ.KLOG) THEN
+!           NZ = 1.D0+GRADZFX(I)**2+GRADZFY(I)**2
+!           NZ = -1.D0/SQRT(NZ)
+!           WC
+!           ATABOF(I) = - WC(I) * PDEPOT(I) * NZ
+!           BTABOF(I) = - FLUER(I) * NZ
+!           JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1. 
+!                HENCE WRONG FORMULA BELOW IS ACTUALLY CORRECT
+            ATABOF(I) = -FLUDPT(I)
+            BTABOF(I) =  FLUER(I)
+          ENDIF
+        ENDDO
 !
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     COMMON COMPUTATION OF THE TRACER FLUX ON THE BOTTOM
-!
-      DO I=1,NPOIN2
-!
-!       ALREADY DONE IN LIMI3D (AND ALL BOTTOM POINTS ARE KLOG IF NOT
-!                               MODIFIED BY USER IN BORD3D)
-!       ATABOF(I)=0.D0
-!       BTABOF(I)=0.D0
-!
-        IF(LITABF(I).EQ.KLOG) THEN
-!
-!         COMPONENT ALONG Z OF THE OUTGOING NORMAL VECTOR
-!
-          NZ = 1.D0+GRADZFX(I)**2+GRADZFY(I)**2
-          NZ = -1.D0/SQRT(NZ)
-!         WC
-          ATABOF(I) = - WC(I) * PDEPOT(I) * NZ
-          BTABOF(I) = - FLUER(I) * NZ
-!
-        ENDIF
-!
-      ENDDO
 !
 !-----------------------------------------------------------------------
 !
@@ -1024,5 +1204,6 @@ C
 !
 !-----------------------------------------------------------------------
 !
-        RETURN
-        END
+      RETURN
+      END
+

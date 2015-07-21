@@ -2,7 +2,7 @@
 path: <root>|sources|postel3d
 module: postel3d
 liborder: special parallel damocles bief postel3d
-version: v6p3
+version: v7p0
 name: HOMERE_POSTEL3D
 
 [bief]
@@ -13,31 +13,31 @@ files: bief_def.f
   read_submit.f
   lit.f
   ov.f
-  bief_nbmpts.f
   bief_nbpts.f
+  bief_nbmpts.f
   bief_allvec.f
   bief_allvec_in_block.f
   dimens.f
   cpstvc.f
   bief_nbsegel.f
   segbor.f
-  cpikle3.f
+  readgeo1.f
   bief_nbpel.f
   bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
   bief_allmat.f
   bief_ininds.f
-  cpikle2.f
-  readgeo1.f
+  ielbor.f
   corrxy.f
   readgeo3.f
   readgeo2.f
+  cpikle3.f
+  bief_nbfel.f
+  cpikle2.f
+  ov_2.f
   mxptel31.f
   mxptel.f
-  bief_nbfel.f
-  ielbor.f
-  ov_2.f
   almesh.f
   allblo.f
   read_config.f
@@ -54,16 +54,16 @@ files: preval.f
   intlu.f
   longlu.f
   cmd.f
+  majus.f
   precar.f
   carlu.f
-  majus.f
+  influ.f
   loglu.f
   classe.f
-  aidelu.f
   dico.f
+  aidelu.f
   realu.f
   prev.f
-  influ.f
   damoc.f
   damocle.f
 
@@ -71,6 +71,7 @@ files: preval.f
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_imax.F
+  interface_parallel.f
   p_init.F
   p_exit.F
 
@@ -92,5 +93,7 @@ files: declarations_postel3d.f
 
 [special]
 path: <root>|sources|utils|special
-files: plante.f
+files: declarations_special.f
+  plante.f
+  check_allocate.f
   extens.f

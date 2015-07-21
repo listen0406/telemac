@@ -1,5 +1,5 @@
 #------------------------------makefile.wnt----------------------------
-#     Système TELEMAC Version 6.0     PLG / INGEROP
+#     Système TELEMAC Version 7.0     PLG / INGEROP
 #
 # Makefile de PARALLEL pour WindowsNT (GFORTRAN/G95).
 #
@@ -15,12 +15,13 @@
 #--- Definitions pour PVM
 #
 #--- Definitions pour SYSTEME TELEMAC
+!include <makefile.am>
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION    = V6P3
+VERSION    = V7P0
 
 
 
-DIRINC = $(PROJECT)\builds\$(dirlib)\lib
+DIRINC = $(PROJECT)\builds\$(DIRLIB)\lib
 
 #
 FCO       = $(FC_OPT_COMPIL)
@@ -33,7 +34,16 @@ LKO       = $(LK_OPT_NORMAL) $(LK_OPT_OTHERS)
 # ----- Règles de compilation Fortran
 #
 .f.o:
-    $(F90) $(F90_PROJ) $<
+        @if NOT EXIST $(DEST)\NUL mkdir $(DEST) $(DEST)\lib $(DEST)\bin
+        $(F90) $(F90_PROJ) $<
+        @if EXIST $(@F:.o=.mod) move $(@F:.o=.mod) $(DEST)\lib
+        @if EXIST $(@F:.o=.MOD) move $(@F:.o=.MOD) $(DEST)\lib
+		
+.F.o:
+        @if NOT EXIST $(DEST)\NUL mkdir $(DEST) $(DEST)\lib $(DEST)\bin
+        $(F90) $(F90_PROJ) $<
+        @if EXIST $(@F:.o=.mod) move $(@F:.o=.mod) $(DEST)\lib
+        @if EXIST $(@F:.o=.MOD) move $(@F:.o=.MOD) $(DEST)\lib
 #
 #----- Paramétrage Telemac
 #
@@ -55,45 +65,55 @@ LKLIB         = $(PROJECT)\builds\$(DIRLIB)\lib\bief$(MODE)$(VERSION).lib \
 
 #------------------------ Liste des fichiers
 #
-#------- Sources Fortran
-
-
-SRCS_GRETEL= gretel_autop.f gretel_cpikle2.f gretel_read_dataset_elem.f gretel_read_dataset.f gretel_skip_header.f
-SRCS_GREDELPTS= gredelpts_autop.f gredelpts_read_dataset.f
-SRCS_GREDELSEG= gredelseg_autop.f gredelpts_read_dataset.f
-SRCS_GREDELMET= gredelmet_autop.f gredel_fdnrst.f
-SRCS_GREDELHYD= gredelhyd_autop.f
-
-#
 #------- Objets
 #
-OBJS_GRETEL = $(SRCS_GRETEL:.f=.o)
-OBJS_GREDELPTS = $(SRCS_GREDELPTS:.f=.o)
-OBJS_GREDELSEG = $(SRCS_GREDELSEG:.f=.o)
-OBJS_GREDELMET = $(SRCS_GREDELMET:.f=.o)
-OBJS_GREDELHYD = $(SRCS_GREDELHYD:.f=.o)
+TEMP = $(SRCS_GRETEL:.f=.o)
+OBJS_GRETEL = $(TEMP:.F=.o)
+TEMP1 = $(SRCS_GREDELPTS:.f=.o)
+OBJS_GREDELPTS = $(TEMP1:.F=.o)
+TEMP2 = $(SRCS_GREDELSEG:.f=.o)
+OBJS_GREDELSEG = $(TEMP2:.F=.o)
+TEMP3 = $(SRCS_GREDELMET:.f=.o)
+OBJS_GREDELMET = $(TEMP3:.F=.o)
+TEMP4 = $(SRCS_GREDELHYD:.f=.o)
+OBJS_GREDELHYD = $(TEMP4:.F=.o)
 #
 #------------------------ Cibles
 #
 #--- La librairie (non installée)
 all: $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) 
 
-"$(LIBRARY)" : $(OBJS)
+"$(GRETEL)" : $(OBJS_GRETEL) 
 	@echo  -
-	@echo ---------------------Création de la librairie.
-	$(LIB_NAM) $(LIB_OPT_OTHERS) $(LIB_OPT_OUTNAME) $(LIBRARY) $(OBJS)
-
-"$(PARTEL)" : $(OBJS_GRETEL) $(OBJS_GREDELPTS) $(OBJS_GREDELSEG) $(OBJS_GREDELMET) $(OBJS_GREDELHYD)
-	@echo  -
-	@echo ---------------------Link de GRETEL et autres.
+	@echo ---------------------Link de GRETEL.
 	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GRETEL) $(OBJS_GRETEL) $(LKLIB)
-	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELPTS) $(OBJS_GREDELPTS) $(LKLIB)
-	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELSEG) $(OBJS_GREDELSEG) $(LKLIB)
-	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELMET) $(OBJS_GREDELMET) $(LKLIB)
+	echo "Termine."
+
+"$(GREDELHYD)" : $(OBJS_GREDELHYD) 
+	@echo  -
+	@echo ---------------------Link de GREDELHYD.
 	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELHYD) $(OBJS_GREDELHYD) $(LKLIB)
 	echo "Termine."
 
-#--- Suppression des ".obj" (existants) + ".lib"
+"$(GREDELPTS)" : $(OBJS_GREDELPTS) 
+	@echo  -
+	@echo ---------------------Link de GREDELPTS.
+	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELPTS) $(OBJS_GREDELPTS) $(LKLIB)
+	echo "Termine."
+	
+"$(GREDELSEG)" : $(OBJS_GREDELSEG) 
+	@echo  -
+	@echo ---------------------Link de GREDELSEG.
+	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELSEG) $(OBJS_GREDELSEG) $(LKLIB)
+	echo "Termine."
+
+"$(GREDELMET)" : $(OBJS_GREDELMET) 
+	@echo  -
+	@echo ---------------------Link de GREDELMET.
+	$(LK_NAM) $(LKO) $(LK_OPT_OUTNAME)$(GREDELMET) $(OBJS_GREDELMET) $(LKLIB)
+	echo "Termine."
+
+#--- Suppression des ".o" (existants) + ".lib"
 menage:  $(SRCS_GRETEL) $(SRCS_GREDELPTS) $(SRCS_GREDELSEG) $(SRCS_GREDELMET) $(SRCS_GREDELHYD)
 	@echo  -
 	@echo ---------------------Destruction de tous les objets.
@@ -101,7 +121,7 @@ menage:  $(SRCS_GRETEL) $(SRCS_GREDELPTS) $(SRCS_GREDELSEG) $(SRCS_GREDELMET) $(
 	@echo ---------------------Destruction des executables
 	!@if EXIST *.exe del /q  *.exe
 
-install: $(LIBRARY) $(PARTEL) $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD) $(DIFFSEL)
+install: $(GRETEL) $(GREDELPTS) $(GREDELSEG) $(GREDELMET) $(GREDELHYD)
 	@echo  -
 	@echo ---------------------Installe GRETEL et autres.
 	copy $(GRETEL) $(DEST)\bin\$(GRETEL)
@@ -124,5 +144,3 @@ libprofile:
 	nmake /f makefile.gfo "FCO=$(FC_OPT_PROFILE)"  "MODE=p"
 	nmake /f makefile.gfo install  "MODE=p"
 
-#------- Modules
-#

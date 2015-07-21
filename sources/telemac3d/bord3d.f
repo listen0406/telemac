@@ -5,7 +5,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P0                                   09/07/2014
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -51,6 +51,16 @@
 !+        V6P3
 !+   Test IFRLIQ.NE.0 line 210.
 !
+!history  C. VILLARET & T. BENSON (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   Case IPROF.EQ.3 added to test IPROF.EQ.2.
+!
+!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
+!+        09/07/2014
+!+        V7P0
+!+   Adding the heat balance of exchange with atmosphere
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -64,6 +74,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, EX_NFRLIQ=>NFRLIQ
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
+      USE EXCHANGE_WITH_ATMOSPHERE
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -96,8 +107,15 @@
       DOUBLE PRECISION ZMIN(MAXFRO)
 !
       INTEGER YADEB(MAXFRO),MSK1,IJK
-!     DOUBLE PRECISION XB,YB,ZB,WW,TREEL,A,B,CP,LAMB,RO,RO0,SAL
-!     INTGER ITEMP
+!
+!     DECLARATION RELATED TO HEAT EXCHANGE
+      DOUBLE PRECISION PATM,HREL,NEBU,RAINFALL,WW2,WINDX,WINDY
+      DOUBLE PRECISION RAY_ATM,RAY_EAU,FLUX_EVAP,FLUX_SENS,DEBEVAP
+!
+      DOUBLE PRECISION WW,TREEL,A,B,LAMB,RO,SAL
+!     DOUBLE PRECISION XB,YB,ZB
+      INTEGER NFO
+      INTEGER ITEMP
 !
 !     SIMPLE CASES FOR LATERAL BOUNDARIES ARE TREATED AUTOMATICALLY:
 !
@@ -360,13 +378,13 @@
           ENDDO
         ELSE
           IF(LNG.EQ.1) WRITE(LU,200) NUMLIQ%I(K)
-200       FORMAT(1X,'BORD3D : VITESSES IMPOSEES EN NOMBRE INSUFFISANT',/,
-     &           1X,'       DANS LE FICHIER DES PARAMETRES',/,
-     &           1X,'       IL EN FAUT AU MOINS : ',1I6)
+200       FORMAT(1X,'BORD3D : VITESSES IMPOSEES EN NOMBRE INSUFFISANT',
+     &           /,1X,'       DANS LE FICHIER DES PARAMETRES',
+     &           /,1X,'       IL EN FAUT AU MOINS : ',1I6)
           IF(LNG.EQ.2) WRITE(LU,201) NUMLIQ%I(K)
-201       FORMAT(1X,'BORD3D : MORE PRESCRIBED VELOCITIES ARE REQUIRED',/,
-     &           1X,'       IN THE PARAMETER FILE',/,
-     &           1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
+201       FORMAT(1X,'BORD3D : MORE PRESCRIBED VELOCITIES ARE REQUIRED',
+     &           /,1X,'       IN THE PARAMETER FILE',
+     &           /,1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -422,13 +440,27 @@
 !           CASE OF A PROFILE ON THE VERTICAL
             IPROF=VERPROTRA(ITRAC+(IFRLIQ-1)*NTRAC)
             IF(IPROF.NE.1) THEN
-              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),
-     &                         AT,LT,NP,INFOGR,IPROF,ITRAC)
-              IF(IPROF.EQ.2.OR.IPROF.EQ.3) THEN
+              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),AT,LT,NP,
+     &                         INFOGR,IPROF,ITRAC)
+              IF(IPROF.EQ.2.OR.IPROF.EQ.0) THEN
+!               Rouse concentrations profiles (IPROF=2) or values given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
-              ELSE
+              ELSEIF(IPROF.EQ.3) THEN
+!               Normalised concentrations profiles (IPROF=3)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=
      &          TABORL%ADR(ITRAC)%P%R(IBORD)*PROFZ
+              ELSE
+                WRITE(LU,*) 'BORD3D : IPROF=',IPROF
+                IF(LNG.EQ.1) THEN
+                  WRITE(LU,*) 'OPTION INCONNUE POUR LES'
+                  WRITE(LU,*) 'PROFILS DES TRACEURS SUR LA VERTICALE'
+                ENDIF
+                IF(LNG.EQ.2) THEN
+                  WRITE(LU,*) 'UNKNOWN OPTION FOR THE'
+                  WRITE(LU,*) 'TRACERS VERTICAL PROFILES'
+                ENDIF
+                CALL PLANTE(1)
+                STOP
               ENDIF
             ENDIF
           ENDIF
@@ -452,7 +484,7 @@
 !     LOOP ON LIQUID BOUNDARIES
 !
       IF(NFRLIQ.NE.0) THEN
-      DO 10 IFRLIQ = 1 , NFRLIQ
+      DO IFRLIQ = 1 , NFRLIQ
 !
       IF(NDEBIT.NE.0) THEN
 !
@@ -482,7 +514,7 @@
         ENDIF
       ENDIF
 !
-10    CONTINUE
+      ENDDO ! IFRLIQ 
       ENDIF
 !
 !     RESETS BOUNDARY CONDITIONS ON U AND V (WILL BE USED BY TFOND
@@ -530,36 +562,36 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
       IF(VENT) THEN
-         ROEAU = 1000.D0
-         ROAIR = 1.3D0
-         DO IPOIN2 = 1,NPOIN2
-!          RELATIVE WIND
-           WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
-           WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
-           VITV=SQRT(WINDRELX**2+WINDRELY**2)
-!          A MORE ACCURATE TREATMENT
-!          IF(VITV.LE.5.D0) THEN
-!            FAIR = ROAIR/ROEAU*0.565D-3
-!          ELSEIF (VITV.LE.19.22D0) THEN
-!            FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
-!          ELSE
-!            FAIR = ROAIR/ROEAU*2.513D-3
-!          ENDIF
-!          BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
-           IF(H%R(IPOIN2).GT.HWIND) THEN
-!            EXPLICIT PART
-             BUBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(1)%P%R(IPOIN2)
-             BVBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(2)%P%R(IPOIN2)
-!            IMPLICIT PART
-             AUBORS%R(IPOIN2) = -FAIR*VITV
-             AVBORS%R(IPOIN2) = -FAIR*VITV
-           ELSE
-             BUBORS%R(IPOIN2) = 0.D0
-             BVBORS%R(IPOIN2) = 0.D0
-             AUBORS%R(IPOIN2) = 0.D0
-             AVBORS%R(IPOIN2) = 0.D0
-           ENDIF
-         ENDDO
+        ROEAU = 1000.D0
+        ROAIR = 1.3D0
+        DO IPOIN2 = 1,NPOIN2
+!         RELATIVE WIND
+          WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
+          WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
+          VITV=SQRT(WINDRELX**2+WINDRELY**2)
+!         A MORE ACCURATE TREATMENT
+!         IF(VITV.LE.5.D0) THEN
+!           FAIR = ROAIR/ROEAU*0.565D-3
+!         ELSEIF (VITV.LE.19.22D0) THEN
+!           FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
+!         ELSE
+!           FAIR = ROAIR/ROEAU*2.513D-3
+!         ENDIF
+!         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
+          IF(H%R(IPOIN2).GT.HWIND) THEN
+!           EXPLICIT PART
+            BUBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(1)%P%R(IPOIN2)
+            BVBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(2)%P%R(IPOIN2)
+!           IMPLICIT PART
+            AUBORS%R(IPOIN2) = -FAIR*VITV
+            AVBORS%R(IPOIN2) = -FAIR*VITV
+          ELSE
+            BUBORS%R(IPOIN2) = 0.D0
+            BVBORS%R(IPOIN2) = 0.D0
+            AUBORS%R(IPOIN2) = 0.D0
+            AVBORS%R(IPOIN2) = 0.D0
+          ENDIF
+        ENDDO
       ENDIF
 !
 !
@@ -575,36 +607,59 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
-!                 LINES BELOW WITH 'C!' ARE AN EXAMPLE
-!                                              =======
+!                 LINES BELOW ARE AN EXAMPLE
+!                                    =======
 !    TO BE GIVEN :
 !
 !    ITEMP = NUMBER OF TRACER WHICH IS THE HEAT
-!    TAIR  = CONSTANT AIR TEMPERATURE
-!    SAL   = CONSTANT WATER SALINITY
+!    TAIR  = AIR TEMPERATURE WHICH MAY VARY WITH TIME
+!    SAL   = SALINITY WHICH MAY VARY WITH TIME
 !
-!!    ITEMP=1
-!!    CP=4.18D3
-!!    RO0=999.972D0
-!!    B=0.0025D0
-!!    TAIR=15.D0
-!!    SAL=35.D-3
-!!    WW=0.D0
-!!    IF (VENT) WW=VITV
-!!    DO IPOIN2=1,NPOIN2
-!!       TREEL=TA%ADR(ITEMP)%P%R(NPOIN3-NPOIN2+IPOIN2)
-!!       RO=RO0*(1.D0-(7.D0*(TREEL-4.D0)*(TREEL-4.D0)-750.D0*SAL)*1D-6)
-!!       LAMB=RO*CP
-!!       A=(4.48D0+0.049D0*TREEL)+2021.5D0*B*(1.D0+WW)*
-!!   &     (1.12D0+0.018D0*TREEL+0.00158D0*TREEL*TREEL)
-!!       ATABOS%ADR(ITEMP)%P%R(IPOIN2)=-A/LAMB
-!!       BTABOS%ADR(ITEMP)%P%R(IPOIN2)= A*TAIR/LAMB
-!!    ENDDO
+      IF (ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
+!       READING OF INPUT DATA FILE
+        NFO = T3D_FILES(T3DFO1)%LU   ! FORMATTED DATA FILE 1
+        CALL INTERPMETEO(WW,WINDX,WINDY,
+     &                   TAIR,PATM,HREL,NEBU,RAINFALL,AT,NFO)
+        ITEMP = 1
+!       LOG LAW FOR WIND AT 2 METERS
+!        WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
+!       WRITTEN BELOW AS:
+        WW2 = WW * LOG(1.D4)/LOG(5.D4)
+!       ALTERNATIVE LAW FOR WIND AT 2 METERS
+!        WW2 = 0.6D0*WW
+        DO IPOIN2=1,NPOIN2
+          TREEL=TA%ADR(ITEMP)%P%R(NPOIN3-NPOIN2+IPOIN2)
+!          SAL = 35.D-3 ! EXAMPLE OF SEA SALINITY
+          SAL = 0.D0
+          RO = RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
+          LAMB=RO*CP
+
+          IF(ATMOSEXCH.EQ.1) THEN
+            A=(4.48D0+0.049D0*TREEL)+2021.5D0*C_ATMOS*(1.D0+WW)*
+     &        (1.12D0+0.018D0*TREEL+0.00158D0*TREEL**2)
+            ATABOS%ADR(ITEMP)%P%R(IPOIN2)=-A/LAMB
+            BTABOS%ADR(ITEMP)%P%R(IPOIN2)= A*TAIR/LAMB
+          ELSEIF(ATMOSEXCH.EQ.2) THEN
+!     SENSIBLE HEAT FLUXES
+            CALL EVAPO(TREEL,TAIR,WW2,PATM,HREL,RO,
+     &                 FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS)
+!     LONGWAVE HEAT FLUXES
+            CALL SHORTRAD(TREEL,TAIR,NEBU,RAY_ATM,RAY_EAU)
+!
+!     BOUNDARY CONDITION FOR TEMPERATURE AT SURFACE
+            ATABOS%ADR(ITEMP)%P%R(IPOIN2) = 0.D0
+            BTABOS%ADR(ITEMP)%P%R(IPOIN2) = (RAY_ATM-RAY_EAU-FLUX_EVAP
+     &                                      -FLUX_SENS)/LAMB
+          ENDIF
+        ENDDO
+      ENDIF
 !     IMPORTANT:
 !     STATES THAT ATABOS AND BTABOS ARE NOT ZERO (SEE LIMI3D AND DIFF3D)
 !     OTHERWISE THEY WILL NOT BE CONSIDERED
-!!    ATABOS%ADR(ITEMP)%P%TYPR='Q'
-!!    BTABOS%ADR(ITEMP)%P%TYPR='Q'
+      IF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
+        ATABOS%ADR(ITEMP)%P%TYPR='Q'
+        BTABOS%ADR(ITEMP)%P%TYPR='Q'
+      ENDIF
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++

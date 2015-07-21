@@ -2,9 +2,8 @@
                      SUBROUTINE POINT_TELEMAC2D
 !                    **************************
 !
-!
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D  
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -66,19 +65,48 @@
 !history  C.COULET / A.REBAI / E.DAVID (ARTELIA)
 !+        12/06/2013
 !+        V6P3
-!+   Adaptation to the dynamic allocation of weirs
+!+   Adaptation to the dynamic allocation of weirs.
 !
 !history  J-M HERVOUET (EDF R&D, LNHE)
 !+        18/06/2013
 !+        V6P3
 !+   Size of IT1,2,3,4 modified in case of weak characteristics.
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        31/03/2014
+!+        V7P0
+!+   SLVTRA is now an array.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/04/2014
+!+        V7P0
+!+   Mixing strong and weak characteristics now possible, two new blocks
+!+   FTILD2 and FNCAR2 for this.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        12/05/2014
+!+        V7P0
+!+   Discontinuous elements better treated: new types 15, 16 and 17 for
+!+   discontinuous linear, quasi-bubble, and quadratic, rather than
+!+   using component DIMDISC=11, 12 or 13. Here case of ZFLATS.
+!
+!history  D. WANG & P. TASSI (EDF LAB, LNHE)
+!+        23/09/2014
+!+        V7P0
+!+   Adding variables for secondary currents.
+!
+!history R. ATA (EDF LAB, LNHE)
+!+        10/11/2014
+!+        V7P0
+!+   adding varibles for waq, wind and rain
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_TELEMAC2D     
+      USE DECLARATIONS_WAQTEL,ONLY:K2
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -90,11 +118,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,I3,I4,ITRAC,SIZ
-      INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT
+      INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT,ILAST
       INTEGER IELBU,IELBH,IELBT,IELBK,IELBE,IELB1
       INTEGER IELBX,CFG(2),CFGBOR(2),ERR
 !
-      LOGICAL YESWEAK
+      LOGICAL YESWEAK,YESIMP
 !
       CHARACTER(LEN=1) TYP
 !
@@ -103,8 +131,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-         IF(LNG.EQ.1) WRITE(LU,20)
-         IF(LNG.EQ.2) WRITE(LU,21)
+        IF(LNG.EQ.1) WRITE(LU,20)
+        IF(LNG.EQ.2) WRITE(LU,21)
       ENDIF
 20    FORMAT(1X,///,26X,'*****************************',/,
      &26X,              '* ALLOCATION DE LA MEMOIRE  *',/,
@@ -121,6 +149,29 @@
       IF(OPTCHA.GT.1) THEN
         DO I=1,4
           IF(CONVV(I).AND.ICONVF(I).EQ.ADV_CAR) YESWEAK=.TRUE.
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     WILL THERE BE IMPLICIT DISTRIBUTIVE SCHEMES?
+!
+      YESIMP=.FALSE.
+!     LOOKING AT VELOCITIES
+      IF(ICONVF(1).GE.3.AND.ICONVF(1).LE.5.AND.OPTADV_VI.EQ.4) THEN
+        YESIMP=.TRUE.
+      ENDIF
+!     LOOKING AT K-EPSILON
+      IF(ICONVF(4).GE.3.AND.ICONVF(4).LE.5.AND.OPTADV_KE.EQ.4) THEN
+        YESIMP=.TRUE.
+      ENDIF
+!     LOOKING AT TRACERS
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+          IF(ICONVFT(ITRAC).GE.3.AND.ICONVFT(ITRAC).LE.5
+     &                          .AND.OPTADV_TR(ITRAC).EQ.4) THEN
+            YESIMP=.TRUE.
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -318,10 +369,8 @@
 !
       CALL BIEF_ALLVEC(1,CHESTR,'CHESTR',IELMU,1,1,MESH)
 !
-!  ARRAYS FOR ATMOSPHERIC AND INCIDENT WAVE CONDITIONS
+!  ARRAYS FOR ATMOSPHERIC PRESSURE
 !
-      CALL BIEF_ALLVEC(1,C0    ,'C0    ',IELBH,1,1,MESH)
-      CALL BIEF_ALLVEC(1,COTOND,'COTOND',IELBH,1,1,MESH)
       CALL BIEF_ALLVEC(1,PATMOS,'PATMOS',IELMH,1,1,MESH)
       IF(ROVAR) THEN
         CALL BIEF_ALLVEC(1,RO,'RO    ',IELMH,1,1,MESH)
@@ -329,12 +378,18 @@
         CALL BIEF_ALLVEC(1,RO,'RO    ',    0,1,0,MESH)
       ENDIF
 !     WIND GIVEN IN P1
-      IF(VENT) THEN
+      IF(VENT.OR.WATQUA) THEN
         CALL BIEF_ALLVEC(1,WINDX,'WINDX ',IELM1,1,1,MESH)
         CALL BIEF_ALLVEC(1,WINDY,'WINDY ',IELM1,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,WINDX,'WINDX ',    0,1,0,MESH)
         CALL BIEF_ALLVEC(1,WINDY,'WINDY ',    0,1,0,MESH)
+      ENDIF
+!     IF WAQTEL
+      IF(WATQUA) THEN
+        CALL BIEF_ALLVEC(1,K2   ,'K2    ',IELM1,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,K2   ,'K2    ',    0,1,0,MESH)
       ENDIF
 !
 !  SOURCE TERM ARRAYS
@@ -385,13 +440,14 @@
       CALL BIEF_ALLMAT(BM2,'BM2   ',IELMH,IELMU,CFG,'Q','Q',MESH)
 !
 !  STORES CV1, BM1 AND BM2 FOR CORRECTION FOR CONTINUITY
+!  BM1S ALWAYS ALLOCATED FOR CALLING CVTRVF IN CASE OF
+!  IMPLICIT ADVECTION SCHEME
 !
+      CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
       IF(CORCON.AND.SOLSYS.EQ.1) THEN
-        CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
         CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
         CALL BIEF_ALLVEC(1,CV1S,'CV1S  ',IELMX,1,2,MESH)
       ELSE
-        CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'0','0',MESH)
         CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'0','0',MESH)
         CALL BIEF_ALLVEC(1,CV1S,'CV1S  ',0,1,0,MESH)
       ENDIF
@@ -515,12 +571,17 @@
 !  MAXIMUM USEFUL SIZE
 !
       NTRT=0
+      ILAST=33
       IF(NTRAC.GT.0) THEN
 !       NTRT = 7
 !       BECAUSE OF THE POSITION OF TRACERS IN VARSOR (WILL BE
 !       THE SAME IN TB, USED BY VALIDA)
-        NTRT = 31+NTRAC
-        IF(SLVTRA%SLV.EQ.7) NTRT = MAX(2+2*SLVTRA%KRYLOV,NTRT)
+        NTRT = ILAST+NTRAC
+        DO ITRAC=1,NTRAC
+          IF(SLVTRA(ITRAC)%SLV.EQ.7) THEN
+            NTRT = MAX(2+2*SLVTRA(ITRAC)%KRYLOV,NTRT)
+          ENDIF
+        ENDDO
         NTR = MAX(NTR,NTRT)
       ENDIF
       NTRKE=0
@@ -541,6 +602,14 @@
         CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',NFLOT_MAX,1,0,MESH)
       ELSE
         CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',IELMX,1,2,MESH)
+      ENDIF
+!
+      CALL ALLBLO(TB2,'TB2   ')
+      IF(YESIMP) THEN
+!       SEE CVTRVF, 9 IS THE VALUE CORRESPONDING TO SOLVER 7=GMRES
+        CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',IELMX,1,2,MESH)
+      ELSE
+        CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',    0,1,0,MESH)
       ENDIF
 !
 !     ALIAS FOR THE FIRST 22 WORKING ARRAYS OF THE BLOCK: TB
@@ -575,10 +644,10 @@
       CALL BIEF_ALLVEC(1,TE2,'TE2   ',IELM0,1,1,MESH)
       CALL BIEF_ALLVEC(1,TE3,'TE3   ',IELM0,1,1,MESH)
       IF(OPTBAN.EQ.1.OR.OPTBAN.EQ.3) THEN
-!       PIECE-WISE LINEAR FREE SURFACE
-        CALL BIEF_ALLVEC(1,ZFLATS, 'ZFLATS',IELM0,3,1,MESH)
+!       PIECE-WISE LINEAR FREE SURFACE (ELEMENT NUMBER 15)
+        CALL BIEF_ALLVEC(1,ZFLATS, 'ZFLATS',15,3,1,MESH)
       ELSE
-        CALL BIEF_ALLVEC(1,ZFLATS, 'ZFLATS',    0,1,1,MESH)
+        CALL BIEF_ALLVEC(1,ZFLATS, 'ZFLATS', 0,1,1,MESH)
       ENDIF
       IF(OPTBAN.EQ.3) THEN
         CALL BIEF_ALLVEC(1,TE4,'TE4   ',IELM0,1,1,MESH)
@@ -631,7 +700,7 @@
 !
 !  ADDITIONAL ARRAYS IF THERE ARE TRACERS
 !
-      CALL ALLBLO(T      ,'T     ')
+      CALL ALLBLO(T      ,'TRAC  ')
       CALL ALLBLO(TTILD  ,'TTILD ')
       CALL ALLBLO(TN     ,'TN    ')
       CALL ALLBLO(TEXP   ,'TEXP  ')
@@ -716,28 +785,28 @@
       CALL BIEF_ALLVEC(1,CHBORD,'CHBORD',IELBU,1,1,MESH)
 !
       IF(FRICTB) THEN
-         ALLOCATE(FRTAB%ADR(NZONMX))
-         DO I=1,NZONMX
-           ALLOCATE(FRTAB%ADR(I)%P)
-         ENDDO
-         CALL BIEF_ALLVEC(2,KFROPT,'KFROPT',IELMU,1,1,MESH)
-         CALL BIEF_ALLVEC(1,NDEFMA,'NDEFMA',IELMU,1,1,MESH)
-         IF(LINDNER) THEN
-           CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',IELMU,1,1,MESH)
-           CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',IELMU,1,1,MESH)
-         ELSE
-           CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',0,1,0,MESH)
-           CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',0,1,0,MESH)
-         ENDIF
-         CALL BIEF_ALLVEC(1,NDEF_B,'NDEF_B',IELBT,1,1,MESH)
-         CALL BIEF_ALLVEC(2,KFRO_B,'KFRO_B',IELBT,1,1,MESH)
+        ALLOCATE(FRTAB%ADR(NZONMX))
+        DO I=1,NZONMX
+          ALLOCATE(FRTAB%ADR(I)%P)
+        ENDDO
+        CALL BIEF_ALLVEC(2,KFROPT,'KFROPT',IELMU,1,1,MESH)
+        CALL BIEF_ALLVEC(1,NDEFMA,'NDEFMA',IELMU,1,1,MESH)
+        IF(LINDNER) THEN
+          CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',IELMU,1,1,MESH)
+          CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',IELMU,1,1,MESH)
+        ELSE
+          CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',0,1,0,MESH)
+          CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',0,1,0,MESH)
+        ENDIF
+        CALL BIEF_ALLVEC(1,NDEF_B,'NDEF_B',IELBT,1,1,MESH)
+        CALL BIEF_ALLVEC(2,KFRO_B,'KFRO_B',IELBT,1,1,MESH)
       ELSE
-         CALL BIEF_ALLVEC(2,KFROPT,'KFROPT',0,1,0,MESH)
-         CALL BIEF_ALLVEC(1,NDEFMA,'NDEFMA',0,1,0,MESH)
-         CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',0,1,0,MESH)
-         CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',0,1,0,MESH)
-         CALL BIEF_ALLVEC(1,NDEF_B,'NDEF_B',0,1,0,MESH)
-         CALL BIEF_ALLVEC(2,KFRO_B,'KFRO_B',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,KFROPT,'KFROPT',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,NDEFMA,'NDEFMA',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,LINDDP,'LINDDP',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,LINDSP,'LINDSP',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,NDEF_B,'NDEF_B',0,1,0,MESH)
+        CALL BIEF_ALLVEC(2,KFRO_B,'KFRO_B',0,1,0,MESH)
       ENDIF
 !
 !  END OF DATA FOR FRICTION SET PER ZONE
@@ -767,13 +836,14 @@
       CALL BIEF_ALLVEC(1,UDEL   ,'UDEL  ',    IELMU,1,1,MESH)
       CALL BIEF_ALLVEC(1,VDEL   ,'VDEL  ',    IELMU,1,1,MESH)
       CALL BIEF_ALLVEC(1,DM1    ,'DM1   ',    IELMU,1,2,MESH)
-      CALL BIEF_ALLVEC(1,ZCONV  ,'ZCONV ',       10,3,1,MESH)
+!                                         PIECE-WISE LINEAR DISCONTINUOUS
+      CALL BIEF_ALLVEC(1,ZCONV  ,'ZCONV ',       15,1,1,MESH)
       CALL BIEF_ALLVEC(1,FLODEL ,'FLODEL',MESH%NSEG,1,0,MESH)
       CALL BIEF_ALLVEC(1,FLULIM ,'FLULIM',MESH%NSEG,1,0,MESH)
 !
 !     FOR RAIN-EVAPORATION
 !
-      IF(RAIN) THEN
+      IF(RAIN.OR.WATQUA) THEN
         CALL BIEF_ALLVEC(1,PLUIE,'PLUIE ',IELMH,1,1,MESH)
       ELSE
         CALL BIEF_ALLVEC(1,PLUIE,'PLUIE ',0    ,1,0,MESH)
@@ -781,15 +851,21 @@
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
 !
-      IF(INCLUS(COUPLING,'SISYPHE').AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+! CV     IF(INCLUS(COUPLING,'SISYPHE').AND.INCLUS(COUPLING,'TOMAWAC')) THEN
+      IF(INCLUS(COUPLING,'TOMAWAC')) THEN
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',IELMH,1,1,MESH)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',IELMH,1,1,MESH)
+        CALL OS('X=0     ', X=ORBVEL)
       ELSE
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',0    ,1,0,MESH)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',0    ,1,0,MESH)
-      ENDIF
+        CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH)
+! Cv added
+        FRICOU = .FALSE.
+      ENDIF      
 !
 !-----------------------------------------------------------------------
 !
@@ -821,32 +897,93 @@
 !
 !-----------------------------------------------------------------------
 ! 
-!     FUNCTIONS TO ADVECT BY CHARACTERISTICS
+!     FUNCTIONS TO ADVECT BY CHARACTERISTICS: STRONG OR WEAK (INDEX 2)
+!
+!-----------------------------------------------------------------------
 !
       CALL ALLBLO(FTILD , 'FTILD ')
       CALL ALLBLO(FNCAR , 'FNCAR ')
+      CALL ALLBLO(FTILD2, 'FTILD2')
+      CALL ALLBLO(FNCAR2, 'FNCAR2')
 !
 !     WITH FINITE VOLUMES OR KINETIC SCHEMES ADVECTION IS DONE IN VOLFIN
       IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!       VELOCITIES
         IF(CONVV(1).AND.ICONVF(1).EQ.ADV_CAR) THEN
-          CALL ADDBLO(FTILD,UTILD)
-          CALL ADDBLO(FTILD,VTILD)
-          CALL ADDBLO(FNCAR,UN   )
-          CALL ADDBLO(FNCAR,VN   )
+          IF(OPTADV_VI.EQ.1) THEN
+            CALL ADDBLO(FTILD,UTILD)
+            CALL ADDBLO(FTILD,VTILD)
+            CALL ADDBLO(FNCAR,UN   )
+            CALL ADDBLO(FNCAR,VN   )
+          ELSEIF(OPTADV_VI.EQ.2) THEN
+            CALL ADDBLO(FTILD2,UTILD)
+            CALL ADDBLO(FTILD2,VTILD)
+            CALL ADDBLO(FNCAR2,UN   )
+            CALL ADDBLO(FNCAR2,VN   )
+          ELSE
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_VI
+              WRITE(LU,*) 'OPTION OPTADV_VI INCONNUE'
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_VI
+              WRITE(LU,*) 'UNKNOWN OPTION OPTADV_VI'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ENDIF
-        IF(CONVV(3).AND.NTRAC.GT.0.AND.ICONVF(3).EQ.ADV_CAR) THEN
+        IF(NTRAC.GT.0.AND.CONVV(3)) THEN
           DO ITRAC=1,NTRAC
-            CALL ADDBLO(FTILD,TTILD%ADR(ITRAC)%P)
-            CALL ADDBLO(FNCAR,TN%ADR(ITRAC)%P)
+            IF(ICONVFT(ITRAC).EQ.ADV_CAR) THEN
+              IF(OPTADV_TR(ITRAC).EQ.1) THEN
+                CALL ADDBLO(FTILD,TTILD%ADR(ITRAC)%P)
+                CALL ADDBLO(FNCAR,TN%ADR(ITRAC)%P)
+              ELSEIF(OPTADV_TR(ITRAC).EQ.2) THEN
+                CALL ADDBLO(FTILD2,TTILD%ADR(ITRAC)%P)
+                CALL ADDBLO(FNCAR2,TN%ADR(ITRAC)%P)
+              ELSE
+                IF(LNG.EQ.1) THEN
+                  WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_TR(ITRAC)
+                  WRITE(LU,*) 'OPTION OPTADV_TR INCONNUE'
+                  WRITE(LU,*) 'POUR LE TRACEUR ',ITRAC
+                ENDIF
+                IF(LNG.EQ.2) THEN
+                  WRITE(LU,*) 'POINT_TELEMAC2D: ',OPTADV_TR(ITRAC)
+                  WRITE(LU,*) 'UNKNOWN OPTION OPTADV_TR'
+                  WRITE(LU,*) 'FOR TRACER ',ITRAC
+                ENDIF
+                CALL PLANTE(1)
+                STOP              
+              ENDIF
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
 !
       IF(CONVV(4).AND.ITURB.EQ.3.AND.ICONVF(4).EQ.ADV_CAR) THEN
-        CALL ADDBLO(FTILD,AKTILD)
-        CALL ADDBLO(FTILD,EPTILD)
-        CALL ADDBLO(FNCAR,AKN   )
-        CALL ADDBLO(FNCAR,EPN   )
+        IF(OPTADV_KE.EQ.1) THEN
+          CALL ADDBLO(FTILD,AKTILD)
+          CALL ADDBLO(FTILD,EPTILD)
+          CALL ADDBLO(FNCAR,AKN   )
+          CALL ADDBLO(FNCAR,EPN   )
+        ELSEIF(OPTADV_KE.EQ.2) THEN
+          CALL ADDBLO(FTILD2,AKTILD)
+          CALL ADDBLO(FTILD2,EPTILD)
+          CALL ADDBLO(FNCAR2,AKN   )
+          CALL ADDBLO(FNCAR2,EPN   )
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
+            WRITE(LU,*) 'OPTION OPTADV_KE INCONNUE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
+            WRITE(LU,*) 'UNKNOWN OPTION OPTADV_KE'
+          ENDIF           
+          CALL PLANTE(1)
+          STOP        
+        ENDIF
       ENDIF
 !
 !_______________________________________________________________________
@@ -981,8 +1118,20 @@
      &                              0,2,0,MESH)
         ENDIF
       ENDIF
-!        
+!
+!=======================================================================
+!     VARIABLES FOR SECONDARY CURRENTS
 !-----------------------------------------------------------------------
+!
+      IF(SECCURRENTS) THEN
+        CALL BIEF_ALLVEC(1,SEC_TAU,'SECTAU',IELMH,1,1,MESH)
+        CALL BIEF_ALLVEC(1,SEC_R  ,'SEC_R ',IELMH,1,1,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,SEC_TAU,'SECTAU',0    ,1,0,MESH)
+        CALL BIEF_ALLVEC(1,SEC_R  ,'SEC_R ',0    ,1,0,MESH)
+      ENDIF
+!
+!=======================================================================
 !
 !-----------------------------------------------------------------------
 !
@@ -1272,6 +1421,20 @@
       CALL ADDBLO(VARSOR,TMAXV)
 ! 31  FRICTION VELOCITY
       CALL ADDBLO(VARSOR,T7)
+! 32  FOR SECONDARY CURRENTS
+      CALL ADDBLO(VARSOR,SEC_TAU)
+! 33  FOR SECONDARY CURRENTS
+      CALL ADDBLO(VARSOR,SEC_R)
+!
+!     THE LAST RANK IN VARSOR (SO FAR 33)
+!
+      IF(ILAST.NE.VARSOR%N) THEN
+        WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
+        WRITE(LU,*) 'CHANGE ILAST INTO ',VARSOR%N
+        WRITE(LU,*) 'IN POINT_TELEMAC2D'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 !     TRACERS
 !
@@ -1286,8 +1449,8 @@
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
 !         OUTPUT VARIABLES (TO BE CHECKED)
-          SORLEO(31+NTRAC+2*(I-1)+1)=.TRUE.
-          SORLEO(31+NTRAC+2*(I-1)+2)=.TRUE.
+          SORLEO(ILAST+NTRAC+2*(I-1)+1)=.TRUE.
+          SORLEO(ILAST+NTRAC+2*(I-1)+2)=.TRUE.
 !         END OF OUTPUT VARIABLES (TO BE CHECKED)
           CALL ADDBLO(VARSOR,AMPL%ADR(I)%P)
           CALL ADDBLO(VARSOR,PHAS%ADR(I)%P)
@@ -1296,7 +1459,7 @@
 !
 !     OTHER POSSIBLE VARIABLES ADDED BY USER
 !
-      J=32+NTRAC+2*NPERIAF
+      J=ILAST+1+NTRAC+2*NPERIAF
 900   CONTINUE
       IF(SORLEO(J).OR.SORIMP(J)) THEN
         IF(NPRIV.LT.J-27-NTRAC-2*NPERIAF) THEN
@@ -1331,8 +1494,8 @@
 ! WRITES OUT TO LISTING :
 !
       IF(LISTIN) THEN
-         IF(LNG.EQ.1) WRITE(LU,22)
-         IF(LNG.EQ.2) WRITE(LU,23)
+        IF(LNG.EQ.1) WRITE(LU,22)
+        IF(LNG.EQ.2) WRITE(LU,23)
       ENDIF
 22    FORMAT(1X,///,21X,'****************************************',/,
      &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
@@ -1345,3 +1508,4 @@
 !
       RETURN
       END
+

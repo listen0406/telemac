@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python
 """@author Yoann Audouin
 """
 """@note ... this work is based on a collaborative effort between
@@ -14,22 +14,76 @@
 """@history 15/02/2013 -- Sebastien E. Bourban
          Adding the file in pytel
 """
-"""@brief
+"""@brief Run a converions of mesh files using stbtel 
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
 import sys
-from os import system, remove
-import ConfigParser
+from os import remove
+import subprocess as sp
 from optparse import OptionParser
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
+
 __author__="Yoann Audouin"
 __date__ ="$21-Sep-2012 16:51:09$"
+
+
+casCanvas = \
+"""
+/
+/ CONVERSION OF MESH FILE USING STBTEL
+/
+CONVERTER = YES
+DEBUG = {debug}
+/
+/ INPUT FILE INFORMATION
+/
+INPUT FILE FORMAT : '{inputFormat}'
+INPUT FILE : '{inputFile}'
+{inAdditionalFile}
+/
+/ OUTPUT FILE INFORMATION
+/
+OUTPUT FILE FORMAT : '{outputFormat}'
+OUTPUT FILE : '{outputFile}'
+{outAdditionalFile}
+"""
+
+def build_cas(options,extens,inputFormat,inputFile,outputFormat,outputFile):
+   """
+   Build the steering file for stbtel
+   """
+   # Building canvas for steering file
+   debug = 'YES' if options.debug else 'NO'
+   # Additional files
+   ## input files
+   inAdditionalFile = ''
+   if options.boundaryFile:
+      inAdditionalFile += "BOUNDARY FILE : '%s' \n" % (options.boundaryFile + extens)
+   if options.logFile:
+      inAdditionalFile += "LOG FILE : '%s' \n" % (options.logFile + extens)
+   ## Output files
+   outAdditionalFile = ''
+   if outputFormat == "SERAFIN":
+      outAdditionalFile += "OUTPUT BOUNDARY FILE : '%s'\n" % (outputFile[:-3] + 'cli' + extens)
+   # If th output is in UNV format add the name of the log file
+   if outputFormat == "UNV":
+      outAdditionalFile += "OUTPUT LOG FILE : '%s'\n" % (outputFile[:-3]+'log'+extens)
+   
+   return casCanvas.format(
+             debug=debug,  
+             inputFormat=inputFormat,
+             inputFile=inputFile+extens, 
+             inAdditionalFile=inAdditionalFile, 
+             outputFormat=outputFormat,
+             outputFile=outputFile+extens, 
+             outAdditionalFile=outAdditionalFile 
+             )
 
 if __name__ == "__main__":
 
@@ -55,12 +109,30 @@ if __name__ == "__main__":
              dest="outputFile",
              default="output.med",
              help="name of the output file also defines the output format")
+   # output fomrat
+   parser.add_option("","--input-format",
+             type="string",
+             dest="inputFormat",
+             default="",
+             help="name of the input format, overwrites input detected by extension")
+   # output fomrat
+   parser.add_option("","--output-format",
+             type="string",
+             dest="outputFormat",
+             default="",
+             help="name of the output format, overwrites output detected by extension")
+   # the boundary file option
+   parser.add_option("", "--output-boundary-file",
+             type="string",
+             dest="outBoundaryFile",
+             default="",
+             help="name of the output boundary file")
    # the boundary file option
    parser.add_option("-b","--boundary-file",
              type="string",
              dest="boundaryFile",
              default="",
-             help="name of the output file")
+             help="name of the boundary file")
    # the log file option
    parser.add_option("-l","--log-file",
              type="string",
@@ -79,12 +151,6 @@ if __name__ == "__main__":
              dest="silent",
              default=False,
              help="disable stbtel output informations")
-   # specail option to read/write selafin with bouble precision
-   parser.add_option("","--selafin-double-precision",
-             action="store_true",
-             dest="isdble",
-             default=False,
-             help="state that the selafin file is in double precision")
    # the debug mode option
    parser.add_option("","--debug",
              action="store_true",
@@ -98,75 +164,60 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Identifying input and output informations ~~~~~~~~~~~~~~~~~~~
    if len(args) < 1:
-       print("\nMissing input file\n")
-       parser.print_help()
-       sys.exit(-1)
+      parser.print_help()
+      parser.error("Missing input file\n")
    # Getting input and output file names
    inputFile = args[0]
    outputFile = options.outputFile
-   # Finding the input format by checking the extension
-   n = len(inputFile)
-   i = inputFile.find('.')
-   inputExtension = inputFile[i+1:n]
-   if not inputExtension in formats.keys():
-        print("The input file extension is unknown")
-        print("Known associations :")
-        print(formats)
-        sys.exit(-1)
-   inputFormat = formats[inputExtension]
-   # Finding the output format
-   n = len(outputFile)
-   i = outputFile.find('.')
-   outputExtension = outputFile[i+1:n]
-   if not outputExtension in formats.keys():
-        print("The output file extension is unknown")
-        print("Known associations :")
-        print(formats)
-        sys.exit(-1)
-   outputFormat = formats[outputExtension]
+   if not options.inputFormat:
+      # Finding the input format by checking the extension
+      i = inputFile.rfind('.')
+      inputExtension = inputFile[i+1:]
+      if not inputFile.endswith(tuple(formats.keys())):
+         parser.error("The input file extension is unknown\n Known are : %r"
+                      % formats)
+      else:
+         inputFormat = formats[inputExtension]
+   else:
+      inputFormat = options.inputFormat
+   # If no format was given as option try to indentify format from extension
+   if not options.outputFormat:
+      # Finding the output format
+      i = outputFile.rfind('.')
+      outputExtension = outputFile[i+1:]
+      if not outputFile.endswith(tuple(formats.keys())):
+         parser.error("The output file extension is unknown\n Known are : %r"
+                      % formats)
+      else:
+         outputFormat = formats[outputExtension]
+   else:
+      outputFormat = options.outputFormat
    
-   # if double precision parameter enable check that input or output is selafin
-   if options.isdble:
-     print("\n*** Working with double precision serafin ***\n")
-     if not (outputFormat == 'SERAFIN' or inputFormat == 'SERAFIN'):
-        print("serafin double precision parameter available only")
-        print("if input or output format is selafin")
-        sys.exit(-1)
    # Loop on the number of domains
    ndomains = options.ndomains
    for idom in range(0,ndomains):
       # build the extension added to each file of the distributed mesh by partel
       if ndomains == 1:
-        # Nothing if we are dealling with a non-distributed mesh
-        extens=''
+         # Nothing if we are dealling with a non-distributed mesh
+         extens=''
       else:
-          # the string of format 00000-00000
-          extens=str(ndomains-1).zfill(5)+'-'+str(idom).zfill(5)
+         # the string of format 00000-00000
+         extens=str(ndomains-1).zfill(5)+'-'+str(idom).zfill(5)
+     
+      cas = build_cas(options, extens, inputFormat, inputFile, 
+                      outputFormat, outputFile)
       # Writting the steering file
-      fichier = open("stb"+extens+".cas","w")
-      fichier.write("CONVERTER : YES\n")
-      if options.debug:
-          fichier.write("DEBUG : YES\n")
-      fichier.write("INPUT FILE FORMAT : "+inputFormat+"\n")
-      fichier.write("INPUT FILE : "+inputFile+extens+"\n")
-      if options.boundaryFile != "":
-          fichier.write("BOUNDARY FILE : "+options.boundaryFile+extens+"\n")
-      if options.logFile != "":
-          fichier.write("LOG FILE : "+options.logFile+extens+"\n")
-      fichier.write("OUTPUT FILE FORMAT : "+outputFormat+"\n")
-      fichier.write("OUTPUT FILE : "+outputFile+extens+"\n")
-      if options.isdble:
-          fichier.write("SELAFIN IN DOUBLE PRECISION : YES\n")
-      # if 
-      if outputFormat == "SERAFIN":
-          fichier.write("OUTPUT BOUNDARY FILE : "+outputFile[0:(n-3)]+"cli"+extens+"\n")
-      # If th output is in UNV format add the name of the lof file
-      if outputFormat == "UNV":
-          fichier.write("OUTPUT LOG FILE : "+outputFile[0:(n-3)]+"log"+extens+"\n")
-      fichier.close()
+      casName = 'stb'+extens+".cas"
+      with open(casName,"w") as fobj:
+         fobj.write(cas)
       # Running stbtel
-      system("stbtel.py stb"+extens+".cas")
+      sp.call(["stbtel.py", casName])
       # Remove the case file
-      remove("stb"+extens+".cas")
-   
-   sys.exit()
+   #   remove(casName)
+
+   print '\n\n'+'~'*72
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   print '\n\nMy work is done\n\n'
+
+   sys.exit(0)

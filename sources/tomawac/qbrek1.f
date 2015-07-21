@@ -92,39 +92,39 @@
 !
 !.....COMPUTES THE LINEAR COEFFICIENT BETA: QBREK1 = BETA * F
 !     """""""""""""""""""""""""""""""""""""""""""""""""""""""
-      DO 25 IP = 1,NPOIN2
-         IF (VARIAN(IP).GT.SEUIL) THEN
+      DO IP = 1,NPOIN2
+        IF (VARIAN(IP).GT.SEUIL) THEN
 !
 !..........COMPUTES THE MAXIMUM WAVE HEIGHT
 !          """""""""""""""""""""""""""""""""""""""
-           IF(IHMBJ.EQ.1) THEN
-             HM  = GAMBJ2*DEPTH(IP)
-           ELSEIF(IHMBJ.EQ.2) THEN
-             CALL WNSCOU(XKCAR,FCAR(IP),DEPTH(IP))
-             XK8 = GAMBJ1/XKCAR
-             HM  = XK8*DTANH(GAMBJ2*DEPTH(IP)/XK8)
-           ENDIF
+          IF(IHMBJ.EQ.1) THEN
+            HM  = GAMBJ2*DEPTH(IP)
+          ELSEIF(IHMBJ.EQ.2) THEN
+            CALL WNSCOU(XKCAR,FCAR(IP),DEPTH(IP))
+            XK8 = GAMBJ1/XKCAR
+            HM  = XK8*DTANH(GAMBJ2*DEPTH(IP)/XK8)
+          ENDIF
 !
 !..........COMPUTES THE FRACTION OF BREAKING WAVES
 !          """"""""""""""""""""""""""""""""""""""""""""
-           B   = SQRT(8.D0*VARIAN(IP))/HM
-           QB  = QBBJ78(B,IQBBJ)
+          B   = SQRT(8.D0*VARIAN(IP))/HM
+          QB  = QBBJ78(B,IQBBJ)
 !
-           BETA(IP) = COEF*QB*FCAR(IP)*HM**2/VARIAN(IP)
-         ELSE
-           BETA(IP) = 0.D0
-         ENDIF
-   25 CONTINUE
+          BETA(IP) = COEF*QB*FCAR(IP)*HM**2/VARIAN(IP)
+        ELSE
+          BETA(IP) = 0.D0
+        ENDIF
+      ENDDO ! IP 
 !
 !.....TAKES THE SOURCE TERM INTO ACCOUNT
 !     """"""""""""""""""""""""""""""""
-      DO 10 IFF = 1,NF
-        DO 20 JP = 1,NPLAN
-          DO 30 IP = 1,NPOIN2
+      DO IFF = 1,NF
+        DO JP = 1,NPLAN
+          DO IP = 1,NPOIN2
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
-   30     CONTINUE
-   20   CONTINUE
-   10 CONTINUE
+          ENDDO ! IP 
+        ENDDO ! JP 
+      ENDDO ! IFF 
 !
       RETURN
       END

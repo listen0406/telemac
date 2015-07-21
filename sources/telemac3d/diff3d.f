@@ -12,14 +12,18 @@
      & MDIFF,MATR2H,MASKBR,SVIDE,MSK,MASKEL,H,
      & NPLAN,OPTBAN,OPTDIF,TETADI,YAWCC,WCC,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,VELOCITY,RAIN,PLUIE,TRAIN,
-     & SIGMAG,IPBOT)
+     & SIGMAG,IPBOT,SETDEP)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    SOLVES THE DIFFUSION AND SUPG ADVECTION STEPS
 !+               (IF REQUIRED).
+!
+!warning  Two WARNING in text below propose alternative implementation
+!+        in the case of crushed planes. Not enough test cases yet to
+!+        decide.
 !
 !history  JACEK A. JANKOWSKI PINXIT
 !+        **/03/1999
@@ -49,7 +53,7 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !history  J.M. HERVOUET (LNHE)
-!+        093/04/2012
+!+        09/04/2012
 !+        V6P2
 !+   Void volumes tested up to free point (which may be also crushed
 !+   in case of tidal flats).
@@ -58,6 +62,37 @@
 !+        23/04/2012
 !+        V6P2
 !+   Values of tracers in rain taken into account.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        24/12/2013
+!+        V7P0
+!+   With SUPG, upwinding of time derivative now done.
+!
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        27/02/2014
+!+        V7P0
+!+   New developments in sediment merged on 25/02/2014.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        29/04/2014
+!+        V7P0
+!+   Argument SETDEP added. New option SETDEP = 2 corresponds to a
+!+   vertical advection of sediment done by SED_FALL (based on the
+!+   forward method of characteristics in weak form).
+!
+!history  J.M. HERVOUET (EDF LAB, LNHE)
+!+        04/06/2014
+!+        V7P0
+!+   Implicit upwind treatment of settling velocity modified. Now a
+!+   single matrix is called (MATWC) and upwind is not called.
+!+   Positivity is ensured without any condition, and stability 
+!+   if the solver can resist to non dominant diagonals...
+!+   Call to t3d_stress changed (for treatment of tidal flats).
+!
+!history  J.M. HERVOUET (EDF LAB, LNHE)
+!+        16/06/2015
+!+        V7P1
+!+   Changing %FAC%R into %IFAC%I.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
@@ -128,6 +163,9 @@
 !| SCHDF          |-->| DIFFUSION SCHEME OF F
 !| SEM3D          |<->| SECOND MEMBERS (RIGHT HAND SIDE)
 !|                |   | FOR THE LINEAR EQUATIONS 3D
+!| SETDEP         |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
+!|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
+!|                |   | 1 : EXPLICIT TREATED IN ADVECTION
 !| SIGMAF         |-->| COEFFICIENT OF VISCOSITY REDUCTION
 !|                |   | ONLY USED FOR K AND EPSILON
 !| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
@@ -153,7 +191,7 @@
 !|                |   | VISCF(*,1 OU 2) HORIZONTAL VISCOSITY
 !|                |   | VISCF(*,3)      VERTICAL VISCOSITY
 !| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCC            |-->| VELOCITY (NEGATIVE IF SEDIMENT SETTLING VELOCITY)
+!| WCC            |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING VELOCITY)
 !| YAS0F          |-->| LOGICAL TO TAKE INTO ACCOUNT S0F TERM IN DIFF3D
 !| YAS1F          |-->| LOGICAL TO TAKE INTO ACCOUNT S1F TERM IN DIFF3D
 !| YASCE          |-->| IF TRUE, THERE IS SOURCE
@@ -165,6 +203,10 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
 !
+!     PROVISOIRE
+!
+      USE DECLARATIONS_TELEMAC3D, ONLY:UCONV,VCONV,WSCONV,DM1,ZCONV
+!
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -172,7 +214,7 @@
 !-----------------------------------------------------------------------
 !
       INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,OPTDIF,NSCE
-      INTEGER, INTENT(IN)             :: NPOIN2
+      INTEGER, INTENT(IN)             :: NPOIN2,SETDEP
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FD,FC,FN,S0F,S1F,VISCF
       TYPE(BIEF_OBJ), INTENT(IN)      :: LIFBOL,LIFBOF,LIFBOS
       TYPE(BIEF_OBJ), INTENT(IN)      :: FBORL,FBORF,FBORS
@@ -209,12 +251,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!   SEMI-IMPLICITATION COEFFICIENT FOR SUPG
-!
-!     TETASUPG = 1.D0  (IS REQUIRED FOR MASS CONSERVATION)
-!     IF NOT 1.D0, FLUX AT THE END OF CVDF3D SHOULD BE MODIFIED
-!     TETASUPG = 0.55D0
-!
       NITERD = SLVDIF%NITMAX
       IF(OPTDIF.EQ.2) TETADI = 0.D0
 !
@@ -222,7 +258,7 @@
 !   MASS MATRIX
 !=======================================================================
 !
-!   COMPUTES MTRA2 : MASS MATRIX DIVIDED BY DT
+!     COMPUTES MTRA2 : MASS MATRIX DIVIDED BY DT
 !
       FORMUL='MATMAS          '
       CALL MATRIX(MTRA2, 'M=N     ', FORMUL, IELM3, IELM3, 1.D0/DT,
@@ -250,6 +286,18 @@
       ENDIF
 !
 !=======================================================================
+!   CASES OF ADVECTION OF SETTLING VELOCITY WITH EXPLICIT SCHEME
+!   FC IS AT THE BEGINNING THE RESULT OF ADVECTION WITHOUT SETTLING
+!   VELOCITY, THEN THE EFFECT OF SETTLING VELOCITY IS ADDED 
+!=======================================================================
+!
+      IF(SETDEP.EQ.2) THEN
+        CALL OS('X=Y     ',X=T3_02,Y=FC)
+        CALL SED_FALL(FC,T3_02,WCC,MESH2D,MESH3D,DT,VOLU,
+     &                IPBOT,NPOIN2,NPOIN3,NPLAN,T3_01)     
+      ENDIF
+!
+!=======================================================================
 !   SECOND MEMBER OF ADVECTION SCHEME + EXPLICIT SOURCE TERM
 !=======================================================================
 !
@@ -271,23 +319,40 @@
       ENDIF
 !
 !=======================================================================
+!     
+!     SUPG SCHEME: TEST OF UPWINDING OF THE TIME DERIVATIVE
+!
+      IF(SCHCF.EQ.ADV_SUP) THEN
+!       HERE OPTSUP=2 ONLY
+        CALL MATRIX(MTRA1,'M=TN    ','MATVGR 2        ',
+     &              IELM3,IELM3,0.5D0,DM1,ZCONV,SVIDE,
+     &              UCONV,VCONV,WSCONV,MESH3D,MSK,MASKEL)  
+!       COEFFICIENT 1/DT HAS ALREADY BEEN PUT IN MTRA1 (0.5=0.5*DT/DT)
+        CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
+        CALL OM('M=M+N   ',MTRA2,MTRA1,SVIDE,C,MESH3D)
+!       RIGHT HAND SIDE PART
+!                                            =FN IN THIS OPTION
+        CALL MATVEC ('X=X+CAY  ',SEM3D,MTRA1,FC,1.D0,MESH3D)
+      ENDIF
+!
+!=======================================================================
 !
 !     SOURCES INSIDE THE DOMAIN
 !
       IF(YASCE.AND.NSCE.GT.0) THEN
-      DO IS=1,NSCE
-!       IF INTAKE FSCE=F, SO NO EXTRA TERM
-        IIS=IS
-!       IN PARALLEL MODE SOURCES WITHOUT PARCOM
-        IF(NCSIZE.GT.1) IIS=IIS+NSCE
-        DO I=1,NPOIN3
-!         EXPLICIT SOURCE TERM
-          SEM3D%R(I) = SEM3D%R(I)
-     &               + MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*
+        DO IS=1,NSCE
+!         IF INTAKE FSCE=F, SO NO EXTRA TERM
+          IIS=IS
+!         IN PARALLEL MODE SOURCES WITHOUT PARCOM
+          IF(NCSIZE.GT.1) IIS=IIS+NSCE
+          DO I=1,NPOIN3
+!           EXPLICIT SOURCE TERM
+            SEM3D%R(I) = SEM3D%R(I)
+     &                 + MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*
      &            (FSCE(IS)-(1.D0-TETASUPG)*FN%R(I))
-!         IMPLICIT SOURCE TERM : SEE BELOW
+!           IMPLICIT SOURCE TERM : SEE BELOW
+          ENDDO
         ENDDO
-      ENDDO
       ENDIF
 !
 !=======================================================================
@@ -309,7 +374,7 @@
 !
 !=======================================================================
 !
-!   EXPLICIT ADVECTION TERM:
+!     EXPLICIT ADVECTION TERM:
 !
       IF(SCHCF.EQ.ADV_SUP) THEN
         CALL MATVEC('X=X+CAY ',SEM3D,MSUPG,FN,TETASUPG-1.D0,MESH3D)
@@ -335,17 +400,17 @@
 !     SOURCES INSIDE THE DOMAIN
 !
       IF(YASCE.AND.NSCE.GT.0) THEN
-      DO IS=1,NSCE
-!       IF INTAKE FSCE=T, SO NO EXTRA TERM
-        IIS=IS
-!       IN PARALLEL MODE SOURCES WITHOUT PARCOM
-        IF(NCSIZE.GT.1) IIS=IIS+NSCE
-        DO I=1,NPOIN3
-!         IMPLICIT SOURCE TERM
-          MTRA2%D%R(I)=MTRA2%D%R(I)+
-     &                 MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*TETASUPG
+        DO IS=1,NSCE
+!         IF INTAKE FSCE=T, SO NO EXTRA TERM
+          IIS=IS
+!         IN PARALLEL MODE SOURCES WITHOUT PARCOM
+          IF(NCSIZE.GT.1) IIS=IIS+NSCE
+          DO I=1,NPOIN3
+!           IMPLICIT SOURCE TERM
+            MTRA2%D%R(I)=MTRA2%D%R(I)+
+     &                   MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*TETASUPG
+          ENDDO
         ENDDO
-      ENDDO
       ENDIF
 !
 !     RAIN (ALL TRACERS) - IMPLICIT PART
@@ -363,56 +428,46 @@
 !
       IF(SCHDF.NE.0) THEN
 !
-         IF(INFO) THEN
-           IF(SCHCF.EQ.ADV_SUP) THEN
-             IF(LNG.EQ.1) WRITE(LU,*) 'DIFFUSION DE ',FN%NAME,
-     &                                ' AVEC CONVECTION PAR SUPG'
-             IF(LNG.EQ.2) WRITE(LU,*) 'DIFFUSION OF ',FN%NAME,
-     &                                ' WITH SUPG ADVECTION'
-           ELSE
-             IF(LNG.EQ.1) WRITE(LU,*) 'DIFFUSION DE ',FN%NAME
-             IF(LNG.EQ.2) WRITE(LU,*) 'DIFFUSION OF ',FN%NAME
-           ENDIF
-         ENDIF
+        IF(INFO) THEN
+          IF(SCHCF.EQ.ADV_SUP) THEN
+            IF(LNG.EQ.1) WRITE(LU,*) 'DIFFUSION DE ',FN%NAME,
+     &                               ' AVEC CONVECTION PAR SUPG'
+            IF(LNG.EQ.2) WRITE(LU,*) 'DIFFUSION OF ',FN%NAME,
+     &                               ' WITH SUPG ADVECTION'
+          ELSE
+            IF(LNG.EQ.1) WRITE(LU,*) 'DIFFUSION DE ',FN%NAME
+            IF(LNG.EQ.2) WRITE(LU,*) 'DIFFUSION OF ',FN%NAME
+          ENDIF
+        ENDIF
 !
-         IF(NEWDIF) THEN
-!
-!           RELEASE 5.7
-!           FORMUL='MATDIF          '
-!           RELEASE 5.8 : MONOTONICITY ENSURED
-            FORMUL='MATDIF       MON'
-            IF (INCHYD) FORMUL(7:7)='2'
-!
-             CALL MATRIX
-     &      (MDIFF, 'M=N     ', FORMUL, IELM3, IELM3, 1.D0,
-     &       VISCF%ADR(1)%P, VISCF%ADR(2)%P, VISCF%ADR(3)%P,
-     &       SVIDE, SVIDE, SVIDE, MESH3D, MSK, MASKEL)
-!
-         ENDIF
+        IF(NEWDIF) THEN
+!         RELEASE 5.7
+!         FORMUL='MATDIF          '
+!         RELEASE 5.8 : MONOTONICITY ENSURED
+          FORMUL='MATDIF       MON'
+          IF(INCHYD) FORMUL(7:7)='2'
+          CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
+     &                VISCF%ADR(1)%P,VISCF%ADR(2)%P,VISCF%ADR(3)%P,
+     &                SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+        ENDIF
 !
 !=======================================================================
 !
-         IF(OPTDIF.EQ.1) THEN
+        IF(OPTDIF.EQ.1) THEN
 !
-!        SEMI-IMPLICITATION OF THE DIFFUSION
+!         SEMI-IMPLICITATION OF THE DIFFUSION
 !
-         IF(TETADI.LT.0.999D0) THEN
-!          IF(TETADI.GT.0.001) THEN
-           CALL MATVEC ('X=X+CAY  ',SEM3D,MDIFF,FN,(TETADI-1.D0)/SIGMAF,
-     &                              MESH3D)
-!          ELSE
-!          CALL VECTOR
-!    *      (SEM3D, '+', 'VECDIF          ',IELM3,(TETADI-1.D0)/SIGMAF,
-!    *       VISCF%ADR(1)%P,VISCF%ADR(2)%P,VISCF%ADR(3)%P,
-!    *       FN, SVIDE, SVIDE, MESH3D,MSK, MASKEL)
-!          ENDIF
-         ENDIF
-!        IF TETADI=0, NO NEED TO ADD MDIFF
-         IF(TETADI.GT.0.001D0) THEN
-           CALL OM('M=M+CN  ',MTRA2,MDIFF,SVIDE,TETADI/SIGMAF,MESH3D)
-         ENDIF
+          IF(TETADI.LT.0.999D0) THEN
+!           IF(TETADI.GT.0.001) THEN
+            CALL MATVEC ('X=X+CAY  ',SEM3D,MDIFF,FN,
+     &                   (TETADI-1.D0)/SIGMAF,MESH3D)
+          ENDIF
+!         IF TETADI=0, NO NEED TO ADD MDIFF
+          IF(TETADI.GT.0.001D0) THEN
+            CALL OM('M=M+CN  ',MTRA2,MDIFF,SVIDE,TETADI/SIGMAF,MESH3D)
+          ENDIF
 !
-         ENDIF
+        ENDIF
 !
 ! TAKES THE IMPLICIT BOUNDARY TERMS INTO ACCOUNT (FRICTION FOR EXAMPLE)
 ! ---------------------------------------------
@@ -420,12 +475,12 @@
 !   LATERAL FACES : (MASKBR SET ACCORDING TO MASKEL IN MASK3D)
 !  (MASS-LUMPED FORM)
 !
-         IF(AFBORL%TYPR.NE.'0') THEN
-           CALL VECTOR(T3_02,'=','MASBAS          ',IELM2V,-1.D0,SVIDE,
-     &                 SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
-           CALL OS('X=XY    ',T3_02,AFBORL,AFBORL,0.D0)
-           CALL OSDB( 'X=X+Y   ' , MTRA2%D , T3_02 , T3_02, C , MESH3D )
-         ENDIF
+        IF(AFBORL%TYPR.NE.'0') THEN
+          CALL VECTOR(T3_02,'=','MASBAS          ',IELM2V,-1.D0,SVIDE,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+          CALL OS('X=XY    ',T3_02,AFBORL,AFBORL,0.D0)
+          CALL OSDB( 'X=X+Y   ' , MTRA2%D , T3_02 , T3_02, C , MESH3D )
+        ENDIF
 !
 !  (NON MASS-LUMPED FORM, BUT MATR2V NOW SUPPRESSED)
 !        FORMUL='FMATMA          '
@@ -436,58 +491,70 @@
 !
 !   BOTTOM (MASS-LUMPED FORM AS IN 2D):
 !
-         IF(AFBORF%TYPR.NE.'0') THEN
-           CALL VECTOR(T2_03, '=','MASBAS          ',IELM2H,-1.D0,SVIDE,
-     &                 SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
-           CALL OV('X=XY    ',T2_03%R,AFBORF%R,AFBORF%R,0.D0,NPOIN2)
-!          DRY ZONES OR CRUSHED ELEMENTS
-!          SEE EQUIVALENT TREATMENT IN WAVE_EQUATION
-           IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
-             DO IPOIN2 = 1,NPOIN2
-               DO NP=0,IPBOT(IPOIN2)
-                 I=NP*NPOIN2+IPOIN2
-                 MTRA2%D%R(I)=MTRA2%D%R(I)+T2_03%R(IPOIN2)
-               ENDDO
-             ENDDO
-           ELSE
-             DO IPOIN2 = 1,NPOIN2
-               MTRA2%D%R(IPOIN2)=MTRA2%D%R(IPOIN2)+T2_03%R(IPOIN2)
-             ENDDO
-           ENDIF
-         ENDIF
+        IF(AFBORF%TYPR.NE.'0') THEN
+          CALL VECTOR(T2_03, '=','MASBAS          ',IELM2H,-1.D0,SVIDE,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
+          CALL OV('X=XY    ',T2_03%R,AFBORF%R,AFBORF%R,0.D0,NPOIN2)
+!         DRY ZONES OR CRUSHED ELEMENTS
+!         SEE EQUIVALENT TREATMENT IN WAVE_EQUATION
+!         JMH CORRECTION TIDAL FLATS 05/11/2013
+          IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
+            DO IPOIN2 = 1,NPOIN2
+!             FLUXES ON THE BOTTOM MUST NOT BE TAKEN INTO ACCOUNT ON TIDAL FLATS
+!             E.G. NO SETTLING VELOCITY IF NO WATER!
+!             IF(IPBOT(IPOIN2).NE.NPLAN-1) THEN
+!               IF NOT A TIDAL FLAT... WE CAN HOWEVER HAVE CRUSHED POINTS
+!               SAME TREATMENT FROM PLANE 1 UP TO ACTUAL BOTTOM PLANE
+!               THE CRUSHED POINTS ARE TREATED AS THE POINT ON ACTUAL BOTTOM PLANE ABOVE THEM
+!               WARNING 1 (JMH ON 04/06/2014)
+!               THIS MAY NOT CORRECT FOR SEDIMENT, AS DEPOSITION WOULD BE TAKEN INTO ACCOUNT
+!               SEVERAL TIMES. TO BE INVESTIGATED ON MORE TESTS.
+!               THIS IS RATHER MEANT FOR VELOCITIES, TO STOP THEM ALL.
+                DO NP=0,IPBOT(IPOIN2)
+                  I=NP*NPOIN2+IPOIN2
+                  MTRA2%D%R(I)=MTRA2%D%R(I)+T2_03%R(IPOIN2)
+                ENDDO                      
+!             ENDIF
+!             PROPOSED ALTERNATIVE IMPLEMENTATION, ONLY FIRST FREE POINT TREATED
+!             AND NOTHING DONE ON TIDAL FLATS.
+!             IF(IPBOT(IPOIN2).NE.NPLAN-1) THEN
+!               I=IPBOT(IPOIN2)*NPOIN2+IPOIN2
+!               MTRA2%D%R(I)=MTRA2%D%R(I)+T2_03%R(IPOIN2)
+!             ENDIF
+            ENDDO
+          ELSE
+            DO IPOIN2 = 1,NPOIN2
+              MTRA2%D%R(IPOIN2)=MTRA2%D%R(IPOIN2)+T2_03%R(IPOIN2)
+            ENDDO
+          ENDIF
+        ENDIF
 !
-!   SURFACE (MASS-LUMPED FORM):
+!       SURFACE (MASS-LUMPED FORM):
 !
-         IF(AFBORS%TYPR.NE.'0') THEN
-           CALL VECTOR(T2_03, '=','MASBAS          ',IELM2H,-1.D0,SVIDE,
-     &                 SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
-           CALL OV('X=XY    ',T2_03%R,AFBORS%R,AFBORS%R,0.D0,NPOIN2)
-           DO I=1,NPOIN2
-             MTRA2%D%R(NPOIN3-NPOIN2+I)=
-     &       MTRA2%D%R(NPOIN3-NPOIN2+I)+T2_03%R(I)
-           ENDDO
-!          CALL OV('X=X+Y   ',MTRA2%D%R(NPOIN3-NPOIN2+1:NPOIN3),
-!    &                        T2_03%R,T2_03%R,0.D0,NPOIN2)
-         ENDIF
-!           (NON MASS-LUMPED FORM):
-!        FORMUL='FMATMA          '
-!        CALL MATRIX
-!    *   (MATR2H, 'M=N     ',FORMUL, IELM2H, IELM2H, -1.D0, AFBORS,
-!    *    SVIDE, SVIDE, SVIDE, SVIDE, SVIDE, MESH2D, MSK, MASKEL)
-!        CALL OM('M=M+NS  ', MTRA2, MATR2H, SVIDE, C, MESH3D)
+        IF(AFBORS%TYPR.NE.'0') THEN
+          CALL VECTOR(T2_03, '=','MASBAS          ',IELM2H,-1.D0,SVIDE,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
+          CALL OV('X=XY    ',T2_03%R,AFBORS%R,AFBORS%R,0.D0,NPOIN2)
+          DO I=1,NPOIN2
+            MTRA2%D%R(NPOIN3-NPOIN2+I)=
+     &      MTRA2%D%R(NPOIN3-NPOIN2+I)+T2_03%R(I)
+          ENDDO
+!         CALL OV('X=X+Y   ',MTRA2%D%R(NPOIN3-NPOIN2+1:NPOIN3),
+!    &                       T2_03%R,T2_03%R,0.D0,NPOIN2)
+        ENDIF
 !
-!   TAKES THE EXPLICIT BOUNDARY TERMS INTO ACCOUNT
-!   ---------------------------------------------
+!       TAKES THE EXPLICIT BOUNDARY TERMS INTO ACCOUNT
+!       ---------------------------------------------
 !
-         CALL T3D_STRESS(SEM3D,'X=X+Y   ',T2_01,T3_02,
-     &                   BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
-     &                   MESH3D,IELM3,IELM2H,IELM2V,SVIDE,
-     &                   MSK,MASKBR,MASKEL)
+        CALL T3D_STRESS(SEM3D,'X=X+Y   ',T2_01,T3_02,
+     &                  BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
+     &                  MESH3D,IELM3,IELM2H,IELM2V,SVIDE,
+     &                  MSK,MASKBR,MASKEL,IPBOT,SIGMAG,OPTBAN,NPLAN)
 !
 !=======================================================================
-!   SEDIMENT-SPECIFIC
+!   SEDIMENT-SPECIFIC ++++ This is for WC > 0 downwards
 !                                D
-!   THE MATRIX - PSI1(J) * WCC * --( PSI2(I) ) IS ADDED
+!   THE MATRIX + PSI1(J) * WCC * --( PSI2(I) ) IS ADDED
 !                                DZ
 !                                                     D          N+1
 !   IT IS AN INTEGRATION BY PART OF TERM :  PSI2(I) * --( WCC * C    )
@@ -499,50 +566,33 @@
 !   NOTE: IT IS DONE IF AND ONLY IF SED. DIFFUSION IS REQUIRED !
 !=======================================================================
 !
-!
-!       RELEASE 5.5
-!
-!       IF(YAWCC) THEN
-!       FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
-!       CALL MATRIX
-!    &      (MTRA1, 'M=N     ', 'MATFGR         Z', IELM3, IELM3, -1.D0,
-!    &       WCC, SVIDE, SVIDE, SVIDE, SVIDE, SVIDE, MESH3D,MSK, MASKEL)
-!
-!       CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
-!       CALL OM('M=M+N   ',MTRA2,MTRA1,SVIDE,C,MESH3D)
-!       ENDIF
-!
-!       RELEASE 5.6 (UPWINDING VERTICAL ADVECTION)
-!
-        IF(YAWCC) THEN
-!       FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
-        CALL MATRIX
-     &      (MTRA1, 'M=N     ', 'MATFGR         Z', IELM3, IELM3, -1.D0,
-     &       WCC, SVIDE, SVIDE, SVIDE, SVIDE, SVIDE, MESH3D,MSK, MASKEL)
-!       UPWINDING VERTICAL ADVECTION (HERE UPWIND COEFFICIENT 1.D0)
-!       MTRA2 MUST STILL BE SYMMETRIC HERE
-        CALL UPWIND(MTRA2,WCC,1.D0,MESH2D,MESH3D,NPLAN)
-!       MTRA2 TRANSFORMED INTO NON SYMMETRIC MATRIX
-        CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
-        CALL OM('M=M+N   ',MTRA2,MTRA1,SVIDE,C,MESH3D)
+        IF(YAWCC.AND.SETDEP.EQ.0) THEN
+!         FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED 
+!         NOTE: MATWC IS NOT PROGRAMMED WITH TETRAHEDRA...                
+          CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
+     &                IELM3,IELM3,1.D0,WCC,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+          CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
+          CALL OM('M=M+N   ',MTRA2,MTRA1,SVIDE,C,MESH3D)
         ENDIF
+!
+!=======================================================================
+!   END OF DIFFUSION MATRIX + BOUNDARY TERMS
+!=======================================================================
 !
       ENDIF
 !
 !=======================================================================
 !
-!   ADDS SUPG MATRIX IF SCHCF=AADV_SUP
+!   ADDS SUPG MATRIX IF SCHCF=ADV_SUP
 !
 !=======================================================================
 !
-!
       IF(SCHCF.EQ.ADV_SUP.AND.OPTDIF.EQ.1) THEN
-!
-         IF(MTRA2%TYPEXT.EQ.'S') THEN
-           CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
-         ENDIF
-         CALL OM ('M=M+CN  ',MTRA2, MSUPG, SVIDE, TETASUPG, MESH3D )
-!
+        IF(MTRA2%TYPEXT.EQ.'S') THEN
+          CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
+        ENDIF
+        CALL OM ('M=M+CN  ',MTRA2, MSUPG, SVIDE, TETASUPG, MESH3D )
       ENDIF
 !
 !=======================================================================
@@ -598,7 +648,7 @@
 !               FIRST FREE ARE TREATED AS DIRICHLET WITH FBORF VALUE
                 DO I=0,IPBOT(I2D)
                   IPOIN3 = I2D+I*NPOIN2
-                  MTRA2%D%R(IPOIN3)=MESH3D%FAC%R(IPOIN3)
+                  MTRA2%D%R(IPOIN3)=MESH3D%IFAC%I(IPOIN3)
                   IT1%I(IPOIN3)   = KDIR
                   T3_03%R(IPOIN3) = FBORF%R(I2D)
                 ENDDO
@@ -611,7 +661,7 @@
                 DO I=0,IPBOT(I2D)
                   IPOIN3 = I2D+I*NPOIN2
                   IF(T3_02%R(IPOIN3).LT.1.D-10) THEN
-                    MTRA2%D%R(IPOIN3)=MESH3D%FAC%R(IPOIN3)
+                    MTRA2%D%R(IPOIN3)=MESH3D%IFAC%I(IPOIN3)
                     IT1%I(IPOIN3)   = KDIR
                     T3_03%R(IPOIN3) = FN%R(IPOIN3)
                   ENDIF
@@ -734,6 +784,13 @@
 !
 !=======================================================================
 !
+!     WARNING 2 (JMH 04/06/2014)
+!     THIS SECTION MAY CHANGE THE MASS-BALANCE, AS THE POINT TAKEN INTO
+!     ACCOUNT FOR ENTERING AFBORF WILL HAVE ITS VALUE CHANGED.
+!     TO SOLVE THE PROBLEM, EITHER WE REMOVE THIS OR WE HAVE A MORE
+!     SOPHISTICATED COMPUTATION OF THE MASS-BALANCE, WITH TERMS DEPENDING
+!     ON AFBORF TREATED BEFORE THIS SECTION.
+!
       IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
         IF(NCSIZE.GT.1) THEN
           CALL OS('X=Y     ',X=T3_02,Y=VOLU)
@@ -775,3 +832,4 @@
 !
       RETURN
       END
+

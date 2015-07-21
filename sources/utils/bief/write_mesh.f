@@ -36,6 +36,11 @@
 !+        V6P2
 !+   Changed to work with NAG
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        26/06/2015
+!+        V7P1
+!+   Deallocate of IPOBO must always be done.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DATE           |-->| 3 INTEGERS (YEAR, MONTH, DAY)
 !| FFORMAT        |-->| FILE FORMAT
@@ -65,7 +70,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      double precision dI_ORIG, dJ_ORIG
+      DOUBLE PRECISION DI_ORIG, DJ_ORIG
 
 !***********************************************************************
 !     IF(DEBUG) CALL PROC_BEGIN('WRITE_MESH')
@@ -81,9 +86,9 @@
      &                             I_ORIG,J_ORIG,
      &                             FFORMAT)
         CASE ('MED     ')
-           dI_ORIG = DBLE(I_ORIG)
-           dJ_ORIG = DBLE(J_ORIG)
-           CALL WRITE_MESH_MED(NFILE,MESH,dI_ORIG,dJ_ORIG)
+           DI_ORIG = DBLE(I_ORIG)
+           DJ_ORIG = DBLE(J_ORIG)
+           CALL WRITE_MESH_MED(NFILE,MESH,DI_ORIG,DJ_ORIG)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'WRITE_MESH : MAUVAIS FORMAT : ',FFORMAT
@@ -98,6 +103,27 @@
 !***********************************************************************
 !     IF(DEBUG) CALL PROC_END('WRITE_MESH')
 !***********************************************************************
+!
+      CALL CHECK_ALLOCATE(IERR,'IPOBO')
+!
+      NDP = MESH%NDS(MESH%TYPELM+1,3)
+      IF(MESH%DIM.EQ.3) THEN
+        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM,MESH%TYPELM,NDP,MESH%NPTFR,
+     &                NPTIR,MESH%NELEM,MESH%NPOIN,MESH%IKLE%I,
+     &                IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPLAN,
+     &                DATE,TIME,IERR,MESH%Z%R)
+        CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+      ELSE
+        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM,MESH%TYPELM,NDP,MESH%NPTFR,
+     &                NPTIR,MESH%NELEM,MESH%NPOIN,MESH%IKLE%I,
+     &                IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPLAN,
+     &                DATE,TIME,IERR)
+        CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+      ENDIF
+!
+      DEALLOCATE(IPOBO)
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

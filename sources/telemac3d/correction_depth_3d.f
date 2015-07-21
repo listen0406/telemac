@@ -80,7 +80,7 @@
 !         FORM MESH3D%W, WHICH IS HERE ALSO W3D, HENCE LEGO=.FALSE.
 !         
           CALL VECTOR(T3_01,'=',FORMUL,IELM3,-1.D0,DM1,GRAZCO,GRAZCO,
-     *                UCONV,VCONV,VCONV,MESH3D,MSK,MASKEL,LEGO=.FALSE.)
+     &                UCONV,VCONV,VCONV,MESH3D,MSK,MASKEL,LEGO=.FALSE.)
 !
           MESH3D%Z%R=>SAVEZ
 !
@@ -122,8 +122,7 @@
      &                         FLBOR,DT,UNSV2D,NPOIN2,
      &                         GLOSEG(1:DIMGLO,1),
      &                         GLOSEG(1:DIMGLO,2),
-     &                         MESH2D%NBOR%I,NPTFR2,.FALSE.,
-!                                                    YAFLODEL
+     &                         MESH2D%NBOR%I,NPTFR2,
      &                         SMH,.TRUE.,2,
 !                                   YASMH OPTSOU
 !                              SMH IN PROJECTED FORM IN T3D

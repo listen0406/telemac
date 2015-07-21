@@ -5,7 +5,7 @@
      &(LT)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -38,6 +38,11 @@
 !+        V6P2
 !+   DH and HN added in a 3D array for a clean restart.
 !
+!history  C. VILLARET & T. BENSON & D. KELLY (HR-WALLINGFORD)
+!+        14/03/2014
+!+        V7P0
+!+   New developments in sediment merged on 14/03/2014.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LT             |-->| ITERATION NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -64,9 +69,6 @@
       DATA DEJA/.FALSE./
 !
       INTRINSIC SQRT,MAX
-!
-!-----------------------------------------------------------------------
-!
 !
 !-----------------------------------------------------------------------
 !
@@ -102,10 +104,10 @@
 !
       ELSE
 !
-!      CASE WHERE OUTINI=.TRUE. : PRIORITY ON PTINIG, VALUES FOR LT=0
-!      OTHERWISE THEY WOULD NOT BE INITIALISED
-       IF(SORG2D(35)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
-       IF(SORG2D(36)) CALL OS('X=C     ',X=TMAXZ,C=AT)
+!       CASE WHERE OUTINI=.TRUE. : PRIORITY ON PTINIG, VALUES FOR LT=0
+!       OTHERWISE THEY WOULD NOT BE INITIALISED
+        IF(SORG2D(35)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
+        IF(SORG2D(36)) CALL OS('X=C     ',X=TMAXZ,C=AT)
 !
 !     ENDIF FOR : IF(LT.GE.GRADEB) THEN
       ENDIF
@@ -148,7 +150,7 @@
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(5)) THEN
-         CALL OS( 'X=Y+Z   ' , T2_01 , H  , ZF , 0.D0 )
+        CALL OS( 'X=Y+Z   ' , T2_01 , H  , ZF , 0.D0 )
       ENDIF
 !
 !=======================================================================
@@ -167,8 +169,8 @@
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(8)) THEN
-         CALL OS( 'X=N(Y,Z)' , X=T2_03 , Y=U2D, Z=V2D )
-         CALL OS( 'X=XY    ' , X=T2_03 , Y=H )
+        CALL OS( 'X=N(Y,Z)' , X=T2_03 , Y=U2D, Z=V2D )
+        CALL OS( 'X=XY    ' , X=T2_03 , Y=H )
       ENDIF
 !
 !=======================================================================
@@ -176,7 +178,7 @@
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(13)) THEN
-         CALL OS( 'X=YZ    ' , X=T2_04 , Y=H , Z=U2D )
+        CALL OS( 'X=YZ    ' , X=T2_04 , Y=H , Z=U2D )
       ENDIF
 !
 !=======================================================================
@@ -184,7 +186,7 @@
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(14)) THEN
-         CALL OS( 'X=YZ    ' , X=T2_05 , Y=H , Z=V2D )
+        CALL OS( 'X=YZ    ' , X=T2_05 , Y=H , Z=V2D )
       ENDIF
 !
 !=======================================================================
@@ -192,7 +194,7 @@
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(15)) THEN
-         CALL OS( 'X=N(Y,Z)' , X=T2_06 , Y=U2D , Z=V2D )
+        CALL OS( 'X=N(Y,Z)' , X=T2_06 , Y=U2D , Z=V2D )
       ENDIF
 !
 !=======================================================================
@@ -200,16 +202,16 @@
 ! FIRST TIMESTEP : SETS HERE TO 0 IF LT=0
 !=======================================================================
 !
-      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
+!      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
       IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUER)
-      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=PDEPO)
+      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUDP)
 !
 !=======================================================================
 ! FRICTION VELOCITY
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(31)) THEN
-         CALL OS( 'X=SQR(Y)' , X=T2_07 , Y=UETCAR )
+        CALL OS( 'X=SQR(Y)' , X=T2_07 , Y=UETCAR )
       ENDIF
 !
 !=======================================================================
@@ -217,52 +219,53 @@
 !=======================================================================
 !
       IF(LEO.AND.(SORG2D(32).OR.SORG2D(33).OR.SORG2D(34))) THEN
-!        QS IN T2_11, QSX IN T2_12, QSY IN T2_13
-!        GIVING A STRUCTURE OF LINEAR 2D VECTOR, LIKE H
-         CALL CPSTVC(H,T2_11)
-         CALL CPSTVC(H,T2_12)
-         CALL CPSTVC(H,T2_13)
-!        INITIALISES QSX AND QSY
-         CALL OS('X=0     ',X=T2_12)
-         CALL OS('X=0     ',X=T2_13)
-         DO IPLAN=1,NPLAN-1
-           DO I=1,NPOIN2
-             I3=I+NPOIN2*(IPLAN-1)
-             DELTAZ=Z(I3+NPOIN2)-Z(I3)
-!            INTEGRATES U*C ON THE VERTICAL
-             U_0=U%R(I3)
-             U_1=U%R(I3+NPOIN2)
-             V_0=V%R(I3)
-             V_1=V%R(I3+NPOIN2)
-             C_0=TA%ADR(NTRAC)%P%R(I3)
-             C_1=TA%ADR(NTRAC)%P%R(I3+NPOIN2)
-             T2_12%R(I)=T2_12%R(I)+DELTAZ*((U_0*C_1+U_1*C_0)/2.D0
-     &                                    +(U_1-U_0)*(C_1-C_0)/3.D0)
-             T2_13%R(I)=T2_13%R(I)+DELTAZ*((V_0*C_1+V_1*C_0)/2.D0
-     &                                    +(V_1-V_0)*(C_1-C_0)/3.D0)
-           ENDDO
-         ENDDO
-!        SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
-         CALL OS('X=CX    ',X=T2_12,C=1.D0/RHOS)
-         CALL OS('X=CX    ',X=T2_13,C=1.D0/RHOS)
-!        QS AS NORM OF QSX AND QSY
-         IF(SORG2D(32)) THEN
-           CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )
-         ENDIF
+!       QS IN T2_11, QSX IN T2_12, QSY IN T2_13
+!       GIVING A STRUCTURE OF LINEAR 2D VECTOR, LIKE H
+        CALL CPSTVC(H,T2_11)
+        CALL CPSTVC(H,T2_12)
+        CALL CPSTVC(H,T2_13)
+!       INITIALISES QSX AND QSY
+        CALL OS('X=0     ',X=T2_12)
+        CALL OS('X=0     ',X=T2_13)
+        DO IPLAN=1,NPLAN-1
+          DO I=1,NPOIN2
+            I3=I+NPOIN2*(IPLAN-1)
+            DELTAZ=Z(I3+NPOIN2)-Z(I3)
+!           INTEGRATES U*C ON THE VERTICAL
+            U_0=U%R(I3)
+            U_1=U%R(I3+NPOIN2)
+            V_0=V%R(I3)
+            V_1=V%R(I3+NPOIN2)
+            C_0=TA%ADR(NTRAC)%P%R(I3)
+            C_1=TA%ADR(NTRAC)%P%R(I3+NPOIN2)
+            T2_12%R(I)=T2_12%R(I)+DELTAZ*((U_0*C_1+U_1*C_0)/2.D0
+     &                                   +(U_1-U_0)*(C_1-C_0)/3.D0)
+            T2_13%R(I)=T2_13%R(I)+DELTAZ*((V_0*C_1+V_1*C_0)/2.D0
+     &                                   +(V_1-V_0)*(C_1-C_0)/3.D0)
+          ENDDO
+        ENDDO
+!       SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
+        CALL OS('X=CX    ',X=T2_12,C=1.D0/RHOS)
+        CALL OS('X=CX    ',X=T2_13,C=1.D0/RHOS)
+!       QS AS NORM OF QSX AND QSY
+        IF(SORG2D(32)) THEN
+          CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )
+        ENDIF
       ENDIF
 !
 !=======================================================================
-! DEPTH-AVERAGED TRACERS (VARIABLES 34 TO 34+NTRAC)
+! DEPTH-AVERAGED TRACERS (VARIABLES 38 TO 37+NTRAC)
 !=======================================================================
 !
       IF(NTRAC.GT.0) THEN
-      DO I=1,NTRAC
-      IF(LEO.AND.SORG2D(36+I)) THEN
-        CALL VERMOY(TRAV2%ADR(13+I)%P%R,TRAV2%ADR(13+I)%P%R,
-     &              TA%ADR(I)%P%R,TA%ADR(I)%P%R,1,Z,
-     &              T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,NPLAN,OPTBAN)
-      ENDIF
-      ENDDO
+        DO I=1,NTRAC
+          IF(LEO.AND.SORG2D(37+I)) THEN
+            CALL VERMOY(TRAV2%ADR(13+I)%P%R,TRAV2%ADR(13+I)%P%R,
+     &                  TA%ADR(I)%P%R,TA%ADR(I)%P%R,1,Z,
+     &                  T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
+     &                  NPLAN,OPTBAN)
+          ENDIF
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------

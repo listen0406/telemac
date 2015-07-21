@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -46,6 +46,26 @@
 !+        07/06/2013
 !+        V6P3
 !+   Modification for new treatment of weirs
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        17/01/2014
+!+        V7P0
+!+   Adding a zones data file.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/04/2014
+!+        V7P0
+!+   Adding 2 blocks FTILD2 and FNCAR2 for weak characteristics.
+!
+!history  C. VILLARET (HRW)
+!+        22/09/2014
+!+        V7P0
+!+   Adding a logical keyword FRICOU for wave-current interactions
+!
+!history  R. ATA (EDF-LNHE)
+!+        10/11/2014
+!+        V7P0
+!+   adding of waq variables
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -208,10 +228,6 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FXWAVE,FYWAVE
 !
-!     INITIAL CELERITY OF WAVES
-!
-      TYPE(BIEF_OBJ), TARGET :: C0
-!
 !     INITIAL DEPTH
 !
       TYPE(BIEF_OBJ), TARGET :: H0
@@ -219,10 +235,6 @@
 !     MASK FOR TRACERS
 !
       TYPE(BIEF_OBJ), TARGET :: MASKTR
-!
-!     FREE SURFACE ELEVATION OF INCIDENT WAVE
-! 
-      TYPE(BIEF_OBJ), TARGET :: COTOND
 !
 !     ATMOSPHERIC PRESSURE
 ! 
@@ -466,10 +478,12 @@
       TYPE(BIEF_OBJ),TARGET :: NEISEG
 !
 !     FOR BREACHES MANAGEMENT
+!
       TYPE(BIEF_OBJ),TARGET :: OPTNBR, TDECBR, DURBR, ZFINBR, ZDECBR
       TYPE(BIEF_OBJ),TARGET :: NUMPSD, NBNDBR, INDBR, ZCRBR
 !
 !     FOR WEIR MANAGEMENT
+!
       TYPE(BIEF_OBJ),TARGET :: NPSING
       TYPE(BIEF_OBJ),TARGET :: NDGA1, NDGA2, NDGB1, NDGB2
       TYPE(BIEF_OBJ),TARGET :: WDIG, ZDIG, PHIDIG
@@ -477,6 +491,10 @@
       TYPE(BIEF_OBJ),TARGET :: UWEIRA,UWEIRB,VWEIRA,VWEIRB
       TYPE(BIEF_OBJ),TARGET :: QP0
       TYPE(BIEF_OBJ),TARGET :: TWEIRA,TWEIRB
+!
+!     VARIABLES FOR SECONDARY CURRENTS (SECCURRENTS)
+!
+      TYPE(BIEF_OBJ),TARGET :: SEC_TAU, SEC_R
 !
 !-----------------------------------------------------------------------
 !
@@ -525,9 +543,9 @@
 !
       TYPE(BIEF_OBJ), TARGET :: MASK
 !
-!     BLOCK OF WORKING ARRAYS
+!     BLOCKS OF WORKING ARRAYS
 !
-      TYPE(BIEF_OBJ), TARGET :: TB
+      TYPE(BIEF_OBJ), TARGET :: TB,TB2
 !
 !     BLOCK OF PRIVATE VECTORS
 ! 
@@ -537,13 +555,13 @@
 !
       TYPE(BIEF_OBJ), TARGET :: F,FN
 !
-!     BLOCKS OF VARIABLES AFTER ADVECTION BY CHARACTERISTICS
+!     BLOCKS OF VARIABLES AFTER ADVECTION BY CHARACTERISTICS (STRONG AND WEAK)
 !
-      TYPE(BIEF_OBJ), TARGET :: FTILD
+      TYPE(BIEF_OBJ), TARGET :: FTILD,FTILD2
 !
-!     BLOCK OF VARIABLES TO BE ADVECTED BY CHARACTERISTICS
+!     BLOCK OF VARIABLES TO BE ADVECTED BY CHARACTERISTICS (STRONG AND WEAK)
 !
-      TYPE(BIEF_OBJ), TARGET :: FNCAR
+      TYPE(BIEF_OBJ), TARGET :: FNCAR,FNCAR2
 !
 !     BLOCKS OF MATRICES FOR LINEAR SYSTEMS
 !
@@ -715,6 +733,18 @@
 !
       INTEGER T2DFLO
 !
+!     ZONES FILE
+!
+      INTEGER T2DZFI
+!
+!     WAQ STEERING FILE (INTERN WAQ NOT THOSE OF DELWAQ)
+!
+      INTEGER T2DWAQ
+!
+!     WAQ DICO (INTERN WAQ NOT THOSE OF DELWAQ)
+!
+      INTEGER T2DWQD
+!
 !     GRAPHIC PRINTOUT PERIOD
 ! 
       INTEGER LEOPRD
@@ -728,8 +758,9 @@
       INTEGER NIT
 !
 !     TYPE OF ADVECTION (1:u and v, 2:h, 3:tracers, 4:k and epsilon)
+!     SCHEME FOR ADVECTION OF TRACERS
 !
-      INTEGER ICONVF(4)
+      INTEGER ICONVF(4),ICONVFT(MAXTRA)
 !
 !     TURBULENCE MODEL
 ! 
@@ -983,9 +1014,9 @@
 ! 
       INTEGER NTRAC
 !
-!     INDEX FOR TEMPERATURE, FOR SALINITY
+!     INDEX FOR TEMPERATURE, FOR SALINITY AND FOR SECONDARY CURRENT
 !
-      INTEGER IND_T,IND_S
+      INTEGER IND_T,IND_S,IND_SEC
 !
 !     NUMBER OF POINTS GIVEN FOR EACH DISCHARGE-ELEVATIONS CURVES
 !
@@ -1071,6 +1102,24 @@
 !     STORAGE OF MAXIMUM NUMBER OF ELEMENTS ON ALL WEIRS
 !
       INTEGER MAXNPS
+!
+!     PSI SCHEME OPTION
+!
+      INTEGER OPTPSI
+!
+!     ADVECTION SCHEME OPTIONS FOR VARIOUS VARIABLES
+!     VELOCITY, K-EPSILON AND TRACERS
+!
+      INTEGER OPTADV_VI,OPTADV_KE,OPTADV_TR(MAXTRA)
+!
+!     OPTION FOR WIND 
+!
+      INTEGER OPTWIND
+!
+!     NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES 
+!     NUMBER OF SUB-STEPS FOR DISTRIBUTIVE SCHEMES 
+!
+      INTEGER NCO_DIST,NSP_DIST
 !
 !-----------------------------------------------------------------------
 !
@@ -1211,6 +1260,10 @@
 ! 
       LOGICAL COUROU
 !
+!     IF YES, WAVE FRICTION ENHANCEMENT IS TAKEN INTO ACCOUNT
+! 
+      LOGICAL FRICOU
+!
 !     IF YES, VERTICAL STRUCTURES ARE TAKEN INTO ACCOUNT
 ! 
       LOGICAL VERTIC
@@ -1263,6 +1316,14 @@
 !  
       LOGICAL ALGAE
 !
+!     SECONDARY CURRENTS
+!
+      LOGICAL SECCURRENTS
+!
+!     IF YES, WATER QUALITY CONSIDERED
+!  
+      LOGICAL WATQUA
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -1289,9 +1350,9 @@
 ! 
       DOUBLE PRECISION FAIR
 !
-!     COMPONENTS OF WIND VELOCITY
+!     COMPONENTS OF WIND VELOCITY,ITS NORM AND DIRECTION
 !
-      DOUBLE PRECISION FUAIR,FVAIR
+      DOUBLE PRECISION FUAIR,FVAIR,WIND_SPD(2)
 !
 !     INITIAL VALUES OF TRACERS
 ! 
@@ -1533,6 +1594,15 @@
 !
       DOUBLE PRECISION EALGAE
 !
+!     VALUE OF THE ATMOSPHERIC PRESSURE
+!
+      DOUBLE PRECISION PATMOS_VALUE
+!
+!     PRODUCTION COEFFICIENT FOR SECONDARY CURRENTS 
+!     DISSIPATION COEFFICIENT FOR SECONDARY CURRENTS  
+!
+      DOUBLE PRECISION SEC_AS,SEC_DS
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
@@ -1541,35 +1611,35 @@
 !
 !     TITLE OF STUDY
 ! 
-      CHARACTER*72 TITCAS
+      CHARACTER(LEN=72) TITCAS
 !
 !     VARIABLES FOR GRAPHIC PRINTOUT
 !
-      CHARACTER*72 VARDES
+      CHARACTER(LEN=72) VARDES
 !
 !     INITIAL CONDITIONS
 ! 
-      CHARACTER*72 CDTINI
+      CHARACTER(LEN=72) CDTINI
 !
 !     VARIABLES TO BE PRINTED
 ! 
-      CHARACTER*72 VARIMP
+      CHARACTER(LEN=72) VARIMP
 !
 !     EQUATIONS
 ! 
-      CHARACTER*20 EQUA
+      CHARACTER(LEN=20) EQUA
 !
 !     NAMES OF CLANDESTINE VARIABLES
 ! 
-      CHARACTER*32 VARCLA(10)
+      CHARACTER(LEN=32) VARCLA(10)
 !
 !     NAMES AND UNITS OF VARIABLES
 !
-      CHARACTER*32 TEXTE(MAXVAR),TEXTPR(MAXVAR)
+      CHARACTER(LEN=32) TEXTE(MAXVAR),TEXTPR(MAXVAR)
 !
 !     NAMES OF REMARKABLE POINTS
 ! 
-      CHARACTER*32 NAME_PTS(100)
+      CHARACTER(LEN=32) NAME_PTS(100)
 !
 !     NAMES OF TRACERS
 ! 
@@ -1595,7 +1665,7 @@
 !
 !     SOLVER FOR DIFFUSION OF TRACERS
 ! 
-      TYPE(SLVCFG) :: SLVTRA
+      TYPE(SLVCFG) :: SLVTRA(MAXTRA)
 !
 !-----------------------------------------------------------------------
 !
@@ -1732,7 +1802,7 @@
 !
 !     VARIABLES TRANSMITTED FROM TOMAWAC TO SISYPHE
 !
-      TYPE(BIEF_OBJ) :: DIRMOY,HM0,TPR5
+      TYPE(BIEF_OBJ) :: DIRMOY,HM0,TPR5,ORBVEL
 !
 !
 !-----------------------------------------------------------------------

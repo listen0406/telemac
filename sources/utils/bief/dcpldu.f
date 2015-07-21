@@ -63,7 +63,7 @@
 !| MESH           |-->| MESH STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF    !, EX_DCPLDU => DCPLDU
+      USE BIEF, EX_DCPLDU => DCPLDU
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -113,7 +113,7 @@
 !
       IF(SA.EQ.0.AND.SB.EQ.0) THEN
 !
-         CALL DECLDU(B,A,MESH,COPY,LV)
+        CALL DECLDU(B,A,MESH,COPY,LV)
 !
       ELSEIF(SB.GT.0.AND.SA.GT.0) THEN
 !

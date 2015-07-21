@@ -3,10 +3,10 @@
 !                    ***************************
 !
      &(U,V,H,IKLE,XEL,YEL,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
-     & KNOGL,MSKSEC,BM1,BM2,T1,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
+     & MSKSEC,BM1,BM2,T1,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES FLUXES THROUGH CONTROL SECTIONS
@@ -36,6 +36,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (LNHE)
+!+        02/01/2014
+!+        V7P0
+!+   Use of KNOGL and argument KNOGL removed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BM1            |<->| WORK MATRIX
 !| BM2            |<->| WORK MATRIX
@@ -51,7 +56,6 @@
 !|                |   | BOUNDARY
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| INFO           |-->| IF YES, PRINT
-!| KNOGL          |-->| FROM GLOBAL TO LOCAL NUMBERING IN PARALLEL
 !| MESH           |-->| MESH STRUCTURE
 !| MSKSEC         |<->| BLOCK OF WORK ARRAYS, PER SECTION
 !| NCP            |-->| TWO TIMES THE NUMBER OF CONTROL SECTIONS
@@ -79,7 +83,7 @@
       INTEGER, INTENT(IN) :: NELMAX,NELEM
       INTEGER, INTENT(INOUT) :: NCP ! CAN BE CHANGED
       INTEGER, INTENT(INOUT) :: CTRLSC(NCP) ! CAN BE CHANGED
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),KNOGL(*)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
       INTEGER, INTENT(IN) :: IFABOR(NELMAX,*)
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),TPS,DT
       DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,*),YEL(NELMAX,*)
@@ -91,7 +95,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER NSEMAX,ERR
-      PARAMETER(NSEMAX=50)
+      PARAMETER(NSEMAX=200)
 !
       INTEGER IELEM,IEL,I1,I2,I3,J1,J2,J3,ELBEST,IGBEST,ILBEST,IELMH
       INTEGER ILPREC,ISEG,ISEC,NSEC,PT,DEP,ARR,IELMU
@@ -137,7 +141,7 @@
       ENDIF
 !
       IF (.NOT.ALLOCATED(CHAIN)) OLD_METHOD=.TRUE.
-      DO 60 ISEC =1,NSEC
+      DO ISEC =1,NSEC
 !!JAJ #### IN THE SERIAL CASE, OR "CLASSICAL" IN PARALLEL,
 !     FOLLOW THE ALGORITHM OF FINDING SEGMENT CHAINS
 !
@@ -150,15 +154,15 @@
         VOLNEG(ISEC)=0.D0
         VOLPOS(ISEC)=0.D0
         IF(NCSIZE.GT.1) THEN
-          DEP=KNOGL(DEP)
-          ARR=KNOGL(ARR)
+          DEP=GLOBAL_TO_LOCAL_POINT(DEP,MESH)
+          ARR=GLOBAL_TO_LOCAL_POINT(ARR,MESH)
           IF(DEP.EQ.0.AND.ARR.EQ.0) THEN
             NSEG(ISEC)=0
-            GO TO 60
+            CYCLE
           ENDIF
           IF((DEP.EQ.0.AND.ARR.NE.0).OR.(DEP.NE.0.AND.ARR.EQ.0)) THEN
             NSEG(ISEC)=-1
-            GO TO 60
+            CYCLE
           ENDIF
         ENDIF
         PT = DEP
@@ -166,7 +170,7 @@
         DIST=(X(DEP)-X(ARR))**2+(Y(DEP)-Y(ARR))**2
 10      CONTINUE
 !
-        DO 20 IELEM =1,NELEM
+        DO IELEM =1,NELEM
 !
           I1 = IKLE(IELEM,1)
           I2 = IKLE(IELEM,2)
@@ -205,7 +209,7 @@
             ENDIF
           ENDIF
 !
-20      CONTINUE
+        ENDDO ! IELEM 
 !
         IF(IGBEST.EQ.PT) THEN
           IF(LNG.EQ.1) WRITE(LU,32)
@@ -226,6 +230,7 @@
               WRITE(LU,*) 'FLUSEC_TELEMAC2D: TOO MANY SEGMENTS IN A   '
               WRITE(LU,*) '                  SECTION. INCREASE  NSEMAX'
             ENDIF
+            CALL PLANTE(1)
             STOP
           ENDIF
           LISTE(ISEC,ISEG,1) = IKLE(ELBEST,ILPREC)
@@ -283,49 +288,53 @@
 !       OTHER TRIANGLES WITH ONLY 1 POINT TOUCHING THE SECTION
 !       LOOKING AT NEIGHBOURS TO FIND THEIR SIDE
 !
-999     CONTINUE
-        OK=.TRUE.
-        DO IEL=1,NELEM
-          J1=IKLE(IEL,1)
-          J2=IKLE(IEL,2)
-          J3=IKLE(IEL,3)
-          DO ISEG=1,NSEG(ISEC)
-            I1 = LISTE(ISEC,ISEG,1)
-            I2 = LISTE(ISEC,ISEG,2)
-            IF((J1.EQ.I1.OR.J2.EQ.I1.OR.J3.EQ.I1.OR.
-     &          J1.EQ.I2.OR.J2.EQ.I2.OR.J3.EQ.I2).AND.
-     &          ABS(MSKSEC%ADR(ISEC)%P%R(IEL)).LT.0.5D0) THEN
-!             LOOKING AT NEIGHBOURS
-              IF(IFABOR(IEL,1).GT.0) THEN
-                IELEM=IFABOR(IEL,1)
-                IF(ABS(MSKSEC%ADR(ISEC)%P%R(IELEM)).GT.0.5D0) THEN
-                  MSKSEC%ADR(ISEC)%P%R(IEL)=MSKSEC%ADR(ISEC)%P%R(IELEM)
+        DO 
+          OK=.TRUE.
+          DO IEL=1,NELEM
+            J1=IKLE(IEL,1)
+            J2=IKLE(IEL,2)
+            J3=IKLE(IEL,3)
+            DO ISEG=1,NSEG(ISEC)
+              I1 = LISTE(ISEC,ISEG,1)
+              I2 = LISTE(ISEC,ISEG,2)
+              IF((J1.EQ.I1.OR.J2.EQ.I1.OR.J3.EQ.I1.OR.
+     &            J1.EQ.I2.OR.J2.EQ.I2.OR.J3.EQ.I2).AND.
+     &            ABS(MSKSEC%ADR(ISEC)%P%R(IEL)).LT.0.5D0) THEN
+!               LOOKING AT NEIGHBOURS
+                IF(IFABOR(IEL,1).GT.0) THEN
+                  IELEM=IFABOR(IEL,1)
+                  IF(ABS(MSKSEC%ADR(ISEC)%P%R(IELEM)).GT.0.5D0) THEN
+                    MSKSEC%ADR(ISEC)%P%R(IEL)=
+     &                           MSKSEC%ADR(ISEC)%P%R(IELEM)
+                  ENDIF
                 ENDIF
-              ENDIF
-              IF(IFABOR(IEL,2).GT.0) THEN
-                IELEM=IFABOR(IEL,2)
-                IF(ABS(MSKSEC%ADR(ISEC)%P%R(IELEM)).GT.0.5D0) THEN
-                  MSKSEC%ADR(ISEC)%P%R(IEL)=MSKSEC%ADR(ISEC)%P%R(IELEM)
+                IF(IFABOR(IEL,2).GT.0) THEN
+                  IELEM=IFABOR(IEL,2)
+                  IF(ABS(MSKSEC%ADR(ISEC)%P%R(IELEM)).GT.0.5D0) THEN
+                    MSKSEC%ADR(ISEC)%P%R(IEL)=
+     &                           MSKSEC%ADR(ISEC)%P%R(IELEM)
+                  ENDIF
                 ENDIF
-              ENDIF
-              IF(IFABOR(IEL,3).GT.0) THEN
-                IELEM=IFABOR(IEL,3)
-                IF(ABS(MSKSEC%ADR(ISEC)%P%R(IELEM)).GT.0.5D0) THEN
-                  MSKSEC%ADR(ISEC)%P%R(IEL)=MSKSEC%ADR(ISEC)%P%R(IELEM)
+                IF(IFABOR(IEL,3).GT.0) THEN
+                  IELEM=IFABOR(IEL,3)
+                  IF(ABS(MSKSEC%ADR(ISEC)%P%R(IELEM)).GT.0.5D0) THEN
+                    MSKSEC%ADR(ISEC)%P%R(IEL)=
+     &                           MSKSEC%ADR(ISEC)%P%R(IELEM)
+                  ENDIF
                 ENDIF
+!               CORRECTION JMH 11/01/2008
+!               IF(MSKSEC%ADR(ISEC)%P%R(IEL).LT.0.5D0) OK=.FALSE.
+                IF(ABS(MSKSEC%ADR(ISEC)%P%R(IEL)).LT.0.5D0) OK=.FALSE.
               ENDIF
-!             CORRECTION JMH 11/01/2008
-!             IF(MSKSEC%ADR(ISEC)%P%R(IEL).LT.0.5D0) OK=.FALSE.
-              IF(ABS(MSKSEC%ADR(ISEC)%P%R(IEL)).LT.0.5D0) OK=.FALSE.
-            ENDIF
+            ENDDO
           ENDDO
+          IF(OK) EXIT
         ENDDO
-        IF(.NOT.OK) GO TO 999
 !
 !       IF(COMFLU.AND.NSEG(ISEC).GE.1) THEN
         ENDIF
 !
-60    CONTINUE
+      ENDDO ! ISEC
 !
 !     IF(.NOT.DEJA) THEN
       ENDIF
@@ -339,7 +348,7 @@
       IELMH=HPROP%ELM
       IELMU=U%ELM
 !
-      DO 70 ISEC = 1 , NSEC
+      DO ISEC = 1 , NSEC
       FLX(ISEC) = 0.D0
       IF(NSEG(ISEC).GE.1) THEN
 !
@@ -404,7 +413,7 @@
 !     IF(NSEG(ISEC).GT.1)...
       ENDIF
 !
-70    CONTINUE
+      ENDDO ! ISEC 
 !
 !-----------------------------------------------------------------------
 !
@@ -417,4 +426,4 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE FLUSEC_TELEMAC2D
+      END

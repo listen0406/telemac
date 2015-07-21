@@ -519,29 +519,6 @@ INITIAL MAIN DIRECTION 2
 INITIAL DIRECTIONAL SPREAD 2 
 INITIAL WEIGHTING FACTOR FOR ADF' 
  
-NOM = 'RANG DE LA DONNEE TELEMAC A RECUPERER' 
-NOM1 = 'RANK OF THE TELEMAC DATA ITEM TO BE RECOVERED' 
-TYPE = ENTIER 
-INDEX = 16 
-MNEMO = 'IDTEL' 
-TAILLE= 0 
-DEFAUT = 0 
-DEFAUT1 = 0 
-RUBRIQUE = 'DIVERS' 
-RUBRIQUE1 = 'MISCELLANEOUS' 
-NIVEAU = 3 
-COMPORT = 'DISPLAY %RECUPERATION DE DONNEE TELEMAC% = OUI' 
-AIDE = 'Indique le rang dans le fichier des courants de la donnee 
-TELEMAC a recuperer. 
-**Mots-cles associes :** 
-NUMERO DU PAS DE TEMPS DU FICHIER TELEMAC 
-RECUPERATION DE DONNEES TELEMAC' 
-AIDE1 = 'Indicates the rank of the TELEMAC data to be recovered in the 
-currents file. 
-**Related keywords :** 
-TIME INCREMENT NUMBER IN TELEMAC FILE 
-RECOVERY OF TELEMAC DATA ITEM' 
- 
 NOM = 'NUMERO DU PAS DE TEMPS DU FICHIER TELEMAC' 
 NOM1 = 'TIME INCREMENT NUMBER IN TELEMAC FILE' 
 TYPE = ENTIER 
@@ -1710,17 +1687,18 @@ DEFAUT1 = 0
 RUBRIQUE = 'TEMPS' 
 RUBRIQUE1 = 'TIME' 
 NIVEAU = 2 
-AIDE = 'Donne la date du debut du calcul au format aammjjhhmm 
+AIDE = 'Donne la date du debut du calcul au format aaaammjjhhmm 
 ce qui permet de se reperer par rapport au fichier des vents, 
-9310241524 represente le 24 octobre 93 a 15h24. 
+199310241524 represente le 24 octobre 93 a 15h24. 
 **Mots-cles associes :** 
 FICHIER DES VENTS BINAIRE 
 FICHIER DES VENTS FORMATE 
 BINAIRE DU FICHIER DES VENTS 
 FORMAT DU FICHIER DES VENTS' 
 AIDE1 = 'Gives the date of the computation beginning. The format 
-is yymmddhhmm, as an exemple 9310241524 means the 24 october 93 
-at 15h24. This date gives a reference for the reading of the 
+is yyyymmddhhmm, 
+as an exemple 199310241524 means the 24 october 93 
+at 15h24. This date gives a reference for reading the 
 wind file. 
 **Related keywords:** 
 BINARY WIND FILE 
@@ -3603,110 +3581,6 @@ BETA : Breaking waves coefficient
 NUMBER OF FIRST ITERATION FOR GRAPHIC PRINTOUTS 
 PERIOD FOR GRAPHIC PRINTOUTS' 
  
-NOM = 'DESCRIPTION DES LIBRAIRIES' 
-NOM1 = 'DESCRIPTION OF LIBRARIES' 
-TYPE = CARACTERE 
-INDEX = 98 
-MNEMO = 'LINKLIBS' 
-TAILLE = 5 
-DEFAUT = 'builds|PPP|lib|tomawacMMMVVV.LLL'; 
-'builds|PPP|lib|biefMMMVVV.LLL'; 
-'builds|PPP|lib|damoMMMVVV.LLL'; 
-'builds|PPP|lib|parallelMMMVVV.LLL'; 
-'builds|PPP|lib|specialMMMVVV.LLL' 
-DEFAUT1 = 'builds|PPP|lib|tomawacMMMVVV.LLL'; 
-'builds|PPP|lib|biefMMMVVV.LLL'; 
-'builds|PPP|lib|damoMMMVVV.LLL'; 
-'builds|PPP|lib|parallelMMMVVV.LLL'; 
-'builds|PPP|lib|specialMMMVVV.LLL' 
-RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
-RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
-NIVEAU = 1 
-AIDE  = 'Description des librairies de TOMAWAC' 
-AIDE1 = 'TOMAWAC LIBRARIES description' 
- 
-NOM = 'EXECUTABLE PAR DEFAUT' 
-NOM1 = 'DEFAULT EXECUTABLE' 
-TYPE = CARACTERE 
-INDEX = 97 
-MNEMO = 'EXEDEF' 
-TAILLE = 1 
-DEFAUT  = 'builds|PPP|bin|tomawacMMMVVV.exe' 
-DEFAUT1 = 'builds|PPP|bin|tomawacMMMVVV.exe' 
-RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
-RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
-NIVEAU = 1 
-AIDE  = 'Executable par defaut de TOMAWAC' 
-AIDE1 = 'Default executable for TOMAWAC' 
- 
-NOM = 'EXECUTABLE PARALLELE PAR DEFAUT' 
-NOM1 = 'DEFAULT PARALLEL EXECUTABLE' 
-TYPE = CARACTERE 
-INDEX = 101 
-MNEMO = 'EXEDEFPARA' 
-TAILLE = 1 
-DEFAUT  = 'builds|PPP|bin|tomawacMMMVVV.exe' 
-DEFAUT1 = 'builds|PPP|bin|tomawacMMMVVV.exe' 
-RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
-RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
-NIVEAU = 1 
-AIDE  = 'Executable parallele par defaut de Tomawac' 
-AIDE1 = 'Default parallel executable for Tomawac' 
- 
-NOM = 'LISTE DES FICHIERS' 
-NOM1 = 'LIST OF FILES' 
-TYPE = CARACTERE 
-INDEX = 99 
-MNEMO = '' 
-TAILLE = 21 
-DEFAUT = 'FICHIER DES PARAMETRES'; 
-         'DICTIONNAIRE'; 
-         'FICHIER FORTRAN'; 
-         'FICHIER DE GEOMETRIE'; 
-         'FICHIER DES CONDITIONS AUX LIMITES'; 
-         'FICHIER DES FONDS'; 
-         'FICHIER DES RESULTATS 2D'; 
-         'FICHIER DES RESULTATS PONCTUELS'; 
-         'FICHIER DU CALCUL PRECEDENT'; 
-         'FICHIER DES RESULTATS GLOBAUX'; 
-         'FICHIER DES COURANTS BINAIRE'; 
-         'FICHIER DES COURANTS FORMATE'; 
-         'FICHIER BINAIRE 1'; 
-         'FICHIER FORMATE 1'; 
-         'FICHIER DES VENTS BINAIRE'; 
-         'FICHIER DES VENTS FORMATE'; 
-         'FICHIER DE PARALLELISME'; 
-         'FICHIER DE REFERENCE'; 
-         'FICHIER DU NIVEAU DE LA MAREE BINAIRE'; 
-         'FICHIER DU NIVEAU DE LA MAREE FORMATE';
-	 'FICHIER DES RESULTATS SPECTRES 1D'
-DEFAUT1 ='STEERING FILE'; 
-         'DICTIONARY'; 
-         'FORTRAN FILE'; 
-         'GEOMETRY FILE'; 
-         'BOUNDARY CONDITIONS FILE'; 
-         'BOTTOM TOPOGRAPHY FILE'; 
-         '2D RESULTS FILE'; 
-         'PUNCTUAL RESULTS FILE'; 
-         'PREVIOUS COMPUTATION FILE'; 
-         'GLOBAL RESULT FILE'; 
-         'BINARY CURRENTS FILE'; 
-         'FORMATTED CURRENTS FILE'; 
-         'BINARY FILE 1'; 
-         'FORMATTED FILE 1'; 
-         'BINARY WINDS FILE'; 
-         'FORMATTED WINDS FILE'; 
-         'PARALLELISM FILE'; 
-         'REFERENCE FILE'; 
-         'BINARY TIDAL WATER LEVEL FILE'; 
-         'FORMATTED TIDAL WATER LEVEL FILE';
-	 '1D SPECTRA RESULTS FILE' 
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
-NIVEAU = 1 
-AIDE = 'Nom des fichiers exploites par le code' 
-AIDE1= 'Names of the files used by the software' 
- 
 NOM = 'DICTIONNAIRE' 
 NOM1 = 'DICTIONARY' 
 TYPE = CARACTERE 
@@ -3847,7 +3721,7 @@ TYPE = CARACTERE
 INDEX = 9 
 MNEMO = 'Variable WAC_FILES(WACLEO)%NAME' 
 TAILLE= 0 
-SUBMIT = 'WACLEO-READWRITE-33;WACLEO;OBLIG;BIN;ECR;SCAL'  
+SUBMIT = 'WACLEO-WRITE-33;WACLEO;OBLIG;BIN;ECR;SCAL'  
 DEFAUT = 'spect' 
 DEFAUT1 = 'spect' 
 RUBRIQUE = 'RESULTATS' 
@@ -4184,8 +4058,8 @@ TYPE = CARACTERE
 INDEX = 22 
 MNEMO = 'Variable VERS' 
 TAILLE= 0 
-DEFAUT = 'V6P3' 
-DEFAUT1 = 'V6P3' 
+DEFAUT = 'V7P0' 
+DEFAUT1 = 'V7P0' 
 RUBRIQUE = 'INUTILE' 
 RUBRIQUE1 = 'USELESS' 
 NIVEAU = 0 
@@ -4806,22 +4680,18 @@ NOM1 = 'PREVIOUS COMPUTATION FILE FORMAT'
 TYPE = CARACTERE 
 INDEX = 41 
 MNEMO = 'WAC_FILES(WACPRE)%FMT' 
-DEFAUT = 'SERAFIN ' 
-DEFAUT1 = 'SERAFIN ' 
+DEFAUT = 'SERAFIND' 
+DEFAUT1 = 'SERAFIND' 
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     ' 
 NIVEAU = 1 
 RUBRIQUE = 'FICHIERS DE DONNEES' 
 RUBRIQUE1 = 'DATA FILE' 
 AIDE = 'Format du fichier de resultats du calcul precedent. 
-Les valeurs possibles sont : 
-- SERAFIN : format standard simple precision pour Telemac; 
-- SERAFIND: format standard double precision pour Telemac; 
-- MED     : format MED base sur HDF5' 
+Les valeurs possibles sont provisoirement seulement: 
+- SERAFIND: format standard double precision pour Telemac'
 AIDE1 = 'Previous computation results file format. 
-Possible values are: 
-- SERAFIN : classical single precision format in Telemac; 
-- SERAFIND: classical double precision format in Telemac; 
-- MED     : MED format based on HDF5' 
+Possible values are provisionnally only: 
+- SERAFIND: classical double precision format in Telemac'
  
 NOM = 'FORMAT DU FICHIER DE REFERENCE' 
 NOM1 = 'REFERENCE FILE FORMAT' 
@@ -4958,7 +4828,7 @@ est donne en heures'
 AIDE1 = 'Unit given in seconds, for example 3600. if time
 is given in hours'
 /
-NOM = 'UNITE DE TEMPS DU FICHIER DU NIVEAU DE LA MARE' 
+NOM = 'UNITE DE TEMPS DU FICHIER DU NIVEAU DE LA MAREE' 
 NOM1 = 'TIME UNIT IN TIDAL WATER LEVEL FILE' 
 TYPE = REEL 
 INDEX = 82 
@@ -5007,7 +4877,7 @@ L''unite est celle du fichier'
 AIDE1 = 'Will be withdrawn from the time read in the file.
  The unit is that of the file'
 /
-NOM = 'DEPHASAGE DU FICHIER DU NIVEAU DE LA MARE' 
+NOM = 'DEPHASAGE DU FICHIER DU NIVEAU DE LA MAREE' 
 NOM1 = 'TIME SHIFT IN TIDAL WATER LEVEL FILE' 
 TYPE = REEL 
 INDEX = 85 
@@ -5110,3 +4980,214 @@ ABSCISSAE OF SPECTRUM PRINTOUT POINTS
 ORDINATES OF SPECTRUM PRINTOUT POINTS 
 PERIOD FOR GRAPHIC PRINTOUTS 
 NUMBER OF FIRST ITERATION FOR GRAPHIC PRINTOUTS' 
+/
+/ Version 7.0
+/
+NOM = 'REMISE A ZERO DU TEMPS' 
+NOM1 = 'INITIAL TIME SET TO ZERO' 
+TYPE = LOGIQUE 
+INDEX = 16 
+MNEMO = 'RAZTIM' 
+TAILLE = 0 
+DEFAUT = NON 
+DEFAUT1 =  NO 
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+NIVEAU = 2 
+AIDE = 'Remet le temps a zero en cas de suite de calcul' 
+AIDE1 = 'Initial time set to zero in case of restart' 
+/
+NOM = 'ASSEMBLAGE EN ELEMENTS FINIS' 
+NOM1 = 'FINITE ELEMENT ASSEMBLY' 
+TYPE = ENTIER 
+INDEX = 50
+MNEMO = 'MODASS' 
+TAILLE= 0 
+DEFAUT = 1 
+DEFAUT1 = 1
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+NIVEAU = 2 
+AIDE = '1 : normal 2 : avec des entiers I8' 
+AIDE1 = '1: normal 2: with I8 integers'  
+/
+NOM = 'PRISE EN COMPTE DE LA VEGETATION' 
+NOM1 = 'VEGETATION TAKEN INTO ACCOUNT' 
+TYPE = LOGIQUE 
+INDEX = 17 
+MNEMO = 'VEGETATION' 
+TAILLE = 1 
+DEFAUT = NON 
+DEFAUT1 =  NO 
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+NIVEAU = 1 
+AIDE = 'Si oui, on appelle le sous-programme QVEG, dans lequel des
+donnees sur la vegetation doivent etre renseignees' 
+AIDE1 = 'If YES, subroutine QVEG will be called, it contains data
+on vegetation that are case-specific and must thus be modified' 
+/
+/ ADDED BY EGR ON 30/07/2014 
+/
+NOM = 'DISSIPATION PAR FORT COURANT' 
+NOM1 = 'DISSIPATION BY STRONG CURRENT' 
+TYPE = ENTIER 
+INDEX = 16
+MNEMO = 'SDSCU' 
+TAILLE= 0 
+CONTROLE = 0 ; 2 
+DEFAUT = 0 
+DEFAUT1 = 0 
+CHOIX = '0="Pas de wave-blocking"';
+'1="Limitation du spectre par une forme de Phillips"';
+'2="Dissipation selon Van der Westhuysen(2012)"'
+CHOIX1 = '0="No wave-blocking"';
+'1="Spectrum limitation by a Phillips shape"';
+'2="Dissipation in accordance with Van der Westhuysen(2012)"'
+RUBRIQUE = 'DISSIPATION'
+RUBRIQUE1 = 'DISSIPATION'
+NIVEAU = 1 
+AIDE = 'Lorsque les effets de wave-blocking ou vagues stoppees 
+par un fort courant sont presents, deux options sont proposees. 
+Si sa valeur est 1, une limitation est imposee au spectre, 
+en utilisant une forme d equilibre de Phillips (1977). 
+Si sa valeur est 2, on utilise le terme de dissipation propose 
+par Van der Westhuysen (2012).
+**Mots-cles associes :** 
+COEFFICIENT DE DISSIPATION PAR FORT COURANT' 
+AIDE1 = 'When wave-blocking effects are present (wave stopped by 
+a strong opposing current), two options are possible. 
+If its value is 1, an upper limit is imposed to the spectrum, 
+using a Phillips (1977) shape.
+If its value is 2, a dissipative term is added, following 
+Van der Westhuysen (2012).
+**Related keywords:**
+DISSIPATION COEFFICIENT FOR STRONG CURRENT'
+/
+NOM = 'COEFFICIENT DE DISSIPATION PAR FORT COURANT'
+NOM1 = 'DISSIPATION COEFFICIENT FOR STRONG CURRENT'
+TYPE = REEL
+INDEX = 87
+MNEMO = 'CDSCUR'
+TAILLE= 0
+DEFAUT = 0.65
+DEFAUT1 = 0.65
+RUBRIQUE = 'DISSIPATION'
+RUBRIQUE1 = 'DISSIPATION'
+NIVEAU = 1
+AIDE = 'Coefficient de dissipation pour des vagues stoppees 
+par un courant fort adverse (effets de wave-blocking). 
+Expression de van der Westhuysen (2012): Cds,cur.
+**Mots-cles associes :**
+DISSIPATION PAR FORT COURANT'
+AIDE1 = 'Dissipation coefficient for waves stopped 
+by a strong opposing current (wave blocking effects).
+Van der Westhuysen (2012) expression: Cds,cur.
+**Related keywords:**
+DISSIPATION BY STRONG CURRENT'
+/
+/ Various keywords for scripts
+/
+NOM = 'DESCRIPTION DES LIBRAIRIES' 
+NOM1 = 'DESCRIPTION OF LIBRARIES' 
+TYPE = CARACTERE 
+INDEX = 98 
+MNEMO = 'LINKLIBS' 
+TAILLE = 5 
+DEFAUT = 'builds|PPP|lib|tomawacMMMVVV.LLL'; 
+'builds|PPP|lib|biefMMMVVV.LLL'; 
+'builds|PPP|lib|damoMMMVVV.LLL'; 
+'builds|PPP|lib|parallelMMMVVV.LLL'; 
+'builds|PPP|lib|specialMMMVVV.LLL' 
+DEFAUT1 = 'builds|PPP|lib|tomawacMMMVVV.LLL'; 
+'builds|PPP|lib|biefMMMVVV.LLL'; 
+'builds|PPP|lib|damoMMMVVV.LLL'; 
+'builds|PPP|lib|parallelMMMVVV.LLL'; 
+'builds|PPP|lib|specialMMMVVV.LLL' 
+RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
+RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
+NIVEAU = 1 
+AIDE  = 'Description des librairies de TOMAWAC' 
+AIDE1 = 'TOMAWAC LIBRARIES description' 
+ 
+NOM = 'EXECUTABLE PAR DEFAUT' 
+NOM1 = 'DEFAULT EXECUTABLE' 
+TYPE = CARACTERE 
+INDEX = 97 
+MNEMO = 'EXEDEF' 
+TAILLE = 1 
+DEFAUT  = 'builds|PPP|bin|tomawacMMMVVV.exe' 
+DEFAUT1 = 'builds|PPP|bin|tomawacMMMVVV.exe' 
+RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
+RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
+NIVEAU = 1 
+AIDE  = 'Executable par defaut de TOMAWAC' 
+AIDE1 = 'Default executable for TOMAWAC' 
+ 
+NOM = 'EXECUTABLE PARALLELE PAR DEFAUT' 
+NOM1 = 'DEFAULT PARALLEL EXECUTABLE' 
+TYPE = CARACTERE 
+INDEX = 101 
+MNEMO = 'EXEDEFPARA' 
+TAILLE = 1 
+DEFAUT  = 'builds|PPP|bin|tomawacMMMVVV.exe' 
+DEFAUT1 = 'builds|PPP|bin|tomawacMMMVVV.exe' 
+RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
+RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
+NIVEAU = 1 
+AIDE  = 'Executable parallele par defaut de Tomawac' 
+AIDE1 = 'Default parallel executable for Tomawac' 
+ 
+NOM = 'LISTE DES FICHIERS' 
+NOM1 = 'LIST OF FILES' 
+TYPE = CARACTERE 
+INDEX = 99 
+MNEMO = '' 
+TAILLE = 21 
+DEFAUT = 'FICHIER DES PARAMETRES'; 
+         'DICTIONNAIRE'; 
+         'FICHIER FORTRAN'; 
+         'FICHIER DE GEOMETRIE'; 
+         'FICHIER DES CONDITIONS AUX LIMITES'; 
+         'FICHIER DES FONDS'; 
+         'FICHIER DES RESULTATS 2D'; 
+         'FICHIER DES RESULTATS PONCTUELS'; 
+         'FICHIER DU CALCUL PRECEDENT'; 
+         'FICHIER DES RESULTATS GLOBAUX'; 
+         'FICHIER DES COURANTS BINAIRE'; 
+         'FICHIER DES COURANTS FORMATE'; 
+         'FICHIER BINAIRE 1'; 
+         'FICHIER FORMATE 1'; 
+         'FICHIER DES VENTS BINAIRE'; 
+         'FICHIER DES VENTS FORMATE'; 
+         'FICHIER DE PARALLELISME'; 
+         'FICHIER DE REFERENCE'; 
+         'FICHIER DU NIVEAU DE LA MAREE BINAIRE'; 
+         'FICHIER DU NIVEAU DE LA MAREE FORMATE';
+         'FICHIER DES RESULTATS SPECTRES 1D'
+DEFAUT1 ='STEERING FILE'; 
+         'DICTIONARY'; 
+         'FORTRAN FILE'; 
+         'GEOMETRY FILE'; 
+         'BOUNDARY CONDITIONS FILE'; 
+         'BOTTOM TOPOGRAPHY FILE'; 
+         '2D RESULTS FILE'; 
+         'PUNCTUAL RESULTS FILE'; 
+         'PREVIOUS COMPUTATION FILE'; 
+         'GLOBAL RESULT FILE'; 
+         'BINARY CURRENTS FILE'; 
+         'FORMATTED CURRENTS FILE'; 
+         'BINARY FILE 1'; 
+         'FORMATTED FILE 1'; 
+         'BINARY WINDS FILE'; 
+         'FORMATTED WINDS FILE'; 
+         'PARALLELISM FILE'; 
+         'REFERENCE FILE'; 
+         'BINARY TIDAL WATER LEVEL FILE'; 
+         'FORMATTED TIDAL WATER LEVEL FILE';
+         '1D SPECTRA RESULTS FILE' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
+NIVEAU = 1 
+AIDE = 'Nom des fichiers exploites par le code' 
+AIDE1= 'Names of the files used by the software' 

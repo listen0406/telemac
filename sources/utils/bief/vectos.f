@@ -2,15 +2,15 @@
                      SUBROUTINE VECTOS
 !                    *****************
 !
-     &(VEC,OP,FORMUL,
+     &(SVEC,VEC,OP,FORMUL,
      & XMUL,F,G,H,U,V,W,SF,SG,SH,SU,SV,SW,
      & T,LEGO,
      & XEL,YEL,ZEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
      & XNOR,YNOR,ZNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
-     & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE)
+     & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
 !
 !***********************************************************************
-! BIEF   V6P3                                  21/08/2010
+! BIEF   V7P0                                  21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES VECTORS.
@@ -60,6 +60,18 @@
 !+        V6P3
 !+   Arguments XPT, YPT and ZPT added, various XEL, YEL and ZEL changed
 !+   into XPT, etc. in the calls to 3D vectors.
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        09/05/2014
+!+        V7P0
+!+   Adaptation to assembly with I8 integers.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        12/05/2014
+!+        V7P0
+!+   Discontinuous elements better treated: new types 15, 16 and 17 for
+!+   discontinuous linear, quasi-bubble, and quadratic, rather than
+!+   using component DIMDISC=11, 12 or 13.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIM1T          |-->| FIRST DIMENSION OF T (NELMAX OR NELEBX)
@@ -111,6 +123,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VECTOS => VECTOS
+      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -134,18 +148,29 @@
 !
       DOUBLE PRECISION, INTENT(IN) :: F(*),G(*),H(*),U(*),V(*),W(*)
 !
-      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SG,SH,SU,SV,SW
+      TYPE(BIEF_OBJ), INTENT(IN)     :: SF,SG,SH,SU,SV,SW
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: SVEC
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
-      LOGICAL, INTENT(IN) :: MSK,LEGO
+      LOGICAL, INTENT(IN) :: MSK,LEGO,ASSPAR
 !
       CHARACTER(LEN=16), INTENT(IN) :: FORMUL
       CHARACTER(LEN=1), INTENT(IN) ::  OP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ICOORD
+      INTEGER ICOORD,IDP,NDP,I
       LOGICAL INIT,SPECAD
+!
+      INTEGER(KIND=K8), POINTER :: PWI8(:)
+!
+      DOUBLE PRECISION QT
+      INTEGER NPLAN
+      IF(MESH%DIM.EQ.2) THEN
+        NPLAN=1
+      ELSE
+        NPLAN=BIEF_NBPTS(41,MESH)/BIEF_NBPTS(11,MESH)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -233,12 +258,12 @@
 !
         ELSEIF(IELM1.EQ.71) THEN
 !
-!              FOR VERTICAL RECTANGULAR SIDES OF THE PRISMS
-               CALL VC00FF(XMUL,XEL,YEL,ZPT,
-     &                     IKLBOR(1,1),IKLBOR(1,2),
-     &                     IKLBOR(1,3),IKLBOR(1,4),NBOR,
-     &                     NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
-     &                     NELBOR,NULONE,NELMAX)
+!         FOR VERTICAL RECTANGULAR SIDES OF THE PRISMS
+          CALL VC00FF(XMUL,XEL,YEL,ZPT,
+     &                IKLBOR(1,1),IKLBOR(1,2),
+     &                IKLBOR(1,3),IKLBOR(1,4),NBOR,
+     &                NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
+     &                NELBOR,NULONE,NELMAX)
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -324,12 +349,12 @@
 !
         ELSEIF(IELM1.EQ.71) THEN
 !
-!              FOR VERTICAL RECTANGULAR SIDES OF THE PRISMS
-               CALL VC01FF(XMUL,SF,F,XEL,YEL,ZPT,
-     &                     IKLBOR(1,1),IKLBOR(1,2),
-     &                     IKLBOR(1,3),IKLBOR(1,4),NBOR,
-     &                     NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
-     &                     NELBOR,NULONE,NELMAX)
+!         FOR VERTICAL RECTANGULAR SIDES OF THE PRISMS
+          CALL VC01FF(XMUL,SF,F,XEL,YEL,ZPT,
+     &                IKLBOR(1,1),IKLBOR(1,2),
+     &                IKLBOR(1,3),IKLBOR(1,4),NBOR,
+     &                NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
+     &                NELBOR,NULONE,NELMAX)
 !
 !-----------------------------------------------------------------------
 !
@@ -863,23 +888,23 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-! CHECKS IF G IS DISCONTINUOUS P1
+!         CHECKS IF G IS DISCONTINUOUS P1
 !
-         IF (SG%DIM1.EQ.NELEM.AND.SG%DIM2.EQ.3.AND.
-     &       SG%DIMDISC.EQ.11) THEN
+          IF(SG%ELM.EQ.15) THEN
 !
             CALL VC11AA2(XMUL,SF,SG,SH,F,G,H,XEL,YEL,
      &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
      &                   T(1,1),T(1,2),T(1,3) , ICOORD )
 !
-! CLASSICAL CASE: G IS P1
+!         CLASSICAL CASE: G IS P1
 !
-         ELSE
+          ELSE
 !
-             CALL VC11AA(XMUL,SF,SG,F,G,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3) , ICOORD )
-         ENDIF
+            CALL VC11AA(XMUL,SF,SG,F,G,XEL,YEL,
+     &                  IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                  T(1,1),T(1,2),T(1,3) , ICOORD )
+!
+          ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -1043,25 +1068,25 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-             IF(FORMUL(1:15).EQ.'GRADF(X,Y)     ') THEN
-!            SIMPLIFIED FORMULATION FOR EFFICIENCY AND ACCURACY
-             CALL VC13PP2(XMUL,SF,F,XEL,YEL,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
-             ELSEIF( FORMUL(8:15).EQ.'        ') THEN
-!                    FORMUL(6:7) IS LEFT FOR OPTIONS
-             CALL VC13PP(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4),T(1,5),T(1,6),ICOORD,FORMUL)
+          IF(FORMUL(1:15).EQ.'GRADF(X,Y)     ') THEN
+!         SIMPLIFIED FORMULATION FOR EFFICIENCY AND ACCURACY
+          CALL VC13PP2(XMUL,SF,F,XEL,YEL,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
+          ELSEIF( FORMUL(8:15).EQ.'        ') THEN
+!                 FORMUL(6:7) IS LEFT FOR OPTIONS
+          CALL VC13PP(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6),ICOORD,FORMUL)
 !
-             ELSE
-               IF(LNG.EQ.1) WRITE(LU,1000) FORMUL
-               IF(LNG.EQ.2) WRITE(LU,1001) FORMUL
-               CALL PLANTE(1)
-               STOP
-             ENDIF
+          ELSE
+            IF(LNG.EQ.1) WRITE(LU,1000) FORMUL
+            IF(LNG.EQ.2) WRITE(LU,1001) FORMUL
+            CALL PLANTE(1)
+            STOP
+          ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -1069,20 +1094,20 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-             IF(FORMUL(1:5).EQ.'GRADF'.AND.
-     &          FORMUL(8:15).EQ.'        ') THEN
-!              FORMUL(6:7) IS LEFT FOR OPTIONS
-               CALL VC13TT(XMUL,SF,F,XPT,YPT,ZPT,
-     &                     IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                     NELEM,NELMAX,T(1,1),T(1,2),
-     &                     T(1,3),T(1,4),ICOORD,FORMUL)
+          IF(FORMUL(1:5).EQ.'GRADF'.AND.
+     &       FORMUL(8:15).EQ.'        ') THEN
+!           FORMUL(6:7) IS LEFT FOR OPTIONS
+            CALL VC13TT(XMUL,SF,F,XPT,YPT,ZPT,
+     &                  IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                  NELEM,NELMAX,T(1,1),T(1,2),
+     &                  T(1,3),T(1,4),ICOORD,FORMUL)
 !
-             ELSE
-               IF(LNG.EQ.1) WRITE(LU,1000) FORMUL
-               IF(LNG.EQ.2) WRITE(LU,1001) FORMUL
-               CALL PLANTE(1)
-               STOP
-             ENDIF
+          ELSE
+            IF(LNG.EQ.1) WRITE(LU,1000) FORMUL
+            IF(LNG.EQ.2) WRITE(LU,1001) FORMUL
+            CALL PLANTE(1)
+            STOP
+          ENDIF
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -1352,15 +1377,52 @@
           STOP
         ENDIF
 !
+        NDP=BIEF_NBPEL(IELM1,MESH)
+!
         IF(DIMENS(IELM1).EQ.MESH%DIM) THEN
-          CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
-     &                T,INIT,LV,MSK,MASKEL,BIEF_NBPEL(IELM1,MESH))
+          IF(MODASS.EQ.1) THEN
+            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
+     &                  T,INIT,LV,MSK,MASKEL,NDP)
+          ELSEIF(MODASS.EQ.2) THEN
+            CALL DOUBLE_TO_INTEGER(T,MESH%WI8,NDP*NELEM,QT,MESH%MXELVS)
+            DO I=1,NPT
+              MESH%TI8(I)=0
+            ENDDO
+            DO IDP = 1 , NDP
+              PWI8=>MESH%WI8(1+(IDP-1)*NELMAX:IDP*NELMAX)
+              CALL ASSVE1I8(MESH%TI8,IKLE(1,IDP),PWI8,NELEM)
+            ENDDO
+            IF(ASSPAR) THEN
+              CALL PARCOM2I8(MESH%TI8,MESH%TI8,MESH%TI8,
+     &                       NPT,NPLAN,2,1,MESH)
+            ENDIF 
+            IF(INIT) THEN
+              CALL INTEGER_TO_DOUBLE('=',MESH%TI8,VEC,NPT,QT)
+            ELSE
+              CALL INTEGER_TO_DOUBLE('+',MESH%TI8,VEC,NPT,QT)
+            ENDIF
+          ELSE
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'VECTOS : MODASS=',MODASS,' CAS NON PREVU'
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'VECTOS: MODASS=',MODASS,' UNEXPECTED CASE'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ELSEIF(NELEB.GT.0) THEN
           CALL ASSVEC(VEC, IKLBOR, NPT ,NELEB,NELEBX,IELM1,
-     &                T,INIT,LV,MSK,MASKEL,BIEF_NBPEL(IELM1,MESH))
+     &                T,INIT,LV,MSK,MASKEL,NDP)
         ENDIF
 !
       ENDIF
+!
+!-----------------------------------------------------------------------
+!     OPTIONAL ASSEMBLY IN PARALLEL (ASSPAR DONE IN VECTOR)
+!-----------------------------------------------------------------------
+!
+      IF(ASSPAR.AND.MODASS.EQ.1) CALL PARCOM(SVEC,2,MESH)
 !
 !-----------------------------------------------------------------------
 !

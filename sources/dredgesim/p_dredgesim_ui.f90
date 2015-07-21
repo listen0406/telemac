@@ -319,6 +319,13 @@ MODULE p_dredgesim_ui
   INTERFACE set_ds_buf_send
      MODULE PROCEDURE set_ds_buf_send_d
   END INTERFACE
+!!LS LEO Introduce new set for dimbuf and dimnhcom
+  INTERFACE set_ds_dimbuf
+     MODULE PROCEDURE set_ds_dimbuf_i
+  END INTERFACE
+  INTERFACE set_ds_dimnhcom
+     MODULE PROCEDURE set_ds_dimnhcom_i
+  END INTERFACE
   !! setting the buffer received
   INTERFACE set_ds_buf_recv
      MODULE PROCEDURE set_ds_buf_recv_d
@@ -601,6 +608,9 @@ MODULE p_dredgesim_ui
   PUBLIC :: set_ds_nh_com                   ! global number of shared points
   PUBLIC :: set_ds_buf_recv                 ! buffer for receiving data
   PUBLIC :: set_ds_buf_send                 ! buffer for sending data
+!LS LEO Intorduce dimbuf_and_dimnhcom
+  PUBLIC :: set_ds_dimnhcom 
+  PUBLIC :: set_ds_dimbuf 
   PUBLIC :: set_ds_node_depth
   PUBLIC :: set_ds_node_noero_depth
   PUBLIC :: set_ds_edge_depth
@@ -1149,17 +1159,37 @@ CONTAINS
   SUBROUTINE set_ds_nh_com_i (nh_com)
    USE m_dredgesim_data, ONLY : set_ds_nh_com_ref
 
-   INTEGER, POINTER  :: nh_com(:,:)
+   INTEGER, POINTER  :: nh_com(:)
    !
   CALL set_ds_nh_com_ref(nh_com)
     !
   END SUBROUTINE set_ds_nh_com_i
+!===========================
+!LS LEO dimbuf_and_dimnhcom
+    SUBROUTINE set_ds_dimbuf_i(dimbuf)
+        USE m_dredgesim_data, ONLY : set_ds_dimbuf_ref
+    
+        INTEGER, POINTER  :: dimbuf
+        !
+        CALL set_ds_dimbuf_ref(dimbuf)
+
+    END SUBROUTINE set_ds_dimbuf_i
+
+   SUBROUTINE set_ds_dimnhcom_i(dimnhcom)
+        USE m_dredgesim_data, ONLY : set_ds_dimnhcom_ref
+    
+        INTEGER, POINTER :: dimnhcom
+     
+        CALL set_ds_dimnhcom_ref(dimnhcom)
+
+    END SUBROUTINE set_ds_dimnhcom_i
+!===========================
   !! getting buffer for received data
   !! pointer on external data
   SUBROUTINE set_ds_buf_recv_d(buf_recv)
    USE m_dredgesim_data, ONLY : set_ds_buf_recv_ref
 
-   DOUBLE PRECISION, POINTER  :: buf_recv(:,:)
+   DOUBLE PRECISION, POINTER  :: buf_recv(:)
    !
     CALL set_ds_buf_recv_ref(buf_recv)
     !
@@ -1169,7 +1199,7 @@ CONTAINS
   SUBROUTINE set_ds_buf_send_d (buf_send)
    USE m_dredgesim_data, ONLY : set_ds_buf_send_ref
     !
-    DOUBLE PRECISION,POINTER  :: buf_send(:,:)
+    DOUBLE PRECISION,POINTER  :: buf_send(:)
     !
    CALL set_ds_buf_send_ref (buf_send)
     !
@@ -1986,6 +2016,7 @@ CONTAINS
     INTEGER :: ipoin, isicla
     !
 
+
     IF ( ok_initialised( c_upname ) ) THEN
        !
        WRITE(*,*) ' >>> RUN dredgesim timestep'       
@@ -2072,7 +2103,7 @@ CONTAINS
     var => tds_node_sediment_fraction
     var2 => tds_sis_node_depth
     var3 => tds_hn
-
+    
     IF ( ok_initialised( c_upname ) ) THEN
        !
        IF (DEBUG_ds > 0) THEN

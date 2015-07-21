@@ -111,7 +111,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -155,7 +155,7 @@
       A22(IELEM) = - A23(IELEM) - A12(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-1     CONTINUE
+      ENDDO ! IELEM 
 !
 !-----------------------------------------------------------------------
 !  CASE WHERE U AND V ARE QUASI-BUBBLE
@@ -164,7 +164,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -231,7 +231,7 @@
       A22(IELEM) = - A23(IELEM) - A12(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-2     CONTINUE
+      ENDDO ! IELEM 
 !
 !
 !-----------------------------------------------------------------------
@@ -241,7 +241,7 @@
 !
 !   LOOP ON THE ELEMENTS
 !
-      DO 3 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
       X2  =   XEL(IELEM,2)
       X3  =   XEL(IELEM,3)
@@ -382,7 +382,7 @@
       A13(IELEM) = - A11(IELEM) - A12(IELEM)
       A33(IELEM) = - A13(IELEM) - A23(IELEM)
 !
-3     CONTINUE
+      ENDDO ! IELEM 
 !
 !
 !     OTHER TYPES OF DISCRETISATION FOR U
@@ -391,24 +391,24 @@
 !
       ELSE
 !
-       IF(IELMU.EQ.IELMV) THEN
-       IF (LNG.EQ.1) WRITE(LU,100) IELMU
-       IF (LNG.EQ.2) WRITE(LU,101) IELMU
-100    FORMAT(1X,'MT04AA (BIEF) :',/,
-     &        1X,'DISCRETISATION DE U ET V : ',1I6,' NON PREVUE')
-101    FORMAT(1X,'MT04AA (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF U AND V : ',1I6,' NOT AVAILABLE')
-       ELSE
-       IF (LNG.EQ.1) WRITE(LU,200) IELMU,IELMV
-       IF (LNG.EQ.2) WRITE(LU,201) IELMU,IELMV
-200    FORMAT(1X,'MT04AA (BIEF) :',/,
-     &        1X,'U ET V DE DISCRETISATIONS DIFFERENTES :',1I6,3X,1I6)
-201    FORMAT(1X,'MT04AA (BIEF) :',/,
-     &        1X,'U AND V OF A DIFFERENT DISCRETISATION:',1I6,3X,1I6)
-       ENDIF
-!
-       CALL PLANTE(1)
-       STOP
+        IF(IELMU.EQ.IELMV) THEN
+        IF (LNG.EQ.1) WRITE(LU,100) IELMU
+        IF (LNG.EQ.2) WRITE(LU,101) IELMU
+100     FORMAT(1X,'MT04AA (BIEF) :',/,
+     &         1X,'DISCRETISATION DE U ET V : ',1I6,' NON PREVUE')
+101     FORMAT(1X,'MT04AA (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF U AND V : ',1I6,' NOT AVAILABLE')
+        ELSE
+        IF (LNG.EQ.1) WRITE(LU,200) IELMU,IELMV
+        IF (LNG.EQ.2) WRITE(LU,201) IELMU,IELMV
+200     FORMAT(1X,'MT04AA (BIEF) :',/,
+     &         1X,'U ET V DE DISCRETISATIONS DIFFERENTES :',1I6,3X,1I6)
+201     FORMAT(1X,'MT04AA (BIEF) :',/,
+     &         1X,'U AND V OF A DIFFERENT DISCRETISATION:',1I6,3X,1I6)
+        ENDIF
+!       
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

@@ -54,7 +54,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASFIN,MASDEPT,MASDEP
       END SUBROUTINE SUSPENSION_BILAN
       !================================================================!
-!     		      ***************************
+!                     ***************************
                      SUBROUTINE SUSPENSION_BILAN_COH
 !                    ***************************
 !
@@ -62,7 +62,7 @@
      &  XMVS,MS_VASE, NOMBLAY,NPOIN,
      &  MASSOU,MASED0,MSK,ENTET,MASTEN,MASTOU,MASINI,T1,T2,
      &  T3,MASFIN,MASDEPT,MASDEP,AGGLOT,
-     &  VOLU2D,NUMLIQ,NFRLIQ,NPTFR,FLBORTRA)
+     &  VOLU2D,NUMLIQ,NFRLIQ,NPTFR,FLBORTRA,SEDCO)
       USE BIEF
       IMPLICIT NONE
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
@@ -73,7 +73,7 @@
       INTEGER,          INTENT(IN)    :: NUMLIQ(NFRLIQ), NOMBLAY,NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: DT,XMVS
       DOUBLE PRECISION, INTENT(IN)    :: MASSOU,MASED0,AGGLOT
-      LOGICAL,          INTENT(IN)    :: MSK,ENTET
+      LOGICAL,          INTENT(IN)    :: MSK,ENTET,SEDCO
       DOUBLE PRECISION, INTENT(INOUT) :: MASTEN,MASTOU,MASINI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2,T3,T1
       DOUBLE PRECISION, INTENT(INOUT) :: MASFIN,MASDEPT,MASDEP
@@ -249,7 +249,7 @@
       !================================================================!
 
       !================================!
-       SUBROUTINE SUSPENSION_EROSION_COH
+      SUBROUTINE SUSPENSION_EROSION_COH
       ! ****************************** !
      &(TAUP,NPOIN,XMVS,PARTHENIADES,ZERO,
      & FLUER, TOCE_VASE, NOMBLAY, DT, MS_VASE)
@@ -472,8 +472,8 @@
      &(ZFCL_S,FLUDP,FLUER,DT, NPOIN,XMVS, QFLUX,MS_VASE,ES_VASE,
      & CONC,NOMBLAY)
 !
-       USE BIEF
-       IMPLICIT NONE
+      USE BIEF
+      IMPLICIT NONE
       TYPE (BIEF_OBJ),  INTENT(INOUT)   :: ZFCL_S,FLUDP,FLUER,QFLUX
       DOUBLE PRECISION, INTENT(IN)      :: DT, XMVS
       INTEGER, INTENT(IN)               :: NPOIN,NOMBLAY
@@ -537,6 +537,6 @@
      
       END INTERFACE
       END MODULE INTERFACE_SISYPHE_SUSPENSION
-C
-C#######################################################################
-C
+!
+!#######################################################################
+!

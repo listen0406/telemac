@@ -1,8 +1,8 @@
 [general]
 path: <root>|sources|sisyphe
 module: sisyphe
-liborder: special parallel damocles bief dredgesim sisyphe
-version: v6p3
+liborder: special parallel damocles bief sisyphe
+version: v7p0
 name: HOMERE_SISYPHE
 
 [bief]
@@ -18,8 +18,8 @@ files: bief_def.f
   bief_open_files.f
   allblo.f
   ov.f
-  bief_nbmpts.f
   bief_nbpts.f
+  bief_nbmpts.f
   bief_allvec.f
   bief_nbfel.f
   bief_nbpel.f
@@ -34,17 +34,17 @@ files: bief_def.f
   cpstvc.f
   bief_nbsegel.f
   segbor.f
-  cpikle3.f
-  bief_ininds.f
-  cpikle2.f
   lit.f
   readgeo1.f
+  bief_ininds.f
   corrxy.f
   readgeo3.f
   readgeo2.f
+  cpikle3.f
+  cpikle2.f
+  ov_2.f
   mxptel31.f
   mxptel.f
-  ov_2.f
   almesh.f
   ovd.f
   cmpobj.f
@@ -57,7 +57,6 @@ files: bief_def.f
   fond.f
   strche.f
   fonstr.f
-  mini.f
   paraco.f
   parcom2.f
   parcom2_seg.f
@@ -66,6 +65,8 @@ files: bief_def.f
   vc04tt.f
   vc01tt0.f
   vc01aa.f
+  paracoi8.f
+  parcom2i8.f
   vc13aa.f
   vc08pp.f
   vc04pp.f
@@ -92,7 +93,9 @@ files: bief_def.f
   vc10oo.f
   vc01ft2.f
   vc13bb.f
+  assve1i8.f
   vc05ff.f
+  integer_to_double.f
   vc00ff.f
   vc11tt0.f
   vc13tt.f
@@ -111,6 +114,9 @@ files: bief_def.f
   vc01pp.f
   vc05oo.f
   vc14aa.f
+  mini.f
+  maxi.f
+  double_to_integer.f
   vc03aa.f
   vc15aa.f
   vectos.f
@@ -224,7 +230,6 @@ files: bief_def.f
   downup.f
   p_dot.f
   p_dots.f
-  parmoy.f
   trid3d.f
   gracjg.f
   equnor.f
@@ -260,7 +265,6 @@ files: bief_def.f
   cflp12.f
   cflp11.f
   cflpsi.f
-  maxi.f
   vgfpsi.f
   as3_1113.f
   as3_1112.f
@@ -339,6 +343,7 @@ files: bief_def.f
   mt13ab.f
   mt13aa.f
   mt06bb.f
+  mt15pp.f
   mt04bb.f
   mt06ft.f
   mt03bb.f
@@ -350,9 +355,13 @@ files: bief_def.f
   matrix.f
   flux_mask.f
   flux_ef_vf.f
+  flux_ef_vf_2.f
+  flux_ef_vf_3.f
   tvf.f
   hvf.f
   tracvf.f
+  tvf_2.f
+  tvf_imp.f
   cflvf.f
   cvtrvf.f
   mult_interface_seg.f
@@ -401,7 +410,6 @@ files: bief_def.f
   eleb3d.f
   elebd31.f
   eleb3dt.f
-  paragl.f
   comp_seg.f
   corlat.f
   ptel11.f
@@ -409,6 +417,9 @@ files: bief_def.f
   ptel31.f
   pttoel.f
   hloc.f
+  paracoi.f
+  parcom2i.f
+  parcom2i_seg.f
   make_eltcar.f
   stoseg51.f
   latitu.f
@@ -427,6 +438,7 @@ files: bief_def.f
   positive_depths.f
   create_dataset_serafin.f
   create_dataset.f
+  global_to_local_point.f
   write_mesh_serafin.f
   write_mesh.f
   bief_close_files.f
@@ -441,103 +453,30 @@ files: majus.f
   cmd.f
   precar.f
   carlu.f
+  influ.f
   loglu.f
   classe.f
-  aidelu.f
   dico.f
+  aidelu.f
   realu.f
   prev.f
-  influ.f
   damoc.f
   damocle.f
-
-[dredgesim]
-path: <root>|sources|dredgesim
-files: b_error.f90
-  b_constants.f90
-  b_carry.f90
-  b_time.f90
-  b_cmds.f90
-  b_file.f90
-  b_date.f90
-  b_datetime.f90
-  b_dim.f90
-  b_var.f90
-  b_phy.f90
-  b_att.f90
-  b_io_info.f90
-  b_grain.f90
-  l_criterion.f90
-  m_dredgesim_data.f90
-  m_dredgesim_output.f90
-  m_dredgesim_interpolations.f90
-  m_dredgesim_compute.f90
-  m_dredgesim_update.f90
-  m_dictionary_data.f90
-  m_stdat_types.f90
-  m_stringliste.f90
-  m_stdat_checks.f90
-  m_lesehilfe.f90
-  m_dic_checks.f90
-  m_felder.f90
-  m_diction_ein.f90
-  p_dictionary_ui.f90
-  m_dredgesim_steer.f90
-  m_dredgesim_errors.f90
-  p_dredgesim_ui.f90
-  b_omi_space.f90
-  b_omi_xyz.f90
-  b_omi_ind.f90
-  b_omi_ele.f90
-  b_omi_stamp.f90
-  b_omi_span.f90
-  b_omi_dim.f90
-  b_omi_unit.f90
-  b_omi_quant.f90
-  b_omi_arg.f90
-  b_omi_dope.f90
-  b_omi_exch.f90
-  m_h_grid_data.f90
-  b_point_2d.f90
-  m_h_grid_derive.f90
-  m_h_grid_omi.f90
-  m_h_grid_delft3d.f90
-  m_h_grid_gitter05.f90
-  m_h_grid_errors.f90
-  m_h_grid_selafin.f90
-  m_h_grid_convert.f90
-  m_h_grid_untrim.f90
-  m_h_grid_dimensions.f90
-  b_omi_exch_r.f90
-  p_h_grid_ui.f90
-  m_ipds_phydef.f90
-  m_ipds_phyval.f90
-  m_ipds_physet.f90
-  m_ipds_mespos.f90
-  m_ipds_region.f90
-  m_ipds_regphyset.f90
-  m_ipds_data.f90
-  m_ipds_errors.f90
-  m_ipds_readfile.f90
-  m_ipds_derive.f90
-  m_ipds_omi.f90
-  m_ipds_interpolation.f90
-  m_ipds_access.f90
-  io_ipds_ui.f90
-  ext_ds_dredge_node_index.f90
-  p_sisyphe_ui.f90
 
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_init.F
   p_imax.F
-  p_dsum.F
+  interface_parallel.f
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
-  p_dmax.F
+  p_ireadi8.F
+  p_iwriti8.F
   p_dmin.F
+  p_dmax.F
+  p_dsum.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
   p_mpi_type_commit.F
@@ -551,6 +490,8 @@ files: declarations_parallel.F
   p_mpi_alltoallv_oil.F
   p_mpi_type_free.F
   org_charac_type_alg.F
+  p_ireadi.F
+  p_iwriti.F
   p_imin.F
   p_exit.F
 
@@ -565,7 +506,7 @@ files: declarations_sisyphe.f
   lecdon_sisyphe.f
   read_sections_sisyphe.f
   point_sisyphe.f
-  dredgesim_interface.f
+  dredgesim_interface.F
   maxslope.f
   suspension_dispersion.f
   suspension_erosion_coh.f
@@ -671,5 +612,7 @@ files: declarations_sisyphe.f
 
 [special]
 path: <root>|sources|utils|special
-files: plante.f
+files: declarations_special.f
+  plante.f
   extens.f
+  check_allocate.f

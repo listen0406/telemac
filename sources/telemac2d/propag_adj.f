@@ -2,7 +2,7 @@
                      SUBROUTINE PROPAG_ADJ
 !                    *********************
 !
-     &(UCONV,VCONV,CONVV,H0,C0,COTOND,PATMOS,ATMOS,
+     &(UCONV,VCONV,CONVV,H0,PATMOS,ATMOS,
      & HPROP,UN,VN,HN,UTILD,VTILD,HTILD,DH,DU,DV,DHN,VISC,VISC_S,FU,FV,
      & SMH,MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,A23,A32,MBOR,
      & CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
@@ -86,7 +86,6 @@
 !| BD             |---| ??????  NOT USED
 !| BILMAS         |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
 !| BM2            |<->| MATRIX
-!| C0             |-->| REFERENCE CELERITY
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| CFBOR          |<--| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARY
 !| CFLMAX         |<--| MAXIMUM CFL NUMBER (OBSERVED IN CURRENT TIME STEP)
@@ -99,7 +98,6 @@
 !|                |   | CONVV(1):U,V CONVV(2):H
 !| CORCON         |-->| CONTINUITY CORRECTION ON POINTS WITH
 !|                |   | IMPOSED DEPTH (COMPATIBLE FLUX IS COMPUTED)
-!| COTOND         |<--| ELEVATION USED FOR INCIDENT WAVES CONDITIONS
 !| CV1            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV2            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV3            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
@@ -282,7 +280,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: DU,DV,FU,FV,VISC,VISC_S,HTILD
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: UBOR,VBOR,HBOR,AUBOR
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,MASKPT,ZF
-      TYPE(BIEF_OBJ), INTENT(IN)      :: HPROP,H0,C0,COTOND,LIMPRO
+      TYPE(BIEF_OBJ), INTENT(IN)      :: HPROP,H0,LIMPRO
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,T5,T6,T7,T8,T9,T10
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T11
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE1,TE2,TE3,TE4,TE5
@@ -310,7 +308,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ITER,I,IELMU,IELMH
-      INTEGER UDIR,UDDL,UNEU,HOND,UNONNEU,VDIR,VDDL
+      INTEGER UDIR,UDDL,VDIR,VDDL
 !
       DOUBLE PRECISION C,AT1,HIST(1)
 !
@@ -332,10 +330,6 @@
       VDIR = 2
       UDDL = 3
       VDDL = 4
-      UNEU = 5
-!     VNEU = 6
-      HOND = 7
-      UNONNEU = 8
 !
 !-----------------------------------------------------------------------
 !
@@ -707,45 +701,45 @@
       IF(     INCLU2(ESTIME,'PERMANENT')
      &    .OR.INCLU2(ESTIME,'STEADY'   )  ) THEN
 !
-!      STEADY STATE : DOES NOT UPDATE DATA AND RESULTS,
-!                     ONLY LAST TIMESTEP CONSIDERED
-!
-!      CALL OS( 'X=C     ' , ALPHA1 , ALPHA1 , ALPHA1 , 0.D0 )
-!      CALL OS( 'X=C     ' , ALPHA2 , ALPHA2 , ALPHA2 , 0.D0 )
-!      CALL OS( 'X=C     ' , ALPHA3 , ALPHA3 , ALPHA3 , 0.D0 )
-!      U AND V MODIFIED BY BORD, RESET HERE (H USEFUL ??)
-       CALL OS( 'X=Y     ' , H , HN  , HN  , C )
-       CALL OS( 'X=Y     ' , U , UN  , UN  , C )
-       CALL OS( 'X=Y     ' , V , VN  , VN  , C )
+!       STEADY STATE : DOES NOT UPDATE DATA AND RESULTS,
+!                      ONLY LAST TIMESTEP CONSIDERED
+!       
+!       CALL OS( 'X=C     ' , ALPHA1 , ALPHA1 , ALPHA1 , 0.D0 )
+!       CALL OS( 'X=C     ' , ALPHA2 , ALPHA2 , ALPHA2 , 0.D0 )
+!       CALL OS( 'X=C     ' , ALPHA3 , ALPHA3 , ALPHA3 , 0.D0 )
+!       U AND V MODIFIED BY BORD, RESET HERE (H USEFUL ??)
+        CALL OS( 'X=Y     ' , H , HN  , HN  , C )
+        CALL OS( 'X=Y     ' , U , UN  , UN  , C )
+        CALL OS( 'X=Y     ' , V , VN  , VN  , C )
 !
       ELSE
 !
-!      UNSTEADY STATE : UPDATES DATA AND RESULTS
-!
-       IF(LT.LT.NIT) THEN
-!
-!       HIT,.., HH,.. IN INITIAL CONDITIONS, SEE PROPIN_ADJ
-        CALL OS( 'X=Y     ' , HH , HN  , HN  , C )
-        CALL OS( 'X=Y     ' , UU , UN  , UN  , C )
-        CALL OS( 'X=Y     ' , VV , VN  , VN  , C )
-!
-!       READS TELEMAC2D RESULTS (RESULTS FILE - UNIT NRES)
-!       SEE ALSO CONDIN_ADJ
-!
-        DO I=1,2*(NVARRES+1)
-          BACKSPACE NRES
-        ENDDO
-        CALL LITENR(VARSOR,VARCL,NRES,'STD',
-     &       HIST,0,MESH%NPOIN,AT1,TEXTE,
-     &       TEXRES,NVARRES,VARCLA,0,TROUVE,ALIRE,W,.FALSE.,MAXVAR)
-!
-!       READS THE MEASUREMENTS (REFERENCE FILE - UNIT NREF)
-!
-        ITER=NIT-LT
-        IF(OUTINI) ITER=ITER+1
-        CALL MESURES(ITER,AT-DT)
-!
-       ENDIF
+!       UNSTEADY STATE : UPDATES DATA AND RESULTS
+!       
+        IF(LT.LT.NIT) THEN
+!       
+!         HIT,.., HH,.. IN INITIAL CONDITIONS, SEE PROPIN_ADJ
+          CALL OS( 'X=Y     ' , HH , HN  , HN  , C )
+          CALL OS( 'X=Y     ' , UU , UN  , UN  , C )
+          CALL OS( 'X=Y     ' , VV , VN  , VN  , C )
+!        
+!         READS TELEMAC2D RESULTS (RESULTS FILE - UNIT NRES)
+!         SEE ALSO CONDIN_ADJ
+!        
+          DO I=1,2*(NVARRES+1)
+            BACKSPACE NRES
+          ENDDO
+          CALL LITENR(VARSOR,VARCL,NRES,'STD',
+     &         HIST,0,MESH%NPOIN,AT1,TEXTE,
+     &         TEXRES,NVARRES,VARCLA,0,TROUVE,ALIRE,W,.FALSE.,MAXVAR)
+!        
+!         READS THE MEASUREMENTS (REFERENCE FILE - UNIT NREF)
+!        
+          ITER=NIT-LT
+          IF(OUTINI) ITER=ITER+1
+          CALL MESURES(ITER,AT-DT)
+!       
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

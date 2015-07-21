@@ -4,41 +4,41 @@
 /        KFROT=0 OR LESS : Assume flat bed KS=KSP  
 / Ajout des variables KS, KSP, CHESTR pour les sorties graphiques
 / Frottement de peau (ICR =1 par defaut)
-/---SYSTEME-TELEMAC-V6P3-----------------------SISYPHE-----------------------
+/---SYSTEME-TELEMAC-V7P0-----------------------SISYPHE-----------------------
 /
 /Signification des differents mode d'acquisition/restitution
 /des fichiers vis a vis du parallelisme :
 /
-/  - "SCAL" :	
-/     Meme fichier pour tous les processeurs lu par tous.	
+/  - "SCAL" :
+/     Meme fichier pour tous les processeurs lu par tous.
 /     Seule la version du maitre est consideree apres calcul.
 /
-/  - "SELAFIN" :	
+/  - "SELAFIN" :
 /     Le fichier est "decompose/regroupe en sous-domaines" avec les outils
-/      "partel/gretel" (dans le mode par defaut "parallelisme automatique")	
+/      "partel/gretel" (dans le mode par defaut "parallelisme automatique")
 /     Chaque processeur dispose d'un fichier prive.
 /  - "SELAFIN-GEOM" :
 /     idem SELAFIN mais pour le fichier de geometrie ='FICHIER DE GEOMETRIE'
 /      (usage par le regoupeur GRETEL en parallelisme)
 /
-/  - "PARAL" :	
+/  - "PARAL" :
 /     Le fichier est duplique avant calcul ("LIT") pour chaque processeur
 /      (avec une extension numerique), sauf s'il pre-existe avec cette  
-/      extension numerique : il est alors utilise (copie).	
+/      extension numerique : il est alors utilise (copie).
 /     En mode "non automatique" : les fichiers lus doivent pre-exister avec 
-/      leur extension numerique.	
+/      leur extension numerique.
 /     S'il s'agit d'un fichier resultat ("ECR"), le fichier est restitue
-/      avec son extension numerique (fichier specifique a chaque processeur).	
+/      avec son extension numerique (fichier specifique a chaque processeur).
 /
-/  - "CONLIM" :	
-/     Cette valeur designe le fichier des "conditions aux limites"	
+/  - "CONLIM" :
+/     Cette valeur designe le fichier des "conditions aux limites"
 /     (utilise par le decoupeur "partel").
 /
 /  - "SECTION" :
 /     Sections input file, to be treated in parallel by partel in
 /     a similar way as CONLIM   !jaj ####
 /
-/---SYSTEME-TELEMAC-V6P3------------------------DeltaCAD-/-Septembre-2003----
+/---SYSTEME-TELEMAC-V7P0------------------------DeltaCAD-/-Septembre-2003----
 /
 NOM = 'FICHIER DE GEOMETRIE'
 NOM1 = 'GEOMETRY FILE'
@@ -446,8 +446,8 @@ NOM = 'NUMERO DE VERSION'
 NOM1 = 'RELEASE'  
 TYPE = CARACTERE
 INDEX = 13
-DEFAUT = 'V6P3'
-DEFAUT1 = 'V6P3'
+DEFAUT = 'V7P0'
+DEFAUT1 = 'V7P0'
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
 NIVEAU = 3
@@ -1275,7 +1275,7 @@ RUBRIQUE = 'PHYSIQUE'
 RUBRIQUE1 = 'PHYSICS'
 NIVEAU = 1
 AIDE = 'la concentration volumique  du lit est definie par 
-	CSF= (1-porosite)
+CSF= (1-porosite)
 Ce paramètre est utilisé  pour les sediments non-cohesifs.'
 AIDE1 = 'The bed volume concentration CSF=(1-porosity) is used to calculate 
 the bed evolution of non-cohesive sand transport.'
@@ -1321,13 +1321,13 @@ NOM = 'ZERO'
 NOM1 = 'ZERO'                            
 TYPE = REEL
 INDEX = 9
-DEFAUT = 1.E-6
-DEFAUT1 = 1.E-6
+DEFAUT = 1.E-10
+DEFAUT1 = 1.E-10
 RUBRIQUE = 'NUMERIQUE'
 RUBRIQUE1 = 'NUMERICAL'
 NIVEAU = 1
-AIDE = 'Fixe le zero du code.'
-AIDE1 = 'Sets the zero of the code.'
+AIDE = 'Pas utilise.'
+AIDE1 = 'Not yet used.'
 
 NOM = 'VISCOSITE CINEMATIQUE EAU'
 NOM1 = 'WATER VISCOSITY'        
@@ -1729,6 +1729,7 @@ NOM = 'FORME DE LA CONVECTION'
 NOM1 = 'TYPE OF ADVECTION'             
 TYPE = ENTIER   
 INDEX = 25
+MNEMO = 'RESOL'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
@@ -3175,10 +3176,6 @@ AIDE1 = 'Defines the model of the vertical grain sorting:
         0 = HR-VSM = Layer Model (Classic Hirano / Ribberink approach)
         1 = C-VSM (Continous Vertical Grain Sorting Model)'
 /
-
-
-
-/
 / UHM VERTICAL GRAIN SORTING MODEL (VSM)
 /
 NOM = 'C-VSM MAXIMUM SECTIONS'
@@ -3200,8 +3197,6 @@ AIDE1 = 'Defines the maximum discretisation of the
          but the faster and accurater the
          bookkeeping of the sediments.'
 /
-
-
 /
 / UHM VERTICAL GRAIN SORTING MODEL (VSM)
 /
@@ -3223,8 +3218,6 @@ AIDE1 = 'Number of Timesteps to next printout
          0 = Coupled to GRAPHIC PRINTOUT PERIOD
          >0 = Own printout period for the C-VSM'
 /
-
-
 /
 / UHM VERTICAL GRAIN SORTING MODEL (VSM)
 /
@@ -3245,9 +3238,6 @@ AIDE1 = 'Printout the C-VSM for the whole model as SELAFIN
          Give Up to 100 INTEGER numbers separated by ";"
          0 = Full model .-> .RES
          N = 1,2...NPOINT; 2D-ID of a SELFIN MESH POINT ->.CSV'
-/
-
-
 /
 / UHM VERTICAL GRAIN SORTING MODEL (VSM)
 /
@@ -3271,7 +3261,6 @@ AIDE1 = 'MODEL FOR ACTIVE LAYER THICKNESS
          4 = Wong (2006)
          5 = Malcherek (2003)
          6 = 3*d50 within last time steps ALT'
-
 /
 / Use velocity profile with Miles' approximation
 /
@@ -3465,6 +3454,63 @@ COMPORT = 'DISPLAY %DREDGESIM% = OUI'
 AIDE = 'Nom du fichier de reference surface de DredgeSim'
 AIDE1 = 'Name of the DredgeSim file which contains the reference 
          water surface'
+         
+/
+/  Version 7.0
+/
+
+NOM = 'OPTION DU SCHEMA POUR LA CONVECTION'
+NOM1 = 'SCHEME OPTION FOR ADVECTION'
+TYPE = ENTIER
+INDEX = 55
+MNEMO = 'OPTADV'
+TAILLE = 1
+CONTROLE = 0 ; 2
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
+RUBRIQUE1 = 'EQUATIONS, ADVECTION';'GENERAL'
+NIVEAU = 1
+AIDE = 'Si present remplace et a priorite sur :
+OPTION POUR LES CARACTERISTIQUES (pas programme)
+OPTION DE SUPG
+Avec schema PSI : 1=explicit 2=predicteur-correcteur
+pour les traceurs'
+AIDE1 = 'If present replaces and has priority over:
+OPTION FOR CHARACTERISTICS (not yet implemented)
+SUPG OPTION
+IF PSI SCHEME: 1=explicit 2=predictor-corrector
+for tracers'
+
+/
+NOM = 'NOMBRE DE CORRECTIONS DES SCHEMAS DISTRIBUTIFS' 
+NOM1 = 'NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES' 
+TYPE = ENTIER 
+INDEX = 56 
+MNEMO = 'NCO_DIST' 
+TAILLE = 0 
+DEFAUT = 1 
+DEFAUT1 = 1 
+NIVEAU = 2 
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+AIDE = 'Pour les options avec predicteur-correcteur' 
+AIDE1 = 'For predictor-corrector options' 
+ 
+NOM = 'NOMBRE DE SOUS-PAS DES SCHEMAS DISTRIBUTIFS' 
+NOM1 = 'NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES' 
+TYPE = ENTIER 
+INDEX = 57 
+MNEMO = 'NSP_DIST' 
+TAILLE = 0 
+DEFAUT = 1 
+DEFAUT1 = 1 
+NIVEAU = 2 
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+AIDE = 'Pour les options predicteur-correcteur
+avec schema localement implicite' 
+AIDE1 = 'Only for implicit scheme with predictor-corrector' 
 /
 / FOR PERL OR PYTHON SCRIPTS
 /

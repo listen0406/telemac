@@ -72,7 +72,7 @@
 !| MESH           |-->| MESH STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF   !, EX_DECLDU => DECLDU
+      USE BIEF, EX_DECLDU => DECLDU
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -125,12 +125,12 @@
 !  IELM NOT IMPLEMENTED: ERROR
 !
       ELSE
-       IF (LNG.EQ.1) WRITE(LU,100) IELM
-       IF (LNG.EQ.2) WRITE(LU,101) IELM
-100    FORMAT(1X,'DECLDU (BIEF) : IELM = ',1I6,' ELEMENT NON PREVU')
-101    FORMAT(1X,'DECLDU (BIEF) : IELM = ',1I6,' ELEMENT NOT AVAILABLE')
-       CALL PLANTE(1)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELM
+        IF (LNG.EQ.2) WRITE(LU,101) IELM
+100   FORMAT(1X,'DECLDU (BIEF) : IELM = ',1I6,' ELEMENT NON PREVU')
+101   FORMAT(1X,'DECLDU (BIEF) : IELM = ',1I6,' ELEMENT NOT AVAILABLE')
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
       ELSEIF(A%STO.EQ.3) THEN

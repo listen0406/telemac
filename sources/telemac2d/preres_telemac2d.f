@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                  21/08/2010
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -31,6 +31,23 @@
 !+        25/07/2013
 !+        V6P3
 !+   Sum of HAP in oilspills has been added.  
+!
+!history  J-M HERVOUET EDF R&D, LNHE)
+!+        02/01/2014
+!+        V7P0
+!+   Securing bound checking in parallelism.
+!
+!history  J-M HERVOUET EDF R&D, LNHE)
+!+        28/10/2014
+!+        V7P0
+!+   Initialising Lagrangian drifts for iteration 0 in case they are
+!+   in outputs.
+!
+!history  R. ATA & J-M HERVOUET (EDF LAB, LNHE)
+!+        10/06/2015
+!+        V7P1
+!+   Now all the variables asked for graphic printouts are written for
+!+   remarkable points.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -141,44 +158,16 @@
         ENDIF
       ENDIF
 !
-!=======================================================================
-! PRINTOUTS FOR THE REMARKABLE POINTS
-!=======================================================================
-!
-      IF(LT.EQ.NIT.AND.NPTS.GT.0) THEN
-        DO I=27,30
-!         BEWARE : HERE SORLEO IS USED INSTEAD OF SORIMP
-          IF(SORLEO(I)) THEN
-            WRITE(LU,*) ' '
-            WRITE(LU,*) ' '
-            WRITE(LU,*) ' '
-            WRITE(LU,*) TEXTE(I)(1:16)
-            WRITE(LU,*) ' '
-            DO N=1,NPTS
-!             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
-              IF(NCSIZE.GT.1) THEN
-                WRITE(LU,*) NAME_PTS(N),' : ',
-     &                    P_DMIN(VARSOR%ADR(I)%P%R(LIST_PTS(N)))+
-     &                    P_DMAX(VARSOR%ADR(I)%P%R(LIST_PTS(N)))
-              ELSE
-                WRITE(LU,*) NAME_PTS(N),' : ',
-     &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
-              ENDIF
-            ENDDO
-          ENDIF
-        ENDDO
-      ENDIF
-!
 !-----------------------------------------------------------------------
 !
       ELSE
 !
 !     CASE WHERE OUTINI=.TRUE. : PRIORITY ON PTINIG, VALUES FOR LT=0
 !     OTHERWISE THEY WOULD NOT BE INITIALISED
-       IF(SORLEO(27).OR.SORIMP(27)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
-       IF(SORLEO(28).OR.SORIMP(28)) CALL OS('X=C     ',X=TMAXZ,C=AT)
-       IF(SORLEO(29).OR.SORIMP(29)) CALL OS('X=C     ',X=MAXV ,C=0.D0)
-       IF(SORLEO(30).OR.SORIMP(30)) CALL OS('X=C     ',X=TMAXV,C=AT)
+        IF(SORLEO(27).OR.SORIMP(27)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
+        IF(SORLEO(28).OR.SORIMP(28)) CALL OS('X=C     ',X=TMAXZ,C=AT)
+        IF(SORLEO(29).OR.SORIMP(29)) CALL OS('X=C     ',X=MAXV ,C=0.D0)
+        IF(SORLEO(30).OR.SORIMP(30)) CALL OS('X=C     ',X=TMAXV,C=AT)
 !
 !     ENDIF FOR : IF(LT.GE.PTINIG) THEN
       ENDIF
@@ -234,7 +223,7 @@
       IF((LEO.AND.SORLEO(8)).OR.(IMP.AND.SORIMP(8))) THEN
         CALL CPSTVC(ZF,T3)
         DO N=1,NPOIN
-         T3%R(N) = SQRT (U%R(N)**2 + V%R(N)**2) * H%R(N)
+          T3%R(N) = SQRT (U%R(N)**2 + V%R(N)**2) * H%R(N)
         ENDDO
       ENDIF
 !
@@ -266,6 +255,17 @@
 !
       IF((LEO.AND.SORLEO(15)).OR.(IMP.AND.SORIMP(15))) THEN
         CALL OS( 'X=N(Y,Z)' , X=T6 , Y=U , Z=V )
+      ENDIF
+!
+!=======================================================================
+! LAGRANGIAN DRIFTS
+!=======================================================================
+!
+      IF((LEO.AND.SORLEO(20)).OR.(IMP.AND.SORIMP(20))) THEN
+        IF(LT.EQ.0) CALL OS('X=0     ',X=T7)
+      ENDIF
+      IF((LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21))) THEN
+        IF(LT.EQ.0) CALL OS('X=0     ',X=T8)
       ENDIF
 !
 !=======================================================================
@@ -303,15 +303,15 @@
 !=======================================================================
 !
       IF((SORLEO(23).OR.SORIMP(23)).AND.SPILL_MODEL.AND.NTRAC.GT.0) THEN
-         DO N=1,NPOIN
-           PRIVE1(N) = T%ADR(1)%P%R(N)
-         ENDDO
-         IF(NTRAC.GT.1) THEN
-           DO I=2,NTRAC
-             DO N=1,NPOIN
-               PRIVE1(N) = PRIVE1(N) + T%ADR(I)%P%R(N)
-             ENDDO
-           ENDDO
+        DO N=1,NPOIN
+          PRIVE1(N) = T%ADR(1)%P%R(N)
+        ENDDO
+        IF(NTRAC.GT.1) THEN
+          DO I=2,NTRAC
+            DO N=1,NPOIN
+              PRIVE1(N) = PRIVE1(N) + T%ADR(I)%P%R(N)
+            ENDDO
+          ENDDO
         ENDIF
       ENDIF
 !
@@ -326,6 +326,35 @@
       IF(NPERIAF.GT.0) CALL SPECTRE
 !
 !=======================================================================
+! PRINTOUTS FOR THE REMARKABLE POINTS
+!=======================================================================
+!
+      IF(LT.EQ.NIT.AND.NPTS.GT.0) THEN
+        DO I=1,MAXVAR
+!         BEWARE : HERE SORLEO IS USED INSTEAD OF SORIMP
+          IF(SORLEO(I)) THEN
+            WRITE(LU,*) ' '
+            WRITE(LU,*) ' '
+            WRITE(LU,*) ' '
+            WRITE(LU,*) TEXTE(I)(1:16)
+            WRITE(LU,*) ' '
+            DO N=1,NPTS
+!             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
+              IF(NCSIZE.GT.1) THEN
+                HHH=0.D0
+                IF(LIST_PTS(N).GT.0) HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                WRITE(LU,*) NAME_PTS(N),' : ',P_DMIN(HHH)+P_DMAX(HHH)
+              ELSE
+                WRITE(LU,*) NAME_PTS(N),' : ',
+     &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!=======================================================================
 !
       RETURN
       END
+

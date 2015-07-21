@@ -6,7 +6,7 @@
      & IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3,ICOORD)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES THE FOLLOWING TERMS:
@@ -44,6 +44,13 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        12/05/2014
+!+        V7P0
+!+   Discontinuous elements better treated: new types 15, 16 and 17 for
+!+   discontinuous linear, quasi-bubble, and quadratic, rather than
+!+   using component DIMDISC=11, 12 or 13.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
 !| G              |-->| FUNCTION USED IN THE VECTOR FORMULA
@@ -66,7 +73,7 @@
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF    !, EX_VC11AA2 => VC11AA2
+      USE BIEF, EX_VC11AA2 => VC11AA2
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -105,15 +112,13 @@
 !
 !     F IS P1, G IS DISCONTINUOUS P1, H IS P0
 !
-      IF (IELMG.EQ.10.AND.SG%DIMDISC.EQ.11.AND.SG%DIM2.EQ.3
-     &   .AND.IELMF.EQ.11.AND.
-     &   IELMH.EQ.10) THEN
+      IF(IELMG.EQ.15.AND.IELMF.EQ.11.AND.IELMH.EQ.10) THEN
 !
-!  X COORDINATE
+!     X COORDINATE
 !
       IF(ICOORD.EQ.1) THEN
 !
-      DO 1 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         KSAT=H(IELEM)
         G1 = G(IELEM)
@@ -136,13 +141,13 @@
         W2(IELEM)=KSAT*W2(IELEM)
         W3(IELEM)=KSAT*W3(IELEM)
 !
-1     CONTINUE
+      ENDDO 
 !
       ELSEIF(ICOORD.EQ.2) THEN
 !
-!  Y COORDINATE
+!     Y COORDINATE
 !
-      DO 2 IELEM = 1 , NELEM
+      DO IELEM = 1 , NELEM
 !
         KSAT=H(IELEM)
         G1 = G(IELEM)
@@ -165,7 +170,7 @@
         W2(IELEM)=KSAT*W2(IELEM)
         W3(IELEM)=KSAT*W3(IELEM)
 !
-2     CONTINUE
+      ENDDO
 !
       ELSE
 !
@@ -189,26 +194,26 @@
 !
 !-----------------------------------------------------------------------
 !
-       IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-       IF (LNG.EQ.1) WRITE(LU,200) IELMG,SG%NAME
-       IF (LNG.EQ.1) WRITE(LU,300)
-       IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-       IF (LNG.EQ.2) WRITE(LU,201) IELMG,SG%NAME
-       IF (LNG.EQ.2) WRITE(LU,301)
-100    FORMAT(1X,'VC11AA2 (BIEF) :',/,
-     &        1X,'DISCRETISATION DE F : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-200    FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &        1X,'NOM REEL : ',A6)
-300    FORMAT(1X,'CAS NON PREVU')
-101    FORMAT(1X,'VC11AA2 (BIEF) :',/,
-     &        1X,'DISCRETIZATION OF F:',1I6,
-     &        1X,'REAL NAME: ',A6)
-201    FORMAT(1X,'DISCRETIZATION OF G:',1I6,
-     &        1X,'REAL NAME: ',A6)
-301    FORMAT(1X,'CASE NOT IMPLEMENTED')
-       CALL PLANTE(0)
-       STOP
+        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
+        IF (LNG.EQ.1) WRITE(LU,200) IELMG,SG%NAME
+        IF (LNG.EQ.1) WRITE(LU,300)
+        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
+        IF (LNG.EQ.2) WRITE(LU,201) IELMG,SG%NAME
+        IF (LNG.EQ.2) WRITE(LU,301)
+100     FORMAT(1X,'VC11AA2 (BIEF) :',/,
+     &         1X,'DISCRETISATION DE F : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+200     FORMAT(1X,'DISCRETISATION DE G : ',1I6,
+     &         1X,'NOM REEL : ',A6)
+300     FORMAT(1X,'CAS NON PREVU')
+101     FORMAT(1X,'VC11AA2 (BIEF) :',/,
+     &         1X,'DISCRETIZATION OF F:',1I6,
+     &         1X,'REAL NAME: ',A6)
+201     FORMAT(1X,'DISCRETIZATION OF G:',1I6,
+     &         1X,'REAL NAME: ',A6)
+301     FORMAT(1X,'CASE NOT IMPLEMENTED')
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

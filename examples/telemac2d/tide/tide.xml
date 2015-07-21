@@ -5,16 +5,16 @@
  
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    /!\ This section is being ignored at the moment --> 
-   <meta xref="default"> 
+   <deco xref="default"> 
       <look format="png" colourbar="jet.xml" /> 
       <data title="tide" author="telemac2d" contact="www.opentelemac.org" /> 
-   </meta> 
-   <meta xref="vect"> 
+   </deco> 
+   <deco xref="vect"> 
       <look colour="jet.xml" /> 
-   </meta> 
-   <meta xref="line"> 
+   </deco> 
+   <deco xref="line"> 
       <look colour="k" /> 
-   </meta> 
+   </deco> 
  
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    /!\ do="cas;princi" are being ignored at the moment 
@@ -22,8 +22,28 @@
    <action xref="1"  rank="3"
        do="translate;compile;run;cas;princi" 
        code="telemac2d" target="t2d_tide-jmj_real_gen.cas" 
-       title="tide scalar mode" 
+       title="tide scalar mode real gen" 
    />
+   <action xref="2" rank="3" 
+       do="translate;compile;run;cas;princi" 
+       code="telemac2d" target="t2d_tide-jmj_type_gen.cas" 
+       title="tide scalar mode type gen" 
+   />
+   <action xref="3" rank="3"   
+       do="translate;compile;run;cas;princi"
+       code="telemac2d" target="t2d_tide-jmj_type.cas" 
+       title="tide scalar mode type" 
+   />    
+   <action xref="4" rank="3" 
+       do="translate;compile;run;cas;princi" ncsize="4" 
+       code="telemac2d" target="t2d_tide-jmj_type.cas" 
+       title="tide parallel mode type" 
+   />    
+   <action xref="5" rank="3" 
+       do="translate;compile;run;cas;princi" ncsize="4" 
+       code="telemac2d" target="t2d_tide-NEA_prior_real.cas" 
+       title="tide parallel mode real NEA prior" 
+   />    
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
    /!\ This section is being ignored at the moment --> 
  

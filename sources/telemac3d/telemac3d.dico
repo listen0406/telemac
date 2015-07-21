@@ -10,37 +10,37 @@
 /
 &DYN
 /
-/---SYSTEME-TELEMAC-V6P3------------------------------TELEMAC-3D-------------
+/---SYSTEME-TELEMAC-V7P0------------------------------TELEMAC-3D-------------
 /
 /Signification des differents mode d'acquisition/restitution
 /des fichiers vis a vis du parallelisme :
 /
-/  - "SCAL" :	
-/     Meme fichier pour tous les processeurs lu par tous.	
+/  - "SCAL" :
+/     Meme fichier pour tous les processeurs lu par tous.
 /     Seule la version du maître est consideree apres calcul.
 /
-/  - "SELAFIN" :	
+/  - "SELAFIN" :
 /     Le fichier est "decompose/regroupe en sous-domaines" avec les outils
-/      "partel/gretel" (dans le mode par defaut "parallelisme automatique")	
+/      "partel/gretel" (dans le mode par defaut "parallelisme automatique")
 /     Chaque processeur dispose d'un fichier prive.
 /  - "SELAFIN-GEOM" :
 /     idem SELAFIN mais pour le fichier de geometrie ='FICHIER DE GEOMETRIE'
 /      (usage par le regoupeur GRETEL en parallelisme)
 /
-/  - "PARAL" :	
+/  - "PARAL" :
 /     Le fichier est duplique avant calcul ("LIT") pour chaque processeur
 /      (avec une extension numerique), sauf s'il pre-existe avec cette  
-/      extension numerique : il est alors utilise (copie).	
+/      extension numerique : il est alors utilise (copie).
 /     En mode "non automatique" : les fichiers lus doivent pre-exister avec 
-/      leur extension numerique.	
+/      leur extension numerique.
 /     S'il s'agit d'un fichier resultat ("ECR"), le fichier est restitue
-/      avec son extension numerique (fichier specifique a chaque processeur).	
+/      avec son extension numerique (fichier specifique a chaque processeur).
 /
-/  - "CONLIM" :	
-/     Cette valeur designe le fichier des "conditions aux limites"	
+/  - "CONLIM" :
+/     Cette valeur designe le fichier des "conditions aux limites"
 /     (utilise par le decoupeur "partel").
 /
-/---SYSTEME-TELEMAC-V6P3------------------------DeltaCAD-/-Septembre-2003----
+/---SYSTEME-TELEMAC-V7P0------------------------DeltaCAD-/-Septembre-2003----
 /
 NOM = 'NOMBRE DE PAS DE TEMPS'
 NOM1 = 'NUMBER OF TIME STEPS'
@@ -105,8 +105,8 @@ MNEMO = 'MIXING'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
-RUBRIQUE = ''
-RUBRIQUE1 = ''
+RUBRIQUE = 'EQUATIONS';'MODELE DE TURBULENCE'
+RUBRIQUE1 = 'EQUATIONS';'TURBULENCE MODEL'
 NIVEAU = 1
 AIDE = '1: PRANDTL 3: NEZU ET NAKAGAWA 5: QUETIN 6: TSANIS
 4 (jet) a ete supprime'
@@ -596,9 +596,11 @@ INDEX = 24
 MNEMO = 'SCHDTA'
 TAILLE = 0
 CHOIX = '0="PAS DE DIFFUSION"';
-        '1="IMPLICITE"'
+        '1="IMPLICITE"';
+        '2 ="VERTICAL DIFFUSION ONLY"'
 CHOIX1 = '0="NO DIFFUSION"';
-         '1="IMPLICIT"'
+         '1="IMPLICIT"';
+         '2 ="VERTICAL DIFFUSION ONLY"'
 CONTROLE = 0 ; 1
 DEFAUT = 1
 DEFAUT1 = 1
@@ -1514,8 +1516,8 @@ TYPE = REEL
 INDEX = 13
 MNEMO = ''
 TAILLE = 0
-DEFAUT = 1.E-20
-DEFAUT1 = 1.E-20
+DEFAUT = 1.E-10
+DEFAUT1 = 1.E-10
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = -13
@@ -1561,7 +1563,6 @@ TYPE = REEL
 INDEX = 16
 MNEMO = 'DNUVIH'
 TAILLE = 0
-/ NOUVELLE VALEUR : 28/02/2006 (demande Sogreah) ancienne : 1.E-4
 DEFAUT = 1.E-6
 DEFAUT1 = 1.E-6
 RUBRIQUE = 'EQUATIONS';'MODELE DE TURBULENCE';'VISCOSITE CONSTANTE'
@@ -1609,7 +1610,7 @@ NOM1 = 'COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS'
 TYPE = REEL
 INDEX = 18
 MNEMO = 'DNUTAH'
-TAILLE = 0
+TAILLE = 1
 DEFAUT = 1.E-6
 DEFAUT1 = 1.E-6
 RUBRIQUE = 'EQUATIONS';'MODELE DE TURBULENCE';'VISCOSITE CONSTANTE'
@@ -1630,7 +1631,7 @@ NOM1 = 'COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS'
 TYPE = REEL
 INDEX = 19
 MNEMO = 'DNUTAV'
-TAILLE = 0
+TAILLE = 1
 DEFAUT = 1.E-6
 DEFAUT1 = 1.E-6
 RUBRIQUE = 'EQUATIONS';'MODELE DE TURBULENCE';'VISCOSITE CONSTANTE'
@@ -1721,6 +1722,23 @@ AIDE = 'Pour les profondeurs inferieures, la viscosite sera
 progressivement reduite. Voir le sous-programme VISCLIP'
 AIDE1 = 'Below the threshold, viscosity will be progressively
 cancelled. See subroutine VISCLIP'
+
+NOM = 'SEUIL LIMITE POUR EROSION SUR BANCS DECOUVRANTS'
+NOM1 = 'THRESHOLD FOR SEDIMENT FLUX CORRECTION ON TIDAL FLATS'
+TYPE = REEL
+INDEX = 36
+MNEMO = 'HSED'
+TAILLE = 0
+DEFAUT = 0.2
+DEFAUT1 = 0.2
+RUBRIQUE = 'PARAMETRES NUMERIQUES'
+RUBRIQUE1 = 'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = 'Pour les profondeurs inferieures a cette valeur limite, la viscosite sera
+progressivement reduite. Voir le sous-programme FLUSED'
+AIDE1 = 'Below this limiting depth, all sediment erosion rates are set to zero.
+See subroutine FLUSED'
+
 
 NOM = 'PRECISION POUR LA DIFFUSION DU K-EPSILON'
 NOM1 = 'ACCURACY FOR DIFFUSION OF K-EPSILON'
@@ -1942,6 +1960,7 @@ CHOIX = 'U="vitesse suivant l''axe des x (m/s)"';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
 'EPS="dissipation de l''energie turbulente (W/kg)"';
 'DP="pression dynamique (multipliee par DT/RHO)"';
+'PH="pression hydrostatique (en Pascals)"';
 'RHO="densite relative"';
 'P1="variable privee 1"';
 'P2="variable privee 2"';
@@ -1972,6 +1991,7 @@ CHOIX1 = 'U="velocity along x axis (m/s)"';
 'K="turbulent energie for k-epsilon model (J/kg)"';
 'EPS="dissipation of turbulent energie (W/kg)"';
 'DP="dynamic pressure (multiplied by DT/RHO)"';
+'PH="hydrostatic pressure (in Pascals)"';
 'RHO="relative density"';
 'P1="private variable 1"';
 'P2="private variable 2"';
@@ -2001,6 +2021,8 @@ Les possibilites offertes sont les suivantes :
    - RI  : nombre de Richardson en cas de modele de longueur de melange,
    - K   : energie turbulente du modele k-epsilon (J/kg),
    - EPS : dissipation de l''energie turbulente (W/kg),
+   - DP  : pression dynamique (multipliee par DT/RHO),
+   - PH  : pression hydrostatique (en Pascals),
    - RHO : densite relative,
    - P1  : variable privee 1,
    - P2  : variable privee 2,
@@ -2022,6 +2044,8 @@ Free choice of separator. You can ask for:
    - RI  : Richardson number for mixing length model,
    - K   : turbulent kinetic energy for k-epsilon model (J/kg),
    - EPS : dissipation of turbulent kinetic energy (W/kg),
+   - DP  : dynamic pressure (multiplied by DT/RHO),
+   - PH  : hydrostatic pressure (in Pascals),
    - RHO : relative density,
    - P1  : private variable 1,
    - P2  : private variable 2,
@@ -2052,9 +2076,10 @@ CHOIX = 'U="vitesse moyenne suivant l''axe des x (m/s)"';
         'P="pression atmospherique (Pa)"';
         'W="coefficient de frottement"';
         'RB="cote des fonds non erodables (m)"';
-        'FD="epaisseur des depots frais (m)"';
+        'HD="epaisseur du lit de sediment (m)"';
         'EF="flux d''erosion (kg/m3/s)"';
-        'DP="probabilite de depot"';
+        'DF="flux de Depot (kg/m3/s)"';
+        'DZF=" bed evolution "';
         'PRIVE1="tableau de travail PRIVE 1"';
         'PRIVE2="tableau de travail PRIVE 2"';
         'PRIVE3="tableau de travail PRIVE 3"';
@@ -2083,9 +2108,10 @@ CHOIX1 = 'U="depth averaged velocity along x axis (m/s)"';
         'P="atmospheric pressure (Pa)"';
         'W="friction coefficient"';
         'RB="non erodible bottom elevation (m)"';
-        'FD="thickness of the fresh deposits (m)"';
+        'HD="thickness of the sediment bed layer (m)"';
         'EF="erosion rate (kg/m3/s)"';
-        'DP="probability of deposition"';
+        'DF="deposition flux (kg/m3/s)"';
+        'DZF=" evolution du lit"';  
         'PRIVE1="work array PRIVE 1"';
         'PRIVE2="work array PRIVE 2"';
         'PRIVE3="work array PRIVE 3"';
@@ -2310,8 +2336,8 @@ TYPE = CARACTERE
 INDEX = 12
 MNEMO = ''
 TAILLE = 0
-DEFAUT = 'V6P3'
-DEFAUT1 = 'V6P3'
+DEFAUT = 'V7P0'
+DEFAUT1 = 'V7P0'
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
 NIVEAU = 1
@@ -2326,8 +2352,8 @@ TYPE = CARACTERE
 INDEX = 13
 MNEMO = ''
 TAILLE = 0
-DEFAUT = 'V6P3'
-DEFAUT1 = 'V6P3'
+DEFAUT = 'V7P0'
+DEFAUT1 = 'V7P0'
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
 NIVEAU = 1
@@ -2933,20 +2959,6 @@ been entered onto a nautical chart drawn as per Mercator projection
 The LATITUDE OF ORIGIN POINT (another keyword), which corresponds to 
 ordinate y=0 in the mesh, must moreover be given.' 
 
-NOM = 'FREE LOGICAL'
-NOM1 = 'FREE LOGICAL'
-TYPE = LOGIQUE
-INDEX = 18
-MNEMO = ''
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
-NIVEAU = 1
-AIDE = ' '
-AIDE1 = ' ' 
-
 NOM = 'VALIDATION'
 NOM1 = 'VALIDATION'
 TYPE = LOGIQUE
@@ -2972,24 +2984,6 @@ so as to include, for example,a comparison with an exact solution.'
 
 / DEFINITIONS DES MOTS CLES POUR LA SEDIMENTOLOGIE (DEBUTE A L INDEX 51)
 
-NOM = 'NOMBRE MAXIMUM DE PLANS DISCRETISANT LE FOND'
-NOM1 = 'MAXIMUM NUMBER OF LEVELS DISCRETIZING THE BOTTOM'
-TYPE = ENTIER
-INDEX = 51
-MNEMO = 'NPFMAX'
-TAILLE = 0
-DEFAUT = 2
-DEFAUT1 = 2
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'nombre maximum de plans discretisant le fond vaseux .
-Parametre necessaire si MODELE DE TASSEMENT DE GIBSON = OUI.
-En effet lors de la prise en compte du depot de nouvelles couches sont
-crees et ce parametre permet si besoin est d''en limiter le nombre.'
-AIDE1 = 'This key word is used when GIBSON CONSOLIDATION MODEL= YES.
-Indeed, with this model,new mud layers are formed when sediment settles 
-onto the bottom and this parameter limit the number of new layers.'
 
 NOM = 'SOLVEUR POUR LA DIFFUSION DU SEDIMENT'
 NOM1 = 'SOLVER FOR DIFFUSION OF THE SEDIMENT'
@@ -3100,24 +3094,45 @@ au dessous de laquelle se produit le depot.'
 AIDE1 = 'Value of the critical bottom shear stress under which 
 deposition occurs.'
 
-NOM = 'CONCENTRATION DES DEPOTS FRAIS'
-NOM1 = 'CONCENTRATION OF FRESH DEPOSITS'
-TYPE = REEL
-INDEX = 53
-MNEMO = 'CFDEP'
-TAILLE = 0
-DEFAUT = 160.
-DEFAUT1 = 160.
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'concentration de la couche tampon ou sont stockes 
-les depots frais EN KG/M3. Ce parametre n''est pas utilise lorsque:
-MODELE DE TASSEMENT MULTICOUCHES = OUI.'
-AIDE1 = 'concentration of the mud layer where the fresh deposits 
-are stocked.The value of this key word is not used when 
-MULTILAYER CONSOLIDATION MODEL=YES.'
+/ CV
+/v6pr1 now obsolete and replaced by concentration of the mud bed layer for cohesive sediments
+/ / FOR COHESIVE SED ONLY
+/NOM = 'CONCENTRATION DES DEPOTS FRAIS'
+/NOM1 = 'CONCENTRATION OF FRESH DEPOSITS'
+/TYPE = REEL
+/INDEX = 53
+/MNEMO = 'CFDEP'
+/TAILLE = 0
+/DEFAUT = 160.
+/DEFAUT1 = 160.
+/RUBRIQUE = 'SEDIMENT'
+/RUBRIQUE1 = 'SEDIMENT'
+/NIVEAU = 1
+/AIDE = 'concentration de la couche tampon ou sont stockes 
+/les depots frais EN KG/M3. Ce parametre n''est pas utilise lorsque'
+/AIDE1 = 'concentration of the mud layer where the fresh deposits 
+/are stocked.The value of this key word is not used 
+/ CFDEP = CONC_VASE(NCOUCH) 
 
+/ FOR NON COHESIVE SEDIMENTS USE NOW 
+/ 
+NOM = 'POROSITE DU LIT NON COHESIF'
+NOM1 = 'NON COHESIVE BED POROSITY'
+TYPE = REEL
+INDEX = 63
+TAILLE = 1
+MNEMO = 'XKV'
+DEFAUT = 0.4
+DEFAUT1 = 0.4
+RUBRIQUE = 'PHYSIQUE'
+RUBRIQUE1 = 'PHYSICS'
+NIVEAU = 1
+AIDE = 'la concentration massique  du lit (CFDEP) est definie par 
+	CFDEP= (1-porosite)* RHOS
+Ce paramètre est utilisé  pour les sediments non-cohesifs.'
+AIDE1 = 'The bed volume concentration CFDEP=(1-porosity)*RHOS is used to calculate 
+the bed evolution of non-cohesive sand transport.'
+/ 
 NOM = 'EPAISSEUR DES COUCHES DU FOND VASEUX'
 NOM1 = 'BED LAYERS THICKNESS'
 TYPE = REEL
@@ -3194,76 +3209,9 @@ RUBRIQUE = 'SEDIMENT'
 RUBRIQUE1 = 'SEDIMENT'
 NIVEAU = 1
 AIDE = 'valeur du coefficient d''erosion utilise dans la formule
-de Partheniades'
-AIDE1 = 'value of the erosion coefficient used in Partheniades formula'
-
-NOM = 'CONTRAINTE CRITIQUE D''EROSION'
-NOM1 = 'CRITICAL SHEAR STRESS FOR EROSION'
-TYPE = REEL
-INDEX = 58
-MNEMO = 'TOCE'
-TAILLE = 0
-DEFAUT = 0.2
-DEFAUT1 = 0.2
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'Fixe la contrainte critique d''erosion des depots frais.
-Elle correspond a la valeur de la contrainte de cisaillement au 
-fond au dessusde laquelle se produit l''erosion de la couche des
-depots frais.
-attention : ce mot-cle n''est pas utilise lorsque l''on choisit
-le modele de tassement multicouches.'
-AIDE1 = 'Value of the critical bottom shear stress above which 
-erosion of the fresh deposits occurs.
-warning : this key-word is not used when the multi-layer model
-for consolidation is chosen.'
-
-NOM = 'COEFFICIENT TRADUISANT LA FORMATION DES FLOCS'
-NOM1 = 'FLOCULATION COEFFICIENT'
-TYPE = REEL
-INDEX = 59
-MNEMO = 'TURBA'
-TAILLE = 0
-DEFAUT = 0.3
-DEFAUT1 = 0.3
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'coefficient intervenant dans la modelisation de l''influence de 
-la turbulence sur la floculation, il intervient plus precisement dans 
-le terme de formation des flocs par les contraintes turbulentes
-(coefficient a de la formulede Van Leussen).
-Valeur a imposer si INFLUENCE DE LA TURBULENCE SUR LA VITESSE
-DE CHUTE = OUI.'
-AIDE1 = 'When the influence of turbulence on the settling velocity 
-is modelled,this coefficient traduces the formation of flocs by 
-turbulence ( coefficient a of Van Leussen formula).
-Value to be imposed if 
-INFLUENCE OF TURBULENCE ON SETTLING VELOCITY = YES.'
-
-NOM = 'COEFFICIENT TRADUISANT LA DESTRUCTION DES FLOCS'
-NOM1 = 'COEFFICIENT RELATIVE TO FLOC DESTRUCTION'
-TYPE = REEL
-INDEX = 60
-MNEMO = 'TURBB'
-TAILLE = 0
-DEFAUT = 0.09
-DEFAUT1 = 0.09
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'coefficient intervenant dans la modelisation de l''influence de 
-la turbulence sur la floculation, il intervient plus precisement dans 
-le terme de destruction des flocs par les contraintes turbulentes
-(coefficient b de la formulede Van Leussen).
-Valeur a imposer si INFLUENCE DE LA TURBULENCE SUR LA VITESSE
-DE CHUTE = OUI.'
-AIDE1 = 'When the influence of turbulence on the settling velocity 
-is modelled,this coefficient traduces the breaking of flocs by 
-turbulence ( coefficient b of Van Leussen formula.
-Value to be imposed if 
-INFLUENCE OF TURBULENCE ON SETTLING VELOCITY = YES.'
+de Partheniades en Kg/m2/s'
+AIDE1 = 'value of the erosion coefficient used in Partheniades 
+formula in Kg/m/s'
 
 
 NOM = 'VITESSE DE CHUTE CONSTANT'
@@ -3272,18 +3220,17 @@ TYPE = REEL
 INDEX = 61
 MNEMO = 'WCHU0'
 TAILLE = 0
-DEFAUT = 0.0
-DEFAUT1 = 0.0
+DEFAUT = 0.01
+DEFAUT1 = 0.01
 RUBRIQUE = 'SEDIMENT'
 RUBRIQUE1 = 'SEDIMENT'
 NIVEAU = 1
-AIDE = 'Vitesse de chute constant.
-Valeur a imposer si INFLUENCE DE LA TURBULENCE SUR LA VITESSE
+AIDE = 'Vitesse de chute constant en m/s(>0 since 6.3).
+Valeur imposee si INFLUENCE DE LA TURBULENCE SUR LA VITESSE
 DE CHUTE = NON.'
-AIDE1 = 'Constant sediment settling velocity
-Value to be imposed if 
+AIDE1 = 'Constant sediment settling velocity in m/s(>0 since 6.3)
+Value to imposed if 
 INFLUENCE OF TURBULENCE ON SETTLING VELOCITY = NO.'
-
 
 NOM = 'TEMPS DE SEJOUR DE LA VASE'
 NOM1 = 'RESIDENCE TIME FOR MUD'
@@ -3396,67 +3343,6 @@ AIDE1 = 'Binary file type used for writing the sedimentological file.
 This type depends on the machine on which the file was generated.
 The possible values are the same as for the geometry file.'
 
-NOM = 'MODELE DE TASSEMENT MULTICOUCHES'
-NOM1 = 'MULTILAYER CONSOLIDATION MODEL'
-TYPE = LOGIQUE
-INDEX = 51
-MNEMO = 'TASSE'
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'logique pour la prise en compte du tassement des depots vaseux
-a l''aide d''un modele multicouches : les couches discretisant le fond
-sont caracterisees par leur temps de sejour, temps au bout duquel la
-vase presente dans cette couche bascule dans la couche suivante plus
-consolidee'
-AIDE1 = 'if this key word is equal to yes, consolidation is simulated 
-thanks to a multi-layers model : the bed layers are characterized by 
-their residence time which is the time after which the quantity of 
-mud which remains in a layer goes into a more consolidated layer'
-
-NOM = 'MODELE DE TASSEMENT DE GIBSON'
-NOM1 = 'GIBSON CONSOLIDATION MODEL'
-TYPE = LOGIQUE
-INDEX = 52
-MNEMO = 'GIBSON'
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'logique pour la prise en compte du tassement des depots vaseux
-a l''aide du modele de Gibson : les couches discretisant le fond sont
-caracterisees par leur epaisseur et leur indice des vides.Ce modele
-necessite de connaitre les lois constitutives du sol (permeabilite et
-contrainte effective).Par defaut,des lois experimentales sont donnees
-dans le code mais l''utilisateur peut les modifier(sous-programme 
-TASSEM) car elles different selon la vase consideree.'
-AIDE1 = 'if this key word is equal to yes, consolidation is simulated 
-thanks to Gibson model : the bed layers are characterized by their 
-thickness and their void ratio. For this model, one need to know 
-the varaiations of permeability and effective stress with the void
-ratio. By default, experimentallaws are given but users can modify 
-them (subroutine TASSEM) as they vary depending on the mud studied'
-
-NOM = 'INFLUENCE DE LA TURBULENCE SUR LA VITESSE DE CHUTE'
-NOM1 = 'INFLUENCE OF TURBULENCE ON SETTLING VELOCITY'
-TYPE = LOGIQUE
-INDEX = 53
-MNEMO = 'TURBWC'
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-RUBRIQUE = 'SEDIMENT'
-RUBRIQUE1 = 'SEDIMENT'
-NIVEAU = 1
-AIDE = 'logique pour la prise en compte de l''influence de la 
-turbulence sur la vitesse de chute '
-AIDE1 = 'if this key word is equal to yes, the influence of 
-turbulence on the settling velocity is taken into account'
 
 /----------------------------------------------------------
 / a few additions required by the f95 hydrostatic version.
@@ -3838,20 +3724,21 @@ NIVEAU = 1
 AIDE = 'fixe la precision pour l equation de Poisson'
 AIDE1 = 'Set the precision needed for the pressure computation'
 
-
-NOM = 'REEL 72'
-NOM1 = 'REAL 72'
+NOM = 'VITESSE DES SOURCES SELON X'
+NOM1 = 'VELOCITIES OF THE SOURCES ALONG X'
 TYPE = REEL
 INDEX = 72
-MNEMO = ''
-TAILLE = 0
-DEFAUT = 0.
-DEFAUT1 = 0.
-RUBRIQUE = ' '
-RUBRIQUE1 = ' '
+MNEMO = 'WSCE'
+TAILLE = 2
+RUBRIQUE = 'EQUATIONS';'SOURCES'
+RUBRIQUE1 = 'EQUATIONS';'SOURCES'
 NIVEAU = 1
-AIDE = ' '
-AIDE1 = ' '
+AIDE = 'Permet de specifier la composante selon z de la vitesse aux sources.
+Si rien n est specifie, les sources diffusent sans vitesse 
+dans toutes les directions (cf. cas de validation 004_source).'
+AIDE1 = 'Specifies the compoment along z of the velocities of the sources.
+If nothing is specified, the sources diffuse without any velocity
+in every direction (cf. validation case 004_source).'
 
 NOM = 'PRECISION POUR LA PROJECTION'
 NOM1 = 'ACCURACY FOR PROJECTION'
@@ -3980,10 +3867,10 @@ NIVEAU = 1
 COMPORT = 
 'Foreground ("EQUATIONS")
 IS BRUT (brown)'
-AIDE = 'Utilise un resultat 2D dans 
- FICHIER DE DONNEES BINAIRE 1
+AIDE = 'Utilise un resultat 2D stocke dans le 
+ FICHIER POUR SUITE 2D
  comme fichier de conditions initiales'
-AIDE1 = 'Uses a 2D results file in BINARY DATA FILE 1 FORMAT
+AIDE1 = 'Uses a 2D results file in FILE FOR 2D CONTINUATION
  as initial conditions file'
 
 
@@ -4105,8 +3992,10 @@ CONTROLE = 1 ; 3
 RUBRIQUE = 'EQUATIONS';'GENERAL'
 RUBRIQUE1 = 'EQUATIONS';'GENERAL'
 NIVEAU = 1
-AIDE = 'Option 2 ou 3 obligatoire pour les coordonnees spheriques'
-AIDE1 = 'Option 2 or 3 mandatory for spherical coordinates'
+AIDE = 'Option 2 ou 3 obligatoire pour les coordonnees spheriques
+Option 3 : latitude et longitude en degres !'
+AIDE1 = 'Option 2 or 3 mandatory for spherical coordinates
+Option 3: latitude and longitude in degrees!'
 
 NOM = 'LATITUDE DU POINT ORIGINE'
 NOM1 = 'LATITUDE OF ORIGIN POINT'
@@ -4536,8 +4425,8 @@ DEFAUT1 = 1
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = 1
-AIDE = '1 : diffusion implicite   2 : decouplee horizontale-verticale'
-AIDE1= '1 : implicit diffusion    2 : splitting horizontal-vertical'
+AIDE = '1 : diffusion implicite   2 : decouplee horizontale-verticale '
+AIDE1= '1 : implicit diffusion    2 : splitting horizontal-vertical   '
 /
 NOM = 'IMPLICITATION POUR LA DIFFUSION'
 NOM1 = 'IMPLICITATION FOR DIFFUSION'
@@ -4751,12 +4640,15 @@ TAILLE = 2
 CHOIX='0="Programmation utilisateur"';
 '1="Constant"';'2="Constant ou Rouse si sediment"'
 CHOIX1='0="User defined"';'1="Constant"';
-'2="Constant or Rouse if sediment"'
+'2="Constant or Rouse if sediment"';
+'3= "Normalized Rouse profile and imposed conc"'
 RUBRIQUE = 'EQUATIONS, CONDITIONS LIMITES'
 RUBRIQUE1 = 'EQUATIONS, BOUNDARY CONDITIONS'
 NIVEAU = 1
-AIDE = '0=Programmation utilisateur 1=Constant 2=Logarithmique'
-AIDE1= '0=User defined 1=Constant 2=Logarithmic'
+AIDE = '0=Programmation utilisateur 1=Constant 2=Rouse equilibrium conc
+3 = Rouse (normalized) and imposed conc'
+AIDE1= '0=User defined 1=Constant 2=Rouse equilibrium 
+3 = Rouse (normalized)'
 /
 NOM = 'OPTION DE SUPG'
 NOM1 = 'SUPG OPTION'
@@ -5572,8 +5464,8 @@ NIVEAU = 1
 AIDE = 'Fichier des parametres de TOMAWAC en cas de couplage interne.'
 AIDE1 = 'TOMAWAC parameter file in case of internal coupling.'
  
-NOM = 'FICHIER DE COMMANDES MIGRHYCAR' 
-NOM1 = 'MIGRHYCAR STEERING FILE' 
+NOM = 'FICHIER DE COMMANDES HYDROCARBURES' 
+NOM1 = 'OIL SPILL STEERING FILE' 
 TYPE = CARACTERE 
 INDEX = 57
 MNEMO = 'T3D_FILES(T3DMIG)' 
@@ -5603,7 +5495,7 @@ AIDE1 = 'WILL TRIGGER THE OIL SPILL MODEL, IN THIS CASE
 THE MIGRHYCAR STEERING FILE IS NEEDED' 
 /
 / VERSION 6.2
-/            
+/
 NOM = 'OPTION POUR LES FRONTIERES LIQUIDES' 
 NOM1 = 'OPTION FOR LIQUID BOUNDARIES' 
 TYPE = ENTIER 
@@ -5897,27 +5789,23 @@ CHOIX=
 '-1="PAS DE VALEUR PAR DEFAUT. CHOISIR LA BASE PARMI LES CHOIX POSSIBLES"';
 '1="JMJ"';
 '2="TPXO"';
-'3="LEGOS-NEA"';
-'4="FES2004"'
+'3="DIVERS (LEGOS-NEA, FES20XX, PREVIMER...)"'
 CHOIX1=
 '-1="NO DEFAULT VALUE. CHOOSE THE BASE AMONG THE POSSIBLE CHOICES"';
 '1="JMJ"';
 '2="TPXO"';
-'3="LEGOS-NEA"';
-'4="FES2004"'
+'3="MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"'
 RUBRIQUE = 'PARAMETRES NUMERIQUES'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 1
 AIDE = 'Pour JMJ, renseigner la localisation du fichier bdd_jmj et geofin
 dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE MAREE.
-Pour TPXO et LEGOS-NEA, l''utilisateur doit telecharger
-les fichiers de constantes harmoniques sur internet.
-Pour FES2004 : pas encore disponible'
+Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit telecharger
+les fichiers de constantes harmoniques sur internet'
 AIDE1 = 'For JMJ, indicate the location of the files bdd_jmj and geofin with keywords 
 TIDE DATA BASE and TIDAL MODEL FILE.
-For TPXO and LEGOS-NEA, the user have to download
-files of harmonic constituents on the internet.
-For FES2004: not yet available'
+For TPXO, LEGOS-NEA, FES20XX and PREVIMER, the user has to download
+files of harmonic constituents on the internet'
 
 NOM = 'SYSTEME GEOGRAPHIQUE'
 NOM1 = 'GEOGRAPHIC SYSTEM'
@@ -6009,7 +5897,7 @@ linked to keywords BINARY DATABASE 1 FOR TIDE
 and BINARY DATABASE 2 FOR TIDE'
 /
 / VERSION 6.2
-/ 
+/
 NOM = 'FICHIER DES FLOTTEURS'
 NOM1 = 'DROGUES FILE'
 TYPE = CARACTERE 
@@ -6061,7 +5949,7 @@ Possible values are:
 - MED     : MED format based on HDF5'
 /
 / VERSION 6.2
-/ 
+/
 NOM = 'MAXIMUM D''ITERATIONS POUR LES SCHEMAS DE CONVECTION' 
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES' 
 TYPE = ENTIER
@@ -6086,8 +5974,8 @@ DEFAUT = 1
 DEFAUT1 = 1
 CHOIX='1="fortes"';'2="faibles"'
 CHOIX1='1="strong"';'2="weak"'
-RUBRIQUE = 'PARAMETRES PHYSIQUES'
-RUBRIQUE1 = 'PHYSICAL PARAMETERS' 
+RUBRIQUE = 'PARAMETRES NUMERIQUES'
+RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 2
 AIDE = '1: forme forte 2: forme faible'
 AIDE1 = '1: strong form 2: weak form'
@@ -6116,12 +6004,111 @@ MNEMO = 'AGGLOW'
 TAILLE = 0
 DEFAUT = 0.
 DEFAUT1 = 0.
-RUBRIQUE = 'PARAMETRES PHYSIQUES'
-RUBRIQUE1 = 'PHYSICAL PARAMETERS'
+RUBRIQUE = 'PARAMETRES NUMERIQUES'
+RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 2
 AIDE = 'Applique a la matrice de masse'
 AIDE1 = 'To be applied to the mass matrix'
+/
+/ VERSION 7.0
+/
+NOM = 'FORCE GENERATRICE DE LA MAREE' 
+NOM1 = 'TIDE GENERATING FORCE' 
+TYPE = LOGIQUE 
+INDEX = 18 
+MNEMO = 'MAREE' 
+TAILLE = 0 
+DEFAUT = NON 
+DEFAUT1 = NO 
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+NIVEAU = 1 
+AIDE = 'Active la prise en compte de la force generatrice de la maree' 
+AIDE1 = 'The tide generating force is taken into account. '  
 
+NOM = 'MODELE D''ECHANGES EAU-ATMOSPHERE'
+NOM1 = 'ATMOSPHERE-WATER EXCHANGE MODEL'
+TYPE = ENTIER
+INDEX = 50
+MNEMO = 'ATMOSEXCH'
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+CHOIX=
+'0="PAS DE MODELE D ECHANGES EAU-ATMOSPHERE"';
+'1="FORMULE LINEARISEE A LA SURFACE"';
+'2="MODELE A BILAN COMPLET"'
+CHOIX1=
+'0="NO MODEL"';
+'1="LINEARISED FORMULA AT THE FREE SURFACE"';
+'2="MODEL WITH COMPLETE BALANCE"'
+RUBRIQUE = 'PARAMETRES PHYSIQUES'
+RUBRIQUE1 = 'PHYSICAL PARAMETERS'
+NIVEAU = 2
+AIDE = 'Choix du modele d echanges entre l eau et l atmosphere'
+AIDE1 = 'Choice of the atmosphere-water exchange model.'
+/
+NOM = 'COEFFICIENT DE CALAGE DU MODELE D''ECHANGES EAU-ATMOSPHERE'
+NOM1 = 'COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL'
+TYPE = REEL
+INDEX = 37
+MNEMO = 'C_ATMOS'
+TAILLE = 0
+DEFAUT = 0.0025
+DEFAUT1 = 0.0025
+RUBRIQUE = 'PARAMETRES PHYSIQUES'
+RUBRIQUE1 = 'PHYSICAL PARAMETERS'
+NIVEAU = 2
+AIDE = 'Valeur du coefficient de calage pour la fonction de vent
+dans le modele d echanges eau-atmosphere a bilan complet.
+Une valeur comprise entre 0.0017 et 0.0035 est conseillee'
+AIDE1 = 'Value of the calibration coefficient for the wind function
+of the atmosphere-water exchange model with a complete balance.
+A value between 0.0017 and 0.0035 is advised'
+/
+NOM = 'SEDIMENT MIXTE'
+NOM1 = 'MIXED SEDIMENT'
+TYPE = LOGIQUE
+INDEX = 92
+MNEMO = 'MIXTE'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'Si oui il y aura un sediment cohesif et un sediment non
+cohesif'
+AIDE1 = 'If yes there will be one cohesive sediment and one non
+cohesive sediment'
+/
+NOM = 'VITESSE DE CHUTE DES SABLES'
+NOM1 = 'SETTLING VELOCITY OF SANDS'
+TYPE = REEL
+INDEX = 105
+TAILLE = 0
+MNEMO = 'WCS'
+DEFAUT  = 0.D0
+DEFAUT1  = 0.D0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 2
+AIDE = 'Vitesse de chute du sediment non cohesif'
+AIDE1 = 'Non cohesive sediment settling velocity'
+/
+NOM = 'POURCENTAGE INITIAL DE SEDIMENT NON COHESIF'
+NOM1 = 'INITIAL PERCENTAGE OF NON COHESIVE SEDIMENT'
+TYPE = REEL
+INDEX = 106
+TAILLE = 0
+MNEMO = 'PVSNCO0'
+DEFAUT  = 0.D0
+DEFAUT1  = 0.D0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 2
+AIDE = 'Pourcentage initial du sediment non cohesif'
+AIDE1 = 'Initial percentage of non cohesive sediment'
 /
 /---------------------------------------------------------------------
 /
@@ -6180,7 +6167,7 @@ DEFAUT  = 'FICHIER DES PARAMETRES';
           'FICHIER DES SOURCES';
           'FICHIER DE RESULTATS BINAIRE';
           'FICHIER DE RESULTATS FORMATE';
-          'FICHIER DE COMMANDES MIGRHYCAR';
+          'FICHIER DE COMMANDES HYDROCARBURES';
           'FICHIER POUR SUITE';
           'FICHIER DES CONSTANTES HARMONIQUES';
           'FICHIER DU MODELE DE MAREE';
@@ -6224,7 +6211,7 @@ DEFAUT1 = 'STEERING FILE';
           'BINARY RESULTS FILE';
           'FORMATTED RESULTS FILE';
           'RESTART FILE';
-          'MIGRHYCAR STEERING FILE';
+          'OIL SPILL STEERING FILE';
           'HARMONIC CONSTANTS FILE';
           'TIDAL MODEL FILE';
           'ASCII DATABASE FOR TIDE';
@@ -6329,3 +6316,398 @@ NIVEAU = 1
 AIDE  = 'Executable parallele par defaut de T3D'
 AIDE1 = 'Default parallel executable for T3D'
 
+/
+/ TBE +cv
+/
+NOM = 'SCHEMA DE CONVECTION DIFFUSION AVEC VITESSE DE CHUTE'
+NOM1 = 'ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY'
+TYPE = ENTIER
+INDEX = 54
+MNEMO = 'SETDEP'
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'Choix de schema vertical pour la diffusion et le depot du sediment
+: 0 Diffusion implicite
+: 1 schema implicite de convection-diffusion (tridiagonal matrix solver)
+: 2 convection faible sed_fall.f'
+AIDE1 = 'Choice of vertical scheme for diffusion and settling of sediment
+: 0 Implicit-diffusion scheme 
+: 1 Implicit- convection scheme (Tridiagonal matrix solver)
+: 2  set_fall.f'
+/
+NOM = 'NOMBRE DE COUCHES DU LIT COHESIF'
+NOM1 = 'NUMBER OF SEDIMENT BED LAYERS' 
+TYPE = ENTIER   
+INDEX = 65
+MNEMO = 'NCOUCH'
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'TASSEMENT'
+RUBRIQUE1 = 'CONSOLIDATION'
+NIVEAU = 2
+COMPORT = 'DISPLAY %TASSEMENT DU LIT COHESIF% = OUI'
+AIDE = 'Structure verticale du lit cohesif- le nombre de couche doit 
+       etre inferieur à 20'
+AIDE1 = 'Number of cohesive sediment bed layers,  should be less
+       than 20'
+/
+NOM = 'CONCENTRATIONS DES COUCHES DE VASE'
+NOM1 = 'MUD CONCENTRATIONS PER LAYER'
+TYPE = REEL
+INDEX = 53
+TAILLE = 2
+MNEMO = 'CONC_LAYER'
+DEFAUT  = 100.;500.
+DEFAUT1  = 100.;500.
+RUBRIQUE = 'COHESIVE SEDIMENT'
+RUBRIQUE1 = 'COHESIVE SEDIMENT'
+NIVEAU = 2
+AIDE = 'Concentration du lit de vase en g/ l (défini par couches) en commencant  
+par la couche du fond '
+AIDE1 = 'Dry density of the mud-bed layers in g per l starting 
+form the bottom upwards'
+/
+/
+NOM = 'CONTRAINTE CRITIQUE D''EROSION DES COUCHES DE VASE'
+NOM1 = 'CRITICAL EROSION SHEAR STRESS OF THE MUD LAYERS'
+TYPE = REEL
+INDEX = 58
+TAILLE = 2
+MNEMO = 'TOCE_LAYER'
+DEFAUT  = 0.05D0;0.05D0
+DEFAUT1 = 0.05D0;0.05D0
+RUBRIQUE = 'COHESIVE SEDIMENT'
+RUBRIQUE1 = 'COHESIVE SEDIMENT'
+NIVEAU = 2
+COMPORT = 'DISPLAY %TASSEMENT DU LIT COHESIF% = OUI'
+AIDE = 'Taux critique d erosion de la vase (N/m2) - 
+Doit etre defini pour chaque couche
+en commencant par la couche de fond '
+AIDE1 = 'Critical erosion shear stress of the mud per layer (N per m2). 
+Needs to be defined  for each layer (N par m2), 
+starting from the condolidated bottom layer upwards'
+/
+/
+NOM = 'EPAISSEURS INITIALES DES COUCHES'
+NOM1 = 'INITIAL THICKNESS OF SEDIMENT LAYERS'
+TYPE = REEL
+INDEX = 64
+TAILLE = 2
+MNEMO = 'ES_LAYER'
+DEFAUT  = 10.D0;10.D0
+DEFAUT1  = 10.D0;10.D0
+RUBRIQUE = 'COHESIVE SEDIMENT'
+RUBRIQUE1 = 'COHESIVE SEDIMENT'
+NIVEAU = 2
+AIDE = 'Epaisseurs initiales des sediments (m)'
+AIDE1 = 'Sediment layers thickness (m) for initialisation'
+/ 
+/ 
+/ New Initialization of TOCE
+NOM = 'LECTURE CONTRAINTE CRITIQUE POUR CHAQUE COUCHE'
+NOM1 = 'READ CRITICAL BED SHEAR STRESS PER LAYER'
+TYPE = LOGIQUE
+INDEX = 87
+MNEMO = 'READ_TOCE'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'PHYSICS'
+RUBRIQUE1 = 'PHYSICS'
+NIVEAU = 1
+AIDE = 'lecture contrainte critique d erosion a partir 
+        du  fichier de geometrie'
+AIDE1 = 'Decides if erosion shear stress at each layer is
+        read from selafin GEOMETRY FILE'
+/
+/ ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/ 
+NOM = 'VITESSE DE CHUTE ENTRAVEE'
+NOM1 = 'HINDERED SETTLING'
+TYPE = LOGIQUE
+INDEX = 90
+MNEMO = 'HINDER'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'Decides if hindered formulation is to be used to
+        compute settling velocity for mud'
+AIDE1 = 'Decides if hindered formulation is to be used to
+        compute settling velocity for mud'
+/
+NOM = 'CONCENTRATION LIMITE FLUIDE-SOLIDE'
+NOM1 = 'WEAK SOIL CONCENTRATION FOR MUD'
+TYPE = REEL
+INDEX = 103
+MNEMO = 'CGEL'
+TAILLE = 0
+DEFAUT = 0.0 
+DEFAUT1 = 0.0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'The sediment concentration at which sediment 
+        forms a weak soil in kg/m3. These values are
+	needed when HINDERED SETTLING = YES'
+AIDE1 = 'Concentration limite en kg/m3 au dela de la quelle la couche de vase fluide devient solide. 
+Cette valeur est demandee losque la HINDERED SETTLING = YES'
+/
+NOM = 'CONCENTRATION LIMITE POUR VITESSE DE CHUTE ENTRAVEE'
+NOM1 = 'THRESHOLD CONCENTRATION FOR HINDERED SETTLING'
+TYPE = REEL
+INDEX = 104
+MNEMO = 'CINI'
+TAILLE = 0
+DEFAUT = 0.0 
+DEFAUT1 = 0.0
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'The sediment concentration at which hindered 
+        settling is initiated. These values are
+	needed when HINDERED SETTLING = YES'
+AIDE1= 'The sediment concentration at which hindered 
+        settling is initiated. These values are
+	needed when HINDERED SETTLING = YES'
+/		
+NOM = 'FORMULE POUR VITESSE DE CHUTE ENTRAVEE'
+NOM1 = 'HINDERED SETTLING FORMULA'
+TYPE = ENTIER
+INDEX = 125
+MNEMO = 'HIND_TYPE'
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'TYPE OF HINDERED SETTLING
+        1. WHITEHOUSE ET AL. (2000) - working
+        2. WINTERWERP (1999) - not currently working'
+AIDE1 = 'TYPE OF HINDERED SETTLING
+         1. WHITEHOUSE ET AL. (2000) - working
+         2. WINTERWERP (1999) - not currently working'
+/
+/ FLOCULATION (N.B. FLOCCULATION IN ENGLISH)
+/ 
+NOM = 'FLOCULATION'
+NOM1 = 'FLOCCULATION'
+TYPE = LOGIQUE
+INDEX = 91
+MNEMO = 'FLOC'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'Decides if hindered formulation is to be used to
+        compute settling velocity for mud'
+AIDE1 = 'Decides if hindered formulation is to be used to
+        compute settling velocity for mud'
+        
+NOM = 'FORMULE POUR FLOCULATION'
+NOM1 = 'FLOCCULATION FORMULA'
+TYPE = ENTIER
+INDEX = 126
+MNEMO = 'FLOC_TYPE'
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'FORMULE POUR FLOCULATION
+        1. Van Leussen (_
+        2. SOULSBY ET  AL. (2013) '
+AIDE1 = 'TYPE OF FLOCCULATION FORMULA
+         1. Van Leussen
+         2. SOULSBY ET  AL. (2013) '
+/
+/NOM = 'INFLUENCE DE LA TURBULENCE SUR LA VITESSE DE CHUTE'
+/NOM1 = 'INFLUENCE OF TURBULENCE ON SETTLING VELOCITY'
+/TYPE = LOGIQUE
+/INDEX = 53
+/MNEMO = 'TURBWC'
+/TAILLE = 0
+/DEFAUT = NON
+/DEFAUT1 = NO
+/RUBRIQUE = 'SEDIMENT'
+/RUBRIQUE1 = 'SEDIMENT'
+/NIVEAU = 1
+/AIDE = 'logique pour la prise en compte de l''influence de la 
+/turbulence sur la vitesse de chute '
+/AIDE1 = 'if this key word is equal to yes, the influence of 
+/turbulence on the settling velocity is taken into account'
+/
+/ This is now replaced by Flocculation Type = 1
+/
+NOM = 'COEFFICIENT TRADUISANT LA FORMATION DES FLOCS'
+NOM1 = 'FLOCCULATION COEFFICIENT'
+TYPE = REEL
+INDEX = 59
+MNEMO = 'TURBA'
+TAILLE = 0
+DEFAUT = 0.3
+DEFAUT1 = 0.3
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'coefficient intervenant dans la modelisation de l''influence de 
+la turbulence sur la floculation, il intervient plus precisement dans 
+le terme de formation des flocs par les contraintes turbulentes
+(coefficient a de la formulede Van Leussen).
+Valeur a imposer si INFLUENCE DE LA TURBULENCE SUR LA VITESSE
+DE CHUTE = OUI.'
+AIDE1 = 'When the influence of turbulence on the settling velocity 
+is modelled,this coefficient traduces the formation of flocs by 
+turbulence ( coefficient a of Van Leussen formula).
+Value to be imposed if 
+INFLUENCE OF TURBULENCE ON SETTLING VELOCITY = YES.'
+
+NOM = 'COEFFICIENT TRADUISANT LA DESTRUCTION DES FLOCS'
+NOM1 = 'COEFFICIENT RELATIVE TO FLOC DESTRUCTION'
+TYPE = REEL
+INDEX = 60
+MNEMO = 'TURBB'
+TAILLE = 0
+DEFAUT = 0.09
+DEFAUT1 = 0.09
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'coefficient intervenant dans la modelisation de l''influence de 
+la turbulence sur la floculation, il intervient plus precisement dans 
+le terme de destruction des flocs par les contraintes turbulentes
+(coefficient b de la formulede Van Leussen).
+Valeur a imposer si INFLUENCE DE LA TURBULENCE SUR LA VITESSE
+DE CHUTE = OUI.'
+AIDE1 = 'When the influence of turbulence on the settling velocity 
+is modelled,this coefficient traduces the breaking of flocs by 
+turbulence ( coefficient b of Van Leussen formula.
+Value to be imposed if 
+INFLUENCE OF TURBULENCE ON SETTLING VELOCITY = YES.'
+/
+/ CV
+/ TURBULENCE MODEL CONSTANTS
+/ UP TO 7.0 : SET IN CSTEKEP
+NOM = 'CONSTANTE DE KARMAN'
+NOM1 = 'KARMAN CONSTANT'
+TYPE = REEL
+INDEX = 65
+MNEMO = 'KARMAN'
+TAILLE = 0
+DEFAUT = 0.4
+DEFAUT1 = 0.4
+RUBRIQUE = 'TURBULENCE'
+RUBRIQUE1 = 'TURBULENCE'
+NIVEAU = 1
+AIDE = 'Valeur de la constante de Von Karman'
+AIDE1 = 'Value of Von Karman constant'
+/
+NOM = 'NOMBRE DE PRANDTL'
+NOM1 = 'PRANDTL NUMBER'
+TYPE = REEL
+INDEX = 66
+MNEMO = 'PRANDTL'
+TAILLE = 0
+DEFAUT = 1.0
+DEFAUT1 = 1.0
+RUBRIQUE = 'TURBULENCE'
+RUBRIQUE1 = 'TURBULENCE'
+NIVEAU = 1
+AIDE = 'Rapport entre viscosite et diffusivite turbulente'
+AIDE1 = 'Ratio between eddy viscosity and eddy diffusivity'
+/ 
+NOM = 'HAUTEUR DU LIT FICTIF'
+NOM1 = 'FICTITIOUS BED LEVEL'
+TYPE = REEL
+INDEX = 67
+MNEMO = 'FICT'
+TAILLE = 0
+DEFAUT = 2.0
+DEFAUT1 = 2.0
+RUBRIQUE = 'TURBULENCE'
+RUBRIQUE1 = 'TURBULENCE'
+AIDE = 'rapport entre le fond ficitif et la hauteur de 
+la premiere  maille utilisee par le modele de turbulence 
+k-eps et pour le transport du sable'
+AIDE1 = 'Ratio between  the ficitious bed and 
+the grid size above the bed'
+/
+/ CONSOLIDATION
+/ 
+/ replaced by NCOUCHE
+/NOM = 'NOMBRE MAXIMUM DE PLANS DISCRETISANT LE FOND'
+/NOM1 = 'MAXIMUM NUMBER OF LEVELS DISCRETIZING THE BOTTOM'
+/TYPE = ENTIER
+/INDEX = 51
+/MNEMO = 'NPFMAX'
+/TAILLE = 0
+/DEFAUT = 2
+/DEFAUT1 = 2
+/RUBRIQUE = 'SEDIMENT'
+/RUBRIQUE1 = 'SEDIMENT'
+/NIVEAU = 1
+/AIDE = 'nombre maximum de plans discretisant le fond vaseux .
+/Parametre necessaire si MODELE DE TASSEMENT DE GIBSON = OUI.
+/En effet lors de la prise en compte du depot de nouvelles couches sont
+/crees et ce parametre permet si besoin est d''en limiter le nombre.'
+/AIDE1 = 'This key word is used when GIBSON CONSOLIDATION MODEL= YES.
+/Indeed, with this model,new mud layers are formed when sediment settles 
+/onto the bottom and this parameter limit the number of new layers.'
+/
+/
+/NOM = 'MODELE DE TASSEMENT MULTICOUCHES'
+/NOM1 = 'MULTILAYER CONSOLIDATION MODEL'
+NOM = 'TASSEMENT DE LA VASE'
+NOM1 = 'CONSOLIDATION'
+TYPE = LOGIQUE
+INDEX = 51
+MNEMO = 'TASSE'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'SEDIMENT'
+RUBRIQUE1 = 'SEDIMENT'
+NIVEAU = 1
+AIDE = 'logique pour la prise en compte du tassement des depots vaseux
+a l''aide d''un modele multicouches : les couches discretisant le fond
+sont caracterisees par leur temps de sejour, temps au bout duquel la
+vase presente dans cette couche bascule dans la couche suivante plus
+consolidee'
+AIDE1 = 'if this key word is equal to yes, consolidation is simulated 
+thanks to a multi-layers model : the bed layers are characterized by 
+their residence time which is the time after which the quantity of 
+mud which remains in a layer goes into a more consolidated layer'
+
+/NOM = 'MODELE DE TASSEMENT DE GIBSON'
+/NOM1 = 'GIBSON CONSOLIDATION MODEL'
+/TYPE = LOGIQUE
+/INDEX = 52
+/MNEMO = 'GIBSON'
+/TAILLE = 0
+
+NOM = 'OPTION DU MODELE DE TASSEMENT'
+NOM1 = 'CONSOLIDATION MODEL'
+TYPE = INTEGER
+INDEX = 51 
+MNEMO = 'ITASS'
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE = 'TASSEMENT'
+RUBRIQUE1 = 'CONSOLIDATION'
+NIVEAU = 2
+AIDE = '1 : Modele multicouches empirique,
+2: Modele de Gibson (Lenormant)'
+AIDE1 ='1: Empirical multilayer model, 2: Gibson model '
+/

@@ -1,8 +1,8 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special parallel damocles bief dredgesim sisyphe tomawac telemac2d telemac3d
-version: v6p3
+liborder: special parallel damocles bief sisyphe tomawac telemac2d telemac3d
+version: v7p0
 name: HOMERE_TELEMAC3D
 
 [bief]
@@ -34,18 +34,18 @@ files: declarations_telemac.f
   cpstvc.f
   bief_nbsegel.f
   segbor.f
-  cpikle3.f
-  bief_ininds.f
-  cpikle2.f
   lit.f
   readgeo1.f
+  bief_ininds.f
   corrxy.f
   readgeo3.f
   readgeo2.f
+  cpikle3.f
+  bief_nbfel.f
+  cpikle2.f
+  ov_2.f
   mxptel31.f
   mxptel.f
-  bief_nbfel.f
-  ov_2.f
   almesh.f
   m_med.F
   bief_open_files.f
@@ -54,11 +54,12 @@ files: declarations_telemac.f
   ovd_2.f
   os.f
   bief_close_files.f
-  mult_interface_seg.f
+  streamline.f
   paraco.f
   parcom2.f
   parcom2_seg.f
   parcom.f
+  mult_interface_seg.f
   mv0403.f
   mv0404.f
   mv0304.f
@@ -174,6 +175,7 @@ files: declarations_telemac.f
   mt13ab.f
   mt13aa.f
   mt06bb.f
+  mt15pp.f
   mt04bb.f
   mt06ft.f
   mt03bb.f
@@ -193,6 +195,8 @@ files: declarations_telemac.f
   vc04tt.f
   vc01tt0.f
   vc01aa.f
+  paracoi8.f
+  parcom2i8.f
   vc13aa.f
   vc08pp.f
   vc04pp.f
@@ -217,7 +221,9 @@ files: declarations_telemac.f
   vc10oo.f
   vc01ft2.f
   vc13bb.f
+  assve1i8.f
   vc05ff.f
+  integer_to_double.f
   vc00ff.f
   vc11tt0.f
   vc13tt.f
@@ -236,13 +242,15 @@ files: declarations_telemac.f
   vc01pp.f
   vc05oo.f
   vc14aa.f
+  mini.f
+  maxi.f
+  double_to_integer.f
   vc03aa.f
   vc15aa.f
   vectos.f
   vector.f
   somme.f
   bief_sum.f
-  streamline.f
   algae_transp.f
   derive.f
   osdbif.f
@@ -307,7 +315,6 @@ files: declarations_telemac.f
   dot.f
   p_dot.f
   p_dots.f
-  parmoy.f
   trid3d.f
   gracjg.f
   equnor.f
@@ -339,9 +346,6 @@ files: declarations_telemac.f
   goup.f
   gmres.f
   solve.f
-  decv11.f
-  decv21.f
-  decvrt.f
   ovbd.f
   osbd.f
   slop10.f
@@ -351,6 +355,7 @@ files: declarations_telemac.f
   clip.f
   share_3d_fluxes.f
   flux3dlim.f
+  find_in_sel.f
   write_mesh_serafin.f
   write_mesh.f
   bief_valida.f
@@ -358,7 +363,9 @@ files: declarations_telemac.f
   write_data.f
   impvec.f
   bief_desimp.f
-  find_in_sel.f
+  jultim.f
+  dmo.f
+  tsloc.f
   na_flux3d_lim.f
   flux_ef_vf.f
   flux_ef_vf_3d.f
@@ -373,6 +380,9 @@ files: declarations_telemac.f
   charac.f
   maskbd.f
   maskto.f
+  decv11.f
+  decv21.f
+  decvrt.f
   crsl11.f
   proxim.f
   leclim.f
@@ -401,7 +411,6 @@ files: declarations_telemac.f
   eleb3d.f
   elebd31.f
   eleb3dt.f
-  paragl.f
   comp_seg.f
   corlat.f
   ptel11.f
@@ -409,6 +418,9 @@ files: declarations_telemac.f
   ptel31.f
   pttoel.f
   hloc.f
+  paracoi.f
+  parcom2i.f
+  parcom2i_seg.f
   make_eltcar.f
   stoseg51.f
   latitu.f
@@ -429,19 +441,21 @@ files: declarations_telemac.f
   positive_depths.f
   front2.f
   topogr.f
-  mini.f
   dots.f
   kspg11.f
   ksupg.f
   cflp12.f
   cflp11.f
   cflpsi.f
-  maxi.f
   vgfpsi.f
   flux_mask.f
+  flux_ef_vf_2.f
+  flux_ef_vf_3.f
   tvf.f
   hvf.f
   tracvf.f
+  tvf_2.f
+  tvf_imp.f
   cflvf.f
   cvtrvf.f
   cvtrvf_pos.f
@@ -453,7 +467,7 @@ files: declarations_telemac.f
   bief_gammp.f
   bief_erf.f
   masktf.f
-  jultim.f
+  global_to_local_point.f
   gregtim.f
 
 [damocles]
@@ -466,103 +480,23 @@ files: majus.f
   cmd.f
   precar.f
   carlu.f
+  influ.f
   loglu.f
   classe.f
-  aidelu.f
   dico.f
+  aidelu.f
   realu.f
   prev.f
-  influ.f
   damoc.f
   damocle.f
-
-[dredgesim]
-path: <root>|sources|dredgesim
-files: b_error.f90
-  b_constants.f90
-  b_carry.f90
-  b_time.f90
-  b_cmds.f90
-  b_file.f90
-  b_date.f90
-  b_datetime.f90
-  b_dim.f90
-  b_var.f90
-  b_phy.f90
-  b_att.f90
-  b_io_info.f90
-  b_grain.f90
-  l_criterion.f90
-  m_dredgesim_data.f90
-  m_dredgesim_output.f90
-  m_dredgesim_interpolations.f90
-  m_dredgesim_compute.f90
-  m_dredgesim_update.f90
-  m_dictionary_data.f90
-  m_stdat_types.f90
-  m_stringliste.f90
-  m_stdat_checks.f90
-  m_lesehilfe.f90
-  m_dic_checks.f90
-  m_felder.f90
-  m_diction_ein.f90
-  p_dictionary_ui.f90
-  m_dredgesim_steer.f90
-  m_dredgesim_errors.f90
-  p_dredgesim_ui.f90
-  b_omi_space.f90
-  b_omi_xyz.f90
-  b_omi_ind.f90
-  b_omi_ele.f90
-  b_omi_stamp.f90
-  b_omi_span.f90
-  b_omi_dim.f90
-  b_omi_unit.f90
-  b_omi_quant.f90
-  b_omi_arg.f90
-  b_omi_dope.f90
-  b_omi_exch.f90
-  m_h_grid_data.f90
-  b_point_2d.f90
-  m_h_grid_derive.f90
-  m_h_grid_omi.f90
-  m_h_grid_delft3d.f90
-  m_h_grid_gitter05.f90
-  m_h_grid_errors.f90
-  m_h_grid_selafin.f90
-  m_h_grid_convert.f90
-  m_h_grid_untrim.f90
-  m_h_grid_dimensions.f90
-  b_omi_exch_r.f90
-  p_h_grid_ui.f90
-  m_ipds_phydef.f90
-  m_ipds_phyval.f90
-  m_ipds_physet.f90
-  m_ipds_mespos.f90
-  m_ipds_region.f90
-  m_ipds_regphyset.f90
-  m_ipds_data.f90
-  m_ipds_errors.f90
-  m_ipds_readfile.f90
-  m_ipds_derive.f90
-  m_ipds_omi.f90
-  m_ipds_interpolation.f90
-  m_ipds_access.f90
-  io_ipds_ui.f90
-  ext_ds_dredge_node_index.f90
-  p_sisyphe_ui.f90
 
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   p_init.F
   p_imax.F
+  interface_parallel.f
   p_exit.F
-  p_wait_paraco.F
-  p_iwrit.F
-  p_iread.F
-  p_dsum.F
-  p_dmin.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
   p_mpi_type_commit.F
@@ -577,6 +511,15 @@ files: declarations_parallel.F
   p_mpi_type_free.F
   org_charac_type_alg.F
   p_dmax.F
+  p_wait_paraco.F
+  p_iwrit.F
+  p_iread.F
+  p_dsum.F
+  p_ireadi8.F
+  p_iwriti8.F
+  p_dmin.F
+  p_ireadi.F
+  p_iwriti.F
   p_imin.F
 
 [sisyphe]
@@ -592,7 +535,7 @@ files: declarations_sisyphe.f
   interface_sisyphe.f
   suspension_vanrijn.f
   suspension_fredsoe.f
-  dredgesim_interface.f
+  dredgesim_interface.F
   maxslope.f
   suspension_dispersion.f
   suspension_erosion_coh.f
@@ -695,7 +638,9 @@ files: declarations_sisyphe.f
 
 [special]
 path: <root>|sources|utils|special
-files: plante.f
+files: declarations_special.f
+  plante.f
+  check_allocate.f
   extens.f
 
 [telemac2d]
@@ -703,22 +648,29 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
+  oil_flot.f
+  oilspill.f
   grad_zconv.f
+  declarations_waqtel.f
+  interpmeteo.f
+  interpmeteo2.f
   meteo.f
   read_fic_frliq.f
   sta_dis_cur.f
   conv_mercator_to_degdec.f
   conv_lambert_to_degdec.f
   tpxo.f
-  bord_tidal_bc.f
-  nodalupv_schureman.f
-  nodalf_schureman.f
-  bord_tide_legos.f
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f
+  bord_tidal_bc.f
+  nodalupv_schureman.f
+  nodalf_schureman.f
+  bord_tide_misc.f
   read_fic_sources.f
   corstr.f
+  astro.f
+  marast.f
   maskob.f
   thomps.f
   cornor.f
@@ -748,13 +700,14 @@ files: declarations_telemac3d.f
   t3d_corfon.f
   utimp.f
   check.f
+  exchange_with_atmosphere.f
   q3.f
   vel_prof_z.f
   debimp_3d.f
   tra_prof_z.f
-  sl3.f
   tidal_model_t3d.f
   tr3.f
+  sl3.f
   vit3.f
   bord3d.f
   t3d_trsce.f
@@ -769,34 +722,30 @@ files: declarations_telemac3d.f
   fluver_2.f
   rhs_pressure.f
   prediv.f
-  vermoy.f
   velres.f
   nuwave_p0.f
   airwik3.f
+  vermoy.f
   wave_equation.f
   tbord.f
   dessed.f
   plane_bottom.f
   murd3d.f
-  upwindebe.f
-  upwindseg.f
-  upwind.f
+  trid1d.f
+  set_dif.f
+  sed_fall.f
   diff3d.f
   murd3d_pos.f
   cvdf3d.f
-  gestdp.f
-  actuzf.f
-  tassec.f
-  bissel.f
-  coef.f
-  tassem.f
   fonvas.f
-  calcg.f
-  wcturb.f
-  mesh_prop.f
+  mudstress3d.f
   limi3d.f
   numliq_3d.f
   soukom.f
+  calcg.f
+  wcturb.f
+  wchind.f
+  soulsbyfloc3d.f
   vitchu.f
   thomps_bc.f
   trisou.f
@@ -806,6 +755,9 @@ files: declarations_telemac3d.f
   tridw3.f
   flux3d.f
   bypass_crushed_points_ebe.f
+  upwindebe.f
+  upwindseg.f
+  upwind.f
   bypass_crushed_points_seg.f
   diag_murd.f
   wstar.f
@@ -830,7 +782,6 @@ files: declarations_telemac3d.f
   sources_sinks.f
   erodc.f
   erodnc.f
-  erode.f
   flused.f
   clsedi.f
   mittit.f
@@ -848,10 +799,10 @@ files: declarations_telemac3d.f
   visclm.f
   extmsk.f
   lichek.f
+  mesh_prop.f
   drsurr.f
   ifab3dt.f
   source_trac.f
-  oil_spill_3d.f
   condim.f
   sed3d.f
   mass3d.f
@@ -881,15 +832,17 @@ files: declarations_tomawac.f
   anaven.f
   tautot.f
   ustar1.f
+  qdscur.f
   ustar2.f
   wnscou.f
   qbrek4.f
   qbbj78.f
   qbrek1.f
-  gammln.f
+  qveg.f
   foncro.f
   bornes.f
   qgauss.f
+  gammln.f
   qbrek3.f
   qbrek2.f
   qwind3.f
@@ -913,7 +866,9 @@ files: declarations_tomawac.f
   frepic.f
   qwindl.f
   semimp.f
-  propa.f
+  tom_corfon.f
+  radiat.f
+  iniphy.f
   impr.f
   filt_sa.f
   rpi_intr.f
@@ -921,14 +876,11 @@ files: declarations_tomawac.f
   conwac.f
   predif.f
   initab.f
-  vitfon.f
-  radiat.f
-  spread.f
-  wpower.f
-  dump2d.f
-  tom_corfon.f
-  iniphy.f
-  ecrspe.f
+  limite.f
+  gauleg.f
+  couple.f
+  f1f1f1.f
+  prenl3.f
   spetma.f
   spejon.f
   delfra.f
@@ -937,6 +889,9 @@ files: declarations_tomawac.f
   fsprd2.f
   speini.f
   limwac.f
+  vitfon.f
+  propa.f
+  ecrspe.f
   invert.f
   rpi_invr.f
   frmset.f
@@ -944,10 +899,9 @@ files: declarations_tomawac.f
   intang.f
   angles.f
   prenl1.f
-  gauleg.f
-  couple.f
-  f1f1f1.f
-  prenl3.f
+  spread.f
+  wpower.f
+  dump2d.f
   prenl2.f
   ecrete.f
   conw4d.f

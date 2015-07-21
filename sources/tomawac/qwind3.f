@@ -18,6 +18,7 @@
 !reference  YAN (1987) : AN IMPROVED WIND INPUT SOURCE TERM FOR 
 !+                THIRD GENERATION OCEAN WAVE MODELLING, REP NO 87-8, 
 !+                ROYAL DUTCH METEOR. INST., 20 PP.
+!
 !reference  WESTHUYSEN ET AL. (2007) : NONLINEAR SATURATION-BASED 
 !+                WHITECAPPING DISSIPATION IN SWAN FOR DEEP AND SHALLOW 
 !+                WATER, COASTAL ENG., VOL 54, 151-170.  
@@ -25,6 +26,7 @@
 !history  E. GAGNAIRE-RENOU (EDF/LNHE)
 !+        09/2010
 !+        V6P0
+!+
 !
 !history  G.MATTAROLO (EDF - LNHE)
 !+        27/06/2011
@@ -110,17 +112,17 @@
             CPHAS = CONST / XK(IP,IFF)
             INTERO=USOLD(IP)/CPHAS
             BETAO(IP)=(COEFWD*INTERO**2*DIRO(IP)+COEFWE*INTERO*DIRO(IP)
-     *      +COEFWF*DIRO(IP)+COEFWH)*CONST
+     &      +COEFWF*DIRO(IP)+COEFWH)*CONST
             INTERN=USNEW(IP)/CPHAS
             BETAN(IP)=(COEFWD*INTERN**2*DIRN(IP)+COEFWE*INTERN*DIRN(IP)
-     *      +COEFWF*DIRN(IP)+COEFWH)*CONST
+     &      +COEFWF*DIRN(IP)+COEFWH)*CONST
           ENDDO
 !
 !.........TAKES INTO ACCOUNT THE SOURCE TERM
 !         """"""""""""""""""""""""""""""""
           DO IP = 1,NPOIN2
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
-     *           + (DIMPLI*BETAO(IP)+CIMPLI*BETAN(IP)) * F(IP,JP,IFF)
+     &           + (DIMPLI*BETAO(IP)+CIMPLI*BETAN(IP)) * F(IP,JP,IFF)
             TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + BETAN(IP)
           ENDDO
 !

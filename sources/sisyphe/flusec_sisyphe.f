@@ -3,10 +3,10 @@
 !                    *************************
 !
      &(U,V,H,QSXC,QSYC,CHARR,QSXS,QSYS,SUSP,
-     & IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,KNOGL)
+     & IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS)
 !
 !***********************************************************************
-! SISYPHE   V6P1                                   21/07/2011
+! SISYPHE   V7P0                                   21/07/2011
 !***********************************************************************
 !
 !brief    COMPUTES FLUXES THROUGH CONTROL SECTIONS
@@ -31,6 +31,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        02/01/2014
+!+        V7P0
+!+   KNOGL removed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHARR          |-->| LOGICAL, BEDLOAD
 !| CTRLSC         |-->| CONTROL SECTION
@@ -38,7 +43,6 @@
 !| H              |-->| WATER DEPTH 
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| INFO           |-->| IF YES, PRINT
-!| KNOGL          |-->| FROM GLOBAL TO LOCAL NUMBERING IN PARALLEL
 !| NCP            |-->| TWO TIMES THE NUMBER OF CONTROL SECTIONS
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
@@ -53,7 +57,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY: CHAIN
+      USE DECLARATIONS_SISYPHE, ONLY: CHAIN,MESH
       USE INTERFACE_SISYPHE, EX_FLUSEC_SISYPHE => FLUSEC_SISYPHE
 !
       IMPLICIT NONE
@@ -64,7 +68,7 @@
 !
       INTEGER, INTENT(IN)          :: NELMAX,NELEM,NCP
       INTEGER, INTENT(IN)          :: IKLE(NELMAX,*)
-      INTEGER, INTENT(IN)          :: CTRLSC(NCP),KNOGL(*)
+      INTEGER, INTENT(IN)          :: CTRLSC(NCP)
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),TPS,DT
       LOGICAL, INTENT(IN)          :: INFO,SUSP,CHARR
       TYPE(BIEF_OBJ), INTENT(IN)   :: U,V,H,QSXC,QSYC,QSXS,QSYS
@@ -94,10 +98,7 @@
       SAVE FLXC,VOLNEGC,VOLPOSC,OLD_METHOD
 !
 !-----------------------------------------------------------------------
-! CV 
-!      WRITE(LU,*) '-> ENTERING FLUSEC_SISYPHE'
-!      WRITE(LU,*) 'NCP: ',NCP
-!      WRITE(LU,*) 'CTRLSC: ',CTRLSC(:)
+!
       SUR6 = 1.D0/6.D0
       NSEC = NCP/2
 !
@@ -141,7 +142,7 @@
         VOLPOSC(ISEC)=0.D0
       ENDDO
 !
-      DO 60 ISEC =1,NSEC
+      DO ISEC =1,NSEC
 !
 !!JAJ #### IN THE SERIAL CASE, OR "CLASSICAL" IN PARALLEL,
 !     FOLLOW THE ALGORITHM OF FINDING SEGMENT CHAINS
@@ -153,15 +154,15 @@
         DEP = CTRLSC(1+2*(ISEC-1))
         ARR = CTRLSC(2+2*(ISEC-1))
         IF(NCSIZE.GT.1) THEN
-          DEP=KNOGL(DEP)
-          ARR=KNOGL(ARR)
+          DEP=GLOBAL_TO_LOCAL_POINT(DEP,MESH)
+          ARR=GLOBAL_TO_LOCAL_POINT(ARR,MESH)
           IF(DEP.EQ.0.AND.ARR.EQ.0) THEN
             NSEG(ISEC)=0
-            GO TO 60
+            EXIT
           ENDIF
           IF((DEP.EQ.0.AND.ARR.NE.0).OR.(DEP.NE.0.AND.ARR.EQ.0)) THEN
             NSEG(ISEC)=-1
-            GO TO 60
+            EXIT
           ENDIF
         ENDIF
         PT = DEP
@@ -169,7 +170,7 @@
         DIST=(X(DEP)-X(ARR))**2+(Y(DEP)-Y(ARR))**2
 10      CONTINUE
 !
-        DO 20 IELEM =1,NELEM
+        DO IELEM =1,NELEM
 !
           I1 = IKLE(IELEM,1)
           I2 = IKLE(IELEM,2)
@@ -208,7 +209,7 @@
             ENDIF
           ENDIF
 !
-20      CONTINUE
+        ENDDO !IELEM
 !
         IF(IGBEST.EQ.PT) THEN
           IF(LNG.EQ.1) WRITE(LU,32)
@@ -229,6 +230,7 @@
               WRITE(LU,*) 'FLUSEC: TOO MANY SEGMENTS IN A   '
               WRITE(LU,*) '        SECTION. INCREASE  NSEMAX'
             ENDIF
+            CALL PLANTE(1)
             STOP
           ENDIF
           LISTE(ISEC,ISEG,1) = IKLE(ELBEST,ILPREC)
@@ -257,7 +259,7 @@
           END DO
         ENDIF
 !
-60    CONTINUE
+      ENDDO
 !
 !     IF(.NOT.DEJA) THEN
       ENDIF

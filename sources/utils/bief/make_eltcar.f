@@ -2,17 +2,20 @@
                      SUBROUTINE MAKE_ELTCAR
 !                    **********************
 !
-     &(ELTCAR,IKLE,NPOIN2,NELEM2,NELMAX,KNOLG,SCORE,ISCORE,MESH,NPLAN,
-     & IELM)
+     &(ELTCAR,IFAC,
+     & IKLE,NPOIN2,NELEM2,NELMAX,KNOLG,ISCORE,MESH,NPLAN,IELM)
 !
 !***********************************************************************
-! BIEF   V6P3                                   21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    For every point in the mesh, gives an element that contains
 !+        this point. This element must be the same in scalar and in
 !+        parallel mode, ELTCAR(I)=0 means that the element is in another 
 !+        sub-domain.
+!+        A byproduct is array IFAC, for every point it is 1, except
+!+        on boundaries between sub-domains, where it is 0 for all
+!+        sub-domain but 1.
 !
 !note     In every triangle a point is followed by another one:
 !+        2 follows 1, 3 follows 2, 1 follows 3
@@ -43,6 +46,17 @@
 !+        V6P3
 !+        Correction of IELEM3D in tetrahedra part (1st use 1st bug...)
 !
+!history  J-M HERVOUET (LNHE, EDF R&D)
+!+        20/11/2013
+!+        V7P0
+!+        Call of PARCOM2I and PARCOM2I_SEG added for ISCORE, instead of
+!+        copying to a double precision SCORE (the latter suppressed).
+!
+!history  J-M HERVOUET (LNHE, EDF LAB)
+!+        10/06/2015
+!+        V7P1
+!+        Array IFAC built, based on ELTCAR. This is for dot product.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELTCAR         |<--| ELEMENT CHOSEN FOR EVERY POINT
 !| IELM           |-->| TYPE OF ELEMENT (11: TRIANGLE, 41: PRISM...)
@@ -54,7 +68,6 @@
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPLAN          |-->| NUMBER OF PLANES (CASE OF A 3D MESH, OR 1 IN 2D)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| SCORE          |<->| DOUBLE PRECISION WORK ARRAY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !    
       USE BIEF_DEF
@@ -66,9 +79,8 @@
 !
       INTEGER, INTENT(IN)             :: NPOIN2,NELEM2,NELMAX,NPLAN,IELM
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(NPOIN2)
-      INTEGER, INTENT(INOUT)          :: ELTCAR(*)
+      INTEGER, INTENT(INOUT)          :: ELTCAR(*),IFAC(*)
       INTEGER, INTENT(INOUT)          :: ISCORE(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: SCORE(*)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH      
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -83,7 +95,6 @@
         WRITE(LU,*) 'MAKE_ELTCAR NOT PROGRAMMED FOR IELM=',IELM
         CALL PLANTE(1)
         STOP
-        RETURN
       ENDIF
 !
       DO I=1,NP
@@ -212,22 +223,14 @@
 !
         ENDIF
 !        
-!       DOUBLE PRECISION FOR CALLING PARCOM2
-        DO I=1,NP
-          SCORE(I)=ISCORE(I)
-        ENDDO
 !       LARGEST VALUE BETWEEN NEIGHBOURING SUB-DOMAINS TAKEN
-        CALL PARCOM2(SCORE,SCORE,SCORE,NPOIN2,1,1,1,MESH)
+        CALL PARCOM2I(ISCORE,ISCORE,ISCORE,NPOIN2,1,1,1,MESH)
         IF(IELM.EQ.13) THEN
-          CALL PARCOM2_SEG(SCORE(NPOIN2+1:NP),
-     &                     SCORE(NPOIN2+1:NP),
-     &                     SCORE(NPOIN2+1:NP),
-     &                     MESH%NSEG,1,1,1,MESH,1,11)
+          CALL PARCOM2I_SEG(ISCORE(NPOIN2+1:NP),
+     &                      ISCORE(NPOIN2+1:NP),
+     &                      ISCORE(NPOIN2+1:NP),
+     &                      MESH%NSEG,1,1,1,MESH,1,11)
         ENDIF
-!       BACK TO INTEGERS
-        DO I=1,NP
-          ISCORE(I)=NINT(SCORE(I))
-        ENDDO
 !
         IF(IELM.EQ.11.OR.IELM.EQ.12.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
 !
@@ -297,6 +300,20 @@
 !
 !-----------------------------------------------------------------------
 !
+!     NOW DEDUCING IFAC
+!
+      IF(NCSIZE.GT.1) THEN
+        DO I=1,NP
+          IF(ELTCAR(I).NE.0) THEN
+            IFAC(I)=1
+          ELSE
+            IFAC(I)=0
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     COMPLETING FOR QUASI-BUBBLE
 !
       IF(IELM.EQ.12) THEN
@@ -304,6 +321,11 @@
           ELTCAR(NPOIN2+IELEM)=IELEM
         ENDDO
       ENDIF     
+      IF(NCSIZE.GT.1.AND.IELM.EQ.12) THEN
+        DO IELEM=1,NELEM2
+          IFAC(NPOIN2+IELEM)=1
+        ENDDO
+      ENDIF
 !
 !     COMPLETING FOR 3D PRISMS
 !
@@ -349,9 +371,22 @@
             ENDDO
           ENDDO
         ENDIF
+!
+!       COMPLETING IFAC FOR PRISMS OR PRISMS CUT INTO TETRAHEDRA 
+!
+        IF(NCSIZE.GT.1) THEN
+          DO IPLAN=2,NPLAN
+            DO I=1,NPOIN2
+!             ACCORDING TO POINT AND ELEMENT NUMBERING IN PRISMS
+              IFAC(I+(IPLAN-1)*NPOIN2)=IFAC(I)
+            ENDDO
+          ENDDO
+        ENDIF
+!
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

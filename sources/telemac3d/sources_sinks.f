@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P0                                   
 !***********************************************************************
 !
 !brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
@@ -31,6 +31,12 @@
 !+        08/08/2012
 !+        V6P2
 !+   Correction of SMH with rain in parallel.
+!
+!history  J-M HERVOUET (LNHE)
+!+        16/09/2014
+!+        V7P0
+!+   Correction of SMH in parallel with sources : it must be
+!+   assembled.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,13 +83,18 @@
      &                MESH3D,MSK,MASKEL)
         ENDDO
 !       SUMS ON THE VERTICAL TO GET THE 2D SOURCES
+        CALL CPSTVC(SMH,T2_01)
+        CALL OS('X=0     ',X=T2_01)
         DO IS=1,NSCE
           DO IP=1,NPLAN
             DO I=1,NPOIN2
-              SMH%R(I)=SMH%R(I)+SOURCES%ADR(IS)%P%R(I+NPOIN2*(IP-1))
+              T2_01%R(I)=T2_01%R(I)+SOURCES%ADR(IS)%P%R(I+NPOIN2*(IP-1))
             ENDDO
           ENDDO
         ENDDO
+!       SMH IS ASSEMBLED IN //
+        IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
+        CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
 !
       ENDIF
 !
@@ -129,3 +140,4 @@
 !
       RETURN
       END
+

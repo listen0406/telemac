@@ -32,10 +32,11 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
-! history R. ATA(LNHE)
-!         06/01/2012 
-!         V6P0
-!     ADAPTATION FOR FV
+!
+!history R. ATA (LNHE)
+!+        06/01/2012 
+!+        V6P0
+!+    ADAPTATION FOR FV
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
@@ -184,10 +185,10 @@
 !=======================================================================
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-         CONTRIB = DT*( (1-GAMMA)*FLUX1_OLD + GAMMA*FLUX1)
-         MASENT = MASENT - CONTRIB
+        CONTRIB = DT*( (1-GAMMA)*FLUX1_OLD + GAMMA*FLUX1)
+        MASENT = MASENT - CONTRIB
       ELSE 
-         MASENT = MASENT - FLUX1*DT
+        MASENT = MASENT - FLUX1*DT
       ENDIF
 !
 !=======================================================================
@@ -195,10 +196,10 @@
 !   COMPUTES ERROR FOR THIS TIME STEP
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-         ERREUR = MASSE1 + MASSES - MASSE2 - CONTRIB
-         FLUX1_OLD = FLUX1
+        ERREUR = MASSE1 + MASSES - MASSE2 - CONTRIB
+        FLUX1_OLD = FLUX1
       ELSE
-         ERREUR = MASSE1 + MASSES - MASSE2 - DT*FLUX1
+        ERREUR = MASSE1 + MASSES - MASSE2 - DT*FLUX1
       ENDIF
 !
 !=======================================================================

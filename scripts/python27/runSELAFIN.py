@@ -80,6 +80,8 @@ from parsers.parserLQD import LQD
 from utils.files import moveFile
 from utils.progressbar import ProgressBar
 from samplers.meshes import subdivideMesh
+from converters import convertUTM as utm
+
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
 #
@@ -144,6 +146,10 @@ class scanSELAFIN(PARAFINS,chopSELAFIN): # /!\ does not support PARAFINS yet -- 
          chopSELAFIN.updateTIMES(self,tfrom,tstep,tstop)
 
    def printHeader(self):
+      if self.slf.file['endian'] == ">": print 'This file appears to be coded in "big endian"'
+      else: print 'This SELAFIN file appears to be coded in "little endian"'
+      if self.slf.file['float'] == ('f',4): print 5*' '+'and the floats are assumed to be SINGLE PRECISION\n'
+      else: print 5*' '+'and the floats are assumed to be DOUBLE PRECISION\n'
       print "TITLE        :    <" + self.slf.TITLE + ">"
       if self.slf.IPARAM[9] == 1:    # /!\ needs proper formatting
          print "DATE / TIME  : ", \
@@ -229,17 +235,7 @@ class alterSELAFIN(PARAFINS,chopSELAFIN):
       self.slf.tags['times'] = mT * self.slf.tags['times'] + pT
 
    def alterVALUES(self,vars=None,mZ=1,pZ=0):
-      if vars != None:
-         self.alterZm = mZ; self.alterZp = pZ; self.alterZnames = vars.split(':')
-
-   def getVALUES(self,t):
-      VARSOR = self.getPALUES(t)
-      for v in self.alterZnames:
-         for iv in range(len(self.slf.VARNAMES)):
-            if v.lower() in self.slf.VARNAMES[iv].lower(): VARSOR[iv] = self.alterZm * VARSOR[iv] + self.alterZp
-         for iv in range(len(self.slf.CLDNAMES)):
-            if v.lower() in self.slf.CLDNAMES[iv].lower(): VARSOR[iv+slf.slf.NBV1] = self.alterZm * VARSOR[iv+slf.slf.NBV1] + self.alterZp
-      return VARSOR
+      self.slf.alterVALUES(vars,mZ,pZ)
 
 class calcsSELAFIN(PARAFINS,alterSELAFIN):
 
@@ -267,7 +263,8 @@ class calcsSELAFIN(PARAFINS,alterSELAFIN):
       self.calcs.append( [ calc, args ] )
 
    def putContent(self,fileName):
-      self.slf.fole = open(fileName,'wb')
+      self.slf.fole.update({ 'hook': open(fileName,'wb') })
+      self.slf.file['name'] = fileName
       pbar = ProgressBar(maxval=len(self.slf.tags['times'])).start()
       self.slf.appendHeaderSLF()
       # ~~> Time stepping
@@ -278,7 +275,7 @@ class calcsSELAFIN(PARAFINS,alterSELAFIN):
          for fct,args in self.calcs: self.slf.appendCoreVarsSLF(fct(vars,args))
          pbar.update(t)
       pbar.finish()
-      self.slf.fole.close()
+      self.slf.fole['hook'].close()
 
 class crunchSELAFIN(PARAFINS,alterSELAFIN):
 
@@ -384,7 +381,8 @@ class crunchSELAFIN(PARAFINS,alterSELAFIN):
          pbar.update(t)
       pbar.finish()
       # ~~> Header
-      self.slf.fole = open(fileName,'wb')
+      self.slf.fole.update({ 'hook': open(fileName,'wb') })
+      self.slf.fole['name'] = fileName
       self.slf.NBV1 = 0; self.slf.NBV2 = 0; self.slf.VARNAMES = []; self.slf.VARUNITS = []
       for calc in self.calcs:
          for cname,cunit in calc['vars']:
@@ -397,7 +395,7 @@ class crunchSELAFIN(PARAFINS,alterSELAFIN):
       for calc,icalc in zip(self.calcs,range(len(self.calcs))):
          fct = calc['stop']
          self.slf.appendCoreVarsSLF(fct(t0,t,vari[icalc]))
-      self.slf.fole.close()
+      self.slf.fole['hook'].close()
 
 class subSELAFIN(SELAFIN): # TODO with 3D
 
@@ -441,7 +439,8 @@ class subSELAFIN(SELAFIN): # TODO with 3D
       else:
          self.IKLE3 = self.IKLE2
       # ~~> Filing
-      self.fole = open(fileName,'wb')
+      self.fole.update({ 'hook': open(fileName,'wb') })
+      self.fole['name'] = fileName
       self.appendHeaderSLF()
       pbar = ProgressBar(maxval=len(self.tags['times'])).start()
       # ~~> Time stepping
@@ -460,7 +459,7 @@ class subSELAFIN(SELAFIN): # TODO with 3D
          self.appendCoreVarsSLF(varx)
          pbar.update(t)
       pbar.finish()
-      self.fole.close()
+      self.fole['hook'].close()
 
 class scanSPECTRAL(scanSELAFIN):
 
@@ -520,7 +519,7 @@ __date__ ="$09-Jan-2012 08:51:29$"
       alter [--title] [--date] [--time] ...
 """
 
-if __name__ == "__main__":
+def main(action=None):
    debug = False
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -542,12 +541,16 @@ if __name__ == "__main__":
    parser.add_option("--reset",action="store_true",dest="areset",default=False,help="reset AT to zero second" )
    parser.add_option("--date",type="string",dest="adate",default=None,help="set the start date of the SLF (dd-mm-yyyy)" )
    parser.add_option("--time",type="string",dest="atime",default=None,help="set the start time of the SLF (hh:mm:ss)" )
+   parser.add_option("--endian",action="store_true",dest="eswitch",default=False,help="switch between endian encoddings" )
+   parser.add_option("--float",action="store_true",dest="fswitch",default=False,help="switch between DOUBLE and SINGLE precision float" )
    parser.add_option("--switch",action="store_true",dest="aswitch",default=False,help="switch between VARIABLES and CLANDESTINES" )
    parser.add_option("--name",type="string",dest="aname",default=None,help="change the name of a VARIABLE: 'OLD VAR=NEW VAR'" )
    parser.add_option("--T+?",type="string",dest="atp",default="0",help="adds to the ATs" )
    parser.add_option("--T*?",type="string",dest="atm",default="1",help="scales the ATs" )
    parser.add_option("--sph2ll",type="string",dest="sph2ll",default=None,help="convert from spherical to longitude-latitude" )
    parser.add_option("--ll2sph",type="string",dest="ll2sph",default=None,help="convert from longitude-latitude to spherical" )
+   parser.add_option("--ll2utm",type="string",dest="ll2utm",default=None,help="convert from longitude-latitude to UTM" )
+   parser.add_option("--utm2ll",type="string",dest="utm2ll",default=None,help="convert from UTM to longitude-latitude" )
    parser.add_option("--X+?",type="string",dest="axp",default="0",help="adds to the MESHX" )
    parser.add_option("--X*?",type="string",dest="axm",default="1",help="scales the MESHX" )
    parser.add_option("--Y+?",type="string",dest="ayp",default="0",help="adds to the MESHY" )
@@ -560,10 +563,13 @@ if __name__ == "__main__":
    parser.add_option("--parallel",action="store_true",dest="parallel",default=False,help="if option there, will assume input files have not been recollected, in which case you also need one example of the global file" )
 
    options, args = parser.parse_args()
+   # Adding the action first if called from alter/scan/chop.py
+   if not action is None:
+       args.insert(0,action)
    if len(args) < 1:
       print '\nThe name of one SELAFIN file at least is required\n'
       parser.print_help()
-      sys.exit()
+      sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -579,7 +585,7 @@ if __name__ == "__main__":
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
             print '\nCould not find the file named: ',slfFile
-            sys.exit()
+            sys.exit(1)
          print '\n\nScanning ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
          vars = options.xvars
@@ -599,7 +605,7 @@ if __name__ == "__main__":
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
             print '\nCould not find the file named: ',slfFile
-            sys.exit()
+            sys.exit(1)
          print '\n\nScanning ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
          vars = options.xvars
@@ -619,14 +625,14 @@ if __name__ == "__main__":
             if len(args) != 3:
                print '\nThe code "chop" (without --replace) here requires 2 file names\n'
                parser.print_help()
-               sys.exit()
+               sys.exit(1)
             slfFiles = [ args[1] ]
             outFile = args[2]
          else:
             if len(args) != 4:
                print '\nThe code "chop" (without --replace) here requires 2 file names and 1 file root name for the partition\n'
                parser.print_help()
-               sys.exit()
+               sys.exit(1)
             slfFiles = [ args[1] ]
             rootFile = args[2]
             outFile = args[3]
@@ -639,12 +645,14 @@ if __name__ == "__main__":
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
             print '\nCould not find the file named: ',slfFile
-            sys.exit()
+            sys.exit(1)
          print '\n\nChoping ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
          vars = options.xvars
          if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
          slf = chopSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars, root=rootFile )
+         if options.eswitch: slf.alterEndian()
+         if options.fswitch: slf.alterFloat()
 
          slf.putContent( outFile )
 
@@ -660,14 +668,14 @@ if __name__ == "__main__":
             if len(args) != 3:
                print '\nThe code "alter" (without --replace) requires 2 file names\n'
                parser.print_help()
-               sys.exit()
+               sys.exit(1)
             slfFiles = [ args[1] ]
             outFile = args[2]
          else:
             if len(args) != 4:
                print '\nThe code "alter" (without --replace) here requires 2 file names and 1 file root name for the partition\n'
                parser.print_help()
-               sys.exit()
+               sys.exit(1)
             slfFiles = [ args[1] ]
             rootFile = args[2]
             outFile = args[3]
@@ -680,7 +688,7 @@ if __name__ == "__main__":
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
             print '\nCould not find the file named: ',slfFile
-            sys.exit()
+            sys.exit(1)
          print '\n\nAltering ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
          vars = options.xvars
@@ -691,6 +699,8 @@ if __name__ == "__main__":
          if options.adate != None: slf.alterDATETIME(date=options.adate.split('-'))
          if options.atime != None: slf.alterDATETIME(time=options.atime.split(':'))
          if options.aswitch: slf.switchVARS()
+         if options.eswitch: slf.alterEndian()
+         if options.fswitch: slf.alterFloat()
          if options.aname != None: slf.alterVARS( options.aname )
          slf.alterTIMES( mT=float(options.atm),pT=float(options.atp) )
          slf.alterMESH( mX=float(options.axm),pX=float(options.axp),mY=float(options.aym),pY=float(options.ayp) )
@@ -709,6 +719,12 @@ if __name__ == "__main__":
             slf.slf.MESHX = radius * ( np.deg2rad(slf.slf.MESHX) - long0 )
             slf.slf.MESHY = radius * ( np.log( np.tan( np.deg2rad(slf.slf.MESHY)/2. + np.pi/4. ) ) \
                                      - np.log( np.tan( lat0/2. + np.pi/4. ) ) )
+         if options.ll2utm != None:
+            zone = int(options.ll2utm)
+            slf.slf.MESHX,slf.slf.MESHY,zone = utm.fromLatLong(slf.slf.MESHX,slf.slf.MESHY)
+         if options.utm2ll != None:
+            zone = int(options.utm2ll)
+            slf.slf.MESHX,slf.slf.MESHY = utm.toLatLong(slf.slf.MESHX,slf.slf.MESHY,zone)
 
          slf.putContent( outFile )
          
@@ -723,7 +739,7 @@ if __name__ == "__main__":
          if len(args) < 4:
             print '\nThe code "merge" requires at leat 2 file names, aside from the options\n'
             parser.print_help()
-            sys.exit()
+            sys.exit(1)
          slfFiles = args[1:len(args)-1]
          outFile = args[len(args)-1]
       
@@ -734,7 +750,7 @@ if __name__ == "__main__":
             slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
             if not path.exists(slfFile):
                print '\nCould not find the file named: ',slfFile
-               sys.exit()
+               sys.exit(1)
             slfs.add( slfFile )
 
          slfs.putContent(outFile)
@@ -743,7 +759,7 @@ if __name__ == "__main__":
          if len(args) != 4:
             print '\nThe code "merge" here requires 2 file names and 1 file root name for the partition\n'
             parser.print_help()
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          rootFile = args[2]
          outFile = args[3]
@@ -753,7 +769,7 @@ if __name__ == "__main__":
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
             print '\nCould not find the file named: ',slfFile
-            sys.exit()
+            sys.exit(1)
 
          vars = options.xvars
          if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
@@ -763,6 +779,8 @@ if __name__ == "__main__":
          if options.adate != None: slf.alterDATETIME(date=options.adate.split('-'))
          if options.atime != None: slf.alterDATETIME(time=options.atime.split(':'))
          if options.aswitch: slf.switchVARS()
+         if options.eswitch: slf.alterEndian()
+         if options.fswitch: slf.alterFloat()
          if options.aname != None: slf.alterVARS( options.aname )
          slf.alterTIMES( mT=float(options.atm),pT=float(options.atp) )
          slf.alterMESH( mX=float(options.axm),pX=float(options.axp),mY=float(options.aym),pY=float(options.ayp) )
@@ -777,7 +795,7 @@ if __name__ == "__main__":
       if len(args) < 3:
          print '\nThe code "diff" uses a minimum of 3 argumensts, aside from the options\n'
          parser.print_help()
-         sys.exit()
+         sys.exit(1)
       slfFiles = args[1:len(args)-1]
       outFile = args[len(args)-1]
 
@@ -788,7 +806,7 @@ if __name__ == "__main__":
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
             print '\nCould not find the file named: ',slfFile
-            sys.exit()
+            sys.exit(1)
          slfs.add( slfFile )
 
       slfs.putContent(outFile)
@@ -801,7 +819,7 @@ if __name__ == "__main__":
          if len(args) < 4:
             print '\nThe code "sample" requires at least 2 file names and one series of node numbers\n'
             parser.print_help()
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          outFile = args[2]
          nodList = []
@@ -810,7 +828,7 @@ if __name__ == "__main__":
          if len(args) != 5:
             print '\nThe code "merge" here requires 2 file names, 1 file root name for the partition and 1 series of node numbers\n'
             parser.print_help()
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          rootFile = args[2]
          outFile = args[3]
@@ -820,7 +838,7 @@ if __name__ == "__main__":
       slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
       if not path.exists(slfFile):
          print '\nCould not find the file named: ',slfFile
-         sys.exit()
+         sys.exit(1)
       print '\n\nSample ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
       vars = options.xvars
@@ -838,14 +856,14 @@ if __name__ == "__main__":
          if len(args) < 3:
             print '\nThe code "calcs" requires 2 file names\n'
             parser.print_help()
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          outFile = args[2]
       else:
          if len(args) != 4:
             print '\nThe code "calcs" requires 2 file names and 1 root file name for parallel inputs\n'
             parser.print_help()
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          rootFile = args[2]
          outFile = args[3]
@@ -853,7 +871,7 @@ if __name__ == "__main__":
       slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
       if not path.exists(slfFile):
          print '\nCould not find the file named: ',slfFile
-         sys.exit()
+         sys.exit(1)
       print '\n\nCalculations for ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
       vars = options.xvars; calcList = []
@@ -889,6 +907,8 @@ if __name__ == "__main__":
       slf.alterTIMES( mT=float(options.atm),pT=float(options.atp) )
       slf.alterMESH( mX=float(options.axm),pX=float(options.axp),mY=float(options.aym),pY=float(options.ayp) )
       if options.azname != None: slf.alterVALUES( options.azname, mZ=float(options.azm),pZ=float(options.azp) )
+      if options.eswitch: slf.alterEndian()
+      if options.fswitch: slf.alterFloat()
 
       slf.putContent(outFile)
 
@@ -899,20 +919,20 @@ if __name__ == "__main__":
       if not options.freplace:
          if len(args) != 3:
             print '\nThe code "subdivide" (without --replace) here requires 2 file names\n'
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          outFile = args[2]
       else:
          if len(args) != 2:
             print '\nThe code "subdivide" (with --replace) here requires 1 file name at a time\n'
-            sys.exit()
+            sys.exit(1)
          slfFile = args[1]
          outFile = "subdivide-tmp.slf"
 
       slfFile = path.realpath(slfFile)
       if not path.exists(slfFile):
          print '\nCould not find the file named: ',slfFile
-         sys.exit()
+         sys.exit(1)
       print '\n\nSubdividing ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
       slf = subSELAFIN( slfFile )
@@ -924,10 +944,13 @@ if __name__ == "__main__":
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
       print '\nDo not know what to do with this code name: ',codeName
-      sys.exit()
+      sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nMy work is done\n\n'
 
-   sys.exit()
+   sys.exit(0)
+
+if __name__ == "__main__":
+   main()

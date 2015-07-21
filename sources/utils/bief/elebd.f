@@ -3,10 +3,11 @@
 !                    ****************
 !
      &(NELBOR,NULONE,KP1BOR,IFABOR,NBOR,IKLE,SIZIKL,IKLBOR,NELEM,NELMAX,
-     & NPOIN,NPTFR,IELM,LIHBOR,KLOG,IFANUM,OPTASS,ISEG,T1,T2,T3)
+     & NPOIN,NPTFR,IELM,LIHBOR,KLOG,IFANUM,OPTASS,ISEG,T1,T2,T3,NELEBX,
+     & NELEB)
 !
 !***********************************************************************
-! BIEF   V6P3                                   21/08/2010
+! BIEF   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    BUILDING DATA STRUCTURES TO NAVIGATE IN A 2D MESH.
@@ -41,6 +42,17 @@
 !+        18/03/2013
 !+        V6P3
 !+   Error messages more accurate.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        13/03/2014
+!+        V7P0
+!+   Now written to enable different numbering of boundary points and
+!+   boundary segments.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        16/06/2014
+!+        V7P0
+!+   New possible errors in the mesh now stopped.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM           |-->| TYPE D'ELEMENT.
@@ -77,18 +89,19 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    :: KLOG,NELMAX,NELEM,SIZIKL
+      INTEGER, INTENT(IN)    :: KLOG,NELMAX,NELEM,SIZIKL,NELEBX
+      INTEGER, INTENT(INOUT) :: NELEB
       INTEGER, INTENT(IN)    :: NPOIN,NPTFR,IELM,OPTASS
-      INTEGER, INTENT(OUT)   :: NELBOR(NPTFR),NULONE(NPTFR,2)
-      INTEGER, INTENT(OUT)   :: KP1BOR(NPTFR,2)
+      INTEGER, INTENT(INOUT) :: NELBOR(NELEBX),NULONE(NELEBX,2)
+      INTEGER, INTENT(INOUT) :: KP1BOR(NPTFR,2)
       INTEGER, INTENT(INOUT) :: NBOR(*)
       INTEGER, INTENT(INOUT) :: IFABOR(NELMAX,*)
       INTEGER, INTENT(IN)    :: IKLE(SIZIKL,*)
       INTEGER, INTENT(IN)    :: LIHBOR(NPTFR)
-      INTEGER, INTENT(OUT)   :: IKLBOR(NPTFR,2)
+      INTEGER, INTENT(INOUT) :: IKLBOR(NELEBX,2)
       INTEGER, INTENT(INOUT) :: IFANUM(NELMAX,*)
       INTEGER, INTENT(IN)    :: ISEG(NPTFR)
-      INTEGER, INTENT(OUT)   :: T1(NPOIN),T2(NPOIN),T3(NPOIN)
+      INTEGER, INTENT(INOUT) :: T1(NPOIN),T2(NPOIN),T3(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -132,36 +145,58 @@
 !
 !  LOOP ON ALL THE FACES OF ALL THE ELEMENTS:
 !
-      DO 20 IFACE = 1 , NFACE
-      DO 10 IELEM = 1 , NELEM
+      DO IFACE = 1 , NFACE
+        DO IELEM = 1 , NELEM
+          IF(IFABOR(IELEM,IFACE).EQ.-1) THEN
+!           THIS IS A TRUE BOUNDARY FACE
+!           INTERNAL FACES ARE MARKED WITH -2 IN PARALLELE MODE
+!           GLOBAL NUMBERS OF THE FACE POINTS :
+            I1 = IKLE( IELEM , SOMFAC(1,IFACE,KEL) )
+            I2 = IKLE( IELEM , SOMFAC(2,IFACE,KEL) )
+!           STORES IN T1 AND T2 (ADDRESS I1) : I2 AND IELEM
+            T1(I1) = I2
+            T2(I1) = IELEM
+!           A LIQUID FACE IS RECOGNIZED BY THE BOUNDARY CONDITION ON H
+            IF(NPTFR.GT.0) THEN
+              IF(T3(I1).NE.0.AND.T3(I2).NE.0) THEN
+                IF(LIHBOR(T3(I1)).NE.KLOG.AND.
+     &             LIHBOR(T3(I2)).NE.KLOG) THEN
+!                 LIQUID FACE : IFABOR=0  SOLID FACE : IFABOR=-1
+                  IFABOR(IELEM,IFACE)=0
+                ENDIF
+              ELSE
+                IF(LNG.EQ.1) THEN
+                  IF(T3(I1).EQ.0) THEN
+                    WRITE(LU,*) 'LE POINT ',I1,' EST SUR UN BORD'
+                  ENDIF
+                  IF(T3(I2).EQ.0) THEN
+                    WRITE(LU,*) 'LE POINT ',I2,' EST SUR UN BORD'
+                  ENDIF
+                  WRITE(LU,*) 'MAIS PAS DANS LA LISTE DES POINTS DE'
+                  WRITE(LU,*) 'BORD OU BIEN LE NOMBRE DE LIGNES DU'
+                  WRITE(LU,*) 'FICHIER DES CONDITIONS AUX LIMITES'
+                  WRITE(LU,*) 'EST PLUS GRAND QUE :',NPTFR
+                  WRITE(LU,*) 'TROUVE DANS LE FICHIER DE GEOMETRIE'
+                ELSEIF(LNG.EQ.2) THEN
+                  IF(T3(I1).EQ.0) THEN
+                    WRITE(LU,*) 'POINT ',I1,' IS ON A BOUNDARY'
+                  ENDIF
+                  IF(T3(I2).EQ.0) THEN
+                    WRITE(LU,*) 'POINT ',I2,' IS ON A BOUNDARY'
+                  ENDIF
+                  WRITE(LU,*) 'BUT NOT IN THE LIST OF BOUNDARY POINTS'
+                  WRITE(LU,*) 'OR THE NUMBER OF LINES IN THE BOUNDARY'
+                  WRITE(LU,*) 'CONDITIONS FILE IS GREATER THAN:',NPTFR
+                  WRITE(LU,*) 'NUMBER TAKEN IN THE GEOMETRY FILE'
+                ENDIF
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+            ENDIF
 !
-      IF(IFABOR(IELEM,IFACE).EQ.-1) THEN
-!
-!      THIS IS A TRUE BOUNDARY FACE (INTERNAL FACES ARE MARKED WITH -2
-!                                    IN PARALLELE MODE)
-!      GLOBAL NUMBERS OF THE FACE POINTS :
-!
-       I1 = IKLE( IELEM , SOMFAC(1,IFACE,KEL) )
-       I2 = IKLE( IELEM , SOMFAC(2,IFACE,KEL) )
-!
-!      STORES IN T1 AND T2 (ADDRESS I1) : I2 AND IELEM
-!
-       T1(I1) = I2
-       T2(I1) = IELEM
-!
-!      A LIQUID FACE IS RECOGNIZED BY THE BOUNDARY CONDITION ON H
-!
-       IF(NPTFR.GT.0) THEN
-       IF(LIHBOR(T3(I1)).NE.KLOG.AND.LIHBOR(T3(I2)).NE.KLOG) THEN
-!        LIQUID FACE : IFABOR=0  SOLID FACE : IFABOR=-1
-         IFABOR(IELEM,IFACE)=0
-       ENDIF
-       ENDIF
-!
-      ENDIF
-!
-10    CONTINUE
-20    CONTINUE
+          ENDIF
+        ENDDO ! IELEM 
+      ENDDO ! IFACE 
 !
 !     LOOP ON ALL THE POINTS:
 !
@@ -181,7 +216,7 @@
 !     NELBOR AND NULONE SET TO 0
 !
       IF(NCSIZE.GT.1) THEN
-        DO 49 K1=1,NPTFR
+        DO K1=1,NPTFR
           IF(ISEG(K1).GT.0) THEN
             KP1BOR(K1,1)=K1
             NELBOR(K1)=0
@@ -196,15 +231,15 @@
           ELSEIF(ISEG(K1).LT.0) THEN
             KP1BOR(K1,2)=K1
           ENDIF
-49      CONTINUE
+        ENDDO
       ENDIF
 !
 ! COMPUTES ARRAY NULONE
 !
-      DO 50 K1=1,NPTFR
+      DO K1=1,NPTFR
 !
       IF(NCSIZE.GT.1) THEN
-        IF(ISEG(K1).GT.0.OR.ISEG(K1).EQ.-9999) GO TO 50
+        IF(ISEG(K1).GT.0.OR.ISEG(K1).EQ.-9999) CYCLE
       ENDIF
 !
       K2=KP1BOR(K1,1)
@@ -247,21 +282,44 @@
         STOP
       ENDIF
 !
-50    CONTINUE
+      ENDDO ! K1
 !
-!  COMPUTES IKLBOR : LIKE IKLE FOR BOUNDARY POINTS, WITH BOUNDARY
-!                    POINTS NUMBERING
+!     COMPUTES IKLBOR : LIKE IKLE FOR BOUNDARY POINTS, WITH BOUNDARY
+!                       POINTS NUMBERING
 !
-!                    IN 3D WILL BE REDONE IN OTHER ELEB.. ROUTINES
+!                       IN 3D WILL BE REDONE IN OTHER ELEB.. ROUTINES
 !
-      IF(IELM.NE.41.AND.IELM.NE.51) THEN
+!     IF(IELM.NE.41.AND.IELM.NE.51) THEN
+      DO K=1,NPTFR
+        IKLBOR(K,1) = K
+        IKLBOR(K,2) = KP1BOR(K,1)
+      ENDDO
+!     ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     VERSION 7.0: NOW RENUMBERING IN PARALLEL TO AVOID HOLES IN SEGMENT
+!                  NUMBERING. NELEB BECOMES THE REAL NUMBER OF BOUNDARY
+!                  ELEMENTS
+!
+      IF(NCSIZE.GT.1) THEN
+        NELEB=0
         DO K=1,NPTFR
-          IKLBOR(K,1) = K
-          IKLBOR(K,2) = KP1BOR(K,1)
+          IF(KP1BOR(K,1).NE.K) THEN
+            NELEB=NELEB+1
+            NELBOR(NELEB)  =NELBOR(K)
+            NULONE(NELEB,1)=NULONE(K,1)
+            NULONE(NELEB,2)=NULONE(K,2)
+            IKLBOR(NELEB,1)=IKLBOR(K,1)
+            IKLBOR(NELEB,2)=IKLBOR(K,2)            
+          ENDIF
         ENDDO
+      ELSE
+        NELEB=NPTFR       
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

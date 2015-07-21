@@ -5,35 +5,28 @@
      &(IKLE,NDEPAR,LGVEC)
 !
 !***********************************************************************
-! PROGICIEL: STBTEL V5.2          28/08/89  J-M HERVOUET (LNH) 3071 8018
+! STBTEL    V5P2                                   28/08/89
 !***********************************************************************
 !
-! FONCTION : DETECTION DES DEPENDANCES ARRIERES
+!brief    DETECTION OF BACKWARD DEPENDENCIES
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |  IKLE          | -->|NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT  |
-! |  NDEPAR        | -->|NOMBRE DE DEPENDANCES ARRIERES                |
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
+!history  J-M HERVOUET (LNH)
+!+        28/08/89
+!+        V5P2
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| IKLE      |<--| GLOBAL NUMBERING OF ALL NODES BY ELEMENT
+!| NDEPAR    |<--| NUMBER OF BACKWARD DEPENDENCIES
+!| MESH      |-->| TYPE OF ELEMENTS IN THE MESH
+!| NDP       |-->| NUMBER OF NODE PER ELEMENT
+!| NPOIN     |-->| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM     |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
+!| NPMAX     |-->| EFFECTIVE DIMENSION OF ARRAYS X AND Y
+!|           |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX    |-->| EFFECTIVE DIMENSION OF THE ARRAYS DEALING WITH
+!|           |   | THE ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -49,20 +42,20 @@
 !=======================================================================
 !
       NDEPAR = 0
-      DO 20 IELEM = 1,NELEM
-         I1 = IKLE(IELEM,1)
-         I2 = IKLE(IELEM,2)
-         I3 = IKLE(IELEM,3)
-         DO 30 K = 2,LGVEC
-            IEL1 = MOD(NELEM+IELEM-K,NELEM) + 1
-            J1 = IKLE(IEL1,1)
-            J2 = IKLE(IEL1,2)
-            J3 = IKLE(IEL1,3)
-            IF (I1.EQ.J1.OR.I1.EQ.J2.OR.I1.EQ.J3.OR.
-     &          I2.EQ.J1.OR.I2.EQ.J2.OR.I2.EQ.J3.OR.
-     &          I3.EQ.J1.OR.I3.EQ.J2.OR.I3.EQ.J3) NDEPAR = NDEPAR + 1
-30       CONTINUE
-20    CONTINUE
+      DO IELEM = 1,NELEM
+        I1 = IKLE(IELEM,1)
+        I2 = IKLE(IELEM,2)
+        I3 = IKLE(IELEM,3)
+        DO K = 2,LGVEC
+          IEL1 = MOD(NELEM+IELEM-K,NELEM) + 1
+          J1 = IKLE(IEL1,1)
+          J2 = IKLE(IEL1,2)
+          J3 = IKLE(IEL1,3)
+          IF (I1.EQ.J1.OR.I1.EQ.J2.OR.I1.EQ.J3.OR.
+     &        I2.EQ.J1.OR.I2.EQ.J2.OR.I2.EQ.J3.OR.
+     &        I3.EQ.J1.OR.I3.EQ.J2.OR.I3.EQ.J3) NDEPAR = NDEPAR + 1
+        ENDDO
+      ENDDO
 !
 !=======================================================================
 !
