@@ -90,13 +90,17 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER  NPOIN2, NPLAN , NF    , INISPE, FRABI
-      DOUBLE PRECISION GRAVIT, FREMAX, FETCH , SIGMAA, SIGMAB, GAMMA
-      DOUBLE PRECISION FPIC  , HM0   , ALPHIL, TETA1 , SPRED1, TETA2
-      DOUBLE PRECISION SPRED2, XLAMDA, E2FMIN
-      DOUBLE PRECISION FREQ(NF) , TETA(NPLAN), SPEC(NF), FRA(NPLAN)
-      DOUBLE PRECISION UV(NPOIN2) , VV(NPOIN2), DEPTH(NPOIN2)
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)    ::  NPOIN2, NPLAN , NF    , INISPE, FRABI
+      DOUBLE PRECISION, INTENT(IN)    :: GRAVIT, FREMAX, FETCH , SIGMAA
+      DOUBLE PRECISION, INTENT(IN)    :: SIGMAB, GAMMA
+      DOUBLE PRECISION, INTENT(IN)    :: FPIC  , HM0   , ALPHIL, TETA1
+      DOUBLE PRECISION, INTENT(IN)    :: SPRED1, TETA2
+      DOUBLE PRECISION, INTENT(IN)    :: SPRED2, XLAMDA, E2FMIN
+      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), TETA(NPLAN), SPEC(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2) , VV(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: FRA(NPLAN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -138,7 +142,7 @@
           IF (UVENT.GT.UVMIN) THEN
 !
 !           COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!           
+!
             GXU=GX/(UVENT*UVENT)
             UG = UVENT/GRAVIT
             FP = MAX(0.13D0,COEFA*GXU**COEFD)
@@ -150,7 +154,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
 !           COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!           
+!
             SPR1=SPRED1
             TET1=ATAN2(UV(IP),VV(IP))
             SPR2=1.D0
@@ -165,7 +169,7 @@
             ENDIF
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
-!           
+!
             DO JF=1,NF
               DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
@@ -188,7 +192,7 @@
           UVENT=SQRT(UV(IP)**2+VV(IP)**2)
 !
 !         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         
+!
           IF(UVENT.GT.UVMIN) THEN
             GXU=GX/UVENT**2
             UG = UVENT/GRAVIT
@@ -205,7 +209,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
 !         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         
+!
           IF (UVENT.GT.UVMIN) THEN
             TET1=ATAN2(UV(IP),VV(IP))
           ELSE
@@ -224,7 +228,7 @@
           ENDIF
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
-!         
+!
           DO JF=1,NF
             DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
@@ -255,7 +259,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
 !           COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!           
+!
             SPR1=SPRED1
             TET1=ATAN2(UV(IP),VV(IP))
             SPR2=1.D0
@@ -270,7 +274,7 @@
             ENDIF
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
-!           
+!
             DO JF=1,NF
               DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
@@ -292,7 +296,7 @@
         DO IP=1,NPOIN2
 !
 !         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!        
+!
           AL = ALPHIL
           FP = FPIC
           CALL SPEJON
@@ -300,7 +304,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
 !         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         
+!
           SPR1=SPRED1
           TET1=TETA1
           SPR2=SPRED2
@@ -315,7 +319,7 @@
           ENDIF
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
-!         
+!
           DO JF=1,NF
             DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
@@ -341,7 +345,7 @@
           IF (UVENT.GT.UVMIN) THEN
 !
 !           COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!           
+!
             AL=COEF
             FP = FPIC
             CALL SPEJON
@@ -349,7 +353,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
 !           COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!           
+!
             SPR1=SPRED1
             TET1=ATAN2(UV(IP),VV(IP))
             SPR2=1.D0
@@ -364,7 +368,7 @@
             ENDIF
 !
 !           COMPUTES THE DIRECTIONAL SPECTRUM
-!           
+!
             DO JF=1,NF
               DO JP=1,NPLAN
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
@@ -389,7 +393,7 @@
         DO IP=1,NPOIN2
 !
 !         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         
+!
           AL = COEF
           FP = FPIC
           CALL SPEJON
@@ -397,7 +401,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN )
 !
 !         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         
+!
           SPR1=SPRED1
           TET1=TETA1
           SPR2=SPRED2
@@ -410,9 +414,10 @@
           ELSE
             CALL FSPRD1(FRA,TETA,NPLAN,SPR1,TET1,SPR2,TET2,XLAM)
           ENDIF
+
 !
 !         COMPUTES THE DIRECTIONAL SPECTRUM
-!         
+!
           DO JF=1,NF
             DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)
@@ -436,7 +441,7 @@
         DO IP=1,NPOIN2
 !
 !         COMPUTES THE FREQUENCY SPECTRUM (JONSWAP)
-!         
+!
           AL = COEF
           FP = FPIC
 !
@@ -445,7 +450,7 @@
      &  DEUPI , GRAVIT, E2FMIN, FPMIN , DEPTH(IP) )
 !
 !         COMPUTES THE DIRECTIONAL SPREADING FUNCTION
-!         
+!
           SPR1=SPRED1
           TET1=TETA1
           SPR2=SPRED2
@@ -460,7 +465,7 @@
           ENDIF
 !
 !         COMPUTES THE THE DIRECTIONAL SPECTRUM
-!         
+!
           DO JF=1,NF
             DO JP=1,NPLAN
               F(IP,JP,JF)=SPEC(JF)*FRA(JP)

@@ -41,7 +41,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SLOPE = DABS(YS1-YS2)/WIDTH
-!      
+!
       IF (SLOPE.GT.1.D-4) THEN
         YSMIN = DMIN1(YS1,YS2)
         XPD = (YAM-YSMIN)/SLOPE
@@ -73,8 +73,8 @@
           AUX1 = MAX(YAM-YSMIN-XD*SLOPE, 0.D0)
           AUX2 = MAX(YAM-YSMIN-XN*SLOPE, 0.D0)
           AUX3 = AUX1**1.5D0 - AUX2**1.5D0
-          AUX4 = XD*AUX1**1.5D0 - 2.D0/(5.D0*SLOPE)*AUX1**2.5D0 -
-     &           XN*AUX2**1.5D0 + 2.D0/(5.D0*SLOPE)*AUX2**2.5D0
+          AUX4 = XD*AUX1**1.5D0 + 2.D0/(5.D0*SLOPE)*AUX1**2.5D0 -
+     &           XN*AUX2**1.5D0 - 2.D0/(5.D0*SLOPE)*AUX2**2.5D0
           QD = PHI * 2.D0/(3.D0*SLOPE) * (SLOPE*AUX4-AUX0*AUX3)
         ELSE
           QD = PHI * (YAM-YSMIN) * SQRT(YAM-YSMIN) * (XD-XN)

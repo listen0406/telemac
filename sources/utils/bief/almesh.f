@@ -2,11 +2,11 @@
                      SUBROUTINE ALMESH
 !                    *****************
 !
-     &(MESH,NOM,IELM,SPHERI,CFG,NFIC,EQUA,NPLAN,NPMAX,NPTFRX,NELMAX,
-     & I3,I4,FILE_FORMAT,PROJECTION,LATI0,LONGI0)
+     &(MESH,NOM,IELM,SPHERI,CFG,FFORMAT,NFIC,EQUA,NPLAN,NPMAX,NPTFRX,
+     & NELMAX,PROJECTION,LATI0,LONGI0)
 !
 !***********************************************************************
-! BIEF   V7P0                                   21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    ALLOCATES A BIEF_MESH MESH STRUCTURE.
@@ -51,6 +51,16 @@
 !+   Dimension of LIMVOI now set to (11,2).
 !
 !history  J-M HERVOUET (EDF R&D, LNHE)
+!+        15/05/2015
+!+        V7P1
+!+   Call to a new subroutine that checks the mesh (coordinates...).
+!
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
 !+        10/06/2015
 !+        V7P1
 !+   Introducing MESH%IFAC, to replace MESH%FAC.
@@ -61,8 +71,6 @@
 !|                |   | "SAINT-VENANT EF"
 !|                |   | "SAINT-VENANT VF"
 !|                |   | "BOUSSINESQ"
-!| I3             |-->| ABSCISSA IN METERS OF ORIGIN POINT (OPTIONAL)
-!| I4             |-->| ORDINATE IN METERS OF ORIGIN POINT (OPTIONAL)
 !| IELM           |-->| ELEMENT TYPE WITH THE LARGET NUMBER OF DEGREES
 !|                |   | OF FREEDOM THAT WILL BE USED
 !| LATI0          |-->| LATITUDE OF ORIGIN POINT
@@ -79,6 +87,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_ALMESH => ALMESH
+      USE DECLARATIONS_TELEMAC
+      USE INTERFACE_HERMES
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -89,6 +99,7 @@
       TYPE(BIEF_MESH)  , INTENT(INOUT)           :: MESH
       INTEGER          , INTENT(IN)              :: IELM
       INTEGER          , INTENT(IN)              :: NFIC
+      CHARACTER(LEN=8) , INTENT(IN)              :: FFORMAT
       LOGICAL          , INTENT(IN)              :: SPHERI
       CHARACTER(LEN=6) , INTENT(IN)              :: NOM
       CHARACTER(LEN=20), INTENT(IN)              :: EQUA
@@ -97,15 +108,15 @@
       INTEGER          , INTENT(IN),    OPTIONAL :: NPMAX
       INTEGER          , INTENT(IN),    OPTIONAL :: NPTFRX
       INTEGER          , INTENT(IN),    OPTIONAL :: NELMAX
-      INTEGER          , INTENT(INOUT), OPTIONAL :: I3,I4,PROJECTION
-      CHARACTER(LEN=8) , INTENT(IN),    OPTIONAL :: FILE_FORMAT
+      INTEGER          , INTENT(INOUT), OPTIONAL :: PROJECTION
       DOUBLE PRECISION , INTENT(IN),    OPTIONAL :: LATI0,LONGI0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER D,IELM0,IELM1,STOCFG,IELB0,IELB1,NSEG,NNPMAX
       INTEGER NNPTFRX,NNELEB,ERR,NNELMAX,NNPLAN,NPOIN,NPTFR,NELEM
-      INTEGER MXPTVS,MXELVS,NDP,IB(10),IELEM,NSEGBOR,IPLAN,NPOIN_GLOB
+      INTEGER MXPTVS,MXELVS,NDP,IELEM,NSEGBOR,IPLAN,NPOIN_GLOB
+      INTEGER NVAR, TYP_ELEM, TYP_BND_ELEM, IERR
 !
 !     TEMPORARY CONNECTIVITY TABLE
 !
@@ -118,18 +129,12 @@
       INTEGER IELB0V,IELB1V,I
       INTEGER, EXTERNAL :: P_IMAX
 !
-      CHARACTER(LEN=8) FFORMAT
+      CHARACTER(LEN=80) TITLE
 !
       INTEGER PROJEC
       DOUBLE PRECISION LATI,LONGI
 !
-!-----------------------------------------------------------------------
-!
-      IF(PRESENT(FILE_FORMAT)) THEN
-        FFORMAT=FILE_FORMAT
-      ELSE
-        FFORMAT='SERAFIN '
-      ENDIF
+      DOUBLE PRECISION, PARAMETER :: R=6.37D6
 !
 !-----------------------------------------------------------------------
 !
@@ -157,7 +162,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     FIRST READS THE GEOMETRY FILE TO GET NPOIN,.. IB
+!     FIRST READS THE GEOMETRY FILE TO GET NPOIN,..
 !
       MESH%NAME = NOM
 !
@@ -167,10 +172,8 @@
 !
 !     IN PARALLEL MODE, THIS IS WHERE NPTIR IS READ
 !
-      CALL READGEO1(NPOIN,NELEM,NPTFR,NDP,IB,NFIC,NNELEB)
-!
-      IF(PRESENT(I3)) I3=IB(3)
-      IF(PRESENT(I4)) I4=IB(4)
+      CALL READ_MESH_INFO(FFORMAT,NFIC,TITLE,NVAR,NPOIN,TYP_ELEM,
+     &  NELEM,NPTFR,NPTIR,NDP,NNPLAN,TYP_BND_ELEM,NNELEB)
 !
 ! ALLOCATES THE TEMPORARY CONNECTIVITY TABLE
 !
@@ -192,9 +195,10 @@
 ! GEO FILE.
 !CCCCCCCCCCCCCCCCCCCCCC
 !
-! READS IPOBO
+! READS IPOBO IF IN PARALLEL
 !
-      CALL READGEO2(NPOIN,NELEM,NPTFR,NDP,IKLES,IPOBO,IB,NFIC)
+      CALL READ_MESH_CONN(FFORMAT,NFIC,NPOIN,TYP_ELEM,NELEM,NDP,
+     & TYP_BND_ELEM,NNELEB,IKLES,IPOBO)
 !
 !CCCCCCCCCCCCCCCCCCCCCC
 ! THIS IS WHERE CALL TO MXPTEL WILL NOW BE (INSTEAD OF WITHIN READGEO2)
@@ -367,7 +371,7 @@
 !
       ALLOCATE(MESH%COSLAT)
       ALLOCATE(MESH%SINLAT)
-      IF(SPHERI) THEN ! DIFFERENT COMPARED TO V2.3
+      IF(SPHERI) THEN
         CALL BIEF_ALLVEC(1,MESH%COSLAT,'COSLAT',IELM,1,2,MESH)
         CALL BIEF_ALLVEC(1,MESH%SINLAT,'SINLAT',IELM,1,2,MESH)
         CALL CPSTVC(MESH%X,MESH%COSLAT)
@@ -440,8 +444,8 @@
         CALL BIEF_ALLVEC(1,MESH%DPX   ,'DPX   ',     0,1,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%DPY   ,'DPY   ',     0,1,0,MESH)
       ENDIF
-!     FOR COORDINATES OF CENTER OF GRAVITY OF ELEMENTS NEIGHBORING EDGES 
-!   
+!     FOR COORDINATES OF CENTER OF GRAVITY OF ELEMENTS NEIGHBORING EDGES
+!
       ALLOCATE(MESH%COORDG)
       NSEG=BIEF_NBSEG(IELM1,MESH)
       CALL BIEF_ALLVEC(1,MESH%COORDG ,'COORDG',4*NSEG,1,0,MESH)
@@ -531,6 +535,8 @@
       MESH%DIM    = DIMENS(IELM0)
       ALLOCATE(MESH%TYPELM)
       MESH%TYPELM = IELM0
+      ALLOCATE(MESH%TYPELMBND)
+      MESH%TYPELMBND = TYP_BND_ELEM
       ALLOCATE(MESH%NPOIN)
       MESH%NPOIN  = BIEF_NBPTS(IELM1,MESH)
       ALLOCATE(MESH%NPMAX)
@@ -732,7 +738,7 @@
       ALLOCATE(MESH%LIST_SEND_SEG)
       ALLOCATE(MESH%NH_COM_SEG)
 !
-!     DATA STRUCTURE IN PARALLEL 
+!     DATA STRUCTURE IN PARALLEL
 !
       IF(NCSIZE.GT.1) THEN
 !
@@ -789,13 +795,19 @@
 !
 !     FILLS ARRAYS IKLE, X AND Y (AND Z)
 !
+      ! READS TO KNOLG ARRAY LOCAL TO GLOBAL NUMBERING IN PARALLEL
+      IF(NCSIZE.GT.1) THEN
+        CALL GET_MESH_L2G_NUMBERING(FFORMAT,NFIC,MESH%KNOLG%I,
+     &                              NPOIN,IERR)
+        CALL CHECK_CALL(IERR,'ALMESH:GET_MESH_L2G_NUMBERING')
+      ENDIF
 !     PRISMS CUT INTO TETRAHEDRONS
 !
       IF(IELM.EQ.51) THEN
 !
 !       NOTE : NO Z HERE, AS IELM.EQ.41, SEE NOTE BELOW
-        CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     &                FFORMAT,PROJEC,LATI,LONGI)
+        CALL READ_MESH_COORD(FFORMAT,NFIC,MESH%X%R,MESH%Y%R,NPOIN,
+     &                PROJEC,LATI,LONGI)
 !
         CALL CPIKLE3(MESH%IKLE%I,IKLES,NELEM,NNELMAX,NPOIN,NNPLAN,
      &               MESH%KNOLG%I)
@@ -806,8 +818,8 @@
 !
 !       NOTE : WITH PRISMS Z IS COMPUTED WITH ZF AND H, OR
 !              READ IN THE PREVIOUS COMPUTATION FILE, HENCE NO Z HERE
-        CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     &                FFORMAT,PROJEC,LATI,LONGI)
+        CALL READ_MESH_COORD(FFORMAT,NFIC,MESH%X%R,MESH%Y%R,NPOIN,
+     &                       PROJEC,LATI,LONGI)
 !
         CALL CPIKLE2(MESH%IKLE%I,MESH%KLEI%I,IKLES,
      &               NELEM,NNELMAX,NPOIN,NNPLAN)
@@ -825,19 +837,20 @@
           ENDDO
         ENDDO
         IF(IELM.EQ.11.OR.IELM.EQ.12.OR.IELM.EQ.13.OR.IELM.EQ.14) THEN
-          CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     &                  FFORMAT,PROJEC,LATI,LONGI)
+          CALL READ_MESH_COORD(FFORMAT,NFIC,MESH%X%R,MESH%Y%R,NPOIN,
+     &                         PROJEC,LATI,LONGI)
         ELSEIF(IELM.EQ.31) THEN
 !         TETRAHEDRONS: READS THE Z COORDINATE AFTER X AND Y
-          CALL READGEO3(MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPOIN,NFIC,IB,
-     &                  FFORMAT,PROJEC,LATI,LONGI,Z=MESH%Z%R)
+          CALL READ_MESH_COORD(FFORMAT,NFIC,MESH%X%R,MESH%Y%R,NPOIN,
+     &                         PROJEC,LATI,LONGI,Z=MESH%Z%R)
         ENDIF
 !
       ELSE
 !
 ! OTHER ELEMENT TYPES
 !
-        WRITE(LU,*) 'ALMESH : UNKNOWN ELEMENT:',IELM
+        IF(LNG.EQ.1) WRITE(LU,*) 'ALMESH : ELEMENT INCONNU :',IELM
+        IF(LNG.EQ.2) WRITE(LU,*) 'ALMESH: UNKNOWN ELEMENT:',IELM
         CALL PLANTE(1)
         STOP
 !
@@ -856,7 +869,7 @@
       ENDIF
 !
 !     COMPLEMENTS: ARRAYS X, Y FOR PRISMS AND TETRAHEDRONS
-!                  KNOLG FOR PRISMS AND TETRAHEDRONS     
+!                  KNOLG FOR PRISMS AND TETRAHEDRONS
 !
       IF(IELM.EQ.41.OR.IELM.EQ.51) THEN
         DO IPLAN = 2,NNPLAN
@@ -869,10 +882,18 @@
           DO IPLAN = 2,NNPLAN
             DO I=1,NPOIN
               MESH%KNOLG%I(I+(IPLAN-1)*NPOIN)=
-     &        MESH%KNOLG%I(I)+(IPLAN-1)*NPOIN_GLOB             
+     &        MESH%KNOLG%I(I)+(IPLAN-1)*NPOIN_GLOB
             ENDDO
           ENDDO
         ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     CHECKING THE MESH
+!
+      IF(CHECK_MESH) THEN
+        CALL CHECKMESH(MESH,NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -890,3 +911,4 @@
 !
       RETURN
       END
+

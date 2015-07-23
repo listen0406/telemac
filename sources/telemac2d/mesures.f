@@ -35,6 +35,11 @@
 !+        V6P3
 !+   Adding the file format in the call to FIND_IN_SEL.
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITER           |-->| ITERATION WHERE TO LOOK FOR THE MEASUREMENTS
 !| TT             |-->| CORRESPONDING TIME (TO CHECK)
@@ -42,6 +47,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_HERMES
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -54,9 +60,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      CHARACTER(LEN=8) :: FFORMAT
+      INTEGER :: FILE_ID
       DOUBLE PRECISION TPS,C
       LOGICAL OKH,OKU,OKV
       INTEGER I,DISCLIN
+      INTEGER IERR
 !
 !-----------------------------------------------------------------------
 !
@@ -66,12 +75,17 @@
 !
 !       WHEN MEASUREMENTS ARE IN A SELAFIN FILE
 !
-        CALL FIND_IN_SEL(HD,TEXTE(4)(1:16),T2D_FILES(T2DREF)%LU,
-     &         T2D_FILES(T2DREF)%FMT,W,OKH,RECORD=ITER,TIME=TPS)
-        CALL FIND_IN_SEL(UD,TEXTE(1)(1:16),T2D_FILES(T2DREF)%LU,
-     &         T2D_FILES(T2DREF)%FMT,W,OKU,RECORD=ITER,TIME=TPS)
-        CALL FIND_IN_SEL(VD,TEXTE(2)(1:16),T2D_FILES(T2DREF)%LU,
-     &         T2D_FILES(T2DREF)%FMT,W,OKV,RECORD=ITER,TIME=TPS)
+        FFORMAT = T2D_FILES(T2DREF)%FMT
+        FILE_ID = T2D_FILES(T2DREF)%LU
+        CALL READ_DATA(FFORMAT, FILE_ID, HD%R, TEXTE(4), NPOIN,
+     &                 IERR,ITER,TIME=TPS)
+        OKH = IERR.EQ.0
+        CALL READ_DATA(FFORMAT, FILE_ID, UD%R, TEXTE(1), NPOIN,
+     &                 IERR,ITER,TIME=TPS)
+        OKU = IERR.EQ.0
+        CALL READ_DATA(FFORMAT, FILE_ID, VD%R, TEXTE(2), NPOIN,
+     &                 IERR,ITER,TIME=TPS)
+        OKV = IERR.EQ.0
 !
         IF(.NOT.OKH.OR..NOT.OKU.OR..NOT.OKV) THEN
           IF(LNG.EQ.1) THEN

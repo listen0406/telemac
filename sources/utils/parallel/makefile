@@ -15,8 +15,6 @@
 #
 NOM_GENERIQUE = parallel
 
-VERSION	      = v7p0
-
 ###########################
 # Definition des macros
 #

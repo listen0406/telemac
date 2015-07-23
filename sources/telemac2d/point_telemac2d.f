@@ -3,7 +3,7 @@
 !                    **************************
 !
 !***********************************************************************
-! TELEMAC2D  
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -105,7 +105,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D     
+      USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_WAQTEL,ONLY:K2
 !
       IMPLICIT NONE
@@ -117,7 +117,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,I3,I4,ITRAC,SIZ
+      INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,ITRAC,SIZ
       INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT,ILAST
       INTEGER IELBU,IELBH,IELBT,IELBK,IELBE,IELB1
       INTEGER IELBX,CFG(2),CFGBOR(2),ERR
@@ -203,16 +203,9 @@
 !
 !     ALLOCATES THE MESH STRUCTURE
 !
-      CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,T2D_FILES(T2DGEO)%LU,
-     &            EQUA,I3=I3,I4=I4,
-     &            FILE_FORMAT=T2D_FILES(T2DGEO)%FMT,
-     &            PROJECTION=PROTYP,LATI0=LAMBD0,LONGI0=PHI0)
-!
-!     IF COORDINATES OF ORIGIN ARE IN GEOMETRY FILE AND NOT IN STEERING
-!     FILE, THE VALUES OF GEOMETRY FILE ARE TAKEN
-!
-      IF(I3.NE.0.AND.I_ORIG.EQ.0) I_ORIG=I3
-      IF(I4.NE.0.AND.J_ORIG.EQ.0) J_ORIG=I4
+      CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,
+     &            T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
+     &            EQUA,PROJECTION=PROTYP,LATI0=LAMBD0,LONGI0=PHI0)
 !
 !     ALIAS FOR CERTAIN COMPONENTS OF MESH
 !
@@ -504,7 +497,11 @@
 !     THIS MEMORY SPACE IS RESERVED IN THE FORM OF ONE
 !     ARRAY P0 OF SIZE 2
       MEMW1 = MAX(3,1+MEMW1/BIEF_NBMPTS(IELM0,MESH))
-      CALL BIEF_ALLVEC(1,W1,'W1    ',IELM0,MEMW1,1,MESH)
+      CALL BIEF_ALLVEC(1,W1,   'W1    ',IELM0,MEMW1,1,MESH)
+!
+! WORKING ARRAY (DIFFERENT FROM W1 FOR FINITE VOLUMES, WITH DEBIMP)
+!
+      CALL BIEF_ALLVEC(1,W1DEB,'W1DEB ',IELM0,MEMW1,1,MESH)
 !
 !_______________________________________________________________________
 !
@@ -865,7 +862,7 @@
         CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH)
 ! Cv added
         FRICOU = .FALSE.
-      ENDIF      
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -896,7 +893,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-! 
+!
 !     FUNCTIONS TO ADVECT BY CHARACTERISTICS: STRONG OR WEAK (INDEX 2)
 !
 !-----------------------------------------------------------------------
@@ -954,7 +951,7 @@
                   WRITE(LU,*) 'FOR TRACER ',ITRAC
                 ENDIF
                 CALL PLANTE(1)
-                STOP              
+                STOP
               ENDIF
             ENDIF
           ENDDO
@@ -980,9 +977,9 @@
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
             WRITE(LU,*) 'UNKNOWN OPTION OPTADV_KE'
-          ENDIF           
+          ENDIF
           CALL PLANTE(1)
-          STOP        
+          STOP
         ENDIF
       ENDIF
 !

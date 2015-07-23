@@ -19,7 +19,7 @@
 !warning  AFBOR AND BFBOR MUST BE 0 FOR THE BOUNDARY ELEMENTS
 !+            WITH NO FRICTION
 !
-!history  CHI-TUAN PHAM  (LNHE)  
+!history  CHI-TUAN PHAM  (LNHE)
 !+        09/10/09
 !+        V6P0
 !+
@@ -114,12 +114,12 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| OPDADV         |-->| SCHEME OPTION FOR THE ADVECTION OF TRACERS
 !|                |   | WITH N SCHEME:
-!|                |   |  1: EXPLICIT   
+!|                |   |  1: EXPLICIT
 !|                |   |  2: IMPLICIT
 !|                |   |  3: PREDICTOR-CORRECTOR 2ND ORDER IN TIME (MONOTONICITY NOT PROVED)
 !|                |   |  4: IMPLICIT PREDICTOR EXPLICIT CORRECTOR 2ND ORDER IN TIME
 !|                |   | WITH PSI SCHEME:
-!|                |   |  1: EXPLICIT   
+!|                |   |  1: EXPLICIT
 !|                |   |  2: PREDICTOR-CORRECTOR 1ST ORDER IN TIME
 !|                |   |  3: PREDICTOR-CORRECTOR 2ND ORDER IN TIME (MONOTONICITY NOT PROVED)
 !|                |   |  4: IMPLICIT PREDICTOR EXPLICIT CORRECTOR 2ND ORDER IN TIME
@@ -522,7 +522,7 @@
 !
 !
       IF(NCSIZE.GT.1) DDT=P_DMIN(DDT)
-      DDT=MIN(DDT,DT_REMAIN) 
+      DDT=MIN(DDT,DT_REMAIN)
 !
 !     CASE OF ADAPTIVE IMPLICIT N SCHEME: BACK TO EXPLICIT WHEN POSSIBLE
 !
@@ -774,7 +774,7 @@
 !    &                    FI_I,FSTAR, HN   H
      &                    T8%R,F%R   ,T2%R,HNP1MT%R,MESH%SURFAC%R,DDT,
      &                    TETAFCOR,DFDT)
-        IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)  
+        IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
 !
         IF(PREDICOR.AND.NCO_DIST.GT.1) THEN  
           MASS_BAL=.FALSE.

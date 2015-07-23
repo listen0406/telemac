@@ -5,37 +5,26 @@
      &(FILE_DESC,PATH,NCAR,CODE)
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   31/05/2011
+! ARTEMIS   V7P1
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!history  J-M HERVOUET (LNH)
-!+        17/08/1994
-!+
-!+   LINKED TO BIEF 5.0
-!
-!history  D. AELBRECHT (LNH)
-!+        20/04/1999
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
 !
 !history  C/PEYRARD (EDF)
 !+        18/03/2014
 !+        V6P1 - V7P0
 !+   NEW KEY WORDS
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        18/05/2015
+!+        V7P1
+!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
+!
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| CALLING CODE
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
@@ -54,7 +43,7 @@
       LOGICAL LSTOP
       INTEGER I,KK
 !
-      CHARACTER*8 MNEMO(MAXVAR)
+      CHARACTER(LEN=8) MNEMO(MAXVAR)
 !
 !-----------------------------------------------------------------------
 !
@@ -66,8 +55,8 @@
       DOUBLE PRECISION MOTREA(NMAX)
       INTEGER          MOTINT(NMAX)
       LOGICAL          MOTLOG(NMAX)
-      CHARACTER*144    MOTCAR(NMAX)
-      CHARACTER*72     MOTCLE(4,NMAX,2)
+      CHARACTER(LEN=144) MOTCAR(NMAX)
+      CHARACTER(LEN=72)  MOTCLE(4,NMAX,2)
       INTEGER          TROUVE(4,NMAX)
       LOGICAL DOC
       CHARACTER(LEN=250) :: NOM_CAS
@@ -207,7 +196,7 @@
       NITTP   = MOTINT( ADRESS(1,27) )
       NDTWC   = MOTINT( ADRESS(1,28) )
       NFTWC   = MOTINT( ADRESS(1,29) )
-       
+
 
 ! FOR THE MOMENT WTITES TO FILE FROM THE START OF SIMULATION
       PTINIG    = 0
@@ -276,6 +265,7 @@
 !     SPHERICAL EQUATIONS, HARD-CODED
       SPHERI    = .FALSE.
       CHAINTWC  = MOTLOG( ADRESS(3, 16) )
+      CHECK_MESH = MOTLOG( ADRESS(3, 17) )
 !
 ! STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
 !                   PROCEDURE
@@ -309,6 +299,9 @@
       BINRES    = MOTCAR( ADRESS(4,26) )(1:3)
       CALL MAJUS(BINRES)
       ART_FILES(ARTREF)%NAME=MOTCAR( ADRESS(4,28) )
+!     GEOMETRY FILE FORMAT
+      ART_FILES(ARTGEO)%FMT = MOTCAR( ADRESS(4,29) )(1:8)
+      CALL MAJUS(ART_FILES(ARTGEO)%FMT)
 !     RESULTS FILE FORMAT
       ART_FILES(ARTRES)%FMT = MOTCAR( ADRESS(4,30) )(1:8)
       CALL MAJUS(ART_FILES(ARTRES)%FMT)
@@ -324,7 +317,7 @@
 !     TOMAWAC FILE 1 FORMAT
       ART_FILES(ARTTC1)%FMT = MOTCAR( ADRESS(4,34) )(1:8)
       CALL MAJUS(ART_FILES(ARTTC1)%FMT)
-!     TOMAWAC FILE 1 
+!     TOMAWAC FILE 1
       ART_FILES(ARTTC1)%NAME=MOTCAR( ADRESS(4,35) )
 !
       IF(LISTIN) THEN

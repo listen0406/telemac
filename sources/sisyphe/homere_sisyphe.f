@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V7P0                                  
+! SISYPHE   V7P0
 !***********************************************************************
 !
 !brief    1) ACQUIRES THE DATA REQUIRED TO DEFINE THE POINTERS:
@@ -90,7 +90,7 @@
 !
       IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE,SIS_FILES,MAXLU_SIS,
-     &                     PATH,NCAR,.FALSE.,IFLOT,2)
+     &                     PATH,NCAR,.FALSE.,IFLOT,2,.FALSE.)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,49 +1,67 @@
-!                      *************************
+!                      **************************
                        SUBROUTINE SOLVE_MUMPS_PAR
-     &    (NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,INFOGR,TYPEXT,KNOLG,
-     &     NPOIN_TOT,IPID)
-!                      *************************
-
+!                      **************************
+!
+     &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,INFOGR,TYPEXT,KNOLG,
+     & NPOIN_TOT,IPID)
+!
 !***********************************************************************
-!     MUMPS VERSION 5.7     26/02/10   C. DENIS (SINETICS)
+!  BIEF VERSION 7.1
 !***********************************************************************
 !
-!     PARALLEL SOLVING USING MUMPS 
+!brief    PARALLEL DIRECT SYSTEM SOLUTION
+!+
+!
+!history  C. DENIS (SINETICS)
+!+        26/02/2010
+!+        V6P0
+!+     First version
+!
+!history  J-M HERVOUET (LNHE)
+!+        01/04/2015
+!+        V7P1
+!+   Correction in the case of non symmetric matrix.
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN          |-->| NUMBER OF POINTS IN THE PROCESSOR.
+!| ...            |-->| ...
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     PARALLEL SOLVING USING MUMPS
       USE DECLARATIONS_PARALLEL
-      
+!
       IMPLICIT NONE
-!     structures MPI et MUMPS     
+!     structures MPI et MUMPS
 #if defined (HAVE_MUMPS)
       INCLUDE 'dmumps_struc.h'
 #endif
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-! ARGUMENTS
-      INTEGER, INTENT(IN)             :: NPOIN,NSEGB,MAXSEG,NPOIN_TOT,
-     &     IPID
-      INTEGER, INTENT(IN)             :: GLOSEG(MAXSEG,2)
-      INTEGER LT
+!
+      INTEGER, INTENT(IN)             :: NPOIN,NSEGB,MAXSEG,NPOIN_TOT
+      INTEGER, INTENT(IN)             :: IPID,GLOSEG(MAXSEG,2)
       LOGICAL, INTENT(IN)             :: INFOGR
       DOUBLE PRECISION, INTENT(INOUT) :: XA(*),RHS(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: XINC(NPOIN),DA(NPOIN)
-      CHARACTER(LEN=1), INTENT(INOUT)    :: TYPEXT
-      INTEGER, INTENT(IN) :: KNOLG(*)
+      CHARACTER(LEN=1), INTENT(INOUT) :: TYPEXT
+      INTEGER, INTENT(IN)             :: KNOLG(*)
 !
-!-----------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      COMMON/INFO/LNG,LU 
+      COMMON/INFO/LNG,LU
       INTEGER LNG,LU
 #if defined (HAVE_MUMPS)
 !
       DOUBLE PRECISION TIME_IN_SECONDS2
-      EXTERNAL TIME_IN_SECONDS2
+      EXTERNAL         TIME_IN_SECONDS2
       DOUBLE PRECISION T1,T2,T3,T4,T5
       TYPE (DMUMPS_STRUC) MUMPS_PAR
 !     INDIRECT ARRAYS
       DOUBLE PRECISION ,ALLOCATABLE :: TEMP1(:),TEMP2(:),TEMP3(:)
-      INTEGER TAILLE 
+      INTEGER TAILLE
       INTEGER I,J,K,ERR,NBELEM,IERR,II,NC,IER
-      
+!
 !     MUMPS INITIALISATION
       MUMPS_PAR%COMM = MPI_COMM_WORLD
       MUMPS_PAR%JOB = -1
@@ -55,33 +73,33 @@
       MUMPS_PAR%PAR = 1
       CALL DMUMPS(MUMPS_PAR)
 !     NO INFORMATION COMING FROM MUMPS ARE PRINTED
-!     TO BE MODIFIED TO INTRODUCE A DEBGUGGING MODE 
+!     TO BE MODIFIED TO INTRODUCE A DEBGUGGING MODE
       MUMPS_PAR%ICNTL(3)=-1
       MUMPS_PAR%ICNTL(4)=0
 !     THE MATRIX IS DISTRIBUTED OVER PROCESSORS AND PROVIDED BY THE USER
       MUMPS_PAR%ICNTL(18)=3
-!     THE MATRIX IS ASSEMBLED 
+!     THE MATRIX IS ASSEMBLED
       MUMPS_PAR%ICNTL(5)=0
 !     AUTOMATIC SCALING OF THE MATRIX
       MUMPS_PAR%ICNTL(6)=7
 !     AUTOMATIC REORDERING OF THE MATRIX
       MUMPS_PAR%ICNTL(7)=7
       MUMPS_PAR%ICNTL(11)=1
-!     
+!
       MUMPS_PAR%ICNTL(8)=77
       MUMPS_PAR%ICNTL(11)=77
       MUMPS_PAR%ICNTL(10)=10
       MUMPS_PAR%ICNTL(14)=50
       MUMPS_PAR%ICNTL(13)=40
-
+!
 !     SIZE OF THE MATRIX
       MUMPS_PAR%N = 2*NPOIN_TOT
-      IF(TYPEXT.EQ.'S') THEN 
+      IF(TYPEXT.EQ.'S') THEN
         MUMPS_PAR%NZ_LOC = NPOIN+NSEGB
       ELSE
         MUMPS_PAR%NZ_LOC = NPOIN+2*NSEGB
       ENDIF
-      IF (.NOT. ASSOCIATED(MUMPS_PAR%IRN_LOC)) THEN 
+      IF (.NOT. ASSOCIATED(MUMPS_PAR%IRN_LOC)) THEN
         ALLOCATE(TEMP1(MUMPS_PAR%N),STAT=ERR)
         IF(ERR.NE.0) GOTO 100
         ALLOCATE(TEMP2(MUMPS_PAR%N),STAT=ERR)
@@ -131,35 +149,52 @@
      &     MPI_COMM_WORLD,IER)
       DO I=1,MUMPS_PAR%N
         MUMPS_PAR%RHS(I)=TEMP2(I)
-      END DO 
-
+      END DO
+!
       NBELEM = NPOIN
-      IF(TYPEXT.EQ.'S') THEN 
+      IF(TYPEXT.EQ.'S') THEN
         DO K = 1,NSEGB
           I = TEMP3(GLOSEG(K,1))
-          J = TEMP3(GLOSEG(K,2))  
+          J = TEMP3(GLOSEG(K,2))
           NBELEM = NBELEM + 1
           IF(I.LT.J) THEN
-            MUMPS_PAR%IRN_LOC(NBELEM) = I 
+            MUMPS_PAR%IRN_LOC(NBELEM) = I
             MUMPS_PAR%JCN_LOC(NBELEM) = J
           ELSE
-            MUMPS_PAR%IRN_LOC(NBELEM) = J 
+            MUMPS_PAR%IRN_LOC(NBELEM) = J
             MUMPS_PAR%JCN_LOC(NBELEM) = I
           ENDIF
           MUMPS_PAR%A_LOC(NBELEM) = XA(K)
         ENDDO
       ELSE
-        DO K = 1,2*NSEGB
+!       ORIGINAL IMPLEMENTATION BY CD
+!       DO K = 1,2*NSEGB
+!         I = TEMP3(GLOSEG(K,1))
+!         J = TEMP3(GLOSEG(K,2))
+!         NBELEM = NBELEM + 1
+!         MUMPS_PAR%IRN_LOC(NBELEM) = I
+!         MUMPS_PAR%JCN_LOC(NBELEM) = J
+!         MUMPS_PAR%A_LOC(NBELEM) = XA(K)
+!       ENDDO
+!       PROPOSITION JMH
+        DO K = 1,NSEGB
           I = TEMP3(GLOSEG(K,1))
           J = TEMP3(GLOSEG(K,2))
           NBELEM = NBELEM + 1
-          MUMPS_PAR%IRN_LOC(NBELEM) = I 
+          MUMPS_PAR%IRN_LOC(NBELEM) = I
           MUMPS_PAR%JCN_LOC(NBELEM) = J
           MUMPS_PAR%A_LOC(NBELEM) = XA(K)
         ENDDO
+        DO K = 1,NSEGB
+          I = TEMP3(GLOSEG(K,2))
+          J = TEMP3(GLOSEG(K,1))
+          NBELEM = NBELEM + 1
+          MUMPS_PAR%IRN_LOC(NBELEM) = I
+          MUMPS_PAR%JCN_LOC(NBELEM) = J
+          MUMPS_PAR%A_LOC(NBELEM) = XA(K+NSEGB)
+        ENDDO
       ENDIF
-      
-         
+!
 !     -----------
 !     RESOLUTION
 !     -----------
@@ -179,10 +214,9 @@
         END DO
       END IF
       TEMP2(:)=0.0
-
-      CALL MPI_BCAST(TEMP1,MUMPS_PAR%N,
-     &MPI_DOUBLE_PRECISION,
-     &0,MPI_COMM_WORLD,IER)
+!
+      CALL MPI_BCAST(TEMP1,MUMPS_PAR%N,MPI_DOUBLE_PRECISION,
+     &               0,MPI_COMM_WORLD,IER)
       DO  K = 1,NPOIN
         I=TEMP3(K)
         XINC(K)=TEMP1(I)
@@ -191,7 +225,7 @@
 ! les lignes ci-dessous sont a decommenter s'il s'agit du dernier appel a MUMPS.
 ! Donc il faut prevoir de passer en argument  un flag (par ex. le nb de pas de temps max a simuler?)
 ! pour savoir quand le code appelant le solveur fait son dernier calcul.
-! Actuellement on suppose que l'instance et les tableaux de travail de MUMPS sont 
+! Actuellement on suppose que l'instance et les tableaux de travail de MUMPS sont
 ! automatiquement detruits a la sortie de l'execution de Telemac
 !/////////////////////////////////////////////////////////////////////////////////////////////////////
 ! Desallocation des tableaux de travail
@@ -228,7 +262,6 @@
 !
 #endif
 !
-        END SUBROUTINE SOLVE_MUMPS_PAR
+      END
 
-      
 

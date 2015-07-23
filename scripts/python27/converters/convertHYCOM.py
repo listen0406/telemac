@@ -29,19 +29,21 @@ from os import path
 import time
 from datetime import datetime
 import numpy as np
+# ~~> dependencies towards other modules
+from pydap.client import open_url
+try:
+   from pydap.client import open_url
+except:
+   print '... you are in bad luck !'
+   print '  ~>  you need the pydap library unzipped locally'
+   print '  ~>  and if you have, you will also need the httplib2 library installed with your python'
+   sys.exit(1)
 # ~~> dependencies towards other pytel scripts
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) )
 # ~~> dependencies towards other modules
 from config import OptionParser
 from parsers.parserSELAFIN import SELAFIN
 from utils.progressbar import ProgressBar
-# ~~> dependencies towards other modules
-try:
-   from pydap.client import open_url
-except:
-   print '... you are in bad luck !'
-   print '  ~>  you need the pydap library unzipped locally'
-   sys.exit(1)
 
 
 # _____                   __________________________________________
@@ -208,7 +210,7 @@ class HYCOM():
                ielem = ielem + 1
                pbar.update(ielem)
       pbar.finish()
-      self.slf2d.IKLE3 = np.compress( [ True,True,True,False,False,False ], self.slf3d.IKLE3[0:self.slf3d.NELEM2], axis=1 ) #.reshape((self.slf3d.NELEM2,self.slf3d.NDP2))
+      self.slf2d.IKLE3 = np.compress( np.repeat([True,False],self.slf2d.NDP2), self.slf3d.IKLE3[0:self.slf3d.NELEM2], axis=1 ) #.reshape((self.slf3d.NELEM2,self.slf3d.NDP2))
 
       # ~~~~ Boundaries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       print '     +> Set SELAFIN IPOBO'
@@ -290,6 +292,7 @@ class HYCOM():
             self.slf2d.appendCoreVarsSLF([var2d])
             if not only2D:
                var3d = - np.tile(self.ZPLAN,self.slf3d.NPOIN2).reshape(self.slf3d.NPOIN2,self.slf3d.NPLAN).T.ravel()
+               var3d[self.slf3d.NPOIN3-self.slf3d.NPOIN2:] = var2d
                self.slf3d.appendCoreVarsSLF([var3d])
             pbar.write('             - ssh',10*ibar+1)
             pbar.update(10*ibar+1)
@@ -388,8 +391,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    parser.add_option("-r", "--root",type="string",dest="rootName",default='hycom.slf',help="root name used for the output" )
    parser.add_option("-f", "--from",type="string",dest="tfrom",default=None,help="specify the first date included (1972-13-07)" )
@@ -434,14 +436,12 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\n'+'~'*72+'\n'
    print '\nProcessing header (mesh, connectivity, etc.)\n'
    hy2slf = HYCOM(period)
    hy2slf.getHeaderHYCOM(modelbox)
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\n'+'~'*72+'\n'
    print '\nProcessing core variables (time record, variables, etc.)\n'
    tic = time.time()
    print '\nExtraction start time:   '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(tic))

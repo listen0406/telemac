@@ -9,12 +9,15 @@
 !
 !brief    PREPROCESSING STEP BEFORE A PARALLEL COMPUTATION
 !
-!history   Y. AUDOUIN (EDF)
-!+
-!+         FIRST  VERSION
+!history  Y. AUDOUIN (EDF)
+!+        09/2012
+!+        V7P0
+!+        FIRST  VERSION
 !
-!+    V STOBIAC
-!+    READING OF THE MESH FORMAT
+!history  V STOBIAC (EDF)
+!+        09/2014
+!+        V7P0
+!+        READING OF THE MESH FORMAT
 !
 !history  Y. AUDOUIN (EDF)
 !+        09/2012
@@ -102,11 +105,11 @@
       ENDIF  
 
       INQUIRE (FILE=NAMEINP,EXIST=IS)
-      IF (.NOT.IS) THEN 
+      IF (.NOT.IS) THEN
         WRITE (LU,*)' FILE DOES NOT EXIST: ',TRIM(NAMEINP)
         CALL PLANTE(1)
         STOP
-      END IF  
+      ENDIF
 !
       WRITE(LU,*)
      & '--INPUT FILE FORMAT <INPFORMAT> [MED,SERAFIN,SERAFIND]: ' 
@@ -133,11 +136,11 @@
       ENDIF
 !
       INQUIRE (FILE=NAMECLI,EXIST=IS)
-      IF (.NOT.IS) THEN 
+      IF (.NOT.IS) THEN
         WRITE (LU,*) 'FILE DOES NOT EXIST: ',TRIM(NAMECLI)
         CALL PLANTE(1)
         STOP
-      END IF  
+      ENDIF
 !
       WRITE(LU,FMT='(A,I6,A)')
      &  '--NUMBER OF PARTITIONS <NPARTS> [2 -',MAXNPROC,']: ' 
@@ -165,6 +168,8 @@
       ENDIF
 
 !
+! #### THE SECTIONS FILE NAME
+!
       NAMESEC = ' '
       WRITE(LU,*)'--CONTROL SECTIONS FILE NAME (OR RETURN) : '
       READ(LI,'(A)') NAMESEC
@@ -176,12 +181,12 @@
           WRITE (LU,*) ' FILE DOES NOT EXIST: ',TRIM(NAMESEC)
           CALL PLANTE(1)
           STOP
-        ENDIF  
+        ENDIF
       ELSE
         WRITE(LU,*) ' NO SECTIONS '
       ENDIF
 !
-! #### THE ZONES FILE NAME 
+! #### THE ZONES FILE NAME
 !
       NAMEZFI = ' '
       WRITE(LU,*) '--CONTROL ZONES FILE NAME (OR RETURN) : '
@@ -194,7 +199,7 @@
           WRITE (LU,*) ' FILE DOES NOT EXIST: ', TRIM(NAMEZFI)
           CALL PLANTE(1)
           STOP
-        ENDIF  
+        ENDIF
       ELSE
         WRITE(LU,*) ' NO ZONES '
       ENDIF
@@ -240,20 +245,14 @@
 !
 ! FIND THE INPUT FILE CORE NAME LENGTH
 !
-      I_S  = LEN(NAMEINP)
-      I_SP = I_S + 1
-      DO I=1,I_S
-        IF (NAMEINP(I_SP-I:I_SP-I) .NE. ' ') EXIT
-      ENDDO
-      I_LEN = I_SP - I
-      I_LENINP = I_LEN
+      I_LENINP = LEN(TRIM(NAMEINP))
 !
       IF (I_LENINP > MAXLENSOFT) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE INPUT FILE:'
         WRITE(LU,*) NAMEINP
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS' 
+        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)
@@ -262,20 +261,14 @@
 !
 ! CORE NAME LENGTH
 !
-      I_S  = LEN(NAMECLI)
-      I_SP = I_S + 1
-      DO I=1,I_S
-        IF (NAMECLI(I_SP-I:I_SP-I) .NE. ' ') EXIT
-      ENDDO
-      I_LEN = I_SP - I
-      I_LENCLI = I_LEN
+      I_LENCLI = LEN(TRIM(NAMECLI))
 !
       IF (I_LENCLI > MAXLENSOFT) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE BOUNDARY CONDITIONS FILE:'
         WRITE(LU,*) NAMECLI
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS' 
+        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)

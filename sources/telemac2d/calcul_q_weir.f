@@ -41,34 +41,28 @@
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER, INTENT(IN)           :: NWEIRS,IOPTAN,NTRAC
       INTEGER, INTENT(IN)           :: NKFROT(*)
       DOUBLE PRECISION, INTENT(IN)  :: X(*),Y(*),ZF(*),HN(*),CHESTR(*)
       DOUBLE PRECISION, INTENT(IN)  :: KARMAN
       TYPE(BIEF_OBJ)  , INTENT(IN)  :: T
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER          I, N, ITRAC, INDIC
       INTEGER          IA1, IB1, IA2, IB2
       INTEGER          IC1, ID1, IC2, ID2
-      INTEGER          JA0, JA1, JA2
-      INTEGER          JB0, JB1, JB2
-      INTEGER          JIA1, JIB1, JIA2, JIB2
-      INTEGER          JIC1, JID1, JIC2, JID2
-!     
+!
       DOUBLE PRECISION PHI, GRAV, RELAX
       DOUBLE PRECISION YS1, YS2
       DOUBLE PRECISION SL_A1, SL_B1, SL_A2, SL_B2
       DOUBLE PRECISION SL_C1, SL_D1, SL_C2, SL_D2
-      DOUBLE PRECISION SL_JA0, SL_JA1, SL_JA2
-      DOUBLE PRECISION SL_JB0, SL_JB1, SL_JB2
       DOUBLE PRECISION ZF_A1, ZF_B1, ZF_A2, ZF_B2
       DOUBLE PRECISION ZF_C1, ZF_D1, ZF_C2, ZF_D2
-      DOUBLE PRECISION ZF_JA0, ZF_JA1, ZF_JA2
-      DOUBLE PRECISION ZF_JB0, ZF_JB1, ZF_JB2
       DOUBLE PRECISION H_A1, H_B1, H_A2, H_B2
       DOUBLE PRECISION H_C1, H_D1, H_C2, H_D2
-      DOUBLE PRECISION H_JA0,  H_JA1,  H_JA2
-      DOUBLE PRECISION H_JB0,  H_JB1,  H_JB2
       DOUBLE PRECISION SLA, SLB
       DOUBLE PRECISION ZFA, ZFB
       DOUBLE PRECISION HSA, HSB
@@ -82,26 +76,20 @@
 !
       DOUBLE PRECISION XP_A1,XP_B1,XP_A2,XP_B2
       DOUBLE PRECISION XP_C1,XP_D1,XP_C2,XP_D2
-      DOUBLE PRECISION XP_JA0, XP_JA1, XP_JA2
-      DOUBLE PRECISION XP_JB0, XP_JB1, XP_JB2
       DOUBLE PRECISION YP_A1,YP_B1,YP_A2,YP_B2
       DOUBLE PRECISION YP_C1,YP_D1,YP_C2,YP_D2
-      DOUBLE PRECISION YP_JA0, YP_JA1, YP_JA2
-      DOUBLE PRECISION YP_JB0, YP_JB1, YP_JB2
-!     
+!
       DOUBLE PRECISION TRAC_A1(NTRAC),TRAC_B1(NTRAC)
       DOUBLE PRECISION TRAC_A2(NTRAC),TRAC_B2(NTRAC)
-      DOUBLE PRECISION TRAC_JA0(NTRAC),TRAC_JA1(NTRAC), TRAC_JA2(NTRAC)
-      DOUBLE PRECISION TRAC_JB0(NTRAC),TRAC_JB1(NTRAC), TRAC_JB2(NTRAC)
       DOUBLE PRECISION TRAC_C1(NTRAC),TRAC_D1(NTRAC)
       DOUBLE PRECISION TRAC_C2(NTRAC),TRAC_D2(NTRAC)
       DOUBLE PRECISION TRAC_A(NTRAC) ,TRAC_B(NTRAC)
       DOUBLE PRECISION TRAC_C(NTRAC) ,TRAC_D(NTRAC)
 !
-      INTEGER          P_IMAX
-      EXTERNAL         P_IMAX
       DOUBLE PRECISION P_DMAX,P_DMIN
       EXTERNAL         P_DMAX,P_DMIN
+!
+      INTRINSIC MAX,SQRT,ABS
 !
 !-----------------------------------------------------------------------
 !
@@ -126,393 +114,34 @@
       ENDDO
 !
       DO N = 1, NWEIRS
-        JA0 = NDGA1%ADR(N)%P%I(1)
-        CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
-     &       JA0,XP_JA0,YP_JA0,ZF_JA0,H_JA0,SL_JA0,TRAC_JA0)
-        IF(NCSIZE.GT.1) JA0 = P_IMAX(JA0)
-        JA1 = JA0
-        XP_JA1 = XP_JA0
-        YP_JA1 = YP_JA0
-        ZF_JA1 = ZF_JA0
-         H_JA1 =  H_JA0
-        SL_JA1 = SL_JA0
-        DO ITRAC=1, NTRAC
-           TRAC_JA1(ITRAC) = TRAC_JA0(ITRAC)
-        ENDDO
-        JA2 = JA0
-        XP_JA2 = XP_JA0
-        YP_JA2 = YP_JA0
-        ZF_JA2 = ZF_JA0
-         H_JA2 =  H_JA0
-        SL_JA2 = SL_JA0
-        DO ITRAC=1, NTRAC
-           TRAC_JA2(ITRAC) = TRAC_JA0(ITRAC)
-        ENDDO
-!       
-        JB0 = NDGB1%ADR(N)%P%I(1)
-        CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
-     &       JB0,XP_JB0,YP_JB0,ZF_JB0,H_JB0,SL_JB0,TRAC_JB0)
-        IF(NCSIZE.GT.1) JB0 = P_IMAX(JB0)
-        JB1 = JB0
-        XP_JB1 = XP_JB0
-        YP_JB1 = YP_JB0
-        ZF_JB1 = ZF_JB0
-         H_JB1 =  H_JB0
-        SL_JB1 = SL_JB0
-        DO ITRAC=1, NTRAC
-           TRAC_JB1(ITRAC) = TRAC_JB0(ITRAC)
-        ENDDO
-        JB2 = JB0
-        XP_JB2 = XP_JB0
-        YP_JB2 = YP_JB0
-        ZF_JB2 = ZF_JB0
-         H_JB2 =  H_JB0
-        SL_JB2 = SL_JB0
-        DO ITRAC=1, NTRAC
-           TRAC_JB2(ITRAC) = TRAC_JB0(ITRAC)
-        ENDDO
         DO I = 1 ,NPSING%I(N)-1   !LOOP ON ELEMENTARY PEACE OF WEIRS
-!          FIND THE NODES OF MESH AROUND THE NODE COMPOSING THE WEIR
-           IA1 = NDGA1%ADR(N)%P%I(I)
-           IB1 = NDGB1%ADR(N)%P%I(I)
-           IA2 = NDGA2%ADR(N)%P%I(I)
-           IB2 = NDGB2%ADR(N)%P%I(I)
-           IC1 = NDGA1%ADR(N)%P%I(I+1)
-           ID1 = NDGB1%ADR(N)%P%I(I+1)
-           IC2 = NDGA2%ADR(N)%P%I(I+1)
-           ID2 = NDGB2%ADR(N)%P%I(I+1)
-           IF(NCSIZE.GT.1) THEN
-              JIA1 = P_IMAX(IA1)
-              JIB1 = P_IMAX(IB1)
-              JIA2 = P_IMAX(IA2)
-              JIB2 = P_IMAX(IB2)
-              JIC1 = P_IMAX(IC1)
-              JID1 = P_IMAX(ID1)
-              JIC2 = P_IMAX(IC2)
-              JID2 = P_IMAX(ID2)
-           ELSE
-              JIA1 = IA1
-              JIB1 = IB1
-              JIA2 = IA2
-              JIB2 = IB2
-              JIC1 = IC1
-              JID1 = ID1
-              JIC2 = IC2
-              JID2 = ID2
-           ENDIF
-           IF (JIA1.EQ.JA0) THEN
-              XP_A1 = XP_JA0
-              YP_A1 = YP_JA0
-              ZF_A1 = ZF_JA0
-               H_A1 =  H_JA0
-              SL_A1 = SL_JA0
-              DO ITRAC=1, NTRAC
-                 TRAC_A1(ITRAC) = TRAC_JA0(ITRAC)
-              ENDDO
-           ELSE
-              JA0 = JA1
-              XP_JA0 = XP_JA1
-              YP_JA0 = YP_JA1
-              ZF_JA0 = ZF_JA1
-               H_JA0 =  H_JA1
-              SL_JA0 = SL_JA1
-              DO ITRAC=1, NTRAC
-                 TRAC_JA0(ITRAC) = TRAC_JA1(ITRAC)
-              ENDDO
-              XP_A1 = XP_JA1
-              YP_A1 = YP_JA1
-              ZF_A1 = ZF_JA1
-               H_A1 =  H_JA1
-              SL_A1 = SL_JA1
-              DO ITRAC=1, NTRAC
-                 TRAC_A1(ITRAC) = TRAC_JA1(ITRAC)
-              ENDDO
-           ENDIF
-           IF (JIC1.EQ.JA0) THEN
-              XP_C1 = XP_JA0
-              YP_C1 = YP_JA0
-              ZF_C1 = ZF_JA0
-               H_C1 =  H_JA0
-              SL_C1 = SL_JA0
-              DO ITRAC=1, NTRAC
-                 TRAC_C1(ITRAC) = TRAC_JA0(ITRAC)
-              ENDDO
-           ELSE
-              IF (JIC1.EQ.JA1) THEN
-                 XP_C1 = XP_JA1
-                 YP_C1 = YP_JA1
-                 ZF_C1 = ZF_JA1
-                  H_C1 =  H_JA1
-                 SL_C1 = SL_JA1
-                 DO ITRAC=1, NTRAC
-                    TRAC_C1(ITRAC) = TRAC_JA1(ITRAC)
-                 ENDDO
-              ELSE
-                 IF (JIC1.NE.JA2) THEN
-                    JA1 = JA2
-                    XP_JA1 = XP_JA2
-                    YP_JA1 = YP_JA2
-                    ZF_JA1 = ZF_JA2
-                     H_JA1 =  H_JA2
-                    SL_JA1 = SL_JA2
-                    DO ITRAC=1, NTRAC
-                       TRAC_JA1(ITRAC) = TRAC_JA2(ITRAC)
-                    ENDDO
-                    JA2 = JIC1
-                    CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
-     &                 IC1,XP_JA2,YP_JA2,ZF_JA2,H_JA2,SL_JA2,TRAC_JA2)
-                 ENDIF
-                 XP_C1 = XP_JA2
-                 YP_C1 = YP_JA2
-                 ZF_C1 = ZF_JA2
-                  H_C1 =  H_JA2
-                 SL_C1 = SL_JA2
-                 DO ITRAC=1, NTRAC
-                    TRAC_C1(ITRAC) = TRAC_JA2(ITRAC)
-                 ENDDO
-              ENDIF
-           ENDIF
-           IF (JIA2.EQ.JA0) THEN
-              XP_A2 = XP_JA0
-              YP_A2 = YP_JA0
-              ZF_A2 = ZF_JA0
-               H_A2 =  H_JA0
-              SL_A2 = SL_JA0
-              DO ITRAC=1, NTRAC
-                 TRAC_A2(ITRAC) = TRAC_JA0(ITRAC)
-              ENDDO
-           ELSE
-              IF (JIA2.EQ.JA1) THEN
-                 XP_A2 = XP_JA1
-                 YP_A2 = YP_JA1
-                 ZF_A2 = ZF_JA1
-                  H_A2 =  H_JA1
-                 SL_A2 = SL_JA1
-                 DO ITRAC=1, NTRAC
-                    TRAC_A2(ITRAC) = TRAC_JA1(ITRAC)
-                 ENDDO
-              ELSE
-                 JA1 = JA2
-                 XP_JA1 = XP_JA2
-                 YP_JA1 = YP_JA2
-                 ZF_JA1 = ZF_JA2
-                  H_JA1 =  H_JA2
-                 SL_JA1 = SL_JA2
-                 DO ITRAC=1, NTRAC
-                    TRAC_JA1(ITRAC) = TRAC_JA1(ITRAC)
-                 ENDDO
-                 XP_A2 = XP_JA2
-                 YP_A2 = YP_JA2
-                 ZF_A2 = ZF_JA2
-                  H_A2 =  H_JA2
-                 SL_A2 = SL_JA2
-                 DO ITRAC=1, NTRAC
-                    TRAC_A2(ITRAC) = TRAC_JA2(ITRAC)
-                 ENDDO
-              ENDIF
-           ENDIF
-           IF (JIC2.EQ.JA0) THEN
-              XP_C2 = XP_JA0
-              YP_C2 = YP_JA0
-              ZF_C2 = ZF_JA0
-               H_C2 =  H_JA0
-              SL_C2 = SL_JA0
-              DO ITRAC=1, NTRAC
-                 TRAC_C2(ITRAC) = TRAC_JA0(ITRAC)
-              ENDDO
-           ELSE
-              IF (JIC2.EQ.JA1) THEN
-                 XP_C2 = XP_JA1
-                 YP_C2 = YP_JA1
-                 ZF_C2 = ZF_JA1
-                  H_C2 =  H_JA1
-                 SL_C2 = SL_JA1
-                 DO ITRAC=1, NTRAC
-                    TRAC_C2(ITRAC) = TRAC_JA1(ITRAC)
-                 ENDDO
-              ELSE
-                 JA1 = JA2
-                 XP_JA1 = XP_JA2
-                 YP_JA1 = YP_JA2
-                 ZF_JA1 = ZF_JA2
-                  H_JA1 =  H_JA2
-                 SL_JA1 = SL_JA2
-                 DO ITRAC=1, NTRAC
-                    TRAC_JA1(ITRAC) = TRAC_JA2(ITRAC)
-                 ENDDO
-                 IF (JIC2.NE.JA2) THEN
-                    JA2 = JIC2
-                    CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
-     &                 IC2,XP_JA2,YP_JA2,ZF_JA2,H_JA2,SL_JA2,TRAC_JA2)
-                 ENDIF
-                 XP_C2 = XP_JA2
-                 YP_C2 = YP_JA2
-                 ZF_C2 = ZF_JA2
-                  H_C2 =  H_JA2
-                 SL_C2 = SL_JA2
-                 DO ITRAC=1, NTRAC
-                    TRAC_C2(ITRAC) = TRAC_JA2(ITRAC)
-                 ENDDO
-              ENDIF
-           ENDIF
-!
-!          FIND THE VALUE OF BOTTOM, WATER LEVEL, TRACER
-!            AND ALSO POSITION OF NODES ON SIDE 2
-           IF (JIB1.EQ.JB0) THEN
-              XP_B1 = XP_JB0
-              YP_B1 = YP_JB0
-              ZF_B1 = ZF_JB0
-               H_B1 =  H_JB0
-              SL_B1 = SL_JB0
-              DO ITRAC=1, NTRAC
-                 TRAC_B1(ITRAC) = TRAC_JB0(ITRAC)
-              ENDDO
-           ELSE
-              JB0 = JB1
-              XP_JB0 = XP_JB1
-              YP_JB0 = YP_JB1
-              ZF_JB0 = ZF_JB1
-               H_JB0 =  H_JB1
-              SL_JB0 = SL_JB1
-              DO ITRAC=1, NTRAC
-                 TRAC_JB0(ITRAC) = TRAC_JB1(ITRAC)
-              ENDDO
-              XP_B1 = XP_JB1
-              YP_B1 = YP_JB1
-              ZF_B1 = ZF_JB1
-               H_B1 =  H_JB1
-              SL_B1 = SL_JB1
-              DO ITRAC=1, NTRAC
-                 TRAC_B1(ITRAC) = TRAC_JB1(ITRAC)
-              ENDDO
-           ENDIF
-           IF (JID1.EQ.JB0) THEN
-              XP_D1 = XP_JB0
-              YP_D1 = YP_JB0
-              ZF_D1 = ZF_JB0
-               H_D1 =  H_JB0
-              SL_D1 = SL_JB0
-              DO ITRAC=1, NTRAC
-                 TRAC_D1(ITRAC) = TRAC_JB0(ITRAC)
-              ENDDO
-           ELSE
-              IF (JID1.EQ.JB1) THEN
-                 XP_D1 = XP_JB1
-                 YP_D1 = YP_JB1
-                 ZF_D1 = ZF_JB1
-                  H_D1 =  H_JB1
-                 SL_D1 = SL_JB1
-                 DO ITRAC=1, NTRAC
-                    TRAC_D1(ITRAC) = TRAC_JB1(ITRAC)
-                 ENDDO
-              ELSE
-                 IF (JID1.NE.JB2) THEN
-                    JB1 = JB2
-                    XP_JB1 = XP_JB2
-                    YP_JB1 = YP_JB2
-                    ZF_JB1 = ZF_JB2
-                     H_JB1 =  H_JB2
-                    SL_JB1 = SL_JB2
-                    DO ITRAC=1, NTRAC
-                       TRAC_JB1(ITRAC) = TRAC_JB2(ITRAC)
-                    ENDDO
-                    JB2 = JID1
-                    CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
-     &                 ID1,XP_JB2,YP_JB2,ZF_JB2,H_JB2,SL_JB2,TRAC_JB2)
-                 ENDIF
-                 XP_D1 = XP_JB2
-                 YP_D1 = YP_JB2
-                 ZF_D1 = ZF_JB2
-                  H_D1 =  H_JB2
-                 SL_D1 = SL_JB2
-                 DO ITRAC=1, NTRAC
-                    TRAC_D1(ITRAC) = TRAC_JB2(ITRAC)
-                 ENDDO
-              ENDIF
-           ENDIF
-           IF (JIB2.EQ.JB0) THEN
-              XP_B2 = XP_JB0
-              YP_B2 = YP_JB0
-              ZF_B2 = ZF_JB0
-               H_B2 =  H_JB0
-              SL_B2 = SL_JB0
-              DO ITRAC=1, NTRAC
-                 TRAC_B2(ITRAC) = TRAC_JB0(ITRAC)
-              ENDDO
-           ELSE
-              IF (JIB2.EQ.JB1) THEN
-                 XP_B2 = XP_JB1
-                 YP_B2 = YP_JB1
-                 ZF_B2 = ZF_JB1
-                  H_B2 =  H_JB1
-                 SL_B2 = SL_JB1
-                 DO ITRAC=1, NTRAC
-                    TRAC_B2(ITRAC) = TRAC_JB1(ITRAC)
-                 ENDDO
-              ELSE
-                 JB1 = JB2
-                 XP_JB1 = XP_JB2
-                 YP_JB1 = YP_JB2
-                 ZF_JB1 = ZF_JB2
-                  H_JB1 =  H_JB2
-                 SL_JB1 = SL_JB2
-                 DO ITRAC=1, NTRAC
-                    TRAC_JB1(ITRAC) = TRAC_JB1(ITRAC)
-                 ENDDO
-                 XP_B2 = XP_JB2
-                 YP_B2 = YP_JB2
-                 ZF_B2 = ZF_JB2
-                  H_B2 =  H_JB2
-                 SL_B2 = SL_JB2
-                 DO ITRAC=1, NTRAC
-                    TRAC_B2(ITRAC) = TRAC_JB2(ITRAC)
-                 ENDDO
-              ENDIF
-           ENDIF
-           IF (JID2.EQ.JB0) THEN
-              XP_D2 = XP_JB0
-              YP_D2 = YP_JB0
-              ZF_D2 = ZF_JB0
-               H_D2 =  H_JB0
-              SL_D2 = SL_JB0
-              DO ITRAC=1, NTRAC
-                 TRAC_D2(ITRAC) = TRAC_JB0(ITRAC)
-              ENDDO
-           ELSE
-              IF (JID2.EQ.JB1) THEN
-                 XP_D2 = XP_JB1
-                 YP_D2 = YP_JB1
-                 ZF_D2 = ZF_JB1
-                  H_D2 =  H_JB1
-                 SL_D2 = SL_JB1
-                 DO ITRAC=1, NTRAC
-                    TRAC_D2(ITRAC) = TRAC_JB1(ITRAC)
-                 ENDDO
-              ELSE
-                 JB1 = JB2
-                 XP_JB1 = XP_JB2
-                 YP_JB1 = YP_JB2
-                 ZF_JB1 = ZF_JB2
-                  H_JB1 =  H_JB2
-                 SL_JB1 = SL_JB2
-                 DO ITRAC=1, NTRAC
-                    TRAC_JB1(ITRAC) = TRAC_JB2(ITRAC)
-                 ENDDO
-                 IF (JID2.NE.JB2) THEN
-                    JB2 = JID2
-                    CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
-     &                 ID2,XP_JB2,YP_JB2,ZF_JB2,H_JB2,SL_JB2,TRAC_JB2)
-                 ENDIF
-                 XP_D2 = XP_JB2
-                 YP_D2 = YP_JB2
-                 ZF_D2 = ZF_JB2
-                  H_D2 =  H_JB2
-                 SL_D2 = SL_JB2
-                 DO ITRAC=1, NTRAC
-                    TRAC_D2(ITRAC) = TRAC_JB2(ITRAC)
-                 ENDDO
-              ENDIF
-           ENDIF
+!         FIND THE NODES OF MESH AROUND THE NODE COMPOSING THE WEIR
+          IA1 = NDGA1%ADR(N)%P%I(I)
+          IB1 = NDGB1%ADR(N)%P%I(I)
+          IA2 = NDGA2%ADR(N)%P%I(I)
+          IB2 = NDGB2%ADR(N)%P%I(I)
+          IC1 = NDGA1%ADR(N)%P%I(I+1)
+          ID1 = NDGB1%ADR(N)%P%I(I+1)
+          IC2 = NDGA2%ADR(N)%P%I(I+1)
+          ID2 = NDGB2%ADR(N)%P%I(I+1)
+!         FIND THE VALUE OF BOTTOM, WATER LEVEL, TRACER
+!           AND ALSO POSITION OF NODES
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       IA1,XP_A1,YP_A1,ZF_A1,H_A1,SL_A1,TRAC_A1)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       IB1,XP_B1,YP_B1,ZF_B1,H_B1,SL_B1,TRAC_B1)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       IA2,XP_A2,YP_A2,ZF_A2,H_A2,SL_A2,TRAC_A2)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       IB2,XP_B2,YP_B2,ZF_B2,H_B2,SL_B2,TRAC_B2)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       IC1,XP_C1,YP_C1,ZF_C1,H_C1,SL_C1,TRAC_C1)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       ID1,XP_D1,YP_D1,ZF_D1,H_D1,SL_D1,TRAC_D1)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       IC2,XP_C2,YP_C2,ZF_C2,H_C2,SL_C2,TRAC_C2)
+          CALL COLLECT_VALUES(X,Y,ZF,HN,NTRAC,T,
+     &       ID2,XP_D2,YP_D2,ZF_D2,H_D2,SL_D2,TRAC_D2)
 !
 !         COMPUTE MEAN VALUE
 !
@@ -550,8 +179,8 @@
 !         COMPUTATION OF THE DISCHARGE
 !
 !         ADDING A SECURITY ON THE LEVEL OF THE WEIR
-          YS1 = DMAX1(ZDIG%ADR(N)%P%R(I)  ,ZFA+0.01D0,ZFB+0.01D0)
-          YS2 = DMAX1(ZDIG%ADR(N)%P%R(I+1),ZFA+0.01D0,ZFB+0.01D0)
+          YS1 = MAX(ZDIG%ADR(N)%P%R(I)  ,ZFA+0.01D0,ZFB+0.01D0)
+          YS2 = MAX(ZDIG%ADR(N)%P%R(I+1),ZFA+0.01D0,ZFB+0.01D0)
 !
           QELEM = 0.D0
 !         UPSTREAM IS ON SIDE A
@@ -585,75 +214,75 @@
 !
 ! COMPUTATION OF TRACERS ACCORDING THE COMPUTED DISCHARGE
 !
-           IF(NTRAC.GT.0) THEN
-             INDIC = (N-1)*MAXNPS + I
-             DO ITRAC=1,NTRAC
-               IF(Qelem.GT.0.D0) THEN ! A --> B
-                 IF(IA1.GT.0) THEN
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = TRAC_A(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRA%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = TRAC_C(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = TRAC_A(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRB%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = TRAC_C(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
-                 ELSE
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
-     &                TWEIRA%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
-     &                TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
-     &                TWEIRB%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
-     &                TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
-                 ENDIF
-               ELSEIF(Qelem.LT.0.D0) THEN ! B --> A
-                 IF(IB1.GT.0) THEN
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = -TRAC_B(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRA%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = -TRAC_D(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = -TRAC_B(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRB%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = -TRAC_D(ITRAC) *
-     &                0.5D0 * Qelem + TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
-                 ELSE
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
-     &                TWEIRA%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
-     &                TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
-     &                TWEIRB%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
-     &                TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
-                 ENDIF
-               ELSE ! No Flow
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
-     &                TWEIRA%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
-     &                TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
-     &                TWEIRB%ADR(ITRAC)%P%R(INDIC  )
-                   TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
-     &                TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
-               ENDIF
-               IF(NCSIZE.GT.1) THEN
-                 TWEIRA%ADR(ITRAC)%P%R(INDIC)=
-     &             P_DMAX(TWEIRA%ADR(ITRAC)%P%R(INDIC))
-     &            +P_DMIN(TWEIRA%ADR(ITRAC)%P%R(INDIC))
-                 TWEIRA%ADR(ITRAC)%P%R(INDIC+1)=
-     &             P_DMAX(TWEIRA%ADR(ITRAC)%P%R(INDIC+1))
-     &            +P_DMIN(TWEIRA%ADR(ITRAC)%P%R(INDIC+1))
-                 TWEIRB%ADR(ITRAC)%P%R(INDIC)=
-     &             P_DMAX(TWEIRB%ADR(ITRAC)%P%R(INDIC))
-     &            +P_DMIN(TWEIRB%ADR(ITRAC)%P%R(INDIC))
-                 TWEIRB%ADR(ITRAC)%P%R(INDIC+1)=
-     &             P_DMAX(TWEIRB%ADR(ITRAC)%P%R(INDIC+1))
-     &            +P_DMIN(TWEIRB%ADR(ITRAC)%P%R(INDIC+1))
-               ENDIF
-             ENDDO
-           ENDIF
+          IF(NTRAC.GT.0) THEN
+            INDIC = (N-1)*MAXNPS + I
+            DO ITRAC=1,NTRAC
+              IF(QELEM.GT.0.D0) THEN ! A --> B
+                IF(IA1.GT.0) THEN
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = TRAC_A(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRA%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = TRAC_C(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = TRAC_A(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRB%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = TRAC_C(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
+                ELSE
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
+     &               TWEIRA%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
+     &               TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
+     &               TWEIRB%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
+     &               TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
+                ENDIF
+              ELSEIF(QELEM.LT.0.D0) THEN ! B --> A
+                IF(IB1.GT.0) THEN
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = -TRAC_B(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRA%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = -TRAC_D(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = -TRAC_B(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRB%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = -TRAC_D(ITRAC) *
+     &               0.5D0 * QELEM + TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
+                ELSE
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
+     &               TWEIRA%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
+     &               TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
+     &               TWEIRB%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
+     &               TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
+                ENDIF
+              ELSE ! No Flow
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
+     &               TWEIRA%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRA%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
+     &               TWEIRA%ADR(ITRAC)%P%R(INDIC+1)
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC  ) = 0.D0 +
+     &               TWEIRB%ADR(ITRAC)%P%R(INDIC  )
+                  TWEIRB%ADR(ITRAC)%P%R(INDIC+1) = 0.D0 +
+     &               TWEIRB%ADR(ITRAC)%P%R(INDIC+1)
+              ENDIF
+              IF(NCSIZE.GT.1) THEN
+                TWEIRA%ADR(ITRAC)%P%R(INDIC)=
+     &            P_DMAX(MAX( TWEIRA%ADR(ITRAC)%P%R(INDIC)  ,0.D0))
+     &           -P_DMIN(MAX(-TWEIRA%ADR(ITRAC)%P%R(INDIC)  ,0.D0))
+                TWEIRA%ADR(ITRAC)%P%R(INDIC+1)=
+     &            P_DMAX(MAX( TWEIRA%ADR(ITRAC)%P%R(INDIC+1),0.D0))
+     &           -P_DMIN(MAX(-TWEIRA%ADR(ITRAC)%P%R(INDIC+1),0.D0))
+                TWEIRB%ADR(ITRAC)%P%R(INDIC)=
+     &            P_DMAX(MAX( TWEIRB%ADR(ITRAC)%P%R(INDIC)  ,0.D0))
+     &           -P_DMIN(MAX(-TWEIRB%ADR(ITRAC)%P%R(INDIC)  ,0.D0))
+                TWEIRB%ADR(ITRAC)%P%R(INDIC+1)=
+     &            P_DMAX(MAX( TWEIRB%ADR(ITRAC)%P%R(INDIC+1),0.D0))
+     &           -P_DMIN(MAX(-TWEIRB%ADR(ITRAC)%P%R(INDIC+1),0.D0))
+              ENDIF
+            ENDDO
+          ENDIF
 !
 ! COMPUTATION OF VELOCITIES
 !
@@ -693,28 +322,28 @@
 !
           IF(ABS(QELEM).GT.0.D0) THEN
             UWEIRA%ADR(N)%P%R(I)   = UTANA * TXA + QELEM * NXA / HA +
-     &         UWEIRA%ADR(N)%P%R(I)  
+     &         UWEIRA%ADR(N)%P%R(I)
             VWEIRA%ADR(N)%P%R(I)   = UTANA * TYA + QELEM * NYA / HA +
-     &         VWEIRA%ADR(N)%P%R(I)  
+     &         VWEIRA%ADR(N)%P%R(I)
             UWEIRA%ADR(N)%P%R(I+1) = UTANC * TXA + QELEM * NXA / HA +
      &         UWEIRA%ADR(N)%P%R(I+1)
             VWEIRA%ADR(N)%P%R(I+1) = UTANC * TYA + QELEM * NYA / HA +
      &         VWEIRA%ADR(N)%P%R(I+1)
             UWEIRB%ADR(N)%P%R(I)   = UTANB * TXB + QELEM * NXB / HB +
-     &         UWEIRB%ADR(N)%P%R(I)  
+     &         UWEIRB%ADR(N)%P%R(I)
             VWEIRB%ADR(N)%P%R(I)   = UTANB * TYB + QELEM * NYB / HB +
-     &         VWEIRB%ADR(N)%P%R(I)  
+     &         VWEIRB%ADR(N)%P%R(I)
             UWEIRB%ADR(N)%P%R(I+1) = UTAND * TXB + QELEM * NXB / HB +
      &         UWEIRB%ADR(N)%P%R(I+1)
             VWEIRB%ADR(N)%P%R(I+1) = UTAND * TYB + QELEM * NYB / HB +
      &         VWEIRB%ADR(N)%P%R(I+1)
           ELSE
-            UWEIRA%ADR(N)%P%R(I)   = 0.D0 + UWEIRA%ADR(N)%P%R(I)  
-            VWEIRA%ADR(N)%P%R(I)   = 0.D0 + VWEIRA%ADR(N)%P%R(I)  
+            UWEIRA%ADR(N)%P%R(I)   = 0.D0 + UWEIRA%ADR(N)%P%R(I)
+            VWEIRA%ADR(N)%P%R(I)   = 0.D0 + VWEIRA%ADR(N)%P%R(I)
             UWEIRA%ADR(N)%P%R(I+1) = 0.D0 + UWEIRA%ADR(N)%P%R(I+1)
             VWEIRA%ADR(N)%P%R(I+1) = 0.D0 + VWEIRA%ADR(N)%P%R(I+1)
-            UWEIRB%ADR(N)%P%R(I)   = 0.D0 + UWEIRB%ADR(N)%P%R(I)  
-            VWEIRB%ADR(N)%P%R(I)   = 0.D0 + VWEIRB%ADR(N)%P%R(I)  
+            UWEIRB%ADR(N)%P%R(I)   = 0.D0 + UWEIRB%ADR(N)%P%R(I)
+            VWEIRB%ADR(N)%P%R(I)   = 0.D0 + VWEIRB%ADR(N)%P%R(I)
             UWEIRB%ADR(N)%P%R(I+1) = 0.D0 + UWEIRB%ADR(N)%P%R(I+1)
             VWEIRB%ADR(N)%P%R(I+1) = 0.D0 + VWEIRB%ADR(N)%P%R(I+1)
           ENDIF
@@ -736,8 +365,8 @@
      &             TWEIRA%ADR(ITRAC)%P%R(INDIC)
                 IF(NCSIZE.GT.1) THEN
                   TWEIRA%ADR(ITRAC)%P%R(INDIC)=
-     &              P_DMAX(TWEIRA%ADR(ITRAC)%P%R(INDIC))
-     &             +P_DMIN(TWEIRA%ADR(ITRAC)%P%R(INDIC))
+     &              P_DMAX(MAX( TWEIRA%ADR(ITRAC)%P%R(INDIC),0.D0))
+     &             -P_DMIN(MAX(-TWEIRA%ADR(ITRAC)%P%R(INDIC),0.D0))
                 ENDIF
               ENDDO
             ENDIF
@@ -749,8 +378,8 @@
      &             TWEIRB%ADR(ITRAC)%P%R(INDIC)
                 IF(NCSIZE.GT.1) THEN
                   TWEIRB%ADR(ITRAC)%P%R(INDIC)=
-     &              P_DMAX(TWEIRB%ADR(ITRAC)%P%R(INDIC))
-     &             +P_DMIN(TWEIRB%ADR(ITRAC)%P%R(INDIC))
+     &              P_DMAX(MAX( TWEIRB%ADR(ITRAC)%P%R(INDIC),0.D0))
+     &             -P_DMIN(MAX(-TWEIRB%ADR(ITRAC)%P%R(INDIC),0.D0))
                 ENDIF
               ENDDO
             ENDIF

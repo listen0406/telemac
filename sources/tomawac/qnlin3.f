@@ -92,38 +92,46 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER           NF    , NT    , NB_NOD
-      DOUBLE PRECISION  TAILF , RAISF , SEUIL
-      DOUBLE PRECISION  FREQ(NF), DFREQ(NF), TETA(NT), FSEUIL(NB_NOD)
-      DOUBLE PRECISION  F(NB_NOD,NT,NF), TSTOT(NB_NOD,NT,NF)
-      DOUBLE PRECISION  TSDER(NB_NOD,NT,NF)
-!
+      INTEGER, INTENT(IN)    :: NF    , NT    , NB_NOD
+      DOUBLE PRECISION, INTENT(IN)    :: TAILF , RAISF , SEUIL
+      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), DFREQ(NF), TETA(NT)
+      DOUBLE PRECISION, INTENT(INOUT) :: FSEUIL(NB_NOD)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NB_NOD,NT,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NB_NOD,NT,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NB_NOD,NT,NF)
 !.....Variables for spectral-angular interpolation of the spectrum
-      INTEGER           LBUF  , DIMBUF
-      INTEGER           F_POIN(DIMBUF), T_POIN(DIMBUF)
-      DOUBLE PRECISION  F_COEF(DIMBUF), F_PROJ(DIMBUF), TB_SCA(DIMBUF)
-!
+      INTEGER, INTENT(IN)    :: LBUF  , DIMBUF
+      INTEGER, INTENT(IN)    :: F_POIN(DIMBUF), T_POIN(DIMBUF)
+      DOUBLE PRECISION, INTENT(IN)    :: F_COEF(DIMBUF), F_PROJ(DIMBUF)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_SCA(DIMBUF)
 !.....Transmitted variables for computing QNL4.
-      INTEGER           NQ_TE1, NQ_OM2, NF1   , NT1
-      INTEGER           K_IF1(NF1), K_1P(NT1,NF1), K_1M(NT1,NF1)
-      INTEGER           K_IF2 (NQ_OM2,NT1,NF1), K_IF3 (NQ_OM2,NT1,NF1),
-     &                  K_1P2P(NQ_OM2,NT1,NF1), K_1P3M(NQ_OM2,NT1,NF1),
-     &                  K_1P2M(NQ_OM2,NT1,NF1), K_1P3P(NQ_OM2,NT1,NF1),
-     &                  K_1M2P(NQ_OM2,NT1,NF1), K_1M3M(NQ_OM2,NT1,NF1),
-     &                  K_1M2M(NQ_OM2,NT1,NF1), K_1M3P(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION  TB_V14(NF1)           , TB_FAC(NQ_OM2,NT1,NF1),
-     &                  TB_V24(NQ_OM2,NT1,NF1), TB_V34(NQ_OM2,NT1,NF1),
-     &                  TB_TPM(NQ_OM2,NT1,NF1), TB_TMP(NQ_OM2,NT1,NF1)
-!
+      INTEGER, INTENT(IN)    :: NQ_TE1, NQ_OM2, NF1   , NT1
+      INTEGER, INTENT(IN)    :: K_IF1(NF1), K_1P(NT1,NF1), K_1M(NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_IF2 (NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_IF3 (NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1P2P(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1P3M(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1P2M(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1P3P(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1M2P(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1M3M(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1M2M(NQ_OM2,NT1,NF1)
+      INTEGER, INTENT(IN)    :: K_1M3P(NQ_OM2,NT1,NF1)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_V14(NF1)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_FAC(NQ_OM2,NT1,NF1)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_V24(NQ_OM2,NT1,NF1)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_V34(NQ_OM2,NT1,NF1)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_TPM(NQ_OM2,NT1,NF1)
+      DOUBLE PRECISION, INTENT(IN)    :: TB_TMP(NQ_OM2,NT1,NF1)
 !.....Variables related to the configuration selection
-      INTEGER           NCONF , NCONFM, IDCONF(NCONFM,3)
+      INTEGER, INTENT(IN)    :: NCONF, NCONFM, IDCONF(NCONFM,3)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER           IP    , JF    , JT    , JF1   , JT1   , IQ_OM2,
      &                  JFM0  , JFM1  , JFM2  , JFM3  , IXF1  , IXF2  ,
      &                  IXF3  , JFMIN , JFMAX , ICONF
-      INTEGER           KT1P  , KT1M  , JT1P  , JT1M  , KT1P2P, KT1P2M, 
+      INTEGER           KT1P  , KT1M  , JT1P  , JT1M  , KT1P2P, KT1P2M,
      &                  KT1P3P, KT1P3M, KT1M2P, KT1M2M, KT1M3P, KT1M3M,
      &                  JT1P2P, JT1P2M, JT1P3P, JT1P3M, JT1M2P, JT1M2M,
      &                  JT1M3P, JT1M3M
@@ -204,9 +212,9 @@
 !       ---------Recovers the multiplicative factor of QNL4
         FACTOR=TB_FAC(IQ_OM2,JT1,JF1)
 !
-!       = = = = = = = = = = = = = = = = = = = = = = = = = 
+!       = = = = = = = = = = = = = = = = = = = = = = = = =
 !       STARTS LOOP 2 OVER THE SPECTRUM FREQUENCIES
-!       = = = = = = = = = = = = = = = = = = = = = = = = = 
+!       = = = = = = = = = = = = = = = = = = = = = = = = =
         DO JF=JFMIN,JFMAX
 !
 !.........Recovers the coefficient for the coupling factor
@@ -378,9 +386,9 @@
 !         -------------------------------------------------
 !
         ENDDO
-!       = = = = = = = = = = = = = = = = = = = = = = = = = 
+!       = = = = = = = = = = = = = = = = = = = = = = = = =
 !       END OF LOOP 2 OVER THE SPECTRUM FREQUENCIES
-!       = = = = = = = = = = = = = = = = = = = = = = = = = 
+!       = = = = = = = = = = = = = = = = = = = = = = = = =
 !
       ENDDO
 !     ==================================================

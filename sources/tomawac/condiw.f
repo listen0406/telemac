@@ -2,7 +2,7 @@
                      SUBROUTINE CONDIW
 !                    *****************
 !
-     &( AT, LT , TC1, TC2, TV1, TV2, TM1, TM2 , 
+     &( AT, LT , TC1, TC2, TV1, TV2, TM1, TM2 ,
      &  NVHMA,NVCOU,NVWIN, PART , U_TEL, V_TEL , H_TEL )
 !
 !***********************************************************************
@@ -43,6 +43,11 @@
 !+        V6P3
 !+   Calls modified.
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |<--| COMPUTATION TIME
 !| H_TEL          |-->| TELEMAC WATER DEPTH
@@ -81,6 +86,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER UL
+      CHARACTER(LEN=8) ::FFORMAT
       LOGICAL TROUVE(3)
 !
 !-----------------------------------------------------------------------
@@ -99,7 +105,7 @@
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
-!       JMH 16/11/2012 : formatted file suppressed     
+!       JMH 16/11/2012 : formatted file suppressed
 !
         IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) ' '
@@ -124,13 +130,14 @@
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
           CALL LECDOI(SUC%R,NAMEU,
-     &                      'VELOCITY U      M/S             ',2,    
+     &                      'VELOCITY U      M/S             ',2,
      &                SVC%R,NAMEV,
-     &                      'VELOCITY V      M/S             ',2, 
+     &                      'VELOCITY V      M/S             ',2,
      &                SDEPTH%R,NAMEH,
-     &                         'WATER DEPTH     M               ',1, 
+     &                         'WATER DEPTH     M               ',1,
      &                MESH%X%R,MESH%Y%R,
-     &                NPOIN2,WAC_FILES(WACCOB)%LU,BINCOU,NBOR,NPTFR,
+     &                NPOIN2,WAC_FILES(WACCOB)%LU,WAC_FILES(WACCOB)%FMT,
+     &                NBOR,NPTFR,
      &                AT,DDC,TC1,TC2,SUC1%R,SUC2%R,SVC1%R,SVC2%R,
      &                SZM1%R,SZM2%R,INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,
      &                UNITCOB,PHASCOB)
@@ -174,11 +181,11 @@
             UL=WAC_FILES(WACMAB)%LU
           ENDIF
           CALL LECDOI(SUC%R,NAMEU,
-     &                      'VELOCITY U      M/S             ',0,    
+     &                      'VELOCITY U      M/S             ',0,
      &                SVC%R,NAMEV,
-     &                      'VELOCITY V      M/S             ',0, 
+     &                      'VELOCITY V      M/S             ',0,
      &                SDEPTH%R,NAMEH,
-     &                         'WATER DEPTH     M               ',2, 
+     &                         'WATER DEPTH     M               ',2,
      &                MESH%X%R,MESH%Y%R,NPOIN2,UL,BINMAR,NBOR,NPTFR,
      &                AT,DDC,TM1,TM2,SUC1%R,SUC2%R,SVC1%R,SVC2%R,
      &                SZM1%R,SZM2%R,INDIM,'HAUTEUR',NVHMA,TEXMAB,TROUVE,
@@ -222,17 +229,19 @@
         ELSE
           IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' ') THEN
             UL=WAC_FILES(WACCOF)%LU
+            FFORMAT=WAC_FILES(WACCOF)%FMT
           ELSE
             UL=WAC_FILES(WACCOB)%LU
+            FFORMAT=WAC_FILES(WACCOB)%FMT
           ENDIF
 !         HERE DEPTH POSSIBLY READ AS THIRD VARIABLE
           CALL LECDON(SUC%R,NAMEU,
-     &                      'VELOCITY U      M/S             ',2,    
+     &                      'VELOCITY U      M/S             ',2,
      &                SVC%R,NAMEV,
-     &                      'VELOCITY V      M/S             ',2, 
+     &                      'VELOCITY V      M/S             ',2,
      &                SDEPTH%R,NAMEH,
-     &                         'WATER DEPTH     M               ',1, 
-     &                MESH%X%R,MESH%Y%R,NPOIN2,UL,BINCOU,NBOR,NPTFR,
+     &                         'WATER DEPTH     M               ',1,
+     &                MESH%X%R,MESH%Y%R,NPOIN2,UL,FFORMAT,NBOR,NPTFR,
      &                NPTT,INDIC,'COURANT',TEXCOB,TROUVE)
         ENDIF
         CALL OV('X=C     ',DZHDT,DZHDT,DZHDT,0.D0,NPOIN2)
@@ -268,27 +277,29 @@
         ELSE
           IF(WAC_FILES(WACVEF)%NAME(1:1).NE.' ') THEN
             UL=WAC_FILES(WACVEF)%LU
+            FFORMAT=WAC_FILES(WACVEF)%FMT
           ELSE
             UL=WAC_FILES(WACVEB)%LU
+            FFORMAT=WAC_FILES(WACVEB)%FMT
           ENDIF
           IF(VENSTA) THEN
             CALL LECDON(SUV%R,NAMEWX,
-     &                        'WIND ALONG X    M/S             ',2,    
+     &                        'WIND ALONG X    M/S             ',2,
      &                  SVV%R,NAMEWY,
-     &                        'WIND ALONG Y    M/S             ',2, 
+     &                        'WIND ALONG Y    M/S             ',2,
      &                  SVV%R,'????????????????????????????????',
-     &                        '????????????????????????????????',0, 
-     &                  MESH%X%R,MESH%Y%R,NPOIN2,UL,BINVEN,NBOR,NPTFR,
+     &                        '????????????????????????????????',0,
+     &                  MESH%X%R,MESH%Y%R,NPOIN2,UL,FFORMAT,NBOR,NPTFR,
      &                  NPTT,INDIV,'WIND   ',TEXVEB,TROUVE)
           ELSE
             CALL LECDOI(SUV%R,NAMEWX,
-     &                        'WIND ALONG X    M/S             ',2, 
+     &                        'WIND ALONG X    M/S             ',2,
      &                  SVV%R,NAMEWY,
-     &                        'WIND ALONG Y    M/S             ',2, 
+     &                        'WIND ALONG Y    M/S             ',2,
      &                  SVV%R,'????????????????????????????????',
-     &                        '????????????????????????????????',0, 
+     &                        '????????????????????????????????',0,
      &                  MESH%X%R,MESH%Y%R,
-     &                  NPOIN2,UL,BINVEN,NBOR,NPTFR,
+     &                  NPOIN2,UL,FFORMAT,NBOR,NPTFR,
      &                  AT,DDC,TV1,TV2,SUV1%R,SUV2%R,SVV1%R,SVV2%R,
      &                  SVV1%R,SVV2%R,INDIV,'VENT   ',NVWIN,TEXVEB,
      &                  TROUVE,UNITVEB,PHASVEB)

@@ -43,6 +43,10 @@
 """@history 13/07/2013 -- Sebastien E. Bourban
    Now deals with DECLARATIONS first before identifying unkonwn externals
 """
+"""@history 23/09/2014 -- Sebastien E. Bourban and Yoann Audoin
+   The content of the log files from GRETEL and PARTEL are now reported
+   in the error report.
+"""
 """@brief
 """
 
@@ -978,7 +982,7 @@ def getPrincipalWrapNames(difFile):
    pFiles = []
    while flines != []:
       code,w,face,ctns,flines = parsePrincipalWrap(flines)
-      pFiles.append(w[1])
+      pFiles.append([w[0],w[1]])
    return pFiles
 
 def filterPrincipalWrapNames(uNames,sFiles):
@@ -1099,9 +1103,9 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
    USETELCFG = ''
+   PWD = path.dirname(path.dirname(path.dirname(path.dirname(sys.argv[0]))))
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
    SYSTELCFG = 'systel.cfg'
    if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
@@ -1122,11 +1126,6 @@ if __name__ == "__main__":
                       dest="rootDir",
                       default='',
                       help="specify the root, default is taken from config file" )
-   parser.add_option("-v", "--version",
-                      type="string",
-                      dest="version",
-                      default='',
-                      help="specify the version number, default is taken from config file" )
    parser.add_option("-m", "--modules",
                       type="string",
                       dest="modules",
@@ -1178,8 +1177,8 @@ if __name__ == "__main__":
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgs = parseConfigFile(options.configFile,options.configName)
    cfgname = cfgs.iterkeys().next()
+   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
-   if options.version != '': cfgs[cfgname]['version'] = options.version
    if options.modules != '': cfgs[cfgname]['modules'] = options.modules
    cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
 
@@ -1194,8 +1193,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Comparison with standard PRINCI ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if codeName == 'princi':
-      print '\n\nScanning Fortran\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+      print '\n\nScanning Fortran\n'+'~'*72+'\n'
 
       if len(args[1:]) >= 1:
          difFile = args[1]
@@ -1208,7 +1206,7 @@ if __name__ == "__main__":
             sys.exit(1)
          else:
             print '        +> found:'
-            for oFile in pFiles: print '           - ',oFile
+            for oType,oFile in pFiles: print '           - ',oFile
 
       if len(args[1:]) == 1: # if only one PRINCI ...
          # ~~> Get and store original version of files
@@ -1233,8 +1231,7 @@ if __name__ == "__main__":
          oriFile = args[2]
 
       # ~~> Execute diff 
-      print '\n\nDifferenciating:\n    +> ' + oriFile + '\nand +> ' + difFile + '\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+      print '\n\nDifferenciating:\n    +> ' + oriFile + '\nand +> ' + difFile + '\n'+'~'*72+'\n'
       # ~~> use of writelines because diff is a generator
       diff = diffTextFiles(oriFile,difFile,options)
       remove(oriFile)

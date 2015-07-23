@@ -16,8 +16,6 @@
 #
 NOM_GENERIQUE = special
 
-VERSION	      = v7p0
-
 ###########################
 # Definition des macros
 #

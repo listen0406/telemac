@@ -44,6 +44,10 @@
    values of keywords are now checked for their type against the declared type
       in the DICO.
 """
+"""@history 23/09/2014 -- Sebastien E. Bourban and Yoann Audoin
+   The content of the log files from GRETEL and PARTEL are now reported
+   in the error report.
+"""
 """@brief
 """
 
@@ -451,7 +455,8 @@ def setKeyValue(key,cas,frgb,value):
    kl,vl = keys
    # ~~> Identify where is &FIN for possible insertion of new key before it
    try:
-      jndex = lines.index('&FIN')
+      for line,j in zip(lines,range(len(lines))):
+         if '&FIN' in line.strip(): jndex = j
       kndex = kl.index('&FIN')
    except:
       jndex = len(lines)
@@ -504,9 +509,9 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
    USETELCFG = ''
+   PWD = path.dirname(path.dirname(path.dirname(path.dirname(sys.argv[0]))))
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
    SYSTELCFG = 'systel.cfg'
    if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
@@ -527,11 +532,6 @@ if __name__ == "__main__":
                       dest="rootDir",
                       default='',
                       help="specify the root, default is taken from config file" )
-   parser.add_option("-v", "--version",
-                      type="string",
-                      dest="version",
-                      default='',
-                      help="specify the version number, default is taken from config file" )
    parser.add_option("-k","--rank",type="string",dest="rank",default='all',
       help="the suite of validation ranks (all by defult)" )
    options, args = parser.parse_args()
@@ -553,8 +553,8 @@ if __name__ == "__main__":
    #  /!\  for testing purposes ... no real use
    for cfgname in cfgs:
       # still in lower case
+      if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
       if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
-      if options.version != '': cfgs[cfgname]['version'] = options.version
       # parsing for proper naming
       if options.rank != '': cfgs[cfgname]['val_rank'] = options.rank
       cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
@@ -563,10 +563,9 @@ if __name__ == "__main__":
 
       for mod in cfg['VALIDATION']:
 # ~~ Scans all CAS files to launch validation ~~~~~~~~~~~~~~~~~~~~~~
-         print '\n\nConfiguration ' + cfgname + ', Module '+ mod + '\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+         print '\n\nConfiguration ' + cfgname + ', Module '+ mod + '\n'+'~'*72+'\n'
          print '... reading module dictionary'
-         frgb,dico = scanDICO(path.join(path.join(cfg['MODULES'][mod]['path'],'lib'),mod+cfg['version']+'.dico'))
+         frgb,dico = scanDICO(path.join(path.join(cfg['MODULES'][mod]['path'],'lib'),mod+'.dico'))
          for casFile in cfg['VALIDATION'][mod]:
             print '... CAS file: ',casFile
             casKeys = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)

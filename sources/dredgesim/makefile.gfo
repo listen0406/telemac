@@ -16,9 +16,6 @@
 #--- Definitions pour SYSTEME TELEMAC
 !include <makefile.am>
 !include <$(SYSTELCFG)\cfgmak.mak>
-VERSION    = V7P0
-
-
 
 DIRINC = $(PROJECT)\builds\$(DIRLIB)\lib
 
@@ -56,6 +53,7 @@ LIBRARY       = $(NOM_GENERIQUE)$(MODE)$(VERSION).lib
 DEST          = $(PROJECT)\builds\$(DIRLIB)
 
 LKLIB         = $(PROJECT)\builds\$(drilib)\lib\bief$(MODE)$(VERSION).lib \
+                $(PROJECT)\builds\$(drilib)\lib\hermes$(MODE)$(VERSION).lib \
                 $(PROJECT)\builds\$(drilib)\lib\parallel$(MODE)$(VERSION).lib \
                 $(PROJECT)\builds\$(drilib)\lib\special$(MODE)$(VERSION).lib  \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)

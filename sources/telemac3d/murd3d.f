@@ -72,7 +72,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        04/01/2012
 !+        V6P2
-!+   Adaptation to tetrahedra, PSI scheme optimised 
+!+   Adaptation to tetrahedra, PSI scheme optimised
 !
 !history  J-M HERVOUET (LNHE)
 !+        23/04/2012
@@ -134,6 +134,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
 !
       IMPLICIT NONE
@@ -183,9 +184,6 @@
       INTEGER I1,I2,I3,I4,I5,I6,OPT,ISEG3D,NSEGH,NSEGV
 !
 !-----------------------------------------------------------------------
-!
-      DOUBLE PRECISION P_DMIN,P_DSUM
-      EXTERNAL P_DMIN,P_DSUM
 !
       DOUBLE PRECISION EPS
       DATA EPS /1.D-6/
@@ -427,7 +425,7 @@
             ENDIF
           ENDIF
 !
-        ENDDO ! IELEM 
+        ENDDO ! IELEM
 !
         ELSEIF(IELM3.EQ.51) THEN
 !
@@ -523,7 +521,7 @@
             ENDIF
           ENDIF
 !
-        ENDDO ! IELEM 
+        ENDDO ! IELEM
 !
         ELSE
           WRITE(LU,*) 'ELEMENT ',IELM3,' NOT COMPUTED IN MURD3D'
@@ -552,7 +550,7 @@
 !
 !     REPLACES CALL MV0606 AND CALL ASSVEC
 !
-      CALL OV ('X=YZ    ',TRA02,DB,FC,C,NPOIN3) 
+      CALL OV ('X=YZ    ',TRA02,DB,FC,C,NPOIN3)
 !
       IF(IELM3.EQ.41) THEN
 !
@@ -628,7 +626,7 @@
      &                        + XB(11,IELEM) * FC(I2)
      &                        + XB(12,IELEM) * FC(I3)
 !
-      ENDDO      
+      ENDDO
 !
       ELSE
         WRITE(LU,*) 'ELEMENT ',IELM3,' NOT COMPUTED IN MURD3D'
@@ -749,7 +747,7 @@
         WRITE(LU,*) 'ELEMENT ',IELM3,' NOT COMPUTED IN MURD3D'
         CALL PLANTE(1)
         STOP
-      ENDIF      
+      ENDIF
 !
 !     IN PARALLEL MODE: GLOBAL EXTREMA
 !
@@ -820,7 +818,7 @@
 !     THE MINIMUM ON ALL POINTS WILL BE TAKEN
 !
       ALFA = 1.D0
-      IGUILT=1
+      IGUILT=0
       IF(OPTBAN.EQ.2) THEN
         DO IPOIN = 1,NPOIN3
           IF(TRA03(IPOIN).LT.0.D0.AND.MASKPT(IPOIN).GT.0.5D0) THEN
@@ -853,7 +851,7 @@
               ENDIF
             ENDIF
           ENDIF
-        ENDDO   
+        ENDDO
       ENDIF
 !
       IF(NCSIZE.GT.1) ALFA = P_DMIN(ALFA)
@@ -972,9 +970,19 @@
       NITER = NITER + 1
       TOTITER = TOTITER + 1
       IF(NITER.GE.100) THEN
-        WRITE (LU,*) 'MURD3D: ITERATION NO. REACHED ',NITER,', STOP.'
-        WRITE (LU,*) 'ALFA = ',ALFA
-        WRITE (LU,*) 'GUILTY POINT = ',IGUILT
+        WRITE(LU,*) 'MURD3D: ITERATION NO. REACHED ',NITER,', STOP.'
+        IF(NCSIZE.GT.1) THEN
+!         GLOBAL NUMBERING
+          IGUILT=MESH3%KNOLG%I(IGUILT)
+!         ONLY THE MORE GUILTY POINT IS KEPT
+          IF(ALFA.NE.P_DMAX(ALFA)) IGUILT=0
+!         RETRIEVING THE LARGEST ALFA
+          ALFA=P_DMAX(ALFA)
+!         RETRIEVING THE CORRESPONDING POINT
+          IGUILT=P_IMAX(IGUILT)
+        ENDIF
+        WRITE(LU,*) 'ALFA = ',ALFA
+        WRITE(LU,*) 'GUILTY POINT = ',IGUILT
         CALL PLANTE(1)
         STOP
       ENDIF

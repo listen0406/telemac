@@ -394,7 +394,7 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END 
+      END
 !                    ***************************
                      SUBROUTINE PRERES_TELEMAC3D
 !                    ***************************
@@ -498,7 +498,7 @@
         PRINT*,'         Z                  NUT VIT '
         DO I=1,NPLAN
           PRINT*,MESH3D%Z%R(NODE+(I-1)*NPOIN2),
-     &           VISCVI%ADR(3)%P%R(NODE+(I-1)*NPOIN2)    
+     &           VISCVI%ADR(3)%P%R(NODE+(I-1)*NPOIN2)
         ENDDO
         PRINT*,'         Z                      C               NU TRAC'
         DO I=1,NPLAN
@@ -523,7 +523,7 @@
         PRINT*,'         Z                  NUT VIT '
         DO I=1,NPLAN
           PRINT*,MESH3D%Z%R(NODE+(I-1)*NPOIN2),
-     &           VISCVI%ADR(3)%P%R(NODE+(I-1)*NPOIN2)    
+     &           VISCVI%ADR(3)%P%R(NODE+(I-1)*NPOIN2)
         ENDDO
       ENDIF
       ENDIF
@@ -767,7 +767,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY: KARMAN,PRANDTL,FICT
-!      
+!
       USE INTERFACE_TELEMAC3D, EX_ERODNC => ERODNC
 !     TRIGGERS A PGI COMPILER ERROR
       USE INTERFACE_SISYPHE,ONLY:SUSPENSION_FREDSOE,SUSPENSION_VANRIJN
@@ -788,13 +788,13 @@
 !
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: DMOY,TOB,CF,HN
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: CREF,ZREF,RUGOF
-!      
+!
       DOUBLE PRECISION, INTENT(IN)    :: WCS(NPOIN3)
 
       LOGICAL, INTENT(IN)             :: MIXTE
 
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3), UETCAR(NPOIN2)
-! 
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IPOIN,I
@@ -813,16 +813,16 @@
 !     FE scheme          = Dz1/2
 !
 !     ZYSERMAN & FREDSOE (1994) (BY DEFAULT)
-! 
+!
 !     SO FAR DMOY IS A CONSTANT
 !
-      IF(ICQ.EQ.1) THEN             
+      IF(ICQ.EQ.1) THEN
         CALL OS('X=CY    ', X=ZREF, Y=DMOY, C=2.D0)
         CALL SUSPENSION_FREDSOE(DMOY%R(1),TOB, NPOIN2,
      &                        GRAV,RHO0,RHOS,1.D-6,AC,CREF)
         CALL OS('X=CY    ', X=ZREF, Y=DMOY, C=2.D0)
       ELSEIF(ICQ.EQ.3) THEN
-        CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)      
+        CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)
         CALL SUSPENSION_VANRIJN(DMOY%R(1),TOB,NPOIN2,
      &                 GRAV,RHO0,RHOS,1.D-06,1.D-06,AC,CREF,ZREF)
       ENDIF
@@ -830,7 +830,7 @@
 !     UNITS FOR CREF G/L, NOT LIKE IN SISYPHE
 !
       CALL OS('X=CX    ',X=CREF,C=RHOS)
-!      
+!
 !     JMH ON 05/05/2014
 !     Following lines put under condition of SETDEP=1, they change a
 !     lot the test case depot (76 cm of deposition at the
@@ -843,7 +843,7 @@
       IF(SETDEP.EQ.1) THEN
 !
         DO IPOIN =1,NPOIN2
-          USTAR=MAX(SQRT(UETCAR(IPOIN)),1.D-6) 
+          USTAR=MAX(SQRT(UETCAR(IPOIN)),1.D-6)
           ROUSE=PRANDTL*WCS(IPOIN)/KARMAN/USTAR
 !         rouse profile extrapolation up to 1/4 of the first layer
           DELTAZ=(Z(IPOIN +NPOIN2)-Z(IPOIN))/FICT
@@ -960,9 +960,9 @@
 !+   New developments in sediment for mixed sediment transport
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
+!| ATABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
 !| ATABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
-!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM) 
+!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
 !| BTABOS         |<->| FOR BOUNDARY CONDITION (SURFACE) NOT USED
 !| FLUDPT         |<->| IMPLICIT DEPOSITION FLUX
 !| FLUDPTC        |<->| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
@@ -975,7 +975,7 @@
 !| HMIN           |-->| MINIMUM WATER DEPTH TO PREVENT EROSION ON TIDAL FLATS
 !| HN             |-->| WATER DEPTH AT TIME N
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM 
+!| LITABF         |-->| FOR BOUNDARY CONDITION BOTTOM
 !| LITABS         |<->| FOR BOUNDARY CONDITION SURFACE (NOT USED)
 !| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
@@ -986,7 +986,7 @@
 !| SETDEP         |-->| CHOICE OF CONVECTION SCHEME FOR VERTICAL SETTLING
 !| TA             |-->| CONCENTRATION OF SEDIMENTS
 !| TOB            |<->| BOTTOM FRICTION
-!| TOCD           |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION 
+!| TOCD           |-->| CRITICAL SHEAR STRESS FOR SEDIMENT DEPOSITION
 !| WC             |-->| SETTLING VELOCITY OF MUD
 !| WCS            |-->| SETTLING VELOCITY OF SAND
 !| X              |-->| COORDINATE
@@ -1131,7 +1131,7 @@
             FLUDPTNC(I) = WCS(I)
             FLUDPT(I)   = FLUDPTC(I)+FLUDPTNC(I)
           ENDDO
-        ENDIF            
+        ENDIF
 !
       ENDIF
 !
@@ -1151,10 +1151,10 @@
 !
         DO I=1,NPOIN2
           IF(LITABF(I).EQ.KLOG) THEN
-!           TOM : erosion and deposition are treated with advection  
+!           TOM : erosion and deposition are treated with advection
             ATABOF(I) = 0.D0
-            BTABOF(I) = 0.D0     
-          ENDIF    
+            BTABOF(I) = 0.D0
+          ENDIF
         ENDDO
 !
       ELSEIF(SIGMAG.OR.OPTBAN.EQ.1) THEN
@@ -1180,7 +1180,7 @@
 !           WC
 !           ATABOF(I) = - WC(I) * PDEPOT(I) * NZ
 !           BTABOF(I) = - FLUER(I) * NZ
-!           JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1. 
+!           JMH: BEWARE, IN DIFF3D NZ IS CONSIDERED AS -1.
 !                HENCE WRONG FORMULA BELOW IS ACTUALLY CORRECT
             ATABOF(I) = -FLUDPT(I)
             BTABOF(I) =  FLUER(I)

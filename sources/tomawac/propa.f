@@ -6,7 +6,7 @@
      & NPLAN,NF,COURAN,TRA01,TRA02,ITR01,T3_01,T3_02,ISUB,MESH3D)
 !
 !***********************************************************************
-! TOMAWAC   V6P3                                   23/06/2011
+! TOMAWAC   V7P0
 !***********************************************************************
 !
 !brief    ADVECTION STEP.
@@ -34,6 +34,14 @@
 !+        V6P1
 !+   Translation of French names of the variables in argument
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        25/11/2014
+!+        V7P0
+!+   Bug corrected: size of array WSHZ for POST_INTERP was not correct
+!+   in the call, as TRA01(1,2), TRA01(1,4) was needed.
+!+   Moreover the real size of TRA01 is (NPOIN3,6), not (NPOIN3,8), see
+!+   point_tomawac.f. Intent completed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
@@ -51,11 +59,11 @@
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPOIN3         |-->| NPOIN2*NPLAN
-!| SHF            |-->| BARYCENTRIC COORDINATES ALONG F OF THE 
+!| SHF            |-->| BARYCENTRIC COORDINATES ALONG F OF THE
 !|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
 !| SHP            |-->| BARYCENTRIC COORDINATES OF THE NODES IN
 !|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
-!| SHZ            |-->| BARYCENTRIC COORDINATES ALONG TETA OF THE 
+!| SHZ            |-->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
 !| TRA01          |<->| WORK TABLE
 !| TRA02          |<->| WORK TABLE
@@ -71,11 +79,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NPOIN3,NPOIN2,NPLAN,NF
+      INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NPLAN,NF
 !
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN) :: B(NPOIN2,NF)
-      DOUBLE PRECISION TRA01(NPOIN3,8)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: B(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: FRE(NPOIN3,NF)
       INTEGER, INTENT(IN)    :: ISUB(NPOIN3,NF)
@@ -103,7 +111,7 @@
           DO IPLAN=1,NPLAN
             DO I=1,NPOIN2
               I3=I+(IPLAN-1)*NPOIN2+(IFF-1)*NPOIN3
-              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF) 
+              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
             ENDDO
           ENDDO
         ENDDO
@@ -119,7 +127,7 @@
           DO IPLAN=1,NPLAN
             DO I=1,NPOIN2
               I3=I+(IPLAN-1)*NPOIN2
-              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF) 
+              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
             ENDDO
           ENDDO
         ENDIF
@@ -129,17 +137,17 @@
      &                   IKLE_EXT%I,IKLE_EXT%DIM1,1,
      &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),FRE(1,IFF),
      &                   ISUB(1,IFF),3,NPLAN,41,41,NPOIN3,
-     &                   NPOIN2,TRA01,TRA01(1,2),
+     &                   NPOIN2,TRA01,TRA01(1,4),
      &                   T3_01%R,ITR01(1:NPOIN3),
      &                   ITR01(NPOIN3+1:2*NPOIN3),
      &                   ITR01(2*NPOIN3+1:3*NPOIN3),
      &                   NPOIN3,
      &                   .TRUE.,
-!                      PERIODICITY 
+!                      PERIODICITY
      &                   COURAN)
 !                          4D
-!                                                        
-        IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)                    
+!
+        IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)
 !
 !       FINAL COMPUTATION OF F
 !
@@ -147,7 +155,7 @@
           DO I=1,NPOIN2
             I3=I+(IPLAN-1)*NPOIN2
 !           MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
-            F(I,IPLAN,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0) 
+            F(I,IPLAN,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
           ENDDO
         ENDDO
 !
@@ -157,3 +165,4 @@
 !
       RETURN
       END
+

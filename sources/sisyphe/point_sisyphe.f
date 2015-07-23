@@ -117,8 +117,7 @@
       ! II - ALLOCATES THE MESH STRUCTURE           !
       ! ******************************************* !
       CALL ALMESH(MESH,'MESH_S',IELMT,SPHERI,CFG,
-     &            SIS_FILES(SISGEO)%LU,EQUA,
-     &            FILE_FORMAT=SIS_FILES(SISGEO)%FMT)
+     &            SIS_FILES(SISGEO)%FMT,SIS_FILES(SISGEO)%LU,EQUA)
 
       IKLE  => MESH%IKLE
       X     => MESH%X%R
@@ -127,7 +126,6 @@
       NELMAX=> MESH%NELMAX
       NPTFR => MESH%NPTFR
       NPTFRX=> MESH%NPTFRX
-      DIM   => MESH%DIM
       TYPELM=> MESH%TYPELM
       NPOIN => MESH%NPOIN
       NPMAX => MESH%NPMAX

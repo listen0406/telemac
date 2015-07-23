@@ -433,7 +433,7 @@
             DTMAX = MIN(DTMAX,HSTART(I)*(MINFC%R(I)-FC(I))/DI)
           ENDIF
         ENDDO
-!     
+!
       ELSE
 !
         WRITE(LU,*) 'UNKNOWN OPTION IN CFLVF: ',OPT

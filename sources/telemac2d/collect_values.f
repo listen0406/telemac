@@ -73,13 +73,14 @@
       ENDIF
 !
       IF(NCSIZE.GT.1) THEN
-        ZFP=P_DMAX(ZFP)+P_DMIN(ZFP)
-        HP =P_DMAX(HP )+P_DMIN(HP )
-        SLP=P_DMAX(SLP)+P_DMIN(SLP)
-        XP =P_DMAX(XP )+P_DMIN(XP )
-        YP =P_DMAX(YP )+P_DMIN(YP )
+        ZFP=P_DMAX(MAX(ZFP,0.D0))-P_DMIN(MAX(-ZFP,0.D0))
+        HP =P_DMAX(MAX(HP ,0.D0))-P_DMIN(MAX(-HP ,0.D0))
+        SLP=P_DMAX(MAX(SLP,0.D0))-P_DMIN(MAX(-SLP,0.D0))
+        XP =P_DMAX(MAX(XP ,0.D0))-P_DMIN(MAX(-XP ,0.D0))
+        YP =P_DMAX(MAX(YP ,0.D0))-P_DMIN(MAX(-YP ,0.D0))
         DO ITRAC = 1, NTRAC
-           TRP(ITRAC) = P_DMAX(TRP(ITRAC)) + P_DMIN(TRP(ITRAC))
+           TRP(ITRAC) = P_DMAX(MAX( TRP(ITRAC),0.D0))
+     &                - P_DMIN(MAX(-TRP(ITRAC),0.D0))
         ENDDO
       ENDIF
 !
