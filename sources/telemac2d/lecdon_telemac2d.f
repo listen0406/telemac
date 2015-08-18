@@ -74,6 +74,11 @@
 !+  Stopping when advection schemes not programmed for quasi-bubble or
 !+  quadratic elements are asked.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        14/08/2015
+!+        V7P1
+!+  A message was truncated due to a wrong format.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -263,6 +268,7 @@
 !-----------------------------------------------------------------------
 !     CLOSES DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
+!
       CLOSE(2)
       CLOSE(3)
 !
@@ -275,6 +281,20 @@
 !
         OPEN(2,FILE=NOM_DIC_WAQ,FORM='FORMATTED',ACTION='READ',ERR=9000)
         OPEN(3,FILE=NOM_CAS_WAQ,FORM='FORMATTED',ACTION='READ',ERR=9000)
+        GO TO 9003
+9000    CONTINUE
+        IF(LNG.EQ.1) WRITE(LU,9001) NOM_CAS_WAQ,NOM_DIC_WAQ
+        IF(LNG.EQ.2) WRITE(LU,9002) NOM_CAS_WAQ,NOM_DIC_WAQ
+9001    FORMAT(/1X,'ERREUR DANS L OUVERTURE DU FICHIER WAQ OU DU DICO :',
+     &         /,1X,A172,1X/A172)
+9002    FORMAT(/1X,'PROBLEM IN OPENING WAQ STEERING FILE OR DICO :',
+     &         /,1X,A172,1X/A172)
+        CALL PLANTE(1)
+        STOP
+9003    CONTINUE
+!
+!-----------------------------------------------------------------------
+!
 !
 !       CALLING DAMOCLE FOR WAQTEL
 !
@@ -1310,7 +1330,13 @@
       T2D_FILES(T2DWAQ)%NAME=MOTCAR( ADRESS(4,93) )
 !     WAQ DICTIONARY
       T2D_FILES(T2DWQD)%NAME=MOTCAR( ADRESS(4,94) )
-
+!     NAMES OF PRIVATE VARIABLES
+      N_NAMES_PRIV = MIN(4,DIMEN(4,98))
+      IF(N_NAMES_PRIV.GT.0) THEN
+        DO K=1,N_NAMES_PRIV
+          NAMES_PRIVE(K) = MOTCAR(ADRESS(4,98)+K-1)(1:32)
+        ENDDO
+      ENDIF
       IF(LISTIN) THEN
         IF(LNG.EQ.1) WRITE(LU,1000)
         IF(LNG.EQ.2) WRITE(LU,1001)
@@ -1383,7 +1409,8 @@
       DO I=1,MAXVAR
         MNEMO(I) = '        '
       ENDDO
-      CALL NOMVAR_TELEMAC2D(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC)
+      CALL NOMVAR_TELEMAC2D(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,
+     &                      N_NAMES_PRIV,NAMES_PRIVE,SECCURRENTS)
       CALL SORTIE(VARDES , MNEMO , MAXVAR , SORLEO )
       CALL SORTIE(VARIMP , MNEMO , MAXVAR , SORIMP )
 !
@@ -1743,26 +1770,24 @@
             TETAT = 0.D0
             IF(LNG.EQ.1) WRITE(LU,6000) ITRAC
             IF(LNG.EQ.2) WRITE(LU,6001) ITRAC
-6000        FORMAT(1X,'LECDON : SCHEMA VOLUMES FINIS SUR LE TRACEUR ',
+6000        FORMAT(1X,'LECDON : SCHEMA DISTRIBUTIF SUR LE TRACEUR ',
      &      1I6,/,1X,'VALEUR FORCEE : IMPLICITATION = 0.')
 6001        FORMAT(1X,'LECDON: FINITE VOLUME SCHEME ON THE TRACER ',
      &      1I6,/,1X,'IMPOSED VALUE: IMPLICITATION = 0.')
             OPTSUP(2)=0
-            IF(LNG.EQ.1) WRITE(LU,8000)
-            IF(LNG.EQ.2) WRITE(LU,8001)
-8000        FORMAT(1X,'LECDON : SCHEMA VOLUMES FINIS SUR LE TRACEUR ',
-     &      1I6,/,1X,
-     &      'VALEUR FORCEE : OPTION DE SUPG = 0 POUR H')
+            IF(LNG.EQ.1) WRITE(LU,8000) ITRAC
+            IF(LNG.EQ.2) WRITE(LU,8001) ITRAC
+8000        FORMAT(1X,'LECDON : SCHEMA DISTRIBUTIF SUR LE TRACEUR ',
+     &      1I6,/,1X,'VALEUR FORCEE : OPTION DE SUPG = 0 POUR H')
 8001        FORMAT(1X,'LECDON : FINITE VOLUME SCHEME ON THE TRACER ',
-     &      1I6,/,1X,
-     &      'IMPOSED VALUE: SUPG OPTION = 0 FOR DEPTH')
+     &      1I6,/,1X,'IMPOSED VALUE: SUPG OPTION = 0 FOR DEPTH')
             IF(OPTASS.NE.3) THEN
               IF(LNG.EQ.1) WRITE(LU,2216)
               IF(LNG.EQ.2) WRITE(LU,2217)
 2216          FORMAT(1X,'STOCKAGE DES MATRICES = 3',/,1X,
-     &                  'IMPOSE AVEC CONVECTEUR VOLUME FINIS')
+     &                  'IMPOSE AVEC SCHEMA DISTRIBUTIF')
 2217          FORMAT(1X,'MATRIX STORAGE = 3',/,1X,
-     &                  'MANDATORY WITH FINITE VOLUME ADVECTION')
+     &                  'MANDATORY WITH DISTRIBUTIVE SCHEME')
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -2456,6 +2481,8 @@
 !     TRACERS
 !
       IF(NTRAC.GT.0) THEN
+!       IF SCHEME OPTION FOR ADVECTION OF TRACERS NOT PRESENT
+!       VALUES TAKEN FROM PREVIOUSLY USED KEYWORDS
         DO ITRAC=1,NTRAC
           OPTADV_TR(ITRAC)=1
           IF(ICONVFT(ITRAC).EQ.1) THEN
@@ -2477,6 +2504,16 @@
 !           WEAK CHARACTERISTICS MEMORY ALLOCATIONS TRIGGERED BY OPTCHA
             IF(ICONVFT(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
           ENDDO
+!         MISSING VALUES COMPLETED WITH LAST VALUE GIVEN
+          IF(DIMEN(1,91).LT.NTRAC) THEN
+            DO ITRAC=DIMEN(1,91)+1,NTRAC
+              OPTADV_TR(ITRAC) = MOTINT(ADRESS(1,91)+DIMEN(1,91)-1)
+!             WEAK CHARACTERISTICS MEMORY ALLOCATIONS TRIGGERED BY OPTCHA
+              IF(ICONVFT(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) THEN
+                OPTCHA=2
+              ENDIF
+            ENDDO
+          ENDIF
         ENDIF
       ENDIF
 !
@@ -2529,15 +2566,6 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-9000  CONTINUE
-      IF(LNG.EQ.1)WRITE(LU,9001)NOM_CAS_WAQ,NOM_DIC_WAQ
-      IF(LNG.EQ.2)WRITE(LU,9002)NOM_CAS_WAQ,NOM_DIC_WAQ
-9001  FORMAT(/1X,'ERREUR DANS L OUVERTURE DU FICHIER WAQ OU DU DICO :',
-     &       /,1X,A172,1X/A172)
-9002  FORMAT(/1X,'PROBLEM IN OPENING WAQ STEERING FILE OR DICO :',
-     &       /,1X,A172,1X/A172)
-      CALL PLANTE(1)
-      STOP
 !
 !-----------------------------------------------------------------------
 !

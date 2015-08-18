@@ -274,6 +274,7 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,use_link):
    xcpt = []                            # try all files for full report
    section_name = ' '
    zone_name    = ' '
+   weir_name    = ' '
    # ~~ copy input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    for k,v in zip(*cas[1]):
       if k in iFiles:
@@ -346,6 +347,15 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,use_link):
                else:
                   print '       copying: ', path.basename(cref),crun
                   putFileContent(crun,getFileContent(cref)+[''])
+            elif iFiles[k].split(';')[5][0:5] == 'WEIRS':
+               # Giving weirs name means that we have to give it to partel
+               weir_name = path.basename(crun)
+               if use_link:
+                  print '       linking: ', path.basename(cref),crun
+                  symlinkFile(path.join(getcwd(),cref), crun)
+               else:
+                  print '       copying: ', path.basename(cref),crun
+                  putFileContent(crun,getFileContent(cref)+[''])
             elif path.isdir(cref):
                cdir = path.join(getcwd(),cref)
                cfor = []
@@ -370,7 +380,7 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,use_link):
                #shutil.copy2(path.join(getcwd(),cref), crun)
 
    if xcpt != []: raise Exception(xcpt) # raise full report
-   return section_name,zone_name
+   return section_name,zone_name,weir_name
 
 def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
 
@@ -632,19 +642,19 @@ def getFileFormat(cas,keyword):
    # By default if there is no format keyword the file is SERAFIN
    return 'SERAFIN'
 
-def runPartition(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name):
+def runPartition(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name,weir_name):
 
    if ncsize < 2: return True
-   # ~~ split GEO, CONLIM, SECTIONS and ZONES file ~~~~~~~~~~~~~~~~~
-   print '\n... partitioning base files (geo, conlim, sections and zones)'
+   # ~~ split GEO, CONLIM, SECTIONS, ZONES and WEIR file ~~~~~~~~~~~~~~~~~
+   print '\n... partitioning base files (geo, conlim, sections, zones and weirs)'
    try:
-      runPARTEL(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name,geom,fmtgeom)
+      runPARTEL(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name,weir_name,geom,fmtgeom)
    except Exception as e:
       raise Exception([filterMessage({'name':'runPartition'},e,bypass)])
 
    return True
 
-def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_name,zone_name,use_link):
+def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_name,zone_name,weir_name,use_link):
 
    if ncsize < 2: return True
    # ~~ split input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -659,7 +669,7 @@ def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_na
                # Get the real name of the file to identify the format
                # A better solution would be to find the definition of the format in the cas file
                fileFormat = getFileFormat(cas,k)
-               runPARTEL(partel,crun,fileFormat,conlim,ncsize,bypass,section_name,zone_name,geom,fmtgeom)
+               runPARTEL(partel,crun,fileFormat,conlim,ncsize,bypass,section_name,zone_name,weir_name,geom,fmtgeom)
             except Exception as e:
                raise Exception([filterMessage({'name':'runPartition'},e,bypass)])
          elif iFiles[k].split(';')[5][0:5] == 'PARAL':
@@ -676,11 +686,11 @@ def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_na
 
    return True
 
-def runPARTEL(partel,file,fileFormat,conlim,ncsize,bypass,section_name,zone_name,geom,fmtgeom):
+def runPARTEL(partel,file,fileFormat,conlim,ncsize,bypass,section_name,zone_name,weir_name,geom,fmtgeom):
    # TODO: You should check if the file exist and should be updated (or not)
    putFileContent('PARTEL.PAR',
                   [file,fileFormat,conlim,str(ncsize),str(1),
-                   section_name,zone_name,geom,fmtgeom,''])
+                   section_name,zone_name,weir_name,geom,fmtgeom,''])
    parCmd = partel.replace('<partel.log>','partel_'+file+'.log').split(';')
    mes = MESSAGES(size=10)
    for p in parCmd:
@@ -882,32 +892,6 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    if cfg['HPC'] != {}: hpcpass = ( cfg['HPC'].has_key('PYCODE') )
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-   # ~~ Common behaviours for all CAS files ~~~~~~~~~~~~~~~~~~~~~~~
-   # You need to do this if ...
-   #    - if options.split, to copy the correct CAS files once ncsize updated
-   #    - if options.run, to re-copy the correct CAS file
-   #    - if options.merge, to get ncsize but no need to copy correct CAS file anymore
-   # Outputs ...
-   #    > nctile, ncnode, ncsize
-   #    > lang, casdir
-   print '\n... checking parallelisation'
-   nctile,ncnode,ncsize = checkParaTilling(options.nctile,options.ncnode,options.ncsize,ncruns,ncsize)
-   if cfg['MPI'] != {}: ncsize = max( 1, ncsize )
-   elif ncsize > 1:
-      raise Exception([{'name':'runCAS','msg':'parallel inconsistency: ' \
-         '\n    +> you may be using an inappropriate configuration: '+cfgName+ \
-         '\n    +> or may be wishing for scalar mode while setting to '+str(ncsize)+' processors'}])
-   if cfg['MPI'] == {}: ncsize = 0      #TODO: check if this is still useful
-   # ~~ Forces keyword if parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # /!\ in case of multiple CAS files, you have to have the same ncsize
-   if lang == 1:
-      for name in CASFiles: CASFiles[name]['cas'] = \
-         setKeyValue('PROCESSEURS PARALLELES',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['frgb'],ncsize)
-   elif lang == 2:
-      for name in CASFiles: CASFiles[name]['cas'] = \
-         setKeyValue('PARALLEL PROCESSORS',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['frgb'],ncsize)
-
-   # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # You need to do this if ...
    #    - if options.split, to know where to copy the LIT files into
@@ -969,12 +953,46 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
                CASFiles[name]['with'].update({ casNamePlage:{ 'code':mod, 'cas':casPlage[0] } })
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+   # ~~ Common behaviours for all CAS files ~~~~~~~~~~~~~~~~~~~~~~~
+   # You need to do this if ...
+   #    - if options.split, to copy the correct CAS files once ncsize updated
+   #    - if options.run, to re-copy the correct CAS file
+   #    - if options.merge, to get ncsize but no need to copy correct CAS file anymore
+   # Outputs ...
+   #    > nctile, ncnode, ncsize
+   #    > lang, casdir
+   print '\n... checking parallelisation'
+   nctile,ncnode,ncsize = checkParaTilling(options.nctile,options.ncnode,options.ncsize,ncruns,ncsize)
+   if cfg['MPI'] != {}: ncsize = max( 1, ncsize )
+   elif ncsize > 1:
+      raise Exception([{'name':'runCAS','msg':'parallel inconsistency: ' \
+         '\n    +> you may be using an inappropriate configuration: '+cfgName+ \
+         '\n    +> or may be wishing for scalar mode while setting to '+str(ncsize)+' processors'}])
+   if cfg['MPI'] == {}: ncsize = 0      #TODO: check if this is still useful
+   # ~~ Forces keyword if parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # /!\ in case of multiple CAS files, you have to have the same ncsize
+   if lang == 1:
+      proc_parall='PROCESSEURS PARALLELES'
+   elif lang == 2:
+      proc_parall='PARALLEL PROCESSORS'
+   # Adding the number of processors in the cas file
+   for name in CASFiles: 
+      CASFiles[name]['cas'] = \
+         setKeyValue(proc_parall,CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['frgb'],ncsize)
+      # Adding in coupled cas file as well
+      for modcasname in CASFiles[name]['with']:
+         setKeyValue(proc_parall,CASFiles[name]['with'][modcasname]['cas'],
+                     MODFiles[CASFiles[name]['with'][modcasname]['code']]['frgb'],
+                     ncsize)
+
+   # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling all input files (PART I) ~~~~~~~~~~~~~~~~~~~~~~~~~~
    # You need to do this if ...
    #    - if options.split, obvisouly this is PART I of the main file pre-processing
    #    - if options.compileonly, you also need to copy the FORTRAN FILE
    section_name = ' '
    zone_name = ' '
+   weir_name = ' '
    if not options.merge and not options.run and not hpcpass:
       print '\n... first pass at copying all input files'
       for name in CASFiles:
@@ -982,14 +1000,24 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          chdir(CASFiles[name]['dir'])
          # >>> Copy INPUT files into wdir
          try:
-            section_name,zone_name = processLIT(CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['iFS'],
+            section_name,zone_name,weir_name = processLIT(CASFiles[name]['cas'],
+                       MODFiles[CASFiles[name]['code']]['iFS'],
                        CASFiles[name]['wir'],ncsize,CASFiles[name]['wrt'],options.use_link)
+            # Adding section name to CAS file information as the coupled module 
+            # might have sections and zones as well
+            CASFiles[name]['section'] = section_name
+            CASFiles[name]['zone'] = zone_name
+            CASFiles[name]['weir'] = weir_name
          except Exception as e:
             raise Exception([filterMessage({'name':'runCAS'},e,options.bypass)])  # only one item here
          for cplage in CASFiles[name]['with']:
             try:
-               section_name,zone_name = processLIT(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'],
+               section_name,zone_name,weir_name = processLIT(CASFiles[name]['with'][cplage]['cas'],
+                          MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'],
                           CASFiles[name]['wir'],ncsize,CASFiles[name]['wrt'],options.use_link)
+               CASFiles[name]['with'][cplage]['section'] = section_name
+               CASFiles[name]['with'][cplage]['zone'] = zone_name
+               CASFiles[name]['with'][cplage]['weir'] = weir_name
             except Exception as e:
                raise Exception([filterMessage({'name':'runCAS'},e,options.bypass)])  # only one item here
          # >>> Placing yourself into the wdir
@@ -1146,31 +1174,37 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          # >>> Add running command
          CASFiles[name].update({ 'par':parcmd })
 
-         # ~~> Run PARTEL for the base files (GEO,CONLIM,SECTIONS,ZONES,)
+         # ~~> Run PARTEL for the base files (GEO,CONLIM,SECTIONS,ZONES,WEIRS)
          CONLIM = getCONLIM(CASFiles[name]['cas'],
                             MODFiles[CASFiles[name]['code']]['iFS'])    # Global CONLIM file
          GLOGEO,FMTGEO = getGLOGEO(CASFiles[name]['cas'],
                                    MODFiles[CASFiles[name]['code']]['iFS'])    # Global GEO file
+         section_name = CASFiles[name]['section']
+         zone_name = CASFiles[name]['zone']
+         weir_name = CASFiles[name]['weir']
          try:
-            runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,options.bypass,section_name,zone_name)
+            runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,options.bypass,section_name,zone_name,weir_name)
          except Exception as e:
             raise Exception([filterMessage({'name':'runCAS','msg':'Could not partition the base files for the following CAS file: '+name},e,options.bypass)])
          # ~~> Copy partition for the other input files
          copyPartition(parcmd,CASFiles[name]['cas'],GLOGEO,FMTGEO,CONLIM,\
                        MODFiles[CASFiles[name]['code']]['iFS'],\
-                       ncsize,False,section_name,zone_name,options.use_link)
+                       ncsize,False,section_name,zone_name,weir_name,options.use_link)
 
          for cplage in CASFiles[name]['with']:
             CONLIM = getCONLIM(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
             GLOGEO, FMTGEO = getGLOGEO(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
+            section_name = CASFiles[name]['with'][cplage]['section']
+            zone_name = CASFiles[name]['with'][cplage]['zone']
+            weir_name = CASFiles[name]['with'][cplage]['weir']
             try:
-               runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,options.bypass,section_name,zone_name)
+               runPartition(parcmd,GLOGEO,FMTGEO,CONLIM,ncsize,options.bypass,section_name,zone_name,weir_name)
             except Exception as e:
                raise Exception([filterMessage({'name':'runCAS','msg':'Could not partition the base files for the CAS file couled with: '+name},e,options.bypass)])
             # ~~> Copy partition for the other input files
             copyPartition(parcmd,CASFiles[name]['with'][cplage]['cas'],GLOGEO,FMTGEO,CONLIM,\
                           MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'],\
-                          ncsize,False,section_name,zone_name,options.use_link)
+                          ncsize,False,section_name,zone_name,weir_name,options.use_link)
   
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Getting out if split only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1390,44 +1424,13 @@ def main(module=None):
    debug = False
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   USETELCFG = ''
-   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
-   SYSTELCFG = path.join(PWD,'configs')
-   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
-   if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   mes = MESSAGES()  # runcode takes its version number from the CAS file
-   svnrev = ''
-   svnurl = ''
-   svnban = 'unknown revision'
-   try:
-      key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
-      tail,code = mes.runCmd('svn info '+PWD,True)
-      for line in tail.split('\n'):
-         proc = re.match(key_equals,line)
-         if proc:
-            if proc.group('key').strip() == 'Revision': svnrev = proc.group('after')[1:].strip()
-            if proc.group('key').strip() == 'URL': svnurl = proc.group('after')[1:].strip()
-   except:
-      pass
-   if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
-   else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    # ~~> Environment
-   parser.add_option("-c", "--configname",type="string",dest="configName",default=USETELCFG,
+   parser.add_option("-c", "--configname",type="string",dest="configName",default='',
       help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",type="string",dest="configFile",default=SYSTELCFG,
+   parser.add_option("-f", "--configfile",type="string",dest="configFile",default='',
       help="specify configuration file, default is systel.cfg" )
    parser.add_option("-r", "--rootdir",type="string",dest="rootDir",default='',
       help="specify the root, default is taken from config file" )
@@ -1477,16 +1480,57 @@ def main(module=None):
    # If module is given add it as first argument
    if not module is None:
        args.insert(0,module)
+       
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # path to the root
+   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   if options.rootDir != '': PWD = options.rootDir
+   # user configuration name
+   USETELCFG = ''
+   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
+   if options.configName == '': options.configName = USETELCFG
+   # user configuration file
+   SYSTELCFG = path.join(PWD,'configs')
+   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
+   if options.configFile != '': SYSTELCFG = options.configFile
+   if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
+   options.configFile = SYSTELCFG
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   mes = MESSAGES()  # runcode takes its version number from the CAS file
+   svnrev = ''
+   svnurl = ''
+   svnban = 'unknown revision'
+   try:
+      key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
+      tail,code = mes.runCmd('svn info '+PWD,True)
+      for line in tail.split('\n'):
+         proc = re.match(key_equals,line)
+         if proc:
+            if proc.group('key').strip() == 'Revision': svnrev = proc.group('after')[1:].strip()
+            if proc.group('key').strip() == 'URL': svnurl = proc.group('after')[1:].strip()
+   except:
+      pass
+   if svnrev+svnurl == '':
+      print '\n'.join(banner('unknown revision'))
+   else:
+      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
+      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
          print ' ... in directory: ' + dircfg + '\n ... use instead: '
          _, _, filenames = walk(dircfg).next()
-         for ffile in filenames :
-            head,tail = path.splitext(ffile)
+         for fle in filenames :
+            head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',ffile
+               print '    +> ',fle
       sys.exit(1)
    if len(args) < 2:
       print '\nThe name of the module to run and one CAS file at least are required\n'

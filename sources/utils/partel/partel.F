@@ -2,11 +2,11 @@
                      SUBROUTINE PARTEL
 !                    *****************
      & (NAMEINP, NAMECLI, NPARTS, PMETHOD, FFORMAT,
-     &  NAMESEC, NAMEZFI)
+     &  NAMESEC, NAMEZFI, NAMESEU)
 !
 !
 !***********************************************************************
-! PARALLEL   V6P2                                   21/08/2010
+! PARALLEL   V7P1                                   21/08/2010
 !***********************************************************************
 !
 !brief    PREPROCESSING STEP BEFORE A PARALLEL COMPUTATION
@@ -73,6 +73,11 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!history C. COULET (ARTELIA)
+!+       29/07/2015
+!+       V710
+!+       Modification to add the weir file management
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAMEGEO        |<--| NAME OF THE GEOMETRY FILE
 !| NAMECLI        |<--| NAME OF THE BOUNDARY CONDITIONS FILE
@@ -81,6 +86,7 @@
 !| FFORMAT        |<--| FORMAT OF THE GEOMETRY FILE
 !| NAMESEC        |<--| NAME OF THE SECTION FILE ' ' IF THERE ARE NONE
 !| NAMEZFI        |<--| NAME OF THE FRICTION ZONE FILE ' ' IF THERE ARE NONE
+!| NAMESEU        |<--| NAME OF THE WEIR FILE ' ' IF THERE ARE NONE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARTEL
@@ -102,6 +108,7 @@
       CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMESEC
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMEZFI
+      CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMESEU
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -111,10 +118,18 @@
 !
       INTEGER, ALLOCATABLE :: IKLES(:), IKLES_P(:)
       INTEGER, ALLOCATABLE :: IKLES3D(:),IKLES3D_P(:,:,:)
-      INTEGER, ALLOCATABLE :: IRAND(:),LIHBOR(:),LIUBOR(:)
+      INTEGER, ALLOCATABLE :: IRAND(:)
+      INTEGER, ALLOCATABLE :: LIHBOR(:),LIUBOR(:)
       INTEGER, ALLOCATABLE :: LIVBOR(:),LITBOR(:)
+      DOUBLE PRECISION, ALLOCATABLE :: HBOR(:),UBOR(:),VBOR(:)
+      DOUBLE PRECISION, ALLOCATABLE :: CHBORD(:)
+      DOUBLE PRECISION, ALLOCATABLE :: TBOR(:),ATBOR(:),BTBOR(:)
+      INTEGER, ALLOCATABLE :: LIHBOR_P(:),LIUBOR_P(:)
+      INTEGER, ALLOCATABLE :: LIVBOR_P(:),LITBOR_P(:)
+      DOUBLE PRECISION, ALLOCATABLE :: HBOR_P(:),UBOR_P(:),VBOR_P(:)
+      DOUBLE PRECISION, ALLOCATABLE :: CHBORD_P(:)
+      DOUBLE PRECISION, ALLOCATABLE :: TBOR_P(:),ATBOR_P(:),BTBOR_P(:)
       INTEGER, ALLOCATABLE :: NBOR(:),IKLE_BND_P(:),IKLE_BND(:)
-      INTEGER, ALLOCATABLE :: VAL_BND(:),VAL_BND_P(:)
       INTEGER, ALLOCATABLE :: NPOIN_P(:), NELEM_P(:), NPTFR_P(:)
       INTEGER, ALLOCATABLE :: NPTIR_P(:)
       INTEGER, ALLOCATABLE :: NUMLIQ(:)
@@ -165,9 +180,6 @@
       INTEGER, ALLOCATABLE :: NULONE(:,:)
       INTEGER, ALLOCATABLE :: IKLE(:,:), IKLBOR(:,:), ISEGF(:)
       INTEGER, ALLOCATABLE :: IT1(:), IT2(:), IT3(:)
-!
-      INTEGER NPOIN_TOT
-!
 !
 ! TIME MEASURING
 !
@@ -233,6 +245,16 @@
 !     PARTEL EXTENS
       CHARACTER(LEN=11) :: EXTENS
       EXTERNAL EXTENS
+!
+! #### FOR WEIRS
+!
+      INTEGER :: NSEU, NBSEU, OPSEU
+      INTEGER, ALLOCATABLE :: NUM_SEU1_P(:,:), NUM_SEU2_P(:,:)
+      INTEGER, ALLOCATABLE :: SEU_P(:,:), LIST_P(:,:), NLIST_P(:)
+      INTEGER, ALLOCATABLE :: LIST_TMP(:,:)
+      DOUBLE PRECISION, ALLOCATABLE :: XSEU1(:), YSEU1(:), ZSEU1(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XSEU2(:), YSEU2(:), ZSEU2(:)
+      LOGICAL :: WITH_WEIRS
 !
 !----------------------------------------------------------------------
 !
@@ -395,8 +417,31 @@
       CALL CHECK_ALLOCATE(IERR,'PARTEL:IKLE_BND')
       ALLOCATE(NBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:NBOR')
-      ALLOCATE(VAL_BND(NELEBD),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'PARTEL:VAL_BND')
+      ! Allocating array for the boundary conditions
+      ALLOCATE(LIHBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:LIHBOR')
+      ALLOCATE(LIUBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:LIUBOR')
+      ALLOCATE(LIVBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:LIVBOR')
+      ALLOCATE(HBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:HBOR')
+      ALLOCATE(UBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:UBOR')
+      ALLOCATE(VBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:VBOR')
+      ALLOCATE(CHBORD(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:CHBORD')
+      ALLOCATE(LITBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:LITBOR')
+      ALLOCATE(TBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:TBOR')
+      ALLOCATE(ATBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:ATBOR')
+      ALLOCATE(BTBOR(NELEBD),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'PARTEL:BTBOR')
+      ALLOCATE (NUMLIQ(NPTFR),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUMLIQ')
       ! Get the connectivity table for the boundary elements
       CALL GET_BND_CONNECTIVITY(FFORMAT,NINP,TYP_BND_ELEM,NELEBD,
      &                    NDP_BND,IKLE_BND,IERR)
@@ -404,31 +449,14 @@
       ! Fill NBOR
       CALL GET_BND_NUMBERING(FFORMAT,NINP,TYP_BND_ELEM,NPTFR,NBOR,IERR)
       ! Get the value of each boundary
-      CALL GET_BND_VALUE(FFORMAT,NINP,TYP_BND_ELEM,NELEBD,VAL_BND,
-     &                   NPTFR,NBOR,IERR)
+      CALL GET_BND_VALUE(FFORMAT,NINP,TYP_BND_ELEM,NELEBD,
+     &                   LIHBOR,LIUBOR,
+     &                   LIVBOR,HBOR,UBOR,VBOR,CHBORD,.TRUE.,
+     &                   LITBOR,TBOR,ATBOR,BTBOR,NPTFR,NBOR, IERR)
       CALL CHECK_CALL(IERR,'PARTEL:GET_BND_VALUE:NCLI')
       !
       CALL CLOSE_BND(FFORMAT,NINP,IERR)
       CALL CHECK_CALL(IERR,'PARTEL:CLOSE_BND:NCLI')
-      ! Building LIHBOR
-      ALLOCATE(LIHBOR(NPTFR),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'PARTEL:LIHBOR')
-      ALLOCATE(LIUBOR(NPTFR),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'PARTEL:LIUBOR')
-      ALLOCATE(LIVBOR(NPTFR),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'PARTEL:LIVBOR')
-      ALLOCATE(LITBOR(NPTFR),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'PARTEL:LITBOR')
-      ALLOCATE (NUMLIQ(NPTFR),STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'NUMLIQ')
-      !
-      DO K=1,NPTFR
-        LIHBOR(K) = VAL_BND(K)/1000
-        LIUBOR(K) = (VAL_BND(K) - LIHBOR(K)*1000)/100
-        LIVBOR(K) = (VAL_BND(K) - LIHBOR(K)*1000 - LIUBOR(K)*100)/10
-        LITBOR(K) = VAL_BND(K) - LIHBOR(K)*1000 - LIUBOR(K)*100
-     &              - LIVBOR(K)*10
-      ENDDO
 !
 !----------------------------------------------------------------------
 ! NUMBERING OF OPEN BOUNDARIES
@@ -505,7 +533,7 @@
 !
       IF (NAMEINP(1:3)== 'ART') THEN
         OPEN(UNIT=89,FILE='FRONT_GLOB.DAT')
-        WRITE(89,*) NPOIN_TOT
+        WRITE(89,*) NPOIN
         WRITE(89,*) NPTFR
         DO K=1,NPTFR
           WRITE(89,*) NBOR(K)
@@ -561,7 +589,6 @@
       CALL CHECK_ALLOCATE(ERR, 'EPART')
       ALLOCATE(NPART(NPOIN2),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'NPART')
-
 !
 !     PARTITIONNING METHOD
 !     1 : METIS
@@ -868,7 +895,6 @@
 !-----------------------------------------------------------------------
 ! THE CORE NAMES FOR THE OUTPUT BC FILES ACCORDING TO THE NUMBER OF PARTS
 !
-
         ! Working on the parallel informations
         IF(DIM_MESH.NE.3) THEN
         NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
@@ -938,12 +964,9 @@
 !
             WRITE (NCLM,*) K, KNOGL(NBOR(K),I),
      &                     ISEG, XSEG, YSEG, NUMLIQ(K)
-
           ENDIF
 !
         END DO
-
-
 !
         FMT4='(I7)'
         WRITE (NCLM,*) NPTIR_P(I)
@@ -1017,10 +1040,6 @@
 !
       DEALLOCATE(IFAPAR)
       DEALLOCATE(PART_P)
-      DEALLOCATE(LIHBOR)
-      DEALLOCATE(LIUBOR)
-      DEALLOCATE(LIVBOR)
-      DEALLOCATE(LITBOR)
       DEALLOCATE(NUMLIQ)
       DEALLOCATE(TAB_TMP)
       DEALLOCATE(GELEGL)
@@ -1158,15 +1177,35 @@
           ! IF
           IF(FULLY_IN) NELEBD_P = NELEBD_P + 1
         ENDDO
-
+!
         ! Writing the boundary conditions
         CALL OPEN_BND(FFORMAT,NAMECLM,NOUT,'WRITE    ',IERR)
         CALL CHECK_CALL(IERR,'PARTEL:OPEN_BND')
         !
         ALLOCATE(IKLE_BND_P(NELEBD_P*NDP_BND),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:IKLE_BND_P')
-        ALLOCATE(VAL_BND_P(NELEBD_P),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'PARTEL:VAL_BND_P')
+        ALLOCATE(LIHBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:LIHBOR_P')
+        ALLOCATE(LIUBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:LIUBOR_P')
+        ALLOCATE(LIVBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:LIVBOR_P')
+        ALLOCATE(HBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:HBOR_P')
+        ALLOCATE(UBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:UBOR_P')
+        ALLOCATE(VBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:VBOR_P')
+        ALLOCATE(CHBORD_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:CHBORD_P')
+        ALLOCATE(LITBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:LITBOR_P')
+        ALLOCATE(TBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:TBOR_P')
+        ALLOCATE(ATBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:ATBOR_P')
+        ALLOCATE(BTBOR_P(NELEBD_P),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:BTBOR_P')
         J = 0
         DO K=1,NELEBD
           ! If both point of the segment are in the partition then the segment is in the partition
@@ -1183,18 +1222,40 @@
               IKLE_BND_P(J+(L-1)*NELEBD_P) =
      &                   KNOGL(IKLE_BND(K+(L-1)*NELEBD),I)
             ENDDO
-            VAL_BND_P(J) = VAL_BND(K)
+            LIHBOR_P(J) = LIHBOR(K)
+            LIUBOR_P(J) = LIUBOR(K)
+            LIVBOR_P(J) = LIVBOR(K)
+            HBOR_P(J) = HBOR(K)
+            UBOR_P(J) = UBOR(K)
+            VBOR_P(J) = VBOR(K)
+            CHBORD_P(J) = CHBORD(K)
+            LITBOR_P(J) = LITBOR(K)
+            TBOR_P(J) = TBOR(K)
+            ATBOR_P(J) = ATBOR(K)
+            BTBOR_P(J) = BTBOR(K)
           ENDIF
         ENDDO
         CALL SET_BND(FFORMAT,NOUT,TYP_BND_ELEM,NELEBD_P,NDP_BND,
-     &               IKLE_BND_P,VAL_BND_P,IERR)
+     &               IKLE_BND_P,LIHBOR_P,LIUBOR_P,
+     &               LIVBOR_P,HBOR_P,UBOR_P,VBOR_P,CHBORD_P,
+     &               LITBOR_P,TBOR_P,ATBOR_P,BTBOR_P,IERR)
         CALL CHECK_CALL(IERR,'PARTEL:SET_BND')
         !
         CALL CLOSE_BND(FFORMAT,NOUT,IERR)
         CALL CHECK_CALL(IERR,'PARTEL:CLOSE_BND')
 
         DEALLOCATE(IKLE_BND_P)
-        DEALLOCATE(VAL_BND_P)
+        DEALLOCATE(LIHBOR_P)
+        DEALLOCATE(LIUBOR_P)
+        DEALLOCATE(LIVBOR_P)
+        DEALLOCATE(HBOR_P)
+        DEALLOCATE(UBOR_P)
+        DEALLOCATE(VBOR_P)
+        DEALLOCATE(CHBORD_P)
+        DEALLOCATE(LITBOR_P)
+        DEALLOCATE(TBOR_P)
+        DEALLOCATE(ATBOR_P)
+        DEALLOCATE(BTBOR_P)
 !
 ! TIME STAMP (SECONDS)
 !
@@ -1256,7 +1317,17 @@
       CALL CLOSE_MESH(FFORMAT,NINP,IERR)
       CALL CHECK_CALL(IERR,'PARTEL:CLOSE_MESH:NINP')
       DEALLOCATE(NBOR)
-      DEALLOCATE(VAL_BND)
+      DEALLOCATE(LIHBOR)
+      DEALLOCATE(LIUBOR)
+      DEALLOCATE(LIVBOR)
+      DEALLOCATE(HBOR)
+      DEALLOCATE(UBOR)
+      DEALLOCATE(VBOR)
+      DEALLOCATE(CHBORD)
+      DEALLOCATE(LITBOR)
+      DEALLOCATE(TBOR)
+      DEALLOCATE(ATBOR)
+      DEALLOCATE(BTBOR)
 !   -------------------------------------------------------------------
 ! //// JAJ: LA FINITA COMMEDIA FOR PARALLEL CHARACTERISTICS, BYE!
 !----------------------------------------------------------------------
@@ -1578,7 +1649,7 @@
         FRICTION(I) = VAL_ZFI
       ENDDO
       CLOSE(NZFI)
-
+!
       DO N=1,NPARTS
         NAMEOUT=TRIM(NAMEZFI)//EXTENS(NPARTS-1,N-1)
 
@@ -1592,9 +1663,184 @@
         CLOSE(NOUT)
       END DO
       DEALLOCATE(FRICTION)
-
+!
       WRITE(LU,*) 'FINISHED DEALING WITH ZONES'
       ENDIF ! WITH_ZONES
+!
+! !CCT #### DEAL WITH WEIRS
+!
+!----------------------------------------------------------------------
+!
+      WITH_WEIRS = NAMESEU(1:1) .NE. ' ' 
+      IF (NPLAN.NE.0) WITH_WEIRS = .FALSE.
+      IF(WITH_WEIRS) THEN
+!
+      WRITE(LU,*) 'DEALING WITH WEIRS WITH FILE ',TRIM(NAMESEU)
+!     Reading the weirs informations
+      NSEU=10
+      OPEN(NSEU,FILE=TRIM(NAMESEU),FORM='FORMATTED',STATUS='OLD')
+      READ(NSEU,*,END=304,ERR=305)
+      READ(NSEU,*,END=304,ERR=305) NBSEU, OPSEU
+      ALLOCATE (XSEU1(NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'XSEU1')
+      XSEU1(:) = 0
+      ALLOCATE (YSEU1(NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'YSEU1')
+      YSEU1(:) = 0
+      ALLOCATE (ZSEU1(NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'ZSEU1')
+      ZSEU1(:) = 0
+      ALLOCATE (XSEU2(NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'XSEU2')
+      XSEU2(:) = 0
+      ALLOCATE (YSEU2(NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'YSEU2')
+      YSEU2(:) = 0
+      ALLOCATE (ZSEU2(NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'ZSEU2')
+      ZSEU2(:) = 0
+      ALLOCATE (NUM_SEU1_P(4,NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU1_P')
+      NUM_SEU1_P(:,:) = 0
+      ALLOCATE (NUM_SEU2_P(4,NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU2_P')
+      NUM_SEU2_P(:,:) = 0
+!
+      DO J=1,NBSEU
+        READ(NSEU,*,END=304,ERR=305) I, 
+     &       XSEU1(J), YSEU1(J), ZSEU1(J),
+     &       (NUM_SEU1_P(K,J), K = 1,4),
+     &       XSEU2(J), YSEU2(J), ZSEU2(J),
+     &       (NUM_SEU2_P(K,J), K = 1,4)
+      END DO
+      CLOSE(NSEU)
+!
+      ALLOCATE (PART_P(NPOIN2,0:NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'PART_P')
+      PART_P(:,:)=0
+!
+      DO N=1,NPARTS
+        DO I=1, NPOIN2
+          IF (KNOGL(I,N).GT.0) THEN
+            PART_P(I,0)=PART_P(I,0)+1
+            POS=PART_P(I,0)
+            PART_P(I,POS)=N
+          ENDIF
+        END DO
+      END DO
+!
+      DO I=1, NPOIN2
+        WRITE(LU,*) I, PART_P(I,0), (KNOGL(I,K), K=1,NPARTS)
+      END DO
+!
+      ALLOCATE (SEU_P(NBSEU,NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'SEU_P')
+      SEU_P(:,:)=0
+!
+      DO N=1,NPARTS
+        DO J=1,NBSEU
+          DO K=1,4
+            IF (KNOGL(NUM_SEU1_P(K,J),N).GT.0) THEN
+              SEU_P(J,N)=1
+            END IF
+            IF (KNOGL(NUM_SEU2_P(K,J),N).GT.0) THEN
+              SEU_P(J,N)=1
+            END IF
+          END DO
+        END DO
+      END DO
+!
+      ALLOCATE (NLIST_P(NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NLIST_P')
+      NLIST_P(:)=0
+      ALLOCATE (LIST_P(8*NBSEU,NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'LIST_P')
+      LIST_P(:,:)=0
+!
+      DO N=1,NPARTS
+        DO J=1,NBSEU
+          IF (SEU_P(J,N).GT.0) THEN
+            DO K=1,4
+              DO L=1, NLIST_P(N)
+                IF (NUM_SEU1_P(K,J) == LIST_P(L,N)) GOTO 602
+                IF (NUM_SEU1_P(K,J) < LIST_P(L,N)) GOTO 601
+              END DO
+ 601          CONTINUE             
+              NLIST_P(N)=NLIST_P(N)+1
+              DO I= NLIST_P(N),L+1,-1
+                LIST_P(I,N) = LIST_P(I-1,N)
+              END DO
+              LIST_P(L,N)=NUM_SEU1_P(K,J)
+ 602          CONTINUE             
+!
+              DO L=1, NLIST_P(N)
+                IF (NUM_SEU2_P(K,J) == LIST_P(L,N)) GOTO 604
+                IF (NUM_SEU2_P(K,J) < LIST_P(L,N)) GOTO 603
+              END DO
+ 603          CONTINUE             
+              NLIST_P(N)=NLIST_P(N)+1
+              DO I= NLIST_P(N),L+1,-1
+                LIST_P(I,N) = LIST_P(I-1,N)
+              END DO
+              LIST_P(L,N)=NUM_SEU2_P(K,J)
+ 604          CONTINUE             
+!
+            END DO
+          END IF
+        END DO
+      END DO
+!
+      ALLOCATE (LIST_TMP(2,NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'LIST_TMP')
+!
+      DO N=1,NPARTS
+        NAMEOUT=TRIM(NAMESEU)//EXTENS(NPARTS-1,N-1)
+        WRITE(LU,*) 'WRITING: ', TRIM(NAMEOUT)
+        OPEN (NOUT,FILE=TRIM(NAMEOUT),FORM='FORMATTED',STATUS='NEW')
+        WRITE(NOUT,*) ' Nb de singularites Option Utan'
+        WRITE(NOUT,*) SUM(SEU_P(:,N)), OPSEU
+        I = 1
+        DO J=1,NBSEU
+          IF (SEU_P(J,N).GT.0) THEN
+            WRITE(NOUT,*) I, 
+     &         XSEU1(J), YSEU1(J), ZSEU1(J),
+     &         (NUM_SEU1_P(K,J), K = 1,4),
+     &         XSEU2(J), YSEU2(J), ZSEU2(J),
+     &         (NUM_SEU2_P(K,J), K = 1,4)
+            I = I + 1
+          END IF
+        END DO
+        WRITE(NOUT,*) NLIST_P(N)
+        IF (NLIST_P(N)>0) THEN
+          DO I=1, NLIST_P(N)
+            LIST_TMP(:,:)=0
+            DO K=1, PART_P(LIST_P(I,N),0)
+              LIST_TMP(1,K) = PART_P(LIST_P(I,N),K)
+              LIST_TMP(2,K) = KNOGL(LIST_P(I,N),PART_P(LIST_P(I,N),K))
+            END DO
+            WRITE(NOUT,*) LIST_P(I,N),(LIST_TMP(1,K)-1,LIST_TMP(2,K), 
+     &                    K=1,NBMAXNSHARE)
+          END DO
+        END IF
+        CLOSE(NOUT)
+      END DO
+!
+      DEALLOCATE(XSEU1)
+      DEALLOCATE(YSEU1)
+      DEALLOCATE(ZSEU1)
+      DEALLOCATE(XSEU2)
+      DEALLOCATE(YSEU2)
+      DEALLOCATE(ZSEU2)
+      DEALLOCATE(NUM_SEU1_P)
+      DEALLOCATE(NUM_SEU2_P)
+      DEALLOCATE(PART_P)
+      DEALLOCATE(SEU_P)
+      DEALLOCATE(NLIST_P)
+      DEALLOCATE(LIST_P)
+      DEALLOCATE(LIST_TMP)
+!
+      WRITE(LU,*) 'FINISHED DEALING WITH WEIRS'
+      ENDIF ! WITH_WEIRS
 !
 !----------------------------------------------------------------------
 !
@@ -1646,6 +1892,8 @@
  303  WRITE(LU,*) 'ERROR WITH ZONE FILE FORMAT'
       GO TO 999
  304  WRITE(LU,*) 'ABNORMAL END OF FILE'
+      GO TO 999
+ 305  WRITE(LU,*) 'ERROR WITH WEIR FILE FORMAT'
       GO TO 999
 
 !
