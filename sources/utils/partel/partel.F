@@ -74,8 +74,8 @@
 !+       Modification to comply with the hermes module
 !
 !history C. COULET (ARTELIA)
-!+       29/07/2015
-!+       V710
+!+       19/08/2015
+!+       V7P0
 !+       Modification to add the weir file management
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -249,6 +249,7 @@
 ! #### FOR WEIRS
 !
       INTEGER :: NSEU, NBSEU, OPSEU
+      INTEGER, ALLOCATABLE :: NUM_SEU1(:,:), NUM_SEU2(:,:)
       INTEGER, ALLOCATABLE :: NUM_SEU1_P(:,:), NUM_SEU2_P(:,:)
       INTEGER, ALLOCATABLE :: SEU_P(:,:), LIST_P(:,:), NLIST_P(:)
       INTEGER, ALLOCATABLE :: LIST_TMP(:,:)
@@ -1699,22 +1700,26 @@
       ALLOCATE (ZSEU2(NBSEU), STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'ZSEU2')
       ZSEU2(:) = 0
-      ALLOCATE (NUM_SEU1_P(4,NBSEU), STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU1_P')
-      NUM_SEU1_P(:,:) = 0
-      ALLOCATE (NUM_SEU2_P(4,NBSEU), STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU2_P')
-      NUM_SEU2_P(:,:) = 0
+      ALLOCATE (NUM_SEU1(4,NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU1')
+      NUM_SEU1(:,:) = 0
+      ALLOCATE (NUM_SEU2(4,NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU2')
+      NUM_SEU2(:,:) = 0
 !
       DO J=1,NBSEU
         READ(NSEU,*,END=304,ERR=305) I, 
      &       XSEU1(J), YSEU1(J), ZSEU1(J),
-     &       (NUM_SEU1_P(K,J), K = 1,4),
+     &       (NUM_SEU1(K,J), K = 1,4),
      &       XSEU2(J), YSEU2(J), ZSEU2(J),
-     &       (NUM_SEU2_P(K,J), K = 1,4)
+     &       (NUM_SEU2(K,J), K = 1,4)
       END DO
       CLOSE(NSEU)
 !
+      ALLOCATE (NUM_SEU1_P(4,NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU1_P')
+      ALLOCATE (NUM_SEU2_P(4,NBSEU), STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NUM_SEU2_P')
       ALLOCATE (PART_P(NPOIN2,0:NBMAXNSHARE),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'PART_P')
       PART_P(:,:)=0
@@ -1729,10 +1734,6 @@
         END DO
       END DO
 !
-      DO I=1, NPOIN2
-        WRITE(LU,*) I, PART_P(I,0), (KNOGL(I,K), K=1,NPARTS)
-      END DO
-!
       ALLOCATE (SEU_P(NBSEU,NBMAXNSHARE),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'SEU_P')
       SEU_P(:,:)=0
@@ -1740,10 +1741,10 @@
       DO N=1,NPARTS
         DO J=1,NBSEU
           DO K=1,4
-            IF (KNOGL(NUM_SEU1_P(K,J),N).GT.0) THEN
+            IF (KNOGL(NUM_SEU1(K,J),N).GT.0) THEN
               SEU_P(J,N)=1
             END IF
-            IF (KNOGL(NUM_SEU2_P(K,J),N).GT.0) THEN
+            IF (KNOGL(NUM_SEU2(K,J),N).GT.0) THEN
               SEU_P(J,N)=1
             END IF
           END DO
@@ -1762,27 +1763,27 @@
           IF (SEU_P(J,N).GT.0) THEN
             DO K=1,4
               DO L=1, NLIST_P(N)
-                IF (NUM_SEU1_P(K,J) == LIST_P(L,N)) GOTO 602
-                IF (NUM_SEU1_P(K,J) < LIST_P(L,N)) GOTO 601
+                IF (NUM_SEU1(K,J) == LIST_P(L,N)) GOTO 602
+                IF (NUM_SEU1(K,J) < LIST_P(L,N)) GOTO 601
               END DO
  601          CONTINUE             
               NLIST_P(N)=NLIST_P(N)+1
               DO I= NLIST_P(N),L+1,-1
                 LIST_P(I,N) = LIST_P(I-1,N)
               END DO
-              LIST_P(L,N)=NUM_SEU1_P(K,J)
+              LIST_P(L,N)=NUM_SEU1(K,J)
  602          CONTINUE             
 !
               DO L=1, NLIST_P(N)
-                IF (NUM_SEU2_P(K,J) == LIST_P(L,N)) GOTO 604
-                IF (NUM_SEU2_P(K,J) < LIST_P(L,N)) GOTO 603
+                IF (NUM_SEU2(K,J) == LIST_P(L,N)) GOTO 604
+                IF (NUM_SEU2(K,J) < LIST_P(L,N)) GOTO 603
               END DO
  603          CONTINUE             
               NLIST_P(N)=NLIST_P(N)+1
               DO I= NLIST_P(N),L+1,-1
                 LIST_P(I,N) = LIST_P(I-1,N)
               END DO
-              LIST_P(L,N)=NUM_SEU2_P(K,J)
+              LIST_P(L,N)=NUM_SEU2(K,J)
  604          CONTINUE             
 !
             END DO
@@ -1794,6 +1795,35 @@
       CALL CHECK_ALLOCATE(ERR, 'LIST_TMP')
 !
       DO N=1,NPARTS
+!
+        NUM_SEU1_P(:,:) = 0
+        NUM_SEU2_P(:,:) = 0
+        DO J=1,NBSEU
+          DO K=1,4
+            DO L=1, NLIST_P(N)
+              IF (NUM_SEU1(K,J)==LIST_P(L,N)) THEN
+                NUM_SEU1_P(K,J) = L
+                GOTO 605
+              END IF
+            ENDDO
+            WRITE(LU,*) 'HOUSTON ON A UN PROBLEME'
+ 605        CONTINUE           
+          END DO
+        END DO
+!
+        DO J=1,NBSEU
+          DO K=1,4
+            DO L=1, NLIST_P(N)
+              IF (NUM_SEU2(K,J)==LIST_P(L,N)) THEN
+                NUM_SEU2_P(K,J) = L
+                GOTO 606
+              END IF
+            ENDDO
+            WRITE(LU,*) 'HOUSTON ON A UN PROBLEME'
+ 606        CONTINUE           
+          END DO
+        END DO
+!
         NAMEOUT=TRIM(NAMESEU)//EXTENS(NPARTS-1,N-1)
         WRITE(LU,*) 'WRITING: ', TRIM(NAMEOUT)
         OPEN (NOUT,FILE=TRIM(NAMEOUT),FORM='FORMATTED',STATUS='NEW')
@@ -1831,6 +1861,8 @@
       DEALLOCATE(XSEU2)
       DEALLOCATE(YSEU2)
       DEALLOCATE(ZSEU2)
+      DEALLOCATE(NUM_SEU1)
+      DEALLOCATE(NUM_SEU2)
       DEALLOCATE(NUM_SEU1_P)
       DEALLOCATE(NUM_SEU2_P)
       DEALLOCATE(PART_P)
