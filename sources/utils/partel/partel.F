@@ -74,7 +74,7 @@
 !+       Modification to comply with the hermes module
 !
 !history C. COULET (ARTELIA)
-!+       19/08/2015
+!+       20/08/2015
 !+       V7P0
 !+       Modification to add the weir file management
 !
@@ -252,6 +252,8 @@
       INTEGER, ALLOCATABLE :: NUM_SEU1(:,:), NUM_SEU2(:,:)
       INTEGER, ALLOCATABLE :: NUM_SEU1_P(:,:), NUM_SEU2_P(:,:)
       INTEGER, ALLOCATABLE :: SEU_P(:,:), LIST_P(:,:), NLIST_P(:)
+      INTEGER, ALLOCATABLE :: CSEU_P(:,:)
+      INTEGER, ALLOCATABLE :: SEND_P(:,:,:)
       INTEGER, ALLOCATABLE :: LIST_TMP(:,:)
       DOUBLE PRECISION, ALLOCATABLE :: XSEU1(:), YSEU1(:), ZSEU1(:)
       DOUBLE PRECISION, ALLOCATABLE :: XSEU2(:), YSEU2(:), ZSEU2(:)
@@ -1737,6 +1739,9 @@
       ALLOCATE (SEU_P(NBSEU,NBMAXNSHARE),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'SEU_P')
       SEU_P(:,:)=0
+      ALLOCATE (CSEU_P(NBSEU,0:NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'CSEU_P')
+      CSEU_P(:,:)=0
 !
       DO N=1,NPARTS
         DO J=1,NBSEU
@@ -1751,16 +1756,29 @@
         END DO
       END DO
 !
+      DO N=1,NPARTS
+        DO J=1,NBSEU
+          IF (SEU_P(J,N)>0) THEN
+            CSEU_P(J,0)=CSEU_P(J,0)+1
+            POS=CSEU_P(J,0)
+            CSEU_P(J,POS)=N
+          END IF
+        END DO
+      END DO
+!
       ALLOCATE (NLIST_P(NBMAXNSHARE),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'NLIST_P')
       NLIST_P(:)=0
       ALLOCATE (LIST_P(8*NBSEU,NBMAXNSHARE),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'LIST_P')
       LIST_P(:,:)=0
+      ALLOCATE (SEND_P(0:NBMAXNSHARE,8*NBSEU,NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'SEND_P')
+      SEND_P(:,:,:)=0
 !
       DO N=1,NPARTS
         DO J=1,NBSEU
-          IF (SEU_P(J,N).GT.0) THEN
+          IF (SEU_P(J,N)>0) THEN
             DO K=1,4
               DO L=1, NLIST_P(N)
                 IF (NUM_SEU1(K,J) == LIST_P(L,N)) GOTO 602
@@ -1770,8 +1788,14 @@
               NLIST_P(N)=NLIST_P(N)+1
               DO I= NLIST_P(N),L+1,-1
                 LIST_P(I,N) = LIST_P(I-1,N)
+                DO M=0, NBMAXNSHARE
+                  SEND_P(M,I,N) = SEND_P(M,I-1,N)
+                ENDDO
               END DO
               LIST_P(L,N)=NUM_SEU1(K,J)
+              DO I=0, NBMAXNSHARE
+                SEND_P(I,L,N)=CSEU_P(J,I)
+              END DO
  602          CONTINUE             
 !
               DO L=1, NLIST_P(N)
@@ -1782,8 +1806,14 @@
               NLIST_P(N)=NLIST_P(N)+1
               DO I= NLIST_P(N),L+1,-1
                 LIST_P(I,N) = LIST_P(I-1,N)
+                DO M=0, NBMAXNSHARE
+                  SEND_P(M,I,N) = SEND_P(M,I-1,N)
+                ENDDO
               END DO
               LIST_P(L,N)=NUM_SEU2(K,J)
+              DO I=0, NBMAXNSHARE
+                SEND_P(I,L,N)=CSEU_P(J,I)
+              END DO
  604          CONTINUE             
 !
             END DO
@@ -1829,17 +1859,25 @@
         OPEN (NOUT,FILE=TRIM(NAMEOUT),FORM='FORMATTED',STATUS='NEW')
         WRITE(NOUT,*) ' Nb de singularites Option Utan'
         WRITE(NOUT,*) SUM(SEU_P(:,N)), OPSEU
-        I = 1
+! WRITE THE DESCRIPTION OF ELEMENTS OF WEIRS
         DO J=1,NBSEU
-          IF (SEU_P(J,N).GT.0) THEN
-            WRITE(NOUT,*) I, 
+          IF (SEU_P(J,N)>0) THEN
+            WRITE(NOUT,*) J, 
      &         XSEU1(J), YSEU1(J), ZSEU1(J),
      &         (NUM_SEU1_P(K,J), K = 1,4),
      &         XSEU2(J), YSEU2(J), ZSEU2(J),
      &         (NUM_SEU2_P(K,J), K = 1,4)
-            I = I + 1
           END IF
         END DO
+! WRITE THE PARALLEL INFORMATION WHICH DESCRIBE WHICH SUBDOMAIN NEED TO COMPUTE EACH ELEMENT 
+        WRITE(NOUT,*) ' // : list of SD which will compute each element'
+        DO J=1,NBSEU
+          IF (SEU_P(J,N)>0) THEN
+            WRITE(NOUT,*) J, (CSEU_P(J,K)-1,K=1,NBMAXNSHARE)
+          END IF
+        END DO
+! WRITE THE PARALLEL INFORMATION ABOUT THE NODES INVOLVED IN WEIR DESCRIPTION
+        WRITE(NOUT,*) ' // : list of receive nodes from SD'
         WRITE(NOUT,*) NLIST_P(N)
         IF (NLIST_P(N)>0) THEN
           DO I=1, NLIST_P(N)
@@ -1852,6 +1890,14 @@
      &                    K=1,NBMAXNSHARE)
           END DO
         END IF
+!
+        WRITE(NOUT,*) ' // : list of send nodes to SD'
+        IF (NLIST_P(N)>0) THEN
+          DO I=1, NLIST_P(N)
+            WRITE(NOUT,*) LIST_P(I,N),(SEND_P(K,I,N)-1, K=1,NBMAXNSHARE)
+          END DO
+        END IF
+!
         CLOSE(NOUT)
       END DO
 !
@@ -1867,6 +1913,8 @@
       DEALLOCATE(NUM_SEU2_P)
       DEALLOCATE(PART_P)
       DEALLOCATE(SEU_P)
+      DEALLOCATE(CSEU_P)
+      DEALLOCATE(SEND_P)
       DEALLOCATE(NLIST_P)
       DEALLOCATE(LIST_P)
       DEALLOCATE(LIST_TMP)
