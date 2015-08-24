@@ -74,7 +74,7 @@
 !+       Modification to comply with the hermes module
 !
 !history C. COULET (ARTELIA)
-!+       20/08/2015
+!+       24/08/2015
 !+       V7P0
 !+       Modification to add the weir file management
 !
@@ -248,12 +248,12 @@
 !
 ! #### FOR WEIRS
 !
-      INTEGER :: NSEU, NBSEU, OPSEU
+      INTEGER :: NSEU, NBSEU, OPSEU, JJ
       INTEGER, ALLOCATABLE :: NUM_SEU1(:,:), NUM_SEU2(:,:)
       INTEGER, ALLOCATABLE :: NUM_SEU1_P(:,:), NUM_SEU2_P(:,:)
-      INTEGER, ALLOCATABLE :: SEU_P(:,:), LIST_P(:,:), NLIST_P(:)
-      INTEGER, ALLOCATABLE :: CSEU_P(:,:)
-      INTEGER, ALLOCATABLE :: SEND_P(:,:,:)
+      INTEGER, ALLOCATABLE :: SEU_P(:,:), CSEU_P(:,:)
+      INTEGER, ALLOCATABLE :: LRECV_P(:,:), NRECV_P(:)
+      INTEGER, ALLOCATABLE :: LSEND_PP(:,:,:), LSEND_P(:,:), NSEND_P(:)
       INTEGER, ALLOCATABLE :: LIST_TMP(:,:)
       DOUBLE PRECISION, ALLOCATABLE :: XSEU1(:), YSEU1(:), ZSEU1(:)
       DOUBLE PRECISION, ALLOCATABLE :: XSEU2(:), YSEU2(:), ZSEU2(:)
@@ -1720,11 +1720,19 @@
 !
       ALLOCATE (NUM_SEU1_P(4,NBSEU), STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'NUM_SEU1_P')
+      NUM_SEU1_P(:,:)=0
       ALLOCATE (NUM_SEU2_P(4,NBSEU), STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'NUM_SEU2_P')
+      NUM_SEU2_P(:,:)=0
       ALLOCATE (PART_P(NPOIN2,0:NBMAXNSHARE),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'PART_P')
       PART_P(:,:)=0
+      ALLOCATE (SEU_P(NBSEU,NPARTS),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'SEU_P')
+      SEU_P(:,:)=0
+      ALLOCATE (CSEU_P(NBSEU,0:NBMAXNSHARE),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'CSEU_P')
+      CSEU_P(:,:)=0
 !
       DO N=1,NPARTS
         DO I=1, NPOIN2
@@ -1735,13 +1743,6 @@
           ENDIF
         END DO
       END DO
-!
-      ALLOCATE (SEU_P(NBSEU,NBMAXNSHARE),STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'SEU_P')
-      SEU_P(:,:)=0
-      ALLOCATE (CSEU_P(NBSEU,0:NBMAXNSHARE),STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'CSEU_P')
-      CSEU_P(:,:)=0
 !
       DO N=1,NPARTS
         DO J=1,NBSEU
@@ -1766,59 +1767,119 @@
         END DO
       END DO
 !
-      ALLOCATE (NLIST_P(NBMAXNSHARE),STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'NLIST_P')
-      NLIST_P(:)=0
-      ALLOCATE (LIST_P(8*NBSEU,NBMAXNSHARE),STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'LIST_P')
-      LIST_P(:,:)=0
-      ALLOCATE (SEND_P(0:NBMAXNSHARE,8*NBSEU,NBMAXNSHARE),STAT=ERR)
-      CALL CHECK_ALLOCATE(ERR, 'SEND_P')
-      SEND_P(:,:,:)=0
+      ALLOCATE (NRECV_P(NPARTS),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NRECV_P')
+      NRECV_P(:)=0
+      ALLOCATE (LRECV_P(8*NBSEU,NPARTS),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'LRECV_P')
+      LRECV_P(:,:)=0
+      ALLOCATE (NSEND_P(NPARTS),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'NSEND_P')
+      NSEND_P(:)=0
+      ALLOCATE (LSEND_P(8*NBSEU,NPARTS),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'LSEND_P')
+      LSEND_P(:,:)=0
+      ALLOCATE (LSEND_PP(NBMAXNSHARE,8*NBSEU,NPARTS),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'LSEND_PP')
+      LSEND_PP(:,:,:)=0
 !
       DO N=1,NPARTS
         DO J=1,NBSEU
           IF (SEU_P(J,N)>0) THEN
             DO K=1,4
-              DO L=1, NLIST_P(N)
-                IF (NUM_SEU1(K,J) == LIST_P(L,N)) GOTO 602
-                IF (NUM_SEU1(K,J) < LIST_P(L,N)) GOTO 601
+              DO L=1, NRECV_P(N)
+                IF (NUM_SEU1(K,J) == LRECV_P(L,N)) GOTO 602
+                IF (NUM_SEU1(K,J) < LRECV_P(L,N)) GOTO 601
               END DO
  601          CONTINUE             
-              NLIST_P(N)=NLIST_P(N)+1
-              DO I= NLIST_P(N),L+1,-1
-                LIST_P(I,N) = LIST_P(I-1,N)
-                DO M=0, NBMAXNSHARE
-                  SEND_P(M,I,N) = SEND_P(M,I-1,N)
-                ENDDO
+              NRECV_P(N)=NRECV_P(N)+1
+              DO I= NRECV_P(N),L+1,-1
+                LRECV_P(I,N) = LRECV_P(I-1,N)
               END DO
-              LIST_P(L,N)=NUM_SEU1(K,J)
-              DO I=0, NBMAXNSHARE
-                SEND_P(I,L,N)=CSEU_P(J,I)
-              END DO
+              LRECV_P(L,N)=NUM_SEU1(K,J)
  602          CONTINUE             
 !
-              DO L=1, NLIST_P(N)
-                IF (NUM_SEU2(K,J) == LIST_P(L,N)) GOTO 604
-                IF (NUM_SEU2(K,J) < LIST_P(L,N)) GOTO 603
+              DO L=1, NRECV_P(N)
+                IF (NUM_SEU2(K,J) == LRECV_P(L,N)) GOTO 604
+                IF (NUM_SEU2(K,J) < LRECV_P(L,N)) GOTO 603
               END DO
  603          CONTINUE             
-              NLIST_P(N)=NLIST_P(N)+1
-              DO I= NLIST_P(N),L+1,-1
-                LIST_P(I,N) = LIST_P(I-1,N)
-                DO M=0, NBMAXNSHARE
-                  SEND_P(M,I,N) = SEND_P(M,I-1,N)
-                ENDDO
+              NRECV_P(N)=NRECV_P(N)+1
+              DO I= NRECV_P(N),L+1,-1
+                LRECV_P(I,N) = LRECV_P(I-1,N)
               END DO
-              LIST_P(L,N)=NUM_SEU2(K,J)
-              DO I=0, NBMAXNSHARE
-                SEND_P(I,L,N)=CSEU_P(J,I)
-              END DO
+              LRECV_P(L,N)=NUM_SEU2(K,J)
  604          CONTINUE             
-!
             END DO
           END IF
         END DO
+      END DO
+!
+      DO J=1,NBSEU
+        IF (CSEU_P(J,0)>1) THEN ! =1 means only computed by one domain.
+          write(lu,*) '0: ',J
+          DO M=1, CSEU_P(J,0)
+            N = CSEU_P(J,M)
+            DO K=1,4
+              IF(KNOGL(NUM_SEU1(K,J),N)>0) THEN
+                DO L=1, NSEND_P(N)
+                  IF (NUM_SEU1(K,J) == LSEND_P(L,N)) GOTO 702
+                  IF (NUM_SEU1(K,J) < LSEND_P(L,N)) GOTO 701
+                END DO
+ 701            CONTINUE             
+                NSEND_P(N)=NSEND_P(N)+1
+                write(lu,*) '1: ', N, NSEND_P(N)
+                DO I= NSEND_P(N),L+1,-1
+                  LSEND_P(I,N) = LSEND_P(I-1,N)
+                  LSEND_PP(:,I,N) = LSEND_PP(:,I-1,N)
+                END DO
+                LSEND_P(L,N)=NUM_SEU1(K,J)
+                LSEND_PP(:,L,N)=0
+ 702            CONTINUE
+                DO I=1, CSEU_P(J,0)
+                  IF (CSEU_P(J,I)/=N) THEN
+                    DO JJ = 1, NBMAXNSHARE
+                      IF (CSEU_P(J,I) == LSEND_PP(JJ,L,N)) GOTO 703
+                      IF (LSEND_PP(JJ,L,N) == 0) THEN
+                        LSEND_PP(JJ,L,N) = CSEU_P(J,I)
+                        GOTO 703
+                      END IF
+                    END DO
+                  END IF
+ 703              CONTINUE
+                END DO
+              END IF
+!              
+              IF(KNOGL(NUM_SEU2(K,J),N)>0) THEN
+                DO L=1, NSEND_P(N)
+                  IF (NUM_SEU2(K,J) == LSEND_P(L,N)) GOTO 705
+                  IF (NUM_SEU2(K,J) < LSEND_P(L,N)) GOTO 704
+                END DO
+ 704            CONTINUE             
+                NSEND_P(N)=NSEND_P(N)+1
+                DO I= NSEND_P(N),L+1,-1
+                  LSEND_P(I,N) = LSEND_P(I-1,N)
+                  LSEND_PP(:,I,N) = LSEND_PP(:,I-1,N)
+                END DO
+                LSEND_P(L,N)=NUM_SEU2(K,J)
+                LSEND_PP(:,L,N)=0
+ 705            CONTINUE             
+                DO I=1, CSEU_P(J,0)
+                  IF (CSEU_P(J,I)/=N) THEN
+                    DO JJ = 1, NBMAXNSHARE
+                      IF (CSEU_P(J,I) == LSEND_PP(JJ,L,N)) GOTO 706
+                      IF (LSEND_PP(JJ,L,N) == 0) THEN
+                        LSEND_PP(JJ,L,N) = CSEU_P(J,I)
+                        GOTO 706
+                      END IF
+                    END DO
+                  END IF
+ 706              CONTINUE
+                END DO
+              END IF
+            END DO
+          END DO
+        END IF
       END DO
 !
       ALLOCATE (LIST_TMP(2,NBMAXNSHARE),STAT=ERR)
@@ -1829,29 +1890,29 @@
         NUM_SEU1_P(:,:) = 0
         NUM_SEU2_P(:,:) = 0
         DO J=1,NBSEU
-          DO K=1,4
-            DO L=1, NLIST_P(N)
-              IF (NUM_SEU1(K,J)==LIST_P(L,N)) THEN
-                NUM_SEU1_P(K,J) = L
-                GOTO 605
-              END IF
-            ENDDO
-            WRITE(LU,*) 'HOUSTON ON A UN PROBLEME'
- 605        CONTINUE           
-          END DO
-        END DO
+          IF (SEU_P(J,N)>0) THEN
+            DO K=1,4
+              DO L=1, NRECV_P(N)
+                IF (NUM_SEU1(K,J)==LRECV_P(L,N)) THEN
+                  NUM_SEU1_P(K,J) = L
+                  GOTO 605
+                END IF
+              ENDDO
+              WRITE(LU,*) 'HOUSTON ON A UN PROBLEME (1)', J, K, L
+ 605          CONTINUE           
+            END DO
 !
-        DO J=1,NBSEU
-          DO K=1,4
-            DO L=1, NLIST_P(N)
-              IF (NUM_SEU2(K,J)==LIST_P(L,N)) THEN
-                NUM_SEU2_P(K,J) = L
-                GOTO 606
-              END IF
-            ENDDO
-            WRITE(LU,*) 'HOUSTON ON A UN PROBLEME'
- 606        CONTINUE           
-          END DO
+            DO K=1,4
+              DO L=1, NRECV_P(N)
+                IF (NUM_SEU2(K,J)==LRECV_P(L,N)) THEN
+                  NUM_SEU2_P(K,J) = L
+                  GOTO 606
+                END IF
+              ENDDO
+              WRITE(LU,*) 'HOUSTON ON A UN PROBLEME (2)', J, K, L
+ 606          CONTINUE           
+            END DO
+          END IF
         END DO
 !
         NAMEOUT=TRIM(NAMESEU)//EXTENS(NPARTS-1,N-1)
@@ -1878,23 +1939,25 @@
         END DO
 ! WRITE THE PARALLEL INFORMATION ABOUT THE NODES INVOLVED IN WEIR DESCRIPTION
         WRITE(NOUT,*) ' // : list of receive nodes from SD'
-        WRITE(NOUT,*) NLIST_P(N)
-        IF (NLIST_P(N)>0) THEN
-          DO I=1, NLIST_P(N)
+        WRITE(NOUT,*) NRECV_P(N)
+        IF (NRECV_P(N)>0) THEN
+          DO I=1, NRECV_P(N)
             LIST_TMP(:,:)=0
-            DO K=1, PART_P(LIST_P(I,N),0)
-              LIST_TMP(1,K) = PART_P(LIST_P(I,N),K)
-              LIST_TMP(2,K) = KNOGL(LIST_P(I,N),PART_P(LIST_P(I,N),K))
+            DO K=1, PART_P(LRECV_P(I,N),0)
+              LIST_TMP(1,K) = PART_P(LRECV_P(I,N),K)
+              LIST_TMP(2,K) = KNOGL(LRECV_P(I,N),PART_P(LRECV_P(I,N),K))
             END DO
-            WRITE(NOUT,*) LIST_P(I,N),(LIST_TMP(1,K)-1,LIST_TMP(2,K), 
+            WRITE(NOUT,*) LRECV_P(I,N),(LIST_TMP(1,K)-1,LIST_TMP(2,K), 
      &                    K=1,NBMAXNSHARE)
           END DO
         END IF
 !
         WRITE(NOUT,*) ' // : list of send nodes to SD'
-        IF (NLIST_P(N)>0) THEN
-          DO I=1, NLIST_P(N)
-            WRITE(NOUT,*) LIST_P(I,N),(SEND_P(K,I,N)-1, K=1,NBMAXNSHARE)
+        WRITE(NOUT,*) NSEND_P(N)
+        IF (NSEND_P(N)>0) THEN
+          DO I=1, NSEND_P(N)
+            WRITE(NOUT,*) LSEND_P(I,N),(LSEND_PP(K,I,N)-1,
+     &                    K=1,NBMAXNSHARE)
           END DO
         END IF
 !
@@ -1914,9 +1977,10 @@
       DEALLOCATE(PART_P)
       DEALLOCATE(SEU_P)
       DEALLOCATE(CSEU_P)
-      DEALLOCATE(SEND_P)
-      DEALLOCATE(NLIST_P)
-      DEALLOCATE(LIST_P)
+      DEALLOCATE(LSEND_P)
+      DEALLOCATE(LSEND_PP)
+      DEALLOCATE(NRECV_P)
+      DEALLOCATE(LRECV_P)
       DEALLOCATE(LIST_TMP)
 !
       WRITE(LU,*) 'FINISHED DEALING WITH WEIRS'
