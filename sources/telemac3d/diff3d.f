@@ -341,17 +341,29 @@
 !
       IF(YASCE.AND.NSCE.GT.0) THEN
         DO IS=1,NSCE
-!         IF INTAKE FSCE=F, SO NO EXTRA TERM
-          IIS=IS
-!         IN PARALLEL MODE SOURCES WITHOUT PARCOM
-          IF(NCSIZE.GT.1) IIS=IIS+NSCE
-          DO I=1,NPOIN3
-!           EXPLICIT SOURCE TERM
-            SEM3D%R(I) = SEM3D%R(I)
-     &                 + MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*
-     &            (FSCE(IS)-(1.D0-TETASUPG)*FN%R(I))
-!           IMPLICIT SOURCE TERM : SEE BELOW
-          ENDDO
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+!          IF INTAKE FSCE=F, SO NO EXTRA TERM
+            IIS=IS
+!           IN PARALLEL MODE SOURCES WITHOUT PARCOM
+            IF(NCSIZE.GT.1) IIS=IIS+NSCE
+            DO I=1,NPOIN3
+!             EXPLICIT SOURCE TERM
+              SEM3D%R(I) = SEM3D%R(I)
+     &                   + MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*
+     &              (FSCE(IS)-(1.D0-TETASUPG)*FN%R(I))
+!            IMPLICIT SOURCE TERM : SEE BELOW
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
+            DO I=1,NPOIN3
+!             EXPLICIT SOURCE TERM
+              SEM3D%R(I) = SEM3D%R(I)
+     &                   + MAX(SOURCES%ADR(1)%P%R(I),0.D0)*
+     &              (FSCE(IS)-(1.D0-TETASUPG)*FN%R(I))
+!            IMPLICIT SOURCE TERM : SEE BELOW
+            ENDDO
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -400,17 +412,27 @@
 !     SOURCES INSIDE THE DOMAIN
 !
       IF(YASCE.AND.NSCE.GT.0) THEN
-        DO IS=1,NSCE
-!         IF INTAKE FSCE=T, SO NO EXTRA TERM
-          IIS=IS
-!         IN PARALLEL MODE SOURCES WITHOUT PARCOM
-          IF(NCSIZE.GT.1) IIS=IIS+NSCE
+        IF(OPTSOU.EQ.1) THEN
+        ! SOURCE NOT CONSIDERED AS A DIRAC
+          DO IS=1,NSCE
+!           IF INTAKE FSCE=T, SO NO EXTRA TERM
+            IIS=IS
+!           IN PARALLEL MODE SOURCES WITHOUT PARCOM
+            IF(NCSIZE.GT.1) IIS=IIS+NSCE
+            DO I=1,NPOIN3
+!             IMPLICIT SOURCE TERM
+              MTRA2%D%R(I)=MTRA2%D%R(I)+
+     &                     MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*TETASUPG
+            ENDDO
+          ENDDO
+        ELSE IF(OPTSOU.EQ.2) THEN
+        ! SOURCE CONSIDERED AS A DIRAC
           DO I=1,NPOIN3
 !           IMPLICIT SOURCE TERM
             MTRA2%D%R(I)=MTRA2%D%R(I)+
-     &                   MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*TETASUPG
+     &                   MAX(SOURCES%ADR(1)%P%R(I),0.D0)*TETASUPG
           ENDDO
-        ENDDO
+        ENDIF
       ENDIF
 !
 !     RAIN (ALL TRACERS) - IMPLICIT PART

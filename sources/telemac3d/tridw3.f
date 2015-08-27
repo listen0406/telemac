@@ -7,7 +7,7 @@
      & SIGMAG,OPTBAN,MESH3D,MTRA1,MASKEL,NPOIN2,T2_01,NPLAN,
      & FLUEXT,NSCE,SOURCES,RAIN,PLUIE,FLUINT,NETAGE,UNSV2D,SVIDE,
      & NELEM2,MSK,N_ADV,VOLU2D,INFOGR,DSSUDT,IELM3,DM1,
-     & GRAZCO,MESH2D,SEM3D,NELEM3,GRADZF)
+     & GRAZCO,MESH2D,SEM3D,NELEM3,GRADZF,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -85,7 +85,7 @@
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,IELM3,NELEM3,NETAGE
       INTEGER, INTENT(IN)           :: NPLAN,NSCE,OPTBAN,N_ADV(0:15)
-      INTEGER, INTENT(IN)           :: NELEM2
+      INTEGER, INTENT(IN)           :: NELEM2,OPTSOU
       LOGICAL, INTENT(IN)           :: RAIN,MSK,INFOGR,SIGMAG
       DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WSCONV,FLUVER,SUMFLU,ERROR,FLUINT
@@ -211,12 +211,21 @@
 !       LIKE WITH PREVIOUS TRIDW2)
         IF(NSCE.GT.0) THEN
 !         WITH SOURCES
-          DO IS=1,NSCE
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              DO I=1,NPOIN3
+!               NON ASSEMBLED SOURCES
+                SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(IS+NSCE)%P%R(I)
+              ENDDO
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
             DO I=1,NPOIN3
 !             NON ASSEMBLED SOURCES
-              SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(IS+NSCE)%P%R(I)
+              SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(1)%P%R(I)
             ENDDO
-          ENDDO
+          ENDIF
         ENDIF
         IF(RAIN) THEN
           DO IPOIN2=1,NPOIN2

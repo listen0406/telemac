@@ -67,13 +67,18 @@
 !     + SOURCE
 !
       IF(NSCE.GE.1) THEN
-        DO IS=1,NSCE
-          IIS=IS
-!         HERE SOURCES IN THE NON ASSEMBLED (PARCOM) FORM
-!         SEE SOURCES_SINKS
-          IF(NCSIZE.GT.1) IIS=IS+NSCE
-          CALL OS('X=X+Y   ',X=DIVU,Y=SOURCES%ADR(IIS)%P)
-        ENDDO
+        IF(OPTSOU.EQ.1) THEN
+        ! SOURCE NOT CONSIDERED AS A DIRAC
+          DO IS=1,NSCE
+            IIS=IS
+!           HERE SOURCES IN THE NON ASSEMBLED (PARCOM) FORM
+!           SEE SOURCES_SINKS
+            IF(NCSIZE.GT.1) IIS=IS+NSCE
+            CALL OS('X=X+Y   ',X=DIVU,Y=SOURCES%ADR(IIS)%P)
+          ENDDO
+        ELSE IF(OPTSOU.EQ.2) THEN
+          CALL OS('X=X+Y   ',X=DIVU,Y=SOURCES%ADR(1)%P)
+        ENDIF
       ENDIF
 !
 !     + RAIN

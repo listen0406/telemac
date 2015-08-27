@@ -135,13 +135,19 @@
 !       WITH OPTIONS 2 AND 3, THIS IS ALREADY IN RHS_PRESSURE
 !
         IF(NSCE.GE.1) THEN
-          DO IS=1,NSCE
-            IIS=IS
-!           HERE SOURCES IN THE NON ASSEMBLED (PARCOM) FORM
-!           SEE SOURCES_SINKS
-            IF(NCSIZE.GT.1) IIS=IS+NSCE
-            CALL OS('X=X+Y   ',X=SEM3D,Y=SOURCES%ADR(IIS)%P)
-          ENDDO
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              IIS=IS
+!             HERE SOURCES IN THE NON ASSEMBLED (PARCOM) FORM
+!             SEE SOURCES_SINKS
+              IF(NCSIZE.GT.1) IIS=IS+NSCE
+              CALL OS('X=X+Y   ',X=SEM3D,Y=SOURCES%ADR(IIS)%P)
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
+            CALL OS('X=X+Y   ',X=SEM3D,Y=SOURCES%ADR(1)%P)
+          ENDIF
         ENDIF
 !
       ELSEIF(OPT.EQ.2.OR.OPT.EQ.3) THEN

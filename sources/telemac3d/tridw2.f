@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(WSCONV,VOLU,VOLUN,SEM2D,FLUINT,FLUEXT,SOURCES,NSCE,NETAGE,NPOIN2,
-     & DT,UNSV2D,MESH2D)
+     & DT,UNSV2D,MESH2D,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -96,7 +96,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NSCE,NETAGE,NPOIN2
+      INTEGER, INTENT(IN)           :: NSCE,NETAGE,NPOIN2,OPTSOU
       DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WSCONV,SEM2D
       TYPE(BIEF_OBJ), INTENT(IN)    :: VOLU,VOLUN,FLUINT,FLUEXT
@@ -146,11 +146,21 @@
         IF(NSCE.GT.0) THEN
 !         WITH SOURCES
           DO IS=1,NSCE
-          DO I=1,NPOIN2
-            IAD2=(IETAGE-1)*NPOIN2+I
-            SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
-     &                            + SOURCES%ADR(IS)%P%R(IAD2)
-          ENDDO
+            IF(OPTSOU.EQ.1) THEN
+            ! SOURCE NOT CONSIDERED AS A DIRAC
+              DO I=1,NPOIN2
+                IAD2=(IETAGE-1)*NPOIN2+I
+                SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
+     &                              + SOURCES%ADR(IS)%P%R(IAD2)
+              ENDDO
+            ELSE IF(OPTSOU.EQ.2) THEN
+            ! SOURCE CONSIDERED AS A DIRAC
+              DO I=1,NPOIN2
+                IAD2=(IETAGE-1)*NPOIN2+I
+                SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
+     &                              + SOURCES%ADR(1)%P%R(IAD2)
+              ENDDO
+            ENDIF
           ENDDO
         ENDIF
 !
