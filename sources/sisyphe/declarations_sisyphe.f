@@ -507,9 +507,9 @@
 !
       TYPE(BIEF_OBJ), TARGET :: MASK
 !
-!     BLOCK OF WORKING ARRAYS
+!     BLOCKS OF WORKING ARRAYS
 !
-      TYPE(BIEF_OBJ), TARGET :: TB
+      TYPE(BIEF_OBJ), TARGET :: TB,TB2
 !
 !     BLOCK OF PRIVATE VECTORS
 !
@@ -650,77 +650,83 @@
 !     OPTION FOR THE DIFFUSION OF TRACER
 !
       INTEGER OPDTRA
-!> @brief OPTION FOR THE DISPERSION
-! option pour la dispersion
+!
+!     OPTION FOR THE DISPERSION
+! 
       INTEGER OPTDIF
-!> @brief 'SUPG OPTION'
+!
+!     SUPG OPTION
 !
       INTEGER OPTSUP
-!> @brief NUMBER OF ITERATIONS WITH CONSTANT FLOW DISCHARGE
-! nombre d'iterations pour telemac
+!
+!     NUMBER OF ITERATIONS WITH CONSTANT FLOW DISCHARGE
+!
       INTEGER :: NCONDIS
-!> @brief LAW OF BOTTOM FRICTION
-! loi de frottement sur le fond
+!
+!     LAW OF BOTTOM FRICTION
+! 
       INTEGER KFROT
-!> @brief BED-LOAD TRANSPORT FORMULA
-! formule de transport solide
+!
+!     BED-LOAD TRANSPORT FORMULA
+! 
       INTEGER ICF
+!
 !> @brief
 !
       INTEGER NPAS
-!> @brief NUMBER OF TIDES OR FLOODS
-! nombre de marees ou crues
+!
+!     NUMBER OF TIDES OR FLOODS
+! 
       INTEGER NMAREE
-!> @brief
 !
       INTEGER LEOPR
-!> @brief
 !
       INTEGER LISPR
-!> @brief
 !
       INTEGER NVARCL
-!> @brief
 !
       INTEGER IELMT,IELMH_SIS,IELMU_SIS,IELMX
-!> @brief
+!
 ! standard du fichier de geometrie
       INTEGER STDGEO
-!> @brief
 !
       INTEGER LOGDES ,LOGPRE ,OPTBAN ,LVMAC
-!> @brief HYDRODYNAMIC CODE
-! code de calcul utilise pour l'hydrodynamique
+!
+!     HYDRODYNAMIC CODE
+! 
       INTEGER HYDRO
-!> @brief MATRIX STORAGE
-! stockage des matrices
+!
+!     MATRIX STORAGE
+! 
       INTEGER OPTASS
-!> @brief NUMBER OF SUB-ITERATIONS
-! nombre de sous-iterations
+!
+!     NUMBER OF SUB-ITERATIONS
+! 
       INTEGER NSOUS
-!> @brief
+!
+!
 !
       INTEGER MARDAT(3),MARTIM(3),PRODUC
 !
 !     OPTION FOR THE TREATMENT OF NON ERODABLE BEDS
 ! 
       INTEGER CHOIX
-!> @brief
 !
       INTEGER PTINIL,PTINIG
-!> @brief NUMBER OF PRIVATE ARRAYS
-! nombre de tableaux prives
-      INTEGER NPRIV
-!> @brief COUPLING PERIOD
-! periode de couplage
+!
+!     NUMBER OF PRIVATE ARRAYS, NUMBER OF PRIVATE ARRAYS WITH GIVEN NAME
+!
+      INTEGER NPRIV,N_NAMES_PRIV
+!
+!     COUPLING PERIOD
+! 
       INTEGER PERCOU
-!> @brief NUMERO DU PAS DE TEMPS
+!
+!     NUMERO DU PAS DE TEMPS
 !
       INTEGER LT
-!> @brief
 !
       INTEGER RESOL
-!> @brief
 !
       INTEGER DEPER
 !
@@ -831,6 +837,11 @@
 !
       INTEGER OPTADV
 !
+!     NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES 
+!     NUMBER OF SUB-STEPS FOR DISTRIBUTIVE SCHEMES 
+!
+      INTEGER NCO_DIST,NSP_DIST
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -845,104 +856,136 @@
 !  C-VSM_FULL WRITES OUT (OR NOT) EVER
 !
       LOGICAL :: CVSM_OUT_FULL !UHM
-
-!> @brief GRAPHICAL OUTPUT
+!
+!     GRAPHICAL OUTPUT
 !
       LOGICAL :: SORLEO(MAXVAR)
-!> @brief LISTING OUTPUT
+!
+!     LISTING OUTPUT
 !
       LOGICAL :: SORIMP(MAXVAR)
-!> @brief MASKING
+!
+!     MASKING
 !
       LOGICAL :: MSK
-!> @brief WRITES OUT (OR NOT)
+!
+!     WRITES OUT (OR NOT)
 !
       LOGICAL :: ENTET
-!> @brief RESOLUTION FOR SUSPENSION IS IMPLICIT (OR NOT)
+!
+!     RESOLUTION FOR SUSPENSION IS IMPLICIT (OR NOT)
 !
       LOGICAL :: YASMI
-!> @brief SPHERICAL EQUATIONS (HARD-CODED)
+!
+!     SPHERICAL EQUATIONS (HARD-CODED)
 !
       LOGICAL :: SPHERI
-!> @brief STEADY HYDRODYNAMICS
+!
+!     STEADY HYDRODYNAMICS
 !
       LOGICAL :: PERMA
-!> @brief TIDAL FLATS
+!
+!     TIDAL FLATS
 !
       LOGICAL :: BANDEC
-!> @brief WAVE EFFECT
-! si oui, prise en compte de la houle
+!
+!     WAVE EFFECT
+! 
       LOGICAL :: HOULE
-!> @brief FALL VELOCITY (PARTIALLY HARD-CODED)
+!
+!     FALL VELOCITY (PARTIALLY HARD-CODED)
 !
       LOGICAL :: CALWC
-!> @brief SHIELDS PARAMETER
+!
+!     SHIELDS PARAMETER
 !
       LOGICAL :: CALAC
-!> @brief BEDLOAD
+!
+!     BEDLOAD
 !
       LOGICAL :: CHARR
-!> @brief LOADING LAW USED OR NOT
+!
+!     LOADING LAW USED OR NOT
 !
       LOGICAL :: NOEQUBED
-!> @brief FINITE VOLUMES
-! si oui, volumes finis
+!
+!     FINITE VOLUMES
+! 
       LOGICAL :: VF
-!> @brief MASS-LUMPING
+!
+!     MASS-LUMPING
 !
       LOGICAL :: LUMPI
-!> @brief CONSTANT FLOW DISCHARGE
+!
+!     CONSTANT FLOW DISCHARGE
 !
       LOGICAL :: LCONDIS
-!> @brief GRAIN-FEEDING
-! si oui, grain-feeding
+!
+!     GRAIN-FEEDING
+! 
       LOGICAL :: LGRAFED
-!> @brief CONSTANT ACTIVE LAYER THICKNESS
-! si oui, epaisseur de couche active constante
+!
+!     CONSTANT ACTIVE LAYER THICKNESS
+! 
       LOGICAL :: CONST_ALAYER
-!> @brief SUSPENSION
-! si oui, prise en compte de la suspension
+!
+!     SUSPENSION
+! 
       LOGICAL :: SUSP
-!> @brief MASS BALANCE
+!
+!     MASS BALANCE
 !
       LOGICAL :: BILMA
-!> @brief VALIDATION
-! si oui, validation
+!
+!     VALIDATION
+! 
       LOGICAL :: VALID
-!> @brief IMPOSED CONCENTRATION IN INFLOW
-! si oui, concentration d'equilibre en entree
+!
+!     IMPOSED CONCENTRATION IN INFLOW
+! 
       LOGICAL :: IMP_INFLOW_C
-!> @brief SECONDARY CURRENTS
-! si oui, courants secondaires
+!
+!     SECONDARY CURRENTS
+! 
       LOGICAL :: SECCURRENT
-!> @brief MASS CONCENTRATIONS IN G/L
-! si oui, concentration massique
+!
+!     MASS CONCENTRATIONS IN G/L
+! 
       LOGICAL :: UNIT
-!> @brief CORRECTION ON CONVECTION VELOCITY
-! si oui, correction du champ convecteur
+!
+!     CORRECTION ON CONVECTION VELOCITY
+! 
       LOGICAL :: CORR_CONV
-!> @brief COMPUTATION CONTINUED
-! si oui, suite de calcul
+!
+!     COMPUTATION CONTINUED
+! 
       LOGICAL :: DEBU
-!> @brief DIFFUSION OF SUSPENDED SEDIMENT CONCENTRATION
-! si oui, diffusion
+!
+!     DIFFUSION OF SUSPENDED SEDIMENT CONCENTRATION
+! 
       LOGICAL :: DIFT
-!> @brief SEDIMENT SLIDE
-! si oui, glissement du sediment
+!
+!     SEDIMENT SLIDE
+! 
       LOGICAL :: SLIDE
-!> @brief COHESIVE SEDIMENTS (FOR EACH CLASS)
-! si oui, sediments cohesifs
+!
+!     COHESIVE SEDIMENTS (FOR EACH CLASS)
+! 
       LOGICAL :: SEDCO(NSICLM)
-!> @brief CONSOLIDATION TAKEN INTO ACCOUNT
-! si oui, tassement du lit cohesif
+!
+!     CONSOLIDATION TAKEN INTO ACCOUNT
+! 
       LOGICAL :: TASS
-!> @brief MIXED SEDIMENTS
-! si oui, sediment mixte
+!
+!     MIXED SEDIMENTS
+! 
       LOGICAL :: MIXTE
-!> @brief COUPLING WITH DREDGESIM
-! si oui, couplage avec dredgesim
+!
+!     COUPLING WITH DREDGESIM
+! 
       LOGICAL :: DREDGESIM
-!> @brief BED FRICTION PREDICTION
+!
+!     BED FRICTION PREDICTION
 ! 
       LOGICAL :: KSPRED
 !
@@ -961,14 +1004,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!> @brief
+!
 !
       DOUBLE PRECISION RC
-!> @brief WATER DENSITY
-! masse volumique de l'eau
+!
+!     WATER DENSITY
+! 
       DOUBLE PRECISION XMVE
-!> @brief SAND DENSITY
-! masse volumique du sediment
+!
+!     SAND DENSITY
+! 
       DOUBLE PRECISION XMVS
 !> @brief COEFFICIENT FUNCTION OF THE POROSITY
 ! coefficient fonction de la porosite
@@ -1170,16 +1215,24 @@
 !> @brief
 !
       CHARACTER(LEN=3) BINRESSIS,BINREFSIS
-!> @brief
+!
+!     FOR CLANDESTINE VARIABLES
 !
       CHARACTER(LEN=32) VARCLA(NSICLM),TEXTE(MAXVAR),TEXTPR(MAXVAR)
-!> @brief
+!
+!     NAMES OF PRIVATE ARRAYS (GIVEN BY USER)
+!
+      CHARACTER(LEN=32) NAMES_PRIVE(4)    
+!
+!     EQUATION SOLVED
 !
       CHARACTER(LEN=20) EQUA
-!> @brief
+!
+!     MNEMO OF VARIABLES FOR GRAPHIC PRINTOUTS (B FOR BOTTOM, ETC.)
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
-!> @brief
+!
+!
 !
       CHARACTER(LEN=144) COUPLINGSIS
 !
@@ -1244,9 +1297,6 @@
 !> @brief
 !
       INTEGER, POINTER:: NPTFRX
-!> @brief
-!
-      INTEGER, POINTER:: DIM
 !> @brief
 !
       INTEGER, POINTER:: TYPELM

@@ -55,7 +55,7 @@
 !history  J-M HERVOUET (EDF-LNHE)
 !+        23/11/20012
 !+        V6P3
-!+   XRELC, YRELC, UR, VR removed, must be declared locally 
+!+   XRELC, YRELC, UR, VR removed, must be declared locally
 !+   if necessary.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,7 +90,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: UC1(NPOIN),VC1(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: UC2(NPOIN),VC2(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: AT,DDC,TC1,TC2
-      CHARACTER(LEN=3), INTENT(IN)    :: BINCOU
+      CHARACTER(LEN=8), INTENT(IN)    :: BINCOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

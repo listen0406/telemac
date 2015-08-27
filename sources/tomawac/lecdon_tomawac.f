@@ -2,30 +2,13 @@
                      SUBROUTINE LECDON_TOMAWAC
 !                    *************************
 !
-     & (FILE_DESC,PATH,NCAR,CODE)
+     &(FILE_DESC,PATH,NCAR,CODE)
 !
 !***********************************************************************
-! TOMAWAC   V7P0                                  25/06/2012
+! TOMAWAC   V7P1
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
-!
-!history  MICHEL BENOIT (EDF R&D LNHE)
-!+        06/12/2004
-!+        V6P0
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
 !
 !history  G.MATTAROLO (EDF)
 !+        16/05/2011
@@ -57,6 +40,16 @@
 !+        12/09/2014
 !+        V7P0
 !+   Retrieving VEGETATION for VEGETATION TAKEN INTO ACCOUNT
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        18/05/2015
+!+        V7P1
+!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
+!
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| NAME OF CALLING PROGRAMME
@@ -301,6 +294,10 @@
 !
       MODASS = MOTINT( ADRESS(1, 50) )
 !
+!     FOR BAJ MODELISATION
+!     SEE NEXT BAJ FOR CONSEQUENCES ON PARAMETERS
+      CBAJ   = MOTINT( ADRESS(1, 51) )
+!
 ! REAL KEYWORDS
 !
       DT     = MOTREA( ADRESS(2,  1) )
@@ -412,7 +409,7 @@
       PHASCOB= MOTREA( ADRESS(2, 84) )
       PHASMAB= MOTREA( ADRESS(2, 85) )
       PHASVEB= MOTREA( ADRESS(2, 86) )
-!     DISSIPATION COEFFICIENT FOR STRONG CURRENT  
+!     DISSIPATION COEFFICIENT FOR STRONG CURRENT
       CDSCUR = MOTREA( ADRESS(2, 87) )
 !
 ! LOGICAL KEYWORDS
@@ -434,6 +431,7 @@
       FLTDIF = MOTLOG( ADRESS(3, 15) )
       RAZTIM = MOTLOG( ADRESS(3, 16) )
       VEGETATION = MOTLOG( ADRESS(3, 17) )
+      CHECK_MESH = MOTLOG( ADRESS(3, 18) )
 !
 ! STRING KEYWORDS
 !
@@ -459,8 +457,6 @@
       BINRES = MOTCAR( ADRESS(4,17) )(1:3)
       BINLEO = MOTCAR( ADRESS(4,18) )(1:3)
       BINCOU = MOTCAR( ADRESS(4,19) )(1:3)
-      BINRBI = MOTCAR( ADRESS(4,20) )(1:3)
-      BINPRE = MOTCAR( ADRESS(4,21) )(1:3)
       VERS   = MOTCAR( ADRESS(4,22) )(1:4)
 !
 !     FROM 23 TO 28 : FOR CRAY, NOT USEFUL HERE
@@ -480,7 +476,7 @@
       WAC_FILES(WACGEO)%FMT = MOTCAR( ADRESS(4,39) )(1:8)
       CALL MAJUS(WAC_FILES(WACGEO)%FMT)
 !     RESULTS FILE FORMAT
-      WAC_FILES(WACRES)%FMT = MOTCAR( ADRESS(4,40) )(1:8)
+      WAC_FILES(WACRES)%FMT = MOTCAR( ADRESS(4,17) )(1:8)
       CALL MAJUS(WAC_FILES(WACRES)%FMT)
 !     INITIAL RESULTS FILE FORMAT (< PREVIOUS COMPUTATION)
 !     SEDIMENT...
@@ -495,6 +491,18 @@
 !     SPECTRAL FILE FORMAT
       WAC_FILES(WACLEO)%FMT = MOTCAR( ADRESS(4,44) )(1:8)
       CALL MAJUS(WAC_FILES(WACLEO)%FMT)
+!     GLOBAL RESULT FILE FORMAT
+      WAC_FILES(WACRBI)%FMT = MOTCAR( ADRESS(4,51) )(1:8)
+      CALL MAJUS(WAC_FILES(WACRBI)%FMT)
+!     BINARY CURRENTS FILE FORMAT
+      WAC_FILES(WACCOB)%FMT = MOTCAR( ADRESS(4,40) )(1:8)
+      CALL MAJUS(WAC_FILES(WACCOB)%FMT)
+!     BINARY WINDS FILE FORMAT
+      WAC_FILES(WACVEB)%FMT = MOTCAR( ADRESS(4,46) )(1:8)
+      CALL MAJUS(WAC_FILES(WACVEB)%FMT)
+!     BINARY TIDAL WATER FILE FORMAT
+      WAC_FILES(WACMAB)%FMT = MOTCAR( ADRESS(4,47) )(1:8)
+      CALL MAJUS(WAC_FILES(WACMAB)%FMT)
 !
 !     NAMES OF VARIABLES
 !
@@ -503,8 +511,8 @@
       NAMEWX=MOTCAR( ADRESS(4,45)+2 )(1:32)
       NAMEWY=MOTCAR( ADRESS(4,45)+3 )(1:32)
       NAMEH =MOTCAR( ADRESS(4,45)+4 )(1:32)
-!     
-      WAC_FILES(WACSPE)%NAME=MOTCAR( ADRESS(4,50) )      
+!
+      WAC_FILES(WACSPE)%NAME=MOTCAR( ADRESS(4,50) )
 !
 !     CORRECTS OR COMPUTES OTHER PARAMETERS FROM THOSE THAT
 !     HAVE JUST BEEN READ
@@ -548,9 +556,9 @@
 !GM V6P1 - NEW SOURCE TERMS
       IF(.NOT.PROINF.AND.STRIF.EQ.3) THEN
         IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INCOHERENCE DE LA PROFONDEUR ET DU' 
-          WRITE(LU,*) 'TERME DE TRANSFERT NON LINEAIRE' 
-        ENDIF  
+          WRITE(LU,*) 'INCOHERENCE DE LA PROFONDEUR ET DU'
+          WRITE(LU,*) 'TERME DE TRANSFERT NON LINEAIRE'
+        ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'INCOMPATIBILITY OF DEPTH AND'
           WRITE(LU,*) 'NON-LINEAR TRANSFER TERM'
@@ -559,6 +567,15 @@
         STOP
       ENDIF
 !GM Fin
+      IF(CBAJ.EQ.1) THEN
+         LIMIT=3
+         STRIF=1
+         SVENT=1
+         SMOUT=1
+         CMOUT1=2.1D0
+         CMOUT2=0.4D0
+         ALPHA=0.0095D0
+      ENDIF
 !
 !
 !-----------------------------------------------------------------------
@@ -599,6 +616,10 @@
              SORLEO(K) = .FALSE.
            ENDDO
         ENDIF
+!       LA HAUTEUR D'EAU ET LA PROFONDEUR NE DOIVENT PAS ETRE CALCULEE
+!       WATER DEPTH AND DEPTH MUST NOT BE COMPUTED
+        SORLEO(5) = .FALSE.
+        SORLEO(6) = .FALSE.
       ENDIF
 !
       DO K=1,MAXVAR

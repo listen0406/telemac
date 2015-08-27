@@ -59,6 +59,17 @@
 !+        V6P3
 !+   In last loop on sources a test IF(ISCE(I).GT.0) THEN has been added
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/07/2015
+!+        V7P1
+!+   A division by VOLU was done in case of sources, it had to be the
+!+   assembled volumes in parallel.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME OF TIME STEP
 !| CORIOL         |-->| LOGICAL IF CORIOLIS FORCE OR NOT
@@ -204,6 +215,9 @@
       INTEGER I,OPTFLO
       CHARACTER(LEN=15) FORMUL
 !
+      CHARACTER(LEN=8) :: FFORMAT
+      INTEGER :: FILE_ID, IERR
+!
       INTEGER I1,I2,I3,I4,I5,I6
       DOUBLE PRECISION DX1,DX2,DX3,DY1,DY2,DY3
       DOUBLE PRECISION DZ1,DZ2,DZ3,DR1,DR2,DR3
@@ -216,8 +230,6 @@
       CHARACTER*16 NOMX,NOMY
       LOGICAL DEJALU,OKX,OKY
       DATA DEJALU /.FALSE./
-      REAL, ALLOCATABLE :: W(:)
-      SAVE W
 !
 !***********************************************************************
 !
@@ -469,9 +481,6 @@
 !
 !-----------------------------------------------------------------------
 !  CORIOLIS FORCE
-!
-!  NOTE JMH : THERE ARE ADDITIONAL TERMS IF W IS TAKEN INTO ACCOUNT
-!
 !-----------------------------------------------------------------------
 !
       IF(CORIOL) THEN
@@ -542,25 +551,18 @@
 !
         IF(.NOT.DEJALU.AND..NOT.INCLUS(COUPLING,'TOMAWAC')) THEN
 !
-          ALLOCATE(W(NPOIN2),STAT=ERR)
-          IF(ERR.NE.0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'ERREUR D''ALLOCATION DE W DANS TRISOU'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MEMORY ALLOCATION ERROR OF W IN TRISOU'
-            ENDIF
-          ENDIF
 !
 !         T3DBI1 : BINARY DATA FILE 1
           NOMX='FORCE FX        '
           NOMY='FORCE FY        '
-          CALL FIND_IN_SEL(FXH,NOMX,T3D_FILES(T3DBI1)%LU,
-     &                     T3D_FILES(T3DBI1)%FMT,
-     &                     W,OKX,NPTH,NP,ATH)
-          CALL FIND_IN_SEL(FYH,NOMY,T3D_FILES(T3DBI1)%LU,
-     &                     T3D_FILES(T3DBI1)%FMT,
-     &                     W,OKY,NPTH,NP,ATH)
+          FFORMAT = T3D_FILES(T3DBI1)%FMT
+          FILE_ID = T3D_FILES(T3DBI1)%LU
+          CALL FIND_VARIABLE(FFORMAT, FILE_ID, NOMX, FXH%R, NPOIN2,
+     &                   IERR,RECORD=NPTH,TIME_RECORD=ATH)
+          OKX = IERR.EQ.0
+          CALL FIND_VARIABLE(FFORMAT, FILE_ID, NOMY, FYH%R, NPOIN2,
+     &                   IERR,RECORD=NPTH,TIME_RECORD=ATH)
+          OKY = IERR.EQ.0
 !
           IF(.NOT.OKX.OR..NOT.OKY) THEN
             IF(LNG.EQ.1) WRITE(LU,5)
@@ -569,19 +571,6 @@
      &                '         DANS LE FICHIER DE HOULE')
  6          FORMAT(1X,'TRISOU: FORCE FX OR FY NOT FOUND',/,1X,
      &                '        IN THE WAVE RESULTS FILE')
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          IF(NP.NE.NPOIN2) THEN
-            IF(LNG.EQ.1) WRITE(LU,95)
-            IF(LNG.EQ.2) WRITE(LU,96)
- 95         FORMAT(1X,'TRISOU : SIMULATION DES COURANTS DE HOULE.',/,
-     &             1X,'LES MAILLAGES HOULE ET COURANTS SONT ',/,
-     &             1X,'DIFFERENTS : PAS POSSIBLE POUR LE MOMENT.')
- 96         FORMAT(1X,'TRISOU: WAVE DRIVEN CURRENTS MODELLING.',/,
-     &             1X,'WAVE AND CURRENT MODELS MESHES ARE ',/,
-     &             1X,'DIFFERENT : NOT POSSIBLE AT THE MOMENT.')
-!
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -640,19 +629,20 @@
           SCV2%TYPR='Q'
         ENDIF
 !
+!       ASSEMBLING THE VOLUMES IN PARALLEL
+!
+        CALL OS('X=Y     ',X=ST1,Y=SVOLU)
+        IF(NCSIZE.GT.1) CALL PARCOM(ST1,2,MESH3)
+!
 !       WITH DISTRIBUTIVE SCHEMES AND FINITE VOLUME SCHEMES
 !       THIS IS DONE DIRECTLY INTO SUBROUTINE MURD3D, AND NOT WITH CV1
 !
         DO I=1,NREJEU
           IF(ISCE(I).GT.0) THEN
-            CV1((KSCE(I)-1)*NPOIN2+ISCE(I))=
-     &      CV1((KSCE(I)-1)*NPOIN2+ISCE(I))
-     &      +(USCE(I)-UN3((KSCE(I)-1)*NPOIN2+ISCE(I)))*
-     &                                     QSCE(I)/VOLU(ISCE(I),KSCE(I))
-            CV2((KSCE(I)-1)*NPOIN2+ISCE(I))=
-     &      CV2((KSCE(I)-1)*NPOIN2+ISCE(I))
-     &      +(VSCE(I)-VN3((KSCE(I)-1)*NPOIN2+ISCE(I)))*
-     &                                     QSCE(I)/VOLU(ISCE(I),KSCE(I))
+            I3D=(KSCE(I)-1)*NPOIN2+ISCE(I)
+            A=MAX(ST1%R(I3D),1.D-6)
+            CV1(I3D)=CV1(I3D)+(USCE(I)-UN3(I3D))*QSCE(I)/A
+            CV2(I3D)=CV2(I3D)+(VSCE(I)-VN3(I3D))*QSCE(I)/A
           ENDIF
         ENDDO
 !
@@ -662,3 +652,4 @@
 !
       RETURN
       END
+

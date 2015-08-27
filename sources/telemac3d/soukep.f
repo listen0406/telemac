@@ -235,7 +235,7 @@
 !-----------------------------------------------------------------------
 !
       IF(CLIPK) THEN
-!       LIMITS K BY THE NORM OF THE HORIZONTAL VELOCITY 
+!       LIMITS K BY THE NORM OF THE HORIZONTAL VELOCITY
         DO N=1,NPOIN3
           AK(N)=MIN(PERNORM2*(U%R(N)**2+V%R(N)**2+W%R(N)**2),AK(N))
           AK(N)=MAX(AK(N),KMIN)
@@ -243,14 +243,14 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!                             STRESS TENSOR 
+!                             STRESS TENSOR
 !-----------------------------------------------------------------------
 !
       DO N=1,NPOIN3
         S2%R(N) = 2.D0 * (DUDX%R(N)**2+DVDY%R(N)**2+DWDZ%R(N)**2)
      &            + ( DUDY%R(N)+DVDX%R(N) )**2
      &            + ( DUDZ%R(N)+DWDX%R(N) )**2
-     &            + ( DVDZ%R(N)+DWDY%R(N) )**2  
+     &            + ( DVDZ%R(N)+DWDY%R(N) )**2
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -398,17 +398,17 @@
 !     FOR FURTHER INVESTIGATIONS...
 !
 !     CALL MAXI(G,N,AK,NPOIN3)
-!     PRINT*,'K MAXI=',G,' EN ',N
+!     WRITE(LU,*)'K MAXI=',G,' EN ',N
 !     CALL MINI(G,N,AK,NPOIN3)
-!     PRINT*,'K MINI=',G,' EN ',N
+!     WRITE(LU,*)'K MINI=',G,' EN ',N
 !     CALL MAXI(G,N,EP,NPOIN3)
-!     PRINT*,'E MAXI=',G,' EN ',N
+!     WRITE(LU,*)'E MAXI=',G,' EN ',N
 !     CALL MINI(G,N,EP,NPOIN3)
-!     PRINT*,'E MINI=',G,' EN ',N
+!     WRITE(LU,*)'E MINI=',G,' EN ',N
 !     CALL MAXI(G,N,CV1,NPOIN3)
-!     PRINT*,'CV1 MAXI=',G,' EN ',N
+!     WRITE(LU,*)'CV1 MAXI=',G,' EN ',N
 !     CALL MAXI(G,N,CV2,NPOIN3)
-!     PRINT*,'CV2 MAXI=',G,' EN ',N
+!     WRITE(LU,*)'CV2 MAXI=',G,' EN ',N
 !     G=0.D0
 !     I=1
 !     DO N=1,NPOIN3
@@ -417,7 +417,7 @@
 !        I=N
 !       ENDIF
 !     ENDDO
-!     PRINT*,'MAX VISCOSITY=',G,' AT POINT ',I,' AK=',AK(I),' EP=',EP(I)
+!     WRITE(LU,*)'MAX VISCOSITY=',G,' AT POINT ',I,' AK=',AK(I),' EP=',EP(I)
 !
 !-----------------------------------------------------------------------
 !

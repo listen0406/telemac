@@ -13,7 +13,6 @@ VALIDATION            : OUI
 /----------------------------------------------------------------------/ 
 /                     OPTIONS GENERALES                                  
 /----------------------------------------------------------------------/ 
-PROCESSEURS PARALLELES = 8
 DEBUGGER        = 0
 TITRE           = 'TELEMAC 2D : FRICTION CHANNEL'              
 SUITE DE CALCUL = NON                                                    
@@ -64,5 +63,4 @@ CORRECTION DE CONTINUITE                   = OUI
 COMPATIBILITE DU GRADIENT DE SURFACE LIBRE = 0.9
 BANCS DECOUVRANTS                          = NON   
 /
-/&ETA
  

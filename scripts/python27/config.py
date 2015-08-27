@@ -165,7 +165,7 @@ from socket import gethostname
 import ConfigParser
 from optparse import OptionParser
 from utils.files import removeDirectories
-from utils.messages import MESSAGES,filterMessage
+from utils.messages import MESSAGES,filterMessage,banner
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -450,9 +450,6 @@ def parseConfig_DoxygenTELEMAC(cfg):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
-   # Get version if present
-   get = getConfigKey(cfg,'version',False,False).lower()
-   cfgTELEMAC.update({'version':get})
    # Get destination doxydocs: ...
    get = getConfigKey(cfg,'doxydocs',True,True).lower()
    cfgTELEMAC.update({'doxydocs':get})
@@ -488,10 +485,10 @@ def parseConfig_DoxygenTELEMAC(cfg):
 
    # Get system's suffixes for obj, lib, mod, and exe
    system = {}
-   system.update({'sfx_obj':getConfigKey(cfg,'sfx_obj',True,False).lower()})
-   system.update({'sfx_exe':getConfigKey(cfg,'sfx_exe',True,False).lower()})
-   system.update({'sfx_lib':getConfigKey(cfg,'sfx_lib',True,False).lower()})
-   system.update({'sfx_mod':getConfigKey(cfg,'sfx_mod',True,False).lower()})
+   #system.update({'sfx_obj':getConfigKey(cfg,'sfx_obj',True,False).lower()})
+   #system.update({'sfx_exe':getConfigKey(cfg,'sfx_exe',True,False).lower()})
+   #system.update({'sfx_lib':getConfigKey(cfg,'sfx_lib',True,False).lower()})
+   #system.update({'sfx_mod':getConfigKey(cfg,'sfx_mod',True,False).lower()})
    cfgTELEMAC.update({'SYSTEM':system})
 
    return cfgTELEMAC
@@ -510,9 +507,6 @@ def parseConfig_CompactTELEMAC(cfg):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
-   # Get version if present
-   get = getConfigKey(cfg,'version',False,False).lower()
-   cfgTELEMAC.update({'version':get})
    # Get options for printing purposes
    get = getConfigKey(cfg,'options',False,False).lower()
    cfgTELEMAC.update({'options':get})
@@ -853,6 +847,8 @@ def getHPC(cfgDict):
    if cfgDict.has_key('hpc_runcode'):
       hpc.update({'PYCODE':cfgDict['hpc_runcode']})
       if cfgDict.has_key('hpc_stdin'): hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
+   if cfgDict.has_key('hpc_depend'):
+      hpc.update({'DEPEND':cfgDict['hpc_depend']})
    return hpc
 
 """
@@ -960,44 +956,72 @@ __author__="Sebastien E. Bourban; Noemie Durand"
 __date__ ="$19-Jul-2010 08:51:29$"
 
 if __name__ == "__main__":
+
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nLoading Options and Configurations\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   USETELCFG = ''
-   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
-   SYSTELCFG = path.join(PWD,'configs')
-   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
-   if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    parser.add_option("-c", "--configname",
                       type="string",
                       dest="configName",
-                      default=USETELCFG,
+                      default='',
                       help="specify configuration name, default is randomly found in the configuration file" )
    parser.add_option("-f", "--configfile",
                       type="string",
                       dest="configFile",
-                      default=SYSTELCFG,
+                      default='',
                       help="specify configuration file, default is systel.cfg" )
    parser.add_option("-r", "--rootdir",
                       type="string",
                       dest="rootDir",
                       default='',
                       help="specify the root, default is taken from config file" )
-   parser.add_option("-v", "--version",
-                      type="string",
-                      dest="version",
-                      default='',
-                      help="specify the version number, default is an empty string" )
    parser.add_option("--clean",
                       action="store_true",
                       dest="configDelete",
                       default=False,
                       help="remove the directories in relation to the named configuration(s)" )
    options, args = parser.parse_args()
-   
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # path to the root
+   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   if options.rootDir != '': PWD = options.rootDir
+   # user configuration name
+   USETELCFG = ''
+   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
+   if options.configName == '': options.configName = USETELCFG
+   # user configuration file
+   SYSTELCFG = path.join(PWD,'configs')
+   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
+   if options.configFile != '': SYSTELCFG = options.configFile
+   if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
+   options.configFile = SYSTELCFG
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   mes = MESSAGES()  # runcode takes its version number from the CAS file
+   svnrev = ''
+   svnurl = ''
+   svnban = 'unknown revision'
+   try:
+      key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
+      tail,code = mes.runCmd('svn info '+PWD,True)
+      for line in tail.split('\n'):
+         proc = re.match(key_equals,line)
+         if proc:
+            if proc.group('key').strip() == 'Revision': svnrev = proc.group('after')[1:].strip()
+            if proc.group('key').strip() == 'URL': svnurl = proc.group('after')[1:].strip()
+   except:
+      pass
+   if svnrev+svnurl == '':
+      print '\n'.join(banner('unknown revision'))
+   else:
+      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
+      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
@@ -1008,14 +1032,14 @@ if __name__ == "__main__":
          _, _, filenames = walk(dircfg).next()
          for fle in filenames:
             head,tail = path.splitext(fle)
-            if tail == '.cfg' : print '    +> ',fle
+            if tail == '.cfg' :
+               print '    +> ',fle
       sys.exit(1)
 
    cfgs = parseConfigFile(options.configFile,options.configName,False)
 
    for cfgname in cfgs:
-      print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+      print '\n\n'+'~'*72+'\n'
       # still in lower case
       if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
       if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
@@ -1028,8 +1052,7 @@ if __name__ == "__main__":
       print '    +> module:  ',' / '.join(cfg['MODULES'].keys())
       if options.configDelete: cleanConfig(cfg,cfgname)
    
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+   print '\n\n'+'~'*72+'\n'
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nMy work is done\n\n'

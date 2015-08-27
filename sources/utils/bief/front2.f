@@ -109,32 +109,32 @@
       YMIN  = Y(NBOR(IDEP))
 !
       DO K = 1 , NPTFR
-      IF(DEJAVU(K).EQ.0) THEN
-        NS = X(NBOR(K)) + Y(NBOR(K))
-        IF(NS.LT.MINNS) THEN
-          IDEP = K
-          MINNS = NS
-          YMIN = Y(NBOR(K))
+        IF(DEJAVU(K).EQ.0) THEN
+          NS = X(NBOR(K)) + Y(NBOR(K))
+          IF(NS.LT.MINNS) THEN
+            IDEP = K
+            MINNS = NS
+            YMIN = Y(NBOR(K))
+          ENDIF
+          IF(NS.GT.MAXNS) MAXNS = NS
         ENDIF
-        IF(NS.GT.MAXNS) MAXNS = NS
-      ENDIF
-      ENDDO ! K 
+      ENDDO ! K
 !
       EPS = (MAXNS-MINNS) * 1.D-4
 !
 !  SELECTS THE SOUTHERNMOST POINT FROM THE SOUTH-WESTERNMOST CANDIDATES
 !
       DO K = 1 , NPTFR
-      IF(DEJAVU(K).EQ.0) THEN
-        NS = X(NBOR(K)) + Y(NBOR(K))
-        IF(ABS(MINNS-NS).LT.EPS) THEN
-          IF(Y(NBOR(K)).LT.YMIN) THEN
-            IDEP = K
-            YMIN = Y(NBOR(K))
+        IF(DEJAVU(K).EQ.0) THEN
+          NS = X(NBOR(K)) + Y(NBOR(K))
+          IF(ABS(MINNS-NS).LT.EPS) THEN
+            IF(Y(NBOR(K)).LT.YMIN) THEN
+              IDEP = K
+              YMIN = Y(NBOR(K))
+            ENDIF
           ENDIF
         ENDIF
-      ENDIF
-      ENDDO ! K 
+      ENDDO ! K
 !
 !-----------------------------------------------------------------------
 !
@@ -283,7 +283,7 @@
           NILE = NILE + 1
           GO TO 20
         ENDIF
-      ENDDO ! K 
+      ENDDO ! K
 !
 !-----------------------------------------------------------------------
 !
@@ -321,7 +321,7 @@
      &                            X(NBOR(DEBLIQ(K))),Y(NBOR(DEBLIQ(K))),
      &                            FINLIQ(K),NBOR(FINLIQ(K)),
      &                            X(NBOR(FINLIQ(K))),Y(NBOR(FINLIQ(K)))
-        ENDDO ! K 
+        ENDDO ! K
       ENDIF
 !
       IF(NFRSOL.NE.0) THEN
@@ -338,7 +338,7 @@
      &                            X(NBOR(DEBSOL(K))),Y(NBOR(DEBSOL(K))),
      &                            FINSOL(K),NBOR(FINSOL(K)),
      &                            X(NBOR(FINSOL(K))),Y(NBOR(FINSOL(K)))
-        ENDDO ! K 
+        ENDDO ! K
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -360,18 +360,18 @@
 105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
      &       /,1X,'         SOLID POINT BETWEEN TWO LIQUID POINTS')
 90    FORMAT(/,1X,'FRONTIERE ',1I3,' : ',/,1X,
-     &            ' DEBUT AU POINT DE BORD ',1I6,
-     &            ' , DE NUMERO GLOBAL ',1I8,/,1X,
+     &            ' DEBUT AU POINT DE BORD ',1I8,
+     &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7,
-     &       /,1X,' FIN AU POINT DE BORD ',1I6,
-     &            ' , DE NUMERO GLOBAL ',1I8,/,1X,
+     &       /,1X,' FIN AU POINT DE BORD ',1I8,
+     &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7)
 190   FORMAT(/,1X,'BOUNDARY ',1I3,' : ',/,1X,
-     &            ' BEGINS AT BOUNDARY POINT: ',1I6,
-     &            ' , WITH GLOBAL NUMBER: ',1I8,/,1X,
+     &            ' BEGINS AT BOUNDARY POINT: ',1I8,
+     &            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,
      &            ' AND COORDINATES: ',G16.7,3X,G16.7,
-     &       /,1X,' ENDS AT BOUNDARY POINT: ',1I6,
-     &            ' , WITH GLOBAL NUMBER: ',1I8,/,1X,
+     &       /,1X,' ENDS AT BOUNDARY POINT: ',1I8,
+     &            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,
      &            ' AND COORDINATES: ',G16.7,3X,G16.7)
 !
 !-----------------------------------------------------------------------

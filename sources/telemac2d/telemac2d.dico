@@ -36,7 +36,7 @@
 /!RUBRIQUE 'CONSTANTES PHYSIQUES' 
 /!BACKGROUND 'LightGray' 
 /!FOREGROUND 'Brown' 
-/---SYSTEME-TELEMAC-V7P0------------------------------TELEMAC-2D------------- 
+/---SYSTEME-TELEMAC-V7P1------------------------------TELEMAC-2D------------- 
 / 
 /Signification des differents mode d'acquisition/restitution 
 /des fichiers vis a vis du parallelisme : 
@@ -70,7 +70,7 @@
 /     Sections input file, to be treated in parallel by partel in  
 /     a similar way as CONLIM !jaj #### 
 / 
-/---SYSTEME-TELEMAC-V7P0------------------------DeltaCAD-/-Septembre-2003---- 
+/---SYSTEME-TELEMAC-V7P1------------------------DeltaCAD-/-Septembre-2003---- 
  
 NOM = 'FICHIER DE GEOMETRIE' 
 NOM1 = 'GEOMETRY FILE' 
@@ -197,7 +197,7 @@ NOM = 'OPTION DU SCHEMA PSI'
 NOM1 = 'PSI SCHEME OPTION'
 TYPE = ENTIER
 INDEX = 4
-MNEMO = 'OPTCHA'
+MNEMO = 'OPTPSI'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
@@ -510,33 +510,34 @@ NIVEAU = -13
 AIDE = 'Non active pour l''instant.' 
 AIDE1 = 'Not yet implemented.' 
  
-NOM = 'ENTIER LIBRE 17' 
-NOM1 = 'FREE INTEGER 17' 
+NOM = 'NOMBRE DE CORRECTIONS DES SCHEMAS DISTRIBUTIFS' 
+NOM1 = 'NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES' 
 TYPE = ENTIER 
 INDEX = 17 
-MNEMO = 'STDGEO' 
+MNEMO = 'NCO_DIST' 
 TAILLE = 0 
-DEFAUT = 3 
-DEFAUT1 = 3 
+DEFAUT = 1 
+DEFAUT1 = 1 
 NIVEAU = 2 
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
-AIDE = ' ' 
-AIDE1 = ' ' 
+AIDE = 'Pour les options avec predicteur-correcteur' 
+AIDE1 = 'For predictor-corrector options' 
  
-NOM = 'ENTIER LIBRE 18' 
-NOM1 = 'FREE INTEGER 18' 
+NOM = 'NOMBRE DE SOUS-PAS DES SCHEMAS DISTRIBUTIFS' 
+NOM1 = 'NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES' 
 TYPE = ENTIER 
 INDEX = 18 
-MNEMO = 'STDRES' 
+MNEMO = 'NSP_DIST' 
 TAILLE = 0 
-DEFAUT = 3 
-DEFAUT1 = 3 
+DEFAUT = 1 
+DEFAUT1 = 1 
 NIVEAU = 2 
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
-AIDE = ' ' 
-AIDE1 = ' ' 
+AIDE = 'Pour les options predicteur-correcteur
+avec schema localement implicite' 
+AIDE1 = 'Only for implicit scheme with predictor-corrector' 
  
 NOM = 'SOLVEUR' 
 NOM1 = 'SOLVER' 
@@ -937,10 +938,10 @@ NOM = 'ZERO'
 NOM1 = 'ZERO' 
 TYPE = REEL 
 INDEX = 3 
-MNEMO = 'ZERO' 
+MNEMO = 'SLVPRO%ZERO' 
 TAILLE = 0 
-DEFAUT = 1.E-12 
-DEFAUT1 = 1.E-12 
+DEFAUT = 1.E-10 
+DEFAUT1 = 1.E-10 
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
 NIVEAU = -13 
@@ -1705,7 +1706,7 @@ CHOIX = 'U="vitesse suivant l''axe des x  (m/s)"';
 'T1="traceur 1, etc. "'; 
 'K="energie turbulente du modele k-epsilon  (J/kg)"'; 
 'E="dissipation de l''energie turbulente  (W/kg)"'; 
-'D="viscosite turbulente du modele k-epsilon  (m2/s)"'; 
+'D="viscosite turbulente (m2/s)"'; 
 'I="debit suivant l''axe des x  (m2/s)"'; 
 'J="debit suivant l''axe des y  (m2/s)"'; 
 'M="vitesse scalaire  (m/s)"'; 
@@ -1736,7 +1737,7 @@ CHOIX1= 'U="velocity along x axis  (m/s)"';
 'T1="tracer 1 etc. "'; 
 'K="turbulent kinetic energy in k-epsilon model  (J/kg)"'; 
 'E="dissipation of turbulent energy  (W/kg)"'; 
-'D="turbulent viscosity of k-epsilon model  (m2/s)"'; 
+'D="turbulent viscosity (m2/s)"'; 
 'I="flowrate along x axis  (m2/s)"'; 
 'J="flowrate along y axis  (m2/s)"'; 
 'M="scalar velocity  (m/s)"'; 
@@ -2059,8 +2060,8 @@ TYPE = CARACTERE
 INDEX = 12 
 MNEMO = '' 
 TAILLE = 0 
-DEFAUT = 'V7P0' 
-DEFAUT1 = 'V7P0' 
+DEFAUT = 'V7P1' 
+DEFAUT1 = 'V7P1' 
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL' 
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION' 
 NIVEAU = -3 
@@ -2158,6 +2159,30 @@ de l''utilisateur.
 Les donnees de ce fichier seront a lire sur le canal 24.' 
 AIDE1 = 'Binary-coded data file made available to the user. 
 The data in this file shall be read on channel 24.' 
+
+NOM = 'FORMAT DU FICHIER DE DONNEES BINAIRE 1' 
+NOM1 = 'BINARY DATA FILE 1 FORMAT' 
+TYPE = CARACTERE 
+INDEX = 96 
+MNEMO = '????' 
+DEFAUT = 'BIN     ' 
+DEFAUT1 = 'BIN     ' 
+NIVEAU = 2 
+CHOIX = 'BIN     ';'SERAFIN ';'SERAFIND';'MED     ' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES' 
+AIDE = 'Format du fichier de geometrie. 
+Les valeurs possibles sont : 
+- BIN     : format binaire standard
+- SERAFIN : format standard simple precision pour Telemac;  
+- SERAFIND: format standard double precision pour Telemac; 
+- MED     : format MED base sur HDF5' 
+AIDE1 = 'Geometry file format. 
+Possible values are: 
+- BIN     : Standard binary format
+- SERAFIN : classical single precision format in Telemac;  
+- SERAFIND: classical double precision format in Telemac; 
+- MED     : MED format based on HDF5' 
  
 NOM = 'FICHIER DE DONNEES BINAIRE 2' 
 NOM1 = 'BINARY DATA FILE 2' 
@@ -2177,6 +2202,30 @@ de l''utilisateur.
 Les donnees de ce fichier seront a lire sur le canal 25.' 
 AIDE1 = 'Binary-coded data file made available to the user. 
 The data in this file shall be read on channel 25.' 
+
+NOM = 'FORMAT DU FICHIER DE DONNEES BINAIRE 2' 
+NOM1 = 'BINARY DATA FILE 2 FORMAT' 
+TYPE = CARACTERE 
+INDEX = 97 
+MNEMO = '????' 
+DEFAUT = 'BIN     ' 
+DEFAUT1 = 'BIN     ' 
+NIVEAU = 2 
+CHOIX = 'BIN     ';'SERAFIN ';'SERAFIND';'MED     ' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES' 
+AIDE = 'Format du fichier de geometrie. 
+Les valeurs possibles sont : 
+- BIN     : format binaire standard
+- SERAFIN : format standard simple precision pour Telemac;  
+- SERAFIND: format standard double precision pour Telemac; 
+- MED     : format MED base sur HDF5' 
+AIDE1 = 'Geometry file format. 
+Possible values are: 
+- BIN     : Standard binary format
+- SERAFIN : classical single precision format in Telemac;  
+- SERAFIND: classical double precision format in Telemac; 
+- MED     : MED format based on HDF5' 
  
 NOM = 'FICHIER DE DONNEES FORMATE 1' 
 NOM1 = 'FORMATTED DATA FILE 1' 
@@ -2285,6 +2334,28 @@ ecrire sur le canal 28.'
 AIDE1 = 'Additional binary-coded result file made available 
 to the user. The results to be entered into this file shall be written 
 on channel 28.' 
+
+NOM = 'FORMAT DU FICHIER DE RESULTATS BINAIRE' 
+NOM1 = 'BINARY RESULTS FILE FORMAT' 
+TYPE = CARACTERE 
+INDEX = 95 
+MNEMO = 'T2D_FILES(T2DRBI)%NAME' 
+DEFAUT = '        ' 
+DEFAUT1 = '        ' 
+NIVEAU = 2 
+CHOIX = '        ';'SERAFIN ';'SERAFIND';'MED     ' 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES' 
+AIDE = 'Format du fichier de geometrie. 
+Les valeurs possibles sont : 
+- SERAFIN : format standard simple precision pour Telemac;  
+- SERAFIND: format standard double precision pour Telemac; 
+- MED     : format MED base sur HDF5' 
+AIDE1 = 'Geometry file format. 
+Possible values are: 
+- SERAFIN : classical single precision format in Telemac;  
+- SERAFIND: classical double precision format in Telemac; 
+- MED     : MED format based on HDF5' 
  
 NOM = 'FICHIER DE RESULTATS FORMATE' 
 NOM1 = 'FORMATTED RESULTS FILE' 
@@ -3729,20 +3800,6 @@ AIDE = 'Prise en compte de la force de trainee de structures verticales
 (il faut alors remplir la subroutine DRAGFO)' 
 AIDE1 = 'drag forces from vertical structures are taken into account. 
 (subroutine DRAGFO must then be implemented) ' 
- 
-NOM = 'SORTIE DES CONDITIONS INITIALES' 
-NOM1 = 'OUTPUT OF INITIAL CONDITIONS' 
-TYPE = LOGIQUE 
-INDEX = 35 
-MNEMO = 'OUTINI' 
-TAILLE = 0 
-DEFAUT = OUI 
-DEFAUT1 = YES 
-RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
-RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
-NIVEAU = 1 
-AIDE = 'Si OUI, impression des conditions initiales dans les resultats' 
-AIDE1 = 'If YES, output of initial conditions in the results' 
  
 / NOUVEAUTES 5.2 
  
@@ -5683,13 +5740,14 @@ NIVEAU = 1
 AIDE = 'Si present remplace et a priorite sur :
 OPTION POUR LES CARACTERISTIQUES
 OPTION DE SUPG
-Si schema PSI : 1=explicite 2=predicteur-correcteur
-pour les traceurs'
+Si schema PSI ou N : 1=explicite 2=predicteur-correcteur
+3=predicteur-correcteur deuxieme ordre en temps 
+4=implicite'
 AIDE1 = 'If present replaces and has priority over:
 OPTION FOR CHARACTERISTICS
 SUPG OPTION
-IF PSI SCHEME: 1=explicit 2=predictor-corrector
-for tracers'
+if N or PSI SCHEME: 1=explicit 2=predictor-corrector
+3= predictor-corrector second-order in time 4= implicit'
 
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES VITESSES'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF VELOCITIES'
@@ -5706,13 +5764,14 @@ NIVEAU = 1
 AIDE = 'Si present remplace et a priorite sur :
 OPTION POUR LES CARACTERISTIQUES
 OPTION DE SUPG
-Si schema PSI : 1=explicite 2=predicteur-correcteur
-pour les traceurs'
+Si schema PSI ou N : 1=explicite 2=predicteur-correcteur
+3=predicteur-correcteur deuxieme ordre en temps 
+4=implicite'
 AIDE1 = 'If present replaces and has priority over:
 OPTION FOR CHARACTERISTICS
 SUPG OPTION
-IF PSI SCHEME: 1=explicit 2=predictor-corrector
-for velocities'
+if N or PSI SCHEME: 1=explicit 2=predictor-corrector
+3= predictor-corrector second-order in time 4= implicit'
 
 NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DU K-EPSILON'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF K-EPSILON'
@@ -5729,13 +5788,14 @@ NIVEAU = 1
 AIDE = 'Si present remplace et a priorite sur :
 OPTION POUR LES CARACTERISTIQUES
 OPTION DE SUPG
-Si schema PSI : 1=explicite 2=predicteur-correcteur
-pour k et epsilon'
+Si schema PSI ou N : 1=explicite 2=predicteur-correcteur
+3=predicteur-correcteur deuxieme ordre en temps 
+4=implicite'
 AIDE1 = 'If present replaces and has priority over:
 OPTION FOR CHARACTERISTICS
 SUPG OPTION
-IF PSI SCHEME: 1=explicit 2=predictor-corrector
-for k and epsilon'
+if N or PSI SCHEME: 1=explicit 2=predictor-corrector
+3= predictor-corrector second-order in time 4= implicit'
 /
 NOM = 'COURANTS SECONDAIRES'
 NOM1 = 'SECONDARY CURRENTS'
@@ -5800,23 +5860,21 @@ TYPE = ENTIER
 INDEX = 94
 MNEMO = 'OPTWIND'
 TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
+DEFAUT = 1
+DEFAUT1 = 1
 RUBRIQUE = 'EQUATIONS, SOURCES'
 RUBRIQUE1 = 'EQUATIONS, SOURCES'
 NIVEAU = 1
 AIDE = 'donne les options pour introduire le vent:
-   0: pas de vent (enleve le mot cle VENT (logique))
    1: constant en temps et en espace (donne par le mot cle 
       VITESSE ET DIRECTION DU VENT)
    2: variable en temps donne par fichier formate
    3: variable en temps et en espace donne par fichier formate'
 AIDE1 = 'gives option for managing the wind:
-    0: no wind (we can remove keyword WIND (boolean))
-    1: constant in time and space, given by keyword SPPED AND 
-       DIRECTION OF WIND
-    2: variable in time and (constant in space), given by formated file
-    3: variable in time and space'
+   1: constant in time and space, given by keyword SPEED AND 
+      DIRECTION OF WIND
+   2: variable in time and (constant in space), given by formated file
+   3: variable in time and space'
 
 NOM = 'VITESSE ET DIRECTION DU VENT'
 NOM1 = 'SPEED AND DIRECTION OF WIND'
@@ -5851,6 +5909,43 @@ AIDE = 'donne la valeur de la pression atmospherique lorsquelle est
 constante en temps et en espace'
 AIDE1 = 'gives the value of atmospheric pressure when it is contant
 in time and space'
+/
+/  VERSION 7.1
+/
+NOM = 'VERIFICATION DU MAILLAGE'
+NOM1 = 'CHECKING THE MESH'
+TYPE = LOGIQUE
+INDEX = 51
+/ in declarations_telemac
+MNEMO = 'CHECK_MESH'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'GENERAL'
+RUBRIQUE1 = 'GENERAL'
+NIVEAU = 1
+AIDE = 'Si oui on appelle le sous-programme checkmesh qui verifie
+la coherence du maillage, points superposes, etc.'
+AIDE1 = 'if this key word is equal to yes, a call to subroutine
+checkmesh will look for errors in the mesh, superimposed points, etc.'
+
+NOM = 'NOMS DES VARIABLES PRIVEES' 
+NOM1 = 'NAMES OF PRIVATE VARIABLES' 
+TYPE = CARACTERE 
+INDEX = 98 
+MNEMO = 'NAMES_PRIVE' 
+TAILLE = 2 
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
+NIVEAU = 1 
+AIDE = 'Noms des variables privees en 32 caracteres, 16 pour le nom 
+         16 pour l''unite. Elles correspondent au bloc PRIVE
+         et peuvent etre lues dans le fichier de geometrie si elles
+         y sont presentes avec leur nom' 
+AIDE1 = 'Name of private variables in 32 characters, 16 for the name, 
+         16 for the unit. They are stored in the block PRIVE and
+         can be read in the geometry file if they are here with their
+         name'
 
 / 
 / POUR LES LANCEURS PERL : 
@@ -5975,12 +6070,13 @@ NOM1 = 'DESCRIPTION OF LIBRARIES'
 TYPE = CARACTERE 
 INDEX = 54 
 MNEMO = 'LINKLIBS' 
-TAILLE = 8
+TAILLE = 9
 DEFAUT = 'builds|PPP|lib|telemac2dMMMVVV.LLL'; 
 'builds|PPP|lib|sisypheMMMVVV.LLL'; 
 'builds|PPP|lib|tomawacMMMVVV.LLL'; 
 'builds|PPP|lib|dredgesimMMMVVV.LLL'; 
 'builds|PPP|lib|biefMMMVVV.LLL'; 
+'builds|PPP|lib|hermesMMMVVV.LLL'; 
 'builds|PPP|lib|damoMMMVVV.LLL'; 
 'builds|PPP|lib|parallelMMMVVV.LLL'; 
 'builds|PPP|lib|specialMMMVVV.LLL' 
@@ -5990,6 +6086,7 @@ DEFAUT1 = 'builds|PPP|lib|telemac2dMMMVVV.LLL';
 'builds|PPP|lib|tomawacMMMVVV.LLL'; 
 'builds|PPP|lib|dredgesimMMMVVV.LLL';
 'builds|PPP|lib|biefMMMVVV.LLL'; 
+'builds|PPP|lib|hermesMMMVVV.LLL'; 
 'builds|PPP|lib|damoMMMVVV.LLL'; 
 'builds|PPP|lib|parallelMMMVVV.LLL'; 
 'builds|PPP|lib|specialMMMVVV.LLL' 

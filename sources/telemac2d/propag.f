@@ -124,7 +124,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        09/04/2013
 !+        V6P3
-!+   DIMGLO=MESH%GLOSEG%DIM1 used in call to CVTRVF_POS_2. Strangely 
+!+   DIMGLO=MESH%GLOSEG%DIM1 used in call to CVTRVF_POS_2. Strangely
 !+   avoids an "array temporary created" with Intel compiler.
 !
 !history  J-M HERVOUET (LNHE)
@@ -251,12 +251,12 @@
 !| NWEIRS         |-->| NUMBER OF SINGULARITIES
 !| OPDVIT         |-->| OPTION FOR DIFFUSION OF VELOCITIES
 !| OPTADV_VI      |-->| OPTION FOR THE ADVECTION SCHEME OF VELOCITIES
-!| OPTBAN         |-->| KEYWORD: 'OPTION FOR THE TREATMENT OF TIDAL FLATS' 
+!| OPTBAN         |-->| KEYWORD: 'OPTION FOR THE TREATMENT OF TIDAL FLATS'
 !| OPTSOU         |-->| KEYWORD: 'TYPE OF SOURCES'
 !| OPTSUP         |-->| KEYWORD: 'SUPG OPTION'
 !| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| PLUIE          |-->| RAIN OR EVAPORATION IN M/S IN A BIEF_OBJ
-!| PRECCU         |-->| KEYWORD: 'C-U PRECONDITIONING' 
+!| PRECCU         |-->| KEYWORD: 'C-U PRECONDITIONING'
 !| PRIVE          |-->| BLOCK OF WORK BIEF_OBJ STRUCTURES
 !| RAIN           |-->| IF YES, RAIN OR EVAPORATION
 !| RHS            |<->| BLOCK OF PRIVATE BIEF_OBJ STRUCTURES
@@ -266,7 +266,7 @@
 !| S              |-->| VOID STRUCTURE
 !| SLVPRO         |-->| SOLVER STRUCTURE FOR PROPAGATION
 !| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SOLSYS         |-->| KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM' 
+!| SOLSYS         |-->| KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM'
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
 !| T2             |<->| WORK BIEF_OBJ STRUCTURE
 !| T3             |<->| WORK BIEF_OBJ STRUCTURE
@@ -282,7 +282,7 @@
 !| TE4            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TE5            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TETAD          |-->| IMPLICITATION ON DIFFUSION
-!| TETAH          |-->| IMPLICITATION OF H IN U EQUATION 
+!| TETAH          |-->| IMPLICITATION OF H IN U EQUATION
 !| TETAHC         |-->| IMPLICITATION OF H IN CONTINUITY
 !| TETAU          |-->| IMPLICITATION OF U AND
 !| TM1            |<->| MATRIX
@@ -320,7 +320,8 @@
      &                                 ADV_PSI_NC,ADV_NSC_NC,ADV_LPO,
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
-      USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2
+      USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
+     &                                   NSP_DIST
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
 !
@@ -531,7 +532,7 @@
         ENDIF
 !
 !       'IF' ADDED ON 23/07/2002 BY JMH (MAY HAPPEN IN PARALLEL MODE)
-!  
+!
         IF(MESH%NELEB.GT.0) THEN
           CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
      &                IELBOR(IELMU,1),IELBOR(IELMU,1),
@@ -881,7 +882,7 @@
         IF(ICONVF(1).EQ.ADV_PSI) IOPT=3
 !       HERE YASMH=.FALSE. (SOURCES ACCOUNTED FOR IN FU)
         IF(TB%N.LT.22) THEN
-          WRITE(LU,*) 'SIZE OF TB TOO SMALL IN PROPAG'
+          WRITE(LU,*) 'SIZE OF TB TOO SMALL FOR CVTRVF IN PROPAG'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -893,25 +894,21 @@
         CALL CVTRVF(T1,UN,S,.FALSE.,.TRUE.,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
      &              1,S,S,FU,S,.FALSE.,S,.FALSE.,UBOR,MASK,MESH,
-     &              TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
-     &              TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &              TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
-     &              TB%ADR(22)%P,AGGLOH,TE1,DT,INFOGR,BILMAS,
+     &              AGGLOH,TE1,DT,INFOGR,BILMAS,
      &              1,MSK,MASKEL,S,C,1,IT1%I,
      &              KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,TB%ADR(12)%P,MASKPT,
-     &              RAIN,PLUIE,0.D0,OPTADV_VI)
+     &              RAIN,PLUIE,0.D0,OPTADV_VI,
+     &              TB,13,BM1S,TB2,NCO_DIST,NSP_DIST,YAFLULIM,FLULIM%R)
         CALL CVTRVF(T2,VN,S,.FALSE.,.TRUE.,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
      &              1,S,S,FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
-     &              TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
-     &              TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &              TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
-     &              TB%ADR(22)%P,AGGLOH,TE1,DT,INFOGR,BILMAS,
+     &              AGGLOH,TE1,DT,INFOGR,BILMAS,
      &              1,MSK,MASKEL,S,C,1,IT2%I,
      &              KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,TB%ADR(12)%P,MASKPT,
-     &              RAIN,PLUIE,0.D0,OPTADV_VI)
+     &              RAIN,PLUIE,0.D0,OPTADV_VI,
+     &              TB,13,BM1S,TB2,NCO_DIST,NSP_DIST,YAFLULIM,FLULIM%R)
         IF(IELMU.NE.11) THEN
           CALL CHGDIS(T1,DISCLIN,IELMU,MESH)
           CALL CHGDIS(T2,DISCLIN,IELMU,MESH)
@@ -1225,12 +1222,12 @@
             ENDIF
 !           MULTIPLICATION FACTOR SO THAT BOTH FLUXES ARE EQUAL
             IF(ABS(FL1).GT.1.D-4.AND.ABS(FL2).GT.1.D-4) THEN
-              IF(I1.GT.0) FLBOR%R(I1)= FLBOR%R(I1)*(FL1-FL2)*0.5D0/FL1 
+              IF(I1.GT.0) FLBOR%R(I1)= FLBOR%R(I1)*(FL1-FL2)*0.5D0/FL1
               IF(I2.GT.0) FLBOR%R(I2)=-FLBOR%R(I2)*(FL1-FL2)*0.5D0/FL2
             ELSE
               IF(I1.GT.0) FLBOR%R(I1)=0.D0
               IF(I2.GT.0) FLBOR%R(I2)=0.D0
-            ENDIF 
+            ENDIF
           ENDDO
         ENDDO
       ENDIF

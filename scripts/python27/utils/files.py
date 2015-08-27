@@ -52,6 +52,7 @@ from fnmatch import fnmatch #,translate
 from zipfile import ZipFile as zipfile
 from distutils.archive_util import make_archive
 from distutils.dep_util import newer
+import urllib2
 # ~~> dependencies towards other modules
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) ) # clever you !
 from utils.progressbar import ProgressBar
@@ -97,18 +98,17 @@ def getTheseFiles(root,exts):
 """
    Evaluate whether one file is more recent than the other
    Return 1 is ofile exists and is more recent than nfile, 0 otherwise
-   > newer(nfile,ofile) is False if ofile exists and is more recent than nfile
+   > newer(ofile,nfile) is True if ofile exists and is more recent than nfile
 """
 def isNewer(nfile,ofile):
+   # TODO: use of newer_group for the second part of the test.
    i = 1
    if path.isfile(ofile):
-      if not newer(nfile,ofile): i = 0
+      if newer(ofile,nfile): i = 0
    elif path.isdir(ofile):
       for file in listdir(ofile):
-         print i,path.join(ofile,file)
          if path.isfile(path.join(ofile,file)):
-            if not newer(nfile,path.join(ofile,file)): i *= 0
-      print i
+            if newer(path.join(ofile,file),nfile): i *= 0
    return 1 - min(i,1)
 
 """
@@ -354,6 +354,18 @@ def diffTextFiles(fFile,tFile,options):
          fFile, tFile, fDate, tDate, n=options.ablines)
 
    return
+
+# _____                      _______________________________________
+# ____/ Internet connection /______________________________________/
+#
+
+def isOnline(url='http://www.opentelemac.org/', timeout=5):
+   try:
+      urllib2.urlopen(url,timeout=timeout)
+      return True
+   except urllib2.URLError:
+      print("... could not connect through to the internet.")
+   return False
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/

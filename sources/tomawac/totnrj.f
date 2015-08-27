@@ -56,9 +56,10 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION TAILF , VARIAN(NPOIN2), FREQ(NF), DFREQ(NF)
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)    ::          NF    , NPLAN , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: TAILF , FREQ(NF), DFREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -81,8 +82,8 @@
           DO IP=1,NPOIN2
             VARIAN(IP) = VARIAN(IP) + F(IP,JP,JF)*AUX1
           ENDDO ! IP
-        ENDDO ! JP 
-      ENDDO ! JF 
+        ENDDO ! JP
+      ENDDO ! JF
 !
 !-----C-------------------------------------------------------------C
 !-----C  TAKES THE HIGH FREQUENCY PART INTO ACCOUNT (OPTIONAL)      C
@@ -97,7 +98,7 @@
         DO IP=1,NPOIN2
           VARIAN(IP) = VARIAN(IP) + F(IP,JP,NF)*AUX1
         ENDDO ! IP
-      ENDDO ! JP 
+      ENDDO ! JP
 !
       RETURN
       END

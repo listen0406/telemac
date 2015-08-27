@@ -8,7 +8,7 @@
      &  DEPTH , DZHDT , DZX   , DZY   , U     , V     , DUX   , DUY   ,
      &  DVX   , DVY   , XK    , CG    , COSF  , TGF   , ITR01 , NPOIN3,
      &  NPOIN2, NELEM2, NPLAN , NF    , SURDET, COURAN, SPHE  ,
-     &  PROINF, PROMIN, MESH  , MESH3D, SIKLE2, TB,IELM3, DIFFRA, 
+     &  PROINF, PROMIN, MESH  , MESH3D, SIKLE2, TB,IELM3, DIFFRA,
      &  MAREE , ISUB)
 !
 !***********************************************************************
@@ -91,11 +91,11 @@
 !| NPOIN3         |-->| NPOIN2*NPLAN
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
-!| SHF            |<->| BARYCENTRIC COORDINATES ALONG F OF THE 
+!| SHF            |<->| BARYCENTRIC COORDINATES ALONG F OF THE
 !|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
 !| SHP            |<->| BARYCENTRIC COORDINATES OF THE NODES IN
 !|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
-!| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE 
+!| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
 !| SIKLE2         |-->| IKLE2 IN A BIEF_OBJ STRUCTURE
 !| SINTET         |-->| SINE OF TETA ANGLE
@@ -124,15 +124,16 @@
       INTEGER, INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF,DIFFRA
       INTEGER, INTENT(INOUT) :: IELM3
       DOUBLE PRECISION, INTENT(IN) :: DT,PROMIN
-      DOUBLE PRECISION DZHDT(NPOIN2)
-      DOUBLE PRECISION X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION SINTET(NPLAN),COSTET(NPLAN)
-      DOUBLE PRECISION COSF(NPOIN2),TGF(NPOIN2)
-      DOUBLE PRECISION DEPTH(NPOIN2),DZX(NPOIN2),DZY(NPOIN2)
-      DOUBLE PRECISION U(NPOIN2),DUX(NPOIN2),DUY(NPOIN2)
-      DOUBLE PRECISION V(NPOIN2),DVX(NPOIN2),DVY(NPOIN2)
-      DOUBLE PRECISION SURDET(NELEM2)
+      DOUBLE PRECISION, INTENT(IN) :: DZHDT(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN2),Y(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(IN) :: SINTET(NPLAN),COSTET(NPLAN)
+      DOUBLE PRECISION, INTENT(IN) :: COSF(NPOIN2),TGF(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: DEPTH(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: DZX(NPOIN2),DZY(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2),DUX(NPOIN2),DUY(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: V(NPOIN2),DVX(NPOIN2),DVY(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: SURDET(NELEM2)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: ISUB(NPOIN3,NF)
@@ -171,7 +172,7 @@
      &  DZX   , DZY   , FREQ%R , COSTET, SINTET, NPOIN2, NPLAN , JF  ,
      &  NF    , PROINF, SPHE , PROMIN, TRA01)
 !
-!      ----------------------------------------------------------------         
+!      ----------------------------------------------------------------
 !
           DO IEL=1,NELEM2
             I1=IKLE2(IEL,1)
@@ -198,7 +199,7 @@
      &            BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                 A POSTERIORI INTERPOLATION
      &            .TRUE.,
-!                 AND PERIODICITY 
+!                 AND PERIODICITY
      &            .TRUE.)
 !
         ENDDO ! JF
@@ -211,16 +212,16 @@
 !   IT IS NO LONGER POSSIBLE TO SEPARATE THE FREQUENCIES OUT
 !
         DO JF=1,NF
-!       
+!
           CALL CONW4D(CX%R,CY%R,CT%R,CF%R,
      &                U,V,XK,CG,COSF,TGF,DEPTH,DZHDT,DZY,DZX,DVY,DVX,
      &                DUY,DUX,FREQ%R,COSTET,SINTET,NPOIN2,NPLAN,
      &                JF,NF,PROINF,SPHE,MAREE,TRA01)
-!       
+!
         ENDDO
-!       
-        DO JF=1,NF       
-!       
+!
+        DO JF=1,NF
+!
           CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
      &                CX,CY,CT,CF,TETA,FREQ,DT,MESH3D%IFABOR,IELM3,
      &                NPOIN2,NPLAN,JF,NF,.FALSE.,BID,SHP%ADR(JF)%P,
@@ -231,11 +232,11 @@
      &                BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                     A POSTERIORI INTERPOLATION
      &                .TRUE.,
-!                     AND PERIODICITY 
+!                     AND PERIODICITY
      &                .TRUE.,
 !                     AND 4D
-     &                .TRUE.) 
-!       
+     &                .TRUE.)
+!
         ENDDO
 !
       ENDIF

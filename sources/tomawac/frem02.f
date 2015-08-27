@@ -66,11 +66,12 @@
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION TAILF
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION FREQ(NF), DFREQ(NF), FM02(NPOIN2)
-      DOUBLE PRECISION AUX1(NPOIN2), AUX2(NPOIN2)
+      INTEGER,          INTENT(IN) ::  NF    , NPLAN , NPOIN2
+      DOUBLE PRECISION, INTENT(IN) :: TAILF
+      DOUBLE PRECISION, INTENT(IN) :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN) :: FREQ(NF), DFREQ(NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: AUX1(NPOIN2), AUX2(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: FM02(NPOIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -96,8 +97,8 @@
             AUX1(IP) = AUX1(IP) + F(IP,JP,JF)*AUX4
             AUX2(IP) = AUX2(IP) + F(IP,JP,JF)*AUX3
           ENDDO ! IP
-        ENDDO ! JP 
-      ENDDO ! JF 
+        ENDDO ! JP
+      ENDDO ! JF
 !
 !-----C-------------------------------------------------------------C
 !-----C (OPTIONALLY) TAKES INTO ACCOUNT THE HIGH-FREQUENCY PART     C
@@ -114,7 +115,7 @@
           AUX1(IP) = AUX1(IP) + F(IP,JP,NF)*AUX4
           AUX2(IP) = AUX2(IP) + F(IP,JP,NF)*AUX3
         ENDDO ! IP
-      ENDDO ! JP 
+      ENDDO ! JP
 !
 !-----C-------------------------------------------------------------C
 !-----C COMPUTES THE MEAN FREQUENCY                                 C

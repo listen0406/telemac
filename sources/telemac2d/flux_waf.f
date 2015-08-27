@@ -7,14 +7,13 @@
      & XNN,YNN,DT,DX,WAFFLX)
 !
 !***********************************************************************
-! TELEMAC 2D VERSION 6.3                                         R. ATA
-!
+! TELEMAC 2D 7.1
 !***********************************************************************
-!brief 
-! 
+!brief
+!
 !     FUNCTION  : SUBROUTINE COMPUTES WAF FLUX: THREE HYDRODYNAMICAL
 !                 COMPENENTS + TRACER TRANSPORT
-!      SEE TORO: SHOCK CAPTURING METHODS FOR FREE 
+!      SEE TORO: SHOCK CAPTURING METHODS FOR FREE
 !            SURFACE FLOWS (WILEY 2005)
 !
 !history  RIADH ATA (EDF R&D-LNHE)
@@ -48,19 +47,19 @@
 ! |  WAFFLX        | <--|  FLUX COMPONENTS AT THE INTERFACE            |
 ! ______________________________________________________________________
 !
-!  MODE: -->(UNCHANGEABLE INPUT),<--(OUTPUT),<-->(CHANGEABLE INPUT)   
+!  MODE: -->(UNCHANGEABLE INPUT),<--(OUTPUT),<-->(CHANGEABLE INPUT)
 !-----------------------------------------------------------------------
-!  CALLING SUBROUTINE FLUX_WAF OR FLUX_HLLC OR FLUXZZ 
-! 
+!  CALLING SUBROUTINE FLUX_WAF OR FLUX_HLLC OR FLUXZZ
+!
 !***********************************************************************
 !
       USE BIEF
-      USE INTERFACE_TELEMAC2D,ONLY: LIMITER,FLUX_HLLC
+      USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
 !
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
-!     
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)    :: H1,H2,U1,U2,PSI1,PSI2
@@ -69,7 +68,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: PSIL_UP,PSIR_UP
       DOUBLE PRECISION, INTENT(IN)    :: DX
       DOUBLE PRECISION, INTENT(INOUT) :: WAFFLX(4)
-!     
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                         :: I,ILIM
@@ -79,7 +78,7 @@
       DOUBLE PRECISION                :: HL,UL,VL,PSI_L
       DOUBLE PRECISION                :: HR,UR,VR,PSI_R
       DOUBLE PRECISION                :: AL,AR,HSTAR,USTAR
-      DOUBLE PRECISION                :: PQL,PQR,SL,SR
+      DOUBLE PRECISION                :: PQL,PQR,SLI,SR
       DOUBLE PRECISION                :: FL(4),FR(4)
 !
       DOUBLE PRECISION                :: GSUR2,EPS,DTDX
@@ -108,7 +107,8 @@
       AL    = 0.D0
       AR    = 0.D0
 !
-!***********************************************************************
+!-----------------------------------------------------------------------
+!
 !     INITIALIZATION OF FLX, HLLCFLX AND WAFFLX
       DO I=1,4
         FLX(I)     = 0.D0
@@ -117,7 +117,9 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
+!
 !     DEPTHS, VELOCITIES, TRACERS
+!
       HL    = H1
       UL    = U1
       VL    = V1
@@ -128,7 +130,7 @@
       VR    = V2
       PSI_R = PSI2
 !
-! LET'S START BY COMPUT GNIHLLC FLUX (WITHOUT INVERSE ROTATION IN THE END)
+! LET'S START BY COMPUTING GNIHLLC FLUX (WITHOUT INVERSE ROTATION IN THE END)
 !
       CALL FLUX_HLLC(XI,HL,HR,UL,UR,VL,VR,PSI_L,PSI_R,
      &               XNN,YNN,ROT,HLLCFLX)
@@ -143,8 +145,8 @@
       UR  = XNN*U0+YNN*VR
       VR  =-YNN*U0+XNN*VR
 !
-! CASE WITH DRY LEFT AND RIGHT  
-      IF(HL.LT.EPS.AND.HR.LT.EPS) GOTO 20 
+! CASE WITH DRY LEFT AND RIGHT
+      IF(HL.LT.EPS.AND.HR.LT.EPS) GOTO 20
 !
 ! CELERITIES
 !
@@ -154,17 +156,17 @@
 ! STAR VARIABLES
 !
       HSTAR = 0.5D0*(HL+HR)-0.25D0*(UR-UL)*(HL+HR)/(AL+AR)
-!RA BUG FIXED WHEN COMPUTING U STAR, THANKS TO L.STADLER (BAW) 
+!RA BUG FIXED WHEN COMPUTING U STAR, THANKS TO L.STADLER (BAW)
 !     USTAR = 0.5D0*(UL+UR)-0.25D0*(HR-HL)*(AL+AR)/(HL+HR)
       USTAR = 0.5D0*(UL+UR)-       (HR-HL)*(AL+AR)/(HL+HR)
 
 ! COMPUTE PQL AND PQR:
-! IT DEPENDS IF WE ARE IN PRESENCE OF SHOCK OR RAREFACTION WAVE 
+! IT DEPENDS IF WE ARE IN PRESENCE OF SHOCK OR RAREFACTION WAVE
       IF(HSTAR.LT.HL)THEN
 !       RAREFACTION
         PQL = 1.0D0
       ELSE
-!       SHOCK 
+!       SHOCK
         IF(HL.GT.EPS)THEN
           PQL = SQRT(0.5D0*(HSTAR+HL)*HSTAR/HL**2)
         ELSE
@@ -190,27 +192,27 @@
       FL(1)   = HL*UL
       FL(2)   = HL*UL**2 +GSUR2*HL**2
       FL(3)   = HL*UL*VL
-      FL(4)   = HL*UL*PSI_L 
+      FL(4)   = HL*UL*PSI_L
 !
       FR(1)   = HR*UR
       FR(2)   = HR*UR**2 +GSUR2*HR**2
       FR(3)   = HR*UR*VR
-      FR(4)   = HR*UR*PSI_R 
+      FR(4)   = HR*UR*PSI_R
 !
-!     SL, SR AND SSTAR  (WE CONSIDER DRY CASES)
+!     SLI, SR AND SSTAR  (WE CONSIDER DRY CASES)
 !
       IF(HL.GT.EPS) THEN
-        SL    = UL-AL*PQL
+        SLI   = UL-AL*PQL
       ELSE
-        SL    = UR - 2.D0*AR
+        SLI   = UR - 2.D0*AR
         SR    = UR + AR
-        SSTAR = SL
+        SSTAR = SLI
       ENDIF
 !
       IF(HR.GT.EPS)THEN
         SR    = UR + AR*PQR
       ELSE
-        SL    = UL - AL
+        SLI   = UL - AL
         SR    = UL + 2.D0*AL
         SSTAR = SR
         GOTO 35
@@ -222,8 +224,8 @@
 ! WEIGHTING COEFFICIENTS WL,WLR, WR WLSTAR AND WRSTAR
 !
 !     COURANT NUMBERS FOR ALL WAVES
-      DTDX  = DT/DX 
-      CL    = SL*DTDX
+      DTDX  = DT/DX
+      CL    = SLI*DTDX
       CR    = SR*DTDX
       CSTAR = SSTAR*DTDX
 !
@@ -257,7 +259,7 @@
 !     PREPARE rK BEFORE CALLING LIMITER
 !     COMPUTE ALL rK (SEE LOUKILI ET AL. PAGE 4)
 !       RL
-        IF(SL.GT.0.D0)THEN
+        IF(SLI.GT.0.D0)THEN
           DELTA = HL-HL_UP
         ELSE
           DELTA = HR_UP-HR
@@ -277,7 +279,7 @@
           DELTA = VR_UP-VR
         ENDIF
         RSTAR = DELTA/(VR-VL+EPS)
-! 
+!
         LIM_RL    = LIMITER(ILIM,RL,CL)
         LIM_RR    = LIMITER(ILIM,RR,CR)
         LIM_RSTAR = LIMITER(ILIM,RSTAR,CSTAR)
@@ -299,19 +301,17 @@
 !
       ENDIF
 !
-!
 ! INVERSE ROTATION
 !
-      FLU2X  = XNN*FLX(2) - YNN*FLX(3) 
+      FLU2X  = XNN*FLX(2) - YNN*FLX(3)
       FLU2Y  = YNN*FLX(2) + XNN*FLX(3)
 !
-! FINAL WAF FLUX 
+! FINAL WAF FLUX
 !
       WAFFLX(1) = FLX(1)
-      WAFFLX(2) = FLU2X 
+      WAFFLX(2) = FLU2X
       WAFFLX(3) = FLU2Y
-      WAFFLX(4) = FLX(4) 
-!
+      WAFFLX(4) = FLX(4)
 !
 !-----------------------------------------------------------------------
 !

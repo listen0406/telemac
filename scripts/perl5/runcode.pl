@@ -89,7 +89,7 @@ $LIBCALCIUM = "";
 $i=0;
 foreach (@CODLIBS)
   {
-    $param = SubstParamPath ($_, $VERS[$i]);
+    $param = SubstParamPath ($_, $VERS[$0]);
     $param = join "", $PROJECT,$ps,$param;
     $BIBLI="$BIBLI $param";
     $i++;
@@ -359,7 +359,7 @@ sub acquihpextens {
 } #acquihpextens
 
 #jaj number of parameters changed, added secFIC
-sub acquihpPARAL    # (ficnam, ficnamcode, modepar, conlimFIC, autopar, secFIC, secFICname, zonFIC, zonFICname)
+sub acquihpPARAL    # (ficnam, ficnamcode, modepar, conlimFIC, autopar, secFIC, secFICname, zonFIC, zonFICname, geomFICname)
 #_______________________________________________________________________
 #
 #  Acquisition des fichiers en mode PARALLEL  ($NCSIZE > 1)
@@ -375,6 +375,7 @@ sub acquihpPARAL    # (ficnam, ficnamcode, modepar, conlimFIC, autopar, secFIC, 
  my $secFICname=@_[6];  #the sections input file real name #jaj
  my $zfiFIC=@_[7];      #the zones input file workdir name #ya
  my $zfiFICname=@_[8];  #the zones input file real name #ya
+ my $geomFICname=@_[9];  #the geometry file linked to the user file
 #
  my @lfic=();
 #
@@ -411,7 +412,18 @@ sub acquihpPARAL    # (ficnam, ficnamcode, modepar, conlimFIC, autopar, secFIC, 
    	  else
    	    { acquihp   ( $FIL1, $FIL2);
    	      chdir($REP);
-   	      $rcp = RunPartel ($FIL2, $conlimFIC, $NCSIZE, $secFIC, $secFICname, $zfiFIC, $zfiFICname); #jaj
+              # If section secFICname should contain the name of the file
+              # And secFIC always contains the name in the temporary folder
+              if($secFICname eq '') 
+                {
+                  $secFIC = '';
+                }
+              # Same thing for the zone file
+              if($zfiFICname eq '') 
+                {
+                  $zfiFIC = '';
+                }
+   	      $rcp = RunPartel ($FIL2, $conlimFIC, $NCSIZE, $secFIC, $zfiFIC, $geomFICname); #jaj
               if ( $rcp != 0 )  
                 {
                   open(F, ">>$REPLANCE$ps"."$PARA$WORKING"."_error.log");
@@ -704,7 +716,7 @@ sub restihpPARAL    # (ficnamcode, ficnam, ficGEOM, modepar, autopar)
    	    }
    	  else
    	    { chdir("$REP");  #jaj hihi...
-   	      $rcg = RunGretel ($ficGEOM, $FIL1, $NCSIZE);
+   	      $rcg = RunGretel ($ficGEOM, $FIL1, $NCSIZE, $NPLAN);
               if ( $rcg != 0 )  
                 {
                   open(F, ">>$REPLANCE$ps"."$PARA$WORKING"."_error.log");
@@ -929,7 +941,7 @@ sub restihpPARAL    # (ficnamcode, ficnam, ficGEOM, modepar, autopar)
 
 
 
-sub RunPartel       # (geo, cli, NCSIZE, sec, secname, zon, zonname); #jaj added sec, secname)
+sub RunPartel       # (geo, cli, NCSIZE, secname, zonname,geomname); #jaj added sec, secname)
 #_______________________________________________________________________
 #
 #  Partitionnement automatique avec PARTEL
@@ -938,21 +950,20 @@ sub RunPartel       # (geo, cli, NCSIZE, sec, secname, zon, zonname); #jaj added
 {#RunPartel
 
  #Arguments de PARTEL dans "partel.par"
-  open(FPAR,">partel.par") or die "File \'partel.par\' cannot be opened!";
+  open(FPAR,">partel_@_[0].par") or die "File \'partel.par\' cannot be opened!";
  #PARTEL parameters (METIS_PartMeshDual method always choosen [=1])
-  if (@_[4] eq "") {$ifsec=0;$ifsecname=""} else {$ifsec=1;$ifsecname=@_[3]}          #jaj
-  if (@_[6] eq "") {$ifzon=0;$ifzonname=""} else {$ifzon=1;$ifzonname=@_[5]}          #jaj
-  print FPAR "@_[0]\n@_[1]\n@_[2]\n1\n$ifsec\n$ifsecname\n$ifzon\n$ifzonname\n";  #jaj
+  print FPAR "@_[0]\nSERAFIN\n@_[1]\n@_[2]\n1\n@_[3]\n@_[4]\n@_[5]\nSERAFIN";  #jaj
   close(FPAR) or die "File \'partel.par\' cannot be closed!";
 # partel outputs redirected to a file
-  $command=join "",$PROJECT,$ps,"builds$ps$dirlib$ps","bin$ps","partel$VERS[$0].exe < partel.par >> partel.log";
+  $command=join "",$PROJECT,$ps,"builds$ps$dirlib$ps","bin$ps","partel$VERS[$0].exe < partel_@_[0].par >> partel_@_[0].log";
+  print $command;
 # this line will redirect partel outputs to screen or listing instead of partel.log
 # $command=join "",$PathParall,"partel < partel.par ";
   $ret = system ("$command");
   return $ret;
 }#RunPartel (end)
 
-sub RunGretel       # (geo, res, NCSIZE);
+sub RunGretel       # (geo, res, NCSIZE, NPLAN);
 #_______________________________________________________________________
 #
 #  Consolidation automatique avec GRETEL
@@ -962,7 +973,7 @@ sub RunGretel       # (geo, res, NCSIZE);
 
  #Arguments de GRETEL dans "partel.par"
   open(FPAR,">gretel.par") or die "File \'gretel.par\' cannot be opened!";
-  print FPAR "@_[0]\n@_[1]\n@_[2]\n";
+  print FPAR "@_[0]\nSERAFIN\n@_[1]\nSERAFIN\n@_[2]\n@_[3]\n";
   close(FPAR) or die "File \'gretel.par\' cannot be closed!";
  #Lancement GRETEL, append outputs
   $command=join "",$PROJECT,$ps,"builds$ps$dirlib$ps","bin$ps","gretel$VERS[$0].exe < gretel.par >> gretel.log";
@@ -1465,6 +1476,8 @@ $iclCOD=0; $conlimF=@clF[$iclCOD];
            $sectionFname=@seF2[$iclCOD]; #jaj
            $zoneF=@zoF[$iclCOD]; #ya
            $zoneFname=@zoF2[$iclCOD]; #ya
+           $geoDSC=@selgeomDSC[$iclCOD];
+my @v=split(";", $geoDSC); $geomF=$v[1];
 
 foreach (@FDESC)
 {
@@ -1478,6 +1491,8 @@ foreach (@FDESC)
         $sectionFname=@seF2[$iclCOD]; #jaj
         $zoneF=@zoF[$iclCOD];  #ya
         $zoneFname=@zoF2[$iclCOD]; #ya
+        $geoDSC=@selgeomDSC[$iclCOD];
+        my @v=split(";", $geoDSC); $geomF=$v[1];
         next;
        }
     
@@ -1488,7 +1503,7 @@ foreach (@FDESC)
       ecrire_FicTitrVal($FLNG1[$i],$FLNG2[$i], $$varnam);
 #
       if ( $NCSIZE > 1)
-        { acquihpPARAL  ( $$varnam, "$ficnamcod", $modepar, $conlimF, $AUTOPAR, $sectionF, $sectionFname, $zoneF, $zoneFname);} #jaj
+        { acquihpPARAL  ( $$varnam, "$ficnamcod", $modepar, $conlimF, $AUTOPAR, $sectionF, $sectionFname, $zoneF, $zoneFname, $geomF);} #jaj
       else
         { acquihp       ( $$varnam, "$ficnamcod");}
 

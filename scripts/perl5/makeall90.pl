@@ -18,6 +18,7 @@
         "sources|utils|special",
         "sources|utils|parallel",
         "sources|utils|damocles",
+        "sources|utils|hermes",
         "sources|utils|bief",
         "sources|utils|partel",
         "sources|utils|gretel",
@@ -40,6 +41,8 @@
 	"sources|postel3d",
 #Stbtel
 	"sources|stbtel",
+#Api
+	"sources|api",
 
 );
 

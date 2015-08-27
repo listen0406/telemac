@@ -5,7 +5,7 @@
      &(X, A,B , MESH, P,Q,R,S,T,V, CFG,INFOGR,AUX)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    SOLVES THE LINEAR SYSTEM A X = B
@@ -44,11 +44,17 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/06/2015
+!+        V7P1
+!+   CALL PARMOY removed, and stop if Crout preconditionning is asked
+!+   in parallel.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A              |-->| MATRIX OF THE SYSTEM
 !| AUX            |-->| PRECONDITIONING MATRIX
 !| B              |-->| RIGHT-HAND SIDE OF SYSTEM
-!| CFG            |-->| CFG(1): STORAGE OF MATRIX 
+!| CFG            |-->| CFG(1): STORAGE OF MATRIX
 !|                |   | CFG(2): MATRIX VECTOR PRODUCT
 !| INFOGR         |-->| IF YES, INFORMATION PRINTED
 !| MESH           |-->| MESH STRUCTURE
@@ -84,6 +90,9 @@
 !
       LOGICAL RELAT,CROUT
 !
+      DOUBLE PRECISION RMIN
+      DATA RMIN/1.D-15/
+!
       INTRINSIC SQRT
 !
 !-----------------------------------------------------------------------
@@ -110,9 +119,9 @@
 !
 ! IF THE SECOND MEMBER IS 0, X=0 AND IT'S THE END
 !
-      IF(XL.LT.CFG%ZERO**2) THEN
+      IF(SQRT(XL).LT.RMIN) THEN
         RMRM = 0.D0
-        CALL OS( 'X=C     ' , X , X , X , 0.D0 )
+        CALL OS( 'X=0     ' , X=X )
         GOTO 900
       ENDIF
 !
@@ -120,7 +129,7 @@
 !
       CALL MATRBL( 'X=AY    ',V,A,X,C,  MESH)
 !
-      CALL OS( 'X=Y-Z   ' , R , B , V , C )
+      CALL OS( 'X=Y-Z   ' , X=R , Y=B , Z=V )
       RMRM   = P_DOTS(R,R,MESH)
 !
       IF (RMRM.LT.CFG%EPS**2*XL) GO TO 900
@@ -131,8 +140,12 @@
 !
       IF(CROUT) THEN
 !       COMPUTES C R  = B
+        IF(NCSIZE.GT.1) THEN
+          WRITE(LU,*) 'NO CROUT PRECONDITIONNING IN PARALLEL'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         CALL DOWNUP(R, AUX , B , 'D' , MESH)
-        IF(NCSIZE.GT.1) CALL PARMOY(R,MESH)
       ELSE
         CALL OS( 'X=Y     ' , R , B , B , C )
       ENDIF
@@ -142,14 +155,18 @@
 !-----------------------------------------------------------------------
 !
       IF(CROUT) THEN
+        IF(NCSIZE.GT.1) THEN
+          WRITE(LU,*) 'NO CROUT PRECONDITIONNING IN PARALLEL'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         CALL DOWNUP(V, AUX , V , 'D' , MESH)
-        IF(NCSIZE.GT.1) CALL PARMOY(V,MESH)
       ENDIF
 !
-      CALL OS( 'X=X-Y   ' , R , V , V , C    )
-      CALL OS( 'X=Y     ' , P , R , R , C    )
-      CALL OS( 'X=C     ' , V , V , V , 0.D0 )
-      CALL OS( 'X=C     ' , Q , Q , Q , 0.D0 )
+      CALL OS( 'X=X-Y   ' , R , V , V , C )
+      CALL OS( 'X=Y     ' , P , R , R , C )
+      CALL OS( 'X=0     ' , X=V )
+      CALL OS( 'X=0     ' , X=Q )
 !
       ALFA  = 1.D0
       BETA  = 1.D0
@@ -159,7 +176,8 @@
 !  ITERATIONS:
 !-----------------------------------------------------------------------
 !
-2     M  = M  + 1
+2     CONTINUE 
+      M  = M  + 1
 !
       BETA1 = P_DOTS(R,P,MESH)
       OMEG2 = OMEG1*BETA1/BETA
@@ -172,8 +190,12 @@
       CALL MATRBL( 'X=AY    ',V,A,Q,C,  MESH)
 !
       IF(CROUT) THEN
+        IF(NCSIZE.GT.1) THEN
+          WRITE(LU,*) 'NO CROUT PRECONDITIONNING IN PARALLEL'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         CALL DOWNUP(V, AUX , V , 'D' , MESH)
-        IF(NCSIZE.GT.1) CALL PARMOY(V,MESH)
       ENDIF
 !
       OMEG1 = P_DOTS(P,V,MESH)
@@ -184,8 +206,12 @@
       CALL MATRBL( 'X=AY    ',T,A,S,C,  MESH)
 !
       IF(CROUT) THEN
+        IF(NCSIZE.GT.1) THEN
+          WRITE(LU,*) 'NO CROUT PRECONDITIONNING IN PARALLEL'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         CALL DOWNUP(T, AUX , T , 'D' , MESH)
-        IF(NCSIZE.GT.1) CALL PARMOY(T,MESH)
       ENDIF
 !
       ALFA  = P_DOTS(T,S,MESH)
@@ -260,3 +286,4 @@
 !-----------------------------------------------------------------------
 !
       END
+

@@ -90,15 +90,18 @@
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
+import re
 import sys
+import time
 from os import path, sep, walk, chdir, remove, environ
 import ConfigParser
+from multiprocessing.sharedctypes import Value,Array
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC,cleanConfig
-from parsers.parserFortran import scanSources
+from parsers.parserFortran import scanSources,getPrincipalWrapNames
 # ~~> dependencies towards other pytel/modules
 from utils.files import createDirectories,putFileContent,isNewer
-from utils.messages import MESSAGES,filterMessage
+from utils.messages import MESSAGES,filterMessage,banner
 from utils.progressbar import ProgressBar
 
 # _____                  ___________________________________________
@@ -119,7 +122,8 @@ def trimTree(name,lname,lst,rebuild):
             libdws.append(lrank[lib]['dw'])
             del lrank[lib]
          for ldw in lrank:
-            if lib in lrank[ldw]['up']: lrank[ldw]['up'].remove(lib)
+            if lib in lrank[ldw]['up']: 
+               lrank[ldw]['up'].remove(lib)
    return liborder
 
 def getTree(name,lname,lst,level,lrank,rebuild):
@@ -230,7 +234,7 @@ def getScanContent(fle,root,bypass):
       if lib not in content: raise Exception([{'name':'getScanContent','msg':'The reference ' + lib + ' in the [general] liborder key is not defined in your cmdf-scan file:'+fle}])
    return content
 
-def createObjFiles(cfg,oname,oprog,odict,ocfg,bypass):
+def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
    # ~~ Assumes that the source filenames are in lower case ~~~~~~~~
    Root,Suffix = path.splitext(path.basename(oname))
 
@@ -259,19 +263,15 @@ def createObjFiles(cfg,oname,oprog,odict,ocfg,bypass):
    cmd = cmd.replace('<config>',ObjDir).replace('<root>',cfg['root'])
 
    if debug : print cmd
-   mes = MESSAGES(size=10)
-   try:
-      tail,code = mes.runCmd(cmd,bypass)
-   except Exception as e:
-      raise Exception([filterMessage({'name':'createObjFiles','msg':'something went wrong, I am not sure why. Please verify your compiler installation or the python script itself.'},e,bypass)])
-   if code != 0: raise Exception([{'name':'createObjFiles','msg':'could not compile your FORTRAN (runcode='+str(code)+').\n      '+tail}])
-   if odict['type'] == 'M': out = '   - created ' + ObjFile + ' and ' + ModFile
-   else: out = '   - created ' + ObjFile
+   # ~~> remove gosts
+   out = mes.cleanCmd(tasks)
+   task = mes.startCmd( tasks,(cmd,bypass,Array('c',' '*10000),Value('i',0)) )
+   if odict['type'] == 'M': out.extend( mes.flushCmd(tasks) )
+   # ~~> and remove .f from objList
    odict['time'] = 1
-   #and remove .f from objList
    return out
 
-def createLibFiles(cfg,lname,lcfg,lprog,bypass):
+def createLibFiles(cfg,lname,lcfg,lprog,mes,tasks,bypass):
    # ~~ Assumes that all objects are in <config> ~~~~~~~~~~~~~~~~~~~
    # ~~ recreates the lib regardless ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -305,16 +305,10 @@ def createLibFiles(cfg,lname,lcfg,lprog,bypass):
    cmd = cmd.replace('<libname>',LibFile)
 
    if debug : print cmd
-   mes = MESSAGES(size=10)
-   try:
-      tail,code = mes.runCmd(cmd,bypass)
-   except Exception as e:
-      raise Exception([filterMessage({'name':'createLibFiles','msg':'something went wrong, I am not sure why. Please verify your compilation or the python script itself.'},e,bypass)])
-   if code != 0: raise Exception([{'name':'createLibFiles','msg':'Could not pack your library (runcode='+str(code)+').\n      '+tail}])
-   print '   - created ' + LibFile
+   mes.startCmd( tasks,(cmd,bypass,Array('c',' '*10000),Value('i',0)) )
    return False
 
-def createExeFiles(cfg,ename,ecfg,eprog,bypass):
+def createExeFiles(cfg,ename,ecfg,eprog,mes,bypass):
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibDir = cfg['MODULES'][eprog]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib')
@@ -416,7 +410,6 @@ def createExeFiles(cfg,ename,ecfg,eprog,bypass):
    xecmd = xecmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
 
    if debug : print cmd
-   mes = MESSAGES(size=10)
    try:
       tail,code = mes.runCmd(cmd,bypass)
       if tail != '':
@@ -456,22 +449,16 @@ if __name__ == "__main__":
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nLoading Options and Configurations\n\
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   USETELCFG = ''
-   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
-   SYSTELCFG = path.join(PWD,'configs')
-   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
-   if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    parser.add_option("-c", "--configname",
                       type="string",
                       dest="configName",
-                      default=USETELCFG,
+                      default='',
                       help="specify configuration name, default is randomly found in the configuration file" )
    parser.add_option("-f", "--configfile",
                       type="string",
                       dest="configFile",
-                      default=SYSTELCFG,
+                      default='',
                       help="specify configuration file, default is systel.cfg" )
    parser.add_option("-r", "--rootdir",
                       type="string",
@@ -499,6 +486,47 @@ if __name__ == "__main__":
                       default=False,
                       help="will erase all object, executable libraries from folder on the selected configs/modules" )
    options, args = parser.parse_args()
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # path to the root
+   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   if options.rootDir != '': PWD = options.rootDir
+   # user configuration name
+   USETELCFG = ''
+   if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
+   if options.configName == '': options.configName = USETELCFG
+   # user configuration file
+   SYSTELCFG = path.join(PWD,'configs')
+   if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
+   if options.configFile != '': SYSTELCFG = options.configFile
+   if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
+   options.configFile = SYSTELCFG
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   mes = MESSAGES()  # runcode takes its version number from the CAS file
+   svnrev = ''
+   svnurl = ''
+   svnban = 'unknown revision'
+   try:
+      key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
+      tail,code = mes.runCmd('svn info '+PWD,True)
+      for line in tail.split('\n'):
+         proc = re.match(key_equals,line)
+         if proc:
+            if proc.group('key').strip() == 'Revision': svnrev = proc.group('after')[1:].strip()
+            if proc.group('key').strip() == 'URL': svnurl = proc.group('after')[1:].strip()
+   except:
+      pass
+   if svnrev+svnurl == '':
+      print '\n'.join(banner('unknown revision'))
+   else:
+      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
+      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
       dircfg = path.abspath(path.dirname(options.configFile))
@@ -507,7 +535,8 @@ if __name__ == "__main__":
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
-            if tail == '.cfg' : print '    +> ',fle
+            if tail == '.cfg' :
+               print '    +> ',fle
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -525,13 +554,12 @@ if __name__ == "__main__":
       if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
       # parsing for proper naming
       cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
-      print '\n\nScanning the source code for:\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+      print '\n\n'+'\n'.join(banner(cfgname))
+      print 'Scanning the source code for:\n'+'~'*72+'\n'
       print '    +> configuration: ' +  cfgname
       if 'brief' in cfgs[cfgname]: print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
       print '    +> root:          ' +  cfgs[cfgname]['root']
-      print '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+      print '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n'+'~'*72+'\n'
 
       if options.cleanup:
          try: cleanConfig(cfg,cfgname)
@@ -542,7 +570,7 @@ if __name__ == "__main__":
       #TODO: Solve order error when we compile telemac3d telemac2d is put before bief
       #DONE: the error on the order, but has to be tested -- replace LIBDEPS by MAKSYSTEL['deps']...'liborder' in the loop below
       #TODO: Tested still not working even if we rename all the duplicated variable/functions names
-      LIBDEPS = ['special', 'parallel', 'mumps', 'damocles', 'bief', 'gretel', 'partel', 'diffsel', 'postel3d', 'dredgesim', 'sisyphe', 'artemis', 'tomawac', 'stbtel', 'telemac2d', 'telemac3d', 'estel3d', 'mascaret', 'api']
+      LIBDEPS = ['special', 'parallel', 'mumps', 'damocles', 'hermes', 'bief', 'gretel', 'partel', 'diffsel', 'postel3d', 'dredgesim', 'sisyphe', 'artemis', 'tomawac', 'stbtel', 'telemac2d', 'telemac3d', 'estel3d', 'mascaret', 'api']
       # Only if we ask for a scan
       if options.rescan:
 # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
@@ -550,8 +578,7 @@ if __name__ == "__main__":
 
 # ~~ Builds the Call Tree for each main program ~~~~~~~~~~~~~~~~~~~~
          HOMERES = {}
-         print '\nUpdating your cmdf file for compilation without scan\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+         print '\nUpdating your cmdf file for compilation without scan\n'+'~'*72+'\n'
          for item in prg:
 
             if prg[item][0] in cfg['COMPILER']['MODULES']:
@@ -642,8 +669,7 @@ if __name__ == "__main__":
                cmdfFiles[mod].update({cmdf['general']['name']:cmdf})
 # ~~ Look whether .o older than .f ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          for item in cmdfFiles[mod]:
-            print '\n\nCompiling the program ' + item + ' and dependents\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+            print '\n\nCompiling the program ' + item + ' and dependents\n'+'~'*72+'\n'
             MAKSYSTEL = {'add':[],'tag':[],'deps':cmdfFiles[mod][item]['general']['liborder']}
             HOMERES.update({item:MAKSYSTEL})
             for lib in MAKSYSTEL['deps']:
@@ -661,29 +687,52 @@ if __name__ == "__main__":
                         HOMERES[item]['add'].append((fle,lib))
                   except Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)+'\n         ... so it may have to be removed from the following cmdf file: '+cmdFile},e,options.bypass)])
+# ~~ Parallel log files
+            tasks = []
+            mes = MESSAGES(size=10)
 # ~~ Creates modules and objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if HOMERES[item]['add'] == []: print '      +> There is no need to compile any object'
             else:
                ibar = 0; pbar = ProgressBar(maxval=len(HOMERES[item]['add'])).start()
                for obj,lib in HOMERES[item]['add'] :
-                  try:
-                     pbar.write( createObjFiles(cfg,obj,item,{'libname':lib,'type':'','path':cmdfFiles[mod][item][lib]['path']},cfgname,options.bypass),ibar )
+                  out = createObjFiles(cfg,obj,item, \
+                     {'libname':lib,'type':getPrincipalWrapNames(path.join(cmdfFiles[mod][item][lib]['path'],obj))[0][0], \
+                      'path':cmdfFiles[mod][item][lib]['path']}, \
+                      cfgname,mes,tasks,options.bypass)
+                  for x,o,e,c in out:
+                     if e == '': pbar.write( '   - completed: ' + x.split()[-1],ibar )
+                     else: xcpts.addMessages([{'name':'compileTELEMAC::createObjFiles:\n      +> failed: '+x+'\n'+e}])
                      ibar = ibar + 1; pbar.update(ibar)
-                  except Exception as e:
-                     xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating objects: '+path.basename(obj)},e,options.bypass)])
-               pbar.finish()
+                  if xcpts.notEmpty():
+                     print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                     sys.exit(1)
+               # ~~> waiting for the remaining queued jobs to complete
+               out = mes.flushCmd(tasks)
+               for x,o,e,c in out:
+                  if e == '': pbar.write( '   - completed: ' + x.split()[-1],ibar )
+                  else: xcpts.addMessages([{'name':'compileTELEMAC::createObjFiles:\n      +> failed: '+x+'\n'+e}])
+                  ibar = ibar + 1; pbar.update(ibar)
+               pbar.finish()               
+               if xcpts.notEmpty():
+                  print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                  sys.exit(1)
 # ~~ Creates libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             foundLib = True
             for lib in HOMERES[item]['deps']:
-               try:
-                  f = createLibFiles(cfg,lib,cfgname,item,options.bypass)
-               except Exception as e:
-                  xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating library: '+path.basename(lib)},e,options.bypass)])
+               f = createLibFiles(cfg,lib,cfgname,item,mes,tasks,options.bypass)
+               # ~~> waiting for the remaining queued jobs to complete
+               out = mes.flushCmd(tasks)
+               for x,o,e,c in out:
+                  if e == '': print '   - completed: ' + x.split()[-1]
+                  else: xcpts.addMessages([{'name':'compileTELEMAC::createLibFiles:\n      +> failed: '+x+'\n'+e}])
+               if xcpts.notEmpty():
+                  print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                  sys.exit(1)
                foundLib = foundLib and f
             if foundLib: print '      +> There is no need to package any library'
 # ~~ Creates executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             try:
-               foundExe = createExeFiles(cfg,item.lower(),cfgname,mod,options.bypass)
+               foundExe = createExeFiles(cfg,item.lower(),cfgname,mod,mes,options.bypass)
             except Exception as e:
                xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating executable: '+ item.lower()},e,options.bypass)])
             if foundExe: print '      +> There is no need to create the associate executable'
@@ -692,12 +741,12 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():
-      print '\n\nHummm ... I could not complete my work.\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n' \
-      + xcpts.exceptMessages()
+      print '\n\nHummm ... I could not complete my work.\n'\
+      '~'*72+'\n'+ xcpts.exceptMessages()
+      sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   else: print '\n\nMy work is done\n\n'
-
-   sys.exit(0)
+   else: 
+      print '\n\nMy work is done\n\n' 
+      sys.exit(0)

@@ -3,7 +3,7 @@
 !                    **************************
 !
 !***********************************************************************
-! TELEMAC2D  
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -105,7 +105,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D     
+      USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_WAQTEL,ONLY:K2
 !
       IMPLICIT NONE
@@ -117,12 +117,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,I3,I4,ITRAC,SIZ
+      INTEGER MEMW1,NTR,NTRT,NTRKE,I,J,ITRAC,SIZ
       INTEGER IELMX,IELMC1,IELMC2,IELMUT,IELMHT,ILAST
       INTEGER IELBU,IELBH,IELBT,IELBK,IELBE,IELB1
       INTEGER IELBX,CFG(2),CFGBOR(2),ERR
 !
-      LOGICAL YESWEAK
+      LOGICAL YESWEAK,YESIMP
 !
       CHARACTER(LEN=1) TYP
 !
@@ -154,6 +154,29 @@
 !
 !-----------------------------------------------------------------------
 !
+!     WILL THERE BE IMPLICIT DISTRIBUTIVE SCHEMES?
+!
+      YESIMP=.FALSE.
+!     LOOKING AT VELOCITIES
+      IF(ICONVF(1).GE.3.AND.ICONVF(1).LE.5.AND.OPTADV_VI.EQ.4) THEN
+        YESIMP=.TRUE.
+      ENDIF
+!     LOOKING AT K-EPSILON
+      IF(ICONVF(4).GE.3.AND.ICONVF(4).LE.5.AND.OPTADV_KE.EQ.4) THEN
+        YESIMP=.TRUE.
+      ENDIF
+!     LOOKING AT TRACERS
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+          IF(ICONVFT(ITRAC).GE.3.AND.ICONVFT(ITRAC).LE.5
+     &                          .AND.OPTADV_TR(ITRAC).EQ.4) THEN
+            YESIMP=.TRUE.
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     TYPES OF DISCRETISATIONS
 !
       IELM0 = 10*(IELMH/10)
@@ -180,16 +203,9 @@
 !
 !     ALLOCATES THE MESH STRUCTURE
 !
-      CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,T2D_FILES(T2DGEO)%LU,
-     &            EQUA,I3=I3,I4=I4,
-     &            FILE_FORMAT=T2D_FILES(T2DGEO)%FMT,
-     &            PROJECTION=PROTYP,LATI0=LAMBD0,LONGI0=PHI0)
-!
-!     IF COORDINATES OF ORIGIN ARE IN GEOMETRY FILE AND NOT IN STEERING
-!     FILE, THE VALUES OF GEOMETRY FILE ARE TAKEN
-!
-      IF(I3.NE.0.AND.I_ORIG.EQ.0) I_ORIG=I3
-      IF(I4.NE.0.AND.J_ORIG.EQ.0) J_ORIG=I4
+      CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,
+     &            T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
+     &            EQUA,PROJECTION=PROTYP,LATI0=LAMBD0,LONGI0=PHI0)
 !
 !     ALIAS FOR CERTAIN COMPONENTS OF MESH
 !
@@ -417,13 +433,14 @@
       CALL BIEF_ALLMAT(BM2,'BM2   ',IELMH,IELMU,CFG,'Q','Q',MESH)
 !
 !  STORES CV1, BM1 AND BM2 FOR CORRECTION FOR CONTINUITY
+!  BM1S ALWAYS ALLOCATED FOR CALLING CVTRVF IN CASE OF
+!  IMPLICIT ADVECTION SCHEME
 !
+      CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
       IF(CORCON.AND.SOLSYS.EQ.1) THEN
-        CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
         CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
         CALL BIEF_ALLVEC(1,CV1S,'CV1S  ',IELMX,1,2,MESH)
       ELSE
-        CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'0','0',MESH)
         CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'0','0',MESH)
         CALL BIEF_ALLVEC(1,CV1S,'CV1S  ',0,1,0,MESH)
       ENDIF
@@ -480,7 +497,11 @@
 !     THIS MEMORY SPACE IS RESERVED IN THE FORM OF ONE
 !     ARRAY P0 OF SIZE 2
       MEMW1 = MAX(3,1+MEMW1/BIEF_NBMPTS(IELM0,MESH))
-      CALL BIEF_ALLVEC(1,W1,'W1    ',IELM0,MEMW1,1,MESH)
+      CALL BIEF_ALLVEC(1,W1,   'W1    ',IELM0,MEMW1,1,MESH)
+!
+! WORKING ARRAY (DIFFERENT FROM W1 FOR FINITE VOLUMES, WITH DEBIMP)
+!
+      CALL BIEF_ALLVEC(1,W1DEB,'W1DEB ',IELM0,MEMW1,1,MESH)
 !
 !_______________________________________________________________________
 !
@@ -538,8 +559,8 @@
 !-----------------------------------------------------------------------
 !
 !  NUMBER OF ARRAYS TO BE ALLOCATED : NTR
-!           21 : POUR CGSTAB =3 X 7, 22 POUR CVDFTR (APPEL DE CVTRVF)
-      NTR = 22
+!           21 : POUR CGSTAB =3 X 7, 23 POUR CVDFTR (APPEL DE CVTRVF)
+      NTR = 23
       IF(SLVPRO%SLV.EQ.7) NTR = MAX(NTR,6+6*SLVPRO%KRYLOV)
 !     6 ADDITIONAL DIAGONALS TO STORE IN BLOCK-DIAGONAL PRECONDITIONING
       IF(3*(SLVPRO%PRECON/3).EQ.SLVPRO%PRECON) NTR = NTR + 6
@@ -578,6 +599,14 @@
         CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',NFLOT_MAX,1,0,MESH)
       ELSE
         CALL BIEF_ALLVEC_IN_BLOCK(TB,NTR,1,'TB    ',IELMX,1,2,MESH)
+      ENDIF
+!
+      CALL ALLBLO(TB2,'TB2   ')
+      IF(YESIMP) THEN
+!       SEE CVTRVF, 9 IS THE VALUE CORRESPONDING TO SOLVER 7=GMRES
+        CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',IELMX,1,2,MESH)
+      ELSE
+        CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',    0,1,0,MESH)
       ENDIF
 !
 !     ALIAS FOR THE FIRST 22 WORKING ARRAYS OF THE BLOCK: TB
@@ -668,7 +697,7 @@
 !
 !  ADDITIONAL ARRAYS IF THERE ARE TRACERS
 !
-      CALL ALLBLO(T      ,'T     ')
+      CALL ALLBLO(T      ,'TRAC  ')
       CALL ALLBLO(TTILD  ,'TTILD ')
       CALL ALLBLO(TN     ,'TN    ')
       CALL ALLBLO(TEXP   ,'TEXP  ')
@@ -833,7 +862,7 @@
         CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH)
 ! Cv added
         FRICOU = .FALSE.
-      ENDIF      
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -864,7 +893,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-! 
+!
 !     FUNCTIONS TO ADVECT BY CHARACTERISTICS: STRONG OR WEAK (INDEX 2)
 !
 !-----------------------------------------------------------------------
@@ -922,7 +951,7 @@
                   WRITE(LU,*) 'FOR TRACER ',ITRAC
                 ENDIF
                 CALL PLANTE(1)
-                STOP              
+                STOP
               ENDIF
             ENDIF
           ENDDO
@@ -948,9 +977,9 @@
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
             WRITE(LU,*) 'UNKNOWN OPTION OPTADV_KE'
-          ENDIF           
+          ENDIF
           CALL PLANTE(1)
-          STOP        
+          STOP
         ENDIF
       ENDIF
 !

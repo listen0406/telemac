@@ -6,19 +6,10 @@
      & TAGFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P0
 !***********************************************************************
 !
-!brief    THE USER MUST GIVE :
-!+
-!+
-!+   1) THE TIMESTEP WHEN THE FLOATING BODY IS RELEASED.
-!+
-!+
-!+   2) THE TIME WHEN THE COMPUTATION IS STOPPED FOR THIS FLOATING BODY.
-!+
-!+
-!+   3) THE INITIAL POSITION OF THE FLOATING BODY AT THE TIME OF RELEASE.
+!brief    releasing and removing particles in the mesh.
 !
 !history  J-M JANIN (LNH)
 !+        17/08/1994
@@ -51,7 +42,7 @@
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
 !| NIT            |-->| NUMBER OF TIME STEPS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR 
+!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
 !|                |   | ELEMENTS.
 !| X,Y            |-->| COORDINATES OF POINTS IN THE MESH
 !| XFLOT,YFLOT    |<--| POSITIONS OF FLOATING BODIES
@@ -80,12 +71,12 @@
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-! 
+!
 !     EXAMPLE : AT ITERATION 1 AND EVERY 10 ITERATIONS AFTER 600
 !               A PARTICLE IS RELEASED WITH COORDINATES
 !               X=-220.
 !               Y=400.D0+LT/3.D0
-!               AND TAG NUMBER LT
+!               AND TAG NUMBER LT (LT IS THE TIME STEP NUMBER)
 !
 !     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
 !       CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,0.D0,LT,NFLOT,
@@ -103,12 +94,12 @@
 !     ENDIF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-! 
+!
 !     EXAMPLE : FOR ALGAE PARTICLE TRANSPORT
 !               => ALGAE_START NEEDS TO BE DEFINED
-! 
+!
 !       ALGAE_START=2
-! 
+!
 !       IF(LT.EQ.MAX(1,ALGAE_START)) THEN
 !         DO I=1,NFLOT_MAX
 !           CALL ADD_PARTICLE(0.175D0,0.45D0,0.D0,I,NFLOT,

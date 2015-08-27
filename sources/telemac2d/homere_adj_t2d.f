@@ -29,6 +29,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -46,6 +51,7 @@
       INTEGER IH,IU,IV,NVAR
       INTEGER TROUVE(MAXVAR+10)
       INTEGER NLAGR,ILAGR,NPOINRES
+      INTEGER NPLAN
 !
 !     TYPE REAL:
 !
@@ -60,7 +66,8 @@
 !
       LOGICAL RSTART
 !
-      CHARACTER(LEN=72) :: TITFIC
+      CHARACTER(LEN=80) :: TITFIC
+      INTEGER :: NNELEM, NNPTFR, NNPTIR, NNDP, TTYP_ELEM
 !
 !-----------------------------------------------------------------------
 !  VARIABLES TO READ :
@@ -309,23 +316,15 @@
 !
 ! SKIPS GEOMETRY
 !
-      REWIND T2D_FILES(T2DRES)%LU
-!
-      CALL SKIPGEO(T2D_FILES(T2DRES)%LU,TITFIC,NPOINRES,NVARRES,TEXRES)
+      CALL READ_MESH_INFO(T2D_FILES(T2DRES)%FMT,T2D_FILES(T2DRES)%LU,
+     &                    TITFIC,NVARRES,NPOINRES,TTYP_ELEM,NNELEM,
+     &                    NNPTFR,NNPTIR,NNDP,NPLAN)
       IF(NPOINRES.NE.NPOIN) THEN
         WRITE(LU,*) 'ERROR: NPOINRES DIFFERENT FROM NPOIN'
         WRITE(LU,*) 'NPOINRES = ',NPOINRES
         WRITE(LU,*) 'NPOIN    = ',NPOIN
         CALL PLANTE(1)
         STOP
-      ENDIF
-!
-! SKIPS INITIAL CONDITION
-!
-      IF(OUTINI) THEN
-        CALL LITENR(VARSOR,VARCL,T2D_FILES(T2DRES)%LU,'STD',HIST,0,
-     &              NPOIN,AT1,TEXTE,TEXRES,NVARRES,VARCLA,0,TROUVE,
-     &              ALIRRES,W,.FALSE.,MAXVAR)
       ENDIF
 !
       ERRH=0.D0
@@ -343,11 +342,10 @@
      &      .OR.INCLU2(ESTIME,'STEADY'   )  ) THEN
 !
           IF(LT.EQ.1) THEN
-            REWIND T2D_FILES(T2DRES)%LU
-            CALL BIEF_SUITE(VARSOR,VARCL,ITER,T2D_FILES(T2DRES)%LU,
-     &                      T2D_FILES(T2DRES)%FMT,
-     &                      HIST,0,NPOIN,AT1,TEXTE,VARCLA,
-     &                      NVARCL,TROUVE,ALIRRES,LISTIN,.TRUE.,MAXVAR)
+            CALL READ_DATASET(T2D_FILES(T2DRES)%FMT,
+     &                        T2D_FILES(T2DRES)%LU,VARSOR,NPOIN,ITER,
+     &                        AT1,TEXTE,TROUVE,ALIRRES,
+     &                        LISTIN,.TRUE.,MAXVAR)
 !           GETTING MEASUREMENTS AND WEIGHTS AT THE SAME TIME.
 !           HERE ALPHA1, ALPHA2 AND ALPHA3 ARE ALSO SET.
 !           ITER OF LAST RECORD GIVEN BY THE CALL TO SUITE
@@ -359,14 +357,14 @@
 !  READS TELEMAC2D RESULTS (RESULTS FILE - UNIT NRES)
 !
           ITER=LT
-          IF(OUTINI) ITER=ITER+1
-!        
-          CALL LITENR(VARSOR,VARCL,T2D_FILES(T2DRES)%LU,'STD',HIST,0,
-     &                NPOIN,AT1,TEXTE,TEXRES,NVARRES,VARCLA,0,TROUVE,
-     &               ALIRRES,W,.FALSE.,MAXVAR)
-!        
+          ! Started counting from 0
+!
+          CALL READ_DATASET(T2D_FILES(T2DRES)%FMT,T2D_FILES(T2DRES)%LU,
+     &                      VARSOR,NPOIN,ITER,AT1,TEXTE,TROUVE,ALIRRES,
+     &                      LISTIN,.FALSE.,MAXVAR)
+!
 !         GETTING MEASUREMENTS AND WEIGHTS AT THE SAME TIME
-!        
+!
 !         HERE ALPHA1, ALPHA2 AND ALPHA3 ARE ALSO SET.
           CALL MESURES(ITER,AT1)
 !
@@ -455,12 +453,12 @@
      &        (ERRH.LE.TOLEST(1).AND.
      &         ERRU.LE.TOLEST(2).AND.
      &         ERRV.LE.TOLEST(3))       ) THEN
-!       
+!
           IF(LISTIN) THEN
             IF(LNG.EQ.1) WRITE(LU,395) NITERA
             IF(LNG.EQ.2) WRITE(LU,396) NITERA
           ENDIF
-!       
+!
 395       FORMAT(/,1X,'------------------------------------------',/
      &            ,1X,'    SOLUTION TROUVEE EN ',1I3,' ITERATIONS',/
      &            ,1X,'------------------------------------------')
@@ -470,9 +468,9 @@
           WRITE(LU,*) 'GRADIENT OF ZONE 1 : ',GRADJ%R(1)
           WRITE(LU,*) 'STRICKLER OF POINT 10 : ',CHESTR%R(10)
           GO TO 999
-!       
+!
         ELSEIF (NITERA.GT.MAXEST) THEN
-!       
+!
           IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'PAS DE CONVERGENCE EN ',NITERA,' ITERATIONS'
           WRITE(LU,*) 'STRICKLER DU POINT 10 : ',CHESTR%R(10)
@@ -489,9 +487,9 @@
      &            'PRECISION  :',G16.7,1X,'JCOUTN/JCOUT1 :',G16.7)
           ENDIF
           GO TO 999
-!       
+!
         ELSEIF (JCOUT.GT.JCOUTN.AND..NOT.RSTART) THEN
-!       
+!
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'LA FONCTION COUT AUGMENTE : STOP'
             WRITE(LU,*) 'STRICKLER DU POINT 10 : ',CHESTR%R(10)
@@ -500,9 +498,9 @@
             WRITE(LU,*) 'STRICKLER OF POINT 10 : ',CHESTR%R(10)
           ENDIF
 !         GO TO 999
-!       
+!
         ENDIF
-!       
+!
 ! ADJO  INT SYSTEM
 !
         IF(LNG.EQ.1) WRITE(LU,403)
@@ -613,13 +611,13 @@
 !
       IF(.NOT.INCLU2(ESTIME,'DEBUG')) THEN
 !
-        CALL ECRGEO(MESH%X%R,MESH%Y%R,MESH%NPOIN,MESH%NBOR%I,
-     &              T2D_FILES(T2DRBI)%LU,NVAR,TEXTE,VARCLA,NVARCL,
-     &              TITCAS,SORLEOA,MAXVAR,MESH%IKLE%I,
-     &              MESH%NELEM,MESH%NPTFR,3,MARDAT,MARTIM,
-     &              NCSIZE,NPTIR,MESH%KNOLG%I,I3=I_ORIG,I4=J_ORIG)
-        CALL BIEF_DESIMP('SERAFIN ',VARSOR,
-     &                   HIST,0,NPOIN,T2D_FILES(T2DRBI)%LU,
+        NPLAN = 1
+        CALL WRITE_HEADER(T2D_FILES(T2DRBI)%FMT,T2D_FILES(T2DRBI)%LU,
+     &                    TITCAS, MAXVAR, TEXTE, SORLEOA)
+        CALL WRITE_MESH(T2D_FILES(T2DRBI)%FMT,T2D_FILES(T2DRBI)%LU,MESH,
+     &                  NPLAN, MARDAT, MARTIM)
+        CALL BIEF_DESIMP(T2D_FILES(T2DRBI)%FMT,VARSOR,
+     &                   NPOIN,T2D_FILES(T2DRBI)%LU,
      &                   'STD',0.D0,0,LISPRD,LEOPRD,
      &                   SORLEOA,SORIMPA,MAXVAR,TEXTE,0,0)
 !

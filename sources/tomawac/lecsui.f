@@ -3,11 +3,11 @@
 !                    *****************
 !
      &(F,NPLAN,NF,TETA,FREQ,NELEM2,NPOIN2,AT,UC,VC,UC1,VC1,UC2,VC2,
-     & UV,VV,UV1,VV1,UV2,VV2,VENT,TV1,TV2,COURAN,NPRE,BINPRE,DEPTH,
+     & UV,VV,UV1,VV1,UV2,VV2,VENT,TV1,TV2,COURAN,NPRE,FFORMAT,DEPTH,
      & TC1,TC2,ZM1,ZM2,DZHDT,TM1,TM2,MAREE,TRA01)
 !
 !***********************************************************************
-! TOMAWAC   V6P3                                   21/06/2011
+! TOMAWAC   V7P1
 !***********************************************************************
 !
 !brief    READS THE DATA FOR A CONTINUATION OF COMPUTATION.
@@ -44,6 +44,11 @@
 !+   Correction of bugs and double precision. Changing file format
 !+   for domain decomposition.
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
 !| BINPRE         |-->| PREVIOUS COMPUTATION FILE BINARY
@@ -78,6 +83,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_HERMES
 !
       IMPLICIT NONE
 !
@@ -101,23 +107,27 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DZHDT(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2*NPLAN)
       LOGICAL, INTENT(IN)             :: COURAN,VENT,MAREE
-      CHARACTER(LEN=3), INTENT(IN)    :: BINPRE
+      CHARACTER(LEN=8), INTENT(IN)    :: FFORMAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,ISTAT,NPOIN,NVAR,NPL,IB(1)
-      CHARACTER(LEN=72) CAR
+      INTEGER NELEM, NPTFR, NPTIR2, NDP, TYP_ELEM
+      INTEGER TYP_BND_ELEM, NELEBD,NTIMESTEP
+      CHARACTER(LEN=80) CAR
 !
-      INTEGER, PARAMETER :: NFMAX = 200
-      CHARACTER(LEN=32) TEXTE(NFMAX+2)
+      INTEGER NVA3
+      CHARACTER(LEN=16),ALLOCATABLE :: VAR_NAME(:),VAR_UNIT(:)
+!, VAR_UNIT(:)
+!      INTEGER, PARAMETER :: NFMAX = 200
+!      CHARACTER(LEN=32) TEXTE(NFMAX+2)
 !
       DOUBLE PRECISION Z(1),ATT(1)
-      REAL, ALLOCATABLE :: W(:)
-      ALLOCATE(W(NPOIN2*NPLAN))
 !
 !***********************************************************************
 !
-      CALL SKIPGEO(NPRE,CAR,NPOIN,NVAR,TEXTE,NPL)
+      CALL READ_MESH_INFO(FFORMAT,NPRE,CAR,NVAR,NPOIN,TYP_ELEM,
+     &                    NELEM,NPTFR,NPTIR2,NDP,NPL)
 !
       IF(NPL.NE.NPLAN) THEN
         IF(LNG.EQ.1) THEN
@@ -184,25 +194,43 @@
 !
 !     READS TIME
 !
-      CALL LIT(ATT,W,IB,CAR,1,'R8',NPRE,BINPRE,ISTAT)
-      AT = ATT(1)
+      CALL GET_DATA_NTIMESTEP(FFORMAT,NPRE,NTIMESTEP,ISTAT)
+      CALL CHECK_CALL(ISTAT,'LECSUI:GET_DATA_NTIMESTEP')
+      CALL GET_DATA_TIME(FFORMAT,NPRE,NTIMESTEP-1,AT,ISTAT)
+      CALL CHECK_CALL(ISTAT,'LECSUI:GET_DATA_TIME')
+!
       IF(LNG.EQ.1) THEN
         WRITE(LU,*) '- REPRISE DE CALCUL AU TEMPS  ',AT
       ELSEIF(LNG.EQ.2) THEN
         WRITE(LU,*) '- COMPUTATIONAL RESUMPTION AT TIME ',AT
       ENDIF
 !
-!     READS F
 !
+! Get the number of variables
+      CALL GET_DATA_NVAR(FFORMAT,NPRE,NVA3,ISTAT)
+      CALL CHECK_CALL(ISTAT,'LECSUI:GET_DATA_NVAR')
+
+      ALLOCATE(VAR_NAME(NVA3),STAT=ISTAT)
+      CALL CHECK_ALLOCATE(ISTAT,'LECSUI:VAR_NAME')
+      ALLOCATE(VAR_UNIT(NVA3),STAT=ISTAT)
+      CALL CHECK_ALLOCATE(ISTAT,'LECSUI:VAR_UNIT')
+!
+      CALL GET_DATA_VAR_LIST(FFORMAT,NPRE,NVA3,VAR_NAME,VAR_UNIT,ISTAT)
+      CALL CHECK_CALL(ISTAT,'LECSUI:GET_DATA_VAR_LIST')
+!READS F
+!
+
       DO I=1,NF
-        CALL LIT(F(1,1,I),W,IB,CAR,NPOIN2*NPLAN,
-     &           'R8',NPRE,BINPRE,ISTAT)
+        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),F(1,1,I),NPOIN,
+     &                 ISTAT,RECORD=-1)
+        CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
       ENDDO
 !
 !     READS DEPTH (ALWAYS WRITTEN, EVEN IF NOT RELEVANT)
 !
       IF(MAREE) THEN
-        CALL LIT(DEPTH,W,IB,CAR,NPOIN2,'R8',NPRE,BINPRE,ISTAT)
+        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),F(1,1,I),NPOIN2,
+     &                 ISTAT,RECORD=-1)
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TM1=AT
         TM2=AT
@@ -210,16 +238,22 @@
         CALL OV( 'X=Y     ' , ZM2 , DEPTH , Z , 0.D0   , NPOIN2)
         CALL OV( 'X=C     ' , DZHDT , DEPTH , Z , 0.D0 , NPOIN2)
       ELSE
-        CALL LIT(TRA01,W,IB,CAR,1,'R8',NPRE,BINPRE,ISTAT)
+        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),TRA01,NPOIN,
+     &                 ISTAT,RECORD=-1)
+        CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
       ENDIF
 !
 !     READS UC,VC,UV,VV IF HAS TO
 !
       IF(COURAN.OR.VENT) THEN
         IF(VENT) THEN
-          CALL LIT(TRA01,W,IB,CAR,4*NPOIN2,'R8',NPRE,BINPRE,ISTAT)
+          CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),TRA01,4*NPOIN2,
+     &                   ISTAT,RECORD=-1)
+          CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
         ELSE
-          CALL LIT(TRA01,W,IB,CAR,2*NPOIN2,'R8',NPRE,BINPRE,ISTAT)
+          CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),TRA01,2*NPOIN2,
+     &                   ISTAT,RECORD=-1)
+          CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
         ENDIF
       ENDIF
 !
@@ -230,7 +264,7 @@
         TC1=AT
         TC2=AT
         CALL OV( 'X=Y     ' , UC1 , UC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , UC2 , UC , Z , 0.D0 , NPOIN2)    
+        CALL OV( 'X=Y     ' , UC2 , UC , Z , 0.D0 , NPOIN2)
         CALL OV( 'X=Y     ' , VC1 , VC , Z , 0.D0 , NPOIN2)
         CALL OV( 'X=Y     ' , VC2 , VC , Z , 0.D0 , NPOIN2)
       ENDIF
@@ -246,10 +280,6 @@
         CALL OV( 'X=Y     ' , VV1 , VV , Z , 0.D0 , NPOIN2)
         CALL OV( 'X=Y     ' , VV2 , VV , Z , 0.D0 , NPOIN2)
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-      DEALLOCATE(W)
 !
 !-----------------------------------------------------------------------
 !

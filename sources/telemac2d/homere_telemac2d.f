@@ -41,6 +41,7 @@
       CHARACTER(LEN=250) PATH
       CHARACTER(LEN=144) MOTCAR(MAXKEY),FILE_DESC(4,MAXKEY)
       CHARACTER(LEN=144) WMOTCAR(MAXKEY),WFILE_DESC(4,MAXKEY)
+      CHARACTER(LEN=144) DUMMY
 !
 !======================================================================
 !
@@ -67,7 +68,7 @@
      &14X,'     T    E      L      E      M   M  A   A  C    ',/,
      &14X,'     T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC',/,
      &14X,'                                                  ',/,
-     &14X,'           2D    VERSION 7.0    FORTRAN 90        ',/,
+     &14X,'           2D    VERSION 7.1    FORTRAN 90        ',/,
      &14X,'                 WITH SEVERAL TRACERS             ',/,
      &14X,'           COUPLED WITH SISYPHE AND TOMAWAC       ',/,
      &14X,/////)
@@ -76,8 +77,11 @@
 !
 !     READS THE STEERING FILE
 !
+      DUMMY = ' '
+!
       CALL LECDON_TELEMAC2D(MOTCAR,WMOTCAR,FILE_DESC,WFILE_DESC,
-     &                      PATH,NCAR)
+     &                      PATH,NCAR,DUMMY,DUMMY)
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -86,7 +90,8 @@
       IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE1,T2D_FILES,MAXLU_T2D,PATH,NCAR,
      &                     INCLUS(COUPLING,'SISYPHE').OR.
-     &                     INCLUS(COUPLING,'TOMAWAC')         ,IFLOT,1)
+     &                     INCLUS(COUPLING,'TOMAWAC'),
+     &                     IFLOT,1,.FALSE.)
 !
 !-----------------------------------------------------------------------
 !
@@ -112,14 +117,14 @@
      &  14X,'       S I      S   Y   P     H   H E     ',/,
      &  14X,'   SSSS  I  SSSS    Y   P     H   H EEEEE' ,/,
      &  14X,'                                          ',/,
-     &  14X,'                VERSION 7.0               ',/,
+     &  14X,'                VERSION 7.1               ',/,
      &  14X,'      COUPLED WITH TELEMAC-2D INTERNALLY  ',/,
      &  14X,/////)
 !
       CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,CODE1)
 !
       CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,PATH,NCAR,
-     &                     .TRUE.,IFLOT,2)
+     &                     .TRUE.,IFLOT,2,.FALSE.)
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -162,7 +167,7 @@
      &  ,/,15X,
      &  '           _____|____|____|____\\\__       '
      &  ,/,15X,
-     &  '  ---------\               7.0  /---------  '
+     &  '  ---------\               7.1  /---------  '
      &  ,/,15X,
      & '    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
      &  ,/,15X,
@@ -173,7 +178,7 @@
 !
       CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
       CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
-     &                     .TRUE.,IFLOT,3)
+     &                     .TRUE.,IFLOT,3,.FALSE.)
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !

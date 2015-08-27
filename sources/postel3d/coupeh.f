@@ -1,8 +1,9 @@
+!                       *****************
                         SUBROUTINE COUPEH
 !                       *****************
 !
-     &(AT,Z,U,V,W,HREF,NPLREF,PLINF,NC2DH,NPOIN2,NPLAN,NCOU,BINCOU,
-     & VAR,SHZ,NVA3,TAB)
+     &(IREC,AT,Z,U,V,W,HREF,NPLREF,PLINF,NC2DH,NPOIN2,NPLAN,NCOU,
+     & FFORMAT,VAR,SHZ,NVA3,TAB,TEXTELU)
 !
 !***********************************************************************
 ! POSTEL3D VERSION 6.0   01/09/99   T. DENOT (LNH) 01 30 87 74 89
@@ -28,6 +29,7 @@
 ! .________________.____.______________________________________________.
 ! !      NOM       !MODE!                   ROLE                       !
 ! !________________!____!______________________________________________!
+! !   IREC         ! -->! PAS TRAITE                                   !
 ! !   AT           ! -->! TEMPS CORRESPONDANT AU PAS TRAITE            !
 ! !   Z            ! -->! COTES DES NOEUDS                             !
 ! !   U,V,W        ! -->! COMPOSANTES 3D DE LA VITESSE                 !
@@ -46,7 +48,7 @@
 ! !   NC2DH        ! -->! NOMBRE DE COUPES HORIZONTALES                !
 ! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
 ! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   BINCOU       ! -->! STANDARD DE BINAIRE POUR LES COUPES          !
+! !   BINCOU       ! -->! FORMAT DU FCIHIER POUR LES COUPES            !
 ! !   NPLAN        ! -->! NOMBRE DE PLANS                              !
 ! !   NTRAC        ! -->! NOMBRE DE TRACEURS ACTIFS                    !
 ! !   NTRPA        ! -->! NOMBRE DE TRACEURS PASSIFS                   !
@@ -58,35 +60,45 @@
 ! SOUS-PROGRAMME APPELE PAR : POSTEL3D
 ! SOUS-PROGRAMME APPELES : ECRI2
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !**********************************************************************
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_POSTEL3D, ONLY: PREZ => Z
+!
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      INTEGER NC2DH,NPOIN2,NCOU,NPLAN,IC,I,J,CANAL
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: V(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: W(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: Z(NPOIN2,NPLAN)
-!
+      INTEGER, INTENT(IN) :: NC2DH,NPOIN2,NCOU,NPLAN
+      INTEGER, INTENT(IN) :: IREC
+      DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(IN) :: V(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(IN) :: W(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(IN) :: Z(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: AT
-      DOUBLE PRECISION, INTENT(INOUT) :: HREF(9)
-      INTEGER , INTENT(INOUT) :: NPLREF(9)
+      DOUBLE PRECISION, INTENT(IN) :: HREF(9)
+      INTEGER , INTENT(IN) :: NPLREF(9)
       INTEGER , INTENT(INOUT) :: PLINF(NPOIN2)
-!
       TYPE (BIEF_OBJ), INTENT(INOUT) :: TAB
+      INTEGER, INTENT(IN) :: NVA3
+      CHARACTER(LEN=8) :: FFORMAT
+      DOUBLE PRECISION,INTENT(INOUT) :: VAR(NPOIN2),SHZ(NPOIN2)
+      CHARACTER(LEN=32), INTENT(IN) :: TEXTELU(100)
 !
-      DOUBLE PRECISION VAR(NPOIN2),SHZ(NPOIN2)
-      INTEGER ISTAT
-      INTEGER NVA3
-      CHARACTER*3 BINCOU
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=2) CB
-      DOUBLE PRECISION XB(2)
-      INTEGER IB(2)
+      INTEGER IC,I,J,CANAL
+!
+      INTEGER IERR
+      CHARACTER(LEN=32) :: VAR_NAME
 !
 !***********************************************************************
 !
@@ -95,8 +107,6 @@
       DO IC = 1,NC2DH
 !
         CANAL = NCOU + IC -1
-        XB(1)=AT
-        CALL ECRI2(XB,IB,CB,1,'R4',CANAL,BINCOU,ISTAT)
 !
         DO I = 1,NPOIN2
           VAR(I) = HREF(IC)
@@ -118,9 +128,9 @@
 !
         DO I = 1,NPOIN2
 !..01/2004
-!  ATTENTION : CAS DES BANCS DECOUVRANTS (PLANS CONFONDUS)
+!  ATTENTION : Cas des bancs decouvrants (plans confondus)
           SHZ(I) = (          VAR(I)   -Z(I,PLINF(I)))
-     &            / MAX((Z(I,PLINF(I)+1)-Z(I,PLINF(I))),1.D-6)
+     &           / MAX((Z(I,PLINF(I)+1)-Z(I,PLINF(I))),1.D-6)
 !..01/2004
         ENDDO
 !
@@ -131,7 +141,24 @@
         DO I = 1,NPOIN2
           VAR(I) = MIN(SHZ(I),1.D0-SHZ(I)) + 1.D-6
         ENDDO
-        CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
+        IF (LNG.EQ.1) VAR_NAME = 'INDICATEUR DOM.                 '
+        IF (LNG.EQ.2) VAR_NAME = 'DOMAIN INDICATOR                '
+        CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.TRUE.,VAR,
+     &                NPOIN2,IERR)
+        CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:DOM')
+!
+!       Adding z
+! 
+        DO I = 1,NPOIN2
+          VAR(I) = 0.D0
+          IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
+     &       VAR(I) =
+     &     PREZ((PLINF(I)-1)*NPOIN2+I)*(1.-SHZ(I))
+     &   + PREZ( PLINF(I)   *NPOIN2+I)*    SHZ(I)
+        ENDDO
+        CALL ADD_DATA(FFORMAT,CANAL,TEXTELU(1),AT,IREC,.FALSE.,VAR,
+     &                NPOIN2,IERR)
+        CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:J')
 !
 !
 !    COMPOSANTE U DE LA VITESSE
@@ -141,7 +168,10 @@
           IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
      &    VAR(I) = U(I,PLINF(I))*(1.-SHZ(I))+U(I,PLINF(I)+1)*SHZ(I)
         ENDDO
-        CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
+        VAR_NAME = TEXTELU(2)
+        CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,VAR,
+     &                NPOIN2,IERR)
+        CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:U')
 !
 !
 !    COMPOSANTE V DE LA VITESSE
@@ -151,27 +181,36 @@
           IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
      &    VAR(I) = V(I,PLINF(I))*(1.-SHZ(I))+V(I,PLINF(I)+1)*SHZ(I)
         ENDDO
-        CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
+        VAR_NAME = TEXTELU(3)
+        CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,VAR,
+     &                NPOIN2,IERR)
+        CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:V')
 !
 !    COMPOSANTE W DE LA VITESSE
 !    --------------------------
         DO I = 1,NPOIN2
           VAR(I) = W(I,PLINF(I))*(1.-SHZ(I))+W(I,PLINF(I)+1)*SHZ(I)
         ENDDO
-        CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
+        VAR_NAME = TEXTELU(4)
+        CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,VAR,
+     &                NPOIN2,IERR)
+        CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:W')
 !
+!       Other variables
 !
         IF (NVA3.GT.4) THEN
-        DO J=1,NVA3-4
-          DO I = 1,NPOIN2
-            VAR(I) = 0.D0
-            IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
-     &         VAR(I) =
-     &       TAB%ADR(J)%P%R((PLINF(I)-1)*NPOIN2+I)*(1.-SHZ(I))
-     &       + TAB%ADR(J)%P%R( PLINF(I)   *NPOIN2+I)*    SHZ(I)
+          DO J=5,NVA3
+            DO I = 1,NPOIN2
+              VAR(I) = 0.D0
+              IF (SHZ(I).GT.-1.D-6.AND.SHZ(I).LT.1.000001D0)
+     &           VAR(I) =
+     &         TAB%ADR(J-4)%P%R((PLINF(I)-1)*NPOIN2+I)*(1.-SHZ(I))
+     &       + TAB%ADR(J-4)%P%R( PLINF(I)   *NPOIN2+I)*    SHZ(I)
+            ENDDO
+            CALL ADD_DATA(FFORMAT,CANAL,TEXTELU(J),AT,IREC,.FALSE.,VAR,
+     &                    NPOIN2,IERR)
+            CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:J')
           ENDDO
-          CALL ECRI2(VAR,IB,CB,NPOIN2,'R4',CANAL,BINCOU,ISTAT)
-        ENDDO
         ENDIF
 !
 !

@@ -55,8 +55,13 @@
 !history  J-M HERVOUET (EDF-LNHE)
 !+        23/11/20012
 !+        V6P3
-!+   XRELV, YRELV, UR, VR, NPMAX, NP removed, must be declared locally 
+!+   XRELV, YRELV, UR, VR, NPMAX, NP removed, must be declared locally
 !+   if necessary.
+!
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
@@ -88,7 +93,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: U2(NPOIN),V2(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: AT,DDC
       DOUBLE PRECISION, INTENT(INOUT) :: TV1,TV2
-      CHARACTER(LEN=3), INTENT(IN)    :: BINVEN
+      CHARACTER(LEN=8), INTENT(IN)    :: BINVEN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

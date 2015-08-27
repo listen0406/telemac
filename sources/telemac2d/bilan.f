@@ -32,10 +32,11 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
-! history R. ATA(LNHE)
-!         06/01/2012 
-!         V6P0
-!     ADAPTATION FOR FV
+!
+!history R. ATA (LNHE)
+!+        06/01/2012 
+!+        V6P0
+!+    ADAPTATION FOR FV
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS

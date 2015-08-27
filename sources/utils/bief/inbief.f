@@ -6,7 +6,7 @@
      & LAMBD0,SPHERI,MESH,T1,T2,OPTASS,PRODUC,EQUA,MESH2D)
 !
 !***********************************************************************
-! BIEF   V7P0                                   28/03/2014
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    PREPARES THE DATA STRUCTURE FOR BIEF.
@@ -36,12 +36,12 @@
 !+   Checking elements for building GLOSEG. New optional argument MESH2D.
 !+   for prisms split into tetrahedrons (call of STOSEG51)
 !
-!history  J-M HERVOUET (LNHE) 
+!history  J-M HERVOUET (LNHE)
 !+        10/09/2012
 !+        V6P2
 !+   Different call to VOISIN31, and call added for IELM=51
 !
-!history  J-M HERVOUET (LNHE) 
+!history  J-M HERVOUET (LNHE)
 !+        06/03/2013
 !+        V6P3
 !+   XEL, YEL now built in 3D. SURFAC based on XEL and YEL. Mercator
@@ -63,6 +63,11 @@
 !+        V7P0
 !+   Allocation of new vectors of I8 integers MESH%WI8 and MESH%TI8
 !+   for finite element assembly with integers.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/07/2015
+!+        V7P1
+!+   Call of make_eltcar modified to compute IFAC. FAC suppressed.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
@@ -151,26 +156,18 @@
       IF(MODASS.EQ.2) THEN
         ALLOCATE(MESH%WI8(NELMAX*NDP))
         ALLOCATE(MESH%TI8(NPOIN))
-      ENDIF 
+      ENDIF
 !
 !     PARALLEL MODE : INITIALISES THE ARRAYS NHP,NHM
 !                        INDPU,FAC, ETC.
 !
-!  
+!
       IF(NCSIZE.GT.1) THEN
 !
-        CALL PARINI(MESH%NHP%I,MESH%NHM%I,MESH%INDPU%I,MESH%FAC,
+        CALL PARINI(MESH%NHP%I,MESH%NHM%I,MESH%INDPU%I,
      &              NPOIN2,MESH%NACHB%I,NPLAN,MESH,
      &              MESH%NB_NEIGHB,MESH%NB_NEIGHB_SEG,
-     &              NELEM2,MESH%IFAPAR%I)
-!
-!       PRISMS: COMPLEMENTS FAC
-        IF(IELM.EQ.41.OR.IELM.EQ.51) THEN
-          DO I = 2,NPLAN
-            CALL OV_2('X=Y     ',MESH%FAC%R,I,MESH%FAC%R,1,
-     &                           MESH%FAC%R,1,0.D0,NPOIN2,NPOIN2)
-          ENDDO
-        ENDIF
+     &              NELEM2,MESH%IFAPAR%I,MODASS)
 !
       ELSE
 !       THESE STUCTURES ARE ALLOCATED IN PARINI
@@ -222,7 +219,7 @@
      &             MESH%IFABOR%I,MESH%NBOR%I,MESH%IKLE%I,MESH%IKLE%DIM1,
      &             MESH%IKLBOR%I,NELEM2,NELMAX2,NPOIN2,NPTFR2,IELM,
      &             LIHBOR,KLOG,MESH%IFANUM%I,OPTASS,MESH%ISEG%I,
-     &             IT1%I,IT2%I,IT3%I,MESH%NELEBX,MESH%NELEB)  
+     &             IT1%I,IT2%I,IT3%I,MESH%NELEBX,MESH%NELEB)
 !
       ENDIF
 !
@@ -260,13 +257,13 @@
      &                 MESH2D%NELBOR%I,MESH%IKLBOR%I,
      &                 MESH%NELEB,MESH%NELEBX,MESH%NULONE%I,NELEM2,
      &                 NPOIN2,NPLAN,NPLAN-1,NPTFR2,
-     &                 MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX) 
+     &                 MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX)
         ELSE
           WRITE(LU,*) 'ARGUMENT MESH2D SHOULD BE ADDED TO INBIEF'
           WRITE(LU,*) 'FOR A CALL WITH IELM=51'
           CALL PLANTE(1)
           STOP
-        ENDIF      
+        ENDIF
 !
       ELSEIF(IELM.NE.11) THEN
 !
@@ -342,7 +339,7 @@
             T2%R(I)=MESH%Y%R(I)*MESH%COSLAT%R(I)
           ENDDO
         ENDIF
-!       COMPLETING UPPER LAYERS FOR 3D MESHES     
+!       COMPLETING UPPER LAYERS FOR 3D MESHES
         IF(IELM.EQ.41) THEN
           DO IPLAN=2,NPLAN
             DO I=1,NPOIN2
@@ -355,7 +352,7 @@
 !
 !       CONVERTS TO COORDINATES BY ELEMENTS (STARTING WITH X AND Y)
         CALL PTTOEL(MESH%XEL,T1,MESH)
-        CALL PTTOEL(MESH%YEL,T2,MESH)       
+        CALL PTTOEL(MESH%YEL,T2,MESH)
 !
       ELSE
 !
@@ -392,7 +389,7 @@
 !         CALL OV_2('X=X-Y   ',MESH%ZEL%R,IDP,
 !    &                         MESH%ZEL%R,1  ,
 !    &                         MESH%ZEL%R,1  , 0.D0 , NELMAX , NELEM )
-!       ENDDO 
+!       ENDDO
 !       CALL OV('X=C     ', MESH%ZEL%R , Z , Z , 0.D0 , NELEM )
 !     ENDIF
 !
@@ -535,8 +532,8 @@
 !       COMPLETES FAC ONCE IFABOR AND ELTSEG ARE KNOWN
 !
         IF(IELM.EQ.11.AND.IELMX.EQ.13) THEN
-          CALL COMP_FAC(MESH%ELTSEG%I,MESH%IFABOR%I,NELEM,
-     &                  NPOIN,MESH%FAC)
+          CALL COMP_FAC(MESH%ELTSEG%I,MESH%ORISEG%I,MESH%IFABOR%I,NELEM,
+     &                  NPOIN,MESH%IFAC)
         ENDIF
 !
       ENDIF
@@ -636,10 +633,12 @@
 !
 ! COMPUTES THE STARTING ELEMENT FOR THE METHOD OF CHARACTERISTICS
 !
-      CALL MAKE_ELTCAR(MESH%ELTCAR%I,MESH%IKLE%I,NPOIN2,NELEM2,
+      CALL MAKE_ELTCAR(MESH%ELTCAR%I,MESH%IFAC%I,
+     &                 MESH%IKLE%I,NPOIN2,NELEM2,
      &                 NELMAX,MESH%KNOLG%I,IT1%I,MESH,NPLAN,IELMX)
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

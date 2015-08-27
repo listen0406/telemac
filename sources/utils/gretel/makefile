@@ -16,8 +16,6 @@
 #
 NOM_GENERIQUE = gretel
 
-VERSION	      = v7p0
-
 ###########################
 # Definition des macros
 #
@@ -58,6 +56,7 @@ DEST          =  $(PROJECT)/builds/$(DIRLIB)
 
 LKLIB         = $(PROJECT)/builds/$(DIRLIB)/lib/bief$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/damo$(MODE)$(VERSION).a \
+                $(PROJECT)/builds/$(DIRLIB)/lib/hermes$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/parallel$(MODE)$(VERSION).a \
                 $(PROJECT)/builds/$(DIRLIB)/lib/special$(MODE)$(VERSION).a  \
                 $(LK_LIB_SPECIAL) $(LIBS_MPI)

@@ -23,7 +23,7 @@
      & MAXADV)
 !
 !***********************************************************************
-! SISYPHE   V7P0                                   18/06/2012
+! SISYPHE   V7P1
 !***********************************************************************
 !
 !brief    MAIN SUBROUTINE FOR THE COMPUTATION OF THE
@@ -150,6 +150,12 @@
 !+   OPTSUP replaced by OPTADV in the call to cvdftr.
 !+   (see keyword SCHME OPTION FOR ADVECTION)
 !
+!history  J.-M. HERVOUET (LNHE)
+!+        28/05/2015
+!+        V7P1
+!+   Call to cvdftr modified, 3 extra arguments
+!+   (for implicit distributive schemes)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -168,7 +174,7 @@
 !| CORR_CONV      |-->| CORRECTION ON CONVECTION VELOCITY
 !| CS             |<->| CONCENTRATION AT TIME N
 !| CSF_SABLE      |-->| VOLUME CONCENTRATION OF THE SAND BED
-!!| CSRATIO        |<->| EQUILIBRIUM CONCENTRATION FOR SOULSBY-VAN RIJN EQ.
+!| CSRATIO        |<->| EQUILIBRIUM CONCENTRATION FOR SOULSBY-VAN RIJN EQ.
 !| CST            |<->| CONCENTRATION AT TIME T(N+1)
 !| CSTAEQ         |<->| EQUILIBRIUM CONCENTRATION
 !| CTILD          |<->| CONCENTRATION AFTER ADVECTION
@@ -324,7 +330,7 @@
       USE INTERFACE_SISYPHE,
      &    EX_SUSPENSION_COMPUTATION => SUSPENSION_COMPUTATION
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY : FLULIM
+      USE DECLARATIONS_SISYPHE, ONLY : FLULIM,TB2,NCO_DIST,NSP_DIST
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -784,7 +790,7 @@
      &  OPTVF,FLBORTRA,
      &  FLULIM,YAFLULIM,DIRFLU,.FALSE.,T8    ,0.D0,
 !                               RAIN  ,PLUIE ,TRAIN
-     &  FLULIM     ,.FALSE.,MAXADV)
+     &  FLULIM     ,.FALSE.,MAXADV,TB2,NCO_DIST,NSP_DIST)
 !       GIVEN_FLUX   FLUX_GIVEN (NOW THE FLUX CAN BE GIVEN, THIS COULD
 !       BE AN OPTIMISATION, AS HERE IT IS RECOMPUTED FOR EVERY CLASS...)
 !

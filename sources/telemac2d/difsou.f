@@ -8,7 +8,7 @@
      & NPSING,NDGA1,NDGB1,TWEIRA,TWEIRB)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0      
+! TELEMAC2D   V7P1      
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -73,6 +73,16 @@
 !+        V7P0
 !+   add new water quality processes
 !
+!history  J-M HERVOUET (LNHE)
+!+        08/06/2015
+!+        V7P1
+!+   Treatment of sources modified for distributive schemes.
+!
+!history  J-M HERVOUET (LNHE)
+!+        16/06/2015
+!+        V7P1
+!+   FAC is now an integer.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DBUS           |-->| DISCHARGE OF TUBES.
@@ -112,10 +122,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC2D, ONLY : LOITRAC, COEF1TRAC, QWA, QWB,
-     &   MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,MESH,MSK,MASKEL,
-     &   IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,WATQUA,IND_T
+     &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,MESH,MSK,MASKEL,
+     &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,WATQUA,IND_T,
+     &  ICONVFT,OPTADV_TR
       USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,FORMRS,O2SATU,ADDTR,
      &                              WATTEMP,RSW,ABRS
 !
@@ -130,10 +142,11 @@
       INTEGER          , INTENT(IN)    :: ENTSIP(NSIPH),SORSIP(NSIPH)
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
+      INTEGER          , INTENT(IN)    :: FAC(*)
       LOGICAL          , INTENT(INOUT) :: YASMI(*)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
       DOUBLE PRECISION , INTENT(IN)    :: DSIP(NSIPH),DBUS(NBUSE)
-      DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA),FAC(*)
+      DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
       DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,TSIP,TBUS
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TWEIRA,TWEIRB
@@ -143,15 +156,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,K,IR,ITRAC,N,INDIC,NTRA
+      LOGICAL DISTRI
 !
       DOUBLE PRECISION DEBIT,TRASCE
       DOUBLE PRECISION DENOM,NUMER,NORM2,SEC_RMAX,RMAX
 !
       DOUBLE PRECISION H1,H2,TRUP,TRDO,AB,DZ
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-6
-!
-!      DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
-!      EXTERNAL         P_DSUM,P_DMIN,P_DMAX
 !
       INTRINSIC SQRT
 !
@@ -227,19 +238,31 @@
                 TRASCE = TSCE(I,ITRAC)
               ELSE
 !               THE VALUE AT THE SOURCE IS TN IF THE FLOW IS OUTGOING
+!               IT WILL BE WRONG BUT NOT CONSIDERED FOR LOCALLY IMPLICIT
+!               SCHEMES
                 TRASCE = TN%ADR(ITRAC)%P%R(IR)
               ENDIF
-!             SOURCE TERM ADDED TO THE MASS OF TRACER
-              IF(NCSIZE.GT.1) THEN
-!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
-                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(IR)
-              ELSE
-                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
+!
+!             SCHEME SENSITIVE, HERE NOT FOR LOCALLY IMPLICIT SCHEMES
+!             BECAUSE THEY WILL DO THE JOB THEMSELVES
+!
+              DISTRI=.FALSE.
+              IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE. 
+              IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE. 
+!
+              IF(.NOT.DISTRI) THEN
+!               SOURCE TERM ADDED TO THE MASS OF TRACER
+                IF(NCSIZE.GT.1) THEN
+!                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!                 (SEE CALL TO P_DSUM BELOW)
+                  MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(IR)
+                ELSE
+                  MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
+                ENDIF
+                TRASCE = TRASCE - (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
               ENDIF
-              TRASCE = TRASCE - (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
               TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR)+TRASCE
-!         
+! 
 !             THE IMPLICIT PART OF THE TERM - T * SCE
 !             IS DEALT WITH IN CVDFTR.
 !         

@@ -9,7 +9,7 @@
      & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    ADVECTION OF A VARIABLE WITH THE DISTRIBUTIVE SCHEME
@@ -72,12 +72,18 @@
 !history  J-M HERVOUET (LNHE)
 !+        04/01/2012
 !+        V6P2
-!+   Adaptation to tetrahedra, PSI scheme optimised 
+!+   Adaptation to tetrahedra, PSI scheme optimised
 !
 !history  J-M HERVOUET (LNHE)
 !+        23/04/2012
 !+        V6P2
 !+   Values of tracers in rain taken into account.
+!
+!history  J-M HERVOUET (LNHE)
+!+        27/07/2015
+!+        V7P1
+!+   Guilty point in case of maximum iterations is now printed with its
+!+   global number in parallel.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
@@ -134,6 +140,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
 !
       IMPLICIT NONE
@@ -177,24 +184,18 @@
       DOUBLE PRECISION DTJ,PHIP,PHIM,ALFA,C,ALFA2,DTJALFA,MINEL,MAXEL
       DOUBLE PRECISION M12,M13,M14,M15,M16,M23,M24,M25,M26,M34
       DOUBLE PRECISION M35,M36,M45,M46,M56,T1,T2,T3,T4,T5,T6
-      DOUBLE PRECISION F1MF2,F1MF3,F1MF4,F2MF3,F2MF4,F3MF4
+      DOUBLE PRECISION F1MF2,F1MF3,F1MF4,F2MF3,F2MF4,F3MF4,ALFALOC
 !
       INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS
       INTEGER I1,I2,I3,I4,I5,I6,OPT,ISEG3D,NSEGH,NSEGV
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION P_DMIN,P_DSUM
-      EXTERNAL P_DMIN,P_DSUM
-!
       DOUBLE PRECISION EPS
       DATA EPS /1.D-6/
 !     DATA EPS /10.D0/
 !
-      INTEGER TOTITER
-      DATA TOTITER /0/
-!
-!***********************************************************************
+!-----------------------------------------------------------------------
 !
       CALL CPSTVC(SVOLU2,STRA01)
       CALL CPSTVC(SVOLU2,STRA02)
@@ -427,7 +428,7 @@
             ENDIF
           ENDIF
 !
-        ENDDO ! IELEM 
+        ENDDO ! IELEM
 !
         ELSEIF(IELM3.EQ.51) THEN
 !
@@ -523,7 +524,7 @@
             ENDIF
           ENDIF
 !
-        ENDDO ! IELEM 
+        ENDDO ! IELEM
 !
         ELSE
           WRITE(LU,*) 'ELEMENT ',IELM3,' NOT COMPUTED IN MURD3D'
@@ -552,7 +553,7 @@
 !
 !     REPLACES CALL MV0606 AND CALL ASSVEC
 !
-      CALL OV ('X=YZ    ',TRA02,DB,FC,C,NPOIN3) 
+      CALL OV ('X=YZ    ',TRA02,DB,FC,C,NPOIN3)
 !
       IF(IELM3.EQ.41) THEN
 !
@@ -628,7 +629,7 @@
      &                        + XB(11,IELEM) * FC(I2)
      &                        + XB(12,IELEM) * FC(I3)
 !
-      ENDDO      
+      ENDDO
 !
       ELSE
         WRITE(LU,*) 'ELEMENT ',IELM3,' NOT COMPUTED IN MURD3D'
@@ -749,7 +750,7 @@
         WRITE(LU,*) 'ELEMENT ',IELM3,' NOT COMPUTED IN MURD3D'
         CALL PLANTE(1)
         STOP
-      ENDIF      
+      ENDIF
 !
 !     IN PARALLEL MODE: GLOBAL EXTREMA
 !
@@ -820,7 +821,7 @@
 !     THE MINIMUM ON ALL POINTS WILL BE TAKEN
 !
       ALFA = 1.D0
-      IGUILT=1
+      IGUILT=0
       IF(OPTBAN.EQ.2) THEN
         DO IPOIN = 1,NPOIN3
           IF(TRA03(IPOIN).LT.0.D0.AND.MASKPT(IPOIN).GT.0.5D0) THEN
@@ -853,9 +854,12 @@
               ENDIF
             ENDIF
           ENDIF
-        ENDDO   
+        ENDDO
       ENDIF
 !
+!     SAVING THE LOCAL ALFA (IN CASE OF MAXIMUM ITERATION REACHED
+!                            TO KNOW THE MOST GUILTY PROCESSOR)
+      ALFALOC=ALFA
       IF(NCSIZE.GT.1) ALFA = P_DMIN(ALFA)
       DTJALFA=DTJ*ALFA
 !
@@ -970,11 +974,17 @@
 !     DTJ WAS THE REMAINING TIME, ALFA*DTJ HAS BEEN DONE, THE REST IS:
       DTJ = DTJ * (1.D0-ALFA)
       NITER = NITER + 1
-      TOTITER = TOTITER + 1
-      IF(NITER.GE.100) THEN
-        WRITE (LU,*) 'MURD3D: ITERATION NO. REACHED ',NITER,', STOP.'
-        WRITE (LU,*) 'ALFA = ',ALFA
-        WRITE (LU,*) 'GUILTY POINT = ',IGUILT
+      IF(NITER.GE.100.AND.ALFA.LT.1.D0) THEN
+        WRITE(LU,*) 'MURD3D: ITERATION NO. REACHED ',NITER,', STOP.'
+        IF(NCSIZE.GT.1) THEN
+!         GLOBAL NUMBERING IF THERE IS A GUILTY POINT
+          IF(IGUILT.GT.0) IGUILT=MESH3%KNOLG%I(IGUILT)
+!         ONLY THE MORE GUILTY PROCESSOR IS KEPT
+          IF(ALFALOC.NE.P_DMIN(ALFALOC)) IGUILT=0
+!         RETRIEVING THE CORRESPONDING POINT
+          IGUILT=P_IMAX(IGUILT)
+        ENDIF
+        WRITE(LU,*) 'ALFA = ',ALFA,' GUILTY POINT = ',IGUILT
         CALL PLANTE(1)
         STOP
       ENDIF

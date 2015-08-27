@@ -19,7 +19,7 @@
      & TCM2,MATADJ,UNKADJ,ALPHA1,ALPHA2,ALPHA3,ADJDIR,ESTIME,OPTCOST,
      & NIT,NVARRES,VARSOR,
      & NRES,NREF,ALIRE,TROUVE,MAXVAR,VARCL,VARCLA,
-     & TEXTE,TEXREF,TEXRES,W,OUTINI,CHESTR,KARMAN,NDEF,
+     & TEXTE,TEXREF,TEXRES,W,CHESTR,KARMAN,NDEF,
      & ITURB,LISRUG,LINDNER,SB,DP,SP,CHBORD,CFBOR,HFROT,UNSV2D)
 !
 !***********************************************************************
@@ -65,6 +65,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
 !| A32            |<->| MATRIX
@@ -105,8 +110,8 @@
 !| DHN            |<--| H(N)-H(N-1)
 !| DIFVIT         |-->| IF YES, DIFFUSION OF VELOCITY
 !| DIRBOR         |<--| BLOCK WITH DIRICHLET BOUNDARY CONDITIONS
-!| DP             |-->| DIAMETER OF ROUGHNESS ELEMENT 
-!| DT             |-->| TIME STEP 
+!| DP             |-->| DIAMETER OF ROUGHNESS ELEMENT
+!| DT             |-->| TIME STEP
 !| DU             |<--| U(N+1)-U(N)
 !| DV             |<--| V(N+1)-V(N)
 !| EQUA           |-->| KEYWORD: 'EQUATIONS'
@@ -165,14 +170,13 @@
 !| NRES           |-->| LOGICAL UNIT OF RESULTS FILE
 !| NVARRES        |<--| NUMBER OF VARIABLES IN RESULTS FILE
 !| OPDVIT         |-->| OPTION FOR DIFFUSION OF VELOCITIES
-!| OPTBAN         |-->| KEYWORD: 'OPTION FOR THE TREATMENT OF TIDAL FLATS' 
+!| OPTBAN         |-->| KEYWORD: 'OPTION FOR THE TREATMENT OF TIDAL FLATS'
 !| OPTCOST        |-->| OPTION FOR COMPUTING THE COST FUNCTION
 !| OPTSOU         |-->| KEYWORD: 'TYPE OF SOURCES'
 !| OPTSUP         |-->| KEYWORD: 'SUPG OPTION'
-!| OUTINI         |-->| IF YES, INITIAL CONDITIONS ARE IN THE RESULTS FILE
 !| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| PP             |<--| ADJOINT H
-!| PRECCU         |-->| KEYWORD: 'C-U PRECONDITIONING' 
+!| PRECCU         |-->| KEYWORD: 'C-U PRECONDITIONING'
 !| PRIVE          |-->| BLOCK OF WORK BIEF_OBJ STRUCTURES
 !| QQ             |<--| ADJOINT U
 !| RHS            |<->| BLOCK OF PRIVATE BIEF_OBJ STRUCTURES
@@ -184,7 +188,7 @@
 !| SB             |---| NOT USED !!!!!!!!!!!!!!!!!!!!!!
 !| SLVPRO         |-->| SOLVER STRUCTURE FOR PROPAGATION
 !| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
-!| SOLSYS         |-->| KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM' 
+!| SOLSYS         |-->| KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM'
 !| SP             |-->| SPACING OF ROUGHNESS ELEMENT
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
 !| T2             |<->| WORK BIEF_OBJ STRUCTURE
@@ -210,7 +214,7 @@
 !| TE4            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TE5            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TETAD          |-->| IMPLICITATION ON DIFFUSION
-!| TETAH          |-->| IMPLICITATION OF H IN U EQUATION 
+!| TETAH          |-->| IMPLICITATION OF H IN U EQUATION
 !| TETAHC         |-->| IMPLICITATION OF H IN CONTINUITY
 !| TETAU          |-->| IMPLICITATION OF U AND
 !| TEXREF         |<--| NAMES AND UNITS OF VARIABLES IN REFERENCE FILE
@@ -251,7 +255,9 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_PROPAG_ADJ => PROPAG_ADJ
-      USE DECLARATIONS_TELEMAC2D, ONLY : KFROTL
+      USE DECLARATIONS_TELEMAC2D, ONLY : KFROTL,T2D_FILES,T2DRES,LISTIN
+      USE INTERFACE_HERMES
+      USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -266,7 +272,7 @@
       INTEGER, INTENT(INOUT) :: NVARRES,TROUVE(*),ALIRE(*)
       LOGICAL, INTENT(IN)    :: BILMAS,ATMOS,DIFVIT,INFOGR,CONVV(4),MSK
       LOGICAL, INTENT(IN)    :: YASMH,ROVAR,PRECCU,VERTIC,ADJO,CORCON
-      LOGICAL, INTENT(IN)    :: OUTINI,LINDNER
+      LOGICAL, INTENT(IN)    :: LINDNER
       DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOC,AGGLOU
       DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU,CFLMAX
       DOUBLE PRECISION, INTENT(IN)    :: KARMAN,NDEF,DP,SP
@@ -307,7 +313,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITER,I,IELMU,IELMH
+      INTEGER ITER,I,IELMU,IELMH,NPOIN,IERR
       INTEGER UDIR,UDDL,VDIR,VDDL
 !
       DOUBLE PRECISION C,AT1,HIST(1)
@@ -703,7 +709,7 @@
 !
 !       STEADY STATE : DOES NOT UPDATE DATA AND RESULTS,
 !                      ONLY LAST TIMESTEP CONSIDERED
-!       
+!
 !       CALL OS( 'X=C     ' , ALPHA1 , ALPHA1 , ALPHA1 , 0.D0 )
 !       CALL OS( 'X=C     ' , ALPHA2 , ALPHA2 , ALPHA2 , 0.D0 )
 !       CALL OS( 'X=C     ' , ALPHA3 , ALPHA3 , ALPHA3 , 0.D0 )
@@ -715,30 +721,31 @@
       ELSE
 !
 !       UNSTEADY STATE : UPDATES DATA AND RESULTS
-!       
+!
         IF(LT.LT.NIT) THEN
-!       
+!
 !         HIT,.., HH,.. IN INITIAL CONDITIONS, SEE PROPIN_ADJ
           CALL OS( 'X=Y     ' , HH , HN  , HN  , C )
           CALL OS( 'X=Y     ' , UU , UN  , UN  , C )
           CALL OS( 'X=Y     ' , VV , VN  , VN  , C )
-!        
+!
 !         READS TELEMAC2D RESULTS (RESULTS FILE - UNIT NRES)
 !         SEE ALSO CONDIN_ADJ
-!        
-          DO I=1,2*(NVARRES+1)
-            BACKSPACE NRES
-          ENDDO
-          CALL LITENR(VARSOR,VARCL,NRES,'STD',
-     &         HIST,0,MESH%NPOIN,AT1,TEXTE,
-     &         TEXRES,NVARRES,VARCLA,0,TROUVE,ALIRE,W,.FALSE.,MAXVAR)
-!        
-!         READS THE MEASUREMENTS (REFERENCE FILE - UNIT NREF)
-!        
+!
           ITER=NIT-LT
-          IF(OUTINI) ITER=ITER+1
+!
+          CALL GET_MESH_NPOIN(T2D_FILES(T2DRES)%FMT,
+     &                        T2D_FILES(T2DRES)%LU,POINT_ELT_TYPE,
+     &                        NPOIN,IERR)
+          CALL CHECK_CALL(IERR,'PROPAG_ADJ:GET_MESH_NPOIN')
+          CALL READ_DATASET(T2D_FILES(T2DRES)%FMT,T2D_FILES(T2DRES)%LU,
+     &                      VARSOR,NPOIN,ITER,AT1,TEXTE,TROUVE,ALIRE,
+     &                      LISTIN,.FALSE.,MAXVAR)
+!
+!         READS THE MEASUREMENTS (REFERENCE FILE - UNIT NREF)
+!
           CALL MESURES(ITER,AT-DT)
-!       
+!
         ENDIF
       ENDIF
 !

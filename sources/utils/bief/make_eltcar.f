@@ -2,16 +2,20 @@
                      SUBROUTINE MAKE_ELTCAR
 !                    **********************
 !
-     &(ELTCAR,IKLE,NPOIN2,NELEM2,NELMAX,KNOLG,ISCORE,MESH,NPLAN,IELM)
+     &(ELTCAR,IFAC,
+     & IKLE,NPOIN2,NELEM2,NELMAX,KNOLG,ISCORE,MESH,NPLAN,IELM)
 !
 !***********************************************************************
-! BIEF   V7P0                                       21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    For every point in the mesh, gives an element that contains
 !+        this point. This element must be the same in scalar and in
-!+        parallel mode, ELTCAR(I)=0 means that the element is in another 
+!+        parallel mode, ELTCAR(I)=0 means that the element is in another
 !+        sub-domain.
+!+        A byproduct is array IFAC, for every point it is 1, except
+!+        on boundaries between sub-domains, where it is 0 for all
+!+        sub-domain but 1.
 !
 !note     In every triangle a point is followed by another one:
 !+        2 follows 1, 3 follows 2, 1 follows 3
@@ -48,6 +52,11 @@
 !+        Call of PARCOM2I and PARCOM2I_SEG added for ISCORE, instead of
 !+        copying to a double precision SCORE (the latter suppressed).
 !
+!history  J-M HERVOUET (LNHE, EDF LAB)
+!+        10/06/2015
+!+        V7P1
+!+        Array IFAC built, based on ELTCAR. This is for dot product.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELTCAR         |<--| ELEMENT CHOSEN FOR EVERY POINT
 !| IELM           |-->| TYPE OF ELEMENT (11: TRIANGLE, 41: PRISM...)
@@ -60,19 +69,19 @@
 !| NPLAN          |-->| NUMBER OF PLANES (CASE OF A 3D MESH, OR 1 IN 2D)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!    
+!
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER LNG,LU
-      COMMON/INFO/LNG,LU     
+      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN2,NELEM2,NELMAX,NPLAN,IELM
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(NPOIN2)
-      INTEGER, INTENT(INOUT)          :: ELTCAR(*)
+      INTEGER, INTENT(INOUT)          :: ELTCAR(*),IFAC(*)
       INTEGER, INTENT(INOUT)          :: ISCORE(*)
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH      
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -86,39 +95,38 @@
         WRITE(LU,*) 'MAKE_ELTCAR NOT PROGRAMMED FOR IELM=',IELM
         CALL PLANTE(1)
         STOP
-        RETURN
       ENDIF
 !
       DO I=1,NP
         ISCORE(I)=0
       ENDDO
-!        
+!
       IF(NCSIZE.LE.1) THEN
 !
 !       SIMPLE CASE: SCALAR MODE
 !
         IF(IELM.EQ.11.OR.IELM.EQ.12.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
-! 
+!
           DO IELEM = 1,NELEM2
             N1=IKLE(IELEM,1)
             N2=IKLE(IELEM,2)
             N3=IKLE(IELEM,3)
-            IF(ISCORE(N1).LT.N2) THEN 
+            IF(ISCORE(N1).LT.N2) THEN
               ISCORE(N1)=N2
               ELTCAR(N1)=IELEM
             ENDIF
-            IF(ISCORE(N2).LT.N3) THEN 
+            IF(ISCORE(N2).LT.N3) THEN
               ISCORE(N2)=N3
               ELTCAR(N2)=IELEM
             ENDIF
-            IF(ISCORE(N3).LT.N1) THEN 
+            IF(ISCORE(N3).LT.N1) THEN
               ISCORE(N3)=N1
               ELTCAR(N3)=IELEM
             ENDIF
           ENDDO
 !
         ELSEIF(IELM.EQ.13) THEN
-!        
+!
           DO IELEM = 1,NELEM2
             N1=IKLE(IELEM,1)
             N2=IKLE(IELEM,2)
@@ -126,30 +134,30 @@
             N4=IKLE(IELEM,4)
             N5=IKLE(IELEM,5)
             N6=IKLE(IELEM,6)
-            IF(ISCORE(N1).LT.N2) THEN 
+            IF(ISCORE(N1).LT.N2) THEN
               ISCORE(N1)=N2
               ELTCAR(N1)=IELEM
             ENDIF
-            IF(ISCORE(N2).LT.N3) THEN 
+            IF(ISCORE(N2).LT.N3) THEN
               ISCORE(N2)=N3
               ELTCAR(N2)=IELEM
             ENDIF
-            IF(ISCORE(N3).LT.N1) THEN 
+            IF(ISCORE(N3).LT.N1) THEN
               ISCORE(N3)=N1
               ELTCAR(N3)=IELEM
             ENDIF
-            IF(ISCORE(N4).LT.N2) THEN 
+            IF(ISCORE(N4).LT.N2) THEN
               ISCORE(N4)=N2
               ELTCAR(N4)=IELEM
-            ENDIF 
-            IF(ISCORE(N5).LT.N3) THEN 
+            ENDIF
+            IF(ISCORE(N5).LT.N3) THEN
               ISCORE(N5)=N3
               ELTCAR(N5)=IELEM
             ENDIF
-            IF(ISCORE(N6).LT.N1) THEN 
+            IF(ISCORE(N6).LT.N1) THEN
               ISCORE(N6)=N1
               ELTCAR(N6)=IELEM
-            ENDIF             
+            ENDIF
           ENDDO
 !
         ENDIF
@@ -159,20 +167,20 @@
 !       NOW IN PARALLEL, FIRST LIKE IN SCALAR BUT WITH GLOBAL NUMBERS
 !
         IF(IELM.EQ.11.OR.IELM.EQ.12.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
-! 
+!
           DO IELEM = 1,NELEM2
             N1=IKLE(IELEM,1)
             N2=IKLE(IELEM,2)
             N3=IKLE(IELEM,3)
-            IF(ISCORE(N1).LT.KNOLG(N2)) THEN 
+            IF(ISCORE(N1).LT.KNOLG(N2)) THEN
               ISCORE(N1)=KNOLG(N2)
               ELTCAR(N1)=IELEM
             ENDIF
-            IF(ISCORE(N2).LT.KNOLG(N3)) THEN 
+            IF(ISCORE(N2).LT.KNOLG(N3)) THEN
               ISCORE(N2)=KNOLG(N3)
               ELTCAR(N2)=IELEM
             ENDIF
-            IF(ISCORE(N3).LT.KNOLG(N1)) THEN 
+            IF(ISCORE(N3).LT.KNOLG(N1)) THEN
               ISCORE(N3)=KNOLG(N1)
               ELTCAR(N3)=IELEM
             ENDIF
@@ -187,34 +195,34 @@
             N4=IKLE(IELEM,4)
             N5=IKLE(IELEM,5)
             N6=IKLE(IELEM,6)
-            IF(ISCORE(N1).LT.KNOLG(N2)) THEN 
+            IF(ISCORE(N1).LT.KNOLG(N2)) THEN
               ISCORE(N1)=KNOLG(N2)
               ELTCAR(N1)=IELEM
             ENDIF
-            IF(ISCORE(N2).LT.KNOLG(N3)) THEN 
+            IF(ISCORE(N2).LT.KNOLG(N3)) THEN
               ISCORE(N2)=KNOLG(N3)
               ELTCAR(N2)=IELEM
             ENDIF
-            IF(ISCORE(N3).LT.KNOLG(N1)) THEN 
+            IF(ISCORE(N3).LT.KNOLG(N1)) THEN
               ISCORE(N3)=KNOLG(N1)
               ELTCAR(N3)=IELEM
             ENDIF
-            IF(ISCORE(N4).LT.KNOLG(N2)) THEN 
+            IF(ISCORE(N4).LT.KNOLG(N2)) THEN
               ISCORE(N4)=KNOLG(N2)
               ELTCAR(N4)=IELEM
-            ENDIF 
-            IF(ISCORE(N5).LT.KNOLG(N3)) THEN 
+            ENDIF
+            IF(ISCORE(N5).LT.KNOLG(N3)) THEN
               ISCORE(N5)=KNOLG(N3)
               ELTCAR(N5)=IELEM
             ENDIF
-            IF(ISCORE(N6).LT.KNOLG(N1)) THEN 
+            IF(ISCORE(N6).LT.KNOLG(N1)) THEN
               ISCORE(N6)=KNOLG(N1)
               ELTCAR(N6)=IELEM
-            ENDIF             
+            ENDIF
           ENDDO
 !
         ENDIF
-!        
+!
 !       LARGEST VALUE BETWEEN NEIGHBOURING SUB-DOMAINS TAKEN
         CALL PARCOM2I(ISCORE,ISCORE,ISCORE,NPOIN2,1,1,1,MESH)
         IF(IELM.EQ.13) THEN
@@ -230,14 +238,14 @@
             N1=IKLE(IELEM,1)
             N2=IKLE(IELEM,2)
             N3=IKLE(IELEM,3)
-            IF(ISCORE(N1).EQ.KNOLG(N2)) THEN 
+            IF(ISCORE(N1).EQ.KNOLG(N2)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N1)=0
-            ENDIF          
+            ENDIF
             IF(ISCORE(N2).EQ.KNOLG(N3)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N2)=0
-            ENDIF          
+            ENDIF
             IF(ISCORE(N3).EQ.KNOLG(N1)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N3)=0
@@ -253,26 +261,26 @@
             N4=IKLE(IELEM,4)
             N5=IKLE(IELEM,5)
             N6=IKLE(IELEM,6)
-            IF(ISCORE(N1).EQ.KNOLG(N2)) THEN 
+            IF(ISCORE(N1).EQ.KNOLG(N2)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N1)=0
-            ENDIF          
+            ENDIF
             IF(ISCORE(N2).EQ.KNOLG(N3)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N2)=0
-            ENDIF          
+            ENDIF
             IF(ISCORE(N3).EQ.KNOLG(N1)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N3)=0
             ENDIF
-            IF(ISCORE(N4).EQ.KNOLG(N2)) THEN 
+            IF(ISCORE(N4).EQ.KNOLG(N2)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N4)=0
-            ENDIF          
+            ENDIF
             IF(ISCORE(N5).EQ.KNOLG(N3)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N5)=0
-            ENDIF          
+            ENDIF
             IF(ISCORE(N6).EQ.KNOLG(N1)) THEN
 !             THERE IS NO BETTER ELEMENT IN ANOTHER SUB-DOMAIN
               ISCORE(N6)=0
@@ -292,13 +300,32 @@
 !
 !-----------------------------------------------------------------------
 !
+!     NOW DEDUCING IFAC
+!
+      IF(NCSIZE.GT.1) THEN
+        DO I=1,NP
+          IF(ELTCAR(I).NE.0) THEN
+            IFAC(I)=1
+          ELSE
+            IFAC(I)=0
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     COMPLETING FOR QUASI-BUBBLE
 !
       IF(IELM.EQ.12) THEN
         DO IELEM=1,NELEM2
           ELTCAR(NPOIN2+IELEM)=IELEM
         ENDDO
-      ENDIF     
+      ENDIF
+      IF(NCSIZE.GT.1.AND.IELM.EQ.12) THEN
+        DO IELEM=1,NELEM2
+          IFAC(NPOIN2+IELEM)=1
+        ENDDO
+      ENDIF
 !
 !     COMPLETING FOR 3D PRISMS
 !
@@ -329,14 +356,14 @@
 !                 THE LAST HIT IS KEPT, SAME BEHAVIOUR IN SCALAR OR
 !                 PARALLEL. NOT VERY ELEGANT, BETTER IDEA ?
                   IF(IKLE(IELEM3D,1).EQ.I3D) THEN
-                    ELTCAR(I3D)=IELEM3D 
+                    ELTCAR(I3D)=IELEM3D
                   ELSEIF(IKLE(IELEM3D,2).EQ.I3D) THEN
-                    ELTCAR(I3D)=IELEM3D 
+                    ELTCAR(I3D)=IELEM3D
                   ELSEIF(IKLE(IELEM3D,3).EQ.I3D) THEN
-                    ELTCAR(I3D)=IELEM3D 
+                    ELTCAR(I3D)=IELEM3D
                   ELSEIF(IKLE(IELEM3D,4).EQ.I3D) THEN
                     ELTCAR(I3D)=IELEM3D
-                  ENDIF 
+                  ENDIF
                 ENDDO
               ELSE
                 ELTCAR(I3D)=0
@@ -344,9 +371,22 @@
             ENDDO
           ENDDO
         ENDIF
+!
+!       COMPLETING IFAC FOR PRISMS OR PRISMS CUT INTO TETRAHEDRA 
+!
+        IF(NCSIZE.GT.1) THEN
+          DO IPLAN=2,NPLAN
+            DO I=1,NPOIN2
+!             ACCORDING TO POINT AND ELEMENT NUMBERING IN PRISMS
+              IFAC(I+(IPLAN-1)*NPOIN2)=IFAC(I)
+            ENDDO
+          ENDDO
+        ENDIF
+!
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

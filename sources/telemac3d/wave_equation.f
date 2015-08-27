@@ -5,7 +5,7 @@
      &(LT,ISOUSI)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   07/07/2014
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    DIFFUSION AND PROPAGATION STEP IN 3D USING THE WAVE
@@ -71,9 +71,16 @@
 !+        V7P0
 !+   Correction in case of atmospheric pressure. Free surface and
 !+   atmospheric pressure did not balance their gradients exactly when
-!+   the free surface gradient compatibility was not 1. Now 
-!+   PATMOS/(RO*G) is added to the free surface also for the non 
+!+   the free surface gradient compatibility was not 1. Now
+!+   PATMOS/(RO*G) is added to the free surface also for the non
 !+   compatible part.
+!
+!history  J-M HERVOUET (LNHE)
+!+        27/07/2015
+!+        V7P1
+!+   In parallel SEM2D must be non assembled but it was initialised with
+!+   SMH (assembled in parallel). SEM2D is now shared again after copy
+!+   of SMH.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ISOUSI         |-->| RANK OF CURRENT SUB-ITERATION
@@ -96,9 +103,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=16) :: FORMUL
-      INTEGER           :: I,IPTFR3,IPOIN2,IPLAN,I1,I2,I3,NP,IELEM
-      INTEGER           :: I3D,IP,IAD1,IAD2,IAD3
-      LOGICAL           :: MSKGRA
+      INTEGER           :: I,IPTFR3,IPOIN2,IPLAN,I1,I2,I3,NP
+      INTEGER           :: I3D,IP
       DOUBLE PRECISION  :: C
 !
 !-----------------------------------------------------------------------
@@ -320,6 +326,15 @@
 !
       CALL OS('X=Y     ',X=SEM2D%ADR(1)%P,Y=SMH)
 !
+!     SMH IS ASSEMBLED BUT SEM2D MUST NOT, IT IS SHARED AGAIN HERE.   
+!     NOT VERY ELEGANT BUT EFFECTIVE...
+!
+      IF(NCSIZE.GT.1) THEN
+        DO I=1,NPOIN2
+          SEM2D%ADR(1)%P%R(I)=SEM2D%ADR(1)%P%R(I)*MESH2D%IFAC%I(I)
+        ENDDO
+      ENDIF
+!
 !     PSEUDO-VISCOSITY IN THE WAVE EQUATION (IN NUWAVE, P0 FUNCTION)
 !
       CALL NUWAVE_P0(NUWAVE%R,DM1%R,Z,T3_03%R,MESH3D%IKLE%I,
@@ -457,7 +472,7 @@
 !    &            MESH3D,.TRUE.,MASKBR)
       CALL VECTOR(T3_06,'=','FLUBOR          ',IELBOR(IELM3,2),
      &            1.D0,SVIDE,SVIDE,SVIDE,UCONV,VCONV,SVIDE,
-     &            MESH3D,.TRUE.,MASK_3D%ADR(8)%P)          
+     &            MESH3D,.TRUE.,MASK_3D%ADR(8)%P)
 !
       CALL SUMVER(FLBOR%R,T3_06%R,NPOIN2,NPLAN,MESH2D%NPTFR)
 !
@@ -782,4 +797,4 @@
 !
       RETURN
       END
-      
+

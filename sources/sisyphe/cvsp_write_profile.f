@@ -24,6 +24,11 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| -              |---|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -40,6 +45,7 @@
 !
       INTEGER I,J,K
       DOUBLE PRECISION BSUM, SUMERR, AT
+      DOUBLE PRECISION, POINTER :: VAR_VALUE(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -51,9 +57,9 @@
 !-----------------------------------------------------------------------
 !
       URBLOC%N = 3 + NSICLA       ! NUMVARUR3D2RES
-!      
+!
       AT = DT*LT/PERCOU
-!      
+!
       DO I= 0, PRO_MAX_MAX-1
         DO J= 1, NPOIN         ! D50
           BSUM = 0.D0
@@ -61,7 +67,7 @@
           DO K=1,NSICLA
             BSUM = FDM(K)*PRO_F(J,I+1,K) + BSUM
             SUMERR = SUMERR - PRO_F(J,I+1,K)
-          ENDDO            
+          ENDDO
           IF ((I+1).LE.PRO_MAX(J)) THEN
             VSP_ERROR%R(J+I*NPOIN) = SUMERR
             VSP_D50%R(J+I*NPOIN) = BSUM
@@ -70,7 +76,7 @@
             VSP_ERROR%R(J+I*NPOIN) = VSP_ERROR%R(J+(I-1)*NPOIN)
             VSP_D50%R(J+I*NPOIN)   = VSP_D50%R(J+(I-1)*NPOIN)
             VSP_D%R(J+I*NPOIN)     = VSP_D%R(J+(I-1)*NPOIN)
-          ENDIF            
+          ENDIF
           DO K= 1, NSICLA
             IF ((I+1).LE.PRO_MAX(J)) THEN
               VSP_FRA(K)%R(J+I*NPOIN) = PRO_F(J,I+1,K)
@@ -81,38 +87,38 @@
         ENDDO
       ENDDO
 !
-!-----------------------------------------------------------------------    
+!-----------------------------------------------------------------------
 ! CHOOSE WHAT YOU WANT TO HAVE IN 2DHYD_AS_3D
-! NUMBER OF PRINTOUT VARIABLES 
+! NUMBER OF PRINTOUT VARIABLES
 !-----------------------------------------------------------------------
 !
       URBLOC2DHYD%N = NUMVAR2DHYD
-!      
+!
       DO J= 1, NPOIN
         UR2DHYD(1)%R(J) = ZF%R(J)
         UR2DHYD(1)%R(J+NPOIN) = Z%R(J)
-!        
+!
         UR2DHYD(2)%R(J) = U2D%R(J)
         UR2DHYD(2)%R(J+NPOIN) = UR2DHYD(2)%R(J)
-!        
+!
         UR2DHYD(3)%R(J) = V2D%R(J)
         UR2DHYD(3)%R(J+NPOIN) = UR2DHYD(3)%R(J)
-!        
+!
         UR2DHYD(4)%R(J) = 0.D0
         UR2DHYD(4)%R(J+NPOIN) = UR2DHYD(4)%R(J)
-!       
+!
         UR2DHYD(5)%R(J) = (U2D%R(J)**2.D0 + V2D%R(J)**2.D0)**0.5D0
         UR2DHYD(5)%R(J+NPOIN) = UR2DHYD(5)%R(J)
 !
         UR2DHYD(6)%R(J) = TOB%R(J)
         UR2DHYD(6)%R(J+NPOIN) = 0.D0
       ENDDO
-!     
-!-----------------------------------------------------------------------  
-! POINT TO BIEF OBJECTS THAT WILL BE PRINTED TO
-! MAKE YOUR OWN DECISSION HERE   
+!
 !-----------------------------------------------------------------------
-!     
+! POINT TO BIEF OBJECTS THAT WILL BE PRINTED TO
+! MAKE YOUR OWN DECISSION HERE
+!-----------------------------------------------------------------------
+!
       URBLOC3D%ADR(1)%P => VSP_D
       URBLOC3D%ADR(2)%P => VSP_D50
       URBLOC3D%ADR(3)%P => VSP_ERROR
@@ -120,9 +126,9 @@
         URBLOC3D%ADR(3+K)%P => VSP_FRA(K)
       ENDDO
 !
-!-----------------------------------------------------------------------  
+!-----------------------------------------------------------------------
 ! POINT TO BIEF OBJECTS THAT WILL BE PRINTED TO 2DHYD_AS_3D FILE
-! MAKE YOUR OWN DECISSION HERE   
+! MAKE YOUR OWN DECISSION HERE
 !-----------------------------------------------------------------------
 !
       URBLOC2DHYD%ADR(1)%P => UR2DHYD(1)
@@ -132,60 +138,32 @@
       URBLOC2DHYD%ADR(5)%P => UR2DHYD(5)
       URBLOC2DHYD%ADR(6)%P => UR2DHYD(6)
 !
-      USERPRINTCOUNT = USERPRINTCOUNT + 1 
+      USERPRINTCOUNT = USERPRINTCOUNT + 1
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! ADD THIS TO TIME BECAUSE TECPLOT DOESN'T SUPPORT MULTIPLE TIME STAMPS IN ONE FILE.
 !-----------------------------------------------------------------------
-! 
+!
       USERTIME= AT + USERPRINTCOUNT / 1.0D5
-!     
-!-----------------------------------------------------------------------     
+!
+!-----------------------------------------------------------------------
 ! WRITE TIME STEP TO    !VSP
 !-----------------------------------------------------------------------
 !
-      SELECT CASE (CP_FILES(3)%FMT)
-      CASE ('SERAFIN ','SERAFIND')
-        CALL WRITE_DATA_SERAFIN(CP_FILES(3)%LU,NUMVARUR3D2RES,
-     &        USERTIME,LT,
-     &        UR3D_FILES_OUTVAR,URBLOC3D,
-     &        CP_FILES(3)%FMT,VSP_FRA(1)%DIM1)
+      CALL WRITE_DATA(CP_FILES(3)%FMT,CP_FILES(3)%LU,
+     &                NUMVARUR3D2RES,USERTIME,LT/PERCOU,
+     &                UR3D_FILES_OUTVAR,UR3D_FILES_LABELS,URBLOC3D,
+     &                VSP_FRA(1)%DIM1)
 !
-      CASE ('MED     ')
-!         
-      CASE DEFAULT
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'WRITE_DATA : MAUVAIS FORMAT : ',CP_FILES(3)%FMT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'WRITE_DATA: BAD FILE FORMAT : ',CP_FILES(3)%FMT
-        ENDIF
-        CALL PLANTE(1)
-      END SELECT
-!     
-!-----------------------------------------------------------------------    
-! WRITE TIME STEP TO 2DHYD_AS_3D 
+!-----------------------------------------------------------------------
+! WRITE TIME STEP TO 2DHYD_AS_3D
 !-----------------------------------------------------------------------
 !
-      SELECT CASE (CP_FILES(4)%FMT)
-      CASE ('SERAFIN ','SERAFIND')
-        CALL WRITE_DATA_SERAFIN(CP_FILES(4)%LU,NUMVAR2DHYD,
-     &        USERTIME,LT,
-     &        UR2DHYD_FILES_OUTVAR,URBLOC2DHYD,
-     &        CP_FILES(4)%FMT,UR2DHYD(1)%DIM1)
-!         
-      CASE ('MED     ')
-!         
-      CASE DEFAULT
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'WRITE_DATA : MAUVAIS FORMAT : ',CP_FILES(4)%FMT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'WRITE_DATA: BAD FILE FORMAT : ',CP_FILES(4)%FMT
-        ENDIF
-        CALL PLANTE(1)
-      END SELECT
-!     
+      CALL WRITE_DATA(CP_FILES(4)%FMT,CP_FILES(4)%LU,
+     &                NUMVAR2DHYD,USERTIME,LT/PERCOU,
+     &                UR2DHYD_FILES_OUTVAR,UR2DHYD_FILES_LABELS,
+     &                URBLOC2DHYD,UR2DHYD(1)%DIM1)
+!
 !-----------------------------------------------------------------------
 !
       RETURN

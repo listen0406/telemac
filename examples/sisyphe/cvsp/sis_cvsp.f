@@ -6,13 +6,13 @@
 !
 !
 !
-! global variable for recirculation per class 
-        MODULE RECIRCMODUL 
-!              use declarations_sisyphe :: nsicla 
- 
-        IMPLICIT NONE 
-!              DOUBLE PRECISION, SAVE  :: Q_outCLA(NSICLA) 
-              DOUBLE PRECISION, SAVE  :: Q_OUTCLA(10)=0.0000001 
+! global variable for recirculation per class
+        MODULE RECIRCMODUL
+!              use declarations_sisyphe :: nsicla
+
+        IMPLICIT NONE
+!              DOUBLE PRECISION, SAVE  :: Q_outCLA(NSICLA)
+              DOUBLE PRECISION, SAVE  :: Q_OUTCLA(10)=0.0000001
 !
               INTEGER       :: OUTPUTCOUNTER = 0
 !
@@ -94,123 +94,123 @@
 !
       RETURN
       END SUBROUTINE NOEROD
-!                         ********************* 
-                          SUBROUTINE INIT_COMPO 
-!                         ********************* 
-! 
-     &(NCOUCHES) 
-! 
-!*********************************************************************** 
-! SISYPHE VERSION 6.2 
+!                         *********************
+                          SUBROUTINE INIT_COMPO
+!                         *********************
+!
+     &(NCOUCHES)
+!
+!***********************************************************************
+! SISYPHE VERSION 6.2
 !
 !           Version for the FLUME CASES OF ASTRID BLOM (2003)
-!              @ DELFT / DELTARES 
-! 
+!              @ DELFT / DELTARES
+!
 !           prepared by uwe.merkel@uwe-merkel.com
 !
-!           Choose:  BLOMCASE = 'B1' or A1 / A2 / T5 / T10 
-! 
-!*********************************************************************** 
-! 
-!     FONCTION  : DISTRIBUTION DES CLASSES 
-!                 % PAR COUCHE, STRATIFICATION 
-!     SUBROUTINE A REMPLIR PAR l'UTILISATEUR 
-! 
-! 
-!     FUNCTION  : INITIAL FRACTION DISTRIBUTION, STRATIFICATION, 
-!                 VARIATION IN SPACE 
-! 
-!----------------------------------------------------------------------- 
-!                             ARGUMENTS 
-! .________________.____.______________________________________________ 
-! |      NOM       |MODE|                   ROLE 
-! |________________|____|______________________________________________ 
-! |                |    | 
-! |    AVAIL       |<-- | SEDIMENT FRACTION FOR EACH LAYER, CLASS AND NODE 
-! |                |    | AVAIL(NPOIN,10,NSICLA) 
-! |    ES          |<-- | THICKNESS FOR EACH LAYER AND NODE ES(NPOIN,10) 
-! |    NCOUCHES    |--> | NUMBER OF LAYER FOR EACH POINT 
-! |    NSICLA      |--> | NUMBER OF SIZE-CLASSES OF BED MATERIAL 
-! |                |    | (LESS THAN 10) 
-! |    NPOIN       |--> | NUMBER OF NODES 
-! |________________|____|______________________________________________ 
-! MODE : -->(INPUT), <--(RESULT), <--> (MODIFIED INPUT) 
-!----------------------------------------------------------------------- 
-! PROGRAMME APPELANT : INIT_AVAI 
-! PROGRAMMES APPELES : NONE 
-!*********************************************************************** 
-! 
-      USE BIEF 
-      USE DECLARATIONS_TELEMAC 
-      USE DECLARATIONS_SISYPHE 
-! 
-      IMPLICIT NONE 
+!           Choose:  BLOMCASE = 'B1' or A1 / A2 / T5 / T10
+!
+!***********************************************************************
+!
+!     FONCTION  : DISTRIBUTION DES CLASSES
+!                 % PAR COUCHE, STRATIFICATION
+!     SUBROUTINE A REMPLIR PAR l'UTILISATEUR
+!
+!
+!     FUNCTION  : INITIAL FRACTION DISTRIBUTION, STRATIFICATION,
+!                 VARIATION IN SPACE
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________
+! |      NOM       |MODE|                   ROLE
+! |________________|____|______________________________________________
+! |                |    |
+! |    AVAIL       |<-- | SEDIMENT FRACTION FOR EACH LAYER, CLASS AND NODE
+! |                |    | AVAIL(NPOIN,10,NSICLA)
+! |    ES          |<-- | THICKNESS FOR EACH LAYER AND NODE ES(NPOIN,10)
+! |    NCOUCHES    |--> | NUMBER OF LAYER FOR EACH POINT
+! |    NSICLA      |--> | NUMBER OF SIZE-CLASSES OF BED MATERIAL
+! |                |    | (LESS THAN 10)
+! |    NPOIN       |--> | NUMBER OF NODES
+! |________________|____|______________________________________________
+! MODE : -->(INPUT), <--(RESULT), <--> (MODIFIED INPUT)
+!-----------------------------------------------------------------------
+! PROGRAMME APPELANT : INIT_AVAI
+! PROGRAMMES APPELES : NONE
+!***********************************************************************
+!
+      USE BIEF
+      USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_SISYPHE
+!
+      IMPLICIT NONE
       INTEGER LNG,LU,KK
       CHARACTER*2 BLOMCASE
-      COMMON/INFO/LNG,LU 
-! 
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ 
-! 
-!                                       NPOIN 
-      INTEGER, INTENT (INOUT)::NCOUCHES(*) 
-! 
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ 
-! 
-      INTEGER I, J, K 
-! 
-!----------------------------------------------------------------------- 
-! 
-      DO J=1,NPOIN 
-! 
-        NCOUCHES(J) = NOMBLAY
-        NLAYER%I(J) = NOMBLAY
-
-        ES(J,1) = 0.03D0 
-
-        ES(J,2) = 0.01D0
-        ES(J,3) = 0.01D0
-        ES(J,4) = 0.01D0
-        ES(J,5) = 0.01D0
-        ES(J,6) = 0.01D0
-        ES(J,7) = 0.01D0
-        ES(J,8) = 0.01D0
-
-        ES(J,9) = (ZF%R(J) -ZR%R(J)-(NOMBLAY-2)*0.01D0 - ES(J,1))
+      COMMON/INFO/LNG,LU
 !
-        BLOMCASE = 'B1'
-! 
-        DO I = 1, NSICLA 
-          DO K = 1, NCOUCHES(J) 
-!        Nur für BLOOM B CASES 
-            IF (BLOMCASE.EQ.'A1') THEN 
-              AVAIL(J,K,I) = AVA0(I) 
-            ELSEIF (BLOMCASE.EQ.'A2') THEN 
-              AVAIL(J,K,I) = AVA0(I) 
-            ELSEIF (BLOMCASE.EQ.'T5') THEN 
-              AVAIL(J,K,I) = AVA0(I) 
-            ELSEIF (BLOMCASE.EQ.'T10') THEN 
-              AVAIL(J,K,I) = AVA0(I) 
-            ELSEIF ((K.EQ.1)) THEN 
-              AVAIL(J,K,I) = AVA0(I) 
-            ELSE 
-              AVAIL(J,K,1) = 0.998D0 
-              AVAIL(J,K,2) = 0.001D0 
-              AVAIL(J,K,3) = 0.001D0 
-            ENDIF 
- 
-          ENDDO 
-        ENDDO 
- 
- 
-      ENDDO 
-! 
-!----------------------------------------------------------------------- 
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!                                       NPOIN
+      INTEGER, INTENT (INOUT)::NCOUCHES(*)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I, J, K
+!
+!-----------------------------------------------------------------------
+!
+      DO J=1,NPOIN
+!
+            NCOUCHES(J) = NOMBLAY
+            NLAYER%I(J) = NOMBLAY
+
+            ES(J,1) = 0.03D0
+
+            ES(J,2) = 0.01D0
+            ES(J,3) = 0.01D0
+            ES(J,4) = 0.01D0
+            ES(J,5) = 0.01D0
+            ES(J,6) = 0.01D0
+            ES(J,7) = 0.01D0
+            ES(J,8) = 0.01D0
+
+            ES(J,9) = (ZF%R(J) -ZR%R(J)-(NOMBLAY-2)*0.01D0 - ES(J,1))
+!
+          BLOMCASE = 'B1'
+!
+          DO I = 1, NSICLA
+          DO K = 1, NCOUCHES(J)
+!        Nur für BLOOM B CASES
+            IF (BLOMCASE.EQ.'A1') THEN
+              AVAIL(J,K,I) = AVA0(I)
+            ELSEIF (BLOMCASE.EQ.'A2') THEN
+              AVAIL(J,K,I) = AVA0(I)
+            ELSEIF (BLOMCASE.EQ.'T5') THEN
+              AVAIL(J,K,I) = AVA0(I)
+            ELSEIF (BLOMCASE.EQ.'T10') THEN
+              AVAIL(J,K,I) = AVA0(I)
+            ELSEIF ((K.EQ.1)) THEN
+              AVAIL(J,K,I) = AVA0(I)
+            ELSE
+              AVAIL(J,K,1) = 0.998D0
+              AVAIL(J,K,2) = 0.001D0
+              AVAIL(J,K,3) = 0.001D0
+            ENDIF
+
+          ENDDO
+        ENDDO
+
+
+      ENDDO
+!
+!-----------------------------------------------------------------------
 !  !CONVERT TO CVSM in CASE VSMTYPE = 1
 !  No user edit necessary
 !-----------------------------------------------------------------------
 !
       IF(VSMTYPE.EQ.1) THEN
-!       FOLDER FOR HIRANO PROFILE OUTPUTS
+!       Folder for Hirano Profile Outputs
         DO KK = 1,100
         IF(CVSMOUTPUT(KK).GT.0) THEN
           CALL LAYERS_P('./VSP_',CVSMOUTPUT(KK))
@@ -227,8 +227,8 @@
           CALL CVSP_P('./','V_', CVSMOUTPUT(KK))
         ENDIF
         ENDDO
-      ENDIF ! END CVSM 
-      RETURN 
+      ENDIF ! END CVSM
+      RETURN
       END SUBROUTINE INIT_COMPO
 !                    *********************
                      SUBROUTINE CONLIT_UWE
@@ -313,11 +313,11 @@
               KK = MESH%KP1BOR%I(K)
           IF (K.NE.KK) THEN
               IF((NUMLIQ%I(K).EQ.2).AND.(NUMLIQ%I(KK).EQ.2)) THEN ! FLUX FOR ONE CLASS
-                IF(LIEBOR%I(K).EQ.4.AND.LIHBOR%I(K).EQ.4) THEN 
-                INFLOWWIDTH = INFLOWWIDTH + MESH%LGSEG%R(K) 
-!                print*,'Inflowwidth',k,mesh%lgseg%r(k),Inflowwidth
-!     &           ,MESH%X%R(MESH%NBOR%I(K)),MESH%X%R(MESH%NBOR%I(KK)) 
-                ENDIF 
+                IF(LIEBOR%I(K).EQ.4.AND.LIHBOR%I(K).EQ.4) THEN
+                INFLOWWIDTH = INFLOWWIDTH + MESH%LGSEG%R(K)
+!                PRINT*,'INFLOWWIDTH',K,MESH%LGSEG%R(K),INFLOWWIDTH
+!     &           ,MESH%X%R(MESH%NBOR%I(K)),MESH%X%R(MESH%NBOR%I(KK))
+                ENDIF
               ENDIF ! FLUX FOR ONE CLASS
           ENDIF
       ENDDO
@@ -345,12 +345,10 @@
         IF (NUMLIQ%I(K).EQ.2) THEN
           LIEBOR%I(K)=KSORT
           LIQBOR%I(K)=KENT
-          PRINT *, 
-     &      'QBOR%ADR(NSIC)%P%R(K), Q_OUTCLA(NSIC), INFLOWWIDTH, LT'
+          PRINT *, 'QBOR%ADR(NSIC)%P%R(K),Q_OUTCLA(NSIC),INFLOWWIDTH,LT'
           DO NSIC = 1,NSICLA
             QBOR%ADR(NSIC)%P%R(K)= (Q_OUTCLA(NSIC) / INFLOWWIDTH)
-            PRINT *, QBOR%ADR(NSIC)%P%R(K), Q_OUTCLA(NSIC), 
-     &               INFLOWWIDTH, LT
+            PRINT *, QBOR%ADR(NSIC)%P%R(K),Q_OUTCLA(NSIC),INFLOWWIDTH,LT
           ENDDO
         ENDIF
 !
@@ -399,7 +397,7 @@
 !
             IF(IFRLIQ.GT.0) THEN
               DO I=1,NSICLA
-                CBOR%ADR(I)%P%R(K) = CGL(IFRLIQ,AT)/XMVS
+                 CBOR%ADR(I)%P%R(K) = CGL(IFRLIQ,AT)/XMVS
               ENDDO
             ENDIF
           ENDIF
@@ -443,20 +441,20 @@
       INTEGER  I, J, K, M, L, MDISC, UBS
       DOUBLE PRECISION DEPTH
 !
-!----------------------------------------------------------------------- 
+!-----------------------------------------------------------------------
 !
       ALLOCATE(PRO_D(NPOIN,PRO_MAX_MAX,NSICLA))
       ALLOCATE(PRO_F(NPOIN,PRO_MAX_MAX,NSICLA))
       ALLOCATE(PRO_MAX(NPOIN))
 !
-!----------------------------------------------------------------------- 
+!-----------------------------------------------------------------------
 !
       DO J=1,NPOIN
         DEPTH = 0                    ! INIT DEPTH OF THE VSP
         PRO_MAX(J) =  2* NLAYER%I(J) ! 2 SECTION POINTS PER LAYER
         L = PRO_MAX(J)
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! WATER / BOTTOM
 !-----------------------------------------------------------------------
 !
@@ -465,28 +463,28 @@
           PRO_F(J,L,I) = AVAIL(J,1,I)
         ENDDO
 !
-!-----------------------------------------------------------------------     
-! SECTIONS 
+!-----------------------------------------------------------------------
+! SECTIONS
 !-----------------------------------------------------------------------
 !
         DO M=1,NLAYER%I(J)-1   !FOR THE UPPER 8 LAYERS
-          DEPTH = DEPTH + ES(J,M)
-          L = L - 1
-          DO I=1,NSICLA
-            PRO_D(J,L,I) = ZF%R(J) - DEPTH
-            PRO_F(J,L,I) = AVAIL(J,M,I)
-          ENDDO
-          L = L - 1
-          DO I=1,NSICLA
-            PRO_D(J,L,I) = ZF%R(J) - DEPTH
-            PRO_F(J,L,I) = AVAIL(J,M+1,I)
-          ENDDO
+           DEPTH = DEPTH + ES(J,M)
+           L = L - 1
+           DO I=1,NSICLA
+             PRO_D(J,L,I) = ZF%R(J) - DEPTH
+             PRO_F(J,L,I) = AVAIL(J,M,I)
+           ENDDO
+           L = L - 1
+           DO I=1,NSICLA
+             PRO_D(J,L,I) = ZF%R(J) - DEPTH
+             PRO_F(J,L,I) = AVAIL(J,M+1,I)
+           ENDDO
         ENDDO
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! BOTTOM / RIGID BED
 !-----------------------------------------------------------------------
-!         
+!
         L = L - 1
         DO I=1,NSICLA
           PRO_D(J,L,I) = ZR%R(J)
@@ -516,25 +514,32 @@
 !+        30/07/2012
 !+        V6P2
 !+
+!
 !history  P. A. TASSI (EDF R&D, LNHE)
 !+        12/03/2013
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!history Y AUDOUIN (LNHE)
+!+       25/05/2015
+!+       V7P0
+!+       Modification to comply with the hermes module
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|                |<->| 
-!|                |-->| 
+!|                |<->|
+!|                |-->|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SISYPHE
       USE CVSP_OUTPUTFILES
+      USE INTERFACE_HERMES
 
       IMPLICIT NONE
 
       CHARACTER*32 VLABEL
       CHARACTER(LEN=11) :: EXTENS
-      INTEGER I, K
+      INTEGER I, K, IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -542,7 +547,7 @@
       CFG(1) = OPTASS
       CFG(2) = PRODUC           ! PRODUC=1 HARD IN LECDON
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! CHECKPOINTFILE
 !-----------------------------------------------------------------------
 !
@@ -550,42 +555,41 @@
       CP_FILES(3)%LU = 10004    !INTEGER, INDIVIDUAL
       CP_FILES(3)%NAME = 'SORTINGPROFILE.RES' !UP TO 144 CHARACTERS
       CP_FILES(3)%TELNAME = 'VSPRES' !ONLY 6 CHARACTERS
-      CP_FILES(3)%ACTION = 'WRITE'
+      CP_FILES(3)%ACTION = 'WRITE    '
       USRMSH_NPLAN = PRO_MAX_MAX
-      
+
       CP_FILES(4)%FMT = 'SERAFIN ' !'SERAFIN ' OR 'SERAFIND'
       CP_FILES(4)%LU = 10005    !INTEGER, INDIVIDUAL
       CP_FILES(4)%NAME = '2DHYDROAS3D.RES' !UP TO 144 CHARACTERS
       CP_FILES(4)%TELNAME = 'VSPHYD' !ONLY 6 CHARACTERS
-      CP_FILES(4)%ACTION = 'WRITE'
+      CP_FILES(4)%ACTION = 'WRITE    '
       USRMSH_2DHYD_NPLAN = 2
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! ALLOCATES A 3D MESH FOR USEROUTPU: HERE VSPRES
 !-----------------------------------------------------------------------
 !
-      CALL ALMESH(USRMSH,'USRMSH',41,SPHERI,CFG,SIS_FILES(SISGEO)%LU,
-     &     EQUA,NPLAN=USRMSH_NPLAN,
-     &     FILE_FORMAT=SIS_FILES(SISGEO)%FMT)
-      
+      CALL ALMESH(USRMSH,'USRMSH',41,SPHERI,CFG,
+     &     SIS_FILES(SISGEO)%FMT, SIS_FILES(SISGEO)%LU,
+     &     EQUA,NPLAN=USRMSH_NPLAN)
+
       DO I =1,USRMSH%NPTFR
         USRMSH%NBOR%I(I) = I
       END DO
-!     
-!-----------------------------------------------------------------------     
+!
+!-----------------------------------------------------------------------
 ! ALLOCATES A 3D MESH FOR USEROUTPU: HERE VSPHYD
 !-----------------------------------------------------------------------
 !
       CALL ALMESH(USRMSH_2DHYD,'USRHYD',41,SPHERI,CFG,
-     &     SIS_FILES(SISGEO)%LU,
-     &     EQUA,NPLAN=USRMSH_2DHYD_NPLAN,
-     &     FILE_FORMAT=SIS_FILES(SISGEO)%FMT)
-      
+     &     SIS_FILES(SISGEO)%FMT, SIS_FILES(SISGEO)%LU,
+     &     EQUA,NPLAN=USRMSH_2DHYD_NPLAN)
+
       DO I =1,USRMSH_2DHYD%NPTFR
         USRMSH_2DHYD%NBOR%I(I) = I
       END DO
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! SET HERE THE NAMES OF THE PRINTOUT VARIABLES FOR THE USER FILE VSPRES
 !-----------------------------------------------------------------------
 !
@@ -603,99 +607,93 @@
       UR3D_FILES_LABELS(2)= 'PROFILE_D50 [M]                 '
       UR3D_FILES_LABELS(3)= 'PROFILE_ERROR [-]               '
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! SET HERE THE NAMES OF THE PRINTOUT VARIABLES FOR THE USER FILE VSPHYD
 !-----------------------------------------------------------------------
 !
       DO I = 1,NUMVAR2DHYD
         UR2DHYD_FILES_OUTVAR(I) = .TRUE.
       ENDDO
-      
+
       UR2DHYD_FILES_LABELS(1)= 'Z [M]                           ' !'Z [M] AND ZF [M]                '
       UR2DHYD_FILES_LABELS(2)= 'U [M/S]                         '
       UR2DHYD_FILES_LABELS(3)= 'V [M/S]                         '
       UR2DHYD_FILES_LABELS(4)= 'W [M/S]                         '
       UR2DHYD_FILES_LABELS(5)= 'SCALAR VELOCITY [M/S]           '
       UR2DHYD_FILES_LABELS(6)= 'TAU [N/M**2]                    '
-!     
-!-----------------------------------------------------------------------     
-! ALLOCATES THE BLOCK CONNECTING A VARIABLE NAME TO ITS ARRAY  
+!
+!-----------------------------------------------------------------------
+! ALLOCATES THE BLOCK CONNECTING A VARIABLE NAME TO ITS ARRAY
 !-----------------------------------------------------------------------
 !
       CALL ALLBLO(URBLOC3D, 'URBL3D')
       CALL ALLBLO(URBLOC2DHYD, 'URB2DH')
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! OPENS THE FILES FOR WRITING
 !-----------------------------------------------------------------------
 !
       DO I = 3, 4
         IF(NCSIZE.LE.1) THEN
-!         SCALAR
-          OPEN(CP_FILES(I)%LU,FILE=CP_FILES(I)%TELNAME,
-     &         ACTION=CP_FILES(I)%ACTION,FORM='UNFORMATTED')
+! SCALAR
+          CALL OPEN_MESH(CP_FILES(I)%FMT,CP_FILES(I)%TELNAME,
+     &                   CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
         ELSE
-!         PARALLEL, FILE TYPE: SCAL
+! PARALLEL, FILE TYPE: SCAL
           IF(CP_FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-            OPEN(CP_FILES(I)%LU,
-     &           FILE=TRIM(CP_FILES(I)%TELNAME),
-     &           ACTION=CP_FILES(I)%ACTION,FORM='UNFORMATTED')
-!         PARALLEL, OTHER FILE TYPE
+            CALL OPEN_MESH(CP_FILES(I)%FMT,CP_FILES(I)%TELNAME,
+     &                     CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
+! PARALLEL, OTHER FILE TYPE
           ELSE
-            OPEN(CP_FILES(I)%LU,
-     &           FILE=TRIM(CP_FILES(I)%TELNAME)
-     &           //EXTENS(NCSIZE-1,IPID),
-     &           ACTION=CP_FILES(I)%ACTION,FORM='UNFORMATTED')
+          CALL OPEN_MESH(CP_FILES(I)%FMT,TRIM(CP_FILES(I)%TELNAME)
+     &                   //EXTENS(NCSIZE-1,IPID),
+     &                   CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
           ENDIF
         ENDIF
-         
+        CALL CHECK_CALL(IERR,'CVSP_OUTPU_INIT:OPEN_MESH')
+
       ENDDO                     !CP_FILES
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! WRITES THE HEADER OF THE RESFILES
 !-----------------------------------------------------------------------
 !
-      CALL CREATE_DATASET_SERAFIN(CP_FILES(4)%LU,
-     &     '2D HYDRAULIC PARAMETERS IN 3D  '//
-     &     '                                         ',
-     &     NUMVAR2DHYD,
-     &     UR2DHYD_FILES_LABELS,
-     &     UR2DHYD_FILES_OUTVAR,
-     &     CP_FILES(4)%FMT)
-
-      CALL CREATE_DATASET_SERAFIN(CP_FILES(3)%LU,
+      CALL WRITE_HEADER(CP_FILES(3)%FMT,
+     &     CP_FILES(3)%LU,
      &     'USEROUTPUT3D                   '//
      &     '                                         ',
      &     NUMVARUR3D2RES,
      &     UR3D_FILES_LABELS,
-     &     UR3D_FILES_OUTVAR,
-     &     CP_FILES(3)%FMT)
+     &     UR3D_FILES_OUTVAR)
+
+      CALL WRITE_HEADER(CP_FILES(4)%FMT,
+     &     CP_FILES(4)%LU,
+     &     '2D HYDRAULIC PARAMETERS IN 3D  '//
+     &     '                                         ',
+     &     NUMVAR2DHYD,
+     &     UR2DHYD_FILES_LABELS,
+     &     UR2DHYD_FILES_OUTVAR)
+
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! WRITES THE MESH INFORMATION IN THE OUTPUT FILE :
 !-----------------------------------------------------------------------
 !
-      DO I = 3, 3               !UBOUND(CP_FILES)
-        CALL WRITE_MESH(CP_FILES(I)%FMT, ! RESULTS FILE FORMAT
-     &       CP_FILES(I)%LU,   ! LU FOR RESULTS FILE
-     &       USRMSH,           ! CHARACTERISES MESH
-     &       USRMSH_NPLAN,     ! NUMBER OF PLANES /NA/
-     &       MARDAT,           ! START DATE
-     &       MARTIM,           ! START TIME
-     &       I_ORIG,J_ORIG)    ! COORDINATES OF THE ORIGIN.
-      ENDDO
+      CALL WRITE_MESH(CP_FILES(3)%FMT, ! RESULTS FILE FORMAT
+     &     CP_FILES(3)%LU,   ! LU FOR RESULTS FILE
+     &     USRMSH,
+     &     USRMSH_NPLAN,     ! NUMBER OF PLANES /NA/
+     &     MARDAT,           ! START DATE
+     &     MARTIM)           ! START TIME
 
-      DO I = 4, 4               !UBOUND(CP_FILES)
-        CALL WRITE_MESH(CP_FILES(I)%FMT, ! RESULTS FILE FORMAT
-     &       CP_FILES(I)%LU,   ! LU FOR RESULTS FILE
-     &       USRMSH_2DHYD,     ! CHARACTERISES MESH
-     &       USRMSH_2DHYD_NPLAN, ! NUMBER OF PLANES /NA/
-     &       MARDAT,           ! START DATE
-     &       MARTIM,           ! START TIME
-     &       I_ORIG,J_ORIG)    ! COORDINATES OF THE ORIGIN.
-      ENDDO
+      CALL WRITE_MESH(CP_FILES(4)%FMT, ! RESULTS FILE FORMAT
+     &     CP_FILES(4)%LU,   ! LU FOR RESULTS FILE
+     &     USRMSH_2DHYD,
+     &     USRMSH_2DHYD_NPLAN, ! NUMBER OF PLANES /NA/
+     &     MARDAT,           ! START DATE
+     &     MARTIM)           ! START TIME
 !
-!-----------------------------------------------------------------------     
+!-----------------------------------------------------------------------
 ! INITS OUTPUT VECTORS
 !-----------------------------------------------------------------------
 !
@@ -703,11 +701,11 @@
       DO K = 1, NSICLA
         CALL BIEF_ALLVEC(1,VSP_FRA(K),'VSPFRA',41,1,1,USRMSH)
       ENDDO
-      
+
       CALL BIEF_ALLVEC(1,VSP_D,     'VSP__D',41,1,1,USRMSH)
       CALL BIEF_ALLVEC(1,VSP_D50,   'VSPD50',41,1,1,USRMSH)
       CALL BIEF_ALLVEC(1,VSP_ERROR, 'VSP_ER',41,1,1,USRMSH)
-      
+
 ! VSPHYD
       DO K = 1, NUMVAR2DHYD
         CALL BIEF_ALLVEC(1,UR2DHYD(K),'VSPHYD',41,1,1,USRMSH_2DHYD)

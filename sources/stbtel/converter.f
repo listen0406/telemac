@@ -1,5 +1,5 @@
-!                       ***************** 
-                        SUBROUTINE CONVERTER 
+!                       *****************
+                        SUBROUTINE CONVERTER
 !                       *****************
      &(LOC_INPFILE,LOC_LOGFILE,LOC_BNDFILE,
      & LOC_OUTFILE,LOC_OUTLOGFILE,LOC_OUTBNDFILE)
@@ -10,7 +10,7 @@
 !
 !BRIEF    WRITE A FILE OF MED FORMAT WITH THE MESH OBJECT
 !+        INFORMATIONS
-!                        
+!
 !HISTORY  Y.AUDOUIN (EDF)
 !+        11/07/2011
 !+        V6P1
@@ -29,7 +29,7 @@
       USE CONV_LIM
       USE CONV_CGNS
       USE CONV_UNV
-!      
+!
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
       INTEGER LNG,LU
@@ -48,40 +48,42 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!======================================================================= 
-!     READING MESH FILE AND FILLING MESH_OBJ 
-!======================================================================= 
+!=======================================================================
+!     READING MESH FILE AND FILLING MESH_OBJ
+!=======================================================================
 !
       IF(LNG.EQ.1) THEN
         IF(DEBUG) WRITE(LU,*) '---INFORMATION SUR LES FICHIERS---'
-        IF(DEBUG) WRITE(LU,*) 'FICHIER D ENTREE        : ',LOC_INPFILE
+        IF(DEBUG) WRITE(LU,*) 'FICHIER D ENTREE        : ',INFILE
         IF(DEBUG) WRITE(LU,*) 'FORMAT DU FICHIER D ENTREEE  : ',INFMT
         IF(DEBUG) WRITE(LU,*) 'FICHIER DES CONDITIONS LIMITES: ',
-     &                         LOC_BNDFILE
+     &                         BOUNDFILE
         IF(DEBUG) WRITE(LU,*) 'FICHIER LOG       : ',LOGFILE
-        IF(DEBUG) WRITE(LU,*) 'FICHIER DE SORTIE   : ',LOC_OUTFILE
+        IF(DEBUG) WRITE(LU,*) 'FICHIER DE SORTIE   : ',OUTFILE
         IF(DEBUG) WRITE(LU,*) 'FORMAT DU FICHIER DE SORTIE : ',OUTFMT
-        IF(DEBUG) WRITE(LU,*) 
-     &      'FICHIER DES CONDITIONS LIMITES EN SORTIE : ',LOC_OUTBNDFILE
-        IF(DEBUG) WRITE(LU,*) 'FICHIER LOG EN SORTIE  : ',LOC_OUTLOGFILE
+        IF(DEBUG) WRITE(LU,*)
+     &      'FICHIER DES CONDITIONS LIMITES EN SORTIE : ',OUTBNDFILE
+        IF(DEBUG) WRITE(LU,*) 'FICHIER LOG EN SORTIE  : ',OUTLOGFILE
       ENDIF
       IF(LNG.EQ.2) THEN
         IF(DEBUG) WRITE(LU,*) '---FILES INFORMATION---'
-        IF(DEBUG) WRITE(LU,*) 'INPUT FILE        : ',LOC_INPFILE
+        IF(DEBUG) WRITE(LU,*) 'INPUT FILE        : ',INFILE
         IF(DEBUG) WRITE(LU,*) 'INPUT FORMAT      : ',INFMT
-        IF(DEBUG) WRITE(LU,*) 'BOUNDARY FILE     : ',LOC_BNDFILE
+        IF(DEBUG) WRITE(LU,*) 'BOUNDARY FILE     : ',BOUNDFILE
         IF(DEBUG) WRITE(LU,*) 'LOG FILE          : ',LOGFILE
-        IF(DEBUG) WRITE(LU,*) 'OUTPUT FILE       : ',LOC_OUTFILE
+        IF(DEBUG) WRITE(LU,*) 'OUTPUT FILE       : ',OUTFILE
         IF(DEBUG) WRITE(LU,*) 'OUTPUT FORMAT     : ',OUTFMT
-        IF(DEBUG) WRITE(LU,*) 'OUT BOUNDARY FILE : ',LOC_OUTBNDFILE
-        IF(DEBUG) WRITE(LU,*) 'OUT LOG FILE      : ',LOC_OUTLOGFILE
+        IF(DEBUG) WRITE(LU,*) 'OUT BOUNDARY FILE : ',OUTBNDFILE
+        IF(DEBUG) WRITE(LU,*) 'OUT LOG FILE      : ',OUTLOGFILE
       ENDIF
 !
       ! INITIALISE MESH VALUES
       CALL INI_MESH
-!      
+!
       IF(INFMT .EQ. 'SERAFIN') THEN
-        CALL READ_SERAFIN(LOC_INPFILE,LOC_BNDFILE)
+        CALL READ_SERAFIN(LOC_INPFILE,LOC_BNDFILE,.FALSE.)
+      ELSEIF(INFMT .EQ. 'SERAFIND') THEN
+        CALL READ_SERAFIN(LOC_INPFILE,LOC_BNDFILE,.TRUE.)
       ELSEIF(INFMT .EQ. 'MED') THEN
         CALL READ_MED(LOC_INPFILE,LOC_BNDFILE)
       ELSEIF(INFMT . EQ. 'UNV') THEN
@@ -97,12 +99,14 @@
       ! CHECK IF THE MESH IS COMPLETE
       IF(DEBUG) CALL CHECK_MESH
 !
-!======================================================================= 
+!=======================================================================
 !     WRITING MESH_OBJ INTO FILE
-!======================================================================= 
+!=======================================================================
 !
       IF(OUTFMT .EQ. 'SERAFIN') THEN
-        CALL WRITE_SERAFIN(LOC_OUTFILE,LOC_OUTBNDFILE)
+        CALL WRITE_SERAFIN(LOC_OUTFILE,LOC_OUTBNDFILE,.FALSE.)
+      ELSEIF(OUTFMT .EQ. 'SERAFIND') THEN
+        CALL WRITE_SERAFIN(LOC_INPFILE,LOC_BNDFILE,.TRUE.)
       ELSEIF(OUTFMT .EQ. 'MED') THEN
         CALL WRITE_MED(LOC_OUTFILE)
       ELSEIF(OUTFMT . EQ. 'UNV') THEN

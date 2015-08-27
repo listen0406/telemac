@@ -65,13 +65,16 @@ if __name__ == "__main__":
    geoFile = args[1]
 
    # Read the new CLI file to get boundary node numbers
+   print '   +> getting hold of the CONLIM file and of its liquid boundaries'
    cli = CONLIM(cliFile)
    # Keeping only open boundary nodes
    BOR = np.extract( cli.BOR['lih'] != 2, cli.BOR['n'] )
 
    # Find corresponding (x,y) in corresponding new mesh
+   print '   +> getting hold of the GEO file and of its bathymetry'
    geo = SELAFIN(geoFile)
    xys = np.vstack( (geo.MESHX[BOR-1],geo.MESHY[BOR-1]) ).T
+   bat = geo.getVariablesAt( 0,subsetVariablesSLF("BOTTOM: ",geo.VARNAMES)[0] )[0]
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,10 +83,15 @@ if __name__ == "__main__":
    slf.setKDTree()
    slf.setMPLTri()
 
+   print '   +> support extraction'
    # Extract triangles and weigths in 2D
    support2d = []
+   ibar = 0; pbar = ProgressBar(maxval=len(xys)).start()
    for xyi in xys:
       support2d.append(xysLocateMesh(xyi,slf.IKLE2,slf.MESHX,slf.MESHY,slf.tree,slf.neighbours))
+      ibar+=1
+      pbar.update(ibar)
+   pbar.finish()
    # Extract support in 3D
    support3d = zip(support2d,len(xys)*[range(slf.NPLAN)])
    
@@ -120,6 +128,7 @@ if __name__ == "__main__":
    bnd.NPOIN3 = bnd.NPOIN2*slf.NPLAN
    bnd.IPARAM = [0,0,0,0,0,0,bnd.NPLAN,0,0,0]
    bnd.IPOB2 = BOR   # /!\ Note that IPOBO keeps the original numbering
+   print '   +> masking and setting connectivity'
    # Set the array that only includes elements of geo.IKLE2 with at least two nodes in BOR
    MASK = geo.IKLE2[np.where( np.sum(np.in1d(geo.IKLE2,np.sort(BOR-1)).reshape(geo.NELEM2,geo.NDP2),axis=1) == 2 )]
    IKLE2 = np.ravel(MASK)[np.in1d(MASK,np.sort(BOR-1))].reshape(len(MASK),2) # this IKLE2 keeps the original numbering
@@ -146,12 +155,14 @@ if __name__ == "__main__":
    bnd.MESHX = geo.MESHX[BOR-1]
    bnd.MESHY = geo.MESHY[BOR-1]
    
+   print '   +> writing header'
    # Write header
    bnd.appendHeaderSLF()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ writes BND core ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+   print '   +> setting variables'
    # TIME and DATE extraction
    bndDATES = slf.DATETIME
    bndTIMES = slf.tags['times']
@@ -160,6 +171,7 @@ if __name__ == "__main__":
    vars = subsetVariablesSLF("ELEVATION Z: ;VELOCITY U: ;VELOCITY V: ;SALINITY: ;TEMPERATURE: ",slf.VARNAMES)
 
    # Read / Write data, one time step at a time to support large files
+   print '   +> reading / writing variables'
    pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
    zeros = np.zeros((bnd.NPOIN3,1),dtype=np.float)
    for t in range(len(slf.tags['times'])):
@@ -167,8 +179,16 @@ if __name__ == "__main__":
       # special case for TEMPERATURE and SALINITY
       data[3] = np.maximum( data[3],zeros )
       data[4] = np.maximum( data[4],zeros )
+      d = np.reshape(np.transpose(np.reshape(np.ravel(data),(bnd.NVAR,bnd.NPOIN2,bnd.NPLAN)),(0,2,1)),(bnd.NVAR,bnd.NPOIN3))
+      #for ipoin in range(bnd.NPOIN2):
+      #   for iplan in range(bnd.NPLAN-1,0,-1):
+      #      for ivar in range(bnd.NVAR)[1:]:  # except for Z
+      #         if bat[BOR[ipoin]-1] > d[0][ipoin+(iplan-1)*bnd.NPOIN2]:
+      #            d[ivar][ipoin+(iplan-1)*bnd.NPOIN2] = d[ivar][ipoin+iplan*bnd.NPOIN2]
+      #      if d[3][ipoin+(iplan-1)*bnd.NPOIN2] < 28.0:
+      #         d[3][ipoin+(iplan-1)*bnd.NPOIN2] = max(d[3][ipoin+iplan*bnd.NPOIN2],28.0)
       bnd.appendCoreTimeSLF( t )
-      bnd.appendCoreVarsSLF( np.reshape(np.transpose(np.reshape(np.ravel(data),(bnd.NVAR,bnd.NPOIN2,bnd.NPLAN)),(0,2,1)),(bnd.NVAR,bnd.NPOIN3)) )
+      bnd.appendCoreVarsSLF( d )
       pbar.update(t)
    pbar.finish()
 
