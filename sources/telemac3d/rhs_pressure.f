@@ -3,7 +3,8 @@
 !                    ***********************
 !
      &(DIVU,UP,VP,WP,IELM3,DM1,GRAZCO,SVIDE,MESH3D,MSK,MASKEL,FLUEXT,
-     & NSCE,RAIN,PLUIE,SOURCES,GRADZF,VOLU2D,DSSUDT,NPOIN2,NPOIN3,NPLAN)
+     & NSCE,RAIN,PLUIE,SOURCES,GRADZF,VOLU2D,DSSUDT,NPOIN2,NPOIN3,NPLAN,
+     & OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D
@@ -26,6 +27,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,         INTENT(IN)    :: IELM3,NSCE,NPOIN2,NPOIN3,NPLAN
+      INTEGER,         INTENT(IN)    :: OPTSOU
       LOGICAL,         INTENT(IN)    :: MSK,RAIN
       TYPE(BIEF_OBJ),  INTENT(INOUT) :: DIVU
       TYPE(BIEF_OBJ),  INTENT(IN)    :: UP,VP,WP,PLUIE,SOURCES,GRADZF

@@ -17,7 +17,7 @@
      & YAWCC,WCC,AGGLOD,NSCE,SOURCES,FSCE,NUMLIQ,DIRFLU,NFRLIQ,
      & VOLUT,ZT,ZPROP,RAIN,PLUIE,PARAPLUIE,TRAIN,
      & FLODEL,FLOPAR,SIGMAG,IPBOT,MAXADV,FLUDPT,FLUDP,FLUER,
-     & VOLU2D,V2DPAR,SETDEP)
+     & VOLU2D,V2DPAR,SETDEP,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -227,6 +227,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FLUXF,TETADI
       INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,NPTFR3,NFRLIQ
       INTEGER, INTENT(IN)             :: NUMLIQ(*),DIRFLU(0:NFRLIQ)
+      INTEGER, INTENT(IN)             :: OPTSOU
       LOGICAL, INTENT(IN)             :: CLIMIN,CLIMAX,RAIN,YAS0F,YAS1F
       LOGICAL, INTENT(IN)             :: INFOR,NEWDIF,CALFLU,MSK,SIGMAG
       TYPE(SLVCFG)                    :: SLVDIF
@@ -428,7 +429,8 @@
      &              RAIN,PARAPLUIE%R,TRAIN,NPOIN2,
      &              TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
      &              FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
-     &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3)
+     &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3,
+     &              OPTSOU)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -449,7 +451,8 @@
      &              RAIN,PARAPLUIE%R,TRAIN,NPOIN2,
      &              TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
      &              FLODEL%R,FLOPAR%R,MESH3D%GLOSEG%I,
-     &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3)
+     &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3,
+     &              OPTSOU)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -472,7 +475,7 @@
      &                  MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
      &                  TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
      &                  TRAV3%ADR(8)%P,
-     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV)
+     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV,OPTSOU)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -499,7 +502,7 @@
      &                  MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
      &                  TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
      &                  TRAV3%ADR(8)%P,
-     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV)
+     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV,OPTSOU)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -617,8 +620,8 @@
      &              NPLAN,OPTBAN,OPTDIF,TETADI,YAWCC,WCC,AGGLOD,
      &              VOLUME,YASCE,NSCE,FSCE,SOURCES,TETASUPG,
      &              VELOCITY,YARAIN,PLUIE%R,TRAIN,SIGMAG,IPBOT,
-     &              SETDEP)
-!
+     &              SETDEP,OPTSOU)
+! 
         IF(SCHCF.EQ.ADV_SUP.AND..NOT.VELOCITY) THEN
 !         MESH3D%Z RESTORED
           MESH3D%Z%R=>SAVEZ

@@ -149,7 +149,7 @@
         CALL RHS_PRESSURE(SEM3D,UP,VP,WP,IELM3,DM1,GRAZCO,SVIDE,
      &                    MESH3D,MSK,MASKEL,FLUEXT,NSCE,RAIN,PLUIE,
      &                    SOURCES,GRADZF,VOLU2D,DSSUDT,
-     &                    NPOIN2,NPOIN3,NPLAN)
+     &                    NPOIN2,NPOIN3,NPLAN,OPTSOU)
 !
       ELSE
 !

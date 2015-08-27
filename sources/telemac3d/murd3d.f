@@ -6,7 +6,7 @@
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,IKLE3,MESH3,
      & NELEM3,NPOIN3,DT,SCHCF,LV,MSK,MASKEL,INFOR,CALFLU,FLUX,FLUEXT,
      & S0F,NSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,MINFC,MAXFC,MASKPT,
-     & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3)
+     & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -150,7 +150,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,LV,NPOIN2
-      INTEGER, INTENT(IN)             :: IELM3,DIM1XB
+      INTEGER, INTENT(IN)             :: IELM3,DIM1XB,OPTSOU
 !                                                     6 OR 4
       INTEGER, INTENT(IN)             :: IKLE3(NELEM3,*),NSCE,OPTBAN
       INTEGER, INTENT(IN)             :: NSEG,NPLAN,DIMGLO

@@ -12,7 +12,7 @@
      & MDIFF,MATR2H,MASKBR,SVIDE,MSK,MASKEL,H,
      & NPLAN,OPTBAN,OPTDIF,TETADI,YAWCC,WCC,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,VELOCITY,RAIN,PLUIE,TRAIN,
-     & SIGMAG,IPBOT,SETDEP)
+     & SIGMAG,IPBOT,SETDEP,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -214,7 +214,7 @@
 !-----------------------------------------------------------------------
 !
       INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,OPTDIF,NSCE
-      INTEGER, INTENT(IN)             :: NPOIN2,SETDEP
+      INTEGER, INTENT(IN)             :: NPOIN2,SETDEP,OPTSOU
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FD,FC,FN,S0F,S1F,VISCF
       TYPE(BIEF_OBJ), INTENT(IN)      :: LIFBOL,LIFBOF,LIFBOS
       TYPE(BIEF_OBJ), INTENT(IN)      :: FBORL,FBORF,FBORS

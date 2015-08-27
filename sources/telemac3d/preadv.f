@@ -117,7 +117,7 @@
      &                                   SOURCES,SEM2D,UNSV3D,GRADZF,
      &                                   SEM3D,DSSUDT,OPTBAN,INFOGR,
      &                                   SLVPRO,AGGLOW,NGAUSS,OPTCHA,
-     &                                   U,UN,V,VN,WN,NSOUSI
+     &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU
 !
       IMPLICIT NONE
       INTEGER LNG,LU
