@@ -347,9 +347,13 @@
               ENDDO
             ELSE IF(OPTSOU.EQ.2) THEN
             ! THE SOURCES ARE CONSIDERED AS A DIRAC
+              IIS=1
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESS 2 (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=2
               DO IPOIN=1,NPOIN3
                 IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
-                  FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(1)%P%R(IPOIN)
+                  FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDDO
             ENDIF
@@ -676,10 +680,14 @@
             ENDDO
           ELSE IF(OPTSOU.EQ.2) THEN
           ! SOURCE CONSIDERED AS A DIRAC
+            IIS=1
+!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!           ARE STORED AT ADRESS 2 (SEE SOURCES_SINKS.F)
+            IF(NCSIZE.GT.1) IIS=2
             DO IPOIN=1,NPOIN3
               IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
                 FLUX=FLUX
-     &              -DT*FC(IPOIN)*SOURCES%ADR(1)%P%R(IPOIN)
+     &              -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
               ENDIF
             ENDDO
           ENDIF

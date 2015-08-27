@@ -356,10 +356,13 @@
             ENDDO
           ELSE IF(OPTSOU.EQ.2) THEN
           ! SOURCE CONSIDERED AS A DIRAC
+            IIS=1
+!           IN PARALLEL MODE SOURCES WITHOUT PARCOM
+            IF(NCSIZE.GT.1) IIS=2
             DO I=1,NPOIN3
 !             EXPLICIT SOURCE TERM
               SEM3D%R(I) = SEM3D%R(I)
-     &                   + MAX(SOURCES%ADR(1)%P%R(I),0.D0)*
+     &                   + MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*
      &              (FSCE(IS)-(1.D0-TETASUPG)*FN%R(I))
 !            IMPLICIT SOURCE TERM : SEE BELOW
             ENDDO
@@ -427,10 +430,13 @@
           ENDDO
         ELSE IF(OPTSOU.EQ.2) THEN
         ! SOURCE CONSIDERED AS A DIRAC
+          IIS=1
+!         IN PARALLEL MODE SOURCES WITHOUT PARCOM
+          IF(NCSIZE.GT.1) IIS=2
           DO I=1,NPOIN3
 !           IMPLICIT SOURCE TERM
             MTRA2%D%R(I)=MTRA2%D%R(I)+
-     &                   MAX(SOURCES%ADR(1)%P%R(I),0.D0)*TETASUPG
+     &                   MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*TETASUPG
           ENDDO
         ENDIF
       ENDIF

@@ -110,17 +110,14 @@
         CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
 !
        ELSE IF(OPTSOU.EQ.2) THEN
-!
-!       HERE T3_02 LIKE VOLU, BUT CALL PARCOM (AND ZPROP INSTEAD OF Z)
-        CALL VECTOR(T3_02,'=','MASBAS          ',IELM3,1.D0,SVIDE,
-     &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &              MESH3D,.FALSE.,MASKEL)
-        IF(NCSIZE.GT.1) CALL PARCOM(T3_02,2,MESH3D)
+        CALL OS ('X=0     ',X=SOURCES%ADR(1)%P)
+        CALL OS ('X=0     ',X=SOURCES%ADR(2)%P)
         DO IS=1,NSCE
 !         IN PARALLEL IF ISCE(IS)=0, THE POINT IS OUTSIDE THE SUBDOMAIN
           IF(ISCE(IS).GT.0) THEN
             I=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-            SOURCES%ADR(1)%P%R(I)=QSCE2(IS)*T3_02%R(I)
+            SOURCES%ADR(1)%P%R(I)=QSCE2(IS)*MESH3D%IFAC%I(I)
+            SOURCES%ADR(2)%P%R(I)=QSCE2(IS)
           ENDIF
         ENDDO
 !       SUMS ON THE VERTICAL TO GET THE 2D SOURCES
@@ -210,11 +207,13 @@
 !
       IF(NCSIZE.GT.1) THEN
         IF(NSCE.GT.0) THEN
-          DO IS=1,NSCE
-            CALL OS('X=Y     ',X=SOURCES%ADR(IS+NSCE)%P,
-     &                         Y=SOURCES%ADR(IS     )%P)
-            CALL PARCOM(SOURCES%ADR(IS)%P,2,MESH3D)
-          ENDDO
+          IF(OPTSOU.EQ.1) THEN
+            DO IS=1,NSCE
+              CALL OS('X=Y     ',X=SOURCES%ADR(IS+NSCE)%P,
+     &                           Y=SOURCES%ADR(IS     )%P)
+              CALL PARCOM(SOURCES%ADR(IS)%P,2,MESH3D)
+            ENDDO
+          ENDIF
         ENDIF
       ENDIF
 !

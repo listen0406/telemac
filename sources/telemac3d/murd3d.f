@@ -825,7 +825,8 @@
           DO IPOIN=1,NPOIN3
             IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
               TRA03(IPOIN)=TRA03(IPOIN)
-     &                    -DTJ*SOURCES%ADR(1)%P%R(IPOIN)
+     &                    -DTJ*SOURCES%ADR(2)%P%R(IPOIN)
+!                                            WITHOUT PARCOM
             ENDIF
           ENDDO
         ENDIF
@@ -895,9 +896,9 @@
           FLUX = FLUX + DTJALFA*FC(IPOIN)*FLUEXT(IPOIN)
         ENDDO
         IF(NSCE.GT.0) THEN
-          IF(OPTSOU.EQ.1) THEN
-          ! SOURCE NOT CONSIDERED AS A DIRAC
-            DO IS=1,NSCE
+          DO IS=1,NSCE
+            IF(OPTSOU.EQ.1) THEN
+            ! SOURCE NOT CONSIDERED AS A DIRAC
               IIS=IS
 !             HERE IN PARALLEL SOURCES WITHOUT PARCOM
 !             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
@@ -911,19 +912,23 @@
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDDO
-            ENDDO
-          ELSE IF(OPTSOU.EQ.2) THEN
-          ! SOURCE CONSIDERED AS A DIRAC
-            DO IPOIN=1,NPOIN3
-              IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
-                FLUX=FLUX
-     &              -DTJALFA*FSCE(IS)*SOURCES%ADR(1)%P%R(IPOIN)
-              ELSE
-                FLUX=FLUX
-     &              -DTJALFA*FC(IPOIN)*SOURCES%ADR(1)%P%R(IPOIN)
-              ENDIF
-            ENDDO
-          ENDIF
+            ELSE IF(OPTSOU.EQ.2) THEN
+            ! SOURCE CONSIDERED AS A DIRAC
+              IIS=1
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES 2 (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=2
+              DO IPOIN=1,NPOIN3
+                IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                  FLUX=FLUX
+     &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ELSE
+                  FLUX=FLUX
+     &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
         ENDIF
       ENDIF
 !

@@ -223,7 +223,7 @@
           ! SOURCE CONSIDERED AS A DIRAC
             DO I=1,NPOIN3
 !             NON ASSEMBLED SOURCES
-              SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(1)%P%R(I)
+              SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(2)%P%R(I)
             ENDDO
           ENDIF
         ENDIF

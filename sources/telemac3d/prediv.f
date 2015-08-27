@@ -146,7 +146,11 @@
             ENDDO
           ELSE IF(OPTSOU.EQ.2) THEN
           ! SOURCE CONSIDERED AS A DIRAC
-            CALL OS('X=X+Y   ',X=SEM3D,Y=SOURCES%ADR(1)%P)
+            IIS=1
+!           HERE SOURCES IN THE NON ASSEMBLED (PARCOM) FORM
+!           SEE SOURCES_SINKS
+            IF(NCSIZE.GT.1) IIS=2
+            CALL OS('X=X+Y   ',X=SEM3D,Y=SOURCES%ADR(IIS)%P)
           ENDIF
         ENDIF
 !
