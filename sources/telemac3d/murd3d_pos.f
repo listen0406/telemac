@@ -334,15 +334,25 @@
 !       ENTERING SOURCES
         IF(NSCE.GT.0) THEN
           DO IS=1,NSCE
-            IIS=IS
-!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
-!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
-            IF(NCSIZE.GT.1) IIS=IIS+NSCE
-            DO IPOIN=1,NPOIN3
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
-                FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
-              ENDIF
-            ENDDO
+            IF(OPTSOU.EQ.1) THEN
+            ! THE SOURCES ARE NOT CONSIDERED AS A DIRAC
+              IIS=IS
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=IIS+NSCE
+              DO IPOIN=1,NPOIN3
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
+                  FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ELSE IF(OPTSOU.EQ.2) THEN
+            ! THE SOURCES ARE CONSIDERED AS A DIRAC
+              DO IPOIN=1,NPOIN3
+                IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                  FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(1)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -356,14 +366,27 @@
 !     IT WILL ALWAYS GIVE POSITIVE VOLUMES
       IF(NSCE.GT.0) THEN
         DO IS=1,NSCE
-          DO IPOIN=1,NPOIN3
-!           HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-            IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
-              VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(IS)%P%R(IPOIN)
-              FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
-     &                       *SOURCES%ADR(IS)%P%R(IPOIN)/VOLU2(IPOIN)
-            ENDIF
-          ENDDO
+          IF(OPTSOU.EQ.1) THEN
+          ! THE SOURCES ARE NOT CONSIDERED AS A DIRAC
+            DO IPOIN=1,NPOIN3
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(IS)%P%R(IPOIN)
+                FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
+     &                         *SOURCES%ADR(IS)%P%R(IPOIN)/VOLU2(IPOIN)
+              ENDIF
+            ENDDO
+          ELSEIF(OPTSOU.EQ.2) THEN
+          ! THE SOURCES ARE CONSIDERED AS A DIRAC
+            DO IPOIN=1,NPOIN3
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(1)%P%R(IPOIN)
+                FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
+     &                         *SOURCES%ADR(1)%P%R(IPOIN)/VOLU2(IPOIN)
+              ENDIF
+            ENDDO
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -637,18 +660,29 @@
         ENDIF
 !       EXITING SOURCES
         IF(NSCE.GT.0) THEN
-          DO IS=1,NSCE
-            IIS=IS
-!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
-!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
-            IF(NCSIZE.GT.1) IIS=IIS+NSCE
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              IIS=IS
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=IIS+NSCE
+              DO IPOIN=1,NPOIN3
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+                  FLUX=FLUX
+     &                -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
             DO IPOIN=1,NPOIN3
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+              IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
                 FLUX=FLUX
-     &              -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+     &              -DT*FC(IPOIN)*SOURCES%ADR(1)%P%R(IPOIN)
               ENDIF
             ENDDO
-          ENDDO
+          ENDIF
         ENDIF
       ENDIF
 !
@@ -671,15 +705,27 @@
       IF(TESTING) THEN
 !       EXITING SOURCES (WITH FC UNCHANGED)
         IF(NSCE.GT.0) THEN
-          DO IS=1,NSCE
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              DO IPOIN=1,NPOIN3
+!               HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+                  VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                        DT*SOURCES%ADR(IS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
             DO IPOIN=1,NPOIN3
 !             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+              IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
                 VOLU2(IPOIN)=VOLU2(IPOIN)+
-     &                      DT*SOURCES%ADR(IS)%P%R(IPOIN)
+     &                      DT*SOURCES%ADR(1)%P%R(IPOIN)
               ENDIF
             ENDDO
-          ENDDO
+          ENDIF
         ENDIF
 !       EXITING FLUXES
         IF(NCSIZE.GT.1) THEN

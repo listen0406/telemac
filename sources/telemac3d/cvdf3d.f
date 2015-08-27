@@ -653,17 +653,30 @@
 !
         IF(NSCE.GT.0.AND.(SCHCF.EQ.ADV_CAR.OR.SCHCF.EQ.ADV_SUP)) THEN
           DO IS=1,NSCE
-            IIS=IS
-!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
-            IF(NCSIZE.GT.1) IIS=IIS+NSCE
-            DO IP=1,NPOIN3
-              IF(SOURCES%ADR(IS)%P%R(IP).GT.0.D0) THEN
-                FLUXF=FLUXF-FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)*DT
-              ELSE
-!                           FN FOR CHARACTERISTICS ?
-                FLUXF=FLUXF-FD%R(IP)*SOURCES%ADR(IIS)%P%R(IP)*DT
-              ENDIF
-            ENDDO
+            IF(OPTSOU.EQ.1) THEN
+            ! SOURCE NOT CONSIDERED AS A DIRAC
+              IIS=IS
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+              IF(NCSIZE.GT.1) IIS=IIS+NSCE
+              DO IP=1,NPOIN3
+                IF(SOURCES%ADR(IS)%P%R(IP).GT.0.D0) THEN
+                  FLUXF=FLUXF-FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)*DT
+                ELSE
+!                             FN FOR CHARACTERISTICS ?
+                  FLUXF=FLUXF-FD%R(IP)*SOURCES%ADR(IIS)%P%R(IP)*DT
+                ENDIF
+              ENDDO
+            ELSE IF(OPTSOU.EQ.2) THEN
+            ! SOURCE CONSIDERED AS A DIRAC
+              DO IP=1,NPOIN3
+                IF(SOURCES%ADR(1)%P%R(IP).GT.0.D0) THEN
+                  FLUXF=FLUXF-FSCE(IS)*SOURCES%ADR(1)%P%R(IP)*DT
+                ELSE
+!                             FN FOR CHARACTERISTICS ?
+                  FLUXF=FLUXF-FD%R(IP)*SOURCES%ADR(1)%P%R(IP)*DT
+                ENDIF
+              ENDDO
+            ENDIF
           ENDDO
         ENDIF
 !
