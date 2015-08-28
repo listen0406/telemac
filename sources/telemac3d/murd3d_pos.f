@@ -113,6 +113,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : KSCE, ISCE
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -351,11 +352,12 @@
 !             HERE IN PARALLEL SOURCES WITHOUT PARCOM
 !             ARE STORED AT ADRESS 2 (SEE SOURCES_SINKS.F)
               IF(NCSIZE.GT.1) IIS=2
-              DO IPOIN=1,NPOIN3
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
-              ENDDO
+              ENDIF
             ENDIF
           ENDDO
         ENDIF
@@ -382,14 +384,15 @@
             ENDDO
           ELSEIF(OPTSOU.EQ.2) THEN
           ! THE SOURCES ARE CONSIDERED AS A DIRAC
-            DO IPOIN=1,NPOIN3
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
 !             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
               IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                 VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(1)%P%R(IPOIN)
                 FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
      &                         *SOURCES%ADR(1)%P%R(IPOIN)/VOLU2(IPOIN)
               ENDIF
-            ENDDO
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
@@ -680,14 +683,16 @@
             ENDDO
           ELSE IF(OPTSOU.EQ.2) THEN
           ! SOURCE CONSIDERED AS A DIRAC
-            IIS=1
-!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
-!           ARE STORED AT ADRESS 2 (SEE SOURCES_SINKS.F)
-            IF(NCSIZE.GT.1) IIS=2
-            DO IPOIN=1,NPOIN3
-              IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
-                FLUX=FLUX
-     &              -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+            DO IS=1,NSCE
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=2
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+                IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
+                  FLUX=FLUX
+     &                -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
               ENDIF
             ENDDO
           ENDIF
@@ -726,13 +731,14 @@
             ENDDO
           ELSE IF(OPTSOU.EQ.2) THEN
           ! SOURCE CONSIDERED AS A DIRAC
-            DO IPOIN=1,NPOIN3
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
 !             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
               IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
                 VOLU2(IPOIN)=VOLU2(IPOIN)+
      &                      DT*SOURCES%ADR(1)%P%R(IPOIN)
               ENDIF
-            ENDDO
+            ENDIF
           ENDIF
         ENDIF
 !       EXITING FLUXES

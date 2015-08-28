@@ -145,23 +145,23 @@
 !
         IF(NSCE.GT.0) THEN
 !         WITH SOURCES
-          DO IS=1,NSCE
-            IF(OPTSOU.EQ.1) THEN
-            ! SOURCE NOT CONSIDERED AS A DIRAC
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
               DO I=1,NPOIN2
                 IAD2=(IETAGE-1)*NPOIN2+I
                 SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
      &                              + SOURCES%ADR(IS)%P%R(IAD2)
               ENDDO
-            ELSE IF(OPTSOU.EQ.2) THEN
-            ! SOURCE CONSIDERED AS A DIRAC
-              DO I=1,NPOIN2
-                IAD2=(IETAGE-1)*NPOIN2+I
-                SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
-     &                              + SOURCES%ADR(1)%P%R(IAD2)
-              ENDDO
-            ENDIF
-          ENDDO
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
+            DO I=1,NPOIN2
+              IAD2=(IETAGE-1)*NPOIN2+I
+              SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
+     &                            + SOURCES%ADR(1)%P%R(IAD2)
+            ENDDO
+          ENDIF
         ENDIF
 !
 !       SOLVES THE SYSTEM (JUST A DIVISION BY DIAGONAL)

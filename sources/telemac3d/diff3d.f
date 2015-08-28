@@ -205,7 +205,8 @@
 !
 !     PROVISOIRE
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY:UCONV,VCONV,WSCONV,DM1,ZCONV
+      USE DECLARATIONS_TELEMAC3D, ONLY : UCONV,VCONV,WSCONV,DM1,ZCONV,
+     &                                   ISCE,KSCE
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -359,13 +360,14 @@
             IIS=1
 !           IN PARALLEL MODE SOURCES WITHOUT PARCOM
             IF(NCSIZE.GT.1) IIS=2
-            DO I=1,NPOIN3
+            IF(ISCE(IS).GT.0) THEN
+              I=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
 !             EXPLICIT SOURCE TERM
               SEM3D%R(I) = SEM3D%R(I)
      &                   + MAX(SOURCES%ADR(IIS)%P%R(I),0.D0)*
      &              (FSCE(IS)-(1.D0-TETASUPG)*FN%R(I))
 !            IMPLICIT SOURCE TERM : SEE BELOW
-            ENDDO
+            ENDIF
           ENDIF
         ENDDO
       ENDIF

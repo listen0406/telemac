@@ -125,7 +125,7 @@
         CALL OS('X=0     ',X=T2_01)
         DO IP=1,NPLAN
           DO I=1,NPOIN2
-            T2_01%R(I)=T2_01%R(I)+SOURCES%ADR(1)%P%R(I+NPOIN2*(IP-1))
+            T2_01%R(I)=T2_01%R(I)+SOURCES%ADR(2)%P%R(I+NPOIN2*(IP-1))
           ENDDO
         ENDDO
 !       SMH IS ASSEMBLED IN //

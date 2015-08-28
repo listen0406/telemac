@@ -142,6 +142,7 @@
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : KSCE, ISCE
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -785,10 +786,13 @@
           ENDDO
         ELSE IF(OPTSOU.EQ.2) THEN
         ! SOURCE CONSIDERED AS A DIRAC
-          DO IPOIN=1,NPOIN3
-            IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
-              TRA03(IPOIN)=TRA03(IPOIN)
-     &                    -DTJ*SOURCES%ADR(1)%P%R(IPOIN)
+          DO IS=1,NSCE
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+              IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                TRA03(IPOIN)=TRA03(IPOIN)
+     &                      -DTJ*SOURCES%ADR(1)%P%R(IPOIN)
+              ENDIF
             ENDIF
           ENDDO
         ENDIF
@@ -822,13 +826,14 @@
           ENDDO
         ELSE IF(OPTSOU.EQ.2) THEN
         ! SOURCE CONSIDERED AS A DIRAC
-          DO IPOIN=1,NPOIN3
+          IF(ISCE(IS).GT.0) THEN
+            IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
             IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
               TRA03(IPOIN)=TRA03(IPOIN)
      &                    -DTJ*SOURCES%ADR(2)%P%R(IPOIN)
 !                                            WITHOUT PARCOM
             ENDIF
-          ENDDO
+          ENDIF
         ENDIF
       ENDIF
 !
@@ -918,7 +923,8 @@
 !             HERE IN PARALLEL SOURCES WITHOUT PARCOM
 !             ARE STORED AT ADRESSES 2 (SEE SOURCES_SINKS.F)
               IF(NCSIZE.GT.1) IIS=2
-              DO IPOIN=1,NPOIN3
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
@@ -926,7 +932,7 @@
                   FLUX=FLUX
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
-              ENDDO
+              ENDIF
             ENDIF
           ENDDO
         ENDIF
@@ -949,22 +955,24 @@
               ENDDO
             ELSE IF(OPTSOU.EQ.2) THEN
             ! THE SOURCE IS CONSIDERED AS A DIRAC
-              DO IPOIN=1,NPOIN3
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FC(IPOIN))
      &            *MAX(SOURCES%ADR(1)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
                 ENDIF
-              ENDDO
+              ENDIF
             ENDIF
           ELSE
             IF(OPTSOU.EQ.1) THEN
             ! THE SOURCE IS NOT CONSIDERED AS A DIRAC
-              DO IPOIN=1,NPOIN3
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FC(IPOIN))
      &            *MAX(SOURCES%ADR(IS)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
                 ENDIF
-              ENDDO
+              ENDIF
             ELSE IF(OPTSOU.EQ.2) THEN
             ! THE SOURCE IS CONSIDERED AS A DIRAC
               DO IPOIN=1,NPOIN3
