@@ -22,6 +22,12 @@
 !+        V6P2
 !+
 !
+!history  A. LEROY (EDF LAB, LNHE)
+!+        28/08/2015
+!+        V7P1
+!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
+!+   not (OPTSOU=1).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COR_EXT        |<->| WORK ARRAY, CORRECTION OF FLUEXT
 !| COR_INT        |<->| WORK ARRAY, CORRECTION OF FLUINT
@@ -100,7 +106,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IETAGE, I,IAD1,IAD2,IAD3,IS,IPLAN,IPOIN2
+      INTEGER IETAGE, I,IAD1,IAD2,IAD3,IS,IPLAN,IPOIN2,IIS
       DOUBLE PRECISION :: SURDT
       CHARACTER(LEN=16) FORMUL
       LOGICAL TESTING
@@ -214,16 +220,24 @@
           IF(OPTSOU.EQ.1) THEN
           ! SOURCE NOT CONSIDERED AS A DIRAC
             DO IS=1,NSCE
+              IIS=IS
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=IIS+NSCE
               DO I=1,NPOIN3
 !               NON ASSEMBLED SOURCES
-                SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(IS+NSCE)%P%R(I)
+                SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(IIS)%P%R(I)
               ENDDO
             ENDDO
           ELSE IF(OPTSOU.EQ.2) THEN
+            IIS=1
+!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+            IF(NCSIZE.GT.1) IIS=2
           ! SOURCE CONSIDERED AS A DIRAC
             DO I=1,NPOIN3
 !             NON ASSEMBLED SOURCES
-              SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(2)%P%R(I)
+              SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(IIS)%P%R(I)
             ENDDO
           ENDIF
         ENDIF

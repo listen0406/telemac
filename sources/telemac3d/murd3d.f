@@ -85,6 +85,12 @@
 !+   Guilty point in case of maximum iterations is now printed with its
 !+   global number in parallel.
 !
+!history  A. LEROY (EDF LAB, LNHE)
+!+        28/08/2015
+!+        V7P1
+!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
+!+   not (OPTSOU=1).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
 !| DB             |<->| NOT SYMMETRIC MURD MATRIX OPTION N
@@ -816,24 +822,34 @@
         IF(OPTSOU.EQ.1) THEN
         ! SOURCE NOT CONSIDERED AS A DIRAC
           DO IS=1,NSCE
+            IIS=IS
+!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+            IF(NCSIZE.GT.1) IIS=IIS+NSCE
             DO IPOIN=1,NPOIN3
               IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                 TRA03(IPOIN)=TRA03(IPOIN)
-     &                      -DTJ*SOURCES%ADR(IS+NSCE)%P%R(IPOIN)
+     &                      -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                            WITHOUT PARCOM
               ENDIF
             ENDDO
           ENDDO
         ELSE IF(OPTSOU.EQ.2) THEN
         ! SOURCE CONSIDERED AS A DIRAC
-          IF(ISCE(IS).GT.0) THEN
-            IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-            IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
-              TRA03(IPOIN)=TRA03(IPOIN)
-     &                    -DTJ*SOURCES%ADR(2)%P%R(IPOIN)
-!                                            WITHOUT PARCOM
+          DO IS=1,NSCE
+            IIS=1
+!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+            IF(NCSIZE.GT.1) IIS=2
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+              IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                TRA03(IPOIN)=TRA03(IPOIN)
+     &                      -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                              WITHOUT PARCOM
+              ENDIF
             ENDIF
-          ENDIF
+          ENDDO
         ENDIF
       ENDIF
 !
