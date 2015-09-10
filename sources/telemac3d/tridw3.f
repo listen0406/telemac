@@ -82,6 +82,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY:BEDBOU,BEDFLU
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -240,6 +241,13 @@
               SUMFLU%R(I)=SUMFLU%R(I)-SOURCES%ADR(IIS)%P%R(I)
             ENDDO
           ENDIF
+        ENDIF
+!       WITH BED FLUXES
+        IF(BEDBOU) THEN
+          DO I=1,NPOIN2
+!           NON ASSEMBLED BED FLUXES
+            SUMFLU%R(I)=SUMFLU%R(I)-BEDFLU%R(I)
+          ENDDO
         ENDIF
         IF(RAIN) THEN
           DO IPOIN2=1,NPOIN2

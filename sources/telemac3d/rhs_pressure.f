@@ -19,6 +19,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC3D, ONLY:BEDBOU,BEDFLU
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -83,6 +84,16 @@
           IF(NCSIZE.GT.1) IIS=2
           CALL OS('X=X+Y   ',X=DIVU,Y=SOURCES%ADR(IIS)%P)
         ENDIF
+      ENDIF
+!
+!     + BEDFLUXES
+!
+      IF(BEDBOU) THEN
+!       HERE BED_SOURCES IN THE NON ASSEMBLED (PARCOM) FORM
+!       SEE BED_FLUXES
+          DO IPOIN2=1,NPOIN2
+            DIVU%R(IPOIN2)=DIVU%R(IPOIN2)+BEDFLU%R(IPOIN2)
+          ENDDO
       ENDIF
 !
 !     + RAIN
