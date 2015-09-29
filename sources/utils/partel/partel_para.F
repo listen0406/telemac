@@ -78,7 +78,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
-      USE BIEF, ONLY : BIEF_NCSIZE => NCSIZE, NBMAXNSHARE
+      USE BIEF, ONLY : BIEF_NCSIZE => NCSIZE, NBMAXNSHARE, IPID
       IMPLICIT NONE
 !
       ! MAX PARTITION NUMBER [00000..99999]
@@ -194,7 +194,7 @@
       INTEGER, ALLOCATABLE :: PART_P_TMP1(:),PART_P_TMP2(:)
       LOGICAL HALO
       INTEGER NOEUD,NBRE_NOEUD_INTERNE
-      INTEGER NBRE_EF_I,IER,ID,NBRE_NPTIR
+      INTEGER NBRE_EF_I,IER,NBRE_NPTIR
       LOGICAL INTERFACE
 !
 !   FOR SCOTCH
@@ -205,7 +205,7 @@
       CHARACTER(LEN=250) :: PATH
       INTEGER :: NCAR, NCSIZE
       NDP_2D=3
-      CALL P_INIT(PATH, NCAR, ID, NCSIZE)
+      CALL P_INIT(PATH, NCAR, IPID, NCSIZE)
 !
 !----------------------------------------------------------------------
 !
@@ -218,7 +218,7 @@
 !----------------------------------------------------------------------
 !   INTRODUCE YOURSELF
 !
-      IF (ID .EQ. 0) THEN
+      IF (IPID .EQ. 0) THEN
 !
         WRITE(LU,*) ' '
         WRITE(LU,*) '+----------------------------------------------+'
@@ -293,7 +293,7 @@
         STOP
       ENDIF
 !
-      IF (ID .EQ. 0)  THEN
+      IF (IPID .EQ. 0)  THEN
         STARTTIME=P_TIME()
       END IF
       OPEN(NINP,FILE=NAMEINP,STATUS='OLD',FORM='UNFORMATTED')
@@ -423,7 +423,7 @@
 !      END DO
       CLOSE (NINP)
       CALL P_SYNC()
-      IF (ID .EQ. 0) THEN
+      IF (IPID .EQ. 0) THEN
         STARTCTIME=P_TIME()
         WRITE(LU,*) 'TEMPS LECTURE :',STARTCTIME-STARTTIME
       END IF
@@ -649,18 +649,18 @@
 !       1 : METIS IF PARMETIS NOT INSTALLED PARMETIS OTHERWISE
 !       2 : PT SCOTCH
 !        
-        WRITE(LU,*) ' THE MESH PARTITIONING STEP METIS STARTS'
+        WRITE(LU,*) ' THE MESH PARTITIONING STEP  STARTS'
         IF (TIMECOUNT) THEN 
           CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
           TDEBP = TEMPS
         ENDIF
-        CALL PARTITIONER_PARA(PMETHOD, NELEM2, NPOIN, NDP, NPARTS,
+        CALL PARTITIONER_PARA(PMETHOD, NELEM2, NPOIN2, NDP, NPARTS,
      &                           IKLES, EPART, NPART)
         WRITE(LU,*) ' THE MESH PARTITIONING STEP HAS FINISHED'
         IF (TIMECOUNT) THEN
           CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
           TFINP = TEMPS
-          WRITE(LU,*) ' RUNTIME OF METIS ',
+          WRITE(LU,*) ' RUNTIME OF PARTITIONER ',
      &              (1.0*(TFINP-TDEBP))/(1.0*PARSEC),' SECONDS'
         ENDIF
       ENDIF
@@ -722,8 +722,8 @@
         END DO
       END DO
 !
-!     THE PROCESS MPI ID  WORK ON THE SUBMESH ID+1
-      I=ID+1
+!     THE PROCESS MPI IPID  WORK ON THE SUBMESH IPID+1
+      I=IPID+1
 !
 !   LOOP OVER THE FINITE ELEMENTD OF THE MESH TO COMPUTE
 !   THE NUMBER OF THE FINITE ELEMENT AND POINTS BELONGING
@@ -745,8 +745,8 @@
       END DO
 !
 !======================================================================
-!     STEP 4 : ALLOCATION OF LOCAL ARRAYS NEEDED BY MPI PROCESSUS ID
-!              WORKING ON SUBMESH ID+1
+!     STEP 4 : ALLOCATION OF LOCAL ARRAYS NEEDED BY MPI PROCESSUS IPID
+!              WORKING ON SUBMESH IPID+1
 !======================================================================
 !
 !   ELEGL(E) => GLOBAL LABEL OF THE FINITE ELEMENT E
@@ -880,7 +880,7 @@
       END DO
       WRITE(22,*) 'NPTIR_P',NPTIR_P
       NB_INTER_GLOB=0
-      ! IF (ID. EQ. 0) WRITE(89,*) SORT
+      ! IF (IPID. EQ. 0) WRITE(89,*) SORT
       ! CUT=0
       CALL P_IMAX_ARRAY(SORT,CUT,NPOIN2,IER)
 !
@@ -1004,7 +1004,7 @@
 
 !     DO I=1,NPARTS
       CALL P_SYNC()
-      IF (ID .EQ. 0) THEN
+      IF (IPID .EQ. 0) THEN
         STARTIOTIME=P_TIME()
         WRITE(LU,*) 'TEMPS CALCUL :',STARTIOTIME-STARTCTIME
       END IF
@@ -1017,7 +1017,7 @@
 !
 !----------------------------------------------------------------------
 !
-      NAMECLM(I_LENCLI+1:I_LENCLI+11) = EXTENS(NPARTS-1,ID)
+      NAMECLM(I_LENCLI+1:I_LENCLI+11) = EXTENS(NPARTS-1,IPID)
 !
       OPEN(NCLM,FILE=NAMECLM,
      &        STATUS='UNKNOWN',FORM='FORMATTED')
@@ -1168,7 +1168,7 @@
 !***************************************************************
 !     WRITING GEOMETRY FILES FOR ALL PARTS/PROCESSORS
 !
-      NAMEOUT(I_LENINP+1:I_LENINP+11) = EXTENS(NPARTS-1,ID)
+      NAMEOUT(I_LENINP+1:I_LENINP+11) = EXTENS(NPARTS-1,IPID)
 !
       OPEN(NOUT,FILE=NAMEOUT,FORM='UNFORMATTED'
      &     ,STATUS='UNKNOWN')
@@ -1333,7 +1333,7 @@
 !----------------------------------------------------------------------
 !
       CALL P_SYNC()
-      IF (ID .EQ. 0) THEN
+      IF (IPID .EQ. 0) THEN
         ENDTIME=P_TIME()
         WRITE(LU,*) 'TEMPS ECRITURE :',ENDTIME-STARTIOTIME
         WRITE(LU,*) 'TEMPS TOTAL :',ENDTIME-STARTTIME

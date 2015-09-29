@@ -257,6 +257,21 @@
         DOUBLE PRECISION, INTENT(IN) :: BUFFER(*)
       END SUBROUTINE
 !
+      SUBROUTINE P_ALLGATHERV_I
+     &(SEND_BUFFER, SEND_COUNT, SEND_TYPE, RECV_BUFFER, 
+     & RECV_COUNT, DISPLS, RECV_TYPE, COMM, IERR)
+        IMPLICIT NONE
+        INTEGER, INTENT(IN)    :: SEND_BUFFER(*)
+        INTEGER, INTENT(IN)    :: SEND_COUNT 
+        INTEGER, INTENT(IN)    :: SEND_TYPE
+        INTEGER, INTENT(INOUT)   :: RECV_BUFFER(*)
+        INTEGER, INTENT(IN)    :: RECV_COUNT(*)
+        INTEGER, INTENT(IN)    :: DISPLS(*)
+        INTEGER, INTENT(IN)    :: RECV_TYPE
+        INTEGER, INTENT(IN)    :: COMM
+        INTEGER, INTENT(OUT)   :: IERR      
+      END SUBROUTINE
+!
 !------------------------------------------------------------------------
 !
       END INTERFACE

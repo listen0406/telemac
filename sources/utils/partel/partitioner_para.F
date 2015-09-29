@@ -26,9 +26,12 @@
 !| MYPART         |-->| PARTITION NUMBER OF A POINT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-#if defined (HAVE_SCOTCH)
+#if defined (HAVE_PTSCOTCH)
       USE ISO_C_BINDING
 #endif
+      USE BIEF
+      USE DECLARATIONS_PARALLEL
+      USE INTERFACE_PARALLEL
       IMPLICIT NONE
 !
 !     PTSCOTCH'S HEADER (FORTRAN)
@@ -63,11 +66,16 @@
 #if defined (HAVE_PTSCOTCH) || defined (HAVE_PARMETIS)
       INTEGER, ALLOCATABLE :: EPART_LOC(:)
       INTEGER :: NUMFLAG
-      INTEGER :: T_P,N_P
       INTEGER :: NCON
-      INTEGER :: NELEM_GLOBAL, NELEM_LOC
+      INTEGER :: NELEM_LOC
       INTEGER :: OPTIONS(0:2)
+      REAL*4, ALLOCATABLE :: TPWGTS(:), UBVEC(:)
+      INTEGER :: WGTFLAG
+      INTEGER, ALLOCATABLE :: VWGT(:)
+      INTEGER, ALLOCATABLE :: RECVCOUNT(:)
       INTEGER, ALLOCATABLE :: RECVBUF(:)
+      INTEGER,ALLOCATABLE :: ELMDIST(:)
+      INTEGER,ALLOCATABLE :: DISPLS(:)
 #endif
 
 #if defined (HAVE_PTSCOTCH)
@@ -76,9 +84,8 @@
       REAL*8, DIMENSION(SCOTCH_STRATDIM) :: PTSCOTCHSTRAT
       TYPE(C_PTR), POINTER :: PTXADJ(:), PTADJNCY(:)
       INTEGER, POINTER :: XADJ2(:), ADJNCY2(:)
-      REAL*4, ALLOCATABLE :: TPWGTS(:), UBVEC(:)
-      INTEGER :: WGTFLAG
-      DOUBLE PRECISION, ALLOCATABLE :: VWGT(:)
+      INTEGER :: NEDGE
+      INTEGER :: COMM
 !
 #endif
         IF(PMETHOD.EQ.1) THEN
@@ -107,7 +114,7 @@
           ENDDO
           ELMDIST(NPARTS+1) = NELEM + 1
 !          
-          NELEM_LOC = ELMDIST(ID+2) - ELMDIST(ID+1)
+          NELEM_LOC = ELMDIST(IPID+2) - ELMDIST(IPID+1)
 !         
           ALLOCATE (EPTR(NELEM_LOC+1),STAT=ERR)
           CALL CHECK_ALLOCATE(ERR, 'EPTR')
@@ -123,7 +130,7 @@
           ENDDO
 !       
           K=1
-          DO I=ELMDIST(ID+1),ELMDIST(ID+2)-1
+          DO I=ELMDIST(IPID+1),ELMDIST(IPID+2)-1
             DO J=1,NDP
               EIND(K) = IKLES((I-1)*NDP+J)
               K = K + 1
@@ -137,10 +144,13 @@
           CALL CHECK_ALLOCATE(ERR, 'TPWGTS')
           ALLOCATE (UBVEC(NCON),STAT=ERR)
           CALL CHECK_ALLOCATE(ERR, 'UBVEC')
+          ALLOCATE(VWGT(NELEM_LOC),stat=err)
+          CALL CHECK_ALLOCATE(ERR, 'VWGT')
 !         
-          TPWGTS(:) = 1.0/FLOAT(NPARTS)
+          TPWGTS(:) = 1.D0/FLOAT(NPARTS)
           OPTIONS(:)=0
-          UBVEC(:) = 1.05
+          UBVEC(:) = 1.D05
+          VWGT(:) = 1
           WGTFLAG = 0
           NUMFLAG = 1
 !         
@@ -149,28 +159,38 @@
      &                              NCON, NCOMMONNODES, NPARTS, TPWGTS,
      &                              UBVEC, OPTIONS, EDGECUT, EPART_LOC, 
      &                              MPI_COMM_WORLD)
-          
-          ALLOCATE(RECVBUF(NPARTS),STAT=ERR)
-          IF (ERR.NE.0) CALL PARTEL_PARA_ALLOER(LU,'RECVBUF')
-          DO I=1,NPARTS
-            RECVBUF(I) = ELMDIST(I+1) - ELMDIST(I)
-          ENDDO
-          ELMDIST = ELMDIST - 1
-          CALL P_ALLGATHERV_I(EPART_LOC,NELEM_LOC,MPI_INTEGER,EPART,
-     &                      RECVBUF,ELMDIST,MPI_INTEGER,MPI_COMM_WORLD,
-     &                      ERR)
-!          
-          DEALLOCATE(ELMDIST)
-          DEALLOCATE(EPART_LOC)
-          DEALLOCATE(RECVBUF)
+          DEALLOCATE(TPWGTS)
+          DEALLOCATE(UBVEC)
+          DEALLOCATE(VWGT)
           DEALLOCATE(EIND)
           DEALLOCATE(EPTR)
+!          
+          ALLOCATE(RECVCOUNT(NPARTS),STAT=ERR)
+          CALL CHECK_ALLOCATE(ERR,'RECVCOUNT')
+          ALLOCATE(DISPLS(NPARTS),STAT=ERR)
+          CALL CHECK_ALLOCATE(ERR,'RECVCOUNT')
+          DO I=1,NPARTS
+            RECVCOUNT(I) = ELMDIST(I+1) - ELMDIST(I)
+          ENDDO
+          DISPLS(1) = 0
+          DO I=2,NPARTS
+            DISPLS(I) = DISPLS(I-1) + RECVCOUNT(I-1)
+          ENDDO
+!
+          CALL P_ALLGATHERV_I(EPART_LOC,NELEM_LOC,MPI_INTEGER,EPART,
+     &                      RECVCOUNT,DISPLS,MPI_INTEGER,
+     &                      MPI_COMM_WORLD,ERR)
+!          
+          DEALLOCATE(ELMDIST)
+          DEALLOCATE(DISPLS)
+          DEALLOCATE(EPART_LOC)
+          DEALLOCATE(RECVCOUNT)
 #endif
         ELSE IF(PMETHOD.EQ.2) THEN
 #if defined (HAVE_PTSCOTCH)             
           WRITE(LU,*) 'BEGIN PARTITIONING WITH PTSCOTCH'
 !          
-          ALLOCATE (ELMDIST(N_P+1),STAT=ERR)
+          ALLOCATE (ELMDIST(NPARTS+1),STAT=ERR)
           CALL CHECK_ALLOCATE(ERR, 'ELMDIST')
 !         
 !!        The number of common point needed between 2 elements to make an
@@ -188,12 +208,12 @@
 !!             IT IS ANALOGOUS TO THE VTXDIST ARRAY. ITS CONTENTS ARE IDENTICAL FOR EVERY PROCESSOR. 
 !              SAME PRINCIPAL AS FOR XADJ AND ADJCNY
           ELMDIST(1)=1
-          DO I=1,N_P-1
-             ELMDIST(I+1) = ELMDIST(I) + NELEM_GLOBAL/N_P
+          DO I=1,NPARTS-1
+             ELMDIST(I+1) = ELMDIST(I) + NELEM/NPARTS
           ENDDO
-          ELMDIST(N_P+1) = NELEM_GLOBAL + 1
+          ELMDIST(NPARTS+1) = NELEM + 1
 !          
-          NELEM_LOC = ELMDIST(T_P+1) - ELMDIST(T_P)
+          NELEM_LOC = ELMDIST(IPID+2) - ELMDIST(IPID+1)
 !         
           ALLOCATE (EPTR(NELEM_LOC+1),STAT=ERR)
           CALL CHECK_ALLOCATE(ERR, 'EPTR')
@@ -210,7 +230,7 @@
           ENDDO
 !         
           K=1
-          DO I=ELMDIST(T_P),ELMDIST(T_P+1)-1
+          DO I=ELMDIST(IPID+1),ELMDIST(IPID+2)-1
              DO J=1,NDP
                 EIND(K) = IKLES((I-1)*NDP+J)
                 K = K + 1
@@ -219,6 +239,7 @@
 !         
 !!!! REP! RESENT THE NUMBER OF PARAMETER FOR BALANCING THE PARTIRION
           NCON = 1
+          NUMFLAG = 1
 !         
           ALLOCATE(PTXADJ(1))
           ALLOCATE(PTADJNCY(1))
@@ -227,25 +248,28 @@
      &                             PTXADJ,PTADJNCY,
      &                             MPI_COMM_WORLD)
 !         
-          DEALLOCATE(EPTR,EIND)
+!          DEALLOCATE(EPTR,EIND)
           ALLOCATE(RECVBUF(1))
           RECVBUF(1) = NELEM_LOC+1
           CALL C_F_POINTER(PTXADJ(1),XADJ2,RECVBUF)
 !          
-          RECVBUF(1) = XADJ2(NELEM_LOC+1)-1
+          NEDGE = XADJ2(NELEM_LOC+1)-1
+          RECVBUF(1) = NEDGE
+          write(lu,*) nedge
           CALL C_F_POINTER(PTADJNCY(1),ADJNCY2,RECVBUF)
           DEALLOCATE(RECVBUF)
 !         
-          ! BEGINNING PT-SCOTCH PARTIONNING
+!         BEGINNING PT-SCOTCH PARTIONNING
 !          
           CALL SCOTCHFSTRATINIT(PTSCOTCHSTRAT,ERR)
-          IF (ERR.EQ.0) THEN
-            WRITE(LU,*) 'PTSCOTCH ERROR: CANNOT INITIALIZE STRAT'
+          IF (ERR.NE.0) THEN
+            WRITE(LU,*) 'PTSCOTCH ERROR: CANNOT INITIALIZE STRAT',ERR
             CALL PLANTE(1)
           ENDIF   
 !         
-          CALL SCOTCHFDGRAPHINIT(PTSCOTCHGRAPH,MPI_COMM_WORLD,ERR)
-          IF (ERR.EQ.0) THEN
+          COMM = MPI_COMM_WORLD
+          CALL SCOTCHFDGRAPHINIT(PTSCOTCHGRAPH,COMM,ERR)
+          IF (ERR.NE.0) THEN
             WRITE(LU,*) 'PTSCOTCH ERROR: CANNOT INITIALIZE GRAPH'
             CALL PLANTE(1)
           ENDIF
@@ -255,7 +279,7 @@
      &                              NELEM_LOC,  ! VERTLOCNBR
      &                              NELEM_LOC,  ! VERTLOCMAX=VERLOCNBR (NO HOLES IN GLOBAL
                                        ! NUMBERING)
-     &                              XADJ2,  ! VERTLOCTAB
+     &                              XADJ2(1:NELEM_LOC),  ! VERTLOCTAB
      &                              XADJ2(2:NELEM_LOC+1),  ! VENDLOCTAB = NULL
      &                              XADJ2,  ! VELOLOCTAB = NULL
      &                              XADJ2,  ! VLBLLOCTAB = NULL
@@ -265,13 +289,13 @@
      &                              ADJNCY2,  ! EDGEGSTTAB = NULL
      &                              ADJNCY2,  ! EDLOLOCTAB = NULL
      &                              ERR)
-          IF (ERR.EQ.0) THEN
+          IF (ERR.NE.0) THEN
             WRITE(LU,*) 'PTSCOTCH ERROR: CANNOT BUILD GRAPH'
             CALL PLANTE(1)
           ENDIF
 !         
           CALL SCOTCHFDGRAPHCHECK(PTSCOTCHGRAPH,ERR)
-          IF (ERR.EQ.0) THEN
+          IF (ERR.NE.0) THEN
             WRITE(LU,*) 'PTSCOTCH ERROR: GRAPH NOT CONSISTANT'
             CALL PLANTE(1)
           ENDIF
@@ -282,11 +306,11 @@
      &                            EPART_LOC, 
      &                            ERR )
 !         
-          IF (ERR.EQ.0) THEN
+          IF (ERR.NE.0) THEN
             WRITE(LU,*) 'PTSCOTCH ERROR: CANNOT PARTITION GRAPH'
             CALL PLANTE(1)
           END IF
-!!!! CHA! NGING EPART NUMBERING TO 1-NPART
+!!!! CHANGING EPART NUMBERING TO 1-NPART
           DO I=1,NELEM_LOC
              EPART_LOC(I) = EPART_LOC(I) + 1
           ENDDO
@@ -294,13 +318,29 @@
           CALL SCOTCHFGRAPHEXIT(PTSCOTCHGRAPH)
 !         
           CALL SCOTCHFSTRATEXIT(PTSCOTCHSTRAT)
+!
+!         Computing epart
+          ALLOCATE(RECVCOUNT(NPARTS),STAT=ERR)
+          CALL CHECK_ALLOCATE(ERR,'RECVCOUNT')
+          ALLOCATE(DISPLS(NPARTS),STAT=ERR)
+          CALL CHECK_ALLOCATE(ERR,'RECVCOUNT')
+          DO I=1,NPARTS
+            RECVCOUNT(I) = ELMDIST(I+1) - ELMDIST(I)
+          ENDDO
+          DISPLS(1) = 0
+          DO I=2,NPARTS
+            DISPLS(I) = DISPLS(I-1) + RECVCOUNT(I-1)
+          ENDDO
+!
+          CALL P_ALLGATHERV_I(EPART_LOC,NELEM_LOC,MPI_INTEGER,EPART,
+     &                      RECVCOUNT,DISPLS,MPI_INTEGER,
+     &                      MPI_COMM_WORLD,ERR)
 !          DEALLOCATE(XADJ2)
 !          DEALLOCATE(ADJNCY2)
           DEALLOCATE(PTXADJ)
           DEALLOCATE(PTADJNCY)
           DEALLOCATE(ELMDIST)
           DEALLOCATE(EPART_LOC)
-          DEALLOCATE(RECVBUF)
 #else
           WRITE(LU,*) "TRYING TO PARTITIONNE WITH PTSCOTCH WHEN",
      &                "PTSCOTCH IS NOT INSTALLED" 
