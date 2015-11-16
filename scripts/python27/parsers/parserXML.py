@@ -187,6 +187,29 @@ def findTargets(dido,src):
                if k[5] =='SCAL': k[5] = k[1]
                # \!/
                layer = [j,k[3],k[5]]
+   if layer == [] and 'links' in dido:
+      for mod in dido['links']:
+         if layer == [] and 'iFS' in dido['links'][mod]:
+            for i,j,k in dido['links'][mod]['iFS']:
+               k = k.split(';')
+               if src in k[1]:               # filename, fileForm, fileType
+                  # /!\ Temporary fix because TOMAWAC's IOs names are not yet standard TELEMAC
+                  if k[5] =='SCAL': k[5] = k[1]
+                  # \!/
+                  layer = [j,k[3],k[5]]
+         if layer == []  and 'oFS' in dido['links'][mod]:
+            if dido['links'][mod]['code'] == 'postel3d':
+               for file in dido['links'][mod]['oFS']:
+                  if src == path.basename(file) : layer = [[file],'','SELAFIN']
+            else :
+               for i,j,k in dido['links'][mod]['oFS']:
+                  k = k.split(';')
+                  if src in k[1]:               # filename, fileForm, fileType
+                     # /!\ Temporary fix because TOMAWAC's IOs names are not yet standard TELEMAC
+                     if k[5] =='SCAL': k[5] = k[1]
+                     # \!/
+                     layer = [j,k[3],k[5]]
+
    if layer == [] and 'type' in dido:
       if dido['type'] == src: layer = [[dido['target']],'',src]
 
