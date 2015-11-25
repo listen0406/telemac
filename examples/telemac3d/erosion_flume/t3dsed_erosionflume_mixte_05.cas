@@ -16,9 +16,6 @@ BOTTOM TOPOGRAPHY FILE          = semis3.xyz
 BOUNDARY CONDITIONS FILE        = canalmesh_fond_BC.cli
 3D RESULT FILE                  = r3d_erosionflume_mixte-05.slf
 2D RESULT FILE                  = r2d_erosionflume_mixte-05.slf
-VALIDATION = YES
-REFERENCE FILE                  = f3d_erosionflume_mixte-05.slf
-/DEBUGGER =1
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -29,7 +26,6 @@ VARIABLES FOR 2D GRAPHIC PRINTOUTS     = U,V,H,S,B,TA*,PVSCO,PVSNCO
 VARIABLES FOR 3D GRAPHIC PRINTOUTS     = Z,U,V,W,RHO,TA*
 GRAPHIC PRINTOUT PERIOD                = 10
 LISTING PRINTOUT PERIOD                = 10
-VALIDATION                             = NO
 MASS-BALANCE                           = YES
 INITIAL TIME SET TO ZERO               = YES 
 TIME STEP                              = 0.2
@@ -121,6 +117,7 @@ VELOCITY PROFILES                = 1;1
 /----------------------------------------------------------------
 NUMBER OF TRACERS                               = 2
 NAMES OF TRACERS                                =  'sand g/l'; 'mud g/l'
+MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF SEDIMENT = 200
 /
 SCHEME FOR ADVECTION OF TRACERS                 = 14
 COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS = 1.E-6
