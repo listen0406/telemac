@@ -124,7 +124,6 @@ def mapdiff(a1,a2):
               'msg':'The name of the two variable are different \n'+\
                     a1.names[ivar]+' for a1\n'+\
                     a1.names[ivar]+' for a2'}])
-         return None
 
    # Checking if we have the same time step
    if abs(a1.time[0] - a2.time[0]) > 1e-6:
@@ -133,7 +132,6 @@ def mapdiff(a1,a2):
            'msg':'The time of the two times are different \n'+\
                  a1.time[0]+' for a1\n'+\
                  a1.time[0]+' for a2'}])
-      return None
 
    # Making a1-a2 for each variable and each point
    for ivar in range(nvar):
