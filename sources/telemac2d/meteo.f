@@ -7,7 +7,7 @@
      & AWATER_QUALITY,PLUIE,AATMOSEXCH,AOPTWIND,AWIND_SPD,APATMOS_VALUE)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
@@ -55,6 +55,11 @@
 !+        V7P0
 !+  Adding optional arguments to remove USE DECLARATIONS_TELEMAC2D.
 !
+!history R.ATA (LNHE)
+!+        16/11/2015
+!+        V7P0
+!+  Adding USE WAQTEL...
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
@@ -81,7 +86,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      use declarations_telemac2d,only:mesh,ielm1
       USE DECLARATIONS_WAQTEL ,ONLY : PVAP,RAY3,TAIR,NEBU,NWIND
 !
       IMPLICIT NONE
@@ -182,6 +186,7 @@
               IF(LNG.EQ.1) WRITE(LU,*) 'DEBUT TARDIF DU FICHIER DE VENT'
               IF(LNG.EQ.2) WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
               CALL PLANTE(1)
+              STOP
             ENDIF
           ENDIF
         ENDIF

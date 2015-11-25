@@ -11,11 +11,14 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
+FORTRAN FILE : erosionflume.f
 GEOMETRY FILE                   = canalmesh_fond.slf
 BOTTOM TOPOGRAPHY FILE          = semis3.xyz
 BOUNDARY CONDITIONS FILE        = canalmesh_fond_BC.cli
 3D RESULT FILE                  = r3d_erosionflume_mixte-05.slf
 2D RESULT FILE                  = r2d_erosionflume_mixte-05.slf
+COMPUTATION CONTINUED = YES
+PREVIOUS COMPUTATION FILE = r3d_canaltest_0.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -88,7 +91,6 @@ IMPLICITATION FOR DEPTH                             : 1.
 IMPLICITATION FOR VELOCITIES                        : 1.
 IMPLICITATION FOR DIFFUSION                         : 1.
 /
-OPTION FOR THE HYDROSTATIC STEP                     : 2
 MASS-LUMPING FOR DEPTH                              : 1.
 MASS-LUMPING FOR VELOCITIES                         : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.
@@ -97,9 +99,6 @@ MASS-LUMPING FOR DIFFUSION                          : 1.
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
-/
-COMPUTATION CONTINUED = YES
-PREVIOUS COMPUTATION FILE = r3d_canaltest_0.slf
 /
 /INITIAL CONDITIONS               = 'CONSTANT ELEVATION'
 /INITIAL ELEVATION                = 10.13
@@ -115,8 +114,12 @@ VELOCITY PROFILES                = 1;1
 /----------------------------------------------------------------
 /	SEDIMENTS
 /----------------------------------------------------------------
-NUMBER OF TRACERS                               = 2
-NAMES OF TRACERS                                =  'sand g/l'; 'mud g/l'
+NUMBER OF TRACERS = 2
+NAMES OF TRACERS  =  'sand g/l'; 'mud g/l'
+SCHEME FOR DIFFUSION OF TRACERS = 1
+MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF SEDIMENT = 200
+SOLVER FOR DIFFUSION OF THE SEDIMENT : 7
+OPTION OF SOLVER FOR DIFFUSION OF THE SEDIMENT : 5
 MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF SEDIMENT = 200
 /
 SCHEME FOR ADVECTION OF TRACERS                 = 14
@@ -143,8 +146,8 @@ CRITICAL SHEAR STRESS FOR DEPOSITION            = 5.D-1
 CONSTANT SEDIMENT SETTLING VELOCITY             = 1.5D-3
 /
 / non cohésif
-MEAN DIAMETER OF THE SEDIMENT          = 4.D-4
-SETTLING VELOCITY OF SANDS              = 6.3D-3
+MEAN DIAMETER OF THE SEDIMENT = 4.D-4
+SETTLING VELOCITY OF SANDS    = 6.3D-3
 /        
 &FIN
 /
