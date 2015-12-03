@@ -35,14 +35,14 @@
       <v2 vars=":map" target="fom_shoal.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[])" />
+         fail="checkval(v3,[0.08, 0.03, 0.05, 0.00001, 0.009, 0.03, 0.03])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="2:WACRES" />
       <v5 vars=":map" target="fom_shoal.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[])" />
+         fail="checkval(v6,[0.08, 0.03, 0.05, 0.00001, 0.009, 0.03, 0.03])" />
    </cast>
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="1:WACRES" />
