@@ -79,7 +79,7 @@ from parsers.parserFortran import cleanQuotes
 from parsers.parserLQD import LQD
 from utils.files import moveFile
 from utils.progressbar import ProgressBar
-from samplers.meshes import subdivideMesh
+from samplers.meshes import subdivideMesh4,subdivideMesh3
 from converters import convertUTM as utm
 
 # _____                   __________________________________________
@@ -404,7 +404,8 @@ class subSELAFIN(SELAFIN): # TODO with 3D
 
    def __init__(self,f):
       SELAFIN.__init__(self,f)
-      self.IKLE2,self.MESHX,self.MESHY,self.IPOB2,self.INTERP = subdivideMesh(self.IKLE2,self.MESHX,self.MESHY)
+      #self.IKLE2,self.MESHX,self.MESHY,self.IPOB2,self.INTERP2,self.INTERP3 = subdivideMesh4(self.IKLE2,self.MESHX,self.MESHY)
+      self.IKLE2,self.MESHX,self.MESHY,self.IPOB2,self.INTERP2,self.INTERP3 = subdivideMesh3(self.IKLE2,self.MESHX,self.MESHY)
       
    def putContent(self,fileName):
       # ~~> Doubling the number of NPLAN
@@ -450,12 +451,12 @@ class subSELAFIN(SELAFIN): # TODO with 3D
          self.NPOIN3 = np3o           #\
          vars = self.getVALUES(t)     #|+ game of shadows
          self.NPOIN3 = np3n           #/
-         for iv in range(self.NVAR):  # TODO:(JPC), convert to numpy calculations
-            for iplan in range(nplo):
-               varx[iv][0+2*iplan*np2n:np2o+2*iplan*np2n] = vars[iv][0+iplan*np2o:np2o+iplan*np2o]
-               varx[iv][np2o+2*iplan*np2n:np2o+2*iplan*np2n+np2n-np2o] = np.sum(vars[iv][self.INTERP+iplan*np2o],axis=1)/2.
-            for iplan in range(nplo-1):
-               varx[iv][(2*iplan+1)*np2n:(2*iplan+2)*np2n] = ( varx[iv][2*iplan*np2n:(2*iplan+1)*np2n]+varx[iv][(2*iplan+2)*np2n:(2*iplan+3)*np2n] )/2.
+         #for iv in range(self.NVAR):  # TODO:(JPC), convert to numpy calculations
+         #   for iplan in range(nplo):
+         #      varx[iv][0+2*iplan*np2n:np2o+2*iplan*np2n] = vars[iv][0+iplan*np2o:np2o+iplan*np2o]
+         #      varx[iv][np2o+2*iplan*np2n:np2o+2*iplan*np2n+np2n-np2o] = np.sum(vars[iv][self.INTERP+iplan*np2o],axis=1)/2.
+         #   for iplan in range(nplo-1):
+         #      varx[iv][(2*iplan+1)*np2n:(2*iplan+2)*np2n] = ( varx[iv][2*iplan*np2n:(2*iplan+1)*np2n]+varx[iv][(2*iplan+2)*np2n:(2*iplan+3)*np2n] )/2.
          self.appendCoreVarsSLF(varx)
          pbar.update(t)
       pbar.finish()
