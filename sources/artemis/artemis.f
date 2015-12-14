@@ -572,8 +572,8 @@
 !
 !         GOES TO NEXT PERIOD
           LPER = LPER + 1
-          IF (LPER.LE.NPALE) GOTO 100
           PER = PALE%R(LPER)
+          IF (LPER.LE.NPALE) GOTO 100
 
 !         GOES TO NEXT DIRECTION
 !         UPDATE OF PALE IF SPECTRUM FROM TOMAWAC
