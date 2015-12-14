@@ -543,8 +543,11 @@
       IF (BALAYE) THEN
         LT   = LT  + 1
         LPER = LPER + 1
-        PER  = PER + PERPAS
-        IF (PER.LE.PERFIN) GOTO 100
+        IF (LPER.LE.NPALE) THEN
+          PER  = PER + PERPAS
+          GOTO 100
+        ENDIF
+!        IF (PER.LE.PERFIN) GOTO 100
       ENDIF
 !
 !
@@ -572,8 +575,10 @@
 !
 !         GOES TO NEXT PERIOD
           LPER = LPER + 1
-          PER = PALE%R(LPER)
-          IF (LPER.LE.NPALE) GOTO 100
+          IF (LPER.LE.NPALE) THEN
+            PER = PALE%R(LPER)
+            GOTO 100
+          ENDIF
 
 !         GOES TO NEXT DIRECTION
 !         UPDATE OF PALE IF SPECTRUM FROM TOMAWAC
@@ -706,16 +711,3 @@
 !
       RETURN
       END
-
-
-
-
-
-
-
-
-
-
-
-
-
