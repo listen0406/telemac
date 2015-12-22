@@ -23,7 +23,7 @@
        do="translate;run;cas;princi" ncsize="4"
        set='SOLVEUR=9|PARALLEL PROCESSORS=4'
        code="artemis" target="art_shoal.cas"
-       title="elliptic shoal scalar mode"
+       title="elliptic shoal parallel mode"
    />
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
