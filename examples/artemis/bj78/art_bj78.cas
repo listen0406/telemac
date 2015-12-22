@@ -1,8 +1,8 @@
 /
-FORTRAN FILE                      : art_bj78-princi.f
+FORTRAN FILE                      : art_bj78.f
 BOUNDARY CONDITIONS FILE          : geo_bj78.cli
 GEOMETRY FILE                     : geo_bj78.slf
-RESULTS FILE                      : art_bj78-scal.res
+RESULTS FILE                      : r2d_bj78.slf
 /
 TITLE = 'ARTEMIS VALIDATION - TEST Battjes & Janssen 1978, RUN 15'
 MONODIRECTIONAL RANDOM WAVE       : YES
@@ -22,5 +22,5 @@ INITIAL WATER LEVEL  : 0.
 /
 /for parallel calculations using n processors
 /add PARALLEL PROCESSORS : n
-/replace SOLVER : 8 by SOLVER : 3
-SOLVER = 8 
+/replace SOLVER : 8 by SOLVER : 9
+SOLVER = 3
