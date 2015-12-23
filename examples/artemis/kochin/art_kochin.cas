@@ -7,13 +7,13 @@
 / ENTREES-SORTIES,FICHIERS
 /---------------------------------------------------------------------
 
-RESULTS FILE                ='kochin.res'
+RESULTS FILE                ='r2d_kochin.slf'
 
-BOUNDARY CONDITIONS FILE    ='kochin.cli'
+BOUNDARY CONDITIONS FILE    ='geo_kochin.cli'
 
-FORTRAN FILE                ='kochin.f'
+FORTRAN FILE                ='art_kochin.f'
 
-GEOMETRY FILE               ='kochin.geo'
+GEOMETRY FILE               ='geo_kochin.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
