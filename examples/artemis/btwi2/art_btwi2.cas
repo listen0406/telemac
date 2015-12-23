@@ -8,13 +8,13 @@
 /---------------------------------------------------------------------
 
 
-RESULTS FILE               ='btwi2.res'
+RESULTS FILE               ='r2d_btwi2.slf'
 
-BOUNDARY CONDITIONS FILE   ='btwi.cli'
+BOUNDARY CONDITIONS FILE   ='geo_btwi.cli'
 
-FORTRAN FILE               ='btwi2-par.f'
+FORTRAN FILE               ='art_btwi2.f'
 
-GEOMETRY FILE              ='btwi.geo'
+GEOMETRY FILE              ='geo_btwi.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
