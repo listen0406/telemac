@@ -8,13 +8,13 @@
 /---------------------------------------------------------------------
 
 
-RESULTS FILE                       ='kostense.resu'
+RESULTS FILE                       ='r2d_kostense.slf'
 
-BOUNDARY CONDITIONS FILE           ='kostense.cli'
+BOUNDARY CONDITIONS FILE           ='geo_kostense.cli'
 
-FORTRAN FILE                       ='kostense.f'
+FORTRAN FILE                       ='art_kostense.f'
 
-GEOMETRY FILE                      ='kostense.sel'
+GEOMETRY FILE                      ='geo_kostense.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
