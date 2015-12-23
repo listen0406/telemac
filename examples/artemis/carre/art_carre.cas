@@ -10,13 +10,13 @@
 / FILES NAME
 /---------------------------------------------------------------------
 
-RESULTS FILE             = 'carre.res'
+RESULTS FILE             = 'r2d_carre.slf'
 
-BOUNDARY CONDITIONS FILE = 'carre.cli'
+BOUNDARY CONDITIONS FILE = 'geo_carre.cli'
 
-FORTRAN FILE             = 'carre.f'
+FORTRAN FILE             = 'art_carre.f'
 
-GEOMETRY FILE            = 'carre.sel'
+GEOMETRY FILE            = 'geo_carre.slf'
 
 /---------------------------------------------------------------------
 / GENERAL SETTINGS
@@ -44,7 +44,7 @@ INITIAL WATER LEVEL        =0.
 
 
 /--------------------------------------------------------------------/
-/ OPTIONS 
+/ OPTIONS
 /--------------------------------------------------------------------/
 MATRIX STORAGE =3
 
