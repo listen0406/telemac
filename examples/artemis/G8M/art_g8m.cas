@@ -8,16 +8,13 @@
 /---------------------------------------------------------------------
 
 
-FICHIER DES RESULTATS              ='g8m.resu'
+FICHIER DES RESULTATS              ='r2d_g8m.slf'
 
-FICHIER DES CONDITIONS AUX LIMITES ='g8m.cli'
+FICHIER DES CONDITIONS AUX LIMITES ='geo_g8m.cli'
 
-FICHIER FORTRAN                    ='g8m.f'
+FICHIER FORTRAN                    ='art_g8m.f'
 
-FICHIER DE GEOMETRIE               ='g8m.geo'
-
-FICHIER DES PARAMETRES             ='g8m.cas'
-
+FICHIER DE GEOMETRIE               ='geo_g8m.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
