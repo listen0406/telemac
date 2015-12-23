@@ -1,4 +1,3 @@
-
 !                       ***************
                         SUBROUTINE BORH
 !                       ***************
@@ -89,8 +88,9 @@
       INTEGER IG
 !
 !CP
-      INTEGER IG0
+      INTEGER IG0 ,JB
       DOUBLE PRECISION PHASOI,AUXIC,AUXIS,DEGRAD,X0,Y0,KK
+      DOUBLE PRECISION DINF,KINF,DLOC,KLOC,AUX1,AUX2
 !CP
 !
       PARAMETER( PI = 3.1415926535897932384626433D0)
@@ -115,138 +115,73 @@
       ALFAP%R(:) = 0.D0
       RP%R(:)    = 0.D0
       HB%R(:)    = 1.0D0
-!
-! PAROIS SOLIDES
-!
-      DO I=245,902
-        LIHBOR%I(I)=KLOG
-        RP%R(I)=1.D0
-        TETAP%R(I)=0.D0
-        ALFAP%R(I)=0.D0
-      ENDDO
-!
-!
-! PAROIS LIQUIDES -FRONTIERE LIBRE
-!
-      DO I=903,953
-        LIHBOR%I(I)=KSORT
-        TETAP%R(I)=24.D0
-      ENDDO
-!
-      DO I=954,1042
-        LIHBOR%I(I)=KSORT
-        TETAP%R(I)=66.D0
-      ENDDO
-
-!
-!
-!
-! PAROIS LIQUIDES - FRONTIERE ONDE INCIDENTE
-!
+! --- INCIDENT WAVE PHASE DEFINITION
       DEGRAD=PI/180.D0
       PHASOI=0.D0
-      IG0=MESH%NBOR%I(1)
-      X0=X(IG0)
-      Y0=Y(IG0)
+
+! --- WAVE LENGTH FROM INFINITY
+! COMPUTE KINF FROM OMEGA AND DINF (explicit method)
+      DINF  =5.1D0
+      X0    =0.
+      Y0    =0.
+
+      AUX1  =DINF*OMEGA**2/GRAV
+      AUX2 = 1.D0 +    AUX1 *( 0.6522D0 +
+     &                 AUX1 *( 0.4622D0 +
+     &                 AUX1 *
+     &                 AUX1 *( 0.0864D0 +
+     &                 AUX1 *( 0.0675D0 ) )))
+      KINF = SQRT( AUX1*(AUX1 + 1.D0/AUX2) )
+      KINF = KINF/DINF
+
+
+
+
+      DO I=1,NPTFR
+        JB=BOUNDARY_COLOUR%I(I)
+
+!       PAROIS SOLIDES
 !
-      DO I=1,244
-        LIHBOR%I(I)=KINC
-        TETAB%R(I)=114.D0
-        AUXIC =COS(TETAB%R(I)*DEGRAD)
-        AUXIS =SIN(TETAB%R(I)*DEGRAD)
-        HB%R(I)=2.80D0
-!CP --- PHASE
-        IG   = MESH%NBOR%I(I)
-        KK=K%R(IG)
-        PHASOI=PHASOI+KK*AUXIC*(X(IG)-X0)+KK*AUXIS*(Y(IG)-Y0)
-        ALFAP%R(I) = PHASOI/DEGRAD
-        X0=X(IG)
-        Y0=Y(IG)
+        IF(JB.GE.245.AND.JB.LE.902)THEN
+          LIHBOR%I(I)=KLOG
+          RP%R(I)=1.D0
+          TETAP%R(I)=0.D0
+          ALFAP%R(I)=0.D0
+        ENDIF
+!
+!
+!       PAROIS LIQUIDES -FRONTIERE LIBRE
+!
+        IF(JB.GE.903.AND.JB.LE.953)THEN
+          LIHBOR%I(I)=KSORT
+          TETAP%R(I)=24.D0
+        ENDIF
+!
+        IF(JB.GE.954.AND.JB.LE.1042)THEN
+          LIHBOR%I(I)=KSORT
+          TETAP%R(I)=66.D0
+        ENDIF
+!
+!
+!
+!       PAROIS LIQUIDES - FRONTIERE ONDE INCIDENTE
+!
+!
+        IF(JB.GE.1.AND.JB.LE.244)THEN
+          LIHBOR%I(I)=KINC
+          TETAB%R(I)=114.D0
+          AUXIC =COS(TETAB%R(I)*DEGRAD)
+          AUXIS =SIN(TETAB%R(I)*DEGRAD)
+          HB%R(I)=2.80D0
+!CP     --- PHASE (WE CHOOSE K=KINF ON THE INCIDENT WAVE BOUNDARY TO COMPUTE THE PHASE)
+          IG   = MESH%NBOR%I(I)
+          PHASOI=KINF*AUXIC*(X(IG)-X0)+KINF*AUXIS*(Y(IG)-Y0)
+          ALFAP%R(I) = PHASOI/DEGRAD
+        ENDIF
       ENDDO
 !
 !
 !-----------------------------------------------------------------------
-!
-      RETURN
-      END
-!                       *****************
-                        SUBROUTINE ART_CORFON
-!                       *****************
-!
-!***********************************************************************
-! PROGICIEL : TELEMAC 5.0          01/03/90    J-M HERVOUET
-!***********************************************************************
-!
-!  USER SUBROUTINE ART_CORFON
-!
-!  FUNCTION  : MODIFICATION OF THE BOTTOM TOPOGRAPHY
-!
-!
-!-----------------------------------------------------------------------
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |      ZF        |<-->| FOND A MODIFIER.
-! |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
-! |      A         |<-- | MATRICE
-! |      T1,2      | -->| TABLEAUX DE TRAVAIL (DIMENSION NPOIN)
-! |      W1        | -->| TABLEAU DE TRAVAIL (DIMENSION 3 * NELEM)
-! |      NPOIN     | -->| NOMBRE DE POINTS DU MAILLAGE.
-! |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
-! |      LISFON    | -->| NOMBRE DE LISSAGES DU FOND.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
-!
-!***********************************************************************
-!
-      USE BIEF
-      USE DECLARATIONS_ARTEMIS
-!
-      IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER I
-!
-      DOUBLE PRECISION PI,BID
-!
-      PARAMETER( PI = 3.1415926535897932384626433D0)
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL MAS
-!
-!-----------------------------------------------------------------------
-!
-!  LISSAGES EVENTUELS DU FOND
-!
-      IF(LISFON.GT.0) THEN
-!
-        MAS=.TRUE.
-        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
-     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
-!
-      ENDIF
-!
-
-!-----------------------------------------------------------------------
-!
-!
-      ZF%R(13453)=-2.5
-      ZF%R(13454)=-2.5
-      ZF%R(13455)=-2.5
-!
-!-----------------------------------------------------------------------
-! VOTRE MODIFICATION DES FONDS :
-!-----------------------------------------------------------------------
-!
-! JCB :
-!
 !
       RETURN
       END
