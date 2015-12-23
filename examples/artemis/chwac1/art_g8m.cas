@@ -8,15 +8,13 @@
 /---------------------------------------------------------------------
 
 
-FICHIER DES RESULTATS              ='chwac.slf'
+FICHIER DES RESULTATS              ='r2d_chwac.slf'
 
-FICHIER DES CONDITIONS AUX LIMITES ='g8m.cli'
+FICHIER DES CONDITIONS AUX LIMITES ='geo_g8m.cli'
 
-FICHIER FORTRAN                    ='g8m.f'
+FICHIER FORTRAN                    ='art_g8m.f'
 
-FICHIER DE GEOMETRIE               ='g8m.geo'
-
-FICHIER DES PARAMETRES             ='g8m.cas'
+FICHIER DE GEOMETRIE               ='geo_g8m.slf'
 
 FICHIER DE DONNEES TOMAWAC 1       ='twc_50x48.spe'
 
@@ -72,9 +70,9 @@ DEFERLEMENT =OUI
 
 HOULE ALEATOIRE MULTIDIRECTIONNELLE = OUI
 
-GAMMA = 3.3 
+GAMMA = 3.3
 
-PERIODE DE PIC : 1.68 
+PERIODE DE PIC : 1.68
 
 PERIODE MINIMUM DU SPECTRE : 0.6
 PERIODE MAXIMUM DU SPECTRE : 8.
