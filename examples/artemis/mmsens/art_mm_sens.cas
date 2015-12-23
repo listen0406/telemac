@@ -8,13 +8,13 @@
 /---------------------------------------------------------------------
 
 
-RESULTS FILE                       ='mmsens.resu'
+RESULTS FILE                       ='r2d_mmsens.slf'
 
-BOUNDARY CONDITIONS FILE           ='mmsens.cli'
+BOUNDARY CONDITIONS FILE           ='geo_mmsens.cli'
 
-FORTRAN FILE                       ='mmsens.f'
+FORTRAN FILE                       ='art_mmsens.f'
 
-GEOMETRY FILE                      ='mmsens.sel'
+GEOMETRY FILE                      ='geo_mmsens.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
