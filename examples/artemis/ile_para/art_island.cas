@@ -8,13 +8,13 @@
 /---------------------------------------------------------------------
 
 
-RESULTS FILE               ='island.res'
+RESULTS FILE               ='r2d_island.slf'
 
-BOUNDARY CONDITIONS FILE   ='island.cli'
+BOUNDARY CONDITIONS FILE   ='geo_island.cli'
 
-FORTRAN FILE               ='island.f'
+FORTRAN FILE               ='art_island.f'
 
-GEOMETRY FILE              ='island.geo'
+GEOMETRY FILE              ='geo_island.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
