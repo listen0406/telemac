@@ -8,13 +8,13 @@
 /---------------------------------------------------------------------
 
 
-RESULTS FILE                ='reso.res'
+RESULTS FILE                ='r2d_reso.slf'
 
-BOUNDARY CONDITIONS FILE    ='reso.cli'
+BOUNDARY CONDITIONS FILE    ='geo_reso.cli'
 
-FORTRAN FILE                ='reso.f'
+FORTRAN FILE                ='art_reso.f'
 
-GEOMETRY FILE               ='reso.geo'
+GEOMETRY FILE               ='geo_reso.slf'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES,GENERALITES
