@@ -10,14 +10,13 @@
 / FILES NAME
 /---------------------------------------------------------------------
 
-RESULTS FILE             = 'phase.res'
+RESULTS FILE             = 'r2d_phase.slf'
 
+BOUNDARY CONDITIONS FILE = 'geo_phase.cli'
 
-BOUNDARY CONDITIONS FILE = 'phase.cli'
+FORTRAN FILE             = 'art_phase.f'
 
-FORTRAN FILE             = 'phase.f'
-
-GEOMETRY FILE            = 'phase.sel'
+GEOMETRY FILE            = 'geo_phase.slf'
 
 /---------------------------------------------------------------------
 / GENERAL SETTINGS
