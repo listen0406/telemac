@@ -3,11 +3,11 @@
 / CAS DU PORT SCHEMATIQUE DE DELFT + CALCUL TETAP AUTO 
 / (FYI : incidence angles plot using scilab file scilab -f post.sci)
 /---------------------------------------------------------------------
-FORTRAN FILE                       : port.f
-STEERING FILE                      : port.cas
+FORTRAN FILE                       : art_port.f
+STEERING FILE                      : art_port.cas
 BOUNDARY CONDITIONS FILE           : geo_delft-harbour.cli
 GEOMETRY FILE                      : geo_delft-harbour.slf
-RESULTS FILE                       : port.res
+RESULTS FILE                       : r2d_port.slf
 /
 MATRIX STORAGE                     : 3
 /
