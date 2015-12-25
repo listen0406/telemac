@@ -248,7 +248,8 @@
       IF (CHAINTWC.AND.(.NOT.ALEMUL)) THEN
         WRITE(LU,*) 'CHAINING WITH TOMAWAC NEEDS MULTIDIRECTIONAL
      &                    RAMDOM SEA OPTION                          '
-        CALL PLANTE(0)
+        CALL PLANTE(1)
+        STOP
       ENDIF
       IF (CHAINTWC) THEN
         CALL LECWAC1
