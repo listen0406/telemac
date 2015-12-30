@@ -275,7 +275,7 @@ def drawColouredTriMaps(myplt,decoUser,(x,y,ikle,z)):
    # ~~> Colour maps
    cmap = cm.jet       #/!\ do find and set a default
 
-   if decoUser.has_key('cmap'): 
+   if decoUser.has_key('cmap'):
      cmap = mpl.colors.LinearSegmentedColormap('user',getColourMap(decoUser['cmap']))
      decoUser['cmap'] = cmap
 
@@ -397,36 +397,52 @@ def drawColouredTriVects(myplt,decoUser,(x,y,uv,normalised)):
    #   colourmap = LinearSegmentedColormap('User', getColourMap(geometry['cmapPlot']))
    # get vector magnitude, i.e norm-2
 
+   for key in decoUser:
+      if ((key == 'units') or (key == 'angles') or (key == 'scale_units')):
+         pass
+      else:
+         try:
+            decoUser[key] = eval(decoUser[key])
+         except:
+            pass
+
+   vector_keys = {'units', 'angles', 'scale', 'scale_units', 'width', \
+                  'headwidth', 'headlength', 'headaxislength', 'minshaft', \
+                  'minlength', 'pivot', 'color'}
+   decoVector = {}
+
+   for key in decoUser:
+      if (key in vector_keys):
+         decoVector[key] = decoUser[key]
+
    z = np.sqrt(np.sum(np.power(np.dstack(uv[0:2])[0],2),axis=1))
    zmin = np.min(z); zmax = np.max(z)
-   if not normalised : cs = myplt.quiver(x,y,uv[0],uv[1], cmap=colourmap )
-   else: cs = myplt.quiver(x,y,uv[0],uv[1], cmap=colourmap, norm=myplt.Normalize(zmin,zmax))
+   if not normalised :
+      cs = myplt.quiver(x,y,uv[0],uv[1], **decoVector )
+   else:
+      cs = myplt.quiver(x,y,uv[0],uv[1], cmap=colourmap, norm=myplt.Normalize(zmin,zmax))
 
    cs.set_array(z)
 
    if (decoUser.has_key('colourbar')):
-     if (decoUser['colourbar'] == "yes"):
-     # make a colour bar
-       cb = myplt.colorbar(cs, shrink=1.0, extend='both')
+      if (decoUser['colourbar'] == "yes"):
+      # make a colour bar
+         cb = myplt.colorbar(cs, shrink=1.0, extend='both')
 
    key_x = 0.8
    key_y = 0.05
    key_length = 1.0
    key_label = ''
 
-   if (decoUser.has_key('key_x')):
-     key_x = float(decoUser['key_x'])
-   if (decoUser.has_key('key_y')):
-     key_y = float(decoUser['key_y'])
-   if (decoUser.has_key('key_length')):
-     key_length = float(decoUser['key_length'])
-   if (decoUser.has_key('key_label')):
-     key_label = decoUser['key_label']
+   if (decoUser.has_key('key_x')): key_x = float(decoUser['key_x'])
+   if (decoUser.has_key('key_y')): key_y = float(decoUser['key_y'])
+   if (decoUser.has_key('key_length')): key_length = float(decoUser['key_length'])
+   if (decoUser.has_key('key_label')): key_label = decoUser['key_label']
 
    if (decoUser.has_key('key')):
-     if (decoUser['key'] == "yes"):
-     # make a colour bar
-       cb = myplt.quiverkey(cs,key_x,key_y,key_length,key_label)
+      if (decoUser['key'] == "yes"):
+      # make a key
+         cb = myplt.quiverkey(cs,key_x,key_y,key_length,key_label)
 
    #ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
    # adds numbers along the iso-contours

@@ -18,7 +18,7 @@
       Bidirectional UTM-WGS84 converter for python
 """
 """@details
-> Ellipsoid name,    Equatorial Radius,  square of eccentricity	
+> Ellipsoid name,    Equatorial Radius,  square of eccentricity
 	"Airy",                    R =  6377563, E = 0.00667054,
 	"Australian National",     R =  6378160, E = 0.006694542,
 	"Bessel 1841",             R =  6377397, E = 0.006674372,
@@ -102,7 +102,7 @@ def toLatLong( easting,northing, zone ):
    if mineast < -1000000 or maxeast > 1000000:
       print '... Easting out of range (must be between 100 km and 1000 km)'
       sys.exit(1)
-   
+
    maxnord = np.max(northing)
    if maxnord < 0: northing = northing - 10000000   # South and North
    minnord = np.min(northing)
@@ -110,7 +110,7 @@ def toLatLong( easting,northing, zone ):
    if minnord < 0 or maxnord > 10000000:
       print '... Northing out of range (must be between 0 m and 10.000.000 m)'
       sys.exit(1)
-   
+
    # ~~> zoning
    if zone < 1 or zone > 60:
       print '... Zone number out of range (must be between 1 and 60)'
@@ -161,7 +161,7 @@ def toLatLong( easting,northing, zone ):
    return longitude,latitude
 
 
-def fromLatLong(longitude,latitude):
+def fromLatLong(longitude,latitude,zone):
 
    # ~~> latitude
    minlat = np.min(latitude)
@@ -175,7 +175,7 @@ def fromLatLong(longitude,latitude):
    lat_tan = np.divide( lat_sin,lat_cos )
    lat_tan2 = np.power( lat_tan,2 )
    lat_tan4 = np.power( lat_tan,4 )
-   
+
    # ~~> longitude
    minlon = np.min(longitude)
    maxlon = np.max(longitude)
@@ -185,16 +185,18 @@ def fromLatLong(longitude,latitude):
    lon_rad = np.radians(longitude)
 
    # ~~> zone number for the mid point
+
    midlat = ( maxlat+minlat) / 2.0
-   midlon = ( maxlon+minlon) / 2.0
-   if 56 <= midlat <= 64 and 3 <= midlon <= 12: zone = 32
-   elif 72 <= midlat <= 84 and midlon >= 0:
-      if midlon <= 9: zone = 31
-      elif midlon <= 21: zone = 33
-      elif midlon <= 33: zone = 35
-      elif midlon <= 42: zone = 37
-   else: zone = int( ( midlon+180 ) / 6 ) + 1
-   
+   if zone == 0:
+      midlon = ( maxlon+minlon) / 2.0
+      if 56 <= midlat <= 64 and 3 <= midlon <= 12: zone = 32
+      elif 72 <= midlat <= 84 and midlon >= 0:
+         if midlon <= 9: zone = 31
+         elif midlon <= 21: zone = 33
+         elif midlon <= 33: zone = 35
+         elif midlon <= 42: zone = 37
+      else: zone = int( ( midlon+180 ) / 6 ) + 1
+
    # ~~> central longitude
    centre = ( zone - 1 ) * 6 - 180 + 3
    centre = math.radians(centre)

@@ -35,15 +35,22 @@ from os import path
 import numpy as np
 import math
 from scipy.spatial import cKDTree
+import matplotlib.path as mplPath
+from scipy.spatial import Delaunay
 from matplotlib.tri import Triangulation
-# ~~> dependencies towards other pytel/modules
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) )
-from utils.geometry import getSegmentIntersection,getBarycentricWeights,isInsideTriangle,getDistancePointToLine
+# ~~> dependencies towards other modules
+from config import OptionParser
+# ~~> dependencies towards other pytel/modules
+from parsers.parserSELAFIN import SELAFIN
+from utils.progressbar import ProgressBar
+from utils.geometry import isCCW,getSegmentIntersection,getBarycentricWeights,isInsideTriangle,getDistancePointToLine
+from samplers.polygons import isClockwise,joinSegments
 
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
 #
-   
+
 def nearLocateMesh(xyo,IKLE,MESHX,MESHY,tree=None):
    """
    Requires the scipy.spatial and the matplotlib.tri packages to be loaded.
@@ -107,7 +114,7 @@ def xyTraceMesh(inear,xyi,xyo,IKLE,MESHX,MESHY,neighbours=None):
       map and ray-traces from xyi to xyo
    Return: whether xyo was found within the mesh, the (nearest) element, the
       associated barycentric weights, and the neighbourhood if computed
-   """   
+   """
    if neighbours == None:
       neighbours = Triangulation(MESHX,MESHY,IKLE).get_cpp_triangulation().get_neighbors()
    found,ray = traceRay2XY(IKLE,MESHX,MESHY,neighbours,inear,xyi,inear,xyo)
@@ -120,16 +127,16 @@ def subdivideMesh(IKLE,MESHX,MESHY):
     - Will use already computed edges or re-create it if necessary.
    This function return a new tuple IKLE,MESHX,MESHY where each triangle has been
       subdivided in 4.
-   """   
+   """
    # ~~> Singling out edges
    from matplotlib.tri import Triangulation
    edges = Triangulation(MESHX,MESHY,IKLE).get_cpp_triangulation().get_edges()
-   
+
    # ~~> Memory allocation for new MESH
    IELEM = len(IKLE); IPOIN = len(MESHX); IEDGE = len(edges)
    JKLE = np.zeros((IELEM*4,3),dtype=np.int)       # you subdivide every elements by 4
    MESHJ = np.zeros((IEDGE,2),dtype=np.int)        # you add one point on every edges
-   
+
    # ~~> Lookup tables for node numbering on common edges
    pa,pb = edges.T
    k1b,k1a = np.sort(np.take(IKLE,[0,1],axis=1)).T
@@ -141,7 +148,7 @@ def subdivideMesh(IKLE,MESHX,MESHY):
    k3b,k3a = np.sort(np.take(IKLE,[2,0],axis=1)).T
    indx3 = np.searchsorted(pa,k3a)
    jndx3 = np.searchsorted(pa,k3a,side='right')
-   
+
    # ~~> Building one triangle at a time /!\ Please get this loop parallelised
    j = 0
    for i in range(IELEM):
@@ -256,11 +263,11 @@ def crossMesh(polyline,IKLE,MESHX,MESHY,tree=None,neighbours=None):
    """
    # ~~ Intersection nodes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ipt = []; iet = []; ibr = []
-   
+
    # ~~ Locate nodes of the polyline ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    xyo = polyline[0]
    eo,bo,tree = nearLocateMesh(xyo,IKLE,MESHX,MESHY,tree)
-   
+
    for i in range(len(polyline)-1):
       xyi = polyline[i+1]
       ei,bi,tree = nearLocateMesh(xyi,IKLE,MESHX,MESHY,tree)
@@ -279,7 +286,7 @@ def crossMesh(polyline,IKLE,MESHX,MESHY,tree=None,neighbours=None):
          #print 'rayb'
          for j in range(rayi['n'])[(rayi['n']-1)::-1]:
             #print rayi['e'][j],rayi['xy'][j]
-            ipt.append(rayi['xy'][j]); iet.append(rayi['e'][j]); ibr.append(rayi['b'][j])         
+            ipt.append(rayi['xy'][j]); iet.append(rayi['e'][j]); ibr.append(rayi['b'][j])
       elif bi == [] and bo != []:
          found,rayi,neighbours = xyTraceMesh(eo,xyo,xyi,IKLE,MESHX,MESHY,neighbours)
          #print 'rayc'
@@ -377,7 +384,6 @@ __author__="Sebastien E. Bourban"
 __date__ ="$12-Dec-2012 08:51:29$"
 
 if __name__ == "__main__":
-   debug = False
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

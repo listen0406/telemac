@@ -77,6 +77,7 @@ from config import OptionParser
 from parsers.parserSELAFIN import SELAFIN,SELAFINS,PARAFINS,subsetVariablesSLF
 from parsers.parserFortran import cleanQuotes
 from parsers.parserLQD import LQD
+from parsers.parserKenue import InS
 from utils.files import moveFile
 from utils.progressbar import ProgressBar
 from samplers.meshes import subdivideMesh
@@ -405,7 +406,7 @@ class subSELAFIN(SELAFIN): # TODO with 3D
    def __init__(self,f):
       SELAFIN.__init__(self,f)
       self.IKLE2,self.MESHX,self.MESHY,self.IPOB2,self.INTERP = subdivideMesh(self.IKLE2,self.MESHX,self.MESHY)
-      
+
    def putContent(self,fileName):
       # ~~> Doubling the number of NPLAN
       nplo = self.NPLAN
@@ -716,13 +717,13 @@ def main(action=None):
                                      - np.log( np.tan( lat0/2. + np.pi/4. ) ) )
          if options.ll2utm != None:
             zone = int(options.ll2utm)
-            slf.slf.MESHX,slf.slf.MESHY,zone = utm.fromLatLong(slf.slf.MESHX,slf.slf.MESHY)
+            slf.slf.MESHX,slf.slf.MESHY,zone = utm.fromLatLong(slf.slf.MESHX,slf.slf.MESHY,zone)
          if options.utm2ll != None:
             zone = int(options.utm2ll)
             slf.slf.MESHX,slf.slf.MESHY = utm.toLatLong(slf.slf.MESHX,slf.slf.MESHY,zone)
 
          slf.putContent( outFile )
-         
+
          if options.freplace: moveFile(outFile,slfFile)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -737,7 +738,7 @@ def main(action=None):
             sys.exit(1)
          slfFiles = args[1:len(args)-1]
          outFile = args[len(args)-1]
-      
+
          slfs = SELAFINS()
          print '\n\nMerging into ' + path.basename(outFile) + ' within ' + path.dirname(outFile) + '\n'+'~'*72+'\n'
          for slfFile in slfFiles:
