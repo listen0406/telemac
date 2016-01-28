@@ -3,7 +3,7 @@
 !                     ***********
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   06/12/2011
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
 !brief    Module containing TPXO variables and subroutines
@@ -15,9 +15,9 @@
 !history  G.Egbert of the Oregon State University (OSU)
 !+        13/02/1996
 !+        OTPS v 1.4
-!+  Developments of the Tidal Prediction Software:
-!+     OTPS (Fortran90 code) outside the TELEMAC system.
-!+  ARGUMENTS and ASTROL subroutines supplied by
+!+        Developments of the Tidal Prediction Software:
+!+        OTPS (Fortran90 code) outside the TELEMAC system.
+!+        ARGUMENTS and ASTROL subroutines supplied by
 !+        R.Ray, March 1999, attached to OTIS
 !
 !history  Lana Erofeeva of the Oregon State University (OSU)
@@ -32,15 +32,15 @@
 !+        OTPS based on R.Ray code perth2
 !
 !history  M.S.TURNBULL (HRW), N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+   06/12/2011
-!+   V6P2
-!+   Integration of OTPS in the TELEMAC system (for both 2D and 3D)
+!+        06/12/2011
+!+        V6P2
+!+        Integration of OTPS in the TELEMAC system (for both 2D and 3D)
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !reference RODNEY'S CONSTITUENT.H, 2/23/96
 !
@@ -308,8 +308,8 @@
       DOUBLE PRECISION, ALLOCATABLE :: TPXO_BOR2_I(:,:,:)
 !     TO CALIBRATE HIGH WATER FOR SCHEMATIC TIDES
 !      COMPLEX(KIND(1.D0)), ALLOCATABLE :: BOR2HW(:)
-      DOUBLE PRECISION, ALLOCATABLE :: BOR2HW_R(:),BOR2HW_I(:)
-      DOUBLE PRECISION, ALLOCATABLE    :: ARGHW(:)
+      DOUBLE PRECISION, ALLOCATABLE :: BOR2HW_R(:), BOR2HW_I(:)
+      DOUBLE PRECISION, ALLOCATABLE :: ARGHW(:)
 !
 !     WHETHER DATA ARE ALREADY READ OR NOT
 !
@@ -386,9 +386,11 @@
 !brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  C_ID |-->| NAME OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
-!|  IND  |<--| INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
-!|  NC0  |-->| NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
+!|  C_ID          |-->| NAME OF AVAILABLE CONTITUENTS
+!|                |   | AMONGST THE ALL POSSIBLE
+!|  IND           |<--| INDICES OF AVAILABLE CONTITUENTS
+!|                |   | AMONGST THE ALL POSSIBLE
+!|  NC0           |-->| NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -478,17 +480,17 @@
 !brief    RETURNS HEIGHT FROM MODEL ARRAY OF COMPLEX CONSTITUENTS
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  A_R           |-->| ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
 !|  A_I           |-->| ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
-!|  P_R           |-->| ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
-!|  P_I           |-->| ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
+!|  A_R           |-->| ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
 !|  NC            |-->| SIZE OF THE ARRAYS
+!|  P_I           |-->| ARRAY OF IMAGINARY PARTS COMPLEX CONSTITUENTS
+!|  P_R           |-->| ARRAY OF REAL PARTS OF COMPLEX CONSTITUENTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -531,28 +533,33 @@
 ! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
-!brief    INTERPOLATES COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
+!brief    INTERPOLATES OLD COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
 !+        TH_LIM AND PH_LIM GIVE LATITUDE AND LONGITUDE LIMITS OF GRID
+!+        OLD COMPLEX ARRAY HAS BECOME 2 REAL ARRAYS SINCE V7P2
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  IERR       |<--| ERROR INDEX
-!|  M          |-->| ONE SIZE OF ARRAY UV
-!|  MZ         |-->| MASK (=1 FOR OCEAN NODE)
-!|  N          |-->| ONE SIZE OF ARRAY UV
-!|  NT         |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON)
-!|  PH_LIM     |-->| LONGITUDE LIMITS OF GRID
-!|  TH_LIM     |-->| LATITUDE LIMITS OF GRID
-!|  UV         |-->| COMPLEX ARRAY TO BE INTERPOLATED AT POINT XLAT,XLON
-!|  UV1        |<--| INTERPOLATION OF UV AT POINT XLAT,XLON
-!|  XLAT       |-->| LATITUDE OF THE POINT WHERE INTERPOLATED
-!|  XLON       |-->| LONGITUDE OF THE POINT WHERE INTERPOLATED
-!|  ZUV        |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
+!|  IERR          |<--| ERROR INDEX
+!|  M             |-->| ONE SIZE OF ARRAY UV
+!|  MZ            |-->| MASK (=1 FOR OCEAN NODE)
+!|  N             |-->| ONE SIZE OF ARRAY UV
+!|  NT            |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON)
+!|  PH_LIM        |-->| LONGITUDE LIMITS OF GRID
+!|  TH_LIM        |-->| LATITUDE LIMITS OF GRID
+!|  UV_I          |-->| ARRAY OF IMAGINARY PART OF COMPLEX ARRAY
+!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
+!|  UV_R          |-->| ARRAY OF REAL PART OF COMPLEX ARRAY
+!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
+!|  UV1_I         |<--| INTERPOLATION OF UV_I AT POINT XLAT,XLON
+!|  UV1_R         |<--| INTERPOLATION OF UV_R AT POINT XLAT,XLON
+!|  XLAT          |-->| LATITUDE OF THE POINT WHERE INTERPOLATED
+!|  XLON          |-->| LONGITUDE OF THE POINT WHERE INTERPOLATED
+!|  ZUV           |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -617,14 +624,14 @@
 !     &             UV(K,IW(1),JW(0))*WW(1,0) +
 !     &             UV(K,IW(0),JW(1))*WW(0,1) +
 !     &             UV(K,IW(1),JW(1))*WW(1,1)
-          UV1_R(K) = UV_R(K,IW(0),JW(0))*WW(0,0) +
-     &               UV_R(K,IW(1),JW(0))*WW(1,0) +
-     &               UV_R(K,IW(0),JW(1))*WW(0,1) +
-     &               UV_R(K,IW(1),JW(1))*WW(1,1)
-          UV1_I(K) = UV_I(K,IW(0),JW(0))*WW(0,0) +
-     &               UV_I(K,IW(1),JW(0))*WW(1,0) +
-     &               UV_I(K,IW(0),JW(1))*WW(0,1) +
-     &               UV_I(K,IW(1),JW(1))*WW(1,1)
+          UV1_R(K) = UV_R(K,IW(0),JW(0))*WW(0,0)
+     &             + UV_R(K,IW(1),JW(0))*WW(1,0)
+     &             + UV_R(K,IW(0),JW(1))*WW(0,1)
+     &             + UV_R(K,IW(1),JW(1))*WW(1,1)
+          UV1_I(K) = UV_I(K,IW(0),JW(0))*WW(0,0)
+     &             + UV_I(K,IW(1),JW(0))*WW(1,0)
+     &             + UV_I(K,IW(0),JW(1))*WW(0,1)
+     &             + UV_I(K,IW(1),JW(1))*WW(1,1)
         ENDDO
       ENDIF
 !
@@ -641,36 +648,41 @@
      &  UV1_R,UV1_I,IERR,ZUV )
 !
 !***********************************************************************
-! TELEMAC2D   V7P1                                   19/03/2015
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
-!brief    INTERPOLATES COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
+!brief    INTERPOLATES OLD COMPLEX ARRAY UV(NT,N,M) AT POINT XLAT,XLON
 !+        TH_LIM AND PH_LIM GIVE LATITUDE AND LONGITUDE LIMITS OF GRID
 !+        FOR SCHEMATIC TIDES
 !+        INDW + NT2: ONLY A PART OF THE AVAILABLE CONSTITUENTS IS USED
+!+        OLD COMPLEX ARRAY HAS BECOME 2 REAL ARRAYS SINCE V7P2
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  IERR       |<--| ERROR INDEX
-!|  INDW       |-->| INDICES FOR SCHEMATIC TIDES
-!|  M          |-->| ONE SIZE OF ARRAY UV
-!|  MZ         |-->| MASK (=1 FOR OCEAN NODE)
-!|  N          |-->| ONE SIZE OF ARRAY UV
-!|  NT         |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON)
-!|  NT2        |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON2)
-!|             |   | FOR SCHEMATIC TIDES
-!|  PH_LIM     |-->| LONGITUDE LIMITS OF GRID
-!|  TH_LIM     |-->| LATITUDE LIMITS OF GRID
-!|  UV         |-->| COMPLEX ARRAY TO BE INTERPOLATED AT POINT XLAT,XLON
-!|  UV1        |<--| INTERPOLATION OF UV AT POINT XLAT,XLON
-!|  XLAT       |-->| LATITUDE OF THE POINT WHERE INTERPOLATED
-!|  XLON       |-->| LONGITUDE OF THE POINT WHERE INTERPOLATED
-!|  ZUV        |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
+!|  IERR          |<--| ERROR INDEX
+!|  INDW          |-->| INDICES FOR SCHEMATIC TIDES
+!|  M             |-->| ONE SIZE OF ARRAY UV
+!|  MZ            |-->| MASK (=1 FOR OCEAN NODE)
+!|  N             |-->| ONE SIZE OF ARRAY UV
+!|  NT            |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON)
+!|  NT2           |-->| NUMBER OF CONSTITUENTS TURNED ON (NCON2)
+!|                |   | FOR SCHEMATIC TIDES
+!|  PH_LIM        |-->| LONGITUDE LIMITS OF GRID
+!|  TH_LIM        |-->| LATITUDE LIMITS OF GRID
+!|  UV_I          |-->| ARRAY OF IMAGINARY PART OF COMPLEX ARRAY
+!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
+!|  UV_R          |-->| ARRAY OF REAL PART OF COMPLEX ARRAY
+!|                |   | TO BE INTERPOLATED AT POINT XLAT,XLON
+!|  UV1_I         |<--| INTERPOLATION OF UV_I AT POINT XLAT,XLON
+!|  UV1_R         |<--| INTERPOLATION OF UV_R AT POINT XLAT,XLON
+!|  XLAT          |-->| LATITUDE OF THE POINT WHERE INTERPOLATED
+!|  XLON          |-->| LONGITUDE OF THE POINT WHERE INTERPOLATED
+!|  ZUV           |-->| C-GRID ZUV: 'u','v','z' ('U','V','Z')
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -685,7 +697,7 @@
       DOUBLE PRECISION, INTENT(IN) :: TH_LIM(2),PH_LIM(2)
       DOUBLE PRECISION, INTENT(IN) :: XLON,XLAT
 !      COMPLEX, INTENT(IN)  :: UV(NT,N,M)
-      REAL, INTENT(IN)  :: UV_R(NT,N,M),UV_I(NT,N,M)
+      REAL, INTENT(IN) :: UV_R(NT,N,M),UV_I(NT,N,M)
 !      COMPLEX(KIND(1.D0)), INTENT(OUT) :: UV1(NT2)
       DOUBLE PRECISION, INTENT(OUT) :: UV1_R(NT2),UV1_I(NT2)
 !
@@ -736,14 +748,14 @@
 !     &             UV(INDW(K),IW(1),JW(0))*WW(1,0) +
 !     &             UV(INDW(K),IW(0),JW(1))*WW(0,1) +
 !     &             UV(INDW(K),IW(1),JW(1))*WW(1,1)
-          UV1_R(K) = UV_R(INDW(K),IW(0),JW(0))*WW(0,0) +
-     &               UV_R(INDW(K),IW(1),JW(0))*WW(1,0) +
-     &               UV_R(INDW(K),IW(0),JW(1))*WW(0,1) +
-     &               UV_R(INDW(K),IW(1),JW(1))*WW(1,1)
-          UV1_I(K) = UV_I(INDW(K),IW(0),JW(0))*WW(0,0) +
-     &               UV_I(INDW(K),IW(1),JW(0))*WW(1,0) +
-     &               UV_I(INDW(K),IW(0),JW(1))*WW(0,1) +
-     &               UV_I(INDW(K),IW(1),JW(1))*WW(1,1)
+          UV1_R(K) = UV_R(INDW(K),IW(0),JW(0))*WW(0,0)
+     &             + UV_R(INDW(K),IW(1),JW(0))*WW(1,0)
+     &             + UV_R(INDW(K),IW(0),JW(1))*WW(0,1)
+     &             + UV_R(INDW(K),IW(1),JW(1))*WW(1,1)
+          UV1_I(K) = UV_I(INDW(K),IW(0),JW(0))*WW(0,0)
+     &             + UV_I(INDW(K),IW(1),JW(0))*WW(1,0)
+     &             + UV_I(INDW(K),IW(0),JW(1))*WW(0,1)
+     &             + UV_I(INDW(K),IW(1),JW(1))*WW(1,1)
         ENDDO
       ENDIF
 !
@@ -928,10 +940,10 @@
 !brief
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  CID           |-->| GIVEN CONSTITUENTS
@@ -940,7 +952,8 @@
 !|  LAT           |-->| LATITUDE (DUMMY ARGUMENT)
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME_MJD      |-->| MODIFIED JULIAN DAY
-!|  Z1            |-->| FIELD TO INTERPOLATE
+!|  Z1_I          |-->| FIELD TO INTERPOLATE
+!|  Z1_R          |-->| FIELD TO INTERPOLATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -967,8 +980,8 @@
       DOUBLE PRECISION PU(TPXO_NCMX),PF(TPXO_NCMX),DLAT
 ! NODAL ARGUMENTS SHOUD BE REAL*8
 !
-!      COMPLEX(KIND(1.D0)), ALLOCATABLE:: A(:)
-      DOUBLE PRECISION, ALLOCATABLE:: A_R(:),A_I(:)
+!      COMPLEX(KIND(1.D0)), ALLOCATABLE :: A(:)
+      DOUBLE PRECISION, ALLOCATABLE :: A_R(:),A_I(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -1018,16 +1031,16 @@
      &( Z1_R,Z1_I,CID,NCON,IND,TIME )
 !
 !***********************************************************************
-! TELEMAC2D   V7P1                                   19/03/2015
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
 !brief
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  CID           |-->| GIVEN CONSTITUENTS
@@ -1035,7 +1048,8 @@
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME          |-->| TIME IN SECONDS!
 !|                |   | WARNING DIFFERENT FROM REAL TIDES
-!|  Z1            |-->| FIELD TO INTERPOLATE
+!|  Z1_I          |-->| FIELD TO INTERPOLATE
+!|  Z1_R          |-->| FIELD TO INTERPOLATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -1051,8 +1065,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!      COMPLEX(KIND(1.D0)), ALLOCATABLE:: A(:)
-      DOUBLE PRECISION, ALLOCATABLE:: A_R(:),A_I(:)
+!      COMPLEX(KIND(1.D0)), ALLOCATABLE :: A(:)
+      DOUBLE PRECISION, ALLOCATABLE :: A_R(:),A_I(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -1092,10 +1106,10 @@
 !+        from old HRW functions SL_TPXO, VITU_TPXO, VITV_TPXO
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  C_ID          |-->| NAME OF GIVEN CONSTITUENTS
@@ -1107,7 +1121,8 @@
 !|  LAT           |-->| LATITUDE (DUMMY ARGUMENT)
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME_MJD      |-->| MODIFIED JULIAN DAY
-!|  TPXO_BOR      |-->| ARRAY OF HARMONIC CONSTITUENTS
+!|  TPXO_BOR_I    |-->| ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
+!|  TPXO_BOR_R    |-->| ARRAY OF HARMONIC CONSTITUENTS (REAL PART)
 !|  TPXO_NFR      |-->| ARRAY OF MARITIME BOUNDARY NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1160,10 +1175,10 @@
 !+        For schematic tides
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  C_ID          |-->| NAME OF GIVEN CONSTITUENTS
@@ -1174,7 +1189,8 @@
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME          |-->| TIME IN SECONDS!
 !|                |   | WARNING DIFFERENT FROM REAL TIDES
-!|  TPXO_BOR      |-->| ARRAY OF HARMONIC CONSTITUENTS
+!|  TPXO_BOR_I    |-->| ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
+!|  TPXO_BOR_R    |-->| ARRAY OF HARMONIC CONSTITUENTS (REAL PART)
 !|  TPXO_NFR      |-->| ARRAY OF MARITIME BOUNDARY NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -1637,13 +1653,14 @@
 !brief    COMPUTES A MATRIX ELEMENTS FOR ONE DATA POINT
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  A             |<--| MATRIX
+!|  A_I           |<--| MATRIX
+!|  A_R           |<--| MATRIX
 !|  IND           |-->| INDICES OF GIVEN CONTITUENTS
 !|  INTERP        |-->| LOGICAL (FORCED TO .FALSE.)
 !|  L_SAL         |-->| LOGICAL (.TRUE. = NO SOLID EARTH CORRECTION)
@@ -1772,13 +1789,14 @@
 !+        FOR SCHEMATIC TIDES
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!|  A             |<--| MATRIX
+!|  A_I           |<--| MATRIX
+!|  A_R           |<--| MATRIX
 !|  CID           |-->| GIVEN CONSTITUENTS
 !|  IND           |-->| INDICES OF GIVEN CONTITUENTS
 !|  NC            |-->| NUMBER OF CONSTITUENTS TURNED ON
@@ -1842,7 +1860,7 @@
      &( ZMAJ_R,ZMAJ_I,CID,NCON,TIME,DH,IERR )
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
 !brief    RETURNS CORRECTION FOR THE 16 MINOR CONSTITUENTS
@@ -1850,10 +1868,10 @@
 !+        BASED ON PERTH2 (RICHARD RAY'S PROGRAM)
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  CID           |-->| GIVEN CONSTITUENTS
@@ -1861,7 +1879,8 @@
 !|  IERR          |<--| =-1 IF NOT ENOUGH CONSTITUENTS FOR INFERENCE
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME          |-->| TIME, MODIFIED JULIAN DAY
-!|  ZMAJ          |-->| HC FOR GIVEN CONSTITUENTS
+!|  ZMAJ_I        |-->| HC FOR GIVEN CONSTITUENTS
+!|  ZMAJ_R        |-->| HC FOR GIVEN CONSTITUENTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -1884,7 +1903,7 @@
       DOUBLE PRECISION U(18),F(18),ARG(18)
       DOUBLE PRECISION DTR,RTD
 !     PP VALUE SLIGHTLY DIFFERENT FROM IN ARGUMENTS (=282.94.D0)
-      DOUBLE PRECISION, PARAMETER:: PP=282.8D0
+      DOUBLE PRECISION, PARAMETER :: PP = 282.8D0
 !      COMPLEX(KIND(1.D0)) ZMIN(18)
       DOUBLE PRECISION ZMIN_R(18),ZMIN_I(18)
 !      COMPLEX(KIND(1.D0)) Z8(8)
@@ -2063,8 +2082,8 @@
 !                 DON'T KNOW WHAT TO DO
 !        DH = DH + REAL(ZMIN(I))*F(I)*COS((ARG(I)+U(I))*DTR)-
 !     &           AIMAG(ZMIN(I))*F(I)*SIN((ARG(I)+U(I))*DTR)
-        DH = DH + ZMIN_R(I)*F(I)*COS((ARG(I)+U(I))*DTR) -
-     &            ZMIN_I(I)*F(I)*SIN((ARG(I)+U(I))*DTR)
+        DH = DH + ZMIN_R(I)*F(I)*COS((ARG(I)+U(I))*DTR)
+     &          - ZMIN_I(I)*F(I)*SIN((ARG(I)+U(I))*DTR)
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -2161,9 +2180,9 @@
 !***********************************************************************
 !
 !brief    CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
-!+  INPUT:  ID - DAY, MM - MONTH, IYYY - YEAR
-!+  OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS
-!+  DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
+!+        INPUT:  ID - DAY, MM - MONTH, IYYY - YEAR
+!+        OUTPUT: MJD > 0 - MODIFIED JULIAN DAYS
+!+        DATE >= 11.17.1858 CORRESPONDS TO MJD = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  ID            |<->| DAY
@@ -2244,7 +2263,7 @@
      & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1                                   22/07/2015
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2279,10 +2298,10 @@
 !+        Correction of a bug when MSL .NE. 0.D0
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !warning  (-ZF) should be stored in H as you enter this subroutine
 !
@@ -2360,8 +2379,8 @@
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
       REAL, ALLOCATABLE :: ZT_R(:,:,:),ZT_I(:,:,:)
 !      COMPLEX, ALLOCATABLE :: UT(:,:,:), VT(:,:,:)
-      REAL, ALLOCATABLE :: UT_R(:,:,:), UT_I(:,:,:)
-      REAL, ALLOCATABLE :: VT_R(:,:,:), VT_I(:,:,:)
+      REAL, ALLOCATABLE :: UT_R(:,:,:),UT_I(:,:,:)
+      REAL, ALLOCATABLE :: VT_R(:,:,:),VT_I(:,:,:)
 !      COMPLEX, ALLOCATABLE :: UV(:,:,:)
       REAL, ALLOCATABLE :: UV_R(:,:,:),UV_I(:,:,:)
 !      COMPLEX(KIND(1.D0)), ALLOCATABLE :: ZCON(:),ZCON2(:),ZCON3(:)
@@ -2555,7 +2574,7 @@
         ALLOCATE(INDW(NCON2),STAT=IERR)
         ALLOCATE(C_ID2(NCON2))
         ALLOCATE(ARGHW(NCON2))
-        ALLOCATE(BOR2HW_R(NCON2),BOR2HW_I(NCON2))
+        ALLOCATE(BOR2HW_R(NCON2), BOR2HW_I(NCON2))
       ENDIF
 !
       I = 1
@@ -2722,7 +2741,7 @@
       IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES NIVEAUX'
       IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING LEVELS'
 !
-      ALLOCATE( ZT_R(NCON,N,M),ZT_I(NCON,N,M), MASKT(N,M) )
+      ALLOCATE( ZT_R(NCON,N,M), ZT_I(NCON,N,M), MASKT(N,M) )
       DO J=1,M
         DO I=1,N
           MASKT(I,J) = 0
@@ -2738,7 +2757,7 @@
 !       /!\ reading complex numbers as pairs of double /!\
 !        READ(T2D_FILES(T2DBB1)%LU) ( ( ZT(IC,I,J), I=1,N ), J=1,M )
         READ(T2D_FILES(T2DBB1)%LU)
-     &    ( ( ZT_R(IC,I,J),ZT_I(IC,I,J), I=1,N ), J=1,M )
+     &    ( ( ZT_R(IC,I,J), ZT_I(IC,I,J), I=1,N ), J=1,M )
 !        WHERE( ZT(IC,:,:).NE.CMPLX(0.D0,0.D0) ) MASKT = 1
         DO J=1,M
           DO I=1,N
@@ -2816,7 +2835,7 @@
           ENDIF
 !
 !          BOR2HW(K) = CMPLX( COS(ARGHW(K)), -SIN(ARGHW(K)), KIND(1.D0))
-          BOR2HW_R(K) = COS(ARGHW(K))
+          BOR2HW_R(K) =  COS(ARGHW(K))
           BOR2HW_I(K) = -SIN(ARGHW(K))
         ENDDO
 !
@@ -2824,12 +2843,10 @@
           DO K=1,NCON2
 !            /!\ complex multiplications /!\
 !            TPXO_BOR2(1,IPTFRL,K) = TPXO_BOR2(1,IPTFRL,K)*BOR2HW(K)
-            TMP_R =
-     &           TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_R(K) -
-     &           TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_I(K)
-            TMP_I =
-     &           TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_I(K) +
-     &           TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_R(K)
+            TMP_R = TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_R(K)
+     &            - TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_I(K)
+            TMP_I = TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_I(K)
+     &            + TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_R(K)
             TPXO_BOR2_R(1,IPTFRL,K) = TMP_R
             TPXO_BOR2_I(1,IPTFRL,K) = TMP_I
           ENDDO
@@ -2924,7 +2941,7 @@
           ENDDO
         ENDDO
       ENDDO
-      DEALLOCATE( UV_R,UV_I )
+      DEALLOCATE( UV_R, UV_I )
 !
 !     INTERPOLATE TPXO IN SPACE
 !
@@ -2983,9 +3000,9 @@
 !
         ENDDO
       ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
-        ALLOCATE( ZCON_R(NCON2), ZCON_I(NCON2) )
-        ALLOCATE( ZCON2_R(NCON2),ZCON3_I(NCON2) )
-        ALLOCATE( ZCON3_R(NCON2),ZCON3_I(NCON2) )
+        ALLOCATE( ZCON_R(NCON2),  ZCON_I(NCON2) )
+        ALLOCATE( ZCON2_R(NCON2), ZCON2_I(NCON2) )
+        ALLOCATE( ZCON3_R(NCON2), ZCON3_I(NCON2) )
         DO IPOIN = 1,NPOIN
 !
 !     INITIALISATION AT 0.D0
@@ -3101,7 +3118,7 @@
      & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,LAMBD0,PHI0,INTMICON)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   07/05/2012
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3112,8 +3129,8 @@
 !history  M.S.TURNBULL (HRW), N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        06/12/2011
 !+        V6P2
-!+   Addition of the TPXO tidal model by calling CONDI_TPXO
-!+      (the TPXO model being coded in DECLARATIONS_TPXO)
+!+        Addition of the TPXO tidal model by calling CONDI_TPXO
+!+        (the TPXO model being coded in DECLARATIONS_TPXO)
 !
 !history  C-T PHAM (LNHE)
 !+        07/05/2012
@@ -3126,10 +3143,10 @@
 !+        Schematic tides
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
@@ -3225,9 +3242,9 @@
       REAL, ALLOCATABLE :: UT_R(:,:,:), UT_I(:,:,:)
       REAL, ALLOCATABLE :: VT_R(:,:,:), VT_I(:,:,:)
 !      COMPLEX, ALLOCATABLE :: UV(:,:,:)
-      REAL, ALLOCATABLE :: UV_R(:,:,:),UV_I(:,:,:)
+      REAL, ALLOCATABLE :: UV_R(:,:,:), UV_I(:,:,:)
 !      COMPLEX(KIND(1.D0)), ALLOCATABLE :: ZCON(:)
-      DOUBLE PRECISION, ALLOCATABLE :: ZCON_R(:),ZCON_I(:)
+      DOUBLE PRECISION, ALLOCATABLE :: ZCON_R(:), ZCON_I(:)
       CHARACTER(LEN=4) C_ID_MOD(TPXO_NCMX)
       DOUBLE PRECISION TMP_R,TMP_I
 !
@@ -3436,7 +3453,7 @@
         ALLOCATE(INDW(NCON2),STAT=IERR)
         ALLOCATE(C_ID2(NCON2))
         ALLOCATE(ARGHW(NCON2))
-        ALLOCATE( BOR2HW_R(NCON2), BOR2HW_I(NCON2) )
+        ALLOCATE(BOR2HW_R(NCON2), BOR2HW_I(NCON2))
       ENDIF
 !
       I = 1
@@ -3603,7 +3620,7 @@
       IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES NIVEAUX'
       IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING LEVELS'
 !
-      ALLOCATE( ZT_R(NCON,N,M),ZT_I(NCON,N,M), MASKT(N,M) )
+      ALLOCATE( ZT_R(NCON,N,M), ZT_I(NCON,N,M), MASKT(N,M) )
       DO J=1,M
         DO I=1,N
           MASKT(I,J) = 0
@@ -3619,7 +3636,7 @@
 !       /!\ reading complex numbers as pairs of double /!\
 !        READ(T2D_FILES(T2DBB1)%LU) ( ( ZT(IC,I,J), I=1,N ), J=1,M )
         READ(T2D_FILES(T2DBB1)%LU)
-     &    ( ( ZT_R(IC,I,J),ZT_I(IC,I,J), I=1,N ), J=1,M )
+     &    ( ( ZT_R(IC,I,J), ZT_I(IC,I,J), I=1,N ), J=1,M )
 !        /!\ handle with care /!\
 !        WHERE( ZT(IC,:,:).NE.CMPLX(0.D0,0.D0) ) MASKT = 1
         DO J=1,M
@@ -3690,12 +3707,10 @@
           DO K=1,NCON2
 !         /!\ complex multiplications /!\
 !            TPXO_BOR2(1,IPTFRL,K) = TPXO_BOR2(1,IPTFRL,K)*BOR2HW(K)
-            TMP_R =
-     &           TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_R(K) -
-     &           TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_I(K)
-            TMP_I =
-     &           TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_I(K) +
-     &           TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_R(K)
+            TMP_R = TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_R(K)
+     &            - TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_I(K)
+            TMP_I = TPXO_BOR2_R(1,IPTFRL,K)*BOR2HW_I(K)
+     &            + TPXO_BOR2_I(1,IPTFRL,K)*BOR2HW_R(K)
             TPXO_BOR2_R(1,IPTFRL,K) = TMP_R
             TPXO_BOR2_I(1,IPTFRL,K) = TMP_I
           ENDDO
@@ -3758,7 +3773,7 @@
           ENDDO
         ENDDO
       ENDDO
-      DEALLOCATE( UV_R,UV_I )
+      DEALLOCATE( UV_R, UV_I )
 !
 !     INTERPOLATE TPXO IN SPACE
 !
@@ -3802,10 +3817,10 @@
 !     VELOCITY READ IN M2/S
 !         /!\ complex multiplications /!\
 !              TPXO_BOR2(2,TPXO_NFR(IPOIN),K) = ZCON(K)*BOR2HW(K)
-              TPXO_BOR2_R(2,TPXO_NFR(IPOIN),K) =
-     &          ZCON_R(K)*BOR2HW_R(K) - ZCON_I(K)*BOR2HW_I(K)
-              TPXO_BOR2_I(2,TPXO_NFR(IPOIN),K) =
-     &          ZCON_R(K)*BOR2HW_I(K) + ZCON_I(K)*BOR2HW_R(K)
+              TPXO_BOR2_R(2,TPXO_NFR(IPOIN),K) = ZCON_R(K)*BOR2HW_R(K)
+     &                                         - ZCON_I(K)*BOR2HW_I(K)
+              TPXO_BOR2_I(2,TPXO_NFR(IPOIN),K) = ZCON_R(K)*BOR2HW_I(K)
+     &                                         + ZCON_I(K)*BOR2HW_R(K)
             ENDDO
           ENDIF
 !
@@ -3817,10 +3832,10 @@
 !     VELOCITY READ IN M2/S
 !         /!\ complex multiplications /!\
 !              TPXO_BOR2(3,TPXO_NFR(IPOIN),K) = ZCON(K)*BOR2HW(K)
-              TPXO_BOR2_R(3,TPXO_NFR(IPOIN),K) =
-     &          ZCON_R(K)*BOR2HW_R(K) - ZCON_I(K)*BOR2HW_I(K)
-              TPXO_BOR2_I(3,TPXO_NFR(IPOIN),K) =
-     &          ZCON_R(K)*BOR2HW_I(K) - ZCON_I(K)*BOR2HW_R(K)
+              TPXO_BOR2_R(3,TPXO_NFR(IPOIN),K) = ZCON_R(K)*BOR2HW_R(K)
+     &                                         - ZCON_I(K)*BOR2HW_I(K)
+              TPXO_BOR2_I(3,TPXO_NFR(IPOIN),K) = ZCON_R(K)*BOR2HW_I(K)
+     &                                         + ZCON_I(K)*BOR2HW_R(K)
             ENDDO
           ENDIF
 !
@@ -3999,7 +4014,7 @@
      & MSL)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   25/10/2012
+! TELEMAC2D   V7P2                                   26/01/2016
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -4015,10 +4030,10 @@
 !+        TELEMAC-2D AND 3D
 !
 !history  S.E.BOURBAN (HRW)
-!+   26/01/2016
-!+   V7P2
-!+   Replacement of COMPLEX numbers by their imaginary and real parts
-!+   (to be compatible with algorithmic differentiation tools)
+!+        26/01/2016
+!+        V7P2
+!+        Replacement of COMPLEX numbers by their imaginary and real parts
+!+        (to be compatible with algorithmic differentiation tools)
 !
 !warning  (-ZF) should be stored in H as you enter this subroutine
 !
@@ -4248,7 +4263,7 @@
       IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES NIVEAUX'
       IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING LEVELS'
 !
-      ALLOCATE( ZT_R(NCON,N,M),ZT_I(NCON,N,M), MASKT(N,M) )
+      ALLOCATE( ZT_R(NCON,N,M), ZT_I(NCON,N,M), MASKT(N,M) )
       DO J=1,M
         DO I=1,N
           MASKT(I,J) = 0
@@ -4264,7 +4279,7 @@
 !       /!\ reading complex numbers as pairs of double /!\
 !        READ(T2D_FILES(T2DBB1)%LU) ( ( ZT(IC,I,J), I=1,N ), J=1,M )
         READ(T2D_FILES(T2DBB1)%LU)
-     &    ( ( ZT_R(IC,I,J),ZT_I(IC,I,J), I=1,N ), J=1,M )
+     &    ( ( ZT_R(IC,I,J), ZT_I(IC,I,J), I=1,N ), J=1,M )
 !        /!\ handle with care /!\
 !        WHERE( ZT(IC,:,:).NE.CMPLX(0.D0,0.D0) ) MASKT = 1
         DO J=1,M
@@ -4288,8 +4303,7 @@
           H(IPOIN) = 0.D0
           DO I=1,NCON
 !            H(IPOIN) = H(IPOIN) + ABS(ZCON(I))
-            H(IPOIN) = H(IPOIN) +
-     &        SQRT( ZCON_R(I)*ZCON_R(I) + ZCON_I(I)*ZCON_I(I) )
+            H(IPOIN) = H(IPOIN) + SQRT(ZCON_R(I)**2+ZCON_I(I)**2)
           ENDDO
           H(IPOIN) = CAMPLIF*H(IPOIN)
         ELSE
