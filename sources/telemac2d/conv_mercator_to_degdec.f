@@ -26,6 +26,12 @@
 !+        V6P2
 !+  NAG doesn't like EPSILON -> renamed to EPSI
 !
+!history  S.E.BOURBAN (HRW) and M.S.TURNBYLL (HRW)
+!+   28/01/2016
+!+   V7P2
+!+   Replacement of COMPLEX numbers by their imaginary and real parts
+!+   (to be compatible with algorithmic differentiation tools)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LAMBDATAB      |<--| LONGITUDE (DECIMAL DEGREES)
 !| LAT0           |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
@@ -63,7 +69,8 @@
       DOUBLE PRECISION X,Y,LAMBDA,PHI
       DOUBLE PRECISION CITM(5)
       DOUBLE PRECISION, PARAMETER :: RADIUS = 6371000.D0
-      COMPLEX(KIND(1.D0)) ZPRIME,ZZZ
+!      COMPLEX(KIND(1.D0)) ZPRIME,ZZZ
+      DOUBLE PRECISION ZPRIME_R,ZPRIME_I,ZZZ_R,ZZZ_I
 !
       INTEGER I,J,K
 !
@@ -150,16 +157,25 @@
         X = XTAB(J)
         Y = YTAB(J)
 !       ZPRIME = DCMPLX((Y-YS), (X-XS))/NNN/CITM(1)
-        ZPRIME = CMPLX(Y-YS,X-XS,KIND(1.D0))/NNN/CITM(1)
+!        ZPRIME = CMPLX(Y-YS,X-XS,KIND(1.D0))/NNN/CITM(1)
+        ZPRIME_R = (Y-YS)/NNN/CITM(1)
+        ZPRIME_I = (X-XS)/NNN/CITM(1)
 
-        ZZZ = ZPRIME
+        ZZZ_R = ZPRIME_R
+        ZZZ_I = ZPRIME_I
 
         DO K=1,4
-          ZZZ = ZZZ - CITM(K+1)*SIN(2.D0*REAL(K)*ZPRIME)
+!          ZZZ = ZZZ - CITM(K+1)*SIN(2.D0*REAL(K)*ZPRIME)
+          ZZZ_R = ZZZ_R - CITM(K+1)*(
+     &      SIN(2.D0*REAL(K)*ZPRIME_R)*COSH(2.D0*REAL(K)*ZPRIME_I) )
+          ZZZ_I = ZZZ_I - CITM(K+1)*(
+     &      COS(2.D0*REAL(K)*ZPRIME_R)*SINH(2.D0*REAL(K)*ZPRIME_I) )
         ENDDO
 
-        LATISO  =  REAL(ZZZ)
-        LATISOS = AIMAG(ZZZ)
+!        LATISO  =  REAL(ZZZ)
+        LATISO  = ZZZ_R
+!        LATISOS = AIMAG(ZZZ)
+        LATISOS = ZZZ_I
 !
         LAMBDA = LAMBDAC + ATAN(SINH(LATISOS)/COS(LATISO))
         PHI    =           ASIN(SIN(LATISO)/COSH(LATISOS))
