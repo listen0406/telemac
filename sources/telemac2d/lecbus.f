@@ -6,7 +6,7 @@
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,IFIC,MESH)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   23/05/2012
+! TELEMAC2D   V7P1                                   08/02/2016
 !***********************************************************************
 !
 !brief    READS THE DATA FOR TUBES/BRIDGES.
@@ -20,6 +20,11 @@
 !+        30/07/2012
 !+        V6P2
 !+   Parallelism
+!
+!history  C.COULET (ARTELIA)
+!+        08/02/2016
+!+        V7P1
+!+   Secutity added to avoid ALTBUS value to be lower than bottom
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |<--| ELEVATION OF ENTRY AND EXIT OF TUBES
@@ -43,6 +48,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC2D, ONLY: ZF
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
@@ -64,7 +70,7 @@
 !
       INTEGER N
 !
-      DOUBLE PRECISION XSOR,YSOR,XENT,YENT
+      DOUBLE PRECISION XSOR,YSOR,ZSOR,XENT,YENT,ZENT
 !     DOUBLE PRECISION ANG1,ANG2
       DOUBLE PRECISION DX,DY,ANG
 !
@@ -97,23 +103,31 @@
         IF(ENTBUS(N).GT.0) THEN
           XENT=MESH%X%R(ENTBUS(N))
           YENT=MESH%Y%R(ENTBUS(N))
+          ZENT=ZF%R(ENTBUS(N))
         ELSE
           XENT=0.D0
           YENT=0.D0
+          ZENT=0.D0
         ENDIF
         IF(SORBUS(N).GT.0) THEN
           XSOR=MESH%X%R(SORBUS(N))
           YSOR=MESH%Y%R(SORBUS(N))
+          ZSOR=ZF%R(SORBUS(N))
         ELSE
           XSOR=0.D0
           YSOR=0.D0
+          ZSOR=0.D0
         ENDIF
         IF(NCSIZE.GT.1) THEN
           XENT=P_DMAX(XENT)+P_DMIN(XENT)
           YENT=P_DMAX(YENT)+P_DMIN(YENT)
+          ZENT=P_DMAX(ZENT)+P_DMIN(ZENT)
           XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
           YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
+          ZSOR=P_DMAX(ZSOR)+P_DMIN(ZSOR)
         ENDIF
+        ALTBUS(N,1) = MAX(ALTBUS(N,1),ZENT)
+        ALTBUS(N,2) = MAX(ALTBUS(N,2),ZSOR)
         DX  = XSOR-XENT
         DY  = YSOR-YENT
         ANG = DATAN(DY/DX)
