@@ -92,37 +92,23 @@
 !
       RETURN
       END
-!                       ***************************
-                        SUBROUTINE PRERES_TELEMAC2D
-!                       ***************************
+!                    ***************************
+                     SUBROUTINE PRERES_TELEMAC2D
+!                    ***************************
+     &    (IMP,LEO)
+!
 !
 !***********************************************************************
-!  TELEMAC 2D VERSION 5.0    17/08/94    J-M HERVOUET (LNH) 30 87 80 18
-!
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
-!     FONCTION  : PREPARATION DE VARIABLES QUI SERONT ECRITES SUR
-!                 LE FICHIER DE RESULTATS OU SUR LE LISTING.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |      LT        | -->| NUMERO D'ITERATION
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-!  APPELE PAR : TELMAC
-!
-!  SOUS-PROGRAMME APPELE : OV
-!
-!***********************************************************************
+!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!+                THE RESULTS FILE OR TO THE LISTING.
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_TELEMAC2D
 !
       IMPLICIT NONE
       INTEGER LNG,LU
@@ -130,28 +116,168 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL ,INTENT(INOUT)::IMP,LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL IMP,LEO
+      INTEGER LTT,N,IMAX,I
 !
-      INTEGER LTT,N,IMAX
+      LOGICAL DEJA1,DEJA2
 !
       DOUBLE PRECISION HHPLG,XMAX
       DOUBLE PRECISION PI, PER, WPLG, A, B, PHI
+      DOUBLE PRECISION, PARAMETER:: EPSS=1.E-10
+      DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
 !
       INTRINSIC MAX,SQRT
+      DATA DEJA1/.FALSE./
+      DATA DEJA2/.FALSE./
+      SAVE DEJA1,DEJA2
 !
 !-----------------------------------------------------------------------
 !
-! LOGIQUES POUR DECIDER DES SORTIES
+!
+!     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
+!     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
+!     FOR FURTHER COMPUTATIONS)
+      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
+        LISPRD=1
+        LEOPRD=1
+      ENDIF
 !
       IMP=.FALSE.
       LEO=.FALSE.
-      LTT=(LT/LISPRD)*LISPRD
-      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.LT.GE.PTINIL) IMP=.TRUE.
-      LTT=(LT/LEOPRD)*LEOPRD
-      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.LT.GE.PTINIG) LEO=.TRUE.
+!     Always write the intial conditions
+      IF(LT.EQ.0) THEN
+        IMP=.TRUE.
+        LEO=.TRUE.
+        COMPLEO=0
+      ELSE
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!         FEM
+          LTT=(LT/LISPRD)*LISPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
+          LTT=(LT/LEOPRD)*LEOPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+!         FOR GRAPHICAL OUTPUTS          
+          IF(LEO)COMPLEO=COMPLEO+1
+        ELSE
+!         FVM
+          GPRDTIME=LEOPRD*DTINI
+          LPRDTIME=LISPRD*DTINI
+          IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(LT.GE.PTINIG)THEN
+!           GRAPHIC OUTPUT
+            LTT=CEILING(AT/GPRDTIME)
+            RESTE=(LTT*GPRDTIME-AT)/GPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              LEO=.TRUE.
+              COMPLEO=COMPLEO+1
+            ENDIF
+            
+          ENDIF
+          IF(LT.GT.PTINIL)THEN
+!           LISTING OUTPUT
+            LTT=CEILING(AT/LPRDTIME)
+            RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              IMP=.TRUE.
+            ENDIF
+          ENDIF
+        ENDIF
+      ENDIF
+!
+!
+!-----------------------------------------------------------------------
+!
+! 1)  PART WHICH MUST BE DONE EVEN IF THERE IS NO OUTPUT FOR THIS STEP
+!     BUT ONLY AFTER FIRST TIME STEP FOR GRAPHIC PRINTOUTS
+!
+!-----------------------------------------------------------------------
+!
+      IF(NPERIAF.GT.0.AND.LT.EQ.0) THEN
+!       FOR OUTPUT OF INITIAL CONDITIONS
+        CALL OS('X=C     ',AMPL,AMPL,AMPL,0.D0)
+        CALL OS('X=C     ',PHAS,PHAS,PHAS,0.D0)
+      ENDIF
+!------------------------------------------------------------------
+!
+! 1)  PART WHICH MUST BE DONE EVEN IF THERE IS NO OUTPUT FOR THIS TIMESTEP
+!     BUT ONLY AFTER FIRST TIMESTEP FOR GRAPHIC PRINTOUTS
+!
+!-----------------------------------------------------------------------
+!
+      IF(LT.GE.PTINIG) THEN
+!
+!=======================================================================
+! COMPUTES THE MAXIMUM ELEVATION AND ASSOCIATED TIME
+!=======================================================================
+!
+      IF(SORLEO(27).OR.SORIMP(27)) THEN
+        IF(.NOT.DEJA1) THEN
+          CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
+          CALL OS('X=C     ',X=TMAXZ,C=AT)
+          DEJA1=.TRUE.
+        ELSE
+          DO N=1,NPOIN
+            XMAX=H%R(N)+ZF%R(N)
+!           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
+            IF(XMAX.GT.MAXZ%R(N).AND.H%R(N).GT.0.01D0) THEN
+              MAXZ%R(N)=XMAX
+              IF(SORLEO(28).OR.SORIMP(28)) TMAXZ%R(N)=AT
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!=======================================================================
+! COMPUTES THE MAXIMUM SPEED AND ASSOCIATED TIME
+!=======================================================================
+!
+      IF(SORLEO(29).OR.SORIMP(29)) THEN
+        IF(.NOT.DEJA2) THEN
+          CALL OS('X=C     ',X=MAXV ,C=0.D0)
+          CALL OS('X=C     ',X=TMAXV,C=AT)
+          DEJA2=.TRUE.
+        ELSE
+          DO N=1,NPOIN
+            XMAX=SQRT(U%R(N)**2+V%R(N)**2)
+!           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
+            IF(XMAX.GT.MAXV%R(N).AND.H%R(N).GT.0.01D0) THEN
+              MAXV%R(N)=XMAX
+              IF(SORLEO(30).OR.SORIMP(30)) TMAXV%R(N)=AT
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      ELSE
+!
+!     CASE WHERE OUTINI=.TRUE. : PRIORITY ON PTINIG, VALUES FOR LT=0
+!     OTHERWISE THEY WOULD NOT BE INITIALISED
+        IF(SORLEO(27).OR.SORIMP(27)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
+        IF(SORLEO(28).OR.SORIMP(28)) CALL OS('X=C     ',X=TMAXZ,C=AT)
+        IF(SORLEO(29).OR.SORIMP(29)) CALL OS('X=C     ',X=MAXV ,C=0.D0)
+        IF(SORLEO(30).OR.SORIMP(30)) CALL OS('X=C     ',X=TMAXV,C=AT)
+!
+!     ENDIF FOR : IF(LT.GE.PTINIG) THEN
+      ENDIF
+!
+!
+!-----------------------------------------------------------------------
+!
+! 2)  PART WHICH MUST BE DONE ONLY IF THERE IS AN OUTPUT FOR THIS STEP
+!
+!-----------------------------------------------------------------------
 !
 !     PAS D'IMPRESSION, PAS DE SORTIE SUR FICHIER, ON RESSORT
       IF(.NOT.(LEO.OR.IMP)) GO TO 1000
@@ -263,8 +389,8 @@
 !                       ***************************
                         SUBROUTINE NOMVAR_TELEMAC2D
 !                       ***************************
-!
-     &(TEXTE,TEXTPR,MNEMO,NPERIAF)
+     &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
+     & NAMES_PRIVE,SECCURRENTS)
 !
 !***********************************************************************
 !  TELEMAC 2D VERSION 5.2    17/08/94    J-M HERVOUET (LNH) 30 87 80 18
@@ -295,20 +421,26 @@
 ! SOUS-PROGAMME APPELE : NEANT
 !
 !**********************************************************************
-!
+      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC
       IMPLICIT NONE
       INTEGER LNG,LU
       COMMON/INFO/LNG,LU
 !
-      CHARACTER*32 TEXTE(*),TEXTPR(*)
-      CHARACTER*8  MNEMO(*)
-      INTEGER, INTENT(IN) :: NPERIAF
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
+      INTEGER, INTENT(IN)              :: NPERIAF,NTRAC,N_NAMES_PRIV
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
+      CHARACTER(LEN=8),  INTENT(INOUT) :: MNEMO(*)
+      CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(*),NAMES_PRIVE(4)
+      LOGICAL, INTENT(IN)              :: SECCURRENTS
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
       DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
      &                     '10','11','12','13','14','15','16','17','18',
      &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
+     &                     '28','29','30','31','32','33','34'/
       INTEGER I
 !
 !-----------------------------------------------------------------------
@@ -526,18 +658,63 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ANALYSES DE FOURIERS
+!     FOURIER ANALYSES
 !
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
-          TEXTE(31+2*(I-1)) =  'AMPLI PERIODE '
-     &                       //I_IN_2_LETTERS(I)
-     &                       //'M               '
-          MNEMO(31+2*(I-1)) = 'AMPL'//I_IN_2_LETTERS(I)//'  '
-          TEXTE(32+2*(I-1)) =  'PHASE PERIODE '
-     &                       //I_IN_2_LETTERS(I)
-     &                       //'DEGRES          '
-          MNEMO(32+2*(I-1)) = 'PHAS'//I_IN_2_LETTERS(I)//'  '
+          IF(LNG.EQ.1) THEN
+            TEXTE(34+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'M               '
+            TEXTE(35+NTRAC+2*(I-1)) =  'PHASE PERIODE '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'DEGRES          '
+            TEXTPR(34+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'M               '
+            TEXTPR(35+NTRAC+2*(I-1)) =  'PHASE PERIODE '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'DEGRES          '
+          ELSE
+            TEXTE(34+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'M               '
+            TEXTE(35+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'DEGRES          '
+            TEXTPR(34+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'M               '
+            TEXTPR(35+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
+     &                         //I_IN_2_LETTERS(I)
+     &                         //'DEGRES          '
+          ENDIF
+          MNEMO(34+NTRAC+2*(I-1)) = 'AMPL'//I_IN_2_LETTERS(I)//'  '
+          MNEMO(35+NTRAC+2*(I-1)) = 'PHAS'//I_IN_2_LETTERS(I)//'  '
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     TRACERS
+!
+      IF(NTRAC.GT.0) THEN
+        DO I=1,NTRAC
+          TEXTE(33+I)  = NAMETRAC(I)
+          TEXTPR(33+I) = NAMETRAC(I)
+          MNEMO(33+I)  = 'T'//I_IN_2_LETTERS(I)//'   '
+        ENDDO
+!       OMEGA FOR SECONDARY CURRENTS
+        IF(SECCURRENTS) THEN
+          TEXTE(33+IND_SEC) = NAMETRAC(IND_SEC)
+          TEXTPR(33+IND_SEC)= NAMETRAC(IND_SEC)
+          MNEMO(33+IND_SEC) = 'OMEGA   '
+        ENDIF
+      ENDIF
+      IF(N_NAMES_PRIV.GT.0) THEN
+        DO I=1,N_NAMES_PRIV
+          TEXTE(22+I)  = NAMES_PRIVE(I)
+          TEXTPR(22+I) = NAMES_PRIVE(I)
         ENDDO
       ENDIF
 !

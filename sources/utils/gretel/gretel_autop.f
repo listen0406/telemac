@@ -129,9 +129,8 @@
       DEALLOCATE(VAR_NAME)
       DEALLOCATE(VAR_UNIT)
 !
-!     VS TO YA : DO WE STILL NEED THIS IF NPLAN IS GIVEN IN INPUT FILE ?
-!      ! WE NEED TO GET THE NUMBER OF PLANES IN THE PARTITIONNED FILE
-!      ! TO KNOW IF WE NEED TO TRANFORM THE GEOMETRY IN 3D GEOMETRY
+!     WE NEED TO GET THE NUMBER OF PLANES IN THE PARTITIONNED FILE
+!     TO KNOW IF WE NEED TO TRANFORM THE GEOMETRY IN 3D GEOMETRY
       CALL GET_MESH_NPLAN(RESFORMAT,NRESPAR,NPLAN_RES,IERR)
       CALL CHECK_CALL(IERR,"GRETEL:MESH_NPLAN")
 !
@@ -182,8 +181,8 @@
       CALL CHECK_CALL(IERR,'GRETEL:CLOSE_MESH:GEO')
 
       !
-      ! Update coordiantes with coordinates from the partitionned files 
-      ! as they could have been modified by corrxy 
+      ! Update coordiantes with coordinates from the partitionned files
+      ! as they could have been modified by corrxy
       IF(NPLAN_RES.EQ.0) THEN
         NDIM = 2
       ELSE
