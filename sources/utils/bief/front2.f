@@ -369,14 +369,14 @@
      &       /,1X,'         POINT SOLIDE ENTRE DEUX POINTS LIQUIDES')
 105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
      &       /,1X,'         SOLID POINT BETWEEN TWO LIQUID POINTS')
-90    FORMAT(/,1X,'FRONTIERE ',1I3,' : ',/,1X,
+90    FORMAT(/,1X,'FRONTIERE ',1I4,' : ',/,1X,
      &            ' DEBUT AU POINT DE BORD ',1I8,
      &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7,
      &       /,1X,' FIN AU POINT DE BORD ',1I8,
      &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7)
-190   FORMAT(/,1X,'BOUNDARY ',1I3,' : ',/,1X,
+190   FORMAT(/,1X,'BOUNDARY ',1I4,' : ',/,1X,
      &            ' BEGINS AT BOUNDARY POINT: ',1I8,
      &            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,
      &            ' AND COORDINATES: ',G16.7,3X,G16.7,
@@ -390,14 +390,14 @@
 !
       IF(LNG.EQ.1) THEN
         WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-        WRITE(LU,*) '         AUGMENTER LE'
+        WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
         WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
         WRITE(LU,*) '         DANS LE CODE APPELANT'
         WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
       ENDIF
       IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-        WRITE(LU,*) '        INCREASE THE'
+        WRITE(LU,*) '        INCREASE THE KEYWORD'
         WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
         WRITE(LU,*) '        IN THE CALLING PROGRAM'
         WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
