@@ -294,7 +294,7 @@ files: bief_def.f
   dwnup1.f
   downup.f
   trid3d.f
-  gracjg.f
+  gracjg.F
   equnor.f
   um1x09.f
   um1x04.f
@@ -562,7 +562,7 @@ files: declarations_sisyphe.f
   dredgesim_interface.F
   maxslope.f
   condis_sisyphe.f
-  init_constant.f
+  init_constant.F
   disimp.f
   read_fic_conc.f
   cgl.f
@@ -659,7 +659,7 @@ files: declarations_sisyphe.f
   mean_grain_size.f
   init_zero.f
   entete_sisyphe.f
-  sisyphe.f
+  sisyphe.F
   read_sections_sisyphe.f
   point_sisyphe.f
   lecdon_split_outputpoints.f
@@ -848,7 +848,7 @@ files: friction_def.f
   fdnrst.f
   wrihyd.f
   tel4del.f
-  telemac2d.f
+  telemac2d.F
   read_sections_telemac2d.f
   point_telemac2d.f
   nomvar_telemac2d.f
@@ -858,7 +858,7 @@ files: friction_def.f
   newstr.f
   interpol.f
   homere_adj_t2d.f
-  homere_telemac2d.f
+  homere_telemac2d.F
 
 [tomawac]
 path: <root>|sources|tomawac

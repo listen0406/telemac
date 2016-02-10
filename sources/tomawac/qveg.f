@@ -66,7 +66,7 @@
       CD = 0.2D0
 !     VEGETATION HEIGHT
       DV = 2.D0
-!TF   NEXT LINE USELESS 
+!TF   NEXT LINE USELESS
 !      ALFA = 0.9D0
       C1 = - SQRT(2.D0/PI)*GRAVIT**2
       CVEG = C1*CD*BV*NV/(DEUPI**3)
@@ -82,7 +82,7 @@
         NUM = SHAKH*(SHAKH**2 + 3.D0)
         DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
         AUX = (XKMOY(IP)/FMOY(IP))**3
-        BETA(IP) = RO*CVEG*AUX*(NUM/DENUM)*DSQRT(VARIAN(IP))
+        BETA(IP) = RO*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
       ENDDO
 !
 !

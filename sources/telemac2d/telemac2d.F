@@ -390,6 +390,14 @@
 !
 !-----------------------------------------------------------------------
 !
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_BEGIN
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
+!
       IF(PRESENT(NITERORI)) THEN
         TOTAL_ITER = NITERORI
       ELSE
@@ -454,6 +462,14 @@
 !=======================================================================
 !
 ! : 1          READS, PREPARES AND CONTROLS THE DATA
+!
+!=======================================================================
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_INITIALISATION_BEGIN
+#endif
+!< JR @ RWTH
 !
 !=======================================================================
 !
@@ -1144,6 +1160,14 @@
         CALL OS('X=Y     ',X=V_Z_0   ,Y=V_Z)
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_INITIALISATION_END
+#endif
+!< JR @ RWTH
+!
 !=======================================================================
 ! END OF INITIAL CONDITIONS
 !=======================================================================
@@ -1429,6 +1453,16 @@
       ENDIF
 !
 700   CONTINUE
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_TIMESTEP_BEGIN
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
 !
       IF(PASS.EQ.1) THEN
         IF(CODE(1:7).EQ.'ESTEL3D') THEN
@@ -1872,6 +1906,14 @@
       DO ISOUSI = 1 , NSOUSI
       IF(DEBUG.GT.0) WRITE(LU,*) 'BOUCLE 701 ISOUSI=',ISOUSI
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_SUBITERATION_BEGIN
+#endif
+!< JR @ RWTH
+!
 !=======================================================================
 !
 ! : 4                     ADVECTION
@@ -2157,6 +2199,14 @@
         CALL CHPCON(UCONV,VCONV,U,V,UN,VN,TETAU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCON'
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_SUBITERATION_END
+#endif
+!< JR @ RWTH
 !
 !=======================================================================
 ! END OF THE LOOP OF THE SUB-ITERATIONS
@@ -2675,6 +2725,15 @@
 !
       YAFLULIM=.FALSE.
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_TIMESTEP_END
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
 !
 ! 700: TIME LOOP
 !
@@ -2692,6 +2751,14 @@
 18    FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
 19    FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_END
+#endif
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
