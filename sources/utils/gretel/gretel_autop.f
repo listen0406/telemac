@@ -31,7 +31,7 @@
       INTEGER LI
       CHARACTER(LEN=250), INTENT(IN) :: GEO
       CHARACTER(LEN=250), INTENT(IN) :: RES
-      CHARACTER(LEN=8),   INTENT(IN) :: GEOFORMAT,RESFORMAT
+      CHARACTER(LEN=8),   INTENT(INOUT) :: GEOFORMAT,RESFORMAT
       INTEGER,            INTENT(IN) :: NPROC
       INTEGER,            INTENT(INOUT) :: NPLAN_RES
 !
@@ -181,8 +181,8 @@
       CALL CHECK_CALL(IERR,'GRETEL:CLOSE_MESH:GEO')
 
       !
-      ! Update coordiantes with coordinates from the partitionned files 
-      ! as they could have been modified by corrxy 
+      ! Update coordiantes with coordinates from the partitionned files
+      ! as they could have been modified by corrxy
       IF(NPLAN_RES.EQ.0) THEN
         NDIM = 2
       ELSE

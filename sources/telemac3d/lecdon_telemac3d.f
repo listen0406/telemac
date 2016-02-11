@@ -70,6 +70,11 @@
 !+  Checking that wave driven currents will be given if they have to be
 !+  taken into account.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        01/02/2016
+!+        V7P1
+!+  Adding the line CALL MAJUS(COUPLING) like in Telemac-2D.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -645,7 +650,7 @@
 !     NUMBERS OF THE POINT TO CALIBRATE HIGH WATER (SCHEMATIC TIDES)
       ICALHWB = MOTINT(ADRESS(1,119))
       ICALHWG = MOTINT(ADRESS(1,120))
-!     OPTION FOR THE COMPUTATION OF THE LATERAL BOUNDARY CONDITIONS OF K 
+!     OPTION FOR THE COMPUTATION OF THE LATERAL BOUNDARY CONDITIONS OF K
       OPTBCKE = MOTINT(ADRESS(1,56))
 !
 ! REAL KEYWORDS
@@ -858,7 +863,7 @@
 ! NON-HYDROSTATIC
 !
       SLVPOI%EPS = MOTREA( ADRESS(2, 71) )
-!     FOR MOTREA( ADRESS(2, 72) ) SEE AFTER REAL 87 
+!     FOR MOTREA( ADRESS(2, 72) ) SEE AFTER REAL 87
       SLVPRJ%EPS = MOTREA( ADRESS(2, 73) )
 !     ?????      = MOTREA( ADRESS(2, 74) )
       PHILAT     = MOTREA( ADRESS(2, 75) )
@@ -1214,6 +1219,7 @@
 !
 !     COUPLING IN BIEF DECLARATIONS
       COUPLING = MOTCAR(ADRESS(4,62))(1:74)
+      CALL MAJUS(COUPLING)
 !     63-71 : DELWAQ FILES
       T3D_FILES(T3DDL1)%NAME=MOTCAR( ADRESS(4,63) )
       T3D_FILES(T3DDL2)%NAME=MOTCAR( ADRESS(4,64) )
