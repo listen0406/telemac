@@ -34,13 +34,8 @@
 !     INTEGER(KIND=K8) :: I (I WILL BE A 8-BYTE INTEGER)
 !
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifdef __COMPAD__
       INTEGER, PARAMETER :: K4  = SELECTED_INT_KIND(8)
       INTEGER, PARAMETER :: K8  = SELECTED_INT_KIND(16)
-#else
-      INTEGER, PARAMETER :: K4  = 4
-      INTEGER, PARAMETER :: K8  = 8
-#endif !! __COMPAD__
 !! COMPAD-DCO  original code
 !!      INTEGER, PARAMETER :: K4  = 4
 !!      INTEGER, PARAMETER :: K8  = 8
