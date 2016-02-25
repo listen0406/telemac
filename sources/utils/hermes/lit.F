@@ -57,10 +57,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifdef __DCO_A1S__
+#ifdef COMPAD_DCO_A1S
       USE DCO
       USE DCO_A1S
-#elif __DCO_T1S__
+#elif COMPAD_DCO_T1S
       USE DCO
       USE DCO_T1S
 #endif
@@ -77,18 +77,18 @@
       CHARACTER*(*), INTENT(IN)       :: TYPE,STD2
       INTEGER, INTENT(INOUT)          :: I(NVAL)
   !! COMPAD-DCO  BEGIN  JR2016 
-#ifdef __DCO_A1S__
+#ifdef COMPAD_DCO_A1S
       TYPE(DCO_A1S_TYPE), INTENT(INOUT) :: X(NVAL)
       TYPE(DCO_A1S_TYPE), INTENT(INOUT) :: W(NVAL)
       REAL, INTENT(INOUT)               :: WR4(NVAL)
-#elif __DCO_T1S__
+#elif COMPAD_DCO_T1S
       TYPE(DCO_T1S_TYPE), INTENT(INOUT) :: X(NVAL)
       TYPE(DCO_T1S_TYPE), INTENT(INOUT) :: W(NVAL)
       REAL, INTENT(INOUT)               :: WR4(NVAL)
 #else
       DOUBLE PRECISION, INTENT(INOUT) :: X(NVAL)
       REAL, INTENT(INOUT)             :: W(NVAL)
-#endif !! __COMPAD__
+#endif
 !! COMPAD-DCO  original code
 !!    DOUBLE PRECISION, INTENT(INOUT) :: X(NVAL)
 !!      REAL, INTENT(INOUT)             :: W(NVAL)
@@ -118,7 +118,7 @@
 !
         IF(TYPE(1:2).EQ.'R4') THEN
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifndef __DCO__
+#ifndef COMPAD
           READ(CANAL,END=100,ERR=101)(W(J),J=1,NVAL)
           DO J=1,NVAL
             X(J) = DBLE(W(J))
@@ -128,7 +128,7 @@
           READ(CANAL,END=100,ERR=101)(WR4,J=1,NVAL)
           !  set X to passive value, let assignment handle all other components
           X = DBLE(WR4)
-#endif !! __COMPAD__
+#endif !! COMPAD
 !! COMPAD-DCO  original code
 !!          READ(CANAL,END=100,ERR=101)(W(J),J=1,NVAL)
 !!          DO J=1,NVAL
@@ -137,14 +137,14 @@
 !! COMPAD-DCO  END    JR2015 
         ELSEIF(TYPE(1:2).EQ.'R8') THEN
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifndef __COMPAD__
+#ifndef COMPAD
           READ(CANAL,END=100,ERR=101)(X(J),J=1,NVAL)
 #else
           !  set X to passive zero value, let assignment handle all components
           X = 0.D0
           !  read value component of X only
           READ(CANAL,END=100,ERR=101)(X(J)%v,J=1,NVAL)
-#endif !! __COMPAD__
+#endif !! COMPAD
 !! COMPAD-DCO  original code
 !!          READ(CANAL,END=100,ERR=101)(X(J),J=1,NVAL)
 !! COMPAD-DCO  END    JR2015 
