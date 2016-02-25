@@ -510,7 +510,7 @@ files: interface_hermes.f
   get_mesh_nptir.f
   get_mesh_dimension.f
   set_header.f
-  lit.f
+  lit.F
   ecri2.f
   open_mesh.f
   open_bnd.f
