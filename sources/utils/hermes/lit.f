@@ -1,3 +1,26 @@
+!! COMPAD-DCO  BEGIN  JR2016 
+!!!!  Handish differentiated version to allow single and double reads.
+! NOTE:
+!   Procedure LIT must be able able to read both 
+!    single and double  precision reals from channel CANAL.
+!   Differentiating lit.f with the AD-enabled NAGWare Fortran compiler 
+!     transforms ANY real variable into SCO_XXX_TYPE  that has 
+!     double precision components for value and some derivative information.
+!   Thus we MUST NOT differentiate lit.f automatically !!
+!
+!!
+!!!!!!!!!!!!!!
+!! POssible: let the python framework search for this string to  turn on
+!!!   passive compilation:
+!! 
+!!   COMPAD_PASSIVE_COMPILATION_REQUEST
+!!
+!!  Alternative:  Specify files to be compiled passive in the python config.
+!!
+!!!!!!!!!!!!!!!
+!!
+!! COMPAD-DCO  END    JR2015 
+
 !                    **************
                      SUBROUTINE LIT
 !                    **************
@@ -33,6 +56,15 @@
 !| ISTAT          |<--| ERROR NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef __DCO_A1S__
+      USE DCO
+      USE DCO_A1S
+#elif __DCO_T1S__
+      USE DCO
+      USE DCO_T1S
+#endif
+!! COMPAD-DCO  END    JR2015 
       IMPLICIT NONE
 
       INTEGER LNG,LU
@@ -44,8 +76,23 @@
       INTEGER, INTENT(INOUT)          :: ISTAT
       CHARACTER*(*), INTENT(IN)       :: TYPE,STD2
       INTEGER, INTENT(INOUT)          :: I(NVAL)
+  !! COMPAD-DCO  BEGIN  JR2016 
+#ifdef __DCO_A1S__
+      TYPE(DCO_A1S_TYPE), INTENT(INOUT) :: X(NVAL)
+      TYPE(DCO_A1S_TYPE), INTENT(INOUT) :: W(NVAL)
+      REAL, INTENT(INOUT)               :: WR4(NVAL)
+#elif __DCO_T1S__
+      TYPE(DCO_T1S_TYPE), INTENT(INOUT) :: X(NVAL)
+      TYPE(DCO_T1S_TYPE), INTENT(INOUT) :: W(NVAL)
+      REAL, INTENT(INOUT)               :: WR4(NVAL)
+#else
       DOUBLE PRECISION, INTENT(INOUT) :: X(NVAL)
       REAL, INTENT(INOUT)             :: W(NVAL)
+#endif !! __COMPAD__
+!! COMPAD-DCO  original code
+!!    DOUBLE PRECISION, INTENT(INOUT) :: X(NVAL)
+!!      REAL, INTENT(INOUT)             :: W(NVAL)
+!! COMPAD-DCO  END    JR2015 
       CHARACTER*(*), INTENT(INOUT)    :: C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,12 +117,37 @@
       IF(STD(1:3).EQ.'STD'.OR.STD(1:7).EQ.'SERAFIN') THEN
 !
         IF(TYPE(1:2).EQ.'R4') THEN
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifndef __DCO__
           READ(CANAL,END=100,ERR=101)(W(J),J=1,NVAL)
           DO J=1,NVAL
             X(J) = DBLE(W(J))
           ENDDO
+#else
+          !  read value component of X only
+          READ(CANAL,END=100,ERR=101)(WR4,J=1,NVAL)
+          !  set X to passive value, let assignment handle all other components
+          X = DBLE(WR4)
+#endif !! __COMPAD__
+!! COMPAD-DCO  original code
+!!          READ(CANAL,END=100,ERR=101)(W(J),J=1,NVAL)
+!!          DO J=1,NVAL
+!!            X(J) = DBLE(W(J))
+!!          ENDDO
+!! COMPAD-DCO  END    JR2015 
         ELSEIF(TYPE(1:2).EQ.'R8') THEN
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifndef __COMPAD__
           READ(CANAL,END=100,ERR=101)(X(J),J=1,NVAL)
+#else
+          !  set X to passive zero value, let assignment handle all components
+          X = 0.D0
+          !  read value component of X only
+          READ(CANAL,END=100,ERR=101)(X(J)%v,J=1,NVAL)
+#endif !! __COMPAD__
+!! COMPAD-DCO  original code
+!!          READ(CANAL,END=100,ERR=101)(X(J),J=1,NVAL)
+!! COMPAD-DCO  END    JR2015 
         ELSEIF (TYPE(1:1).EQ.'I') THEN
           READ(CANAL,END=100,ERR=101)(I(J),J=1,NVAL)
         ELSEIF(TYPE(1:2).EQ.'CH') THEN
