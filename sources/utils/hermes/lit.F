@@ -80,11 +80,11 @@
 #ifdef COMPAD_DCO_A1S
       TYPE(DCO_A1S_TYPE), INTENT(INOUT) :: X(NVAL)
       TYPE(DCO_A1S_TYPE), INTENT(INOUT) :: W(NVAL)
-      REAL, INTENT(INOUT)               :: WR4(NVAL)
+      REAL                              :: WR4(NVAL)
 #elif COMPAD_DCO_T1S
       TYPE(DCO_T1S_TYPE), INTENT(INOUT) :: X(NVAL)
       TYPE(DCO_T1S_TYPE), INTENT(INOUT) :: W(NVAL)
-      REAL, INTENT(INOUT)               :: WR4(NVAL)
+      REAL                              :: WR4(NVAL)
 #else
       DOUBLE PRECISION, INTENT(INOUT) :: X(NVAL)
       REAL, INTENT(INOUT)             :: W(NVAL)
@@ -100,7 +100,9 @@
       INTEGER J
       CHARACTER(LEN=8) STD
 !
+#ifndef COMPAD
       INTRINSIC DBLE,MIN,LEN
+#endif
 !
 !-----------------------------------------------------------------------
 !
