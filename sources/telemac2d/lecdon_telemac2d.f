@@ -88,10 +88,10 @@
 !+  removed (no longer necessary after clipping of HPROP).
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        22/02/2016
+!+        15/03/2016
 !+        V7P2
 !+  Dealing with the new treatment of negative depths and its mandatory
-!+  use with new scheme 15.
+!+  use with new scheme 15. Schemes ADV_PSI_NC and ADV_NSC_NC removed.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
@@ -354,6 +354,8 @@
           T2DFLO=I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DZFI') THEN
           T2DZFI=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DFLX') THEN
+          T2DFLX=I
         ELSEIF(I.NE.02.AND.I.NE.03.AND.I.NE.05.AND.I.NE.06)THEN
 !         ONE FILE THAT SHOULD HAVE A STRING 'SUBMIT' IN DICTIONARY
 !         HAS RECEIVED NO NAME
@@ -1059,6 +1061,8 @@
       FRICOU    = MOTLOG( ADRESS(3,50) )
 !     CHECKING THE MESH
       CHECK_MESH = MOTLOG( ADRESS(3,51) )
+!     CONTROL SECTIONS WITh FLUXLINE
+      DOFLUX = MOTLOG( ADRESS(3,52) )
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -1246,6 +1250,9 @@
           NAMES_PRIVE(K) = MOTCAR(ADRESS(4,98)+K-1)(1:32)
         ENDDO
       ENDIF
+!     FLUXLINE FILE
+      T2D_FILES(T2DFLX)%NAME=MOTCAR( ADRESS(4,102) )
+!
       IF(LISTIN) THEN
         IF(LNG.EQ.1) WRITE(LU,1000)
         IF(LNG.EQ.2) WRITE(LU,1001)
@@ -1617,26 +1624,20 @@
 !
 !     CHECKS ADVECTION SOLVERS ON VELOCITY
 !
-      IF(ICONVF(1).NE.ADV_CAR.AND.ICONVF(1).NE.ADV_SUP.AND.
-     &   ICONVF(1).NE.ADV_LPO.AND.ICONVF(1).NE.ADV_NSC.AND.
-     &   ICONVF(1).NE.ADV_PSI.AND.ICONVF(1).NE.ADV_NSC_NC.AND.
-     &   ICONVF(1).NE.ADV_PSI_NC.AND.
-     &   ICONVF(1).NE.ADV_LPO_TF.AND.ICONVF(1).NE.ADV_NSC_TF) THEN
+      IF(ICONVF(1).NE.ADV_CAR.AND.
+     &   ICONVF(1).NE.ADV_SUP.AND.
+     &   ICONVF(1).NE.ADV_LPO.AND.
+     &   ICONVF(1).NE.ADV_NSC.AND.
+     &   ICONVF(1).NE.ADV_PSI.AND.
+     &   ICONVF(1).NE.ADV_LPO_TF.AND.
+     &   ICONVF(1).NE.ADV_NSC_TF.AND.
+     &   ICONVF(1).NE.ADV_PSI_TF) THEN
         IF(LNG.EQ.1) WRITE(LU,72) ICONVF(1)
         IF(LNG.EQ.2) WRITE(LU,73) ICONVF(1)
 72      FORMAT(1X,'FORME DE LA CONVECTION POUR LA VITESSE : ',I3,/,1X,
      &            'INCONNUE OU NON PROGRAMMEE')
 73      FORMAT(1X,'TYPE OF AVECTION FOR VELOCITY: ',I3,/,1X,
      &            'UNKNOWN OR NOT IMPLEMENTED')
-        IF(ICONVF(1).EQ.8.AND.LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE SCHEMA VOLUMES FINIS 8 EST MAINTENANT'
-          WRITE(LU,*) 'LE SCHEMA N CONSERVATIF, AVEC LE NUMERO ',
-     &                                                          ADV_NSC
-        ENDIF
-        IF(ICONVF(1).EQ.8.AND.LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE FINITE VOLUMES SCHEME 8 IS NOW'
-          WRITE(LU,*) 'THE CONSERVATIVE N-SCHEME, WITH NUMBER ',ADV_NSC
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1653,8 +1654,6 @@
      &       ICONVFT(ITRAC).NE.ADV_LPO.AND.
      &       ICONVFT(ITRAC).NE.ADV_NSC.AND.
      &       ICONVFT(ITRAC).NE.ADV_PSI.AND.
-     &       ICONVFT(ITRAC).NE.ADV_NSC_NC.AND.
-     &       ICONVFT(ITRAC).NE.ADV_PSI_NC.AND.
      &       ICONVFT(ITRAC).NE.ADV_LPO_TF.AND.
      &       ICONVFT(ITRAC).NE.ADV_NSC_TF.AND.
      &       ICONVFT(ITRAC).NE.ADV_PSI_TF) THEN
@@ -1664,16 +1663,6 @@
      &                'INCONNUE OU NON PROGRAMMEE')
 75          FORMAT(1X,'TYPE OF AVECTION FOR TRACERS: ',I3,/,1X,
      &                'UNKNOWN OR NOT IMPLEMENTED')
-            IF(ICONVFT(ITRAC).EQ.8.AND.LNG.EQ.1) THEN
-              WRITE(LU,*) 'LE SCHEMA VOLUMES FINIS 8 EST MAINTENANT'
-              WRITE(LU,*) 'LE SCHEMA N CONSERVATIF, AVEC LE NUMERO ',
-     &                                                    ADV_NSC
-            ENDIF
-            IF(ICONVFT(ITRAC).EQ.8.AND.LNG.EQ.2) THEN
-              WRITE(LU,*) 'THE FINITE VOLUMES SCHEME 8 IS NOW'
-              WRITE(LU,*) 'THE CONSERVATIVE N-SCHEME, WITH NUMBER ',
-     &                                                    ADV_NSC
-            ENDIF
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1727,26 +1716,20 @@
       ENDIF
 !
       IF(ITURB.EQ.3) THEN
-      IF(ICONVF(4).NE.ADV_CAR.AND.ICONVF(4).NE.ADV_SUP.AND.
-     &   ICONVF(4).NE.ADV_LPO.AND.ICONVF(4).NE.ADV_NSC.AND.
-     &   ICONVF(4).NE.ADV_PSI.AND.ICONVF(4).NE.ADV_NSC_NC.AND.
-     &   ICONVF(4).NE.ADV_PSI_NC.AND.
-     &   ICONVF(4).NE.ADV_LPO_TF.AND.ICONVF(4).NE.ADV_NSC_TF) THEN
+      IF(ICONVF(4).NE.ADV_CAR.AND.
+     &   ICONVF(4).NE.ADV_SUP.AND.
+     &   ICONVF(4).NE.ADV_LPO.AND.
+     &   ICONVF(4).NE.ADV_NSC.AND.
+     &   ICONVF(4).NE.ADV_PSI.AND.
+     &   ICONVF(4).NE.ADV_LPO_TF.AND.
+     &   ICONVF(4).NE.ADV_NSC_TF.AND.
+     &   ICONVF(4).NE.ADV_PSI_TF) THEN
         IF(LNG.EQ.1) WRITE(LU,76) ICONVF(4)
         IF(LNG.EQ.2) WRITE(LU,77) ICONVF(4)
 76      FORMAT(1X,'FORME DE LA CONVECTION DE K ET EPSILON : ',I3,/,1X,
      &            'INCONNUE OU NON PROGRAMMEE')
 77      FORMAT(1X,'TYPE OF AVECTION FOR K AND EPSILON: ',I3,/,1X,
      &            'UNKNOWN OR NOT IMPLEMENTED')
-        IF(ICONVF(4).EQ.8.AND.LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE SCHEMA VOLUMES FINIS 8 EST MAINTENANT'
-          WRITE(LU,*) 'LE SCHEMA N CONSERVATIF, AVEC LE NUMERO ',
-     &                                                          ADV_NSC
-        ENDIF
-        IF(ICONVF(4).EQ.8.AND.LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE FINITE VOLUMES SCHEME 8 IS NOW'
-          WRITE(LU,*) 'THE CONSERVATIVE N-SCHEME, WITH NUMBER ',ADV_NSC
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2036,7 +2019,7 @@
 !       TETAC = 1.D0
 !       MASS-LUMPING COMPLETE ON U
         AGGLOU = 1.D0
-        IF(ICONVF(1).NE.ADV_CAR.AND.ICONVF(1).NE.ADV_PSI_NC.AND.
+        IF(ICONVF(1).NE.ADV_CAR.AND.
      &     ICONVF(1).NE.ADV_LPO.AND.ICONVF(1).NE.ADV_LPO_TF.AND.
      &     ICONVF(1).NE.ADV_NSC.AND.ICONVF(1).NE.ADV_NSC_TF.AND.
      &     ICONVF(1).NE.ADV_PSI.AND.ICONVF(1).NE.ADV_PSI_TF     ) THEN

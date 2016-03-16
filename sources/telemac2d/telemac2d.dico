@@ -223,20 +223,18 @@ CHOIX =
 '3="SCHEMA N CONSERVATIF"' ;
 '4="SCHEMA N CONSERVATIF"' ;
 '5="SCHEMA PSI CONSERVATIF"';
-'6="SCHEMA PSI NON CONSERVATIF"';
-'7="SCHEMA N IMPLICITE NON CONSERVATIF"';
 '13="SCHEMA N PAR SEGMENTS"';
-'14="SCHEMA N PAR SEGMENTS"'
+'14="SCHEMA N PAR SEGMENTS"';
+'15="SCHEMA ERIA"'
 CHOIX1 =
 '1="CHARACTERISTICS"';
 '2="SUPG"';
 '3="CONSERVATIVE N-SCHEME"';
 '4="CONSERVATIVE N-SCHEME"';
 '5="CONSERVATIVE PSI-SCHEME"';
-'6="NON CONSERVATIVE PSI SCHEME"';
-'7="IMPLICIT NON CONSERVATIVE N SCHEME"';
 '13="EDGE-BASED N-SCHEME"';
-'14="EDGE-BASED N-SCHEME"'
+'14="EDGE-BASED N-SCHEME"';
+'15="ERIA SCHEME"'
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'FORME DE LA CONVECTION'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'TYPE OF ADVECTION'
 COMPORT =
@@ -251,10 +249,9 @@ ces coefficients sont respectivement appliques a
 3 : Schema N conservatif
 4 : Schema N conservatif
 5 : Schema PSI conservatif
-6 : Schema PSI non conservatif
-7 : schema N implicite non conservatif
 13 : Schema N par segment
 14 : Schema N par segment
+15 : Schema ERIA
 Second integer must be 5'
 AIDE1 = 'Choice of advection schemes for every variable
 These coefficients are applied respectively to
@@ -264,10 +261,9 @@ These coefficients are applied respectively to
 3: Conservative N-scheme
 4: Conservative N-scheme
 5: Conservative PSI-scheme
-6 : Non conservative PSI scheme
-7 : Implicit non conservative N scheme
 13 : Edge-based N-scheme
 14 : Edge-based N-scheme
+15 : ERIA scheme
 Second integer must be 5'
 
 NOM = 'PRECONDITIONNEMENT'
@@ -765,7 +761,7 @@ the k-epsilon model.
 7: Crout''s preconditioning per element'
 
 NOM = 'REGIME DE TURBULENCE POUR LES PAROIS'
-NOM1 = 'TURBULENCE MODEL FOR SOLID BOUNDARIES'
+NOM1 = 'TURBULENCE REGIME FOR SOLID BOUNDARIES'
 TYPE = ENTIER
 INDEX = 27
 MNEMO = 'LISRUG'
@@ -4646,9 +4642,15 @@ RUBRIQUE = 'PARAMETRES NUMERIQUES'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 1
 AIDE= 'Seulement avec OPTION DE TRAITEMENT DES BANCS DECOUVRANTS = 1
-       0 : pas de traitement 1 : lissage 2 : limitation des flux'
+       0 : pas de traitement
+       1 : lissage
+       2 : limitation des flux, approche par segment
+       3 : limitation des flux, approche par triangle'
 AIDE1 = 'Only with OPTION FOR THE TREATMENT OF TIDAL FLATS=1
-       0: no treatment 1:smoothing 2:flux control'
+       0:no treatment
+       1:smoothing
+       2:flux control, by segment
+       3:flux control, by element'
 /
 NOM = 'FORMAT DU FICHIER DE REFERENCE'
 NOM1 = 'REFERENCE FILE FORMAT'
@@ -5681,7 +5683,8 @@ CHOIX = '0="PAS DE CONVECTION"';
         '4="EXPLICITE + MURD SCHEMA N"';
         '5="EXPLICITE + MURD SCHEMA PSI"';
         '13="SCHEMA N POUR BANCS DECOUVRANTS"';
-        '14="SCHEMA N POUR BANCS DECOUVRANTS"'
+        '14="SCHEMA N POUR BANCS DECOUVRANTS"';
+        '15="SCHEMA ERIA"'
 CHOIX1 = '0="NO ADVECTION"';
          '1="CHARACTERISTICS"';
          '2="EXPLICIT + SUPG"';
@@ -5689,7 +5692,8 @@ CHOIX1 = '0="NO ADVECTION"';
          '4="EXPLICIT + MURD SCHEME N"';
          '5="EXPLICIT + MURD SCHEME PSI"';
          '13="N-SCHEME FOR TIDAL FLATS"';
-         '14="N-SCHEME FOR TIDAL FLATS"'
+         '14="N-SCHEME FOR TIDAL FLATS"';
+         '15="ERIA SCHEME"'
 DEFAUT = 1
 DEFAUT1 = 1
 RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
@@ -5713,7 +5717,8 @@ CHOIX = '0="PAS DE CONVECTION"';
         '4="EXPLICITE + MURD SCHEMA N"';
         '5="EXPLICITE + MURD SCHEMA PSI"';
         '13="LEO POSTMA POUR BANCS DECOUVRANTS"';
-        '14="SCHEMA N POUR BANCS DECOUVRANTS"'
+        '14="SCHEMA N POUR BANCS DECOUVRANTS"';
+        '15="SCHEMA ERIA POUR BANCS DECOUVRANTS"'
 CHOIX1 = '0="NO ADVECTION"';
          '1="CHARACTERISTICS"';
          '2="EXPLICIT + SUPG"';
@@ -5721,7 +5726,8 @@ CHOIX1 = '0="NO ADVECTION"';
          '4="EXPLICIT + MURD SCHEME N"';
          '5="EXPLICIT + MURD SCHEME PSI"';
          '13="LEO POSTMA FOR TIDAL FLATS"';
-         '14="N-SCHEME FOR TIDAL FLATS"'
+         '14="N-SCHEME FOR TIDAL FLATS"';
+         '15="ERIA SCHEME FOR TIDAL FLATS"'
 DEFAUT = 1
 DEFAUT1 = 1
 RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
@@ -5745,7 +5751,8 @@ CHOIX = '0="PAS DE CONVECTION"';
         '4="EXPLICITE + MURD SCHEMA N"';
         '5="EXPLICITE + MURD SCHEMA PSI"';
         '13="LEO POSTMA POUR BANCS DECOUVRANTS"';
-        '14="SCHEMA N POUR BANCS DECOUVRANTS"'
+        '14="SCHEMA N POUR BANCS DECOUVRANTS"';
+        '15="SCHEMA ERIA POUR BANCS DECOUVRANTS"'
 CHOIX1 = '0="NO ADVECTION"';
          '1="CHARACTERISTICS"';
          '2="EXPLICIT + SUPG"';
@@ -5753,7 +5760,8 @@ CHOIX1 = '0="NO ADVECTION"';
          '4="EXPLICIT + MURD SCHEME N"';
          '5="EXPLICIT + MURD SCHEME PSI"';
          '13="LEO POSTMA FOR TIDAL FLATS"';
-         '14="N-SCHEME FOR TIDAL FLATS"'
+         '14="N-SCHEME FOR TIDAL FLATS"';
+         '15="ERIA SCHEME FOR TIDAL FLATS"'
 DEFAUT = 1
 DEFAUT1 = 1
 RUBRIQUE = 'EQUATIONS, CONVECTION';'GENERAL'
@@ -6097,6 +6105,37 @@ ou 4 ou 5)
 AIDE1 = 'gives the waq process number (from 1 to 5)
 0-NOTHING, 1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)'
 
+/
+/  Version 7.2
+/
+
+NOM = 'FICHIER DE FLUXLINE'
+NOM1 = 'FLUXLINE INPUT FILE'
+TYPE = CARACTERE
+INDEX = 102
+MNEMO = 'T2D_FILES(T2DFLX)%NAME'
+SUBMIT = 'T2DFLX-READ-46;T2DFLX;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+NIVEAU = 1
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS' 
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES' 
+AIDE = 'Nom du fichier de fluxline, avec des donnees sur les sections'
+AIDE1 = 'Name of the Fluxline file, with data on cross-sections'
+
+NOM = 'FLUXLINE'
+NOM1 = 'FLUXLINE'
+TYPE = LOGIQUE
+INDEX = 52
+MNEMO = 'DOFLUX'
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'GENERAL'
+RUBRIQUE1 = 'GENERAL'
+NIVEAU = 2
+AIDE = 'FLUXLINE'
+AIDE1 ='Use Fluxline to compute flux over lines'
 
 /
 / POUR LES LANCEURS PERL :
@@ -6107,7 +6146,7 @@ NOM1 = 'LIST OF FILES'
 TYPE = CARACTERE
 INDEX = 99
 MNEMO = ''
-TAILLE = 44
+TAILLE = 45
 DEFAUT = 'FICHIER DES PARAMETRES';
          'DICTIONNAIRE';
          'FICHIER FORTRAN';
@@ -6151,7 +6190,8 @@ DEFAUT = 'FICHIER DES PARAMETRES';
          'FICHIER DE DONNEES DES BUSES';
          'FICHIER DE DONNEES DES BRECHES';
          'FICHIER DES FLOTTEURS';
-         'FICHIER DES ZONES'
+         'FICHIER DES ZONES';
+         'FICHIER DE FLUXLINE'
 DEFAUT1 ='STEERING FILE';
          'DICTIONARY';
          'FORTRAN FILE';
@@ -6195,7 +6235,8 @@ DEFAUT1 ='STEERING FILE';
          'TUBES DATA FILE';
          'BREACHES DATA FILE';
          'DROGUES FILE';
-         'ZONES FILE'
+         'ZONES FILE';
+         'FLUXLINE INPUT FILE'
 RUBRIQUE  = 'FICHIERS'
 RUBRIQUE1 = 'FILES'
 NIVEAU = 1
