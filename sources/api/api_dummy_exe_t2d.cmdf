@@ -674,6 +674,15 @@ files: declarations_sisyphe.f
   init_zero.f
   entete_sisyphe.f
   sisyphe.F
+  ad_sisyphe_looprecords_end.f
+  ad_sisyphe_initialisation_begin.f
+  ad_sisyphe_subiteration_begin.f
+  ad_sisyphe_looprecords_begin.f
+  ad_sisyphe_initialisation_end.f
+  ad_sisyphe_timestep_end.f
+  ad_sisyphe_end.f
+  ad_sisyphe_timestep_begin.f
+  ad_sisyphe_subiteration_end.f
 
 [special]
 path: <root>|sources|utils|special
@@ -863,6 +872,14 @@ files: friction_def.f
   telemac2d.F
   read_sections_telemac2d.f
   point_telemac2d.f
+  ad_telemac2d_end.f
+  ad_telemac2d_timestep_begin.f
+  ad_telemac2d_initialisation_end.f
+  ad_telemac2d_initialisation_begin.f
+  ad_telemac2d_begin.f
+  ad_telemac2d_subiteration_end.f
+  ad_telemac2d_timestep_end.f
+  ad_telemac2d_subiteration_begin.f
 
 [tomawac]
 path: <root>|sources|tomawac

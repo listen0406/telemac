@@ -26,6 +26,10 @@
       IMPLICIT NONE
 !----------------------------------------------------------------------
 !
+      ! VERSION THAT IS DISPLAYED everywher in the system
+      CHARACTER(LEN=6), PARAMETER :: VERSION = 'DEV   '
+      ! Max number of keywords
+      INTEGER, PARAMETER :: MAXKEYWORD = 300
 !     Integer values to allow the allocation of I4 and I8 integers.
 !
 !     The syntax will be :
@@ -64,6 +68,7 @@
       INTEGER, PARAMETER :: HERMES_BND_POINT_NOT_FOUND_ERR = 1014
       INTEGER, PARAMETER :: HERMES_INVALID_OPEN_MODE_ERR = 1015
       INTEGER, PARAMETER :: HERMES_INVALID_SERAFIN_FILE = 1016
+      INTEGER, PARAMETER :: HERMES_WRONG_SIZE = 1017
 !
 !     TYPE OF ELEMENTS
 !

@@ -34,6 +34,12 @@
 !+   Now checking the maximum number of boundaries before using the
 !+   would-be undersized arrays.
 !
+!history  R. ATA
+!+        19/04/2016
+!+        v7p2
+!+   Bug correction:LIQF and SOLF were not changed for cases where     
+!+   the 3 nodes (prevK, K,kp1bor(k)) are all liquid
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBLIQ         |<--| BEGINNING OF LIQUID BOUNDARIES
 !| DEBSOL         |<--| BEGINNING OF SOLID BOUNDARIES
@@ -207,6 +213,8 @@
         LIQF = .FALSE.
         SOLF = .TRUE.
       ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
+        LIQF = .TRUE.
+        SOLF = .FALSE. 
 !     LIQUID-LIQUID TRANSITIONS AT POINT K
         IF(L2.NE.L3.OR.LIUBOR(K).NE.LIUBOR(KP1BOR(K))) THEN
           FINLIQ(NFRLIQ) = K
@@ -355,19 +363,19 @@
 !
 !  FORMATS
 !
-69    FORMAT(/,1X,'IL Y A ',1I4,' ILE(S) DANS LE DOMAINE')
-169   FORMAT(/,1X,'THERE IS ',1I4,' ISLAND(S) IN THE DOMAIN')
-70    FORMAT(/,1X,'IL Y A ',1I4,' FRONTIERE(S) LIQUIDE(S) :')
-170   FORMAT(/,1X,'THERE IS ',1I4,' LIQUID BOUNDARIES:')
-100   FORMAT(/,1X,'IL Y A ',1I4,' FRONTIERE(S) SOLIDE(S) :')
-101   FORMAT(/,1X,'THERE IS ',1I4,' SOLID BOUNDARIES:')
-102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I5,
+69    FORMAT(/,1X,'IL Y A ',1I5,' ILE(S) DANS LE DOMAINE')
+169   FORMAT(/,1X,'THERE IS ',1I5,' ISLAND(S) IN THE DOMAIN')
+70    FORMAT(/,1X,'IL Y A ',1I5,' FRONTIERE(S) LIQUIDE(S) :')
+170   FORMAT(/,1X,'THERE IS ',1I5,' LIQUID BOUNDARIES:')
+100   FORMAT(/,1X,'IL Y A ',1I5,' FRONTIERE(S) SOLIDE(S) :')
+101   FORMAT(/,1X,'THERE IS ',1I5,' SOLID BOUNDARIES:')
+102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I8,
      &       /,1X,'         POINT LIQUIDE ENTRE DEUX POINTS SOLIDES')
-103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
+103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
      &       /,1X,'         LIQUID POINT BETWEEN TWO SOLID POINTS')
-104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I5,
+104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I8,
      &       /,1X,'         POINT SOLIDE ENTRE DEUX POINTS LIQUIDES')
-105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
+105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
      &       /,1X,'         SOLID POINT BETWEEN TWO LIQUID POINTS')
 90    FORMAT(/,1X,'FRONTIERE ',1I4,' : ',/,1X,
      &            ' DEBUT AU POINT DE BORD ',1I8,

@@ -6,7 +6,7 @@
      & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -87,6 +87,14 @@
 !+  In case of wave equation, replacement of preconditioning 2 by 5
 !+  removed (no longer necessary after clipping of HPROP).
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        25/03/2016
+!+        V7P2
+!+  Dealing with the new treatment of negative depths and its mandatory
+!+  use with new scheme 15 when dealing with tracers.
+!+  This condition is somewhat relaxed for velocities and k-epsilon
+!+  Schemes ADV_PSI_NC and ADV_NSC_NC removed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -110,8 +118,8 @@
 !
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEY)
-      CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEY)
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
 !     API
       CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
@@ -138,12 +146,12 @@
 !
 !     ARRAYS USED IN THE DAMOCLES CALL
 !
-      INTEGER              ADRESS(4,MAXKEY),DIMEN(4,MAXKEY)
-      DOUBLE PRECISION     MOTREA(MAXKEY)
-      INTEGER              MOTINT(MAXKEY)
-      LOGICAL              MOTLOG(MAXKEY)
-      CHARACTER(LEN=72)    MOTCLE(4,MAXKEY,2)
-      INTEGER              TROUVE(4,MAXKEY)
+      INTEGER              ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
+      DOUBLE PRECISION     MOTREA(MAXKEYWORD)
+      INTEGER              MOTINT(MAXKEYWORD)
+      LOGICAL              MOTLOG(MAXKEYWORD)
+      CHARACTER(LEN=72)    MOTCLE(4,MAXKEYWORD,2)
+      INTEGER              TROUVE(4,MAXKEYWORD)
       LOGICAL DOC
 !
 !     END OF DECLARATIONS FOR DAMOCLES CALL :
@@ -194,7 +202,7 @@
 !
 ! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
 !
-      DO K=1,MAXKEY
+      DO K=1,MAXKEYWORD
 !       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
 !       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
         MOTCAR(K)(1:1)=' '
@@ -238,9 +246,9 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL DAMOCLE( ADRESS , DIMEN  , MAXKEY , DOC     , LNG    , LU ,
-     &              MOTINT , MOTREA , MOTLOG , MOTCAR  , MOTCLE ,
-     &              TROUVE , 2      , 3      , .FALSE. , FILE_DESC )
+      CALL DAMOCLE( ADRESS, DIMEN , MAXKEYWORD , DOC     , LNG    , LU ,
+     &              MOTINT, MOTREA, MOTLOG , MOTCAR  , MOTCLE ,
+     &              TROUVE, 2     , 3      , .FALSE. , FILE_DESC )
 !
 !-----------------------------------------------------------------------
 !     CLOSES DICTIONNARY AND STEERING FILES
@@ -348,6 +356,8 @@
           T2DFLO=I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DZFI') THEN
           T2DZFI=I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DFLX') THEN
+          T2DFLX=I
         ELSEIF(I.NE.02.AND.I.NE.03.AND.I.NE.05.AND.I.NE.06)THEN
 !         ONE FILE THAT SHOULD HAVE A STRING 'SUBMIT' IN DICTIONARY
 !         HAS RECEIVED NO NAME
@@ -458,8 +468,8 @@
       ENDIF
 !
       NIT              = MOTINT( ADRESS(1, 3) )
-!     PSI SCHEME OPTION
-      OPTPSI           = MOTINT( ADRESS(1, 4) )
+!     FREE INTEGER
+!     ??????           = MOTINT( ADRESS(1, 4) )
 !     TYPE OF ADVECTION (TO BE REMOVED IN FUTURE VERSIONS)
       IF(DIMEN(1,5).NE.0) THEN
         DO K=1,DIMEN(1,5)
@@ -1053,6 +1063,8 @@
       FRICOU    = MOTLOG( ADRESS(3,50) )
 !     CHECKING THE MESH
       CHECK_MESH = MOTLOG( ADRESS(3,51) )
+!     CONTROL SECTIONS WITh FLUXLINE
+      DOFLUX = MOTLOG( ADRESS(3,52) )
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -1240,6 +1252,9 @@
           NAMES_PRIVE(K) = MOTCAR(ADRESS(4,98)+K-1)(1:32)
         ENDDO
       ENDIF
+!     FLUXLINE FILE
+      T2D_FILES(T2DFLX)%NAME=MOTCAR( ADRESS(4,102) )
+!
       IF(LISTIN) THEN
         IF(LNG.EQ.1) WRITE(LU,1000)
         IF(LNG.EQ.2) WRITE(LU,1001)
@@ -1611,26 +1626,20 @@
 !
 !     CHECKS ADVECTION SOLVERS ON VELOCITY
 !
-      IF(ICONVF(1).NE.ADV_CAR.AND.ICONVF(1).NE.ADV_SUP.AND.
-     &   ICONVF(1).NE.ADV_LPO.AND.ICONVF(1).NE.ADV_NSC.AND.
-     &   ICONVF(1).NE.ADV_PSI.AND.ICONVF(1).NE.ADV_NSC_NC.AND.
-     &   ICONVF(1).NE.ADV_PSI_NC.AND.
-     &   ICONVF(1).NE.ADV_LPO_TF.AND.ICONVF(1).NE.ADV_NSC_TF) THEN
+      IF(ICONVF(1).NE.ADV_CAR.AND.
+     &   ICONVF(1).NE.ADV_SUP.AND.
+     &   ICONVF(1).NE.ADV_LPO.AND.
+     &   ICONVF(1).NE.ADV_NSC.AND.
+     &   ICONVF(1).NE.ADV_PSI.AND.
+     &   ICONVF(1).NE.ADV_LPO_TF.AND.
+     &   ICONVF(1).NE.ADV_NSC_TF.AND.
+     &   ICONVF(1).NE.ADV_PSI_TF) THEN
         IF(LNG.EQ.1) WRITE(LU,72) ICONVF(1)
         IF(LNG.EQ.2) WRITE(LU,73) ICONVF(1)
 72      FORMAT(1X,'FORME DE LA CONVECTION POUR LA VITESSE : ',I3,/,1X,
      &            'INCONNUE OU NON PROGRAMMEE')
 73      FORMAT(1X,'TYPE OF AVECTION FOR VELOCITY: ',I3,/,1X,
      &            'UNKNOWN OR NOT IMPLEMENTED')
-        IF(ICONVF(1).EQ.8.AND.LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE SCHEMA VOLUMES FINIS 8 EST MAINTENANT'
-          WRITE(LU,*) 'LE SCHEMA N CONSERVATIF, AVEC LE NUMERO ',
-     &                                                          ADV_NSC
-        ENDIF
-        IF(ICONVF(1).EQ.8.AND.LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE FINITE VOLUMES SCHEME 8 IS NOW'
-          WRITE(LU,*) 'THE CONSERVATIVE N-SCHEME, WITH NUMBER ',ADV_NSC
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1638,8 +1647,10 @@
 !-----------------------------------------------------------------------
 !
 !     CHECKS ADVECTION SOLVERS ON TRACERS
+!     ONLY IN FINITE ELEMENTS, OTHERWISE THE ADVECTION OF VELOCITIES
+!     ARE NOT DONE WITH THE SCHEMES CHECKED HERE.
 !
-      IF(NTRAC.GT.0) THEN
+      IF(NTRAC.GT.0.AND.EQUA(14:15).EQ.'EF') THEN
         DO ITRAC=1,NTRAC
           IF(ICONVFT(ITRAC).NE.ADV_VOID.AND.
      &       ICONVFT(ITRAC).NE.ADV_CAR.AND.
@@ -1647,26 +1658,15 @@
      &       ICONVFT(ITRAC).NE.ADV_LPO.AND.
      &       ICONVFT(ITRAC).NE.ADV_NSC.AND.
      &       ICONVFT(ITRAC).NE.ADV_PSI.AND.
-     &       ICONVFT(ITRAC).NE.ADV_NSC_NC.AND.
-     &       ICONVFT(ITRAC).NE.ADV_PSI_NC.AND.
      &       ICONVFT(ITRAC).NE.ADV_LPO_TF.AND.
-     &       ICONVFT(ITRAC).NE.ADV_NSC_TF) THEN
+     &       ICONVFT(ITRAC).NE.ADV_NSC_TF.AND.
+     &       ICONVFT(ITRAC).NE.ADV_PSI_TF) THEN
             IF(LNG.EQ.1) WRITE(LU,74) ICONVFT(ITRAC)
             IF(LNG.EQ.2) WRITE(LU,75) ICONVFT(ITRAC)
 74          FORMAT(1X,'FORME DE LA CONVECTION DES TRACEURS : ',I3,/,1X,
      &                'INCONNUE OU NON PROGRAMMEE')
 75          FORMAT(1X,'TYPE OF AVECTION FOR TRACERS: ',I3,/,1X,
      &                'UNKNOWN OR NOT IMPLEMENTED')
-            IF(ICONVFT(ITRAC).EQ.8.AND.LNG.EQ.1) THEN
-              WRITE(LU,*) 'LE SCHEMA VOLUMES FINIS 8 EST MAINTENANT'
-              WRITE(LU,*) 'LE SCHEMA N CONSERVATIF, AVEC LE NUMERO ',
-     &                                                    ADV_NSC
-            ENDIF
-            IF(ICONVFT(ITRAC).EQ.8.AND.LNG.EQ.2) THEN
-              WRITE(LU,*) 'THE FINITE VOLUMES SCHEME 8 IS NOW'
-              WRITE(LU,*) 'THE CONSERVATIVE N-SCHEME, WITH NUMBER ',
-     &                                                    ADV_NSC
-            ENDIF
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1720,26 +1720,20 @@
       ENDIF
 !
       IF(ITURB.EQ.3) THEN
-      IF(ICONVF(4).NE.ADV_CAR.AND.ICONVF(4).NE.ADV_SUP.AND.
-     &   ICONVF(4).NE.ADV_LPO.AND.ICONVF(4).NE.ADV_NSC.AND.
-     &   ICONVF(4).NE.ADV_PSI.AND.ICONVF(4).NE.ADV_NSC_NC.AND.
-     &   ICONVF(4).NE.ADV_PSI_NC.AND.
-     &   ICONVF(4).NE.ADV_LPO_TF.AND.ICONVF(4).NE.ADV_NSC_TF) THEN
+      IF(ICONVF(4).NE.ADV_CAR.AND.
+     &   ICONVF(4).NE.ADV_SUP.AND.
+     &   ICONVF(4).NE.ADV_LPO.AND.
+     &   ICONVF(4).NE.ADV_NSC.AND.
+     &   ICONVF(4).NE.ADV_PSI.AND.
+     &   ICONVF(4).NE.ADV_LPO_TF.AND.
+     &   ICONVF(4).NE.ADV_NSC_TF.AND.
+     &   ICONVF(4).NE.ADV_PSI_TF) THEN
         IF(LNG.EQ.1) WRITE(LU,76) ICONVF(4)
         IF(LNG.EQ.2) WRITE(LU,77) ICONVF(4)
 76      FORMAT(1X,'FORME DE LA CONVECTION DE K ET EPSILON : ',I3,/,1X,
      &            'INCONNUE OU NON PROGRAMMEE')
 77      FORMAT(1X,'TYPE OF AVECTION FOR K AND EPSILON: ',I3,/,1X,
      &            'UNKNOWN OR NOT IMPLEMENTED')
-        IF(ICONVF(4).EQ.8.AND.LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE SCHEMA VOLUMES FINIS 8 EST MAINTENANT'
-          WRITE(LU,*) 'LE SCHEMA N CONSERVATIF, AVEC LE NUMERO ',
-     &                                                          ADV_NSC
-        ENDIF
-        IF(ICONVF(4).EQ.8.AND.LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE FINITE VOLUMES SCHEME 8 IS NOW'
-          WRITE(LU,*) 'THE CONSERVATIVE N-SCHEME, WITH NUMBER ',ADV_NSC
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2029,7 +2023,7 @@
 !       TETAC = 1.D0
 !       MASS-LUMPING COMPLETE ON U
         AGGLOU = 1.D0
-        IF(ICONVF(1).NE.ADV_CAR.AND.ICONVF(1).NE.ADV_PSI_NC.AND.
+        IF(ICONVF(1).NE.ADV_CAR.AND.
      &     ICONVF(1).NE.ADV_LPO.AND.ICONVF(1).NE.ADV_LPO_TF.AND.
      &     ICONVF(1).NE.ADV_NSC.AND.ICONVF(1).NE.ADV_NSC_TF.AND.
      &     ICONVF(1).NE.ADV_PSI.AND.ICONVF(1).NE.ADV_PSI_TF     ) THEN
@@ -2066,22 +2060,30 @@
       ENDIF
 !
       IF(TETAC.LT.0.5D0) THEN
-        IF(LNG.EQ.1) WRITE(LU,3008) TETAC
-        IF(LNG.EQ.2) WRITE(LU,3009) TETAC
-3008    FORMAT(/,1X,'L''IMPLICITATION POUR LA HAUTEUR :',G16.7,1X,/,
-     &             'DOIT ETRE SUPERIEURE A 0.5')
-3009    FORMAT(/,1X,'IMPLICITATION FOR DEPTH:',1I6,1X,/,
-     &             'MUST BE GREATER THAN 0.5')
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'L''IMPLICITATION POUR LA HAUTEUR :'
+          WRITE(LU,*) TETAC
+          WRITE(LU,*) 'DOIT ETRE SUPERIEURE A 0.5'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'IMPLICITATION FOR DEPTH:'
+          WRITE(LU,*) TETAC
+          WRITE(LU,*) 'MUST BE GREATER THAN 0.5'
+        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(TETAU.LT.0.5D0) THEN
-        IF(LNG.EQ.1) WRITE(LU,3010) TETAU
-        IF(LNG.EQ.2) WRITE(LU,3011) TETAU
-3010    FORMAT(/,1X,'L''IMPLICITATION POUR LA VITESSE :',G16.7,1X,/,
-     &             'DOIT ETRE SUPERIEURE A 0.5')
-3011    FORMAT(/,1X,'IMPLICITATION FOR VELOCITY:',1I6,1X,/,
-     &             'MUST BE GREATER THAN 0.5')
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'L''IMPLICITATION POUR LA VITESSE :'
+          WRITE(LU,*) TETAU
+          WRITE(LU,*) 'DOIT ETRE SUPERIEURE A 0.5'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'IMPLICITATION FOR VELOCITY:'
+          WRITE(LU,*) TETAU
+          WRITE(LU,*) 'MUST BE GREATER THAN 0.5'
+        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2109,14 +2111,31 @@
         STOP
       ENDIF
 !
-      IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
+!-----------------------------------------------------------------------
+!
+      IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(OPTBAN.EQ.1.AND.OPT_HNEG.GE.2) THEN
         IF(ABS(AGGLOC-1.D0).GT.0.01D0) THEN
           IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2'
+            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2 OU 3'
             WRITE(LU,*) 'MASS-LUMPING SUR H DOIT ETRE EGAL A 1.'
           ENDIF
           IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2'
+            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2 OR 3'
             WRITE(LU,*) 'MASS-LUMPING ON H MUST BE EQUAL TO 1.'
           ENDIF
           CALL PLANTE(1)
@@ -2124,11 +2143,11 @@
         ENDIF
         IF(.NOT.CORCON) THEN
           IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2'
+            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2 OU 3'
             WRITE(LU,*) 'CORRECTION DE CONTINUITE=OUI OBLIGATOIRE'
           ENDIF
           IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2'
+            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2 OR 3'
             WRITE(LU,*) 'CONTINUITY CORRECTION=YES MANDATORY'
           ENDIF
           CALL PLANTE(1)
@@ -2136,12 +2155,12 @@
         ENDIF
         IF(OPTSUP(2).NE.0) THEN
           IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2'
+            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2 OU 3'
             WRITE(LU,*) 'PAS DE DECENTREMENT SUPG SUR LA HAUTEUR'
             WRITE(LU,*) 'METTRE OPTION DE SUPG=..;0;...'
           ENDIF
           IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2'
+            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2 OR 3'
             WRITE(LU,*) 'NO SUPG UPWINDING ON DEPTH'
             WRITE(LU,*) 'CHOOSE SUPG OPTION=...;0;...'
           ENDIF
@@ -2150,56 +2169,134 @@
         ENDIF
       ENDIF
 !
-!     TIDAL FLATS VERSIONS OF FINITE VOLUME ADVECTION SCHEMES
-!     REQUEST POSITIVE DEPTHS
+!     TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
+!     THAT REQUEST POSITIVE DEPTHS WITH OPTION 2 OR 3
+!     ONLY IN FINITE ELEMENTS, OTHERWISE THE ADVECTION OF VELOCITIES
+!     ARE NOT DONE WITH THE SCHEMES CHECKED HERE.
 !
-      IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.2) THEN
-        IF(ICONVF(1).EQ.ADV_NSC_TF.OR.ICONVF(4).EQ.ADV_NSC_TF
-     & .OR.ICONVF(1).EQ.ADV_LPO_TF.OR.ICONVF(4).EQ.ADV_LPO_TF
-     & .OR.ICONVF(1).EQ.ADV_PSI_TF.OR.ICONVF(4).EQ.ADV_PSI_TF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AVEC LES SCHEMAS DE CONVECTION'
-            WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OU ',ADV_PSI_TF
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-            WRITE(LU,*) 'DOIT ETRE EGAL A 2'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-            WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OR ',ADV_PSI_TF
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-            WRITE(LU,*) 'MUST BE EQUAL TO 2'
-          ENDIF
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-      ENDIF
+!     FOR VELOCITIES AND K-EPSILON, WE ADMIT THAT IT IS NOT FULLY COMPATIBLE
+!     UNLIKE WHAT WE DO FOR TRACERS (FOR WHICH MASS CONSERVATION
+!                                    MUST BE EXACT)
 !
-      IF(NTRAC.GT.0.AND.BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.2) THEN
-        DO ITRAC=1,NTRAC
-          IF(    ICONVFT(ITRAC).EQ.ADV_NSC_TF
-     &       .OR.ICONVFT(ITRAC).EQ.ADV_LPO_TF
-     &       .OR.ICONVFT(ITRAC).EQ.ADV_PSI_TF ) THEN
+      IF(EQUA(14:15).EQ.'EF') THEN
+        IF(  ICONVF(1).EQ.ADV_NSC_TF.OR.ICONVF(4).EQ.ADV_NSC_TF
+     &   .OR.ICONVF(1).EQ.ADV_LPO_TF.OR.ICONVF(4).EQ.ADV_LPO_TF) THEN
+          IF(.NOT.BANDEC.OR.OPTBAN.NE.1.OR.
+     &      (OPT_HNEG.NE.2.AND.OPT_HNEG.NE.3)) THEN
             IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'AVEC LES SCHEMAS DE CONVECTION'
-              WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OU ',ADV_PSI_TF
+              WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
+              WRITE(LU,*) 'DES VITESSES OU DU K-EPSILON'
+              WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
               WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-              WRITE(LU,*) 'DOIT ETRE EGAL A 2'
+              WRITE(LU,*) 'DOIT ETRE EGAL A 2 OU 3'
+              WRITE(LU,*) 'BANCS DECOUVRANTS DOIT ETRE EGAL A OUI'
+              WRITE(LU,*) 'OPTION DE TRAITEMENT DES BANCS DECOUVRANTS'
+              WRITE(LU,*) 'DOIT ETRE EGAL A 1'
             ENDIF
             IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-              WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OR ',ADV_PSI_TF
+              WRITE(LU,*) 'WITH SCHEME FOR ADVECTION'
+              WRITE(LU,*) 'OF VELOCITIES OR K-EPSILON'
+              WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
               WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-              WRITE(LU,*) 'MUST BE EQUAL TO 2'
+              WRITE(LU,*) 'MUST BE EQUAL TO 2 OR 3'
+              WRITE(LU,*) 'TIDAL FLATS MUST BE EQUAL TO YES'
+              WRITE(LU,*) 'OPTION FOR THE TREATMENT OF TIDAL'
+              WRITE(LU,*) 'FLATS MUST BE EQUAL TO 1'
             ENDIF
             CALL PLANTE(1)
             STOP
+          ENDIF
+        ENDIF
+      ENDIF
+!
+!     TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
+!     THAT REQUEST POSITIVE DEPTHS WITH OPTION 2 OR 3
+!     SEE REMARKS ABOVE
+!
+      IF(EQUA(14:15).EQ.'EF') THEN
+        IF(ICONVF(1).EQ.ADV_PSI_TF.OR.ICONVF(4).EQ.ADV_PSI_TF) THEN
+          IF(.NOT.BANDEC.OR.OPTBAN.NE.1.OR.
+     &       (OPT_HNEG.NE.2.AND.OPT_HNEG.NE.3)) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'AVEC LE SCHEMA DE CONVECTION ',ADV_PSI_TF
+              WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+              WRITE(LU,*) 'DOIT ETRE EGAL A 2 OU 3'
+              WRITE(LU,*) 'BANCS DECOUVRANTS DOIT ETRE EGAL A OUI'
+              WRITE(LU,*) 'OPTION DE TRAITEMENT DES BANCS DECOUVRANTS'
+              WRITE(LU,*) 'DOIT ETRE EGAL A 1'
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'WITH SCHEME FOR ADVECTION'
+              WRITE(LU,*) 'OF VELOCITIES OR K-EPSILON ',ADV_PSI_TF
+              WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+              WRITE(LU,*) 'MUST BE EQUAL TO 2 OR 3'
+              WRITE(LU,*) 'TIDAL FLATS MUST BE EQUAL TO YES'
+              WRITE(LU,*) 'OPTION FOR THE TREATMENT OF TIDAL'
+              WRITE(LU,*) 'FLATS MUST BE EQUAL TO 1'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
+      ENDIF
+!
+      IF(NTRAC.GT.0.AND.EQUA(14:15).EQ.'EF') THEN
+        DO ITRAC=1,NTRAC
+          IF(    ICONVFT(ITRAC).EQ.ADV_NSC_TF
+     &       .OR.ICONVFT(ITRAC).EQ.ADV_LPO_TF ) THEN
+            IF(.NOT.BANDEC.OR.OPTBAN.NE.1.OR.OPT_HNEG.NE.2) THEN
+              IF(LNG.EQ.1) THEN
+                WRITE(LU,*) 'AVEC LES SCHEMAS DE CONVECTION'
+                WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
+                WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+                WRITE(LU,*) 'DOIT ETRE EGAL A 2'
+                WRITE(LU,*) 'BANCS DECOUVRANTS DOIT ETRE EGAL A OUI'
+                WRITE(LU,*) 'OPTION DE TRAITEMENT DES BANCS DECOUVRANTS'
+                WRITE(LU,*) 'DOIT ETRE EGAL A 1'
+              ENDIF
+              IF(LNG.EQ.2) THEN
+                WRITE(LU,*) 'WITH ADVECTION SCHEMES'
+                WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
+                WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+                WRITE(LU,*) 'MUST BE EQUAL TO 2'
+                WRITE(LU,*) 'TIDAL FLATS MUST BE EQUAL TO YES'
+                WRITE(LU,*) 'OPTION FOR THE TREATMENT OF TIDAL'
+                WRITE(LU,*) 'FLATS MUST BE EQUAL TO 1'
+              ENDIF
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+          ENDIF
+          IF(ICONVFT(ITRAC).EQ.ADV_PSI_TF) THEN
+            IF(.NOT.BANDEC.OR.OPTBAN.NE.1.OR.OPT_HNEG.NE.3) THEN
+              IF(LNG.EQ.1) THEN
+                WRITE(LU,*) 'AVEC LE SCHEMA DE CONVECTION'
+                WRITE(LU,*) ADV_PSI_TF
+                WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+                WRITE(LU,*) 'DOIT ETRE EGAL A 3'
+                WRITE(LU,*) 'BANCS DECOUVRANTS DOIT ETRE EGAL A OUI'
+                WRITE(LU,*) 'OPTION DE TRAITEMENT DES BANCS DECOUVRANTS'
+                WRITE(LU,*) 'DOIT ETRE EGAL A 1'
+              ENDIF
+              IF(LNG.EQ.2) THEN
+                WRITE(LU,*) 'WITH ADVECTION SCHEME'
+                WRITE(LU,*) ADV_PSI_TF
+                WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+                WRITE(LU,*) 'MUST BE EQUAL TO 3'
+                WRITE(LU,*) 'TIDAL FLATS MUST BE EQUAL TO YES'
+                WRITE(LU,*) 'OPTION FOR THE TREATMENT OF TIDAL'
+                WRITE(LU,*) 'FLATS MUST BE EQUAL TO 1'
+              ENDIF
+              CALL PLANTE(1)
+              STOP
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!  CHECKS THE EXISTENCE OF A MIGRHYCAR STEERING FILE
+!     CHECKS THE EXISTENCE OF A MIGRHYCAR STEERING FILE
 !
       IF(SPILL_MODEL.AND.T2D_FILES(T2DMIG)%NAME(1:1).EQ.' ') THEN
         IF(LNG.EQ.1) THEN
@@ -2346,9 +2443,6 @@
       ELSEIF(ICONVF(1).EQ.2) THEN
 !       SUPG
         OPTADV_VI=OPTSUP(1)
-      ELSEIF(ICONVF(1).EQ.5) THEN
-!       PSI SCHEME
-        OPTADV_VI=OPTPSI
       ENDIF
 !     SCHEME OPTION FOR ADVECTION OF VELOCITIES
 !     HAS PRIORITY WHEN PRESENT
@@ -2367,9 +2461,6 @@
       ELSEIF(ICONVF(4).EQ.2) THEN
 !       SUPG
         OPTADV_KE=OPTSUP(4)
-      ELSEIF(ICONVF(4).EQ.5) THEN
-!       PSI SCHEME
-        OPTADV_KE=OPTPSI
       ENDIF
 !     SCHEME OPTION FOR ADVECTION OF K-EPSILON
 !     HAS PRIORITY WHEN PRESENT
@@ -2392,9 +2483,6 @@
           ELSEIF(ICONVFT(ITRAC).EQ.2) THEN
 !           SUPG
             OPTADV_TR(ITRAC)=OPTSUP(3)
-          ELSEIF(ICONVFT(ITRAC).EQ.5) THEN
-!           PSI SCHEME
-            OPTADV_TR(ITRAC)=OPTPSI
           ENDIF
         ENDDO
 !       SCHEME OPTION FOR ADVECTION OF TRACERS

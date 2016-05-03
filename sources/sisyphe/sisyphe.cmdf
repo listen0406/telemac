@@ -636,6 +636,18 @@ files: declarations_sisyphe.f
   entete_sisyphe.f
   sisyphe.F
   homere_sisyphe.F
+  ad_sisyphe_main_finalize.f
+  ad_sisyphe_main_init.f
+  ad_sisyphe_looprecords_end.f
+  ad_sisyphe_initialisation_begin.f
+  ad_sisyphe_subiteration_begin.f
+  ad_sisyphe_looprecords_begin.f
+  ad_sisyphe_initialisation_end.f
+  ad_sisyphe_timestep_end.f
+  ad_sisyphe_end.f
+  ad_sisyphe_timestep_begin.f
+  ad_sisyphe_subiteration_end.f
+  ad_sisyphe_main_after_lecdon_sisyphe.f
 
 [special]
 path: <root>|sources|utils|special

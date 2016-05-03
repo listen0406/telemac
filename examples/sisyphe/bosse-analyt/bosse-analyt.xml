@@ -26,11 +26,15 @@
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
+      <python>
+def test(x1,x2):
+    print x1
+    print x2
+    return
+      </python>
       <v1 vars=":map" target="1:SISRES" />
       <v2 vars=":map" target="fis_bosse.slf" />
-      <v3 vars="mapdiff(v1,v2)" />
-      <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[1.e-4])" />
+      <v3 vars="test(v1,v2)" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="2:SISRES" />

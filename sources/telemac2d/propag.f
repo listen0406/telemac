@@ -19,7 +19,7 @@
      & MAXADV,OPTADV_VI)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    PROPAGATION - DIFFUSION - SOURCE TERMS STEP TO SOLVE
@@ -155,6 +155,18 @@
 !+        16/05/2014
 !+        V7P0
 !+   A copy of LIMPRO is done to be sent to cvtrvf (that may change it).
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        15/03/2016
+!+        V7P2
+!+   Enabling advection solver 15 (ERIA) for velocities with a double
+!+   to cvtrvf_pos. Advection sschemes ADV_PSI_NC and ADV_NSC_NC removed.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        25/04/2016
+!+        V7P2
+!+   A23%STOX and A32%STOX set to 1 to enable a call by MATVEC because
+!+   these matrices are not built by MATRIX.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
@@ -317,7 +329,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
-     &                                 ADV_PSI_NC,ADV_NSC_NC,ADV_LPO,
+     &                                 ADV_LPO,
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
@@ -823,49 +835,6 @@
         CALL OS( 'X=X+Y   ' , X=T1 , Y=UN )
         CALL OS( 'X=X+Y   ' , X=T2 , Y=VN )
 !
-!-----------------------------------------------------------------
-!
-!  PSI SCHEME
-!
-      ELSEIF(ICONVF(1).EQ.ADV_PSI_NC) THEN
-!
-!       STARTS COMPUTATION OF SECOND MEMBERS CV2 AND CV3
-!
-        CALL VGFPSI(T6,IELMU,UCONV,VCONV,UN,DT,-1.D0,CFLMAX,
-     &              T4,T5,MESH,MSK,MASKEL)
-        CALL OS( 'X=X+Y   ' , X=CV2 , Y=T6 )
-        CALL OS( 'X=X+Y   ' , X=T1  , Y=UN )
-!
-        CALL VGFPSI(T6,IELMU,UCONV,VCONV,VN,DT,-1.D0,CFLMAX,
-     &              T4,T5,MESH,MSK,MASKEL)
-        CALL OS( 'X=X+Y   ' , X=CV3 , Y=T6 )
-        CALL OS( 'X=X+Y   ' , X=T2  , Y=VN )
-!
-!------ SCHEMA SEMI-IMPLICITE N --------------------------------------
-!
-      ELSEIF(ICONVF(1).EQ.ADV_NSC_NC) THEN
-!
-!       CENTRED SEMI-IMPLICIT ADVECTION TERM : MATRIX
-!
-        CALL MATRIX(CM2,'M=N     ','MATVGR         N',IELMU,IELMU,
-     &              1.D0,S,S,S,UCONV,VCONV,VCONV,MESH,MSK,MASKEL)
-!
-!       EXPLICIT SECOND MEMBER
-!
-        IF(ABS(SL1U).GT.0.0001D0) THEN
-          CALL MATVEC( 'X=X+CAY ',CV2,CM2,UN,TETAU-1.D0,MESH)
-          CALL MATVEC( 'X=X+CAY ',CV3,CM2,VN,TETAU-1.D0,MESH)
-        ENDIF
-!
-!       MATRIX : AM2 HAS A NON-SYMMETRICAL STRUCTURE
-!
-        IF(AM2%TYPEXT.NE.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
-        ENDIF
-        CALL OM( 'M=M+CN  ' , AM2 , CM2 , S , TETAU , MESH )
-        CALL OS( 'X=X+Y   ' , X=T1 , Y=UN )
-        CALL OS( 'X=X+Y   ' , X=T2 , Y=VN )
-!
 !------ FINITE VOLUMES SCHEME --------------------------------------
 !
 !     NOTE: HERE THE CONTINUITY EQUATION IS NOT SOLVED
@@ -935,25 +904,58 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-!       THIS IS EQUIVALENT TO TWO SUCCESSIVE CALLS TO CVTRVF_POS
-!       FOR U AND V
-        CALL CVTRVF_POS_2(T1,UN,S,T2,VN,S,.FALSE.,.TRUE.,H,HN,
-     &      HPROP,UCONV,VCONV,S,S,
-     &      1,S,S,FU,FV,S,.FALSE.,S,S,.FALSE.,UBOR,VBOR,MASK,MESH,
-     &      TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
-     &      TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &      TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
-     &      TB%ADR(22)%P,
-     &      AGGLOH,TE1,DT,INFOGR,BILMAS,1,MSK,MASKEL,S,C,1,
-     &      LIMPRO%I(1+DIMLIM:2*DIMLIM),
-     &      LIMPRO%I(1+2*DIMLIM:3*DIMLIM),
-     &      KDIR,3,MESH%NPTFR,FLBOR,.FALSE.,
-     &      V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,MASKPT,
-     &      MESH%GLOSEG%I(       1:  DIMGLO),
-     &      MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
-     &      MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,0.D0,
-     &      MAXADV)
+        IF(ICONVF(1).EQ.ADV_LPO_TF.OR.ICONVF(1).EQ.ADV_NSC_TF) THEN
+!         THIS IS EQUIVALENT TO TWO SUCCESSIVE CALLS TO CVTRVF_POS
+!         FOR U AND V
+          CALL CVTRVF_POS_2(T1,UN,S,T2,VN,S,.FALSE.,.TRUE.,H,HN,
+     &        HPROP,UCONV,VCONV,S,S,
+     &        1,S,S,FU,FV,S,.FALSE.,S,S,.FALSE.,UBOR,VBOR,MASK,MESH,
+     &        TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
+     &        TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
+     &        TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
+     &        TB%ADR(22)%P,
+     &        AGGLOH,TE1,DT,INFOGR,BILMAS,1,MSK,MASKEL,S,C,1,
+     &        LIMPRO%I(1+DIMLIM:2*DIMLIM),
+     &        LIMPRO%I(1+2*DIMLIM:3*DIMLIM),
+     &        KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
+     &        V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,MASKPT,
+     &        MESH%GLOSEG%I(       1:  DIMGLO),
+     &        MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
+     &        MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,0.D0,
+     &        MAXADV)
 !                       2: HARDCODED OPTION
+        ELSE
+!         SCHEME 15 HAS NOT BEEN DONE IN CVTRVF_POS_2, SO 2 CALLS...
+          CALL CVTRVF_POS(T1,UN,S,.FALSE.,.TRUE.,H,HN,
+     &        HPROP,UCONV,VCONV,S,S,1,S,S,
+     &        FU,S,.FALSE.,S,.FALSE.,UBOR,MASK,MESH,
+     &        TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
+     &        TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
+     &        TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,TB%ADR(22)%P,
+     &        AGGLOH,TE1,DT,INFOGR,BILMAS,1,MSK,MASKEL,S,C,1,
+     &        LIMPRO%I(1+DIMLIM:2*DIMLIM),
+     &        KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
+     &        V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,MASKPT,
+     &        MESH%GLOSEG%I(       1:  DIMGLO),
+     &        MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
+     &        MESH%NBOR%I,1,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,
+     &        S,.FALSE.,MAXADV,NCO_DIST)
+          CALL CVTRVF_POS(T2,VN,S,.FALSE.,.TRUE.,H,HN,
+     &        HPROP,UCONV,VCONV,S,S,1,S,S,
+     &        FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
+     &        TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
+     &        TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
+     &        TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,TB%ADR(22)%P,
+     &        AGGLOH,TE1,DT,INFOGR,BILMAS,1,MSK,MASKEL,S,C,1,
+     &        LIMPRO%I(1+2*DIMLIM:3*DIMLIM),
+     &        KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
+     &        V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,MASKPT,
+     &        MESH%GLOSEG%I(       1:  DIMGLO),
+     &        MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
+     &        MESH%NBOR%I,1,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,
+     &        S,.FALSE.,MAXADV,NCO_DIST)
+!  
+        ENDIF
 !
         IF(IELMU.NE.11) THEN
           CALL CHGDIS(T1,DISCLIN,IELMU,MESH)
@@ -1446,6 +1448,8 @@
         A32%TYPDIA='0'
         A23%TYPEXT='0'
         A32%TYPEXT='0'
+        A23%STOX=1
+        A32%STOX=1
       ENDIF
 !
 !=======================================================================
@@ -1702,3 +1706,4 @@
 !
       RETURN
       END
+
