@@ -126,6 +126,7 @@ class REPORT:
    # Arbitrary associations between report headers and the return of the XML keys
    heads = [
       'XML Name',
+      'Author',
       'Total Duration (s)',
       'Action Name',
       'XML Path',
@@ -138,6 +139,7 @@ class REPORT:
       'Action Meta-Data' ]
    hkeys = [
       'file',
+      'author',
       'duration',
       'xref',
       'path',
@@ -270,8 +272,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    parser.add_option("-c", "--configname",type="string",dest="configName",default='',
       help="specify configuration name, default is the first found in the configuration file" )
@@ -316,6 +317,8 @@ if __name__ == "__main__":
 # Combine with all filters above, "rank" now controls everything and Jenkins can control "rank"
    parser.add_option("-k","--rank",type="string",dest="rank",default='0',
       help="1 integer only (--rank 0 is the default)" )
+   parser.add_option("", "--valrootdir",type="string",dest="val_root",default='',
+      help="specify the directory in which to search the validation cases, default is taken from config file" )
    parser.add_option("","--runOnly",action="store_true",dest="runOnly",default=False,
       help="Only do the action type" )
    parser.add_option("--todos",type="string",dest="todos",default='',
@@ -475,6 +478,8 @@ if __name__ == "__main__":
          root = cfgs[cfgname]['root']
          if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
          cfgs[cfgname]['display'] = options.display
+         if options.val_root != '':
+            cfgs[cfgname]['val_root'] = options.val_root
          # parsing for proper naming
          cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
          print '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys())
