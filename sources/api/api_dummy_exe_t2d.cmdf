@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special parallel damocles hermes bief waqtel sisyphe tomawac telemac2d api
+liborder: special parallel damocles hermes bief waqtel sisyphe tomawac telemac2d api ad
 name: API_DUMMY_EXE_T2D
 
 [api]
@@ -13,6 +13,26 @@ files: api_handle_error_t2d.f
   api_interface_t2d.f
   api_dummy_exe_t2d.f
 
+[ad]
+path: <root>|sources|utils|ad
+files: ad_sisyphe_looprecords_end.f
+  ad_sisyphe_initialisation_begin.f
+  ad_sisyphe_subiteration_begin.f
+  ad_sisyphe_looprecords_begin.f
+  ad_sisyphe_initialisation_end.f
+  ad_sisyphe_timestep_end.f
+  ad_sisyphe_end.f
+  ad_sisyphe_timestep_begin.f
+  ad_sisyphe_subiteration_end.f
+  ad_telemac2d_end.f
+  ad_telemac2d_timestep_begin.f
+  ad_telemac2d_initialisation_end.f
+  ad_telemac2d_initialisation_begin.f
+  ad_telemac2d_begin.f
+  ad_telemac2d_subiteration_end.f
+  ad_telemac2d_timestep_end.f
+  ad_telemac2d_subiteration_begin.f
+  
 [bief]
 path: <root>|sources|utils|bief
 files: bief_def.f
@@ -677,15 +697,6 @@ files: declarations_sisyphe.f
   init_zero.f
   entete_sisyphe.f
   sisyphe.F
-  ad_sisyphe_looprecords_end.f
-  ad_sisyphe_initialisation_begin.f
-  ad_sisyphe_subiteration_begin.f
-  ad_sisyphe_looprecords_begin.f
-  ad_sisyphe_initialisation_end.f
-  ad_sisyphe_timestep_end.f
-  ad_sisyphe_end.f
-  ad_sisyphe_timestep_begin.f
-  ad_sisyphe_subiteration_end.f
 
 [special]
 path: <root>|sources|utils|special
@@ -877,14 +888,6 @@ files: friction_def.f
   mixlength.f
   read_sections_telemac2d.f
   point_telemac2d.f
-  ad_telemac2d_end.f
-  ad_telemac2d_timestep_begin.f
-  ad_telemac2d_initialisation_end.f
-  ad_telemac2d_initialisation_begin.f
-  ad_telemac2d_begin.f
-  ad_telemac2d_subiteration_end.f
-  ad_telemac2d_timestep_end.f
-  ad_telemac2d_subiteration_begin.f
 
 [tomawac]
 path: <root>|sources|tomawac

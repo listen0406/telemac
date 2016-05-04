@@ -5,7 +5,7 @@
      &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -267,6 +267,16 @@
 !+   Call to TEL4DEL modified. Printouts in Debug mode added. Argument
 !+   NREJTR changed into NREJET in the call to difsou.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        14/03/2016
+!+        V7P2
+!+   Adding the argument HPROP in the call to SISYPHE. TETAHC removed
+!+   and replaced everywhere by TETAC. HTILD replaced with HPROP in the
+!+   call to CVDFTR.
+!+   Call to COSAKE moved at the beginning.
+!+   Call to FRICTION_CHOICE now without KARMAN.
+!+   Call to KEPSIL modified.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
@@ -321,10 +331,9 @@
 !
 ! REAL SCALARS
 !
-      DOUBLE PRECISION KMIN,KMAX,KARMAN,FLUSOR,FLUENT,AT0
-      DOUBLE PRECISION C,MASSES,RELAXS,RELAXB,CFLMAX,TETAHC,DTCAS,RELAX
+      DOUBLE PRECISION KMIN,KMAX,FLUSOR,FLUENT,MASS_RAIN
+      DOUBLE PRECISION C,MASSES,RELAXS,RELAXB,CFLMAX,DTCAS,RELAX
       DOUBLE PRECISION EMAX,EMIN,SCHMIT,ESTAR,SIGMAE,SIGMAK,C2,C1,CMU
-      DOUBLE PRECISION MASS_RAIN
 !
 ! LOGICALS
 !
@@ -409,6 +418,21 @@
       YAFLODEL=.FALSE.
       DISCLIN=11
       NFLOT=0
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISATION OF CONSTANTS FOR K-EPSILON, + KARMAN
+!
+      CALL COSAKE(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,
+     &            ESTAR,SCHMIT,KMIN,KMAX,EMIN,EMAX)
+!
+      IF(ITURB.EQ.3) THEN
+!       WILL HAVE TO INITIALISE K AND EPSILON
+        AKEP = .TRUE.
+      ELSE
+!       SHOULD NOT INITIALISE K AND EPSILON
+        AKEP = .FALSE.
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -614,7 +638,7 @@
 !     INITIALISES FRICTION COEFFICIENT BY ZONE
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FRICTION_CHOICE'
-      CALL FRICTION_CHOICE(0,KARMAN)
+      CALL FRICTION_CHOICE(0)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FRICTION_CHOICE'
 !
 !-----------------------------------------------------------------------
@@ -800,19 +824,6 @@
 ! : 2                  INITIALISES
 !
 !=======================================================================
-!
-! K-EPSILON AND OTHER CONSTANTS (KARMAN IS USED EVEN WITHOUT K-E)
-!
-      CALL COSAKE(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,
-     &            ESTAR,SCHMIT,KMIN,KMAX,EMIN,EMAX)
-!
-      IF(ITURB.EQ.3) THEN
-!       WILL HAVE TO INITIALISE K AND EPSILON
-        AKEP = .TRUE.
-      ELSE
-!       SHOULD NOT INITIALISE K AND EPSILON
-        AKEP = .FALSE.
-      ENDIF
 !
 ! INITIALISES PHYSICAL PARAMETERS
 !
@@ -1008,7 +1019,7 @@
 !     IF AKEP = .FALSE. K AND EPSILON COME FROM SUITE OR CONDIN
       IF(AKEP) THEN
 !
-        CALL FRICTION_CHOICE(1, KARMAN)
+        CALL FRICTION_CHOICE(1)
         IF(FRICTB) THEN
           KFROT_TP = 0
           IF(KFROT.EQ.NZONES) KFROT_TP = 1 ! NEED A NON ZERO VALUE
@@ -1094,7 +1105,7 @@
 !     FRICTION COEFFICIENT:
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FRICTION_CHOICE'
-      CALL FRICTION_CHOICE(1,KARMAN)
+      CALL FRICTION_CHOICE(1)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FRICTION_CHOICE'
 !
 !  DIFFUSION OF SPEED (CALLED HERE TO INITIALISE VISC IN CASE
@@ -1114,6 +1125,11 @@
       ELSEIF(ITURB.EQ.4) THEN
 !
         CALL SMAGOR(VISC,CF,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
+!
+      ELSEIF(ITURB.EQ.5) THEN
+!
+        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
+     &                 UNSV2D,IELMU,NPTFR)
 !
       ELSE
         IF(LISTIN) THEN
@@ -1276,11 +1292,6 @@
 !
 !=======================================================================
 !
-!     TETAHC: SEMI-IMPLICITATION OF H IN THE CONTINUITY EQUATION
-!             IS ALSO USED FOR FLUXES IN THE MASS BALANCE
-      TETAHC = TETAC
-      IF(ICONVF(2).EQ.5) TETAHC = 0.D0
-!
 !     FIRST COMPUTATION OF POROSITY
 !
       IF(OPTBAN.EQ.3) THEN
@@ -1406,7 +1417,7 @@
           ENDIF
           CALL CONFIG_CODE(2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SISYPHE'
-          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,ZF,CF,CF,CHESTR,
+          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,H,ZF,CF,CF,CHESTR,
      &                 CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,CODE1,PERCOU,
      &                 U,V,AT,VISC,DT,CHARR,SUSP,
 !                                     CHARR,SUSP : RETURNED BY SISYPHE
@@ -1649,7 +1660,7 @@
 !
       IF(PROPA) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING HPROPA'
-        CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAHC,NSOUSI)
+        CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAC,NSOUSI)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM HPROPA'
       ENDIF
 !
@@ -1744,7 +1755,7 @@
         CALL CHGDIS(CHESTR,DISCLIN,IELMU,MESH)
       ENDIF
 !
-      CALL FRICTION_CHOICE(1,KARMAN)
+      CALL FRICTION_CHOICE(1)
 !
 !=======================================================================
 !                 COMPUTES VISCOSITY COEFFICIENTS
@@ -1767,6 +1778,11 @@
       ELSEIF(ITURB.EQ.4) THEN
 !
         CALL SMAGOR(VISC,CF,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
+!
+      ELSEIF(ITURB.EQ.5) THEN
+!
+        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
+     &                 UNSV2D,IELMU,NPTFR)
 !
       ELSE
 !
@@ -2059,7 +2075,7 @@
      & CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
      & TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T7,T8,
      & LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,AT,DT,
-     & TETAC,TETAHC,TETAU,TETAD,
+     & TETAC,TETAC,TETAU,TETAD,
      & AGGLOC,AGGLOU,KDIR,INFOGS,KFROT,ICONVF,
      & PRIVE,ISOUSI,BILMAS,MASSES,MASS_RAIN,YASMH,OPTBAN,CORCON,
      & OPTSUP,MSK,MASKEL,MASKPT,RO,ROVAR,
@@ -2081,7 +2097,7 @@
      &  MBOR,CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
      &  TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
      &  LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,AT,DT,
-     &  TETAC,TETAHC,TETAU,TETAD,
+     &  TETAC,TETAC,TETAU,TETAD,
      &  AGGLOC,AGGLOU,KDIR,INFOGS,KFROT,ICONVF,
      &  PRIVE,ISOUSI,BILMAS,MASSES,YASMH,OPTBAN,CORCON,
      &  OPTSUP,MSK,MASKEL,MASKPT,RO,ROVAR,
@@ -2188,7 +2204,7 @@
 !       COMPUTES THE NEW PROPAGATION FIELD IF PROPAGATION
         IF(PROPA) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING HPROPA'
-          CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAHC,NSOUSI)
+          CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAC,NSOUSI)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM HPROPA'
         ENDIF
       ENDIF
@@ -2277,7 +2293,7 @@
       IF(SOLSYS.EQ.1) THEN
       CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
      &            TSCEXP%ADR(ITRAC)%P,
-     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HTILD,TETAHC,
+     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,TETAC,
      &            UCONV,VCONV,DM1,ZCONV,SOLSYS,
      &            VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,YASMH,
      &            TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
@@ -2296,7 +2312,7 @@
       ELSE
       CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
      &            TSCEXP%ADR(ITRAC)%P,
-     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HTILD,TETAHC,
+     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,TETAC,
      &            UDEL,VDEL,DM1,ZCONV,SOLSYS,
      &            VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,YASMH,
      &            TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
@@ -2350,12 +2366,10 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING KEPSIL'
         CALL KEPSIL(AK,EP,AKTILD,EPTILD,AKN,EPN,VISC,CF,U,V,H,
      &              UCONV,VCONV,KBOR,EBOR,LIMKEP%I,IELMK,IELME,
-     &              CV1,CV2,TM1,BM1,BM2,CM2,TE1,TE2,NPTFR,DT,
-     &              MESH,T1,T2,T3,TB,
-     &              CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,
-     &              KMIN,KMAX,EMIN,EMAX,INFOKE.AND.ENTET,
-     &              KDIR,MSK,MASKEL,MASKPT,S,SLVK,SLVEP,
-     &              ICONVF(4),OPTADV_KE)
+     &              CV1,CV2,TM1,BM1,BM2,CM2,TE1,TE2,NPTFR,DT,MESH,
+     &              T1,T2,T3,TB,CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,
+     &              KMIN,KMAX,EMIN,EMAX,INFOKE.AND.ENTET,MSK,MASKEL,
+     &              MASKPT,S,SLVK,SLVEP,ICONVF(4),YASMH,YAFLULIM)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM KEPSIL'
 !
       ENDIF
@@ -2526,7 +2540,7 @@
         IF(SUSP1.OR.(CHARR.AND.(PERCOU*(LT/PERCOU).EQ.LT))) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, CHARRIAGE'
-          CALL SISYPHE(1,LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,HN,ZF,
+          CALL SISYPHE(1,LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,HN,HPROP,ZF,
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,PERCOU,U,V,AT,VISC,DT*PERCOU,CHARR,SUSP1,
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
@@ -2538,7 +2552,7 @@
         IF(SUSP.AND.PERCOU.NE.1) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, SUSPENSION'
-          CALL SISYPHE(1,LT,LEOPRD,LISPRD,NIT,U,V,H,HN,ZF,
+          CALL SISYPHE(1,LT,LEOPRD,LISPRD,NIT,U,V,H,HN,HPROP,ZF,
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,1,U,V,AT,VISC,DT,CHARR_TEL,SUSP,
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
@@ -2746,10 +2760,10 @@
 !=======================================================================
 !
       IF(PASS.NE.1) THEN
-      IF(LNG.EQ.1.AND.LISTIN) WRITE(LU,18)
-      IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
-18    FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
-19    FORMAT(/,1X,'END OF TIME LOOP',////)
+        IF(LNG.EQ.1.AND.LISTIN) WRITE(LU,18)
+        IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
+18      FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
+19      FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF
 !
 !-----------------------------------------------------------------------

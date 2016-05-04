@@ -38,6 +38,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SISYPHE
       USE INTERFACE_SISYPHE
@@ -52,7 +53,7 @@
       CHARACTER(LEN=24), PARAMETER :: CODE='SISYPHE                 '
 !
       CHARACTER(LEN=250) PATH
-      CHARACTER(LEN=144) MOTCAR(300),FILE_DESC(4,300)
+      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
 !
       INTEGER  TIME_IN_SECONDS
       EXTERNAL TIME_IN_SECONDS
@@ -73,20 +74,7 @@
 !
 !  HEADING TO THE LISTING
 !
-      IF(LNG.EQ.1) WRITE(LU,100)
-      IF(LNG.EQ.2) WRITE(LU,101)
-      WRITE(LU,102)
-100   FORMAT(/////,1X,'LISTING DE SISYPHE ',78('-'))
-101   FORMAT(/////,1X,'LISTING OF SISYPHE ',78('-'))
-102   FORMAT(/////,
-     &14X,'    SSSS I   SSSS Y   Y PPPP  H   H EEEEE',/,
-     &14X,'   S     I  S      Y Y  P   P H   H E    ',/,
-     &14X,'    SSS  I   SSS    Y   PPPP  HHHHH EEEE  ',/,
-     &14X,'       S I      S   Y   P     H   H E     ',/,
-     &14X,'   SSSS  I  SSSS    Y   P     H   H EEEEE',/,
-     &14X,'                                          ',/,
-     &14X,'                 VERSION 7.0              ',/,
-     &14X,/////)
+      CALL PRINT_HEADER(CODE,'                        ')
 !
 !-----------------------------------------------------------------------
 !
@@ -124,7 +112,7 @@
       DUMINT=1
       DUMLOG=.FALSE.
 !
-      CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,
+      CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,T1,
      &             DUMLOG,DUMINT,DUMLOG,CODE,1,
      &             T1,T1,0.D0,T1,0.D0,DUMLOG,DUMLOG,
      &             T1,1,T1,T1,T1,T1,T1,T1,T1,T1)
