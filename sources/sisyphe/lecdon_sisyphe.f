@@ -51,6 +51,7 @@
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SISYPHE
 !
@@ -63,27 +64,23 @@
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
-!                                                 NMAX
-      CHARACTER*144, INTENT(INOUT)      :: MOTCAR(300)
-!                                                      NMAX
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,300)
+      CHARACTER*144, INTENT(INOUT)      :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, PARAMETER :: NMAX = 300
-!
       INTEGER            :: I,K,ERR
-      INTEGER            :: MOTINT(NMAX)
-      INTEGER            :: TROUVE(4,NMAX)
-      INTEGER            :: ADRESS(4,NMAX)
-      INTEGER            :: DIMENS(4,NMAX)
+      INTEGER            :: MOTINT(MAXKEYWORD)
+      INTEGER            :: TROUVE(4,MAXKEYWORD)
+      INTEGER            :: ADRESS(4,MAXKEYWORD)
+      INTEGER            :: DIMENS(4,MAXKEYWORD)
       DOUBLE PRECISION   :: SUMAVAI
-      DOUBLE PRECISION   :: MOTREA(NMAX)
+      DOUBLE PRECISION   :: MOTREA(MAXKEYWORD)
       LOGICAL            :: DOC,EFFPEN
-      LOGICAL            :: MOTLOG(NMAX)
+      LOGICAL            :: MOTLOG(MAXKEYWORD)
       CHARACTER(LEN=250) :: NOM_CAS
       CHARACTER(LEN=250) :: NOM_DIC
-      CHARACTER*72       :: MOTCLE(4,NMAX,2)
+      CHARACTER*72       :: MOTCLE(4,MAXKEYWORD,2)
 
       CHARACTER(LEN=250) TEMPVAR
 !
@@ -94,7 +91,7 @@
 !
 ! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
 !
-      DO K = 1, NMAX
+      DO K = 1, MAXKEYWORD
 !       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
 !       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
         MOTCAR(K)(1:1)=' '
@@ -131,13 +128,13 @@
 !     CALLS DAMOCLES
 !-----------------------------------------------------------------------
 !
-      CALL DAMOCLE( ADRESS , DIMENS  , NMAX   , DOC    , LNG , LU  ,
-     &               MOTINT , MOTREA  , MOTLOG , MOTCAR ,
-     &               MOTCLE , TROUVE , 2 , 3 ,.FALSE., FILE_DESC )
+      CALL DAMOCLE( ADRESS, DIMENS  ,MAXKEYWORD, DOC    , LNG , LU  ,
+     &               MOTINT, MOTREA ,MOTLOG , MOTCAR ,
+     &               MOTCLE, TROUVE ,2 , 3 ,.FALSE., FILE_DESC )
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(SIS_FILES,MAXLU_SIS,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(SIS_FILES,MAXLU_SIS,CODE,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -169,6 +166,8 @@
           SISSEO=I
         ELSEIF(SIS_FILES(I)%TELNAME.EQ.'SISLIQ') THEN
           SISLIQ=I
+        ELSEIF(SIS_FILES(I)%TELNAME.EQ.'SISFLX') THEN
+          SISFLX=I
         ENDIF
       ENDDO
 !
@@ -576,7 +575,6 @@
 !     V6P1
       KSPRED   =MOTLOG(ADRESS(3,26))
 !
-! MAK
 !     Settling lag: determines choice between Rouse and Miles concentration profile
 !     SET_LAG = TRUE : Miles
 !             = FALSE: Rouse
@@ -586,7 +584,8 @@
       STAT_MODE  = MOTLOG(ADRESS(3,28) )
 !     Checking the mesh
       CHECK_MESH = MOTLOG(ADRESS(3,29) )
-!
+!     NEW IMPLEMENTATION FOR CROSS-SECTION
+      DOFLUX = MOTLOG(ADRESS(3,61) )
 !
 ! ################################### !
 ! CHARACTER STRING KEYWORDS           !
@@ -632,7 +631,6 @@
       SIS_FILES(SISSEO)%NAME=MOTCAR( ADRESS(4,37) )
 !     FILE FOR LIQUID BOUNDARIES
       SIS_FILES(SISLIQ)%NAME=MOTCAR( ADRESS(4,38) )
-! PAT 090812
 !     GEOMETRY FILE FORMAT
       SIS_FILES(SISGEO)%FMT = MOTCAR( ADRESS(4,39) )(1:8)
       CALL MAJUS(SIS_FILES(SISGEO)%FMT)
@@ -646,8 +644,9 @@
 !     UHM FOR CVSP, But it's not Beautiful
       TEMPVAR  =   MOTCAR(ADRESS(4,51)   )
       CALL LECDON_SPLIT_OUTPUTPOINTS(TEMPVAR,CVSMOUTPUT,CVSM_OUT_FULL)
-      !UHM
-
+!     FLUXLINEFILE
+      SIS_FILES(SISFLX)%NAME=MOTCAR( ADRESS(4,69) )
+!
       IF(LNG.EQ.1) WRITE(LU,101)
       IF(LNG.EQ.2) WRITE(LU,102)
 101   FORMAT(1X,/,19X, '********************************************',/,
@@ -858,30 +857,19 @@
 ! METHODS NOT CODED UP FOR SUSPENSION
 ! -------------------------------------------
 !
-!     JMH ON 09/10/2009 : NEW PARAMETERISATION AND NEW SCHEMES
-!
       IF(SUSP) THEN
         IF(RESOL.NE.ADV_CAR   .AND.RESOL.NE.ADV_SUP   .AND.
-     &     RESOL.NE.ADV_PSI_NC.AND.RESOL.NE.ADV_NSC_NC.AND.
      &     RESOL.NE.ADV_LPO   .AND.RESOL.NE.ADV_NSC   .AND.
      &     RESOL.NE.ADV_PSI   .AND.RESOL.NE.ADV_LPO_TF.AND.
-     &     RESOL.NE.ADV_NSC_TF                              ) THEN
+     &     RESOL.NE.ADV_NSC_TF.AND.RESOL.NE.ADV_PSI_TF      ) THEN
           IF (LNG.EQ.1) WRITE(LU,302) RESOL
           IF (LNG.EQ.2) WRITE(LU,303) RESOL
 302       FORMAT(1X,'METHODE DE RESOLUTION NON PROGRAMMEE : ',1I6)
 303       FORMAT(1X,'RESOLVING METHOD NOT IMPLEMENTED : ',1I6)
-          IF(RESOL.EQ.8) THEN
-            IF(LNG.EQ.1) WRITE(LU,*)
-     &                'LE SCHEMA 8 AVANT VERSION 6.0 EST DEVENU LE 4'
-            IF(LNG.EQ.2) WRITE(LU,*)
-     &                'NUMBER 8 PRIOR TO VERSION 6.0 IS NOW NUMBER 4'
-          ENDIF
           CALL PLANTE(1)
           STOP
         ENDIF
       ENDIF
-!C
-! CV 27/01/2005
 !
       IF(.NOT.HOULE) SIS_FILES(SISCOU)%NAME(1:1)=' '
       IF(HOULE) THEN

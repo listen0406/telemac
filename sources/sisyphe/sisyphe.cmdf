@@ -157,9 +157,11 @@ files: bief_def.f
   diraux.f
   mv0403.f
   mv0404.f
+  mv0404_2.f
   mv0304.f
   mv0306.f
   mv0606.f
+  mv0606_2.f
   opass.f
   mw0303.f
   mv0303.f
@@ -461,7 +463,7 @@ files: majus.f
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
-  utils_serafin.f
+  utils_serafin.F
   open_mesh.f
   open_bnd.f
   get_mesh_nelem.f
@@ -630,6 +632,7 @@ files: declarations_sisyphe.f
   rescue_sisyphe_notperma.f
   fluxpr_sisyphe.f
   flusec_sisyphe.f
+  flusec_sis.f
   calcuw.f
   mean_grain_size.f
   init_zero.f
@@ -658,3 +661,4 @@ files: declarations_special.f
   extens.f
   get_nodes_per_element.f
   check_allocate.f
+  print_header.f

@@ -1,13 +1,11 @@
-!                    *************************
+!                    ************************
                      SUBROUTINE LECDON_WAQTEL
-!                    *************************
+!                    ************************
 !
      & (FILE_DESC,PATH,NCAR,CODE)
 !
-!
-!
 !***********************************************************************
-! WAQTEL   V7P0                                   21/07/2014
+! WAQTEL   V7P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -28,6 +26,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_WAQTEL
+      USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
 !
@@ -37,7 +36,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ! ARGUMENTS
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEY)
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
 !
@@ -55,13 +54,13 @@
 !
 ! ARRAYS USED IN THE DAMOCLES CALL
 !
-      INTEGER            ADRESS(4,MAXKEY),DIMEN(4,MAXKEY)
-      DOUBLE PRECISION   MOTREA(MAXKEY)
-      INTEGER            MOTINT(MAXKEY)
-      LOGICAL            MOTLOG(MAXKEY)
-      CHARACTER(LEN=144) MOTCAR(MAXKEY)
-      CHARACTER(LEN=72)  MOTCLE(4,MAXKEY,2)
-      INTEGER            TROUVE(4,MAXKEY)
+      INTEGER            ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
+      DOUBLE PRECISION   MOTREA(MAXKEYWORD)
+      INTEGER            MOTINT(MAXKEYWORD)
+      LOGICAL            MOTLOG(MAXKEYWORD)
+      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=72)  MOTCLE(4,MAXKEYWORD,2)
+      INTEGER            TROUVE(4,MAXKEYWORD)
       LOGICAL            DOC
 !
 ! END OF DECLARATIONS FOR DAMOCLES CALL
@@ -87,7 +86,7 @@
 !
 ! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
 !
-      DO K=1,MAXKEY
+      DO K=1,MAXKEYWORD
 !       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
 !       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
         MOTCAR(K)(1:1)=' '
@@ -121,7 +120,7 @@
       OPEN(3,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
 !
       CALL DAMOCLE
-     &( ADRESS, DIMEN , MAXKEY  , DOC    , LNG   , LU    , MOTINT,
+     &( ADRESS, DIMEN , MAXKEYWORD  , DOC    , LNG   , LU    , MOTINT,
      &  MOTREA, MOTLOG, MOTCAR, MOTCLE , TROUVE, 2  , 3  ,
      &  .FALSE.,FILE_DESC)
 !-----------------------------------------------------------------------
@@ -250,6 +249,7 @@
       COEF_K = MOTREA( ADRESS(2,127) )
       EMA    = MOTREA( ADRESS(2,129) )
       EMI_EAU= MOTREA( ADRESS(2,131) )
+      EVAPOR = MOTREA( ADRESS(2,137) )
 !
 !*******************************
 !     LOGICAL KEYWORDS         *

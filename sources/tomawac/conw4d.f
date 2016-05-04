@@ -234,7 +234,7 @@
      &             (COSTET(IP)*DVY(IPOIN)+SINTET(IP)*DUY(IPOIN))
      &            + SINTET(IP)*
      &             (COSTET(IP)*DVX(IPOIN)+SINTET(IP)*DUX(IPOIN))
-              USGD=V(IPOIN)*DZY(IPOIN)+U(IPOIN)*DZX(IPOIN)
+              USGD=V(IPOIN)*DZY(IPOIN)+U(IPOIN)*DZX(IPOIN)          
               CX(IPOIN,IP,JF)=CX(IPOIN,IP,JF) + U(IPOIN)
               CY(IPOIN,IP,JF)=CY(IPOIN,IP,JF) + V(IPOIN)
               CT(IPOIN,IP,JF)=CT(IPOIN,IP,JF) - LSDUDN

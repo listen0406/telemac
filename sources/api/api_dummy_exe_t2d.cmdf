@@ -117,10 +117,12 @@ files: bief_def.f
   clip.f
   mv0403.f
   mv0404.f
+  mv0404_2.f
   mv0304.f
   bief_nbseg.f
   mv0306.f
   mv0606.f
+  mv0606_2.f
   opass.f
   mw0303.f
   mv0303.f
@@ -503,7 +505,7 @@ files: majus.f
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
-  utils_serafin.f
+  utils_serafin.F
   get_data_time.f
   get_data_value.f
   get_data_var_list.f
@@ -669,6 +671,7 @@ files: declarations_sisyphe.f
   rescue_sisyphe_notperma.f
   fluxpr_sisyphe.f
   flusec_sisyphe.f
+  flusec_sis.f
   calcuw.f
   mean_grain_size.f
   init_zero.f
@@ -847,6 +850,7 @@ files: friction_def.f
   href.f
   fluxpr_telemac2d.f
   flusec_telemac2d.f
+  flusec_t2d.f
   kepscl.f
   read_fic_curves.f
   def_zones.f
@@ -870,6 +874,7 @@ files: friction_def.f
   wrihyd.f
   tel4del.f
   telemac2d.F
+  mixlength.f
   read_sections_telemac2d.f
   point_telemac2d.f
   ad_telemac2d_end.f

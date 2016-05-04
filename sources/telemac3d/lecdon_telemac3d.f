@@ -5,7 +5,7 @@
      &(MOTCAR,FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -75,6 +75,22 @@
 !+        V7P1
 !+  Adding the line CALL MAJUS(COUPLING) like in Telemac-2D.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        25/02/2016
+!+        V7P2
+!+  Adaptation to the possibility of OPT_HNEG=3 for new advection 15.
+!+  (the latter not yet implemented in Telemac-3D).
+!
+!history  C-T PHAM (EDF LAB, LNHE)
+!+        29/02/2016
+!+        V7P2
+!+  Changes for the filling of tracer arrays
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        22/03/2016
+!+        V7P2
+!+  New keywords and options for distributive schemes. All like in 2D.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -82,6 +98,7 @@
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_TELEMAC3D, ONLY : NOMVAR_2D_IN_3D,NOMVAR_TELEMAC3D
       USE DECLARATIONS_TELEMAC
@@ -95,8 +112,8 @@
 !
       CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=250), INTENT(IN) :: PATH
-      INTEGER, INTENT(IN) :: NCAR
+      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      INTEGER, INTENT(IN)               :: NCAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -365,6 +382,7 @@
       ALLOCATE(NAMETRAC(MAXTRA))
       ALLOCATE(BEDFLO(MAXBLB))
       ALLOCATE(BEDQAREA(MAXBLB))
+      ALLOCATE(OPTADV_TR(MAXTRA))
 !
 !     INITIALISING
 !
@@ -389,6 +407,15 @@
         DO K=1,MAXSCE
           OKTRSCE(K,ITRAC)=.TRUE.
         ENDDO
+      ENDDO
+      DO ITRAC=1,MAXTRA
+        DNUTAH(ITRAC)=1.D-6
+        DNUTAV(ITRAC)=1.D-6
+        SCHCTA(ITRAC)=5
+        SLVDTA(ITRAC)%PRECON=2
+        SLVDTA(ITRAC)%SLV=1
+        BETAC(ITRAC)=0.D0
+        T0AC(ITRAC)=0.D0
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -415,13 +442,13 @@
       IORDRH    = MOTINT(ADRESS(1,17))
 !
       SCHCVI    = MOTINT(ADRESS(1,18))
-!     DEFAULT VALUE MAKES THAT DIMEN(1,19) IS AT LEAST 1
+!     NO MORE DEFAULT VALUE FOR SCHCTA SINCE V7P2
       IF(NTRAC.GT.0) THEN
-        IF(DIMEN(1,19).LT.NTRAC) THEN
-          DO K=1,NTRAC
-            SCHCTA(K) = MOTINT(ADRESS(1,19))
+        IF(DIMEN(1,19).LT.NTRAC.AND.DIMEN(1,19).GT.0) THEN
+          DO K=1,DIMEN(1,19)
+            SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
           ENDDO
-        ELSE
+        ELSEIF(DIMEN(1,19).EQ.NTRAC) THEN
           DO K=1,NTRAC
             SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
           ENDDO
@@ -437,14 +464,15 @@
 !
       SLVDVI%PRECON  =  MOTINT(ADRESS(1,27))
       IF(NTRAC.GT.0) THEN
-        IF(DIMEN(1,28).LT.NTRAC) THEN
-          DO K=1,NTRAC
-            SLVDTA(K)%PRECON = MOTINT(ADRESS(1,28))
+        IF(DIMEN(1,28).LT.NTRAC.AND.DIMEN(1,28).GT.0) THEN
+          DO K=1,DIMEN(1,28)
+            SLVDTA(K)%PRECON = MOTINT(ADRESS(1,28)+K-1)
           ENDDO
-        ELSE
+        ELSEIF(DIMEN(1,28).EQ.NTRAC) THEN
           DO K=1,NTRAC
             SLVDTA(K)%PRECON = MOTINT(ADRESS(1,28)+K-1)
           ENDDO
+!       ELSE = 2 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
       SLVDSE%NITMAX  =  MOTINT(ADRESS(1,29))
@@ -454,14 +482,15 @@
 !
       SLVDVI%SLV = MOTINT(ADRESS(1,33))
       IF(NTRAC.GT.0) THEN
-        IF(DIMEN(1,34).LT.NTRAC) THEN
-          DO K=1,NTRAC
-            SLVDTA(K)%SLV = MOTINT(ADRESS(1,34))
+        IF(DIMEN(1,34).LT.NTRAC.AND.DIMEN(1,34).GT.0) THEN
+          DO K=1,DIMEN(1,34)
+            SLVDTA(K)%SLV = MOTINT(ADRESS(1,34)+K-1)
           ENDDO
-        ELSE
+        ELSEIF(DIMEN(1,34).EQ.NTRAC) THEN
           DO K=1,NTRAC
             SLVDTA(K)%SLV = MOTINT(ADRESS(1,34)+K-1)
           ENDDO
+!       ELSE = 1 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
       PERCOU_WAC = MOTINT(ADRESS(1,35))
@@ -653,6 +682,79 @@
 !     OPTION FOR THE COMPUTATION OF THE LATERAL BOUNDARY CONDITIONS OF K
       OPTBCKE = MOTINT(ADRESS(1,56))
 !
+!     KEYWORD 57 BY JACQUES, TO BE MERGED
+!
+!     SCHEME OPTION FOR ADVECTION OF VELOCITIES
+      OPTADV_VI=1
+      IF(SCHCVI.EQ.1) THEN
+!       CHARACTERISTICS
+        OPTADV_VI=OPTCHA
+      ELSEIF(SCHCVI.EQ.2) THEN
+!       SUPG
+        OPTADV_VI=OPTSUP(1)
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF VELOCITIES
+!     HAS PRIORITY WHEN PRESENT
+      IF(TROUVE(1,59).EQ.2) THEN
+        OPTADV_VI = MOTINT(ADRESS(1,59))
+!       WEAK CHARACTERISTICS MEMORY ALLOCATIONS ARE TRIGGERED BY OPTCHA
+        IF(SCHCVI.EQ.1.AND.OPTADV_VI.EQ.2) OPTCHA=2
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF K-EPSILON
+      OPTADV_KE=1
+      IF(SCHCKE.EQ.1) THEN
+!       CHARACTERISTICS
+        OPTADV_KE=OPTCHA
+      ELSEIF(SCHCKE.EQ.2) THEN
+!       SUPG
+        OPTADV_KE=OPTSUP(4)
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF K-EPSILON
+!     HAS PRIORITY WHEN PRESENT
+      IF(TROUVE(1,63).EQ.2) THEN
+        OPTADV_KE = MOTINT(ADRESS(1,63))
+!       WEAK CHARACTERISTICS MEMORY ALLOCATIONS ARE TRIGGERED BY OPTCHA
+        IF(SCHCKE.EQ.1.AND.OPTADV_KE.EQ.2) OPTCHA=2
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF TRACERS
+      IF(NTRAC.GT.0) THEN
+!       IF SCHEME OPTION FOR ADVECTION OF TRACERS NOT PRESENT
+!       VALUES TAKEN FROM PREVIOUSLY USED KEYWORDS
+        DO ITRAC=1,NTRAC
+          OPTADV_TR(ITRAC)=1
+          IF(SCHCTA(ITRAC).EQ.1) THEN
+!           CHARACTERISTICS
+            OPTADV_TR(ITRAC)=OPTCHA
+          ELSEIF(SCHCTA(ITRAC).EQ.2) THEN
+!           SUPG
+            OPTADV_TR(ITRAC)=OPTSUP(3)
+          ENDIF
+        ENDDO
+!       SCHEME OPTION FOR ADVECTION OF TRACERS
+!       HAS PRIORITY WHEN PRESENT
+        IF(TROUVE(1,66).EQ.2) THEN
+          DO ITRAC=1,MIN(NTRAC,DIMEN(1,66))
+            OPTADV_TR(ITRAC) = MOTINT(ADRESS(1,66)+ITRAC-1)
+!           WEAK CHARACTERISTICS MEMORY ALLOCATIONS TRIGGERED BY OPTCHA
+            IF(SCHCTA(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
+          ENDDO
+!         MISSING VALUES COMPLETED WITH LAST VALUE GIVEN
+          IF(DIMEN(1,66).LT.NTRAC) THEN
+            DO ITRAC=DIMEN(1,66)+1,NTRAC
+              OPTADV_TR(ITRAC) = MOTINT(ADRESS(1,66)+DIMEN(1,66)-1)
+!             WEAK CHARACTERISTICS MEMORY ALLOCATIONS TRIGGERED BY OPTCHA
+              IF(SCHCTA(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) THEN
+                OPTCHA=2
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDIF
+      ENDIF
+!     NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+      NCO_DIST = MOTINT(ADRESS(1,67))
+!     NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
+      NSP_DIST = MOTINT(ADRESS(1,68))
+!
 ! REAL KEYWORDS
 !
       DT        = MOTREA(ADRESS(2, 1))
@@ -733,10 +835,11 @@
           DO I=1,NTRAC
             DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
           ENDDO
-        ELSE
-          DO I=1,NTRAC
-            DNUTAH(I) = MOTREA(ADRESS(2,18))
+        ELSEIF(DIMEN(2,18).LE.NTRAC.AND.DIMEN(2,18).GT.0) THEN
+          DO I=1,DIMEN(2,18)
+            DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
           ENDDO
+!       ELSE = 1.D-6 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
 !
@@ -745,10 +848,11 @@
           DO I=1,NTRAC
             DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
           ENDDO
-        ELSE
-          DO I=1,NTRAC
-            DNUTAV(I) = MOTREA(ADRESS(2,19))
+        ELSEIF(DIMEN(2,19).LE.NTRAC.AND.DIMEN(2,19).GT.0) THEN
+          DO I=1,DIMEN(2,19)
+            DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
           ENDDO
+!       ELSE = 1.D-6 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
 !
@@ -1312,14 +1416,68 @@
 !
 ! sediment bed layers initialization
 !
-
-      DO K = 1, DIMEN(2,53)
-        CONC_LAYER(K)=MOTREA( ADRESS(2,53) + K-1 )
-        TOCE_LAYER(K)=MOTREA( ADRESS(2,58) + K-1 )
-        ES_LAYER(K)=MOTREA( ADRESS(2,64) + K-1 )
-! multilayer consolidation
-        IF(TASSE) TREST(K) = MOTREA(ADRESS(2,62)+K-1)
-      ENDDO
+      IF(SEDI.AND.SEDCO.AND.NCOUCH.GT.0) THEN
+        IF(DIMEN(2,53).NE.NCOUCH) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'CONCENTRATIONS DES COUCHES DE VASE'
+            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'MUD CONCENTRATIONS PER LAYER'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DIMEN(2,58).NE.NCOUCH) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*)
+     &              'CONTRAINTE CRITIQUE D''EROSION DES COUCHES DE VASE'
+            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'CRITICAL EROSION SHEAR STRESS OF THE MUD LAYERS'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DIMEN(2,64).NE.NCOUCH) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'EPAISSEURS INITIALES DES COUCHES'
+            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'INITIAL THICKNESS OF SEDIMENT LAYERS'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        DO K = 1,NCOUCH
+          CONC_LAYER(K)=MOTREA( ADRESS(2,53) + K-1 )
+          TOCE_LAYER(K)=MOTREA( ADRESS(2,58) + K-1 )
+          ES_LAYER(K)  =MOTREA( ADRESS(2,64) + K-1 )
+        ENDDO
+!       multilayer consolidation
+        IF(TASSE) THEN
+          IF(DIMEN(2,62).NE.NCOUCH) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'TEMPS DE SEJOUR DE LA VASE'
+              WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+            ENDIF
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*)'RESIDENCE TIME FOR MUD'
+              WRITE(LU,*)'GIVE A VALUE PER LAYER'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          DO K = 1,NCOUCH
+            TREST(K) = MOTREA(ADRESS(2,62)+K-1)
+          ENDDO
+        ENDIF
+      ENDIF
 !
 ! CFDEP no longer used, replaced by CONC(1)
 !
@@ -1399,7 +1557,22 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
+      IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(OPTBAN.EQ.1.AND.OPT_HNEG.GE.2) THEN
         IF(ABS(AGGLOH-1.D0).GT.0.01D0) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2'
@@ -1414,22 +1587,21 @@
         ENDIF
       ENDIF
 !
-!     TIDAL FLATS VERSIONS OF FINITE VOLUME ADVECTION SCHEMES
-!     REQUEST POSITIVE DEPTHS
+!     WITH SOME TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
+!     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 2
 !
       IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.2) THEN
         IF(SCHCVI.EQ.ADV_NSC_TF.OR.SCHCKE.EQ.ADV_NSC_TF
-     & .OR.SCHCVI.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_LPO_TF
-     & .OR.SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
+     & .OR.SCHCVI.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_LPO_TF) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
-            WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OU ',ADV_PSI_TF
+            WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
             WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
             WRITE(LU,*) 'DOIT ETRE EGAL A 2'
           ENDIF
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-            WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OR ',ADV_PSI_TF
+            WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
             WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
             WRITE(LU,*) 'MUST BE EQUAL TO 2'
           ENDIF
@@ -1438,19 +1610,60 @@
         ENDIF
         IF(NTRAC.GT.0) THEN
           DO K=1,NTRAC
-            IF(SCHCTA(K).EQ.ADV_NSC_TF.OR.SCHCTA(K).EQ.ADV_LPO_TF
-     &                                .OR.SCHCTA(K).EQ.ADV_PSI_TF) THEN
+            IF(SCHCTA(K).EQ.ADV_NSC_TF.OR.SCHCTA(K).EQ.ADV_LPO_TF) THEN
               IF(LNG.EQ.1) THEN
                 WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
-                WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OU ',ADV_PSI_TF
+                WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
                 WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
                 WRITE(LU,*) 'DOIT ETRE EGAL A 2'
               ENDIF
               IF(LNG.EQ.2) THEN
                 WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-                WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OR ',ADV_PSI_TF
+                WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
                 WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
                 WRITE(LU,*) 'MUST BE EQUAL TO 2'
+              ENDIF
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!     WITH SOME OTHER TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
+!     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 3
+!
+      IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.3) THEN
+        IF(SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'AVEC LE SCHEMA POUR LA CONVECTION'
+            WRITE(LU,*) ADV_PSI_TF
+            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+            WRITE(LU,*) 'DOIT ETRE EGAL A 3'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'WITH ADVECTION SCHEME'
+            WRITE(LU,*) ADV_PSI_TF
+            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+            WRITE(LU,*) 'MUST BE EQUAL TO 3'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(NTRAC.GT.0) THEN
+          DO K=1,NTRAC
+            IF(SCHCTA(K).EQ.ADV_PSI_TF) THEN
+              IF(LNG.EQ.1) THEN
+                WRITE(LU,*) 'AVEC LE SCHEMA POUR LA CONVECTION'
+                WRITE(LU,*) ADV_PSI_TF
+                WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+                WRITE(LU,*) 'DOIT ETRE EGAL A 3'
+              ENDIF
+              IF(LNG.EQ.2) THEN
+                WRITE(LU,*) 'WITH ADVECTION SCHEME'
+                WRITE(LU,*) ADV_PSI_TF
+                WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+                WRITE(LU,*) 'MUST BE EQUAL TO 3'
               ENDIF
               CALL PLANTE(1)
               STOP
@@ -2637,10 +2850,8 @@
         CALL PLANTE(1)
       ENDIF
 !
-!
 !-----------------------------------------------------------------------
 !
-
       RETURN
       END
 

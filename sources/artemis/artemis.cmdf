@@ -166,9 +166,11 @@ files: bief_def.f
   vector.f
   mv0403.f
   mv0404.f
+  mv0404_2.f
   mv0304.f
   mv0306.f
   mv0606.f
+  mv0606_2.f
   opass.f
   mw0303.f
   mv0303.f
@@ -462,7 +464,7 @@ files: majus.f
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
-  utils_serafin.f
+  utils_serafin.F
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
   get_mesh_nplan.f
@@ -522,3 +524,4 @@ files: declarations_special.f
   check_call.f
   gracestop.f
   extens.f
+  print_header.f

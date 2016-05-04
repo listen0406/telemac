@@ -4,15 +4,10 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
-!
-!history  J-M HERVOUET (LNH)
-!+
-!+
-!+   LINKED TO BIEF 5.0
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -35,6 +30,11 @@
 !+        27/08/2015
 !+        V7P1
 !+   Imposed flowrates on the bed.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        24/03/2016
+!+        V7P2
+!+   New keywords for distributive schemes. Adding Z at time t(n), as ZN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -442,7 +442,7 @@
 !
       TYPE(BIEF_OBJ), TARGET :: ZSTAR
 !
-!     Z: DISTRIBUTION
+!     Z ELEVATIONS USED ONLY WITH SUPG ADVECTION
 !
       TYPE(BIEF_OBJ), TARGET :: ZT
 !
@@ -558,6 +558,10 @@
 !     TIME COUNTER FOR CONSOLIDATION MODEL (MULTILAYER MODEL)
 !
       TYPE(BIEF_OBJ), TARGET :: TEMP
+!
+!     ELEVATIONS OF TIME T(N) SAVED
+!
+      TYPE(BIEF_OBJ), TARGET :: ZN
 !
 !     CONCENTRATION OF MUD BED LAYER (MULTILAYER MODEL)
 !
@@ -847,20 +851,9 @@
 !
       TYPE(BIEF_OBJ), TARGET :: U_SCE,V_SCE,W_SCE,AK_SCE,EP_SCE,TA_SCE
 !
-!     VOID BLOCK FOR CALL COMPATIBILITY
-!
-      TYPE(BIEF_OBJ), TARGET :: BVIDE
-!
 !-----------------------------------------------------------------------
 ! (4) INTEGERS
 !-----------------------------------------------------------------------
-!
-!     KEYWORDS AND PARAMETERS
-!
-!
-!     MAXIMUM NUMBER OF KEYWORDS OF ONE KIND
-!
-      INTEGER, PARAMETER :: MAXKEYWORD = 400
 !
 !     MAXIMUM OF SOURCE POINTS
 !
@@ -1394,9 +1387,21 @@
 !
       INTEGER OPTBCKE
 !
-!     MASS-LUMPING FOR WEAK CHARACTERISTICS
+!     SCHEME OPTION FOR ADVECTION OF VELOCITIES, K-EPSILON
 !
-      DOUBLE PRECISION AGGLOW
+      INTEGER OPTADV_VI,OPTADV_KE
+!
+!     SCHEME OPTION FOR ADVECTION OF TRACERS
+!
+      INTEGER, ALLOCATABLE :: OPTADV_TR(:)
+!
+!     NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+!
+      INTEGER NCO_DIST
+!
+!     NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
+!
+      INTEGER NSP_DIST
 !
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
@@ -1910,6 +1915,10 @@
 !     INITIAL PERCENTAGE OF NON COHESIVE SEDIMENT
 !
       DOUBLE PRECISION PVSNCO0
+!
+!     MASS-LUMPING FOR WEAK CHARACTERISTICS
+!
+      DOUBLE PRECISION AGGLOW
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

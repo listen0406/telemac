@@ -60,9 +60,11 @@ files: declarations_telemac.f
   mult_interface_seg.f
   mv0403.f
   mv0404.f
+  mv0404_2.f
   mv0304.f
   mv0306.f
   mv0606.f
+  mv0606_2.f
   assve1.f
   assvec.f
   opass.f
@@ -487,7 +489,7 @@ files: majus.f
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
-  utils_serafin.f
+  utils_serafin.F
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
   get_mesh_nplan.f
@@ -658,6 +660,7 @@ files: declarations_sisyphe.f
   rescue_sisyphe_notperma.f
   fluxpr_sisyphe.f
   flusec_sisyphe.f
+  flusec_sis.f
   calcuw.f
   mean_grain_size.f
   init_zero.f
@@ -682,6 +685,7 @@ files: declarations_special.f
   write_error.f
   check_call.f
   extens.f
+  print_header.f
 
 [telemac2d]
 path: <root>|sources|telemac2d
@@ -730,6 +734,7 @@ files: declarations_telemac3d.f
   lecdon_telemac3d.f
   amr_plan.f
   calcot.f
+  flux_cor.f
   tfond.f
   cstkep.f
   make_zconv.f
