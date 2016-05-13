@@ -48,6 +48,14 @@
 !
 !======================================================================
 !
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_MAIN_INIT
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
+!
 !     INITIALISES FILES (NAMES OF FILES=' ' AND LOGICAL UNITS =0)
 !     GETTING NCSIZE BY CALLING P_INIT
 !
@@ -70,6 +78,13 @@
       CALL LECDON_TELEMAC2D(MOTCAR,FILE_DESC,
      &                      PATH,NCAR,DUMMY,DUMMY)
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TELEMAC2D
+#endif
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -97,6 +112,16 @@
         CALL PRINT_HEADER(CODE2,CODE1)
 !
       CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,CODE1)
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
 !
       CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,PATH,NCAR,
      &                     .TRUE.,IFLOT,2,.FALSE.)
@@ -199,6 +224,14 @@
         CALL CONFIG_CODE(3)
         CALL BIEF_CLOSE_FILES(CODE3,WAC_FILES,MAXLU_WAC,.FALSE.)
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_MAIN_FINALIZE
+#endif
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
