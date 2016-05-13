@@ -122,8 +122,8 @@
 !| S              |-->| VOID STRUCTURE
 !| SALFA          |<->| SINUS OF THE ANGLE BETWEEN TRANSPORT RATE AND CURRENT
 !| SECCURRENT     |-->| LOGICAL, PARAMETRISATION FOR SECONDARY CURRENTS
-!| SLOPEFF        |-->| LOGICAL, SLOPING BED EFFECT OR NOT 
-!| SUSP           |-->| LOGICAL, SUSPENSION 
+!| SLOPEFF        |-->| LOGICAL, SLOPING BED EFFECT OR NOT
+!| SUSP           |-->| LOGICAL, SUSPENSION
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
 !| T10            |<->| WORK BIEF_OBJ STRUCTURE
 !| T11            |<->| WORK BIEF_OBJ STRUCTURE
@@ -198,8 +198,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION P_DMAX
-      EXTERNAL         P_DMAX
       DOUBLE PRECISION U3DNORM
 !
       INTEGER          :: I

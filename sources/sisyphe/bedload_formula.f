@@ -83,7 +83,7 @@
 !| PI             |-->| PI
 !| QSC            |<->| BED LOAD TRANSPORT RATE (m2/S)
 !| QSS            |<->| SUSPENDED LOAD TRANSPORT RATE (M2/S)
-!| SECCURRENT     |-->| EFFECT OF SECUNDARY CURRENTS 
+!| SECCURRENT     |-->| EFFECT OF SECUNDARY CURRENTS
 !| SLOPEFF        |-->| FORMULA FOR SLOPING BED EFFECTS
 !| SUSP           |-->| SUSPENSION TREATMENT
 !| T1             |<->| WORKING ARRAYS
@@ -166,7 +166,7 @@
       C1 = 1.D0/(DENS*XMVE*GRAV*DM)
       CALL OS('X=CYZ   ', X=TETAP, Y=TOB,Z=MU,  C=C1)
       CALL OS('X=+(Y,C)', X= TETAP,Y=TETAP, C=ZERO_LOCAL)
-
+!
       IF(SECCURRENT) CALL BEDLOAD_SECCURRENT(IELMT,CALFA,SALFA)
       ! ****************************************** !
       ! IV - COMPUTES 2 TRANSPORT TERMS            !
