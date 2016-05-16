@@ -1,0 +1,114 @@
+/
+/----------------------------------------------------------------------/
+/                     GENERAL OPTIONS
+/----------------------------------------------------------------------/
+/
+/                                               ~~> PRINCIPAL I/O FILES
+ FORTRAN FILE                : t2d_flushing_v01.f
+ BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
+ GEOMETRY FILE               : geo_flushing_v01.slf
+ RESULTS FILE                : r2d_flushing_v01.slf
+/
+/                                                   ~~> SIMULATION SPAN
+ ORIGINAL DATE OF TIME = 2008;01;01
+ ORIGINAL HOUR OF TIME = 0;0;0
+ TIME STEP = 5
+ NUMBER OF TIME STEPS = 17280
+/
+/                                                       ~~> INFORMATION
+ TITLE : 'FLUSHING OPTIMISATION'
+ LISTING PRINTOUT PERIOD = 10
+ MASS-BALANCE : YES
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1'
+ GRAPHIC PRINTOUT PERIOD = 120
+/
+/----------------------------------------------------------------------/
+/     INITIAL CONDITIONS
+/----------------------------------------------------------------------/
+/
+ COMPUTATION CONTINUED : NO
+ INITIAL CONDITIONS : 'CONSTANT ELEVATION'
+ INITIAL ELEVATION = 0.013114
+/
+/----------------------------------------------------------------------/
+/  BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+/
+ PRESCRIBED ELEVATIONS = 0.0
+ LIQUID BOUNDARIES FILE : t2d_fs-synthetised.prn
+/
+/----------------------------------------------------------------------/
+/  SOURCES AND SINKS
+/----------------------------------------------------------------------/
+/
+ NUMBER OF CULVERTS = 1
+ CULVERT DATA FILE : t2d_culvert.prn
+/ ABSCISSAE OF SOURCES =  403366.125;  403366.281
+/ ORDINATES OF SOURCES = 2898382.500; 2898527.750
+/ WATER DISCHARGE OF SOURCES = 0.0; 0.0
+/ VALUES OF THE TRACERS AT THE SOURCES = 0.0; 0.0
+/
+/----------------------------------------------------------------------/
+/  PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+/
+/                                                            ~~> TRACERS
+ NUMBER OF TRACERS = 1
+/                                                           ~~> FRICTION
+ LAW OF BOTTOM FRICTION : 2
+ FRICTION COEFFICIENT = 50
+/                                                         ~~> TURBULENCE
+ TURBULENCE MODEL : 1
+ VELOCITY DIFFUSIVITY = 0.0
+/                                                           ~~> CORIOLIS
+ CORIOLIS : YES
+ CORIOLIS COEFFICIENT = 6.399E-6
+/                                                               ~~> WIND
+ WIND : NO
+/ WIND VELOCITY ALONG X = 0.0
+/ WIND VELOCITY ALONG Y = 0.0
+/ COEFFICIENT OF WIND INFLUENCE =
+/                                                   ~~> WETTING & DRYING
+ TIDAL FLATS = YES
+ OPTION FOR THE TREATMENT OF TIDAL FLATS   = 1
+ TREATMENT OF NEGATIVE DEPTHS = 2
+/
+/----------------------------------------------------------------------/
+/  NUMERICAL PARAMETERS
+/----------------------------------------------------------------------/
+/
+/                                                          ~~> ADVECTION
+ DISCRETIZATIONS IN SPACE        = 11;11;11
+ TYPE OF ADVECTION               = 1;5;13
+ CONTINUITY CORRECTION = YES
+/ SCHEME FOR ADVECTION OF VELOCITIES : 3
+/ OPTION FOR CHARACTERISTICS : 2
+ SUPG OPTION       : 1;2;2
+/ NUMBER OF GAUSS POINTS FOR WEAK CHARACTERISTICS : 12
+/ NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES : 6
+/ NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES : 20
+/
+/ SCHEME FOR ADVECTION OF TRACERS       : 1
+/ SCHEME OPTION FOR ADVECTION OF TRACERS : 1
+/ SOLVER FOR DIFFUSION OF TRACERS       : 1
+/ PRECONDITIONING FOR DIFFUSION OF TRACERS : 2
+/ SOLVER OPTION FOR TRACERS DIFFUSION   : 1
+ PROPAGATION                       = YES
+/                                                           ~~> IMPLICIT
+ MASS-LUMPING ON H : 1.
+ IMPLICITATION FOR DEPTH = 0.55
+ IMPLICITATION FOR VELOCITY = 0.55
+/
+/                                                            ~~> SOLVER
+ TREATMENT OF THE LINEAR SYSTEM : 2
+ SOLVER                   = 7
+/ SOLVER                   = 7
+ SOLVER OPTION            = 3
+ SOLVER ACCURACY          = 1.E-5
+ PRECONDITIONING          = 2
+ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
+ MATRIX STORAGE                  = 3
+/
+/----------------------------------------------------------------------/
+&ETA
+&FIN
