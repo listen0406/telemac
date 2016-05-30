@@ -27,6 +27,11 @@ files: ad_sisyphe_looprecords_end.f
   ad_telemac2d_main_init.f
   ad_telemac2d_main_finalize.f
   ad_telemac2d_main_after_lecdon_sisyphe.f
+  ad_sisyphe_checkpoint.f
+  ad_sisyphe_main_after_lecdon_sisyphe.f
+  ad_sisyphe_main_finalize.f
+  ad_sisyphe_main_init.f
+  ad_telemac2d_checkpoint.f
 
 [bief]
 path: <root>|sources|utils|bief
