@@ -15,23 +15,10 @@ files: ad_sisyphe_looprecords_end.f
   ad_sisyphe_end.f
   ad_sisyphe_timestep_begin.f
   ad_sisyphe_subiteration_end.f
-  ad_telemac2d_main_after_lecdon_telemac2d.f
-  ad_telemac2d_end.f
-  ad_telemac2d_timestep_begin.f
-  ad_telemac2d_initialisation_end.f
-  ad_telemac2d_initialisation_begin.f
-  ad_telemac2d_begin.f
-  ad_telemac2d_subiteration_end.f
-  ad_telemac2d_timestep_end.f
-  ad_telemac2d_subiteration_begin.f
-  ad_telemac2d_main_init.f
-  ad_telemac2d_main_finalize.f
-  ad_telemac2d_main_after_lecdon_sisyphe.f
   ad_sisyphe_checkpoint.f
   ad_sisyphe_main_after_lecdon_sisyphe.f
   ad_sisyphe_main_finalize.f
   ad_sisyphe_main_init.f
-  ad_telemac2d_checkpoint.f
 
 [bief]
 path: <root>|sources|utils|bief
