@@ -1,37 +1,8 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special parallel damocles hermes bief waqtel sisyphe tomawac telemac2d telemac3d ad
+liborder: special parallel damocles hermes bief waqtel sisyphe tomawac telemac2d telemac3d
 name: HOMERE_TELEMAC3D
-
-[ad]
-path: <root>|sources|utils|ad
-files: ad_sisyphe_looprecords_end.f
-  ad_sisyphe_initialisation_begin.f
-  ad_sisyphe_subiteration_begin.f
-  ad_sisyphe_looprecords_begin.f
-  ad_sisyphe_initialisation_end.f
-  ad_sisyphe_timestep_end.f
-  ad_sisyphe_end.f
-  ad_sisyphe_timestep_begin.f
-  ad_sisyphe_subiteration_end.f
-  ad_telemac2d_main_after_lecdon_telemac2d.f
-  ad_telemac2d_end.f
-  ad_telemac2d_timestep_begin.f
-  ad_telemac2d_initialisation_end.f
-  ad_telemac2d_initialisation_begin.f
-  ad_telemac2d_begin.f
-  ad_telemac2d_subiteration_end.f
-  ad_telemac2d_timestep_end.f
-  ad_telemac2d_subiteration_begin.f
-  ad_telemac2d_main_init.f
-  ad_telemac2d_main_finalize.f
-  ad_telemac2d_main_after_lecdon_sisyphe.f
-  ad_sisyphe_checkpoint.f
-  ad_sisyphe_main_after_lecdon_sisyphe.f
-  ad_sisyphe_main_finalize.f
-  ad_sisyphe_main_init.f
-  ad_telemac2d_checkpoint.f
 
 [bief]
 path: <root>|sources|utils|bief
@@ -694,6 +665,19 @@ files: declarations_sisyphe.f
   mean_grain_size.f
   init_zero.f
   entete_sisyphe.f
+  ad_sisyphe_looprecords_end.f
+  ad_sisyphe_initialisation_begin.f
+  ad_sisyphe_subiteration_begin.f
+  ad_sisyphe_looprecords_begin.f
+  ad_sisyphe_initialisation_end.f
+  ad_sisyphe_timestep_end.f
+  ad_sisyphe_end.f
+  ad_sisyphe_timestep_begin.f
+  ad_sisyphe_subiteration_end.f
+  ad_sisyphe_checkpoint.f
+  ad_sisyphe_main_after_lecdon_sisyphe.f
+  ad_sisyphe_main_finalize.f
+  ad_sisyphe_main_init.f
   sisyphe.F
 
 [special]
@@ -743,6 +727,19 @@ files: friction_def.f
   fdnrst.f
   wrihyd.f
   tel4del.f
+  ad_telemac2d_main_after_lecdon_telemac2d.f
+  ad_telemac2d_end.f
+  ad_telemac2d_timestep_begin.f
+  ad_telemac2d_initialisation_end.f
+  ad_telemac2d_initialisation_begin.f
+  ad_telemac2d_begin.f
+  ad_telemac2d_subiteration_end.f
+  ad_telemac2d_timestep_end.f
+  ad_telemac2d_subiteration_begin.f
+  ad_telemac2d_main_init.f
+  ad_telemac2d_main_finalize.f
+  ad_telemac2d_main_after_lecdon_sisyphe.f
+  ad_telemac2d_checkpoint.f
 
 [telemac3d]
 path: <root>|sources|telemac3d

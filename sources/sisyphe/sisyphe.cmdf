@@ -1,24 +1,8 @@
 [general]
 path: <root>|sources|sisyphe
 module: sisyphe
-liborder: special parallel damocles hermes bief sisyphe ad
+liborder: special parallel damocles hermes bief sisyphe
 name: HOMERE_SISYPHE
-
-[ad]
-path: <root>|sources|utils|ad
-files: ad_sisyphe_looprecords_end.f
-  ad_sisyphe_initialisation_begin.f
-  ad_sisyphe_subiteration_begin.f
-  ad_sisyphe_looprecords_begin.f
-  ad_sisyphe_initialisation_end.f
-  ad_sisyphe_timestep_end.f
-  ad_sisyphe_end.f
-  ad_sisyphe_timestep_begin.f
-  ad_sisyphe_subiteration_end.f
-  ad_sisyphe_checkpoint.f
-  ad_sisyphe_main_after_lecdon_sisyphe.f
-  ad_sisyphe_main_finalize.f
-  ad_sisyphe_main_init.f
 
 [bief]
 path: <root>|sources|utils|bief
@@ -653,6 +637,19 @@ files: declarations_sisyphe.f
   mean_grain_size.f
   init_zero.f
   entete_sisyphe.f
+  ad_sisyphe_looprecords_end.f
+  ad_sisyphe_initialisation_begin.f
+  ad_sisyphe_subiteration_begin.f
+  ad_sisyphe_looprecords_begin.f
+  ad_sisyphe_initialisation_end.f
+  ad_sisyphe_timestep_end.f
+  ad_sisyphe_end.f
+  ad_sisyphe_timestep_begin.f
+  ad_sisyphe_subiteration_end.f
+  ad_sisyphe_checkpoint.f
+  ad_sisyphe_main_after_lecdon_sisyphe.f
+  ad_sisyphe_main_finalize.f
+  ad_sisyphe_main_init.f
   sisyphe.F
   homere_sisyphe.F
 
