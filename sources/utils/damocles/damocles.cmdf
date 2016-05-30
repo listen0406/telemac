@@ -14,7 +14,7 @@ files: majus.f
   myaidelu.f
   prev.f
   preval.f
-  realu.f
+  realu.F
   mycarlu.f
   intlu.f
   dico_data.f

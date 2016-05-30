@@ -454,7 +454,7 @@ files: majus.f
   classe.f
   dico.f
   aidelu.f
-  realu.f
+  realu.F
   prev.f
   damoc.f
   damocle.f

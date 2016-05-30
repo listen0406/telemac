@@ -63,7 +63,7 @@ files: preval.f
   dico.f
   aidelu.f
   intlu.f
-  realu.f
+  realu.F
   prev.f
   damoc.f
   damocle.f
