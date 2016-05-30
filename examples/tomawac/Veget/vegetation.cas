@@ -5,14 +5,11 @@
 /--------------------------------------------------------------------/
 /     FILES
 /--------------------------------------------------------------------/
-/FICHIER FORTRAN = 'princi_veg.f'
-/FICHIER DE GEOMETRIE = 'geo_mesh_veg.slf'
 FICHIER DE GEOMETRIE = 'geom.slf'
 FICHIER DES CONDITIONS AUX LIMITES = 'geo_mesh_veg.cli'
+FICHIER DES RESULTATS GLOBAUX='next_comput.glob'
+FORMAT DU FICHIER DES RESULTATS GLOBAUX = 'SERAFIND'
 FICHIER DES RESULTATS 2D = 'res_veg_Tp1.slf'
-/FICHIER DES RESULTATS 2D = 'geom.slf'
-/FICHIER DES RESULTATS PONCTUELS = 'res_veg_Tp1_Thierry.spe'
-/FICHIER DES RESULTATS SPECTRES 1D  = 'res_veg_Tp1.txt'
 /
 /--------------------------------------------------------------------/
 / MISCELLANEOUS INPUT-OUTPUT 
@@ -24,8 +21,6 @@ VARIABLES POUR LES SORTIES GRAPHIQUES 2D =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TPD
 /,PRI
 PERIODE POUR LES SORTIES LISTING = 30
-/ABSCISSES DES POINTS DE SORTIE DU SPECTRE = NEANT	
-/ORDONNEES DES POINTS DE SORTIE DU SPECTRE = NEANT
 /--------------------------------------------------------------------/
 / DISCRETIZATION
 /--------------------------------------------------------------------/
@@ -46,7 +41,6 @@ PRISE EN COMPTE DES TERMES SOURCES = OUI
 /--------------------------------------------------------------------/
 /  INITIAL CONDITIONS 
 /--------------------------------------------------------------------/
-/SPECTRE AUX LIMITES MODIFIE PAR L'UTILISATEUR = OUI
 /HAUTEUR SIGNIFICATIVE INITIALE = 0.5656 /(Hrms*racine2)
 /FREQUENCE DE PIC INITIALE = 1.
 /FACTEUR DE PIC INITIAL = 3.3 /valeur moyenne JONSWAP
