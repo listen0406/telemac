@@ -643,6 +643,7 @@ files: declarations_sisyphe.f
   ad_sisyphe_looprecords_begin.f
   ad_sisyphe_initialisation_end.f
   ad_sisyphe_timestep_end.f
+  ad_sisyphe_begin.f
   ad_sisyphe_end.f
   ad_sisyphe_timestep_begin.f
   ad_sisyphe_subiteration_end.f
