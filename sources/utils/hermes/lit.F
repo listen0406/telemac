@@ -103,6 +103,9 @@
 #ifndef COMPAD
       INTRINSIC DBLE,MIN,LEN
 #endif
+!! COMPAD  BEGIN  JR 06/03/2016
+!      WRITE(LU,*) "LITLITLITLITLITLITLITLITLITLITLITLIT"
+!! COMPAD  END    JR 
 !
 !-----------------------------------------------------------------------
 !
@@ -145,7 +148,8 @@
           !  set X to passive zero value, let assignment handle all components
           X = 0.D0
           !  read value component of X only
-          READ(CANAL,END=100,ERR=101)(X(J)%v,J=1,NVAL)
+          !    READ(CANAL,END=100,ERR=101)(X(J)%value,J=1,NVAL)
+          READ(CANAL,END=100,ERR=101)(X(J),J=1,NVAL)
 #endif !! COMPAD
 !! COMPAD-DCO  original code
 !!          READ(CANAL,END=100,ERR=101)(X(J),J=1,NVAL)

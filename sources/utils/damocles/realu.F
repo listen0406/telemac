@@ -206,12 +206,7 @@
 !
 !     ////  DECODES ////
 !
-#ifdef COMPAD
-      RVAL = 0.D0
       READ  ( LIGNE , FORMA , ERR=995 ) RVAL
-#else
-      READ  ( LIGNE , FORMA , ERR=995 ) RVAL
-#endif
       REALU = RSIGNE * RVAL
 !
 !     //// UPDATES THE POINTER ////
