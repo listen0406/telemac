@@ -373,7 +373,12 @@
 !
       IF(CORIOL) THEN
 !
-      PI = ACOS(-1.D0)
+!! COMPAD  BEGIN  JR 06/03/2016
+!!!! Replacing non-diffable computation of pi
+      PI = 4.D0 * ATAN(1.D0)
+!! COMPAD  original code
+!!      PI = ACOS(-1.D0)
+!! COMPAD  END    JR 
 !
         IF(SPHERI) THEN
 !
