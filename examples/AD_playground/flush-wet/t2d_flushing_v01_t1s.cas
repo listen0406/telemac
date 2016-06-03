@@ -4,23 +4,25 @@
 /----------------------------------------------------------------------/
 /
 /                                               ~~> PRINCIPAL I/O FILES
- FORTRAN FILE                : t2d_flushing_v02.f
+ NUMBER OF PRIVATE ARRAYS = 1
+ FORTRAN FILE                : t2d_flushing_v01_t1s.f
  BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
  GEOMETRY FILE               : geo_flushing_v01.slf
- RESULTS FILE                : r2d_flushing_v02.slf
+ RESULTS FILE                : r2d_flushing_v01_t1s.slf
 /
 /                                                   ~~> SIMULATION SPAN
  ORIGINAL DATE OF TIME = 2008;01;01
  ORIGINAL HOUR OF TIME = 0;0;0
  TIME STEP = 5
- NUMBER OF TIME STEPS = 17280
+// NUMBER OF TIME STEPS = 17280
+ NUMBER OF TIME STEPS = 100
 /
 /                                                       ~~> INFORMATION
  TITLE : 'FLUSHING OPTIMISATION'
- LISTING PRINTOUT PERIOD = 10
+ LISTING PRINTOUT PERIOD = 1
  MASS-BALANCE : YES
- VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1'
- GRAPHIC PRINTOUT PERIOD = 120
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,N'
+ GRAPHIC PRINTOUT PERIOD = 100
 /
 /----------------------------------------------------------------------/
 /     INITIAL CONDITIONS
@@ -41,14 +43,12 @@
 /  SOURCES AND SINKS
 /----------------------------------------------------------------------/
 /
-/ NUMBER OF CULVERTS = 1
-/ CULVERT DATA FILE : t2d_culvert.prn
- NUMBER OF WEIRS    = 1
- WEIRS DATA FILE    = t2d_weirs.prn
-/ ABSCISSAE OF SOURCES =  403357.563;  403386.406
-/ ORDINATES OF SOURCES = 2898582.000; 2898322.500
-/ WATER DISCHARGE OF SOURCES = 10.0; 10.0
-/ VALUES OF THE TRACERS AT THE SOURCES = 0.0; 1.0
+ NUMBER OF CULVERTS = 1
+ CULVERT DATA FILE : t2d_culvert.prn
+/ ABSCISSAE OF SOURCES =  403366.125;  403366.281
+/ ORDINATES OF SOURCES = 2898382.500; 2898527.750
+/ WATER DISCHARGE OF SOURCES = 0.0; 0.0
+/ VALUES OF THE TRACERS AT THE SOURCES = 0.0; 0.0
 /
 /----------------------------------------------------------------------/
 /  PHYSICAL PARAMETERS
