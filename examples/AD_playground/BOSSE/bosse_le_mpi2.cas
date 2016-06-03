@@ -1,0 +1,76 @@
+PARALLEL PROCESSORS = 2
+/ umgesetzt auf englisch
+/
+/
+/           FICHIER DE DECLARATION DES MOTS CLES DU CODE                
+/
+/
+/                            SISYPHE                                       
+/
+/ +++++++++++++++++++++++++++++++++++++++++++++++++++++
+/ validation CV le 9/12/2004
+/ Temps calcul HP C 3700 750 MHz : 4 s
+/ evolution d'une bosse - transport par charriage (formule N°3)
+/ validation en VF : bosse_VF.ref
+/ validation en éléments finis : bosse.ref
+/ +++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+/ 
+/ NOMS FICHIERS
+/ +++++++++++++
+/
+GEOMETRY FILE = bosse_le.geo
+FORTRAN FILE = condim_sisyphe.f 
+BOUNDARY CONDITIONS FILE = bosse_le.conlim
+RESULTS FILE = bosse_le_mpi2.srf
+/ si volume finis
+/REFERENCE FILE = bosse_VF_le.ref
+/ sinon
+/REFERENCE FILE = bosse_le.ref
+/
+/ CONDITIONS DE CALCUL 
+/ +++++++++++++++++++++
+TITLE = bosse
+STEADY CASE = YES
+VALIDATION = NO
+FINITE VOLUMES = YES
+MASS-LUMPING = YES
+/
+/ ENTREES-SORTIES
+/ +++++++++++++++
+VARIABLES FOR GRAPHIC PRINTOUTS = A,U,V,S,Z,H,B,E,M,TOB
+MASS-BALANCE = YES
+GRAPHIC PRINTOUT PERIOD = 1
+LISTING PRINTOUT PERIOD = 1
+/
+/PARAMETRES NUMERIQUES 
+/ ++++++++++++++++++++
+/
+ZERO = 1e-12
+TETA = 0.5
+MINIMAL VALUE OF THE WATER HEIGHT = 0.1
+/
+/DUREE DU CALCUL 
+/ ++++++++++++++
+NUMBER OF TIME STEPS = 144
+TIME STEP = 100
+/original:
+/NUMBER OF TIME STEPS = 1
+/TIME STEP = 300 
+/
+/FROTTEMENT ET TRANSPORT SOLIDE
+/ +++++++++++++++++++++++++++++
+FRICTION COEFFICIENT = 40
+/Original:
+/FRICTION COEFFICIENT = 50 
+/ in Bsp v6p0 = 50
+/
+BED-LOAD TRANSPORT FORMULA = 3
+CRITICAL EVOLUTION RATIO = 0.5
+MEAN DIAMETER OF THE SEDIMENT = 0.0003
+NON COHESIVE BED POROSITY = 0.4
+/
+/----------------------------------------------
+NUMBER OF PRIVATE ARRAYS = 1
+/
+&ETA
+ 
