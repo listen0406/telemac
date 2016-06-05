@@ -91,6 +91,15 @@
 !+        V7P2
 !+  New keywords and options for distributive schemes. All like in 2D.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        31/05/2016
+!+        V7P2
+!+  Scheme for advection of tracers (SCHCTA) completed when there are
+!+  several tracers and not the corresponding number of values given.
+!+  Previously the default value 5 was given. Exit of PVSCO and PVSNCO
+!+  precluded when no sediment. A section reading sediment parameters
+!+  is now executed also IF(MIXTE)...
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -442,11 +451,15 @@
       IORDRH    = MOTINT(ADRESS(1,17))
 !
       SCHCVI    = MOTINT(ADRESS(1,18))
-!     NO MORE DEFAULT VALUE FOR SCHCTA SINCE V7P2
+!     SCHEME FOR THE ADVECTION OF TRACERS, DEFAULT INITIALLY SET TO 5
       IF(NTRAC.GT.0) THEN
         IF(DIMEN(1,19).LT.NTRAC.AND.DIMEN(1,19).GT.0) THEN
           DO K=1,DIMEN(1,19)
             SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
+          ENDDO
+!         COMPLETING WITH THE LAST VALUE GIVEN
+          DO K=DIMEN(1,19)+1,NTRAC
+            SCHCTA(K) = MOTINT(ADRESS(1,19)+DIMEN(1,19)-1)
           ENDDO
         ELSEIF(DIMEN(1,19).EQ.NTRAC) THEN
           DO K=1,NTRAC
@@ -1416,7 +1429,7 @@
 !
 ! sediment bed layers initialization
 !
-      IF(SEDI.AND.SEDCO.AND.NCOUCH.GT.0) THEN
+      IF(SEDI.AND.(SEDCO.OR.MIXTE).AND.NCOUCH.GT.0) THEN
         IF(DIMEN(2,53).NE.NCOUCH) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'CONCENTRATIONS DES COUCHES DE VASE'
@@ -1459,6 +1472,8 @@
           TOCE_LAYER(K)=MOTREA( ADRESS(2,58) + K-1 )
           ES_LAYER(K)  =MOTREA( ADRESS(2,64) + K-1 )
         ENDDO
+        PRINT*,'NCOUCH=',NCOUCH
+        PRINT*,'CONC_LAYER(1)=',CONC_LAYER(1)
 !       multilayer consolidation
         IF(TASSE) THEN
           IF(DIMEN(2,62).NE.NCOUCH) THEN
@@ -1805,41 +1820,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF K-E IS SELECTED FOR VERTICAL TURBULENCE
-!     K-E IS MANDATORY FOR HORIZONTAL TURBULENCE (AND REVERSE)
-!
-      IF(ITURBV.EQ.3.AND.ITURBH.NE.3) THEN
-        ITURBH = 3
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE HORIZONTAL FORCE A 3'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: HORIZONTAL TURBULENCE MODEL SET TO 3'
-      ENDIF
-      IF(ITURBH.EQ.3.AND.ITURBV.NE.3) THEN
-        ITURBV = 3
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE VERTICAL FORCE A 3'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: VERTICAL TURBULENCE MODEL SET TO 3'
-      ENDIF
-!
-!     IF K-W IS SELECTED FOR VERTICAL TURBULENCE
-!     K-W IS MANDATORY FOR HORIZONTAL TURBULENCE (AND REVERSE)
-!
-      IF(ITURBV.EQ.7.AND.ITURBH.NE.7) THEN
-        ITURBH = 7
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE HORIZONTAL FORCE A 7'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: HORIZONTAL TURBULENCE MODEL SET TO 7'
-      ENDIF
-      IF(ITURBH.EQ.7.AND.ITURBV.NE.7) THEN
-        ITURBV = 7
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE VERTICAL FORCE A 7'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: VERTICAL TURBULENCE MODEL SET TO 7'
-      ENDIF
+!     IF NO K-EPSILON MODEL, CORRESPONDING ADVECTION SCHEME SET TO 0
 !
       IF(ITURBV.NE.3.AND.ITURBV.NE.7) SCHCKE = 0
 !
@@ -2140,6 +2121,8 @@
         SORG2D(33) = .FALSE.
         SORG2D(34) = .FALSE.
         SORG2D(37) = .FALSE.
+        SORG2D(38+NTRAC+NCOUCH)=.FALSE.
+        SORG2D(39+NTRAC+NCOUCH)=.FALSE.
       ENDIF
       IF(.NOT.VENT) THEN
         SORG2D(16) = .FALSE.
@@ -2174,7 +2157,7 @@
 !     W
       SOREST(4)=.TRUE.
 !     K AND EPSILON
-      IF(ITURBH.EQ.3.OR.ITURBH.EQ.7) THEN
+      IF(ITURBH.EQ.3.OR.ITURBV.EQ.3.OR.ITURBH.EQ.7.OR.ITURBV.EQ.7) THEN
         SOREST(8)=.TRUE.
         SOREST(9)=.TRUE.
       ENDIF
@@ -2221,9 +2204,10 @@
 !
 !-----------------------------------------------------------------------
 !
-!     NO K AND NO E IF NOT K-EPSILON OR K-OMEGA MODELS
+!     NO K AND NO EPSILON IF NOT K-EPSILON OR K-OMEGA MODELS
 !
-      IF(ITURBV.NE.3.AND.ITURBV.NE.7) THEN
+      IF(ITURBV.NE.3.AND.ITURBH.NE.3.AND.
+     &   ITURBV.NE.7.AND.ITURBH.NE.7) THEN
         SORG3D(8)=.FALSE.
         SORG3D(9)=.FALSE.
       ENDIF
