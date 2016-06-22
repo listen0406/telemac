@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|tomawac
 module: tomawac
-liborder: special damocles hermes parallel bief tomawac
+liborder: special damocles hermes parallel stbtel bief tomawac
 name: HOMERE_TOMAWAC
 
 [bief]
@@ -107,6 +107,7 @@ files: bief_def.f
   mt03cc.f
   mt12ab.f
   mt01aa.f
+  mt12aa.f
   mt99bb.f
   mt04pp.f
   mt08bb.f
@@ -121,7 +122,7 @@ files: bief_def.f
   mt06oo.f
   mt06pp.f
   mt06aa.f
-  mt02pp.f
+  mt04bb.f
   mt05pp.f
   mt04tt.f
   mt12bb.f
@@ -135,7 +136,7 @@ files: bief_def.f
   mt05aa.f
   mt11aa.f
   mt11ab.f
-  mt11ac.f
+  mt02pp.f
   mt03aa.f
   mt02bb.f
   mt01bb.f
@@ -143,7 +144,7 @@ files: bief_def.f
   mt06ff.f
   mt12ac.f
   mt99aa.f
-  mt12aa.f
+  mt11ac.f
   mt04cc.f
   mt08ab.f
   mt08pp.f
@@ -156,7 +157,6 @@ files: bief_def.f
   mt13aa.f
   mt06bb.f
   mt15pp.f
-  mt04bb.f
   mt06ft.f
   mt03bb.f
   mt07bb.f
@@ -443,7 +443,6 @@ files: interface_hermes.f
   set_mesh.f
   add_data.f
   update_data_mesh.f
-  lit.F
   ecri2.f
   open_mesh.f
   open_bnd.f
@@ -495,6 +494,10 @@ files: declarations_special.f
   write_error.f
   check_call.f
   extens.f
+
+[stbtel]
+path: <root>|sources|stbtel
+files: lit.F
 
 [tomawac]
 path: <root>|sources|tomawac

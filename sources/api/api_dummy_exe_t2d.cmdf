@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel ad bief stbtel tomawac sisyphe waqtel telemac2d api
+liborder: special damocles hermes parallel ad stbtel bief tomawac sisyphe waqtel telemac2d api
 name: API_DUMMY_EXE_T2D
 
 [ad]
@@ -225,6 +225,7 @@ files: bief_def.f
   mt03cc.f
   mt12ab.f
   mt01aa.f
+  mt12aa.f
   mt99bb.f
   mt04pp.f
   mt08bb.f
@@ -239,7 +240,7 @@ files: bief_def.f
   mt06oo.f
   mt06pp.f
   mt06aa.f
-  mt02pp.f
+  mt04bb.f
   mt05pp.f
   mt04tt.f
   mt12bb.f
@@ -253,7 +254,7 @@ files: bief_def.f
   mt05aa.f
   mt11aa.f
   mt11ab.f
-  mt11ac.f
+  mt02pp.f
   mt03aa.f
   mt02bb.f
   mt01bb.f
@@ -261,7 +262,7 @@ files: bief_def.f
   mt06ff.f
   mt12ac.f
   mt99aa.f
-  mt12aa.f
+  mt11ac.f
   mt04cc.f
   mt08ab.f
   mt08pp.f
@@ -274,7 +275,6 @@ files: bief_def.f
   mt13aa.f
   mt06bb.f
   mt15pp.f
-  mt04bb.f
   mt06ft.f
   mt03bb.f
   mt07bb.f
@@ -386,12 +386,6 @@ files: bief_def.f
   allblo_in_block.f
   solve.f
   find_variable.f
-  ludcmp.f
-  lubksb.f
-  invmtx.f
-  cflp12.f
-  cflp11.f
-  cflpsi.f
   config_code.f
   maskbd.f
   bief_valida.f
@@ -448,6 +442,8 @@ files: bief_def.f
   fonstr.f
   write_header.f
   build_ikle_ext.f
+  ludcmp.f
+  lubksb.f
   longitu.f
   vecle3.f
   vecle6.f
@@ -490,7 +486,11 @@ files: bief_def.f
   geoelt.f
   inbief.f
   cvdftr.f
+  cflp12.f
+  cflp11.f
+  cflpsi.f
   front2.f
+  invmtx.f
   diffin.f
   topogr.f
   bief_gammln.f
@@ -554,7 +554,6 @@ files: interface_hermes.f
   get_bnd_numbering.f
   get_bnd_value.f
   set_header.f
-  lit.F
   ecri2.f
 
 [parallel]
@@ -712,6 +711,7 @@ files: declarations_special.f
 [stbtel]
 path: <root>|sources|stbtel
 files: interp.f
+  lit.F
 
 [telemac2d]
 path: <root>|sources|telemac2d
@@ -771,9 +771,7 @@ files: friction_def.f
   cost_function.f
   mesures.f
   propag_adj.f
-  coefmat.f
-  spectre.f
-  preres_telemac2d.f
+  assignstr.f
   corpor.f
   poro11.f
   poros.f
@@ -875,7 +873,9 @@ files: friction_def.f
   def_zones.f
   mixlength.f
   siphon.f
-  assignstr.f
+  coefmat.f
+  spectre.f
+  preres_telemac2d.f
   isitok.f
   trsce.f
   propin_telemac2d.f
@@ -999,19 +999,18 @@ path: <root>|sources|waqtel
 files: interface_waqtel.f
   declarations_waqtel.f
   increase_ntrac.f
+  yasmi_waq.f
   reaer.f
   satur_o2.f
-  erosion_fx.f
-  taub_waqtel.f
-  depos_fx.f
+  calcs2d_o2.f
   algae_death.f
   ray_effect.f
   nuteff.f
   algae_growth.f
-  source_waq.f
-  yasmi_waq.f
-  calcs2d_o2.f
   calcs3d_eutro.f
+  erosion_fx.f
+  taub_waqtel.f
+  depos_fx.f
   calcs2d_micropol.f
   calcs3d_biomass.f
   calcs3d_o2.f
@@ -1021,3 +1020,4 @@ files: interface_waqtel.f
   exchange_with_atmosphere.f
   calcs3d_thermicv.f
   calcs2d_eutro.f
+  source_waq.f
