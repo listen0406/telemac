@@ -36,25 +36,30 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-#ifdef COMPAD
       CASE(1)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-!        OBJ%R => H%R%val
+        OBJ%R => H%R
       CASE(2)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-!        OBJ%R => H%R%val
-!      CASE(3)
+        OBJ%R => ZF%R
+#ifdef COMPAD
+      CASE(3)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
 !        OBJ%R => H%R%val
-!      CASE(4)
+      CASE(4)
+!?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
+!        OBJ%R => H%R%val
+      CASE(5)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
 !        OBJ%R => H%R%val
 #endif
       CASE DEFAULT
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'ERREUR : IDENTIFIANT DIFFERENTIE INCONNU ',IVAR
+          WRITE(LU,*) 'LA ROUTINE AD_ALLVEC_TELEMAC2D DOIT ETRE A JOUR'
         ELSEIF(LNG.EQ.2) THEN
           WRITE(LU,*) 'ERROR: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
+          WRITE(LU,*) 'SUBROUTINE AD_ALLVEC_TELEMAC2D SHOULD BE UPDATED'
         ENDIF
         CALL PLANTE(1)
       END SELECT
