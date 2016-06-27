@@ -892,6 +892,7 @@ files: friction_def.f
   wrihyd.f
   tel4del.f
   telemac2d.F
+  ad_allvec_telemac2d.f
 
 [tomawac]
 path: <root>|sources|tomawac

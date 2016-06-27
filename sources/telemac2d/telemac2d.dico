@@ -3913,12 +3913,12 @@ TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
 CHOIX = '0="schema de Roe"';
-'1="schéma cinetique ordre 1"';
-'2="schéma cinetique ordre 2"' ;
-'3="schéma Zokagoa ordre 1"';
-'4="schéma Tchamen ordre 1"';
-'5="schéma HLLC ordre 1"';
-'6="schéma WAF ordre 2"'
+'1="schï¿½ma cinetique ordre 1"';
+'2="schï¿½ma cinetique ordre 2"' ;
+'3="schï¿½ma Zokagoa ordre 1"';
+'4="schï¿½ma Tchamen ordre 1"';
+'5="schï¿½ma HLLC ordre 1"';
+'6="schï¿½ma WAF ordre 2"'
 CHOIX1 = '0="Roe scheme"';
 '1="kinetic order 1"';
 '2="kinetic order 2"';
@@ -5525,7 +5525,7 @@ UPSTREAM/DOWNSTREAM (Historical solution with bord)"';
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = 1
-AIDE = 'Méthode de traitement des seuils'
+AIDE = 'Mï¿½thode de traitement des seuils'
 AIDE1 = 'Method for treatment of weirs'
 /
 / VERSION 7.0
@@ -5778,21 +5778,21 @@ AIDE = 'Coefficient de dissipation de Omega'
 AIDE1 = 'Coefficient of dissipation term of Omega'
 
 
-/ REPLACED BY COUPLING WITH 
-/NOM = 'QUALITE D''EAU' 
-/NOM1 = 'WATER QUALITY' 
-/TYPE = LOGIQUE 
+/ REPLACED BY COUPLING WITH
+/NOM = 'QUALITE D''EAU'
+/NOM1 = 'WATER QUALITY'
+/TYPE = LOGIQUE
 /INDEX = 48
-/MNEMO = 'WATQUA' 
-/TAILLE = 0 
-/DEFAUT = NON 
-/DEFAUT1 = NO 
-/RUBRIQUE = 'EQUATIONS';'QUALITE D EAU' 
-/RUBRIQUE1 = 'EQUATIONS';'WATER QUALITY' 
-/NIVEAU = 1 
-/AIDE = 'Prise en compte ou non de qualite d eau' 
-/AIDE1 = 'waq effects are to be taken into 
-/account or not.' 
+/MNEMO = 'WATQUA'
+/TAILLE = 0
+/DEFAUT = NON
+/DEFAUT1 = NO
+/RUBRIQUE = 'EQUATIONS';'QUALITE D EAU'
+/RUBRIQUE1 = 'EQUATIONS';'WATER QUALITY'
+/NIVEAU = 1
+/AIDE = 'Prise en compte ou non de qualite d eau'
+/AIDE1 = 'waq effects are to be taken into
+/account or not.'
 
 
 NOM = 'OPTION DU VENT'
@@ -6045,12 +6045,43 @@ DEFAUT1 = 1
 RUBRIQUE = 'EQUATIONS, SOURCE'
 RUBRIQUE1 = 'EQUATIONS, SOURCE'
 NIVEAU = 1
-AIDE = 'donne l option de la reconstruction hydrostatique 
+AIDE = 'donne l option de la reconstruction hydrostatique
 (option utile uniquement pour les volumes finis):
 1: option d Audusse, 2: option de Noelle'
 AIDE1 = 'gives the option for hydrostatic reconstruction
-(used only for finite volumes): 
+(used only for finite volumes):
 1: option of Audusse, 2: option of Noelle'
+
+/
+/ ADDITIONAL USER VARIABLES (ALGORITHMIC DIFFERENTIATION)
+/
+NOM = 'NOMBRE DE DIFFERENTIATEURS'
+NOM1 = 'NUMBER OF DIFFERENTIATORS'
+TYPE = ENTIER
+INDEX = 102
+MNEMO = 'NADVAR'
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+NIVEAU = 1
+AIDE = 'Definit le nombre de differentiateurs utilisateurs.'
+AIDE1 = 'Defines the number of user differentiators'
+/
+NOM = 'NOMS DES DIFFERENTIATEURS'
+NOM1 = 'NAMES OF DIFFERENTIATORS'
+TYPE = CARACTERE
+INDEX = 13
+MNEMO = 'NAME\_ADVAR'
+TAILLE = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+NIVEAU = 1
+AIDE = 'Noms des differentiateurs utilisateurs en 32 caracteres,
+         16 pour le nom, 16 pour l''unite'
+AIDE1 = 'Name of user differentiators in 32 characters,
+         16 for the name, 16 for the unit.'
 
 /
 / POUR LES LANCEURS PERL :

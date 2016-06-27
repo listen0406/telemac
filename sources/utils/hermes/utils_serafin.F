@@ -440,8 +440,8 @@
           NTIMESTEP = 0
           IERR = 0
 #ifdef NO_INQUIRE_SIZE
-          ! Need this solution for intel 10 in which inquire size is not
-          ! implemented
+          ! Need this solution for some compilers in which inquire size
+          ! is not implemented
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_DATA
           DO
             READ(FILE_ID,POS=MY_POS+4,IOSTAT=IERR) TIME

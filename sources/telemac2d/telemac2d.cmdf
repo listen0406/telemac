@@ -893,6 +893,7 @@ files: friction_def.f
   read_sections_telemac2d.f
   point_telemac2d.f
   homere_telemac2d.F
+  ad_allvec_telemac2d.f
 
 [tomawac]
 path: <root>|sources|tomawac
