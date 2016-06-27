@@ -1259,7 +1259,7 @@
 !     NAMES OF DIFFERENTIATED VARIABLES
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          NAMES_ADVAR(I) =  'G'//I_IN_2_LETTERS(I)//'         '
+          NAMES_ADVAR(I) =  '_'//I_IN_2_LETTERS(I)//'         '
      &                   // '??              '
         ENDDO
       ENDIF
