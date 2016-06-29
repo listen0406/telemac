@@ -3913,12 +3913,12 @@ TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
 CHOIX = '0="schema de Roe"';
-'1="sch�ma cinetique ordre 1"';
-'2="sch�ma cinetique ordre 2"' ;
-'3="sch�ma Zokagoa ordre 1"';
-'4="sch�ma Tchamen ordre 1"';
-'5="sch�ma HLLC ordre 1"';
-'6="sch�ma WAF ordre 2"'
+'1="schema cinetique ordre 1"';
+'2="schema cinetique ordre 2"' ;
+'3="schema Zokagoa ordre 1"';
+'4="schema Tchamen ordre 1"';
+'5="schema HLLC ordre 1"';
+'6="schema WAF ordre 2"'
 CHOIX1 = '0="Roe scheme"';
 '1="kinetic order 1"';
 '2="kinetic order 2"';
@@ -5525,7 +5525,7 @@ UPSTREAM/DOWNSTREAM (Historical solution with bord)"';
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
 NIVEAU = 1
-AIDE = 'M�thode de traitement des seuils'
+AIDE = 'Methode de traitement des seuils'
 AIDE1 = 'Method for treatment of weirs'
 /
 / VERSION 7.0

@@ -252,6 +252,12 @@
 !+        V7P2
 !+
 !
+!history  S.E. BOURBAN (HRW)
+!+        20/06/2016
+!+        V7P2
+!+        Compiler specific directive added because not all compilers
+!+        support OPEN( CONVERT= )
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |<--| Name of the file
 !| OPENMODE       |-->| READ, READWRITE OR WRITE
@@ -259,25 +265,39 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
-        !
+!
         CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
         CHARACTER(LEN=9), INTENT(IN) :: OPENMODE
         CHARACTER(LEN=13),INTENT(OUT) :: ENDIAN
-        !
+!
         INTEGER(KIND=K4) :: I
         INTEGER :: FILE_ID
         LOGICAL :: FILE_EXIST
         INTEGER :: IERR
-        !
+!
+!> SEB @ HRW: USE OF NAG COMPILER FOR ALGORITHMIC DIFFERENTIATION
+#ifdef NO_CONVERT_ENDIAN .OR. NAGF95
+        ENDIAN = 'LITTLE_ENDIAN'
+#else
         ENDIAN = 'BIG_ENDIAN'
-        ! If the file does not exist return BIG_ENDIAN (i.e output file)
+#endif
+!< SEB @ HRW
+        ! If the file does not exist return BIG or LITTLE ENDIAN
         INQUIRE(FILE=FILE_NAME,EXIST=FILE_EXIST)
         IF(.NOT.FILE_EXIST) RETURN
-
+!
+#ifdef NO_CONVERT_ENDIAN
+!       CONVERT= NOT IMPLEMENTED WITH NAGF95
+        OPEN(FILE=FILE_NAME, ACTION='READ', UNIT=FILE_ID,
+     &       FORM='UNFORMATTED', ACCESS='STREAM', IOSTAT=IERR)
+        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN)
+#else
         OPEN(FILE=FILE_NAME, ACTION='READ', UNIT=FILE_ID,
      &       FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
      &       IOSTAT=IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:BIG')
+        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN)
+#endif
+!
         READ(FILE_ID,POS=1,IOSTAT=IERR) I
         IF(IERR.LT.0) THEN
           ! We've reached the end of the file i.e. the file is empty do
@@ -285,18 +305,24 @@
           CLOSE(FILE_ID)
           RETURN
         ENDIF
-        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:BIG')
+!> SEB @ HRW: USE OF NAG COMPILER FOR ALGORITHMIC DIFFERENTIATION
+#ifdef NO_CONVERT_ENDIAN
+        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
+        CLOSE(FILE_ID)
+#else
+        CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
         CLOSE(FILE_ID)
         IF(I.NE.80) THEN
           ENDIAN = 'LITTLE_ENDIAN'
           OPEN(FILE=FILE_NAME, ACTION='READ', UNIT=FILE_ID,
      &         FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
      &         IOSTAT=IERR)
-          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:LITTLE')
+          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:OPEN:'//ENDIAN)
           READ(FILE_ID,POS=1,IOSTAT=IERR) I
-          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:LITTLE')
+          CALL CHECK_CALL(IERR,'IDENTIFY_ENDIAN_TYPE:READ:'//ENDIAN)
           CLOSE(FILE_ID)
         ENDIF
+#endif
       END SUBROUTINE
 
 !***********************************************************************
@@ -315,6 +341,12 @@
 !+        24/03/2014
 !+        V7P0
 !+
+!
+!history  S.E. BOURBAN (HRW)
+!+        20/06/2016
+!+        V7P2
+!+        Compiler specific directive added because not all compilers
+!+        support OPEN( CONVERT= )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |-->| NAME OF THE FILE
@@ -358,9 +390,14 @@
         ! Get the Endian for the file
         CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,OPENMODE,ENDIAN)
         ! OPEN THE FILE IN STREAM MODE
+#ifdef NO_CONVERT_ENDIAN
+        OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,
+     &       FORM='UNFORMATTED', ACCESS='STREAM', IOSTAT=IERR)
+#else
         OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,
      &       FORM='UNFORMATTED', ACCESS='STREAM',CONVERT=ENDIAN,
      &       IOSTAT=IERR)
+#endif
         CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:OPEN')
         !
         ! IF IN SERAFIN DOUBLE PRECISION REAL ARE 8 BITE

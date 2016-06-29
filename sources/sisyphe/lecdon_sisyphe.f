@@ -86,6 +86,11 @@
 !
 !-----------------------------------------------------------------------
 !
+      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
+      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
+     &                     '10','11','12','13','14','15','16','17','18',
+     &                     '19','20','21','22','23','24','25','26','27',
+     &                     '28','29','30','31','32','33','34'/
 !
 !-----------------------------------------------------------------------
 !
@@ -251,6 +256,9 @@
       CHOIX         = MOTINT( ADRESS(1, 21) )
       DIRFLU        = MOTINT( ADRESS(1, 22) )
       NPRIV         = MOTINT( ADRESS(1, 23) )
+!> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
+      NADVAR    = MOTINT( ADRESS(1,102) )
+!< SEB @ HRW
 !
 !     NCSIZE        = MOTINT( ADRESS(1, 24) )
 !     NUMBER OF PROCESSORS (ALREADY GIVEN IN INIT_FILES2;
@@ -645,6 +653,23 @@
           NAMES_PRIVE(K) = MOTCAR(ADRESS(4,42)+K-1)(1:32)
         ENDDO
       ENDIF
+!
+!> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
+!     NAMES OF DIFFERENTIATED VARIABLES
+      IF(NADVAR.GT.0) THEN
+        DO I=1,NADVAR
+          NAMES_ADVAR(I) =  '_'//I_IN_2_LETTERS(I)//'         '
+     &                   // '??              '
+        ENDDO
+      ENDIF
+      N_NAMES_ADVAR = DIMEN(4,13)
+      IF(N_NAMES_ADVAR.GT.0) THEN
+        DO K=1,N_NAMES_ADVAR
+          NAMES_ADVAR(K) = MOTCAR(ADRESS(4,13)+K-1)(1:32)
+        ENDDO
+      ENDIF
+!< SEB @ HRW
+!
 !     UHM FOR CVSP, But it's not Beautiful
       TEMPVAR  =   MOTCAR(ADRESS(4,51)   )
       CALL LECDON_SPLIT_OUTPUTPOINTS(TEMPVAR,CVSMOUTPUT,CVSM_OUT_FULL)
@@ -674,8 +699,10 @@
       NOMBLAY=MAX(NOMBLAY,NCOUCH_TASS)
       NCOUCH_TASS=NOMBLAY
 !
+!> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
       CALL NOMVAR_SISYPHE(TEXTE,TEXTPR,MNEMO,NSICLA,UNIT,MAXVAR,
-     &                    NPRIV,NOMBLAY,N_NAMES_PRIV,NAMES_PRIVE)
+     &  NPRIV,NOMBLAY,N_NAMES_PRIV,NAMES_PRIVE,NADVAR,NAMES_ADVAR)
+!< SEB @ HRW
       CALL SORTIE(SORTIS , MNEMO , MAXVAR , SORLEO )
       CALL SORTIE(VARIM  , MNEMO , MAXVAR , SORIMP )
 !
