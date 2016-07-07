@@ -662,7 +662,7 @@
      &                   // '??              '
         ENDDO
       ENDIF
-      N_NAMES_ADVAR = DIMEN(4,13)
+      N_NAMES_ADVAR = DIMENS(4,13)
       IF(N_NAMES_ADVAR.GT.0) THEN
         DO K=1,N_NAMES_ADVAR
           NAMES_ADVAR(K) = MOTCAR(ADRESS(4,13)+K-1)(1:32)
