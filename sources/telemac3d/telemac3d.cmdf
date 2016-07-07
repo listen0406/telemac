@@ -355,11 +355,11 @@ files: bief_def.f
   goup.f
   gmres.f
   solve.f
+  parcom_bord.f
   ovbd.f
   osbd.f
   slop10.f
   slopes.f
-  parcom_bord.f
   clip.f
   share_3d_fluxes.f
   flux3dlim.f
@@ -571,6 +571,7 @@ files: declarations_sisyphe.f
   lecdon_split_outputpoints.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
+  ad_allvec_sisyphe.f
   read_sections_sisyphe.f
   point_sisyphe.f
   interface_sisyphe_bedload.f

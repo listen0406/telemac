@@ -689,6 +689,7 @@ files: declarations_sisyphe.f
   init_zero.f
   entete_sisyphe.f
   sisyphe.F
+  ad_allvec_sisyphe.f
   read_sections_sisyphe.f
   point_sisyphe.f
 

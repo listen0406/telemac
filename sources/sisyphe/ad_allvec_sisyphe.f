@@ -36,13 +36,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-#ifdef COMPAD
       CASE(1)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
 !        OBJ%R => H%R
       CASE(2)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
 !        OBJ%R => ZF%R
+#ifdef COMPAD
       CASE(3)
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
 !        OBJ%R => H%R%val
