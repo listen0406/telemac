@@ -299,11 +299,13 @@
           DO COMPAD_I=1, NPOIN
              COMPAD_I2 = COMPAD_I
              IF ( NCSIZE > 0 ) COMPAD_I2 = MESH%KNOLG%I(COMPAD_I)
-             WRITE(*,'(I6,4x,4(2X,E18.10e3))' )
+             WRITE(*,'(I6,4x,5(2X,E18.10e3))' )  
      $            COMPAD_I2, X(COMPAD_I),Y(COMPAD_I),
-     $            ZF%R(COMPAD_I),  PRIVE%ADR(1)%P%R(COMPAD_I)
+     $            ZF%R(COMPAD_I),  PRIVE%ADR(1)%P%R(COMPAD_I),
+     $            PRIVE%ADR(2)%P%R(COMPAD_I)
           ENDDO
-          PRINT *,'# SENSNORM  :: ',SQRT(SUM(PRIVE%ADR(1)%P%R**2))
+          PRINT *,'# SENSNORM 1 :: ',SQRT(SUM(PRIVE%ADR(1)%P%R**2))
+          PRINT *,'# SENSNORM 2 :: ',SQRT(SUM(PRIVE%ADR(2)%P%R**2))
           PRINT*, '# COMPAD VALUE / JACOBIAN END TLM'
       END SUBROUTINE AD_TELEMAC2D_MAIN_FINALIZE
 
@@ -342,15 +344,18 @@
         PRINT *,' T(2015) T!S  :: ', tmp
 
 !       TRACER :: should change -- but does not change
-!        CALL DCO_T1S_GET( T%ADR(1)%P%R, PRIVE%ADR(1)%P%R, 1 )
-!       WATER EXCHANGE :: should change -- but does not change
+        CALL DCO_T1S_GET( T%ADR(1)%P%R, PRIVE%ADR(1)%P%R, 1 )
 
+
+!       WATER EXCHANGE :: should change -- but does not change
         CALL DCO_T1S_GET( SMH%R, PRIVE%ADR(1)%P%R, 1 )
-!
+!        CALL DCO_T1S_GET( H%R, PRIVE%ADR(2)%P%R, 1 )
+!       
 !        CALL DCO_T1S_GET( DSIP%R, PRIVE%ADR(1)%P%R, 1 )
 !        PRINT *,'||T||     :: ',SQRT(SUM(T%ADR(1)%P%R**2))
 !        PRINT *,'DISP      :: ',DSIP%R
-        PRINT *,'SENSNORM  :: ',SQRT(SUM(PRIVE%ADR(1)%P%R**2))
+        PRINT *,'SENSNORM 1 :: ',SQRT(SUM(PRIVE%ADR(1)%P%R**2))
+        PRINT *,'SENSNORM 2 :: ',SQRT(SUM(PRIVE%ADR(2)%P%R**2))
 
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
 

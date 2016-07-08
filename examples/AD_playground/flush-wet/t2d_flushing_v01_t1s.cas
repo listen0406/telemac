@@ -4,7 +4,7 @@
 /----------------------------------------------------------------------/
 /
 /                                               ~~> PRINCIPAL I/O FILES
- NUMBER OF PRIVATE ARRAYS = 1
+ NUMBER OF PRIVATE ARRAYS = 2
  FORTRAN FILE                : t2d_flushing_v01_t1s.f
  BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
  GEOMETRY FILE               : geo_flushing_v01.slf
@@ -14,15 +14,17 @@
  ORIGINAL DATE OF TIME = 2008;01;01
  ORIGINAL HOUR OF TIME = 0;0;0
  TIME STEP = 5
-// NUMBER OF TIME STEPS = 17280
- NUMBER OF TIME STEPS = 100
+/ NUMBER OF TIME STEPS = 17280
+ NUMBER OF TIME STEPS = 51840
+/ NUMBER OF TIME STEPS = 1440
+/ NUMBER OF TIME STEPS = 10000
 /
 /                                                       ~~> INFORMATION
  TITLE : 'FLUSHING OPTIMISATION'
  LISTING PRINTOUT PERIOD = 1
  MASS-BALANCE : YES
- VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,N'
- GRAPHIC PRINTOUT PERIOD = 100
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,N,O'
+ GRAPHIC PRINTOUT PERIOD = 24
 /
 /----------------------------------------------------------------------/
 /     INITIAL CONDITIONS
@@ -106,7 +108,7 @@
  SOLVER                   = 7
 / SOLVER                   = 7
  SOLVER OPTION            = 3
- SOLVER ACCURACY          = 1.E-5
+ SOLVER ACCURACY          = 1.E-10
  PRECONDITIONING          = 2
  MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
  MATRIX STORAGE                  = 3
