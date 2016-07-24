@@ -308,6 +308,20 @@ def zip(zname,bname,form):
    chdir(cpath)
    return zipfile
 """
+   zip files and remove virtually all of them !
+"""
+def zipsortie(sortie):
+   head,tail = path.splitext(sortie)
+   zname = head + '.zip'
+   z = zipfile.ZipFile(zname,'a',compression=zipfile.ZIP_DEFLATED,allowZip64=True)
+   _, _, filenames = walk(path.dirname(sortie)).next()
+   for filename in filenames:
+      if head == filename[:len(head)] and tail == path.splitext(filename)[1]:
+         z.write(filename)
+         remove(fname)
+   return zname
+
+"""
     bname is a the root directory where the archive is to be extracted --
 """
 def unzip(zipName,bname):
