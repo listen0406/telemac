@@ -66,8 +66,18 @@
 !+        V7P2
 !+   OPTION has a new meaning (2 was the only previous possibility)
 !+   Now : 1 : positive depths ensured with an EBE approach (new !)
+!+             that is necessary for the ERIA advection scheme.
 !+         2 : positive depths ensured with an edge-based approach (old)
 !+   Option 1 will be mandatory with the new advection scheme 15.
+!
+!history  J-M HERVOUET (LNHE)
+!+        16/07/2016
+!+        V7P2
+!+   In ERIA scheme, now forbidding that two fluxes on either side of
+!+   a segment be of opposite sign (one is cancelled and the other is
+!+   reduced). The final flux limitation is thus in the range [0,1] and
+!+   OPTION=1 (i.e. TREATMENT OF NEGATIVE DEPTHS=3) is now also possible
+!+   for the LIPS scheme.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COMPUTE_FLODEL |-->| IF YES, COMPUTE FLODEL HERE
@@ -109,11 +119,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_POSITIVE_DEPTHS => POSITIVE_DEPTHS
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT, INDIC_PDEPT
       USE INTERFACE_PARALLEL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -135,26 +145,20 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,I1,I2,I3,IPTFR,IOPT1,REMAIN,NEWREMAIN,IR,NITER
-      INTEGER NELEM,NSEG,ISEG,IELEM
+      INTEGER NELEM,NSEG,ISEG,IELEM,ISEG1,ISEG2,ISEG3
       DOUBLE PRECISION C,CPREV,CINIT,VOL1,VOL2,VOL3,HFL1,F1,F2,F3
       DOUBLE PRECISION DTLIM1,DTLIM2,DTLIM3,FP1,FP2,FP3,DT1,DT2,DT3
       DOUBLE PRECISION SURDT,HSEG1,HSEG2,TET,HFL2,A1,A2,A3
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
 !
-      DOUBLE PRECISION EPS_FLUX
-      DATA             EPS_FLUX/1.D-15/
-      LOGICAL TESTING
-      DATA TESTING/.FALSE./
+      DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
+      LOGICAL, PARAMETER :: TESTING = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
-!     INDIC WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
+!     INDIC_PDEPT WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !     HSEG IS THE DEPTH SHARED BETWEEN SEGMENTS
 !
-      LOGICAL DEJA
-      DATA DEJA/.FALSE./
-      INTEGER, ALLOCATABLE :: INDIC(:)
-      SAVE
 !
 !-----------------------------------------------------------------------
 !
@@ -162,13 +166,13 @@
       NELEM=MESH%NELEM
       NSEG=MESH%NSEG
 !
-      IF(.NOT.DEJA) THEN
+      IF(.NOT.DEJA_PDEPT) THEN
         IF(OPTION.EQ.1) THEN
-          ALLOCATE(INDIC(NELEM))
+          ALLOCATE(INDIC_PDEPT(NELEM))
         ELSEIF(OPTION.EQ.2) THEN
-          ALLOCATE(INDIC(NSEG))
+          ALLOCATE(INDIC_PDEPT(NSEG))
         ENDIF
-        DEJA=.TRUE.
+        DEJA_PDEPT=.TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -219,23 +223,29 @@
       ENDIF
 !
 !     CALCUL DES FLUX PAR SEGMENT (T1 SUIVI DE FALSE NON UTILISE)
-!     FLODEL IS NOT ASSEMBLED IN //
+!     WHEN RECEIVED FLODEL IS NOT ASSEMBLED IN //
 !
       IF(COMPUTE_FLODEL) THEN
-!       SO FAR HARDCODED OPTION
-        IOPT1=2
+!       SO FAR HARDCODED OPTION 2
         CALL FLUX_EF_VF(FLODEL%R,FLOPOINT,NSEG,NELEM,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
-     &                  MESH%IKLE%I,.TRUE.,IOPT1)
+     &                  MESH%IKLE%I,.TRUE.,2)
+      ENDIF
+!
+!     ASSEMBLING FLODEL IN PARALLEL
+!
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM2_SEG(FLODEL%R,FLODEL%R,FLODEL%R,
+     &                   NSEG,1,2,1,MESH,1,11)
       ENDIF
 !
       IF(OPTION.EQ.1) THEN
 !
-!       CHANGING FLUXES FROM POINTS INTO N FLUXES BETWEEN POINTS    
+!       CHANGING FLUXES FROM POINTS INTO N FLUXES BETWEEN POINTS
         DO IELEM = 1,NELEM
           A1 = ABS(FLOPOINT(IELEM,1))
           A2 = ABS(FLOPOINT(IELEM,2))
-          A3 = ABS(FLOPOINT(IELEM,3))          
+          A3 = ABS(FLOPOINT(IELEM,3))
           IF(A1.GE.A2.AND.A1.GE.A3) THEN
 !           ALL FLOW TO AND FROM NODE 1
             FLOPOINT(IELEM,1)=-FLOPOINT(IELEM,2)
@@ -252,20 +262,99 @@
             FLOPOINT(IELEM,1)=0.D0
 !           FLOPOINT(IELEM,2)= UNCHANGED!
           ENDIF
+!         REMOVING FLUXES OF OPPOSITE SIGNS ON EITHER SIDES OF A SEGMENT
+!         SEE SIMILAR ALGORITHM IN FLUX_EF_VF_3
+!         IF THIS IS NOT DONE THE PERCENTAGE OF FLUX TRANSMITTED MAY BE
+!         OUT OF THE RANGE [0,1] AFTER ASSEMBLY
+!         SEGMENT 1
+          ISEG1=MESH%ELTSEG%I(IELEM)
+          IF(MESH%ORISEG%I(IELEM).EQ.1) THEN
+            IF(FLODEL%R(ISEG1).GT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,1)=MAX(0.D0,FLOPOINT(IELEM,1))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,1)=MIN(FLODEL%R(ISEG1),FLOPOINT(IELEM,1))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,1)=MIN(0.D0,FLOPOINT(IELEM,1))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,1)=MAX(FLODEL%R(ISEG1),FLOPOINT(IELEM,1))
+            ENDIF
+          ELSE
+            IF(FLODEL%R(ISEG1).LT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,1)=MAX(0.D0,FLOPOINT(IELEM,1))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,1)=MIN(-FLODEL%R(ISEG1),FLOPOINT(IELEM,1))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,1)=MIN(0.D0,FLOPOINT(IELEM,1))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,1)=MAX(-FLODEL%R(ISEG1),FLOPOINT(IELEM,1))
+            ENDIF
+          ENDIF
+!         SEGMENT 2
+          ISEG2=MESH%ELTSEG%I(IELEM+NELEM)
+          IF(MESH%ORISEG%I(IELEM+NELEM).EQ.1) THEN
+            IF(FLODEL%R(ISEG2).GT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,2)=MAX(0.D0,FLOPOINT(IELEM,2))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,2)=MIN(FLODEL%R(ISEG2),FLOPOINT(IELEM,2))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,2)=MIN(0.D0,FLOPOINT(IELEM,2))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,2)=MAX(FLODEL%R(ISEG2),FLOPOINT(IELEM,2))
+            ENDIF
+          ELSE
+            IF(FLODEL%R(ISEG2).LT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,2)=MAX(0.D0,FLOPOINT(IELEM,2))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,2)=MIN(-FLODEL%R(ISEG2),FLOPOINT(IELEM,2))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,2)=MIN(0.D0,FLOPOINT(IELEM,2))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,2)=MAX(-FLODEL%R(ISEG2),FLOPOINT(IELEM,2))
+            ENDIF
+          ENDIF
+!         SEGMENT 3
+          ISEG3=MESH%ELTSEG%I(IELEM+2*NELEM)
+          IF(MESH%ORISEG%I(IELEM+2*NELEM).EQ.1) THEN
+            IF(FLODEL%R(ISEG3).GT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,3)=MAX(0.D0,FLOPOINT(IELEM,3))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,3)=MIN(FLODEL%R(ISEG3),FLOPOINT(IELEM,3))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,3)=MIN(0.D0,FLOPOINT(IELEM,3))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,3)=MAX(FLODEL%R(ISEG3),FLOPOINT(IELEM,3))
+            ENDIF
+          ELSE
+            IF(FLODEL%R(ISEG3).LT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,3)=MAX(0.D0,FLOPOINT(IELEM,3))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,3)=MIN(-FLODEL%R(ISEG3),FLOPOINT(IELEM,3))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOPOINT(IELEM,3)=MIN(0.D0,FLOPOINT(IELEM,3))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOPOINT(IELEM,3)=MAX(-FLODEL%R(ISEG3),FLOPOINT(IELEM,3))
+            ENDIF
+          ENDIF
         ENDDO
 !
       ELSE
 !
-!       AVERAGING FLUXES ON INTERFACE SEGMENTS BY ASSEMBLING AND
-!       DIVIDING BY 2. THIS IS NOT MANDATORY HERE BUT WILL GIVE
-!       THE UPWINDING INFORMATION FOR TRACERS, AND THEY MUST BE TREATED
-!       IN THE SAME WAY
+!       ON INTERFACE SEGMENTS, ONLY ONE OF THE TWO TWIN SEGMENTS
+!       WILL RECEIVE THE TOTAL FLUX, THE OTHER WILL GET 0.
 !
         IF(NCSIZE.GT.1) THEN
-          CALL PARCOM2_SEG(FLODEL%R,FLODEL%R,FLODEL%R,
-     &                     NSEG,1,2,1,MESH,1,11)
-!         ON INTERFACE SEGMENTS, ONLY ONE OF THE TWO TWIN SEGMENTS
-!         WILL RECEIVE THE TOTAL FLUX, THE OTHER WILL GET 0.
           CALL MULT_INTERFACE_SEG(FLODEL%R,MESH%NH_COM_SEG%I,
      &                            MESH%NH_COM_SEG%DIM1,
      &                            MESH%NB_NEIGHB_SEG,
@@ -325,7 +414,7 @@
       ENDIF
 !
       DO I=1,REMAIN
-        INDIC(I)=I
+        INDIC_PDEPT(I)=I
       ENDDO
 !
       CPREV=0.D0
@@ -369,13 +458,13 @@
         CALL OS('X=0     ',X=T1)
         CALL OS('X=0     ',X=T3)
         DO IR=1,REMAIN
-          I=INDIC(IR)
+          I=INDIC_PDEPT(IR)
           I1=MESH%IKLE%I(I        )
           I2=MESH%IKLE%I(I  +NELEM)
           I3=MESH%IKLE%I(I+2*NELEM)
 !         A PRIORI AVAILABLE VOLUMES
-          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS   
-          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS   
+          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS
+          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS
           VOL3=MESH%SURFAC%R(I)*H%R(I3)*TIERS
 !         FLUXES FROM POINTS
           F1= FLOPOINT(I,1)-FLOPOINT(I,3)
@@ -405,7 +494,7 @@
 !
         DO IR=1,REMAIN
 !
-          I=INDIC(IR)
+          I=INDIC_PDEPT(IR)
 !
           I1=MESH%IKLE%I(I        )
           I2=MESH%IKLE%I(I  +NELEM)
@@ -413,8 +502,8 @@
 !
 !         A PRIORI AVAILABLE VOLUMES
 !
-          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS   
-          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS   
+          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS
+          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS
           VOL3=MESH%SURFAC%R(I)*H%R(I3)*TIERS
 !
 !         FLUXES FROM POINTS
@@ -500,17 +589,17 @@
 !         IF REMAINING FLUXES, THE ELEMENT IS KEPT IN THE LIST
 !
           IF(DTLIM1.EQ.DT.AND.DTLIM2.EQ.DT.AND.DTLIM3.EQ.DT) THEN
-            FLOPOINT(I,1)=0.D0  
+            FLOPOINT(I,1)=0.D0
             FLOPOINT(I,2)=0.D0
-            FLOPOINT(I,3)=0.D0    
+            FLOPOINT(I,3)=0.D0
           ELSE
             NEWREMAIN=NEWREMAIN+1
 !           BEFORE NEWREMAIN: FOR NEXT ITERATION
 !           AFTER  NEWREMAIN: STILL VALID FOR NEXT ITERATION
-            INDIC(NEWREMAIN)=I
+            INDIC_PDEPT(NEWREMAIN)=I
             FLOPOINT(I,1)=FLOPOINT(I,1)*(1.D0-DTLIM1*SURDT)
-            FLOPOINT(I,2)=FLOPOINT(I,2)*(1.D0-DTLIM2*SURDT)    
-            FLOPOINT(I,3)=FLOPOINT(I,3)*(1.D0-DTLIM3*SURDT)   
+            FLOPOINT(I,2)=FLOPOINT(I,2)*(1.D0-DTLIM2*SURDT)
+            FLOPOINT(I,3)=FLOPOINT(I,3)*(1.D0-DTLIM3*SURDT)
             C=C+ABS(FLOPOINT(I,1))+ABS(FLOPOINT(I,2))
      &         +ABS(FLOPOINT(I,3))
           ENDIF
@@ -527,7 +616,7 @@
         ELSE
 !         NOT ALL THE POINTS NEED TO BE INITIALISED NOW
           DO IR=1,REMAIN
-            I=INDIC(IR)
+            I=INDIC_PDEPT(IR)
             I1=GLOSEG1(I)
             I2=GLOSEG2(I)
             T1%R(I1)=0.D0
@@ -554,7 +643,7 @@
 !       ANYWAY THEY ARE STORED IN T4 THAT WILL BE USED INSTEAD
 !
         DO IR=1,REMAIN
-          I=INDIC(IR)
+          I=INDIC_PDEPT(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
@@ -597,7 +686,7 @@
 !       TRANSFER OF FLUXES
 !
         DO IR=1,REMAIN
-          I=INDIC(IR)
+          I=INDIC_PDEPT(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
@@ -611,7 +700,7 @@
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC(NEWREMAIN)=I
+              INDIC_PDEPT(NEWREMAIN)=I
             ELSE
               H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
@@ -629,7 +718,7 @@
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C-FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC(NEWREMAIN)=I
+              INDIC_PDEPT(NEWREMAIN)=I
             ELSE
 !             GATHERING DEPTHS
               H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
@@ -766,19 +855,19 @@
         ENDDO
         DO I=1,NELEM
           ISEG=MESH%ELTSEG%I(I)
-          IF(MESH%ORISEG%I(I).EQ.1) THEN
+          IF(  MESH%ORISEG%I(I).EQ.1) THEN
             FLODEL%R(ISEG)=FLODEL%R(ISEG)+FLOPOINT(I,1)
           ELSE
             FLODEL%R(ISEG)=FLODEL%R(ISEG)-FLOPOINT(I,1)
           ENDIF
           ISEG=MESH%ELTSEG%I(I+NELEM)
-          IF(MESH%ORISEG%I(I+NELEM).EQ.1) THEN
+          IF(  MESH%ORISEG%I(I+NELEM).EQ.1) THEN
             FLODEL%R(ISEG)=FLODEL%R(ISEG)+FLOPOINT(I,2)
           ELSE
             FLODEL%R(ISEG)=FLODEL%R(ISEG)-FLOPOINT(I,2)
           ENDIF
           ISEG=MESH%ELTSEG%I(I+2*NELEM)
-          IF(MESH%ORISEG%I(I+2*NELEM).EQ.1) THEN
+          IF(  MESH%ORISEG%I(I+2*NELEM).EQ.1) THEN
             FLODEL%R(ISEG)=FLODEL%R(ISEG)+FLOPOINT(I,3)
           ELSE
             FLODEL%R(ISEG)=FLODEL%R(ISEG)-FLOPOINT(I,3)
@@ -788,8 +877,9 @@
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM2_SEG(FLODEL%R,FLODEL%R,FLODEL%R,
      &                     NSEG,1,2,1,MESH,1,11)
-          CALL PARCOM2_SEG(FLULIM,FLULIM,FLULIM,
-     &                     NSEG,1,2,1,MESH,1,11)
+!         FLULIM IS THE ORIGINAL FLODEL THAT HAS BEEN ASSEMBLED
+!         CALL PARCOM2_SEG(FLULIM,FLULIM,FLULIM,
+!    &                     NSEG,1,2,1,MESH,1,11)
         ENDIF
 !
         DO I=1,NSEG
@@ -876,7 +966,7 @@
           T1%R(I)=T1%R(I)-DT*UNSV2D%R(I)*FLBOR%R(IPTFR)
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(T1,2,MESH)
-        DO I=1,NPOIN           
+        DO I=1,NPOIN
           T1%R(I)=T1%R(I)+HN%R(I)-H%R(I)
         ENDDO
         WRITE(LU,*) 'ERREUR POSITIVE_DEPTHS=',P_DOTS(T1,T1,MESH)

@@ -38,11 +38,10 @@
 !| YAFLULIM       |-->| IF YES, A LIMITATION OF FLUXES IS GIVEN
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF, EX_FLUX_EF_VF_3 => FLUX_EF_VF_3
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -99,6 +98,7 @@
 !
 !         STARTS WITH N-SCHEME (EQUIVALENT TO LEO POSTMA'S IMPLEMENTATION)
 !         FIJ HERE LIKE LAMBDA(I,J) IN BOOK
+!         I.E. FIJ>0 MEANS FLUX FROM J TO I !!!!!
 !
           FP12=MAX(MIN(K1,-K2),0.D0)
           FP23=MAX(MIN(K2,-K3),0.D0)
@@ -260,6 +260,7 @@
 !
 !         STARTS WITH N-SCHEME (EQUIVALENT TO LEO POSTMA'S IMPLEMENTATION)
 !         FIJ HERE LIKE LAMBDA(I,J) IN BOOK
+!         I.E. FIJ>0 MEANS FLUX FROM J TO I !!!!!
 !
           FP12=MAX(MIN(K1,-K2),0.D0)*FLULIM(ISEG1)
           FP23=MAX(MIN(K2,-K3),0.D0)*FLULIM(ISEG2)

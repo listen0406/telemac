@@ -78,7 +78,7 @@
 
       ! HASH TABLE FOR SERAFIN FILES
       INTEGER :: HASH(MAX_FILE) = 0
-      TYPE(SRF_INFO),SAVE :: SRF_OBJ_TAB(MAX_FILE)
+      TYPE(SRF_INFO) :: SRF_OBJ_TAB(MAX_FILE)
 !
 !-----------------------------------------------------------------------
 !
@@ -238,10 +238,10 @@
       SUBROUTINE IDENTIFY_ENDIAN_TYPE
 !***********************************************************************
 !
-     &(FILE_NAME,OPENMODE,ENDIAN)
+     &(FILE_NAME,OPENMODE,ENDIAN,FILE_ID)
 !
 !***********************************************************************
-! HERMES   V7P0                                               01/05/2014
+! HERMES   V7P2
 !***********************************************************************
 !
 !brief    Read the first tag of a Serafin file to detect if it is in
@@ -250,7 +250,7 @@
 !history  Y AUDOUIN (LNHE)
 !+        11/05/2016
 !+        V7P2
-!+
+!+    First version.
 !
 !history  S.E. BOURBAN (HRW)
 !+        20/06/2016
@@ -258,7 +258,11 @@
 !+        Compiler specific directive added because not all compilers
 !+        support OPEN( CONVERT= )
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        08/07/2016
+!+        V7P2
+!+    Adding FILE_ID in the list of arguments.
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |<--| Name of the file
 !| OPENMODE       |-->| READ, READWRITE OR WRITE
 !| ENDIAN         |-->| Encoding of integer and real in the file
@@ -266,12 +270,12 @@
 !
         IMPLICIT NONE
 !
-        CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-        CHARACTER(LEN=9), INTENT(IN) :: OPENMODE
+        INTEGER, INTENT(IN)           :: FILE_ID
+        CHARACTER(LEN=*), INTENT(IN)  :: FILE_NAME
+        CHARACTER(LEN=9), INTENT(IN)  :: OPENMODE
         CHARACTER(LEN=13),INTENT(OUT) :: ENDIAN
 !
         INTEGER(KIND=K4) :: I
-        INTEGER :: FILE_ID
         LOGICAL :: FILE_EXIST
         INTEGER :: IERR
 !
@@ -393,7 +397,7 @@
           SRF_OPENMODE = OPENMODE
         ENDIF
         ! Get the Endian for the file
-        CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,OPENMODE,ENDIAN)
+        CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,OPENMODE,ENDIAN,FILE_ID)
         ! OPEN THE FILE IN STREAM MODE
 #ifdef NO_CONVERT_ENDIAN
         OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,

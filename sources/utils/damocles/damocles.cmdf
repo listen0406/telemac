@@ -7,6 +7,7 @@ name: HOMERE_DAMOCLES
 [damocles]
 path: <root>|sources|utils|damocles
 files: longlu.f
+  declarations_damocles.f
   precar.f
   next.f
   mycarlu.f
@@ -22,8 +23,8 @@ files: longlu.f
 
 [special]
 path: <root>|sources|utils|special
-files: plante.F
+files: declarations_special.f
+  plante.F
   check_allocate.f
-  declarations_special.f
   write_error.f
   check_call.f

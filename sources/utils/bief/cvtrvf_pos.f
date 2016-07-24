@@ -95,6 +95,13 @@
 !+                     2: edge-based, classic NERD
 !+   Argument NCO_DIST added. Argument OPTADV added.
 !
+!history  J-M HERVOUET (LNHE)
+!+        16/07/2016
+!+        V7P2
+!+   With ERIA scheme (HERE OPTION=1), now forbidding that two fluxes on
+!+   either side of a segment be of opposite sign. One is cancelled and
+!+   the other is reduced so that the sum remains the same.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING UTILISE DANS L'EQUATION DE CONTINUITE
 !| BILAN          |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
@@ -188,10 +195,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_CVTRVF_POS => CVTRVF_POS
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS, INDIC_CPOS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -224,7 +231,7 @@
       EXTERNAL         P_DSUM,P_DMIN,P_DMAX
 !
       INTEGER I,IOPT1,IOPT2,NPOIN,IPTFR,I1,I2,I3,NITER,NEWREMAIN
-      INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG
+      INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG,ISEG1,ISEG2,ISEG3
 !
 !-----------------------------------------------------------------------
 !
@@ -236,34 +243,28 @@
       CHARACTER(LEN=16) FORMUL
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
-      LOGICAL TESTING
-      DATA TESTING/.FALSE./
-      DOUBLE PRECISION EPS_FLUX
-      DATA             EPS_FLUX/1.D-15/
-!
-!-----------------------------------------------------------------------
-!
-!     INDIC WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
-!
-      LOGICAL DEJA
-      DATA DEJA/.FALSE./
-      INTEGER, ALLOCATABLE      :: INDIC(:)
+      LOGICAL, PARAMETER :: TESTING = .FALSE.
+      DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
       DOUBLE PRECISION, POINTER :: FLOP1(:),FLOP2(:),FLOP3(:)
       DOUBLE PRECISION, POINTER :: DTLIM1(:),DTLIM2(:),DTLIM3(:)
       DOUBLE PRECISION, POINTER :: SVOL1(:),SVOL2(:),SVOL3(:)
-      SAVE
+!
+!-----------------------------------------------------------------------
+!
+!     INDIC_CPOS WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
+!
       NELEM=MESH%NELEM
       NSEG=MESH%NSEG
       NPOIN=H%DIM1
       SURDT=1.D0/DT
 !
-      IF(.NOT.DEJA) THEN
+      IF(.NOT.DEJA_CPOS) THEN
         IF(OPTION.EQ.1) THEN
-          ALLOCATE(INDIC(NELEM))
+          ALLOCATE(INDIC_CPOS(NELEM))
         ELSEIF(OPTION.EQ.2) THEN
-          ALLOCATE(INDIC(MESH%NSEG))
+          ALLOCATE(INDIC_CPOS(MESH%NSEG))
         ENDIF
-        DEJA=.TRUE.
+        DEJA_CPOS=.TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -284,6 +285,7 @@
 !     THERE IS PLENTY OF MEMORY AVAILABLE IN A BIEF_MESH STRUCTURE...
 !
       IF(OPTION.EQ.1) THEN
+!       3*NELEM+NPTFR=2*NSEG IN 2D, SO 2*NSEG IS ENOUGH TO STORE 3*NELEM
         FLOP1=>MESH%MSEG%X%R(        1:  NELEM)
         FLOP2=>MESH%MSEG%X%R(  NELEM+1:2*NELEM)
         FLOP3=>MESH%MSEG%X%R(2*NELEM+1:3*NELEM)
@@ -293,6 +295,9 @@
         DTLIM1=>  MESH%M%X%R(        1:  NELEM)
         DTLIM2=>  MESH%M%X%R(  NELEM+1:2*NELEM)
         DTLIM3=>  MESH%M%X%R(2*NELEM+1:3*NELEM)
+!       ASSUMING THAT NSEG<3*NELEM
+!       WILL BE DESTROYED WHEN DTLIM1 IS BUILT (BEWARE !!!!)
+        FXMAT=>MESH%M%X%R(1:NSEG)
       ELSEIF(OPTION.EQ.2) THEN
         FXMAT=>MESH%MSEG%X%R(1:NSEG)
       ENDIF
@@ -353,17 +358,24 @@
      &              HPROP,DM1,ZCONV,UDEL,VDEL,VDEL,MESH,MSK,MASKEL)
 !                   T1 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
 !                   BUT TO GET THE NON ASSEMBLED FORM MESH%W
-!
 !       COPYING EBE FLUXES INTO FLOPOINT
-!
         DO I=1,NELEM
           FLOP1(I)=MESH%W%R(I)
           FLOP2(I)=MESH%W%R(I+NELEM)
           FLOP3(I)=MESH%W%R(I+2*NELEM)
         ENDDO
-!
+!       ASSEMBLING EBE FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
+!       HARDCODED OPTION 2 (MUST BE THE SAME AS IN POSITIVE_DEPTHS)
+!       FXMAT IS NOT ASSEMBLED IN //
+        CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+     &                  MESH%ELTSEG%I,MESH%ORISEG%I,
+     &                  MESH%IKLE%I,.TRUE.,2)
+!       ASSEMBLING FXMAT IN PARALLEL
+        IF(NCSIZE.GT.1) THEN
+          CALL PARCOM2_SEG(FXMAT,FXMAT,FXMAT,MESH%NSEG,1,2,1,MESH,
+     &                     1,11)
+        ENDIF
 !       CHANGING FLUXES FROM POINTS INTO N FLUXES BETWEEN POINTS
-!
         DO IELEM = 1,NELEM
           A1 = ABS(FLOP1(IELEM))
           A2 = ABS(FLOP2(IELEM))
@@ -384,6 +396,89 @@
             FLOP1(IELEM)=0.D0
 !           FLOP2(IELEM)= UNCHANGED!
           ENDIF
+!         REMOVING FLUXES OF OPPOSITE SIGNS ON EITHER SIDES OF A SEGMENT
+!         SEE SIMILAR ALGORITHM IN POSITIVE_DEPTHS
+!         SEGMENT 1
+          ISEG1=MESH%ELTSEG%I(IELEM)
+          IF(MESH%ORISEG%I(IELEM).EQ.1) THEN
+            IF(FXMAT(ISEG1).GT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP1(IELEM)=MAX(0.D0,FLOP1(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP1(IELEM)=MIN(FXMAT(ISEG1),FLOP1(IELEM))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP1(IELEM)=MIN(0.D0,FLOP1(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP1(IELEM)=MAX(FXMAT(ISEG1),FLOP1(IELEM))
+            ENDIF
+          ELSE
+            IF(FXMAT(ISEG1).LT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP1(IELEM)=MAX(0.D0,FLOP1(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP1(IELEM)=MIN(-FXMAT(ISEG1),FLOP1(IELEM))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP1(IELEM)=MIN(0.D0,FLOP1(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP1(IELEM)=MAX(-FXMAT(ISEG1),FLOP1(IELEM))
+            ENDIF
+          ENDIF
+!         SEGMENT 2
+          ISEG2=MESH%ELTSEG%I(IELEM+NELEM)
+          IF(MESH%ORISEG%I(IELEM+NELEM).EQ.1) THEN
+            IF(FXMAT(ISEG2).GT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP2(IELEM)=MAX(0.D0,FLOP2(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP2(IELEM)=MIN(FXMAT(ISEG2),FLOP2(IELEM))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP2(IELEM)=MIN(0.D0,FLOP2(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP2(IELEM)=MAX(FXMAT(ISEG2),FLOP2(IELEM))
+            ENDIF
+          ELSE
+            IF(FXMAT(ISEG2).LT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP2(IELEM)=MAX(0.D0,FLOP2(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP2(IELEM)=MIN(-FXMAT(ISEG2),FLOP2(IELEM))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP2(IELEM)=MIN(0.D0,FLOP2(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP2(IELEM)=MAX(-FXMAT(ISEG2),FLOP2(IELEM))
+            ENDIF
+          ENDIF
+!         SEGMENT 3
+          ISEG3=MESH%ELTSEG%I(IELEM+2*NELEM)
+          IF(MESH%ORISEG%I(IELEM+2*NELEM).EQ.1) THEN
+            IF(FXMAT(ISEG3).GT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP3(IELEM)=MAX(0.D0,FLOP3(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP3(IELEM)=MIN(FXMAT(ISEG3),FLOP3(IELEM))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP3(IELEM)=MIN(0.D0,FLOP3(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP3(IELEM)=MAX(FXMAT(ISEG3),FLOP3(IELEM))
+            ENDIF
+          ELSE
+            IF(FXMAT(ISEG3).LT.0.D0) THEN
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP3(IELEM)=MAX(0.D0,FLOP3(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP3(IELEM)=MIN(-FXMAT(ISEG3),FLOP3(IELEM))
+            ELSE
+!             WRONG SIGN, VALUE CANCELLED
+              FLOP3(IELEM)=MIN(0.D0,FLOP3(IELEM))
+!             TOO LARGE (THE OTHER SEGMENT MUST HAVE AN OPPOSITE SIGN)
+              FLOP3(IELEM)=MAX(-FXMAT(ISEG3),FLOP3(IELEM))
+            ENDIF
+          ENDIF
         ENDDO
 !
       ELSEIF(OPTION.EQ.2) THEN
@@ -396,7 +491,7 @@
      &                HPROP,DM1,ZCONV,UDEL,VDEL,VDEL,MESH,MSK,MASKEL)
 !                     T1 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
 !                     BUT TO GET THE NON ASSEMBLED FORM MESH%W
-!         CALCUL DES FLUX PAR SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
+!         COMPUTING FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
 !         FXMAT IS NOT ASSEMBLED IN //
           CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
      &                    MESH%ELTSEG%I,MESH%ORISEG%I,
@@ -527,7 +622,7 @@
       ENDIF
 !
       DO I=1,REMAIN
-        INDIC(I)=I
+        INDIC_CPOS(I)=I
       ENDDO
 !
 !     MAXIMUM INITIAL FLUX
@@ -563,7 +658,7 @@
         CALL OS('X=0     ',X=T7)
         CALL OS('X=0     ',X=T1)
         DO IR=1,REMAIN
-          I=INDIC(IR)
+          I=INDIC_CPOS(IR)
           I1=MESH%IKLE%I(I        )
           I2=MESH%IKLE%I(I  +NELEM)
           I3=MESH%IKLE%I(I+2*NELEM)
@@ -619,7 +714,7 @@
         ELSE
 !         NOT ALL THE POINTS NEED TO BE INITIALISED NOW
           DO IR=1,REMAIN
-            I=INDIC(IR)
+            I=INDIC_CPOS(IR)
             I1=GLOSEG1(I)
             I2=GLOSEG2(I)
             T1%R(I1)=0.D0
@@ -649,7 +744,7 @@
           ENDIF
         ENDIF
         DO IR=1,REMAIN
-          I=INDIC(IR)
+          I=INDIC_CPOS(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FXMAT(I).GT.EPS_FLUX) THEN
@@ -710,7 +805,7 @@
 !
       DO IR=1,REMAIN
 !
-        I=INDIC(IR)
+        I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
         I2=MESH%IKLE%I(I  +NELEM)
@@ -931,7 +1026,7 @@
 !     EVALUATING OFFER AND DEMAND
 !
       DO IR=1,REMAIN
-        I=INDIC(IR)
+        I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
         I2=MESH%IKLE%I(I  +NELEM)
@@ -976,7 +1071,7 @@
 !
       DO IR=1,REMAIN
 !
-        I=INDIC(IR)
+        I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
         I2=MESH%IKLE%I(I  +NELEM)
@@ -1161,7 +1256,7 @@
       C=0.D0
 !
       DO IR=1,REMAIN
-        I=INDIC(IR)
+        I=INDIC_CPOS(IR)
         IF(DTLIM1(I).EQ.DT.AND.DTLIM2(I).EQ.DT.AND.
      &     DTLIM3(I).EQ.DT) THEN
           FLOP1(I)=0.D0
@@ -1171,7 +1266,7 @@
           NEWREMAIN=NEWREMAIN+1
 !         BEFORE NEWREMAIN: FOR NEXT ITERATION
 !         AFTER  NEWREMAIN: STILL VALID FOR NEXT ITERATION
-          INDIC(NEWREMAIN)=I
+          INDIC_CPOS(NEWREMAIN)=I
           FLOP1(I)=FLOP1(I)*(1.D0-DTLIM1(I)*SURDT)
           FLOP2(I)=FLOP2(I)*(1.D0-DTLIM2(I)*SURDT)
           FLOP3(I)=FLOP3(I)*(1.D0-DTLIM3(I)*SURDT)
@@ -1185,7 +1280,7 @@
       NEWREMAIN=0
 !
       DO IR=1,REMAIN
-        I=INDIC(IR)
+        I=INDIC_CPOS(IR)
         I1=GLOSEG1(I)
         I2=GLOSEG2(I)
         IF(FXMAT(I).GT.EPS_FLUX) THEN
@@ -1211,7 +1306,7 @@
               FXMAT(I)=FXMAT(I)*(1.D0-TET)
               C=C+FXMAT(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC(NEWREMAIN)=I
+              INDIC_CPOS(NEWREMAIN)=I
             ELSE
               HSEG1=HSEG1-HFL1
               HSEG2=DT*UNSV2D%R(I2)*FXMAT(I)
@@ -1230,7 +1325,7 @@
 !           NO WATER NO FLUX TRANSMITTED, NOTHING CHANGED
             C=C+FXMAT(I)
             NEWREMAIN=NEWREMAIN+1
-            INDIC(NEWREMAIN)=I
+            INDIC_CPOS(NEWREMAIN)=I
           ENDIF
         ELSEIF(FXMAT(I).LT.-EPS_FLUX) THEN
 !         SHARING ON DEMAND
@@ -1251,7 +1346,7 @@
               FXMAT(I)=FXMAT(I)*(1.D0-TET)
               C=C-FXMAT(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC(NEWREMAIN)=I
+              INDIC_CPOS(NEWREMAIN)=I
             ELSE
               HSEG1=-DT*UNSV2D%R(I1)*FXMAT(I)
               HSEG2=HSEG2-HFL2
@@ -1269,7 +1364,7 @@
 !           NO WATER NO FLUX TRANSMITTED, NOTHING CHANGED
             C=C-FXMAT(I)
             NEWREMAIN=NEWREMAIN+1
-            INDIC(NEWREMAIN)=I
+            INDIC_CPOS(NEWREMAIN)=I
           ENDIF
         ENDIF
       ENDDO
@@ -1404,12 +1499,26 @@
 !-----------------------------------------------------------------------
 !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) NITER
-        IF(LNG.EQ.2) WRITE(LU,102) NITER
+        IF(LNG.EQ.1) THEN
+          IF(OPTION.EQ.1) THEN
+            WRITE(LU,101) NITER
+          ELSEIF(OPTION.EQ.2) THEN
+            WRITE(LU,201) NITER
+          ENDIF
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          IF(OPTION.EQ.1) THEN
+            WRITE(LU,102) NITER
+          ELSE
+            WRITE(LU,202) NITER
+          ENDIF
+        ENDIF
       ENDIF
 !
-101   FORMAT(' CVTRVF_POS (SCHEMA 13, 14 OU 15) : ',1I3,' ITERATIONS')
-102   FORMAT(' CVTRVF_POS (SCHEME 13, 14 OR 15): ',1I3,' ITERATIONS')
+101   FORMAT(' CVTRVF_POS (SCHEMA ERIA, 15) : ',1I3,' ITERATIONS')
+201   FORMAT(' CVTRVF_POS (SCHEMA NERD, 13 OU 14) : ',1I3,' ITERATIONS')
+102   FORMAT(' CVTRVF_POS (SCHEME ERIA, 15): ',1I3,' ITERATIONS')
+202   FORMAT(' CVTRVF_POS (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS')
 !
 !-----------------------------------------------------------------------
 !

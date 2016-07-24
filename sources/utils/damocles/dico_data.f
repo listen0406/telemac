@@ -387,6 +387,7 @@
       ! param
       SUBROUTINE READ_DICTIONARY(FILENAME)
       !
+      USE DECLARATIONS_DAMOCLES
       IMPLICIT NONE
       !
       CHARACTER(LEN=144), INTENT(IN) :: FILENAME
@@ -394,7 +395,7 @@
       INTEGER :: IKEY,IERR,LNG,I
       !
       INTEGER          LCAR,ICOL,JCOL,ILONG,NUMERO,I2
-      INTEGER          NBMOT,LONGU
+      INTEGER          NBMOT
       INTEGER          ORDRE
       INTEGER          NIGN
       LOGICAL          DYNAM,AIDLNG,VUMOT
@@ -404,20 +405,6 @@
       CHARACTER*72     LIGNE
       CHARACTER*144    TYPE2
       !
-      LOGICAL :: ERREUR, RETOUR
-      COMMON / DCRARE / ERREUR , RETOUR
-
-      INTEGER :: NLIGN, LONGLI
-      COMMON / DCMLIG / NLIGN , LONGLI
-
-      INTEGER :: NFIC
-      COMMON / DCCHIE / NFIC
-
-      INTEGER :: INDX,NTYP,ITAI,NMOT(4),DEFLU
-      COMMON / DCNGE  / INDX,NTYP,ITAI,NMOT,DEFLU
-
-      CHARACTER(LEN=72)     PARAM
-      COMMON / DCNGEC / PARAM
 !
       CHARACTER(LEN=144),EXTERNAL :: MYCARLU
       CHARACTER(LEN=MAXAIDELEN), EXTERNAL :: MYAIDELU
@@ -1134,9 +1121,9 @@
 !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
       IF(LNG.EQ.1) THEN
-        WRITE(NFIC,'(A)') '\chapter{glossaire}'
+        WRITE(NFIC,'(A)') '\chapter{Glossaire}'
       ELSE
-        WRITE(NFIC,'(A)') '\chapter{glossary}'
+        WRITE(NFIC,'(A)') '\chapter{Glossary}'
       ENDIF
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
       WRITE(NFIC,'(A)') ' '
@@ -1145,9 +1132,9 @@
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
       IF(LNG.EQ.1) THEN
-        WRITE(NFIC,'(A)') '\section{glossaire francais/anglais}'
+        WRITE(NFIC,'(A)') '\section{Glossaire Francais/Anglais}'
       ELSE
-        WRITE(NFIC,'(A)') '\section{english/french glossary}'
+        WRITE(NFIC,'(A)') '\section{English/French glossary}'
       ENDIF
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
       WRITE(NFIC,'(A)') ' '
