@@ -55,6 +55,12 @@
 !+   Elder model of turbulence is asked, the name of viscosity is
 !+   replaced by longitudinal dispersion.
 !
+!history J-M HERVOUET (EDF LAB, LNHE)
+!+        20/07/2016
+!+        V7P2
+!+   Elder model of turbulence is asked, the name of viscosity is
+!+   replaced by longitudinal dispersion.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN

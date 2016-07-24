@@ -263,6 +263,12 @@
 !+        V7P2
 !+    Adding FILE_ID in the list of arguments.
 !!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        08/07/2016
+!+        V7P2
+!+    Adding FILE_ID in the list of arguments.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |<--| Name of the file
 !| OPENMODE       |-->| READ, READWRITE OR WRITE
 !| ENDIAN         |-->| Encoding of integer and real in the file
