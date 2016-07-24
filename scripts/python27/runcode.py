@@ -1399,8 +1399,8 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
                             CASFiles[name]['dir'],CASFiles[name]['wir'],None,
                             ncsize,options.bypass)
          sortiefiles.extend(files)
-      if options.zipsorties and ncsize > 1:
-         zipsortie(CASFiles[name]['sortie'])
+      if not options.nozip and ncsize > 1:
+         zipsortie(sortiefiles[0])
    #except Exception as e:
    #   raise Exception([filterMessage(
    #                       {'name':'runCAS','msg':
@@ -1448,7 +1448,7 @@ def main(module=None):
       help="specify whether to only create an executable but not run, default is no" )
    parser.add_option("-w", "--workdirectory",type="string",dest="wDir",default='',
       help="specify whether to re-run within a defined subdirectory" )
-   parser.add_option("-z", "--zipsorties",action="store_false",dest="zipsorties",default=True,
+   parser.add_option("--nozip",action="store_true",dest="nozip",default=False,
       help="specify whether to zip the extra sortie file if simulation in parallel" )
    # ~~> HPC / parallel
    if module is None:
