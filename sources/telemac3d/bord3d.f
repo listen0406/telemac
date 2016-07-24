@@ -5,7 +5,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -56,6 +56,11 @@
 !+        V7P1
 !+   Imposed flowrates on the bed.
 !
+!history  J_M HERVOUET (EDF LAB, LNHE)
+!+        15/07/2016
+!+        V7P2
+!+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -73,9 +78,8 @@
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
       USE EXCHANGE_WITH_ATMOSPHERE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -433,8 +437,8 @@
             IF(IPROF.NE.1) THEN
               PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),AT,LT,NP,
      &                         INFOGR,IPROF,ITRAC)
-              IF(IPROF.EQ.2.OR.IPROF.EQ.0) THEN
-!               Rouse concentrations profiles (IPROF=2) or values given by user (IPROF=0)
+              IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
+!               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
               ELSEIF(IPROF.EQ.3) THEN
 !               Normalised concentrations profiles (IPROF=3)
@@ -695,9 +699,9 @@
 !       OTHERWISE THEY WILL NOT BE CONSIDERED
         ATABOS%ADR(IND_T)%P%TYPR='Q'
         BTABOS%ADR(IND_T)%P%TYPR='Q'
-! 
+!
         CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,IND_T,IND_S,TA,ATABOS,
-     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)   
+     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
       ENDIF
 !
 !
