@@ -15,7 +15,7 @@ files: longlu.f
   intlu.f
   myaidelu.f
   prev.f
-  realu.F
+  realu.f
   majus.f
   loglu.f
   dico_data.f

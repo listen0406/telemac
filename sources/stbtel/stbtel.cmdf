@@ -38,7 +38,7 @@ files: declarations_damocles.f
   dico.f
   aidelu.f
   intlu.f
-  realu.F
+  realu.f
   prev.f
   damoc.f
   damocles.f
@@ -71,6 +71,7 @@ files: utils_med.F
   get_mesh_npoin.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  lit.F
   ecri2.f
 
 [parallel]
@@ -105,7 +106,6 @@ files: declarations_stbtel.F
   lib_vtk_io.F
   conv_vtk.F
   converter.f
-  lit.F
   inisel.f
   inistb.f
   inifas.f
