@@ -110,8 +110,6 @@
       CHARACTER(LEN=32) TEXTE_CONC(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_CONC(NLAYMAX)
 !
-!-----------------------------------------------------------------------
-!
       CHARACTER(LEN=2) I_IN_2_LETTERS(34)
       DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
      &                     '10','11','12','13','14','15','16','17','18',

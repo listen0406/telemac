@@ -312,7 +312,10 @@
           DO ILEO=1,NLEO
             OPEN(99,FILE=EXTENS(NLEO,ILEO),
      &              FORM='UNFORMATTED',STATUS='OLD')
-            CALL LIT(AUXIL,W,IBID,C,NPSPE,'R8',99,'STD',ISTAT)
+!>CG
+!!            CALL LIT(AUXIL,W,IBID,C,NPSPE,'R8',99,'STD',ISTAT)
+            READ(99,*) ((AUXIL(K,JF),K=1,NPLAN),JF=1,NF)
+!>CG
             CALL ADD_DATA(BINSCO,NSCO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
      &                    AUXIL,NPSPE,ISTAT)
             CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')

@@ -44,7 +44,7 @@ BETA =0
 / +++++++++++++
 /
 FORMAT DU FICHIER DE GEOMETRIE = 'SERAFIN '   
-FICHIER DE GEOMETRIE = geo_bosse.slf
+FICHIER DE GEOMETRIE = bosse_le.geo
 FICHIER FORTRAN      = sis_bosse.f
 /
 FICHIER DES CONDITIONS AUX LIMITES = geo_bosse.cli

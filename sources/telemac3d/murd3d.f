@@ -223,6 +223,9 @@
       DOUBLE PRECISION M35,M36,M45,M46,M56,T1,T2,T3,T4,T5,T6
       DOUBLE PRECISION F1MF2,F1MF3,F1MF4,F2MF3,F2MF4,F3MF4,ALFALOC
       DOUBLE PRECISION TDT,TETA
+!>CG
+      DOUBLE PRECISION, DIMENSION(12) :: TAB
+!>CG
 !
       INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS,IPTFR3,ICOR
       INTEGER I1,I2,I3,I4,I5,I6,OPT,ISEG3D,NSEGH,NSEGV
@@ -233,6 +236,7 @@
 !
       DOUBLE PRECISION EPS
       DATA EPS /1.D-6/
+      INTRINSIC MIN,MAX
 !
 !-----------------------------------------------------------------------
 !
@@ -1268,42 +1272,34 @@
               I4 = IKLE3(IELEM,4)
               I5 = IKLE3(IELEM,5)
               I6 = IKLE3(IELEM,6)
-              MINFC%R(I1)=MIN(MINFC%R(I1),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MAXFC%R(I1)=MAX(MAXFC%R(I1),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MINFC%R(I2)=MIN(MINFC%R(I2),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MAXFC%R(I2)=MAX(MAXFC%R(I2),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MINFC%R(I3)=MIN(MINFC%R(I3),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MAXFC%R(I3)=MAX(MAXFC%R(I3),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MINFC%R(I4)=MIN(MINFC%R(I4),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MAXFC%R(I4)=MAX(MAXFC%R(I4),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MINFC%R(I5)=MIN(MINFC%R(I5),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MAXFC%R(I5)=MAX(MAXFC%R(I5),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MINFC%R(I6)=MIN(MINFC%R(I6),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
-              MAXFC%R(I6)=MAX(MAXFC%R(I6),FC(I1),FC(I2),FC(I3),FC(I4),
-     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
-     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+!>CG
+! CHANGEMENT DES MIN ET MAX EN MAXVAL ET MINVAL
+!>CG
+              TAB(1)=FC(I1)
+              TAB(2)=FC(I2)
+              TAB(3)=FC(I3)
+              TAB(4)=FC(I4)
+              TAB(5)=FC(I5)
+              TAB(6)=FC(I6)
+              TAB(7)=FINSUB(I1)
+              TAB(8)=FINSUB(I2)
+              TAB(9)=FINSUB(I3)
+              TAB(10)=FINSUB(I4)
+              TAB(11)=FINSUB(I5)
+              TAB(12)=FINSUB(I6)
+
+              MINFC%R(I1)=MIN(MINFC%R(I1),MINVAL(TAB))
+              MAXFC%R(I1)=MAX(MAXFC%R(I1),MAXVAL(TAB))
+              MINFC%R(I2)=MIN(MINFC%R(I2),MINVAL(TAB))
+              MAXFC%R(I2)=MAX(MAXFC%R(I2),MAXVAL(TAB))
+              MINFC%R(I3)=MIN(MINFC%R(I3),MINVAL(TAB))
+              MAXFC%R(I3)=MAX(MAXFC%R(I3),MAXVAL(TAB))
+              MINFC%R(I4)=MIN(MINFC%R(I4),MINVAL(TAB))
+              MAXFC%R(I4)=MAX(MAXFC%R(I4),MAXVAL(TAB))
+              MINFC%R(I5)=MIN(MINFC%R(I5),MINVAL(TAB))
+              MAXFC%R(I5)=MAX(MAXFC%R(I5),MAXVAL(TAB))
+              MINFC%R(I6)=MIN(MINFC%R(I6),MINVAL(TAB))
+              MAXFC%R(I6)=MAX(MAXFC%R(I6),MAXVAL(TAB))
             ENDDO
             IF(NCSIZE.GT.1) THEN
               CALL PARCOM(MINFC,4,MESH3D)
