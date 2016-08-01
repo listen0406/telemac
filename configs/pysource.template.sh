@@ -6,24 +6,48 @@
 ### TELEMAC settings -----------------------------------------------------------
 ###
 # Path to telemac root dir
-export HOMETEL=<path_to_telemac_root_dir>
+export HOMETEL=/local00/home/H23973/TELEMAC/FOXFACE
 # Adding python scripts to PATH
 export PATH=$HOMETEL/scripts/python27:.:$PATH
 # Path to this file
 export SOURCEFILE=$HOMETEL/configs/pysource.template.sh
 # Configuration file
-export SYSTELCFG=$HOMETEL/configs/systel.cfg
+export SYSTELCFG=$HOMETEL/configs/systel.nagfor_ad.cfg
 # Name of the configuration to use
-export USETELCFG=<myconfiguration>
+export USETELCFG=nagfor_ad_one_t1s
 ### Python
 # To force python to flush its output
 export PYTHONUNBUFFERED='true'
 ###
 ### COMPILERS -----------------------------------------------------------
 ###
-
+NAG=/projets/projets.002/lnhe.084/nagfor_ad
+PATH=$NAG:$PATH
+LD_LIBRARY_PATH=$NAG/lib:$LD_LIBRARY_PATH
+MANPATH=$NAG/man:$MANPATH
+export NAG PATH MANPATH
 # Here are a few exemple for external libraries
-
+### MPI -----------------------------------------------------------
+MPIHOME=/home/H23973/mpich-install
+export MPIHOME
+PATH=$MPIHOME/bin:$PATH
+export PATH
+LD_LIBRARY_PATH=$MPIHOME/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH
+#### EXTERNAL LIBRARIES -----------------------------------------------------------
+#
+#### HDF5 -----------------------------------------------------------
+HDF5HOME=/projets/projets.002/systel.002/LIBRARY/hdf5-1.8.8/arch/C7
+export HDF5HOME
+LD_LIBRARY_PATH=$HDF5HOME/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH LD_RUN_PATH
+#### MED  -----------------------------------------------------------
+MEDHOME=/projets/projets.002/systel.002/LIBRARY/med-3.0.6/arch/C7
+export MEDHOME
+LD_LIBRARY_PATH=$MEDHOME/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH
+PATH=$MEDHOME/bin:$PATH
+LD_RUN_PATH=$HDF5HOME/lib:$MEDHOME/lib:$LD_RUN_PATH
 ### MPI -----------------------------------------------------------
 #export MPIHOME=$SYSTEL/LIBRARY/mpi/ifort.10.1.008
 #export PATH=$MPIHOME/bin:$PATH
