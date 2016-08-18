@@ -134,7 +134,6 @@
             IF(TOB(IPOIN).GT.TOCE(IPOIN,IC)) THEN
               FLUER_LOC=MPART*((TOB(IPOIN)
      &                     /MAX(TOCE(IPOIN,IC),1.D-10))-1.D0)
-              QS=CONC(IPOIN,IC)*EPAI(IPOIN,IC)
 !CV ..        LAYER THICKNESS AFTER EROSION ----
 !             EPAI(IC,IPOIN)=MAX(0.D0,EPAI(IC,IPOIN)-
 !     &                             (FLUER(IPOIN)*TEMPS/CONC(IC)))
