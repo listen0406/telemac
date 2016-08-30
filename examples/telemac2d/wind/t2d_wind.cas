@@ -35,7 +35,7 @@ FORTRAN FILE                    = t2d_wind.f
 BOUNDARY CONDITIONS FILE        = geo_wind.cli
 RESULTS FILE                    = r2d_wind.slf
 PREVIOUS COMPUTATION FILE       = ini_wind.slf
-FORMATTED DATA FILE 1           = fo1_wind
+ASCII ATMOSPHERIC DATA FILE     = fo1_wind
 /
 /
 /----------------------------------------------
