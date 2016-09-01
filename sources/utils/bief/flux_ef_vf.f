@@ -61,9 +61,8 @@
 !
       USE BIEF, EX_FLUX_EF_VF => FLUX_EF_VF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -276,7 +275,7 @@
         K3 = -PHIEL(IELEM,3)
 !
 !       STARTS WITH N-SCHEME (EQUIVALENT TO LEO POSTMA'S IMPLEMENTATION)
-!       FIJ HERE LIKE LAMBDA(I,J) IN BOOK
+!       FIJ HERE LIKE LAMBDA(I,J) IN BOOK, SO FLUXES FROM J TO I.
 !
         F12=MAX(MIN(K1,-K2),0.D0)
         F23=MAX(MIN(K2,-K3),0.D0)

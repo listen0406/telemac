@@ -2,10 +2,10 @@
                      SUBROUTINE LATITU
 !                    *****************
 !
-     &(COSLAT,SINLAT,LAMBD0,  Y,NPOIN)
+     &(YDIST,COSLAT,SINLAT,LAMBD0,Y,NPOIN)
 !
 !***********************************************************************
-! BIEF   V6P3                                   21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    COMPUTES THE ARRAYS THAT DEPEND ON THE LATITUDE
@@ -14,7 +14,7 @@
 !history  J-M HERVOUET (LNH)
 !+        10/01/95
 !+        V5P1
-!+
+!+   First version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -33,6 +33,11 @@
 !+        V6P3
 !+   More precise value of Earth radius.
 !
+!history  M.S.TURNBULL (HRW)
+!+        24/09/2015
+!+        V7P1
+!+   Correction to the computation of the Y in spherical coordinates.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COSLAT         |<--| COSINUS OF LAMBDA0
 !| LAMBD0         |-->| LATITUDE OF ORIGIN POINT
@@ -41,14 +46,14 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: YDIST(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: COSLAT(NPOIN),SINLAT(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0
 !
@@ -56,7 +61,7 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION LB2RAD,SURR,PISUR4,PISUR2,XLAMB
+      DOUBLE PRECISION LB2RAD,R,SURR,PISUR4,PISUR2,XLAMB
 !
       INTRINSIC TAN,ATAN,SIN,COS,EXP
 !
@@ -64,7 +69,8 @@
 !
 ! EARTH RADIUS
 !
-      SURR = 1.D0 / 6370000.D0
+      R = 6370000.D0
+      SURR = 1.D0 / R
 !
 !-----------------------------------------------------------------------
 !
@@ -80,6 +86,7 @@
       DO I = 1 , NPOIN
 !
         XLAMB = 2.D0* ATAN(EXP(Y(I)*SURR)*TAN(LB2RAD+PISUR4))-PISUR2
+        YDIST(I) = XLAMB * R
         COSLAT(I) = COS(XLAMB)
         SINLAT(I) = SIN(XLAMB)
 !

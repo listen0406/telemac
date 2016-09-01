@@ -5,7 +5,7 @@
      &( OP , X , A , Y , C , MESH , LEGO )
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P2
 !***********************************************************************
 !
 !brief    MATRIX VECTOR OPERATIONS.
@@ -52,7 +52,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        28/12/05
 !+        V5P6
-!+
+!+   First version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -66,6 +66,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        22/03/2016
+!+        V7P2
+!+   Adding argument STOX to MATVCT.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A              |-->| MATRIX
 !| C              |-->| A GIVEN CONSTANT
@@ -77,10 +82,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_MATVEC => MATVEC
+      USE DECLARATIONS_TELEMAC, ONLY : W_IS_FULL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -98,10 +103,7 @@
 !
       INTEGER, DIMENSION(:), POINTER :: IKLE
 !
-      LOGICAL TRANS,W_IS_FULL,LEGO2
-!
-      DATA W_IS_FULL/.FALSE./
-      SAVE W_IS_FULL
+      LOGICAL TRANS,LEGO2
 !
 !-----------------------------------------------------------------------
 !
@@ -226,7 +228,7 @@
           STOP
         ENDIF
 !
-        IF(DIMENS(IELM1).EQ.MESH%DIM) THEN
+        IF(DIMENS(IELM1).EQ.MESH%DIM1) THEN
 !
 !         NORMAL MATRIX
 !
@@ -289,7 +291,7 @@
      &               MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
      &               NPMAX,NPOIN,NPTFR,
      &               MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
-     &               BIEF_NBPEL(IELMX,MESH),MESH)
+     &               BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
 !
       ELSE
 !
@@ -301,7 +303,7 @@
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
      &                 NPMAX,NPOIN,NPTFR,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
-     &                 BIEF_NBPEL(IELMX,MESH),MESH)
+     &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
 !
           IF(OP(3:8).EQ.'TAY   ') THEN
             CALL OS( 'X=Y     ' , X , MESH%T , X , C )
@@ -332,7 +334,7 @@
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
      &                 NPMAX,NPOIN,NPTFR,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
-     &                 BIEF_NBPEL(IELMX,MESH),MESH)
+     &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
 !
           IF(OP(3:8).EQ.'AY    ') THEN
             CALL OS( 'X=Y     ' , X , MESH%T , X , C )

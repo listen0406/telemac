@@ -2,18 +2,14 @@
                      SUBROUTINE PRERES_TELEMAC2D
 !                    ***************************
 !
+     &(IMP,LEO)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
 !+                THE RESULTS FILE OR TO THE LISTING.
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/11/2009
-!+        V6P0
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -49,6 +45,19 @@
 !+   Now all the variables asked for graphic printouts are written for
 !+   remarkable points.
 !
+!history  R. ATA (EDF LAB, LNHE)
+!+        11/01/2016
+!+        V7P2
+!+   Now preres gives instruction to bief_desimp to write graphical
+!+   results (through leo and imp)
+!
+!history J-M HERVOUET (EDF LAB, LNHE)
+!+        20/07/2016
+!+        V7P2
+!+   When Elder model of turbulence is asked, the longitudinal
+!+   dispersion is retrieved from NUXX and NUYY, and KL+PROPNU put in
+!+   T10.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -56,56 +65,85 @@
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL ,INTENT(INOUT)::IMP,LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL IMP,LEO,DEJA1,DEJA2
 !
       INTEGER LTT,N,IMAX,I
 !
       DOUBLE PRECISION HHH,XMAX
+      DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
+      DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
 !
-      INTRINSIC MAX,SQRT
+      INTRINSIC MAX,SQRT,CEILING
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
       EXTERNAL         P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
-      DATA DEJA1/.FALSE./
-      DATA DEJA2/.FALSE./
-      SAVE DEJA1,DEJA2
-!
-!-----------------------------------------------------------------------
-!
 !     THE OUTPUT VARIABLES ARE BUILT ONLY IF NECESSARY, HENCE THE
 !     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN BIEF_DESIMP (BIEF LIBRARY)
 !
+      IMP=.FALSE.
+      LEO=.FALSE.
 !     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
 !     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
 !     FOR FURTHER COMPUTATIONS)
-      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
-        LISPRD=1
-        LEOPRD=1
-      ENDIF
-!
-      IMP=.FALSE.
-      LEO=.FALSE.
-      LTT=(LT/LISPRD)*LISPRD
-      IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
-      LTT=(LT/LEOPRD)*LEOPRD
-      IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-!
-      ! Always write the intial conditions
+!      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
+!        IMP=.FALSE.
+!        LEO=.FALSE.
+!      ENDIF
+!     Always write the initial conditions
       IF(LT.EQ.0) THEN
         IMP=.TRUE.
         LEO=.TRUE.
+        COMPLEO=0
+      ELSE
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!         FEM
+          LTT=(LT/LISPRD)*LISPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
+          LTT=(LT/LEOPRD)*LEOPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+!         FOR GRAPHICAL OUTPUTS
+          IF(LEO)COMPLEO=COMPLEO+1
+        ELSE
+!         FVM
+          GPRDTIME=LEOPRD*DTINI
+          LPRDTIME=LISPRD*DTINI
+          IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(LT.GE.PTINIG)THEN
+!           GRAPHIC OUTPUT
+            LTT=CEILING(AT/GPRDTIME)
+            RESTE=(LTT*GPRDTIME-AT)/GPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              LEO=.TRUE.
+              COMPLEO=COMPLEO+1
+            ENDIF
+
+          ENDIF
+          IF(LT.GT.PTINIL)THEN
+!           LISTING OUTPUT
+            LTT=CEILING(AT/LPRDTIME)
+            RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              IMP=.TRUE.
+            ENDIF
+          ENDIF
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -122,10 +160,10 @@
 !=======================================================================
 !
       IF(SORLEO(27).OR.SORIMP(27)) THEN
-        IF(.NOT.DEJA1) THEN
+        IF(.NOT.DEJA1_PRERES) THEN
           CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
           CALL OS('X=C     ',X=TMAXZ,C=AT)
-          DEJA1=.TRUE.
+          DEJA1_PRERES=.TRUE.
         ELSE
           DO N=1,NPOIN
             XMAX=H%R(N)+ZF%R(N)
@@ -143,10 +181,10 @@
 !=======================================================================
 !
       IF(SORLEO(29).OR.SORIMP(29)) THEN
-        IF(.NOT.DEJA2) THEN
+        IF(.NOT.DEJA2_PRERES) THEN
           CALL OS('X=C     ',X=MAXV ,C=0.D0)
           CALL OS('X=C     ',X=TMAXV,C=AT)
-          DEJA2=.TRUE.
+          DEJA2_PRERES=.TRUE.
         ELSE
           DO N=1,NPOIN
             XMAX=SQRT(U%R(N)**2+V%R(N)**2)
@@ -225,6 +263,19 @@
         CALL CPSTVC(ZF,T3)
         DO N=1,NPOIN
           T3%R(N) = SQRT (U%R(N)**2 + V%R(N)**2) * H%R(N)
+        ENDDO
+      ENDIF
+!
+!=======================================================================
+! RETRIEVING LONGITUDINAL DISPERSION
+!=======================================================================
+!
+      IF(((LEO.AND.SORLEO(12)).OR.(IMP.AND.SORIMP(12)))
+     &   .AND.ITURB.EQ.2) THEN
+        DO N=1,NPOIN
+!         RETRIEVING KL (SEE SUBROUTINE DISPER) AND ADDING PROPNU.
+          T10%R(N) = (VISC%R(N)+VISC%R(N+NPOIN)-2*PROPNU)*ELDER(1)/
+     &              (ELDER(1)+ELDER(2)) + PROPNU
         ENDDO
       ENDIF
 !
@@ -358,4 +409,3 @@
 !
       RETURN
       END
-

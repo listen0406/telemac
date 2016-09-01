@@ -5,7 +5,7 @@
      &(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    PREPARES THE ADVECTION STEP BY COMPUTING THE
@@ -86,6 +86,18 @@
 !+   Block of advected variables with characteristics changed in the
 !+   case of more than 2 subiterations.
 !
+!history  A. LEROY (EDF LAB, LNHE)
+!+        28/08/2015
+!+        V7P1
+!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
+!+   not (OPTSOU=1).
+!
+!history  J-M HERVOUET (LNHE)
+!+        24/06/2016
+!+        V7P2
+!+   Adding a banner when TRIDW3 is called, to understand where 
+!+   information on a solver comes from.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ISOUSI         |-->| RANK OF CURRENT SUB-ITERATION
 !| LT             |-->| CURRENT TIME STEP NUMBER
@@ -98,7 +110,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_PREADV => PREADV
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC3D, ONLY : MESH3D,FLUINT,FLUEXT,
+      USE DECLARATIONS_TELEMAC3D, ONLY : MESH3D,FLUINT,FLUEXT,AT,INFOGR,
      &                                   FLUEXTPAR,UCONV,VCONV,T3_01,
      &                                   T3_02,T3_03,T3_04,T3_05,
      &                                   NETAGE,NPLAN,Z,OPTSUP,FN3D,
@@ -117,11 +129,10 @@
      &                                   SOURCES,SEM2D,UNSV3D,GRADZF,
      &                                   SEM3D,DSSUDT,OPTBAN,INFOGR,
      &                                   SLVPRO,AGGLOW,NGAUSS,OPTCHA,
-     &                                   U,UN,V,VN,WN,NSOUSI
+     &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -178,16 +189,17 @@
 !
       IF(OPT_TRID.EQ.2) THEN
         CALL TRIDW2(WSCONV,VOLU,VOLUN,SEM2D,FLUINT,FLUEXT,SOURCES,
-     &              NSCE,NETAGE,NPOIN2,DT,UNSV2D,MESH2D)
+     &              NSCE,NETAGE,NPOIN2,DT,UNSV2D,MESH2D,OPTSOU)
       ELSEIF(OPT_TRID.EQ.3) THEN
 !       OTHERWISE WCONV DONE IN WAVE_EQUATION
         IF(LT.EQ.0) CALL OS('X=Y     ',X=WCONV,Y=W)
+        IF(INFOGR) CALL MITTIT(22,AT,LT)
         CALL TRIDW3(WSCONV,T3_01,T3_02,T3_03,T3_04,T3_05,MTRA1%D,LT,
      &              VOLU,VOLUN,U,UCONV,VCONV,WCONV,DT,NPOIN3,SIGMAG,
      &              OPTBAN,MESH3D,MTRA1,MASKEL,NPOIN2,T2_01,NPLAN,
      &              FLUEXT,NSCE,SOURCES,RAIN,PLUIE,FLUINT,NETAGE,UNSV2D,
      &              SVIDE,NELEM2,MSK,N_ADV,VOLU2D,INFOGR,DSSUDT,IELM3,
-     &              DM1,GRAZCO,MESH2D,SEM3D,NELEM3,GRADZF)
+     &              DM1,GRAZCO,MESH2D,SEM3D,NELEM3,GRADZF,OPTSOU)
       ENDIF
 !
 !=======================================================================

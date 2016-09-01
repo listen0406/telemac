@@ -119,13 +119,15 @@ def getValueHistorySLF( hook,tags,time,support,NVAR,NPOIN3,NPLAN,(varsIndexes,va
    f = hook['hook']
    endian = hook['endian']
    ftype,fsize = hook['float']
-   
+
    # ~~ Total size of support ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    lens = 0
    for xy,zp in support: lens += len(zp)
 
    # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    z = np.zeros((len(varsIndexes),lens,len(time)))
+   if fsize == 4: z = np.zeros((len(varsIndexes),lens,len(time)),dtype=np.float32)
+   else: z = np.zeros((len(varsIndexes),lens,len(time)),dtype=np.float64)
    for it in range(len(time)):            # it is from 0 to len(time)-1
       f.seek(tags['cores'][time[it]])     # time[it] is the frame to be extracted
       f.seek(4+fsize+4,1)                     # the file pointer is initialised
@@ -228,12 +230,13 @@ def getValuePolylineSLF(hook,tags,time,support,NVAR,NPOIN3,NPLAN,(varsIndexes,va
    f = hook['hook']
    endian = hook['endian']
    ftype,fsize = hook['float']
-  
+
    # ~~ Total size of support ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    lens = len(support[0][1])
 
    # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   z = np.zeros((len(varsIndexes),len(time),lens,len(support)),dtype=np.float64)
+   if fsize == 4: z = np.zeros((len(varsIndexes),len(time),lens,len(support)),dtype=np.float32)
+   else: z = np.zeros((len(varsIndexes),len(time),lens,len(support)),dtype=np.float64)
    # ~~ Extract data along line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    for it in range(len(time)):            # it is from 0 to len(time)-1
       f.seek(tags['cores'][time[it]])     # time[it] is the frame to be extracted
@@ -269,7 +272,8 @@ def getValuePolyplanSLF(hook,tags,time,support,NVAR,NPOIN3,NPLAN,(varsIndexes,va
    ftype,fsize = hook['float']
 
    # ~~ Extract planes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   z = np.zeros((len(varsIndexes),len(time),len(support),NPOIN3/NPLAN),dtype=np.float64) #,len(tags['cores'])))
+   if fsize == 4: z = np.zeros((len(varsIndexes),len(time),len(support),NPOIN3/NPLAN),dtype=np.float32)
+   else: z = np.zeros((len(varsIndexes),len(time),len(support),NPOIN3/NPLAN),dtype=np.float64)
    # ~~ Extract data on several planes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    for it in range(len(time)):            # it is from 0 to len(time)-1
       f.seek(tags['cores'][time[it]])     # time[it] is the frame to be extracted
@@ -285,7 +289,7 @@ def getValuePolyplanSLF(hook,tags,time,support,NVAR,NPOIN3,NPLAN,(varsIndexes,va
          f.read(4)
 
    return z
-   
+
 def getEndianFromChar(f,nchar):
    pointer = f.tell()
    endian = ">"       # "<" means little-endian, ">" means big-endian
@@ -340,7 +344,7 @@ class CONLIM:
          self.BOR = np.array( core, DTYPE )
          # ~~> Dictionary of KFRGL
          self.KFRGL = dict(zip( self.BOR['n']-1,range(self.NPTFR) ))
-         
+
          # ~~> Filtering indices
          self.INDEX = np.array( range(self.NPTFR),dtype=np.int )
 
@@ -428,11 +432,11 @@ class CONLIM:
 
 class SELAFIN:
    """                                 (DOXYGEN parsing)
-   Class Selafin 
+   Class Selafin
 
    @brief
       Read and create Selafin files with python
-   
+
    @details
       The idea is to be able to set floatType and floatTypeSize from
       outside when we start to write a selafinfiles.
@@ -441,16 +445,16 @@ class SELAFIN:
    @history
       - switch between big/little endian
       - switch to double precission only for float
-   
+
    @TODO
       - changes where only tested for simple reading, writing must still be done
-      - getSERIES was not tested 
+      - getSERIES was not tested
       - all appen and put functions must be tested
       - needs some intensive testing
    """
 
    DATETIME = [1972,07,13,17,24,27]  # ... needed here because optional in SLF (static)
-   
+
    def __init__(self,fileName):
       self.file = {}
       self.file.update({ 'name': fileName })
@@ -563,7 +567,7 @@ class SELAFIN:
       f.seek(4,1)
       self.MESHY = np.asarray( unpack(endian+str(self.NPOIN3)+ftype,f.read(fsize*self.NPOIN3))[0:self.NPOIN2] )
       f.seek(4,1)
-      
+
    def getTimeHistorySLF(self):
       f = self.file['hook']
       endian = self.file['endian']
@@ -588,7 +592,8 @@ class SELAFIN:
       f = self.file['hook']
       endian = self.file['endian']
       ftype,fsize = self.file['float']
-      z = np.zeros((len(varsIndexes),self.NPOIN3))
+      if fsize == 4: z = np.zeros((len(varsIndexes),self.NPOIN3),dtype=np.float32)
+      else: z = np.zeros((len(varsIndexes),self.NPOIN3),dtype=np.float64)
       # if tags has 31 frames, len(tags)=31 from 0 to 30, then frame should be >= 0 and < len(tags)
       if frame < len(self.tags['cores']) and frame >= 0:
          f.seek(self.tags['cores'][frame])
@@ -601,7 +606,7 @@ class SELAFIN:
                f.seek(fsize*self.NPOIN3,1)
             f.seek(4,1)
       return z
-   
+
    def alterEndian(self):
       if self.fole['endian'] == ">": self.fole['endian'] = "<"
       else: self.fole['endian'] = ">"
@@ -609,7 +614,7 @@ class SELAFIN:
    def alterFloat(self):
       if self.fole['float'] == ('f',4): self.fole['float'] = ('d',8)
       else: self.fole['float'] = ('f',4)
-      
+
    def alterVALUES(self,vars=None,mZ=1,pZ=0):
       if vars != None:
          self.alterZm = mZ; self.alterZp = pZ; self.alterZnames = vars.split(':')
@@ -646,7 +651,7 @@ class SELAFIN:
       f.write(pack(endian+'6i',4*4,self.NELEM3,self.NPOIN3,self.NDP3,1,4*4))  #/!\ where is NPLAN ?
       # ~~ Write the IKLE array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       f.write(pack(endian+'i',4*self.NELEM3*self.NDP3))
-      f.write(pack(endian+str(self.NELEM3*self.NDP3)+'i',*(n+1 for e in self.IKLE3 for n in e)))
+      f.write(pack(endian+str(self.NELEM3*self.NDP3)+'i',*(self.IKLE3.ravel()+1)))
       f.write(pack(endian+'i',4*self.NELEM3*self.NDP3))
       # ~~ Write the IPOBO array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       f.write(pack(endian+'i',4*self.NPOIN3))
@@ -654,11 +659,13 @@ class SELAFIN:
       f.write(pack(endian+'i',4*self.NPOIN3))
       # ~~ Write the x-coordinates of the nodes ~~~~~~~~~~~~~~~~~~~~~~~
       f.write(pack(endian+'i',fsize*self.NPOIN3))
-      f.write(pack(endian+str(self.NPOIN3)+ftype,*(np.tile(self.MESHX,self.NPLAN))))
+      #f.write(pack(endian+str(self.NPOIN3)+ftype,*(np.tile(self.MESHX,self.NPLAN))))
+      for i in range(self.NPLAN): f.write(pack(endian+str(self.NPOIN2)+ftype,*(self.MESHX)))
       f.write(pack(endian+'i',fsize*self.NPOIN3))
       # ~~ Write the y-coordinates of the nodes ~~~~~~~~~~~~~~~~~~~~~~~
       f.write(pack(endian+'i',fsize*self.NPOIN3))
-      f.write(pack(endian+str(self.NPOIN3)+ftype,*(np.tile(self.MESHY,self.NPLAN))))
+      #f.write(pack(endian+str(self.NPOIN3)+ftype,*(np.tile(self.MESHY,self.NPLAN))))
+      for i in range(self.NPLAN): f.write(pack(endian+str(self.NPOIN2)+ftype,*(self.MESHY)))
       f.write(pack(endian+'i',fsize*self.NPOIN3))
 
    def appendCoreTimeSLF( self,t ):
@@ -715,7 +722,8 @@ class SELAFIN:
       # This assumes that nodes starts at 1
       onodes = np.sort(np.array( zip(range(len(nodes)),nodes), dtype=[ ('0',int),('1',int) ] ),order='1')
       # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      z = np.zeros((len(varsIndexes),len(nodes),len(self.tags['cores'])))
+      if fsize == 4: z = np.zeros((len(varsIndexes),len(nodes),len(self.tags['cores'])),dtype=np.float32)
+      else: z = np.zeros((len(varsIndexes),len(nodes),len(self.tags['cores'])),dtype=np.float64)
       f.seek(self.tags['cores'][0])
       if showbar: pbar = ProgressBar(maxval=len(self.tags['cores'])).start()
       for t in range(len(self.tags['cores'])):
@@ -954,8 +962,10 @@ class PARAFINS(SELAFINS):
       return
 
    def getPALUES(self,t):
+      ftype,fsize = self.file['float']
       if len(self.slfs) > 0:
-         VARSOR = np.zeros((self.slf.NBV1+self.slf.NBV2,self.slf.NPOIN3))
+         if fsize == 4: VARSOR = np.zeros((self.slf.NBV1+self.slf.NBV2,self.slf.NPOIN3),dtype=np.float32)
+         else: VARSOR = np.zeros((self.slf.NBV1+self.slf.NBV2,self.slf.NPOIN3),dtype=np.float64)
          for slf in self.slfs:
             VARSUB = slf.getVALUES(t)
             for v in range(self.slf.NVAR): VARSOR[v][slf.IPOB3-1] = VARSUB[v]
@@ -963,9 +973,11 @@ class PARAFINS(SELAFINS):
       return VARSOR
 
    def getSERIES(self,nodes,varsIndexes=[]):
+      ftype,fsize = self.file['float']
       if varsIndexes == []: varsIndexes = self.slf.VARINDEX
       if len(self.slfs) > 0:
-         z = np.zeros((len(varsIndexes),len(nodes),len(self.slf.tags['cores'])))
+         if fsize == 4: z = np.zeros((len(varsIndexes),len(nodes),len(self.slf.tags['cores'])),dtype=np.float32)
+         else: z = np.zeros((len(varsIndexes),len(nodes),len(self.slf.tags['cores'])),dtype=np.float64)
          mproc = self.mapPOIN[nodes]
          print '      +> Extracting time series from the following partitions:'
          for islf,slf in zip(range(len(self.slfs)),self.slfs):
@@ -1002,11 +1014,12 @@ class PARAFINS(SELAFINS):
          sub = deepcopy(slf)
          sub.fole.update({ 'endian': islf.fole['endian'] })
          sub.fole.update({ 'float': islf.fole['float'] })
+         ftype,fsize = islf.fole['float']
          # ~~ Conversion to local islf ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          # you know the geom is 2D
          # keep the IPOBO2, X2D, Y2D and IKLE2 and replace the rest
          sub.NPLAN = islf.NPLAN
-         sub.IPARAM = islf.IPARAM   
+         sub.IPARAM = islf.IPARAM
 
          # ~~> matching partitions
          if self.slf.NPOIN2 == islf.NPOIN2:
@@ -1060,7 +1073,7 @@ class PARAFINS(SELAFINS):
             # Set the remaining floats
             sub.MESHX = islf.MESHX[indices]
             sub.MESHY = islf.MESHY[indices]
-               
+
          # ~~ Addition of variables from islf ~~~~~~~~~~~~~~~~~~~~~~
          sub.TITLE = islf.TITLE
          sub.DATETIME = islf.DATETIME
@@ -1075,7 +1088,8 @@ class PARAFINS(SELAFINS):
          print '         ~> '+path.basename(fileName)
          # ~~> Time stepping
          sub.tags['times'] = islf.tags['times']
-         VARSORS = np.zeros((sub.NVAR,sub.NPOIN3),dtype=np.float64)
+         if fsize == 4: VARSORS = np.zeros((sub.NVAR,sub.NPOIN3),dtype=np.float32)
+         else: VARSORS = np.zeros((sub.NVAR,sub.NPOIN3),dtype=np.float64)
          for t in range(len(islf.tags['times'])):
             sub.appendCoreTimeSLF(t) # Time stamps
             for ivar,var in zip(range(sub.NVAR),islf.getVALUES(t)):

@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P0
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
@@ -43,27 +43,43 @@
 !+   Correction of SMH in parallel with sources : it must be
 !+   assembled.
 !
+!history  A. LEROY (EDF LAB, LNHE)
+!+        28/08/2015
+!+        V7P1
+!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
+!+   not (OPTSOU=1).
+!
+!history  A. LEROY (EDF LAB, LNHE)
+!+        25/11/2015
+!+        V7P1
+!+   Remove the call to INTERPMETEO: all the meteo variables are now
+!+   read in meteo.f and stored in variables of waqtel
+!
+!history  A. LEROY & J-M HERVOUET (EDF LAB, LNHE)
+!+        14/03/2016
+!+        V7P2
+!+   Sources of type Dirac were not properly treated in scalar mode.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_WAQTEL
       USE EXCHANGE_WITH_ATMOSPHERE
 
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,IP
+      INTEGER IS,I,IP,IAD
 !     HEAT EXCHANGE WITH ATMOSPHERE
-      INTEGER ITRAC,NFO
-      DOUBLE PRECISION WW,WINDX,WINDY,PATM,HREL,NEBU,RAINFALL
+      DOUBLE PRECISION WW
       DOUBLE PRECISION TREEL,SAL,RO,WW2,FLUX_EVAP,FLUX_SENS,DEBEVAP
 !
 !-----------------------------------------------------------------------
@@ -75,37 +91,73 @@
 !     SOURCES AND SINKS
 !
       IF(NSCE.GT.0) THEN
+
+        IF(OPTSOU.EQ.1) THEN
 !
-!       HERE T3_02 LIKE VOLU, BUT CALL PARCOM (AND ZPROP INSTEAD OF Z)
-        CALL VECTOR(T3_02,'=','MASBAS          ',IELM3,1.D0,SVIDE,
-     &              SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &              MESH3D,.FALSE.,MASKEL)
-        IF(NCSIZE.GT.1) CALL PARCOM(T3_02,2,MESH3D)
-        CALL CPSTVC(T3_02,T3_03)
-        DO IS=1,NSCE
-          CALL OS('X=0     ',X=T3_03)
-!         IN PARALLEL IF ISCE(IS)=0, THE POINT IS OUTSIDE THE SUBDOMAIN
-          IF(ISCE(IS).GT.0) THEN
-            I=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-            T3_03%R(I)=QSCE2(IS)/MAX(1.D-8,T3_02%R(I))
-          ENDIF
-          CALL VECTOR(SOURCES%ADR(IS)%P,'=','MASVEC          ',
-     &                IELM3,1.D0,T3_03,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &                MESH3D,MSK,MASKEL)
-        ENDDO
-!       SUMS ON THE VERTICAL TO GET THE 2D SOURCES
-        CALL CPSTVC(SMH,T2_01)
-        CALL OS('X=0     ',X=T2_01)
-        DO IS=1,NSCE
-          DO IP=1,NPLAN
-            DO I=1,NPOIN2
-              T2_01%R(I)=T2_01%R(I)+SOURCES%ADR(IS)%P%R(I+NPOIN2*(IP-1))
+!         HERE T3_02 LIKE VOLU, BUT CALL PARCOM (AND ZPROP INSTEAD OF Z)
+          CALL VECTOR(T3_02,'=','MASBAS          ',IELM3,1.D0,SVIDE,
+     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &                MESH3D,.FALSE.,MASKEL)
+          IF(NCSIZE.GT.1) CALL PARCOM(T3_02,2,MESH3D)
+          CALL CPSTVC(T3_02,T3_03)
+          DO IS=1,NSCE
+            CALL OS('X=0     ',X=T3_03)
+!           IN PARALLEL IF ISCE(IS)=0, THE POINT IS OUTSIDE THE SUBDOMAIN
+            IF(ISCE(IS).GT.0) THEN
+              I=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+              T3_03%R(I)=QSCE2(IS)/MAX(1.D-8,T3_02%R(I))
+            ENDIF
+            CALL VECTOR(SOURCES%ADR(IS)%P,'=','MASVEC          ',
+     &                  IELM3,1.D0,T3_03,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &                  MESH3D,MSK,MASKEL)
+          ENDDO
+!         SUMS ON THE VERTICAL TO GET THE 2D SOURCES
+          CALL CPSTVC(SMH,T2_01)
+          CALL OS('X=0     ',X=T2_01)
+          DO IS=1,NSCE
+            DO IP=1,NPLAN
+              DO I=1,NPOIN2
+                T2_01%R(I)=T2_01%R(I)+
+     &                     SOURCES%ADR(IS)%P%R(I+NPOIN2*(IP-1))
+              ENDDO
             ENDDO
           ENDDO
-        ENDDO
-!       SMH IS ASSEMBLED IN //
-        IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
-        CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
+!         SMH IS ASSEMBLED IN //
+          IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
+          CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
+!
+        ELSEIF(OPTSOU.EQ.2) THEN
+!
+          CALL OS('X=0     ',X=SOURCES%ADR(1)%P)
+          IF(NCSIZE.GT.1) CALL OS('X=0     ',X=SOURCES%ADR(2)%P)
+          DO IS=1,NSCE
+            IF(NCSIZE.GT.1) THEN
+!             IN PARALLEL IF ISCE(IS)=0, THE POINT IS OUTSIDE THE SUBDOMAIN
+              IF(ISCE(IS).GT.0) THEN
+                I=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+                SOURCES%ADR(1)%P%R(I)=QSCE2(IS)*MESH3D%IFAC%I(I)
+                SOURCES%ADR(2)%P%R(I)=QSCE2(IS)
+              ENDIF
+            ELSE
+              I=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+              SOURCES%ADR(1)%P%R(I)=QSCE2(IS)
+            ENDIF
+          ENDDO
+!         SUMS ON THE VERTICAL TO GET THE 2D SOURCES
+          CALL CPSTVC(SMH,T2_01)
+          CALL OS('X=0     ',X=T2_01)
+!         SMH IS ASSEMBLED IN PARALLEL, WE TAKE THE ASSEMBLED ARRAY
+          IAD=1
+          IF(NCSIZE.GT.1) IAD=2
+          DO IP=1,NPLAN
+            DO I=1,NPOIN2
+              T2_01%R(I)=
+     &        T2_01%R(I)+SOURCES%ADR(IAD)%P%R(I+NPOIN2*(IP-1))
+            ENDDO
+          ENDDO
+          CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
+!
+        ENDIF
 !
       ENDIF
 !
@@ -129,25 +181,24 @@
             CALL OS('X=X+Y   ',X=SMH,Y=PLUIE)
           ENDIF
         ELSEIF(ATMOSEXCH.EQ.2) THEN
-          ITRAC = 1  ! NUMBER OF TRACER FOR TEMPERATURE
-          NFO = T3D_FILES(T3DFO1)%LU   ! FORMATTED DATA FILE 1
-!
-          CALL INTERPMETEO(WW,WINDX,WINDY,
-     &                     TAIR,PATM,HREL,NEBU,RAINFALL,AT,NFO)
-!         LOG LAW FOR WIND AT 2 METERS
-!          WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
-!         DIRECTLY WRITTEN BELOW
-          WW2 = WW * LOG(1.D4)/LOG(5.D4)
-!         ALTERNATIVE LAW FOR WIND AT 2 METERS
-!          WW2 = 0.6D0*WW
-!
           DO I=1,NPOIN2
-!         TEMPERATURE AND SALINITY AT THE SURFACE
-            TREEL = TA%ADR(ITRAC)%P%R(NPOIN3-NPOIN2+I)
-!            SAL   = TA%ADR(2)%P%R(NPOIN3-NPOIN2+I)
-            SAL = 0.D0
+!           TEMPERATURE AND SALINITY AT THE SURFACE
+            TREEL = TA%ADR(IND_T)%P%R(NPOIN3-NPOIN2+I)
+            IF (IND_S.EQ.0) THEN
+              SAL = 0.D0
+            ELSE
+              SAL = TA%ADR(IND_S)%P%R(NPOIN3-NPOIN2+I)
+            ENDIF
+!
+            WW = SQRT(WIND%ADR(1)%P%R(I)**2 + WIND%ADR(2)%P%R(I)**2)
+!           LOG LAW FOR WIND AT 2 METERS
+!            WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
+!           DIRECTLY WRITTEN BELOW
+            WW2 = WW * LOG(1.D4)/LOG(5.D4)
+!           ALTERNATIVE LAW FOR WIND AT 2 METERS
+!           WW2 = 0.6D0*WW
             RO = RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
-            CALL EVAPO(TREEL,TAIR,WW2,PATM,HREL,RO,
+            CALL EVAPO(TREEL,TAIR%R(I),WW2,PATMOS%R(I),HREL,RO,
      &                 FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS)
 !           WATER FLUXES = RAIN - EVAPORATION
 !           CONVERSION FROM MM/S TO M/S --> *1.D-3
@@ -180,11 +231,13 @@
 !
       IF(NCSIZE.GT.1) THEN
         IF(NSCE.GT.0) THEN
-          DO IS=1,NSCE
-            CALL OS('X=Y     ',X=SOURCES%ADR(IS+NSCE)%P,
-     &                         Y=SOURCES%ADR(IS     )%P)
-            CALL PARCOM(SOURCES%ADR(IS)%P,2,MESH3D)
-          ENDDO
+          IF(OPTSOU.EQ.1) THEN
+            DO IS=1,NSCE
+              CALL OS('X=Y     ',X=SOURCES%ADR(IS+NSCE)%P,
+     &                           Y=SOURCES%ADR(IS     )%P)
+              CALL PARCOM(SOURCES%ADR(IS)%P,2,MESH3D)
+            ENDDO
+          ENDIF
         ENDIF
       ENDIF
 !

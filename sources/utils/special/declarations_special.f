@@ -26,6 +26,13 @@
       IMPLICIT NONE
 !----------------------------------------------------------------------
 !
+      INTEGER :: LNG ! Language for listing outputs
+      INTEGER :: LU=6 ! Output id
+      INTEGER :: LI=5 ! Input id
+      ! VERSION THAT IS DISPLAYED everywher in the system
+      CHARACTER(LEN=6), PARAMETER :: VERSION = 'DEV   '
+      ! Max number of keywords
+      INTEGER, PARAMETER :: MAXKEYWORD = 300
 !     Integer values to allow the allocation of I4 and I8 integers.
 !
 !     The syntax will be :
@@ -33,12 +40,10 @@
 !     INTEGER(KIND=K4) :: I (I WILL BE A 4-BYTE INTEGER)
 !     INTEGER(KIND=K8) :: I (I WILL BE A 8-BYTE INTEGER)
 !
-!     SELECTED_INT_KIND(R):
-!
-!     Returns the kind type for integers N such that : -10**R<N<10**R
-!
-      INTEGER, PARAMETER :: K4  =  SELECTED_INT_KIND(9)
-      INTEGER, PARAMETER :: K8  =  SELECTED_INT_KIND(15)
+      INTEGER, PARAMETER :: K4  = SELECTED_INT_KIND(8)
+      INTEGER, PARAMETER :: K8  = SELECTED_INT_KIND(16)
+      INTEGER, PARAMETER :: R4 = SELECTED_REAL_KIND( 5, 20 )  ! SINGLE PRECISION SIZE
+      INTEGER, PARAMETER :: R8 = SELECTED_REAL_KIND( 10, 60 ) ! DOUBLE PRECISION SIZE
 !
 !     ERROR HANDLING
       INTEGER, PARAMETER :: NO_ERROR = 0
@@ -63,6 +68,7 @@
       INTEGER, PARAMETER :: HERMES_BND_POINT_NOT_FOUND_ERR = 1014
       INTEGER, PARAMETER :: HERMES_INVALID_OPEN_MODE_ERR = 1015
       INTEGER, PARAMETER :: HERMES_INVALID_SERAFIN_FILE = 1016
+      INTEGER, PARAMETER :: HERMES_WRONG_SIZE = 1017
 !
 !     TYPE OF ELEMENTS
 !

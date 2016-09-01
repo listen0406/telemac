@@ -1,240 +1,80 @@
-!                       *****************
-                        SUBROUTINE CONDIM
-!                       *****************
 !
+!  CHANGES VS SOURCE FILES:
+!  IN T3D_CORFON
+!  IN BORD3D: SPECIAL BOUNDARY CONDITIONS FOR TRACER
 !
-!***********************************************************************
-! TELEMAC 3D VERSION 5.1    11/12/00      J-M HERVOUET(LNH) 30 87 80 18
-! FORTRAN95 VERSION         MARCH 1999        JACEK A. JANKOWSKI PINXIT
-!***********************************************************************
-!
-!      FONCTION:
-!      =========
-!
-!    INITIALISATION DES TABLEAUX DES GRANDEURS PHYSIQUES
-!
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMME APPELE PAR : TELEMAC-3D
-! SOUS-PROGRAMMES APPELES : OV , (CALCOT)
-!
-!***********************************************************************
-!
-      USE BIEF
-      USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC3D
-!
-      IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-!-----------------------------------------------------------------------
-!
-      INTEGER IPLAN, I,J
-!
-!***********************************************************************
-! TIME ORIGIN
-!
-      AT  = 0.D0
-!
-! INITIALISATION DE H , LA HAUTEUR D'EAU.
-!
-      IF(LNG.EQ.1) WRITE(LU,*) 'HAUTEUR MISE A 0.5'
-      IF(LNG.EQ.2) WRITE(LU,*) 'DEPTH IS SET TO 0.5'
-      CALL OS('X=C     ',H,H,H,0.5D0)
-!
-!  CLIPPING OF H
-!
-      DO I=1,NPOIN2
-        H%R(I)=MAX(H%R(I),HMIN)
-      ENDDO
-!
-      CALL OS ('X=Y     ', HN, H, H, 0.D0)
-!
-!-----------------------------------------------------------------------
-!
-!     DATA TO BUILD VERTICAL COORDINATES IN CALCOT
-!
-!     TRANSF IS KEYWORD "MESH TRANSFORMATION"
-!     IF TRANSF = 0, SUBROUTINE CALCOT MUST BE IMPLEMENTED BY THE USER
-!
-!     AN EQUIVALENT OF TRANSF MUST BE GIVEN FOR EVERY PLANE:
-!
-!     POSSIBLE VALUES OF TRANSF_PLANE :
-!
-!     1 : SIGMA TRANSFORMATION WITH EVENLY SPACED PLANES
-!     2 : SIGMA TRANSFORMATION WITH PROPORTIONS GIVEN IN ZSTAR
-!     3 : PRESCRIBED ELEVATION GIVEN IN ZPLANE
-!
-!     STANDARD BELOW IS: EVENLY SPACED PLANES, NO OTHER DATA REQUIRED
-!
-      DO IPLAN = 1,NPLAN
-        TRANSF_PLANE%I(IPLAN)=1
-      ENDDO
-!
-!     OTHER EXAMPLES:
-!
-!     EXAMPLE 1: ALL PLANES WITH PRESCRIBED ELEVATION
-!
-!     DO IPLAN = 1,NPLAN
-!       TRANSF_PLANE%I(IPLAN)=3
-!     ENDDO
-!     ZPLANE%R(2)=-7.D0
-!     ZPLANE%R(3)=-4.D0
-!     ...
-!     ZPLANE%R(NPLAN-1)=-0.05D0
-!
-!
-!     EXAMPLE 2: SIGMA TRANSFORMATION WITH GIVEN PROPORTIONS
-!
-!     DO IPLAN = 1,NPLAN
-!       TRANSF_PLANE%I(IPLAN)=2
-!     ENDDO
-!     ZSTAR%R(2)=0.02D0
-!     ZSTAR%R(3)=0.1D0
-!     ...
-!     ZSTAR%R(NPLAN-1)=0.95D0
-!
-!
-!     EXAMPLE 3: ONE PLANE (NUMBER 4) WITH PRESCRIBED ELEVATION
-!                AND SIGMA ELSEWHERE
-!
-!     DO IPLAN = 1,NPLAN
-!       TRANSF_PLANE%I(IPLAN)=1
-!     ENDDO
-!     TRANSF_PLANE%I(4)=3
-!     ZPLANE%R(4)=-3.D0
-!
-!
-!     EXAMPLE 4: ONE PLANE WITH PRESCRIBED ELEVATION
-!                AND 2 SIGMA TRANSFORMATIONS, WITH NPLAN=7
-!                SIGMA TRANSFORMATIONS ARE MEANT BETWEEN
-!                BOTTOM, FIXED ELEVATION PLANES AND FREE SURFACE
-!                THE VALUES OF ZSTAR ARE LOCAL FOR EVERY
-!                SIGMA TRANSFORMATION: 0. FOR LOWER FIXED PLANE
-!                                      1. FOR UPPER FIXED PLANE
-!
-!     DO IPLAN = 1,7
-!       TRANSF_PLANE%I(IPLAN)=2
-!     ENDDO
-!     TRANSF_PLANE%I(4)=3
-!     ZPLANE%R(4)=3.D0
-!     ZSTAR%R(2)=0.2D0
-!     ZSTAR%R(3)=0.8D0
-!     ZSTAR%R(5)=0.1D0
-!     ZSTAR%R(6)=0.9D0
-!
-!
-!***********************************************************************
-!
-!     COMPUTATION OF ELEVATIONS
-!     IF IT IS A CONTINUATION, WILL BE DONE AFTER CALLING 'SUITE'
-!
-      IF(DEBU) CALL CALCOT(Z,H%R)
-!
-!***********************************************************************
-!
-!     INITIALISATION OF VELOCITIES
-!
-      CALL OS( 'X=C     ' , U , U , U , 1.D0 )
-      CALL OS( 'X=C     ' , V , V , V , 0.D0 )
-      CALL OS( 'X=C     ' , W , W , W , 0.D0 )
-!
-!-----------------------------------------------------------------------
-!
-!     TRACERS INITIALIZATION
-!
-      IF(NTRAC.GT.0) THEN
-        DO I=1,NTRAC
-          CALL OS( 'X=C     ', X=TA%ADR(I)%P, C=TRAC0(I))
-        ENDDO
-      ENDIF
-!
-!
-!-----------------------------------------------------------------------
-!   INITIALISATION DU MODELE K-EPSILON (FACULTATIF)
-!   SI VOUS LE FAITES, INDIQUEZ AKEP = .FALSE.
-!
-      AKEP=.TRUE.
-!
-!     IF(ITURBV.EQ.3) THEN
-!
-!       HERE INITIALISE K AND EPSILON
-!
-!       AKEP = .FALSE.
-!     ENDIF
-!
-!-----------------------------------------------------------------------
-!
-! INITIALIZE THE PRESSURE FIELDS TO 0.0
-!
-      IF(NONHYD) THEN
-        CALL OS('X=C     ',X=DP,C=0.D0)
-        WRITE (LU,*) 'CONDIM: DYNAMIC PRESSURE INITIALISED TO ZERO'
-        CALL OS('X=C     ',X=PH,C=0.D0)
-        WRITE (LU,*) '        HYDROSTATIC PRESSURE INITIALISED TO ZERO.'
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END
-!                       *********************
-                        SUBROUTINE T3D_CORFON
-!                       *********************
+!                    *********************
+                     SUBROUTINE T3D_CORFON
+!                    *********************
 !
      &(SZF, ST1, ST2, ZF, T1, T2, X, Y, PRIVE, NPOIN2,
      & LISFON, MSK, MASKEL, MATR2D, MESH2D, S)
 !
 !***********************************************************************
-! TELEMAC 3D VERSION 5.1    25/11/97      J.M. JANIN  (LNH) 30 87 72 84
-! FORTRAN95 VERSION         MARCH 1999        JACEK A. JANKOWSKI PINXIT
+! TELEMAC3D   V6P2                                   21/08/2010
 !***********************************************************************
 !
-!  FONCTION  : CORRECTION DES FONDS RELEVES POUR TELEMAC-3D
-!              (EQUIVALENT A CORFON DANS BIEF MAIS AVEC
-!               DISTINCTION ENTRE DONNEES ET STRUCTURES)
+!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
+!+
+!+            STANDARD ACTION: SMOOTHES THE BOTTOM ELEVATION.
+!+
+!+           (KEYWORD:  'NUMBER OF BOTTOM SMOOTHINGS')
 !
-!              EN STANDARD, CE SOUS-PROGRAMME UTILITAIRE NE FAIT
-!              QUE DE LISSER LES FONDS AU PRORATA DU NOMBRE DE
-!              LISSAGES FIXE DANS LE FICHIER DES PARAMETRES.
+!note     EQUIVALENT TO CORFON (BIEF LIBRARY), EXCEPT THAT THIS
+!+         SUBROUTINE DISTINGUISHES DATA FROM STRUCTURES.
 !
-!              IL EST A LA DISPOSITION DES UTILISATEURS, POUR
-!              LISSER SELECTIVEMENT OU CORRIGER DES FONDS SAISIS
-!              PAR EXEMPLE.
+!history  J.M. JANIN  (LNH)
+!+        25/11/97
+!+        V5P1
+!+
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !  NOM           !MODE!                  ROLE                        !
-! !________________!____!______________________________________________!
-! !  (S)ZF         !<-->! FOND A MODIFIER.(SI S DEVANT : STRUCTURE)    !
-! !  (S)T1,2       !<-->! TABLEAUX DE TRAVAIL (SI S DEVANT : STRUCTURE)!
-! !  X,Y           ! -->! COORDONNEES DU MAILLAGE                      !
-! !  PRIVE         ! -->! TABLEAU PRIVE POUR L'UTILISATEUR.            !
-! !  NPOIN2        ! -->! NOMBRE DE POINTS DU MAILLAGE 2D.             !
-! !  LISFON        ! -->! NOMBRE DE LISSAGES DU FOND.                  !
-! !  MSK           ! -->! SI OUI, PRESENCE D'ELEMENTS MASQUES          !
-! !  MASKEL        ! -->! MASQUAGE DES ELEMENTS                        !
-! !  MATR          !<-->! MATRICE DE TRAVAIL                           !
-! !  IMESH2        ! -->! BLOC DES TABLEAUX D'ENTIERS DU MAILLAGE 2D   !
-! !  AMESH2        ! -->! BLOC DES TABLEAUX DE REELS DU MAILLAGE 2D    !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  JACEK A. JANKOWSKI PINXIT
+!+        **/03/99
+!+
+!+   FORTRAN95 VERSION
 !
-! SOUS-PROGRAMME APPELE PAR : MITRID
-! SOUS-PROGRAMMES APPELES : FILTER
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!***********************************************************************
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (LNHE)
+!+        29/09/2011
+!+        V6P2
+!+   Name changed into T3D_CORFON to avoid duplication with Telemac-2D
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| LISFON         |-->| NUMBER OF SMOOTHINGS REQUIRED
+!| MASKEL         |-->| MASK OF ELEMENTS
+!| MATR2D         |<->| WORK MATRIX IN 2DH
+!| MESH2D         |<->| 2D MESH
+!| MSK            |-->| IF YES, THERE ARE MASKED ELEMENTS
+!| NPOIN2         |-->| NUMBER OF 2D POINTS
+!| PRIVE          |<->| BLOCK OF PRIVATE ARRAYS FOR USER
+!| S              |-->| VOID STRUCTURE
+!| ST1            |<->| STRUCTURE OF T1
+!| ST2            |<->| STRUCTURE OF T2
+!| SZF            |<->| STRUCTURE OF ZF
+!| T1             |<->| WORK ARRAY
+!| T2             |<->| WORK ARRAY
+!| X              |-->| MESH COORDINATE
+!| Y              |-->| MESH COORDINATE
+!| ZF             |<->| ELEVATION OF BOTTOM
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-
-      IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
+      USE DECLARATIONS_SPECIAL
 !
-!------------------------------------------------------------------
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPOIN2, LISFON
       LOGICAL, INTENT(IN) :: MSK
@@ -247,14 +87,14 @@
       TYPE (BIEF_MESH), INTENT(INOUT) :: MESH2D
       TYPE (BIEF_OBJ),  INTENT(IN)    :: S
 !
-!------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,I
+      INTEGER I
       LOGICAL MAS
 !
-!***********************************************************************
+!-----------------------------------------------------------------------
 !
-!  LISSAGES EVENTUELS DU FOND
+!     SMOOTHES THE BOTTOM ELEVATION
 !
       IF(LISFON.GT.0) THEN
 !
@@ -262,7 +102,6 @@
 !
         CALL FILTER(SZF,MAS,ST1,ST2,MATR2D,'MATMAS          ',
      &              1.D0,S,S,S,S,S,S,MESH2D,MSK,MASKEL,LISFON)
-
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -282,7 +121,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -295,16 +134,6 @@
 !+     3) SEDIMENT IS THE LAST TRACER.
 !
 !warning  MAY BE MODIFIED BY THE USER
-!
-!history
-!+        11/02/2008
-!+
-!+   LOOP ON THE BOUNDARY POINTS SPLIT IN 3 LOOPS TO REVERSE
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        21/08/2009
-!+        V6P0
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -338,6 +167,11 @@
 !+        V7P0
 !+   Adding the heat balance of exchange with atmosphere
 !
+!history  A. JOLY (EDF LAB, LNHE)
+!+        27/08/2015
+!+        V7P1
+!+   Imposed flowrates on the bed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -350,12 +184,13 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, EX_NFRLIQ=>NFRLIQ
+      USE DECLARATIONS_WAQTEL, ONLY: TAIR,HREL,NEBU,RO0,CP_EAU,
+     &                               ATMOSEXCH,WAQPROCESS
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
+      USE DECLARATIONS_SPECIAL
       USE EXCHANGE_WITH_ATMOSPHERE
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -373,9 +208,9 @@
       LOGICAL YAZMIN
       DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
-      DOUBLE PRECISION P_DMIN
+      DOUBLE PRECISION P_DMIN,P_DSUM
       INTEGER  P_IMAX
-      EXTERNAL P_IMAX,P_DMIN
+      EXTERNAL P_IMAX,P_DMIN,P_DSUM
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -385,14 +220,8 @@
 !
       INTEGER YADEB(MAXFRO),MSK1,IJK
 !
-!     DECLARATION RELATED TO HEAT EXCHANGE
-      DOUBLE PRECISION PATM,HREL,NEBU,RAINFALL,WW2,WINDX,WINDY
-      DOUBLE PRECISION RAY_ATM,RAY_EAU,FLUX_EVAP,FLUX_SENS,DEBEVAP
-!
-      DOUBLE PRECISION WW,TREEL,A,B,LAMB,RO,SAL
-!     DOUBLE PRECISION XB,YB,ZB
-      INTEGER NFO
-      INTEGER ITEMP
+!     NORMALS TO THE BED
+      DOUBLE PRECISION XNB,YNB,ZNB
 !
 !     SIMPLE CASES FOR LATERAL BOUNDARIES ARE TREATED AUTOMATICALLY:
 !
@@ -459,6 +288,8 @@
 !     ENDDO
 !
 !     TRACERS
+!
+! BEGIN OF PART SPECIFIC TO THIS CASE
       DO IPTFR=1,NPTFR2
         IPOIN2 = NBOR2%I(IPTFR)
         IF(NCSIZE.GT.1) IPOIN2 = MESH3D%KNOLG%I(IPOIN2)
@@ -471,6 +302,7 @@
           ENDDO
         ENDDO
       ENDDO
+! END OF PART SPECIFIC TO THIS CASE
 !
 !     IF(NTRAC.NE.0) THEN
 !
@@ -759,6 +591,54 @@
         ENDDO
       ENDIF
 !
+      IF(NBEDFLO.GT.0) THEN
+!
+!       PRESCRIBED FLOWRATES ON THE BED GIVEN BY THE USER
+!       -------------------------------------------------
+!
+        CALL VECTOR(T2_01,'=','MASBAS          ',IELM2H,1.D0,
+     &              WBORF,WBORF,WBORF,WBORF,WBORF,WBORF,MESH2D,
+     &              .FALSE.,MASKEL)
+!
+!       FIND THE AREA OF EACH BOUNDARY
+        DO IFRLIQ=1,NBEDFLO
+          BEDQAREA(IFRLIQ) = 0.D0
+        ENDDO
+!
+        DO K=1,NPOIN2
+          IF(LIWBOF%I(K).EQ.KENT) THEN
+            IFRLIQ=NLIQBED%I(K)
+            IF(IFRLIQ.GT.0) THEN
+              BEDQAREA(IFRLIQ) = BEDQAREA(IFRLIQ) + T2_01%R(K)
+            ENDIF
+          ENDIF
+        ENDDO
+!
+        IF(NCSIZE.GT.1) THEN
+          DO IFRLIQ = 1 , NBEDFLO
+            BEDQAREA(IFRLIQ)=P_DSUM(BEDQAREA(IFRLIQ))
+          ENDDO
+        ENDIF
+!
+        DO IFRLIQ = 1 , NBEDFLO
+          IF(BEDQAREA(IFRLIQ).LE.0.D0) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'BORD3D : FRONTIERE DU FOND ',IFRLIQ
+              WRITE(LU,*) '         AVEC SURFACE EGALE A : ',
+     &                              BEDQAREA(IFRLIQ)
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'BORD3D: BOUNDARY ON THE BOTTOM: ',IFRLIQ
+              WRITE(LU,*) '        WITH AREA EQUAL TO : ',
+     &                             BEDQAREA(IFRLIQ)
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
@@ -840,6 +720,41 @@
 !       ENDIF
 !     ENDDO
 !
+!     PRESCRIBED FLOWRATES ON THE BED: FINAL TREATMENT
+!     --------------------------------------------------------
+!
+      IF(NBEDFLO.GT.0) THEN
+!
+        DO K=1,NPOIN2
+!
+!         CORRECT THE VELOCITY PROFILES BY DIVIDING THE FLOW RATE WITH
+!         THE CROSS-SECTIONAL AREA OVER WHICH IT WILL BE IMPOSED
+!
+          IF(LIWBOF%I(K).EQ.KENT) THEN
+            IFRLIQ=NLIQBED%I(K)
+            IF(IFRLIQ.GT.0) THEN
+!             GRADZF IS THE GRADIENT OF THE BED, I.E. OUTWARD NORMAL
+!             THE Z COMPONENT IS ASSUMED TO BE ALWAYS NEGATIVE
+              XNB=GRADZF%ADR(1)%P%R(K)
+              YNB=GRADZF%ADR(2)%P%R(K)
+              ZNB=-SQRT(1.D0-XNB**2-YNB**2)
+!             NO OUTFLOW IF NO WATER
+              IF(H%R(K).LT.1.D-4.AND.BEDFLO(IFRLIQ).LE.0.D0) THEN
+                UBORF%R(K)=0.D0
+                VBORF%R(K)=0.D0
+                WBORF%R(K)=0.D0
+              ELSE
+                UBORF%R(K)=-XNB*BEDFLO(IFRLIQ)/BEDQAREA(IFRLIQ)
+                VBORF%R(K)=-YNB*BEDFLO(IFRLIQ)/BEDQAREA(IFRLIQ)
+                WBORF%R(K)=-ZNB*BEDFLO(IFRLIQ)/BEDQAREA(IFRLIQ)
+              ENDIF
+            ENDIF
+          ENDIF
+!
+        ENDDO ! NPOIN2
+!
+      ENDIF ! IF(NBEDFLO.GT.0)
+!
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !           END OF AUTOMATIC TREATMENT OF LIQUID BOUNDARIES
 !           +++++++++++++++++++++++++++++++++++++++++++++++
@@ -900,54 +815,19 @@
 !                                    =======
 !    TO BE GIVEN :
 !
-!    ITEMP = NUMBER OF TRACER WHICH IS THE HEAT
 !    TAIR  = AIR TEMPERATURE WHICH MAY VARY WITH TIME
 !    SAL   = SALINITY WHICH MAY VARY WITH TIME
 !
-      IF (ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-!       READING OF INPUT DATA FILE
-        NFO = T3D_FILES(T3DFO1)%LU   ! FORMATTED DATA FILE 1
-        CALL INTERPMETEO(WW,WINDX,WINDY,
-     &                   TAIR,PATM,HREL,NEBU,RAINFALL,AT,NFO)
-        ITEMP = 1
-!       LOG LAW FOR WIND AT 2 METERS
-!        WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
-!       WRITTEN BELOW AS:
-        WW2 = WW * LOG(1.D4)/LOG(5.D4)
-!       ALTERNATIVE LAW FOR WIND AT 2 METERS
-!        WW2 = 0.6D0*WW
-        DO IPOIN2=1,NPOIN2
-          TREEL=TA%ADR(ITEMP)%P%R(NPOIN3-NPOIN2+IPOIN2)
-!          SAL = 35.D-3 ! EXAMPLE OF SEA SALINITY
-          SAL = 0.D0
-          RO = RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
-          LAMB=RO*CP
-
-          IF(ATMOSEXCH.EQ.1) THEN
-            A=(4.48D0+0.049D0*TREEL)+2021.5D0*C_ATMOS*(1.D0+WW)*
-     &        (1.12D0+0.018D0*TREEL+0.00158D0*TREEL**2)
-            ATABOS%ADR(ITEMP)%P%R(IPOIN2)=-A/LAMB
-            BTABOS%ADR(ITEMP)%P%R(IPOIN2)= A*TAIR/LAMB
-          ELSEIF(ATMOSEXCH.EQ.2) THEN
-!     SENSIBLE HEAT FLUXES
-            CALL EVAPO(TREEL,TAIR,WW2,PATM,HREL,RO,
-     &                 FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS)
-!     LONGWAVE HEAT FLUXES
-            CALL SHORTRAD(TREEL,TAIR,NEBU,RAY_ATM,RAY_EAU)
+!     EXCHANGE WITH ATMOSPHERE CORRESPONDS NOW TO WAQPROCESS=5
+      IF(INCLUS(COUPLING,'WAQTEL').AND.WAQPROCESS.EQ.5)THEN
+!       IMPORTANT:
+!       STATES THAT ATABOS AND BTABOS ARE NOT ZERO (SEE LIMI3D AND DIFF3D)
+!       OTHERWISE THEY WILL NOT BE CONSIDERED
+        ATABOS%ADR(IND_T)%P%TYPR='Q'
+        BTABOS%ADR(IND_T)%P%TYPR='Q'
 !
-!     BOUNDARY CONDITION FOR TEMPERATURE AT SURFACE
-            ATABOS%ADR(ITEMP)%P%R(IPOIN2) = 0.D0
-            BTABOS%ADR(ITEMP)%P%R(IPOIN2) = (RAY_ATM-RAY_EAU-FLUX_EVAP
-     &                                      -FLUX_SENS)/LAMB
-          ENDIF
-        ENDDO
-      ENDIF
-!     IMPORTANT:
-!     STATES THAT ATABOS AND BTABOS ARE NOT ZERO (SEE LIMI3D AND DIFF3D)
-!     OTHERWISE THEY WILL NOT BE CONSIDERED
-      IF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-        ATABOS%ADR(ITEMP)%P%TYPR='Q'
-        BTABOS%ADR(ITEMP)%P%TYPR='Q'
+        CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,IND_T,IND_S,TA,ATABOS,
+     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
       ENDIF
 !
 !
@@ -990,3 +870,5 @@
 !
       RETURN
       END
+
+

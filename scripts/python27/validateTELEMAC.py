@@ -80,6 +80,11 @@
    The content of the log files from GRETEL and PARTEL are now reported
    in the error report.
 """
+"""@history 01/10/2015 -- Sebastien Bourban
+   Simplification of the rank and of the options --action, --draw --cast --save,
+      into just the one value for the rank.
+   The rank is now defined at the top of the XML validation file.
+"""
 """@brief
 """
 # _____          ___________________________________________________
@@ -89,7 +94,7 @@
 import sys
 import re
 import time
-from os import path,walk,environ
+from os import path,walk,environ,remove
 from copy import deepcopy
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_ValidateTELEMAC
@@ -111,7 +116,7 @@ from utils.files import checkSymLink,moveFile2File,putFileContent
  where each "xmlfile" dict has the following keys:
    [ '', '', '' ]
  and where the various "root" are roots to a particular branch of the system.
- 
+
 """
 class REPORT:
 
@@ -121,9 +126,12 @@ class REPORT:
    # Arbitrary associations between report headers and the return of the XML keys
    heads = [
       'XML Name',
+      'Author',
+      'Contact',
       'Total Duration (s)',
       'Action Name',
       'XML Path',
+      'Action Type',
       'Action Failed',
       'Action Warned',
       'Action Rank',
@@ -132,9 +140,12 @@ class REPORT:
       'Action Meta-Data' ]
    hkeys = [
       'file',
+      'author',
+      'contact',
       'duration',
       'xref',
       'path',
+      'type',
       'fail',
       'warn',
       'rank',
@@ -158,7 +169,7 @@ class REPORT:
    """
    def add(self,repname,root,version):
       if repname == '': return {}
-      
+
       # ~~> Current file name
       self.fileFields[0] = version
       self.fileFields[1] = repname
@@ -175,10 +186,14 @@ class REPORT:
          if n[0] == version and repname in n[1]:
             if path.join(dirpath,file) != fileName:
                print '      +> Moving existing: ' + n[2] + ' to ' + path.basename(fileName)
-               moveFile2File(path.join(dirpath,file),fileName)
-               self.reports[repname].update({ 'head':self.loadHead(fileName) })
-               self.reports[repname].update({ 'core':self.loadCore(fileName) })
-      
+               try:
+                  self.reports[repname].update({ 'head':self.loadHead(path.join(dirpath,file)) })
+                  self.reports[repname].update({ 'core':self.loadCore(path.join(dirpath,file)) })
+                  moveFile2File(path.join(dirpath,file),fileName)
+               except:
+                  print '      ... I could not make sense of your previous report: ' + file + ' so I deleted it '
+                  remove(path.join(dirpath,file))
+
       return self.reports[repname]['core']
 
    def loadHead(self,fileName):
@@ -205,8 +220,9 @@ class REPORT:
             caseName = corerow[self.hkeys.index('file')]
             if caseName not in r: r.update({ caseName:{ 'casts':[] } })           # name of the xml file
             r[caseName]['file'] = path.join(corerow[self.hkeys.index('path')],caseName)
-            r[caseName]['duration'] = float(corerow[self.hkeys.index('duration')])            
+            r[caseName]['duration'] = float(corerow[self.hkeys.index('duration')])
             cast = {}
+            cast.update({ 'type': corerow[self.hkeys.index('type')] })
             if corerow[self.hkeys.index('fail')] != '': cast.update({ 'fail': ( 'true' in corerow[self.hkeys.index('fail')].lower() ) })
             if corerow[self.hkeys.index('warn')] != '': cast.update({ 'warn': ( 'true' in corerow[self.hkeys.index('warn')].lower() ) })
             if corerow[self.hkeys.index('updt')] != '': cast.update({ 'updt': ( 'true' in corerow[self.hkeys.index('updt')].lower() ) })
@@ -233,9 +249,9 @@ class REPORT:
       emptyline = []
       for head in self.heads: emptyline.append('')
       # ~~> Copy the core passed/failed vallues
-      for repName in self.reports:                                  # repname  (could be "Validation-Summary")
-         for fileName in self.reports[repName]['file']:             # filename (root dependant)
-            for caseName in self.reports[repName]['core']:          # case name (could bumpflu.xml)
+      for repName in sorted(self.reports):                                  # repname  (could be "Validation-Summary")
+         for fileName in sorted(self.reports[repName]['file']):             # filename (root dependant)
+            for caseName in sorted(self.reports[repName]['core']):          # case name (could bumpflu.xml)
                for cast in self.reports[repName]['core'][caseName]['casts']:
                   line = deepcopy(emptyline)
                   for key in cast: line[self.hkeys.index(key)] = '"'+str(cast[key])+'"'
@@ -258,8 +274,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
+   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
    parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
    parser.add_option("-c", "--configname",type="string",dest="configName",default='',
       help="specify configuration name, default is the first found in the configuration file" )
@@ -302,17 +317,14 @@ if __name__ == "__main__":
    parser.add_option("-b","--bypass",action="store_true",dest="bypass",default=False,
       help="will bypass execution failures and try to carry on (final report at the end)" )
 # Combine with all filters above, "rank" now controls everything and Jenkins can control "rank"
-   parser.add_option("-k","--rank",type="string",dest="rank",default='',
-      help="5 integers joined by point (--rank 0.0.0.0 is all by default)" )
-# These filters reset "rank" to do just one or more things
-   parser.add_option("--act",type="string",dest="action",default='',
+   parser.add_option("-k","--rank",type="string",dest="rank",default='0',
+      help="1 integer only (--rank 0 is the default)" )
+   parser.add_option("", "--valrootdir",type="string",dest="val_root",default='',
+      help="specify the directory in which to search the validation cases, default is taken from config file" )
+   parser.add_option("","--runOnly",action="store_true",dest="runOnly",default=False,
+      help="Only do the action type" )
+   parser.add_option("--todos",type="string",dest="todos",default='',
       help="filter specific actions from the XML file, and will only do these by default" )
-   parser.add_option("--draw",type="string",dest="drawing",default='',
-      help="filter specific drawings from the XML file, and will only do these by default" )
-   parser.add_option("--save",type="string",dest="saving",default='',
-      help="filter specific data extractions from the XML file and will only do these by default" )
-   parser.add_option("--cast",type="string",dest="casting",default='',
-      help="filter specific drawing actions from the XML file, and will only do these" )
    parser.add_option("--report",type="string",dest="report",default='',
       help="will create a report summary of with your chosen middle name" )
    parser.add_option("--clean",action="store_true",dest="cleanup",default=False,
@@ -321,7 +333,7 @@ if __name__ == "__main__":
    parser.add_option("--use-link",action="store_true",dest="use_link",default=False,
       help="Will use link instead of copy in the temporary folder (Unix system only)" )
    options, args = parser.parse_args()
-	  
+
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # path to the root
@@ -391,60 +403,12 @@ if __name__ == "__main__":
    cfgs = parseConfigFile(options.configFile,options.configName)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~ Manage options to run only ranked actions ~~~~~~~~~~~~~~~~~~~~
-#
-# if no option are set, then all will be available
-#   as a results: todos = {'cast': {'todo': '', 'rank': 0}, 'draw': {'todo': '', 'rank': 0}, 'save': {'todo': '', 'rank': 0}, 'act': {'todo': '', 'rank': 0}}
-#   where if rank=0, it can be divided by all prime numbers
-#
-# if one option is set, for instance --act prnci, then all not set will be turned off
-#   as a result: todos = {'cast': {'todo': '', 'rank': -1}, 'draw': {'todo': '', 'rank': -1}, 'save': {'todo': '', 'rank': -1}, 'act': {'todo': 'princi', 'rank': 0}}
-#   where 1 or -1 is used to turn off an option as it cannot be divided by any prime number
-#
-# if --rank is used, then all are sreset accordingly, for instance --rank 2.0.1.1
-#   as a result: todos = {'cast': {'todo': 'none', 'rank': 1}, 'draw': {'todo': '', 'rank': 0}, 'save': {'todo': 'none', 'rank': 1}, 'act': {'todo': '', 'rank': 2}}
-#   where the numbers are associated to act,draw,save and cast respectively
-#
-   if options.action + options.drawing + options.saving + options.casting == '' :
-      # rank = 0 can be divided by all prime numbers
-      options.todos = { 'act':{'rank':0,'todo':options.action},
-         'draw':{'rank':0,'todo':options.drawing},
-         'save':{'rank':0,'todo':options.saving},
-         'cast':{'rank':0,'todo':options.casting} }
-   # else, only those options will be avaiable at their specific rank
-   else:
-      # rank =1 or -1 cannot be divided by any prime number
-      options.todos = { 'act':{'rank':-1,'todo':''},
-         'draw':{'rank':-1,'todo':''},
-         'save':{'rank':-1,'todo':''},
-         'cast':{'rank':-1,'todo':''} }
-      if options.action != '': options.todos['act'] = {'rank':0,'todo':options.action}
-      if options.drawing != '': options.todos['draw'] = {'rank':0,'todo':options.drawing}
-      if options.saving != '': options.todos['save'] = {'rank':0,'todo':options.saving}
-      if options.casting != '': options.todos['cast'] = {'rank':0,'todo':options.casting}
-   # however, if rank is present, then it takes over
-   if options.rank != '':
-      rank = options.rank.split('.')
-      if len(rank) == 1: rank = [ rank[0],rank[0],rank[0],rank[0] ]
-      if len(rank) != 4:
-         print '\nNot able to decode you rank: ' + options.rank
-         print ' ... it should be something like 2.3.1.0, where the numbers are associated to act,draw,save and cast respectively,'
-         print '     or it could be just one integer, in which case rank will associate the integer to act,draw,save and cast.'
-         sys.exit(1)
-      options.todos['act']['rank'] = int(rank[0])
-      if abs(options.todos['act']['rank']) == 1:  options.todos['act']['todo'] = 'none'
-      options.todos['draw']['rank'] = int(rank[1])
-      if abs(options.todos['draw']['rank']) == 1:  options.todos['draw']['todo'] = 'none'
-      options.todos['save']['rank'] = int(rank[2])
-      if abs(options.todos['save']['rank']) == 1:  options.todos['save']['todo'] = 'none'
-      options.todos['cast']['rank'] = int(rank[3])
-      if abs(options.todos['cast']['rank']) == 1:  options.todos['cast']['todo'] = 'none'
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Forces not to use any Xwindows backend for Jenkins ~~~~~~~~~~
    if not options.display:
       import matplotlib.pyplot as plt
       plt.switch_backend('agg')
+      from mayavi import mlab
+      mlab.options.offscreen = True
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -491,7 +455,7 @@ if __name__ == "__main__":
          if xmlFile.replace(PWD,'') in report: r = report[xmlFile.replace(PWD,'')]['casts']
          try:
             tic = time.time()
-            r = runXML(path.realpath(xmlFile),xmls[xmlFile],r,options.bypass)
+            r = runXML(path.realpath(xmlFile),xmls[xmlFile],r,options.bypass,options.runOnly)
             toc = time.time()
             #if r == []: r = [{ 'fail':False, 'warn':False, 'value':1, 'title':'My work is done' }]
             report.update({ xmlFile.replace(PWD,''):
@@ -516,6 +480,8 @@ if __name__ == "__main__":
          root = cfgs[cfgname]['root']
          if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
          cfgs[cfgname]['display'] = options.display
+         if options.val_root != '':
+            cfgs[cfgname]['val_root'] = options.val_root
          # parsing for proper naming
          cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
          print '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys())
@@ -555,7 +521,7 @@ if __name__ == "__main__":
                if path.realpath(xmlFile).replace(root,'') in report: r = report[path.realpath(xmlFile).replace(root,'')]['casts']
                try:
                   tic = time.time()
-                  r = runXML(xmlFile,xmls[codeName][key][xmlFile],r,options.bypass)
+                  r = runXML(xmlFile,xmls[codeName][key][xmlFile],r,options.bypass,options.runOnly)
                   toc = time.time()
                   #if r == []: r = [{ 'fail':False, 'warn':False, 'value':1, 'title':'My work is done' }]
                   report.update({ path.realpath(xmlFile).replace(root,''):
@@ -568,7 +534,7 @@ if __name__ == "__main__":
                         'casts':[{ 'xref':'*****', 'fail':True, 'warn':True, 'updt':True, 'rank':-1, 'value':0, 'title':reprMessage([mes]).replace('\n','') }]
                      } })
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<         
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~
    reports.dump()
 
@@ -582,6 +548,6 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   else: 
+   else:
       print '\n\nMy work is done\n\n'
       sys.exit(0)

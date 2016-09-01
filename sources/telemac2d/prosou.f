@@ -196,18 +196,17 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
 !     FOR SEEING OTHER VARIABLES IN DECLARATIONS_TELEMAC2D:
-      USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,
-     &                                   SECCURRENTS,NTRAC,SEC_R,
-     &                                   SEC_TAU,T2,T3,T7,
-     &                                   ROEAU,CF,S,IELMU,T
+      USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,RAIN_HDUR,
+     &                                   SECCURRENTS,NTRAC,SEC_R,CN,
+     &                                   SEC_TAU,T2,T3,T7,ROEAU,CF,S,
+     &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
+     &                                   T2DFO2,ZF,ZFSLOP
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
-      USE DECLARATIONS_SPECIAL
       USE INTERFACE_HERMES
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -253,7 +252,7 @@
       INTEGER          , INTENT(IN)    :: NBUSE
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
-      DOUBLE PRECISION , INTENT(IN)    :: UBUS(NBUSE,2),VBUS(NBUSE,2)
+      DOUBLE PRECISION , INTENT(IN)    :: UBUS(2,NBUSE),VBUS(2,NBUSE)
 !
       INTEGER          , INTENT(IN)    :: TYPSEUIL,NWEIRS,N_NGHB_W_NODES
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NDGA1,NDGB1
@@ -449,14 +448,53 @@
 !     RAIN-EVAPORATION
 !
       IF(RAIN) THEN
-        RAIN_MPS=RAIN_MMPD/86400000.D0
+!
+!       RAIN OR EVAPORATION = 0 FOR AT > RAIN_HDUR
+!
+        IF(AT.LE.RAIN_HDUR*3600.D0) THEN
+          RAIN_MPS=RAIN_MMPD/86400000.D0
+        ELSE
+          RAIN_MPS=0.D0
+        ENDIF
         SURDT=1.D0/DT
         IF(BANDEC) THEN
-!         EVAPORATION (TENTATIVELY...) LIMITED BY AVAILABLE WATER
-          DO I=1,NPOIN
-            PLUIE%R(I)=MAX(RAIN_MPS,-MAX(HN%R(I),0.D0)*SURDT)
-          ENDDO
+          IF(RUNOFFOPT.EQ.0)THEN
+!           EVAPORATION (TENTATIVELY...) LIMITED BY AVAILABLE WATER
+            DO I=1,NPOIN
+              PLUIE%R(I)=MAX(RAIN_MPS,-MAX(HN%R(I),0.D0)*SURDT)
+            ENDDO
+          ELSEIF(RUNOFFOPT.EQ.1)THEN
+            CALL RUNOFF_SCS_CN(PLUIE,T1%R,T2%R,T3%R,ACCROF,RAIN_MPS,AMC,
+     &                         CN,ZF,ZFSLOP,RAIN_HDUR,T2D_FILES,T2DFO2,
+     &                         NPOIN,MASKEL,MSK,IELM1,MESH)
+          ELSE
+            IF(LNG.EQ.1) WRITE(LU,221)
+            IF(LNG.EQ.2) WRITE(LU,222)
+221         FORMAT(1X,'PROSOU : MODELE PLUIE-DEBIT NON IMPLEMENTE',/,
+     &             1X,'         LES OPTIONS DISPONIBLES SONT :',/,
+     &             1X,'         0 : PAS D''INFILTRATION',/,
+     &             1X,'         1 : MODELE SCS CN')
+222         FORMAT(1X,'PROSOU : RUNOFF MODEL NOT IMPLEMENTED YET',/,
+     &             1X,'         AVAILABLE OPTIONS ARE:',/,
+     &             1X,'         0 : NO INFILTRATION',/,
+     &             1X,'         1 : SCS CN MODEL')
+!
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ELSE
+          IF(RUNOFFOPT.EQ.1) THEN
+            IF(LNG.EQ.1) WRITE(LU,223)
+            IF(LNG.EQ.2) WRITE(LU,224)
+223         FORMAT(1X,'PROSOU : LE MODELE PLUIE-DEBIT SCS CN',/,
+     &             1X,'         NECESSITE D''ACTIVER L''OPTION',/,
+     &             1X,'         BANCS DECOUVRANTS')
+224         FORMAT(1X,'PROSOU : TIDAL FLATS OPTION MUST BE ACTIVATED',/,
+     &             1X,'         WITH SCS CN RUNOFF MODEL')
+!
+            CALL PLANTE(1)
+            STOP
+          ENDIF
           CALL OS('X=C     ',X=PLUIE,C=RAIN_MPS)
         ENDIF
       ENDIF
@@ -560,9 +598,9 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)-DBUS(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) - (UBUS(I,1)-UN%R(IR))*
+            FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
      &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) - (VBUS(I,1)-VN%R(IR))*
+            FV%R(IR) = FV%R(IR) - (VBUS(1,I)-VN%R(IR))*
      &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
           ENDIF
           IR = SORBUS(I)
@@ -574,9 +612,9 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)+DBUS(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) + (UBUS(I,2)-UN%R(IR))*
+            FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
      &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) + (VBUS(I,2)-VN%R(IR))*
+            FV%R(IR) = FV%R(IR) + (VBUS(2,I)-VN%R(IR))*
      &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
           ENDIF
         ENDDO
@@ -643,29 +681,29 @@
             CALL GET_MESH_NPOIN(FFORMAT, FILE_ID, TRIANGLE_ELT_TYPE,
      &                          NP, ERR)
             CALL CHECK_CALL(ERR,'PROSOU:GET_MESH_NPOIN')
-            CALL READ_DATA(FFORMAT, FILE_ID, FXWAVE%R, NOMX, NPOIN,
-     &                     ERR, IREC, ATH)
+            CALL FIND_VARIABLE(FFORMAT, FILE_ID, NOMX, FXWAVE%R, NPOIN,
+     &                     ERR, RECORD=IREC, TIME_RECORD=ATH)
             OKX = ERR.EQ.0
-            CALL READ_DATA(FFORMAT, FILE_ID, FYWAVE%R, NOMY, NPOIN,
-     &                     ERR, IREC, ATH)
+            CALL FIND_VARIABLE(FFORMAT, FILE_ID, NOMY, FYWAVE%R, NPOIN,
+     &                     ERR, RECORD=IREC, TIME_RECORD=ATH)
             OKY = ERR.EQ.0
             IF(.NOT.OKX.OR..NOT.OKY) THEN
 !             SECOND TRY (OLD VERSIONS OF ARTEMIS OR TOMAWAC)
               NOMX='FORCE_FX                      '
               NOMY='FORCE_FY                      '
-              CALL READ_DATA(FFORMAT, FILE_ID, FXWAVE%R, NOMX, NPOIN,
-     &                       ERR, IREC, ATH)
+              CALL FIND_VARIABLE(FFORMAT, FILE_ID,NOMX, FXWAVE%R, NPOIN,
+     &                       ERR, RECORD=IREC,TIME_RECORD=ATH)
               OKX = ERR.EQ.0
-              CALL READ_DATA(FFORMAT, FILE_ID, FYWAVE%R, NOMY, NPOIN,
-     &                       ERR, IREC, ATH)
+              CALL FIND_VARIABLE(FFORMAT, FILE_ID,NOMY, FYWAVE%R, NPOIN,
+     &                       ERR, RECORD=IREC,TIME_RECORD=ATH)
               OKY = ERR.EQ.0
             ENDIF
 !           CLANDESTINE VARIABLES FROM TOMAWAC TO SISYPHE
             IF(NVARCL.GT.0) THEN
               DO I=1,NVARCL
-                CALL READ_DATA(FFORMAT, FILE_ID, VARCL%ADR(I)%P%R,
-     &                         VARCLA(I)(1:16), NPOIN,
-     &                          ERR,IREC,ATH)
+                CALL FIND_VARIABLE(FFORMAT, FILE_ID,
+     &                         VARCLA(I)(1:16),VARCL%ADR(I)%P%R, NPOIN,
+     &                          ERR,RECORD=IREC,TIME_RECORD=ATH)
                 IF(ERR.NE.0) THEN
                   IF(LNG.EQ.1) WRITE(LU,7) VARCLA(I)(1:16)
                   IF(LNG.EQ.2) WRITE(LU,8) VARCLA(I)(1:16)

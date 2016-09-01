@@ -10,7 +10,7 @@
      & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
 !
 !***********************************************************************
-! BIEF   V7P0                                  21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    COMPUTES VECTORS.
@@ -73,6 +73,11 @@
 !+   discontinuous linear, quasi-bubble, and quadratic, rather than
 !+   using component DIMDISC=11, 12 or 13.
 !
+!history  A. JOLY (EDF LAB, LNHE)
+!+        27/08/2015
+!+        V7P1
+!+   Adding vc05aa.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIM1T          |-->| FIRST DIMENSION OF T (NELMAX OR NELEBX)
 !| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
@@ -123,12 +128,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VECTOS => VECTOS
-      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -166,7 +169,7 @@
 !
       DOUBLE PRECISION QT
       INTEGER NPLAN
-      IF(MESH%DIM.EQ.2) THEN
+      IF(MESH%DIM1.EQ.2) THEN
         NPLAN=1
       ELSE
         NPLAN=BIEF_NBPTS(41,MESH)/BIEF_NBPTS(11,MESH)
@@ -597,6 +600,26 @@
      &                IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),IKLBOR(1,4),
      &                NBOR,NELEB,NELEBX,T(1,1),T(1,2),T(1,3),T(1,4),
      &                NELBOR,NULONE,NELMAX)
+
+! !
+! !       ELEMENT P1 PRISM
+! !
+!         ELSEIF(IELM1.EQ.41) THEN
+!
+!           CALL VC05PP(XMUL,SF,F,ZPT,SURFAC,
+!      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),
+!      &                IKLE(1,4),IKLE(1,5),IKLE(1,6),
+!      &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),
+!      &                T(1,4),T(1,5),T(1,6) )
+!
+!
+!       ELEMENT P1 TRIANGLES
+!
+        ELSEIF(IELM1.EQ.11) THEN
+!
+          CALL VC05AA(XMUL,SF,F,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3) )
 !
 !       ELEMENT LINEAR SEGMENT
 !
@@ -1379,7 +1402,7 @@
 !
         NDP=BIEF_NBPEL(IELM1,MESH)
 !
-        IF(DIMENS(IELM1).EQ.MESH%DIM) THEN
+        IF(DIMENS(IELM1).EQ.MESH%DIM1) THEN
           IF(MODASS.EQ.1) THEN
             CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
      &                  T,INIT,LV,MSK,MASKEL,NDP)

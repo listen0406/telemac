@@ -12,7 +12,6 @@ GEOMETRY FILE                   = geo_ritter.slf
 FORTRAN FILE                    = t2d_ritter.f
 BOUNDARY CONDITIONS FILE        = geo_ritter.cli
 RESULTS FILE                    = r2d_ritter.slf
-REFERENCE FILE                  = f2d_ritter.slf
 /
 /
 /----------------------------------------------
@@ -22,9 +21,8 @@ REFERENCE FILE                  = f2d_ritter.slf
 TITLE                           = 'RITTER DAM-BREAK SOLUTION'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'
 GRAPHIC PRINTOUT PERIOD         = 20
-LISTING PRINTOUT PERIOD         = 100
-TIME STEP                       = 0.005
-NUMBER OF TIME STEPS            = 150
+LISTING PRINTOUT PERIOD         = 500
+TIME STEP                       = 0.05
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.8
 DURATION                        = 2.5
@@ -34,7 +32,7 @@ INFORMATION ABOUT SOLVER        = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO 
+COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS : 'PARTICULAR'
 /
 /----------------------------------------------
@@ -46,7 +44,7 @@ TURBULENCE MODEL                = 1
 VELOCITY DIFFUSIVITY            = 0
 /
 /----------------------------------------------
-/  NUMERICAL PARAMETERS 
+/  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
 EQUATIONS                       = 'SAINT-VENANT VF'
@@ -62,9 +60,8 @@ SOLVER OPTION                   = 3
 PRECONDITIONING                 = 2
 IMPLICITATION FOR DEPTH         = 1.
 IMPLICITATION FOR VELOCITY      = 0.6
-INITIAL GUESS FOR H             = 1   
+INITIAL GUESS FOR H             = 1
 /
-VALIDATION                      = YES
 OPTION FOR LIQUID BOUNDARIES    = 2
-/           
+/
 &FIN

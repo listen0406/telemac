@@ -41,9 +41,8 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER     LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -67,7 +66,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, DIMENSION(MESH_DIM*NPOIN) :: COORD
+      DOUBLE PRECISION, ALLOCATABLE :: COORD(:)
       INTEGER :: I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -79,6 +78,8 @@
      &                      KNOLG,X,Y,NPLAN,DATE,TIME,IERR)
         CASE ('MED     ')
 !         STORE COORDINATES
+          ALLOCATE(COORD(NPOIN*MESH_DIM),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'SET_MESH:COORD')
           DO I=1,NPOIN
             COORD(I) = X(I)
             COORD(I+NPOIN) = Y(I)
@@ -86,7 +87,8 @@
           ENDDO
 !
           CALL SET_MESH_MED(FILE_ID,MESH_DIM,MESH_DIM,TYPELM,NDP,NPTFR,
-     &      NPTIR,NELEM,NPOIN,IKLE,IPOBO,KNOLG,COORD,IERR)
+     &      NPTIR,NELEM,NPOIN,IKLE,IPOBO,KNOLG,COORD,NPLAN,IERR)
+          DEALLOCATE(COORD)
 
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

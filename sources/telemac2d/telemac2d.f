@@ -5,7 +5,7 @@
      &(PASS,ATDEP,NITER,CODE,DTDEP,NEWTIME,DOPRINT,NITERORI)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -249,21 +249,43 @@
 !history Y. AUDOUIN (LNHE)
 !+       25/05/2015
 !+       V7P1
-!+       Modification to comply with the hermes module.
+!+   Modification to comply with the hermes module.
 !
 !history R. ATA (LNHE)
 !+       27/05/2015
 !+       V7P1
-!+       UDEL and VDEL built for Delwaq in finite element options.
+!+   UDEL and VDEL built for Delwaq in finite element options.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        28/05/2015
 !+        V7P1
 !+   Call to CVDFTR modified. 3 new arguments.
 !
-!history  C.COULET (ARTELIA)
-!+        18/08/2015
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        18/09/2015
 !+        V7P1
+!+   Call to TEL4DEL modified. Printouts in Debug mode added. Argument
+!+   NREJTR changed into NREJET in the call to difsou.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        14/03/2016
+!+        V7P2
+!+   Adding the argument HPROP in the call to SISYPHE. TETAHC removed
+!+   and replaced everywhere by TETAC. HTILD replaced with HPROP in the
+!+   call to CVDFTR.
+!+   Call to COSAKE moved at the beginning.
+!+   Call to FRICTION_CHOICE now without KARMAN.
+!+   Call to KEPSIL modified.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        23/05/2016
+!+        V7P2
+!+   FLBOR initialised before the first call to bilan.f, for the sake of
+!+   computations continued with stage-discharge curves.
+!
+!history  C.COULET (ARTELIA)
+!+        01/09/2016
+!+        V7P2
 !+   Call lecsng splitted in 2 according to typseuil
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -280,6 +302,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
@@ -293,10 +316,10 @@
       USE OILSPILL
 !     ALGAE MODEL
       USE ALGAE_TRANSP
+!     DELWAQ
+      USE TEL4DEL, ONLY: TEL4DELWAQ
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -320,40 +343,28 @@
 !
 ! REAL SCALARS
 !
-      DOUBLE PRECISION KMIN,KMAX,KARMAN,FLUSOR,FLUENT,AT0
-      DOUBLE PRECISION C,MASSES,RELAXS,RELAXB,CFLMAX,TETAHC,DTCAS,RELAX
+      DOUBLE PRECISION KMIN,KMAX,FLUSOR,FLUENT,MASS_RAIN
+      DOUBLE PRECISION C,MASSES,RELAXS,RELAXB,CFLMAX,DTCAS,RELAX
       DOUBLE PRECISION EMAX,EMIN,SCHMIT,ESTAR,SIGMAE,SIGMAK,C2,C1,CMU
-      DOUBLE PRECISION MASS_RAIN
-!
-! FOR TRACERS
-!
-!     MASSOU: MASS CREATED BY SOURCE TERM DURING THE TIME STEP
-!     MASTR0: INITIAL MASS
-!     MASTR2: CURRENT MASS
-!     MASTEN: MASS ENTERED THROUGH BOUNDARIES
-!     MASTOU: TOTAL MASS CREATED BY SOURCE TERM
-!     MASTRAIN: TOTAL MASS BROUGHT BY RAIN OR EVAPORATION
-      DOUBLE PRECISION MASSOU(MAXTRA),MASTR0(MAXTRA),MASTR2(MAXTRA)
-      DOUBLE PRECISION MASTEN(MAXTRA),MASTOU(MAXTRA),MASTRAIN(MAXTRA)
 !
 ! LOGICALS
 !
       LOGICAL AKEP,INFOGS,INFOGT,ARRET1,ARRET2,YASMH,ARRET3,CORBOT
       LOGICAL CHARR,SUSP,CHARR_TEL,SUSP1,YAFLODEL,YAFLULIM
-      LOGICAL YASMI(MAXTRA)
+      LOGICAL IMP,LEO
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER IOPTAN,IMAX,ITRAC,NPTFR2
+      INTEGER IOPTAN,IMAX,ITRAC,NPTFR2,NFRLIQ0
 !
 !-----------------------------------------------------------------------
 !
 ! ADDED FOR KINETIC SCHEMES
 !
-      DOUBLE PRECISION FLUTSOR(MAXTRA),FLUTENT(MAXTRA),DTN
-      DOUBLE PRECISION FLUSORTN,FLUENTN,TMAX,DTT
+      DOUBLE PRECISION DTN,FLUSORTN,FLUENTN,TMAX,DTT
+!
       INTEGER LTT
 !
 !-----------------------------------------------------------------------
@@ -400,6 +411,14 @@
 !
 !-----------------------------------------------------------------------
 !
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_BEGIN
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
+!
       IF(PRESENT(NITERORI)) THEN
         TOTAL_ITER = NITERORI
       ELSE
@@ -411,6 +430,21 @@
       YAFLODEL=.FALSE.
       DISCLIN=11
       NFLOT=0
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISATION OF CONSTANTS FOR K-EPSILON, + KARMAN
+!
+      CALL COSAKE(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,
+     &            ESTAR,SCHMIT,KMIN,KMAX,EMIN,EMAX)
+!
+      IF(ITURB.EQ.3) THEN
+!       WILL HAVE TO INITIALISE K AND EPSILON
+        AKEP = .TRUE.
+      ELSE
+!       SHOULD NOT INITIALISE K AND EPSILON
+        AKEP = .FALSE.
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -464,6 +498,14 @@
 !=======================================================================
 !
 ! : 1          READS, PREPARES AND CONTROLS THE DATA
+!
+!=======================================================================
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_INITIALISATION_BEGIN
+#endif
+!< JR @ RWTH
 !
 !=======================================================================
 !
@@ -540,7 +582,11 @@
 !  DEFINITION OF ZONES BY THE USER
 !-----------------------------------------------------------------------
 !
-      IF(DEFZON) CALL DEF_ZONES
+      IF(DEFZON) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DEF_ZONES'
+        CALL DEF_ZONES
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DEF_ZONES'
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !  CHANGES FROM GLOBAL TO LOCAL IN LIST OF POINTS IN PARALLEL
@@ -572,21 +618,25 @@
       IF(     .NOT.INCLU2(ESTIME,'FROTTEMENT')
      &   .AND..NOT.INCLU2(ESTIME,'FRICTION'  )  ) THEN
 !       NO PARAMETER ESTIMATION
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FONSTR'
         CALL FONSTR(T1,ZF,T2,CHESTR,T2D_FILES(T2DGEO)%LU,
      &              T2D_FILES(T2DGEO)%FMT,
      &              T2D_FILES(T2DFON)%LU,T2D_FILES(T2DFON)%NAME,
      &              MESH,FFON,LISTIN,
      &              N_NAMES_PRIV,NAMES_PRIVE,PRIVE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FONSTR'
         CORBOT=.TRUE.
       ELSEIF(NITERA.EQ.1.AND..NOT.ADJO) THEN
 !       WITH PARAMETER ESTIMATION (HENCE NITERA DEFINED),
 !       FONSTR CALLED ONCE TO GET
 !       THE BOTTOM TOPOGRAPHY AND THE INITIAL FRICTION (CALL TO STRCHE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FONSTR'
         CALL FONSTR(T1,ZF,T2,CHESTR,T2D_FILES(T2DGEO)%LU,
      &              T2D_FILES(T2DGEO)%FMT,
      &              T2D_FILES(T2DFON)%LU,T2D_FILES(T2DFON)%NAME,
      &              MESH,FFON,LISTIN,
      &              N_NAMES_PRIV,NAMES_PRIVE,PRIVE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FONSTR'
 !       IF OPTID=0, VALUES OF SETSTR ARE GIVEN BY FILE, MUST NOT BE ERASED
         IF(OPTID.NE.0) CALL INITSTR(CHESTR,SETSTR,ZONE%I,NZONE,NPOIN,T1)
         CALL ASSIGNSTR(CHESTR,SETSTR,ZONE%I,NZONE,NPOIN)
@@ -600,7 +650,7 @@
 !     INITIALISES FRICTION COEFFICIENT BY ZONE
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FRICTION_CHOICE'
-      CALL FRICTION_CHOICE(0,KARMAN)
+      CALL FRICTION_CHOICE(0)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FRICTION_CHOICE'
 !
 !-----------------------------------------------------------------------
@@ -626,12 +676,14 @@
 !       THE DATA ARE CREATED IN THE LOGICAL UNIT T2D_FILES(T2DRES)%LU
 !       WITH A TITLE AND NAMES OF OUTPUT VARIABLES.
 !
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WRITE_HEADER'
         CALL WRITE_HEADER(T2D_FILES(T2DRES)%FMT, ! RESULTS FILE FORMAT
      &                    T2D_FILES(T2DRES)%LU,  ! LU FOR RESULTS FILE
      &                    TITCAS,     ! TITLE
      &                    MAXVAR,     ! MAX NUMBER OF OUTPUT VARIABLES
      &                    TEXTE,      ! NAMES OF OUTPUT VARIABLES
      &                    SORLEO)     ! PRINT TO FILE OR NOT
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_HEADER'
 !
 !       WRITES THE MESH IN THE OUTPUT FILE :
 !       IN PARALLEL, REQUIRES NCSIZE AND NPTIR.
@@ -639,12 +691,14 @@
 !       ALSO WRITES : START DATE/TIME AND COORDINATES OF THE
 !       ORIGIN.
 !
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WRITE_MESH'
         CALL WRITE_MESH(T2D_FILES(T2DRES)%FMT, ! RESULTS FILE FORMAT
      &                  T2D_FILES(T2DRES)%LU,  ! LU FOR RESULTS FILE
      &                  MESH,
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM)        ! START TIME
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH'
 !
       ENDIF
 !
@@ -663,6 +717,7 @@
 !
 !  LOCATES THE BOUNDARIES
 !
+      NFRLIQ0=NFRLIQ
       IF(NCSIZE.GT.1) THEN
         NFRLIQ=0
         DO I=1,NPTFR
@@ -673,6 +728,20 @@
         IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE FRONTIERES LIQUIDES :',
      &               NFRLIQ
         IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
+        IF(NFRLIQ.GT.MAXFRO) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'AUGMENTER LE NOMBRE MAXIMUM DE FRONTIERES'
+            WRITE(LU,*) 'QUI EST ACTUELLEMENT DE ',MAXFRO
+            WRITE(LU,*) 'A LA VALEUR ',NFRLIQ
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'INCREASE THE MAXIMUM NUMBER OF BOUNDARIES'
+            WRITE(LU,*) 'CURRENTLY AT ',MAXFRO
+            WRITE(LU,*) 'TO THE VALUE ',NFRLIQ
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ELSE
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FRONT2'
         CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
@@ -680,6 +749,21 @@
      &              MESH%X%R,MESH%Y%R,MESH%NBOR%I,MESH%KP1BOR%I,
      &              IT1%I,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FRONT2'
+      ENDIF
+      IF(NFRLIQ0.NE.0.AND.NFRLIQ0.NE.NFRLIQ)THEN
+        IF(LNG.EQ.1)THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'OPTION POUR LES CONDITIONS AUX LIMITES DE MAREE:'
+          WRITE(LU,*) 'DONNER AUTANT DE VALEURS QUE DE '
+          WRITE(LU,*) 'FRONTIERES LIQUIDES, I.E.:',NFRLIQ
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'OPTION FOR TIDAL BOUNDARY CONDITIONS: '
+          WRITE(LU,*) 'GIVE THE SAME NUMBER OF VALUES AS THE NUMBER  '
+          WRITE(LU,*) 'OF LIQUID BOUNDARIES, I.E.',NFRLIQ 
+        ENDIF
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !=======================================================================
@@ -769,19 +853,6 @@
 !
 !=======================================================================
 !
-! K-EPSILON AND OTHER CONSTANTS (KARMAN IS USED EVEN WITHOUT K-E)
-!
-      CALL COSAKE(KARMAN,CMU,C1,C2,SIGMAK,SIGMAE,
-     &            ESTAR,SCHMIT,KMIN,KMAX,EMIN,EMAX)
-!
-      IF(ITURB.EQ.3) THEN
-!       WILL HAVE TO INITIALISE K AND EPSILON
-        AKEP = .TRUE.
-      ELSE
-!       SHOULD NOT INITIALISE K AND EPSILON
-        AKEP = .FALSE.
-      ENDIF
-!
 ! INITIALISES PHYSICAL PARAMETERS
 !
 !     CONDIN IS CALLED EVEN IN THE EVENT OF A CONTINUATION, SO THAT THE DEFINITION
@@ -858,6 +929,7 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
 !
+        DTINI=DT
         CALL OS( 'X=YZ    ' , QU , U , H , C )
         CALL OS( 'X=YZ    ' , QV , V , H , C )
 !       PREPARES SIMULATION TIME WHEN DURATION =0
@@ -882,7 +954,8 @@
           ENDIF
         ENDIF
 !
-        TMAX=DUREE+AT0
+        TMAX =DUREE+AT0
+        DTINI=DT
 !
       ENDIF
 !
@@ -924,9 +997,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING METEO'
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
-     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
-     &             T2DFO1,T2D_FILES,LISTIN,WATQUA,PLUIE,0,
-     &             OPTWIND,WIND_SPD,PATMOS_VALUE)
+     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,T2ATMA,T2ATMB,
+     &             T2D_FILES,LISTIN,PATMOS_VALUE,
+     &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM METEO'
       ENDIF
 !
@@ -973,7 +1046,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING LECBUS'
         CALL LECBUS(RELAXB,NBUSE,ENTBUS%I,SORBUS%I,LRGBUS%R,
      &              HAUBUS%R,CLPBUS%I,ALTBUS%R,CSBUS%R,CEBUS%R,
-     &              ANGBUS%R,LBUS%R,T2D_FILES(T2DBUS)%LU,MESH)
+     &              ANGBUS%R,LBUS%R,T2D_FILES(T2DBUS)%LU,MESH,
+     &              CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
+     &              LONGBUS%R,CIRC%I)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECBUS'
       ENDIF
 !
@@ -986,7 +1061,7 @@
 !     IF AKEP = .FALSE. K AND EPSILON COME FROM SUITE OR CONDIN
       IF(AKEP) THEN
 !
-        CALL FRICTION_CHOICE(1, KARMAN)
+        CALL FRICTION_CHOICE(1)
         IF(FRICTB) THEN
           KFROT_TP = 0
           IF(KFROT.EQ.NZONES) KFROT_TP = 1 ! NEED A NON ZERO VALUE
@@ -1079,7 +1154,7 @@
 !     FRICTION COEFFICIENT:
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FRICTION_CHOICE'
-      CALL FRICTION_CHOICE(1,KARMAN)
+      CALL FRICTION_CHOICE(1)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FRICTION_CHOICE'
 !
 !  DIFFUSION OF SPEED (CALLED HERE TO INITIALISE VISC IN CASE
@@ -1099,6 +1174,11 @@
       ELSEIF(ITURB.EQ.4) THEN
 !
         CALL SMAGOR(VISC,CF,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
+!
+      ELSEIF(ITURB.EQ.5) THEN
+!
+        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
+     &                 UNSV2D,IELMU,NPTFR)
 !
       ELSE
         IF(LISTIN) THEN
@@ -1145,6 +1225,14 @@
         CALL OS('X=Y     ',X=V_Z_0   ,Y=V_Z)
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_INITIALISATION_END
+#endif
+!< JR @ RWTH
+!
 !=======================================================================
 ! END OF INITIAL CONDITIONS
 !=======================================================================
@@ -1175,13 +1263,14 @@
      &                          MESH%IFABOR%I,COMFLU,CUMFLO)
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PRERES_TELEMAC2D'
-        CALL PRERES_TELEMAC2D
+        CALL PRERES_TELEMAC2D(IMP,LEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PRERES_TELEMAC2D'
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DESIMP'
         CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &                  NPOIN,T2D_FILES(T2DRES)%LU,'STD',AT,LT,
      &                  LISPRD,LEOPRD,
-     &                  SORLEO,SORIMP,MAXVAR,TEXTE,0,     0)
+     &                  SORLEO,SORIMP,MAXVAR,TEXTE,0,     0,
+     &                  IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
 !                                                  PTINIG,PTINIL
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DESIMP'
 !
@@ -1193,7 +1282,7 @@
 !
       IF(INCLUS(COUPLING,'DELWAQ')) THEN
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING TEL4DEL'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING TEL4DELWAQ'
 !
 !     T3 : MODIFIED DEPTH TO TAKE INTO ACCOUNT MASS-LUMPING
 !          IN THE CONTINUITY EQUATION
@@ -1210,22 +1299,20 @@
 !     FIRST CALL FOR INITIALISATION, HENCE MESH%W%R IS NOT INITIALISED
 !     WITH A CALL TO VECTOR, AS IN THE SECOND CALL
 !
-      CALL TEL4DEL(MESH%NPOIN,
-     &        MESH%NPOIN,MESH%NELEM,MESH%NSEG,MESH%IKLE%I,MESH%ELTSEG%I,
-     &        MESH%GLOSEG%I,MESH%ORISEG%I,MESH%GLOSEG%DIM1,
-     &        MESH%X%R,MESH%Y%R,MESH%NPTFR,LIHBOR%I,
-     &        MESH%NBOR%I,1,AT,DT,LT,NIT,T3%R,H%R,T3%R,U%R,V%R,
-     &        T%ADR(MAX(IND_S,1))%P%R,
-     &        T%ADR(MAX(IND_T,1))%P%R,VISC%R,TITCAS,
-     &        T2D_FILES(T2DGEO)%NAME,T2D_FILES(T2DCLI)%NAME,WAQPRD,
-     & T2DDL1,T2D_FILES(T2DDL1)%NAME,T2DDL2,T2D_FILES(T2DDL2)%NAME,
-     & T2DDL3,T2D_FILES(T2DDL3)%NAME,T2DDL5,T2D_FILES(T2DDL5)%NAME,
-     & T2DDL6,T2D_FILES(T2DDL6)%NAME,T2DDL7,T2D_FILES(T2DDL7)%NAME,
-     & T2DL11,T2D_FILES(T2DL11)%NAME,T2DDL4,T2D_FILES(T2DDL4)%NAME,
-     & T2DDL8,T2D_FILES(T2DDL8)%NAME,T2DDL9,T2D_FILES(T2DDL9)%NAME,
-     & T2DL10,T2D_FILES(T2DL10)%NAME,INFOGR,NELEM,SALI_DEL,TEMP_DEL,
-     & VELO_DEL,DIFF_DEL,MARDAT,MARTIM,FLODEL%R,V2DPAR%R,MESH%KNOLG%I)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TEL4DEL'
+      CALL TEL4DELWAQ(MESH%NPOIN,MESH%NPOIN,MESH%NELEM,MESH%NSEG,
+     &             MESH%IKLE%I,MESH%ELTSEG%I,
+     &             MESH%GLOSEG%I,MESH%ORISEG%I,MESH%GLOSEG%DIM1,
+     &             MESH%X%R,MESH%Y%R,MESH%NPTFR,LIHBOR%I,
+     &             MESH%NBOR%I,1,AT,DT,LT,NIT,T3%R,H%R,T3%R,U%R,V%R,
+     &             T%ADR(MAX(IND_S,1))%P%R,
+     &             T%ADR(MAX(IND_T,1))%P%R,VISC%R,TITCAS,
+     &             T2D_FILES(T2DGEO)%NAME,T2D_FILES(T2DCLI)%NAME,WAQPRD,
+     &             T2DDL1,T2DDL2,T2DDL3,T2DDL5,T2DDL6,T2DDL7,
+     &             T2DL11,T2DDL4,T2DDL8,T2DDL9,T2DL10,
+     &             INFOGR,NELEM,SALI_DEL,TEMP_DEL,
+     &             VELO_DEL,DIFF_DEL,MARDAT,MARTIM,FLODEL%R,
+     &             V2DPAR%R,MESH%KNOLG%I,T2D_FILES)
+      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TEL4DELWAQ'
 !
       ENDIF
 !
@@ -1254,11 +1341,6 @@
 !
 !=======================================================================
 !
-!     TETAHC: SEMI-IMPLICITATION OF H IN THE CONTINUITY EQUATION
-!             IS ALSO USED FOR FLUXES IN THE MASS BALANCE
-      TETAHC = TETAC
-      IF(ICONVF(2).EQ.5) TETAHC = 0.D0
-!
 !     FIRST COMPUTATION OF POROSITY
 !
       IF(OPTBAN.EQ.3) THEN
@@ -1274,6 +1356,11 @@
         FLUSOR = 0.D0
         FLUENT = 0.D0
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILAN'
+!       INITIALISATION OF FLBOR, PRIOR TO CALLING BILAN, FLBOR
+!       IS NORMALLY DONE ON PROPAG.F
+        CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
+     &              1.D0,HPROP,S,S,U,V,S,
+     &              MESH,.TRUE.,MASK%ADR(8)%P)
         CALL BILAN(MESH,H,T1,MASK,AT,DT,LT,TOTAL_ITER,ENTET,
      &             MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
      &             MESH%NPTFR,FLBOR,
@@ -1384,7 +1471,7 @@
           ENDIF
           CALL CONFIG_CODE(2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE SISYPHE'
-          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,ZF,CF,CF,CHESTR,
+          CALL SISYPHE(0,LT,LEOPRD,LISPRD,NIT,U,V,H,H,H,ZF,CF,CF,CHESTR,
      &                 CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,CODE1,PERCOU,
      &                 U,V,AT,VISC,DT,CHARR,SUSP,
 !                                     CHARR,SUSP : RETURNED BY SISYPHE
@@ -1431,6 +1518,16 @@
       ENDIF
 !
 700   CONTINUE
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_TIMESTEP_BEGIN
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
 !
       IF(PASS.EQ.1) THEN
         IF(CODE(1:7).EQ.'ESTEL3D') THEN
@@ -1617,7 +1714,7 @@
 !
       IF(PROPA) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING HPROPA'
-        CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAHC,NSOUSI)
+        CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAC,NSOUSI)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM HPROPA'
       ENDIF
 !
@@ -1711,7 +1808,7 @@
         CALL CHGDIS(CHESTR,DISCLIN,IELMU,MESH)
       ENDIF
 !
-      CALL FRICTION_CHOICE(1,KARMAN)
+      CALL FRICTION_CHOICE(1)
 !
 !=======================================================================
 !                 COMPUTES VISCOSITY COEFFICIENTS
@@ -1734,6 +1831,11 @@
       ELSEIF(ITURB.EQ.4) THEN
 !
         CALL SMAGOR(VISC,CF,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
+!
+      ELSEIF(ITURB.EQ.5) THEN
+!
+        CALL MIXLENGTH(VISC,CF,U,V,H,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU,
+     &                 UNSV2D,IELMU,NPTFR)
 !
       ELSE
 !
@@ -1873,6 +1975,14 @@
       DO ISOUSI = 1 , NSOUSI
       IF(DEBUG.GT.0) WRITE(LU,*) 'BOUCLE 701 ISOUSI=',ISOUSI
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_SUBITERATION_BEGIN
+#endif
+!< JR @ RWTH
+!
 !=======================================================================
 !
 ! : 4                     ADVECTION
@@ -1949,12 +2059,12 @@
 !
 !  WEATHER CONDITIONS.
 !
-      IF(VENT.OR.ATMOS) THEN
+      IF(VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
      &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
-     &             T2DFO1,T2D_FILES,LISTIN,WATQUA,PLUIE,0,
-     &             OPTWIND,WIND_SPD,PATMOS_VALUE)
+     &             T2ATMA,T2ATMB,T2D_FILES,LISTIN,PATMOS_VALUE,
+     &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
       ENDIF
 !
 !  COMPUTES THE DENSITY WHEN IT IS VARIABLE
@@ -1982,7 +2092,9 @@
         CALL BUSE(RELAXB,NBUSE,ENTBUS%I,SORBUS%I,GRAV,
      &            H%R,ZF%R,DBUS%R,LRGBUS%R,HAUBUS%R,CLPBUS%I,
      &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
-     &            NTRAC,T,TBUS,UBUS%R,VBUS%R,U%R,V%R,ENTET)
+     &            NTRAC,T,TBUS,UBUS%R,VBUS%R,U%R,V%R,ENTET,
+     &            CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
+     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
       ENDIF
 !
@@ -2018,7 +2130,7 @@
      & CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
      & TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T7,T8,
      & LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,AT,DT,
-     & TETAC,TETAHC,TETAU,TETAD,
+     & TETAC,TETAC,TETAU,TETAD,
      & AGGLOC,AGGLOU,KDIR,INFOGS,KFROT,ICONVF,
      & PRIVE,ISOUSI,BILMAS,MASSES,MASS_RAIN,YASMH,OPTBAN,CORCON,
      & OPTSUP,MSK,MASKEL,MASKPT,RO,ROVAR,
@@ -2040,7 +2152,7 @@
      &  MBOR,CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
      &  TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
      &  LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,AT,DT,
-     &  TETAC,TETAHC,TETAU,TETAD,
+     &  TETAC,TETAC,TETAU,TETAD,
      &  AGGLOC,AGGLOU,KDIR,INFOGS,KFROT,ICONVF,
      &  PRIVE,ISOUSI,BILMAS,MASSES,YASMH,OPTBAN,CORCON,
      &  OPTSUP,MSK,MASKEL,MASKPT,RO,ROVAR,
@@ -2080,11 +2192,12 @@
      &       FLBOR,DTN,FLUSORTN,FLUENTN,
      &       LTT,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
      &       TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I,V2DPAR,
-     &       UDEL,VDEL)
+     &       UDEL,VDEL,HROPT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
         AT = AT + DT
-        IF (LT.GE.NIT.OR.AT.GE.TMAX) THEN !LAST TIME STEP
+        IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
+     &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
            ! Set lt in order for the last timestep to be written
            IF(MOD(LT,LEOPRD).EQ.0) THEN
              LT = (LT/LEOPRD)*LEOPRD
@@ -2146,7 +2259,7 @@
 !       COMPUTES THE NEW PROPAGATION FIELD IF PROPAGATION
         IF(PROPA) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING HPROPA'
-          CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAHC,NSOUSI)
+          CALL HPROPA(HPROP ,HN,H,PROLIN,HAULIN,TETAC,NSOUSI)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM HPROPA'
         ENDIF
       ENDIF
@@ -2157,6 +2270,14 @@
         CALL CHPCON(UCONV,VCONV,U,V,UN,VN,TETAU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCON'
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_SUBITERATION_END
+#endif
+!< JR @ RWTH
 !
 !=======================================================================
 ! END OF THE LOOP OF THE SUB-ITERATIONS
@@ -2188,7 +2309,7 @@
 !  SOURCE TERMS FOR DIFFUSION - SOURCE TERMS OF THE TRACER
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DIFSOU'
-      CALL DIFSOU(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJTR,
+      CALL DIFSOU(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJET,
      &            ISCE,DSCE2,TSCE2,MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,
      &            MESH%IFAC%I,NSIPH,ENTSIP%I,SORSIP%I,DSIP%R,TSIP,
      &            NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,TBUS,NWEIRS,TYPSEUIL,
@@ -2201,7 +2322,7 @@
 !
       IF(SPILL_MODEL) THEN
 !
-        CALL OIL_SPILL_2D(YASMI)
+        CALL OIL_SPILL_2D
 !
       ENDIF
 !
@@ -2227,7 +2348,7 @@
       IF(SOLSYS.EQ.1) THEN
       CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
      &            TSCEXP%ADR(ITRAC)%P,
-     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HTILD,TETAHC,
+     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,TETAC,
      &            UCONV,VCONV,DM1,ZCONV,SOLSYS,
      &            VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,YASMH,
      &            TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
@@ -2246,7 +2367,7 @@
       ELSE
       CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,
      &            TSCEXP%ADR(ITRAC)%P,
-     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HTILD,TETAHC,
+     &            DIFT,ICONVFT(ITRAC),CONVV(3),H,HN,HPROP,TETAC,
      &            UDEL,VDEL,DM1,ZCONV,SOLSYS,
      &            VISCT%ADR(ITRAC)%P,VISC_S,TEXP%ADR(ITRAC)%P,SMH,YASMH,
      &            TIMP%ADR(ITRAC)%P,YASMI(ITRAC),AM1,AM2,ZF,
@@ -2300,12 +2421,10 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING KEPSIL'
         CALL KEPSIL(AK,EP,AKTILD,EPTILD,AKN,EPN,VISC,CF,U,V,H,
      &              UCONV,VCONV,KBOR,EBOR,LIMKEP%I,IELMK,IELME,
-     &              CV1,CV2,TM1,BM1,BM2,CM2,TE1,TE2,NPTFR,DT,
-     &              MESH,T1,T2,T3,TB,
-     &              CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,
-     &              KMIN,KMAX,EMIN,EMAX,INFOKE.AND.ENTET,
-     &              KDIR,MSK,MASKEL,MASKPT,S,SLVK,SLVEP,
-     &              ICONVF(4),OPTADV_KE)
+     &              CV1,CV2,TM1,BM1,BM2,CM2,TE1,TE2,NPTFR,DT,MESH,
+     &              T1,T2,T3,TB,CMU,C1,C2,SIGMAK,SIGMAE,ESTAR,SCHMIT,
+     &              KMIN,KMAX,EMIN,EMAX,INFOKE.AND.ENTET,MSK,MASKEL,
+     &              MASKPT,S,SLVK,SLVEP,ICONVF(4),YASMH,YAFLULIM)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM KEPSIL'
 !
       ENDIF
@@ -2476,7 +2595,7 @@
         IF(SUSP1.OR.(CHARR.AND.(PERCOU*(LT/PERCOU).EQ.LT))) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, CHARRIAGE'
-          CALL SISYPHE(1,LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,HN,ZF,
+          CALL SISYPHE(1,LT,LEOPRD_CHARR,LISPRD,NIT,U,V,H,HN,HPROP,ZF,
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,PERCOU,U,V,AT,VISC,DT*PERCOU,CHARR,SUSP1,
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
@@ -2488,7 +2607,7 @@
         IF(SUSP.AND.PERCOU.NE.1) THEN
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SISYPHE, SUSPENSION'
-          CALL SISYPHE(1,LT,LEOPRD,LISPRD,NIT,U,V,H,HN,ZF,
+          CALL SISYPHE(1,LT,LEOPRD,LISPRD,NIT,U,V,H,HN,HPROP,ZF,
      &                 CF,CF,CHESTR,CONSTFLOW_SIS,NSIS_CFD,SISYPHE_CFD,
      &                 CODE1,1,U,V,AT,VISC,DT,CHARR_TEL,SUSP,
      &                 FLBOR,SOLSYS,DM1,USIS,VSIS,ZCONV,
@@ -2529,11 +2648,12 @@
           ! set to 1 by preres_telemac2d on the last time step
           OLD_LEOPRD = LEOPRD
 !
-          CALL PRERES_TELEMAC2D
+          CALL PRERES_TELEMAC2D(IMP,LEO)
           CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &            NPOIN,T2D_FILES(T2DRES)%LU,'STD',AT,LT,
      &            LISPRD,OLD_LEOPRD,
-     &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL)
+     &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
+     &            IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
         ENDIF
 !
 !
@@ -2553,24 +2673,23 @@
 !
 !         NOTE: FLODEL IS DONE IN CORRECTION_DEPTH_2D
 !
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING TEL4DEL'
-          CALL TEL4DEL(MESH%NPOIN,
-     &    MESH%NPOIN,MESH%NELEM,MESH%NSEG,MESH%IKLE%I,MESH%ELTSEG%I,
-     &    MESH%GLOSEG%I,MESH%ORISEG%I,MESH%GLOSEG%DIM1,
-     &    MESH%X%R,MESH%Y%R,MESH%NPTFR,LIHBOR%I,MESH%NBOR%I,1,
-     &    AT,DT,LT,NIT,T3%R,HPROP%R,T3%R,UDEL%R,VDEL%R,
-     &    T%ADR(MAX(IND_S,1))%P%R,T%ADR(MAX(IND_T,1))%P%R,
-     &    VISC%R,TITCAS,T2D_FILES(T2DGEO)%NAME,
-     &    T2D_FILES(T2DCLI)%NAME,WAQPRD,
-     &    T2DDL1,T2D_FILES(T2DDL1)%NAME,T2DDL2,T2D_FILES(T2DDL2)%NAME,
-     &    T2DDL3,T2D_FILES(T2DDL3)%NAME,T2DDL5,T2D_FILES(T2DDL5)%NAME,
-     &    T2DDL6,T2D_FILES(T2DDL6)%NAME,T2DDL7,T2D_FILES(T2DDL7)%NAME,
-     &    T2DL11,T2D_FILES(T2DL11)%NAME,T2DDL4,T2D_FILES(T2DDL4)%NAME,
-     &    T2DDL8,T2D_FILES(T2DDL8)%NAME,T2DDL9,T2D_FILES(T2DDL9)%NAME,
-     &    T2DL10,T2D_FILES(T2DL10)%NAME,ENTET,NELEM,SALI_DEL,
-     &    TEMP_DEL,VELO_DEL,DIFF_DEL,MARDAT,MARTIM,FLODEL%R,
-     &    V2DPAR%R,MESH%KNOLG%I)
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TEL4DEL'
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING TEL4DELWAQ'
+          CALL TEL4DELWAQ(MESH%NPOIN,MESH%NPOIN,MESH%NELEM,MESH%NSEG,
+     &                 MESH%IKLE%I,MESH%ELTSEG%I,MESH%GLOSEG%I,
+     &                 MESH%ORISEG%I,MESH%GLOSEG%DIM1,
+     &                 MESH%X%R,MESH%Y%R,MESH%NPTFR,LIHBOR%I,
+     &                 MESH%NBOR%I,1,AT,DT,LT,NIT,T3%R,HPROP%R,T3%R,
+     &                 UDEL%R,VDEL%R,T%ADR(MAX(IND_S,1))%P%R,
+     &                 T%ADR(MAX(IND_T,1))%P%R,
+     &                 VISC%R,TITCAS,T2D_FILES(T2DGEO)%NAME,
+     &                 T2D_FILES(T2DCLI)%NAME,WAQPRD,
+     &                 T2DDL1,T2DDL2,T2DDL3,T2DDL5,T2DDL6,T2DDL7,
+     &                 T2DL11,T2DDL4,T2DDL8,T2DDL9,T2DL10,
+     &                 ENTET,NELEM,SALI_DEL,
+     &                 TEMP_DEL,VELO_DEL,DIFF_DEL,
+     &                 MARDAT,MARTIM,FLODEL%R,
+     &                 V2DPAR%R,MESH%KNOLG%I,T2D_FILES)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TEL4DELWAQ'
 !
         ENDIF
 !
@@ -2675,6 +2794,15 @@
 !
       YAFLULIM=.FALSE.
 !
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_TIMESTEP_END
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
 !
 ! 700: TIME LOOP
 !
@@ -2687,11 +2815,19 @@
 !=======================================================================
 !
       IF(PASS.NE.1) THEN
-      IF(LNG.EQ.1.AND.LISTIN) WRITE(LU,18)
-      IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
-18    FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
-19    FORMAT(/,1X,'END OF TIME LOOP',////)
+        IF(LNG.EQ.1.AND.LISTIN) WRITE(LU,18)
+        IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
+18      FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
+19      FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_END
+#endif
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

@@ -4,6 +4,7 @@
 !
 !history Y AUDOUIN (EDF R&D, LNHE)
 !+       21/08/2013
+!+       V6P3
 !+       Creation of the file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -29,6 +30,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,6 +102,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -163,6 +166,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -225,6 +229,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -270,6 +275,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -325,6 +331,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -369,6 +376,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -411,6 +419,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -438,7 +447,7 @@
           IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
             INST%DEBUG = VALUE
           ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-            DEBUG = 1
+            INST%DEBUG = 1
           ELSE
             IERR = UNKNOWN_VAR_ERROR
             ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -452,6 +461,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -486,23 +496,23 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VBOR') THEN
           DIM1 = INST%VBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
-          VALUE = INST%MESH%XNEBOR%DIM1
+          DIM1 = INST%MESH%XNEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
-          VALUE = INST%MESH%YNEBOR%DIM1
+          DIM1 = INST%MESH%YNEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
-          VALUE = INST%H%DIM1
+          DIM1 = INST%H%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTH') THEN
-          VALUE = INST%DH%DIM1
+          DIM1 = INST%DH%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
-          VALUE = INST%ZF%DIM1
+          DIM1 = INST%ZF%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYU') THEN
-          VALUE = INST%U%DIM1
+          DIM1 = INST%U%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYV') THEN
-          VALUE = INST%V%DIM1
+          DIM1 = INST%V%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
-          VALUE = INST%MESH%X%DIM1
+          DIM1 = INST%MESH%X%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
-          VALUE = INST%MESH%Y%DIM1
+          DIM1 = INST%MESH%Y%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           DIM1 = INST%TE5%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
@@ -514,9 +524,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           DIM1 = SIZE(INST%TE5%R)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
-          VALUE = SIZE(INST%COTE)
+          DIM1 = SIZE(INST%COTE)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
-          VALUE = SIZE(INST%FLUX_BOUNDARIES)
+          DIM1 = SIZE(INST%FLUX_BOUNDARIES)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           DIM1 = SIZE(INST%CHESTR%R)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
@@ -534,6 +544,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -659,6 +670,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

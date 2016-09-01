@@ -15,6 +15,12 @@
 !+        V7P0
 !+   Integer I8 buffers added in the mesh structure.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        22/03/2016
+!+        V7P2
+!+   Adding component STOXEBE for the storage option of off-diagonal
+!+   terms of EBE matrices.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -72,6 +78,10 @@
 !         TYPE: 2: VECTOR,  3: MATRIX,  4: BLOCK
           INTEGER TYPE
 !
+!         Contains the name of its father (i.e the bloc that created it)
+!         If father is XXXXXX the bief_obj was created on its own
+          CHARACTER(LEN=6) FATHER
+!
 !         NAME: FORTRAN NAME OF OBJECT IN 6 CHARACTERS
           CHARACTER(LEN=6) NAME
 !
@@ -112,7 +122,7 @@
 !         '0' : NIL   '1' : EQUAL TO 1  'Q' : NO SPECIFIC PROPERTY
           CHARACTER*1 TYPR
 !
-!         TYPR: TYPE OF VECTOR OF REALS
+!         TYPI: TYPE OF VECTOR OF INTEGERS
 !         '0' : NIL   '1' : EQUAL TO 1  'Q' : NO SPECIFIC PROPERTY
           CHARACTER*1 TYPI
 !
@@ -131,6 +141,10 @@
 !         STO: TYPE OF STORAGE  1: CLASSICAL EBE   3: EDGE-BASED STORAGE
           INTEGER STO
 !
+!         STOX: ORDER OF STORAGE OF OFF-DIAGONAL TERMS
+!         FOR EBE: 1=(NELMAX,NDP)  2=(NDP,NELMAX)
+          INTEGER STOX
+!
 !         ELMLIN: TYPE OF ELEMENT OF ROW
           INTEGER ELMLIN
 !
@@ -139,11 +153,11 @@
 !
 !         TYPDIA: TYPE OF DIAGONAL
 !         '0' : NIL   'I' : IDENTITY  'Q' : NO SPECIFIC PROPERTY
-          CHARACTER*1 TYPDIA
+          CHARACTER(LEN=1) TYPDIA
 !
 !         TYPEXT: TYPE OF EXTRA-DIAGONAL TERMS
 !         '0' : NIL   'S' : SYMMETRY  'Q' : NO SPECIFIC PROPERTY
-          CHARACTER*1 TYPEXT
+          CHARACTER(LEN=1) TYPEXT
 !
 !         POINTER TO A BIEF_OBJ FOR DIAGONAL
           TYPE(BIEF_OBJ), POINTER :: D
@@ -215,8 +229,8 @@
 !         NSEGBOR: NUMBER OF BORDER SEGMENTS IN THE MESH
           INTEGER, POINTER :: NSEGBOR
 !
-!         DIM: DIMENSION OF DOMAIN (2 OR 3)
-          INTEGER, POINTER :: DIM
+!         DIM1: DIMENSION OF DOMAIN (2 OR 3)
+          INTEGER, POINTER :: DIM1
 !
 !         TYPELM: TYPE OF ELEMENT (10 FOR TRIANGLES, 40 FOR PRISMS)
           INTEGER, POINTER :: TYPELM

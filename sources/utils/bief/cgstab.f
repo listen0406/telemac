@@ -69,9 +69,8 @@
 !
       USE BIEF, EX_CGSTAB => CGSTAB
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -176,7 +175,7 @@
 !  ITERATIONS:
 !-----------------------------------------------------------------------
 !
-2     CONTINUE 
+2     CONTINUE
       M  = M  + 1
 !
       BETA1 = P_DOTS(R,P,MESH)

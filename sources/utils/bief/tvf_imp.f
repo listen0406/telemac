@@ -10,7 +10,7 @@
      & PREDICTOR,CORRECTOR,ICOR,NCOR,MASSOU)
 !
 !***********************************************************************
-! BIEF   V7P1
+! BIEF   V7P2
 !***********************************************************************
 !
 !brief    Semi-implicit distributive scheme.
@@ -21,11 +21,20 @@
 !+   First version.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        13/08/2015
+!+        01/09/2015
 !+        V7P1
 !+   Optimisation. Matrix simplified into a diagonal except for the last
 !+   correction. Does not spoil mass conservation and results virtually
 !+   unchanged.
+!+   Jacobi solver programmed here, when GMRES or direct solver
+!+   is not asked.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/06/2016
+!+        V7P2
+!+   Computing the global extrema for clipping the results that may be
+!+   out of range due to truncation errors. True errors may be hidden
+!+   but will be seen with the mass balance.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME-STEP
@@ -73,10 +82,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_TVF_IMP => TVF_IMP
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -106,6 +115,50 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,N,I1,I2
+      DOUBLE PRECISION NORMR,NORMB,FMIN,FMAX
+      TYPE(BIEF_OBJ), POINTER :: BB1,SURDIAG,R
+!
+      INTRINSIC SQRT
+!
+!-----------------------------------------------------------------------
+!
+      BB1    =>BB%ADR(1)%P
+      R      =>BB%ADR(2)%P
+      SURDIAG=>BB%ADR(3)%P
+      CALL CPSTVC(SF,BB1)
+      CALL CPSTVC(SF,R)
+      CALL CPSTVC(SF,SURDIAG)
+!
+!-----------------------------------------------------------------------
+!
+!     COMPUTING GLOBAL EXTREMA, FOR CLIPPING TRUNCATION ERRORS
+!
+      FMIN=FC(1)
+      FMAX=FC(1)
+      DO I=1,NPOIN
+        FMIN=MIN(FMIN,FC(I))
+        FMAX=MAX(FMAX,FC(I))
+      ENDDO
+      DO I=1,NPTFR
+        IF(LIMTRA(I).EQ.KDIR) THEN
+          FMIN=MIN(FMIN,FBOR(I))
+          FMAX=MAX(FMAX,FBOR(I))        
+        ENDIF
+      ENDDO
+      IF(YASMH) THEN
+        DO I=1,NPOIN
+          FMIN=MIN(FMIN,FSCEXP(I))
+          FMAX=MAX(FMAX,FSCEXP(I))
+        ENDDO
+      ENDIF
+      IF(RAIN) THEN
+        FMIN=MIN(FMIN,TRAIN)
+        FMAX=MAX(FMAX,TRAIN)
+      ENDIF
+      IF(NCSIZE.GT.1) THEN
+        FMIN=P_DMIN(FMIN)
+        FMAX=P_DMAX(FMAX)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -131,7 +184,7 @@
 !
 !     BUILDING THE MATRIX AND THE RIGHT-HAND SIDE
 !     THE MATRIX IS NOT DONE WITH A CALL MATRIX
-!     SO ITS FEATURES HAVE TO BE HARDCODED HERE 
+!     SO ITS FEATURES HAVE TO BE HARDCODED HERE
 !
       AM2%X%DIM1=2*NSEG
       AM2%X%DIM2=1
@@ -141,29 +194,29 @@
       AM2%ELMCOL=11
       CALL CPSTVC(SF,AM2%D)
 !
-!     RIGHT HAND SIDE 
+!     DIAGONAL OF MATRIX
+!
+      DO I=1,NPOIN
+        AM2%D%R(I)=HNP1MT(I)*VOLU2D(I)
+      ENDDO
+!
+!     RIGHT HAND SIDE
 !
 !     TERM FROM THE DERIVATIVE IN TIME
       IF(PREDICTOR) THEN
         DO I=1,NPOIN
-          SM%R(I)=VOLU2D(I)*HNP1MT(I)*FC(I)
+          SM%R(I)=AM2%D%R(I)*FC(I)
         ENDDO
       ELSEIF(CORRECTOR) THEN
 !       THE PREDICTOR IS TAKEN, AT THIS LEVEL IT IS STILL F
         DO I=1,NPOIN
-          SM%R(I)=VOLU2D(I)*HNP1MT(I)*F(I)
+          SM%R(I)=AM2%D%R(I)*F(I)
         ENDDO
       ELSE
         WRITE(LU,*) 'TVF_IMP, CHECK ARGUMENTS PREDICTOR, CORRECTOR'
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-!     DIAGONAL OF MATRIX 
-!
-      DO I=1,NPOIN
-        AM2%D%R(I)=HNP1MT(I)*VOLU2D(I)
-      ENDDO
 !
 !     IMPLICIT BOUNDARY TERM
 !
@@ -179,21 +232,20 @@
       IF(ICOR.LT.NCOR) THEN
 !       SYSTEM SIMPLIFIED, MASS SPOILED, BUT IT WILL BE CORRECTED AFTER
 !       BY THE LAST CORRECTION
+!       HERE EXTRA-DIAGONAL TERMS NOT BUILT
         DO I=1,NSEG
-          I1=GLOSEG(I,1)  
+          I1=GLOSEG(I,1)
           I2=GLOSEG(I,2)
           IF(FXMATPAR(I).LT.0.D0) THEN
             AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
-            SM%R(I1)=SM%R(I1)-DT*TETAF(I2)*FXMAT(I)*F(I2)
           ELSE
             AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
-            SM%R(I2)=SM%R(I2)+DT*TETAF(I1)*FXMAT(I)*F(I1)
-          ENDIF        
+          ENDIF
         ENDDO
       ELSE
 !       NO SIMPLIFICATION, REAL MATRIX
         DO I=1,NSEG
-          I1=GLOSEG(I,1)  
+          I1=GLOSEG(I,1)
           I2=GLOSEG(I,2)
           IF(FXMATPAR(I).LT.0.D0) THEN
             AM2%D%R(I1) = AM2%D%R(I1) - DT*TETAF(I1)*FXMAT(I)
@@ -203,7 +255,7 @@
             AM2%D%R(I2) = AM2%D%R(I2) + DT*TETAF(I2)*FXMAT(I)
             AM2%X%R(I)=0.D0
             AM2%X%R(I+NSEG)=-DT*TETAF(I1)*FXMAT(I)
-          ENDIF        
+          ENDIF
         ENDDO
 !
       ENDIF
@@ -212,16 +264,21 @@
 !
       IF(YASMH) THEN
         IF(OPTSOU.EQ.1) THEN
+!         SEE DIFSOU, FSCEXP CONTAINS THE VALUE OF THE TRACER AT THE SOURCE
           DO I=1,NPOIN
             AM2%D%R(I)=AM2%D%R(I)
      &                +DT*TETAF(I)*VOLU2D(I)*MAX(SMH(I),0.D0)
+            SM%R(I)=SM%R(I)+(FSCEXP(I)-(1.D0-TETAF(I))*FC(I))
+     &                     *VOLU2D(I)*DT*MAX(SMH(I),0.D0)
           ENDDO
         ELSEIF(OPTSOU.EQ.2) THEN
           DO I=1,NPOIN
             AM2%D%R(I)=AM2%D%R(I)+DT*TETAF(I)*MAX(SMH(I),0.D0)
+            SM%R(I)=SM%R(I)+(FSCEXP(I)-(1.D0-TETAF(I))*FC(I))
+     &                     *DT*MAX(SMH(I),0.D0)
           ENDDO
         ENDIF
-      ENDIF 
+      ENDIF
 !
 !     TERMES BII * CIN ET BIJ * CJN
 !
@@ -229,7 +286,7 @@
 !     WITH DERIVATIVE IN TIME.
       DO I=1,NPOIN
         SM%R(I)=SM%R(I)-DT*PSIEXP(I)
-      ENDDO 
+      ENDDO
 !
 !     ADD FLUX ON BOUNDARY AND OTHER TERMS
 !
@@ -239,23 +296,6 @@
           SM%R(N)=SM%R(N)+DT*FXBOR(I)*((1.D0-TETAF(N))*FC(N)-FBOR(I))
         ENDIF
       ENDDO
-!
-!     SOURCE TERMS
-!
-      IF(YASMH) THEN
-!       SEE DIFSOU, FSCEXP CONTAINS THE VALUE OF THE TRACER AT THE SOURCE
-        IF(OPTSOU.EQ.1) THEN
-          DO I=1,MESH%NPOIN
-            SM%R(I)=SM%R(I)+(FSCEXP(I)-(1.D0-TETAF(I))*FC(I))
-     &                     *VOLU2D(I)*DT*MAX(SMH(I),0.D0)
-          ENDDO
-        ELSEIF(OPTSOU.EQ.2) THEN
-          DO I=1,MESH%NPOIN
-            SM%R(I)=SM%R(I)+(FSCEXP(I)-(1.D0-TETAF(I))*FC(I))
-     &             *DT*MAX(SMH(I),0.D0)
-          ENDDO
-        ENDIF
-      ENDIF
 !
 !     RAIN-EVAPORATION
 !
@@ -275,14 +315,14 @@
       ENDIF
 !
 !     TIDAL FLATS
-! 
-      CALL OS('X=Y     ',X=BB%ADR(1)%P,Y=AM2%D)
-      IF(NCSIZE.GT.1) CALL PARCOM(BB%ADR(1)%P,2,MESH)
+!
+      CALL OS('X=Y     ',X=BB1,Y=AM2%D)
+      IF(NCSIZE.GT.1) CALL PARCOM(BB1,2,MESH)
       DO I=1,NPOIN
 !       SEE PRECD1 EPSILON HERE MUST BE GREATER THAN 1.D-20, OR PRECD1 WILL
 !       DO THE CLIPPING ITSELF, IN A LESS CONSISTANT WAY
 !       THE TEST MUST BE DONE ON THE ASSEMBLED DIAGONAL
-        IF(BB%ADR(1)%P%R(I).LT.1.D-15) THEN
+        IF(BB1%R(I).LT.1.D-15) THEN
 !         VOLU2D IS A NON ASSEMBLED COEFFICIENT, ANY SUCH COEFFICIENT WOULD WORK...
 !         DRY POINT THAT RECEIVES NO WATER, F=FC IS GIVEN AS EQUATION
           AM2%D%R(I)=VOLU2D(I)
@@ -290,34 +330,114 @@
         ENDIF
       ENDDO
 !
-!     CALL MINI(C,I1,F,NPOIN)
-!     PRINT*,'AVANT SOLVE MIN DE F=',C
-!     IF(C.LT.0.999999D0) THEN
-!       PRINT*,'F=',C,' AU POINT ',I1
-!       CALL PLANTE(1)
-!       STOP
-!     ENDIF
-!     CALL MAXI(C,I1,F,NPOIN)
-!     PRINT*,'AVANT SOLVE MAX DE F=',C
-!     IF(C.GT.2.D0) THEN
-!       PRINT*,'F=',C,' AU POINT ',I1
-!       CALL PLANTE(1)
-!       STOP
-!     ENDIF
-!
 !     SOLVING THE FINAL LINEAR SYSTEM
 !
       IF(ICOR.LT.NCOR) THEN
-!       HERE THE MATRIX IS DIAGONAL
+!       HERE ONE ITERATION OF JACOBI, OFF-DIAGONAL TERMS BUILT ON THE SPOT
+        DO I=1,NSEG
+          I1=GLOSEG(I,1)
+          I2=GLOSEG(I,2)
+          IF(FXMATPAR(I).LT.0.D0) THEN
+            SM%R(I1)=SM%R(I1)-DT*TETAF(I2)*FXMAT(I)*F(I2)
+          ELSE
+            SM%R(I2)=SM%R(I2)+DT*TETAF(I1)*FXMAT(I)*F(I1)
+          ENDIF
+        ENDDO
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM(AM2%D,2,MESH)
           CALL PARCOM(SM,2,MESH)
         ENDIF
         DO I=1,NPOIN
           F(I)=SM%R(I)/AM2%D%R(I)
-        ENDDO       
+        ENDDO
       ELSE
-        CALL SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
+        IF(SLVPSI%SLV.EQ.7.OR.SLVPSI%SLV.EQ.8) THEN
+          CALL SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
+        ELSE
+!         IF NOT GMRES OR DIRECT, JACOBI SOLUTION
+          N=0
+          CALL OS('X=Y     ',X=BB1,Y=SM)
+          CALL OS('X=Y     ',X=SURDIAG,Y=AM2%D)
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(SURDIAG,2,MESH)
+            CALL PARCOM(BB1,2,MESH)
+          ENDIF
+          CALL OS('X=1/Y   ',X=SURDIAG,Y=SURDIAG)
+          NORMB=SQRT(P_DOTS(BB1,BB1,MESH))
+100       CONTINUE
+          N=N+1
+!         ONE ITERATION OF JACOBI
+          CALL OS('X=Y     ',X=BB1,Y=SM)
+          DO I=1,NSEG
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(FXMATPAR(I).LT.0.D0) THEN
+              BB1%R(I1)=BB1%R(I1)-AM2%X%R(I     )*F(I2)
+            ELSE
+              BB1%R(I2)=BB1%R(I2)-AM2%X%R(I+NSEG)*F(I1)
+            ENDIF
+          ENDDO
+          IF(NCSIZE.GT.1) CALL PARCOM(BB1,2,MESH)
+!         NEW SOLUTION IN BB1
+          DO I=1,NPOIN
+            BB1%R(I)=BB1%R(I)*SURDIAG%R(I)
+          ENDDO
+!         END OF ONE ITERATION, COMPUTING THE RESIDUAL
+!         AX-B = (A%D+A%X)X-B = A%X*(NEW F - OLD F)
+          CALL OS('X=0     ',X=R)
+          DO I=1,NSEG
+            I1=GLOSEG(I,1)
+            I2=GLOSEG(I,2)
+            IF(FXMATPAR(I).LT.0.D0) THEN
+              R%R(I1)=R%R(I1)-AM2%X%R(I     )*(F(I2)-BB1%R(I2))
+            ELSE
+              R%R(I2)=R%R(I2)-AM2%X%R(I+NSEG)*(F(I1)-BB1%R(I1))
+            ENDIF
+          ENDDO
+          IF(NCSIZE.GT.1) CALL PARCOM(R,2,MESH)
+          NORMR=SQRT(P_DOTS(R,R,MESH))
+!         COPY OF NEW SOLUTION ON F, WITH CLIPPING WITH GLOBAL EXTREMA
+!         TO COPE WITH TRUNCATION ERRORS. IF CLIPPING TRUE ERRORS IT
+!         WILL DO MASS ERRORS      
+          DO I=1,NPOIN
+            F(I)=MAX(MIN(BB1%R(I),FMAX),FMIN)
+          ENDDO
+          IF(N.LT.SLVPSI%NITMAX.AND.NORMR.GT.SLVPSI%EPS*NORMB) THEN
+            GO TO 100
+          ENDIF
+!         DONE !
+          IF(INFOGT) THEN
+            IF(NORMR.GT.SLVPSI%EPS*NORMB) THEN
+              IF(NORMB.GT.1.D0) THEN
+                IF(LNG.EQ.1) WRITE(LU,*)
+     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
+     &            ' PRECISION RELATIVE = ',NORMR/NORMB
+                IF(LNG.EQ.2) WRITE(LU,*)
+     &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
+     &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
+              ELSE
+                IF(LNG.EQ.1) WRITE(LU,*)
+     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
+     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
+                IF(LNG.EQ.2) WRITE(LU,*)
+     &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
+     &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
+              ENDIF
+            ELSE
+              IF(NORMB.GT.1.D0) THEN
+                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
+     &            ' ITERATIONS, PRECISION RELATIVE = ',NORMR/NORMB
+                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+     &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
+              ELSE
+                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
+     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
+                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+     &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
+              ENDIF
+            ENDIF
+          ENDIF
+        ENDIF
       ENDIF
 !
 !
@@ -341,15 +461,15 @@
 !     THE CASE KDIR IS TREATED IN CVTRVF
 !
 !     FLUX AND ADDED MASS FOR MASS BALANCE
-! 
+!
       IF(ICOR.EQ.NCOR) THEN
         DO I=1,NPTFR
           IF(LIMTRA(I).EQ.KDIR) THEN
-            FLBORTRA(I)=FLBORTRA(I)+FXBOR(I)*FBOR(I)*SURNIT  
+            FLBORTRA(I)=FLBORTRA(I)+FXBOR(I)*FBOR(I)*SURNIT
           ELSEIF(LIMTRA(I).EQ.KDDL) THEN
-            N=NBOR(I) 
+            N=NBOR(I)
             FLBORTRA(I)=FLBORTRA(I)
-     &            +FXBOR(I)*(TETAF(N)*F(N)+(1.D0-TETAF(N))*FC(N))*SURNIT  
+     &            +FXBOR(I)*(TETAF(N)*F(N)+(1.D0-TETAF(N))*FC(N))*SURNIT
           ENDIF
         ENDDO
         IF(YASMH) THEN
@@ -374,7 +494,7 @@
             ENDDO
           ENDIF
         ENDIF
-      ENDIF 
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

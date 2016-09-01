@@ -61,7 +61,7 @@
 !| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
 !| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
 !| LIMTRA         |-->| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASS_BALANCE   |-->| IF YES, ALL TERMS FOR MASS BALANCE 
+!| MASS_BALANCE   |-->| IF YES, ALL TERMS FOR MASS BALANCE
 !|                |   | WILL BE COMPUTED
 !| MASSOU         |-->| MASS ADDED BY SOURCE TERM
 !| MESH           |-->| MESH STRUCTURE
@@ -87,9 +87,8 @@
 !
       USE BIEF, EX_TRACVF => TRACVF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

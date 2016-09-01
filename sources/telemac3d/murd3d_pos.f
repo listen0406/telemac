@@ -7,7 +7,7 @@
      & NELEM3,NPOIN3,DT,SCHCF,MSK,MASKEL,INFOR,CALFLU,FLUX,FLUEXT,
      & S0F,NSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,
      & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,
-     & T5,FLUX_REMOVED,SAVED_VOLU2,SAVED_F,OPTION,IELM3,NITMAX)
+     & T5,FLUX_REMOVED,SAVED_VOLU2,SAVED_F,OPTION,IELM3,NITMAX,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -45,7 +45,7 @@
 !+        28/10/2011
 !+        V6P2
 !+   Updated for element 51 (prisms cut into tetrahedra). Better memory
-!+   allocation of INDIC.
+!+   allocation of INDIC_MURD3D_POS.
 !
 !history  J-M HERVOUET (LNHE)
 !+        23/04/2012
@@ -56,6 +56,12 @@
 !+        12/06/2015
 !+        V7P1
 !+   Sharing at interfaces done differently, one subdomain receives all.
+!
+!history  A. LEROY (EDF LAB, LNHE)
+!+        28/08/2015
+!+        V7P1
+!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
+!+   not (OPTSOU=1).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
@@ -113,17 +119,21 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : DEJA_MURD3D_POS, 
+     &                                   INDIC_MURD3D_POS,
+     &                                   SIZEINDIC_MURD3D_POS,
+     &                                   BEDBOU,BEDFLU,T2_18,MESH2D,
+     &                                   KSCE,ISCE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,NPOIN2
       INTEGER, INTENT(IN)             :: NSCE,OPTBAN,NSEG,NPLAN,DIMGLO
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2),OPTION,IELM3
-      INTEGER, INTENT(IN)             :: NITMAX
+      INTEGER, INTENT(IN)             :: NITMAX,OPTSOU
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FN(NPOIN3),PLUIE(NPOIN2)
@@ -156,7 +166,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IPOIN,NITER,IS,IIS,I,NSEGH,NSEGV,OPT,IR
-      INTEGER I1,I2,IPLAN,ISEG3D,I2D,I3D,IPTFR,SIZEINDIC
+      INTEGER I1,I2,IPLAN,ISEG3D,I2D,I3D,IPTFR
       INTEGER REMAIN_SEG,NEWREMAIN,REMAIN_TOT
 !
 !-----------------------------------------------------------------------
@@ -169,26 +179,15 @@
       DOUBLE PRECISION RINIT,C,NEWVOL,RFLUX,RFLUX_OLD
       DOUBLE PRECISION VOLSEG1,VOLSEG2
 !
-      DOUBLE PRECISION EPS
-      DATA EPS /1.D-6/
-      DOUBLE PRECISION ALLOW
-      DATA ALLOW /1.D-5/
-      DOUBLE PRECISION REDUC
-      DATA REDUC /1.D-9/
-      DOUBLE PRECISION EPS_VOLUME
-      DATA EPS_VOLUME /1.D-8/
+      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
+      DOUBLE PRECISION, PARAMETER :: ALLOW = 1.D-5
+      DOUBLE PRECISION, PARAMETER :: REDUC = 1.D-9
+      DOUBLE PRECISION, PARAMETER :: EPS_VOLUME = 1.D-8
 !
-      LOGICAL TESTING
-      DATA    TESTING/.FALSE./
+      LOGICAL, PARAMETER :: TESTING = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
-!     INDIC WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
-!
-      LOGICAL DEJA
-      DATA DEJA/.FALSE./
-      INTEGER, ALLOCATABLE :: INDIC(:)
-      SAVE
 !
 !-----------------------------------------------------------------------
 !
@@ -249,18 +248,18 @@
         STOP
       ENDIF
 !
-      IF(.NOT.DEJA) THEN
-        ALLOCATE(INDIC(REMAIN_SEG))
-        SIZEINDIC=REMAIN_SEG
-        DEJA=.TRUE.
+      IF(.NOT.DEJA_MURD3D_POS) THEN  
+        ALLOCATE(INDIC_MURD3D_POS(REMAIN_SEG)) 
+        SIZEINDIC_MURD3D_POS=REMAIN_SEG   
+        DEJA_MURD3D_POS=.TRUE.
       ELSE
-        IF(REMAIN_SEG.GT.SIZEINDIC) THEN
-!         LARGER SIZE OF INDIC REQUIRED (CASE OF SEVERAL CALLS WITH
+        IF(REMAIN_SEG.GT.SIZEINDIC_MURD3D_POS) THEN
+!         LARGER SIZE OF INDIC_MURD3D_POS REQUIRED (CASE OF SEVERAL CALLS WITH
 !         DIFFERENT SCHEMES THAT IMPLY DIFFERENT NUMBERS OF SEGMENTS
 !         LIKE SCHEMES LPO_TF AND NSC_TF IN PRISMS
-          DEALLOCATE(INDIC)
-          ALLOCATE(INDIC(REMAIN_SEG))
-          SIZEINDIC=REMAIN_SEG
+          DEALLOCATE(INDIC_MURD3D_POS) 
+          ALLOCATE(INDIC_MURD3D_POS(REMAIN_SEG)) 
+          SIZEINDIC_MURD3D_POS=REMAIN_SEG 
         ENDIF
       ENDIF
 !
@@ -269,10 +268,10 @@
 !***********************************************************************
 !
 !     COPIES FLUXES FROM FLODEL TO ARRAY RMASS (REMAINING MASSES
-!     TO BE TRANSFERRED AND THEIR ADDRESS IN INDIC)
+!     TO BE TRANSFERRED AND THEIR ADDRESS IN INDIC_MURD3D_POS)
 !
       DO I=1,REMAIN_SEG
-        INDIC(I)=I
+        INDIC_MURD3D_POS(I)=I
         RMASS(I)=-DT*FLOPAR(I)
       ENDDO
 !
@@ -334,15 +333,30 @@
 !       ENTERING SOURCES
         IF(NSCE.GT.0) THEN
           DO IS=1,NSCE
-            IIS=IS
-!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
-!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
-            IF(NCSIZE.GT.1) IIS=IIS+NSCE
-            DO IPOIN=1,NPOIN3
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
-                FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+            IF(OPTSOU.EQ.1) THEN
+            ! THE SOURCES ARE NOT CONSIDERED AS A DIRAC
+              IIS=IS
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=IIS+NSCE
+              DO IPOIN=1,NPOIN3
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
+                  FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ELSE IF(OPTSOU.EQ.2) THEN
+            ! THE SOURCES ARE CONSIDERED AS A DIRAC
+              IIS=1
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESS 2 (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=2
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+                IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                  FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
               ENDIF
-            ENDDO
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -356,14 +370,51 @@
 !     IT WILL ALWAYS GIVE POSITIVE VOLUMES
       IF(NSCE.GT.0) THEN
         DO IS=1,NSCE
-          DO IPOIN=1,NPOIN3
-!           HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-            IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
-              VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(IS)%P%R(IPOIN)
-              FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
-     &                       *SOURCES%ADR(IS)%P%R(IPOIN)/VOLU2(IPOIN)
+          IF(OPTSOU.EQ.1) THEN
+          ! THE SOURCES ARE NOT CONSIDERED AS A DIRAC
+            DO IPOIN=1,NPOIN3
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(IS)%P%R(IPOIN)
+                FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
+     &                         *SOURCES%ADR(IS)%P%R(IPOIN)/VOLU2(IPOIN)
+              ENDIF
+            ENDDO
+          ELSEIF(OPTSOU.EQ.2) THEN
+          ! THE SOURCES ARE CONSIDERED AS A DIRAC
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+DT*SOURCES%ADR(1)%P%R(IPOIN)
+                FC(IPOIN)=FC(IPOIN)+DT*(FSCE(IS)-FC(IPOIN))
+     &                         *SOURCES%ADR(1)%P%R(IPOIN)/VOLU2(IPOIN)
+              ENDIF
             ENDIF
-          ENDDO
+          ENDIF
+        ENDDO
+      ENDIF
+!     ENTERING BEDFLUXES
+      IF(BEDBOU) THEN
+!         DO IPOIN=1,NPOIN2
+!         HERE VERSION OF BEDFLUXES ASSEMBLED IN PARALLEL
+!           IF(BEDFLU%R(IPOIN).GT.0.D0) THEN
+!             VOLU2(IPOIN)=VOLU2(IPOIN)+DT*BEDFLU%R(IPOIN)
+!             FC(IPOIN)=FC(IPOIN)-DT*FC(IPOIN)
+!      &                     *BEDFLU%R(IPOIN)/VOLU2(IPOIN)
+!           ENDIF
+!         ENDDO
+        ! STORE BEDFLU IN T2_18 AS IT NEEDS TO BE ASSEMBLED
+        CALL CPSTVC(BEDFLU,T2_18)
+        CALL OS('X=Y     ',X=T2_18,Y=BEDFLU)
+        IF(NCSIZE.GT.1) CALL PARCOM(T2_18,2,MESH2D)
+        DO IPOIN=1,NPOIN2
+!         HERE VERSION OF BEDFLUXES ASSEMBLED IN PARALLEL
+          IF(T2_18%R(IPOIN).GT.0.D0) THEN
+            VOLU2(IPOIN)=VOLU2(IPOIN)+DT*T2_18%R(IPOIN)
+            FC(IPOIN)=FC(IPOIN)-DT*FC(IPOIN)
+     &                     *T2_18%R(IPOIN)/VOLU2(IPOIN)
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -418,7 +469,7 @@
       ELSE
 !       NOT ALL THE POINTS NEED TO BE INITIALISED NOW
         DO IR=1,REMAIN_SEG
-          I=INDIC(IR)
+          I=INDIC_MURD3D_POS(IR)
           I1=GLOSEG(I,1)
           I2=GLOSEG(I,2)
           FLUX_REMOVED%R(I1)=0.D0
@@ -449,7 +500,7 @@
         ENDIF
       ENDIF
       DO I=1,REMAIN_SEG
-        ISEG3D=INDIC(I)
+        ISEG3D=INDIC_MURD3D_POS(I)
         I1=GLOSEG(ISEG3D,1)
         I2=GLOSEG(ISEG3D,2)
 !       POSITIVE FLUXES FROM 1 TO 2 !!!
@@ -495,7 +546,7 @@
       NEWREMAIN=0
 !
       DO IR=1,REMAIN_SEG
-        I=INDIC(IR)
+        I=INDIC_MURD3D_POS(IR)
         IF(RMASS(I).GT.EPS_VOLUME) THEN
           I1=GLOSEG(I,1)
 !         FLUX FROM 1 TO 2 !!! (SEE REMARKS AND HOW RMASS INITIALISED)
@@ -516,7 +567,7 @@
               FC(I2)=T5%R(I2)/VOLU2(I2)
               RFLUX=RFLUX+RMASS(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC(NEWREMAIN)=I
+              INDIC_MURD3D_POS(NEWREMAIN)=I
             ELSE
               VOLSEG1=VOLSEG1-RMASS(I)
 !             GATHERING VOLUMES (HERE VOLU2(I2) WILL REMAIN POSITIVE)
@@ -530,7 +581,7 @@
           ELSE
             RFLUX=RFLUX+RMASS(I)
             NEWREMAIN=NEWREMAIN+1
-            INDIC(NEWREMAIN)=I
+            INDIC_MURD3D_POS(NEWREMAIN)=I
           ENDIF
         ELSEIF(RMASS(I).LT.-EPS_VOLUME) THEN
           I2=GLOSEG(I,2)
@@ -549,7 +600,7 @@
               FC(I1)=T5%R(I1)/VOLU2(I1)
               RFLUX=RFLUX-RMASS(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC(NEWREMAIN)=I
+              INDIC_MURD3D_POS(NEWREMAIN)=I
             ELSE
               VOLSEG2=VOLSEG2+RMASS(I)
 !             GATHERING VOLUMES (HERE VOLU2(I1) WILL REMAIN POSITIVE)
@@ -563,7 +614,7 @@
           ELSE
             RFLUX=RFLUX-RMASS(I)
             NEWREMAIN=NEWREMAIN+1
-            INDIC(NEWREMAIN)=I
+            INDIC_MURD3D_POS(NEWREMAIN)=I
           ENDIF
         ENDIF
       ENDDO
@@ -637,18 +688,45 @@
         ENDIF
 !       EXITING SOURCES
         IF(NSCE.GT.0) THEN
-          DO IS=1,NSCE
-            IIS=IS
-!           HERE IN PARALLEL SOURCES WITHOUT PARCOM
-!           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
-            IF(NCSIZE.GT.1) IIS=IIS+NSCE
-            DO IPOIN=1,NPOIN3
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
-                FLUX=FLUX
-     &              -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              IIS=IS
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=IIS+NSCE
+              DO IPOIN=1,NPOIN3
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+                  FLUX=FLUX
+     &                -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+!             HERE IN PARALLEL SOURCES WITHOUT PARCOM
+!             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
+              IF(NCSIZE.GT.1) IIS=2
+              IF(ISCE(IS).GT.0) THEN
+                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+                IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
+                  FLUX=FLUX
+     &                -DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                ENDIF
               ENDIF
             ENDDO
-          ENDDO
+          ENDIF
+        ENDIF
+!       EXITING BEDFLUXES
+        IF(BEDBOU) THEN
+!         HERE IN PARALLEL BEDFLUXES WITHOUT PARCOM
+          DO IPOIN=1,NPOIN2
+              IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
+                FLUX=FLUX
+     &              -DT*FC(IPOIN)*BEDFLU%R(IPOIN)
+              ENDIF
+            ENDDO
         ENDIF
       ENDIF
 !
@@ -671,14 +749,41 @@
       IF(TESTING) THEN
 !       EXITING SOURCES (WITH FC UNCHANGED)
         IF(NSCE.GT.0) THEN
-          DO IS=1,NSCE
-            DO IPOIN=1,NPOIN3
-!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
-                VOLU2(IPOIN)=VOLU2(IPOIN)+
-     &                      DT*SOURCES%ADR(IS)%P%R(IPOIN)
-              ENDIF
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              DO IPOIN=1,NPOIN3
+!               HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+                  VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                        DT*SOURCES%ADR(IS)%P%R(IPOIN)
+                ENDIF
+              ENDDO
             ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                      DT*SOURCES%ADR(1)%P%R(IPOIN)
+              ENDIF
+            ENDIF
+          ENDIF
+        ENDIF
+!       EXITING BEDFLUXES (WITH FC UNCHANGED)
+        IF(BEDBOU) THEN
+          DO IPOIN=1,NPOIN2
+!           HERE VERSION OF BEDFLU ASSEMBLED IN PARALLEL
+!             IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
+!               VOLU2(IPOIN)=VOLU2(IPOIN)+
+!      &                    DT*BEDFLU%R(IPOIN)
+!             ENDIF
+            IF(T2_18%R(IPOIN).LT.0.D0) THEN
+              VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                    DT*T2_18%R(IPOIN)
+            ENDIF
           ENDDO
         ENDIF
 !       EXITING FLUXES

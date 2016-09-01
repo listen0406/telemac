@@ -48,6 +48,12 @@
 !+        V6P1
 !+   Translation of French names of the variables in argument
 !
+!history T FOUQUET (LNHE)
+!+       28/10/2015
+!+       V7P0
+!+       Modification to initialise spectrum wind is small or null
+!+       and speini =1,3,5
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALPHIL         |-->| INITIAL PHILLIPS CONSTANT (ALPHA)
 !| DEPTH          |-->| WATER DEPTH
@@ -82,11 +88,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE INTERFACE_TOMAWAC, EX_SPEINI => SPEINI
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/ LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -96,11 +102,11 @@
       DOUBLE PRECISION, INTENT(IN)    :: FPIC  , HM0   , ALPHIL, TETA1
       DOUBLE PRECISION, INTENT(IN)    :: SPRED1, TETA2
       DOUBLE PRECISION, INTENT(IN)    :: SPRED2, XLAMDA, E2FMIN
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), TETA(NPLAN), SPEC(NF)
+      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), TETA(NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2) , VV(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: FRA(NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT) :: FRA(NPLAN), SPEC(NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -175,6 +181,12 @@
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
               ENDDO
             ENDDO
+          ELSE
+             DO JF=1,NF
+                DO JP=1,NPLAN
+                   F(IP,JP,JF)=0.D0
+                ENDDO
+             ENDDO
           ENDIF
 !
         ENDDO ! IP
@@ -280,6 +292,12 @@
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
               ENDDO
             ENDDO
+          ELSE
+             DO JF=1,NF
+                DO JP=1,NPLAN
+                   F(IP,JP,JF)=0.D0
+                ENDDO
+             ENDDO
           ENDIF
 !
         ENDDO ! IP
@@ -374,6 +392,12 @@
                 F(IP,JP,JF)=SPEC(JF)*FRA(JP)
               ENDDO
             ENDDO
+          ELSE
+             DO JF=1,NF
+                DO JP=1,NPLAN
+                   F(IP,JP,JF)=0.D0
+                ENDDO
+             ENDDO
           ENDIF
 !
         ENDDO ! IP

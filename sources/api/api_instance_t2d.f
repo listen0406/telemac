@@ -4,6 +4,7 @@
 !
 !history Y AUDOUIN (EDF R&D, LNHE)
 !+       21/08/2013
+!+       V6P3
 !+       Creation of the file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -12,6 +13,7 @@
       USE API_HANDLE_ERROR_T2D
       USE BIEF
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+      USE DECLARATIONS_SPECIAL, ONLY : MAXKEYWORD
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
@@ -55,7 +57,7 @@
 !
         TYPE(BIEF_FILE), POINTER :: T2D_FILES(:)
         INTEGER :: MAXLU_T2D
-        INTEGER :: MAXKEY
+        INTEGER :: MAXKEYWORD
         INTEGER, POINTER :: T2DRES
         INTEGER, POINTER :: T2DGEO
         INTEGER, POINTER :: T2DCLI
@@ -86,8 +88,8 @@
 !      end type ! instance_t2d
 !
       INTEGER, PARAMETER :: MAX_INSTANCES=10
-      TYPE(INSTANCE_T2D), POINTER, SAVE :: INSTANCE_LIST(:)
-      LOGICAL, ALLOCATABLE, SAVE :: USED_INSTANCE(:)
+      TYPE(INSTANCE_T2D), POINTER :: INSTANCE_LIST(:)
+      LOGICAL, ALLOCATABLE :: USED_INSTANCE(:)
 !
       CONTAINS
 !
@@ -97,6 +99,7 @@
       !
       !history y audouin (edf r&d, lnhe)
       !+       21/08/2013
+      !+       V6P3
       !+       creation of the file
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -170,7 +173,7 @@
         INSTANCE_LIST(ID)%T2DGEO => T2DGEO
         INSTANCE_LIST(ID)%T2DCLI => T2DCLI
         INSTANCE_LIST(ID)%MAXLU_T2D = MAXLU_T2D
-        INSTANCE_LIST(ID)%MAXKEY = MAXKEY
+        INSTANCE_LIST(ID)%MAXKEYWORD = MAXKEYWORD
 !
         INSTANCE_LIST(ID)%COUPLING => COUPLING
 !
@@ -190,6 +193,7 @@
       !
       !history y audouin (edf r&d, lnhe)
       !+       21/08/2013
+      !+       V6P3
       !+       creation of the file
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -214,6 +218,7 @@
       !
       !history y audouin (edf r&d, lnhe)
       !+       21/08/2013
+      !+       V6P3
       !+       creation of the file
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -244,6 +249,7 @@
       !
       !history y audouin (edf r&d, lnhe)
       !+       21/08/2013
+      !+       V6P3
       !+       creation of the file
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

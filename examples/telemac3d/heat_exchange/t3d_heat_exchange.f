@@ -1,3 +1,9 @@
+!
+!  CHANGES VS SOURCE FILES:
+!  IN CORRXY
+!  IN BORD3D: MORE ACCURATE TREATMENT FOR WIND (FAIR) UNCOMMENTED
+!  IN SOURCE_TRAC: PENETRATION OF THE SOLAR RADIATION
+!
 !                    *****************
                      SUBROUTINE CORRXY
 !                    *****************
@@ -44,9 +50,8 @@
 !
 !     USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
       INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN),Y(NPOIN)
 !
@@ -120,7 +125,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -133,16 +138,6 @@
 !+     3) SEDIMENT IS THE LAST TRACER.
 !
 !warning  MAY BE MODIFIED BY THE USER
-!
-!history
-!+        11/02/2008
-!+
-!+   LOOP ON THE BOUNDARY POINTS SPLIT IN 3 LOOPS TO REVERSE
-!
-!history  J.-M. HERVOUET (LNHE)
-!+        21/08/2009
-!+        V6P0
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -176,6 +171,11 @@
 !+        V7P0
 !+   Adding the heat balance of exchange with atmosphere
 !
+!history  A. JOLY (EDF LAB, LNHE)
+!+        27/08/2015
+!+        V7P1
+!+   Imposed flowrates on the bed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -188,12 +188,13 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, EX_NFRLIQ=>NFRLIQ
+      USE DECLARATIONS_WAQTEL, ONLY: TAIR,HREL,NEBU,RO0,CP_EAU,
+     &                               ATMOSEXCH,WAQPROCESS
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
       USE EXCHANGE_WITH_ATMOSPHERE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -211,9 +212,9 @@
       LOGICAL YAZMIN
       DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
-      DOUBLE PRECISION P_DMIN
+      DOUBLE PRECISION P_DMIN,P_DSUM
       INTEGER  P_IMAX
-      EXTERNAL P_IMAX,P_DMIN
+      EXTERNAL P_IMAX,P_DMIN,P_DSUM
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -223,14 +224,8 @@
 !
       INTEGER YADEB(MAXFRO),MSK1,IJK
 !
-!     DECLARATION RELATED TO HEAT EXCHANGE
-      DOUBLE PRECISION PATM,HREL,NEBU,RAINFALL,WW2,WINDX,WINDY
-      DOUBLE PRECISION RAY_ATM,RAY_EAU,FLUX_EVAP,FLUX_SENS,DEBEVAP
-!
-      DOUBLE PRECISION WW,TREEL,A,B,LAMB,RO,SAL
-!     DOUBLE PRECISION XB,YB,ZB
-      INTEGER NFO
-      INTEGER ITEMP
+!     NORMALS TO THE BED
+      DOUBLE PRECISION XNB,YNB,ZNB
 !
 !     SIMPLE CASES FOR LATERAL BOUNDARIES ARE TREATED AUTOMATICALLY:
 !
@@ -585,6 +580,54 @@
         ENDDO
       ENDIF
 !
+      IF(NBEDFLO.GT.0) THEN
+!
+!       PRESCRIBED FLOWRATES ON THE BED GIVEN BY THE USER
+!       -------------------------------------------------
+!
+        CALL VECTOR(T2_01,'=','MASBAS          ',IELM2H,1.D0,
+     &              WBORF,WBORF,WBORF,WBORF,WBORF,WBORF,MESH2D,
+     &              .FALSE.,MASKEL)
+!
+!       FIND THE AREA OF EACH BOUNDARY
+        DO IFRLIQ=1,NBEDFLO
+          BEDQAREA(IFRLIQ) = 0.D0
+        ENDDO
+!
+        DO K=1,NPOIN2
+          IF(LIWBOF%I(K).EQ.KENT) THEN
+            IFRLIQ=NLIQBED%I(K)
+            IF(IFRLIQ.GT.0) THEN
+              BEDQAREA(IFRLIQ) = BEDQAREA(IFRLIQ) + T2_01%R(K)
+            ENDIF
+          ENDIF
+        ENDDO
+!
+        IF(NCSIZE.GT.1) THEN
+          DO IFRLIQ = 1 , NBEDFLO
+            BEDQAREA(IFRLIQ)=P_DSUM(BEDQAREA(IFRLIQ))
+          ENDDO
+        ENDIF
+!
+        DO IFRLIQ = 1 , NBEDFLO
+          IF(BEDQAREA(IFRLIQ).LE.0.D0) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'BORD3D : FRONTIERE DU FOND ',IFRLIQ
+              WRITE(LU,*) '         AVEC SURFACE EGALE A : ',
+     &                              BEDQAREA(IFRLIQ)
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'BORD3D: BOUNDARY ON THE BOTTOM: ',IFRLIQ
+              WRITE(LU,*) '        WITH AREA EQUAL TO : ',
+     &                             BEDQAREA(IFRLIQ)
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
@@ -666,6 +709,41 @@
 !       ENDIF
 !     ENDDO
 !
+!     PRESCRIBED FLOWRATES ON THE BED: FINAL TREATMENT
+!     --------------------------------------------------------
+!
+      IF(NBEDFLO.GT.0) THEN
+!
+        DO K=1,NPOIN2
+!
+!         CORRECT THE VELOCITY PROFILES BY DIVIDING THE FLOW RATE WITH
+!         THE CROSS-SECTIONAL AREA OVER WHICH IT WILL BE IMPOSED
+!
+          IF(LIWBOF%I(K).EQ.KENT) THEN
+            IFRLIQ=NLIQBED%I(K)
+            IF(IFRLIQ.GT.0) THEN
+!             GRADZF IS THE GRADIENT OF THE BED, I.E. OUTWARD NORMAL
+!             THE Z COMPONENT IS ASSUMED TO BE ALWAYS NEGATIVE
+              XNB=GRADZF%ADR(1)%P%R(K)
+              YNB=GRADZF%ADR(2)%P%R(K)
+              ZNB=-SQRT(1.D0-XNB**2-YNB**2)
+!             NO OUTFLOW IF NO WATER
+              IF(H%R(K).LT.1.D-4.AND.BEDFLO(IFRLIQ).LE.0.D0) THEN
+                UBORF%R(K)=0.D0
+                VBORF%R(K)=0.D0
+                WBORF%R(K)=0.D0
+              ELSE
+                UBORF%R(K)=-XNB*BEDFLO(IFRLIQ)/BEDQAREA(IFRLIQ)
+                VBORF%R(K)=-YNB*BEDFLO(IFRLIQ)/BEDQAREA(IFRLIQ)
+                WBORF%R(K)=-ZNB*BEDFLO(IFRLIQ)/BEDQAREA(IFRLIQ)
+              ENDIF
+            ENDIF
+          ENDIF
+!
+        ENDDO ! NPOIN2
+!
+      ENDIF ! IF(NBEDFLO.GT.0)
+!
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !           END OF AUTOMATIC TREATMENT OF LIQUID BOUNDARIES
 !           +++++++++++++++++++++++++++++++++++++++++++++++
@@ -685,13 +763,13 @@
           WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
 !         A MORE ACCURATE TREATMENT
-          IF(VITV.LE.5.D0) THEN
-            FAIR = ROAIR/ROEAU*0.565D-3
-          ELSEIF (VITV.LE.19.22D0) THEN
-            FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
-          ELSE
-            FAIR = ROAIR/ROEAU*2.513D-3
-          ENDIF
+         IF(VITV.LE.5.D0) THEN
+           FAIR = ROAIR/ROEAU*0.565D-3
+         ELSEIF (VITV.LE.19.22D0) THEN
+           FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
+         ELSE
+           FAIR = ROAIR/ROEAU*2.513D-3
+         ENDIF
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
 !           EXPLICIT PART
@@ -726,54 +804,19 @@
 !                                    =======
 !    TO BE GIVEN :
 !
-!    ITEMP = NUMBER OF TRACER WHICH IS THE HEAT
 !    TAIR  = AIR TEMPERATURE WHICH MAY VARY WITH TIME
 !    SAL   = SALINITY WHICH MAY VARY WITH TIME
 !
-      IF (ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-!       READING OF INPUT DATA FILE
-        NFO = T3D_FILES(T3DFO1)%LU   ! FORMATTED DATA FILE 1
-        CALL INTERPMETEO(WW,WINDX,WINDY,
-     &                   TAIR,PATM,HREL,NEBU,RAINFALL,AT,NFO)
-        ITEMP = 1
-!       LOG LAW FOR WIND AT 2 METERS
-!        WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
-!       WRITTEN BELOW AS:
-        WW2 = WW * LOG(1.D4)/LOG(5.D4)
-!       ALTERNATIVE LAW FOR WIND AT 2 METERS
-!        WW2 = 0.6D0*WW
-        DO IPOIN2=1,NPOIN2
-          TREEL=TA%ADR(ITEMP)%P%R(NPOIN3-NPOIN2+IPOIN2)
-!          SAL = 35.D-3 ! EXAMPLE OF SEA SALINITY
-          SAL = 0.D0
-          RO = RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
-          LAMB=RO*CP
-
-          IF(ATMOSEXCH.EQ.1) THEN
-            A=(4.48D0+0.049D0*TREEL)+2021.5D0*C_ATMOS*(1.D0+WW)*
-     &        (1.12D0+0.018D0*TREEL+0.00158D0*TREEL**2)
-            ATABOS%ADR(ITEMP)%P%R(IPOIN2)=-A/LAMB
-            BTABOS%ADR(ITEMP)%P%R(IPOIN2)= A*TAIR/LAMB
-          ELSEIF(ATMOSEXCH.EQ.2) THEN
-!     SENSIBLE HEAT FLUXES
-            CALL EVAPO(TREEL,TAIR,WW2,PATM,HREL,RO,
-     &                 FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS)
-!     LONGWAVE HEAT FLUXES
-            CALL SHORTRAD(TREEL,TAIR,NEBU,RAY_ATM,RAY_EAU)
+!     EXCHANGE WITH ATMOSPHERE CORRESPONDS NOW TO WAQPROCESS=5
+      IF(INCLUS(COUPLING,'WAQTEL').AND.WAQPROCESS.EQ.5)THEN
+!       IMPORTANT:
+!       STATES THAT ATABOS AND BTABOS ARE NOT ZERO (SEE LIMI3D AND DIFF3D)
+!       OTHERWISE THEY WILL NOT BE CONSIDERED
+        ATABOS%ADR(IND_T)%P%TYPR='Q'
+        BTABOS%ADR(IND_T)%P%TYPR='Q'
 !
-!     BOUNDARY CONDITION FOR TEMPERATURE AT SURFACE
-            ATABOS%ADR(ITEMP)%P%R(IPOIN2) = 0.D0
-            BTABOS%ADR(ITEMP)%P%R(IPOIN2) = (RAY_ATM-RAY_EAU-FLUX_EVAP
-     &                                      -FLUX_SENS)/LAMB
-          ENDIF
-        ENDDO
-      ENDIF
-!     IMPORTANT:
-!     STATES THAT ATABOS AND BTABOS ARE NOT ZERO (SEE LIMI3D AND DIFF3D)
-!     OTHERWISE THEY WILL NOT BE CONSIDERED
-      IF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-        ATABOS%ADR(ITEMP)%P%TYPR='Q'
-        BTABOS%ADR(ITEMP)%P%TYPR='Q'
+        CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,IND_T,IND_S,TA,ATABOS,
+     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
       ENDIF
 !
 !
@@ -810,145 +853,6 @@
       ELSE
         BUBORS%TYPR='0'
         BVBORS%TYPR='0'
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END
-!                    **********************
-                     SUBROUTINE SOURCE_TRAC
-!                    **********************
-!
-!
-!***********************************************************************
-! TELEMAC3D   V7P0                                   09/07/2014
-!***********************************************************************
-!
-!brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
-!
-!history  CDG/SOGREAH
-!+        **/06/2001
-!+
-!+   TRACER SOURCES
-!
-!history  J-M HERVOUET (LNHE)
-!+        21/10/2004
-!+        V5P5
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  A. GINEAU, N. DURAND, N. LORRAIN, C.-T. PHAM (LNHE)
-!+        09/07/2014
-!+        V7P0
-!+   Adding an example of the penetration of the solar radiation
-!+   for exchange with atmosphere
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE BIEF
-      USE DECLARATIONS_TELEMAC3D
-!     HEAT EXCHANGE WITH ATMOSPHERE. UNCOMMENT IF USED
-      USE EXCHANGE_WITH_ATMOSPHERE
-!
-      IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-!----------------------------------------------------------------------
-!
-      INTEGER ITRAC
-!
-!     HEAT EXCHANGE WITH ATMOSPHERE. UNCOMMENT IF USED
-      INTEGER IPLAN,I,J,NFO
-      DOUBLE PRECISION WW,WINDX,WINDY,T_AIR,PATM,HREL,NEBU,RAINFALL
-      DOUBLE PRECISION TREEL,SAL,RO,LAMB,RAY_SOL,LATITUDE,LONGITUDE
-      DOUBLE PRECISION ZSD,KD
-!
-!----------------------------------------------------------------------
-!
-!     SETS SOURCE TERMS TO ZERO
-!
-      IF(NTRAC.GE.1) THEN
-!
-!       CALL OS ( 'X=C     ' , X=S0TA , C=0.D0 )
-!       CALL OS ( 'X=C     ' , X=S1TA , C=0.D0 )
-!
-!       SOURCE TERMS SIMPLY MARKED
-!
-!       BEWARE, PUT Q INSTEAD OF 0 IN TYPR IF NOT NIL
-!
-        DO ITRAC=1,NTRAC
-          S0TA%ADR(ITRAC)%P%TYPR='0'
-          S1TA%ADR(ITRAC)%P%TYPR='0'
-        ENDDO
-!
-!       EXAMPLE OF RADIOACTIVE DECAY E**(-KT) ON FIRST TRACER, HERE C=K
-!
-!       S1TA%ADR(1)%P%TYPR='Q'
-!       CALL OS('X=C     ',S1TA%ADR(1)%P,C=1.D0)
-!
-!       EXAMPLE OF PENETRATION OF THE SOLAR RADIATION
-!       IF EXCHANGE WITH ATMPOSPHERE IS USED, DO NOT FORGET TO
-!       UNCOMMENT THE DECLARATIONS OF THE MODULE + THE VARIABLES ABOVE
-!
-        ITRAC = 1 ! FIRST TRACER IS THE WATER TEMPERATURE, MAY BE CHANGED
-!       SOURCE IN TEMPERATURE NOT EQUAL TO ZERO
-        S0TA%ADR(ITRAC)%P%TYPR='Q'
-!       DONNEES METEO DATA
-        NFO = T3D_FILES(T3DFO1)%LU   ! FORMATTED DATA FILE 1
-        CALL INTERPMETEO(WW,WINDX,WINDY,T_AIR,PATM,HREL,NEBU,RAINFALL,
-     &                   AT,NFO)
-!       INCIDENT SOLAR RADIATION
-!       LATITUDE AND LONGITUDE TO BE CHANGED DEPENDING ON THE MEAN LOCATION
-        LATITUDE  = 43.4458D0
-        LONGITUDE = 5.1139D0
-        CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATITUDE,LONGITUDE)
-!       FORMULA FOR TURBID WATER WITH SECCHI LENGTH
-!       ZSD: SECCHI LENGTH
-        ZSD = 0.9D0
-        KD  = 1.7D0/ZSD ! 83% OF THE INCIDENT ENERGY IS ABSORBED
-        SAL = 0.D0
-        DO I=1,NPOIN2
-          DO IPLAN=1,NPLAN
-            J = I + (IPLAN-1)*NPOIN2
-            TREEL=TA%ADR(ITRAC)%P%R(NPOIN3-NPOIN2+I)
-            RO=RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
-            LAMB=RO*CP
-            S0TA%ADR(ITRAC)%P%R(J) =
-     &       KD*EXP(KD*(Z(J)-Z(I+(NPLAN-1)*NPOIN2)))
-     &      *RAY_SOL/LAMB
-!
-!           EXAMPLE OF FORMULA FOR TURBID WATER
-!           ALL CONSTANTS MAY BE TUNED
-!           0.22D0 = 1.D0-0.78D0
-!           S0TA%ADR(ITRAC)%P%R(J) =
-!           ( 0.78D0*0.66D0 *EXP(0.66D0* (Z(J)-Z(I+(NPLAN-1)*NPOIN2)))
-!     &      +0.22D0*0.125D0*EXP(0.125D0*(Z(J)-Z(I+(NPLAN-1)*NPOIN2))))
-!     &     *RAY_SOL/LAMB
-!
-!           EXAMPLE OF FORMULA FOR CLEAR WATER
-!           ALL CONSTANTS MAY BE TUNED
-!           0.42D0 = 1.D0-0.58D0
-!           S0TA%ADR(ITRAC)%P%R(J) =
-!           ( 0.58D0/0.35D0*EXP((Z(J)-Z(I+(NPLAN-1)*NPOIN2))/0.35D0)
-!     &      +0.42D0/23.D0 *EXP((Z(J)-Z(I+(NPLAN-1)*NPOIN2))/23.D0 ))
-!     &     *RAY_SOL/LAMB
-          ENDDO
-        ENDDO
-!
       ENDIF
 !
 !-----------------------------------------------------------------------

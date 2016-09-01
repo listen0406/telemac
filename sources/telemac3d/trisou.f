@@ -154,11 +154,10 @@
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_TELEMAC3D, EX_TRISOU => TRISOU
       USE DECLARATIONS_TELEMAC3D, ONLY : SPHERI,MAREE,MARDAT,MARTIM,
-     &                                   T2_01,T2_02
+     &                                   T2_01,T2_02,DEJALU_TRISOU
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -209,7 +208,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELEM3,IPLAN,IETAGE,IZ,IZM,IZS,ERR,NP,I3D
+      INTEGER IELEM3,IPLAN,IETAGE,IZ,IZM,IZS,ERR,I3D
       DOUBLE PRECISION A,OMEGA,PI,CORI
 !
       INTEGER I,OPTFLO
@@ -227,9 +226,8 @@
 !
 !     FOR WAVE DRIVEN CURRENTS
 !
-      CHARACTER*16 NOMX,NOMY
-      LOGICAL DEJALU,OKX,OKY
-      DATA DEJALU /.FALSE./
+      CHARACTER(LEN=16) NOMX,NOMY
+      LOGICAL OKX,OKY
 !
 !***********************************************************************
 !
@@ -242,7 +240,7 @@
       SCV2%TYPR='0'
 !
 !-----------------------------------------------------------------------
-!  BUOYANCY SOURCE TERMS
+!  BUOYANCY SOURCE TERMS (ONLY WITH DENLAW NOT 0, EVEN FOR SEDIMENT !!)
 !-----------------------------------------------------------------------
 !
       YASEM3D=.FALSE.
@@ -549,7 +547,7 @@
 !
       IF(COUROU) THEN
 !
-        IF(.NOT.DEJALU.AND..NOT.INCLUS(COUPLING,'TOMAWAC')) THEN
+        IF(.NOT.DEJALU_TRISOU.AND..NOT.INCLUS(COUPLING,'TOMAWAC')) THEN
 !
 !
 !         T3DBI1 : BINARY DATA FILE 1
@@ -557,11 +555,11 @@
           NOMY='FORCE FY        '
           FFORMAT = T3D_FILES(T3DBI1)%FMT
           FILE_ID = T3D_FILES(T3DBI1)%LU
-          CALL READ_DATA(FFORMAT, FILE_ID, FXH%R ,NOMX, NPOIN2,
-     &                   IERR,NPTH,ATH)
+          CALL FIND_VARIABLE(FFORMAT, FILE_ID, NOMX, FXH%R, NPOIN2,
+     &                   IERR,RECORD=NPTH,TIME_RECORD=ATH)
           OKX = IERR.EQ.0
-          CALL READ_DATA(FFORMAT, FILE_ID, FYH%R ,NOMY, NPOIN2,
-     &                   IERR,NPTH,ATH)
+          CALL FIND_VARIABLE(FFORMAT, FILE_ID, NOMY, FYH%R, NPOIN2,
+     &                   IERR,RECORD=NPTH,TIME_RECORD=ATH)
           OKY = IERR.EQ.0
 !
           IF(.NOT.OKX.OR..NOT.OKY) THEN
@@ -581,7 +579,7 @@
      &                1X,'         LECTURE AU TEMPS ',F10.3,/)
 116       FORMAT(1X,/,1X,'TRISOU: WAVE DRIVEN CURRENTS MODELLING',/,
      &                1X,'         READING FILE AT TIME ',F10.3,/)
-          DEJALU = .TRUE.
+          DEJALU_TRISOU = .TRUE.
 !
         ENDIF
 !

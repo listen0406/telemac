@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -61,22 +61,37 @@
 !+        V7P1
 !+   Adding aliases and 2D private arrays.
 !
+!history  A. JOLY (EDF LAB, LNHE)
+!+        27/08/2015
+!+        V7P1
+!+   Imposed flowrates on the bed.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        24/03/2016
+!+        V7P2
+!+   Adding ZN.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        22/08/2016
+!+        V7P2
+!+   Adding TB2, a block of work arrays for the LIPS advection scheme.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_WAQTEL, ONLY: TAIR
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !-----------------------------------------------------------------------
 !
       INTEGER CFG(2),CFG2D(2),CFGMURD(2),CFGBOR2D(2),CFGMURD_TF(2)
       INTEGER ITRAC,ITAB,IELM,IELV,IELH,STATUT,NTR,I,NSEG,SIZ,K
-      LOGICAL YESWEAK
+      LOGICAL YESWEAK,YESLIPS
       CHARACTER(LEN=1) TYPDIA, TYPEXT
 !
 !-----------------------------------------------------------------------
@@ -98,6 +113,31 @@
         IF(SCHCKE.EQ.ADV_CAR) YESWEAK=.TRUE.
         DO ITRAC=1,NTRAC
           IF(SCHCTA(ITRAC).EQ.ADV_CAR) YESWEAK=.TRUE.
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     WILL THERE BE A LIPS SCHEME?
+!
+      YESLIPS=.FALSE.
+!     LOOKING AT VELOCITIES
+      IF((SCHCVI.EQ.ADV_NSC.OR.SCHCVI.EQ.ADV_PSI).AND.
+     &   OPTADV_VI.EQ.4) THEN
+        YESLIPS=.TRUE.
+      ENDIF
+!     LOOKING AT K-EPSILON
+      IF((SCHCKE.EQ.ADV_NSC.OR.SCHCKE.EQ.ADV_PSI).AND.
+     &   OPTADV_KE.EQ.4) THEN
+        YESLIPS=.TRUE.
+      ENDIF
+!     LOOKING AT TRACERS
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+          IF((SCHCTA(ITRAC).EQ.ADV_NSC.OR.SCHCTA(ITRAC).EQ.ADV_PSI).AND.
+     &        OPTADV_TR(ITRAC).EQ.4) THEN
+            YESLIPS=.TRUE.
+          ENDIF
         ENDDO
       ENDIF
 !
@@ -166,7 +206,7 @@
       NELMAX2 => MESH2D%NELMAX  ! PREVIOUSLY NELMA2 (ADAPTIVITY OUTLOOK)
       NPTFR2  => MESH2D%NPTFR   ! PREVIOUSLY SIMPLY NPTFR
       NPTFRX2 => MESH2D%NPTFRX
-      DIM2    => MESH2D%DIM
+      DIM2    => MESH2D%DIM1
       TYPELM2 => MESH2D%TYPELM
       NPOIN2  => MESH2D%NPOIN
       NPMAX2  => MESH2D%NPMAX
@@ -208,7 +248,7 @@
       NELEBX  => MESH3D%NELEBX
       NPTFR3  => MESH3D%NPTFR
       NPTFRX3 => MESH3D%NPTFRX
-      DIM3    => MESH3D%DIM
+      DIM3    => MESH3D%DIM1
       TYPELM3 => MESH3D%TYPELM
       NPOIN3  => MESH3D%NPOIN
       NPMAX3  => MESH3D%NPMAX
@@ -274,7 +314,11 @@
 ! REAL
 !
       CALL BIEF_ALLVEC(1, ZPROP,  'ZPROP ', IELM3 , 1, 1,MESH3D)
+!     USED ONLY WITH SUPG ADVECTION
       CALL BIEF_ALLVEC(1, ZT   ,  'ZT    ', IELM3 , 1, 1,MESH3D)
+!     USED ONLY WITH DISTRIBUTIVE SCHEMES WITH UPWIND OF DERIVATIVE
+!     IN TIME
+      CALL BIEF_ALLVEC(1, ZN   ,  'ZN    ', IELM3 , 1, 1,MESH3D)
 !
       CALL ALLBLO(GRADZF, 'GRADZF')
 !     23/11/2010 NOW GRADZF CONTAINS GRADIENTS OF ALL PLANES
@@ -301,6 +345,19 @@
       CALL BIEF_ALLVEC(2,NUMLIQ_ELM, 'NLQELM',10*(IELM2V/10),1,1,MESH3D)
       CALL BIEF_ALLVEC(2,BOUNDARY_COLOUR ,'BNDCOL',IELM1,1,1,MESH2D)
       CALL BIEF_ALLVEC(2,LIMPRO, 'LIMPRO',         IELM1,6,1,MESH2D)
+!
+! OPEN BED BOUNDARIES VARIABLES
+!
+      IF(BEDBOU)THEN
+        CALL BIEF_ALLVEC(2,NLIQBED, 'NLIQBE', IELM2H, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1,BEDFLU , 'BEDFLU', IELM2H, 1, 1,MESH2D)
+        DO I=1,NBEDFLO
+          NLIQBED%I(I)=0
+        ENDDO
+      ELSE
+        CALL BIEF_ALLVEC(2,NLIQBED, 'NLIQBE', 0     , 1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1,BEDFLU , 'BEDFLU', 0     , 1, 0,MESH2D)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -793,16 +850,16 @@
       CALL BIEF_ALLVEC(1, CF   ,  'CF    ', IELMU , 1, 1,MESH2D)
 !
       CALL ALLBLO(WIND, 'WIND  ')
-      IF (VENT) THEN
+      IF (VENT.OR.INCLUS(COUPLING,'WAQTEL')) THEN
         CALL BIEF_ALLVEC_IN_BLOCK(WIND, 2, 1,'WIND  ',IELM2H,1,1,MESH2D)
       ELSE
         CALL BIEF_ALLVEC_IN_BLOCK(WIND, 2, 1,'WIND  ',0,1,0,MESH2D)
       ENDIF
 !
       IF (ATMOS) THEN
-        CALL BIEF_ALLVEC(1, PATMOS, 'PATMOS', IELM2H, 1, 1,MESH2D)
+        CALL BIEF_ALLVEC(1, PATMOS, 'PATMOS', IELM2H, 1,1,MESH2D)
       ELSE
-        CALL BIEF_ALLVEC(1, PATMOS, 'PATMOS', 0,      1, 0,MESH2D)
+        CALL BIEF_ALLVEC(1, PATMOS, 'PATMOS', 0,      1,0,MESH2D)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1115,7 +1172,8 @@
       IF (SLVDKE%SLV.EQ.7) NTR = MAX(NTR,2+2*SLVDKE%KRYLOV)
       IF (SLVDSE%SLV.EQ.7) NTR = MAX(NTR,2+2*SLVDSE%KRYLOV)
       IF (SLVPOI%SLV.EQ.7) NTR = MAX(NTR,2+2*SLVPOI%KRYLOV)
-      IF (SLVPRJ%SLV.EQ.7) NTR = MAX(NTR,2+2*SLVPRJ%KRYLOV)
+! NO MORE SLVPRJ
+!     IF (SLVPRJ%SLV.EQ.7) NTR = MAX(NTR,2+2*SLVPRJ%KRYLOV)
 !
       I = NTR
 !
@@ -1140,7 +1198,17 @@
       CALL ALLBLO(TRAV3, 'TRAV3 ')
       CALL BIEF_ALLVEC_IN_BLOCK(TRAV3,NTR,1,'TRAV  ',IELM3,1,2,MESH3D)
 !
-! POINTERS TO THESE 3D WORK VECTORS; FIRST 10 EXIST FOR SURE
+!     ANOTHER SUCH BLOCK FOR THE LIPS SCHEME
+!
+      CALL ALLBLO(TB2, 'TB2   ')
+      IF(YESLIPS) THEN
+!       9 IS THE VALUE CORRESPONDING TO SOLVER 7=GMRES
+        CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',IELM3,1,2,MESH3D)
+      ELSE
+        CALL BIEF_ALLVEC_IN_BLOCK(TB2,9,1,'TB2   ',    0,1,0,MESH3D)
+      ENDIF
+!
+! POINTERS TO 3D WORK VECTORS; FIRST 10 EXIST FOR SURE
 !
       T3_01 => TRAV3%ADR(01)%P
       T3_02 => TRAV3%ADR(02)%P
@@ -1171,7 +1239,15 @@
       I=NSCE
       IF(NCSIZE.GT.1) I=2*NSCE
       IF(NSCE.GT.0) THEN
-        CALL BIEF_ALLVEC_IN_BLOCK(SOURCES,I,1,'SCE   ',IELM3,1,1,MESH3D)
+        IF(OPTSOU.EQ.1) THEN
+          CALL BIEF_ALLVEC_IN_BLOCK(SOURCES,I,1,'SCE   ',IELM3,
+     &                              1,1,MESH3D)
+        ELSE IF(OPTSOU.EQ.2) THEN
+          I=1
+          IF(NCSIZE.GT.1) I=2
+          CALL BIEF_ALLVEC_IN_BLOCK(SOURCES,I,1,'SCE   ',IELM3,
+     &                              1,1,MESH3D)
+        ENDIF
       ELSE
         CALL BIEF_ALLVEC_IN_BLOCK(SOURCES,I,1,'SCE   ',0    ,1,0,MESH3D)
       ENDIF
@@ -1256,10 +1332,6 @@
 ! ALLOCATES VOID STRUCTURE
 !
       CALL BIEF_ALLVEC(1, SVIDE, 'SVIDE ', 0, 1, 1,MESH3D)
-!
-! A VOID BLOCK
-!
-      CALL ALLBLO(BVIDE,'BVIDE ')
 !
 !=======================================================================
 ! SEDIMENT
@@ -1386,6 +1458,70 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+!  ARRAYS USED FOR TUBES/BRIDGES
+!
+      IF(NBUSE.GT.0) THEN
+        CALL BIEF_ALLVEC(1,ALTBUS ,'ALTBUS ',NBUSE,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CSBUS  ,'CSBUS  ',NBUSE,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CEBUS  ,'CEBUS  ',NBUSE,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,ANGBUS ,'ANGBUS ',NBUSE,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,LBUS   ,'LBUS   ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,DBUS   ,'DBUS   ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,LRGBUS ,'LRGBUS ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,HAUBUS ,'HAUBUS ',NBUSE,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,SECBUS ,'SECBUS ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,CLPBUS ,'CLPBUS ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CV     ,'CV     ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,C56    ,'C56    ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CV5    ,'CV5    ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,C5     ,'C5     ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CTRASH ,'CTRASH ',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,FRICBUS,'FRICBUS',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,LONGBUS,'LONGBUS',NBUSE,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,CIRC   ,'CIRC   ',NBUSE,1,0,MESH3D)
+        DO I=1, NBUSE
+          DBUS%R(I)=0.D0
+          SECBUS%R(I)=1.D0
+        ENDDO
+        CALL ALLBLO(TBUS ,'TBUS  ')
+        IF(NTRAC.GT.0) THEN
+          CALL BIEF_ALLVEC_IN_BLOCK(TBUS,NTRAC,1,'TBUS  ',
+     &                              NBUSE,2,0,MESH3D)
+        ELSE
+          CALL BIEF_ALLVEC_IN_BLOCK(TBUS,1    ,1,'TBUS  ',
+     &                              NBUSE,2,0,MESH3D)
+        ENDIF
+      ELSE
+        CALL BIEF_ALLVEC(1,ALTBUS ,'ALTBUS ',0,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CSBUS  ,'CSBUS  ',0,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CEBUS  ,'CEBUS  ',0,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,ANGBUS ,'ANGBUS ',0,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,LBUS   ,'LBUS   ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,DBUS   ,'DBUS   ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,LRGBUS ,'LRGBUS ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,HAUBUS ,'HAUBUS ',0,2,0,MESH3D)
+        CALL BIEF_ALLVEC(1,SECBUS ,'SECBUS ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,CLPBUS ,'CLPBUS ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CV     ,'CV     ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,C56    ,'C56    ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CV5    ,'CV5    ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,C5     ,'C5     ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,CTRASH ,'CTRASH ',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,FRICBUS,'FRICBUS',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(1,LONGBUS,'LONGBUS',0,1,0,MESH3D)
+        CALL BIEF_ALLVEC(2,CIRC   ,'CIRC   ',0,1,0,MESH3D)
+        CALL ALLBLO(TBUS ,'TBUS  ')
+        IF(NTRAC.GT.0) THEN
+          CALL BIEF_ALLVEC_IN_BLOCK(TBUS,NTRAC,1,'TBUS  ',
+     &                              0,2,0,MESH3D)
+        ELSE
+          CALL BIEF_ALLVEC_IN_BLOCK(TBUS,1    ,1,'TBUS  ',
+     &                              0,2,0,MESH3D)
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
 ! VARSOR BLOCK FOR 2D OUTPUT COMPATIBILITY
 !
       CALL ALLBLO(VARSOR ,'VARSOR')
@@ -1427,8 +1563,9 @@
       CALL ADDBLO(VARSOR,MAXZ)            ! MAXZ 35 HIGH WATER MARK
       CALL ADDBLO(VARSOR,TMAXZ)           ! TMAXZ 36 HIGH WATER TIME
       CALL ADDBLO(VARSOR,ESOMT)           ! ESOMT 37 BED EVOLUTION DUE TO DUSPENSION
+      CALL ADDBLO(VARSOR,TAIR)            ! K  38 AIR TEMPERATURE
 !
-!     VARIABLES 37+1 TO 37+NTRAC
+!     VARIABLES 38+1 TO 38+NTRAC
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
@@ -1437,7 +1574,7 @@
         ENDDO
       ENDIF
 !
-!     LAYTHI: FROM 37+1+NTRAC   TO 37+NTRAC+NCOUCH
+!     LAYTHI: FROM 38+1+NTRAC   TO 38+NTRAC+NCOUCH
 !
       IF(NCOUCH.GT.0.AND.SEDI) THEN
         DO I=1,NCOUCH
@@ -1445,8 +1582,8 @@
         ENDDO
       ENDIF
 !
-      CALL ADDBLO(VARSOR,PVSCO)           ! 38+NTRAC+NCOUCH
-      CALL ADDBLO(VARSOR,PVSNCO)          ! 39+NTRAC+NCOUCH
+      CALL ADDBLO(VARSOR,PVSCO)           ! 39+NTRAC+NCOUCH
+      CALL ADDBLO(VARSOR,PVSNCO)          ! 40+NTRAC+NCOUCH
 !
 !
 ! QUASI - OTHER VARIABLES, AN EMPTY BLOCK
@@ -1562,3 +1699,4 @@
 !
       RETURN
       END
+

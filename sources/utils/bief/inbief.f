@@ -69,6 +69,12 @@
 !+        V7P1
 !+   Call of make_eltcar modified to compute IFAC. FAC suppressed.
 !
+!history  M.S.TURNBULL (HRW)
+!+        24/09/2015
+!+        V7P1
+!+   Correction to the computation of the both Y and XDEL in spherical
+!+      coordinates, accounting for the fact that the Earth is round.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
 !| IELMX          |-->| THE MORE COMPLEX ELEMENT USED (FOR MEMORY)
@@ -92,9 +98,8 @@
       USE BIEF, EX_INBIEF => INBIEF
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -113,6 +118,7 @@
       INTEGER MXPTVS,NPLAN
       INTEGER LV,NDP,IDP,I1,I2,I3,NPOIN2
       INTEGER NPTFR2,NELEM2,NELMAX2,NELEB2,NELEB
+      INTEGER NELCOU,IELEM3D
 !
       DOUBLE PRECISION Z(1),X2,X3,Y2,Y3
 !
@@ -328,15 +334,16 @@
 !
       IF(SPHERI) THEN
 !
-        CALL LATITU(MESH%COSLAT%R,MESH%SINLAT%R,LAMBD0,MESH%Y%R,NPOIN2)
-        CALL CORLAT
         CALL CPSTVC(MESH%X,T1)
         CALL CPSTVC(MESH%Y,T2)
+        CALL LATITU(T2%R,MESH%COSLAT%R,MESH%SINLAT%R,
+     &              LAMBD0,MESH%Y%R,NPOIN2)
+        CALL CORLAT
 !
         IF(IELM.EQ.11.OR.IELM.EQ.41) THEN
           DO I=1,NPOIN2
-            T1%R(I)=MESH%X%R(I)*MESH%COSLAT%R(I)
-            T2%R(I)=MESH%Y%R(I)*MESH%COSLAT%R(I)
+            T1%R(I)=MESH%X%R(I)
+!            T2%R(I)=MESH%Y%R(I)*MESH%COSLAT%R(I)
           ENDDO
         ENDIF
 !       COMPLETING UPPER LAYERS FOR 3D MESHES
@@ -344,8 +351,8 @@
           DO IPLAN=2,NPLAN
             DO I=1,NPOIN2
               I3D=(IPLAN-1)*NPOIN2+I
-              T1%R(I3D)=MESH%X%R(I3D)*MESH%COSLAT%R(I)
-              T2%R(I3D)=MESH%Y%R(I3D)*MESH%COSLAT%R(I)
+              T1%R(I3D)=MESH%X%R(I3D)
+              T2%R(I3D)=T2%R(I)
             ENDDO
           ENDDO
         ENDIF
@@ -381,9 +388,36 @@
       CALL OV('X=C     ', MESH%XEL%R , Z , Z , 0.D0 , NELEM )
       CALL OV('X=C     ', MESH%YEL%R , Z , Z , 0.D0 , NELEM )
 !
+!
+      IF(SPHERI) THEN
+!
+        IF(PRESENT(MESH2D)) THEN
+          CALL LONGITU(MESH2D%XEL%R,MESH%COSLAT%R,MESH2D%IKLE%I,
+     &                 NELMAX2,NELEM2)
+          NELCOU = (NPLAN-1)*NELMAX2
+          DO IPLAN=1,NPLAN-1
+            DO IELEM=1,NELEM2
+              IELEM3D=(IPLAN-1)*NELMAX2+IELEM
+!             3 POINTS OF THE BOTTOM
+              MESH%XEL%R(IELEM3D)         =MESH2D%XEL%R(IELEM)
+              MESH%XEL%R(IELEM3D+NELCOU  )=MESH2D%XEL%R(IELEM+NELMAX2)
+              MESH%XEL%R(IELEM3D+2*NELCOU)=MESH2D%XEL%R(IELEM+2*NELMAX2)
+!             3 POINTS OF THE TOP
+              MESH%XEL%R(IELEM3D+3*NELCOU)=MESH%XEL%R(IELEM3D)
+              MESH%XEL%R(IELEM3D+4*NELCOU)=MESH%XEL%R(IELEM3D+NELCOU)
+              MESH%XEL%R(IELEM3D+5*NELCOU)=MESH%XEL%R(IELEM3D+2*NELCOU)
+            ENDDO
+          ENDDO
+        ELSE
+          CALL LONGITU(MESH%XEL%R,MESH%COSLAT%R,MESH%IKLE%I,
+     &                 NELMAX,NELEM)
+        ENDIF
+!
+      ENDIF
+!
 !     IF DONE FOR Z (BUT IN MOVING MESHES SHOULD NOT BE USED !!!!)
 !
-!     IF(MESH%DIM.EQ.3) THEN
+!     IF(MESH%DIM1.EQ.3) THEN
 !       CALL PTTOEL(MESH%ZEL,MESH%Z,MESH)
 !       DO IDP=2,NDP
 !         CALL OV_2('X=X-Y   ',MESH%ZEL%R,IDP,

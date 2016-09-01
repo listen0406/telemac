@@ -97,15 +97,13 @@
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON /INFO/ LNG,LU
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMEINP
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMECLI
       INTEGER, INTENT(IN) :: NPARTS
       INTEGER, INTENT(IN) :: PMETHOD
-      CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
+      CHARACTER(LEN=8), INTENT(INOUT) :: FFORMAT
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMESEC
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMEZFI
       CHARACTER(LEN=MAXLENHARD), INTENT(IN) :: NAMESEU
@@ -272,6 +270,9 @@
       CALL OPEN_MESH(FFORMAT, NAMEINP, NINP, 'READ     ', IERR)
       CALL CHECK_CALL(IERR, 'PARTEL:OPENMESH:INP')
 !
+      CALL OPEN_BND(FFORMAT,NAMECLI,NINP,'READ     ',IERR)
+      CALL CHECK_CALL(IERR,'PARTEL:OPEN_BND:NCLI')
+!
 !----------------------------------------------------------------------
 !
 ! START READING THE GEOMETRY OR RESULT FILE
@@ -383,7 +384,7 @@
 !
 ! BOUNDARY NODES INDICATIONS
 !
-      CALL GET_BND_IPOBO(FFORMAT,NINP,NPOIN,NELEBD,TYP_BND_ELEM,
+      CALL GET_BND_IPOBO(FFORMAT,NINP,NPOIN,NPTFR,TYP_BND_ELEM,
      &                   IRAND,IERR)
       CALL CHECK_CALL(IERR,'PARTEL:GET_BND_IPOBO:NINP')
 !
@@ -406,8 +407,6 @@
 !
 !     READ THE BOUNDARY CONDITIONS FILE
 !
-      CALL OPEN_BND(FFORMAT,NAMECLI,NINP,'READ     ',IERR)
-      CALL CHECK_CALL(IERR,'PARTEL:OPEN_BND:NCLI')
       !
       CALL GET_NODES_PER_ELEMENT(TYP_BND_ELEM,NDP_BND)
       ! Get the number of boundary points and elements
@@ -421,27 +420,27 @@
       ALLOCATE(NBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:NBOR')
       ! Allocating array for the boundary conditions
-      ALLOCATE(LIHBOR(NELEBD),STAT=IERR)
+      ALLOCATE(LIHBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:LIHBOR')
-      ALLOCATE(LIUBOR(NELEBD),STAT=IERR)
+      ALLOCATE(LIUBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:LIUBOR')
-      ALLOCATE(LIVBOR(NELEBD),STAT=IERR)
+      ALLOCATE(LIVBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:LIVBOR')
-      ALLOCATE(HBOR(NELEBD),STAT=IERR)
+      ALLOCATE(HBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:HBOR')
-      ALLOCATE(UBOR(NELEBD),STAT=IERR)
+      ALLOCATE(UBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:UBOR')
-      ALLOCATE(VBOR(NELEBD),STAT=IERR)
+      ALLOCATE(VBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:VBOR')
-      ALLOCATE(CHBORD(NELEBD),STAT=IERR)
+      ALLOCATE(CHBORD(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:CHBORD')
-      ALLOCATE(LITBOR(NELEBD),STAT=IERR)
+      ALLOCATE(LITBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:LITBOR')
-      ALLOCATE(TBOR(NELEBD),STAT=IERR)
+      ALLOCATE(TBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:TBOR')
-      ALLOCATE(ATBOR(NELEBD),STAT=IERR)
+      ALLOCATE(ATBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:ATBOR')
-      ALLOCATE(BTBOR(NELEBD),STAT=IERR)
+      ALLOCATE(BTBOR(NPTFR),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'PARTEL:BTBOR')
       ALLOCATE (NUMLIQ(NPTFR),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'NUMLIQ')
@@ -455,7 +454,7 @@
       CALL GET_BND_VALUE(FFORMAT,NINP,TYP_BND_ELEM,NELEBD,
      &                   LIHBOR,LIUBOR,
      &                   LIVBOR,HBOR,UBOR,VBOR,CHBORD,.TRUE.,
-     &                   LITBOR,TBOR,ATBOR,BTBOR,NPTFR,NBOR, IERR)
+     &                   LITBOR,TBOR,ATBOR,BTBOR,NPTFR,NBOR,IERR)
       CALL CHECK_CALL(IERR,'PARTEL:GET_BND_VALUE:NCLI')
       !
       CALL CLOSE_BND(FFORMAT,NINP,IERR)
@@ -900,7 +899,11 @@
 !
         ! Working on the parallel informations
         IF(DIM_MESH.NE.3) THEN
-        NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
+        IF (CODE.NE.'  ') THEN
+          NAMECLM = CODE//'PAR'//EXTENS(NPARTS-1,I-1)
+        ELSE
+          NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
+        ENDIF
         OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
         REWIND(NCLM)
         WRITE(NCLM,*) NPTFR_P(I)
@@ -912,7 +915,13 @@
 ! J IS THE RUNNING BOUNDARY NODE NUMBER
 !
         J = 0
+        L = 0
 !
+        DO K=1,NPOIN_P(I)
+          IF(IRAND(KNOLG(K,I)).NE.0) THEN
+            L = L + 1
+          ENDIF
+        ENDDO
         DO K=1,NPTFR
 !
 !         BOUNDARY NODES BELONGING TO THIS PARTITION
@@ -970,6 +979,17 @@
           ENDIF
 !
         END DO
+!
+!       Checking that there is not an error in the boundaries
+        IF(J.NE.NPTFR_P(I)) THEN
+          WRITE(LU,*) 'ERROR IN BOUNDARIES J=',J
+          WRITE(LU,*) 'WHILE NPTFR_P(I)=',NPTFR_P(I)
+          WRITE(LU,*) 'WHILE L=',L
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+
+
 !
         FMT4='(I7)'
         WRITE (NCLM,*) NPTIR_P(I)
@@ -1221,18 +1241,30 @@
           ENDDO
           IF(FULLY_IN) THEN
             J = J + 1
-            DO L=1,NDP_BND
-              IKLE_BND_P(J+(L-1)*NELEBD_P) =
-     &                   KNOGL(IKLE_BND(K+(L-1)*NELEBD),I)
+            M = IKLE_BND(K)
+            DO N=1,NPTFR
+              IF(NBOR(N).EQ.M) EXIT
             ENDDO
-            LIHBOR_P(J) = LIHBOR(K)
-            LIUBOR_P(J) = LIUBOR(K)
-            LIVBOR_P(J) = LIVBOR(K)
+            LIHBOR_P(J) = LIHBOR(N)
+            LIUBOR_P(J) = LIUBOR(N)
+            LIVBOR_P(J) = LIVBOR(N)
+            LITBOR_P(J) = LITBOR(N)
+            DO L=1,NDP_BND
+              M = IKLE_BND(K+(L-1)*NELEBD)
+              IKLE_BND_P(J+(L-1)*NELEBD_P) = KNOGL(M,I)
+              DO N=1,NPTFR
+                IF(NBOR(N).EQ.M) EXIT
+              ENDDO
+              LIHBOR_P(J) = MIN(LIHBOR_P(J),LIHBOR(N))
+              LIUBOR_P(J) = MIN(LIUBOR_P(J),LIUBOR(N))
+              LIVBOR_P(J) = MIN(LIVBOR_P(J),LIVBOR(N))
+              LITBOR_P(J) = MIN(LITBOR_P(J),LITBOR(N))
+            ENDDO
+
             HBOR_P(J) = HBOR(K)
             UBOR_P(J) = UBOR(K)
             VBOR_P(J) = VBOR(K)
             CHBORD_P(J) = CHBORD(K)
-            LITBOR_P(J) = LITBOR(K)
             TBOR_P(J) = TBOR(K)
             ATBOR_P(J) = ATBOR(K)
             BTBOR_P(J) = BTBOR(K)
@@ -1336,7 +1368,7 @@
 !----------------------------------------------------------------------
 ! !JAJ #### DEAL WITH SECTIONS
 !
-      WITH_SECTIONS = NAMESEC(1:1) .NE. ' ' 
+      WITH_SECTIONS = NAMESEC(1:1) .NE. ' '
       IF (NPLAN.NE.0) WITH_SECTIONS=.FALSE.
       IF (WITH_SECTIONS) THEN ! PRESENTLY, FOR TELEMAC2D, EV. SISYPHE
 !
@@ -1636,7 +1668,7 @@
 !
 !----------------------------------------------------------------------
 !
-      WITH_ZONES = NAMEZFI(1:1) .NE. ' ' 
+      WITH_ZONES = NAMEZFI(1:1) .NE. ' '
       IF (NPLAN.NE.0) WITH_ZONES = .FALSE.
       IF(WITH_ZONES) THEN
 !

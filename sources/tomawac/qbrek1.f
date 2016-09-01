@@ -65,6 +65,7 @@
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TOMAWAC, EX_QBREK1 => QBREK1
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
@@ -85,8 +86,8 @@
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""
-      DOUBLE PRECISION   QBBJ78
-      EXTERNAL           QBBJ78
+!      DOUBLE PRECISION   QBBJ78
+!      EXTERNAL           QBBJ78
 !
 !
       SEUIL=1.D-6
@@ -104,7 +105,7 @@
           ELSEIF(IHMBJ.EQ.2) THEN
             CALL WNSCOU(XKCAR,FCAR(IP),DEPTH(IP))
             XK8 = GAMBJ1/XKCAR
-            HM  = XK8*DTANH(GAMBJ2*DEPTH(IP)/XK8)
+            HM  = XK8*TANH(GAMBJ2*DEPTH(IP)/XK8)
           ENDIF
 !
 !..........COMPUTES THE FRACTION OF BREAKING WAVES

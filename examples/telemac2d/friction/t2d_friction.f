@@ -22,9 +22,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -140,9 +139,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -176,10 +174,11 @@
 !                    ***************************
                      SUBROUTINE PRERES_TELEMAC2D
 !                    ***************************
+     &    (IMP,LEO)
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                  21/08/2010
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -202,6 +201,34 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C. GOEURY (EDF R&D LNHE)
+!+        25/07/2013
+!+        V6P3
+!+   Sum of HAP in oilspills has been added.
+!
+!history  J-M HERVOUET EDF R&D, LNHE)
+!+        02/01/2014
+!+        V7P0
+!+   Securing bound checking in parallelism.
+!
+!history  J-M HERVOUET EDF R&D, LNHE)
+!+        28/10/2014
+!+        V7P0
+!+   Initialising Lagrangian drifts for iteration 0 in case they are
+!+   in outputs.
+!
+!history  R. ATA & J-M HERVOUET (EDF LAB, LNHE)
+!+        10/06/2015
+!+        V7P1
+!+   Now all the variables asked for graphic printouts are written for
+!+   remarkable points.
+!
+!history  R. ATA (EDF LAB, LNHE)
+!+        11/01/2016
+!+        V7P2
+!+   Now preres gives instruction to bief_desimp to write graphical
+!+   results (through leo and imp)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -209,60 +236,88 @@
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL ,INTENT(INOUT)::IMP,LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL IMP,LEO,DEJA1,DEJA2,DEJA3
+      INTEGER LTT,N,IMAX,I,II,JJ
 !
-      INTEGER LTT,N,IMAX,I
+      DOUBLE PRECISION HHH,XMAX,HHPLG,COEF,ARG1
+      DOUBLE PRECISION, PARAMETER:: EPSS=1.E-10
+      DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
 !
-      DOUBLE PRECISION HHH,XMAX,NF,PI,AMP,PHA
-!
-      INTRINSIC MAX,SQRT
+      INTRINSIC MAX,SQRT,CEILING
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
       EXTERNAL         P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
-      DATA DEJA1/.FALSE./
-      DATA DEJA2/.FALSE./
-      DATA DEJA3/.FALSE./
-      SAVE DEJA1,DEJA2,DEJA3,NF
-!
-!-----------------------------------------------------------------------
-!
 !     THE OUTPUT VARIABLES ARE BUILT ONLY IF NECESSARY, HENCE THE
 !     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN BIEF_DESIMP (BIEF LIBRARY)
 !
+      IMP=.FALSE.
+      LEO=.FALSE.
 !     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
 !     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
 !     FOR FURTHER COMPUTATIONS)
-      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
-        LISPRD=1
-        LEOPRD=1
-      ENDIF
-!
-      IMP=.FALSE.
-      LEO=.FALSE.
-      LTT=(LT/LISPRD)*LISPRD
-      IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
-      LTT=(LT/LEOPRD)*LEOPRD
-      IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-!
+!      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
+!        IMP=.FALSE.
+!        LEO=.FALSE.
+!      ENDIF
+!     Always write the intial conditions
       IF(LT.EQ.0) THEN
         IMP=.TRUE.
         LEO=.TRUE.
+        COMPLEO=0
+      ELSE
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!         FEM
+          LTT=(LT/LISPRD)*LISPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
+          LTT=(LT/LEOPRD)*LEOPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+!         FOR GRAPHICAL OUTPUTS
+          IF(LEO)COMPLEO=COMPLEO+1
+        ELSE
+!         FVM
+          GPRDTIME=LEOPRD*DTINI
+          LPRDTIME=LISPRD*DTINI
+          IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(LT.GE.PTINIG)THEN
+!           GRAPHIC OUTPUT
+            LTT=CEILING(AT/GPRDTIME)
+            RESTE=(LTT*GPRDTIME-AT)/GPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              LEO=.TRUE.
+              COMPLEO=COMPLEO+1
+            ENDIF
+
+          ENDIF
+          IF(LT.GT.PTINIL)THEN
+!           LISTING OUTPUT
+            LTT=CEILING(AT/LPRDTIME)
+            RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              IMP=.TRUE.
+            ENDIF
+          ENDIF
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
-!
 ! 1)  PART WHICH MUST BE DONE EVEN IF THERE IS NO OUTPUT FOR THIS TIMESTEP
 !     BUT ONLY AFTER FIRST TIMESTEP FOR GRAPHIC PRINTOUTS
 !
@@ -275,10 +330,10 @@
 !=======================================================================
 !
       IF(SORLEO(27).OR.SORIMP(27)) THEN
-        IF(.NOT.DEJA1) THEN
+        IF(.NOT.DEJA1_PRERES) THEN
           CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
           CALL OS('X=C     ',X=TMAXZ,C=AT)
-          DEJA1=.TRUE.
+          DEJA1_PRERES=.TRUE.
         ELSE
           DO N=1,NPOIN
             XMAX=H%R(N)+ZF%R(N)
@@ -296,10 +351,10 @@
 !=======================================================================
 !
       IF(SORLEO(29).OR.SORIMP(29)) THEN
-        IF(.NOT.DEJA2) THEN
+        IF(.NOT.DEJA2_PRERES) THEN
           CALL OS('X=C     ',X=MAXV ,C=0.D0)
           CALL OS('X=C     ',X=TMAXV,C=AT)
-          DEJA2=.TRUE.
+          DEJA2_PRERES=.TRUE.
         ELSE
           DO N=1,NPOIN
             XMAX=SQRT(U%R(N)**2+V%R(N)**2)
@@ -498,16 +553,15 @@
 !
       RETURN
       END
-!
-!
 !                    ***************************
                      SUBROUTINE NOMVAR_TELEMAC2D
 !                    ***************************
 !
-     &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC)
+     &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
+     & NAMES_PRIVE,SECCURRENTS)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
@@ -520,7 +574,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        31/08/2007
 !+        V5P8
-!+
+!+   First version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -534,33 +588,47 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  D WANG & P TASSI (LNHE)
+!+        10/07/2014
+!+        V7P0
+!+   Secondary flow correction: add variables
+!+   tau_s, Omega/h and r^{-1} for visualization
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        27/07/2015
+!+        V7P1
+!+   Now taking into account names of private arrays given by user.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
+!| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
+!| NAMES_PRIVE    |-->| NAME OF PRIVATE VARIABLES GIVEN BY USER
 !| NAMETRAC       |-->| NAME OF TRACERS (GIVEN BY KEYWORDS)
 !| NPERIAF        |-->| NUMBER OF PERIODS FOR FOURRIER ANALYSIS
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| TEXTE          |<--| SEE ABOVE
 !| TEXTPR         |<--| SEE ABOVE
+!| SECCURRENTS    |-->| IF YES SECONDARY CURRENTS COMPUTED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER, INTENT(IN)              :: NPERIAF,NTRAC,N_NAMES_PRIV
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
       CHARACTER(LEN=8),  INTENT(INOUT) :: MNEMO(*)
-      INTEGER, INTENT(IN)              :: NPERIAF,NTRAC
-      CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(32)
+      CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(32),NAMES_PRIVE(4)
+      LOGICAL, INTENT(IN)              :: SECCURRENTS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
+      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
       DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
      &                     '10','11','12','13','14','15','16','17','18',
      &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
+     &                     '28','29','30','31','32','33','34'/
       INTEGER I
 !
 !-----------------------------------------------------------------------
@@ -782,6 +850,10 @@
 !     VARIABLE 31
       MNEMO(31)   = 'US      '
 !
+      MNEMO(32)   = 'TAU_S   '
+!
+      MNEMO(33)   = '1/R     '
+!
 !-----------------------------------------------------------------------
 !
 !     FOURIER ANALYSES
@@ -789,34 +861,34 @@
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
           IF(LNG.EQ.1) THEN
-            TEXTE(32+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
+            TEXTE(34+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
      &                         //I_IN_2_LETTERS(I)
      &                         //'M               '
-            TEXTE(33+NTRAC+2*(I-1)) =  'PHASE PERIODE '
+            TEXTE(35+NTRAC+2*(I-1)) =  'PHASE PERIODE '
      &                         //I_IN_2_LETTERS(I)
      &                         //'DEGRES          '
-            TEXTPR(32+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
+            TEXTPR(34+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
      &                         //I_IN_2_LETTERS(I)
      &                         //'M               '
-            TEXTPR(33+NTRAC+2*(I-1)) =  'PHASE PERIODE '
+            TEXTPR(35+NTRAC+2*(I-1)) =  'PHASE PERIODE '
      &                         //I_IN_2_LETTERS(I)
      &                         //'DEGRES          '
           ELSE
-            TEXTE(32+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
+            TEXTE(34+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
      &                         //I_IN_2_LETTERS(I)
      &                         //'M               '
-            TEXTE(33+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
+            TEXTE(35+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
      &                         //I_IN_2_LETTERS(I)
      &                         //'DEGRES          '
-            TEXTPR(32+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
+            TEXTPR(34+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
      &                         //I_IN_2_LETTERS(I)
      &                         //'M               '
-            TEXTPR(33+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
+            TEXTPR(35+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
      &                         //I_IN_2_LETTERS(I)
      &                         //'DEGRES          '
           ENDIF
-          MNEMO(32+NTRAC+2*(I-1)) = 'AMPL'//I_IN_2_LETTERS(I)//'  '
-          MNEMO(33+NTRAC+2*(I-1)) = 'PHAS'//I_IN_2_LETTERS(I)//'  '
+          MNEMO(34+NTRAC+2*(I-1)) = 'AMPL'//I_IN_2_LETTERS(I)//'  '
+          MNEMO(35+NTRAC+2*(I-1)) = 'PHAS'//I_IN_2_LETTERS(I)//'  '
         ENDDO
       ENDIF
 !
@@ -826,9 +898,21 @@
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
-          TEXTE(31+I)  = NAMETRAC(I)
-          TEXTPR(31+I) = NAMETRAC(I)
-          MNEMO(31+I)  = 'T'//I_IN_2_LETTERS(I)//'   '
+          TEXTE(33+I)  = NAMETRAC(I)
+          TEXTPR(33+I) = NAMETRAC(I)
+          MNEMO(33+I)  = 'T'//I_IN_2_LETTERS(I)//'   '
+        ENDDO
+!       OMEGA FOR SECONDARY CURRENTS
+        IF(SECCURRENTS) THEN
+          TEXTE(33+NTRAC) = NAMETRAC(NTRAC)
+          TEXTPR(33+NTRAC)= NAMETRAC(NTRAC)
+          MNEMO(33+NTRAC) = 'OMEGA   '
+        ENDIF
+      ENDIF
+      IF(N_NAMES_PRIV.GT.0) THEN
+        DO I=1,N_NAMES_PRIV
+          TEXTE(22+I)  = NAMES_PRIVE(I)
+          TEXTPR(22+I) = NAMES_PRIVE(I)
         ENDDO
       ENDIF
 !
@@ -836,7 +920,6 @@
 !
       RETURN
       END
-!
 !                    *****************
                      SUBROUTINE EXACTE
 !                    *****************
@@ -867,9 +950,8 @@
 ! |________________|____|______________________________________________|
 !**********************************************************************
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER I,J,NPOIN
       INTEGER, PARAMETER :: ITMAX = 4000
@@ -1009,7 +1091,7 @@
             IF(H(I).LE.0.D0)THEN
               WRITE(LU,*)'NEGATIVE H FOR I:',I
               WRITE(LU,*)'H IS EQUAL :',H(I)
-              WRITE(LU,*),'BORDED BY: ', XIN(J),XIN(J+1)
+              WRITE(LU,*)'BORDED BY: ', XIN(J),XIN(J+1)
               CALL PLANTE(1)
               STOP
             ENDIF

@@ -57,6 +57,8 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_ANAVEN => ANAVEN
       IMPLICIT NONE
 !
 !     WHEN COUPLING WITH TELEMAC-2D, THIS WILL ALLOW A COPY OF WIND
@@ -64,8 +66,6 @@
 !
 !     USE DECLARATIONS_TELEMAC2D, ONLY : WINDX,WINDY
 !
-      INTEGER LNG,LU
-      COMMON/INFO/ LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

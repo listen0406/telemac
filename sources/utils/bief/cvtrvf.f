@@ -8,10 +8,10 @@
      & OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,LIMTRA,KDIR,KDDL,NPTFR,FLBOR,
      & YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
      & RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,NCO_DIST,NSP_DIST,
-     & YAFLULIM,FLULIM)
+     & YAFLULIM,FLULIM,SLVTRA)
 !
 !***********************************************************************
-! BIEF   V7P1 
+! BIEF   V7P2
 !***********************************************************************
 !
 !brief    DISTRIBUTIVE EXPLICIT OR IMPLICIT ADVECTOR.
@@ -62,12 +62,20 @@
 !+   VOLU2D added.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/08/2015
+!+        01/09/2015
 !+        V7P1
 !+   Now with the locally implicit predictor-corrector.
 !+   Call of CFLVF changed, with option OPTCFL added in the arguments.
 !+   For locally implicit schemes, fluxes may be reduced with array
-!+   FLULIM.
+!+   FLULIM. The solver configuration of tracers is copied but the
+!+   choice of the solver, if not GMRES or direct, is set to Jacobi
+!+   in TVF_IMP.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        30/06/2016
+!+        V7P2
+!+   Stability criterion for the LIPS scheme was too restrictive
+!+   compared to theory. The real theoretical value is now taken.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
@@ -123,6 +131,7 @@
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
 !| S              |-->| VOID STRUCTURE
+!| SLVTRA         |-->| SOLVER CONFIGURATION FOR TRACER DIFFUSION.
 !| SM             |-->| SOURCE TERMS.
 !| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
 !| SMI            |-->| IMPLICIT SOURCE TERM
@@ -150,9 +159,8 @@
       USE BIEF, EX_CVTRVF => CVTRVF
       USE INTERFACE_PARALLEL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -177,6 +185,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE
       TYPE(BIEF_MESH)                 :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
+      TYPE(SLVCFG), INTENT(IN)        :: SLVTRA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -212,32 +221,23 @@
 !
 !-----------------------------------------------------------------------
 !
-!     LOCALLY DECLARED AND HARDCODED SOLVER OPTIONS FOR IMPLICIT SCHEMES
+!     SOLVER OPTIONS FOR IMPLICIT SCHEMES : SLVTRA TAKEN BUT EITHER
+!                                           GMRES OR DIRECT ASKED
+!                                           AND HARDCODED HERE
+!                                           KRYLOV DIMENSION SET TO 3
 !
-      SLVPSI%SLV=7
-!     SLVPSI%SLV=8
-      SLVPSI%NITMAX=100
-      SLVPSI%PRECON=2
+!     SEE ALSO TVF_IMP WITH A JACOBI METHOD
+!
+      SLVPSI%SLV   =SLVTRA%SLV
+      SLVPSI%NITMAX=SLVTRA%NITMAX
+      SLVPSI%PRECON=SLVTRA%PRECON
+      SLVPSI%KRYLOV=SLVTRA%KRYLOV
+      SLVPSI%EPS   =SLVTRA%EPS
+      SLVPSI%ZERO  =SLVTRA%ZERO
+!
 !     CHANGING THIS WILL TRIGGER CHANGING THE SIZE OF TB2 IN CALLING
 !     PROGRAMMES
       SLVPSI%KRYLOV=3
-      SLVPSI%EPS=1.D-12
-      SLVPSI%ZERO=1.D-10
-!
-!-----------------------------------------------------------------------
-!
-      IF(AM2%STO.NE.3.AND.OPTADV.EQ.4) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF : STOCKAGE PAR SEGMENTS REQUIS'
-          WRITE(LU,*) '         AVEC SCHEMA N OU PSI IMPLICITE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF: EDGE-BASED STORAGE REQUESTED WITH'
-          WRITE(LU,*) '        IMPLICIT N OR PSI SCHEME'
-        ENDIF
-        CALL PLANTE(1)
-        STOP
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -276,17 +276,56 @@
 !
 !-----------------------------------------------------------------------
 !
-!     EXTRACTS THE OPTIONS
+!     CHECKING OPTIONS
+!
+      IF(OPTADV.LT.1.OR.OPTADV.GT.4) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'CVTRVF : OPTION DU SCHEMA DE CONVECTION'
+          WRITE(LU,*) '         INCONNUE : ',OPTADV
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'CVTRVF: OPTION OF ADVECTION SCHEME'
+          WRITE(LU,*) '        UNKNOWN: ',OPTADV
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+      IF(AM2%STO.NE.3.AND.OPTADV.EQ.4) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'CVTRVF : STOCKAGE PAR SEGMENTS REQUIS'
+          WRITE(LU,*) '         AVEC SCHEMA N OU PSI IMPLICITE'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'CVTRVF: EDGE-BASED STORAGE REQUESTED WITH'
+          WRITE(LU,*) '        IMPLICIT N OR PSI SCHEME'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!     EXTRACTS OTHER OPTIONS
 !
       IOPT2=IOPT/10
       IOPT1=IOPT-10*IOPT2
 !
-      IF(IOPT1.NE.0.AND.IOPT1.NE.1.AND.IOPT1.NE.2.AND.IOPT1.NE.3) THEN
+      IF(IOPT1.LT.1.OR.IOPT1.GT.3) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'CVTRVF : OPTION IOPT1=',IOPT1,' INCONNUE'
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'CVTRVF : OPTION IOPT1=',IOPT1,' UNKNOWN'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+      IF(IOPT2.LT.0.OR.IOPT2.GT.1) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'CVTRVF : OPTION IOPT2=',IOPT2,' INCONNUE'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'CVTRVF : OPTION IOPT2=',IOPT2,' UNKNOWN'
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -310,7 +349,7 @@
       ENDIF
 !
 !     SELECTING THE IMPLICITATION COEFFICIENT
-!     
+!
       IF(LIPS) THEN
 !       ADAPTIVE IMPLICIT, N OR PSI
       ELSEIF((IOPT1.EQ.2.OR.IOPT1.EQ.3).AND.OPTADV.EQ.3) THEN
@@ -455,7 +494,7 @@
         IF(LIPS.AND.YAFLULIM) THEN
           DO I=1,MESH%NSEG
             FXMAT(I)=FXMAT(I)*FLULIM(I)
-          ENDDO        
+          ENDDO
         ENDIF
 !
 !       CANCELS FLUXES TO AND FROM MASKED POINTS
@@ -486,9 +525,8 @@
         SECU=1.D0
         COEMIN=-1.D0
       ELSEIF(LIPS) THEN
-!       SAME AS PREDICOR
         SECU=1.D0
-        COEMIN=-1.D0
+        COEMIN=0.D0
       ELSE
         SECU=0.99D0
         COEMIN=0.D0
@@ -540,7 +578,7 @@
 !
 !     CASE OF ADAPTIVE IMPLICIT N OR PSI SCHEME
 !
-      IF(LIPS) THEN   
+      IF(LIPS) THEN
         SECU=0.9999999D0
         DO I=1,HN%DIM1
 !         FOR CLASSICAL N-SCHEME
@@ -553,7 +591,7 @@
         DDT=DT/NSP_DIST/SECU
       ENDIF
 !
-      DDT=MIN(DDT,DT_REMAIN)  
+      DDT=MIN(DDT,DT_REMAIN)
 !
 !     T2 WILL TAKE THE SUCCESSIVE VALUES OF H
 !     AT THE BEGINNING OF THE SUB-TIMESTEP
@@ -611,7 +649,7 @@
 !       WITHOUT THE DERIVATIVE IN TIME
         DO I=1,HN%DIM1
           DFDT(I)=0.D0
-        ENDDO 
+        ENDDO
         CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
      &                    MESH%ELTSEG%I,MESH%ORISEG%I,
      &                    FXMATPAR,MESH%NSEG,
@@ -619,9 +657,10 @@
      &                    MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
 !    &                    FI_I               HDFDT
      &                    T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
-     &                    YAFLULIM,FLULIM)
+!                                         FN
+     &                    YAFLULIM,FLULIM,T4)
 !       NO, WILL GO INTO SM THAT IS NOT ASSEMBLED
-!       IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH) 
+!       IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
 !
 !       BUILDING AND SOLVING THE LINEAR SYSTEM (NORMAL OR PREDICTOR)
 !
@@ -652,7 +691,14 @@
               DO I=1,HN%DIM1
                 FMIN%R(I)=T4%R(I)
                 FMAX%R(I)=T4%R(I)
-              ENDDO 
+              ENDDO
+              DO I=1,NPTFR
+                IF(LIMTRA(I).EQ.KDIR) THEN
+                  N=MESH%NBOR%I(I)
+                  FMIN%R(N)=MIN(FMIN%R(N),FBOR%R(I))
+                  FMAX%R(N)=MAX(FMAX%R(N),FBOR%R(I))
+                ENDIF
+              ENDDO
               DO IELEM=1,MESH%NELEM
                 I1=MESH%IKLE%I(IELEM)
                 I2=MESH%IKLE%I(IELEM+  MESH%NELMAX)
@@ -675,15 +721,15 @@
               DO I=1,HN%DIM1
                 F%R(I)=MIN(F%R(I),T4%R(I)+0.5D0*(FMAX%R(I)-T4%R(I)))
                 F%R(I)=MAX(F%R(I),T4%R(I)+0.5D0*(FMIN%R(I)-T4%R(I)))
-              ENDDO 
+              ENDDO
             ENDIF
 !
 !           FOR GETTING THE EXPLICIT PSI CONTRIBUTION
 !           WITH THE DERIVATIVE IN TIME
             DO I=1,HN%DIM1
 !             HERE DFDT=H*DFDT WITH SEMI IMPLICIT H
-              DFDT(I)=HNP1MT%R(I)*(F%R(I)-T4%R(I))/DDT          
-            ENDDO 
+              DFDT(I)=HNP1MT%R(I)*(F%R(I)-T4%R(I))/DDT
+            ENDDO
             CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
@@ -691,7 +737,8 @@
      &                        MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
-     &                        YAFLULIM,FLULIM)
+!                                             FSTAR
+     &                        YAFLULIM,FLULIM,F)
 !
             CALL TVF_IMP(F%R,T4%R,FXMAT,
      &               FXMATPAR,UNSV2D%R,DDT,
@@ -719,16 +766,23 @@
 !
       IF(PREDICOR.AND.NCO_DIST.GT.0) THEN
 !
-        DO ICOR=1,NCO_DIST 
+        DO ICOR=1,NCO_DIST
 !
 !       CASES WITH A LIMITATION OF THE FIRST CORRECTOR
-!     
+!
         IF(OPTADV.EQ.3.OR.ICOR.GT.1) THEN
 !         COMPUTING THE MINIMUM AND MAXIMUM
           DO I=1,HN%DIM1
             FMIN%R(I)=T4%R(I)
             FMAX%R(I)=T4%R(I)
-          ENDDO 
+          ENDDO
+          DO I=1,NPTFR
+            IF(LIMTRA(I).EQ.KDIR) THEN
+              N=MESH%NBOR%I(I)
+              FMIN%R(N)=MIN(FMIN%R(N),FBOR%R(I))
+              FMAX%R(N)=MAX(FMAX%R(N),FBOR%R(I))
+            ENDIF
+          ENDDO
           DO IELEM=1,MESH%NELEM
             I1=MESH%IKLE%I(IELEM)
             I2=MESH%IKLE%I(IELEM+  MESH%NELMAX)
@@ -762,12 +816,12 @@
               F%R(I)=MIN(F%R(I),T4%R(I)+TWOTHIRDS*(FMAX%R(I)-T4%R(I)))
               F%R(I)=MAX(F%R(I),T4%R(I)+TWOTHIRDS*(FMIN%R(I)-T4%R(I)))
             ENDDO
-          ENDIF 
+          ENDIF
         ELSEIF(OPTADV.EQ.2.AND.ICOR.GT.1) THEN
           DO I=1,HN%DIM1
             F%R(I)=MIN(F%R(I),T4%R(I)+0.5D0*(FMAX%R(I)-T4%R(I)))
             F%R(I)=MAX(F%R(I),T4%R(I)+0.5D0*(FMIN%R(I)-T4%R(I)))
-          ENDDO 
+          ENDDO
         ENDIF
 !
         DO I=1,HN%DIM1
@@ -786,11 +840,11 @@
           MASS_BAL=.TRUE.
         ELSE
           MASS_BAL=.FALSE.
-        ENDIF 
+        ENDIF
         DO I=1,HN%DIM1
 !         WILL BE FSTAR IN TVF_2
           T6%R(I)=F%R(I)
-        ENDDO    
+        ENDDO
         CALL TVF_2(F%R,T6%R,T4%R,VOLU2D%R,UNSV2D%R,DDT,
      &             FLBOUND%R,FXBORPAR%R,FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &             MESH%NPOIN,MESH%NPTFR,MESH%NBOR%I,LIMTRA,KDIR,KDDL,
@@ -808,7 +862,7 @@
 !
 !     PREPARING FOR FURTHER ITERATIONS
 !
-      IF(.NOT.(LIPS.AND.NCO_DIST.EQ.1)) THEN
+      IF(.NOT.(LIPS.AND.NSP_DIST.EQ.1)) THEN
 !
         DO I=1,HN%DIM1
 !         T4 IS F(N+1)
@@ -826,7 +880,7 @@
 !
       IF(DT_REMAIN.NE.0.D0.AND.NIT.LT.NITMAX) GO TO 100
 !
-      IF(NIT.GE.NITMAX) THEN
+      IF(NIT.GE.NITMAX.AND.OPTADV.NE.4) THEN
         IF(LNG.EQ.1) WRITE(LU,900) NIT
         IF(LNG.EQ.2) WRITE(LU,901) NIT
 900     FORMAT(1X,'CVTRVF : ',1I6,' SOUS-ITERATIONS DEMANDEES POUR LE'

@@ -37,28 +37,37 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  R.ATA
+!+        21/01/2016
+!+        V7P2
+!+   coupling with waqtel
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF
-      USE INTERFACE_TELEMAC3D
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
+      USE DECLARATIONS_WAQTEL , ONLY : WAQ_FILES,MAXLU_WAQ,WAQPROCESS
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_TELEMAC2D, ONLY:WINDX,WINDY
+      USE INTERFACE_TELEMAC3D
+      USE INTERFACE_WAQTEL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER     LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
+      CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
 !
       CHARACTER(LEN=250) PATH
-      CHARACTER(LEN=144) MOTCAR(300),FILE_DESC(4,300)
+      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
 !
 !======================================================================
 !
@@ -72,20 +81,7 @@
 !
 ! WRITES A BANNER TO THE LISTING
 !
-      IF(LNG.EQ.1) WRITE(LU,100)
-      IF(LNG.EQ.2) WRITE(LU,101)
-      WRITE(LU,102)
-100   FORMAT(///,78('-'),/,1X,'LISTING DE TELEMAC-3D ',/)
-101   FORMAT(///,78('-'),/,1X,'LISTING OF TELEMAC-3D ',/)
-102   FORMAT(/////,
-     &14X,'   TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC',/,
-     &14X,'     T    E      L      E      MM MM  A   A  C    ',/,
-     &14X,'     T    EEE    L      EEE    M M M  AAAAA  C    ',/,
-     &14X,'     T    E      L      E      M   M  A   A  C    ',/,
-     &14X,'     T    EEEEE  LLLLL  EEEEE  M   M  A   A  CCCCC',/,
-     &14X,'                                                  ',/,
-     &14X,'            3D   VERSION 7.0   FORTRAN 90    ',/,
-     &14X,/////)
+      CALL PRINT_HEADER(CODE1,'                        ')
 !
 !-----------------------------------------------------------------------
 ! READS THE STEERING FILE
@@ -98,7 +94,9 @@
       IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE1,T3D_FILES,MAXLU_T3D,PATH,NCAR,
      &                     INCLUS(COUPLING,'SISYPHE').OR.
-     &                     INCLUS(COUPLING,'TOMAWAC') ,IFLOT,1,.FALSE.)
+     &                     INCLUS(COUPLING,'TOMAWAC').OR.
+     &                     INCLUS(COUPLING,'WAQTEL'),
+     &                     IFLOT,1,.FALSE.)
 !
 !-----------------------------------------------------------------------
 !
@@ -112,26 +110,19 @@
 !
       IF(INCLUS(COUPLING,'SISYPHE')) THEN
 !
-        IF(LNG.EQ.1) WRITE(LU,103)
-        IF(LNG.EQ.2) WRITE(LU,104)
-        WRITE(LU,105)
-103     FORMAT(/////,1X,'LISTING DE SISYPHE AVEC COUPLAGE',78('-'))
-104     FORMAT(/////,1X,'LISTING OF SISYPHE WITH COUPLING',78('-'))
-105     FORMAT(/////,
-     &  14X,'    SSSS I   SSSS Y   Y PPPP  H   H EEEEE' ,/,
-     &  14X,'   S     I  S      Y Y  P   P H   H E    ' ,/,
-     &  14X,'    SSS  I   SSS    Y   PPPP  HHHHH EEEE  ',/,
-     &  14X,'       S I      S   Y   P     H   H E     ',/,
-     &  14X,'   SSSS  I  SSSS    Y   P     H   H EEEEE' ,/,
-     &  14X,'                                          ',/,
-     &  14X,'                VERSION 7.0               ',/,
-     &  14X,'      COUPLED WITH TELEMAC-3D INTERNALLY  ',/,
-     &  14X,/////)
+        CALL PRINT_HEADER(CODE2,CODE1)
 !
       CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,CODE1)
+!
       CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,PATH,NCAR,
      &                     INCLUS(COUPLING,'SISYPHE'),IFLOT,2,.FALSE.)
+!
+!     RESETS TELEMAC3D CONFIGURATION
+!
       CALL CONFIG_CODE(1)
+!
+!     MEMORY ORGANIZATION
+!
       CALL POINT_SISYPHE
 !
       ENDIF
@@ -142,45 +133,65 @@
 !
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !
-        WRITE(LU,106)
-        WRITE(LU,107)
-106     FORMAT(100('-'),////////,
-     &  16X,
-     &  'TTTTT  OOOOO  M   M  AAAAA  W   W  AAAAA  CCCCC '
-     &  ,/,16X,
-     &  '  T    O   O  MM MM  A   A  W   W  A   A  C     '
-     &  ,/,16X,
-     &  '  T    O   O  M W M  AAAAA  W W W  AAAAA  C     '
-     &  ,/,16X,
-     &  '  T    O   O  M   M  A   A  WW WW  A   A  C     '
-     &  ,/,16X,
-     &  '  T    OOOOO  M   M  A   A  W   W  A   A  CCCCC '
-     &  ,//)
-107     FORMAT(15X,
-     &  '               |    |    |                 '
-     &  ,/,15X,
-     &  '              )_)  )_)  )_) _              '
-     &  ,/,15X,
-     &  '             )___))___))___)\              '
-     &  ,/,15X,
-     &  '             )____)____)_____)\\           '
-     &  ,/,15X,
-     &  '           _____|____|____|____\\\__       '
-     &  ,/,15X,
-     &  '  ---------\               7.0  /---------  '
-     &  ,/,15X,
-     & '    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
-     &  ,/,15X,
-     &  '         ^^^^      ^^^^     ^^^    ^^      '
-     &  ,/,15X,
-     &  '             ^^^^      ^^^                 '
-     &,///)
+        CALL PRINT_HEADER(CODE3,CODE1)
 !
       CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
       CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
      &                     .TRUE.,IFLOT,3,.FALSE.)
+!
+!     RESETS TELEMAC3D CONFIGURATION
+!
       CALL CONFIG_CODE(1)
+!
+!     MEMORY ORGANIZATION
+!
       CALL POINT_TOMAWAC
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     INITIALISES WAQTEL
+!
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+!
+        WRITE(LU,108)
+        WRITE(LU,109)
+108   FORMAT(100('-'),////////,
+     &16X,
+     &'W   W  AAAAA  QQQQQ  TTTTT  EEEEE  L     ',/,16X,
+     &'W   W  A   A  Q   Q    T    E      L     ',/,16X,
+     &'W W W  AAAAA  Q Q Q    T    EEE    L     ',/,16X,
+     &'WW WW  A   A  Q  QQ    T    E      L     ',/,16X,
+     &'W   W  A   A  QQQQQ    T    EEEEE  LLLLL ',//)
+109   FORMAT(15X,
+     &"                                           ",/,15X,
+     &"                                           ",/,15X,
+     &"         ,      ,      ,      ,            ",/,15X,
+     &"         )\     )\     )\     )\           ",/,15X,
+     &"        /  \   /  \   /  \   /  \          ",/,15X,
+     &"       '    ' '    ' '    ' '    '         ",/,15X,
+     &"       ',  ,' ',  ,' ',  ,' ',  ,'         ",/,15X,
+     &"         `'     `'     `'     `'           ",/,15X,
+     &"                                           ",///)
+!
+      CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,CODE4)
+      CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
+     &                     .TRUE.,IFLOT,4,.FALSE.)
+!
+!     UPDATING TRACER INFORMATION OF WAQTEL
+!
+      CALL NAMETRAC_WAQ(TEXT3,TEXTP3,NAMETRAC,NTRAC,IND_T,
+     &                  MAXTRA,SCHCTA,VISCTA,3)
+!
+!     RESETS TELEMAC2D CONFIGURATION
+!
+      CALL CONFIG_CODE(1)
+!
+!     MEMORY ORGANISATION
+!
+      CALL POINT_WAQTEL(WAQPROCESS,MESH2D,IELM2H,VENT,WINDX,WINDY,
+     &                  ATMOS,PATMOS,MESH3D,IELM3)
 !
       ENDIF
 !
@@ -200,6 +211,11 @@
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
         CALL CONFIG_CODE(3)
         CALL BIEF_CLOSE_FILES(CODE3,WAC_FILES,MAXLU_WAC,.FALSE.)
+      ENDIF
+!
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+        CALL CONFIG_CODE(4)
+        CALL BIEF_CLOSE_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,.FALSE.)
       ENDIF
 !
 !-----------------------------------------------------------------------

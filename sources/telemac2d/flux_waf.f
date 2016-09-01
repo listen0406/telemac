@@ -56,9 +56,8 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_FLUX_WAF => FLUX_WAF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -286,7 +285,7 @@
 !
 !   TVD COEFFICIENTS
 !
-      WL     = 0.5D0*(1.D0 + SIGN(1.D0,CL)*LIM_RL) !DSIGN(A,B)=|A|*SIGN(B)
+      WL     = 0.5D0*(1.D0 + SIGN(1.D0,CL)*LIM_RL) !SIGN(A,B)=|A|*SIGN(B)
       WR     = 0.5D0*(1.D0 - SIGN(1.D0,CR)*LIM_RR)
       WLR    = 0.5D0*(SIGN(1.D0,CR)*LIM_RR - SIGN(1.D0,CL)*LIM_RL)
       WLSTAR = 0.5D0*(1.D0 + SIGN(1.D0,CSTAR)*LIM_RSTAR)

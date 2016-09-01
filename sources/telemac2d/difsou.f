@@ -2,13 +2,13 @@
                      SUBROUTINE DIFSOU
 !                    *****************
 !
-     &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJTR,ISCE,DSCE,TSCE,
+     &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NSIPH,ENTSIP,SORSIP,
      & DSIP,TSIP,NBUSE,ENTBUS,SORBUS,DBUS,TBUS,NWEIRS,TYPSEUIL,
      & N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,TWEIRB)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1      
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -25,7 +25,7 @@
 !
 !history  J-M HERVOUET (LNHE)
 !+        01/10/2009
-!+
+!+       V6P0
 !+   MODIFIED TEST ON ICONVF(3)
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
@@ -79,9 +79,15 @@
 !+   Treatment of sources modified for distributive schemes.
 !
 !history  J-M HERVOUET (LNHE)
-!+        16/06/2015
+!+        18/09/2015
 !+        V7P1
-!+   FAC is now an integer.
+!+   FAC is now an integer. NREJET is now the number of sources, before
+!+   NREJTR was sent by telemac2d.f.
+!
+!history  R. ATA (LNHE)
+!+        02/11/2015
+!+        V7P1
+!+   Updates for water quality: new subroutine for weir reaeration
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
@@ -99,7 +105,7 @@
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
 !| NBUSE          |-->| NUMBER OF TUBES
-!| NREJTR         |-->| NUMBER OF POINT SOURCES AS GIVEN BY TRACERS KEYWORDS
+!| NREJET         |-->| NUMBER OF POINT SOURCES.
 !| NSIPH          |-->| NUMBER OF CULVERTS
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| NWEIRS         |-->| NUMBER OF WEIRS
@@ -124,20 +130,22 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_TELEMAC2D, ONLY : LOITRAC, COEF1TRAC, QWA, QWB,
-     &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,MESH,MSK,MASKEL,
-     &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,WATQUA,IND_T,
-     &  ICONVFT,OPTADV_TR,WNODES_PROC,WNODES
-      USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,FORMRS,O2SATU,ADDTR,
-     &                              WATTEMP,RSW,ABRS
+      USE DECLARATIONS_TELEMAC2D, ONLY: LOITRAC, COEF1TRAC, QWA, QWB,
+     &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
+     &  T11,T12,MESH,MSK,
+     &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,IND_T,LT,
+     &  ICONVFT,OPTADV_TR,PATMOS,LISTIN,GRAV,ZF,DEBUG,IND_S,MASKEL,
+     &  MARDAT,MARTIM,LAMBD0,PHI0
+      USE DECLARATIONS_WAQTEL,ONLY: FORMRS,O2SATU,ADDTR,WAQPROCESS,
+     &  WATTEMP,RSW,ABRS,RAYEFF
+      USE INTERFACE_WAQTEL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN)    :: ISCE(*),NREJTR,NTRAC
+      INTEGER          , INTENT(IN)    :: ISCE(*),NREJET,NTRAC
       INTEGER          , INTENT(IN)    :: NSIPH,NBUSE,NWEIRS
       INTEGER          , INTENT(IN)    :: N_NGHB_W_NODES
       INTEGER          , INTENT(IN)    :: ENTSIP(NSIPH),SORSIP(NSIPH)
@@ -185,19 +193,33 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
+!     INITIALIALIZATION OF YASMI
+      IF(LT.EQ.1)THEN
+        DO ITRAC=1,NTRA   
+          IF(LOITRAC(ITRAC).EQ.0) THEN
+            YASMI(ITRAC)=.FALSE.
+          ELSEIF(LOITRAC(ITRAC).EQ.1) THEN
+            YASMI(ITRAC)=.TRUE.
+          ELSE
+            IF(LNG.EQ.1) WRITE(LU,*) 'DIFSOU : LOI NON PROGRAMMEE'
+            IF(LNG.EQ.2) WRITE(LU,*) 'DIFSOU : LAW NOT IMPLEMENTED'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDDO
+!       WHEN COUPLING WITH WAQTEL, PREPARE IMPLICIT SOURCE TERMS
+!
+        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+          CALL YASMI_WAQ(NTRA,YASMI)
+        ENDIF
+      ENDIF
 !
 !     IMPLICIT SOURCE TERMS (DEPENDING ON THE LAW CHOSEN)
 !
       DO ITRAC=1,NTRA
-        IF(LOITRAC(ITRAC).EQ.0) THEN
-          YASMI(ITRAC)=.FALSE.
-        ELSEIF(LOITRAC(ITRAC).EQ.1) THEN
-          YASMI(ITRAC)=.TRUE.
+        IF(LOITRAC(ITRAC).EQ.1) THEN
           CALL OS('X=CY    ',X=TIMP%ADR(ITRAC)%P,Y=HPROP,
      &            C=-2.3D0/COEF1TRAC(ITRAC)/3600.D0)
-        ELSE
-          IF(LNG.EQ.1) WRITE(LU,*) 'DIFSOU : LOI NON PROGRAMMEE'
-          IF(LNG.EQ.2) WRITE(LU,*) 'DIFSOU : LAW NOT IMPLEMENTED'
         ENDIF
       ENDDO
 !
@@ -227,10 +249,10 @@
 !
       DO ITRAC=1,NTRA
 !
-        IF(NREJTR.GT.0) THEN
-!       
-          DO I = 1 , NREJTR
-!         
+        IF(NREJET.GT.0) THEN
+!
+          DO I = 1 , NREJET
+!
             IR = ISCE(I)
 !           TEST IR.GT.0 FOR THE PARALLELISM
             IF(IR.GT.0) THEN
@@ -248,8 +270,8 @@
 !             BECAUSE THEY WILL DO THE JOB THEMSELVES
 !
               DISTRI=.FALSE.
-              IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE. 
-              IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE. 
+              IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE.
+              IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE.
 !
               IF(.NOT.DISTRI) THEN
 !               SOURCE TERM ADDED TO THE MASS OF TRACER
@@ -263,14 +285,14 @@
                 TRASCE = TRASCE - (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
               ENDIF
               TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR)+TRASCE
-! 
+!
 !             THE IMPLICIT PART OF THE TERM - T * SCE
 !             IS DEALT WITH IN CVDFTR.
-!         
+!
             ENDIF
-!         
+!
           ENDDO
-!       
+!
         ENDIF
 !
         IF(NSIPH.GT.0) THEN
@@ -375,8 +397,9 @@
 !              H1 = 0.D0
 !              TRUP = 0.D0
 !              IF(IR.GT.0) THEN
-!!               RECUPERATE H FOR WAQ
-!                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
+!!               RECUPERATE H FOR WAQ (O2 OR EUTRO)
+!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
+!     &                                            WAQPROCESS.EQ.3))THEN
 !                  H1   = HPROP%R(IR)
 !                  TRUP = TN%ADR(NTRAC-ADDTR+1)%P%R(IR)
 !                  IF(NCSIZE.GT.1)THEN 
@@ -388,78 +411,50 @@
 !              H2   = 0.D0
 !              TRDO = 0.D0
 !              IF(IR.GT.0) THEN
-!!               RECUPERATE H FOR WAQ
-!                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN 
+!!               RECUPERATE H FOR WAQ (O2 OR EUTRO)
+!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
+!     &                                            WAQPROCESS.EQ.3))THEN
 !                  H2  = HPROP%R(IR)
 !                  IF(NCSIZE.GT.1)THEN 
 !                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
 !                  ENDIF
 !                ENDIF
 !!               CONTRIBUTION TO WAQ
-!                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
-!                  DZ= ABS(H2-H1)
-!                  RSW = 0.D0
-!!                 LETS'S COMPUTE RS IF IT IS NOT TAKEN CONSTANT
-!                  IF(FORMRS.NE.0) THEN
-!                    AB=ABRS(1)*ABRS(2)
-!!                   GAMESON FORMULA 1
-!                    IF(FORMRS.EQ.1)     THEN
-!                      RSW=1.D0+0.5D0*AB*DZ
-!!                   GAMESON FORMULA2
-!                    ELSEIF(FORMRS.EQ.2) THEN
-!                      RSW = 0.11D0*AB*(1.D0+0.046D0*WATTEMP)*DZ
-!!                   WRL FORMULA 1 (NO NEED TO AB ? )
-!                    ELSEIF(FORMRS.EQ.3 )THEN
-!                      RSW = 1.D0+0.69D0*DZ*(1.D0-0.11D0*DZ ) 
-!     &                      *( 1.D0+0.046D0*WATTEMP)
-!!                   WRL FORMULA 2
-!                    ELSEIF (FORMRS.EQ.4)THEN
-!                      RSW = 1.D0+0.38D0*AB*DZ*(1.D0-0.11D0*DZ)
-!     &                      * (1.D0+0.046D0*WATTEMP )
-!                    ELSE
-!                      IF(LNG.EQ.1)THEN
-!                        WRITE(LU,*)'FORMULE DE RS (REAERATION AU SEUIL)'
-!                        WRITE(LU,*)'INCONNUE  :',FORMRS
-!                        WRITE(LU,*)'LES CHOIX POSSIBLES SONT DE 1 A 4'
-!                      ELSE
-!                        WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
-!                        WRITE(LU,*)' NOT VALID  :',FORMRS
-!                        WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
-!                      ENDIF
-!                      CALL PLANTE(1)
-!                      STOP                             
-!                    ENDIF
-!!
-!!                   FORCING O2 DENSITY DOWNSTREAM THE WEIR
-!!                   
-!                    IF(ABS(RSW).GT.EPS)THEN
-!                      TRDO = O2SATU + (TRUP-O2SATU)/RSW
-!                    ELSE
-!                      WRITE(LU,*)'DIFSOU:RSW VERY SMALL',RSW
-!                      CALL PLANTE(1)
-!                      STOP
-!                    ENDIF
-!                    IF(NCSIZE.GT.1)TRDO = P_DMIN(TRDO)+P_DMAX(TRDO)
-!                    TN%ADR(NTRAC-ADDTR+1)%P%R(IR)=TRDO
-!                  ENDIF
+!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
+!    &                                             WAQPROCESS.EQ.3))THEN                  DZ= ABS(H2-H1)
+!       warning: this process is a bit strange and then difficult to
+!                implement: impose that tracer TN increases spontaneously
+!                under the effect of "nothing" (sources,boundary conditions... )
+!                needs to think more about it.
+!                  CALL REAER_WEIR (FORMRS,H1,H2,ABRS,WATTEMP,EPS,
+!     &                             O2SATU,TRUP,TN,ADDTR,WAQPROCESS,
+!     &                             IR,NTRAC)
+
 !                ENDIF
 !              ENDIF               
           ENDDO
         ENDIF
 !
         IF(NCSIZE.GT.1.AND.
-     &     (NREJTR.GT.0.OR.NSIPH.GT.0.OR.NBUSE.GT.0.OR.
-     &      (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
-          MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
+     &     (NREJET.GT.0.OR.NSIPH.GT.0.OR.NBUSE.GT.0.OR.
+     &     (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
+           MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
         ENDIF
 !
       ENDDO
 !
 !     WATER QUALITY CONTRIBUTION TO TRACER SOURCES
-      IF(WATQUA)THEN
-        CALL SOURCE_WAQ(NPOIN,TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,
-     &                  AT,DT,NTRAC,WAQPROCESS)
+!
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+      IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_WAQ'
+        CALL SOURCE_WAQ
+     & (NPOIN,NPOIN,TEXP,TIMP,TN,NTRAC,WAQPROCESS,RAYEFF,IND_T,IND_S,H,
+     &  HPROP,U,V,CF,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,
+     &  PATMOS,LISTIN,GRAV,ZF,DEBUG,MASSOU,DT,2,VOLU2D,1,LAMBD0,PHI0,
+     &  AT,MARDAT,MARTIM,MESH%X)
+      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
       ENDIF
+
 !
 !-----------------------------------------------------------------------
 !
@@ -485,7 +480,7 @@
 !       INITIALISATIONS
 !
         CALL OS('X=0     ',X=TSCEXP%ADR(NTRAC)%P)
-        YASMI(NTRAC)=.TRUE.   
+        YASMI(NTRAC)=.TRUE.
 !
 !       SOURCE TERMS
 !
@@ -522,7 +517,7 @@
         MASSOU(NTRAC)=MASSOU(NTRAC)*DT
         IF(NCSIZE.GT.1) MASSOU(NTRAC)=P_DSUM(MASSOU(NTRAC))
 !
-      ENDIF     
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

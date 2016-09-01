@@ -40,9 +40,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 #if defined (HAVE_MPI)
       INTEGER IER
@@ -56,7 +55,7 @@
 !
 !     AVOIDS EXITING BEFORE EVERYTHING IS DONE IN OTHER PROCESSORS
 !
-      CALL MPI_BARRIER(MPI_COMM_WORLD,IER)
+      CALL MPI_BARRIER(COMM,IER)
 !
 !     EXITS
 !

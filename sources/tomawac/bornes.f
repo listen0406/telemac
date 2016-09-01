@@ -42,10 +42,10 @@
 !| XM             |-->| PARAMETER XM OF THE FUNCTION TO INTGRATE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_BORNES => BORNES
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/ LNG,LU
 !
 !     VARIABLES IN ARGUMENT
 !     """""""""""""""""""""
@@ -60,8 +60,8 @@
 !
 !.....EXTERNAL FUNCTIONS
 !     """"""""""""""""""
-      DOUBLE PRECISION  FONCRO
-      EXTERNAL          FONCRO
+!      DOUBLE PRECISION  FONCRO
+!      EXTERNAL          FONCRO
 !
 !
       I1  = 11

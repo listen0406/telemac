@@ -30,10 +30,9 @@
       USE CONV_CGNS
       USE CONV_UNV
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -48,6 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER :: I
 !=======================================================================
 !     READING MESH FILE AND FILLING MESH_OBJ
 !=======================================================================
@@ -98,6 +98,18 @@
 
       ! CHECK IF THE MESH IS COMPLETE
       IF(DEBUG) CALL CHECK_MESH
+!
+!=======================================================================
+!     Translation of Mesh ?
+!=======================================================================
+!
+      IF(TRANSLATE) THEN
+        DO I=1,MESH2%NPOIN
+          MESH2%X(I) = MESH2%X(I) + DX
+          MESH2%Y(I) = MESH2%Y(I) + DY
+        ENDDO
+      ENDIF
+
 !
 !=======================================================================
 !     WRITING MESH_OBJ INTO FILE

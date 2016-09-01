@@ -62,9 +62,8 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER I,IG,IG0,IGP1
 !
@@ -80,8 +79,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      PARAMETER( PI = 3.1415926535897932384626433D0 , DEGRAD=PI/180.D0 )
-      PARAMETER( RADDEG = 180.D0 / PI )
+!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+      PI = 4.D0 * ATAN( 1.D0 )
+      DEGRAD = PI / 180.D0
+!      PARAMETER( PI = 3.1415926535897932384626433D0 , DEGRAD=PI/180.D0 )
+      RADDEG = 180.D0 / PI
+!      PARAMETER( RADDEG = 180.D0 / PI )
+!< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

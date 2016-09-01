@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|utils|partel
 module: partel
-liborder: special parallel hermes bief partel
+liborder: special hermes parallel bief partel
 name: HOMERE_PARTEL
 
 [bief]
@@ -12,14 +12,12 @@ files: bief_def.f
   front2.f
   voisin.f
   read_mesh_info.f
-  elebd31.f
-  voisin31.f
 
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
-  utils_serafin.f
+  utils_serafin.F
   get_bnd_numbering.f
   set_mesh.f
   get_data_var_list.f
@@ -39,7 +37,6 @@ files: interface_hermes.f
   get_bnd_connectivity.f
   get_bnd_nelem.f
   close_bnd.f
-  get_mesh_l2g_numbering.f
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
   get_mesh_nplan.f
@@ -50,13 +47,12 @@ files: interface_hermes.f
   get_mesh_npoin.f
   get_bnd_value.f
   get_mesh_connectivity.f
+  get_mesh_l2g_numbering.f
 
 [parallel]
 path: <root>|sources|utils|parallel
-files: interface_parallel.f
-  declarations_parallel.f
-  p_init.F
-  p_exit.F
+files: declarations_parallel.F
+  interface_parallel.f
 
 [partel]
 path: <root>|sources|utils|partel
@@ -64,16 +60,14 @@ files: declarations_partel.f
   partitioner.F
   partel.F
   parres.f
-  util_pares.f
-  pares3d.F
   homere_partel.f
 
 [special]
 path: <root>|sources|utils|special
-files: extens.f
-  declarations_special.f
+files: declarations_special.f
+  extens.f
   plante.F
   get_nodes_per_element.f
+  check_allocate.f
   write_error.f
   check_call.f
-  check_allocate.f

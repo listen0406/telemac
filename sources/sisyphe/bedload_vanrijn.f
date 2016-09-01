@@ -1,8 +1,8 @@
-!                    ****************************
-                     SUBROUTINE BEDLOAD_VANRIJN !
-!                    ****************************
+!                    **************************
+                     SUBROUTINE BEDLOAD_VANRIJN
+!                    **************************
 !
-     &  (TETAP,MU, NPOIN, DM, DENS, GRAV, DSTAR, AC, QSC)
+     &(TETAP,MU, NPOIN, DM, DENS, GRAV, DSTAR, AC, QSC)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -52,9 +52,8 @@
 !
       USE INTERFACE_SISYPHE,EX_BEDLOAD_VANRIJN => BEDLOAD_VANRIJN
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
       ! 2/ GLOBAL VARIABLES
       ! -------------------
       TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP,MU

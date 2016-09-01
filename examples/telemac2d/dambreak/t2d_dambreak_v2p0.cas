@@ -22,8 +22,6 @@ GEOMETRY FILE                   = geo_dambreak.slf
 FORTRAN FILE                    = t2d_dambreak.f
 BOUNDARY CONDITIONS FILE        = geo_dambreak.cli
 RESULTS FILE                    = r2d_dambreak_v2p0.slf
-REFERENCE FILE                  = f2d_dambreak_v2p0.slf
-PARALLEL PROCESSORS             = 0
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -39,12 +37,11 @@ VARIABLE TIME-STEP : YES
 DURATION : 1.5
 MASS-BALANCE                    = YES
 INFORMATION ABOUT SOLVER        = YES
-VALIDATION                      = YES
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO 
+COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
@@ -56,7 +53,7 @@ TURBULENCE MODEL                = 1
 VELOCITY DIFFUSIVITY            = 0.
 /
 /----------------------------------------------
-/  NUMERICAL PARAMETERS 
+/  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
 EQUATIONS                       = 'SAINT-VENANT EF'
@@ -72,11 +69,11 @@ SOLVER                          = 1
 PRECONDITIONING                 = 2
 IMPLICITATION FOR DEPTH         = 1.
 IMPLICITATION FOR VELOCITY      = 0.6
-INITIAL GUESS FOR H             = 1 
+INITIAL GUESS FOR H             = 1
 /
 TREATMENT OF THE LINEAR SYSTEM : 2
-MASS-LUMPING ON H : 1. 
-CONTINUITY CORRECTION : YES 
+MASS-LUMPING ON H : 1.
+CONTINUITY CORRECTION : YES
 FREE SURFACE GRADIENT COMPATIBILITY : 0.9
-/           
+/
 &FIN

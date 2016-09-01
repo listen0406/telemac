@@ -113,12 +113,14 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_DERIVE => DERIVE
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_DERIVE, SVOID_DERIVE,
+     &                                 INIT_ALG, SIZEBUF2_D,BUFF_1D_D,
+     &                                 BUFF_2D_D
       USE STREAMLINE
       USE ALGAE_TRANSP
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -164,7 +166,6 @@
 !
       LOGICAL YESITIS
 !
-      TYPE(BIEF_OBJ) :: SVOID
 !
       INTEGER  P_ISUM
       EXTERNAL P_ISUM
@@ -172,20 +173,7 @@
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
 !
-      LOGICAL DEJA
-      DATA    DEJA/.FALSE./
-!
-!     DEFINE VARIABLES THAT ARE USED IN ALGAE TRANSPORT
-!     THESE ARE NECESSARY IF NFLOT_MAX IS TOO LARGE
-!
-      LOGICAL INIT_ALG
-      DATA    INIT_ALG/.TRUE./
       LOGICAL ALGAE
-      INTEGER SIZEBUF2
-      DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE::BUFF_1D
-      DOUBLE PRECISION,DIMENSION(:,:),ALLOCATABLE::BUFF_2D
-!
-      SAVE
 !
 !-----------------------------------------------------------------------
 !
@@ -238,15 +226,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISING SVOID AND HEADER OF A TECPLOT FILE
+!     INITIALISING SVOID_DERIVE AND HEADER OF A TECPLOT FILE
 !
-      IF(.NOT.DEJA) THEN
+      IF(.NOT.DEJA_DERIVE) THEN
 !
 !       THOUGH NOMB = 0, THESE COMPONENTS WILL BE USED IN SCARACT
 !
-        SVOID%TYPE=2
-        SVOID%DIM1=1
-        ALLOCATE(SVOID%R(1))
+        SVOID_DERIVE%TYPE=2
+        SVOID_DERIVE%NAT = 1
+        SVOID_DERIVE%DIM1=1
+        ALLOCATE(SVOID_DERIVE%R(1))
 !
 !       HEADER OF TECPLOT FILE
 !
@@ -271,11 +260,11 @@
      &      TEXTE(1)//'","'//TEXTE(2)//'","'//TEXTE(3)//'","COLOUR"'
           ENDIF
         ENDIF
-        DEJA=.TRUE.
+        DEJA_DERIVE=.TRUE.
 100     FORMAT(A)
       ENDIF
 !
-      SVOID%ELM=IELM
+      SVOID_DERIVE%ELM=IELM
 !
 !-----------------------------------------------------------------------
 !
@@ -287,9 +276,9 @@
         INIT_ALG=.FALSE.
 !       VERIFY THAT THE BUFFER SIZE IS BIG ENOUGH FOR PARTICLE TRANSPORT
         IF(NFLOT_MAX.GT.SIZEBUF)THEN
-          SIZEBUF2=NFLOT_MAX
-          ALLOCATE(BUFF_1D(SIZEBUF2))
-          ALLOCATE(BUFF_2D(NDP,SIZEBUF2))
+          SIZEBUF2_D=NFLOT_MAX
+          ALLOCATE(BUFF_1D_D(SIZEBUF2_D))
+          ALLOCATE(BUFF_2D_D(NDP,SIZEBUF2_D))
         ENDIF
       ENDIF
 !
@@ -343,7 +332,7 @@
      &          NPOIN+NELMAX,U,V,W,AK,EP,H)
         END IF
 !
-        CALL DISP_ALGAE(NFLOT_MAX,NFLOT,MESH%DIM,DT,ALGAE_START,
+        CALL DISP_ALGAE(NFLOT_MAX,NFLOT,MESH%DIM1,DT,ALGAE_START,
      &                 U_X_AV_0%R,U_Y_AV_0%R,U_Z_AV_0%R,K_AV_0%R,
      &                 EPS_AV_0%R,H_FLU%R,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
      &                 U_X_0%R,U_Y_0%R,U_Z_0%R,V_X_0%R,V_Y_0%R,V_Z_0%R,
@@ -355,17 +344,19 @@
 ! IF SIZEBUF.LT.NFLOT_MAX)
 !
         IF(NFLOT_MAX.GT.SIZEBUF)THEN
-          CALL SCARACT(SVOID,SVOID,U,V,W,W,X,Y,ZSTAR,ZSTAR,
+          CALL SCARACT(SVOID_DERIVE,SVOID_DERIVE,U,V,W,W,X,Y,ZSTAR,
+     &                 ZSTAR,
      &                 XFLOT,YFLOT,ZFLOT,ZFLOT,DX,DY,DZ,DZ,Z,
      &                 SHPFLO,SHZFLO,SHZFLO,
      &                 SURDET,DT,IKLE,IFABOR,ELTFLO,ETAFLO,
      &                 FRE,ELTBUF,ISUB,IELM,IELMU,
      &                 NELEM,NELMAX,NOMB,NPOIN,NPOIN2,NDP,NRK,
      &                 NPLAN,1,MESH,NFLOT,NPOIN2,SENS,
-     &                 BUFF_2D,BUFF_1D,BUFF_1D,FREBUF,SIZEBUF2,
+     &                 BUFF_2D_D,BUFF_1D_D,BUFF_1D_D,FREBUF,SIZEBUF2_D,
      &                 AALG=ALGAE,APOST=.TRUE.)
         ELSE
-          CALL SCARACT(SVOID,SVOID,U,V,W,W,X,Y,ZSTAR,ZSTAR,
+          CALL SCARACT(SVOID_DERIVE,SVOID_DERIVE,U,V,W,W,X,Y,ZSTAR,
+     &                 ZSTAR,
      &                 XFLOT,YFLOT,ZFLOT,ZFLOT,DX,DY,DZ,DZ,Z,
      &                 SHPFLO,SHZFLO,SHZFLO,
      &                 SURDET,DT,IKLE,IFABOR,ELTFLO,ETAFLO,
@@ -376,7 +367,7 @@
      &                 AALG=ALGAE,APOST=.TRUE.)
         ENDIF
       ELSE
-        CALL SCARACT(SVOID,SVOID,U,V,W,W,X,Y,ZSTAR,ZSTAR,
+        CALL SCARACT(SVOID_DERIVE,SVOID_DERIVE,U,V,W,W,X,Y,ZSTAR,ZSTAR,
      &               XFLOT,YFLOT,ZFLOT,ZFLOT,
      &               DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
      &               IKLE,IFABOR,ELTFLO,ETAFLO,
@@ -451,7 +442,7 @@
      &                 ETAFLO,ISUB,I_A_GL%I,ELTBUF,NDP,NFLOT,NFLOT_MAX,
      &                 MESH,NPLAN,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,
      &                 EPS_AV%R,H_FLU%R,U_X%R,U_Y%R,U_Z%R,V_X%R,V_Y%R,
-     &                 V_Z%R,NWIN,MESH%DIM,PSI)
+     &                 V_Z%R,NWIN,MESH%DIM1,PSI)
       ENDIF
 !
 !     SENDING THE PARTICLES THAT MIGRATED TO ANOTHER SUB-DOMAIN
@@ -489,7 +480,7 @@
               CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
      &                   MESH%TYPELM,I_A_GL%I,ELTBUF,V_X%R,V_Y%R,V_Z%R,
      &                   U_X%R,U_Y%R,U_Z%R,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
-     &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM,PSI)
+     &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM1,PSI)
             ENDIF
 !
             IF(ALGAE) THEN
@@ -534,7 +525,7 @@
               CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
      &                   MESH%TYPELM,I_A_GL%I,ELTBUF,V_X%R,V_Y%R,V_Z%R,
      &                   U_X%R,U_Y%R,U_Z%R,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
-     &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM,PSI)
+     &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM1,PSI)
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
      &                    YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,ELTFLO,
      &                    ETAFLO,MESH%TYPELM,DX=DX,DY=DY,DZ=DZ)

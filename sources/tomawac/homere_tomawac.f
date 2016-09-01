@@ -47,17 +47,16 @@
       USE DECLARATIONS_TOMAWAC
       USE INTERFACE_TOMAWAC
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/ LNG,LU
 !
       INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='TOMAWAC                '
 !
       CHARACTER(LEN=250) PATH
-      CHARACTER(LEN=144) FILE_DESC(4,300)
+      CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
 !
       CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
 !
@@ -69,39 +68,7 @@
 !     EN TETE   -  HEADING
 !-----------------------------------------------------------------------
 !
-      WRITE(LU,100)
-      WRITE(LU,110)
-100   FORMAT(100('-'),////////,
-     &16X,
-     &'TTTTT  OOOOO  M   M  AAAAA  W   W  AAAAA  CCCCC '
-     &,/,16X,
-     &'  T    O   O  MM MM  A   A  W   W  A   A  C     '
-     &,/,16X,
-     &'  T    O   O  M W M  AAAAA  W W W  AAAAA  C     '
-     &,/,16X,
-     &'  T    O   O  M   M  A   A  WW WW  A   A  C     '
-     &,/,16X,
-     &'  T    OOOOO  M   M  A   A  W   W  A   A  CCCCC '
-     &,//)
-110   FORMAT(15X,
-     &'               |    |    |                 '
-     &,/,15X,
-     &'              )_)  )_)  )_) _              '
-     &,/,15X,
-     &'             )___))___))___)\              '
-     &,/,15X,
-     &'             )____)____)_____)\\           '
-     &,/,15X,
-     &'           _____|____|____|____\\\__       '
-     &,/,15X,
-     &'  ---------\               7.0  /---------  '
-     &,/,15X,
-     &'    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
-     &,/,15X,
-     &'         ^^^^      ^^^^     ^^^    ^^      '
-     &,/,15X,
-     &'             ^^^^      ^^^                 '
-     &,///)
+      CALL PRINT_HEADER(CODE,'                        ')
 !
 !-----------------------------------------------------------------------
 !
@@ -121,12 +88,15 @@
 !
 !     ALLOCATES MEMORY
 !
+!      write(*,*) 'POINT_TOMAWAC'
       CALL POINT_TOMAWAC
-!
+!      write(*,*) 'APRES POINT_TOMAWAC'
+      !
 !-----------------------------------------------------------------------
 !
 !     CALLS THE REAL MAIN PROGRAM
 !
+!      write(*,*) 'call wac'
       CALL WAC(-1,STRA01,STRA01,STRA01,STRA01,STRA01,STRA01,STRA01,
      &         CODE,0.D0,0.D0,0,1,STRA01,STRA01,STRA01,STRA01)
 !

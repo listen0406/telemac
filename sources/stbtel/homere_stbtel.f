@@ -25,10 +25,8 @@
 !     USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
-!
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER     LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER TDEB,TFIN
 !
@@ -37,7 +35,7 @@
       INTEGER  TIME_IN_SECONDS
       EXTERNAL TIME_IN_SECONDS
 !
-      INTEGER NPOIN1,NELMAX,NPMAX,NPOIN,NELEM,MESH,NDP
+      INTEGER NPOIN1
 !
       INTEGER NSFOND ,NFOND(5)
 !
@@ -45,11 +43,10 @@
       CHARACTER(LEN=80) TITRE
       CHARACTER(LEN=6) PRECIS
 !
-      COMMON/GEO/ MESH , NDP , NPOIN , NELEM , NPMAX , NELMAX
 !
 !======================================================================
 !
-      INTEGER NCSIZE,NCAR,IPID
+      INTEGER NCAR
       CHARACTER*250 FORTXY(50)
       CHARACTER(LEN=250) PATH
       NGEO=1
@@ -87,7 +84,7 @@
       OUTBNDFILE=' '
       OUTLOGFILE=' '
       CALL P_INIT(PATH,NCAR,IPID,NCSIZE)
-      CALL READ_CONFIG(LNG,LU,PATH,NCAR)
+      CALL READ_CONFIG(PATH,NCAR)
       FORTXY(NGEO) ='FORT.1'
       FORTXY(NCLE) ='STBDICO'
       FORTXY(NCAS) ='STBCAS'
@@ -110,18 +107,7 @@
 !
 !     ENTETE SUR LISTING
 !
-      IF(LNG.EQ.1) WRITE(LU,100)
-      IF(LNG.EQ.2) WRITE(LU,101)
-      WRITE(LU,102)
-100   FORMAT(/////,1X,'LISTING DE STBTEL ',78('-'))
-101   FORMAT(/////,1X,'LISTING OF STBTEL ',78('-'))
-102   FORMAT(/////,
-     &14X,'   SSSSS  TTTTT  BBBB   TTTTT  EEEEE  L    ',/,
-     &14X,'   S        T    B   B    T    E      L    ',/,
-     &14X,'   SSSSS    T    BBBB     T    EEEE   L    ',/,
-     &14X,'       S    T    B   B    T    E      L    ',/,
-     &14X,'   SSSSS    T    BBBB     T    EEEEE  LLLLL',//,
-     &14X,'            VERSION 7.0  FORTRAN 90                 ',/////)
+      CALL PRINT_HEADER(CODE,'                        ')
 !
 !=======================================================================
 ! LECTURE DU FICHIER CAS

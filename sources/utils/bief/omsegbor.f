@@ -94,9 +94,8 @@
 !
       USE BIEF, EX_OMSEGBOR => OMSEGBOR
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -111,7 +110,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NSE,IELEB,K
+      INTEGER IELEB,K
       DOUBLE PRECISION Z(1)
 !
 !-----------------------------------------------------------------------

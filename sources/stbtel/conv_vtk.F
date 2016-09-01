@@ -22,13 +22,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_STBTEL
-      USE DECLARATIONS_SPECIAL
       USE LIB_VTK_IO
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -42,6 +40,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: TMP(:)
       CHARACTER(LEN=MAXLENHARD) :: FILENAME
       CHARACTER*8 :: TIMESTR
+      INTEGER :: LENGTH
 !
       WRITE(LU,*) '----------------------------------------------------'
       IF(LNG.EQ.1) WRITE(LU,*) '------DEBUT ECRITURE FICHIER VTK'
@@ -59,7 +58,7 @@
       ! MAKING A FILE FOR EACH TIME STEP
       DO ITIME=1,MESH2%TIMESTEP
         CALL NUMBER2STRING(TIMESTR,ITIME)
-        FILENAME = TRIM(VTKFILE)//TIMESTR//'.vtk'
+        FILENAME = TRIM(VTKFILE)//TIMESTR
         IF(LNG.EQ.1) WRITE(LU,*) '-- ECRITURE DU FICHIER : ',FILENAME
         IF(LNG.EQ.2) WRITE(LU,*) '-- WRITTING FILE: ',FILENAME
         ! INITIALISING THE VTK FILE
@@ -109,6 +108,9 @@
           DO J=1,MESH2%NPOIN
             TMP(J)= MESH2%RESULTS(ITIME,I,J)
           ENDDO
+          ! REMOVE WHITE SPACES IN VAR NAMES
+          ! TO BE READABLE IN PARAVIEW 5.0
+          CALL BLANC2USCORE(MESH2%NAMEVAR(I),LEN(MESH2%NAMEVAR(I)))
           IERR=VTK_VAR(MESH2%NPOIN,MESH2%NAMEVAR(I),
      &                 TMP)
           CALL FNCT_CHECK(IERR,'VTK_VAR '//MESH2%NAMEVAR(I))

@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|postel3d
 module: postel3d
-liborder: special parallel damocles hermes bief postel3d
+liborder: special parallel hermes damocles bief postel3d
 name: HOMERE_POSTEL3D
 
 [bief]
@@ -17,6 +17,11 @@ files: bief_def.f
   bief_allvec_in_block.f
   dimens.f
   cpstvc.f
+  paraco.f
+  parcom2.f
+  parcom2_seg.f
+  parcom.f
+  checkmesh.f
   bief_nbsegel.f
   ielbor.f
   segbor.f
@@ -36,7 +41,6 @@ files: bief_def.f
   ov_2.f
   mxptel31.f
   mxptel.f
-  checkmesh.f
   almesh.f
   allblo.f
   read_config.f
@@ -46,7 +50,8 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: preval.f
+files: declarations_damocles.f
+  preval.f
   longlu.f
   cmd.f
   majus.f
@@ -68,7 +73,7 @@ files: preval.f
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
-  utils_serafin.f
+  utils_serafin.F
   get_data_var_list.f
   get_mesh_nplan.f
   open_mesh.f
@@ -98,16 +103,21 @@ files: interface_hermes.f
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
-  p_dmax.F
-  p_dmin.F
-  p_imax.F
   interface_parallel.f
+  p_isum.F
+  p_wait_paraco.F
+  p_iwrit.F
+  p_iread.F
+  p_dmax.F
+  p_imax.F
+  p_dmin.F
   p_init.F
   p_exit.F
 
 [postel3d]
 path: <root>|sources|postel3d
-files: declarations_postel3d.f
+files: interface_postel3d.f
+  declarations_postel3d.f
   lecdon_postel3d.f
   point_postel3d.f
   exten2.f
@@ -124,6 +134,7 @@ files: declarations_postel3d.f
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.f
+  print_header.f
   plante.F
   check_allocate.f
   get_nodes_per_element.f

@@ -50,26 +50,23 @@
 !
 !**********************************************************************
 !
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
-!
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-      INTEGER NMAX
-      PARAMETER(NMAX=200)
 !
 ! AJOUTE POUR EDAMOX:
 !
-      INTEGER          TROUVE(4,NMAX)
-      INTEGER          ADRES(4,NMAX) , DIMENS(4,NMAX) , MOTINT(NMAX)
+      INTEGER          TROUVE(4,MAXKEYWORD)
+      INTEGER          ADRES(4,MAXKEYWORD) , DIMENS(4,MAXKEYWORD)
+      INTEGER          MOTINT(MAXKEYWORD)
       INTEGER          NLNG
-      CHARACTER*144    MOTCAR(NMAX)
-      CHARACTER*72     MOTCLE(4,NMAX,2)
-      DOUBLE PRECISION MOTREA(NMAX)
+      CHARACTER*144    MOTCAR(MAXKEYWORD)
+      CHARACTER*72     MOTCLE(4,MAXKEYWORD,2)
+      DOUBLE PRECISION MOTREA(MAXKEYWORD)
       LOGICAL          DOC
-      LOGICAL          MOTLOG(NMAX)
+      LOGICAL          MOTLOG(MAXKEYWORD)
 !
 ! FIN DES VARIABLES AJOUTEES POUR EDAMOX:
 !
@@ -80,9 +77,9 @@
       DOC = .FALSE.
       NLNG=2
 !
-      CALL DAMOCLES( ADRES  , DIMENS , NMAX   , DOC    , LNG , LU ,
-     &               MOTINT , MOTREA , MOTLOG , MOTCAR ,
-     &               MOTCLE , TROUVE , NCLE  , NCAS   , .FALSE. )
+      CALL DAMOCLES( ADRES , DIMENS, MAXKEYWORD   , DOC    , LNG , LU ,
+     &               MOTINT, MOTREA, MOTLOG , MOTCAR ,
+     &               MOTCLE, TROUVE, NCLE  , NCAS   , .FALSE. )
 !
 !    AFFECTATION DES PARAMETRES SOUS LEUR NOM EN FORTRAN
 !
@@ -124,6 +121,8 @@
       ENDIF
 !<<<<
       SEUSEC =  MOTREA  (ADRES(2,8))
+      DX =  MOTREA  (ADRES(2,9))
+      DY =  MOTREA  (ADRES(2,10))
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE LOGIQUE
@@ -147,6 +146,7 @@
       DEBUG  = MOTLOG  (ADRES(3,12))
       CONVER = MOTLOG  (ADRES(3,13))
       SRF_BND = MOTLOG  (ADRES(3,14))
+      TRANSLATE = MOTLOG  (ADRES(3,15))
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE CARACTERE

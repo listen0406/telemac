@@ -77,9 +77,8 @@
 !
       USE BIEF, EX_OM => OM
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -200,7 +199,7 @@
 !  DEPLOYMENT OF THE MESH STRUCTURE
 !
 !     STANDARD MATRIX
-      IF(DIMENS(IELM1).EQ.MESH%DIM) THEN
+      IF(DIMENS(IELM1).EQ.MESH%DIM1) THEN
         IKLE=>MESH%IKLE%I
         NELEM = MESH%NELEM
         NELMAX= MESH%NELMAX

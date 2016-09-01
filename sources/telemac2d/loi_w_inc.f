@@ -26,9 +26,8 @@
 !| YS2            |-->| ELEVATION OF WEIR (SIDE2)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -40,10 +39,10 @@
       DOUBLE PRECISION :: YSMIN
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SLOPE = DABS(YS1-YS2)/WIDTH
+      SLOPE = ABS(YS1-YS2)/WIDTH
 !
       IF (SLOPE.GT.1.D-4) THEN
-        YSMIN = DMIN1(YS1,YS2)
+        YSMIN = MIN(YS1,YS2)
         XPD = (YAM-YSMIN)/SLOPE
       ELSE
         YSMIN = YS1

@@ -4,6 +4,7 @@
 !
 !history Y AUDOUIN (EDF R&D, LNHE)
 !+       21/08/2013
+!+       V6P3
 !+       Creation of the file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -25,19 +26,21 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID   [OUT]    ID OF THE INSTANCE
       !PARAM LU    [IN]    OUTPUT STREAM ID
       !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
+      !PARAM COMM  [IN]    MPI COMMUNICATOR (-1 IF NONE)
       !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                   ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_SET_CONFIG_T2D(ID,LU,LNG,IERR)
+      SUBROUTINE RUN_SET_CONFIG_T2D(ID,LU,LNG,COMM,IERR)
 !
         INTEGER,  INTENT(OUT) :: ID
-        INTEGER,  INTENT(IN) :: LU, LNG
+        INTEGER,  INTENT(IN) :: LU, LNG, COMM
         INTEGER, INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
@@ -54,7 +57,7 @@
 !
         INSTANCE_LIST(ID)%MYPOSITION = RUN_SET_CONFIG_T2D_POS
 !
-        CALL RUN_SET_CONFIG_T2D_D(INSTANCE_LIST(ID),LU,LNG,IERR)
+        CALL RUN_SET_CONFIG_T2D_D(INSTANCE_LIST(ID),LU,LNG,COMM,IERR)
 !
       END SUBROUTINE RUN_SET_CONFIG_T2D
 !
@@ -64,6 +67,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -104,6 +108,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,6 +143,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -170,6 +176,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -203,6 +210,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -240,6 +248,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -277,6 +286,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -314,6 +324,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -351,6 +362,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -388,6 +400,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -423,6 +436,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -458,6 +472,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -495,6 +510,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -532,6 +548,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -563,6 +580,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -596,6 +614,7 @@
       !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
+      !+       V6P3
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -620,6 +639,7 @@
       !
       !history y audouin (edf r&d, lnhe)
       !+       21/08/2013
+      !+       V6P3
       !+       creation of the file
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

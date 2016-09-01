@@ -63,9 +63,8 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -128,7 +127,7 @@
       NELMAX=> MESH%NELMAX
       NPTFR => MESH%NPTFR
       NPTFRX=> MESH%NPTFRX
-      DIM   => MESH%DIM
+      DIM1  => MESH%DIM1
       TYPELM=> MESH%TYPELM
       NPOIN => MESH%NPOIN
       NPMAX => MESH%NPMAX

@@ -27,9 +27,8 @@
 !
       USE BIEF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -60,8 +59,8 @@
 !
         WRITE(VARNAME,'(A9,I0)')  'ERO SHEAR',I
 !
-        CALL READ_DATA(FFORMAT, NGEO, LAYTOCE%ADR(I)%P%R,
-     &                   VARNAME,MESH%NPOIN,IERR,1,TIME=BID)
+        CALL FIND_VARIABLE(FFORMAT, NGEO, VARNAME,LAYTOCE%ADR(I)%P%R,
+     &                 MESH%NPOIN,IERR,RECORD=0,TIME_RECORD=BID)
 !
         IF (IERR.EQ.0) THEN
           WRITE(LU,*)

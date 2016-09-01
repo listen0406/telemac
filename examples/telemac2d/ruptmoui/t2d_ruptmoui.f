@@ -1,3 +1,4 @@
+
 !                    *****************
                      SUBROUTINE CONDIN
 !                    *****************
@@ -32,9 +33,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -120,8 +120,6 @@
 !
       RETURN
       END
-
-
 !                       *****************
                         SUBROUTINE EXACTE
 !                       *****************
@@ -165,6 +163,7 @@
 !
 !***********************************************************************
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
       DOUBLE PRECISION T,G,YG,YD,CG,CD,FC1,H(21,81),X(21,81),V(21,81)
@@ -267,7 +266,6 @@
 !
       RETURN
       END
-
 !                       *****************************
                         DOUBLE PRECISION FUNCTION FC1
 !                       *****************************
@@ -294,6 +292,7 @@
 !
 !***********************************************************************
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
       DOUBLE PRECISION A0,A1,A2,A3,A4,A5,A6,CD,CG,X
@@ -315,15 +314,14 @@
 !
       RETURN
       END
-
-
 !                    ***************************
                      SUBROUTINE PRERES_TELEMAC2D
 !                    ***************************
+     &    (IMP,LEO)
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P0                                   21/08/2010
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -346,6 +344,34 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C. GOEURY (EDF R&D LNHE)
+!+        25/07/2013
+!+        V6P3
+!+   Sum of HAP in oilspills has been added.
+!
+!history  J-M HERVOUET EDF R&D, LNHE)
+!+        02/01/2014
+!+        V7P0
+!+   Securing bound checking in parallelism.
+!
+!history  J-M HERVOUET EDF R&D, LNHE)
+!+        28/10/2014
+!+        V7P0
+!+   Initialising Lagrangian drifts for iteration 0 in case they are
+!+   in outputs.
+!
+!history  R. ATA & J-M HERVOUET (EDF LAB, LNHE)
+!+        10/06/2015
+!+        V7P1
+!+   Now all the variables asked for graphic printouts are written for
+!+   remarkable points.
+!
+!history  R. ATA (EDF LAB, LNHE)
+!+        11/01/2016
+!+        V7P2
+!+   Now preres gives instruction to bief_desimp to write graphical
+!+   results (through leo and imp)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -353,22 +379,24 @@
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL ,INTENT(INOUT)::IMP,LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL IMP,LEO,DEJA1,DEJA2,DEJA3
+      LOGICAL DEJA1,DEJA2
 !
-      INTEGER LTT,N,IMAX,I
+      INTEGER LTT,N,IMAX,I,II,JJ
 !
-      DOUBLE PRECISION HHH,XMAX,NF,PI,AMP,PHA
+      DOUBLE PRECISION HHH,XMAX
+      DOUBLE PRECISION, PARAMETER:: EPSS=1.E-10
+      DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
 !
-      INTRINSIC MAX,SQRT
+      INTRINSIC MAX,SQRT,CEILING
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
       EXTERNAL         P_DMAX,P_DMIN
@@ -377,33 +405,70 @@
 !
       DATA DEJA1/.FALSE./
       DATA DEJA2/.FALSE./
-      DATA DEJA3/.FALSE./
-      SAVE DEJA1,DEJA2,DEJA3,NF
-!
+      SAVE DEJA1,DEJA2
 !-----------------------------------------------------------------------
 !
 !     THE OUTPUT VARIABLES ARE BUILT ONLY IF NECESSARY, HENCE THE
 !     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN BIEF_DESIMP (BIEF LIBRARY)
 !
+      IMP=.FALSE.
+      LEO=.FALSE.
 !     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
 !     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
 !     FOR FURTHER COMPUTATIONS)
-      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
-        LISPRD=1
-        LEOPRD=1
-      ENDIF
-!
-      IMP=.FALSE.
-      LEO=.FALSE.
-      LTT=(LT/LISPRD)*LISPRD
-      IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
-      LTT=(LT/LEOPRD)*LEOPRD
-      IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-!
+!      IF(LT.EQ.NIT.AND.ESTIME(1:1).EQ.' ') THEN
+!        IMP=.FALSE.
+!        LEO=.FALSE.
+!      ENDIF
+!     Always write the intial conditions
       IF(LT.EQ.0) THEN
         IMP=.TRUE.
         LEO=.TRUE.
+        COMPLEO=0
+      ELSE
+        IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
+!         FEM
+          LTT=(LT/LISPRD)*LISPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
+          LTT=(LT/LEOPRD)*LEOPRD
+          IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+!         FOR GRAPHICAL OUTPUTS
+          IF(LEO)COMPLEO=COMPLEO+1
+        ELSE
+!         FVM
+          GPRDTIME=LEOPRD*DTINI
+          LPRDTIME=LISPRD*DTINI
+          IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(LT.GE.PTINIG)THEN
+!           GRAPHIC OUTPUT
+            LTT=CEILING(AT/GPRDTIME)
+            RESTE=(LTT*GPRDTIME-AT)/GPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              LEO=.TRUE.
+              COMPLEO=COMPLEO+1
+            ENDIF
+
+          ENDIF
+          IF(LT.GT.PTINIL)THEN
+!           LISTING OUTPUT
+            LTT=CEILING(AT/LPRDTIME)
+            RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
+            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
+!                                   CASE WHERE RESTE=1
+     &        LT.EQ.NIT)THEN
+              IMP=.TRUE.
+            ENDIF
+          ENDIF
+        ENDIF
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -673,9 +738,8 @@
 !
 !***********************************************************************
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       DOUBLE PRECISION A,B,C,D,E,X1,X2,FA,FB,FC,EPS,EPS2,XM,S,P,Q,R
 !
@@ -825,9 +889,8 @@
 !| SECCURRENTS    |-->| IF YES SECONDARY CURRENTS COMPUTED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -874,8 +937,8 @@
       TEXTE (20) = 'DRIFT ALONG X   M               '
       TEXTE (21) = 'DRIFT ALONG Y   M               '
       TEXTE (22) = 'COURANT NUMBER                  '
-      TEXTE (23) = 'HAUTEUR EXACTE  M               '
-      TEXTE (24) = 'VITESSE EXACTE  M/S             '
+      TEXTE (23) = 'EXACT HEIGHT    M               '
+      TEXTE (24) = 'EXACT VELOCITY  M/S             '
       TEXTE (25) = 'VARIABLE 25     UNIT   ??       '
       TEXTE (26) = 'VARIABLE 26     UNIT   ??       '
       TEXTE (27) = 'HIGH WATER MARK M               '
@@ -913,8 +976,8 @@
       TEXTPR (20) = 'DRIFT ALONG X   M               '
       TEXTPR (21) = 'DRIFT ALONG Y   M               '
       TEXTPR (22) = 'COURANT NUMBER                  '
-      TEXTPR (23) = 'HAUTEUR EXACTE  M               '
-      TEXTPR (24) = 'VITESSE EXACTE  M/S             '
+      TEXTPR (23) = 'EXACT HEIGHT    M               '
+      TEXTPR (24) = 'EXACT VELOCITY  M/S             '
       TEXTPR (25) = 'VARIABLE 25     UNIT   ??       '
       TEXTPR (26) = 'VARIABLE 26     UNIT   ??       '
       TEXTPR (27) = 'HIGH WATER MARK M               '
@@ -1143,4 +1206,3 @@
 !
       RETURN
       END
-

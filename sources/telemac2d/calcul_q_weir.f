@@ -5,7 +5,7 @@
      &    (KARMAN,IOPTAN)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1                                   22/03/2013
+! TELEMAC2D   V7P2                                   22/03/2013
 !***********************************************************************
 !
 !brief    COMPUTE THE DISCHARGE ON THE WEIRS WHEN THE TYPE IS EQUAL 2
@@ -18,8 +18,8 @@
 !
 !
 !history  C.COULET(ARTELIA)
-!+        19/08/2015
-!+        V7P1
+!+        01/09/2016
+!+        V7P2
 !+   New management of parallelism
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,9 +43,8 @@
 !     &                                  UWEIRA,UWEIRB,VWEIRA,VWEIRB,
 !     &                                  TWEIRA,TWEIRB,MAXNPS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

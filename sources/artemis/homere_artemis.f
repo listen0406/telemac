@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P0                                   21/08/2010
+! ARTEMIS   V7P1
 !***********************************************************************
 !
 !brief    1)  ACQUIRES DATA REQUIRED TO ALLOCATE MEMORY
@@ -42,9 +42,8 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER     LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER TDEB,TFIN,NCAR,IFLOT
 !
@@ -56,7 +55,7 @@
 !======================================================================
 !
       CHARACTER(LEN=250) PATH
-      CHARACTER(LEN=144) FILE_DESC(4,300)
+      CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -66,20 +65,7 @@
 !
 !     HEADING
 !
-      IF(LNG.EQ.1) WRITE(LU,100)
-      IF(LNG.EQ.2) WRITE(LU,101)
-      WRITE(LU,102)
-100   FORMAT(/////,1X,'LISTING DE ARTEMIS ',78('-'))
-101   FORMAT(/////,1X,'LISTING OF ARTEMIS ',78('-'))
-102   FORMAT(/////,
-     &14X,'    AAA  RRRR  TTTTT EEEEE M   M IIIII  SSSS',/,
-     &14X,'   A   A R   R   T   E     MM MM   I   S    ',/,
-     &14X,'   AAAAA RRRR    T   EEEEE M M M   I    SSS ',/,
-     &14X,'   A   A R   R   T   E     M   M   I       S',/,
-     &14X,'   A   A R   R   T   EEEEE M   M IIIII SSSS ',/,
-     &14X,'                                            ',/,
-     &14X,'          VERSION 7.0      FORTRAN 90 ',/,
-     &14X,/////)
+      CALL PRINT_HEADER(CODE,'                        ')
 !
 !-----------------------------------------------------------------------
 !

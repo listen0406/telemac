@@ -45,6 +45,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -92,8 +93,6 @@
       INTEGER IER
       INTEGER (KIND=MPI_ADDRESS_KIND) :: EXTENT,ILB,IUB,INTEX
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
       INTEGER I
 !
       CH_BLENGTH=(/1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1/)
@@ -168,7 +167,7 @@
         WRITE(LU,*) ' OR'
         WRITE(LU,*) ' IUB=',IUB,' NOT EQUAL TO CH_DELTA(20)=',
      &        CH_DELTA(20)
-!       CALL PLANTE(1)
+        CALL PLANTE(1)
         STOP
       ENDIF
 !

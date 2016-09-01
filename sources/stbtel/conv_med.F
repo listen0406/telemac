@@ -22,12 +22,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_STBTEL
-      USE DECLARATIONS_SPECIAL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -498,8 +496,6 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -785,10 +781,11 @@
         ALLOCATE(VECVAR(MESH2%NDIM))
         CALL FNCT_CHECK(IERR,'ALLOCATE VECVAR')
         DO IVAR=1,MESH2%NVAR
-          FIELDNAME = ''
-          FIELDNAME = TRIM(MESH2%NAMEVAR(IVAR)) // CHAR(0)
+          FIELDNAME = ' '
+          FIELDNAME = TRIM(MESH2%NAMEVAR(IVAR))
           ! WE CHECK IF THE VARIABLE IS A VECTOR
           CALL IFVECTOR_(FIELDNAME,NUMVEC,ISVECTOR)
+          FIELDNAME = TRIM(FIELDNAME) // CHAR(0)
           ! IF SO WE KEEP THE VARAIBLE NUMBER AND
           IF(ISVECTOR) THEN
             VECVAR(NUMVEC) = IVAR
@@ -802,8 +799,10 @@
           CALL FNCT_CHECK(IERR,'ALLOCATE UNITVAR')
           IF(ISVECTOR) THEN
             DO I=1,DIMVEC
-              NAMEVAR(I) = TRIM(MESH2%NAMEVAR(VECVAR(I)))//CHAR(0)
-              UNITVAR(I) = TRIM(MESH2%UNITVAR(VECVAR(I)))//CHAR(0)
+              NAMEVAR(I) = REPEAT(' ',SNAME_SIZE)
+              UNITVAR(I) = REPEAT(' ',SNAME_SIZE)
+              NAMEVAR(I) = TRIM(MESH2%NAMEVAR(VECVAR(I)))
+              UNITVAR(I) = TRIM(MESH2%UNITVAR(VECVAR(I)))
             ENDDO
             VECVAR(:) = 0
           ELSE
@@ -828,8 +827,9 @@
      &        MESH2%TIMES(ITIME)
           DO IVAR=1,MESH2%NVAR
             FIELDNAME = ''
-            FIELDNAME = TRIM(MESH2%NAMEVAR(IVAR)) // CHAR(0)
+            FIELDNAME = TRIM(MESH2%NAMEVAR(IVAR))
             CALL IFVECTOR_(FIELDNAME,NUMVEC,ISVECTOR)
+            FIELDNAME = TRIM(FIELDNAME) // CHAR(0)
             IF(ISVECTOR) THEN
               ! IF FIRST TIME WE ALLOCATE THE RESULT TABLE
               IF(NUMVEC.EQ.1) THEN
@@ -904,10 +904,9 @@
 !
         USE DECLARATIONS_STBTEL
 !
+        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
         ! LANGAE AND OUTPUT VALUE
-        INTEGER LNG,LU
-        COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1015,10 +1014,9 @@
 !
         USE DECLARATIONS_STBTEL
 !
+        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
         ! LANGAE AND OUTPUT VALUE
-        INTEGER LNG,LU
-        COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1108,10 +1106,9 @@
         USE DECLARATIONS_STBTEL
         USE CONV_LIM
 !
+        USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
         ! LANGAE AND OUTPUT VALUE
-        INTEGER LNG,LU
-        COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1260,10 +1257,9 @@
       USE DECLARATIONS_STBTEL
       USE CONV_LIM
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1307,10 +1303,9 @@
       SUBROUTINE STB2MED_GEO(TYPE_ELEM,TYPGEO)
 !         GIVE MED EQUIVALENT FOR A GIVEN TELEMAC ELEMENT TYPE
       USE DECLARATIONS_STBTEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       ! LANGAE AND OUTPUT VALUE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
       INTEGER TYPE_ELEM
       INTEGER TYPGEO
 !

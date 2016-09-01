@@ -42,9 +42,8 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER I
 !
@@ -52,7 +51,7 @@
 !
       DOUBLE PRECISION BID
 !
-      INTRINSIC SQRT, ATAN2, DMOD, ABS, COS, SIN
+      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
 !
 !-----------------------------------------------------------------------
 !

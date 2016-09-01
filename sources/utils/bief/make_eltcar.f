@@ -71,9 +71,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -372,7 +371,7 @@
           ENDDO
         ENDIF
 !
-!       COMPLETING IFAC FOR PRISMS OR PRISMS CUT INTO TETRAHEDRA 
+!       COMPLETING IFAC FOR PRISMS OR PRISMS CUT INTO TETRAHEDRA
 !
         IF(NCSIZE.GT.1) THEN
           DO IPLAN=2,NPLAN

@@ -90,9 +90,8 @@
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_HERMES
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -527,8 +526,8 @@
         STOP
       ENDIF
 !
-      ALLOCATE(MESH%DIM)
-      MESH%DIM    = DIMENS(IELM0)
+      ALLOCATE(MESH%DIM1)
+      MESH%DIM1   = DIMENS(IELM0)
       ALLOCATE(MESH%TYPELM)
       MESH%TYPELM = IELM0
       ALLOCATE(MESH%TYPELMBND)

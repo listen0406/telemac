@@ -25,12 +25,10 @@
 !| X              |<--| DOUBLE PRECISION ARRAY TO BE CODED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_SPECIAL
       USE BIEF, EX_INTEGER_TO_DOUBLE => INTEGER_TO_DOUBLE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -50,11 +48,11 @@
 !
       IF(OP.EQ.'=') THEN
         DO I=1,N
-          X(I)=IX(I)*QT
+          X(I)=DBLE(IX(I))*QT
         ENDDO
       ELSEIF(OP.EQ.'+') THEN
         DO I=1,N
-          X(I)=X(I)+IX(I)*QT
+          X(I)=X(I)+DBLE(IX(I))*QT
         ENDDO
       ELSE
         IF(LNG.EQ.1) THEN

@@ -72,7 +72,7 @@ from fractions import gcd
 import numpy as np
 import math
 # ~~> dependencies from within pytel/parsers
-from parserKeywords import scanDICO,scanCAS,readCAS,translateCAS, getCASLang,getKeyWord,setKeyValue, getIOFilesSubmit
+from parserKeywords import scanDICO,scanCAS,readCAS,rewriteCAS,translateCAS, getCASLang,getKeyWord,setKeyValue, getIOFilesSubmit
 from parserSortie import getLatestSortieFiles
 #from parserCSV import getVariableCSV,putDataCSV,addColumnCSV
 from parserFortran import getPrincipalWrapNames,filterPrincipalWrapNames
@@ -90,6 +90,92 @@ from mtlplots.myplot2d import Figure2D,Dumper2D
 from mtlplots.myplot3d import Figure3D,Dumper3D
 from samplers.mycast import Caster
 
+# _____                               ______________________________
+# ____/ Test case validation Toolkit /_____________________________/
+#
+# Function used in the xml files to do the comparaison between two files
+#
+def mapdiff(a1,a2):
+   """
+      @brief Create a new values containing the diff of the values
+      of the two arguments
+
+      @param a1 A Values object containing the keys {support,names,values,time}
+      @param a2 A Values object containing the keys {support,names,values,time}
+
+      @return A 4-uple (time,nameOfTheVariables,support,values)
+   """
+   # Cheking they have the same shape should be (ntime,nvar,npoin)
+   diff = np.zeros(a2.values.shape,dtype=a2.values.dtype)
+   # With ntime = 1
+   if a1.values.shape != a2.values.shape:
+      print "Error in files the two array do not have the same shape"
+      print "a1 shape: ",a1.values.shape
+      print "a2 shape: ",a2.values.shape
+      return None
+   # Shape of the values should be (ntime,nvar,npoin)
+   ntime,nvar,npoin = a2.values.shape
+
+   # Checking that it is the same variables in each files
+   for ivar in range(nvar):
+      if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
+         raise Exception([{
+              'name':'mapdiff',
+              'msg':'The name of the two variable are different \n'+\
+                    a1.names[ivar][0:15]+' for a1\n'+\
+                    a2.names[ivar][0:15]+' for a2'}])
+
+   # Checking if we have the same time step
+   if abs(a1.time[0] - a2.time[0]) > 1e-6:
+      raise Exception([{
+           'name':'mapdiff',
+           'msg':'The time of the two times are different \n'+\
+                 str(a1.time[0])+' for a1\n'+\
+                 str(a2.time[0])+' for a2'}])
+
+   # Making a1-a2 for each variable and each point
+   for ivar in range(nvar):
+      for i in range(npoin):
+         diff[0][ivar][i] = abs(a2.values[0][ivar][i]\
+                                 - a1.values[0][ivar][i])
+   return a2.time,a2.names,a2.support,diff
+
+def checkval(a0,eps):
+   """
+      @brief Will loop on all variable and display the max error
+
+      @param a0 A Values object containg the difference between two results
+      @param eps The epsilon for each variable or a global one
+
+      @return True if all the variable max are below EPS
+              False otherwise
+   """
+   ntime,nvar,npoin = a0.values.shape
+   # Getting eps for each variable
+   if not eps:
+      # if eps is empty setting default value i.e. 1
+      print " "*8+"~> TODO: Set Epsilon value"
+      EPS = [1.e-4]*nvar
+   elif len(eps) == 1:
+      # If only one was given using it for all the variables
+      EPS = [eps[0]]*nvar
+   elif len(eps) != nvar:
+      # Otherwise one mus be given for each variable
+      print "Error in length of espilon"
+      return False
+   else:
+      EPS = eps
+
+   print " "*8+"~> Validation for time (in reference file):",a0.time[0]
+   # Loop on variables
+   value=False
+   for ivar in range(nvar):
+      err = max(a0.values[0][ivar])
+      print " "*10+"- Difference for variable ",a0.names[ivar],": ",err
+      if err >= EPS[ivar]:
+         print " "*12+"Epsilon reached",EPS[ivar]
+         value=True
+   return value
 # _____                           __________________________________
 # ____/ Specific TELEMAC Toolbox /_________________________________/
 #
@@ -137,17 +223,20 @@ def getXMLKeys(xml,do):
 
 def setSafe(casFile,cas,idico,odico,safe):
 
-   copyFile(casFile,safe)   # TODO: look at relative paths
+   sacFile = path.join(safe,path.basename(casFile))
+   putFileContent(sacFile,rewriteCAS(cas))
+   # copyFile(casFile,safe)   # TODO: look at relative paths
    wDir = path.dirname(casFile)
 
    # ~~> process sortie files if any
-   sacFile = path.join(safe,casFile)
    sortieFiles = getLatestSortieFiles(sacFile)
 
    # ~~> process input / output
    iFS = []; oFS = []
    for k,v in zip(*cas[1]):
       if k in idico:
+         if idico[k].split(';')[-1] == 'CAS': continue
+         if v[0].strip("'\"") == '': continue
          copyFile(path.join(wDir,v[0].strip("'\"")),safe)
          ifile = path.join(safe,v[0].strip("'\""))
          iFS.append([k,[ifile],idico[k]])
@@ -184,6 +273,29 @@ def findTargets(dido,src):
                if k[5] =='SCAL': k[5] = k[1]
                # \!/
                layer = [j,k[3],k[5]]
+   if layer == [] and 'links' in dido:
+      for mod in dido['links']:
+         if layer == [] and 'iFS' in dido['links'][mod]:
+            for i,j,k in dido['links'][mod]['iFS']:
+               k = k.split(';')
+               if src in k[1]:               # filename, fileForm, fileType
+                  # /!\ Temporary fix because TOMAWAC's IOs names are not yet standard TELEMAC
+                  if k[5] =='SCAL': k[5] = k[1]
+                  # \!/
+                  layer = [j,k[3],k[5]]
+         if layer == []  and 'oFS' in dido['links'][mod]:
+            if dido['links'][mod]['code'] == 'postel3d':
+               for file in dido['links'][mod]['oFS']:
+                  if src == path.basename(file) : layer = [[file],'','SELAFIN']
+            else :
+               for i,j,k in dido['links'][mod]['oFS']:
+                  k = k.split(';')
+                  if src in k[1]:               # filename, fileForm, fileType
+                     # /!\ Temporary fix because TOMAWAC's IOs names are not yet standard TELEMAC
+                     if k[5] =='SCAL': k[5] = k[1]
+                     # \!/
+                     layer = [j,k[3],k[5]]
+
    if layer == [] and 'type' in dido:
       if dido['type'] == src: layer = [[dido['target']],'',src]
 
@@ -218,7 +330,7 @@ class ACTION:
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    availacts = ''
    availkeys = { 'path':'','safe':'','cfg':'',
-         "target": '', "xref": '', "do": '', "rank":'',
+         "target": '', "xref": '', "do": '', "rank":'', "set": '',
          "title": '', "deprefs":'', "outrefs":'', "where":'' }
 
    def __init__(self,title='',bypass=True):
@@ -272,6 +384,7 @@ class ACTION:
          'safe': self.active['safe'],
          'path': self.active['path'],
          'title': self.active["title"],
+         'set': self.active["set"],
          'cmaps': path.join(cfg['PWD'],'ColourMaps')
          } } )
 
@@ -309,6 +422,7 @@ class GROUPS:
    availkeys = { "xref": None, "deco": '' }
    groupkeys = { }
    avaylkeys = { }
+   filtrkeys = { }
 
    def __init__(self,title='',bypass=True):
       self.active = deepcopy(self.availkeys)
@@ -352,6 +466,9 @@ class GROUPS:
          raise Exception([filterMessage({'name':'GROUP::addSubTask'},e,self.bypass)])
       # ~~> filling-in remaining gaps
       subtasks = self.distributeDeco(subtasks)
+      for k in subtasks:
+         if k in self.filtrkeys:
+            if subtasks[k]!= '': self.filtrkeys[k] = subtasks[k]
       # ~~> adding subtask to the list of tasks
       if nametask in self.tasks: self.tasks[nametask].append(subtasks)
       else: self.tasks.update({nametask:[subtasks]})
@@ -359,7 +476,8 @@ class GROUPS:
 
    def targetSubTask(self,target,index=0,nametask='layers'):
       self.tasks[nametask][index].update({ 'fileName': target })
-      if nametask not in self.dids[self.active['type']][self.active['xref']]: self.dids[self.active['type']][self.active['xref']].update({nametask:[self.tasks[nametask][index]]})
+      if nametask not in self.dids[self.active['type']][self.active['xref']]:
+         self.dids[self.active['type']][self.active['xref']].update({nametask:[self.tasks[nametask][index]]})
 
    def distributeDeco(self,subtask): return subtask
 
@@ -367,7 +485,7 @@ class GROUPS:
       # ~~> set default
       self.tasks[nametask][index]['deco'] = deco
 
-   
+
 # _____                        _____________________________________
 # ____/ Secondary Class: DECO /____________________________________/
 #
@@ -376,6 +494,7 @@ class groupDECO(GROUPS):
    availkeys = deepcopy(GROUPS.availkeys)
    #availkeys.update(decoDefault) # depends on 1D, 2D or 3D plotting packages
    groupkeys = deepcopy(GROUPS.groupkeys)
+   filtrkeys = { "title":'', "contact":'', "author":'' }
 
    def __init__(self,xmlFile,title='',bypass=True):
       GROUPS.__init__(self,title,bypass)
@@ -396,7 +515,7 @@ class groupDECO(GROUPS):
 
    def addDataTask(self,layer,nametask='data'):
       self.avaylkeys = deepcopy(GROUPS.avaylkeys)
-      self.avaylkeys.update({ "title":'', "contact":'', "author":'' })
+      self.avaylkeys.update(self.filtrkeys)
       return GROUPS.addSubTask(self,layer,nametask)
 
 # _____                            __________________________________
@@ -463,7 +582,7 @@ class actionRUN(ACTION):
       oneup = path.dirname(active['safe'])            # copied one level up
       if matchSafe(casFile,active["target"]+'.??',oneup,rebuild):
          print '      ~> translate cas file: ' + active["target"]
-         casfr,casgb = translateCAS(sacFile,DICOS[active['dico']]['frgb'])  #/!\ removes comments at end of lines
+         casfr,casgb = translateCAS(casFile,DICOS[active['dico']]['frgb'])  #/!\ removes comments at end of lines
          moveFile(casfr,oneup)
          moveFile(casgb,oneup)
       # ~~> associated CAS files
@@ -473,7 +592,7 @@ class actionRUN(ACTION):
          sacFile = path.join(active['safe'],link['target'])
          if matchSafe(casFile,link['target']+'.??',oneup,rebuild):
             print '      ~> translate cas file: ' + link['target']
-            casfr,casgb = translateCAS(sacFile,DICOS[link['dico']]['frgb'])  #/!\ removes comments at end of lines
+            casfr,casgb = translateCAS(casFile,DICOS[link['dico']]['frgb'])  #/!\ removes comments at end of lines
             moveFile(casfr,oneup)
             moveFile(casgb,oneup)
             updated = True
@@ -483,7 +602,7 @@ class actionRUN(ACTION):
    def runCAS(self,options,cfg,rebuild):
       updated = False
       if not "run" in self.availacts.split(';'): return updated
-      
+
       # ~~> prepare options as if run from command line
       specs = Values()
       specs.configName = options.configName
@@ -493,9 +612,10 @@ class actionRUN(ACTION):
       specs.rootDir = options.rootDir
       specs.wDir = options.wDir
       specs.compileonly = False
-      if options.hosts != '': 
+      specs.nozip = False
+      if options.hosts != '':
          specs.hosts = options.hosts
-      else: 
+      else:
          specs.hosts = gethostname().split('.')[0]
       specs.split = options.split
       specs.run = options.run
@@ -505,7 +625,7 @@ class actionRUN(ACTION):
       specs.walltime = options.walltime
       specs.email = options.email
       specs.mpi = options.mpi
-      if options.ncsize != '' and self.active["ncsize"] != '': 
+      if options.ncsize != '' and self.active["ncsize"] != '':
          self.active["ncsize"] = options.ncsize
       specs.ncsize = self.active["ncsize"]
       specs.nctile = ''    # default but should not be used for validation
@@ -520,11 +640,11 @@ class actionRUN(ACTION):
       outputs = self.dids[self.active["xref"]][self.active['cfg']]['output']
       if matchSafe(casFile,self.active["target"]+'_*??h??min??s*.sortie',self.active['safe'],rebuild):
          print '     +> running cas file: ' + self.active["target"]
-         for k in outputs: 
-           # In case k is read and write
-           if 'LIT' in k[2]:
-             continue
-           matchSafe('',path.basename(k[1][0]),self.active['safe'],2)
+         for k in outputs:
+            # In case k is read and write
+            if 'LIT' in k[2]:
+               continue
+            matchSafe('',path.basename(k[1][0]),self.active['safe'],2)
          try:
             sortieFiles = runCAS(self.active['cfg'],cfg,self.active["code"],[sacFile],specs)
             updated = True
@@ -549,7 +669,7 @@ class actionRUN(ACTION):
       princiFile = ''
       if value != []:
          princiFile = path.join(active['path'],value[0].strip("'\""))
-         if path.exists(princiFile):
+         if path.isfile(princiFile):
             htmlFile = path.join(oneup,path.splitext(path.basename(princiFile))[0]+'.html')
             if matchSafe(htmlFile,path.basename(htmlFile),oneup,rebuild):
                # ~~> Scans the principal user PRINCI file
@@ -572,7 +692,8 @@ class actionRUN(ACTION):
                         if pFile.lower() == n:
                            oFiles.update( filterPrincipalWrapNames( [pFile],[path.join(dirpath,fle)] ) )
                if oFiles == {}:
-                  raise Exception([{'name':'ACTION::diffPRINCI','msg':'I could not relate your PRINCI with the system: '+princiFile}])
+                  print '/!\\ warning: could not relate the following in your PRINCI with the system: '+princiFile
+                  for oFile in oFiles: print '           x ',oFile
                else:
                   print '        +> found:'
                   for oFile in oFiles: print '           - ',oFile
@@ -594,7 +715,7 @@ class actionRUN(ACTION):
       # ~~> associated PRINCI file
       # TODO: case of coupling with multiple PRINCI files
       return updated
- 
+
    # ~~ Compile the PRINCI file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    def compilePRINCI(self,cfg,rebuild):
       updated = False
@@ -609,7 +730,7 @@ class actionRUN(ACTION):
       princiFile = ''; princiSafe = ''
       if value != []:       # you do not need to compile the default executable
          princiFile = path.join(active['path'],value[0].strip("'\""))
-         if path.exists(princiFile):
+         if path.isfile(princiFile):
             exeFile = path.join(active['safe'],path.splitext(value[0].strip("'\""))[0] + \
                       cfg['SYSTEM']['sfx_exe'])
             if not path.exists(exeFile) or cfg['REBUILD'] == 0:
@@ -627,7 +748,7 @@ class actionRUN(ACTION):
          princiFilePlage = ''
          if value != []:       # you do not need to compile the default executable
             princiFilePlage = path.join(active['path'],value[0].strip("'\""))
-            if path.exists(princiFilePlage):
+            if path.isfile(princiFilePlage):
                if princiSafe != '':
                   print '*********adding content of '+path.basename(princiFilePlage)+' to '+princiSafe
                   putFileContent(princiSafe,getFileContent(princiSafe)+['']+getFileContent(princiFilePlage))
@@ -656,7 +777,7 @@ class actionRUN(ACTION):
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    def runCommand(self,rebuild):
-      
+
       updated = False
       print '    +> executing your command:\n      ', self.active["do"]
       mes = MESSAGES(size=10)
@@ -693,7 +814,7 @@ class actionRUN(ACTION):
                if path.exists(path.join(self.active["where"],oFile)): copyFile(path.join(self.active["where"],oFile),self.active['safe'])
             elif path.exists(path.join(self.path,oFile)): copyFile(path.join(self.path,oFile),self.active['safe'])
             else: raise Exception([{'name':'runCommand','msg':'could not find reference to the dependant: '+oFile}])
-            
+
       # ~~> associated secondary inputs
       for xref in self.active["deprefs"]:
          if xref in self.dids.keys():
@@ -732,7 +853,7 @@ class actionRUN(ACTION):
                                  raise Exception([filterMessage({'name':'runCommand','msg':'I can see your input file '+layer[0][0]+'but cannot copy it'},e,True)])
                            else: raise Exception([{'name':'runCommand','msg':'could not find reference to the dependant: '+layer[0][0]}])
                   if layer == []: raise Exception([{'name':'runCommand','msg':'could not find reference to the linked file: '+self.active["deprefs"][xref]}])
-      
+
       # ~~> execute command locally
       chdir(self.active['safe'])
       try:
@@ -741,7 +862,7 @@ class actionRUN(ACTION):
       except Exception as e:
          raise Exception([filterMessage({'name':'runCommand','msg':'something went wrong when executing you command.'},e,True)])
       if code != 0: raise Exception([{'name':'runCommand','msg':'Could not run your command ('+exeCmd+').\n      '+tail}])
-      
+
       # ~~> copy of outputs /!\ you are replacing one config by another
       for oFile in self.active["outrefs"]:
          if path.exists(path.join(self.active['safe'],self.active["outrefs"][oFile])):
@@ -798,7 +919,7 @@ class groupPLOT(GROUPS):
          "deprefs":'', "outrefs":'', "where":'',
          "type":'', "config": 'distinct' })
    groupkeys = deepcopy(GROUPS.groupkeys)
-   groupkeys.update({ "vars":'', "time":'', "extract":'', "sample": '', "config":'', "where":'' })
+   groupkeys.update({ "vars":'', "time":'', "extract":'', "sample": '', "config":'', "where":'', "type":''})
    avaylkeys = deepcopy(GROUPS.avaylkeys)
    avaylkeys.update({ "title":'', "target":'', "deco":'' })
 
@@ -922,21 +1043,32 @@ class groupCAST(GROUPS):
 """
    Assumes that the directory ColourMaps is in PWD (i.e. ~root/pytel.)
 """
-def runXML(xmlFile,xmlConfig,reports,bypass):
+def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
 
    xcpt = []            # try all keys for full report
 
    # ~~ Parse xmlFile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    import xml.etree.ElementTree as XML
-   print '... reading XML test specification file: ' + path.basename(xmlFile)
    f = open(xmlFile,'r')
    xmlTree = XML.parse(f)  # may need to try first and report error
    xmlRoot = xmlTree.getroot()
    f.close()
-   # ~~ Default Ranking ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   rank = ''
-   if "rank" in xmlRoot: rank = xmlRoot.attrib["rank"]
 
+   # ~~ Simplying Ranking ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   dodo = True
+   # /!\ There is a lot more to dodo
+   rank = '1'
+   if "rank" in xmlRoot.keys(): rank = xmlRoot.attrib["rank"]
+   rankdo = int(rank)
+   rankdont = 0
+   if xmlConfig[xmlConfig.keys()[0]]['options'].rank != '': rankdont = int(xmlConfig[xmlConfig.keys()[0]]['options'].rank)
+   if rankdont == 1: dodo = False
+   if gcd(rankdont,rankdo) == 1: dodo = False
+   if not dodo:
+      print '    > nothing to do here at this stage'
+      return reports
+
+   print '... interpreting XML test specification file: ' + path.basename(xmlFile)
    # ~~ Decoration process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #
    #    This needs to be developed further
@@ -987,23 +1119,27 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
    cast = groupCAST(xmlFile,title,bypass)
    cast.addGroupType("cast")
    # ~~> Create casts for future references
-   caster = Caster()
+   caster = Caster({'object':{},'obdata':{}})
+
+   # ~~ The new frontier ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   space = locals()
 
    for xmlChild in xmlRoot:
 
-   # ~~ Main action process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~ Main action process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #
    #    Whether an action is carried out or not, it is known through:
-   #       xmlConfig[cfgname]['options'].todos['act']['todo']
-   #    PRINCAS(ACTION) will still be loaded to register various files
+   #       xmlConfig[cfgname]['options'].todos
+   #    CAS file will still be loaded to register various other files
    #       for possible subsequent extraction, plotting or analysis
    #    TODO: limit the number of path / safe duplication
    # _______________________________________________________//        \\
    # _______________________________________________________>> ACTION <<
    #                                                        \\        //
-   #for action in xmlRoot.findall("action"):      
+   #for action in xmlRoot.findall("action"):
       if xmlChild.tag == "action":
-         report = {}; updated = False
+         report = { 'type':'action' }
+         report.update(dc.filtrkeys); updated = False
          action = xmlChild
 
          # ~~ Step 1. Common check for keys and driving file ~~~~~~~
@@ -1028,12 +1164,12 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
             do.addCFG(cfgname,cfg) #if not : continue
 
             # ~~> Temper with rank but still gather intelligence
-            dodo = True
-            rankdo = do.active['rank']
-            rankdont = xmlConfig[cfgname]['options'].todos['act']['rank']
-            if rankdont == 1: dodo = False
-            if gcd(rankdont,rankdo) == 1: dodo = False
-            do.updateCFG({'dodo':dodo})
+            #dodo = True
+            #rankdo = do.active['rank']
+            #rankdont = xmlConfig[cfgname]['options'].rank
+            #if rankdont == 1: dodo = False
+            #if gcd(rankdont,rankdo) == 1: dodo = False
+            #do.updateCFG({'dodo':dodo})
 
             # ~~> Create the safe
             createDirectories(do.active['safe'])
@@ -1058,11 +1194,18 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                if lang == 2:
                   cas = setKeyValue('STEERING FILE',cas,frgb,repr(path.basename(casFile)))
                   cas = setKeyValue('DICTIONARY',cas,frgb,repr(path.normpath(frgb['DICO'])))
+               # ~~> Parse user defined keywords
+               if do.active['set'] != '':
+                  for set in do.active['set'].split('|'):
+                     kw,val = scanCAS(set)[1]
+                     cas = setKeyValue(kw[0],cas,frgb,';'.join(val[0]))
+               # ~~> Parse other special keys
                if do.active["ncsize"] != '': cas = setKeyValue('PROCESSEURS PARALLELES',cas,frgb,int(do.active["ncsize"]))
                ncsize = getNCSIZE(cas,dico,frgb)
                do.updateCFG({'cas':cas})
-               if ( cfg['MPI'] != {} or cfg['HPC'] != {} ) and ncsize == 0: continue
-               if not ( cfg['MPI'] != {} or cfg['HPC'] != {} ) and ncsize > 0: continue
+               # ~~> removinng the 2 lines below means that the same parallel config will test both scalar and parallel mode.
+               #if ( cfg['MPI'] != {} or cfg['HPC'] != {} ) and ncsize == 0: continue
+               #if not ( cfg['MPI'] != {} or cfg['HPC'] != {} ) and ncsize > 0: continue
 
                idico = DICOS[dicoFile]['input']
                odico = DICOS[dicoFile]['output']
@@ -1103,13 +1246,13 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                if links != {}: do.updateCFG({ "links":links })
 
                # ~~> Complete all actions
-               # options.todos['act']['todo'] takes: translate;run;compile and none
-               doable = xmlConfig[cfgname]['options'].todos['act']['todo']
+               # options.todos takes: translate;run;compile and none
+               doable = xmlConfig[cfgname]['options'].todos
                if doable == '': doable = do.active["do"]
                if doable == '' or doable == 'all': doable = do.availacts
 
                # ~~> Action type A. Translate the CAS file
-               if "translate" in doable.split(';') and dodo:
+               if "translate" in doable.split(';'):
                   try:
                      # - exchange keywords between dictionaries
                      do.translateCAS(cfg['REBUILD'])
@@ -1120,28 +1263,25 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                # ~~> Action type B. Analysis of the CAS file
                # TODO:
                # - comparison with DEFAULT values of the DICTIONARY
-               #if "cas" in doable.split(';') and dodo:
+               #if "cas" in doable.split(';'):
                # - comparison of dictionnaries betwen configurations
-               #if "dico" in doable.split(';') and dodo:
+               #if "dico" in doable.split(';'):
 
                # ~~> Action type C. Analysis of the PRINCI file
-               if "princi" in doable.split(';') and dodo:
-                  #try:
-                     # - comparison with standard source files
-                     specs = Values()
-                     specs.unified = False
-                     specs.ndiff = False
-                     specs.html = True
-                     specs.ablines = True
-                     specs.context = False
-                     do.diffPRINCI(specs,cfg,cfg['REBUILD'])
-                     #updated = do.diffPRINCI(specs,cfg,cfg['REBUILD'])
-                  #except Exception as e:
-                  #   xcpt.append(filterMessage({'name':'runXML','msg':'   +> diff(princi)'},e,bypass))
+               if "princi" in doable.split(';'):
+                  # - comparison with standard source files
+                  specs = Values()
+                  specs.unified = False
+                  specs.ndiff = False
+                  specs.html = True
+                  specs.ablines = True
+                  specs.context = False
+                  do.diffPRINCI(specs,cfg,cfg['REBUILD'])
+                  #updated = do.diffPRINCI(specs,cfg,cfg['REBUILD'])
                # TODO: - comparison of subroutines between action items
 
                # ~~> Action type E. Running CAS files
-               if "run" in doable.split(';') and dodo:
+               if "run" in doable.split(';'):
                   try:
                      updated = do.runCAS(xmlConfig[cfgname]['options'],cfg,cfg['REBUILD'])
                   except Exception as e:
@@ -1153,13 +1293,13 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                do.availacts = "exec"
 
                # ~~> Complete all actions
-               # options.todos['act']['todo'] takes: exec and none
-               doable = xmlConfig[cfgname]['options'].todos['act']['todo']
+               # options.todos takes: exec and none
+               doable = xmlConfig[cfgname]['options'].todos
                if doable == '': doable = do.active["code"]
                if doable == '' or doable == 'all': doable = do.availacts
 
                # ~~> Action type E. Running exec
-               if "exec" in doable.split(';') and dodo:
+               if "exec" in doable.split(';'):
                   try:
                      # - simply run the exec as stated
                      updated = do.runCommand(cfg['REBUILD'])
@@ -1180,8 +1320,9 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
    # _________________________________________________________//      \\
    # _________________________________________________________>> CAST <<
    #                                                          \\      //
-      if xmlChild.tag[0:4] == "cast":
-         report = {}
+      if xmlChild.tag[0:4] == "cast" and not runOnly:
+         report = { 'type':'cast' }
+         report.update(dc.filtrkeys)
          typeCast = xmlChild.tag
          cast.active['type'] = typeCast
          casting = xmlChild
@@ -1193,13 +1334,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
          except Exception as e:
             xcpt.append(filterMessage({'name':'runXML','msg':'add extract object to the list'},e,bypass))
             continue   # bypass the rest of the for loop
-
-         # ~~> Temper with rank but still gather intelligence
-         dodo = True
-         rankdo = cast.active['rank']
-         rankdont = cast.dids[typeCast][cast.active['xref']]['rank']
-         if rankdont == 1: dodo = False
-         if gcd(rankdont,rankdo) == 1: dodo = False
 
          # ~~ Step 2. Python code ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          if len(casting.findall("python")) > 1:
@@ -1215,7 +1349,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
          # ~~ Step 3. Return statement ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          if len(casting.findall("return")) > 1:
             raise Exception([{'name':'runXML','msg':'you can only have one return key in cast referenced: '+cast.tasks["xref"]}])
-         if len(casting.findall("return")) > 0 and dodo:
+         if len(casting.findall("return")) > 0:
             code = casting.findall("return")[0]
             try:
                cast.addReturnTask(code)
@@ -1270,12 +1404,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                   for cfgname in xmlConfig: findlayer.update({ cfgname:[[path.join(save.path,target)],'',t] })
                   cast.targetSubTask(findlayer,index,namex)
                continue # try finding the next variable
-               
+
             if xref in do.dids:
                layers = {}
                oneFound = False
                for cfgname in xmlConfig:
-                  rankdont = xmlConfig[cfgname]['options'].todos['cast']['rank']
                   if rankdont == 1: continue
                   if gcd(rankdont,rankdo) == 1: continue
                   oneFound = True
@@ -1319,8 +1452,9 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                raise Exception([{'name':'runXML','msg':'could not have more than one configuration at a time for casting: '+var['xref']}])
             elif task['config'] == 'oneofall':
                xys = []
-               if var['fileName'] != {}: cfg = var['fileName'].iterkeys().next()
-               else: cfg = '-'                  
+               if var['fileName'] != {}:
+                  cfg = var['fileName'].iterkeys().next()
+               else: cfg = '-'
                for x in xvars.split('|'): xys.append( (x+';'+cfg).strip(';') )
                xvars = '|'.join(xys)
             else:
@@ -1338,11 +1472,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
          # ~~> Second, casting and extracting data
          nbFile = 0; avars = xvars.split('|')
 
-         space = globals()
          for cfglist in avars:
             # ~~> Cast all variables
             for var,cfgs in zip(task["vars"],cfglist.split(';')):
                for cfg in cfgs.split(':'):
+                  if var['fileName'] != {}: cfg = var['fileName'].keys()[0] # you just need one for a cast
                   space[var['xref']] = Values() # more practical than a dict { 'support':None, 'values':None }
                   if var['fileName'] != {} and var['fileName'][cfg][0] != []:
                      fileName = var['fileName'][cfg]
@@ -1351,17 +1485,35 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                      space[var['xref']] = caster.get( fileName[2], var )
                   else:
                      r = eval( var["vars"] )
-                     if type(r) != type(()): raise Exception([{'name':'runXML','msg':'The result of the function '+var["vars"]+' for '+cast.tasks["xref"]+' should have 2 arguments: support,values'}])
-                     if len(r) != 2: raise Exception([{'name':'runXML','msg':'The result of the function '+var["vars"]+' for '++cast.tasks["xref"]+' should have 2 arguments: support,values'}])
-                     support,values = r
-                     caster.set( var['xref'],Values({ 'support':support, 'values':values }) )
+                     # The returned value should be a tuple
+                     if type(r) != type(()):
+                        raise Exception([{
+                             'name':'runXML',
+                             'msg':'The result of the function '+\
+                                   var["vars"]+' for '+cast.tasks["xref"]+\
+                                   ' should be a tuple 4 arguments: time,names,support,values'}])
+                     # The return value should be of dimension 4
+                     if len(r) != 4:
+                        raise Exception([{
+                             'name':'runXML',
+                             'msg':'The result of the function '+var["vars"]+\
+                                   ' for '+cast.tasks["xref"]+\
+                                   ' should have 4 arguments: time,names,support,values'}])
+                     time,names,support,values = r
+                     caster.set( var['xref'],Values({'support':support, 'values':values,
+                                                     'names':names, 'time':time}) )
                      space[var['xref']].support = support
                      space[var['xref']].values = values
+                     space[var['xref']].names = names
+                     space[var['xref']].time = time
 
          # ~~> Last but not least, validating
          report.update({ 'updt':True })
          if 'return' not in cast.tasks:
-            report.update({ 'fail':False, 'warn':False, 'value':0, 'title':'My work is done' })
+            report.update({ 'fail':False,
+			    'warn':False,
+			    'value':0,
+			    'title':'My Work is done' })
          else:
             for var in cast.tasks['return']:
                if var in ['fail','warn','value']:
@@ -1369,6 +1521,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                   report.update({ var:r })
                   print '        - cast:',var,' = ',repr(r),' ( expression: ',cast.tasks['return'][var],' )'
                else: report.update({ var:cast.tasks['return'][var] })
+            report.update({'title':cast.tasks['return']['fail']})
 
          if xcpt != []: raise Exception({'name':'runXML','msg':'looking at casting in xmlFile: '+xmlFile,'tree':xcpt})
          oneFound = False
@@ -1383,9 +1536,10 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
    #                                                          \\      //
    # did has all the IO references and the latest sortie files
    #for extracting in xmlRoot.findall(typeSave):
-      if xmlChild.tag[0:4] == "save":
-         report = {}; updated = False
-         # /!\ typeSave should be in ['save1d','save2d','save3d']         
+      if xmlChild.tag[0:4] == "save" and not runOnly:
+         report = { 'type':'save' }
+         report.update(dc.filtrkeys); updated = False
+         # /!\ typeSave should be in ['save1d','save2d','save3d']
          typeSave = xmlChild.tag
          if "type" not in xmlChild.attrib:  #TODO: This will eventually be removed
             if len(typeSave) == 4: raise Exception([{'name':'runXML','msg':'do not know what dimension your saved data will be in: '+xmlChild.attrib["xref"]}])
@@ -1409,7 +1563,13 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
          # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
          try:
             save.addGroup(extracting,rank)
-            report.update({ 'xref':save.active['xref'], 'updt':False, 'fail':False, 'warn':False, 'rank':save.active['rank'], 'value':0, 'title':'This was ignored' })
+            report.update({ 'xref':save.active['xref'],
+			    'updt':False,
+			    'fail':False,
+			    'warn':False,
+			    'rank':save.active['rank'],
+			    'value':0,
+			    'title':'This was ignored' })
          except Exception as e:
             xcpt.append(filterMessage({'name':'runXML','msg':'add extract object to the list'},e,bypass))
             continue   # bypass the rest of the for loop
@@ -1442,9 +1602,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                oneFound = False
                findlayer = []
                for cfgname in xmlConfig:
-                  #rankdont = xmlConfig[cfgname]['options'].todos['save']['rank']
-                  #if rankdont == 1: continue
-                  #if gcd(rankdont,rankdo) == 1: continue
                   for var in cast.dids['cast'][xref]['vars']:
                      if src == var['xref']:
                         oneFound = True
@@ -1462,9 +1619,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                   layers = {}
                   oneFound = False
                   for cfgname in xmlConfig:
-                     rankdont = xmlConfig[cfgname]['options'].todos['save']['rank']
-                     if rankdont == 1: continue
-                     if gcd(rankdont,rankdo) == 1: continue
                      oneFound = True
                      findlayer = findTargets(do.dids[xref][cfgname],src)
                      if findlayer != []: layers.update({ cfgname:findlayer })
@@ -1531,7 +1685,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
    #   for did in save.dids:
    #      if xref in save.dids[did]: typeSave = did
          xref = save.tasks['xref']
-         
+
          task = save.dids[typeSave][xref]
          if not "layers" in task: continue
          oneFound = False
@@ -1591,7 +1745,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
          if updated: report.update({ 'updt':updated, 'title':'My work is done' })
 
          if xcpt != []: raise Exception({'name':'runXML','msg':'looking at savings in xmlFile: '+xmlFile,'tree':xcpt})
-         
+
          oneFound = False
          for i in range(len(reports)):
             if reports[i]['xref'] == report['xref']:  #/!\ You are sure there is one xref (?)
@@ -1603,10 +1757,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
    # _________________________________________________________>> PLOT <<
    #                                                          \\      //
    #for ploting in xmlRoot.findall(typePlot):
-      if xmlChild.tag[0:4] == "plot":
-         report = {}; updated = False
+      if xmlChild.tag[0:4] == "plot" and not runOnly:
+         report = { 'type':'plot' }
+         report.update(dc.filtrkeys); updated = False
          # /!\ typePlot should be in ['plot1d','plot2d','plot3d','plotpv']
-         typePlot = xmlChild.tag 
+         typePlot = xmlChild.tag
          if "type" not in xmlChild.attrib:  #TODO: This will eventually be removed
             if len(typePlot) == 4: raise Exception([{'name':'runXML','msg':'do not know what dimension your plotted data will be in: '+xmlChild.attrib["xref"]}])
             elif len(typePlot) == 6:     # defaults for each type
@@ -1618,18 +1773,25 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
             if len(typePlot) == 4:
                if len(xmlChild.attrib["type"].split(':')) == 2: typePlot = typePlot + xmlChild.attrib["type"].split(':')[0]
                else: raise Exception([{'name':'runXML','msg':'do not know what dimension your plotted data will be in: '+xmlChild.attrib["xref"]}])
-            elif len(typePlot) == 6: 
+            elif len(typePlot) == 6:
                if len(xmlChild.attrib["type"].split(':')) == 2:
                   if typePlot[4:6] != xmlChild.attrib["type"].split(':')[0]: raise Exception([{'name':'runXML','msg':'inconsistency in the dimension of your plotted data in: '+xmlChild.attrib["xref"]}])
                else: xmlChild.attrib["type"] = typePlot[4:6] + ":" + xmlChild.attrib["type"]
             else: raise Exception([{'name':'runXML','msg':'the type of your plot should be in: ["plot1d","plot2d","plot3d","plotpv"] for '+xmlChild.attrib["xref"]}])
          plot.active['type'] = typePlot
          ploting = xmlChild
-         
+
          # ~~ Step 1. Common check for keys ~~~~~~~~~~~~~~~~~~~~~~~~
          try:
             plot.addDraw(ploting,rank)
-            report.update({ 'xref':plot.active['xref'], 'updt':False, 'fail':False, 'warn':False, 'rank':plot.active['rank'], 'value':0, 'title':'This was ignored' })
+            report.update({ 'type':'plot',
+                            'xref':plot.active['xref'],
+                            'updt':False,
+                            'fail':False,
+                            'warn':False,
+                            'rank':plot.active['rank'],
+                            'value':0,
+                            'title':'This was ignored' })
          except Exception as e:
             xcpt.append(filterMessage({'name':'runXML','msg':'add plot to the list'},e,bypass))
             continue   # bypass the rest of the for loop
@@ -1656,9 +1818,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                oneFound = False
                findlayer = []
                for cfgname in xmlConfig:
-                  #rankdont = xmlConfig[cfgname]['options'].todos['draw']['rank']
-                  #if rankdont == 1: continue
-                  #if gcd(rankdont,rankdo) == 1: continue
                   for var in cast.dids['cast'][xref]['vars']:
                      if src == var['xref']:
                         oneFound = True
@@ -1676,9 +1835,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                   layers = {}
                   oneFound = False
                   for cfgname in xmlConfig:
-                     rankdont = xmlConfig[cfgname]['options'].todos['draw']['rank']
-                     if rankdont == 1: continue
-                     if gcd(rankdont,rankdo) == 1: continue
                      oneFound = True
                      findlayer = findTargets(save.dids[xref][cfgname],src)
                      if findlayer != []: layers.update({ cfgname:findlayer })
@@ -1692,9 +1848,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                   layers = {}
                   oneFound = False
                   for cfgname in xmlConfig:
-                     rankdont = xmlConfig[cfgname]['options'].todos['draw']['rank']
-                     if rankdont == 1: continue
-                     if gcd(rankdont,rankdo) == 1: continue
                      oneFound = True
                      findlayer = findTargets(do.dids[xref][cfgname],src)
                      if findlayer != []: layers.update({ cfgname:findlayer })
@@ -1734,7 +1887,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                elif dc.dids['deco'].has_key(plot.tasks['xref']):
                   plot.tasks['deco'] = dc.dids['deco'][plot.tasks['xref']]
                else:
-                  if typePlot[4:6] == '1d': plot.tasks['deco'] = decoDefault1D
+                  if typePlot[4:6] == '1d': plot.tasks['deco'] = {} #{'look':[decoDefault1D]}
                   if typePlot[4:6] == '2d': plot.tasks['deco'] = decoDefault2D
                   if typePlot[4:6] == '3d': plot.tasks['deco'] = decoDefault3D
             # > at the layer level
@@ -1748,7 +1901,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                            if name in ['look','data']: plot.tasks[namex][index]['deco'].update(dc.dids['deco'][deco][name][0])
                      else: raise Exception([{'name':'runXML','msg':'could not find reference to layer deco tag: '+deco+' for figure '+plot.tasks['xref']}])
                else:
-                  if typePlot[4:6] == '1d': plot.tasks[namex][index]['deco'] = decoDefault1D
+                  if typePlot[4:6] == '1d': plot.tasks[namex][index]['deco'] = {} #{'look':[decoDefault1D]}
                   if typePlot[4:6] == '2d': plot.tasks[namex][index]['deco'] = decoDefault2D
                   if typePlot[4:6] == '3d': plot.tasks[namex][index]['deco'] = decoDefault3D
 
@@ -1819,7 +1972,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
                      figure.add( layer['fileName'][cfg][2], { 'file': fle,
                         'deco': layer["deco"], 'xref':xref,
                         'vars': layer["vars"], 'extract':layer["extract"], 'sample':layer["sample"],
-                        'type': draw['type'], 'time':layer["time"] } )
+                        'type': layer['type'], 'time':layer["time"] } )
 
             if display: figure.show()
             else: figure.save(figureName)
@@ -1839,7 +1992,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass):
    # ~~ Error management ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpt != []:  # raise full failure report
       raise Exception({'name':'runXML','msg':'in xmlFile: '+xmlFile,'tree':xcpt})
-   
+
    # ~~ Final report summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    return reports
 

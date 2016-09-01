@@ -27,19 +27,18 @@
 !| SOMETEXT       |<--| DEBUGING TEXT FOR LOG-OUTPUT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF_DEF, ONLY: IPID, NCSIZE
+      USE BIEF_DEF, ONLY : NCSIZE
       USE BIEF
       USE DECLARATIONS_SISYPHE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,          INTENT(IN)    :: J
-      INTEGER,          INTENT(IN)    :: K
-      CHARACTER*10,     INTENT(IN)    :: SOMETEXT
+      INTEGER,          INTENT(IN) :: J
+      INTEGER,          INTENT(IN) :: K
+      CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

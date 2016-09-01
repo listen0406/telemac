@@ -53,9 +53,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER IER
 !
@@ -63,7 +62,7 @@
 !
       IER = 0
 #if defined (HAVE_MPI)
-      CALL MPI_BARRIER(MPI_COMM_WORLD,IER)
+      CALL MPI_BARRIER(COMM,IER)
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_SYNC : ERREUR DANS MPI_BARRIER'

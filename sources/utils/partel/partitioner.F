@@ -1,6 +1,6 @@
-!                    **********************
+!                    **************
                      SUBROUTINE PARTITIONER
-!                    **********************
+!                    **************
      &    (PMETHOD, NELEM, NPOIN, NDP, NPARTS, IKLES, EPART, NPART)
 !
 !
@@ -28,6 +28,7 @@
 !
       USE ISO_C_BINDING
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 #if defined (HAVE_SCOTCH)
       INCLUDE 'scotchf.h'
@@ -40,13 +41,12 @@
       INTEGER, INTENT(IN)  :: IKLES(NELEM*NDP)
       INTEGER, INTENT(IN)  :: NPARTS
       INTEGER, INTENT(OUT) :: EPART(NELEM)
+!TODO: Remove ??
       INTEGER, INTENT(OUT) :: NPART(NELEM)
 !
 !-----------------------------------------------------------------------
 !
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       INTEGER I,J,K,ERR,NUMFLAG,EDGECUT,NCOMMONNODES
       INTEGER, ALLOCATABLE :: EPTR(:), EIND(:)
@@ -146,9 +146,9 @@
 !
         WRITE(LU,*) 'BEGIN PARTITIONING WITH SCOTCH'
         ALLOCATE (EPTR(NELEM+1),STAT=ERR)
-        IF (ERR.NE.0) CALL PARTEL_PART_ALLOER (LU, 'EPTR')
+        CALL CHECK_ALLOCATE(ERR,"EPTR")
         ALLOCATE (EIND(NELEM*NDP),STAT=ERR)
-        IF (ERR.NE.0) CALL PARTEL_PART_ALLOER (LU, 'EIND')
+        CALL CHECK_ALLOCATE(ERR,"EIND")
 !
 !       bUILDING EPTR AND EIND SAME AS BEFORE.
 !

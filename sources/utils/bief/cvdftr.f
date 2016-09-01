@@ -14,7 +14,7 @@
      & GIVEN_FLUX,FLUX_GIVEN,MAXADV,TB2,NCO_DIST,NSP_DIST)
 !
 !***********************************************************************
-! BIEF   V7P1
+! BIEF   V7P2
 !***********************************************************************
 !
 !brief    DIFFUSION, ADVECTION AND SOURCE TERMS FOR A TRACER.
@@ -133,10 +133,24 @@
 !+   advection scheme, a section was added for distributive schemes.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        19/06/2015
+!+        20/08/2015
 !+        V7P1
 !+   Adaptation to new subroutine cvtrvf with locally implicit
 !+   predictor-corrector distributive schemes.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        20/11/2015
+!+        V7P1
+!+   Implicitation on diffusion forced to 1. with parameter TETATD. It
+!+   should be a keyword but there is no reason so far to do an explicit
+!+   diffusion.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        03/06/2016
+!+        V7P2
+!+   Adapting to new scheme ERIA, ADV_PSI_TF = 15. Computation of HPROP
+!+   removed, HPROP must now be given and is not rebuilt with TETA,
+!+   which was a mistake. Adding OPTADV in cvtrvf_pos.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBOR,BFBOR    |-->| COEFFICIENTS OF NEUMANN CONDITION
@@ -201,14 +215,15 @@
 !| NSP_DIST       |-->| NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
 !| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
 !| OPTADV         |-->| ADVECTION SCHEME OPTION, THE MEANING DEPENDS ON
-!|                |   | ICONVF
-!|                |   | IF SCHEME IS SUPG:
+!|                |   | THE SCHEME. IF SCHEME IS SUPG:
 !|                |   | 0: NO SUPG UPWIND
 !|                |   | 1: CLASSIC SUPG
 !|                |   | 2: MODIFIED SUPG
 !|                |   | IF SCHEME IS PSI:
 !|                |   | 1: EXPLICIT
 !|                |   | 2: PREDICTOR-CORRECTOR
+!|                |   | 3: SECOND ORDER PREDICTOR-CORRECTOR
+!|                |   | 4: LOCALLY IMPLICIT
 !| OPTBAN         |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !|                |   | 1:NORMAL   2:WITH MASKING
 !| OPTSOU         |-->| TYPE OF SOURCES
@@ -259,11 +274,10 @@
       USE BIEF, EX_CVDFTR => CVDFTR
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
-     &   ADV_PSI_NC,ADV_NSC_NC,ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
+     &                         ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -278,13 +292,14 @@
       LOGICAL, INTENT(IN)           :: FLUX_GIVEN
       TYPE(SLVCFG), INTENT(INOUT)   :: SLVTRA
       TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,MASKPT,H,HN,AFBOR,BFBOR
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: HPROP
+      TYPE(BIEF_OBJ), INTENT(IN), TARGET :: HPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: F,SM,FLBORTRA
       TYPE(BIEF_OBJ), INTENT(IN)    :: UCONV,VCONV,ZF
       TYPE(BIEF_OBJ), INTENT(IN)    :: FTILD,FN,SMI,FLULIM,PLUIE
       TYPE(BIEF_OBJ), INTENT(INOUT) :: SMH,FBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TE1,TE2,TE3,W
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T10
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7
+      TYPE(BIEF_OBJ), INTENT(INOUT), TARGET :: T10
       TYPE(BIEF_OBJ), INTENT(IN)    :: FSCEXP,DM1,ZCONV
       TYPE(BIEF_OBJ), INTENT(IN)    :: S,V2DPAR,UNSV2D,VOLU2D
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR,LIMTRA
@@ -296,13 +311,23 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,CFLMAX
+      DOUBLE PRECISION C,CFLMAX,TETATD
 !
-      INTEGER IELMF,IELMH,IELMS,MSKNEU,I,N,IOPT,DIMGLO
+      INTEGER IELMF,IELMH,IELMS,MSKNEU,I,N,IOPT,DIMGLO,OPT_PSI_TF
 !
       LOGICAL MSQ,FV_SCHEME
 !
       CHARACTER(LEN=16) FORMUL
+!
+      TYPE(BIEF_OBJ), POINTER :: HPR
+!
+!-----------------------------------------------------------------------
+!
+!     HARDCODED IMPLICITATION COEFFICIENT FOR DIFFUSION
+!     WAITING FOR A KEYWORD... BUT NO REAL INTEREST TO HAVE AN
+!     EXPLICIT FORM, EXCEPT TO AVOID A LINEAR SYSTEM...
+!
+      TETATD=1.D0
 !
 !-----------------------------------------------------------------------
 !
@@ -336,14 +361,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!     SEMI-IMPLICITATION OF THE DEPTH
-!     WITH SCHEME 5 FOR H, TETAH=0
-!
-      CALL OS( 'X=CY    ' , X=HPROP , Y=H     , C=      TETAH )
-      CALL OS( 'X=X+CY  ' , X=HPROP , Y=HN    , C= 1.D0-TETAH )
-      CALL OS( 'X=Y     ' , X=T10   , Y=HPROP )
+!     HPROP IS THE DEPTH IN THE DIVERGENCE TERM IN THE CONTINUITY
+!     EQUATION. IT IS REPLACED HERE BY POINTER HPR, IN CASE IT HAS
+!     TO BE EXTENDED.
+!  
       IF(IELMF.NE.IELMH) THEN
+        CALL OS( 'X=Y     ' , X=T10   , Y=HPROP )
         CALL CHGDIS(T10,IELMH,IELMF,MESH)
+        HPR=>T10
+      ELSE
+        HPR=>HPROP
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -388,14 +415,6 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-!
-!     NON CONSERVATIVE, IMPLICIT N-SCHEME EQUATION
-      ELSEIF(ICONVF.EQ.ADV_NSC_NC) THEN
-!
-!       TERM IN U.GRAD(T) (IMPLICIT N-SCHEME)
-!
-        CALL MATRIX(AM2,'M=N     ','MATVGR         N',IELMF,IELMF,
-     &              1.D0,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
 !
       ENDIF
 !
@@ -450,9 +469,9 @@
 !       CALL MATVEC( 'X=AY    ',T2,AM1,SM,C,MESH)
 !       IF(NCSIZE.GT.1) THEN
 !         CALL PARCOM(T2,2,MESH)
-!         MASSOU = MASSOU + P_DOTS(T2,T10,MESH)
+!         MASSOU = MASSOU + P_DOTS(T2,HPR,MESH)
 !       ELSE
-!         MASSOU = MASSOU + DOTS(T2,T10)
+!         MASSOU = MASSOU + DOTS(T2,HPR)
 !       ENDIF
 !
 !     ENDIF
@@ -526,44 +545,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      ELSEIF(ICONVF.EQ.ADV_NSC_NC.AND.CONV) THEN
-!
-!       AM1 MADE NONSYMMETRICAL IF IT WAS NOT ALREADY
-!
-        IF(AM1%TYPEXT.NE.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM1 , AM1 , S , C , MESH )
-        ENDIF
-!
-        CALL OS( 'X=X+Y   ' , T2 , FN , FN , C )
-        CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
-!
-! EXPLICIT ADVECTION TERM:
-!
-        CALL MATVEC( 'X=X+CAY ',SM,AM2,FN,TETAT-1.D0,MESH)
-!
-! ADDS THE IMPLICIT ADVECTION PART IN AM2 TO AM1
-!
-        CALL OM( 'M=M+CN  ' , AM1,AM2 , S , TETAT , MESH )
-!
-!-----------------------------------------------------------------------
-!
-      ELSEIF(ICONVF.EQ.ADV_PSI_NC.AND.CONV) THEN
-!
-! PSI SCHEME
-!
-!       TRADITIONAL AM1 * FN TERM
-!
-        CALL OS( 'X=X+Y   ' , T2 , FN , FN , C )
-        CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
-!
-!       EXPLICIT ADVECTION TERM (PSI SCHEME)
-!
-        CALL VGFPSI(T5,IELMF,UCONV,VCONV,FN,DT,-1.D0,CFLMAX,
-     &              T6,T7,MESH,MSK,MASKEL)
-        CALL OS( 'X=X+Y   ' , SM , T5 , T5 , C )
-!
-!-----------------------------------------------------------------------
-!
       ELSEIF( (ICONVF.EQ.ADV_LPO.OR.
      &         ICONVF.EQ.ADV_NSC.OR.
      &         ICONVF.EQ.ADV_PSI    ).AND.CONV ) THEN
@@ -593,7 +574,7 @@
      &              LIMTRA%I,KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
      &              RAIN,PLUIE,TRAIN,OPTADV,TB,12,AM2,TB2,
-     &              NCO_DIST,NSP_DIST,YAFLULIM,FLULIM%R)
+     &              NCO_DIST,NSP_DIST,YAFLULIM,FLULIM%R,SLVTRA)
 !       IF EXITS AT THIS POINT, THE DIRICHLET ARE NOT DONE, ALSO WORKS
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY
         IF(.NOT.DIFT) RETURN
@@ -619,13 +600,15 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+        OPT_PSI_TF=2
+        IF(ICONVF.EQ.ADV_PSI_TF) OPT_PSI_TF=1
         CALL CVTRVF_POS(F,FN,FSCEXP,DIFT,CONV,H,HN,HPROP,UCONV,VCONV,
      &              DM1,ZCONV,SOLSYS,VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,
      &              FBOR,MASKTR,MESH,
      &              TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
      &              TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
      &              TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
-     &              TB%ADR(22)%P,
+     &              TB%ADR(22)%P,TB%ADR(23)%P,
      &              AGGLOT,TE1,DT,ENTET,BILAN,
      &              OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
 !                                                       YAFLBOR
@@ -633,10 +616,8 @@
      &              V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
      &              MESH%GLOSEG%I(       1:  DIMGLO),
      &              MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
-     &              MESH%NBOR%I,2,FLULIM%R,YAFLULIM,RAIN,PLUIE,TRAIN,
-     &              GIVEN_FLUX,FLUX_GIVEN,MAXADV)
-!                               2:HARDCODED OPTION FOR ALGORITHM
-!                               INDEPENDENT OF SEGMENT NUMBERING.
+     &              MESH%NBOR%I,OPT_PSI_TF,FLULIM%R,YAFLULIM,RAIN,PLUIE,
+     &              TRAIN,GIVEN_FLUX,FLUX_GIVEN,MAXADV,NCO_DIST,OPTADV)
 !       IF EXITS AT THIS POINT, THE DIRICHLET ARE NOT DONE, ALSO WORKS
 !       CAN THEN CHECK THE MASS CONSERVATION EXACTLY
         IF(.NOT.DIFT) RETURN
@@ -672,12 +653,12 @@
 !             SAVES THE DIFFUSION
               CALL OS('X=Y     ',VISC_S,VISC,VISC,C)
 !             MULTIPLIES THE DIFFUSION BY HPROP
-           CALL OV_2('X=XY    ',VISC%R,1,T10%R,1,T10%R,1,C,
+           CALL OV_2('X=XY    ',VISC%R,1,HPR%R,1,HPR%R,1,C,
      &                          VISC%MAXDIM1,VISC%DIM1)
            IF(VISC%DIM2.EQ.3) THEN
-           CALL OV_2('X=XY    ',VISC%R,2,T10%R,1,T10%R,1,C,
+           CALL OV_2('X=XY    ',VISC%R,2,HPR%R,1,HPR%R,1,C,
      &                          VISC%MAXDIM1,VISC%DIM1)
-           CALL OV_2('X=XY    ',VISC%R,3,T10%R,1,T10%R,1,C,
+           CALL OV_2('X=XY    ',VISC%R,3,HPR%R,1,HPR%R,1,C,
      &                          VISC%MAXDIM1,VISC%DIM1)
            ENDIF
         ENDIF
@@ -689,7 +670,7 @@
 !
         IF(OPDTRA.EQ.2) THEN
 !         MULTIPLIES THE MATRIX BY 1/HPROP
-          CALL OS( 'X=1/Y   ',T4,T10,T10,C,
+          CALL OS( 'X=1/Y   ',T4,HPR,HPR,C,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-2)
           CALL OM( 'M=X(M)  ' , AM2 , AM2 , S  , C , MESH )
           CALL OM( 'M=DM    ' , AM2 , AM2 , T4 , C , MESH )
@@ -709,17 +690,22 @@
           CALL OM( 'M=M+N   ' , AM2 , MBOR , S , C , MESH )
         ENDIF
 !
-!       EXPLICIT DIFFUSION TERM
-!
-        CALL MATVEC( 'X=AY    ',T1,AM2,FN,C,MESH)
-        CALL OS( 'X=X+CY  ' , SM , T1 , T1 , TETAT-1.D0 )
-!
-!       IMPLICIT DIFFUSION TERM ( AM1 + TETAT * AM2 )
+!       DIFFUSION TERMS
 !
         IF(AM1%TYPEXT.NE.'Q'.AND.AM2%TYPEXT.EQ.'Q') THEN
           CALL OM( 'M=X(M)  ' , AM1 , AM1 , S , C , MESH )
         ENDIF
-        CALL OM( 'M=M+CN  ' , AM1,AM2 , S , TETAT , MESH )
+!
+        IF(TETATD.NE.1.D0) THEN
+!         EXPLICIT DIFFUSION TERM
+          CALL MATVEC( 'X=AY    ',T1,AM2,FN,C,MESH)
+          CALL OS( 'X=X+CY  ' , SM , T1 , T1 , TETATD-1.D0 )
+!         IMPLICIT DIFFUSION TERM ( AM1 + TETAT * AM2 )
+          CALL OM( 'M=M+CN  ' , AM1,AM2 , S , TETATD , MESH )
+        ELSE
+!         IMPLICIT DIFFUSION TERM ( AM1 + AM2 )
+          CALL OM( 'M=M+N   ' , AM1,AM2 , S ,0.D0, MESH )
+        ENDIF
 !
 !       BOUNDARY STRESS TERMS
 !
@@ -740,7 +726,7 @@
 !         JMH MODIFICATION 23/09/98
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &                1.D0,SMH,S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL OS( 'X=Y/Z   ' ,T1,T2,T10,C,
+          CALL OS( 'X=Y/Z   ' ,T1,T2,HPR,C,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         IMPLICIT PART OF THE POINT SOURCE TERM
 !         - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
@@ -750,11 +736,11 @@
           CALL OS( 'X=YZ    ' , T1 , SMH , FSCEXP , C )
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &                1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL OS( 'X=Y/Z   ' ,T1,T2,T10,C,
+          CALL OS( 'X=Y/Z   ' ,T1,T2,HPR,C,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-3)
           CALL OS( 'X=X+Y   ' , SM , T1 , T1 , C )
         ELSEIF(OPTSOU.EQ.2) THEN
-          CALL OS( 'X=Y/Z   ' ,T1,SMH,T10,C,
+          CALL OS( 'X=Y/Z   ' ,T1,SMH,HPR,C,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         EXPLICIT PART OF THE POINT SOURCE TERM
 !         1/HPROP (FSCE-(1-TETAT)FN) SMH
@@ -773,7 +759,7 @@
 !
         CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &              1.D0,PLUIE,S,S,S,S,S,MESH,MSK,MASKEL)
-        CALL OS('X=Y/Z   ' ,T1,T2,T10,C,
+        CALL OS('X=Y/Z   ' ,T1,T2,HPR,C,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !       IMPLICIT PART OF THE POINT SOURCE TERM
 !       - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
@@ -790,7 +776,7 @@
         ENDIF
         CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &              1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
-        CALL OS('X=Y/Z   ',T1,T2,T10,C,
+        CALL OS('X=Y/Z   ',T1,T2,HPR,C,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-3)
         CALL OS('X=X+Y   ',X=SM,Y=T1)
 !
@@ -837,17 +823,6 @@
 !
       IF(ICONVF.EQ.ADV_CAR.AND..NOT.DIFT) THEN
         CALL OS( 'X=Y     ' , F , FTILD , FTILD , C )
-      ENDIF
-      IF(ICONVF.EQ.ADV_PSI_NC.AND.CONV) THEN
-        CALL LUMP(T1,AM1,MESH,1.D0)
-        IF(NCSIZE.GT.1) THEN
-          CALL PARCOM(T1,2,MESH)
-          CALL OS( 'X=Y     ' , T2 , SM , SM , C )
-          CALL PARCOM(T2,2,MESH)
-          CALL OS( 'X=Y/Z   ' , F , T2 , T1 , C ,2,0.D0,1.D-6)
-        ELSE
-          CALL OS( 'X=Y/Z   ' , F , SM , T1 , C ,2,0.D0,1.D-6)
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

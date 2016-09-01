@@ -45,13 +45,11 @@
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
-      INTEGER,INTENT(IN)             :: LT,ICOD,LISPRD,ISITS
-!
-      DOUBLE PRECISION,INTENT(IN)             :: AT
+      INTEGER,INTENT(IN)           :: LT,ICOD,LISPRD,ISITS
+      DOUBLE PRECISION,INTENT(IN)  :: AT
 !
       INTEGER LTT
       LOGICAL IMP

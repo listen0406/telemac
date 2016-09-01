@@ -5,7 +5,7 @@
      &(MOTCAR,FILE_DESC,PATH,NCAR)
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -54,6 +54,58 @@
 !+  Adding vertical velocity of sources and diffusion coefficient of
 !+  tracers given per tracer.
 !
+!history  A. JOLY (EDF LAB, LNHE)
+!+        27/08/2015
+!+        V7P1
+!+   Imposed flowrates on the bed.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        28/09/2015
+!+        V7P1
+!+  Allocating arrays with new keywords.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        16/11/2015
+!+        V7P1
+!+  Checking that wave driven currents will be given if they have to be
+!+  taken into account.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        01/02/2016
+!+        V7P1
+!+  Adding the line CALL MAJUS(COUPLING) like in Telemac-2D.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        25/02/2016
+!+        V7P2
+!+  Adaptation to the possibility of OPT_HNEG=3 for new advection 15.
+!+  (the latter not yet implemented in Telemac-3D).
+!
+!history  C-T PHAM (EDF LAB, LNHE)
+!+        29/02/2016
+!+        V7P2
+!+  Changes for the filling of tracer arrays
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        22/03/2016
+!+        V7P2
+!+  New keywords and options for distributive schemes. All like in 2D.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        31/05/2016
+!+        V7P2
+!+  Scheme for advection of tracers (SCHCTA) completed when there are
+!+  several tracers and not the corresponding number of values given.
+!+  Previously the default value 5 was given. Exit of PVSCO and PVSNCO
+!+  precluded when no sediment. A section reading sediment parameters
+!+  is now executed also IF(MIXTE)...
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        27/08/2016
+!+        V7P2
+!+  Checking the number of values of the tracers at sources, and
+!+  stop if wrong.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -61,27 +113,27 @@
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_TELEMAC3D, ONLY : NOMVAR_2D_IN_3D,NOMVAR_TELEMAC3D
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!                                                 NMAX BELOW
-      CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(300)
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,300)
-      CHARACTER(LEN=250), INTENT(IN) :: PATH
-      INTEGER, INTENT(IN) :: NCAR
+      CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      INTEGER, INTENT(IN)               :: NCAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL CONVEC, DIFFUS
-      INTEGER I,J,K,NTRTOT
+      INTEGER I,J,K,NTRTOT,ITRAC
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
       CHARACTER(LEN=8) MNEM3(MAXVA3)
@@ -90,20 +142,16 @@
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
 !
 !-----------------------------------------------------------------------
-! DECLARATIONS NEEDED TO CALL DAMOCLES
-! PARAMETER NMAX - MAX 300 STEERING WORDS ALLOWED
 !
-      INTEGER, PARAMETER :: NMAX = 300
+!     ARRAYS NEEDED TO CALL DAMOCLES
 !
-      INTEGER ADRESS(4,NMAX),DIMEN(4,NMAX)
-      DOUBLE PRECISION      MOTREA(NMAX)
-      INTEGER               MOTINT(NMAX)
-      LOGICAL               MOTLOG(NMAX)
-      CHARACTER(LEN=72)     MOTCLE(4,NMAX,2)
-      INTEGER TROUVE(4,NMAX)
+      INTEGER            ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
+      INTEGER            MOTINT(MAXKEYWORD),TROUVE(4,MAXKEYWORD)
+      DOUBLE PRECISION   MOTREA(MAXKEYWORD)
+      LOGICAL            MOTLOG(MAXKEYWORD)
+      CHARACTER(LEN=72)  MOTCLE(4,MAXKEYWORD,2)
       LOGICAL DOC
 !
-! END OF VARIABLES FOR DAMOCLES
 !-----------------------------------------------------------------------
 !
       INTRINSIC MAX,MOD
@@ -134,7 +182,7 @@
 ! INITIALISATIONS TO CALL DAMOCLES:
 ! STRINGS MUST BE EQUAL TO ' ' (ONE BLANK CHARACTER)
 !
-      DO K=1,NMAX
+      DO K=1,MAXKEYWORD
         MOTCAR(K)(1:1)=' '
         DIMEN(1,K) = 0
         DIMEN(2,K) = 0
@@ -145,6 +193,8 @@
 ! DO NOT PRINT THE DICTIONARY OUT
 !
       DOC = .FALSE.
+! INITIALIZATION OF WAQ TRACERS TO BE ADDED
+      ADDTR = 0
 !
 !-----------------------------------------------------------------------
 !     OPENS THE DICTIONARY AND STEERING FILES
@@ -167,7 +217,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL DAMOCLE( ADRESS , DIMEN  , NMAX   , DOC     , LNG    , LU ,
+      CALL DAMOCLE( ADRESS , DIMEN  , MAXKEYWORD , DOC , LNG    , LU ,
      &              MOTINT , MOTREA , MOTLOG , MOTCAR  , MOTCLE ,
      &              TROUVE , 2      , 3      , .FALSE. , FILE_DESC )
 !
@@ -211,6 +261,10 @@
           T3DBI1=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBI2') THEN
           T3DBI2=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3ATMA') THEN
+          T3ATMA=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3ATMB') THEN
+          T3ATMB=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSED') THEN
           T3DSED=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSUS') THEN
@@ -267,9 +321,11 @@
           T3DFLO=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DS2D') THEN
           T3DS2D=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBUS') THEN
+          T3DBUS=I
         ELSEIF(I.NE.02.AND.I.NE.03.AND.I.NE.05.AND.I.NE.06.AND.
      &         I.NE.15.AND.I.NE.16.AND.I.NE.17.AND.
-     &         I.NE.19.AND.I.NE.20.AND.I.NE.21.AND.I.NE.33) THEN
+     &         I.NE.19.AND.I.NE.21.AND.I.NE.33) THEN
 !         ONE FILE THAT SHOULD HAVE A STRING 'SUBMIT' IN DICTIONARY
 !         HAS RECEIVED NO NAME
           IF(LNG.EQ.1) THEN
@@ -289,6 +345,109 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
+!
+!     COUPLING IN BIEF DECLARATIONS
+      COUPLING = MOTCAR(ADRESS(4,62))(1:74)
+      CALL MAJUS(COUPLING)
+!
+!-----------------------------------------------------------------------
+!
+!     READING FIRST 3 KEYWORDS THAT WILL BE DIMENSIONS TO ARRAYS THAT
+!     WILL STORE OTHER KEYWORDS, THEN ALLOCATING THESE ARRAYS
+!
+      MAXFRO = MOTINT(ADRESS(1,121))
+      MAXSCE = MOTINT(ADRESS(1,122))
+      MAXTRA = MOTINT(ADRESS(1,123))
+      MAXBLB = MOTINT(ADRESS(1,124))
+!
+!     ALLOCATING
+!
+      ALLOCATE(FRTYPE(MAXFRO))
+      ALLOCATE(DEBIMP(MAXFRO))
+      ALLOCATE(COTIMP(MAXFRO))
+      ALLOCATE(VITIMP(MAXFRO))
+      ALLOCATE(FLUX_BOUNDARIES(MAXFRO))
+      ALLOCATE(TRACER(MAXTRA*MAXFRO))
+      ALLOCATE(DEBLIQ(MAXFRO))
+      ALLOCATE(FINLIQ(MAXFRO))
+      ALLOCATE(DEBSOL(MAXFRO))
+      ALLOCATE(FINSOL(MAXFRO))
+      ALLOCATE(PTS_CURVES(MAXFRO))
+      ALLOCATE(STA_DIS_CURVES(MAXFRO))
+      ALLOCATE(PROFVEL(MAXFRO))
+      ALLOCATE(VERPROVEL(MAXFRO))
+      ALLOCATE(VERPROTRA(MAXFRO*MAXTRA))
+      ALLOCATE(DIRFLU(0:MAXFRO))
+      ALLOCATE(OKQ3(MAXFRO))
+      ALLOCATE(OKSL3(MAXFRO))
+      ALLOCATE(OKTR3(MAXFRO,MAXTRA))
+      ALLOCATE(OKVIT3(MAXFRO))
+      ALLOCATE(BND_TIDE(MAXFRO))
+      ALLOCATE(ISCE(MAXSCE))
+      ALLOCATE(KSCE(MAXSCE))
+      ALLOCATE(XSCE(MAXSCE))
+      ALLOCATE(YSCE(MAXSCE))
+      ALLOCATE(ZSCE(MAXSCE))
+      ALLOCATE(QSCE(MAXSCE))
+      ALLOCATE(QSCE2(MAXSCE))
+      ALLOCATE(TASCE(MAXSCE,MAXTRA))
+      ALLOCATE(USCE(MAXSCE))
+      ALLOCATE(VSCE(MAXSCE))
+      ALLOCATE(WSCE(MAXSCE))
+      ALLOCATE(OKDEBSCE(MAXSCE))
+      ALLOCATE(OKTRSCE(MAXSCE,MAXTRA))
+      ALLOCATE(SCHCTA(MAXTRA))
+      ALLOCATE(TRAIN(MAXTRA))
+      ALLOCATE(TRAC0(MAXTRA))
+      ALLOCATE(T0AC(MAXTRA))
+      ALLOCATE(BETAC(MAXTRA))
+      ALLOCATE(DNUTAH(MAXTRA))
+      ALLOCATE(DNUTAV(MAXTRA))
+      ALLOCATE(S_ADV(5+MAXTRA))
+      ALLOCATE(NOM_ADV(5+MAXTRA))
+      ALLOCATE(CALCFLU(5+MAXTRA))
+      ALLOCATE(CALCRAIN(5+MAXTRA))
+      ALLOCATE(SLVDTA(MAXTRA))
+      ALLOCATE(NAMETRAC(MAXTRA))
+      ALLOCATE(BEDFLO(MAXBLB))
+      ALLOCATE(BEDQAREA(MAXBLB))
+      ALLOCATE(OPTADV_TR(MAXTRA))
+!
+!     INITIALISING
+!
+      DO K=1,MAXFRO
+        FRTYPE(K)=1
+        PROFVEL(K)=1
+        STA_DIS_CURVES(K)=0
+        BND_TIDE(K)=0
+        OKQ3(K)=.TRUE.
+        OKSL3(K)=.TRUE.
+        OKVIT3(K)=.TRUE.
+      ENDDO
+      DO ITRAC=1,MAXTRA
+        DO K=1,MAXFRO
+          OKTR3(K,ITRAC)=.TRUE.
+        ENDDO
+      ENDDO
+      DO K=1,MAXSCE
+        OKDEBSCE(K)=.TRUE.
+      ENDDO
+      DO ITRAC=1,MAXTRA
+        DO K=1,MAXSCE
+          OKTRSCE(K,ITRAC)=.TRUE.
+        ENDDO
+      ENDDO
+      DO ITRAC=1,MAXTRA
+        DNUTAH(ITRAC)=1.D-6
+        DNUTAV(ITRAC)=1.D-6
+        SCHCTA(ITRAC)=5
+        SLVDTA(ITRAC)%PRECON=2
+        SLVDTA(ITRAC)%SLV=1
+        BETAC(ITRAC)=0.D0
+        T0AC(ITRAC)=0.D0
+      ENDDO
+!
+!-----------------------------------------------------------------------
 ! GETS VALUES ACCORDING TO THE KEYWORDS
 !
 ! INTEGER KEYWORDS
@@ -296,6 +455,23 @@
       NIT       = MAX(MOTINT(ADRESS(1, 1)),0)
       NPLAN     = MAX(MOTINT(ADRESS(1, 2)),2)
       NTRAC     = MAX(MOTINT(ADRESS(1, 3)),0)
+!
+!     IF COUPLING WITH WAQTEL NTRAC WILL INCREASE AUTOMATICALLY
+!     DO THE SAME WITH SEDI
+!
+!     WATER QUALITY PROCESS
+      WAQPROCESS = MOTINT( ADRESS(1,127)   )
+!     CHANGE DUE TO COUPLING WITH WAQTEL
+      IF(INCLUS(COUPLING,'WAQTEL')) THEN
+        NTRTOT=DIMEN(4,56)
+        IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
+          DO I=1,NTRTOT
+           IF(MOTCAR(ADRESS(4,56)+I-1)(1:11).EQ.'TEMPERATURE')IND_T=I
+          ENDDO
+        ENDIF
+        CALL INCREASE_NTRAC(NTRAC,IND_T,WAQPROCESS,ADDTR)
+      ENDIF
+!
       MIXING    = MAX(MOTINT(ADRESS(1, 4)),0)
       NFLOT_MAX = MAX(MOTINT(ADRESS(1, 5)),0)
       FLOPRD    = MAX(MOTINT(ADRESS(1, 6)),1)
@@ -312,13 +488,17 @@
       IORDRH    = MOTINT(ADRESS(1,17))
 !
       SCHCVI    = MOTINT(ADRESS(1,18))
-!     DEFAULT VALUE MAKES THAT DIMEN(1,19) IS AT LEAST 1
+!     SCHEME FOR THE ADVECTION OF TRACERS, DEFAULT INITIALLY SET TO 5
       IF(NTRAC.GT.0) THEN
-        IF(DIMEN(1,19).LT.NTRAC) THEN
-          DO K=1,NTRAC
-            SCHCTA(K) = MOTINT(ADRESS(1,19))
+        IF(DIMEN(1,19).LT.NTRAC.AND.DIMEN(1,19).GT.0) THEN
+          DO K=1,DIMEN(1,19)
+            SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
           ENDDO
-        ELSE
+!         COMPLETING WITH THE LAST VALUE GIVEN
+          DO K=DIMEN(1,19)+1,NTRAC
+            SCHCTA(K) = MOTINT(ADRESS(1,19)+DIMEN(1,19)-1)
+          ENDDO
+        ELSEIF(DIMEN(1,19).EQ.NTRAC) THEN
           DO K=1,NTRAC
             SCHCTA(K) = MOTINT(ADRESS(1,19)+K-1)
           ENDDO
@@ -334,14 +514,15 @@
 !
       SLVDVI%PRECON  =  MOTINT(ADRESS(1,27))
       IF(NTRAC.GT.0) THEN
-        IF(DIMEN(1,28).LT.NTRAC) THEN
-          DO K=1,NTRAC
-            SLVDTA(K)%PRECON = MOTINT(ADRESS(1,28))
+        IF(DIMEN(1,28).LT.NTRAC.AND.DIMEN(1,28).GT.0) THEN
+          DO K=1,DIMEN(1,28)
+            SLVDTA(K)%PRECON = MOTINT(ADRESS(1,28)+K-1)
           ENDDO
-        ELSE
+        ELSEIF(DIMEN(1,28).EQ.NTRAC) THEN
           DO K=1,NTRAC
             SLVDTA(K)%PRECON = MOTINT(ADRESS(1,28)+K-1)
           ENDDO
+!       ELSE = 2 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
       SLVDSE%NITMAX  =  MOTINT(ADRESS(1,29))
@@ -351,14 +532,15 @@
 !
       SLVDVI%SLV = MOTINT(ADRESS(1,33))
       IF(NTRAC.GT.0) THEN
-        IF(DIMEN(1,34).LT.NTRAC) THEN
-          DO K=1,NTRAC
-            SLVDTA(K)%SLV = MOTINT(ADRESS(1,34))
+        IF(DIMEN(1,34).LT.NTRAC.AND.DIMEN(1,34).GT.0) THEN
+          DO K=1,DIMEN(1,34)
+            SLVDTA(K)%SLV = MOTINT(ADRESS(1,34)+K-1)
           ENDDO
-        ELSE
+        ELSEIF(DIMEN(1,34).EQ.NTRAC) THEN
           DO K=1,NTRAC
             SLVDTA(K)%SLV = MOTINT(ADRESS(1,34)+K-1)
           ENDDO
+!       ELSE = 1 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
       PERCOU_WAC = MOTINT(ADRESS(1,35))
@@ -406,9 +588,10 @@
 !     SLVDTA(1)%KRYLOV = MOTINT( ADRESS(1,75) )
 !     SLVDKE%KRYLOV = MOTINT( ADRESS(1,76) )
 !     SLVPRO%KRYLOV = MOTINT( ADRESS(1,77) )
-      SLVPRJ%PRECON = MOTINT( ADRESS(1,78) )
-      SLVPRJ%SLV    = MOTINT( ADRESS(1,79) )
-      SLVPRJ%NITMAX = MOTINT( ADRESS(1,80) )
+! SLVPRJ NO MORE USED
+!     SLVPRJ%PRECON = MOTINT( ADRESS(1,78) )
+!     SLVPRJ%SLV    = MOTINT( ADRESS(1,79) )
+!     SLVPRJ%NITMAX = MOTINT( ADRESS(1,80) )
 !     FOLLOWING LINE IS DONE LATER
 !     SLVPOI%KRYLOV = MOTINT( ADRESS(1,81) )
       START_RECORD  = MOTINT( ADRESS(1,82) )
@@ -431,6 +614,8 @@
       MARTIM(3)     = MOTINT( ADRESS(1,92) + 2 )
       OPTDIF        = MOTINT( ADRESS(1,93) )
 !     HYDSTEP       = MOTINT( ADRESS(1,94) )
+      NBUSE         = MOTINT( ADRESS(1,58) )
+      OPTBUSE       = MOTINT( ADRESS(1,57) )
       DIRFLU(0)=0
       DO K=1,MAXFRO
         PROFVEL(K)=1
@@ -516,7 +701,14 @@
 !     KEYWORD: VERTICAL VELOCITY DERIVATIVES
       LINLOG = MOTINT( ADRESS(1,110) )
 !     OPTION FOR TIDAL BOUNDARY CONDITIONS
-      TIDALTYPE  = MOTINT(ADRESS(1,111))
+!     OPTION FOR TIDAL BOUNDARY CONDITIONS (TIDALTYPE IS DEDUCED FROM BND_TIDE)
+      TIDALTYPE=0
+      IF(DIMEN(1,111).GT.0) THEN
+        DO K=1,DIMEN(1,111)
+          BND_TIDE(K) = MOTINT( ADRESS(1,111) + K-1 )
+          TIDALTYPE=MAX(TIDALTYPE,BND_TIDE(K))
+        ENDDO
+      ENDIF
 !     INPUT TIDAL DATA BASE
       TIDALDB = MOTINT(ADRESS(1,112))
 !     GEOGRAPHIC SYSTEM IN WHICH THE NUMERICAL MODEL IS BUILT (TIDAL MODEL)
@@ -536,7 +728,88 @@
       HIND_TYPE = MOTINT(ADRESS(1,125))
       FLOC_TYPE= MOTINT(ADRESS(1,126))
 !     OPTION OF ATMOSPHERE-WATER EXCHANGE MODEL
-      ATMOSEXCH = MOTINT(ADRESS(1,50))
+!      CHANGED TO WAQTEL
+!      ATMOSEXCH = MOTINT(ADRESS(1,50))
+!     NUMBERS OF THE POINT TO CALIBRATE HIGH WATER (SCHEMATIC TIDES)
+      ICALHWB = MOTINT(ADRESS(1,119))
+      ICALHWG = MOTINT(ADRESS(1,120))
+!     OPTION FOR THE COMPUTATION OF THE LATERAL BOUNDARY CONDITIONS OF K
+      OPTBCKE = MOTINT(ADRESS(1,56))
+!     OPTION FOR WIND MANAGEMENT
+      OPTWIND = MOTINT(ADRESS(1,60))
+!
+!     KEYWORD 57 BY JACQUES, TO BE MERGED
+!
+!     SCHEME OPTION FOR ADVECTION OF VELOCITIES
+      OPTADV_VI=1
+      IF(SCHCVI.EQ.1) THEN
+!       CHARACTERISTICS
+        OPTADV_VI=OPTCHA
+      ELSEIF(SCHCVI.EQ.2) THEN
+!       SUPG
+        OPTADV_VI=OPTSUP(1)
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF VELOCITIES
+!     HAS PRIORITY WHEN PRESENT
+      IF(TROUVE(1,59).EQ.2) THEN
+        OPTADV_VI = MOTINT(ADRESS(1,59))
+!       WEAK CHARACTERISTICS MEMORY ALLOCATIONS ARE TRIGGERED BY OPTCHA
+        IF(SCHCVI.EQ.1.AND.OPTADV_VI.EQ.2) OPTCHA=2
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF K-EPSILON
+      OPTADV_KE=1
+      IF(SCHCKE.EQ.1) THEN
+!       CHARACTERISTICS
+        OPTADV_KE=OPTCHA
+      ELSEIF(SCHCKE.EQ.2) THEN
+!       SUPG
+        OPTADV_KE=OPTSUP(4)
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF K-EPSILON
+!     HAS PRIORITY WHEN PRESENT
+      IF(TROUVE(1,63).EQ.2) THEN
+        OPTADV_KE = MOTINT(ADRESS(1,63))
+!       WEAK CHARACTERISTICS MEMORY ALLOCATIONS ARE TRIGGERED BY OPTCHA
+        IF(SCHCKE.EQ.1.AND.OPTADV_KE.EQ.2) OPTCHA=2
+      ENDIF
+!     SCHEME OPTION FOR ADVECTION OF TRACERS
+      IF(NTRAC.GT.0) THEN
+!       IF SCHEME OPTION FOR ADVECTION OF TRACERS NOT PRESENT
+!       VALUES TAKEN FROM PREVIOUSLY USED KEYWORDS
+        DO ITRAC=1,NTRAC
+          OPTADV_TR(ITRAC)=1
+          IF(SCHCTA(ITRAC).EQ.1) THEN
+!           CHARACTERISTICS
+            OPTADV_TR(ITRAC)=OPTCHA
+          ELSEIF(SCHCTA(ITRAC).EQ.2) THEN
+!           SUPG
+            OPTADV_TR(ITRAC)=OPTSUP(3)
+          ENDIF
+        ENDDO
+!       SCHEME OPTION FOR ADVECTION OF TRACERS
+!       HAS PRIORITY WHEN PRESENT
+        IF(TROUVE(1,66).EQ.2) THEN
+          DO ITRAC=1,MIN(NTRAC,DIMEN(1,66))
+            OPTADV_TR(ITRAC) = MOTINT(ADRESS(1,66)+ITRAC-1)
+!           WEAK CHARACTERISTICS MEMORY ALLOCATIONS TRIGGERED BY OPTCHA
+            IF(SCHCTA(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
+          ENDDO
+!         MISSING VALUES COMPLETED WITH LAST VALUE GIVEN
+          IF(DIMEN(1,66).LT.NTRAC) THEN
+            DO ITRAC=DIMEN(1,66)+1,NTRAC
+              OPTADV_TR(ITRAC) = MOTINT(ADRESS(1,66)+DIMEN(1,66)-1)
+!             WEAK CHARACTERISTICS MEMORY ALLOCATIONS TRIGGERED BY OPTCHA
+              IF(SCHCTA(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) THEN
+                OPTCHA=2
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDIF
+      ENDIF
+!     NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
+      NCO_DIST = MOTINT(ADRESS(1,67))
+!     NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES
+      NSP_DIST = MOTINT(ADRESS(1,68))
 !
 ! REAL KEYWORDS
 !
@@ -546,7 +819,6 @@
       FAIR      = MOTREA(ADRESS(2, 4))
       FUAIR     = MOTREA(ADRESS(2, 5))
       FVAIR     = MOTREA(ADRESS(2, 6))
-      TAIR      = MOTREA(ADRESS(2, 7))
 !
       IF(NTRAC.GT.0) THEN
         IF(TROUVE(2,8).EQ.2.AND.DIMEN(2,8).EQ.NTRAC) THEN
@@ -607,7 +879,7 @@
       SLVPRO%ZERO = MOTREA(ADRESS(2,13))
       SLVW%ZERO   = MOTREA(ADRESS(2,13))
       SLVPOI%ZERO = MOTREA(ADRESS(2,13))
-      SLVPRJ%ZERO = MOTREA(ADRESS(2,13))
+!     SLVPRJ%ZERO = MOTREA(ADRESS(2,13))
 !
       HMIN      = MOTREA(ADRESS(2,14))
       HAULIN    = MOTREA(ADRESS(2,15))
@@ -619,10 +891,11 @@
           DO I=1,NTRAC
             DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
           ENDDO
-        ELSE
-          DO I=1,NTRAC
-            DNUTAH(I) = MOTREA(ADRESS(2,18))
+        ELSEIF(DIMEN(2,18).LE.NTRAC.AND.DIMEN(2,18).GT.0) THEN
+          DO I=1,DIMEN(2,18)
+            DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
           ENDDO
+!       ELSE = 1.D-6 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
 !
@@ -631,10 +904,11 @@
           DO I=1,NTRAC
             DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
           ENDDO
-        ELSE
-          DO I=1,NTRAC
-            DNUTAV(I) = MOTREA(ADRESS(2,19))
+        ELSEIF(DIMEN(2,19).LE.NTRAC.AND.DIMEN(2,19).GT.0) THEN
+          DO I=1,DIMEN(2,19)
+            DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
           ENDDO
+!       ELSE = 1.D-6 (DEFAULT VALUE), SEE ABOVE
         ENDIF
       ENDIF
 !
@@ -706,6 +980,17 @@
         VITIMP(I) = MOTREA(ADRESS(2,35)+I-1)
       ENDDO
 !
+! BED BOUNDARY CONDITIONS
+!
+      BEDBOU=MOTLOG( ADRESS(3,118) )
+      IF(BEDBOU) THEN
+        NBEDFLO=DIMEN(2,119)
+        DO I=1,NBEDFLO
+          BEDFLO(I) = MOTREA(ADRESS(2,119)+I-1)
+        ENDDO
+      ENDIF
+!
+!
 !     CHECKING THE SIZE OF KEY-WORD TREATMENT OF FLUXES AT THE BOUNDARIES
 !     SOME USERS THINK IT IS A SINGLE VALUE FOR ALL BOUNDARIES
 !
@@ -738,11 +1023,11 @@
 ! NON-HYDROSTATIC
 !
       SLVPOI%EPS = MOTREA( ADRESS(2, 71) )
-!     FOR MOTREA( ADRESS(2, 72) ) SEE AFTER REAL 87 
-      SLVPRJ%EPS = MOTREA( ADRESS(2, 73) )
+!     FOR MOTREA( ADRESS(2, 72) ) SEE AFTER REAL 87
+!     SLVPRJ%EPS = MOTREA( ADRESS(2, 73) )
 !     ?????      = MOTREA( ADRESS(2, 74) )
-      PHILAT     = MOTREA( ADRESS(2, 75) )
-      DELTA      = MOTREA( ADRESS(2, 76) )
+!     PHILAT     = MOTREA( ADRESS(2, 75) )
+!     DELTA      = MOTREA( ADRESS(2, 76) )
       LATIT      = MOTREA( ADRESS(2, 77) )
       LONGIT     = MOTREA( ADRESS(2, 78) )
       NORD       = MOTREA( ADRESS(2, 79) )
@@ -750,13 +1035,15 @@
 !     THE NUMBER OF SOURCES IS CONSIDERED TO BE THE NUMBER OF
 !     ABSCISSAE GIVEN
 !
-      NSCE=DIMEN(2,80)
-      DO I=1,NSCE
+      NPTSCE=DIMEN(2,80)
+      NSCE = NPTSCE + 2*NBUSE
+
+      DO I=1,NPTSCE
         XSCE(I) = MOTREA(ADRESS(2,80)+I-1)
       ENDDO
 !
-      IF(DIMEN(2,81).EQ.NSCE) THEN
-        DO I=1,NSCE
+      IF(DIMEN(2,81).EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
           YSCE(I) = MOTREA(ADRESS(2,81)+I-1)
         ENDDO
       ELSE
@@ -768,8 +1055,8 @@
         STOP
       ENDIF
 !
-      IF(DIMEN(2,82).EQ.NSCE) THEN
-        DO I=1,NSCE
+      IF(DIMEN(2,82).EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
           ZSCE(I) = MOTREA(ADRESS(2,82)+I-1)
         ENDDO
       ELSE
@@ -781,8 +1068,8 @@
         STOP
       ENDIF
 !
-      IF(DIMEN(2,83).EQ.NSCE) THEN
-        DO I=1,NSCE
+      IF(DIMEN(2,83).EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
           QSCE(I) = MOTREA(ADRESS(2,83)+I-1)
         ENDDO
       ELSE
@@ -794,12 +1081,30 @@
         STOP
       ENDIF
 !
-      IF(NTRAC.GT.0) THEN
+      IF(NTRAC.GT.0.AND.NPTSCE.GT.0) THEN
+        IF(DIMEN(2,84).NE.NTRAC*NPTSCE) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'MAUVAIS NOMBRE DE'
+            WRITE(LU,*) 'VALEURS DES TRACEURS DES SOURCES'
+            WRITE(LU,*) DIMEN(2,84),' DONNEES'
+            WRITE(LU,*) NTRAC*NPTSCE,' ATTENDUES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'WRONG NUMBER OF'
+            WRITE(LU,*) 'VALUE OF THE TRACERS AT THE SOURCES'
+            WRITE(LU,*) DIMEN(2,84),' GIVEN'
+            WRITE(LU,*) NTRAC*NPTSCE,' EXPECTED'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         DO I=1,NTRAC
-          DO J=1,NSCE
+          DO J=1,NPTSCE
             TASCE(J,I) = MOTREA(ADRESS(2,84)+((J-1)*NTRAC)+I-1)
           ENDDO
         ENDDO
+      ENDIF
+      IF(NTRAC.GT.0) THEN
         NTRACER=DIMEN(2,85)
         IF(NTRACER.GT.0) THEN
 !         TRACER WILL BE TRACER(NFRLIQ,NTRAC) BUT NFRLIQ UNKNOWN
@@ -810,12 +1115,12 @@
       ENDIF
 !
       NREJEU = DIMEN(2,86)
-      IF(NREJEU.EQ.NSCE) THEN
-        DO I=1,NSCE
+      IF(NREJEU.EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
           USCE(I) = MOTREA(ADRESS(2,86)+I-1)
         ENDDO
       ELSEIF(NREJEU.EQ.0) THEN
-        DO I=1,NSCE
+        DO I=1,NPTSCE
           USCE(I) = 0.D0
         ENDDO
       ELSE
@@ -827,12 +1132,12 @@
         STOP
       ENDIF
 !
-      IF(DIMEN(2,87).EQ.NSCE) THEN
-        DO I=1,NSCE
+      IF(DIMEN(2,87).EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
           VSCE(I) = MOTREA(ADRESS(2,87)+I-1)
         ENDDO
       ELSEIF(DIMEN(2,87).EQ.0) THEN
-        DO I=1,NSCE
+        DO I=1,NPTSCE
           VSCE(I) = 0.D0
         ENDDO
       ELSE
@@ -844,12 +1149,12 @@
         STOP
       ENDIF
 !
-      IF(DIMEN(2,72).EQ.NSCE) THEN
-        DO I=1,NSCE
+      IF(DIMEN(2,72).EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
           WSCE(I) = MOTREA(ADRESS(2,72)+I-1)
         ENDDO
       ELSEIF(DIMEN(2,72).EQ.0) THEN
-        DO I=1,NSCE
+        DO I=1,NPTSCE
           WSCE(I) = 0.D0
         ENDDO
       ELSE
@@ -860,6 +1165,8 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+
+      NREJEU = NREJEU + 2*NBUSE
 !
 ! END OF SOGREAH ADDITIONS
 !
@@ -894,7 +1201,11 @@
       PVSNCO0 = MOTREA( ADRESS(2,106) )
 !
 !     COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL
-      C_ATMOS   = MOTREA( ADRESS(2,37) )
+!     MOVED TO WAQTEL
+!      C_ATMOS   = MOTREA( ADRESS(2,37) )
+!
+!     ATMOSPHERIC PRESSURE VALUE
+      PATMOS_VALUE = MOTREA( ADRESS(2,107) )
 !
 ! LOGICAL KEYWORDS
 !
@@ -952,7 +1263,7 @@
 !
 ! CONSISTENT PROJECTION (CURRENTLY NOT USED...)
 !
-      CONPRO    = MOTLOG( ADRESS(3,74) )
+!     CONPRO    = MOTLOG( ADRESS(3,74) )
 !
       SUIT2     = MOTLOG( ADRESS(3,75) )
 ! COHESIVE SEDIMENT
@@ -982,6 +1293,8 @@
       MIXTE=  MOTLOG( ADRESS(3,92))
 !     LOGICAL SEDNCO IS DEDUCED FROM MIXTE AND SEDCO
       SEDNCO=MIXTE.EQV.SEDCO
+!     CONTINUITY CORRECTION ON OPEN BOUNDARIES
+      CONCOR=  MOTLOG( ADRESS(3,93))
 !
 !     FOR NEXT LOGICAL, USE 21 TO 50 AND OTHER AVAILABLE NUMBERS !!!!!!!!!!!!
 !
@@ -1010,6 +1323,9 @@
       T3D_FILES(T3DFO2)%NAME=MOTCAR( ADRESS(4,20) )
       T3D_FILES(T3DBI1)%NAME=MOTCAR( ADRESS(4,21) )
       T3D_FILES(T3DBI2)%NAME=MOTCAR( ADRESS(4,22) )
+      T3D_FILES(T3DBUS)%NAME=MOTCAR( ADRESS(4,50) )
+      T3D_FILES(T3ATMA)%NAME=MOTCAR(ADRESS(4,33) )
+      T3D_FILES(T3ATMB)%NAME=MOTCAR(ADRESS(4,34) )
       T3D_FILES(T3DREF)%NAME=MOTCAR( ADRESS(4,55) )
 !     MIGRHYCAR STEERING FILE
       T3D_FILES(T3DMIG)%NAME=MOTCAR( ADRESS(4,57) )
@@ -1029,12 +1345,12 @@
 !     INITIAL CONDITIONS
       CDTINI    = MOTCAR(ADRESS(4,59))(1:72)
 !
-      BINGEO    = MOTCAR(ADRESS(4,24))(1:3)
-      CALL MAJUS(BINGEO)
+!     BINGEO    = MOTCAR(ADRESS(4,24))(1:3)
+!     CALL MAJUS(BINGEO)
       BINRES    = MOTCAR(ADRESS(4,25))(1:3)
       CALL MAJUS(BINRES)
-      BINPRE    = MOTCAR(ADRESS(4,26))(1:3)
-      CALL MAJUS(BINPRE)
+!     BINPRE    = MOTCAR(ADRESS(4,26))(1:3)
+!     CALL MAJUS(BINPRE)
       BINHYD    = MOTCAR(ADRESS(4,27))(1:3)
       CALL MAJUS(BINHYD)
 !     FORMAT OF THE GEOMETRY FILE
@@ -1049,6 +1365,9 @@
 !     FORMAT OF THE PREVIOUS COMPUTATION RESULTS FILE
       T3D_FILES(T3DPRE)%FMT = MOTCAR( ADRESS(4,31) )(1:8)
       CALL MAJUS(T3D_FILES(T3DPRE)%FMT)
+!     FORMAT OF THE ATMOSPHERIC FILE
+      T3D_FILES(T3ATMB)%FMT=MOTCAR( ADRESS(4,41) )(1:8)
+      CALL MAJUS(T3D_FILES(T3ATMB)%FMT)
 !
 !     INITIALISES AND READS THE NAMES OF TRACERS
 !
@@ -1090,10 +1409,8 @@
         STOP
       ENDIF
 !
-!     61: SISYPHE STEERING FILE, NOT READ HERE
-!
-!     COUPLING IN BIEF DECLARATIONS
-      COUPLING = MOTCAR(ADRESS(4,62))(1:74)
+      CALL MAJUS(COUPLING)
+      CALL MAJUS(COUPLING)
 !     63-71 : DELWAQ FILES
       T3D_FILES(T3DDL1)%NAME=MOTCAR( ADRESS(4,63) )
       T3D_FILES(T3DDL2)%NAME=MOTCAR( ADRESS(4,64) )
@@ -1186,14 +1503,70 @@
 !
 ! sediment bed layers initialization
 !
-
-      DO K = 1, DIMEN(2,53)
-        CONC_LAYER(K)=MOTREA( ADRESS(2,53) + K-1 )
-        TOCE_LAYER(K)=MOTREA( ADRESS(2,58) + K-1 )
-        ES_LAYER(K)=MOTREA( ADRESS(2,64) + K-1 )
-! multilayer consolidation
-        IF(TASSE) TREST(K) = MOTREA(ADRESS(2,62)+K-1)
-      ENDDO
+      IF(SEDI.AND.(SEDCO.OR.MIXTE).AND.NCOUCH.GT.0) THEN
+        IF(DIMEN(2,53).NE.NCOUCH) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'CONCENTRATIONS DES COUCHES DE VASE'
+            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'MUD CONCENTRATIONS PER LAYER'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DIMEN(2,58).NE.NCOUCH) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*)
+     &              'CONTRAINTE CRITIQUE D''EROSION DES COUCHES DE VASE'
+            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'CRITICAL EROSION SHEAR STRESS OF THE MUD LAYERS'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DIMEN(2,64).NE.NCOUCH) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'EPAISSEURS INITIALES DES COUCHES'
+            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'INITIAL THICKNESS OF SEDIMENT LAYERS'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        DO K = 1,NCOUCH
+          CONC_LAYER(K)=MOTREA( ADRESS(2,53) + K-1 )
+          TOCE_LAYER(K)=MOTREA( ADRESS(2,58) + K-1 )
+          ES_LAYER(K)  =MOTREA( ADRESS(2,64) + K-1 )
+        ENDDO
+        PRINT*,'NCOUCH=',NCOUCH
+        PRINT*,'CONC_LAYER(1)=',CONC_LAYER(1)
+!       multilayer consolidation
+        IF(TASSE) THEN
+          IF(DIMEN(2,62).NE.NCOUCH) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'TEMPS DE SEJOUR DE LA VASE'
+              WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
+            ENDIF
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*)'RESIDENCE TIME FOR MUD'
+              WRITE(LU,*)'GIVE A VALUE PER LAYER'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          DO K = 1,NCOUCH
+            TREST(K) = MOTREA(ADRESS(2,62)+K-1)
+          ENDDO
+        ENDIF
+      ENDIF
 !
 ! CFDEP no longer used, replaced by CONC(1)
 !
@@ -1273,7 +1646,22 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
+      IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(OPTBAN.EQ.1.AND.OPT_HNEG.GE.2) THEN
         IF(ABS(AGGLOH-1.D0).GT.0.01D0) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2'
@@ -1288,22 +1676,21 @@
         ENDIF
       ENDIF
 !
-!     TIDAL FLATS VERSIONS OF FINITE VOLUME ADVECTION SCHEMES
-!     REQUEST POSITIVE DEPTHS
+!     WITH SOME TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
+!     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 2
 !
       IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.2) THEN
         IF(SCHCVI.EQ.ADV_NSC_TF.OR.SCHCKE.EQ.ADV_NSC_TF
-     & .OR.SCHCVI.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_LPO_TF
-     & .OR.SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
+     & .OR.SCHCVI.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_LPO_TF) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
-            WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OU ',ADV_PSI_TF
+            WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
             WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
             WRITE(LU,*) 'DOIT ETRE EGAL A 2'
           ENDIF
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-            WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OR ',ADV_PSI_TF
+            WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
             WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
             WRITE(LU,*) 'MUST BE EQUAL TO 2'
           ENDIF
@@ -1312,19 +1699,60 @@
         ENDIF
         IF(NTRAC.GT.0) THEN
           DO K=1,NTRAC
-            IF(SCHCTA(K).EQ.ADV_NSC_TF.OR.SCHCTA(K).EQ.ADV_LPO_TF
-     &                                .OR.SCHCTA(K).EQ.ADV_PSI_TF) THEN
+            IF(SCHCTA(K).EQ.ADV_NSC_TF.OR.SCHCTA(K).EQ.ADV_LPO_TF) THEN
               IF(LNG.EQ.1) THEN
                 WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
-                WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OU ',ADV_PSI_TF
+                WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
                 WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
                 WRITE(LU,*) 'DOIT ETRE EGAL A 2'
               ENDIF
               IF(LNG.EQ.2) THEN
                 WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-                WRITE(LU,*) ADV_LPO_TF,ADV_NSC_TF,' OR ',ADV_PSI_TF
+                WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
                 WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
                 WRITE(LU,*) 'MUST BE EQUAL TO 2'
+              ENDIF
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!     WITH SOME OTHER TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
+!     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 3
+!
+      IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.3) THEN
+        IF(SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'AVEC LE SCHEMA POUR LA CONVECTION'
+            WRITE(LU,*) ADV_PSI_TF
+            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+            WRITE(LU,*) 'DOIT ETRE EGAL A 3'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'WITH ADVECTION SCHEME'
+            WRITE(LU,*) ADV_PSI_TF
+            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+            WRITE(LU,*) 'MUST BE EQUAL TO 3'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(NTRAC.GT.0) THEN
+          DO K=1,NTRAC
+            IF(SCHCTA(K).EQ.ADV_PSI_TF) THEN
+              IF(LNG.EQ.1) THEN
+                WRITE(LU,*) 'AVEC LE SCHEMA POUR LA CONVECTION'
+                WRITE(LU,*) ADV_PSI_TF
+                WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
+                WRITE(LU,*) 'DOIT ETRE EGAL A 3'
+              ENDIF
+              IF(LNG.EQ.2) THEN
+                WRITE(LU,*) 'WITH ADVECTION SCHEME'
+                WRITE(LU,*) ADV_PSI_TF
+                WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+                WRITE(LU,*) 'MUST BE EQUAL TO 3'
               ENDIF
               CALL PLANTE(1)
               STOP
@@ -1448,8 +1876,7 @@
 !
       OPDVIT = 1
 !     OPTSOU : TREATMENT OF SOURCES, NORMAL (1) OR DIRAC (2)
-!     HERE 2 BECAUSE IT WILL AVOID AN INTEGRATION OF SMH IN PROPAG
-      OPTSOU = 2
+      OPTSOU    = MOTINT( ADRESS(1,55) )
       TETAD  = 1.D0
 !
 !-----------------------------------------------------------------------
@@ -1467,41 +1894,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF K-E IS SELECTED FOR VERTICAL TURBULENCE
-!     K-E IS MANDATORY FOR HORIZONTAL TURBULENCE (AND REVERSE)
-!
-      IF(ITURBV.EQ.3.AND.ITURBH.NE.3) THEN
-        ITURBH = 3
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE HORIZONTAL FORCE A 3'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: HORIZONTAL TURBULENCE MODEL SET TO 3'
-      ENDIF
-      IF(ITURBH.EQ.3.AND.ITURBV.NE.3) THEN
-        ITURBV = 3
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE VERTICAL FORCE A 3'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: VERTICAL TURBULENCE MODEL SET TO 3'
-      ENDIF
-!
-!     IF K-W IS SELECTED FOR VERTICAL TURBULENCE
-!     K-W IS MANDATORY FOR HORIZONTAL TURBULENCE (AND REVERSE)
-!
-      IF(ITURBV.EQ.7.AND.ITURBH.NE.7) THEN
-        ITURBH = 7
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE HORIZONTAL FORCE A 7'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: HORIZONTAL TURBULENCE MODEL SET TO 7'
-      ENDIF
-      IF(ITURBH.EQ.7.AND.ITURBV.NE.7) THEN
-        ITURBV = 7
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE VERTICAL FORCE A 7'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: VERTICAL TURBULENCE MODEL SET TO 7'
-      ENDIF
+!     IF NO K-EPSILON MODEL, CORRESPONDING ADVECTION SCHEME SET TO 0
 !
       IF(ITURBV.NE.3.AND.ITURBV.NE.7) SCHCKE = 0
 !
@@ -1772,7 +2165,7 @@
       SLVW%KRYLOV   = 3
       SLVDSE%KRYLOV = MOTINT(ADRESS(1,84))
       SLVPOI%KRYLOV = MOTINT(ADRESS(1,81))
-      SLVPRJ%KRYLOV = MOTINT(ADRESS(1,83))
+!     SLVPRJ%KRYLOV = MOTINT(ADRESS(1,83))
 !
 !-----------------------------------------------------------------------
 !  NAMES OF THE VARIABLES FOR THE RESULTS AND GEOMETRY FILES:
@@ -1802,6 +2195,8 @@
         SORG2D(33) = .FALSE.
         SORG2D(34) = .FALSE.
         SORG2D(37) = .FALSE.
+        SORG2D(38+NTRAC+NCOUCH)=.FALSE.
+        SORG2D(39+NTRAC+NCOUCH)=.FALSE.
       ENDIF
       IF(.NOT.VENT) THEN
         SORG2D(16) = .FALSE.
@@ -1836,7 +2231,7 @@
 !     W
       SOREST(4)=.TRUE.
 !     K AND EPSILON
-      IF(ITURBH.EQ.3.OR.ITURBH.EQ.7) THEN
+      IF(ITURBH.EQ.3.OR.ITURBV.EQ.3.OR.ITURBH.EQ.7.OR.ITURBV.EQ.7) THEN
         SOREST(8)=.TRUE.
         SOREST(9)=.TRUE.
       ENDIF
@@ -1883,9 +2278,10 @@
 !
 !-----------------------------------------------------------------------
 !
-!     NO K AND NO E IF NOT K-EPSILON OR K-OMEGA MODELS
+!     NO K AND NO EPSILON IF NOT K-EPSILON OR K-OMEGA MODELS
 !
-      IF(ITURBV.NE.3.AND.ITURBV.NE.7) THEN
+      IF(ITURBV.NE.3.AND.ITURBH.NE.3.AND.
+     &   ITURBV.NE.7.AND.ITURBH.NE.7) THEN
         SORG3D(8)=.FALSE.
         SORG3D(9)=.FALSE.
       ENDIF
@@ -1956,11 +2352,13 @@
       IF(NTRAC.GT.MAXTRA) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'LECDON: DEPASSEMENT NOMBRE TRACEURS MAXI'
-          WRITE(LU,*) '        MODIFIER BETAC DIM'
+          WRITE(LU,*) '        MODIFIER LA VALEUR DU MOT CLE:  '
+          WRITE(LU,*) '        NOMBRE MAXIMUM DE TRACEURS      '
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'LECDON: TRACERS NUMBER BIGGER THAN MAX NUMBER'
-          WRITE(LU,*) '        MODIFIY BETAC DIM'
+          WRITE(LU,*) '        MODIFIY THE VALUE OF THE KEYWORD:'
+          WRITE(LU,*) '        MAXIMUM NUMBER OF TRACERS'
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -2394,8 +2792,19 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-!       OTHERWISE WOULD TRIGGER A 3D RESTART
-        DEBU=.TRUE.
+!       BOTH TYPES OF CONTINUATIONS ARE FORBIDDEN
+        IF(.NOT.DEBU) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'SUITE 2D & SUITE DE CALCUL'
+            WRITE(LU,*) 'NE PEUVENT ETRE SIMULTANEMENT A OUI'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) '2D CONTINUATION & CONTINUATION CONTINUED:'
+            WRITE(LU,*) 'CANNOT BE BOTH SET TO TRUE'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -2435,7 +2844,8 @@
 !-----------------------------------------------------------------------
 !
 !     ATMOSPHERE-WATER EXCHANGE MODEL AND WIND COMPATIBILITY
-      IF((ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2).AND..NOT.VENT) THEN
+      IF(INCLUS(COUPLING,'WAQTEL').AND..NOT.VENT) THEN
+        IF(WAQPROCESS.NE.1.AND.WAQPROCESS.NE.4)THEN
 !
         IF(LNG.EQ.1) WRITE(LU,181)
         IF(LNG.EQ.2) WRITE(LU,182)
@@ -2449,12 +2859,14 @@
      &                  'THE HORIZONTAL COMPONENTS OF WIND',/,1X,
      &                  'ARE NOT TAKEN INTO ACCOUNT',/,1X,
      &                  'OUTSIDE THIS MODULE',///)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!     ATMOSPHERE-WATER EXCHANGE MODEL AND WIND COMPATIBILITY
-      IF((ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2).AND..NOT.ATMOS) THEN
+!     ATMOSPHERE-WATER EXCHANGE MODEL AND ATMOSPHERIC PRESSURE COMPATIBILITY
+      IF(INCLUS(COUPLING,'WAQTEL').AND..NOT.ATMOS) THEN
+        IF(WAQPROCESS.NE.1.AND.WAQPROCESS.NE.4)THEN
 !
         IF(LNG.EQ.1) WRITE(LU,183)
         IF(LNG.EQ.2) WRITE(LU,184)
@@ -2466,11 +2878,45 @@
      &                  'MODEL ACTIVATED, BUT NOT THE PRESSURE,',/,1X,
      &                  'WHICH IS NOT TAKEN INTO ACCOUNT',/,1X,
      &                  'OUTSIDE THIS MODULE',///)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-
+!     CONSISTENCY OF KEYWORDS ON WAVE DRIVEN CURRENTS
+!
+      IF(COUROU.AND..NOT.INCLUS(COUPLING,'TOMAWAC').AND.
+     &   T3D_FILES(T3DBI1)%NAME.EQ.' ') THEN
+        IF(LNG.EQ.1) WRITE(LU,185)
+        IF(LNG.EQ.2) WRITE(LU,186)
+185     FORMAT(1X,'LECDON : LES COURANTS DE HOULE SONT DEMANDES',/,10X,
+     &  'IL FAUT LES DONNER DANS UN FICHIER',/,10X,
+     &  'OU FAIRE DU COUPLAGE AVEC TOMAWAC' )
+186     FORMAT(1X,'LECDON: WAVE DRIVEN CURRENTS ARE REQUESTED, ',/,8X,
+     &  ' EITHER IN A FILE OR BY COUPLING WITH TOMAWAC',/)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     ATMOSPHERE-WATER EXCHANGE MODEL AND TEMPERATURE COMPATIBILITY
+      IF(INCLUS(COUPLING,'WAQTEL').AND.IND_T.EQ.0) THEN
+        IF(WAQPROCESS.NE.1.AND.WAQPROCESS.NE.4)THEN
+!
+        IF(LNG.EQ.1) WRITE(LU,187)
+        IF(LNG.EQ.2) WRITE(LU,188)
+ 187    FORMAT(///,1X,'ATTENTION ! MODULE D''ECHANGES EAU-',/,1X,
+     &                  'ATMOSPHERE ACTIVE MAIS LE TRACEUR',/,1X,
+     &                  'TEMPERATURE N EXISTE PAS !',///)
+ 188    FORMAT(///,1X,'WARNING! ATMOSPHERE-WATER EXCHANGE',/,1X,
+     &                  'MODEL ACTIVATED, BUT THERE IS NO',/,1X,
+     &                  'TEMPERATURE IN THE FLOW',///)
+!        CALL PLANTE(1)
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-

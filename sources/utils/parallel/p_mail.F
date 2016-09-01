@@ -44,9 +44,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -60,7 +59,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL MPI_BCAST(CHAINE,NCAR,MPI_CHARACTER,0,MPI_COMM_WORLD,IER)
+      CALL MPI_BCAST(CHAINE,NCAR,MPI_CHARACTER,0,COMM,IER)
 !
       IF (IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_MAIL: PROBLEME DANS MPI_BCAST'

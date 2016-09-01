@@ -58,9 +58,8 @@
       USE BIEF, EX_WRITE_MESH => WRITE_MESH
       USE INTERFACE_HERMES
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -80,6 +79,7 @@
 !     BUILDING IPOBO ONLY IN SERIAL RUN
       IF(NCSIZE.LE.1) THEN
         ALLOCATE(IPOBO(MESH%NPOIN),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'IPOBO')
         DO I=1,MESH%NPOIN
           IPOBO(I) = 0
         END DO
@@ -87,23 +87,28 @@
           IPOBO(MESH%NBOR%I(I)) = I
         END DO
       ELSE
-        ALLOCATE(IPOBO(1),STAT=IERR)
+        ! In case if nptir = 0 because then ipobo is written instead of knolg
+        ALLOCATE(IPOBO(MESH%NPOIN),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'IPOBO')
+        DO I=1,MESH%NPOIN
+          IPOBO(I) = MESH%KNOLG%I(I)
+        END DO
       ENDIF
 !
       CALL CHECK_ALLOCATE(IERR,'IPOBO')
 !
       NDP = MESH%NDS(MESH%TYPELM+1,3)
-      IF(MESH%DIM.EQ.3) THEN
-        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM,MESH%TYPELM,NDP,MESH%NPTFR,
-     &                NPTIR,MESH%NELEM,MESH%NPOIN,MESH%IKLE%I,
-     &                IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPLAN,
-     &                DATE,TIME,IERR,MESH%Z%R)
+      IF(MESH%DIM1.EQ.3) THEN
+        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
+     &                MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
+     &                MESH%IKLE%I,IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,
+     &                NPLAN,DATE,TIME,IERR,Z=MESH%Z%R)
         CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
       ELSE
-        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM,MESH%TYPELM,NDP,MESH%NPTFR,
-     &                NPTIR,MESH%NELEM,MESH%NPOIN,MESH%IKLE%I,
-     &                IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,NPLAN,
-     &                DATE,TIME,IERR)
+        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
+     &                MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
+     &                MESH%IKLE%I,IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,
+     &                NPLAN,DATE,TIME,IERR)
         CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
       ENDIF
 !

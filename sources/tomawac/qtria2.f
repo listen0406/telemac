@@ -61,10 +61,10 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
 !
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_QTRIA2 => QTRIA2
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/ LNG,LU
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
@@ -98,8 +98,8 @@
 !
 !.....EXTERNAL FUNCTIONS
 !     """""""""""""""""""
-      DOUBLE PRECISION KERBOU
-      EXTERNAL         KERBOU
+!      DOUBLE PRECISION KERBOU
+!      EXTERNAL         KERBOU
 !
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""
 !
@@ -120,7 +120,7 @@
             CYCLE
           ENDIF
           FR1 = 1.D0 + LOG(FREQ2/FREQ0)/LRAISF
-          IFR = IDINT(FR1)
+          IFR = INT(FR1)
           FR1 = FR1 - DBLE(IFR)
           FR1 = (RAISF**FR1-1.D0)/RAISM1
           DO IP3 = 1,NBD
@@ -133,11 +133,11 @@
                 DEP = DEPTH(IPO)
                 XK1 = XK(IPO,JFF)
                 XK3 = XK(IPO,IFF)
-                K2NL   = DSQRT((XK3*COSTET(IPL)-XK1*COSTET(JPL))**2
+                K2NL   = SQRT((XK3*COSTET(IPL)-XK1*COSTET(JPL))**2
      &                   +(XK3*SINTET(IPL)-XK1*SINTET(JPL))**2)
                 XK2    = (1.D0-FR1)*XK(IPO,IFR) + FR1*XK(IPO,IFR+1)
 !
-                TETA2=DATAN2(XK3*SINTET(IPL)-XK1*SINTET(JPL)
+                TETA2=ATAN2(XK3*SINTET(IPL)-XK1*SINTET(JPL)
      &                      ,XK3*COSTET(IPL)-XK1*COSTET(JPL))
                 IF(TETA2.LT.0.D0) TETA2 = DEUPI + TETA2
 !
@@ -149,10 +149,9 @@
                 ENDIF
 !
                 AP2    = (TETA2-TETA(1))/DTETA
-                IPM    = IDINT(AP2)
-                AP2    = AP2 - DBLE(IPM)
-                IPM    = IPM + 1
+                IPM    = NINT(AP2)
                 IPP    = IPM + 1
+                IF(IPM.EQ.0) IPM=NPLAN
                 IF(IPP.EQ.NPLAN+1) IPP = 1
 !
 !.........COMPUTES COUPLING COEFFICIENTS

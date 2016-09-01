@@ -6,7 +6,7 @@
      & X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,MAXFRO)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P1
 !***********************************************************************
 !
 !brief    IDENTIFIES AND NUMBERS THE LIQUID AND SOLID BOUNDARIES.
@@ -15,11 +15,6 @@
 !+         FOR A BOUNDARY NODE NUMBER K.
 !+         A SEGMENT CONNECTING A LIQUID AND A SOLID NODE IS
 !+         CONSIDERED TO BE SOLID.
-!
-!history  J-M HERVOUET
-!+        27/02/04
-!+        V5P6
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -32,6 +27,18 @@
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET
+!+        15/09/2015
+!+        V7P1
+!+   Now checking the maximum number of boundaries before using the
+!+   would-be undersized arrays.
+!
+!history  R. ATA
+!+        19/04/2016
+!+        v7p2
+!+   Bug correction:LIQF and SOLF were not changed for cases where     
+!+   the 3 nodes (prevK, K,kp1bor(k)) are all liquid
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBLIQ         |<--| BEGINNING OF LIQUID BOUNDARIES
@@ -53,9 +60,8 @@
 !| NUMLIQ         |-->| BOUNDARY NUMBER OF BOUNDARY POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -161,12 +167,14 @@
       IF(LIHBOR(K).EQ.KLOG.OR.LIHBOR(KP1BOR(K)).EQ.KLOG) THEN
 !       THE 1ST SEGMENT IS SOLID
         NFRSOL = NFRSOL + 1
+        IF(NFRSOL.GT.MAXFRO) GO TO 1000
         SOL1 = NFRSOL
         SOLD = .TRUE.
         LIQD = .FALSE.
       ELSE
 !       THE 1ST SEGMENT IS LIQUID
         NFRLIQ = NFRLIQ + 1
+        IF(NFRLIQ.GT.MAXFRO) GO TO 1000
         LIQ1 = NFRLIQ
         LIQD = .TRUE.
         SOLD = .FALSE.
@@ -190,6 +198,7 @@
       IF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
 !     SOLID-LIQUID TRANSITION AT POINT K
         NFRLIQ = NFRLIQ + 1
+        IF(NFRLIQ.GT.MAXFRO) GO TO 1000
         FINSOL(NFRSOL) = K
         DEBLIQ(NFRLIQ) = K
         LIQF = .TRUE.
@@ -197,15 +206,19 @@
       ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
 !     LIQUID-SOLID TRANSITION AT POINT K
         NFRSOL = NFRSOL + 1
+        IF(NFRSOL.GT.MAXFRO) GO TO 1000
         FINLIQ(NFRLIQ) = K
         DEBSOL(NFRSOL) = K
         LIQF = .FALSE.
         SOLF = .TRUE.
       ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
+        LIQF = .TRUE.
+        SOLF = .FALSE. 
 !     LIQUID-LIQUID TRANSITIONS AT POINT K
         IF(L2.NE.L3.OR.LIUBOR(K).NE.LIUBOR(KP1BOR(K))) THEN
           FINLIQ(NFRLIQ) = K
           NFRLIQ = NFRLIQ + 1
+          IF(NFRLIQ.GT.MAXFRO) GO TO 1000
           DEBLIQ(NFRLIQ) = KP1BOR(K)
         ENDIF
       ELSEIF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
@@ -343,30 +356,34 @@
 !
 !-----------------------------------------------------------------------
 !
+      GO TO 2000
+!
+!-----------------------------------------------------------------------
+!
 !  FORMATS
 !
-69    FORMAT(/,1X,'IL Y A ',1I3,' ILE(S) DANS LE DOMAINE')
-169   FORMAT(/,1X,'THERE IS ',1I3,' ISLAND(S) IN THE DOMAIN')
-70    FORMAT(/,1X,'IL Y A ',1I3,' FRONTIERE(S) LIQUIDE(S) :')
-170   FORMAT(/,1X,'THERE IS ',1I3,' LIQUID BOUNDARIES:')
-100   FORMAT(/,1X,'IL Y A ',1I3,' FRONTIERE(S) SOLIDE(S) :')
-101   FORMAT(/,1X,'THERE IS ',1I3,' SOLID BOUNDARIES:')
-102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I5,
+69    FORMAT(/,1X,'IL Y A ',1I5,' ILE(S) DANS LE DOMAINE')
+169   FORMAT(/,1X,'THERE IS ',1I5,' ISLAND(S) IN THE DOMAIN')
+70    FORMAT(/,1X,'IL Y A ',1I5,' FRONTIERE(S) LIQUIDE(S) :')
+170   FORMAT(/,1X,'THERE IS ',1I5,' LIQUID BOUNDARIES:')
+100   FORMAT(/,1X,'IL Y A ',1I5,' FRONTIERE(S) SOLIDE(S) :')
+101   FORMAT(/,1X,'THERE IS ',1I5,' SOLID BOUNDARIES:')
+102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I8,
      &       /,1X,'         POINT LIQUIDE ENTRE DEUX POINTS SOLIDES')
-103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
+103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
      &       /,1X,'         LIQUID POINT BETWEEN TWO SOLID POINTS')
-104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I5,
+104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I8,
      &       /,1X,'         POINT SOLIDE ENTRE DEUX POINTS LIQUIDES')
-105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I5,
+105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
      &       /,1X,'         SOLID POINT BETWEEN TWO LIQUID POINTS')
-90    FORMAT(/,1X,'FRONTIERE ',1I3,' : ',/,1X,
+90    FORMAT(/,1X,'FRONTIERE ',1I4,' : ',/,1X,
      &            ' DEBUT AU POINT DE BORD ',1I8,
      &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7,
      &       /,1X,' FIN AU POINT DE BORD ',1I8,
      &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
      &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7)
-190   FORMAT(/,1X,'BOUNDARY ',1I3,' : ',/,1X,
+190   FORMAT(/,1X,'BOUNDARY ',1I4,' : ',/,1X,
      &            ' BEGINS AT BOUNDARY POINT: ',1I8,
      &            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,
      &            ' AND COORDINATES: ',G16.7,3X,G16.7,
@@ -376,20 +393,28 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(NFRSOL.GT.MAXFRO.OR.NFRLIQ.GT.MAXFRO) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-          WRITE(LU,*) '         AUGMENTER MAXFRO DANS LE CODE APPELANT'
-          WRITE(LU,*) '         A LA VALEUR ',MAX(NFRSOL,NFRLIQ)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-          WRITE(LU,*) '        INCREASE MAXFRO IN THE CALLING PROGRAM'
-          WRITE(LU,*) '        UP TO THE VALUE ',MAX(NFRSOL,NFRLIQ)
-        ENDIF
-        CALL PLANTE(1)
-        STOP
+1000  CONTINUE
+!
+      IF(LNG.EQ.1) THEN
+        WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
+        WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
+        WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
+        WRITE(LU,*) '         DANS LE CODE APPELANT'
+        WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
       ENDIF
+      IF(LNG.EQ.2) THEN
+        WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+        WRITE(LU,*) '        INCREASE THE KEYWORD'
+        WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+        WRITE(LU,*) '        IN THE CALLING PROGRAM'
+        WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+      ENDIF
+      CALL PLANTE(1)
+      STOP
+!
+!-----------------------------------------------------------------------
+!
+2000  CONTINUE
 !
 !-----------------------------------------------------------------------
 !

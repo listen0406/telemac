@@ -105,6 +105,7 @@ def scanCAS(lines):
       if proc: line = line.lstrip()
       core.append(line.rstrip(' '))
    lines = core
+
    # ~~ clean comments
    core = []
    for i in range(len(lines)):
@@ -113,7 +114,8 @@ def scanCAS(lines):
       line = proc.group('before').strip() + ' '
       proc = re.match(emptyline,line)
       if not proc: core.append(line)
-   casStream = (' '.join(core)).replace('  ',' ')
+   # TODO: See what thar replace was for
+   casStream = (' '.join(core))#.replace('  ',' ')
    # ~~ clean values to keep only the keys
    while casStream != '':
       # ~~ non-key
@@ -134,7 +136,8 @@ def scanCAS(lines):
       if not proc: raise Exception([{'name':'scanCAS','msg':'no value to keyword '+kw}])
       val = []
       while proc:
-         val.append(proc.group('val').replace("'",''))
+         if proc.group('val') == '"': val.append('')
+         else: val.append(proc.group('val').replace("'",''))
          casStream = proc.group('after')   # still hold the separator
          proc = re.match(val_equals,casStream)
       if kw in keylist:
@@ -142,12 +145,12 @@ def scanCAS(lines):
       else:
          keylist.append(kw)
          vallist.append(val)
-   
+
    return lines,(keylist,vallist)
 
 def readCAS(cas,dico,frgb):
 
-   vint = re.compile(r'\d+\Z')
+   vint = re.compile(r'(-)?\d+\Z')
    vflt = re.compile(r'(-)?\d*(|\.)\d*([dDeE](\+|\-)?\d+|)\Z')
    lines,keywords = cas
    keylist,vallist = keywords
@@ -179,7 +182,7 @@ def readCAS(cas,dico,frgb):
          vallist[keylist.index(key)] = vals
       else:
          vals = []
-         for val in value: vals.append(repr(val))
+         for val in value: vals.append(repr(val.replace('"',"''")).replace('"',"'"))
          vallist[keylist.index(key)] = vals
 
    return lines,(keylist,vallist)
@@ -493,8 +496,8 @@ def setKeyValue(key,cas,frgb,value):
 def format72(value):
 
    val72 = ''
-   for i in range(len(value)/72+1):
-      val72 = val72 + ( value+72*' ' )[72*i:72*i+72] + '\n'
+   for i in range(len(value)/71+1):
+      val72 = val72 + ( value+71*' ' )[71*i:71*i+71] + '\n'
 
    return val72.rstrip()
 

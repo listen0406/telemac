@@ -56,9 +56,8 @@
       USE BIEF
       USE STREAMLINE, ONLY : ADD_PARTICLE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -111,12 +110,12 @@
             COORD_Y=371000.D0+REAL(K)
             NUM_GLO=NUM_GLO+1
             NFLOT_OIL = 0
-            IF(MESH%DIM.EQ.3)THEN
+            IF(MESH%DIM1.EQ.3)THEN
               CALL ADD_PARTICLE(COORD_X,COORD_Y,COORD_Y,NUM_GLO,
      &                         NFLOT_OIL,1,XFLOT,YFLOT,ZFLOT,TAGFLO,
      &                         SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH,NPLAN,
      &                         0.D0,0.D0,0.D0,0.D0,0,0)
-            ELSEIF(MESH%DIM.EQ.2)THEN
+            ELSEIF(MESH%DIM1.EQ.2)THEN
               CALL ADD_PARTICLE(COORD_X,COORD_Y,0.D0,NUM_GLO,
      &                         NFLOT_OIL,1,XFLOT,YFLOT,YFLOT,TAGFLO,
      &                         SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
@@ -134,7 +133,7 @@
               PARTICULES(NUM_LOC)%SHPOIL(2) = SHPFLO(2,1)
               PARTICULES(NUM_LOC)%SHPOIL(3) = SHPFLO(3,1)
               PARTICULES(NUM_LOC)%ELTOIL = ELTFLO(1)
-              IF(MESH%DIM.EQ.3)THEN
+              IF(MESH%DIM1.EQ.3)THEN
                 PARTICULES(NUM_LOC)%ZOIL = ZFLOT(1)
                 PARTICULES(NUM_LOC)%ETAOIL = ETAFLO(1)
                 PARTICULES(NUM_LOC)%SHZOIL = SHZFLO(1)

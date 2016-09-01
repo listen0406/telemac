@@ -48,21 +48,22 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_SPD => SPD
+      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_ARTEMIS, ONLY: EXPO
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
       DOUBLE PRECISION TETA,PI,DEGRAD
-!
-      DOUBLE PRECISION EXPO
-      COMMON /COEFHD/ EXPO
 !
       INTRINSIC COS
 !
 !-----------------------------------------------------------------------
 !
-      PARAMETER( PI = 3.1415926535897932384626433D0 ,
-     &           DEGRAD = PI/180.D0 )
+!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+      PI = 4.D0 * ATAN( 1.D0 )
+      DEGRAD = PI / 180.D0
+!      PARAMETER( PI = 3.1415926535897932384626433D0 ,
+!     &           DEGRAD = PI/180.D0 )
+!< SEB @ HRW!
 !
 !-----------------------------------------------------------------------
 !

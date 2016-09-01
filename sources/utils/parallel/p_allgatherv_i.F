@@ -3,7 +3,7 @@
 !                    *************************
 !
      &(SEND_BUFFER, SEND_COUNT, SEND_TYPE, RECV_BUFFER,
-     & RECV_COUNT, DISPLS, RECV_TYPE, COMM, IERR)
+     & RECV_COUNT, DISPLS, RECV_TYPE, IERR)
 !
 !***********************************************************************
 ! PARALLEL   V6P3                                   21/08/2010
@@ -22,30 +22,28 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    :: SEND_BUFFER(:)
+      INTEGER, INTENT(IN)    :: SEND_BUFFER(*)
       INTEGER, INTENT(IN)    :: SEND_COUNT
       INTEGER, INTENT(IN)    :: SEND_TYPE
-      INTEGER, INTENT(OUT)   :: RECV_BUFFER(:)
-      INTEGER, INTENT(IN)    :: RECV_COUNT
-      INTEGER, INTENT(IN)    :: DISPLS(:)
+      INTEGER, INTENT(INOUT)   :: RECV_BUFFER(*)
+      INTEGER, INTENT(IN)    :: RECV_COUNT(*)
+      INTEGER, INTENT(IN)    :: DISPLS(*)
       INTEGER, INTENT(IN)    :: RECV_TYPE
-      INTEGER, INTENT(IN)    :: COMM
       INTEGER, INTENT(OUT)   :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IERR = 0
-      RECV_BUFFER = 0
+      RECV_BUFFER(1) = 0
 #if defined (HAVE_MPI)
-      CALL MPI_ALLGATHERV(SEND_BUFFER, SEND_COUNT, SEND_TYPE,
+      CALL MPI_ALLGATHERV(SEND_BUFFER, SEND_COUNT, RECV_TYPE,
      &                   RECV_BUFFER, RECV_COUNT,
-     &                   DISPLS, RECV_TYPE, COMM, IERR)
+     &                   DISPLS, MPI_INTEGER, COMM, IERR)
 !
       IF(IERR.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_ALLGATHERV_I : '//

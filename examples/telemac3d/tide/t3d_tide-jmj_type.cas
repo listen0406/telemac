@@ -6,10 +6,8 @@ FORTRAN FILE                       : t3d_tide-jmj.f
 BOUNDARY CONDITIONS FILE           : geo_tide.cli
 GEOMETRY FILE                      : geo_tide.slf
 HARMONIC CONSTANTS FILE            : har_tide-jmj.txt
-3D RESULT FILE                     : t3d_tide-jmj_type.slf
-2D RESULT FILE                     : t2d_tide-jmj_type.slf
-VALIDATION                         : YES
-REFERENCE FILE                     : r3d_tide-jmj_type.slf
+3D RESULT FILE                     : r3d_tide-jmj_type.slf
+2D RESULT FILE                     : r2d_tide-jmj_type.slf
 /
 /COMPUTATION CONTINUED                           : NO
 /PREVIOUS COMPUTATION FILE : ?
@@ -71,14 +69,14 @@ TREATMENT OF FLUXES AT THE BOUNDARIES           : 1;1
 /
 ACCURACY FOR DIFFUSION OF VELOCITIES            : 1.E-6
 MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES : 500
-PRECONDITIONING FOR DIFFUSION OF VELOCITIES     : 34 
+PRECONDITIONING FOR DIFFUSION OF VELOCITIES     : 34
 /
 /---------------------------------------------------------------------/
 /     PROPAGATION                                                     /
 /---------------------------------------------------------------------/
 /
 ACCURACY FOR PROPAGATION                            : 1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION        : 500 
+MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION        : 500
 PRECONDITIONING FOR PROPAGATION                     : 2
 SOLVER FOR PROPAGATION                              : 2
 INITIAL GUESS FOR DEPTH                             : 1
@@ -89,7 +87,6 @@ IMPLICITATION FOR DEPTH                             : 1.
 IMPLICITATION FOR VELOCITIES                        : 1.
 IMPLICITATION FOR DIFFUSION                         : 1.
 /
-OPTION FOR THE HYDROSTATIC STEP                     : 2
 MASS-LUMPING FOR DEPTH                              : 1.
 MASS-LUMPING FOR VELOCITIES                         : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.

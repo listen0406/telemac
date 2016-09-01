@@ -57,10 +57,9 @@
       USE BIEF, EX_WRITE_DATA => WRITE_DATA
       USE INTERFACE_HERMES
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -79,6 +78,7 @@
       LOGICAL :: FIRST_VAR
       INTEGER :: I,IERR, NPT, NB_DIM
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: COORD
+      CHARACTER(LEN=32) :: VAR_NAME
 !
 !-----------------------------------------------------------------------
 !
@@ -86,7 +86,7 @@
       IF(PRESENT(MESH)) THEN
         ! SET VARIABLES
         NPT    = MESH%NPOIN
-        NB_DIM = MESH%DIM
+        NB_DIM = MESH%DIM1
         ! SET COORDINATES
         ALLOCATE(COORD(NB_DIM*NPT))
         DO I=1,NPT
@@ -106,7 +106,8 @@
         ! IF THE VARIABLE MUST BE WRITTEN
         IF(OUTVAR(I)) THEN
           IF(ASSOCIATED(BVARSOR%ADR(I)%P%R)) THEN
-            CALL ADD_DATA(FFORMAT,FILERES,NOMVAR(I),TIME,TIMESTEP,
+            VAR_NAME = NOMVAR(I)
+            CALL ADD_DATA(FFORMAT,FILERES,VAR_NAME,TIME,TIMESTEP,
      &                    FIRST_VAR,BVARSOR%ADR(I)%P%R,N,IERR)
             CALL CHECK_CALL(IERR,'WRITE_DATASET:ADD_DATA')
             FIRST_VAR = .FALSE.

@@ -14,7 +14,7 @@
 """@history 15/02/2013 -- Sebastien E. Bourban
          Adding the file in pytel
 """
-"""@brief Run a converions of mesh files using stbtel 
+"""@brief Run a converions of mesh files using stbtel
 """
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -47,6 +47,10 @@ INPUT FILE FORMAT : '{inputFormat}'
 INPUT FILE : '{inputFile}'
 BOUNDARY CONDITION IN SERAFIN FORMAT : {srfBnd}
 {inAdditionalFile}
+/ Translation information
+TRANSLATION : {translate}
+X TRANSLATION : {dx}
+Y TRANSLATION : {dy}
 /
 / OUTPUT FILE INFORMATION
 /
@@ -62,6 +66,7 @@ def build_cas(options,extens,inputFormat,inputFile,outputFormat,outputFile):
    # Building canvas for steering file
    debug = 'YES' if options.debug else 'NO'
    srfBnd = 'YES' if options.srfBnd else 'NO'
+   translate = 'YES' if (options.dx <> '0.D0' or options.dy <> '0.D0') else 'NO'
    # Additional files
    ## input files
    inAdditionalFile = ''
@@ -76,16 +81,19 @@ def build_cas(options,extens,inputFormat,inputFile,outputFormat,outputFile):
    # If th output is in UNV format add the name of the log file
    if outputFormat == "UNV":
       outAdditionalFile += "OUTPUT LOG FILE : '%s'\n" % (outputFile[:-3]+'log'+extens)
-   
+
    return casCanvas.format(
-             debug=debug,  
+             debug=debug,
              inputFormat=inputFormat,
-             inputFile=inputFile+extens, 
-             srfBnd=srfBnd, 
-             inAdditionalFile=inAdditionalFile, 
+             inputFile=inputFile+extens,
+             srfBnd=srfBnd,
+             inAdditionalFile=inAdditionalFile,
              outputFormat=outputFormat,
-             outputFile=outputFile+extens, 
-             outAdditionalFile=outAdditionalFile 
+             outputFile=outputFile+extens,
+             outAdditionalFile=outAdditionalFile,
+             translate=translate,
+             dx=options.dx,
+             dy=options.dy
              )
 
 if __name__ == "__main__":
@@ -102,7 +110,7 @@ if __name__ == "__main__":
               "cgns":"CGNS"}
    # Define a parser for the program options
    parser = OptionParser("Usage: %prog input-file-name -o output-file-name [options]\n"+
-         "Example: runStbtel.py coarse.slf -b coarse.cli -o coarse.med --debug\n"+
+         "Example: converter.py coarse.slf -b coarse.cli -o coarse.med --debug\n"+
          "Where coarse.slf is the mesh in SERAFIN fornat,\n"+
          "      coarse.cli is the boundary conditions file and\n"+
          "      coarse.med the converted mesh in MED format.")
@@ -166,6 +174,18 @@ if __name__ == "__main__":
              dest="debug",
              default=False,
              help="Enable debug mode which displays more informations during run time")
+   # option for Translation on x
+   parser.add_option("","--dx",
+             type="string",
+             dest="dx",
+             default='0.D0',
+             help="Value to add to the X coordinates")
+   # option for Translation on y
+   parser.add_option("","--dy",
+             type="string",
+             dest="dy",
+             default='0.D0',
+             help="Value to add to the y coordinates")
    # root directory
    parser.add_option("-r", "--rootdir",
                      type = "string",
@@ -207,7 +227,7 @@ if __name__ == "__main__":
          outputFormat = formats[outputExtension]
    else:
       outputFormat = options.outputFormat
-   
+
    # Loop on the number of domains
    ndomains = options.ndomains
    for idom in range(0,ndomains):
@@ -218,8 +238,8 @@ if __name__ == "__main__":
       else:
          # the string of format 00000-00000
          extens=str(ndomains-1).zfill(5)+'-'+str(idom).zfill(5)
-     
-      cas = build_cas(options, extens, inputFormat, inputFile, 
+
+      cas = build_cas(options, extens, inputFormat, inputFile,
                       outputFormat, outputFile)
       # Writting the steering file
       casName = 'stb'+extens+".cas"
@@ -235,7 +255,7 @@ if __name__ == "__main__":
       print "Calling:", " ".join(stbtel_args)
       rc = sp.call(stbtel_args)
 
-      
+
       if rc != 0:
          sys.exit(rc)
       else:

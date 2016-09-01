@@ -3,11 +3,11 @@
 !                    ****************
 !
      &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,X,Y,AT,LT,NPOIN,VENT,ATMOS,
-     & HN,TRA01,GRAV,ROEAU,NORD,PRIVE,FO1,FILES,LISTIN,
-     & AWATER_QUALITY,PLUIE,AATMOSEXCH,AOPTWIND,AWIND_SPD,APATMOS_VALUE)
+     & HN,TRA01,GRAV,ROEAU,NORD,PRIVE,ATMFILEA,ATMFILEB,FILES,LISTIN,
+     & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0
+! TELEMAC2D   V7P1
 !***********************************************************************
 !
 !brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
@@ -55,18 +55,22 @@
 !+        V7P0
 !+  Adding optional arguments to remove USE DECLARATIONS_TELEMAC2D.
 !
-!history  J-M HERVOUET (EDF R&D, LNHE)
-!+        16/02/2015
+!history R.ATA (LNHE)
+!+        16/11/2015
 !+        V7P0
-!+   Shifting the stations coordinates removed in case of wind varying
-!+   in time and space (option 99). Managing the divisions by 0 is now
-!+   done by subroutine IDWM_T2D, and this does not spoil parallelism.
+!+  Adding USE WAQTEL...
+!
+!history A. LEROY (LNHE)
+!+        25/11/2015
+!+        V7P1
+!+  INTERPMETEO now writes directly in variables of WAQTEL which
+!+  can be used by the other modules. This makes it possible to
+!+  remove subsequent calls to INTERPMETEO in TELEMAC3D
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
 !| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
-!| FO1            |-->| LOGICAL UNIT OF THE FORMATTED DATA FILE
 !| FUAIR          |<->| VELOCITY OF WIND ALONG X, IF CONSTANT
 !| FVAIR          |<->| VELOCITY OF WIND ALONG Y, IF CONSTANT
 !| GRAV           |-->| GRAVITY ACCELERATION
@@ -77,6 +81,7 @@
 !|                |   | STARTING FROM VERTICAL AXIS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| PATMOS         |<--| ATMOSPHERIC PRESSURE
+!| PATMOS_VALUE   |-->| VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
 !| PRIVE          |-->| USER WORKING ARRAYS (BIEF_OBJ BLOCK)
 !| ROEAU          |-->| WATER DENSITY
 !| TRA01          |-->| WORKING ARRAY
@@ -85,49 +90,52 @@
 !| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
 !| X              |-->| ABSCISSAE OF POINTS
 !| Y              |-->| ORDINATES OF POINTS
+!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
+!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_WAQTEL ,ONLY : PVAP,RAY3,TAIR,NEBU,NWIND
+      USE DECLARATIONS_WAQTEL,ONLY: PVAP,RAY3,NWIND,NEBU,TAIR,
+     &                              TAIR_VALUE,HREL,RAINFALL,
+     &                              EVAPORATION,ATMOSEXCH
+      USE DECLARATIONS_TELEMAC2D, ONLY : AT1_METEO,AT2_METEO,
+     &                                   FUAIR1_METEO,FUAIR2_METEO,
+     &                                   FVAIR1_METEO,FVAIR2_METEO
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: LT,NPOIN,FO1
+      INTEGER, INTENT(IN)             :: LT,NPOIN,ATMFILEA,ATMFILEB
       LOGICAL, INTENT(IN)             :: ATMOS,VENT,LISTIN
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),HN(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: WINDX(NPOIN),WINDY(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN),TRA01(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,NORD
+      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,NORD,PATMOS_VALUE
       DOUBLE PRECISION, INTENT(INOUT) :: FUAIR,FVAIR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: PRIVE
       TYPE(BIEF_FILE), INTENT(IN)     :: FILES(*)
 !     OPTIONAL
       LOGICAL, INTENT(IN)          ,OPTIONAL :: AWATER_QUALITY
       TYPE(BIEF_OBJ), INTENT(INOUT),OPTIONAL :: PLUIE
-      INTEGER, INTENT(IN)          ,OPTIONAL :: AATMOSEXCH,AOPTWIND
+      INTEGER, INTENT(IN)          ,OPTIONAL :: AOPTWIND
       DOUBLE PRECISION, INTENT(IN) ,OPTIONAL :: AWIND_SPD(2)
-      DOUBLE PRECISION, INTENT(IN) ,OPTIONAL :: APATMOS_VALUE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL WATER_QUALITY
-      INTEGER UL,OPTWIND,ATMOSEXCH
-      DOUBLE PRECISION Z(1),AT1,AT2,FUAIR1,FUAIR2,FVAIR1,FVAIR2,COEF
-      DOUBLE PRECISION UAIR,VAIR,PATMOS_VALUE,WIND_SPD(2)
+      INTEGER UL,OPTWIND
+      DOUBLE PRECISION COEF
+      DOUBLE PRECISION UAIR,VAIR,WIND_SPD(2)
 !     EXCHANGE WITH ATMOSPHERE
-      DOUBLE PRECISION HREL,RAINFALL,PATM,WW,PI
-!
-      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-3
+      DOUBLE PRECISION PATM,WW,PI,TA
 !
 ! ######################################################################
 ! IDWM WIND INTERPOLATION CUSTOM VARIABLES
 ! ######################################################################
 !
-      INTEGER I, NUMSTA, NUMPOINTS, A, B, J, K, JUNK
+      INTEGER I, NUMSTA, NUMPOINTS, A, B, K
       DOUBLE PRECISION THETA_RAD
 !
 !     COORDINATES OF THE STATIONS UTM
@@ -147,14 +155,14 @@
 !     WITHOUT THE SAVE COMMAND, ALL LOCAL DATA ARE FORGOTTEN IN THE NEXT
 !     CALL.
 !
-      SAVE
+      SAVE NUMSTA, NUMPOINTS
+      SAVE XX, YY, AT_WIND, OUT_WSPD, OUT_WDIR, WIND, POINTS
+      SAVE INPSTA_S, INPSTA_D
 !
 !-----------------------------------------------------------------------
 !
 !     DEFAULT VALUES OF PARAMETERS WHEN THEY ARE NOT GIVEN
 !
-      ATMOSEXCH=0
-      IF(PRESENT(AATMOSEXCH)) ATMOSEXCH=AATMOSEXCH
       WATER_QUALITY=.FALSE.
       IF(PRESENT(AWATER_QUALITY)) WATER_QUALITY=AWATER_QUALITY
       OPTWIND=1
@@ -165,65 +173,44 @@
         WIND_SPD(1)=AWIND_SPD(1)
         WIND_SPD(2)=AWIND_SPD(2)
       ENDIF
-      PATMOS_VALUE=0.D0
-      IF(PRESENT(APATMOS_VALUE)) PATMOS_VALUE=APATMOS_VALUE
 !
 !-----------------------------------------------------------------------
 !
-
+      IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
+!       AT FIRST TIMESTEP
 !
-!-----------------------------------------------------------------------
+        IF(LT.EQ.0) THEN
 !
-!     AT FIRST TIMESTEP
+          UL = FILES(ATMFILEA)%LU
+          PI = ACOS(-1.D0)
 !
-      IF(LT.EQ.0) THEN
-!
-        UL = FILES(FO1)%LU
-        PI = ACOS(-1.D0)
-!
-!       ATMOSPHERIC PRESSURE
+!         ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
 !
         IF(ATMOS.OR.WATER_QUALITY) THEN
-          CALL OV( 'X=C     ' , PATMOS,Y,Z,PATMOS_VALUE,NPOIN )
+          CALL OV( 'X=C     ' , PATMOS,Y,Y,PATMOS_VALUE,NPOIN )
+          CALL OV( 'X=C     ' , TAIR%R,Y,Y,TAIR_VALUE,NPOIN )
         ENDIF
 !
 !       WIND :
 !
         IF(VENT.OR.WATER_QUALITY) THEN
           IF(OPTWIND.EQ.1)THEN
-!         IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE.
-!            MAY REQUIRE A ROTATION,
-!            DEPENDING ON THE SYSTEM IN WHICH THE WIND VELOCITY WAS SUPPLIED
-            IF(WIND_SPD(1).GT.EPS) THEN ! THERE IS WIND !!!
-              FUAIR = WIND_SPD(1)*SIN(WIND_SPD(2)*PI/180.D0)
-              FVAIR = WIND_SPD(1)*COS(WIND_SPD(2)*PI/180.D0)
-            ELSE
-              IF(LNG.EQ.1)THEN
-                WRITE(LU,*)''
-                WRITE(LU,*)'ATTENTION: PAS DE VENT OU VENT TRES FAIBLE '
-                WRITE(LU,*)''
-              ELSE
-                WRITE(LU,*)''
-                WRITE(LU,*)'NO WIND GIVEN OR VERY WEAK VALUE OF WIND'
-                WRITE(LU,*)''
-              ENDIF
-            ENDIF
-!        IN NEXT RELEASE, MAYBE THINK TO REMOVE KEYWORD FOR FUAIR AND FVAIR
-            CALL OV( 'X=C     ' , WINDX , Y , Z , FUAIR , NPOIN )
-            CALL OV( 'X=C     ' , WINDY , Y , Z , FVAIR , NPOIN )
-
+!           IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE.
+            CALL OV( 'X=C     ' ,WINDX,WINDX,WINDX, FUAIR , NPOIN )
+            CALL OV( 'X=C     ' ,WINDY,WINDY,WINDY, FVAIR , NPOIN )
           ELSEIF(OPTWIND.EQ.2) THEN
 !           JUMPING TWO LINES OF COMMENTS
             READ(UL,*)
             READ(UL,*)
 !           READING THE FIRST TWO LINES OF DATA
-            READ(UL,*) AT1,FUAIR1,FVAIR1
-            IF(AT.LT.AT1) THEN
+            READ(UL,*) AT1_METEO,FUAIR1_METEO,FVAIR1_METEO
+            IF(AT.LT.AT1_METEO) THEN
               WRITE(LU,*) ' '
               WRITE(LU,*) 'METEO'
               IF(LNG.EQ.1) WRITE(LU,*) 'DEBUT TARDIF DU FICHIER DE VENT'
               IF(LNG.EQ.2) WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
               CALL PLANTE(1)
+              STOP
             ENDIF
 !
 ! ######################################################################
@@ -267,106 +254,101 @@
             ENDDO
 !
 ! #######################################################################
-!
           ENDIF
         ENDIF
+      ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
 !     FOR THE REMAINING TIME STEPS
 !
-      IF(VENT.OR.WATER_QUALITY.OR.ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
+      IF(VENT.OR.WATER_QUALITY) THEN
 !
 !       WATER QUALITY
 !
-        IF(WATER_QUALITY.AND.FILES(FO1)%NAME(1:1).NE.' ')THEN
-          CALL INTERPMETEO2(NWIND,UAIR,VAIR,TAIR,PATM,NEBU,RAINFALL,
-     &                      PVAP,RAY3,AT,UL)
+        IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
+
+          IF(WATER_QUALITY) THEN
+!         TIME VARYING WATER QUALITY
+            IF(ATMOSEXCH.EQ.0)THEN
+              CALL INTERPMETEO2(NWIND,UAIR,VAIR,TA,PATM,NEBU,RAINFALL,
+     &                          PVAP,RAY3,AT,UL)
 !
-          CALL OV('X=C     ',WINDX,WINDX,WINDX,UAIR,NPOIN)
-          CALL OV('X=C     ',WINDY,WINDY,WINDY,VAIR,NPOIN)
-          CALL OV('X=C     ',PATMOS,PATMOS,PATMOS,PATM,NPOIN)
-          IF(PRESENT(PLUIE))THEN
-            CALL OS('X=C     ',X = PLUIE, C=RAINFALL) ! MM/S
-          ENDIF
-!
-!       HEAT EXCHANGE WITH ATMOSPHERE
-!
-        ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
-          IF(VENT.OR.ATMOS) THEN
-            CALL INTERPMETEO(WW,UAIR,VAIR,
-     &                       TAIR,PATM,HREL,NEBU,RAINFALL,AT,UL)
-          ENDIF
-!
-          IF(VENT) THEN
-            CALL OV('X=C     ',WINDX,Y,Z,UAIR,NPOIN)
-            CALL OV('X=C     ',WINDY,Y,Z,VAIR,NPOIN)
-          ENDIF
-!
-          IF(ATMOS) THEN
-            CALL OV('X=C     ',PATMOS,Y,Z,PATM,NPOIN)
-          ENDIF
-!
-!      NO HEAT EXHANGE NEITHER WATER_QUALITY
-!
-        ELSE
-!
-!         WIND VARYING IN TIME CONSTANT IN SPACE
-!
-          IF(OPTWIND.EQ.2)THEN
-10          CONTINUE
-            IF(AT.GE.AT1.AND.AT.LT.AT2) THEN
-              IF(AT2-AT1.GT.1.D-6) THEN
-                COEF=(AT-AT1)/(AT2-AT1)
-              ELSE
-                COEF=0.D0
+              CALL OV('X=C     ',WINDX,WINDX,WINDX,UAIR,NPOIN)
+              CALL OV('X=C     ',WINDY,WINDY,WINDY,VAIR,NPOIN)
+              CALL OV('X=C     ',PATMOS,PATMOS,PATMOS,PATM,NPOIN)
+              CALL OV('X=C     ',TAIR%R,TAIR%R,TAIR%R,TA  ,NPOIN)
+              IF(PRESENT(PLUIE))THEN
+                CALL OS('X=C     ',X = PLUIE, C=RAINFALL) ! MM/S
               ENDIF
-              UAIR=FUAIR1+COEF*(FUAIR2-FUAIR1)
-              VAIR=FVAIR1+COEF*(FVAIR2-FVAIR1)
-              IF(LISTIN) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'VENT A T=',AT,' UAIR=',UAIR,
-     &                                                  ' VAIR=',VAIR
-                IF(LNG.EQ.2) WRITE(LU,*) 'WIND AT T=',AT,' UAIR=',UAIR,
-     &                                                   ' VAIR=',VAIR
-              ENDIF
-            ELSE
-              AT1=AT2
-              FUAIR1=FUAIR2
-              FVAIR1=FVAIR2
-              READ(UL,*,ERR=100,END=200) AT2,FUAIR2,FVAIR2
-              GO TO 10
 !
-!-----------------------------------------------------------------------
+!         TIME VARYING WATER QUALITY WITH HEAT EXCHANGE WITH ATMOSPHERE
+            ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
+              CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
+     &                         HREL,NEBU,RAINFALL,EVAPORATION,AT,UL)
+              CALL OV('X=C     ',WINDX,Y,Y,UAIR,NPOIN)
+              CALL OV('X=C     ',WINDY,Y,Y,VAIR,NPOIN)
 !
-100           CONTINUE
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'METEO'
-              IF(LNG.EQ.1) WRITE(LU,*) 'ERREUR DANS LE FICHIER DE VENT'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ERROR IN THE WIND FILE'
-              CALL PLANTE(1)
-              STOP
-200           CONTINUE
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'METEO'
-              IF(LNG.EQ.1)WRITE(LU,*)'FIN PREMATUREE DU FICHIER DE VENT'
-              IF(LNG.EQ.2)WRITE(LU,*) 'WIND FILE TOO SHORT'
-              CALL PLANTE(1)
-              STOP
-!
-!-----------------------------------------------------------------------
-!
+              CALL OV('X=C     ',PATMOS,Y,Y,PATM,NPOIN)
+              CALL OV('X=C     ',TAIR%R,Y,Y,TA  ,NPOIN)
             ENDIF
 !
-            CALL OV('X=C     ',WINDX,Y,Z,UAIR,NPOIN)
-            CALL OV('X=C     ',WINDY,Y,Z,VAIR,NPOIN)
+          ELSEIF (VENT) THEN
 !
-            FUAIR = UAIR
-            FVAIR = VAIR
+!           WIND VARYING IN TIME CONSTANT IN SPACE
+            IF(OPTWIND.EQ.2)THEN
+10            CONTINUE
+              IF(AT.GE.AT1_METEO.AND.AT.LT.AT2_METEO) THEN
+                IF(AT2_METEO-AT1_METEO.GT.1.D-6) THEN
+                  COEF=(AT-AT1_METEO)/(AT2_METEO-AT1_METEO)
+                ELSE
+                  COEF=0.D0
+                ENDIF
+                UAIR=FUAIR1_METEO+COEF*(FUAIR2_METEO-FUAIR1_METEO)
+                VAIR=FVAIR1_METEO+COEF*(FVAIR2_METEO-FVAIR1_METEO)
+                IF(LISTIN) THEN
+                  IF(LNG.EQ.1) WRITE(LU,*) 'VENT A T=',AT,' UAIR=',UAIR,
+     &                                     ' VAIR=',VAIR
+                  IF(LNG.EQ.2) WRITE(LU,*) 'WIND AT T=',AT,' UAIR=',
+     &                                      UAIR,' VAIR=',VAIR
+                ENDIF
+              ELSE
+                AT1_METEO=AT2_METEO
+                FUAIR1_METEO=FUAIR2_METEO
+                FVAIR1_METEO=FVAIR2_METEO
+                READ(UL,*,ERR=100,END=200) AT2_METEO,FUAIR2_METEO,
+     &                                     FVAIR2_METEO
+                GO TO 10
 !
-!         WIND VARYING IN TIME AND SPACE
+!-----------------------------------------------------------------------
 !
-          ELSEIF(OPTWIND.EQ.3)THEN
+100             CONTINUE
+                WRITE(LU,*) ' '
+                WRITE(LU,*) 'METEO'
+                IF(LNG.EQ.1) WRITE(LU,*) 'ERREUR DANS LE FICHIER DE
+     &                                    VENT'
+                IF(LNG.EQ.2) WRITE(LU,*) 'ERROR IN THE WIND FILE'
+                CALL PLANTE(1)
+                STOP
+200             CONTINUE
+                WRITE(LU,*) ' '
+                WRITE(LU,*) 'METEO'
+                IF(LNG.EQ.1)WRITE(LU,*)'FIN PREMATUREE DU FICHIER DE
+     &                                  VENT'
+                IF(LNG.EQ.2)WRITE(LU,*) 'WIND FILE TOO SHORT'
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+              CALL OV('X=C     ',WINDX,Y,Y,UAIR,NPOIN)
+              CALL OV('X=C     ',WINDY,Y,Y,VAIR,NPOIN)
+!
+              FUAIR = UAIR
+              FVAIR = VAIR
+!
+!             WIND VARYING IN TIME AND SPACE
+!
+            ELSEIF(OPTWIND.EQ.3)THEN
 !            IF(LNG.EQ.1) THEN
 !              WRITE(LU,*) 'CETTE OPTION N EST PAS ENCORE PROGRAMMEE'
 !              WRITE(LU,*) 'VOIR CAS DE VALIDATION WIND_TXY '
@@ -437,8 +419,17 @@
             ENDDO !K
 !
 ! #######################################################################
-!
+            ENDIF
           ENDIF
+!
+!       WIND AND/OR WATER QUALITY VARIABLES
+!       VARYING IN SPACE AND TIME
+!
+        ELSEIF(FILES(ATMFILEB)%NAME(1:1).NE.' ') THEN
+          CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,NPOIN,VENT,
+     &                                ATMOS,ATMFILEB,FILES,LISTIN,
+     &                                WATER_QUALITY,PLUIE,OPTWIND,
+     &                                WIND_SPD)
         ENDIF
       ENDIF
 !
@@ -446,6 +437,8 @@
 !
       RETURN
       END
+
+
 !                    *******************
                      SUBROUTINE IDWM_T2D
 !                    *******************
@@ -472,9 +465,8 @@
 !
       USE BIEF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -640,9 +632,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

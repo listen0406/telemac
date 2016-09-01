@@ -5,7 +5,7 @@
      &(IOPTAN,IFIC)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1                                   21/08/2010
+! TELEMAC2D   V7P2                                   21/08/2010
 !***********************************************************************
 !
 !brief    READS THE DATA DEFINING SINGULARITIES
@@ -62,22 +62,20 @@
 !+   ERR= statements added in READ commands.
 !
 !history  C.COULET (ARTELIA)
-!+        18/08/2015
-!+        V7P1
+!+        01/09/2016
+!+        V7P2
 !+   Simplification of this subroutine (only called if typseuil=1)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC           |-->| LOGICAL UNIT OF FORMATED DATA FILE 1
 !| IOPTAN         |<--| OPTION FOR TANGENTIAL VELOCITIES
-!| TYPSEUIL       |<--| OPTION FOR TYPE OF WEIRS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -90,9 +88,8 @@
       DOUBLE PRECISION XDIG1,XDIG2,YDIG1,YDIG2
 !
       CHARACTER(LEN=6) :: NOM
-      CHARACTER*1 CHIFFRE(0:9)
-      DATA CHIFFRE/'0','1','2','3','4','5','6','7','8','9'/
-      SAVE CHIFFRE
+      CHARACTER*1, PARAMETER :: CHIFFRE(0:9) =
+     &           (/'0','1','2','3','4','5','6','7','8','9'/)
 !
 !-----------------------------------------------------------------------
 !
@@ -166,16 +163,25 @@
 !
         NOM(1:3) = 'NA1'
         ALLOCATE(NDGA1%ADR(N)%P)
+        NDGA1%N=NDGA1%N+1
         CALL BIEF_ALLVEC(2,NDGA1%ADR(N)%P,NOM,NPSING%I(N),1,0,MESH)
+        NDGA1%ADR(N)%P%FATHER = NDGA1%NAME
         NOM(1:3) = 'NB1'
         ALLOCATE(NDGB1%ADR(N)%P)
+        NDGB1%N=NDGB1%N+1
         CALL BIEF_ALLVEC(2,NDGB1%ADR(N)%P,NOM,NPSING%I(N),1,0,MESH)
+        NDGB1%ADR(N)%P%FATHER = NDGB1%NAME
         NOM(1:3) = 'ZDG'
         ALLOCATE(ZDIG%ADR(N)%P)
+        ZDIG%N=ZDIG%N+1
         CALL BIEF_ALLVEC(1,ZDIG%ADR(N)%P,NOM,NPSING%I(N),1,0,MESH)
+        ZDIG%ADR(N)%P%FATHER = ZDIG%NAME
+!       SPECIFIC
         NOM(1:3) = 'PDG'
+        PHIDIG%N=PHIDIG%N+1
         ALLOCATE(PHIDIG%ADR(N)%P)
         CALL BIEF_ALLVEC(1,PHIDIG%ADR(N)%P,NOM,NPSING%I(N),1,0,MESH)
+        PHIDIG%ADR(N)%P%FATHER = PHIDIG%NAME
       ELSE
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'LECSNG :'

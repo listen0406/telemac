@@ -5,7 +5,7 @@
      &(MOTCAR,FILE_DESC,PATH,NCAR,CODE)
 !
 !***********************************************************************
-! SISYPHE   V7P1
+! SISYPHE   V7P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE BY CALL TO DAMOCLES.
@@ -13,8 +13,8 @@
 !history  C.VILLARET + JMH (EDF-LNHE)
 !+        02/05/2012
 !+        V6P2
-!+  File for liquid boundaries added  
-!+   
+!+  File for liquid boundaries added
+!+
 !
 !history  JWI
 !+        31/05/2012
@@ -25,7 +25,7 @@
 !history  PAT (LNHE)
 !+        18/06/2012
 !+        V6P2
-!+   updated version with HRW's development 
+!+   updated version with HRW's development
 !
 !history  Pablo Tassi PAT (EDF-LNHE)
 !+        12/02/2013
@@ -42,7 +42,12 @@
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        18/05/2015
 !+        V7P1
-!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH' 
+!+  Adding CHECK_MESH for the keyword 'CHECKING THE MESH'
+!
+!history  R. KOPMANN (BAW)
+!+        13/07/2016
+!+        V7P2
+!+        Integrating liquid boundary file for QS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
@@ -51,39 +56,35 @@
 !| PATH           |-->| FULL PATH TO CODE DICTIONARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SISYPHE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
-!                                                 NMAX
-      CHARACTER*144, INTENT(INOUT)      :: MOTCAR(300)
-!                                                      NMAX
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,300)
+      CHARACTER*144, INTENT(INOUT)      :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, PARAMETER :: NMAX = 300
-!
       INTEGER            :: I,K,ERR
-      INTEGER            :: MOTINT(NMAX)
-      INTEGER            :: TROUVE(4,NMAX)
-      INTEGER            :: ADRESS(4,NMAX)
-      INTEGER            :: DIMENS(4,NMAX)
+      INTEGER            :: MOTINT(MAXKEYWORD)
+      INTEGER            :: TROUVE(4,MAXKEYWORD)
+      INTEGER            :: ADRESS(4,MAXKEYWORD)
+      INTEGER            :: DIMENS(4,MAXKEYWORD)
       DOUBLE PRECISION   :: SUMAVAI
-      DOUBLE PRECISION   :: MOTREA(NMAX)
+      DOUBLE PRECISION   :: MOTREA(MAXKEYWORD)
       LOGICAL            :: DOC,EFFPEN
-      LOGICAL            :: MOTLOG(NMAX)
+      LOGICAL            :: MOTLOG(MAXKEYWORD)
       CHARACTER(LEN=250) :: NOM_CAS
       CHARACTER(LEN=250) :: NOM_DIC
-      CHARACTER*72       :: MOTCLE(4,NMAX,2)
+      CHARACTER*72       :: MOTCLE(4,MAXKEYWORD,2)
 
       CHARACTER(LEN=250) TEMPVAR
 !
@@ -94,7 +95,7 @@
 !
 ! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
 !
-      DO K = 1, NMAX
+      DO K = 1, MAXKEYWORD
 !       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
 !       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
         MOTCAR(K)(1:1)=' '
@@ -131,13 +132,13 @@
 !     CALLS DAMOCLES
 !-----------------------------------------------------------------------
 !
-      CALL DAMOCLE( ADRESS , DIMENS  , NMAX   , DOC    , LNG , LU  ,
-     &               MOTINT , MOTREA  , MOTLOG , MOTCAR ,
-     &               MOTCLE , TROUVE , 2 , 3 ,.FALSE., FILE_DESC )
+      CALL DAMOCLE( ADRESS, DIMENS  ,MAXKEYWORD, DOC    , LNG , LU  ,
+     &               MOTINT, MOTREA ,MOTLOG , MOTCAR ,
+     &               MOTCLE, TROUVE ,2 , 3 ,.FALSE., FILE_DESC )
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(SIS_FILES,MAXLU_SIS,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(SIS_FILES,MAXLU_SIS,CODE,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -169,39 +170,60 @@
           SISSEO=I
         ELSEIF(SIS_FILES(I)%TELNAME.EQ.'SISLIQ') THEN
           SISLIQ=I
+        ELSEIF(SIS_FILES(I)%TELNAME.EQ.'SISFLX') THEN
+          SISFLX=I
         ENDIF
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
-!   ASSIGNS THE STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
+!     ALLOCATING ARRAYS DEPENDING ON MAXFRO
 !
 !-----------------------------------------------------------------------
 !
-! ################# !
-! INTEGER KEYWORDS  !
-! ################# !
-! OPTION OF MATRIX ASSEMBLY IS HARD-CODED
-! ---------------------------------------------
+!     MAXIMUM NUMBER OF BOUNDARIES
+      MAXFRO   = MOTINT( ADRESS(1,58) )
+!
+      ALLOCATE(DEBLIQ(MAXFRO))
+      ALLOCATE(FINLIQ(MAXFRO))
+      ALLOCATE(DEBSOL(MAXFRO))
+      ALLOCATE(FINSOL(MAXFRO))
+      ALLOCATE(SOLDIS(MAXFRO))
+      ALLOCATE(OKCGL(MAXFRO))
+      ALLOCATE(OKQGL(MAXFRO))
+      ALLOCATE(CBOR_CLASSE(NSICLM*MAXFRO))
+!
+      DO K=1,MAXFRO
+        OKCGL(K)=.TRUE.
+        OKQGL(K)=.TRUE.
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!
+!     ASSIGNS THE STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
+!
+!-----------------------------------------------------------------------
+!
+!     OPTION OF MATRIX ASSEMBLY IS HARD-CODED
 !
       OPTASS = 1
       PRODUC = 1
-
-      ! DISCRETISES THE VARIABLES
-      ! ----------------------------
+!
+!     DISCRETISATIONS
+!
       IELMT     = 11 ! SEDIMENTOLOGICAL VARIABLES
       IELMH_SIS = 11 ! VARIABLES ASSOCIATED WITH WATER DEPTH
       IELMU_SIS = 11 ! VARIABLES ASSOCIATED WITH VELOCITIES
-
-      ! FOR NOW PRINTOUTS START AT ZERO
-      ! -----------------------------------------------
+!
+!     FOR NOW PRINTOUTS START AT ZERO
+!
       PTINIG = 0
       PTINIL = 0
-
-      ! NON-EQUILIBIRUM BEDLOAD
-      ! ------------------------
+!
+!     NON-EQUILIBIRUM BEDLOAD
+!
       LOADMETH = 0
-
+!
 !     ICM           = MOTINT( ADRESS(1,  1) )
       ICF           = MOTINT( ADRESS(1,  2) )
       NPAS          = MOTINT( ADRESS(1,  3) )
@@ -306,10 +328,10 @@
       ALT_MODEL   =   MOTINT(ADRESS(1,52)   )
       VSMTYPE     =   MOTINT(ADRESS(1,53)   )
 !// UHM //
-! 
+!
 !     MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES
 !
-      MAXADV = MOTINT(ADRESS(1,54)) 
+      MAXADV = MOTINT(ADRESS(1,54))
 !
 !     SCHEME OPTION FOR ADVECTION
 !
@@ -322,7 +344,7 @@
         OPTADV=OPTSUP
       ELSEIF(RESOL.EQ.5) THEN
 !       PSI SCHEME
-!       OPTADV_VI=OPTPSI (IN TELEMAC-2D, NOT IN SISYPHE YET) 
+!       OPTADV_VI=OPTPSI (IN TELEMAC-2D, NOT IN SISYPHE YET)
       ENDIF
 !     SCHEME OPTION FOR ADVECTION HAS PRIORITY WHEN PRESENT
       IF(TROUVE(1,55).EQ.2) THEN
@@ -398,7 +420,7 @@
 !
 !     INITIAL CONCENTRATIONS
 !     ++++++++++++++++++++++
-!     
+!
       DO K=1,NSICLA
         CS0(K)=MOTREA( ADRESS(2,30) + K-1 )
       ENDDO
@@ -410,10 +432,10 @@
           CBOR_CLASSE(K)=MOTREA( ADRESS(2,31) + K-1 )
         ENDDO
       ENDIF
-! 
-!     COHESIVE SEDIMENT 
+!
+!     COHESIVE SEDIMENT
 !     +++++++++++++++++
-! 
+!
       NCOUCH_TASS = MOTINT( ADRESS(1,45)   )
 !
       IF(DIMENS(2,32).GT.0) THEN
@@ -425,7 +447,7 @@
 !     OBSOLETE KEY WORD : CSF_VASE = MOTREA( ADRESS(2, 29) )
 !
 !      CSF_VASE = CONC_VASE(1)/XMVS
-! 
+!
       IF(DIMENS(2,34).GT.0) THEN
         DO K=1,DIMENS(2,34)
           TOCE_VASE(K)=MOTREA( ADRESS(2,34) + K-1 )
@@ -435,7 +457,7 @@
 !     KRONE AND PARTHENIADES EROSION AND DEPOSITION LAW
 !
 !     OBSOLETE KEY WORD : VITCE= MOTREA( ADRESS(2,35))
-!     
+!
       VITCE = SQRT(TOCE_VASE(1)/XMVE)
       VITCD= MOTREA( ADRESS(2,36))
 !     PARTHENIADES WITH CONVERSION TO M/S
@@ -455,7 +477,7 @@
       ENDIF
 !
 ! V6P1
-! THIEBOT MULTI LAYER MODEL 
+! THIEBOT MULTI LAYER MODEL
 ! ITASS=2
 !
       CONC_GEL=MOTREA( ADRESS(2,38))
@@ -471,8 +493,12 @@
         ENDDO
       ENDIF
 !
+!     MINIMUM DEPTH FOR BEDLOAD
+!
+      HMIN_BEDLOAD=MOTREA(ADRESS(2,52))
+!
 !     HIDING EXPOSURE MULTI GRAIN MODEL
-! 
+!
       DO K=1,NSICLA
         HIDI(K)  = MOTREA( ADRESS(2,253) + K-1 )
         IF (TROUVE(2,255).EQ.1) THEN
@@ -554,12 +580,11 @@
       ENDIF
 !
       MIXTE=MOTLOG(ADRESS(3,24))
-!     COUPLING WITH DREDGESIM
-      DREDGESIM=MOTLOG(ADRESS(3,25))
+!     COUPLING WITH NESTOR
+      NESTOR=MOTLOG(ADRESS(3,25))
 !     V6P1
       KSPRED   =MOTLOG(ADRESS(3,26))
 !
-! MAK
 !     Settling lag: determines choice between Rouse and Miles concentration profile
 !     SET_LAG = TRUE : Miles
 !             = FALSE: Rouse
@@ -569,7 +594,8 @@
       STAT_MODE  = MOTLOG(ADRESS(3,28) )
 !     Checking the mesh
       CHECK_MESH = MOTLOG(ADRESS(3,29) )
-! 
+!     NEW IMPLEMENTATION FOR CROSS-SECTION
+      DOFLUX = MOTLOG(ADRESS(3,61) )
 !
 ! ################################### !
 ! CHARACTER STRING KEYWORDS           !
@@ -605,7 +631,7 @@
       BINRESSIS        = MOTCAR( ADRESS(4,21) )(1:3)
       SIS_FILES(SISREF)%NAME=MOTCAR( ADRESS(4,22) )
       BINREFSIS        = MOTCAR( ADRESS(4,23) )(1:3)
-!     DREDGESIM STEERING FILE
+!     NESTOR STEERING FILE
       SIS_FILES(SISMAF)%NAME = MOTCAR( ADRESS(4,27) )
 !     ******           = MOTCAR( ADRESS(4,28) )
 !     WAVE FILE
@@ -615,7 +641,6 @@
       SIS_FILES(SISSEO)%NAME=MOTCAR( ADRESS(4,37) )
 !     FILE FOR LIQUID BOUNDARIES
       SIS_FILES(SISLIQ)%NAME=MOTCAR( ADRESS(4,38) )
-! PAT 090812
 !     GEOMETRY FILE FORMAT
       SIS_FILES(SISGEO)%FMT = MOTCAR( ADRESS(4,39) )(1:8)
       CALL MAJUS(SIS_FILES(SISGEO)%FMT)
@@ -629,8 +654,9 @@
 !     UHM FOR CVSP, But it's not Beautiful
       TEMPVAR  =   MOTCAR(ADRESS(4,51)   )
       CALL LECDON_SPLIT_OUTPUTPOINTS(TEMPVAR,CVSMOUTPUT,CVSM_OUT_FULL)
-      !UHM
-
+!     FLUXLINEFILE
+      SIS_FILES(SISFLX)%NAME=MOTCAR( ADRESS(4,69) )
+!
       IF(LNG.EQ.1) WRITE(LU,101)
       IF(LNG.EQ.2) WRITE(LU,102)
 101   FORMAT(1X,/,19X, '********************************************',/,
@@ -678,7 +704,7 @@
 !        SORIMP(25+4*NSICLA)=.FALSE.
 !        SORIMP(26+4*NSICLA)=.FALSE.
       ENDIF
-!   
+!
 ! JWI 31/05/2012 - added 1 to include wave orbital velocities
       IF(.NOT.CHARR) THEN
         SORLEO(23+(NOMBLAY+2)*NSICLA)=.FALSE.
@@ -715,7 +741,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     CHECKS WHETHER THERE IS A VALIDATION FILE
+!     CHECKS WHETHER THERE IS A REFERENCE FILE
 !
       IF (VALID.AND.SIS_FILES(SISREF)%NAME.EQ.' ') THEN
           VALID=.FALSE.
@@ -723,9 +749,11 @@
         IF (LNG.EQ.2) WRITE(LU,71)
         WRITE(LU,*)
 70      FORMAT(/,1X,'VALIDATION IMPOSSIBLE  :      ',/
-     &          ,1X,'PAS DE FICHIER DE VALIDATION !        ')
+     &          ,1X,'PAS DE FICHIER DE REFERENCE !        ')
 71      FORMAT(/,1X,'VALIDATION IS NOT POSSIBLE :  ',/
-     &          ,1X,'NO VALIDATION FILE  !                 ')
+     &          ,1X,'NO REFERENCE FILE  !                 ')
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !MGDL
@@ -841,30 +869,19 @@
 ! METHODS NOT CODED UP FOR SUSPENSION
 ! -------------------------------------------
 !
-!     JMH ON 09/10/2009 : NEW PARAMETERISATION AND NEW SCHEMES
-!
       IF(SUSP) THEN
         IF(RESOL.NE.ADV_CAR   .AND.RESOL.NE.ADV_SUP   .AND.
-     &     RESOL.NE.ADV_PSI_NC.AND.RESOL.NE.ADV_NSC_NC.AND.
      &     RESOL.NE.ADV_LPO   .AND.RESOL.NE.ADV_NSC   .AND.
      &     RESOL.NE.ADV_PSI   .AND.RESOL.NE.ADV_LPO_TF.AND.
-     &     RESOL.NE.ADV_NSC_TF                              ) THEN
+     &     RESOL.NE.ADV_NSC_TF.AND.RESOL.NE.ADV_PSI_TF      ) THEN
           IF (LNG.EQ.1) WRITE(LU,302) RESOL
           IF (LNG.EQ.2) WRITE(LU,303) RESOL
 302       FORMAT(1X,'METHODE DE RESOLUTION NON PROGRAMMEE : ',1I6)
 303       FORMAT(1X,'RESOLVING METHOD NOT IMPLEMENTED : ',1I6)
-          IF(RESOL.EQ.8) THEN
-            IF(LNG.EQ.1) WRITE(LU,*) 
-     &                'LE SCHEMA 8 AVANT VERSION 6.0 EST DEVENU LE 4'
-            IF(LNG.EQ.2) WRITE(LU,*) 
-     &                'NUMBER 8 PRIOR TO VERSION 6.0 IS NOW NUMBER 4'
-          ENDIF
           CALL PLANTE(1)
           STOP
         ENDIF
       ENDIF
-!C
-! CV 27/01/2005
 !
       IF(.NOT.HOULE) SIS_FILES(SISCOU)%NAME(1:1)=' '
       IF(HOULE) THEN

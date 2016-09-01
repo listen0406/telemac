@@ -3,10 +3,10 @@
 !                    *****************
 !
      &(WSCONV,VOLU,VOLUN,SEM2D,FLUINT,FLUEXT,SOURCES,NSCE,NETAGE,NPOIN2,
-     & DT,UNSV2D,MESH2D)
+     & DT,UNSV2D,MESH2D,OPTSOU)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    COMPUTES AN AVERAGED VALUE OF H * WSTAR IN A WAY
@@ -70,6 +70,17 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  A. JOLY (EDF LAB, LNHE)
+!+        27/08/2015
+!+        V7P1
+!+   Imposed flowrates on the bed.
+!
+!history  A. LEROY (EDF LAB, LNHE)
+!+        28/08/2015
+!+        V7P1
+!+   Add the option OPTSOU to treat sources as a dirac (OPTSOU=2) or
+!+   not (OPTSOU=1).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME STEP
 !| FLUINT         |-->| INTERNAL FLUXES
@@ -89,14 +100,14 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY:BEDBOU,BEDFLU
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NSCE,NETAGE,NPOIN2
+      INTEGER, INTENT(IN)           :: NSCE,NETAGE,NPOIN2,OPTSOU
       DOUBLE PRECISION, INTENT(IN)  :: DT
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WSCONV,SEM2D
       TYPE(BIEF_OBJ), INTENT(IN)    :: VOLU,VOLUN,FLUINT,FLUEXT
@@ -136,6 +147,12 @@
      &                         +SURDT*(VOLUN%R(IAD1)-VOLU%R(IAD1))
         ENDDO
 !
+!       WITH BED FLUXES
+!
+        IF(BEDBOU.AND.IETAGE.EQ.1) THEN
+          CALL OS('X=X+Y   ',X=SEM2D%ADR(1)%P,Y=BEDFLU)
+        ENDIF
+!
 !       PARALLELISM
 !
         IF(NCSIZE.GT.1) CALL PARCOM(SEM2D%ADR(1)%P,2,MESH2D)
@@ -145,13 +162,23 @@
 !
         IF(NSCE.GT.0) THEN
 !         WITH SOURCES
-          DO IS=1,NSCE
-          DO I=1,NPOIN2
-            IAD2=(IETAGE-1)*NPOIN2+I
-            SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
-     &                            + SOURCES%ADR(IS)%P%R(IAD2)
-          ENDDO
-          ENDDO
+          IF(OPTSOU.EQ.1) THEN
+          ! SOURCE NOT CONSIDERED AS A DIRAC
+            DO IS=1,NSCE
+              DO I=1,NPOIN2
+                IAD2=(IETAGE-1)*NPOIN2+I
+                SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
+     &                              + SOURCES%ADR(IS)%P%R(IAD2)
+              ENDDO
+            ENDDO
+          ELSE IF(OPTSOU.EQ.2) THEN
+          ! SOURCE CONSIDERED AS A DIRAC
+            DO I=1,NPOIN2
+              IAD2=(IETAGE-1)*NPOIN2+I
+              SEM2D%ADR(1)%P%R(I) = SEM2D%ADR(1)%P%R(I)
+     &                            + SOURCES%ADR(1)%P%R(IAD2)
+            ENDDO
+          ENDIF
         ENDIF
 !
 !       SOLVES THE SYSTEM (JUST A DIVISION BY DIAGONAL)

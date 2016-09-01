@@ -41,6 +41,7 @@
 !| XM             |-->| PARAMETER M OF THE FUNCTION TO BE INTEGRATED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_TOMAWAC, EX_FONCRO => FONCRO
       IMPLICIT NONE
 !
 !     VARIABLES IN ARGUMENT
@@ -55,7 +56,7 @@
 !
 !
       AUX   = A*X**XM
-      FONCRO= XM*AUX*DEXP(-AUX)*(1.D0-DEXP(-(B*X)**N))
+      FONCRO= XM*AUX*EXP(-AUX)*(1.D0-EXP(-(B*X)**N))
 !
       RETURN
       END

@@ -39,6 +39,11 @@
 !+  Changing the calling to init_compo_coh: the number of layers is fixed
 !+  Testing SUM(layers) = ZF-ZR
 !+  Compute the initial mass balance
+!+
+!history  PABLO SANTORO (IMFIA) AND PABLO TASSI (EDF R&D - LHSV)
+!+        01/08/2015
+!+        V7P1
+!+  small correction for continuous computation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AVA0           |-->| VOLUME PERCENT
@@ -66,9 +71,8 @@
       USE DECLARATIONS_SISYPHE, ONLY :MASVT,MASV0,T1,BILMA,VOLU2D
       USE DECLARATIONS_SISYPHE, ONLY :MASST,MASS0,T2
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -175,6 +179,7 @@
 !
            DO J=1,NOMBLAY
               EST=EST+ES(I,J)
+              CONC(I,J) = CONC_VASE(J)
            ENDDO
 !          ELSE
 !            EST=ES(I,1)

@@ -26,9 +26,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -48,7 +47,7 @@
 !
 !                                4: TO BE PARAMETERISED ????
       CALL MPI_IRECV(BUFFER,NVAL*4,MPI_BYTE,SOURCE,ITAG,
-     &               MPI_COMM_WORLD,IREQ,IER)
+     &               COMM,IREQ,IER)
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IREADI: ERREUR IN MPI_IRECV'

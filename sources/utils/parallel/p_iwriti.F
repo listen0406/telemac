@@ -26,9 +26,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -44,7 +43,7 @@
 !
 !                                4: TO BE PARAMETERISED ????
       CALL MPI_ISEND(BUFFER,NVAL*4,MPI_BYTE,DEST,ITAG,
-     &               MPI_COMM_WORLD,IREQ,IER)
+     &               COMM,IREQ,IER)
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRITI: ERREUR IN MPI_ISEND'

@@ -23,8 +23,11 @@
         "sources|utils|partel",
         "sources|utils|gretel",
         "sources|utils|diffsel",
+        "sources|utils|splitsel",
 #dredgesim
         "sources|dredgesim",
+#waqtel
+        "sources|waqtel",
 #Sisyphe
 	"sources|sisyphe",
 #Tomawac

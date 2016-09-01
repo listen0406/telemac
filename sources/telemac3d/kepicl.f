@@ -3,10 +3,10 @@
 !                    *****************
 !
      & (LIKBOF,LIEBOF,LIUBOF,LIKBOL,LIEBOL,LIUBOL,LIKBOS,LIEBOS,LIUBOS,
-     &  NPTFR,NPLAN,NPOIN2,KENT,KSORT,KADH,KLOG)
+     &  NPTFR,NPLAN,NPOIN2,KENT,KSORT,KADH,KLOG,KENTU)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    INITIALISES THE BOUNDARY CONDITIONS FOR THE DIFFUSION
@@ -15,16 +15,6 @@
 !+            CASE.
 !
 !warning  LIKBOR AND LIEBOR ARE BUILT FROM LIUBOR
-!
-!history  L. VAN HAREN (LNH)
-!+        25/11/97
-!+        V6P0
-!+
-!
-!history  JACEK A. JANKOWSKI PINXIT
-!+        **/03/99
-!+
-!+   FORTRAN95 VERSION
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -40,7 +30,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
+!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED DISCHARGE
+!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !| KLOG           |-->| CONVENTION FOR LOGARITHMIC SOLID BOUNDARY
 !| KSORT          |-->| CONVENTION FOR FREE OUTPUT
 !| LIEBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
@@ -61,14 +52,13 @@
 !
       USE BIEF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    :: NPTFR, NPLAN, NPOIN2
-      INTEGER, INTENT(IN)    :: KENT, KSORT, KADH, KLOG
+      INTEGER, INTENT(IN)    :: KENT, KSORT, KADH, KLOG, KENTU
       INTEGER, INTENT(IN)    :: LIUBOF(NPOIN2), LIUBOS(NPOIN2)
       INTEGER, INTENT(IN)    :: LIUBOL(NPTFR*NPLAN*2)
       INTEGER, INTENT(INOUT) :: LIKBOF(NPOIN2), LIKBOS(NPOIN2)
@@ -89,7 +79,7 @@
       NPTFR3=NPLAN*NPTFR
 !
       DO IPTFR=1,NPTFR3
-        IF(LIUBOL(IPTFR).EQ.KENT) THEN
+        IF(LIUBOL(IPTFR).EQ.KENT.OR.LIUBOL(IPTFR).EQ.KENTU) THEN
           LIKBOL(IPTFR) = KENT
           LIEBOL(IPTFR) = KENT
         ELSE
@@ -141,7 +131,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LIMES.EQ.2) THEN
+      IF(LIMKS.EQ.2) THEN
         DO IPOIN2 = 1,NPOIN2
           LIKBOS(IPOIN2) = KENT
         ENDDO
@@ -151,7 +141,7 @@
         ENDDO
       ENDIF
 !
-      IF(LIMKS.EQ.2) THEN
+      IF(LIMES.EQ.2) THEN
         DO IPOIN2 = 1,NPOIN2
           LIEBOS(IPOIN2) = KENT
         ENDDO

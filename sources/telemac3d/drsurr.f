@@ -67,9 +67,8 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_DRSURR => DRSURR
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -186,7 +185,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!     EFFECT OF SEDIMENT IS ALWAYS ADDED
+!     EFFECT OF SEDIMENT IS ALWAYS ADDED HERE, BUT NOT ALWAYS TAKEN INTO
+!     ACCOUNT IN THE MOMENTUM EQUATIONS !!
+!
+!     IF DENLAW=0 (DEFAULT !!):
+!     IT WILL NOT BE TAKEN INTO ACCOUNT: SEE TESTS IN PROSOU.
 !
 !     SEDIMENT (SEDIMENT MUST BE THE LAST TRACER, HENCE NUMBER NTRAC)
 !     ADDS UP THE SEDIMENT EFFECT

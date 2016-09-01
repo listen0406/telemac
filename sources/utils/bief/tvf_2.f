@@ -45,7 +45,7 @@
 !| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
 !| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
 !| LIMTRA         |-->| TECHNICAL BOUNDARY CONDITIONS FOR TRACERS
-!| MASS_BAL       |-->| IF YES, ALL TERMS FOR MASS BALANCE 
+!| MASS_BAL       |-->| IF YES, ALL TERMS FOR MASS BALANCE
 !|                |   | WILL BE COMPUTED
 !| MASSOU         |<->| ADDED MASS BY SOURCE TERMS
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
@@ -69,9 +69,8 @@
 !
       USE BIEF, EX_TVF_2 => TVF_2
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -93,8 +92,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,N,I1,I2,I3
-      DOUBLE PRECISION C
+      INTEGER I,N
 !
 !-----------------------------------------------------------------------
 !

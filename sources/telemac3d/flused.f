@@ -96,9 +96,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,SIGMAG,OPTBAN
       USE INTERFACE_TELEMAC3D, EX_FLUSED => FLUSED
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -213,9 +212,9 @@
               FLUDPT(I)  = FLUDPTC(I)+FLUDPTNC(I)
             ELSE
 !             TIDAL FLAT
-              FLUDPT   = 0.D0
-              FLUDPTC  = 0.D0
-              FLUDPTNC = 0.D0
+              FLUDPT(I)   = 0.D0
+              FLUDPTC(I)  = 0.D0
+              FLUDPTNC(I) = 0.D0
             ENDIF
           ENDDO
         ELSE

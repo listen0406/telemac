@@ -90,12 +90,14 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,ST1,ST0,IELM2,SA,MESH,
-     &                                 SCCG,SDELTA,SXKONPT,SDDX,SDDY
+     &                                 SCCG,SDELTA,SXKONPT,SDDX,SDDY,
+     &                                 SQRDELTA,SQRCCG,FRDK,FRDA,SCDA,
+     &                                 L_DELTA,DEJA_DIFFRAC
 !
+      USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_DIFFRAC => DIFFRAC
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/ LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -115,7 +117,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CCG(NPOIN2), DIV(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: DELTA(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DDX(NPOIN2), DDY(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: DDX(NPOIN2), DDY(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: EPS
       DOUBLE PRECISION, INTENT(IN)    :: RK(MAXNSP,NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: RX(MAXNSP,NPOIN2)
@@ -129,30 +131,21 @@
 !
       INTEGER I, IP, IPOIN
       DOUBLE PRECISION CDELTA,DELTAN
-      DOUBLE PRECISION,ALLOCATABLE:: SQRDELTA(:)
-      DOUBLE PRECISION,ALLOCATABLE:: SQRCCG(:)
-      DOUBLE PRECISION,ALLOCATABLE:: FRDK(:,:),FRDA(:,:),SCDA(:,:)
-      LOGICAL,ALLOCATABLE:: L_DELTA(:)
-!
-      LOGICAL DEJA
-      DATA DEJA/.FALSE./
-!
+!      
       INTRINSIC ABS,SQRT
-!
-      SAVE
 !
 !***********************************************************************
 !
 !     NOTE JMH: THERE ARE ENOUGH ARRAYS ELSEWHERE, THIS IS USELESS...
 !
-      IF(.NOT.DEJA)THEN
+      IF(.NOT.DEJA_DIFFRAC)THEN
         ALLOCATE(SQRDELTA(NPOIN2))
         ALLOCATE(SQRCCG(NPOIN2))
         ALLOCATE(FRDK(NPOIN2,2))
         ALLOCATE(FRDA(NPOIN2,2))
         ALLOCATE(SCDA(NPOIN2,3))
         ALLOCATE(L_DELTA(NPOIN2))
-        DEJA=.TRUE.
+        DEJA_DIFFRAC=.TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------

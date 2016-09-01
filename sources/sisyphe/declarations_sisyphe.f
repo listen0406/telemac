@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   12/02/2013
+! SISYPHE   V7P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL SISYPHE VARIABLES
@@ -53,7 +53,7 @@
 !history  CV (EDF)
 !+        30/07/2012
 !+        V6P2
-!+ added new variable ZFCL_MS 
+!+ added new variable ZFCL_MS
 !
 !history  Pablo Tassi PAT (EDF-LNHE)
 !+        12/02/2013
@@ -67,6 +67,21 @@
 !+ Settling lag: determines choice between Rouse and Miles concentration profile
 !+ (by Michiel Knaapen HRW)
 !
+!history  J-M HERVOUET (EDF-LAB, LNHE)
+!+        11/09/2015
+!+        V7P1
+!+ Arrays of size MAXFRO now allocatable.
+!
+!history  R KOPMANN (BAW)
+!+        10/05/2016
+!+        V7P2
+!+ CALFA,SALFA dependent of grain classes
+!
+!history  R. KOPMANN (BAW)
+!+        13/07/2016
+!+        V7P2
+!+        Integrating liquid boundary file for QS
+! 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -240,11 +255,15 @@
 !
 !     ANGLE BETWEEN QS AND Q
 !
-      TYPE(BIEF_OBJ), TARGET :: CALFA
+      TYPE(BIEF_OBJ), TARGET :: CALFA_CL
 !
 !     ANGLE BETWEEN QS AND Q
 !
-      TYPE(BIEF_OBJ), TARGET :: SALFA
+      TYPE(BIEF_OBJ), TARGET :: SALFA_CL
+!
+!     CURVE RADIUS FOR SECONDARY CURRENTS
+!
+      TYPE(BIEF_OBJ), TARGET :: RADSEC
 !
 !     VOID STRUCTURE
 !
@@ -373,7 +392,7 @@
 !
       TYPE(BIEF_OBJ), TARGET :: HIDING
 !
-! 
+!
 !
       TYPE(BIEF_OBJ), TARGET :: ELAY
 !
@@ -421,7 +440,7 @@
 !
       TYPE(BIEF_OBJ), TARGET :: HPROP
 !
-! 
+!
 !
       TYPE(BIEF_OBJ), TARGET :: DISP,DISP_C
 !
@@ -595,7 +614,7 @@
       TYPE(BIEF_OBJ), TARGET :: ZFCL_MS
 
 !> @brief MEYER PETER MUELLER factor
-!  
+!
       TYPE(BIEF_OBJ), TARGET :: MPM_ARAY
 !
 !     FLUX LIMITATION PER SEGMENT
@@ -605,9 +624,9 @@
 !     FLUXES AT BOUNDARY FOR EVERY CLASS
 !
       TYPE(BIEF_OBJ), TARGET :: FLBCLA
-! 
+!
 !     CV modifs V6P2 new variables for consolidation model
-! 
+!
 !     VOID INDEX OF BED LAYERS
 !
       DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE::IVIDE
@@ -623,7 +642,7 @@
 !-----------------------------------------------------------------------
 !
 !      KEYWORDS AND PARAMETERS
-
+!
 !     Maximum Layer Number in a VERTICAL SORTING PROFILE FOR EACH POINT (UHM)
       INTEGER, ALLOCATABLE :: PRO_MAX(:)
 !
@@ -633,26 +652,22 @@
 !
 !     MAXIMUM NUMBER OF (LIQUID BOUNDARIES, SOLID BOUNDARIES)
 !
-      INTEGER, PARAMETER :: MAXFRO = 3000
+      INTEGER MAXFRO
 !
 !     NUMBER OF LIQUID, SOLID BOUNDARIES
 !
       INTEGER NFRLIQ,NFRSOL
 !
-!     BEGINNING AND END OF LIQUID BOUNDARIES
+!     BEGINNING AND END OF LIQUID BOUNDARIES, OF SOLID BOUNDARIES
 !
-      INTEGER DEBLIQ(MAXFRO),FINLIQ(MAXFRO)
-!
-!     BEGINNING AND END OF SOLID BOUNDARIES
-!
-      INTEGER DEBSOL(MAXFRO),FINSOL(MAXFRO)
+      INTEGER, ALLOCATABLE :: DEBLIQ(:),FINLIQ(:),DEBSOL(:),FINSOL(:)
 !
 !     OPTION FOR THE DIFFUSION OF TRACER
 !
       INTEGER OPDTRA
 !
 !     OPTION FOR THE DISPERSION
-! 
+!
       INTEGER OPTDIF
 !
 !     SUPG OPTION
@@ -664,19 +679,19 @@
       INTEGER :: NCONDIS
 !
 !     LAW OF BOTTOM FRICTION
-! 
+!
       INTEGER KFROT
 !
 !     BED-LOAD TRANSPORT FORMULA
-! 
+!
       INTEGER ICF
 !
-!> @brief
+!
 !
       INTEGER NPAS
 !
 !     NUMBER OF TIDES OR FLOODS
-! 
+!
       INTEGER NMAREE
 !
       INTEGER LEOPR
@@ -687,21 +702,22 @@
 !
       INTEGER IELMT,IELMH_SIS,IELMU_SIS,IELMX
 !
-! standard du fichier de geometrie
+!     standard du fichier de geometrie
+!
       INTEGER STDGEO
 !
       INTEGER LOGDES ,LOGPRE ,OPTBAN ,LVMAC
 !
 !     HYDRODYNAMIC CODE
-! 
+!
       INTEGER HYDRO
 !
 !     MATRIX STORAGE
-! 
+!
       INTEGER OPTASS
 !
 !     NUMBER OF SUB-ITERATIONS
-! 
+!
       INTEGER NSOUS
 !
 !
@@ -709,7 +725,7 @@
       INTEGER MARDAT(3),MARTIM(3),PRODUC
 !
 !     OPTION FOR THE TREATMENT OF NON ERODABLE BEDS
-! 
+!
       INTEGER CHOIX
 !
       INTEGER PTINIL,PTINIG
@@ -719,7 +735,7 @@
       INTEGER NPRIV,N_NAMES_PRIV
 !
 !     COUPLING PERIOD
-! 
+!
       INTEGER PERCOU
 !
 !     NUMERO DU PAS DE TEMPS
@@ -756,7 +772,7 @@
 !     NUMBER OF BED LOAD MODEL LAYERS
 !
       INTEGER NOMBLAY
-!     
+!
 !     FORMULATION FOR THE HIDING FACTOR
 !
       INTEGER HIDFAC
@@ -837,8 +853,8 @@
 !
       INTEGER OPTADV
 !
-!     NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES 
-!     NUMBER OF SUB-STEPS FOR DISTRIBUTIVE SCHEMES 
+!     NUMBER OF CORRECTIONS FOR DISTRIBUTIVE SCHEMES
+!     NUMBER OF SUB-STEPS FOR DISTRIBUTIVE SCHEMES
 !
       INTEGER NCO_DIST,NSP_DIST
 !
@@ -848,12 +864,19 @@
 !
 !-----------------------------------------------------------------------
 !
+!     USED IN FUNCTION CGL
 !
-!  C-VSM WRITES OUT (OR NOT) IN THIS TIMESTEP
+      LOGICAL, ALLOCATABLE :: OKCGL(:)
+!
+!     USED IN FUNCTION QGL!                                                                                                    
+!
+      LOGICAL, ALLOCATABLE :: OKQGL(:)
+!
+!     C-VSM WRITES OUT (OR NOT) IN THIS TIMESTEP
 !
       LOGICAL :: CVSM_OUT !UHM
 
-!  C-VSM_FULL WRITES OUT (OR NOT) EVER
+!     C-VSM_FULL WRITES OUT (OR NOT) EVER
 !
       LOGICAL :: CVSM_OUT_FULL !UHM
 !
@@ -890,7 +913,7 @@
       LOGICAL :: BANDEC
 !
 !     WAVE EFFECT
-! 
+!
       LOGICAL :: HOULE
 !
 !     FALL VELOCITY (PARTIALLY HARD-CODED)
@@ -910,7 +933,7 @@
       LOGICAL :: NOEQUBED
 !
 !     FINITE VOLUMES
-! 
+!
       LOGICAL :: VF
 !
 !     MASS-LUMPING
@@ -922,15 +945,15 @@
       LOGICAL :: LCONDIS
 !
 !     GRAIN-FEEDING
-! 
+!
       LOGICAL :: LGRAFED
 !
 !     CONSTANT ACTIVE LAYER THICKNESS
-! 
+!
       LOGICAL :: CONST_ALAYER
 !
 !     SUSPENSION
-! 
+!
       LOGICAL :: SUSP
 !
 !     MASS BALANCE
@@ -938,65 +961,70 @@
       LOGICAL :: BILMA
 !
 !     VALIDATION
-! 
+!
       LOGICAL :: VALID
 !
 !     IMPOSED CONCENTRATION IN INFLOW
-! 
+!
       LOGICAL :: IMP_INFLOW_C
 !
 !     SECONDARY CURRENTS
-! 
+!
       LOGICAL :: SECCURRENT
 !
 !     MASS CONCENTRATIONS IN G/L
-! 
+!
       LOGICAL :: UNIT
 !
 !     CORRECTION ON CONVECTION VELOCITY
-! 
+!
       LOGICAL :: CORR_CONV
 !
 !     COMPUTATION CONTINUED
-! 
+!
       LOGICAL :: DEBU
 !
 !     DIFFUSION OF SUSPENDED SEDIMENT CONCENTRATION
-! 
+!
       LOGICAL :: DIFT
 !
 !     SEDIMENT SLIDE
-! 
+!
       LOGICAL :: SLIDE
 !
 !     COHESIVE SEDIMENTS (FOR EACH CLASS)
-! 
+!
       LOGICAL :: SEDCO(NSICLM)
 !
 !     CONSOLIDATION TAKEN INTO ACCOUNT
-! 
+!
       LOGICAL :: TASS
 !
 !     MIXED SEDIMENTS
-! 
+!
       LOGICAL :: MIXTE
 !
-!     COUPLING WITH DREDGESIM
-! 
-      LOGICAL :: DREDGESIM
+!     COUPLING WITH NESTOR
+!
+      LOGICAL :: NESTOR
 !
 !     BED FRICTION PREDICTION
-! 
+!
       LOGICAL :: KSPRED
 !
-! MAK
 !     Settling lag: determines choice between Rouse and Miles concentration profile
 !     SET_LAG = TRUE : Miles
 !             = FALSE: Rouse
 !
       LOGICAL :: SET_LAG
+!
 !     STATIONARY MODE: calculate sediment transport without updating the bed.
+!
       LOGICAL :: STAT_MODE
+!
+!     FLUXLINE
+!
+      LOGICAL :: DOFLUX
 !
 !-----------------------------------------------------------------------
 !
@@ -1004,153 +1032,167 @@
 !
 !-----------------------------------------------------------------------
 !
-!
-!
       DOUBLE PRECISION RC
 !
 !     WATER DENSITY
-! 
+!
       DOUBLE PRECISION XMVE
 !
 !     SAND DENSITY
-! 
+!
       DOUBLE PRECISION XMVS
-!> @brief COEFFICIENT FUNCTION OF THE POROSITY
-! coefficient fonction de la porosite
+!
+!     COEFFICIENT FUNCTION OF THE POROSITY
+!
       DOUBLE PRECISION XKV
-!> @brief GRAVITY ACCELERATION
-! acceleration de la pesanteur
+!
+!     GRAVITY ACCELERATION
+!
       DOUBLE PRECISION GRAV
-!> @brief
 !
       DOUBLE PRECISION SFON
-!> @brief FLOW VISCOSITY
-! viscosite de l'eau
+!
+!     FLOW VISCOSITY
+!
       DOUBLE PRECISION VCE
-!> @brief
 !
       DOUBLE PRECISION TETA
-!> @brief MINIMAL VALUE OF THE WATER HEIGHT
-! hauteur d'eau minimale
+!
+!     MINIMAL VALUE OF THE WATER HEIGHT
+!
       DOUBLE PRECISION HMIN
-!> @brief
 !
       DOUBLE PRECISION BETA ,DELT
-!> @brief TIDAL PERIOD
+!
+!     TIDAL PERIOD
 !
       DOUBLE PRECISION PMAREE
-!> @brief STARTING TIME OF THE HYDROGRAM
-! temps d'origine de l'hydrogramme
+!
+!     STARTING TIME OF THE HYDROGRAM
+!
       DOUBLE PRECISION TPREC
-!> @brief
 !
       DOUBLE PRECISION PHI0
-!> @brief
-! pas de temps
+!
+!     TIME STEP
+!
       DOUBLE PRECISION DT
-!> @brief CRITERION TO UPDATE THE FLOW (WITH CONSTANT FLOW DISCHARGE)
-! critere pour mettre a jour l'hydrodynamique
+!
+!     CRITERION TO UPDATE THE FLOW (WITH CONSTANT FLOW DISCHARGE)
+!
       DOUBLE PRECISION :: CRIT_CFD
-!> @brief
 !
       DOUBLE PRECISION :: FRACSED_GF(NSICLM)
-!> @brief INITIAL SUSPENSION CONCENTRATIONS
-! concentrations initiales en suspension
+!
+!     INITIAL SUSPENSION CONCENTRATIONS
+!
       DOUBLE PRECISION :: CS0(NSICLM)
-!> @brief MASS EXCHANGED BY SOURCE TERM
+!
+!     MASS EXCHANGED BY SOURCE TERM
 !
       DOUBLE PRECISION MASSOU
-!> @brief
 !
       DOUBLE PRECISION CSF_SABLE
-!> @brief SETTLING VELOCITIES
-! vitesses de chute
+!
+!     SETTLING VELOCITIES
+!
       DOUBLE PRECISION XWC(NSICLM)
-!> @brief CRITICAL SHIELDS PARAMETER
+!
+!     CRITICAL SHIELDS PARAMETER
 !
       DOUBLE PRECISION AC(NSICLM)
-!> @brief TETA SUSPENSION
+!
+!     TETA SUSPENSION
 !
       DOUBLE PRECISION TETA_SUSP
-!> @brief
 !
       DOUBLE PRECISION  XKX, XKY
-!> @brief FRICTION ANGLE OF THE SEDIMENT
-! angle de frottement du sediment
+!
+!     FRICTION ANGLE OF THE SEDIMENT
+!
       DOUBLE PRECISION PHISED
-!> @brief PARAMETER FOR DEVIATION
-! parametre pour la deviation
+!
+!     PARAMETER FOR DEVIATION
+!
       DOUBLE PRECISION BETA2
 !
-! NON-EQUILIBRIUM BEDLOAD AND NON-UNIFORM BED MATERIA (BMD AND MGDL)
-! --------
+!     HIDING FACTOR FOR PARTICULAR SIZE CLASS WHEN THE USER SUBROUTINE INIT_HIDING IS NOT USED
 !
-!> @brief HIDING FACTOR FOR PARTICULAR SIZE CLASS WHEN THE USER SUBROUTINE INIT_HIDING IS NOT USED
-! hiding factor par classe granulo
       DOUBLE PRECISION HIDI(NSICLM)
-!> @brief D90
-! d90
+!
+!     D90
+!
       DOUBLE PRECISION FD90(NSICLM)
-!> @brief SEDIMENT DIAMETERS
-! diametres des grains
+!
+!     SEDIMENT DIAMETERS
+!
       DOUBLE PRECISION FDM(NSICLM)
-!> @brief INITIAL SEDIMENT COMPOSITION FOR PARTICULAR SIZE CLASS WHEN INIT_COMPO IS NOT USED
-! fraction initiale par classe sedimentologique
+!
+!     INITIAL SEDIMENT COMPOSITION FOR PARTICULAR SIZE CLASS WHEN INIT_COMPO IS NOT USED
+!
       DOUBLE PRECISION AVA0(NSICLM)
-!> @brief WANTED ACTIVE LAYER THICKNESS; ELAYO=FIXED VALUE, ELAY=REAL VALUE FOR EACH POINT; WHEN ENOUGH SEDIMENT ELAY = ELAY0
-! epaisseur de couche active
+!
+!     WANTED ACTIVE LAYER THICKNESS; ELAYO=FIXED VALUE, ELAY=REAL VALUE FOR EACH POINT; WHEN ENOUGH SEDIMENT ELAY = ELAY0
+!
       DOUBLE PRECISION ELAY0
-!> @brief TOTAL VOLUME OF SEDIMENT IN EACH CLASS
+!
+!     TOTAL VOLUME OF SEDIMENT IN EACH CLASS
 !
       DOUBLE PRECISION VOLTOT(NSICLM)
-!> @brief CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION
-! vitesse critique de depot de la vase
+!
+!     CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION
+!
       DOUBLE PRECISION :: VITCD
-!> @brief CRITICAL EROSION SHEAR VELOCITY OF THE MUD
-! vitesse critique d'erosion de la vase
+!
+!     CRITICAL EROSION SHEAR VELOCITY OF THE MUD
+!
       DOUBLE PRECISION :: VITCE
-!> @brief SUSPENDED MASS BALANCE
+!
+!     SUSPENDED MASS BALANCE
 !
       DOUBLE PRECISION :: MASED0(NSICLM)
-!> @brief SUSPENDED MASS BALANCE
+!
+!     SUSPENDED MASS BALANCE
 !
       DOUBLE PRECISION :: MASINI(NSICLM)
-!> @brief
+      DOUBLE PRECISION :: MASTEN(NSICLM),MASTOU(NSICLM)
+      DOUBLE PRECISION :: MASTCP(NSICLM),MASFIN(NSICLM)
+      DOUBLE PRECISION :: MASDEP(NSICLM),MASDEPT(NSICLM)
 !
-      DOUBLE PRECISION :: MASTEN(NSICLM), MASTOU(NSICLM)
-!> @brief
-!
-      DOUBLE PRECISION :: MASTCP(NSICLM), MASFIN(NSICLM)
-!> @brief
-!
-      DOUBLE PRECISION :: MASDEP(NSICLM), MASDEPT(NSICLM)
-!> @brief
-! CV: masse du lit sedimentaire pour bilan mixte et cohesif
 !     FOR MASS BALANCE OF COHESIVE SEDIMENT AND MIXTE
+!
       DOUBLE PRECISION :: MASVT,MASV0,MASST,MASS0
-!..
-!!> @brief FOR NON-EQUILIBIRUM BEDLOAD
+!
+!     FOR NON-EQUILIBIRUM BEDLOAD
 !
       DOUBLE PRECISION :: LS0
-!> @brief RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER
-! ratio entre la rugosite de peau et le diametre moyen
+!
+!     RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER
+!
       DOUBLE PRECISION :: KSPRATIO
-!> @brief KARIM, HOLLY & YANG CONSTANT
+!
+!     KARIM, HOLLY & YANG CONSTANT
 !
       DOUBLE PRECISION :: KARIM_HOLLY_YANG
-!> @brief KARMAN CONSTANT
-! constante de karman
+!
+!     KARMAN CONSTANT
+!
       DOUBLE PRECISION :: KARMAN
-!> @brief PARTHENIADES CONSTANT
-! constante de partheniades
+!
+!     PARTHENIADES CONSTANT
+!
       DOUBLE PRECISION :: PARTHENIADES
-!> @brief MAXIMUM CONCENTRATION
+!
+!     MAXIMUM CONCENTRATION
 !
       DOUBLE PRECISION :: CMAX
-!> @brief PI
+!
+!     PI
 !
       DOUBLE PRECISION :: PI
-!> @brief Meyer Peter Mueller-Coefficient 
+!
+!     Meyer Peter Mueller-Coefficient
+!
       DOUBLE PRECISION :: MPM
 !
 !     Secondary Current Alpha Coefficient
@@ -1160,7 +1202,8 @@
 !     Morphological Factor
 !
       DOUBLE PRECISION :: MOFAC
-!> @brief ZERO OF THE CODE
+!
+!     ZERO OF THE CODE
 !
       DOUBLE PRECISION :: ZERO
 !
@@ -1170,9 +1213,9 @@
 !
 !     MUD CONCENTRATION AT BOUNDARIES FOR EACH CLASS
 !
-      DOUBLE PRECISION :: CBOR_CLASSE(NSICLM*MAXFRO)
+      DOUBLE PRECISION, ALLOCATABLE :: CBOR_CLASSE(:)
 !
-!     MUD CONCENTRATION FOR EACH LAYER (Constante
+!     MUD CONCENTRATION FOR EACH LAYER (Constant)
 !
       DOUBLE PRECISION :: CONC_VASE(NLAYMAX)
 !
@@ -1189,17 +1232,20 @@
       DOUBLE PRECISION :: TOCE_SABLE
 !
 !     THIEBOT MODEL
-! 
+!
       DOUBLE PRECISION :: CONC_GEL, COEF_N,CONC_MAX
 !
 !     PRESCRIBED SOLID DISCHARGES
-! 
-      DOUBLE PRECISION :: SOLDIS(MAXFRO)
+!
+      DOUBLE PRECISION, ALLOCATABLE :: SOLDIS(:)
 !
 !     FOR MASS BALANCE OF COHESIVE SEDIMENT
 !
       DOUBLE PRECISION :: MASBED0,MASBED
 !
+!     MINIMUM DEPTH FOR BEDLOAD
+!
+      DOUBLE PRECISION :: HMIN_BEDLOAD
 !
 !-----------------------------------------------------------------------
 !
@@ -1209,10 +1255,8 @@
 !
 !
       CHARACTER(LEN=72) TITCA,SORTIS,VARIM
-!> @brief
 !
       CHARACTER(LEN=3) BINGEOSIS,BINPRESIS,BINHYDSIS
-!> @brief
 !
       CHARACTER(LEN=3) BINRESSIS,BINREFSIS
 !
@@ -1222,7 +1266,7 @@
 !
 !     NAMES OF PRIVATE ARRAYS (GIVEN BY USER)
 !
-      CHARACTER(LEN=32) NAMES_PRIVE(4)    
+      CHARACTER(LEN=32) NAMES_PRIVE(4)
 !
 !     EQUATION SOLVED
 !
@@ -1232,8 +1276,6 @@
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
 !
-!
-!
       CHARACTER(LEN=144) COUPLINGSIS
 !
 !-----------------------------------------------------------------------
@@ -1242,10 +1284,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!> @brief
-!
       TYPE(SLVCFG) :: SLVSED
-!> @brief
 !
       TYPE(SLVCFG) :: SLVTRA
 !
@@ -1274,45 +1313,39 @@
       TYPE(BIEF_OBJ),POINTER :: T13,T14
 !
 !     USEFUL COMPONENTS IN STRUCTURE MESH
-! 
+!
 !
 !     CONNECTIVITY TABLE
 !
       TYPE(BIEF_OBJ),   POINTER :: IKLE
-!> @brief 2D COORDINATES OF THE MESH
-! coordonnees des points du maillage
-      DOUBLE PRECISION, DIMENSION(:), POINTER :: X
-!> @brief 2D COORDINATES OF THE MESH
-! coordonnees des points du maillage
-      DOUBLE PRECISION, DIMENSION(:), POINTER :: Y
-!> @brief NUMBER OF ELEMENTS IN THE MESH
-! nombre d'elements du maillage
-      INTEGER, POINTER:: NELEM
-!> @brief MAXIMUM NUMBER OF ELEMENTS IN THE MESH
-! nombre maximum d'elements du maillage
-      INTEGER, POINTER:: NELMAX
-!> @brief NUMBER OF BOUNDARY POINTS
-! nombre de points frontieres
-      INTEGER, POINTER:: NPTFR
-!> @brief
 !
-      INTEGER, POINTER:: NPTFRX
-!> @brief
+!     2D COORDINATES OF THE MESH
+!
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: X,Y
+!
+!     NUMBER OF ELEMENTS IN THE MESH
+!
+      INTEGER, POINTER:: NELEM
+!
+!     MAXIMUM NUMBER OF ELEMENTS IN THE MESH
+!
+      INTEGER, POINTER:: NELMAX
+!
+!     NUMBER OF BOUNDARY POINTS, MAXIMUM NUMBER
+!
+      INTEGER, POINTER:: NPTFR,NPTFRX
 !
       INTEGER, POINTER:: TYPELM
-!> @brief NUMBER OF 2D POINTS IN THE MESH
-! nombre de points 2d du maillage
+!
+!     NUMBER OF 2D POINTS IN THE MESH
+!
       INTEGER, POINTER:: NPOIN
-!> @brief
 !
       INTEGER, POINTER:: NPMAX
-!> @brief
 !
       INTEGER, POINTER:: MXPTVS
-!> @brief
 !
       INTEGER, POINTER:: MXELVS
-!> @brief
 !
       INTEGER, POINTER:: LV
 !
@@ -1325,49 +1358,15 @@
 !     MAXIMUM RANK OF LOGICAL UNITS AS DECLARED IN SUBMIT STRINGS IN THE DICTIONARY
 !
       INTEGER, PARAMETER :: MAXLU_SIS = 46
-!> @brief
+!
+!     FOR STORING INFORMATION ON FILES
 !
       TYPE(BIEF_FILE) :: SIS_FILES(MAXLU_SIS)
-!> @brief
 !
-      INTEGER SISRES
-!> @brief
+!     VARIOUS FILES RANKS, WHICH ARE ALSO LOGICAL UNITS IF NO COUPLING
 !
-      INTEGER SISREF
-!> @brief
-!
-      INTEGER SISPRE
-!> @brief
-!
-      INTEGER SISHYD
-!> @brief
-!
-      INTEGER SISCOU
-!> @brief
-!
-      INTEGER SISGEO
-!> @brief
-!
-      INTEGER SISCLI
-!> @brief
-!
-      INTEGER SISCAS
-!> @brief
-!
-      INTEGER SISFON
-!> @brief
-!
-      INTEGER SISMAF
-!> @brief
-!
-      INTEGER SISSEC
-!> @brief
-!
-      INTEGER SISSEO
-!
-!     RANK OF 'FILE FOR LIQUID BOUNDARIES' IN SIS_FILES
-!
-      INTEGER SISLIQ
+      INTEGER SISRES,SISREF,SISPRE,SISHYD,SISCOU,SISGEO,SISCLI,SISCAS
+      INTEGER SISFON,SISMAF,SISSEC,SISSEO,SISLIQ,SISFLX
 !
 !-----------------------------------------------------------------------
 !
@@ -1377,7 +1376,56 @@
 !
       TYPE (CHAIN_TYPE), ALLOCATABLE :: CHAIN(:)
 !
-      SAVE   ! VERY IMPORTANT
+!     SAVED VARIABLE
 !
+      ! fluxpr_sisyphe
+      DOUBLE PRECISION, ALLOCATABLE :: WORK(:),WORKB(:)
+      LOGICAL :: INIT_FLUXPR=.TRUE.
+      ! read_fic_conc
+      INTEGER, PARAMETER :: MAXVAL_RFC=50
+      INTEGER NVALUE_RFC,NLIG_RFC,IL1_RFC,IL2_RFC
+      DOUBLE PRECISION TL1_RFC,TL2_RFC,LASTAT_RFC
+      DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: INFIC_RFC
+      DOUBLE PRECISION, DIMENSION(:)  , ALLOCATABLE :: TIME_RFC
+      CHARACTER*8 CHOIX_RFC(MAXVAL_RFC),LASTWHAT_RFC
+      LOGICAL :: DEJA_RFC = .FALSE.
+      ! dredgesim_interface
+      !LEO new variable for node_Depth of sisyphe
+      DOUBLE PRECISION, ALLOCATABLE, TARGET :: TDS_SIS_NODE_DEPTH(:)
+      DOUBLE PRECISION, ALLOCATABLE,
+     &         TARGET :: TDS_NODE_SEDIMENT_FRACTION(:,:)
+      DOUBLE PRECISION, ALLOCATABLE, TARGET :: TDS_HN(:)
+      ! sisyphe
+      DOUBLE PRECISION :: VCUMU! FOR THE BALANCE
+      DOUBLE PRECISION :: MASS_GF! FOR GRAIN-FEEDING
+      LOGICAL :: PASS,PASS_SUSP ! IDENTIFIES 1ST TIMESTEP
+      INTEGER :: NIDT, NCALCU, NUMEN, NIT, VALNIT !
+      DOUBLE PRECISION :: AT0 ! TIME
+      ! flusec_sisyphe
+      LOGICAL :: DEJA_FLUSEC = .FALSE.
+      INTEGER, ALLOCATABLE :: NSEG(:),LISTE(:,:,:)
+      DOUBLE PRECISION, ALLOCATABLE :: VOLNEGS(:),VOLPOSS(:)
+      DOUBLE PRECISION, ALLOCATABLE :: VOLNEGC(:),VOLPOSC(:)
+      DOUBLE PRECISION, ALLOCATABLE :: FLX(:),VOLNEG(:),VOLPOS(:)
+      DOUBLE PRECISION, ALLOCATABLE :: FLXS(:),FLXC(:)
+      LOGICAL :: OLD_METHOD_FLUSEC=.FALSE.
+      ! flusec_sis
+      TYPE :: FLUXLINE
+        INTEGER, ALLOCATABLE :: SECTIONIDS(:)
+        INTEGER, ALLOCATABLE :: DIRECTION(:)
+        INTEGER              :: NOFSECTIONS
+      END TYPE FLUXLINE
+!
+      LOGICAL :: DEJA_FLUSEC2 = .FALSE.
+      TYPE(FLUXLINE), ALLOCATABLE :: FLUXLINEDATA_FLUSEC2(:)
+      DOUBLE PRECISION, ALLOCATABLE :: FLUX_FLUSEC2(:,:)
+      DOUBLE PRECISION, ALLOCATABLE :: VOLFLUX_FLUSEC2(:,:)
+      INTEGER :: NUMBEROFLINES_FLUSEC2
+      DOUBLE PRECISION TIME_FLUSEC2
+      DOUBLE PRECISION, ALLOCATABLE :: POTFLUX_FLUSEC2(:,:)
+      DOUBLE PRECISION, ALLOCATABLE :: POTVOLFLUX_FLUSEC2(:,:)
+
+
+
       END MODULE DECLARATIONS_SISYPHE
 
