@@ -5,7 +5,7 @@
      &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJTR,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NSIPH,ENTSIP,SORSIP,
      & DSIP,TSIP,NBUSE,ENTBUS,SORBUS,DBUS,TBUS,NWEIRS,TYPSEUIL,
-     & NPSING,NDGA1,NDGB1,TWEIRA,TWEIRB)
+     & N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,TWEIRB)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1      
@@ -127,7 +127,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : LOITRAC, COEF1TRAC, QWA, QWB,
      &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,MESH,MSK,MASKEL,
      &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,WATQUA,IND_T,
-     &  ICONVFT,OPTADV_TR
+     &  ICONVFT,OPTADV_TR,WNODES_PROC,WNODES
       USE DECLARATIONS_WAQTEL,ONLY: WAQPROCESS,FORMRS,O2SATU,ADDTR,
      &                              WATTEMP,RSW,ABRS
 !
@@ -139,6 +139,7 @@
 !
       INTEGER          , INTENT(IN)    :: ISCE(*),NREJTR,NTRAC
       INTEGER          , INTENT(IN)    :: NSIPH,NBUSE,NWEIRS
+      INTEGER          , INTENT(IN)    :: N_NGHB_W_NODES
       INTEGER          , INTENT(IN)    :: ENTSIP(NSIPH),SORSIP(NSIPH)
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
@@ -150,7 +151,7 @@
       DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,TSIP,TBUS
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TWEIRA,TWEIRB
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: NPSING,NDGA1,NDGB1
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: NDGA1,NDGB1
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TSCEXP,TEXP,TIMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -343,108 +344,106 @@
         ENDIF
 !
         IF(NWEIRS.GT.0.AND.TYPSEUIL.EQ.2) THEN
-          DO N = 1 , NWEIRS
-            DO I = 1 , NPSING%I(N)
-              INDIC = (N-1)*MAXNPS + I
-              IR = NDGA1%ADR(N)%P%I(I)
-              H1 = 0.D0
-              TRUP = 0.D0
-              IF(IR.GT.0) THEN
-                IF(NCSIZE.GT.1) THEN
-!                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!                 (SEE CALL TO P_DSUM BELOW)
-                  MASSOU(ITRAC)=MASSOU(ITRAC)-DT*QWA%ADR(N)%P%R(I)*
-     &                          TWEIRA%ADR(ITRAC)%P%R(INDIC)*FAC(IR)
-                ELSE
-                  MASSOU(ITRAC)=MASSOU(ITRAC)-DT*QWA%ADR(N)%P%R(I)*
-     &                          TWEIRA%ADR(ITRAC)%P%R(INDIC)
-                ENDIF
-                TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &             TWEIRA%ADR(ITRAC)%P%R(INDIC) -
-     &             (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-!               RECUPERATE H FOR WAQ
-                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
-                  H1   = HPROP%R(IR)
-                  TRUP = TN%ADR(NTRAC-ADDTR+1)%P%R(IR)
-                  IF(NCSIZE.GT.1)THEN 
-                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
-                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
-                  ENDIF
-                ENDIF
-              ENDIF
-              IR = NDGB1%ADR(N)%P%I(I)
-              H2   = 0.D0
-              TRDO = 0.D0
-              IF(IR.GT.0) THEN
-                IF(NCSIZE.GT.1) THEN
-!                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!                 (SEE CALL TO P_DSUM BELOW)
-                  MASSOU(ITRAC)=MASSOU(ITRAC)+DT*QWB%ADR(N)%P%R(I)*
-     &                          TWEIRB%ADR(ITRAC)%P%R(INDIC)*FAC(IR)
-                ELSE
-                  MASSOU(ITRAC)=MASSOU(ITRAC)+DT*QWB%ADR(N)%P%R(I)*
-     &                          TWEIRB%ADR(ITRAC)%P%R(INDIC)
-                ENDIF
-                TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &             TWEIRB%ADR(ITRAC)%P%R(INDIC) -
-     &             (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-!               RECUPERATE H FOR WAQ
-                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN 
-                  H2  = HPROP%R(IR)
-                  IF(NCSIZE.GT.1)THEN 
-                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
-                  ENDIF
-                ENDIF
-!               CONTRIBUTION TO WAQ
-                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
-                  DZ= ABS(H2-H1)
-                  RSW = 0.D0
-!                 LETS'S COMPUTE RS IF IT IS NOT TAKEN CONSTANT
-                  IF(FORMRS.NE.0) THEN
-                    AB=ABRS(1)*ABRS(2)
-!                   GAMESON FORMULA 1
-                    IF(FORMRS.EQ.1)     THEN
-                      RSW=1.D0+0.5D0*AB*DZ
-!                   GAMESON FORMULA2
-                    ELSEIF(FORMRS.EQ.2) THEN
-                      RSW = 0.11D0*AB*(1.D0+0.046D0*WATTEMP)*DZ
-!                   WRL FORMULA 1 (NO NEED TO AB ? )
-                    ELSEIF(FORMRS.EQ.3 )THEN
-                      RSW = 1.D0+0.69D0*DZ*(1.D0-0.11D0*DZ ) 
-     &                      *( 1.D0+0.046D0*WATTEMP)
-!                   WRL FORMULA 2
-                    ELSEIF (FORMRS.EQ.4)THEN
-                      RSW = 1.D0+0.38D0*AB*DZ*(1.D0-0.11D0*DZ)
-     &                      * (1.D0+0.046D0*WATTEMP )
-                    ELSE
-                      IF(LNG.EQ.1)THEN
-                        WRITE(LU,*)'FORMULE DE RS (REAERATION AU SEUIL)'
-                        WRITE(LU,*)'INCONNUE  :',FORMRS
-                        WRITE(LU,*)'LES CHOIX POSSIBLES SONT DE 1 A 4'
-                      ELSE
-                        WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
-                        WRITE(LU,*)' NOT VALID  :',FORMRS
-                        WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
-                      ENDIF
-                      CALL PLANTE(1)
-                      STOP                             
-                    ENDIF
+          DO N=1,N_NGHB_W_NODES
+            IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
+          ENDDO
+50        CONTINUE
+          DO I=1, WNODES_PROC(N)%NB_NODES
+            IR = WNODES_PROC(N)%NUM_LOC(I)
+            K  = WNODES_PROC(N)%LIST_NODES(I)
+            IF(NCSIZE.GT.1) THEN
+!             FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!             (SEE CALL TO P_DSUM BELOW)
+              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                      WNODES(K)%TRAC(ITRAC)*FAC(IR)
+            ELSE
+              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                      WNODES(K)%TRAC(ITRAC)
+            ENDIF
+            WRITE(LU,*) 'difsou ',I,IR,K,TSCEXP%ADR(ITRAC)%P%R(IR),
+     &         WNODES(K)%TRAC(ITRAC)
+            IF(WNODES(K)%QN.GT.0.D0) THEN
+            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+     &         WNODES(K)%TRAC(ITRAC) -
+     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+            ELSE
+            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+     &         WNODES(K)%TRAC(ITRAC) -
+     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+            ENDIF
 !
-!                   FORCING O2 DENSITY DOWNSTREAM THE WEIR
-!                   
-                    IF(ABS(RSW).GT.EPS)THEN
-                      TRDO = O2SATU + (TRUP-O2SATU)/RSW
-                    ELSE
-                      WRITE(LU,*)'DIFSOU:RSW VERY SMALL',RSW
-                      CALL PLANTE(1)
-                      STOP
-                    ENDIF
-                    IF(NCSIZE.GT.1)TRDO = P_DMIN(TRDO)+P_DMAX(TRDO)
-                    TN%ADR(NTRAC-ADDTR+1)%P%R(IR)=TRDO
-                  ENDIF
-                ENDIF
-              ENDIF               
-            ENDDO
+!              H1 = 0.D0
+!              TRUP = 0.D0
+!              IF(IR.GT.0) THEN
+!!               RECUPERATE H FOR WAQ
+!                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
+!                  H1   = HPROP%R(IR)
+!                  TRUP = TN%ADR(NTRAC-ADDTR+1)%P%R(IR)
+!                  IF(NCSIZE.GT.1)THEN 
+!                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
+!                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
+!                  ENDIF
+!                ENDIF
+!              ENDIF
+!              H2   = 0.D0
+!              TRDO = 0.D0
+!              IF(IR.GT.0) THEN
+!!               RECUPERATE H FOR WAQ
+!                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN 
+!                  H2  = HPROP%R(IR)
+!                  IF(NCSIZE.GT.1)THEN 
+!                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
+!                  ENDIF
+!                ENDIF
+!!               CONTRIBUTION TO WAQ
+!                IF(WATQUA.AND.WAQPROCESS.EQ.1)THEN
+!                  DZ= ABS(H2-H1)
+!                  RSW = 0.D0
+!!                 LETS'S COMPUTE RS IF IT IS NOT TAKEN CONSTANT
+!                  IF(FORMRS.NE.0) THEN
+!                    AB=ABRS(1)*ABRS(2)
+!!                   GAMESON FORMULA 1
+!                    IF(FORMRS.EQ.1)     THEN
+!                      RSW=1.D0+0.5D0*AB*DZ
+!!                   GAMESON FORMULA2
+!                    ELSEIF(FORMRS.EQ.2) THEN
+!                      RSW = 0.11D0*AB*(1.D0+0.046D0*WATTEMP)*DZ
+!!                   WRL FORMULA 1 (NO NEED TO AB ? )
+!                    ELSEIF(FORMRS.EQ.3 )THEN
+!                      RSW = 1.D0+0.69D0*DZ*(1.D0-0.11D0*DZ ) 
+!     &                      *( 1.D0+0.046D0*WATTEMP)
+!!                   WRL FORMULA 2
+!                    ELSEIF (FORMRS.EQ.4)THEN
+!                      RSW = 1.D0+0.38D0*AB*DZ*(1.D0-0.11D0*DZ)
+!     &                      * (1.D0+0.046D0*WATTEMP )
+!                    ELSE
+!                      IF(LNG.EQ.1)THEN
+!                        WRITE(LU,*)'FORMULE DE RS (REAERATION AU SEUIL)'
+!                        WRITE(LU,*)'INCONNUE  :',FORMRS
+!                        WRITE(LU,*)'LES CHOIX POSSIBLES SONT DE 1 A 4'
+!                      ELSE
+!                        WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
+!                        WRITE(LU,*)' NOT VALID  :',FORMRS
+!                        WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
+!                      ENDIF
+!                      CALL PLANTE(1)
+!                      STOP                             
+!                    ENDIF
+!!
+!!                   FORCING O2 DENSITY DOWNSTREAM THE WEIR
+!!                   
+!                    IF(ABS(RSW).GT.EPS)THEN
+!                      TRDO = O2SATU + (TRUP-O2SATU)/RSW
+!                    ELSE
+!                      WRITE(LU,*)'DIFSOU:RSW VERY SMALL',RSW
+!                      CALL PLANTE(1)
+!                      STOP
+!                    ENDIF
+!                    IF(NCSIZE.GT.1)TRDO = P_DMIN(TRDO)+P_DMAX(TRDO)
+!                    TN%ADR(NTRAC-ADDTR+1)%P%R(IR)=TRDO
+!                  ENDIF
+!                ENDIF
+!              ENDIF               
           ENDDO
         ENDIF
 !

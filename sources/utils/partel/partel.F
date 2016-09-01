@@ -1833,68 +1833,62 @@
 !     LSEND_P gives for each SD the list of nodes used in the computation of other SD
 !     LSEND_PP gives for each SD and for each nodes used in the computation of other SD the list of SD
       DO J=1,NBSEU
-        IF (CSEU_P(J,0)>1) THEN ! =1 means only computed by one domain.
-          DO M=1, CSEU_P(J,0)
-            N = CSEU_P(J,M)
-            DO K=1,4
-              IF(KNOGL(NUM_SEU1(K,J),N)>0) THEN
-                DO L=1, NSEND_P(N)
-                  IF (NUM_SEU1(K,J) == LSEND_P(L,N)) GOTO 702
-                  IF (NUM_SEU1(K,J) < LSEND_P(L,N)) GOTO 701
-                END DO
- 701            CONTINUE             
-                NSEND_P(N)=NSEND_P(N)+1
-                DO I= NSEND_P(N),L+1,-1
-                  LSEND_P(I,N) = LSEND_P(I-1,N)
-                  LSEND_PP(:,I,N) = LSEND_PP(:,I-1,N)
-                END DO
-                LSEND_P(L,N)=NUM_SEU1(K,J)
-                LSEND_PP(:,L,N)=0
- 702            CONTINUE
-                DO I=1, CSEU_P(J,0)
-                  IF (CSEU_P(J,I)/=N) THEN
-                    DO JJ = 1, NBMAXNSHARE
-                      IF (CSEU_P(J,I) == LSEND_PP(JJ,L,N)) GOTO 703
-                      IF (LSEND_PP(JJ,L,N) == 0) THEN
-                        LSEND_PP(JJ,L,N) = CSEU_P(J,I)
-                        GOTO 703
-                      END IF
-                    END DO
+        DO M=1, CSEU_P(J,0)
+          N = CSEU_P(J,M)
+          DO K=1,4
+            IF(KNOGL(NUM_SEU1(K,J),N)>0) THEN
+              DO L=1, NSEND_P(N)
+                IF (NUM_SEU1(K,J) == LSEND_P(L,N)) GOTO 702
+                IF (NUM_SEU1(K,J) < LSEND_P(L,N)) GOTO 701
+              END DO
+ 701          CONTINUE             
+              NSEND_P(N)=NSEND_P(N)+1
+              DO I= NSEND_P(N),L+1,-1
+                LSEND_P(I,N) = LSEND_P(I-1,N)
+                LSEND_PP(:,I,N) = LSEND_PP(:,I-1,N)
+              END DO
+              LSEND_P(L,N)=NUM_SEU1(K,J)
+              LSEND_PP(:,L,N)=0
+ 702          CONTINUE
+              DO I=1, CSEU_P(J,0)
+                DO JJ = 1, NBMAXNSHARE
+                  IF (CSEU_P(J,I) == LSEND_PP(JJ,L,N)) GOTO 703
+                  IF (LSEND_PP(JJ,L,N) == 0) THEN
+                    LSEND_PP(JJ,L,N) = CSEU_P(J,I)
+                    GOTO 703
                   END IF
- 703              CONTINUE
                 END DO
-              END IF
+ 703            CONTINUE
+              END DO
+            END IF
 !              
-              IF(KNOGL(NUM_SEU2(K,J),N)>0) THEN
-                DO L=1, NSEND_P(N)
-                  IF (NUM_SEU2(K,J) == LSEND_P(L,N)) GOTO 705
-                  IF (NUM_SEU2(K,J) < LSEND_P(L,N)) GOTO 704
-                END DO
- 704            CONTINUE             
-                NSEND_P(N)=NSEND_P(N)+1
-                DO I= NSEND_P(N),L+1,-1
-                  LSEND_P(I,N) = LSEND_P(I-1,N)
-                  LSEND_PP(:,I,N) = LSEND_PP(:,I-1,N)
-                END DO
-                LSEND_P(L,N)=NUM_SEU2(K,J)
-                LSEND_PP(:,L,N)=0
- 705            CONTINUE             
-                DO I=1, CSEU_P(J,0)
-                  IF (CSEU_P(J,I)/=N) THEN
-                    DO JJ = 1, NBMAXNSHARE
-                      IF (CSEU_P(J,I) == LSEND_PP(JJ,L,N)) GOTO 706
-                      IF (LSEND_PP(JJ,L,N) == 0) THEN
-                        LSEND_PP(JJ,L,N) = CSEU_P(J,I)
-                        GOTO 706
-                      END IF
-                    END DO
+            IF(KNOGL(NUM_SEU2(K,J),N)>0) THEN
+              DO L=1, NSEND_P(N)
+                IF (NUM_SEU2(K,J) == LSEND_P(L,N)) GOTO 705
+                IF (NUM_SEU2(K,J) < LSEND_P(L,N)) GOTO 704
+              END DO
+ 704          CONTINUE             
+              NSEND_P(N)=NSEND_P(N)+1
+              DO I= NSEND_P(N),L+1,-1
+                LSEND_P(I,N) = LSEND_P(I-1,N)
+                LSEND_PP(:,I,N) = LSEND_PP(:,I-1,N)
+              END DO
+              LSEND_P(L,N)=NUM_SEU2(K,J)
+              LSEND_PP(:,L,N)=0
+ 705          CONTINUE             
+              DO I=1, CSEU_P(J,0)
+                DO JJ = 1, NBMAXNSHARE
+                  IF (CSEU_P(J,I) == LSEND_PP(JJ,L,N)) GOTO 706
+                  IF (LSEND_PP(JJ,L,N) == 0) THEN
+                    LSEND_PP(JJ,L,N) = CSEU_P(J,I)
+                    GOTO 706
                   END IF
- 706              CONTINUE
                 END DO
-              END IF
-            END DO
+ 706            CONTINUE
+              END DO
+            END IF
           END DO
-        END IF
+        END DO
       END DO
 !
       ALLOCATE (NUM_SEU1_P(4,NBSEU,NPARTS), STAT=ERR)
@@ -2029,8 +2023,6 @@
             WRITE(NOUT,*) LRECV_P(I,N), J
             WRITE(NOUT,*) (LIST_TMP(1,K)-1,LIST_TMP(2,K), 
      &                    K=1,J)
-!            WRITE(NOUT,*) LRECV_P(I,N),(LIST_TMP(1,K)-1,LIST_TMP(2,K), 
-!     &                    K=1,NBMAXNSHARE)
           END DO
         END IF
         DEALLOCATE (LIST_TMP)
@@ -2038,7 +2030,7 @@
         WRITE(NOUT,*) ' // : for each other SD which send values,',
      &                ' number and list of node (with local number)'
         IF (NRECV_P(N)>0) THEN
-          ALLOCATE (LIST_TMP(NPARTS,2*NRECV_P(N)),STAT=ERR)
+          ALLOCATE (LIST_TMP(NPARTS,3*NRECV_P(N)),STAT=ERR)
           CALL CHECK_ALLOCATE(ERR, 'LIST_TMP')
           LIST_TMP(:,:)=0
         END IF
@@ -2063,22 +2055,23 @@
         WRITE(NOUT,*) PROC
 !
         DO M=1, PROC
-          POSI = 0
+          POSI = 2
           DO I=1, NRECV_P(N)
             JJ = LRECV_P(I,N)
             DO K=1, PART_P(JJ,0)
               IF (PART_P(JJ,K)==LIST_TMP(M,1)) THEN
-                POSI = POSI + 1
+                LIST_TMP(M,POSI  ) = I
                 LIST_TMP(M,POSI+1) = JJ
-                POSI = POSI + 1
-                LIST_TMP(M,POSI+1) = KNOGL(JJ,PART_P(JJ,K))
+                LIST_TMP(M,POSI+2) = KNOGL(JJ,PART_P(JJ,K))
+                POSI = POSI + 3
               END IF
             END DO
           END DO
-          WRITE(NOUT,*) LIST_TMP(M,1)-1, POSI/2
-          IF (POSI > 0) THEN
-            WRITE(NOUT,*) (LIST_TMP(M,2*K  ), K=1,POSI/2)
-            WRITE(NOUT,*) (LIST_TMP(M,2*K+1), K=1,POSI/2)
+          WRITE(NOUT,*) LIST_TMP(M,1)-1, (POSI-1)/3
+          IF (POSI > 2) THEN
+            WRITE(NOUT,*) (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
+            WRITE(NOUT,*) (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
+            WRITE(NOUT,*) (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
           END IF
         END DO
         IF (ALLOCATED(LIST_TMP)) DEALLOCATE(LIST_TMP)
@@ -2102,8 +2095,6 @@
             END DO
             WRITE(NOUT,*) LSEND_P(I,N), J
             WRITE(NOUT,*) (LIST_TMP(1,K)-1, K=1,J)
-!            WRITE(NOUT,*) LSEND_P(I,N),(LSEND_PP(K,I,N)-1,
- !    &                    K=1,NBMAXNSHARE)
           END DO
         END IF
         DEALLOCATE (LIST_TMP)
@@ -2111,7 +2102,7 @@
         WRITE(NOUT,*) ' // : for each other SD which needs node ',
      &                'values, number and list of nodes'
         IF (NSEND_P(N)>0) THEN
-          ALLOCATE (LIST_TMP(NPARTS,NSEND_P(N)),STAT=ERR)
+          ALLOCATE (LIST_TMP(NPARTS,3*NSEND_P(N)),STAT=ERR)
           CALL CHECK_ALLOCATE(ERR, 'LIST_TMP')
           LIST_TMP(:,:)=0
         END IF
@@ -2139,17 +2130,30 @@
         WRITE(NOUT,*) PROC
         IF (NSEND_P(N)>0) THEN
           DO M=1, PROC
-            POSI = 1
+            POSI = 2
             DO I=1, NSEND_P(N)
+            JJ = LSEND_P(I,N)
               DO K=1, NBMAXNSHARE
                 IF (LSEND_PP(K,I,N)==LIST_TMP(M,1)) THEN
-                  POSI = POSI + 1
-                  LIST_TMP(M,POSI) = LSEND_P(I,N)
+                  J = 1
+                  DO WHILE (LRECV_P(J,N) /= JJ)
+                    J = J + 1
+                  END DO
+                  LIST_TMP(M,POSI  ) = J
+                  LIST_TMP(M,POSI+1) = JJ
+                  J = 1
+                  DO WHILE (PART_P(JJ,J) /= N)
+                    J = J + 1
+                  END DO
+                  LIST_TMP(M,POSI+2) = KNOGL(JJ,PART_P(JJ,J))
+                  POSI = POSI + 3
                 END IF
               END DO
             END DO
-            WRITE(NOUT,*) LIST_TMP(M,1)-1, POSI - 1
-            WRITE(NOUT,*) (LIST_TMP(M,K), K=2,POSI)
+            WRITE(NOUT,*) LIST_TMP(M,1)-1, (POSI-1)/3
+            WRITE(NOUT,*) (LIST_TMP(M,3*K-1), K=1,(POSI-1)/3)
+            WRITE(NOUT,*) (LIST_TMP(M,3*K  ), K=1,(POSI-1)/3)
+            WRITE(NOUT,*) (LIST_TMP(M,3*K+1), K=1,(POSI-1)/3)
           END DO
         END IF
         IF (ALLOCATED(LIST_TMP)) DEALLOCATE (LIST_TMP)

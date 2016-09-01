@@ -145,36 +145,21 @@
         WRITE(LU,106)
         WRITE(LU,107)
 106     FORMAT(100('-'),////////,
-     &  16X,
-     &  'TTTTT  OOOOO  M   M  AAAAA  W   W  AAAAA  CCCCC '
-     &  ,/,16X,
-     &  '  T    O   O  MM MM  A   A  W   W  A   A  C     '
-     &  ,/,16X,
-     &  '  T    O   O  M W M  AAAAA  W W W  AAAAA  C     '
-     &  ,/,16X,
-     &  '  T    O   O  M   M  A   A  WW WW  A   A  C     '
-     &  ,/,16X,
-     &  '  T    OOOOO  M   M  A   A  W   W  A   A  CCCCC '
-     &  ,//)
+     &  16X,'TTTTT  OOOOO  M   M  AAAAA  W   W  AAAAA  CCCCC ',/,
+     &  16X,'  T    O   O  MM MM  A   A  W   W  A   A  C     ',/,
+     &  16X,'  T    O   O  M W M  AAAAA  W W W  AAAAA  C     ',/,
+     &  16X,'  T    O   O  M   M  A   A  WW WW  A   A  C     ',/,
+     &  16X,'  T    OOOOO  M   M  A   A  W   W  A   A  CCCCC ',//)
 107     FORMAT(15X,
-     &  '               |    |    |                 '
-     &  ,/,15X,
-     &  '              )_)  )_)  )_) _              '
-     &  ,/,15X,
-     &  '             )___))___))___)\              '
-     &  ,/,15X,
-     &  '             )____)____)_____)\\           '
-     &  ,/,15X,
-     &  '           _____|____|____|____\\\__       '
-     &  ,/,15X,
-     &  '  ---------\               7.1  /---------  '
-     &  ,/,15X,
-     & '    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             '
-     &  ,/,15X,
-     &  '         ^^^^      ^^^^     ^^^    ^^      '
-     &  ,/,15X,
-     &  '             ^^^^      ^^^                 '
-     &,///)
+     &  '               |    |    |                 ',/,
+     &  15X,'              )_)  )_)  )_) _              ',/,
+     &  15X,'             )___))___))___)\              ',/,
+     &  15X,'             )____)____)_____)\\           ',/,
+     &  15X,'           _____|____|____|____\\\__       ',/,
+     &  15X,'  ---------\               7.1  /---------  ',/,
+     &  15X,'    ^^^^^^^^^^^^^^^^^^^^^^^^^^^             ',/,
+     &  15X,'         ^^^^      ^^^^     ^^^    ^^      ',/,
+     &  15X,'             ^^^^      ^^^                 ',///)
 !
       CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
       CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
