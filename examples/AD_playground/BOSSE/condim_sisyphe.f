@@ -74,8 +74,8 @@ C
 C
       IMPLICIT NONE
 C
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
+!      INTEGER LNG,LU
+!      COMMON/INFO/LNG,LU
 C
 C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 C

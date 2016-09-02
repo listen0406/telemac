@@ -1,4 +1,4 @@
-/
+//
 /----------------------------------------------------------------------/
 /                     GENERAL OPTIONS
 /----------------------------------------------------------------------/
@@ -42,7 +42,7 @@
 /----------------------------------------------------------------------/
 /
  NUMBER OF CULVERTS = 1
- CULVERT DATA FILE : t2d_culvert.prn
+ CULVERTS DATA FILE : t2d_culvert.prn
 / ABSCISSAE OF SOURCES =  403366.125;  403366.281
 / ORDINATES OF SOURCES = 2898382.500; 2898527.750
 / WATER DISCHARGE OF SOURCES = 0.0; 0.0
