@@ -17,61 +17,61 @@
       
       
       
-!***********************************************************************      
-!***********************************************************************      
-      SUBROUTINE COSTFUNCTION_QUAD_DIFFERENCE(REF_TSTEP,REF_VNAME,COST)
-!***********************************************************************
-! TELEMAC2D_AD   V6P2                                   28/01/2016
-!***********************************************************************
-!
-!brief    User DEFINED COST FUNCTION FOR ADJOINT MODE
-!+
-!+            ADJO = .TRUE.  : DIRECT MODE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| COST           |<->| Some Value
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!      
-      
-      
-	USE DECLARATIONS_TELEMAC2D
-        USE BIEF	
-        IMPLICIT NONE
-	
- 	double precision, intent(out) :: COST
- 	integer, intent(in)           :: REF_TSTEP
- 	character*16, intent(in)      :: REF_VNAME        
-        DOUBLE PRECISION   EQUAD
-        INTEGER     CNT, I
-        LOGICAL	    OK
-        DOUBLE PRECISION :: timedum
-
-        
-        WRITE(*,*) 'COSTFUNCTION Quadratic Difference:'
-        WRITE(*,*) '-> sum((h-h_ref)**2); for MASKED Points only!'
-
-        !Load a Dataset from a Reference File -> into HD
-        CALL BIEF_ALLVEC(1,HD      ,'HD    ',IELMH,1,1,MESH)  
-        CALL FIND_IN_SEL(HD,REF_VNAME,T2D_FILES(T2DREF)%LU,
-     &                   W,OK,RECORD=REF_TSTEP,TIME=timedum)          
-!        CALL FIND_IN_SEL(HD,TEXTE(4)(1:16),T2D_FILES(T2DREF)%LU,
-!     &                   W,OK,RECORD=1,TIME=timedum)   
-        WRITE(*,*) '-> from RefFile:Ok?,Time?',OK,timedum,TEXTE(4)(1:16)
-
-        !SUM of Quadratic Diffrences
-	!Difference WaterDepth - WaterDepth_ReferenceFile
-             EQUAD = 0.D0
-  	DO I=1,NPOIN
-  	  IF (PRIVE%ADR(4)%P%R(I).gt.0.D0) THEN
-             EQUAD = EQUAD + (H%R(I)-HD%R(I))**2
-             WRITE(*,*) i, (H%R(I)-HD%R(I))**2, H%R(I), HD%R(I)
-  	  ENDIF  
-  	ENDDO
-  
-  	COST = EQUAD
- 	
-        WRITE(*,*) '-> COSTFUNCTION_QUAD_DIFFERENCE Value: ', COST	
-
-      END SUBROUTINE COSTFUNCTION_QUAD_DIFFERENCE      
+! !***********************************************************************      
+! !***********************************************************************      
+!       SUBROUTINE COSTFUNCTION_QUAD_DIFFERENCE(REF_TSTEP,REF_VNAME,COST)
+! !***********************************************************************
+! ! TELEMAC2D_AD   V6P2                                   28/01/2016
+! !***********************************************************************
+! !
+! !brief    User DEFINED COST FUNCTION FOR ADJOINT MODE
+! !+
+! !+            ADJO = .TRUE.  : DIRECT MODE
+! !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! !| COST           |<->| Some Value
+! !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! !      
+!       
+!       
+! 	USE DECLARATIONS_TELEMAC2D
+!         USE BIEF	
+!         IMPLICIT NONE
+! 	
+!  	double precision, intent(out) :: COST
+!  	integer, intent(in)           :: REF_TSTEP
+!  	character*16, intent(in)      :: REF_VNAME        
+!         DOUBLE PRECISION   EQUAD
+!         INTEGER     CNT, I
+!         LOGICAL	    OK
+!         DOUBLE PRECISION :: timedum
+! 
+!         
+!         WRITE(*,*) 'COSTFUNCTION Quadratic Difference:'
+!         WRITE(*,*) '-> sum((h-h_ref)**2); for MASKED Points only!'
+! 
+!         !Load a Dataset from a Reference File -> into HD
+!         CALL BIEF_ALLVEC(1,HD      ,'HD    ',IELMH,1,1,MESH)  
+!         CALL FIND_IN_SEL(HD,REF_VNAME,T2D_FILES(T2DREF)%LU,
+!      &                   W,OK,RECORD=REF_TSTEP,TIME=timedum)          
+! !        CALL FIND_IN_SEL(HD,TEXTE(4)(1:16),T2D_FILES(T2DREF)%LU,
+! !     &                   W,OK,RECORD=1,TIME=timedum)   
+!         WRITE(*,*) '-> from RefFile:Ok?,Time?',OK,timedum,TEXTE(4)(1:16)
+! 
+!         !SUM of Quadratic Diffrences
+! 	!Difference WaterDepth - WaterDepth_ReferenceFile
+!              EQUAD = 0.D0
+!   	DO I=1,NPOIN
+!   	  IF (PRIVE%ADR(4)%P%R(I).gt.0.D0) THEN
+!              EQUAD = EQUAD + (H%R(I)-HD%R(I))**2
+!              WRITE(*,*) i, (H%R(I)-HD%R(I))**2, H%R(I), HD%R(I)
+!   	  ENDIF  
+!   	ENDDO
+!   
+!   	COST = EQUAD
+!  	
+!         WRITE(*,*) '-> COSTFUNCTION_QUAD_DIFFERENCE Value: ', COST	
+! 
+!       END SUBROUTINE COSTFUNCTION_QUAD_DIFFERENCE      
       
       
 !***********************************************************************      
@@ -95,8 +95,6 @@
 	
 	double precision, intent(inout) :: COST
         
-        INTEGER     LNG,LU
-        COMMON/INFO/LNG,LU
         
         DOUBLE PRECISION   MEAN, STV
         INTEGER     CNT, COMPAD_I
@@ -159,8 +157,6 @@
 	
 	double precision, intent(inout) :: COST
         
-        INTEGER     LNG,LU
-        COMMON/INFO/LNG,LU
         
         DOUBLE PRECISION   MEAN, STV
         INTEGER     CNT, COMPAD_I
@@ -228,8 +224,6 @@
 	
 	double precision, intent(inout) :: COST
         
-        INTEGER     LNG,LU
-        COMMON/INFO/LNG,LU
         
         DOUBLE PRECISION MEAN1, STV1, MEAN2, STV2
         INTEGER     CNT, COMPAD_I

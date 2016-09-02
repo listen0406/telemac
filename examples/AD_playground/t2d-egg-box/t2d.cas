@@ -9,10 +9,11 @@ SOLVER ACCURACY = 1.E-14
 /----------------------------------------------
 /
 GEOMETRY FILE                   = Grid.100x20_s0.5.srf
-FORTRAN FILE                    = X+Y_a1s_chkp.f / ZF+chestr_a1s_chkp.f 
+//FORTRAN FILE                    = X+Y_a1s_chkp.f / ZF+chestr_a1s_chkp.f 
+FORTRAN FILE                    = X+Y_a1s_chkp.f
+//FORTRAN FILE                    = ZF+chestr_a1s_chkp.f 
 BOUNDARY CONDITIONS FILE        = Grid.100x20_s0.5.cli
 RESULTS FILE                    = r2d_eggbox.slf
-REFERENCE FILE                  = Grid.100x20_s0.5.srf
 PARALLEL PROCESSORS             = 0
 COMPUTATION CONTINUED = YES
 PREVIOUS COMPUTATION FILE = T2DPRE
@@ -28,7 +29,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS    : 'U,V,S,B,H,Q,M,W,N,O,R,Z,T1' / NORZ=Prive1-
 VARIABLES TO BE PRINTED                     : ''
 /
 TIME STEP                                   : 0.01D0 
-NUMBER OF TIME STEPS                        : 10000
+NUMBER OF TIME STEPS                        : 1000
 GRAPHIC PRINTOUT PERIOD                     : 100
 LISTING PRINTOUT PERIOD                     : 1
 /
@@ -78,9 +79,9 @@ TREATMENT OF NEGATIVE DEPTHS                 = 2 / geht nur mit tidal options 1
 /                       TURBULENCE MODEL
 /----------------------------------------------------------------------
 /
-TURBULENCE MODEL                            = 4
-/// TURBULENCE MODEL FOR SOLID BOUNDARIES        = 2
-ROUGHNESS COEFFICIENT OF BOUNDARIES          = 0.5D-2
+/TURBULENCE MODEL                            = 4
+/TURBULENCE MODEL FOR SOLID BOUNDARIES        = 2
+/ROUGHNESS COEFFICIENT OF BOUNDARIES          = 0.5D-2
 /  
 /----------------------------------------------
 /   TRACER

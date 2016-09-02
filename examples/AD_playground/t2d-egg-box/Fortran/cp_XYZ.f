@@ -53,12 +53,11 @@ C
 !     EP AT OLD TIME-STEP
 !!        TYPE(BIEF_OBJ)        :: EPN
 
-!     BOTTOM TOPOGRAPHY, PER POINT
-        TYPE(BIEF_OBJ)        :: ADJ1 !ZF or X
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-        TYPE(BIEF_OBJ)        :: ADJ2 !CHESTR or Y
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-        TYPE(BIEF_OBJ)        :: ADJ3 !??? or ZF
+!     Shape, PER POINT
+        TYPE(BIEF_OBJ)        :: ADJ1 ! X
+        TYPE(BIEF_OBJ)        :: ADJ2 ! Y
+        TYPE(BIEF_OBJ)        :: ADJ3 ! ZF
+        
 !!        TYPE(BIEF_OBJ)        :: CHBORD
 
 !     VALUES ON BOUNDARIES: U
@@ -127,8 +126,6 @@ C-----------------------------------------------------------------------
 
       INTEGER K, IELBU, IELBH, I
 
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 
       print *,'CHECKPOINT_T2D_INIT : NUMCP ', NumCP
 
@@ -187,12 +184,11 @@ C     K AND EPSILON AT NEW TIME-STEP,
 !CALL BIEF_ALLVEC(1,CP_T2D(K)%SN,'SN_CP ',IELMH,1,1,MESH)
 
 
-!     BOTTOM TOPOGRAPHY, PER POINT
+!     SHAPE, PER POINT
          CALL BIEF_ALLVEC(1,CP_T2D(K)%ADJ1,'ADJ1_CP',IELMH,1,1,MESH)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-         CALL BIEF_ALLVEC(1,CP_T2D(K)%ADJ2,'ADJ2_CP',IELMU,1,1,MESH)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
+         CALL BIEF_ALLVEC(1,CP_T2D(K)%ADJ2,'ADJ2_CP',IELMH,1,1,MESH)
          CALL BIEF_ALLVEC(1,CP_T2D(K)%ADJ3,'ADJ3_CP',IELMH,1,1,MESH)         
+
 !!         CALL BIEF_ALLVEC(1,CP_T2D(K)%CHBORD,'CHE_CB',IELMU,1,1,MESH)
 
 
@@ -254,8 +250,6 @@ C-----------------------------------------------------------------------
       INTEGER,          INTENT(IN) :: CP_ID
 
       INTEGER K, N
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 
       PRINT *,'CHECKPOINT_T2D_STORE: LT, CP_ID ',LT, CP_ID
 
@@ -304,12 +298,10 @@ C     K AND EPSILON AT OLD TIME-STEP
 !!      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%AKN ,Y=AKN)
 !!!      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%EPN ,Y=EPN)
 
-!     BOTTOM TOPOGRAPHY, PER POINT
-      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%ADJ1 ,Y=ZF)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%ADJ2 ,Y=CHESTR)
-!     EMPTY! T be Filled
-      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%ADJ3 ,Y=ZF) ! T?
+!     SHAPE, PER POINT
+      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%ADJ1 ,Y=MESH%X )
+      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%ADJ2 ,Y=MESH%Y )
+      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%ADJ3 ,Y=ZF) 
       
 !!      CALL OS('X=Y     ',X=CP_T2D(CP_ID)%CHBORD ,Y=CHBORD)
 
@@ -365,8 +357,6 @@ C
 
       INTEGER,          INTENT(IN) :: CP_ID
 
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 
 
       PRINT *,'CHECKPOINT_T2D_RESTORE: LT, CP_ID ',LT, CP_ID
@@ -396,7 +386,6 @@ C
 C     DEPTH AT NEW TIME-STEP
       CALL OS('X=Y     ',X=H ,Y=CP_T2D(CP_ID)%H)
 C     DEPTH AT NEW TIME-STEP
-      print *, "UHM2"
       CALL OS('X=Y     ',X=T ,Y=CP_T2D(CP_ID)%T)
             
 !!	CALL OS('X=Y     ',X=S ,Y=CP_T2D(CP_ID)%S)
@@ -416,12 +405,10 @@ C     K AND EPSILON AT OLD TIME-STEP
 !!	CALL OS('X=Y     ',X=AKN ,Y=CP_T2D(CP_ID)%AKN)
 !!	CALL OS('X=Y     ',X=EPN ,Y=CP_T2D(CP_ID)%EPN)
 
-!     BOTTOM TOPOGRAPHY, PER POINT
-      CALL OS('X=Y     ',X=ZF ,Y=CP_T2D(CP_ID)%ADJ1)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-      CALL OS('X=Y     ',X=CHESTR ,Y=CP_T2D(CP_ID)%ADJ2)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-      CALL OS('X=Y     ',X=ZF ,Y=CP_T2D(CP_ID)%ADJ3)      
+!     SHAPE, PER POINT
+      CALL OS('X=Y     ',X=MESH%X ,Y=CP_T2D(CP_ID)%ADJ1)
+      CALL OS('X=Y     ',X=MESH%Y ,Y=CP_T2D(CP_ID)%ADJ2)
+      CALL OS('X=Y     ',X=ZF     ,Y=CP_T2D(CP_ID)%ADJ3)      
 
 !!      CALL OS('X=Y     ',X=CHBORD ,Y=CP_T2D(CP_ID)%CHBORD)
 
@@ -471,8 +458,6 @@ C-----------------------------------------------------------------------
       USE DECLARATIONS_TELEMAC2D
 
       INTEGER K, N
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 
       PRINT *,'CHECKPOINT_T2D_COPY_TO_TMP_CP ', LT
 
@@ -512,11 +497,9 @@ C     K AND EPSILON AT OLD TIME-STEP
 !!      CALL OS('X=Y     ',X=CP_T2D(-2)%AKN ,Y=AKN)
 !!!      CALL OS('X=Y     ',X=CP_T2D(-2)%EPN ,Y=EPN)
 
-!     BOTTOM TOPOGRAPHY, PER POINT
-      CALL OS('X=Y     ',X=CP_T2D(-2)%ADJ1 ,Y=ZF)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-      CALL OS('X=Y     ',X=CP_T2D(-2)%ADJ2 ,Y=CHESTR)
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
+!     SHAPE, PER POINT
+      CALL OS('X=Y     ',X=CP_T2D(-2)%ADJ1 ,Y=MESH%X)
+      CALL OS('X=Y     ',X=CP_T2D(-2)%ADJ2 ,Y=MESH%Y)
       CALL OS('X=Y     ',X=CP_T2D(-2)%ADJ3 ,Y=ZF)
 
 !!      CALL OS('X=Y     ',X=CP_T2D(-2)%CHBORD ,Y=CHBORD)
@@ -566,8 +549,6 @@ C-----------------------------------------------------------------------
 
       LOGICAL, INTENT(IN)    :: fts  !  First Time Step
       INTEGER K, N
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 
       PRINT *,'CHECKPOINT_T2D_COPY_FROM_TMP_CP  ', LT
 
@@ -608,15 +589,11 @@ C     K AND EPSILON AT OLD TIME-STEP
 !	CALL OS('X=Y     ',X=EPN ,Y=CP_T2D(-2)%EPN)
 
 !     BOTTOM TOPOGRAPHY, PER POINT
-      CALL OS('X=Y     ',X=ZF ,Y=CP_T2D(-2)%ADJ1)
-!     Adjoint 3 
-      CALL OS('X=Y     ',X=ZF  ,Y=CP_T2D(-2)%ADJ3)      
-      
-!     FRICTION COEFFICIENT, IN TERMS OF STRICKLER, CHEZY, ETC
-      IF ( .NOT. fts )  THEN
-         CALL OS('X=Y     ',X=CHESTR ,Y=CP_T2D(-2)%ADJ2)
+      CALL OS('X=Y     ',X=MESH%X ,Y=CP_T2D(-2)%ADJ1)
+      CALL OS('X=Y     ',X=MESH%Y ,Y=CP_T2D(-2)%ADJ2)
+      CALL OS('X=Y     ',X=ZF     ,Y=CP_T2D(-2)%ADJ3)      
+
 !!       CALL OS('X=Y     ',X=CHBORD ,Y=CP_T2D(-2)%CHBORD)
-      ENDIF
 
 !     BOUNDS
 !	CALL OS('X=Y     ' ,X=UBOR ,Y=CP_T2D(-2)%UBOR)
@@ -677,7 +654,7 @@ C     UHM DEBUG / Delete later
          CALL BIEF_ALLVEC(1,UHM_DV,'UHM_DV',IELMU,1,1,MESH)
          CALL BIEF_ALLVEC(1,UHM_DH,'UHM_DH',IELMH,1,1,MESH)
          CALL BIEF_ALLVEC(1,UHM_DADJ1,'UHM_DADJ1',IELMH,1,1,MESH)
-         CALL BIEF_ALLVEC(1,UHM_DADJ2,'UHM_DADJ2',IELMU,1,1,MESH)
+         CALL BIEF_ALLVEC(1,UHM_DADJ2,'UHM_DADJ2',IELMH,1,1,MESH)
          CALL BIEF_ALLVEC(1,UHM_DADJ3,'UHM_DADJ3',IELMH,1,1,MESH)
          CALLED = 1
       END IF
