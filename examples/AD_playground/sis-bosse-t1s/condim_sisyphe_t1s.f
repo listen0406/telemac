@@ -1,14 +1,4 @@
 #ifdef COMPAD    ! do that only for active compilation
-
-      SUBROUTINE AD_SISYPHE_MAIN_INIT
-          USE DECLARATIONS_SISYPHE
-          IMPLICIT NONE 
-          PRINT *,'You called BOSSE AD_SISYPHE_MAIN_INIT.'
-          CALL DCO_A1S_TAPE_CREATE(  )
-          CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
-      END SUBROUTINE AD_SISYPHE_MAIN_INIT
-
-
       SUBROUTINE AD_SISYPHE_INITIALISATION_END
           USE DECLARATIONS_SISYPHE
           USE BIEF
@@ -16,11 +6,54 @@
           USE INTERFACE_SISYPHE, ONLY: SISYPHE
           IMPLICIT NONE
           PRINT *,'You called BOSSE AD_SISYPHE_INITIALIZE_END.'
-          PRINT *,'  Start tape creation ... '
-          CALL DCO_A1S_TAPE_SWITCH_TO_ACTIVE
-          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( CHESTR%R  )
-          CALL DCO_A1S_TAPE_PRINT_STATISTICS
+          PRINT *,'  Initialize tangents ... '
+          CALL DCO_T1S_SET( CHESTR%R, 1.D0, 1 )
+          PRINT *,'# GRAD NORM  CHESTR after seeding :: ',
+     $         SQRT(SUM(CHESTR%R%d**2))
+
       END SUBROUTINE AD_SISYPHE_INITIALISATION_END
+
+      SUBROUTINE AD_SISYPHE_TIMESTEP_BEGIN
+          USE DECLARATIONS_SISYPHE
+          USE BIEF
+!          USE DECLARATIONS_TELEMAC
+          USE INTERFACE_SISYPHE, ONLY: SISYPHE
+          IMPLICIT NONE
+!          PRINT *,'You called BOSSE AD_SISYPHE_TIMESTEP_END.'
+          PRINT *,'# GRAD NORM  ZF at TS begin :: ',
+     $         SQRT(SUM(ZF%R%d**2))
+      END SUBROUTINE AD_SISYPHE_TIMESTEP_BEGIN
+      SUBROUTINE AD_SISYPHE_TIMESTEP_END
+          USE DECLARATIONS_SISYPHE
+          USE BIEF
+!          USE DECLARATIONS_TELEMAC
+          USE INTERFACE_SISYPHE, ONLY: SISYPHE
+          IMPLICIT NONE
+!          PRINT *,'You called BOSSE AD_SISYPHE_TIMESTEP_END.'
+          PRINT *,'# GRAD NORM  ZF at TS end   :: ',
+     $         SQRT(SUM(ZF%R%d**2))
+      END SUBROUTINE AD_SISYPHE_TIMESTEP_END
+      SUBROUTINE AD_SISYPHE_LOOPRECORDS_BEGIN
+          USE DECLARATIONS_SISYPHE
+          USE BIEF
+!          USE DECLARATIONS_TELEMAC
+          USE INTERFACE_SISYPHE, ONLY: SISYPHE
+          IMPLICIT NONE
+!          PRINT *,'You called BOSSE AD_SISYPHE_LOOPRECORDS_END.'
+          PRINT *,'# GRAD NORM  ZF at LR begin :: ',
+     $         SQRT(SUM(ZF%R%d**2))
+      END SUBROUTINE AD_SISYPHE_LOOPRECORDS_BEGIN
+      SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
+          USE DECLARATIONS_SISYPHE
+          USE BIEF
+!          USE DECLARATIONS_TELEMAC
+          USE INTERFACE_SISYPHE, ONLY: SISYPHE
+          IMPLICIT NONE
+!          PRINT *,'You called BOSSE AD_SISYPHE_LOOPRECORDS_END.'
+          CALL DCO_T1S_GET( ZF%R, PRIVE%ADR(1)%P%R, 1 )
+          PRINT *,'# GRAD NORM  ZF at LR end   :: ',
+     $         SQRT(SUM(ZF%R%d**2))
+      END SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
 
 
 !      include '../../sisyphe_halo_checker.f90'
@@ -35,49 +68,22 @@
           INTEGER                  :: COMPAD_I, COMPAD_I2
           INTEGER                  :: GN2S ! Global Node id to Seed
 
+          PRINT *,'# GRAD NORM  CHESTR at SIS end :: ',
+     $         SQRT(SUM(CHESTR%R%d**2))
+
           PRINT *,'You called BOSSE AD_SISYPHE_MAIN_FINALIZE .'
 
-          CALL DCO_A1S_TAPE_REGISTER_OUTPUT_VARIABLE( ZF%R  )
-          CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
-          CALL DCO_A1S_TAPE_PRINT_STATISTICS
-          CALL DCO_A1S_TAPE_ZERO_ADJOINTS
+          CALL DCO_T1S_GET( ZF%R, PRIVE%ADR(1)%P%R, 1 )
 
-!!          GN2S = 122    !  Global Node id to Seed
-          GN2S = 127    !  Global Node id to Seed
-         
-c$$$          ! search for Global Node id to Seed in local nodes
-          
-c$$$          DO COMPAD_I=1, NPOIN
-c$$$             COMPAD_I2 = COMPAD_I
-c$$$             IF ( NCSIZE > 0 ) COMPAD_I2 = MESH%KNOLG%I(COMPAD_I)
-c$$$             IF( COMPAD_I2 .EQ. GN2S ) THEN 
-c$$$                CALL DCO_A1S_SET(ZF%R(COMPAD_I),
-c$$$     $               1.D0/SISYPHE_HALO_NODE_FREQENCY(GN2S), -1 )
-c$$$                CALL DCO_A1S_GET(ZF%R(COMPAD_I),mmin,-1)
-c$$$                PRINT *,' :::AMPI GN2S ',gn2s,' found at ', COMPAD_I,
-c$$$     $               ' seed ', mmin
-c$$$             ENDIF
-c$$$          END DO
-!          DO COMPAD_I=1, NPOIN
-!             COMPAD_I2 = COMPAD_I
-!             CALL DCO_A1S_SET(ZF%R(COMPAD_I2),
-!     $            1.D0/SISYPHE_HALO_LOCAL_NODE_FREQENCY(COMPAD_I2), -1 )
-!          END DO
-
-          CALL DCO_A1S_SET(ZF%R,1.D0, -1 )
-
-          CALL DCO_A1S_TAPE_INTERPRET_ADJOINT
-
-          CALL DCO_A1S_GET( CHESTR%R, PRIVE%ADR(1)%P%R, -1 )
-
- !!         CALL DCO_A1S_TAPE_PRINTER
-
-          mmin = MINVAL(DCO_A1S_GET_VALUE(PRIVE%ADR(1)%P%R))
-          mmax = MAXVAL(DCO_A1S_GET_VALUE(PRIVE%ADR(1)%P%R))
+          mmin = MINVAL(DCO_T1S_GET_VALUE(PRIVE%ADR(1)%P%R))
+          mmax = MAXVAL(DCO_T1S_GET_VALUE(PRIVE%ADR(1)%P%R))
           print *,' DRV INFNANTEST ',
      $         .NOT. ALL(IEEE_IS_FINITE(PRIVE%ADR(1)%P%R)),
-     $         DCO_A1S_GET_VALUE(mmin),  DCO_A1S_GET_VALUE(mmax)
+     $         DCO_T1S_GET_VALUE(mmin),  DCO_T1S_GET_VALUE(mmax)
  
+          PRINT *,'# GRAD NORM  ZF at the end :: ',
+     $         SQRT(SUM(ZF%R%d**2))
+
           CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
      $         'AD_TELEMAC2D_END' )
 
@@ -107,13 +113,6 @@ c$$$          END DO
           END SUBROUTINE PRINT_SENS
 
       END SUBROUTINE AD_SISYPHE_END
-
-c$$$      SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
-c$$$          USE IEEE_ARITHMETIC
-c$$$          USE DECLARATIONS_SISYPHE
-c$$$          IMPLICIT NONE
-c$$$          PRINT *,'You called BOSSE  AD_SISYPHE_LOOPRECORDS_END .'
-c$$$      END SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
 
 #endif !  COMPAD 
 
@@ -199,8 +198,6 @@ C      USE MPI
 C
       IMPLICIT NONE
 C
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 C
 C+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 C
