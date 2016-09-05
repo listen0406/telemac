@@ -1,14 +1,19 @@
       PROGRAM API_DUMMY_EXE_T2D
         USE API_INTERFACE_T2D
+        USE DECLARATIONS_PARALLEL
+        USE DECLARATIONS_PARTEL, ONLY : CODE
         IMPLICIT NONE
-!       include 'mpif.h'
         INTEGER ::  I, K, IERR, ID, IDUM
         INTEGER :: NPOIN,NPTFR,NELEM,NTIME_STEPS,NELMAX
-        CHARACTER(LEN=144) :: CAS_FILE, DICO_FILE, RES_FILE
-        CHARACTER(LEN=250) :: GEO_FILE, CLI_FILE, RES_FILE2
+        CHARACTER(LEN=144) :: CAS_FILE, DICO_FILE
+        CHARACTER(LEN=250) ::  RES_FILE,GEO_FILE, CLI_FILE, RES_FILE2
+        CHARACTER(LEN=250) :: NAMESEC, NAMEZONE
+        CHARACTER(LEN=8) :: FFORMAT
         CHARACTER(LEN=T2D_VAR_LEN) :: VARNAME
         INTEGER LU,LNG
-        INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE
+        INTEGER IPID,NCSIZE,PMETHOD,VAR_SIZE
+        INTEGER SPLIT_COMM,NCSIZE2,IPID2,COLOR
+        INTEGER NPLAN
 !       PARAMETER FOR TELEMAC2D/MASCARET COUPLING
         ! TYPE FOR MASCARET BOUNDARY CONDITION
 
@@ -17,32 +22,50 @@
         ! 1 FOR FRENCH 2 FOR ENGLISH
         LNG=2
         ID = 0
+        NPLAN = 0
         CAS_FILE = 't2d_gouttedo.cas'
         DICO_FILE = '/home/B61570/opentelemac/'
-     &     //'branches/weirdfish/sources/telemac2d/'
+     &     //'git/trunk/sources/telemac2d/'
      &     //'telemac2d.dico'
-        RES_FILE='toto.srf'
-        RES_FILE2='toto.srf'
         GEO_FILE='geo_gouttedo.slf'
         CLI_FILE='geo_gouttedo.cli'
+        FFORMAT = 'SERAFIN '
+        NAMESEC = REPEAT(' ',250)
+        NAMEZONE = REPEAT(' ',250)
         ! Partitioning method to use 1: metis
         PMETHOD=1
 !
+#if defined(HAVE_MPI)
         ! Initialising mpi
-!       CALL MPI_INIT(IERR)
+        CALL MPI_INIT(IERR)
         ! Getting rank
-!       CALL MPI_COMM_RANK(MPI_COMM_WORLD,RANK,IERR)
+        CALL MPI_COMM_RANK(MPI_COMM_WORLD,IPID,IERR)
         ! Getting the number of process
-!       CALL MPI_COMM_SIZE(MPI_COMM_WORLD,NCSIZE,IERR)
+        CALL MPI_COMM_SIZE(MPI_COMM_WORLD,NCSIZE,IERR)
 !
+        COLOR = IPID/2
+        CALL MPI_COMM_SPLIT(MPI_COMM_WORLD,COLOR,IPID,SPLIT_COMM,IERR)
+        PRINT*,'MPI_COMM_SPLIT',IERR
+        CALL MPI_COMM_SIZE(SPLIT_COMM,NCSIZE2,IERR)
+        PRINT *,IERR
+        CALL MPI_COMM_RANK(SPLIT_COMM,IPID2,IERR)
+        PRINT *,IERR
+        PRINT *,'IPID/NCSIZE',IPID,'/',NCSIZE,
+     &          'IPID2/NCSIZE2',IPID2,'/',NCSIZE2
+
         ! The partitioning is done sequentially
-        IF(RANK.EQ.0) THEN
+
+        IF(IPID.EQ.0) THEN
           ! PARITIONING THE GEOMETRY FILE
-!         CALL PARTEL(GEO_FILE,CLI_FILE,NCSIZE,PMETHOD,
-!    &                .FALSE.,' ',.FALSE.,' ')
+          CODE='T2D'
+          CALL PARTEL(GEO_FILE,CLI_FILE,NCSIZE2,PMETHOD,
+     &                FFORMAT,NAMESEC,NAMEZONE)
         ENDIF
+        CALL MPI_BARRIER(MPI_COMM_WORLD,IERR)
+#endif
+
 !
-        CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,IERR)
+        CALL RUN_SET_CONFIG_T2D(ID,666+COLOR,LNG,SPLIT_COMM,IERR)
         PRINT *, 'IERR',IERR
         PRINT *, 'ID',ID
 
@@ -52,7 +75,8 @@
         ! Changing the name of the result file
         VARNAME = 'MODEL.RESULTFILE'
         CALL GET_VAR_SIZE_T2D(ID,VARNAME,VAR_SIZE,IDUM,IDUM,IERR)
-        PRINT *, 'RANK:',RANK,'VAR_SIZE:',VAR_SIZE
+        PRINT *, 'RANK:',IPID,'VAR_SIZE:',VAR_SIZE
+        RES_FILE='toto_'//CHAR(74+COLOR)//'.srf'
         CALL SET_STRING_T2D(ID,VARNAME,RES_FILE,VAR_SIZE,IERR)
         PRINT *, 'IERR',IERR
 
@@ -90,10 +114,15 @@
         ENDDO
 !
         CALL RUN_FINALIZE_T2D(ID,IERR)
+#if defined(HAVE_MPI)
         ! Mergin step
-!       IF(RANK.EQ.0) THEN
-!         CALL GRETEL_AUTOP(GEO_FILE,RES_FILE2,NCSIZE)
-!       ENDIF
-!       CALL MPI_FINALIZE(IERR)
+        CALL MPI_BARRIER(MPI_COMM_WORLD,IERR)
+        IF(IPID2.EQ.0) THEN
+          PRINT *,'Gretel step for ',TRIM(RES_FILE)
+          CALL GRETEL_AUTOP(GEO_FILE,FFORMAT,RES_FILE,FFORMAT,
+     &                      NCSIZE2,NPLAN)
+        ENDIF
+        CALL MPI_FINALIZE(IERR)
+#endif
 
         END PROGRAM
