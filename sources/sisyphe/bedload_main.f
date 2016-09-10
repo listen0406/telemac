@@ -191,7 +191,7 @@
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_BEDLOAD_MAIN => BEDLOAD_MAIN
-      USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NOMBLAY
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -325,7 +325,7 @@
 !                   CSF_SABLE, SO THIS COULD BE SIMPLIFIED, BUT FOR THE
 !                   FINITE ELEMENT OPTION ONLY, THE FINITE VOLUME IMPLEMENTATION
 !                   SEEMS MORE COMPLICATED TO SORT OUT.
-!                  
+!
           CALL OS('X=CX    ',X= ZFCL_C%ADR(I)%P,C=1.D0/CSF_SABLE)
 !
         ELSE
@@ -337,9 +337,8 @@
 !
       ENDDO
 !
-!     CALLS DREDGESIM
+      IF(NESTOR) CALL NESTOR_INTERFACE(2)
 !
-      IF(DREDGESIM) CALL DREDGESIM_INTERFACE(2)
       ! *********************************************** !
       ! II - EVOLUTIONS AND QS FOR EACH CLASS ARE ADDED !
       ! *********************************************** !
@@ -356,9 +355,9 @@
         IF(.NOT.SEDCO(I)) THEN
           CALL OS('X=X+Y   ', X=QS_C, Y=QSCL_C%ADR(I)%P)
           CALL OS('X=X+Y   ', X=ZF_C, Y=ZFCL_C%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P, 
+           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P,
      &                               Z=CALFA_CL%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P, 
+           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P,
      &                               Z=SALFA_CL%ADR(I)%P)
 
         ENDIF
