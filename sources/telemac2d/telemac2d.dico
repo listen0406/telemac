@@ -464,8 +464,8 @@ TYPE = ENTIER
 INDEX = 11
 MNEMO = 'SLVTRA(ITRAC)%SLV'
 TAILLE = 2
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 1;1
+DEFAUT1 = 1;1
 CHOIX = '1="gradient conjuge"';
 '2="residu conjuge"';
 '3="gradient conjuge sur equation normale"';
@@ -2419,6 +2419,64 @@ Les valeurs possibles sont :
 - SERAFIND: format standard double precision pour Telemac;
 - MED     : format MED base sur HDF5'
 AIDE1 = 'Previous computation results file format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5'
+
+NOM = 'FICHIER ASCII DE DONNEES ATMOSPHERIQUES'
+NOM1 = 'ASCII ATMOSPHERIC DATA FILE'
+TYPE = CARACTERE
+INDEX = 33
+MNEMO = 'T2D\_FILES(T2ATMA)%NAME'
+TAILLE = 0
+SUBMIT = 'T2ATMA-READ-47;T2ATMA;FACUL;ASC;LIT;SCAL'
+DEFAUT = ' '
+DEFAUT1 = ' '
+NIVEAU = 1
+APPARENCE = 'LISTE IS FICHIER'
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+AIDE = 'Fichier de donnees en ascii contenant les informations
+atmospheriques variables en temps'
+AIDE1 = 'Ascii data file containing the atmospheric data varying in
+time'
+
+NOM = 'FICHIER BINAIRE DE DONNEES ATMOSPHERIQUES'
+NOM1 = 'BINARY ATMOSPHERIC DATA FILE'
+TYPE = CARACTERE
+INDEX = 34
+MNEMO = 'T2D\_FILES(T2ATMB)%NAME'
+TAILLE = 0
+SUBMIT = 'T2ATMB-READ-48;T2ATMB;FACUL;BIN;LIT;SELAFIN'
+DEFAUT = ' '
+DEFAUT1 = ' '
+NIVEAU = 1
+APPARENCE = 'LISTE IS FICHIER'
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+AIDE = 'Fichier de donnees code en binaire contenant les informations
+atmospheriques variables en temps et en espace sur le maillage'
+AIDE1 = 'Binary-coded data file containing the atmospheric data varying in
+time and space on the mesh'
+
+NOM = 'FORMAT DU FICHIER BINAIRE DE DONNEES ATMOSPHERIQUES'
+NOM1 = 'BINARY ATMOSPHERIC DATA FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 41
+MNEMO = 'T2D\_FILES(T2ATMB)%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+AIDE = 'Format du fichier binaire de donn\E9es atmospheriques.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'Binary atmospheric file format.
 Possible values are:
 - SERAFIN : classical single precision format in Telemac;
 - SERAFIND: classical double precision format in Telemac;
@@ -4825,7 +4883,7 @@ NOM1 = 'HARMONIC CONSTANTS FILE'
 TYPE = CARACTERE
 INDEX = 83
 MNEMO = 'T2D\_FILES(T2DHAR)'
-SUBMIT = 'NHAR-READWRITE-13;T2DHAR;FACUL;ASC;ECRLIT;PARAL'
+SUBMIT = 'NHAR-READWRITE-13;T2DHAR;FACUL;ASC;LIT;PARAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
@@ -5826,12 +5884,14 @@ AIDE = 'donne les options pour introduire le vent:
    1: constant en temps et en espace (donne par le mot cle
       VITESSE ET DIRECTION DU VENT)
    2: variable en temps donne par fichier formate
-   3: variable en temps et en espace donne par fichier formate'
+   3: variable en temps et en espace donne par fichier formate
+      ou un fichier binaire serafin'
 AIDE1 = 'gives option for managing the wind:
    1: constant in time and space, given by keyword SPEED AND
       DIRECTION OF WIND
    2: variable in time and (constant in space), given by formated file
-   3: variable in time and space'
+   3: variable in time and space , given by formated file or by
+      a binary serafin file'
 
 NOM = 'VITESSE ET DIRECTION DU VENT'
 NOM1 = 'SPEED AND DIRECTION OF WIND'
@@ -6068,22 +6128,23 @@ AIDE1 = 'gives the option for hydrostatic reconstruction
 (used only for finite volumes):
 1: option of Audusse, 2: option of Noelle'
 
-NOM = 'MODELE DE RUISSELLEMENT'
+NOM = 'MODELE PLUIE-DEBIT'
 NOM1 = 'RAINFALL-RUNOFF MODEL'
 TYPE = ENTIER
 INDEX = 103
 MNEMO = 'RUNOFFOPT'
 TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
+DEFAUT = 0
+DEFAUT1 = 0
 RUBRIQUE = 'EQUATIONS, SOURCE'
 RUBRIQUE1 = 'EQUATIONS, SOURCE'
 NIVEAU = 1
-AIDE = 'donne l option de la pluie. les options disponibles sont:
-  1 : uniforme en espace
-  2 : avec la methode CN (curve number du SCS)'
-AIDE1 = 'gives the option for the rainfall:
-1: spatially uniform option, 2: option with CN method of the SCS'
+AIDE = 'Option pour modele pluie-debit. Les options disponibles sont:
+  0 : Pas d infiltration (fonction de base)
+  1 : Modele CN (Curve Number du SCS)'
+AIDE1 = 'Option for the rainfall-runoff model. Available options are:
+  1 : No infiltration
+  2 : CN runoff model (Curve Number method of the SCS)'
 
 NOM = 'CONDITIONS D''HUMIDITE PRECEDENTE'
 NOM1 = 'ANTECEDENT MOISTURE CONDITIONS'
@@ -6096,18 +6157,18 @@ DEFAUT1 = 2
 RUBRIQUE = 'EQUATIONS, SOURCE'
 RUBRIQUE1 = 'EQUATIONS, SOURCE'
 NIVEAU = 1
-AIDE = 'donne les conditions d humidite precedant un episode de pluie.
- les options disponibles sont:
+AIDE = 'Donne les conditions d humidite precedant un episode de pluie pour
+le modele CN du SCS. Les options disponibles sont:
   1 : conditions precedentes seches
   2 : conditions precedentes normales
   3 : conditions prcedentes mouillees
-ce mot cle est uniquement utile pour le modele de ruissellement 2 (CN)'
+ce mot cle est uniquement utile pour le modele pluie-debit 1 (CN)'
 AIDE1 = 'gives the antecedent moisture conditions before a rainfall
- event. Available options are:
+ event for the SCS CN runoff model. Available options are:
   1 : dry antecedent conditions
   2 : normal antecedent conditions
   3 : wet antecedent conditions
-this keyword is only usefull for runoff model 2 (CN Curves)'
+this keyword is only usefull for runoff model 1 (SCS CN model)'
 
 NOM = 'DUREE DE LA PLUIE OU EVAPORATION EN HEURES'
 NOM1 = 'DURATION OF RAIN OR EVAPORATION IN HOURS'
@@ -6115,13 +6176,14 @@ TYPE = REEL
 INDEX = 76
 MNEMO = 'RAIN\_HDUR'
 TAILLE = 1
-DEFAUT = 0.
-DEFAUT1 = 0.
+DEFAUT = 1.E6
+DEFAUT1 = 1.E6
 RUBRIQUE = 'EQUATIONS, SOURCE'
 RUBRIQUE1 = 'EQUATIONS, SOURCE'
 NIVEAU = 1
-AIDE = 'donne la duree de la pluie en heure'
-AIDE1 = 'gives the duration of the rain in hour'
+AIDE = 'donne la duree de la pluie en heure, par defaut pluie infinie'
+AIDE1 = 'gives the duration of the rain in hour,
+default value is infinite'
 
 /
 / ADDITIONAL USER VARIABLES (ALGORITHMIC DIFFERENTIATION)
@@ -6153,7 +6215,6 @@ AIDE = 'Noms des differentiateurs utilisateurs en 32 caracteres,
          16 pour le nom, 16 pour l''unite'
 AIDE1 = 'Name of user differentiators in 32 characters,
          16 for the name, 16 for the unit.'
-
 /
 / POUR LES LANCEURS PERL :
 /
@@ -6163,7 +6224,7 @@ NOM1 = 'LIST OF FILES'
 TYPE = CARACTERE
 INDEX = 99
 MNEMO = ''
-TAILLE = 45
+TAILLE = 47
 DEFAUT = 'FICHIER DES PARAMETRES';
          'DICTIONNAIRE';
          'FICHIER FORTRAN';
@@ -6208,7 +6269,9 @@ DEFAUT = 'FICHIER DES PARAMETRES';
          'FICHIER DE DONNEES DES BRECHES';
          'FICHIER DES FLOTTEURS';
          'FICHIER DES ZONES';
-         'FICHIER DE FLUXLINE'
+         'FICHIER DE FLUXLINE';
+         'FICHIER ASCII DE DONNEES ATMOSPHERIQUES';
+         'FICHIER BINAIRE DE DONNEES ATMOSPHERIQUES'
 DEFAUT1 ='STEERING FILE';
          'DICTIONARY';
          'FORTRAN FILE';
@@ -6253,7 +6316,9 @@ DEFAUT1 ='STEERING FILE';
          'BREACHES DATA FILE';
          'DROGUES FILE';
          'ZONES FILE';
-         'FLUXLINE INPUT FILE'
+         'FLUXLINE INPUT FILE';
+         'ASCII ATMOSPHERIC DATA FILE';
+         'BINARY ATMOSPHERIC DATA FILE'
 RUBRIQUE  = 'FICHIERS'
 RUBRIQUE1 = 'FILES'
 NIVEAU = 1
@@ -6280,7 +6345,7 @@ TAILLE = 10
 DEFAUT = 'builds|PPP|lib|telemac2dMMMVVV.LLL';
 'builds|PPP|lib|sisypheMMMVVV.LLL';
 'builds|PPP|lib|tomawacMMMVVV.LLL';
-'builds|PPP|lib|dredgesimMMMVVV.LLL';
+'builds|PPP|lib|nestorMMMVVV.LLL';
 'builds|PPP|lib|waqtelMMMVVV.LLL';
 'builds|PPP|lib|biefMMMVVV.LLL';
 'builds|PPP|lib|hermesMMMVVV.LLL';
@@ -6291,7 +6356,7 @@ DEFAUT = 'builds|PPP|lib|telemac2dMMMVVV.LLL';
 DEFAUT1 = 'builds|PPP|lib|telemac2dMMMVVV.LLL';
 'builds|PPP|lib|sisypheMMMVVV.LLL';
 'builds|PPP|lib|tomawacMMMVVV.LLL';
-'builds|PPP|lib|dredgesimMMMVVV.LLL';
+'builds|PPP|lib|nestorMMMVVV.LLL';
 'builds|PPP|lib|waqtelMMMVVV.LLL';
 'builds|PPP|lib|biefMMMVVV.LLL';
 'builds|PPP|lib|hermesMMMVVV.LLL';
