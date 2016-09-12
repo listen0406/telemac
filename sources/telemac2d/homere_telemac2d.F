@@ -143,6 +143,17 @@
         CALL PRINT_HEADER(CODE3,CODE1)
 !
       CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
+!
+!-----------------------------------------------------------------------
+!
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+#ifdef COMPAD
+      CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TOMAWAC
+#endif
+!< JR @ RWTH
+!
+!-----------------------------------------------------------------------
+!
       CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
      &                     .TRUE.,IFLOT,3,.FALSE.)
 !
