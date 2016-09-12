@@ -59,9 +59,8 @@
 !| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG, LU
-      COMMON/INFO/ LNG, LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -97,7 +96,7 @@
 !EGR MODIF SUPPL MF
         DIST = (Z(IPOIN2,2)-ZF(IPOIN2))/FICTIFEPS
         HAUT = MAX(Z(IPOIN2,NPLAN)-ZF(IPOIN2),1.D-7)
-!EGR END MODIF SUPPL      
+!EGR END MODIF SUPPL
         DO IPLAN = 1,NPLAN
 !
 !         ARBITRARY COMPUTATION OF K EXPRESSED AS A PERCENTAGE OF SPEED
@@ -126,7 +125,7 @@
           ENDIF
           EP(IPOIN2,IPLAN)=CMU**0.75*SQRT(AK(IPOIN2,1)**3)/KARMAN/
      &                     DISTFOND/SQRT(1.D0-(DISTFOND-DIST)/HAUT)
-!EGR END MODIF SUPPL 
+!EGR END MODIF SUPPL
           EP(IPOIN2,IPLAN)=MAX(EP(IPOIN2,IPLAN),EMIN)
         ENDDO
       ENDDO
@@ -218,6 +217,7 @@
 !| VIRT           |<->| VIRTUAL ORIGIN FOR EPSILON
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+                       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D, ONLY : CMU,C1,C2,SIGMAK,SIGMAE,
      &                                   VIRT,SCHMIT,KMIN,KMAX,
      &                                   EMIN,EMAX,ALPHA,
@@ -226,8 +226,6 @@
      &                                   PERNORM2,PERPROD,RIMIN,RIMAX,
      &                                   OPTPROD,LIMKF,LIMEF,LIMKS,LIMES
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -475,11 +473,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,RUGOF
+      USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
-!
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -638,11 +634,11 @@
           ELSEIF(IPLAN.GT.((NPLAN+1)/2)) THEN
 !EGR DISTANCE BETWEEN 2 LAYERS
             DISTFOND =  Z(IPOIN2,IPLAN)-Z(IPOIN2,(NPLAN+1)/2)
-!EGR POURQUOI EST-CE QU ON DIVISE PAR LA HAUTEUR DE LA COUCHE DU HAUT ?     
+!EGR POURQUOI EST-CE QU ON DIVISE PAR LA HAUTEUR DE LA COUCHE DU HAUT ?
             D_SURF = (Z(IPOIN2,NPLAN)-Z(IPOIN2,IPLAN))/
      &               (Z(IPOIN2,NPLAN)-Z(IPOIN2,(NPLAN+1)/2))
           ELSE
-!EGR MINIMUM DISTANCE BETWEEN BOTTOM AND UPPER LAYER           
+!EGR MINIMUM DISTANCE BETWEEN BOTTOM AND UPPER LAYER
             DISTFOND = MIN(Z(IPOIN2,(NPLAN+1)/2)-Z(IPOIN2,IPLAN),
      &                     Z(IPOIN2,IPLAN)-Z(IPOIN2,1))
           ENDIF
@@ -842,12 +838,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : LIMKF,LIMEF,LIMKS,LIMES
+      USE DECLARATIONS_SPECIAL
 !
       USE BIEF
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1030,11 +1025,10 @@
       USE INTERFACE_TELEMAC3D, EX_CONDIM => CONDIM
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_SPECIAL
       USE TPXO
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 ! BEGIN OF PART SPECIFIC TO THIS CASE
       INTEGER ITRAC,NFO1
       DOUBLE PRECISION TEMP0,TEMP1,FROUD
@@ -1305,7 +1299,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V7P2
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -1356,6 +1350,11 @@
 !+        V7P1
 !+   Imposed flowrates on the bed.
 !
+!history  J_M HERVOUET (EDF LAB, LNHE)
+!+        15/07/2016
+!+        V7P2
+!+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -1373,9 +1372,8 @@
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
       USE EXCHANGE_WITH_ATMOSPHERE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1390,7 +1388,8 @@
 !
       INTEGER IPOIN2,NP,IBORD,IVIT,ICOT,IDEB,IFRLIQ,IPROF,K,N
       INTEGER IPTFR,ITRAC,IPLAN,I3D
-      LOGICAL YAZMIN
+      LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
+      LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
 ! BEGIN OF PART SPECIFIC TO THIS CASE
@@ -1547,11 +1546,27 @@
       ICOT=0
       IVIT=0
 !
+!     READ ELEVATIONS GIVEN IN THE BINARY BOUNDARY DATA FILE IF PRESENT
+!     -----------------------------------------------------------------
+      IF(T3D_FILES(T3DBND)%NAME(1:1).NE.' ') THEN
+        ! GET H FROM THE BINARY BOUNDARY DATA FILE
+        ! IT IS NECESSARILY IN THE FILE OTHERWISE
+        ! READ_BIN_FRLIQ CALLS PLANTE
+        CALL READ_BIN_FRLIQ
+     &   (T3_01%R,'ELEVATION Z     ',
+     &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
+     &    ENTET,READ_BIN_Z)
+      ELSE
+        READ_BIN_Z = .FALSE.
+      ENDIF
+
 !     LOOP ON ALL 2D BOUNDARY POINTS
 !
+      DEJA = .FALSE.
       DO K=1,NPTFR2
 !
 !     PRESCRIBED ELEVATION GIVEN IN STEERING FILE (NCOTE<>0)
+!     OR IN BINARY BOUNDARY DATA FILE
 !     -------------------------------------------------------
 !
       IF(LIHBOR%I(K).EQ.KENT.AND.NCOTE.NE.0) THEN
@@ -1567,7 +1582,27 @@
         ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN
           N=IPOIN2
           IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(N)
-          HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
+          IF(READ_BIN_Z) THEN
+            ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
+            IF(INFOGR.AND..NOT.DEJA) THEN
+              IF(LNG.EQ.1) WRITE(LU,*) 'COTES AUX FRONTIERES LUES DANS
+     &                     LE FICHIER BINAIRE'
+              IF(LNG.EQ.2) WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
+     &                     IN THE BINARY FILE'
+              DEJA = .TRUE.
+            ENDIF
+            HBOR%R(K) = T3_01%R(N+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
+          ELSE
+            ! GET THE ELEVATION Z FROM THE ASCII FILE
+            IF(INFOGR.AND..NOT.DEJA) THEN
+              IF(LNG.EQ.1) WRITE(LU,*) 'COTES AUX FRONTIERES LUES DANS
+     &                     LE FICHIER ASCII'
+              IF(LNG.EQ.2) WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
+     &                     IN THE ASCII FILE'
+              DEJA = .TRUE.
+            ENDIF
+            HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
+          ENDIF
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSE
           IF(LNG.EQ.1) WRITE(LU,100) NUMLIQ%I(K)
@@ -1713,12 +1748,41 @@
 !
       ENDDO
 !
+!     READ VELOCITIES GIVEN IN THE BINARY BOUNDARY DATA FILE IF PRESENT
+!     WE ONLY READ THE HORIZONTAL COMPONENTS
+!     ------------------------------------------------------------------
+      IF(T3D_FILES(T3DBND)%NAME(1:1).NE.' ') THEN
+        ! GET U FROM THE BINARY BOUNDARY DATA FILE
+        CALL READ_BIN_FRLIQ
+     &   (T3_01%R,'VELOCITY U      ',
+     &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
+     &    ENTET,READ_BIN_U)
+        ! GET V FROM THE BINARY BOUNDARY DATA FILE
+        CALL READ_BIN_FRLIQ
+     &   (T3_02%R,'VELOCITY V      ',
+     &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
+     &    ENTET,READ_BIN_V)
+        IF(.NOT.READ_BIN_U.OR..NOT.READ_BIN_V) THEN
+          IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
+     &                 "VITESSE U OU V MANQUANTE DANS LE",
+     &                 "FICHIER T3DBND"
+          IF(LNG.EQ.2) WRITE(LU,*) "BORD3D: ",
+     &                 "VELOCITY U OR V IS MISSING",
+     &                 "IN THE FILE T3DBND"
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ELSE
+        READ_BIN_U = .FALSE.
+        READ_BIN_V = .FALSE.
+      ENDIF
+
 !     PRESCRIBED VELOCITY GIVEN IN STEERING FILE (NVIT<>0)
+!     OR IN THE BINARY BOUNDARY DATA FILE
 !     -----------------------------------------------------
 !
+      DEJA = .FALSE.
       DO K=1,NPTFR2
-!
-!     THIS VELOCITY IS CONSIDERED NORMAL TO THE BOUNDARY
 !
       IF(LIUBOL%I(K).EQ.KENTU.AND.NVIT.NE.0) THEN
         IVIT=NUMLIQ%I(K)
@@ -1730,9 +1794,32 @@
             ELSE
               N=NBOR3%I(IBORD)
             ENDIF
-            UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
-            VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
-            WBORL%R(IBORD)=0.D0
+            IF(READ_BIN_U.AND.READ_BIN_V) THEN
+              ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
+              IF(INFOGR.AND..NOT.DEJA) THEN
+                IF(LNG.EQ.1) WRITE(LU,*) 'U,V AUX FRONTIERES LUES DANS
+     &                       LE FICHIER BINAIRE'
+                IF(LNG.EQ.2) WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
+     &                       IN THE BINARY FILE'
+                DEJA = .TRUE.
+              ENDIF
+              UBORL%R(IBORD)=T3_01%R(N)
+              VBORL%R(IBORD)=T3_02%R(N)
+              WBORL%R(IBORD)=0.D0
+            ELSE
+              ! THE NORM OF THE VELOCITY IS SET
+              ! VELOCITY ORIENTED ALONG THE NORMAL TO THE BOUNDARY
+              IF(INFOGR.AND..NOT.DEJA) THEN
+                IF(LNG.EQ.1) WRITE(LU,*) 'U,V AUX FRONTIERES LUES DANS
+     &                       LE FICHIER ASCII'
+                IF(LNG.EQ.2) WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
+     &                       IN THE ASCII FILE'
+                DEJA = .TRUE.
+              ENDIF
+              UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
+              VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
+              WBORL%R(IBORD)=0.D0
+            ENDIF
           ENDDO
         ELSE
           IF(LNG.EQ.1) WRITE(LU,200) NUMLIQ%I(K)
@@ -1750,9 +1837,9 @@
 !
       ENDDO
 !
-!     PRESCRIBED TRACER GIVEN IN STEERING FILE,
-!     BUT POSSIBLE OVERWRITING IF LIQUID BOUNDARY FILE IS GIVEN
-!     SEE FUNCTION TR3
+!     PRESCRIBED TRACER GIVEN IN BINARY BOUNDARY DATA FILE OR
+!     IN STEERING FILE, BUT THEN POSSIBLE OVERWRITING
+!     (SEE FUNCTION TR3)
 !     -------------------------------------------------------
 !
 ! BEGIN OF PART SPECIFIC TO THIS CASE
@@ -1777,7 +1864,28 @@
 !
 !
       IF(NTRAC.GT.0.AND.NTRACER.GT.0) THEN
+        DEJA = .FALSE.
         DO ITRAC=1,NTRAC
+!       READ TRACER VALUES GIVEN IN THE BINARY BOUNDARY DATA FILE
+        IF(T3D_FILES(T3DBND)%NAME(1:1).NE.' ') THEN
+          CALL READ_BIN_FRLIQ
+     &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
+     &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
+     &     ENTET,READ_BIN_TR)
+           IF(.NOT.READ_BIN_TR) THEN
+             IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
+     &                    "VALEUR DU TRACEUR ",ITRAC,
+     &                    "MANQUANTE DANS LE FICHIER T3DBND.",
+     &                    "SA VALEUR EST PRISE DANS LE FICHIER ASCII"
+             IF(LNG.EQ.2) WRITE(LU,*) "BORD3D: ",
+     &                    "THE TRACER ", ITRAC, " IS MISSING",
+     &                    "IN THE FILE T3DBND. ITS VALUE IS TAKEN",
+     &                    "IN THE ASCII FILE."
+           ENDIF
+        ELSE
+          READ_BIN_TR = .FALSE.
+        ENDIF
+!
         DO K=1,NPTFR2
         DO NP=1,NPLAN
           IBORD = (NP-1)*NPTFR2+K
@@ -1801,8 +1909,33 @@
               ELSE
                 N=NBOR3%I(IBORD)
               ENDIF
-              TABORL%ADR(ITRAC)%P%R(IBORD)=
-     &                                   TR3(IFRLIQ,ITRAC,N,AT,INFOGR)
+              IF (READ_BIN_TR) THEN
+                ! GET ITRAC VALUES FROM THE BINARY BOUNDARY DATA FILE
+                IF(INFOGR.AND..NOT.DEJA) THEN
+                  IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR DU TRACEUR', ITRAC,
+     &                         'AUX FRONTIERES LUES DANS LE FICHIER
+     &                          BINAIRE'
+                  IF(LNG.EQ.2) WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
+     &                         'AT THE BOUNDARIES READ IN THE
+     &                          BINARY FILE'
+                  DEJA = .TRUE.
+                ENDIF
+                TABORL%ADR(ITRAC)%P%R(IBORD)= T3_01%R(N)
+              ELSE
+                ! GET ITRAC VALUES FROM THE STEERING FILE
+                IF(INFOGR.AND..NOT.DEJA) THEN
+                  IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR DU TRACEUR', ITRAC,
+     &                         'AUX FRONTIERES LUES DANS LE FICHIER
+     &                          ASCII'
+                  IF(LNG.EQ.2) WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
+     &                         'AT THE BOUNDARIES READ IN THE
+     &                          ASCII FILE'
+                  WRITE(LU,*) INFOGR
+                  DEJA = .TRUE.
+                ENDIF
+                TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
+     &                                            N,AT,INFOGR)
+              ENDIF
             ELSE
               IF(LNG.EQ.1) WRITE(LU,300) NUMLIQ%I(K)*NTRAC
 300           FORMAT(1X,'BORD3D : VALEURS IMPOSEES DU TRACEUR',/,
@@ -1821,8 +1954,8 @@
             IF(IPROF.NE.1) THEN
               PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),AT,LT,NP,
      &                         INFOGR,IPROF,ITRAC)
-              IF(IPROF.EQ.2.OR.IPROF.EQ.0) THEN
-!               Rouse concentrations profiles (IPROF=2) or values given by user (IPROF=0)
+              IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
+!               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
               ELSEIF(IPROF.EQ.3) THEN
 !               Normalised concentrations profiles (IPROF=3)
@@ -2089,9 +2222,9 @@
 !       OTHERWISE THEY WILL NOT BE CONSIDERED
         ATABOS%ADR(IND_T)%P%TYPR='Q'
         BTABOS%ADR(IND_T)%P%TYPR='Q'
-! 
+!
         CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,IND_T,IND_S,TA,ATABOS,
-     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)   
+     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
       ENDIF
 !
 !
@@ -2195,11 +2328,10 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -2209,7 +2341,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTRINSIC MOD
-   
+
 !
 !***********************************************************************
 ! USER OUTPUT ACCORDING TO THE VALUES: TO BE IMPLEMENTED
@@ -2261,13 +2393,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
 !
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+      
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NRFO,NPOIN3,NPOIN2,NPLAN,MAXTAB
       DOUBLE PRECISION, INTENT(IN)  :: X(NPOIN3), Y(NPOIN3)
@@ -2276,7 +2406,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(INOUT) :: VARSOR
 !
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+      
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IVAR,I,IPOIN2,IPLAN,INUM(3),I0,IT,IU
       DOUBLE PRECISION EPS,Z_RED,TEMP(NPLAN),U0(NPLAN),T_MIN,T_MAX,U1,
@@ -2284,7 +2414,7 @@
       DOUBLE PRECISION VITU1(NPLAN),VITU2(NPLAN),VITU3(NPLAN),
      &                 TEMP1(NPLAN),TEMP2(NPLAN),TEMP3(NPLAN)
 !
-      CHARACTER(LEN=9) TEXT1
+      CHARACTER(LEN=10) TEXT1
 !
       DATA EPS / 1.D-6 /
 !
@@ -2322,8 +2452,8 @@
 
       DO IVAR=1,MAXTAB
         TEXT1 = TEXT(IVAR)
-        IF (TEXT1=='VITESSE U') IU = IVAR
-        IF (TEXT1=='TEMPERATU') IT = IVAR
+        IF (TEXT1=='VELOCITY U') IU = IVAR
+        IF (TEXT1=='TEMPERATUR') IT = IVAR
       ENDDO
 
       IF(I0.NE.0) THEN
@@ -2388,7 +2518,7 @@
       ENDDO
 
 
- 1001 FORMAT(F7.4,F7.4,F7.4,F7.4,F7.4,F7.4,F7.4)     
+ 1001 FORMAT(F7.4,F7.4,F7.4,F7.4,F7.4,F7.4,F7.4)
 !
 !-----------------------------------------------------------------------
 !

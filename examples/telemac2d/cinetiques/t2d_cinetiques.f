@@ -20,11 +20,10 @@
 !***********************************************************************
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -142,12 +141,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D
 !
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -196,7 +194,7 @@
           IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
           LTT=(LT/LEOPRD)*LEOPRD
           IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-!         FOR GRAPHICAL OUTPUTS          
+!         FOR GRAPHICAL OUTPUTS
           IF(LEO)COMPLEO=COMPLEO+1
         ELSE
 !         FVM
@@ -216,7 +214,7 @@
               LEO=.TRUE.
               COMPLEO=COMPLEO+1
             ENDIF
-            
+
           ENDIF
           IF(LT.GT.PTINIL)THEN
 !           LISTING OUTPUT
@@ -543,10 +541,9 @@
 !
 !**********************************************************************
 !
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -593,8 +590,8 @@
       TEXTE (20) = 'DRIFT ALONG X   M               '
       TEXTE (21) = 'DRIFT ALONG Y   M               '
       TEXTE (22) = 'COURANT NUMBER                  '
-      TEXTE (23) = 'VARIABLE 23     UNIT   ??       '
-      TEXTE (24) = 'VARIABLE 24     UNIT   ??       '
+      TEXTE (23) = 'EXACT HEIGHT    M               '
+      TEXTE (24) = 'EXACT VELOCITY  M/S             '
       TEXTE (25) = 'VARIABLE 25     UNIT   ??       '
       TEXTE (26) = 'VARIABLE 26     UNIT   ??       '
       TEXTE (27) = 'HIGH WATER MARK M               '
@@ -629,6 +626,8 @@
       TEXTPR (20) = 'DRIFT ALONG X   M               '
       TEXTPR (21) = 'DRIFT ALONG Y   M               '
       TEXTPR (22) = 'COURANT NUMBER                  '
+      TEXTPR (23) = 'EXACT HEIGHT    M               '
+      TEXTPR (24) = 'EXACT VELOCITY  M/S             '
       TEXTPR (23) = 'VARIABLE 23     UNIT   ??       '
       TEXTPR (24) = 'VARIABLE 24     UNIT   ??       '
       TEXTPR (25) = 'VARIABLE 25     UNIT   ??       '
