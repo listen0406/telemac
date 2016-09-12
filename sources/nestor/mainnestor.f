@@ -229,7 +229,7 @@
                   ALLOCATE( F(n)%refZ( F(n)%nNodes ), stat=status)
                   ALLOCATE( F(n)%km(   F(n)%nNodes ), stat=status)
 
-                  A(m)%sumInput = 0.0_8
+                  A(m)%sumInput = 0.D0
 
                   F(n)%dZ   = 999.9D0
                   DO i=1, F(n)%nNodes     ! set value in the Field-Structur
@@ -263,7 +263,7 @@
                   DO iCL=1, nGrainClass       !> Only nodes below the planar
                     DO i=1, F(n)%nNodes       !> level are included for it.
                       iMesh = F(n)%Node(i)    !   mesh index of field node
-                      IF( F(n)%dz(i) > 0.0_8 ) A(m)%sumInput
+                      IF( F(n)%dz(i) > 0.D0 ) A(m)%sumInput
      &                  =    A(m)%sumInput
      &                     + dzCL_sis(iCL)%R(iMesh) * F(n)%NodeArea(i)
                     ENDDO
@@ -306,10 +306,10 @@
      &                         ,A(m)%sumInput
 
 
-!                    mySum = 0.0_8                                ! debug
+!                    mySum = 0.D0                                 ! debug
 !                    DO i=1, F(n)%nNodes                          ! debug
 !                      iMesh = F(n)%Node(i)                       ! debug
-!                      IF( F(n)%dz(i) > 0.0_8 ) mySum             ! debug
+!                      IF( F(n)%dz(i) > 0.D0 ) mySum              ! debug
 !     &                     = mySum + F(n)%NodeArea(i)            ! debug
 !                    ENDDO                                        ! debug
 !                    WRITE(6,*)'?> touched area = ',mySum         ! debug

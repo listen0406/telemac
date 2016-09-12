@@ -89,9 +89,9 @@
       ALLOCATE( A( nActions ), stat=status)
       DO m=1, nActions
         ALLOCATE( A(m)%GrainClass(nGrainClass), stat=status)
-        A(m)%GrainClass(:) = -11.1_8  ! initialise array
+        A(m)%GrainClass(:) = -11.1D0  ! initialise array
         ALLOCATE( A(m)%dzCL_ts(nGrainClass), stat=status)
-        A(m)%dzCL_ts(:)    = -11.1_8  ! initialise array  dz per  grainCLass   per  TimeStep
+        A(m)%dzCL_ts(:)    = -11.1D0  ! initialise array  dz per  grainCLass   per  TimeStep
       ENDDO
 !
       REWIND fu
@@ -124,12 +124,12 @@
             IF( countClasses /= nGrainClass )   GrCLNumErr = .True.  !> check number of grain classes in the Action
 
             sumGrainCL = SUM( A(m)%GrainClass(:) )
-            IF( ABS(sumGrainCL - 1.0_8) > eps ) GrCLSumErr = .True.  !> check sum of grain classes  it must be 1
+            IF( ABS(sumGrainCL - 1.D0) > eps ) GrCLSumErr = .True.  !> check sum of grain classes  it must be 1
 
             !> To assure that the sum of the grain classes = 1
             !  we re-calculate the class(1) in dependence
             !  of the other classes:   class(1) = 1 - sum( class(2:n) )
-            A(m)%GrainClass(1)=1.0_8-SUM(A(m)%GrainClass(2:nGrainClass))
+            A(m)%GrainClass(1)=1.D0-SUM(A(m)%GrainClass(2:nGrainClass))
 
           ENDIF   ! Dump_by_time
 
@@ -255,8 +255,8 @@
       DO m=1, nActions   ! check if grain classes are defined correctly
 
         sumGrainCL = SUM( A(m)%GrainClass(:) )
-        IF(      sumGrainCL              > 0.0_8             !> If sum of grain classes is
-     &     .AND. ABS(sumGrainCL - 1.0_8) > eps   ) THEN      !  bigger than 0.0 and not 1
+        IF(      sumGrainCL              > 0.D0             !> If sum of grain classes is
+     &     .AND. ABS(sumGrainCL - 1.D0) > eps   ) THEN      !  bigger than 0.0 and not 1
           WRITE(rCh,'(F16.8)') sumGrainCL    !> convert real value to string and then
           WRITE(rCh,'(16A)') adjustl(rCh)    !  convert string to left-aligned string
           Call ErrMsgAndStop2("while read the Action file          ",36
@@ -265,14 +265,14 @@
      &,"occured in Action: ", 19, m, SRname, ipid      )
         ENDIF
 
-        IF( sumGrainCL < 0.0_8 ) CYCLE !> ok a negative value indicates
+        IF( sumGrainCL < 0.D0 ) CYCLE !> ok a negative value indicates
                                        !  that dummy values are used.
                                        !  Thus we don't recalculate class(1)
 
         !> To assure that the sum of the grain classes = 1
         !  we re-calculate the class(1) in dependence
         !  of the other classes:   class(1) = 1 - sum( class(2:n) )
-        A(m)%GrainClass(1) = 1.0_8 - SUM(A(m)%GrainClass(2:nGrainClass))
+        A(m)%GrainClass(1) = 1.D0 - SUM(A(m)%GrainClass(2:nGrainClass))
       ENDDO
 
       !----------------------------------------------------------------+

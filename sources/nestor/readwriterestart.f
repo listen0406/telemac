@@ -49,8 +49,8 @@
 !
 !
 cd!      manual:   FieldDump < 1    ==> kein Verklappen
-!      manual:   IF( A%MinVolume >= 0.0_8 ) CALL CalcDigVolumeInRadius(...)
-!      manual:         IF( A(m)%GrainClass(1) < -0.0000000_8) CYCLE !> A negative value indicates
+!      manual:   IF( A%MinVolume >= 0.D0 ) CALL CalcDigVolumeInRadius(...)
+!      manual:         IF( A(m)%GrainClass(1) < -0.D0) CYCLE !> A negative value indicates
 !                                                     !  that dummy values are used
 !
 !      manual: in general all dummy values must be negative ( or zero ? )

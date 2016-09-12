@@ -93,14 +93,14 @@
 !     |                                                                |
       IF( A%FirstTimeActive ) THEN !___________________________________|
         A%State = 1     ! 1 = Action currently active
-        A%DumpVolume = 0.0_8
+        A%DumpVolume = 0.D0
         ALLOCATE( F%refZ(      F%nNodes ), stat=status)
         ALLOCATE( F%km(        F%nNodes ), stat=status)
         ALLOCATE( F%NodeToDig( F%nNodes ), stat=status)
         !ALLOCATE( layCL(    nGrainClass ), stat=status)
         !ALLOCATE( heapCL(   nGrainClass ), stat=status)
 
-        !A%sumInput = 0.0_8  ! initialisation
+        !A%sumInput = 0.D0  ! initialisation
         WRITE(6,*)'?> A%ReferezLevel = ',A%ReferezLevel  ! debug test
 
         CALL Set_RefLevelByProfiles( F, A%ReferezLevel) ! the result is F%refZ(:)
@@ -136,7 +136,7 @@
 
 
 
-        IF( A%MinVolume > 0.0_8 ) THEN
+        IF( A%MinVolume > 0.D0 ) THEN
 !         CALL CalcDigVolumeInRadius( A, F, z_sis, KNOGL )  !> The result is F%NodeToDig(:)
           CALL CalcDigVolumeInRadius( A, F, z_sis, KNOLG )  !> The result is F%NodeToDig(:)
         ENDIF                                               !  and F%nNodeToDig
@@ -146,8 +146,8 @@
           WRITE(6,1234)' ?> DibyCr',ipid,'F%nNodeToDig  =',F%nNodeToDig! debug test
         ENDIF
 
-        A%GrainClass(:) = 0.0_8
-        A%DumpVolume    = 0.0_8
+        A%GrainClass(:) = 0.D0
+        A%DumpVolume    = 0.D0
 
         A%FirstTimeActive = .FALSE.    !_______________________________
       ENDIF  ! FirstTimeActive                                         |
@@ -166,12 +166,12 @@
       ! To know what sediment mixture the digger will grab, we combine
       ! the active layer and the evolution.
 
-      heapCL(:)       = 0.0_8              !> Initialisation must happen here AND again below
+      heapCL(:)       = 0.D0              !> Initialisation must happen here AND again below
       nLessNodesToDig = 0
       IF( F%nNodeToDig > 0 ) THEN
         A%tsCount = A%tsCount + 1          !> Count time steps while digger is working
         dzDig_ts  = dt_ts * A%DigRate      !> Depth to dig during one time step
-        heapCL(:) = 0.0_8
+        heapCL(:) = 0.D0
         DO i=1, F%nNodes
 
           IF( .NOT. F%NodeToDig(i) ) CYCLE
@@ -179,7 +179,7 @@
           dzDig = dzDig_ts
           iMesh = F%Node(i)
 
-          dzEvo_sis = 0.0_8
+          dzEvo_sis = 0.D0
           DO iCL=1, nGrainClass
             dzEvo_sis  =   dzEvo_sis + dzCL_sis(iCL)%R(iMesh)  !> Sum of evolution of all classes
                                                                !  at node at current time step
@@ -266,7 +266,7 @@
       WRITE(6,1234)' ?> DibyCr',ipid,'         heap  = ', heap         ! debug test
 
 
-      IF( A%DumpVolume < 0.0_8 ) A%DumpVolume = 0.0_8  !  In case in subroutine Dump_by_Rate
+      IF( A%DumpVolume < 0.D0 ) A%DumpVolume = 0.D0  !  In case in subroutine Dump_by_Rate
                                                        !> A%DumpVolume was set to -1.0
 
       ! Add per class   volume of dug material and DumpVolume
@@ -284,12 +284,12 @@
 
 
       IF(       F%nNodeToDig  >  0                 !  Digging not accomplished
-     &    .AND. A%DumpVolume  >  0.0_8  ) THEN     !  Dumping not accomplished
+     &    .AND. A%DumpVolume  >  0.D0  ) THEN     !  Dumping not accomplished
 
         A%GrainClass(:) = heapCL(:) / A%DumpVolume
                           !......................!----- convert thickness to fraction
 
-        IF(abs(A%DumpVolume - SUM(heapCL(:))) .GE. 0.00000001_8 ) THEN ! debug
+        IF(abs(A%DumpVolume - SUM(heapCL(:))) .GE. 0.00000001D0 ) THEN ! debug
           WRITE(*,*)'?>  SumheapCL(:)    =', SUM( heapCL(:) )          ! debug
           WRITE(*,*)'?>  A%DumpVolume    =', A%DumpVolume              ! debug
           WRITE(*,*)'?>  A%GrainClass(:) =', A%GrainClass(:)           ! debug

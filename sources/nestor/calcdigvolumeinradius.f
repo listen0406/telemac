@@ -90,8 +90,8 @@
           x = F%X(iField )           !  is marked as to dig. That's why we save his location.
           y = F%Y(iField )           !  This must be done before P_ISUM(hitNodeToDig)
         ELSE
-          x = 0.0_8                  !> The "global node" does not
-          y = 0.0_8                  !  reside in this partition
+          x = 0.D0                  !> The "global node" does not
+          y = 0.D0                  !  reside in this partition
         ENDIF
 
         hitNodeToDig = P_ISUM( hitNodeToDig ) !> Count and broadcast number of hits.
@@ -108,7 +108,7 @@
           y = y / DBLE( hitNodeToDig )  !  We have to compensate this.
         ENDIF
 
-        DigVolumeInRadius = 0.0_8
+        DigVolumeInRadius = 0.D0
         k = 0
         DO j=1,F%nNodes                       !> Now every partition got the coordinates
           IF( .NOT. F%NodeToDig(j) ) CYCLE    !  of the center point of the test radius.
@@ -146,7 +146,7 @@
 
           x = F%X(i)
           y = F%Y(i)
-          DigVolumeInRadius = 0.0_8
+          DigVolumeInRadius = 0.D0
           k = 0
           DO j=1,F%nNodes
             IF( .NOT. F%NodeToDig(j) ) CYCLE

@@ -63,7 +63,7 @@
       absAB  = SQRT( xAB**2 + yAB**2 )
       distPP = abs( xAC*yAB - yAC*xAB ) / absAB   !> Distance profile1 - profile2
                                                   !  keywords: point,line distance, 2D
-      IF(distPP < 1.e-8_8 ) Call ErrMsgAndStop2(
+      IF(distPP < 1.D-8 ) Call ErrMsgAndStop2(
      &  " ",1,"reason: Profiles are super narrow !",35
      & ," ",1,"        Fit profile  ",21, ip,  SRname, ipid )
 
@@ -90,16 +90,16 @@
         !  step 2) if the sign of DetACAN and DetBDBN is the same      |
         !          Point N is not between the line-AB and line-CD      |
         !               ==> next loop                  ________________|
-        IF(     (DetABAN < 0.0_8 .AND. DetCDCN < 0.0_8)            ! test step 1
-     &      .OR.(DetABAN > 0.0_8 .AND. DetCDCN > 0.0_8)  )  CYCLE  ! node is not between the lines
+        IF(     (DetABAN < 0.D0 .AND. DetCDCN < 0.D0)            ! test step 1
+     &      .OR.(DetABAN > 0.D0 .AND. DetCDCN > 0.D0)  )  CYCLE  ! node is not between the lines
 
         xBN     = xN - xB              !> vector BN: x component
         yBN     = yN - yB              !>     "      y component
         DetACAN = xAC*yAN - yAC*xAN    !> determinate of vectors AC and AN
         DetBDBN = xBD*yBN - yBD*xBN    !> determinate of vectors BD and BN
 
-        IF(     (DetACAN < 0.0_8 .AND. DetBDBN < 0.0_8)            ! test step 2
-     &      .OR.(DetACAN > 0.0_8 .AND. DetBDBN > 0.0_8)  )  CYCLE  !> node is not between the lines
+        IF(     (DetACAN < 0.D0 .AND. DetBDBN < 0.D0)            ! test step 2
+     &      .OR.(DetACAN > 0.D0 .AND. DetBDBN > 0.D0)  )  CYCLE  !> node is not between the lines
 
         !> node is inside the quadrangle
 
