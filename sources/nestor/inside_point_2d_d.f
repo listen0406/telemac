@@ -57,11 +57,11 @@
 !
       INTEGER , INTENT(IN) :: NYX
       LOGICAL, INTENT(INOUT) :: LRINC, LFIT
-      REAL (KIND=8), INTENT(INOUT)   :: YX(2,NYX), XP, YP
+      REAL (KIND=R8), INTENT(INOUT)   :: YX(2,NYX), XP, YP
 !
       INTEGER            :: NA,NP,NS,I,J,K,N
       LOGICAL            :: TRIN,TQXIJ,TQXI,TQYJ,TQXJ
-      REAL (KIND=8)      :: DXP, DYP, DYX1J,DYX2J,DYX1I,DYX2I,DYX1NA
+      REAL (KIND=R8)      :: DXP, DYP, DYX1J,DYX2J,DYX1I,DYX2I,DYX1NA
      &                     ,DYX2NA,DYS
 !
 !     PROGRAMMBEGINN

@@ -3,7 +3,7 @@
 !**                                               *********************************************
 
       TYPE  :: t_PointerToArrayOfReals
-        REAL (KIND=8), POINTER, DIMENSION (:) :: R
+        REAL (KIND=R8), POINTER, DIMENSION (:) :: R
       END TYPE t_PointerToArrayOfReals
 
 

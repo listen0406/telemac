@@ -10,7 +10,7 @@
       IMPLICIT NONE
       TYPE(t_Action),INTENT(INOUT) :: A                            !
       TYPE(t_Field) ,INTENT(INOUT) :: F                            !
-      REAL (KIND=8), INTENT(IN)    :: z_sis(:)  ! z-coordinate [ m ]  (assumed-shape array)
+      REAL (KIND=R8), INTENT(IN)    :: z_sis(:)  ! z-coordinate [ m ]  (assumed-shape array)
 !     INTEGER       ,INTENT(IN)    :: KNOGL(:)  ! index list: Global to Local node index
       INTEGER       ,INTENT(IN)    :: KNOLG(:)  ! index list: Local to Global node index
 
@@ -22,9 +22,9 @@
       !------- local variables ---------------
       INTEGER              ::  i,ii, j, k, kk, iMesh, iField, status
       INTEGER              ::  hitNodeToDig = 0
-      REAL (KIND=8)        ::  x, y
-      REAL (KIND=8)        ::  sqrdRadius,  sqrdDist
-      REAL (KIND=8)        ::  DigVolumeInRadius
+      REAL (KIND=R8)        ::  x, y
+      REAL (KIND=R8)        ::  sqrdRadius,  sqrdDist
+      REAL (KIND=R8)        ::  DigVolumeInRadius
 
       INTEGER,ALLOCATABLE
      &       ,DIMENSION(:) ::  iM2iF ! iMesh(= local) node index to Field node index

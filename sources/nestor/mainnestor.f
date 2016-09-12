@@ -30,13 +30,13 @@
           IMPLICIT NONE                                                !
           TYPE(t_Action),INTENT(INOUT) :: A            ! Action        !
           TYPE(t_Field) ,INTENT(INOUT) :: F            ! Field         !
-          REAL (KIND=8) ,INTENT(IN)    :: dt_ts        ! time-step-duration  [ s ]
-          REAL (KIND=8) ,INTENT(IN)    :: z_sis(:)     ! bottom [ m+NN ] assumed-shape array
-          REAL (KIND=8) ,INTENT(IN)    :: AVAIL(:,:,:) ! assumed-shape array
+          REAL (KIND=R8) ,INTENT(IN)    :: dt_ts        ! time-step-duration  [ s ]
+          REAL (KIND=R8) ,INTENT(IN)    :: z_sis(:)     ! bottom [ m+NN ] assumed-shape array
+          REAL (KIND=R8) ,INTENT(IN)    :: AVAIL(:,:,:) ! assumed-shape array
           TYPE( t_PointerToArrayOfReals )                              !
      &                  ,INTENT(INOUT) :: dzCL_sis(:)  !  bedload evolution per Class  [ m ]
-          REAL (KIND=8) ,INTENT(IN)    :: ELAY0        ! activLayerThickness  [ m ]
-          REAL (KIND=8) ,INTENT(IN)    :: time         ! time [ s ]    !
+          REAL (KIND=R8) ,INTENT(IN)    :: ELAY0        ! activLayerThickness  [ m ]
+          REAL (KIND=R8) ,INTENT(IN)    :: time         ! time [ s ]    !
           INTEGER       ,INTENT(IN)    :: KNOLG(:)     ! index list: Local to Global node index
 !         INTEGER       ,INTENT(IN)    :: KNOGL(:)     ! index list: Global to Local node index
           INTEGER       ,INTENT(IN)    :: m            ! number of Action
@@ -56,13 +56,13 @@
           IMPLICIT NONE                                                !
           TYPE(t_Action),INTENT(INOUT) :: A            ! Action        !
           TYPE(t_Field) ,INTENT(INOUT) :: F            ! Field         !
-          REAL (KIND=8) ,INTENT(IN)    :: dt_ts        ! time-step-duration  [ s ]
-          REAL (KIND=8) ,INTENT(IN)    :: z_sis(:)     ! bottom [ m+NN ] assumed-shape array
-          REAL (KIND=8) ,INTENT(IN)    :: AVAIL(:,:,:) ! assumed-shape array
+          REAL (KIND=R8) ,INTENT(IN)    :: dt_ts        ! time-step-duration  [ s ]
+          REAL (KIND=R8) ,INTENT(IN)    :: z_sis(:)     ! bottom [ m+NN ] assumed-shape array
+          REAL (KIND=R8) ,INTENT(IN)    :: AVAIL(:,:,:) ! assumed-shape array
           TYPE( t_PointerToArrayOfReals )                              !
      &                  ,INTENT(INOUT) :: dzCL_sis(:)  !  bedload evolution per Class  [ m ]
-          REAL (KIND=8) ,INTENT(IN)    :: ELAY0        ! activLayerThickness  [ m ]
-          REAL (KIND=8) ,INTENT(IN)    :: time         ! time [ s ]    !
+          REAL (KIND=R8) ,INTENT(IN)    :: ELAY0        ! activLayerThickness  [ m ]
+          REAL (KIND=R8) ,INTENT(IN)    :: time         ! time [ s ]    !
           INTEGER       ,INTENT(IN)    :: KNOLG(:)     ! index list: Local to Global node index
 !         INTEGER       ,INTENT(IN)    :: KNOGL(:)     ! index list: Global to Local node index
           INTEGER       ,INTENT(IN)    :: m            ! number of Action
@@ -71,11 +71,11 @@
 
 
       INTEGER      , INTENT(IN)    :: ts            !  time-step
-      REAL (KIND=8) ,INTENT(IN)    :: dt_ts_sis     !  time-step-duration  [ s ]
-      REAL (KIND=8) ,INTENT(IN)    :: time          !  time [s]
-      REAL (KIND=8) ,INTENT(IN)    :: ELAY0         !  activLayerThickness [ m ]
-      REAL (KIND=8), INTENT(IN)    :: z_sis(:)      !  bottom [ m+NN ]  (assumed-shape array)
-      REAL (KIND=8) ,INTENT(IN)    :: AVAIL(:,:,:)  !  assumed-shape array
+      REAL (KIND=R8) ,INTENT(IN)    :: dt_ts_sis     !  time-step-duration  [ s ]
+      REAL (KIND=R8) ,INTENT(IN)    :: time          !  time [s]
+      REAL (KIND=R8) ,INTENT(IN)    :: ELAY0         !  activLayerThickness [ m ]
+      REAL (KIND=R8), INTENT(IN)    :: z_sis(:)      !  bottom [ m+NN ]  (assumed-shape array)
+      REAL (KIND=R8) ,INTENT(IN)    :: AVAIL(:,:,:)  !  assumed-shape array
       INTEGER       ,INTENT(IN)    :: KNOLG(:)      ! index list: Local to Global node index
 !     INTEGER       ,INTENT(IN)    :: KNOGL(:)      ! index list: Global to Local node index
       TYPE( t_PointerToArrayOfReals )
@@ -90,10 +90,10 @@
 
       !------- local variables ---------------
       INTEGER              :: i, n, m, iMesh, iCL, status
-      REAL (KIND=8)        :: dt_ts     ! time-step-duration respecting MorpholFactor   [ s ]
-      REAL (KIND=8)        :: max_dz_dt
+      REAL (KIND=R8)        :: dt_ts     ! time-step-duration respecting MorpholFactor   [ s ]
+      REAL (KIND=R8)        :: max_dz_dt
 
-      !REAL (KIND=8), SAVE  :: mySum    = 0.0D0 ! debug
+      !REAL (KIND=R8), SAVE  :: mySum    = 0.0D0 ! debug
 
       !INTEGER, SAVE        :: countDump = 0            ! debug
 

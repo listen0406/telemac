@@ -9,7 +9,7 @@
 
       IMPLICIT NONE
 
-      REAL (KIND=8) ,INTENT(IN)    :: time          !  time [s]
+      REAL (KIND=R8) ,INTENT(IN)    :: time          !  time [s]
       CHARACTER(8)  ,INTENT(IN)    :: whatToDo
 
       !------- local variables ---------------
@@ -63,7 +63,7 @@ cd!      manual:   FieldDump < 1    ==> kein Verklappen
 !      Annahme :
 !      Annahme :
 
-!      ?Frage: wird  CALL PARCOM(T13,2,MESH) nach meinen Tests nicht benötigt
+!      ?Frage: wird  CALL PARCOM(T13,2,MESH) nach meinen Tests nicht benï¿½tigt
 !      ?       aber warum wird es in Telemac immer in kombination mit siehe unten
 !      ?      aufgerufen
 !      ?      CALL VECTOR(T13,'=','MASBAS          '
@@ -71,7 +71,7 @@ cd!      manual:   FieldDump < 1    ==> kein Verklappen
 !      ?!         IF(NCSIZE.GT.1) CALL PARCOM(T13,2,MESH)
 
 !
-!      to do:  Berücksichtigung von Ein- , Austrag in action field durch Transport
+!      to do:  Berï¿½cksichtigung von Ein- , Austrag in action field durch Transport
 !
 !      to do:  min Baggermenge   Problem ist  die Parallelisierung !! ist erledigt ?
 !
@@ -81,20 +81,20 @@ cd!      manual:   FieldDump < 1    ==> kein Verklappen
 !                ungetestet:  ENDIF
 !
 !      to do:  RefWSP: aus Dreiecks-Gitter interpolieren
-!      to do:  RefWSP: mehrere Ref-horizonte ermöglichen
+!      to do:  RefWSP: mehrere Ref-horizonte ermï¿½glichen
 !      to do:  SR: Dig_by_Criterion  layCL(:), heapCL(:)   bisher nicht deallociert
 !      to do:
 !      to do:  EXTERNAL  P_SYNC   wann ist die EXTERNAL Anweisung zwingend ?
 !      to do:
-!      to do:  restart:  beim Einlesen der Restartdatei auf gleiche Prozessorzahl prüfen und ggf. error message
+!      to do:  restart:  beim Einlesen der Restartdatei auf gleiche Prozessorzahl prï¿½fen und ggf. error message
 !      to do:
 !      to do:  Fehlermeldung auf Prozessor 0 lenken
 !      to do:
 !      to do:  Fehler/unplausibles Verhalten wenn "DigDepth" kleiner "CritDepth"
 !      to do:
-!      to do:  "ActionType"   "ActionTypeStr"   eins von beiden ist überflüssig
+!      to do:  "ActionType"   "ActionTypeStr"   eins von beiden ist ï¿½berflï¿½ssig
 !      to do:
-!      to do:  "DumpPlanar =  TRUE" sollte auch beim "Dig_by_criterion" möglich sein
+!      to do:  "DumpPlanar =  TRUE" sollte auch beim "Dig_by_criterion" mï¿½glich sein
 !      to do:
 !      to do:  Bei Einlese-Schleifen IOSTAT = stat ; if(stat.NE.0) testen
 !      to do:  bzw. END = 600 einbauen

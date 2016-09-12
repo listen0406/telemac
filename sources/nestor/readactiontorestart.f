@@ -8,13 +8,13 @@
      &                     , ParallelComputing
       IMPLICIT NONE
 
-      !REAL (KIND=8) ,INTENT(INOUT)    :: time          !  time [s]
+      !REAL (KIND=R8) ,INTENT(INOUT)    :: time          !  time [s]
       CHARACTER(128),INTENT(IN)       :: fileName
 
       !------- local variables ---------------
       INTEGER :: i, n, fu  ! fu: file unit
       CHARACTER (128) :: zeile, valuePart
-      REAL (KIND=8)   :: time
+      REAL (KIND=R8)   :: time
 
 
       WRITE(6,*)'?>-------  SR ReadActionToRestart ----------'

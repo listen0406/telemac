@@ -20,7 +20,7 @@
                                                                        !
           IMPLICIT NONE                                                !
           TYPE(t_Action),INTENT(INOUT) :: A                            !
-          REAL (KIND=8) ,INTENT(IN)    :: dt_ts       ! time-step-duration  [ s ]
+          REAL (KIND=R8) ,INTENT(IN)    :: dt_ts       ! time-step-duration  [ s ]
           TYPE( t_PointerToArrayOfReals )                              !
      &                  ,INTENT(INOUT) :: dzCL_sis(:)                  !
         END SUBROUTINE Dump_by_Rate                                    !
@@ -28,13 +28,13 @@
 
       TYPE(t_Action),INTENT(INOUT) :: A
       TYPE(t_Field) ,INTENT(INOUT) :: F
-      REAL (KIND=8), INTENT(IN)    :: dt_ts
-      REAL (KIND=8), INTENT(IN)    :: z_sis(:)     ! bottom [m+NN] at time (assumed-shape array)
+      REAL (KIND=R8), INTENT(IN)    :: dt_ts
+      REAL (KIND=R8), INTENT(IN)    :: z_sis(:)     ! bottom [m+NN] at time (assumed-shape array)
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)
-      REAL (KIND=8) ,INTENT(IN)    :: AVAIL(:,:,:) ! debug test!  assumed-shape array
-      REAL (KIND=8) ,INTENT(IN)    :: ELAY0        !  activLayerThickness  [ m ]
-      REAL (KIND=8) ,INTENT(IN)    :: time         !  time [s]
+      REAL (KIND=R8) ,INTENT(IN)    :: AVAIL(:,:,:) ! debug test!  assumed-shape array
+      REAL (KIND=R8) ,INTENT(IN)    :: ELAY0        !  activLayerThickness  [ m ]
+      REAL (KIND=R8) ,INTENT(IN)    :: time         !  time [s]
       INTEGER       ,INTENT(IN)    :: KNOLG(:)     ! index list: Local to Global node index
 !      INTEGER       ,INTENT(IN)    :: KNOGL(:)     ! index list: Global to Local node index
       INTEGER       ,INTENT(IN)    :: m            ! number of Action
@@ -46,15 +46,15 @@
       !------- local variables ---------------
       INTEGER            :: i, iCL, iMesh, status, nodeIndex
       INTEGER            :: nLessNodesToDig = 0
-      REAL (KIND=8)      :: dzDig_ts, dzDig
-      REAL (KIND=8)      :: dzEvo_sis
-      !REAL (KIND=8)      :: x, y
-      REAL (KIND=8)      :: remainingDepthToDig
+      REAL (KIND=R8)      :: dzDig_ts, dzDig
+      REAL (KIND=R8)      :: dzEvo_sis
+      !REAL (KIND=R8)      :: x, y
+      REAL (KIND=R8)      :: remainingDepthToDig
 
-      REAL (KIND=8)                       :: heap   !> total dug volume of all FieldNodes
-      REAL (KIND=8),ALLOCATABLE                     !  during the current timestep
+      REAL (KIND=R8)                       :: heap   !> total dug volume of all FieldNodes
+      REAL (KIND=R8),ALLOCATABLE                     !  during the current timestep
      &             ,SAVE ,DIMENSION   (:) :: heapCL !> total dug volume per grain class of all
-      REAL (KIND=8),ALLOCATABLE                     !  FieldNodes during the current timestep
+      REAL (KIND=R8),ALLOCATABLE                     !  FieldNodes during the current timestep
      &             ,SAVE ,DIMENSION   (:) :: layCL
 
 

@@ -14,7 +14,7 @@
       INTEGER :: n, j, fu  ! fu: file unit
       INTEGER :: partition
       CHARACTER (128) :: zeile
-      REAL (KIND=8)   ::  time          !  time [s]
+      REAL (KIND=R8)   ::  time          !  time [s]
 
 
 

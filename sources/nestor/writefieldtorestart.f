@@ -8,7 +8,7 @@
      &                     , ParallelComputing
       IMPLICIT NONE
 
-      REAL (KIND=8) ,INTENT(IN)    :: time          !  time [s]
+      REAL (KIND=R8) ,INTENT(IN)    :: time          !  time [s]
       CHARACTER(128),INTENT(IN)    :: fileName
 
       !------- local variables ---------------

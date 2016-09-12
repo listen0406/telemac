@@ -9,13 +9,13 @@
 !
       IMPLICIT NONE
       TYPE(t_Action),INTENT(INOUT) :: A
-      REAL (KIND=8), INTENT(IN)    :: dt_ts      ! time-step-duration  [ s ]
+      REAL (KIND=R8), INTENT(IN)    :: dt_ts      ! time-step-duration  [ s ]
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_sis(:)
 !
       !------- local variables ---------------
       INTEGER            :: i, iCL, iMesh ,n  !  , status
-      REAL (KIND=8)      :: dz_ts
+      REAL (KIND=R8)      :: dz_ts
 
       WRITE(6,*)'?>-------  SR Dump_by_Rate -----------------'
 !

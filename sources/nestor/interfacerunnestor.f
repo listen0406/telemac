@@ -22,12 +22,12 @@
      &                                , NSICLA   ! Number of SIze CLAsses (=nGrainClass)
 !    &                                , sizeKNOGL! size of array KNOGL
       INTEGER       ,INTENT(IN)    :: LT         ! time-step Telemac
-      REAL (KIND=8) ,INTENT(IN)    :: DTS, AT0   ! time-step-duration , time
-      REAL (KIND=8) ,INTENT(IN)    :: ELAY0      ! thickness of ActivLayer
-!     REAL (KIND=8) ,INTENT(IN)
+      REAL (KIND=R8) ,INTENT(IN)    :: DTS, AT0   ! time-step-duration , time
+      REAL (KIND=R8) ,INTENT(IN)    :: ELAY0      ! thickness of ActivLayer
+!     REAL (KIND=R8) ,INTENT(IN)
 !    &          ,DIMENSION (NPOIN) :: meshX, meshY ! x-, y- coordinate
 !    &                               ,ZF           ! current bottom (at time AT0)
-      REAL (KIND=8) ,INTENT(IN)
+      REAL (KIND=R8) ,INTENT(IN)
      &          ,DIMENSION (NPOIN) :: ZF           ! current bottom (at time AT0)
 !     TYPE(BIEF_OBJ),INTENT(IN)    :: ZF         ! current bottom (at time AT0)
       TYPE(BIEF_OBJ),INTENT(INOUT) :: ZFCL_C      ! bedload evolution for each sediment class
@@ -35,7 +35,7 @@
       TYPE( t_PointerToArrayOfReals )
      & , ALLOCATABLE, SAVE , DIMENSION (:)      :: dzCL_sis
 
-      REAL (KIND=8) ,INTENT(IN)
+      REAL (KIND=R8) ,INTENT(IN)
      &              ,DIMENSION (NPOIN,1,NSICLA) :: AVAIL
 
       INTEGER       ,INTENT(IN)
@@ -51,12 +51,12 @@
 
       LOGICAL , SAVE   ::  firstTime_InterFaceRunNestor = .TRUE.
 
-!       REAL (KIND=8), POINTER, DIMENSION (:)  :: ptr2
+!       REAL (KIND=R8), POINTER, DIMENSION (:)  :: ptr2
 
-      !  assumed-shape arrays:  Übergabe von Datenfeldern an Unterprogramme
-      !> ohne Größenangaben(engl. assumed-shape arrays). Dies funktioniert
-      !> nur wenn in der aufrufenden Programmeinheit der interface-Block für
-      !> das Unterprogramm angeführt wird.
+      !  assumed-shape arrays:  ï¿½bergabe von Datenfeldern an Unterprogramme
+      !> ohne Grï¿½ï¿½enangaben(engl. assumed-shape arrays). Dies funktioniert
+      !> nur wenn in der aufrufenden Programmeinheit der interface-Block fï¿½r
+      !> das Unterprogramm angefï¿½hrt wird.
       INTERFACE !-----------------------------------------------------+
         SUBROUTINE MainNestor                                        !
 !    &    (   ts, dts, time, ELAY0, z_sis, x_sis, y_sis               !
@@ -71,13 +71,13 @@
           IMPLICIT NONE                                               !
                                                                       !
           INTEGER       ,INTENT(IN)    ::  ts             ! time-step
-          REAL (KIND=8) ,INTENT(IN)    :: dts             ! time-step-duration  [ s ]
-          REAL (KIND=8) ,INTENT(IN)    :: time            ! time [ s ]
-          REAL (KIND=8) ,INTENT(IN)    :: ELAY0           ! activLayerThickness  [ m ]
-          REAL (KIND=8) ,INTENT(IN)    :: z_sis (:)       ! current bottom [ m+NN ] assumed-shape array
-         !REAL (KIND=8) ,INTENT(IN)    :: x_sis (:)       ! x-koord [ m ] assumed-shape array
-         !REAL (KIND=8) ,INTENT(IN)    :: y_sis (:)       ! y-koord [ m ] assumed-shape array
-          REAL (KIND=8) ,INTENT(IN)    :: AVAIL (:,:,:)   ! assumed-shape array
+          REAL (KIND=R8) ,INTENT(IN)    :: dts             ! time-step-duration  [ s ]
+          REAL (KIND=R8) ,INTENT(IN)    :: time            ! time [ s ]
+          REAL (KIND=R8) ,INTENT(IN)    :: ELAY0           ! activLayerThickness  [ m ]
+          REAL (KIND=R8) ,INTENT(IN)    :: z_sis (:)       ! current bottom [ m+NN ] assumed-shape array
+         !REAL (KIND=R8) ,INTENT(IN)    :: x_sis (:)       ! x-koord [ m ] assumed-shape array
+         !REAL (KIND=R8) ,INTENT(IN)    :: y_sis (:)       ! y-koord [ m ] assumed-shape array
+          REAL (KIND=R8) ,INTENT(IN)    :: AVAIL (:,:,:)   ! assumed-shape array
           INTEGER       ,INTENT(IN)    :: KNOLG (:)       ! index list: Local to Global node index
          !INTEGER       ,INTENT(IN)    :: KNOGL (:)       ! index list: Global to Local node index
           TYPE( t_PointerToArrayOfReals )                             !

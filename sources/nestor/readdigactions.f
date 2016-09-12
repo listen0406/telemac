@@ -17,8 +17,8 @@
       CHARACTER (128) :: line
       CHARACTER (128) :: fileName
 
-      REAL (KIND=8)   :: sumGrainCL
-      REAL (KIND=8)   :: DateStringToSeconds  ! function
+      REAL (KIND=R8)   :: sumGrainCL
+      REAL (KIND=R8)   :: DateStringToSeconds  ! function
       EXTERNAL        :: DateStringToSeconds  ! function
       LOGICAL         :: ThreeDigitsNumeral   ! function
       EXTERNAL        :: ThreeDigitsNumeral   ! function

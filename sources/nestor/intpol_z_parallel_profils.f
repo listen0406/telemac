@@ -9,21 +9,21 @@
       IMPLICIT NONE
       TYPE(t_Field) ,INTENT(INOUT) :: F
 
-      REAL (KIND=8),INTENT(IN) :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD ! points:  A,B,C,D
-      REAL (KIND=8),INTENT(IN) :: P1km, P2km  ! measure of river length: profile1, profile2
+      REAL (KIND=R8),INTENT(IN) :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD ! points:  A,B,C,D
+      REAL (KIND=R8),INTENT(IN) :: P1km, P2km  ! measure of river length: profile1, profile2
       INTEGER,INTENT(IN)       :: ip          ! index of profile1
 
       !------- local variables ---------------
       INTEGER         :: i
-      REAL (KIND=8)   :: distNP, distPP                ! distance: profile-1 - point N, profile-1 - profile-2
-      REAL (KIND=8)   :: xN,yN, xSa,ySa, xSb,ySb       ! point N, Sa, Sb
-      REAL (KIND=8)   :: xAB,yAB, xAC,yAC, xAN,yAN     ! vetkors: AB, AC, AN
-      REAL (KIND=8)   :: xBD,yBD, xBN,yBN              ! vetkors: BD, BN
-      REAL (KIND=8)   :: xCD,yCD ,xCN,yCN              ! vetkors: CD, CN
-      REAL (KIND=8)   :: absAB, faktor1, faktor2
-      REAL (KIND=8)   :: distSaN, distSaSb
-      REAL (KIND=8)   :: z1, z2                        ! interpolated z-values between: zA zB , zC zD
-      REAL (KIND=8)   :: DetABAN, DetCDCN, DetACAN, DetBDBN
+      REAL (KIND=R8)   :: distNP, distPP                ! distance: profile-1 - point N, profile-1 - profile-2
+      REAL (KIND=R8)   :: xN,yN, xSa,ySa, xSb,ySb       ! point N, Sa, Sb
+      REAL (KIND=R8)   :: xAB,yAB, xAC,yAC, xAN,yAN     ! vetkors: AB, AC, AN
+      REAL (KIND=R8)   :: xBD,yBD, xBN,yBN              ! vetkors: BD, BN
+      REAL (KIND=R8)   :: xCD,yCD ,xCN,yCN              ! vetkors: CD, CN
+      REAL (KIND=R8)   :: absAB, faktor1, faktor2
+      REAL (KIND=R8)   :: distSaN, distSaSb
+      REAL (KIND=R8)   :: z1, z2                        ! interpolated z-values between: zA zB , zC zD
+      REAL (KIND=R8)   :: DetABAN, DetCDCN, DetACAN, DetBDBN
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 
       !

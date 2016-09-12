@@ -9,17 +9,17 @@
       IMPLICIT NONE
 
       TYPE(t_Field) ,INTENT(INOUT) :: Fld
-      REAL (KIND=8) ,INTENT(IN)    :: TargetVolume   !  DumpVolume (doWhat = 1)
+      REAL (KIND=R8) ,INTENT(IN)    :: TargetVolume   !  DumpVolume (doWhat = 1)
                                                      !> DigVolume  (doWhat = 2)
       INTEGER       ,INTENT(IN)    :: doWhat
 
       DOUBLE PRECISION     P_DSUM
       EXTERNAL             P_DSUM
 
-      REAL (KIND=8)    :: Vol, offset, step, accuracy
+      REAL (KIND=R8)    :: Vol, offset, step, accuracy
       INTEGER          :: i, iteration, iBigger, iSmaller, iOld
 
-      REAL (KIND=8), ALLOCATABLE, DIMENSION(:) ::   testZ
+      REAL (KIND=R8), ALLOCATABLE, DIMENSION(:) ::   testZ
 
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
       TYPE(t_String_Length) :: ErrMsge! error message

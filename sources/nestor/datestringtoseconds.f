@@ -18,11 +18,11 @@
       CHARACTER (128), INTENT(IN) :: timeString !> date given in a character string
       INTEGER        , INTENT(IN) :: lineCount  !> current line number of DigAction file
                                                 !  used only for error message
-      REAL (KIND = 8) :: DateStringToSeconds    !> seconds since a "time-zero-point" (function name)
+      REAL (KIND=R8) :: DateStringToSeconds    !> seconds since a "time-zero-point" (function name)
 
       INTEGER        :: stat
       INTEGER        :: diffDays ,diffMinutes ,diffHours ,diffSeconds
-      INTEGER(kind=8):: diffDays8,diffMinutes8,diffHours8,diffSeconds8
+      INTEGER(KIND=K8):: diffDays8,diffMinutes8,diffHours8,diffSeconds8
 
       TYPE( t_DateTime )    :: T
 

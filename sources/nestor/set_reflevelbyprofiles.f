@@ -20,12 +20,12 @@
 
       INTEGER         :: stat, ip, nProfiles, linecount
 
-      REAL (KIND=8)   :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD  ! points:  A,B,C,D
-      REAL (KIND=8)   :: xAB,yAB , xCD,yCD                    ! vetkors: AB, CD
-      REAL (KIND=8)   :: absAB, absCD                         ! length of vetkors AB,CD
-      REAL (KIND=8)   :: skaABCD, skaCDCD                     ! skalar produkts
-      REAL (KIND=8)   :: r, angleABCD                         ! relation, angle(AB,CD), angle(SA,SN)
-      !REAL (KIND=8) :: r2d = 565.48667764602_8 ! = 360/2*Pi conversion factor: radian to degree ! debug only
+      REAL (KIND=R8)   :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD  ! points:  A,B,C,D
+      REAL (KIND=R8)   :: xAB,yAB , xCD,yCD                    ! vetkors: AB, CD
+      REAL (KIND=R8)   :: absAB, absCD                         ! length of vetkors AB,CD
+      REAL (KIND=R8)   :: skaABCD, skaCDCD                     ! skalar produkts
+      REAL (KIND=R8)   :: r, angleABCD                         ! relation, angle(AB,CD), angle(SA,SN)
+      !REAL (KIND=R8) :: r2d = 565.48667764602_8 ! = 360/2*Pi conversion factor: radian to degree ! debug only
 
       CHARACTER (256) ::  line
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
@@ -147,11 +147,11 @@
         r =  skaABCD / skaCDCD   ! skalProd(CD,AB) / skalProd(CD,CD)
 
         !______________________________________________________________
-        !  check for angle bigger or equal  90°                        |
+        !  check for angle bigger or equal  90ï¿½                        |
         !  calculate the angle ________________________________________|
         IF( r <= 1.e-5_8  )Call ErrMsgAndStop2("      ", 6
      &    ,"reason: Angle between profiles is to big !",42
-     &    ,"        max < 90°deg                      ",42
+     &    ,"        max < 90ï¿½deg                      ",42
      &    ,"occured at profile: ",20, ip, SRname, ipid      )
 
         angleABCD = ACOS( skaABCD / (absAB * absCD) )

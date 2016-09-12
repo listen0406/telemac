@@ -14,13 +14,13 @@
       INTEGER       :: npoin             = 0
       INTEGER       :: npoinGlobal       = 0
       INTEGER       :: ncsize            = 0
-      INTEGER       :: ipid              = 0   ! wird nur für Tests bemötigt
+      INTEGER       :: ipid              = 0   ! wird nur fï¿½r Tests bemï¿½tigt
       INTEGER       :: nGrainClass       = 0
       INTEGER       :: GraphicOutputPeriod = 999999999
 
-      REAL (KIND=8) :: MorpholFactor  = 0.0D0   ! morphological factor
+      REAL (KIND=R8) :: MorpholFactor  = 0.0D0   ! morphological factor
 
-      REAL (KIND=8), PARAMETER   ::  eps = 0.0000000001D0
+      REAL (KIND=R8), PARAMETER   ::  eps = 0.0000000001D0
 
       CHARACTER(128)::Path = " "
 

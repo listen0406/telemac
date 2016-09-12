@@ -1,6 +1,18 @@
       MODULE      m_TypeDefs_Nestor              !******       SUBROUTINE  ********************
 !**                                               *********************************************
 !**                                               *********************************************
+!
+!      ________________________________________________________________
+!     |                                                                |
+!     |     SEB @ HRW, JR @ RWTH                                       |
+!     |     COMPATIBILITY WITH STANDARD FORTRAN                        |
+!     |                                                                |
+      INTEGER, PARAMETER :: K4  = SELECTED_INT_KIND(8)
+      INTEGER, PARAMETER :: K8  = SELECTED_INT_KIND(16)
+      INTEGER, PARAMETER :: R4 = SELECTED_REAL_KIND( 5, 20 )  ! SINGLE PRECISION SIZE
+      INTEGER, PARAMETER :: R8 = SELECTED_REAL_KIND( 10, 60 ) ! DOUBLE PRECISION SIZE
+                         !_____________________________________________|
+!
 
 !      ________________________________________________________________
 !     |                                                                |
@@ -28,8 +40,8 @@
 !     |                                                                |
 !     |                          2D point                              |
       TYPE :: t_Point_2D !_____________________________________________|
-         REAL (KIND=8) :: y
-         REAL (KIND=8) :: x
+         REAL (KIND=R8) :: y
+         REAL (KIND=R8) :: x
       END TYPE t_Point_2D
 
 !      ________________________________________________________________
@@ -46,13 +58,13 @@
 !     |                                                                |
 !     |                          Leg 3D                                |
       TYPE :: t_Leg_3D !_______________________________________________|
-         REAL (KIND=8) :: x1  ! x coordinate point 1
-         REAL (KIND=8) :: y1  ! y coordinate point 1
-         REAL (KIND=8) :: z1  ! z coordinate point 1
-         REAL (KIND=8) :: x2  ! x coordinate point 2
-         REAL (KIND=8) :: y2  ! y coordinate point 2
-         REAL (KIND=8) :: z2  ! z coordinate point 2
-         REAL (KIND=8) :: km  ! measure of river length
+         REAL (KIND=R8) :: x1  ! x coordinate point 1
+         REAL (KIND=R8) :: y1  ! y coordinate point 1
+         REAL (KIND=R8) :: z1  ! z coordinate point 1
+         REAL (KIND=R8) :: x2  ! x coordinate point 2
+         REAL (KIND=R8) :: y2  ! y coordinate point 2
+         REAL (KIND=R8) :: z2  ! z coordinate point 2
+         REAL (KIND=R8) :: km  ! measure of river length
       END TYPE t_Leg_3D
 
 !      ________________________________________________________________
@@ -75,26 +87,26 @@
         TYPE(t_iFaceNode),ALLOCATABLE
      &                   ,DIMENSION   (:) ::   IntFacNode
         INTEGER                           ::  nIntFacNodes = -999
-        REAL (KIND=8)                     ::   Area
-        REAL (KIND=8),ALLOCATABLE
+        REAL (KIND=R8)                     ::   Area
+        REAL (KIND=R8),ALLOCATABLE
      &               ,DIMENSION   (:)     ::   NodeArea
-        REAL (KIND=8),ALLOCATABLE
+        REAL (KIND=R8),ALLOCATABLE
      &               ,DIMENSION   (:)     ::   X
-        REAL (KIND=8),ALLOCATABLE
+        REAL (KIND=R8),ALLOCATABLE
      &               ,DIMENSION   (:)     ::   Y
-        REAL (KIND=8),ALLOCATABLE
+        REAL (KIND=R8),ALLOCATABLE
      &               ,DIMENSION   (:)     ::   Z
-        REAL (KIND=8),ALLOCATABLE
+        REAL (KIND=R8),ALLOCATABLE
      &               ,DIMENSION   (:)     ::   dZ
-!       REAL (KIND=8),ALLOCATABLE
+!       REAL (KIND=R8),ALLOCATABLE
 !    &               ,DIMENSION   (:)     ::   refZ
-        REAL (KIND=8),POINTER
+        REAL (KIND=R8),POINTER
      &               ,DIMENSION   (:)     ::   refZ => null()
-        REAL (KIND=8),ALLOCATABLE
+        REAL (KIND=R8),ALLOCATABLE
      &               ,DIMENSION   (:)     ::   km
 
-        !REAL (KIND=8),POINTER             ::   critZ
-        REAL (KIND=8),POINTER
+        !REAL (KIND=R8),POINTER             ::   critZ
+        REAL (KIND=R8),POINTER
      &               ,DIMENSION   (:)     ::   targZ => null()
         LOGICAL      ,ALLOCATABLE
      &               ,DIMENSION   (:)     ::   NodeToDig
@@ -112,25 +124,25 @@
         Integer         ::  FieldDigID     = -1
         CHARACTER (128) ::  ReferezLevel   = '-1aaaa'
 !
-        REAL (KIND=8)   ::  TimeStart      = -11.1D34    !> in practice here negative values may occure
-        REAL (KIND=8)   ::  TimeEnd        = -11.1D34    !  thus to initialise a value far bejond probability is used
-        REAL (KIND=8)   ::  TimeRepeat     = -11.1D0
+        REAL (KIND=R8)   ::  TimeStart      = -11.1D34    !> in practice here negative values may occure
+        REAL (KIND=R8)   ::  TimeEnd        = -11.1D34    !  thus to initialise a value far bejond probability is used
+        REAL (KIND=R8)   ::  TimeRepeat     = -11.1D0
 !
-        REAL (KIND=8)   ::  DigVolume   =  -0.1D0
-        REAL (KIND=8)   ::  DigRate     =  -0.1D0
-        REAL (KIND=8)   ::  DigDepth    = -11.1D34       !> in practice here negative values may occure
+        REAL (KIND=R8)   ::  DigVolume   =  -0.1D0
+        REAL (KIND=R8)   ::  DigRate     =  -0.1D0
+        REAL (KIND=R8)   ::  DigDepth    = -11.1D34       !> in practice here negative values may occure
         LOGICAL         ::  DigPlanar   = .False.        !  thus to initialise a value far bejond probability is used
-        REAL (KIND=8)   ::  CritDepth   = -11.1D34       !> in practice here negative values may occure
-        REAL (KIND=8)   ::  MinVolume       =  -0.1D0    !  thus to initialise a value far bejond probability is used
-        REAL (KIND=8)   ::  MinVolumeRadius =  -0.1D0
+        REAL (KIND=R8)   ::  CritDepth   = -11.1D34       !> in practice here negative values may occure
+        REAL (KIND=R8)   ::  MinVolume       =  -0.1D0    !  thus to initialise a value far bejond probability is used
+        REAL (KIND=R8)   ::  MinVolumeRadius =  -0.1D0
         CHARACTER (128) ::  FieldDump   = '000_aaaaaaaa'
         INTEGER         ::  FieldDumpID = -1
-        REAL (KIND=8)   ::  DumpVolume  = -0.1D0
-        REAL (KIND=8)   ::  DumpRate    = -0.1D0
+        REAL (KIND=R8)   ::  DumpVolume  = -0.1D0
+        REAL (KIND=R8)   ::  DumpRate    = -0.1D0
         LOGICAL         ::  DumpPlanar  = .False.
-        REAL (KIND=8), ALLOCATABLE
+        REAL (KIND=R8), ALLOCATABLE
      &               , DIMENSION (:) ::  GrainClass
-!        REAL (KIND=8), ALLOCATABLE
+!        REAL (KIND=R8), ALLOCATABLE
 !     &               , DIMENSION (:) ::  HeapClass !> heaps of dug material sorted by grain class
 
         ! internal
@@ -144,14 +156,14 @@
                                                  !  needed till the action is finished
         INTEGER         ::  tsCount = -11        !> count time steps while action is working
 
-        REAL (KIND=8)   :: sumInput = -11.1D0    !> amount of sediment that was
+        REAL (KIND=R8)   :: sumInput = -11.1D0    !> amount of sediment that was
                                                  !  transported into the field.
 
-        REAL (KIND=8)   :: dt_ts    = -11.1D0    !> time      per  time step
-        REAL (KIND=8)   :: dz_ts    = -11.1D0    !> evolution per  time step
-        REAL (KIND=8)   :: dz_dt    = -11.1D0    !> evolution per  time
-        REAL (KIND=8)   :: dzTot    = -11.1D0    !> total evolution
-        REAL (KIND=8), ALLOCATABLE
+        REAL (KIND=R8)   :: dt_ts    = -11.1D0    !> time      per  time step
+        REAL (KIND=R8)   :: dz_ts    = -11.1D0    !> evolution per  time step
+        REAL (KIND=R8)   :: dz_dt    = -11.1D0    !> evolution per  time
+        REAL (KIND=R8)   :: dzTot    = -11.1D0    !> total evolution
+        REAL (KIND=R8), ALLOCATABLE
      &               , DIMENSION (:) ::  dzCL_ts !> evolution per time step per class
 
       END TYPE t_Action !______________________________________________                                                 !

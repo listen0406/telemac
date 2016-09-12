@@ -21,18 +21,18 @@
       INTEGER      , INTENT(IN) :: SisGraphicOutputPeriod
       LOGICAL      , INTENT(IN) :: SisRestart
 !
-      REAL (KIND=8), INTENT(IN) :: NodeArea_sis (:)   !> assumed-shape arrays:
-                                                      !  Übergabe von Datenfeldern an Unterprogramme
-                                                      !  ohne Größenangaben (engl. assumed-shape arrays)
+      REAL (KIND=R8), INTENT(IN) :: NodeArea_sis (:)   !> assumed-shape arrays:
+                                                      !  ï¿½bergabe von Datenfeldern an Unterprogramme
+                                                      !  ohne Grï¿½ï¿½enangaben (engl. assumed-shape arrays)
                                                       !  Dies funktioniert nur wenn in der aufrufenden
-                                                      !  Programmeinheit der interface-Block für das
-                                                      !  Unterprogramm angeführt wird.
-      REAL (KIND=8), INTENT(IN) :: x_sis (:)     !  assumed-shape arrays:
-      REAL (KIND=8), INTENT(IN) :: y_sis (:)     !  assumed-shape arrays:
+                                                      !  Programmeinheit der interface-Block fï¿½r das
+                                                      !  Unterprogramm angefï¿½hrt wird.
+      REAL (KIND=R8), INTENT(IN) :: x_sis (:)     !  assumed-shape arrays:
+      REAL (KIND=R8), INTENT(IN) :: y_sis (:)     !  assumed-shape arrays:
       INTEGER , INTENT(IN)
      &        , DIMENSION (3)   ::   SisStartDate    ! year , month  , day
      &                             , SisStartTime    ! hours, minutes, seconds
-      REAL (KIND=8), INTENT(IN) :: SisMorpholFactor  ! morphological factor
+      REAL (KIND=R8), INTENT(IN) :: SisMorpholFactor  ! morphological factor
 
       DOUBLE PRECISION     P_DSUM
       INTEGER              P_IMAX
