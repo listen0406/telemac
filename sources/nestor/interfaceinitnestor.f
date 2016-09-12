@@ -10,6 +10,9 @@
      &  )
 !
 !      USE DECLARATIONS_SISYPHE, ONLY : MESH,  T13
+!> SEB @ HRW: COMPATIBILITY WITH STANDARD FORTRAN
+      USE m_TypeDefs_Nestor, ONLY : R8
+!< SEB @ HRW
 !
       IMPLICIT NONE
 !
@@ -45,6 +48,9 @@
      &      , SisStartDate, SisStartTime, SisMorpholFactor             !
      &      , npoin_SisGlobal, SisRestart                              !
      &      , SisGraphicOutputPeriod                 )                 !
+!> SEB @ HRW: COMPATIBILITY WITH STANDARD FORTRAN                      !
+           USE m_TypeDefs_Nestor, ONLY : R8                            !
+!< SEB @ HRW                                                           !
            IMPLICIT NONE                                               !
            INTEGER       ,INTENT(IN) ::  NCSIZE, IPID, NPOIN, NSICLA   !
      &                                 , npoin_SisGlobal               !

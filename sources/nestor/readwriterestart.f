@@ -6,6 +6,9 @@
 !      USE m_TypeDefs_Nestor
 !      USE m_Nestor, ONLY :  F, nFields, ipid, ncsize
 !     &                     , ParallelComputing
+!> SEB @ HRW: COMPATIBILITY WITH STANDARD FORTRAN
+      USE m_TypeDefs_Nestor, ONLY : R8
+!< SEB @ HRW
 
       IMPLICIT NONE
 

@@ -4,6 +4,9 @@
 !
      &( xA1,yA1,xA2,yA2,  xB1,yB1,xB2,yB2,  xS,yS )
 
+!> SEB @ HRW: COMPATIBILITY WITH STANDARD FORTRAN
+      USE m_TypeDefs_Nestor, ONLY : R8
+!< SEB @ HRW
       IMPLICIT NONE
 
       REAL (KIND=R8),INTENT(IN)  :: xA1,yA1, xA2,yA2 ! points: A1,A2
