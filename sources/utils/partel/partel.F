@@ -881,7 +881,11 @@
 
         ! Working on the parallel informations
         IF(DIM_MESH.NE.3) THEN
-        NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
+        IF (CODE.NE.'  ') THEN
+          NAMECLM = CODE//'PAR'//EXTENS(NPARTS-1,I-1)
+        ELSE
+          NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
+        ENDIF
         OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
         REWIND(NCLM)
         WRITE(NCLM,*) NPTFR_P(I)
