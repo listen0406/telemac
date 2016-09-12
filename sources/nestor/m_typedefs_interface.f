@@ -1,9 +1,11 @@
       MODULE      m_TypeDefs_InterFace           !******       SUBROUTINE  ********************
 !**                                               *********************************************
 !**                                               *********************************************
-
       TYPE  :: t_PointerToArrayOfReals
+!> SEB @ HRW, JR @ RWTH: COMPATIBILITY WITH STANDARD FORTRAN
+        INTEGER, PARAMETER :: R8 = SELECTED_REAL_KIND( 10, 60 ) ! DOUBLE PRECISION SIZE
         REAL (KIND=R8), POINTER, DIMENSION (:) :: R
+!< SEB @ HRW, JR @ RWTH
       END TYPE t_PointerToArrayOfReals
 
 
