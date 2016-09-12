@@ -104,6 +104,11 @@
 !+        V7P2
 !+   New predictor-corrector schemes from Sara Pavan PhD.
 !
+!history  J-M HERVOUET (LNHE)
+!+        26/08/2016
+!+        V7P2
+!+   Correction in parallelism in the case of bed fluxes.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
@@ -223,9 +228,6 @@
       DOUBLE PRECISION M35,M36,M45,M46,M56,T1,T2,T3,T4,T5,T6
       DOUBLE PRECISION F1MF2,F1MF3,F1MF4,F2MF3,F2MF4,F3MF4,ALFALOC
       DOUBLE PRECISION TDT,TETA
-!>CG
-      DOUBLE PRECISION, DIMENSION(12) :: TAB
-!>CG
 !
       INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS,IPTFR3,ICOR
       INTEGER I1,I2,I3,I4,I5,I6,OPT,ISEG3D,NSEGH,NSEGV
@@ -236,7 +238,6 @@
 !
       DOUBLE PRECISION EPS
       DATA EPS /1.D-6/
-      INTRINSIC MIN,MAX
 !
 !-----------------------------------------------------------------------
 !
@@ -810,6 +811,7 @@
 !         SOURCE NOT CONSIDERED AS A DIRAC
           DO IS=1,NSCE
             DO IPOIN=1,NPOIN3
+!                            WITH PARCOM
               IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                 TRA03(IPOIN)=TRA03(IPOIN)
      &                      -DTJ*SOURCES%ADR(IS)%P%R(IPOIN)
@@ -817,14 +819,16 @@
               ENDIF
             ENDDO
           ENDDO
-        ELSE IF(OPTSOU.EQ.2) THEN
+        ELSEIF(OPTSOU.EQ.2) THEN
 !         SOURCE CONSIDERED AS A DIRAC
           DO IS=1,NSCE
             IF(ISCE(IS).GT.0) THEN
               IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!                            WITH PARCOM
               IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                 TRA03(IPOIN)=TRA03(IPOIN)
      &                      -DTJ*SOURCES%ADR(1)%P%R(IPOIN)
+!                                WITH PARCOM
               ENDIF
             ENDIF
           ENDDO
@@ -877,6 +881,7 @@
 !           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
             IF(NCSIZE.GT.1) IIS=IIS+NSCE
             DO IPOIN=1,NPOIN3
+!                            WITH PARCOM
               IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                 TRA03(IPOIN)=TRA03(IPOIN)
      &                      -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
@@ -893,10 +898,11 @@
             IF(NCSIZE.GT.1) IIS=2
             IF(ISCE(IS).GT.0) THEN
               IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!                            WITH PARCOM
               IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                 TRA03(IPOIN)=TRA03(IPOIN)
      &                      -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
-!                                              WITHOUT PARCOM
+!                                            WITHOUT PARCOM
               ENDIF
             ENDIF
           ENDDO
@@ -911,10 +917,10 @@
         CALL OS('X=Y     ',X=T2_01,Y=BEDFLU)
         IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
         DO IPOIN=1,NPOIN2
+!            WITH PARCOM
           IF(T2_01%R(IPOIN).GT.0.D0) THEN
-            TRA03(IPOIN)=TRA03(IPOIN)
-     &                  -DTJ*T2_01%R(IPOIN)
-!                                        WITHOUT PARCOM
+            TRA03(IPOIN)=TRA03(IPOIN)-DTJ*BEDFLU%R(IPOIN)
+!                                         WITHOUT PARCOM
           ENDIF
         ENDDO
       ENDIF
@@ -1031,12 +1037,15 @@
 !             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
               IF(NCSIZE.GT.1) IIS=IIS+NSCE
               DO IPOIN=1,NPOIN3
+!                              WITH PARCOM
                 IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                   WITHOUT PARCOM
                 ELSE
                   FLUX=FLUX
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                    WITHOUT PARCOM
                 ENDIF
               ENDDO
             ELSEIF(OPTSOU.EQ.2) THEN
@@ -1047,12 +1056,15 @@
               IF(NCSIZE.GT.1) IIS=2
               IF(ISCE(IS).GT.0) THEN
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!                              WITH PARCOM
                 IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                   WITHOUT PARCOM
                 ELSE
                   FLUX=FLUX
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                    WITHOUT PARCOM
                 ENDIF
               ENDIF
             ENDIF
@@ -1106,15 +1118,17 @@
                 IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
                     FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FC(IPOIN))
      &              *MAX(SOURCES%ADR(IS)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
+!                                    WITH PARCOM
                 ENDIF
               ENDDO
-            ELSE IF(OPTSOU.EQ.2) THEN
+            ELSEIF(OPTSOU.EQ.2) THEN
 !             THE SOURCE IS CONSIDERED AS A DIRAC
               IF(ISCE(IS).GT.0) THEN
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FC(IPOIN))
      &            *MAX(SOURCES%ADR(1)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
+!                                  WITH PARCOM
                 ENDIF
               ENDIF
             ENDIF
@@ -1126,14 +1140,16 @@
                 IF(TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FC(IPOIN))
      &            *MAX(SOURCES%ADR(IS)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
+!                                  WITH PARCOM
                 ENDIF
               ENDIF
-            ELSE IF(OPTSOU.EQ.2) THEN
+            ELSEIF(OPTSOU.EQ.2) THEN
 !             THE SOURCE IS CONSIDERED AS A DIRAC
               DO IPOIN=1,NPOIN3
                 IF(TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FC(IPOIN))
      &            *MAX(SOURCES%ADR(1)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
+!                                  WITH PARCOM
                 ENDIF
               ENDDO
             ENDIF
@@ -1272,34 +1288,42 @@
               I4 = IKLE3(IELEM,4)
               I5 = IKLE3(IELEM,5)
               I6 = IKLE3(IELEM,6)
-!>CG
-! CHANGEMENT DES MIN ET MAX EN MAXVAL ET MINVAL
-!>CG
-              TAB(1)=FC(I1)
-              TAB(2)=FC(I2)
-              TAB(3)=FC(I3)
-              TAB(4)=FC(I4)
-              TAB(5)=FC(I5)
-              TAB(6)=FC(I6)
-              TAB(7)=FINSUB(I1)
-              TAB(8)=FINSUB(I2)
-              TAB(9)=FINSUB(I3)
-              TAB(10)=FINSUB(I4)
-              TAB(11)=FINSUB(I5)
-              TAB(12)=FINSUB(I6)
-
-              MINFC%R(I1)=MIN(MINFC%R(I1),MINVAL(TAB))
-              MAXFC%R(I1)=MAX(MAXFC%R(I1),MAXVAL(TAB))
-              MINFC%R(I2)=MIN(MINFC%R(I2),MINVAL(TAB))
-              MAXFC%R(I2)=MAX(MAXFC%R(I2),MAXVAL(TAB))
-              MINFC%R(I3)=MIN(MINFC%R(I3),MINVAL(TAB))
-              MAXFC%R(I3)=MAX(MAXFC%R(I3),MAXVAL(TAB))
-              MINFC%R(I4)=MIN(MINFC%R(I4),MINVAL(TAB))
-              MAXFC%R(I4)=MAX(MAXFC%R(I4),MAXVAL(TAB))
-              MINFC%R(I5)=MIN(MINFC%R(I5),MINVAL(TAB))
-              MAXFC%R(I5)=MAX(MAXFC%R(I5),MAXVAL(TAB))
-              MINFC%R(I6)=MIN(MINFC%R(I6),MINVAL(TAB))
-              MAXFC%R(I6)=MAX(MAXFC%R(I6),MAXVAL(TAB))
+              MINFC%R(I1)=MIN(MINFC%R(I1),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MAXFC%R(I1)=MAX(MAXFC%R(I1),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MINFC%R(I2)=MIN(MINFC%R(I2),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MAXFC%R(I2)=MAX(MAXFC%R(I2),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MINFC%R(I3)=MIN(MINFC%R(I3),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MAXFC%R(I3)=MAX(MAXFC%R(I3),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MINFC%R(I4)=MIN(MINFC%R(I4),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MAXFC%R(I4)=MAX(MAXFC%R(I4),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MINFC%R(I5)=MIN(MINFC%R(I5),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MAXFC%R(I5)=MAX(MAXFC%R(I5),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MINFC%R(I6)=MIN(MINFC%R(I6),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
+              MAXFC%R(I6)=MAX(MAXFC%R(I6),FC(I1),FC(I2),FC(I3),FC(I4),
+     &             FC(I5),FC(I6),FINSUB(I1),FINSUB(I2),FINSUB(I3),
+     &             FINSUB(I4),FINSUB(I5),FINSUB(I6))
             ENDDO
             IF(NCSIZE.GT.1) THEN
               CALL PARCOM(MINFC,4,MESH3D)
@@ -1381,9 +1405,9 @@
                     FLUX=FLUX
      &             -DTJALFA*SOURCES%ADR(IIS)%P%R(IPOIN)*
      &             ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
-                 ENDIF
-               ENDDO
-             ENDDO
+                  ENDIF
+                ENDDO
+              ENDDO
             ENDIF ! NSCE.GT.0
           ENDIF !CALFLU.AND.ICOR.EQ.NCO_DIST
 !

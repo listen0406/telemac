@@ -100,6 +100,12 @@
 !+  precluded when no sediment. A section reading sediment parameters
 !+  is now executed also IF(MIXTE)...
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        27/08/2016
+!+        V7P2
+!+  Checking the number of values of the tracers at sources, and
+!+  stop if wrong.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -255,6 +261,12 @@
           T3DBI1=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBI2') THEN
           T3DBI2=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3ATMA') THEN
+          T3ATMA=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3ATMB') THEN
+          T3ATMB=I
+        ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DBND') THEN
+          T3DBND=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSED') THEN
           T3DSED=I
         ELSEIF(T3D_FILES(I)%TELNAME.EQ.'T3DSUS') THEN
@@ -725,6 +737,8 @@
       ICALHWG = MOTINT(ADRESS(1,120))
 !     OPTION FOR THE COMPUTATION OF THE LATERAL BOUNDARY CONDITIONS OF K
       OPTBCKE = MOTINT(ADRESS(1,56))
+!     OPTION FOR WIND MANAGEMENT
+      OPTWIND = MOTINT(ADRESS(1,60))
 !
 !     KEYWORD 57 BY JACQUES, TO BE MERGED
 !
@@ -1025,7 +1039,7 @@
 !
       NPTSCE=DIMEN(2,80)
       NSCE = NPTSCE + 2*NBUSE
-      
+
       DO I=1,NPTSCE
         XSCE(I) = MOTREA(ADRESS(2,80)+I-1)
       ENDDO
@@ -1069,12 +1083,30 @@
         STOP
       ENDIF
 !
-      IF(NTRAC.GT.0) THEN
+      IF(NTRAC.GT.0.AND.NPTSCE.GT.0) THEN
+        IF(DIMEN(2,84).NE.NTRAC*NPTSCE) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'MAUVAIS NOMBRE DE'
+            WRITE(LU,*) 'VALEURS DES TRACEURS DES SOURCES'
+            WRITE(LU,*) DIMEN(2,84),' DONNEES'
+            WRITE(LU,*) NTRAC*NPTSCE,' ATTENDUES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'WRONG NUMBER OF'
+            WRITE(LU,*) 'VALUE OF THE TRACERS AT THE SOURCES'
+            WRITE(LU,*) DIMEN(2,84),' GIVEN'
+            WRITE(LU,*) NTRAC*NPTSCE,' EXPECTED'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         DO I=1,NTRAC
           DO J=1,NPTSCE
             TASCE(J,I) = MOTREA(ADRESS(2,84)+((J-1)*NTRAC)+I-1)
           ENDDO
         ENDDO
+      ENDIF
+      IF(NTRAC.GT.0) THEN
         NTRACER=DIMEN(2,85)
         IF(NTRACER.GT.0) THEN
 !         TRACER WILL BE TRACER(NFRLIQ,NTRAC) BUT NFRLIQ UNKNOWN
@@ -1135,7 +1167,7 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-      
+
       NREJEU = NREJEU + 2*NBUSE
 !
 ! END OF SOGREAH ADDITIONS
@@ -1227,9 +1259,9 @@
       NONHYD    = MOTLOG( ADRESS(3,71) )
       DPWAVEQ   = MOTLOG( ADRESS(3,72) )
 !
-! SEDIMENT CONSOLIDATION
+! SEDIMENT CONSOLIDATION (CURRENTLY NOT USED...)
 !
-      CONSOL    = MOTLOG( ADRESS(3,73) )
+!     CONSOL    = MOTLOG( ADRESS(3,73) )
 !
 ! CONSISTENT PROJECTION (CURRENTLY NOT USED...)
 !
@@ -1294,6 +1326,9 @@
       T3D_FILES(T3DBI1)%NAME=MOTCAR( ADRESS(4,21) )
       T3D_FILES(T3DBI2)%NAME=MOTCAR( ADRESS(4,22) )
       T3D_FILES(T3DBUS)%NAME=MOTCAR( ADRESS(4,50) )
+      T3D_FILES(T3ATMA)%NAME=MOTCAR( ADRESS(4,33) )
+      T3D_FILES(T3ATMB)%NAME=MOTCAR( ADRESS(4,34) )
+      T3D_FILES(T3DBND)%NAME=MOTCAR( ADRESS(4,32) )
       T3D_FILES(T3DREF)%NAME=MOTCAR( ADRESS(4,55) )
 !     MIGRHYCAR STEERING FILE
       T3D_FILES(T3DMIG)%NAME=MOTCAR( ADRESS(4,57) )
@@ -1333,6 +1368,12 @@
 !     FORMAT OF THE PREVIOUS COMPUTATION RESULTS FILE
       T3D_FILES(T3DPRE)%FMT = MOTCAR( ADRESS(4,31) )(1:8)
       CALL MAJUS(T3D_FILES(T3DPRE)%FMT)
+!     FORMAT OF THE ATMOSPHERIC FILE
+      T3D_FILES(T3ATMB)%FMT = MOTCAR( ADRESS(4,41) )(1:8)
+      CALL MAJUS(T3D_FILES(T3ATMB)%FMT)
+!     FORMAT OF THE BOUNDARY FILE
+      T3D_FILES(T3DBND)%FMT = MOTCAR( ADRESS(4,23) )(1:8)
+      CALL MAJUS(T3D_FILES(T3DBND)%FMT)
 !
 !     INITIALISES AND READS THE NAMES OF TRACERS
 !
@@ -1549,8 +1590,8 @@
 !
       BIRSED    = MOTCAR(ADRESS(4,53))(1:3)
       CALL MAJUS(BIRSED)
-      BISUIS    = MOTCAR(ADRESS(4,54))(1:3)
-      CALL MAJUS(BISUIS)
+!     BISUIS    = MOTCAR(ADRESS(4,54))(1:3)
+!     CALL MAJUS(BISUIS)
 !
 !-----------------------------------------------------------------------
 ! INFORMS THE USER THAT NO LISTING WILL APPEAR
@@ -2825,7 +2866,7 @@
      &                  'ARE NOT TAKEN INTO ACCOUNT',/,1X,
      &                  'OUTSIDE THIS MODULE',///)
         ENDIF
-       ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -2885,4 +2926,3 @@
 !
       RETURN
       END
-
