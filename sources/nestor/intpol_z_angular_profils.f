@@ -34,7 +34,7 @@
 
       REAL (KIND=R8), DIMENSION(4) ::    DistanceToS
       REAL (KIND=R8)               :: maxDistanceToS, minDistanceToS
-      !REAL (KIND=R8) :: r2d = 565.48667764602_8 ! = 360/2*Pi conversion factor: radian to degree ! debug only
+      !REAL (KIND=R8) :: r2d = 565.48667764602 ! = 360/2*Pi conversion factor: radian to degree ! debug only
       TYPE(t_String_Length) :: SRname                         ! name of current Subroutine
 
 
@@ -118,7 +118,7 @@
 
         !______________________________________________________________
         !  Test if node was already successful processed ______________|
-        IF( F%refZ(i) > -1000.0_8 ) CYCLE
+        IF( F%refZ(i) > -1000.D0 ) CYCLE
 
         xN = F%X(i)   ! only a change of name to keep code readable
         yN = F%Y(i)   !            "
@@ -133,8 +133,8 @@
         !  we test if node is between the two profiles                 |
         !          if the sign of DetSASN and DetSCSN is the same      |
         !          Point N is not between the line-SA and line-SC _____|
-        IF(     (DetSASN < 0.0_8 .AND. DetSCSN < 0.0_8)
-     &      .OR.(DetSASN > 0.0_8 .AND. DetSCSN > 0.0_8)  )  CYCLE    ! node is not between !WRITE(6,'("Node not between lines ",2I3,g15.6)') ip, ip+1         ! debug
+        IF(     (DetSASN < 0.D0 .AND. DetSCSN < 0.D0)
+     &      .OR.(DetSASN > 0.D0 .AND. DetSCSN > 0.D0)  )  CYCLE    ! node is not between !WRITE(6,'("Node not between lines ",2I3,g15.6)') ip, ip+1         ! debug
 
 
         rN    = SQRT( xSN*xSN + ySN*ySN )         ! distance SN
@@ -160,7 +160,7 @@
 
         !______________________________________________________________
         !  Check if phi is between the two profils  ___________________|
-        IF( .NOT. (phi >= 0.0_8 .AND. phi <= angleABCD) )  CYCLE  ! node is not between angle !WRITE(6,'("Node not between the angle ",2I3,g15.6)')      ! debug
+        IF( .NOT. (phi >= 0.D0 .AND. phi <= angleABCD) )  CYCLE  ! node is not between angle !WRITE(6,'("Node not between the angle ",2I3,g15.6)')      ! debug
 
         intpolFaktRadial =  (rN - rRphi) / (rLphi- rRphi)     ! radial interpolation factor relating
 

@@ -38,7 +38,7 @@
             dzCL_sis(iCL)%R(iMesh) =   dzCL_sis(iCL)%R(iMesh)
      &                               + A%dzCL_ts(iCL)
           ENDDO
-          A%DumpVolume =  0.0_8
+          A%DumpVolume =  0.D0
         ENDDO
       ELSE
         A%dzCL_ts(:) = dz_ts * A%GrainClass(:)     !> Change of z per time step per class

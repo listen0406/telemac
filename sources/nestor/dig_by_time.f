@@ -96,7 +96,7 @@
           A%tsCount         = 1
           A%FirstTimeActive = .FALSE.
 
-          A%DumpVolume = 0.0_8                ! debug
+          A%DumpVolume = 0.D0              ! debug
                                           !_____________________
         ENDIF  !(IF A%FirstTimeActive )                         \
         !________________________________________________________\
@@ -115,14 +115,14 @@
 
         dzDig = A%dz_ts
 
-        heapCL(:) = 0.0_8 ! new time step => reset heap
+        heapCL(:) = 0.D0 ! new time step => reset heap
         IF( A%tsCount <= A%nts  ) THEN
 
           DO i=1, F%nNodes  ! loop over FieldNodes
             iMesh = F%Node(i)
 
             !IF( .NOT. F%NodeToDig(i) ) CYCLE
-            dzEvo_sis  =  0.0_8
+            dzEvo_sis  =  0.D0
             DO iCL=1, nGrainClass
               dzEvo_sis  =   dzEvo_sis + dzCL_sis(iCL)%R(iMesh)  !> Sum of evolution of all classes
                                                                  !  at node at current time step
@@ -181,27 +181,27 @@
 
           A%DumpVolume = A%DumpVolume + heap
 
-          IF( A%DumpVolume  <=  0.0_8  ) THEN
+          IF( A%DumpVolume  <=  0.D0  ) THEN
             A%GrainClass(:) = heapCL(:) / heap
           ELSE                !..............!------------- convert thickness to fraction
             A%GrainClass(:) = heapCL(:) / A%DumpVolume
           ENDIF               !......................!----- convert thickness to fraction
 
-                   !IF(abs(A%DumpVolume - SUM(heapCL(:))) .GE. 0.00000001_8 ) THEN ! debug
+                   !IF(abs(A%DumpVolume - SUM(heapCL(:))) .GE. 0.00000001 ) THEN ! debug
                    !  WRITE(*,*)'?>  A%DumpVolume    =', A%DumpVolume              ! debug
                    !  WRITE(*,*)'?>  heap            =', heap                      ! debug
                    !  WRITE(*,*)'?>  A%GrainClass(:) =', A%GrainClass(:)           ! debug
                    !  !STOP                                                        ! debug
                    !ENDIF                                                          ! debug
 
-          IF( A%DumpVolume  >  0.0_8  ) THEN
+          IF( A%DumpVolume  >  0.D0  ) THEN
             CALL Dump_by_Rate( A, dt_ts, dzCL_sis )
           ENDIF
 
         ENDIF  !( A%FieldDumpID .GT. 0 )
 
         IF(       A%tsCount    >  A%nts
-     &      .AND. A%DumpVolume <= 0.0_8  ) THEN
+     &      .AND. A%DumpVolume <= 0.D0  ) THEN
           A%State = 9         !  9 = for ever  inactive
         ENDIF
 
@@ -232,7 +232,7 @@
           A%tsCount         = 1
           A%FirstTimeActive = .FALSE.
 
-          A%DumpVolume = 0.0_8                ! debug
+          A%DumpVolume = 0.D0              ! debug
                                           !_____________________
         ENDIF  !(IF A%FirstTimeActive )                         \
         !________________________________________________________\

@@ -25,7 +25,7 @@
       REAL (KIND=R8)   :: absAB, absCD                         ! length of vetkors AB,CD
       REAL (KIND=R8)   :: skaABCD, skaCDCD                     ! skalar produkts
       REAL (KIND=R8)   :: r, angleABCD                         ! relation, angle(AB,CD), angle(SA,SN)
-      !REAL (KIND=R8) :: r2d = 565.48667764602_8 ! = 360/2*Pi conversion factor: radian to degree ! debug only
+      !REAL (KIND=R8) :: r2d = 565.48667764602 ! = 360/2*Pi conversion factor: radian to degree ! debug only
 
       CHARACTER (256) ::  line
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
@@ -35,7 +35,7 @@
       SRname%s = "Set_RefLevelByProfiles"                     ! subroutine name
       SRname%i =  22                                          ! length of name string
 
-      F%refZ(:) = -9999.99_8
+      F%refZ(:) = -9999.99D0
 
       fileName = fileNameRefLev
 
@@ -149,7 +149,7 @@
         !______________________________________________________________
         !  check for angle bigger or equal  90�                        |
         !  calculate the angle ________________________________________|
-        IF( r <= 1.e-5_8  )Call ErrMsgAndStop2("      ", 6
+        IF( r <= 1.D-5  )Call ErrMsgAndStop2("      ", 6
      &    ,"reason: Angle between profiles is to big !",42
      &    ,"        max < 90�deg                      ",42
      &    ,"occured at profile: ",20, ip, SRname, ipid      )
@@ -159,7 +159,7 @@
         !______________________________________________________________
         !  check for parallelism                                       |
         !  calculate intersection of lines ____________________________|
-        IF( angleABCD < 1.e-5_8  ) THEN         ! profiles are almost parallel
+        IF( angleABCD < 1.D-5  ) THEN         ! profiles are almost parallel
            CALL Intpol_Z_parallel_Profils
      &       ( F, xA,yA,zA,  xB,yB,zB,  xC,yC,zC,  xD,yD,zD
      &          , ip, P(ip)%km, P(ip+1)%km                 )
@@ -172,7 +172,7 @@
       ENDDO    !  ip=1, nProfiles - 1
 
 
-      IF( ANY(F%refZ < -1000.0_8) ) Call ErrMsgAndStop2("     ", 5
+      IF( ANY(F%refZ < -1000.D0) ) Call ErrMsgAndStop2("     ", 5
      &,"reason: Some field nodes are not overlaped by profiles",54
      &,"        Fit profils or field polygon !                ",54
      &," ",1, -1, SRname, ipid      )

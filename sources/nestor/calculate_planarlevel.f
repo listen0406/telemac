@@ -16,7 +16,7 @@
       DOUBLE PRECISION     P_DSUM
       EXTERNAL             P_DSUM
 
-      REAL (KIND=R8)    :: Vol, offset, step, accuracy
+      REAL (KIND=R8)    :: Vol, offset, step, accuracy, small
       INTEGER          :: i, iteration, iBigger, iSmaller, iOld
 
       REAL (KIND=R8), ALLOCATABLE, DIMENSION(:) ::   testZ
@@ -35,7 +35,8 @@
       iOld      = 1
       offset    = 1.0D0   !   0.5D0
       step      = 0.5D0
-      accuracy  = TargetVolume * 1.0E-8_8
+      small     = 1.0D-8
+      accuracy  = TargetVolume * small
       IF( doWhat == 1) THEN
         DO   !  Iteration loop to find the level (testZ) below the reference level
              !> The empty volume between the level and bottom must meet with the TargetVolume.
