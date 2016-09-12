@@ -27,8 +27,8 @@
 !----------------------------------------------------------------------
 !
       INTEGER :: LNG ! Language for listing outputs
-      INTEGER :: LU ! Output id
-      INTEGER :: LI ! Input id
+      INTEGER :: LU=6 ! Output id
+      INTEGER :: LI=5 ! Input id
       ! VERSION THAT IS DISPLAYED everywher in the system
       CHARACTER(LEN=6), PARAMETER :: VERSION = 'DEV   '
       ! Max number of keywords
@@ -40,12 +40,10 @@
 !     INTEGER(KIND=K4) :: I (I WILL BE A 4-BYTE INTEGER)
 !     INTEGER(KIND=K8) :: I (I WILL BE A 8-BYTE INTEGER)
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
       INTEGER, PARAMETER :: K4  = SELECTED_INT_KIND(8)
       INTEGER, PARAMETER :: K8  = SELECTED_INT_KIND(16)
-!      INTEGER, PARAMETER :: K4  = 4
-!      INTEGER, PARAMETER :: K8  = 8
-!< JR @ RWTH
+      INTEGER, PARAMETER :: R4 = SELECTED_REAL_KIND( 5, 20 )  ! SINGLE PRECISION SIZE
+      INTEGER, PARAMETER :: R8 = SELECTED_REAL_KIND( 10, 60 ) ! DOUBLE PRECISION SIZE
 !
 !     ERROR HANDLING
       INTEGER, PARAMETER :: NO_ERROR = 0
