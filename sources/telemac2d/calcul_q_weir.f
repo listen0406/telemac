@@ -2,7 +2,7 @@
                         SUBROUTINE CALCUL_Q_WEIR
 !                       ************************
 !
-     &    (KARMAN,IOPTAN)
+     &    (IOPTAN)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   22/03/2013
@@ -23,17 +23,7 @@
 !+   New management of parallelism
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CHESTR         |-->| FRICTION COEFFICIENT
-!| HN             |-->| DEPTH AT TIME T(N)
 !| IOPTAN         |-->| OPTION FOR TANGENTIAL VELOCITIES.
-!| KARMAN         |-->| VON KARMAN CONSTANT.
-!| NKFROT         |-->| FRICTION LAW, PER POINT
-!| NTRAC          |-->| NUMBER OF TRACERS
-!| NWEIRS         |-->| NUMBER OF WEIRS
-!| T              |-->| BLOCK OF TRACERS
-!| X              |-->| ABSCISSAE OF NODES
-!| Y              |-->| ORDINATES OF NODES
-!| ZF             |-->| BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -49,7 +39,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: IOPTAN
-      DOUBLE PRECISION, INTENT(IN)  :: KARMAN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -198,7 +187,7 @@
         ENDIF
 !
 !        IF(AT.GT.11510) WRITE(LU,*) '4-', WEIRS(N)%Q, WEIRS(N)%Q0
-        WRITE(LU,*) 'Q ', N, SLA, SLB, WEIRS(N)%Q
+!        WRITE(LU,*) 'Q ', N, SLA, SLB, WEIRS(N)%Q
 !        call flush(lu)
         WEIRS(N)%Q  = WEIRS(N)%Q * (1D0-RELAX) + WEIRS(N)%Q0 * RELAX
         WEIRS(N)%Q0 = WEIRS(N)%Q
