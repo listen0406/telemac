@@ -178,6 +178,12 @@
      &,"        Fit profils or field polygon !                ",54
      &," ",1, -1, SRname, ipid      )
 #endif
+#ifdef COMPAD_DCO_A1S
+      IF( MINVAL(F%refZ) < -1000.D0 ) Call ErrMsgAndStop2("     ", 5
+     &,"reason: Some field nodes are not overlaped by profiles",54
+     &,"        Fit profils or field polygon !                ",54
+     &," ",1, -1, SRname, ipid      )
+#endif
 
       IF( ParallelComputing ) CALL P_SYNC()
       CLOSE( 51 ) ! file:  _DigWsp_Prof.dat

@@ -5,9 +5,9 @@
         !
 !> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined(NO_STD_FLUSH)
-#  if defined(NAGFOR)
+#if defined(NAGFOR)
         USE F90_UNIX_IO, ONLY: FLUSH
-#  endif
+#endif
 #endif
 !< SEB @ HRW, JR @ RWTH
         IMPLICIT NONE
