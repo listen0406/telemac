@@ -1,0 +1,95 @@
+#ifdef COMPAD    ! do that only for active compilation
+
+      SUBROUTINE CORRXY(X,Y,NPOIN)
+        USE DECLARATIONS_SPECIAL
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: NPOIN
+        DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN),Y(NPOIN)
+        DOUBLE PRECISION                :: TX(NPOIN)
+        INTEGER i
+        CALL DCO_T1S_SET( X, 1.D0, 1 )
+        CALL DCO_T1S_SET( Y, 1.D0, 1 )
+
+        CALL DCO_T1S_GET( X, TX, 1 )
+        PRINT *,' || X%T1s || ', SUM(SQRT(TX))
+!        READ *,i
+        
+      END SUBROUTINE CORRXY
+
+      SUBROUTINE AD_TELEMAC2D_MAIN_FINALIZE
+
+          USE DECLARATIONS_TELEMAC2D
+          IMPLICIT NONE
+          INTEGER :: COMPAD_I, COMPAD_I2
+
+          PRINT *,'You called T2D_PIER_T1S ',
+     $          ' AD_TELEMAC_MAIN_FINALIZE .'
+
+          PRINT*,'# COMPAD VALUE / JACOBIAN TLM  d ZF%R/d CHESTR%R(i)'
+          DO COMPAD_I=1, NPOIN
+             COMPAD_I2 = COMPAD_I
+            IF ( NCSIZE > 0 ) COMPAD_I2 = MESH%KNOLG%I(COMPAD_I)
+             WRITE(*,'(I6,4x,5(2X,E18.10e3))' )  
+     $            COMPAD_I2, X(COMPAD_I2),Y(COMPAD_I2),
+     $            ZF%R(COMPAD_I2),  PRIVE%ADR(1)%P%R(COMPAD_I2)
+          ENDDO
+          PRINT *,'# SENSNORM 1 :: ',SQRT(SUM(PRIVE%ADR(1)%P%R**2))
+          PRINT*, '# COMPAD VALUE / JACOBIAN END TLM'
+      END SUBROUTINE AD_TELEMAC2D_MAIN_FINALIZE
+
+
+
+      SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
+        USE DECLARATIONS_TELEMAC2D
+        IMPLICIT NONE
+
+!      PRINT *,'You called T2D_PIER_T1S AD_TELEMAC2D_INITIALIZE_END.'
+        ! number of siphen (first dime of *sip) NSIPH
+
+!        CALL DCO_T1S_SET( MESH%X%R, 1.D0, 1 )
+!        CALL DCO_T1S_SET( MESH%Y%R, 1.D0, 1 )
+        CALL DCO_T1S_SET( ZF%R, 1.D0, 1 )
+
+        !!  reset tangent output space
+        PRIVE%ADR(1)%P%R = 0.D0
+      END SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
+
+
+      SUBROUTINE AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
+        USE DECLARATIONS_TELEMAC2D
+        IMPLICIT NONE
+
+      END SUBROUTINE
+
+      SUBROUTINE AD_TELEMAC2D_MAIN_AFTER_LECDON_TELEMAC2D
+        USE DECLARATIONS_TELEMAC2D
+        IMPLICIT NONE
+
+!        CALL DCO_T1S_SET( MESH%X%R, 1.D0, 1 )
+!        CALL DCO_T1S_SET( MESH%Y%R, 1.D0, 1 )
+      END SUBROUTINE AD_TELEMAC2D_MAIN_AFTER_LECDON_TELEMAC2D
+
+      SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
+        USE DECLARATIONS_TELEMAC2D
+        IMPLICIT NONE
+        DOUBLE PRECISION :: tmp
+        INTEGER, SAVE :: CNT = 0
+
+        CNT = CNT + 1
+        PRINT *,'You called T2D_PIER_T1S  ',
+     $          'AD_TELEMAC2D_TIMESTEP_END .'
+
+!        CALL DCO_T1S_SET( MESH%X%R, 1.D0, 1 )
+!        CALL DCO_T1S_SET( MESH%Y%R, 1.D0, 1 )
+
+        CALL DCO_T1S_GET( V%R(1543), tmp, 1 )
+        PRINT *,' ZF(1543) VAL  :: ', CNT,' : ', V%R(1543) 
+        PRINT *,' ZF(1543) T1S  :: ', CNT,' : ', tmp
+
+        CALL DCO_T1S_GET( V%R, PRIVE%ADR(1)%P%R, 1 )
+        PRINT *,'SENSNORM 1 ', CNT,' :: ',SQRT(SUM(PRIVE%ADR(1)%P%R**2))
+
+      END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
+
+#endif !  COMPAD
+

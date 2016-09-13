@@ -4,11 +4,11 @@
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
 / 
-BOUNDARY CONDITIONS FILE               : 'circ_le.cli'
-GEOMETRY FILE                          : 'circ_le.srf'
-RESULTS FILE                           : 'circ_res.srf'
+BOUNDARY CONDITIONS FILE               : 't2d_pier_le.cli'
+GEOMETRY FILE                          : 't2d_pier_le.srf'
+RESULTS FILE                           : 't2d_pier_le.srf'
 /COMPUTATION CONTINUED : YES
-/PREVIOUS COMPUTATION FILE              : 'circ_init_le.srf'
+/PREVIOUS COMPUTATION FILE              : 't2d_pier_le.srf'
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS
 /----------------------------------------------------------------------
