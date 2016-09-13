@@ -41,8 +41,8 @@
 /  SOURCES AND SINKS
 /----------------------------------------------------------------------/
 /
-/ NUMBER OF CULVERTS = 1
-/ CULVERT DATA FILE : t2d_culvert.prn
+/ NUMBER OF SIPHONS = 1
+/ SIPHONS DATA FILE : t2d_siphons.prn
  NUMBER OF WEIRS    = 1
  WEIRS DATA FILE    = t2d_weirs.prn
 / ABSCISSAE OF SOURCES =  403357.563;  403386.406
