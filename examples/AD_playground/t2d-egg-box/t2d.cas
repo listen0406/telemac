@@ -29,7 +29,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS    : 'U,V,S,B,H,Q,M,W,N,O,R,Z,T1' / NORZ=Prive1-
 VARIABLES TO BE PRINTED                     : ''
 /
 TIME STEP                                   : 0.01D0 
-NUMBER OF TIME STEPS                        : 1000
+NUMBER OF TIME STEPS                        : 100 / 15000
 GRAPHIC PRINTOUT PERIOD                     : 100
 LISTING PRINTOUT PERIOD                     : 1
 /

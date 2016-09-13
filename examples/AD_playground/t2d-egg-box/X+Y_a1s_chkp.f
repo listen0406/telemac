@@ -1,6 +1,6 @@
 !     Other developments to be included	
 
-      include "../Fortran/cp_XYZ.f"
+      include "../Fortran/ad_telemac2d_checkpoint.f"
       include "../Fortran/costfunctions.f"
       include "../Fortran/gmt_read_and_mask.f"
       include "../Fortran/corfon.f"
@@ -52,7 +52,7 @@
 #endif  !!! COMPAD    ! do that only for active compilation
 
 
-#ifdef NEVERDOTHIS
+#ifndef NEVERDOTHIS
 
 
 !                    ********************
@@ -234,9 +234,9 @@
       USE FRICTION_DEF
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
       USE M_COUPLING_ESTEL3D
-!! COMPAD  BEGIN  JR 07/04/2013
+!! COMPAD  BEGIN  JR 2016
       !USE CHECKPOINT_SIS
-      USE CHECKPOINT_T2D
+      USE AD_TELEMAC2D_CHECKPOINT
 !! COMPAD  END    JR
 !
       IMPLICIT NONE
@@ -262,10 +262,13 @@
 !
 ! REAL SCALARS
 !
-      DOUBLE PRECISION KMIN,KMAX,KARMAN,FLUSOR,FLUENT,HIST(1),AT0
-      DOUBLE PRECISION C,MASSES,RELAXS,RELAXB,CFLMAX,TETAHC,DTCAS,RELAX
-      DOUBLE PRECISION EMAX,EMIN,SCHMIT,ESTAR,SIGMAE,SIGMAK,C2,C1,CMU
-      DOUBLE PRECISION MASS_RAIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION KMIN,KMAX,KARMAN,FLUSOR,FLUENT,HIST(1),AT0
+!!      DOUBLE PRECISION C,MASSES,RELAXS,RELAXB,CFLMAX,TETAHC,DTCAS,RELAX
+!!      DOUBLE PRECISION EMAX,EMIN,SCHMIT,ESTAR,SIGMAE,SIGMAK,C2,C1,CMU
+!!      DOUBLE PRECISION MASS_RAIN
+!! COMPAD-DCO  END    JR2016 
 !
 ! FOR TRACERS
 !
@@ -275,14 +278,20 @@
 !     MASTEN: MASS ENTERED THROUGH BOUNDARIES
 !     MASTOU: TOTAL MASS CREATED BY SOURCE TERM
 !     MASTRAIN: TOTAL MASS BROUGHT BY RAIN OR EVAPORATION
-      DOUBLE PRECISION MASSOU(MAXTRA),MASTR0(MAXTRA),MASTR2(MAXTRA)
-      DOUBLE PRECISION MASTEN(MAXTRA),MASTOU(MAXTRA),MASTRAIN(MAXTRA)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION MASSOU(MAXTRA),MASTR0(MAXTRA),MASTR2(MAXTRA)
+!!      DOUBLE PRECISION MASTEN(MAXTRA),MASTOU(MAXTRA),MASTRAIN(MAXTRA)
+!! COMPAD-DCO  END    JR2016 
 !
 ! LOGICALS
 !
       LOGICAL AKEP,INFOGS,INFOGT,ARRET1,ARRET2,YASMH,ARRET3,CORBOT
       LOGICAL CHARR,SUSP,CHARR_TEL,SUSP1,YAFLODEL,YAFLULIM
-      LOGICAL YASMI(MAXTRA)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  original code
+!!      LOGICAL YASMI(MAXTRA)
+!! COMPAD-DCO  END    JR2016 
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
       CHARACTER(LEN=16) :: FORMUL
@@ -295,7 +304,11 @@
 !
 ! ADDED FOR KINETIC SCHEMES
 !
-      DOUBLE PRECISION FLUTSOR(MAXTRA),FLUTENT(MAXTRA),DTN
+!! COMPAD-DCO  BEGIN  JR2016 
+      DOUBLE PRECISION DTN
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION FLUTSOR(MAXTRA),FLUTENT(MAXTRA),DTN
+!! COMPAD-DCO  END    JR2016 
       DOUBLE PRECISION FLUSORTN,FLUENTN,TMAX,DTT
       INTEGER LTT
 !
@@ -456,10 +469,13 @@
            CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%U%R      )
            CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%V%R      )
            CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%H%R      )
-           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%ADJ1%R     )
-           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%ADJ2%R )
-           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%ADJ3%R )           
-           CALL CHECKPOINT_T2D_COPY_FROM_TMP_CP( .FALSE. )
+!! COMPAD-DCO  BEGIN  JR2016 
+!! JRJRJRJR
+!           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%ADJ1%R     )
+!           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%ADJ2%R )
+!           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( T2D_TMP_CP%ADJ3%R )           
+!           CALL CHECKPOINT_T2D_COPY_FROM_TMP_CP( .FALSE. )
+!! COMPAD-DCO  END    JR2016 
 !!           CALL CHECK_ACTIVE_ALL( CP_I1,0,'Registered inputs')
 !!           CALL CHECK_ACTIVE_ALL( CP_I1,1,'Created copies')
         ENDIF
@@ -546,11 +562,15 @@
               CALL DCO_A1S_SET( U%r     , T2D_ADJ_BUFFER%U%R, -1 )
               CALL DCO_A1S_SET( V%r     , T2D_ADJ_BUFFER%V%R, -1 )
               CALL DCO_A1S_SET( H%r     , T2D_ADJ_BUFFER%H%R, -1 )
-              CALL DCO_A1S_SET( T%ADR(1)%P%R ,
-     $                  T2D_ADJ_BUFFER%T%ADR(1)%P%R, -1 )              
-              CALL DCO_A1S_SET( MESH%X%R, T2D_ADJ_BUFFER%ADJ1%R, -1 )
-              CALL DCO_A1S_SET( MESH%Y%R, T2D_ADJ_BUFFER%ADJ2%R, -1 )
-              CALL DCO_A1S_SET( ZF%R,     T2D_ADJ_BUFFER%ADJ3%R, -1 )              
+!! COMPAD-DCO  BEGIN  JR2016 
+!JRJRJRJR
+!              CALL DCO_A1S_SET( T%ADR(1)%P%R ,
+!     $                  T2D_ADJ_BUFFER%T%ADR(1)%P%R, -1 )              
+!              CALL DCO_A1S_SET( MESH%X%R, T2D_ADJ_BUFFER%ADJ1%R, -1 )
+!              CALL DCO_A1S_SET( MESH%Y%R, T2D_ADJ_BUFFER%ADJ2%R, -1 )
+!              CALL DCO_A1S_SET( ZF%R,     T2D_ADJ_BUFFER%ADJ3%R, -1 )
+!! COMPAD-DCO  END    JR2016 
+  
            END IF
            !!!!!!!!!!! /SET !!!!!!!!!!!!!!!!!!!!       
            !!!!!!!!!!! /SET !!!!!!!!!!!!!!!!!!!!     
@@ -572,14 +592,17 @@
      $          T2D_TMP_CP%V%r     , T2D_ADJ_BUFFER%V%R, -1 )
            CALL DCO_A1S_GET(
      $          T2D_TMP_CP%H%r     , T2D_ADJ_BUFFER%H%R, -1 )
-           CALL DCO_A1S_GET(T2D_TMP_CP%T%ADR(1)%P%R     ,
-     $          T2D_ADJ_BUFFER%T%ADR(1)%P%R, -1 )     
-           CALL DCO_A1S_GET(
-     $          MESH%X%R    , T2D_ADJ_BUFFER%ADJ1%R, -1 )
-           CALL DCO_A1S_GET(
-     $          MESH%Y%R    , T2D_ADJ_BUFFER%ADJ2%R, -1 )
-           CALL DCO_A1S_GET(
-     $          ZF%R        , T2D_ADJ_BUFFER%ADJ3%R, -1 )
+!! COMPAD-DCO  BEGIN  JR2016 
+!JRJRJRJR
+!           CALL DCO_A1S_GET(T2D_TMP_CP%T%ADR(1)%P%R     ,
+!     $          T2D_ADJ_BUFFER%T%ADR(1)%P%R, -1 )     
+!           CALL DCO_A1S_GET(
+!     $          MESH%X%R    , T2D_ADJ_BUFFER%ADJ1%R, -1 )
+!           CALL DCO_A1S_GET(
+!     $          MESH%Y%R    , T2D_ADJ_BUFFER%ADJ2%R, -1 )
+!           CALL DCO_A1S_GET(
+!     $          ZF%R        , T2D_ADJ_BUFFER%ADJ3%R, -1 )
+!! COMPAD-DCO  END    JR2016 
 
 	   !!!
            PRIVE%ADR(1)%P%R = 0.D0
