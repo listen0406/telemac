@@ -74,8 +74,8 @@
 !+       Modification to comply with the hermes module
 !
 !history C. COULET (ARTELIA)
-!+       01/09/2015
-!+       V7P1
+!+       01/09/2016
+!+       V7P2
 !+       Modification to add the weir file management
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -191,6 +191,7 @@
       INTEGER NELEBD, NELEBD_P
       INTEGER TYP_ELEM, TYP_BND_ELEM
       LOGICAL FULLY_IN
+      INTEGER :: ID
 !
 !----------------------------------------------------------------------
 !
@@ -267,6 +268,7 @@
       IF (PARSEC==0) TIMECOUNT = .FALSE.  ! COUNT_RATE == 0 : NO CLOCK
       IF (TIMECOUNT) TDEB = TEMPS
 !
+      CALL GET_FREE_ID(NINP)
       CALL OPEN_MESH(FFORMAT, NAMEINP, NINP, 'READ     ', IERR)
       CALL CHECK_CALL(IERR, 'PARTEL:OPENMESH:INP')
 !
@@ -534,19 +536,20 @@
 !                        NELEBX,NELEB (EQUAL NPTFR HERE)
 !
       IF (NAMEINP(1:3)== 'ART') THEN
-        OPEN(UNIT=89,FILE='FRONT_GLOB.DAT')
-        WRITE(89,*) NPOIN
-        WRITE(89,*) NPTFR
+        CALL GET_FREE_ID(ID)
+        OPEN(UNIT=ID,FILE='FRONT_GLOB.DAT')
+        WRITE(ID,*) NPOIN
+        WRITE(ID,*) NPTFR
         DO K=1,NPTFR
-          WRITE(89,*) NBOR(K)
+          WRITE(ID,*) NBOR(K)
         END DO
         DO K=1,NPTFR
-          WRITE(89,*) KP1BOR(K,1)
+          WRITE(ID,*) KP1BOR(K,1)
         END DO
         DO K=1,NPTFR
-          WRITE(89,*) KP1BOR(K,2)
+          WRITE(ID,*) KP1BOR(K,2)
         END DO
-        CLOSE(89)
+        CLOSE(ID)
       END IF
       NFRLIQ = 0
       NFRSOL = 0
@@ -904,6 +907,7 @@
         ELSE
           NAMECLM = NAMECLI(1:3)//'PAR'//EXTENS(NPARTS-1,I-1)
         ENDIF
+        CALL GET_FREE_ID(NCLM)
         OPEN(NCLM,FILE=NAMECLM,STATUS='UNKNOWN',FORM='FORMATTED')
         REWIND(NCLM)
         WRITE(NCLM,*) NPTFR_P(I)
@@ -1085,6 +1089,7 @@
         NAMEOUT = TRIM(NAMEINP)//EXTENS(NPARTS-1,I-1)
         NAMECLM = TRIM(NAMECLI)//EXTENS(NPARTS-1,I-1)
 !
+        CALL GET_FREE_ID(NOUT)
         CALL OPEN_MESH(FFORMAT,NAMEOUT,NOUT,'READWRITE',IERR)
         CALL CHECK_CALL(IERR,'PARTEL:OPEN_MESH:NOUT')
 !
@@ -1373,7 +1378,7 @@
       IF (WITH_SECTIONS) THEN ! PRESENTLY, FOR TELEMAC2D, EV. SISYPHE
 !
       WRITE(LU,*) 'DEALING WITH SECTIONS WITH FILE ',TRIM(NAMESEC)
-      NSCT = 8
+      CALL GET_FREE_ID(NSCT)
       OPEN (NSCT,FILE=TRIM(NAMESEC),FORM='FORMATTED',STATUS='OLD')
       READ (NSCT,*) ! COMMENT LINE
       READ (NSCT,*) NSEC, IHOWSEC
@@ -1674,7 +1679,7 @@
 !
       WRITE(LU,*) 'DEALING WITH ZONES WITH FILE ',TRIM(NAMEZFI)
 !     Reading the friction informations
-      NZFI=9
+      CALL GET_FREE_ID(NZFI)
       OPEN(NZFI,FILE=TRIM(NAMEZFI),FORM='FORMATTED',STATUS='OLD')
       ALLOCATE (FRICTION(NPOIN), STAT=ERR)
       CALL CHECK_ALLOCATE(ERR, 'FRICTION')
@@ -1712,7 +1717,7 @@
 !
       WRITE(LU,*) 'DEALING WITH WEIRS WITH FILE ',TRIM(NAMESEU)
 !     Reading the weirs informations
-      NSEU=10
+      CALL GET_FREE_ID(NSEU)
       OPEN(NSEU,FILE=TRIM(NAMESEU),FORM='FORMATTED',STATUS='OLD')
       READ(NSEU,*,END=304,ERR=305)
       READ(NSEU,*,END=304,ERR=305) NBSEU, OPSEU
@@ -2215,12 +2220,6 @@
       ENDIF ! WITH_WEIRS
 !
 !----------------------------------------------------------------------
-!
-!     NOTE BY J-M HERVOUET : DEALLOCATE CAUSES ERRORS ON HP
-!     (POSSIBLE REMAINING BUG ?)
-!     NOTE BY JAJ: DEALLOCATE(HP) ,^)
-!
-!     NOTE JMH: AS THE PROGRAM ENDS, IS DEALLOCATING USEFUL ?????
 !
       DEALLOCATE (IKLE) ! #### MOVED FROM FAR ABOVE
       DEALLOCATE(NPART)

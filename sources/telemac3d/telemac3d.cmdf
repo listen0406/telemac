@@ -734,6 +734,7 @@ files: declarations_special.f
   write_error.f
   check_call.f
   extens.f
+  get_free_id.f
 
 [stbtel]
 path: <root>|sources|stbtel
@@ -814,8 +815,6 @@ files: declarations_telemac3d.f
   bord3d.f
   t3d_trsce.f
   viscko.f
-  coupe.f
-  scope.f
   t3d_debsce.f
   viscke.f
   t3d_stress.f
