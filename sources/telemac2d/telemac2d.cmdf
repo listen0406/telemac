@@ -422,6 +422,7 @@ files: bief_def.f
   proxim.f
   read_partel_info.f
   leclim.f
+  read_bin_2d.f
   fond.f
   strche.f
   fonstr.f
@@ -757,6 +758,7 @@ files: declarations_special.f
   check_allocate.f
   extens.f
   gracestop.f
+  get_free_id.f
 
 [stbtel]
 path: <root>|sources|stbtel
@@ -801,11 +803,7 @@ files: friction_def.f
   valro.f
   smagor.f
   steady.f
-  meteo_set_var_names.f
-  meteo_from_binary_file.f
-  interpmeteo.f
-  interpmeteo2.f
-  meteo.f
+  lecsng2.f
   buse.f
   rescue.f
   flusec_t2d.f
@@ -832,7 +830,7 @@ files: friction_def.f
   condin_adj.f
   collect_values.f
   loi_w_inc.f
-  calcul_tang_w2.f
+  collect_values_trac.f
   calcul_q_weir.f
   corvis.f
   mixlength.f
@@ -867,6 +865,11 @@ files: friction_def.f
   masbas2d.f
   difsou.f
   maskob.f
+  meteo_set_var_names.f
+  meteo_from_binary_file.f
+  interpmeteo.f
+  interpmeteo2.f
+  meteo.f
   kepsin.f
   prebor.f
   reinit.f
