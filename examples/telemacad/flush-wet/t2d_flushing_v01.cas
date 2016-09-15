@@ -4,7 +4,7 @@
 /----------------------------------------------------------------------/
 /
 /                                               ~~> PRINCIPAL I/O FILES
- FORTRAN FILE                : t2d_flushing_v01.f
+ FORTRAN FILE                : t2d_flushing_v01.F
  BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
  GEOMETRY FILE               : geo_flushing_v01.slf
  RESULTS FILE                : r2d_flushing_v01.slf
@@ -19,11 +19,11 @@
  TITLE : 'FLUSHING OPTIMISATION'
  LISTING PRINTOUT PERIOD = 10
  MASS-BALANCE : YES
- NUMBER OF DIFFERENTIATORS = 5
- VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,G*'
- GRAPHIC PRINTOUT PERIOD = 120
+ GRAPHIC PRINTOUT PERIOD = 10 / 120
 /
+ NUMBER OF DIFFERENTIATORS = 4
  NAMES OF DIFFERENTIATORS : 'dH';'dU';'dV'
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,G*'
 /
 /----------------------------------------------------------------------/
 /     INITIAL CONDITIONS
@@ -113,5 +113,5 @@
  MATRIX STORAGE                  = 3
 /
 /----------------------------------------------------------------------/
-&ETA
-&FIN
+/ &ETA
+/ &FIN
