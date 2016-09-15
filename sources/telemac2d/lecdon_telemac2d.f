@@ -1279,13 +1279,14 @@
 !
 !> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
 !     NAMES OF DIFFERENTIATED VARIABLES
+      N_NAMES_ADVAR = DIMEN(4,13)
+      NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          NAMES_ADVAR(I) =  '_'//I_IN_2_LETTERS(I)//'         '
+          NAMES_ADVAR(I) =  'GRADIENT '//I_IN_2_LETTERS(I)//'     '
      &                   // '??              '
         ENDDO
       ENDIF
-      N_NAMES_ADVAR = DIMEN(4,13)
       IF(N_NAMES_ADVAR.GT.0) THEN
         DO K=1,N_NAMES_ADVAR
           NAMES_ADVAR(K) = MOTCAR(ADRESS(4,13)+K-1)(1:32)

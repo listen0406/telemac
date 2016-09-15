@@ -446,7 +446,7 @@
         DO I=1,NADVAR
           TEXTE(ADD+I)  = NAMES_ADVAR(I)
           TEXTPR(ADD+I) = NAMES_ADVAR(I)
-          MNEMO(ADD+I)  = '_'//I_IN_2_LETTERS(I)//'   '
+          MNEMO(ADD+I)  = 'G'//I_IN_2_LETTERS(I)//'   '
         ENDDO
       ENDIF
 !

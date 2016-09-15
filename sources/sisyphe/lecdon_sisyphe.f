@@ -268,7 +268,7 @@
       DIRFLU        = MOTINT( ADRESS(1, 22) )
       NPRIV         = MOTINT( ADRESS(1, 23) )
 !> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
-      NADVAR    = MOTINT( ADRESS(1,102) )
+      NADVAR    = MOTINT( ADRESS(1,70) )
 !< SEB @ HRW
 !
 !     NCSIZE        = MOTINT( ADRESS(1, 24) )
@@ -667,16 +667,17 @@
 !
 !> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
 !     NAMES OF DIFFERENTIATED VARIABLES
+      N_NAMES_ADVAR = DIMENS(4,70)
+      NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          NAMES_ADVAR(I) =  '_'//I_IN_2_LETTERS(I)//'         '
+          NAMES_ADVAR(I) =  'GRADIENT '//I_IN_2_LETTERS(I)//'     '
      &                   // '??              '
         ENDDO
       ENDIF
-      N_NAMES_ADVAR = DIMENS(4,13)
       IF(N_NAMES_ADVAR.GT.0) THEN
         DO K=1,N_NAMES_ADVAR
-          NAMES_ADVAR(K) = MOTCAR(ADRESS(4,13)+K-1)(1:32)
+          NAMES_ADVAR(K) = MOTCAR(ADRESS(4,70)+K-1)(1:32)
         ENDDO
       ENDIF
 !< SEB @ HRW
