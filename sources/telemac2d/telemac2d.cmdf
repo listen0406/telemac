@@ -576,7 +576,7 @@ files: m_typedefs_interface.f
   intersection.f
   intpol_z_angular_profils.f
   intpol_z_parallel_profils.f
-  set_reflevelbyprofiles.f
+  set_reflevelbyprofiles.F
   writeactiontorestart.f
   readfieldtorestart.f
   writefieldtorestart.f
@@ -742,7 +742,7 @@ files: declarations_sisyphe.f
   init_zero.f
   entete_sisyphe.f
   sisyphe.F
-  ad_allvec_sisyphe.f
+  ad_allvec_sisyphe.F
   read_sections_sisyphe.f
   point_sisyphe.f
 
@@ -946,7 +946,7 @@ files: friction_def.f
   deall_adj_t2d.f
   point_adj_t2d.f
   homere_adj_t2d.f
-  ad_allvec_telemac2d.f
+  ad_allvec_telemac2d.F
   read_sections_telemac2d.f
   point_telemac2d.f
   nomvar_telemac2d.f

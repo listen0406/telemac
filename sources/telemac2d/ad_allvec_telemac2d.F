@@ -8,7 +8,7 @@
 ! TELEMAC2D   V7P2
 !***********************************************************************
 !
-!brief    ASSOCIATE THE PRINOUT ARRAY OBJ%R TO THE APPROPRIATE
+!brief    ASSOCIATE THE ARRAY OBJ%R TO THE APPROPRIATE
 !         DIFFERENTED VARIBALE.
 !
 !history  S.E.BOURBAN (HRW)
@@ -43,6 +43,9 @@
         OBJ%R => ZF%R
 #ifdef COMPAD
       CASE(3)
+        WRITE(LU,*) 'HERE'
+        CALL PLANTE(1)
+        STOP
 !?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
 !        OBJ%R => H%R%val
       CASE(4)

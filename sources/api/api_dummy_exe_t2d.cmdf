@@ -587,7 +587,7 @@ files: m_typedefs_interface.f
   intersection.f
   intpol_z_angular_profils.f
   intpol_z_parallel_profils.f
-  set_reflevelbyprofiles.f
+  set_reflevelbyprofiles.F
   writeactiontorestart.f
   readfieldtorestart.f
   writefieldtorestart.f
@@ -777,7 +777,7 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
-  ad_allvec_telemac2d.f
+  ad_allvec_telemac2d.F
   read_sections_telemac2d.f
   point_telemac2d.f
   nomvar_telemac2d.f
