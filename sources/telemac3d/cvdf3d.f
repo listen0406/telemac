@@ -88,9 +88,10 @@
 !+   Adding Predictor-corrector schemes and the LIPS advection scheme.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        12/09/2016
+!+        16/09/2016
 !+        V7P2
-!+   Arguments changed in the call to murd3d and murd3d_pos.
+!+   Arguments changed in the call to murd3d and murd3d_pos. Work array
+!+   TRAV3%ADR(10)%P is already used for S0F2.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
@@ -235,8 +236,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_TELEMAC3D, EX_CVDF3D => CVDF3D
-      USE DECLARATIONS_TELEMAC3D, ONLY : KSCE,ISCE,BEDBOU,BEDFLU,
-     &                                   OPT_HNEG,FLULIM
+      USE DECLARATIONS_TELEMAC3D, ONLY : KSCE,ISCE,BEDBOU,BEDFLU
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -479,40 +479,9 @@
      &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3,OPTSOU,
      &              NPTFR3,NBOR3%I,FLUEXTPAR%R,FBORL%R,ZN,
      &              TRAV3%ADR(7)%P,TRAV3%ADR(8)%P%R,TRAV3%ADR(9)%P%R,
-     &              TRAV3%ADR(10)%P%R,TRAV3%ADR(11)%P%R,
+!                             10: MAY BE S0F2
+     &              TRAV3%ADR(11)%P%R,TRAV3%ADR(12)%P%R,
      &              T2_01,BEDBOU,BEDFLU,OPTADV,NCO_DIST,NSP_DIST)
-!
-!       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
-!       IF DIFF3D IS CALLED AFTER
-        S0F%TYPR='0'
-!
-!-----------------------------------------------------------------------
-!
-!     ADVECTION BY LOCALLY IMPLICIT MURD SCHEMES, OPTION N OR PSI
-!     note: they are not distinguished at the moment
-!
-      ELSEIF((SCHCF.EQ.ADV_NSC.OR.SCHCF.EQ.ADV_PSI)
-     &       .AND.OPTADV.EQ.4) THEN
-!
-        CALL MURD3D_LIPS(FC,FC%R,FN%R,VOLU%R,VOLUN%R,
-     &                   MMURD,MMURD%D%R,MMURD%X%R,DIM1X,
-     &                   T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
-     &                   IKLE3%I,MESH2D,MESH3D,NELEM3,NPOIN3,DT,INFOR,
-     &                   CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
-     &                   SOURCES,FSCE,RAIN,PLUIE%R,PARAPLUIE%R,TRAIN,
-     &                   NPOIN2,TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,OPTBAN,
-     &                   MESH3D%GLOSEG%I,MESH3D%GLOSEG%DIM1,
-     &                   MESH2D%NSEG,NPLAN,IELM3,OPTSOU,
-     &                   NPTFR3,NBOR3%I,FLUEXTPAR%R,FBORL%R,ZN,
-     &                   TRAV3%ADR(7)%P,TRAV3%ADR(8)%P,TRAV3%ADR(9)%P%R,
-     &                   T2_01,BEDBOU,BEDFLU,VOLU2D%R,
-     &                   NCO_DIST,NSP_DIST,SLVDIF,
-     &                   MESH3D%ORISEG%I,MTRA1,TRAV3%ADR(10)%P,
-     &                   TRAV3%ADR(11)%P,TRAV3%ADR(12)%P,
-     &                   MESH3D%ELTSEG%I,TB2,TRAV3%ADR(13)%P,
-     &                   TRAV3%ADR(14)%P,TRAV3%ADR(15)%P,
-     &                   TRAV3%ADR(16)%P,TRAV3%ADR(17)%P%R,
-     &                   TRAV3%ADR(18)%P%R)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -537,7 +506,8 @@
      &              MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,IELM3,OPTSOU,
      &              NPTFR3,NBOR3%I,FLUEXTPAR%R,FBORL%R,ZN,
      &              TRAV3%ADR(7)%P,TRAV3%ADR(8)%P%R,TRAV3%ADR(9)%P%R,
-     &              TRAV3%ADR(10)%P%R,TRAV3%ADR(11)%P%R,
+!                             10: MAY BE S0F2
+     &              TRAV3%ADR(11)%P%R,TRAV3%ADR(12)%P%R,
      &              T2_01,BEDBOU,BEDFLU,OPTADV,NCO_DIST,NSP_DIST)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT

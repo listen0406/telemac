@@ -5065,9 +5065,9 @@ DEFAUT1 = 0.
 RUBRIQUE = 'PARAMETRES NUMERIQUES'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS'
 NIVEAU = 1
-AIDE = 'generalement ce traceur est la temperature, dans ce cas 
+AIDE = 'generalement ce traceur est la temperature, dans ce cas
 cette valeur  est a modifier, sinon la valeur 0 est raisonnable'
-AIDE1 = 'most often, this tracer is temperature, in this case 
+AIDE1 = 'most often, this tracer is temperature, in this case
 this value should be modified, otherwise, default value of 0 seems
 reasonable'
 

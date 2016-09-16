@@ -75,8 +75,6 @@ files: bief_def.f
   cmpobj.f
   ovd_2.f
   os.f
-  jultim.f
-  gregtim.f
   streamline.f
   vc13cc.f
   vc04tt.f
@@ -141,6 +139,8 @@ files: bief_def.f
   vector.f
   somme.f
   bief_sum.f
+  jultim.f
+  gregtim.f
   mult_interface_seg.f
   mv0403.f
   mv0404.f
@@ -544,6 +544,7 @@ files: interface_hermes.f
   update_data_mesh.f
   get_bnd_numbering.f
   get_bnd_value.f
+  lit.F
   ecri2.f
 
 [nestor]
@@ -736,12 +737,12 @@ path: <root>|sources|utils|special
 files: declarations_special.f
   print_header.f
   plante.F
+  get_free_id.f
   get_nodes_per_element.f
   check_allocate.f
   write_error.f
   check_call.f
   extens.f
-  get_free_id.f
 
 [stbtel]
 path: <root>|sources|stbtel
@@ -751,14 +752,14 @@ files: interp.f
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
-  interface_telemac2d.f
-  fdnrst.f
-  wrihyd.f
-  tel4del.f
   oil_flot.f
   entete.f
   bilan.f
   oilspill.f
+  interface_telemac2d.f
+  fdnrst.f
+  wrihyd.f
+  tel4del.f
   grad_zconv.f
   meteo_set_var_names.f
   meteo_from_binary_file.f

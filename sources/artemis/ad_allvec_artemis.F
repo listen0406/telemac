@@ -2,13 +2,13 @@
                      SUBROUTINE AD_ALLVEC_ARTEMIS
 !                    ****************************
 !
-     &(IVAR,OBJ)
+     &(IVAR,ADOBJ)
 !
 !***********************************************************************
 ! ARTEMIS   V7P2
 !***********************************************************************
 !
-!brief    ASSOCIATE THE PRINOUT ARRAY OBJ%R TO THE APPROPRIATE
+!brief    ASSOCIATE THE PRINOUT ARRAY ADOBJ%R TO THE APPROPRIATE
 !         DIFFERENTED VARIBALE.
 !
 !history  S.E.BOURBAN (HRW)
@@ -18,7 +18,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IVAR       |-->| ONE SPECIFIC DIFERENTIABLE VARIABLE
-!| OBJ        |<->| MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
+!| ADOBJ      |<->| MOST LIKELY ONE OF THE VARSOR%ADR(I_ADVAR)%P
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -30,35 +30,41 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: IVAR
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: OBJ
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: ADOBJ
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-      CASE(1)
-!?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-        OBJ%R => H%R
-      CASE(2)
-!?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-        OBJ%R => ZF%R
 #ifdef COMPAD
+      CASE(1)
+!?        CALL DCO_T1S_GET( PHIR%R, ADOBJ%R, 1 )
+        ADOBJ%R => PHIR%R
+      CASE(2)
+!?        CALL DCO_T1S_GET( PHII%R, ADOBJ%R, 1 )
+        ADOBJ%R => PHII%R
       CASE(3)
-!?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-!        OBJ%R => H%R%val
+!?        CALL DCO_T1S_GET( HHO%R, ADOBJ%R, 1 )
+        ADOBJ%R => HHO%R
       CASE(4)
-!?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-!        OBJ%R => H%R%val
+!?        CALL DCO_T1S_GET( PHAS%R, ADOBJ%R, 1 )
+        ADOBJ%R => PHAS%R
       CASE(5)
-!?        CALL DCO_T1S_GET( H%R, OBJ%R, 1 )
-!        OBJ%R => H%R%val
+!?        CALL DCO_T1S_GET( H%R, ADOBJ%R, 1 )
+        ADOBJ%R => C%R
 #endif
       CASE DEFAULT
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'ERREUR : IDENTIFIANT DIFFERENTIE INCONNU ',IVAR
-          WRITE(LU,*) 'LA ROUTINE AD_ALLVEC_ARTEMIS DOIT ETRE A JOUR'
+          WRITE(LU,*) '  LA ROUTINE AD_ALLVEC_ARTEMIS OU LE NOMBRE DE'
+          WRITE(LU,*) '  VARIABLES DIFFERENCIEES SONT A METTRE A JOUR'
+          WRITE(LU,*) '  -- OU BIEN LA CONFIGURATION NE S''APPLIQUE PAS'
+          WRITE(LU,*) '  A LA DIFFERENTIATION ALGORITHMIQUE.'
         ELSEIF(LNG.EQ.2) THEN
           WRITE(LU,*) 'ERROR: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
-          WRITE(LU,*) 'SUBROUTINE AD_ALLVEC_ARTEMIS SHOULD BE UPDATED'
+          WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_ALLVEC_ARTEMIS'
+          WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
+          WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
+          WRITE(LU,*) '  CONFIGURED.'
         ENDIF
         CALL PLANTE(1)
       END SELECT

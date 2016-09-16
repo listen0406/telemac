@@ -138,8 +138,6 @@ files: bief_def.f
   bief_deallobj.f
   algae_transp.f
   ielbor.f
-  find_variable.f
-  read_bin_2d.f
   flux_ef_vf.f
   clip.f
   inclus.f
@@ -373,9 +371,9 @@ files: bief_def.f
   gmres.f
   allblo_in_block.f
   solve.f
+  find_variable.f
   config_code.f
   maskbd.f
-  bief_allvec_in_block.f
   bief_valida.f
   global_to_local_point.f
   diffcl.f
@@ -389,6 +387,7 @@ files: bief_def.f
   char_weak.f
   gtsh11.f
   char_gauss.f
+  bief_allvec_in_block.f
   charac.f
   dmo.f
   tsloc.f
@@ -552,6 +551,7 @@ files: interface_hermes.f
   get_bnd_numbering.f
   get_bnd_value.f
   set_header.f
+  lit.F
   ecri2.f
   get_mesh_l2g_numbering.f
   get_mesh_coord.f
@@ -752,13 +752,13 @@ path: <root>|sources|utils|special
 files: declarations_special.f
   print_header.f
   plante.F
+  get_free_id.f
   write_error.f
   check_call.f
   get_nodes_per_element.f
   check_allocate.f
   extens.f
   gracestop.f
-  get_free_id.f
 
 [stbtel]
 path: <root>|sources|stbtel

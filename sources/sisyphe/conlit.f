@@ -160,9 +160,9 @@
 !
 !         READING BOUNDARY CONDITION FILE WITH SOLID DISCHARGE
 !
-            IF(SIS_FILES(SISLIQ)%NAME(1:1).NE.' ') THEN
-              SOLDIS(IFRLIQ)=QGL(IFRLIQ,AT)
-            ENDIF
+          IF(SIS_FILES(SISLIQ)%NAME(1:1).NE.' ') THEN
+                SOLDIS(IFRLIQ)=QGL(IFRLIQ,AT)
+          ENDIF
 
             CALL DISIMP(SOLDIS(IFRLIQ),Q2BOR,NUMLIQ%I,IFRLIQ,NSOLDIS,
      &                  T5,T1,
