@@ -171,7 +171,7 @@
 
       ENDDO    !  ip=1, nProfiles - 1
 
-      IF( MINVAL(F%refZ) < -1000.0D0 ) Call ErrMsgAndStop( "  ", 
+      IF( MINVAL(F%refZ) < -1000.0D0 ) Call ErrMsgAndStop( "  ", 2
      &,"reason: Some field nodes are not overlaped by profiles",54
      &,"        Fit profils or field polygon !                ",54
      &," ",1, -1, SRname, ipid      )
