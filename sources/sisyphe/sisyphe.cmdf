@@ -517,6 +517,7 @@ files: m_typedefs_interface.f
   m_nestor.f
   infomessage.f
   my_flush.F
+  infomessage.f
   errmsgandstop.f
   open_file.f
   intersection.f
