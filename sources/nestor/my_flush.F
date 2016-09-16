@@ -4,9 +4,7 @@
      &(id)
         !
 !> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(NO_STD_FLUSH)
-      USE F90_UNIX_IO, ONLY: FLUSH
-#elif defined(NAGFOR)
+#if defined NO_STD_FLUSH || NAGFOR
       USE F90_UNIX_IO, ONLY: FLUSH
 #endif
 !< SEB @ HRW, JR @ RWTH

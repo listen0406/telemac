@@ -35,7 +35,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-#ifdef COMPAD
+#if defined(COMPAD)
       CASE(1)
 !?        CALL DCO_T1S_GET( PHIR%R, ADOBJ%R, 1 )
         ADOBJ%R => PHIR%R

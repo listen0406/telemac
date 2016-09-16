@@ -412,7 +412,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_BEGIN
 #endif
 !< JR @ RWTH
@@ -502,7 +502,7 @@
 !=======================================================================
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_INITIALISATION_BEGIN
 #endif
 !< JR @ RWTH
@@ -760,7 +760,7 @@
           WRITE(LU,*) ' '
           WRITE(LU,*) 'OPTION FOR TIDAL BOUNDARY CONDITIONS: '
           WRITE(LU,*) 'GIVE THE SAME NUMBER OF VALUES AS THE NUMBER  '
-          WRITE(LU,*) 'OF LIQUID BOUNDARIES, I.E.',NFRLIQ 
+          WRITE(LU,*) 'OF LIQUID BOUNDARIES, I.E.',NFRLIQ
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -1228,7 +1228,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_INITIALISATION_END
 #endif
 !< JR @ RWTH
@@ -1522,7 +1522,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_TIMESTEP_BEGIN
 #endif
 !< JR @ RWTH
@@ -1978,7 +1978,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_SUBITERATION_BEGIN
 #endif
 !< JR @ RWTH
@@ -2274,7 +2274,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_SUBITERATION_END
 #endif
 !< JR @ RWTH
@@ -2797,7 +2797,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_TIMESTEP_END
 #endif
 !< JR @ RWTH
@@ -2824,7 +2824,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#ifdef COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_END
 #endif
 !< JR @ RWTH

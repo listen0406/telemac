@@ -585,7 +585,7 @@ files: m_typedefs_interface.f
   intersection.f
   intpol_z_angular_profils.f
   intpol_z_parallel_profils.f
-  set_reflevelbyprofiles.F
+  set_reflevelbyprofiles.f
   calculate_planarlevel.f
   dump_by_time.f
   dump_by_rate.f
