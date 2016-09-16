@@ -43,11 +43,7 @@
       !WRITE(6,*) 'KeyWord = >', KeyWord(1:LEN_TRIM(KeyWord)),'<'
       !WRITE(6,*) 'valueStr = >', valueStr(1:LEN_TRIM(valueStr)),'<'
 
-
       CALL my_FLUSH(6)
-
-
-
 
 
       !WRITE(6,*)'?>-------  SR ParseSteerLine End -----------'

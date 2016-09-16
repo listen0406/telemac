@@ -18,10 +18,11 @@
       CHARACTER (128), INTENT(IN) :: timeString !> date given in a character string
       INTEGER        , INTENT(IN) :: lineCount  !> current line number of DigAction file
                                                 !  used only for error message
-      REAL (KIND=R8) :: DateStringToSeconds    !> seconds since a "time-zero-point" (function name)
+      REAL (KIND =R8) :: DateStringToSeconds    !> seconds since a "time-zero-point" (function name)
+      !EXTERNAL        :: DateStringToSeconds
 
-      INTEGER        :: stat
-      INTEGER        :: diffDays ,diffMinutes ,diffHours ,diffSeconds
+      INTEGER         :: stat
+      INTEGER         :: diffDays ,diffMinutes ,diffHours ,diffSeconds
       INTEGER(KIND=K8):: diffDays8,diffMinutes8,diffHours8,diffSeconds8
 
       TYPE( t_DateTime )    :: T
@@ -31,24 +32,20 @@
       CHARACTER (128)       :: charTmp
       TYPE(t_String_Length) :: SRname     ! subroutine where the error occured
 
-
-!661   FORMAT(' ?>',9(/,' ?>'))       ! write 9 pseudo empty lines like "|          "
-!663   FORMAT(' ?>',2(/,' ?>'))            ! 3 lines like "?>         "
-
-      WRITE(6,*)'?>-------  SR DateStringToSeconds ----------'
+!      dbug WRITE(6,*)'?>-------  SR DateStringToSeconds ----------'
       SRname%s = "DateStringToSeconds"
       SRname%i = 19
 
       charTmp = ADJUSTL( timeString )  ! delete leading white spaces in string
-      WRITE(6,*)'?> charTmp2 =',charTmp
+      !WRITE(6,*)'?> charTmp2 =',charTmp     ! debug
 
-      READ(charTmp, '(I4,5(1X,I2))',IOSTAT=stat)
+      READ(charTmp, '(I4,5(xI2))',IOSTAT=stat)
      &   T%year, T%month ,T%day ,T%hour, T%minutes, T%seconds
 
       IF(stat /= 0 .OR. LEN_TRIM(charTmp) /= 19 ) THEN
-        Call ErrMsgAndStop2("while read the Action file     ",31
+        Call ErrMsgAndStop( "while read the Action file     ",31
      &  ,"         reason: format conflict, date-time format",50
-     &  ,"                 must be:   yyyy/mm/dd-hh:mm:ss   ",50
+     &  ,"                 must be:   yyyy.mm.dd-hh:mm:ss   ",50
      &  ,"occured in line: ", 17, lineCount, SRname, ipid)
       ENDIF
 
@@ -90,7 +87,6 @@
      &                + diffMinutes8  * 60       !  the "_8" tells the compiler
      &                + diffHours8    * 3600     !> that he has to deal with a
      &                + diffDays8     * 86400    !> integer kind=8 constant
-                                                 !> unfortunately not compatible with NAG-AD
 
       DateStringToSeconds = DBLE( diffSeconds8 )  ! return value of the function
 
@@ -98,12 +94,13 @@
       !WRITE(6,*) ' T :',(arrT(i),  i=1,8)
       !WRITE(6,*)'diffSeconds8 = ',diffSeconds8
 
-      WRITE(6,*)'?>-------  SR DateStringToSeconds End ------'
+!      dbug WRITE(6,*)'?>-------  SR DateStringToSeconds End ------'
 
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************
       END FUNCTION   DateStringToSeconds         !********************************************
+!     END SUBROUTINE DateStringToSeconds         !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
 !*********************************************************************************************
