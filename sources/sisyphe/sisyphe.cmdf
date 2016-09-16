@@ -518,11 +518,10 @@ files: m_typedefs_interface.f
   infomessage.f
   my_flush.F
   errmsgandstop.f
-  intpol_z_parallel_profils.f
+  open_file.f
   intersection.f
   intpol_z_angular_profils.f
-  errmsgandstop2.f
-  open_file.f
+  intpol_z_parallel_profils.f
   set_reflevelbyprofiles.F
   calculate_planarlevel.f
   dump_by_time.f
