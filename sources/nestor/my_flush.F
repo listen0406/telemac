@@ -3,11 +3,9 @@
 !***                                              ********************************************
      &(id)
         !
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined NO_STD_FLUSH || NAGFOR
       USE F90_UNIX_IO, ONLY: FLUSH
 #endif
-!< SEB @ HRW, JR @ RWTH
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ID
