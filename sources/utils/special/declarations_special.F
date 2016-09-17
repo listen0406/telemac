@@ -89,6 +89,15 @@
 !
       INTEGER :: MAX_ID = 1
 !
+!     SHARING AND PASSING ON THE ENDIAN AND THE PRECISION FORMATS
+!
+      CHARACTER(LEN=8) :: SELAFMT = 'SERAFIN?'
+#if defined (COMPAD)
+      CHARACTER(LEN=13) :: ENDIAN = 'LITTLE_ENDIAN'
+#else
+      CHARACTER(LEN=13) :: ENDIAN = 'BIG_ENDIAN   '
+#endif
+!
 !-----------------------------------------------------------------------
 !
       END MODULE DECLARATIONS_SPECIAL

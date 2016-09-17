@@ -515,7 +515,6 @@ path: <root>|sources|nestor
 files: m_typedefs_interface.f
   m_typedefs_nestor.f
   m_nestor.f
-  infomessage.f
   my_flush.F
   infomessage.f
   errmsgandstop.f
@@ -699,7 +698,7 @@ files: declarations_sisyphe.f
 
 [special]
 path: <root>|sources|utils|special
-files: declarations_special.f
+files: declarations_special.F
   print_header.f
   plante.F
   get_free_id.f
