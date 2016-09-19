@@ -1,6 +1,3 @@
-Trunk (Unreleased)
-===========================
-
 Release V7P2R0 (Unreleased)
 ===========================
 
