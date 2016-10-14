@@ -30,7 +30,7 @@
       INTEGER :: LU=6 ! Output id
       INTEGER :: LI=5 ! Input id
       ! VERSION THAT IS DISPLAYED everywher in the system
-      CHARACTER(LEN=6), PARAMETER :: VERSION = 'DEV   '
+      CHARACTER(LEN=6), PARAMETER :: VERSION = 'V7P2R0'
       ! Max number of keywords
       INTEGER, PARAMETER :: MAXKEYWORD = 300
 !     Integer values to allow the allocation of I4 and I8 integers.
