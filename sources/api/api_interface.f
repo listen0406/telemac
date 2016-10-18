@@ -18,11 +18,121 @@
       USE API_INSTANCE_SIS
       USE API_RUN_SIS
       USE API_COUPLING
+      USE DECLARATIONS_PARTEL
 
       IMPLICIT NONE
       INTEGER, EXTERNAL :: GLOBAL_TO_LOCAL_POINT
 !
       CONTAINS
+!
+!***********************************************************************
+!     PARTEL/GRETEL
+!***********************************************************************
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN & C. GOEURY (EDF R&D, LNHE)
+      !+       24/08/2016
+      !+       V6P3
+      !+       PARTITIONNING TREATMENT
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_PARTEL(ID,NAMEINP, NAMECLI, NPARTS, PMETHOD,
+     &  FFORMAT,NAMESEC, NAMEZFI,NAMESEU, IERR)
+!
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT):: IERR
+        CHARACTER(LEN=250), INTENT(IN) :: NAMEINP
+        CHARACTER(LEN=250), INTENT(IN) :: NAMECLI
+        INTEGER, INTENT(IN) :: NPARTS
+        INTEGER, INTENT(IN) :: PMETHOD
+        CHARACTER(LEN=8), INTENT(INOUT) :: FFORMAT
+        CHARACTER(LEN=250), INTENT(IN) :: NAMESEC
+        CHARACTER(LEN=250), INTENT(IN) :: NAMEZFI
+        CHARACTER(LEN=250), INTENT(IN) :: NAMESEU
+!
+        INTEGER :: EXEC_POS
+!
+        CODE = 'T2D'
+           ! The partitioning is done sequentially
+            ! PARITIONING THE GEOMETRY FILE
+        CALL PARTEL(NAMEINP, NAMECLI, NPARTS, PMETHOD, FFORMAT,
+     &  NAMESEC, NAMEZFI, NAMESEU)
+!
+      END SUBROUTINE RUN_PARTEL
+!
+!
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY C. GOEURY (EDF R&D, LNHE)
+      !+       31/08/2016
+      !+       V7p1
+      !+       PARTITIONNING TREATMENT
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_PARRES(ID,NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,
+     &     INPFORMAT,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT):: IERR
+        CHARACTER(LEN=250), INTENT(IN) :: NAMEGEO
+        CHARACTER(LEN=250), INTENT(IN) :: NAMEINP
+        INTEGER, INTENT(IN) :: NPARTS
+        CHARACTER(LEN=8), INTENT(INOUT) :: GEOFORMAT
+        CHARACTER(LEN=8), INTENT(INOUT) :: INPFORMAT
+!
+        INTEGER :: EXEC_POS
+!
+        CODE = 'T2D'
+           ! The partitioning is done sequentially
+            ! PARITIONING THE GEOMETRY FILE
+        CALL PARRES(NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,INPFORMAT)
+!
+      END SUBROUTINE RUN_PARRES
+!
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE TELEMAC2D VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY C. GOEURY (EDF R&D, LNHE)
+      !+       24/08/2016
+      !+       V6P3
+      !+       PARTITIONNING TREATMENT
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_GRETEL(ID,GEO,GEOFORMAT,RES,RESFORMAT,NPROC,
+     &     NPLAN_RES)
+!
+        INTEGER,           INTENT(IN) :: ID
+        CHARACTER(LEN=250), INTENT(IN) :: GEO
+        CHARACTER(LEN=250), INTENT(IN) :: RES
+        CHARACTER(LEN=8),   INTENT(INOUT) :: GEOFORMAT,RESFORMAT
+        INTEGER,            INTENT(IN) :: NPROC
+        INTEGER,            INTENT(INOUT) :: NPLAN_RES
+!
+        INTEGER :: EXEC_POS
+!
+           ! The partitioning is done sequentially
+            ! PARITIONING THE GEOMETRY FILE
+        CALL GRETEL_AUTOP(GEO,GEOFORMAT,RES,RESFORMAT,NPROC,NPLAN_RES)
+
+      END SUBROUTINE RUN_GRETEL
 !
 !***********************************************************************
 !     TELEMAC2D
@@ -70,6 +180,8 @@
 !
         CALL RUN_SET_CONFIG_T2D_D(INSTANCE_LIST_T2D(ID),LU,LNG,
      &                            COMM,IERR)
+        IF(IERR.NE.0) RETURN
+        CALL SET_VAR_LIST_T2D_D(IERR)
 !
       END SUBROUTINE RUN_SET_CONFIG_T2D
 !
@@ -274,6 +386,8 @@
         CALL RUN_FINALIZE_T2D_D(INSTANCE_LIST_T2D(ID),IERR)
         IF(IERR.NE.0) RETURN
         CALL DELETE_INSTANCE_T2D(ID,IERR)
+        DEALLOCATE(VNAME_T2D)
+        DEALLOCATE(VINFO_T2D)
 !
       END SUBROUTINE RUN_FINALIZE_T2D
 !
@@ -330,52 +444,54 @@
         CALL CHECK_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
+        VALUE = 0
         IF(GLOBAL_NUM)THEN
 
-           CALL GET_VAR_TYPE_T2D(VARNAME, VARTYPE, READONLY,
-     &                          NDIM,IENT,JENT,KENT,IERR)
-           IF(IENT.EQ.1)THEN
-              ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                    INSTANCE_LIST_T2D(ID)%MESH)
-           ELSE
-              ID1=INDEX1
-           END IF
-           IF(JENT.EQ.1)THEN
-              ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                    INSTANCE_LIST_T2D(ID)%MESH)
-           ELSE
-              ID2=INDEX2
-           END IF
-           IF(KENT.EQ.1)THEN
-              ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                    INSTANCE_LIST_T2D(ID)%MESH)
-           ELSE
-              ID3=INDEX3
-           END IF
+          CALL GET_VAR_TYPE_T2D(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,IERR)
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_T2D(ID)%MESH)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_T2D(ID)%MESH)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_T2D(ID)%MESH)
+          ELSE
+             ID3=INDEX3
+          END IF
 !
-           IF(.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0))THEN
-              CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
-     &                              VALUE,ID1,ID2, ID3, IERR)
-           END IF
-           VALUE=P_DMAX(VALUE)
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
+     &                             VALUE,ID1,ID2, ID3, IERR)
+          END IF
+          VALUE=P_DMAX(VALUE)
         ELSE
-           IF(IENT.EQ.1)THEN
-              ID1 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX1)
-           ELSE
-              ID1=INDEX1
-           END IF
-           IF(JENT.EQ.1)THEN
-              ID2 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX2)
-           ELSE
-              ID2=INDEX2
-           END IF
-           IF(KENT.EQ.1)THEN
-              ID3 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX3)
-           ELSE
-              ID3=INDEX3
-           END IF
-           CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALUE,
-     &                          ID1, ID2, ID3, IERR)
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALUE,
+     &                         ID1, ID2, ID3, IERR)
         END IF
 !
       END SUBROUTINE GET_DOUBLE_T2D
@@ -411,9 +527,9 @@
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
         DOUBLE PRECISION,           INTENT(IN)    :: VALUE
-        INTEGER,                    INTENT(INOUT) :: INDEX1
-        INTEGER,                    INTENT(INOUT) :: INDEX2
-        INTEGER,                    INTENT(INOUT) :: INDEX3
+        INTEGER,                    INTENT(IN) :: INDEX1
+        INTEGER,                    INTENT(IN) :: INDEX2
+        INTEGER,                    INTENT(IN) :: INDEX3
         LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
         INTEGER,                    INTENT(OUT)   :: IERR
 !
@@ -431,49 +547,57 @@
         IF(IERR.NE.0) RETURN
 !
         IF(GLOBAL_NUM)THEN
-           CALL GET_VAR_TYPE_T2D(VARNAME, VARTYPE, READONLY,
-     &                          NDIM,IENT,JENT,KENT,IERR)
-           IF(IENT.EQ.1)THEN
-              ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
-     &                                    INSTANCE_LIST_T2D(ID)%MESH)
-           ELSE
-              ID1 = INDEX1
-           END IF
-           IF(JENT.EQ.1)THEN
-              ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
-     &                                    INSTANCE_LIST_T2D(ID)%MESH)
-           ELSE
-              ID2 = INDEX2
-           END IF
-           IF(KENT.EQ.1)THEN
-              ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
-     &                                    INSTANCE_LIST_T2D(ID)%MESH)
-           ELSE
-              ID3=INDEX3
-           END IF
+          CALL GET_VAR_TYPE_T2D(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,IERR)
+          ! TODO: Create dedcaced error message
+
+          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
+     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
+     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
+            IERR = -1
+          ENDIF
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_T2D(ID)%MESH)
+          ELSE
+             ID1 = INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_T2D(ID)%MESH)
+          ELSE
+             ID2 = INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_T2D(ID)%MESH)
+          ELSE
+             ID3=INDEX3
+          END IF
 !
-           IF(.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0))THEN
-              CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
-     &                             VALUE, ID1,ID2, ID3, IERR)
-           END IF
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
+     &                            VALUE, ID1,ID2, ID3, IERR)
+          END IF
         ELSE
-           IF(IENT.EQ.1)THEN
-              ID1 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX1)
-           ELSE
-              ID1=INDEX1
-           END IF
-           IF(JENT.EQ.1)THEN
-              ID2 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX2)
-           ELSE
-              ID2=INDEX2
-           END IF
-           IF(KENT.EQ.1)THEN
-              ID3 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX3)
-           ELSE
-              ID3=INDEX3
-           END IF
-           CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALUE,
-     &                          ID1,ID2, ID3, IERR)
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_T2D(ID)%MESH%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL SET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALUE,
+     &                         ID1,ID2, ID3, IERR)
         END IF
 !
       END SUBROUTINE SET_DOUBLE_T2D
@@ -785,17 +909,23 @@
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM DICO_FILE [OUT]    LIST OF ALL THE DESCRIPTIONS
+      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_LIST_T2D(VARNAME, VARINFO, IERR)
 !
-        CHARACTER(LEN=T2D_VAR_LEN), INTENT(INOUT) :: VARNAME(*)
+        CHARACTER(LEN=T2D_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
         CHARACTER(LEN=T2D_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
         INTEGER, INTENT(OUT) :: IERR
 !
-        CALL GET_VAR_LIST_T2D_D(VARNAME, VARINFO, IERR)
+        INTEGER I
+
+        IERR = 0
+        DO I=1,NB_VAR_T2D
+          VARNAME(I) = VNAME_T2D(I)
+          VARINFO(I) = VINFO_T2D(I)
+        ENDDO
 !
       END SUBROUTINE
 !
@@ -878,6 +1008,7 @@
 !
         CALL RUN_SET_CONFIG_SIS_D(INSTANCE_LIST_SIS(ID),LU,LNG,COMM,
      &                            IERR)
+        CALL SET_VAR_LIST_SIS_D(IERR)
 !
       END SUBROUTINE RUN_SET_CONFIG_SIS
 !
@@ -900,11 +1031,11 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_SIS(ID,CODE,CAS_FILE, DICO_FILE, IERR)
 !
-          INTEGER,            INTENT(IN) :: ID
-          CHARACTER(LEN=24),  INTENT(IN) :: CODE
-          CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
-          CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
-          INTEGER,            INTENT(OUT) :: IERR
+        INTEGER,            INTENT(IN) :: ID
+        CHARACTER(LEN=24),  INTENT(IN) :: CODE
+        CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
+        CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+        INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: EXEC_POS
 !
@@ -1451,7 +1582,13 @@
         CHARACTER(LEN=SIS_INFO_LEN), INTENT(OUT) :: VARINFO(NB_VAR_SIS)
         INTEGER, INTENT(OUT) :: IERR
 !
-        CALL GET_VAR_LIST_SIS_D(VARNAME, VARINFO, IERR)
+        INTEGER I
+
+        IERR = 0
+        DO I=1,NB_VAR_SIS
+          VARNAME(I) = VNAME_SIS(I)
+          VARINFO(I) = VINFO_SIS(I)
+        ENDDO
 !
       END SUBROUTINE
 !

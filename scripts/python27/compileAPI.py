@@ -62,7 +62,7 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    mycopy(path.join(lib_dir,'telemac2d','homere_api.so'),\
                    path.join(api_dir,'lib','libtelemac2d.so'))
    mycopy(path.join(lib_dir,'api','homere_api.so'),\
-                   path.join(api_dir,'lib','libapi_telemac2d.so'))
+                   path.join(api_dir,'lib','libapi.so'))
    mycopy(path.join(lib_dir,'sisyphe','homere_api.so'),\
                    path.join(api_dir,'lib','libsisyphe.so'))
    mycopy(path.join(lib_dir,'nestor','homere_api.so'),\
@@ -113,11 +113,11 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    if path.exists(pyfFile):
       remove(pyfFile)
    # First step of call to f2py
-   print 'f2py -h %s -m _api %s skip: %s :'%(pyfFile,
-             source.replace('<apiSrc>',api_dir+sep+'src'+sep),skipSource)
+   cmd = 'f2py --quiet -h %s -m _api %s skip: %s :'%(pyfFile,
+                                             source.replace('<apiSrc>',api_dir+sep+'src'+sep),
+                                             skipSource)
    try:
-      retcode = call('f2py -h %s -m _api %s skip: %s :'%(pyfFile,
-             source.replace('<apiSrc>',api_dir+sep+'src'+sep),skipSource),shell=True)
+      retcode = call(cmd,shell=True)
       if retcode != 0:
          print 'Error during first part of f2py return code:',retcode
          sys.exit(1)
@@ -130,9 +130,15 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    ld_flags = cfgs[cfgname]['libs_all'].replace('<root>',cfgs[cfgname]['root']).replace('\n',' ')
    if user_fortran != '':
       if fcompiler == 'gfortran':
-         command = "gfortran %s -shared -fconvert=big-endian -o %s %s -I%s -fPIC" % \
-                   (user_fortran,"libuser_fortran.so",ld_flags,api_dir+sep+'include')
-         print '+> Compiling User fortran with gfortran'
+         if 'mpi_cmdexec' in cfgs[cfgname]:
+            compiler = "mpif90"
+         else:
+            compiler = "gfortran"
+         command = "%s %s -shared -fconvert=big-endian -o %s %s -I%s -fPIC" % \
+                   (compiler,user_fortran,
+                    "libuser_fortran.so",ld_flags,
+                    api_dir+sep+'include')
+         print '+> Compiling User fortran with ',compiler
          print command
          ret = system(command)
          if ret != 0:
@@ -147,15 +153,14 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    lib_cmd += ' -L'+api_dir+sep+'lib'
    if user_fortran != '':
       lib_cmd += ' ' + '-luser_fortran'
-   lib_cmd += ' -ltelemac2d -lapi_telemac2d -lwaqtel -lbief -lspecial -lnestor'
+   lib_cmd += ' -ltelemac2d -lapi -lwaqtel -lbief -lspecial -lnestor'
    lib_cmd += ' -lsisyphe -ltomawac -lparallel -ldamocles -lhermes -lgretel -lpartel'
-   print 'f2py -c %s --fcompiler=%s -I%s %s '%(pyfFile,args.fcompiler,api_dir+sep+'include',lib_cmd)
+   cmd = 'f2py --quiet -c %s --fcompiler=%s -I%s %s '%(pyfFile,\
+                                               args.fcompiler,
+                                               api_dir+sep+'include',
+                                               lib_cmd)
    try:
-      retcode = call('f2py -c %s --fcompiler=%s -I%s %s '%(pyfFile,\
-                                                           args.fcompiler,
-                                                           api_dir+sep+'include',
-                                                           lib_cmd),
-                     shell=True)
+      retcode = call(cmd, shell=True)
       if retcode != 0:
          raise Exception('Error during second part of f2py return code:'+str(retcode))
    except OSError as e:
@@ -197,8 +202,8 @@ def compile_exe(fortranFile,cfg,cfgName,user_fortran=''):
    cmd = cfg['cmd_exe']
    libs = cfg['libs_all']+' -L'+path.join(cfg['root'],'builds',cfgName,'wrap_api','lib')+" "
    deps_t2d = ['special', 'parallel', 'damocles', 'hermes',
-           'bief', 'partel', 'gretel', 'waqtel', 'sisyphe',
-           'tomawac', 'telemac2d', 'api_telemac2d']
+           'bief', 'partel', 'gretel', 'waqtel', 'nestor', 'sisyphe',
+           'tomawac', 'telemac2d', 'api']
    for lib in deps_t2d:
       libs += "-l"+lib+" "
    cmd = cmd.replace('<libs>',libs)
@@ -309,7 +314,7 @@ if __name__ == "__main__":
    for cfgname in cfgs:
       # still in lower case
       if not cfgs[cfgname].has_key('root'):
-         cfgs[cfgname]['root'] = HOMETEL
+         cfgs[cfgname]['root'] = args.rootDir
       # parsing for proper naming
       cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
       print '\n\n'+'\n'.join(banner(cfgname))

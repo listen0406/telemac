@@ -12,6 +12,7 @@
 
         USE API_HANDLE_ERROR
         USE API_INSTANCE_SIS
+        IMPLICIT NONE
         ! Size of the string containing the name of a variable
         INTEGER, PARAMETER :: SIS_VAR_LEN=40
         ! Size of the string containing the type of a variable
@@ -20,7 +21,9 @@
         INTEGER, PARAMETER :: SIS_INFO_LEN=200
         ! The maximum number of variable
 !TODO: Update nb_var_t2d to real value + update all fonctions
-        INTEGER, PARAMETER :: NB_VAR_SIS=100
+        INTEGER, PARAMETER :: NB_VAR_SIS=32
+        CHARACTER(LEN=SIS_VAR_LEN),ALLOCATABLE :: VNAME_SIS(:)
+        CHARACTER(LEN=SIS_INFO_LEN),ALLOCATABLE :: VINFO_SIS(:)
 !
       CONTAINS
 !
@@ -146,12 +149,6 @@
         IERR = 0
 
 !
-c$$$        IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
-c$$$          INST%H%R(INDEX1) = VALUE
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityU') THEN
-c$$$          INST%U%R(INDEX1) = VALUE
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
-c$$$          INST%V%R(INDEX1) = VALUE
         IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
           INST%Q%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
@@ -162,13 +159,6 @@ c$$$          INST%V%R(INDEX1) = VALUE
           INST%ZF%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZF_C') THEN
           INST%ZF_C%R(INDEX1) = VALUE
-
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
-c$$$          VALUE = INST%HBOR%R(INDEX1)
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityU') THEN
-c$$$          VALUE = INST%UBOR%R(INDEX1)
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
-c$$$          VALUE = INST%VBOR%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
           INST%QBOR%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
@@ -177,7 +167,6 @@ c$$$          VALUE = INST%VBOR%R(INDEX1)
           INST%FLBOR%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR_SIS') THEN
           INST%FLBOR_SIS%R(INDEX1) = VALUE
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           INST%MESH%X%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
@@ -186,19 +175,12 @@ c$$$          VALUE = INST%VBOR%R(INDEX1)
           INST%MESH%XNEBOR%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
           INST%MESH%YNEBOR%R(INDEX1) = VALUE
-
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIMESTEP') THEN
           INST%DT = VALUE
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
           INST%TOB%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           INST%CHESTR%R(INDEX1) = VALUE
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
-c$$$          INST%COTE%R(INDEX1) = VALUE
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
-c$$$          INST%DEBIT%R(INDEX1) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.D50') THEN
           INST%D50(:) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.MPM') THEN
@@ -206,7 +188,7 @@ c$$$          INST%DEBIT%R(INDEX1) = VALUE
           INST%MPM_ARAY%R(:) = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
           INST%AC(:) = VALUE
-       ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           INST%XKV = VALUE
           INST%CSF_SABLE = 1 - VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KSPRATIO') THEN
@@ -217,7 +199,6 @@ c$$$          INST%DEBIT%R(INDEX1) = VALUE
           INST%BETA2 = VALUE
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
           INST%ALPHA = VALUE
-
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -344,7 +325,7 @@ c$$$          INST%DEBIT%R(INDEX1) = VALUE
             IERR = UNKNOWN_VAR_ERROR
             ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
           ENDIF
-         END SUBROUTINE SET_INTEGER_SIS_D
+        END SUBROUTINE SET_INTEGER_SIS_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF GET A STRING VARIABLE FROM SISYPHE
@@ -480,8 +461,6 @@ c$$$          INST%DEBIT%R(INDEX1) = VALUE
 !
           IERR = 0
           VALUE = 0
-c$$$          IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
-c$$$            VALUE = INST%DEBUG
           IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
             VALUE = 0
           ELSE
@@ -521,9 +500,9 @@ c$$$            VALUE = INST%DEBUG
           INTEGER,               INTENT(IN) :: INDEX3
           INTEGER,               INTENT(OUT) :: IERR
 !
+          INTEGER DEBUG
+!
           IERR = 0
-c$$$          IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
-c$$$            INST%DEBUG = VALUE
           IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
             DEBUG = 1
           ELSE
@@ -566,12 +545,6 @@ c$$$            INST%DEBUG = VALUE
         DIM1 = 0
         DIM2 = 0
         DIM3 = 0
-c$$$        IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
-c$$$          VALUE = INST%H%DIM1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityU') THEN
-c$$$          VALUE = INST%U%DIM1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
-c$$$          VALUE = INST%V%DIM1
         IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
           DIM1 = INST%Q%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
@@ -582,13 +555,6 @@ c$$$          VALUE = INST%V%DIM1
           DIM1 = INST%ZF%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZF_C') THEN
           DIM1 = INST%ZF_C%DIM1
-
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
-c$$$          DIM1 = INST%HBOR%DIM1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.UBOR') THEN
-c$$$          DIM1 = INST%UBOR%DIM1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VBOR') THEN
-c$$$          DIM1 = INST%VBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
           DIM1 = INST%QBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EBOR') THEN
@@ -597,7 +563,6 @@ c$$$          DIM1 = INST%VBOR%DIM1
           DIM1 = INST%FLBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR_SIS') THEN
           DIM1 = INST%FLBOR_SIS%DIM1
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           DIM1 = INST%MESH%X%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
@@ -606,28 +571,22 @@ c$$$          DIM1 = INST%VBOR%DIM1
           DIM1 = INST%MESH%XNEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
           DIM1 = INST%MESH%YNEBOR%DIM1
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
           DIM1 = INST%TOB%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           DIM1 = INST%CHESTR%DIM1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
-c$$$          DIM1 = INST%COTE%DIM1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
-c$$$          DIM1 = INST%DEBIT%DIM1
-
         ELSEIF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
-            DIM1 = INST%LIHBOR%DIM1
+          DIM1 = INST%LIHBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLU') THEN
-            DIM1 = INST%CLU%DIM1
+          DIM1 = INST%CLU%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CLV') THEN
-            DIM1 = INST%CLV%DIM1
+          DIM1 = INST%CLV%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBOR') THEN
-            DIM1 = INST%LIQBOR%DIM1
+          DIM1 = INST%LIQBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIEBOR') THEN
-            DIM1 = INST%LIEBOR%DIM1
+          DIM1 = INST%LIEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
-            DIM1 = 144
+          DIM1 = 144
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -666,18 +625,6 @@ c$$$          DIM1 = INST%DEBIT%DIM1
           READONLY = 0
           NDIM = 0
 !
-c$$$        IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
-c$$$          VARTYPE = 'DOUBLE'
-c$$$          READONLY = 1
-c$$$          NDIM = 1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityU') THEN
-c$$$          VARTYPE = 'DOUBLE'
-c$$$          READONLY = 1
-c$$$          NDIM = 1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
-c$$$          VARTYPE = 'DOUBLE'
-c$$$          READONLY = 1
-c$$$          NDIM = 1
         IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
@@ -698,19 +645,6 @@ c$$$          NDIM = 1
           VARTYPE = 'DOUBLE'
           READONLY = 1
           NDIM = 1
-
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
-          VARTYPE = 'DOUBLE'
-          READONLY = 1
-          NDIM = 1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityU') THEN
-          VARTYPE = 'DOUBLE'
-          READONLY = 1
-          NDIM = 1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
-          VARTYPE = 'DOUBLE'
-          READONLY = 1
-          NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.QBOR') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
@@ -727,7 +661,6 @@ c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
           NDIM = 1
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
@@ -744,13 +677,10 @@ c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
           NDIM = 1
-
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIMESTEP') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
           NDIM = 1
-
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
@@ -759,15 +689,6 @@ c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.velocityV') THEN
           VARTYPE = 'DOUBLE'
           READONLY = 1
           NDIM = 1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
-          VARTYPE = 'DOUBLE'
-          READONLY = 1
-          NDIM = 1
-c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
-          VARTYPE = 'DOUBLE'
-          READONLY = 1
-          NDIM = 1
-
         ELSEIF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
           VARTYPE = 'INTEGER'
           READONLY = 1
@@ -809,15 +730,11 @@ c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
       !+       CREATION OF THE FILE
       !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
-      !PARAM DICO_FILE [OUT]    LIST OF ALL THE DESCRIPTIONS
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE GET_VAR_LIST_SIS_D(VARNAME, VARINFO, IERR)
+      SUBROUTINE SET_VAR_LIST_SIS_D(IERR)
 !
-        CHARACTER(LEN=SIS_VAR_LEN), INTENT(OUT) :: VARNAME(*)
-        CHARACTER(LEN=SIS_INFO_LEN), INTENT(OUT) :: VARINFO(*)
         INTEGER, INTENT(OUT) :: IERR
 !
         INTEGER :: I
@@ -825,131 +742,109 @@ c$$$        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
         I=0
         IERR = 0
 !
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.WATERDEPTH'
-c$$$        VARINFO(I) = 'DEPTH OF WATER'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.velocityU'
-c$$$        VARINFO(I) = 'VELOCITY ON U'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.velocityV'
-c$$$        VARINFO(I) = 'VELOCITY ON V'
-        I = I + 1
-        VARNAME(I) = 'MODEL.FLOWRATEQ'
-        VARINFO(I) = 'SOLID TRANSPORT FLOWRATE'
-        I = I + 1
-        VARNAME(I) = 'MODEL.EVOLUTION'
-        VARINFO(I) = 'EVOLUTION OF BED'
-        I = I + 1
-        VARNAME(I) = 'MODEL.Z'
-        VARINFO(I) = 'FREE SURFACE ELEVATION'
-        I = I + 1
-        VARNAME(I) = 'MODEL.BOTTOMELEVATION'
-        VARINFO(I) = 'LEVEL OF THE BOTTOM'
-        I = I + 1
-        VARNAME(I) = 'MODEL.ZF_C'
-        VARINFO(I) = 'EVOLUTION DUE TO BEDLOAD'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.HBOR'
-c$$$        VARINFO(I) = 'BOUNDARY VALUE ON H FOR EACH BOUNDARY POINT'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.UBOR'
-c$$$        VARINFO(I) = 'BOUNDARY VALUE ON U FOR EACH BOUNDARY POINT'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.VBOR'
-c$$$        VARINFO(I) = 'BOUNDARY VALUE ON V FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.QBOR'
-        VARINFO(I) = 'BOUNDARY VALUE ON Q FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.EBOR'
-        VARINFO(I) = 'BOUNDARY VALUE ON E FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.FLBOR'
-        VARINFO(I) = 'BOUNDARY VALUE ON ZF FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.FLBOR_SIS'
-        VARINFO(I) = ''
-        I = I + 1
-        VARNAME(I) = 'MODEL.X'
-        VARINFO(I) = 'X COORDINATES FOR EACH POINT OF THE MESH'
-        I = I + 1
-        VARNAME(I) = 'MODEL.Y'
-        VARINFO(I) = 'Y COORDINATES FOR EACH POINT OF THE MESH'
-        I = I + 1
-        VARNAME(I) = 'MODEL.XNEBOR'
-        VARINFO(I) = ''
-        I = I + 1
-        VARNAME(I) = 'MODEL.YNEBOR'
-        VARINFO(I) = ''
-        I = I + 1
-        VARNAME(I) = 'MODEL.TIMESTEP'
-        VARINFO(I) = 'TIME STEP'
-        I = I + 1
-        VARNAME(I) = 'MODEL.TOB'
-        VARINFO(I) = 'SHEAR STRESS'
-        I = I + 1
-        VARNAME(I) = 'MODEL.CHESTR'
-        VARINFO(I) = 'STRIKLER ON POINT'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.COTE'
-c$$$        VARINFO(I) = ''
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.DEBIT'
-c$$$        VARINFO(I) = ''
+        IF(.NOT.ALLOCATED(VNAME_SIS)) THEN
+          ALLOCATE(VNAME_SIS(NB_VAR_SIS),STAT=IERR)
+          IF(IERR.NE.0) RETURN
+          ALLOCATE(VINFO_SIS(NB_VAR_SIS),STAT=IERR)
+          IF(IERR.NE.0) RETURN
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.FLOWRATEQ'
+          VINFO_SIS(I) = 'SOLID TRANSPORT FLOWRATE'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.EVOLUTION'
+          VINFO_SIS(I) = 'EVOLUTION OF BED'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.Z'
+          VINFO_SIS(I) = 'FREE SURFACE ELEVATION'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.BOTTOMELEVATION'
+          VINFO_SIS(I) = 'LEVEL OF THE BOTTOM'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.ZF_C'
+          VINFO_SIS(I) = 'EVOLUTION DUE TO BEDLOAD'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.QBOR'
+          VINFO_SIS(I) = 'BOUNDARY VALUE ON Q FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.EBOR'
+          VINFO_SIS(I) = 'BOUNDARY VALUE ON E FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.FLBOR'
+          VINFO_SIS(I) = 'BOUNDARY VALUE ON ZF FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.FLBOR_SIS'
+          VINFO_SIS(I) = ''
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.X'
+          VINFO_SIS(I) = 'X COORDINATES FOR EACH POINT OF THE MESH'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.Y'
+          VINFO_SIS(I) = 'Y COORDINATES FOR EACH POINT OF THE MESH'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.XNEBOR'
+          VINFO_SIS(I) = ''
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.YNEBOR'
+          VINFO_SIS(I) = ''
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.TIMESTEP'
+          VINFO_SIS(I) = 'TIME STEP'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.TOB'
+          VINFO_SIS(I) = 'SHEAR STRESS'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.CHESTR'
+          VINFO_SIS(I) = 'STRIKLER ON POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.LIHBOR'
+          VINFO_SIS(I) = 'BOUNDARY TYPE ON H FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.CLU'
+          VINFO_SIS(I) = 'BOUNDARY TYPE ON U FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.CLV'
+          VINFO_SIS(I) = 'BOUNDARY TYPE ON V FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.LIQBOR'
+          VINFO_SIS(I) = 'BOUNDARY TYPE ON Q FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.LIEBOR'
+          VINFO_SIS(I) = 'BOUNDARY TYPE ON E FOR EACH BOUNDARY POINT'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NUMLIQ'
+          VINFO_SIS(I) = 'LIQUID BOUNDARY NUMBERING'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NPOIN'
+          VINFO_SIS(I) = 'NUMBER OF POINT IN THE MESH'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NELEM'
+          VINFO_SIS(I) = 'NUMBER OF ELEMENT IN THE MESH'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NPFTR'
+          VINFO_SIS(I) = 'NUMBER OF BOUNDARY POINTS'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NELMAX'
+          VINFO_SIS(I) = 'MAXIMUM NUMBER OF ELEMENTS IN THE MESH'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.IKLE'
+          VINFO_SIS(I) = 'CONNECTIVITY TABLE OF ELEMENTS AND NODES'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.NTIMESTEPS'
+          VINFO_SIS(I) = 'NUMBER OF TIME STEPS'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.CURRENTSTEP'
+          VINFO_SIS(I) = 'CURRENT TIME STEP'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.RESULTFILE'
+          VINFO_SIS(I) = 'RESULTS FILE OF THE CASE'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.BCFILE'
+          VINFO_SIS(I) = 'BOUNDARY CONDITIONS FILE OF THE CASE'
+          I = I + 1
+          VNAME_SIS(I) = 'MODEL.GEOMETRYFILE'
+          VINFO_SIS(I) = 'GEOMETRY FILE OF THE CASE'
+        ENDIF
 !
-        I = I + 1
-        VARNAME(I) = 'MODEL.LIHBOR'
-        VARINFO(I) = 'BOUNDARY TYPE ON H FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.CLU'
-        VARINFO(I) = 'BOUNDARY TYPE ON U FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.CLV'
-        VARINFO(I) = 'BOUNDARY TYPE ON V FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.LIQBOR'
-        VARINFO(I) = 'BOUNDARY TYPE ON Q FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.LIEBOR'
-        VARINFO(I) = 'BOUNDARY TYPE ON E FOR EACH BOUNDARY POINT'
-        I = I + 1
-        VARNAME(I) = 'MODEL.NUMLIQ'
-        VARINFO(I) = 'LIQUID BOUNDARY NUMBERING'
-        I = I + 1
-        VARNAME(I) = 'MODEL.NPOIN'
-        VARINFO(I) = 'NUMBER OF POINT IN THE MESH'
-        I = I + 1
-        VARNAME(I) = 'MODEL.NELEM'
-        VARINFO(I) = 'NUMBER OF ELEMENT IN THE MESH'
-        I = I + 1
-        VARNAME(I) = 'MODEL.NPFTR'
-        VARINFO(I) = 'NUMBER OF BOUNDARY POINTS'
-        I = I + 1
-        VARNAME(I) = 'MODEL.NELMAX'
-        VARINFO(I) = 'MAXIMUM NUMBER OF ELEMENTS IN THE MESH'
-        I = I + 1
-        VARNAME(I) = 'MODEL.IKLE'
-        VARINFO(I) = 'CONNECTIVITY TABLE OF ELEMENTS AND NODES'
-        I = I + 1
-        VARNAME(I) = 'MODEL.NTIMESTEPS'
-        VARINFO(I) = 'NUMBER OF TIME STEPS'
-        I = I + 1
-        VARNAME(I) = 'MODEL.CURRENTSTEP'
-        VARINFO(I) = ''
-        I = I + 1
-        VARNAME(I) = 'MODEL.RESULTFILE'
-        VARINFO(I) = 'RESULTS FILE OF THE CASE'
-        I = I + 1
-        VARNAME(I) = 'MODEL.BCFILE'
-        VARINFO(I) = 'BOUNDARY CONDITIONS FILE OF THE CASE'
-        I = I + 1
-        VARNAME(I) = 'MODEL.GEOMETRYFILE'
-        VARINFO(I) = 'GEOMETRY FILE OF THE CASE'
-c$$$        I = I + 1
-c$$$        VARNAME(I) = 'MODEL.DEBUG'
-c$$$        VARINFO(I) = 'DEBUGGING ON/OFF PARAMETER'
-!
-      END SUBROUTINE GET_VAR_LIST_SIS_D
+      END SUBROUTINE SET_VAR_LIST_SIS_D
 !
       END MODULE API_HANDLE_VAR_SIS

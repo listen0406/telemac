@@ -422,7 +422,8 @@
           CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
      &                LIEBOR%I,LIEBOR%I,
      &                MESH%X%R,MESH%Y%R,MESH%NBOR%I,MESH%KP1BOR%I,
-     &                IT1%I,NPOIN,NPTFR,KLOG,.TRUE.,NUMLIQ%I,MAXFRO)
+     &                IT1%I,NPOIN,NPTFR,KLOG,.TRUE.,NUMLIQ%I,MAXFRO,
+     &                .FALSE.,MESH%X%R)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
         ENDIF
 !
@@ -1059,21 +1060,19 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!     ALGORITHMIC DIFFERENTIATION
 #if defined(COMPAD)
       CALL AD_SISYPHE_LOOPRECORDS_BEGIN
 #endif
-!< JR @ RWTH
 !
 !------------------------------------------------------------------
 !
 !  ----   DETERMINES THE TIMESTEP NUMBER :
 !
             IF(PART.EQ.3.AND.CODE(1:7).NE.'TELEMAC') THEN
-               LT = API_ITER
-!               IF(API_ITER.EQ.NIDT) PASS=.FALSE.
+              LT = API_ITER
             ELSE
-               LT = (MN-1)*NIDT + MT
+              LT = (MN-1)*NIDT + MT
             ENDIF
 !
             IF(CODE(1:7) == 'TELEMAC') THEN

@@ -116,19 +116,19 @@
 !###> SEB @ HRW: JUST TESTING IO OF DIFFERENTIATED VARIABLES
       CASE(1)
 !?        CALL DCO_T1S_SET( ADOBJ%R, H%R, 1 )
-        DO IPOIN = 1,NPOIN2
+        DO IPOIN = 1,NPOIN
           T%ADR(1)%P%R(IPOIN) = ADOBJ%R(IPOIN)
         ENDDO
       CASE(2)
 !?        CALL DCO_T1S_SET( ADOBJ%R, H%R, 1 )
         WRITE(LU,*) ' CASE: ', IVAR
-        DO IPOIN = 1,NPOIN2
+        DO IPOIN = 1,NPOIN
           U%R(IPOIN) = ADOBJ%R(IPOIN)
         ENDDO
       CASE(3)
 !?        CALL DCO_T1S_SET( ADOBJ%R, H%R, 1 )
         WRITE(LU,*) ' CASE: ', IVAR
-        DO IPOIN = 1,NPOIN2
+        DO IPOIN = 1,NPOIN
           V%R(IPOIN) = ADOBJ%R(IPOIN)
         ENDDO
 !###< SEB @ HRW

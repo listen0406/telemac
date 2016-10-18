@@ -50,13 +50,14 @@
 \definecolor{LightGreen}{RGB}{87, 151, 47}
 \definecolor{ZinnwalditeBrown}{RGB}{44, 22, 8}
 \definecolor{Peridot}{RGB}{233, 214, 0}
+\definecolor{T3D}{RGB}{165, 57, 76}
 
 %----------------------------------------------------------------------------------------
 %	DEFINE CLASS OPTIONS
 %----------------------------------------------------------------------------------------
 
 \DeclareOption{Telemac2D}{\colorlet{ColorBase1}{EdfBlue}}
-\DeclareOption{Telemac3D}{\colorlet{ColorBase1}{EdfGreen}}
+\DeclareOption{Telemac3D}{\colorlet{ColorBase1}{T3D}}
 \DeclareOption{Sisyphe}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Tomawac}{\colorlet{ColorBase1}{OceanWaveBlue}}
 \DeclareOption{Artemis}{\colorlet{ColorBase1}{LightOceanGreen}}
@@ -90,7 +91,6 @@
 	\newcommand{\og}{\guillemotleft}
 	\newcommand{\fg}{\guillemotright\xspace}
 }
-
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
 \ProcessOptions\relax
@@ -128,7 +128,7 @@
 \RequirePackage[utf8]{inputenc} % Required for including letters with accents
 \RequirePackage[T1]{fontenc} % Use 8-bit encoding that has 256 glyphs
 
-\RequirePackage{titlesec} % Allows customization of titles
+\RequirePackage[compact]{titlesec} % Allows customization of titles
 
 \RequirePackage{graphicx} % Required for including pictures
 %\graphicspath{{Pictures/}} % Specifies the directory where pictures are stored
@@ -177,11 +177,21 @@
 \RequirePackage{xspace}
 % ** end PT
 
+% To add newline after subparagraph
+\RequirePackage{titlesec}
 
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
 %----------------------------------------------------------------------------------------
 \input{../../data/TelemacDocMathematicalShortcut}
+
+%----------------------------------------------------------------------------------------
+% SECTION LAYOUT
+%----------------------------------------------------------------------------------------
+% Definition of \subparagraph starting new line after heading
+\titleformat{\subparagraph}
+    {\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+    \titlespacing*{\subparagraph}{\parindent}{3.25ex plus 1ex minus .2ex}{.75ex plus .1ex}
 
 
 %----------------------------------------------------------------------------------------
@@ -779,5 +789,7 @@ Any total or partial modification, reproduction, new use, distribution or extrac
                {\if@restonecol\onecolumn\else\clearpage\fi}
 \makeatother
 
-
-
+%----------------------------------------------------------------------------------------
+% LAYOUT
+%----------------------------------------------------------------------------------------
+\setlength{\parindent}{0pt}

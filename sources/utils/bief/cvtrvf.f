@@ -4,11 +4,10 @@
 !
      &(F,FN,FSCEXP,DIFT,CONV,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
      & VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
-     & AGGLOH,TE1,DT,ENTET,BILAN,
-     & OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,LIMTRA,KDIR,KDDL,NPTFR,FLBOR,
-     & YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
-     & RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,NCO_DIST,NSP_DIST,
-     & YAFLULIM,FLULIM,SLVTRA)
+     & AGGLOH,TE1,DT,ENTET,BILAN,OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
+     & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
+     & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
+     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,SLVTRA)
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -78,10 +77,13 @@
 !+   compared to theory. The real theoretical value is now taken.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2016
+!+        27/09/2016
 !+        V7P2
 !+   Predictor and corrector of LIPS grouped in the same loop.
 !+   Limitation of the predictor even for the first correction.
+!+   Extrema FMIN and FMAX depend on the scheme, so their computation
+!+   is slightly changed. Coefficients COEMIN and COESOU removed in the
+!+   call to cflvf.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
@@ -199,8 +201,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION DT_REMAIN,DDT,TDT,SECU,TETAFCOR,COEMIN
-      DOUBLE PRECISION COESOU,ADMASS,LOCALMIN,LOCALMAX
+      DOUBLE PRECISION DT_REMAIN,DDT,TDT,SECU,TETAFCOR
+      DOUBLE PRECISION ADMASS,LOCALMIN,LOCALMAX
 !
       DOUBLE PRECISION, PARAMETER :: TWOTHIRDS=2.D0/3.D0
 !
@@ -523,21 +525,16 @@
 !--------------------------------------------
 !
 !     COMPUTES THE MAXIMUM TIMESTEP ENSURING MONOTONICITY
-!     ACCORDING TO THEORY
-!
-      COESOU=0.D0
+!     ACCORDING TO THEORY OF N SCHEME, BUT POSSIBLY
+!     DIVIDED BY 2 FOR PREDICTOR-CORRECTORS
 !
       IF(PREDICOR.AND.NCO_DIST.GT.0) THEN
-        SECU=1.D0
-        COEMIN=-1.D0
+        SECU=0.5D0
       ELSEIF(LIPS) THEN
         SECU=1.D0
-        COEMIN=0.D0
       ELSE
         SECU=0.99D0
-        COEMIN=0.D0
       ENDIF
-      COESOU=COEMIN
 !
 !     HARDCODED OPTION FOR THE CFL (AND OPTION 2 ONLY FOR THE N SCHEME)
 !
@@ -552,7 +549,7 @@
      &           MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH,MSK,MASKPT,
      &           RAIN,PLUIE%R,T4%R,MESH%NELEM,MESH%IKLE%I,
      &           LIMTRA,KDIR,KDDL,FBOR%R,FSCEXP%R,TRAIN,MESH%NBOR%I,
-     &           T2,T6,SECU,COEMIN,COESOU,OPTCFL)
+     &           T2,T6,SECU,OPTCFL)
 !
 !     NOW RECOMPUTING THE PSI FLUXES (THE N FLUXES HAVE BEEN
 !                                     USED FOR THE STABILITY CRITERION).
@@ -783,21 +780,39 @@
               FMAX%R(N)=MAX(FMAX%R(N),FBOR%R(I))
             ENDIF
           ENDDO
-          DO IELEM=1,MESH%NELEM
-            I1=MESH%IKLE%I(IELEM)
-            I2=MESH%IKLE%I(IELEM+  MESH%NELMAX)
-            I3=MESH%IKLE%I(IELEM+2*MESH%NELMAX)
-            LOCALMIN=MIN( F%R(I1), F%R(I2), F%R(I3),
-     &                   T4%R(I1),T4%R(I2),T4%R(I3))
-            LOCALMAX=MAX( F%R(I1), F%R(I2), F%R(I3),
-     &                   T4%R(I1),T4%R(I2),T4%R(I3))
-            FMIN%R(I1)=MIN(FMIN%R(I1),LOCALMIN)
-            FMAX%R(I1)=MAX(FMAX%R(I1),LOCALMAX)
-            FMIN%R(I2)=MIN(FMIN%R(I2),LOCALMIN)
-            FMAX%R(I2)=MAX(FMAX%R(I2),LOCALMAX)
-            FMIN%R(I3)=MIN(FMIN%R(I3),LOCALMIN)
-            FMAX%R(I3)=MAX(FMAX%R(I3),LOCALMAX)
-          ENDDO
+          IF(OPTADV.EQ.2) THEN
+!           ALL FSTAR(J) NOT INCLUDED
+            DO IELEM=1,MESH%NELEM
+              I1=MESH%IKLE%I(IELEM)
+              I2=MESH%IKLE%I(IELEM+  MESH%NELMAX)
+              I3=MESH%IKLE%I(IELEM+2*MESH%NELMAX)
+              LOCALMIN=MIN(T4%R(I1),T4%R(I2),T4%R(I3))
+              LOCALMAX=MAX(T4%R(I1),T4%R(I2),T4%R(I3))
+              FMIN%R(I1)=MIN(F%R(I1),FMIN%R(I1),LOCALMIN)
+              FMAX%R(I1)=MAX(F%R(I1),FMAX%R(I1),LOCALMAX)
+              FMIN%R(I2)=MIN(F%R(I2),FMIN%R(I2),LOCALMIN)
+              FMAX%R(I2)=MAX(F%R(I2),FMAX%R(I2),LOCALMAX)
+              FMIN%R(I3)=MIN(F%R(I3),FMIN%R(I3),LOCALMIN)
+              FMAX%R(I3)=MAX(F%R(I3),FMAX%R(I3),LOCALMAX)
+            ENDDO
+          ELSEIF(OPTADV.EQ.3) THEN
+!           ALL FSTAR(J) INCLUDED
+            DO IELEM=1,MESH%NELEM
+              I1=MESH%IKLE%I(IELEM)
+              I2=MESH%IKLE%I(IELEM+  MESH%NELMAX)
+              I3=MESH%IKLE%I(IELEM+2*MESH%NELMAX)
+              LOCALMIN=MIN( F%R(I1), F%R(I2), F%R(I3),
+     &                     T4%R(I1),T4%R(I2),T4%R(I3))
+              LOCALMAX=MAX( F%R(I1), F%R(I2), F%R(I3),
+     &                     T4%R(I1),T4%R(I2),T4%R(I3))
+              FMIN%R(I1)=MIN(FMIN%R(I1),LOCALMIN)
+              FMAX%R(I1)=MAX(FMAX%R(I1),LOCALMAX)
+              FMIN%R(I2)=MIN(FMIN%R(I2),LOCALMIN)
+              FMAX%R(I2)=MAX(FMAX%R(I2),LOCALMAX)
+              FMIN%R(I3)=MIN(FMIN%R(I3),LOCALMIN)
+              FMAX%R(I3)=MAX(FMAX%R(I3),LOCALMAX)
+            ENDDO
+          ENDIF
           IF(NCSIZE.GT.1) THEN
             CALL PARCOM(FMIN,4,MESH)
             CALL PARCOM(FMAX,3,MESH)
