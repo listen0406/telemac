@@ -612,6 +612,7 @@ def getHPCDepend(cfgHPC):
 
 def processExecutable(useName,objName,f90Name,objCmd,exeCmd,bypass):
 
+   mes = MESSAGES(size=10)
    if path.exists(f90Name) and (not path.exists(useName) or path.isdir(useName)):
    # ~~ requires compilation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       objCmd = objCmd.replace('<f95name>',f90Name)
@@ -633,10 +634,6 @@ def processExecutable(useName,objName,f90Name,objCmd,exeCmd,bypass):
    else:
    # ~~ default executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       shutil.copy2(useName,path.basename(useName))
-
-
-
-
 
    return True
 
