@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="test-io" rank="19" >
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="test-io" author="S.E.Bourban" contact="s.bourban@hrwallingford.com" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ do="cas;princi" are being ignored at the moment
+-->
+   <action xref="g95-initiale"
+       do="translate;run;cas;princi" config="hydro"
+       code="telemac2d" target="t2d_flushing_v01_g95.cas" 
+       title="culvert between two bays, scalar mode"
+   />
+   <action xref="g95-continue"
+       do="translate;run;cas;princi" config="hydro"
+       code="telemac2d" target="t2d_flushing_v02_g95.cas" 
+       title="culvert between two bays, scalar mode"
+   />
+   <action xref="t1s-initiale"
+       do="translate;run;cas;princi" config="nagfor_ad_one_t1s"
+       code="telemac2d" target="t2d_flushing_v01_t1s.cas" 
+       title="culvert between two bays, scalar mode"
+   />
+   <action xref="t1s-continue"
+       do="translate;run;cas;princi" config="nagfor_ad_one_t1s"
+       code="telemac2d" target="t2d_flushing_v02_t1s.cas" 
+       title="culvert between two bays, scalar mode"
+   />
+   
+<!-- Check on Parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!-- 
+   <cast xref="initiale" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="g95-initiale:T2DRES" />
+      <v2 vars=":map" target="t1s-initiale:T2DRES" />
+      <v3 vars="mapdiff(v1,v2)" />
+      <return title="Comparison between passive and active simulations."
+         fail="checkval(v3,[])" />
+   </cast>
+    -->
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -->
+<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
+-->
+
+</validation>

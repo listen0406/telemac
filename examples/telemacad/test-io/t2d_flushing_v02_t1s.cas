@@ -3,11 +3,12 @@
 /                     GENERAL OPTIONS
 /----------------------------------------------------------------------/
 /
+DEBUGGER = 1
 /                                               ~~> PRINCIPAL I/O FILES
- FORTRAN FILE                : t2d_flushing_v01.F
+ FORTRAN FILE                : t2d_flushing_v02.F
  BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
  GEOMETRY FILE               : geo_flushing_v01.slf
- RESULTS FILE                : r2d_flushing_v01.slf
+ RESULTS FILE                : r2d_flushing_v02_t1s.slf
 /
 /                                                   ~~> SIMULATION SPAN
  ORIGINAL DATE OF TIME = 2008;01;01
@@ -19,7 +20,7 @@
  TITLE : 'FLUSHING OPTIMISATION'
  LISTING PRINTOUT PERIOD = 10
  MASS-BALANCE : YES
- GRAPHIC PRINTOUT PERIOD = 10 / 120
+ GRAPHIC PRINTOUT PERIOD = 10
 /
  NUMBER OF DIFFERENTIATORS = 3
  NAMES OF DIFFERENTIATORS : 'dT1';'dVEL U';'dVEL V'
@@ -29,9 +30,10 @@
 /     INITIAL CONDITIONS
 /----------------------------------------------------------------------/
 /
- COMPUTATION CONTINUED : NO
- INITIAL CONDITIONS : 'CONSTANT ELEVATION'
- INITIAL ELEVATION = 0.013114
+ COMPUTATION CONTINUED : YES
+ PREVIOUS COMPUTATION FILE : r2d_flushing_v01_t1s.slf
+/ INITIAL CONDITIONS : 'CONSTANT ELEVATION'
+/ INITIAL ELEVATION = 0.013114
 /
 /----------------------------------------------------------------------/
 /  BOUNDARY CONDITIONS
@@ -107,7 +109,7 @@
  SOLVER                   = 7
 / SOLVER                   = 7
  SOLVER OPTION            = 3
- SOLVER ACCURACY          = 1.E-5
+ SOLVER ACCURACY          = 1.E-7
  PRECONDITIONING          = 2
  MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
  MATRIX STORAGE                  = 3
