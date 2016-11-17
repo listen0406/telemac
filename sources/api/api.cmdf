@@ -67,8 +67,8 @@ files: bief_def.f
   bief_dim1_ext.f
   bief_allmat.f
   addblo.f
-  bief_allvec_in_block.f
   ielbor.f
+  bief_allvec_in_block.f
   dimens.f
   cpstvc.f
   paraco.f
@@ -408,11 +408,11 @@ files: bief_def.f
   cflpsi.f
   config_code.f
   maskbd.f
-  bief_valida.f
   front2.f
   global_to_local_point.f
   diffcl.f
   write_mesh.f
+  bief_valida.f
   write_data.f
   impvec.f
   bief_desimp.f
@@ -795,7 +795,7 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
-  ad_allvec_telemac2d.F
+  ad_get_telemac2d.F
   read_sections_telemac2d.f
   point_telemac2d.f
   nomvar_telemac2d.f
@@ -834,7 +834,6 @@ files: friction_def.f
   smagor.f
   steady.f
   lecsng2.f
-  ad_setvec_telemac2d.F
   buse.f
   rescue.f
   flusec_t2d.f
@@ -895,6 +894,7 @@ files: friction_def.f
   prosou.f
   cosasa.f
   cornor.f
+  ad_set_telemac2d.F
   rotne0.f
   propag.f
   masbas2d.f

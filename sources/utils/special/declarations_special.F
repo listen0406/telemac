@@ -23,7 +23,7 @@
 !history S.E. BOURBAN (HRW)
 !+       20/09/2016
 !+       V7P2
-!+       Unabling ENDIAN and FLOAT formats of the GEOMETRY file to be
+!+       allowing ENDIAN and FLOAT formats of the GEOMETRY file to be
 !+       the default of all OUTPUT FILES binaries, unless the user sets
 !+       it otherwise in the CAS file. Also:
 !+       - the DAFAULT of the DICO files are 'SERAFIN?'
@@ -38,7 +38,7 @@
       INTEGER :: LNG ! Language for listing outputs
       INTEGER :: LU=6 ! Output id
       INTEGER :: LI=5 ! Input id
-      ! VERSION THAT IS DISPLAYED everywher in the system
+      ! VERSION THAT IS DISPLAYED everywhere in the system
       CHARACTER(LEN=6), PARAMETER :: VERSION = 'DEV   '
       ! Max number of keywords
       INTEGER, PARAMETER :: MAXKEYWORD = 300
@@ -101,7 +101,7 @@
 !     SHARING AND PASSING ON THE ENDIAN AND THE PRECISION FORMATS
 !
       CHARACTER(LEN=8) :: SELAFMT = 'SERAFIN?'
-#if defined (COMPAD)
+#if defined ( NAGFOR )
       CHARACTER(LEN=13) :: ENDIAN = 'LITTLE_ENDIAN'
 #else
       CHARACTER(LEN=13) :: ENDIAN = 'BIG_ENDIAN   '

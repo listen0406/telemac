@@ -421,7 +421,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_BEGIN
 #endif
 !< JR @ RWTH
@@ -527,7 +527,7 @@
 !=======================================================================
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_INITIALISATION_BEGIN
 #endif
 !< JR @ RWTH
@@ -772,7 +772,7 @@
         IF(ITURB.EQ.6)THEN
           CALL FIND_VARIABLE(T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
      &                      'WALLDIST        ',WDIST%R, MESH%NPOIN,
-     &                      IERR,RECORD=0,TIME_RECORD=BID)  
+     &                      IERR,RECORD=0,TIME_RECORD=BID)
 
           IF(IERR.NE.0)THEN
             IF(LNG.EQ.1)THEN
@@ -959,7 +959,7 @@
 !
         IF( NADVAR.GT.0 ) THEN
           DO IVAR = 1,NADVAR
-            CALL AD_SETVEC_TELEMAC2D(IVAR,ADVAR%ADR(I)%P)
+            CALL AD_SET_TELEMAC2D(IVAR,ADVAR%ADR(I)%P)
           ENDDO
         ENDIF
 !
@@ -1138,10 +1138,10 @@
 !     INITIAL CODNITIONS FOR SA MODEL
 !
       IF(SA) THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SPALART INITIALIZATION' 
-        CALL FRICTION_CHOICE(1) 
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING SPALART INITIALIZATION'
+        CALL FRICTION_CHOICE(1)
         CALL AKSAIN(VISCSA%R,NPOIN,NUMIN,PROPNU)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SPALART INITIALIZATION' 
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SPALART INITIALIZATION'
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1300,7 +1300,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_INITIALISATION_END
 #endif
 !< JR @ RWTH
@@ -1596,7 +1596,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_TIMESTEP_BEGIN
 #endif
 !< JR @ RWTH
@@ -2069,7 +2069,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_SUBITERATION_BEGIN
 #endif
 !< JR @ RWTH
@@ -2365,7 +2365,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_SUBITERATION_END
 #endif
 !< JR @ RWTH
@@ -2499,7 +2499,7 @@
 !
 !
 !=======================================================================
-!           DIFFUSION AND SOURCE TERMS FOR K-EPSILON MODEL OR SA MODELS 
+!           DIFFUSION AND SOURCE TERMS FOR K-EPSILON MODEL OR SA MODELS
 !=======================================================================
 !
       IF(ITURB.EQ.3.AND..NOT.ADJO) THEN
@@ -2525,7 +2525,7 @@
         IF (DEBUG.GT.0) WRITE(LU,*) 'CALLING SPALART_ALLMARAS'
         CALL SPALART_ALLMARAS(U, V, VISCSA, DT, NUN, NUTILD, PROPNU,
      &                        VISC,IELMNU,SLVNU,MESH%DISBOR,
-     &                        INFONU.AND.ENTET, 
+     &                        INFONU.AND.ENTET,
      &                        MSK,MASKEL,MASKPT,NPTFR,LIMSA%I,
      &                        NUBOR,S,UCONV,VCONV,ICONVF(4),
      &                        BM1,TM1,CV1,CM2,T3,T1,T2,MESH,TB,
@@ -2904,7 +2904,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_TIMESTEP_END
 #endif
 !< JR @ RWTH
@@ -2931,7 +2931,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CALL AD_TELEMAC2D_END
 #endif
 !< JR @ RWTH

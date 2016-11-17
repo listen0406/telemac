@@ -382,11 +382,11 @@ files: bief_def.f
   cflpsi.f
   config_code.f
   maskbd.f
-  bief_valida.f
   front2.f
   global_to_local_point.f
   diffcl.f
   write_mesh.f
+  bief_valida.f
   maskto.f
   derive.f
   dots.f
@@ -807,7 +807,6 @@ files: friction_def.f
   smagor.f
   steady.f
   lecsng2.f
-  ad_setvec_telemac2d.F
   buse.f
   rescue.f
   flusec_t2d.f
@@ -827,6 +826,7 @@ files: friction_def.f
   propag_adj.f
   coefmat.f
   spectre.f
+  ad_get_telemac2d.F
   preres_telemac2d.f
   corpor.f
   poro11.f
@@ -868,6 +868,7 @@ files: friction_def.f
   prosou.f
   cosasa.f
   cornor.f
+  ad_set_telemac2d.F
   rotne0.f
   propag.f
   masbas2d.f
@@ -958,7 +959,6 @@ files: friction_def.f
   deall_adj_t2d.f
   point_adj_t2d.f
   homere_adj_t2d.f
-  ad_allvec_telemac2d.F
   read_sections_telemac2d.f
   point_telemac2d.f
   nomvar_telemac2d.f

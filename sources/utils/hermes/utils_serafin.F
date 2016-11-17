@@ -19,6 +19,12 @@
 !+       Correcting an old mistake on serafin files in prisms when the
 !+       computation is done with tetrahedra. See SET_MESH_SRF.
 !
+!history S.E. BOURBAN (HRW)
+!+       11/11/2016
+!+       V7P2
+!+       Replacement of K4 (which is compiler depend and therefore not
+!+       necessary equals to 4) by KS in the SRF_INFO structure.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -32,6 +38,7 @@
 !
       TYPE SRF_INFO
         ! SIZE OF ELEMENTS
+        INTEGER :: KS ! INTEGER SIZE (4 OR 8)
         INTEGER :: RS ! REAL SIZE (4 OR 8)
         ! POSITION IN FILE
         INTEGER(KIND=K8) :: POS_TITLE
@@ -251,10 +258,16 @@
 !+        V7P2
 !+    Adding FILE_ID in the list of arguments.
 !
+!history S.E. BOURBAN (HRW)
+!+       11/11/2016
+!+       V7P2
+!+       ENDIAN has now an INOUT intent to add flexibility when reading
+!+       mixed binaries from various files.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_NAME      |<--| Name of the file
 !| OPENMODE       |-->| READ, READWRITE OR WRITE
-!| ENDIAN         |-->| Encoding of integer and real in the file
+!| ENDIAN         |<->| Encoding of integer and real in the file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IMPLICIT NONE
@@ -262,7 +275,7 @@
         INTEGER, INTENT(IN)           :: FILE_ID
         CHARACTER(LEN=*), INTENT(IN)  :: FILE_NAME
         CHARACTER(LEN=9), INTENT(IN)  :: OPENMODE
-        CHARACTER(LEN=13),INTENT(OUT) :: ENDIAN
+        CHARACTER(LEN=13),INTENT(INOUT) :: ENDIAN
 !
         INTEGER(KIND=K4) :: I
         LOGICAL :: FILE_EXIST
@@ -273,7 +286,7 @@
         IF(.NOT.FILE_EXIST) RETURN
 !
 #if defined( NO_CONVERT_ENDIAN )
-!       CONVERT= NOT IMPLEMENTED WITH NAGF95
+!       CONVERT= NOT IMPLEMENTED WITH SOME COMPILERS
         OPEN(FILE=FILE_NAME, ACTION='READ', UNIT=FILE_ID,
      &       FORM='UNFORMATTED', ACCESS='STREAM', IOSTAT=IERR)
 #else
@@ -408,6 +421,8 @@
 #endif
         CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:OPEN')
 !###> SEB @ HRW: GETS SET LATER
+        ! IT DOES NOT MATTER IF SERAFIN IS DOUBLE PRECISION OR NOT
+        SRF_OBJ_TAB(SRF_ID)%KS = 4
         ! IF IN SERAFIN DOUBLE PRECISION REAL ARE 8 BITE
         ! 4 OTHERWISE
         !IF(FFORMAT.EQ.'SERAFIN ') THEN
@@ -427,7 +442,7 @@
           SRF_OBJ_TAB(SRF_ID)%POS_NVAR = SRF_OBJ_TAB(SRF_ID)%POS_TITLE
      &                            + 4 + TITLE_SIZE + 4
           SRF_OBJ_TAB(SRF_ID)%POS_VARINFO = SRF_OBJ_TAB(SRF_ID)%POS_NVAR
-     &                                   + 4 + 2*K4 + 4
+     &                            + 4 + 2*SRF_OBJ_TAB(SRF_ID)%KS + 4
 !
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_NVAR+4
           READ(FILE_ID,POS=MY_POS,IOSTAT=IERR)
@@ -459,14 +474,14 @@
           ENDIF
 !
           SRF_OBJ_TAB(SRF_ID)%POS_NUM = SRF_OBJ_TAB(SRF_ID)%POS_IB
-     &                               + 4 + 10*K4 + 4
+     &                          + 4 + 10*SRF_OBJ_TAB(SRF_ID)%KS + 4
 !
           ! IF IB(10).NE.0  THEN WE HAVE A DATE OF 6 INTEGER AFTER IB
           IF(IB(10).NE.0) THEN
 
             SRF_OBJ_TAB(SRF_ID)%POS_DATE = SRF_OBJ_TAB(SRF_ID)%POS_NUM
             SRF_OBJ_TAB(SRF_ID)%POS_NUM = SRF_OBJ_TAB(SRF_ID)%POS_NUM
-     &                                 + 4 + 6*K4 + 4
+     &                            + 4 + 6*SRF_OBJ_TAB(SRF_ID)%KS + 4
           ELSE
             SRF_OBJ_TAB(SRF_ID)%POS_DATE = 0
           ENDIF
@@ -486,13 +501,14 @@
 !
 !
           SRF_OBJ_TAB(SRF_ID)%POS_IKLE = SRF_OBJ_TAB(SRF_ID)%POS_NUM
-     &                                + (4 + 4*K4 + 4)
+     &                            + (4 + 4*SRF_OBJ_TAB(SRF_ID)%KS + 4)
           SRF_OBJ_TAB(SRF_ID)%POS_IPOBO = SRF_OBJ_TAB(SRF_ID)%POS_IKLE
      &        + (4 +
-     &             SRF_OBJ_TAB(SRF_ID)%NELEM*SRF_OBJ_TAB(SRF_ID)%NDP*K4
+     &             SRF_OBJ_TAB(SRF_ID)%NELEM*SRF_OBJ_TAB(SRF_ID)%NDP
+     &            * SRF_OBJ_TAB(SRF_ID)%KS
      &             + 4)
           SRF_OBJ_TAB(SRF_ID)%POS_COORD = SRF_OBJ_TAB(SRF_ID)%POS_IPOBO
-     &        + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*K4 + 4)
+     &      + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*SRF_OBJ_TAB(SRF_ID)%KS + 4)
           !
           !Check if we are indeed in single or double precision
           ! If we are in single precision the tag for the coordiantes should be:
@@ -907,7 +923,8 @@
         IF(SRF_OBJ_TAB(SRF_ID)%POS_DATE.NE.0) THEN
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_DATE + 4
           DO I=1,6
-            READ(FILE_ID,POS=MY_POS+(I-1)*K4,IOSTAT=IERR) TMP
+            READ(FILE_ID,POS=MY_POS,IOSTAT=IERR) TMP
+            MY_POS = MY_POS + SRF_OBJ_TAB(SRF_ID)%KS
             CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:READ')
             DATE(I) = TMP
           ENDDO
@@ -2046,13 +2063,13 @@
      &                          + 4 + TITLE_SIZE + 4
         !
         ! WRINTING THE NUMBER OF VARIABLE RECORD
-        TAG = 2*K4 ! TWO INTEGERS
+        TAG = 2*SRF_OBJ_TAB(SRF_ID)%KS ! TWO INTEGERS
         TMP = NVAR
         TMP2 = 0
         WRITE(FILE_ID,IOSTAT=IERR) TAG,TMP,TMP2,TAG
         CALL CHECK_CALL(IERR,'SET_HEADER_SRF:WRITE')
         SRF_OBJ_TAB(SRF_ID)%POS_VARINFO = SRF_OBJ_TAB(SRF_ID)%POS_NVAR
-     &                               + 4 + 2*K4 + 4
+     &                          + 4 + 2*SRF_OBJ_TAB(SRF_ID)%KS + 4
         !
         ! WRITING THE NAME AND UNITS FOR EACH VARIABLE
         ! I.E. NVAR RECORD OF VAR_SIZE CHARACTERS
@@ -2193,23 +2210,24 @@
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_IB
         ! Set position for writing
         READ(FILE_ID,POS=MY_POS-4) TAG
-        TAG = K4*10
+        TAG = 10*SRF_OBJ_TAB(SRF_ID)%KS
         WRITE(FILE_ID,IOSTAT=IERR) TAG,TMP,TAG
         CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
 
         ! WRITING THE DATE RECORD
         IF(TMP(10).NE.0) THEN
           SRF_OBJ_TAB(SRF_ID)%POS_DATE =
-     &           SRF_OBJ_TAB(SRF_ID)%POS_IB + 4 + 10*K4 + 4
-          TAG = K4*6
+     &           SRF_OBJ_TAB(SRF_ID)%POS_IB
+     &          + 4 + 10*SRF_OBJ_TAB(SRF_ID)%KS + 4
+          TAG = 6*SRF_OBJ_TAB(SRF_ID)%KS
           WRITE(FILE_ID,IOSTAT=IERR) TAG,DATE,TIME,TAG
           CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
           SRF_OBJ_TAB(SRF_ID)%POS_NUM = SRF_OBJ_TAB(SRF_ID)%POS_DATE
-     &                               + 4 + 6*K4 + 4
+     &                           + 4 + 6*SRF_OBJ_TAB(SRF_ID)%KS + 4
         ELSE
           SRF_OBJ_TAB(SRF_ID)%POS_DATE = 0
           SRF_OBJ_TAB(SRF_ID)%POS_NUM = SRF_OBJ_TAB(SRF_ID)%POS_IB
-     &                               + 4 + 10*K4 + 4
+     &                          + 4 + 10*SRF_OBJ_TAB(SRF_ID)%KS + 4
         ENDIF
         !
         ! BUILDING THE 4 INTEGER RECORD
@@ -2224,11 +2242,11 @@
         TMP(2) = SRF_OBJ_TAB(SRF_ID)%NPOIN
         TMP(3) = SRF_OBJ_TAB(SRF_ID)%NDP
         TMP(4) = 1
-        TAG = 4*K4
+        TAG = 4*SRF_OBJ_TAB(SRF_ID)%KS
         WRITE(FILE_ID,IOSTAT=IERR) TAG,TMP(1:4),TAG
         CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
         SRF_OBJ_TAB(SRF_ID)%POS_IKLE = SRF_OBJ_TAB(SRF_ID)%POS_NUM
-     &                              + (4 + 4*K4 + 4)
+     &                          + (4 + 4*SRF_OBJ_TAB(SRF_ID)%KS + 4)
         !
         ! Writing ikle
         !
@@ -2276,20 +2294,21 @@
           ENDDO
         ENDIF
         !
-        TAG = K4*IKLES_SIZE
+        TAG = IKLES_SIZE*SRF_OBJ_TAB(SRF_ID)%KS
         WRITE(FILE_ID,IOSTAT=IERR)
      &                       TAG,IKLES(1:IKLES_SIZE),TAG
         CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
         SRF_OBJ_TAB(SRF_ID)%POS_IPOBO = SRF_OBJ_TAB(SRF_ID)%POS_IKLE
      &      + (4 +
-     &           SRF_OBJ_TAB(SRF_ID)%NELEM*SRF_OBJ_TAB(SRF_ID)%NDP*K4
+     &           SRF_OBJ_TAB(SRF_ID)%NELEM*SRF_OBJ_TAB(SRF_ID)%NDP
+     &          * SRF_OBJ_TAB(SRF_ID)%KS
      &           + 4)
         DEALLOCATE(IKLES)
         !
         ! Write ipobo or knolg depending if serial or parallel
         !
         ! We are in serial if both nptfr and nptir are equal to 0
-        TAG = K4*NPOIN
+        TAG = NPOIN*SRF_OBJ_TAB(SRF_ID)%KS
         IF(NPTIR.EQ.0) THEN
           WRITE(FILE_ID,IOSTAT=IERR) TAG,IPOBO(1:NPOIN),TAG
         ELSE
@@ -2297,7 +2316,7 @@
         ENDIF
         CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
         SRF_OBJ_TAB(SRF_ID)%POS_COORD = SRF_OBJ_TAB(SRF_ID)%POS_IPOBO
-     &      + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*K4 + 4)
+     &      + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*SRF_OBJ_TAB(SRF_ID)%KS + 4)
         !
         ! Writing coordinates
         !
@@ -2312,9 +2331,9 @@
           CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
         ELSE
           ! X Y COORDINATES
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,X(1:NPOIN),TAG
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,(X(I),I=1,NPOIN),TAG
           CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,Y(1:NPOIN),TAG
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,(Y(I),I=1,NPOIN),TAG
           CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
         ENDIF
         SRF_OBJ_TAB(SRF_ID)%POS_DATA = SRF_OBJ_TAB(SRF_ID)%POS_COORD
@@ -2429,7 +2448,7 @@
           ! write time of the dataset if it is the first variable
           ! write the data for that variable
           TAG = SRF_OBJ_TAB(SRF_ID)%RS*N
-          WRITE(FILE_ID,IOSTAT=IERR) TAG,VAR_VALUE,TAG
+          WRITE(FILE_ID,IOSTAT=IERR) TAG,(VAR_VALUE(I),I=1,N),TAG
           CALL CHECK_CALL(IERR,'ADD_DATA_SRF:WRITE')
         ENDIF
         !

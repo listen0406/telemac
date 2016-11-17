@@ -35,7 +35,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-#if defined(COMPAD)
+#if defined( NAGFOR )
       CASE(1)
 !?        CALL DCO_T1S_GET( SF%R, ADOBJ%R, 1 )
         ADOBJ%R => SF%R
