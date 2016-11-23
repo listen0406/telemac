@@ -1,10 +1,102 @@
 #ifdef COMPAD    ! do that only for active compilation
 
+      MODULE DCO_A1S_TI_MARKER_MODULE
+        USE DCO_A1S_COMMON
+        IMPLICIT NONE
+        TYPE DCO_A1S_TI_MARKER_ELEM
+           INTEGER(DCO_A1S_TAPE_IKND)     :: frst, size
+!           INTEGER                        :: tstp
+        END type DCO_A1S_TI_MARKER_ELEM
+        TYPE DCO_A1S_TI_MARKER_TYPE
+           TYPE(DCO_A1S_TI_MARKER_ELEM), DIMENSION(:), ALLOCATABLE  :: data 
+        END type DCO_A1S_TI_MARKER_TYPE
+      CONTAINS
+        SUBROUTINE DCO_A1S_TI_MARKER_SETUP( TIM, NIT )
+          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
+          INTEGER, INTENT(IN)          :: NIT
+          ALLOCATE( TIM%data(0:NIT))
+        END SUBROUTINE DCO_A1S_TI_MARKER_SETUP
+        SUBROUTINE DCO_A1S_TI_MARKER_CLEAN( TIM )
+          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
+          DEALLOCATE( TIM%data )
+        END SUBROUTINE DCO_A1S_TI_MARKER_CLEAN
+        SUBROUTINE DCO_A1S_TI_MARKER_STORE( TIM, tstp, frst, size )
+          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
+          INTEGER,                     INTENT(IN)  :: tstp
+          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(IN)  :: frst, size
+          TIM%data(tstp) = DCO_A1S_TI_MARKER_ELEM( frst, size )
+        END SUBROUTINE DCO_A1S_TI_MARKER_STORE
+        SUBROUTINE DCO_A1S_TI_MARKER_GET( TIM, tstp, frst, size )
+          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
+          INTEGER,                     INTENT(IN)  :: tstp
+          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(OUT)  :: frst, size
+          frst  = TIM%data(tstp)%frst
+          size  = TIM%data(tstp)%size
+        END SUBROUTINE DCO_A1S_TI_MARKER_GET
+      END MODULE DCO_A1S_TI_MARKER_MODULE
+
+      MODULE MY_A1S_TI_MARKER_MODULE
+        USE DCO_A1S_TI_MARKER_MODULE
+        IMPLICIT NONE
+        PRIVATE
+        PUBLIC :: MYTIMARK
+        PUBLIC :: MYTIMARK_SETUP, MYTIMARK_CLEAN
+        PUBLIC :: MYTIMARK_STORE, MYTIMARK_GET
+        PUBLIC :: MYTIMARK_GET_FIRST, MYTIMARK_GET_SIZE
+        TYPE(DCO_A1S_TI_MARKER_TYPE), DIMENSION(:), ALLOCATABLE :: MYTIMARK
+      CONTAINS
+        SUBROUTINE MYTIMARK_SETUP( NTIM, NIT )
+          INTEGER, INTENT(IN)          :: NTIM
+          INTEGER, INTENT(IN)          :: NIT
+          INTEGER                      :: i
+          PRINT *,'Called : MYTIMARK_SETUP(',NTIM,',',NIT,')'
+          ALLOCATE( MYTIMARK(NTIM) )
+          DO i = 1, NTIM
+             CALL DCO_A1S_TI_MARKER_SETUP( MYTIMARK(i), NTIM )
+          END DO
+        END SUBROUTINE MYTIMARK_SETUP
+        SUBROUTINE MYTIMARK_CLEAN( )
+          INTEGER                      :: i
+          PRINT *,'Called : MYTIMARK_CLEAN '
+          DO i = 1, SIZE(MYTIMARK)
+             CALL DCO_A1S_TI_MARKER_CLEAN( MYTIMARK(i) )
+          END DO
+          IF ( ALLOCATED( MYTIMARK ) ) DEALLOCATE( MYTIMARK )
+        END SUBROUTINE MYTIMARK_CLEAN
+        SUBROUTINE MYTIMARK_STORE( TIM, tstp, frst, size )
+          INTEGER,                     INTENT(IN)  :: TIM,tstp
+          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(IN)  :: frst, size
+          PRINT *,'Called : MYTIMARK_STORE(',TIM,',',tstp,',',frst,',',size,')'
+          CALL DCO_A1S_TI_MARKER_STORE( MYTIMARK(TIM), tstp, frst, size )
+        END SUBROUTINE MYTIMARK_STORE
+        SUBROUTINE MYTIMARK_GET( TIM, tstp, frst, size )
+          INTEGER,                     INTENT(IN)   :: TIM, tstp
+          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(OUT)  :: frst, size
+          CALL DCO_A1S_TI_MARKER_GET( MYTIMARK(TIM), tstp, frst, size )
+          PRINT *,'Called : MYTIMARK_GET(',TIM,',',tstp,',->',frst,',->',size,')'
+        END SUBROUTINE MYTIMARK_GET
+        FUNCTION MYTIMARK_GET_FIRST( TIM, tstp ) RESULT(res)
+          INTEGER,                     INTENT(IN)   :: TIM, tstp
+          INTEGER(DCO_A1S_TAPE_IKND)                :: frst, size
+          INTEGER(DCO_A1S_TAPE_IKND)                :: res
+          CALL DCO_A1S_TI_MARKER_GET( MYTIMARK(TIM), tstp, frst, size )
+          res = frst
+          !!PRINT *,'Called : MYTIMARK_GET_FIRST(',TIM,',',tstp,') ->',res
+        END FUNCTION MYTIMARK_GET_FIRST
+        FUNCTION MYTIMARK_GET_SIZE( TIM, tstp ) RESULT(res)
+          INTEGER,                     INTENT(IN)   :: TIM, tstp
+          INTEGER(DCO_A1S_TAPE_IKND)                :: frst, size
+          INTEGER(DCO_A1S_TAPE_IKND)                :: res
+          CALL DCO_A1S_TI_MARKER_GET( MYTIMARK(TIM), tstp, frst, size )
+          res = size
+          !!PRINT *,'Called : MYTIMARK_GET_FIRST(',TIM,',',tstp,') ->',res
+        END FUNCTION MYTIMARK_GET_SIZE
+      END MODULE MY_A1S_TI_MARKER_MODULE
+
       SUBROUTINE AD_SISYPHE_MAIN_INIT
           USE DECLARATIONS_SISYPHE
           IMPLICIT NONE 
           PRINT *,'You called BOSSE AD_SISYPHE_MAIN_INIT.'
-          CALL DCO_A1S_TAPE_CREATE(  )
           CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
       END SUBROUTINE AD_SISYPHE_MAIN_INIT
 
@@ -12,26 +104,59 @@
       SUBROUTINE AD_SISYPHE_INITIALISATION_END
           USE DECLARATIONS_SISYPHE
           USE BIEF
-!          USE DECLARATIONS_TELEMAC
           USE INTERFACE_SISYPHE, ONLY: SISYPHE
+          USE MY_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
           PRINT *,'You called BOSSE AD_SISYPHE_INITIALIZE_END.'
           PRINT *,'  Start tape creation ... '
+          CALL DCO_A1S_TAPE_CREATE(  )
           CALL DCO_A1S_TAPE_SWITCH_TO_ACTIVE
           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( CHESTR%R  )
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
+          !  prepare tape index storage
+          CALL MYTIMARK_SETUP( 1, NIT )
       END SUBROUTINE AD_SISYPHE_INITIALISATION_END
 
+      SUBROUTINE AD_SISYPHE_LOOPRECORDS_BEGIN
+          USE DECLARATIONS_SISYPHE
+          USE BIEF
+!          USE DECLARATIONS_TELEMAC
+          USE INTERFACE_SISYPHE, ONLY: SISYPHE
+          USE MY_A1S_TI_MARKER_MODULE
+          IMPLICIT NONE
+          PRINT *,'You called BOSSE AD_SISYPHE_LOOPRECORDS_BEGIN.'
+          !  store time step input indicees
+          CALL MYTIMARK_STORE( 1,LT, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
+          ! simulate iterative behaviour for CHESTR
+          CHESTR%R = CHESTR%R*1.D0
+        END SUBROUTINE AD_SISYPHE_LOOPRECORDS_BEGIN
+
+!!$      SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
+!!$          USE IEEE_ARITHMETIC
+!!$          USE DECLARATIONS_SISYPHE
+!!$          IMPLICIT NONE
+!!$          PRINT *,'You called BOSSE  AD_SISYPHE_LOOPRECORDS_END .'
+!!$      END SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
+!!$      SUBROUTINE AD_SISYPHE_TIMESTEP_BEGIN
+!!$          USE DECLARATIONS_SISYPHE
+!!$          USE BIEF
+!!$!          USE DECLARATIONS_TELEMAC
+!!$          USE INTERFACE_SISYPHE, ONLY: SISYPHE
+!!$          USE MY_A1S_TI_MARKER_MODULE
+!!$          IMPLICIT NONE
+!!$          PRINT *,'You called BOSSE AD_SISYPHE_TIMESTEP_BEGIN.'
+!!$          !  store time step input indicees
+!!$          CALL MYTIMARK_STORE( 1,0, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
+!!$        END SUBROUTINE AD_SISYPHE_TIMESTEP_BEGIN
 
 !      include '../../sisyphe_halo_checker.f90'
-
 
       SUBROUTINE AD_SISYPHE_END
           USE IEEE_ARITHMETIC
           USE DECLARATIONS_SISYPHE
 !          USE SISYPHE_HALO_CHECKER
+          USE MY_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
-          DOUBLE PRECISION         :: mmin, mmax
           INTEGER                  :: COMPAD_I, COMPAD_I2
           INTEGER                  :: GN2S ! Global Node id to Seed
 
@@ -72,14 +197,31 @@ c$$$          END DO
 
  !!         CALL DCO_A1S_TAPE_PRINTER
 
-          mmin = MINVAL(DCO_A1S_GET_VALUE(PRIVE%ADR(1)%P%R))
-          mmax = MAXVAL(DCO_A1S_GET_VALUE(PRIVE%ADR(1)%P%R))
-          print *,' DRV INFNANTEST ',
-     $         .NOT. ALL(IEEE_IS_FINITE(PRIVE%ADR(1)%P%R)),
-     $         DCO_A1S_GET_VALUE(mmin),  DCO_A1S_GET_VALUE(mmax)
- 
-          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
-     $         'AD_TELEMAC2D_END' )
+!          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
+!     $         'AD_TELEMAC2D_END' )
+
+          DO COMPAD_I = NIT, 0, -1 
+             PRINT *,' CHESTR INDEX: ', 
+     $              MYTIMARK_GET_FIRST(1,COMPAD_I),
+     $              MYTIMARK_GET_SIZE(1,COMPAD_I)
+             PRIVE%ADR(1)%P%R = NIT-COMPAD_I
+             COMPAD_I2 = MYTIMARK_GET_FIRST(1,COMPAD_I)
+!             CALL DCO_A1S_GET( COMPAD_I2,
+!     $              COMPAD_I2+ MYTIMARK_GET_SIZE(1,COMPAD_I) , 
+!     $              PRIVE%ADR(1)%P%R, -1 )
+
+             !| LEOPRD         |-->| GRAPHIC PRINTOUT PERIOD
+             !| LISPRD         |-->| LISTING PRINTOUT PERIOD
+	  
+             CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
+     &            NPOIN,SIS_FILES(SISRES)%LU,'STD',
+     &            COMPAD_I * DT, COMPAD_I, 
+         ! 2*DT = 2*Zeitschritt[s] , 2 = Integer des 2.Zeitschritts
+     &            1,1, !LISPRD,LEOPRD,
+     &            SORLEO,SORIMP,MAXVAR,TEXTE,1,1) ! ,True,True = Jeder Zeitschritt ausgeben
+             
+
+          END DO
 
         CONTAINS
  
@@ -90,9 +232,16 @@ c$$$          END DO
               DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: SENS 
               CHARACTER(LEN=*), INTENT(IN)               :: RNAME 
               INTEGER                        :: COMPAD_I, COMPAD_I2
+              DOUBLE PRECISION         :: mmin, mmax
               
               PRINT*,'# COMPAD VALUE/JACOBIAN ',VNAME,'   :: i x y ', 
      $             VNAME, ' SENS  [', RNAME, ']'
+              mmin = MINVAL(DCO_A1S_GET_VALUE(SENS))
+              mmax = MAXVAL(DCO_A1S_GET_VALUE(SENS))
+              print *,'# DRV INFNANTEST ',
+     $         .NOT. ALL(IEEE_IS_FINITE(SENS)),
+     $         DCO_A1S_GET_VALUE(mmin), DCO_A1S_GET_VALUE(mmax)
+ 
               DO COMPAD_I = LBOUND(VAL,1), UBOUND(VAL,1) !! 1, NPOIN
                  COMPAD_I2 = COMPAD_I
                  IF ( NCSIZE > 1 ) COMPAD_I2 = MESH%KNOLG%I(COMPAD_I)
@@ -100,20 +249,22 @@ c$$$          END DO
      $                COMPAD_I2, X(COMPAD_I),Y(COMPAD_I),VAL(COMPAD_I),
      $                SENS(COMPAD_I)
               ENDDO
-              PRINT *,'# GRAD NORM  :: ',
-     $             SQRT(SUM(SENS**2))
+              CALL PRINT_GNORM( VNAME, VAL, SENS, RNAME )
               PRINT*,'# COMPAD VALUE/JACOBIAN END  ', VNAME, ' [', 
      $             RNAME, ']'
           END SUBROUTINE PRINT_SENS
+          SUBROUTINE PRINT_GNORM( VNAME, VAL, SENS, RNAME )
+              USE DECLARATIONS_SISYPHE
+              CHARACTER(LEN=*), INTENT(IN)               :: VNAME 
+              DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: VAL 
+              DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: SENS 
+              CHARACTER(LEN=*), INTENT(IN)               :: RNAME 
+
+              PRINT *,'# GRAD NORM ',VNAME,' :: ', SQRT(SUM(SENS**2))
+              END SUBROUTINE PRINT_GNORM
 
       END SUBROUTINE AD_SISYPHE_END
 
-c$$$      SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
-c$$$          USE IEEE_ARITHMETIC
-c$$$          USE DECLARATIONS_SISYPHE
-c$$$          IMPLICIT NONE
-c$$$          PRINT *,'You called BOSSE  AD_SISYPHE_LOOPRECORDS_END .'
-c$$$      END SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
 
 #endif !  COMPAD 
 
