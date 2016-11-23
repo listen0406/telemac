@@ -15,6 +15,11 @@
           TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
           INTEGER, INTENT(IN)          :: NIT
           PRINT *,'DCO_A1S_TI_MARKER_SETUP( ', NIT,' )'
+          IF ( NIT < 0 ) THEN
+             PRINT *,'ERROR: DCO_A1S_TI_MARKER_SETUP :: NIT (',
+     $            NIT,') < 0 !!'
+             STOP
+          END IF
           ALLOCATE( TIM%data(0:NIT))
           TIM%data = DCO_A1S_TI_MARKER_ELEM(0,0)
         END SUBROUTINE DCO_A1S_TI_MARKER_SETUP
@@ -63,6 +68,16 @@
           INTEGER, INTENT(IN)          :: NIT
           INTEGER                      :: i
           PRINT *,'Called : MYTIMARK_SETUP(',NTIM,',',NIT,')'
+          IF ( NTIM < 1 ) THEN
+             PRINT *,'ERROR: MYTIMARK_SETUP :: NTIM (',
+     $            NTIM,') < 1 !!'
+             STOP
+          END IF
+          IF ( NIT < 0 ) THEN
+             PRINT *,'ERROR: MYTIMARK_SETUP :: NIT (',
+     $            NIT,') < 0 !!'
+             STOP
+          END IF
           ALLOCATE( MYTIMARK(NTIM) )
           DO i = 1, NTIM
              CALL DCO_A1S_TI_MARKER_SETUP( MYTIMARK(i), NIT )
@@ -127,6 +142,7 @@
           USE DECLARATIONS_SPECIAL
           USE MY_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
+          INTEGER  :: I
           PRINT *,'You called BOSSE AD_SISYPHE_INITIALIZE_END.'
           PRINT *,'  Start tape creation ... '
           CALL DCO_A1S_TAPE_CREATE(  )
@@ -135,6 +151,16 @@
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
           !  prepare tape index storage
           CALL MYTIMARK_SETUP( 1, NIT )
+          !  store time step input indicees
+          !   will probably be overwritten in LOOPRECORDS_BEGIN 
+          !   at first time step  (LT==0)  
+          CALL MYTIMARK_STORE( 1,0, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
+          ! add dummy data to PRIVE 1
+          DO I = 1, 4
+             IF ( ASSOCIATED( PRIVE%ADR(i)%P ) ) THEN
+                PRIVE%ADR(i)%P%R = -111.d0
+             END IF
+          END DO
       END SUBROUTINE AD_SISYPHE_INITIALISATION_END
 
       SUBROUTINE AD_SISYPHE_LOOPRECORDS_BEGIN
@@ -144,7 +170,7 @@
           USE INTERFACE_SISYPHE, ONLY: SISYPHE
           USE MY_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
-          PRINT *,'You called BOSSE AD_SISYPHE_LOOPRECORDS_BEGIN.'
+          PRINT *,'You called BOSSE AD_SISYPHE_LOOPRECORDS_BEGIN. LT=',LT
           !  store time step input indicees
           CALL MYTIMARK_STORE( 1,LT, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
           ! simulate iterative behaviour for CHESTR
@@ -185,10 +211,15 @@
           INTEGER                  :: COMPAD_I, I1, I2, I3
           INTEGER                  :: GN2S ! Global Node id to Seed
           CHARACTER(LEN=128)       :: msg
-          LOGICAL, DIMENSION(SIZE(SORLEO)) :: TSORLEO
+          LOGICAL, DIMENSION(4)    :: write_prive
 
           PRINT *,'You called BOSSE AD_SISYPHE_MAIN_FINALIZE .'
           
+          ! simulate iterative behaviour for CHESTR
+          CHESTR%R = CHESTR%R*1.D0
+          !  store time step input indicees
+          CALL MYTIMARK_STORE( 1,LT, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
+
           CALL DCO_A1S_TAPE_REGISTER_OUTPUT_VARIABLE( ZF%R  )
           CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
@@ -220,11 +251,16 @@ c$$$          END DO
 
           CALL DCO_A1S_TAPE_INTERPRET_ADJOINT
 
-          CALL DCO_A1S_GET( CHESTR%R, PRIVE%ADR(1)%P%R, -1 )
+          !!! get Adjoints of ZF wrt. CHESTR at simulation begin
+          !!!   not so easy sinc we overwrite CHESTR at every 
+          !!!   timestep to store partial accumulates gradients too
+!          CALL DCO_A1S_GET( CHESTR%R, PRIVE%ADR(1)%P%R, -1 )
+          !!   FIRST: retrieve tape indicees of CHESTR at LT==0
+          I1 = MYTIMARK_GET_FIRST(1,0)  !  TI of CHESTR%R(1)
+          I2 = MYTIMARK_GET_SIZE(1,0)   !  SIZE 
+          !!   SECOND: extract adjoints from right place
+          PRIVE%ADR(1)%P%R = DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
 
- !!         CALL DCO_A1S_TAPE_PRINTER
-
-         
 !          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
 !     $         'AD_TELEMAC2D_END' )
           CALL PRINT_GNORM( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
@@ -234,26 +270,24 @@ c$$$          END DO
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
           CALL MYTIMARK_LIST(1)
 
-          TSORLEO = .FALSE.
-          PRINT *,'TEXTE  ', TEXTE
+          !!! JR Figure out if we can/need to write PRIVE fields 
+          write_prive = .FALSE.
           DO I2 = 1, 4
              I1 =NSICLA*(NOMBLAY+4)+2*NOMBLAY+28+I2
              PRINT *,'PRIVE ',I2,'INDEX ', I1
              PRINT *,'PRIVE ',I2,'NAME  ', TEXTE(I1)
-             IF ( SORLEO(I1) ) THEN 
-                TSORLEO(1) = .TRUE.
-                TSORLEO(I1) = .TRUE.
+             IF ( SORLEO(I1) .AND. ASSOCIATED(PRIVE%ADR(I2)%P) ) THEN 
+                write_prive(i2) = .TRUE.
                 PRINT *,'PRIVE ',I2,' GRAPHOUT   TRUE '
              ElSE
                 PRINT *,'PRIVE ',I2,' GRAPHOUT   FALSE '
              END IF                
           END DO
-          PRINT *,'PRIVE  TSORLEO ',tsorleo
 
-          DO COMPAD_I = 0, NIT-1 !, 0, -1 
-!!!
-!!!         JR: setting AT and LT correctly seems to be neccessary
-!!!
+          DO COMPAD_I = 0, NIT !, 0, -1 
+             !!!   
+             !!!   JR: setting AT and LT correctly seems to be neccessary
+             !!!
              AT0 = COMPAD_I*DT
              LT = COMPAD_I
              !! retrieve tape indicees
@@ -264,27 +298,26 @@ c$$$          END DO
              WRITE(*,*) ' WRITE ADJOINTS  TS : ' ,COMPAD_I, ' AT0: ', AT0
              PRINT *,' TS : ',COMPAD_I,'  TIMARK: ',I1,':',I2
 
-             !! get adjoints
+             !!!  JR  get adjoints from within tape
              PRIVE%ADR(1)%P%R = DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
+             PRIVE%ADR(4)%P%R = 1e7*DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
 
              WRITE(msg,*) 'TSADJ',LT 
              CALL PRINT_GNORM( msg, ZF%R, PRIVE%ADR(1)%P%R, msg )
 !             CALL PRINT_SENS( msg, ZF%R, PRIVE%ADR(1)%P%R, msg )
 
-             !| LEOPRD         |-->| GRAPHIC PRINTOUT PERIOD
-             !| LISPRD         |-->| LISTING PRINTOUT PERIOD
-!!!
-!!!         JR: write to file finally
-!!!         Note: what to write seems to be selected by magic
-!!!               from VASOR ....
-!!!               Maybe we overwrite all data of time step, in
-!!!                 that case we might modify SORLEO
-!!!   
-             CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
-     &            NPOIN,SIS_FILES(SISRES)%LU,
-     &            'STD',AT0,LT,LISPR,LEOPR,
-     &            TSORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL)
-         
+            !!!  JR: write to file finally via HERMES routine ADD_DATA
+            !!!      Thanks to Yoann!
+            !!!   
+             DO I1 = 1, 4
+                IF ( write_prive(i1) ) THEN
+                   I2 = NSICLA*(NOMBLAY+4)+2*NOMBLAY+28 + I1
+                   CALL ADD_DATA(SIS_FILES(SISRES)%FMT, 
+     $                  SIS_FILES(SISRES)%LU,
+     $                  TEXTE(I2), AT0, LT, .FALSE., 
+     $                  PRIVE%ADR(I1)%P%R,NPOIN,i3)
+                END IF
+             END DO
           END DO
 
 
