@@ -18,10 +18,10 @@ TITLE : 'donau_voest'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS    : 'U,V,S,B,H,Q,M,W,US,L,C,N,O,R,Z'
 /
-TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 100
-GRAPHIC PRINTOUT PERIOD                     : 1
-LISTING PRINTOUT PERIOD                     : 1
+TIME STEP                                   : 0.01D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
+NUMBER OF TIME STEPS                        : 20000
+GRAPHIC PRINTOUT PERIOD                     : 10
+LISTING PRINTOUT PERIOD                     : 50
 
 /
 /
@@ -51,7 +51,7 @@ TYPE OF ADVECTION                           : 1
 /TREATMENT OF NEGATIVE DEPTHS                : 2 /brauchts für advection 13, 14, 15
 /CONTINUITY CORRECTION                       : YES /brauchts für advection 13, 14, 15 und für  TREATMENT OF NEGATIVE DEPTHS                : 2
 /SUPG OPTION                                 : 2;0 /0 brauchts für TREATMENT OF NEGATIVE DEPTHS : 2
-IMPLICITATION FOR DEPTH                     : 0.50D0
+IMPLICITATION FOR DEPTH                     : 0.51D0
 IMPLICITATION FOR VELOCITY                  : 0.50D0
 /DISCRETIZATIONS IN SPACE                    : 12;11 /aus pildepon, führte bei der voestbrücke zu wasserspitzen bei den pfeilern
 SOLVER                                      : 1  /aus pildepon
