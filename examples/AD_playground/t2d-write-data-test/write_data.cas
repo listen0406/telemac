@@ -1,5 +1,6 @@
 PARALLEL PROCESSORS : 1
-/
+NUMBER OF PRIVATE ARRAYS : 4
+NUMBER OF PRIVATE ARRAYS : 4
 /----------------------------------------------------------------------
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
@@ -15,10 +16,10 @@ FORTRAN FILE                           : write_data_test.f
 /
 TITLE : 'donau_voest'
 /
-VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,US,L,C,N'
+VARIABLES FOR GRAPHIC PRINTOUTS    : 'U,V,S,B,H,Q,M,W,US,L,C,N,O,R,Z'
 /
 TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 5
+NUMBER OF TIME STEPS                        : 100
 GRAPHIC PRINTOUT PERIOD                     : 1
 LISTING PRINTOUT PERIOD                     : 1
 
