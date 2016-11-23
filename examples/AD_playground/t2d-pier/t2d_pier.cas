@@ -4,9 +4,9 @@
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
 / 
-BOUNDARY CONDITIONS FILE               : 't2d_pier_le.cli'
-GEOMETRY FILE                          : 't2d_pier_le.srf'
-RESULTS FILE                           : 't2d_pier_le.srf'
+BOUNDARY CONDITIONS FILE               : 't2d_pier.cli'
+GEOMETRY FILE                          : 't2d_pier.geo'
+RESULTS FILE                           : 't2d_pier.srf'
 /COMPUTATION CONTINUED : YES
 /PREVIOUS COMPUTATION FILE              : 't2d_pier_le.srf'
 /----------------------------------------------------------------------

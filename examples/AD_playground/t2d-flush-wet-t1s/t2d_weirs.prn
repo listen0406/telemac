@@ -1,0 +1,13 @@
+Number of weirs (and) Option for tangential velocity
+          1             0
+----------------------------
+Number of points
+9
+Nodes one side:
+13228 13216 13485 13484 13361 13237 13299 13486 13218
+Nodes the other side:
+13492 13493 13229 13360 13238 13422 13423 13494 13495
+Weir elevation:
+-0.2 -0.2 -0.2 -0.2 -0.2 -0.2 -0.2 -0.2 -0.2
+Discharge coefficients:
+ 0.4  0.4  0.4  0.4  0.4  0.4  0.4  0.4  0.4

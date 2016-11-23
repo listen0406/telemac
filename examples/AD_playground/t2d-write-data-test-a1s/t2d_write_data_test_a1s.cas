@@ -1,28 +1,26 @@
-NUMBER OF PRIVATE ARRAYS : 2
-/PARALLEL PROCESSORS : 16
-/
+/PARALLEL PROCESSORS : 1
+NUMBER OF PRIVATE ARRAYS : 4
 /----------------------------------------------------------------------
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
 / 
-FORTRAN FILE                           : 't2d_pier_t1s.f'
-BOUNDARY CONDITIONS FILE               : 't2d_pier_le.cli'
-GEOMETRY FILE                          : 't2d_pier_le.srf'
-RESULTS FILE                           : 't2d_pier_res.srf'
-/COMPUTATION CONTINUED : YES
-/PREVIOUS COMPUTATION FILE              : 't2d_pier_init_le.srf'
+BOUNDARY CONDITIONS FILE               : 'circ.cli'
+GEOMETRY FILE                          : 'circ.srf'
+RESULTS FILE                           : result.srf
+FORTRAN FILE                           : t2d_write_data_test_a1s.f
+
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS
 /----------------------------------------------------------------------
 /
 TITLE : 'donau_voest'
 /
-VARIABLES FOR GRAPHIC PRINTOUTS      : 'U,V,S,B,H,Q,M,W,US,L,C,N,O'
+VARIABLES FOR GRAPHIC PRINTOUTS    : 'U,V,S,B,H,Q,M,W,US,L,C,N,O,R,Z'
 /
-TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 75000 / 250000
-GRAPHIC PRINTOUT PERIOD                     : 10
-LISTING PRINTOUT PERIOD                     : 250
+TIME STEP                                   : 0.01D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
+NUMBER OF TIME STEPS                        : 15 / 20000
+GRAPHIC PRINTOUT PERIOD                     : 1
+LISTING PRINTOUT PERIOD                     : 100
 
 /
 /
@@ -52,8 +50,8 @@ TYPE OF ADVECTION                           : 1
 /TREATMENT OF NEGATIVE DEPTHS                : 2 /brauchts für advection 13, 14, 15
 /CONTINUITY CORRECTION                       : YES /brauchts für advection 13, 14, 15 und für  TREATMENT OF NEGATIVE DEPTHS                : 2
 /SUPG OPTION                                 : 2;0 /0 brauchts für TREATMENT OF NEGATIVE DEPTHS : 2
-IMPLICITATION FOR DEPTH                     : 0.5D0
-IMPLICITATION FOR VELOCITY                  : 0.5D0
+IMPLICITATION FOR DEPTH                     : 0.51D0
+IMPLICITATION FOR VELOCITY                  : 0.50D0
 /DISCRETIZATIONS IN SPACE                    : 12;11 /aus pildepon, führte bei der voestbrücke zu wasserspitzen bei den pfeilern
 SOLVER                                      : 1  /aus pildepon
 /MASS-LUMPING ON VELOCITY                    : 1.  /aus pildepon
@@ -71,6 +69,8 @@ VELOCITY DIFFUSIVITY                        : 1.E-12 /10. für den Berechnungsst
 /--------------------------------------------------------/
 LAW OF BOTTOM FRICTION            = 3
 FRICTION COEFFICIENT              = 37
+
+
 /
 &ETA
 &FIN

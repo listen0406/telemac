@@ -1,129 +1,6 @@
 #ifdef COMPAD    ! do that only for active compilation
 
-      MODULE DCO_A1S_TI_MARKER_MODULE
-        USE DCO_A1S_COMMON
-        IMPLICIT NONE
-        TYPE DCO_A1S_TI_MARKER_ELEM
-           INTEGER(DCO_A1S_TAPE_IKND)     :: frst, size
-!           INTEGER                        :: tstp
-        END type DCO_A1S_TI_MARKER_ELEM
-        TYPE DCO_A1S_TI_MARKER_TYPE
-           TYPE(DCO_A1S_TI_MARKER_ELEM), DIMENSION(:), ALLOCATABLE  :: data 
-        END type DCO_A1S_TI_MARKER_TYPE
-      CONTAINS
-        SUBROUTINE DCO_A1S_TI_MARKER_SETUP( TIM, NIT )
-          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
-          INTEGER, INTENT(IN)          :: NIT
-          PRINT *,'DCO_A1S_TI_MARKER_SETUP( ', NIT,' )'
-          IF ( NIT < 0 ) THEN
-             PRINT *,'ERROR: DCO_A1S_TI_MARKER_SETUP :: NIT (',
-     $            NIT,') < 0 !!'
-             STOP
-          END IF
-          ALLOCATE( TIM%data(0:NIT))
-          TIM%data = DCO_A1S_TI_MARKER_ELEM(0,0)
-        END SUBROUTINE DCO_A1S_TI_MARKER_SETUP
-        SUBROUTINE DCO_A1S_TI_MARKER_CLEAN( TIM )
-          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
-          DEALLOCATE( TIM%data )
-        END SUBROUTINE DCO_A1S_TI_MARKER_CLEAN
-        SUBROUTINE DCO_A1S_TI_MARKER_STORE( TIM, tstp, frst, size )
-          TYPE(DCO_A1S_TI_MARKER_TYPE) :: TIM
-          INTEGER,                     INTENT(IN)  :: tstp
-          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(IN)  :: frst, size
-          TIM%data(tstp) = DCO_A1S_TI_MARKER_ELEM( frst, size )
-        END SUBROUTINE DCO_A1S_TI_MARKER_STORE
-        SUBROUTINE DCO_A1S_TI_MARKER_GET( TIM, tstp, frst, size )
-          TYPE(DCO_A1S_TI_MARKER_TYPE),INTENT(IN) :: TIM
-          INTEGER,                     INTENT(IN)  :: tstp
-          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(OUT)  :: frst, size
-          frst  = TIM%data(tstp)%frst
-          size  = TIM%data(tstp)%size
-        END SUBROUTINE DCO_A1S_TI_MARKER_GET
-        SUBROUTINE DCO_A1S_TI_MARKER_LIST( TIM )
-          TYPE(DCO_A1S_TI_MARKER_TYPE),INTENT(IN)  :: TIM
-          INTEGER                                  :: i
-          PRINT *,'TIMdata  : ',SIZE(TIM%data,1),' elements'
-          DO i = 0, SIZE(TIM%data)-1
-             PRINT *,'TIMdata ',i,' : ', TIM%data(i)%frst,
-     $            ' -> ',TIM%data(i)%frst+TIM%data(i)%size,
-     $            '  ( ',TIM%data(i)%size,' )'
-          END DO
-        END SUBROUTINE DCO_A1S_TI_MARKER_LIST
-      END MODULE DCO_A1S_TI_MARKER_MODULE
-
-      MODULE MY_A1S_TI_MARKER_MODULE
-        USE DCO_A1S_TI_MARKER_MODULE
-        IMPLICIT NONE
-        PRIVATE
-        PUBLIC :: MYTIMARK
-        PUBLIC :: MYTIMARK_SETUP, MYTIMARK_CLEAN
-        PUBLIC :: MYTIMARK_STORE, MYTIMARK_GET
-        PUBLIC :: MYTIMARK_GET_FIRST, MYTIMARK_GET_SIZE
-        PUBLIC :: MYTIMARK_LIST
-        TYPE(DCO_A1S_TI_MARKER_TYPE), DIMENSION(:), ALLOCATABLE :: MYTIMARK
-      CONTAINS
-        SUBROUTINE MYTIMARK_SETUP( NTIM, NIT )
-          INTEGER, INTENT(IN)          :: NTIM
-          INTEGER, INTENT(IN)          :: NIT
-          INTEGER                      :: i
-          PRINT *,'Called : MYTIMARK_SETUP(',NTIM,',',NIT,')'
-          IF ( NTIM < 1 ) THEN
-             PRINT *,'ERROR: MYTIMARK_SETUP :: NTIM (',
-     $            NTIM,') < 1 !!'
-             STOP
-          END IF
-          IF ( NIT < 0 ) THEN
-             PRINT *,'ERROR: MYTIMARK_SETUP :: NIT (',
-     $            NIT,') < 0 !!'
-             STOP
-          END IF
-          ALLOCATE( MYTIMARK(NTIM) )
-          DO i = 1, NTIM
-             CALL DCO_A1S_TI_MARKER_SETUP( MYTIMARK(i), NIT )
-          END DO
-        END SUBROUTINE MYTIMARK_SETUP
-        SUBROUTINE MYTIMARK_CLEAN( )
-          INTEGER                      :: i
-          PRINT *,'Called : MYTIMARK_CLEAN '
-          DO i = 1, SIZE(MYTIMARK)
-             CALL DCO_A1S_TI_MARKER_CLEAN( MYTIMARK(i) )
-          END DO
-          IF ( ALLOCATED( MYTIMARK ) ) DEALLOCATE( MYTIMARK )
-        END SUBROUTINE MYTIMARK_CLEAN
-        SUBROUTINE MYTIMARK_STORE( TIM, tstp, frst, size )
-          INTEGER,                     INTENT(IN)  :: TIM,tstp
-          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(IN)  :: frst, size
-          PRINT *,'Called : MYTIMARK_STORE(',TIM,',',tstp,',',frst,',',size,')'
-          CALL DCO_A1S_TI_MARKER_STORE( MYTIMARK(TIM), tstp, frst, size )
-        END SUBROUTINE MYTIMARK_STORE
-        SUBROUTINE MYTIMARK_GET( TIM, tstp, frst, size )
-          INTEGER,                     INTENT(IN)   :: TIM, tstp
-          INTEGER(DCO_A1S_TAPE_IKND),  INTENT(OUT)  :: frst, size
-          CALL DCO_A1S_TI_MARKER_GET( MYTIMARK(TIM), tstp, frst, size )
-          PRINT *,'Called : MYTIMARK_GET(',TIM,',',tstp,',->',frst,',->',size,')'
-        END SUBROUTINE MYTIMARK_GET
-        FUNCTION MYTIMARK_GET_FIRST( TIM, tstp ) RESULT(res)
-          INTEGER,                     INTENT(IN)   :: TIM, tstp
-          INTEGER(DCO_A1S_TAPE_IKND)                :: frst, size
-          INTEGER(DCO_A1S_TAPE_IKND)                :: res
-          CALL DCO_A1S_TI_MARKER_GET( MYTIMARK(TIM), tstp, frst, size )
-          res = frst
-          !!PRINT *,'Called : MYTIMARK_GET_FIRST(',TIM,',',tstp,') ->',res
-        END FUNCTION MYTIMARK_GET_FIRST
-        FUNCTION MYTIMARK_GET_SIZE( TIM, tstp ) RESULT(res)
-          INTEGER,                     INTENT(IN)   :: TIM, tstp
-          INTEGER(DCO_A1S_TAPE_IKND)                :: frst, size
-          INTEGER(DCO_A1S_TAPE_IKND)                :: res
-          CALL DCO_A1S_TI_MARKER_GET( MYTIMARK(TIM), tstp, frst, size )
-          res = size
-          !!PRINT *,'Called : MYTIMARK_GET_FIRST(',TIM,',',tstp,') ->',res
-        END FUNCTION MYTIMARK_GET_SIZE
-        SUBROUTINE MYTIMARK_LIST( TIM )
-          INTEGER, INTENT(IN)                       :: TIM
-          CALL DCO_A1S_TI_MARKER_LIST( MYTIMARK(TIM) )
-        END  SUBROUTINE MYTIMARK_LIST
-      END MODULE MY_A1S_TI_MARKER_MODULE
+#include '../../../../sources/utils/ad/ad_dco_a1s_ti_marker_module.f'
 
       SUBROUTINE AD_SISYPHE_MAIN_INIT
           USE DECLARATIONS_SISYPHE
@@ -140,7 +17,7 @@
           USE DECLARATIONS_SISYPHE
           USE INTERFACE_HERMES
           USE DECLARATIONS_SPECIAL
-          USE MY_A1S_TI_MARKER_MODULE
+          USE DCO_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
           INTEGER  :: I
           PRINT *,'You called BOSSE AD_SISYPHE_INITIALIZE_END.'
@@ -150,13 +27,9 @@
           CALL DCO_A1S_TAPE_REGISTER_VARIABLE( CHESTR%R  )
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
           !  prepare tape index storage
-          CALL MYTIMARK_SETUP( 1, NIT )
-          !  store time step input indicees
-          !   will probably be overwritten in LOOPRECORDS_BEGIN 
-          !   at first time step  (LT==0)  
-          CALL MYTIMARK_STORE( 1,0, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
+          CALL DCO_A1S_TI_MARKER_SETUP( 1, NIT )
           ! add dummy data to PRIVE 1
-          DO I = 1, 4
+          DO I = 1, NPRIV
              IF ( ASSOCIATED( PRIVE%ADR(i)%P ) ) THEN
                 PRIVE%ADR(i)%P%R = -111.d0
              END IF
@@ -168,31 +41,30 @@
           USE BIEF
 !          USE DECLARATIONS_TELEMAC
           USE INTERFACE_SISYPHE, ONLY: SISYPHE
-          USE MY_A1S_TI_MARKER_MODULE
+          USE DCO_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
           PRINT *,'You called BOSSE AD_SISYPHE_LOOPRECORDS_BEGIN. LT=',LT
-          !  store time step input indicees
-          CALL MYTIMARK_STORE( 1,LT, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
-          ! simulate iterative behaviour for CHESTR
+          !  store tape indicees of inputs, here CHESTR
+          !   Assumption :  contigouous storage
+          !   We store at the begin of the timestep, 
+          !      time step counter is still NOT incremented 
+          CALL DCO_A1S_TI_MARKER_STORE( 1,LT, CHESTR%R(1), SIZE(CHESTR%R,1) )
+          ! simulate iterative behaviour for CHESTR in order to
+          !  get adjoints of ZF wrt. to CHESTR at every time step
+          !  would not be necessary with checkpoints
           CHESTR%R = CHESTR%R*1.D0
         END SUBROUTINE AD_SISYPHE_LOOPRECORDS_BEGIN
 
-!!$      SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
-!!$          USE IEEE_ARITHMETIC
-!!$          USE DECLARATIONS_SISYPHE
-!!$          IMPLICIT NONE
-!!$          PRINT *,'You called BOSSE  AD_SISYPHE_LOOPRECORDS_END .'
-!!$      END SUBROUTINE AD_SISYPHE_LOOPRECORDS_END
 !!$      SUBROUTINE AD_SISYPHE_TIMESTEP_BEGIN
 !!$          USE DECLARATIONS_SISYPHE
 !!$          USE BIEF
 !!$!          USE DECLARATIONS_TELEMAC
 !!$          USE INTERFACE_SISYPHE, ONLY: SISYPHE
-!!$          USE MY_A1S_TI_MARKER_MODULE
+!!$          USE DCO_A1S_TI_MARKER_MODULE
 !!$          IMPLICIT NONE
 !!$          PRINT *,'You called BOSSE AD_SISYPHE_TIMESTEP_BEGIN.'
 !!$          !  store time step input indicees
-!!$          CALL MYTIMARK_STORE( 1,0, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
+!!$          CALL DCO_A1S_TI_MARKER_STORE( 1,0, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
 !!$        END SUBROUTINE AD_SISYPHE_TIMESTEP_BEGIN
 
 !      include '../../sisyphe_halo_checker.f90'
@@ -206,20 +78,16 @@
           USE INTERFACE_HERMES
           USE DECLARATIONS_SPECIAL
 !          USE SISYPHE_HALO_CHECKER
-          USE MY_A1S_TI_MARKER_MODULE
+          USE DCO_A1S_TI_MARKER_MODULE
           IMPLICIT NONE
-          INTEGER                  :: COMPAD_I, I1, I2, I3
+          INTEGER                  :: I, I1, I2, I3, LTT, RECORD = -1
           INTEGER                  :: GN2S ! Global Node id to Seed
           CHARACTER(LEN=128)       :: msg
-          LOGICAL, DIMENSION(4)    :: write_prive
+          LOGICAL, DIMENSION(NPRIV)    :: write_prive
+          DOUBLE PRECISION :: AT
 
           PRINT *,'You called BOSSE AD_SISYPHE_MAIN_FINALIZE .'
           
-          ! simulate iterative behaviour for CHESTR
-          CHESTR%R = CHESTR%R*1.D0
-          !  store time step input indicees
-          CALL MYTIMARK_STORE( 1,LT, CHESTR%R(1)%j, SIZE(CHESTR%R,1) )
-
           CALL DCO_A1S_TAPE_REGISTER_OUTPUT_VARIABLE( ZF%R  )
           CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
@@ -249,17 +117,19 @@ c$$$          END DO
 !     $            1.D0/SISYPHE_HALO_LOCAL_NODE_FREQENCY(COMPAD_I2), -1 )
 !          END DO
 
+!!!       propagate adjoints of ZF wrt. CHESTR through the entire computation
           CALL DCO_A1S_TAPE_INTERPRET_ADJOINT
 
 !!!       get Adjoints of ZF wrt. CHESTR at simulation begin
-!!!         not so easy sinc we overwrite CHESTR at every 
+!!!         not so easy since we overwrite CHESTR at every 
 !!!         timestep to store partial accumulates gradients too
 !           OLD:   CALL DCO_A1S_GET( CHESTR%R, PRIVE%ADR(1)%P%R, -1 )
 !!        FIRST: retrieve tape indicees of CHESTR at LT==0
-          I1 = MYTIMARK_GET_FIRST(1,0)  !  TI of CHESTR%R(1)
-          I2 = MYTIMARK_GET_SIZE(1,0)   !  SIZE 
-!!        SECOND: extract adjoints from right place
-          PRIVE%ADR(1)%P%R = DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
+          I1 = DCO_A1S_TI_MARKER_GET_FIRST(1,0)  !  TI of CHESTR%R(1)
+          I2 = DCO_A1S_TI_MARKER_GET_SIZE(1,0)   !  SIZE 
+!!        SECOND: extract adjoints from right place in tape and
+!!                  store them in time step data 
+          PRIVE%ADR(1)%P%R = DCO_A1S_GET_DERIVATIVE((/(I3,I3=I1,I1+I2)/))
 
 !          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
 !     $         'AD_TELEMAC2D_END' )
@@ -268,11 +138,16 @@ c$$$          END DO
           PRINT *,'   NIT :: ', NIT
 
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
-          CALL MYTIMARK_LIST(1)
-
+          CALL DCO_A1S_TI_MARKER_PRINT(1)
+          
 !!!       JR Figure out if we can/need to write PRIVE fields 
           write_prive = .FALSE.
-          DO I2 = 1, 4
+
+
+!!!
+!!!       JR: loop over different private arrays
+!!!
+          DO I2 = 1, NPRIV
 !!!
 !!!          JR : Compute index of variable to find name
 !!!               comes from point_sisyphe.f 
@@ -280,50 +155,72 @@ c$$$          END DO
 !!!                  PRIVE: FROM 29+(NOMBLAY+4)*NSICLA+2*NOMBLAY
 !!!
              I1 =NSICLA*(NOMBLAY+4)+2*NOMBLAY+28+I2
-             PRINT *,'PRIVE ',I2,'INDEX ', I1
-             PRINT *,'PRIVE ',I2,'NAME  ', TEXTE(I1)
+!             PRINT *,'PRIVE ',I2,'INDEX ', I1
+!             PRINT *,'PRIVE ',I2,'NAME  ', TEXTE(I1)
              IF ( SORLEO(I1) .AND. ASSOCIATED(PRIVE%ADR(I2)%P) ) THEN 
                 write_prive(i2) = .TRUE.
-                PRINT *,'PRIVE ',I2,' GRAPHOUT   TRUE '
+!                PRINT *,'PRIVE ',I2,' GRAPHOUT   TRUE '
              ElSE
-                PRINT *,'PRIVE ',I2,' GRAPHOUT   FALSE '
+!                PRINT *,'PRIVE ',I2,' GRAPHOUT   FALSE '
              END IF                
           END DO
-
-          DO COMPAD_I = 0, NIT !, 0, -1 
-!!!   
+!!!
+!!!   JR: loop over all timesteps, 
+!!!           First (initial) state is RECORD 0 !!!!
+!!!           Who has to be written is selected ala bief_desimp via LEOPRD
+!!!
+          DO i=0, NIT, 1
+!!!
 !!!          JR: setting AT and LT correctly seems to be neccessary
 !!!
-             AT0 = COMPAD_I*DT
-             LT = COMPAD_I
+             AT = i*DT
+             LT = i
+!!!
+!!!          JR: Check if here ist something to write  
+!!!               logic as in bief_desimp.f line 106 ff
+!!!
+             LTT=(LT/LEOPR)*LEOPR
+             IF(LT.NE.0) THEN
+                IF( LT.NE.LTT .OR. LT.LT.PTINIG ) CYCLE
+             END IF
+!!!
+!!!      JR: increase write-time-step-counter
+!!!
+             RECORD = RECORD+1
 !!!
 !!!          JR: retrieve tape indicees
 !!!
-             I1 = MYTIMARK_GET_FIRST(1,COMPAD_I)
-             I2 = MYTIMARK_GET_SIZE(1,COMPAD_I)
+             I1 = DCO_A1S_TI_MARKER_GET_FIRST(1,I)
+             I2 = DCO_A1S_TI_MARKER_GET_SIZE(1,I)
 
              WRITE(*,*) '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
-             WRITE(*,*) ' WRITE ADJOINTS  TS : ' ,COMPAD_I, ' AT0: ', AT0
-             PRINT *,' TS : ',COMPAD_I,'  TIMARK: ',I1,':',I2
+             WRITE(*,*) ' WRITE ADJOINTS  TS : ' ,I, ' AT0: ', AT0
+             PRINT *,' TS : ',I,'  TIMARK: ',I1,':',I2
 !!!
-!!!           JR  get adjoints from within tape
+!!!          JR  get adjoints from within tape
 !!!
-             PRIVE%ADR(1)%P%R = DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
-             PRIVE%ADR(4)%P%R = 1e7*DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
+             PRIVE%ADR(1)%P%R = DCO_A1S_GET_DERIVATIVE((/(I3,I3=I1,I1+I2)/))
+             PRIVE%ADR(4)%P%R = 1e4*DCO_A1S_GET_DERIVATIVE((/(I3,I3=I1,I1+I2)/))
+             PRIVE%ADR(4)%P%R = I
 
              WRITE(msg,*) 'TSADJ',LT 
              CALL PRINT_GNORM( msg, ZF%R, PRIVE%ADR(1)%P%R, msg )
 !             CALL PRINT_SENS( msg, ZF%R, PRIVE%ADR(1)%P%R, msg )
-!!!
+!!!   
 !!!          JR: write to file finally via HERMES routine ADD_DATA
 !!!              Thanks to Yoann!
 !!!   
-             DO I1 = 1, 4
+             DO I1 = 1, NPRIV
                 IF ( write_prive(i1) ) THEN
+!!!                JR : Compute index of variable to find name
+!!!                   comes from point_sisyphe.f 
+!!!                   search for
+!!!       PRIVE: FROM 29+(NOMBLAY+4)*NSICLA+2*NOMBLAY TO
+!!!
                    I2 = NSICLA*(NOMBLAY+4)+2*NOMBLAY+28 + I1
                    CALL ADD_DATA(SIS_FILES(SISRES)%FMT, 
      $                  SIS_FILES(SISRES)%LU,
-     $                  TEXTE(I2), AT0, LT, .FALSE., 
+     $                  TEXTE(I2), AT0, RECORD, .FALSE., 
      $                  PRIVE%ADR(I1)%P%R,NPOIN,i3)
                 END IF
              END DO

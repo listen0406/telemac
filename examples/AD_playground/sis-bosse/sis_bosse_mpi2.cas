@@ -1,3 +1,4 @@
+PARALLEL PROCESSORS = 2
 / umgesetzt auf englisch
 /
 /
@@ -17,10 +18,10 @@
 / NOMS FICHIERS
 / +++++++++++++
 /
-GEOMETRY FILE = bosse_le.geo
-FORTRAN FILE = condim_sisyphe.f 
-BOUNDARY CONDITIONS FILE = bosse_le.conlim
-RESULTS FILE = bosse_le.srf
+GEOMETRY FILE = sis_bosse.geo
+FORTRAN FILE = sis_bosse.f
+BOUNDARY CONDITIONS FILE = sis_bosse.conlim
+RESULTS FILE = sis_bosse.srf
 / si volume finis
 /REFERENCE FILE = bosse_VF_le.ref
 / sinon
