@@ -1,10 +1,10 @@
+NUMBER OF PRIVATE ARRAYS : 2
 /PARALLEL PROCESSORS : 16
 /
 /----------------------------------------------------------------------
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
 / 
-NUMBER OF PRIVATE ARRAYS = 1
 FORTRAN FILE                           : 't2d_pier_t1s.f'
 BOUNDARY CONDITIONS FILE               : 't2d_pier_le.cli'
 GEOMETRY FILE                          : 't2d_pier_le.srf'
@@ -17,10 +17,10 @@ RESULTS FILE                           : 't2d_pier_res.srf'
 /
 TITLE : 'donau_voest'
 /
-VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,US,L,C,N'
+VARIABLES FOR GRAPHIC PRINTOUTS      : 'U,V,S,B,H,Q,M,W,US,L,C,N,O'
 /
 TIME STEP                                   : 0.01D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 1000 / 250000
+NUMBER OF TIME STEPS                        : 2000 / 250000
 GRAPHIC PRINTOUT PERIOD                     : 1
 LISTING PRINTOUT PERIOD                     : 250
 
