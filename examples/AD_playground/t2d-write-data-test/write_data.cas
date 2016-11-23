@@ -1,0 +1,76 @@
+PARALLEL PROCESSORS : 1
+/
+/----------------------------------------------------------------------
+/                      FILE DEFINITION
+/----------------------------------------------------------------------
+/ 
+BOUNDARY CONDITIONS FILE               : 'circ.cli'
+GEOMETRY FILE                          : 'circ.srf'
+RESULTS FILE                           : result.srf
+FORTRAN FILE                           : write_data_test.f
+
+/----------------------------------------------------------------------
+/                        GENERAL OPTIONS
+/----------------------------------------------------------------------
+/
+TITLE : 'donau_voest'
+/
+VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,US,L,C,N'
+/
+TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
+NUMBER OF TIME STEPS                        : 5
+GRAPHIC PRINTOUT PERIOD                     : 1
+LISTING PRINTOUT PERIOD                     : 1
+
+/
+/
+/----------------------------------------------------------------------
+/                    BOUNDARY CONDITIONS
+/----------------------------------------------------------------------
+/
+PRESCRIBED ELEVATIONS                       : 1.8D0; 1.8D0
+PRESCRIBED FLOWRATES                        : 25.D0; 25.D0
+VELOCITY PROFILES                           : 5;5
+/
+/----------------------------------------------------------------------
+/                      INITIAL CONDITIONS
+/----------------------------------------------------------------------
+INITIAL CONDITIONS                          :'CONSTANT ELEVATION'
+INITIAL ELEVATION                           : 1.8D0
+
+/
+/----------------------------------------------------------------------
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------
+/
+TREATMENT OF THE LINEAR SYSTEM              : 2   /wie pildepon
+TIDAL FLATS                                 : YES
+MASS-BALANCE                                : YES
+TYPE OF ADVECTION                           : 1
+/TREATMENT OF NEGATIVE DEPTHS                : 2 /brauchts für advection 13, 14, 15
+/CONTINUITY CORRECTION                       : YES /brauchts für advection 13, 14, 15 und für  TREATMENT OF NEGATIVE DEPTHS                : 2
+/SUPG OPTION                                 : 2;0 /0 brauchts für TREATMENT OF NEGATIVE DEPTHS : 2
+IMPLICITATION FOR DEPTH                     : 0.50D0
+IMPLICITATION FOR VELOCITY                  : 0.50D0
+/DISCRETIZATIONS IN SPACE                    : 12;11 /aus pildepon, führte bei der voestbrücke zu wasserspitzen bei den pfeilern
+SOLVER                                      : 1  /aus pildepon
+/MASS-LUMPING ON VELOCITY                    : 1.  /aus pildepon
+/MASS-LUMPING ON H                           : 1.  /TREATMENT OF NEGATIVE DEPTHS : 2 braucht diese Option
+/
+/----------------------------------------------------------------------
+/                       TURBULENCE MODEL
+/----------------------------------------------------------------------
+/
+TURBULENCE MODEL                            : 1 / 1 bei pildepon, 2 Elder, 3 kE
+VELOCITY DIFFUSIVITY                        : 1.E-12 /10. für den Berechnungsstart; default 10⁻6
+/
+/--------------------------------------------------------/
+/   FRICTION PARAMETERS                                  /
+/--------------------------------------------------------/
+LAW OF BOTTOM FRICTION            = 3
+FRICTION COEFFICIENT              = 37
+
+
+/
+&ETA
+&FIN
