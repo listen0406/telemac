@@ -279,10 +279,6 @@ files: bief_def.f
   diri04.f
   diri09.f
   dirich.f
-  gettriebe.f
-  gettriseg.f
-  gettri.f
-  osdb.f
   solaux.f
   asmve1.f
   asmvec.f
@@ -366,6 +362,11 @@ files: bief_def.f
   goup.f
   gmres.f
   solve.f
+  ad_solve.f
+  gettriebe.f
+  gettriseg.f
+  gettri.f
+  osdb.f
   parcom_bord.f
   ovbd.f
   osbd.f
@@ -397,7 +398,7 @@ files: bief_def.f
   cg1113.f
   cg1112.f
   chgdis.f
-  char_weak.f
+  char_weak.F
   gtsh11.f
   char_gauss.f
   charac.f
@@ -469,18 +470,18 @@ files: bief_def.f
   cvtrvf_nerd.f
   kspg11.f
   ksupg.f
-  cvtrvf_eria.f
   flux_mask.f
   flux_ef_vf_3.f
   flux_ef_vf_2.f
-  tvf_imp.f
+  tvf_imp.F
   tvf.f
   hvf.f
   tracvf.f
   tvf_2.f
   cflvf.f
   cvtrvf.f
-  cvdftr.f
+  cvtrvf_eria.f
+  cvdftr.F
   diffin.f
   cflp12.f
   cflp11.f
@@ -832,12 +833,12 @@ files: declarations_telemac3d.f
   flupri.f
   fluver_2.f
   rhs_pressure.f
-  prediv.f
+  prediv.F
   velres.f
   nuwave_p0.f
   airwik3.f
   vermoy.f
-  wave_equation.f
+  wave_equation.F
   tbord.f
   dessed.f
   plane_bottom.f
@@ -846,10 +847,10 @@ files: declarations_telemac3d.f
   trid1d.f
   set_dif.f
   flux_imp3d.f
-  tvf_imp_3d.f
+  tvf_imp_3d.F
   murd3d_lips.f
   sed_fall.f
-  diff3d.f
+  diff3d.F
   murd3d_pos.f
   cvdf3d.f
   fonvas.f

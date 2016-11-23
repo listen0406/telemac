@@ -369,7 +369,7 @@
 !     HPROP IS THE DEPTH IN THE DIVERGENCE TERM IN THE CONTINUITY
 !     EQUATION. IT IS REPLACED HERE BY POINTER HPR, IN CASE IT HAS
 !     TO BE EXTENDED.
-!  
+!
       IF(IELMF.NE.IELMH) THEN
         CALL OS( 'X=Y     ' , X=T10   , Y=HPROP )
         CALL CHGDIS(T10,IELMH,IELMF,MESH)
@@ -867,8 +867,15 @@
 !
 !   SOLVES THE LINEAR SYSTEM:
 !
-      CALL SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
-!                                               NOT USED HERE
+!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!#if defined( NAGFOR )
+      CALL AD_SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
+!!                                               NOT USED HERE
+!#else
+!      CALL SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
+!!                                               NOT USED HERE
+!#endif
+!< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

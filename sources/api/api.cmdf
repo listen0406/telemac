@@ -314,10 +314,10 @@ files: bief_def.f
   cg1113.f
   cg1112.f
   chgdis.f
+  inpoly.f
   inclu2.f
   slop10.f
   slopes.f
-  inpoly.f
   solaux.f
   asmve1.f
   asmvec.f
@@ -399,6 +399,7 @@ files: bief_def.f
   gmres.f
   allblo_in_block.f
   solve.f
+  ad_solve.f
   find_variable.f
   ludcmp.f
   lubksb.f
@@ -422,7 +423,7 @@ files: bief_def.f
   bilant.f
   parcom_bord.f
   gtsh41.f
-  char_weak.f
+  char_weak.F
   gtsh11.f
   char_gauss.f
   charac.f
@@ -435,7 +436,7 @@ files: bief_def.f
   flux_mask.f
   flux_ef_vf_3.f
   flux_ef_vf_2.f
-  tvf_imp.f
+  tvf_imp.F
   tvf.f
   hvf.f
   tracvf.f
@@ -506,7 +507,7 @@ files: bief_def.f
   geoelt.f
   inbief.f
   cvtrvf_nerd.f
-  cvdftr.f
+  cvdftr.F
   topogr.f
   diffin.f
   bief_gammln.f
@@ -850,7 +851,7 @@ files: friction_def.f
   fricti.f
   cost_function.f
   mesures.f
-  propag_adj.f
+  propag_adj.F
   coefmat.f
   spectre.f
   preres_telemac2d.f
@@ -896,12 +897,12 @@ files: friction_def.f
   cornor.f
   ad_set_telemac2d.F
   rotne0.f
-  propag.f
+  propag.F
   masbas2d.f
   difsou.f
   maskob.f
   spalallcl.f
-  spalart_allmaras.f
+  spalart_allmaras.F
   meteo_set_var_names.f
   meteo_from_binary_file.f
   interpmeteo.f

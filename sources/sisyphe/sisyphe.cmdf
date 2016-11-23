@@ -174,7 +174,6 @@ files: bief_def.f
   matvct.f
   matvec.f
   lump.f
-  cvtrvf_eria.f
   solaux.f
   asmve1.f
   asmvec.f
@@ -280,6 +279,7 @@ files: bief_def.f
   gmres.f
   allblo_in_block.f
   solve.f
+  ad_solve.f
   osdbif.f
   diraux.f
   diri01.f
@@ -376,18 +376,19 @@ files: bief_def.f
   flux_mask.f
   flux_ef_vf_3.f
   flux_ef_vf_2.f
-  tvf_imp.f
+  tvf_imp.F
   tvf.f
   hvf.f
   tracvf.f
   tvf_2.f
   cflvf.f
   cvtrvf.f
-  cvdftr.f
+  cvtrvf_eria.f
+  cvdftr.F
   diffin.f
   streamline.f
   gtsh41.f
-  char_weak.f
+  char_weak.F
   gtsh11.f
   char_gauss.f
   charac.f
