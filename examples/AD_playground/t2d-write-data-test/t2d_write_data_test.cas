@@ -7,7 +7,7 @@ NUMBER OF PRIVATE ARRAYS : 4
 BOUNDARY CONDITIONS FILE               : 'circ.cli'
 GEOMETRY FILE                          : 'circ.srf'
 RESULTS FILE                           : result.srf
-FORTRAN FILE                           : write_data_test.f
+FORTRAN FILE                           : t2d_write_data_test.f
 
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS
