@@ -67,6 +67,11 @@
 !
       DOUBLE PRECISION DELTAT,ALPHA
       DOUBLE PRECISION DTR
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DCO_T1V
+      INTEGER      :: iii
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
@@ -104,7 +109,18 @@
 !
 !  READS VARIABLES AND FILLS IN TABENT_IPM ARRAY
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V
+#ifdef COMPAD_DCO_T1V
+ 100    DO iii = 1, NINPUTVAR
+           READ(NFO,*,END=20) DUMMY_IPM(iii)
+        END DO
+#else
  100    READ(NFO,*,END=20) DUMMY_IPM(1:NINPUTVAR)
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  original code
+!! 100    READ(NFO,*,END=20) DUMMY_IPM(1:NINPUTVAR)
+!! COMPAD-DCO  END    JR2016 
         NBENR_IPM = NBENR_IPM + 1
         GO TO 100
 !
@@ -127,7 +143,18 @@
 !  READS VARIABLES AND FILLS IN TABENT_IPM ARRAY
 !
         DO I=1,NBENR_IPM
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V
+#ifdef COMPAD_DCO_T1V
+          DO iii = 1, NINPUTVAR
+             READ(NFO,*)TABENT_IPM(I,iii)
+          END DO
+#else
           READ(NFO,*)TABENT_IPM(I,1:NINPUTVAR)
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  original code
+!!          READ(NFO,*)TABENT_IPM(I,1:NINPUTVAR)
+!! COMPAD-DCO  END    JR2016 
         ENDDO
 !
         IF(LNG.EQ.1) THEN

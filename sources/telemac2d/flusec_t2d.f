@@ -88,6 +88,11 @@
       DOUBLE PRECISION P_DSUM
       EXTERNAL         P_DSUM
       DOUBLE PRECISION :: SUMFLX, SUMVOLFLUX
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DCO_T1V
+      INTEGER         :: iii
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  END    JR2016
 !
 !
 !
@@ -121,7 +126,18 @@
         ENDIF
 !       READ NODES INTO FLUXLINE
         DO I = 1,NUMBEROFLINES_FLUSECT2D
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V
+#ifdef COMPAD_DCO_T1V
+          DO iii = 1, 9
+             READ(INP,*) FLUXLINES(I,iii)
+          END DO
+#else
           READ(INP,*) FLUXLINES(I,1:9)
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  original code
+!!          READ(INP,*) FLUXLINES(I,1:9)
+!! COMPAD-DCO  END    JR2016 
         ENDDO
 !
         WRITE(LU,*) 'FLUXLINES FOUND ',NUMBEROFLINES_FLUSECT2D

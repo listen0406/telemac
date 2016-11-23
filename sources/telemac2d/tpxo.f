@@ -2401,6 +2401,12 @@
 !     HERE DEFINED AS COMPLEX
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DCO_T1V
+      INTEGER      :: iii
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  END    JR2016 
+!
       INTRINSIC ATAN
 !
 !-----------------------------------------------------------------------
@@ -2478,7 +2484,23 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V
+#ifdef COMPAD_DCO_T1V
+      READ(T2D_FILES(T2DBB1)%LU) N,M,NC
+      DO iii = 1, SIZE(TH_LIM_R,1)
+         READ(T2D_FILES(T2DBB1)%LU) TH_LIM_R(iii)
+      END DO
+      DO iii = 1, SIZE(PH_LIM_R,1)
+         READ(T2D_FILES(T2DBB1)%LU) PH_LIM_R(iii)
+      END DO
+      READ(T2D_FILES(T2DBB1)%LU) C_ID_MOD(1:NC)
+#else
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  original code
+!!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+!! COMPAD-DCO  END    JR2016
 !
 !-----------------------------------------------------------------------
 !
@@ -3254,6 +3276,12 @@
 !     HERE DEFINED AS COMPLEX
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DCO_T1V
+      INTEGER      :: iii
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  END    JR2016 
+!
       INTRINSIC ATAN
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
@@ -3361,7 +3389,23 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V
+#ifdef COMPAD_DCO_T1V
+      READ(T2D_FILES(T2DBB1)%LU) N,M,NC
+      DO iii = 1, SIZE(TH_LIM_R,1)
+         READ(T2D_FILES(T2DBB1)%LU) TH_LIM_R(iii)
+      END DO
+      DO iii = 1, SIZE(PH_LIM_R,1)
+         READ(T2D_FILES(T2DBB1)%LU) PH_LIM_R(iii)
+      END DO
+      READ(T2D_FILES(T2DBB1)%LU) C_ID_MOD(1:NC)
+#else
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  original code
+!!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+!! COMPAD-DCO  END    JR2016
 !
 !-----------------------------------------------------------------------
 !
@@ -4083,6 +4127,12 @@
 !     HERE DEFINED AS COMPLEX
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DCO_T1V
+      INTEGER      :: iii
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  END    JR2016 
+!
       INTRINSIC ATAN
 !
 !-----------------------------------------------------------------------
@@ -4126,7 +4176,23 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V
+#ifdef COMPAD_DCO_T1V
+      READ(T2D_FILES(T2DBB1)%LU) N,M,NC
+      DO iii = 1, SIZE(TH_LIM_R,1)
+         READ(T2D_FILES(T2DBB1)%LU) TH_LIM_R(iii)
+      END DO
+      DO iii = 1, SIZE(PH_LIM_R,1)
+         READ(T2D_FILES(T2DBB1)%LU) PH_LIM_R(iii)
+      END DO
+      READ(T2D_FILES(T2DBB1)%LU) C_ID_MOD(1:NC)
+#else
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+#endif !! COMPAD_DCO_T1V
+!! COMPAD-DCO  original code
+!!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+!! COMPAD-DCO  END    JR2016
 !
 !-----------------------------------------------------------------------
 !
