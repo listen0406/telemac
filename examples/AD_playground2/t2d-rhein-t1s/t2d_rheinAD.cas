@@ -1,0 +1,84 @@
+FORTRAN FILE=      t2d_rheinAD.f
+TITLE = '99_25d'
+NUMBER OF PRIVATE ARRAYS = 4
+INITIAL GUESS FOR H =  0
+INITIAL GUESS FOR U =  0
+/PARALLEL PROCESSORS       = 60
+/------------------------------------------------------------------------------
+/                   INPUT / OUTPUT FILES
+/------------------------------------------------------------------------------
+GEOMETRY FILE             = t2d_rheinAD_restart.res
+COMPUTATION CONTINUED     = YES
+PREVIOUS COMPUTATION FILE = t2d_rheinAD_restart.res
+BOUNDARY CONDITIONS FILE  = t2d_rheinAD.cli
+RESULTS FILE              = rheinAD.srf
+SISYPHE STEERING FILE     = sis_rheinAD.cas
+/ artificial flood event over 25days, but with morphological factor=4
+/ so that the time is compressed to 25/4! The time results must be multiplied by 4!
+LIQUID BOUNDARIES FILE    = '25d_Q950-7000_mF4.qsl'
+/------------------------------------------------------------------------------
+/                           DURATION
+/------------------------------------------------------------------------------
+TIME STEP                         = 4.0
+/NUMBER OF TIME STEPS              = 135000 /  6,25d for 4s * 4 = 25 days 
+NUMBER OF TIME STEPS              = 100 
+/NUMBER OF TIME STEPS = 3600
+COUPLING WITH                     = 'INTER-SISYPHE'
+COUPLING PERIOD FOR SISYPHE       = 10
+INITIAL TIME SET TO ZERO          = YES
+/------------------------------------------------------------------------------
+/                   OUTPUT
+/------------------------------------------------------------------------------
+VARIABLES FOR GRAPHIC PRINTOUTS                 = 
+'U,V,B,H,S,Q,M,W,L,F,K,E,D,TOB,QS,E,N,O,R,Z'
+/GRAPHIC PRINTOUT PERIOD                         =  1800 / 1h for 4s
+/LISTING PRINTOUT PERIOD                         =  1800 / 1h for 4s
+GRAPHIC PRINTOUT PERIOD                         =  1 / 1h for 4s
+LISTING PRINTOUT PERIOD                         =  1 / 1h for 4s
+/GRAPHIC PRINTOUT PERIOD = 100
+/LISTING PRINTOUT PERIOD = 100
+MASS-BALANCE                                    = YES
+/------------------------------------------------------------------------------
+/                   CONSTANTS
+/------------------------------------------------------------------------------
+WATER DENSITY                 = 999.5
+/------------------------------------------------------------------------------
+/                   INITIAL AND BOUNDARY CONDITION
+/------------------------------------------------------------------------------
+/ 1: inflow; 2: outflow
+VELOCITY PROFILES             = 4
+PRESCRIBED FLOWRATES  =  950; 0.0 
+PRESCRIBED ELEVATIONS =  0.0; 24.61 
+/INITIAL CONDITIONS            = 'CONSTANT ELEVATION' /'ZERO DEPTH'
+/INITIAL ELEVATION             = 24.65
+LAW OF BOTTOM FRICTION        = 5
+FRICTION COEFFICIENT          = 0.03
+/------------------------------------------------------------------------------
+/                   NUMERICS
+/------------------------------------------------------------------------------
+SOLVER ACCURACY                              = 1.E-06  / 1.E-06
+PRECONDITIONING                              = 2
+TYPE OF ADVECTION                            = 14;5
+/5="SCHEMA PSI CONSERVATIF"
+/14="EDGE-BASED N-SCHEME"
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER      = 300
+SUPG OPTION                                  = 2;0 / 2;2
+SOLVER                                       = 1
+SOLVER OPTION                                = 3
+TREATMENT OF THE LINEAR SYSTEM               = 2
+DISCRETIZATIONS IN SPACE                     = 11;11
+MASS-LUMPING ON H                            = 1
+TURBULENCE MODEL                             = 2
+TIDAL FLATS                                  = YES
+OPTION FOR THE TREATMENT OF TIDAL FLATS      = 1
+COMPATIBLE COMPUTATION OF FLUXES = YES
+CONTINUITY CORRECTION = YES
+TREATMENT OF NEGATIVE DEPTHS = 2 / geht nur mit tidal options 1   
+MATRIX STORAGE                               = 3
+MATRIX-VECTOR PRODUCT                        = 1
+IMPLICITATION FOR DEPTH                      = 1
+OPTION FOR THE DIFFUSION OF VELOCITIES	     = 2
+H CLIPPING                                   = NO
+FREE SURFACE GRADIENT COMPATIBILITY          = 0.4
+&ETA
+&FIN

@@ -1,0 +1,65 @@
+Error: t2dfort.f, line 12: Implicit type for CHBORD
+       detected at %@R
+Error: t2dfort.f, line 12: CHBORD is not of derived type
+       detected at %@R
+[f95 terminated - errors found by pass 1]
+
+
+Loading Options and Configurations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+                _                                                        _       _               
+               | |                                                      (_)     (_)              
+  _   _  _ __  | | __ _ __    ___  __      __ _ __    _ __   ___ __   __ _  ___  _   ___   _ __  
+ | | | || '_ \ | |/ /| '_ \  / _ \ \ \ /\ / /| '_ \  | '__| / _ \\ \ / /| |/ __|| | / _ \ | '_ \ 
+ | |_| || | | ||   < | | | || (_) | \ V  V / | | | | | |   |  __/ \ V / | |\__ \| || (_) || | | |
+  \__,_||_| |_||_|\_\|_| |_| \___/   \_/\_/  |_| |_| |_|    \___|  \_/  |_||___/|_| \___/ |_| |_|
+                                                                                                 
+                                                                                                 
+... parsing configuration file: /media/sda7/JR/HRW/foxface_git/configs/systel.nagfor_ad.cfg
+
+
+Running your CAS file for:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    +> configuration: nagfor_ad_one_t1v5_pier
+    +> serial mode, nagfor_ad DCO_T1V5
+    |  TELEMAC will work whether processor is 0 or 1
+    +> root:          /media/sda7/JR/HRW/foxface_git
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+... reading the main module dictionary
+
+... processing the main CAS file(s)
+    +> running in English
+
+... handling temporary directories
+
+... checking coupling between codes
+    +> running in English
+
+... checking parallelisation
+
+... first pass at copying all input files
+       copying:  t2d_yen_t1v.f /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/t2dfort.f
+       copying:  gitter_geo_yen_40_knoten_02.cli /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/T2DCLI
+       copying:  gitter_geo_yen_40_knoten_02.sel /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/T2DGEO
+       copying:  t2d_zulauf.qsl /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/T2DIMP
+       copying:  tel.restart /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/T2DPRE
+    re-copying:  /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/T2DCAS
+       copying:  telemac2d.dico /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/T2DDICO
+       copying:  gitter_geo_yen_40_knoten_02.cli /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/SISCLI
+       copying:  gitter_geo_yen_40_knoten_02.sel /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/SISGEO
+    re-copying:  /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/SISCAS
+       copying:  sisyphe.dico /media/sda7/JR/HRW/foxface_git/examples/AD_playground2/t2d-yen-t1v/tel_t1v.cas_2016-10-27-13h17min26s/SISDICO
+
+... checking the executable
+runCAS: could not compile: t2d_yen_t1v
+   |processExecutable: could not compile your FORTRAN (runcode=2).
+   |      
+   |... The following command failed for the reason above (or below)
+   |nagfor_ad -DCO_T1V5 -ad_deactivate_io -DNO_STD_FLUSH -DNO_INQUIRE_SIZE -DNO_CONVERT_ENDIAN -fpp -maxcontin=50 -w -132 -c -O2  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/utils/special  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/utils/parallel  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/utils/hermes  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/utils/damocles  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/utils/ad  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/utils/bief  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/stbtel  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/sisyphe  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/tomawac  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/waqtel  -I /media/sda7/JR/HRW/foxface_git/builds/nagfor_ad_one_t1v5_pier/lib/telemac2d   t2dfort.f
+   |

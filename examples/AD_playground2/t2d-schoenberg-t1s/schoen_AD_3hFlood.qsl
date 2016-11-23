@@ -1,0 +1,15 @@
+## comments marked with # 
+# behind every value there can be a comment
+# not tabs!
+# the values need to be separated by one or several blanks
+# the file can only contain T and Q or T and SL.
+# 1,2,3 ... marks the position in the cli boundary file
+##
+    T       Q(2)    SL(1)  
+    s       m3/s    m      
+    0.0     0.022   0.183 
+    2700.0   0.05    0.222
+    5400.  0.156   0.294 
+    8100.  0.050   0.222
+    10800.  0.022   0.183
+#
