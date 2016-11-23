@@ -959,7 +959,7 @@
 !
         IF( NADVAR.GT.0 ) THEN
           DO IVAR = 1,NADVAR
-            CALL AD_SET_TELEMAC2D(IVAR,ADVAR%ADR(I)%P)
+            CALL AD_SET_TELEMAC2D(IVAR,ADVAR%ADR(IVAR)%P)
           ENDDO
         ENDIF
 !
