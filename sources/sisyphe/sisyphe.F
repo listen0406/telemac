@@ -271,7 +271,7 @@
 !======================================================================!
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_SISYPHE_BEGIN
       CALL AD_SISYPHE_INITIALISATION_BEGIN
 #endif
@@ -962,7 +962,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_SISYPHE_INITIALISATION_END
 #endif
 !< JR @ RWTH
@@ -1025,7 +1025,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_SISYPHE_TIMESTEP_BEGIN
 #endif
 !< JR @ RWTH
@@ -1061,7 +1061,7 @@
 !------------------------------------------------------------------
 !
 !     ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_SISYPHE_LOOPRECORDS_BEGIN
 #endif
 !
@@ -1302,7 +1302,7 @@
 !
 !------------------------------------------------------------------
 !
-#if defined( NAGFOR )
+#if defined( COMPAD )
         CALL AD_SISYPHE_SUBITERATION_BEGIN
 #endif
 !
@@ -1708,7 +1708,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
         CALL AD_SISYPHE_SUBITERATION_END
 #endif
 !< JR @ RWTH
@@ -1856,7 +1856,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
           CALL AD_SISYPHE_LOOPRECORDS_END
 #endif
 !< JR @ RWTH
@@ -1879,7 +1879,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
           CALL AD_SISYPHE_TIMESTEP_END
 #endif
 !< JR @ RWTH
@@ -1898,7 +1898,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_SISYPHE_END
 #endif
 !< JR @ RWTH

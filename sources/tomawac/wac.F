@@ -112,7 +112,7 @@
 !-----------------------------------------------------------------------
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_TOMAWAC_BEGIN
       CALL AD_TOMAWAC_INITIALISATION_BEGIN
 #endif
@@ -739,7 +739,7 @@
 !------------------------------------------------------------------
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_TOMAWAC_INITIALISATION_END
 #endif
 !< SEB @ HRW
@@ -803,7 +803,7 @@
 !------------------------------------------------------------------
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_TOMAWAC_TIMESTEP_BEGIN
 #endif
 !< SEB @ HRW
@@ -1148,7 +1148,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
           CALL AD_TOMAWAC_TIMESTEP_END
 #endif
 !< JR @ RWTH
@@ -1198,7 +1198,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_TOMAWAC_END
 #endif
 !< JR @ RWTH

@@ -39,8 +39,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S
 !###> SEB @ HRW: JUST TESTING IO OF DIFFERENTIATED VARIABLES
 !      CASE(1)
 !        CALL DCO_T1S_SET( ADOBJ%R, T%ADR(1)%P%R, 1 )
@@ -58,7 +57,6 @@
 !###          V%R(IPOIN) = ADOBJ%R(IPOIN)
 !###        ENDDO
 !###< SEB @ HRW
-#  endif
 #endif
       CASE DEFAULT
         IF(LNG.EQ.1) THEN

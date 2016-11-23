@@ -102,12 +102,10 @@
       INTEGER, SAVE     :: CNT = 0
       LOGICAL           :: FINISH
 !
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
       INTEGER           :: DRV_ELMS
       DOUBLE PRECISION  :: DRV_ERR
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE  :: DRV0, DRV1
-#  endif
 #endif
 !< JR @ RWTH
 !
@@ -121,8 +119,7 @@
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
       CNT = CNT + 1
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
 !
 ! 1.  RESET INCOMING TANGENTS TO ZERO TO AVOID DEPENDENCY OF OVERALL
 !     TANGENTS FROM INITIAL SOLUTIONS FOR FIRST CONJUGADE GRADIENT
@@ -138,7 +135,6 @@
 ! 3.  STORE TANGENT OF X0
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV0, 1 )
 !
-#  endif
 #endif
 !
 !< JR @ RWTH
@@ -245,11 +241,9 @@
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE AND STORE IT
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
-#   endif
 #endif
 !< JR @ RWTH
 !
@@ -277,8 +271,7 @@
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 !      IF(RMRM.LE.XL*CFG%EPS**2) GO TO 900
       FINISH = RMRM.LE.XL*CFG%EPS**2
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
 !     CHECK DIFFERENCE BETWEEN TANGENTS OF LAST TWO STEPS
 ! 1.  SET TO ZERO TO AVOID ADDTIONAL TEST
       DRV_ERR = 0.D0
@@ -291,7 +284,6 @@
         DRV_ERR  = SUM( DRV1 - DRV0 )**2 / DRV_ERR
       ENDIF
       FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
-#   endif
 #endif
       IF ( FINISH ) GO TO 900
 !< JR @ RWTH
@@ -360,14 +352,12 @@
 !
 !-----------------------------------------------------------------------
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE
 !     AND STORE TANGENT OF FORMER X
       DRV0 = DRV1
 !     STORE TANGENT OF NEW X
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
-#  endif
 #endif
 !< JR @ RWTH
 !-----------------------------------------------------------------------
@@ -408,11 +398,9 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( NAGFOR )
-#  if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
+#if defined COMPAD_DCO_T1S || COMPAD_DCO1_T1S
 !!      WRITE(LU,*) '  CG_END CONVTEST',CNT,M,FINISH,RMRM,' :: ',
 !!     $     SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
-#  endif
 #endif
 !< JR @ RWTH
 !

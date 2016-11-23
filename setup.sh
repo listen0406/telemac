@@ -1,6 +1,7 @@
 #!/bin/bash
 export TROOT=${PWD}
 export PATH=${TROOT}/scripts/python27:${PATH}
+export CFG=${TROOT}/configs/systel.nagfor_ad_dvlp.cfg
 export CFG=${TROOT}/configs/systel.nagfor_ad.cfg
 export SYSTELCFG=
 export PROJECT=
