@@ -74,7 +74,7 @@
       END SUBROUTINE AD_GET_TELEMAC2D
 !
 !                   ******************************
-                    SUBROUTINE AD_SET_TELEMAC2D2
+                    SUBROUTINE AD_SET_TELEMAC2D
 !                   ******************************
 !
      &(IVAR,ADOBJ)
@@ -159,5 +159,5 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE AD_SET_TELEMAC2D2
+      END SUBROUTINE AD_SET_TELEMAC2D
 

@@ -3,7 +3,6 @@
 /                     GENERAL OPTIONS
 /----------------------------------------------------------------------/
 /
-DEBUGGER = 1
 /                                               ~~> PRINCIPAL I/O FILES
  FORTRAN FILE                : t2d_flushing_v02.F
  BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
@@ -23,7 +22,6 @@ DEBUGGER = 1
  GRAPHIC PRINTOUT PERIOD = 10
 /
  NUMBER OF DIFFERENTIATORS = 3
- NAMES OF DIFFERENTIATORS : 'dT1';'dVEL U';'dVEL V'
  VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,G*'
 /
 /----------------------------------------------------------------------/
