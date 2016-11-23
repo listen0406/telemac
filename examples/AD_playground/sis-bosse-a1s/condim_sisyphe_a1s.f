@@ -199,7 +199,7 @@
 
       SUBROUTINE AD_SISYPHE_END
           USE IEEE_ARITHMETIC
-          USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
+!          USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
           USE BIEF
           USE DECLARATIONS_TELEMAC
           USE DECLARATIONS_SISYPHE
@@ -251,14 +251,14 @@ c$$$          END DO
 
           CALL DCO_A1S_TAPE_INTERPRET_ADJOINT
 
-          !!! get Adjoints of ZF wrt. CHESTR at simulation begin
-          !!!   not so easy sinc we overwrite CHESTR at every 
-          !!!   timestep to store partial accumulates gradients too
-!          CALL DCO_A1S_GET( CHESTR%R, PRIVE%ADR(1)%P%R, -1 )
-          !!   FIRST: retrieve tape indicees of CHESTR at LT==0
+!!!       get Adjoints of ZF wrt. CHESTR at simulation begin
+!!!         not so easy sinc we overwrite CHESTR at every 
+!!!         timestep to store partial accumulates gradients too
+!           OLD:   CALL DCO_A1S_GET( CHESTR%R, PRIVE%ADR(1)%P%R, -1 )
+!!        FIRST: retrieve tape indicees of CHESTR at LT==0
           I1 = MYTIMARK_GET_FIRST(1,0)  !  TI of CHESTR%R(1)
           I2 = MYTIMARK_GET_SIZE(1,0)   !  SIZE 
-          !!   SECOND: extract adjoints from right place
+!!        SECOND: extract adjoints from right place
           PRIVE%ADR(1)%P%R = DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
 
 !          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(1)%P%R,
@@ -270,9 +270,15 @@ c$$$          END DO
           CALL DCO_A1S_TAPE_PRINT_STATISTICS
           CALL MYTIMARK_LIST(1)
 
-          !!! JR Figure out if we can/need to write PRIVE fields 
+!!!       JR Figure out if we can/need to write PRIVE fields 
           write_prive = .FALSE.
           DO I2 = 1, 4
+!!!
+!!!          JR : Compute index of variable to find name
+!!!               comes from point_sisyphe.f 
+!!!               search for
+!!!                  PRIVE: FROM 29+(NOMBLAY+4)*NSICLA+2*NOMBLAY
+!!!
              I1 =NSICLA*(NOMBLAY+4)+2*NOMBLAY+28+I2
              PRINT *,'PRIVE ',I2,'INDEX ', I1
              PRINT *,'PRIVE ',I2,'NAME  ', TEXTE(I1)
@@ -285,30 +291,33 @@ c$$$          END DO
           END DO
 
           DO COMPAD_I = 0, NIT !, 0, -1 
-             !!!   
-             !!!   JR: setting AT and LT correctly seems to be neccessary
-             !!!
+!!!   
+!!!          JR: setting AT and LT correctly seems to be neccessary
+!!!
              AT0 = COMPAD_I*DT
              LT = COMPAD_I
-             !! retrieve tape indicees
+!!!
+!!!          JR: retrieve tape indicees
+!!!
              I1 = MYTIMARK_GET_FIRST(1,COMPAD_I)
              I2 = MYTIMARK_GET_SIZE(1,COMPAD_I)
 
              WRITE(*,*) '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
              WRITE(*,*) ' WRITE ADJOINTS  TS : ' ,COMPAD_I, ' AT0: ', AT0
              PRINT *,' TS : ',COMPAD_I,'  TIMARK: ',I1,':',I2
-
-             !!!  JR  get adjoints from within tape
+!!!
+!!!           JR  get adjoints from within tape
+!!!
              PRIVE%ADR(1)%P%R = DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
              PRIVE%ADR(4)%P%R = 1e7*DCO_A1S_GET_ADJOINT((/(I3,I3=I1,I1+I2)/))
 
              WRITE(msg,*) 'TSADJ',LT 
              CALL PRINT_GNORM( msg, ZF%R, PRIVE%ADR(1)%P%R, msg )
 !             CALL PRINT_SENS( msg, ZF%R, PRIVE%ADR(1)%P%R, msg )
-
-            !!!  JR: write to file finally via HERMES routine ADD_DATA
-            !!!      Thanks to Yoann!
-            !!!   
+!!!
+!!!          JR: write to file finally via HERMES routine ADD_DATA
+!!!              Thanks to Yoann!
+!!!   
              DO I1 = 1, 4
                 IF ( write_prive(i1) ) THEN
                    I2 = NSICLA*(NOMBLAY+4)+2*NOMBLAY+28 + I1
@@ -319,7 +328,6 @@ c$$$          END DO
                 END IF
              END DO
           END DO
-
 
         CONTAINS
  
