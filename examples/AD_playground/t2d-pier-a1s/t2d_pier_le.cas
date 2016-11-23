@@ -1,4 +1,4 @@
-NUMBER OF PRIVATE ARRAYS : 2
+NUMBER OF PRIVATE ARRAYS : 3
 /PARALLEL PROCESSORS : 16
 /
 /----------------------------------------------------------------------
@@ -20,9 +20,9 @@ TITLE : 'donau_voest'
 VARIABLES FOR GRAPHIC PRINTOUTS      : 'U,V,S,B,H,Q,M,W,US,L,C,N,O'
 /
 TIME STEP                                   : 0.1D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 60 / 250000
-GRAPHIC PRINTOUT PERIOD                     : 10
-LISTING PRINTOUT PERIOD                     : 250
+NUMBER OF TIME STEPS                        : 10 / 250000
+GRAPHIC PRINTOUT PERIOD                     : 1
+LISTING PRINTOUT PERIOD                     : 1
 
 /
 /

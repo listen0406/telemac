@@ -3,23 +3,52 @@
           USE DECLARATIONS_TELEMAC2D
           IMPLICIT NONE 
           PRINT *,'You called T2D_PIER_A1S AD_TELEMAC2D_MAIN_INIT.'
-          STOP
 !          CALL DCO_A1S_TAPE_CREATE(  )
           CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
       END SUBROUTINE AD_TELEMAC2D_MAIN_INIT
 
 
+      SUBROUTINE AD_TELEMAC2D_TIMESTEP_BEGIN
+          USE DECLARATIONS_TELEMAC2D
+          IMPLICIT NONE
+          INTEGER, SAVE :: CNT = 0
+c$$$          IF ( 0 .EQ. CNT ) THEN 
+c$$$             PRINT *,'You called T2D_PIER_A1S ',
+c$$$     $            'AD_TELEMAC2D_TIMESTEP BEGIN.'
+c$$$             PRINT *,'  Start tape creation ... '
+c$$$      !     CALL DCO_A1S_TAPE_SWITCH_TO_ACTIVE
+c$$$             CALL DCO_A1S_TAPE_CREATE(  )
+c$$$      !          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( CHESTR%R  )
+c$$$             CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%X%R  )
+c$$$             CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%Y%R  )
+c$$$             CALL DCO_A1S_TAPE_REGISTER_VARIABLE( ZF%R  )
+c$$$             CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%XEL%R  )
+c$$$             CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%YEL%R  )
+c$$$             CALL DCO_A1S_TAPE_PRINT_STATISTICS
+c$$$             PRINT *,' MESH%X%R   TI  ', MAXVAL( MESH%X%R%j )
+c$$$             PRINT *,' MESH%Y%R   TI  ', MAXVAL( MESH%Y%R%j )
+c$$$             PRINT *,' ZF%R       TI  ', MAXVAL( ZF%R%j )
+c$$$             PRINT *,' MESH%XEL%R TI  ', MAXVAL( MESH%XEL%R%j )
+c$$$             PRINT *,' MESH%YEL%R TI  ', MAXVAL( MESH%YEL%R%j )
+c$$$          END IF
+          CNT = CNT + 1
+      END SUBROUTINE AD_TELEMAC2D_TIMESTEP_BEGIN
+
       SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
           USE DECLARATIONS_TELEMAC2D
           IMPLICIT NONE
-          PRINT *,'You called T2D_PIER_A1S AD_TELEMAC2D_INITIALIZE_END.'
-          PRINT *,'  Start tape creation ... '
-!          CALL DCO_A1S_TAPE_SWITCH_TO_ACTIVE
-          CALL DCO_A1S_TAPE_CREATE(  )
-!          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( CHESTR%R  )
-          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%X%R  )
-          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%Y%R  )
-          CALL DCO_A1S_TAPE_PRINT_STATISTICS
+c$$$          PRINT *,'You called T2D_PIER_A1S AD_TELEMAC2D_INITIALIZE_END.'
+c$$$          PRINT *,'  Start tape creation ... '
+c$$$!          CALL DCO_A1S_TAPE_SWITCH_TO_ACTIVE
+c$$$          CALL DCO_A1S_TAPE_CREATE(  )
+c$$$!!          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( CHESTR%R  )
+c$$$          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%X%R  )
+c$$$          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( MESH%Y%R  )
+c$$$          CALL DCO_A1S_TAPE_REGISTER_VARIABLE( ZF%R  )
+c$$$          CALL DCO_A1S_TAPE_PRINT_STATISTICS
+c$$$          PRINT *,' MESH%X%R   TI  ', MAXVAL( MESH%X%R%j )
+c$$$          PRINT *,' MESH%Y%R   TI  ', MAXVAL( MESH%Y%R%j )
+c$$$          PRINT *,' ZF%R       TI  ', MAXVAL( ZF%R%j )
       END SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
 
 
@@ -27,6 +56,7 @@
           USE IEEE_ARITHMETIC
           USE DECLARATIONS_TELEMAC2D
           IMPLICIT NONE
+          DOUBLE PRECISION, DIMENSION(41364) :: xela, yela
           PRINT *,'You called T2D_PIER_A1S AD_TELEMAC2D_MAIN_FINALIZE .'
           CALL DCO_A1S_TAPE_REGISTER_OUTPUT_VARIABLE( V%R(1534)  )
           CALL DCO_A1S_TAPE_SWITCH_TO_PASSIVE
@@ -36,25 +66,42 @@
 !!!          CALL DCO_A1S_SET(ZF%R(121), 1.D0, -1 )
 !!!          CALL DCO_A1S_SET(ZF%R, 1.D0, -1 )
           CALL DCO_A1S_TAPE_INTERPRET_ADJOINT
-          CALL DCO_A1S_GET( MESH%X%R , PRIVE%ADR(1)%P%R(1:1452), -1 )
-          CALL DCO_A1S_GET( MESH%Y%R , PRIVE%ADR(2)%P%R(1:1452), -1 )
-          CALL DCO_A1S_GET( ZF%R, PRIVE%ADR(3)%P%R(1:1452), -1 )
+          PRINT *,'  SIZE MESH%x%R        ', SIZE(MESH%x%R)
+          PRINT *,'  SIZE PRIVE(1)        ', SIZE(PRIVE%ADR(1)%P%R)
+          PRINT *,'  SIZE MESH%Y%R        ', SIZE(MESH%y%R)
+          PRINT *,'  SIZE PRIVE(2)        ', SIZE(PRIVE%ADR(2)%P%R)
+          PRINT *,'  SIZE ZF%R            ', SIZE(ZF%R)
+          PRINT *,'  SIZE PRIVE(3)        ', SIZE(PRIVE%ADR(3)%P%R)
+
+          CALL DCO_A1S_GET( MESH%X%R , PRIVE%ADR(1)%P%R, -1 )
+          CALL DCO_A1S_GET( MESH%Y%R , PRIVE%ADR(2)%P%R, -1 )
+          CALL DCO_A1S_GET( ZF%R, PRIVE%ADR(3)%P%R, -1 )
 
  !!         CALL DCO_A1S_TAPE_PRINTER
 
-          CALL PRINT_SENS( 'X', MESH%X%R, PRIVE%ADR(1)%P%R,
-     $         'AD_TELEMAC2D_END' )
-          CALL PRINT_SENS( 'Y', MESH%Y%R, PRIVE%ADR(2)%P%R,
-     $         'AD_TELEMAC2D_END' )
-          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(3)%P%R,
-     $         'AD_TELEMAC2D_END' )
-
+c$$$          CALL PRINT_SENS( 'X', MESH%X%R, PRIVE%ADR(1)%P%R,
+c$$$     $         'AD_TELEMAC2D_END' )
+c$$$          CALL PRINT_SENS( 'Y', MESH%Y%R, PRIVE%ADR(2)%P%R,
+c$$$     $         'AD_TELEMAC2D_END' )
+c$$$          CALL PRINT_SENS( 'ZF', ZF%R, PRIVE%ADR(3)%P%R,
+c$$$     $         'AD_TELEMAC2D_END' )
+c$$$
           CALL PRINT_GNORM( 'X', MESH%X%R, PRIVE%ADR(1)%P%R,
      $         'AD_TELEMAC2D_END' )
           CALL PRINT_GNORM( 'Y', MESH%Y%R, PRIVE%ADR(2)%P%R,
      $         'AD_TELEMAC2D_END' )
           CALL PRINT_GNORM( 'ZF', ZF%R, PRIVE%ADR(3)%P%R,
      $         'AD_TELEMAC2D_END' )
+          PRINT *,' MESH%X%R   TI  ', MAXVAL( MESH%X%R%j )
+          PRINT *,' MESH%Y%R   TI  ', MAXVAL( MESH%Y%R%j )
+          PRINT *,' ZF%R       TI  ', MAXVAL( ZF%R%j )
+
+          PRINT *,' MESH%XEL%R TI  ', MINVAL( MESH%XEL%R%j ),' .. ', MAXVAL( MESH%XEL%R%j )
+          CALL DCO_A1S_GET( MESH%XEL%R,xela, -1)
+          CALL PRINT_GNORM( 'XEL', MESH%XEL%R, xela, 'AD_TELEMAC2D_END' )
+          PRINT *,' MESH%YEL%R TI  ', MINVAL( MESH%YEL%R%j ),' .. ', MAXVAL( MESH%YEL%R%j )
+          CALL DCO_A1S_GET( MESH%YEL%R,yela, -1)
+          CALL PRINT_GNORM( 'YEL', MESH%YEL%R, yela, 'AD_TELEMAC2D_END' )
 
         CONTAINS
  
@@ -93,8 +140,7 @@
               DOUBLE PRECISION, DIMENSION(:), INTENT(IN) :: SENS 
               CHARACTER(LEN=*), INTENT(IN)               :: RNAME 
 
-              PRINT *,'# GRAD NORM  :: ',
-     $             SQRT(SUM(SENS**2))
+              PRINT *,'# GRAD NORM ',VNAME,' :: ', SQRT(SUM(SENS**2))
               END SUBROUTINE PRINT_GNORM
 
           END SUBROUTINE AD_TELEMAC2D_END
