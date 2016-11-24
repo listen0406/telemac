@@ -23,7 +23,7 @@
 /
  NUMBER OF DIFFERENTIATORS = 3
  NAMES OF DIFFERENTIATORS : 'dT1';'dVEL U';'dVEL V'
- VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,G*'
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,AD*'
 /
 /----------------------------------------------------------------------/
 /     INITIAL CONDITIONS
