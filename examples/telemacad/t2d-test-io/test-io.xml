@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="test-io" rank="19" >
+<validation xref="test-io" rank="113" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
    <deco xref="default">
-      <look format="png" colourbar="jet.xml" />
+      <look format="png" />
       <data title="test-io" author="S.E.Bourban" contact="s.bourban@hrwallingford.com" />
    </deco>
 
@@ -14,42 +14,48 @@
    /!\ do="cas;princi" are being ignored at the moment
 -->
    <action xref="g95-initiale"
-       do="translate;run;cas;princi" config="hydro"
+       do="translate;run;cas;princi" config="gf_o"
        code="telemac2d" target="t2d_flushing_v01_g95.cas" 
        title="culvert between two bays, scalar mode"
    />
    <action xref="g95-continue"
-       do="translate;run;cas;princi" config="hydro"
+       do="translate;run;cas;princi" config="gf_o"
        code="telemac2d" target="t2d_flushing_v02_g95.cas" 
        title="culvert between two bays, scalar mode"
    />
    <action xref="t1s-initiale"
-       do="translate;run;cas;princi" config="nagfor_ad_one_t1s"
+       do="translate;run;cas;princi" config="nf_one_t1s_o"
        code="telemac2d" target="t2d_flushing_v01_t1s.cas" 
        title="culvert between two bays, scalar mode"
    />
    <action xref="t1s-continue"
-       do="translate;run;cas;princi" config="nagfor_ad_one_t1s"
+       do="translate;run;cas;princi" config="nf_one_t1s_o"
        code="telemac2d" target="t2d_flushing_v02_t1s.cas" 
        title="culvert between two bays, scalar mode"
    />
    
-<!-- Check on Parallel ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <!-- 
+<!-- Check on configurations ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="initiale" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="g95-initiale:T2DRES" />
-      <v2 vars=":map" target="t1s-initiale:T2DRES" />
-      <v3 vars="mapdiff(v1,v2)" />
-      <return title="Comparison between passive and active simulations."
-         fail="checkval(v3,[])" />
+      <v1i vars=":map" target="g95-initiale:T2DRES" />
+      <v2i vars=":map" target="t1s-initiale:T2DRES" />
+      <v3i vars="mapdiff(v1i,v2i)" />
+      <return title="Comparison between standard and active simulations. Last time step"
+         fail="checkval(v3i,[])" />
    </cast>
-    -->
-<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   /!\ This section is being ignored at the moment -->
+   <cast xref="continue" config="oneofall" time="[0]" type="2d:">
+      <v1c vars=":map" target="g95-continue:T2DRES" />
+      <v2c vars=":map" target="t1s-continue:T2DRES" />
+      <v3c vars="mapdiff(v1,v2c)" />
+      <return title="Comparison between standard and active simulations. First time step"
+         fail="checkval(v3cc,[])" />
+   </cast>
+   <cast xref="transfer" config="nf_one_t1s_o" type="2d:">
+      <v3t vars="mapdiff(v2i,v2c)" />
+      <return title="Comparison between last and first time step of the continuation."
+         fail="checkval(v3t,[])" />
+   </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
 
 </validation>
