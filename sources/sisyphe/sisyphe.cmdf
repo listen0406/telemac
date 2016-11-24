@@ -280,6 +280,7 @@ files: bief_def.f
   allblo_in_block.f
   solve.f
   ad_solve.f
+  cvtrvf_eria.f
   osdbif.f
   diraux.f
   diri01.f
@@ -383,7 +384,6 @@ files: bief_def.f
   tvf_2.f
   cflvf.f
   cvtrvf.f
-  cvtrvf_eria.f
   cvdftr.F
   diffin.f
   streamline.f
@@ -592,7 +592,7 @@ files: declarations_sisyphe.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
   ad_allvec_sisyphe.F
-  read_sections_sisyphe.f
+  read_sections_sisyphe.F
   point_sisyphe.f
   maxslope.f
   condis_sisyphe.f
@@ -651,7 +651,7 @@ files: declarations_sisyphe.f
   tassement.f
   bedload_diffin.f
   bedload_nerbed_vf.f
-  flusec_sis.f
+  flusec_sis.F
   bedload_solvs_fe.f
   bedload_solvs_vf.f
   bedload_evol.f

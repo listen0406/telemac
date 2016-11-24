@@ -470,6 +470,7 @@ files: bief_def.f
   cvtrvf_nerd.f
   kspg11.f
   ksupg.f
+  cvtrvf_eria.f
   flux_mask.f
   flux_ef_vf_3.f
   flux_ef_vf_2.f
@@ -480,7 +481,6 @@ files: bief_def.f
   tvf_2.f
   cflvf.f
   cvtrvf.f
-  cvtrvf_eria.f
   cvdftr.F
   diffin.f
   cflp12.f
@@ -626,7 +626,7 @@ files: declarations_sisyphe.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
   ad_allvec_sisyphe.F
-  read_sections_sisyphe.f
+  read_sections_sisyphe.F
   point_sisyphe.f
   interface_sisyphe_bedload.f
   interface_sisyphe_suspension.f
@@ -688,7 +688,7 @@ files: declarations_sisyphe.f
   tassement.f
   bedload_diffin.f
   bedload_nerbed_vf.f
-  flusec_sis.f
+  flusec_sis.F
   bedload_solvs_fe.f
   bedload_solvs_vf.f
   bedload_evol.f
@@ -766,7 +766,7 @@ files: friction_def.f
   grad_zconv.f
   meteo_set_var_names.f
   meteo_from_binary_file.f
-  interpmeteo.f
+  interpmeteo.F
   interpmeteo2.f
   meteo.f
   buse.f
@@ -774,7 +774,7 @@ files: friction_def.f
   sta_dis_cur.f
   conv_mercator_to_degdec.f
   conv_lambert_to_degdec.f
-  tpxo.f
+  tpxo.F
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f

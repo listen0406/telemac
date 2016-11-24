@@ -721,7 +721,7 @@ files: declarations_sisyphe.f
   tassement.f
   bedload_diffin.f
   bedload_nerbed_vf.f
-  flusec_sis.f
+  flusec_sis.F
   bedload_solvs_fe.f
   bedload_solvs_vf.f
   bedload_evol.f
@@ -771,7 +771,7 @@ files: declarations_sisyphe.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
   ad_allvec_sisyphe.F
-  read_sections_sisyphe.f
+  read_sections_sisyphe.F
   point_sisyphe.f
 
 [special]
@@ -797,7 +797,7 @@ files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
   ad_get_telemac2d.F
-  read_sections_telemac2d.f
+  read_sections_telemac2d.F
   point_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
@@ -810,7 +810,7 @@ files: friction_def.f
   oilspill.f
   conv_mercator_to_degdec.f
   conv_lambert_to_degdec.f
-  tpxo.f
+  tpxo.F
   deall_telemac2d.f
   m_coupling_estel3d.f
   mixlength.f
@@ -837,7 +837,7 @@ files: friction_def.f
   lecsng2.f
   buse.f
   rescue.f
-  flusec_t2d.f
+  flusec_t2d.F
   smoothing_flux.f
   filter_h.f
   receding.f
@@ -905,7 +905,7 @@ files: friction_def.f
   spalart_allmaras.F
   meteo_set_var_names.f
   meteo_from_binary_file.f
-  interpmeteo.f
+  interpmeteo.F
   interpmeteo2.f
   meteo.f
   kepsin.f
