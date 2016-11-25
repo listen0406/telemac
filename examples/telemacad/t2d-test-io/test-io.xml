@@ -15,25 +15,27 @@
 -->
    <action xref="g95-initiale"
        do="translate;run;cas;princi" config="gf_o"
-       code="telemac2d" target="t2d_flushing_v01_g95.cas" 
+       code="telemac2d" target="t2d_flushing_v01_g95.cas"
        title="culvert between two bays, scalar mode"
    />
    <action xref="g95-continue"
        do="translate;run;cas;princi" config="gf_o"
-       code="telemac2d" target="t2d_flushing_v02_g95.cas" 
+       code="telemac2d" target="t2d_flushing_v02_g95.cas"
+       deprefs="g95-initiale:T2DRES"
        title="culvert between two bays, scalar mode"
    />
-   <action xref="t1s-initiale"
+      <action xref="t1s-initiale"
        do="translate;run;cas;princi" config="nf_one_t1s_o"
-       code="telemac2d" target="t2d_flushing_v01_t1s.cas" 
+       code="telemac2d" target="t2d_flushing_v01_t1s.cas"
        title="culvert between two bays, scalar mode"
    />
    <action xref="t1s-continue"
        do="translate;run;cas;princi" config="nf_one_t1s_o"
-       code="telemac2d" target="t2d_flushing_v02_t1s.cas" 
+       code="telemac2d" target="t2d_flushing_v02_t1s.cas"
+       deprefs="t1s-initiale:T2DRES"
        title="culvert between two bays, scalar mode"
    />
-   
+
 <!-- Check on configurations ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="initiale" config="oneofall" time="[-1]" type="2d:">
       <v1i vars=":map" target="g95-initiale:T2DRES" />
@@ -45,11 +47,11 @@
    <cast xref="continue" config="oneofall" time="[0]" type="2d:">
       <v1c vars=":map" target="g95-continue:T2DRES" />
       <v2c vars=":map" target="t1s-continue:T2DRES" />
-      <v3c vars="mapdiff(v1,v2c)" />
+      <v3c vars="mapdiff(v1c,v2c)" />
       <return title="Comparison between standard and active simulations. First time step"
-         fail="checkval(v3cc,[])" />
+         fail="checkval(v3c,[])" />
    </cast>
-   <cast xref="transfer" config="nf_one_t1s_o" type="2d:">
+   <cast xref="transfer" config="oneofall" type="2d:">
       <v3t vars="mapdiff(v2i,v2c)" />
       <return title="Comparison between last and first time step of the continuation."
          fail="checkval(v3t,[])" />
