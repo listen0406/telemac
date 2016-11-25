@@ -1,0 +1,84 @@
+/
+/----------------------------------------------------------------------/
+/                     GENERAL OPTIONS
+/----------------------------------------------------------------------/
+/
+/                                               ~~> PRINCIPAL I/O FILES
+ FORTRAN FILE                : t2d_tsunami_t1s.F
+ BOUNDARY CONDITIONS FILE    : geo_tsunami.cli 
+ GEOMETRY FILE               : geo_tsunami.slf
+ RESULTS FILE                : r2d_tsunami_t1s.slf
+ MAXIMUM NUMBER OF BOUNDARIES = 100
+/
+/                                                   ~~> SIMULATION SPAN
+ TIME STEP = 5.0
+ NUMBER OF TIME STEPS = 4320
+/
+/                                                       ~~> INFORMATION
+ TITLE = 'Tsunami generation'
+ LISTING PRINTOUT PERIOD = 6
+ GRAPHIC PRINTOUT PERIOD = 6
+/
+ NUMBER OF DIFFERENTIATORS = 3
+ NAMES OF DIFFERENTIATORS : 'dH'
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'S,U,V,N,MAXZ,TMXZ,MAXV,TMXV,AD*'
+/
+/----------------------------------------------------------------------/
+/     INITIAL CONDITIONS
+/----------------------------------------------------------------------/
+/
+ COMPUTATION CONTINUED : NO
+ INITIAL CONDITIONS : 'ZERO ELEVATION'
+/
+ OPTION FOR TSUNAMI GENERATION = 1
+ PHYSICAL CHARACTERISTICS OF THE TSUNAMI =
+   25.0;575440.0;144540.0;9.55;220.0;20.0;90.0;42.15;143.85;12.0
+/
+/----------------------------------------------------------------------/
+/  BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+/
+ PRESCRIBED ELEVATIONS = 0.0
+ OPTION FOR LIQUID BOUNDARIES : 2
+/
+/----------------------------------------------------------------------/
+/  GEOGRAPHIC PARAMETERS
+/----------------------------------------------------------------------/
+/
+ SPHERICAL COORDINATES : YES
+ SPATIAL PROJECTION TYPE : 2
+ LATITUDE OF ORIGIN POINT = 45.0
+ LONGITUDE OF ORIGIN POINT = 145.0
+/
+/----------------------------------------------------------------------/
+/  PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+/
+/                                                           ~~> CORIOLIS
+ CORIOLIS : YES
+ CORIOLIS COEFFICIENT = 1.E-6
+/                                                           ~~> FRICTION
+ LAW OF BOTTOM FRICTION : 5
+ FRICTION COEFFICIENT = 0.01
+/                                                         ~~> TURBULENCE
+ TURBULENCE MODEL : 1
+ VELOCITY DIFFUSIVITY = 1.0
+/                                                   ~~> WETTING & DRYING
+ TIDAL FLATS = YES
+ OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+/
+/----------------------------------------------------------------------/
+/  NUMERICAL PARAMETERS
+/----------------------------------------------------------------------/
+/
+/                                                          ~~> ADVECTION
+ TYPE OF ADVECTION : 1;5;6;1
+ DISCRETIZATIONS IN SPACE = 12;11;11
+ FREE SURFACE GRADIENT COMPATIBILITY = 0.95
+/                                                            ~~> SOLVER
+/ TREATMENT OF THE LINEAR SYSTEM : 2
+ SOLVER : 1
+ SOLVER ACCURACY = 1.E-8
+/                                                           ~~> IMPLICIT
+ IMPLICITATION FOR DEPTH = 0.505
+ IMPLICITATION FOR VELOCITY = 0.505
