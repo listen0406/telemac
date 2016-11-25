@@ -532,7 +532,7 @@ class groupDECO(GROUPS):
 class actionRUN(ACTION):
 
    availkeys = deepcopy(ACTION.availkeys)
-   availkeys.update({ 'dico':'', "ncsize":'', "code": '' })
+   availkeys.update({ 'dico':'', "ncsize":'', "code": '', "config": '' })
 
    def __init__(self,xmlFile,title='',bypass=True):
       ACTION.__init__(self,title,bypass)
@@ -551,6 +551,10 @@ class actionRUN(ACTION):
       return target
 
    def addCFG(self,cfgname,cfg):
+      found  = False
+      for c in self.active["config"].split(';'):
+         if c in ['together','distinct','oneofall']: found = True
+      if not found and cfgname not in self.active["config"].split(';'): return False
       if not ( self.active["code"] == 'exec' or
                self.active["code"] in cfg['MODULES'] ):
          print '... do not know about: ' + self.active["code"] + ' in configuration: ' + cfgname
@@ -560,6 +564,7 @@ class actionRUN(ACTION):
          'code': self.active["code"],
          'deprefs': self.active['deprefs'],
          'outrefs': self.active['outrefs'] })
+      return True
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #                                            CAS related Methods
@@ -602,6 +607,64 @@ class actionRUN(ACTION):
    def runCAS(self,options,cfg,rebuild):
       updated = False
       if not "run" in self.availacts.split(';'): return updated
+
+      # ~~> prepare dependencies
+      for oFile in self.active["deprefs"]:
+         if oFile in self.dids:
+            if self.active['cfg'] in self.dids[oFile]:
+               layer = findTargets(self.dids[oFile][self.active['cfg']],self.active["deprefs"][oFile])
+               if layer != []:
+                  if path.isfile(layer[0][0]):
+                     try:
+                        copyFile(layer[0][0],self.active['safe'])
+                     except Exception as e:
+                        raise Exception([filterMessage({'name':'runCommand','msg':'I can see your input file '+layer[0][0]+'but cannot copy it'},e,True)])
+                  else: raise Exception([{'name':'runCommand','msg':'could not find reference to the dependant: '+layer[0][0]}])
+            else : raise Exception([{'name':'runCommand','msg':'could not find the configuration '+self.active['cfg']+'for the dependant: '+oFile}])
+         else:
+            if self.active["where"] != '':
+               if path.exists(path.join(self.active["where"],oFile)): copyFile(path.join(self.active["where"],oFile),self.active['safe'])
+            elif path.exists(path.join(self.path,oFile)): copyFile(path.join(self.path,oFile),self.active['safe'])
+            else: raise Exception([{'name':'runCommand','msg':'could not find reference to the dependant: '+oFile}])
+
+      # ~~> associated secondary inputs
+      for xref in self.active["deprefs"]:
+         if xref in self.dids.keys():
+            cfgname = self.active['cfg']
+            if cfgname in self.dids[xref]:
+               active = self.dids[xref][cfgname]
+               if self.active["deprefs"][xref].lower() == "sortie":
+                  if path.isfile(active["sortie"]): copyFile(active["sortie"],self.active['safe'])
+                  else: raise Exception([{'name':'runCommand','msg':'could not find reference to the sortie: '+active["sortie"]}])
+               elif self.active["deprefs"][xref] in active["outrefs"]:
+                  if path.exists(path.join(active['safe'],active["outrefs"][self.active["deprefs"][xref]])):
+                     try:
+                        copyFile(path.join(active['safe'],active["outrefs"][self.active["deprefs"][xref]]),self.active['safe'])
+                     except Exception as e:
+                        raise Exception([filterMessage({'name':'runCommand','msg':'I can see your file '+self.active["deprefs"][xref]+'but cannot copy it'},e,True)])
+                  else: raise Exception([{'name':'runCommand','msg':'I cannot see your output file '+self.active["deprefs"][xref]}])
+               else:
+                  layer = []
+                  for oFile in active["output"]:
+                     layer = findTargets(active,self.active["deprefs"][xref])
+                     if layer != []:
+                        if path.isfile(layer[0][0]):
+                           try:
+                              copyFile(layer[0][0],self.active['safe'])
+                           except Exception as e:
+                              raise Exception([filterMessage({'name':'runCommand','msg':'I can see your input file '+layer[0][0]+'but cannot copy it'},e,True)])
+                        else: raise Exception([{'name':'runCommand','msg':'could not find reference to the dependant: '+layer[0][0]}])
+                  for mod in active["links"]:
+                     for iFile in active["links"][mod]["oFS"]:
+                        layer = findTargets({'code':mod,'output':active["links"][mod]["oFS"]},self.active["deprefs"][xref])
+                        if layer != []:
+                           if path.isfile(layer[0][0]):
+                              try:
+                                 copyFile(layer[0][0],self.active['safe'])
+                              except Exception as e:
+                                 raise Exception([filterMessage({'name':'runCommand','msg':'I can see your input file '+layer[0][0]+'but cannot copy it'},e,True)])
+                           else: raise Exception([{'name':'runCommand','msg':'could not find reference to the dependant: '+layer[0][0]}])
+                  if layer == []: raise Exception([{'name':'runCommand','msg':'could not find reference to the linked file: '+self.active["deprefs"][xref]}])
 
       # ~~> prepare options as if run from command line
       specs = Values()
@@ -651,6 +714,7 @@ class actionRUN(ACTION):
          except Exception as e:
             raise Exception([filterMessage({'name':'ACTION::runCAS'},e,self.bypass)])  # only one item here
       if sortieFiles != []: self.updateCFG({ 'sortie': sortieFiles })
+      print '\n\n... this work is done (I mean '+self.active["xref"]+')\n\n'
       return updated
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1159,9 +1223,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                #continue    # bypass rest of the loop
 
          # ~~ Step 2. Loop over configurations ~~~~~~~~~~~~~~~~~~~~~
+         oneFound = False
          for cfgname in xmlConfig:
             cfg = xmlConfig[cfgname]['cfg']
-            do.addCFG(cfgname,cfg) #if not : continue
+            if not do.addCFG(cfgname,cfg): continue
+            oneFound = True
 
             # ~~> Temper with rank but still gather intelligence
             #dodo = True
@@ -1306,6 +1372,8 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   except Exception as e:
                      xcpt.append(filterMessage({'name':'runXML::runCommand','msg':'   +> '+do.active["do"]},e,bypass))
 
+         if not oneFound: raise Exception({'name':'runXML','msg':'could not find the config you are looking for ('+do.active["config"]+') for the action '+do.active['xref']+' in file:\n'+xmlFile,'tree':xcpt})
+
          if updated: report.update({ 'updt':updated, 'title':'My work is done' })
 
          if xcpt != []: raise Exception({'name':'runXML','msg':'looking at actions in xmlFile: '+xmlFile,'tree':xcpt})
@@ -1411,6 +1479,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                for cfgname in xmlConfig:
                   if rankdont == 1: continue
                   if gcd(rankdont,rankdo) == 1: continue
+                  if cfgname not in do.dids[xref]: continue
                   oneFound = True
                   findlayer = findTargets(do.dids[xref][cfgname],src)
                   if findlayer != []: layers.update({ cfgname:findlayer })
@@ -1620,6 +1689,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   oneFound = False
                   for cfgname in xmlConfig:
                      oneFound = True
+                     if cfgname not in do.dids[xref]: continue
                      findlayer = findTargets(do.dids[xref][cfgname],src)
                      if findlayer != []: layers.update({ cfgname:findlayer })
                   if oneFound and layers == {}:
@@ -1836,6 +1906,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   oneFound = False
                   for cfgname in xmlConfig:
                      oneFound = True
+                     if cfgname not in save.dids[xref]: continue
                      findlayer = findTargets(save.dids[xref][cfgname],src)
                      if findlayer != []: layers.update({ cfgname:findlayer })
                   if oneFound and layers == {}:
@@ -1849,6 +1920,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   oneFound = False
                   for cfgname in xmlConfig:
                      oneFound = True
+                     if cfgname not in do.dids[xref]: continue
                      findlayer = findTargets(do.dids[xref][cfgname],src)
                      if findlayer != []: layers.update({ cfgname:findlayer })
                   if oneFound and layers == {}:
