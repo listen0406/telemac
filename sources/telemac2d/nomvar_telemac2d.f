@@ -407,7 +407,7 @@
         DO I=1,NADVAR
           TEXTE(33+NTRAC+2*NPERIAF+I)  = NAMES_ADVAR(I)
           TEXTPR(33+NTRAC+2*NPERIAF+I) = NAMES_ADVAR(I)
-          MNEMO(33+NTRAC+2*NPERIAF+I)  = 'G'//I_IN_2_LETTERS(I)//'   '
+          MNEMO(33+NTRAC+2*NPERIAF+I)  = 'AD'//I_IN_2_LETTERS(I)//'  '
         ENDDO
       ENDIF
 !

@@ -1278,7 +1278,7 @@
       NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          NAMES_ADVAR(I) =  'GRADIENT '//I_IN_2_LETTERS(I)//'     '
+          NAMES_ADVAR(I) =  'DERIVATIVE '//I_IN_2_LETTERS(I)//'   '
      &                   // '??              '
         ENDDO
       ENDIF
@@ -2511,7 +2511,7 @@
         IF(ICONVF(4).EQ.1.AND.OPTADV_KE.EQ.2) OPTCHA=2
       ENDIF
 !
-!     SA TURBULENCE MODEL 
+!     SA TURBULENCE MODEL
 !
       OPTADV_SA=OPTADV_KE
 !
