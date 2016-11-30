@@ -4,7 +4,7 @@
 /        KFROT=0 OR LESS : Assume flat bed KS=KSP
 / Ajout des variables KS, KSP, CHESTR pour les sorties graphiques
 / Frottement de peau (ICR =1 par defaut)
-/---SYSTEME-TELEMAC-V7P1-----------------------SISYPHE-----------------------
+/---SYSTEME-TELEMAC-------------------------------SISYPHE-----------------------
 /
 /Signification des differents mode d'acquisition/restitution
 /des fichiers vis a vis du parallelisme :
@@ -38,7 +38,19 @@
 /     Sections input file, to be treated in parallel by partel in
 /     a similar way as CONLIM   !jaj ####
 /
-/---SYSTEME-TELEMAC-V7P1------------------------DeltaCAD-/-Septembre-2003----
+/---SYSTEME-TELEMAC--------------------------------------SISYPHE----------------
+/
+/ INDICES IN USE SO FAR:
+/  - INTEGER (ENTIER):
+/       1-31, 33-50, 52-58, 251-253
+/  - REAL (REEL):
+/       1-39, 50-52, 253, 255, 258-262
+/  - LOGICAL (LOGIQUE):
+/       1-8, 10-29, 61, 253
+/  - CHARACTER (CARACTERE):
+/       1-25, 27, 29-42, 51, 54, 57,58, 62-69, 99-101
+/
+/-------------------------------------------------------------------------------
 /
 NOM = 'FICHIER DE GEOMETRIE'
 NOM1 = 'GEOMETRY FILE'
@@ -3670,7 +3682,7 @@ AIDE1 = 'To cancel sediment fluxes to and from dry points'
 NOM = 'NOMBRE DE DIFFERENTIATEURS'
 NOM1 = 'NUMBER OF DIFFERENTIATORS'
 TYPE = ENTIER
-INDEX = 70
+INDEX = 30
 MNEMO = 'NADVAR'
 TAILLE = 0
 DEFAUT = 0
@@ -3684,7 +3696,7 @@ AIDE1 = 'Defines the number of user differentiators'
 NOM = 'NOMS DES DIFFERENTIATEURS'
 NOM1 = 'NAMES OF DIFFERENTIATORS'
 TYPE = CARACTERE
-INDEX = 70
+INDEX = 10
 MNEMO = 'NAME\_ADVAR'
 TAILLE = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
