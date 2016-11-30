@@ -1402,7 +1402,7 @@
       DOUBLE PRECISION, DIMENSION(:)  , ALLOCATABLE :: TIME_RFC
       CHARACTER*8 CHOIX_RFC(MAXVAL_RFC),LASTWHAT_RFC
       LOGICAL :: DEJA_RFC = .FALSE.
-      ! dredgesim_interface
+      ! nestor_interface
       !LEO new variable for node_Depth of sisyphe
       DOUBLE PRECISION, ALLOCATABLE, TARGET :: TDS_SIS_NODE_DEPTH(:)
       DOUBLE PRECISION, ALLOCATABLE,

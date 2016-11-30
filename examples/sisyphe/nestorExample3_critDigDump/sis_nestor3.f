@@ -102,13 +102,13 @@
 !-----------------------------------------------------------------------
 !
       DO J=1,NPOIN
-      	
+
        NCOUCHES(J) = 3
 
        ES(J,1) = 0.1D0
        ES(J,2) = 0.1D0
-       ES(J,3) = 9.8D0 
-      
+       ES(J,3) = 9.8D0
+
 !       IF(  MESH%X%R(J) > 600.0_8 )  THEN   ! debug
 !         AVA0(1) = 1.0_8                   ! debug
 !         AVA0(2) = 0.0_8                   ! debug
@@ -123,10 +123,10 @@
          DO K = 1, NCOUCHES(J)
            AVAIL(J,K,I) = AVA0(I)
          ENDDO
-       ENDDO 
-         
+       ENDDO
+
       ENDDO
-      
+
 !-----------------------------------------------------------------------
 !
 !     CHECKING THE CONSISTENCY OF DATA
@@ -160,8 +160,8 @@
 !
       RETURN
       END
-      
-      
+
+
 !***********************************************************************
 !***********************************************************************
 !***********************************************************************
@@ -279,7 +279,7 @@ cgl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
 !
       RETURN
       END
-      
+
 
 
 
@@ -394,15 +394,15 @@ cgl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_INIT_SEDIMENT => INIT_SEDIMENT
-!     --> nestor      
+!     --> nestor
       USE DECLARATIONS_SISYPHE, ONLY : T13,T14,IELMH_SIS,MESH,MSK
      &                                ,MASKEL,MARDAT,MARTIM,MOFAC
      &                                ,SIS_FILES,SISMAF
       USE DECLARATIONS_TELEMAC2D, ONLY : LEOPRD
-!     --> nestor      
+!     --> nestor
 
       IMPLICIT NONE
-      
+
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -533,17 +533,17 @@ cgl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
       IF(MIXTE) TOCE_SABLE=AC(1)*FDM(1)*GRAV*(XMVS - XMVE)
 
 !-----------------------------------------------------------------------
-!     
+!
 !      _____________________________________________________________________
 !     /________ calculation of Node-areas for all nodes of grid ___________/
       ! calculation of Node-areas in T13      !  for parallel: here the
       ! interface-nodes
       !> node-area is allready reduced
-      CALL VECTOR(T13,'=','MASBAS          '  
-     &      ,IELMH_SIS,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)   
-!         IF(NCSIZE.GT.1) CALL PARCOM(T13,2,MESH) 
-!      
-      CLOSE( SIS_FILES(SISMAF)%LU )  
+      CALL VECTOR(T13,'=','MASBAS          '
+     &      ,IELMH_SIS,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
+!         IF(NCSIZE.GT.1) CALL PARCOM(T13,2,MESH)
+!
+      CLOSE( SIS_FILES(SISMAF)%LU )
       !> Close the SimuDig steering file (e.g. _DigActions.dat )
       !  It was opened by default.
 
@@ -556,11 +556,11 @@ cgl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
      &                           , DEBU                  !
      &                           , LEOPRD  ! period of graphical outputs
      &                        , MESH%X%R
-     &                        , MESH%Y%R 
+     &                        , MESH%Y%R
      &                        , T13%R
      &                        , MAXVAL( MESH%KNOLG%I(:) )
      &                                       )
-     
+
 ! LEOPRD aus T2D, GRAFCOUNT in sisyphe.f
 !
 !
@@ -793,7 +793,6 @@ cgl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_BEDLOAD_MAIN => BEDLOAD_MAIN
-cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
       USE DECLARATIONS_SISYPHE, ONLY :           NOMBLAY
       IMPLICIT NONE
 !
@@ -847,7 +846,7 @@ cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-!     --> nestor       
+!     --> nestor
       LOGICAL :: NESTOR = .TRUE.
 !
 !
@@ -929,7 +928,7 @@ cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
 !                   CSF_SABLE, SO THIS COULD BE SIMPLIFIED, BUT FOR THE
 !                   FINITE ELEMENT OPTION ONLY, THE FINITE VOLUME IMPLEMENTATION
 !                   SEEMS MORE COMPLICATED TO SORT OUT.
-!                  
+!
           CALL OS('X=CX    ',X= ZFCL_C%ADR(I)%P,C=1.D0/CSF_SABLE)
 !
         ELSE
@@ -975,10 +974,6 @@ cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
 !    &                          , MESH%Y%R
      &                        )
        ENDIF
-!
-!     CALLS DREDGESIM
-!
-!     IF(DREDGESIM) CALL DREDGESIM_INTERFACE(2)
       ! *********************************************** !
       ! II - EVOLUTIONS AND QS FOR EACH CLASS ARE ADDED !
       ! *********************************************** !
@@ -995,9 +990,9 @@ cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
         IF(.NOT.SEDCO(I)) THEN
           CALL OS('X=X+Y   ', X=QS_C, Y=QSCL_C%ADR(I)%P)
           CALL OS('X=X+Y   ', X=ZF_C, Y=ZFCL_C%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P, 
+           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P,
      &                               Z=CALFA_CL%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P, 
+           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P,
      &                               Z=SALFA_CL%ADR(I)%P)
 
         ENDIF
@@ -1018,6 +1013,6 @@ cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
 !
       RETURN
       END
-      
-      
+
+
 
