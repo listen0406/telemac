@@ -234,6 +234,7 @@
       INTEGER :: I,J,IKEY,LNG
       LOGICAL :: ALREADY_IN
       !
+      ! Check that a rubrique has not the same name as a keyword
       !  Loop on all languge
       DO LNG=1,2
         NRUB(LNG) = 0
@@ -265,7 +266,7 @@
             ENDIF
           ENDDO
         ENDDO
-      ENDDO
+      ENDDO ! LNG
       END SUBROUTINE
       ! brief write in canal the default value in Latex
       !+      form as neatly as possible
