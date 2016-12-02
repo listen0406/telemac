@@ -234,11 +234,10 @@
       DOUBLE PRECISION :: DIST1, DIST2, DIST3, DIST
       LOGICAL :: WITH_SECTIONS
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD
-      INTEGER         :: III
-#endif !! COMPAD
+#ifdef COMPAD_ARRAY_COMPONENT
+      INTEGER         :: iii
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  original code
-!!
 !! COMPAD-DCO  END    JR2016
 
 !
@@ -1431,19 +1430,17 @@
           READ (NSCT,*) CHAIN(ISEC)%DESCR
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_DCO_T1V
-          DO III = 1, SIZE(CHAIN(ISEC)%XYBEG(:),1)
-             READ (NSCT,*) CHAIN(ISEC)%XYBEG(III)
-          END DO
-          DO III = 1, SIZE(CHAIN(ISEC)%XYEND(:),1)
-             READ (NSCT,*) CHAIN(ISEC)%XYEND(III)
-          END DO
+#ifdef COMPAD_ARRAY_COMPONENT
+          READ (NSCT,*) 
+     &         ( CHAIN(ISEC)%XYBEG(iii), 
+     &            iii = 1, SIZE(CHAIN(ISEC)%XYBEG(:),1) ), 
+     &         ( CHAIN(ISEC)%XYEND(iii), 
+     &            iii = 1, SIZE(CHAIN(ISEC)%XYEND(:),1) )
 #else
           READ (NSCT,*) CHAIN(ISEC)%XYBEG(:), CHAIN(ISEC)%XYEND(:)
-#endif !! COMPAD_DCO_T1V
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  original code
 !!          READ (NSCT,*) CHAIN(ISEC)%XYBEG(:), CHAIN(ISEC)%XYEND(:)
-
 !! COMPAD-DCO  END    JR2016
           CHAIN(ISEC)%NPAIR(:)=0
         ENDDO

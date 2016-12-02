@@ -68,9 +68,9 @@
       DOUBLE PRECISION DELTAT,ALPHA
       DOUBLE PRECISION DTR
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_DCO_T1V
+#ifdef COMPAD_ARRAY_COMPONENT
       INTEGER      :: iii
-#endif !! COMPAD_DCO_T1V
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
@@ -111,13 +111,12 @@
 !
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_DCO_T1V
- 100    DO iii = 1, NINPUTVAR
-           READ(NFO,*,END=20) DUMMY_IPM(iii)
-        END DO
+#ifdef COMPAD_ARRAY_COMPONENT
+ 100    READ(NFO,*,END=20) 
+     $       ( DUMMY_IPM(iii), iii=1, NINPUTVAR )
 #else
  100    READ(NFO,*,END=20) DUMMY_IPM(1:NINPUTVAR)
-#endif !! COMPAD_DCO_T1V
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  original code
 !! 100    READ(NFO,*,END=20) DUMMY_IPM(1:NINPUTVAR)
 !! COMPAD-DCO  END    JR2016 
@@ -145,13 +144,12 @@
         DO I=1,NBENR_IPM
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_DCO_T1V
-          DO iii = 1, NINPUTVAR
-             READ(NFO,*)TABENT_IPM(I,iii)
-          END DO
+#ifdef COMPAD_ARRAY_COMPONENT
+          READ(NFO,*)  
+     $          ( TABENT_IPM(I,iii),  iii=1, NINPUTVAR )
 #else
           READ(NFO,*)TABENT_IPM(I,1:NINPUTVAR)
-#endif !! COMPAD_DCO_T1V
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  original code
 !!          READ(NFO,*)TABENT_IPM(I,1:NINPUTVAR)
 !! COMPAD-DCO  END    JR2016 

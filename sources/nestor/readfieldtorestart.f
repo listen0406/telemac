@@ -15,6 +15,12 @@
       INTEGER :: partition
       CHARACTER (128) :: zeile
       REAL (KIND=R8)  ::  time          !  time [s]   
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Avoid part-ref with non-zero rank in mode T1V 
+#ifdef COMPAD_ARRAY_COMPONENT
+      INTEGER         :: iii
+#endif COMPAD_ARRAY_COMPONENT
+!! COMPAD-DCO  END    JR2016 
         
         
         
@@ -93,7 +99,16 @@
              IF(.NOT. ALLOCATED( F(n)%Z) )                          
      &                 ALLOCATE( F(n)%Z( F(n)%nNodes ))              
              !DO i=1, F(n)%nNodes                                    
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V 
+#ifdef COMPAD_ARRAY_COMPONENT
+               Read(fu,*)  ( F(n)%Z(iii), iii=1, F(n)%nNodes )
+#else
                Read(fu,*)  F(n)%Z(:)                                
+#endif !! COMPAD_ARRAY_COMPONENT
+!! COMPAD-DCO  original code
+!!               Read(fu,*)  F(n)%Z(:)                                
+!! COMPAD-DCO  END    JR2016 
              !ENDDO
              CYCLE                
            CASE( '___dZ' ) !----------------------------------------
@@ -101,7 +116,16 @@
              IF(.NOT. ALLOCATED( F(n)%dZ) )                         
      &                 ALLOCATE( F(n)%dZ( F(n)%nNodes ))             
              !DO i=1, F(n)%nNodes                                    
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V 
+#ifdef COMPAD_ARRAY_COMPONENT
+               Read(fu,*)  ( F(n)%dZ(iii), iii=1, F(n)%nNodes )
+#else
                Read(fu,*)  F(n)%dZ(:)                               
+#endif !! COMPAD_ARRAY_COMPONENT
+!! COMPAD-DCO  original code
+!!               Read(fu,*)  F(n)%dZ(:)                               
+!! COMPAD-DCO  END    JR2016 
              !ENDDO                                                  
              CYCLE                
            CASE( '_refZ' ) !----------------------------------------
@@ -109,7 +133,16 @@
              IF(.NOT. ASSOCIATED( F(n)%refZ) )                       
      &                 ALLOCATE( F(n)%refZ( F(n)%nNodes ))           
              !DO i=1, F(n)%nNodes                                    
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V 
+#ifdef COMPAD_ARRAY_COMPONENT
+               Read(fu,*)  ( F(n)%refZ(iii), iii=1, F(n)%nNodes )
+#else
                Read(fu,*)  F(n)%refZ(:)                             
+#endif !! COMPAD_ARRAY_COMPONENT
+!! COMPAD-DCO  original code
+!!               Read(fu,*)  F(n)%refZ(:)                             
+!! COMPAD-DCO  END    JR2016 
              !ENDDO
              F(n)%targZ => F(n)%refZ(:)                
              CYCLE                
@@ -118,7 +151,16 @@
              IF(.NOT. ALLOCATED( F(n)%km) )                         
      &                 ALLOCATE( F(n)%km( F(n)%nNodes ))             
              !DO i=1, F(n)%nNodes                                    
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Avoid part-ref with non-zero rank in mode T1V 
+#ifdef COMPAD_ARRAY_COMPONENT
+               Read(fu,*)  ( F(n)%km(iii), iii=1, F(n)%nNodes )
+#else
                Read(fu,*)  F(n)%km(:)                               
+#endif !! COMPAD_ARRAY_COMPONENT
+!! COMPAD-DCO  original code
+!!               Read(fu,*)  F(n)%km(:)                               
+!! COMPAD-DCO  END    JR2016 
              !ENDDO                                                  
              CYCLE                
            CASE( 'ToDig' ) !----------------------------------------

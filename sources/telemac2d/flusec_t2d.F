@@ -89,9 +89,9 @@
       EXTERNAL         P_DSUM
       DOUBLE PRECISION :: SUMFLX, SUMVOLFLUX
 !! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_DCO_T1V
+#ifdef COMPAD_ARRAY_COMPONENT
       INTEGER         :: iii
-#endif !! COMPAD_DCO_T1V
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  END    JR2016
 !
 !
@@ -128,13 +128,11 @@
         DO I = 1,NUMBEROFLINES_FLUSECT2D
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_DCO_T1V
-          DO iii = 1, 9
-             READ(INP,*) FLUXLINES(I,iii)
-          END DO
+#ifdef COMPAD_ARRAY_COMPONENT
+          READ(INP,*) ( FLUXLINES(I,iii), iii=1, 9 )
 #else
           READ(INP,*) FLUXLINES(I,1:9)
-#endif !! COMPAD_DCO_T1V
+#endif !! COMPAD_ARRAY_COMPONENT
 !! COMPAD-DCO  original code
 !!          READ(INP,*) FLUXLINES(I,1:9)
 !! COMPAD-DCO  END    JR2016 
