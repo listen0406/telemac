@@ -52,7 +52,17 @@
       DOUBLE PRECISION, INTENT(IN)  :: U(*),V(*)
       DOUBLE PRECISION, INTENT(IN)  :: X(NELMAX,*),Y(NELMAX,*)
       INTEGER         , INTENT(IN)  :: IKLE(NELMAX,*)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   no default initialisation for user type components allowed
+!!     for assumed SIZE arrays  with intent OUT
+#ifdef COMPAD_DCO_T1S_FD
+      DOUBLE PRECISION, INTENT(INOUT) :: W1(NELMAX,*)
+#else
       DOUBLE PRECISION, INTENT(OUT) :: W1(NELMAX,*)
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION, INTENT(OUT) :: W1(NELMAX,*)
+!! COMPAD-DCO  END    JR2016 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

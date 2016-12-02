@@ -74,6 +74,14 @@
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: X_I_ALGAE
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: C_I_ALGAE
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Module variables with default initialisation for user type components
+!!     must be SAVEd
+#ifdef COMPAD_DCO_T1S_FD
+      SAVE :: TWIN, PHI_PLUS, PHI_MOINS, CB, F_TAIL, CI_BAS
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  END    JR2016 
+!
       CONTAINS
 !
 !                    **********************

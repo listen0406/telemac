@@ -195,5 +195,12 @@
 !-----------------------------------------------------------------------
 ! save all - important
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Module variables with default initialisation for user type components
+!!     must be SAVEd
+#ifdef COMPAD_DCO_T1S_FD
+      SAVE :: HMIN, COTINT, HREF, DISTOR, X2DV, Y2DV
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  END    JR2016 
 !
       END MODULE DECLARATIONS_POSTEL3D

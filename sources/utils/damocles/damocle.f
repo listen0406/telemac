@@ -82,7 +82,17 @@
       LOGICAL            ,INTENT(IN)  :: DOC, GESTD
       CHARACTER(LEN=72)  ,INTENT(OUT) :: MOTCLE(4,*)
       CHARACTER(LEN=144) ,INTENT(OUT) :: MOTCAR(*)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   no default initialisation for user type components allowed
+!!     for assumed SIZE arrays 
+#ifdef COMPAD_DCO_T1S_FD
+      DOUBLE PRECISION   ,INTENT(INOUT) :: MOTREA(*)
+#else
       DOUBLE PRECISION   ,INTENT(OUT) :: MOTREA(*)
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION   ,INTENT(OUT) :: MOTREA(*)
+!! COMPAD-DCO  END    JR2016 
 !
 !     AUTOMATIC ARRAYS
 !

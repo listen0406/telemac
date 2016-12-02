@@ -1,3 +1,5 @@
+!!!#ifndef COMPAD_DCO_T1S
+#ifdef COMPAD_DCO_ADSOLVE
 !                    *******************
                      RECURSIVE SUBROUTINE AD_DEEP_COPY_BIEF_OBJ
 !                    *******************
@@ -144,6 +146,7 @@
       END IF
 
       END SUBROUTINE AD_DEEP_COPY_BIEF_OBJ
+#endif COMPAD_DCO_T1S
 
 !
 !
@@ -229,9 +232,12 @@
 !
 !  CREATE DEEP COPIES OF REQUIRED BIEF_OBJ
 !
+!!#ifndef COMPAD_DCO_T1S
+#ifdef COMPAD_DCO_ADSOLVE
       CALL AD_DEEP_COPY_BIEF_OBJ( X, X1, 1 )
       CALL AD_DEEP_COPY_BIEF_OBJ( A, A1, 1 )
       CALL AD_DEEP_COPY_BIEF_OBJ( B, B1, 1 )
+#endif COMPAD_DCO_T1S
 !
 !-----------------------------------------------------------------------
 !
@@ -246,6 +252,8 @@
 !     0.-
 !     X CAN BE AN ARRAY OR A BLOCK OF UNKNOWN
 !
+!!#ifndef COMPAD_DCO_T1S
+#ifdef COMPAD_DCO_ADSOLVE
 !-----------------------------------------------------------------------
 !
 !     1.- TRANSFER TANGENTS FROM INPUTS TO TEMPORARY STRUCTURES
@@ -261,6 +269,7 @@
 
 !
 !-----------------------------------------------------------------------
+#endif COMPAD_DCO_T1S
 !
 !     2. SOLVE ORIGINAL SYSTEM
 !
@@ -272,7 +281,8 @@ c$$$      CALL OS( 'X=Y     ' , X=X , Y=X1 )
 c$$$      CALL OS( 'X=Y     ' , X=B , Y=B1 )
 c$$$      CALL OM( 'M=N     ' , M=A , N=A1, D=X1, C=1.D0, MESH=MESH )
 
-      
+!!#ifndef COMPAD_DCO_T1S
+#ifdef COMPAD_DCO_ADSOLVE
 !
 !-----------------------------------------------------------------------
 !
@@ -294,6 +304,7 @@ c$$$      CALL OM( 'M=N     ' , M=A , N=A1, D=X1, C=1.D0, MESH=MESH )
 !
 !-----------------------------------------------------------------------
 !
+#endif COMPAD_DCO_T1S
       RETURN
 
       END

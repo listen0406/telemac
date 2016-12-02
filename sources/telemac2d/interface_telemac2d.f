@@ -1953,7 +1953,17 @@
      &(FWAVE,NODALCORR,TEMPS,DEJA,MARDAT,MARTIM)
       IMPLICIT NONE
       INTEGER, INTENT(IN)           :: NODALCORR,MARDAT(3),MARTIM(3)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   no default initialisation for user type components allowed
+!!     for assumed SIZE arrays  with intent OUT
+#ifdef COMPAD_DCO_T1S_FD
+      DOUBLE PRECISION, INTENT(INOUT) :: FWAVE(*)
+#else
       DOUBLE PRECISION, INTENT(OUT) :: FWAVE(*)
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION, INTENT(OUT) :: FWAVE(*)
+!! COMPAD-DCO  END    JR2016 
       DOUBLE PRECISION, INTENT(IN)  :: TEMPS
       LOGICAL, INTENT(IN)           :: DEJA
         END SUBROUTINE
@@ -1975,7 +1985,17 @@
         SUBROUTINE NODALUPV_SCHUREMAN(UPVWAVE,WWAVE,MARDAT,MARTIM)
       IMPLICIT NONE
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   no default initialisation for user type components allowed
+!!     for assumed SIZE arrays  with intent OUT
+#ifdef COMPAD_DCO_T1S_FD
+      DOUBLE PRECISION, INTENT(INOUT) :: UPVWAVE(*),WWAVE(*)
+#else
       DOUBLE PRECISION, INTENT(OUT) :: UPVWAVE(*),WWAVE(*)
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION, INTENT(OUT) :: UPVWAVE(*),WWAVE(*)
+!! COMPAD-DCO  END    JR2016 
         END SUBROUTINE
       END INTERFACE
 !

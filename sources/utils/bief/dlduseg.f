@@ -75,7 +75,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NSEG,NPOIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   no default initialisation for user type components allowed
+!!     for assumed SIZE arrays  with intent OUT
+#ifdef COMPAD_DCO_T1S_FD
+      DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NSEG,*)
+#else
       DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NSEG,*)
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NSEG,*)
+!! COMPAD-DCO  END    JR2016 
       DOUBLE PRECISION, INTENT(IN)  :: XA(NSEG,*)
       CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXA
       INTEGER, INTENT(IN)           :: GLOSEG(NSEG,2)

@@ -190,6 +190,15 @@
 !
       TYPE(MESH_OBJ2) MESH2
 !
+!
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Module variables with default initialisation for user type components
+!!     must be SAVEd
+#ifdef COMPAD_DCO_T1S_FD
+      SAVE :: EPSI, DM, CORTRI, SOM, SOM2, SEUSEC, DX, DY
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  END    JR2016 
+!
       CONTAINS
 !
       ! CONVERT SPACES INTO UNDERSCORES

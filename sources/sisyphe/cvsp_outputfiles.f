@@ -35,6 +35,14 @@
         DOUBLE PRECISION USERTIME
         DOUBLE PRECISION USERPRINTCOUNT
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Module variables with default initialisation for user type components
+!!     must be SAVEd
+#ifdef COMPAD_DCO_T1S_FD
+      SAVE :: USERTIME, USERPRINTCOUNT
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  END    JR2016 
+!
 !-----------------------------------------------------------------------
 !
 !       1) VECTORS

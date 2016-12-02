@@ -87,6 +87,17 @@
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: SOLU_3D
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: KDISS_3D,KVOL_3D
 !
+!
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Module variables with default initialisation for user type components
+!!     must be SAVEd
+#ifdef COMPAD_DCO_T1S_FD
+      SAVE :: VOLDEV_2D, TAMB_2D, AREA_2D, ETA_OIL_3D, RHO_OIL_3D,
+     $     VOLDEV_3D, TAMB_3D, AREA_3D, ETA_OIL_2D, RHO_OIL_2D
+
+#endif !! COMPAD_DCO_T1S_FD
+!! COMPAD-DCO  END    JR2016 
+!
       CONTAINS
 !
 !                    ***********************
