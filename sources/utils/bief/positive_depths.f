@@ -168,6 +168,13 @@
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
       LOGICAL, PARAMETER :: TESTING = .FALSE.
+!! COMPAD-DCO  BEGIN  JR2016 
+!! temporary variable to fix I/O problem of function result with allocatable component
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      DOUBLE PRECISION TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
@@ -1012,7 +1019,17 @@
         DO I=1,NPOIN
           T1%R(I)=T1%R(I)+HN%R(I)-H%R(I)
         ENDDO
+!! COMPAD-DCO  BEGIN  JR2016 
+!! temporary variable to fix I/O problem of function result with allocatable component
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'ERREUR POSITIVE_DEPTHS=',P_DOTS(T1,T1,MESH)
+#else
+        TMP1 = P_DOTS(T1,T1,MESH)
+        WRITE(LU,*) 'ERREUR POSITIVE_DEPTHS=', TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'ERREUR POSITIVE_DEPTHS=',P_DOTS(T1,T1,MESH)
+!! COMPAD-DCO  END    JR2016 
       ENDIF
 !
 !-----------------------------------------------------------------------

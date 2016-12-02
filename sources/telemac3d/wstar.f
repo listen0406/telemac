@@ -52,8 +52,18 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IAD,IPLAN
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION HH,EPSH
       DATA EPSH/1.D-2/
+#else
+      DOUBLE PRECISION :: HH, EPSH = 1.D-2
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION HH,EPSH
+!!      DATA EPSH/1.D-2/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

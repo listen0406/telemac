@@ -33,11 +33,33 @@
 !
       INTEGER J
       DOUBLE PRECISION COF(6),STP,HALF,ONE,FPF,X,TMP,SER
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA COF,STP/76.18009173D0,-86.50532033D0,24.01409822D0,
      &     -1.231739516D0,0.120858003D-2,-0.536382D-5,2.506628727465D0/
       DATA HALF,ONE,FPF/0.5D0,1.D0,5.5D0/
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA COF,STP/76.18009173D0,-86.50532033D0,24.01409822D0,
+!!     &     -1.231739516D0,0.120858003D-2,-0.536382D-5,2.506628727465D0/
+!!      DATA HALF,ONE,FPF/0.5D0,1.D0,5.5D0/
+!! COMPAD-DCO  END    JR2016 
 !
       INTRINSIC LOG
+!
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      COF  = (/ 76.18009173D0,-86.50532033D0,24.01409822D0,
+     &          -1.231739516D0,0.120858003D-2,-0.536382D-5 /)
+      STP  = 2.506628727465D0
+      HALF = 0.5D0
+      ONE  = 1.D0
+      FPF  = 5.5D0
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

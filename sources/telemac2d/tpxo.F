@@ -135,7 +135,17 @@
 !
 !     MORE ACCURATE VALUES
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+!! make it PARAMTER keeps it passive
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA TPXO_OMEGA_D/
+#else
+      PARAMETER ( TPXO_OMEGA_D = (/
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA TPXO_OMEGA_D/
+!! COMPAD-DCO  END    JR2016 
      &    1.405189025757300D-4,1.454441043328608D-4,
      &    7.292115854682399D-5,6.759774402890599D-5,
      &    1.378796995659399D-4,7.252294578603680D-5,
@@ -151,6 +161,10 @@
      &    5.620756103029200D-4,2.134400611225540D-4,
      &    4.363323129985823D-4,1.503693060899916D-4,
      &    2.081166466046360D-4/
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DYNAMIC_COMPONENT
+     & ) )
+#endif !! COMPAD_DYNAMIC_COMPONENT
 !
 !brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
 !+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
@@ -174,7 +188,17 @@
 !     2MK3 MAY BE WRONG, IT IS DIFFERENT FROM THE ORIGINAL VALUE
 !     M8 ARE THE SAME, MODULO TWO*PI
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+!! make it PARAMETER keeps it passive
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA TPXO_PHASE_MKB/
+#else
+      PARAMETER ( TPXO_PHASE_MKB = (/
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA TPXO_PHASE_MKB/
+!! COMPAD-DCO  END    JR2016 
      &    1.73155754567656D0,  0.00000000000000D0,
      &    0.173003673872453D0, 1.55855387180411D0,
      &    6.05072124295143D0,  6.11018163330713D0,
@@ -190,6 +214,11 @@
      &    0.643044875526663D0, 1.90456121954902D0,
      &    0.00000000000000D0,  4.55162776150302D0,
      &    3.29011141748067D0/
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DYNAMIC_COMPONENT
+     & ) )
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  END    JR2016 
 !
 !note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
 !+ NOW THIS CORRECTION IS DONE USING THE SAL FILE (H_TPXO3_90-90.LOAD)
@@ -199,7 +228,17 @@
 !+ THIS WAS IN WEIGHTS.f BEFORE - PLACED HERE NOT TO MIX WITH W!
 !+ TO REMOVE SOLID EARTH TIDE MULTIPLY BY BETA:
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+!! make it PARAMETER keeps it passive
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA TPXO_BETA_SE/
+#else
+      PARAMETER ( TPXO_BETA_SE = (/
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA TPXO_BETA_SE/
+!! COMPAD-DCO  END    JR2016 
      &    0.9540D0,      0.9540D0,      0.9400D0,      0.9400D0,
      &    0.9540D0,      0.9400D0,      0.9540D0,      0.9400D0,
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.9540D0,
@@ -209,6 +248,11 @@
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
      &    0.9540D0/
+!! COMPAD-DCO  BEGIN  JR2016 
+#ifdef COMPAD_DYNAMIC_COMPONENT
+     & ) )
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  END    JR2016 
 !      DATA BETA_SE/29*1./
 !
 !     INTEGER TPXO_ISPEC_D(TPXO_NCMX)
@@ -242,6 +286,10 @@
 !     DOUBLE PRECISION TPXO_BETA(TPXO_NCON)
       DOUBLE PRECISION TPXO_W(TPXO_NCON,8)
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+!! make it PARAMETER keeps it passive
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA TPXO_W(1,:) /1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
       DATA TPXO_W(2,:) /0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
       DATA TPXO_W(3,:) /0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
@@ -268,6 +316,30 @@
      &                  0.05843D0,0.D0,-0.29027D0/
       DATA TPXO_W(17,:)/0.D0,0.D0,0.00842D0,0.01002D0,0.D0,
      &                 -0.03064D0,0.D0,0.15028D0/
+#else
+      PARAMETER  ( TPXO_W = RESHAPE( (/
+     &   1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0,
+     &   0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0,
+     &   0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0,
+     &   0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0,
+     &   0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0,
+     &   0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0,
+     &   0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0,
+     &   0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0,
+     &   -0.0379D0, 0.D0,0.D0,0.D0,0.30859D0,0.D0, 0.03289D0,0.D0,
+     &   -0.03961D0,0.D0,0.D0,0.D0,0.34380D0,0.D0, 0.03436D0,0.D0,
+     &    0.00696D0,0.D0,0.D0,0.D0, 0.15719D0,0.D0,-0.00547D0,0.D0,
+     &    0.02884D0,0.D0,0.D0,0.D0,-0.05036D0,0.D0, 0.07424D0,0.D0,
+     &    0.00854D0,0.D0,0.D0,0.D0,-0.01913D0,0.D0, 0.17685D0,0.D0,
+     &   0.D0,0.D0,-0.00571D0,0.11234D0,0.D0,0.05285D0,0.D0,-0.26257D0,
+     &   0.D0,0.D0, 0.00749D0,0.07474D0,0.D0,0.03904D0,0.D0,-0.12959D0,
+     &   0.D0,0.D0,-0.03748D0,0.12419D0,0.D0,0.05843D0,0.D0,-0.29027D0,
+     &   0.D0,0.D0,0.00842D0,0.01002D0,0.D0,-0.03064D0,0.D0,0.15028D0
+     &  /), SHAPE=(/ 17,8 /) ) )
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA TPXO_BETA_SE/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
@@ -1412,7 +1484,14 @@
 !     PP VALUE SLIGHTLY DIFFERENT FROM IN INFER_MINOR (=282.8.D0)
       PARAMETER   (PP=282.94D0)        ! SOLAR PERIGEE AT EPOCH 2000.
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no EQUIVALENCE statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
+!! COMPAD-DCO  END    JR2016 
 !
       INTRINSIC COS,SIN,ATAN
 !
@@ -1426,6 +1505,14 @@
 !     DETERMINES EQUILIBRIUM ARGUMENTS
 !     --------------------------------
       CALL ASTROL( TIME1, SHPN )
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no EQUIVALENCE statement for user types with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
+
       HOUR = (TIME1 - INT(TIME1))*24.D0
       T1 = 15.D0*HOUR
       T2 = 30.D0*HOUR
@@ -1931,7 +2018,14 @@
 !      COMPLEX(KIND(1.D0)) Z8(8)
       DOUBLE PRECISION Z8_R(8),Z8_I(8)
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no EQUIVALENCE statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
+!! COMPAD-DCO  END    JR2016 
 !
       CHARACTER(LEN=4) CID8(8)      ! IN ORDER TO CORRESPOND RR COEFFICIENTS
       DATA CID8/'q1  ','o1  ','p1  ','k1  ',
@@ -2009,6 +2103,13 @@
       T1 = 15.D0*HOUR
       T2 = 30.D0*HOUR
       CALL ASTROL( TIME, SHPN )
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no EQUIVALENCE statement for user types with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
 !
       ARG(1)  = T1 - 4.D0*S + H + 2.D0*P - 90.D0 ! 2Q1
       ARG(2)  = T1 - 4.D0*S + 3.D0*H - 90.D0     ! sigma1

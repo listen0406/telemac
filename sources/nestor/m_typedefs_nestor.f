@@ -100,13 +100,33 @@
 !       REAL (KIND=R8),ALLOCATABLE        
 !    &                ,DIMENSION   (:)    ::   refZ
         REAL (KIND=R8),POINTER            
+!! COMPAD-DCO  BEGIN  JR2016 
+!! Strange compilation failure with dynamic component initialisers.
+!! Need to be tracked down someday.   DANGER !!!!
+#ifndef COMPAD_DYNAMIC_COMPONENT
      &                ,DIMENSION   (:)    ::   refZ => null()
+#else
+     &                ,DIMENSION   (:)    ::   refZ !!!! => null()
+#endif !! COMPAD
+!! COMPAD-DCO  original code
+!!     &                ,DIMENSION   (:)    ::   refZ => null()
+!! COMPAD-DCO  END    JR2016 
         REAL (KIND=R8),ALLOCATABLE        
      &                ,DIMENSION   (:)    ::   km
                                          
        !REAL (KIND=R8),POINTER            ::   critZ
         REAL (KIND=R8),POINTER                
+!! COMPAD-DCO  BEGIN  JR2016 
+!! Strange compilation failure with dynamic component initialisers.
+!! Need to be tracked down someday.   DANGER !!!!
+#ifndef COMPAD_DYNAMIC_COMPONENT
      &                ,DIMENSION   (:)    ::   targZ => null()
+#else
+     &                ,DIMENSION   (:)    ::   targZ !!!!! => null()
+#endif !! COMPAD
+!! COMPAD-DCO  original code
+!!     &                ,DIMENSION   (:)    ::   targZ => null()
+!! COMPAD-DCO  END    JR2016 
         LOGICAL       ,ALLOCATABLE        
      &                ,DIMENSION   (:)    ::   NodeToDig 
         INTEGER                           ::  nNodeToDig = -999

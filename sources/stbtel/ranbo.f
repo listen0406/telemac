@@ -56,7 +56,16 @@
 !
 !
       DATA SOMSUI / 2 , 3 , 4 , 0 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / 1.D-6 /
+#else
+      PARAMETER ( EPSILO = 1.D-6 )
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / 1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
 !=======================================================================
 ! INITIALISATION

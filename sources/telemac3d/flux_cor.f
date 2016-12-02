@@ -70,7 +70,16 @@
 !
       INTEGER IELEM,IPOIN,I1,I2,I3,I4,I5,I6
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSPHI/1.D-30/
+#else
+      EPSPHI = 1.D-30
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSPHI/1.D-30/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

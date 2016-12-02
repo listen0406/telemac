@@ -874,13 +874,30 @@
 !          MEAN FREQUENCY FM01        FM01      (19)
 !> @brief
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION HIST(1)
+#else
+      DOUBLE PRECISION :: HIST(1) = 9999.D0
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION HIST(1)
+!! COMPAD-DCO  END    JR2016 
 !
       INTEGER ALIRE(MAXVAR)
 !
       DATA ALIRE /0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
      &            0,0,0,0,0,0,0,0/
+!
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA HIST /9999.D0/
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA HIST /9999.D0/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES

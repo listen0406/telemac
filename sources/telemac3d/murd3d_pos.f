@@ -196,6 +196,15 @@
       DOUBLE PRECISION, PARAMETER :: EPS_VOLUME = 1.D-8
 !
       LOGICAL, PARAMETER :: TESTING = .FALSE.
+!
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      DOUBLE PRECISION TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
+!
 !> SEB @ HRW, JR @ RWTH, CG @ EDF: ALGORITHMIC DIFFERENTIATION
 !
       INTRINSIC MIN,MAX
@@ -826,7 +835,17 @@
         IF(NCSIZE.GT.1) CALL PARCOM(STRA03,2,MESH3)
         CALL OS('X=X-Y   ',X=STRA03,Y=SVOLU2)
 !       CHECKS EQUALITY OF ASSEMBLED VOLUMES
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'ERROR ON VOLUMES = ',P_DOTS(STRA03,STRA03,MESH3)
+#else
+        TMP1 = P_DOTS(STRA03,STRA03,MESH3)
+        WRITE(LU,*) 'ERROR ON VOLUMES = ',TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'ERROR ON VOLUMES = ',P_DOTS(STRA03,STRA03,MESH3)
+!! COMPAD-DCO  END    JR2016 
       ENDIF
 !
 !-----------------------------------------------------------------------

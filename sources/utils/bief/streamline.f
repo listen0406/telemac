@@ -1509,8 +1509,19 @@
       INTRINSIC ABS , INT , MAX , SQRT
 !
       DATA ISUI   / 2 , 3 , 1 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
       DATA EPSDZ  /1.D-4/
+#else
+      EPSILO = -1.D-6
+      EPSDZ  = 1.D-4
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!!      DATA EPSDZ  /1.D-4/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -2258,8 +2269,19 @@
       DOUBLE PRECISION RAND1,RAND2,A,B,C,D,E,DIFF_X,DIFF_Y,DEUXPI
 !
       DATA ISUI   / 2 , 3 , 1 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
       DATA EPSDZ  /1.D-4/
+#else
+      EPSILO = -1.D-6
+      EPSDZ  = 1.D-4
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!!      DATA EPSDZ  /1.D-4/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3050,8 +3072,19 @@
       INTRINSIC ABS , INT , MAX , SQRT
 !
       DATA ISUI   / 2 , 3 , 1 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
       DATA EPSDZ  /1.D-4/
+#else
+      EPSILO = -1.D-6
+      EPSDZ  = 1.D-4
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!!      DATA EPSDZ  /1.D-4/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3725,8 +3758,19 @@
       INTRINSIC ABS , INT , MAX , SQRT
 !
       DATA ISUI   / 2 , 3 , 1 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
       DATA EPSDZ  /1.D-4/
+#else
+      EPSILO = -1.D-6
+      EPSDZ  = 1.D-4
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!!      DATA EPSDZ  /1.D-4/
+!! COMPAD-DCO  END    JR2016 
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -4470,7 +4514,16 @@
       INTRINSIC ABS , INT , MAX , SQRT
 !
       DATA ISUI   / 2 , 3 , 1 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
+#else
+      EPSILO = -1.D-6
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -5183,7 +5236,16 @@
 !
       DATA ISUI   / 2 , 3 , 1 /
       DATA ISUI2  / 3 , 1 , 2 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
+#else
+      EPSILO = -1.D-6
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
@@ -5592,7 +5654,16 @@
 !
       DATA ISUI   / 2 , 3 , 1 /
       DATA ISUI2  / 3 , 1 , 2 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
+#else
+      EPSILO = -1.D-6
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
       INTRINSIC INT,MAX,MIN,SQRT,ACOS
 !
@@ -6093,7 +6164,16 @@
 !
       DATA ISUI   / 2 , 3 , 1 /
       DATA ISUI2  / 3 , 1 , 2 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
+#else
+      EPSILO = -1.D-6
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
@@ -6557,7 +6637,16 @@
 !
       DATA ISUI   / 2 , 3 , 1 /
       DATA ISUI2  / 3 , 1 , 2 /
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA EPSILO / -1.D-6 /
+#else
+      EPSILO = -1.D-6
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA EPSILO / -1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
@@ -7770,8 +7859,18 @@
       DOUBLE PRECISION SHP33,SHP31,SHP34,UMSHZ,UMSHF
 !
 !     SHOULD BE SAME EPSILO THAN SCHAR11
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      DOUBLE PRECISION :: EPSILO = 1.D-6
+#else
       DOUBLE PRECISION EPSILO
       DATA EPSILO / 1.D-6 /
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION EPSILO
+!!      DATA EPSILO / 1.D-6 /
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
@@ -8755,8 +8854,18 @@
       INTEGER  P_ISUM
       EXTERNAL P_ISUM
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      DOUBLE PRECISION :: EPSILO = 1.D-10
+#else
       DOUBLE PRECISION EPSILO
       DATA EPSILO/1.D-10/
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION EPSILO
+!!      DATA EPSILO/1.D-10/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

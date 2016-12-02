@@ -58,8 +58,18 @@
 !
       INTRINSIC MIN,MAX,ABS
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION EPSPHI
       DATA EPSPHI/1.D-12/
+#else
+      DOUBLE PRECISION :: EPSPHI = 1.D-12
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION EPSPHI
+!!      DATA EPSPHI/1.D-12/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

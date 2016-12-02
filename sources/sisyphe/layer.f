@@ -120,7 +120,16 @@
 !     DATA             ZERO/1.D-10/
 !     IN CASE OF RESTART, THE FIRST TIME STEP IS A BIT HARD BECAUSE OF
 !     SINGLE PRECISION, WITHOUT RESTART 1.D-10 IS OK
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA             ZERO/1.D-7/
+#else
+      ZERO = 1.D-7
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA             ZERO/1.D-7/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

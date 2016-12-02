@@ -123,6 +123,13 @@
       CHARACTER(LEN=16) FORMUL
       LOGICAL TESTING
       DATA TESTING/.FALSE./
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      DOUBLE PRECISION TMP1, TMP2
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
 !
 !=======================================================================
 !
@@ -190,7 +197,17 @@
           ENDDO
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'COR_VER ON VERTICAL=',P_DOTS(T2_01,T2_01,MESH2D)
+#else
+        TMP1 = P_DOTS(T2_01,T2_01,MESH2D)
+        WRITE(LU,*) 'COR_VER ON VERTICAL=',TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'COR_VER ON VERTICAL=',P_DOTS(T2_01,T2_01,MESH2D)
+!! COMPAD-DCO  END    JR2016 
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -219,7 +236,17 @@
           ENDDO
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'FLUVER ON VERTICAL=',P_DOTS(T2_01,T2_01,MESH2D)
+#else
+        TMP1 = P_DOTS(T2_01,T2_01,MESH2D)
+        WRITE(LU,*) 'FLUVER ON VERTICAL=', TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'FLUVER ON VERTICAL=',P_DOTS(T2_01,T2_01,MESH2D)
+!! COMPAD-DCO  END    JR2016 
 !       CHECKING SUM OF ERRORS ON THE VERTICAL
 !       IN PARALLELISM : WORKING HERE ON NON-ASSEMBLED VALUES
         DO I=1,NPOIN3
@@ -278,10 +305,26 @@
           ENDDO
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'SUM OF ERRORS ON VERTICAL=',
      &               P_DOTS(T2_01,T2_01,MESH2D)
         IF(NCSIZE.GT.1) CALL PARCOM(ERROR,2,MESH3D)
         WRITE(LU,*) 'ERROR INITIALE=',P_DOTS(ERROR,ERROR,MESH3D)
+#else
+        TMP1 = P_DOTS(T2_01,T2_01,MESH2D)
+        WRITE(LU,*) 'SUM OF ERRORS ON VERTICAL=', TMP1
+        IF(NCSIZE.GT.1) CALL PARCOM(ERROR,2,MESH3D)
+        TMP1 = P_DOTS(ERROR,ERROR,MESH3D)
+        WRITE(LU,*) 'ERROR INITIALE=', TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'SUM OF ERRORS ON VERTICAL=',
+!!     &               P_DOTS(T2_01,T2_01,MESH2D)
+!!        IF(NCSIZE.GT.1) CALL PARCOM(ERROR,2,MESH3D)
+!!        WRITE(LU,*) 'ERROR INITIALE=',P_DOTS(ERROR,ERROR,MESH3D)
+!! COMPAD-DCO  END    JR2016 
       ENDIF
 !
 !     CORRECTING WITH PRESSURE GRADIENT FLUXES
@@ -304,6 +347,9 @@
           ENDDO
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'NOUVELLE SOMME ERROR VERTICALE=',
      &               P_DOTS(T2_01,T2_01,MESH2D)
         IF(NCSIZE.GT.1) CALL PARCOM(ERROR,2,MESH3D)
@@ -312,6 +358,29 @@
         IF(NCSIZE.GT.1) CALL PARCOM(COR_VER,2,MESH3D)
         WRITE(LU,*) 'CORRECTION H=',P_DOTS(COR_INT,COR_INT,MESH3D)
         WRITE(LU,*) 'CORRECTION V=',P_DOTS(COR_VER,COR_VER,MESH3D)
+#else
+        TMP1 = P_DOTS(T2_01,T2_01,MESH2D)
+        WRITE(LU,*) 'NOUVELLE SOMME ERROR VERTICALE=',TMP1
+        IF(NCSIZE.GT.1) CALL PARCOM(ERROR,2,MESH3D)
+        TMP1 = P_DOTS(ERROR,ERROR,MESH3D)
+        WRITE(LU,*) 'ERROR=',TMP1
+        IF(NCSIZE.GT.1) CALL PARCOM(COR_INT,2,MESH3D)
+        IF(NCSIZE.GT.1) CALL PARCOM(COR_VER,2,MESH3D)
+        TMP1 = P_DOTS(COR_INT,COR_INT,MESH3D)
+        WRITE(LU,*) 'CORRECTION H=',TMP1
+        TMP1 = P_DOTS(COR_VER,COR_VER,MESH3D)
+        WRITE(LU,*) 'CORRECTION V=',TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'NOUVELLE SOMME ERROR VERTICALE=',
+!!     &               P_DOTS(T2_01,T2_01,MESH2D)
+!!        IF(NCSIZE.GT.1) CALL PARCOM(ERROR,2,MESH3D)
+!!        WRITE(LU,*) 'ERROR=',P_DOTS(ERROR,ERROR,MESH3D)
+!!        IF(NCSIZE.GT.1) CALL PARCOM(COR_INT,2,MESH3D)
+!!        IF(NCSIZE.GT.1) CALL PARCOM(COR_VER,2,MESH3D)
+!!        WRITE(LU,*) 'CORRECTION H=',P_DOTS(COR_INT,COR_INT,MESH3D)
+!!        WRITE(LU,*) 'CORRECTION V=',P_DOTS(COR_VER,COR_VER,MESH3D)
+!! COMPAD-DCO  END    JR2016 
       ENDIF
 !
 !     POSSIBLE FINAL CORRECTION LIKE TRIDW2
@@ -360,8 +429,19 @@
         DO I=1,NPOIN2
           T2_01%R(I)=T2_01%R(I)+WSCONV%R((NPLAN-1)*NPOIN2+I)
         ENDDO
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
         WRITE(LU,*) 'WSCONV FREE SURFACE=',
      &               P_DOTS(T2_01,T2_01,MESH2D)
+#else
+        TMP1 = P_DOTS(T2_01,T2_01,MESH2D)
+        WRITE(LU,*) 'WSCONV FREE SURFACE=', TMP1
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!        WRITE(LU,*) 'WSCONV FREE SURFACE=',
+!!     &               P_DOTS(T2_01,T2_01,MESH2D)
+!! COMPAD-DCO  END    JR2016 
       ENDIF
 !
 !  LAST LEVEL : WSCONV = 0 (JMH : NOT USEFUL, BECAUSE INITIALISED AT 0,

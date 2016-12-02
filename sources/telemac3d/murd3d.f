@@ -249,8 +249,18 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION EPS
       DATA EPS /1.D-6/
+#else
+      DOUBLE PRECISION :: EPS = 1.D-6
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION EPS
+!!      DATA EPS /1.D-6/
+!! COMPAD-DCO  END    JR2016 
 !> SEB @ HRW, JR @ RWTH, CG @ EDF: ALGORITHMIC DIFFERENTIATION
 !
       INTRINSIC MIN,MAX

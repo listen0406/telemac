@@ -55,6 +55,14 @@
       DOUBLE PRECISION P_DMIN,P_DMAX
       EXTERNAL         P_DMIN,P_DMAX
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifdef COMPAD_DYNAMIC_COMPONENT
+      DOUBLE PRECISION TMP1, TMP2
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
+!
 !-----------------------------------------------------------------------
 !
       IF(.NOT.DEJA) THEN
@@ -170,8 +178,20 @@
                   A=AMPL%ADR(I)%P%R(LIST_PTS(J))
                   B=PHAS%ADR(I)%P%R(LIST_PTS(J))
                 ENDIF
+!! COMPAD-DCO  BEGIN  JR2016 
+!! avoid I/O of active function result with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
                 WRITE(LU,100) NAME_PTS(J),P_DMIN(A)+P_DMAX(A),
      &                                    P_DMIN(B)+P_DMAX(B)
+#else
+                TMP1 = P_DMIN(A)+P_DMAX(A)
+                TMP2 = P_DMIN(B)+P_DMAX(B)
+                WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!                WRITE(LU,100) NAME_PTS(J),P_DMIN(A)+P_DMAX(A),
+!!     &                                    P_DMIN(B)+P_DMAX(B)
+!! COMPAD-DCO  END    JR2016 
               ELSE
                 WRITE(LU,100) NAME_PTS(J),
      &                        AMPL%ADR(I)%P%R(LIST_PTS(J)),

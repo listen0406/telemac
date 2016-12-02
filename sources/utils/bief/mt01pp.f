@@ -74,8 +74,18 @@
       INTEGER IELEM
       DOUBLE PRECISION SUR360,COEF,H1,H2,H3,HT
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION CHOUIA
       DATA CHOUIA/1.D-3/
+#else
+      DOUBLE PRECISION :: CHOUIA = 1.D-3
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION CHOUIA
+!!      DATA CHOUIA/1.D-3/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

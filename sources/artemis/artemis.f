@@ -80,7 +80,17 @@
       DOUBLE PRECISION P_DMIN
       EXTERNAL P_IMAX,P_IMIN,P_DMIN
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!! no DATA statement for user types with allocatable components
+!! make it PARAMTER keeps it passive
+#ifndef COMPAD_DYNAMIC_COMPONENT
       DATA HIST /9999.D0/
+#else
+      PARAMETER ( HIST = 9999.D0 )
+#endif !! COMPAD_DYNAMIC_COMPONENT
+!! COMPAD-DCO  original code
+!!      DATA HIST /9999.D0/
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
