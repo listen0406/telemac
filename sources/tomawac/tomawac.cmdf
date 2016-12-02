@@ -270,6 +270,7 @@ files: bief_def.f
   gmres.f
   allblo_in_block.f
   solve.f
+  dots.f
   ad_solve.f
   char_weak.F
   gtsh11.f

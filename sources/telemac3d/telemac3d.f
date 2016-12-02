@@ -282,6 +282,14 @@
      &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
 !
+!! COMPAD  BEGIN  JR 2016
+!!!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_BEGIN
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
+!
 !     READS TRACERS IN PREVIOUS FILES
 !
       IF(NTRAC.GT.0) THEN
@@ -348,6 +356,14 @@
 !=======================================================================
 ! INITIALISATION: READS, PREPARES AND CHECKS
 !=======================================================================
+!
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_INITIALISATION_BEGIN
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
 !
       LT     = 0       ! INITIALISES TIMESTEP
 !     INITIALISES NUMBER OF SUB-ITERATIONS, LOOK IN PREADV
@@ -1372,6 +1388,14 @@
         CALL OS('X=Y     ',X=VOLUN,Y=VOLU)
       ENDIF
 !
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_INITIALISATION_END
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
+!
 !=======================================================================
 !     COUPLING WITH SISYPHE
 !=======================================================================
@@ -1469,6 +1493,15 @@
       TIMELOOP: DO LT=1,NIT
 !
       AT = AT + DT
+!
+!
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_TIMESTEP_BEGIN
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
 !
 !     SAVING ORIGINAL ELEVATIONS (FOR DISTRIBUTIVE SCHEMES)
 !
@@ -1956,6 +1989,14 @@
 !=======================================================================
 !
       SUBITER: DO ISOUSI = 1,NSOUSI
+!
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_SUBITERATION_BEGIN
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
 !
 !     RESTORES BOUNDARY VALUES FOR TIME TN
 !
@@ -2688,6 +2729,13 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DRSURR'
 !
       ENDIF
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_SUBITERATION_END
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
 !
       END DO SUBITER
 !
@@ -2967,6 +3015,13 @@
 !
 !
 !
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_TIMESTEP_END
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
 ! END OF TIME LOOP
 !
       ENDDO TIMELOOP
@@ -2976,6 +3031,13 @@
 !=======================================================================
 !
 !-----------------------------------------------------------------------
+!! COMPAD  BEGIN  JR 2016
+!! AD - stubs added.
+!#ifdef COMPAD
+      CALL AD_TELEMAC3D_END
+!#endif ! COMPAD
+!! COMPAD  END    JR 
+!
 !
       RETURN
       END

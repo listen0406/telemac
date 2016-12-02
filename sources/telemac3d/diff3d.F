@@ -774,13 +774,13 @@
 !
         IF(TETADI.GT.0.001D0.OR.SCHCF.EQ.ADV_SUP) THEN
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-!#if defined( NAGFOR )
+#if defined( COMPAD )
           CALL AD_SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
      &                INFO, MESH3D, MTRA1)
-!#else
-!          CALL SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
-!     &                INFO, MESH3D, MTRA1)
-!#endif
+#else
+          CALL SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
+     &                INFO, MESH3D, MTRA1)
+#endif
 !< SEB @ HRW
         ELSE
           IF(NCSIZE.GT.1) CALL PARCOM(MTRA2%D,2,MESH3D)

@@ -56,6 +56,7 @@ IMPLICITATION FOR DEPTH                     : 0.5D0
 IMPLICITATION FOR VELOCITY                  : 0.5D0
 /DISCRETIZATIONS IN SPACE                    : 12;11 /aus pildepon, führte bei der voestbrücke zu wasserspitzen bei den pfeilern
 SOLVER                                      : 1  /aus pildepon
+SOLVER ACCURACY                             : 1e-10
 /MASS-LUMPING ON VELOCITY                    : 1.  /aus pildepon
 /MASS-LUMPING ON H                           : 1.  /TREATMENT OF NEGATIVE DEPTHS : 2 braucht diese Option
 /

@@ -1,5 +1,5 @@
 #ifdef COMPAD
-#include "compad_component_handler.fpp"
+!!#include "compad_component_handler.fpp"
 
       SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
   

@@ -868,13 +868,13 @@
 !   SOLVES THE LINEAR SYSTEM:
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-!#if defined( NAGFOR )
+#if defined( COMPAD )
       CALL AD_SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
 !!                                               NOT USED HERE
-!#else
-!      CALL SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
+#else
+      CALL SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
 !!                                               NOT USED HERE
-!#endif
+#endif
 !< SEB @ HRW
 !
 !-----------------------------------------------------------------------

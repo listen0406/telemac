@@ -1,5 +1,5 @@
 #ifdef COMPAD
-#include "compad_component_handler.fpp"
+!!!#include "compad_component_handler.fpp"
 
       SUBROUTINE AD_SISYPHE_INITIALISATION_END
       USE DECLARATIONS_SISYPHE
