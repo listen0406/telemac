@@ -40,11 +40,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: UPVWAVE(*),WWAVE(*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: UPVWAVE(*),WWAVE(*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: UPVWAVE(*),WWAVE(*)
 !! COMPAD-DCO  END    JR2016 

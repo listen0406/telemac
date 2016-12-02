@@ -1442,7 +1442,7 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Module variables with default initialisation for user type components
 !!     must be SAVEd
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       SAVE :: AT0, DT, TIME_FLUSEC2, MASFIN, RC, XMVE, XMVS, XKV, GRAV,
      $     SFON, VCE, TETA, HMIN, BETA, DELT, PMAREE, TPREC, PHI0, ZERO,
      $     CRIT_CFD, FRACSED_GF, CS0, MASSOU, CSF_SABLE, XWC, AC,
@@ -1454,7 +1454,7 @@
      $     TOCE_SABLE, CONC_GEL, COEF_N, CONC_MAX, MASBED0, MASBED,
      $     HMIN_BEDLOAD, TL2_RFC, SLVSED, SLVTRA, TL1_RFC, LASTAT_RFC,
      $     VCUMU, MASS_GF
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  END    JR2016 
 !
 

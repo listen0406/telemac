@@ -1305,11 +1305,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NELMAX,*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
 !! COMPAD-DCO  END    JR2016 
@@ -1328,11 +1328,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NELMAX,*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
 !! COMPAD-DCO  END    JR2016 
@@ -1351,11 +1351,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN), XB(NELMAX,*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
 !! COMPAD-DCO  END    JR2016 
@@ -1374,11 +1374,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NSEG,*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NSEG,*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NSEG,*)
 !! COMPAD-DCO  END    JR2016 

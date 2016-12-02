@@ -77,9 +77,9 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Module variables with default initialisation for user type components
 !!     must be SAVEd
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       SAVE :: TWIN, PHI_PLUS, PHI_MOINS, CB, F_TAIL, CI_BAS
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  END    JR2016 
 !
       CONTAINS

@@ -55,11 +55,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: W1(NELMAX,*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: W1(NELMAX,*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: W1(NELMAX,*)
 !! COMPAD-DCO  END    JR2016 

@@ -1302,11 +1302,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: PU(*),PF(*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
 !! COMPAD-DCO  END    JR2016 
@@ -1389,11 +1389,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       DOUBLE PRECISION, INTENT(INOUT) :: ARG(*), F(*), U(*)
 #else
       DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
 !! COMPAD-DCO  END    JR2016 

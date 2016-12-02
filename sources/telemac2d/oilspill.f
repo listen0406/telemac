@@ -91,11 +91,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Module variables with default initialisation for user type components
 !!     must be SAVEd
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       SAVE :: VOLDEV_2D, TAMB_2D, AREA_2D, ETA_OIL_3D, RHO_OIL_3D,
      $     VOLDEV_3D, TAMB_3D, AREA_3D, ETA_OIL_2D, RHO_OIL_2D
 
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  END    JR2016 
 !
       CONTAINS

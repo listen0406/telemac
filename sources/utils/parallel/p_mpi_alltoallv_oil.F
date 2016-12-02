@@ -44,11 +44,11 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       TYPE(OIL_TYPE), INTENT(INOUT) :: RECV_BUFFER(*)
 #else
       TYPE(OIL_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  original code
 !!      TYPE(OIL_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
 !! COMPAD-DCO  END    JR2016 

@@ -194,9 +194,9 @@
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   Module variables with default initialisation for user type components
 !!     must be SAVEd
-#ifdef COMPAD_DCO_T1S_FD
+#ifdef COMPAD_DEFINIT_COMPONENT
       SAVE :: EPSI, DM, CORTRI, SOM, SOM2, SEUSEC, DX, DY
-#endif !! COMPAD_DCO_T1S_FD
+#endif !! COMPAD_DEFINIT_COMPONENT
 !! COMPAD-DCO  END    JR2016 
 !
       CONTAINS
