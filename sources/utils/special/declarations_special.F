@@ -109,4 +109,26 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO  BEGIN  JR2016 
+!> JR @ STCE
+!
+!    SPECIAL FLAGS THAT ALTER BEHAVIOUT OF DIFFERENTIATED MODELS
+!
+!     USE OF SYMBOLIC LINEAR SOLVER FOR AD
+!
+      LOGICAL AD_SYMBLINSOLV
+!
+!     RESET DERIVATIVES FOR ITERATIVE LINEAR SOLVER FOR AD
+!
+      LOGICAL AD_LINSOLV_RESETDERIV
+!
+!     USE DERIVATIVES FOR CONVERGENCE TEST IN LINEAR SOLVER FOR AD
+!
+      LOGICAL AD_LINSOLV_DERIVATIVE_CONVERGENCE
+!< JR @ STCE
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
+!
+!-----------------------------------------------------------------------
+!
       END MODULE DECLARATIONS_SPECIAL

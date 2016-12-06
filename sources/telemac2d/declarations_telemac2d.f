@@ -1076,6 +1076,12 @@
 !
       INTEGER NADVAR,N_NAMES_ADVAR
 !
+!> RK @ BAW
+!     NUMBER OF DIRECTIONS FOR DIFFERENTIATING in VECTOR MODES
+!
+      INTEGER AD_NUMOFDIR
+!< RK @ BAW
+!
 !     DELWAQ PRINTOUT PERIOD
 !
       INTEGER WAQPRD
@@ -1513,6 +1519,17 @@
 !     IF YES, CROSS SECTIONS WITH FLUXLINE METHOD
 !
       LOGICAL DOFLUX
+!
+!> RK @ BAW
+!     USE OF SYMBOLIC LINEAR SOLVER FOR AD
+!
+!      LOGICAL AD_SYMBLINSOLV    !! JR  moved to declarations_special !!
+!
+!     RESET DERIVATIVES FOR ITERATIVE LINEAR SOLVER FOR AD
+!
+!      LOGICAL AD_LINSOLV_RESETDERIV      !! JR  moved to declarations_special !!
+!< RK @ BAW
+!
 !
 !-----------------------------------------------------------------------
 !

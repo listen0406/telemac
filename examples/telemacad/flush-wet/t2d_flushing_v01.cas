@@ -21,8 +21,8 @@
  MASS-BALANCE : YES
  GRAPHIC PRINTOUT PERIOD = 10 / 120
 /
- NUMBER OF DIFFERENTIATORS = 4
- NAMES OF DIFFERENTIATORS : 'dH';'dU';'dV'
+ NUMBER OF DERIVATIVES = 4
+ NAMES OF DERIVATIVES : 'dH';'dU';'dV'
  VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,G*'
 /
 /----------------------------------------------------------------------/
