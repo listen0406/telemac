@@ -18,9 +18,9 @@ TITLE : 'donau_voest'
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,US,L,C,N'
 /
 TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 50000 / 250000
-GRAPHIC PRINTOUT PERIOD                     : 500
-LISTING PRINTOUT PERIOD                     : 250
+NUMBER OF TIME STEPS                        : 150 / 250000
+GRAPHIC PRINTOUT PERIOD                     : 10
+LISTING PRINTOUT PERIOD                     : 10
 
 /
 /
@@ -54,6 +54,7 @@ IMPLICITATION FOR DEPTH                     : 0.5D0
 IMPLICITATION FOR VELOCITY                  : 0.5D0
 /DISCRETIZATIONS IN SPACE                    : 12;11 /aus pildepon, führte bei der voestbrücke zu wasserspitzen bei den pfeilern
 SOLVER                                      : 1  /aus pildepon
+SOLVER ACCURACY                             : 1e-10
 /MASS-LUMPING ON VELOCITY                    : 1.  /aus pildepon
 /MASS-LUMPING ON H                           : 1.  /TREATMENT OF NEGATIVE DEPTHS : 2 braucht diese Option
 /

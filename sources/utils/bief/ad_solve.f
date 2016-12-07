@@ -1,156 +1,21 @@
-!!!#ifndef COMPAD_DCO_T1S
-#ifdef COMPAD_DCO_ADSOLVE
-!                    *******************
-                     RECURSIVE SUBROUTINE AD_DEEP_COPY_BIEF_OBJ
-!                    *******************
-!
-     &( SRC, TGT, RECLVL )
-!
-      USE BIEF
-!
-      USE DECLARATIONS_SPECIAL
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!     ARGUMENTS
-!
-      TYPE(BIEF_OBJ), INTENT(IN)    :: SRC
-      TYPE(BIEF_OBJ), INTENT(OUT)   :: TGT
-      INTEGER       , INTENT(IN)    :: RECLVL
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!     LOCAL VARS
-!
-      DOUBLE PRECISION  :: r1, r2, r3
-      INTEGER           :: i1, i2, i3, i
-!
-!       HEADER COMMON TO ALL OBJECTS
-!
-      TGT%KEY = SRC%KEY
-      TGT%TYPE = SRC%TYPE
-      TGT%FATHER = SRC%NAME
-      TGT%NAME = SRC%NAME
-!
-      PRINT *,'AD_DEEP_COPY_BIEF_OBJ  :: ', TGT%NAME, TGT%TYPE, TGT%FATHER
-!
-!       FOR VECTORS
-!
-      TGT%NAT = SRC%NAT
-      TGT%ELM = SRC%ELM
-      TGT%DIM1 = SRC%DIM1
-      TGT%MAXDIM1 = SRC%MAXDIM1
-      TGT%DIM2 = SRC%DIM2
-      TGT%MAXDIM2 = SRC%MAXDIM2
-      TGT%DIMDISC = SRC%DIMDISC
-      TGT%STATUS = SRC%STATUS
-      TGT%TYPR = SRC%TYPR
-      TGT%TYPI = SRC%TYPI
-!!!           DOUBLE PRECISION, POINTER,DIMENSION(:)::R
-      NULLIFY( TGT%R )
-      IF ( ASSOCIATED( SRC%R ) ) THEN
-         PRINT *,'AD_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT R ',
-     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
-     $        ' SIZE ::: ', SIZE(SRC%R)
-         ALLOCATE( TGT%R( SIZE(SRC%R) ) )
-         TGT%R = SRC%R
-         IF ( 1 .EQ. RECLVL ) THEN
-            r1 = SUM(ABS(TGT%R))
-            r2 = SUM(ABS(SRC%R))
-            r3 = SUM(ABS(TGT%R-SRC%R))
-         ELSE
-            i1 = 1 !! SIZE(SRC%R)-999
-            i2 = 1000 !! SIZE(SRC%R)
-            r1 = SUM(ABS(TGT%R(i1:i2)))
-            r2 = SUM(ABS(SRC%R(i1:i2)))
-            r3 = SUM(ABS(TGT%R(i1:i2)-SRC%R(i1:i2)))
-         END IF
-         PRINT *,'AD_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT R ',
-     $        ' T ', r1,  ' S ', r2, ' DIFF ', r3
-      END IF
-!      TGT%R = AD_DEEP_COPY_REAL_ARRAY( SRC%R, SRC%NAME//"%R", TGT )
-!!!           INTEGER, POINTER,DIMENSION(:)::I
-      NULLIFY( TGT%I )
-      IF ( ASSOCIATED( SRC%I ) ) THEN
-         PRINT *,'AD_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT I ',
-     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
-     $        ' SIZE ::: ', SIZE(SRC%I)
-         ALLOCATE( TGT%I( SIZE(SRC%I) ) )
-         TGT%I = SRC%I
-         IF ( 1 .EQ. RECLVL ) THEN
-            i1 = SUM(ABS(TGT%I))
-            i2 = SUM(ABS(SRC%I))
-            i3 = SUM(ABS(TGT%I-SRC%I))
-         ELSE
-            i1 = SUM(ABS(TGT%I(1:1000)))
-            i2 = SUM(ABS(SRC%I(1:1000)))
-            i3 = SUM(ABS(TGT%I(1:1000)-SRC%I(1:1000)))
-         END IF
-         PRINT *,'AD_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT I ',
-     $        ' T ', i1,  ' S ', i2, ' DIFF ', i3
-      END IF
-!
-!       FOR MATRICES
-!
-      TGT%STO = SRC%STO
-      TGT%STOX = SRC%STOX
-      TGT%ELMLIN = SRC%ELMLIN
-      TGT%ELMCOL = SRC%ELMCOL
-      TGT%TYPDIA = SRC%TYPDIA
-      TGT%TYPEXT = SRC%TYPEXT
-!!!   TYPE(BIEF_OBJ), POINTER :: D
-      NULLIFY( TGT%D )
-      i1 = -1
-      IF ( 3 .EQ. SRC%TYPE ) THEN
-         IF ( ASSOCIATED( SRC%D ) ) THEN
-            PRINT *,'AD_DEEP_COPY_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' DT ', SRC%TYPDIA,  ' SD ', SIZE(SRC%D%R) 
-            i1 = SIZE(SRC%D%R)
-            ALLOCATE(TGT%D)
-            CALL AD_DEEP_COPY_BIEF_OBJ( SRC%D, TGT%D, RECLVL+1 )
-         END IF
-      END IF
-!!!   TYPE(BIEF_OBJ), POINTER :: X
-      NULLIFY( TGT%X )
-      i2 = -1
-      IF ( 3 .EQ. SRC%TYPE ) THEN
-         IF ( ASSOCIATED( SRC%X ) ) THEN
-            PRINT *,'AD_DEEP_COPY_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' ODT ', SRC%TYPEXT,  ' SOD ', SIZE(SRC%X%R)
-            i2 = SIZE(SRC%X%R)
-            ALLOCATE(TGT%X)
-            CALL AD_DEEP_COPY_BIEF_OBJ( SRC%X, TGT%X, RECLVL+1  )
-         END IF
-      END IF
-      IF ( i1 .GT. 0 .AND. i2 .GT. 0 ) 
-     $     PRINT *,'AD_DEEP_COPY_BIEF_OBJ  MATRIX RATIO OD/D  ',
-     $          REAL(i2)/ REAL(i1)
-      TGT%PRO = SRC%PRO
-!
-!       FOR BLOCKS
-!
-      TGT%N = SRC%N
-      TGT%MAXBLOCK = SRC%MAXBLOCK
-!!!           TYPE(POINTER_TO_BIEF_OBJ), POINTER, DIMENSION(:) :: ADR
-      IF ( ASSOCIATED( SRC%ADR ) ) THEN
-         ALLOCATE( TGT%ADR( TGT%MAXBLOCK ) )
-         DO I = 1, TGT%N
-            ALLOCATE( TGT%ADR(I)%P )
-            CALL AD_DEEP_COPY_BIEF_OBJ( SRC%ADR(I)%P, TGT%ADR(I)%P,
-     $           RECLVL+1  )
-         END DO
-         DO I = TGT%N+1, TGT%MAXBLOCK   
-            NULLIFY( TGT%ADR(I)%P )
-         END DO
-      END IF
+#ifdef COMPAD_SYMBOLIC_LINSOLVE
+#  undef COMPAD_SYMBOLIC_LINSOLVE
+#endif COMPAD_SYMBOLIC_LINSOLVE
 
-      END SUBROUTINE AD_DEEP_COPY_BIEF_OBJ
-#endif COMPAD_DCO_T1S
+#if defined COMPAD_DCO_T1S
+#  define COMPAD_SYMBOLIC_LINSOLVE
+#endif
 
-!
-!
-!
+#if defined COMPAD_DCO_T1S_RC || COMPAD_DCO_T1S_FD
+#  undef COMPAD_SYMBOLIC_LINSOLVE
+#endif
+
+
+#ifdef COMPAD_SYMBOLIC_LINSOLVE
+#  include 'ad_solve_deep_copy_bief_obj.f'
+#  include 'ad_solve_T1X_set_bief_obj.f'
+#  include 'ad_solve_T1X_set_int_bief_obj.f'
+#endif COMPAD_SYMBOLIC_LINSOLVE
 
 
 !                    *******************
@@ -213,102 +78,140 @@
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+#ifdef COMPAD_SYMBOLIC_LINSOLVE
 !
 !     LOCAL BIEF_OBJ
 !
-      TYPE(BIEF_OBJ)                :: A1, B1, X1
-!      INTEGER
+      TYPE(BIEF_OBJ)                :: A0, B0, XS
+      TYPE(BIEF_OBJ)                :: A1, B1, X1A, X1B
 !
-!   JR:   factor for TEST
-      DOUBLE PRECISION, PARAMETER   :: FCT = 1.D0/3.D0
+!     LOCAL INTEGERS
 !
-!      LOGICAL
-!
-!      INTRINSIC
-!
-!      TYPE(BIEF_OBJ), POINTER ::
+      INTEGER, PARAMETER            :: ZERO = 0
+#endif COMPAD_SYMBOLIC_LINSOLVE
+
 !
 !-----------------------------------------------------------------------
 !
-!  CREATE DEEP COPIES OF REQUIRED BIEF_OBJ
+!     DENY REQUEST OF SYMBOLIC LINEAR SOLVER IF NOT AVAILABLE
 !
-      IF (AD_SYMBLINSOLV ) THEN
-         PRINT *,' HI THERE'
+#ifndef COMPAD_SYMBOLIC_LINSOLVE
+      AD_SYMBLINSOLV = .FALSE.
+#endif COMPAD_SYMBOLIC_LINSOLVE
+!
+!-----------------------------------------------------------------------
+!
+!     CHECK IF SYMBOLIC LINEAR SOLVER IS **NOT**  REQUESTED
+!
+      IF ( .NOT. AD_SYMBLINSOLV ) THEN
+!
+         WRITE(LU,*)' AD_SOLVE::  not requested'
+!
+!       0.1 SOLVE ORIGINAL SYSTEM
+!
+         CALL SOLVE(X,A,B,TB,CFG,INFOGR,MESH,AUX)
+!
+         RETURN
+!
       END IF
+!      
+!
+!-----------------------------------------------------------------------
+!
+#ifdef COMPAD_SYMBOLIC_LINSOLVE
+!
+      WRITE(LU,*)' AD_SOLVE::  REQUESTED'
+!
+!     1. SYMBOLIC LINEAR SOLVER
+!
+!     1.1  TURN OF OTHER STABILISERS
+      AD_LINSOLV_RESETDERIV               = .FALSE.
+      AD_LINSOLV_DERIVATIVE_CONVERGENCE   = .FALSE.
+!
+!-----------------------------------------------------------------------
+!
+!     1.2 CREATE DEEP COPIES OF REQUIRED BIEF_OBJ
+!
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( A0,  A, 1 )
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( A1,  A, 1 )
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( B0,  B, 1 )
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( B1,  B, 1 )
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( X1A, X, 1 )
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( X1B, X, 1 )
+      CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( XS,  X, 1 )
+
+!
+!-----------------------------------------------------------------------
+!
+!     SET TANGENTS OF COPIES TO ZERO
+!
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( A0,  1, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( B0,  1, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( XS,  1, ZERO, 1 )
+!
+!-----------------------------------------------------------------------
+!
+!     COMPUTE PRIMAL SOLUTION
+!
+      CALL SOLVE(XS,A0,B0,TB,CFG,INFOGR,MESH,AUX)
+!      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( XS,  1, ZERO, 1 )
+
+!
+!-----------------------------------------------------------------------
+!
+!     SOLVE LINEAR SYSTEM TO GET PARTIAL OF XS wrt. RHS B
+!
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( X1B, 0, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( X1B, 1, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( A1,  1, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( B1,  1, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( B1, 0, B, 1, 1 )
       
-!!#ifndef COMPAD_DCO_T1S
-#ifdef COMPAD_DCO_ADSOLVE
-      CALL AD_DEEP_COPY_BIEF_OBJ( X, X1, 1 )
-      CALL AD_DEEP_COPY_BIEF_OBJ( A, A1, 1 )
-      CALL AD_DEEP_COPY_BIEF_OBJ( B, B1, 1 )
-#endif COMPAD_DCO_T1S
-!
-!-----------------------------------------------------------------------
-!
-!  ALLOCATES THE BLOCK OF BLOCKS TBB AND THE BLOCKS IN TBB
-!
-      IF(FIRST_SOLVE) THEN
-
-!      SOLVE WILL DO SWITCH FIRST_SOLVE AFTER ALLOCATING TB, ETC.
-!        FIRST_SOLVE=.FALSE.
-      ENDIF
-!
-!     0.-
-!     X CAN BE AN ARRAY OR A BLOCK OF UNKNOWN
-!
-!!#ifndef COMPAD_DCO_T1S
-#ifdef COMPAD_DCO_ADSOLVE
-!-----------------------------------------------------------------------
-!
-!     1.- TRANSFER TANGENTS FROM INPUTS TO TEMPORARY STRUCTURES
-!
-!     1a. copy system matrix
-!      CALL OM( 'M=TN   ' , A1 , A, ????,  1.D0, MESH )
-      CALL OM( 'M=N     ' , M=A1 , N=A, D=X1, C=1.D0, MESH=MESH )
-!
-!     1b. copy initial solution
-      CALL OS( 'X=Y     ' , X=X1 , Y=X )
-!     1c. copy and multiply RHS by 3
-      CALL OS( 'X=CY     ' , X=B1 , Y=B, C=FCT )
-
-!
-!-----------------------------------------------------------------------
-#endif COMPAD_DCO_T1S
-!
-!     2. SOLVE ORIGINAL SYSTEM
-!
-      CALL SOLVE(X,A,B,TB,CFG,INFOGR,MESH,AUX)
-
-c$$$      CALL SOLVE(X1,A1,B1,TB,CFG,INFOGR,MESH,AUX)
-c$$$
-c$$$      CALL OS( 'X=Y     ' , X=X , Y=X1 )
-c$$$      CALL OS( 'X=Y     ' , X=B , Y=B1 )
-c$$$      CALL OM( 'M=N     ' , M=A , N=A1, D=X1, C=1.D0, MESH=MESH )
-
-!!#ifndef COMPAD_DCO_T1S
-#ifdef COMPAD_DCO_ADSOLVE
-!
-!-----------------------------------------------------------------------
-!
-!     3. SOLVE TANGENT SYSTEM
-!
-      CALL SOLVE(X1,A1,B1,TB,CFG,INFOGR,MESH,AUX)
-!
-!-----------------------------------------------------------------------
-!
-!     4. CHECK SOLUTIONS
-!
-!     4a. scale second solution back to original right hand side
-      CALL OS( 'X=CX    ' , X=X1 , C=1.D0/FCT )
-!     4b. compute difference between solutions
-      CALL OS( 'X=X-Y   ' , X=X1 , Y=X )
-!     4c. print norm of differences
+      CALL SOLVE(X1B,A1,B1,TB,CFG,INFOGR,MESH,AUX)
       
-      PRINT *,'AD_SOLVE_TEST   NORM DIFF :: ', SQRT(DOTS(X1,X1))
 !
 !-----------------------------------------------------------------------
 !
-#endif COMPAD_DCO_T1S
+!     SOLVE LINEAR SYSTEM TO GET PARTIAL OF XS wrt. SYSTEM MATRIX A
+!
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( X1A, 0, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( X1A, 1, ZERO, 1 )
+
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( B1,  0, ZERO, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( B1,  1, ZERO, 1 )
+
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( A1, 0, A, 1, 1 )
+      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( A1,  1, ZERO, 1 )
+
+      CALL MATRBL( 'X=X+CAY ', X=B1 , A=A1, Y=XS, C=-1.D0, MESH=MESH )
+      
+      CALL SOLVE(X1A,A0,B1,TB,CFG,INFOGR,MESH,AUX)
+      
+!
+!-----------------------------------------------------------------------
+!
+!     ASSEMBLE FINAL A AND B (INOUT)
+!      
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( A, 0, A0, 0, 1 )
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( A, 1, A0, 1, 1 )
+!
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( B, 0, B0, 0, 1 )
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( B, 1, B0, 1, 1 )
+!
+!-----------------------------------------------------------------------
+!
+!     ASSEMBLE SOLUTION AND ITS TANGENTS
+!      
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( X, 0, XS, 0, 1 )
+!
+      CALL OS( 'X=X+Y   ' , X=X1A, Y=X1B )
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( X, 1, X1A, 0, 1 )
+      
+      return
+!
+!-----------------------------------------------------------------------
+!
+#endif COMPAD_SYMBOLIC_LINSOLVE
       RETURN
 
       END

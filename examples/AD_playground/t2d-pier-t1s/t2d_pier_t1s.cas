@@ -17,9 +17,9 @@ RESULTS FILE                           : 't2d_pier_t1s.srf'
 TITLE : 'donau_voest'
 /
 TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 75 / 250000
+NUMBER OF TIME STEPS                        : 150 / 250000
 GRAPHIC PRINTOUT PERIOD                     : 10
-LISTING PRINTOUT PERIOD                     : 250
+LISTING PRINTOUT PERIOD                     : 10
 /
 /----------------------------------------------------------------------
 /                        ALGORITHMIC DIFFERENTIATION OPTIONS
@@ -33,7 +33,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS      : 'U,V,S,B,H,Q,M,W,US,L,C,AD*'
 /AD NUMBER OF DIRECTIONS   :  1
 AD SYMBOLIC LINEAR SOLVER :  NO
 AD LINEAR SOLVER RESET DERIVATIVES = YES
-AD LINEAR SOLVER DERIVATIVE CONVERGENCE = YES
+AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
 /
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS

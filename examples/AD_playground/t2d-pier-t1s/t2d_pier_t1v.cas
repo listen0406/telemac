@@ -17,9 +17,9 @@ RESULTS FILE                           : 't2d_pier_t1v.srf'
 TITLE : 'donau_voest'
 /
 TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
-NUMBER OF TIME STEPS                        : 75 / 250000
+NUMBER OF TIME STEPS                        : 150 / 250000
 GRAPHIC PRINTOUT PERIOD                     : 10
-LISTING PRINTOUT PERIOD                     : 250
+LISTING PRINTOUT PERIOD                     : 10
 /
 /----------------------------------------------------------------------
 /                        ALGORITHMIC DIFFERENTIATION OPTIONS
