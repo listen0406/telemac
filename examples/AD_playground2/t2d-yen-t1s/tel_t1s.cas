@@ -23,16 +23,27 @@ PREVIOUS COMPUTATION FILE        :  tel.restart
 TITLE : '1st try Yen-Versuch '
 /
 INITIAL GUESS FOR H = 0
-NUMBER OF PRIVATE ARRAYS = 4
-VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,N,O,R,Z'
+VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,AD*'
 /VARIABLES TO BE PRINTED                     : 'U,V,S,B,H,Q,M,W'
 TIME STEP : 1.0 / 0.5
 /
-NUMBER OF TIME STEPS :  20000 / 36000
+/NUMBER OF TIME STEPS :  20000 / 36000
+NUMBER OF TIME STEPS :  500 / 36000
 GRAPHIC PRINTOUT PERIOD   : 10 /  36000 
 LISTING PRINTOUT PERIOD   : 10 /                  : 180 360 
 //
 COMPUTATION CONTINUED                       : YES
+/
+/----------------------------------------------------------------------
+/                        ALGORITHMIC DIFFERENTIATION OPTIONS
+/----------------------------------------------------------------------
+/
+NUMBER OF DERIVATIVES = 4
+NAMES OF DERIVATIVES : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
+/
+AD SYMBOLIC LINEAR SOLVER = YES
+AD LINEAR SOLVER RESET DERIVATIVES = NO
+AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
 /
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS

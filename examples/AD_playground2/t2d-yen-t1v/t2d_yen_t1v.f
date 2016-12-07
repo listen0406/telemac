@@ -1,80 +1,63 @@
-#ifdef COMPAD
-#include "compad_component_handler.fpp"
-
+#ifdef COMPAD_DCO_T1V
       SUBROUTINE AD_SISYPHE_INITIALISATION_END
         USE DECLARATIONS_TELEMAC2D, ONLY : CHBORD
         USE DECLARATIONS_SISYPHE
         IMPLICIT NONE
-
+        INTEGER                         :: I
+!! DO THE SEEDING OF TANGENTS
+! seed the mean grain size
         CALL DCO_T1V_SET( FDM(1),         1.D0, 1, 1 )
         CALL DCO_T1V_SET( BETA2 ,         1.D0, 1, 2 )
         CALL DCO_T1V_SET( CSF_SABLE ,     1.D0, 1, 3 )
         CALL DCO_T1V_SET( alpha,          1.D0, 1, 4 )
-                                       
+!                                       
       END SUBROUTINE AD_SISYPHE_INITIALISATION_END
 
-
       SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
- 
         USE DECLARATIONS_TELEMAC2D
         USE DECLARATIONS_SISYPHE , ONLY : BETA, XKV
-        
         IMPLICIT NONE
-        
-        INTEGER     COMPAD_I7, I
-        
-        IF(DEBUG.GT.0)
-     $      WRITE(LU,*) 'AD_TELEMAC2D_INITIALISATION_END [lib]'
-
+        INTEGER                         :: I
         CALL DCO_T1V_SET( CHESTR%R,       1.D0, 1, 5 )
-
-        PRIVE%ADR(1)%P%R= 0.D0
-        PRIVE%ADR(2)%P%R= 0.D0
-        PRIVE%ADR(3)%P%R= 0.D0
-        PRIVE%ADR(4)%P%R= 0.D0
-
+!! INITIALISE OUTPUT TANGETS TO ZERO 
+!        DO I = 1, NADVAR
+!           ADVAR%ADR(i)%P%R = 0.D0
+!        END DO
+        PRIVE%ADR(1)%P%R = 0.D0        
+        PRIVE%ADR(2)%P%R = 0.D0        
+        PRIVE%ADR(3)%P%R = 0.D0        
+        PRIVE%ADR(4)%P%R = 0.D0        
+!! DO THE SEEDING OF TANGENTS
       END SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
 
-      SUBROUTINE AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
-        USE DECLARATIONS_SISYPHE,  ONLY : CONC_VASE, TOCE_VASE, VITCD,
-     $             PARTHENIADES, KSPRATIO, SFON, CS0, CBOR_CLASSE, FDM,
-     $             XWC, ES, NPOIN, NOMBLAY
-        IMPLICIT NONE 
-        PRINT *,'You called AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE.'
-
-
-      END SUBROUTINE AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
-
-
       SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
-          USE DECLARATIONS_TELEMAC2D
-          USE DECLARATIONS_SISYPHE, ONLY : E
+        USE DECLARATIONS_TELEMAC2D
+        USE DECLARATIONS_SISYPHE, ONLY : E
+        IMPLICIT NONE
+        INTEGER, SAVE                   :: CNT = 0
+        INTEGER                         :: I
 
-          IMPLICIT NONE
-
-          INTEGER I
-	  DOUBLE PRECISION AAA,TEMP,CUTVALUE
-
-!          PRINT *,'You called  AD_TELEMAC2D_TIMESTEP_END .'
-
-c$$$          CALL DCO_T1V_GET( E%R, PRIVE%ADR(1)%P%R, 1, 1 )
-c$$$          CALL DCO_T1V_GET( H%R, PRIVE%ADR(2)%P%R, 1, 1 )
-c$$$          CALL DCO_T1V_GET( U%R, PRIVE%ADR(3)%P%R, 1, 1 )
-c$$$          CALL DCO_T1V_GET( V%R, PRIVE%ADR(4)%P%R, 1, 1 )
-
-          CALL DCO_T1V_GET( E%R, PRIVE%ADR(1)%P%R, 1, 1 )
-          CALL DCO_T1V_GET( E%R, PRIVE%ADR(2)%P%R, 1, 2 )
-          CALL DCO_T1V_GET( E%R, PRIVE%ADR(3)%P%R, 1, 3 )
-          CALL DCO_T1V_GET( E%R, PRIVE%ADR(4)%P%R, 1, 4 )
-
-          PRINT *,'# SENSNORM 1 :: ', SQRT(SUM(PRIVE%ADR(1)%P%R**2))
-          PRINT *,'# SENSNORM 2 :: ', SQRT(SUM(PRIVE%ADR(2)%P%R**2))
-          PRINT *,'# SENSNORM 3 :: ', SQRT(SUM(PRIVE%ADR(3)%P%R**2))
-          PRINT *,'# SENSNORM 4 :: ', SQRT(SUM(PRIVE%ADR(4)%P%R**2))
-
-          CALL DCO_T1V_GET( E%R, PRIVE%ADR(4)%P%R, 1, 5 )
-          PRINT *,'# SENSNORM 5 :: ', SQRT(SUM(PRIVE%ADR(4)%P%R**2))
-         
+        PRINT *,'  SIZE(E%R) :: ',SIZE(E%R), SIZE(PRIVE%ADR(1)%P%R)
+        CALL DCO_T1V_GET( E%R, PRIVE%ADR(1)%P%R, 1, 1 )
+        CALL DCO_T1V_GET( E%R, PRIVE%ADR(2)%P%R, 1, 2 )
+        CALL DCO_T1V_GET( E%R, PRIVE%ADR(3)%P%R, 1, 3 )
+        CALL DCO_T1V_GET( E%R, PRIVE%ADR(4)%P%R, 1, 4 )
+!        PRINT *,'  SIZE(E%R) :: ',SIZE(E%R), SIZE(ADVAR%ADR(1)%P%R)
+!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(1)%P%R, 1, 1 )
+!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(2)%P%R, 1, 2 )
+!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(3)%P%R, 1, 3 )
+!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(4)%P%R, 1, 4 )
+!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(5)%P%R, 1, 5 )
+!
+        CNT = CNT+1
+        DO I = 1, 4
+           WRITE(LU,*) '# AD NORM || PRIVE',i,'||  (',
+     $          CNT,')  :: ',  SQRT(SUM(PRIVE%ADR(i)%P%R**2))
+        END DO
+!        DO I = 1, NADVAR
+!           WRITE(LU,*) '# AD NORM ||',TRIM(NAMES_ADVAR(i)),'||  (',
+!     $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
+!        END DO
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
 #endif !  COMPAD
 !                       *****************

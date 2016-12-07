@@ -1,64 +1,86 @@
-#ifdef COMPAD
-#include "compad_component_handler.fpp"
-
+#ifdef COMPAD_DCO_T1S
       SUBROUTINE AD_SISYPHE_INITIALISATION_END
-      USE DECLARATIONS_SISYPHE
-      IMPLICIT NONE
-
+        USE DECLARATIONS_SISYPHE
+        IMPLICIT NONE
+        INTEGER                         :: I
+!! INITIALISE OUTPUT TANGETS TO ZERO 
+        DO I = 1, NADVAR
+           ADVAR%ADR(i)%P%R = 0.D0
+        END DO
+!! DO THE SEEDING OF TANGENTS
 ! seed the mean grain size
-      CALL DCO_T1V_SET( FDM(1),         1.D0, 1, 1 )
-!                                                                                                                         
+        CALL DCO_T1S_SET( FDM(1),         1.D0, 1 )
+!
+!
+!  RANGE CHECK for TANGENTS und VALUES
+! DCO_T1S_CHECK_DERIV_SETUP  DCO_T1S_CHECK_VALUE_SETUP
+! 1: test ein / ausschalten
+! 2,3: Grenzen
+! 4: Teste Betrag des Wertes 
+! 5: immer was ausgeben (.true.) nur ausgabe, wenn was schief geht (.false.)
+! 6: warte auf INTEGER input 
+! 7: IOC  iochannel für ausgabe
+! 8: check_tellwhat
+          CALL DCO_T1S_CHECK_DERIV_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+     $         .TRUE. , .TRUE., .FALSE.  ) !, 6, .FALSE. )
+
+          CALL DCO_T1S_CHECK_VALUE_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+     $         .TRUE. , .FALSE., .FALSE. ) !, 6, .FALSE. )
+
+! CHECK for non finite IEEE values (INF,NAN, etc )
+! DCO_T1S_CHECK_IEEE_SETUP
+! 1: test ein / ausschalten
+!  SUBROUTINE DCO_T1S_CHECK_IEEE_SETUP( nonfinite,   &
+!       &     printall, wait, ioc, tell )
+! 2: immer was ausgeben (.true.) nur ausgabe, wenn was schief geht (.false.)
+! 3: warte auf INTEGER input 
+! 4: IOC  iochannel für ausgabe
+! 5: check_tellwhat
+          CALL DCO_T1S_CHECK_IEEE_SETUP( .TRUE., .TRUE., .TRUE. ) 
+!
+!! set breakpoint in gdb to find violations:
+!!!!
+!!  catch all violations  (DERIV,VALUE,IEEE)
+!!!!   break dco_t1s_rc_module_MP_dco_t1s_check_break
+!!!! jump to operation that causes violation 
+!!!!   up 6
+!!!!
+!!  catch specific violations
+!!!!   break dco_t1s_rc_module_MP_dco_t1s_check_break_deriv
+!!!!   break dco_t1s_rc_module_MP_dco_t1s_check_break_value
+!!!!   break dco_t1s_rc_module_MP_dco_t1s_check_break_ieee
+!!!! jump to operation that causes violation 
+!!!!   up 5
       END SUBROUTINE AD_SISYPHE_INITIALISATION_END
 
-
-
-
       SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
-  
         USE DECLARATIONS_TELEMAC2D
-
         IMPLICIT NONE
-
-        INTEGER     COMPAD_I7, I
-        
-        IF(DEBUG.GT.0)
-     $      WRITE(LU,*) 'AD_TELEMAC2D_INITIALISATION_END [lib]'
-
-
 ! roughness coefficient
-!            CALL DCO_T1V_SET( CHESTR%R, 1.D-3, 1 )
+!            CALL DCO_T1S_SET( CHESTR%R, 1.D-3, 1 )
 !
-                 PRIVE%ADR(1)%P%R= 0.D0
-                 PRIVE%ADR(2)%P%R= 0.D0
-		 PRIVE%ADR(3)%P%R= 0.D0
-		 PRIVE%ADR(4)%P%R= 0.D0
-
-
       END SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
 
       SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
-          USE DECLARATIONS_TELEMAC2D
-          USE DECLARATIONS_SISYPHE, ONLY : E
+        USE DECLARATIONS_TELEMAC2D
+        USE DECLARATIONS_SISYPHE, ONLY : E
+        IMPLICIT NONE
+        INTEGER, SAVE                   :: CNT = 0
+        INTEGER                         :: I
 
-          IMPLICIT NONE
-
-          INTEGER I
-	  DOUBLE PRECISION AAA,TEMP,CUTVALUE
-
-!          PRINT *,'You called  AD_TELEMAC2D_TIMESTEP_END .'
-
-          CALL DCO_T1V_GET( E%R, PRIVE%ADR(1)%P%R, 1, 1 )
-          CALL DCO_T1V_GET( H%R, PRIVE%ADR(2)%P%R, 1, 1 )
-          CALL DCO_T1V_GET( U%R, PRIVE%ADR(3)%P%R, 1, 1 )
-          CALL DCO_T1V_GET( V%R, PRIVE%ADR(4)%P%R, 1, 1 )
-
-          PRINT *,'# SENSNORM E%R :: ', SQRT(SUM(PRIVE%ADR(1)%P%R**2))
-          PRINT *,'# SENSNORM H%R :: ', SQRT(SUM(PRIVE%ADR(2)%P%R**2))
-          PRINT *,'# SENSNORM U%R :: ', SQRT(SUM(PRIVE%ADR(3)%P%R**2))
-          PRINT *,'# SENSNORM V%R :: ', SQRT(SUM(PRIVE%ADR(4)%P%R**2))
-         
+        CALL DCO_T1S_GET( E%R, ADVAR%ADR(1)%P%R, 1 )
+        CALL DCO_T1S_GET( H%R, ADVAR%ADR(2)%P%R, 1 )
+        CALL DCO_T1S_GET( U%R, ADVAR%ADR(3)%P%R, 1 )
+        CALL DCO_T1S_GET( V%R, ADVAR%ADR(4)%P%R, 1 )
+!
+        CNT = CNT+1
+        DO I = 1, NADVAR
+           WRITE(LU,*) '# AD NORM ||',TRIM(NAMES_ADVAR(i)),'||  (',
+     $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
+        END DO
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
-#endif !  COMPAD
+#endif !  COMPAD_DCOT1S
+
 !                       *****************
                         SUBROUTINE CORFON
 !                       *****************

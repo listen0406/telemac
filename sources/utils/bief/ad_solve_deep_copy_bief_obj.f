@@ -31,8 +31,8 @@
       TGT%FATHER = SRC%NAME
       TGT%NAME = SRC%NAME
 !
-      PRINT *,'AD_SOLVE_DEEP_COPY_BIEF_OBJ  :: ', 
-     $     TGT%NAME, TGT%TYPE, TGT%FATHER
+c$$$      PRINT *,'AD_SOLVE_DEEP_COPY_BIEF_OBJ  :: ', 
+c$$$     $     TGT%NAME, TGT%TYPE, TGT%FATHER
 !
 !       FOR VECTORS
 !
@@ -49,45 +49,45 @@
 !!!           DOUBLE PRECISION, POINTER,DIMENSION(:)::R
       NULLIFY( TGT%R )
       IF ( ASSOCIATED( SRC%R ) ) THEN
-         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT R ',
-     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
-     $        ' SIZE ::: ', SIZE(SRC%R)
+c$$$         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT R ',
+c$$$     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
+c$$$     $        ' SIZE ::: ', SIZE(SRC%R)
          ALLOCATE( TGT%R( SIZE(SRC%R) ) )
          TGT%R = SRC%R
-         IF ( 1 .EQ. RECLVL ) THEN
-            r1 = SUM(ABS(TGT%R))
-            r2 = SUM(ABS(SRC%R))
-            r3 = SUM(ABS(TGT%R-SRC%R))
-         ELSE
-            i1 = 1 !! SIZE(SRC%R)-999
-            i2 = 1000 !! SIZE(SRC%R)
-            r1 = SUM(ABS(TGT%R(i1:i2)))
-            r2 = SUM(ABS(SRC%R(i1:i2)))
-            r3 = SUM(ABS(TGT%R(i1:i2)-SRC%R(i1:i2)))
-         END IF
-         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT R ',
-     $        ' T ', r1,  ' S ', r2, ' DIFF ', r3
+c$$$         IF ( 1 .EQ. RECLVL ) THEN
+c$$$            r1 = SUM(ABS(TGT%R))
+c$$$            r2 = SUM(ABS(SRC%R))
+c$$$            r3 = SUM(ABS(TGT%R-SRC%R))
+c$$$         ELSE
+c$$$            i1 = 1 !! SIZE(SRC%R)-999
+c$$$            i2 = 1000 !! SIZE(SRC%R)
+c$$$            r1 = SUM(ABS(TGT%R(i1:i2)))
+c$$$            r2 = SUM(ABS(SRC%R(i1:i2)))
+c$$$            r3 = SUM(ABS(TGT%R(i1:i2)-SRC%R(i1:i2)))
+c$$$         END IF
+c$$$         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT R ',
+c$$$     $        ' T ', r1,  ' S ', r2, ' DIFF ', r3
       END IF
 !      TGT%R =  AD_SOLVE_DEEP_COPY_REAL_ARRAY( SRC%R, SRC%NAME//"%R", TGT )
 !!!           INTEGER, POINTER,DIMENSION(:)::I
       NULLIFY( TGT%I )
       IF ( ASSOCIATED( SRC%I ) ) THEN
-         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT I ',
-     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
-     $        ' SIZE ::: ', SIZE(SRC%I)
+c$$$         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT I ',
+c$$$     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
+c$$$     $        ' SIZE ::: ', SIZE(SRC%I)
          ALLOCATE( TGT%I( SIZE(SRC%I) ) )
          TGT%I = SRC%I
-         IF ( 1 .EQ. RECLVL ) THEN
-            i1 = SUM(ABS(TGT%I))
-            i2 = SUM(ABS(SRC%I))
-            i3 = SUM(ABS(TGT%I-SRC%I))
-         ELSE
-            i1 = SUM(ABS(TGT%I(1:1000)))
-            i2 = SUM(ABS(SRC%I(1:1000)))
-            i3 = SUM(ABS(TGT%I(1:1000)-SRC%I(1:1000)))
-         END IF
-         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT I ',
-     $        ' T ', i1,  ' S ', i2, ' DIFF ', i3
+c$$$         IF ( 1 .EQ. RECLVL ) THEN
+c$$$            i1 = SUM(ABS(TGT%I))
+c$$$            i2 = SUM(ABS(SRC%I))
+c$$$            i3 = SUM(ABS(TGT%I-SRC%I))
+c$$$         ELSE
+c$$$            i1 = SUM(ABS(TGT%I(1:1000)))
+c$$$            i2 = SUM(ABS(SRC%I(1:1000)))
+c$$$            i3 = SUM(ABS(TGT%I(1:1000)-SRC%I(1:1000)))
+c$$$         END IF
+c$$$         PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  VECTOR COMPONENT I ',
+c$$$     $        ' T ', i1,  ' S ', i2, ' DIFF ', i3
       END IF
 !
 !       FOR MATRICES
@@ -103,8 +103,8 @@
       i1 = -1
       IF ( 3 .EQ. SRC%TYPE ) THEN
          IF ( ASSOCIATED( SRC%D ) ) THEN
-            PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' DT ', SRC%TYPDIA,  ' SD ', SIZE(SRC%D%R) 
+c$$$            PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$     $           ' DT ', SRC%TYPDIA,  ' SD ', SIZE(SRC%D%R) 
             i1 = SIZE(SRC%D%R)
             ALLOCATE(TGT%D)
             CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( TGT%D, SRC%D, RECLVL+1 )
@@ -115,16 +115,16 @@
       i2 = -1
       IF ( 3 .EQ. SRC%TYPE ) THEN
          IF ( ASSOCIATED( SRC%X ) ) THEN
-            PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' ODT ', SRC%TYPEXT,  ' SOD ', SIZE(SRC%X%R)
+c$$$            PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$     $           ' ODT ', SRC%TYPEXT,  ' SOD ', SIZE(SRC%X%R)
             i2 = SIZE(SRC%X%R)
             ALLOCATE(TGT%X)
             CALL  AD_SOLVE_DEEP_COPY_BIEF_OBJ( TGT%X, SRC%X, RECLVL+1  )
          END IF
       END IF
-      IF ( i1 .GT. 0 .AND. i2 .GT. 0 ) 
-     $     PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  MATRIX RATIO OD/D  ',
-     $          REAL(i2)/ REAL(i1)
+c$$$      IF ( i1 .GT. 0 .AND. i2 .GT. 0 ) 
+c$$$     $     PRINT *,' AD_SOLVE_DEEP_COPY_BIEF_OBJ  MATRIX RATIO OD/D  ',
+c$$$     $          REAL(i2)/ REAL(i1)
       TGT%PRO = SRC%PRO
 !
 !       FOR BLOCKS

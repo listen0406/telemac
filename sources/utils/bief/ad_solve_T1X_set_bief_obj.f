@@ -30,10 +30,10 @@
 !       FOR VECTORS
 !
       IF ( ASSOCIATED( TGT%R ) ) THEN
-         PRINT *,'AD_SOLVE_T1X_SET_BIEF_OBJ  VECTOR COMPONENT R ',
-     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
-     $        ' SIZE ::: ', SIZE(TGT%R), ' TWHAT :: ', TWHAT,
-     $        ' SWHAT :: ', TWHAT
+c$$$         PRINT *,'AD_SOLVE_T1X_SET_BIEF_OBJ  VECTOR COMPONENT R ',
+c$$$     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
+c$$$     $        ' SIZE ::: ', SIZE(TGT%R), ' TWHAT :: ', TWHAT,
+c$$$     $        ' SWHAT :: ', TWHAT
          IF ( SWHAT .EQ. 0 ) THEN
             CALL DCO_T1S_SET( TGT%R, DCO_T1S_GET_VALUE(SRC%R), TWHAT)
          ELSEIF ( SWHAT .EQ. 1 ) THEN
@@ -46,8 +46,8 @@
 !!!   TYPE(BIEF_OBJ), POINTER :: D
       IF ( 3 .EQ. TGT%TYPE ) THEN
          IF ( ASSOCIATED( TGT%D ) ) THEN
-            PRINT *,'AD_SOLVE_T1X_SET_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' DT ', TGT%TYPDIA,  ' SD ', SIZE(TGT%D%R) 
+c$$$            PRINT *,'AD_SOLVE_T1X_SET_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$     $           ' DT ', TGT%TYPDIA,  ' SD ', SIZE(TGT%D%R) 
             CALL AD_SOLVE_T1X_SET_BIEF_OBJ( TGT%D, TWHAT, SRC%D, SWHAT,
      $           RECLVL+1 )
          END IF
@@ -55,8 +55,8 @@
 !!!   TYPE(BIEF_OBJ), POINTER :: X
       IF ( 3 .EQ. TGT%TYPE ) THEN
          IF ( ASSOCIATED( TGT%X ) ) THEN
-            PRINT *,'AD_SOLVE_T1X_SET_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' ODT ', TGT%TYPEXT,  ' SOD ', SIZE(TGT%X%R)
+c$$$            PRINT *,'AD_SOLVE_T1X_SET_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$     $           ' ODT ', TGT%TYPEXT,  ' SOD ', SIZE(TGT%X%R)
             CALL AD_SOLVE_T1X_SET_BIEF_OBJ( TGT%X, TWHAT, SRC%X, SWHAT,
      $           RECLVL+1  )
          END IF
@@ -70,9 +70,6 @@
             CALL AD_SOLVE_T1X_SET_BIEF_OBJ( TGT%ADR(I)%P, TWHAT, 
      $           SRC%ADR(I)%P, SWHAT, RECLVL+1  )
          END DO
-!         DO I = TGT%N+1, TGT%MAXBLOCK   
-!            NULLIFY( TGT%ADR(I)%P )
-!         END DO
       END IF
 
       END SUBROUTINE AD_SOLVE_T1X_SET_BIEF_OBJ

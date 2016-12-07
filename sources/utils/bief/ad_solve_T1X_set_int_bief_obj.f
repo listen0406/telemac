@@ -31,9 +31,9 @@
 !       FOR VECTORS
 !
       IF ( ASSOCIATED( TGT%R ) ) THEN
-         PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  VECTOR COMPONENT R ',
-     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
-     $        ' SIZE ::: ', SIZE(TGT%R), ' WHAT :: ', WHAT
+c$$$         PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  VECTOR COMPONENT R ',
+c$$$     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
+c$$$     $        ' SIZE ::: ', SIZE(TGT%R), ' WHAT :: ', WHAT
          CALL DCO_T1S_SET( TGT%R, VAL, WHAT)
       END IF
 !
@@ -42,16 +42,16 @@
 !!!   TYPE(BIEF_OBJ), POINTER :: D
       IF ( 3 .EQ. TGT%TYPE ) THEN
          IF ( ASSOCIATED( TGT%D ) ) THEN
-            PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' DT ', TGT%TYPDIA,  ' SD ', SIZE(TGT%D%R) 
+c$$$            PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$     $           ' DT ', TGT%TYPDIA,  ' SD ', SIZE(TGT%D%R) 
             CALL AD_SOLVE_T1X_SET_INT_BIEF_OBJ(TGT%D, WHAT,VAL,RECLVL+1)
          END IF
       END IF
 !!!   TYPE(BIEF_OBJ), POINTER :: X
       IF ( 3 .EQ. TGT%TYPE ) THEN
          IF ( ASSOCIATED( TGT%X ) ) THEN
-            PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
-     $           ' ODT ', TGT%TYPEXT,  ' SOD ', SIZE(TGT%X%R)
+c$$$            PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$     $           ' ODT ', TGT%TYPEXT,  ' SOD ', SIZE(TGT%X%R)
             CALL AD_SOLVE_T1X_SET_INT_BIEF_OBJ(TGT%X,WHAT,VAL,RECLVL+1)
          END IF
       END IF
@@ -64,9 +64,6 @@
             CALL AD_SOLVE_T1X_SET_INT_BIEF_OBJ( TGT%ADR(I)%P,
      $           WHAT, VAL, RECLVL+1  )
          END DO
-!         DO I = TGT%N+1, TGT%MAXBLOCK   
-!            NULLIFY( TGT%ADR(I)%P )
-!         END DO
       END IF
 
       END SUBROUTINE AD_SOLVE_T1X_SET_INT_BIEF_OBJ
