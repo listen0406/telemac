@@ -5,8 +5,8 @@
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
 /
-/COUPLING WITH                    = 'SISYPHE'
-/COUPLING PERIOD FOR SISYPHE      = 1
+COUPLING WITH                    = 'SISYPHE'
+COUPLING PERIOD FOR SISYPHE      = 1
 SISYPHE STEERING FILE            = sis_t1v.cas
 FORTRAN FILE                     :  t2d_yen_t1v.f
 /FORTRAN FILE = t2d_schoenAD.f
@@ -38,11 +38,11 @@ COMPUTATION CONTINUED                       : YES
 /                        ALGORITHMIC DIFFERENTIATION OPTIONS
 /----------------------------------------------------------------------
 /
-NUMBER OF PRIVATE ARRAYS = 4
-/NUMBER OF DERIVATIVES = 5
-/NAMES OF DERIVATIVES : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
+/NUMBER OF PRIVATE ARRAYS = 4
+NUMBER OF DERIVATIVES = 5
+NAMES OF DERIVATIVES : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
 /
-AD SYMBOLIC LINEAR SOLVER = YES
+AD SYMBOLIC LINEAR SOLVER = NO
 AD LINEAR SOLVER RESET DERIVATIVES = NO
 AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
 /

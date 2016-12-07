@@ -327,7 +327,7 @@
 !        SECSIP%R = 3.D0 * SECSIP%R
 
         CALL DCO_T1V_SET( ALTSIP%R, 1.D0, 1, 1 )
-        CALL DCO_T1V_SET( SECSIP%R, 1.D0, 1, 1 )
+        CALL DCO_T1V_SET( SECSIP%R, 1.D0, 1, 2 )
 
         !!  reset tangent output space
         PRIVE%ADR(1)%P%R = 0.D0
@@ -350,9 +350,10 @@
         CALL DCO_T1V_GET( T%ADR(1)%P%R, PRIVE%ADR(1)%P%R, 1, 1 )
 
 !       WATER EXCHANGE
-        CALL DCO_T1V_GET( SMH%R , PRIVE%ADR(2)%P%R, 1, 1 )
+        CALL DCO_T1V_GET( SMH%R , PRIVE%ADR(2)%P%R, 1, 2 )
 
         CALL DCO_T1V_GET( H%R   , PRIVE%ADR(3)%P%R, 1, 1 )
+        CALL DCO_T1V_GET( H%R   , PRIVE%ADR(4)%P%R, 1, 2 )
 !       
 !       CALL DCO_T1V_GET( DSIP%R, PRIVE%ADR(4)%P%R, 1 )
 

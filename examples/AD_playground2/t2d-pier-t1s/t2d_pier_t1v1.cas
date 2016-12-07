@@ -1,0 +1,86 @@
+/PARALLEL PROCESSORS : 16
+/
+/----------------------------------------------------------------------
+/                      FILE DEFINITION
+/----------------------------------------------------------------------
+/ 
+FORTRAN FILE                           : 't2d_pier_t1v.f'
+BOUNDARY CONDITIONS FILE               : 't2d_pier.cli'
+GEOMETRY FILE                          : 't2d_pier.geo'
+RESULTS FILE                           : 't2d_pier_t1v.srf'
+/COMPUTATION CONTINUED : YES
+/PREVIOUS COMPUTATION FILE              : 't2d_pier_init_le.srf'
+/----------------------------------------------------------------------
+/                        GENERAL OPTIONS
+/----------------------------------------------------------------------
+/
+TITLE : 'donau_voest'
+/
+TIME STEP                                   : 0.001D0 /0,02 danach; reicht mehr als nur, pildepon hatte 0,4
+NUMBER OF TIME STEPS                        : 150 / 250000
+GRAPHIC PRINTOUT PERIOD                     : 10
+LISTING PRINTOUT PERIOD                     : 10
+/
+/----------------------------------------------------------------------
+/                        ALGORITHMIC DIFFERENTIATION OPTIONS
+/----------------------------------------------------------------------
+/
+NUMBER OF DERIVATIVES = 2
+NAMES OF DERIVATIVES : 'dU dZF';'dV dZF'
+/
+VARIABLES FOR GRAPHIC PRINTOUTS      : 'U,V,S,B,H,Q,M,W,US,L,C,AD*'
+/
+/AD NUMBER OF DIRECTIONS   :  1
+AD SYMBOLIC LINEAR SOLVER :  NO
+AD LINEAR SOLVER RESET DERIVATIVES = YES
+AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
+/
+/----------------------------------------------------------------------
+/                    BOUNDARY CONDITIONS
+/----------------------------------------------------------------------
+/
+PRESCRIBED ELEVATIONS                       : 1.8D0; 1.8D0
+PRESCRIBED FLOWRATES                        : 25.D0; 25.D0
+VELOCITY PROFILES                           : 5;5
+/
+/----------------------------------------------------------------------
+/                      INITIAL CONDITIONS
+/----------------------------------------------------------------------
+INITIAL CONDITIONS                          :'CONSTANT ELEVATION'
+INITIAL ELEVATION                           : 1.8D0
+
+/
+/----------------------------------------------------------------------
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------
+/
+TREATMENT OF THE LINEAR SYSTEM              : 2   /wie pildepon
+TIDAL FLATS                                 : YES
+MASS-BALANCE                                : YES
+TYPE OF ADVECTION                           : 1
+/TREATMENT OF NEGATIVE DEPTHS                : 2 /brauchts für advection 13, 14, 15
+/CONTINUITY CORRECTION                       : YES /brauchts für advection 13, 14, 15 und für  TREATMENT OF NEGATIVE DEPTHS                : 2
+/SUPG OPTION                                 : 2;0 /0 brauchts für TREATMENT OF NEGATIVE DEPTHS : 2
+IMPLICITATION FOR DEPTH                     : 0.5D0
+IMPLICITATION FOR VELOCITY                  : 0.5D0
+/DISCRETIZATIONS IN SPACE                    : 12;11 /aus pildepon, führte bei der voestbrücke zu wasserspitzen bei den pfeilern
+SOLVER                                      : 1  /aus pildepon
+SOLVER ACCURACY                             : 1e-10
+/MASS-LUMPING ON VELOCITY                    : 1.  /aus pildepon
+/MASS-LUMPING ON H                           : 1.  /TREATMENT OF NEGATIVE DEPTHS : 2 braucht diese Option
+/
+/----------------------------------------------------------------------
+/                       TURBULENCE MODEL
+/----------------------------------------------------------------------
+/
+TURBULENCE MODEL                            : 1 / 1 bei pildepon, 2 Elder, 3 kE
+VELOCITY DIFFUSIVITY                        : 1.E-12 /10. für den Berechnungsstart; default 10⁻6
+/
+/--------------------------------------------------------/
+/   FRICTION PARAMETERS                                  /
+/--------------------------------------------------------/
+LAW OF BOTTOM FRICTION            = 3
+FRICTION COEFFICIENT              = 37
+/
+&ETA
+&FIN

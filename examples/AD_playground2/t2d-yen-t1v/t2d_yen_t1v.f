@@ -20,13 +20,13 @@
         INTEGER                         :: I
         CALL DCO_T1V_SET( CHESTR%R,       1.D0, 1, 5 )
 !! INITIALISE OUTPUT TANGETS TO ZERO 
-!        DO I = 1, NADVAR
-!           ADVAR%ADR(i)%P%R = 0.D0
-!        END DO
-        PRIVE%ADR(1)%P%R = 0.D0        
-        PRIVE%ADR(2)%P%R = 0.D0        
-        PRIVE%ADR(3)%P%R = 0.D0        
-        PRIVE%ADR(4)%P%R = 0.D0        
+        DO I = 1, NADVAR
+           ADVAR%ADR(i)%P%R = 0.D0
+        END DO
+!        PRIVE%ADR(1)%P%R = 0.D0        
+!        PRIVE%ADR(2)%P%R = 0.D0        
+!        PRIVE%ADR(3)%P%R = 0.D0        
+!        PRIVE%ADR(4)%P%R = 0.D0        
 !! DO THE SEEDING OF TANGENTS
       END SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
 
@@ -37,27 +37,27 @@
         INTEGER, SAVE                   :: CNT = 0
         INTEGER                         :: I
 
-        PRINT *,'  SIZE(E%R) :: ',SIZE(E%R), SIZE(PRIVE%ADR(1)%P%R)
-        CALL DCO_T1V_GET( E%R, PRIVE%ADR(1)%P%R, 1, 1 )
-        CALL DCO_T1V_GET( E%R, PRIVE%ADR(2)%P%R, 1, 2 )
-        CALL DCO_T1V_GET( E%R, PRIVE%ADR(3)%P%R, 1, 3 )
-        CALL DCO_T1V_GET( E%R, PRIVE%ADR(4)%P%R, 1, 4 )
-!        PRINT *,'  SIZE(E%R) :: ',SIZE(E%R), SIZE(ADVAR%ADR(1)%P%R)
-!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(1)%P%R, 1, 1 )
-!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(2)%P%R, 1, 2 )
-!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(3)%P%R, 1, 3 )
-!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(4)%P%R, 1, 4 )
-!        CALL DCO_T1V_GET( E%R, ADVAR%ADR(5)%P%R, 1, 5 )
+        PRINT *,'  SIZE(E%R) :: ', SIZE(E%R), SIZE(PRIVE%ADR(1)%P%R)
+!        CALL DCO_T1V_GET( E%R, PRIVE%ADR(1)%P%R, 1, 1 )
+!        CALL DCO_T1V_GET( E%R, PRIVE%ADR(2)%P%R, 1, 2 )
+!        CALL DCO_T1V_GET( E%R, PRIVE%ADR(3)%P%R, 1, 3 )
+!        CALL DCO_T1V_GET( E%R, PRIVE%ADR(4)%P%R, 1, 4 )
+        PRINT *,'  SIZE(E%R) :: ',SIZE(E%R), SIZE(ADVAR%ADR(1)%P%R)
+        CALL DCO_T1V_GET( E%R, ADVAR%ADR(1)%P%R, 1, 1 )
+        CALL DCO_T1V_GET( E%R, ADVAR%ADR(2)%P%R, 1, 2 )
+        CALL DCO_T1V_GET( E%R, ADVAR%ADR(3)%P%R, 1, 3 )
+        CALL DCO_T1V_GET( E%R, ADVAR%ADR(4)%P%R, 1, 4 )
+        CALL DCO_T1V_GET( E%R, ADVAR%ADR(5)%P%R, 1, 5 )
 !
         CNT = CNT+1
-        DO I = 1, 4
-           WRITE(LU,*) '# AD NORM || PRIVE',i,'||  (',
-     $          CNT,')  :: ',  SQRT(SUM(PRIVE%ADR(i)%P%R**2))
-        END DO
-!        DO I = 1, NADVAR
-!           WRITE(LU,*) '# AD NORM ||',TRIM(NAMES_ADVAR(i)),'||  (',
-!     $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
+!        DO I = 1, 4
+!           WRITE(LU,*) '# AD NORM || PRIVE',i,'||  (',
+!     $          CNT,')  :: ',  SQRT(SUM(PRIVE%ADR(i)%P%R**2))
 !        END DO
+        DO I = 1, NADVAR
+           WRITE(LU,*) '# AD NORM ||',TRIM(NAMES_ADVAR(i)),'||  (',
+     $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
+        END DO
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
 #endif !  COMPAD
 !                       *****************
