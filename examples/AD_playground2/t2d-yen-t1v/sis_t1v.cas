@@ -18,6 +18,17 @@ TITLE : 'Yen-180-bend'
 VARIABLES FOR GRAPHIC PRINTOUTS = 
 'U,V,S,E,H,B,KS,CS1,TOB,M,N,P'
 /
+/----------------------------------------------------------------------
+/                        ALGORITHMIC DIFFERENTIATION OPTIONS
+/----------------------------------------------------------------------
+/
+/NUMBER OF DERIVATIVES = 5
+/NAMES OF DERIVATIVES : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
+/
+AD SYMBOLIC LINEAR SOLVER = YES
+/AD LINEAR SOLVER RESET DERIVATIVES = NO
+/AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
+/
 /----------------------------------------------
 / SISYPHE NUMERICAL ALGORITHMS
 /----------------------------------------------
