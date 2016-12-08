@@ -5,8 +5,8 @@
 /                      FILE DEFINITION
 /----------------------------------------------------------------------
 /
-/COUPLING WITH                    = 'SISYPHE'
-/COUPLING PERIOD FOR SISYPHE      = 1
+COUPLING WITH                    = 'SISYPHE'
+COUPLING PERIOD FOR SISYPHE      = 1
 SISYPHE STEERING FILE            = sis_t1v.cas
 FORTRAN FILE                     :  t2d_yen_t1v.f
 /FORTRAN FILE = t2d_schoenAD.f
