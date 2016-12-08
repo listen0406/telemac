@@ -1,6 +1,6 @@
 FORTRAN FILE=      t2d_rheinAD.f
 TITLE = '99_25d'
-NUMBER OF PRIVATE ARRAYS = 4
+/NUMBER OF PRIVATE ARRAYS = 4
 INITIAL GUESS FOR H =  0
 INITIAL GUESS FOR U =  0
 /PARALLEL PROCESSORS       = 60
@@ -21,7 +21,7 @@ LIQUID BOUNDARIES FILE    = '25d_Q950-7000_mF4.qsl'
 /------------------------------------------------------------------------------
 TIME STEP                         = 4.0
 /NUMBER OF TIME STEPS              = 135000 /  6,25d for 4s * 4 = 25 days 
-NUMBER OF TIME STEPS              = 100 
+NUMBER OF TIME STEPS              = 100
 /NUMBER OF TIME STEPS = 3600
 COUPLING WITH                     = 'INTER-SISYPHE'
 COUPLING PERIOD FOR SISYPHE       = 10
@@ -30,14 +30,25 @@ INITIAL TIME SET TO ZERO          = YES
 /                   OUTPUT
 /------------------------------------------------------------------------------
 VARIABLES FOR GRAPHIC PRINTOUTS                 = 
-'U,V,B,H,S,Q,M,W,L,F,K,E,D,TOB,QS,E,N,O,R,Z'
+/'U,V,B,H,S,Q,M,W,L,F,K,E,D,TOB,QS,E,N,O,R,Z'
+'U,V,B,H,S,Q,M,W,L,F,K,E,D,TOB,QS,E,AD*'
 /GRAPHIC PRINTOUT PERIOD                         =  1800 / 1h for 4s
 /LISTING PRINTOUT PERIOD                         =  1800 / 1h for 4s
-GRAPHIC PRINTOUT PERIOD                         =  1 / 1h for 4s
-LISTING PRINTOUT PERIOD                         =  1 / 1h for 4s
+GRAPHIC PRINTOUT PERIOD                         =  10 / 1h for 4s
+LISTING PRINTOUT PERIOD                         =  10 / 1h for 4s
 /GRAPHIC PRINTOUT PERIOD = 100
 /LISTING PRINTOUT PERIOD = 100
 MASS-BALANCE                                    = YES
+/----------------------------------------------------------------------
+/                        ALGORITHMIC DIFFERENTIATION OPTIONS
+/----------------------------------------------------------------------
+/
+NUMBER OF DERIVATIVES = 4
+NAMES OF DERIVATIVES : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
+/
+AD SYMBOLIC LINEAR SOLVER = YES
+AD LINEAR SOLVER RESET DERIVATIVES = NO
+AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
 /------------------------------------------------------------------------------
 /                   CONSTANTS
 /------------------------------------------------------------------------------

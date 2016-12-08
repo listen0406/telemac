@@ -5,40 +5,55 @@
       USE DECLARATIONS_SISYPHE
       IMPLICIT NONE
 
-! seed the grain size of fraction 5
-         CALL DCO_T1S_SET( FDM(5),         1.D0, 1 )
+!! INITIALISE OUTPUT TANGETS TO ZERO                                                                                 
+!        DO I = 1, NADVAR
+!           ADVAR%ADR(i)%P%R = 0.D0
+!        END DO
+
+! seed the grain size of fraction 6 (dm(6) = 0.012)
+! 1m ist nur, um explodierende Tangenten zu bekommen... besser ist 1mm
+         CALL DCO_T1S_SET( FDM(6),         1.D0, 1 )
 !
       END SUBROUTINE AD_SISYPHE_INITIALISATION_END
 
       SUBROUTINE AD_TELEMAC2D_INITIALISATION_END  
       USE DECLARATIONS_TELEMAC2D
       IMPLICIT NONE
+      INTEGER I
+      
 
-!	 print*,'SET PRIVATE ARRAYS TO 0'
-         PRIVE%ADR(1)%P%R= 0.D0
-         PRIVE%ADR(2)%P%R= 0.D0
-         PRIVE%ADR(3)%P%R= 0.D0
-	 PRIVE%ADR(4)%P%R= 0.D0
+!! INITIALISE OUTPUT TANGETS TO ZERO
+        DO I = 1, NADVAR
+           ADVAR%ADR(i)%P%R = 0.D0
+        END DO
+! roughness coefficient
+!           CALL DCO_T1S_SET( CHESTR%R, 1.D-3, 1 )                                                                  
+! 
+
+
       END SUBROUTINE AD_TELEMAC2D_INITIALISATION_END
 	  
       SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_SISYPHE, ONLY : ZR
+      USE DECLARATIONS_SISYPHE, ONLY : E
+      IMPLICIT NONE
 
       INTEGER I
-      DOUBLE PRECISION AAA,CUTVALUE
-      PARAMETER CUTVALUE=1.D0
+!      DOUBLE PRECISION AAA,CUTVALUE
+!      PARAMETER CUTVALUE=1.D0
 		  
 !      Print*,'GET TANGENT H,U,V,S'		  
-      CALL DCO_T1S_GET( H%R, PRIVE%ADR(1)%P%R, 1 )		  
-      CALL DCO_T1S_GET( U%R, PRIVE%ADR(2)%P%R, 1 )
-      CALL DCO_T1S_GET( V%R, PRIVE%ADR(3)%P%R, 1 )
-      CALL DCO_T1S_GET( ZF%R, PRIVE%ADR(4)%P%R, 1 )
+ 
+        CALL DCO_T1S_GET( E%R, ADVAR%ADR(1)%P%R, 1 )
+        CALL DCO_T1S_GET( H%R, ADVAR%ADR(2)%P%R, 1 )
+        CALL DCO_T1S_GET( U%R, ADVAR%ADR(3)%P%R, 1 )
+        CALL DCO_T1S_GET( V%R, ADVAR%ADR(4)%P%R, 1 )
 
-      PRINT *,'# SENSNORM 1 :: ', SQRT(SUM(PRIVE%ADR(1)%P%R**2))
-      PRINT *,'# SENSNORM 2 :: ', SQRT(SUM(PRIVE%ADR(2)%P%R**2))
-      PRINT *,'# SENSNORM 3 :: ', SQRT(SUM(PRIVE%ADR(3)%P%R**2))
-      PRINT *,'# SENSNORM 4 :: ', SQRT(SUM(PRIVE%ADR(4)%P%R**2))
+
+!      PRINT *,'# SENSNORM 1 :: ', SQRT(SUM(ADVAR%ADR(1)%P%R**2))
+!      PRINT *,'# SENSNORM 2 :: ', SQRT(SUM(ADVAR%ADR(2)%P%R**2))
+!      PRINT *,'# SENSNORM 3 :: ', SQRT(SUM(ADVAR%ADR(3)%P%R**2))
+!      PRINT *,'# SENSNORM 4 :: ', SQRT(SUM(ADVAR%ADR(4)%P%R**2))
 
 		  
 c$$$! truncation of exploding tangents

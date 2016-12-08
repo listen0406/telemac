@@ -6,7 +6,7 @@
 #  define COMPAD_SYMBOLIC_LINSOLVE
 #endif
 
-#if defined COMPAD_DCO_T1S_RC || COMPAD_DCO_T1S_FD
+#if defined COMPAD_DCO_T1S_FD
 #  undef COMPAD_SYMBOLIC_LINSOLVE
 #endif
 
@@ -105,7 +105,7 @@
 !
       IF ( .NOT. AD_SYMBLINSOLV ) THEN
 !
-         WRITE(LU,*)' AD_SOLVE::  not requested'
+         WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER ::  not requested'
 !
 !       0.1 SOLVE ORIGINAL SYSTEM
 !
@@ -120,7 +120,7 @@
 !
 #ifdef COMPAD_SYMBOLIC_LINSOLVE
 !
-      WRITE(LU,*)' AD_SOLVE::  REQUESTED'
+      WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER ::  REQUESTED'
 !
 !     1. SYMBOLIC LINEAR SOLVER
 !
@@ -185,6 +185,14 @@
 
       CALL MATRBL( 'X=X+CAY ', X=B1 , A=A1, Y=XS, C=-1.D0, MESH=MESH )
       
+!      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( A1, 0, A, 1, 1 )
+!      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( A1,  1, 0, 1 )
+
+!      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( TB, 0, 0, 1 )
+!      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( TB, 1, 0, 1 )
+
+!      CALL SOLVE(X1A,A1,B1,TB,CFG,INFOGR,MESH,AUX)
+      
       CALL SOLVE(X1A,A0,B1,TB,CFG,INFOGR,MESH,AUX)
       
 !
@@ -204,8 +212,10 @@
 !      
       CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( X, 0, XS, 0, 1 )
 !
-      CALL OS( 'X=X+Y   ' , X=X1A, Y=X1B )
-      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( X, 1, X1A, 0, 1 )
+!      CALL  AD_SOLVE_T1X_SET_INT_BIEF_OBJ( X,  1, 0, 1 )
+
+      CALL OS( 'X=X+Y   ' , X=X1B, Y=X1A )
+      CALL  AD_SOLVE_T1X_SET_BIEF_OBJ( X, 1, X1B, 0, 1 )
       
       return
 !
