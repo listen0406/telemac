@@ -96,10 +96,7 @@
 !     DENY REQUEST OF SYMBOLIC LINEAR SOLVER IF NOT AVAILABLE
 !
 #ifndef COMPAD_SYMBOLIC_LINSOLVE
-       WRITE(LU,*)' AD_SOLVE::  TURNING OFF AD_SYMBLINSOLV'
-       AD_SYMBLINSOLV = .FALSE.
-#else
-       WRITE(LU,*)' AD_SOLVE::  AD_SYMBLINSOLV POSSIBLE'
+      AD_SYMBLINSOLV = .FALSE.
 #endif COMPAD_SYMBOLIC_LINSOLVE
 !
 !-----------------------------------------------------------------------
