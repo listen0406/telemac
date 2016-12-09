@@ -1571,6 +1571,12 @@
       CALL BIEF_ALLVEC_IN_BLOCK(ADVAR,NADVAR,1,'AD    ',IELMX,1,2,MESH)
       IF( NADVAR.GT.0 ) THEN
         DO I = 1,NADVAR
+!! COMPAD-DCO  BEGIN  JR2016 
+!!  Initialise to 0.D0
+!           ADVAR%ADR(I)%P%R=0.D0
+!! COMPAD-DCO  original code
+!!
+!! COMPAD-DCO  END    JR2016 
           CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
 !
           IF( J.GT.MAXVAR ) THEN

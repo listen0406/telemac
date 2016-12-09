@@ -19,11 +19,6 @@
         !! DOUBLE PRECISION       
         FD_CHECK_EPS          = 1e-8
         !! INTEGER                
-!!        FD_CHECK_MINDIGITS    = 6
-        !! INTEGER
-!!        FD_CHECK_MINBITS      = 40 
-        !       should correspond to EXPONENT(10.D0**MINDIGITS)
-        !! DOUBLE PRECISION
 !!        FD_CHECK_ABS_IGNORE   = 1e-4
         !! LOGICAL
         FD_CHECK_SHOW_ALWAYS  = .FALSE.
@@ -35,8 +30,20 @@
         FD_CHECK_SHOW_BITS    = .FALSE.
         !!LOGICAL
         FD_CHECK_SHOW_EXPOS   = .FALSE.
-        !!INTEGER
-!!        FD_TEST_COUNTER = 1
+
+c$$$       FD_CHECK_SET_MINDIGITS
+c$$$       FD_CHECK_GET_MINDIGITS
+c$$$       FD_CHECK_SET_ABS_IGNORE
+c$$$       FD_CHECK_GET_ABS_IGNORE
+
+!  INTERFACE VAL2
+!     MODULE PROCEDURE  val2_ct, val2_r, val2_d, val2_i
+!  END INTERFACE
+
+!  INTERFACE FDACT
+!     MODULE PROCEDURE  fdact_ct, fdact_r, fdact_d, fdact_i
+!  END INTERFACE
+ 
 
 !
 !
@@ -50,11 +57,11 @@
 ! 6: warte auf INTEGER input 
 ! 7: IOC  iochannel für ausgabe
 ! 8: check_tellwhat
-          CALL DCO_T1S_CHECK_DERIV_SETUP( .TRUE.  , -1.01D0, 1.01D0,
-     $         .TRUE. , .TRUE., .FALSE.  ) !, 6, .FALSE. )
+!          CALL DCO_T1S_CHECK_DERIV_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+!     $         .TRUE. , .TRUE., .FALSE.  ) !, 6, .FALSE. )
 
-          CALL DCO_T1S_CHECK_VALUE_SETUP( .TRUE.  , -1.01D0, 1.01D0,
-     $         .TRUE. , .FALSE., .FALSE. ) !, 6, .FALSE. )
+!          CALL DCO_T1S_CHECK_VALUE_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+!     $         .TRUE. , .FALSE., .FALSE. ) !, 6, .FALSE. )
 
 ! CHECK for non finite IEEE values (INF,NAN, etc )
 ! DCO_T1S_CHECK_IEEE_SETUP
@@ -65,7 +72,7 @@
 ! 3: warte auf INTEGER input 
 ! 4: IOC  iochannel für ausgabe
 ! 5: check_tellwhat
-          CALL DCO_T1S_CHECK_IEEE_SETUP( .TRUE., .TRUE., .TRUE. ) 
+!          CALL DCO_T1S_CHECK_IEEE_SETUP( .TRUE., .TRUE., .TRUE. ) 
 !
 !! set breakpoint in gdb to find violations:
 !!!!

@@ -34,9 +34,11 @@
         CALL DCO_T1S_GET( V%R, ADVAR%ADR(4)%P%R, 1 )
 !
         CNT = CNT+1
+        WRITE(LU,*) '# AD NADVAR  :: ', NADVAR
         DO I = 1, NADVAR
            WRITE(LU,*) '# AD NORM ||',TRIM(NAMES_ADVAR(i)),'||  (',
      $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
+!     $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
         END DO
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
 #endif !  COMPAD_DCOT1S

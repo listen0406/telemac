@@ -1,5 +1,5 @@
 !                    *******************
-                     RECURSIVE SUBROUTINE AD_SOLVE_T1X_SET_INT_BIEF_OBJ
+                     RECURSIVE SUBROUTINE AD_T1X_SET_INT_BIEF_OBJ
 !                    *******************
 !
      &( TGT, WHAT, VAL, RECLVL )
@@ -31,7 +31,7 @@
 !       FOR VECTORS
 !
       IF ( ASSOCIATED( TGT%R ) ) THEN
-c$$$         PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  VECTOR COMPONENT R ',
+c$$$         PRINT *,'AD_T1X_SET_INT_BIEF_OBJ  VECTOR COMPONENT R ',
 c$$$     $        'ASSOCIATED :: ', TGT%NAME, TGT%TYPE, TGT%FATHER,
 c$$$     $        ' SIZE ::: ', SIZE(TGT%R), ' WHAT :: ', WHAT
          CALL DCO_T1S_SET( TGT%R, VAL, WHAT)
@@ -42,17 +42,17 @@ c$$$     $        ' SIZE ::: ', SIZE(TGT%R), ' WHAT :: ', WHAT
 !!!   TYPE(BIEF_OBJ), POINTER :: D
       IF ( 3 .EQ. TGT%TYPE ) THEN
          IF ( ASSOCIATED( TGT%D ) ) THEN
-c$$$            PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$            PRINT *,'AD_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
 c$$$     $           ' DT ', TGT%TYPDIA,  ' SD ', SIZE(TGT%D%R) 
-            CALL AD_SOLVE_T1X_SET_INT_BIEF_OBJ(TGT%D, WHAT,VAL,RECLVL+1)
+            CALL AD_T1X_SET_INT_BIEF_OBJ(TGT%D, WHAT,VAL,RECLVL+1)
          END IF
       END IF
 !!!   TYPE(BIEF_OBJ), POINTER :: X
       IF ( 3 .EQ. TGT%TYPE ) THEN
          IF ( ASSOCIATED( TGT%X ) ) THEN
-c$$$            PRINT *,'AD_SOLVE_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
+c$$$            PRINT *,'AD_T1X_SET_INT_BIEF_OBJ  MATRIX DIAGONAL ',
 c$$$     $           ' ODT ', TGT%TYPEXT,  ' SOD ', SIZE(TGT%X%R)
-            CALL AD_SOLVE_T1X_SET_INT_BIEF_OBJ(TGT%X,WHAT,VAL,RECLVL+1)
+            CALL AD_T1X_SET_INT_BIEF_OBJ(TGT%X,WHAT,VAL,RECLVL+1)
          END IF
       END IF
 !
@@ -61,9 +61,9 @@ c$$$     $           ' ODT ', TGT%TYPEXT,  ' SOD ', SIZE(TGT%X%R)
 !!!           TYPE(POINTER_TO_BIEF_OBJ), POINTER, DIMENSION(:) :: ADR
       IF ( ASSOCIATED( TGT%ADR ) ) THEN
          DO I = 1, TGT%N
-            CALL AD_SOLVE_T1X_SET_INT_BIEF_OBJ( TGT%ADR(I)%P,
+            CALL AD_T1X_SET_INT_BIEF_OBJ( TGT%ADR(I)%P,
      $           WHAT, VAL, RECLVL+1  )
          END DO
       END IF
 
-      END SUBROUTINE AD_SOLVE_T1X_SET_INT_BIEF_OBJ
+      END SUBROUTINE AD_T1X_SET_INT_BIEF_OBJ

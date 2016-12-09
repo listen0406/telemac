@@ -599,6 +599,11 @@
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
           CALL ADDBLO(VARSOR,ADVAR%ADR(I)%P)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!  Initialise to 0.D0
+!          ADVAR%ADR(I)%P%R=0.D0
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
           CALL AD_ALLVEC_SISYPHE(I,ADVAR%ADR(I)%P)
         ENDDO
       ENDIF
