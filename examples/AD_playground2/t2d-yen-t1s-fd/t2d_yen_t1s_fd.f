@@ -1,4 +1,15 @@
 #ifdef COMPAD_DCO_T1S
+      SUBROUTINE AD_TELEMAC2D_MAIN_INIT
+        USE DECLARATIONS_SISYPHE
+        IMPLICIT NONE
+        INTEGER                         :: I
+        !! PRINT ALWAYS                         (LOGICAL)
+        FD_CHECK_SHOW_ALWAYS  = .FALSE.
+        !! SHOW ARGUMENTS TOO                   (LOGICAL)
+        FD_CHECK_SHOW_ARGS    = .FALSE.
+      END SUBROUTINE AD_TELEMAC2D_MAIN_INIT
+
+
       SUBROUTINE AD_SISYPHE_INITIALISATION_END
         USE DECLARATIONS_SISYPHE
         IMPLICIT NONE
@@ -16,34 +27,29 @@
 !
 !  CHECK TANGENTS AGAINST FINITE DIFFERENCES
 !
-        !! DOUBLE PRECISION       
+        !! EPSILON for FINITE DIFFERENCES       (DOUBLE PRECISION)       
         FD_CHECK_EPS          = 1e-8
-        !! INTEGER                
-!!        FD_CHECK_ABS_IGNORE   = 1e-4
-        !! LOGICAL
+
+        !! PRINT ALWAYS                         (LOGICAL)
         FD_CHECK_SHOW_ALWAYS  = .FALSE.
-        !! LOGICAL
+
+        !! SHOW ARGUMENTS TOO                   (LOGICAL)
         FD_CHECK_SHOW_ARGS    = .FALSE.
-        !! LOGICAL
-        FD_CHECK_SHOW_FD      = .FALSE.
-        !! LOGICAL
-        FD_CHECK_SHOW_BITS    = .FALSE.
-        !!LOGICAL
-        FD_CHECK_SHOW_EXPOS   = .FALSE.
 
-c$$$       FD_CHECK_SET_MINDIGITS
-c$$$       FD_CHECK_GET_MINDIGITS
-c$$$       FD_CHECK_SET_ABS_IGNORE
-c$$$       FD_CHECK_GET_ABS_IGNORE
 
-!  INTERFACE VAL2
-!     MODULE PROCEDURE  val2_ct, val2_r, val2_d, val2_i
-!  END INTERFACE
+        !! NUMBER OF DIGITS THAT MUST MATCH IN FS AND T1S
+        !!   FD_CHECK_MINDIGITS      (INTEGER)   
+        !!   DEFAULT :: FD_CHECK_MINDIGITS    = 7
+        PRINT *,'   FD_CHECK_MINDIGITS :: ', FD_CHECK_GET_MINDIGITS()
+        CALL FD_CHECK_SET_MINDIGITS( 4 )
+        PRINT *,'   FD_CHECK_MINDIGITS :: ', FD_CHECK_GET_MINDIGITS()
 
-!  INTERFACE FDACT
-!     MODULE PROCEDURE  fdact_ct, fdact_r, fdact_d, fdact_i
-!  END INTERFACE
- 
+        !! DONT TEST TANGENTS WITH ABSOLUTE  VALUE LESS THAN
+        !!    FD_CHECK_ABS_IGNORE   (DOUBLE PRECISION)
+        !!    DEFAULT ::   FD_CHECK_ABS_IGNORE   = 1e-4
+        PRINT *,'   FD_CHECK_ABS_IGNORE :: ', FD_CHECK_GET_ABS_IGNORE()
+        CALL FD_CHECK_SET_ABS_IGNORE( 1.D-3 )
+        PRINT *,'   FD_CHECK_ABS_IGNORE :: ', FD_CHECK_GET_ABS_IGNORE()
 
 !
 !
@@ -113,7 +119,7 @@ c$$$       FD_CHECK_GET_ABS_IGNORE
         DO I = 1, NADVAR
            WRITE(LU,*) '# AD NORM ||',TRIM(NAMES_ADVAR(i)),'||  (',
      $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
-        END DO
+
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
 #endif !  COMPAD_DCOT1S
 

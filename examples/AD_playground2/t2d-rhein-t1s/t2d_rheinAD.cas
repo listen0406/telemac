@@ -67,8 +67,8 @@ FRICTION COEFFICIENT          = 0.03
 /------------------------------------------------------------------------------
 /                   NUMERICS
 /------------------------------------------------------------------------------
-SOLVER ACCURACY                              = 1.E-06  / 1.E-06
-PRECONDITIONING                              = 2
+SOLVER ACCURACY                              = 1.E-10  / 1.E-06
+PRECONDITIONING                              = 1
 TYPE OF ADVECTION                            = 14;5
 /5="SCHEMA PSI CONSERVATIF"
 /14="EDGE-BASED N-SCHEME"

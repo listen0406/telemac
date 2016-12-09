@@ -160,15 +160,15 @@
       CALL AD_DEEP_COPY_BIEF_OBJ( X1B, X, CNT,1 )
       CALL AD_DEEP_COPY_BIEF_OBJ( XS,  X, CNT,1 )
 
-      CALL AD_PRINT_BIEF_OBJ( X,  CNT,1,'','')
+!      CALL AD_PRINT_BIEF_OBJ( X,  CNT,1,'','')
 
-      CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL, X1A,ALL, CNT,1,'X <--> X1A','')
-      CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL, X1B,ALL, CNT,1,'X <--> X1B','')
-      CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL, XS ,ALL, CNT,1,'X <--> XS ','')
-      CALL AD_DIFF_PRINT_BIEF_OBJ( B,ALL, B0 ,ALL, CNT,1,'B <--> B0 ','')
-      CALL AD_DIFF_PRINT_BIEF_OBJ( B,ALL, B1 ,ALL, CNT,1,'B <--> B1 ','')
-      CALL AD_DIFF_PRINT_BIEF_OBJ( A,ALL, A0 ,ALL, CNT,1,'A <--> A0 ','')
-      CALL AD_DIFF_PRINT_BIEF_OBJ( A,ALL, A1 ,ALL, CNT,1,'A <--> A1 ','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL, X1A,ALL, CNT,1,'X <--> X1A','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL, X1B,ALL, CNT,1,'X <--> X1B','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL, XS ,ALL, CNT,1,'X <--> XS ','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( B,ALL, B0 ,ALL, CNT,1,'B <--> B0 ','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( B,ALL, B1 ,ALL, CNT,1,'B <--> B1 ','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( A,ALL, A0 ,ALL, CNT,1,'A <--> A0 ','')
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( A,ALL, A1 ,ALL, CNT,1,'A <--> A1 ','')
 !
 !-----------------------------------------------------------------------
 !
@@ -178,9 +178,9 @@
       CALL AD_T1X_SET_INT_BIEF_OBJ( B0,DRV, 0, 1 )
       CALL AD_T1X_SET_INT_BIEF_OBJ( XS,DRV, 0, 1 )
 
-      CALL AD_DIFF_INT_PRINT_BIEF_OBJ(A0 ,DRV, 0, CNT,1,'A0 <--> 0','')
-      CALL AD_DIFF_INT_PRINT_BIEF_OBJ(B0 ,DRV, 0, CNT,1,'B0 <--> 0','')
-      CALL AD_DIFF_INT_PRINT_BIEF_OBJ(XS ,DRV, 0, CNT,1,'XS <--> 0','')
+!      CALL AD_DIFF_INT_PRINT_BIEF_OBJ(A0 ,DRV, 0, CNT,1,'A0 <--> 0','')
+!      CALL AD_DIFF_INT_PRINT_BIEF_OBJ(B0 ,DRV, 0, CNT,1,'B0 <--> 0','')
+!      CALL AD_DIFF_INT_PRINT_BIEF_OBJ(XS ,DRV, 0, CNT,1,'XS <--> 0','')
 !
 !-----------------------------------------------------------------------
 !
@@ -212,8 +212,9 @@
       CALL AD_T1X_SET_INT_BIEF_OBJ( A1, DRV, 0, 1 )
       CALL AD_T1X_SET_INT_BIEF_OBJ( B1, DRV, 0, 1 )
       CALL AD_T1X_SET_BIEF_OBJ( B1, VAL, B, DRV, 1 )
-      CALL AD_DIFF_PRINT_BIEF_OBJ( B1, VAL, B , DRV,
-     $           CNT,1, 'VAL(B1) <--> T1S(B) ', '' )
+
+!      CALL AD_DIFF_PRINT_BIEF_OBJ( B1, VAL, B , DRV,
+!     $           CNT,1, 'VAL(B1) <--> T1S(B) ', '' )
       
       CALL SOLVE(X1B,A1,B1,TB,CFG,INFOGR,MESH,AUX)
       
@@ -225,35 +226,32 @@
       CALL AD_T1X_SET_INT_BIEF_OBJ( X1A,VAL, 0, 1 )
       CALL AD_T1X_SET_INT_BIEF_OBJ( X1A,DRV, 0, 1 )
 
-      CALL AD_T1X_SET_INT_BIEF_OBJ( B1 ,VAL, 0, 1 )
-      CALL AD_T1X_SET_INT_BIEF_OBJ( B1 ,DRV, 0, 1 )
-
       CALL AD_T1X_SET_BIEF_OBJ( A1,VAL, A,DRV, 1 )
       CALL AD_T1X_SET_INT_BIEF_OBJ( A1,DRV, 0, 1 )
+
+      CALL AD_T1X_SET_INT_BIEF_OBJ( B1 ,VAL, 0, 1 )
+      CALL AD_T1X_SET_INT_BIEF_OBJ( B1 ,DRV, 0, 1 )
 
       CALL MATRBL( 'X=X+CAY ', X=B1 , A=A1, Y=XS, C=-1.D0, MESH=MESH )
 !      CALL MATRBL( 'X=X+CAY ', X=B1 , A=A1, Y=XS, C=1.D0, MESH=MESH )
       
-!      CALL AD_T1X_SET_BIEF_OBJ( A1,VAL, A,DRV, 1 )
-!      CALL AD_T1X_SET_INT_BIEF_OBJ( A1,DRV, 0, 1 )
-
 !      CALL AD_T1X_SET_INT_BIEF_OBJ( TB,VAL, 0, 1 )
 !      CALL AD_T1X_SET_INT_BIEF_OBJ( TB,DRV, 0, 1 )
 
-!      CALL SOLVE(X1A,A1,B1,TB,CFG,INFOGR,MESH,AUX)
+      CALL SOLVE(X1A,A1,B1,TB,CFG,INFOGR,MESH,AUX)
       
-      CALL SOLVE(X1A,A0,B1,TB,CFG,INFOGR,MESH,AUX)
+!      CALL SOLVE(X1A,A0,B1,TB,CFG,INFOGR,MESH,AUX)
       
 !
 !-----------------------------------------------------------------------
 !
 !     ASSEMBLE FINAL A AND B (INOUT)
 !      
-      CALL AD_T1X_SET_BIEF_OBJ( A,VAL, A0,VAL, 1 )
-      CALL AD_T1X_SET_BIEF_OBJ( A,DRV, A0,DRV, 1 )
+      CALL AD_T1X_SET_BIEF_OBJ( A,VAL, A00,VAL, 1 )
+      CALL AD_T1X_SET_BIEF_OBJ( A,DRV, A00,DRV, 1 )
 !
-      CALL AD_T1X_SET_BIEF_OBJ( B,VAL, B0,VAL, 1 )
-      CALL AD_T1X_SET_BIEF_OBJ( B,DRV, B0,DRV, 1 )
+      CALL AD_T1X_SET_BIEF_OBJ( B,VAL, B00,VAL, 1 )
+      CALL AD_T1X_SET_BIEF_OBJ( B,DRV, B00,DRV, 1 )
 !
 !-----------------------------------------------------------------------
 !

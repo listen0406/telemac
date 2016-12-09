@@ -28,7 +28,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W,AD*'
 TIME STEP : 1.0 / 0.5
 /
 /NUMBER OF TIME STEPS :  20000 / 36000
-NUMBER OF TIME STEPS :  25  / 36000
+NUMBER OF TIME STEPS :  20000  / 36000
 GRAPHIC PRINTOUT PERIOD   : 100 /  36000 
 LISTING PRINTOUT PERIOD   : 100 /                  : 180 360 
 //
@@ -41,10 +41,10 @@ COMPUTATION CONTINUED                       : YES
 NUMBER OF DERIVATIVES = 4
 NAMES OF DERIVATIVES : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
 /
-/AD SYMBOLIC LINEAR SOLVER = YES
-AD SYMBOLIC LINEAR SOLVER = NO
-AD LINEAR SOLVER RESET DERIVATIVES = NO
-AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
+AD SYMBOLIC LINEAR SOLVER = YES
+/AD SYMBOLIC LINEAR SOLVER = NO
+/AD LINEAR SOLVER RESET DERIVATIVES = YES
+/AD LINEAR SOLVER DERIVATIVE CONVERGENCE = YES
 /
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
@@ -70,13 +70,13 @@ INITIAL TIME SET TO ZERO                    : TRUE
 /----------------------------------------------------------------------
 /
 MASS-BALANCE                                : YES
-SOLVER					    : 1
+SOLVER					    : 8
 INFORMATION ABOUT SOLVER : YES
 /
 TREATMENT OF THE LINEAR SYSTEM              : 2
 FREE SURFACE GRADIENT COMPATIBILITY         : 0.9 / 0.5
 MASS-LUMPING ON H                           : 1.
-SOLVER ACCURACY                             : 1.E-6    /  1.E-6
+SOLVER ACCURACY                             : 1.E-10    /  1.E-6
 PRECONDITIONING			            : 0
 TYPE OF ADVECTION                           : 4;5 / 1;5
 SUPG OPTION                                 : 1;1

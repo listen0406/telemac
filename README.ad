@@ -1,0 +1,235 @@
+AD-TELEMAC
+----------
+
+AD modes supported currently:
+    * T1S_RC :  Sensitivity analysis with Range Check 
+    * T1S_FD :  Sensitivity analysis inline comparison to
+                      Finite Differences (with RC)
+    * T1Vx   :  Sensitivity analysis vector mode 
+	     	      x = \{2,3,5,10,???} 
+    * T1S    :  Sensitivity analysis 
+    * A1S    :  Cheap gradients
+
+Other new features:
+    * Symbolic differentiation of linear solvers (T1S)
+    * Special AD result variables (thanks to SB)
+    * Tangent restart (in progress)
+
+Coming soon
+    * (Simple) Parallel A1S
+    * Parallel T1S
+
+
+GET AND SET UP  THE COMPILER
+----------------------------
+
+Getting the compiler}
+  * Prerequisite : shell has to be bash
+
+  * Get the compiler:
+    * git clone git@gitlab.stce.rwth-aachen.de:GROUP\_COMPAD\_v5.1\_EXTERNAL/COMPAD\_v5.1\_EXTERNAL\_BAW.git
+
+  * Install NAG license:
+    * export NAG\_KUSARI\_FILE=/home/ADCOURSE/AD\_COURSE/nag\_licence\_ad\_course\_201601
+
+  * Add nagfor_ad to PATH variable (for instance in .bashrc):
+    * export PATH=path_to_your_nagfor_ad:\${PATH}
+
+
+GET AD-TELEMAC
+--------------
+
+With git svn :
+  * svn checkout http://svn.opentelemac.org/svn/opentelemac/branches/devilray
+
+with svn :
+  * git svn clone http://svn.opentelemac.org/svn/opentelemac/branches/devilray
+
+AD-TELEMAC configuration:
+
+    * export TROOT=${PWD}
+    * export PATH=${TROOT}/scripts/python27:${PATH}
+    * export CFG=${TROOT}/configs/systel.nagfor_ad.cfg
+
+    * Alternative 
+      * run source setup.sh from within devilray directory
+ 
+
+COMPILING AD-TELEMAC
+--------------------
+
+Configurations available  in file
+     config/systel.nagfor_ad.cfg
+
+  * compileTELEMAC.py -f $CFG -c nf_t1s
+  * compileTELEMAC.py -f $CFG -c nf_t1s_dbg
+  * compileTELEMAC.py -f $CFG -c nf_t1s_rc
+  * compileTELEMAC.py -f $CFG -c nf_t1s_fd
+  * compileTELEMAC.py -f $CFG -c nf_t1v2
+  * compileTELEMAC.py -f $CFG -c nf_t1v3
+  * compileTELEMAC.py -f $CFG -c nf_t1v5
+  * compileTELEMAC.py -f $CFG -c nf_t1v10
+  * compileTELEMAC.py -f $CFG -c nf_a1s
+  * compileTELEMAC.py -f $CFG -c nf_psv
+  * compileTELEMAC.py -f $CFG -c nf_psv_dbg
+
+
+
+
+NEW AD KEYWORDS IN CAS FILES
+----------------------------
+
+New keywords
+
+   * NUMBER OF DERIVATIVES      Integer
+   * NAMES OF DERIVATIVES       Semicolon separated list of strings
+                                  each one encloses in single quotation marks
+   * AD SYMBOLIC LINEAR SOLVER                Logical
+      * turn on new symbolic solver for AD 
+
+   * AD LINEAR SOLVER RESET DERIVATIVES       Logical
+      * for iterative solver conjugate gradient only
+      * set derivatives of start point to ZERO
+
+   * AD LINEAR SOLVER DERIVATIVE CONVERGENCE  Logical
+      * for iterative solver conjugate gradient only
+      * take derivative convergence into account in 
+          convergence criteria
+      * will cause additional iterations
+
+Example
+
+   * NUMBER OF DERIVATIVES : 4
+   * NAMES OF DERIVATIVES  : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
+   * AD SYMBOLIC LINEAR SOLVER = YES
+   * AD LINEAR SOLVER RESET DERIVATIVES = NO
+   * AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
+
+
+HINTS FOR USING THE SYMBOLIC LINEAR SOLVER FOR AD
+-------------------------------------------------
+
+  * TURN OFF PRECONDITIONING
+  * for iterative solvers: 
+    * request higher accuracy (smaller epsilon)
+       
+  * brand new feature, only for very early adopters
+     * please report any problems / suprises / ....
+
+
+
+USING T1S WITH RANGE CHECKING FOR TANGENTS AND VALUES
+-----------------------------------------------------
+
+This modes allow to specify ranges for values and tangents,
+that are considered as ALLOWED RANGES.
+
+If during the computation results appear that violates these
+bounds, a message is displayed on screen or written to a 
+user specified unit number.
+
+Moreover, detecting the exact location in the source code of the 
+operation that caused the bound violation is available (see below).
+
+!!!! Only available in configurations nf_t1s_rc  and nf_t1s_fd  !!!!
+
+Setting RC up for range checks on tangents and values
+
+   * Call setup routine	
+     *  DCO_T1S_CHECK_DERIV_SETUP 
+     *  DCO_T1S_CHECK_VALUE_SETUP
+   * Arguments
+      1)  LOGICAL    turn testing on or of 
+      2)  DOUBLE     lower bound of allowed range
+      3)  DOUBLE     upper bound of allowed range
+      4)  LOGICAL    check absolute value of variables
+                       (use lower bound zero)
+      5)  LOGICAL    always report values (even without bound violation)
+      6)  LOGICAL    for every violation wait for an integer input      
+      7)  INTEGER    output channel to use
+      8)  LOGICAL    try to report who caused the problem
+
+Examples
+          CALL DCO_T1S_CHECK_DERIV_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+     $         .TRUE. , .TRUE., .FALSE.  ) !, 6, .FALSE. )
+
+          CALL DCO_T1S_CHECK_VALUE_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+     $         .TRUE. , .FALSE., .FALSE. ) !, 6, .FALSE. )
+
+
+
+USING T1S WITH RANGE CHECKING FOR DETECTION IEEE NON-FINITE NUMBERS
+------------------------------------------------------------------
+
+The range check feature also offers support for finding instructions
+that creates IEEE non-finite numbers (INF,NAN, etc ) for values and
+tangents. 
+
+If during the computation a non-finite a non-finite result appears,
+a message is displayed on screen or written to a user specified unit number.
+
+Moreover, detecting the exact location in the source code of the 
+operation that caused the bound violation is available (see below).
+
+!!!! Only available in configurations nf_t1s_rc  and nf_t1s_fd  !!!!
+
+ 
+Setting RC up for Check for detecting non-finite IEEE numbers
+
+   * Call setup routine	
+       * DCO_T1S_CHECK_IEEE_SETUP
+   * Arguments
+      1)  LOGICAL    turn testing on or of 
+      5)  LOGICAL    always report (even without non-finite result)
+      6)  LOGICAL    for every non-finite number wait for an integer input      
+      7)  INTEGER    output channel to use
+      8)  LOGICAL    try to report who caused the problem
+
+Example
+
+        CALL DCO_T1S_CHECK_IEEE_SETUP( .TRUE., .TRUE., .TRUE. ) 
+
+
+SUPPORT FOR RELATING RANGE CHECK EVENTS TO SOURCE CODE  
+------------------------------------------------------
+
+Usually the information that a value was computed which violates
+a the specified range or is a non-finite number is not enough. 
+The instruction in the source code, that caused the problem is
+of much higher interest.
+
+To localize the position of those events in the source code the 
+following strategy can be applied:
+
+   * set up range check and/or non-finite check
+     * good place are the AD stubs called after the
+       initialization phase of the TELEMAC system
+       * AD_TELEMAC3D_INITIALISATION_END
+       * AD_TELEMAC2D_INITIALISATION_END
+       * AD_SISYPHE_INITIALISATION_END
+   * compile test case in RC mode  with option -t (keep build directory)    
+   * move to build directory
+   * start gdb ( or cgdb or any debugger of your choice)
+      *  run : cgdb  out_*
+
+   * to catch range violations (values and tangents) and non-finite numbers: 
+     * within the debugger shell set a breakpoint such that the execution
+        of the program is paused on entry to the routine 
+       * gdb  ::  break dco_t1s_rc_module_MP_dco_t1s_check_break
+     * run the program until it stops 
+       * gdb  ::  run
+     * to see the actual source code that caused the problem jump
+         6 (six) stack frames UPWARDS
+       * gdb  ::  up 6
+     * now the code that caused the problems is shown in the debugger
+
+   * to catch a specific kind of problem set a breakpoint to one (or
+        more) of the following routines
+        * break dco_t1s_rc_module_MP_dco_t1s_check_break_deriv
+        * break dco_t1s_rc_module_MP_dco_t1s_check_break_value
+        * break dco_t1s_rc_module_MP_dco_t1s_check_break_ieee
+   * to see the operation that causes problem  jump 5 (five) stack
+       frames upwards
+
+
+
