@@ -1,235 +1,749 @@
+% AD-TELEMAC : Project report BAW 2016
+% Jan Riehme, AdjointWare Jan Riehme, Dresden, Germany; Uwe Naumann, STCE, RWTH Aachen, Germany
+% December 2016
+
+
+
 AD-TELEMAC
-----------
+==========
+
+AD-TELEMAC is created directly from the source code of TELEMAC (branch
+DEVILRAY) by the AD-enable NAG Fortran compiler (nagfor_ad). This
+compiler is a joined effort of NAG Ltd., Oxford, UK, and the Institute
+for Software and Tools for Computational Engineering, RWTH Aachen,
+Germany.
+
+A license key is required to use the compiler. Contact STCE
+(naumann@stce.rwth-aachen.de) for more information.
+
+AD modes in AD-TELEMAC
+----------------------
 
 AD modes supported currently:
-    * T1S_RC :  Sensitivity analysis with Range Check 
-    * T1S_FD :  Sensitivity analysis inline comparison to
-                      Finite Differences (with RC)
-    * T1Vx   :  Sensitivity analysis vector mode 
-	     	      x = \{2,3,5,10,???} 
-    * T1S    :  Sensitivity analysis 
-    * A1S    :  Cheap gradients
+
+T1S_RC
+    Sensitivity analysis with Range Check
+
+T1Vx
+    Sensitivity analysis vector mode x \in \{2,3,5,10,???\}
+
+T1S
+    Sensitivity analysis
+
+A1S
+    Cheap gradients
 
 Other new features:
-    * Symbolic differentiation of linear solvers (T1S)
-    * Special AD result variables (thanks to SB)
-    * Tangent restart (in progress)
 
-Coming soon
-    * (Simple) Parallel A1S
-    * Parallel T1S
+-   Symbolic differentiation of linear solvers (T1S only)
+-   Special AD result variables
+-   Tangent restart (in progress)
 
+Coming soon:
 
-GET AND SET UP  THE COMPILER
-----------------------------
+-   (Simple) Parallel A1S
+-   Parallel T1S
 
-Getting the compiler}
-  * Prerequisite : shell has to be bash
-
-  * Get the compiler:
-    * git clone git@gitlab.stce.rwth-aachen.de:GROUP\_COMPAD\_v5.1\_EXTERNAL/COMPAD\_v5.1\_EXTERNAL\_BAW.git
-
-  * Install NAG license:
-    * export NAG\_KUSARI\_FILE=/home/ADCOURSE/AD\_COURSE/nag\_licence\_ad\_course\_201601
-
-  * Add nagfor_ad to PATH variable (for instance in .bashrc):
-    * export PATH=path_to_your_nagfor_ad:\${PATH}
-
-
-GET AD-TELEMAC
---------------
-
-With git svn :
-  * svn checkout http://svn.opentelemac.org/svn/opentelemac/branches/devilray
-
-with svn :
-  * git svn clone http://svn.opentelemac.org/svn/opentelemac/branches/devilray
-
-AD-TELEMAC configuration:
-
-    * export TROOT=${PWD}
-    * export PATH=${TROOT}/scripts/python27:${PATH}
-    * export CFG=${TROOT}/configs/systel.nagfor_ad.cfg
-
-    * Alternative 
-      * run source setup.sh from within devilray directory
- 
-
-COMPILING AD-TELEMAC
+Getting the compiler
 --------------------
 
-Configurations available  in file
-     config/systel.nagfor_ad.cfg
+Prerequisite:
+    shell has to be bash
 
-  * compileTELEMAC.py -f $CFG -c nf_t1s
-  * compileTELEMAC.py -f $CFG -c nf_t1s_dbg
-  * compileTELEMAC.py -f $CFG -c nf_t1s_rc
-  * compileTELEMAC.py -f $CFG -c nf_t1s_fd
-  * compileTELEMAC.py -f $CFG -c nf_t1v2
-  * compileTELEMAC.py -f $CFG -c nf_t1v3
-  * compileTELEMAC.py -f $CFG -c nf_t1v5
-  * compileTELEMAC.py -f $CFG -c nf_t1v10
-  * compileTELEMAC.py -f $CFG -c nf_a1s
-  * compileTELEMAC.py -f $CFG -c nf_psv
-  * compileTELEMAC.py -f $CFG -c nf_psv_dbg
+In order to download and set up the AD compiler properly the following
+steps are required:
 
+1.  Get the compiler (all in one line):
 
+        git clone git@gitlab.stce.rwth-aachen.de:GROUP_COMPAD_v5.1_EXTERNAL/
+                      COMPAD_v5.1_EXTERNAL_XXX.git
 
+2.  Install NAG license:
 
-NEW AD KEYWORDS IN CAS FILES
+            export NAG_KUSARI_FILE=<YOUR_NAG_LICENSE_FILE>
+
+3.  Add nagfor_ad to PATH variable (for instance in .bashrc):
+
+            export PATH=<PATH_TO_YOUR_NAGFOR_AD>:${PATH}
+
+4.  change to the directory of nagfor_ad
+
+            cd <PATH_TO_YOUR_NAGFOR_AD>
+
+5.  run nagfor_ad in installation mode
+
+            ./nagfor_ad -install
+
+Getting AD-TELEMAC
+------------------
+
+With svn :
+
+        svn checkout http://svn.opentelemac.org/svn/opentelemac/branches/devilray
+
+With git-svn :
+
+        git svn clone http://svn.opentelemac.org/svn/opentelemac/branches/devilray
+
+When cloning with git-svn it seems to be a bad idea to have multiple
+branches in the local git-svn clone. From our experience it looks like
+that merging back and forth between local git branches might lead to a
+repository state, where the command
+
+        git svn rebase
+
+does not longer run successfully. A painful merging of change sets by
+hand is the result.
+
+Configuration of AD-TELEMAC
+---------------------------
+
+The following steps are required to configure AD-TELEMAC:
+
+1.  Set shell variable TROOT to path of local DEVILRAY clone:
+
+         export TROOT=<ABSOLUTE_PATH_TO_DEVILRAY_DIRECTORY>
+
+2.  Extend search path with directory of AD-TELEMAC python scripts:
+
+          export PATH=${TROOT}/scripts/python27:${PATH}
+
+A shell variable pointing to the AD configuration file is useful:
+
+        export CFG=${TROOT}/configs/systel.nagfor_ad.cfg
+
+Alternatively run the following command from within devilray directory
+
+        source ./setup.sh
+
+Compiling AD-TELEMAC
+--------------------
+
+The following configurations are available in the AD configuration file
+
+            config/systel.nagfor_ad.cfg
+
+within the local clone of AD-TELEMAC:
+
+-   nf_t1s
+        First order scalar tangent mode (T1S)
+
+-   nf_t1s_dbg
+        T1S mode, AD-TELEMAC compiled with debug information
+
+-   nf_t1s_rc
+        T1S mode with Range Check debug support
+
+-   nf_t1v2
+        First order vector mode, two directional derivatives
+
+-   nf_t1v3
+        First order vector mode, three directional derivatives
+
+-   nf_t1v5
+        First order vector mode, five directional derivatives
+
+-   nf_t1v10
+        First order vector mode, ten directional derivatives
+
+-   nf_a1s
+        First order adjoint mode
+
+-   nf_psv
+        Passive mode (no AD, values only, basically original TELEMAC)
+
+-   nf_psv_dbg
+        Passive mode, AD-TELEMAC compiled with debug information
+
+To compile configuration nf_t1s from config/systel.nagfor_ad.cfg run the
+following command:
+
+        compileTELEMAC.py -f config/systel.nagfor_ad.cfg  -c nf_t1s
+
+To compile all available configurations :
+
+        compileTELEMAC.py -f config/systel.nagfor_ad.cfg
+
+New AD keywords in CAS files
 ----------------------------
 
-New keywords
+The following new keywords were introduced for AD-TELEMAC:
 
-   * NUMBER OF DERIVATIVES      Integer
-   * NAMES OF DERIVATIVES       Semicolon separated list of strings
-                                  each one encloses in single quotation marks
-   * AD SYMBOLIC LINEAR SOLVER                Logical
-      * turn on new symbolic solver for AD 
+-   NUMBER OF DERIVATIVES
+        Number of derivatives that should be stored in the result file.
 
-   * AD LINEAR SOLVER RESET DERIVATIVES       Logical
-      * for iterative solver conjugate gradient only
-      * set derivatives of start point to ZERO
+    -   Data type in CAS file : Integer
+    -   Related variables in AD-TELEMAC:
+        -   NADVAR
+                Number of AD variables (Integer).
 
-   * AD LINEAR SOLVER DERIVATIVE CONVERGENCE  Logical
-      * for iterative solver conjugate gradient only
-      * take derivative convergence into account in 
-          convergence criteria
-      * will cause additional iterations
+        -   ADVAR
+                Pre-allocated variables to store AD related data in
+                result file (BLOCK of BIEF_OBJ).
 
-Example
+    -   Use ADVAR%ADR(i)%P%R to access the i-th AD variable
+        (i=1,..,NADVAR):
 
-   * NUMBER OF DERIVATIVES : 4
-   * NAMES OF DERIVATIVES  : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
-   * AD SYMBOLIC LINEAR SOLVER = YES
-   * AD LINEAR SOLVER RESET DERIVATIVES = NO
-   * AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
+               CALL DCO_T1S_GET( E%R, ADVAR%ADR(i)%P%R, 1 )
 
+-   NAMES OF DERIVATIVES
+        Names that should be used for derivatives in the result file.
 
-HINTS FOR USING THE SYMBOLIC LINEAR SOLVER FOR AD
+    -   Data type in CAS file: Semicolon separated list of strings, each
+        one enclosed in single quotation marks.
+    -   Related variable in AD-TELEMAC:
+        -   NAMES_ADVAR
+                Number of AD variables (array of strings).
+-   AD SYMBOLIC LINEAR SOLVER
+        Turn on or off the new symbolic approach for differentiating
+        linear solvers.
+
+    -   Data type in CAS file: Logical.
+    -   Related variable in AD-TELEMAC :
+        -   AD_SYMBLINSOLV
+                Requested handling of linear systems (LOGICAL).
+-   AD LINEAR SOLVER RESET DERIVATIVES
+        Set tangents of the starting point for linear systems to ZERO.
+
+    -   Data type in CAS file: Logical.
+    -   For iterative solver conjugate gradient (grajcg.f) only.
+    -   Related variable in AD-TELEMAC:
+        -   AD_LINSOLV_RESETDERIV
+                Requested handling of start point tangents (LOGICAL).
+-   AD LINEAR SOLVER DERIVATIVE CONVERGENCE
+        Take derivative convergence into account in convergence criteria
+        of the conjugate gradient solver.
+
+    -   Data type in CAS file: Logical.
+    -   For iterative solver conjugate gradient (grajcg.f) only.
+    -   Will cause additional iterations.
+    -   Related variable in TELEMAC:
+        -   AD_LINSOLV_DERIVATIVE_CONVERGENCE
+                Requested handling of start tangent convergence
+                (LOGICAL).
+
+Example excerpt from a CAS file:
+
+        NUMBER OF DERIVATIVES : 4
+        NAMES OF DERIVATIVES  : 'dE dFDM';'dH dFDM';'dU dFDM';'dV dFDM'
+        AD SYMBOLIC LINEAR SOLVER = YES
+        AD LINEAR SOLVER RESET DERIVATIVES = NO
+        AD LINEAR SOLVER DERIVATIVE CONVERGENCE = NO
+
+Using AD-TELEMAC
+================
+
+General notes about AD-TELEMAC
+------------------------------
+
+All binary data files has to be in little endian, no mix of single and
+double precision allowed.
+
+To adopt existing (non-AD) test cases to the needs of AD-TELEMAC, the
+python script runSELAFIN.py is very handy:
+
+-   Get information about a data file geo.slf :
+
+             runSELAFIN.py scan geo.slf
+
+-   To switch the endianess :
+
+             runSELAFIN.py alter --endian -r geo.slf
+
+-   To switch the precision :
+
+             runSELAFIN.py alter --float -r geo.slf
+
+-   To get builtin help:
+
+             runSELAFIN.py 
+
+Detailed information about the AD-enabled NAG Fortran compiler and the
+interface to its AD run time system dco/fortran can be found in the
+document
+
+-   AD-enabled NAG Fortran compiler: User Guide. dco/fortran: User
+    Guide.
+    -   An essential introduction to the tangent linear and adjoint
+        interfaces is given.
+    -   The interface to the new tangent linear vector mode (T1V) is
+        described below too.
+
+For further information about AD we refer to
+
+-   U.Naumann. The Art of Differentiating Computer Programs. Society for
+    Industrial and Applied Mathematics (SIAM), 2012.
+-   A.Griewank and A.Walther. Evaluating Derivatives: Principles and
+    Techniques of Algorithmic Differentiation, Second Edition. Society
+    for Industrial and Applied Mathematics (SIAM), 2008.
+
+Accessing derivative information in tangent scalar mode (T1S)
+-------------------------------------------------------------
+
+So far access to derivatives is possible only for variables of type
+BIEF_OBJ that are of TYPE == 2 (e.g. vectors) and real nature (NAT ==
+1).
+
+If H is a vector variable of the TELEMAC system, their real data part
+can be accessed by H%R
+
+In mode T1S of AD-TELEMAC the subroutine DCO_T1S_SET has to be used to
+set value or derivative (seeding) of variable H:
+
+-   CALL DCO_T1S_SET( H%R, A, 0)
+        will set the value of all elements of H%R to A.
+
+-   CALL DCO_T1S_SET( H%R, A, 1)
+        will set the tangent (derivative) of all elements of H%R to A.
+
+In the above calls of DCO_T1S_SET the second actual argument A has to be
+an array variable or lexicographical constant of type INTEGER, REAL or
+DOUBLE PRECISION.
+
+An individual element of array H%R can be accessed by DCO_T1S_SET as
+follows:
+
+-   CALL DCO_T1S_SET( H%R(i), A, 0)
+        will set the value of the i-th element of H%R to A.
+
+-   CALL DCO_T1S_SET( H%R(i), A, 1)
+        will set the tangent (derivative) of the i-th element of H%R to
+        A.
+
+In the above calls of DCO_T1S_SET the second actual argument A has to be
+a scalar variable or lexicographical constant of type INTEGER, REAL or
+DOUBLE PRECISION.
+
+Moreover, the values or tangents of all elements of a TELEMAC variable H
+can be set to individual values if A is a one dimensional array of
+INTEGER, REAL or DOUBLE PRECISION with the same shape as H%R.
+
+Also, a simple assignment statement of the form H%R = A can be used to
+set the values of H to A. Here, A might be again a scalar or one
+dimensional array (of the same shape as H%R) variable or lexicographical
+constant of types INTEGER, REAL or DOUBLE PRECISION.
+
+The derivative of all elements of H%R will be set to 0.D0 by an
+assignment to H%R, if A is a lexicographical constant, and to the
+tangents of A in case A is a scalar or array variable of type INTEGER,
+REAL or DOUBLE PRECISION.
+
+In mode T1S of AD-TELEMAC the subroutine DCO_T1S_GET  
+has to be used to extract value or derivative (harvesting) of variable
+H:
+
+-   CALL DCO_G1S_GET( H%R, A, 0)
+        will set the value of all elements of array A to the values of
+        H%R.
+
+-   CALL DCO_T1S_GET( H%R, A, 1)
+        will set the value of all elements of array A to the tangents of
+        the elements of H%R.
+
+In the above calls of DCO_T1S_GET the second actual argument A has to be
+an array variable of type INTEGER, REAL or DOUBLE PRECISION.
+
+An individual element of array H%R can be accessed by DCO_T1S_GET as
+follows:
+
+-   CALL DCO_T1S_GET( H%R(i), A, 0)
+        will set the value of a scalar variable A to the value of the
+        i-th element H%R.
+
+-   CALL DCO_T1S_GET( H%R(i), A, 1)
+        will set the value of a scalar variable A to the tangent of the
+        i-th element of H%R.
+
+In the above calls of DCO_T1S_GET the second actual argument A has to be
+a scalar variable of type INTEGER, REAL or DOUBLE PRECISION.
+
+Storing derivative information in tangent scalar mode (T1S)
+-----------------------------------------------------------
+
+In order to store the derivatives in a AD-TELEMAC result file, the
+following steps should be taken:
+
+-   In the user Fortran code, DCO_T1S_GET should be called at the end of
+    the TELEMAC time step to store the desired tangents in the ADVAR
+    variables by providing the appropriate subroutine
+    AD_XXXXXXXXX_TIMESTEP_END :
+    -   AD_TELEMAC2D_TIMESTEP_END for Telemac 2d
+    -   AD_TELEMAC3D_TIMESTEP_END for Telemac 3d
+    -   AD_SISYPHE_TIMESTEP_END    for Sisyphe standalone
+-   Specify the number of desired derivatives in the CAS-file by the new
+    keyword
+
+                    NUMBER OF DERIVATIVES
+
+    This should correspond to the number of calls to DCO_GET_T1S in the
+    user Fortran file.
+
+-   Select the AD variables for graphical output by adding AD* to
+
+                   VARIABLES FOR GRAPHIC PRINTOUTS
+
+    in the CAS file.
+
+The following example assumes that at least four AD variables have been
+requested in the CAS file, and AD-TELEMAC is used with configuration
+nf_t1s:
+
+          SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
+            USE DECLARATIONS_TELEMAC2D
+            USE DECLARATIONS_SISYPHE, ONLY : E
+            IMPLICIT NONE
+            CALL DCO_T1S_GET( E%R, ADVAR%ADR(1)%P%R, 1 )
+            CALL DCO_T1S_GET( H%R, ADVAR%ADR(2)%P%R, 1 )
+            CALL DCO_T1S_GET( U%R, ADVAR%ADR(3)%P%R, 1 )
+            CALL DCO_T1S_GET( V%R, ADVAR%ADR(4)%P%R, 1 )
+          END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
+
+In the result file derivatives will be stored along side with the other
+selected output variables.
+
+Accessing derivative information in tangent vector mode (T1Vx)
+--------------------------------------------------------------
+
+In the tangent vector mode T1V an array is used to store the tangents.
+This allows to propagate a number of directional derivatives
+simultaneously. The number of tangents is hard coded in the AD run time
+system for efficiency reasons. So far the following vector mode
+configurations are supported in AD-TELEMAC:
+
+  --------------- ---------------------------------------------
+  Configuration   Number simultaneous directional derivatives
+  nf_t1v2         2
+  nf_t1v3         3
+  nf_T1v5         5
+  nf_t1v10        10
+  --------------- ---------------------------------------------
+
+The number of directional derivatives are maximal numbers, that is on
+could utilize less directions than provided by the selected AD mode, but
+never more. For instance nf_t1v5 has to be used if four (or five)
+directional derivatives are desired. Configuration nf_t1v10 could be
+used too, but that would introduce a remarkable performance penalty
+since six out of ten possible directional derivatives would be
+propagated that vanishes identically. So best choice is always to select
+the configuration with smallest number of directions, that is equal or
+bigger than the wanted number of directional derivatives.
+
+To access values and tangents in mode T1V, subroutines DCO_T1V_SET and
+DCO_T1V_GET have to be used. Compared to mode T1S the getter/setter
+routines of mode T1V have an additional integer argument that selects
+the direction the operations should be applied to.
+
+Let H be again a vector variable of the TELEMAC system, their real data
+part can be accessed by H%R.
+
+In mode T1V of AD-TELEMAC the subroutine DCO_T1V_SET has to be used to
+set value or derivative (seeding) of variable H:
+
+-   CALL DCO_T1V_SET( H%R, A, 0, 0)
+        will set the value of all elements of H%R to A.
+
+-   CALL DCO_T1V_SET( H%R, A, 1, k)
+        will set the tangent in the k-th direction of all elements of
+        H%R to A.
+
+In the above calls of DCO_T1V_SET the second actual argument A has to be
+an array variable or lexicographical constant of type INTEGER, REAL or
+DOUBLE PRECISION.
+
+An individual element of array H%R can be accessed by DCO_T1V_SET as
+follows:
+
+-   CALL DCO_T1V_SET( H%R(i), A, 0, 0)
+        will set the value of the i-th element of H%R to A.
+
+-   CALL DCO_T1V_SET( H%R(i), A, 1, k)
+        will set the tangent in the k-th direction of the i-th element
+        of H%R to A.
+
+In the above calls of DCO_T1V_SET the second actual argument A has to be
+a scalar variable or lexicographical constant of type INTEGER, REAL or
+DOUBLE PRECISION.
+
+Note that DCO_T1V_SET does not support the setting of tangents in all
+directions simultaneously.
+
+As in T1V mode, a simple assignment statement of the form H%R = A can be
+used to set the values of H to A, which might be again a scalar or one
+dimensional array (of the same shape as H%R) variable or lexicographical
+constant of types INTEGER, REAL or DOUBLE PRECISION.
+
+The derivatives (all directions) of all elements of H%R will be set to
+0.D0 by an assignment to H%R, if A is a lexicographical constant, and to
+the tangents of A in case A is a scalar or array variable of type
+INTEGER, REAL or DOUBLE PRECISION.
+
+In mode T1V of AD-TELEMAC the subroutine DCO_T1V_GET  
+has to be used to extract value or derivative (harvesting) of variable
+H:
+
+-   CALL DCO_G1S_GET( H%R, A, 0, 0)
+        will set the value of all elements array A to the values of H%R.
+
+-   CALL DCO_T1V_GET( H%R, A, 1, k)
+        will set the value of all elements of array A to the tangent of
+        the k-th direction of the elements of H%R.
+
+In the above calls of DCO_T1V_GET the second actual argument A has to be
+an array variable of type INTEGER, REAL or DOUBLE PRECISION.
+
+An individual element of array H%R can be accessed by DCO_T1V_GET as
+follows:
+
+-   CALL DCO_T1V_GET( H%R(i), A, 0)
+        will set the value of a scalar variable A to the value of the
+        i-th element H%R.
+
+-   CALL DCO_T1V_GET( H%R(i), A, 1, k)
+        will set the value of a scalar variable A to the tangent in the
+        k-th direction of the i-th element of H%R.
+
+In the above calls of DCO_T1V_GET the second actual argument A has to be
+a scalar variable of type INTEGER, REAL or DOUBLE PRECISION.
+
+Storing derivative information in tangent vector mode (T1Vx)
+------------------------------------------------------------
+
+In order to store the derivatives in a AD-TELEMAC result file, the
+following steps should be taken:
+
+-   In the user Fortran code, DCO_T1V_GET should be called at the end of
+    the TELEMAC time step to store the desired tangents by providing the
+    appropriate subroutine AD_XXXXXXXXX_TIMESTEP_END
+
+    -   AD_TELEMAC2D_TIMESTEP_END for Telemac 2d
+    -   AD_TELEMAC3D_TIMESTEP_END for Telemac 3d
+    -   AD_SISYPHE_TIMESTEP_END    for Sisyphe standalone
+-   Specify the number of desired derivatives in the CAS-file by the new
+    keyword NUMBER OF DERIVATIVES. This is the number of calls to
+    DCO_GET_T1V that are given in the user Fortran file.
+
+-   Select the AD variables for graphical output by adding AD* to
+    VARIABLES FOR GRAPHIC PRINTOUTS  
+     in CAS file
+
+The following example assumes that at least twelve AD variables have
+been requested in the CAS file, and AD-TELEMAC is used with
+configuration nf_t1v5:
+
+          SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
+            USE DECLARATIONS_TELEMAC2D
+            USE DECLARATIONS_SISYPHE, ONLY : E
+            IMPLICIT NONE
+            CALL DCO_T1V_GET( E%R, ADVAR%ADR( 1)%P%R, 1, 1 )
+            CALL DCO_T1V_GET( E%R, ADVAR%ADR( 2)%P%R, 1, 2 )
+            CALL DCO_T1V_GET( E%R, ADVAR%ADR( 3)%P%R, 1, 3 )
+            CALL DCO_T1V_GET( E%R, ADVAR%ADR( 4)%P%R, 1, 4 )
+
+            CALL DCO_T1V_GET( H%R, ADVAR%ADR( 5)%P%R, 1, 1 )
+            CALL DCO_T1V_GET( H%R, ADVAR%ADR( 6)%P%R, 1, 2 )
+            CALL DCO_T1V_GET( H%R, ADVAR%ADR( 7)%P%R, 1, 3 )
+            CALL DCO_T1V_GET( H%R, ADVAR%ADR( 8)%P%R, 1, 4 )
+
+            CALL DCO_T1V_GET( U%R, ADVAR%ADR( 9)%P%R, 1, 1 )
+            CALL DCO_T1V_GET( U%R, ADVAR%ADR(10)%P%R, 1, 2 )
+            CALL DCO_T1V_GET( U%R, ADVAR%ADR(11)%P%R, 1, 3 )
+            CALL DCO_T1V_GET( U%R, ADVAR%ADR(12)%P%R, 1, 4 )
+          END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
+
+In the result file derivatives will be stored along side with the other
+selected output variables.
+
+Hints for using the symbolic linear solver for AD
 -------------------------------------------------
 
-  * TURN OFF PRECONDITIONING
-  * for iterative solvers: 
-    * request higher accuracy (smaller epsilon)
-       
-  * brand new feature, only for very early adopters
-     * please report any problems / suprises / ....
+-   TURN OFF PRECONDITIONING
+-   for iterative solvers:
+    -   request higher accuracy (smaller epsilon)
+-   The symbolic approach to differentiate linear solvers in AD-TELEMAC
+    is a brand new feature, only for very early adopters
+    -   please report any bugs / problems / surprises / ….
 
-
-
-USING T1S WITH RANGE CHECKING FOR TANGENTS AND VALUES
+Using T1S with range checking for tangents and values
 -----------------------------------------------------
 
-This modes allow to specify ranges for values and tangents,
-that are considered as ALLOWED RANGES.
+This modes allow to specify ranges for values and tangents, that are
+considered as allowed ranges.
 
-If during the computation results appear that violates these
-bounds, a message is displayed on screen or written to a 
-user specified unit number.
+If during the computation results appear that violates these bounds, a
+message is displayed on screen or written to a user specified unit
+number.
 
-Moreover, detecting the exact location in the source code of the 
+Moreover, detecting the exact location in the source code of the
 operation that caused the bound violation is available (see below).
 
-!!!! Only available in configurations nf_t1s_rc  and nf_t1s_fd  !!!!
+!!!! Only available in configurations nf_t1s_rc and nf_t1s_fd !!!!
 
 Setting RC up for range checks on tangents and values
 
-   * Call setup routine	
-     *  DCO_T1S_CHECK_DERIV_SETUP 
-     *  DCO_T1S_CHECK_VALUE_SETUP
-   * Arguments
-      1)  LOGICAL    turn testing on or of 
-      2)  DOUBLE     lower bound of allowed range
-      3)  DOUBLE     upper bound of allowed range
-      4)  LOGICAL    check absolute value of variables
-                       (use lower bound zero)
-      5)  LOGICAL    always report values (even without bound violation)
-      6)  LOGICAL    for every violation wait for an integer input      
-      7)  INTEGER    output channel to use
-      8)  LOGICAL    try to report who caused the problem
+To configure the run time behavior of the range check functionality, the
+following setup routines can be called in the user fortran code:
 
-Examples
-          CALL DCO_T1S_CHECK_DERIV_SETUP( .TRUE.  , -1.01D0, 1.01D0,
-     $         .TRUE. , .TRUE., .FALSE.  ) !, 6, .FALSE. )
+-   CALL DCO_T1S_CHECK_DERIV_SETUP( L1,D1,D2,L2,L3,L4,I1,L5)
+        Configure behavior of the derivative checks
 
-          CALL DCO_T1S_CHECK_VALUE_SETUP( .TRUE.  , -1.01D0, 1.01D0,
-     $         .TRUE. , .FALSE., .FALSE. ) !, 6, .FALSE. )
+-   CALL DCO_T1S_CHECK_VALUE_SETUP( L1,D1,D2,L2,L3,L4,I1,L5)
+        Configure behavior of the value checks
 
+Arguments:
 
+  Arg   Type      Description                                            Opt
+  ----- --------- ------------------------------------------------------ -----
+  L1    LOGICAL   turn testing on or off                                 
+  D1    DOUBLE    lower bound of allowed range                           
+  D2    DOUBLE    upper bound of allowed range                           
+  L2    LOGICAL   check absolute value of variables (lower bound zero)   
+  L3    LOGICAL   always report values (even without bound violation)    *
+  L4    LOGICAL   for every violation wait for an integer input          *
+  I1    INTEGER   output channel to use                                  *
+  L5    LOGICAL   try to report who caused the problem                   *
 
-USING T1S WITH RANGE CHECKING FOR DETECTION IEEE NON-FINITE NUMBERS
-------------------------------------------------------------------
+Example:
+
+              CALL DCO_T1S_CHECK_DERIV_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+         $         .TRUE. , .TRUE., .FALSE., 6 )
+
+              CALL DCO_T1S_CHECK_VALUE_SETUP( .TRUE.  , -1.01D0, 1.01D0,
+         $         .TRUE. , .FALSE. )
+
+Using T1S with range checking for detection IEEE non-finite numbers
+-------------------------------------------------------------------
 
 The range check feature also offers support for finding instructions
 that creates IEEE non-finite numbers (INF,NAN, etc ) for values and
-tangents. 
+tangents.
 
-If during the computation a non-finite a non-finite result appears,
-a message is displayed on screen or written to a user specified unit number.
+If during the computation a non-finite result appears, a message is
+displayed on screen or written to a user specified unit number.
 
-Moreover, detecting the exact location in the source code of the 
+Moreover, detecting the exact location in the source code of the
 operation that caused the bound violation is available (see below).
 
-!!!! Only available in configurations nf_t1s_rc  and nf_t1s_fd  !!!!
+!!!! Only available in configurations nf_t1s_rc and nf_t1s_fd !!!!
 
- 
-Setting RC up for Check for detecting non-finite IEEE numbers
+Setting RC up for check for detecting non-finite IEEE numbers
 
-   * Call setup routine	
-       * DCO_T1S_CHECK_IEEE_SETUP
-   * Arguments
-      1)  LOGICAL    turn testing on or of 
-      5)  LOGICAL    always report (even without non-finite result)
-      6)  LOGICAL    for every non-finite number wait for an integer input      
-      7)  INTEGER    output channel to use
-      8)  LOGICAL    try to report who caused the problem
+To configure the run time behavior of the range check functionality, the
+following setup routine can be called in the user fortran code:
+
+-   CALL DCO_T1S_CHECK_IEEE_SETUP( L1, L2, L3, I1, L4 )
+        Configure behavior of the value checks
+
+Arguments:
+
+  Arg   Type      Description                                           Opt
+  ----- --------- ----------------------------------------------------- -----
+  L1    LOGICAL   turn testing on or off                                
+  L2    LOGICAL   always report values (even without bound violation)   *
+  L3    LOGICAL   for every violation wait for an integer input         *
+  I1    INTEGER   output channel to use                                 *
+  L4    LOGICAL   try to report who caused the problem                  *
 
 Example
 
-        CALL DCO_T1S_CHECK_IEEE_SETUP( .TRUE., .TRUE., .TRUE. ) 
+            CALL DCO_T1S_CHECK_IEEE_SETUP( .TRUE., .TRUE., .TRUE. ) 
 
-
-SUPPORT FOR RELATING RANGE CHECK EVENTS TO SOURCE CODE  
+Support for relating range check events to source code
 ------------------------------------------------------
 
-Usually the information that a value was computed which violates
-a the specified range or is a non-finite number is not enough. 
-The instruction in the source code, that caused the problem is
-of much higher interest.
+Usually the information that a value was computed which violates a the
+specified range or is a non-finite number is not enough. The instruction
+in the source code, that caused the problem is of much higher interest.
 
-To localize the position of those events in the source code the 
+To localize the position of those events in the source code the
 following strategy can be applied:
 
-   * set up range check and/or non-finite check
-     * good place are the AD stubs called after the
-       initialization phase of the TELEMAC system
-       * AD_TELEMAC3D_INITIALISATION_END
-       * AD_TELEMAC2D_INITIALISATION_END
-       * AD_SISYPHE_INITIALISATION_END
-   * compile test case in RC mode  with option -t (keep build directory)    
-   * move to build directory
-   * start gdb ( or cgdb or any debugger of your choice)
-      *  run : cgdb  out_*
+-   Set up range check and/or non-finite check
+    -   A good place for that are the AD stubs called after the
+        initialization phase of the TELEMAC system:
+        -   AD_TELEMAC3D_INITIALISATION_END
+        -   AD_TELEMAC2D_INITIALISATION_END
+        -   AD_SISYPHE_INITIALISATION_END
+-   Run the test case in RC mode with option -x (compilation only), for
+    example:
 
-   * to catch range violations (values and tangents) and non-finite numbers: 
-     * within the debugger shell set a breakpoint such that the execution
-        of the program is paused on entry to the routine 
-       * gdb  ::  break dco_t1s_rc_MP_dco_t1s_check_break
-     * run the program until it stops 
-       * gdb  ::  run
-     * to see the actual source code that caused the problem jump
-         5 (five) stack frames UPWARDS
-       * gdb  ::  up 5
-     * now the code that caused the problems is shown in the debugger
+              telemac2d.py -x -f $CFG -c nf_t1s_rc tel_t1s_rc.cas 
 
-   * to catch a specific kind of problem set a breakpoint to one (or
-        more) of the following routines
-        * break dco_t1s_rc_MP_dco_t1s_check_break_deriv
-        * break dco_t1s_rc_MP_dco_t1s_check_break_value
-        * break dco_t1s_rc_MP_dco_t1s_check_break_ieee
-   * to see the operation that causes problem  jump 4 (four) stack
-       frames upwards
+-   Move to build directory created by the compilation.
+-   Start gdb ( or cgdb or any debugger of your choice):
+
+              gdb  out_*
+
+To catch a range violation (values and tangents) and the computation of
+a non-finite number do the following :
+
+-   Within the debugger shell set a breakpoint such that the execution
+    of the program is paused on entry to the routine
+    dco_t1s_rc_MP_dco_t1s_check_break. For gdb run the following command
+    at the debugger prompt:
+
+               break dco_t1s_rc_MP_dco_t1s_check_break
+
+-   Start the program. For gdb that is
+
+               run
+
+-   When the debugger stops the program execution at the break point set
+    before, the operation that caused the range violation is located
+    five stack frames above the current stack position. Move there by
+    jumping five stack frames upwards. For gdb issue the command
+
+               up 5
+
+-   Now the current stack frame is exactly the last one of TELEMAC, so
+    the corresponding source code and variable values might be inspected
+    within the debugger.
+
+To catch a specific kind of problem set a breakpoint to one (or more) of
+the following routines:
+
+-   dco_t1s_rc_MP_dco_t1s_check_break_deriv
+        Stop at derivative range violations.
+
+-   dco_t1s_rc_MP_dco_t1s_check_break_value
+        Stop at value range violations.
+
+-   dco_t1s_rc_MP_dco_t1s_check_break_ieee
+        Stop when IEEE non-finite numbers are created.
+
+To see the actual TELEMAC operation that caused the problem, this time 4
+(four) stack frames have to be jumped upwards.
+
+Test cases coming with AD-TELEMAC
+=================================
+
+The following AD test cases are located in the directory
+examples/AD_playground2:
+
+-   t2d-pier-t1s
+        Simple Telemac2d stand alone test case, tangent scalar mode.
+
+-   t2d-yen-t1s
+        Simple Telemac2d coupled test case, tangent scalar mode.
+
+-   t2d-yen-t1s-rc
+        Simple Telemac2d coupled test case, tangent scalar mode with
+        range checking.
+
+-   t2d-yen-t1v
+        Simple Telemac2d coupled test case, tangent vector mode.
+
+-   t2d-schoenberg-t1s
+        More complex Telemac2d coupled test case, tangent scalar and
+        vector mode.
+
+-   t2d-rhein-t1s
+        Complex Telemac2d coupled test case, tangent scalar and vector
+        mode.
 
 
 
+
+
+% AD-TELEMAC : Project report BAW 2016
+% Jan Riehme, AdjointWare Jan Riehme, Dresden, Germany; Uwe Naumann, STCE, RWTH Aachen, Germany
+% December 2016
