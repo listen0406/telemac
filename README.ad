@@ -215,20 +215,20 @@ following strategy can be applied:
    * to catch range violations (values and tangents) and non-finite numbers: 
      * within the debugger shell set a breakpoint such that the execution
         of the program is paused on entry to the routine 
-       * gdb  ::  break dco_t1s_rc_module_MP_dco_t1s_check_break
+       * gdb  ::  break dco_t1s_rc_MP_dco_t1s_check_break
      * run the program until it stops 
        * gdb  ::  run
      * to see the actual source code that caused the problem jump
-         6 (six) stack frames UPWARDS
-       * gdb  ::  up 6
+         5 (five) stack frames UPWARDS
+       * gdb  ::  up 5
      * now the code that caused the problems is shown in the debugger
 
    * to catch a specific kind of problem set a breakpoint to one (or
         more) of the following routines
-        * break dco_t1s_rc_module_MP_dco_t1s_check_break_deriv
-        * break dco_t1s_rc_module_MP_dco_t1s_check_break_value
-        * break dco_t1s_rc_module_MP_dco_t1s_check_break_ieee
-   * to see the operation that causes problem  jump 5 (five) stack
+        * break dco_t1s_rc_MP_dco_t1s_check_break_deriv
+        * break dco_t1s_rc_MP_dco_t1s_check_break_value
+        * break dco_t1s_rc_MP_dco_t1s_check_break_ieee
+   * to see the operation that causes problem  jump 4 (four) stack
        frames upwards
 
 
