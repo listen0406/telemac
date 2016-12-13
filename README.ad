@@ -1,5 +1,7 @@
 % AD-TELEMAC : Project report BAW 2016
-% Jan Riehme, AdjointWare Jan Riehme, Dresden, Germany; Uwe Naumann, STCE, RWTH Aachen, Germany
+% Jan Riehme, AdjointWare Jan Riehme, Dresden, Germany ;
+% Uwe Naumann, Steinbeis Beratungszentrum Simulationssoftware,
+% Aachen, Germany
 % December 2016
 
 
@@ -719,31 +721,50 @@ Test cases coming with AD-TELEMAC
 The following AD test cases are located in the directory
 examples/AD_playground2:
 
--   t2d-pier-t1s
-        Simple Telemac2d stand alone test case, tangent scalar mode.
-
+-   t2d-pier-t1s :
+    -   Simple Telemac2d stand alone test case, tangent scalar mode.
+    -   Flume with a pier and a constant inflow.
 -   t2d-yen-t1s
-        Simple Telemac2d coupled test case, tangent scalar mode.
+        
 
+    -   Simple Telemac2d coupled test case, tangent scalar mode.
+    -   Evolving a typical bend-profile from a flat bed in a flume with
+        a 180° bend.
 -   t2d-yen-t1s-rc
-        Simple Telemac2d coupled test case, tangent scalar mode with
+        
+
+    -   Simple Telemac2d coupled test case, tangent scalar mode with
         range checking.
-
+    -   Evolving a typical bend-profile from a flat bed in a flume with
+        a 180° bend.
 -   t2d-yen-t1v
-        Simple Telemac2d coupled test case, tangent vector mode.
+        
 
+    -   Simple Telemac2d coupled test case, tangent vector mode.
+    -   Evolving a typical bend-profile from a flat bed in a flume with
+        a 180° bend.
 -   t2d-schoenberg-t1s
-        More complex Telemac2d coupled test case, tangent scalar and
-        vector mode.
+        
 
--   t2d-rhein-t1s
-        Complex Telemac2d coupled test case, tangent scalar and vector
+    -   More complex Telemac2d test case, tangent scalar and vector
         mode.
+    -   Half cross section flume with 8 groynes in a slight bend and
+        instationary flow conditions from low water (non-submerged
+        groynes) to high water (submerged groynes).
+-   t2d-rhein-t1s
+        
+
+    -   Complex Telemac2d coupled test case, tangent scalar mode.
+    -   10km stretch of Mid Lower Rhine (Rh-km 738-749) with a
+        artificial flood hydrograph of 25 days from low water to high
+        flood and back again to low water.
 
 
 
 
 
 % AD-TELEMAC : Project report BAW 2016
-% Jan Riehme, AdjointWare Jan Riehme, Dresden, Germany; Uwe Naumann, STCE, RWTH Aachen, Germany
+% Jan Riehme, AdjointWare Jan Riehme, Dresden, Germany ;
+% Uwe Naumann, Steinbeis Beratungszentrum Simulationssoftware,
+% Aachen, Germany
 % December 2016
