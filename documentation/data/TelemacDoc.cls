@@ -170,7 +170,6 @@
 
 % For hyper links
 \RequirePackage{hyperref}
-\RequirePackage{hypernat}
 
 % ** start PT
 % Avoid ignoring all spaces after any macro, user defined or not
@@ -615,7 +614,7 @@ Any total or partial modification, reproduction, new use, distribution or extrac
 %----------------------------------------------------------------------------------------
 %	GRAPHICS
 %----------------------------------------------------------------------------------------
-\newcommand{\includegraphicsmaybe}[2]{\IfFileExists{#2}{\includegraphics#1{#2}}{\makebox[0pt]{File #2 is missing}\includegraphics#1{../../../../documentation/data/image_not_found.png}}}
+  \newcommand{\includegraphicsmaybe}[2] {\IfFileExists{#2} {\includegraphics#1{#2}} {\includegraphics#1{../../../../documentation/data/image_not_found.png}} \\\path{#2} is missing}
 
 %----------------------------------------------------------------------------------------
 %	CODE DEFINITION

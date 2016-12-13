@@ -21,7 +21,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import chdir, remove, walk, environ, path, linesep
+from os import chdir, remove, walk, environ, path, linesep, sep
 # ~~> dependencies towards the root of pytel
 from config import OptionParser, parseConfigFile, \
                    parseConfig_ValidateTELEMAC
@@ -138,7 +138,7 @@ def create_case_list_file(doc_dir, cfg_val, cleanup):
          for case in sorted(cfg_val):
             # Skip the 'path' key
             if case != 'path':
-               txt = linesep + '\subincludefrom{' + val_dir + '/' +\
+               txt = linesep + '\subincludefrom{' + val_dir.replace(sep,'/') + '/' +\
                   case + '/' + 'doc' +\
                   '/' + '}{' + case + '}' + \
                   linesep + '\clearpage' + linesep
