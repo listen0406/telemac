@@ -203,7 +203,7 @@
                nodeIndex = iMesh
             ENDIF
            !FORMAT (A4,X,2(G15.8,X),F8.3,X,I6,X,3(G15.8,X),A16)
-9119        FORMAT (A5,X,3(G15.8,X),I8,X,F8.3,X,2(G15.8,X),A16)
+9119        FORMAT (A5,1X,3(G15.8,1X),I8,1X,F8.3,1X,2(G15.8,1X),A16)
             WRITE(6,9119) 'XdigX ', A%TimeStart, time   !> Write the action concerning data of this node to the log-file
      &        , F%NodeArea(i) * ( dzDig_ts * (A%tsCount-1) + dzDig ) !> For this period calc. dug volume of this node
      &        , nodeIndex, F%km(i), F%X(i), F%Y(i), F%Name           !> Write location of this node.
