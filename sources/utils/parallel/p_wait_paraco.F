@@ -48,6 +48,10 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_wait_paraco.F ',NB
+!! COMPAD-DCO-MPILOG  original code
+!! COMPAD-DCO  END  JR2016
       IF(NB.GT.100) THEN
         WRITE(LU,*) 'WAIT_PARACO:'
         WRITE(LU,*) 'DIMENSION OF WAIT_REQ TOO SMALL'
@@ -55,7 +59,15 @@
         STOP
       ENDIF
 !
+!! COMPAD-DCO  BEGIN  JR2016
+#ifdef COMPAD
+      CALL AMPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
+#else  COMPAD
       CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
+!! COMPAD-DCO  END  JR2016
 !
       IF(IER.NE.0) THEN
         WRITE(LU,*) 'WAIT_PARACO:'

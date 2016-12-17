@@ -41,6 +41,9 @@
       IERR = 0
       RECV_BUFFER = 0
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_isum_array.F (IN) :: '
+!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_ALLREDUCE(SEND_BUFFER,RECV_BUFFER,NCOUNT,MPI_INTEGER,
      &                   MPI_SUM,COMM,IERR)
 !

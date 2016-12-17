@@ -83,6 +83,9 @@
       CHARACTER(LEN=13) MYNAM
 !
 !-----------------------------------------------------------------------
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_init.F (IN) ::'
+!! COMPAD-DCO-MPILOG  END  JR2016
 ! MPI IS SILENT WHEN EVERYTHING IS GOING ON PROPERLY
 ! DEFAULT LANGUAGE 2 AND STANDARD OUTPUT 6
 ! IN ORDER TO SEE ERROR MESSAGES (TO THE MASTER!)
@@ -100,12 +103,27 @@
 !
       INIT = .FALSE.
       CALL MPI_INITIALIZED(INIT,IER)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_init.F      ::',
+     &     'Already initialised ??? :: ', INIT
+!! COMPAD-DCO-MPILOG  END  JR2016
       WRITE(LU,*) 'MPI_INITIALIZED',INIT
       IF(INIT) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: MPI_INIT DEJA LANCER'
         IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: MPI_INIT ALREADY RUN'
       ELSE
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+         WRITE(LU,*) 'COMPAD  ::  p_init.F   :: calling mpi_init'
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+#ifdef COMPAD
+        CALL AMPI_INIT(IER)
+#else COMPAD
         CALL MPI_INIT(IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!        CALL MPI_INIT(IER)
+!! COMPAD-DCO  END  JR2016
         IF(IER.NE.0) THEN
           IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: ERREUR DANS MPI_INIT'
           IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: ERROR IN MPI_INIT'
@@ -136,6 +154,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_init.F      ::',
+     &     'IPID',IPID, 'NCSIZE',NCSIZE
+!! COMPAD-DCO-MPILOG  END  JR2016
 !
 ! MANIPULATES MASTER'S AND SLAVES' STANDART OUTPUT TO FILES PE#LOG.TXT
 !
@@ -175,8 +197,13 @@
         IF(LNG.EQ.2) WRITE(LU,*) 'MASTER PROCESSOR NUMBER ',
      &                  IPID,' OF THE GROUP OF ',NCSIZE
       ELSE
+!! COMPAD-DCO  BEGIN  JR2016
+!!!   redirection of output for non-master processes
+!!!      turned off, we handle that via mpirun options
+!! COMPAD-DCO  original code
         OPEN(UNIT=LU,FILE=MYNAM//'.LOG', FORM='FORMATTED',
      &         STATUS='UNKNOWN')
+!! COMPAD-DCO  END  JR2016
         IF(LNG.EQ.1) WRITE(LU,*) 'ESCLAVE PROCESSEUR NUMERO ',
      &                           IPID,' IN THE GROUP OF ',NCSIZE
         IF(LNG.EQ.2) WRITE(LU,*) 'SLAVE  PROCESSOR NUMBER ',
@@ -207,6 +234,11 @@
         IF(LNG.EQ.2) WRITE(LU,*) 'EXECUTABLE FILE: ',EXE(1:NCAR+5)
         CLOSE(ID)
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_init.F (OUT)::',
+     &     'IPID',IPID, 'NCSIZE',NCSIZE, 
+     &     'PNUMBER',PNUMBER, 'MYNAM',MYNAM
+!! COMPAD-DCO-MPILOG  END  JR2016
 !
 ! THE BARRIER USUALLY COMES UNEXPECTED
 !

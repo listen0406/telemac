@@ -48,6 +48,9 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_exit.F (IN)'
+!! COMPAD-DCO-MPILOG  END  JR2016
       WRITE(LU,*) ' '
       IF(LNG.EQ.1) WRITE(LU,*) 'SORTIE DE MPI'
       IF(LNG.EQ.2) WRITE(LU,*) 'EXITING MPI'
@@ -59,7 +62,18 @@
 !
 !     EXITS
 !
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_exit.F    :: Calling mpi_finalize'
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+#ifdef COMPAD
+      CALL AMPI_FINALIZE(IER)
+#else COMPAD
       CALL MPI_FINALIZE(IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_FINALIZE(IER)
+!! COMPAD-DCO  END  JR2016
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_EXIT: ERREUR DANS MPI_FINALIZE'
         IF(LNG.EQ.2) WRITE(LU,*) 'P_EXIT: ERROR IN MPI_FINALIZE'

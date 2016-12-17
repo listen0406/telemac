@@ -1,8 +1,14 @@
 !                    ******************
                      SUBROUTINE P_IREAD
 !                    ******************
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+     &(BUFFER,N,BYTES,SOURCE,ITAG,IREQ)
+!! COMPAD-DCO  original code
+!!     &(BUFFER,NBYTES,SOURCE,ITAG,IREQ)
+!! COMPAD-DCO  END  JR2016
 !
-     &(BUFFER,NBYTES,SOURCE,ITAG,IREQ)
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -32,8 +38,12 @@
 !|                |   | BUFFER / PUFFERFELD
 !| IREQ           |-->| NUMERO DE REQUEST POUR MPI_IRECV
 !| ITAG           |-->| MESSAGE TAG
-!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE
-!|                |   | LENGTH IN BYTES / LAENGE IN BYTES
+!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE                  !!COMPAD                 
+!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE          !!COMPAD
+!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT                        !!COMPAD
+!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE  !!COMPAD
+!!COMPAD!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE              !!original 
+!!COMPAD!|                |   | LENGTH IN BYTES / LAENGE IN BYTES          !!original 
 !| SOURCE         |-->| ORIGINE DES DONNEES
 !|                |   | TID OF THE SENDER / KNOTEN-ID DES SENDER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,7 +54,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NBYTES,SOURCE,ITAG,IREQ
+!! COMPAD-DCO  BEGIN  JR2016 
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+      INTEGER, INTENT(IN) :: N,BYTES,SOURCE,ITAG,IREQ
+!! COMPAD-DCO  original code
+!!      INTEGER, INTENT(IN) :: NBYTES,SOURCE,ITAG,IREQ
+!! COMPAD-DCO  END    JR2016 
 !! COMPAD-DCO  BEGIN  JR2016 
 !!   no default initialisation for user type components allowed
 !!     for assumed SIZE arrays  with intent OUT
@@ -68,8 +84,25 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL MPI_IRECV(BUFFER,NBYTES,MPI_BYTE,SOURCE,ITAG,
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_iread.F (IN) ::', 
+     &     'N',N, 'BYTES',BYTES
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+#ifdef COMPAD
+!      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+      CALL AMPI_IRECV(BUFFER,N,AMPI_TYPE,SOURCE,ITAG,
+     &                COMM,IREQ,IER)
+#else  COMPAD
+      CALL MPI_IRECV(BUFFER,N*BYTES,MPI_BYTE,SOURCE,ITAG,
      &               COMM,IREQ,IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_IRECV(BUFFER,NBYTES,MPI_BYTE,SOURCE,ITAG,
+!!     &               COMM,IREQ,IER)
+!! COMPAD-DCO  END  JR2016
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IREAD: ERREUR IN MPI_IRECV'

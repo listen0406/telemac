@@ -55,6 +55,11 @@
 !
       USE BIEF_DEF
       USE DECLARATIONS_TELEMAC, ONLY : PARACO_MSG_TAG
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -102,8 +107,15 @@
       DO IL=1,NB_NEIGHB
         IKA = NB_NEIGHB_PT(IL)
         IPA = LIST_SEND(IL)
-        CALL P_IREAD(BUF_RECV(1,IL),IAN*IKA*NPLAN*8,
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+        CALL P_IREAD(BUF_RECV(1,IL),IAN*IKA*NPLAN,8,
      &               IPA,PARACO_MSG_TAG,RECV_REQ(IL))
+!! COMPAD-DCO  original code
+!!        CALL P_IREAD(BUF_RECV(1,IL),IAN*IKA*NPLAN*8,
+!!     &               IPA,PARACO_MSG_TAG,RECV_REQ(IL))
+!! COMPAD-DCO  END  JR2016
       ENDDO
 !
 !== SEND STEP
@@ -144,8 +156,15 @@
           ENDDO
         ENDIF
 !
-        CALL P_IWRIT(BUF_SEND(1,IL),IAN*IKA*NPLAN*8,
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+        CALL P_IWRIT(BUF_SEND(1,IL),IAN*IKA*NPLAN,8,
      &               IPA,PARACO_MSG_TAG,SEND_REQ(IL))
+!! COMPAD-DCO  original code
+!!        CALL P_IWRIT(BUF_SEND(1,IL),IAN*IKA*NPLAN*8,
+!!     &               IPA,PARACO_MSG_TAG,SEND_REQ(IL))
+!! COMPAD-DCO  END  JR2016
 !
       ENDDO
 !

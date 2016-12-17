@@ -2,7 +2,13 @@
                      SUBROUTINE P_IWRIT
 !                    ******************
 !
-     &(BUFFER,NBYTES,DEST,ITAG,IREQ)
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+     &(BUFFER,N,BYTES,DEST,ITAG,IREQ)
+!! COMPAD-DCO  original code
+!!     &(BUFFER,NBYTES,DEST,ITAG,IREQ)
+!! COMPAD-DCO  END  JR2016
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -34,8 +40,12 @@
 !|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
 !| IREQ           |-->| NUMERO DE REQUEST POUR MPI_ISEND
 !| ITAG           |-->| MESSAGE TAG
-!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE
-!|                |   | LENGTH IN BYTES / LAENGE IN BYTES
+!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE                  !!COMPAD                 
+!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE          !!COMPAD
+!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT                        !!COMPAD
+!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE  !!COMPAD
+!!COMPAD!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE              !!original 
+!!COMPAD!|                |   | LENGTH IN BYTES / LAENGE IN BYTES          !!original 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
@@ -44,7 +54,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NBYTES,DEST,ITAG,IREQ
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+      INTEGER, INTENT(IN)          :: N, BYTES,DEST,ITAG,IREQ
+!! COMPAD-DCO  original code
+!!      INTEGER, INTENT(IN)          :: NBYTES,DEST,ITAG,IREQ
+!! COMPAD-DCO  END  JR2016
       DOUBLE PRECISION, INTENT(IN) :: BUFFER(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -54,8 +70,33 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL MPI_ISEND(BUFFER,NBYTES,MPI_BYTE,DEST,ITAG,
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+	WRITE(LU,*) 'COMPAD  ::  p_iwrit.F (IN) :: ', 
+     &     'N',N, 'BYTES',BYTES,'ITAG',ITAG 
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+!!  Terminate on MPI stuff not handled by COMPAD properly.
+      WRITE(LU,*) 'P_IWRIT: COMPAD MAYBE CRITICAL',
+     &     'MPI OPERATION'
+      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+      CALL PLANTE(1)
+      STOP
+!! COMPAD-DCO-MPICHECK  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+#ifdef COMPAD
+!      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+      CALL AMPI_ISEND(BUFFER,N,AMPI_TYPE,DEST,ITAG,
+     &                COMM,IREQ,IER)
+#else  COMPAD
+      CALL MPI_ISEND(BUFFER,N*BYTES,MPI_BYTE,DEST,ITAG,
      &               COMM,IREQ,IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_ISEND(BUFFER,NBYTES,MPI_BYTE,DEST,ITAG,
+!!     &               COMM,IREQ,IER)
+!! COMPAD-DCO  END  JR2016
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRIT: ERREUR IN MPI_ISEND'

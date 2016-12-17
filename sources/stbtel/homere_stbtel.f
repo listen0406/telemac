@@ -26,6 +26,11 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
       INTEGER TDEB,TFIN

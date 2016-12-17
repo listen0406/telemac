@@ -56,6 +56,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_alltoallv_i.F (IN) :: ',
+     &    'SEND_DATYP',SEND_DATYP, 'RECV_DATYP',RECV_DATYP
+!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_ALLTOALLV(SEND_BUFFER,NSEND,SEND_DISPL,SEND_DATYP,
      &                   RECV_BUFFER,NRECV,RECV_DISPL,RECV_DATYP,
      &                   COMM,IERR)

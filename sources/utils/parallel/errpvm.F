@@ -51,6 +51,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  errpvm.F  (IN) :: ERROR_NUMBER',
+     &     ERROR_NUMBER
+!! COMPAD-DCO-MPILOG  END  JR2016
+      WRITE(LU,*) 'MPI ERROR NUMBER: ',ERROR_NUMBER
       WRITE(LU,*) 'MPI ERROR NUMBER: ',ERROR_NUMBER
 !
 #else

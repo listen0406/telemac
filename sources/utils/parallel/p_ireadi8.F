@@ -46,6 +46,9 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_ireadi8.F (IN) :: ITAG',ITAG
+!! COMPAD-DCO-MPILOG  END  JR2016
 !                                8: TO BE PARAMETERISED ????
       CALL MPI_IRECV(BUFFER,NVAL*8,MPI_BYTE,SOURCE,ITAG,
      &               COMM,IREQ,IER)

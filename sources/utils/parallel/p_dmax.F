@@ -56,8 +56,24 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_dmax.F (IN) ::',
+     &     'MYPART',MYPART
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+#ifdef COMPAD
+      P_DMAX=0.D0
+      CALL AMPI_ALLREDUCE(MYPART,P_DMAX,1,AMPI_TYPE,AMPI_OP_MAX,
+     &                    COMM,IER)
+#else COMPAD
       CALL MPI_ALLREDUCE(MYPART,P_DMAX,1,MPI_DOUBLE_PRECISION,MPI_MAX,
      &                   COMM,IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_ALLREDUCE(MYPART,P_DMAX,1,MPI_DOUBLE_PRECISION,MPI_MAX,
+!!     &                   COMM,IER)
+!! COMPAD-DCO  END  JR2016
+!
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_DMAX : ERREUR DANS MPI_ALLREDUCE'
@@ -66,6 +82,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_dmax.F (OUT) ::',
+     &     'P_DMAX',P_DMAX
+!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
 !

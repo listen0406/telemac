@@ -217,14 +217,24 @@
       USE DECLARATIONS_WAQTEL,ONLY: TAIR
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
 ! DECLARATIONS
 !-----------------------------------------------------------------------
 !
-      INTEGER  P_IMAX
-      EXTERNAL P_IMAX
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      INTEGER  P_IMAX
+!!      EXTERNAL P_IMAX
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 ! DECLARES LOCAL VARIABLES FOR TELEMAC3D

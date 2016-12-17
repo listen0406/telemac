@@ -80,6 +80,11 @@
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY : BIEF_NCSIZE => NCSIZE, NBMAXNSHARE, IPID
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
       ! MAX PARTITION NUMBER [00000..99999]
@@ -201,8 +206,13 @@
 !
 !   FOR SCOTCH
 !
-      EXTERNAL P_TIME
-      DOUBLE PRECISION P_TIME
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      EXTERNAL P_TIME
+!!      DOUBLE PRECISION P_TIME
+!! COMPAD-DCO  END    JR2016 
       CHARACTER(LEN=250) :: PATH
       INTEGER :: NCAR, NCSIZE
       INTEGER :: ID_INPUT

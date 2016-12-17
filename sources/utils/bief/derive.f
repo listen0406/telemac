@@ -120,6 +120,11 @@
       USE ALGAE_TRANSP
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -167,8 +172,13 @@
       LOGICAL YESITIS
 !
 !
-      INTEGER  P_ISUM
-      EXTERNAL P_ISUM
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      INTEGER  P_ISUM
+!!      EXTERNAL P_ISUM
+!! COMPAD-DCO  END    JR2016 
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS

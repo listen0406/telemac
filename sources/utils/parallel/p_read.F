@@ -2,7 +2,13 @@
                      SUBROUTINE P_READ
 !                    *****************
 !
-     &(BUFFER,NBYTES,SOURCE,DATATYPE)
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+     &(BUFFER,N,BYTES,SOURCE,DATATYPE)
+!! COMPAD-DCO  original code
+!!     &(BUFFER,NBYTES,SOURCE,DATATYPE)
+!! COMPAD-DCO  END  JR2016
 !
 !***********************************************************************
 ! PARALLEL   V6P2                                   21/08/2010
@@ -50,8 +56,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BUFFER         |<--| ZONE TAMPON POUR LES DONNEES
 !|                |   | BUFFER / PUFFERFELD
-!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE
-!|                |   | LENGTH IN BYTES / LAENGE IN BYTES
+!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE                  !!COMPAD                 
+!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE          !!COMPAD
+!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT                        !!COMPAD
+!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE  !!COMPAD
+!!COMPAD!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE              !!original 
+!!COMPAD!|                |   | LENGTH IN BYTES / LAENGE IN BYTES          !!original 
 !| SOURCE         |-->| ORIGINE DES DONNEES
 !|                |   | TID OF THE SENDER / KNOTEN-ID DES SENDER
 !| DATATYPE           |-->| TYPE DES DONNEES (MSGTAG DE PVM)
@@ -71,7 +81,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NBYTES,SOURCE,DATATYPE
+!! COMPAD-DCO  BEGIN  JR2016 
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+      INTEGER, INTENT(IN) :: N, BYTES,SOURCE,DATATYPE
+!! COMPAD-DCO  original code
+!!      INTEGER, INTENT(IN) :: NBYTES,SOURCE,DATATYPE
+!! COMPAD-DCO  END    JR2016 
       DOUBLE PRECISION, INTENT(OUT) :: BUFFER(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -84,8 +100,24 @@
 !
 !     RECEIVES DATA
 !
-      CALL MPI_RECV(BUFFER,NBYTES,MPI_BYTE,SOURCE,4711,
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_read.F (IN) :: DATATYPE',DATATYPE
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+#ifdef COMPAD
+!      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+      CALL AMPI_RECV(BUFFER,N,AMPI_TYPE,SOURCE,4711,
      &              COMM,STATUS,IER)
+#else  COMPAD
+      CALL MPI_RECV(BUFFER,N*BYTES,MPI_BYTE,SOURCE,4711,
+     &              COMM,STATUS,IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_RECV(BUFFER,NBYTES,MPI_BYTE,SOURCE,4711,
+!!     &              COMM,STATUS,IER)
+!! COMPAD-DCO  END  JR2016
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_READ: ERREUR IN MPI_RECV'

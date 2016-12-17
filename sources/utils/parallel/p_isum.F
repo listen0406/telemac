@@ -55,7 +55,10 @@
       INTEGER IER
 !
 !-----------------------------------------------------------------------
-!
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_isum.F (IN) ::',
+     &     'MYPART',MYPART
+!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_ALLREDUCE(MYPART,P_ISUM,1,MPI_INTEGER,MPI_SUM,
      &                   COMM,IER)
 !
@@ -66,6 +69,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_isum.F (IN) ::',
+     &     'MYPART',MYPART, 'P_ISUM',P_ISUM
+!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_ISUM VERSION VIDE'

@@ -48,6 +48,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_address2.F (IN)'
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+!!  Terminate on MPI stuff not handled by COMPAD properly.
+      WRITE(LU,*) 'P_MPI_ADDRESS2: COMPAD MAYBE CRITICAL',
+     &     'MPI OPERATION'
+      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+      CALL PLANTE(1)
+      STOP
+!! COMPAD-DCO-MPICHECK  END  JR2016
       CALL MPI_GET_ADDRESS(LOCATION,ADDRESS,IER)
 !
       IF(IER.NE.0) THEN
@@ -56,6 +67,9 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_address2.F (OUT)', ADDRESS
+!! COMPAD-DCO-MPILOG  END  JR2016
 #else
       IER=0
       ADDRESS=0

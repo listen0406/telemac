@@ -55,6 +55,10 @@
       INTEGER IER
 !
 !-----------------------------------------------------------------------
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_imin.F   (IN) :: ',
+     &     'MYPART',MYPART
+!! COMPAD-DCO-MPILOG  END  JR2016
 !
       CALL MPI_ALLREDUCE(MYPART,P_IMIN,1,MPI_INTEGER,MPI_MIN,
      &                   COMM,IER)
@@ -66,6 +70,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_imin.F   (OUT) :: ',
+     &     'MYPART',P_IMIN
+!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IMAX VERSION VIDE'

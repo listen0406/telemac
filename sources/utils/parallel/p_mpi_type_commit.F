@@ -45,6 +45,9 @@
 !
       IERR = 0
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_type_commit.F (IN) ::', DATA_TYPE
+!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_TYPE_COMMIT(DATA_TYPE,IERR)
 !
       IF(IERR.NE.0) THEN

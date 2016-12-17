@@ -21,6 +21,12 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL, ONLY : P_MPI_TYPE_GET_EXTENT,
+     &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !
@@ -63,6 +69,18 @@
 !
       CH_BLENGTH=(/1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1/)
       CH_DELTA=  (/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F  (IN) ::',
+     &     'NOMB',NOMB, 'ALG_CHAR',ALG_CHAR
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+!!  Terminate on MPI stuff not handled by COMPAD properly.
+      WRITE(LU,*) 'ORG_CHARAC_TYPE_ALG: COMPAD MAYBE CRITICAL',
+     &     'MPI OPERATION'
+      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+      CALL PLANTE(1)
+      STOP
+!! COMPAD-DCO-MPICHECK  END  JR2016
 !
 !     INTEGERS IN THE STRUCTURE
 !
@@ -103,6 +121,16 @@
       CH_TYPES(2) =MPI_INTEGER          !NEPID
       CH_TYPES(3) =MPI_INTEGER          !IGLOB
       CH_TYPES(4) =MPI_INTEGER          !FLAG
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+!! COMPAD-DCO-MPICHECK  END  JR2016
       CH_TYPES(5) =MPI_DOUBLE_PRECISION !VX
       CH_TYPES(6) =MPI_DOUBLE_PRECISION !VY
       CH_TYPES(7) =MPI_DOUBLE_PRECISION !VZ
@@ -134,6 +162,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F  (OUT) ::',
+     &     'NOMB',NOMB, 'ALG_CHAR',ALG_CHAR
+!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_SYNC VERSION VIDE'

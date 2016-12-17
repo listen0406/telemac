@@ -47,6 +47,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_address.F (IN) ::'
+!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_GET_ADDRESS(LOCATION,ADDRESS,IER)
 !
       IF(IER.NE.0) THEN
@@ -55,6 +58,9 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_address.F (OUT) ::', LOCATION
+!! COMPAD-DCO-MPILOG  END  JR2016
 #else
       IER=0
       ADDRESS=0

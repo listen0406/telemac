@@ -2,7 +2,13 @@
                      SUBROUTINE P_WRIT
 !                    *****************
 !
-     &(BUFFER,NBYTES,DEST,DATATYPE)
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+     &(BUFFER,N,BYTES,DEST,DATATYPE)
+!! COMPAD-DCO  original code
+!!     &(BUFFER,NBYTES,DEST,DATATYPE)
+!! COMPAD-DCO  END  JR2016
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -52,8 +58,12 @@
 !|                |   | BUFFER / PUFFERFELD
 !| DEST           |-->| DESTINATION DES DONNEES
 !|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
-!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE
-!|                |   | LENGTH IN BYTES / LAENGE IN BYTES
+!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE                  !!COMPAD                 
+!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE          !!COMPAD
+!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT                        !!COMPAD
+!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE  !!COMPAD
+!!COMPAD!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE              !!original 
+!!COMPAD!|                |   | LENGTH IN BYTES / LAENGE IN BYTES          !!original 
 !| DATATYPE       |-->| TYPE DES DONNEES (MSGTAG DE PVM)
 !|                |   | 0 - STRING
 !|                |   | 1 - BYTE1
@@ -71,7 +81,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NBYTES,DEST,DATATYPE
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+      INTEGER, INTENT(IN)          :: N,BYTES,DEST,DATATYPE
+!! COMPAD-DCO  original code
+!!        INTEGER, INTENT(IN)          :: NBYTES,DEST,DATATYPE
+!! COMPAD-DCO  END  JR2016
       DOUBLE PRECISION, INTENT(IN) :: BUFFER(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -81,7 +97,21 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL MPI_SEND(BUFFER,NBYTES,MPI_BYTE,DEST,4711,COMM,IER)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_writ.F (IN) :: DATATYPE', DATATYPE
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+#ifdef COMPAD
+!      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+      CALL AMPI_SEND(BUFFER,N,AMPI_TYPE,DEST,4711,COMM,IER)
+#else COMPAD
+      CALL MPI_SEND(BUFFER,N*BYTES,MPI_BYTE,DEST,4711,COMM,IER)
+#endif COMPAD
+!! COMPAD-DCO  original code
+!!      CALL MPI_SEND(BUFFER,NBYTES,MPI_BYTE,DEST,4711,COMM,IER)
+!! COMPAD-DCO  END  JR2016
 !
       IF (IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_WRITE: ERREUR IN MPI_SEND'

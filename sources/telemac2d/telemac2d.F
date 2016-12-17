@@ -329,6 +329,11 @@
       USE ALGAE_TRANSP
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
 !
       IMPLICIT NONE
 !
@@ -384,9 +389,14 @@
 !     FRICTION DATA
       INTEGER :: KFROT_TP
 !
-      INTEGER  P_IMAX,P_IMIN
-      DOUBLE PRECISION P_DMIN
-      EXTERNAL P_IMAX,P_IMIN,P_DMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      INTEGER  P_IMAX,P_IMIN
+!!      DOUBLE PRECISION P_DMIN
+!!      EXTERNAL P_IMAX,P_IMIN,P_DMIN
+!! COMPAD-DCO  END    JR2016 
       CHARACTER(LEN=3), PARAMETER :: CCODE = 'T2D'
 !
       INTEGER :: OLD_LEOPRD

@@ -48,6 +48,10 @@
 !
       IERR = 0
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_type_get_extent.F (IN) :: ',
+     &     DATATYPE
+!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_TYPE_GET_EXTENT(DATATYPE,LOWER_BOUND,EXTENT,IERR)
 !
       IF(IERR.NE.0) THEN
@@ -56,6 +60,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  p_mpi_type_get_extent.F (OUT) :: ', 
+     &         DATATYPE,LOWER_BOUND,EXTENT,IERR
+!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_TYPE_GET_EXTENT '//

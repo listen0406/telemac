@@ -80,6 +80,15 @@
            PMETHOD=1
 #if defined(HAVE_MPI)
            ! Initialising mpi
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+#ifdef COMPAD
+           WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
+     &          'MPI_INIT NOT AD-READY'
+           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+           CALL PLANTE(1)
+           STOP
+#endif
+!! COMPAD-DCO-MPICHECK  END  JR2016
            CALL MPI_INIT(IERR)
            ! Getting rank
            CALL MPI_COMM_RANK(MPI_COMM_WORLD,RANK,IERR)
@@ -188,6 +197,15 @@
 
            ENDIF
 #if defined(HAVE_MPI)
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+#ifdef COMPAD
+           WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
+     &          'MPI_FINALIZE NOT AD-READY'
+           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+           CALL PLANTE(1)
+           STOP
+#endif
+!! COMPAD-DCO-MPICHECK  END  JR2016
            CALL MPI_FINALIZE(IERR)
 #endif
         ENDIF

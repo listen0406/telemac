@@ -50,6 +50,10 @@
 !
 !-----------------------------------------------------------------------
 !
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+	WRITE(LU,*) 'COMPAD  ::  p_lsum.F  (IN) :: ',
+     &       'BUFFER_LENGTH',BUFFER_LENGTH
+!! COMPAD-DCO-MPILOG  END  JR2016
       ALLOCATE(LAUX(BUFFER_LENGTH),STAT=IER)
       IF (IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*)'P_LSUM: ERREUR DANS ALLOCATION MEMOIRE'

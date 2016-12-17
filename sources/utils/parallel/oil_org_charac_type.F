@@ -46,6 +46,12 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL, ONLY : P_MPI_TYPE_GET_EXTENT,
+     &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -97,6 +103,17 @@
 !
       CH_BLENGTH=(/1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1/)
       CH_DELTA=  (/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/)
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F  (IN) ::',
+     &     'OIL_CHARAC',OIL_CHARAC
+!! COMPAD-DCO-MPILOG  END  JR2016
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+      WRITE(LU,*) 'OIL_ORG_CHARAC_TYPE: COMPAD MAYBE CRITICAL',
+     &     'MPI OPERATION'
+      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+      CALL PLANTE(1)
+      STOP
+!! COMPAD-DCO-MPICHECK  END  JR2016
 !
 !     INTEGERS IN THE STRUCTURE
 !
@@ -141,6 +158,16 @@
       CH_TYPES(6)=MPI_INTEGER
       CH_TYPES(7)=MPI_INTEGER
       CH_TYPES(8)=MPI_INTEGER
+!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F    ::',
+     &     ' NEED TO REPLACE MPI_DOUBLE_PRECISION PROABLY'
+!! COMPAD-DCO-MPICHECK  END  JR2016
       CH_TYPES(9)=MPI_DOUBLE_PRECISION
       CH_TYPES(10)=MPI_DOUBLE_PRECISION
       CH_TYPES(11)=MPI_DOUBLE_PRECISION
@@ -170,6 +197,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!! COMPAD-DCO-MPILOG  BEGIN  JR2016
+      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F  (OUT) ::',
+     &     'OIL_CHARAC',OIL_CHARAC
+!! COMPAD-DCO-MPILOG  END  JR2016
 !
 !----------------------------------------------------------------------
 !

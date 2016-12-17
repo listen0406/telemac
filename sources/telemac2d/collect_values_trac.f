@@ -23,6 +23,11 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -60,8 +65,15 @@
         DO IL=1,N_NGHB_W_NODES
           IP = WNODES_PROC(IL)%NUM_NEIGH
           IK = WNODES_PROC(IL)%NB_NODES
-          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK*8,
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK,8,
      &                 IP,MSG_TAG,RECV_REQ(IL))
+!! COMPAD-DCO  original code
+!!          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK*8,
+!!     &                 IP,MSG_TAG,RECV_REQ(IL))
+!! COMPAD-DCO  END  JR2016
         ENDDO
 !
 !== SEND STEP
@@ -81,8 +93,15 @@
             K = K+NTRAC
           ENDDO
 !
-          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK*8,
+!! COMPAD-DCO  BEGIN  JR2016
+!!  We need the number of elements and their size separately
+!!    in order to compute the right number of bytes in AD-mode.
+          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK,8,
      &                 IP,MSG_TAG,SEND_REQ(IL))
+!! COMPAD-DCO  original code
+!!          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK*8,
+!!     &                 IP,MSG_TAG,SEND_REQ(IL))
+!! COMPAD-DCO  END  JR2016
 !
         ENDDO
 !
