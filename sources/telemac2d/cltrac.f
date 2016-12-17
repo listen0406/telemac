@@ -63,6 +63,11 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -82,8 +87,13 @@
 !
       DOUBLE PRECISION Z1,Z2,T1,T2
 !
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL         P_DMAX,P_DMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DMAX,P_DMIN
+!!      EXTERNAL         P_DMAX,P_DMIN
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

@@ -200,6 +200,11 @@
 !     USE DECLARATIONS_TELEMAC2D, ONLY:DEBUG ! IF NEEDED DECOMMENT
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !
@@ -257,8 +262,13 @@
       INTEGER I,IS,K,ICIN,IVIS,NORDRE,ITRAC
       DOUBLE PRECISION XNC,W1,DMIN,BETA,TEST
 !
-      DOUBLE PRECISION P_DMIN
-      EXTERNAL P_DMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DMIN
+!!      EXTERNAL P_DMIN
+!! COMPAD-DCO  END    JR2016 
 !
       DOUBLE PRECISION,PARAMETER:: EPS =  1.D-6
 !

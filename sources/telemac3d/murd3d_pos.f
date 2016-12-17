@@ -135,6 +135,11 @@
      &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -182,10 +187,15 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL         P_DSUM
-      INTEGER  P_ISUM
-      EXTERNAL P_ISUM
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DSUM
+!!      EXTERNAL         P_DSUM
+!!      INTEGER  P_ISUM
+!!      EXTERNAL P_ISUM
+!! COMPAD-DCO  END    JR2016 
 !
       DOUBLE PRECISION RINIT,C,NEWVOL,RFLUX,RFLUX_OLD
       DOUBLE PRECISION VOLSEG1,VOLSEG2

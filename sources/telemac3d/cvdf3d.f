@@ -239,6 +239,11 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : KSCE,ISCE,BEDBOU,BEDFLU
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -297,8 +302,14 @@
 !
 !     FUNCTIONS
 !
-      DOUBLE PRECISION P_DSUM,LAMBDA
-      EXTERNAL         P_DSUM
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+      DOUBLE PRECISION LAMBDA
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DSUM,LAMBDA
+!!      EXTERNAL         P_DSUM
+!! COMPAD-DCO  END    JR2016 
 !
       LOGICAL YADIRFLU,YASCE,VELOCITY,YARAIN
 !

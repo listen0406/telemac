@@ -25,6 +25,11 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 
       INTEGER I , ITERMU
@@ -33,8 +38,13 @@
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG,ATAN
-      DOUBLE PRECISION P_DMAX
-      EXTERNAL P_DMAX
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DMAX
+!!      EXTERNAL P_DMAX
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !

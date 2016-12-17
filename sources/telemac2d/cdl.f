@@ -58,6 +58,11 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_CDL => CDL
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -86,8 +91,14 @@
       DOUBLE PRECISION A,A1,A2,A3,ALPHA0,ALPHA1,ALPHA2,C,VP1,VP2 ,VP3
       DOUBLE PRECISION HG ,RHG,HRHG,UG,VG,DEST,RVG,CA1,AM
       DOUBLE PRECISION UIN,VIN,HUIN,HVIN,SIGMAX,DTL,UNORM
-      DOUBLE PRECISION P_DMIN,OUTFLOW
-      EXTERNAL P_DMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+      DOUBLE PRECISION OUTFLOW
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DMIN,OUTFLOW
+!!      EXTERNAL P_DMIN
+!! COMPAD-DCO  END    JR2016 
 !
       SQ2   = SQRT(2.D0)
       SG    = SQRT(G)

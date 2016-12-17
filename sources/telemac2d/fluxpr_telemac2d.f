@@ -50,6 +50,11 @@
      &                                  WORK_FPR, OLD_METHOD_FPR, 
      &                                  INIT_FPR, NSEO_FPR
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -64,9 +69,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION P_DMAX,P_DMIN, P_DSUM
-      INTEGER                        P_IMIN
-      EXTERNAL         P_DMAX,P_DMIN,P_DSUM,P_IMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DMAX,P_DMIN, P_DSUM
+!!      INTEGER                        P_IMIN
+!!      EXTERNAL         P_DMAX,P_DMIN,P_DSUM,P_IMIN
+!! COMPAD-DCO  END    JR2016 
 !
       INTEGER ISEC,II,ERR
       CHARACTER(LEN=16), PARAMETER :: FMTZON='(4(1X,1PG21.14))'

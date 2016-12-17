@@ -25,6 +25,11 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -37,8 +42,13 @@
       INTEGER N, NB, I, IPTFR, K, L, ERROR, NB16
       DOUBLE PRECISION XDIG1, XDIG2, YDIG1, YDIG2
 !
-      INTEGER P_IMAX
-      EXTERNAL P_IMAX
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      INTEGER P_IMAX
+!!      EXTERNAL P_IMAX
+!! COMPAD-DCO  END    JR2016 
 !
       INTEGER, DIMENSION(:), ALLOCATABLE :: TMP_NODES
 !

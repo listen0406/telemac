@@ -69,6 +69,11 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -95,8 +100,13 @@
       DOUBLE PRECISION Q1
 !
       INTRINSIC ABS
-      DOUBLE PRECISION P_DSUM
-      EXTERNAL         P_DSUM
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DSUM
+!!      EXTERNAL         P_DSUM
+!! COMPAD-DCO  END    JR2016 
 !
 !=======================================================================
 !     COMPUTES THE FLUX OBTAINED IF UBOR AND VBOR ARE UNCHANGED

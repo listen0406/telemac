@@ -27,6 +27,11 @@
       USE DECLARATIONS_TELEMAC2D 
 ! 
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE 
 ! 
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ 
@@ -42,9 +47,14 @@
       DOUBLE PRECISION U1, U2, V1, V2, DELS,CURDIS,DIS,END2X,END2Y
       DOUBLE PRECISION, DIMENSION (:), ALLOCATABLE :: XL, YL, XP, YP
 !
-      INTEGER          P_ISUM,P_IMAX,P_IMIN
-      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
-      EXTERNAL         P_ISUM,P_DMAX,P_DMIN,P_DSUM,P_IMAX,P_IMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      INTEGER          P_ISUM,P_IMAX,P_IMIN
+!!      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
+!!      EXTERNAL         P_ISUM,P_DMAX,P_DMIN,P_DSUM,P_IMAX,P_IMIN
+!! COMPAD-DCO  END    JR2016 
 ! 
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ 
 ! 

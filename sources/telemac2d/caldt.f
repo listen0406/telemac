@@ -59,6 +59,11 @@
       USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO  BEGIN  JR2016
+!!   Allow compilers to check parallel interface
+      USE INTERFACE_PARALLEL
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -75,8 +80,13 @@
       LOGICAL DEJA
       DOUBLE PRECISION RA3,EPSL,SIGMAX,UA2,UA3,UNORM,DTT
       DOUBLE PRECISION RESTE, GPRDTIME
-      DOUBLE PRECISION P_DMIN
-      EXTERNAL P_DMIN
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   Compilers can now check parallel interface, so no need for 
+!!     EXTERNALs here anymore.
+!! COMPAD-DCO  original code
+!!      DOUBLE PRECISION P_DMIN
+!!      EXTERNAL P_DMIN
+!! COMPAD-DCO  END    JR2016 
       INTRINSIC MIN,FLOOR,CEILING
 !
 !-----------------------------------------------------------------------
