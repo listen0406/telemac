@@ -40,8 +40,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER(KIND=MPI_ADDRESS_KIND), INTENT(INOUT):: LOWER_BOUND,EXTENT
-      INTEGER, INTENT(IN)                       :: DATATYPE
+      INTEGER(KIND=P_MPI_ADDRESS_KIND), INTENT(INOUT) 
+     &                                             :: LOWER_BOUND,EXTENT
+      INTEGER, INTENT(IN)                          :: DATATYPE
       INTEGER, INTENT(OUT)                         :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

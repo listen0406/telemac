@@ -43,7 +43,7 @@
 !
       DOUBLE PRECISION, INTENT(IN)            :: LOCATION
       INTEGER, INTENT(OUT)                    :: IER
-      INTEGER (MPI_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
+      INTEGER (P_MPI_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

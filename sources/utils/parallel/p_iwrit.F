@@ -74,14 +74,6 @@
 	WRITE(LU,*) 'COMPAD  ::  p_iwrit.F (IN) :: ', 
      &     'N',N, 'BYTES',BYTES,'ITAG',ITAG 
 !! COMPAD-DCO-MPILOG  END  JR2016
-!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
-!!  Terminate on MPI stuff not handled by COMPAD properly.
-      WRITE(LU,*) 'P_IWRIT: COMPAD MAYBE CRITICAL',
-     &     'MPI OPERATION'
-      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
-      CALL PLANTE(1)
-      STOP
-!! COMPAD-DCO-MPICHECK  END  JR2016
 !! COMPAD-DCO  BEGIN  JR2016
 !!  We need the number of elements and their size separately
 !!    in order to compute the right number of bytes in AD-mode.

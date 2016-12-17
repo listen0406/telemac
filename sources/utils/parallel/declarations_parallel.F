@@ -10,7 +10,16 @@
         ! Creating wrapper for some of MPI keywords that are used in variable declaration
         ! Using boggus values they should never be used
         ! They are include in mpi.hf
-        INTEGER, PARAMETER :: MPI_ADDRESS_KIND = 4
+!! COMPAD-DCO  BEGIN  JR2016 
+!! For an system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
+!!   has a compiler dependent value (gfortran :8).
+!! This value might be invalid for others, so it is no good idea to use
+!!   any sort of kind parameters exported by MPI, if a compiler 
+!!   independent MPI installation should be used.
+!! Solution: Define your own constants ...  see below
+!! COMPAD-DCO  original code
+!!        INTEGER, PARAMETER :: MPI_ADDRESS_KIND = 4
+!! COMPAD-DCO  END    JR2016 
         INTEGER, PARAMETER :: MPI_INTEGER = 0
         INTEGER, PARAMETER :: MPI_DOUBLE_PRECISION = 0
         INTEGER, PARAMETER :: MPI_UB = 0
@@ -18,6 +27,12 @@
         INTEGER, PARAMETER :: MPI_SUCCESS =0
         INTEGER :: COMM=0
 #endif
+!! COMPAD-DCO  BEGIN  JR2016 
+!! Define 4-byte integer kind (portable) for MPI addresses
+        INTEGER, PARAMETER :: P_MPI_ADDRESS_KIND = SELECTED_INT_KIND(8)
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
+
         TYPE CHARAC_TYPE
           SEQUENCE   ! BUT SEEMS USELESS (HENCE TRICK BELOW WITH VOID)
           INTEGER :: MYPID ! PARTITION OF THE TRACEBACK ORIGIN (HEAD)

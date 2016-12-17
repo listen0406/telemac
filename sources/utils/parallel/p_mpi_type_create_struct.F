@@ -52,7 +52,7 @@
       INTEGER, INTENT(OUT)                          :: NEW_DATATYPE
       INTEGER, INTENT(IN)                           :: NELEM(NBLOCK)
       INTEGER, INTENT(IN)                           :: ELEM_TYPE(NBLOCK)
-      INTEGER(KIND=MPI_ADDRESS_KIND), INTENT(INOUT) :: DISPL(NBLOCK)
+      INTEGER(KIND=P_MPI_ADDRESS_KIND), INTENT(INOUT) :: DISPL(NBLOCK)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
