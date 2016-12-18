@@ -27,6 +27,12 @@
      &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
 !! COMPAD-DCO  original code
 !! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
+!!   Allow the use of mpi module
+#ifdef  HAVE_MPI_MOD
+      USE MPI
+#endif  HAVE_MPI_MOD
+!! COMPAD-DCO-USEMPIMOD  END    JR2016 
       IMPLICIT NONE
 !
 !

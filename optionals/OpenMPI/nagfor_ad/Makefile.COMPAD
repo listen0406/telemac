@@ -19,13 +19,13 @@ MPI_VERSION=1.6.5
 #### MPI_VERSION=1.8.3
 #OMPISTUB=https://www.open-mpi.org/software/ompi/v1.10/downloads/
 #MPI_VERSION=1.10.2
-MPI_DIR=openmpi-${MPI_VERSION}
-MPI_ARC=../${MPI_DIR}.tar.bz2
+MPI_DIR=openmpi-${MPI_VERSION}-build
+MPI_ARC=openmpi-${MPI_VERSION}.tar.bz2
 
-TAROPT=-xjvf 
-##TAROPT=-xzvf 
+TAROPT=-xjv 
+##TAROPT=-xzv
 
-COMPADII_MPI_IMPL=openmpi
+COMPADII_MPI_IMPL=openmpi-${MPI_VERSION}
 # referred from inside subdir 
 #COMPADII_MPI_DIR=`pwd | sed 's/\/[^\/]*$$//' `/${COMPADII_MPI_IMPL}
 COMPADII_MPI_DIR=${PWD}/${COMPADII_MPI_IMPL}
@@ -62,10 +62,11 @@ check_and_build:
 
 extract:
 	@echo "  MPI ${MPI_VERSION}  extracting sources ...."
-	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${OMPISTUB}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
+#	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${OMPISTUB}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
 	@if [ ! -f "${MPI_ARC}" ] ; then echo "Error: Archive ${MPI_ARC} not found."; exit 1; fi
-	@echo "tar ${TAROPT} ${MPI_ARC}"
-	@tar ${TAROPT} ${MPI_ARC}
+	@echo "tar ${TAROPT} -f ${MPI_ARC}"
+	@PPWD=${PWD}; tar ${TAROPT} -f ${MPI_ARC}
+	@mv openmpi-${MPI_VERSION} ${MPI_DIR}
 	@echo "                                              ....  DONE "
 
 configure:
@@ -112,7 +113,7 @@ clean:
 	@if [ -f ${MPI_DIR} ] ; then \
 	    cd ${MPI_DIR}; make --no-print-directory   clean ;\
 	fi
-	@rm -rf ${MPI_DIR}
+	###@rm -rf ${MPI_DIR}
 	@echo "                                              ....  DONE "
 
 

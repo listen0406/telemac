@@ -1,7 +1,21 @@
       MODULE DECLARATIONS_PARALLEL
-        IMPLICIT NONE
 #if defined (HAVE_MPI)
+!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
+!!   Allow the use of mpi module
+#  ifdef  HAVE_MPI_MOD
+        USE MPI
+#  endif  HAVE_MPI_MOD
+!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+        IMPLICIT NONE
+!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
+!!   Allow the include of mpi.h if mpi module not used
+#  ifndef  HAVE_MPI_MOD
         INCLUDE 'mpif.h'
+#  endif  HAVE_MPI_MOD
+!! COMPAD-DCO  original code
+!!        IMPLICIT NONE
+!!        INCLUDE 'mpif.h'
+!! COMPAD-DCO-USEMPIMOD  END    JR2016 
         INTEGER WAIT_REQ_PARACO(MPI_STATUS_SIZE,100)
         INTEGER :: COMM = MPI_COMM_WORLD
 #endif
@@ -29,7 +43,12 @@
 #endif
 !! COMPAD-DCO  BEGIN  JR2016 
 !! Define 4-byte integer kind (portable) for MPI addresses
+#ifdef  HAVE_MPI_MOD
+        INTEGER, PARAMETER :: P_MPI_ADDRESS_KIND = MPI_ADDRESS_KIND
+#endif  HAVE_MPI_MOD
+#ifndef  HAVE_MPI_MOD
         INTEGER, PARAMETER :: P_MPI_ADDRESS_KIND = SELECTED_INT_KIND(8)
+#endif  HAVE_MPI_MOD
 !! COMPAD-DCO  original code
 !! COMPAD-DCO  END    JR2016 
 

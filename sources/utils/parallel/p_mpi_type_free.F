@@ -34,11 +34,22 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
+!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
+!!   Allow the use of mpi module
+#ifdef  HAVE_MPI_MOD
+      USE MPI
+#endif  HAVE_MPI_MOD
+!! COMPAD-DCO-USEMPIMOD  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)  :: DATATYPE
+!! COMPAD-DCO  BEGIN  JR2016 
+!! Argument of MPI call with wrong INTENT
+      INTEGER, INTENT(INOUT)  :: DATATYPE
+!! COMPAD-DCO  original code
+!!      INTEGER, INTENT(IN)  :: DATATYPE
+!! COMPAD-DCO  END    JR2016 
       INTEGER, INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
