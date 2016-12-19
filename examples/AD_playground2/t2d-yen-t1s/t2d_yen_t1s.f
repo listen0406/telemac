@@ -41,7 +41,7 @@
 !     $          CNT,')  :: ',  SQRT(SUM(ADVAR%ADR(i)%P%R**2))
         END DO
       END SUBROUTINE AD_TELEMAC2D_TIMESTEP_END
-#endif !  COMPAD_DCOT1S
+#endif !  COMPAD_DCO_T1S
 
 !                       *****************
                         SUBROUTINE CORFON
