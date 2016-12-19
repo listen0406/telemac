@@ -66,10 +66,11 @@
 !! COMPAD-DCO  END    JR2016 
 !
 !! COMPAD-DCO  BEGIN  JR2016 
-!! avoid I/O of active function result with allocatable components
-#ifdef COMPAD_DYNAMIC_COMPONENT
+!! avoid I/O of active function result with allocatable components or
+!!  for overloaded functions
+#ifdef COMPAD_NO_IO_ACTIVE_RESULTS
       DOUBLE PRECISION TMP1, TMP2
-#endif !! COMPAD_DYNAMIC_COMPONENT
+#endif !! COMPAD_NO_IO_ACTIVE_RESULTS
 !! COMPAD-DCO  original code
 !! COMPAD-DCO  END    JR2016 
 !
@@ -189,15 +190,16 @@
                   B=PHAS%ADR(I)%P%R(LIST_PTS(J))
                 ENDIF
 !! COMPAD-DCO  BEGIN  JR2016 
-!! avoid I/O of active function result with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
+!! avoid I/O of active function result with allocatable components or
+!!  for overloaded functions
+#ifndef COMPAD_NO_IO_ACTIVE_RESULTS
                 WRITE(LU,100) NAME_PTS(J),P_DMIN(A)+P_DMAX(A),
      &                                    P_DMIN(B)+P_DMAX(B)
 #else
                 TMP1 = P_DMIN(A)+P_DMAX(A)
                 TMP2 = P_DMIN(B)+P_DMAX(B)
                 WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
-#endif !! COMPAD_DYNAMIC_COMPONENT
+#endif !! COMPAD_NO_IO_ACTIVE_RESULTS
 !! COMPAD-DCO  original code
 !!                WRITE(LU,100) NAME_PTS(J),P_DMIN(A)+P_DMAX(A),
 !!     &                                    P_DMIN(B)+P_DMAX(B)

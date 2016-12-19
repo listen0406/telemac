@@ -58,10 +58,22 @@
 #if defined NO_STD_FLUSH || NAGFOR
       USE F90_UNIX_IO, ONLY: FLUSH
 #endif
+!! COMPAD-DCO  BEGIN  JR2016 
+#if defined(HAVE_MPI) .AND. defined(HAVE_MPI_MOD)
+      USE MPI
+#endif !! HAVE_MPI .AND. HAVE_MPI_MOD
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
-#if defined(HAVE_MPI)
+!! COMPAD-DCO  BEGIN  JR2016 
+#if defined(HAVE_MPI) .AND. .NOT. defined(HAVE_MPI_MOD)
       INCLUDE 'mpif.h'
-#endif
+#endif !! HAVE_MPI .AND. HAVE_MPI_MOD
+!! COMPAD-DCO  original code
+!!#if defined(HAVE_MPI)
+!!      INCLUDE 'mpif.h'
+!!#endif
+!! COMPAD-DCO  END    JR2016 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -70,7 +82,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ICODE, IERR
-      INTEGER MPI_IS_INIT
+!! COMPAD-DCO  BEGIN  JR2016 
+!! Wrong data type for MPI_INITIALISED call
+      LOGICAL MPI_IS_INIT
+!! COMPAD-DCO  original code
+!!      INTEGER MPI_IS_INIT
+!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
@@ -108,7 +125,12 @@
       WRITE(LU,*) 'RETURNING EXIT CODE: ', ICODE
 !
 #if defined(HAVE_MPI)
-      IF(MPI_IS_INIT.EQ.0) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
+!! COMPAD-DCO  BEGIN  JR2016 
+!! Wrong data type for MPI_INITIALISED call
+      IF(MPI_IS_INIT) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
+!! COMPAD-DCO  original code
+!!      IF(MPI_IS_INIT.EQ.0) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
+!! COMPAD-DCO  END    JR2016 
 #endif
       STOP 1   ! WHICH IS USUALLY EQUIVALENT TO CALL EXIT(1)
 !

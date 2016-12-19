@@ -4,10 +4,22 @@
       USE API_INSTANCE_T2D
       USE API_RUN_CPL
       USE DECLARATIONS_PARTEL, ONLY : CODE
+!! COMPAD-DCO  BEGIN  JR2016 
+#if defined(HAVE_MPI) .AND. defined(HAVE_MPI_MOD)
+      USE MPI
+#endif !! HAVE_MPI .AND. HAVE_MPI_MOD
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2016 
         IMPLICIT NONE
-#if defined(HAVE_MPI)
+!! COMPAD-DCO  BEGIN  JR2016 
+#if defined(HAVE_MPI) .AND. .NOT. defined(HAVE_MPI_MOD)
         INCLUDE 'mpif.h'
-#endif
+#endif !! HAVE_MPI .AND. HAVE_MPI_MOD
+!! COMPAD-DCO  original code
+!!#if defined(HAVE_MPI)
+!!        INCLUDE 'mpif.h'
+!!#endif
+!! COMPAD-DCO  END    JR2016 
         INTEGER ::  I,J, IERR, ID_SIS, ID_T2D, IDUM
         INTEGER :: NPOIN,NPTFR,NELEM,NELMAX,CPL_PERIOD
         INTEGER :: NTIME_STEPS_T2D, NTIME_STEPS_SIS
