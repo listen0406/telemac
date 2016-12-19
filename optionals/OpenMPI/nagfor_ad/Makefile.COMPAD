@@ -62,7 +62,7 @@ check_and_build:
 
 extract:
 	@echo "  MPI ${MPI_VERSION}  extracting sources ...."
-#	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${OMPISTUB}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
+	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${OMPISTUB}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
 	@if [ ! -f "${MPI_ARC}" ] ; then echo "Error: Archive ${MPI_ARC} not found."; exit 1; fi
 	@echo "tar ${TAROPT} -f ${MPI_ARC}"
 	@PPWD=${PWD}; tar ${TAROPT} -f ${MPI_ARC}
