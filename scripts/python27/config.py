@@ -239,19 +239,22 @@ def parseConfigFile(file,name,bypass=False):
    generalDict,configDict = getConfigs(file,name,bypass)
 
    # ~~ Replacing user keys throughout ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   key_sqbrack = re.compile(r'(?P<brack>\[[\w_.-~=+]*?\])') #,re.I)
+   key_sqbrack = re.compile(r'(?P<brack>\[[\S]*?\])') #,re.I)
    for cfgname in configDict:
       # ~~> making sure cfgname also includes all keys from general
       for genkey in generalDict :
          if not genkey in configDict[cfgname]: configDict[cfgname].update({genkey:generalDict[genkey]})
       # ~~> replacing [key] by its value
       for cfgkey in configDict[cfgname]:
-         for k in re.findall(key_sqbrack,configDict[cfgname][cfgkey]):
-            key = k.strip('[]')
-            if configDict[cfgname].has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,configDict[cfgname][key])
-            elif environ.has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,environ[key])
-            else:
-               print '... Could not find your special key ',k,' in key ',cfgkey,' of configuration ',cfgname
+         while True:
+            f = re.findall(key_sqbrack,configDict[cfgname][cfgkey])
+            if len(f) == 0: break
+            for k in f:
+               key = k.strip('[]')
+               if configDict[cfgname].has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,configDict[cfgname][key])
+               elif environ.has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,environ[key])
+               else:
+                  print '... Could not find your special key ',k,' in key ',cfgkey,' of configuration ',cfgname
    globals()["CONFIGS"] = configDict
    return configDict
 
