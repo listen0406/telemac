@@ -179,6 +179,8 @@
 % To add newline after subparagraph
 \RequirePackage{titlesec}
 
+\RequirePackage{pbox}
+
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
 %----------------------------------------------------------------------------------------
