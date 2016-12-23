@@ -66,6 +66,7 @@
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
 \DeclareOption{Misc}{\colorlet{ColorBase1}{Peridot}}
 
+\newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
 	\renewcommand{\contentsname}{Table des mati\`{e}res}
@@ -90,6 +91,7 @@
 	\usepackage[T1]{fontenc}
 	\newcommand{\og}{\guillemotleft}
 	\newcommand{\fg}{\guillemotright\xspace}
+	
 }
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
@@ -616,7 +618,9 @@ Any total or partial modification, reproduction, new use, distribution or extrac
 %----------------------------------------------------------------------------------------
 %	GRAPHICS
 %----------------------------------------------------------------------------------------
-  \newcommand{\includegraphicsmaybe}[2]{\IfFileExists{#2}{\includegraphics#1{#2}}{\includegraphics#1{../../../../documentation/data/image_not_found.png} \\\path{#2} is missing}}
+  \newcommand{\includegraphicsmaybe}[2] {\IfFileExists{#2} {\includegraphics#1{#2}}%
+  { \includegraphics#1{../../../../documentation/data/image_not_found.pdf}%
+    \newline \small{\path{#2} is missing} }}
 
 %----------------------------------------------------------------------------------------
 %	CODE DEFINITION
