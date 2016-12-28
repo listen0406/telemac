@@ -1,18 +1,18 @@
-\subsection{Yen}
+\chapter{Yen}
 %
 
 % - Purpose & Problem description:
 %     These first two parts give reader short details about the test case,
 %     the physical phenomena involved and specify how the numerical solution will be validated
 %
-\subsubsection{Purpose}
+\section{Purpose}
 %
 The purpose of this test is to assess the accuracy of \textsc{Sisyphe} at reproducing the bed evolution in an alluvial channel bend under unsteady-flow conditions. The mechanics of sediment transport in channel bends, frequently appearing in natural rivers, are much more complex than that in straight channels. The complexity is twofold. On the one hand, the sediment transport in a channel bend is subject not only to longitudinal transport but also to transverse transport and transverse sorting by the secondary flow inherently associated with bends. On the other hand, the unsteadiness of flow in natural rivers certainly has some effects on the structure of the flow field, thereby affecting the motion of sediment particles.
 
 This test is the experimental setup (RUN 5) proposed by Yen and Lee (1995). In this case, the bed evolution of a 180$^{\circ}$ channel bed with an initial flat bottom is computed for a triangular-shaped $300$ min. hydrograph. Numerical results are validated by measured contours of bed evolution after at the end of the experience and by measured bottom elevations at
 two different cross sections (90$^{\circ}$ and 180$^{\circ}$). This validation case can be performed for uniform or graded sediment distribution.
 %
-\subsubsection{Problem setup}
+\section{Problem setup}
 %
 The flume consists of a straight section of $11.5$ m long, a $180^{\circ}$ bend of $4.0$ m radius and a downstream straight section of
 $11.5$ m long, with a constant slope in flow direction equal to $0.002$. The width of the flume channel is $1.0$ m. A triangular-shaped inflow hydrograph with an initial discharge of $Q=0.02$ m$^3/$s, a water depth at the outflow of $h = 0.0544$ m and a peak discharge of equal to $0.053$ m$^3/$s (water depth $h=0.103$m) at $T = 100$ min
@@ -39,7 +39,7 @@ The critical Shields parameter is set at $0.047$ and the bed porosity is $0.375$
 %     explicits the analytical solution when available;
 %
 %
-\subsubsection{Numerical setup}
+\subsection{Numerical setup}
 %
 Numerical simulations were conducted on an unstructured, triangular finite element mesh with
 $3230$ elements and $1799$ nodes and a mean grid size of the order of $0.20$ m (Figure~\ref{fig:mesh}).
@@ -54,7 +54,7 @@ As initial condition, a fully developed (stationary) flow with a constant water-
 The time step is set to $0.5$ s. For a mean velocity in the range $[0.37-0.53]$ m/s and
 a mean grid size of the order of $0.2$ m, the mean Courant number varies between $0.6$ and $1.3$.
 
-\subsubsection{Results}
+\section{Results}
 %
 Numerical results of the normalized bed evolution are shown in Figure~\ref{fig:results1}. Morphological changes exhibit the expected
 patterns of erosion and sedimentation at the channel bend, with the presence of a point bar along the inner-bank and a deeper channel along the outer-bank of the bend.
@@ -93,7 +93,7 @@ Numerical and observed bottom profiles at cross sections 90$^{\circ}$ and 180$^{
 
 
 
-\subsubsection{References}
+\section{References}
 %
 Yen, C. and Lee, K.T. (1995) \textit{ Bed Topography and Sediment Sorting in Channel Bend
 with Unsteady Flow}. Journal of Hydraulic Engineering, Vol.121, No. 8.
