@@ -1,4 +1,4 @@
-Release V7P2R0 (Unreleased)
+Release V7P2R0 (31 Dec 2016)
 ===========================
 
 Features
