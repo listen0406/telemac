@@ -6150,8 +6150,8 @@ AIDE = 'Option pour modele pluie-debit. Les options disponibles sont:
   0 : Pas d infiltration (fonction de base)
   1 : Modele CN (Curve Number du SCS)'
 AIDE1 = 'Option for the rainfall-runoff model. Available options are:
-  1 : No infiltration
-  2 : CN runoff model (Curve Number method of the SCS)'
+  0 : No infiltration
+  1 : CN runoff model (Curve Number method of the SCS)'
 
 NOM = 'CONDITIONS D''HUMIDITE PRECEDENTE'
 NOM1 = 'ANTECEDENT MOISTURE CONDITIONS'
