@@ -125,8 +125,8 @@ C                       *****************
      * NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
      * SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
      * TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     * BINBI1, UV    , VV    , SPEULI, VENT  , GRAVIT, DEUPI , 
-     * PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL )
+     * BINBI1, UV    , VV    , SPEULI, VENT  ,  VENSTA, GRAVIT,
+     * PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL, BOUNDARY_COLOUR )
 C
 C***********************************************************************
 C TOMAWAC   V1.0            01/02/95        F. MARCOS  (LNH) 30 87 72 66
@@ -182,10 +182,11 @@ C
 !      INTEGER LNG,LU
 !      COMMON/INFO/ LNG,LU
 C
+      INTEGER, INTENT(IN)   :: NPTFR,NPLAN,NF,NPOIN2,LT,NPRIV
+      INTEGER, INTENT(IN)   :: BOUNDARY_COLOUR(NPTFR)
+      LOGICAL, INTENT(IN)   :: SPEULI, VENT, VENSTA
       INTEGER NPCL
       PARAMETER (NPCL=21)
-C
-      INTEGER NPLAN,NF,NPOIN2,NPTFR,LT,NPRIV
 C
       DOUBLE PRECISION F(NPOIN2,NPLAN,NF),X(NPOIN2),Y(NPOIN2)
       DOUBLE PRECISION FBOR(NPTFR,NPLAN,NF),TETA(NPLAN),FREQ(NF)
@@ -198,13 +199,11 @@ C
 C
       DOUBLE PRECISION AT
 C
-      LOGICAL SPEULI, VENT
-C
       INTEGER NBOR(NPTFR),LIFBOR(NPTFR),NFO1,NBI1,IP,I
       INTEGER KENT,KSORT,IFF,IPLAN,IPTFR,LIMSPE
       INTEGER IFRM,IFRP,NBP,NBM,NENR,NPCLI,NPB(NPCL)
 C
-      CHARACTER*3 BINBI1
+      CHARACTER*8 BINBI1
 C
       DOUBLE PRECISION AT1,AT2,COEF2
       DOUBLE PRECISION CL1(12,25,NPCL),CL2(12,25,NPCL)
@@ -240,7 +239,7 @@ C     ----------------------------------------------------------------
 !         PRINT*,'AT1 :',AT1
 50       CONTINUE
          DO 40 IP=1,NPCLI
-           READ(NFO1,4000) (CL1(I,1,IP),I=1,300)
+            READ(NFO1,4000) ((CL1(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
 40       CONTINUE
          READ(NFO1,3000) AT2
          ATT=AT2
@@ -250,7 +249,7 @@ C     ----------------------------------------------------------------
             GOTO 50
          ENDIF
          DO 60 IP=1,NPCLI
-           READ(NFO1,4000) (CL2(I,1,IP),I=1,300)
+            READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
 60       CONTINUE
 !         PRINT*,'AT2 :',AT2
          NENR=2
@@ -286,8 +285,8 @@ C	    CALL LIT(AT2,Z,I,CAR,1,'R4',NBI1,BINBI1,ISTAT)
  !           PRINT*,'AT2 :',AT2
  !           PRINT*,'NENR :',NENR,NPCLI
             DO 70 IP=1,NPCLI
-C	CALL LIT(CL2(1,1,IP),BID,I,CAR,300,'R4',NBI1,BINBI1,ISTAT)
-           READ(NFO1,4000) (CL2(I,1,IP),I=1,300)
+C      CALL LIT(CL2(1,1,IP),BID,I,CAR,300,'R4',NBI1,BINBI1,ISTAT)
+               READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
 70          CONTINUE
          ENDIF
       ENDIF
@@ -985,12 +984,12 @@ C
       IMPLICIT NONE
 C
       INTEGER ADC,MDC,JDC,HDC,MNDC,ADT,MDT,JDT,HDT,MNDT
-      INTEGER NJDM(12)
+      INTEGER NJDM(0:12)
       DOUBLE PRECISION TV,DDC,DAT
 C
 C-----------------------------------------------------------------------
 C
-      DATA NJDM /0,31,59,90,120,151,181,212,243,273,304,334/
+      DATA NJDM /0,0,31,59,90,120,151,181,212,243,273,304,334/
 C       ON NE TRAITE PAS LES ANNEES BISSEXTILES !!
 C
 C  DECODAGE DE LA DATE DU DEBUT DU CALCUL
