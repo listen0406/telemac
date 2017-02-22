@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P0
+! WAQTEL      V7P3
 !***********************************************************************
 !
 !brieF INCREASE NTRAC DEPENDING ON THE WAQ QUALITY MODULES
@@ -15,9 +15,14 @@
 !+        12/09/2014
 !+        V7P0
 !+        CREATION
+!+
+!history  M.JODEAU
+!+        05/2016
+!+        V7P3
+!+        AED2 coupling
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADDTR          |<--| NUMBER OF TRACERS TO BE INCREASED
+!| ADDTR          |<->| NUMBER OF TRACERS TO BE INCREASED
 !| NTRAC          |<--| TOTAL NUMBER OF TRACERS
 !| IND_T          |<--| INDEX OF TEMPERATURE
 !| WAQPROCESS     |-->| WAQ PROCESS
@@ -38,7 +43,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      ADDTR = 0
+!     FOR THE CASE AED2 (6), ADDTR HAS BEEN CALCULATED BEFORE, WHEN
+!     CALLING INIT_AED2_MODELS IN LECDON_TELEMAC3D
+!     ADDTR = 0
 !
       SELECT CASE(WAQPROCESS)
 !       O2 MODULE
@@ -59,6 +66,9 @@
             ADDTR = 1
             IND_T = NTRAC+1
           ENDIF
+#if defined (HAVE_AED2)
+        CASE(6)
+#endif
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,10) WAQPROCESS

@@ -113,6 +113,11 @@
 !+  managed differently. The missing values are completed with the last
 !+  value given by the user, not by 1.D-6.
 !
+!history  M JODEAU (EDF LAB, LNHE)
+!+        08/2016
+!+        V7P3
+!+  Water quality: AED2 coupling
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -125,7 +130,11 @@
       USE INTERFACE_TELEMAC3D, ONLY : NOMVAR_2D_IN_3D,NOMVAR_TELEMAC3D
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS
+      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS,NWQVARS,NWQBEN,
+     &                                NWQDIAGS
+#if defined (HAVE_AED2)
+      USE T3D_AED2
+#endif
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -443,12 +452,27 @@
 !
 !     WATER QUALITY PROCESS
       WAQPROCESS = MOTINT( ADRESS(1,127)   )
+!
+      IF((INCLUS(COUPLING,'WAQTEL')).AND.(WAQPROCESS.EQ.6)) THEN
+#if defined (HAVE_AED2)
+!     READING OF THE AED2 STEERING FILE
+        CALL GET_FREE_ID(I)
+        CALL INIT_AED2_MODELS(I,PATH,NWQVARS,NWQBEN,NWQDIAGS)
+        ADDTR = NWQVARS
+#else
+        IF(LNG.EQ.1) WRITE(LU,*)
+     &       'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+        IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+        CALL PLANTE(1)
+#endif
+      ENDIF
+!
 !     CHANGE DUE TO COUPLING WITH WAQTEL
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
         NTRTOT=DIMEN(4,56)
         IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
           DO I=1,NTRTOT
-           IF(MOTCAR(ADRESS(4,56)+I-1)(1:11).EQ.'TEMPERATURE')IND_T=I
+           IF(MOTCAR(ADRESS(4,56)+I-1)(1:11).EQ.'TEMPERATURE') IND_T=I
           ENDDO
         ENDIF
         CALL INCREASE_NTRAC(NTRAC,IND_T,WAQPROCESS,ADDTR)

@@ -202,9 +202,14 @@
 !+        V7P2
 !+   Adding TB2 in the call to CVDF3D.
 !
+!history  M.JODEAU (EDF LAB, LNHE)
+!+        08/2016
+!+        V7P3
+!+   Water quality: AED2 coupling
+!
 !history  R. ATA (EDF LAB, LNHE)
 !+        12/01/2017
-!+        V7P2
+!+        V7P3
 !+   Bug fix in the call of DERIVE: now zchar, nplan, transf are well
 !    introduced
 !
@@ -220,7 +225,7 @@
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE DECLARATIONS_WAQTEL,ONLY: TAIR
+      USE DECLARATIONS_WAQTEL,ONLY: TAIR,WAQPROCESS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -274,7 +279,9 @@
       DATA ALIRE2D/1,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
+     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+     &             0,0,0,0,0,0,0,0,0,0/
 !
 !     IN 3D FILES
 !                                                        U V
@@ -286,7 +293,9 @@
       DATA ALIRE3D/1,1,1,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,0,
      &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
+     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+     &             0,0,0,0,0,0,0,0,0,0/
 !
 !     READS TRACERS IN PREVIOUS FILES
 !
@@ -1485,6 +1494,20 @@
         IF(MIXTE) THEN
           CALL OS( 'X=C     ' , X=WCS , C=WCS0 )
         ENDIF
+      ENDIF
+!
+!=======================================================================
+!
+      IF((INCLUS(COUPLING,'WAQTEL')).AND.(WAQPROCESS.EQ.6)) THEN
+#if defined(HAVE_AED2)
+        CALL T3D_CONSTRUCT_AED2(DT,TA,RHO0,VOLU2D,NPLAN,
+     &                          IND_S,IND_T,NPOIN2,NPOIN3,Z)
+#else
+        IF(LNG.EQ.1) WRITE(LU,*)
+     &       'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+        IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+        CALL PLANTE(1)
+#endif
       ENDIF
 !
 !=======================================================================
