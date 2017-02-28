@@ -40,6 +40,16 @@
         INTEGER, PARAMETER :: MPI_COMM_WORLD = -1
         INTEGER, PARAMETER :: MPI_SUCCESS =0
         INTEGER :: COMM=0
+!!
+!! COMPAD-DCO  BEGIN  JR2017 
+!!  Define AMPI_TYPE parameter for non-MPI compilation,
+!!    only required for oil_org_charac_type.F (there is 
+!!      a  #ifdef HAVE_MPI missing ...)
+#  ifdef COMPAD
+        INTEGER, PARAMETER :: AMPI_TYPE = -333
+#  endif !! COMPAD
+!! COMPAD-DCO  original code
+!! COMPAD-DCO  END    JR2017 
 #endif
 !! COMPAD-DCO  BEGIN  JR2016 
 !! Define 4-byte integer kind (portable) for MPI addresses

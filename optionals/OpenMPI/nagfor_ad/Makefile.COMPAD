@@ -12,13 +12,14 @@ FC=${COMPAD_F95}
 CC=${COMPAD_CC}
 CXX=${COMPAD_CXX}
 
-#MPI_VERSION=1.4.2
+
 OMPISTUB=https://www.open-mpi.org/software/ompi/v1.6/downloads/
 MPI_VERSION=1.6.5
-###  MPI_VERSION=1.8.4  does not work with nagfor_ad
-#### MPI_VERSION=1.8.3
-#OMPISTUB=https://www.open-mpi.org/software/ompi/v1.10/downloads/
-#MPI_VERSION=1.10.2
+### MPI_VERSION=1.8.4  does not work with nagfor_ad
+### MPI_VERSION=1.8.3
+### OMPISTUB=https://www.open-mpi.org/software/ompi/v1.10/downloads/
+### MPI_VERSION=1.10.2
+
 MPI_DIR=openmpi-${MPI_VERSION}-build
 MPI_ARC=openmpi-${MPI_VERSION}.tar.bz2
 
@@ -113,7 +114,7 @@ clean:
 	@if [ -f ${MPI_DIR} ] ; then \
 	    cd ${MPI_DIR}; make --no-print-directory   clean ;\
 	fi
-	###@rm -rf ${MPI_DIR}
+	@rm -rf ${MPI_DIR}
 	@echo "                                              ....  DONE "
 
 

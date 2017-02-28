@@ -315,7 +315,27 @@
         INTEGER, INTENT(IN)  :: RECV_DISPL(*),RECV_DATYP
         INTEGER, INTENT(OUT) :: IERR
         TYPE(CHARAC_TYPE), INTENT(IN)  :: SEND_BUFFER(*)
-        TYPE(CHARAC_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
+!! COMPAD-DCO  BEGIN  JR2016 
+!!   no default initialisation for user type components allowed
+!!     for assumed SIZE arrays with intent OUT 
+#ifdef COMPAD_DEFINIT_COMPONENT
+      TYPE(CHARAC_TYPE), INTENT(INOUT) :: RECV_BUFFER(*)
+#else
+      TYPE(CHARAC_TYPE), INTENT(INOUT) :: RECV_BUFFER(*)
+#endif !! COMPAD_DEFINIT_COMPONENT
+!! COMPAD-DCO  original code
+!!      TYPE(CHARAC_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
+!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  BEGIN  JR2017 
+!!  code bunker
+!! COMPAD-DCO  original code
+!!        INTEGER, INTENT(IN)  :: NSEND(*),SEND_DISPL(*),
+!!     &                          SEND_DATYP,NRECV(*)
+!!        INTEGER, INTENT(IN)  :: RECV_DISPL(*),RECV_DATYP
+!!        INTEGER, INTENT(OUT) :: IERR
+!!        TYPE(CHARAC_TYPE), INTENT(IN)  :: SEND_BUFFER(*)
+!!        TYPE(CHARAC_TYPE), INTENT(INOUT) :: RECV_BUFFER(:)
+!! COMPAD-DCO  END    JR2017 
       END SUBROUTINE
 !
       SUBROUTINE P_MPI_ALLTOALLV_ALG

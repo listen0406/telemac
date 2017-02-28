@@ -75,11 +75,11 @@
       INTEGER , INTENT(IN) :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN) , Y(NPOIN)
 !! COMPAD-DCO  BEGIN  JR2016 
-      DOUBLE PRECISION, INTENT(INOUT):: WALLDIST(NPOIN)
-!! COMPAD-DCO  original code
 !!!!   In vector mode, WALLDIST as INTENT(OUT) destroys data of
 !!!!     LIHBOR and LIUBOR at call preparation of FRONT2
 !!!!     leading to to much liquid boundaries 
+      DOUBLE PRECISION, INTENT(INOUT):: WALLDIST(NPOIN)
+!! COMPAD-DCO  original code
 !!      DOUBLE PRECISION, INTENT(OUT):: WALLDIST(NPOIN)
 !! COMPAD-DCO  END    JR2016 
       INTEGER, INTENT(IN) :: NBOR(NPTFR),KP1BOR(NPTFR)
@@ -98,6 +98,8 @@
 !
       INTRINSIC ABS
 !
+      PRINT *,'FRONT2  :: LIHBOR :: ', LIHBOR
+      PRINT *,'FRONT2  :: LIUBOR :: ', LIUBOR
 !-----------------------------------------------------------------------
 !
 !  INITIALISES
