@@ -62,10 +62,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_dmin.F  (IN) ::',
-     &     'MYPART',MYPART
-!! COMPAD-DCO-MPILOG  END  JR2016
 !! COMPAD-DCO  BEGIN  JR2016
 #ifdef COMPAD
       P_DMIN=0.D0
@@ -87,10 +83,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_dmin.F  (OUT) ::',
-     &     'P_DMIN',P_DMIN
-!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
 !

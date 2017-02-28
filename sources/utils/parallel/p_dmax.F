@@ -62,10 +62,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_dmax.F (IN) ::',
-     &     'MYPART',MYPART
-!! COMPAD-DCO-MPILOG  END  JR2016
 !! COMPAD-DCO  BEGIN  JR2016
 #ifdef COMPAD
       P_DMAX=0.D0
@@ -88,10 +84,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_dmax.F (OUT) ::',
-     &     'P_DMAX',P_DMAX
-!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
 !

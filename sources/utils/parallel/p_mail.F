@@ -65,9 +65,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_mail.F (IN) :: ', TRIM(CHAINE)
-!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_BCAST(CHAINE,NCAR,MPI_CHARACTER,0,COMM,IER)
 !
       IF (IER.NE.0) THEN
@@ -77,9 +74,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_mail.F (OUT) :: ', TRIM(CHAINE)
-!! COMPAD-DCO-MPILOG  END  JR2016
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MAIL VERSION VIDE'
       IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MAIL IN ITS VOID VERSION'

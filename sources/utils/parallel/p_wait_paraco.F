@@ -60,10 +60,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_wait_paraco.F ',NB
-!! COMPAD-DCO-MPILOG  original code
-!! COMPAD-DCO  END  JR2016
       IF(NB.GT.100) THEN
         WRITE(LU,*) 'WAIT_PARACO:'
         WRITE(LU,*) 'DIMENSION OF WAIT_REQ TOO SMALL'

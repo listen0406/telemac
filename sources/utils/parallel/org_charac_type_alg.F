@@ -75,10 +75,6 @@
 !
       CH_BLENGTH=(/1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1/)
       CH_DELTA=  (/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/)
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F  (IN) ::',
-     &     'NOMB',NOMB, 'ALG_CHAR',ALG_CHAR
-!! COMPAD-DCO-MPILOG  END  JR2016
 !
 !     INTEGERS IN THE STRUCTURE
 !
@@ -192,10 +188,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F  (OUT) ::',
-     &     'NOMB',NOMB, 'ALG_CHAR',ALG_CHAR
-!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_SYNC VERSION VIDE'

@@ -76,10 +76,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-	WRITE(LU,*) 'COMPAD  ::  p_iwrit.F (IN) :: ', 
-     &     'N',N, 'BYTES',BYTES,'ITAG',ITAG 
-!! COMPAD-DCO-MPILOG  END  JR2016
 !! COMPAD-DCO  BEGIN  JR2016
 !!  We need the number of elements and their size separately
 !!    in order to compute the right number of bytes in AD-mode.

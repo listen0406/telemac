@@ -47,10 +47,6 @@
       IERR = 0
       RECV_BUFFER(1) = 0
 #if defined (HAVE_MPI)
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_allgatherv_i.F (IN) ::',
-     &     'SEND_TYPE',SEND_TYPE, 'RECV_TYPE',RECV_TYPE
-!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_ALLGATHERV(SEND_BUFFER, SEND_COUNT, RECV_TYPE,
      &                   RECV_BUFFER, RECV_COUNT,
      &                   DISPLS, MPI_INTEGER, COMM, IERR)

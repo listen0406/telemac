@@ -47,9 +47,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_iwrit.F (IN) :: '
-!! COMPAD-DCO-MPILOG  END  JR2016
 !                                4: TO BE PARAMETERISED ????
       CALL MPI_ISEND(BUFFER,NVAL*4,MPI_BYTE,DEST,ITAG,
      &               COMM,IREQ,IER)

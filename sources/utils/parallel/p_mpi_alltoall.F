@@ -61,10 +61,6 @@
       RECV_BUFFER(1) = 0
       IERR = 0
 #if defined (HAVE_MPI)
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_mpi_alltoall.F (IN) :: ',
-     &     'SEND_DATYP',SEND_DATYP, 'RECV_DATYP',RECV_DATYP
-!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_ALLTOALL(SEND_BUFFER,NSEND,SEND_DATYP,
      &                  RECV_BUFFER,NRECV,RECV_DATYP,
      &                  COMM,IERR)

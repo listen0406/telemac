@@ -109,10 +109,6 @@
 !
       CH_BLENGTH=(/1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1/)
       CH_DELTA=  (/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/)
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F  (IN) ::',
-     &     'OIL_CHARAC',OIL_CHARAC
-!! COMPAD-DCO-MPILOG  END  JR2016
 !
 !     INTEGERS IN THE STRUCTURE
 !
@@ -224,10 +220,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  oil_org_charac_type.F  (OUT) ::',
-     &     'OIL_CHARAC',OIL_CHARAC
-!! COMPAD-DCO-MPILOG  END  JR2016
 !
 !----------------------------------------------------------------------
 !

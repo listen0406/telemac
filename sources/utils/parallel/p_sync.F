@@ -68,9 +68,6 @@
 !
       IER = 0
 #if defined (HAVE_MPI)
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_sync.F '
-!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_BARRIER(COMM,IER)
 !
       IF(IER.NE.0) THEN

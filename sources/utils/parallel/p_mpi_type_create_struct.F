@@ -65,10 +65,6 @@
       IERR = 0
       NEW_DATATYPE = 0
 #if defined (HAVE_MPI)
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_mpi_type_create_struct.F (IN) ',
-     &  'NBLOCK ', NBLOCK, 'ELEM_TYPE',ELEM_TYPE
-!! COMPAD-DCO-MPILOG  END  JR2016
       CALL MPI_TYPE_CREATE_STRUCT(NBLOCK,NELEM,DISPL,ELEM_TYPE,
      &                            NEW_DATATYPE,IERR)
 !
@@ -78,11 +74,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_mpi_type_create_struct.F (OUT)',
-     &  'NBLOCK ',NBLOCK, 'ELEM_TYPE',ELEM_TYPE,
-     &  'NEW_DATATYPE',NEW_DATATYPE
-!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_TYPE_CREATE_STRUCT '//

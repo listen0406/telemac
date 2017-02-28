@@ -62,10 +62,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_dsum.F  (IN) ::',
-     &     'MYPART',MYPART
-!! COMPAD-DCO-MPILOG  END  JR2016
 !! COMPAD-DCO  BEGIN  JR2016
 #ifdef COMPAD
       P_DSUM=0.D0
@@ -88,10 +84,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!! COMPAD-DCO-MPILOG  BEGIN  JR2016
-      WRITE(LU,*) 'COMPAD  ::  p_dsum.F  (OUT) ::',
-     &     'P_DSUM',P_DSUM
-!! COMPAD-DCO-MPILOG  END  JR2016
       RETURN
 #else
       IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_DSUM VERSION VIDE'
