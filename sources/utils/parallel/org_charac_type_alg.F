@@ -79,14 +79,6 @@
       WRITE(LU,*) 'COMPAD  ::  org_charac_type_alg.F  (IN) ::',
      &     'NOMB',NOMB, 'ALG_CHAR',ALG_CHAR
 !! COMPAD-DCO-MPILOG  END  JR2016
-!! COMPAD-DCO-MPICHECK  BEGIN  JR2016
-!!  Terminate on MPI stuff not handled by COMPAD properly.
-      WRITE(LU,*) 'ORG_CHARAC_TYPE_ALG: COMPAD MAYBE CRITICAL',
-     &     'MPI OPERATION'
-!      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
-!      CALL PLANTE(1)
-!      STOP
-!! COMPAD-DCO-MPICHECK  END  JR2016
 !
 !     INTEGERS IN THE STRUCTURE
 !
