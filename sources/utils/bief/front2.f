@@ -98,8 +98,6 @@
 !
       INTRINSIC ABS
 !
-      PRINT *,'FRONT2  :: LIHBOR :: ', LIHBOR
-      PRINT *,'FRONT2  :: LIUBOR :: ', LIUBOR
 !-----------------------------------------------------------------------
 !
 !  INITIALISES
