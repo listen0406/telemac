@@ -12,25 +12,38 @@ FC=${COMPAD_F95}
 CC=${COMPAD_CC}
 CXX=${COMPAD_CXX}
 
+MPI_BASE=openmpi
 
-OMPISTUB=https://www.open-mpi.org/software/ompi/v1.6/downloads/
-MPI_VERSION=1.6.5
-### MPI_VERSION=1.8.4  does not work with nagfor_ad
-### MPI_VERSION=1.8.3
-### OMPISTUB=https://www.open-mpi.org/software/ompi/v1.10/downloads/
-### MPI_VERSION=1.10.2
+MPI_DWNLD=https://www.open-mpi.org/software/ompi/v2.0/downloads/
+MPI_VERSION=2.0.2
 
-MPI_DIR=openmpi-${MPI_VERSION}-build
-MPI_ARC=openmpi-${MPI_VERSION}.tar.bz2
+
+#MPI_DWNLD=https://www.open-mpi.org/software/ompi/v1.10/downloads/
+#MPI_VERSION=1.10.2
+
+#MPI_DWNLD=https://www.open-mpi.org/software/ompi/v1.6/downloads/
+#MPI_VERSION=1.6.5
+
+#MPI_DWNLD=https://www.open-mpi.org/software/ompi/v1.8/downloads/
+#MPI_VERSION=1.8.3
+###  MPI_VERSION=1.8.4  does not work with nagfor_ad
+
+#MPI_DWNLD=https://www.open-mpi.org/software/ompi/v1.4/downloads/
+#MPI_VERSION=1.4.2
+
+
+
+MPI_DIR=${MPI_BASE}-${MPI_VERSION}-build
+MPI_ARC=${MPI_BASE}-${MPI_VERSION}.tar.bz2
 
 TAROPT=-xjv 
 ##TAROPT=-xzv
 
-COMPADII_MPI_IMPL=openmpi-${MPI_VERSION}
+COMPAD_MPI_IMPL=${MPI_BASE}-${MPI_VERSION}
 # referred from inside subdir 
-#COMPADII_MPI_DIR=`pwd | sed 's/\/[^\/]*$$//' `/${COMPADII_MPI_IMPL}
-COMPADII_MPI_DIR=${PWD}/${COMPADII_MPI_IMPL}
-COMPADII_MPI_CONFIG=--prefix=${COMPADII_MPI_DIR}  F95=${F95} F77=${F77} F90=${F90} FC=${FC} CC=${CC} CXX=${CXX} --enable-static --disable-shared --disable-dlopen --with-mpi-f90-size=small
+#COMPAD_MPI_DIR=`pwd | sed 's/\/[^\/]*$$//' `/${COMPAD_MPI_IMPL}
+COMPAD_MPI_DIR=${PWD}/${COMPAD_MPI_IMPL}
+COMPAD_MPI_CONFIG=--prefix=${COMPAD_MPI_DIR}  F95=${F95} F77=${F77} F90=${F90} FC=${FC} CC=${CC} CXX=${CXX} --enable-static --disable-shared --disable-dlopen --with-mpi-f90-size=medium
 #  --with-mpi-f90-size=trivial  --disable-shared
 
 
@@ -63,28 +76,28 @@ check_and_build:
 
 extract:
 	@echo "  MPI ${MPI_VERSION}  extracting sources ...."
-	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${OMPISTUB}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
+	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${MPI_DWNLD}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
 	@if [ ! -f "${MPI_ARC}" ] ; then echo "Error: Archive ${MPI_ARC} not found."; exit 1; fi
 	@echo "tar ${TAROPT} -f ${MPI_ARC}"
 	@PPWD=${PWD}; tar ${TAROPT} -f ${MPI_ARC}
-	@mv openmpi-${MPI_VERSION} ${MPI_DIR}
+	@mv ${MPI_BASE}-${MPI_VERSION} ${MPI_DIR}
 	@echo "                                              ....  DONE "
 
 configure:
-	@if [ -z "${COMPADII_MPI_CONFIG}" ] ; then echo "Error: COMPADII_MPI_CONFIG not set."; exit 1; fi
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
 	@if [ ! -f "${MPI_DIR}/configure" ] ; then \
 		make -f Makefile.COMPAD --no-print-directory  extract	 ; \
 	fi 
 	@echo "  MPI ${MPI_VERSION} configuring  ...."
-	@cd ${MPI_DIR}; ./configure ${COMPADII_MPI_CONFIG} 
+	@cd ${MPI_DIR}; ./configure ${COMPAD_MPI_CONFIG} 
 	@echo "                                              ....  DONE "
 
 oldtest:
-	@if [ -z "`echo ${COMPADII_MPI_CONFIG}|tr " " "_"`" ] ; then echo "Error: COMPADII_MPI_CONFIG not set."; exit 1; fi
+	@if [ -z "`echo ${COMPAD_MPI_CONFIG}|tr " " "_"`" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
 
 
 compile:
-	@if [ -z "${COMPADII_MPI_CONFIG}" ] ; then echo "Error: COMPADII_MPI_CONFIG not set."; exit 1; fi
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
 	@if [ ! -f "${MPI_DIR}/config.status" ] ; then \
 		make -f Makefile.COMPAD --no-print-directory  configure		 ; \
 	fi 
@@ -94,7 +107,7 @@ compile:
 
 
 install:  compile
-	@if [ -z "${COMPADII_MPI_CONFIG}" ] ; then echo "Error: COMPADII_MPI_CONFIG not set."; exit 1; fi
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
 	@echo "  MPI installing ...."
 	@cd ${MPI_DIR}; make --no-print-directory   install
 	@echo "                                              ....  DONE "
@@ -102,20 +115,20 @@ install:  compile
 
 
 uninstall: clean
-	@if [ -z "${COMPADII_MPI_CONFIG}" ] ; then echo "Error: COMPADII_MPI_CONFIG not set."; exit 1; fi
-	@rm -rf ${COMPADII_MPI_IMPL}
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+	@rm -rf ${COMPAD_MPI_IMPL}
 	@echo "                                              ....  DONE "
 
 
 
 clean:
-	@if [ -z "${COMPADII_MPI_CONFIG}" ] ; then echo "Error: COMPADII_MPI_CONFIG not set."; exit 1; fi
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
 	@echo "  MPI ${MPI_VERSION} cleaning ...."
 	@if [ -f ${MPI_DIR} ] ; then \
 	    cd ${MPI_DIR}; make --no-print-directory   clean ;\
 	fi
-	@rm -rf ${MPI_DIR}
+	###@rm -rf ${MPI_DIR}
 	@echo "                                              ....  DONE "
 
 
-# LocalWords:  COMPADII
+# LocalWords:  COMPAD
