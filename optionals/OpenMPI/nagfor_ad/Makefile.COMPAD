@@ -127,7 +127,7 @@ clean:
 	@if [ -f ${MPI_DIR} ] ; then \
 	    cd ${MPI_DIR}; make --no-print-directory   clean ;\
 	fi
-	###@rm -rf ${MPI_DIR}
+	@rm -rf ${MPI_DIR}
 	@echo "                                              ....  DONE "
 
 

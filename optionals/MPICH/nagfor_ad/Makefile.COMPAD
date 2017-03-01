@@ -1,0 +1,135 @@
+export
+
+# need to be found from inside subdir 
+COMPAD_F95=nagfor_ad
+
+
+FC=${COMPAD_F95}
+FCFLAGS=-mismatch
+F77=${COMPAD_F95}
+FFLAGS=-mismatch
+FC=${COMPAD_F95}
+CC=${COMPAD_CC}
+CXX=${COMPAD_CXX}
+
+##  Version 3.2 does not compile
+###   make[2]: execvp: /bin/bash: Argument list too long
+### MPI_VERSION=3.2
+### MPI_BASE=mpich
+
+MPI_VERSION=3.1.3
+MPI_BASE=mpich
+
+#MPI_VERSION=3.0.4
+#MPI_BASE=mpich
+
+#MPI_VERSION=1.2.1p1
+#MPI_BASE=mpich2
+
+#MPI_VERSION=1.0.7
+#MPI_BASE=mpich2
+
+MPI_DWNLD=http://www.mpich.org/static/downloads/${MPI_VERSION}
+MPI_DIR=${MPI_BASE}-${MPI_VERSION}-build
+MPI_ARC=${MPI_BASE}-${MPI_VERSION}.tar.gz
+
+ifeq "mpich2" "${MPI_BASE}" 
+F95=${COMPAD_F95}
+F90=${COMPAD_F95}
+endif
+##TAROPT=-xjv 
+TAROPT=-xzv
+
+COMPAD_MPI_IMPL=${MPI_BASE}-${MPI_VERSION}
+# referred from inside subdir 
+#COMPAD_MPI_DIR=`pwd | sed 's/\/[^\/]*$$//' `/${COMPAD_MPI_IMPL}
+COMPAD_MPI_DIR=${PWD}/${COMPAD_MPI_IMPL}
+COMPAD_MPI_CONFIG=--prefix=${COMPAD_MPI_DIR} --enable-fc --enable-cxx FFLAGS=-mismatch FC=${FC} CC=${CC} CXX=${CXX} --enable-static --disable-shared
+
+
+
+SHELL=/bin/bash
+
+all: check_installation
+
+
+check_installation:  
+	@echo "  MPI check installation ...."
+	@./check_installation.sh ; RES=$$?; \
+	echo "   !!!   check_installation.sh return:  $${RES}";  \
+	if [ $${RES} -gt 0 ] ; then \
+	   echo "  Mpi installation needs to be rebuild. (make install)";\
+	else \
+	   echo "  Mpi installation ok";\
+	fi
+
+check_and_build:
+	@echo "  MPI check installation ...."
+	@./check_installation.sh ; RES=$$?; \
+	echo "   !!!   check_installation.sh return:  $${RES}";  \
+	if [ $${RES} -gt 0 ] ; then \
+	   echo "  Mpi installation needs to be rebuild. (make install)";\
+	else \
+	   echo "  Mpi installation ok";\
+	fi ; \
+	if [ $${RES} -gt 0 ] ; then make -f Makefile.COMPAD --no-print-directory  install ;  fi
+
+
+extract:
+	@echo "  MPI ${MPI_VERSION}  extracting sources ...."
+	@if [ ! -f "${MPI_ARC}" ] ; then echo "Info: Try to get ${MPI_ARC} ..."; wget ${MPI_DWNLD}/`basename ${MPI_ARC}` -O ${MPI_ARC} ;  fi
+	@if [ ! -f "${MPI_ARC}" ] ; then echo "Error: Archive ${MPI_ARC} not found."; exit 1; fi
+	@echo "tar ${TAROPT} -f ${MPI_ARC}"
+	@PPWD=${PWD}; tar ${TAROPT} -f ${MPI_ARC}
+	@mv ${MPI_BASE}-${MPI_VERSION} ${MPI_DIR}
+	@echo "                                              ....  DONE "
+
+configure:
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+	@if [ ! -f "${MPI_DIR}/configure" ] ; then \
+		make -f Makefile.COMPAD --no-print-directory  extract	 ; \
+	fi 
+	@echo "  MPI ${MPI_VERSION} configuring  ...."
+	@cd ${MPI_DIR}; ./configure ${COMPAD_MPI_CONFIG} 
+	@echo "                                              ....  DONE "
+
+oldtest:
+	@if [ -z "`echo ${COMPAD_MPI_CONFIG}|tr " " "_"`" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+
+
+compile:
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+	@if [ ! -f "${MPI_DIR}/config.status" ] ; then \
+		make -f Makefile.COMPAD --no-print-directory  configure		 ; \
+	fi 
+	@echo "  MPICH ${MPI_VERSION} compiling ...."
+	@cd ${MPI_DIR}; make --no-print-directory  
+	@echo "                                              ....  DONE "
+
+
+install:  compile
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+	@echo "  MPI installing ...."
+	@cd ${MPI_DIR}; make --no-print-directory   install
+	@echo "                                              ....  DONE "
+	@make -f Makefile.COMPAD --no-print-directory  clean
+
+
+uninstall: clean
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+	@rm -rf ${COMPAD_MPI_IMPL}
+	@echo "                                              ....  DONE "
+
+
+
+clean:
+	@if [ -z "${COMPAD_MPI_CONFIG}" ] ; then echo "Error: COMPAD_MPI_CONFIG not set."; exit 1; fi
+	@echo "  MPI ${MPI_VERSION} cleaning ...."
+	@if [ -f ${MPI_DIR} ] ; then \
+	    cd ${MPI_DIR}; make --no-print-directory   clean ;\
+	fi
+	@rm -rf ${MPI_DIR}
+	@echo "                                              ....  DONE "
+
+
+# LocalWords:  COMPAD
