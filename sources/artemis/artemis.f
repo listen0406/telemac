@@ -49,11 +49,10 @@
 !-----------------------------------------------------------------------
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!###> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
+!
+!###< JR @ RWTH
       IMPLICIT NONE
 !
 ! INTEGERS
@@ -81,26 +80,16 @@
 !
       DOUBLE PRECISION BID,ECRHMU,MODHMU,PONDER
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      INTEGER  P_IMAX,P_IMIN
-!!      DOUBLE PRECISION P_DMIN
-!!      EXTERNAL P_IMAX,P_IMIN,P_DMIN
-!! COMPAD-DCO  END    JR2016 
+!###> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      INTEGER  P_IMAX,P_IMIN
+!      DOUBLE PRECISION P_DMIN
+!      EXTERNAL P_IMAX,P_IMIN,P_DMIN
+!###< JR @ RWTH
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-!! make it PARAMTER keeps it passive
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA HIST /9999.D0/
-#else
+!###> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA HIST /9999.D0/
       PARAMETER ( HIST = 9999.D0 )
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA HIST /9999.D0/
-!! COMPAD-DCO  END    JR2016 
+!###< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

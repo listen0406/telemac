@@ -420,12 +420,10 @@
       SUBROUTINE GET_DOUBLE_T2D
      &    (ID, VARNAME, VALUE, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-      IMPLICIT NONE
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!###> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
+!
+!###< JR @ RWTH
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
         DOUBLE PRECISION,           INTENT(OUT)   :: VALUE
@@ -444,13 +442,10 @@
         INTEGER                                   :: ID1
         INTEGER                                   :: ID2
         INTEGER                                   :: ID3
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!        DOUBLE PRECISION P_DMIN,P_DMAX
-!!        EXTERNAL P_DMIN,P_DMAX
-!! COMPAD-DCO  END    JR2016 
+!###> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!        DOUBLE PRECISION P_DMIN,P_DMAX
+!        EXTERNAL P_DMIN,P_DMAX
+!###< JR @ RWTH
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN

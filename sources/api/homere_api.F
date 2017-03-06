@@ -4,22 +4,17 @@
       USE API_INSTANCE_T2D
       USE API_RUN_CPL
       USE DECLARATIONS_PARTEL, ONLY : CODE
-!! COMPAD-DCO  BEGIN  JR2016 
-#if defined(HAVE_MPI) .AND. defined(HAVE_MPI_MOD)
+!##> J.R @ RIEHME: COMPAD-DCO USES MPI AS A MODULE
+#if defined HAVE_MPI && HAVE_MPI_MOD
       USE MPI
-#endif !! HAVE_MPI .AND. HAVE_MPI_MOD
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+#endif /* HAVE_MPI .AND. HAVE_MPI_MOD */
+!##< J.R @ RIEHME
         IMPLICIT NONE
-!! COMPAD-DCO  BEGIN  JR2016 
-#if defined(HAVE_MPI) .AND. .NOT. defined(HAVE_MPI_MOD)
+!##> J.R @ RIEHME: ORIGINAL CODE
+#if defined HAVE_MPI && !HAVE_MPI_MOD
         INCLUDE 'mpif.h'
-#endif !! HAVE_MPI .AND. HAVE_MPI_MOD
-!! COMPAD-DCO  original code
-!!#if defined(HAVE_MPI)
-!!        INCLUDE 'mpif.h'
-!!#endif
-!! COMPAD-DCO  END    JR2016 
+#endif /* HAVE_MPI .AND. HAVE_MPI_MOD */
+!##< J.R @ RIEHME
         INTEGER ::  I,J, IERR, ID_SIS, ID_T2D, IDUM
         INTEGER :: NPOIN,NPTFR,NELEM,NELMAX,CPL_PERIOD
         INTEGER :: NTIME_STEPS_T2D, NTIME_STEPS_SIS
@@ -96,7 +91,7 @@
 #ifdef COMPAD
            WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
      &          'MPI_INIT NOT AD-READY'
-           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
            CALL PLANTE(1)
            STOP
 #endif
@@ -213,7 +208,7 @@
 #ifdef COMPAD
            WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
      &          'MPI_FINALIZE NOT AD-READY'
-           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
            CALL PLANTE(1)
            STOP
 #endif
