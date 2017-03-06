@@ -367,7 +367,7 @@ class CONLIM:
 
 
       # ~~> Counts NUMLIQ
-      for contour in closedContours: # for the domain boundary and every islands
+      for contour in closedContours: # for the domain boundary and eavery islands
          # ~~> look for a solid point
          inode = 0
          while not solids[self.KFRGL[contour[inode]]] and inode < len(contour): inode += 1

@@ -347,6 +347,11 @@ def cleanEmptyQuotes(istr):
 def cleanEmptySpaces(istr):
    return istr.replace(',,',',')
 
+def refactorName(istr,nami,namo):
+   n = re.subn(r"(\b)(%s)(\b)"%(nami),namo,istr)[1]
+   while n > 0: istr,n = re.subn(r"(\b)(%s)(\b)"%(nami),namo,istr)
+   return istr
+
 def parseAlias(lines):
    listAlias = []; count = 0
    core = []; core.extend(lines)
@@ -883,11 +888,54 @@ def putScanContent(cfg,fileName,wcw):
 
    return
 
+def refactorSources(subset,cmdf,BYPASS):
+   genmod = cmdf['general']['module']
+   name = cmdf['general']['name'].split('.')[0]
+   #print 'Refactoring tree top: ',genmod
+   # ~~> scanning main names
+   refnames = []
+   numfiles = 0
+   for mod in cmdf:
+      if mod == 'general': continue
+      numfiles += len(cmdf[mod]['files'])
+      for fle in cmdf[mod]['files']:
+         genpath = path.join(cmdf[mod]['path'],'.'+genmod)
+         refnames.append( getPrincipalWrapNames(path.join(genpath,fle))[0][1] )
+   # ~~> simplifying subset
+   sub = []
+   for s in subset: sub.append(path.basename(s[0]))
+   # ~~> replacing main names
+   ibar = 0; pbar = ProgressBar(maxval=numfiles).start()
+   for mod in cmdf:
+      if mod == 'general': continue
+      for fle in cmdf[mod]['files']:
+         ibar = ibar + 1; pbar.update(ibar)
+         if fle not in sub: continue
+         genpath = path.join(cmdf[mod]['path'],'.'+genmod)
+         # read the file
+         F = open(path.join(genpath,fle),'r')
+         srci = ''.join(list(F))
+         F.close()
+         # refactor the file
+         for refname in refnames: srci = refactorName(srci,refname,refname+'_'+name.upper())
+         # write the file
+         #print '  ... completed ',path.join(genpath,fle)
+         F = open(path.join(genpath,fle),'wb')
+         F.write(srci)
+         F.close()
+   pbar.finish()
+
 def scanSources(cfgdir,cfg,BYPASS):
-   fic = {}; mdl = {}; sbt = {}; fct = {}; prg = {}; dep = {}; wcw = {}
+   fic = {}; mdl = {}; sbt = {}; fct = {}; prg = {}; top = {}; odd = {}; wcw = {}
 
    # ~~ Looking at each file individually ~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # TODO: do this in parallel
    for mod in cfg['MODULES']:
+
+      # Dealing with only one set of files
+      #  by skipping the duplicate taggued files (active and passive)
+      if mod in cfg['ADDONES'] or mod in cfg['ODDONES']: continue
+
       # Skipping masacaret module
       if mod == 'mascaret': continue
 
@@ -910,8 +958,8 @@ def scanSources(cfgdir,cfg,BYPASS):
       #/!\ if you need to print within this loop, you now need to use
       #    pbar.write(text,ibar) so the progress bar moves along
       for File in FileList :
-         #if path.basename(File) not in ['m_common_element.F90','pair.f'] : continue
          ibar = ibar + 1; pbar.update(ibar)
+         File = path.join(SrcDir,File)
 
          if not mod in fic: fic.update({mod:{}})
          fic[mod].update({File:[]})
@@ -950,6 +998,8 @@ def scanSources(cfgdir,cfg,BYPASS):
             # ~~ Parse Main Structure ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             code,w,face,ctns,core = parsePrincipalWrap(core)
             name,whoi,rest = parsePrincipalMain(code,who,w[0],w[1],w[2],w[3])
+            if w[0] == 'P': top = addToList(top,name,whoi['libname'])
+            # others
             if w[0] == 'P': prg = addToList(prg,name,whoi['libname'])# main program
             if w[0] == 'P': found = BYPASS
             if w[0] == 'S': sbt = addToList(sbt,name,whoi['libname'])# subroutine
@@ -994,61 +1044,68 @@ def scanSources(cfgdir,cfg,BYPASS):
             whoi['vars'].update({'use':{}})
             wcw[mod].update({name:whoi})         # ~~ All ~~~~~~~~~~
 
+            # separating the top of the tree from the odd ones
+            for m in cfg['ODDONES']:
+               if path.basename(File) in cfg['ODDONES'][m]: odd = addToList(odd,name,m+'.'+name.lower())
+            for m in cfg['ADDONES']:
+               if path.basename(File) in cfg['ADDONES'][m]:
+                  top = addToList(top,name,m+'.'+name.lower())
+                  # the combination m+name is unique, and therefore allows you to specify the path
+                  wcw.update({m+'.'+name.lower():{'path':cfg['MODULES'][mod]['path'],name:whoi}})
+
       pbar.finish()
 
    # ~~ Cross-referencing CALLS together ~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # For those CALLs stored in 'calls' but not part of the system:
    #   move them from 'calls' to 'function' (outsiders remain)
    for mod in wcw.keys():
-      for name in wcw[mod].keys():
-         if name != 'path':
-            who = wcw[mod][name]
-            for s in copy(who['calls'].keys()):
-               if s not in sbt:
-                  del wcw[mod][name]['calls'][s]
-                  wcw[mod][name]['functions'].append(s)
+      for name in copy(wcw[mod].keys()):
+         if name == 'path': continue
+         who = wcw[mod][name]
+         for s in copy(who['calls'].keys()):
+            if s in top.keys() and s not in odd.keys():
+               del wcw[mod][name]['calls'][s]
+            elif s not in sbt:
+               del wcw[mod][name]['calls'][s]
+               wcw[mod][name]['functions'].append(s)
 
    # ~~ Cross-referencing FUNCTIONS together ~~~~~~~~~~~~~~~~~~~~~~~
    for mod in wcw.keys():
       for name in wcw[mod].keys():
-         if name != 'path':
-            who = wcw[mod][name]
-            f,u = sortFunctions(who['functions'],who['vars']['use'],wcw,mdl,who['uses'])
-            who['functions'] = f
-            who['vars']['use'].update(u) # because this is a dico-list, updating who updates wcw
+         if name == 'path': continue
+         who = wcw[mod][name]
+         f,u = sortFunctions(who['functions'],who['vars']['use'],wcw,mdl,who['uses'])
+         who['functions'] = f
+         who['vars']['use'].update(u) # because this is a dico-list, updating who updates wcw
 
    for mod in wcw:
       for name in wcw[mod]:
-         if name != 'path':
-            who = wcw[mod][name]
-            for f in who['vars']['xtn']:
-               if f not in who['functions']:
-                  if debug: print f,' declared but not used in ',who['name']
-                  who['functions'].append(f)
-            for f in fct:
-               while f in who['functions']:
-                  who['functions'].remove(f)
-                  who['calls'].update({f:[['']]})
+         if name == 'path': continue
+         who = wcw[mod][name]
+         for f in who['vars']['xtn']:
+            if f not in who['functions']:
+               if debug: print f,' declared but not used in ',who['name']
+               who['functions'].append(f)
+         for f in fct:
+            while f in who['functions']:
+               who['functions'].remove(f)
+               if f not in top.keys() or f in odd.keys(): who['calls'].update({f:[['']]})
 
    # ~~ Sort out referencing ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # Fill-in the 'called' category
    for mod in wcw.keys():
       for name in wcw[mod].keys():
-         if name != 'path':
-            for call in wcw[mod][name]['calls']:
-               if call in sbt:
-                  for u in sbt[call]:
-                     if call in wcw[u]:
-                        wcw[u][call]['called'].append(name)
-               if call in fct:
-                  for u in fct[call]:
-                     if call in wcw[u]:
-                        wcw[u][call]['called'].append(name)
+         if name == 'path': continue
+         for call in wcw[mod][name]['calls']:
+            if call in fct:
+               for u in fct[call]:
+                  if call in wcw[u]:
+                     wcw[u][call]['called'].append(name)
 
    if debug:
       putScanContent(cfg,cfg['root']+sep+'scanTELEMAC.xml',wcw)
 
-   return fic,mdl,sbt,fct,prg,dep,wcw
+   return fic,mdl,sbt,fct,prg,top,odd,wcw
 
 def sortFunctions(ifcts,iuses,list,mods,xuses):
    #found = False
@@ -1463,7 +1520,7 @@ if __name__ == "__main__":
    if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
    if options.modules != '': cfgs[cfgname]['modules'] = options.modules
-   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
+   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

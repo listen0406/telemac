@@ -22,7 +22,7 @@ import sys
 import time
 import shutil
 from subprocess import call
-from os import path, sep, walk, chdir, remove, environ, mkdir, system, symlink
+from os import path, sep, walk, chdir, remove, environ, mkdir, system
 import argparse
 # ~~> dependencies towards the root of pytel
 from config import parseConfigFile,parseConfig_CompileTELEMAC
@@ -47,7 +47,8 @@ def mycopy(src,dst):
    """
    if path.exists(dst):
        remove(dst)
-   symlink(src,dst)
+   #symlink(src,dst)
+   shutil.copyfile(src,dst)
 
 def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    print 'Compiling the API \n'+'~'*72+'\n'
@@ -58,34 +59,15 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
       mkdir(api_dir+sep+'lib')
       mkdir(api_dir+sep+'src')
       mkdir(api_dir+sep+'include')
-   # Copying libraries
-   mycopy(path.join(lib_dir,'telemac2d','homere_api.so'),\
-                   path.join(api_dir,'lib','libtelemac2d.so'))
-   mycopy(path.join(lib_dir,'api','homere_api.so'),\
-                   path.join(api_dir,'lib','libapi.so'))
-   mycopy(path.join(lib_dir,'sisyphe','homere_api.so'),\
-                   path.join(api_dir,'lib','libsisyphe.so'))
-   mycopy(path.join(lib_dir,'nestor','homere_api.so'),\
-                   path.join(api_dir,'lib','libnestor.so'))
-   mycopy(path.join(lib_dir,'tomawac','homere_api.so'),\
-                   path.join(api_dir,'lib','libtomawac.so'))
-   mycopy(path.join(lib_dir,'waqtel','homere_api.so'),\
-                   path.join(api_dir,'lib','libwaqtel.so'))
-   mycopy(path.join(lib_dir,'utils','bief','homere_api.so'),\
-                   path.join(api_dir,'lib','libbief.so'))
-   mycopy(path.join(lib_dir,'utils','special','homere_api.so'),\
-                   path.join(api_dir,'lib','libspecial.so'))
-   mycopy(path.join(lib_dir,'utils','parallel','homere_api.so'),\
-                   path.join(api_dir,'lib','libparallel.so'))
-   mycopy(path.join(lib_dir,'utils','damocles','homere_api.so'),\
-                   path.join(api_dir,'lib','libdamocles.so'))
-   mycopy(path.join(lib_dir,'utils','hermes','homere_api.so'),\
-                   path.join(api_dir,'lib','libhermes.so'))
-   mycopy(path.join(lib_dir,'utils','gretel','homere_api.so'),\
-                   path.join(api_dir,'lib','libgretel.so'))
-   mycopy(path.join(lib_dir,'utils','partel','homere_api.so'),\
-                   path.join(api_dir,'lib','libpartel.so'))
-   # Copying Modules
+   # Copying libraries /!\ TODO: selected only the relevant libraires from the cmdf file
+   lib_cmd = ''
+   for root, dirs, files in walk(lib_dir):
+      for ffile in files:
+         if ffile.endswith("api"+cfgs[cfgname]['sfx_lib']):
+            l = path.join(api_dir,'lib',path.basename(path.dirname(path.join(root,ffile)))+cfgs[cfgname]['sfx_lib'])
+            mycopy(path.join(root,ffile),path.join(api_dir,'lib',path.basename(path.dirname(path.join(root,ffile)))+cfgs[cfgname]['sfx_lib']))
+            lib_cmd += ' '+l
+   # Copying Modules /!\ TODO: selected only the relevant modules from the cmdf file
    for root, dirs, files in walk(lib_dir):
       for ffile in files:
          if ffile.endswith("mod"):
@@ -116,6 +98,7 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    cmd = 'f2py --quiet -h %s -m _api %s skip: %s :'%(pyfFile,
                                              source.replace('<apiSrc>',api_dir+sep+'src'+sep),
                                              skipSource)
+   print '    +> trying to run:\n       ... ',cmd,'\n'
    try:
       retcode = call(cmd,shell=True)
       if retcode != 0:
@@ -124,10 +107,12 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
    except OSError as e:
       print 'Error during first part of f2py'
       sys.exit(1)
+   print '\n\n... completed first stage of f2py\n\n'
 
    # Compile user Fortran
    # TODO: Replace .so by extension from config
-   ld_flags = cfgs[cfgname]['libs_all'].replace('<root>',cfgs[cfgname]['root']).replace('\n',' ')
+   ld_flags = ''
+   if 'libs_all' in cfgs[cfgname]: ld_flags = cfgs[cfgname]['libs_all'].replace('<root>',cfgs[cfgname]['root']).replace('\n',' ')
    if user_fortran != '':
       if fcompiler == 'gfortran':
          if 'mpi_cmdexec' in cfgs[cfgname]:
@@ -149,22 +134,24 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
          return
 
    # Second step of call to f2py
-   lib_cmd = ld_flags
-   lib_cmd += ' -L'+api_dir+sep+'lib'
-   if user_fortran != '':
-      lib_cmd += ' ' + '-luser_fortran'
-   lib_cmd += ' -ltelemac2d -lapi -lwaqtel -lbief -lspecial -lnestor'
-   lib_cmd += ' -lsisyphe -ltomawac -lparallel -ldamocles -lhermes -lgretel -lpartel'
-   cmd = 'f2py --quiet -c %s --fcompiler=%s -I%s %s '%(pyfFile,\
-                                               args.fcompiler,
+   lib_cmd = ld_flags + lib_cmd
+   #lib_cmd += ' -L'+api_dir+sep+'lib'
+   #if user_fortran != '':
+   #   lib_cmd += ' ' + '-luser_fortran'
+   #lib_cmd += ' -ltelemac2d -lapi -lwaqtel -lbief -lspecial -lnestor'
+   #lib_cmd += ' -lsisyphe -ltomawac -lparallel -ldamocles -lhermes -lgretel -lpartel'
+   cmd = 'f2py --quiet -c %s --fcompiler=gnu95 --compiler=mingw32 -I%s -IC:\\opentelemac\\bin\\mpich2\\include %s '%(pyfFile,\
+                                               #args.fcompiler,
                                                api_dir+sep+'include',
-                                               lib_cmd)
+                                               lib_cmd+' '+ld_flags)
+   print '    +> trying to run:\n       ... ',cmd,'\n'
    try:
       retcode = call(cmd, shell=True)
       if retcode != 0:
          raise Exception('Error during second part of f2py return code:'+str(retcode))
    except OSError as e:
       raise Exception('Error during second part of f2py',e)
+   print '\n\n... completed second stage of f2py\n\n'
 
 def compile_obj(fortranFile,cfg,cfgName):
    """
@@ -316,7 +303,7 @@ if __name__ == "__main__":
       if not cfgs[cfgname].has_key('root'):
          cfgs[cfgname]['root'] = args.rootDir
       # parsing for proper naming
-      cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
+      cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
       print '\n\n'+'\n'.join(banner(cfgname))
 
       # Check if we are compiling a fortran or recompiling the API

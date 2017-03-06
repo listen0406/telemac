@@ -820,7 +820,7 @@ def main(action=None):
          for nod in args[3].split(" "): nodList.append(int(nod))
       else:
          if len(args) != 5:
-            print '\nThe code "merge" here requires 2 file names, 1 file root name for the partition and 1 series of node numbers\n'
+            print '\nThe code "sample" here requires 2 file names, 1 file root name for the partition and 1 series of node numbers\n'
             parser.print_help()
             sys.exit(1)
          slfFile = args[1]

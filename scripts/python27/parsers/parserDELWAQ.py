@@ -56,7 +56,7 @@ class DELWAQ:
       "volumes-file":'', "areas-file":'', "flows-file":'', "salinity-file":'', "temperature-file":'', \
       "vert-diffusion-file":'', "surfaces-file":'', "total-grid-file":'', "discharges-file":'', \
       "chezy-coefficients-file":'', "shear-stresses-file":'', "walking-discharges-file":'' }
-   
+
    complxkeys = { "description":[], "constant-dispersion":[], \
       "hydrodynamic-layers":[], "water-quality-layers":[], "discharges":[] }
 
@@ -105,7 +105,7 @@ class DELWAQ:
       self.tstop = self.HYDROAT
 
    def resetDWQ(self): self.HYDRO00 = self.HYDRO0T
- 
+
    def minvolDWQ(self,value): self.minvol = float(value)
 
    def sampleDWQ(self,tfrom,tstop):
@@ -158,7 +158,7 @@ class DELWAQ:
                else: dwqList.update({proc.group('key').lower():proc.group('word').strip().strip("'")})
             else:
                print '... Could not understand the following simple key: ',proc.group('key')
-         
+
       return dwqList
 
    def big2little(self):
@@ -402,7 +402,7 @@ if __name__ == "__main__":
    cfgname = cfgs.iterkeys().next()
    if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
-   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
+   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -419,7 +419,7 @@ if __name__ == "__main__":
       # ~~> Parse DELWAQ steering file
       print '      ~> scanning your DELWAQ file: ',path.basename(fle)
       dwq = DELWAQ(fle)
-      
+
       # ~~> Possible options so far
       if options.areset: dwq.resetDWQ()
       dwq.minvolDWQ(options.minvol)
