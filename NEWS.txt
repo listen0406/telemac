@@ -1,3 +1,18 @@
+Release V7P2R1 (Unreleased)
+===========================
+
+Bug fixes
+---------------------
+
+- Various fixes in documentations and comments.
+- Fix littoral example.
+- Fix in TOMAWAC / TELEMAC coupling.
+- Fix if MAXVA3 or MAXVAR are greater than 100 for the sizes TEXT3, TEXTP3, MNEMO.
+- Fix the bridge culvert data file.
+- Fix bug #394: 3D tracer transfers between culverts (the elevation was not taken into account).
+- Fix if k-espsilon turbulence model is used with a different horizontal or vertical turbulence model.
+- Fix wrong type of partitioning for BINARY ATMOSPHERIC DATA FILE and BINARY BOUNDARY DATA FILE.
+
 Release V7P2R0 (31 Dec 2016)
 ===========================
 
