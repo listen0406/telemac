@@ -10,8 +10,9 @@ Bug fixes
 - Fix if MAXVA3 or MAXVAR are greater than 100 for the sizes TEXT3, TEXTP3, MNEMO.
 - Fix the bridge culvert data file.
 - Fix bug #394: 3D tracer transfers between culverts (the elevation was not taken into account).
-- Fix if k-espsilon turbulence model is used with a different horizontal or vertical turbulence model.
+- Fix if k-epsilon turbulence model is used with a different horizontal or vertical turbulence model.
 - Fix wrong type of partitioning for BINARY ATMOSPHERIC DATA FILE and BINARY BOUNDARY DATA FILE.
+- Fix binary boundary file in TELEMAC-3D.
 
 Release V7P2R0 (31 Dec 2016)
 ===========================
