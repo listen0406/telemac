@@ -202,6 +202,17 @@
 !+        V7P2
 !+   Adding TB2 in the call to CVDF3D.
 !
+!history  M.JODEAU (EDF LAB, LNHE)
+!+        08/2016
+!+        V7P3
+!+   Water quality: AED2 coupling
+!
+!history  R. ATA (EDF LAB, LNHE)
+!+        12/01/2017
+!+        V7P3
+!+   Bug fix in the call of DERIVE: now zchar, nplan, transf are well
+!    introduced
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -214,27 +225,22 @@
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE DECLARATIONS_WAQTEL,ONLY: TAIR
+      USE DECLARATIONS_WAQTEL,ONLY: TAIR,WAQPROCESS
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
 ! DECLARATIONS
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      INTEGER  P_IMAX
-!!      EXTERNAL P_IMAX
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      INTEGER  P_IMAX
+!      EXTERNAL P_IMAX
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 ! DECLARES LOCAL VARIABLES FOR TELEMAC3D
@@ -243,7 +249,7 @@
       INTEGER LT,DATE(3),TIME(3)
       INTEGER ITRAC,ISOUSI
       INTEGER SCHDVI_HOR,SCHDVI_VER,SCHCVI_HOR,SCHCVI_VER
-      INTEGER ALIRE2D(MAXVAR),TROUVE(MAXVAR+10),ALIRE3D(MAXVAR)
+      INTEGER TROUVE(MAXVAR+10)
       INTEGER IBID,I,K,I3D,IP,NFRLIQ0
 !
       INTEGER, POINTER, DIMENSION(:) :: KENTBUS,KSORBUS
@@ -275,30 +281,39 @@
 !  0 : DISCARD    1 : READ  (SAME NUMBERING AS IN NOMVAR)
 !
 !                  U V   H   ZF
-      DATA ALIRE2D/1,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+      INTEGER :: ALIRE2D(MAXVAR) = (/ 1,1,0,1,0,1,(0,I=7,MAXVAR) /)
+!                   U V   H   ZF
+!      DATA ALIRE2D/1,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0/
+!##< SEB @ HRW
 !
 !     IN 3D FILES
-!                                                        U V
-!                                            U V W       C C
-!                                            C C C     D O O
-!                                            O O O   D H N N
-!                                        D   N N N   M H V V U V W
-!                  Z U V W       K E     P   V V V   1 N C C D D D
-      DATA ALIRE3D/1,1,1,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
+!                                                         U V
+!                                             U V W       C C
+!                                             C C C     D O O
+!                                             O O O   D H N N
+!                                         D   N N N   M H V V U V W
+!                   Z U V W       K E     P   V V V   1 N C C D D D
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+      INTEGER :: ALIRE3D(MAXVAR) = (/
+     &              1,1,1,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,0,
+     &              (0,I=27,MAXVAR) /)
+!      DATA ALIRE3D/1,1,1,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0/
+!##< SEB @ HRW
 !
-!! COMPAD  BEGIN  JR 2016
-!!!! AD - stubs added.
-!#ifdef COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC3D_BEGIN
-!#endif ! COMPAD
-!! COMPAD  END    JR 
-!
+#endif
 !
 !     READS TRACERS IN PREVIOUS FILES
 !
@@ -367,13 +382,9 @@
 ! INITIALISATION: READS, PREPARES AND CHECKS
 !=======================================================================
 !
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC3D_INITIALISATION_BEGIN
-!#endif ! COMPAD
-!! COMPAD  END    JR 
-!
+#endif
 !
       LT     = 0       ! INITIALISES TIMESTEP
 !     INITIALISES NUMBER OF SUB-ITERATIONS, LOOK IN PREADV
@@ -545,11 +556,30 @@
         ENDIF
       ELSE
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRONT2'
-        CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
+        CALL FRONT2(NFRLIQ,
      &              LIHBOR%I,LIUBOL%I,X,Y,NBOR2%I,MESH2D%KP1BOR%I,
-     &              IT1%I,NPOIN2,NPTFR2,KLOG,LISTIN,NUMLIQ%I,MAXFRO,
-     &              .FALSE.,MESH2D%X%R)
+     &              IT1%I,NPOIN2,NPTFR2,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
+      ENDIF
+      IF(NFRLIQ.GT.MAXFRO) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
+          WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
+          WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
+          WRITE(LU,*) '         DANS LE CODE APPELANT'
+          WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
+          WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+          WRITE(LU,*) '        INCREASE THE KEYWORD'
+          WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+          WRITE(LU,*) '        IN THE CALLING PROGRAM'
+          WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+          WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
+        ENDIF
+        CALL PLANTE(1)
+        STOP
       ENDIF
       IF(NFRLIQ0.NE.0.AND.NFRLIQ0.NE.NFRLIQ) THEN
         IF(LNG.EQ.1) THEN
@@ -561,7 +591,7 @@
           WRITE(LU,*) ' '
           WRITE(LU,*) 'OPTION FOR TIDAL BOUNDARY CONDITIONS:'
           WRITE(LU,*) 'GIVE THE SAME NUMBER OF VALUES AS THE NUMBER '
-          WRITE(LU,*) 'OF LIQUID BOUNDARIES, I.E.:',NFRLIQ 
+          WRITE(LU,*) 'OF LIQUID BOUNDARIES, I.E.:',NFRLIQ
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -720,7 +750,7 @@
 !
       IF(SEDI) THEN
 !
-!###>TBE/CV MODIFICATION:
+!##>TBE/CV MODIFICATION:
 !    THE CALL TO CONDIS SHOULD ALWAYS BE DONE FIRST
 !    VALUES THEN MAY BE MODIFIED FROM SEDIMENTOLOGICAL 2D RESULT
 !
@@ -750,7 +780,7 @@
      &                PRIVE)
 !
         ENDIF
-!###<TBE/CV - END OF MODIFICATION
+!##<TBE/CV - END OF MODIFICATION
 !
 ! LOOK FOR CRITICAL SHEAR STRESS FOR EROSION IN GEOMETRY FILE
         IF (READ_TOCE) THEN
@@ -1344,7 +1374,8 @@
      &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
      &            NTRAC,TA,TBUS,UBUS,VBUS,U%R,V%R,LISTIN,
      &            CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
-     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R)
+     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R,
+     &            MAXSCE,NPTSCE,NPOIN2,KSCE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
         DO I=1,NBUSE
           QSCE2(NPTSCE+I)      =-DBUS%R(I)
@@ -1398,13 +1429,9 @@
         CALL OS('X=Y     ',X=VOLUN,Y=VOLU)
       ENDIF
 !
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC3D_INITIALISATION_END
-!#endif ! COMPAD
-!! COMPAD  END    JR 
-!
+#endif
 !
 !=======================================================================
 !     COUPLING WITH SISYPHE
@@ -1485,15 +1512,29 @@
         CALL VITCHU(WCHU,WCHU0,TURBWC,U,V,W,H,RUGOF,LISRUF,
      &              TURBA,TURBB,T3_01,T3_02,T3_03,SVIDE,MESH3D,
      &              IELM3,NPOIN2,NPOIN3,NPLAN,NTRAC,MSK,MASKEL,
-!###>TBE: REPLACED HMIN WITH HSED
+!##>TBE: REPLACED HMIN WITH HSED
      &              UETCAR,TA,HN,HSED,FLOC, FLOC_TYPE,
-!###<TBE
+!##<TBE
      &              HINDER,HIND_TYPE,CGEL,CINI)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VITCHU'
 !
         IF(MIXTE) THEN
           CALL OS( 'X=C     ' , X=WCS , C=WCS0 )
         ENDIF
+      ENDIF
+!
+!=======================================================================
+!
+      IF((INCLUS(COUPLING,'WAQTEL')).AND.(WAQPROCESS.EQ.6)) THEN
+#if defined HAVE_AED2
+        CALL T3D_CONSTRUCT_AED2(DT,TA,RHO0,VOLU2D,NPLAN,
+     &                          IND_S,IND_T,NPOIN2,NPOIN3,Z)
+#else
+        IF(LNG.EQ.1) WRITE(LU,*)
+     &       'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+        IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+        CALL PLANTE(1)
+#endif
       ENDIF
 !
 !=======================================================================
@@ -1504,14 +1545,9 @@
 !
       AT = AT + DT
 !
-!
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC3D_TIMESTEP_BEGIN
-!#endif ! COMPAD
-!! COMPAD  END    JR 
-!
+#endif
 !
 !     SAVING ORIGINAL ELEVATIONS (FOR DISTRIBUTIVE SCHEMES)
 !
@@ -1558,7 +1594,8 @@
      &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
      &            NTRAC,TA,TBUS,UBUS,VBUS,U%R,V%R,LISTIN,
      &            CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
-     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R)
+     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R,
+     &            MAXSCE,NPTSCE,NPOIN2,KSCE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
         DO I=1,NBUSE
           QSCE2(NPTSCE+I)      =-DBUS%R(I)
@@ -1622,8 +1659,8 @@
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TOMAWAC'
 !       CALL WAC(1,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,
-!    *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
-        CALL WAC(1,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,
+!     *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
+        CALL WAC(1,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT-DT,
      &           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
@@ -1722,9 +1759,9 @@
 !
         CALL VITCHU(WCHU,WCHU0,TURBWC,U,V,W,H,RUGOF,LISRUF,
      &  TURBA,TURBB,T3_01,T3_02,T3_03,SVIDE,MESH3D,IELM3,NPOIN2,NPOIN3,
-!###>TBE: REPLACED HMIN WITH HSED
+!##>TBE: REPLACED HMIN WITH HSED
      &  NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN,HSED,FLOC, FLOC_TYPE,
-!###<TBE
+!##<TBE
      &  HINDER,HIND_TYPE,CGEL,CINI)
 !
 !       BOUNDARY CONDITIONS FOR THE SEDIMENTOLOGY
@@ -2000,13 +2037,9 @@
 !
       SUBITER: DO ISOUSI = 1,NSOUSI
 !
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC3D_SUBITERATION_BEGIN
-!#endif ! COMPAD
-!! COMPAD  END    JR 
-!
+#endif
 !
 !     RESTORES BOUNDARY VALUES FOR TIME TN
 !
@@ -2739,13 +2772,10 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DRSURR'
 !
       ENDIF
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
-      CALL AD_TELEMAC3D_SUBITERATION_END
-!#endif ! COMPAD
-!! COMPAD  END    JR 
 !
+#if defined COMPAD
+      CALL AD_TELEMAC3D_SUBITERATION_END
+#endif
 !
       END DO SUBITER
 !
@@ -2935,7 +2965,8 @@
      &              NFLOT,NFLOT_MAX,FLOPRD,MESH3D,T3D_FILES(T3DFLO)%LU,
      &              IT1%I,T3_01%R,T3_02%R,T3_03%R,IT2%I,
 !                                              NO STOCHASTIC DIFFUSION
-     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,0,SVIDE)
+     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,0,SVIDE,
+     &              NPLAN,ZCHAR%R,TRANSF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !
         IF(SPHERI) THEN
@@ -3023,14 +3054,9 @@
 !       ENDDO
 !     ENDIF
 !
-!
-!
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC3D_TIMESTEP_END
-!#endif ! COMPAD
-!! COMPAD  END    JR 
+#endif
 !
 ! END OF TIME LOOP
 !
@@ -3041,12 +3067,10 @@
 !=======================================================================
 !
 !-----------------------------------------------------------------------
-!! COMPAD  BEGIN  JR 2016
-!! AD - stubs added.
-!#ifdef COMPAD
+!
+#if defined COMPAD
       CALL AD_TELEMAC3D_END
-!#endif ! COMPAD
-!! COMPAD  END    JR 
+#endif
 !
 !
       RETURN

@@ -34,10 +34,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  BEGIN  JR2016
 !! COMPAD-DCO  original code
 !!      SELECT CASE (IVAR)
-!!#if defined( COMPAD_DCO_T1S )
+!!#if defined COMPAD_DCO_T1S
 !!      CASE(1)
 !!!?        CALL DCO_T1S_GET( U%R, ADOBJ%R, 1 )
 !!        ADOBJ%R => U%R
@@ -70,7 +70,7 @@
 !!        ENDIF
 !!        CALL PLANTE(1)
 !!      END SELECT
-!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  END    JR2016
 !
 !-----------------------------------------------------------------------
 !

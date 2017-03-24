@@ -113,6 +113,16 @@
 !+  managed differently. The missing values are completed with the last
 !+  value given by the user, not by 1.D-6.
 !
+!history  M JODEAU (EDF LAB, LNHE)
+!+        08/2016
+!+        V7P3
+!+  Water quality: AED2 coupling
+!
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/03/2017
+!+        V7P2
+!+   Allowing k-epsilon model on a direction and not on the other.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -125,7 +135,11 @@
       USE INTERFACE_TELEMAC3D, ONLY : NOMVAR_2D_IN_3D,NOMVAR_TELEMAC3D
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS
+      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS,NWQVARS,NWQBEN,
+     &                                NWQDIAGS
+#if defined HAVE_AED2
+      USE T3D_AED2
+#endif
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -166,11 +180,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
-      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
-     &                     '10','11','12','13','14','15','16','17','18',
-     &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
+      CHARACTER(LEN=2) CHAR2
 !
 !-----------------------------------------------------------------------
 !
@@ -358,10 +368,6 @@
       ALLOCATE(VITIMP(MAXFRO))
       ALLOCATE(FLUX_BOUNDARIES(MAXFRO))
       ALLOCATE(TRACER(MAXTRA*MAXFRO))
-      ALLOCATE(DEBLIQ(MAXFRO))
-      ALLOCATE(FINLIQ(MAXFRO))
-      ALLOCATE(DEBSOL(MAXFRO))
-      ALLOCATE(FINSOL(MAXFRO))
       ALLOCATE(PTS_CURVES(MAXFRO))
       ALLOCATE(STA_DIS_CURVES(MAXFRO))
       ALLOCATE(PROFVEL(MAXFRO))
@@ -451,12 +457,27 @@
 !
 !     WATER QUALITY PROCESS
       WAQPROCESS = MOTINT( ADRESS(1,127)   )
+!
+      IF((INCLUS(COUPLING,'WAQTEL')).AND.(WAQPROCESS.EQ.6)) THEN
+#if defined HAVE_AED2
+!     READING OF THE AED2 STEERING FILE
+        CALL GET_FREE_ID(I)
+        CALL INIT_AED2_MODELS(I,PATH,NWQVARS,NWQBEN,NWQDIAGS)
+        ADDTR = NWQVARS
+#else
+        IF(LNG.EQ.1) WRITE(LU,*)
+     &       'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+        IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+        CALL PLANTE(1)
+#endif
+      ENDIF
+!
 !     CHANGE DUE TO COUPLING WITH WAQTEL
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
         NTRTOT=DIMEN(4,56)
         IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
           DO I=1,NTRTOT
-           IF(MOTCAR(ADRESS(4,56)+I-1)(1:11).EQ.'TEMPERATURE')IND_T=I
+           IF(MOTCAR(ADRESS(4,56)+I-1)(1:11).EQ.'TEMPERATURE') IND_T=I
           ENDDO
         ENDIF
         CALL INCREASE_NTRAC(NTRAC,IND_T,WAQPROCESS,ADDTR)
@@ -891,11 +912,11 @@
 !         READING WHAT HAS BEEN GIVEN
           DO I=1,DIMEN(2,18)
             DNUTAH(I) = MOTREA(ADRESS(2,18)+I-1)
-          ENDDO  
+          ENDDO
 !         COMPLETING WITH THE LAST GIVEN
           DO I=DIMEN(2,18)+1,NTRAC
             DNUTAH(I) = MOTREA(ADRESS(2,18)+DIMEN(2,18)-1)
-          ENDDO       
+          ENDDO
         ENDIF
         IF(TROUVE(2,19).GE.1.AND.DIMEN(2,19).EQ.NTRAC) THEN
           DO I=1,NTRAC
@@ -906,11 +927,11 @@
 !         READING WHAT HAS BEEN GIVEN
           DO I=1,DIMEN(2,19)
             DNUTAV(I) = MOTREA(ADRESS(2,19)+I-1)
-          ENDDO  
+          ENDDO
 !         COMPLETING WITH THE LAST GIVEN
           DO I=DIMEN(2,19)+1,NTRAC
             DNUTAV(I) = MOTREA(ADRESS(2,19)+DIMEN(2,19)-1)
-          ENDDO       
+          ENDDO
         ENDIF
       ENDIF
 !
@@ -1261,15 +1282,12 @@
       AD_SYMBLINSOLV  = MOTLOG( ADRESS(3,32) )
 !     RESET DERIVATIVES FOR AD
       AD_LINSOLV_RESETDERIV  = MOTLOG( ADRESS(3,33) )
-!< RK @ BAW 
+!< RK @ BAW
 !
-!! COMPAD-DCO  BEGIN  JR2016 
 !> JR @ STCE     SYMBOLIC LINEAR SOLVER FOR AD
        AD_LINSOLV_DERIVATIVE_CONVERGENCE  = MOTLOG( ADRESS(3,34) )
 !< JR @ STCE
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016
-! 
+!
 ! NON-HYDROSTATIC
 !
       CLDYN     = MOTLOG( ADRESS(3,70) )
@@ -1396,11 +1414,12 @@
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
+          WRITE(CHAR2,'(I2)') I
           IF(LNG.EQ.1) THEN
-           NAMETRAC(I) =  'TRACEUR '//I_IN_2_LETTERS(I)//'      '
+            NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
      &                   // '??              '
           ELSEIF(LNG.EQ.2) THEN
-           NAMETRAC(I) =  'TRACER '//I_IN_2_LETTERS(I)//'       '
+            NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
      &                   // '??              '
           ENDIF
         ENDDO
@@ -1917,9 +1936,36 @@
 !
 !-----------------------------------------------------------------------
 !
+!     K-E IN ONE DIRECTION AND K-W IN THE OTHER ONE CANNOT BE COMBINED
+!
+      IF(    (ITURBV.EQ.3.AND.ITURBH.EQ.7)
+     &   .OR.(ITURBV.EQ.7.AND.ITURBH.EQ.3)) THEN
+        IF (LNG.EQ.1) THEN
+          WRITE(LU,*) 'LECDON :'
+          WRITE(LU,*) 'MODELES DE TURBULENCE HORIZONTAL ET VERTICAL'
+          WRITE(LU,*) 'NE PEUVENT PAS ETRE K-EPSILON DANS UNE DIRECTION'
+          WRITE(LU,*) 'ET K-OMEGA DANS L AUTRE DIRECTION'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF (LNG.EQ.2) THEN
+          WRITE(LU,*) 'LECDON:'
+          WRITE(LU,*) 'HORIZONTAL AND VERTICAL TURBULENCE MODELS '
+          WRITE(LU,*) 'CANNOT BE K-EPSILON IN ONE DIRECTION'
+          WRITE(LU,*) 'AND K-OMEGA IN THE OTHER ONE'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     IF NO K-EPSILON MODEL, CORRESPONDING ADVECTION SCHEME SET TO 0
 !
-      IF(ITURBV.NE.3.AND.ITURBV.NE.7) SCHCKE = 0
+      IF(ITURBV.NE.3.AND.ITURBH.NE.3.AND.
+     &   ITURBV.NE.7.AND.ITURBH.NE.7) THEN
+        SCHCKE = 0
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -2140,7 +2186,10 @@
         SCHDKE = 0
       ENDIF
       IF(NTRAC.EQ.0) SCHDTA = 0
-      IF(ITURBV.NE.3.AND.ITURBV.NE.7) SCHDKE = 0
+      IF(ITURBV.NE.3.AND.ITURBH.NE.3.AND.
+     &   ITURBV.NE.7.AND.ITURBH.NE.7) THEN
+        SCHDKE = 0
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

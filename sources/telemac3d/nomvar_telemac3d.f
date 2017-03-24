@@ -48,32 +48,30 @@
 !| TEXTP3         |<->| SEE ABOVE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TELEMAC3D, ONLY: MAXVAR,MAXVA3
+!
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NTRAC,ADR_TRAC,MAXTRA
-!                        100 = MAXVAR IN DECLARATIONS_TELEMAC3D
-      CHARACTER(LEN=32), INTENT(INOUT) :: TEXT3(100),TEXTP3(100)
+!                        140 = MAXVAR IN DECLARATIONS_TELEMAC3D
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXT3(*),TEXTP3(*)
       CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(MAXTRA)
-      CHARACTER(LEN=8), INTENT(INOUT)  ::  MNEMO(100)
+      CHARACTER(LEN=8), INTENT(INOUT)  :: MNEMO(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,NEXT
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
-      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
-     &                     '10','11','12','13','14','15','16','17','18',
-     &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
+      CHARACTER(LEN=2) CHAR2
 !
 !-----------------------------------------------------------------------
 !
 !     INITIALISES
 !
-      DO I=1,100
+      DO I=1,MIN(MAXVAR,MAXVA3)
         MNEMO(I) ='XXXXXXXX'
         TEXT3(I) ='XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'
         TEXTP3(I)='XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'
@@ -223,29 +221,31 @@
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
           TEXT3(NEXT+I-1) = NAMETRAC(I)
-          MNEMO(NEXT+I-1) = 'TA'//I_IN_2_LETTERS(I)//'    '
+          WRITE(CHAR2,'(I2)') I
+          MNEMO(NEXT+I-1) = 'TA'//ADJUSTL(CHAR2)//'    '
         ENDDO
         DO I=1,NTRAC
+          WRITE(CHAR2,'(I2)') I
           TEXT3(NEXT+NTRAC+3*(I-1)  ) = 'NUX '//NAMETRAC(I)(1:12)//
      &                                'M2/S            '
-          MNEMO(NEXT+NTRAC+3*(I-1)  ) = 'NAX'//I_IN_2_LETTERS(I)//'   '
+          MNEMO(NEXT+NTRAC+3*(I-1)  ) = 'NAX'//ADJUSTL(CHAR2)//'   '
           TEXT3(NEXT+NTRAC+3*(I-1)+1) = 'NUY '//NAMETRAC(I)(1:12)//
      &                                'M2/S            '
-          MNEMO(NEXT+NTRAC+3*(I-1)+1) = 'NAY'//I_IN_2_LETTERS(I)//'   '
+          MNEMO(NEXT+NTRAC+3*(I-1)+1) = 'NAY'//ADJUSTL(CHAR2)//'   '
           TEXT3(NEXT+NTRAC+3*(I-1)+2) = 'NUZ '//NAMETRAC(I)(1:12)//
      &                                'M2/S            '
-          MNEMO(NEXT+NTRAC+3*(I-1)+2) = 'NAZ'//I_IN_2_LETTERS(I)//'   '
+          MNEMO(NEXT+NTRAC+3*(I-1)+2) = 'NAZ'//ADJUSTL(CHAR2)//'   '
         ENDDO
       ENDIF
 !
-      IF(NEXT+4*NTRAC-1.GT.100) THEN
+      IF(NEXT+4*NTRAC-1.GT.MIN(MAXVAR,MAXVA3)) THEN
         IF(LNG.EQ.1) WRITE(LU,98)
-98      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR=100 TROP PETIT')
+98      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR OU MAXVA3 TROP PETIT')
         IF(LNG.EQ.1) WRITE(LU,99)
-99      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR=100 TOO SMALL')
+99      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR OR MAXVA3 TOO SMALL')
       ENDIF
 !
-      DO I=NEXT,100
+      DO I=NEXT,MIN(MAXVAR,MAXVA3)
         TEXTP3(I)=TEXT3(I)
       ENDDO
 !

@@ -774,7 +774,7 @@
 !
         IF(TETADI.GT.0.001D0.OR.SCHCF.EQ.ADV_SUP) THEN
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
           CALL AD_SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
      &                INFO, MESH3D, MTRA1)
 #else

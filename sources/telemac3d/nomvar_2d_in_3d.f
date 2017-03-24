@@ -42,7 +42,8 @@
 !| TEXTPR         |<->| SEE ABOVE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: NCOUCH, NLAYMAX, MIXTE
+      USE DECLARATIONS_TELEMAC3D, ONLY: NCOUCH, NLAYMAX, MIXTE,
+     &                                  MAXVAR,MAXVA3
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -57,12 +58,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(32)
-      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
-     &                     '10','11','12','13','14','15','16','17','18',
-     &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32'/
-!
+
+      CHARACTER(LEN=2)  CHAR2
       CHARACTER(LEN=32) TEXTE_ES(NLAYMAX)
       CHARACTER(LEN=8)  MNEMO_ES(NLAYMAX)
       CHARACTER(LEN=2)  LAY
@@ -350,15 +347,16 @@
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
           TEXTE(NEXT+I-1) = NAMETRAC(I)
-          MNEMO(NEXT+I-1) = 'TA'//I_IN_2_LETTERS(I)//'    '
+          WRITE(CHAR2,'(I2)') I
+          MNEMO(NEXT+I-1) = 'TA'//ADJUSTL(CHAR2)//'    '
         ENDDO
       ENDIF
 !
-      IF(NEXT+NTRAC-1.GT.100) THEN
+      IF(NEXT+NTRAC-1.GT.MIN(MAXVAR,MAXVA3)) THEN
         IF(LNG.EQ.1) WRITE(LU,98)
-98      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR=100 TROP PETIT')
+98      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR OU MAXVA3 TROP PETIT')
         IF(LNG.EQ.2) WRITE(LU,99)
-99      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR=100 TOO SMALL')
+99      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR OR MAXVA3 TOO SMALL')
       ENDIF
 !
 ! CV LAYER THICKNESS PRINTOUT
@@ -411,7 +409,7 @@
         MNEMO(NEXT+1) = 'PVSNCO  '
       ENDIF
 !
-      DO I=38,100
+      DO I=38,MIN(MAXVAR,MAXVA3)
         TEXTPR(I)=TEXTE(I)
       ENDDO
 !

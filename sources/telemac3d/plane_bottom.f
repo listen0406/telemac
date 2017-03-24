@@ -62,18 +62,11 @@
 !
       INTEGER IPOIN2,IPLAN
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION CHOUIA
-      DATA CHOUIA/1.D-4/
-#else
-      DOUBLE PRECISION :: CHOUIA = 1.D-4
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION CHOUIA
-!!      DATA CHOUIA/1.D-4/
-!! COMPAD-DCO  END    JR2016 
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA CHOUIA/1.D-4/
+      PARAMETER ( CHOUIA = 1.D-4 )
+!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

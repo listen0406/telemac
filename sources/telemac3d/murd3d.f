@@ -12,7 +12,7 @@
      & T2_01,BEDBOU,BEDFLU,OPTADV,NCO_DIST,NSP_DIST)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    ADVECTION OF A VARIABLE WITH THE DISTRIBUTIVE SCHEME
@@ -121,7 +121,12 @@
 !+   2) With sources, in the last IF(OPTSOU.EQ.1).. ELSEIF(OPTSOU.EQ.2)..
 !+   the actions were swapped.
 !+   3) The acceptable extrema in monotony proofs depend on the scheme.
-!+   Here they are different between first and second order.  
+!+   Here they are different between first and second order.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        14/11/2016
+!+        V7P2
+!+   Other IF(OPTSOU.EQ.1).. ELSEIF(OPTSOU.EQ.2).. with actions swapped.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
@@ -249,22 +254,13 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION EPS
-      DATA EPS /1.D-6/
-#else
-      DOUBLE PRECISION :: EPS = 1.D-6
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION EPS
-!!      DATA EPS /1.D-6/
-!! COMPAD-DCO  END    JR2016 
-!> SEB @ HRW, JR @ RWTH, CG @ EDF: ALGORITHMIC DIFFERENTIATION
+!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA EPS /1.D-6/
+      PARAMETER ( EPS = 1.D-6 )
+!##< JR @ RWTH
 !
       INTRINSIC MIN,MAX
-!< SEB @ HRW, JR @ RWTH, CG @ EDF
 !
 !-----------------------------------------------------------------------
 !
@@ -1145,7 +1141,7 @@
               DO IPOIN=1,NPOIN3
                 IF(TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FINSUB(IPOIN))
-     &            *MAX(SOURCES%ADR(1)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
+     &            *MAX(SOURCES%ADR(IS)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
 !                                  WITH PARCOM
                 ENDIF
               ENDDO
@@ -1155,7 +1151,7 @@
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(TRA01(IPOIN).GT.EPS) THEN
                   FC(IPOIN)=FC(IPOIN)+DTJALFA*(FSCE(IS)-FINSUB(IPOIN))
-     &            *MAX(SOURCES%ADR(IS)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
+     &            *MAX(SOURCES%ADR(1)%P%R(IPOIN),0.D0)/TRA01(IPOIN)
 !                                  WITH PARCOM
                 ENDIF
               ENDIF
@@ -1304,7 +1300,7 @@
                 MINFC%R(I3)=MIN(MINFC%R(I3),FC(I3),
      &                          FINSUB(I1),FINSUB(I2),FINSUB(I3),
      &                          FINSUB(I4),FINSUB(I5),FINSUB(I6))
-                MAXFC%R(I3)=MAX(MAXFC%R(I3),FC(I3), 
+                MAXFC%R(I3)=MAX(MAXFC%R(I3),FC(I3),
      &                          FINSUB(I1),FINSUB(I2),FINSUB(I3),
      &                          FINSUB(I4),FINSUB(I5),FINSUB(I6))
                 MINFC%R(I4)=MIN(MINFC%R(I4),FC(I4),
@@ -1546,4 +1542,3 @@
 !
       RETURN
       END
-

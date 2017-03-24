@@ -96,19 +96,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION EPS_VOLUME
-      DATA EPS_VOLUME /1.D-14/
-#else
-      DOUBLE PRECISION :: EPS_VOLUME = 1.D-14
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION EPS_VOLUME
-!!      DATA EPS_VOLUME /1.D-14/
-!! COMPAD-DCO  END    JR2016 
-!!
+!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA EPS_VOLUME /1.D-14/
+      PARAMETER ( EPS_VOLUME = 1.D-14 )
+!##< JR @ RWTH
+!
 !-----------------------------------------------------------------------
 !
 !     TRA01=VOLU+VOLUN=0 MEANS THAT BOTH VOLU AND VOLUN ARE EQUAL TO 0

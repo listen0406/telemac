@@ -135,11 +135,9 @@
      &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -187,15 +185,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DSUM
-!!      EXTERNAL         P_DSUM
-!!      INTEGER  P_ISUM
-!!      EXTERNAL P_ISUM
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DSUM
+!      EXTERNAL         P_DSUM
+!      INTEGER  P_ISUM
+!      EXTERNAL P_ISUM
+!##< JR @ RWTH
 !
       DOUBLE PRECISION RINIT,C,NEWVOL,RFLUX,RFLUX_OLD
       DOUBLE PRECISION VOLSEG1,VOLSEG2
@@ -204,17 +199,9 @@
       DOUBLE PRECISION, PARAMETER :: ALLOW = 1.D-5
       DOUBLE PRECISION, PARAMETER :: REDUC = 1.D-9
       DOUBLE PRECISION, PARAMETER :: EPS_VOLUME = 1.D-8
+      DOUBLE PRECISION :: TMP1
 !
       LOGICAL, PARAMETER :: TESTING = .FALSE.
-!
-!! COMPAD-DCO  BEGIN  JR2016 
-!! avoid I/O of active function result with allocatable components
-#ifdef COMPAD_DYNAMIC_COMPONENT
-      DOUBLE PRECISION TMP1
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
-!
 !> SEB @ HRW, JR @ RWTH, CG @ EDF: ALGORITHMIC DIFFERENTIATION
 !
       INTRINSIC MIN,MAX
@@ -845,17 +832,10 @@
         IF(NCSIZE.GT.1) CALL PARCOM(STRA03,2,MESH3)
         CALL OS('X=X-Y   ',X=STRA03,Y=SVOLU2)
 !       CHECKS EQUALITY OF ASSEMBLED VOLUMES
-!! COMPAD-DCO  BEGIN  JR2016 
-!! avoid I/O of active function result with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
-        WRITE(LU,*) 'ERROR ON VOLUMES = ',P_DOTS(STRA03,STRA03,MESH3)
-#else
+!##> JR @ RWTH: AVOID I/O OF ACTIVE FUNCTION
         TMP1 = P_DOTS(STRA03,STRA03,MESH3)
         WRITE(LU,*) 'ERROR ON VOLUMES = ',TMP1
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!        WRITE(LU,*) 'ERROR ON VOLUMES = ',P_DOTS(STRA03,STRA03,MESH3)
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
       ENDIF
 !
 !-----------------------------------------------------------------------
