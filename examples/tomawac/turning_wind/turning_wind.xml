@@ -33,18 +33,22 @@
       <v21 vars=":map" target="ref.slf" />
       <v31 vars="mapdiff(v11,v21)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v31)" />
+         fail="checkval(v31,[1e-4])" />
    </cast>-->
 
    
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
+   <plot1d xref="img/timeseries" type="history" config="together" time="[0:-1]" size="(12;7)" set="title('Wave Heigth at point (10,10)')">
+      <layer vars="WAVE HEIGHT HM0 :line" extract="(10;10)" target="1:WACRES" />
+   </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
-
+   <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
+      <layer vars="BOTTOM          :mesh" target="1:WACGEO" />
+   </plot2d>
+   <plot2d xref="img/results" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Wave Heigth')">
+      <layer vars="WAVE HEIGHT HM0 :map" target="1:WACRES" />
+   </plot2d>
 </validation>

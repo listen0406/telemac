@@ -1,12 +1,8 @@
 /----------------------------------------------------------------------/
-/
-/
-/
-/----------------------------------------------------------------------/
 /                       INFORMATIC ENVIRONMENT
 /----------------------------------------------------------------------/
 /
-FORTRAN FILE                       : t2d_tide-jmj_gen.f
+FORTRAN FILE                       : 'user_fortran-jmj_gen'
 BOUNDARY CONDITIONS FILE           : geo_tide.cli
 GEOMETRY FILE                      : geo_tide.slf
 ASCII DATABASE FOR TIDE            : bdd_tide-jmj.txt
@@ -18,9 +14,7 @@ RESULTS FILE                       : t2d_tide-jmj_type_gen.slf
 /                       GENERAL OPTIONS
 /----------------------------------------------------------------------/
 /
-/COMPUTATION CONTINUED                           : NO
 VARIABLES FOR GRAPHIC PRINTOUTS                 : 'U,V,H,S,M'
-/VARIABLES TO BE PRINTED                        : ''
 TIME STEP                                       : 60.
 NUMBER OF TIME STEPS                            : 1500
 GRAPHIC PRINTOUT PERIOD                         : 15
@@ -68,10 +62,6 @@ CORIOLIS COEFFICIENT                            : 1.10E-4
 /                       NUMERICAL OPTIONS
 /----------------------------------------------------------------------/
 /
-/TURBULENCE MODEL                               : 3
-/DIFFUSION OF VELOCITY                          : YES
-/VELOCITY DIFFUSIVITY                           : 1.E-6
-/
 DISCRETIZATIONS IN SPACE                        : 11 ; 11
 MATRIX STORAGE                                  : 3
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
@@ -85,7 +75,6 @@ SOLVER                                          : 1
 SOLVER ACCURACY                                 : 1.E-4
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER         : 500
 PRECONDITIONING                                 : 2
-SOLVER OPTION                                   : 3
 /
 /BOTTOM SMOOTHINGS                              : 0
 ZERO                                            : 1.E-10

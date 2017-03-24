@@ -1,26 +1,3 @@
-%\documentclass[10pt]{article}
-%\usepackage[scale=0.80]{geometry}
-%%\usepackage{graphicx}  % Required for including pictures
-%\usepackage[pdftex]{graphicx}
-%\usepackage{float} % Allows putting an [H] in \begin{figure} to specify the exact location of the figure
-%\usepackage{wrapfig} % Allows in-line images
-%\usepackage[british,UKenglish,USenglish,english,american]{babel}
-%%\usepackage[utf8]{inputenc} %T1 ou utf8 latin1
-%\usepackage{ragged2e}
-%\usepackage{amsmath}
-%\usepackage{array}
-%\usepackage{multirow}
-%\usepackage{color}
-%\usepackage{float}
-%\definecolor{gray}{gray}{0.20} %pourcentage de gris
-%\definecolor{red2}{cmyk}{0,1,0.99,0.04}	% cyan, magenta, jaune et noir
-
-%\title{\begin{Large}
-%\textbf{Benchmark test : Fetch-limited growth}\\
-%\end{Large}}
-%\author{Marine Le Gal - Elodie Gagnaire Renou - Michel Benoit}
-%\begin{document}
-%\maketitle
 
 \section{Fetch Limited }
 
@@ -97,8 +74,8 @@ Depth constant along the domain:
 Several meshes have been tested. The important point highlighted by the analysis is that at the begining of the fetch the mesh must be sufficiently fine. At the end, the "free" mesh has been kept because it is the most used in industry and maritime applications (can be adapted to coast).
 \begin{figure}[H]
 \centering
-\includegraphics[scale = 0.35]{freemesh.png}
-\caption{Free and refined mesh $\Delta x_{bigger} \approx 25 000 m$ - $\Delta x_{medium} \approx 20 000 m$ - $\Delta x_{smaller} \approx 10 000 m$}
+\includegraphics[width=0.85\textwidth]{freemesh.png}
+\caption{Free and refined mesh $\Delta x_{big} \approx 25 000 m$ - $\Delta x_{med} \approx 20 000 m$ - $\Delta x_{small} \approx 10 000 m$}
 \label{meshfet}
 \end{figure}
 
@@ -113,7 +90,7 @@ Jonswap spectrum has been set as initial condition.\\
 The domain is a part of a sea. A constant and homogeneous wind blows perpendicular to a long and straight coastline. The boundary conditions are shown in Figure \ref{boundaryfet}:
 \begin{figure}
 \centering
-\includegraphics[scale=0.5]{boundarycond.jpg}
+\includegraphics[width=0.85\textwidth]{boundarycond.jpg}
 \caption{Boundary conditions}
 \label{boundaryfet}
 \end{figure}
@@ -152,7 +129,7 @@ Where $U_{10}$ is the wind velocity at 10 meters from the sea.\\
   \centering
   	\includegraphics[width=0.5\textwidth]{M0v10id.pdf}\includegraphics[width=0.5\textwidth]{M0v20id.pdf}\\
   	\includegraphics[width=0.5\textwidth]{fpv10id.pdf}\includegraphics[width=0.5\textwidth]{fpv20id.pdf}\\
-      \caption{Comparaison of normalized Variance M0* and normalized peak frequencies fp* for U10 = 10m/s (left) and 20m/s (right), m0* MP-A and fp* PM-A are , respectively, the variance and the peak frequency limits given by the revisited Pierson-Moskowitz formula from Alves \cite{Alves2003}}
+      \caption{Comparison of normalized Variance M0* and normalized peak frequencies fp* for U10 = 10m/s (left) and 20m/s (right), m0* MP-A and fp* PM-A are , respectively, the variance and the peak frequency limits given by the revisited Pierson-Moskowitz formula from Alves \cite{Alves2003}}
 \label{variancefet}
 \end{figure}
 
@@ -195,16 +172,18 @@ $E_{PM}(f_{PM}) = \frac{\alpha g^2}{(2\pi)^4 f_{PM}^5} exp(-5/4)$ with $f_{PM}=\
 \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t3_v10.pdf} & \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t3_v20.pdf}\\
 \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t4_v10.pdf} & \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t4_v20.pdf}\\
 \end{tabular}
+\caption{Comparaison of normalized spectrum variance for part one of the different tests and U10 = 10m/s (left) and 20m/s (right).}
+\label{variancesfet1}
 \end{figure} \begin{figure}[h!]
 \begin{tabular}{cc}
 \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t5_v10.pdf} & \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t5_v20.pdf}\\\\
 \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t6_v10.pdf} & \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t6_fine_v20.pdf}\\
 \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t6b_v10.pdf} & \includegraphics[width=0.5\textwidth]{variance_ad_free_mesh_t6b_v20.pdf}\\
 \end{tabular}
-\caption{Comparaison of normalized spectrum variance for the different tests and U10 = 10m/s (left) and 20m/s (right).}
-\label{variancesfet}
+\caption{Comparaison of normalized spectrum variance for part2 of the different tests and U10 = 10m/s (left) and 20m/s (right).}
+\label{variancesfet2}
 \end{figure}
-On Figure \ref{variancesfet}, non-dimensional variance spectra can be observed. We can notice that as the fetch grows, the variance spectrum amplitude grows and the peak frequency declines. Moreover, the variance spectrum tends to the Pierson-Moskowitz spectrum for some cases. The exact quadruplet transfers calculation impact can be seen on the test 5, 6 and 6b, the shape of the curve changes, the spectrum is more peaked and the maximum value is higher, and it allows to observe a spectrum peak overstepping the state value predicted by Pierson-Moskowitz formula, it is an overshoot (test 6 for $U_{10} = 20m/s$ and test 6b).\\
+On Figure \ref{variancesfet1} and \ref{variancesfet2}, non-dimensional variance spectra can be observed. We can notice that as the fetch grows, the variance spectrum amplitude grows and the peak frequency declines. Moreover, the variance spectrum tends to the Pierson-Moskowitz spectrum for some cases. The exact quadruplet transfers calculation impact can be seen on the test 5, 6 and 6b, the shape of the curve changes, the spectrum is more peaked and the maximum value is higher, and it allows to observe a spectrum peak overstepping the state value predicted by Pierson-Moskowitz formula, it is an overshoot (test 6 for $U_{10} = 20m/s$ and test 6b).\\
 For $U10 = 10m/s$, the last fetch points (points 7, 8, 9 and 10) get really close spectra. We can conclude that from a certain fetch, the fully developed sea state is reached. Althought, for the case $U10 = 20m/s$, the spectrum continues to grow and the overshoot's presence shows that this balance state is not yet reached. Thus, TOMAWAC gives good results which can be improved with the exact GQM quadruplet transfers model.
 
 \paragraph{Finite depth TOMAWAC results}
@@ -220,8 +199,8 @@ On Figure 6, we can see that for a 20 m/s wind, TOMAWAC curves are really matchi
 For a 10m/s wind, except for $d = 5~m $ and $d = 15 m$, the results are less close to the CERC curves. At small fetches, TOMAWAC results are overvalued, and at large fetches, they are undervalued. In CERC publication (1984), it is adviced to use an infinite model for depth over 90m. So the CERC infinite depth model (1977) is added to the graphs and we can see that the results are closer to it for a 10 m/s wind and $d \geq 30m$.For a 20 m/s wind,at $d = 180m$ and at large fetches, TOMAWAC results tends to the infinite depth limit.
 \begin{figure}
 \centering
-\includegraphics[scale=0.4]{m0_test7v10.pdf}\\
-\includegraphics[scale=0.4]{m0_test7v20.pdf}\\
+\includegraphics[width=0.85\textwidth]{m0_test7v10.pdf}\\
+\includegraphics[width=0.85\textwidth]{m0_test7v20.pdf}\\
 \caption{Comparaison of normalized Variance M0* for U10 = 10m/s (high) and 20m/s (bottom) for different depths : 5, 15, 30, 60, 180 m}
 \label{variancem0}
 \end{figure}
@@ -229,5 +208,40 @@ Generally, TOMAWAC gives correct results if you adapt the good model at the appl
 \subsection{Conclusion}
 \paragraph{Infinite Depth}
 This benchmark allows to verify that TOMAWAC results for simultaneous processing of different source terms are correct. A comparison with empirical formulas validates this simulation with generally matching results. The use of the exact GQM quadruplet transfers model allows the visualization of overshoots, but,CPU time are increased, so it is not advisable to use this model for big industrial cases.
+\begin{figure}[h!]
+  \centering
+  \includegraphicsmaybe{[width=0.85\textwidth]}{../img/resultsinfinite.png}
+  \caption{wave heigth for infinite depth}
+\label{resultinfinite}
+\end{figure}
+
 \paragraph*{Finite depth}
 Even if a 1000 km fetch with only 5 m depth is hard to study in reality, TOMAWAC results get close to the empirical formula. Bottom friction effect seems to be well represented.
+\begin{figure}[h!]
+  \centering
+  \includegraphicsmaybe{[width=0.85\textwidth]}{../img/resultsfinite.png}
+  \caption{wave heigth for finite depth}
+\label{finite}
+\end{figure}
+
+
+\paragraph*{Some Tests}
+We present Figures \ref{test4} \ref{test6} and \ref{test6b} some results of other tests. The references for the comparison are made with the version 7.2 of \tomawac.   
+\begin{figure}[h!]
+  \centering
+  \includegraphicsmaybe{[width=0.85\textwidth]}{../img/resultstest4.png}
+  \caption{wave heigth for test4}
+\label{test4}
+\end{figure}
+\begin{figure}[h!]
+  \centering
+  \includegraphicsmaybe{[width=0.85\textwidth]}{../img/resultstest6.png}
+  \caption{wave heigth for test6}
+\label{test6}
+\end{figure}
+\begin{figure}[h!]
+  \centering
+  \includegraphicsmaybe{[width=0.85\textwidth]}{../img/resultstest6b.png}
+  \caption{wave heigth for test6b}
+\label{test6b}
+\end{figure}
