@@ -53,11 +53,6 @@
 !
       INTEGER :: NSEC, IHOWSEC, I, N, ERR, INP
       DOUBLE PRECISION :: XA, YA, DISTB, DISTE, DMINB, DMINE
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_ARRAY_COMPONENT
-      INTEGER :: iii
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  END    JR2016 
 !
 !-----------------------------------------------------------------------
 !
@@ -99,18 +94,12 @@
       CASE (0) ! SECTION TERMINAL POINTS PROVIDED BY COORDINATES
         DO N=1,NSEC
           READ (INP,*) CHAIN(N)%DESCR
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_ARRAY_COMPONENT
+!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
           READ (INP,*)
-     &         ( CHAIN(N)%XYBEG(iii), iii=1, SIZE(CHAIN(N)%XYBEG,1) ),
-     &         ( CHAIN(N)%XYEND(iii), iii=1, SIZE(CHAIN(N)%XYEND,1) )
-#else
-          READ (INP,*) CHAIN(N)%XYBEG(:), CHAIN(N)%XYEND(:)
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  original code
-!!          READ (INP,*) CHAIN(N)%XYBEG(:), CHAIN(N)%XYEND(:)
-!! COMPAD-DCO  END    JR2016 
+     &         ( CHAIN(N)%XYBEG(I), I=1, SIZE(CHAIN(N)%XYBEG,1) ),
+     &         ( CHAIN(N)%XYEND(I), I=1, SIZE(CHAIN(N)%XYEND,1) )
+!          READ (INP,*) CHAIN(N)%XYBEG(:), CHAIN(N)%XYEND(:)
+!< JR @ RWTH!! COMPAD-DCO  BEGIN  JR2016
           CHAIN(N)%NPAIR(:)=0
           CHAIN(N)%NSEG=-1
           NULLIFY(CHAIN(N)%LISTE)

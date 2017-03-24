@@ -105,24 +105,17 @@
      &                                  TIDALTYPE,BOUNDARY_COLOUR
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,NDEBIT,NCOTE,NVITES,NTRACE
       INTEGER, INTENT(IN) :: KENT,KENTU,NFRLIQ,NTRAC,NPTFR2
-!! COMPAD-DCO  BEGIN  JR2016
-!! Request by RK 
       INTEGER, INTENT(IN)    :: PROVEL(*)
       INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LIUBOR(NPTFR2)
-!! COMPAD-DCO  original code
-!!      INTEGER, INTENT(IN) :: PROVEL(*),LIHBOR(NPTFR),LIUBOR(NPTFR2)
-!! COMPAD-DCO  END    JR2016 
       INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NBOR(NPTFR2)
       DOUBLE PRECISION, INTENT(IN) :: TEMPS
       DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN)
@@ -143,14 +136,11 @@
 !
       LOGICAL YAZMIN
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DMIN
-!!      INTEGER  P_IMAX
-!!      EXTERNAL P_IMAX,P_DMIN
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DMIN
+!      INTEGER  P_IMAX
+!      EXTERNAL P_IMAX,P_DMIN
+!##< JR @ RWTH
 !
       INTRINSIC MAX
 !

@@ -40,26 +40,26 @@
 !
       SELECT CASE (IVAR)
 #if defined COMPAD_DCO_T1S
-!###> SEB @ HRW: JUST TESTING IO OF DIFFERENTIATED VARIABLES
+!##> SEB @ HRW: JUST TESTING IO OF DIFFERENTIATED VARIABLES
 !      CASE(1)
 !        CALL DCO_T1S_SET( ADOBJ%R, T%ADR(1)%P%R, 1 )
-!###        DO IPOIN = 1,NPOIN
-!###          T%ADR(1)%P%R(IPOIN) = ADOBJ%R(IPOIN)
-!###        ENDDO
+!##        DO IPOIN = 1,NPOIN
+!##          T%ADR(1)%P%R(IPOIN) = ADOBJ%R(IPOIN)
+!##        ENDDO
 !      CASE(2)
 !        CALL DCO_T1S_SET( ADOBJ%R, U%R, 1 )
-!###        DO IPOIN = 1,NPOIN
-!###          U%R(IPOIN) = ADOBJ%R(IPOIN)
-!###        ENDDO
+!##        DO IPOIN = 1,NPOIN
+!##          U%R(IPOIN) = ADOBJ%R(IPOIN)
+!##        ENDDO
 !      CASE(3)
 !        CALL DCO_T1S_SET( ADOBJ%R, V%R, 1 )
-!###        DO IPOIN = 1,NPOIN
-!###          V%R(IPOIN) = ADOBJ%R(IPOIN)
-!###        ENDDO
-!###< SEB @ HRW
+!##        DO IPOIN = 1,NPOIN
+!##          V%R(IPOIN) = ADOBJ%R(IPOIN)
+!##        ENDDO
+!##< SEB @ HRW
 #endif
       CASE DEFAULT
-!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  BEGIN  JR2016
 !! COMPAD-DCO  original code
 !!        IF(LNG.EQ.1) THEN
 !!          WRITE(LU,*) 'ERREUR : IDENTIFIANT DIFFERENTIE INCONNU ',IVAR
@@ -76,7 +76,7 @@
 !!        ENDIF
 !!        CALL PLANTE(1)
 !!        STOP
-!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  END    JR2016
       END SELECT
 !
 !-----------------------------------------------------------------------

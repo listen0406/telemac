@@ -143,11 +143,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
-      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
-     &                     '10','11','12','13','14','15','16','17','18',
-     &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32','33','34'/
+      CHARACTER(LEN=2) CHAR2
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
 !
@@ -381,10 +377,6 @@
 !
       ALLOCATE(FRTYPE(MAXFRO))
       ALLOCATE(PROVEL(MAXFRO))
-      ALLOCATE(DEBLIQ(MAXFRO))
-      ALLOCATE(FINLIQ(MAXFRO))
-      ALLOCATE(DEBSOL(MAXFRO))
-      ALLOCATE(FINSOL(MAXFRO))
       ALLOCATE(PTS_CURVES(MAXFRO))
       ALLOCATE(STA_DIS_CURVES(MAXFRO))
       ALLOCATE(BND_TIDE(MAXFRO))
@@ -753,6 +745,8 @@
       RUNOFFOPT = MOTINT(ADRESS(1,103))
       AMC       = MOTINT(ADRESS(1,105))
       IASCNOPT  = MOTINT(ADRESS(1,106))
+!     NUMBER OF REFINEMENT LEVELS FOR AUTOMATIC ERROR CALCULATION
+      RLEVELS = MOTINT(ADRESS(1,107))
 !
 ! REAL KEYWORDS:
 !
@@ -1083,19 +1077,18 @@
       CHECK_MESH = MOTLOG( ADRESS(3,51) )
 !     CONTROL SECTIONS WITh FLUXLINE
       DOFLUX = MOTLOG( ADRESS(3,52) )
+!     OPTION FOR AUTOMATIC ERROR CALCULATION
+      CONVERGENCE = MOTLOG(ADRESS(3,53))
 !
 !> RK @ BAW     SYMBOLIC LINEAR SOLVER FOR AD
       AD_SYMBLINSOLV  = MOTLOG( ADRESS(3,53) )
 !     RESET DERIVATIVES FOR AD
       AD_LINSOLV_RESETDERIV  = MOTLOG( ADRESS(3,54) )
 !< RK @ BAW
-!! COMPAD-DCO  BEGIN  JR2016 
 !> JR @ STCE     SYMBOLIC LINEAR SOLVER FOR AD
        AD_LINSOLV_DERIVATIVE_CONVERGENCE  = MOTLOG( ADRESS(3,55) )
 !< JR @ STCE
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016
-! 
+!
       IF(.NOT.DEFZON) NZONE=0
 !
 !     CHARACTER STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
@@ -1216,11 +1209,12 @@
 !     INITIALISES AND READS THE NAMES OF TRACERS
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
+          WRITE(CHAR2,'(I2)') I
           IF(LNG.EQ.1) THEN
-           NAMETRAC(I) =  'TRACEUR '//I_IN_2_LETTERS(I)//'      '
+           NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
      &                   // '??              '
           ELSEIF(LNG.EQ.2) THEN
-           NAMETRAC(I) =  'TRACER '//I_IN_2_LETTERS(I)//'       '
+           NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
      &                   // '??              '
           ENDIF
         ENDDO
@@ -1293,7 +1287,8 @@
       NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          NAMES_ADVAR(I) =  'DERIVATIVE '//I_IN_2_LETTERS(I)//'   '
+          WRITE(CHAR2,'(I2)') I
+          NAMES_ADVAR(I) =  'DERIVATIVE '//ADJUSTL(CHAR2)//'     '
      &                   // '??              '
         ENDDO
       ENDIF
@@ -1501,7 +1496,6 @@
       IF(OPTBAN.EQ.2.OR.MSKUSE) MSK = .TRUE.
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         IF(BANDEC.OR.OPTBAN.NE.0) THEN
-          BANDEC = .FALSE.
           OPTBAN = 0
           IF(LNG.EQ.1) WRITE(LU,1020)
           IF(LNG.EQ.2) WRITE(LU,1021)

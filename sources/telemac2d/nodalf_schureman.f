@@ -39,17 +39,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NODALCORR,MARDAT(3),MARTIM(3)
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   no default initialisation for user type components allowed
-!!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DEFINIT_COMPONENT
+!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: FWAVE(*)
-#else
-      DOUBLE PRECISION, INTENT(OUT) :: FWAVE(*)
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION, INTENT(OUT) :: FWAVE(*)
-!! COMPAD-DCO  END    JR2016 
+!      DOUBLE PRECISION, INTENT(OUT) :: FWAVE(*)
+!< JR @ RWTH
       DOUBLE PRECISION, INTENT(IN)  :: TEMPS
       LOGICAL, INTENT(IN)           :: DEJA
 !

@@ -43,36 +43,22 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
+!##< JR @ RWTH
       IMPLICIT NONE
 !
       DOUBLE PRECISION PI,CFX,CFY,A,B
-!
+      DOUBLE PRECISION TMP1, TMP2
 !
       INTEGER M,I,J,K,N
 !
       INTRINSIC COS,SIN,ACOS,MOD,ATAN2
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DMIN,P_DMAX
-!!      EXTERNAL         P_DMIN,P_DMAX
-!! COMPAD-DCO  END    JR2016 
-!
-!! COMPAD-DCO  BEGIN  JR2016 
-!! avoid I/O of active function result with allocatable components or
-!!  for overloaded functions
-#ifdef COMPAD_NO_IO_ACTIVE_RESULTS
-      DOUBLE PRECISION TMP1, TMP2
-#endif !! COMPAD_NO_IO_ACTIVE_RESULTS
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DMIN,P_DMAX
+!      EXTERNAL         P_DMIN,P_DMAX
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -189,21 +175,11 @@
                   A=AMPL%ADR(I)%P%R(LIST_PTS(J))
                   B=PHAS%ADR(I)%P%R(LIST_PTS(J))
                 ENDIF
-!! COMPAD-DCO  BEGIN  JR2016 
-!! avoid I/O of active function result with allocatable components or
-!!  for overloaded functions
-#ifndef COMPAD_NO_IO_ACTIVE_RESULTS
-                WRITE(LU,100) NAME_PTS(J),P_DMIN(A)+P_DMAX(A),
-     &                                    P_DMIN(B)+P_DMAX(B)
-#else
+!##> JR @ RWTH: AVOID I/O OF ACTIVE FUNCTION RESULTS
                 TMP1 = P_DMIN(A)+P_DMAX(A)
                 TMP2 = P_DMIN(B)+P_DMAX(B)
                 WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
-#endif !! COMPAD_NO_IO_ACTIVE_RESULTS
-!! COMPAD-DCO  original code
-!!                WRITE(LU,100) NAME_PTS(J),P_DMIN(A)+P_DMAX(A),
-!!     &                                    P_DMIN(B)+P_DMAX(B)
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
               ELSE
                 WRITE(LU,100) NAME_PTS(J),
      &                        AMPL%ADR(I)%P%R(LIST_PTS(J)),

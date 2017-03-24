@@ -67,11 +67,9 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -87,13 +85,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DSUM
-!!      EXTERNAL         P_DSUM
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DSUM
+!      EXTERNAL         P_DSUM
+!##< JR @ RWTH
 !
       INTEGER DIR,DDL,OND,IELMT,IELMH
 !
@@ -273,15 +268,15 @@
           ENDIF
 !
           IF(LNG.EQ.1) THEN
-            IF(ABS(MASTEN_BT1(ITRAC)).GT.1.D-8) 
+            IF(ABS(MASTEN_BT1(ITRAC)).GT.1.D-8)
      &                WRITE(LU,1161) MASTEN_BT1(ITRAC)
-            IF(ABS(MASTOU_BT1(ITRAC)).GT.1.D-8) 
+            IF(ABS(MASTOU_BT1(ITRAC)).GT.1.D-8)
      &                WRITE(LU,1164) MASTOU_BT1(ITRAC)
           ENDIF
           IF(LNG.EQ.2) THEN
-            IF(ABS(MASTEN_BT1(ITRAC)).GT.1.D-8) 
+            IF(ABS(MASTEN_BT1(ITRAC)).GT.1.D-8)
      &                WRITE(LU,2161) MASTEN_BT1(ITRAC)
-            IF(ABS(MASTOU_BT1(ITRAC)).GT.1.D-8) 
+            IF(ABS(MASTOU_BT1(ITRAC)).GT.1.D-8)
      &                WRITE(LU,2164) MASTOU_BT1(ITRAC)
           ENDIF
 !

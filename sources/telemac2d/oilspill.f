@@ -58,11 +58,9 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_ISUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
       TYPE(BIEF_OBJ) :: UCONV_OIL,VCONV_OIL
@@ -92,16 +90,11 @@
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: SOLU_3D
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: KDISS_3D,KVOL_3D
 !
-!
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Module variables with default initialisation for user type components
-!!     must be SAVEd
-#ifdef COMPAD_DEFINIT_COMPONENT
+!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!     TYPE COMPONENTS MUST BE SAVED
       SAVE :: VOLDEV_2D, TAMB_2D, AREA_2D, ETA_OIL_3D, RHO_OIL_3D,
      $     VOLDEV_3D, TAMB_3D, AREA_3D, ETA_OIL_2D, RHO_OIL_2D
-
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
 !
       CONTAINS
 !
@@ -968,13 +961,11 @@
 !
       TYPE(BIEF_OBJ) :: SVOID
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      INTEGER  P_ISUM
-!!      EXTERNAL P_ISUM
-!! COMPAD-DCO  END    JR2016 
+
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      INTEGER  P_ISUM
+!      EXTERNAL P_ISUM
+!##< JR @ RWTH
 !
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
@@ -1518,7 +1509,10 @@
 !
       IF(NFLOT.GT.0) THEN
         RHO_EAU=1000.D0
-        PI=ACOS(-1.D0)
+!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+      PI = 4.D0 * ATAN( 1.D0 )
+!      PI  = ACOS (-1.D0)
+!< SEB @ HRW
 !       HARDCODED WATER MOLECULAR VISCOSITY
         NU=1.D-6
         NU2=NU**2

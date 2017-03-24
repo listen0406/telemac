@@ -59,11 +59,9 @@
       USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DMIN
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -80,14 +78,12 @@
       LOGICAL DEJA
       DOUBLE PRECISION RA3,EPSL,SIGMAX,UA2,UA3,UNORM,DTT
       DOUBLE PRECISION RESTE, GPRDTIME
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DMIN
-!!      EXTERNAL P_DMIN
-!! COMPAD-DCO  END    JR2016 
-      INTRINSIC MIN,FLOOR,CEILING
+!
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DMIN
+!      EXTERNAL P_DMIN
+!##< JR @ RWTH
+      INTRINSIC MIN,CEILING
 !
 !-----------------------------------------------------------------------
 !
@@ -152,7 +148,7 @@
         IF(TMAX.LT.DT)DT=TMAX !REALLY CRAZY CASES
         DTT=TMAX-AT
         IF(CFL.GE.1.D0) DT=0.9D0*DT/CFL
-        IF(DTT.LE.DT.AND.DTT.GT.0.D0) DT=DTT !LAST TIME STEP
+        IF(DTT.LE.DT.AND.DTT.GT.0.D0)  DT=DTT !LAST TIME STEP
         IF(AT.GT.TMAX) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*)'CALDT: MAUVAIS CHOIX DE PARAMETRES DE TEMPS '
@@ -185,7 +181,7 @@
 !*************************************************************************
         GPRDTIME=LEOPRD*DTINI
         IF(GPRDTIME.LT.1.E-12)THEN
-          WRITE(LU,*) 'CALDT: PROBLEM WITH THESE PARAMETERS: ',
+          WRITE(LU,*) 'CALDT: PROBLEM WITH PARAMETERS: DTINI,LEOPRD',
      &                 DTINI,LEOPRD
           CALL PLANTE(1)
           STOP

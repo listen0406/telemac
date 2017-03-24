@@ -47,14 +47,12 @@
 !
       USE BIEF_DEF, ONLY: IPID
       USE DECLARATIONS_TELEMAC2D, ONLY: T2D_FILES,T2DSEO,CHAIN,TITCAS,
-     &                                  WORK_FPR, OLD_METHOD_FPR, 
+     &                                  WORK_FPR, OLD_METHOD_FPR,
      &                                  INIT_FPR, NSEO_FPR
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_DSUM,P_IMIN
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -69,14 +67,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DMAX,P_DMIN, P_DSUM
-!!      INTEGER                        P_IMIN
-!!      EXTERNAL         P_DMAX,P_DMIN,P_DSUM,P_IMIN
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DMAX,P_DMIN, P_DSUM
+!      INTEGER                        P_IMIN
+!      EXTERNAL         P_DMAX,P_DMIN,P_DSUM,P_IMIN
+!##< JR @ RWTH
 !
       INTEGER ISEC,II,ERR
       CHARACTER(LEN=16), PARAMETER :: FMTZON='(4(1X,1PG21.14))'
@@ -286,7 +281,7 @@
             WORK_FPR(ISEC) = P_DSUM(FLX(ISEC))
           END DO
           IF (IPID.EQ.0)
-     &      WRITE (NSEO_FPR, FMT=FMTZON) TPS, 
+     &      WRITE (NSEO_FPR, FMT=FMTZON) TPS,
      &                     (WORK_FPR(ISEC), ISEC=1,NSEC)
         ELSE
           WRITE (NSEO_FPR, FMT=FMTZON) TPS, (FLX(ISEC), ISEC=1,NSEC)

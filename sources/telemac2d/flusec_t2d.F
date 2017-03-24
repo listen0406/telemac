@@ -2,14 +2,14 @@
                      SUBROUTINE FLUSEC_T2D
 !                    *********************
 !
-     &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,FLULIM,H,DOPLOT)
+     &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,H,DOPLOT)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief  COMPUTES FLUXES OVER LINES (FLUXLINES/CONTROL SECTIONS) VIA
-!+      FLODEL/FLULIM
+!+      FLODEL
 !+
 !+      THE FLUXES OF THE SEGMENTS ARE ALLREADY COMPUTED IN THE POSITIVE
 !+      DEPTHS ROUTINE (BIEF)
@@ -35,7 +35,6 @@
 !| DT             |-->| TIME_FLUSECT2D STEP
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| FLODEL         |<--| FLUXES BETWEEN POINTS (PER SEGMENT)
-!| FLULIM         |<--| LIMITATION OF FLUXES
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
 !| MESH           |-->| MESH STRUCTURE
 !| H              |<--| NEW WATER DEPTH
@@ -54,11 +53,9 @@
      &                            TIME_FLUSECT2D,
      &                            POTFLX_FLUSECT2D,POTVOLFLUX_FLUSECT2D
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -69,7 +66,6 @@
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_MESH)              :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL,UNSV2D,H
-      DOUBLE PRECISION, INTENT(IN) :: FLULIM(NSEG)
       LOGICAL, INTENT(IN)          :: DOPLOT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -90,19 +86,11 @@
       DOUBLE PRECISION,ALLOCATABLE :: FLUXLINES(:,:)
 !
 !     PARALLEL DATA NOT NEEDED, USING P_DSUM
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DSUM
-!!      EXTERNAL         P_DSUM
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DSUM
+!      EXTERNAL         P_DSUM
+!##< JR @ RWTH
       DOUBLE PRECISION :: SUMFLX, SUMVOLFLUX
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_ARRAY_COMPONENT
-      INTEGER         :: iii
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  END    JR2016
 !
 !
 !
@@ -136,16 +124,9 @@
         ENDIF
 !       READ NODES INTO FLUXLINE
         DO I = 1,NUMBEROFLINES_FLUSECT2D
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_ARRAY_COMPONENT
-          READ(INP,*) ( FLUXLINES(I,iii), iii=1, 9 )
-#else
-          READ(INP,*) FLUXLINES(I,1:9)
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  original code
-!!          READ(INP,*) FLUXLINES(I,1:9)
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
+          READ(INP,*) ( FLUXLINES(I,ISEC), ISEC=1, 9 )
+!##< JR @ RWTH
         ENDDO
 !
         WRITE(LU,*) 'FLUXLINES FOUND ',NUMBEROFLINES_FLUSECT2D

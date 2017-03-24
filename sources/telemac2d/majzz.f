@@ -2,12 +2,12 @@
                         SUBROUTINE MAJZZ
 !                       ****************
 !
-     &(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
-     & HN,QU,QV,LT,GAMMA,
-     & NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)
+     &  (W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
+     &   HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G,
+     &   RAIN,PLUIE,FU,FV)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                         01/07/2013
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief      TIME INTEGRATION WITH NEWMARK SCHEME:
@@ -36,12 +36,18 @@
 !+    warning: its impact on mass balance is not taken into account
 !+             to be considered for next release
 !
+!history  R. ATA
+!+        25/12/2016
+!+        V7P2
+!+    include rain and evaporation 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  AIRS          |-->|  CELL AREAS
 !|  CF            |-->|  FRICTION COEFFICIENTS
 !|  DT            |-->|  TIME STEP
 !|  FLUX          |-->|  FLUX AT TN+1
 !|  FLUX_OLD      |-->|  FLUX AT TN
+!|  FU,FV         |-->|  SOURCE TERMS FOR MOMENTUM (ON X AND Y)
 !|  G             |-->|  GRAVITY
 !|  GAMMA         |-->|  NEWMARK PARAMETER (SEE BELOW)
 !|  HN,QU;QV      |-->|  H, HU AND HV AT TN
@@ -52,12 +58,15 @@
 !|  NBOR          |-->|  GLOBAL INDEX OF BOUNDARY NODES
 !|  NPOIN         |-->|  TOTAL NUMBER OF NODES
 !|  NPTFR         |-->|  TOTAL NUMNER OF BOUNDARY NODES
+!|  PLUIE         |-->|  RAIN
+!|  RAIN          |-->|  IF YES TAKE RAIN INTO ACCOUNT
 !|  SMH           |-->|  MASS SOURCE
 !|  XNEBOR,YNEBOR |-->|  X AND Y COMPONENT OF THE OUTWARD UNIT NORMAL
 !|  W             |<--|  (H,HU,HV)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_MAJZZ => MAJZZ
+      USE DECLARATIONS_TELEMAC2D,ONLY:OPTVF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -66,14 +75,16 @@
 !
       INTEGER, INTENT(IN)             :: NPOIN,KFROT,LT,NPTFR,KNEU
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMPRO(NPTFR,6)
+      LOGICAL, INTENT(IN)             :: RAIN
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUX(NPOIN,3)
       DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3),GAMMA
       DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN),SMH(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN),FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: HN(NPOIN),QU(NPOIN),QV(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: G
+      DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -109,7 +120,6 @@
         ENDIF
       ENDDO
 !
-!
 !++++++++++++++++++++++++++++++++++++
 ! TIME INTEGRATION
 !++++++++++++++++++++++++++++++++++++
@@ -123,8 +133,9 @@
         DO I=1,NPOIN
           FACT=DT/AIRS(I)
           W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I))
-          W(2,I) = QU(I) + FACT* FLUX(I,2)
-          W(3,I) = QV(I) + FACT* FLUX(I,3)
+          IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
+          W(2,I) = QU(I) + FACT*FLUX(I,2) 
+          W(3,I) = QV(I) + FACT*FLUX(I,3)
         ENDDO
 !
       ELSEIF(GAMMA.GE.0.D0.AND.GAMMA.LT.1.D0) THEN
@@ -144,15 +155,17 @@
           !--- FIRST TIME STEP
           IF(LT.EQ.1)THEN
             W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I) )
-            W(2,I) = QU(I) + FACT* FLUX(I,2)
+            IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
+            W(2,I) = QU(I) + FACT* FLUX(I,2) 
             W(3,I) = QV(I) + FACT* FLUX(I,3)
           ELSE
             W(1,I) = HN(I) + FACT*(UNMGAMMA*FLUX_OLD(I,1) +
      &                             GAMMA*FLUX(I,1)+SMH(I))
+            IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
             W(2,I) = QU(I) + FACT*(UNMGAMMA*FLUX_OLD(I,2) +
-     &                             GAMMA*FLUX(I,2))
+     &                       GAMMA*FLUX(I,2)) 
             W(3,I) = QV(I) + FACT*(UNMGAMMA*FLUX_OLD(I,3) +
-     &                             GAMMA*FLUX(I,3))
+     &                       GAMMA*FLUX(I,3)) 
           ENDIF
         ENDDO
 !
@@ -174,15 +187,17 @@
       CALL CDLPROJ(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,W)
 !
       DO I =1,NPOIN
-        IF(W(1,I).LE.1.D-12) W(1,I)=0.D0
+!        IF(W(1,I).LE.1.D-12) W(1,I)=0.D0
         IF(ABS(W(2,I)).LE.1.D-12) W(2,I)=0.D0
         IF(ABS(W(3,I)).LE.1.D-12) W(3,I)=0.D0
       ENDDO
 !
 !     SEMI IMPLICIT FRICTION INTRODUCTION
 !     ***********************************
-!
-      IF(KFROT.NE.0) CALL FRICTION(NPOIN,G,DT,W,HN,QU,QV,CF)
+!     NOW CHANGED IN SOURCE_MOMENT ==> TO CHANGE LATER: MAKE IT UNIFORM
+      IF(OPTVF.EQ.1.OR.OPTVF.EQ.2)THEN
+        IF(KFROT.NE.0) CALL FRICTION(NPOIN,G,DT,W,HN,QU,QV,CF)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

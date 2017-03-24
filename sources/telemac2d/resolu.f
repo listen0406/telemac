@@ -16,10 +16,12 @@
      &  DSZ,AIRST,HSTOK,HCSTOK,FLUXT,FLUHBOR,FLBOR,
      &  LOGFR,LTT,DTN,FLUXTEMP,FLUHBTEMP,
      &  HC,TMAX,DTT,T1,T2,T3,T4,T5,
-     &  GAMMA,FLUX_OLD,NVMAX,NEISEG,ELTSEG,IFABOR,HROPT,MESH)
+     &  GAMMA,FLUX_OLD,NVMAX,NEISEG,ELTSEG,IFABOR,HROPT,MESH,
+     &  RAIN,PLUIE,MASS_RAIN,BILMAS,FU,FV,YACORIOL,CORIOLIS,YASMO,
+     &  SPHERIC,COSLAT,SINLAT)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    1. SOLVES THE PROBLEM BY A METHOD OF TYPE ROE OR BY A
@@ -100,14 +102,23 @@
 !+    correction for parallelization
 !+    parcom_bord removed and parcom placed
 !+    after cdl of each scheme
+!
+!history  R. ATA
+!+        25/12/2016
+!+        V7P2
+!+    include rain and evaporation
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AIRE           |-->| ELEMENT AREA
 !| AIRS           |-->| CELL AREA
 !| AIRST          |-->| AREA OF SUB-TRIANGLES (SECOND ORDER)
 !| AT,DT,LT       |-->| TIME, TIME STEP AND NUMBER OF THE STEP
+!| BILMAS         |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
 !| CF             |-->| FRICTION COEFFICIENT
 !| CFLWTD         |-->| WANTED CFL NUMBER
 !| CMI            |-->| COORDINATES OF MIDDLE PONTS OF EDGES
+!| CORIOLIS       |-->| CORIOLIS COEFFICIENT
+!| COSLAT         |-->| COSINUS OF LATITUDE (SPHERICAL COORDINATES)
 !| DIFNU          |-->| COEFFICIENT OF DIFFUSION FOR TRACER
 !| DIFT           |-->| LOGICAL: DIFFUSION FOR TRACER OR NOT
 !| DIFVIT         |-->| LOGICAL: DIFFUSION FOR VELOCITY OR NOT
@@ -129,6 +140,7 @@
 !| FLUX           |---| FLUX
 !| FLUXT,FLUHBOR  |<->| FLUX, FLUX BORD FOR TRACER
 !| FLUXTEMP       |<->| FLUX FOR TRACER
+!| FU,FV          |-->|  SOURCE TERMS FOR MOMENTUM (ON X AND Y)
 !| G              |-->| GRAVITY
 !| H              |<--| WATER DEPTH AT TIME N+1
 !| HBOR           |-->| IMPOSED VALUE FOR H
@@ -150,6 +162,7 @@
 !| LIMPRO         |-->| TYPES OF BOUNDARY CONDITION
 !| LISTIN         |-->| IF YES, PRINT MESSAGES AT LISTING.
 !| LOGFR          |<->| REFERENCE OF BOUNDARY NODES
+!| LT             |-->| NUMBER OF TIME STEP
 !| LTT            |<->| NUMBER OF TIME STEP FOR TRACER
 !| MASSES         |<--| ADDED MASS BY SOURCE TERMS
 !| MASSOU         |<--| ADDED TRACER MASS BY SOURCE TERM
@@ -168,12 +181,17 @@
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| NUBO           |-->| GLOBAL INDICES OF EDGE EXTREMITIES
 !| MVMAX          |-->| MAX NUMBER OF NEIGHBOR FOR A NODE
+!| MASS_RAIN      |-->| MASS ADDED BY RAIN OR EVAPORATION
 !| OPTVF          |-->| OPTION OF THE SCHEME
 !|                |   | 0:ROE, 1:KINETIC ORDRE 1,2:KINETIC ORDRE 2
-!|                |   | 3:ZOKAGOA, 4:TCHAMEN,4:HLLC
+!|                |   | 3:ZOKAGOA, 4:TCHAMEN,4:HLLC,5:WAF
+!| PLUIE          |-->| RAIN
 !| PROPNU         |-->| COEFFICIENT OF MOLECULAR DIFFUSION
 !| QU,QV          |<->| FLOW COMPOENENTS AT TIME N THEN AT TIME  N+1
 !| SMH            |-->| SOURCE TERMS FOR CONTINUITY EQUATION
+!| RAIN           |-->| IF YES TAKE RAIN INTO ACCOUNT
+!| SINLAT         |-->| SINUS OF LATITUDE (SPHERICAL COORDINATES)
+!| SPHERIC        |-->| IF TRUE : SPHERICAL COORDINATES
 !| SMTR           |---| SOURCE TERMS FOR TRACEUR
 !| T              |<--| TRACER UPDATED
 !| T1,T2,T3,T4,T5 |---| WORKING TABLES
@@ -190,21 +208,21 @@
 !| WINF           |-->| BOUNDARY CONDITIONS COMPUTED BY BORD
 !| X,Y            |-->| COORDINATES FOR MESH NODES
 !| XNEBOR,YNEBOR  |-->| NORMAL TO BOUNDARY POINTS
+!| YACORIOL       |-->| LOGIC: IF YES CONSIDER CORIOLIS FORCE
 !| YASMH          |-->| LOGICAL: TO TAKE INTO ACCOUNT SMH
+!| YASMO          |-->| LOGICAL: TO TAKE INTO ACCOUNT FU AND FV
 !| ZF             |-->| BED TOPOGRAPHY (BATHYMETRY)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_RESOLU => RESOLU
-!     USE DECLARATIONS_TELEMAC2D, ONLY:DEBUG ! IF NEEDED DECOMMENT
+      USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DMIN
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
@@ -220,18 +238,20 @@
       INTEGER, INTENT(IN)    :: ELTSEG(NELEM,3)
       INTEGER,  INTENT(IN)   :: IFABOR(NELEM,*)
 !
-      LOGICAL, INTENT(IN) :: LISTIN,DTVARI,YASMH,DIFVIT,DIFT
+      LOGICAL, INTENT(IN) :: LISTIN,DTVARI,YASMH,DIFVIT,DIFT,RAIN,BILMAS
+      LOGICAL, INTENT(IN) :: YACORIOL,SPHERIC
+      LOGICAL, INTENT(INOUT)    :: YASMO
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
       DOUBLE PRECISION, INTENT(IN)    :: XNEBOR(2*NPTFR),YNEBOR(2*NPTFR)
-      DOUBLE PRECISION, INTENT(INOUT) :: DT
+      DOUBLE PRECISION, INTENT(INOUT) :: DT,MASS_RAIN
       DOUBLE PRECISION, INTENT(IN)    :: AT,VNOIN(3,*),GAMMA
       DOUBLE PRECISION, INTENT(IN)    :: TSCE2(MAXSCE,MAXTRA)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUSORTN,FLUENTN
       DOUBLE PRECISION, INTENT(IN)    :: AIRE(NPOIN),DTHAUT(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: HBOR(NPTFR),UBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: VBOR(NPTFR),HN(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: SMH(NPOIN),ZF(NPOIN),CF(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN),V(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN),CF(NPOIN),CORIOLIS
+      DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN),V(NPOIN),SMH(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELMAX),DPY(3,NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: WINF(3,*)
@@ -252,26 +272,26 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DSZ(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: HC(2,NSEG),DTN
 !
-      TYPE(BIEF_OBJ) , INTENT(IN)     :: TBOR,TN
+      TYPE(BIEF_OBJ) , INTENT(IN)     :: TBOR,TN,PLUIE,FU,FV
+      TYPE(BIEF_OBJ) , INTENT(IN)     :: COSLAT,SINLAT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,HTN,SMTR,FLUHBOR,FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUXTEMP,FLUXT,FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL RECONSTRUCT
       INTEGER I,IS,K,ICIN,IVIS,NORDRE,ITRAC
       DOUBLE PRECISION XNC,W1,DMIN,BETA,TEST
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DMIN
-!!      EXTERNAL P_DMIN
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DMIN
+!      EXTERNAL P_DMIN
+!##< JR @ RWTH
 !
       DOUBLE PRECISION,PARAMETER:: EPS =  1.D-6
 !
+      RECONSTRUCT=.FALSE.
 !
       IF(OPTVF.EQ.0) THEN
         ICIN = 0
@@ -282,6 +302,7 @@
       ELSEIF(OPTVF.EQ.2) THEN
         ICIN = 1
         NORDRE = 2
+        RECONSTRUCT=.TRUE.
       ELSEIF(OPTVF.EQ.3) THEN
         ICIN = 2
         NORDRE=1
@@ -293,7 +314,7 @@
         NORDRE = 1
       ELSEIF(OPTVF.EQ.6) THEN
         ICIN = 5
-        NORDRE = 1
+        NORDRE = 2
       ELSE
         IF(LNG.EQ.1) WRITE(LU,*) 'SCHEMA INCONNU : ',OPTVF
         IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN SCHEME: ',OPTVF
@@ -314,40 +335,35 @@
 !          WINF(3,K) =  H(NBOR(K))*VBOR(K)
 !        ENDIF
 !       ENDDO
-! ================================
-! VALUES COMPUTED BY BORD ARE GOOD
-!=================================
+!     ==================================================================
+!     VALUES COMPUTED BY BORD ARE GOOD
+!     ==================================================================
       DO K=1,NPTFR
         WINF(1,K) =  H(NBOR(K))
         WINF(2,K) =  H(NBOR(K))*U(NBOR(K))
         WINF(3,K) =  H(NBOR(K))*V(NBOR(K))
       ENDDO
+!     ==================================================================
+!     INITIALIZE QU AND QV AND FLUX_OLD
+!     ==================================================================
       IF(LT.EQ.1) THEN
-!       INITIALIZE QU AND QV
         CALL OV('X=YZ    ',QU,HN,U,1.D0,NPOIN)
         CALL OV('X=YZ    ',QV,HN,V,1.D0,NPOIN)
+        DO I=1,NPOIN
+          FLUX_OLD(I,1) = 0.0D0
+          FLUX_OLD(I,2) = 0.0D0
+          FLUX_OLD(I,3) = 0.0D0
+        ENDDO
       ENDIF
-
+!     ==================================================================
+!     LISTING FOR 1ST TIME STEP
+!     ==================================================================
+      IF(LT.EQ.1) CALL ENTETE(1,AT,LT,SCHEME=ICIN,ORDRE=NORDRE)
+!
       IF(ICIN .EQ.0) THEN
 !-----------------------------------------------------------------------
 !        ROE SCHEME
 !-----------------------------------------------------------------------
-!
-        IF(LT.EQ.1) THEN
-          WRITE(LU,*) ' '
-          WRITE(LU,*) '          ***************** '
-          WRITE(LU,*) '          *   ROE SCHEME  * '
-          WRITE(LU,*) '          ***************** '
-          WRITE(LU,*) ' '
-
-!INITIALIZATION OF FLUX_OLD
-          DO I=1,NPOIN
-            FLUX_OLD(I,1) = 0.0D0
-            FLUX_OLD(I,2) = 0.0D0
-            FLUX_OLD(I,3) = 0.0D0
-          ENDDO
-        ENDIF
-
 !
 !      COPY  VARIABLES INTO W
 !
@@ -381,36 +397,6 @@
         CALL INTEMP(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,ZF,CF,EPS,KFROT,
      &             SMH,HN,QU,QV,LT,GAMMA)
 !
-! VOLUME ADDEED BY SOURCES
-!
-        IF(YASMH) THEN
-          MASSES=0.D0
-          DO I=1,NPOIN
-            MASSES = MASSES + SMH(I)
-          ENDDO
-          MASSES = DT * MASSES
-        ENDIF
-!
-        DO  I=1,NPOIN
-          H(I)  = W(1,I)
-          QU(I) = W(2,I)
-          QV(I) = W(3,I)
-! SAVE FLUXES FOR NEXT TIME STEP
-          FLUX_OLD(I,1) = FLUX(I,1)
-          FLUX_OLD(I,2) = FLUX(I,2)
-          FLUX_OLD(I,3) = FLUX(I,3)
-!
-!        COMPUTE U,V
-!
-          IF (H(I).GT.EPS) THEN
-            U(I)  = W(2,I) / H(I)
-            V(I)  = W(3,I) / H(I)
-          ELSE
-            U(I) = 0.D0
-            V(I) = 0.D0
-          ENDIF
-        ENDDO
-!
 !
         XNC = 0.D0
         DO I=1,NPOIN
@@ -436,26 +422,6 @@
 !
         IF(LT.EQ.1) THEN
 !
-!             INITIALIZATIONS FOR THE 1ST TIME STEP
-!             *************************************
-!
-          WRITE(LU,*) ' '
-          WRITE(LU,*) '          **************************'
-          WRITE(LU,*) '          *     KINETIC SCHEME     *'
-          IF(NORDRE.EQ.1)THEN
-            WRITE(LU,*) '          *  FIRST ORDER IN SPACE  * '
-          ELSE
-            WRITE(LU,*)'          *  SECOND ORDER IN SPACE * '
-          ENDIF
-          WRITE(LU,*) '          **************************'
-          WRITE(LU,*) ' '
-!      INITIALIZATION OF FLUX_OLD
-          DO I=1,NPOIN
-            FLUX_OLD(I,1) = 0.0D0
-            FLUX_OLD(I,2) = 0.0D0
-            FLUX_OLD(I,3) = 0.0D0
-          ENDDO
-!
 !     COMPUTE GRADIENT OF ZF FOR ORDRE2
 !
           IF(NORDRE.EQ.2) THEN
@@ -466,7 +432,6 @@
 !
 !    INITIALIZATION FOR TRACER
 !
-
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
               MASSOU(ITRAC) = 0.D0
@@ -553,8 +518,8 @@
 ! TIME INTEGRATION
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
-     &           HN,QU,QV,LT,GAMMA,
-     &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)
+     &           HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,
+     &           G,RAIN,PLUIE%R,FU%R,FV%R)
 !
 !-----------------------------------------------------------------------
 !
@@ -578,12 +543,22 @@
 !
 ! VOLUME ADDEED BY SOURCES
 !
-      IF(YASMH) THEN
-        MASSES=0.D0
-        DO  I=1,NPOIN
-          MASSES = MASSES + SMH(I)
-        ENDDO
-        MASSES = DT * MASSES
+      IF(BILMAS)THEN
+        MASSES   = 0.D0
+        MASS_RAIN= 0.D0
+!       IF SOURCE TERMS (EXCEPT RAIN AND EVAPORATION)
+        IF(YASMH) THEN
+          DO  I=1,NPOIN
+            MASSES = MASSES + SMH(I)
+          ENDDO
+        ENDIF
+!       RAIN AND EVAPORATION
+        IF(RAIN)THEN
+           CALL VECTOR(T6,'=','MASVEC          ',PLUIE%ELM,
+     &                 1.D0,PLUIE,T6,T6,T6,T6,T6,MESH,MSK,MASKEL)
+           MASS_RAIN =BIEF_SUM(T6)
+        ENDIF
+        MASSES = DT*(MASSES + MASS_RAIN)
       ENDIF
 !
       DO I=1,NPOIN
@@ -698,28 +673,6 @@
 !            ZOKAGOA SCHEME
 !-----------------------------------------------------------------------
 !
-!
-      IF(LT.EQ.1) THEN
-!
-!            INITIALIZATIONS FOR THE FIRST TIME STEP
-!            ***********************************
-!
-        WRITE(LU,*) ' '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) '          *   ZOKAGOA SCHEME    * '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) ' '
-!INITIALIZATION OF FLUX_OLD
-        DO I=1,NPOIN
-          FLUX_OLD(I,1) = 0.0D0
-          FLUX_OLD(I,2) = 0.0D0
-          FLUX_OLD(I,3) = 0.0D0
-        ENDDO
-
-      ENDIF
-
-!-----------------------------------------------------------------------
-!
 !    COPY VARIABLES INTO W
 !
       DO I=1,NPOIN
@@ -756,39 +709,8 @@
 ! TIME INTEGRATION
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
-     &          HN,QU,QV,LT,GAMMA,
-     &          NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)
-!-----------------------------------------------------------------------
-
-! VOLUME ADDED BY SOURCE TERMS
-!
-      IF(YASMH) THEN
-        MASSES=0.D0
-      DO  I=1,NPOIN
-        MASSES = MASSES + SMH(I)
-      ENDDO
-        MASSES = DT * MASSES
-      ENDIF
-!
-      DO I=1,NPOIN
-        H(I)  = W(1,I)
-        QU(I) = W(2,I)
-        QV(I) = W(3,I)
-! SAVE FLUXES FOR NEXT TIME STEP
-        FLUX_OLD(I,1) = FLUX(I,1)
-        FLUX_OLD(I,2) = FLUX(I,2)
-        FLUX_OLD(I,3) = FLUX(I,3)
-!
-!      COMPUTE  U,V
-!
-        IF (H(I).GT.EPS) THEN
-          U(I)  = W(2,I) / H(I)
-          V(I)  = W(3,I) / H(I)
-        ELSE
-          U(I) = 0.D0
-          V(I) = 0.D0
-        ENDIF
-      ENDDO !  I
+     &           HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,
+     &           G,RAIN,PLUIE%R,FU%R,FV%R)
 !
 !-----------------------------------------------------------------------
 !
@@ -798,28 +720,6 @@
 !
 !-----------------------------------------------------------------------
 !             TCHAMEN SCHEME
-!-----------------------------------------------------------------------
-!
-!
-      IF(LT.EQ.1) THEN
-!
-!            INITIALIZATIONS FOR THE 1ST TIME STEP
-!            ***********************************
-!
-        WRITE(LU,*) ' '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) '          *   TCHAMEN SCHEME    * '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) ' '
-!INITIALIZATION OF FLUX_OLD
-        DO I=1,NPOIN
-          FLUX_OLD(I,1) = 0.0D0
-          FLUX_OLD(I,2) = 0.0D0
-          FLUX_OLD(I,3) = 0.0D0
-        ENDDO
-
-      ENDIF
-
 !-----------------------------------------------------------------------
 !
 !   CPY VARIABLES INTO W
@@ -862,41 +762,8 @@
 ! TIME INTEGRATION
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
-     &           HN,QU,QV,LT,GAMMA,
-     &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)
-!
-!
-!-----------------------------------------------------------------------
-!
-!VOLUME ADDED BY SOURCES
-!
-      IF(YASMH) THEN
-        MASSES=0.D0
-      DO  I=1,NPOIN
-        MASSES = MASSES + SMH(I)
-      ENDDO
-        MASSES = DT * MASSES
-      ENDIF
-!
-      DO I=1,NPOIN
-        H(I)  = W(1,I)
-        QU(I) = W(2,I)
-        QV(I) = W(3,I)
-! SAVE FLUXES FOR NEXT TIME STEP
-        FLUX_OLD(I,1) = FLUX(I,1)
-        FLUX_OLD(I,2) = FLUX(I,2)
-        FLUX_OLD(I,3) = FLUX(I,3)
-!
-!      COMPUTATION U,V
-!
-        IF (H(I).GT.EPS) THEN
-          U(I)  = W(2,I) / H(I)
-          V(I)  = W(3,I) / H(I)
-        ELSE
-          U(I) = 0.D0
-          V(I) = 0.D0
-        ENDIF
-      ENDDO !    I
+     &           HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,
+     &           G,RAIN,PLUIE%R,FU%R,FV%R)
 !
 !    *****************************
       ELSE IF(ICIN.EQ.4) THEN
@@ -905,27 +772,6 @@
 !             HLLC SCHEME
 !-----------------------------------------------------------------------
 !
-!
-      IF(LT.EQ.1) THEN
-!
-!             INITIALIZATION FOR THE 1ST TIME STEP
-!             *************************************
-!
-        WRITE(LU,*) ' '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) '          *     HLLC  SCHEME    * '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) ' '
-! INITIALIZATION OF FLUX_OLD
-        DO I=1,NPOIN
-          FLUX_OLD(I,1) = 0.0D0
-          FLUX_OLD(I,2) = 0.0D0
-          FLUX_OLD(I,3) = 0.0D0
-        ENDDO
-
-      ENDIF
-
-!-----------------------------------------------------------------------
 !     COPY VARIABLES INTO W
 !
       DO I=1,NPOIN
@@ -969,41 +815,15 @@
 !  TIME INTEGRATION
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
-     &           HN,QU,QV,LT,GAMMA,
-     &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)
+     &           HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,
+     &           G,RAIN,PLUIE%R,FU%R,FV%R)
 !
-!-----------------------------------------------------------------------
+!  SEMI-IMPLICIT MOMENTUM SOURCE TERMS
 !
-!  COMPUTES VOLUME ADDED BY SOURCES
-!
-      IF(YASMH) THEN
-        MASSES=0.D0
-      DO  I=1,NPOIN
-        MASSES = MASSES + SMH(I)
-      ENDDO
-        MASSES = DT * MASSES
-      ENDIF
-!
-      DO I=1,NPOIN
-        H(I)  = W(1,I)
-        QU(I) = W(2,I)
-        QV(I) = W(3,I)
-!  SAVE FLUXES FOR NEXT TIME STEP
-        FLUX_OLD(I,1) = FLUX(I,1)
-        FLUX_OLD(I,2) = FLUX(I,2)
-        FLUX_OLD(I,3) = FLUX(I,3)
-!
-!       CALCUL DE U,V
-!
-        IF (H(I).GT.EPS) THEN
-          U(I)  = W(2,I) / H(I)
-          V(I)  = W(3,I) / H(I)
-        ELSE
-          U(I) = 0.D0
-          V(I) = 0.D0
-        ENDIF
-!
-      ENDDO ! I
+      CALL  SOURCE_MOMENT(NPOIN,G,DT,W,HN,QU,QV,KFROT.NE.0,
+     &                    CF,YACORIOL,CORIOLIS,
+     &                    SPHERIC,COSLAT,SINLAT,LT,FU,FV,YASMO)
+
 !
 !    *****************************
       ELSEIF(ICIN.EQ.5) THEN
@@ -1015,20 +835,6 @@
 !
       IF(LT.EQ.1) THEN
 !
-!             INITIALIZATION FOR THE 1ST TIME STEP
-!             *************************************
-!
-        WRITE(LU,*) ' '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) '          *     WAF  SCHEME    * '
-        WRITE(LU,*) '          *********************** '
-        WRITE(LU,*) ' '
-! INITIALIZATION OF FLUX_OLD
-        DO I=1,NPOIN
-          FLUX_OLD(I,1) = 0.0D0
-          FLUX_OLD(I,2) = 0.0D0
-          FLUX_OLD(I,3) = 0.0D0
-        ENDDO
 ! INITIALIZATION OF NEISEG
         DO I=1,NSEG
           NEISEG(1,I) = 0
@@ -1079,44 +885,70 @@
 !  TIME INTEGRATION
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,AIRS,DT,NPOIN,CF,KFROT,SMH,
-     &           HN,QU,QV,LT,GAMMA,
-     &           NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,G)
+     &           HN,QU,QV,LT,GAMMA,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,
+     &           G,RAIN,PLUIE%R,FU%R,FV%R)
+!
+!  SEMI-IMPLICIT MOMENTUM SOURCE TERMS
+!
+      CALL SOURCE_MOMENT(NPOIN,G,DT,W,HN,QU,QV,KFROT.NE.0,
+     &                    CF,YACORIOL,CORIOLIS,
+     &                    SPHERIC,COSLAT,SINLAT,LT,FU,FV,YASMO)
 !
 !-----------------------------------------------------------------------
 !
+      ENDIF ! THIS IF FOR THE CHOICE OF SCHEME
+!
+      IF(ICIN.NE.1.AND.ICIN.NE.2)THEN  ! FOR KINETIC SCHEMES IT IS ALREADY DONE
+!
+!-----------------------------------------------------------------------
 !  COMPUTES VOLUME ADDED BY SOURCES
+!-----------------------------------------------------------------------
 !
-      IF(YASMH) THEN
-        MASSES=0.D0
-      DO  I=1,NPOIN
-        MASSES = MASSES + SMH(I)
-      ENDDO
-        MASSES = DT * MASSES
+       IF(BILMAS)THEN
+         MASSES   = 0.D0
+         MASS_RAIN= 0.D0
+!        IF SOURCE TERMS (EXCEPT RAIN AND EVAPORATION)
+         IF(YASMH) THEN
+           DO  I=1,NPOIN
+             MASSES = MASSES + SMH(I)
+           ENDDO
+         ENDIF
+!        RAIN AND EVAPORATION
+         IF(RAIN)THEN
+            CALL VECTOR(T6,'=','MASVEC          ',PLUIE%ELM,
+     &                  1.D0,PLUIE,T6,T6,T6,T6,T6,MESH,MSK,MASKEL)
+            MASS_RAIN =BIEF_SUM(T6)
+         ENDIF
+         MASSES = DT*(MASSES + MASS_RAIN)
+       ENDIF
+!
+!-----------------------------------------------------------------------
+!      PREPARE VARIABLES FOR OUTPUT AND FOR NEXT TIME STEP
+!-----------------------------------------------------------------------
+!
+       DO I=1,NPOIN
+         H(I)  = W(1,I)
+         QU(I) = W(2,I)
+         QV(I) = W(3,I)
+!        SAVE FLUXES FOR NEXT TIME STEP
+         FLUX_OLD(I,1) = FLUX(I,1)
+         FLUX_OLD(I,2) = FLUX(I,2)
+         FLUX_OLD(I,3) = FLUX(I,3)
+!
+!        COMPUTE U AND V
+!
+         IF (H(I).GT.EPS) THEN
+           U(I)  = W(2,I) / H(I)
+           V(I)  = W(3,I) / H(I)
+         ELSE
+           U(I) = 0.D0
+           V(I) = 0.D0
+         ENDIF
+       ENDDO
       ENDIF
-!
-      DO I=1,NPOIN
-        H(I)  = W(1,I)
-        QU(I) = W(2,I)
-        QV(I) = W(3,I)
-!  SAVE FLUXES FOR NEXT TIME STEP
-        FLUX_OLD(I,1) = FLUX(I,1)
-        FLUX_OLD(I,2) = FLUX(I,2)
-        FLUX_OLD(I,3) = FLUX(I,3)
-!
-!       COMPUTE U AND V
-!
-        IF (H(I).GT.EPS) THEN
-          U(I)  = W(2,I) / H(I)
-          V(I)  = W(3,I) / H(I)
-        ELSE
-          U(I) = 0.D0
-          V(I) = 0.D0
-        ENDIF
-      ENDDO ! I
 !
 !-----------------------------------------------------------------------
 !
-      ENDIF
 !
       RETURN
       END

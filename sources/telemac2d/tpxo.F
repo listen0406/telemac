@@ -42,6 +42,18 @@
 !+        Replacement of COMPLEX numbers by their imaginary and real parts
 !+        (to be compatible with algorithmic differentiation tools)
 !
+!history  J.RIEHME (RWTH)
+!+        26/12/2016
+!+        V7P3
+!+        Replacement of DATA statements equivalent PARAMETER statements
+!+        (as no DATA statement allowed for allocatable user types)
+!
+!history  J.RIEHME (RWTH)
+!+        26/01/2017
+!+        V7P3
+!+        Removal of EQUIVALENCE statements
+!+        (not allowed for algorithmic differentiation)
+!
 !reference RODNEY'S CONSTITUENT.H, 2/23/96
 !
 !reference RICHARD RAY'S
@@ -74,7 +86,9 @@
 !
       INTEGER, PARAMETER :: TPXO_NCMX = 29
       CHARACTER(LEN=4) TPXO_CONSTID(TPXO_NCMX)
-      DATA TPXO_CONSTID
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA TPXO_CONSTID
+      PARAMETER ( TPXO_CONSTID = (
      &            /'m2  ','s2  ','k1  ','o1  ',
      &             'n2  ','p1  ','k2  ','q1  ',
      &             '2n2 ','mu2 ','nu2 ','l2  ',
@@ -82,7 +96,8 @@
      &             'rho1','mf  ','mm  ','ssa ',
      &             'm4  ','ms4 ','mn4 ','m6  ',
      &             'm8  ','mk3 ','s6  ','2sm2',
-     &             '2mk3'/
+     &             '2mk3'/) )
+!##< SEB @ HRW
 !
 !brief  FOR EACH CONSTITUENT, THE FOLLOWING PARAMETERS ARE GIVEN:
 !+  - ALPHA = CORRECTION FACTOR FOR FIRST ORDER LOAD TIDES
@@ -135,17 +150,9 @@
 !
 !     MORE ACCURATE VALUES
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-!! make it PARAMTER keeps it passive
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA TPXO_OMEGA_D/
-#else
+!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!      DATA TPXO_OMEGA_D/
       PARAMETER ( TPXO_OMEGA_D = (/
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA TPXO_OMEGA_D/
-!! COMPAD-DCO  END    JR2016 
      &    1.405189025757300D-4,1.454441043328608D-4,
      &    7.292115854682399D-5,6.759774402890599D-5,
      &    1.378796995659399D-4,7.252294578603680D-5,
@@ -161,10 +168,8 @@
      &    5.620756103029200D-4,2.134400611225540D-4,
      &    4.363323129985823D-4,1.503693060899916D-4,
      &    2.081166466046360D-4/
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_DYNAMIC_COMPONENT
      & ) )
-#endif !! COMPAD_DYNAMIC_COMPONENT
+!< JR @ RWTH
 !
 !brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
 !+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
@@ -188,17 +193,9 @@
 !     2MK3 MAY BE WRONG, IT IS DIFFERENT FROM THE ORIGINAL VALUE
 !     M8 ARE THE SAME, MODULO TWO*PI
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-!! make it PARAMETER keeps it passive
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA TPXO_PHASE_MKB/
-#else
+!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!      DATA TPXO_PHASE_MKB/
       PARAMETER ( TPXO_PHASE_MKB = (/
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA TPXO_PHASE_MKB/
-!! COMPAD-DCO  END    JR2016 
      &    1.73155754567656D0,  0.00000000000000D0,
      &    0.173003673872453D0, 1.55855387180411D0,
      &    6.05072124295143D0,  6.11018163330713D0,
@@ -214,11 +211,8 @@
      &    0.643044875526663D0, 1.90456121954902D0,
      &    0.00000000000000D0,  4.55162776150302D0,
      &    3.29011141748067D0/
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_DYNAMIC_COMPONENT
      & ) )
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  END    JR2016 
+!< JR @ RWTH
 !
 !note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
 !+ NOW THIS CORRECTION IS DONE USING THE SAL FILE (H_TPXO3_90-90.LOAD)
@@ -228,17 +222,9 @@
 !+ THIS WAS IN WEIGHTS.f BEFORE - PLACED HERE NOT TO MIX WITH W!
 !+ TO REMOVE SOLID EARTH TIDE MULTIPLY BY BETA:
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-!! make it PARAMETER keeps it passive
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA TPXO_BETA_SE/
-#else
+!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!      DATA TPXO_BETA_SE/
       PARAMETER ( TPXO_BETA_SE = (/
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA TPXO_BETA_SE/
-!! COMPAD-DCO  END    JR2016 
      &    0.9540D0,      0.9540D0,      0.9400D0,      0.9400D0,
      &    0.9540D0,      0.9400D0,      0.9540D0,      0.9400D0,
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.9540D0,
@@ -248,11 +234,8 @@
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
      &    0.9540D0/
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_DYNAMIC_COMPONENT
      & ) )
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  END    JR2016 
+!< JR @ RWTH
 !      DATA BETA_SE/29*1./
 !
 !     INTEGER TPXO_ISPEC_D(TPXO_NCMX)
@@ -286,37 +269,33 @@
 !     DOUBLE PRECISION TPXO_BETA(TPXO_NCON)
       DOUBLE PRECISION TPXO_W(TPXO_NCON,8)
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-!! make it PARAMETER keeps it passive
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA TPXO_W(1,:) /1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
-      DATA TPXO_W(2,:) /0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
-      DATA TPXO_W(3,:) /0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
-      DATA TPXO_W(4,:) /0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0/
-      DATA TPXO_W(5,:) /0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0/
-      DATA TPXO_W(6,:) /0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0/
-      DATA TPXO_W(7,:) /0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0/
-      DATA TPXO_W(8,:) /0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0/
-      DATA TPXO_W(9,:) /-0.0379D0, 0.D0,0.D0,0.D0,
-     &                  0.30859D0,0.D0, 0.03289D0,0.D0/
-      DATA TPXO_W(10,:)/-0.03961D0,0.D0,0.D0,0.D0,
-     &                  0.34380D0,0.D0, 0.03436D0,0.D0/
-      DATA TPXO_W(11,:)/ 0.00696D0,0.D0,0.D0,0.D0,
-     &                   0.15719D0,0.D0,-0.00547D0,0.D0/
-      DATA TPXO_W(12,:)/ 0.02884D0,0.D0,0.D0,0.D0,
-     &                  -0.05036D0,0.D0, 0.07424D0,0.D0/
-      DATA TPXO_W(13,:)/ 0.00854D0,0.D0,0.D0,0.D0,-0.01913D0,0.D0,
-     &                   0.17685D0,0.D0/
-      DATA TPXO_W(14,:)/0.D0,0.D0,-0.00571D0,0.11234D0,0.D0,
-     &                  0.05285D0,0.D0,-0.26257D0/
-      DATA TPXO_W(15,:)/0.D0,0.D0, 0.00749D0,0.07474D0,0.D0,
-     &                  0.03904D0,0.D0,-0.12959D0/
-      DATA TPXO_W(16,:)/0.D0,0.D0,-0.03748D0,0.12419D0,0.D0,
-     &                  0.05843D0,0.D0,-0.29027D0/
-      DATA TPXO_W(17,:)/0.D0,0.D0,0.00842D0,0.01002D0,0.D0,
-     &                 -0.03064D0,0.D0,0.15028D0/
-#else
+!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!      DATA TPXO_W(1,:) /1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
+!      DATA TPXO_W(2,:) /0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
+!      DATA TPXO_W(3,:) /0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
+!      DATA TPXO_W(4,:) /0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0/
+!      DATA TPXO_W(5,:) /0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0/
+!      DATA TPXO_W(6,:) /0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0, 0.D0/
+!      DATA TPXO_W(7,:) /0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0, 0.D0/
+!      DATA TPXO_W(8,:) /0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 1.D0/
+!      DATA TPXO_W(9,:) /-0.0379D0, 0.D0,0.D0,0.D0,
+!     &                  0.30859D0,0.D0, 0.03289D0,0.D0/
+!      DATA TPXO_W(10,:)/-0.03961D0,0.D0,0.D0,0.D0,
+!     &                  0.34380D0,0.D0, 0.03436D0,0.D0/
+!      DATA TPXO_W(11,:)/ 0.00696D0,0.D0,0.D0,0.D0,
+!     &                   0.15719D0,0.D0,-0.00547D0,0.D0/
+!      DATA TPXO_W(12,:)/ 0.02884D0,0.D0,0.D0,0.D0,
+!     &                  -0.05036D0,0.D0, 0.07424D0,0.D0/
+!      DATA TPXO_W(13,:)/ 0.00854D0,0.D0,0.D0,0.D0,-0.01913D0,0.D0,
+!     &                   0.17685D0,0.D0/
+!      DATA TPXO_W(14,:)/0.D0,0.D0,-0.00571D0,0.11234D0,0.D0,
+!     &                  0.05285D0,0.D0,-0.26257D0/
+!      DATA TPXO_W(15,:)/0.D0,0.D0, 0.00749D0,0.07474D0,0.D0,
+!     &                  0.03904D0,0.D0,-0.12959D0/
+!      DATA TPXO_W(16,:)/0.D0,0.D0,-0.03748D0,0.12419D0,0.D0,
+!     &                  0.05843D0,0.D0,-0.29027D0/
+!      DATA TPXO_W(17,:)/0.D0,0.D0,0.00842D0,0.01002D0,0.D0,
+!     &                 -0.03064D0,0.D0,0.15028D0/
       PARAMETER  ( TPXO_W = RESHAPE( (/
      &   1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0,
      &   0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0,
@@ -336,10 +315,7 @@
      &   0.D0,0.D0,-0.03748D0,0.12419D0,0.D0,0.05843D0,0.D0,-0.29027D0,
      &   0.D0,0.D0,0.00842D0,0.01002D0,0.D0,-0.03064D0,0.D0,0.15028D0
      &  /), SHAPE=(/ 17,8 /) ) )
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA TPXO_BETA_SE/
-!! COMPAD-DCO  END    JR2016 
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -1371,17 +1347,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)  :: DTIME,LATITUDE
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   no default initialisation for user type components allowed
-!!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DEFINIT_COMPONENT
+!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: PU(*),PF(*)
-#else
-      DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
-!! COMPAD-DCO  END    JR2016 
+!      DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
+!< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1396,8 +1366,11 @@
 !                  MS4,MN4,M6,M8,MK3,S6,2SM2,2MK3
 !$$$      DATA INDEX/30,35,19,12,27,17,37,10,25,26,28,33,34,
 !$$$     &           23,14,24,11,5,3,2,45,46,44,50,0,42,51,40,0/
-      DATA INDEX/30,35,19,12,27,17,37,10,25,26,28,33,34,
-     &           23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,55/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA INDEX/
+      PARAMETER ( INDEX = (/ 30,35,19,12,27,17,37,10,25,26,28,33,34,
+     &           23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,55 /) )
+!##< SEB @ HRW
 !
       INTRINSIC ATAN
 !
@@ -1458,17 +1431,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)  :: TIME1
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   no default initialisation for user type components allowed
-!!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DEFINIT_COMPONENT
+!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: ARG(*), F(*), U(*)
-#else
-      DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
-!! COMPAD-DCO  END    JR2016 
+!      DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
+!< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1484,14 +1451,10 @@
 !     PP VALUE SLIGHTLY DIFFERENT FROM IN INFER_MINOR (=282.8.D0)
       PARAMETER   (PP=282.94D0)        ! SOLAR PERIGEE AT EPOCH 2000.
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no EQUIVALENCE statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-!! COMPAD-DCO  END    JR2016 
+!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
+!     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
+!< JR @ RWTH
 !
       INTRINSIC COS,SIN,ATAN
 !
@@ -1505,13 +1468,10 @@
 !     DETERMINES EQUILIBRIUM ARGUMENTS
 !     --------------------------------
       CALL ASTROL( TIME1, SHPN )
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no EQUIVALENCE statement for user types with allocatable components
-#ifdef COMPAD_DYNAMIC_COMPONENT
+!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
       S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!< JR @ RWTH
 
       HOUR = (TIME1 - INT(TIME1))*24.D0
       T1 = 15.D0*HOUR
@@ -2018,18 +1978,17 @@
 !      COMPLEX(KIND(1.D0)) Z8(8)
       DOUBLE PRECISION Z8_R(8),Z8_I(8)
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no EQUIVALENCE statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-!! COMPAD-DCO  END    JR2016 
+!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
+!      EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
+!< JR @ RWTH
 !
       CHARACTER(LEN=4) CID8(8)      ! IN ORDER TO CORRESPOND RR COEFFICIENTS
-      DATA CID8/'q1  ','o1  ','p1  ','k1  ',
-     &          'n2  ','m2  ','s2  ','k2  '/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA CID8/
+      PARAMETER ( CID8 = (/'q1  ','o1  ','p1  ','k1  ',
+     &          'n2  ','m2  ','s2  ','k2  ' /) )
+!##< SEB @ HRW
 !
       INTRINSIC COS,SIN,SQRT,ATAN2,ATAN
 !
@@ -2103,13 +2062,10 @@
       T1 = 15.D0*HOUR
       T2 = 30.D0*HOUR
       CALL ASTROL( TIME, SHPN )
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no EQUIVALENCE statement for user types with allocatable components
-#ifdef COMPAD_DYNAMIC_COMPONENT
+!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
       S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!< JR @ RWTH
 !
       ARG(1)  = T1 - 4.D0*S + H + 2.D0*P - 90.D0 ! 2Q1
       ARG(2)  = T1 - 4.D0*S + 3.D0*H - 90.D0     ! sigma1
@@ -2324,7 +2280,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER DPM(12),DAYS,I,NLEAP,K
-      DATA DPM/31,28,31,30,31,30,31,31,30,31,30,31/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA DPM/
+      PARAMETER ( DPM = (/ 31,28,31,30,31,30,31,31,30,31,30,31 /) )
+!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -2522,12 +2481,6 @@
 !     HERE DEFINED AS COMPLEX
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_ARRAY_COMPONENT
-      INTEGER      :: iii
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  END    JR2016 
-!
       INTRINSIC ATAN
 !
 !-----------------------------------------------------------------------
@@ -2605,19 +2558,11 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_ARRAY_COMPONENT
+!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
+!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(iii), iii=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(iii), iii=1, SIZE(PH_LIM_R,1) ),
-     $     C_ID_MOD(1:NC)
-#else
-      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  original code
-!!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
-!! COMPAD-DCO  END    JR2016
+     &     ( TH_LIM_R(I),I=1,2 ),( PH_LIM_R(I),I=1,2 ),C_ID_MOD(1:NC)
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -2924,7 +2869,7 @@
           IF( IERR.EQ.0 ) H(IPOIN) = H(IPOIN) +
      &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
      &              STIME_MJD,INTMICON)
-!###> MST@HRW: CHECKING DRY LANDS
+!##> MST@HRW: CHECKING DRY LANDS
 !         IF(H(IPOIN).LT.0.D0) H(IPOIN) = 0.D0
 !         H(IPOIN) = MAX(H(IPOIN),0.D0)
 !     CTP@LNHE: CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
@@ -2934,7 +2879,7 @@
           ELSE
             H(IPOIN) = H(IPOIN) + MSL
           ENDIF
-!###< MST@HRW
+!##< MST@HRW
 !
         ENDDO
       ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
@@ -3005,7 +2950,7 @@
           ENDDO
           IF( IERR.EQ.0 ) H(IPOIN) = H(IPOIN) +
      &        PTIDE_SCHEM(ZCON_R,ZCON_I,C_ID2,NCON2,CCIND2,0.D0)
-!###> MST@HRW: CHECKING DRY LANDS
+!##> MST@HRW: CHECKING DRY LANDS
 !         IF(H(IPOIN).LT.0.D0) H(IPOIN) = 0.D0
 !         H(IPOIN) = MAX(H(IPOIN),0.D0)
 !     CTP@LNHE: CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
@@ -3015,7 +2960,7 @@
           ELSE
             H(IPOIN) = H(IPOIN) + MSL
           ENDIF
-!###< MST@HRW
+!##< MST@HRW
 !
         ENDDO
 !
@@ -3393,12 +3338,6 @@
 !     HERE DEFINED AS COMPLEX
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_ARRAY_COMPONENT
-      INTEGER      :: iii
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  END    JR2016 
-!
       INTRINSIC ATAN
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
@@ -3506,19 +3445,13 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_ARRAY_COMPONENT
+!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
+!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(iii), iii=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(iii), iii=1, SIZE(PH_LIM_R,1) ),
+     $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
+     $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
      $     C_ID_MOD(1:NC)
-#else
-      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  original code
-!!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
-!! COMPAD-DCO  END    JR2016
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -4240,12 +4173,6 @@
 !     HERE DEFINED AS COMPLEX
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_ARRAY_COMPONENT
-      INTEGER      :: iii
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  END    JR2016 
-!
       INTRINSIC ATAN
 !
 !-----------------------------------------------------------------------
@@ -4289,19 +4216,13 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_ARRAY_COMPONENT
+!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
+!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(iii), iii=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(iii), iii=1, SIZE(PH_LIM_R,1) ),
+     $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
+     $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
      $     C_ID_MOD(1:NC)
-#else
-      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  original code
-!!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
-!! COMPAD-DCO  END    JR2016
+!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -4514,6 +4435,8 @@
       IF(ALLOCATED(BOR2HW_R)) DEALLOCATE(BOR2HW_R)
       IF(ALLOCATED(BOR2HW_I)) DEALLOCATE(BOR2HW_I)
       IF(ALLOCATED(ARGHW)) DEALLOCATE(ARGHW)
+
+      DEJA = .FALSE.
 !
 !-----------------------------------------------------------------------
 !

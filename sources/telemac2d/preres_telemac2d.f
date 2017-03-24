@@ -73,11 +73,9 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -94,13 +92,10 @@
 !
       INTRINSIC MAX,SQRT,CEILING
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DMAX,P_DMIN
-!!      EXTERNAL         P_DMAX,P_DMIN
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DMAX,P_DMIN
+!      EXTERNAL         P_DMAX,P_DMIN
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -121,6 +116,7 @@
         IMP=.TRUE.
         LEO=.TRUE.
         COMPLEO=0
+        COMPLIS=0
       ELSE
         IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !         FEM
@@ -135,6 +131,8 @@
           GPRDTIME=LEOPRD*DTINI
           LPRDTIME=LISPRD*DTINI
           IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
+            WRITE(LU,*)'PRERES_TELEMAC2D: INITIAL TIME STEP'
+            WRITE(LU,*)'                  TOO SMALL        '
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -158,6 +156,7 @@
 !                                   CASE WHERE RESTE=1
      &        LT.EQ.NIT)THEN
               IMP=.TRUE.
+              COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
         ENDIF

@@ -25,11 +25,9 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -42,13 +40,10 @@
       INTEGER N, NB, I, IPTFR, K, L, ERROR, NB16
       DOUBLE PRECISION XDIG1, XDIG2, YDIG1, YDIG2
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      INTEGER P_IMAX
-!!      EXTERNAL P_IMAX
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      INTEGER P_IMAX
+!      EXTERNAL P_IMAX
+!##< JR @ RWTH
 !
       INTEGER, DIMENSION(:), ALLOCATABLE :: TMP_NODES
 !
@@ -155,7 +150,7 @@
 !
       ELSE
 !     IN CASE OF SEQUENTIAL COMPUTATION, RECONSTRUCTION OF SOME STRUCTURE
-!        TO ENSURE A SIMILAR TREATMENT      
+!        TO ENSURE A SIMILAR TREATMENT
         TMP_NODES(:)=0
         NWEIRS_NODES = 0
         DO N=1, NWEIRS
@@ -248,7 +243,7 @@
           TMP_NODES(I) = WEIRS(N)%N_2B_2
 118       CONTINUE
         ENDDO
-      ENDIF      
+      ENDIF
 !
 !  ALLOCATION
 !
@@ -485,7 +480,7 @@
 !
       ELSE
 !     IN CASE OF SEQUENTIAL COMPUTATION, RECONSTRUCTION OF SOME STRUCTURE
-!        TO ENSURE A SIMILAR TREATMENT      
+!        TO ENSURE A SIMILAR TREATMENT
 !
         WNODES_PROC(1)%NUM_NEIGH = 0
         WNODES_PROC(1)%NB_NODES  = NWEIRS_NODES
