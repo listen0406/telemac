@@ -8,7 +8,7 @@
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                   21/09/2014
+! WAQTEL      V7P3
 !***********************************************************************
 !
 !brief    GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
@@ -18,6 +18,11 @@
 !+        21/09/2014
 !+        V7P0
 !+   CREATION
+!
+!history  M. JODEAU (LNHE)
+!+        18/05/2016
+!+        V7P3
+!+   + AED2 source terms
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
@@ -32,7 +37,7 @@
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| NPLAN          |-->| NUMBER OF VERTICAL PLANES
 !| T1,..,T12      |<->| WORKING STRUCTURES
-!| T2_1,T2_2      |<->| 2D WORKING STRUCTURES 
+!| T2_1,T2_2      |<->| 2D WORKING STRUCTURES
 !| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
 !| TEXP           |-->| EXPLICIT SOURCE TERM.
 !| TIMP           |-->| IMPLICIT SOURCE TERM.
@@ -153,15 +158,32 @@
      &                           LISTIN)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS2D_THERMIC'
           ELSEIF(DIMM.EQ.3)THEN
-!          FOR SURFACE BOUNDARY CONTITIONS CALCS3D_THERMICS IS CALLED IN BOR3D  
+!          FOR SURFACE BOUNDARY CONTITIONS CALCS3D_THERMICS IS CALLED IN BOR3D
 !           CALL CALCS3D_THERMICS
-!          SOURCE TERMS (VOLUME)   
+!          SOURCE TERMS (VOLUME)
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_THERMICV'
             CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,IND_T,
      &                            IND_S,TN,TEXP,TIMP,LONGIT,LATIT,
      &                            LISTIN,AT,MARDAT,MARTIM)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_THERMICV'
           ENDIF
+!
+!       AED2 COUPLING
+!
+        CASE(6)
+#if defined HAVE_AED2
+          IF(DIMM.EQ.3)THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_AED2'
+            CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,TEXP,NTRAC)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_AED2'
+          ENDIF
+#else
+          IF(LNG.EQ.1) WRITE(LU,*)
+     &      'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+          IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+          CALL PLANTE(1)
+#endif
+!
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,10)WAQPROCESS

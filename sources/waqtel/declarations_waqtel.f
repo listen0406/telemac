@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL   V7P0                                     21/07/2014
+! WAQTEL   V7P3
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL WAQTEL VARIABLES
@@ -12,6 +12,10 @@
 !history  R. ATA (EDF-LNHE)
 !+
 !+
+!history  M.JODEAU (EDF-LNHE)
+!+        08/2016
+!+        V7P3
+!+        AED2 coupling
 !+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -458,6 +462,10 @@
 !
       DOUBLE PRECISION EVAPOR
 !
+!     AED2 COUPLING
+!
+      INTEGER NWQVARS,NWQBEN,NWQDIAGS
+!
 !-----------------------------------------------------------------------
 !
 !       5) STRINGS
@@ -474,17 +482,14 @@
 
 !     MAXIMUM OF LOGICAL UNITS NUMBERS
 !
-      INTEGER, PARAMETER :: MAXLU_WAQ = 9
+      INTEGER, PARAMETER :: MAXLU_WAQ = 14
 !
 !     BIEF_FILES STRUCTURES
 !
       TYPE(BIEF_FILE) :: WAQ_FILES(MAXLU_WAQ)
 !
-!
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Module variables with default initialisation for user type components
-!!     must be SAVEd
-#ifdef COMPAD_DEFINIT_COMPONENT
+!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!     TYPE COMPONENTS MUST BE SAVED
       SAVE :: Default, VCE, LDISP, TDISP, PCO2, PVAP, RAY3, NEBU, HREL,
      $     RAINFALL, TAIR, ZSD, NWIND, C14_ATM, HTO_ATM, RSW, C_ATMOS,
      $     EVAPORATION, K120, K520, O2PHOTO, O2NITRI, DEMBEN, ABRS,
@@ -493,8 +498,7 @@
      $     , K1, K22, K44, PHOTO, RESP, WATTEMP, ERO, TAUS, TAUR, VITCHU
      $     , CDISTRIB, KDESORP, CP_EAU, CP_AIR, COEF_K, EMA, EMI_EAU,
      $     CFAER, CCSEDIM, EVAPOR, RO0, TAIR_VALUE
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
 !
       END MODULE DECLARATIONS_WAQTEL
 

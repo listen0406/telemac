@@ -6,7 +6,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P0
+! WAQTEL      V7P3
 !***********************************************************************
 !
 !brieF gives names to tracers added by the water quality
@@ -16,6 +16,11 @@
 !+        12/09/2014
 !+        V7P0
 !+        CREATION
+!
+!history  M.JODEAU
+!+        05/2016
+!+        V7P3
+!+        AED2 coupling
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMM           |-->| 2D OR 3D
@@ -32,6 +37,9 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL
       USE INTERFACE_WAQTEL, EX_NAMETRAC_WAQ => NAMETRAC_WAQ
+#if defined HAVE_AED2
+      USE T3D_AED2
+#endif
 !
       IMPLICIT NONE
 !
@@ -48,6 +56,11 @@
 !
 
       INTEGER :: I,NTRAC1,OUTPUT_SIZE
+!
+! AED2
+#if defined HAVE_AED2
+      CHARACTER(LEN=16),ALLOCATABLE :: NAMESAED2(:)
+#endif
 !
 !-----------------------------------------------------------------------
 !
@@ -174,8 +187,25 @@
           IF(IND_T.EQ.0)THEN
             IND_T = NTRAC1+1
             NAMETRAC(NTRAC1+1) = '  TEMPERATURE   '
-     &                       //  '      °C        '
+     &                       //  '      oC        '
           ENDIF
+!
+!      AED2 COUPLING
+!
+        CASE(6)
+#if defined HAVE_AED2
+          CALL NAMES_VAR_AED2(ADDTR,NAMESAED2)
+          DO I=1,ADDTR
+            NAMETRAC(NTRAC1+I) = NAMESAED2(I)
+     &                       //  '   mmol/m3      '
+          ENDDO
+#else
+          IF(LNG.EQ.1) WRITE(LU,*)
+     &      'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+          IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+          CALL PLANTE(1)
+#endif
+!
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,10)WAQPROCESS
@@ -189,11 +219,14 @@
 !
 ! Update texte and textepr
 ! WARNING: OUTPUT_SIZE IS HARDCODED TO BE CHANGED WHENEVER THE NUMBER
-!          OF GRAPHICAL OUTPUT VARIABLES CHENGES
+!          OF GRAPHICAL OUTPUT VARIABLES CHANGES
       IF(DIMM.EQ.2)THEN
-        OUTPUT_SIZE=33
+        OUTPUT_SIZE=34
       ELSEIF(DIMM.EQ.3)THEN
         OUTPUT_SIZE=28
+! DIMM.EQ.23: VARIABLES 2D IN 3D
+      ELSEIF(DIMM.EQ.23) THEN
+        OUTPUT_SIZE=38
       ENDIF
       DO I=1,ADDTR
         TEXTE( OUTPUT_SIZE+I+NTRAC1) = NAMETRAC(I+NTRAC1)
