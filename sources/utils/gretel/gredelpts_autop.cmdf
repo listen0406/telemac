@@ -2,7 +2,7 @@
 path: <root>|sources|utils|gretel
 module: gretel
 liborder: special gretel
-name: GREDELPTS_AUTOP
+name: gretel
 
 [gretel]
 path: <root>|sources|utils|gretel
