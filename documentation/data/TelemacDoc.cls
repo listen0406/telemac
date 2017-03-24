@@ -66,6 +66,7 @@
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
 \DeclareOption{Misc}{\colorlet{ColorBase1}{Peridot}}
 
+\newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
 	\renewcommand{\contentsname}{Table des mati\`{e}res}
@@ -90,6 +91,7 @@
 	\usepackage[T1]{fontenc}
 	\newcommand{\og}{\guillemotleft}
 	\newcommand{\fg}{\guillemotright\xspace}
+	
 }
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
@@ -114,6 +116,7 @@
 \newcommand{\waqtel}{{\scshape Waqtel}\xspace}
 \newcommand{\tel}{{\scshape Telemac}\xspace}
 \newcommand{\estel}{{\scshape Estel-3D}\xspace}
+\newcommand{\damocles}{{\scshape Damocles}\xspace}
 
 %----------------------------------------------------------------------------------------
 %	VARIOUS REQUIRED PACKAGES
@@ -170,7 +173,6 @@
 
 % For hyper links
 \RequirePackage{hyperref}
-\RequirePackage{hypernat}
 
 % ** start PT
 % Avoid ignoring all spaces after any macro, user defined or not
@@ -179,6 +181,8 @@
 
 % To add newline after subparagraph
 \RequirePackage{titlesec}
+
+\RequirePackage{pbox}
 
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
@@ -612,6 +616,12 @@ Any total or partial modification, reproduction, new use, distribution or extrac
 % used to go over two lines
 \newcommand{\minitab}[2][1]{\begin{tabular}{#1}#2\end{tabular}}
 
+%----------------------------------------------------------------------------------------
+%	GRAPHICS
+%----------------------------------------------------------------------------------------
+  \newcommand{\includegraphicsmaybe}[2] {\IfFileExists{#2} {\includegraphics#1{#2}}%
+  { \includegraphics#1{../../../../documentation/data/image_not_found.pdf}%
+    \newline \small{\path{#2} is missing} }}
 
 %----------------------------------------------------------------------------------------
 %	CODE DEFINITION
