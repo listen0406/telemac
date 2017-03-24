@@ -38,6 +38,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      TIME = 0.0
       SELECT CASE (FFORMAT(1:7))
         CASE ('SERAFIN')
           CALL GET_DATA_TIME_SRF(FID,RECORD,TIME,IERR)

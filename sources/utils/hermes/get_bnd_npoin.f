@@ -40,8 +40,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      NPTFR = 0
       IF(TYPE_BND_ELEM.EQ.TYPE_NULL) THEN
-        NPTFR = 0
         IERR = 0
         RETURN
       ENDIF

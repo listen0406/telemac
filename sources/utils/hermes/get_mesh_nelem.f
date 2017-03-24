@@ -39,8 +39,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      NELEM = 0
       IF(TYP_ELEM.EQ.TYPE_NULL) THEN
-        NELEM = 0
         RETURN
       ENDIF
 !

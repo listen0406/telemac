@@ -36,6 +36,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      TITLE = REPEAT(' ', 80)
       SELECT CASE (FFORMAT(1:7))
         CASE ('SERAFIN')
           CALL GET_MESH_TITLE_SRF(FID, TITLE, IERR)
@@ -56,5 +57,3 @@
 !
       RETURN
       END
-
-

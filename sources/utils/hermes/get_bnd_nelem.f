@@ -41,8 +41,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      NELEM = 0
       IF(TYPE_BND_ELEM.EQ.TYPE_NULL) THEN
-        NELEM = 0
         RETURN
       ENDIF
 !

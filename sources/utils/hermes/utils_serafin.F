@@ -285,7 +285,7 @@
         INQUIRE(FILE=FILE_NAME,EXIST=FILE_EXIST)
         IF(.NOT.FILE_EXIST) RETURN
 !
-#if defined( NO_CONVERT_ENDIAN )
+#if defined NO_CONVERT_ENDIAN
 !       CONVERT= NOT IMPLEMENTED WITH SOME COMPILERS
         OPEN(FILE=FILE_NAME, ACTION='READ', UNIT=FILE_ID,
      &       FORM='UNFORMATTED', ACCESS='STREAM', IOSTAT=IERR)
@@ -307,7 +307,7 @@
           CLOSE(FILE_ID)
         ELSE
 !> SEB @ HRW: USE OF NAG COMPILER FOR ALGORITHMIC DIFFERENTIATION
-#if defined( NO_CONVERT_ENDIAN )
+#if defined NO_CONVERT_ENDIAN
 !       IF YOU DO NOT HAVE THE CONVERT OPTION AND YOU WERE NOT ABLE
 !         TO OPEN THE FILE, THEN THE FILE IS NOT OF THE RIGHT FORMAT.
 !          IERR = HERMES_INVALID_SERAFIN_FILE
@@ -396,6 +396,7 @@
         REAL :: TIME
         INTEGER(KIND=K8) :: I, POS, FSIZE
         !
+        CALL GET_FREE_ID(FILE_ID)
         ! ADD A NEW FILE TO THE HASH TABLE
         CALL ADD_SRF_FILE(FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:ADD_SRF_FILE')
@@ -411,7 +412,7 @@
         ! Get the Endian for the file
         CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,OPENMODE,ENDIAN,FILE_ID)
         ! OPEN THE FILE IN STREAM MODE
-#if defined( NO_CONVERT_ENDIAN )
+#if defined NO_CONVERT_ENDIAN
         OPEN(FILE=FILE_NAME, ACTION=SRF_OPENMODE, UNIT=FILE_ID,
      &       FORM='UNFORMATTED', ACCESS='STREAM', IOSTAT=IERR)
 #else
@@ -420,7 +421,7 @@
      &       IOSTAT=IERR)
 #endif
         CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:OPEN')
-!###> SEB @ HRW: GETS SET LATER
+!##> SEB @ HRW: GETS SET LATER
         ! IT DOES NOT MATTER IF SERAFIN IS DOUBLE PRECISION OR NOT
         SRF_OBJ_TAB(SRF_ID)%KS = 4
         ! IF IN SERAFIN DOUBLE PRECISION REAL ARE 8 BITE
@@ -430,7 +431,7 @@
         !ELSE
         !  SRF_OBJ_TAB(SRF_ID)%RS = 8
         !ENDIF
-!###< SEB @ HRW
+!##< SEB @ HRW
         ! ONLY DO THE SCAN OF THE FILE IF THE FILE IS READ ONLY
         IF(OPENMODE.EQ.'READ     ') THEN
 !
@@ -515,7 +516,7 @@
           ! npoin*4 if we are in double it will be npoin*8
           !
           READ(FILE_ID,POS=SRF_OBJ_TAB(SRF_ID)%POS_COORD) TAG
-!###> SEB @ HRW:  IT IS NOT AN ERROR TO BE WORKING WITH LITTLE ENDIAN
+!##> SEB @ HRW:  IT IS NOT AN ERROR TO BE WORKING WITH LITTLE ENDIAN
           IF(TAG.EQ.SRF_OBJ_TAB(SRF_ID)%NPOIN*8) THEN
             FFORMAT = 'SERAFIND'
             SRF_OBJ_TAB(SRF_ID)%RS = 8
@@ -559,7 +560,7 @@
 !              RETURN
 !            ENDIF
 !          ENDIF
-!###< SEB @ HRW
+!##< SEB @ HRW
 !
           ! EVEN IN 3D THE SERAFON ONLY CONTAINS THE X AND Y COORDINATES AS THE Y VARIES WITH TIME
           SRF_OBJ_TAB(SRF_ID)%POS_DATA = SRF_OBJ_TAB(SRF_ID)%POS_COORD
@@ -592,7 +593,7 @@
           ! COUTING THE NUMBER OF TIME STEPS
           NTIMESTEP = 0
           IERR = 0
-#if defined( NO_INQUIRE_SIZE )
+#if defined NO_INQUIRE_SIZE
           ! Need this solution for some compilers in which inquire size
           ! is not implemented
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_DATA
@@ -1455,8 +1456,10 @@
         INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
         INTEGER, INTENT(OUT) :: IERR
         !
+        INTEGER :: TYP_ELEM
+        TYP_ELEM = 1
         CALL GET_BND_CONNECTIVITY_SRF(FILE_ID,TYP_ELEM_BND,NPTFR,
-     &                                1,NBOR,IERR)
+     &                                TYP_ELEM,NBOR,IERR)
         CALL CHECK_CALL(IERR,
      &             'GET_BND_NUMBERING_SRF:GET_BND_CONNECTIVITY_SRF')
         !
