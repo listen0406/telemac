@@ -1,8 +1,8 @@
 [general]
 path: <root>|sources|postel3d
 module: postel3d
-liborder: special parallel hermes damocles bief postel3d
-name: HOMERE_POSTEL3D
+liborder: special hermes parallel damocles bief postel3d
+name: postel3d
 
 [bief]
 path: <root>|sources|utils|bief
@@ -22,18 +22,19 @@ files: bief_def.f
   parcom2_seg.f
   parcom.f
   checkmesh.f
-  bief_nbsegel.f
+  first_all_biefobj.f
   ielbor.f
   segbor.f
   bief_nbfel.f
   bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   bief_allmat.f
   bief_ininds.f
   cpikle2.f
   read_mesh_info.f
+  bief_nbsegel.f
   corrxy.f
   read_mesh_coord.f
   cpikle3.f
@@ -138,7 +139,7 @@ files: declarations_special.F
   plante.F
   check_allocate.f
   get_nodes_per_element.f
-  get_free_id.f
   write_error.f
   check_call.f
+  get_free_id.f
   extens.f
