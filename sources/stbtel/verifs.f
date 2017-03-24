@@ -9,8 +9,13 @@
 !                                 25/02/99    P. LANG      (SOGREAH)
 !***********************************************************************
 !
-!    FONCTION : REPERAGE DES POINTS APPARTENANT A PLUS DE TROIS
+!brief    REPERAGE DES POINTS APPARTENANT A PLUS DE TROIS
 !               SEGMENTS FRONTIERES APRES ELIMINATION DES ELEMENTS SECS
+!
+!history  S.E.BOURBAN (HRW)
+!+        21/03/2017
+!+        V7P3
+!+   Replacement of the DATA declarations by the PARAMETER associates
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -47,17 +52,17 @@
       USE DECLARATIONS_STBTEL
       IMPLICIT NONE
 !
-      INTEGER I, J
-      INTEGER IFABOR(NELMAX,*) , IKLE(NELMAX,4)
-      INTEGER TRAV1(NPOIN,2)
-      INTEGER ISUIV , IELEM , IFACE , NPTFR
-      INTEGER SOMSUI(4) , I1 , I2
-      INTEGER NUMPB(100), NBPB
+      INTEGER, INTENT(IN) :: IFABOR(NELMAX,*) , IKLE(NELMAX,4)
+      INTEGER, INTENT(INOUT) :: TRAV1(NPOIN,2)
+      INTEGER, INTENT(INOUT) :: NPTFR
+      INTEGER, INTENT(INOUT) :: NUMPB(100), NBPB
 !
+      INTEGER I, J
+      INTEGER ISUIV , IELEM , IFACE
+      INTEGER I1 , I2
       LOGICAL EXIST
 !
-!
-      DATA SOMSUI / 2 , 3 , 4 , 0 /
+      INTEGER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
 !
 !=======================================================================
 ! INITIALISATION

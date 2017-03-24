@@ -5,14 +5,22 @@
      &( NPOIN1 , TYPELE , NFOND , PRECIS , NSFOND , TITRE)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  6.0           09/08/89    J.C. GALLAND
+! PROGICIEL : STBTEL  7.2           09/08/89    J.C. GALLAND
 !                                    19/02/93    J.M. JANIN
 !                                    09/11/94    P. LANG / LHF (TRIGRID)
 !                                  07/96    P. CHAILLET / LHF (FASTTABS)
 !                                  09/98    A. CABAL / P. LANG SOGREAH
 !***********************************************************************
 !
-!     FONCTION  : PROGRAMME PRINCIPAL
+!     FONCTION  : STBTEL MAIN PROGRAM
+!
+!history  J-M HERVOUET (JUBILADO)
+!+        24/10/2016
+!+        V7P2
+!+   Optimisation in the case of splitting of all elements. Look for
+!+   the second call to VERIFI (no skipped with a test) and the only
+!+   call to INTERP (test changed). The work of VERIFI and INTERP is
+!+   done in DIVISE in the case DIV4.AND.NSOM2.EQ.0.
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -72,9 +80,9 @@
 ! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
 ! |  FICH:         |    |
 ! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO       |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM      |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1      |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
+! |    NGEO        |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
+! |    NLIM        |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
+! |    NFO1        |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
 ! |  SECT:         |    |
 ! |    NSEC11      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
 ! |                |--> | (LECTURE EN SIMPLE PRECISION)
@@ -91,31 +99,42 @@
 !            DYNAMI
 !***********************************************************************
 !
-!     USE BIEF
+      USE BIEF_DEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_STBTEL, EX_STBTEL => STBTEL
+!
       IMPLICIT NONE
 !
-      INTEGER NPOIN1 , IELM
+      INTEGER, INTENT(INOUT) :: NPOIN1
+      CHARACTER(LEN=11), INTENT(INOUT) :: TYPELE
+      INTEGER, INTENT(IN) :: NFOND(5)
+      CHARACTER(LEN=6), INTENT(INOUT) :: PRECIS
+      INTEGER, INTENT(INOUT) :: NSFOND
+      CHARACTER(LEN=80), INTENT(INOUT) :: TITRE
+!
       INTEGER NPTFR , NITER
-      INTEGER NDEPAR
+      INTEGER NDEPAR , IELM
 !
 !     TABLEAU BIDON UTILISE PAR VOISIN SEULEMENT EN PARALLELISME
       INTEGER NACHB(1)
 !
-      INTEGER NFOND(5)
-      INTEGER STAND , NSFOND
+      INTEGER STAND
       INTEGER NVAR , NVARCL
       INTEGER NPINIT , NEINIT
-      INTEGER NUMPB(100), NBPB, I,IPARAM(10)
-      DATA IPARAM/0,0,0,0,0,0,0,0,0,0/
+      INTEGER NUMPB(100), NBPB, I
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+      INTEGER :: IPARAM(10) = (/ 0,0,0,0,0,0,0,0,0,0 /)
+!##< SEB @ HRW
 !
       REAL, DIMENSION(:), ALLOCATABLE :: W
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: WORK,X,Y,ZF
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: XR,YR,ZR
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: XINIT,YINIT
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: VAINIT,VAR
+      DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: CHBORD
+      DOUBLE PRECISION,ALLOCATABLE :: HBOR(:),UBOR(:,:),VBOR(:,:)
       DOUBLE PRECISION,DIMENSION(:,:),ALLOCATABLE :: SHP
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: TRAV1,TRAV2,TRAV3
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: IKLE,IFABOR,IKINIT
@@ -124,10 +143,7 @@
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: ELT,NCOLOR,NCOLFR,NOP5
       INTEGER, DIMENSION(:),ALLOCATABLE :: TFAST1,TFAST2,ISDRY,IPOBO
 !
-      CHARACTER(LEN=80) TITRE
-      CHARACTER(LEN=11) TYPELE
 !
-      CHARACTER(LEN=6)  PRECIS
       CHARACTER(LEN=32) TEXTE(26) , VARCLA(1)
 !
       LOGICAL SORLEO(26)
@@ -137,6 +153,7 @@
       DOUBLE PRECISION TPSFIN(1)
       INTEGER NVARIN , NVAROU , NVAR2 ,ERR
       INTEGER NSOR , MXPTVS , MXELVS
+      TYPE(BIEF_OBJ) :: DUMMY
 !
 !
 !     ALLOCATION DYNAMIQUE DES TABLEAUX REELS
@@ -209,6 +226,16 @@
       CALL CHECK_ALLOCATE(ERR,'LIHBOR')
       ALLOCATE(NCOLFR(NPMAX)    ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'NCOLFR')
+
+      ALLOCATE(CHBORD(NPMAX)    ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR,'CHBORD')
+      ALLOCATE(HBOR(NPMAX)    ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR,'HBOR')
+      ALLOCATE(UBOR(NPMAX,2)    ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR,'UBOR')
+      ALLOCATE(VBOR(NPMAX,2)    ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR,'VBOR')
+      CALL ALLBLO(DUMMY,'DUMMY ')
 !
 !=======================================================================
 ! LECTURE DES COORDONNEES ET DE LA COULEUR DES POINTS , DES IKLE ET DU
@@ -223,6 +250,10 @@
         CALL LECSEL (XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,IKLE,TRAV1,
      &               W,TITRE,TEXTE,NVARIN,NVAR2,STD,NCOLOR,FUSION,
      &               NGEO,NFO1,IPOBO,IPARAM,DATE,TIME)
+        IF(NOMBND2(1:1) .NE. ' ') THEN
+          CALL LECSELLIM (NBND2,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
+     &                    CHBORD,NBOR,NPMAX,NPTFR)
+        ENDIF
       ELSEIF (MAILLE.EQ.'ADCIRC') THEN
         CALL LECADC (X,Y,ZF,IKLE,NGEO)
         NSFOND=1
@@ -244,42 +275,46 @@
 ! EXTRACTION D'UN MAILLAGE
 !=======================================================================
 !
-      IF(MESH.EQ.3.AND.NSOM.GE.3)
-     &   CALL EXTRAC (X,Y,SOM,IKLE,TRAV1,NELEM,NELMAX,NPOIN,NSOM,PROJEX)
+      IF(MESH.EQ.3.AND.NSOM.GE.3) THEN
+        CALL EXTRAC(X,Y,SOM,IKLE,TRAV1,NELEM,NELMAX,NPOIN,NSOM,PROJEX)
+      ENDIF
 !
 !=======================================================================
 ! IMPRESSION DES DONNEES GEOMETRIQUES
 !=======================================================================
 !
-      CALL IMPRIM (NPOIN1,NPOIN,TYPELE,NELEM,TITRE,MAILLE,PRECIS)
+      CALL IMPRIM(NPOIN1,NPOIN,TYPELE,NELEM,TITRE,MAILLE,PRECIS)
 !
 !=======================================================================
 ! DIVISION PAR 4 DE TOUTE OU PARTIE DES MAILLES
 !=======================================================================
 !
       IF(MESH.EQ.3.AND.DIV4) THEN
-        CALL DIVISE (X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,SOM2,
-     &               TRAV1,TRAV2)
+        CALL DIVISE(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,SOM2,
+     &              TRAV1,TRAV2,SHP,ELT,NPMAX)
+        CALL FILL_LIM
+     & (NPTFR,NPMAX,0,LIHBOR,LIUBOR,LIVBOR,DUMMY,
+     &  HBOR,UBOR,VBOR,CHBORD,DUMMY,DUMMY,DUMMY)
       ELSE
-        IF (DIV4.AND.LNG.EQ.1) WRITE(LU,901)
-        IF (DIV4.AND.LNG.EQ.2) WRITE(LU,3901)
+        IF(DIV4.AND.LNG.EQ.1) WRITE(LU,901)
+        IF(DIV4.AND.LNG.EQ.2) WRITE(LU,3901)
       ENDIF
-!
 !
 !=======================================================================
 ! OPTION ELIMINATION DES ELEMENTS SECS OU PARTIELLEMENT SECS
 !=======================================================================
 !
-      IF (ELISEC) THEN
-        IF (MESH.EQ.3) THEN
-          IF (LNG.EQ.1) WRITE(LU,3006)
-          IF (LNG.EQ.2) WRITE(LU,3007)
+      IF(ELISEC) THEN
+        IF(MESH.EQ.3) THEN
+          IF(LNG.EQ.1) WRITE(LU,3006)
+          IF(LNG.EQ.2) WRITE(LU,3007)
           CALL ELMSEC ( ELPSEC, SEUSEC, TPSFIN, X, Y, IKLE,
      &    NCOLOR, ISDRY, IHAUT, NVARIN, VAR, W , TRAV2, STD ,NGEO)
 !
 ! APRES ELIMINATION, ON RECHERCHE LES POINTS FRONTIERES POSANT PROBLEME
 !
-          CALL VERIFI (X,Y,IKLE,NCOLOR,TRAV1,EPSI)
+          CALL VERIFI(X,Y,IKLE,NCOLOR,TRAV1,EPSI,
+     &                MESH,NDP,NPOIN,NELEM,NELMAX)
           IELM = 11
           CALL VOISIN(IFABOR,NELEM,NELMAX,IELM,IKLE,NELMAX,NPOIN,
      &                       NACHB,NBOR,NPTFR,TRAV1,TRAV2)
@@ -304,7 +339,10 @@
 ! MISE AU FORMAT TELEMAC DU MAILLAGE
 !=======================================================================
 !
-      CALL VERIFI(X,Y,IKLE,NCOLOR,TRAV1,EPSI)
+      IF(.NOT.(DIV4.AND.NSOM2.EQ.0)) THEN
+        CALL VERIFI(X,Y,IKLE,NCOLOR,TRAV1,EPSI,
+     &                MESH,NDP,NPOIN,NELEM,NELMAX)
+      ENDIF
 !
 !=======================================================================
 ! CONSTRUCTION DU TABLEAU IFABOR
@@ -322,7 +360,8 @@
 !     ET L'ORDRE INVERSE POUR LES ILES)
 !=======================================================================
 !
-      CALL RANBO (NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,NCOLFR)
+      CALL RANBO(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,
+     &           NCOLFR,NDP,NPOIN,NELEM,NELMAX,MESH)
 !
 !=======================================================================
 ! ELIMINATION DES TRIANGLES SURCONTRAINTS
@@ -429,19 +468,18 @@
 !
 !  INTERPOLATION DES VARIABLES DU FICHIER D'ENTREE
 !
-      IF (MAILLE.EQ.'SELAFIN') CALL INTERP
-     &   (XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,NPOIN,NPMAX,SHP,ELT)
+      IF(MAILLE.EQ.'SELAFIN'.AND..NOT.(DIV4.AND.NSOM2.EQ.0)) THEN
+        CALL INTERP(XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,NPOIN,
+     &              NPMAX,SHP,ELT)
+      ENDIF
 !
-      IF (ELISEC) THEN
+      IF(ELISEC) THEN
 !       ECRITURE DES VARIABLES DE SORTIE AU FORMAT RESULTAT TELEMAC-2D
-!
         CALL ECRRES (VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
      &             NPMAX,W,X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,
      &             STD, NDP, TRAV1, STOTOT, TPSFIN,NGEO,NRES)
       ELSE
-!
 !       ECRITURE DES VARIABLES DE SORTIE AU FORMAT SELAFIN
-!
         CALL ECRSEL(VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
      &             NPMAX,W,X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,
      &             NVAR2,STD,FUSION,NRES,NGEO,NFO1,MAILLE)
@@ -453,8 +491,14 @@
 !
       IF (LNG.EQ.1) WRITE(LU,3004)
       IF (LNG.EQ.2) WRITE(LU,3005)
-      CALL DYNAMI (NPTFR,NBOR,LIHBOR,LIUBOR,LIVBOR,LITBOR,
-     &            NCOLFR,MAILLE,NLIM)
+      IF(DIV4 .AND. NOMBND2(1:1).NE.' ') THEN
+        CALL WRITESELLIM
+     &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR(:,1),VBOR(:,1),
+     & CHBORD,NBOR,NPMAX,NPTFR)
+      ELSE
+        CALL DYNAMI (NPTFR,NBOR,LIHBOR,LIUBOR,LIVBOR,LITBOR,
+     &              NCOLFR,MAILLE,NLIM)
+      ENDIF
 !
   900 FORMAT(//,'********************************************',/,
      &          'L''ELIMINATION DES ELEMENTS SURCONTRAINTS EST',/,

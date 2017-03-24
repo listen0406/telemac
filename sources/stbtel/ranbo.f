@@ -2,13 +2,20 @@
                         SUBROUTINE RANBO
 !                       ****************
 !
-     &(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,NCOLFR)
+     &(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,NCOLFR,
+     & NDP,NPOIN,NELEM,NELMAX,MESH)
 !
 !***********************************************************************
 !  PROGICIEL : STBTEL V5.2   10/02/93    J.M. JANIN   (LNH)
 !***********************************************************************
 !
-!    FONCTION : CONSTRUCTION DE LA TABLE DES ARETES DE BORD
+!brief  Building the table of boundary segments
+!
+
+!history  S.E.BOURBAN (HRW)
+!+        21/03/2017
+!+        V7P3
+!+   Replacement of the DATA declarations by the PARAMETER associates
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -29,8 +36,6 @@
 ! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
 ! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
 ! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
 ! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
 ! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
 ! |________________|____|______________________________________________|
@@ -41,31 +46,32 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
       IMPLICIT NONE
 !
-      INTEGER IILE , NILE , I
-      INTEGER IFABOR(NELMAX,*) , IKLE(NELMAX,4) , NCOLOR(*) , NCOLFR(*)
-      INTEGER TRAV1(NPOIN,2)
-      INTEGER ISUIV , IELEM , IFACE , NPTFR , NOEUD1 , NOEUD2
-      INTEGER SOMSUI(4) , IERROR , I1 , I2 , NBOR(*) , KP1BOR(*)
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION X(NPOIN) , Y(NPOIN) , SOM1 , SOM2 , Y2 , EPSILO
+      INTEGER, INTENT(IN)    :: NDP,NELMAX,MESH,NELEM,NPOIN
+      INTEGER, INTENT(INOUT) :: NPTFR
+      INTEGER, INTENT(INOUT) :: NBOR(*),KP1BOR(*),NCOLFR(*)
+      INTEGER, INTENT(INOUT) :: TRAV1(NPOIN,2)
+      INTEGER, INTENT(IN)    :: IFABOR(NELMAX,*),IKLE(NELMAX,4)
+      INTEGER, INTENT(IN)    :: NCOLOR(*)
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER IILE,NILE,I,ISUIV,IELEM,IFACE,NOEUD1,NOEUD2
+      INTEGER IERROR, I1, I2
+!
+      DOUBLE PRECISION SOM1,SOM2,Y2,EPSILO
 !
       LOGICAL SWAP
 !
-!
-      DATA SOMSUI / 2 , 3 , 4 , 0 /
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA EPSILO / 1.D-6 /
-#else
+      INTEGER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
+!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA EPSILO / 1.D-6 /
       PARAMETER ( EPSILO = 1.D-6 )
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA EPSILO / 1.D-6 /
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
 !
 !=======================================================================
 ! INITIALISATION
@@ -88,7 +94,7 @@
       NPTFR = 0
       DO IELEM=1,NELEM
         DO IFACE=1,NDP
-          IF (IFABOR(IELEM,IFACE).LE.0) THEN
+          IF(IFABOR(IELEM,IFACE).LE.0) THEN
             NPTFR = NPTFR + 1
             TRAV1(NPTFR,1) = IKLE(IELEM,       IFACE )
             TRAV1(NPTFR,2) = IKLE(IELEM,SOMSUI(IFACE))

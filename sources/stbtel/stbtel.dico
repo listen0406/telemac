@@ -6,7 +6,7 @@ INDEX = 1
 DEFAUT = 20000
 DEFAUT1 = 20000
 MNEMO = 'NBAT'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 COMPORT =
@@ -14,7 +14,8 @@ COMPORT =
 NIVEAU = 1
 AIDE =
 'Permet de dimensionner le tableau utilise pour la lecture, dans les
-\telkey{FICHIERS DES FONDS}, des points releves a la table a digitaliser.'
+\telkey{FICHIERS DES FONDS}, des points releves a la table a
+digitaliser.'
 AIDE1 =
 'Designed for dimensioning the array that is used for reading, in the
 \telkey{BOTTOM TOPOGRAPHY FILES}, the points recorded at the digitizing
@@ -28,7 +29,7 @@ INDEX = 2
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'LGVEC'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -45,25 +46,24 @@ INDEX = 3
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'NSOM'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
 AIDE =
-'Lorsque l''on souhaite extraire une partie du maillage, permet de definir le
-nombre de sommets du polygone a l''interieur duquel le maillage sera
-effectivement extrait.\\
+'Lorsque l''on souhaite extraire une partie du maillage, permet de
+definir le nombre de sommets du polygone a l''interieur duquel le
+maillage sera effectivement extrait.\\
 \begin{WarningBlock}{Attention :}
 Ce polygone doit etre convexe et les coordonnees des sommets donnes dans
-l''ordre trigonometrique.
-\end{WarningBlock}'
+l''ordre trigonometrique.  \end{WarningBlock}'
 AIDE1 =
 'When you want to extract a piece of the mesh, this key-word fixes
 the number of vertices of a polygon inside of which the mesh will be
 finally extracted.\\
 \begin{WarningBlock}{Warning:}
-This polygon should have a convex shape and the coordinates of the vertices be
-given with an anti clock wise order.
+This polygon should have a convex shape and the coordinates of the
+vertices be given with an anti clock wise order.
 \end{WarningBlock}'
 /
 NOM = 'NOMBRE DE SOMMETS DU POLYGONE DE RAFFINEMENT'
@@ -73,7 +73,7 @@ INDEX = 4
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'NSOM2'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -125,8 +125,8 @@ TYPE = REEL
 INDEX = 1
 DEFAUT = 1.E-5
 DEFAUT1 = 1.E-5
-MNEMO = ''
-CONTROLE = 0
+MNEMO = 'EPSI'
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -150,7 +150,7 @@ INDEX = 2
 DEFAUT = 0.
 DEFAUT1 = 0.
 MNEMO = ''
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -190,7 +190,7 @@ INDEX = 3
 DEFAUT = 0.
 DEFAUT1 = 0.
 MNEMO = 'CORTRI'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -209,7 +209,7 @@ TAILLE = 9
 DEFAUT = 0;0;0;0;0;0;0;0;0
 DEFAUT1 = 0;0;0;0;0;0;0;0;0
 MNEMO = 'SOM'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -239,7 +239,7 @@ TAILLE = 9
 DEFAUT = 0;0;0;0;0;0;0;0;0
 DEFAUT1 = 0;0;0;0;0;0;0;0;0
 MNEMO = 'SOM'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -268,7 +268,7 @@ TAILLE = 9
 DEFAUT = 0;0;0;0;0;0;0;0;0
 DEFAUT1 = 0;0;0;0;0;0;0;0;0
 MNEMO = 'SOM2'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -298,7 +298,7 @@ TAILLE = 9
 DEFAUT = 0;0;0;0;0;0;0;0;0
 DEFAUT1 = 0;0;0;0;0;0;0;0;0
 MNEMO = 'SOM2'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -477,7 +477,7 @@ NOM = 'FICHIER FORTRAN'
 NOM1 = 'FORTRAN FILE'
 TYPE = CARACTERE
 INDEX = 3
-SUBMIT= 'INUTILE;stbfort.f;FACUL;ASC;LIT;FORTRAN'
+SUBMIT= 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
 DEFAUT = 'DEFAUT'
 DEFAUT1 = 'DEFAUT'
 MNEMO = ''
@@ -522,7 +522,7 @@ NOM = 'FICHIER UNIVERSEL'
 NOM1 = 'UNIVERSAL FILE'
 TYPE = CARACTERE
 INDEX = 5
-SUBMIT = 'INUTILE;FORT.1;OBLIG;BIN;LIT;SCAL'
+SUBMIT = 'INUTILE;STBGEO;OBLIG;BIN;LIT;SCAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
@@ -545,13 +545,20 @@ INDEX = 14
 DEFAUT = 'MASTER2'
 DEFAUT1 = 'MASTER2'
 MNEMO = ''
-CHOIX = SUPERTAB4;
-SUPERTAB6;
-MASTER2;
-SIMAIL;
-SELAFIN;
-TRIGRID;
-FASTTABS
+CHOIX = 'SUPERTAB4';
+'SUPERTAB6';
+'MASTER2';
+'SIMAIL';
+'SELAFIN';
+'TRIGRID';
+'FASTTABS'
+CHOIX1 = 'SUPERTAB4';
+'SUPERTAB6';
+'MASTER2';
+'SIMAIL';
+'SELAFIN';
+'TRIGRID';
+'FASTTABS'
 RUBRIQUE = 'MAILLEUR'
 RUBRIQUE1 = 'MESH GENERATOR'
 COMPORT =
@@ -598,7 +605,7 @@ NOM = 'FICHIER DE GEOMETRIE POUR TELEMAC'
 NOM1 = 'GEOMETRY FILE FOR TELEMAC'
 TYPE = CARACTERE
 INDEX = 6
-SUBMIT = 'INUTILE;FORT.8;OBLIG;BIN;ECR;PARAL'
+SUBMIT = 'INUTILE;STBRES;OBLIG;BIN;ECR;PARAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
@@ -623,6 +630,7 @@ DEFAUT = 'STD'
 DEFAUT1 = 'STD'
 MNEMO = ''
 CHOIX = 'STD';'IBM';'I3E'
+CHOIX1 = 'STD';'IBM';'I3E'
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'STANDARD'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'STANDARD I/O'
 COMPORT =
@@ -655,7 +663,7 @@ NOM = 'FICHIER DES CONDITIONS AUX LIMITES'
 NOM1 = 'BOUNDARY CONDITIONS FILE'
 TYPE = CARACTERE
 INDEX = 7
-SUBMIT = 'INUTILE;FORT.7;OBLIG;ASC;ECR;PARAL'
+SUBMIT = 'INUTILE;STBLIM;OBLIG;ASC;ECR;PARAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
@@ -682,11 +690,11 @@ NOM1 = 'BOTTOM TOPOGRAPHY FILES'
 TYPE = CARACTERE
 INDEX = 8
 TAILLE = 5
-SUBMIT = 'INUTILE;FORT.23;FACUL;ASC;LIT;SCAL';
-         'INUTILE;FORT.27;FACUL;ASC;LIT;SCAL';
-         'INUTILE;FORT.12;FACUL;ASC;LIT;SCAL';
-         'INUTILE;FORT.11;FACUL;ASC;LIT;SCAL';
-         'INUTILE;FORT.20;FACUL;ASC;LIT;SCAL'
+SUBMIT = 'INUTILE;STBFON;FACUL;ASC;LIT;SCAL';
+         'INUTILE;STBFO2;FACUL;ASC;LIT;SCAL';
+         'INUTILE;STBIMP;FACUL;ASC;LIT;SCAL';
+         'INUTILE;STBSOU;FACUL;ASC;LIT;SCAL';
+         'INUTILE;STBFRC;FACUL;ASC;LIT;SCAL'
 DEFAUT = ' ';' ';' ';' ';' '
 DEFAUT1 = ' ';' ';' ';' ';' '
 MNEMO = ''
@@ -711,7 +719,7 @@ DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'ENVIRONNEMENT'
-RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATION  ENVIRONMENT'
+RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATION ENVIRONMENT'
 NIVEAU = -3
 AIDE =' '
 AIDE1 =' '
@@ -720,11 +728,11 @@ NOM = 'NUMERO DE VERSION'
 NOM1 = 'RELEASE'
 TYPE = CARACTERE
 INDEX = 12
-DEFAUT  = 'V7P1'
-DEFAUT1 = 'V7P1'
+DEFAUT  = 'TRUNK'
+DEFAUT1 = 'TRUNK'
 MNEMO = ''
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'ENVIRONNEMENT'
-RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATION  ENVIRONMENT'
+RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATION ENVIRONMENT'
 NIVEAU = 2
 AIDE =
 'Numeros de version respectivement des bibliotheques
@@ -737,7 +745,7 @@ NOM = 'FICHIER ADDITIONNEL DU MAILLEUR'
 NOM1 = 'MESH ADDITIONAL DATA FILE'
 TYPE = CARACTERE
 INDEX = 15
-SUBMIT='INUTILE;FORT.26;FACUL;ASC;LIT;SCAL'
+SUBMIT='INUTILE;STBFO1;FACUL;ASC;LIT;SCAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
@@ -749,7 +757,8 @@ AIDE =
 'Nom du fichier additionnel. Ce fichier a une signification
 differente en fonction du mailleur choisi.
 \begin{itemize}
-\item Trigrid : Fichier contenant la table de connectivites (obligatoire).
+\item Trigrid : Fichier contenant la table de connectivites
+(obligatoire).
 \item Fasttabs : Fichier contenant les conditions limites (optionnel).
 \end{itemize}'
 AIDE1 =
@@ -796,7 +805,7 @@ INDEX = 8
 DEFAUT = 0.1
 DEFAUT1 = 0.1
 MNEMO = 'SEUSEC'
-CONTROLE = 0
+CONTROLE = 0;Inf
 RUBRIQUE = 'GENERALITES'
 RUBRIQUE1 = 'GENERALITIES'
 NIVEAU = 1
@@ -872,8 +881,8 @@ INDEX = 12
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'DEBUG'
-RUBRIQUE = 'CONVERTISSEUR'
-RUBRIQUE1 = 'CONVERTER'
+RUBRIQUE = 'CONVERTISSEUR INFO'
+RUBRIQUE1 = 'CONVERTER INFO'
 NIVEAU = 1
 AIDE =
 'Permet d activer le mode debuggage.'
@@ -887,8 +896,8 @@ INDEX = 13
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'CONVER'
-RUBRIQUE = 'CONVERTISSEUR'
-RUBRIQUE1 = 'CONVERTER'
+RUBRIQUE = 'CONVERTISSEUR INFO'
+RUBRIQUE1 = 'CONVERTER INFO'
 NIVEAU = 1
 AIDE =
 'Permet d activer le module de conversion.'
@@ -902,8 +911,8 @@ INDEX = 14
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'SRF\_BND'
-RUBRIQUE = 'CONVERTISSEUR'
-RUBRIQUE1 = 'CONVERTER'
+RUBRIQUE = 'CONVERTISSEUR INFO'
+RUBRIQUE1 = 'CONVERTER INFO'
 NIVEAU = 1
 AIDE =
 'Fichier de conditions limites dans le cas d''une conversion depuis
@@ -923,8 +932,13 @@ CHOIX = 'SERAFIN';
 'MED';
 'UNV';
 'CGNS'
-RUBRIQUE = 'CONVERTISSEUR'
-RUBRIQUE1 = 'CONVERTER'
+CHOIX1 = 'SERAFIN';
+'SERAFIND';
+'MED';
+'UNV';
+'CGNS'
+RUBRIQUE = 'CONVERTISSEUR INFO'
+RUBRIQUE1 = 'CONVERTER INFO'
 NIVEAU = 1
 AIDE = 'Specifie le format du fichier d entree'
 AIDE1 = 'Specify input file format'
@@ -943,8 +957,15 @@ CHOIX = 'SERAFIN';
 'CGNS';
 'VTK';
 'CGNS'
-RUBRIQUE = 'CONVERTISSEUR'
-RUBRIQUE1 = 'CONVERTER'
+CHOIX1 = 'SERAFIN';
+'SERAFIND';
+'MED';
+'UNV';
+'CGNS';
+'VTK';
+'CGNS'
+RUBRIQUE = 'CONVERTISSEUR INFO'
+RUBRIQUE1 = 'CONVERTER INFO'
 NIVEAU = 1
 AIDE = 'Specifie le format du fichier de sortie'
 AIDE1 = 'Specify output file format'
@@ -1057,8 +1078,8 @@ INDEX = 15
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'TRANSLATE'
-RUBRIQUE = 'CONVERTISSEUR';'TRANSLATION'
-RUBRIQUE1 = 'CONVERTER';'TRANSLATION'
+RUBRIQUE = 'CONVERTISSEUR INFO';'TRANSLATION INFO'
+RUBRIQUE1 = 'CONVERTER INFO';'TRANSLATION INFO'
 NIVEAU = 1
 AIDE =
 'Permet d activer la translation de maillage.'
@@ -1072,9 +1093,9 @@ INDEX = 9
 DEFAUT = 0.
 DEFAUT1 = 0.
 MNEMO = 'DX'
-CONTROLE = 0
-RUBRIQUE = 'CONVERTISSEUR';'TRANSLATION'
-RUBRIQUE1 = 'CONVERTER';'TRANSLATION'
+CONTROLE = 0;Inf
+RUBRIQUE = 'CONVERTISSEUR INFO';'TRANSLATION INFO'
+RUBRIQUE1 = 'CONVERTER INFO';'TRANSLATION INFO'
 NIVEAU = 1
 AIDE =
 'Translation selon x'
@@ -1088,14 +1109,34 @@ INDEX = 10
 DEFAUT = 0.
 DEFAUT1 = 0.
 MNEMO = 'DY'
-CONTROLE = 0
-RUBRIQUE = 'CONVERTISSEUR';'TRANSLATION'
-RUBRIQUE1 = 'CONVERTER';'TRANSLATION'
+CONTROLE = 0;Inf
+RUBRIQUE = 'CONVERTISSEUR INFO';'TRANSLATION INFO'
+RUBRIQUE1 = 'CONVERTER INFO';'TRANSLATION INFO'
 NIVEAU = 1
 AIDE =
 'Translation selon y'
 AIDE1 =
 'Translation on the y axes'
+/
+NOM = 'FICHIER UNIVERSEL LIMITE'
+NOM1 = 'BOUNDARY UNIVERSAL FILE'
+TYPE = CARACTERE
+INDEX = 30
+SUBMIT = 'INUTILE;STBND2;FACUL;BIN;LIT;SCAL'
+DEFAUT = ' '
+DEFAUT1 = ' '
+MNEMO = ''
+APPARENCE = 'LISTE IS FICHIER'
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+NIVEAU = 1
+AIDE =
+'Nom du fichier construit par le mailleur, a partir duquel \stbtel va
+travailler.'
+AIDE1 =
+'Name of the file created by the mesh generator, and from which \stbtel
+will work.'
+/
 /
 //----Librairies du code-------------------------------------------
 //
