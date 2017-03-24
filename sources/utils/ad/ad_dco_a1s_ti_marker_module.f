@@ -2,11 +2,11 @@
 !!!     A module that allows to store tape indicess for
 !!!       later extraction of intenrmediate adjoints
 !!!
-!!!       Assumption :  contigouous storage 
+!!!       Assumption :  contigouous storage
 !!!   JR 2016
 
 
-#ifdef COMPAD    ! do that only for active compilation
+#if defined COMPAD    /* do that only for active compilation */
 
       MODULE DCO_A1S_TI_MARKER_LIST_MODULE
         USE DCO_A1S_COMMON
@@ -16,7 +16,7 @@
 !           INTEGER                        :: tstp
         END type DCO_A1S_TI_MARKER_LIST_ELEM
         TYPE DCO_A1S_TI_MARKER_LIST_TYPE
-           TYPE(DCO_A1S_TI_MARKER_LIST_ELEM), DIMENSION(:), ALLOCATABLE  :: data 
+           TYPE(DCO_A1S_TI_MARKER_LIST_ELEM), DIMENSION(:), ALLOCATABLE  :: data
         END type DCO_A1S_TI_MARKER_LIST_TYPE
       CONTAINS
         SUBROUTINE DCO_A1S_TI_MARKER_LIST_SETUP( TIM, NIT )
@@ -158,4 +158,4 @@
         END  SUBROUTINE DCO_A1S_TI_MARKER_PRINT
       END MODULE DCO_A1S_TI_MARKER_MODULE
 
-#endif COMPAD    ! do that only for active compilation
+#endif /* COMPAD    ! do that only for active compilation */
