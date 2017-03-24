@@ -2,11 +2,12 @@
 path: <root>|sources|utils|partel
 module: partel
 liborder: special partel
-name: PARTEL_PRELIM
+name: partel
 
 [partel]
 path: <root>|sources|utils|partel
-files: partitioner.F
+files: c_binding.F
+  partitioner.F
   partel_prelim.F
 
 [special]
