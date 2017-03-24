@@ -84,11 +84,9 @@
       USE BIEF
       USE DECLARATIONS_SISYPHE , ONLY : NOMBLAY
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -107,15 +105,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DSUM
-!!      EXTERNAL         P_DSUM
-!!      INTEGER  P_ISUM
-!!      EXTERNAL P_ISUM
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DSUM
+!      EXTERNAL         P_DSUM
+!      INTEGER  P_ISUM
+!      EXTERNAL P_ISUM
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -130,16 +125,10 @@
 !     DATA             ZERO/1.D-10/
 !     IN CASE OF RESTART, THE FIRST TIME STEP IS A BIT HARD BECAUSE OF
 !     SINGLE PRECISION, WITHOUT RESTART 1.D-10 IS OK
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA             ZERO/1.D-7/
-#else
-      ZERO = 1.D-7
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA             ZERO/1.D-7/
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA             ZERO/1.D-7/
+      PARAMETER ( ZERO = 1.D-7 )
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

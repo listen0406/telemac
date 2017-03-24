@@ -50,7 +50,7 @@
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='SISYPHE                 '
 !
-      CHARACTER(LEN=250) PATH
+      CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=144) DUMMY
 !
@@ -60,7 +60,7 @@
 !======================================================================
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_MAIN_INIT
 #endif
 !< JR @ RWTH
@@ -86,7 +86,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_MAIN_AFTER_LECDON_SISYPHE
 #endif
 !< JR @ RWTH
@@ -125,7 +125,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_MAIN_FINALIZE
 #endif
 !< JR @ RWTH

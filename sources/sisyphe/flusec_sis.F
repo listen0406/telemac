@@ -55,11 +55,9 @@
      &                                TIME_FLUSEC2, POTFLUX_FLUSEC2,
      &                                POTVOLFLUX_FLUSEC2
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -98,18 +96,10 @@
       DOUBLE PRECISION,ALLOCATABLE :: FLUXLINES (:,:)
 !
 !     PARALLEL DATA NOT NEEDED, USING P_DSUM
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION P_DSUM
-!!      EXTERNAL         P_DSUM
-!! COMPAD-DCO  END    JR2016 
-!! COMPAD-DCO  BEGIN  JR2016 
-#ifdef COMPAD_ARRAY_COMPONENT
-      INTEGER         :: iii
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  END    JR2016
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      DOUBLE PRECISION P_DSUM
+!      EXTERNAL         P_DSUM
+!##< JR @ RWTH
 !
 !----------------------------------------------------------------------
 !
@@ -139,16 +129,7 @@
         ENDIF
 !       READ NODES INTO FLUXLINE
         DO I = 1,NUMBEROFLINES_FLUSEC2
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Avoid part-ref with non-zero rank in mode T1V
-#ifdef COMPAD_ARRAY_COMPONENT
-          READ(INP,*) ( FLUXLINES(I,iii), iii=1, 9 )
-#else
-          READ(INP,*) FLUXLINES(I,1:9)
-#endif !! COMPAD_ARRAY_COMPONENT
-!! COMPAD-DCO  original code
-!!          READ(INP,*) FLUXLINES(I,1:9)
-!! COMPAD-DCO  END    JR2016 
+          READ(INP,*) ( FLUXLINES(I,ISEC), ISEC=1,9 )
         ENDDO
 !
         WRITE(LU,*) "FLUXLINES FOUND ",NUMBEROFLINES_FLUSEC2,

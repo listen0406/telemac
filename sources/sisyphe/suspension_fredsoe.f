@@ -86,19 +86,12 @@
 !
 !     MAXIMUM CONCENTRATION CORRESPONDING TO DENSE PACKING
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-      INTRINSIC MAX
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA CMAX/0.6D0/
-#else
-      CMAX = 0.6D0
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA CMAX/0.6D0/
-!!      INTRINSIC MAX
-!! COMPAD-DCO  END    JR2016 
-!
+!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DOUBLE PRECISION CHOUIA
+!      DATA CMAX/0.6D0/
+      PARAMETER ( CMAX = 0.6D0 )
+!##< JR @ RWTH
+!!
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !

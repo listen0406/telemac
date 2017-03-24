@@ -46,10 +46,9 @@
       USE DECLARATIONS_SISYPHE
       !
       USE DECLARATIONS_SPECIAL
-!###> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
-!
-!###< JR @ RWTH
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -58,9 +57,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!###> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
 !      INTEGER, EXTERNAL      :: P_ISUM
-!###< JR @ RWTH
+!##< JR @ RWTH
 !
 !3/ LOCAL VARIABLES
 !--------------------

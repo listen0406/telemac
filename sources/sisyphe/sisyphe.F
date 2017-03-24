@@ -187,11 +187,9 @@
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -218,14 +216,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      INTEGER                        P_IMAX
-!!      DOUBLE PRECISION P_DMAX,P_DMIN
-!!      EXTERNAL         P_DMAX,P_DMIN,P_IMAX
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      INTEGER                        P_IMAX
+!      DOUBLE PRECISION P_DMAX,P_DMIN
+!      EXTERNAL         P_DMAX,P_DMIN,P_IMAX
+!##< JR @ RWTH
 !
       INTEGER, PARAMETER :: NHIST = 0
       INTEGER, PARAMETER :: NSOR = 100
@@ -233,7 +228,6 @@
       INTEGER            :: I,J,K,MN,MT,ISOUS,IMA,IMI,IELEB,KP1
       INTEGER            :: IERR
       INTEGER            :: IMIN,IMAX,NUMENX,NUMDEB
-      INTEGER            :: ALIRE(MAXVAR),ALIRV(MAXVAR),ALIRH(MAXVAR)
       INTEGER            :: TROUVE(MAXVAR+10)
       DOUBLE PRECISION   :: DTS,BID,XMA,XMI
       DOUBLE PRECISION   :: XMIN,XMAX
@@ -260,19 +254,29 @@
 !     1 : READ  (SEE SUBROUTINE NOMVAR)
 !
 !     HYDRO + EVOLUTION
-      DATA ALIRE /1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+      INTEGER :: ALIRE(MAXVAR) =
+     &         (/ (1,I=1,9),(0,I=10,MAXVAR) /)
+!      DATA ALIRE /1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
 !   WAVES ONLY
-      DATA ALIRH /0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
+      INTEGER :: ALIRH(MAXVAR) =
+     &         (/ (0,I=1,11),(1,I=12,14),(0,I=15,MAXVAR) /)
+!      DATA ALIRH /0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
+!##< SEB @ HRW
 !
 !    FOR VALIDATION, EACH VARIABLE IN THE FILE IS COMPARED
 !
-      DATA ALIRV /500*1/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+      INTEGER :: ALIRV(MAXVAR) = 1
+!      DATA ALIRV /500*1/
+!##< SEB @ HRW
+
 !
 !======================================================================!
 !======================================================================!
@@ -281,7 +285,7 @@
 !======================================================================!
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_BEGIN
       CALL AD_SISYPHE_INITIALISATION_BEGIN
 #endif
@@ -429,12 +433,31 @@
           ENDIF
         ELSE
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRONT2'
-          CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
+          CALL FRONT2(NFRLIQ,
      &                LIEBOR%I,LIEBOR%I,
      &                MESH%X%R,MESH%Y%R,MESH%NBOR%I,MESH%KP1BOR%I,
-     &                IT1%I,NPOIN,NPTFR,KLOG,.TRUE.,NUMLIQ%I,MAXFRO,
-     &                .FALSE.,MESH%X%R)
+     &                IT1%I,NPOIN,NPTFR,KLOG,.TRUE.,NUMLIQ%I,MAXFRO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
+        ENDIF
+        IF(NFRLIQ.GT.MAXFRO) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
+            WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
+            WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
+            WRITE(LU,*) '         DANS LE CODE APPELANT'
+            WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
+            WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+            WRITE(LU,*) '        INCREASE THE KEYWORD'
+            WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+            WRITE(LU,*) '        IN THE CALLING PROGRAM'
+            WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+            WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
+          ENDIF
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -972,7 +995,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_INITIALISATION_END
 #endif
 !< JR @ RWTH
@@ -1035,7 +1058,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_TIMESTEP_BEGIN
 #endif
 !< JR @ RWTH
@@ -1071,7 +1094,7 @@
 !------------------------------------------------------------------
 !
 !     ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_LOOPRECORDS_BEGIN
 #endif
 !
@@ -1312,7 +1335,7 @@
 !
 !------------------------------------------------------------------
 !
-#if defined( COMPAD )
+#if defined COMPAD
         CALL AD_SISYPHE_SUBITERATION_BEGIN
 #endif
 !
@@ -1718,7 +1741,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
         CALL AD_SISYPHE_SUBITERATION_END
 #endif
 !< JR @ RWTH
@@ -1866,7 +1889,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
           CALL AD_SISYPHE_LOOPRECORDS_END
 #endif
 !< JR @ RWTH
@@ -1889,7 +1912,7 @@
 !------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
           CALL AD_SISYPHE_TIMESTEP_END
 #endif
 !< JR @ RWTH
@@ -1908,7 +1931,7 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_SISYPHE_END
 #endif
 !< JR @ RWTH

@@ -35,13 +35,10 @@
         DOUBLE PRECISION USERTIME
         DOUBLE PRECISION USERPRINTCOUNT
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Module variables with default initialisation for user type components
-!!     must be SAVEd
-#ifdef COMPAD_DEFINIT_COMPONENT
+!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!     TYPE COMPONENTS MUST BE SAVED
       SAVE :: USERTIME, USERPRINTCOUNT
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

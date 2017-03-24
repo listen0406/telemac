@@ -99,11 +99,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
-      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
-     &                     '10','11','12','13','14','15','16','17','18',
-     &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32','33','34'/
+      CHARACTER(LEN=2) CHAR2
 !
 !-----------------------------------------------------------------------
 !
@@ -214,10 +210,6 @@
 !     MAXIMUM NUMBER OF BOUNDARIES
       MAXFRO   = MOTINT( ADRESS(1,58) )
 !
-      ALLOCATE(DEBLIQ(MAXFRO))
-      ALLOCATE(FINLIQ(MAXFRO))
-      ALLOCATE(DEBSOL(MAXFRO))
-      ALLOCATE(FINSOL(MAXFRO))
       ALLOCATE(SOLDIS(MAXFRO))
       ALLOCATE(OKCGL(MAXFRO))
       ALLOCATE(OKQGL(MAXFRO))
@@ -288,7 +280,7 @@
       DIRFLU        = MOTINT( ADRESS(1, 22) )
       NPRIV         = MOTINT( ADRESS(1, 23) )
 !> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
-      NADVAR    = MOTINT( ADRESS(1,70) )
+      NADVAR    = MOTINT( ADRESS(1,30) )
 !< SEB @ HRW
 !> RK @ BAW
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATED VARIABLES
@@ -666,19 +658,16 @@
       DOFLUX = MOTLOG(ADRESS(3,61) )
 !> RK @ BAW
 !     SYMBOLIC LINEAR SOLVER FOR AD
-      IF ( CODE(1:7) .NE. 'TELEMAC' ) 
+      IF ( CODE(1:7) .NE. 'TELEMAC' )
      $     AD_SYMBLINSOLV  = MOTLOG( ADRESS(3,30) )
 !     RESET DERIVATIVES FOR AD
-      IF ( CODE(1:7) .NE. 'TELEMAC' ) 
+      IF ( CODE(1:7) .NE. 'TELEMAC' )
      $     AD_LINSOLV_RESETDERIV  = MOTLOG( ADRESS(3,31) )
 !< RK @ BAW
-!! COMPAD-DCO  BEGIN  JR2016 
 !> JR @ STCE     SYMBOLIC LINEAR SOLVER FOR AD
-      IF ( CODE(1:7) .NE. 'TELEMAC' ) 
+      IF ( CODE(1:7) .NE. 'TELEMAC' )
      $     AD_LINSOLV_DERIVATIVE_CONVERGENCE  = MOTLOG( ADRESS(3,32) )
 !< JR @ STCE
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016
 !
 ! ################################### !
 ! CHARACTER STRING KEYWORDS           !
@@ -737,11 +726,12 @@
 !
 !> SEB @ HRW: ADDITIONAL DIFFERENTIATED VARIABLES
 !     NAMES OF DIFFERENTIATED VARIABLES
-      N_NAMES_ADVAR = DIMENS(4,70)
+      N_NAMES_ADVAR = DIMENS(4,10)
       NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
-          NAMES_ADVAR(I) =  'GRADIENT '//I_IN_2_LETTERS(I)//'     '
+          WRITE(CHAR2,'(I2)') I
+          NAMES_ADVAR(I) =  'GRADIENT '//ADJUSTL(CHAR2)//'     '
      &                   // '??              '
         ENDDO
       ENDIF
@@ -1058,14 +1048,14 @@
 ! V6P0 : COHERENCE IF CONSOLIDATION MODEL IS USED
 ! VITCE AND CSF_VASE STEM FROM THE FIRST LAYER OF THE MULTI-LAYER MODEL
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-! Mots clés supprimés vitesse critique d'erosion et concentration du lit
-! CV : si première couche est  vide cela n'est pas correct
+! Mots cles supprimes vitesse critique d'erosion et concentration du lit
+! CV : si premiere couche est  vide cela n'est pas correct
 
 !
       IF(MIXTE) THEN
 !
 !       FILLS VOIDS WITH MUD:
-! CV: vérifier que la concentration en cohésif est non nulle
+! CV: verifier que la concentration en cohesif est non nulle
 !
         CSF_SABLE= 1.D0
 !V: verrouiller les options
