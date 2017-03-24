@@ -55,13 +55,13 @@
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='TOMAWAC                '
 !
-      CHARACTER(LEN=250) PATH
+      CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
 !
 !======================================================================
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_TOMAWAC_MAIN_INIT
 #endif
 !< SEB @ HRW
@@ -89,7 +89,7 @@
 !-----------------------------------------------------------------------
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_TOMAWAC_MAIN_AFTER_LECDON_TOMAWAC
 #endif
 !< SEB @ HRW
@@ -108,7 +108,7 @@
 !      write(*,*) 'POINT_TOMAWAC'
       CALL POINT_TOMAWAC
 !      write(*,*) 'APRES POINT_TOMAWAC'
-      !
+!
 !-----------------------------------------------------------------------
 !
 !     CALLS THE REAL MAIN PROGRAM
@@ -126,7 +126,7 @@
 !-----------------------------------------------------------------------
 !
 !> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-#if defined( COMPAD )
+#if defined COMPAD
       CALL AD_TOMAWAC_MAIN_FINALIZE
 #endif
 !< SEB @ HRW

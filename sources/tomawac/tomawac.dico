@@ -199,7 +199,7 @@ TAILLE= 0
 CONTROLE = 0;3
 DEFAUT = 0
 DEFAUT1 = 0
-CHOIX = '0="Pas d''apport par le vent"';
+CHOIX = '0="Pas d apport par le vent"';
 '1="Apport dus au vent selon WAM cycle 4"';
 '2="Apport dus au vent selon WAM cycle 3"';
 '3="Apport dus au vent selon expression de Yan (1987)"'
@@ -348,13 +348,11 @@ CONTROLE = 0;3
 DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de transfert non lineaire inter-frequences"';
-'1="Transfert non lineaire inter-frequences selon WAM cycle 4
-(Methode DIA)"';
-'2="Transfert non lineaire inter-frequences selon Methode MDIA"';
-'3="Transfert non lineaire inter-frequences exact Methode GQM"'
+'1="Transfert non lineaire selon WAM cycle 4 (Methode DIA)"';
+'2="Transfert non lineaire selon Methode MDIA"';
+'3="Transfert non lineaire exact Methode GQM"'
 CHOIX1 = '0="No non-linear transfers term"';
-'1="Non-linear transfers term in accordance with WAM cycle 4
-(DIA Method)"';
+'1="Non-linear transfers term with WAM cycle 4 (DIA Method)"';
 '2="Non-linear transfers term in accordance with MDIA Method"';
 '3="Non-linear transfers term calculated with exact GQM Method"'
 RUBRIQUE = 'TRANSFERTS'
@@ -766,19 +764,17 @@ CONTROLE = 1;6
 DEFAUT = 2
 DEFAUT1 = 2
 CHOIX = '1="Frequence Fmoy"';
-'2="Frequence F01 (definie par les moments d ordre 0 et 1 du spectre)"';
-'3="Frequence F02 (definie par les moments d ordre 0 et 2 du spectre)"';
-'4="Frequence Fpic (frequence d echantillonage correspondant au max)"';
-'5="Frequence Fread ordre 5 (frequence de pic methode Read ordre 5)"';
-'6="Frequence Fread ordre 8 (frequence de pic methode Read ordre 8)"'
+'2="Frequence F01"';
+'3="Frequence F02"';
+'4="Frequence Fpic"';
+'5="Frequence Fread ordre 5"';
+'6="Frequence Fread ordre 8"'
 CHOIX1 = '1="Frequency Fmoy"';
-'2="Frequency F01 (defined by the moments of order 0 and 1 of the
-spectrum)"';
-'3="Frequency F02 (defined by the moments of order 0 and 2 of the
-spectrum)"';
-'4="Frequency Fpic (sampling frequency corresponding to the max)"';
-'5="Frequency Fread ordre 5 (peak frequency, 5th order Read method)"';
-'6="Frequency Fread ordre 8 (peak frequency, 8th order Read method)"'
+'2="Frequency F01"';
+'3="Frequency F02"';
+'4="Frequency Fpic"';
+'5="Frequency Fread ordre 5"';
+'6="Frequency Fread ordre 8"'
 RUBRIQUE = 'DEFERLEMENT'
 RUBRIQUE1 = 'BREAKING'
 NIVEAU = 2
@@ -805,8 +801,10 @@ spectrum)
 \item 3 : Frequency F02 (defined by the moments of order 0 and 2 of the
 spectrum)
 \item 4 : Frequency Fpic (sampling frequency corresponding to the max)
-\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read method)
-\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read method)
+\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read
+method)
+\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read
+method)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 DEPTH-INDUCED BREAKING DISSIPATION\\
@@ -857,19 +855,17 @@ CONTROLE = 1;6
 DEFAUT = 5
 DEFAUT1 = 5
 CHOIX = '1="Frequence Fmoy"';
-'2="Frequence F01 (definie par les moments d ordre 0 et 1 du spectre)"';
-'3="Frequence F02 (definie par les moments d ordre 0 et 2 du spectre)"';
-'4="Frequence Fpic (frequence d echantillonage correspondant au max)"';
-'5="Frequence Fread ordre 5 (frequence de pic methode Read ordre 5)"';
-'6="Frequence Fread ordre 8 (frequence de pic methode Read ordre 8)"'
+'2="Frequence F01"';
+'3="Frequence F02"';
+'4="Frequence Fpic"';
+'5="Frequence Fread ordre 5"';
+'6="Frequence Fread ordre 8"'
 CHOIX1 = '1="Frequency Fmoy"';
-'2="Frequency F01 (defined by the moments of order 0 and 1 of the
-spectrum)"';
-'3="Frequency F02 (defined by the moments of order 0 and 2 of the
-spectrum)"';
-'4="Frequency Fpic (sampling frequency corresponding to the max)"';
-'5="Frequency Fread ordre 5 (peak frequency, 5th order Read method)"';
-'6="Frequency Fread ordre 8 (peak frequency, 8th order Read method)"'
+'2="Frequency F01"';
+'3="Frequency F02"';
+'4="Frequency Fpic"';
+'5="Frequency Fread ordre 5"';
+'6="Frequency Fread ordre 8"'
 RUBRIQUE = 'DEFERLEMENT'
 RUBRIQUE1 = 'BREAKING'
 NIVEAU = 2
@@ -877,11 +873,16 @@ COMPORT = 'DISPLAY %DISSIPATION PAR DEFERLEMENT% = 2'
 AIDE = 'Choix de la frequence caracteristique du spectre de houle
 \begin{itemize}
 \item 1 : Frequence Fmoy
-\item 2 : Frequence F01 (definie par les moments d ordre 0 et 1 du spectre)
-\item 3 : Frequence F02 (definie par les moments d ordre 0 et 2 du spectre)
-\item 4 : Frequence Fpic (frequence d echantillonage correspondant au max)
-\item 5 : Frequence Fread ordre 5 (frequence de pic methode Read ordre 5)
-\item 6 : Frequence Fread ordre 8 (frequence de pic methode Read ordre 8)
+\item 2 : Frequence F01 (definie par les moments d ordre 0 et 1 du
+spectre)
+\item 3 : Frequence F02 (definie par les moments d ordre 0 et 2 du
+spectre)
+\item 4 : Frequence Fpic (frequence d echantillonage correspondant au
+max)
+\item 5 : Frequence Fread ordre 5 (frequence de pic methode Read ordre
+5)
+\item 6 : Frequence Fread ordre 8 (frequence de pic methode Read ordre
+8)
 \end{itemize}
 **Mots-cles associes :**
 DISSIPATION PAR DEFERLEMENT
@@ -896,8 +897,10 @@ spectrum)
 \item 3 : Frequency F02 (defined by the moments of order 0 and 2 of the
 spectrum)
 \item 4 : Frequency Fpic (sampling frequency corresponding to the max)
-\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read method)
-\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read method)
+\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read
+method)
+\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read
+method)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 DEPTH-INDUCED BREAKING DISSIPATION
@@ -991,19 +994,17 @@ CONTROLE = 1;6
 DEFAUT = 5
 DEFAUT1 = 5
 CHOIX = '1="Frequence Fmoy"';
-'2="Frequence F01 (definie par les moments d ordre 0 et 1 du spectre)"';
-'3="Frequence F02 (definie par les moments d ordre 0 et 2 du spectre)"';
-'4="Frequence Fpic (frequence d echantillonage correspondant au max)"';
-'5="Frequence Fread ordre 5 (frequence de pic methode Read ordre 5)"';
-'6="Frequence Fread ordre 8 (frequence de pic methode Read ordre 8)"'
+'2="Frequence F01"';
+'3="Frequence F02"';
+'4="Frequence Fpic"';
+'5="Frequence Fread ordre 5"';
+'6="Frequence Fread ordre 8"'
 CHOIX1 = '1="Frequency Fmoy"';
-'2="Frequency F01 (defined by the moments of order 0 and 1 of the
-spectrum)"';
-'3="Frequency F02 (defined by the moments of order 0 and 2 of the
-spectrum)"';
-'4="Frequency Fpic (sampling frequency corresponding to the max)"';
-'5="Frequency Fread ordre 5 (peak frequency, 5th order Read method)"';
-'6="Frequency Fread ordre 8 (peak frequency, 8th order Read method)"'
+'2="Frequency F01"';
+'3="Frequency F02"';
+'4="Frequency Fpic"';
+'5="Frequency Fread ordre 5"';
+'6="Frequency Fread ordre 8"'
 RUBRIQUE = 'DEFERLEMENT'
 RUBRIQUE1 = 'BREAKING'
 NIVEAU = 2
@@ -1030,8 +1031,10 @@ spectrum)
 \item 3 : Frequency F02 (defined by the moments of order 0 and 2 of the
 spectrum)
 \item 4 : Frequency Fpic (sampling frequency corresponding to the max)
-\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read method)
-\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read method)
+\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read
+method)
+\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read
+method)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 DEPTH-INDUCED BREAKING DISSIPATION\\
@@ -1052,19 +1055,17 @@ CONTROLE = 1;6
 DEFAUT = 5
 DEFAUT1 = 5
 CHOIX = '1="Frequence Fmoy"';
-'2="Frequence F01 (definie par les moments d ordre 0 et 1 du spectre)"';
-'3="Frequence F02 (definie par les moments d ordre 0 et 2 du spectre)"';
-'4="Frequence Fpic (frequence d echantillonage correspondant au max)"';
-'5="Frequence Fread ordre 5 (frequence de pic methode Read ordre 5)"';
-'6="Frequence Fread ordre 8 (frequence de pic methode Read ordre 8)"'
+'2="Frequence F01"';
+'3="Frequence F02"';
+'4="Frequence Fpic"';
+'5="Frequence Fread ordre 5"';
+'6="Frequence Fread ordre 8"'
 CHOIX1 = '1="Frequency Fmoy"';
-'2="Frequency F01 (defined by the moments of order 0 and 1 of the
-spectrum)"';
-'3="Frequency F02 (defined by the moments of order 0 and 2 of the
-spectrum)"';
-'4="Frequency Fpic (sampling frequency corresponding to the max)"';
-'5="Frequency Fread ordre 5 (peak frequency, 5th order Read method)"';
-'6="Frequency Fread ordre 8 (peak frequency, 8th order Read method)"'
+'2="Frequency F01"';
+'3="Frequency F02"';
+'4="Frequency Fpic"';
+'5="Frequency Fread ordre 5"';
+'6="Frequency Fread ordre 8"'
 RUBRIQUE = 'DEFERLEMENT'
 RUBRIQUE1 = 'BREAKING'
 NIVEAU = 2
@@ -1088,8 +1089,10 @@ spectrum)
 \item 3 : Frequency F02 (defined by the moments of order 0 and 2 of the
 spectrum)
 \item 4 : Frequency Fpic (sampling frequency corresponding to the max)
-\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read method)
-\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read method)
+\item 5 : Frequency Fread ordre 5 (peak frequency, 5th order Read
+method)
+\item 6 : Frequency Fread ordre 8 (peak frequency, 8th order Read
+method)
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 DEPTH-INDUCED BREAKING DISSIPATION\\
@@ -1629,7 +1632,8 @@ par Holthuijsen (2003)
 PAS DE TEMPS DEBUT DIFFRACTION
 SEUIL DE VARIANCE CONSIDEREE POUR DIFFRACTION
 FILTRE POUR DIFFRACTION'
-AIDE1 = 'Caution : We do not guarantee the modele of diffraction. Selection of the model used to represent the diffraction :
+AIDE1 = 'Caution : We do not guarantee the modele of diffraction.
+Selection of the model used to represent the diffraction :
 \begin{itemize}
 \item 0 : Diffraction is not taken into account
 \item  1 : Mild Slope Equation model (Berkhoff - 1972)
@@ -1699,8 +1703,8 @@ TYPE = CARACTERE
 INDEX = 101
 DEFAUT  = 'METIS'
 DEFAUT1 = 'METIS'
-CHOIX  = '"METIS"';'"SCOTCH"';'"PARMETIS"';'"PTSCOTCH"'
-CHOIX1  = '"METIS"';'"SCOTCH"';'"PARMETIS"';'"PTSCOTCH"'
+CHOIX  = 'METIS';'SCOTCH';'PARMETIS';'PTSCOTCH'
+CHOIX1  = 'METIS';'SCOTCH';'PARMETIS';'PTSCOTCH'
 NIVEAU = 1
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
@@ -2456,8 +2460,8 @@ TYPE = REEL
 INDEX = 32
 MNEMO = 'E2FMIN'
 TAILLE= 0
-DEFAUT = 1.D-30
-DEFAUT1 = 1.D-30
+DEFAUT = 1.E-30
+DEFAUT1 = 1.E-30
 RUBRIQUE = 'SPECTRES'
 RUBRIQUE1 = 'SPECTRUM'
 NIVEAU = 2
@@ -2859,6 +2863,7 @@ INDEX = 46
 MNEMO = 'ZREPOS'
 TAILLE= 0
 DEFAUT = 0.
+DEFAUT1 = 0.
 RUBRIQUE = 'CONDITIONS INITIALES'
 RUBRIQUE1 = 'INITIAL CONDITIONS'
 NIVEAU = 1
@@ -2875,6 +2880,7 @@ INDEX = 47
 MNEMO = 'Variable ALFLTA'
 TAILLE= 0
 DEFAUT = 0.5
+DEFAUT1 = 0.5
 RUBRIQUE = 'TRANSFERTS'
 RUBRIQUE1 = 'TRANSFERS'
 NIVEAU = 2
@@ -2976,7 +2982,7 @@ NOM = 'TRIADS 2 (SPB) BORNE DIRECTIONNELLE SUPERIEURE'
 NOM1 = 'TRIADS 2 (SPB) UPPER DIRECTIONAL BOUNDARY'
 TYPE = REEL
 INDEX = 51
-MNEMO = 'Variable DBSSPB'
+MNEMO = 'Variable BDSSPB'
 TAILLE= 0
 DEFAUT = 360.
 DEFAUT1 = 360.
@@ -3691,8 +3697,8 @@ TYPE = REEL
 INDEX = 80
 MNEMO = 'F2DIFM'
 TAILLE= 0
-DEFAUT = 1.D-12
-DEFAUT1 = 1.D-12
+DEFAUT = 1.E-12
+DEFAUT1 = 1.E-12
 RUBRIQUE = 'DIFFRACTION'
 RUBRIQUE1 = 'DIFFRACTION'
 NIVEAU = 2
@@ -3730,15 +3736,15 @@ NOM1 = 'VARIABLES FOR 2D GRAPHIC PRINTOUTS'
 TYPE = CARACTERE
 INDEX = 2
 MNEMO = 'Variable SORT2D'
-TAILLE= 0
-DEFAUT = 'HM0,DMOY'
-DEFAUT1 = 'HM0,DMOY'
+TAILLE= 2
+DEFAUT = 'HM0;DMOY'
+DEFAUT1 = 'HM0;DMOY'
 CHOIX = 'M0="variance totale  (m2)"';
 'HM0="Hauteur significative spectrale  (m)"';
 'DMOY="Direction moyenne de houle  (deg)"';
 'SPD="Etalement directionnel moyen  (deg)"';
 'ZF="Cote du fond  (m)"';
-'WD="Hauteur d''eau  (m)"';
+'WD="Hauteur d eau  (m)"';
 'UX="Courant suivant X  (m/s)"';
 'UY="Courant suivant Y  (m/s)"';
 'VX="Vent suivant X  (m/s)"';
@@ -3962,7 +3968,7 @@ NOM1 = 'FORTRAN FILE'
 TYPE = CARACTERE
 INDEX = 4
 MNEMO = 'Variable NOMFOR'
-SUBMIT = 'INUTILE;wacfort.f;FACUL;ASC;LIT;FORTRAN'
+SUBMIT = 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
 DEFAUT = 'DEFAUT'
 DEFAUT1 = 'DEFAUT1'
 RUBRIQUE = 'FICHIERS DE DONNEES'
@@ -4335,6 +4341,9 @@ DEFAUT1 = 'STD'
 CHOIX = 'STD';
 'IBM';
 'I3E'
+CHOIX1 = 'STD';
+'IBM';
+'I3E'
 RUBRIQUE = 'INUTILE'
 RUBRIQUE1 = 'USELESS'
 NIVEAU = 0
@@ -4368,6 +4377,9 @@ DEFAUT1 = 'STD'
 CHOIX = 'STD';
 'IBM';
 'I3E'
+CHOIX1 = 'STD';
+'IBM';
+'I3E'
 RUBRIQUE = 'INUTILE'
 RUBRIQUE1 = 'USELESS'
 NIVEAU = 0
@@ -4398,6 +4410,9 @@ TAILLE= 0
 DEFAUT = 'STD'
 DEFAUT1 = 'STD'
 CHOIX = 'STD';
+'IBM';
+'I3E'
+CHOIX1 = 'STD';
 'IBM';
 'I3E'
 RUBRIQUE = 'INUTILE'
@@ -4436,6 +4451,9 @@ DEFAUT1 = 'STD'
 CHOIX = 'STD';
 'IBM';
 'I3E'
+CHOIX1 = 'STD';
+'IBM';
+'I3E'
 RUBRIQUE = 'INUTILE'
 RUBRIQUE1 = 'USELESS'
 NIVEAU = 0
@@ -4468,6 +4486,9 @@ DEFAUT1 = 'STD'
 CHOIX = 'STD';
 'IBM';
 'I3E'
+CHOIX1 = 'STD';
+'IBM';
+'I3E'
 RUBRIQUE = 'INUTILE'
 RUBRIQUE1 = 'USELESS'
 NIVEAU = 0
@@ -4495,8 +4516,8 @@ TYPE = CARACTERE
 INDEX = 22
 MNEMO = 'Variable VERS'
 TAILLE= 0
-DEFAUT = 'V7P1'
-DEFAUT1 = 'V7P1'
+DEFAUT = 'TRUNK'
+DEFAUT1 = 'TRUNK'
 RUBRIQUE = 'INUTILE'
 RUBRIQUE1 = 'USELESS'
 NIVEAU = 0
@@ -4512,6 +4533,9 @@ TAILLE= 0
 DEFAUT = 'STD'
 DEFAUT1 = 'STD'
 CHOIX = 'STD';
+'IBM';
+'I3E'
+CHOIX1 = 'STD';
 'IBM';
 'I3E'
 RUBRIQUE = 'INUTILE'
@@ -4545,6 +4569,9 @@ TAILLE= 0
 DEFAUT = 'STD'
 DEFAUT1 = 'STD'
 CHOIX = 'STD';
+'IBM';
+'I3E'
+CHOIX1 = 'STD';
 'IBM';
 'I3E'
 RUBRIQUE = 'INUTILE'
@@ -4755,6 +4782,9 @@ DEFAUT1 = 'STD'
 CHOIX = 'STD';
 'IBM';
 'I3E'
+CHOIX1 = 'STD';
+'IBM';
+'I3E'
 RUBRIQUE = 'INUTILE'
 RUBRIQUE1 = 'USELESS'
 NIVEAU = 1
@@ -4838,24 +4868,6 @@ exprimees em m alors que ce sont des degres en coordonnees
 spheriques.'
 AIDE1 = 'Indicates whether the coordinates are spherical (unit=
 degree) or cartesian (unit = meter).'
-
-/NOM = 'SORTIE GLOBALE A LA FIN'
-/NOM1 = 'GLOBAL OUTPUT AT THE END'
-/TYPE = LOGIQUE
-/INDEX = 3
-/MNEMO = 'Variable GLOB'
-/TAILLE= 0
-/DEFAUT = .FALSE.
-/DEFAUT1 = .FALSE.
-/RUBRIQUE = 'RESULTATS'
-/RUBRIQUE1 = 'RESULTS'
-/NIVEAU = 1
-/AIDE = 'Indique si on fait une sortie globale a la fin du calcul
-/(pour une suite de calcul ulterieure).
-/**Mots-cles associes :**
-/FICHIER DES RESULTATS GLOBAUX'
-/AIDE1 = 'Indicates whether a global output is made at the end
-/of this computation (for a next computation).
 
 NOM = 'SUITE DE CALCUL'
 NOM1 = 'NEXT COMPUTATION'
@@ -5139,6 +5151,7 @@ MNEMO = 'WAC\_FILES(WACREF)%FMT'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 1
 RUBRIQUE = 'FICHIERS DE DONNEES'
 RUBRIQUE1 = 'DATA FILE'
@@ -5189,6 +5202,7 @@ MNEMO = 'WAC\_FILES(WACLEO)%FMT'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 1
 RUBRIQUE = 'FICHIERS DE DONNEES'
 RUBRIQUE1 = 'DATA FILE'
@@ -5233,13 +5247,13 @@ DEFAUT = 'VITESSE U       M/S             ';
           'VITESSE V       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
-          'HAUTEUR D''EAU   M               '
+          'HAUTEUR D EAU   M               '
 / FRENCH IS HERE INTENTIONAL, NOT A MISTAKE
 DEFAUT1 = 'VITESSE U       M/S             ';
           'VITESSE V       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
-          'HAUTEUR D''EAU   M               '
+          'HAUTEUR D EAU   M               '
 NIVEAU = 2
 RUBRIQUE = 'FICHIERS DE DONNEES'
 RUBRIQUE1 = 'DATA FILE'

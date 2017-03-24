@@ -2,7 +2,7 @@
 path: <root>|sources|tomawac
 module: tomawac
 liborder: special damocles parallel hermes ad bief tomawac
-name: HOMERE_TOMAWAC
+name: tomawac
 
 [ad]
 path: <root>|sources|utils|ad
@@ -185,6 +185,7 @@ files: bief_def.f
   cg1113.f
   cg1112.f
   chgdis.f
+  matrbl.f
   addblo.f
   solaux.f
   asmve1.f
@@ -222,7 +223,6 @@ files: bief_def.f
   sd_solve_1.f
   sd_solve_4.f
   preverseg.f
-  matrbl.f
   rem11.f
   rem41.f
   rem21.f
@@ -268,10 +268,10 @@ files: bief_def.f
   goup1.f
   goup.f
   gmres.f
+  first_all_biefobj.f
   allblo_in_block.f
   solve.f
-  dots.f
-  ad_solve.f
+  ad_solve.F
   char_weak.F
   gtsh11.f
   bief_allvec.f
@@ -399,11 +399,11 @@ files: bief_def.f
   bief_allmat.f
   ielbor.f
   checkmesh.f
-  bief_nbsegel.f
   segbor.f
   bief_nbfel.f
   bief_ininds.f
   cpikle2.f
+  bief_nbsegel.f
   corrxy.f
   read_mesh_coord.f
   cpikle3.f
@@ -480,20 +480,20 @@ files: declarations_parallel.F
   p_iwrit.F
   p_iread.F
   interface_parallel.f
+  p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
   p_mpi_type_commit.F
   org_charac_type1.F
-  p_sync.F
-  p_imax.F
-  p_mpi_type_free.F
-  p_mpi_alltoallv_oil.F
-  p_mpi_alltoallv.F
-  p_isum.F
-  p_mpi_alltoall.F
   oil_org_charac_type.F
   p_mpi_alltoallv_alg.F
+  p_sync.F
+  p_isum.F
+  p_imax.F
+  p_mpi_alltoallv_oil.F
+  p_mpi_type_free.F
   org_charac_type_alg.F
+  p_mpi_alltoall.F
   p_dsum.F
   p_ireadi8.F
   p_iwriti8.F
@@ -509,9 +509,9 @@ files: declarations_special.F
   plante.F
   get_nodes_per_element.f
   check_allocate.f
-  get_free_id.f
   write_error.f
   check_call.f
+  get_free_id.f
   extens.f
 
 [tomawac]
@@ -538,10 +538,10 @@ files: declarations_tomawac.f
   qbbj78.f
   qbrek1.f
   qveg.f
-  gammln.f
   foncro.f
   bornes.f
   qgauss.f
+  gammln.f
   qbrek3.f
   qbrek2.f
   qwind3.f

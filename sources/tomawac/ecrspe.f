@@ -68,6 +68,13 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!     history A JOLY (LNHE)
+!     +       16/02/2017
+!     +       V7P3
+!     +   In some instances, PROXIM could find a node in only one processor
+!     +   domain (and therefore NOLEO), but MESH%ELTCAR was in another.
+!     +   This case is now taken into account.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
 !| AUXIL          |<->| DIRECTIONAL SPECTRUM WORK TABLE
@@ -99,11 +106,9 @@
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
@@ -126,29 +131,26 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER  ISTAT , II    , JF    , K
+      INTEGER  ISTAT , II    , JF    , K    , II_ALL
       INTEGER  KAMP1 , KAMP2 , KAMP3 , KAMP4 , KAMP5 , KAMP6 , ILEO
       INTEGER  IBID(1), NELEM, NPSPE
       CHARACTER(LEN=72) C
-      CHARACTER(LEN=32) TEXTE(99)
+      CHARACTER(LEN=32) TEXTE(NLEO)
       CHARACTER(LEN=6)  NUM
       CHARACTER(LEN=2)  CC
       CHARACTER(LEN=1)  C1,C2,C3,C4,C5,C6
       TYPE(BIEF_MESH) MESHF
-      LOGICAL         SORLEO(99)
+      LOGICAL         SORLEO(NLEO)
       DOUBLE PRECISION DTETAR
       REAL W(1)
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
       INTEGER :: ID
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Compilers can now check parallel interface, so no need for 
-!!     EXTERNALs here anymore.
-!! COMPAD-DCO  original code
-!!      INTEGER  P_IMAX
-!!      EXTERNAL P_IMAX
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!      INTEGER  P_IMAX,P_ISUM
+!      EXTERNAL P_IMAX,P_ISUM
+!##< JR @ RWTH
 !
       DOUBLE PRECISION, ALLOCATABLE :: F_INTF(:,:)
 !
@@ -205,7 +207,6 @@
 !
 !
         MESHF%NAME = 'MESH'
-!        MESHF%TYPELM = TRIANGLE_ELT_TYPE !TRIANGLE 2D MESH
         MESHF%TYPELM = QUADRANGLE_ELT_TYPE !TRIANGLE 2D MESH
         MESHF%NELEM  = NELEM
         MESHF%NPOIN  = NPSPE
@@ -279,15 +280,17 @@
             ENDDO
             WRITE(NSPE,'(A19)') '0 0 0 0 0 0 0 0 0 0'
           ENDIF
-        ENDIF
 !
+      ENDIF
       ENDIF
 !
 !     RECORDS THE CURRENT TIME STEP
 !
+      IF (TISPEF(1:1).NE.' ') THEN
       IF(IPID.EQ.0) THEN
         IF(LNG.EQ.1) WRITE(NSPE,1007) AT
         IF(LNG.EQ.2) WRITE(NSPE,1008) AT
+      ENDIF
       ENDIF
 1007  FORMAT('TEMPS = ',F13.5)
 1008  FORMAT('TIME  = ',F13.5)
@@ -300,8 +303,10 @@
 !
         DO ILEO=1,NLEO
           II=NOLEO(ILEO)
+            II_ALL=P_ISUM(II)
           IF(II.GT.0) THEN
-          IF(MESH%ELTCAR%I(II).NE.0) THEN
+               IF((MESH%ELTCAR%I(II).NE.0).OR.
+     &             (II.EQ.II_ALL)) THEN
             DO JF=1,NF
               DO K=1,NPLAN
                 AUXIL(K,JF)=F(II,K,JF)
@@ -337,14 +342,14 @@
             ENDDO
             CLOSE(ID,STATUS='DELETE')
           ENDDO
+            IF (TISPEF(1:1).NE.' ') THEN
           DO JF=1,NF
             WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &                                (F_INTF(ILEO,JF),ILEO=1,NLEO)
           ENDDO
         ENDIF
-!
+         ENDIF
       ELSE
-!
         DO ILEO=1,NLEO
           II=NOLEO(ILEO)
           DO JF=1,NF
@@ -359,14 +364,17 @@
      &                  AUXIL,NPSPE,ISTAT)
           CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
         ENDDO
+         IF (TISPEF(1:1).NE.' ') THEN
         DO JF=1,NF
           WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &                                (F_INTF(ILEO,JF),ILEO=1,NLEO)
         ENDDO
+         ENDIF
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
+      DEALLOCATE(F_INTF)
       RETURN
       END
