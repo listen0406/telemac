@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   31/05/2011
+! ARTEMIS   V7P2                                     Nov 2016
 !***********************************************************************
 !
 !brief    ALLOCATES STRUCTURES.
@@ -55,6 +55,17 @@
 !+       25/05/2015
 !+       V7P0
 !+       Modification to comply with the hermes module
+!
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   Allocations for TETAPS, ALFAPS and HBS
+!
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   Declaration of VARNIM, which holds HHO and PHAS to be written to
+!+   ART_FILES(ARTAMP)%NAME
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -113,7 +124,7 @@
 !
       CALL ALMESH(MESH,'MESH  ',IELM,SPHERI,CFG,
      &            ART_FILES(ARTGEO)%FMT,ART_FILES(ARTGEO)%LU,
-     &            EQUA)
+     &            EQUA,0)
 !
 !
 !     ALIAS FOR CERTAIN COMPONENTS OF MESH
@@ -199,7 +210,12 @@
       CALL BIEF_ALLVEC(1,ALFAP,'ALFAP ',IELMB, 1 , 2 ,MESH)
 !     STORAGE OF TETAP FOR AUTOMATIC REFLEXION ANGLE CALCULATION
       CALL BIEF_ALLVEC(1,TETAPM,'TETAPM',IELMB, 1 , 2 ,MESH)
-      CALL BIEF_ALLVEC(1,TETAPS,'TETAPS',IELMB, 1 , 2 ,MESH)
+!     STORAGE OF TETAP AND ALFAP VALUES
+!     FOR LECLIM (SECOND DIMENSION=2 FOR THE EQUIVALENT OF UBOR)
+      CALL BIEF_ALLVEC(1,TETAPS,'TETAPS',IELMB, 2 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,ALFAPS,'ALFAPS',IELMB, 2 , 2 ,MESH)
+!     STORAGE OF HB VALUES
+      CALL BIEF_ALLVEC(1,HBS,'HBS   ',IELMB, 1 , 2 ,MESH)
 
 ! WAVE HEIGHT AND ANGLE OF WAVE ATTACK FOR OPEN BOUNDARIES
 ! (ANGLE FROM X AXIS)
@@ -511,6 +527,15 @@
       CALL ADDBLO(VARSOR,SXY)
 ! 26
       CALL ADDBLO(VARSOR,SYY)
+!
+! BUILDS THE BLOCK THAT CONNECTS A VARIABLE NAME
+! TO ITS ARRAY
+!
+      CALL ALLBLO(VARNIM,'VARNIM')
+! 01
+      CALL ADDBLO(VARNIM,HHO)
+! 02
+      CALL ADDBLO(VARNIM,PHAS)
 !
 !***********************************************************************
 !

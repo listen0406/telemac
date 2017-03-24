@@ -25,10 +25,9 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
-!###> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!
-!###< JR @ RWTH
+!##< JR @ RWTH
       IMPLICIT NONE
 
       INTEGER I , ITERMU
@@ -37,10 +36,10 @@
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG,ATAN
-!###> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
 !      DOUBLE PRECISION P_DMAX
 !      EXTERNAL P_DMAX
-!###< JR @ RWTH
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

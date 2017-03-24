@@ -35,9 +35,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       SELECT CASE (IVAR)
-!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  BEGIN  JR2016
 !! COMPAD-DCO  original code
-!!#if defined( COMPAD_DCO_T1S )
+!!#if defined COMPAD_DCO_T1S
 !!      CASE(1)
 !!!?        CALL DCO_T1S_GET( PHIR%R, ADOBJ%R, 1 )
 !!        ADOBJ%R => PHIR%R
@@ -70,7 +70,7 @@
 !!        ENDIF
 !!        CALL PLANTE(1)
 !!      END SELECT
-!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  END    JR2016
 !
 !-----------------------------------------------------------------------
 !

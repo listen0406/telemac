@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P1
+! ARTEMIS   V7P2
 !***********************************************************************
 !
 !brief    SOLVES THE MODIFIED BERKHOFF EQUATION.
@@ -36,6 +36,13 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   cleaned up declaration / initialisation for NVARCL and ISTO (not used)
+!+   modified call to LECLIM to harvest HB, TETAP, ALFAP and RP values
+!+   from the cli file
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -49,10 +56,9 @@
 !-----------------------------------------------------------------------
 !
       USE DECLARATIONS_SPECIAL
-!###> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
-!
-!###< JR @ RWTH
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 ! INTEGERS
@@ -60,7 +66,7 @@
       INTEGER LT,NPERBA,ITERMUR, I , LF
       INTEGER NELBRD,NPFMAX,NELBRX
 !      INTEGER LPER,LDIR
-      INTEGER ALIRE(MAXVAR)
+      INTEGER RECORD
 !
 ! VARIABLE FOR SUBROUTINE DISMOY
 !
@@ -72,7 +78,6 @@
 !
 ! VARIABLES FOR CALLS TO TELEMAC-2D SUBROUTINES
 !
-      INTEGER NVARCL,ISTO
       DOUBLE PRECISION LAMBD0
       LOGICAL RESU,FROVAR,PROLIN,TRAC
 !
@@ -80,31 +85,38 @@
 !
       DOUBLE PRECISION BID,ECRHMU,MODHMU,PONDER
 !
-!###> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
+!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
 !      INTEGER  P_IMAX,P_IMIN
 !      DOUBLE PRECISION P_DMIN
 !      EXTERNAL P_IMAX,P_IMIN,P_DMIN
-!###< JR @ RWTH
+!##< JR @ RWTH
 !
-!###> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA HIST /9999.D0/
       PARAMETER ( HIST = 9999.D0 )
-!###< JR @ RWTH
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
 !  VARIABLES TO READ IF COMPUTATION IS CONTINUED :
 !  0 : DISCARD    1 : READ  (SEE SUBROUTINE NOMVAR)
 !
-      DATA ALIRE /1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA ALIRE /1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
+      INTEGER :: ALIRE(MAXVAR) = (/ 1,(0,I=2,MAXVAR) /)
+!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
-      RADDEG = 180.D0/3.141592654D0
-!
+!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+      DOUBLE PRECISION PI
+      PI = 4.D0 * ATAN( 1.D0 )
+      RADDEG = 180.D0 / PI
+!      RADDEG = 180.D0/3.141592654D0
+!< SEB @ HRW
 !
 !=======================================================================
 !
@@ -145,15 +157,6 @@
       PROLIN = .FALSE.
       SPHERI = .FALSE.
       TRAC   = .FALSE.
-      NVARCL = 0
-!
-! IN TELEMAC-2D, LIHBOR = KINC IS AUTOMATICALLY CHANGED TO KSORT
-! HAS TO MODIFY THE VALUE OF KINC FOR PREDA2, TO AVOID THIS AUTOMATIC CHANGE
-! IN ADDITION, IN TELEMAC-2D, LIHBOR = KADH (NOT KNOWN HERE) GENERATES
-! A MESSAGE. TO AVOID IT, ISTO IS ALSO USED IN PLACE OF KADH.
-!
-!
-      ISTO = 100
 !
 !-----------------------------------------------------------------------
 !
@@ -161,18 +164,24 @@
 !
 ! CCP : WARNING :
 !       V6P2 LECLIM_ARTEMIS IS NOT USED ANYMORE.
-!       IN LECLIM we use 0 0 0 0 0 0 values for KENT,KENTU, etc...
+!       IN LECLIM we use KENT KENTU 0 0 0 0 values for KENT,KENTU, etc...
 !       This way LECLIM ONLY READ the boundary conditions file and
-!       DO NOT CHANGE the LIHBOR values
+!       DO NOT CHANGE the LIHBOR values when LIHBOR=KINC, OR GENERATE A
+!       MESSAGE when LIHBOR=KADH
+!       AND DOES NOT RESET (TETAPS,ALFAPS) if LIUBOR=KENT or KENTU
 !
       IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING LECLIM'
-      CALL LECLIM (LIHBOR%I   , LIUBOR%I , ITB1%I , ITB1%I,
-     &             TB1%R      , TB1%R    , TB1%R  , TB1%R ,
-     &             TB1%R      , TB1%R    , TB1%R  ,
-     &             MESH%NPTFR , 'ART'    ,.FALSE. ,
+      CALL LECLIM (LIHBOR%I   , LIUBOR%I , ITB1%I  , ITB1%I,
+     &             HBS%R      , TETAPS%R , ALFAPS%R, TB1%R ,
+     &             RP%R       , TB1%R    , TB1%R   ,
+     &             MESH%NPTFR , 'ART'    ,.FALSE.  ,
      &             ART_FILES(ARTGEO)%FMT,ART_FILES(ARTGEO)%LU,
-     &             0       , 0    , 0 ,  0 , 0 , 0,
+     &             KENT       , KENTU    , 0 ,  0 , 0 , 0  ,
      &             NUMLIQ%I   ,MESH,BOUNDARY_COLOUR%I)
+      DO I=1,NPTFR
+        TETAP%R(I)=TETAPS%R(I)
+        ALFAP%R(I)=ALFAPS%R(I)
+      ENDDO
       IF(DEBUG.GT.0) WRITE(LU,*) '< LECLIM CALLED'
 !
 !-----------------------------------------------------------------------
@@ -221,7 +230,27 @@
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM)        ! START TIME
-      IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'
+!
+!-----------------------------------------------------------------------
+!
+!  IF ANIMATION IS REQUIRED, PREPARES THE OUTPUT FILES
+!
+        IF (ANIMFS) THEN
+           CALL WRITE_HEADER(ART_FILES(ARTAMP)%FMT,
+     &                       ART_FILES(ARTAMP)%LU,
+     &                       TITCAS,
+     &                       MAXVAR,
+     &                       TEXTANIM,
+     &                       SORNIM)
+           CALL WRITE_MESH(ART_FILES(ARTAMP)%FMT,
+     &                     ART_FILES(ARTAMP)%LU,
+     &                     MESH,
+     &                     1,
+     &                     MARDAT,
+     &                     MARTIM)
+        ENDIF
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'
 !
 !-----------------------------------------------------------------------
 !
@@ -243,11 +272,30 @@
      &        NFRLIQ
         IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
       ELSE
-        CALL FRONT2(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,
+        CALL FRONT2(NFRLIQ,
      &        LIHBOR%I,LIUBOR%I,
      &        MESH%X%R,MESH%Y%R,MESH%NBOR%I,MESH%KP1BOR%I,
-     &        IT1%I,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ%I,MAXFRO,
-     &        .FALSE.,MESH%X%R)
+     &        IT1%I,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
+      ENDIF
+      IF(NFRLIQ.GT.MAXFRO) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
+          WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
+          WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
+          WRITE(LU,*) '         DANS LE CODE APPELANT'
+          WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
+          WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+          WRITE(LU,*) '        INCREASE THE KEYWORD'
+          WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+          WRITE(LU,*) '        IN THE CALLING PROGRAM'
+          WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+          WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
+        ENDIF
+        CALL PLANTE(1)
+        STOP
       ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) '< LIQUID BOUNDARIES PREPARED'
 ! LOCATES THE BOUNDARIES
@@ -368,16 +416,32 @@
       CALL OS('X=C     ', MCOS , SBID , SBID , 0.D0 )
       CALL OS('X=C     ', MSIN , SBID , SBID , 0.D0 )
 !
+!-----------------------------------------------------------------------
 !
-! IN MULTIDIRECTIONAL RANDOM SEA, THE DIRECTIONS OF PROPAGATION
-! (AT THE BOUNDARY) HAVE BEEN CALCULATED IN DALE.
+! START OF DIRECTION LOOP
+!
+!     PRINT NEW VALUE OF THE DIRECTION
+!
+!     IN MULTIDIRECTIONAL RANDOM SEA, THE DIRECTIONS OF PROPAGATION
+!     (AT THE BOUNDARY) HAVE BEEN CALCULATED IN DALE.
 !
 200   IF (ALEMUL) THEN
         CALL OS('X=C     ', TETAB ,SBID,SBID, DALE%R(LDIR) )
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
         CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
+      ELSE
+!
+! TETAB = TETAH IN THE CASE OF UNIDIRECTIONAL WAVES,
+! SUCH THAT TETAB CAN BE USED CONSISTENTLY
+!
+        CALL OS('X=C     ', TETAB ,SBID,SBID, TETAH )
       ENDIF
+!
+!
+!-----------------------------------------------------------------------
+!
+! START OF PERIOD LOOP
 !
 100   CONTINUE
 !
@@ -395,7 +459,7 @@
 !
 !=======================================================================
 !
-! : 2                  INITIALISES
+! : 2          INITIALISES
 !
 !=======================================================================
 !
@@ -408,7 +472,7 @@
 !
 !=======================================================================
 !
-! : 3                  BOUNDARY CONDITIONS
+! : 3          BOUNDARY CONDITIONS
 !
 !=======================================================================
 !
@@ -419,16 +483,21 @@
       IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING BORH'
       CALL BORH
       IF(DEBUG.GT.0) WRITE(LU,*) '< BORH CALLED'
-!     IMPOSE THE OLD TETAP TO THE BOUNDARY EXCEPT FOR THE FIRST COMPUTATION
-      IF ((LANGAUTO).AND.(LT.GT.0)) THEN
+!##> SEB @ HRW
+!     REASSIGNS TETAP TO THE IMPOSED USER VALUE
+!      IF ((LANGAUTO).AND.(LT.GT.0)) THEN
+      IF( LANGAUTO ) THEN
         DO I=1,NPTFR
-          TETAP%R(I)=TETAPM%R(I)
+          TETAP%R(I)=TETAPS%R(I)
+!          TETAP%R(I)=TETAPM%R(I)
         ENDDO
       ENDIF
+!##< SEB @ HRW
+!
 ! ===================================================================================
 !
-! : 3 . 1              BOUNDARY CONDITIONS FOR RANDOM SPECTRUM
-!                      ---------------------------------------
+! : 3.1        BOUNDARY CONDITIONS FOR RANDOM SPECTRUM
+!              ---------------------------------------
 ! CALCULATES THE BOUNDARY CONDITIONS ON THE POTENTIAL FROM USER INPUT.
 ! RANDOM INCIDENT WAVE for freq i : HBi = Hs/sqrt(Ndale*Npale)
 ! This way Hs**2 = (HB1**2+HB2**2+...+HBN**2)
@@ -465,7 +534,7 @@
 !
 !=======================================================================
 !
-! : 4                  SOLVES THE BERKHOFF EQUATION
+! : 4          SOLVES THE BERKHOFF EQUATION
 !
 !=======================================================================
 !
@@ -538,38 +607,34 @@
 !
 !=======================================================================
 !
-! : 7                  PRINTS OUT THE RESULTS
+! : 7          PRINTS OUT THE RESULTS NOW IF REGULAR SEAS
 !
 !=======================================================================
 !
-!
-! FOR RANDOM SEAS,
-! OUTPUTS ONLY AT THE PEAK PERIOD
 !
       IF (.NOT.ALEMON .AND. .NOT.ALEMUL) THEN
 !
-!=======================================================================
-!
-!     CONVERTS INCI INTO DEGREES
-!
-!=======================================================================
+! CONVERTS INCI INTO DEGREES
 !
         CALL OS('X=CX    ', INCI , SBID , SBID , RADDEG )
 !
 ! RUBENS FILE
 !
+! FOR REGULAR SEAS,
+! TIME IS THE WAVE PERIOD: PER
+!
         IF(DEBUG.GT.0) WRITE(LU,*) '> WRITING RESULT FILE'
+        RECORD = 0
+        IF(BALAYE) RECORD = LT
         CALL BIEF_DESIMP(ART_FILES(ARTRES)%FMT,VARSOR,
-     &            NPOIN,ART_FILES(ARTRES)%LU,'STD',PER,0,
+     &            NPOIN,ART_FILES(ARTRES)%LU,'STD',PER,RECORD,
      &            LISPRD,LEOPRD,
      &            SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULT FILE WRITTEN'
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
-!              COMPARISON AGAINST A REFERENCE FILE
-!
-!=======================================================================
+!     COMPARISON AGAINST A REFERENCE FILE
 !
 !     THE VALIDA SUBROUTINE FROM THE BIEF LIBRARY IS STANDARD.
 !     IT CAN BE MODIFIED BY THE USER FOR THEIR PARTICULAR CASE.
@@ -589,16 +654,34 @@
 !
 !=======================================================================
 !
-! : 8                  GOES TO NEXT PERIOD
+! : 7.1        STARTS WRITING OUTPUT IF ANIMATION IS REQUIRED
 !
 !=======================================================================
 !
-! IF SWEEPS A RANGE OF PERIODS
+      IF (ANIMFS) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> WRITING AMP AND PHASE FILE'
+        CALL BIEF_ANIMP(ART_FILES(ARTAMP)%FMT,VARNIM,NPOIN,
+     &  ART_FILES(ARTAMP)%LU,'STD',PER,LT,LDIR,TEXTANIM,NPALE)
+        IF(DEBUG.GT.0) WRITE(LU,*) '< WRITING AMP AND PHASE FILE'
+      ENDIF
+!
+!
+!=======================================================================
+!
+! : 8          GOES TO NEXT COMPUTATION
+!
+!=======================================================================
+!
+!=======================================================================
+!
+! IF SWEEPS A RANGE OF PERIODS, DOES THE NEXT PERIOD
+!
+!=======================================================================
 !
       IF (BALAYE) THEN
         LT   = LT  + 1
         LPER = LPER + 1
-        IF (LPER.LE.NPALE) THEN
+        IF (LPER.LE.NPERBA) THEN
           PER  = PER + PERPAS
           GOTO 100
         ENDIF
@@ -629,16 +712,18 @@
           CALL CALUEB2
           IF(DEBUG.GT.0) WRITE(LU,*) '< CALUEB2 CALLED'
 !
-!
 !         GOES TO NEXT PERIOD
+!
           LPER = LPER + 1
           IF (LPER.LE.NPALE) THEN
             PER = PALE%R(LPER)
             GOTO 100
           ENDIF
-
-!         GOES TO NEXT DIRECTION
+!
+!         WHEN ALL PERIODS HAVE BEEN RUN, GOES TO NEXT DIRECTION
+!         AND RESETS LPER TO 1
 !         UPDATE OF PALE IF SPECTRUM FROM TOMAWAC
+!
           LDIR = LDIR + 1
           IF (CHAINTWC) THEN
             DO I=1,NPALE
@@ -750,6 +835,8 @@
 !              PRIVE%ADR(4)%P%R(I) = PERPIC
 !            ENDDO
 !
+! FOR RANDOM SEAS,
+! TIME IS THE PEAK WAVE PERIOD: PERPIC
       IF(DEBUG.GT.0) WRITE(LU,*) '> WRITES RESULTS'
           CALL BIEF_DESIMP(ART_FILES(ARTRES)%FMT,VARSOR,
      &            NPOIN,ART_FILES(ARTRES)%LU,'STD',PERPIC,0,

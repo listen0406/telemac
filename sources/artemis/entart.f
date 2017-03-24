@@ -59,16 +59,22 @@
 !
 !-----------------------------------------------------------------------
 !
-      DATA TEXTFR / 'PERIODE     ' ,
-     &              ' SECONDES   ' ,
-     &              'DIRECTION   ' ,
-     &              ' DEGRES     ' ,
-     &              '            ' /
-      DATA TEXTGB / 'PERIOD      ' ,
-     &              ' SECONDS    ' ,
-     &              'DIRECTION   ' ,
-     &              ' DEGREES    ' ,
-     &              '            ' /
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA TEXTFR /
+      PARAMETER ( TEXTFR = (/
+     &    'PERIODE                         ' ,
+     &    ' SECONDES                       ' ,
+     &    'DIRECTION                       ' ,
+     &    ' DEGRES                         ' ,
+     &    '                                ' /) )
+!      DATA TEXTGB /
+      PARAMETER ( TEXTGB = (/
+     &    'PERIOD                          ' ,
+     &    ' SECONDS                        ' ,
+     &    'DIRECTION                       ' ,
+     &    ' DEGREES                        ' ,
+     &    '                                ' /) )
+!##< SEB @ HRW
 !
 ! REGULAR WAVES
 !

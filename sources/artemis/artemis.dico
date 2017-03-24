@@ -3,13 +3,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-31
+/       1-32
 /  - REAL (REEL):
 /       1-33
 /  - LOGICAL (LOGIQUE):
 /       1-17
 /  - CHARACTER (CARACTERE):
-/       1-36, 55-57, 99-101
+/       1-40, 55-57, 99-101
 /
 /-------------------------------------------------------------------------------
 /
@@ -26,7 +26,6 @@ RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES'
 COMPORT =
  'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-CHOIX = 'geo'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU = 1
 AIDE = '
@@ -46,7 +45,8 @@ RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'TYPE DU BINAIRE'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'TYPE OF BINARY'
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*TYPE DU BINAIRE")
 IS VALEUR (Blue)'
-CHOIX = '"IBM"';'"I3E"';'"STD"'
+CHOIX = 'IBM';'I3E';'STD'
+CHOIX1 = 'IBM';'I3E';'STD'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU = 2
 AIDE = '
@@ -317,17 +317,17 @@ COMPORT = 'Foreground ("PARAMETRES NUMERIQUES,SOLVEUR")
  IS VALEUR (Blue)'
 NIVEAU = 2
 CHOIX =
-'0= "pas de preconditionnement"';
-'2= "preconditionnement diagonal"';
-'3= "preconditionnement bloc-diagonal"';
-'5= "preconditionnement diagonal en valeur absolue"';
-'7= "preconditionnement de Crout par element"'
+'0="pas de preconditionnement"';
+'2="preconditionnement diagonal"';
+'3="preconditionnement bloc-diagonal"';
+'5="preconditionnement diagonal en valeur absolue"';
+'7="preconditionnement de Crout par element"'
 CHOIX1 =
-'0= "no preconditioning"';
-'2= "diagonal preconditioning"';
-'3= "block-diagonal preconditioning"';
-'5= "absolute value diagonal preconditioning"';
-'7= "Crout preconditioning"'
+'0="no preconditioning"';
+'2="diagonal preconditioning"';
+'3="block-diagonal preconditioning"';
+'5="absolute value diagonal preconditioning"';
+'7="Crout preconditioning"'
 AIDE = '
 Permet de preconditionner le systeme de l''etape de propagation afin
 d''accelerer la convergence lors de sa resolution.
@@ -368,23 +368,23 @@ COMPORT = 'Foreground ("PARAMETRES NUMERIQUES,SOLVEUR")
 IS VALEUR (Blue)'
 NIVEAU = 2
 CHOIX =
-'1 = "gradient conjugue"';
-'2 = "residu conjugue"';
-'3 = "gradient conjugue sur equation normale"';
-'4 = "erreur minimale"';
-'5 = "gradient conjugue carre (non programme)"';
-'6 = "CGSTAB"';
-'7 = "GMRES"';
-'8 = "direct"'
+'1="gradient conjugue"';
+'2="residu conjugue"';
+'3="gradient conjugue sur equation normale"';
+'4="erreur minimale"';
+'5="gradient conjugue carre (non programme)"';
+'6="CGSTAB"';
+'7="GMRES"';
+'8="direct"'
 CHOIX1 =
-'1 = "conjugate gradient"';
-'2 = "conjugate residual"';
-'3 = "conjugate gradient on a normal equation"';
-'4 = "minimum error"';
-'5 = "squared conjugate gradient"';
-'6 = "CGSTAB"';
-'7 = "GMRES"';
-'8 = "direct"'
+'1="conjugate gradient"';
+'2="conjugate residual"';
+'3="conjugate gradient on a normal equation"';
+'4="minimum error"';
+'5="squared conjugate gradient"';
+'6="CGSTAB"';
+'7="GMRES"';
+'8="direct"'
 AIDE = '
 Permet de choisir le solveur utilise pour la resolution de l''etape de
 propagation. Toutes les methodes proposees actuellement s''apparentent
@@ -443,13 +443,13 @@ COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*STANDARD")
 IS VALEUR (Red)'
 NIVEAU= 2
 CHOIX=
-'1 =LEONARD';
-'2 =RUBENS';
-'3 =SELAFIN'
+'1="LEONARD"';
+'2="RUBENS"';
+'3="SELAFIN"'
 CHOIX1=
-'1 =LEONARD';
-'2 =RUBENS';
-'3 =SELAFIN'
+'1="LEONARD"';
+'2="RUBENS"';
+'3="SELAFIN"'
 APPARENCE = 'LISTE IS EDITABLE'
 AIDE = '
 Adapte la lecture du FICHIER DE GEOMETRIE au standard choisi pour
@@ -477,13 +477,13 @@ COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*STANDARD")
 IS VALEUR (Red)'
 NIVEAU= 2
 CHOIX=
-'1 =LEONARD';
-'2 =RUBENS';
-'3 =SELAFIN'
+'1="LEONARD"';
+'2="RUBENS"';
+'3="SELAFIN"'
 CHOIX1=
-'1 =LEONARD';
-'2 =RUBENS';
-'3 =SELAFIN'
+'1="LEONARD"';
+'2="RUBENS"';
+'3="SELAFIN"'
 APPARENCE = 'LISTE IS EDITABLE'
 AIDE = '
 Standard du fichier des resultats :
@@ -536,13 +536,13 @@ COMPORT = 'Foreground ("PARAMETRES PHYSIQUES*HOULE ALEATOIRE")
 IS VALEUR (Blue)'
 NIVEAU= 1
 CHOIX =
-  '1.0 = " spectre de Pierson-Moskowitz"';
-  '3.3 = " spectre de JONSWAP moyen"';
-  '0.0 = " spectre au choix"'
+  '1.0=" spectre de Pierson-Moskowitz"';
+  '3.3=" spectre de JONSWAP moyen"';
+  '0.0=" spectre au choix"'
 CHOIX1 =
-  '1.0 = "Pierson-Moskowitz"';
-  '3.3 = "JONSWAP moyen"';
-  '0.0 = "any spectre"'
+  '1.0="Pierson-Moskowitz"';
+  '3.3="JONSWAP moyen"';
+  '0.0="any spectre"'
 AIDE = '
 Valeur utilisee avec l''option :
   HOULE ALEATOIRE MONODIRECTIONNELLE = OUI
@@ -744,17 +744,17 @@ COMPORT = 'Foreground ("EQUATIONS CONDITIONS INITIALES")
 IS VALEUR (Brown)'
 NIVEAU = 1
 CHOIX =
-'"COTE NULLE"';
-'"COTE CONSTANTE"';
-'"HAUTEUR NULLE"';
-'"HAUTEUR CONSTANTE"';
-'"PARTICULIERES"'
+'COTE NULLE';
+'COTE CONSTANTE';
+'HAUTEUR NULLE';
+'HAUTEUR CONSTANTE';
+'PARTICULIERES'
 CHOIX1 =
-'"ZERO ELEVATION"';
-'"CONSTANT ELEVATION"';
-'"ZERO DEPTH"';
-'"CONSTANT DEPTH "';
-'"SPECIAL"'
+'ZERO ELEVATION';
+'CONSTANT ELEVATION';
+'ZERO DEPTH';
+'CONSTANT DEPTH ';
+'SPECIAL'
 /APPARENCE = 'LISTE  IS EDITABLE'
 AIDE = '
 Permet de definir les conditions initiales sur les hauteurs d''eau.
@@ -1154,19 +1154,19 @@ CHOIX =
 'V0="vitesse v en surface a t=0"';
 'ZS="cote de la surface libre"';
 'ZF="fond"';
-'HW="hauteur d''eau au repos"';
+'HW="hauteur d eau au repos"';
 'C="vitesse de phase"';
 'CG="vitesse de groupe"';
-'K="nombre d''onde"';
+'K="nombre d onde"';
 'PHIR="potentiel reel"';
 'PHII="potentiel imaginaire"';
 'D="prive(1,1)"';
 'E="prive(1,2)"';
 'F="prive(1,3)"';
 'G="prive(1,4)"';
-'T01="premi�re p�riode moyenne spectrale"';
-'T02="deuxi�me p�riode moyenne spectrale"';
-'TM="troisi�me p�riode moyenne spectrale"';
+'T01="premiere periode moyenne spectrale"';
+'T02="deuxieme periode moyenne spectrale"';
+'TM="troisieme periode moyenne spectrale"';
 'FX="force en X"';
 'FY="force en Y"';
 'INC="incidence de la houle"';
@@ -1225,9 +1225,9 @@ Les possibilites offertes sont les suivantes :
     - E prive(1,2) (variable 14)
     - F prive(1,3) (variable 15)
     - G prive(1,4) (variable 16)
-    - T01 premi�re p�riode moyenne spectrale
-    - T02 deuxi�me p�riode moyenne spectrale
-    - TM troisi�me p�riode moyenne spectrale
+    - T01 premiere periode moyenne spectrale
+    - T02 deuxieme periode moyenne spectrale
+    - TM troisieme periode moyenne spectrale
     - FX force en X
     - FY force en Y
     - INC incidence de la houle
@@ -1308,19 +1308,19 @@ CHOIX =
 'V0="vitesse v en surface a t=0"';
 'ZS="cote de la surface libre"';
 'ZF="fond"';
-'HW="hauteur d''eau au repos"';
+'HW="hauteur d eau au repos"';
 'C="vitesse de phase"';
 'CG="vitesse de groupe"';
-'K="nombre d''onde"';
+'K="nombre d onde"';
 'PHIR="potentiel reel"';
 'PHII="potentiel imaginaire"';
 'D="prive(1,1)"';
 'E="prive(1,2)"';
 'F="prive(1,3)"';
 'G="prive(1,4)"';
-'T01="premi�re p�riode moyenne spectrale"';
-'T02="deuxi�me p�riode moyenne spectrale"';
-'TM="troisi�me p�riode moyenne spectrale"';
+'T01="premiere periode moyenne spectrale"';
+'T02="deuxieme periode moyenne spectrale"';
+'TM="troisieme periode moyenne spectrale"';
 'FX="force en X"';
 'FY="force en Y"';
 'INC="incidence de la houle"';
@@ -1375,7 +1375,7 @@ TYPE = CARACTERE
 INDEX = 7
 MNEMO = 'NOMFOR'
 TAILLE = 0
-SUBMIT = 'INUTILE;artfort.f;FACUL;ASC;LIT;FORTRAN'
+SUBMIT = 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
 DEFAUT = 'DEFAUT'
 DEFAUT1 = 'DEFAUT'
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
@@ -1401,7 +1401,6 @@ DEFAUT1 = ' '
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-CHOIX = 'cas'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU= 1
 AIDE = '
@@ -1421,7 +1420,6 @@ SUBMIT = 'NLIM-READ;ARTCLI;OBLIG;ASC;LIT;CONLIM'
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-CHOIX = 'conlim'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU= 1
 AIDE = '
@@ -1445,7 +1443,6 @@ DEFAUT1 = ' '
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-CHOIX = 'resu'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU= 1
 AIDE = '
@@ -1470,8 +1467,8 @@ NOM1 = 'RELEASE'
 TYPE = CARACTERE
 INDEX = 11
 TAILLE = 0
-DEFAUT =  V7P1
-DEFAUT1 = V7P1
+DEFAUT =  'TRUNK'
+DEFAUT1 = 'TRUNK'
 RUBRIQUE = 'ENTREES-SORTIES,GENERALITES';'CALCUL'
 RUBRIQUE1 = 'INPUT-OUTPUT,INFORMATION';'COMPUTATIONAL INFORMATION'
 COMPORT = 'Foreground ("ENTREES-SORTIES,GENERALITES*CALCUL")
@@ -1573,7 +1570,6 @@ DEFAUT1 = ' '
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-CHOIX = 'fond'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU= 1
 AIDE = '
@@ -1598,7 +1594,6 @@ DEFAUT1 = ' '
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-CHOIX = 'binaire1'
 APPARENCE = 'LISTE IS EDITABLE'
 NIVEAU= 1
 AIDE = '
@@ -1794,7 +1789,8 @@ RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'TYPE OF BINARY'
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*TYPE DU BINAIRE")
 IS VALEUR (Red)'
 NIVEAU= 2
-CHOIX = '"IBM"';'"I3E"';'"STD"'
+CHOIX = 'IBM';'I3E';'STD'
+CHOIX1 = 'IBM';'I3E';'STD'
 APPARENCE = 'LISTE IS EDITABLE'
 AIDE = '
 Type du binaire utilise pour l''ecriture du fichier de geometrie.
@@ -1870,7 +1866,7 @@ Donne la precision requise pour les sous-iterations du calcul
 automatique de cos(TETAP).                                   '
 AIDE1 = '
 Fixes the accuracy requested for sub-iterations necessary to
-determine value of TETAP (criterion on cos(TETAP).           '
+determine value of TETAP (criterion on cos(TETAP)).'
 
 
 NOM = 'DEFERLEMENT'
@@ -2049,11 +2045,11 @@ COMPORT = 'Foreground
 IS VALEUR (Blue)'
 NIVEAU= 1
 CHOIX=
-'1 = "BATTJES \& JANSSEN"';
-'2 = "DALLY"'
+'1="BATTJES \& JANSSEN"';
+'2="DALLY"'
 CHOIX1=
-'1 = "BATTJES \& JANSSEN"';
-'2 = "DALLY"'
+'1="BATTJES \& JANSSEN"';
+'2="DALLY"'
 AIDE = '
 Specifie la formulation choisie pour le coefficient de dissipation
 par deferlement. N''est effectif qu''en Houle reguliere.
@@ -2351,20 +2347,27 @@ COMPORT = 'Foreground
 ("DISSIPATION*FROTTEMENT*GENERALITES")
 IS VALEUR (Blue)'
 NIVEAU= 1
-CHOIX=
-'1.793E-6 = " 1.793E-6 : Pour une temperature de 0 C."';
-'1.567E-6 = " 1.567E-6 : Pour une temperature de 4 C."';
-'1.237E-6 = " 1.237E-6 : Pour une temperature de 12 C."';
-'1.112E-6 = " 1.112E-6 : Pour une temperature de 16 C."';
-'1.011E-6 = " 1.011E-6 : Pour une temperature de 20 C."';
-'0.802E-6 = " 0.802E-6 : Pour une temperature de 30 C."';
-'0.661E-6 = " 0.661E-6 : Pour une temperature de 40 C."';
-'1.0E-6   = " 1.0E-6   : Valeur par defaut"'
 APPARENCE = 'LISTE IS SELECT'
 AIDE = '
-viscosite cinematique du fluide (eau) en m2/s.'
+viscosite cinematique du fluide (eau) en m2/s.
+1.793E-6 : Pour une temperature de 0 C.
+1.567E-6 : Pour une temperature de 4 C.
+1.237E-6 : Pour une temperature de 12 C.
+1.112E-6 : Pour une temperature de 16 C.
+1.011E-6 : Pour une temperature de 20 C.
+0.802E-6 : Pour une temperature de 30 C.
+0.661E-6 : Pour une temperature de 40 C.
+1.0E-6   : Valeur par defaut'
 AIDE1 = '
-Kinematic viscosity of the fluid (water) in m2/s.'
+Kinematic viscosity of the fluid (water) in m2/s.
+1.793E-6 : Pour une temperature de 0 C.
+1.567E-6 : Pour une temperature de 4 C.
+1.237E-6 : Pour une temperature de 12 C.
+1.112E-6 : Pour une temperature de 16 C.
+1.011E-6 : Pour une temperature de 20 C.
+0.802E-6 : Pour une temperature de 30 C.
+0.661E-6 : Pour une temperature de 40 C.
+1.0E-6   : Valeur par defaut'
 
 NOM = 'DIAMETRE90'
 NOM1 = 'DIAMETER90'
@@ -2380,20 +2383,25 @@ COMPORT = 'Foreground
 ("DISSIPATION*FROTTEMENT*GENERALITES")
 IS VALEUR (Blue)'
 NIVEAU= 1
-CHOIX=
-'1.0E-3 = " 1.0E-3     : Pour des sables tres grossiers"';
-'0.5E-3 = " 0.5E-3     : Pour des sables grossiers"';
-'0.25E-3 = " 0.25E-3   : Pour des sables moyens"';
-'0.125E-3 = " 0.125E-3 : Pour des sables fins"';
-'0.062E-3 = " 0.062E-3 : Pour des sables tres fins"';
-'0.15E-3 = " 0.15E-3   : Valeur par defaut"'
 APPARENCE = 'LISTE IS SELECT'
 AIDE = '
 DIAM90 represente le diametre maximum, en m, de 90% en poids des
-sediments.'
+sediments.
+1.0E-3   : Pour des sables tres grossiers
+0.5E-3   : Pour des sables grossiers
+0.25E-3  : Pour des sables moyens
+0.125E-3 : Pour des sables fins
+0.062E-3 : Pour des sables tres fins
+0.15E-3  : Valeur par defaut'
 AIDE1 = '
 DIAM90 is the maximum grain diameter, in m, which defines 90% of
-the total weight of sediment.'
+the total weight of sediment.
+1.0E-3   : Pour des sables tres grossiers
+0.5E-3   : Pour des sables grossiers
+0.25E-3  : Pour des sables moyens
+0.125E-3 : Pour des sables fins
+0.062E-3 : Pour des sables tres fins
+0.15E-3  : Valeur par defaut'
 
 
 NOM = 'DIAMETRE50'
@@ -2410,22 +2418,27 @@ COMPORT = 'Foreground
 ("DISSIPATION*FROTTEMENT*GENERALITES")
 IS VALEUR (Blue)'
 NIVEAU= 1
-CHOIX=
-'0.660E-3 = " 0.66E-3     : Pour des sables tres grossiers"';
-'0.33E-3 = " 0.33E-3     : Pour des sables grossiers"';
-'0.17E-3 = " 0.17E-3   : Pour des sables moyens"';
-'0.083E-3 = " 0.083E-3 : Pour des sables fins"';
-'0.040E-3 = " 0.040E-3 : Pour des sables tres fins"';
-'0.10E-3 = " 0.10E-3   : Valeur par defaut"'
 APPARENCE = 'LISTE IS SELECT'
 AIDE = '
 DIAM50 represente le diametre maximum de 50% en poids des
 sediments. En general, on a DIAM90 = 1.5 * DIAM50
-DIAM50 est plus souvent donne dans des tables'
+DIAM50 est plus souvent donne dans des tables
+0.66E-3  : Pour des sables tres grossiers
+0.33E-3  : Pour des sables grossiers
+0.17E-3  : Pour des sables moyens
+0.083E-3 : Pour des sables fins
+0.040E-3 : Pour des sables tres fins
+0.10E-3  : Valeur par defaut'
 AIDE1 = '
 DIAM50 is the maximum grain diameter, in m, which defines 50% of
 the total weight of sediment. Usually, we have
-DIAM90 = 1.5 * DIAM50. DIAM50 is a more common value used.'
+DIAM90 = 1.5 * DIAM50. DIAM50 is a more common value used.
+0.66E-3  : Pour des sables tres grossiers
+0.33E-3  : Pour des sables grossiers
+0.17E-3  : Pour des sables moyens
+0.083E-3 : Pour des sables fins
+0.040E-3 : Pour des sables tres fins
+0.10E-3  : Valeur par defaut'
 
 NOM = 'MASSE VOLUMIQUE DU SEDIMENT'
 NOM1 = 'SEDIMENT SPECIFIC WEIGHT'
@@ -2576,10 +2589,15 @@ COMPORT = 'Foreground
 IS VALEUR (BLUE)'
 NIVEAU= 1
 CHOIX=
-' 1 = " 1: Pour le regime laminaire"';
-' 2 = " 2: Pour le regime turbulent lisse"';
-' 3 = " 3: Pour le regime turbulent rugueux"';
-' 4 = " 4: Pour le regime transitoire"'
+'1="regime laminaire"';
+'2="regime turbulent lisse"';
+'3="regime turbulent rugueux"';
+'4="regime transitoire"'
+CHOIX1=
+'1="regime laminaire"';
+'2="regime turbulent lisse"';
+'3="regime turbulent rugueux"';
+'4="regime transitoire"'
 APPARENCE= 'LISTE IS SELECT'
 AIDE = '
 Utilise si le mot-cle REGIME HYDRAULIQUE IMPOSE = OUI.
@@ -2604,8 +2622,11 @@ COMPORT = 'Foreground
 IS VALEUR (BLUE)'
 NIVEAU= 1
 CHOIX=
-' 1 = " 1: Formulation de Kostense integrant le calcul de Ue (1986)"';
-' 2 = " 2: Formulation de Putnam \& Johnson (1949)"'
+'1="Formulation de Kostense integrant le calcul de Ue (1986)"';
+'2="Formulation de Putnam \& Johnson (1949)"'
+CHOIX1=
+'1="Formulation de Kostense integrant le calcul de Ue (1986)"';
+'2="Formulation de Putnam \& Johnson (1949)"'
 APPARENCE= 'LISTE IS SELECT'
 AIDE = '
 Utilise avec l''option FROTTEMENT = OUI.
@@ -2703,17 +2724,18 @@ RUBRIQUE1 = 'DISSIPATION';'BOTTOM FRICTION';'INFORMATION'
 COMPORT = 'Foreground
 ("DISSIPATION*FROTTEMENT*GENERALITES")
 IS VALEUR (BLUE)'
-CHOIX=
-'1.0 = " 1.0     : Pour des rides seules"';
-'0.7 = " 0.7     : Pour des rides superposees a des vagues de sable"'
 APPARENCE = 'LISTE IS SELECT'
 NIVEAU= 3
 AIDE = '
 Specifie le coefficient de rides utilise dans la formule de
-Van Rijn pour calculer le facteur de frottement.'
+Van Rijn pour calculer le facteur de frottement.
+1.0 : Pour des rides seules
+0.7 : Pour des rides superposees a des vagues de sable'
 AIDE1 = '
 Fixes the ripples coefficient used in the formulae of Van Rijn
-to calculate the friction factor.'
+to calculate the friction factor.
+1.0 : Pour des rides seules
+0.7 : Pour des rides superposees a des vagues de sable'
 
 NOM = 'NUMERO DE COMPTE'
 NOM1 = 'ACCOUNT NUMBER'
@@ -2853,8 +2875,8 @@ TYPE = CARACTERE
 INDEX = 101
 DEFAUT  = 'METIS'
 DEFAUT1 = 'METIS'
-CHOIX  = '"METIS"';'"SCOTCH"';'"PARMETIS"';'"PTSCOTCH"'
-CHOIX1  = '"METIS"';'"SCOTCH"';'"PARMETIS"';'"PTSCOTCH"'
+CHOIX  = 'METIS';'SCOTCH';'PARMETIS';'PTSCOTCH'
+CHOIX1  = 'METIS';'SCOTCH';'PARMETIS';'PTSCOTCH'
 NIVEAU = 1
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
@@ -2917,6 +2939,7 @@ DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 NIVEAU = 2
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
 AIDE = 'Format du fichier de geometrie.
@@ -2938,6 +2961,7 @@ MNEMO = '?????'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
@@ -2960,6 +2984,7 @@ MNEMO = '?????'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
@@ -2984,6 +3009,7 @@ MNEMO = 'ART\_FILES(ARTTC1)%FMT'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
@@ -3008,6 +3034,7 @@ MNEMO = 'ART\_FILES(ARTBI1)%FMT'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
@@ -3030,6 +3057,7 @@ MNEMO = 'ART\_FILES(ARTBI2)%FMT'
 DEFAUT = 'SERAFIN?'
 DEFAUT1 = 'SERAFIN?'
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
 NIVEAU = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
@@ -3061,15 +3089,15 @@ COMPORT = 'Foreground
 IS VALEUR (Blue)'
 NIVEAU = 1
 CHOIX =
-   ' 0="0=> BERKHOFF SIMPLE                                "';
-   ' 1="1=> PRISE EN COMPTE TERME DE PENTE                 "';
-   ' 2="2=> PRISE EN COMPTE TERME DE COURBURE              "';
-   ' 3="3=> PRISE EN COMPTE DES TERMES DE PENTE ET COURBURE"'
+   '0="BERKHOFF SIMPLE"';
+   '1="PRISE EN COMPTE TERME DE PENTE"';
+   '2="PRISE EN COMPTE TERME DE COURBURE"';
+   '3="PRISE EN COMPTE DES TERMES DE PENTE ET COURBURE"'
 CHOIX1 =
-   ' 0="0=> BERKHOFF SIMPLE                                "';
-   ' 1="1=> PRISE EN COMPTE TERME DE PENTE                 "';
-   ' 2="2=> PRISE EN COMPTE TERME DE COURBURE              "';
-   ' 3="3=> PRISE EN COMPTE DES TERMES DE PENTE ET COURBURE"'
+   '0="BERKHOFF SIMPLE"';
+   '1="PRISE EN COMPTE TERME DE PENTE"';
+   '2="PRISE EN COMPTE TERME DE COURBURE"';
+   '3="PRISE EN COMPTE DES TERMES DE PENTE ET COURBURE"'
 AIDE =
  'PRISE EN COMPTE DES FORTES PENTES ET COURBURES DANS BERKHOFF
    0=> BERKHOFF SIMPLE
@@ -3105,6 +3133,147 @@ AIDE = 'Si oui on appelle le sous-programme checkmesh qui verifie
 la coherence du maillage, points superposes, etc.'
 AIDE1 = 'if this key word is equal to yes, a call to subroutine
 checkmesh will look for errors in the mesh, superimposed points, etc.'
+/
+/  VERSION 7.2
+/
+NOM  = 'ANIMATION DE LA SURFACE LIBRE'
+NOM1 = 'FREE SURFACE ANIMATION'
+TYPE = LOGIQUE
+INDEX = 18
+MNEMO = 'ANIMFS'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE  = 'ENTREES-SORTIES,GRAPHIQUES ET LISTING'
+RUBRIQUE1 = 'INPUT-OUTPUT,GRAPHICS AND LISTING'
+NIVEAU = 1
+AIDE = 'Option utilisee si l on veut produire le fichier de phases
+et amplitudes qui servira a calculer la position de la surface libre
+en tout point du maillage.
+A besoin des noms de FICHIER DES PHASES ET AMPLITUDES et
+FICHIER DE SURFACE LIBRE'
+AIDE1 = 'This option informs that the phase and amplitude file is to
+be generated. This file will be used to determine the free surface
+elevation throughout the model area.
+Remember to give AMPLITUDE AND PHASE FILE and FREE SURFACE FILE'
+
+NOM = 'FICHIER DES PHASES ET AMPLITUDES'
+NOM1 = 'AMPLITUDE AND PHASE FILE'
+TYPE = CARACTERE
+INDEX = 36
+MNEMO = NOMAMP
+TAILLE = 0
+SUBMIT = 'NAMP-READWRITE;ARTAMP;FACUL;BIN;ECR;SELAFIN'
+DEFAUT = ' '
+DEFAUT1 = ' '
+RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
+COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
+CHOIX = 'resuamp'
+APPARENCE = 'LISTE IS EDITABLE'
+NIVEAU= 1
+AIDE = '
+Nom du fichier dans lequel seront ecrits les phases et amplitudes
+pour toutes les periodes et directions simulees dans le fichier des
+parametres.'
+AIDE1 = '
+Name of the results file corresponding to the computations and
+which contains the phase and amplitude at every point for all the
+periods and directions specified in the steering file.'
+
+NOM = 'FORMAT DU FICHIER DES PHASES ET AMPLITUDES'
+NOM1 = 'AMPLITUDE AND PHASE FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 37
+MNEMO = '?????'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+
+NOM = 'FICHIER DE SURFACE LIBRE'
+NOM1 = 'FREE SURFACE FILE'
+TYPE = CARACTERE
+INDEX = 38
+MNEMO = NOMFST
+TAILLE = 0
+DEFAUT = ' '
+DEFAUT1 = ' '
+RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
+RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES '
+COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
+CHOIX = 'resufse'
+APPARENCE = 'LISTE IS EDITABLE'
+NIVEAU= 1
+AIDE = '
+Nom du fichier dans lequel sera ecrite la surface libre fonction du
+temps pour permettre une animation du fichier.'
+AIDE1 = '
+Name of the results file corresponding to the computations and
+which contains the free surface at every point as a function of time.
+This file can be animated to check free surface variations with time.'
+
+NOM = 'FORMAT DU FICHIER DE SURFACE LIBRE'
+NOM1 = 'FREE SURFACE FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 39
+MNEMO = '?????'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+RUBRIQUE = 'ENTREES-SORTIES, FICHIERS'
+RUBRIQUE1 = 'INPUT-OUTPUT, FILES'
+
+NOM = 'PREMIER TEMPS DANS LE FICHIER DE SURFACE LIBRE'
+NOM1 = 'FIRST TIME IN THE FREE SURFACE FILE'
+TYPE = REEL
+INDEX = 40
+MNEMO = 'TINIFS'
+TAILLE = 0
+DEFAUT = 10000.
+DEFAUT1 = 10000.
+RUBRIQUE = 'ENTREES-SORTIES, GRAPHIQUES ET LISTING'
+RUBRIQUE1 = 'INPUT-OUTPUT, GRAPHICS AND LISTING'
+NIVEAU = 2
+AIDE = 'Determine le temps a partir duquel debute l ecriture
+des resultats dans le FICHIER DE SURFACE LIBRE.'
+AIDE1 = 'Determines the time from which the results are written
+in the FREE SURFACE FILE.'
+
+NOM = 'PAS DE TEMPS'
+NOM1 = 'TIME STEP'
+TYPE = REEL
+INDEX = 41
+MNEMO = 'DTFS'
+TAILLE = 0
+DEFAUT = 0.25
+DEFAUT1 = 0.25
+RUBRIQUE = 'ENTREES-SORTIES, GRAPHIQUES ET LISTING'
+RUBRIQUE1 = 'INPUT-OUTPUT, GRAPHICS AND LISTING'
+NIVEAU = 1
+AIDE = 'Definit le pas de temps en secondes.'
+AIDE1 = 'Specifies the time step in seconds.'
+
+NOM = 'NOMBRE DE PAS DE TEMPS'
+NOM1 = 'NUMBER OF TIME STEPS'
+TYPE = ENTIER
+INDEX = 31
+MNEMO = 'NITFS'
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+RUBRIQUE = 'ENTREES-SORTIES, GRAPHIQUES ET LISTING'
+RUBRIQUE1 = 'INPUT-OUTPUT, GRAPHICS AND LISTING'
+COMPORT = 'Foreground ("PARAMETRES NUMERIQUES")
+IS VALEUR (blue)'
+NIVEAU = 1
+AIDE = 'Definit le nombre de pas de  temps pour la sortie graphique
+FICHIER DE SURFACE LIBRE.'
+AIDE1 = 'Specifies the number of time steps in FREE SURFACE FILE.'
+
+//-----------------------------------------------------------------
+
 NOM = 'DICTIONNAIRE'
 NOM1 = 'DICTIONARY'
 TYPE = CARACTERE
@@ -3124,7 +3293,7 @@ NOM1 = 'LIST OF FILES'
 TYPE = CARACTERE
 INDEX = 99
 MNEMO = ''
-TAILLE = 15
+TAILLE = 16
 DEFAUT = 'FICHIER DES PARAMETRES';
          'DICTIONNAIRE';
          'FICHIER FORTRAN';
@@ -3139,7 +3308,8 @@ DEFAUT = 'FICHIER DES PARAMETRES';
          'FICHIER DE RESULTATS BINAIRE';
          'FICHIER DE RESULTATS FORMATE';
          'FICHIER DE REFERENCE';
-         'FICHIER DE DONNEES TOMAWAC 1'
+         'FICHIER DE DONNEES TOMAWAC 1';
+         'FICHIER DES PHASES ET AMPLITUDES'
 DEFAUT1 ='STEERING FILE';
          'DICTIONARY';
          'FORTRAN FILE';
@@ -3154,7 +3324,8 @@ DEFAUT1 ='STEERING FILE';
          'BINARY RESULTS FILE';
          'FORMATTED RESULTS FILE';
          'REFERENCE FILE' ;
-         'TOMAWAC DATA FILE 1'
+         'TOMAWAC DATA FILE 1';
+         'AMPLITUDE AND PHASE FILE'
 RUBRIQUE = 'ENTREES-SORTIES,FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT,FILES';'NAMES'
 NIVEAU = 1
@@ -3167,7 +3338,7 @@ AIDE1 = 'List of files'
 NOM = 'NOMBRE DE DIFFERENTIATEURS'
 NOM1 = 'NUMBER OF DIFFERENTIATORS'
 TYPE = ENTIER
-INDEX = 31
+INDEX = 32
 MNEMO = 'NADVAR'
 TAILLE = 0
 DEFAUT = 0
@@ -3181,7 +3352,7 @@ AIDE1 = 'Defines the number of user differentiators'
 NOM = 'NOMS DES DIFFERENTIATEURS'
 NOM1 = 'NAMES OF DIFFERENTIATORS'
 TYPE = CARACTERE
-INDEX = 36
+INDEX = 40
 MNEMO = 'NAME\_ADVAR'
 TAILLE = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'

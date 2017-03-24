@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   31/05/2011
+! ARTEMIS   V7P2                                     Nov 2016
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL ARTEMIS VARIABLES
@@ -46,6 +46,19 @@
 !+        V7P0
 !+        VARIABLES FOR AUTOMATIC TETAP CALCULATION ADDED
 !+        VARIABLES FOR AUTOMATIC PHASE CALCULATION ADDED
+!
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   New variables introduced for use in LECLIM call : ALFAPS and HBS
+!+   These and TETAPS store parameters read from the cli file (RP also
+!+   read in but does not require a temporary storage variable for it)
+!
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   Addition of new keywords in the steering file re: animation of the
+!+   free surface. ANIMFS and ARTAMP declared
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,7 +102,7 @@
 !brief (MEAN) GROUP CELERITY
 ! vitesse de groupe
       TYPE(BIEF_OBJ), TARGET :: CG
-!brief SIGNIFICATIVE WAVE HEIGHT (REGULAR MODE)
+!brief SIGNIFICANT WAVE HEIGHT (REGULAR MODE)
 ! hauteur de la houle
       TYPE(BIEF_OBJ), TARGET :: HHO
 !brief WAVE PHASE (REGULAR MODE)
@@ -219,9 +232,15 @@
 !brief COEFFICIENT FOR BOUNDARY CONDITIONS
 ! coefficient pour les conditions aux limites
       TYPE(BIEF_OBJ), TARGET :: DPHI4B
-!brief STORAGE OF ANGLE OF WAVE ATTACK (FROM NORMAL AXIS)
+!brief STORAGE OF ANGLE OF WAVE ATTACK (FROM NORMAL AXIS) FOR LECLIM
 ! angle d'attaque de la houle sur les limites - pas seulement les parois (compte par rapport a a la normale , inclut dans [0;90])
       TYPE(BIEF_OBJ), TARGET :: TETAPS
+!brief STORAGE OF DEPHASING CAUSED BY THE WALLS FOR LECLIM
+! dephasage induit par la paroi entre l'onde reflechie et l'onde incidente (si alfap est positif, l'onde reflechie est en retard)
+      TYPE(BIEF_OBJ), TARGET :: ALFAPS
+!brief STORAGE OF INCIDENT WAVE HEIGHT AT THE BOUNDARY FOR LECLIM
+! hauteur de la houle aux frontieres ouvertes
+      TYPE(BIEF_OBJ), TARGET :: HBS
 !brief ANGLE OF WAVE ATTACK - IN LOOP STORAGE (FROM NORMAL AXIS)
 ! angle d'attaque de la houle sur les limites - pas seulement les parois (compte par rapport a a la normale , inclut dans [0;90])
       TYPE(BIEF_OBJ), TARGET :: TETAPM
@@ -417,6 +436,9 @@
 !brief BLOCK OF VARIABLES FOR OUTPUT
 !
       TYPE(BIEF_OBJ), TARGET :: VARSOR
+!brief BLOCK OF VARIABLES FOR ANIMATION OUTPUT
+!
+      TYPE(BIEF_OBJ), TARGET :: VARNIM
 !
 !-----------------------------------------------------------------------
 !
@@ -533,21 +555,6 @@
 !
       INTEGER NFRLIQ
 !brief
-!
-      INTEGER NFRSOL
-!brief
-!
-      INTEGER DEBLIQ(MAXFRO)
-!brief
-!
-      INTEGER FINLIQ(MAXFRO)
-!brief
-!
-      INTEGER DEBSOL(MAXFRO)
-!brief
-!
-      INTEGER FINSOL(MAXFRO)
-!brief
 ! prise en compte des effets de pente/courbure
       INTEGER IPENTCO
 !brief
@@ -565,9 +572,7 @@
       INTEGER NDTWC
 !brief DIRECTIONS FROM TOMAWAC
       INTEGER DTWC(2*MAXDIR+1)
-
-
-
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -619,6 +624,9 @@
 !brief
 !
       LOGICAL SORIMP(MAXVAR)
+!brief
+! a logical array holding variable output for phase and amplitude file
+      LOGICAL SORNIM(MAXVAR)
 !brief VALIDATION
 ! si oui, validation
       LOGICAL VALID
@@ -634,6 +642,10 @@
 !!brief CHAINING TOMAWAC AND ARTEMIS USING A TOMAWAC SPECTRUM ON A SINGLE POINT
 ! si oui, utilise un spectre issu de TOMAWAC (en 1 point) en entree du calcul artemis
       LOGICAL CHAINTWC
+!brief ANIMATION
+! si oui, generates the phase and amplitude file
+      LOGICAL ANIMFS
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -806,6 +818,9 @@
 !brief
 !
       CHARACTER(LEN=32) TEXTPR(MAXVAR)
+!brief
+! name of variables in phase and amplitude file
+      CHARACTER(LEN=32) TEXTANIM(MAXVAR)
 !
 !     NAMES OF PRIVATE ARRAYS (GIVEN BY USER)
 !
@@ -956,7 +971,7 @@
 !
 !brief
 !
-      INTEGER, PARAMETER :: MAXLU_ART = 44
+      INTEGER, PARAMETER :: MAXLU_ART = 45  !44 + 1 newfilename
 !brief NAME OF THE GEOMETRY FILE
 ! nom du fichier de geometrie
       INTEGER :: ARTGEO
@@ -978,6 +993,9 @@
 !brief NAME OF THE FORMATTED RESULTS FILE
 ! nom du fichier des resultats formate
       INTEGER :: ARTRFO
+!brief NAME OF THE AMPLITUDE AND PHASE FILE
+! nom du fichier contenant phases et amplitudes
+      INTEGER :: ARTAMP
 !brief NAME OF THE REFERENCE FILE
 ! nom du fichier de reference
       INTEGER :: ARTREF
@@ -1005,19 +1023,6 @@
 !
       TYPE(BIEF_FILE) :: ART_FILES(MAXLU_ART)
 !
-!
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Module variables with default initialisation for user type components
-!!     must be SAVEd
-#ifdef COMPAD_DEFINIT_COMPONENT
-      SAVE :: FWCOEF, RICOEF, PMIN, TETAH, FREQTWC, FTWC, TETMAX, GRAV,
-     $     HMIN, PER, COTINI, PERDEB, PERFIN, DIRTWC, PERPIC, GAMMA,
-     $     RELAX, FFON, EPSDIS, RELDIS, ALFABJ, GAMMAS, KDALLY, GDALLY,
-     $     VISCO, DIAM90, DIAM50, MVSED, MVEAU, PMAX, DEPREF, KPHREF,
-     $     X_PHREF, Y_PHREF, EPSDIR, EPSTP, RELTP, SPETWC, TPSTWC, HSCAL
-     $     , OMEGA, SLVART, HAUTIN, PERPAS, TETMIN, EXPOS, FP, GAM,
-     $     DELTA, EXPO
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  END    JR2016 
+      SAVE
 !
       END MODULE DECLARATIONS_ARTEMIS
