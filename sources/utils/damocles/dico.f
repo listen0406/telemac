@@ -100,12 +100,13 @@
 !
 !-----------------------------------------------------------------------
 !
-      DATA LNGPRO /'1','2','3','4','5','6','7','8','9'/
-      DATA RUBPRO /'NOM','DEFAUT','AIDE','CHOIX','RUBRIQUE'/
+      PARAMETER ( LNGPRO = (/'1','2','3','4','5','6','7','8','9'/) )
+      PARAMETER ( RUBPRO =(/
+     &  'NOM      ','DEFAUT   ','AIDE     ','CHOIX    ','RUBRIQUE '/) )
 ! NUMBER OF LETTERS IN THE RUBPRO NAMES
-      DATA LGRUB  /3,6,4,5,8/
+      PARAMETER ( LGRUB = (/ 3,6,4,5,8 /) )
 ! CORRESPONDENCES BETWEEN RUBPRO AND MOTPRO
-      DATA VALNUM /1,5,6,7,8/
+      PARAMETER ( VALNUM = (/ 1,5,6,7,8 /) )
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING

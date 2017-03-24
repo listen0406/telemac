@@ -131,11 +131,16 @@
 !
 !-----------------------------------------------------------------------
 !
-      DATA MOTPRO /'NOM','TYPE','INDEX','TAILLE','DEFAUT','AIDE',
-     & 'CHOIX','RUBRIQUE','NIVEAU','MNEMO','COMPOSE','COMPORT',
-     & 'CONTROLE','APPARENCE','SUBMIT'/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA MOTPRO /
+      PARAMETER ( MOTPRO = (/
+     &  'NOM      ','TYPE     ','INDEX    ','TAILLE   ','DEFAUT   ',
+     &  'AIDE     ','CHOIX    ','RUBRIQUE ','NIVEAU   ','MNEMO    ',
+     &  'COMPOSE  ','COMPORT  ','CONTROLE ','APPARENCE','SUBMIT   ' /) )
 !     LENGTH OF THE PROTECTED WORDS
-      DATA LONPRO /3,4,5,6,6,4,5,8,6,5,7,7,8,9,6/
+!      DATA LONPRO /3,4,5,6,6,4,5,8,6,5,7,7,8,9,6/
+      PARAMETER ( LONPRO =(/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6 /) )
+!##< SEB @ HRW
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING

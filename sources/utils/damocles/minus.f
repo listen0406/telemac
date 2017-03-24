@@ -46,8 +46,8 @@
 !
       INTRINSIC LEN,INDEX
 !
-      DATA STMAJ /'ABCDEFGHIJKLMNOPQRSTUVWXYZ'/
-      DATA STMIN /'abcdefghijklmnopqrstuvwxyz'/
+      PARAMETER ( STMAJ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' )
+      PARAMETER ( STMIN = 'abcdefghijklmnopqrstuvwxyz' )
 !
 !----------------------------------------------------------------------
 !

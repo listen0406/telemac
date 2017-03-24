@@ -2,30 +2,30 @@
 path: <root>|sources|utils|damocles
 module: damocles
 liborder: special damocles
-name: HOMERE_DAMOCLES
+name: damocles
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: longlu.f
-  declarations_damocles.f
-  preval.f
-  next.f
-  realu.f
+files: declarations_damocles.f
   precar.f
-  mycarlu.f
-  intlu.f
+  next.f
   myaidelu.f
+  preval.f
+  intlu.f
+  longlu.f
+  mycarlu.f
   prev.f
-  majus.f
-  loglu.f
   dico_data.f
+  shell_string.f
+  utils_latex.f
+  utils_cata.f
   homere_damocles.f
 
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
+  i2str.f
   plante.F
   check_allocate.f
   write_error.f
   check_call.f
-  get_free_id.f

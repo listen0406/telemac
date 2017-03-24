@@ -110,7 +110,10 @@
 !
 !-----------------------------------------------------------------------
 !
-      DATA TYP/'MOTINT','MOTREA','MOTLOG','MOTCAR'/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA TYP/'MOTINT','MOTREA','MOTLOG','MOTCAR'/
+      PARAMETER ( TYP = (/ 'MOTINT','MOTREA','MOTLOG','MOTCAR' /) )
+!##< SEB @ HRW
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING
