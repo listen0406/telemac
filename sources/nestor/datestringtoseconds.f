@@ -1,7 +1,10 @@
+!*********************************************************************************************
+!*********************************************************************************************
+!***                                              ********************************************
+!***                                              ********************************************
       FUNCTION  DateStringToSeconds              !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-!SR  & ( timeString, timeSec )
      & ( timeString, lineCount )
 
       !   Convert a date given in a Character string to seconds since a "time-zero-point"
@@ -12,6 +15,9 @@
       USE m_TypeDefs_Nestor
       USE m_Nestor, ONLY : SisStart, ipid     ! "time-zero-point"
 
+!#ifndef NESTOR_INTERFACES
+!      USE m_Interfaces_Nestor, ONLY :  ErrMsgAndStop, Diff_Time
+!#endif /* NESTOR_INTERFACES */
 
       IMPLICIT NONE
 
@@ -19,7 +25,9 @@
       INTEGER        , INTENT(IN) :: lineCount  !> current line number of DigAction file
                                                 !  used only for error message
       REAL (KIND =R8) :: DateStringToSeconds    !> seconds since a "time-zero-point" (function name)
-      !EXTERNAL        :: DateStringToSeconds
+
+#ifndef NESTOR_INTERFACES
+      !--------------------- local variables ---------------
 
       INTEGER         :: stat
       INTEGER         :: diffDays ,diffMinutes ,diffHours ,diffSeconds
@@ -84,9 +92,9 @@
       READ (charTmp,*) diffSeconds8   !>   to    integer kind=8
 
       diffSeconds8 =    diffSeconds8
-     &                + diffMinutes8  * 60       !  the "_8" tells the compiler
-     &                + diffHours8    * 3600     !> that he has to deal with a
-     &                + diffDays8     * 86400    !> integer kind=8 constant
+     &                + diffMinutes8  * 60
+     &                + diffHours8    * 3600
+     &                + diffDays8     * 86400
 
       DateStringToSeconds = DBLE( diffSeconds8 )  ! return value of the function
 
@@ -99,14 +107,10 @@
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************
+#endif /* NESTOR_INTERFACES                         !***************************************** */
       END FUNCTION   DateStringToSeconds         !********************************************
 !     END SUBROUTINE DateStringToSeconds         !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
 !*********************************************************************************************
 !*********************************************************************************************
-
-!*********************************************************************************************
-!*********************************************************************************************
-!***                                              ********************************************
-!***                                              ********************************************
