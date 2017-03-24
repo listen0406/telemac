@@ -2,13 +2,9 @@
                      SUBROUTINE P_READ
 !                    *****************
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!  We need the number of elements and their size separately
-!!    in order to compute the right number of bytes in AD-mode.
+!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
      &(BUFFER,N,BYTES,SOURCE,DATATYPE)
-!! COMPAD-DCO  original code
-!!     &(BUFFER,NBYTES,SOURCE,DATATYPE)
-!! COMPAD-DCO  END  JR2016
+!##< JR @ RWTH
 !
 !***********************************************************************
 ! PARALLEL   V6P2                                   21/08/2010
@@ -56,12 +52,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BUFFER         |<--| ZONE TAMPON POUR LES DONNEES
 !|                |   | BUFFER / PUFFERFELD
-!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE                  !!COMPAD                 
-!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE          !!COMPAD
-!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT                        !!COMPAD
-!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE  !!COMPAD
-!!COMPAD!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE              !!original 
-!!COMPAD!|                |   | LENGTH IN BYTES / LAENGE IN BYTES          !!original 
+!|  N             |-->| NOMBRE DE ELEMENTS A TRANSMETTRE
+!|                |   | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
+!|  BYTES         |-->| NOMBRE DE BYTES A ELEMTENT
+!|                |   | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE
 !| SOURCE         |-->| ORIGINE DES DONNEES
 !|                |   | TID OF THE SENDER / KNOTEN-ID DES SENDER
 !| DATATYPE           |-->| TYPE DES DONNEES (MSGTAG DE PVM)
@@ -77,28 +71,25 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!!  We need the number of elements and their size separately
-!!    in order to compute the right number of bytes in AD-mode.
+!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
       INTEGER, INTENT(IN) :: N, BYTES,SOURCE,DATATYPE
-!! COMPAD-DCO  original code
-!!      INTEGER, INTENT(IN) :: NBYTES,SOURCE,DATATYPE
-!! COMPAD-DCO  END    JR2016 
-      DOUBLE PRECISION, INTENT(OUT) :: BUFFER(*)
+!##< JR @ RWTH
+!> SEB @ HRW: ASSUMED SIZE ARRAY (*)
+!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
+      DOUBLE PRECISION, INTENT(INOUT) :: BUFFER(*)
+!      DOUBLE PRECISION, INTENT(OUT) :: BUFFER(*)
+!< SEB @ HRW
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
       INTEGER STATUS(MPI_STATUS_SIZE)
       INTEGER IER
 !
@@ -106,21 +97,16 @@
 !
 !     RECEIVES DATA
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!  We need the number of elements and their size separately
-!!    in order to compute the right number of bytes in AD-mode.
-#ifdef COMPAD
+!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
 !      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+#  ifdef COMPAD
       CALL AMPI_RECV(BUFFER,N,AMPI_TYPE,SOURCE,4711,
      &              COMM,STATUS,IER)
-#else  COMPAD
-      CALL MPI_RECV(BUFFER,N*BYTES,MPI_BYTE,SOURCE,4711,
+#  else
+      CALL MPI_RECV(BUFFER,N,BYTES,MPI_BYTE,SOURCE,4711,
      &              COMM,STATUS,IER)
-#endif COMPAD
-!! COMPAD-DCO  original code
-!!      CALL MPI_RECV(BUFFER,NBYTES,MPI_BYTE,SOURCE,4711,
-!!     &              COMM,STATUS,IER)
-!! COMPAD-DCO  END  JR2016
+#  endif
+!##< JR @ RWTH
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_READ: ERREUR IN MPI_RECV'

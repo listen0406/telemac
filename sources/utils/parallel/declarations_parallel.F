@@ -1,39 +1,64 @@
-      MODULE DECLARATIONS_PARALLEL
-#if defined (HAVE_MPI)
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#  ifdef  HAVE_MPI_MOD
+!                   ****************************
+                    MODULE DECLARATIONS_PARALLEL
+!                   ****************************
+!
+!***********************************************************************
+! PARALLEL VERSION V7P3
+!***********************************************************************
+!
+!brief     Creating a declaration wrapper for some of the MPI keywords
+!+   that are used in other declarations.
+!+   The variables defined in the MPI module / include are also
+!+   declared with dummy values when used in scalar mode.
+!
+!history  JAN RIEHME  (RWTH-ADAWARE)
+!+
+!+        V7P3
+!+   Allowing for a switch from the include 'mpif.h'
+!+     to the 'USE MPI' module.
+!
+!history  S.E. BOURBAN (HRW)
+!+        17/03/2017
+!+        V7P3
+!+   Further simplifying the switch with USE MPI and debugging the
+!+     use in scalar mode.
+!
+!warning  JAN RIEHME  (RWTH-ADJOINTWARE )
+!+   For a system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
+!+     has a compiler dependent value (for instance, gfortran :8).
+!+   This value might not be invalid for others, so it is no good idea
+!+     to use any sort of kind parameters exported by MPI, if a
+!+     compiler independent MPI installation should be used.
+!+   Solution: Define your own constants ... MY_ADDRESS_KIND
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+#if defined HAVE_MPI
+!
+!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
+#  if defined HAVE_MPI_MOD
         USE MPI
-#  endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
         IMPLICIT NONE
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the include of mpi.h if mpi module not used
-#  ifndef  HAVE_MPI_MOD
+        INTEGER, PARAMETER :: MY_ADDRESS_KIND = MPI_ADDRESS_KIND
+#  else
+        IMPLICIT NONE
         INCLUDE 'mpif.h'
-#  endif  HAVE_MPI_MOD
-!! COMPAD-DCO  original code
-!!        IMPLICIT NONE
-!!        INCLUDE 'mpif.h'
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
+!        INTEGER, PARAMETER :: MY_ADDRESS_KIND = MPI_ADDRESS_KIND
+        INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(8)
+#  endif
+!##< JR @ RWTH
+!
         INTEGER WAIT_REQ_PARACO(MPI_STATUS_SIZE,100)
         INTEGER :: COMM = MPI_COMM_WORLD
-#endif
-
-#if !defined (HAVE_MPI)
-        ! Creating wrapper for some of MPI keywords that are used in variable declaration
-        ! Using boggus values they should never be used
-        ! They are include in mpi.hf
-!! COMPAD-DCO  BEGIN  JR2016 
-!! For an system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
-!!   has a compiler dependent value (gfortran :8).
-!! This value might be invalid for others, so it is no good idea to use
-!!   any sort of kind parameters exported by MPI, if a compiler 
-!!   independent MPI installation should be used.
-!! Solution: Define your own constants ...  see below
-!! COMPAD-DCO  original code
-!!        INTEGER, PARAMETER :: MPI_ADDRESS_KIND = 4
-!! COMPAD-DCO  END    JR2016 
+#else
+        IMPLICIT NONE
+!##> SEB @ HRW: DECALRING MY_ADDRESS_KIND IS REQUIRED FOR SCALAR MODE
+        INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(8)
+!##< SEB @ HRW
         INTEGER, PARAMETER :: MPI_INTEGER = 0
         INTEGER, PARAMETER :: MPI_DOUBLE_PRECISION = 0
         INTEGER, PARAMETER :: MPI_UB = 0
@@ -51,17 +76,9 @@
 !! COMPAD-DCO  original code
 !! COMPAD-DCO  END    JR2017 
 #endif
-!! COMPAD-DCO  BEGIN  JR2016 
-!! Define 4-byte integer kind (portable) for MPI addresses
-#ifdef  HAVE_MPI_MOD
-        INTEGER, PARAMETER :: P_MPI_ADDRESS_KIND = MPI_ADDRESS_KIND
-#endif  HAVE_MPI_MOD
-#ifndef  HAVE_MPI_MOD
-        INTEGER, PARAMETER :: P_MPI_ADDRESS_KIND = SELECTED_INT_KIND(8)
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
-
+!
+!------------------------------------------------------------------------
+!
         TYPE CHARAC_TYPE
           SEQUENCE   ! BUT SEEMS USELESS (HENCE TRICK BELOW WITH VOID)
           INTEGER :: MYPID ! PARTITION OF THE TRACEBACK ORIGIN (HEAD)
@@ -77,6 +94,8 @@
           DOUBLE PRECISION :: BASKET(10) ! VARIABLES INTERPOLATED AT THE FOOT
         END TYPE CHARAC_TYPE
 !
+!------------------------------------------------------------------------
+!
         TYPE ALG_TYPE
           SEQUENCE   ! NECESSARY TO DEFINE MPI TYPE ALG_CHAR
           INTEGER :: MYPID ! PARTITION OF THE TRACEBACK ORIGIN (HEAD)
@@ -90,6 +109,8 @@
           DOUBLE PRECISION :: H_FLU  ! THE WATER DEPTH AT POSITION OF VELOCITY
           DOUBLE PRECISION :: PSI(3*101) ! VARIABLE PSI USED FOR THE BASSET FORCE
         END TYPE ALG_TYPE
+!
+!------------------------------------------------------------------------
 !
         TYPE OIL_TYPE
           SEQUENCE
@@ -113,5 +134,7 @@
           DOUBLE PRECISION :: SOL_HAP(10)
           DOUBLE PRECISION :: SOL_COMPO(10)
         END TYPE OIL_TYPE
+!
+!=======================================================================
 !
       END MODULE

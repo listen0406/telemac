@@ -35,27 +35,21 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! Argument of MPI call with wrong INTENT
+!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER,INTENT(INOUT) :: IBUF(*)
       INTEGER,INTENT(IN)    :: NB
-!! COMPAD-DCO  original code
-!!      INTEGER,INTENT(IN) :: IBUF(*),NB
-!! COMPAD-DCO  END    JR2016 
+!##< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
       INTEGER IER
 !
 !-----------------------------------------------------------------------
@@ -67,15 +61,13 @@
         STOP
       ENDIF
 !
-!! COMPAD-DCO  BEGIN  JR2016
-#ifdef COMPAD
+!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
+#  if defined COMPAD
       CALL AMPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
-#else  COMPAD
-      CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
-#endif COMPAD
-!! COMPAD-DCO  original code
-!!      CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
-!! COMPAD-DCO  END  JR2016
+#  else
+!      CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
+#  endif
+!##< JR @ RWTH
 !
       IF(IER.NE.0) THEN
         WRITE(LU,*) 'WAIT_PARACO:'

@@ -2,13 +2,9 @@
                      SUBROUTINE P_IWRIT
 !                    ******************
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!  We need the number of elements and their size separately
-!!    in order to compute the right number of bytes in AD-mode.
+!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
      &(BUFFER,N,BYTES,DEST,ITAG,IREQ)
-!! COMPAD-DCO  original code
-!!     &(BUFFER,NBYTES,DEST,ITAG,IREQ)
-!! COMPAD-DCO  END  JR2016
+!##< JR @ RWTH
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -40,57 +36,45 @@
 !|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
 !| IREQ           |-->| NUMERO DE REQUEST POUR MPI_ISEND
 !| ITAG           |-->| MESSAGE TAG
-!|  N             | -->| NOMBRE DE ELEMENTS A TRANSMETTRE                  !!COMPAD                 
-!|                |    | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE          !!COMPAD
-!|  BYTES         | -->| NOMBRE DE BYTES A ELEMTENT                        !!COMPAD
-!|                |    | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE  !!COMPAD
-!!COMPAD!| NBYTES         |-->| NOMBRE DE BYTES A TRANSMETTRE              !!original 
-!!COMPAD!|                |   | LENGTH IN BYTES / LAENGE IN BYTES          !!original 
+!|  N             |-->| NOMBRE DE ELEMENTS A TRANSMETTRE
+!|                |   | NUMBER OF ELEMENTS / ANZAHL DER ELEMENTE
+!|  BYTES         |-->| NOMBRE DE BYTES A ELEMTENT
+!|                |   | SIZE OF ELEMENTS IN BYTES / GR"OSSE DER ELEMENTE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!  We need the number of elements and their size separately
-!!    in order to compute the right number of bytes in AD-mode.
+!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
       INTEGER, INTENT(IN)          :: N, BYTES,DEST,ITAG,IREQ
-!! COMPAD-DCO  original code
 !!      INTEGER, INTENT(IN)          :: NBYTES,DEST,ITAG,IREQ
-!! COMPAD-DCO  END  JR2016
+!##< JR @ RWTH
       DOUBLE PRECISION, INTENT(IN) :: BUFFER(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
       INTEGER IER
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!!  We need the number of elements and their size separately
-!!    in order to compute the right number of bytes in AD-mode.
-#ifdef COMPAD
+
+!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
 !      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+#  ifdef COMPAD
       CALL AMPI_ISEND(BUFFER,N,AMPI_TYPE,DEST,ITAG,
      &                COMM,IREQ,IER)
-#else  COMPAD
-      CALL MPI_ISEND(BUFFER,N*BYTES,MPI_BYTE,DEST,ITAG,
-     &               COMM,IREQ,IER)
-#endif COMPAD
-!! COMPAD-DCO  original code
-!!      CALL MPI_ISEND(BUFFER,NBYTES,MPI_BYTE,DEST,ITAG,
-!!     &               COMM,IREQ,IER)
-!! COMPAD-DCO  END  JR2016
+#  else
+      CALL MPI_ISEND(BUFFER,N,BYTES,MPI_BYTE,DEST,ITAG,
+     &                COMM,IREQ,IER)
+#  endif
+!##< JR @ RWTH
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRIT: ERREUR IN MPI_ISEND'

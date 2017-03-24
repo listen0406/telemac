@@ -43,12 +43,9 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -57,25 +54,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
       INTEGER IER
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016
-#ifdef COMPAD
+!##> JR @ RWTH:
+#  ifdef COMPAD
       P_DSUM=0.D0
       CALL AMPI_ALLREDUCE(MYPART,P_DSUM,1,AMPI_TYPE,
      &                    AMPI_OP_SUM,COMM,IER)
-#else COMPAD
+#  else
       CALL MPI_ALLREDUCE(MYPART,P_DSUM,1,MPI_DOUBLE_PRECISION,
      &                   MPI_SUM,COMM,IER)
-#endif COMPAD
-!! COMPAD-DCO  original code
-!!      CALL MPI_ALLREDUCE(MYPART,P_DSUM,1,MPI_DOUBLE_PRECISION,
-!!     &                   MPI_SUM,COMM,IER)
-
-!! COMPAD-DCO  END  JR2016
+#  endif
+!##< JR @ RWTH
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_DSUM: ERREUR DANS MPI_ALLREDUCE'
@@ -90,6 +83,7 @@
       IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_DSUM IN ITS VOID VERSION'
 !
       P_DSUM=MYPART
+!
 #endif
 !
 !-----------------------------------------------------------------------

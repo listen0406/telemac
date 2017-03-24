@@ -33,12 +33,9 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -47,23 +44,25 @@
       INTEGER, INTENT(IN)  :: RECV_DISPL(*),RECV_DATYP
       INTEGER, INTENT(OUT) :: IERR
       TYPE(OIL_TYPE), INTENT(IN)  :: SEND_BUFFER(*)
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   no default initialisation for user type components allowed
-!!     for assumed SIZE arrays  with intent OUT
-#ifdef COMPAD_DEFINIT_COMPONENT
+!##> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       TYPE(OIL_TYPE), INTENT(INOUT) :: RECV_BUFFER(*)
-#else
-      TYPE(OIL_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
-#endif !! COMPAD_DEFINIT_COMPONENT
-!! COMPAD-DCO  original code
-!!      TYPE(OIL_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
-!! COMPAD-DCO  END    JR2016 
+!      TYPE(OIL_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
+!##< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       RECV_BUFFER(1)%MYPID = 0
       IERR = 0
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
+!##> JR @ RWTH: TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
+!#  if defined COMPAD
+!      WRITE(LU,*) 'P_MPI_ALLTOALLV_OIL: COMPAD CRITICAL MPI OPERATION'
+!      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
+!      CALL PLANTE(1)
+!      STOP
+!#  endif
+!##< JR @ RWTH
       CALL MPI_ALLTOALLV(SEND_BUFFER,NSEND,SEND_DISPL,SEND_DATYP,
      &                   RECV_BUFFER,NRECV,RECV_DISPL,RECV_DATYP,
      &                   COMM,IERR)

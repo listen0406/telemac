@@ -41,15 +41,12 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
       INTEGER IER
 !
 !-----------------------------------------------------------------------
@@ -65,15 +62,13 @@
 !
 !     EXITS
 !
-!! COMPAD-DCO  BEGIN  JR2016
-#ifdef COMPAD
+!##> JR @ RWTH:
+#  ifdef COMPAD
       CALL AMPI_FINALIZE(IER)
-#else COMPAD
+#  else
       CALL MPI_FINALIZE(IER)
-#endif COMPAD
-!! COMPAD-DCO  original code
-!!      CALL MPI_FINALIZE(IER)
-!! COMPAD-DCO  END  JR2016
+#  endif
+!##< JR @ RWTH
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_EXIT: ERREUR DANS MPI_FINALIZE'
         IF(LNG.EQ.2) WRITE(LU,*) 'P_EXIT: ERROR IN MPI_FINALIZE'

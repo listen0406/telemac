@@ -62,26 +62,23 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO-USEMPIMOD  BEGIN  JR2016
-!!   Allow the use of mpi module
-#ifdef  HAVE_MPI_MOD
-      USE MPI
-#endif  HAVE_MPI_MOD
-!! COMPAD-DCO-USEMPIMOD  END    JR2016 
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(OUT)            :: NCAR,IPID,NCSIZE
-      CHARACTER(LEN=250), INTENT(OUT) :: CHAINE
+      CHARACTER(LEN=MAXLENTMPDIR), INTENT(OUT) :: CHAINE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-#if defined (HAVE_MPI)
+#if defined HAVE_MPI
       INTEGER IER,NPREAD
 !
-      CHARACTER(LEN=255) EXE
+      CHARACTER(LEN=MAXLENTMPDIR+5) EXE
 !
       LOGICAL YAPARA,INIT
       INTEGER :: ID
@@ -111,15 +108,13 @@
         IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: MPI_INIT DEJA LANCER'
         IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: MPI_INIT ALREADY RUN'
       ELSE
-!! COMPAD-DCO  BEGIN  JR2016
-#ifdef COMPAD
+!##> JR @ RWTH:
+#  ifdef COMPAD
         CALL AMPI_INIT(IER)
-#else COMPAD
+#  else
         CALL MPI_INIT(IER)
-#endif COMPAD
-!! COMPAD-DCO  original code
-!!        CALL MPI_INIT(IER)
-!! COMPAD-DCO  END  JR2016
+#  endif
+!##< JR @ RWTH
         IF(IER.NE.0) THEN
           IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: ERREUR DANS MPI_INIT'
           IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: ERROR IN MPI_INIT'
@@ -189,13 +184,11 @@
         IF(LNG.EQ.2) WRITE(LU,*) 'MASTER PROCESSOR NUMBER ',
      &                  IPID,' OF THE GROUP OF ',NCSIZE
       ELSE
-!! COMPAD-DCO  BEGIN  JR2016
-!!!   redirection of output for non-master processes
-!!!      turned off, we handle that via mpirun options
-!! COMPAD-DCO  original code
+!##> JR @ RWTH: REDIRECT OUTPUT FOR NON-MASTER PROCESSES ?
+!     THIS IS NOW HANDLED VIA mpirun OPTIONS
         OPEN(UNIT=LU,FILE=MYNAM//'.LOG', FORM='FORMATTED',
      &         STATUS='UNKNOWN')
-!! COMPAD-DCO  END  JR2016
+!##< JR @ RWTH
         IF(LNG.EQ.1) WRITE(LU,*) 'ESCLAVE PROCESSEUR NUMERO ',
      &                           IPID,' IN THE GROUP OF ',NCSIZE
         IF(LNG.EQ.2) WRITE(LU,*) 'SLAVE  PROCESSOR NUMBER ',
@@ -219,6 +212,20 @@
           WRITE (LU,*) 'PARAL NCSIZE = ',NPREAD
         ENDIF
         READ(ID,*) NCAR
+        IF(NCAR.GT.MAXLENTMPDIR) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'LA LONGUEUR DE LA CHAINE DE'//
+     &        ' CARACTERE POUR LE DOSSIER TEMPORAIRE EST TROP GRANDE'
+            WRITE(LU,*) 'ELLE EST DE LONGUEUR',NCAR,
+     &                  ' ET NE DEVRAIT PASDEPASSER',MAXLENTMPDIR
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'LENGTH OF TMP DIR STRING IS TO BIG'
+            WRITE(LU,*) 'IT IS ',NCAR,' LONG AND SHOULD NOT EXCEED',
+     &                  MAXLENTMPDIR
+          ENDIF
+          CALL PLANTE(1)
+        ENDIF
         READ(ID,100) CHAINE
 100     FORMAT(A250)
         EXE(1:NCAR+5)=CHAINE(1:NCAR) // 'A.EXE'
