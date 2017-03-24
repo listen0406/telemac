@@ -1,4 +1,4 @@
-!#ifdef COMPAD_SYMBOLIC_LINSOLVE
+!#if defined COMPAD_SYMBOLIC_LINSOLVE
 !#  undef COMPAD_SYMBOLIC_LINSOLVE
 !#endif COMPAD_SYMBOLIC_LINSOLVE
 !
@@ -10,7 +10,7 @@
 !#  undef COMPAD_SYMBOLIC_LINSOLVE
 !#endif
 !
-!#ifdef COMPAD_SYMBOLIC_LINSOLVE
+!#if defined COMPAD_SYMBOLIC_LINSOLVE
 !#  include 'ad_solve_deep_copy_bief_obj.f'
 !#  include 'ad_solve_T1X_set_bief_obj.f'
 !#  include 'ad_solve_T1X_set_int_bief_obj.f'
@@ -89,7 +89,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-#ifdef COMPAD_SYMBOLIC_LINSOLVE
+#if defined COMPAD_SYMBOLIC_LINSOLVE
 !
 !     LOCAL BIEF_OBJ
 !
@@ -102,7 +102,7 @@
 !
       INTEGER, PARAMETER            :: NIX = 0, VAL=0, DRV=1, ALL=-1
       INTEGER                       :: I
-#endif COMPAD_SYMBOLIC_LINSOLVE
+#endif /* COMPAD_SYMBOLIC_LINSOLVE */
       INTEGER, SAVE                 :: CNT = 0
 
 !
@@ -112,14 +112,14 @@
 !
 #ifndef COMPAD_SYMBOLIC_LINSOLVE
       AD_SYMBLINSOLV = .FALSE.
-#endif COMPAD_SYMBOLIC_LINSOLVE
+#endif
       CNT = CNT + 1
 !
 !-----------------------------------------------------------------------
 !
 !     CHECK IF SYMBOLIC LINEAR SOLVER IS **NOT** REQUESTED
 !
-#ifdef AD_BIEF_OBJ_PRINT
+#if defined AD_BIEF_OBJ_PRINT
       CALL AD_PRINT_BIEF_OBJ( X, 1, "X (INPUT)", "" )
       CALL AD_PRINT_BIEF_OBJ( A, 1, "A (INPUT)", "" )
 #endif
@@ -140,7 +140,7 @@
 !
 !-----------------------------------------------------------------------
 !
-#ifdef COMPAD_SYMBOLIC_LINSOLVE
+#if defined COMPAD_SYMBOLIC_LINSOLVE && COMPAD
 !
       WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER  (', CNT,
      &        ') ::  REQUESTED'
@@ -166,10 +166,10 @@
       CALL AD_DEEP_COPY_BIEF_OBJ( X1B, X, CNT,1 )
       CALL AD_DEEP_COPY_BIEF_OBJ( XS,  X, CNT,1 )
 
-#ifdef AD_BIEF_OBJ_PRINT
+#if defined AD_BIEF_OBJ_PRINT
       CALL AD_PRINT_BIEF_OBJ( X,  CNT,1,'','')
 #endif
-#ifdef AD_BIEF_OBJ_DIFF_PRINT
+#if defined AD_BIEF_OBJ_DIFF_PRINT
       CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL,X1A,ALL,CNT,1,'X <--> X1A','')
       CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL,X1B,ALL,CNT,1,'X <--> X1B','')
       CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL,XS ,ALL,CNT,1,'X <--> XS ','')
@@ -187,7 +187,7 @@
       CALL AD_T1X_SET_INT_BIEF_OBJ( B0,DRV, 0, 1 )
       CALL AD_T1X_SET_INT_BIEF_OBJ( XS,DRV, 0, 1 )
 
-#ifdef AD_BIEF_OBJ_DIFF_PRINT
+#if defined AD_BIEF_OBJ_DIFF_PRINT
       CALL AD_DIFF_INT_PRINT_BIEF_OBJ( A0,DRV, 0,CNT,1,'A0 <--> 0','')
       CALL AD_DIFF_INT_PRINT_BIEF_OBJ( B0,DRV, 0,CNT,1,'B0 <--> 0','')
       CALL AD_DIFF_INT_PRINT_BIEF_OBJ( XS,DRV, 0,CNT,1,'XS <--> 0','')
@@ -199,18 +199,18 @@
 !
       CALL SOLVE(XS,A0,B0,TB,CFG,INFOGR,MESH,AUX)
 !
-#ifdef AD_BIEF_OBJ_DIFF_PRINT
+#if defined AD_BIEF_OBJ_DIFF_PRINT
 !     DIFFERS SOLUTION XS FROM STARTING POINT X ?
       CALL AD_DIFF_PRINT_BIEF_OBJ( X,ALL,XS ,ALL,CNT,1,'X <--> XS ','')
 #endif
 !
-#ifdef AD_BIEF_OBJ_DIFF_PRINT
+#if defined AD_BIEF_OBJ_DIFF_PRINT
 !     TANGENTS OF SOLUTION STILL ZERO ???
       CALL AD_DIFF_INT_PRINT_BIEF_OBJ( XS,DRV, 0,CNT,1,'XS <--> 0','')
 !      CALL AD_T1X_SET_INT_BIEF_OBJ( XS,DRV, 0, 1 )
 #endif
 !
-#ifdef AD_BIEF_OBJ_DIFF_PRINT
+#if defined AD_BIEF_OBJ_DIFF_PRINT
 !     WAS A0 OR B0 (VALUE COMPONENT)  modified during solving the system ??
       CALL AD_DIFF_PRINT_BIEF_OBJ(A0,VAL,A00,VAL,CNT,1,'A0 <--> A00','')
       CALL AD_DIFF_PRINT_BIEF_OBJ(B0,VAL,B00,VAL,CNT,1,'B0 <--> B00','')
@@ -229,7 +229,7 @@
       CALL AD_T1X_SET_INT_BIEF_OBJ( B1, DRV, 0, 1 )
       CALL AD_T1X_SET_BIEF_OBJ( B1, VAL, B, DRV, 1 )
 !
-#ifdef AD_BIEF_OBJ_DIFF_PRINT
+#if defined AD_BIEF_OBJ_DIFF_PRINT
       CALL AD_DIFF_PRINT_BIEF_OBJ( B1, VAL, B , DRV,
      &                   CNT,1, 'VAL(B1) <--> T1S(B) ', '' )
 #endif
@@ -284,7 +284,6 @@
 !
 !-----------------------------------------------------------------------
 !
-#endif COMPAD_SYMBOLIC_LINSOLVE
       RETURN
 
       CONTAINS
@@ -328,12 +327,12 @@
 !         TYPE(BIEF_OBJ), POINTER :: D
           IF ( ASSOCIATED( TGT%D ) ) THEN
             CALL AD_T1X_SET_BIEF_OBJ
-       &         ( TGT%D, TWHAT, SRC%D, SWHAT, RECLVL+1 )
+     &           ( TGT%D, TWHAT, SRC%D, SWHAT, RECLVL+1 )
           ENDIF
 !         TYPE(BIEF_OBJ), POINTER :: X
           IF ( ASSOCIATED( TGT%X ) ) THEN
             CALL AD_T1X_SET_BIEF_OBJ
-       &         ( TGT%X, TWHAT, SRC%X, SWHAT, RECLVL+1 )
+     &           ( TGT%X, TWHAT, SRC%X, SWHAT, RECLVL+1 )
            ENDIF
         ENDIF
 !
@@ -343,7 +342,7 @@
         IF ( ASSOCIATED( TGT%ADR ) ) THEN
           DO I = 1,TGT%N
             CALL AD_T1X_SET_BIEF_OBJ
-       $         ( TGT%ADR(I)%P, TWHAT, SRC%ADR(I)%P, SWHAT, RECLVL+1 )
+     &           ( TGT%ADR(I)%P, TWHAT, SRC%ADR(I)%P, SWHAT, RECLVL+1 )
            ENDDO
         ENDIF
 
@@ -396,7 +395,7 @@
         IF ( ASSOCIATED( TGT%ADR ) ) THEN
           DO I = 1, TGT%N
             CALL AD_T1X_SET_INT_BIEF_OBJ
-     $           ( TGT%ADR(I)%P, WHAT, VAL, RECLVL+1 )
+     &           ( TGT%ADR(I)%P, WHAT, VAL, RECLVL+1 )
           ENDDO
         ENDIF
 !
@@ -497,7 +496,7 @@
           DO I = 1, TGT%N
             ALLOCATE( TGT%ADR(I)%P )
             CALL AD_DEEP_COPY_BIEF_OBJ(TGT%ADR(I)%P,SRC%ADR(I)%P,
-     $           SCNT, RECLVL+1  )
+     &           SCNT, RECLVL+1  )
           ENDDO
           DO I = TGT%N+1, TGT%MAXBLOCK
             NULLIFY( TGT%ADR(I)%P )
@@ -702,7 +701,8 @@
 !
 !       FOR BLOCKS
 !
-        WRITE(LU,*) SPC,'(B)  TGTA','  N', TGTA%N,'  MAX BLOCK', TGTA%MAXBLOCK
+        WRITE(LU,*) SPC,'(B)  TGTA','  N', TGTA%N,
+     &    '  MAX BLOCK', TGTA%MAXBLOCK
         IF ( TGTA%TYPE .EQ. 4 ) THEN
           IF ( ASSOCIATED(TGTA%ADR) ) THEN
             DO I = 1, TGTA%N
@@ -768,11 +768,11 @@
         WRITE(LU,*) SPC,'(G) TGTB','  KEY ',TGTB%KEY,
      &     ' TYPE ',TGTB%TYPE,
      &     ' FATHER::',TGTB%FATHER,'::   NAME::',TGTB%NAME,'::'
-        WRITE(LU,'(1x,A,A)',ADVANCE='NONE') SPC,'(G)    CHECK :::  '
+        WRITE(LU,'(1x,A,A)',ADVANCE='NO') SPC,'(G)    CHECK :::  '
         IF ( TGTA%KEY .NE. TGTB%KEY   )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') 'KEY'
+     &    WRITE(LU,'(A)',ADVANCE='NO') 'KEY'
         IF ( TGTA%TYPE .NE. TGTB%TYPE  )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') 'TYPE'
+     &    WRITE(LU,'(A)',ADVANCE='NO') 'TYPE'
         DIFF = TGTA%KEY .NE. TGTB%KEY
         DIFF = DIFF .AND.  ( TGTA%TYPE   .NE. TGTB%TYPE  )
         IF ( DIFF ) WRITE(LU,*) '  BIEFDIFF'
@@ -790,27 +790,27 @@
      &     '  DIM1',TGTB%DIM1, '  MAXDIM1', TGTB%MAXDIM1,
      &     '  DIM2', TGTB%DIM2,'  MAXDIM2', TGTB%MAXDIM2,
      &     '  DIMDISC', TGTB%DIMDISC, '  STATUS ', TGTB%STATUS
-        WRITE(LU,'(1x,A,A)',ADVANCE='NONE') SPC,'(V)    CHECK :::  '
+        WRITE(LU,'(1x,A,A)',ADVANCE='NO') SPC,'(V)    CHECK :::  '
         IF ( TGTA%NAT .NE. TGTB%NAT )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' NAT  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' NAT  '
         IF ( TGTA%ELM .NE. TGTB%ELM )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' ELM  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' ELM  '
         IF ( TGTA%DIM1 .NE. TGTB%DIM1 )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' DIM1  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' DIM1  '
         IF ( TGTA%MAXDIM1 .NE. TGTB%MAXDIM1 )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' MAXDIM1  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' MAXDIM1  '
         IF ( TGTA%DIM2 .NE. TGTB%DIM2 )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' DIM2  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' DIM2  '
         IF ( TGTA%MAXDIM2 .NE. TGTB%MAXDIM2 )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' MAXDIM2  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' MAXDIM2  '
         IF ( TGTA%DIMDISC .NE. TGTB%DIMDISC )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' DIMDISC  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' DIMDISC  '
         IF ( TGTA%STATUS .NE. TGTB%STATUS )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' STATUS  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' STATUS  '
         IF ( TGTA%TYPR .NE. TGTB%TYPR )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' TYPR  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' TYPR  '
         IF ( TGTA%TYPI .NE. TGTB%TYPI )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' TYPI  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' TYPI  '
         DIFF = TGTA%ELM .NE. TGTB%ELM
         DIFF = DIFF .AND. ( TGTA%DIM1 .NE. TGTB%DIM1 )
         DIFF = DIFF .AND. ( TGTA%MAXDIM1 .NE. TGTB%MAXDIM1 )
@@ -872,19 +872,19 @@
         WRITE(LU,*) SPC,'(M)  TGTB','  STO', TGTB%STO,
      &     '  STOX', TGTB%STOX,
      $     '  ELMLIN', TGTB%ELMLIN,'  ELMCOL', TGTB%ELMCOL
-        WRITE(LU,'(1x,A,A)',ADVANCE='NONE') SPC,'(M)     CHECK  :::  '
+        WRITE(LU,'(1x,A,A)',ADVANCE='NO') SPC,'(M)     CHECK  :::  '
         IF ( TGTA%STO .NE. TGTB%STO )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' STO  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' STO  '
         IF ( TGTA%STOX    .NE. TGTB%STOX   )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' STOX  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' STOX  '
         IF ( TGTA%ELMLIN    .NE. TGTB%ELMLIN   )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' ELMLIN  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' ELMLIN  '
         IF ( TGTA%ELMCOL    .NE. TGTB%ELMCOL   )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' ELMCOL  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' ELMCOL  '
         IF ( TGTA%TYPDIA    .NE. TGTB%TYPDIA   )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' TYPDIA  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' TYPDIA  '
         IF ( TGTA%TYPEXT    .NE. TGTB%TYPEXT   )
-     &    WRITE(LU,'(A)',ADVANCE='NONE') ' TYPEXT  '
+     &    WRITE(LU,'(A)',ADVANCE='NO') ' TYPEXT  '
         WRITE(LU,*)
         DIFF = TGTA%STO .NE. TGTB%STO
         DIFF = DIFF .AND.  ( TGTA%STOX  .NE. TGTB%STOX )
@@ -909,12 +909,14 @@
 !
 !       FOR BLOCKS
 !
-        WRITE(LU,*) SPC,'(B)  TGTA','  N', TGTA%N,'  MAX BLOCK', TGTA%MAXBLOCK
-        WRITE(LU,*) SPC,'(B)  TGTB','  N', TGTB%N,'  MAXBLOCK', TGTB%MAXBLOCK
-        WRITE(LU,'(1x,A,A)',ADVANCE='NONE') SPC,'(B)    CHECK  :::  '
-        IF ( TGTA%N .NE. TGTB%N ) WRITE(LU,'(A)',ADVANCE='NONE') ' N  '
+        WRITE(LU,*) SPC,'(B)  TGTA','  N', TGTA%N,
+     &    '  MAX BLOCK', TGTA%MAXBLOCK
+        WRITE(LU,*) SPC,'(B)  TGTB','  N', TGTB%N,
+     &    '  MAXBLOCK', TGTB%MAXBLOCK
+        WRITE(LU,'(1x,A,A)',ADVANCE='NO') SPC,'(B)    CHECK  :::  '
+        IF ( TGTA%N .NE. TGTB%N ) WRITE(LU,'(A)',ADVANCE='NO') ' N  '
         IF ( TGTA%MAXBLOCK .NE. TGTB%MAXBLOCK )
-     &     WRITE(LU,'(A)',ADVANCE='NONE') ' MAXBLOCK  '
+     &     WRITE(LU,'(A)',ADVANCE='NO') ' MAXBLOCK  '
         DIFF = TGTA%N .NE. TGTB%N
         DIFF = DIFF .AND. ( TGTA%MAXBLOCK.NE.TGTB%MAXBLOCK )
         IF ( DIFF ) WRITE(LU,*) '  BIEFDIFF'
@@ -936,6 +938,8 @@
         ENDIF
 !
         END SUBROUTINE AD_DIFF_PRINT_BIEF_OBJ
+!
+#endif /* COMPAD_SYMBOLIC_LINSOLVE .AND. COMPAD */
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

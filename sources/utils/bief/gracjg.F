@@ -87,7 +87,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER M
+      INTEGER M,I
 !
       DOUBLE PRECISION XL,RMRM,RMDM,RMGM,TESTL
       DOUBLE PRECISION BETA,RO,DAD,RM1GM1,STO1,C
@@ -103,12 +103,12 @@
       LOGICAL           :: FINISH
 !
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-      INTEGER           :: DRV_ELMS, III
+      INTEGER           :: DRV_ELMS
       DOUBLE PRECISION  :: DRV_ERR
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE  :: DRV0, DRV1
 #endif
 #if defined COMPAD_DCO_T1V
-      INTEGER                                        :: T1V_NOD
+      INTEGER           :: T1V_NOD
 #endif
 !< JR @ RWTH
 !
@@ -130,22 +130,22 @@
 !
 ! 1.  RESET INCOMING TANGENTS TO ZERO TO AVOID DEPENDENCY OF OVERALL
 !     TANGENTS FROM INITIAL SOLUTIONS FOR FIRST CONJUGADE GRADIENT
-!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  BEGIN  JR2016
       IF (AD_LINSOLV_RESETDERIV ) THEN
-#  if defined COMPAD_DCO_T1S 
+#  if defined COMPAD_DCO_T1S
          CALL DCO_T1S_SET( X%ADR(1)%P%R, 0.D0, 1 )
 #  endif
 #  if defined COMPAD_DCO_T1V
          T1V_NOD = DCO_T1V_GET_NOD()
 !         WRITE(LU,*) 'T1V  NOD  :: ',t1V_NOD
-         DO III=1, T1V_NOD
-            CALL DCO_T1V_SET( X%ADR(1)%P%R, 0.D0, 1, III )
+         DO I=1, T1V_NOD
+            CALL DCO_T1V_SET( X%ADR(1)%P%R, 0.D0, 1, I )
          END DO
 #  endif
       END IF
 !! COMPAD-DCO  original code
 !!      CALL DCO_T1S_SET( X%ADR(1)%P%R, 0.D0, 1 )
-!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  END    JR2016
 !     BY SETTING X TO A FIXED STARTING VALUE WE DISABLE THE RESTART
 !     FROM THE PREVISOU CG SOLUTION, AND SETTING TANGENTS TO ZERO TOO
 !>    X%ADR(1)%P%R = -1.1D0
@@ -155,10 +155,10 @@
       ALLOCATE( DRV0(DRV_ELMS), DRV1(DRV_ELMS))
 !
 ! 3.  STORE TANGENT OF X0
-#  if defined COMPAD_DCO_T1S 
+#  if defined COMPAD_DCO_T1S
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV0, 1 )
 #  endif
-#  if defined COMPAD_DCO_T1V 
+#  if defined COMPAD_DCO_T1V
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV0, 1, 1 )
 #  endif
 !
@@ -269,10 +269,10 @@
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE AND STORE IT
-#if defined COMPAD_DCO_T1S 
+#if defined COMPAD_DCO_T1S
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
 #endif
-#if defined COMPAD_DCO_T1V 
+#if defined COMPAD_DCO_T1V
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #endif
 !< JR @ RWTH
@@ -313,13 +313,13 @@
       IF ( DRV_ERR .GT. 0.0 ) THEN
         DRV_ERR  = SUM( DRV1 - DRV0 )**2 / DRV_ERR
       ENDIF
-!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  BEGIN  JR2016
       IF ( AD_LINSOLV_DERIVATIVE_CONVERGENCE ) THEN
          FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
       END IF
 !! COMPAD-DCO  original code
 !!      FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
-!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  END    JR2016
 #endif
       IF ( FINISH ) GO TO 900
 !< JR @ RWTH
@@ -393,10 +393,10 @@
 !     AND STORE TANGENT OF FORMER X
       DRV0 = DRV1
 !     STORE TANGENT OF NEW X
-#  if defined COMPAD_DCO_T1S 
+#  if defined COMPAD_DCO_T1S
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
 #  endif
-#  if defined COMPAD_DCO_T1V 
+#  if defined COMPAD_DCO_T1V
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #  endif
 #endif

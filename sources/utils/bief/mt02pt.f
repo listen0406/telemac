@@ -114,12 +114,16 @@
 !
 !     STORAGE CONVENTION FOR THE PRISM EXTRADIAGONAL TERMS
 !
-      DATA STO / 00 , 01 , 02 , 03 , 04 , 05 ,
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA STO /
+      PARAMETER ( STO = (/
+     &           00 , 01 , 02 , 03 , 04 , 05 ,
      &           01 , 00 , 06 , 07 , 08 , 09 ,
      &           02 , 06 , 00 , 10 , 11 , 12 ,
      &           03 , 07 , 10 , 00 , 13 , 14 ,
      &           04 , 08 , 11 , 13 , 00 , 15 ,
-     &           05 , 09 , 12 , 14 , 15 , 00 /
+     &           05 , 09 , 12 , 14 , 15 , 00 /) )
+!##< SEB @ HRW
 !
 !***********************************************************************
 !

@@ -83,16 +83,10 @@
 !
       LOGICAL FLAG
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
-      DATA EPSILO / 1.D-6 /
-#else
-      EPSILO = 1.D-6
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DATA EPSILO / 1.D-6 /
-!! COMPAD-DCO  END    JR2016 
+!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA EPSILO / 1.D-6 /
+      PARAMETER ( EPSILO = 1.D-6 )
+!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

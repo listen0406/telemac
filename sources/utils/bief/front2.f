@@ -2,9 +2,8 @@
                      SUBROUTINE FRONT2
 !                    *****************
 !
-     &(NFRLIQ,NFRSOL,DEBLIQ,FINLIQ,DEBSOL,FINSOL,LIHBOR,LIUBOR,
-     & X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,MAXFRO,
-     & YAWALL,WALLDIST)
+     &(NFRLIQ,LIHBOR,LIUBOR,
+     & X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,MAXFRO)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -38,12 +37,15 @@
 !history  R. ATA
 !+        19/04/2016
 !+        v7p2
-!+   Bug correction:LIQF and SOLF were not changed for cases where     
+!+   Bug correction:LIQF and SOLF were not changed for cases where
 !+   the 3 nodes (prevK, K,kp1bor(k)) are all liquid
 !
+!history  S.E.BOURBAN (HRW))
+!+        02/02/2017
+!+        v7p2
+!+   Bug correction: Allowing for circular liquid boundaries
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DEBLIQ         |<--| BEGINNING OF LIQUID BOUNDARIES
-!| DEBSOL         |<--| BEGINNING OF SOLID BOUNDARIES
 !| DEJAVU         |<->| WORK ARRAY
 !| FINLIQ         |<--| END OF LIQUID BOUNDARIES
 !| FINSOL         |<--| END OF SOLID BOUNDARIES
@@ -55,12 +57,9 @@
 !| MAXFRO         |-->| MAXIMUM NUMBER OF LIQUID OR SOLID BOUNDARIES
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NFRLIQ         |<--| NUMBER OF LIQUID BOUNDARIES
-!| NFRSOL         |<--| NUMBER OF SOLID BOUNDARIES
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| BOUNDARY NUMBER OF BOUNDARY POINTS
-!| WALLDIST       |<--| DISTANCE OF ANY POINT TO THE THE WALL
-!| YAWALL         |-->| IF YES COMPUTE WALLDIST
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -69,22 +68,16 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)  :: NPOIN,NPTFR,KLOG,MAXFRO
-      INTEGER, INTENT(OUT) :: NFRLIQ,NFRSOL
-      INTEGER, INTENT(OUT) :: DEBLIQ(MAXFRO),FINLIQ(MAXFRO)
-      INTEGER, INTENT(OUT) :: DEBSOL(MAXFRO),FINSOL(MAXFRO)
+      INTEGER, INTENT(OUT) :: NFRLIQ
       INTEGER , INTENT(IN) :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN) , Y(NPOIN)
-!! COMPAD-DCO  BEGIN  JR2016 
-!!!!   In vector mode, WALLDIST as INTENT(OUT) destroys data of
-!!!!     LIHBOR and LIUBOR at call preparation of FRONT2
-!!!!     leading to to much liquid boundaries 
+!##> JR @ RWTH: (OUT) WALLDIST DESTROYS DATA OF LIHBOR AND LIUBOR
       DOUBLE PRECISION, INTENT(INOUT):: WALLDIST(NPOIN)
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION, INTENT(OUT):: WALLDIST(NPOIN)
-!! COMPAD-DCO  END    JR2016 
+!      DOUBLE PRECISION, INTENT(OUT):: WALLDIST(NPOIN)
+!##< JR @ RWTH
       INTEGER, INTENT(IN) :: NBOR(NPTFR),KP1BOR(NPTFR)
       INTEGER, INTENT(OUT) :: DEJAVU(NPTFR)
-      LOGICAL, INTENT(IN) :: LISTIN,YAWALL
+      LOGICAL, INTENT(IN) :: LISTIN
       INTEGER, INTENT(OUT) :: NUMLIQ(NPTFR)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -95,6 +88,13 @@
 !
       DOUBLE PRECISION MINNS,MAXNS,EPS,YMIN,NS,DIST
       DOUBLE PRECISION, PARAMETER :: EPSS=1.D-6
+      INTEGER :: MAXFROLIQ
+      INTEGER :: MAXFROSOL
+      INTEGER, ALLOCATABLE :: TMP(:)
+      INTEGER, ALLOCATABLE :: DEBLIQ(:),FINLIQ(:)
+      INTEGER, ALLOCATABLE :: DEBSOL(:),FINSOL(:)
+      INTEGER :: NFRSOL
+      INTEGER :: IERR
 !
       INTRINSIC ABS
 !
@@ -108,11 +108,25 @@
       DO K=1,NPTFR
         DEJAVU(K) = 0
       ENDDO ! K
+      MAXFROLIQ = MAXFRO
+      MAXFROSOL = MAXFRO
+      ALLOCATE(DEBLIQ(MAXFROLIQ),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'DEBLIQ')
+      ALLOCATE(FINLIQ(MAXFROLIQ),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FINLIQ')
+      ALLOCATE(DEBSOL(MAXFROSOL),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'DEBSOL')
+      ALLOCATE(FINSOL(MAXFROSOL),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'FINSOL')
 !
       NILE = 0
       IDEP = 1
       NFRLIQ = 0
       NFRSOL = 0
+      DEBLIQ = 0
+      FINLIQ = 0
+      DEBSOL = 0
+      FINSOL = 0
 !
 !-----------------------------------------------------------------------
 !
@@ -179,17 +193,60 @@
       IF(LIHBOR(K).EQ.KLOG.OR.LIHBOR(KP1BOR(K)).EQ.KLOG) THEN
 !       THE 1ST SEGMENT IS SOLID
         NFRSOL = NFRSOL + 1
-        IF(NFRSOL.GT.MAXFRO) GO TO 1000
+        IF(NFRSOL.GT.MAXFROSOL) THEN
+          ! REALLOCATE ARRAY
+          ALLOCATE(TMP(MAXFROSOL),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'TMP')
+
+          TMP = DEBSOL
+          DEALLOCATE(DEBSOL)
+          ALLOCATE(DEBSOL(MAXFROSOL*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'DEBSOL_UP')
+          DEBSOL(1:MAXFROSOL) = TMP
+
+          TMP = FINSOL
+          DEALLOCATE(FINSOL)
+          ALLOCATE(FINSOL(MAXFROSOL*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'FINSOL_UP')
+          FINSOL(1:MAXFROSOL) = TMP
+
+          DEALLOCATE(TMP)
+          MAXFROSOL = MAXFROSOL*10
+        ENDIF
+
         SOL1 = NFRSOL
         SOLD = .TRUE.
         LIQD = .FALSE.
+        DEBSOL(NFRSOL) = K
+        FINSOL(NFRSOL) = K    ! IN CASE OF CIRCULAR BOUNDARY
       ELSE
 !       THE 1ST SEGMENT IS LIQUID
         NFRLIQ = NFRLIQ + 1
-        IF(NFRLIQ.GT.MAXFRO) GO TO 1000
+        IF(NFRLIQ.GT.MAXFROLIQ) THEN
+          ! REALLOCATE ARRAY
+          ALLOCATE(TMP(MAXFROLIQ),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'TMP')
+
+          TMP = DEBLIQ
+          DEALLOCATE(DEBLIQ)
+          ALLOCATE(DEBLIQ(MAXFROLIQ*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'DEBLIQ_UP')
+          DEBLIQ(1:MAXFROLIQ) = TMP
+
+          TMP = FINLIQ
+          DEALLOCATE(FINLIQ)
+          ALLOCATE(FINLIQ(MAXFROLIQ*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'FINLIQ_UP')
+          FINLIQ(1:MAXFROLIQ) = TMP
+
+          DEALLOCATE(TMP)
+          MAXFROLIQ = MAXFROLIQ*10
+        ENDIF
         LIQ1 = NFRLIQ
         LIQD = .TRUE.
         SOLD = .FALSE.
+        DEBLIQ(NFRLIQ) = K
+        FINLIQ(NFRLIQ) = K    ! IN CASE OF CIRCULAR BOUNDARY
       ENDIF
 !
       DEJAVU(K) = 1
@@ -210,7 +267,26 @@
       IF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
 !     SOLID-LIQUID TRANSITION AT POINT K
         NFRLIQ = NFRLIQ + 1
-        IF(NFRLIQ.GT.MAXFRO) GO TO 1000
+        IF(NFRLIQ.GT.MAXFROLIQ) THEN
+          ! REALLOCATE ARRAY
+          ALLOCATE(TMP(MAXFROLIQ),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'TMP')
+
+          TMP = DEBLIQ
+          DEALLOCATE(DEBLIQ)
+          ALLOCATE(DEBLIQ(MAXFROLIQ*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'DEBLIQ_UP')
+          DEBLIQ(1:MAXFROLIQ) = TMP
+
+          TMP = FINLIQ
+          DEALLOCATE(FINLIQ)
+          ALLOCATE(FINLIQ(MAXFROLIQ*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'FINLIQ_UP')
+          FINLIQ(1:MAXFROLIQ) = TMP
+
+          DEALLOCATE(TMP)
+          MAXFROLIQ = MAXFROLIQ*10
+        ENDIF
         FINSOL(NFRSOL) = K
         DEBLIQ(NFRLIQ) = K
         LIQF = .TRUE.
@@ -218,19 +294,58 @@
       ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
 !     LIQUID-SOLID TRANSITION AT POINT K
         NFRSOL = NFRSOL + 1
-        IF(NFRSOL.GT.MAXFRO) GO TO 1000
+        IF(NFRSOL.GT.MAXFROSOL) THEN
+          ! REALLOCATE ARRAY
+          ALLOCATE(TMP(MAXFROSOL),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'TMP')
+
+          TMP = DEBSOL
+          DEALLOCATE(DEBSOL)
+          ALLOCATE(DEBSOL(MAXFROSOL*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'DEBSOL_UP')
+          DEBSOL(1:MAXFROSOL) = TMP
+
+          TMP = FINSOL
+          DEALLOCATE(FINSOL)
+          ALLOCATE(FINSOL(MAXFROSOL*10),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'FINSOL_UP')
+          FINSOL(1:MAXFROSOL) = TMP
+
+          DEALLOCATE(TMP)
+          MAXFROSOL = MAXFROSOL*10
+        ENDIF
         FINLIQ(NFRLIQ) = K
         DEBSOL(NFRSOL) = K
         LIQF = .FALSE.
         SOLF = .TRUE.
       ELSEIF(L1.NE.KLOG.AND.L2.NE.KLOG.AND.L3.NE.KLOG) THEN
         LIQF = .TRUE.
-        SOLF = .FALSE. 
+        SOLF = .FALSE.
 !     LIQUID-LIQUID TRANSITIONS AT POINT K
         IF(L2.NE.L3.OR.LIUBOR(K).NE.LIUBOR(KP1BOR(K))) THEN
           FINLIQ(NFRLIQ) = K
           NFRLIQ = NFRLIQ + 1
-          IF(NFRLIQ.GT.MAXFRO) GO TO 1000
+          IF(NFRLIQ.GT.MAXFROLIQ) THEN
+            ! REALLOCATE ARRAY
+            ALLOCATE(TMP(MAXFROLIQ),STAT=IERR)
+            CALL CHECK_ALLOCATE(IERR,'TMP')
+
+            TMP = DEBLIQ
+            DEALLOCATE(DEBLIQ)
+            ALLOCATE(DEBLIQ(MAXFROLIQ*10),STAT=IERR)
+            CALL CHECK_ALLOCATE(IERR,'DEBLIQ_UP')
+            DEBLIQ(1:MAXFROLIQ) = TMP
+
+            TMP = FINLIQ
+            DEALLOCATE(FINLIQ)
+            ALLOCATE(FINLIQ(MAXFROLIQ*10),STAT=IERR)
+            CALL CHECK_ALLOCATE(IERR,'FINLIQ_UP')
+            FINLIQ(1:MAXFROLIQ) = TMP
+
+            DEALLOCATE(TMP)
+            MAXFROLIQ = MAXFROLIQ*10
+            DEBLIQ(NFRLIQ) = KP1BOR(K)
+          ENDIF
           DEBLIQ(NFRLIQ) = KP1BOR(K)
         ENDIF
       ELSEIF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
@@ -258,8 +373,10 @@
 !       THE LAST CONTOUR BOUNDARY WAS SOLID
         IF(SOLD) THEN
 !         THE FIRST CONTOUR BOUNDARY WAS SOLID
-          DEBSOL(SOL1) = DEBSOL(NFRSOL)
-          NFRSOL = NFRSOL - 1
+          IF( SOL1.NE.NFRSOL )THEN
+            DEBSOL(SOL1) = DEBSOL(NFRSOL)
+            NFRSOL = NFRSOL - 1
+          ENDIF
         ELSEIF(LIQD) THEN
 !         THE FIRST CONTOUR BOUNDARY WAS LIQUID
           DEBLIQ(LIQ1) = IDEP
@@ -270,8 +387,10 @@
 !       THE LAST CONTOUR BOUNDARY WAS LIQUID
         IF(LIQD) THEN
 !         THE FIRST CONTOUR BOUNDARY WAS LIQUID
-          DEBLIQ(LIQ1) = DEBLIQ(NFRLIQ)
-          NFRLIQ = NFRLIQ - 1
+          IF( LIQ1.NE.NFRLIQ )THEN
+            DEBLIQ(LIQ1) = DEBLIQ(NFRLIQ)
+            NFRLIQ = NFRLIQ - 1
+          ENDIF
         ELSEIF(SOLD) THEN
 !         THE FIRST CONTOUR BOUNDARY WAS SOLID
           DEBSOL(SOL1) = IDEP
@@ -317,32 +436,6 @@
       ENDDO ! K
 !
 !-----------------------------------------------------------------------
-!     COMPUTE WALLDIST: THE DISTANCE OF EACH INTERNAL POINT TO THE WALL 
-      IF(YAWALL)THEN
-!       1- INITIALISE
-        DO K=1,NPOIN
-          WALLDIST(K)=1.D10
-        ENDDO
-!       2-COMPUTE WALLDIST
-        DO K=1,NPOIN
-          MINNS=1.D10
-          IF(NPTFR.GT.0)THEN
-            DO L2=1,NPTFR
-              IF(LIUBOR(L2).EQ.KLOG) THEN
-                L1=NBOR(L2)
-                DIST=SQRT((X(K)-X(L1))**2+(Y(K)-Y(L1))**2)
-                IF(DIST.LT.MINNS) THEN
-                  MINNS=DIST
-                ENDIF
-              ENDIF
-            ENDDO
-          ENDIF
-          WALLDIST(K)=MAX(MINNS,EPSS)
-        ENDDO
-      ENDIF ! YAWALL
-!
-!-----------------------------------------------------------------------
-!
 !
 !  PRINTS OUT THE RESULTS AND COMPUTES NUMLIQ
 !
@@ -433,28 +526,11 @@
 !
 !-----------------------------------------------------------------------
 !
-1000  CONTINUE
-!
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-        WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
-        WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
-        WRITE(LU,*) '         DANS LE CODE APPELANT'
-        WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-        WRITE(LU,*) '        INCREASE THE KEYWORD'
-        WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
-        WRITE(LU,*) '        IN THE CALLING PROGRAM'
-        WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
-      ENDIF
-      CALL PLANTE(1)
-      STOP
-!
-!-----------------------------------------------------------------------
-!
 2000  CONTINUE
+      DEALLOCATE(DEBSOL)
+      DEALLOCATE(FINSOL)
+      DEALLOCATE(DEBLIQ)
+      DEALLOCATE(FINLIQ)
 !
 !-----------------------------------------------------------------------
 !

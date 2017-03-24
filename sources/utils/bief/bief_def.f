@@ -518,9 +518,6 @@
 !         NIT: NUMBER OF ITERATIONS IF PRECISION REACHED
           INTEGER NIT
 !
-!         ALGORITHMIC DIFFERENTIATION
-!!          TYPE(BIEF_OBJ) :: SM1,SM2,MAT,SOL
-!
         END TYPE SLVCFG
 !
 !=======================================================================

@@ -38,18 +38,13 @@
       USE DECLARATIONS_TELEMAC
 !
       USE DECLARATIONS_SPECIAL
-!! COMPAD-DCO  BEGIN  JR2016 
-!!   Allow compilers to check parallel interface
-      USE INTERFACE_PARALLEL
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
       LOGICAL, INTENT(IN)               :: PINIT
-      CHARACTER(LEN=250), INTENT(INOUT) :: CHAINE
+      CHARACTER(LEN=MAXLENTMPDIR), INTENT(INOUT) :: CHAINE
       INTEGER, INTENT(INOUT)            :: NCAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

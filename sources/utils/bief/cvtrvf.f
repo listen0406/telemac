@@ -7,10 +7,10 @@
      & AGGLOH,TE1,DT,ENTET,BILAN,OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
      & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
      & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
-     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,SLVTRA)
+     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,SLVTRA)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    DISTRIBUTIVE EXPLICIT OR IMPLICIT ADVECTOR.
@@ -84,6 +84,14 @@
 !+   Extrema FMIN and FMAX depend on the scheme, so their computation
 !+   is slightly changed. Coefficients COEMIN and COESOU removed in the
 !+   call to cflvf.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        20/10/2016
+!+        V7P2
+!+   Reduction of time-step for predictor-corrector is no longer fixed
+!+   to be 2, any value > 1 is possible, but here hardcoded at 2.D0.
+!+   So no change except for further research (values less than 2 seem
+!+   to give better results).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
@@ -166,8 +174,8 @@
 !
       USE BIEF, EX_CVTRVF => CVTRVF
       USE INTERFACE_PARALLEL
-!
       USE DECLARATIONS_SPECIAL
+!
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -181,7 +189,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
       LOGICAL, INTENT(IN)             :: BILAN,CONV,YASMH,YAFLBOR
       LOGICAL, INTENT(IN)             :: DIFT,MSK,ENTET,YASMI,RAIN
-      LOGICAL, INTENT(IN)             :: YAFLULIM
+      LOGICAL, INTENT(IN)             :: YAFLULIM,YAFLULIMEBE
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,DM1,ZCONV,MASKPT
       TYPE(BIEF_OBJ), INTENT(IN), TARGET :: H,HN
       TYPE(BIEF_OBJ), INTENT(IN)      :: VOLU2D,V2DPAR,UNSV2D,HPROP
@@ -192,6 +200,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: FSCEXP,S,MASKTR
       TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE
       TYPE(BIEF_MESH)                 :: MESH
+      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(MESH%NELMAX,3)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
       TYPE(SLVCFG), INTENT(IN)        :: SLVTRA
 !
@@ -202,15 +211,13 @@
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION DT_REMAIN,DDT,TDT,SECU,TETAFCOR
-      DOUBLE PRECISION ADMASS,LOCALMIN,LOCALMAX
-!
-      DOUBLE PRECISION, PARAMETER :: TWOTHIRDS=2.D0/3.D0
+      DOUBLE PRECISION ADMASS,LOCALMIN,LOCALMAX,TWOTHIRDS
 !
       CHARACTER(LEN=16) FORMUL
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT,FXMATPAR
 !
-      DOUBLE PRECISION C
+      DOUBLE PRECISION C,K,SURK,KM1,KM1SURK
       LOGICAL MASS_BAL,PREDICOR,LIPS
 !
       TYPE(SLVCFG)::SLVPSI
@@ -219,13 +226,28 @@
 !
 !     MAXIMUM NUMBER OF ITERATIONS
       INTEGER NITMAX
-      DATA NITMAX/200/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA NITMAX/200/
+      PARAMETER ( NITMAX = 200 )
+!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
       TYPE(BIEF_OBJ), POINTER :: T1,T2,FLBOUND,T4,T6,FXBORPAR,T8,HNT,HT
       TYPE(BIEF_OBJ), POINTER :: HNP1MT,TETAF_VAR,FMIN,FMAX
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: DFDT
+!
+!-----------------------------------------------------------------------
+!
+!     HARDCODED PARAMETER FOR STABILITY OF PREDICTOR CORRECTOR
+!     AND NUMBERS DEPENDING OF K. K MUST BE > 1.D0
+!
+      K=2.D0
+!
+      SURK=1.D0/K
+      KM1=K-1.D0
+      KM1SURK=KM1/K
+      TWOTHIRDS=2.D0*KM1/(2.D0*K-1.D0)
 !
 !-----------------------------------------------------------------------
 !
@@ -494,16 +516,16 @@
       IF(NIT.EQ.1.OR.(IOPT1.EQ.3.AND..NOT.LIPS)) THEN
         CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
-     &                  MESH%IKLE%I,.TRUE.,2    ,T4)
+!                                          N SCHEME FORCED (HERE FOR CFL ONLY)
+     &                  MESH%IKLE%I,.TRUE.,2,
+!                       OPTIONAL LIMITATION OF FLUXES FOR LIPS
+!                       (OTHER SCHEMES DO NOT WORK WITH TIDAL FLATS)
+     &                  YAFLULIM=YAFLULIM.AND.LIPS,FLULIM=FLULIM,
+     &                  YAFLULIMEBE=YAFLULIMEBE.AND.LIPS,
+     &                  FLULIMEBE=FLULIMEBE)
+!    &                  MESH%IKLE%I,.TRUE.,2    ,FN=T4)
 !                                          IOPT1 HERE FORCED TO N SCHEME
-!
-!       POSSIBLE CORRECTION OF FLUXES, PROVIDED BY POSITIVE_DEPTHS
-!       THIS IS NOT USEFUL WITH OPTIONS THAT DO NOT WORK WITH TIDAL FLATS
-        IF(LIPS.AND.YAFLULIM) THEN
-          DO I=1,MESH%NSEG
-            FXMAT(I)=FXMAT(I)*FLULIM(I)
-          ENDDO
-        ENDIF
+!                                          NO NEED OF FN
 !
 !       CANCELS FLUXES TO AND FROM MASKED POINTS
 !
@@ -529,7 +551,7 @@
 !     DIVIDED BY 2 FOR PREDICTOR-CORRECTORS
 !
       IF(PREDICOR.AND.NCO_DIST.GT.0) THEN
-        SECU=0.5D0
+        SECU=SURK
       ELSEIF(LIPS) THEN
         SECU=1.D0
       ELSE
@@ -582,16 +604,15 @@
 !     CASE OF ADAPTIVE IMPLICIT N OR PSI SCHEME
 !
       IF(LIPS) THEN
-        SECU=0.9999999D0
         DO I=1,HN%DIM1
 !         FOR CLASSICAL N-SCHEME
 !         TETAF_VAR(I)=MAX(0.D0,1.D0-SECU*NN*T2%R(I)/DT)
 !         FOR PREDICTOR CORRECTOR N-SCHEME
-          TETAF_VAR%R(I)=MAX(0.D0,1.D0-0.5D0*SECU*NSP_DIST*T2%R(I)/DT)
-! ESSAI !!!!!!
-!         TETAF_VAR%R(I)=MAX(0.5D0,1.D0-0.5D0*SECU*NN*T2%R(I)/DT)
+          TETAF_VAR%R(I)=MAX(0.D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
+!         TRYING SECOND ORDER !!!!!!
+!         TETAF_VAR%R(I)=MAX(0.5D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
         ENDDO
-        DDT=DT/NSP_DIST/SECU
+        DDT=DT/NSP_DIST/0.999999D0
       ENDIF
 !
       DDT=MIN(DDT,DT_REMAIN)
@@ -687,8 +708,8 @@
               CALL PARCOM(FMAX,3,MESH)
             ENDIF
             DO I=1,HN%DIM1
-              F%R(I)=MIN(F%R(I),T4%R(I)+0.5D0*(FMAX%R(I)-T4%R(I)))
-              F%R(I)=MAX(F%R(I),T4%R(I)+0.5D0*(FMIN%R(I)-T4%R(I)))
+              F%R(I)=MIN(F%R(I),T4%R(I)+KM1SURK*(FMAX%R(I)-T4%R(I)))
+              F%R(I)=MAX(F%R(I),T4%R(I)+KM1SURK*(FMIN%R(I)-T4%R(I)))
             ENDDO
           ENDIF
 !
@@ -721,7 +742,7 @@
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FN FOR FSTAR
-     &                        YAFLULIM,FLULIM,T4)
+     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,T4)
           ELSE
 !           FSTAR REALLY GIVEN
             CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
@@ -732,7 +753,7 @@
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FSTAR
-     &                        YAFLULIM,FLULIM,F)
+     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,F)
           ENDIF
 !         NO, WILL GO INTO SM THAT IS NOT ASSEMBLED
 !         IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
@@ -767,7 +788,7 @@
 !
 !       CASES WITH A LIMITATION OF THE FIRST CORRECTOR
 !
-        IF(OPTADV.EQ.3.OR.ICOR.GT.1) THEN
+        IF(OPTADV.EQ.3.OR.ICOR.GT.1.OR.K.LT.2.D0) THEN
 !         COMPUTING THE MINIMUM AND MAXIMUM
           DO I=1,HN%DIM1
             FMIN%R(I)=T4%R(I)
@@ -823,19 +844,19 @@
 !
         IF(OPTADV.EQ.3) THEN
           DO I=1,HN%DIM1
-            F%R(I)=MIN(F%R(I),T4%R(I)+T4%R(I)-FMIN%R(I))
-            F%R(I)=MAX(F%R(I),T4%R(I)+T4%R(I)-FMAX%R(I))
+            F%R(I)=MIN(F%R(I),T4%R(I)+KM1*(T4%R(I)-FMIN%R(I)))
+            F%R(I)=MAX(F%R(I),T4%R(I)+KM1*(T4%R(I)-FMAX%R(I)))
           ENDDO
-          IF(ICOR.GT.1) THEN
+          IF(ICOR.GT.1.OR.K.LT.2.D0) THEN
             DO I=1,HN%DIM1
               F%R(I)=MIN(F%R(I),T4%R(I)+TWOTHIRDS*(FMAX%R(I)-T4%R(I)))
               F%R(I)=MAX(F%R(I),T4%R(I)+TWOTHIRDS*(FMIN%R(I)-T4%R(I)))
             ENDDO
           ENDIF
-        ELSEIF(OPTADV.EQ.2.AND.ICOR.GT.1) THEN
+        ELSEIF(OPTADV.EQ.2.AND.(ICOR.GT.1.OR.K.LT.2.D0)) THEN
           DO I=1,HN%DIM1
-            F%R(I)=MIN(F%R(I),T4%R(I)+0.5D0*(FMAX%R(I)-T4%R(I)))
-            F%R(I)=MAX(F%R(I),T4%R(I)+0.5D0*(FMIN%R(I)-T4%R(I)))
+            F%R(I)=MIN(F%R(I),T4%R(I)+KM1SURK*(FMAX%R(I)-T4%R(I)))
+            F%R(I)=MAX(F%R(I),T4%R(I)+KM1SURK*(FMIN%R(I)-T4%R(I)))
           ENDDO
         ENDIF
 !
@@ -847,7 +868,7 @@
 !                                                      FN
      &                    MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
 !    &                    FI_I,FSTAR, HN   H
-     &                    T8%R,F%R   ,T2%R,HNP1MT%R,MESH%SURFAC%R,DDT,
+     &                    T8%R,F%R   ,T2%R,HNP1MT%R,MESH%SURFAC%R,
      &                    TETAFCOR,DFDT)
         IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
 !

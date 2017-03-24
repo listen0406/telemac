@@ -34,7 +34,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !     structures MPI et MUMPS
-#if defined (HAVE_MUMPS)
+#if defined HAVE_MUMPS
       INCLUDE 'dmumps_struc.h'
 #endif
 !
@@ -50,7 +50,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-#if defined (HAVE_MUMPS)
+#if defined HAVE_MUMPS
 !
       DOUBLE PRECISION TIME_IN_SECONDS2
       EXTERNAL         TIME_IN_SECONDS2
@@ -143,10 +143,10 @@
         MUMPS_PAR%A_LOC(K) = DA(K)
       ENDDO
 !! COMPAD-DCO-MPICHECK  BEGIN  JR2016
-#ifdef COMPAD
+#if defined COMPAD
       WRITE(LU,*) '(AD) COMPAD :: SOLVE_MUMPS_PAR.F: DIRECT CALL OF ',
      &     'MPI_ALLREDUCE NOT AD-READY.'
-      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
       CALL PLANTE(1)
       STOP
 #endif
@@ -215,10 +215,10 @@
       TEMP2(:)=0.0
 !
 !! COMPAD-DCO-MPICHECK  BEGIN  JR2016
-#ifdef COMPAD
+#if defined COMPAD
       WRITE(LU,*) '(AD) COMPAD :: SOLVE_MUMPS_PAR.F: DIRECT CALL OF ',
      &     'MPI_ALLREDUCE NOT AD-READY.'
-      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE' 
+      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
       CALL PLANTE(1)
       STOP
 #endif

@@ -89,18 +89,11 @@
 !
       LOGICAL RELAT,CROUT
 !
-!! COMPAD-DCO  BEGIN  JR2016 
-!! no DATA statement for user types with allocatable components
-#ifndef COMPAD_DYNAMIC_COMPONENT
       DOUBLE PRECISION RMIN
-      DATA RMIN/1.D-15/
-#else
-      DOUBLE PRECISION :: RMIN = 1.D-15
-#endif !! COMPAD_DYNAMIC_COMPONENT
-!! COMPAD-DCO  original code
-!!      DOUBLE PRECISION RMIN
-!!      DATA RMIN/1.D-15/
-!! COMPAD-DCO  END    JR2016 
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA RMIN/1.D-15/
+      PARAMETER ( RMIN = 1.D-15 )
+!##< SEB @ HRW
 !
       INTRINSIC SQRT
 !
