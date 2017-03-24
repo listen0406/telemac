@@ -35,12 +35,16 @@
       INTEGER, PARAMETER :: RUN_FINALIZE_POS=6
 !
       CHARACTER(LEN=32) :: POS_NAME(6)
-      DATA POS_NAME /'RUN_SET_CONFIG',
-     &               'RUN_READ_CASE',
-     &               'RUN_ALLOCATION',
-     &               'RUN_INIT',
-     &               'RUN_TIMESTEP',
-     &               'RUN_FINALIZE'/
+!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DATA POS_NAME /
+      PARAMETER ( POS_NAME = (/
+     &            'RUN_SET_CONFIG                  ',
+     &            'RUN_READ_CASE                   ',
+     &            'RUN_ALLOCATION                  ',
+     &            'RUN_INIT                        ',
+     &            'RUN_TIMESTEP                    ',
+     &            'RUN_FINALIZE                    ' /) )
+!##< SEB @ HRW
       CHARACTER(LEN=ERROR_MESS_LEN) :: ERR_MESS
 !
       CONTAINS
@@ -111,8 +115,6 @@
           MESSAGE = 'ERROR OF TYPE: FILE_NOT_FOUND_ERROR'
         ELSE IF(IERR.EQ.CALL_POSITION_ERROR) THEN
           MESSAGE = 'ERROR OF TYPE: CALL_POSITION_ERROR'
-        ELSE IF(IERR.EQ.OVERTIME_ERROR) THEN
-          MESSAGE = 'ERROR OF TYPE: OVERTIME_ERROR'
         ELSE IF(IERR.EQ.MAX_INSTANCE_ERROR) THEN
           MESSAGE = 'ERROR OF TYPE: MAX_INSTANCE_ERROR'
         ELSE IF(IERR.EQ.INVALID_INSTANCE_NUM_ERROR) THEN

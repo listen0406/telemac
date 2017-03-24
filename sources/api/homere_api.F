@@ -4,17 +4,19 @@
       USE API_INSTANCE_T2D
       USE API_RUN_CPL
       USE DECLARATIONS_PARTEL, ONLY : CODE
-!##> J.R @ RIEHME: COMPAD-DCO USES MPI AS A MODULE
-#if defined HAVE_MPI && HAVE_MPI_MOD
-      USE MPI
-#endif /* HAVE_MPI .AND. HAVE_MPI_MOD */
-!##< J.R @ RIEHME
+!
+#if defined HAVE_MPI
+!
+!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
+#  if defined HAVE_MPI_MOD
+        USE MPI
         IMPLICIT NONE
-!##> J.R @ RIEHME: ORIGINAL CODE
-#if defined HAVE_MPI && !HAVE_MPI_MOD
+#  else
+        IMPLICIT NONE
         INCLUDE 'mpif.h'
-#endif /* HAVE_MPI .AND. HAVE_MPI_MOD */
-!##< J.R @ RIEHME
+#  endif
+!##< JR @ RWTH
+#endif
         INTEGER ::  I,J, IERR, ID_SIS, ID_T2D, IDUM
         INTEGER :: NPOIN,NPTFR,NELEM,NELMAX,CPL_PERIOD
         INTEGER :: NTIME_STEPS_T2D, NTIME_STEPS_SIS
@@ -85,16 +87,16 @@
         IF(PARALLEL.EQ.1) THEN
            ! Partitioning method to use 1: metis
            PMETHOD=1
-#if defined(HAVE_MPI)
+#if defined HAVE_MPI
            ! Initialising mpi
 !! COMPAD-DCO-MPICHECK  BEGIN  JR2016
-#ifdef COMPAD
+#  if defined COMPAD
            WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
      &          'MPI_INIT NOT AD-READY'
            WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
            CALL PLANTE(1)
            STOP
-#endif
+#  endif
 !! COMPAD-DCO-MPICHECK  END  JR2016
            CALL MPI_INIT(IERR)
            ! Getting rank
@@ -203,15 +205,15 @@
      &                          'SERAFIN ', NCSIZE,NPLAN)
 
            ENDIF
-#if defined(HAVE_MPI)
+#if defined HAVE_MPI
 !! COMPAD-DCO-MPICHECK  BEGIN  JR2016
-#ifdef COMPAD
+#  if defined COMPAD
            WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
      &          'MPI_FINALIZE NOT AD-READY'
            WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
            CALL PLANTE(1)
            STOP
-#endif
+#  endif
 !! COMPAD-DCO-MPICHECK  END  JR2016
            CALL MPI_FINALIZE(IERR)
 #endif

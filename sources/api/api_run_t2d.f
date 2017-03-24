@@ -27,7 +27,7 @@
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
 !
-      CHARACTER(LEN=250) PATH
+      CHARACTER(LEN=MAXLENTMPDIR) PATH
 
 !
 ! List the public subroutines
@@ -216,10 +216,6 @@
 !
         IERR = 0
 !
-        IF (NIT_TO_DO.LT.0) THEN
-          IERR = OVERTIME_ERROR
-          ERR_MESS = 'INITIAL NUMBER OF TIMESTEP OVERREACHED'
-        ENDIF
         INST%NIT = INST%LT
         CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
      &       CODE='       ',NITERORI=NIT_ORI)
