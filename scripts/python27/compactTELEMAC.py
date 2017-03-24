@@ -132,7 +132,7 @@ if __name__ == "__main__":
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # path to the root
    PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
-   if options.rootDir != '': PWD = options.rootDir
+   if options.rootDir != '': PWD = path.abspath(options.rootDir)
    # user configuration name
    USETELCFG = ''
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -147,9 +147,9 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    mes = MESSAGES()  # compact takes its version number from the SVN revision
+   version = path.basename(PWD)
    svnrev = ''
    svnurl = ''
-   svnban = 'unknown revision'
    try:
       key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
       tail,code = mes.runCmd('svn info '+PWD,True)
@@ -165,6 +165,7 @@ if __name__ == "__main__":
    else:
       if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
       if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      version = svnurl.split('/')[-1]+'-'+svnrev
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
@@ -181,112 +182,130 @@ if __name__ == "__main__":
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
+# ~~~~ Works for only one common root and zipper ~~~~~~~~~~~~~~~~~~~
    cfgs = parseConfigFile(options.configFile,options.configName)
-
+   pt = ''
+   if options.rootDir != '':
+      pt = path.abspath(options.rootDir)
+      if not path.exists(pt):
+         print '\nNot able to find your root directory: ' + pt + '\n'
+         sys.exit(1)
+      for cfgname in cfgs: cfgs[cfgname]['root'] = pt
+   zt = ''
    for cfgname in cfgs:
-      # still in lower case
-      if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
-      if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
-      if not path.exists(cfgs[cfgname]['root']):
-         print '\nNot able to find your root directory: ' + cfgs[cfgname]['root'] + '\n'
-         sys.exit(1)
-      if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
-      # parsing for proper naming
-      cfg = parseConfig_CompactTELEMAC(cfgs[cfgname])
-      print '\n\nScanning the source code for:\n'+'~'*72+'\n'
-      print '    +> configuration: ' +  cfgname
-      if 'brief' in cfgs[cfgname]: print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
-      print '    +> root:          ' +  cfgs[cfgname]['root']
-      print '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n'+'~'*72+'\n'
+      if cfgs[cfgname].has_key('root'):
+         if pt == '': pt = cfgs[cfgname]['root']
+         elif pt != cfgs[cfgname]['root']:
+            print '\nThis script ony works with one common root for all your configurations\n'
+            sys.exit(1)
+      else: cfgs[cfgname].update({'root':PWD})
+      if cfgs[cfgname].has_key('sfx_zip'):
+         if zt == '': zt = cfgs[cfgname]['sfx_zip']
+         elif zt != cfgs[cfgname]['sfx_zip']:
+            print '\nThis script ony works with one common sfx_zip for all your configurations\n'
+            sys.exit(1)
+   if pt == '': pt = PWD
+   if zt == '':
+      print '\nAt least one configuration should have a sfx_zip\n'
+      sys.exit(1)
 
-# ~~ Scans all source files to build a relation database ~~~~~~~~~~~
-      print '\n\nConfiguration ' + cfgname + '\n'+'~'*72+'\n'
-      if cfg['MODULES'] == {}:
-         print '\nNot able to find any modules within your root directory ' + cfgs[cfgname]['root'] + '\n'
-         sys.exit(1)
-      
-      pt = cfg['root']
-      pc = path.join(pt,cfgname)
-      if options.archiveName != '':
-         if path.dirname(options.archiveName) != '':
-            pc = path.join(options.archiveName,cfgname)
-            archive = options.archiveName
-         else:
-            pc = path.join(path.join(pt,options.archiveName),cfgname)
-            archive = path.join(pt,options.archiveName)
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ srcOnlly is independent of config ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   if options.srcOnly:
+      # ~~> create the archive directory
+      if options.archiveName != '': archiveName = options.archiveName
+      else: archiveName = 'otm_'+version+'-src'
+      print '\n\nArchive ' + archiveName + '\n'+'~'*72+'\n'
+      pc = path.join(pt,archiveName)
+      if path.exists(pc): removeDirectories(pc)
+      createDirectories(pc)
+      # ~~> copy the content of the following dirs into the archive directory
+      dirs = ['optionals','scripts','sources','documentation','configs']
+      for pid in dirs:
+         pi = path.join(pt,pid)
+         po = pi.replace(pt,pc)
+         copytree(pi,po,ignore=ignore_patterns('.svn','*.pyc'))
+         print '    +> '+pi
+      # ~~> copy the following files into the archive directory
+      files = ['NEWS.txt','README.txt']
+      for pid in files:
+         pi = path.join(pt,pid)
+         po = pi.replace(pt,pc)
+         copyFile(pi,po)
+         print '    +> '+pi
+      # ~~> prepare an empty diretory for future builds
+      pid = path.join(pt,'builds')
+      po = pid.replace(pt,pc)
+      createDirectories(po)
+      # ~~> zipping the archive directory
+      print '\n... now packaging ' + archiveName
+      zip(archiveName,pc,zt)
+      # ~~> cleaning the archive directory
+      print '\n... now cleaning '
+      removeDirectories(pc)
 
-      if options.srcOnly:
-         archiveName = 'telemac-mascaret-'+cfg.get('version','DEV')+'-src'
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ examplesOnly is independent of config ~~~~~~~~~~~~~~~~~~~~~~~
+   elif options.examplesOnly:
+      # ~~> create the archive directory
+      if options.archiveName != '': archiveName = options.archiveName
+      else: archiveName = 'otm_'+version+'-examples'
+      print '\n\nArchive ' + archiveName + '\n'+'~'*72+'\n'
+      pc = path.join(pt,archiveName)
+      if path.exists(pc): removeDirectories(pc)
+      createDirectories(pc)
+      # ~~> copy the content of the following dir into the archive directory
+      dirs = ['examples']
+      for pid in dirs:
+         pi = path.join(pt,pid)
+         po = pi.replace(pt,pc)
+         copytree(pi,po,ignore=ignore_patterns('.svn','*.pyc'))
+         print '    +> '+pi
+      # ~~> zipping the archive directory
+      print '\n... now packaging ' + archiveName
+      zip(archiveName,pc,zt)
+      # ~~> cleaning the archive directory
+      print '\n... now cleaning '
+      removeDirectories(pc)
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
+   else:
+      for cfgname in cfgs:
+         if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
+         # parsing for proper naming
+         cfg = parseConfig_CompactTELEMAC(cfgs[cfgname])
+         print '\n\nScanning the following:\n'+'~'*72+'\n'
+         print '    +> configuration: ' +  cfgname
+         if 'brief' in cfgs[cfgname]: print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
+         print '    +> root:          ' +  cfgs[cfgname]['root']
+         print '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n'+'~'*72+'\n'
+
+   # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
+         if cfg['MODULES'] == {}:
+            print '\nNot able to find any modules within your root directory ' + cfgs[cfgname]['root'] + '\n'
+            sys.exit(1)
+
+         # ~~> create the archive directory
+         if options.archiveName != '': archiveName = options.archiveName
+         else: archiveName = 'otm_'+version+'-builds-'+cfgname
+         print '\n\nArchive ' + archiveName + '\n'+'~'*72+'\n'
          pc = path.join(pt,archiveName)
-         dirs = ['optionals','scripts','sources','documentation']
+         if path.exists(pc): removeDirectories(pc)
+         createDirectories(pc)
+         # ~~> copy the content of the following dir into the archive directory
+         dirs = ['builds'+sep+cfgname,'scripts','sources','configs']
          for pid in dirs:
             pi = path.join(pt,pid)
             po = pi.replace(pt,pc)
             copytree(pi,po,ignore=ignore_patterns('.svn','*.pyc'))
             print '    +> '+pi
-
-         files = ['NEWS.txt','README.txt']
-         for pid in files:
-            pi = path.join(pt,pid)
-            po = pi.replace(pt,pc)
-            copyFile(pi,po)
-            print '    +> '+pi
-       
-         pid = path.join(pt,'builds')
-         po = pid.replace(pt,pc)
-         createDirectories(po)
-         
-       
-         print '\n... now packaging ' + archiveName
-         zip(archiveName,pc,cfg['ZIPPER'])
-       
-         print '\n... now cleaning '
-         removeDirectories(pc)
-
-      elif options.examplesOnly:
-         archiveName = 'telemac-mascaret-'+cfg.get('version','DEV')+'-examples'
-         pc = path.join(pt,archiveName)
-         dirs = ['examples']
-         for pid in dirs:
-            pi = path.join(pt,pid)
-            po = pi.replace(pt,pc)
-            copytree(pi,po,ignore=ignore_patterns('.svn','*.pyc'))
-            print '    +> '+pi
-       
-         print '\n... now packaging ' + archiveName
-         zip(archiveName,pc,cfg['ZIPPER'])
-       
-         print '\n... now cleaning '
-         removeDirectories(pc)
-
-      else:
-         dirs = ['builds'+sep+cfgname,'scripts','sources']
-         for pid in dirs:
-            pi = path.join(pt,pid)
-            po = pi.replace(pt,pc)
-            copytree(pi,po,ignore=ignore_patterns('.svn','*.pyc'))
-            print '    +> '+pi
-       
-         pid = path.join(pt,'configs')
-         if path.exists(pid):
-            po = pid.replace(pt,pc)
-            createDirectories(po)
-            copyFile(options.configFile,po)
-            print '... finally copying ' + options.configFile
-       
+         # ~~> zipping the archive directory
          print '\n... now packaging ' + cfgname
          zip(cfgname,pc,cfg['ZIPPER'])
-       
+         # ~~> cleaning the archive directory
          print '\n... now cleaning '
          removeDirectories(pc)
-
-   if options.archiveName != '':
-      print '\n... now packaging ' + cfgname + ' into ' + archive
-      zip(path.basename(archive),archive,cfg['ZIPPER']) # /!\ use the last cfg value
-
-      print '\n... now cleaning ' + archive
-      removeDirectories(archive)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
