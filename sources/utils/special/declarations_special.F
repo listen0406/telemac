@@ -23,7 +23,7 @@
 !history S.E. BOURBAN (HRW)
 !+       20/09/2016
 !+       V7P2
-!+       allowing ENDIAN and FLOAT formats of the GEOMETRY file to be
+!+       Enabling ENDIAN and FLOAT formats of the GEOMETRY file to be
 !+       the default of all OUTPUT FILES binaries, unless the user sets
 !+       it otherwise in the CAS file. Also:
 !+       - the DAFAULT of the DICO files are 'SERAFIN?'
@@ -39,9 +39,11 @@
       INTEGER :: LU=6 ! Output id
       INTEGER :: LI=5 ! Input id
       ! VERSION THAT IS DISPLAYED everywhere in the system
-      CHARACTER(LEN=6), PARAMETER :: VERSION = 'DEV   '
+      CHARACTER(LEN=6), PARAMETER :: VERSION = 'TRUNK '
       ! Max number of keywords
       INTEGER, PARAMETER :: MAXKEYWORD = 300
+      ! Max lenght of the path of the temporary folder
+      INTEGER, PARAMETER :: MAXLENTMPDIR = 250
 !     Integer values to allow the allocation of I4 and I8 integers.
 !
 !     The syntax will be :
@@ -101,7 +103,7 @@
 !     SHARING AND PASSING ON THE ENDIAN AND THE PRECISION FORMATS
 !
       CHARACTER(LEN=8) :: SELAFMT = 'SERAFIN?'
-#if defined ( NAGFOR )
+#if defined COMPAD
       CHARACTER(LEN=13) :: ENDIAN = 'LITTLE_ENDIAN'
 #else
       CHARACTER(LEN=13) :: ENDIAN = 'BIG_ENDIAN   '
@@ -109,7 +111,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016 
+!! COMPAD-DCO  BEGIN  JR2016
 !> JR @ STCE
 !
 !    SPECIAL FLAGS THAT ALTER BEHAVIOUT OF DIFFERENTIATED MODELS
@@ -127,7 +129,7 @@
       LOGICAL AD_LINSOLV_DERIVATIVE_CONVERGENCE
 !< JR @ STCE
 !! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016 
+!! COMPAD-DCO  END    JR2016
 !
 !-----------------------------------------------------------------------
 !

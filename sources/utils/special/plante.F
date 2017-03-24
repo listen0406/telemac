@@ -58,18 +58,18 @@
 #if defined NO_STD_FLUSH || NAGFOR
       USE F90_UNIX_IO, ONLY: FLUSH
 #endif /* NO_STD_FLUSH || NAGFOR */
-!##> J.R @ RIEHME: COMPAD-DCO USES MPI AS A MODULE
-#if defined HAVE_MPI && HAVE_MPI_MOD
+!
+#if defined HAVE_MPI
+!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
+#  if defined HAVE_MPI_MOD
       USE MPI
-#endif /* HAVE_MPI && HAVE_MPI_MOD */
-!##< J.R @ RIEHME
-!! COMPAD-DCO  original code
       IMPLICIT NONE
-!##> J.R @ RIEHME: ORIGINAL CODE
-#if defined HAVE_MPI && !HAVE_MPI_MOD
+#  else
+      IMPLICIT NONE
       INCLUDE 'mpif.h'
-#endif /* HAVE_MPI .AND. HAVE_MPI_MOD */
-!##< J.R @ RIEHME
+#  endif
+!##< JR @ RWTH
+#endif
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -78,12 +78,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ICODE, IERR
-!! COMPAD-DCO  BEGIN  JR2016
-!! Wrong data type for MPI_INITIALISED call
+!##> J.R @ RIEHME: WRONG DATA TYPE
       LOGICAL MPI_IS_INIT
-!! COMPAD-DCO  original code
-!!      INTEGER MPI_IS_INIT
-!! COMPAD-DCO  END    JR2016
+!##< J.R @ RIEHME
 !
 !-----------------------------------------------------------------------
 !
@@ -103,12 +100,12 @@
 !     HOWEVER, CODE IS NOT ALWAYS SENT TO STDERR
 !     (COMPILER DEPENDENT, NAG DOESN'T FOR INSTANCE)
 !     ICODE MIGHT BE USED IN A POSSIBLE SYSTEM DEPENDENT EXIT PROCEDURE
-#if defined(NO_STD_FLUSH)
+#if defined NO_STD_FLUSH
       CALL FLUSH(LU)
 #else
       FLUSH(LU)
 #endif
-#if defined(HAVE_MPI)
+#if defined HAVE_MPI
       CALL MPI_INITIALIZED(MPI_IS_INIT,ICODE)
 #endif
       IF(IVAL.LT.0) THEN
@@ -120,13 +117,10 @@
       ENDIF
       WRITE(LU,*) 'RETURNING EXIT CODE: ', ICODE
 !
-#if defined(HAVE_MPI)
-!! COMPAD-DCO  BEGIN  JR2016
-!! Wrong data type for MPI_INITIALISED call
+#if defined HAVE_MPI
+!##> J.R @ RIEHME: WRONG DATA TYPE
       IF(MPI_IS_INIT) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
-!! COMPAD-DCO  original code
-!!      IF(MPI_IS_INIT.EQ.0) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
-!! COMPAD-DCO  END    JR2016
+!##< J.R @ RIEHME
 #endif
       STOP 1   ! WHICH IS USUALLY EQUIVALENT TO CALL EXIT(1)
 !
