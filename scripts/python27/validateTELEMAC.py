@@ -94,7 +94,7 @@
 import sys
 import re
 import time
-from os import path,walk,environ,remove
+from os import path,walk,environ,remove,putenv
 from copy import deepcopy
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_ValidateTELEMAC
@@ -336,25 +336,32 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # path to the root
+   # The path to the root is defined by the script launched, which implies
+   # that the user environment knows which to run
+   # (this script is stored under .../scripts/python27/)
    PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   # if the appropriate command line option is used, then reset rootDir
    if options.rootDir != '': PWD = options.rootDir
+
+   # /!\ please do not reset the users environemnt
+   # environ['HOMETEL'] = PWD
    # user configuration name
    USETELCFG = ''
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
-   if options.configName == '': options.configName = USETELCFG
+   if options.configName != '': USETELCFG = options.configName
+   # /!\ please do not reset the users environemnt
+   #else: environ['USETELCFG'] = options.configName
    # user configuration file
    SYSTELCFG = path.join(PWD,'configs')
    if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
    if options.configFile != '': SYSTELCFG = options.configFile
    if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
    options.configFile = SYSTELCFG
-   # additional addition to make sure
-   PYTELPATH = path.dirname(sys.argv[0])
-   if options.rootDir != '': PYTELPATH = path.join(path.join(options.rootDir,'scripts'),'python27')
-   if 'PYTELPATH' not in environ:
-      environ.update({'PYTELPATH':PYTELPATH}) # do you need this ?
-      sys.path.append( PYTELPATH ) # clever you !
+   #PYTELPATH = path.dirname(sys.argv[0])
+   #if options.rootDir != '': PYTELPATH = path.join(path.join(options.rootDir,'scripts'),'python27')
+   #if 'PYTELPATH' not in environ:
+   #   environ.update({'PYTELPATH':PYTELPATH}) # do you need this ?
+   #   sys.path.append( PYTELPATH ) # clever you !
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -362,7 +369,6 @@ if __name__ == "__main__":
    VERSION = 'report'
    svnrev = ''
    svnurl = ''
-   svnban = 'unknown revision'
    try:
       key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
       tail,code = mes.runCmd('svn info '+PWD,True)
@@ -400,7 +406,11 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-   cfgs = parseConfigFile(options.configFile,options.configName)
+   cfgs = parseConfigFile(options.configFile,USETELCFG)
+   # /!\ yo need to validate all configuration in the config file
+   # If USETELCFG is not defined in the environment setting USETELCFG to the first config
+   # /!\ please do not reset the users environemnt
+   #if 'USETELCFG' not in environ: environ['USETELCFG'] = cfgs.iterkeys().next()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Forces not to use any Xwindows backend for Jenkins ~~~~~~~~~~
@@ -453,6 +463,8 @@ if __name__ == "__main__":
             break
          r = []
          if xmlFile.replace(PWD,'') in report: r = report[xmlFile.replace(PWD,'')]['casts']
+         # /!\ please do not reset the users environemnt
+         #environ['USETELCFG'] = cfgname
          try:
             tic = time.time()
             r = runXML(path.realpath(xmlFile),xmls[xmlFile],r,options.bypass,options.runOnly)
