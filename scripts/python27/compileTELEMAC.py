@@ -108,13 +108,28 @@ from utils.progressbar import ProgressBar
 #
 def trimTree(name,lname,lst,rebuild):
    liborder = []
+   #
+   # ~~: lrank
+   #  provides 'dw' and 'up' lists of calls / called respectively for each
+   #  lib in in the tree of dependencies of name. For instance,
+   #  >  lrank['special']['dw'] is probably empty []
+   #  >  lrank[lname]['up'] should also be empty []
    lrank = {}
    _ = getTree(name,lname,lst,[],lrank,rebuild)
+   #
+   # ~~: libdws
+   #  the list of libs touced by name, incuding lname, but not necessarily
+   #  in order of dependencies
    libdws = [lrank.keys()]
+   #
+   # gradually emptying lrank until none are left, sorting out ups and downs
    while lrank != {}:
       for libdw in libdws:
          for lib in libdw:
             if lrank[lib]['up'] == [] and lib not in liborder: liborder.insert(0,lib)
+      if liborder == []:
+         print ' ... found recursive loop with',name,' :',lrank
+         sys.exit(1)
       libdws = []
       for lib in liborder:
          if lib in lrank:
@@ -126,6 +141,7 @@ def trimTree(name,lname,lst,rebuild):
    return liborder
 
 def getTree(name,lname,lst,level,lrank,rebuild):
+   #debug = False
    # ~~ Recursive tree ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if level != []:
       if name in zip(*level)[0]:
@@ -687,7 +703,6 @@ if __name__ == "__main__":
    mes = MESSAGES()  # runcode takes its version number from the CAS file
    svnrev = ''
    svnurl = ''
-   svnban = 'unknown revision'
    try:
       key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)',re.I)
       tail,code = mes.runCmd('svn info '+PWD,True)
