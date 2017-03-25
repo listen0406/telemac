@@ -61,7 +61,7 @@
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-from os import path, remove, walk, chdir
+from os import path, remove, walk, chdir, mkdir, listdir
 from optparse import Values
 import sys
 from copy import deepcopy
@@ -235,16 +235,26 @@ def setSafe(casFile,cas,idico,odico,safe):
    iFS = []; oFS = []
    for k,v in zip(*cas[1]):
       if k in idico:
+         val = v[0].strip("'\"")
          if idico[k].split(';')[-1] == 'CAS': continue
-         if v[0].strip("'\"") == '': continue
-         copyFile(path.join(wDir,v[0].strip("'\"")),safe)
-         ifile = path.join(safe,v[0].strip("'\""))
+         if val == '': continue
+         if path.isdir(path.join(wDir,val)):
+            if not path.exists(path.join(safe,val)):
+                mkdir(path.join(safe,val))
+            for file in listdir(path.join(wDir,val)):
+               if file == val:
+                  continue
+               copyFile(path.join(wDir,val,file),path.join(safe,val))
+         else:
+            copyFile(path.join(wDir,val),safe)
+         ifile = path.join(safe,val)
          iFS.append([k,[ifile],idico[k]])
          #if not path.isfile(ifile):
          #   print '... file does not exist ',ifile
          #   sys.exit(1)
       if k in odico:
-         ofile = path.join(safe,v[0].strip("'\""))
+         val = v[0].strip("'\"")
+         ofile = path.join(safe,val)
          oFS.append([k,[ofile],odico[k]])
 
    return sortieFiles,iFS,oFS
@@ -721,8 +731,17 @@ class actionRUN(ACTION):
    #                                         PRINCI related Methods
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+
    # ~~ Highligh user PRINCI differences ~~~~~~~~~~~~~~~~~~~~~~~~~~~
    def diffPRINCI(self,options,cfg,rebuild):
+      """
+         Runs the action "princi" which will create an html containing
+         the difference between a user fortran and its version in the sources
+
+         @param options ??
+         @param cfg Configuration information
+         @param rebuild ??
+      """
       updated = False
       if not "princi" in self.availacts.split(';'): return updated
       xref = self.active["xref"]; cfgname = self.active['cfg']
@@ -762,7 +781,8 @@ class actionRUN(ACTION):
                   print '        +> found:'
                   for oFile in oFiles: print '           - ',oFile
                # ~~> Save temporarily for subsequent difference
-               oriFile = path.splitext(princiFile)[0]+'.original'+path.splitext(princiFile)[1]
+               princiName,princiExt = path.splitext(path.basename(princiFile))
+               oriFile = path.join(oneup,cfgname,princiName+'.original'+princiExt)
                putFileContent(oriFile,[])
                for pType,p in pFiles:
                   if p in oFiles: addFileContent(oriFile,getFileContent(oFiles[p]))
@@ -774,8 +794,29 @@ class actionRUN(ACTION):
                of.close()
                print '       ~> comparison successful ! created: ' + path.basename(htmlFile)
                updated = True
+         elif path.isdir(princiFile):
+            fileToDiff = {}
+            for file in listdir(princiFile):
+               if file.lower().endswith((".f",".f90")):
+                  fileToDiff[file] = ''
+            # Search for orginals
+            for mod in cfg['MODULES']:
+               dirpath, _, filenames = walk(cfg['MODULES'][mod]['path']).next()
+               for fle in filenames:
+                  # Only looking for fortran files
+                  if fle.lower().endswith((".f",".f90")):
+                     if fle in fileToDiff:
+                        fileToDiff[fle] = path.join(dirpath,fle)
+            print '        +> found:'
+            for fle,oriFile in fileToDiff.iteritems():
+               if oriFile != '':
+                  print '           - ',fle
+                  htmlFile = path.join(oneup,fle+'.html')
+                  with open(htmlFile,'wb') as of:
+                     of.writelines( diffTextFiles(oriFile,path.join(princiFile,fle),options) )
          else:
-            raise Exception([{'name':'ACTION::diffPRINCI','msg':'I could not find your PRINCI file: '+princiFile}])
+            raise Exception([{'name':'ACTION::diffPRINCI',
+                              'msg':'I could not find your PRINCI file: '+princiFile}])
       # ~~> associated PRINCI file
       # TODO: case of coupling with multiple PRINCI files
       return updated
@@ -978,7 +1019,7 @@ class groupPLOT(GROUPS):
 
    availkeys = deepcopy(GROUPS.availkeys)
    availkeys.update({ 'path':'','safe':'','cfg':'',
-         "time": '[-1]', "extract": '', "vars": '', 'outFormat': 'png',
+         "time": '[-1]', "extract": '', "vars": '', 'saveas': 'png',
          "sample": '', "target": '', "do": '', "rank":'',
          "deprefs":'', "outrefs":'', "where":'',
          "type":'', "config": 'distinct' })
@@ -1020,7 +1061,7 @@ class groupGET(GROUPS):
    availkeys = deepcopy(GROUPS.availkeys)
    availkeys.update({ 'path':'','safe':'','cfg':'',
          "time": '[-1]', "extract": '', "sample": '', "vars": '',
-         'outFormat': '', "target": '', "do": '', "rank":'',
+         'saveas': '', "target": '', "do": '', "rank":'',
          "deprefs":'', "outrefs":'', "where":'',
          "type":'', "config": 'distinct' })
    groupkeys = deepcopy(GROUPS.groupkeys)
@@ -1254,12 +1295,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                frgb = DICOS[dicoFile]['frgb']
                cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
                lang = getCASLang(cas,frgb)
-               if lang == 1:
-                  cas = setKeyValue('FICHIER DES PARAMETRES',cas,frgb,repr(path.basename(casFile)))
-                  cas = setKeyValue('DICTIONNAIRE',cas,frgb,repr(path.normpath(frgb['DICO'])))
-               if lang == 2:
-                  cas = setKeyValue('STEERING FILE',cas,frgb,repr(path.basename(casFile)))
-                  cas = setKeyValue('DICTIONARY',cas,frgb,repr(path.normpath(frgb['DICO'])))
                # ~~> Parse user defined keywords
                if do.active['set'] != '':
                   for set in do.active['set'].split('|'):
@@ -1269,9 +1304,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                if do.active["ncsize"] != '': cas = setKeyValue('PROCESSEURS PARALLELES',cas,frgb,int(do.active["ncsize"]))
                ncsize = getNCSIZE(cas,dico,frgb)
                do.updateCFG({'cas':cas})
-               # ~~> removinng the 2 lines below means that the same parallel config will test both scalar and parallel mode.
-               #if ( cfg['MPI'] != {} or cfg['HPC'] != {} ) and ncsize == 0: continue
-               #if not ( cfg['MPI'] != {} or cfg['HPC'] != {} ) and ncsize > 0: continue
 
                idico = DICOS[dicoFile]['input']
                odico = DICOS[dicoFile]['output']
@@ -1458,7 +1490,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
             for did in save.dids:
                if xref in save.dids[did].keys(): xdid = did
             if xdid != '':     # saved files can be reopened as target to do something else
-               target = xref + '.' + save.dids[xdid][xref]['outFormat'] # TODO: 'outFormat' may not be correct
+               target = xref + '.' + save.dids[xdid][xref]['saveas'] # TODO: 'saveas' may not be correct
                if save.dids[xdid][xref]["where"] != '':
                   if path.exists(path.join(save.dids[xdid][xref]["where"],target)):
                      findlayer = {}
@@ -1647,10 +1679,10 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          rankdo = save.dids[typeSave][save.active['xref']]['rank']
 
          # ~~> Default output formats
-         if save.dids[typeSave][save.active['xref']]['outFormat'] == '':
-            if typeSave[4:6] == "1d": save.dids[typeSave][save.active['xref']]['outFormat'] = 'csv'
-            if typeSave[4:6] == "2d": save.dids[typeSave][save.active['xref']]['outFormat'] = 'slf'
-            if typeSave[4:6] == "3d": save.dids[typeSave][save.active['xref']]['outFormat'] = 'slf'
+         if save.dids[typeSave][save.active['xref']]['saveas'] == '':
+            if typeSave[4:6] == "1d": save.dids[typeSave][save.active['xref']]['saveas'] = 'csv'
+            if typeSave[4:6] == "2d": save.dids[typeSave][save.active['xref']]['saveas'] = 'slf'
+            if typeSave[4:6] == "3d": save.dids[typeSave][save.active['xref']]['saveas'] = 'slf'
 
          # ~~ Step 2. Cumul layers ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          for layer in extracting.findall("layer"):
@@ -1790,10 +1822,10 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          for cfglist in alayers:
             # ~~> Figure name
             if len(alayers) == 1:
-               extractName = '.'.join([xref.replace(' ','_'),task['outFormat']])
+               extractName = '.'.join([xref.replace(' ','_'),task['saveas']])
             else:
                nbFile += 1
-               extractName = '.'.join([xref.replace(' ','_'),str(nbFile),task['outFormat']])
+               extractName = '.'.join([xref.replace(' ','_'),str(nbFile),task['saveas']])
             print '       ~> saved as: ',extractName
             extractName = path.join(path.dirname(xmlFile),extractName)
             # ~~> Create Figure
@@ -2025,10 +2057,10 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          for cfglist in alayers:
             # ~~> Figure name
             if len(alayers) == 1:
-               figureName = '.'.join([xref.replace(' ','_'),draw['outFormat']])
+               figureName = '.'.join([xref.replace(' ','_'),draw['saveas']])
             else:
                nbFile += 1
-               figureName = '.'.join([xref.replace(' ','_'),str(nbFile),draw['outFormat']])
+               figureName = '.'.join([xref.replace(' ','_'),str(nbFile),draw['saveas']])
             print '       ~> saved as: ',figureName
             figureName = path.join(path.dirname(xmlFile),figureName)
             # ~~> Create Figure
