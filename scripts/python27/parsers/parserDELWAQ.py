@@ -402,7 +402,7 @@ if __name__ == "__main__":
    cfgname = cfgs.iterkeys().next()
    if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
-   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False)
+   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

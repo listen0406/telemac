@@ -214,8 +214,6 @@ typ_args = re.compile(r'(.*?::)?\s?(?P<vars>.*?)\Z') #,re.I)
 #?typ_name = re.compile(r'\s*?(?P<type>(%s))\s*?\Z'%(f90types)) #,re.I)
 typ_name = re.compile(r'(?P<type>(%s))\Z'%(f90types)) #,re.I)
 #?typ_title = re.compile(r'\s*?(?P<type>(%s))\s*?(?P<after>.*?)\s*\Z'%(f90types)) #,re.I)
-typ_name = re.compile(r'(?P<type>(%s))\Z'%(f90types)) #,re.I)
-#?typ_title = re.compile(r'\s*?(?P<type>(%s))\s*?(?P<after>.*?)\s*\Z'%(f90types)) #,re.I)
 typ_title = re.compile(r'(?P<type>(%s))\s?(?P<after>.*?)\Z'%(f90types)) #,re.I)
 #?typ_xport = re.compile(r'\s*?(?P<type>(%s))\s*?(?P<after>.*?)\s*\Z'%(f90xport)) #,re.I)
 typ_xport = re.compile(r'(?P<type>(%s))\s?(?P<after>.*?)\Z'%(f90xport)) #,re.I)
@@ -223,7 +221,7 @@ typ_xport = re.compile(r'(?P<type>(%s))\s?(?P<after>.*?)\Z'%(f90xport)) #,re.I)
 #?pcl_title = re.compile(r'\s*?((?P<type>[\w\s(=*+-/)]*?)|)\b(?P<object>(PROGRAM|FUNCTION|SUBROUTINE|MODULE))\b\s*(?P<after>.*?)\s*?(\bRESULT\b\s*?(?P<result>\w+[\w\s]*)|)\s*\Z') #,re.I)
 pcl_title = re.compile(r'((?P<type>[\w\s(=*+-/)]*?)|)\b(?P<object>(PROGRAM|FUNCTION|PURE FUNCTION|RECURSIVE FUNCTION|SUBROUTINE|RECURSIVE SUBROUTINE|MODULE|BLOCK DATA))\b\s+(?P<after>.*?)\s*(\bRESULT\b[\s\(]*(?P<result>\w+[\w\s]*)\)?|)\Z') #,re.I)
 #?pcl_close = re.compile(r'\s*?\bEND\b(|\s+?(?P<object>(PROGRAM|FUNCTION|SUBROUTINE|MODULE))(|\s+?(?P<name>\w+?)))\s*\Z') #,re.I)
-pcl_close = re.compile(r'\bEND\b(|\s(?P<object>(PROGRAM|FUNCTION|SUBROUTINE|MODULE))(|\s(?P<name>\w+?)))\Z') #,re.I)
+pcl_close = re.compile(r'\bEND\b(|\s(?P<object>(PROGRAM|FUNCTION|RECURSIVE FUNCTION|RECURSIVE SUBROUTINE|SUBROUTINE|MODULE))(|\s(?P<name>\w+?)))\Z') #,re.I)
 
 """
   Ruled regular expression to ensure proper coding for the TELEMAC system
@@ -534,7 +532,7 @@ def parsePrincipalWrap(lines):
       typ = proc.group('type').strip()
       if ( typ != '' ):
          if not re.match(typ_name,typ):
-            print 'Invalid header type ' + typ + ' ' + objt + ' ' + name
+            print 'Invalid header type ' + typ + ' ' + objt + ' ' + name + ( '\n|   '.join(lines[:5]) + '\n| ...' )
             sys.exit(1) #return [],[],[],lines
       proc = re.match(argnames,name)
       if proc :
@@ -564,7 +562,7 @@ def parsePrincipalWrap(lines):
                   core.pop(count)
                   count = count - 1
             #~~> contains
-            #if ltain: ctain = ctain - 1
+            if ltain: ctain = ctain - 1
             if not ltain:
                if re.match(ctn_title,line):
                   ltain = True
@@ -580,17 +578,18 @@ def parsePrincipalWrap(lines):
                      if not re.match(typ_name,t): continue
                   block = block + 1
             if block < 0 :
+               if ltain: ctain = ctain + 1
                if proc.group('name') != name:
-                  if debug: print 'Different name at END ' + objt + ' ' + name
+                  if proc.group('name') != None: print 'Different name at END ' + objt + ' ' + name
                if proc.group('object') != objt:
-                  if debug: print 'Different type at END ' + objt
+                  if proc.group('object') != None and proc.group('object') not in objt: print 'Different type at END ' + objt
                return core[1:count+ctain],[ objt[0:1], name, args, resu ],face,core[count+ctain+1:count],core[count+1:]
          # ~~> Acount for empty MODULE (including only INTERFACE and CONTAINS)
          if ltain and block == 0 and count+1 >= len(core)-1:
             if proc.group('name') != name:
                if debug: print 'Different name at END ' + objt + ' ' + name
             if proc.group('object') != objt:
-               if debug: print 'Different type at END ' + objt
+               if debug and proc.group('object') not in objt: print 'Different type at END ' + objt
             return core[1:count+ctain],[ objt[0:1], name, args, resu ],face,core[count+ctain+1:count],core[count+2:]
       else:
          print 'Invalid header type for first line ' + lines[0]
@@ -804,7 +803,7 @@ def putScanContent(cfg,fileName,wcw):
          # ~~> calls
          if whoi['called'] != {}:
             xmlIndents += 3
-            xml = ' '*xmlIndents+'<called'+','.join(whoi['called'])+' />'
+            xml = ' '*xmlIndents+'<called '+','.join(whoi['called'])+' />'
             xmlSources.append(xml)
             xmlIndents -= 3
 
@@ -1024,9 +1023,9 @@ def scanSources(cfgdir,cfg,BYPASS):
                # ~~> transfer global context to identify unknowns
                for k in whoc['uses']:
                   for v in whoc['uses'][k]: addToList(whoi['uses'],k,v)
-               for k in whoc['vars']:
-                  if k != 'cmn':
-                     for v in whoc['vars'][k]: addToList(whoi['vars'],k,v)
+               #for k in whoc['vars']:
+               #   if k != 'cmn':
+               #      for v in whoc['vars'][k]: addToList(whoi['vars'],k,v)
                for k in deepcopy(whoc['calls']):
                   if k in whoi['vars']['xtn']: whoc['calls'].pop(k)
                   elif k in whoi['contains'] or k in whoi['calls']: whoc['calls'].pop(k)
@@ -1055,16 +1054,32 @@ def scanSources(cfgdir,cfg,BYPASS):
 
       pbar.finish()
 
+   # ~~: wcw.keys()
+   #   holds the list of all primary and secondary libraries
+   #   where source files were found. For each library, the list of files
+   #   scanned is provided by cfg['MODULES'][mod]['files']
+   # ~~: wcw[mod].keys()
+   #   holds the 'path' and well as the list of names of all subroutines
+   #   / functions / programs / modules contained in that mod (uppercase names)
+   # ~~: wcw[mod][name].keys()
+   #   holds a split of the analysis of the content of 'name' with the following
+   #   fields:
+   #  ['functions', 'libname', 'name', 'vars', 'contains', 'args', 'rank',
+   #   'resu', 'uses', 'calls', 'file', 'time', 'path', 'type', 'called']
+
    # ~~ Cross-referencing CALLS together ~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # For those CALLs stored in 'calls' but not part of the system:
    #   move them from 'calls' to 'function' (outsiders remain)
+   #
    for mod in wcw.keys():
       for name in copy(wcw[mod].keys()):
          if name == 'path': continue
          who = wcw[mod][name]
          for s in copy(who['calls'].keys()):
+            # separate items in the top tree by declaring then as external
             if s in top.keys() and s not in odd.keys():
                del wcw[mod][name]['calls'][s]
+            # calls bot in the list of subroutines msut be functions (?)
             elif s not in sbt:
                del wcw[mod][name]['calls'][s]
                wcw[mod][name]['functions'].append(s)
@@ -1075,8 +1090,9 @@ def scanSources(cfgdir,cfg,BYPASS):
          if name == 'path': continue
          who = wcw[mod][name]
          f,u = sortFunctions(who['functions'],who['vars']['use'],wcw,mdl,who['uses'])
+         # /!\ because this is a dico-list, updating who updates wcw
          who['functions'] = f
-         who['vars']['use'].update(u) # because this is a dico-list, updating who updates wcw
+         who['vars']['use'].update(u)
 
    for mod in wcw:
       for name in wcw[mod]:
@@ -1520,7 +1536,7 @@ if __name__ == "__main__":
    if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
    if options.modules != '': cfgs[cfgname]['modules'] = options.modules
-   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False)
+   cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
