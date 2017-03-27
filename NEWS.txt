@@ -4,6 +4,7 @@ Release V7P2R1 (Unreleased)
 Bug fixes
 ---------------------
 
+- Correction for Boundary conditiond in MED
 - Various fixes in documentations and comments.
 - Fix littoral example.
 - Fix in TOMAWAC / TELEMAC coupling.
