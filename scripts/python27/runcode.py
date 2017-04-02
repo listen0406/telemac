@@ -726,7 +726,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> otherwise, copy the default executable
    if oriFort == []:
-      if path.exist(exeFort):
+      if path.exists(exeFort):
          remove(exeFort)
          print '  re-copyring: ',exeFort
       else:
