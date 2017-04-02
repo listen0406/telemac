@@ -731,7 +731,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
          print '  re-copyring: ',exeFort
       else:
          print '     copyring: ',exeFort
-         shutil.copy(exeFort,curdir)
+         shutil.copy2(exeFort,curdir)
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> otherwise, remove user files
@@ -792,7 +792,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
          raise Exception([filterMessage({'name':'processExecutable','msg':'something went wrong for no reason. Please verify your external library installation.'},e,bypass)])
       if code != 0: raise Exception([{'name':'processExecutable','msg':'could not link your executable (runcode='+str(code)+').\n      '+tail}])
       print '         created: ',path.basename(exeFort)
-      shutil.copy(exeFort,curdir)
+      shutil.copy2(exeFort,curdir)
 
    return exeFort,True
 
