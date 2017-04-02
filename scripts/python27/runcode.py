@@ -728,9 +728,9 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    if oriFort == []:
       if path.exists(exeFort):
          remove(exeFort)
-         print '  re-copyring: ',exeFort
+         print '      re-copying: ',path.basename(exeFile),exeFort
       else:
-         print '     copyring: ',exeFort
+         print '         copying: ',path.basename(exeFile),exeFort
       shutil.copy2(exeFile,exeFort)
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
