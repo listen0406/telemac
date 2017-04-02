@@ -245,9 +245,9 @@
 !----------------------------------------------------------------------
 !   NAMES OF THE INPUT FILES:
 !
-      INQUIRE (FILE='partel.par',EXIST=IS)
+      INQUIRE (FILE='PARTEL.PAR',EXIST=IS)
       IF( .NOT.IS ) THEN
-        WRITE (LU,'('' FILE DOES NOT EXIST: '',A30)') 'partel.par'
+        WRITE (LU,'('' FILE DOES NOT EXIST: '',A30)') 'PARTEL.PAR'
         CALL PLANTE(1)
         STOP
       END IF
