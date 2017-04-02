@@ -731,8 +731,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
          print '  re-copyring: ',exeFort
       else:
          print '     copyring: ',exeFort
-         print exeFort,curdir
-         shutil.copy2(exeFort,curdir)
+      shutil.copy2(exeFort,curdir)
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> otherwise, remove user files
