@@ -130,16 +130,15 @@ import re
 import sys
 import shutil
 import threading
-import numpy as np
 from time import localtime, strftime
 from subprocess import *
 from os import path,walk,mkdir,chdir,remove,sep,environ,listdir,getcwd
 # ~~> dependencies towards other modules
 from config import OptionParser,parseConfigFile,parseConfig_RunningTELEMAC
 # ~~> dependencies towards other pytel/modules
-from utils.files import checkSymLink,symlinkFile,getFileContent,putFileContent,addFileContent,removeDirectories,isNewer,zipsortie
+from utils.files import checkSymLink,symlinkFile,getFileContent,putFileContent,removeDirectories,createDirectories,isNewer,zipsortie,copyFiles,copyFile
 from utils.messages import MESSAGES,filterMessage,banner
-from parsers.parserKeywords import scanCAS,readCAS,rewriteCAS,scanDICO, getCASLang,getKeyWord,setKeyValue,getIOFilesSubmit
+from parsers.parserKeywords import scanCAS,readCAS,scanDICO, getCASLang,getKeyWord,setKeyValue,getIOFilesSubmit
 from parsers.parserSortie import getLatestSortieFiles
 from runSELAFIN import transfSELAFIN
 
@@ -150,27 +149,22 @@ from runSELAFIN import transfSELAFIN
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
 #
-"""
-   ncruns: allows a number of CAS files to be placed in the same
-      queue and run in parallel as a single batch.
-   ncnode: is the number of pysical ships or processors.
-   nctile: is the number of core utilised per node
-   ncsize: is the value of set in the CAS file, i.e. the total
-      number of geometrical sub-domains.
 
-   Note: ncsize = 0 is also supported.
-
-   Logic:
-      First, nctile is the one parameter we cannot modify, unless
+def checkParaTilling(onctile,oncnode,oncsize,ncruns,ncsize):
+   """
+   @brief
+      Check the consistency between number of core / processors and domains.
+      The logic is as follows:
+    > First, nctile is the one parameter we cannot modify, unless
          ncnode and ncsize are provided.
-      If ncruns > 1, then ncsize and nctile will not be adjusted,
+    > If ncruns > 1, then ncsize and nctile will not be adjusted,
       but:
        - if ncnode is given by the user, there will be no
          adjustment, even if the resource allocated ncnode * nctile
          might be too much or too few.
        - if ncnode is not provided, the ncnode will be adjusted to
          best fit ncsize * ncruns with a constant nctile.
-      If ncruns = 1, then normal adjustment will be done,
+    > If ncruns = 1, then normal adjustment will be done,
       with:
        - if ncnode is given by the user then ...
           + if ncsize is given by the user, there will be a
@@ -178,10 +172,15 @@ from runSELAFIN import transfSELAFIN
           + if nctile is given by the user, there will be a
             re-adjustment of ncsize to accomodate
 
-"""
-
-def checkParaTilling(onctile,oncnode,oncsize,ncruns,ncsize):
-
+   @param onctile: is the number of core utilised per node
+   @param oncnode: is the number of pysical processors.
+   @param oncsize:
+   @param ncruns: allows a number of CAS files to be placed in the same
+                  queue and run in parallel as a single batch.
+   @param ncsize: is the value of set in the CAS file, i.e. the total
+                  number of geometrical sub-domains.
+   @note: ncsize = 0 is also supported.
+   """
    # ~~ Default values ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ncnode = 1
    if oncnode != '': ncnode = max( 1,int(oncnode) )
@@ -225,17 +224,16 @@ def checkParaTilling(onctile,oncnode,oncsize,ncruns,ncsize):
 
    return nctile,ncnode,ncsize
 
-   # ~~ check for openmi consistency ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   return True
-
 def getGretelCmd(pbin,cfg):
    """
-   @brief Returns the command to run to execute gretel
+   @brief Returns the command to execute GRETEL and its arguments
 
-   @param pbin Path to to partel executable from root
-   @param cfg Configuration file information
+   @param pbin: Path to to partel executable from root
+   @param cfg:  Configuration file information
+
+   @return execmd: the text string that will be executed on the system
    """
+   # ~~> Temporary variable to keep pbin unchanged
    PARDir = pbin
    if cfg['PARTEL'] != {}:
       if cfg['PARTEL'].has_key('PATH'):
@@ -248,26 +246,34 @@ def getGretelCmd(pbin,cfg):
 
 def getPartelCmd(pbin,cfg,CASFile):
    """
-   @brief Returns the command to run to execute partel
+   @brief Returns the command to execute PARTEL and its arguments
 
    @param pbin Path to to partel executable from root
    @param cfg Configuration file information
    @param CASFile Steering file information
+
+   @return execmd: the text string that will be executed on the system
    """
+   # ~~> Temporary variable to keep pbin unchanged
    PARDir = pbin
    if cfg['PARTEL'] != {}:
        if 'PATH' in cfg['PARTEL']:
          PARDir = cfg['PARTEL']['PATH'].replace('<root>',cfg['root']).replace('<config>',pbin)
-   # ~~> Call to PARTEL
-   parcmd = path.join(pbin+sep+'partel'+cfg['SYSTEM']['sfx_exe']+' < PARTEL.PAR >> <partel.log>')
+   # ~~> Default call to PARTEL
+   execmd = path.join(pbin+sep+'partel'+cfg['SYSTEM']['sfx_exe']+' < PARTEL.PAR >> <partel.log>')
+   # ~~> User defined call to PARTEL
    if cfg['PARTEL'] != {}:
       if 'EXEC' in cfg['PARTEL']:
-         parcmd = cfg['PARTEL']['EXEC']
+         execmd = cfg['PARTEL']['EXEC']
+   # ~~> Replacement of known keys
    # <mpi_cmdexec> and <exename> should be known by now
    if cfg['MPI'] != {}:
-      parcmd = parcmd.replace('<mpi_cmdexec>',CASFile['mpi']).replace('<exename>','')
-   parcmd = parcmd.replace('<root>',cfg['root']).replace('<config>',PARDir)
-   return parcmd
+      execmd = execmd.replace('<mpi_cmdexec>',CASFile['mpi']).replace('<exename>','')
+   # <root> and <config> are part of the arguments
+   execmd = execmd.replace('<root>',cfg['root']).replace('<config>',PARDir)
+
+   return execmd
+
 
 def processCAS(casFiles,dico,frgb):
 
@@ -279,7 +285,7 @@ def processCAS(casFiles,dico,frgb):
       casFile = path.realpath(casFile)
       if not path.exists(casFile):
          raise Exception([{'name':'runCAS','msg':'inexistent CAS file: '+casFile+ \
-            '    +> or you may have forgotten an option key in your command line'}])
+            '\n    +> or you may have forgotten an option key in your command line'}])
 
       # ~~> extract keywords
       cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
@@ -311,137 +317,106 @@ def processCAS(casFiles,dico,frgb):
 
    return cases,lang,ncsize
 
-def processTMP(casFile):
 
+def processTMP(casFile):
+   """
+   @brief
+      Format the current date and time into a string to make up the end part
+         of the name of the temporary directory (when running a simulation)
+   @param casFile: name of the CAS file, making up the front part of the
+         name of the temporary directory
+   @return TMPDir: The complete name of the temporary directory.
+   """
    # ~~ TMP Directory ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    TMPDir = casFile + '_' + strftime("%Y-%m-%d-%Hh%Mmin%Ss", localtime())
-
    return TMPDir
+
 
 def processLIT(cas,iFiles,TMPDir,ncsize,update,dico,frgb,use_link):
 
-   xcpt = []                            # try all files for full report
+   # ~~> exception report
+   #  xcpt will accumulate all input troubles before reporting a more
+   #    comprehensive list of possible errors
+   xcpt = []
+   #
    section_name = ' '
    zone_name    = ' '
    weir_name    = ' '
-   # ~~ copy input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   #
+   # ~~> loop over all (key,value) pairs of the CAS file
+   #   and process those that are related to input file names
+   #
+   #   /!\ the FORTRAN file and its associated exe file are not included here
+   #
    for k,v in zip(*cas[1]):
       if k in iFiles:
+         if iFiles[k].split(';')[5][0:7] == 'FORTRAN': continue
+         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         # ~~> checking represence of input files
          cref = v[0].strip("'\"")
-         if not ( path.isfile(cref) or path.isdir(cref) ):
-            xcpt.append({'name':'processLIT','msg':'file does not exist ( '+path.basename(cref)+' ) for key '+k})
+         #  cref: is a file name, read as the value of a CAS keyword k
+         #   > if the requested input does not exist, append to the exceptions and
+         #    carry on checking the other inputs.
+         if not path.isfile(cref):
+            xcpt.append({'name':'processLIT','msg':'input file does exist ( '+path.basename(cref)+' ) for key '+k})
             continue
+         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         # ~~> checking validity of default files
          crun = path.join(TMPDir,iFiles[k].split(';')[1])
-         if iFiles[k].split(';')[5][0:7] == 'FORTRAN': crun = path.splitext(crun)[0]+path.splitext(cref)[1]
-         if path.exists(crun) and update:    # update is always True because we now copy the CAS file regardeless
+         #  crun: is the default input name as set in the temporary directory
+         #   > if crun does not exists then cref is copied as crun again
+         #   > if cref is newer than crun then cref is copied as crun again
+         if path.exists(crun) and not update:
             if not isNewer(crun,cref) == 1:
+               # ~~> further check are necessary depending on file type
                if iFiles[k].split(';')[5][0:7] == 'SELAFIN' or iFiles[k].split(';')[5][0:5] == 'PARAL':
-                  # ~~> check if all files are there before skipping
+                  # ~~> check if all files are there
+                  #   > while cref is one file, crun could have been split already
+                  #    into multiple parallel files
                   found = True
                   for npsize in range(ncsize):
-                     if not path.isfile(crun+'{0:05d}-{1:05d}'.format(ncsize-1,npsize)): found = False
-                  # ~~> skip if all files are there
-                  if found: iFiles[k] = iFiles[k].replace('SELAFIN','DONE').replace('PARAL','DONE')
-               # special case for FORTRAN and CAS files in case of update
-               if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
-                  if path.exists(crun): remove(crun) # ... in case the extension has changed
-                  if path.isdir(cref):
-                     cdir = path.join(getcwd(),cref)
-                     cfor = []
-                     for file in listdir(cdir):
-                        if file == cref:
-                           continue
-                        # Skipping the executable that has the same name as the folder
-                        if path.isfile(path.join(cdir,file)): cfor.extend(getFileContent(path.join(cdir,file)))
-                     print '   re-bundling: ', path.basename(cref),crun
-                     putFileContent(crun,cfor+[''])
-                  else:
-                     print '    re-copying: ', path.basename(cref),crun
-                     putFileContent(crun,getFileContent(cref)+[''])
-               elif iFiles[k].split(';')[5][0:3] == 'CAS':
-                  #print '    re-writing: ', crun
-                  #putFileContent(crun,rewriteCAS(cas))
-                  print '    re-copying: ', crun
-                  putFileContent(crun,cas[0])
-               else:
-                  print '      ignoring: ', path.basename(cref),crun
-                  #putFileContent(crun,getFileContent(cref)+[''])
-               continue
-         if iFiles[k].split(';')[3] == 'ASC':
-            if iFiles[k].split(';')[5][0:3] == 'CAS':
-               #print '    re-writing: ', crun
-               #putFileContent(crun,rewriteCAS(cas))
-               print '    re-copying: ', crun
-               putFileContent(crun,cas[0])
-               # An input mesh may be a binary or an ascii file
-               # It depends on the selected format (Selafin, Ideas, Med)
-            elif iFiles[k].split(';')[5][0:12] == 'SELAFIN-GEOM':
-               if use_link:
-                  print '       linking: ', path.basename(cref),crun
-                  symlinkFile(path.join(getcwd(),cref), crun)
-               else:
-                  print '       copying: ', path.basename(cref),crun
-                  shutil.copyfile(path.join(getcwd(),cref), crun)
-                  #shutil.copy2(path.join(getcwd(),cref), crun)
-            elif iFiles[k].split(';')[5][0:7] == 'SECTION':
-               # Giving section name means that we have to give it to partel
-               section_name = path.basename(crun)
-               if use_link:
-                  print '       linking: ', path.basename(cref),crun
-                  symlinkFile(path.join(getcwd(),cref), crun)
-               else:
-                  print '       copying: ', path.basename(cref),crun
-                  putFileContent(crun,getFileContent(cref)+[''])
-            elif iFiles[k].split(';')[5][0:5] == 'ZONES':
-               # Giving zone name means that we have to give it to partel
-               zone_name = path.basename(crun)
-               if use_link:
-                  print '       linking: ', path.basename(cref),crun
-                  symlinkFile(path.join(getcwd(),cref), crun)
-               else:
-                  print '       copying: ', path.basename(cref),crun
-                  putFileContent(crun,getFileContent(cref)+[''])
-            elif iFiles[k].split(';')[5][0:5] == 'WEIRS':
-               value,defaut = getKeyWord('TYPE DES SEUILS',cas,dico,frgb)
-               # Giving weirs name and type = 2 means that we have to give it to partel
-               if value != []:
-                  type_s = value[0]
-               else:
-                  type_s = defaut[0]
-               if type_s == 2:
-                  weir_name = path.basename(crun)
-               else:
-                  iFiles[k] = iFiles[k].replace('WEIRS','PARAL')
-               if use_link:
-                  print '       linking: ', path.basename(cref),crun
-                  symlinkFile(path.join(getcwd(),cref), crun)
-               else:
-                  print '       copying: ', path.basename(cref),crun
-                  putFileContent(crun,getFileContent(cref)+[''])
-            elif path.isdir(cref):
-               cdir = path.join(getcwd(),cref)
-               cfor = []
-               for file in listdir(cdir):
-                  if file == cref:
+                     pll = crun+'{0:05d}-{1:05d}'.format(ncsize-1,npsize)
+                     if not path.isfile(pll): found = False
+                     elif not isNewer(pll,cref) == 1: found = False
+                  if found:
+                     #   > no partioning is required and no re-copying either
+                     iFiles[k] = iFiles[k].replace('SELAFIN','DONE').replace('PARAL','DONE')
                      continue
-                  if path.isfile(path.join(cdir,file)): cfor.extend(getFileContent(path.join(cdir,file)))
-               print '      bundling: ', path.basename(cref),crun
-               putFileContent(crun,cfor+[''])
-            else:
-               if use_link:
-                  print '       linking: ', path.basename(cref),crun
-                  symlinkFile(path.join(getcwd(),cref), crun)
+               elif iFiles[k].split(';')[5][0:3] == 'CAS':
+                  #   > force the copying of the CAS file for some reason
+                  print '      re-copying: ', crun
+                  putFileContent(crun,cas[0])
+                  # /!\ this may not be compatible with the 72-character rule of DAMOCLES
+                  #newcas = [line[1:] if line[0] == ' ' else line for line in cas[0]]
+                  #putFileContent(crun,newcas)
+                  continue
                else:
-                  print '       copying: ', path.basename(cref),crun
-                  putFileContent(crun,getFileContent(cref)+[''])
+                  #   > you have passed all checks - you can ignore that file
+                  print '        ignoring: ', path.basename(cref),crun
+                  continue
+         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         # ~~> files are otherwise copied (or linked)
+         if use_link:
+            print '         linking: ', path.basename(cref),crun
+            symlinkFile(path.join(getcwd(),cref), crun)
          else:
-            if use_link:
-               print '       linking: ', path.basename(cref),crun
-               symlinkFile(path.join(getcwd(),cref), crun)
-            else:
-               print '       copying: ', path.basename(cref),crun
-               shutil.copyfile(path.join(getcwd(),cref), crun)
-               #shutil.copy2(path.join(getcwd(),cref), crun)
+            print '         copying: ', path.basename(cref),crun
+            shutil.copyfile(path.join(getcwd(),cref), crun)
+         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         # ~~> last special treatment for some of the ASCII files
+         if iFiles[k].split(';')[3] == 'ASC':
+            #   > extra requirement for PARTEL
+            if iFiles[k].split(';')[5][0:7] == 'SECTION':
+               section_name = path.basename(crun)
+            if iFiles[k].split(';')[5][0:5] == 'ZONES':
+               zone_name = path.basename(crun)
+            if iFiles[k].split(';')[5][0:5] == 'WEIRS':
+               value,defaut = getKeyWord('TYPE DES SEUILS',cas,dico,frgb)
+               if value != []: type_s = value[0]
+               else: type_s = defaut[0]
+               if type_s == 2: weir_name = path.basename(crun)
+               # /!\ will be copied regardeless ?
+               else: iFiles[k] = iFiles[k].replace('WEIRS','PARAL')
 
    if xcpt != []: raise Exception(xcpt) # raise full report
    return section_name,zone_name,weir_name
@@ -622,7 +597,6 @@ def getNCSIZE(cas,dico,frgb):
    ncsize = 0
    if value != []: ncsize = value[0]
    elif defaut != []: ncsize = int(defaut[0])
-
    return ncsize
 
 def getMPICommand(cfgMPI):
@@ -655,61 +629,173 @@ def getHPCDepend(cfgHPC):
    if cfgHPC.has_key('DEPEND'): return cfgHPC['DEPEND']
    else: return ''
 
-def processExecutable(useName,objName,f90Name,objCmd,exeCmd,bypass):
+def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
+   """
+   @brief Process the excecutable including:
+      - checking the presence and the validity of the current executable
+      - if necessary, copying the FORTRAN files in the temporary directory
+      - if necessary, compiling the FORTRAN into the executable
+      The background of this function sits where the CAS file is
 
+   @param cas:
+   @param exeFile: provides the name of the default executable as well as the
+      the system preference for that file extension
+   @param plib: location of the associated libs (and cmdo and cmdx files)
+   @param update: whether to force the source copying / re-compilation
+   @param dico:
+   @param frgb:
+
+   @return the name of the executable whether copied or compiled and a
+      logical whether updated (True) or not (i.e. ignored)
+
+   @note even in case of coupling, the principal executable remains
+   @note possible fortran files may or may not be associated with the
+      principal code and may be files or directories
+   """
+   # ~~ exception error, if any
    mes = MESSAGES(size=10)
-   if path.exists(f90Name) and (not path.exists(useName) or path.isdir(useName)):
-   # ~~ requires compilation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      objCmd = objCmd.replace('<f95name>',f90Name)
+   # current directory should be where the CAS is
+   curdir = getcwd()
+   # ~~ relevance of the executable
+   relevant = True
+   # ~~ reset the source file in any case
+   if cas['wrt']: relevant = False
+   # ~~ principal code name
+   codeName = cas['code']
+   # ~~ default compilation
+   exeFile = path.join(pbin,codeName+system['sfx_exe'])
 
-      try:
-         tail,code = mes.runCmd(objCmd,bypass)
-      except Exception as e:
-         raise Exception([filterMessage({'name':'processExecutable','msg':'something went wrong for no reason. Please verify your compiler installation.'},e,bypass)])
-      if code != 0: raise Exception([{'name':'processExecutable','msg':'could not compile your FORTRAN (runcode='+str(code)+').\n      '+tail}])
-      exeCmd = exeCmd.replace('<objs>',objName)
-      exeCmd = exeCmd.replace('<exename>',path.basename(useName))
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> list possible user fortran files, including coupling
+   oriFort = []
+   value,defaut = getKeyWord('FICHIER FORTRAN',cas['cas'],dico,frgb)
+   if value != []:
+      oriFile = path.join(curdir,value[0].strip("'\""))
+      if path.exists(oriFile):
+         if path.isfile(oriFile): oriFort.append( oriFile )
+         else:
+            for f in listdir(oriFile): oriFort.append( path.join(oriFile,f) )
+   for cplage in cas['with']:
+      vplage,defaut = getKeyWord('FICHIER FORTRAN',cas['with'][cplage]['cas'],dico,frgb)
+      if vplage != []:
+         oriFile = path.join(curdir,vplage[0].strip("'\""))
+         if path.exists(oriFile):
+            if path.isfile(oriFile): oriFort.append( oriFile )
+            else:
+               for f in listdir(oriFile): oriFort.append( path.join(oriFile,f) )
+
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> check relevance of the executable
+   #
+   if oriFort != []:
+   # ~~ user executable, default is now INUTILE
+      # user_fortran will locally contain all user fortran files
+      wirFort = path.join(cas['wir'],'user_fortran')
+      # useFile is the name of the local executable regardeless
+      # TODO: check if you need the prefix "out_" for anti-virus controls
+      useFile = 'out_user_fortran'+system['sfx_exe']
+      exeFort = path.join(cas['wir'],useFile)
+      # ~~ check if compiltion is required
+      if relevant:
+         if path.exists(exeFort):
+            # ~~ is the default executable exeFile newer than the local executable ?
+            if isNewer(exeFort,exeFile) == 1: relevant = False
+            # ~~ is(are) the source file(s) newer than the local executable ?
+            for oriFile in oriFort:
+               if isNewer(exeFort,oriFile) == 1: relevant = False
+               if isNewer(path.join(wirFort,path.basename(oriFile)),oriFile) == 1: relevant = False
+         else: relevant = False
+
+   else:
+   # ~~ default executable
+      useFile = 'out_' + path.basename(exeFile)
+      exeFort = path.join(cas['wir'],useFile)
+      # ~~ check if compiltion is required
+      if relevant:
+         if path.exists(exeFort):
+            # ~~ is the default executable exeFile newer than the local executable ?
+            if isNewer(exeFort,exeFile) == 1: relevant = False
+         else: relevant = False
+
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> if relevant, no need to re-compile
+   if relevant:
+      print '        ignoring: ',exeFort
+      return exeFort,False
+
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> otherwise, copy the default executable
+   if oriFort == []:
+      if path.exist(exeFort):
+         remove(exeFort)
+         print '  re-copyring: ',exeFort
+      else:
+         print '     copyring: ',exeFort
+         shutil.copy(exeFort,curdir)
+
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> otherwise, remove user files
+   else:
+      print '  > requires re-compilation'
+      # removing source files
+      if path.exists(wirFort): removeDirectories(wirFort)
+      # removing the executable file
+      if path.exists(exeFort): remove(exeFort)
+      if path.exists(path.basename(exeFile)): remove(path.basename(exeFile))
+
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> ... and copying fortran file(s)
+      print '        creating: ', wirFort
+      createDirectories(wirFort)
+      for oriFile in oriFort:
+         print '         copying: ', path.basename(oriFile), wirFort
+         if path.isfile(oriFile): copyFile(oriFile,wirFort)
+         else: copyFiles(oriFile,wirFort)
+
+   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # ~~> ... and compiling fortran file(s)
+      # ~~ default command line for compilation of obects
+      cmdoFile = path.join(plib,codeName+'.cmdo')
+      if not path.exists(cmdoFile): raise Exception([{'name':'processExecutable','msg': \
+         '\nNot able to find your OBJECT command line: ' + cmdoFile + '\n' + \
+         '\n ... you have to compile this module at least: '+codeName}])
+      objCmd = getFileContent(cmdoFile)[0]
+      # ~~ make the keys portable (no full path)
+      for k in trace: objCmd = objCmd.replace('['+k+']',path.normpath(trace[k]))
+      # ~~ local compilation
+      chdir(wirFort)
+      print '  compiling objs: ',
+      # ~~ compilation one file at a time
+      objs = []
+      for f90 in listdir(wirFort):
+         try:
+            tail,code = mes.runCmd(objCmd.replace('<f95name>',f90),bypass)
+         except Exception as e:
+            raise Exception([filterMessage({'name':'processExecutable','msg':'something went wrong for no reason in executing:\n\n'+ \
+               objCmd.replace('<f95name>',f90)+'\n\nPlease verify your compiler installation.'},e,bypass)])
+         if code != 0: raise Exception([{'name':'processExecutable','msg':'could not compile your FORTRAN (runcode='+str(code)+').\n      '+tail}])
+         print path.splitext(f90)[0]+system['sfx_obj'],
+         objs.append(path.splitext(f90)[0]+system['sfx_obj'])
+      print '\n'
+      # ~~ default command line for linkage into an executable
+      cmdxFile = path.join(plib,codeName+'.cmdx')
+      if not path.exists(cmdxFile): raise Exception([{'name':'processExecutable','msg': \
+         '\nNot able to find your EXECUTE command line: ' + cmdxFile + '\n' + \
+         '\n ... you have to compile this module at least: '+codeName}])
+      exeCmd = getFileContent(cmdxFile)[0]
+      # ~~ make the keys portable (no full path)
+      for k in trace: exeCmd = exeCmd.replace('['+k+']',path.normpath(trace[k]))
+      exeCmd = exeCmd.replace('<objs>',' '.join(objs)).replace('<exename>',exeFort)
       try:
          tail,code = mes.runCmd(exeCmd,bypass)
       except Exception as e:
          raise Exception([filterMessage({'name':'processExecutable','msg':'something went wrong for no reason. Please verify your external library installation.'},e,bypass)])
       if code != 0: raise Exception([{'name':'processExecutable','msg':'could not link your executable (runcode='+str(code)+').\n      '+tail}])
-      print '       created: ',path.basename(useName)
+      print '         created: ',path.basename(exeFort)
+      shutil.copy(exeFort,curdir)
 
-   else:
-   # ~~ default executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      shutil.copy2(useName,path.basename(useName))
+   return exeFort,True
 
-   return True
-
-def compilePRINCI(princiFile,codeName,cfgName,cfg,bypass):
-
-   plib = cfg['MODULES'][codeName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgName+sep+'lib')
-   #pbin = cfg['root']+sep+'builds'+sep+cfgName+sep+'bin'
-   objFile = path.join(plib,codeName+'.cmdo')
-   exeFile = path.join(plib,codeName+'.cmdx')
-   if not path.exists(objFile) or not path.exists(exeFile):
-      raise Exception([{'name':'compilePRINCI','msg':'... could not find:' + exeFile + \
-         '\n    ~~~> you may need to compile your system with the configuration: ' + cfgName }])
-   # ~~> Make the keys portable (no full path)
-   objCmd = getFileContent(objFile)[0]
-   exeCmd = getFileContent(exeFile)[0]
-   for k in cfg['TRACE']:
-      objCmd = objCmd.replace('['+k+']',path.normpath(cfg['TRACE'][k]))
-      exeCmd = exeCmd.replace('['+k+']',path.normpath(cfg['TRACE'][k]))
-   # ~~<
-   chdir(path.dirname(princiFile))
-   princiFile = path.basename(princiFile)
-   objFile = path.splitext(princiFile)[0] + cfg['SYSTEM']['sfx_obj']
-   exeFile = path.splitext(princiFile)[0] + cfg['SYSTEM']['sfx_exe']
-   if path.exists(exeFile): remove(exeFile)
-   try:
-      processExecutable(exeFile,objFile,princiFile,objCmd,exeCmd,bypass)
-   except Exception as e:
-      raise Exception([filterMessage({'name':'compilePRINCI','msg':'could not compile: ' + princiFile},e,bypass)])  # only one item here
-   if path.exists(objFile): remove(objFile)
-
-   return exeFile
 
 def getCONLIM(cas,iFiles):
 
@@ -967,7 +1053,9 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    iFS,oFS = getIOFilesSubmit(frgb,dico)
    #> MODFiles avoids duplication of dico parsing
    MODFiles = { codeName:{ 'frgb':frgb,'iFS':iFS,'oFS':oFS,'dico':dico } }
+   # ~~> structural assumptions
    pbin = cfg['root']+sep+'builds'+sep+cfgName+sep+'bin'
+   plib = cfg['MODULES'][codeName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgName+sep+'lib')
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~~~ Acquiring all CAS file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1010,20 +1098,24 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # Outputs ...
    #    > the full name of the sortie file without extension, in CASFiles[name]['sortie']
    #    > wdir same as above but would be reset with -w option
-   #    > CASFiles[name]['wir'] and CASFiles[name]['wrt']
+   #    > CASFiles[name]['wir'] is where the local executable will be
+   #    > CASFiles[name]['wrt'] is whether to force the update or not
    #    > CASFiles[name]['dir'] is where the CAS file is from
    print '\n... handling temporary directories'
    for name in CASFiles:
+      # ~~> default temporary directory name
       TMPDir = processTMP(CASFiles[name]['dir']+sep+name)    #/!\ includes date/time in the name
       wdir = TMPDir
-      CASFiles[name].update({ 'wir':wdir, 'wrt':True, 'sortie':TMPDir })
+      CASFiles[name].update({ 'wir':wdir, 'wrt':False, 'sortie':TMPDir })
+      # ~~> user defined directory name
       if options.wDir != '':
          if ncruns == 1: wdir = path.join(CASFiles[name]['dir'],options.wDir)
          else: wdir = path.join(CASFiles[name]['dir'],path.basename(options.wDir)+'_'+name)
          CASFiles[name]['wir'] = wdir
+      # ~~> dealing with the temporary directory
       if not path.exists(wdir):
          mkdir(wdir)
-         CASFiles[name]['wrt'] = False
+         CASFiles[name]['wrt'] = True
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Read the included CAS File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1099,16 +1191,24 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # You need to do this if ...
    #    - if options.split, obvisouly this is PART I of the main file pre-processing
    #    - if options.compileonly, you also need to copy the FORTRAN FILE
+   # This does not include the processing of the Fortran file(s) and associated
+   #  compilation
+   #
    section_name = ' '
    zone_name = ' '
    weir_name = ' '
    if not options.merge and not options.run and not hpcpass:
-      print '\n... first pass at copying all input files'
+      print '\n... first pass at updating all input files'
       for name in CASFiles:
          # >>> Placing yourself where the CAS File is
          chdir(CASFiles[name]['dir'])
          # >>> Copy INPUT files into wdir
          try:
+            # /!\ recompilation is not necessary and sometimes unwanted
+            # Removing princi folder if it exists
+            #if path.exists(path.join(CASFiles[name]['wir'],'user_fortran')):
+            #   for file in listdir(path.join(CASFiles[name]['wir'],'user_fortran')):
+            #      remove(file)
             section_name,zone_name,weir_name = processLIT(CASFiles[name]['cas'],
                        MODFiles[CASFiles[name]['code']]['iFS'],
                        CASFiles[name]['wir'],ncsize,CASFiles[name]['wrt'],
@@ -1148,68 +1248,15 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    if not options.merge and not options.split and not hpcpass:
       print '\n... checking the executable'
       for name in CASFiles:
-         chdir(CASFiles[name]['wir'])
-         # >>> Names for the executable set
-         #> names within wdir
-         f90File = MODFiles[CASFiles[name]['code']]['iFS']['FICHIER FORTRAN'].split(';')[1]
-         #> aggregation of PRINCI files
-         for cplage in CASFiles[name]['with']:
-            f90FilePlage = MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS']['FICHIER FORTRAN'].split(';')[1]
-            if path.isfile(f90FilePlage):
-               addFileContent(f90File,['']+getFileContent(f90FilePlage))
-               remove(f90FilePlage)
-         plib = cfg['MODULES'][CASFiles[name]['code']]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgName+sep+'lib')
-         objFile = path.splitext(f90File)[0] + cfg['SYSTEM']['sfx_obj']
-         #> default executable name
-         exeFile = path.join(pbin,CASFiles[name]['code']+cfg['SYSTEM']['sfx_exe'])
-         #> user defined executable name
-         useFile = exeFile
-         value,defaut = getKeyWord('FICHIER FORTRAN',CASFiles[name]['cas'],
-                                   MODFiles[CASFiles[name]['code']]['dico'],
-                                   MODFiles[CASFiles[name]['code']]['frgb'])
-         # ~~ check if compileTELEMAC.py has been called since
-         if value != []:
-            useFort = path.join(CASFiles[name]['dir'],value[0].strip("'\""))
-            useFile = path.join(CASFiles[name]['dir'],
-                                path.splitext(value[0].strip("'\""))[0]\
-                                +cfg['SYSTEM']['sfx_exe'])
-            f90File = path.splitext(f90File)[0]+path.splitext(useFort)[1]
-            # /!\ removing dependency over cfg['REBUILD']:
-            if path.exists(useFile):
-               if path.isdir(useFile):
-                  useFile = useFile + sep + path.basename(useFile)
-               if path.exists(useFile):
-                  if cfg['REBUILD'] == 1:
-                     remove(useFile)
-                  elif isNewer(useFile,exeFile) == 1:
-                     remove(useFile)
-                  elif isNewer(useFile,useFort) == 1:
-                     remove(useFile)
-            #> default command line compilation and linkage
-         if not path.exists(path.join(plib,CASFiles[name]['code']+'.cmdo')):
-            raise Exception([{'name':'runCAS','msg': \
-               '\nNot able to find your OBJECT command line: ' + path.join(plib,CASFiles[name]['code']+'.cmdo') + '\n' + \
-               '\n ... you have to compile this module at least: '+CASFiles[name]['code']}])
-         objCmd = getFileContent(path.join(plib,CASFiles[name]['code']+'.cmdo'))[0]
-         if not path.exists(path.join(plib,CASFiles[name]['code']+'.cmdx')):
-            raise Exception([{'name':'runCAS','msg': \
-               '\nNot able to find your OBJECT command line: ' + path.join(plib,CASFiles[name]['code']+'.cmdx') + '\n' + \
-               '\n ... you have to compile this module at least: '+CASFiles[name]['code']}])
-         exeCmd = getFileContent(path.join(plib,CASFiles[name]['code']+'.cmdx'))[0]
-         # ~~> Make the keys portable (no full path)
-         for k in cfg['TRACE']:
-            objCmd = objCmd.replace('['+k+']',path.normpath(cfg['TRACE'][k]))
-            exeCmd = exeCmd.replace('['+k+']',path.normpath(cfg['TRACE'][k]))
-         # >>> Compiling the executable if required
-         exename = path.join(CASFiles[name]['wir'],'out_'+path.basename(useFile))
-         CASFiles[name].update({ 'run':exename, 'exe':exename })
+         # >>> Placing yourself where the CAS is
+         chdir(CASFiles[name]['dir'])
          try:
-            processExecutable(useFile,objFile,f90File,objCmd,exeCmd,options.bypass)
+            CASFiles[name]['exe'],_ = processExecutable(CASFiles[name],pbin,plib,cfg['SYSTEM'],
+                     MODFiles[CASFiles[name]['code']]['dico'],
+                     MODFiles[CASFiles[name]['code']]['frgb'],cfg['TRACE'],options.bypass)
          except Exception as e:
-            raise Exception([filterMessage({'name':'runCAS','msg':'could not compile: ' + path.basename(useFile)},e,options.bypass)])  # only one item here
-         print '    re-copying: ',path.basename(useFile),exename
-         shutil.copy2(path.basename(useFile),path.join(CASFiles[name]['dir'],path.basename(useFile)))
-         shutil.move(path.basename(useFile),exename) # rename executable because of firewall issues
+            raise Exception([filterMessage({'name':'runCAS','msg':'failed to compile'},e,options.bypass)])  # only one item here
+         CASFiles[name]['run'] = CASFiles[name]['exe']
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling the MPI command ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1360,9 +1407,9 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          for name in CASFiles:  # /!\ This should be done in parallel when multiple CASFiles
             chdir(CASFiles[name]['wir'])
             print '\n\n'+CASFiles[name]['run']+'\n\n'
-            # ~~> added banner
-            value,defaut = getKeyWord('RELEASE',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['dico'],MODFiles[CASFiles[name]['code']]['frgb'])
-            print '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower()))
+            # ~~> added banner - TODO: add RELEASE to the dico
+            #value,defaut = getKeyWord('RELEASE',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['dico'],MODFiles[CASFiles[name]['code']]['frgb'])
+            #if defaut != []: print '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower()))
             # ~~> here you go run
             if not runCode(CASFiles[name]['run'],CASFiles[name]['sortie']):
                raise Exception([filterMessage({'name':'runCAS','msg':'Did not seem to catch that error...'})])
@@ -1740,3 +1787,145 @@ def main(module=None):
 
 if __name__ == "__main__":
    main(None)
+
+
+         #if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
+
+         #> default executable name
+"""
+               # special case for FORTRAN and CAS files in case of update
+               if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
+                  if path.exists(crun): remove(crun) # ... in case the extension has changed
+                  if path.isdir(cref):
+                     cdir = path.join(getcwd(),cref)
+                     cfor = []
+                     for file in listdir(cdir):
+                        if file == cref:
+                           continue
+                        # Skipping the executable that has the same name as the folder
+                        if path.isfile(path.join(cdir,file)): cfor.extend(getFileContent(path.join(cdir,file)))
+                     print '     re-bundling: ', path.basename(cref),crun
+                     putFileContent(crun,cfor+[''])
+                  else:
+                     print '      re-copying: ', path.basename(cref),crun
+                     putFileContent(crun,getFileContent(cref)+[''])
+
+
+         #   > however, if the input is to do with the user FORTRAN, then
+         #     cref becomes the executable name
+
+         #   > at this stage cref is unlikely to be a directory, but in case of
+         #    complex input files, it might well be (say for future
+         #    pre-transformation into MED files).
+         if not path.isfile(cref):
+            if path.isdir(cref):
+               if listdir(cref) == []:
+                  xcpt.append({'name':'processLIT','msg':'directory exist but is empty ( '+path.basename(cref)+' ) for key '+k})
+                  continue
+            else:
+               xcpt.append({'name':'processLIT','msg':'reference does exist ( '+path.basename(cref)+' ) for key '+k})
+               continue
+         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         # ~~> checking validity of FORTRAN files
+         #   TODO: trying to do without crun in case of FORTRAN
+         if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
+            #> default executable name
+            exeFile = path.join(pbin,CASFiles[name]['code']+cfg['SYSTEM']['sfx_exe'])
+            print exeFile
+            sys.exit()
+            continue
+         exeFile = path.join(pbin,CASFiles[name]['code']+cfg['SYSTEM']['sfx_exe'])
+         #> user defined executable name
+         useFile = exeFile
+         value,defaut = getKeyWord('FICHIER FORTRAN',CASFiles[name]['cas'],
+                                   MODFiles[CASFiles[name]['code']]['dico'],
+                                   MODFiles[CASFiles[name]['code']]['frgb'])
+         # ~~ check if compileTELEMAC.py has been called since
+         if value != []:
+            useFort = path.join(CASFiles[name]['dir'],value[0].strip("'\""))
+            useFile = path.join(CASFiles[name]['dir'],
+                                path.splitext(value[0].strip("'\""))[0]\
+                                +cfg['SYSTEM']['sfx_exe'])
+            f90File = path.splitext(f90File)[0]+path.splitext(useFort)[1]
+            # /!\ removing dependency over cfg['REBUILD']:
+            if path.exists(useFile):
+               if path.isdir(useFile):
+                  useFile = useFile + sep + path.basename(useFile)
+               if path.exists(useFile):
+                  if cfg['REBUILD'] == 1:
+                     remove(useFile)
+                  elif isNewer(useFile,exeFile) == 1:
+                     remove(useFile)
+                  elif isNewer(useFile,useFort) == 1:
+                     remove(useFile)
+                                 #if iFiles[k].split(';')[5][0:3] == 'CAS':
+            #   #   > force the copying of the CAS file for some reason
+            #   print '  re-copying cas: ', crun
+            #   putFileContent(crun,cas[0])
+            #   # /!\ this may not be compatible with the 72-character rule of DAMOCLES
+            #   #newcas = [line.lstrip() for line in cas[0]]
+            #   #putFileContent(crun,newcas)
+            # An input mesh may be a binary or an ascii file
+            # It depends on the selected format (Selafin, Ideas, Med)
+            #elif iFiles[k].split(';')[5][0:12] == 'SELAFIN-GEOM':
+            #   if use_link:
+            #      print '         linking: ', path.basename(cref),crun
+            #      symlinkFile(path.join(getcwd(),cref), crun)
+            #   else:
+            #      print '    copying geom: ', path.basename(cref),crun
+            #      shutil.copyfile(path.join(getcwd(),cref), crun)
+            #elif iFiles[k].split(';')[5][0:7] == 'SECTION':
+            #   # Giving section name means that we have to give it to partel
+            #   section_name = path.basename(crun)
+            #   if use_link:
+            #      print '         linking: ', path.basename(cref),crun
+            #      symlinkFile(path.join(getcwd(),cref), crun)
+            #   else:
+            #      print ' copying section: ', path.basename(cref),crun
+            #      putFileContent(crun,getFileContent(cref)+[''])
+            #elif iFiles[k].split(';')[5][0:5] == 'ZONES':
+            #   # Giving zone name means that we have to give it to partel
+            #   zone_name = path.basename(crun)
+            #   if use_link:
+            #      print '         linking: ', path.basename(cref),crun
+            #      symlinkFile(path.join(getcwd(),cref), crun)
+            #   else:
+            #      print '   copying zones: ', path.basename(cref),crun
+            #      putFileContent(crun,getFileContent(cref)+[''])
+            #elif iFiles[k].split(';')[5][0:5] == 'WEIRS':
+            #   value,defaut = getKeyWord('TYPE DES SEUILS',cas,dico,frgb)
+            #   # Giving weirs name and type = 2 means that we have to give it to partel
+            #   if value != []:
+            #      type_s = value[0]
+            #   else:
+            #      type_s = defaut[0]
+            #   if type_s == 2:
+            #      weir_name = path.basename(crun)
+            #   else:
+            #      iFiles[k] = iFiles[k].replace('WEIRS','PARAL')
+            #   if use_link:
+            #      print '         linking: ', path.basename(cref),crun
+            #      symlinkFile(path.join(getcwd(),cref), crun)
+            #   else:
+            #      print '   copying weirs: ', path.basename(cref),crun
+            #      putFileContent(crun,getFileContent(cref)+[''])
+            #elif path.isdir(cref):
+            #   cdir = path.join(getcwd(),cref)
+            #   cfor = []
+            #   for file in listdir(cdir):
+            #      if file == cref:
+            #         continue
+            #      if path.isfile(path.join(cdir,file)): cfor.extend(getFileContent(path.join(cdir,file)))
+            #   print '        bundling: ', path.basename(cref),crun
+            #   putFileContent(crun,cfor+[''])
+            #else:
+            #   if use_link:
+            #      print '         linking: ', path.basename(cref),crun
+            #      symlinkFile(path.join(getcwd(),cref), crun)
+            #   else:
+            #      print '   copying ascii: ', path.basename(cref),crun
+            #      putFileContent(crun,getFileContent(cref)+[''])"""
+
+
+         # TODO: keep the extension in case of compiler directive
+

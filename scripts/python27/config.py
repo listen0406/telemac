@@ -90,7 +90,7 @@ cmd_obj:    gfortran [fflags] <mods> <incs> <f95name>
    the source code (from French to English) the configuration is as
    follows:
       [sources.gb]
-      root:       D:\systel\v6p0r8
+      root:       C:\opentelemac\v8p0
       modules:    parallel artemis telemac2d
    - The key 'root' defines the directory path to the base of the
    TELEMAC system files.
@@ -108,7 +108,7 @@ cmd_obj:    gfortran [fflags] <mods> <incs> <f95name>
    For instance, the compilation of the entire TELEMAC system,
    removing all existing object and libraries would simply write:
       [wintel32s]
-      root:       D:\systel\v6p0r8
+      root:       C:\opentelemac\v8p0
       modules:    clean system
    Note that the order of appearance of the names of the module has
    no bearing on the action. For the compilation of modules of the

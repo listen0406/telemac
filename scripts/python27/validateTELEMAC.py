@@ -539,12 +539,12 @@ if __name__ == "__main__":
                   report.update({ path.realpath(xmlFile).replace(root,''):
                      { 'duration':toc-tic, 'file':path.realpath(xmlFile), 'casts':r } })
                except Exception as e:
-                  mes = filterMessage({'name':'_____________\nrunXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)
-                  xcpts.addMessages([mes])
-                  report.update({ path.realpath(xmlFile).replace(root,''):
-                     { 'duration':0, 'file':path.realpath(xmlFile),
-                        'casts':[{ 'xref':'*****', 'fail':True, 'warn':True, 'updt':True, 'rank':-1, 'value':0, 'title':reprMessage([mes]).replace('\n','') }]
-                     } })
+                     mes = filterMessage({'name':'_____________\nrunXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)
+                     xcpts.addMessages([mes])
+                     report.update({ path.realpath(xmlFile).replace(root,''):
+                        { 'duration':0, 'file':path.realpath(xmlFile),
+                           'casts':[{ 'xref':'*****', 'fail':True, 'warn':True, 'updt':True, 'rank':-1, 'value':0, 'title':reprMessage([mes]).replace('\n','') }]
+                        } })
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Writes the Validation Report in a CSV file ~~~~~~~~~~~~~~~~~~~~

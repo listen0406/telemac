@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special hermes parallel damocles bief nestor ad tomawac sisyphe waqtel gretel telemac2d partel api
+liborder: special hermes parallel damocles bief nestor ad tomawac sisyphe waqtel gretel partel telemac2d api
 name: api
 
 [ad]

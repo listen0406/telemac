@@ -77,7 +77,7 @@ from parserSortie import getLatestSortieFiles
 #from parserCSV import getVariableCSV,putDataCSV,addColumnCSV
 from parserFortran import getPrincipalWrapNames,filterPrincipalWrapNames
 # ~~> dependencies towards the root of pytel
-from runcode import runCAS,getNCSIZE,compilePRINCI
+from runcode import runCAS,getNCSIZE,processExecutable
 # ~~> dependencies towards other pytel/modules
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) ) # clever you !
 from utils.files import getFileContent,putFileContent,addFileContent,createDirectories,copyFile,moveFile, matchSafe,diffTextFiles
@@ -542,7 +542,7 @@ class groupDECO(GROUPS):
 class actionRUN(ACTION):
 
    availkeys = deepcopy(ACTION.availkeys)
-   availkeys.update({ 'dico':'', "ncsize":'', "code": '', "config": '' })
+   availkeys.update({ 'dico':'', "ncsize":'', "code":'' }) #, "config": '' })
 
    def __init__(self,xmlFile,title='',bypass=True):
       ACTION.__init__(self,title,bypass)
@@ -561,10 +561,10 @@ class actionRUN(ACTION):
       return target
 
    def addCFG(self,cfgname,cfg):
-      found  = False
-      for c in self.active["config"].split(';'):
-         if c in ['together','distinct','oneofall']: found = True
-      if not found and cfgname not in self.active["config"].split(';'): return False
+      #found  = False
+      #for c in self.active["config"].split(';'):
+      #   if c in ['together','distinct','oneofall']: found = True
+      #if not found and cfgname not in self.active["config"].split(';'): return False
       if not ( self.active["code"] == 'exec' or
                self.active["code"] in cfg['MODULES'] ):
          print '... do not know about: ' + self.active["code"] + ' in configuration: ' + cfgname
@@ -574,7 +574,7 @@ class actionRUN(ACTION):
          'code': self.active["code"],
          'deprefs': self.active['deprefs'],
          'outrefs': self.active['outrefs'] })
-      return True
+      #return True
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #                                            CAS related Methods
@@ -827,54 +827,17 @@ class actionRUN(ACTION):
       if not "compile" in self.availacts.split(';'): return updated
       xref = self.active["xref"]; cfgname = self.active['cfg']
       active = self.dids[xref][cfgname]
-      confirmed = False
-      # ~~> principal PRINCI file
-      value,default = getKeyWord('FICHIER FORTRAN',active['cas'],
-                                 DICOS[active['dico']]['dico'],
-                                 DICOS[active['dico']]['frgb'])
-      princiFile = ''; princiSafe = ''
-      if value != []:       # you do not need to compile the default executable
-         princiFile = path.join(active['path'],value[0].strip("'\""))
-         if path.isfile(princiFile):
-            exeFile = path.join(active['safe'],path.splitext(value[0].strip("'\""))[0] + \
-                      cfg['SYSTEM']['sfx_exe'])
-            if not path.exists(exeFile) or cfg['REBUILD'] == 0:
-               print '     +> compiling princi file: ' + path.basename(princiFile)
-               copyFile(princiFile,active['safe'])
-               print '*********copying '+princiFile+' '+active['safe']
-               princiSafe = path.join(active['safe'],path.basename(princiFile))
-               confirmed = True
-         else:
-            raise Exception([{'name':'ACTION::compilePRINCI','msg':'I could not find your PRINCI file: '+princiFile}])
-      # ~~> associated PRINCI file
-      for mod in active["links"]:
-         link = active["links"][mod]
-         value,default = getKeyWord('FICHIER FORTRAN',link['cas'],DICOS[link['dico']]['dico'],DICOS[link['dico']]['frgb'])
-         princiFilePlage = ''
-         if value != []:       # you do not need to compile the default executable
-            princiFilePlage = path.join(active['path'],value[0].strip("'\""))
-            if path.isfile(princiFilePlage):
-               if princiSafe != '':
-                  print '*********adding content of '+path.basename(princiFilePlage)+' to '+princiSafe
-                  putFileContent(princiSafe,getFileContent(princiSafe)+['']+getFileContent(princiFilePlage))
-               else:
-                  print '     +> compiling princi file: ' + path.basename(princiFilePlage)
-                  exeFile = path.join(active['safe'],path.splitext(value[0].strip("'\""))[0] + cfg['SYSTEM']['sfx_exe'])
-                  princiSafe = path.join(active['safe'],path.basename(princiFilePlage))
-                  print '*********copying '+path.basename(princiFilePlage)+ ' ' + active['safe']
-                  copyFile(princiFilePlage,active['safe'])
-               confirmed = True
-            else:
-               raise Exception([{'name':'ACTION::compilePRINCI','msg':'I could not find your PRINCI file: '+princiFilePlage}])
-      if confirmed:
-         try:
-            compilePRINCI(princiSafe,active["code"],self.active['cfg'],cfg,self.bypass)
-            updated = True
-         except Exception as e:
-            raise Exception([filterMessage({'name':'ACTION::compilePRINCI'},e,self.bypass)])  # only one item here
-         #moveFile(exeFile,active['safe'])
-         print '       ~> compilation successful ! created: ' + path.basename(exeFile)
-      #else: you may wish to retrieve the executable for later analysis
+      try:
+         pbin = cfg['root']+sep+'builds'+sep+cfgname+sep+'bin'
+         plib = cfg['MODULES'][active["code"]]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgname+sep+'lib')
+         exeFile,updated = \
+            processExecutable(active,pbin,plib,cfg['SYSTEM'], \
+            DICOS[active['dico']]['dico'], \
+            DICOS[active['dico']]['frgb'],cfg['TRACE'],self.bypass)
+      except Exception as e:
+         raise Exception([filterMessage({'name':'ACTION::compilePRINCI'},e,self.bypass)])   # only one item here
+      print '       ~> compilation successful ! created: ' + path.basename(exeFile)
+
       return updated
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1264,11 +1227,12 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                #continue    # bypass rest of the loop
 
          # ~~ Step 2. Loop over configurations ~~~~~~~~~~~~~~~~~~~~~
-         oneFound = False
+         #oneFound = False
          for cfgname in xmlConfig:
             cfg = xmlConfig[cfgname]['cfg']
-            if not do.addCFG(cfgname,cfg): continue
-            oneFound = True
+            #if not do.addCFG(cfgname,cfg): continue
+            #oneFound = True
+            do.addCFG(cfgname,cfg)
 
             # ~~> Temper with rank but still gather intelligence
             #dodo = True
@@ -1404,8 +1368,8 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   except Exception as e:
                      xcpt.append(filterMessage({'name':'runXML::runCommand','msg':'   +> '+do.active["do"]},e,bypass))
 
-         if not oneFound: raise Exception({'name':'runXML','msg':'could not find the config you are looking for ('+do.active["config"]+') for the action '+do.active['xref']+' in file:\n'+xmlFile,'tree':xcpt})
-
+         #if not oneFound: raise Exception({'name':'runXML','msg':'could not find the config you are looking for ('+do.active["config"]+') for the action '+do.active['xref']+' in file:\n'+xmlFile,'tree':xcpt})
+         #
          if updated: report.update({ 'updt':updated, 'title':'My work is done' })
 
          if xcpt != []: raise Exception({'name':'runXML','msg':'looking at actions in xmlFile: '+xmlFile,'tree':xcpt})
