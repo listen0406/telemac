@@ -270,15 +270,16 @@ def getConfigKey(cfg,key,there,empty):
    if not key in cfg: return ''
    return cfg[key]
 
-"""
-   <title>: Parser of the cmdf file.
-   <args>:
+def getScanContent(fle,root,bypass):
+   """
+   @title: Parser of the cmdf file.
+   @param:
     - fle:    name of the cmdf file (with its path) to be parsed
     - root:   root of the system to replace reference to <root>
     - bypass: whether exception raised should be bypassed or not
-   <return>
+   @return
     - cmdf dictionary
-   <brief>:
+   @brief:
    File names and path are neutrally separated with the | separator.
    The cmdf file has a primary section called [general] with the following
    mandatory keys:
@@ -310,8 +311,7 @@ def getConfigKey(cfg,key,there,empty):
       the list of files included in the tree fo calls that are in the path,
       noting the indent with one file per line, and that file names could also
       include subdirectory path, relative to the common path location
-"""
-def getScanContent(fle,root,bypass):
+   """
    # TODO: try removing root, leaving in th various paths references to <root>
 
    # ~~> cmdf format follows the raw config parser standard

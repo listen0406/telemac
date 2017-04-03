@@ -330,9 +330,6 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    # ~~ Taggings ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    libName = lname
    if lname == lprog: libName = lmdul
-   #print '\n\n\n'
-   #print 'lprog:    ',lprog
-   #print 'libName:  ',libName
 
    # ~~ May not wish to go the extra mile ~~~~~~~~~~~~~~~~~~~~~~~~~~
    cmd = cfg['MODULES'][lmdul]['xlib']
@@ -340,14 +337,10 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibDir = cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib')
-   #print LibDir
    chdir(LibDir)
 
    # ~~ Lists all dependent libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibFiles = ''
-   #print 'lname:    ',lname
-   #print 'lmdul:    ',lmdul
-   #print 'HOMERES:  ',HOMERES[lprog]['deps']
    for lib in HOMERES[lprog]['deps'][:HOMERES[lprog]['deps'].index(lname)]:
       l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
       #print '     -> ',lib,l
@@ -355,9 +348,8 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
       LibFiles = l + ' ' + LibFiles
 
    # LibFile is now created directly within prg[0]'s directory - /!\ hopefuly, the directory exists
-   if lprog == lname: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),mprog + cfg['SYSTEM']['sfx_lib'])
+   if lmdul == lname: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),mprog + cfg['SYSTEM']['sfx_lib'])
    else: LibFile = path.join(cfg['MODULES'][lname]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),lname+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
-   #print 'LibFile:  ',LibFile,LibFiles
 
    # ~~ Lists all objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjFiles = ''
@@ -367,7 +359,6 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    for obj,lib in HOMERES[item]['tag']:
       obj = path.splitext(obj)[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
       if lib == lname: ObjFiles = ObjFiles + (obj+' ')
-   #print 'ObjFiles: ',lprog,ObjFiles
 
    # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 2 and path.exists(LibFile): remove(LibFile)
@@ -426,7 +417,8 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
          if not path.exists(l): raise Exception([{'name':'createExeFiles','msg':'Library missing:\n      '+l}])
          LibFiles = l + ' ' + LibFiles
    lib = HOMERES[ename]['deps'][len(HOMERES[ename]['deps'])-1]
-   LibFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),eprog+cfg['SYSTEM']['sfx_lib'])
+   if lib == emdul: LibFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),eprog+cfg['SYSTEM']['sfx_lib'])
+   else: LibFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
    if not path.exists(LibFile): raise Exception([{'name':'createExeFiles','msg':'Library missing:\n      '+LibFile}])
 
    # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -772,10 +764,20 @@ if __name__ == "__main__":
 # ~~ Builds the Call Tree for each tree top ~~~~~~~~~~~~~~~~~~~~~~~~
          HOMERES = {}
          print '\nUpdating your cmdf file for compilation without scan\n'+'~'*72+'\n'
+         # ~~> top
+         #   has the shape of a dictionary file, where the entry key is the name
+         #   of a main program (e.g. SPLITSEL, HOMERE_PARTEL, GREDELMET_AUTOP, ...)
+         #   and where the value are single cell array with the name of the lib
+         #   the main program depends upon (e.g. ['splitsel'], ['partel'], ['gretel'], ...)
          for item in top:
+            # TODO: check whether you can expect more than one element in top[item]
             for ones in top[item]:
                mod = ones.split('.')[0]
+               # ~~> filtering unwanted modules
                if mod not in cfg['COMPILER']['MODULES']: continue
+               # ~~> for each of those, you are expected to write a cmdf file,
+               #   which will be used to compile that particular top of the tree
+               #   and its dependencies.
                print '      +> '+item,'(',ones,')'
 
 # ~~ Builds the Call Tree for each main program ~~~~~~~~~~~~~~~~~~~~
@@ -785,12 +787,15 @@ if __name__ == "__main__":
                HOMERES.update({ones:MAKSYSTEL})
 # ~~ Prepare the cmdf file to avoid future scans ~~~~~~~~~~~~~~~~~~~
                ForDir = whocallswho[ones]['path'] #cfg['MODULES'][mod]['path']
-               if mod in cfg['ADDONES']: ForDir = whocallswho[ones]['path']
-               if 'homere' in item.lower() or 'systeme' in item.lower() or mod in cfg['ADDONES']:
+               if mod in cfg['ADDONES']:
+                  ForDir = whocallswho[ones]['path']
                   ForCmd = path.join(ForDir,ones + '.cmdf')
+               elif 'homere' in item.lower() or 'systeme' in item.lower():
+                  ForCmd = path.join(ForDir,'_'.join((item.lower()).split('_')[1:]) + '.cmdf')
                else:
                   ForCmd = path.join(ForDir,item.lower() + '.cmdf')
-               FileList = {'general':{'path':whocallswho[ones]['path'],'name':ones,'module':mod,'liborder':MAKSYSTEL['deps']}}
+               # /!\ 'name' defines the name of the executable
+               FileList = {'general':{'path':whocallswho[ones]['path'],'name':path.splitext(path.basename(ForCmd))[0],'module':mod,'liborder':MAKSYSTEL['deps']}}
                for obj,lib in HOMERES[ones]['add']:
                   try:
                      fic = whocallswho[lib][path.splitext(path.basename(obj.replace('|',sep)))[0].upper()]
