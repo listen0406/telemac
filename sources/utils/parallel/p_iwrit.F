@@ -71,7 +71,7 @@
       CALL AMPI_ISEND(BUFFER,N,AMPI_TYPE,DEST,ITAG,
      &                COMM,IREQ,IER)
 #  else
-      CALL MPI_ISEND(BUFFER,N,BYTES,MPI_BYTE,DEST,ITAG,
+      CALL MPI_ISEND(BUFFER,N*BYTES,MPI_BYTE,DEST,ITAG,
      &                COMM,IREQ,IER)
 #  endif
 !##< JR @ RWTH

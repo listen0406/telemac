@@ -688,7 +688,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    # ~~> check relevance of the executable
    #
    if oriFort != []:
-   # ~~ user executable, default is now INUTILE
+   # ~~ user executable, default from dictionary is now INUTILE
       # user_fortran will locally contain all user fortran files
       wirFort = path.join(cas['wir'],'user_fortran')
       # useFile is the name of the local executable regardeless
@@ -704,6 +704,12 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
             for oriFile in oriFort:
                if isNewer(exeFort,oriFile) == 1: relevant = False
                if isNewer(path.join(wirFort,path.basename(oriFile)),oriFile) == 1: relevant = False
+            # ~~ is(are) the local source file(s) newer than the source file(s) ?
+            for wirFile in listdir(wirFort):
+               found  = False
+               for oriFile in oriFort:
+                  if path.basename(oriFile) == path.basename(wirFile): found = True
+               if not found: relevant = False
          else: relevant = False
 
    else:

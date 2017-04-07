@@ -45,8 +45,8 @@
 !
       INTEGER, INTENT(IN)                    :: LOCATION
       INTEGER, INTENT(OUT)                   :: IER
-!      INTEGER(MPI_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
-      INTEGER(MY_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
+!      INTEGER(KIND=MPI_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
+      INTEGER(KIND=MY_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

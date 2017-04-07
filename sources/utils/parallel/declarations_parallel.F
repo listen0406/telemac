@@ -48,7 +48,7 @@
         INCLUDE 'mpif.h'
 !##> JR @ RWTH: DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
 !        INTEGER, PARAMETER :: MY_ADDRESS_KIND = MPI_ADDRESS_KIND
-        INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(8)
+        INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
 #  endif
 !##< JR @ RWTH
 !
@@ -57,7 +57,7 @@
 #else
         IMPLICIT NONE
 !##> SEB @ HRW: DECALRING MY_ADDRESS_KIND IS REQUIRED FOR SCALAR MODE
-        INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(8)
+        INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
 !##< SEB @ HRW
         INTEGER, PARAMETER :: MPI_INTEGER = 0
         INTEGER, PARAMETER :: MPI_DOUBLE_PRECISION = 0
@@ -66,15 +66,15 @@
         INTEGER, PARAMETER :: MPI_SUCCESS =0
         INTEGER :: COMM=0
 !!
-!! COMPAD-DCO  BEGIN  JR2017 
+!! COMPAD-DCO  BEGIN  JR2017
 !!  Define AMPI_TYPE parameter for non-MPI compilation,
-!!    only required for oil_org_charac_type.F (there is 
+!!    only required for oil_org_charac_type.F (there is
 !!      a  #ifdef HAVE_MPI missing ...)
 #  ifdef COMPAD
         INTEGER, PARAMETER :: AMPI_TYPE = -333
-#  endif !! COMPAD
+#  endif
 !! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2017 
+!! COMPAD-DCO  END    JR2017
 #endif
 !
 !------------------------------------------------------------------------
