@@ -4,6 +4,7 @@ Release V7P2R1 (Unreleased)
 Bug fixes
 ---------------------
 
+- Fix #403 non-initialised variables in read_fic_sources and read_fic_frliq.
 - Fix suspension computation in SISYPHE.
 - Correction for Boundary conditiond in MED.
 - Various fixes in documentations and comments.
