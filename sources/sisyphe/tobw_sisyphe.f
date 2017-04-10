@@ -62,7 +62,7 @@
 !
       INTEGER I
       DOUBLE PRECISION KS,AUX
-      DOUBLE PRECISION PI,AW,KARMAN
+      DOUBLE PRECISION :: PI,AW,KARMAN
       PARAMETER (KARMAN=0.4D0)
 !
 !-----------------------------------------------------------------------

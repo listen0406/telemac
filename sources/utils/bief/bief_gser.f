@@ -39,8 +39,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITMAX,N
-      DOUBLE PRECISION AP,SOMME,DEL,EPS
+      INTEGER :: ITMAX,N
+      DOUBLE PRECISION :: AP,SOMME,DEL,EPS
 !
       PARAMETER (ITMAX=100,EPS=3.D-7)
 !

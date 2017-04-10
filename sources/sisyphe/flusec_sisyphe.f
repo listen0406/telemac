@@ -77,7 +77,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NSEMAX,ERR
+      INTEGER :: NSEMAX,ERR
       PARAMETER(NSEMAX=100)
 !
       INTEGER IELEM,I1,I2,I3,ELBEST,IGBEST,ILBEST

@@ -52,7 +52,7 @@
       !------- local variables ---------------
 
       INTEGER YEAR,MONTH,DAY,     J1,J2  ! by Boris 2014/12/12
-      INTEGER GREG,Y,M
+      INTEGER :: GREG,Y,M
       DOUBLE PRECISION TD,TF,TT
 !
       INTRINSIC INT

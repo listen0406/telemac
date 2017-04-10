@@ -71,8 +71,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELEM,IPTFR,IPOIN,I,I1,I2,I3,N1,N2,ERR,IPREV(3),IMAX
-      DOUBLE PRECISION EPSILO
+      INTEGER :: IELEM,IPTFR,IPOIN,I,I1,I2,I3,N1,N2,ERR,IPREV(3),IMAX
+      DOUBLE PRECISION :: EPSILO
       LOGICAL FLAG
 !
 !     DYNAMICALLY ALLOCATES INTEGERS

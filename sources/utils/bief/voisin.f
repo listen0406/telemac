@@ -77,7 +77,7 @@
       INTEGER NFACE,NDP,KEL,IMAX,IFACE,IELEM,M1,M2,IV,IELEM2,IFACE2
       INTEGER I,J,ERR,IR1,IR2,IR3,IR4,I1,I2,IDIMAT
 !
-      INTEGER SOMFAC(2,4,2)
+      INTEGER :: SOMFAC(2,4,2)
       PARAMETER ( SOMFAC = RESHAPE( (/
      &      1,2 , 2,3 , 3,1 , 0,0   ,
      &      1,2 , 2,3 , 3,4 , 4,1 /), SHAPE=(/ 2,4,2 /) ) )

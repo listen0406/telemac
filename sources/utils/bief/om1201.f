@@ -128,10 +128,10 @@
 !
 !-----------------------------------------------------------------------
 !     BEWARE: ONLY WORKS FOR QUASI-BUBBLE
-      INTEGER CORNSY(4,2)
+      INTEGER :: CORNSY(4,2)
       PARAMETER ( CORNSY = RESHAPE( (/
      &                        1,4,8,0,  7,10,2,0/), SHAPE=(/ 4,2 /) ) )
-      INTEGER CORSYM(4)
+      INTEGER :: CORSYM(4)
       PARAMETER ( CORSYM = (/ 1,4,2,0      /) )
 !
 !-----------------------------------------------------------------------

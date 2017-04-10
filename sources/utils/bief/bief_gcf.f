@@ -36,8 +36,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITMAX,N
-      DOUBLE PRECISION EPS
+      INTEGER :: ITMAX,N
+      DOUBLE PRECISION :: EPS
       DOUBLE PRECISION GOLD,A0,A1,B0,B1,FAC,AN,ANA,ANF,G
 !
       PARAMETER(ITMAX=100,EPS=3.E-7)

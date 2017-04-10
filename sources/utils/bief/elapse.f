@@ -43,7 +43,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER YEAR,MONTH,DAY,NDAY,J1,J2,HOURS,MINUTES
-      INTEGER GREG,Y,M
+      INTEGER :: GREG,Y,M
       DOUBLE PRECISION TD,TF,TT
 !
       INTRINSIC INT

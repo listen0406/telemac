@@ -182,7 +182,7 @@
 !  BEWARE: OM WAS NOT PARAMETERISED WITH THESE ARRAYS
 !          THESE DATA ALSO APPEAR IN MATVCT
 !
-      INTEGER OOS(2,2,2)
+      INTEGER :: OOS(2,2,2)
       PARAMETER ( OOS = RESHAPE( (/
      &         0 ,  1 ,
      &         1 ,  0 ,
@@ -190,7 +190,7 @@
      &         0 ,  0 ,
      &         0 ,  0 /), SHAPE=(/ 2,2,2 /) ) )
 !
-      INTEGER OOQ(2,2,2)
+      INTEGER :: OOQ(2,2,2)
       PARAMETER ( OOQ = RESHAPE( (/
      &         0 ,  2 ,
      &         1 ,  0 ,
@@ -198,7 +198,7 @@
      &         0 ,  0 ,
      &         0 ,  0 /), SHAPE=(/ 2,2,2 /) ) )
 !
-      INTEGER AAS(3,3,2)
+      INTEGER :: AAS(3,3,2)
       PARAMETER ( AAS = RESHAPE( (/
 !     SYMMETRICAL P1-P1 EBE (S=1)
      &         0 ,  1 ,  2 ,
@@ -209,7 +209,7 @@
      &         1 ,  0 ,  2 ,
      &         3 ,  2 ,  0 /), SHAPE=(/ 3,3,2 /) ) )
 !
-      INTEGER AAQ(3,3,2)
+      INTEGER :: AAQ(3,3,2)
       PARAMETER ( AAQ = RESHAPE( (/
 !     NONSYMMETRICAL P1-P1 EBE (S=1)
      &         0 ,  4 ,  5 ,
@@ -220,7 +220,7 @@
      &         1 ,  0 ,  5 ,
      &         6 ,  2 ,  0 /), SHAPE=(/ 3,3,2 /) ) )
 !
-      INTEGER BBS(4,4,2)
+      INTEGER :: BBS(4,4,2)
       PARAMETER ( BBS = RESHAPE( (/
 !     SYMMETRICAL QUASI-BUBBLE QUASI-BUBBLE EBE (S=1)
      &         0 ,  1 ,  2 ,  3 ,
@@ -233,7 +233,7 @@
      &         6 ,  5 ,  0 ,  3 ,
      &         1 ,  2 ,  3 ,  0 /), SHAPE=(/ 4,4,2 /) ) )
 !
-      INTEGER BBQ(4,4,2)
+      INTEGER :: BBQ(4,4,2)
       PARAMETER ( BBQ = RESHAPE( (/
 !     NONSYMMETRICAL QUASI-BUBBLE QUASI-BUBBLE EBE (S=1)
      &         0 ,  7 ,  8 ,  9 ,
@@ -246,7 +246,7 @@
      &        12 ,  5 ,  0 ,  9 ,
      &         1 ,  2 ,  3 ,  0 /), SHAPE=(/ 4,4,2 /) ) )
 !
-      INTEGER ABQ(3,4,2)
+      INTEGER :: ABQ(3,4,2)
       PARAMETER ( ABQ = RESHAPE( (/
 !     NONSYMMETRICAL P1 QUASI-BUBBLE EBE (S=1)
      &         0 ,  4 ,  7 ,
@@ -259,7 +259,7 @@
      &         9 ,  2 ,  0 ,
      &         4 ,  5 ,  6 /), SHAPE=(/ 3,4,2 /) ) )
 !
-      INTEGER BAQ(4,3,2)
+      INTEGER :: BAQ(4,3,2)
       PARAMETER ( BAQ = RESHAPE( (/
 !     NONSYMMETRICAL QUASI-BUBBLE P1 EBE (S=1)
      &         0 ,  3 ,  5 ,  7 ,
@@ -270,7 +270,7 @@
      &         1 ,  0 ,  8 ,  5 ,
      &         9 ,  2 ,  0 ,  6 /), SHAPE=(/ 4,3,2 /) ) )
 !
-      INTEGER ACQ(3,6,2)
+      INTEGER :: ACQ(3,6,2)
       PARAMETER ( ACQ = RESHAPE( (/
 !     NONSYMMETRICAL P1 P2 EBE (S=1)
      &         0 ,  6  , 11 ,
@@ -287,7 +287,7 @@
      &         0 ,  0 ,  0  ,
      &         0 ,  0 ,  0 /), SHAPE=(/ 3,6,2 /) ) )
 !
-      INTEGER CAQ(6,3,2)
+      INTEGER :: CAQ(6,3,2)
       PARAMETER ( CAQ = RESHAPE( (/
 !     NONSYMMETRICAL P2 P1 EBE (S=1)
      &         0 ,  3 ,  5 ,  7 , 10 , 13 ,
@@ -298,7 +298,7 @@
      &         0 ,  0 ,  0 ,  0 ,  0 ,  0 ,
      &         0 ,  0 ,  0 ,  0 ,  0 ,  0 /), SHAPE=(/ 6,3,2 /) ) )
 !
-      INTEGER PPS(6,6,2)
+      INTEGER :: PPS(6,6,2)
 !     ADDED BY JMJ BUT NOT USED
       PARAMETER ( PPS = RESHAPE( (/
 !     SYMMETRICAL P1-P1 PRISMS AND P2 TRIANGLES EBE (S=1)
@@ -316,7 +316,7 @@
      &         0 ,  0 ,  0 ,  0 ,  0 ,  0 ,
      &         0 ,  0 ,  0 ,  0 ,  0 ,  0 /), SHAPE=(/ 6,6,2 /) ) )
 !
-      INTEGER PPQ(6,6,2)
+      INTEGER :: PPQ(6,6,2)
       PARAMETER ( PPQ = RESHAPE( (/
 !     NONSYMMETRICAL P1-P1 PRISMS EBE (S=1)
      &         0 , 16 , 17 , 18 , 19 , 20 ,
@@ -333,7 +333,7 @@
      &         0 ,  0 ,  0 ,  0 ,  0 ,  0 ,
      &         0 ,  0 ,  0 ,  0 ,  0 ,  0 /), SHAPE=(/ 6,6,2 /) ) )
 !
-      INTEGER FFS(4,4,2)
+      INTEGER :: FFS(4,4,2)
       PARAMETER ( FFS = RESHAPE( (/
 !     SYMMETRICAL Q1-Q1 QUADRANGLES EBE (S=1)
      &         0 ,  1 ,  2 ,  3 ,

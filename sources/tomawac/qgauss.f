@@ -52,8 +52,8 @@
 !     LOCAL VARIABLES
 !     """"""""""""""""""
       INTEGER  J     , I     , NFOIS
-      DOUBLE PRECISION XB    , XR    , DX    , DA    , SS    , W(5)
-      DOUBLE PRECISION A1    , A2    , A3    , Y2    , X(5)
+      DOUBLE PRECISION :: XB    , XR    , DX    , DA    , SS    , W(5)
+      DOUBLE PRECISION :: A1    , A2    , A3    , Y2    , X(5)
 !
 !     EXTERNAL FUNCTIONS
 !     """""""""""""""""""

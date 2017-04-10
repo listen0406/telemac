@@ -80,11 +80,12 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER       I,IDEB,IFIN,NCAR,ICOL2,NLIGN2,ITYP,K,LGLU,LONPRO(15)
+      INTEGER       I,IDEB,IFIN,NCAR,ICOL2,NLIGN2,ITYP,K,LGLU
+      INTEGER    :: LONPRO(15)
       INTEGER       QCAS
       LOGICAL       COTE,LISUIV,LUFIC,LUCOTE
       CHARACTER(LEN=1)   QUOTE,TABUL
-      CHARACTER(LEN=9)   MOTPRO(15)
+      CHARACTER(LEN=9)   :: MOTPRO(15)
       CHARACTER(LEN=72)  LIGNE2
       CHARACTER(LEN=144) LIGNED
 !

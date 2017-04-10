@@ -146,7 +146,7 @@
 !
 !-----------------------------------------------------------------------
 !     BEWARE: ONLY WORKS FOR P2
-      INTEGER CORNSY(6,6)
+      INTEGER :: CORNSY(6,6)
       PARAMETER ( CORNSY = RESHAPE( (/
      &          1 , 6 , 17, 0 , 0 , 0 ,
      &          3 , 8 , 12, 0 , 0 , 0 ,
@@ -154,7 +154,7 @@
      &          16, 21, 2 , 0 , 0 , 0 ,
      &          18, 23, 27, 0 , 0 , 0 ,
      &          22, 26, 20, 0 , 0 , 0 /), SHAPE=(/ 6,6 /) ) )
-      INTEGER CORSYM(6,3)
+      INTEGER :: CORSYM(6,3)
       PARAMETER ( CORSYM = RESHAPE( (/
      &          1 , 6 , 2 , 0 , 0 , 0 ,
      &          3 , 8 , 12, 0 , 0 , 0 ,

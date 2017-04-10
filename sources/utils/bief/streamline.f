@@ -1487,10 +1487,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELE,ISO,ISPDONE,NSP
-      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
 !
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,NUM,DENOM
-      DOUBLE PRECISION DELTAZ,EPSDZ,PAS2,ZUP,ZDOWN,ZZ
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,NUM,DENOM
+      DOUBLE PRECISION DELTAZ,PAS2,ZUP,ZDOWN,ZZ
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
@@ -1499,8 +1499,8 @@
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
-      PARAMETER ( EPSDZ = 1.D-4 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
+      DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -2238,10 +2238,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELE,ISO,ISPDONE,NSP
-      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
 !
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,NUM,DENOM
-      DOUBLE PRECISION DELTAZ,EPSDZ,PAS2,ZUP,ZDOWN,ZZ
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,NUM,DENOM
+      DOUBLE PRECISION DELTAZ,PAS2,ZUP,ZDOWN,ZZ
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
@@ -2253,8 +2253,8 @@
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
-      PARAMETER ( EPSDZ  = 1.D-4 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
+      DOUBLE PRECISION, PARAMETER :: EPSDZ  = 1.D-4
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -3043,10 +3043,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELE,ISO,ISPDONE,NSP
-      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
 !
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,DENOM
-      DOUBLE PRECISION DELTAZ,EPSDZ,PAS2
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,ZP,DENOM
+      DOUBLE PRECISION DELTAZ,PAS2
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
@@ -3055,8 +3055,8 @@
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
-      PARAMETER ( EPSDZ = 1.D-4 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
+      DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -3720,11 +3720,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELE,ISO,ISPDONE,NSP,NSPMAX
-      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
       INTEGER IETP1
 !
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM
-      DOUBLE PRECISION EPSDZ,PAS2
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM
+      DOUBLE PRECISION PAS2
 !
 !##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
 !      INTEGER  P_IMAX
@@ -3738,8 +3738,8 @@
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
-      PARAMETER ( EPSDZ = 1.D-4 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
+      DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
 !##< JR @ RWTH
 !
       NSPMAX=1
@@ -4473,9 +4473,9 @@
 !
       INTEGER ISO,ISPDONE,NSP,NSPMAX
       INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,ISOH,ISOV,ISOF,ISOT
-      INTEGER IETP1,IFA,ISUI(3),IFR
+      INTEGER :: IETP1,IFA,ISUI(3),IFR
 !
-      DOUBLE PRECISION PAS,EPSILO,A1,A2,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,FP
+      DOUBLE PRECISION PAS,A1,A2,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,FP
       DOUBLE PRECISION PAS2,DFP,DENOM
 !
 
@@ -4490,7 +4490,7 @@
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
 !##< JR @ RWTH
 !
       NSPMAX=1
@@ -5198,9 +5198,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPLOT,ISP,I1,I2,I3,IEL,ISO,IFA,ISUI(3),ISUI2(3),ISPDONE
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,ISO,IFA,ISUI(3),ISUI2(3),ISPDONE
       INTEGER IPROC,ILOC,NSP
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
@@ -5210,7 +5210,7 @@
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -5607,9 +5607,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IPLOT,ISP,I1,I2,I3,I4,I5,I6
-      INTEGER IEL,ISO,IFA,ISUI(3),ISUI2(3),ISPDONE
+      INTEGER :: IEL,ISO,IFA,ISUI(3),ISUI2(3),ISPDONE
       INTEGER IPROC,ILOC,NSP
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
       DOUBLE PRECISION SHP11,SHP12,SHP14
       DOUBLE PRECISION SHP22,SHP23,SHP24
       DOUBLE PRECISION SHP33,SHP31,SHP34
@@ -5624,7 +5624,7 @@
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -6115,9 +6115,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPLOT,ISP,I1,I2,I3,IEL,ISO,IFA,ISUI(3),ISUI2(3)
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,ISO,IFA,ISUI(3),ISUI2(3)
       INTEGER IPROC,ILOC,ISPDONE,NSP
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
       DOUBLE PRECISION SHP11,SHP12,SHP14
       DOUBLE PRECISION SHP22,SHP23,SHP24
       DOUBLE PRECISION SHP33,SHP31,SHP34
@@ -6130,7 +6130,7 @@
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -6587,9 +6587,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPLOT,ISP,I1,I2,I3,I4,I5,I6,IEL,ISO,IFA,ISUI(3),ISUI2(3)
+      INTEGER IPLOT,ISP,I1,I2,I3,I4,I5,I6,IEL,ISO,IFA
+      INTEGER :: ISUI(3),ISUI2(3)
       INTEGER IPROC,ILOC,ISPDONE,NSP
-      DOUBLE PRECISION PAS,EPSILO,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
@@ -6599,7 +6600,7 @@
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI =  (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
-      PARAMETER ( EPSILO = -1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -7811,10 +7812,9 @@
       DOUBLE PRECISION SHP33,SHP31,SHP34,UMSHZ,UMSHF
 !
 !     SHOULD BE SAME EPSILO THAN SCHAR11
-      DOUBLE PRECISION EPSILO
 !##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSILO / 1.D-6 /
-      PARAMETER ( EPSILO = 1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
@@ -8805,10 +8805,9 @@
 !      EXTERNAL P_ISUM
 !##< JR @ RWTH
 !
-      DOUBLE PRECISION EPSILO
 !##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSILO/1.D-10/
-      PARAMETER ( EPSILO = 1.D-10 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-10
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------

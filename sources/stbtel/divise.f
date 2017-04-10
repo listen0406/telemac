@@ -64,7 +64,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELEM,IPOIN,ISOM,NO1,NO2,NO3,NP1,NP2,NP3,NE1,NE2,NE3,I1,I2
-      INTEGER ISEG,NO(3),NP(3),NEXT(3),I
+      INTEGER :: ISEG,NO(3),NP(3),NEXT(3),I
       DOUBLE PRECISION DX,DY
       LOGICAL FOUND
 !##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS

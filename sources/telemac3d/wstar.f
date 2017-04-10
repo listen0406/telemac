@@ -52,7 +52,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IAD,IPLAN
-      DOUBLE PRECISION HH,EPSH
+      DOUBLE PRECISION :: HH,EPSH
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSH/1.D-2/
       PARAMETER ( EPSH = 1.D-2 )

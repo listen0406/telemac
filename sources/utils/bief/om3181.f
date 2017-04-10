@@ -119,14 +119,14 @@
 !     BEWARE: IN FORTRAN THE FIRST INDEX VARIES MOST QUICKLY
 !     123456789 SHOULD NOT BE USED
 !
-      INTEGER CONVNSY(4,4)
+      INTEGER :: CONVNSY(4,4)
       PARAMETER ( CONVNSY = RESHAPE( (/
      &      123456789,     7    ,     8    ,    9     ,
      &          1    , 123456789,    10    ,   11     ,
      &          2    ,     4    , 123456789,   12     ,
      &          3    ,     5    ,     6    , 123456789 /),
      &      SHAPE=(/ 4,4 /) ) )
-      INTEGER CONVSYM(4,4)
+      INTEGER :: CONVSYM(4,4)
       PARAMETER ( CONVSYM = RESHAPE( (/
      &      123456789,     1    ,     2    ,    3     ,
      &          1    , 123456789,     4    ,    5     ,

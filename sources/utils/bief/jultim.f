@@ -54,7 +54,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER GREG,Y,M,YEAR2
+      INTEGER :: GREG,Y,M,YEAR2
       DOUBLE PRECISION J
 !
       INTRINSIC INT

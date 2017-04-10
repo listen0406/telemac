@@ -87,14 +87,14 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER       NBCHP1
+      INTEGER   ::    NBCHP1
       PARAMETER (NBCHP1=12)
 !
       INTEGER       I,LCAR,ICOLA,JCOLA,CHAMP(4),LGA,II
-      INTEGER       LGMOTG(NBCHP1),GECHP1(NBCHP1)
+      INTEGER       :: LGMOTG(NBCHP1),GECHP1(NBCHP1)
       CHARACTER(LEN=1)   PTVIRG,QUOTE,GUILLT
-      CHARACTER(LEN=53)  MESERR(2*NBCHP1)
-      CHARACTER(LEN=10)  MOTCH1(NBCHP1)
+      CHARACTER(LEN=53)  :: MESERR(2*NBCHP1)
+      CHARACTER(LEN=10)  :: MOTCH1(NBCHP1)
       CHARACTER(LEN=144) NULATT,ANALYS,FIELD,FIELD0
 !
 !-----------------------------------------------------------------------

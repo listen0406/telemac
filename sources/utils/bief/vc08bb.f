@@ -109,7 +109,7 @@
 !     IN THE INITIAL TRIANGLE
 !     IL(NUMBER OF THE SUB-TRIANGLE,LOCAL NUMBER IN THE SUB-TRIANGLE)
 !
-      INTEGER IL(3,3)
+      INTEGER :: IL(3,3)
       PARAMETER ( IL = RESHAPE( (/
      &          1,2,3,2,3,1,4,4,4 /), SHAPE=(/ 3,3 /) ) )
 !

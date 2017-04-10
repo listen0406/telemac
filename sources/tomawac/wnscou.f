@@ -61,8 +61,8 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  I
-      DOUBLE PRECISION P(9)  , EPS   , XK0   , XK0D
-      DOUBLE PRECISION AUX   , A     , Y     , YI    , OM
+      DOUBLE PRECISION :: P(9)  , EPS   , XK0   , XK0D
+      DOUBLE PRECISION :: AUX   , A     , Y     , YI    , OM
 !
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPS/0.0001D0/

@@ -88,7 +88,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION EPS_VOLUME
+      DOUBLE PRECISION :: EPS_VOLUME
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPS_VOLUME /1.D-14/
       PARAMETER ( EPS_VOLUME = 1.D-14 )
