@@ -389,12 +389,12 @@ files: bief_def.f
   allblo_in_block.f
   solve.f
   ad_solve.F
-  ludcmp.f
-  lubksb.f
-  invmtx.f
   cflp12.f
   cflp11.f
   cflpsi.f
+  ludcmp.f
+  lubksb.f
+  invmtx.f
   config_code.f
   maskbd.f
   front2.f
@@ -855,7 +855,6 @@ files: friction_def.f
   propag_adj.F
   coefmat.f
   spectre.f
-  ad_get_telemac2d.F
   preres_telemac2d.f
   corpor.f
   poro11.f
@@ -984,6 +983,7 @@ files: friction_def.f
   lecbreach.f
   breach.f
   telemac2d.F
+  ad_get_telemac2d.F
   read_sections_telemac2d.F
   point_telemac2d.f
 

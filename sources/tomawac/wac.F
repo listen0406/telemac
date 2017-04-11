@@ -135,10 +135,12 @@
       IF(DEBUG.GT.0) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*)'ENTREE DANS TOMAWAC, AVEC T_TEL=',T_TEL
+     &     ,'NIT_TEL',NIT_TEL,'DONTEL',DONTEL
         ELSE
           WRITE(LU,*)'ENTERING TOMAWAC, WITH T_TEL=',T_TEL
-        ENDIF
      &     ,'NIT_TEL',NIT_TEL,'DONTEL',DONTEL
+        ENDIF
+      ENDIF
       IF(PART.GE.0) THEN
         IF(MAREE.OR.COUSTA.OR.DONTEL) THEN
            IF(LNG.EQ.1) THEN

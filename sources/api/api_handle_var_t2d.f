@@ -395,11 +395,11 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           I = INST%T2DRES
-            write(*,*) value
+!            write(*,*) VALEUR
           DO J=1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
-            write(*,*) INST%T2D_FILES(I)%NAME
+!            write(*,*) INST%T2D_FILES(I)%NAME
         ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
           IERR = 1
         ELSE
@@ -618,7 +618,7 @@
 !
         CHARACTER(LEN=T2D_VAR_LEN),  INTENT(IN)  :: VARNAME
         CHARACTER(LEN=T2D_TYPE_LEN), INTENT(OUT) :: VARTYPE
-          LOGICAL,                     INTENT(OUT) :: READONLY
+        LOGICAL,                     INTENT(OUT) :: READONLY
         INTEGER,                     INTENT(OUT) :: NDIM
         INTEGER,                     INTENT(OUT) :: IERR
         INTEGER,                     INTENT(OUT) :: IENT
@@ -627,7 +627,7 @@
 !
         IERR = 0
         VARTYPE = ''
-          READONLY = .TRUE.
+        READONLY = .TRUE.
         NDIM = 0
         IENT = 0
         JENT = 0
@@ -635,26 +635,26 @@
 !
         IF(TRIM(VARNAME).EQ.'MODEL.HBOR') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.UBOR') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VBOR') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIHBOR') THEN
           VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VARTYPE = 'INTEGER'
-          READONLY = 1
+          READONLY = .FALSE.
           NDIM = 2
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
           VARTYPE = 'INTEGER'
@@ -760,7 +760,7 @@
             READONLY = .FALSE.
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELEM') THEN
           VARTYPE = 'INTEGER'
-          READONLY = 1
+          READONLY = .FALSE.
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALRANGE') THEN
           VARTYPE = 'DOUBLE'
             READONLY = .FALSE.
@@ -775,7 +775,7 @@
           NDIM = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VARTYPE = 'INTEGER'
-          READONLY = 1
+          READONLY = .FALSE.
           NDIM = 0
         ELSE
           IERR = UNKNOWN_VAR_ERROR
