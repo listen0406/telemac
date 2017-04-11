@@ -3,11 +3,11 @@
 !                    ****************
 !
      &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,X,Y,AT,LT,NPOIN,VENT,ATMOS,
-     & HN,TRA01,GRAV,ROEAU,NORD,PRIVE,ATMFILEA,ATMFILEB,FILES,LISTIN,
+     & HN,GRAV,ROEAU,PRIVE,ATMFILEA,ATMFILEB,FILES,LISTIN,
      & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
@@ -69,6 +69,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
+!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
+!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
 !| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
 !| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
 !| FUAIR          |<->| VELOCITY OF WIND ALONG X, IF CONSTANT
@@ -77,21 +79,16 @@
 !| HN             |-->| DEPTH
 !| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| LT             |-->| ITERATION NUMBER
-!| NORD           |-->| DIRECTION OF NORTH, COUNTER-CLOCK-WISE
-!|                |   | STARTING FROM VERTICAL AXIS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| PATMOS         |<--| ATMOSPHERIC PRESSURE
 !| PATMOS_VALUE   |-->| VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
 !| PRIVE          |-->| USER WORKING ARRAYS (BIEF_OBJ BLOCK)
 !| ROEAU          |-->| WATER DENSITY
-!| TRA01          |-->| WORKING ARRAY
 !| VENT           |-->| YES IF WIND TAKEN INTO ACCOUNT
 !| WINDX          |<--| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
 !| X              |-->| ABSCISSAE OF POINTS
 !| Y              |-->| ORDINATES OF POINTS
-!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
-!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -111,8 +108,8 @@
       LOGICAL, INTENT(IN)             :: ATMOS,VENT,LISTIN
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),HN(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: WINDX(NPOIN),WINDY(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN),TRA01(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,NORD,PATMOS_VALUE
+      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,PATMOS_VALUE
       DOUBLE PRECISION, INTENT(INOUT) :: FUAIR,FVAIR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: PRIVE
       TYPE(BIEF_FILE), INTENT(IN)     :: FILES(*)
@@ -129,7 +126,7 @@
       DOUBLE PRECISION COEF
       DOUBLE PRECISION UAIR,VAIR,WIND_SPD(2)
 !     EXCHANGE WITH ATMOSPHERE
-      DOUBLE PRECISION PATM,WW,PI,TA
+      DOUBLE PRECISION PATM,WW,TA
 !
 !-----------------------------------------------------------------------
 !
@@ -153,10 +150,6 @@
       IF(LT.EQ.0) THEN
 !
         UL = FILES(ATMFILEA)%LU
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-        PI = 4.D0 * ATAN( 1.D0 )
-!        PI = ACOS(-1.D0) ! ACOS NOT DIFFERENTIABLE
-!< SEB @ HRW, JR @ RWTH
 !
 !       ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
 !
@@ -191,6 +184,10 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
+!             FIRST TIME, THE VARIABLES 2 TO BE INITIALISED
+              AT2_METEO = AT1_METEO
+              FUAIR2_METEO = FUAIR1_METEO
+              FVAIR2_METEO = FVAIR1_METEO
             ENDIF
           ENDIF
         ENDIF

@@ -96,8 +96,8 @@
           READ (INP,*) CHAIN(N)%DESCR
 !##> JR @ RWTH: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
           READ (INP,*)
-     $         ( CHAIN(N)%XYBEG(I), I=1, SIZE(CHAIN(N)%XYBEG,1) ),
-     $         ( CHAIN(N)%XYEND(I), I=1, SIZE(CHAIN(N)%XYEND,1) )
+     &         ( CHAIN(N)%XYBEG(I), I=1, SIZE(CHAIN(N)%XYBEG,1) ),
+     &         ( CHAIN(N)%XYEND(I), I=1, SIZE(CHAIN(N)%XYEND,1) )
 !          READ (INP,*) CHAIN(N)%XYBEG(:), CHAIN(N)%XYEND(:)
 !##< JR @ RWTH
           CHAIN(N)%NPAIR(:)=0

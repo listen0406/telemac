@@ -1,12 +1,12 @@
-!                    *****************************
+!                     ***************************
                       SUBROUTINE CALCS3D_THERMICV
-!                    *****************************
+!                     ***************************
+!
      & (NPOIN3,NPOIN2,NPLAN,Z,IND_T,IND_S,TA,TEXP,TIMP,LONGIT,
      &  LATIT,LISTIN,AT,MARDAT,MARTIM)
 !
-!
 !***********************************************************************
-! TELEMAC2D   V7P0                                        21/09/2014
+! WAQTEL   V7P2
 !***********************************************************************
 !
 !brief   COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS COUPLED WITH T3D
@@ -14,7 +14,7 @@
 !history  R. ATA
 !+        21/03/2016
 !+        V7P2
-!+       CREATION
+!+  Creation from an example in old SOURCE_TRAC (V7P0 and V7P1)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
@@ -41,8 +41,6 @@
 !| YASMI          |-->| IF YES, THERE ARE IMPLICIT SOURCE TERMS
 !| Z              |-->| Z COORDINATES FOR NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!-----------------------------------------------------------------------
-!***********************************************************************
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
@@ -65,9 +63,8 @@
 !
 !  LOCAL VARIABLES
 !
-      INTEGER                     :: I,J,IPLAN
-      DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
-      DOUBLE PRECISION            :: TREEL,SAL,RO,LAMB,RAY_SOL,KD
+      INTEGER          I,J,IPLAN
+      DOUBLE PRECISION TREEL,SAL,RO,LAMB,RAY_SOL,KD
 !
       INTRINSIC EXP
 !
@@ -120,4 +117,4 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE
+      END

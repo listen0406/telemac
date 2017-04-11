@@ -597,6 +597,7 @@ def getNCSIZE(cas,dico,frgb):
    ncsize = 0
    if value != []: ncsize = value[0]
    elif defaut != []: ncsize = int(defaut[0])
+
    return ncsize
 
 def getMPICommand(cfgMPI):
@@ -801,7 +802,6 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       shutil.copy2(exeFort,curdir)
 
    return exeFort,True
-
 
 def getCONLIM(cas,iFiles):
 
@@ -1793,145 +1793,3 @@ def main(module=None):
 
 if __name__ == "__main__":
    main(None)
-
-
-         #if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
-
-         #> default executable name
-"""
-               # special case for FORTRAN and CAS files in case of update
-               if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
-                  if path.exists(crun): remove(crun) # ... in case the extension has changed
-                  if path.isdir(cref):
-                     cdir = path.join(getcwd(),cref)
-                     cfor = []
-                     for file in listdir(cdir):
-                        if file == cref:
-                           continue
-                        # Skipping the executable that has the same name as the folder
-                        if path.isfile(path.join(cdir,file)): cfor.extend(getFileContent(path.join(cdir,file)))
-                     print '     re-bundling: ', path.basename(cref),crun
-                     putFileContent(crun,cfor+[''])
-                  else:
-                     print '      re-copying: ', path.basename(cref),crun
-                     putFileContent(crun,getFileContent(cref)+[''])
-
-
-         #   > however, if the input is to do with the user FORTRAN, then
-         #     cref becomes the executable name
-
-         #   > at this stage cref is unlikely to be a directory, but in case of
-         #    complex input files, it might well be (say for future
-         #    pre-transformation into MED files).
-         if not path.isfile(cref):
-            if path.isdir(cref):
-               if listdir(cref) == []:
-                  xcpt.append({'name':'processLIT','msg':'directory exist but is empty ( '+path.basename(cref)+' ) for key '+k})
-                  continue
-            else:
-               xcpt.append({'name':'processLIT','msg':'reference does exist ( '+path.basename(cref)+' ) for key '+k})
-               continue
-         # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         # ~~> checking validity of FORTRAN files
-         #   TODO: trying to do without crun in case of FORTRAN
-         if iFiles[k].split(';')[5][0:7] == 'FORTRAN':
-            #> default executable name
-            exeFile = path.join(pbin,CASFiles[name]['code']+cfg['SYSTEM']['sfx_exe'])
-            print exeFile
-            sys.exit()
-            continue
-         exeFile = path.join(pbin,CASFiles[name]['code']+cfg['SYSTEM']['sfx_exe'])
-         #> user defined executable name
-         useFile = exeFile
-         value,defaut = getKeyWord('FICHIER FORTRAN',CASFiles[name]['cas'],
-                                   MODFiles[CASFiles[name]['code']]['dico'],
-                                   MODFiles[CASFiles[name]['code']]['frgb'])
-         # ~~ check if compileTELEMAC.py has been called since
-         if value != []:
-            useFort = path.join(CASFiles[name]['dir'],value[0].strip("'\""))
-            useFile = path.join(CASFiles[name]['dir'],
-                                path.splitext(value[0].strip("'\""))[0]\
-                                +cfg['SYSTEM']['sfx_exe'])
-            f90File = path.splitext(f90File)[0]+path.splitext(useFort)[1]
-            # /!\ removing dependency over cfg['REBUILD']:
-            if path.exists(useFile):
-               if path.isdir(useFile):
-                  useFile = useFile + sep + path.basename(useFile)
-               if path.exists(useFile):
-                  if cfg['REBUILD'] == 1:
-                     remove(useFile)
-                  elif isNewer(useFile,exeFile) == 1:
-                     remove(useFile)
-                  elif isNewer(useFile,useFort) == 1:
-                     remove(useFile)
-                                 #if iFiles[k].split(';')[5][0:3] == 'CAS':
-            #   #   > force the copying of the CAS file for some reason
-            #   print '  re-copying cas: ', crun
-            #   putFileContent(crun,cas[0])
-            #   # /!\ this may not be compatible with the 72-character rule of DAMOCLES
-            #   #newcas = [line.lstrip() for line in cas[0]]
-            #   #putFileContent(crun,newcas)
-            # An input mesh may be a binary or an ascii file
-            # It depends on the selected format (Selafin, Ideas, Med)
-            #elif iFiles[k].split(';')[5][0:12] == 'SELAFIN-GEOM':
-            #   if use_link:
-            #      print '         linking: ', path.basename(cref),crun
-            #      symlinkFile(path.join(getcwd(),cref), crun)
-            #   else:
-            #      print '    copying geom: ', path.basename(cref),crun
-            #      shutil.copyfile(path.join(getcwd(),cref), crun)
-            #elif iFiles[k].split(';')[5][0:7] == 'SECTION':
-            #   # Giving section name means that we have to give it to partel
-            #   section_name = path.basename(crun)
-            #   if use_link:
-            #      print '         linking: ', path.basename(cref),crun
-            #      symlinkFile(path.join(getcwd(),cref), crun)
-            #   else:
-            #      print ' copying section: ', path.basename(cref),crun
-            #      putFileContent(crun,getFileContent(cref)+[''])
-            #elif iFiles[k].split(';')[5][0:5] == 'ZONES':
-            #   # Giving zone name means that we have to give it to partel
-            #   zone_name = path.basename(crun)
-            #   if use_link:
-            #      print '         linking: ', path.basename(cref),crun
-            #      symlinkFile(path.join(getcwd(),cref), crun)
-            #   else:
-            #      print '   copying zones: ', path.basename(cref),crun
-            #      putFileContent(crun,getFileContent(cref)+[''])
-            #elif iFiles[k].split(';')[5][0:5] == 'WEIRS':
-            #   value,defaut = getKeyWord('TYPE DES SEUILS',cas,dico,frgb)
-            #   # Giving weirs name and type = 2 means that we have to give it to partel
-            #   if value != []:
-            #      type_s = value[0]
-            #   else:
-            #      type_s = defaut[0]
-            #   if type_s == 2:
-            #      weir_name = path.basename(crun)
-            #   else:
-            #      iFiles[k] = iFiles[k].replace('WEIRS','PARAL')
-            #   if use_link:
-            #      print '         linking: ', path.basename(cref),crun
-            #      symlinkFile(path.join(getcwd(),cref), crun)
-            #   else:
-            #      print '   copying weirs: ', path.basename(cref),crun
-            #      putFileContent(crun,getFileContent(cref)+[''])
-            #elif path.isdir(cref):
-            #   cdir = path.join(getcwd(),cref)
-            #   cfor = []
-            #   for file in listdir(cdir):
-            #      if file == cref:
-            #         continue
-            #      if path.isfile(path.join(cdir,file)): cfor.extend(getFileContent(path.join(cdir,file)))
-            #   print '        bundling: ', path.basename(cref),crun
-            #   putFileContent(crun,cfor+[''])
-            #else:
-            #   if use_link:
-            #      print '         linking: ', path.basename(cref),crun
-            #      symlinkFile(path.join(getcwd(),cref), crun)
-            #   else:
-            #      print '   copying ascii: ', path.basename(cref),crun
-            #      putFileContent(crun,getFileContent(cref)+[''])"""
-
-
-         # TODO: keep the extension in case of compiler directive
-

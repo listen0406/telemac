@@ -95,52 +95,20 @@ def getTheseFiles(root,exts):
             if tail.lower() == ext.lower() : files.append(path.join(dirpath,fle))
    return files
 
+"""
+   Evaluate whether one file is more recent than the other
+   Return 1 is ofile exists and is more recent than nfile, 0 otherwise
+   > newer(ofile,nfile) is True if ofile exists and is more recent than nfile
+"""
 def isNewer(nfile,ofile):
-   """
-   @brief:
-      Evaluate whether one file / directory is more recent than
-         the other file / directory.
-      For instance, if isNewer(useFile,exeFile) == 0: the Fortran useFile is
-         newer than the executable exeFile and a re-compilation is necessary.
-   @param nfile: the new file
-   @param ofile: the old file
-   @return:
-      1 if ofile exists and is more recent than nfile,
-      0 otherwise
-   @note:
-     > if nfile is a directory, ofile will have to be newer than all file listed
-      in the nfile directory
-   @reference newer(ofile,nfile):
-     > Return True if ofile exists and is more recently modified than nfile,
-      or if ofile exists and nfile does not.
-     > Return False if both exist and
-      nfile is the same age or newer than ofile. Raise an eror if ofile does not exist.
-   """
-   # TODO: wait for newer_group to work on windows before implmenting for the
-   #       second part of the test.
+   # TODO: use of newer_group for the second part of the test.
    i = 1
    if path.isfile(ofile):
-      if path.isfile(nfile):
-         # ~~> file against file
-         # i.e., if isNewer(src,obj) == 1: there is no need to compile obj again
-         #   and the line below return False
-         if newer(ofile,nfile): i = 0
-      elif path.isdir(nfile):
-         # ~~> directory against file
-         # i.e., if isNewer(srces,exe) == 1: there is no need to compile exe again
-         for f in listdir(nfile):
-            if path.isfile(path.join(nfile,f)):
-               if newer(ofile,path.join(nfile,f)): i *= 0
-      else: i = 0
+      if newer(ofile,nfile): i = 0
    elif path.isdir(ofile):
-      if path.isfile(nfile):
-         for f in listdir(ofile):
-            if path.isfile(path.join(ofile,f)):
-               if newer(path.join(ofile,f),nfile): i *= 0
-      elif path.isdir(nfile):
-         raise Exception([{'name':'isNewer','msg':'I cannot do directory vs. directory compariosn yet.'}])
-      else: i = 0
-
+      for file in listdir(ofile):
+         if path.isfile(path.join(ofile,file)):
+            if newer(path.join(ofile,file),nfile): i *= 0
    return 1 - min(i,1)
 
 """
@@ -426,15 +394,6 @@ __date__ ="$19-Jul-2010 08:51:29$"
 
 if __name__ == "__main__":
    debug = False
-
-
-   #d = path.join( path.dirname( getcwd() ), 'samplers' )
-   #print ' - ',d
-   #print ' - ',sys.argv[1]
-   #print newer(sys.argv[1],sys.argv[2])
-   #print newer_group(sys.argv[1],d)
-   #print isNewer(sys.argv[1],sys.argv[2])
-
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

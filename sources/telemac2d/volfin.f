@@ -15,7 +15,7 @@
      &  FLUENTN,LTT,
      &  FLUXTEMP,FLUHBTEMP,HC,SMTR,AIRST,TMAX,DTT,GAMMA,FLUX_OLD,
      &  MXPTVS,NEISEG,V2DPAR,UDEL,VDEL,HROPT,RAIN,PLUIE,MASS_RAIN,
-     &  BILMAS,FU,FV,YASMO,YACORIOL,CORIOLIS,SPHERIC,COSLAT,SINLAT)
+     &  BILMAS,FU,FV,YASMO,YACORIOL,CORIOLIS,SPHERIC,COSLAT,SINLAT,LEO)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P3                                   15/06/2013
@@ -86,7 +86,7 @@
 !+        25/12/2016
 !+        V7P2
 !+    include rain and evaporation
-!+  
+!+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AIRE           |-->| ELEMENT AREA
 !| AIRS           |-->| CELL AREA
@@ -165,7 +165,7 @@
 !| OPTVF          |-->| OPTION OF THE SCHEME
 !|                |   | 0:ROE, 1:KINETIC ORDRE 1,2:KINETIC ORDRE 2
 !|                |   | 3:ZOKAGOA, 4:TCHAMEN,5:HLLC,6:WAF
-!| PLUIE          |-->| RAIN 
+!| PLUIE          |-->| RAIN
 !| PROPNU         |-->| COEFFICIENT OF MOLECULAR DIFFUSION
 !| QU,QV          |<->| FLOW COMPOENENTS AT TIME N THEN AT TIME  N+1
 !| RAIN           |-->| IF YES TAKE RAIN INTO ACCOUNT
@@ -211,7 +211,7 @@
       INTEGER, INTENT(INOUT) :: JMI(*),LOGFR(NPOIN),NEISEG(2,*)
       LOGICAL, INTENT(IN)    :: DIFVIT,DIFT,LISTIN,DTVARI,YASMH
       LOGICAL, INTENT(IN)    :: RAIN,BILMAS,YACORIOL,SPHERIC
-      LOGICAL, INTENT(INOUT) :: YASMO
+      LOGICAL, INTENT(INOUT) :: YASMO,LEO
 
       DOUBLE PRECISION, INTENT(IN) :: PROPNU,DIFNU,GAMMA
       DOUBLE PRECISION, INTENT(INOUT) :: AT,DT,MASSES,DTT,MASS_RAIN
@@ -270,7 +270,7 @@
      &            GAMMA,FLUX_OLD%R,MXPTVS,NEISEG,
      &            MESH%ELTSEG%I,MESH%IFABOR%I,HROPT,MESH,RAIN,PLUIE,
      &            MASS_RAIN,BILMAS,FU,FV,YACORIOL,CORIOLIS,YASMO,
-     &            SPHERIC,COSLAT,SINLAT)
+     &            SPHERIC,COSLAT,SINLAT,LEO)
 !
 !-----------------------------------------------------------------------
 !

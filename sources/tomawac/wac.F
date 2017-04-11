@@ -98,7 +98,6 @@
       INTEGER          DUMMY,LT_WAC, IREC
 !
       INTEGER LT,LT1
-      INTEGER NOLEO(99)
       INTEGER DATE(3),TIME(3),IP
 !
 !     TV1 TEMPS CORRESPONDANT AU VENT 1
@@ -133,6 +132,13 @@
 !COUPLAGE : verification des conditions pour le couplage
 !           TELEMAC-TOMAWAC
 !
+      IF(DEBUG.GT.0) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*)'ENTREE DANS TOMAWAC, AVEC T_TEL=',T_TEL
+        ELSE
+          WRITE(LU,*)'ENTERING TOMAWAC, WITH T_TEL=',T_TEL
+        ENDIF
+     &     ,'NIT_TEL',NIT_TEL,'DONTEL',DONTEL
       IF(PART.GE.0) THEN
         IF(MAREE.OR.COUSTA.OR.DONTEL) THEN
            IF(LNG.EQ.1) THEN
@@ -420,6 +426,7 @@
       ENDIF
 !
       IF(RAZTIM) AT=0.D0
+      IF(PART.GE.0) AT=T_TEL
 !
       AT0=AT
 !

@@ -542,7 +542,7 @@ class groupDECO(GROUPS):
 class actionRUN(ACTION):
 
    availkeys = deepcopy(ACTION.availkeys)
-   availkeys.update({ 'dico':'', "ncsize":'', "code":'' }) #, "config": '' })
+   availkeys.update({ 'dico':'', "ncsize":'', "code": '' })
 
    def __init__(self,xmlFile,title='',bypass=True):
       ACTION.__init__(self,title,bypass)
@@ -561,10 +561,6 @@ class actionRUN(ACTION):
       return target
 
    def addCFG(self,cfgname,cfg):
-      #found  = False
-      #for c in self.active["config"].split(';'):
-      #   if c in ['together','distinct','oneofall']: found = True
-      #if not found and cfgname not in self.active["config"].split(';'): return False
       if not ( self.active["code"] == 'exec' or
                self.active["code"] in cfg['MODULES'] ):
          print '... do not know about: ' + self.active["code"] + ' in configuration: ' + cfgname
@@ -574,7 +570,6 @@ class actionRUN(ACTION):
          'code': self.active["code"],
          'deprefs': self.active['deprefs'],
          'outrefs': self.active['outrefs'] })
-      #return True
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #                                            CAS related Methods

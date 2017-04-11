@@ -103,7 +103,7 @@
 !     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN BIEF_DESIMP (BIEF LIBRARY)
 !
       IMP=.FALSE.
-      LEO=.FALSE.
+!      LEO=.FALSE.
 !     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
 !     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
 !     FOR FURTHER COMPUTATIONS)
@@ -124,32 +124,14 @@
           IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
           LTT=(LT/LEOPRD)*LEOPRD
           IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+          IF(ABS(AT-(DUREE+AT0)).LT.1.E-14)LEO=.TRUE.
 !         FOR GRAPHICAL OUTPUTS
           IF(LEO)COMPLEO=COMPLEO+1
         ELSE
 !         FVM
-          GPRDTIME=LEOPRD*DTINI
-          LPRDTIME=LISPRD*DTINI
-          IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
-            WRITE(LU,*)'PRERES_TELEMAC2D: INITIAL TIME STEP'
-            WRITE(LU,*)'                  TOO SMALL        '
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          IF(LT.GE.PTINIG)THEN
-!           GRAPHIC OUTPUT
-            LTT=CEILING(AT/GPRDTIME)
-            RESTE=(LTT*GPRDTIME-AT)/GPRDTIME
-            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
-!                                   CASE WHERE RESTE=1
-     &        LT.EQ.NIT)THEN
-              LEO=.TRUE.
-              COMPLEO=COMPLEO+1
-            ENDIF
-
-          ENDIF
           IF(LT.GT.PTINIL)THEN
 !           LISTING OUTPUT
+            LPRDTIME=LISPRD*DTINI
             LTT=CEILING(AT/LPRDTIME)
             RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
             IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
@@ -383,13 +365,13 @@
 ! UPDATE THE POINTERS TO THE DIFERENTIATORS
 !=======================================================================
 !
-      J = 33+1+NTRAC+2*NPERIAF+VARCL%N
-      DO I = 1,NADVAR
-        IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
-          CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
-          J = J + 1
-        ENDIF
-      ENDDO
+!      J = 33+1+NTRAC+2*NPERIAF+VARCL%N
+!      DO I = 1,NADVAR
+!        IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
+!          CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
+!          J = J + 1
+!        ENDIF
+!      ENDDO
 !
 !=======================================================================
 !

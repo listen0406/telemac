@@ -69,10 +69,9 @@
 !
       INTRINSIC MIN,MAX,ABS
 !
-      DOUBLE PRECISION, PARAMETER :: EPSPHI = 1.D-12
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSPHI/1.D-12/
-!      PARAMETER ( EPSPHI =  )
+      DOUBLE PRECISION, PARAMETER :: EPSPHI = 1.D-12
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------

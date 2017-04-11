@@ -462,6 +462,12 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!     LOGICAL FOR LISTING AND GRAPHICAL OUTPUT
+      IMP=.FALSE.
+      LEO=.FALSE.
+      COMPLEO=0
+!
+!-----------------------------------------------------------------------
 !
 !     INITIALISATION OF CONSTANTS FOR K-EPSILON, + KARMAN+ SA
 !
@@ -1085,7 +1091,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING METEO'
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
-     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,T2ATMA,T2ATMB,
+     &             H%R,GRAV,ROEAU,PRIVE,T2ATMA,T2ATMB,
      &             T2D_FILES,LISTIN,PATMOS_VALUE,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM METEO'
@@ -1630,6 +1636,12 @@
 !
 !-----------------------------------------------------------------------
 !
+!     INITIALIZATION OF LEO
+      LEO=.FALSE.
+      IMP=.FALSE.
+!
+!-----------------------------------------------------------------------
+!
       IF(PASS.EQ.1) THEN
         IF(CODE(1:7).EQ.'ESTEL3D') THEN
           AT=ATDEP
@@ -1664,6 +1676,8 @@
         DT = DT * MAX(MIN(CFLWTD/MAX(CFLMAX,1.D-6),2.D0),0.5D0)
 !       LIMITS DT TO THAT OF THE STEERING FILE
         DT=MIN(DT,DTCAS)
+!       for final time step
+        IF(DUREE+AT0.GT.AT)DT= MIN(DT,DUREE+AT0-AT)
         IF(NCSIZE.GT.1) DT=P_DMIN(DT)
         IF(ENTET) THEN
           IF (LNG.EQ.1) WRITE(LU,78) CFLMAX,DT
@@ -1703,19 +1717,22 @@
       ENDIF
 !
       IF(DTVARI) THEN
-        IF(AT.GT.DUREE+AT0) THEN
+        IF(ABS(AT-(DUREE+AT0)).LT.1.E-14) THEN
 !         LAST TIME STEP
           NIT = LT
+          ENTET = LISTIN
+          TOTAL_ITER= NIT
         ELSE
 !         DUMMY VALUE GREATER THAN LT
           NIT = LT + 10
+          TOTAL_ITER = NIT
         ENDIF
       ENDIF
 !
-      IF(.NOT.ADJO)THEN
-         CALL PRERES_TELEMAC2D(IMP,LEO)
-         ENTET=IMP
-         LISTIN=IMP
+      IF((LISPRD*(LT/LISPRD).EQ.LT.AND.LT.GE.PTINIL).OR.LT.EQ.NIT) THEN
+        ENTET=LISTIN
+      ELSE
+       ENTET=.FALSE.
       ENDIF
 !
 !     CONSTRAINS TELEMAC-2D OUTPUT IN THE LISTING
@@ -2180,7 +2197,7 @@
       IF(VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
         CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
      &             FUAIR,FVAIR,MESH%X%R,MESH%Y%R,AT,LT,NPOIN,VENT,ATMOS,
-     &             H%R,T1%R,GRAV,ROEAU,NORD,PRIVE,
+     &             H%R,GRAV,ROEAU,PRIVE,
      &             T2ATMA,T2ATMB,T2D_FILES,LISTIN,PATMOS_VALUE,
      &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
       ENDIF
@@ -2333,18 +2350,18 @@
      &       LTT,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
      &       TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I,V2DPAR,
      &       UDEL,VDEL,HROPT,RAIN,PLUIE,MASS_RAIN,BILMAS,
-     &       FU,FV,YASMO,CORIOL,FCOR,SPHERI,MESH%COSLAT,MESH%SINLAT)
+     &       FU,FV,YASMO,CORIOL,FCOR,SPHERI,MESH%COSLAT,MESH%SINLAT,LEO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
         AT = AT + DT
         IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
      &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
            ! Set lt in order for the last timestep to be written
-           IF(MOD(LT,LEOPRD).EQ.0) THEN
-             LT = (LT/LEOPRD)*LEOPRD
-           ELSE
-             LT = ((LT/LEOPRD) + 1)*LEOPRD
-           ENDIF
+!           IF(MOD(LT,LEOPRD).EQ.0) THEN
+!             LT = (LT/LEOPRD)*LEOPRD
+!           ELSE
+!             LT = ((LT/LEOPRD) + 1)*LEOPRD
+!           ENDIF
            ! Set lt as the last timestep
            NIT = LT
            ENTET = .TRUE.
@@ -2810,6 +2827,7 @@
           ! set to 1 by preres_telemac2d on the last time step
           OLD_LEOPRD = LEOPRD
 !
+          CALL PRERES_TELEMAC2D(IMP,LEO)
           CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &            NPOIN,T2D_FILES(T2DRES)%LU,'STD',AT,LT,
      &            LISPRD,OLD_LEOPRD,
