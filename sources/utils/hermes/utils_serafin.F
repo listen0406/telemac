@@ -865,7 +865,7 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        CHARACTER(LEN=TITLE_SIZE), INTENT(INOUT) :: TITLE
+        CHARACTER(LEN=TITLE_SIZE), INTENT(OUT) :: TITLE
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER(KIND=K8) :: MY_POS
@@ -961,7 +961,7 @@
         !
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(IN) :: TYP_ELT
-        INTEGER, INTENT(INOUT) :: NELEM
+        INTEGER, INTENT(OUT) :: NELEM
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1005,7 +1005,7 @@
         !
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(IN) :: TYP_ELT
-        INTEGER, INTENT(INOUT) :: NDP
+        INTEGER, INTENT(OUT) :: NDP
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1110,7 +1110,7 @@
         !
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(IN) :: TYP_ELT
-        INTEGER, INTENT(INOUT) :: NPOIN
+        INTEGER, INTENT(OUT) :: NPOIN
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1148,7 +1148,7 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: NPLAN
+        INTEGER, INTENT(OUT) :: NPLAN
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1186,7 +1186,7 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: NDIM
+        INTEGER, INTENT(OUT) :: NDIM
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1351,7 +1351,7 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: NPTIR
+        INTEGER, INTENT(OUT) :: NPTIR
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1694,7 +1694,7 @@
         !
         INTEGER, INTENT(IN) :: FILE_ID
         INTEGER, INTENT(IN) :: TYPE_BND_ELEM
-        INTEGER, INTENT(INOUT) :: NPTFR
+        INTEGER, INTENT(OUT) :: NPTFR
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1740,7 +1740,7 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: NVAR
+        INTEGER, INTENT(OUT) :: NVAR
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -1830,7 +1830,7 @@
         IMPLICIT NONE
         !
         INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: NTIMESTEP
+        INTEGER, INTENT(OUT) :: NTIMESTEP
         INTEGER, INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID
@@ -2159,7 +2159,7 @@
         INTEGER(KIND=K4), ALLOCATABLE :: IKLES(:)
         !
         CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_SRF:GET_SRF_OBJ')
+        CALL CHECK_CALL(IERR,'SET_MESH_SRF:GET_SRF_OBJ')
         !
         ! DEFINES THE SIZE OF REAL IN THE FILE
         IF(FFORMAT.EQ.'SERAFIND') THEN

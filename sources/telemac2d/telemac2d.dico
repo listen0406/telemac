@@ -1507,7 +1507,7 @@ RUBRIQUE1 =
 COMPOSE=','
 NIVEAU = 0
 AIDE =
-' Nom des variables que l''utilisateur desire ecrire a l''ecran. Meme
+'Nom des variables que l''utilisateur desire ecrire a l''ecran. Meme
 possibilites que pour les sorties graphiques.'
 AIDE1 =
 'Name of the variables that the user wants printed on screen.

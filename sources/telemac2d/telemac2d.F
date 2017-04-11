@@ -1719,7 +1719,9 @@
       IF(DTVARI) THEN
         IF(ABS(AT-(DUREE+AT0)).LT.1.E-14) THEN
 !         LAST TIME STEP
-          NIT = LT
+          NIT   = LT
+          ENTET = LISTIN
+          TOTAL_ITER= NIT
           ENTET = LISTIN
           TOTAL_ITER= NIT
         ELSE
@@ -2981,8 +2983,6 @@
       CALL AD_TELEMAC2D_TIMESTEP_END
 #endif
 !< JR @ RWTH
-!
-!-----------------------------------------------------------------------
 !
 ! 700: TIME LOOP
 !

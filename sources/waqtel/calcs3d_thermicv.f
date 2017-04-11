@@ -51,13 +51,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,NPLAN
-      INTEGER, INTENT(IN)             :: IND_T,IND_S
-      INTEGER, INTENT(IN)             :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3),LATIT,LONGIT,AT
-      TYPE(BIEF_OBJ), INTENT(IN)      :: TA
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: TEXP,TIMP
-      LOGICAL,        INTENT(IN)      :: LISTIN
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
+      INTEGER, INTENT(IN)           :: IND_T,IND_S
+      INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
+      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
+      TYPE(BIEF_OBJ), INTENT(IN)    :: TA
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
+      LOGICAL,        INTENT(IN)    :: LISTIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

@@ -33,7 +33,7 @@
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
       INTEGER,          INTENT(IN)  :: TYPE_BND_ELEM
-      INTEGER,          INTENT(INOUT) :: NPTFR
+      INTEGER,          INTENT(OUT) :: NPTFR
       INTEGER,          INTENT(OUT) :: IERR
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

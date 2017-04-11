@@ -31,7 +31,7 @@
 !
       CHARACTER(LEN=8),  INTENT(IN)  :: FFORMAT
       INTEGER,           INTENT(IN)  :: FID
-      CHARACTER(LEN=80), INTENT(INOUT) :: TITLE
+      CHARACTER(LEN=80), INTENT(OUT) :: TITLE
       INTEGER,           INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

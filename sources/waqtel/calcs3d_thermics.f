@@ -9,8 +9,8 @@
 ! WAQTEL   V7P2
 !***********************************************************************
 !
-!brief   COMPUTES BOUNDARY CONDITIONS FOR  WAQ THERMIC PROCESS
-!         COUPLED WITH T3D
+!brief   COMPUTES BOUNDARY CONDITIONS FOR WAQ THERMIC PROCESS
+!        COUPLED WITH T3D
 !
 !history  R. ATA
 !+        21/02/2016
@@ -50,12 +50,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3
-      INTEGER, INTENT(IN)             :: IND_T,IND_S,ATMOSEXCH
-      TYPE(BIEF_OBJ), INTENT(IN)      :: TA,WIND
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: ATABOS,BTABOS
-      TYPE(BIEF_OBJ), INTENT(IN)      :: PATMOS
-      LOGICAL,        INTENT(IN)      :: LISTIN
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3
+      INTEGER, INTENT(IN)           :: IND_T,IND_S,ATMOSEXCH
+      TYPE(BIEF_OBJ), INTENT(IN)    :: TA,WIND
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: ATABOS,BTABOS
+      TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS
+      LOGICAL,        INTENT(IN)    :: LISTIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

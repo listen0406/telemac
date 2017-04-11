@@ -159,7 +159,7 @@
 !     WRITE THE ERRORS IN A FILE
       CALL GET_FREE_ID(FID)
 #if defined NAGFOR
-      ! Manually going to the end of the file
+!     Manually going to the end of the file
       OPEN(UNIT=FID,FILE='ERRORS.DAT',FORM='FORMATTED',
      &     STATUS='UNKNOWN')
       REWIND(FID)

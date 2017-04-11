@@ -1863,7 +1863,7 @@ RUBRIQUE1 = 'TETAP CONVERGENCE';'INFORMATION'
 NIVEAU= 3
 AIDE = '
 Donne la precision requise pour les sous-iterations du calcul
-automatique de cos(TETAP).                                   '
+automatique de cos(TETAP).'
 AIDE1 = '
 Fixes the accuracy requested for sub-iterations necessary to
 determine value of TETAP (criterion on cos(TETAP)).'
