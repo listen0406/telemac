@@ -1,4 +1,4 @@
-Release V7P2R1 (Unreleased)
+Release V7P2R1 (13 Apr 2017)
 ===========================
 
 Bug fixes
