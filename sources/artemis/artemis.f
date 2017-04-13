@@ -93,7 +93,7 @@
 !
 !##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA HIST /9999.D0/
-      PARAMETER ( HIST = 9999.D0 )
+      PARAMETER ( HIST = (/ 9999.D0 /) )
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------

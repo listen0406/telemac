@@ -121,13 +121,12 @@
 !
 !     TO CHECK FRACTIONS IN THE RANGE [-ZERO,1+ZERO]
 !
-      DOUBLE PRECISION :: ZERO
 !     DATA             ZERO/1.D-10/
 !     IN CASE OF RESTART, THE FIRST TIME STEP IS A BIT HARD BECAUSE OF
 !     SINGLE PRECISION, WITHOUT RESTART 1.D-10 IS OK
 !##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA             ZERO/1.D-7/
-      PARAMETER ( ZERO = 1.D-7 )
+      DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-7
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------

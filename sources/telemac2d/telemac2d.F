@@ -555,7 +555,7 @@
 !=======================================================================
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined  COMPAD
+#if defined COMPAD
       CALL AD_TELEMAC2D_INITIALISATION_BEGIN
 #endif
 !< JR @ RWTH
@@ -1720,8 +1720,6 @@
         IF(ABS(AT-(DUREE+AT0)).LT.1.E-14) THEN
 !         LAST TIME STEP
           NIT   = LT
-          ENTET = LISTIN
-          TOTAL_ITER= NIT
           ENTET = LISTIN
           TOTAL_ITER= NIT
         ELSE

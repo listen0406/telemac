@@ -62,7 +62,8 @@
       INTEGER I1 , I2
       LOGICAL EXIST
 !
-      INTEGER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
+!      DATA SOMSUI / 2 , 3 , 4 , 0 /
+      INTEGER, PARAMETER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
 !
 !=======================================================================
 ! INITIALISATION

@@ -70,14 +70,13 @@
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER                     :: I
-      DOUBLE PRECISION            :: USTARP,CMAX
+      DOUBLE PRECISION            :: USTARP
 !
 !     MAXIMUM CONCENTRATION CORRESPONDING TO DENSE PACKING
 !
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION CHOUIA
 !      DATA CMAX/0.6D0/
-      PARAMETER ( CMAX = 0.6D0 )
+      DOUBLE PRECISION, PARAMETER :: CMAX = 0.6D0
 !##< JR @ RWTH
 !
 !======================================================================!

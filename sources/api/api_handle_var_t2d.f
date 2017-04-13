@@ -238,7 +238,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELMAX') THEN
           VALEUR = INST%MESH%NELMAX
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
-          VALEUR = INST%MESH%IKLE%I(INDEX1)
+          VALEUR = INST%MESH%IKLE%I((INDEX2-1)*INST%MESH%IKLE%DIM1
+     &                               + INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CPL_PERIOD') THEN
           VALEUR = INST%SIS%PERCOU
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
@@ -296,9 +297,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GRAPH_PERIOD') THEN
           INST%SIS%LEOPRD = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
-           INST%LT = VALEUR
+          INST%LT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
-           INST%BND_TIDE(INDEX1)=VALEUR
+          INST%BND_TIDE(INDEX1)=VALEUR
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -395,11 +396,9 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           I = INST%T2DRES
-!            write(*,*) VALEUR
           DO J=1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
-!            write(*,*) INST%T2D_FILES(I)%NAME
         ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
           IERR = 1
         ELSE
@@ -658,120 +657,117 @@
           NDIM = 2
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIUBOR') THEN
           VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIVBOR') THEN
           VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.YNEBOR') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WATERDEPTH') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTH') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYU') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYV') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLUX_BOUNDARIES') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
           VARTYPE =  'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           VARTYPE = 'STRING'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.POROSITY') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
           IENT = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPOIN') THEN
           VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
-          ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELEM') THEN
-            VARTYPE = 'INTEGER'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELEM') THEN
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALRANGE') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALVELOCITY') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           VARTYPE = 'DOUBLE'
-            READONLY = .FALSE.
+          READONLY = .FALSE.
           NDIM = 0
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VARTYPE = 'INTEGER'

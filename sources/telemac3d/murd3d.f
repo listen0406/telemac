@@ -254,10 +254,10 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION :: EPS
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DOUBLE PRECISION :: EPS
 !      DATA EPS /1.D-6/
-      PARAMETER ( EPS = 1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
 !##< JR @ RWTH
 !
       INTRINSIC MIN,MAX

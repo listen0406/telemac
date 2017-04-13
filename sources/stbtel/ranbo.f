@@ -63,14 +63,14 @@
       INTEGER IILE,NILE,I,ISUIV,IELEM,IFACE,NOEUD1,NOEUD2
       INTEGER IERROR, I1, I2
 !
-      DOUBLE PRECISION :: SOM1,SOM2,Y2,EPSILO
+      DOUBLE PRECISION SOM1,SOM2,Y2
 !
       LOGICAL SWAP
 !
       INTEGER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSILO / 1.D-6 /
-      PARAMETER ( EPSILO = 1.D-6 )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
 !##< JR @ RWTH
 !
 !=======================================================================

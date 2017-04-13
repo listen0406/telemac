@@ -69,9 +69,9 @@
 !
       INTEGER         , INTENT(IN)    :: NS,ICIN,NORDRE
       DOUBLE PRECISION, INTENT(INOUT) :: DT
-      DOUBLE PRECISION, INTENT(IN) :: H(NS),U(NS),V(NS),DTHAUT(NS)
-      DOUBLE PRECISION, INTENT(IN) :: G,CFL,AT,TMAX
-      LOGICAL, INTENT(IN) :: DTVARI,LISTIN
+      DOUBLE PRECISION, INTENT(IN)    :: H(NS),U(NS),V(NS),DTHAUT(NS)
+      DOUBLE PRECISION, INTENT(IN)    :: G,CFL,AT,TMAX
+      LOGICAL        ,  INTENT(IN)    :: DTVARI,LISTIN
       LOGICAL        ,  INTENT(INOUT) :: LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

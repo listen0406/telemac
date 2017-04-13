@@ -87,7 +87,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER M,I
+      INTEGER M
 !
       DOUBLE PRECISION XL,RMRM,RMDM,RMGM,TESTL
       DOUBLE PRECISION BETA,RO,DAD,RM1GM1,STO1,C
@@ -108,7 +108,7 @@
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE  :: DRV0, DRV1
 #endif
 #if defined COMPAD_DCO_T1V
-      INTEGER           :: T1V_NOD
+      INTEGER           :: T1V_NOD,I
 #endif
 !< JR @ RWTH
 !
@@ -440,8 +440,12 @@
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-      WRITE(LU,*) '  CG_END CONVTEST',CNT,M,FINISH,RMRM,' :: ',
-     $     SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
+      IF (LNG.EQ.1) WRITE(LU,*) '  CG_FIN CONVTEST',
+     &  CNT,M,FINISH,RMRM,' :: ',
+     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
+      IF (LNG.EQ.2) WRITE(LU,*) '  CG_END CONVTEST',
+     &  CNT,M,FINISH,RMRM,' :: ',
+     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
 #endif
 !< JR @ RWTH
 !

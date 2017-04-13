@@ -199,8 +199,6 @@
       DEALLOCATE(SHZ)
       DEALLOCATE(NHOR)
       DEALLOCATE(NVER)
-      DEALLOCATE(NHOR)
-      DEALLOCATE(NVER)
 !
 !-----------------------------------------------------------------------
 !

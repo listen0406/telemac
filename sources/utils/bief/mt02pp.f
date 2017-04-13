@@ -144,10 +144,10 @@
 !
       INTEGER I1,I2,I3,I4,I5,I6,IELEM,II4,II5,II6,NPOU0
 !
-      DOUBLE PRECISION :: CHOUIA
 !##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      DOUBLE PRECISION :: CHOUIA
 !      DATA CHOUIA/1.D-4/
-      PARAMETER ( CHOUIA = 1.D-4 )
+      DOUBLE PRECISION, PARAMETER :: CHOUIA = 1.D-4
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------

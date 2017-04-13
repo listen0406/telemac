@@ -225,10 +225,10 @@
 !     HARDCODED PARAMETER !!!!!!!!!!
 !
 !     MAXIMUM NUMBER OF ITERATIONS
-      INTEGER :: NITMAX
 !##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!      INTEGER :: NITMAX
 !      DATA NITMAX/200/
-      PARAMETER ( NITMAX = 200 )
+      INTEGER, PARAMETER :: NITMAX = 200
 !##< SEB @ HRW
 !
 !-----------------------------------------------------------------------

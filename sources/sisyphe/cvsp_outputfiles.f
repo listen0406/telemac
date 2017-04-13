@@ -37,7 +37,9 @@
 !
 !##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
 !     TYPE COMPONENTS MUST BE SAVED
+#if defined COMPAD
       SAVE :: USERTIME, USERPRINTCOUNT
+#endif
 !##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
