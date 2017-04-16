@@ -23,7 +23,7 @@
 /
  NUMBER OF DERIVATIVES = 3
  NAMES OF DERIVATIVES : 'dT1';'dVEL U';'dVEL V'
- VARIABLES FOR GRAPHIC PRINTOUTS : 'S,AD*'
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,AD*'
 /
 /----------------------------------------------------------------------/
 /     INITIAL CONDITIONS
