@@ -499,8 +499,8 @@
 !
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-!         SEE POINT_TELEMAC2D
-          ALIRE(33+ITRAC) = 1
+!         SEE NOMVAR_TELEMAC2D
+          ALIRE(34+ITRAC) = 1
         ENDDO
       ENDIF
 !
@@ -515,8 +515,8 @@
 !
       IF(NADVAR.GT.0) THEN
         DO IVAR=1,NADVAR
-!         SEE POINT_TELEMAC2D
-          ALIRE(33+NTRAC+2*NPERIAF+IVAR) = 1
+!         SEE NOMVAR_TELEMAC2D
+          ALIRE(34+NTRAC+2*NPERIAF+IVAR) = 1
         ENDDO
       ENDIF
 !
@@ -988,14 +988,6 @@
           STOP
         ENDIF
 !
-!       DIFFERENTIATED VARIABLES
-!
-        IF( NADVAR.GT.0 ) THEN
-          DO IVAR = 1,NADVAR
-            CALL AD_SET_TELEMAC2D(IVAR,ADVAR%ADR(IVAR)%P)
-          ENDDO
-        ENDIF
-!
 !       THE ORIGINE OF TIME
 !
         IF(RAZTIM) THEN
@@ -1009,6 +1001,15 @@
 !
         CALL RESCUE(U%R,V%R,H%R,FV%R,ZF%R,T,TRAC0,NTRAC,
      &              ITURB,NPOIN,AKEP,TROUVE)
+!
+!       DIFFERENTIATED VARIABLES
+!
+        IF( NADVAR.GT.0 ) THEN
+          DO IVAR = 1,NADVAR
+            CALL AD_SET_TELEMAC2D(IVAR,ADVAR%ADR(IVAR)%P)
+          ENDDO
+        ENDIF
+!
 !       CASE WHERE POSITIVE DEPTHS ARE NECESSARY
         IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
           CALL CLIP(H,0.D0,.TRUE.,1.D6,.FALSE.,-NPOIN)

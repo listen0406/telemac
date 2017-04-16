@@ -46,21 +46,21 @@
 !     DIFFERENTIATED VARIABLES OF TRACER(1), U AND V RESPECTIVELY.
 !
 #if defined COMPAD_DCO_T1S
-      CASE(1)
-        CALL DCO_T1S_SET( T%ADR(1)%P%R, ADOBJ%R, 1 )
-      CASE(2)
-        CALL DCO_T1S_SET( U%R, ADOBJ%R, 1 )
-      CASE(3)
-        CALL DCO_T1S_SET( V%R, ADOBJ%R, 1 )
+!      CASE(1)
+!        CALL DCO_T1S_SET( T%ADR(1)%P%R, ADOBJ%R, 1 )
+!      CASE(2)
+!        CALL DCO_T1S_SET( U%R, ADOBJ%R, 1 )
+!      CASE(3)
+!        CALL DCO_T1S_SET( V%R, ADOBJ%R, 1 )
 !
 !    JUST IN CASE T1S IS NOT AVAILABLE, HERE BELOW FOR TESTING
-#else
-      CASE(1)
-        T%ADR(1)%P%R = ADOBJ%R
-      CASE(2)
-        U%R = ADOBJ%R
-      CASE(3)
-        V%R = ADOBJ%R
+!#else
+!      CASE(1)
+!        T%ADR(1)%P%R = ADOBJ%R
+!      CASE(2)
+!        U%R = ADOBJ%R
+!      CASE(3)
+!        V%R = ADOBJ%R
 #endif
 !##< SEB @ HRW
       CASE DEFAULT

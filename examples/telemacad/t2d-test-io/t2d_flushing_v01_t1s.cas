@@ -4,7 +4,7 @@
 /----------------------------------------------------------------------/
 /
 /                                               ~~> PRINCIPAL I/O FILES
- FORTRAN FILE                : t2d_flushing_v01.F
+ FORTRAN FILE                : t2d_flushing_v01
  BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
  GEOMETRY FILE               : geo_flushing_v01.slf
  RESULTS FILE                : r2d_flushing_v01_t1s.slf
@@ -23,7 +23,7 @@
 /
  NUMBER OF DERIVATIVES = 3
  NAMES OF DERIVATIVES : 'dT1';'dVEL U';'dVEL V'
- VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,T1,AD*'
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'S,AD*'
 /
 /----------------------------------------------------------------------/
 /     INITIAL CONDITIONS
