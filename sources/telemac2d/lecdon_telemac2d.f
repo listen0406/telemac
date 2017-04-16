@@ -1288,7 +1288,7 @@
       IF(NADVAR.GT.0) THEN
         DO I=1,NADVAR
           WRITE(CHAR2,'(I2)') I
-          NAMES_ADVAR(I) =  'DERIVATIVE '//ADJUSTL(CHAR2)//'     '
+          NAMES_ADVAR(I) =  'DERIVATIVE '//ADJUSTL(CHAR2)//'   '
      &                   // '??              '
         ENDDO
       ENDIF
