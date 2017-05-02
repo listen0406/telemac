@@ -5,8 +5,8 @@
 /
 /                                               ~~> PRINCIPAL I/O FILES
  FORTRAN FILE                : t2d_flushing_v02
- BOUNDARY CONDITIONS FILE    : geo_flushing_v01.cli
- GEOMETRY FILE               : geo_flushing_v01.slf
+ BOUNDARY CONDITIONS FILE    : geo_flushing.cli
+ GEOMETRY FILE               : geo_flushing.slf
  RESULTS FILE                : r2d_flushing_v02_g95.slf
 /
 /                                                   ~~> SIMULATION SPAN

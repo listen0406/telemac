@@ -139,6 +139,11 @@
 !+   Changing the formula for VALNIT when coupling. For some reason the
 !+   old formula is no longer valid.
 !
+!history S.E.BOURBAN (HRW))
+!+       01/01/2017
+!+       V7P2
+!+   Adding differentiated variables
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -225,7 +230,7 @@
       INTEGER, PARAMETER :: NHIST = 0
       INTEGER, PARAMETER :: NSOR = 100
       INTEGER            :: NLISS
-      INTEGER            :: I,J,K,MN,MT,ISOUS,IMA,IMI,IELEB,KP1
+      INTEGER            :: I,J,K,MN,MT,ISOUS,IMA,IMI,IELEB,KP1,IVAR
       INTEGER            :: IERR
       INTEGER            :: IMIN,IMAX,NUMENX,NUMDEB
       INTEGER            :: TROUVE(MAXVAR+10)
@@ -355,6 +360,18 @@
           MASDEPT(I)=0.D0
         ENDDO
 !
+!> SBO @ HRW: DIFFERENTIATED VARIABLES
+!     FOR READING GRADIENTS IN SELAFIN FILES
+!
+        K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
+        IF(NADVAR.GT.0) THEN
+          DO IVAR=1,NADVAR
+!           SEE NOMVAR_SISYPHE
+            ALIRE(K+IVAR) = 1
+          ENDDO
+        ENDIF
+!
+!< SEB @ HRW
 ! --------  INITIALISES (SETS TO 0) THE ARRAYS
 !
         CALL INIT_ZERO
@@ -683,11 +700,20 @@
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'END_READ_DATASET'
             IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE'
-           CALL RESCUE_SISYPHE(QU%R,QV%R,Q%R,U2D%R,V2D%R,HN%R,Z%R,ZF%R,
+            CALL RESCUE_SISYPHE(QU%R,QV%R,Q%R,U2D%R,V2D%R,HN%R,Z%R,ZF%R,
      &                        ZR%R,ES,HW%R,TW%R,THETAW%R,NPOIN,NOMBLAY,
      &                        NSICLA,TROUVE,ALIRE,PASS,ICF,.TRUE.,
      &                        MAXVAR)
             IF(DEBUG.GT.0) WRITE(LU,*) 'END_RESCUE_SISYPHE'
+!
+!       DIFFERENTIATED VARIABLES
+!
+            IF( NADVAR.GT.0 ) THEN
+              DO IVAR = 1,NADVAR
+                CALL AD_SET_SISYPHE(IVAR,ADVAR%ADR(IVAR)%P)
+              ENDDO
+            ENDIF
+!
           ENDIF
 !
         ENDIF

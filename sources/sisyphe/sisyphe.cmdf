@@ -30,7 +30,6 @@ files: bief_def.f
   read_config.f
   bief_init.f
   bief_open_files.f
-  allblo.f
   ov.f
   bief_nbpts.f
   bief_nbmpts.f
@@ -43,8 +42,9 @@ files: bief_def.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
-  bief_allvec_in_block.f
   ielbor.f
+  bief_allvec_in_block.f
+  allblo.f
   dimens.f
   cpstvc.f
   paraco.f
@@ -77,6 +77,8 @@ files: bief_def.f
   strche.f
   fonstr.f
   read_dataset.f
+  read_partel_info.f
+  leclim.f
   vc13cc.f
   vc04tt.f
   vc01tt0.f
@@ -401,8 +403,6 @@ files: bief_def.f
   bief_gcf.f
   bief_gammp.f
   bief_erf.f
-  read_partel_info.f
-  leclim.f
   write_data.f
   impvec.f
   bief_desimp.f
@@ -594,12 +594,11 @@ files: declarations_sisyphe.f
   lecdon_split_outputpoints.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
-  ad_allvec_sisyphe.F
   read_sections_sisyphe.F
+  ad_get_sisyphe.F
   point_sisyphe.f
   maxslope.f
   condis_sisyphe.f
-  init_constant.F
   disimp.f
   read_fic_conc.f
   qgl.f
@@ -644,8 +643,10 @@ files: declarations_sisyphe.f
   suspension_computation.f
   suspension_main.f
   nestor_interface.f
+  ad_set_sisyphe.F
   noerod.f
   bilan_sisyphe.f
+  init_constant.F
   predes.f
   sis_arret.f
   condim_sisyphe.f

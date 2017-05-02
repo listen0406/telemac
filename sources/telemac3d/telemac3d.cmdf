@@ -636,8 +636,8 @@ files: declarations_sisyphe.f
   lecdon_split_outputpoints.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
-  ad_allvec_sisyphe.F
   read_sections_sisyphe.F
+  ad_get_sisyphe.F
   point_sisyphe.f
   interface_sisyphe_bedload.f
   interface_sisyphe_suspension.f
@@ -646,7 +646,6 @@ files: declarations_sisyphe.f
   suspension_fredsoe.f
   maxslope.f
   condis_sisyphe.f
-  init_constant.F
   disimp.f
   read_fic_conc.f
   qgl.f
@@ -689,8 +688,10 @@ files: declarations_sisyphe.f
   suspension_computation.f
   suspension_main.f
   nestor_interface.f
+  ad_set_sisyphe.F
   noerod.f
   bilan_sisyphe.f
+  init_constant.F
   predes.f
   sis_arret.f
   condim_sisyphe.f

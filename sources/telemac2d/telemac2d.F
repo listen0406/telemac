@@ -300,6 +300,11 @@
 !+       V7P2
 !+   add new turbulence model of Spalart-Allmaras
 !
+!history S.E.BOURBAN (HRW))
+!+       01/01/2017
+!+       V7P2
+!+   Adding differentiated variables
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
