@@ -3,11 +3,11 @@
 !                    ****************
 !
      &(PATMOS,WINDX,WINDY,FUAIR,FVAIR,X,Y,AT,LT,NPOIN,VENT,ATMOS,
-     & HN,TRA01,GRAV,ROEAU,NORD,PRIVE,ATMFILEA,ATMFILEB,FILES,LISTIN,
+     & HN,GRAV,ROEAU,PRIVE,ATMFILEA,ATMFILEB,FILES,LISTIN,
      & PATMOS_VALUE,AWATER_QUALITY,PLUIE,AOPTWIND,AWIND_SPD)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief    COMPUTES ATMOSPHERIC PRESSURE AND WIND VELOCITY FIELDS
@@ -69,6 +69,8 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
+!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
+!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
 !| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
 !| FILES          |-->| BIEF_FILES STRUCTURES OF ALL FILES
 !| FUAIR          |<->| VELOCITY OF WIND ALONG X, IF CONSTANT
@@ -77,21 +79,16 @@
 !| HN             |-->| DEPTH
 !| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| LT             |-->| ITERATION NUMBER
-!| NORD           |-->| DIRECTION OF NORTH, COUNTER-CLOCK-WISE
-!|                |   | STARTING FROM VERTICAL AXIS
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
 !| PATMOS         |<--| ATMOSPHERIC PRESSURE
 !| PATMOS_VALUE   |-->| VALUE OF ATMOSPHERIC PRESSURE IS CONSTANT
 !| PRIVE          |-->| USER WORKING ARRAYS (BIEF_OBJ BLOCK)
 !| ROEAU          |-->| WATER DENSITY
-!| TRA01          |-->| WORKING ARRAY
 !| VENT           |-->| YES IF WIND TAKEN INTO ACCOUNT
 !| WINDX          |<--| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY          |<--| SECOND COMPONENT OF WIND VELOCITY
 !| X              |-->| ABSCISSAE OF POINTS
 !| Y              |-->| ORDINATES OF POINTS
-!| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
-!| ATMFILEB       |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -111,8 +108,8 @@
       LOGICAL, INTENT(IN)             :: ATMOS,VENT,LISTIN
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),HN(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: WINDX(NPOIN),WINDY(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN),TRA01(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,NORD,PATMOS_VALUE
+      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,PATMOS_VALUE
       DOUBLE PRECISION, INTENT(INOUT) :: FUAIR,FVAIR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: PRIVE
       TYPE(BIEF_FILE), INTENT(IN)     :: FILES(*)
@@ -176,18 +173,19 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
-!       AT FIRST TIMESTEP
+!     AT FIRST TIMESTEP
 !
-        IF(LT.EQ.0) THEN
+      IF(LT.EQ.0) THEN
 !
-          UL = FILES(ATMFILEA)%LU
-          PI = ACOS(-1.D0)
+        UL = FILES(ATMFILEA)%LU
+        PI = 4.D0 * ATAN( 1.D0 )
 !
-!         ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
+!       ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
 !
         IF(ATMOS.OR.WATER_QUALITY) THEN
           CALL OV( 'X=C     ' , PATMOS,Y,Y,PATMOS_VALUE,NPOIN )
+        ENDIF
+        IF(WATER_QUALITY) THEN
           CALL OV( 'X=C     ' , TAIR%R,Y,Y,TAIR_VALUE,NPOIN )
         ENDIF
 !
@@ -199,18 +197,26 @@
             CALL OV( 'X=C     ' ,WINDX,WINDX,WINDX, FUAIR , NPOIN )
             CALL OV( 'X=C     ' ,WINDY,WINDY,WINDY, FVAIR , NPOIN )
           ELSEIF(OPTWIND.EQ.2) THEN
-!           JUMPING TWO LINES OF COMMENTS
-            READ(UL,*)
-            READ(UL,*)
-!           READING THE FIRST TWO LINES OF DATA
-            READ(UL,*) AT1_METEO,FUAIR1_METEO,FVAIR1_METEO
-            IF(AT.LT.AT1_METEO) THEN
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'METEO'
-              IF(LNG.EQ.1) WRITE(LU,*) 'DEBUT TARDIF DU FICHIER DE VENT'
-              IF(LNG.EQ.2) WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
-              CALL PLANTE(1)
-              STOP
+            IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
+!             JUMPING TWO LINES OF COMMENTS
+              READ(UL,*)
+              READ(UL,*)
+!             READING THE FIRST TWO LINES OF DATA
+              READ(UL,*) AT1_METEO,FUAIR1_METEO,FVAIR1_METEO
+              IF(AT.LT.AT1_METEO) THEN
+                WRITE(LU,*) ' '
+                WRITE(LU,*) 'METEO'
+                IF(LNG.EQ.1) WRITE(LU,*) 'DEBUT TARDIF DU FICHIER DE
+     &                                    VENT'
+                IF(LNG.EQ.2) WRITE(LU,*) 'LATE BEGINNING OF THE WIND
+     &                                    FILE'
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+!             FIRST TIME, THE VARIABLES 2 TO BE INITIALISED
+              AT2_METEO = AT1_METEO
+              FUAIR2_METEO = FUAIR1_METEO
+              FVAIR2_METEO = FVAIR1_METEO
             ENDIF
 !
 ! ######################################################################
@@ -218,45 +224,48 @@
 ! ######################################################################
 !
           ELSEIF(OPTWIND.EQ.3) THEN
+            IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
+!
         ! READ BLANK LINE AT BEGINING OF FILE
-            READ(UL,*)
+              READ(UL,*)
         ! READ NUMSTA AND NUMPOINTS
-            READ(UL,*) NUMSTA, NUMPOINTS
+              READ(UL,*) NUMSTA, NUMPOINTS
 
           !ALLOCATE THE ARRAYS
-            ALLOCATE(XX(NUMSTA), YY(NUMSTA), AT_WIND(NUMPOINTS))
-            ALLOCATE(WIND(NUMPOINTS,NUMSTA*2+5), POINTS(NPOIN,2))
-            ALLOCATE(INPSTA_S(NUMSTA,3), INPSTA_D(NUMSTA,3))
-            ALLOCATE(OUT_WSPD(NPOIN), OUT_WDIR(NPOIN))
+              ALLOCATE(XX(NUMSTA), YY(NUMSTA), AT_WIND(NUMPOINTS))
+              ALLOCATE(WIND(NUMPOINTS,NUMSTA*2+5), POINTS(NPOIN,2))
+              ALLOCATE(INPSTA_S(NUMSTA,3), INPSTA_D(NUMSTA,3))
+              ALLOCATE(OUT_WSPD(NPOIN), OUT_WDIR(NPOIN))
 !
           ! READ STATION COORDINATES
-            DO B = 1,NUMSTA
-            READ(UL,*) XX(B), YY(B)
+              DO B = 1,NUMSTA
+                READ(UL,*) XX(B), YY(B)
            !WRITE(*,*) XX(B), YY(B)
-            ENDDO
+              ENDDO
 !
           ! READ THE WIND TIME SERIES FROM THE INPUT FILE
           ! FIRST COLUMN IS TIME IN SECONDS, REST OF COLUMNS ARE WSPD
           ! AND WDIR FOR EACH STATION READ
-            DO A = 1,NUMPOINTS
-              READ(UL,*) (WIND(A,B), B=1,NUMSTA*2+1)
-            ENDDO
+              DO A = 1,NUMPOINTS
+                READ(UL,*) (WIND(A,B), B=1,NUMSTA*2+1)
+              ENDDO
 !
           ! EXTRACT AT_WIND FROM WIND(A,B); FIRST COLUMN IS TIME IN SECONDS
-            DO A = 1,NUMPOINTS
-              AT_WIND(A) = WIND(A,1)
-            ENDDO
+              DO A = 1,NUMPOINTS
+                AT_WIND(A) = WIND(A,1)
+              ENDDO
 !
           ! ASSEMBLE THE POINTS ARRAY FOR IDWM FUNCTION
-            DO I = 1,NPOIN
-              POINTS(I,1) = X(I)
-              POINTS(I,2) = Y(I)
-            ENDDO
+              DO I = 1,NPOIN
+                POINTS(I,1) = X(I)
+                POINTS(I,2) = Y(I)
+              ENDDO
+!
+            ENDIF
 !
 ! #######################################################################
           ENDIF
         ENDIF
-      ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -365,7 +374,7 @@
 !         IDWM WIND INTERPOLATION CODE
 ! #######################################################################
 !
-            PI = ACOS(-1.D0)
+            PI = 4.D0 * ATAN( 1.D0 )
 !
 !       ASSEMBLE THE ARRAYS OF X,Y,WNDSPD AND X,Y,WNDDIR FOR EACH ITERATION
             DO A = 1,NUMPOINTS
@@ -421,11 +430,24 @@
 ! #######################################################################
             ENDIF
           ENDIF
+        ENDIF
 !
 !       WIND AND/OR WATER QUALITY VARIABLES
-!       VARYING IN SPACE AND TIME
+!       VARYING IN SPACE AND TIME, FROM A BINARY FILE
 !
-        ELSEIF(FILES(ATMFILEB)%NAME(1:1).NE.' ') THEN
+        IF(FILES(ATMFILEB)%NAME(1:1).NE.' ') THEN
+          IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
+            IF(LNG.EQ.1.AND.LISTIN) THEN
+              WRITE(LU,*) 'METEO : LES DONNEES DU FICHIER'
+              WRITE(LU,*) 'DE METEO ASCII PRESENTES DANS LE'
+              WRITE(LU,*) 'FICHIER METEO BINAIRE VONT ETRE ECRASEES'
+            ENDIF
+            IF(LNG.EQ.2.AND.LISTIN) THEN
+              WRITE(LU,*) 'METEO: THE DATA FROM THE ASCII METEO'
+              WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
+              WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
+            ENDIF
+          ENDIF
           CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,NPOIN,VENT,
      &                                ATMOS,ATMFILEB,FILES,LISTIN,
      &                                WATER_QUALITY,PLUIE,OPTWIND,
