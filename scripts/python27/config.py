@@ -419,8 +419,8 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',False,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
@@ -549,8 +549,8 @@ def parseConfig_TranslateTELEMAC(cfg):
    cfgTELEMAC[cfg].update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',False,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
@@ -595,8 +595,8 @@ def parseConfig_TranslateCAS(cfg):
    cfgTELEMAC[cfg].update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',False,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
@@ -647,8 +647,8 @@ def parseConfig_DoxygenTELEMAC(cfg):
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',False,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
@@ -714,8 +714,8 @@ def parseConfig_CompactTELEMAC(cfg):
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',False,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
@@ -756,8 +756,8 @@ def parseConfig_ValidateTELEMAC(cfg):
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',True,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
@@ -862,8 +862,8 @@ def parseConfig_RunningTELEMAC(cfg):
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
-   get = getConfigKey(cfg,'pytel',True,True)
-   if not path.exists(get):
+   get = getConfigKey(cfg,'pytel',False,False)
+   if get != '' and not path.exists(get):
       print ('\nThe following directory does not exist %s \n' % (get))
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
