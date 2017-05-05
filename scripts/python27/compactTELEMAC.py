@@ -130,9 +130,15 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # path to the root
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   # The path to the root relates to the script launched, which implies
+   # that the user environment knows which to run
+   # (this script is stored under .../scripts/python27/)
+   #PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   PWD = path.dirname(path.dirname( path.dirname(__file__)) )
+   # if the appropriate command line option is used, then reset rootDir
    if options.rootDir != '': PWD = path.abspath(options.rootDir)
+   # The path to the python scripts is defined by the script launched
+   PYT = path.dirname(__file__)
    # user configuration name
    USETELCFG = ''
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -199,6 +205,7 @@ if __name__ == "__main__":
             print '\nThis script ony works with one common root for all your configurations\n'
             sys.exit(1)
       else: cfgs[cfgname].update({'root':PWD})
+      cfgs[cfgname]['pytel'] = PYT
       if cfgs[cfgname].has_key('sfx_zip'):
          if zt == '': zt = cfgs[cfgname]['sfx_zip']
          elif zt != cfgs[cfgname]['sfx_zip']:

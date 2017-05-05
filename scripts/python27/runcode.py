@@ -1654,9 +1654,14 @@ def main(module=None):
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # path to the root
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
-   if options.rootDir != '': PWD = options.rootDir
+   # The path to the root relates to the script launched, which implies
+   # that the user environment knows which to run
+   # (this script is stored under .../scripts/python27/)
+   #PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   PWD = path.dirname(path.dirname( path.dirname(__file__)) )
+   # if the appropriate command line option is used, then reset rootDir
+   if options.rootDir != '': PWD = path.abspath(options.rootDir)
+
    # user configuration name
    USETELCFG = ''
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -1724,7 +1729,7 @@ def main(module=None):
 
    # still in lower case
    if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
-   if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
+   if options.rootDir != '': cfgs[cfgname]['root'] = PWD
    # recognised keys in the config
    if options.ncsize == '' and cfgs[cfgname].has_key('ncsize'):
       options.ncsize = cfgs[cfgname]['ncsize']

@@ -94,7 +94,7 @@
 import sys
 import re
 import time
-from os import path,walk,environ,remove,putenv
+from os import path,walk,environ,remove
 from copy import deepcopy
 # ~~> dependencies towards the root of pytel
 from config import OptionParser,parseConfigFile, parseConfig_ValidateTELEMAC
@@ -362,12 +362,15 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # The path to the root is defined by the script launched, which implies
+   # The path to the root relates to the script launched, which implies
    # that the user environment knows which to run
    # (this script is stored under .../scripts/python27/)
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   #PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   PWD = path.dirname(path.dirname( path.dirname(__file__)) )
    # if the appropriate command line option is used, then reset rootDir
-   if options.rootDir != '': PWD = options.rootDir
+   if options.rootDir != '': PWD = path.abspath(options.rootDir)
+   # The path to the python scripts is defined by the script launched
+   PYT = path.dirname(__file__)
 
    # /!\ please do not reset the users environemnt
    # environ['HOMETEL'] = PWD
@@ -461,13 +464,15 @@ if __name__ == "__main__":
       for cfgname in cfgs:
          # still in lower case
          if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
-         if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
+         cfgs[cfgname]['pytel'] = PYT
+         root = cfgs[cfgname]['root']
+         if options.rootDir != '': cfgs[cfgname]['root'] = PWD
          if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
          cfgs[cfgname]['display'] = options.display
          # parsing for proper naming
          cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
          print '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys())
-         cfg.update({ 'PWD':PWD })
+         #cfg.update({ 'PWD':PWD })
          if options.cleanup: cfg['REBUILD'] = 2
 
          for xmlFile in args:
@@ -483,12 +488,12 @@ if __name__ == "__main__":
       for xmlFile in xmls:
          print '\n\nFocused validation on ' + xmlFile + '\n'+'~'*72+'\n'
          try:
-            report = reports.add(options.report,PWD,VERSION)
+            report = reports.add(options.report,root,VERSION)
          except Exception as e:
             xcpts.addMessages([filterMessage({'name':'runXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)])
             break
          r = []
-         if xmlFile.replace(PWD,'') in report: r = report[xmlFile.replace(PWD,'')]['casts']
+         if xmlFile.replace(root,'') in report: r = report[xmlFile.replace(root,'')]['casts']
          # /!\ please do not reset the users environemnt
          #environ['USETELCFG'] = cfgname
          try:
@@ -496,12 +501,12 @@ if __name__ == "__main__":
             r = runXML(path.realpath(xmlFile),xmls[xmlFile],r,options.bypass,options.runOnly)
             toc = time.time()
             #if r == []: r = [{ 'fail':False, 'warn':False, 'value':1, 'title':'My work is done' }]
-            report.update({ xmlFile.replace(PWD,''):
+            report.update({ xmlFile.replace(root,''):
                { 'duration':toc-tic, 'file':path.realpath(xmlFile), 'casts':r } })
          except Exception as e:
             mes = filterMessage({'name':'runXML::main:\n      '+path.dirname(xmlFile)},e,options.bypass)
             xcpts.addMessages([mes])
-            report.update({ xmlFile.replace(PWD,''):
+            report.update({ xmlFile.replace(root,''):
                { 'duration':0, 'file':path.realpath(xmlFile),
                   'casts':[{ 'xref':'*****', 'fail':True, 'warn':True, 'updt':True, 'rank':-1, 'value':0, 'title':reprMessage([mes]).replace('\n','') }]
                } })
@@ -514,6 +519,8 @@ if __name__ == "__main__":
       for cfgname in cfgs:
          # still in lower case
          if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+         cfgs[cfgname]['pytel'] = PYT
+         root = cfgs[cfgname]['root']
          if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
          root = cfgs[cfgname]['root']
          if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
@@ -523,7 +530,7 @@ if __name__ == "__main__":
          # parsing for proper naming
          cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
          print '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys())
-         cfg.update({ 'PWD':PWD })
+         #cfg.update({ 'PWD':PWD })
          if options.cleanup: cfg['REBUILD'] = 2
          # gathering XMLs
          for codeName in cfg['VALIDATION']:

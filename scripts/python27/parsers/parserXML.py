@@ -395,7 +395,7 @@ class ACTION:
          'path': self.active['path'],
          'title': self.active["title"],
          'set': self.active["set"],
-         'cmaps': path.join(cfg['PWD'],'ColourMaps')
+         'cmaps': path.join(cfg['pytel'],'ColourMaps')
          } } )
 
    def updateCFG(self,d): self.dids[self.active["xref"]][self.active['cfg']].update( d )
@@ -1104,7 +1104,7 @@ class groupCAST(GROUPS):
 # ____/ XML Parser Toolbox /_______________________________________/
 #
 """
-   Assumes that the directory ColourMaps is in PWD (i.e. ~root/pytel.)
+   Assumes that the directory ColourMaps is in root (i.e. ~root/pytel.)
 """
 def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
 
@@ -1130,6 +1130,8 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
    if not dodo:
       print '    > nothing to do here at this stage'
       return reports
+   root = xmlConfig[xmlConfig.keys()[0]]['cfg']['root']
+   pytel = xmlConfig[xmlConfig.keys()[0]]['cfg']['pytel']
 
    print '... interpreting XML test specification file: ' + path.basename(xmlFile)
    # ~~ Decoration process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1155,6 +1157,16 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          look = decoing.findall("look")[0]
          try:
             dc.addLookTask(look)
+            for i in range(len(dc.tasks["look"])):
+               for c in ["cmap", "cmaps", "colourbar"]:
+                  if c in dc.tasks["look"][i].keys():
+                     fileName = dc.tasks["look"][i][c]
+                     if fileName.split('.')[-1] == 'xml':
+                        if not path.exists(fileName) and path.exists(path.join(pytel,'ColourMaps',fileName)):
+                           dc.tasks["look"][i][c] = path.join(pytel,'ColourMaps',fileName)
+                        else:
+                           print "... Could not access/read expected colour map file content: " + fileName
+                           sys.exit(1)
          except Exception as e:
             xcpt.append(filterMessage({'name':'runXML','msg':'add look to the list'},e,bypass))
             continue   # bypass the rest of the for loop
