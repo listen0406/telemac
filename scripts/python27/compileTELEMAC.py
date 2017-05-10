@@ -278,7 +278,7 @@ def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
    Root,Suffix = path.splitext(path.basename(oname))
 
    # ~~ Taggings ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   libName = odict['libname']
+   libName = odict['libname'].split('.')[0]
    if HOMERES[oprog]['lib'] != '': libName = HOMERES[oprog]['lib']
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -304,7 +304,8 @@ def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
          mod = ones.split('.')[0]
          mods = mods + cfg['MODULES'][libName]['mods'].replace('<config>',path.join(cfg['MODULES'][mod]['path'],'.'+HOMERES[oprog]['lib'])).replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'lib') + ' '
    else:
-      for mod in HOMERES[oprog]['deps']:
+      for ones in HOMERES[oprog]['deps']:
+         mod = ones.split('.')[0]
          mods = mods + cfg['MODULES'][libName]['mods'].replace('<config>',cfg['MODULES'][mod]['path']).replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'lib') + ' '
    cmd = cmd.replace('<mods>',mods)
    cmd = cmd.replace('<f95name>',path.join(odict['path'],oname))
@@ -328,7 +329,7 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    # lprog is passive.solve
 
    # ~~ Taggings ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   libName = lname
+   libName = lname.split('.')[0]
    if lname == lprog: libName = lmdul
 
    # ~~ May not wish to go the extra mile ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -348,8 +349,8 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
       LibFiles = l + ' ' + LibFiles
 
    # LibFile is now created directly within prg[0]'s directory - /!\ hopefuly, the directory exists
-   if lmdul == lname: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),mprog + cfg['SYSTEM']['sfx_lib'])
-   else: LibFile = path.join(cfg['MODULES'][lname]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),lname+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
+   if lmdul == libName: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),mprog + cfg['SYSTEM']['sfx_lib'])
+   else: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),libName+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
 
    # ~~ Lists all objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjFiles = ''
@@ -385,12 +386,12 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibDir = cfg['MODULES'][emdul]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib')
-   chdir(LibDir)
+   chdir(LibDir)   # this is because of the aggregation of the local objects within the executable project
    ExeDir = cfg['root']+sep+'builds'+sep+ecfg+sep+'bin'
    createDirectories(ExeDir)
-   # ~~> bypass the exe if the cmd_exe is not in the config file
+
+   # ~~ Command line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cmd = cfg['MODULES'][emdul]['xexe']
-   if cmd == '': return False
 
    # ~~ Executables ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ExeFile = path.join(ExeDir,eprog + cfg['SYSTEM']['sfx_exe'])
@@ -408,7 +409,7 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
    for lib in cfg['ADDONES']:
       for fli in cfg['ADDONES'][lib]:
          ones = lib+'.'+path.splitext(fli)[0]
-         if not ones in HOMERES: raise Exception([{'name':'createExeFiles','msg':'You may have forgotten to rescan for: '+ones}])
+         if not ones in HOMERES: raise Exception([{'name':'createExeFiles','msg':'You may have forgotten to rescan for: '+ones+' not in HOMERES ('+repr(HOMERES.keys())}])
          for one in HOMERES[ones]['deps'][:len(HOMERES[ones]['deps'])-1]:
             l = path.join(cfg['MODULES'][one]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l): raise Exception([{'name':'createExeFiles','msg':'Added library missing:\n      '+l}])
@@ -504,23 +505,34 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
 
    return False
 
-def createPydFiles(cfg,yname,ymdul,ycfg,yprog,mes,bypass):
+def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibDir = cfg['MODULES'][ymdul]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib')
-   chdir(LibDir)
    PydDir = cfg['root']+sep+'builds'+sep+ycfg+sep+'bin'
    createDirectories(PydDir)
-   if cfg['MODULES'][ymdul]['xpyd'] == '' and cfg['MODULES'][ymdul]['xpyf'] == '': return False
+   chdir(PydDir)
+
+   # ~~ Command line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   cmd = cfg['MODULES'][ymdul]['xpyd']
 
    # ~~ Python interface ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   # TODO:  sort out the intermediate step of pyf - although not necessary
+   #if 'sfx_pyf' not in cfg['SYSTEM']: raise Exception([{'name':'createPydFiles','msg':'suffix extension missing from your configuration file (just add sfx_pyf:.pyf)'}])
    #PyfFile = path.join(PydDir,yprog + cfg['SYSTEM']['sfx_pyf'])
    #if '<pyfname>' in cfg['MODULES'][ymdul]['xpyf']: cmd = cmd.replace('<pyfname>',PyfFile).replace('<config>',LibDir).replace('<root>',cfg['root'])
    # ~~ Python module ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   #cmd = cfg['MODULES'][ymdul]['xpyd']
-   #PydFile = path.join(PydDir,yprog + cfg['SYSTEM']['sfx_pyd'])
-   #if '<pydname>' in cfg['MODULES'][ymdul]['xpyd']: cmd = cmd.replace('<pydname>',PydFile).replace('<config>',LibDir).replace('<root>',cfg['root'])
-   #if cfg['COMPILER']['REBUILD'] > 0 and path.exists(ExeFile): remove(ExeFile)
+   if 'sfx_pyd' not in cfg['SYSTEM']: raise Exception([{'name':'createPydFiles','msg':'suffix extension missing from your configuration file (just add sfx_pyd:.pyd)'}])
+   PydFile = path.join(PydDir,yprog + cfg['SYSTEM']['sfx_pyd'])
+   if '<pydname>' in cfg['MODULES'][ymdul]['xpyd']: cmd = cmd.replace('<pydname>',yprog).replace('<config>',LibDir).replace('<root>',cfg['root'])
+   # ~~~ /!\ TODO: check with more than one file under the same ymdul
+   # in which case, reference to yprog and .4yprog will be bundled under ymdul and .4ymdul
+   #if '<pydname>' in cfg['MODULES'][ymdul]['xpyd']: cmd = cmd.replace('<pydname>',ymdul).replace('<config>',LibDir).replace('<root>',cfg['root'])
+   # ~~~
+   f95File = path.join(cfg['MODULES'][ymdul]['path'],yfile)
+   if '<f95name>' in cfg['MODULES'][ymdul]['xpyd']: cmd = cmd.replace('<f95name>',f95File)
+   #PydCmd = path.join(LibDir,yprog + '.pydx')
+   #if cfg['COMPILER']['REBUILD'] > 0 and path.exists(PydFile): remove(PydFile)
 
    # ~~ Lists all system libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibFiles = ''
@@ -528,7 +540,18 @@ def createPydFiles(cfg,yname,ymdul,ycfg,yprog,mes,bypass):
       l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),lib+'4'+yprog+cfg['SYSTEM']['sfx_lib'])
       if not path.exists(l): raise Exception([{'name':'createPydFiles','msg':'Library missing:\n      '+l}])
       LibFiles = l + ' ' + LibFiles
-   lib = HOMERES[yname]['deps'][len(HOMERES[yname]['deps'])-1]
+   for lib in cfg['ADDONES']:
+      for fli in cfg['ADDONES'][lib]:
+         ones = lib+'.'+path.splitext(fli)[0]
+         if not ones in HOMERES: raise Exception([{'name':'createPydFiles','msg':'You may have forgotten to rescan for: '+ones+' not in HOMERES ('+repr(HOMERES.keys())}])
+         for one in HOMERES[ones]['deps'][:len(HOMERES[ones]['deps'])-1]:
+            l = path.join(cfg['MODULES'][one]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
+            if not path.exists(l): raise Exception([{'name':'createPydFiles','msg':'Added library missing:\n      '+l}])
+            LibFiles = l + ' ' + LibFiles
+         l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),ones+cfg['SYSTEM']['sfx_lib'])
+         if not path.exists(l): raise Exception([{'name':'createPydFiles','msg':'Library missing:\n      '+l}])
+         LibFiles = l + ' ' + LibFiles
+   lib = HOMERES[yname]['deps'][len(HOMERES[yname]['deps'])-1].split('.')[0]
    libFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),yprog+cfg['SYSTEM']['sfx_lib'])
    if not path.exists(libFile): raise Exception([{'name':'createPydFiles','msg':'Library missing:\n      '+libFile}])
 
@@ -549,70 +572,67 @@ def createPydFiles(cfg,yname,ymdul,ycfg,yprog,mes,bypass):
          o = (path.basename(obj)).lower()+cfg['SYSTEM']['sfx_obj']
          if not path.exists(o): raise Exception([{'name':'createPydFiles','msg':'Object missing:\n      '+o}])
          ObjFiles = ObjFiles + o +' '
-
    # ~~ Lists local files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    # ~~ is executable necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if path.exists(ExeFile):
-      if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3: remove(ExeFile)
-   if path.exists(ExeFile):
+   if path.exists(PydFile):
+      if cfg['COMPILER']['REBUILD'] > 0 and cfg['COMPILER']['REBUILD'] < 3: remove(PydFile)
+   if path.exists(PydFile):
       if cfg['COMPILER']['REBUILD'] > 2 or cfg['COMPILER']['REBUILD'] == 0:
          refresh = False
-         for o in ObjFiles.split(): refresh = refresh or ( isNewer(o,ExeFile) == 0 )
+         for o in ObjFiles.split(): refresh = refresh or ( isNewer(o,PydFile) == 0 )
          for l in LibFiles.split():
             # Only checks the telemac libraries
-            if l.find(cfg['root']+sep+'builds'+sep+ecfg+sep+'lib') != -1:
-               refresh = refresh or ( isNewer(l,ExeFile) == 0 )
-         if refresh: remove(ExeFile)
-   if path.exists(ExeFile): return True
+            if l.find(cfg['root']+sep+'builds'+sep+ycfg+sep+'lib') != -1:
+               refresh = refresh or ( isNewer(l,PydFile) == 0 )
+         if refresh: remove(PydFile)
+   if path.exists(PydFile): return True
 
    # ~~ creation of the exe (according to makefile.wnt + systel.ini):
    # ~~ xilink.exe /stack:536870912 /out:postel3dV5P9.exe declarations_postel3d.obj coupeh.obj lecdon_postel3d.obj postel3d.obj coupev.obj lecr3d.obj pre2dh.obj pre2dv.obj ecrdeb.obj nomtra.obj homere_postel3d.obj point_postel3d.obj ..\..\..\bief\bief_V5P9\1\biefV5P9.lib ..\..\..\damocles\damo_V5P9\1\damoV5P9.lib ..\..\..\paravoid\paravoid_V5P9\1\paravoidV5P9.lib ..\..\..\special\special_V5P9\1\specialV5P9.lib
-   cmd = cmd.replace('<libs>',LibFiles)
-   if ename == 'HOMERE_MASCARET':
-      cmd = cmd.replace('<objs>','*.o')
-   else:
-      cmd = cmd.replace('<objs>',ObjFiles)
+   cmd = cmd.replace('<libs>',LibFiles.strip())
+   cmd = cmd.replace('<objs>',ObjFiles.strip())
 
-   xocmd = cfg['MODULES'][emdul]['xobj']
-   xocmd = xocmd.replace('<incs>',cfg['MODULES'][emdul]['incs'])
+   #xocmd = cfg['MODULES'][ymdul]['xobj']
+   #xocmd = xocmd.replace('<incs>',cfg['MODULES'][ymdul]['incs'])
+   cmd = cmd.replace('<incs>',cfg['MODULES'][ymdul]['incs'].strip())
    mods = ''
-   for mod in HOMERES[ename]['deps']:
-      mods = mods + cfg['MODULES'][emdul]['mods'].replace('<config>',cfg['MODULES'][mod]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib')) + ' '
-   xocmd = xocmd.replace('<mods>',mods)
-   # <f95name> ... still to be replaced
-   xocmd = xocmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
+   for mod in HOMERES[yname]['deps'][:-1]:
+      mods = cfg['MODULES'][ymdul]['mods'].replace('<config>',cfg['MODULES'][mod.split('.')[0]]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib')) + ' ' + mods
+   cmd = cmd.replace('<mods>',mods.strip())
+   #xocmd = xocmd.replace('<mods>',mods)
+   #xocmd = xocmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
 
    LibFiles = libFile + ' ' + LibFiles
-   xecmd = cfg['MODULES'][emdul]['xexe']
-   xecmd = xecmd.replace('<libs>',LibFiles)
+   #xecmd = cfg['MODULES'][ymdul]['xexe']
+   #xecmd = xecmd.replace('<libs>',LibFiles)
    # Special keyword for nag with ',' separating the libraries
-   xecmd = xecmd.replace('<libsnag>',LibFiles.replace(' ',','))
-   # <exename> and <objs> ... still to be replaced
-   xecmd = xecmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
+   #xecmd = xecmd.replace('<libsnag>',LibFiles.replace(' ',','))
+   # <pydname> and <objs> ... still to be replaced
+   #xecmd = xecmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
 
    if debug : print cmd
    try:
-      tail,code = mes.runCmd(cmd,bypass)
-      if tail != '':
-         if path.exists(ObjCmd): remove(ObjCmd)
-         if path.exists(ExeCmd): remove(ExeCmd)
+      tail,code = mes.runCmd(cmd,False)
+      #if tail != '':
+      #   if path.exists(ObjCmd): remove(ObjCmd)
+      #   if path.exists(ExeCmd): remove(ExeCmd)
    except Exception as e:
-      if path.exists(ObjCmd): remove(ObjCmd)
-      if path.exists(ExeCmd): remove(ExeCmd)
+      #if path.exists(ObjCmd): remove(ObjCmd)
+      #if path.exists(ExeCmd): remove(ExeCmd)
       raise Exception([filterMessage({'name':'createExeFiles','msg':'Could not link your executable. Please verify your external library installation or the python script itself.'},e,bypass)])
    if code != 0:
-      if path.exists(ObjCmd): remove(ObjCmd)
-      if path.exists(ExeCmd): remove(ExeCmd)
+      #if path.exists(ObjCmd): remove(ObjCmd)
+      #if path.exists(ExeCmd): remove(ExeCmd)
       raise Exception([{'name':'createExeFiles','msg':'something went wrong, I am not sure why (runcode='+str(code)+').\n      '+tail}])
-   print '   - created ' + ExeFile.replace(path.dirname(cfg['root']),'...')
+   print '   - created ' + PydFile.replace(path.dirname(cfg['root']),'...')
 
    # ~~> Make the keys portable (no full path)
-   for k in cfg['TRACE']:
-      xocmd = xocmd.replace(cfg['TRACE'][k],'['+k+']')
-      xecmd = xecmd.replace(cfg['TRACE'][k],'['+k+']')
-   putFileContent(ObjCmd,[xocmd])
-   putFileContent(ExeCmd,[xecmd])
+   #for k in cfg['TRACE']:
+   #   xocmd = xocmd.replace(cfg['TRACE'][k],'['+k+']')
+   #   xecmd = xecmd.replace(cfg['TRACE'][k],'['+k+']')
+   #putFileContent(ObjCmd,[xocmd])
+   #putFileContent(ExeCmd,[xecmd])
 
    return False
 
@@ -739,33 +759,38 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    cfgs = parseConfigFile(options.configFile,options.configName)
-
    for cfgname in cfgs:
       # still in lower case
       if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
       cfgs[cfgname]['pytel'] = PYT
       if options.rootDir != '': cfgs[cfgname]['root'] = PWD
       if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
-      # parsing for proper naming
-      try: cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],options.cleanup and options.rescan,options.bypass)
-      except Exception as e:
-         xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> could not parse your system and associated configuration: '+ cfgname},e,options.bypass)])
+      # cleaning up
+      if options.cleanup:
+         try: cleanConfig({'root':cfgs[cfgname]['root']},cfgname)
+         except Exception as e:
+           xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> could not clean up your configuration: '+ cfgname},e,options.bypass)])
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Separately dealing with rescan for all configs ? ~~~~~~~~~~~~
+   for cfgname in cfgs:
+
       print '\n\n'+'\n'.join(banner(cfgname))
       print 'Scanning the source code for:\n'+'~'*72+'\n'
       print '    +> configuration: ' +  cfgname
-      if 'brief' in cfgs[cfgname]: print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
+      if 'brief' in cfgs[cfgname]: print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
       print '    +> root:          ' +  cfgs[cfgname]['root']
       print '    +> modules:       ' +  cfgs[cfgname]['modules']
       print '\n\n'+'~'*72+'\n'
 
-      if options.cleanup:
-         try: cleanConfig(cfg,cfgname)
-         except Exception as e:
-           xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> could not clean up your configuration: '+ cfgname},e,options.bypass)])
-
+      # parsing for proper naming
+      try: cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],options.cleanup and options.rescan,options.bypass)
+      except Exception as e:
+         xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> could not parse your system and associated configuration: '+ cfgname},e,options.bypass)])
       # Only if we ask for a scan
       if options.rescan:
 # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
+         # TODO: parallelistaion of the scanSources
          fic,mdl,sbt,fct,prg,top,odd,whocallswho = scanSources(cfgname,cfg,BYPASS)
 
 # ~~ Builds the Call Tree for each tree top ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -854,8 +879,10 @@ if __name__ == "__main__":
                   # ~~> put content as CMDF file
                   putScanContent(ForCmd,cfg['root'],FixeList)
 
-         options.rescan = False
-         cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],options.cleanup and options.rescan,options.bypass)
+         # /!\ multiple configurations will now generate multiple rescan
+         # (because of tags and adds, specific to some configurations)
+         # options.rescan = False
+         cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,options.bypass)
 
 # ~~ Scans all cmdf files found in all modules ~~~~~~~~~~~~~~~~~~~~~
       cmdfFiles = {}; HOMERES = {}; found = False
@@ -914,7 +941,7 @@ if __name__ == "__main__":
                #      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> dependency checks','msg':'\n ... The compilation of '+item+' depends on '+mod+' but you seem to have removed it from the "modules" of your configuration file.'})])
                #      print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
                #      sys.exit(1)
-               for obj,lib in HOMERES[item]['add'] :
+               for obj,lib in HOMERES[item]['add']:
                   out = createObjFiles(cfg,path.basename(obj),item, \
                      {'libname':lib,'type':getPrincipalWrapNames(obj)[0],'path':path.dirname(obj)}, \
                       cfgname,mes,tasks,options.bypass)
@@ -954,24 +981,34 @@ if __name__ == "__main__":
                foundLib = foundLib and f
             if foundLib: print '      +> There is no need to package any library'
 # ~~ Creates executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if mod not in cfg['ADDONES'] and mod not in cfg['ODDONES']:
-               foundExe = True
-               try:
-                  prog = item.lower()
-                  if 'homere_' in prog: prog = prog.split('homere_')[1]
-                  foundExe = createExeFiles(cfg,item,mod,cfgname,prog,mes,options.bypass)
-               except Exception as e:
-                  xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating executable: '+ item.lower()},e,options.bypass)])
-               if foundExe: print '      +> There is no need to create the associate executable'
+            if cfg['MODULES'][mod]['xexe'] != '':
+               if mod not in cfg['ADDONES'].keys() and mod not in cfg['ODDONES'].keys():
+                  foundExe = True
+                  try:
+                     prog = item.lower()
+                     if 'homere_' in prog: prog = prog.split('homere_')[1]
+                     foundExe = createExeFiles(cfg,item,mod,cfgname,prog,mes,options.bypass)
+                  except Exception as e:
+                     xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating executable: '+ item.lower()},e,options.bypass)])
+                  if foundExe: print '      +> There is no need to create the associate executable'
 # ~~ Creates a python module ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            else:
+            if cfg['MODULES'][mod]['xpyd'] != '':
                foundPyd = True
+               f = ''
+               for obj,lib in HOMERES[item]['add']:
+                  if lib == mod+'.'+item: f = obj
+               for obj,lib in HOMERES[item]['tag']:
+                  if lib == mod+'.'+item: f = obj
+               if f == '': xcpts.addMessages([{'name':'compileTELEMAC::createPydFiles:\n      +> failed: '+item+' not found in adds or tags of\n            '+repr(HOMERES[item])}])
                try:
                   prog = item.lower()
                   if 'homere_' in prog: prog = prog.split('homere_')[1]
-                  foundPyd = createPydFiles(cfg,item,mod,cfgname,prog,mes,options.bypass)
+                  foundPyd = createPydFiles(cfg,item,f,mod,cfgname,prog,mes,options.bypass)
                except Exception as e:
                   xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating python module: '+ item.lower()},e,options.bypass)])
+               if xcpts.notEmpty():
+                  print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                  sys.exit(1)
                if foundPyd: print '      +> There is no need to create the associate python module'
 # ~~ End of scans for all cmdf files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if not found: xcpts.addMessages([{'name':'compileTELEMAC::main:','msg':'Could not find any cmdf file for config ' + cfgname + '. You may have to use the --rescan option'}])

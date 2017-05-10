@@ -601,16 +601,16 @@ files: m_typedefs_interface.f
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
+  interface_parallel.f
+  p_dmin.F
+  p_dmax.F
   p_exit.F
   p_init.F
-  interface_parallel.f
   p_isum.F
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
-  p_dmax.F
   p_imax.F
-  p_dmin.F
   p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
@@ -750,8 +750,8 @@ files: declarations_sisyphe.f
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
-  print_header.f
   plante.F
+  print_header.f
   get_free_id.f
   get_nodes_per_element.f
   check_allocate.f
@@ -763,9 +763,12 @@ files: declarations_special.F
 path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
+  interface_telemac2d.f
+  conv_mercator_to_degdec.f
+  conv_lambert_to_degdec.f
+  tpxo.F
   oil_flot.f
   oilspill.f
-  interface_telemac2d.f
   fdnrst.f
   wrihyd.f
   tel4del.f
@@ -778,9 +781,6 @@ files: friction_def.f
   buse.f
   read_fic_frliq.f
   sta_dis_cur.f
-  conv_mercator_to_degdec.f
-  conv_lambert_to_degdec.f
-  tpxo.F
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f
@@ -926,13 +926,13 @@ files: declarations_telemac3d.f
   drsurr.f
   ifab3dt.f
   fonvas.f
-  condim.f
-  condi3dh.f
+  condi3dkep.f
   mesh_transf.f
   condi3duvw.f
-  condi3dtrac.f
-  condi3dkep.f
+  condi3dh.f
   condi3dp.f
+  condi3dtrac.f
+  condim.f
   sed3d.f
   mass3d.f
   condis.f

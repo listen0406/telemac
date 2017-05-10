@@ -284,7 +284,7 @@ if __name__ == "__main__":
          cfg = parseConfig_CompactTELEMAC(cfgs[cfgname])
          print '\n\nScanning the following:\n'+'~'*72+'\n'
          print '    +> configuration: ' +  cfgname
-         if 'brief' in cfgs[cfgname]: print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
+         if 'brief' in cfgs[cfgname]: print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
          print '    +> root:          ' +  cfgs[cfgname]['root']
          print '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n'+'~'*72+'\n'
 

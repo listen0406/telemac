@@ -1758,7 +1758,7 @@ def main(module=None):
    print '\n\nRunning your CAS file for:\n'+'~'*72+'\n'
    print '    +> configuration: ' +  cfgname
    if 'brief' in cfgs[cfgname]:
-      print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
+      print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
    print '    +> root:          ' +  cfgs[cfgname]['root']
    if options.wDir != '':
       print '    +> directory      ' +  options.wDir

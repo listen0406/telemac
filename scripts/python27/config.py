@@ -519,7 +519,9 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    # Get system's suffixes for obj, lib, mod, and exe
    system = {}
    system.update({'sfx_obj':getConfigKey(cfg,'sfx_obj',True,False).lower()})
-   system.update({'sfx_exe':getConfigKey(cfg,'sfx_exe',True,False).lower()})
+   system.update({'sfx_pyf':getConfigKey(cfg,'sfx_pyf',False,False).lower()})
+   system.update({'sfx_pyd':getConfigKey(cfg,'sfx_pyd',False,False).lower()})
+   system.update({'sfx_exe':getConfigKey(cfg,'sfx_exe',False,False).lower()})
    system.update({'sfx_lib':getConfigKey(cfg,'sfx_lib',True,False).lower()})
    system.update({'sfx_mod':getConfigKey(cfg,'sfx_mod',True,False).lower()})
    cfgTELEMAC.update({'SYSTEM':system})
@@ -1312,7 +1314,7 @@ if __name__ == "__main__":
       cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
 
       print cfgname + ': \n    '
-      if 'brief' in cfgs[cfgname]: print '    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n'))
+      if 'brief' in cfgs[cfgname]: print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
       print '    +> root:    ',cfg['root']
       print '    +> module:  ',' / '.join(cfg['MODULES'].keys())
       if options.configDelete: cleanConfig(cfg,cfgname)

@@ -929,11 +929,12 @@ def scanSources(cfgdir,cfg,BYPASS):
 
    # ~~ Looking at each file individually ~~~~~~~~~~~~~~~~~~~~~~~~~~
    # TODO: do this in parallel
-   for mod in cfg['MODULES']:
+   for mod in cfg['MODULES'].keys():
 
       # Dealing with only one set of files
-      #  by skipping the duplicate taggued files (active and passive)
+      #  by skipping the duplicate tagged files (active and passive)
       if mod in cfg['ADDONES'] or mod in cfg['ODDONES']: continue
+      if 'files' not in cfg['MODULES'][mod].keys(): continue
 
       # Skipping masacaret module
       if mod == 'mascaret': continue
@@ -1045,7 +1046,13 @@ def scanSources(cfgdir,cfg,BYPASS):
 
             # separating the top of the tree from the odd ones
             for m in cfg['ODDONES']:
-               if path.basename(File) in cfg['ODDONES'][m]: odd = addToList(odd,name,m+'.'+name.lower())
+               if path.basename(File) in cfg['ODDONES'][m]:
+                  odd = addToList(odd,name,m+'.'+name.lower())
+                  # the combination m+name is unique, and therefore allows you to specify the path
+                  if m not in cfg['ADDONES']:
+                     top = addToList(top,name,m+'.'+name.lower())
+                     wcw.update({m+'.'+name.lower():{'path':cfg['MODULES'][mod]['path'],name:whoi}})
+            # /!\ tree tops now also include some of the ODD ONES (if there not also amongst the ADD ONES)
             for m in cfg['ADDONES']:
                if path.basename(File) in cfg['ADDONES'][m]:
                   top = addToList(top,name,m+'.'+name.lower())
