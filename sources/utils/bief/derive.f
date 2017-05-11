@@ -404,7 +404,7 @@
      &               SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &               APOST=.TRUE.,ASIGMA=SSIGMA,ASTOCHA=STOCHA,
 !                    APOST=.TRUE. OTHERWISE ISUB IS NOT FILLED
-     1               AVISC=VISC)
+     &               AVISC=VISC)
       ENDIF
 !
 !-----------------------------------------------------------------------

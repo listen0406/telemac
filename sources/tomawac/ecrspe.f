@@ -214,8 +214,8 @@
         II=0
         DO JF=1,NF-1
           DO K=1,NPLAN
-           II=II+1
-           MESHF%IKLE%I(II)=MOD(II,NPLAN)+1+(JF-1)*NPLAN
+            II=II+1
+            MESHF%IKLE%I(II)=MOD(II,NPLAN)+1+(JF-1)*NPLAN
           ENDDO
         ENDDO
         DO II=1,NELEM
@@ -257,20 +257,20 @@
 !         CONTAINED IN THE FILE.
 !
           CALL WRITE_HEADER(BINSCO, ! RESULTS FILE FORMAT
-     &                      NSCO,   ! LU FOR RESULTS FILE
-     &                      TITCAS, ! TITLE
-     &                      NLEO,   ! MAX NUMBER OF OUTPUT VARIABLES
-     &                      TEXTE,  ! NAMES OF OUTPUT VARIABLES
-     &                      SORLEO) ! PRINT TO FILE OR NOT
+     &         NSCO,          ! LU FOR RESULTS FILE
+     &         TITCAS,        ! TITLE
+     &         NLEO,          ! MAX NUMBER OF OUTPUT VARIABLES
+     &         TEXTE,         ! NAMES OF OUTPUT VARIABLES
+     &         SORLEO)        ! PRINT TO FILE OR NOT
 !
 !         WRITES THE MESH IN THE OUTPUT FILE
 !
           CALL WRITE_MESH(BINSCO, ! RESULTS FILE FORMAT
-     &                    NSCO,   ! LU FOR RESULTS FILE
-     &                    MESHF,
-     &                    1,      ! NUMBER OF PLANES
-     &                    DATE,   ! START DATE
-     &                    TIME)   ! START TIME
+     &         NSCO,          ! LU FOR RESULTS FILE
+     &         MESHF,
+     &         1,             ! NUMBER OF PLANES
+     &         DATE,          ! START DATE
+     &         TIME)          ! START TIME
 !
           IF(TISPEF(1:1).NE.' ') THEN
             WRITE(NSPE,'(A1,A72)') '/', TITCAS
@@ -281,16 +281,16 @@
             WRITE(NSPE,'(A19)') '0 0 0 0 0 0 0 0 0 0'
           ENDIF
 !
-      ENDIF
+        ENDIF
       ENDIF
 !
 !     RECORDS THE CURRENT TIME STEP
 !
       IF (TISPEF(1:1).NE.' ') THEN
-      IF(IPID.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(NSPE,1007) AT
-        IF(LNG.EQ.2) WRITE(NSPE,1008) AT
-      ENDIF
+        IF(IPID.EQ.0) THEN
+          IF(LNG.EQ.1) WRITE(NSPE,1007) AT
+          IF(LNG.EQ.2) WRITE(NSPE,1008) AT
+        ENDIF
       ENDIF
 1007  FORMAT('TEMPS = ',F13.5)
 1008  FORMAT('TIME  = ',F13.5)
@@ -299,24 +299,24 @@
         CALL GET_FREE_ID(ID)
 !
 !       1) EVERY PROCESSOR WRITES ITS OWN POINTS
-!          MESH%ELTCAR IS USED AS FOR THE CHARACTERISTICS
+!       MESH%ELTCAR IS USED AS FOR THE CHARACTERISTICS
 !
         DO ILEO=1,NLEO
           II=NOLEO(ILEO)
-            II_ALL=P_ISUM(II)
+          II_ALL=P_ISUM(II)
           IF(II.GT.0) THEN
-               IF((MESH%ELTCAR%I(II).NE.0).OR.
-     &             (II.EQ.II_ALL)) THEN
-            DO JF=1,NF
-              DO K=1,NPLAN
-                AUXIL(K,JF)=F(II,K,JF)
+            IF((MESH%ELTCAR%I(II).NE.0).OR.
+     &          (II.EQ.II_ALL)) THEN
+              DO JF=1,NF
+                DO K=1,NPLAN
+                  AUXIL(K,JF)=F(II,K,JF)
+                ENDDO
               ENDDO
-            ENDDO
-            OPEN(ID,FILE=EXTENS(NLEO,ILEO),
-     &              FORM='UNFORMATTED',STATUS='NEW')
-            CALL ECRI2(AUXIL,IBID,C,NPSPE,'R8',ID,'STD',ISTAT)
-            CLOSE(ID)
-          ENDIF
+              OPEN(ID,FILE=EXTENS(NLEO,ILEO),
+     &             FORM='UNFORMATTED',STATUS='NEW')
+              CALL ECRI2(AUXIL,IBID,C,NPSPE,'R8',ID,'STD',ISTAT)
+              CLOSE(ID)
+            ENDIF
           ENDIF
         ENDDO
 !
@@ -342,12 +342,12 @@
             ENDDO
             CLOSE(ID,STATUS='DELETE')
           ENDDO
-            IF (TISPEF(1:1).NE.' ') THEN
-          DO JF=1,NF
-            WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
-     &                                (F_INTF(ILEO,JF),ILEO=1,NLEO)
-          ENDDO
-        ENDIF
+          IF (TISPEF(1:1).NE.' ') THEN
+            DO JF=1,NF
+              WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
+     &             (F_INTF(ILEO,JF),ILEO=1,NLEO)
+            ENDDO
+          ENDIF
          ENDIF
       ELSE
         DO ILEO=1,NLEO
@@ -364,11 +364,11 @@
      &                  AUXIL,NPSPE,ISTAT)
           CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
         ENDDO
-         IF (TISPEF(1:1).NE.' ') THEN
-        DO JF=1,NF
-          WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
-     &                                (F_INTF(ILEO,JF),ILEO=1,NLEO)
-        ENDDO
+        IF (TISPEF(1:1).NE.' ') THEN
+          DO JF=1,NF
+            WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
+     &            (F_INTF(ILEO,JF),ILEO=1,NLEO)
+          ENDDO
          ENDIF
 !
       ENDIF
