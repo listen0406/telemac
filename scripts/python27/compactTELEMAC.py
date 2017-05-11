@@ -68,8 +68,9 @@ import re
 from os import path,walk,environ,sep
 import sys
 from shutil import copytree,ignore_patterns
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 # ~~> dependencies towards the root of pytel
-from config import OptionParser,parseConfigFile, parseConfig_CompactTELEMAC
+from config import parseConfigFile, parseConfig_CompactTELEMAC
 # ~~> dependencies towards other pytel/modules
 from utils.files import createDirectories, removeDirectories, zip, copyFile
 from utils.messages import MESSAGES,banner
@@ -86,47 +87,47 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",
-                      type="string",
-                      dest="configName",
-                      default='',
-                      help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",
-                      type="string",
-                      dest="configFile",
-                      default='',
-                      help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",
-                      type="string",
-                      dest="rootDir",
-                      default='',
-                      help="specify the root, default is taken from config file" )
-   parser.add_option("-a", "--archiveName",
-                      type="string",
-                      dest="archiveName",
-                      default='',
-                      help="specify the archive name, default is taken as the config name" )
-   parser.add_option("-m", "--modules",
-                      type="string",
-                      dest="modules",
-                      default='',
-                      help="specify the list modules, default is taken from config file" )
-   parser.add_option("", "--src",
-                      action="store_true",
-                      dest="srcOnly",
-                      default=False,
-		      help="create a zip containing only the sources i.e. the "\
-                           "bare minimum to use telemac-mascaret" )
-   parser.add_option("", "--examples",
-                      action="store_true",
-                      dest="examplesOnly",
-                      default=False,
-		      help="create a zip containing only the sources i.e. the "\
-                           "bare minimum to use telemac-mascaret" )
-   options, args = parser.parse_args()
+   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n\
+Compact the TELEMAC system files, into various archived:\n
+1. archiving sources if necessary
+2. archiving examples if necessary
+3. archiving binaries if necessary
+4. ...
+      '''))
+   parser.add_argument(\
+      "-c", "--configname",metavar="config name",
+      dest="configName",default='',
+      help="specify configuration name, default is randomly found in the configuration file" )
+   parser.add_argument(\
+      "-f", "--configfile",metavar="config file",
+      dest="configFile",default='',
+      help="specify configuration file, default is systel.cfg" )
+   parser.add_argument(\
+      "-r", "--rootdir",metavar="TELEMAC root",
+      dest="rootDir",default='',
+      help="specify the root, default is taken from config file" )
+   parser.add_argument(\
+      "-a", "--archiveName",metavar="archive name",
+      dest="archiveName",default='',
+      help="specify the archive name, default is taken as the config name" )
+   parser.add_argument(\
+      "-m", "--modules",metavar="modules",
+      dest="modules",default='',
+      help="specify the list modules, default is taken from config file" )
+   parser.add_argument(\
+      "--src",action="store_true",
+      dest="srcOnly",default=False,
+		    help="create a zip containing only the sources i.e. the "\
+         "bare minimum to use telemac-mascaret" )
+   parser.add_argument(\
+      "--examples",action="store_true",
+      dest="examplesOnly",default=False,
+		    help="create a zip containing only the sources i.e. the "\
+         "bare minimum to use telemac-mascaret" )
+   options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -163,7 +163,7 @@ import sys
 from os import path, walk, listdir, environ, sep, remove
 from socket import gethostname
 import ConfigParser
-from optparse import OptionParser
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 from utils.files import removeDirectories,putFileContent
 from utils.messages import MESSAGES,filterMessage,banner
 
@@ -1221,30 +1221,32 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",
-                      type="string",
-                      dest="configName",
-                      default='',
-                      help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",
-                      type="string",
-                      dest="configFile",
-                      default='',
-                      help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",
-                      type="string",
-                      dest="rootDir",
-                      default='',
-                      help="specify the root, default is taken from config file" )
-   parser.add_option("--clean",
-                      action="store_true",
-                      dest="configDelete",
-                      default=False,
-                      help="remove the directories in relation to the named configuration(s)" )
-   options, args = parser.parse_args()
+   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n
+List active configurations:\n
+1. check if your system points to a valid configuration file
+2. parse your configuration file and display the briefs of your active configurations
+      '''))
+   parser.add_argument(\
+      "-c", "--configname",metavar="config name",
+      #nargs="*" ... TODO: try supporting this
+      dest="configName",default='',
+      help="specify configuration name, default is randomly found in the configuration file" )
+   parser.add_argument(\
+      "-f", "--configfile",metavar="config file",
+      dest="configFile",default='',
+      help="specify configuration file, default is systel.cfg" )
+   parser.add_argument(\
+      "-r", "--rootdir",metavar="TELEMAC root",
+      dest="rootDir",default='',
+      help="specify the root, default is taken from config file" )
+   parser.add_argument(\
+      "--clean",action="store_true",
+      dest="configDelete",default=False,
+      help="remove the directories in relation to the named configuration(s)" )
+   options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -54,9 +54,10 @@
 import sys
 import re
 from os import path, walk, sep, chdir, environ
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 import subprocess as sp
 # ~~> dependencies towards the root of pytel
-from config import OptionParser,parseConfigFile, parseConfig_DoxygenTELEMAC
+from config import parseConfigFile, parseConfig_DoxygenTELEMAC
 # ~~> dependencies towards other pytel/modules
 from parsers.parserFortran import scanSources, parseDoxyWrap
 from utils.files import getFileContent, putFileContent, createDirectories
@@ -475,20 +476,28 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",type="string",dest="configName",default='',
+   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n
+Generate the DOXYGEN documentation of the whole TELEMAC system.
+      '''))
+   parser.add_argument(\
+      "-c", "--configname",dest="configName",default='',
       help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",type="string",dest="configFile",default='',
+   parser.add_argument(\
+      "-f", "--configfile",dest="configFile",default='',
       help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",type="string",dest="rootDir",default='',
+   parser.add_argument(\
+      "-r", "--rootdir",dest="rootDir",default='',
       help="specify the root, default is taken from config file" )
-   parser.add_option("-d", "--doxydir",type="string",dest="doxyDir",default='',
+   parser.add_argument(\
+      "-d", "--doxydir",dest="doxyDir",default='',
       help="specify the root, default is taken from config file" )
-   parser.add_option("-m", "--modules",type="string",dest="modules",default='',
+   parser.add_argument(\
+      "-m", "--modules",dest="modules",default='',
       help="specify the list modules, default is taken from config file" )
-   options, args = parser.parse_args()
+   options = parser.parse_args()
 
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

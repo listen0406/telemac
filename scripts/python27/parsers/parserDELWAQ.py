@@ -25,10 +25,11 @@ from struct import unpack,pack
 import re
 import sys
 from os import path,environ,walk
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 import numpy as np
 # ~~> dependencies towards the root of pytel
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) ) # clever you !
-from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC
+from config import parseConfigFile, parseConfig_CompileTELEMAC
 # ~~> dependencies towards other pytel/modules
 from parsers.parserSELAFIN import SELAFIN,CONLIM
 from utils.progressbar import ProgressBar
@@ -376,15 +377,34 @@ if __name__ == "__main__":
    SYSTELCFG = 'systel.cfg'
    if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
    if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",type="string",dest="configName",default=USETELCFG,help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",type="string",dest="configFile",default=SYSTELCFG,help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",type="string",dest="rootDir",default='',help="specify the root, default is taken from config file" )
-   parser.add_option("--reset",action="store_true",dest="areset",default=False,help="reset the start time to zero" )
-   parser.add_option("--minvol",type="string",dest="minvol",default='0.001',help="make sure there is a minimum volume" )
-   parser.add_option("--from",type="string",dest="tfrom",default="1",help="specify the first frame included" )
-   parser.add_option("--stop",type="string",dest="tstop",default="-1",help="specify the last frame included (negative from the end)" )
-   options, args = parser.parse_args()
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n\
+Tools for handling DELWAQ files when created by TELEMAC
+      '''))
+   parser.add_argument( "args",nargs='*' )
+   parser.add_argument(\
+      "-c", "--configname",dest="configName",default=USETELCFG,
+      help="specify configuration name, default is randomly found in the configuration file" )
+   parser.add_argument(\
+      "-f", "--configfile",dest="configFile",default=SYSTELCFG,
+      help="specify configuration file, default is systel.cfg" )
+   parser.add_argument(\
+      "-r", "--rootdir",dest="rootDir",default='',
+      help="specify the root, default is taken from config file" )
+   parser.add_argument(\
+      "--reset",action="store_true",dest="areset",default=False,
+      help="reset the start time to zero" )
+   parser.add_argument(\
+      "--minvol",dest="minvol",default='0.001',
+      help="make sure there is a minimum volume" )
+   parser.add_argument(\
+      "--from",dest="tfrom",default="1",
+      help="specify the first frame included" )
+   parser.add_argument(\
+      "--stop",dest="tstop",default="-1",
+      help="specify the last frame included (negative from the end)" )
+   options = parser.parse_args()
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
       dircfg = path.abspath(path.dirname(options.configFile))
@@ -406,11 +426,11 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if len(args) < 1:
+   if len(options.args) < 1:
       print '\nAt least one DELWAQ steering file name is required\n'
       parser.print_help()
       sys.exit(1)
-   fileNames = args
+   fileNames = options.args
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Loop over the DELWAQ files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

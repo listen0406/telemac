@@ -95,14 +95,17 @@ import sys
 import shutil
 from time import sleep
 from os import path, sep, walk, chdir, remove, environ
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 from multiprocessing.sharedctypes import Value,Array
 # ~~> dependencies towards the root of pytel
-from config import OptionParser,getScanContent,putScanContent,parseConfigFile,parseConfig_CompileTELEMAC,cleanConfig
+from config import getScanContent,putScanContent,parseConfigFile,parseConfig_CompileTELEMAC,cleanConfig
 from parsers.parserFortran import scanSources,getPrincipalWrapNames,refactorSources
 # ~~> dependencies towards other pytel/modules
 from utils.files import createDirectories,putFileContent,isNewer
 from utils.messages import MESSAGES,filterMessage,banner
 from utils.progressbar import ProgressBar
+# /!\ Better to have a dependendcy the other way round.
+#from compileAPI import compile_api
 
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
@@ -650,50 +653,50 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",
-                      type="string",
-                      dest="configName",
-                      default='',
-                      help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",
-                      type="string",
-                      dest="configFile",
-                      default='',
-                      help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",
-                      type="string",
-                      dest="rootDir",
-                      default='',
-                      help="specify the root, default is taken from config file" )
-   parser.add_option("-m", "--modules",
-                      type="string",
-                      dest="modules",
-                      default='',
-                      help="specify the list modules, default is taken from config file" )
-   parser.add_option("-b","--bypass",
-                      action="store_true",
-                      dest="bypass",
-                      default=False,
-                      help="will bypass execution failures and try to carry on (final report at the end)" )
-   parser.add_option("--rescan",
-                      action="store_true",
-                      dest="rescan",
-                      default=False,
-                      help="will redo the scan of sources for an update of all the cmdf files" )
-   parser.add_option("--clean",
-                      action="store_true",
-                      dest="cleanup",
-                      default=False,
-                      help="will erase all object, executable libraries from folder on the selected configs/modules" )
-   parser.add_option("-j",
-                      type="string",
-                      dest="ncsize",
-                      default='0',
-                      help="set the number of core used for the parallel compilation of objects" )
-   options, args = parser.parse_args()
+   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n
+Compile the TELEMAC system:\n
+1. rescan the tree dependencies if necessary
+2. check which files need re-compilation
+3. create object files, libraries, executable, and other binaries
+   depending on your configuration settings
+Work with all active configurations.
+      '''))
+   parser.add_argument(\
+      "-c", "--configname",metavar="config name",
+      dest="configName",default='',
+      help="specify configuration name, default is randomly found in the configuration file" )
+   parser.add_argument(\
+      "-f", "--configfile",metavar="config file",
+      dest="configFile",default='',
+      help="specify configuration file, default is systel.cfg" )
+   parser.add_argument(\
+      "-r", "--rootdir",metavar="TELEMAC root",
+      dest="rootDir",default='',
+      help="specify the root, default is taken from config file" )
+   parser.add_argument(\
+      "-m", "--modules",metavar="modules",
+      dest="modules",default='',
+      help="specify the list modules, default is taken from config file" )
+   parser.add_argument(\
+      "-b","--bypass",action="store_true",
+      dest="bypass",default=False,
+      help="will bypass execution failures and try to carry on (final report at the end)" )
+   parser.add_argument(\
+      "--rescan",action="store_true",
+      dest="rescan",default=False,
+      help="will redo the scan of sources for an update of all the cmdf files" )
+   parser.add_argument(\
+      "--clean",action="store_true",
+      dest="cleanup",default=False,
+      help="will erase all object, executable libraries from folder on the selected configs/modules" )
+   parser.add_argument(\
+      "-j",type=int,
+      dest="ncsize",default=0,
+      help="set the number of core used for the parallel compilation of objects" )
+   options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -925,7 +928,7 @@ if __name__ == "__main__":
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)+'\n         ... so it may have to be removed from the following cmdf file: '+cmdFile},e,options.bypass)])
 # ~~ Parallel log files
             tasks = []
-            mes = MESSAGES(size=10,ncsize=int(options.ncsize))
+            mes = MESSAGES(size=10,ncsize=options.ncsize)
 # ~~ Creates modules and objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if HOMERES[item]['add'] == []: print '      +> There is no need to compile any object'
             else:
@@ -1015,6 +1018,10 @@ if __name__ == "__main__":
 # ~~ End of scans for all cmdf files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if not found: xcpts.addMessages([{'name':'compileTELEMAC::main:','msg':'Could not find any cmdf file for config ' + cfgname + '. You may have to use the --rescan option'}])
 
+# /!\ Better to have a dependendcy the other way round.
+      # Compiling api if asked for
+      #if 'api' in cfg['options']:
+      #    compile_api(cfgs, cfgname, False)
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():

@@ -59,9 +59,10 @@ import sys
 from optparse import Values
 from copy import copy,deepcopy
 from os import path,walk,remove, environ, sep
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 # ~~> dependencies towards the root of pytel
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) ) # clever you !
-from config import OptionParser,parseConfigFile, parseConfig_CompileTELEMAC
+from config import parseConfigFile, parseConfig_CompileTELEMAC
 # ~~> dependencies towards other pytel/modules
 from utils.files import getTheseFiles,isNewer,addToList,addFileContent,getFileContent,putFileContent,diffTextFiles
 from utils.progressbar import ProgressBar
@@ -1473,58 +1474,43 @@ if __name__ == "__main__":
    SYSTELCFG = 'systel.cfg'
    if 'SYSTELCFG' in environ: SYSTELCFG = environ['SYSTELCFG']
    if path.isdir(SYSTELCFG): SYSTELCFG = path.join(SYSTELCFG,'systel.cfg')
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",
-                      type="string",
-                      dest="configName",
-                      default=USETELCFG,
-                      help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",
-                      type="string",
-                      dest="configFile",
-                      default=SYSTELCFG,
-                      help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",
-                      type="string",
-                      dest="rootDir",
-                      default='',
-                      help="specify the root, default is taken from config file" )
-   parser.add_option("-m", "--modules",
-                      type="string",
-                      dest="modules",
-                      default='',
-                      help="specify the list modules, default is taken from config file" )
-   parser.add_option("-x","--noscan",
-                      action="store_true",
-                      dest="noscan",
-                      default=False,
-                      help="will bypass the scan of sources by checking only the cmdf files present" )
-   parser.add_option("--context",
-                       action="store_true",
-                       dest="context",
-                       default=False,
-                       help='Produce a context format diff (default)')
-   parser.add_option("--unified",
-                       action="store_true",
-                       dest="unified",
-                       default=False,
-                       help='Produce a unified format diff')
-   parser.add_option("--html",
-                       action="store_true",
-                       dest="html",
-                       default=False,
-                       help='Produce HTML side by side diff (can use -c and -l in conjunction)')
-   parser.add_option("--ndiff",
-                       action="store_true",
-                       dest="ndiff",
-                       default=False,
-                       help='Produce a ndiff format diff')
-   parser.add_option("--ablines",
-                       dest="ablines",
-                       type="int",
-                       default=3,
-                       help='Set number of before/after context lines (default 3)')
-   options, args = parser.parse_args()
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n
+Testing ...
+      '''))
+   parser.add_argument( "args",nargs='*' )
+   parser.add_argument(\
+      "-c", "--configname",dest="configName",default=USETELCFG,
+      help="specify configuration name, default is randomly found in the configuration file" )
+   parser.add_argument(\
+      "-f", "--configfile",dest="configFile",default=SYSTELCFG,
+      help="specify configuration file, default is systel.cfg" )
+   parser.add_argument(\
+      "-r", "--rootdir",dest="rootDir",default='',
+      help="specify the root, default is taken from config file" )
+   parser.add_argument(\
+      "-m", "--modules",dest="modules",default='',
+      help="specify the list modules, default is taken from config file" )
+   parser.add_argument(\
+      "-x","--noscan",action="store_true",dest="noscan",default=False,
+      help="will bypass the scan of sources by checking only the cmdf files present" )
+   parser.add_argument(\
+      "--context",action="store_true",dest="context",default=False,
+      help='Produce a context format diff (default)')
+   parser.add_argument(\
+      "--unified",action="store_true",dest="unified",default=False,
+      help='Produce a unified format diff')
+   parser.add_argument(\
+      "--html",action="store_true",dest="html",default=False,
+      help='Produce HTML side by side diff (can use -c and -l in conjunction)')
+   parser.add_argument(\
+      "--ndiff",action="store_true",dest="ndiff",default=False,
+      help='Produce a ndiff format diff')
+   parser.add_argument(\
+      "--ablines",dest="ablines",type=int,default=3,
+      help='Set number of before/after context lines (default 3)')
+   options = parser.parse_args()
    if not path.isfile(options.configFile):
       print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
       dircfg = path.abspath(path.dirname(options.configFile))
@@ -1547,19 +1533,19 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if len(args) < 2:
+   if len(options.args) < 2:
       print '\nAn action name and at least one file are required\n'
       parser.print_help()
       sys.exit(1)
-   codeName = args[0]
+   codeName = options.args[0]
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Comparison with standard PRINCI ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if codeName == 'princi':
       print '\n\nScanning Fortran\n'+'~'*72+'\n'
 
-      if len(args[1:]) >= 1:
-         difFile = args[1]
+      if len(options.args[1:]) >= 1:
+         difFile = options.args[1]
          # ~~> Scans the first user PRINCI file
          print '      ~> scanning your PRINCI file: ',path.basename(difFile)
          pFiles = getPrincipalWrapNames(difFile)
@@ -1571,7 +1557,7 @@ if __name__ == "__main__":
             print '        +> found:'
             for oType,oFile in pFiles: print '           - ',oFile
 
-      if len(args[1:]) == 1: # if only one PRINCI ...
+      if len(options.args[1:]) == 1: # if only one PRINCI ...
          # ~~> Get and store original version of files
          print '      ~> scanning the entire system: '
          oFiles = {}
@@ -1590,8 +1576,8 @@ if __name__ == "__main__":
             if p in oFiles:
                addFileContent(oriFile,getFileContent(oFiles[p]))
 
-      elif len(args[1:]) == 2: # case of two PRINCI files ...
-         oriFile = args[2]
+      elif len(options.args[1:]) == 2: # case of two PRINCI files ...
+         oriFile = options.args[2]
 
       # ~~> Execute diff
       print '\n\nDifferenciating:\n    +> ' + oriFile + '\nand +> ' + difFile + '\n'+'~'*72+'\n'

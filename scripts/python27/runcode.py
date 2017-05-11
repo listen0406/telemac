@@ -130,11 +130,12 @@ import re
 import sys
 import shutil
 import threading
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 from time import localtime, strftime
 from subprocess import *
 from os import path,walk,mkdir,chdir,remove,sep,environ,listdir,getcwd
 # ~~> dependencies towards other modules
-from config import OptionParser,parseConfigFile,parseConfig_RunningTELEMAC
+from config import parseConfigFile,parseConfig_RunningTELEMAC
 # ~~> dependencies towards other pytel/modules
 from utils.files import checkSymLink,symlinkFile,getFileContent,putFileContent,removeDirectories,createDirectories,isNewer,zipsortie,copyFiles,copyFile
 from utils.messages import MESSAGES,filterMessage,banner
@@ -1595,62 +1596,90 @@ def main(module=None):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n
+runcode is the execution launcher for all TELEMAC modules.
+      '''))
+   parser.add_argument( "args",nargs='*' )
    # ~~> Environment
-   parser.add_option("-c", "--configname",type="string",dest="configName",default='',
+   parser.add_argument(\
+      "-c", "--configname",dest="configName",default='',
       help="specify configuration name, default is randomly found in the configuration file" )
-   parser.add_option("-f", "--configfile",type="string",dest="configFile",default='',
+   parser.add_argument(\
+      "-f", "--configfile",dest="configFile",default='',
       help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",type="string",dest="rootDir",default='',
+   parser.add_argument(\
+      "-r", "--rootdir",dest="rootDir",default='',
       help="specify the root, default is taken from config file" )
-   parser.add_option("-s", "--sortiefile",action="store_true",dest="sortieFile",default=False,
+   parser.add_argument(\
+      "-s", "--sortiefile",action="store_true",dest="sortieFile",default=False,
       help="specify whether there is a sortie file, default is no" )
-   parser.add_option("-t", "--tmpdirectory",action="store_false",dest="tmpdirectory",default=True,
+   parser.add_argument(\
+      "-t", "--tmpdirectory",action="store_false",dest="tmpdirectory",default=True,
       help="specify whether the temporary directory is removed, default is yes" )
-   parser.add_option("-x", "--compileonly",action="store_true",dest="compileonly",default=False,
+   parser.add_argument(\
+      "-x", "--compileonly",action="store_true",dest="compileonly",default=False,
       help="specify whether to only create an executable but not run, default is no" )
-   parser.add_option("-w", "--workdirectory",type="string",dest="wDir",default='',
+   parser.add_argument(\
+      "-w", "--workdirectory",dest="wDir",default='',
       help="specify whether to re-run within a defined subdirectory" )
-   parser.add_option("--nozip",action="store_true",dest="nozip",default=False,
+   parser.add_argument(\
+      "--nozip",action="store_true",dest="nozip",default=False,
       help="specify whether to zip the extra sortie file if simulation in parallel" )
    # ~~> HPC / parallel
    if module is None:
-      parser.add_option("--jobname",type="string",dest="jobname",default=path.basename(sys.argv[0]),
-                        help="specify a jobname for HPC queue tracking" )
+      parser.add_argument(\
+         "--jobname",dest="jobname",default=path.basename(sys.argv[0]),
+         help="specify a jobname for HPC queue tracking" )
    else:
-      parser.add_option("--jobname",type="string",dest="jobname",default=module,
-                        help="specify a jobname for HPC queue tracking" )
-   parser.add_option("--queue",type="string",dest="hpc_queue",default='',
+      parser.add_argument(\
+         "--jobname",dest="jobname",default=module,
+         help="specify a jobname for HPC queue tracking" )
+   parser.add_argument(\
+      "--queue",dest="hpc_queue",default='',
       help="specify a queue for HPC queue tracking" )
-   parser.add_option("--walltime",type="string",dest="walltime",default='01:00:00',
+   parser.add_argument(\
+      "--walltime",dest="walltime",default='01:00:00',
       help="specify a walltime for HPC queue tracking" )
-   parser.add_option("--email",type="string",dest="email",default='s.bourban@hrwallingford.com',
+   parser.add_argument(\
+      "--email",dest="email",default='s.bourban@hrwallingford.com',
       help="specify an e-mail adress to warn when HPC job is finished" )
-   parser.add_option("--hosts",type="string",dest="hosts",default='',
+   parser.add_argument(\
+      "--hosts",dest="hosts",default='',
       help="specify the list of hosts available for parallel mode, ';' delimited" )
-   parser.add_option("--ncsize",type="string",dest="ncsize",default='',
+   parser.add_argument(\
+      "--ncsize",dest="ncsize",default='',
       help="the number of processors forced in parallel mode" )
-   parser.add_option("--nctile",type="string",dest="nctile",default='0',
+   parser.add_argument(\
+      "--nctile",dest="nctile",default='0',
       help="the number of core per node. ncsize/nctile is the number of compute nodes" )
-   parser.add_option("--ncnode",type="string",dest="ncnode",default='',
+   parser.add_argument(\
+      "--ncnode",dest="ncnode",default='',
       help="the number of of nodes. ncsize = ncnode*nctile is the total number of compute nodes" )
-   parser.add_option("--sequential",action="store_true",dest="sequential",default=False,
+   parser.add_argument(\
+      "--sequential",action="store_true",dest="sequential",default=False,
       help="if present, imposes that multiple CAS files are launched one after the other" )
-   parser.add_option("--mpi",action="store_true",dest="mpi",default=False,
+   parser.add_argument(\
+      "--mpi",action="store_true",dest="mpi",default=False,
       help="make sure the mpi command is executed, ignoring any hpc command" )
-   parser.add_option("--split",action="store_true",dest="split",default=False,
+   parser.add_argument(\
+      "--split",action="store_true",dest="split",default=False,
       help="will only do the trace (and the split in parallel) if option there" )
-   parser.add_option("--merge",action="store_true",dest="merge",default=False,
+   parser.add_argument(\
+      "--merge",action="store_true",dest="merge",default=False,
       help="will only do the output copying (and recollection in parallel) if option there" )
-   parser.add_option("--run",action="store_true",dest="run",default=False,
+   parser.add_argument(\
+      "--run",action="store_true",dest="run",default=False,
       help="will only run the simulation if option there" )
    # ~~> Other
-   parser.add_option("--use-link",action="store_true",dest="use_link",default=False,
+   parser.add_argument(\
+      "--use-link",action="store_true",dest="use_link",default=False,
       help="Will use link instead of copy in the temporary folder (Unix system only)" )
-   options, args = parser.parse_args()
+   options = parser.parse_args()
    # If module is given add it as first argument
    if not module is None:
-       args.insert(0,module)
+       options.args.insert(0,module)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1708,7 +1737,7 @@ def main(module=None):
             if tail == '.cfg' :
                print '    +> ',fle
       sys.exit(1)
-   if len(args) < 2:
+   if len(options.args) < 2:
       print '\nThe name of the module to run and one CAS file at least are required\n'
       parser.print_help()
       sys.exit(1)
@@ -1719,8 +1748,8 @@ def main(module=None):
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   codeName = args[0]
-   casFiles = args[1:]
+   codeName = options.args[0]
+   casFiles = options.args[1:]
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

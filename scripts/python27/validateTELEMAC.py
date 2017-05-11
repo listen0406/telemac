@@ -95,9 +95,10 @@ import sys
 import re
 import time
 from os import path,walk,environ,remove
+from argparse import ArgumentParser,RawDescriptionHelpFormatter
 from copy import deepcopy
 # ~~> dependencies towards the root of pytel
-from config import OptionParser,parseConfigFile, parseConfig_ValidateTELEMAC
+from config import parseConfigFile, parseConfig_ValidateTELEMAC
 # ~~> dependencies towards other pytel/modules
 from parsers.parserXML import runXML
 from utils.messages import MESSAGES,filterMessage,reprMessage,banner
@@ -275,49 +276,75 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
-   parser = OptionParser("usage: %prog [options] \nuse -h for more help.")
-   parser.add_option("-c", "--configname",type="string",dest="configName",default='',
+   parser = ArgumentParser(\
+      formatter_class=RawDescriptionHelpFormatter,
+      description=('''\n
+Used to validate the TELEMAC system against a benchmark of test cases.
+      '''))
+   parser.add_argument( "args",nargs='*' )
+   parser.add_argument(\
+      "-c", "--configname",dest="configName",default='',
       help="specify configuration name, default is the first found in the configuration file" )
-   parser.add_option("-f", "--configfile",type="string",dest="configFile",default='',
+   parser.add_argument(\
+      "-f", "--configfile",dest="configFile",default='',
       help="specify configuration file, default is systel.cfg" )
-   parser.add_option("-r", "--rootdir",type="string",dest="rootDir",default='',
+   parser.add_argument(\
+      "-r", "--rootdir",dest="rootDir",default='',
       help="specify the root, default is taken from config file" )
-   parser.add_option("-v", "--version",type="string",dest="version",default='',
+   parser.add_argument(\
+      "-v", "--version",dest="version",default='',
       help="specify the report version number, default is an empty string" )
-   parser.add_option("-m", "--modules",type="string",dest="modules",default='',
+   parser.add_argument(\
+      "-m", "--modules",dest="modules",default='',
       help="specify the list modules, default is taken from config file" )
-   parser.add_option("-s", "--screen",action="store_true",dest="display",default=False,
+   parser.add_argument(\
+      "-s", "--screen",action="store_true",dest="display",default=False,
       help="specify whether to display on screen or save silently" )
-   parser.add_option("-w", "--workdirectory",type="string",dest="wDir",default='',
+   parser.add_argument(\
+      "-w", "--workdirectory",dest="wDir",default='',
       help="specify whether to re-run within a defined subdirectory" )
-   parser.add_option("--jobname",type="string",dest="jobname",default='job_unamed',
+   parser.add_argument(\
+      "--jobname",dest="jobname",default='job_unamed',
       help="specify a jobname for HPC queue tracking" )
-   parser.add_option("--queue",type="string",dest="hpc_queue",default='',
+   parser.add_argument(\
+      "--queue",dest="hpc_queue",default='',
       help="specify a queue for HPC queue tracking" )
-   parser.add_option("--walltime",type="string",dest="walltime",default='01:00:00',
+   parser.add_argument(\
+      "--walltime",dest="walltime",default='01:00:00',
       help="specify a walltime for HPC queue tracking" )
-   parser.add_option("--email",type="string",dest="email",default='s.bourban@hrwallingford.com',
+   parser.add_argument(\
+      "--email",dest="email",default='s.bourban@hrwallingford.com',
       help="specify an e-mail adress to warn when HPC job is finished" )
-   parser.add_option("--hosts",type="string",dest="hosts",default='',
+   parser.add_argument(\
+      "--hosts",dest="hosts",default='',
       help="specify the list of hosts available for parallel mode, ';' delimited" )
-   parser.add_option("--ncsize",type="string",dest="ncsize",default='',
+   parser.add_argument(\
+      "--ncsize",dest="ncsize",default='',
       help="the number of processors forced in parallel mode" )
-   parser.add_option("--nctile",type="string",dest="nctile",default='',
+   parser.add_argument(\
+      "--nctile",dest="nctile",default='',
       help="the number of core per node. ncsize/nctile is the number of compute nodes" )
-   parser.add_option("--ncnode",type="string",dest="ncnode",default='',
+   parser.add_argument(\
+      "--ncnode",dest="ncnode",default='',
       help="the number of of nodes. ncsize = ncnode*nctile is the total number of compute nodes" )
-   parser.add_option("--mpi",action="store_true",dest="mpi",default=False,
+   parser.add_argument(\
+      "--mpi",action="store_true",dest="mpi",default=False,
       help="make sure the mpi command is executed, ignoring any hpc command" )
-   parser.add_option("--split",action="store_true",dest="split",default=False,
+   parser.add_argument(\
+      "--split",action="store_true",dest="split",default=False,
       help="will only do the trace (and the split in parallel) if option there" )
-   parser.add_option("--merge",action="store_true",dest="merge",default=False,
+   parser.add_argument(\
+      "--merge",action="store_true",dest="merge",default=False,
       help="will only do the output copying (and recollection in parallel) if option there" )
-   parser.add_option("--run",action="store_true",dest="run",default=False,
+   parser.add_argument(\
+      "--run",action="store_true",dest="run",default=False,
       help="will only run the simulation if option there" )
-   parser.add_option("-b","--bypass",action="store_true",dest="bypass",default=False,
+   parser.add_argument(\
+      "-b","--bypass",action="store_true",dest="bypass",default=False,
       help="will bypass execution failures and try to carry on (final report at the end)" )
 # Combine with all filters above, "rank" now controls everything and Jenkins can control "rank"
-   parser.add_option("-k","--rank",type="string",dest="rank",default='0',
+   parser.add_argument(\
+      "-k","--rank",dest="rank",default='0',
       help='''1 integer only (--rank 0 is the default)
          \n
          *** Options *** \t\t\t\t\n
@@ -345,20 +372,26 @@ if __name__ == "__main__":
          Rank 11: The individual test case takes more than 1h to run
          \t\t\t\t\n
          Rank 13: Problematic test cases''' )
-   parser.add_option("", "--valrootdir",type="string",dest="val_root",default='',
+   parser.add_argument(\
+      "--valrootdir",dest="val_root",default='',
       help="specify the directory in which to search the validation cases, default is taken from config file" )
-   parser.add_option("","--runOnly",action="store_true",dest="runOnly",default=False,
+   parser.add_argument(\
+      "--runOnly",action="store_true",dest="runOnly",default=False,
       help="Only do the action type" )
-   parser.add_option("--todos",type="string",dest="todos",default='',
+   parser.add_argument(\
+      "--todos",dest="todos",default='',
       help="filter specific actions from the XML file, and will only do these by default" )
-   parser.add_option("--report",type="string",dest="report",default='',
+   parser.add_argument(\
+      "--report",dest="report",default='',
       help="will create a report summary of with your chosen middle name" )
-   parser.add_option("--clean",action="store_true",dest="cleanup",default=False,
+   parser.add_argument(\
+      "--clean",action="store_true",dest="cleanup",default=False,
       help="will erase all object, executable, result files from subfolders on the selected configs/modules" )
    # ~~> Other
-   parser.add_option("--use-link",action="store_true",dest="use_link",default=False,
+   parser.add_argument(\
+      "--use-link",action="store_true",dest="use_link",default=False,
       help="Will use link instead of copy in the temporary folder (Unix system only)" )
-   options, args = parser.parse_args()
+   options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -456,7 +489,7 @@ if __name__ == "__main__":
 # ~~~~ Reporting summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    reports = REPORT(options.report)
 
-   if args != []:
+   if options.args != []:
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
       print '\n\nScanning XML files and configurations\n'+'~'*72+'\n'
@@ -475,7 +508,7 @@ if __name__ == "__main__":
          #cfg.update({ 'PWD':PWD })
          if options.cleanup: cfg['REBUILD'] = 2
 
-         for xmlFile in args:
+         for xmlFile in options.args:
             if not path.isfile(xmlFile):
                print '\nNot able to find your XML file: ' + xmlFile
                print ' ... maybe something wrong with your command line'
