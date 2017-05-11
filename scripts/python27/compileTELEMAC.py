@@ -93,6 +93,7 @@
 import re
 import sys
 import shutil
+from time import sleep
 from os import path, sep, walk, chdir, remove, environ
 from multiprocessing.sharedctypes import Value,Array
 # ~~> dependencies towards the root of pytel
@@ -980,6 +981,7 @@ if __name__ == "__main__":
                   sys.exit(1)
                foundLib = foundLib and f
             if foundLib: print '      +> There is no need to package any library'
+            sleep(1)
 # ~~ Creates executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if cfg['MODULES'][mod]['xexe'] != '':
                if mod not in cfg['ADDONES'].keys() and mod not in cfg['ODDONES'].keys():
