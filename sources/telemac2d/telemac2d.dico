@@ -7724,3 +7724,17 @@ AIDE =
 AIDE1 =
 ' Default parallel executable for T2D'
 /
+NOM = 'ASSEMBLAGE EN ELEMENTS FINIS' 
+NOM1 = 'FINITE ELEMENT ASSEMBLY' 
+TYPE = ENTIER 
+INDEX = 108
+MNEMO = 'MODASS' 
+TAILLE= 1
+DEFAUT = 1 
+DEFAUT1 = 1
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL' 
+RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL' 
+NIVEAU = 2 
+AIDE = '1 : normal 2 : avec des entiers I8 3:compensé' 
+AIDE1 = '1: normal 2: with I8 integers 3:compensation'  
+/

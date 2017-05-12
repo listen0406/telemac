@@ -20,6 +20,11 @@
 !+        V7P0
 !+   Adding MPI communications by integers.
 !
+!history  R.NHEILI (Univerte de Perpignan, DALI)
+!+        24/02/2016
+!+        V7P3
+!+      Adding compensation in the sum from the processors
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -86,6 +91,15 @@
 !##< JR @ RWTH
         IMPLICIT NONE
         DOUBLE PRECISION, INTENT(IN) :: MYPART
+      END FUNCTION
+!
+      DOUBLE PRECISION FUNCTION P_DSUMERR(PARTIAL)
+        USE DECLARATIONS_SPECIAL
+!##> JR @ RWTH: USE OF MPI MODULE
+!      USE MPI
+!##< JR @ RWTH
+        IMPLICIT NONE
+        DOUBLE PRECISION, INTENT(IN) :: PARTIAL(2)
       END FUNCTION
 !
       INTEGER FUNCTION P_IMAX(MYPART)

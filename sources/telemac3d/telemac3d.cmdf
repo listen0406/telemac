@@ -80,6 +80,9 @@ files: bief_def.f
   mxptel.f
   almesh.f
   bief_open_files.f
+  twosum.f
+  twoprod.f
+  ov_comp.f
   ovd.f
   cmpobj.f
   ovd_2.f
@@ -220,6 +223,7 @@ files: bief_def.f
   read_bin_2d.f
   vc13cc.f
   vc04tt.f
+  vc00cc.f
   vc01tt0.f
   vc05aa.f
   vc01aa.f
@@ -268,7 +272,9 @@ files: bief_def.f
   vc00aa.f
   vc13pp.f
   vc01oo.f
-  vc00cc.f
+  paraco_comp.f
+  parcom2_comp.f
+  parcom_comp.f
   vc01pp.f
   vc05oo.f
   vc14aa.f
@@ -336,8 +342,10 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot.f
   p_dot.f
+  p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -626,6 +634,7 @@ files: declarations_parallel.F
   p_dsum.F
   p_ireadi8.F
   p_iwriti8.F
+  p_dsumerr.F
   p_ireadi.F
   p_iwriti.F
   p_imin.F
@@ -758,6 +767,7 @@ files: declarations_special.F
   write_error.f
   check_call.f
   extens.f
+  sumtwo.f
 
 [telemac2d]
 path: <root>|sources|telemac2d

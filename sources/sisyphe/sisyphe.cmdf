@@ -65,6 +65,9 @@ files: bief_def.f
   mxptel31.f
   mxptel.f
   almesh.f
+  twosum.f
+  twoprod.f
+  ov_comp.f
   ovd.f
   cmpobj.f
   ovd_2.f
@@ -81,6 +84,7 @@ files: bief_def.f
   leclim.f
   vc13cc.f
   vc04tt.f
+  vc00cc.f
   vc01tt0.f
   vc05aa.f
   vc01aa.f
@@ -131,7 +135,9 @@ files: bief_def.f
   vc00aa.f
   vc13pp.f
   vc01oo.f
-  vc00cc.f
+  paraco_comp.f
+  parcom2_comp.f
+  parcom_comp.f
   vc01pp.f
   vc05oo.f
   vc14aa.f
@@ -227,6 +233,8 @@ files: bief_def.f
   dwnup1.f
   downup.f
   p_dot.f
+  p_dotpair.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -568,6 +576,7 @@ files: declarations_parallel.F
   p_ireadi8.F
   p_iwriti8.F
   p_dsum.F
+  p_dsumerr.F
   p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
@@ -714,3 +723,4 @@ files: declarations_special.F
   check_call.f
   get_nodes_per_element.f
   check_allocate.f
+  sumtwo.f
