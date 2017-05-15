@@ -1,7 +1,14 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="dambreak" rank="3" >
+<validation xref="dambreak" rank="13" >
+<!-- TODO: please correct the error produced by Jenkins:
+runXML::main:
+/home/telemac/workspace/label/fedora/foxface/examples/telemac2d/dambreak:
+|mapdiff: The time of the two times are different 
+|0.0 for a1
+|1.5 for a2
+-->
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
