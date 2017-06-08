@@ -218,7 +218,7 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-        TEXTE_CONC(K)(1:12)  = 'LAYER'//LAY//' CONC'
+        TEXTE_CONC(K)(1:16)  = 'LAYER'//LAY//' CONC    '
         TEXTE_CONC(K)(17:32) = 'KG/L            '
       ENDDO
 
