@@ -90,6 +90,8 @@ from mtlplots.myplot2d import Figure2D,Dumper2D
 from mtlplots.myplot3d import Figure3D,Dumper3D
 from samplers.mycast import Caster
 
+ROOT=''
+
 # _____                               ______________________________
 # ____/ Test case validation Toolkit /_____________________________/
 #
@@ -1147,7 +1149,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
    if not dodo:
       print '    > nothing to do here at this stage'
       return reports
-   root = xmlConfig[xmlConfig.keys()[0]]['cfg']['root']
+   ROOT = xmlConfig[xmlConfig.keys()[0]]['cfg']['root']
    pytel = xmlConfig[xmlConfig.keys()[0]]['cfg']['pytel']
 
    print '... interpreting XML test specification file: ' + path.basename(xmlFile)
