@@ -781,7 +781,18 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       print '  compiling objs: ',
       # ~~ compilation one file at a time
       objs = []
-      for f90 in listdir(wirFort):
+      # Reordonning user fortran to compile module first
+      # Are considered modules files beginning the letter m
+      user_files = []
+      tmp = []
+      for f90 in sorted(listdir(wirFort)):
+         if f90.lower()[0] == "m":
+            user_files.append(f90)
+         else:
+            tmp.append(f90)
+      user_files.extend(tmp)
+      # Looping on ordered fortran files
+      for f90 in user_files:
          # Skipping folder and hidden files
          if path.isdir(f90) or f90[0] == '.':
             continue
