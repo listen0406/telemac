@@ -16,7 +16,7 @@ Copyright EDF 2016
 :param 'f2': cost function for the second individual
 :param 'todo1': consider or not the re-computation of the cost function for 'ind1'
 :param 'todo2': consider or not the re-computation of the cost function for 'ind2'
-:return: the random population
+:return: cost function values
 """
 
 import numpy as np

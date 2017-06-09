@@ -163,7 +163,8 @@ program HOMERE_MASCARET
    !----------
    ! Variables constantes
    real(DOUBLE)    , dimension(:), pointer :: ZInitial => null()
-   real(DOUBLE)    , dimension(:), pointer :: RGC, RDC => null()
+   real(DOUBLE)    , dimension(:), pointer :: RGC => null()
+   real(DOUBLE)    , dimension(:), pointer :: RDC => null()
    integer         , dimension (:) , pointer :: IFIN => null()
    ! Variables communes a LIDO et MASCARET
    real(DOUBLE)    , dimension(:), pointer :: Q => null()      ! Debit total
@@ -177,7 +178,9 @@ program HOMERE_MASCARET
    real(DOUBLE)    , dimension(:), pointer :: YNODE => null()   ! hauteur d'eau (etat mascaret)
    real(DOUBLE)    , dimension(:), pointer :: UNODE => null()   ! vitesse (etat mascaret)
    real(DOUBLE)    , dimension(:), pointer :: CNODE => null()   ! celerite (etat mascaret)
-   integer         , dimension(:), pointer :: JGNODE,JDNODE,IFIGE => null()
+   integer         , dimension(:), pointer :: JGNODE => null()
+   integer         , dimension(:), pointer :: JDNODE => null()
+   integer         , dimension(:), pointer :: IFIGE => null()
    real(DOUBLE)    , dimension(:,:), pointer :: FLUX => null()
    real(DOUBLE)    , dimension(:)  , pointer :: DebitFlux => null()
    real(DOUBLE)    , dimension(:,:,:), pointer :: W => null()   ! Etat 2D confluents
@@ -352,8 +355,12 @@ program HOMERE_MASCARET
    Type (COND_LIM_TRACER_T)  ,dimension(:), pointer :: CondLimTrac => null()
    Type (LOI_TRACER_T)       ,dimension(:), pointer :: LoiTracer => null()
    real (DOUBLE)           ,dimension(:)  , pointer :: NbCourant => null()
-   real (DOUBLE)           ,dimension(:,:),pointer  :: MASS , FLUMAS , FLUENT => null()
-   real (DOUBLE)           ,dimension(:,:), pointer :: FLUSOR , FLUSRC => null()
+   real (DOUBLE)           ,dimension(:,:),pointer  :: MASS => null()
+   real (DOUBLE)           ,dimension(:,:),pointer  :: FLUMAS => null()
+   real (DOUBLE)           ,dimension(:,:),pointer  :: FLUENT => null()
+   real (DOUBLE)           ,dimension(:,:), pointer :: FLUSOR => null()
+   real (DOUBLE)           ,dimension(:,:), pointer :: FLUSRC => null()
+   
 !--TAPENADE
 
    !======================== Instructions ========================

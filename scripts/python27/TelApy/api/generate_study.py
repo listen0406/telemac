@@ -145,8 +145,8 @@ def handle_variables(jdc):
     output_types = []
     getset = ["", "", "", "", ""]
 
-    input_vars = get_jdc_dict_var_as_tuple(params, "INPUT_VARIABLE")
-    output_vars = get_jdc_dict_var_as_tuple(params, "OUTPUT_VARIABLE")
+    input_vars = get_jdc_dict_var_as_tuple(jdc, "INPUT_VARIABLE")
+    output_vars = get_jdc_dict_var_as_tuple(jdc, "OUTPUT_VARIABLE")
 
     input_names = [var["NAME"].strip() for var in input_vars]
     output_names = [var["NAME"].strip() for var in output_vars]

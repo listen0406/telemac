@@ -199,12 +199,12 @@ subroutine  PRETRAIT                                       ( &
    real(DOUBLE)      , dimension(:)  , pointer :: absc_abs_ext_deb_bief => null()
    real(DOUBLE)      , dimension(:)  , pointer :: absc_abs_ext_fin_bief => null()
    integer                                     :: NbNoeud
-   integer           , dimension(:)  , pointer :: NbExtNoeud
-   integer           , dimension(:)  , pointer :: ExtDebBief
-   integer           , dimension(:)  , pointer :: ExtFinBief
-   integer           , dimension(:,:), pointer :: ExtNoeud
+   integer           , dimension(:)  , pointer :: NbExtNoeud => null()
+   integer           , dimension(:)  , pointer :: ExtDebBief => null()
+   integer           , dimension(:)  , pointer :: ExtFinBief => null()
+   integer           , dimension(:,:), pointer :: ExtNoeud => null()
    integer                                     :: NbExtLibre
-   integer           , dimension(:)  , pointer :: NumExtLibre
+   integer           , dimension(:)  , pointer :: NumExtLibre => null()
    ! Reseau
    Type(EXTREMITE_T), dimension(:), pointer       :: Extremite
    type(CONNECT_T)                , intent(  out) :: Connect
