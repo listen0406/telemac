@@ -966,9 +966,9 @@ Work with all active configurations.
                if xcpts.notEmpty():
                   print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
                   sys.exit(1)
+               sleep(1)
             if item == 'HOMERE_MASCARET':
                compileMascaretDependencies(cfg,cfgname)
-            sleep(1)
 # ~~ Creates libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             foundLib = True
             for lib in HOMERES[item]['deps']:
@@ -985,7 +985,7 @@ Work with all active configurations.
                   sys.exit(1)
                foundLib = foundLib and f
             if foundLib: print '      +> There is no need to package any library'
-            sleep(1)
+            else: sleep(1)
 # ~~ Creates executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if cfg['MODULES'][mod]['xexe'] != '':
                if mod not in cfg['ADDONES'].keys() and mod not in cfg['ODDONES'].keys():
