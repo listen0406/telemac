@@ -144,6 +144,10 @@
         DEJA_WAC=.TRUE.
       ENDIF
 !
+!     lambda0 non initialisée n'est pas dans le dico contrairement a telemac2d
+      lambd0=0.D0
+      
+!
 !=====C
 !  1  C INITIALISATIONS DES VARIABLES LOCALES
 !=====C======================================
@@ -630,6 +634,9 @@
 !  7  C AFFECTATION DES CONDITIONS AUX LIMITES A L'INSTANT INITIAL.
 !=====C============================================================
 !
+      write(*,*) 'WAC_FILE'
+      write(*,*) WAC_FILES(WACFO1)%LU, WAC_FILES(WACBI1)%LU,
+     & 'avt',WAC_FILES(WACBI1)%FMT,'apres'
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
       CALL LIMWAC
      &(F     , FBOR,   LIFBOR, NPTFR,  NPLAN,  NF,    TETA,
@@ -1041,6 +1048,20 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
       ENDIF
 !
+!     11.8 AFFECTATION DES CONDITIONS AUX LIMITES.
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
+        CALL LIMWAC
+     &(F,      FBOR,   LIFBOR, NPTFR, NPLAN,  NF,     TETA, FREQ,
+     & NPOIN2, NBOR,   AT, LT, DDC,   LIMSPE, FPMAXL, FETCHL , SIGMAL,
+     & SIGMBL, GAMMAL, FPICL,  HM0L,  APHILL, TETA1L, SPRE1L,
+     & TETA2L, SPRE2L, XLAMDL, X, Y,  KENT,   KSORT,
+     & WAC_FILES(WACFO1)%LU, WAC_FILES(WACBI1)%LU,WAC_FILES(WACBI1)%FMT,
+     & UV,     VV,     SPEULI, VENT,  VENSTA, GRAVIT, PRIVE,
+     & NPRIV,  SPEC,   FRA,    DEPTH, FRABL,  BOUNDARY_COLOUR%I,
+     & WAC_FILES(IMPSPE))
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
+!
 !.....11.6 TEST POUR SAVOIR SI ON IMPRIME OU PAS.
 !     """""""""""""""""""""""""""""""""""""""""""
       IMPRES=.FALSE.
@@ -1063,7 +1084,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
         ENDIF
 !
-!.....11.8 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
+!.....11.9 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DUMP2D'
         IF(COURAN.OR.PART.EQ.1) THEN
@@ -1082,7 +1103,7 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
         ENDIF
 !
-!.....11.9 IMPRESSION (EVENTUELLE) DES SPECTRES DIRECTIONNELS.
+!.....11.10 IMPRESSION (EVENTUELLE) DES SPECTRES DIRECTIONNELS.
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IREC = (LT - GRADEB)/GRAPRD
@@ -1156,20 +1177,6 @@
         ENDIF
 !
       ENDIF
-!
-!     11.10 AFFECTATION DES CONDITIONS AUX LIMITES.
-!
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
-        CALL LIMWAC
-     &(F,      FBOR,   LIFBOR, NPTFR, NPLAN,  NF,     TETA, FREQ,
-     & NPOIN2, NBOR,   AT, LT, DDC,   LIMSPE, FPMAXL, FETCHL , SIGMAL,
-     & SIGMBL, GAMMAL, FPICL,  HM0L,  APHILL, TETA1L, SPRE1L,
-     & TETA2L, SPRE2L, XLAMDL, X, Y,  KENT,   KSORT,
-     & WAC_FILES(WACFO1)%LU, WAC_FILES(WACBI1)%LU,WAC_FILES(WACBI1)%FMT,
-     & UV,     VV,     SPEULI, VENT,  VENSTA, GRAVIT, PRIVE,
-     & NPRIV,  SPEC,   FRA,    DEPTH, FRABL,  BOUNDARY_COLOUR%I,
-     & WAC_FILES(IMPSPE))
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
 !
 !------------------------------------------------------------------
 !
