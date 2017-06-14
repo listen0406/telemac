@@ -1,159 +1,269 @@
-C                       *****************
-                        SUBROUTINE LIMWAC
-C                       *****************
-     *(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
-     * NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
-     * SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
-     * TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     * BINBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT, 
-     * PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL, BOUNDARY_COLOUR )
-C
-C***********************************************************************
-C TOMAWAC   V1.0            01/02/95        F. MARCOS  (LNH) 30 87 72 66
-C***********************************************************************
-C
-C      FONCTION:
-C      =========
-C
-C    CONDITIONS AUX LIMITES
-C
-C    ATTENTION
-C    PAR DEFAUT, ON DUPLIQUE SUR L'ENSEMBLE DES DIRECTIONS ET DES
-C    FREQUENCES LA CONDITION A LA LIMITE DONNEE DANS LE FICHIER DYNAM
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________.
-C !      NOM       !MODE!                   ROLE                       !
-C !________________!____!______________________________________________!
-C !    F           ! -->!  DENSITE SPECTRALE                           !
-C !    FBOR        !<-->!  DENSITE SPECTRALE AU BORD                   !
-C !    LIFBOR      ! -->!  TYPE DE CONDITION LIMITE SUR F              !
-C !    NPTFR       ! -->!  NOMBRE DE POINTS FRONTIERE 2D               !
-C !    NPLAN       ! -->!  NOMBRE DE DIRECTIONS                        !
-C !    NF          ! -->!  NOMBRE DE FREQUENCES                        !
-C !    TETA        ! -->! DIRECTIONS DE PROPAGATION                    !
-C !    FREQ        ! -->! FREQUENCES DISCRETISEES                      !
-C !    NPOIN2      ! -->!  NOMBRE DE POINTS 2D                         !
-C !    NBOR        ! -->!  NUMEROTATION DES POINTS DE BORD 2D          !
-C !    AT          ! -->!  TEMPS                                       !
-C !    LT          ! -->!  NUMERO DU PAS DE TEMPS                      !
-C !    DDC         ! -->!  DATE DU DEBUT DU CALCUL                     !
-C !    X           ! -->!  ABSCISSES DES POINTS 2D                     !
-C !    Y           ! -->!  ORDONNEES DES POINTS 2D                     !
-C !    KENT        ! -->!  C.L. INDIQUANT UNE FRONTIERE MARITIME       !
-C !    KSORT       ! -->!  C.L. INDIQUANT UNE FRONTIERE SOLIDE         !
-C !    NFO1        ! -->!  NUMERO DU FICHIER FORMATE UTILISATEUR       !
-C !    NBI1        ! -->!  NUMERO DU FICHIER BINAIRE UTILISATEUR       !
-C !    BINBI1      ! -->!  BINAIRE DU FICHIER BINAIRE UTILISATEUR      !
-C !    PRIVE       ! -->!  TABLEAU DE L'UTILISATEUR                    !
-C !    NPRIV       ! -->!  DIMENSION DU TABLEAU PRIVE                  !
-C !________________!____!______________________________________________!
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C
-C-----------------------------------------------------------------------
-C
-C SOUS-PROGRAMME APPELE PAR : WAC
-C
-C***********************************************************************
-C
+!                    *****************
+                     SUBROUTINE LIMWAC
+!                    *****************
+!
+     &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
+     & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
+     & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
+     & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
+     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
+     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
+     & IMP_FILE)
+!
+!***********************************************************************
+! TOMAWAC   V7P3                                   23/02/2017
+!***********************************************************************
+!
+!brief    BOUNDARY CONDITIONS.
+!
+!warning  BY DEFAULT, THE BOUNDARY CONDITIONS SPECIFIED IN THE FILE
+!+            DYNAM ARE DUPLICATED ON ALL THE DIRECTIONS AND FREQUENCIES
+!
+!history  F. MARCOS (LNH)
+!+        01/02/95
+!+        V1P0
+!+
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!history  G.MATTAROLO (EDF - LNHE)
+!+        20/06/2011
+!+        V6P1
+!+   Translation of French names of the variables in argument
+!
+!history  E. GAGNAIRE-RENOU & J.-M. HERVOUET (EDF R&D, LNHE)
+!+        12/03/2013
+!+        V6P3
+!+   A line IF(LIMSPE.EQ.0...) RETURN removed.
+!
+!history  A. JOLY (EDF R&D, LNHE)
+!+        23/02/2017
+!+        V7P3
+!+   SPECTRA READ FROM AN EXTERNAL MESH CAN NOW BE IMPOSED ON THE
+!+   OPEN BOUNDARIES.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
+!| AT             |-->| COMPUTATION TIME
+!| FMTBI1         |-->| BINARY FILE 1 FORMAT 
+!| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
+!| DDC            |-->| DATE OF COMPUTATION BEGINNING
+!| DEPTH          |-->| WATER DEPTH
+!| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
+!| FBOR           |<->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
+!| FETCHL         |-->| BOUNDARY MEAN FETCH VALUE
+!| FPICL          |-->| BOUNDARY PEAK FREQUENCY
+!| FPMAXL         |-->| BOUNDARY MAXIMUM PEAK FREQUENCY
+!| FRA            |<--| DIRECTIONAL SPREADING FUNCTION VALUES
+!| FRABL          |-->| BOUNDARY ANGULAR DISTRIBUTION FUNCTION
+!| FREQ           |-->| DISCRETIZED FREQUENCIES
+!| GAMMAL         |-->| BOUNDARY PEAK FACTOR
+!| GRAVIT         |-->| GRAVITY ACCELERATION
+!| HM0L           |-->| BOUNDARY SIGNIFICANT WAVE HEIGHT
+!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA 
+!| KENT           |-->| B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
+!| KSORT          |-->| B.C.: FREE BOUNDARY: NO ENERGY ENTERING THE DOMAIN
+!| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
+!| LIMSPE         |-->| TYPE OF BOUNDARY DIRECTIONAL SPECTRUM
+!| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
+!| NBI1           |-->| LOGICAL UNIT NUMBER OF THE USER BINARY FILE
+!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
+!| NF             |-->| NUMBER OF FREQUENCIES
+!| NFO1           |-->| LOGICAL UNIT NUMBER OF THE USER FORMATTED FILE
+!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
+!| NPRIV          |-->| NUMBER OF PRIVATE ARRAYS
+!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
+!| PRIVE          |-->| USER WORK TABLE
+!| SIGMAL         |-->| BOUNDARY SPECTRUM VALUE OF SIGMA-A
+!| SIGMBL         |-->| BOUNDARY SPECTRUM VALUE OF SIGMA-B
+!| SPEC           |<--| VARIANCE DENSITY FREQUENCY SPECTRUM
+!| SPEULI         |-->| INDICATES IF B.C. SPECTRUM IS MODIFIED BY USER
+!| SPRE1L         |-->| BOUNDARY DIRECTIONAL SPREAD 1
+!| SPRE2L         |-->| BOUNDARY DIRECTIONAL SPREAD 2
+!| TETA           |-->| DISCRETIZED DIRECTIONS
+!| TETA1L         |-->| BOUNDARY MAIN DIRECTION 1
+!| TETA2L         |-->| BOUNDARY MAIN DIRECTION 2
+!| UV, VV         |-->| WIND VELOCITIES AT THE MESH POINTS
+!| VENSTA         |-->| INDICATES IF THE WIND IS STATIONARY
+!| VENT           |-->| INDICATES IF WIND IS TAKEN INTO ACCOUNT
+!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
+!| XLAMDL         |-->| BOUNDARY WEIGHTING FACTOR FOR ANGULAR
+!|                |   | DISTRIBUTION FUNCTION
+!| Y              |-->| ORDINATES OF POINTS IN THE MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE INTERFACE_TOMAWAC, EX_LIMWAC => LIMWAC
+      USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB
+      USE DECLARATIONS_SPECIAL
+      USE BND_SPECTRA
+      USE BIEF_DEF, ONLY : BIEF_FILE
       IMPLICIT NONE
-C
-!      INTEGER LNG,LU
-!      COMMON/INFO/ LNG,LU
-C
+!
+!
       INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,LT,NPRIV
+      INTEGER, INTENT(IN)            :: LIMSPE,KENT,KSORT,FRABL
+      INTEGER, INTENT(IN)            :: NFO1,NBI1
+      INTEGER, INTENT(IN)            :: LIFBOR(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN)            :: BOUNDARY_COLOUR(NPTFR)
+      DOUBLE PRECISION, INTENT(IN)   :: TETA(NPLAN),FREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)   :: X(NPOIN2),Y(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: UV(NPOIN2),VV(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT):: SPEC(NF)
+      DOUBLE PRECISION, INTENT(IN)   ::PRIVE(NPOIN2,NPRIV),DEPTH(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: AT,DDC,FPMAXL,FETCHL,SIGMAL
+      DOUBLE PRECISION, INTENT(IN)   :: GAMMAL,FPICL, SIGMBL
+      DOUBLE PRECISION, INTENT(IN)   :: HM0L  , APHILL,TETA1L,SPRE1L
+      DOUBLE PRECISION, INTENT(IN)   :: SPRE2L,XLAMDL,TETA2L
+      DOUBLE PRECISION, INTENT(IN)   :: GRAVIT
       LOGICAL,          INTENT(IN)   :: SPEULI, VENT, VENSTA
+      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
+      TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF), FRA(NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
+!
       INTEGER NPCL
       PARAMETER (NPCL=21)
-C
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF),X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION FBOR(NPTFR,NPLAN,NF),TETA(NPLAN),FREQ(NF)
-      DOUBLE PRECISION UV(NPOIN2),VV(NPOIN2), SPEC(NF), FRA(NPLAN)
-      DOUBLE PRECISION PRIVE(NPOIN2,NPRIV),DDC,DEPTH(NPOIN2),FRABL
-      DOUBLE PRECISION HM0L,FPICL,GAMMAL,SIGMAL,SIGMBL,APHILL,FETCHL
-      DOUBLE PRECISION FPMAXL,TETA1L,SPRE1L,TETA2L,SPRE2L,XLAMDL
-      DOUBLE PRECISION GRAVIT,DEUPI
-      DOUBLE PRECISION C,ATT,COEF,FCL1,FCL2
-C
-      DOUBLE PRECISION AT
-C
-      INTEGER NBOR(NPTFR),LIFBOR(NPTFR),NFO1,NBI1,IP,I
-      INTEGER KENT,KSORT,IFF,IPLAN,IPTFR,LIMSPE
-      INTEGER IFRM,IFRP,NBP,NBM,NENR,NPCLI,NPB(NPCL)
-C
-      CHARACTER*8 BINBI1
-C
-      DOUBLE PRECISION AT1,AT2,COEF2
+      INTEGER IFF,IPLAN,IPTFR,NPCLI
+!
+!     DOUBLE PRECISION, ALLOCATABLE :: TRAV(:)
+      DOUBLE PRECISION E2FMIN
+      LOGICAL FLAG
+      DOUBLE PRECISION AT1,AT2,COEF2,ATT,C,FCL1,FCL2,COEF
       DOUBLE PRECISION CL1(12,25,NPCL),CL2(12,25,NPCL)
-C
-C
-      SAVE AT1,AT2,CL1,CL2,NPB,NENR,NPCLI
-C
-C***********************************************************************
-C
-C   MODIFICATION EVENTUELLE DU TYPE DE CONDITION A LA LIMITE
-C
-C   A REMPLIR PAR L'UTILISATEUR
-C
-C   LIFBOR(IPTFR)=KENT OU KSORT
-C
-      IF(LIMSPE.EQ.0 .AND. .NOT.SPEULI) RETURN
-C
-C     AU PREMIER PASSAGE, ON CALCULE LE SPECTRE AUX LIMITES
-C     ----------------------------------------------------------------
+      INTEGER IFRM,IFRP,NBP,NBM,NENR,NPB2(NPCL),IP,I
+!     
+      SAVE AT1,AT2,CL1,CL2,NENR,NPCLI,NPB2
+!
+!
+!***********************************************************************
+!
+!     MODIFIES THE TYPE OF BOUNDARY CONDITION (OPTIONAL)
+!
+!     CAN BE CODED BY THE USER (SPEULI=.TRUE.)
+!
+!     LIFBOR(IPTFR)=KENT OR KSORT
+!
+      FLAG=.FALSE.
+      IF (VENT .AND. (LIMSPE.EQ.1 .OR. LIMSPE.EQ.2 .OR. LIMSPE.EQ.3
+     & .OR. LIMSPE.EQ.5)) FLAG=.TRUE.
+!
+!     THE FIRST TIME, ALLOCATES MEMORY FOR THE USEFUL ARRAYS
+!     ---------------------------------------------------------------
+!
+      IF(LT.LT.1) THEN
+        NPB=1
+        IF(FLAG) THEN
+          ALLOCATE(UV2D(1:NPTFR),VV2D(1:NPTFR))
+          NPB=NPTFR
+        ENDIF
+        IF(LIMSPE.EQ.7 .OR. SPEULI) THEN
+          IF (.NOT.ALLOCATED(PROF)) ALLOCATE(PROF(1:NPTFR))
+          NPB=NPTFR
+        ENDIF
+        IF(NPB.EQ.1) THEN
+          IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NPLAN,1:NF))
+        ENDIF
+      ENDIF
+      IF (.NOT.ALLOCATED(UV2D)) ALLOCATE(UV2D(NPTFR))
+      IF (.NOT.ALLOCATED(VV2D)) ALLOCATE(VV2D(NPTFR))
+      IF (.NOT.ALLOCATED(PROF)) ALLOCATE(PROF(NPTFR))
+      IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NPLAN,1:NF))
+!
+!     THE FIRST TIME (AND POSSIBLY SUBSEQUENTLY IF THE WIND IS NOT
+!     STATIONARY AND IF THE BOUNDARY SPECTRUM DEPENDS ON IT),
+!     COMPUTES THE BOUNDARY SPECTRUM
+!
+      IF(LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI .OR.
+     &   (IMP_FILE%NAME(1:1).NE.' ')) THEN
+        IF(FLAG) THEN
+          DO IPTFR=1,NPTFR
+            UV2D(IPTFR)=UV(NBOR(IPTFR))
+            VV2D(IPTFR)=VV(NBOR(IPTFR))
+          ENDDO
+        ENDIF
+        IF(LIMSPE.EQ.7 .OR. SPEULI) THEN
+          DO IPTFR=1,NPTFR
+            PROF(IPTFR)=DEPTH(NBOR(IPTFR))
+          ENDDO
+        ENDIF
+!
+        E2FMIN = 1.D-30
+!
+!       WHEN NPB=1 FBOR ONLY FILLED FOR FIRST POINT
+!
+!       SPECTRUM ON BOUNDARIES
+!
+        IF(NPB.EQ.NPTFR) THEN
+          CALL SPEINI
+     &(   FBOR  ,SPEC  ,FRA   ,UV2D  ,VV2D  ,FREQ ,
+     &    TETA  ,GRAVIT,FPMAXL,FETCHL,SIGMAL,SIGMBL,GAMMAL,FPICL,
+     &    HM0L  ,APHILL,TETA1L,SPRE1L,TETA2L,SPRE2L,XLAMDL,
+     &    NPB   ,NPLAN ,NF    ,LIMSPE,E2FMIN,PROF  ,FRABL )
+        ELSE
+          CALL SPEINI
+     &(   FB_CTE,SPEC  ,FRA   ,UV2D  ,VV2D  ,FREQ ,
+     &    TETA  ,GRAVIT,FPMAXL,FETCHL,SIGMAL,SIGMBL,GAMMAL,FPICL,
+     &    HM0L  ,APHILL,TETA1L,SPRE1L,TETA2L,SPRE2L,XLAMDL,
+     &    NPB   ,NPLAN ,NF    ,LIMSPE,E2FMIN,PROF  ,FRABL )
+        ENDIF
+!
+!       IF THERE IS A MESHED FILE WITH THE BOUNDARY SPECTRA
+!       THEY NEED TO BE IMPOSED
+!
+        IF(IMP_FILE%NAME(1:1).NE.' ')THEN
+          CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NPLAN,NF)
+        ENDIF
+!
+!     ===========================================================
+!     TO BE MODIFIED BY USER - RESU CAN BE CHANGED
+!     ===========================================================
+!
       IF (LT.EQ.0) THEN
-         REWIND NFO1
-         READ(NFO1,1000) NPCLI
-!         PRINT*,'NPCLI=',NPCLI
-         IF (NPCLI.NE.0) THEN
-         READ(NFO1,2000) (NPB(I),I=1,NPCLI)
-         READ(NFO1,3000) AT1
-         ATT=AT1
-         CALL TEMP(AT1,ATT,DDC)
-         IF (AT1.GT.AT) THEN
-             PRINT*,'ERREUR DEMARAGE LECTURE',AT1,AT
-             CALL PLANTE(0)
+        REWIND NFO1
+        READ(NFO1,1000) NPCLI
+        IF (NPCLI.NE.0) THEN
+          READ(NFO1,2000) (NPB2(I),I=1,NPCLI)
+          READ(NFO1,3000) AT1
+          ATT=AT1
+          CALL TEMP(AT1,ATT,DDC)
+          IF (AT1.GT.AT) THEN
+            PRINT*,'ERREUR DEMARAGE LECTURE',AT1,AT
+            CALL PLANTE(0)
           ENDIF
-!         PRINT*,'AT1 :',AT1
-50       CONTINUE
-         DO 40 IP=1,NPCLI
+50        CONTINUE
+          DO 40 IP=1,NPCLI
             READ(NFO1,4000) ((CL1(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
-40       CONTINUE
-         READ(NFO1,3000) AT2
-         ATT=AT2
-         CALL TEMP(AT2,ATT,DDC)
-         IF (AT2.LT.AT) THEN
+40        CONTINUE
+          READ(NFO1,3000) AT2
+          ATT=AT2
+          CALL TEMP(AT2,ATT,DDC)
+          IF (AT2.LT.AT) THEN
             AT1=AT2
             GOTO 50
-         ENDIF
-         DO 60 IP=1,NPCLI
+          ENDIF
+          DO 60 IP=1,NPCLI
             READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
-60       CONTINUE
-!         PRINT*,'AT2 :',AT2
-         NENR=2
-         ENDIF
+60        CONTINUE
+          NENR=2
+        ENDIF
       ELSE
          IF (NPCLI.NE.0) THEN
             IF (AT.GT.AT2) THEN
             AT1=AT2
             CALL OV('X=Y     ', CL1 , CL2 , CL1 , C , 300*NPCLI)
             PRINT*,'NOUVEL ENREGISTREMENT LIMWAC'
-C
-C	    CALL LIT(AT2,Z,I,CAR,1,'I ',NBI1,BINBI1,ISTAT)
-C	    CALL LIT(X,Z,NPB,CAR,NPCL,'I ',NBI1,BINBI1,ISTAT)
-C	    NPB(21)=520
-C	    DO 99 I=1,NENR
-C	    CALL LIT(AT2,Z,I,CAR,1,'R4',NBI1,BINBI1,ISTAT)
-C	 DO 98 IP=1,NPCLI
-C	 CALL LIT(CL2(1,1,IP),BID,I,CAR,300,'R4',NBI1,BINBI1,ISTAT)
-98       CONTINUE
-99          CONTINUE
-C
-C	    CALL LIT(AT2,Z,I,CAR,1,'R4',NBI1,BINBI1,ISTAT)
             READ(NFO1,3000) AT2
-!            print*,'AT',AT2
             NENR=NENR+1
             ATT=AT2
             CALL TEMP(AT2,ATT,DDC)
@@ -161,22 +271,17 @@ C	    CALL LIT(AT2,Z,I,CAR,1,'R4',NBI1,BINBI1,ISTAT)
                PRINT*,'LIMWAC : ON SAUTE 2 ENREGISTREMENT',AT,AT2
                CALL PLANTE(0)
             ENDIF
- !           PRINT*,'AT1 :',AT1
- !           PRINT*,'AT2 :',AT2
- !           PRINT*,'NENR :',NENR,NPCLI
             DO 70 IP=1,NPCLI
-C      CALL LIT(CL2(1,1,IP),BID,I,CAR,300,'R4',NBI1,BINBI1,ISTAT)
                READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
 70          CONTINUE
          ENDIF
       ENDIF
-C
       COEF=(AT-AT1)/(AT2-AT1)
       DO 5 IP=1,NPCLI-1
         IFRP=NPCLI-IP+1
         IFRM=NPCLI-IP
-        NBP=NPB(IFRP)
-        NBM=NPB(IFRM)
+        NBP=NPB2(IFRP)
+        NBM=NPB2(IFRM)
         IF (NBP.GT.NBM) NBM=NPTFR
         DO 10 IPTFR=NBP,NBM
           DO 20 IPLAN=1,NPLAN
@@ -187,7 +292,8 @@ C
      *              (CL1(IPLAN,IFF,IFRP)-CL1(IPLAN,IFF,IFRM))
                 FCL2=CL2(IPLAN,IFF,IFRM)+COEF2*
      *              (CL2(IPLAN,IFF,IFRP)-CL2(IPLAN,IFF,IFRM))
-                F(NBOR(IPTFR),IPLAN,IFF)=FCL1+(FCL2-FCL1)*COEF
+                FBOR(IPTFR,IPLAN,IFF)=FCL1+(FCL2-FCL1)*COEF
+                write(*,*) FBOR(IPTFR,IPLAN,IFF)
               ENDIF
 30          CONTINUE
 20        CONTINUE
@@ -198,10 +304,44 @@ C
 2000  FORMAT(21I5)
 3000  FORMAT(f9.1)
 4000  FORMAT(5G16.7)
-C
+!     ===========================================================
+!     END OF USER MODIFICATIONS
+!     ===========================================================
+!
+      ENDIF
+!
+!     -----------------------------------------------------------------
+!     DUPLICATES THE BOUNDARY CONDITION FROM DYNAM ON ALL THE
+!     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
+!     -----------------------------------------------------------------
+!
+      IF(FLAG.OR.LIMSPE.EQ.7.OR.SPEULI.OR.
+     &   (IMP_FILE%NAME(1:1).NE.' ')) THEN
+        DO IPTFR=1,NPTFR
+          IF(LIFBOR(IPTFR).EQ.KENT) THEN
+            DO IFF=1,NF
+              DO IPLAN=1,NPLAN
+                F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
+              ENDDO
+            ENDDO
+          ENDIF
+        ENDDO
+      ELSE
+        DO IPTFR=1,NPTFR
+          IF(LIFBOR(IPTFR).EQ.KENT) THEN
+            DO IFF=1,NF
+              DO IPLAN=1,NPLAN
+                F(NBOR(IPTFR),IPLAN,IFF)=FB_CTE(IPLAN,IFF)
+              ENDDO
+            ENDDO
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-C
 C                       ***************
                         SUBROUTINE TEMP
 C                       ***************
