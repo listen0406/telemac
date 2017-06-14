@@ -7,6 +7,8 @@
 GEOMETRY FILE = './geo_OceanicMesh.med'
 GEOMETRY FILE FORMAT = 'MED     '
 BOUNDARY CONDITIONS FILE = './geo_OceanicMesh.cli'
+/GEOMETRY FILE = './geo_OceanicMesh.slf'
+/BOUNDARY CONDITIONS FILE = './geo_slfOceanic.cli'
 2D RESULTS FILE = './r2d_OceanicResults.slf'
 /*------------------------------------------------------------------*/
 /* WRITING SPECTRA                                                  */

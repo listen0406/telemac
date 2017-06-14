@@ -377,11 +377,11 @@ def printvar(v) :
       </python>
       <t0 vars="printvar('        ~> write table:r2d')" />
       <t1 vars="write_table('tab_r2d.tex',
-          ['Oceanic - reference','Coastal - Reference','Oceanic - Coastal'],
-          [v3,v6,v9,v12,v15,v19],[1e-7,1e-7,1e-7,1e-7,1e-7])" />
+          ['Oceanic - Reference','Coastal - Reference','Oceanic - Coastal'],
+          [v3,v6,v9,v12,v15,v19],[1e-2,1e-2,1e-2,1e-2,1e-2])" />
       <t2 vars="printvar('        ~> write table:spe')" />
       <t3 vars="write_table('tab_spe.tex',
-          ['Oceanic - reference','Coastal - Reference','Oceanic - Coastal'],
+          ['Oceanic - Reference','Coastal - Reference','Oceanic - Coastal'],
           [r2,r6,r10,r14,r18,r22],
           [1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
           1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
