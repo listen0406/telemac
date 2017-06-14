@@ -2,6 +2,7 @@
 /                       INFORMATIC ENVIRONMENT
 /----------------------------------------------------------------------/
 /
+TITLE = 'TIDE NEA PRIOR REAL TEST CASE'
 FORTRAN FILE                       : 'user_fortran'
 BOUNDARY CONDITIONS FILE           : geo_tide.cli
 GEOMETRY FILE                      : geo_tide.slf
@@ -85,4 +86,3 @@ MASS-LUMPING ON H                               : 1.
 CONTINUITY CORRECTION                           : YES
 TREATMENT OF NEGATIVE DEPTHS                    : 2
 /
-&FIN

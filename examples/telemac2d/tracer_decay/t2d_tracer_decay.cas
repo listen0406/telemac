@@ -21,7 +21,6 @@ FORTRAN FILE              = 'user_fortran'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-TITLE                            = 'Channel 2D Tracer'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T1'
 /
 / Put a smaller period to have a more
@@ -81,4 +80,3 @@ CONTINUITY CORRECTION             = YES
 NUMBER OF TRACERS = 1
 NAMES OF TRACERS = 'TRAC MG/L'
 COEFFICIENT FOR DIFFUSION OF TRACERS = 30.
-&FIN

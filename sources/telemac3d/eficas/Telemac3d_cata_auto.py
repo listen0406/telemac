@@ -1,5 +1,5 @@
 
-# coding: utf-8
+# -*- coding: latin-1 -*-
 
 from Accas import *
 class DateJJMMAAAA:
@@ -37,7 +37,7 @@ class Tuple:
 
 
 
-JdC = JDC_CATA (code = 'TELEMAC',
+JdC = JDC_CATA (code = 'TELEMAC3D',
                 execmodul = None,
                 )
 # =======================================================================
@@ -3944,6 +3944,33 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).""",
             ang = """File for physical parameters of water quality processes
 (local ones of \telemac-TRACER not those of DELWAQ).""",
         ),
+#       -----------------------------------
+        NUMBER_OF_DERIVATIVES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = [0],
+            fr = """Definit le nombre de derivees utilisateurs, dans le cadre
+de la differentiation algorithmique.""",
+            ang = """Defines the number of user derivatives, within the framework
+of the algorithmic differentiation.""",
+        ),
+#       -----------------------------------
+        NAMES_OF_DERIVATIVES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', min= 2, max= 2,
+            fr = """Noms des derivees utilisateurs en 32 caracteres,
+         16 pour le nom, 16 pour l''unite""",
+            ang = """Name of user derivatives in 32 characters,
+         16 for the name, 16 for the unit.""",
+        ),
+#       -----------------------------------
+        AD_NUMBER_OF_DIRECTIONS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = [1],
+            fr = """Definit le nombre de directions de differentiateurs.""",
+            ang = """Defines the number of directions for the differentiators""",
+        ),
     ),
 #   -----------------------------------
     TYPE_OF_BINARY = FACT(statut='f',
@@ -4822,7 +4849,8 @@ a binary file.
 \item 2 : BIOMASS ;
 \item 3 : EUTRO ;
 \item 4 : MICROPOL ;
-\item 5 : THERMIC.
+\item 5 : THERMIC ;
+\item 6 : AED2.
 \end{itemize}""",
             ang = """Gives the water quality process number (from 1 to 5):
 \begin{itemize}
@@ -4831,7 +4859,8 @@ a binary file.
 \item 2: BIOMASS,
 \item 3: EUTRO,
 \item 4: MICROPOL,
-\item 5: THERMIC.
+\item 5: THERMIC,
+\item 6: AED2.
 \end{itemize}""",
         ),
     ),
@@ -5081,23 +5110,51 @@ TURBULENCE_MODEL = PROC(nom= "TURBULENCE_MODEL",op = None,
         OPTION_FOR_THE_BOUNDARY_CONDITIONS_OF_K_EPSILON = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
-            into = ["no turbulence","Hans and Burchard"],
+            into = ["no turbulence","Hans Burchard"],
             defaut = ["no turbulence"],
             fr = """Calcul des conditions aux limites laterales sur $k$ et
 $\epsilon$. Les choix possibles sont :
 \begin{itemize}
 \item 1: pas de turbulence = les valeurs minimales \telfile{KMIN}
 et \telfile{EMIN} definies dans \telfile{CSTKEP} ;
-\item 2: formule de Hans et Burchard.
+\item 2: formule de Hans Burchard.
 \end{itemize}""",
             ang = """Computation of the lateral boundary conditions of $k$
 and $\epsilon$. Possible choices are:
 \begin{itemize}
 \item 1: no turbulence = the minimum values \telfile{KMIN} and
 \telfile{EMIN} defined in \telfile{CSTKEP},
-\item 2: Hans and Burchard formula.
+\item 2: Hans Burchard formula.
 \end{itemize}""",
         ),
+    ),
+)
+# -----------------------------------------------------------------------
+NUMERICAL_PARAMETERS__SOLVER = PROC(nom= "NUMERICAL_PARAMETERS__SOLVER",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    AD_SYMBOLIC_LINEAR_SOLVER = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = False,
+        fr = """Enables the symbolic linear solver for AD.""",
+        ang = """Enables the symbolic linear solver for AD.""",
+    ),
+#   -----------------------------------
+    AD_LINEAR_SOLVER_RESET_DERIVATIVES = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = True,
+        fr = """Resets the derivatives for AD.""",
+        ang = """Resets the derivatives for AD.""",
+    ),
+#   -----------------------------------
+    AD_LINEAR_SOLVER_DERIVATIVE_CONVERGENCE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = True,
+        fr = """Iterative linear solvers:  derivative convergence test for AD.""",
+        ang = """Iterative linear solvers:  derivative convergence test for AD.""",
     ),
 )
 Ordre_Des_Commandes = (
@@ -5127,7 +5184,8 @@ Ordre_Des_Commandes = (
 'COHESIVE_SEDIMENT_INFO',
 'TURBULENCE',
 'GENERAL',
-'TURBULENCE_MODEL')
+'TURBULENCE_MODEL',
+'NUMERICAL_PARAMETERS__SOLVER')
 Classement_Commandes_Ds_Arbre = (
 'NUMERICAL_PARAMETERS',
 'EQUATIONS__TRACER',
@@ -5155,4 +5213,5 @@ Classement_Commandes_Ds_Arbre = (
 'COHESIVE_SEDIMENT_INFO',
 'TURBULENCE',
 'GENERAL',
-'TURBULENCE_MODEL')
+'TURBULENCE_MODEL',
+'NUMERICAL_PARAMETERS__SOLVER')

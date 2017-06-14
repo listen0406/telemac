@@ -20,6 +20,7 @@
 /  HP C3700  compilateur HP   : 615 s   22/05/2012
 /
 /-----------------------------------------------------------------------
+TITLE = 'DRAGFORCE TEST CASE'
 /            		RIVIERE 1 PILE de PONT
 /-----------------------------------------------------------------------
 /                          ENTREES-SORTIES
@@ -37,7 +38,6 @@ RESULTS FILE              : r2d_dragforce.slf
 EQUATIONS 					: 'SAINT-VENANT FE'
 COMPUTATION CONTINUED 				: NO
 VARIABLES FOR GRAPHIC PRINTOUTS 		: 'U,V,H,S,M,F'
-VARIABLES TO BE PRINTED  				: ''
 TIME STEP 					: 0.2
 NUMBER OF TIME STEPS                          : 10000
 GRAPHIC PRINTOUT PERIOD		: 1000
@@ -81,11 +81,9 @@ SOLVER ACCURACY 				: 1.E-5
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER 		: 100
 IMPLICITATION FOR DEPTH 			: 1.
 IMPLICITATION FOR VELOCITY			: 0.6
-PRECONDITIONING 				: 2
 INITIAL GUESS FOR H 			: 1
 DISCRETIZATIONS IN SPACE 			: 11 ; 11
 MASS-LUMPING ON H 				: 1.
 /
-&FIN
 /
 /

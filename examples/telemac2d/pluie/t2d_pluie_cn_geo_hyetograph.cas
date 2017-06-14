@@ -61,7 +61,7 @@ LISTING PRINTOUT PERIOD         =18
 INFORMATION ABOUT SOLVER        =YES
 GRAPHIC PRINTOUT PERIOD         =36
 VARIABLES FOR GRAPHIC PRINTOUTS =U,V,B,H,S,L,F,O,R,Z
-MASS-BALANCE                    =true
+MASS-BALANCE                    =YES
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, INFORMATION
 /---------------------------------------------------------------------

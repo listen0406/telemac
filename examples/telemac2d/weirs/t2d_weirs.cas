@@ -95,10 +95,10 @@ COMPATIBLE COMPUTATION OF FLUXES             = YES
 /----------------------------------------------
 /
 NUMBER OF TRACERS : 1
+NAMES OF TRACERS : 'TRACER 1        NO UNIT         '
 INITIAL VALUES OF TRACERS  = 50.
 PRESCRIBED TRACERS VALUES  = 100.;0.
 / direct solver (but will nor work in parallel)
 /SOLVER FOR DIFFUSION OF TRACERS : 8
 SOLVER FOR DIFFUSION OF TRACERS : 1
 /
-&FIN

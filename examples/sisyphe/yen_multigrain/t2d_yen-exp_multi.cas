@@ -105,8 +105,3 @@ VELOCITY DIFFUSIVITY                        : 1.E-6 / 1.E-2
 OPTION FOR THE DIFFUSION OF VELOCITIES      : 1
 /......................................................................
 /
-&FIN
-
-
-
-

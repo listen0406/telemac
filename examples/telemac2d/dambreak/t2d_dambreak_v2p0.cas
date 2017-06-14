@@ -56,7 +56,7 @@ VELOCITY DIFFUSIVITY            = 0.
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-EQUATIONS                       = 'SAINT-VENANT EF'
+EQUATIONS                       = 'SAINT-VENANT FE'
 NUMBER OF PRIVATE ARRAYS        = 1
 TIDAL FLATS                     = YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS : 1
@@ -76,4 +76,3 @@ MASS-LUMPING ON H : 1.
 CONTINUITY CORRECTION : YES
 FREE SURFACE GRADIENT COMPATIBILITY : 0.9
 /
-&FIN

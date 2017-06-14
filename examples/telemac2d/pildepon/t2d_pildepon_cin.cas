@@ -40,15 +40,14 @@ LAW OF BOTTOM FRICTION = 3
 FRICTION COEFFICIENT   = 40.
 TURBULENCE MODEL       = 1
 VELOCITY DIFFUSIVITY   = 0.021
-INITIAL CONDITIONS     = 'COTE NULLE'
+INITIAL CONDITIONS     = 'ZERO ELEVATION'
 /--------------------------------------------------------------------/
 /   NUMERICAL OPTIONS
 /--------------------------------------------------------------------/
-EQUATIONS              = 'SAINT-VENANT VF'
+EQUATIONS              = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME   = 2
 VARIABLE TIME-STEP     = YES
 DURATION               = 1200.
 TIME STEP              = 0.1
 DESIRED COURANT NUMBER = 0.8
 /----------------------------------------------------------------------/
-&FIN

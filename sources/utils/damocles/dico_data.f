@@ -11,7 +11,7 @@
       ! brief Size for the DEFAUT string
       INTEGER, PARAMETER :: DEFAUT_LEN = 1400
       ! brief Size for the Condition string
-      INTEGER, PARAMETER :: COND_LEN = 500
+      INTEGER, PARAMETER :: COND_LEN = 700
       ! brief Size for the Consigne string
       INTEGER, PARAMETER :: CONSIGNE_LEN = 500
       ! brief Size for the Mnemo string

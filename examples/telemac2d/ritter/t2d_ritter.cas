@@ -47,7 +47,7 @@ VELOCITY DIFFUSIVITY            = 0
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-EQUATIONS                       = 'SAINT-VENANT VF'
+EQUATIONS                       = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME            = 2
 NUMBER OF PRIVATE ARRAYS        = 1
 TIDAL FLATS                     = YES
@@ -64,4 +64,3 @@ INITIAL GUESS FOR H             = 1
 /
 OPTION FOR LIQUID BOUNDARIES    = 2
 /
-&FIN

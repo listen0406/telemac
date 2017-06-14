@@ -21,7 +21,6 @@ RESULTS FILE                                  : t2d_riv_art.res
 TITLE : 'OIL SPILL IN ARTIFICIAL RIVER'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,H,B,T*,N'
-VARIABLES TO BE PRINTED                     : ''
 /
 TIME STEP                                   : 0.02
 NUMBER OF TIME STEPS                        : 35000
@@ -52,7 +51,6 @@ INITIAL ELEVATION                           : 0.45D0
 /
 MASS-BALANCE                                : YES
 SOLVER					    : 1
-SOLVER OPTION				    : 1
 SOLVER ACCURACY                             : 1.E-18
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER     : 70
 PRECONDITIONING			            : 2
@@ -97,6 +95,11 @@ DROGUES FILE                                : oil_displacement.dat
 /                             TRACEUR
 /----------------------------------------------------------------------
 NUMBER OF TRACERS                           : 4
+NAMES OF TRACERS :
+'TRACER 1        NO UNIT         ';
+'TRACER 2        NO UNIT         ';
+'TRACER 3        NO UNIT         ';
+'TRACER 4        NO UNIT         '
 INITIAL VALUES OF TRACERS                   : 0.;0.;0.;0.;0.
 COEFFICIENT FOR DIFFUSION OF TRACERS        : 0.000001
 SOLVER FOR DIFFUSION OF TRACERS             : 4
@@ -104,4 +107,3 @@ ACCURACY FOR DIFFUSION OF TRACERS           : 1.E-20
 IMPLICITATION COEFFICIENT OF TRACERS        : 1
 OPTION FOR THE DIFFUSION OF TRACERS         : 2
 /
-&FIN

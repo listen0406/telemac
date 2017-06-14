@@ -96,6 +96,3 @@ FREE SURFACE GRADIENT COMPATIBILITY          = 0.5 / 0.8
 COMPATIBLE COMPUTATION OF FLUXES             = YES
 CONTINUITY CORRECTION                        = YES
 TREATMENT OF NEGATIVE DEPTHS                 = 2 / geht nur mit tidal options 1
-&FIN
-/
-/

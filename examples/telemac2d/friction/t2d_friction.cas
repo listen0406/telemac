@@ -17,7 +17,6 @@ COMPUTATION CONTINUED = NO
 /    OPTION INPUT OUTPUT
 /----------------------------------------------------------------------/
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,F,Q,W,N,R'
-VARIABLES TO BE PRINTED                  = ''
 NUMBER OF PRIVATE ARRAYS             = 2
 TIME STEP                          = 5
 GRAPHIC PRINTOUT PERIOD   = 10000

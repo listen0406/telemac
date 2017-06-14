@@ -22,7 +22,7 @@ BREACHES DATA FILE     ='breach.txt'
 / ENTREES-SORTIES, GENERALITES
 /---------------------------------------------------------------------
 /
-COMPUTATION CONTINUED =true
+COMPUTATION CONTINUED = YES
 /
 /-------------------------------------------------------------------
 /---
@@ -88,7 +88,7 @@ TREATMENT OF THE LINEAR SYSTEM             =2
 /
 FREE SURFACE GRADIENT COMPATIBILITY =0.9
 /
-INITIAL TIME SET TO ZERO                     =true
+INITIAL TIME SET TO ZERO                     = YES
 /
 TIME STEP                               =0.5
 /
@@ -96,7 +96,7 @@ SUPG OPTION                             =1;2
 /
 DURATION                            =2700
 /
-CONTINUITY CORRECTION                   =true
+CONTINUITY CORRECTION                   = YES
 /
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES, SOLVEUR

@@ -43,7 +43,6 @@ FORTRAN FILE                    : 'user_fortran-v1p0'
 TITLE : 'TELEMAC-2D - Initiation - Calcul numero 1'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,B,H,Q,M,F'
-VARIABLES TO BE PRINTED         : ''
 TIME STEP                       : 5.
 DURATION                        : 10800.
 GRAPHIC PRINTOUT PERIOD         : 24

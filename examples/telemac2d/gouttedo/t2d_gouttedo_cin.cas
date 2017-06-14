@@ -18,12 +18,11 @@
 /
 / HP C3700 compilateur HP  :  50 s  6.2   04/05/2012
 /
-EQUATIONS : 'SAINT-VENANT VF'
+EQUATIONS : 'SAINT-VENANT FV'
 / 0:ROE 1:CINETIQUE ORDRE 1  2:CINETIQUE ORDRE 2
 FINITE VOLUME SCHEME : 2
 VARIABLE TIME-STEP : YES
 DURATION : 4.
-TIME STEP = 0.04
 DESIRED COURANT NUMBER :  0.9
 /
 FORTRAN FILE                    : 'user_fortran'
@@ -34,10 +33,9 @@ RESULTS FILE              : r2d_gouttedo_cin.slf
 /----------------------------------------------------------------------/
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------/
-TITLE = 'TELEMAC 2D : GOUTTE D EAU DANS UN BASSIN$'
+TITLE = 'TELEMAC 2D : GOUTTE D EAU DANS UN BASSIN'
 COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,T1'
-VARIABLES TO BE PRINTED : ' '
 
 /GRAPHIC PRINTOUT PERIOD:100
 /LISTING PRINTOUT PERIOD = 10
@@ -81,3 +79,4 @@ ORIGINAL DATE OF TIME  : 1997; 2;21
 ORIGINAL HOUR OF TIME :   10;21;30
 /
 NUMBER OF TRACERS : 1
+NAMES OF TRACERS : 'TRACER 1        NO UNIT         '

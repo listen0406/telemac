@@ -1,5 +1,5 @@
 
-# coding: utf-8
+# -*- coding: latin-1 -*-
 
 from Accas import *
 class DateJJMMAAAA:
@@ -37,13 +37,14 @@ class Tuple:
 
 
 
-JdC = JDC_CATA (code = 'TELEMAC',
+JdC = JDC_CATA (code = 'STBTEL',
                 execmodul = None,
                 )
 # =======================================================================
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+VERSION_CATALOGUE="TRUNK"
 # -----------------------------------------------------------------------
 GENERALITIES = PROC(nom= "GENERALITIES",op = None,
 # -----------------------------------------------------------------------
@@ -396,15 +397,15 @@ all time steps are to be stored in the results file.""",
     ),
 )
 # -----------------------------------------------------------------------
-INPUT_OUTPUT,_FILES = PROC(nom= "INPUT_OUTPUT,_FILES",op = None,
+INPUT_OUTPUT__FILES = PROC(nom= "INPUT_OUTPUT__FILES",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    NAMES = FACT(statut='o',
+    NAMES = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         FORTRAN_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = 'DEFAUT',
             fr = """Nom du fichier Fortran a soumettre.
 Il ne sert a priori qu''a dimensionner les tableaux utilises par
@@ -418,7 +419,7 @@ subroutines.""",
 #       -----------------------------------
         STEERING_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = '',
             fr = """Nom du fichier contenant les references des fichiers et les options
 du calcul a realiser.""",
@@ -428,7 +429,7 @@ the computation to be made.""",
 #       -----------------------------------
         UNIVERSAL_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = '',
             fr = """Nom du fichier construit par le mailleur, a partir duquel \stbtel va
 travailler.""",
@@ -438,7 +439,7 @@ will work.""",
 #       -----------------------------------
         GEOMETRY_FILE_FOR_TELEMAC = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
             defaut = '',
             fr = """Nom du fichier qui contiendra le maillage mis au format SELAFIN, et
 qui servira pour les calculs \telemac{2D}.""",
@@ -448,7 +449,7 @@ and to be used in \telemac{2D} computations.""",
 #       -----------------------------------
         BOUNDARY_CONDITIONS_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
             defaut = '',
             fr = """Nom du fichier qui contiendra les conditions aux limites lues dans le
 \telkey{FICHIER UNIVERSEL}, et qui servira pour les calculs
@@ -464,7 +465,7 @@ computation domain boundaries).""",
 #       -----------------------------------
         BOTTOM_TOPOGRAPHY_FILES = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'), min= 5, max= 5,
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = ';;;;',
             fr = """Nom du fichier contenant la bathymetrie (au standard SINUSX), qui
 servira pour la definition, par interpolation, de la profondeur en
@@ -476,7 +477,7 @@ at each point of the mesh.""",
 #       -----------------------------------
         MESH_ADDITIONAL_DATA_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = '',
             fr = """Nom du fichier additionnel. Ce fichier a une signification
 differente en fonction du mailleur choisi.
@@ -503,7 +504,7 @@ type of mesh generator.
 #       -----------------------------------
         OUTPUT_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
             defaut = '',
             fr = """Nom du fichier converti""",
             ang = """Name of the converted file""",
@@ -511,7 +512,7 @@ type of mesh generator.
 #       -----------------------------------
         BOUNDARY_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = '',
             fr = """Nom du fichier des conditions limites""",
             ang = """Name of the boundary condition file""",
@@ -519,7 +520,7 @@ type of mesh generator.
 #       -----------------------------------
         LOG_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = '',
             fr = """Nom du fichier complementaire pour le format UNV""",
             ang = """Name of the complementary file for the UNV format""",
@@ -527,7 +528,7 @@ type of mesh generator.
 #       -----------------------------------
         OUTPUT_BOUNDARY_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
             defaut = '',
             fr = """Nom du fichier des conditions limites pour le fichier converti""",
             ang = """Name of the boundary file for the converted file""",
@@ -535,14 +536,24 @@ type of mesh generator.
 #       -----------------------------------
         OUTPUT_LOG_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
             defaut = '',
             fr = """Nom du fichier complementaire pour le fichier converti""",
             ang = """Name of the complementary file for the converted file""",
         ),
+#       -----------------------------------
+        BOUNDARY_UNIVERSAL_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Nom du fichier construit par le mailleur, a partir duquel \stbtel va
+travailler.""",
+            ang = """Name of the file created by the mesh generator, and from which \stbtel
+will work.""",
+        ),
     ),
 #   -----------------------------------
-    STANDARD_I/O = FACT(statut='o',
+    STANDARD_I/O = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         BINARY_STANDARD = SIMP(statut ='f',
@@ -616,10 +627,10 @@ FILE}. It will be selected among the following:
     ),
 )
 # -----------------------------------------------------------------------
-INPUT_OUTPUT,_INFORMATION = PROC(nom= "INPUT_OUTPUT,_INFORMATION",op = None,
+INPUT_OUTPUT__INFORMATION = PROC(nom= "INPUT_OUTPUT__INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    COMPUTATION_ENVIRONMENT = FACT(statut='o',
+    COMPUTATION_ENVIRONMENT = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         BIBLIOTHEQUES = SIMP(statut ='f',
@@ -633,7 +644,7 @@ INPUT_OUTPUT,_INFORMATION = PROC(nom= "INPUT_OUTPUT,_INFORMATION",op = None,
         RELEASE = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
-            defaut = 'V7P1',
+            defaut = 'TRUNK',
             fr = """Numeros de version respectivement des bibliotheques
         stbtel,damo,util,hp""",
             ang = """Version numbers of STBTEL, DAMO, UTIL, HP libraries, respectively.""",
@@ -648,7 +659,7 @@ INPUT_OUTPUT,_INFORMATION = PROC(nom= "INPUT_OUTPUT,_INFORMATION",op = None,
         ),
     ),
 #   -----------------------------------
-    COMPUTATIONAL_INFORMATION = FACT(statut='o',
+    COMPUTATIONAL_INFORMATION = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         DESCRIPTION_OF_LIBRARIES = SIMP(statut ='f',
@@ -723,7 +734,7 @@ SERAFIN.""",
         ang = """Specify output file format""",
     ),
 #   -----------------------------------
-    TRANSLATION_INFO = FACT(statut='o',
+    TRANSLATION_INFO = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         TRANSLATION = SIMP(statut ='f',
@@ -767,10 +778,17 @@ FILES = PROC(nom= "FILES",op = None,
         ang = """File names of the used files""",
     ),
 )
-Ordre_des_commandes = (
+Ordre_Des_Commandes = (
 'GENERALITIES',
-'INPUT_OUTPUT,_FILES',
+'INPUT_OUTPUT__FILES',
 'MESH_GENERATOR',
-'INPUT_OUTPUT,_INFORMATION',
+'INPUT_OUTPUT__INFORMATION',
+'CONVERTER_INFO',
+'FILES')
+Classement_Commandes_Ds_Arbre = (
+'GENERALITIES',
+'INPUT_OUTPUT__FILES',
+'MESH_GENERATOR',
+'INPUT_OUTPUT__INFORMATION',
 'CONVERTER_INFO',
 'FILES')

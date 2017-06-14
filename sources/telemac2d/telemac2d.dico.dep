@@ -181,7 +181,7 @@ DIFFUSION_OF_TRACERS == True
 DIFFUSION OF TRACERS
 COEFFICIENT FOR DIFFUSION OF TRACERS
 2 1
-LAW_OF_TRACERS_DEGRADATION == 'F(T90) LAW'
+'F(T90) LAW' in LAW_OF_TRACERS_DEGRADATION
 LAW OF TRACERS DEGRADATION
 COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
 2 1
@@ -192,10 +192,6 @@ INITIAL ELEVATION
 INITIAL_CONDITIONS == 'CONSTANT DEPTH'
 INITIAL CONDITIONS
 INITIAL DEPTH
-2 3
-INITIAL_CONDITIONS == 'TPXO SATELLITE ALTIMETRY'
-INITIAL CONDITIONS
-ASCII DATABASE FOR TIDE
 1 -4
 INITIAL_CONDITIONS == 'SPECIAL'
 INITIAL CONDITIONS
@@ -213,11 +209,6 @@ SOLVER OPTION
 BREACH == True
 BREACH
 BREACHES DATA FILE
-3 1
-VALIDATION == True
-VALIDATION
-REFERENCE FILE FORMAT
-REFERENCE FILE
 1 -1
 ELEMENTS_MASKED_BY_USER == True
 ELEMENTS MASKED BY USER
@@ -245,13 +236,13 @@ FINITE VOLUME SCHEME
 1 -1
 DISCRETIZATIONS_IN_SPACE != None
 DISCRETIZATIONS IN SPACE
-Choix de la discretisation pour chaque variable ces coefficients sont respectivement appliques a 1) U et V 2) H 3) T 4) K ET EPSILON
-Choice of space discretisation for every variable These coefficients are applied respectively to 1) U and V 2) H 3) T 4) K and EPSILON
+Choix de la discretisation pour chaque variable. Ces coefficients sont respectivement appliques a 1) U et V 2) H 3) T 4) K ET EPSILON
+Choice of space discretisation for every variable. These coefficients are applied respectively to 1) U and V 2) H 3) T 4) K and EPSILON
 1 -1
 TYPE_OF_ADVECTION != None
 TYPE OF ADVECTION
-Choix de la discretisation pour chaque variable ces coefficients sont respectivement appliques a 1) U et V 2) H 3) T 4) K ET EPSILON
-Choice of space discretisation for every variable These coefficients are applied respectively to 1) U and V 2) H 3) T 4) K and EPSILON
+Choix de la discretisation pour chaque variable. Ces coefficients sont respectivement appliques a 1) U et V 2) H 3) T 4) K ET EPSILON
+Choice of space discretisation for every variable. These coefficients are applied respectively to 1) U and V 2) H 3) T 4) K and EPSILON
 666 666
 TIDAL FLATS INFO
 f
@@ -312,4 +303,10 @@ f
 CULVERTS
 f
 BREACHES
+f
+SOURCES TRA
+f
+METEOROLOGY TRA
+f
+BOUNDARY CONDITIONS FOR TRACERS
 f

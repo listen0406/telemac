@@ -1,5 +1,5 @@
 
-# coding: utf-8
+# -*- coding: latin-1 -*-
 
 from Accas import *
 class DateJJMMAAAA:
@@ -37,15 +37,16 @@ class Tuple:
 
 
 
-JdC = JDC_CATA (code = 'TELEMAC',
+JdC = JDC_CATA (code = 'WAQTEL',
                 execmodul = None,
                 )
 # =======================================================================
 # Catalog entry for the MAP function : c_pre_interfaceBody_mesh
 # =======================================================================
 
+VERSION_CATALOGUE="TRUNK"
 # -----------------------------------------------------------------------
-INPUT_OUTPUT,_FILES = PROC(nom= "INPUT_OUTPUT,_FILES",op = None,
+INPUT_OUTPUT__FILES = PROC(nom= "INPUT_OUTPUT__FILES",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
     RESULTS_FILE_FORMAT = SIMP(statut ='f',
@@ -116,7 +117,7 @@ Possible values are:
 - MED     : MED format based on HDF5""",
     ),
 #   -----------------------------------
-    NAMES = FACT(statut='o',
+    NAMES = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         STEERING_FILE = SIMP(statut ='f',
@@ -131,7 +132,7 @@ computation Written by the user.""",
 #       -----------------------------------
         FORTRAN_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             defaut = 'DEFAUT',
             fr = """Nom du fichier FORTRAN a soumettre.""",
             ang = """Name of FORTRAN file to be submitted.""",
@@ -139,7 +140,7 @@ computation Written by the user.""",
 #       -----------------------------------
         BOUNDARY_CONDITIONS_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
+            typ = ('Fichier','All Files (*)'), max='**',
             fr = """Nom du fichier contenant les types de conditions aux limites.
 Ce fichier est rempli de facon automatique par le mailleur au moyen de
 couleurs affectees aux noeuds des frontieres du domaine de calcul.""",
@@ -147,13 +148,63 @@ couleurs affectees aux noeuds des frontieres du domaine de calcul.""",
 This file is filled automatically by the mesh generator through
 through colours that are assigned to the boundary nodes.""",
         ),
+#       -----------------------------------
+        AED2_STEERING_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Nom du fichier contenant les parametres AED2 du calcul
+QE a realiser.""",
+            ang = """Name of the file containing AED2 parameters of the WAQ
+computation.""",
+        ),
+#       -----------------------------------
+        AED2_PHYTOPLANKTON_STEERING_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Nom du fichier contenant les parametres phytoplancton AED2 du ca
+QE a realiser.""",
+            ang = """Name of the file containing AED2 phytoplankton parameters of th
+computation.""",
+        ),
+#       -----------------------------------
+        AED2_ZOOPLANKTON_STEERING_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Nom du fichier contenant les parametres zooplancton AED2 du calc
+QE a realiser.""",
+            ang = """Name of the file containing AED2 zooplankton parameters of the
+computation.""",
+        ),
+#       -----------------------------------
+        AED2_PATHOGEN_STEERING_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Nom du fichier contenant les parametres pathogenes AED2 du calcu
+QE a realiser.""",
+            ang = """Name of the file containing AED2 pathogen parameters of the WAQ
+computation.""",
+        ),
+#       -----------------------------------
+        AED2_BIVALVE_STEERING_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Nom du fichier contenant les parametres bivalves AED2 du calcul
+QE a realiser.""",
+            ang = """Name of the file containing AED2 bivalve parameters of the WAQ
+computation.""",
+        ),
     ),
 )
 # -----------------------------------------------------------------------
-INPUT_OUTPUT,_INFORMATION = PROC(nom= "INPUT_OUTPUT,_INFORMATION",op = None,
+INPUT_OUTPUT__INFORMATION = PROC(nom= "INPUT_OUTPUT__INFORMATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    COMPUTATIONAL_INFORMATION = FACT(statut='o',
+    COMPUTATIONAL_INFORMATION = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         WAQ_CASE_TITLE = SIMP(statut ='f',
@@ -168,7 +219,7 @@ This title shall be marked on the printouts.""",
         RELEASE = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
-            defaut = 'V7P0',
+            defaut = 'TRUNK',
             fr = """Numero de version des bibliotheques utilisees par WAQTEL.""",
             ang = """Release of the libraries used by WAQTEL.""",
         ),
@@ -198,7 +249,7 @@ This title shall be marked on the printouts.""",
         ),
     ),
 #   -----------------------------------
-    COMPUTATION_ENVIRONMENT = FACT(statut='o',
+    COMPUTATION_ENVIRONMENT = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         DICTIONARY = SIMP(statut ='f',
@@ -211,7 +262,7 @@ This title shall be marked on the printouts.""",
     ),
 )
 # -----------------------------------------------------------------------
-IN_OUT,WQ = PROC(nom= "IN_OUT,WQ",op = None,
+IN_OUT_WQ = PROC(nom= "IN_OUT_WQ",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
     WATER_QUALITY_PRINTOUT_PERIOD = SIMP(statut ='o',
@@ -223,12 +274,12 @@ IN_OUT,WQ = PROC(nom= "IN_OUT,WQ",op = None,
     ),
 )
 # -----------------------------------------------------------------------
-INPUT_OUTPUT,_GRAPHICS_AND_LISTING = PROC(nom= "INPUT_OUTPUT,_GRAPHICS_AND_LISTING",op = None,
+INPUT_OUTPUT__GRAPHICS_AND_LISTING = PROC(nom= "INPUT_OUTPUT__GRAPHICS_AND_LISTING",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
     VARIABLES_FOR_WAQ_PRINTOUTS = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'TXM',
+        typ = 'TXM', max='**',
         into = ['to edit !!!'],
         defaut = '',
         fr = """Noms des variables que l''utilisateur veut ecrire dans
@@ -244,7 +295,7 @@ RESULTS = PROC(nom= "RESULTS",op = None,
 #   -----------------------------------
     WAQ_VARIABLES_TO_BE_PRINTED = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'TXM',
+        typ = 'TXM', max='**',
         into = ['� editer'],
         defaut = '',
         fr = """Nom des variables que l''utilisateur desire ecrire sur
@@ -256,7 +307,7 @@ it is done in the graphic results file.""",
 #   -----------------------------------
     RESULTS_FILE = SIMP(statut ='f',
 #   -----------------------------------
-        typ = ('Fichier','All Files (*)','Sauvegarde'), min=0, max='**',
+        typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
         fr = """Nom du fichier dans lequel seront ecrits les resultats avec
 une periodicite donnee par le mot cle PERIODE DE SORTIE QUALITE D EAU.""",
         ang = """Name of the file into wich the computation results shall be
@@ -279,7 +330,7 @@ DATA_FILES = PROC(nom= "DATA_FILES",op = None,
 #   -----------------------------------
     GEOMETRY_FILE = SIMP(statut ='f',
 #   -----------------------------------
-        typ = ('Fichier','All Files (*)'), min=0, max='**',
+        typ = ('Fichier','All Files (*)'), max='**',
         defaut = '',
         fr = """fichier de geometrie, pareil que celui de telemac2d""",
         ang = """geometry file same as the telemac2d one""",
@@ -287,7 +338,7 @@ DATA_FILES = PROC(nom= "DATA_FILES",op = None,
 #   -----------------------------------
     HYDRODYNAMIC_FILE = SIMP(statut ='f',
 #   -----------------------------------
-        typ = ('Fichier','All Files (*)'), min=0, max='**',
+        typ = ('Fichier','All Files (*)'), max='**',
         defaut = '',
         fr = """fichier des donnees hydrodynamiqes provenant de telemac2d""",
         ang = """hydrodynamic data file coming from telemac2d""",
@@ -295,7 +346,7 @@ DATA_FILES = PROC(nom= "DATA_FILES",op = None,
 #   -----------------------------------
     REFERENCE_FILE = SIMP(statut ='f',
 #   -----------------------------------
-        typ = ('Fichier','All Files (*)'), min=0, max='**',
+        typ = ('Fichier','All Files (*)'), max='**',
         defaut = '',
         fr = """Nom du fichier servant a valider le calcul.
 Si VALIDATION = OUI, les resultats du calcul vont etre
@@ -331,7 +382,7 @@ going to be compared with.""",
 #   -----------------------------------
     DEBUGGER = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'I', min=0, max='**',
+        typ = 'I',
         defaut = [0],
         fr = """Pour imprimer la sequence des appels, mettre 1""",
         ang = """If 1, calls of subroutines will be printed in the listing""",
@@ -365,7 +416,7 @@ SUSPENSION = PROC(nom= "SUSPENSION",op = None,
 #   -----------------------------------
     DISPERSION_ALONG_THE_FLOW = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'R', min=0, max='**',
+        typ = 'R',
         defaut = [1.E-2],
         fr = """""",
         ang = """""",
@@ -373,7 +424,7 @@ SUSPENSION = PROC(nom= "SUSPENSION",op = None,
 #   -----------------------------------
     DISPERSION_ACROSS_THE_FLOW = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'R', min=0, max='**',
+        typ = 'R',
         defaut = [1.E-2],
         fr = """""",
         ang = """""",
@@ -383,12 +434,12 @@ SUSPENSION = PROC(nom= "SUSPENSION",op = None,
 WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    EUTROPHICATION = FACT(statut='o',
+    EUTROPHICATION = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         CONSTANT_OF_DEGRADATION_OF_ORGANIC_LOAD_K120 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.35],
             fr = """en J-1""",
             ang = """in J-1""",
@@ -396,7 +447,7 @@ WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 #       -----------------------------------
         CONSTANT_FOR_THE_NITRIFICATION_KINETIC_K520 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.35],
             fr = """EN J-1""",
             ang = """IN J-1""",
@@ -404,7 +455,7 @@ WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 #       -----------------------------------
         OXYGENE_PRODUCED_BY_PHOTOSYNTHESIS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.15],
             fr = """EN MgO2/MicroGChLA""",
             ang = """IN MgO2/MicroGChLA""",
@@ -412,7 +463,7 @@ WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 #       -----------------------------------
         CONSUMED_OXYGEN_BY_NITRIFICATION = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [5.2],
             fr = """EN MgO2/MgNH4""",
             ang = """IN MgO2/MgNH4""",
@@ -420,7 +471,7 @@ WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 #       -----------------------------------
         BENTHIC_DEMAND = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.1],
             fr = """EN gO2/m2/J""",
             ang = """IN gO2/m2/J""",
@@ -428,7 +479,7 @@ WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 #       -----------------------------------
         K2_REAERATION_COEFFICIENT = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.9],
             fr = """EN J-1""",
             ang = """IN J-1""",
@@ -436,7 +487,7 @@ WAQ_PARAMETERS = PROC(nom= "WAQ_PARAMETERS",op = None,
 #       -----------------------------------
         FORMULA_FOR_COMPUTING_K2 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'I', min=0, max='**',
+            typ = 'I',
             defaut = [1],
             fr = """DONNE LE CHOIX DE CALCUL DE LA FORMULE DE K2 DE LA
 REAERATION NATURELLE, LES OPTIONS SONT LES SUIVANTS:
@@ -456,9 +507,9 @@ OPTIONS ARE:
   5- FORMULA OF ??""",
         ),
 #       -----------------------------------
-        O2_SATURATION_DENSITY_OF_WATER_(CS) = SIMP(statut ='f',
+        O2_SATURATION_DENSITY_OF_WATER__CS_ = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [11.],
             fr = """EN Mg/l""",
             ang = """IN Mg/l""",
@@ -466,7 +517,7 @@ OPTIONS ARE:
 #       -----------------------------------
         FORMULA_FOR_COMPUTING_CS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'I', min=0, max='**',
+            typ = 'I',
             defaut = [0],
             fr = """EN J-1, LES OPTIONS SONT LES SUIVANTES:
    0: CONSTANTE
@@ -480,7 +531,7 @@ OPTIONS ARE:
 #       -----------------------------------
         SEDIMENTATION_VELOCITY_OF_ORGANIC_PHOSPHORUS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.],
             fr = """EN M/S""",
             ang = """IN M/S""",
@@ -488,7 +539,7 @@ OPTIONS ARE:
 #       -----------------------------------
         SEDIMENTATION_VELOCITY_OF_NON_ALGAL_NITROGEN = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.],
             fr = """EN M/S""",
             ang = """IN M/S""",
@@ -512,7 +563,7 @@ OPTIONS ARE:
 #       -----------------------------------
         VEGETAL_TURBIDITY_COEFFICIENT_WITHOUT_PHYTO = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.],
             fr = """COEFFICIENT DE TURBIDITE VEGETALE SANS
         PHYTOPLANCTONS - EN m-1""",
@@ -522,7 +573,7 @@ OPTIONS ARE:
 #       -----------------------------------
         PARAMETER_OF_CALIBRATION_OF_SMITH_FORMULA = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [120.],
             fr = """EN W/m2""",
             ang = """IN W/m2""",
@@ -530,7 +581,7 @@ OPTIONS ARE:
 #       -----------------------------------
         CONSTANT_OF_HALF_SATURATION_WITH_PHOSPHATE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.005],
             fr = """EN mgP/l""",
             ang = """IN mgP/l""",
@@ -538,7 +589,7 @@ OPTIONS ARE:
 #       -----------------------------------
         CONSTANT_OF_HALF_SATURATION_WITH_NITROGEN = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.03],
             fr = """en mgN/l""",
             ang = """in mgN/l""",
@@ -554,7 +605,7 @@ OPTIONS ARE:
 #       -----------------------------------
         RESPIRATION_RATE_OF_ALGAL_BIOMASS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.05],
             fr = """EN J-1, POUR 20 C""",
             ang = """IN J-1, FOR 20 c""",
@@ -562,7 +613,7 @@ OPTIONS ARE:
 #       -----------------------------------
         PROPORTION_OF_PHOSPHORUS_WITHIN_PHYTO_CELLS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.0025],
             fr = """EN Mgp/microgchla""",
             ang = """IN Mgp/microgchla""",
@@ -570,7 +621,7 @@ OPTIONS ARE:
 #       -----------------------------------
         PERCENTAGE_OF_PHYSPHORUS_ASSIMILABLE_IN_DEAD_PHYTO = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.5],
             fr = """EN POURCENTAGE""",
             ang = """IN PERCENTAGE""",
@@ -578,7 +629,7 @@ OPTIONS ARE:
 #       -----------------------------------
         RATE_OF_TRANSFORMATION_OF_POR_TO_PO4 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.03],
             fr = """EN J-1""",
             ang = """IN J-1""",
@@ -586,7 +637,7 @@ OPTIONS ARE:
 #       -----------------------------------
         PROPORTION_OF_NITROGEN_WITHIN_PHYTO_CELLS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.0035],
             fr = """(fn IN DOCS) EN Mgp/microgchla""",
             ang = """IN Mgp/microgchla""",
@@ -594,7 +645,7 @@ OPTIONS ARE:
 #       -----------------------------------
         PERCENTAGE_OF_NITROGEN_ASSIMILABLE_IN_DEAD_PHYTO = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.5],
             fr = """(dtn IN DOC) EN POURCENTAGE""",
             ang = """IN PERCENTAGE""",
@@ -610,7 +661,7 @@ OPTIONS ARE:
 #       -----------------------------------
         SEDIMENTATION_VELOCITY_OF_ORGANIC_LOAD = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.],
             fr = """EN M/S""",
             ang = """IN M/S""",
@@ -618,7 +669,7 @@ OPTIONS ARE:
 #       -----------------------------------
         CONSTANT_OF_DEGRADATION_OF_ORGANIC_LOAD_K1 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.25],
             fr = """en J-1""",
             ang = """in J-1""",
@@ -626,7 +677,7 @@ OPTIONS ARE:
 #       -----------------------------------
         CONSTANT_OF_NITRIFICATION_KINETIC_K4 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.35],
             fr = """en J-1""",
             ang = """in J-1""",
@@ -634,7 +685,7 @@ OPTIONS ARE:
 #       -----------------------------------
         PHOTOSYNTHESIS_P = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [1.],
             fr = """en mgO2/J/l""",
             ang = """in mgO2/J:l""",
@@ -642,7 +693,7 @@ OPTIONS ARE:
 #       -----------------------------------
         VEGERAL_RESPIRATION_R = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.06],
             fr = """en mgO2/J/l""",
             ang = """in mgO2/J/l""",
@@ -650,7 +701,7 @@ OPTIONS ARE:
 #       -----------------------------------
         WATER_TEMPERATURE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [7.],
             fr = """en $^{circ}$C, TEMPERATURE MOYENNE DE L EAU
      NECESSAIRE POUR CALCULER LES VALEURS DE CS""",
@@ -660,7 +711,7 @@ OPTIONS ARE:
 #       -----------------------------------
         EROSION_RATE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.],
             fr = """""",
             ang = """""",
@@ -668,7 +719,7 @@ OPTIONS ARE:
 #       -----------------------------------
         SEDIMENTATION_CRITICAL_STRESS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [5.],
             fr = """en PA""",
             ang = """in PA""",
@@ -676,7 +727,7 @@ OPTIONS ARE:
 #       -----------------------------------
         CRITICAL_STRESS_OF_RESUSPENSION = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [1000.],
             fr = """en PA""",
             ang = """in PA""",
@@ -684,7 +735,7 @@ OPTIONS ARE:
 #       -----------------------------------
         SEDIMENT_SETTLING_VELOCITY = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [6.E-6],
             fr = """en M/S""",
             ang = """in M/S""",
@@ -692,7 +743,7 @@ OPTIONS ARE:
 #       -----------------------------------
         EXPONENETIAL_DESINTEGRATION_CONSTANT = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [1.13E-7],
             fr = """en S-1, loi de decroissance exponentielle comme celle de la
          radioactivite""",
@@ -701,7 +752,7 @@ OPTIONS ARE:
 #       -----------------------------------
         COEFFICIENT_OF_DISTRIBUTION = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [1775.],
             fr = """en M3/KG ou l/g""",
             ang = """in M3/KG or l/g""",
@@ -709,7 +760,7 @@ OPTIONS ARE:
 #       -----------------------------------
         CONSTANT_OF_DESORPTION_KINETIC = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [2.5E-7],
             fr = """en S-1""",
             ang = """in S-1""",
@@ -717,7 +768,7 @@ OPTIONS ARE:
 #       -----------------------------------
         WATER_SPECIFIC_HEAT = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [4180.],
             fr = """en J/KG$^{circ}$C""",
             ang = """in J/KG$^{circ}$C""",
@@ -725,7 +776,7 @@ OPTIONS ARE:
 #       -----------------------------------
         AIR_SPECIFIC_HEAT = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [1005.],
             fr = """en J/KG$^{circ}$C""",
             ang = """in J/KG$^{circ}$C""",
@@ -764,12 +815,12 @@ OPTIONS ARE:
         ),
     ),
 #   -----------------------------------
-    BIOMASS = FACT(statut='o',
+    BIOMASS = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         RATE_OF_TRANSFORMATION_OF_NOR_TO_NO3 = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [0.],
             fr = """TAUX DE TRANSFORMATION DU NOR EN NO3 PAR LE BIAIS DE LA
         MINERALISATION BACTERIENNE EN J-1""",
@@ -788,12 +839,12 @@ OPTIONS ARE:
         ),
     ),
 #   -----------------------------------
-    SOURCES = FACT(statut='o',
+    SOURCES = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         WEIR_REAERATION_COEFFICIENT_RS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R', min=0, max='**',
+            typ = 'R',
             defaut = [1.0],
             fr = """EN J-1""",
             ang = """IN J-1""",
@@ -801,7 +852,7 @@ OPTIONS ARE:
 #       -----------------------------------
         FORMULA_FOR_COMPUTING_RS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'I', min=0, max='**',
+            typ = 'I',
             defaut = [0],
             fr = """DONNE LE CHOIX DE CALCUL DE LA FORMULE DE RS DE LA
 REAERATION NATURELLE AU NIVEAU DES SEUILS,
@@ -838,7 +889,7 @@ PHYSICAL_PARAMETERS = PROC(nom= "PHYSICAL_PARAMETERS",op = None,
 #   -----------------------------------
     ATMOSPHERE_WATER_EXCHANGE_MODEL = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'TXM', min=0, max='**',
+        typ = 'TXM',
         into = ["NO MODEL","LINEARISED FORMULA AT THE FREE SURFACE","MODEL WITH COMPLETE BALANCE"],
         defaut = ["NO MODEL"],
         fr = """Choix du modele d echanges entre l eau et l atmosphere""",
@@ -856,7 +907,7 @@ PHYSICAL_PARAMETERS = PROC(nom= "PHYSICAL_PARAMETERS",op = None,
 #   -----------------------------------
     COEFFICIENT_TO_CALIBRATE_THE_ATMOSPHERE_WATER_EXCHANGE_MODEL = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'R', min=0, max='**',
+        typ = 'R',
         defaut = [0.0025],
         fr = """Valeur du coefficient de calage pour la fonction de vent
 dans les modeles d echanges eau-atmosphere
@@ -870,7 +921,7 @@ A value between 0.0017 and 0.0035 is advised""",
 #   -----------------------------------
     EVAPORATION_RATE = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'R', min=0, max='**',
+        typ = 'R',
         defaut = [0.],
         fr = """taux d evaporation- meme unite que la pluie en m3/s/m2""",
         ang = """rate of evaporation - same unit as rainfall in m3/s/m2""",
@@ -888,7 +939,7 @@ See GLM.""",
     ),
 )
 # -----------------------------------------------------------------------
-BIOMASS,WQ = PROC(nom= "BIOMASS,WQ",op = None,
+BIOMASS_WQ = PROC(nom= "BIOMASS_WQ",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
     METHOD_OF_COMPUTATION_OF_RAY_EXCTINCTION_COEFFICIENT = SIMP(statut ='o',
@@ -911,17 +962,17 @@ FILES = PROC(nom= "FILES",op = None,
 #   -----------------------------------
     LIST_OF_FILES = SIMP(statut ='f',
 #   -----------------------------------
-        typ = 'TXM', min= 7, max= 7,
-        defaut = 'STEERING FILE;RESULTS FILE;GEOMETRY FILE;BOUNDARY CONDITIONS FILE;FICHIER HYDRODYNAMIQUE;REFERENCE FILE;DICTIONARY',
+        typ = 'TXM', min=12, max=12,
+        defaut = 'STEERING FILE;RESULTS FILE;GEOMETRY FILE;BOUNDARY CONDITIONS FILE;FICHIER HYDRODYNAMIQUE;REFERENCE FILE;DICTIONARY;AED2 STEERING FILE;AED2 PHYTOPLANKTON STEERING FILE;AED2 ZOOPLANKTON STEERING FILE;AED2 PATHOGEN STEERING FILE;AED2 BIVALVE STEERING FILE',
         fr = """Noms des fichiers exploites par le code""",
         ang = """File names of the used files""",
     ),
 )
-Ordre_des_commandes = (
-'INPUT_OUTPUT,_FILES',
-'INPUT_OUTPUT,_INFORMATION',
-'IN_OUT,WQ',
-'INPUT_OUTPUT,_GRAPHICS_AND_LISTING',
+Ordre_Des_Commandes = (
+'INPUT_OUTPUT__FILES',
+'INPUT_OUTPUT__INFORMATION',
+'IN_OUT_WQ',
+'INPUT_OUTPUT__GRAPHICS_AND_LISTING',
 'RESULTS',
 'DATA_FILES',
 'MISCELLANEOUS',
@@ -929,5 +980,19 @@ Ordre_des_commandes = (
 'SUSPENSION',
 'WAQ_PARAMETERS',
 'PHYSICAL_PARAMETERS',
-'BIOMASS,WQ',
+'BIOMASS_WQ',
+'FILES')
+Classement_Commandes_Ds_Arbre = (
+'INPUT_OUTPUT__FILES',
+'INPUT_OUTPUT__INFORMATION',
+'IN_OUT_WQ',
+'INPUT_OUTPUT__GRAPHICS_AND_LISTING',
+'RESULTS',
+'DATA_FILES',
+'MISCELLANEOUS',
+'PHYSICS',
+'SUSPENSION',
+'WAQ_PARAMETERS',
+'PHYSICAL_PARAMETERS',
+'BIOMASS_WQ',
 'FILES')

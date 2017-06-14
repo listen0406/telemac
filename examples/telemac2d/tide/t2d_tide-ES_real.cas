@@ -2,13 +2,14 @@
 /                       INFORMATIC ENVIRONMENT
 /----------------------------------------------------------------------/
 /
+TITLE = 'TIDE ES REAL TEST CASE'
 FORTRAN FILE                       : 'user_fortran'
 BOUNDARY CONDITIONS FILE           : geo_tide.cli
 GEOMETRY FILE                      : geo_tide.slf
 / BINARY DATABASES FOR TIDE TO BE DOWNLOADED ON
 / http://volkov.oce.orst.edu/tides/region.html European Shelf
-BINARY DATABASE 1 FOR TIDE         : hf.ES2008.out
-BINARY DATABASE 2 FOR TIDE         : uv.ES2008.out
+/BINARY DATABASE 1 FOR TIDE         : hf.ES2008.out
+/BINARY DATABASE 2 FOR TIDE         : uv.ES2008.out
 RESULTS FILE                       : t2d_tide-ES_real.slf
 /
 /----------------------------------------------------------------------/
@@ -92,4 +93,3 @@ MASS-LUMPING ON H                               : 1.
 CONTINUITY CORRECTION                           : YES
 TREATMENT OF NEGATIVE DEPTHS                    : 2
 /
-&FIN

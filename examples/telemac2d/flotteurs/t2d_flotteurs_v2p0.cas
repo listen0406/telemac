@@ -48,7 +48,6 @@ DROGUES FILE              : flo.dat
 TITLE : 'TELEMAC-2D - Initiation - Calcul numero 2'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS  : 'U,V,S,B,H,Q,M,F,L'
-VARIABLES TO BE PRINTED          : ''
 TIME STEP                        : 5.
 NUMBER OF TIME STEPS             : 1440
 GRAPHIC PRINTOUT PERIOD          : 72
@@ -89,4 +88,3 @@ CONTROL SECTIONS                             : 56;211;286;43
 NUMBER OF DROGUES                            : 100
 PRINTOUT PERIOD FOR DROGUES                  : 60
 /DEBUGGER : 1
-&FIN

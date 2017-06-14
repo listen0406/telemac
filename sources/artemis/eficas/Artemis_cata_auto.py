@@ -1,5 +1,5 @@
 
-# coding: utf-8
+# -*- coding: latin-1 -*-
 
 from Accas import *
 class DateJJMMAAAA:
@@ -37,7 +37,7 @@ class Tuple:
 
 
 
-JdC = JDC_CATA (code = 'TELEMAC',
+JdC = JDC_CATA (code = 'ARTEMIS',
                 execmodul = None,
                 )
 # =======================================================================
@@ -46,155 +46,51 @@ JdC = JDC_CATA (code = 'TELEMAC',
 
 VERSION_CATALOGUE="TRUNK"
 # -----------------------------------------------------------------------
-INPUT_OUTPUT = PROC(nom= "INPUT_OUTPUT",op = None,
+INPUT_OUTPUT_FILES = PROC(nom= "INPUT_OUTPUT_FILES",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    FILES = FACT(statut='f',
+    NAMES = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
-        GEOMETRY_FILE_FORMAT = SIMP(statut ='f',
+        GEOMETRY_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM',
-            into = ['SERAFIN','SERAFIND','MED'],
-            defaut = 'SERAFIN?',
-            fr = """Format du fichier de geometrie.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-            ang = """Geometry file format.
-Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5""",
+            typ = ('Fichier','All Files (*)'), max='**',
+            fr = """Nom du fichier contenant le maillage du calcul a realiser.""",
+            ang = """Name of the file which contains the computational mesh.""",
         ),
 #       -----------------------------------
-        RESULTS_FILE_FORMAT = SIMP(statut ='f',
+        FORTRAN_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM',
-            into = ['SERAFIN','SERAFIND','MED'],
-            defaut = 'SERAFIN?',
-            fr = """Format du fichier de resultats.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-            ang = """Results file format. Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5""",
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = 'DEFAUT',
+            fr = """Nom du fichier FORTRAN a soumettre.""",
+            ang = """Name of the FORTRAN file used for the computation.""",
         ),
 #       -----------------------------------
-        REFERENCE_FILE_FORMAT = SIMP(statut ='f',
+        STEERING_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM',
-            into = ['SERAFIN','SERAFIND','MED'],
-            defaut = 'SERAFIN?',
-            fr = """Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-            ang = """Previous computation results file format.
-Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5""",
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Nom du fichier contenant les parametres du calcul a realiser.""",
+            ang = """Name of the steering file used for the computation.""",
         ),
 #       -----------------------------------
-        TOMAWAC_DATA_FILE_1_FORMAT = SIMP(statut ='f',
+        BOUNDARY_CONDITIONS_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM',
-            into = ['SERAFIN','SERAFIND','MED'],
-            defaut = 'SERAFIN?',
-            fr = """Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-            ang = """Previous computation results file format.
-Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5""",
-        ),
-#       -----------------------------------
-        BINARY_DATA_FILE_1_FORMAT = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'TXM',
-            into = ['SERAFIN','SERAFIND','MED'],
-            defaut = 'SERAFIN?',
-            fr = """Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-            ang = """Previous computation results file format.
-Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5""",
-        ),
-#       -----------------------------------
-        BINARY_DATA_FILE_2_FORMAT = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'TXM',
-            into = ['SERAFIN','SERAFIND','MED'],
-            defaut = 'SERAFIN?',
-            fr = """Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-            ang = """Previous computation results file format.
-Possible values are:
-- SERAFIN : classical single precision format in Telemac;
-- SERAFIND: classical double precision format in Telemac;
-- MED     : MED format based on HDF5""",
-        ),
-#       -----------------------------------
-        NAMES = FACT(statut='f',
-#       -----------------------------------
-#           -----------------------------------
-            GEOMETRY_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                fr = """Nom du fichier contenant le maillage du calcul a realiser.""",
-                ang = """Name of the file which contains the computational mesh.""",
-            ),
-#           -----------------------------------
-            FORTRAN_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = 'DEFAUT',
-                fr = """Nom du fichier FORTRAN a soumettre.""",
-                ang = """Name of the FORTRAN file used for the computation.""",
-            ),
-#           -----------------------------------
-            STEERING_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Nom du fichier contenant les parametres du calcul a realiser.""",
-                ang = """Name of the steering file used for the computation.""",
-            ),
-#           -----------------------------------
-            BOUNDARY_CONDITIONS_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                fr = """Nom du fichier contenant les types de conditions aux limites.
+            typ = ('Fichier','All Files (*)'), max='**',
+            fr = """Nom du fichier contenant les types de conditions aux limites.
 Ce fichier est construit de facon automatique par le mailleur et STBTEL
 au moyen de couleurs affectees aux noeuds des frontieres du domaine
 de calcul.""",
-                ang = """Name of the boundary conditions file. It is automatically built
+            ang = """Name of the boundary conditions file. It is automatically built
 by STBTEL or by the mesh generator MATISSE.""",
-            ),
-#           -----------------------------------
-            RESULTS_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
-                defaut = '',
-                fr = """Nom du fichier dans lequel seront ecrits les resultats du calcul,
+        ),
+#       -----------------------------------
+        RESULTS_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
+            defaut = '',
+            fr = """Nom du fichier dans lequel seront ecrits les resultats du calcul,
 avec la periodicite donnee par le mot cle PERIODE POUR LES SORTIES
 GRAPHIQUES.
 Sur IBM, ce fichier est alloue automatiquement s''il n''existe pas,
@@ -205,139 +101,162 @@ avec les caracteristiques suivantes :
   Nombre de pistes          : 50 en primaire, 10 en secondaire
 La place memoire ainsi reservee est suffisante pour la plupart des
 calculs de dimension moyenne.""",
-                ang = """Name of the results file corresponding to the computations and
+            ang = """Name of the results file corresponding to the computations and
 which contains the variables specified by the key-word
 VARIABLES FOR GRAPHIC PRINTOUTS.""",
-            ),
-#           -----------------------------------
-            BOTTOM_TOPOGRAPHY_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Nom du fichier eventuel contenant la bathymetrie associee au
+        ),
+#       -----------------------------------
+        BOTTOM_TOPOGRAPHY_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Nom du fichier eventuel contenant la bathymetrie associee au
 maillage.
 Si ce mot-cle est utilise, c''est cette bathymetrie qui sera
 utilisee pour le calcul.""",
-                ang = """Name of a potential bathymetry file. If this key-word is specified,
+            ang = """Name of a potential bathymetry file. If this key-word is specified,
 the bathymetry which it is defining is accounted for.""",
-            ),
-#           -----------------------------------
-            TOMAWAC_DATA_FILE_1 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Fichier binaire contenant un spectre issu de TOMAWAC.
+        ),
+#       -----------------------------------
+        TOMAWAC_DATA_FILE_1 = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Fichier binaire contenant un spectre issu de TOMAWAC.
 Les donnees de ce fichier seront a lire sur le canal 30.""",
-                ang = """Data file, written in binary mode, given a tomawac spectrum.
+            ang = """Data file, written in binary mode, given a tomawac spectrum.
 Data of this file must be read on unit 30.""",
-            ),
-#           -----------------------------------
-            BINARY_DATA_FILE_1 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Fichier de donnees, code en binaire, mis a la disposition de
+        ),
+#       -----------------------------------
+        BINARY_DATA_FILE_1 = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Fichier de donnees, code en binaire, mis a la disposition de
 l''utilisateur.
 Les donnees de ce fichier seront a lire sur le canal 24.""",
-                ang = """Data file, written in binary mode, at the disposal of the user.
+            ang = """Data file, written in binary mode, at the disposal of the user.
 Data of this file must be read on unit 24.""",
-            ),
-#           -----------------------------------
-            BINARY_DATA_FILE_2 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Fichier de donnees, code en binaire, mis a la disposition de
+        ),
+#       -----------------------------------
+        BINARY_DATA_FILE_2 = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Fichier de donnees, code en binaire, mis a la disposition de
 l''utilisateur.
 Les donnees de ce fichier seront a lire sur le canal 25.""",
-                ang = """Data file, written in binary mode, at the disposal of the user.
+            ang = """Data file, written in binary mode, at the disposal of the user.
 Data of this file must be read on unit 25.""",
-            ),
-#           -----------------------------------
-            FORMATTED_DATA_FILE_1 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Fichier de donnees formate mis a la disposition de l''utilisateur.
+        ),
+#       -----------------------------------
+        FORMATTED_DATA_FILE_1 = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Fichier de donnees formate mis a la disposition de l''utilisateur.
 Les donnees de ce fichier seront a lire sur le canal 26.""",
-                ang = """Data file, written in ASCII mode, at the disposal of the user.
+            ang = """Data file, written in ASCII mode, at the disposal of the user.
 Data of this file must be read on unit 26.""",
-            ),
-#           -----------------------------------
-            FORMATTED_DATA_FILE_2 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Fichier de donnees formate mis a la disposition de l''utilisateur.
+        ),
+#       -----------------------------------
+        FORMATTED_DATA_FILE_2 = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Fichier de donnees formate mis a la disposition de l''utilisateur.
 Les donnees de ce fichier seront a lire sur le canal 27.""",
-                ang = """Data file, written in ASCII mode, at the disposal of the user.
+            ang = """Data file, written in ASCII mode, at the disposal of the user.
 Data of this file must be read on unit 27.""",
-            ),
-#           -----------------------------------
-            BINARY_RESULTS_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
-                defaut = '',
-                fr = """Fichier des resultats, code en binaire, mis a la disposition de
+        ),
+#       -----------------------------------
+        BINARY_RESULTS_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
+            defaut = '',
+            fr = """Fichier des resultats, code en binaire, mis a la disposition de
 l''utilisateur.
 Les resultats a placer dans ce fichier seront a ecrire sur
 le canal 28.""",
-                ang = """Results file, written in binary mode, at the disposal of the user.
+            ang = """Results file, written in binary mode, at the disposal of the user.
 Data of this file must be written on unit 28.""",
-            ),
-#           -----------------------------------
-            FORMATTED_RESULTS_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
-                defaut = '',
-                fr = """Fichier des resultats formate mis a la disposition de l''utilisateur.
-Les resultats a placer dans ce fichier seront a ecrire sur
-le canal 29.""",
-                ang = """Results file, written in ASCII mode, at the disposal of the user.
-Data of this file must be written on unit 29.""",
-            ),
-#           -----------------------------------
-            REFERENCE_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'), max='**',
-                defaut = '',
-                fr = """Fichier de resultats de reference pour la validation.  Les
-resultats a placer dans ce fichier seront a ecrire sur le canal 22.""",
-                ang = """Binary-coded result file for validation.
-The results to be entered into this file shall be written on channel""",
-            ),
-#           -----------------------------------
-            LIST_OF_FILES = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', min=15, max=15,
-                defaut = 'STEERING FILE;DICTIONARY;FORTRAN FILE;GEOMETRY FILE;BOUNDARY CONDITIONS FILE;RESULTS FILE;BOTTOM TOPOGRAPHY FILE;BINARY DATA FILE 1;BINARY DATA FILE 2;FORMATTED DATA FILE 1;FORMATTED DATA FILE 2;BINARY RESULTS FILE;FORMATTED RESULTS FILE;REFERENCE FILE;TOMAWAC DATA FILE 1',
-                fr = """Liste des fichiers""",
-                ang = """List of files""",
-            ),
         ),
 #       -----------------------------------
-        TYPE_OF_BINARY = FACT(statut='f',
+        FORMATTED_RESULTS_FILE = SIMP(statut ='f',
 #       -----------------------------------
-#           -----------------------------------
-            RESULTS_FILE_BINARY = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', max='**',
-                into = ['IBM','I3E','STD'],
-                defaut = 'STD',
-                fr = """Type du binaire utilise pour l''ecriture du fichier des resultats.
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
+            defaut = '',
+            fr = """Fichier des resultats formate mis a la disposition de l''utilisateur.
+Les resultats a placer dans ce fichier seront a ecrire sur
+le canal 29.""",
+            ang = """Results file, written in ASCII mode, at the disposal of the user.
+Data of this file must be written on unit 29.""",
+        ),
+#       -----------------------------------
+        REFERENCE_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'), max='**',
+            defaut = '',
+            fr = """Fichier de resultats de reference pour la validation.  Les
+resultats a placer dans ce fichier seront a ecrire sur le canal 22.""",
+            ang = """Binary-coded result file for validation.
+The results to be entered into this file shall be written on channel""",
+        ),
+#       -----------------------------------
+        AMPLITUDE_AND_PHASE_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)','Sauvegarde'), max='**',
+            defaut = '',
+            fr = """Nom du fichier dans lequel seront ecrits les phases et amplitudes
+pour toutes les periodes et directions simulees dans le fichier des
+parametres.""",
+            ang = """Name of the results file corresponding to the computations and
+which contains the phase and amplitude at every point for all the
+periods and directions specified in the steering file.""",
+        ),
+#       -----------------------------------
+        FREE_SURFACE_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', max='**',
+            defaut = '',
+            fr = """Nom du fichier dans lequel sera ecrite la surface libre fonction du
+temps pour permettre une animation du fichier.""",
+            ang = """Name of the results file corresponding to the computations and
+which contains the free surface at every point as a function of time.
+This file can be animated to check free surface variations with time.""",
+        ),
+#       -----------------------------------
+        LIST_OF_FILES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', min=16, max=16,
+            defaut = 'STEERING FILE;DICTIONARY;FORTRAN FILE;GEOMETRY FILE;BOUNDARY CONDITIONS FILE;RESULTS FILE;BOTTOM TOPOGRAPHY FILE;BINARY DATA FILE 1;BINARY DATA FILE 2;FORMATTED DATA FILE 1;FORMATTED DATA FILE 2;BINARY RESULTS FILE;FORMATTED RESULTS FILE;REFERENCE FILE;TOMAWAC DATA FILE 1;AMPLITUDE AND PHASE FILE',
+            fr = """Liste des fichiers""",
+            ang = """List of files""",
+        ),
+    ),
+#   -----------------------------------
+    TYPE_OF_BINARY = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        RESULTS_FILE_BINARY = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', max='**',
+            into = ['IBM','I3E','STD'],
+            defaut = 'STD',
+            fr = """Type du binaire utilise pour l''ecriture du fichier des resultats.
 Ce type depend de la machine sur laquelle le fichier a ete genere.
 Les valeurs possibles sont les memes que pour le fichier de geometrie.""",
-                ang = """Binary type used to write on the results file. This type depends on
+            ang = """Binary type used to write on the results file. This type depends on
 the machine used to create this file. Allowed values are the same
 as used for the geometry file.""",
-            ),
-#           -----------------------------------
-            GEOMETRY_FILE_BINARY = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', max='**',
-                into = ['IBM','I3E','STD'],
-                defaut = 'STD',
-                fr = """Type du binaire utilise pour l''ecriture du fichier de geometrie.
+        ),
+#       -----------------------------------
+        GEOMETRY_FILE_BINARY = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', max='**',
+            into = ['IBM','I3E','STD'],
+            defaut = 'STD',
+            fr = """Type du binaire utilise pour l''ecriture du fichier de geometrie.
 Ce type depend de la machine sur laquelle le fichier a ete genere.
 Les valeurs possibles sont :
    - IBM, pour un fichier cree sur IBM,
@@ -345,7 +264,7 @@ Les valeurs possibles sont :
    - STD, permet de prendre par defaut le type de binaire associe
           a la machine sur laquelle l''utilisateur travaille.
           Il s''agit alors d''ordres READ et WRITE normaux.""",
-                ang = """Type of binary mode used for geometry file writing.
+            ang = """Type of binary mode used for geometry file writing.
 It depends on the machine used for the file generation.
 Possible values are :
    - IBM : for a file created on IBM,
@@ -353,239 +272,148 @@ Possible values are :
    - STD : enables to take the default binary type associated to
            the machine on which the user is working.
            It then concerns usual READ and WRITE instructiions.""",
-            ),
         ),
+    ),
+#   -----------------------------------
+    STANDARD = FACT(statut='f',
+#   -----------------------------------
 #       -----------------------------------
-        STANDARD = FACT(statut='f',
+        GEOMETRY_FILE_STANDARD = SIMP(statut ='f',
 #       -----------------------------------
-#           -----------------------------------
-            GEOMETRY_FILE_STANDARD = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', max='**',
-                into = ["LEONARD","RUBENS","SELAFIN"],
-                defaut = ["SELAFIN"],
-                fr = """Adapte la lecture du FICHIER DE GEOMETRIE au standard choisi pour
+            typ = 'TXM', max='**',
+            into = ["LEONARD","RUBENS","SELAFIN"],
+            defaut = ["SELAFIN"],
+            fr = """Adapte la lecture du FICHIER DE GEOMETRIE au standard choisi pour
 celui-ci. Ce peut etre :
    - 1 : un maillage regulier au standard LEONARD,
    - 2 : un maillage quelconque au standard RUBENS,
    - 3 : un maillage quelconque au standard SELAFIN.""",
-                ang = """Adapts the reading of the GEOMETRY FILE to the specific standard :
+            ang = """Adapts the reading of the GEOMETRY FILE to the specific standard :
    - 1 : regular mesh on standard LEONARD
    - 2 : any mesh on standard RUBENS
    - 3 : any mesh on standard SELAFIN""",
-            ),
-#           -----------------------------------
-            RESULTS_FILE_STANDARD = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', max='**',
-                into = ["LEONARD","RUBENS","SELAFIN"],
-                defaut = ["SELAFIN"],
-                fr = """Standard du fichier des resultats :
+        ),
+#       -----------------------------------
+        RESULTS_FILE_STANDARD = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', max='**',
+            into = ["LEONARD","RUBENS","SELAFIN"],
+            defaut = ["SELAFIN"],
+            fr = """Standard du fichier des resultats :
    - 1 : un maillage regulier au standard LEONARD,
    - 2 : un maillage quelconque au standard RUBENS,
    - 3 : un maillage quelconque au standard SELAFIN.""",
-                ang = """Specific standard of the results file :
+            ang = """Specific standard of the results file :
    - 1 : regular mesh on standard LEONARD
    - 2 : any mesh on standard RUBENS
    - 3 : any mesh on standard SELAFIN""",
-            ),
         ),
     ),
+)
+# -----------------------------------------------------------------------
+INPUT_OUTPUT_INFORMATION = PROC(nom= "INPUT_OUTPUT_INFORMATION",op = None,
+# -----------------------------------------------------------------------
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
+    COMPUTATIONAL_INFORMATION = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
-        COMPUTATIONAL_INFORMATION = FACT(statut='f',
+        TITLE = SIMP(statut ='f',
 #       -----------------------------------
-#           -----------------------------------
-            TITLE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = 'NO TITLE IN THE STEERING FILE',
-                fr = """Titre du cas etudie.""",
-                ang = """Title of the studied case.""",
-            ),
-#           -----------------------------------
-            RELEASE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = 'TRUNK',
-                fr = """Numero de version des bibliotheques ARTEMIS TELEMAC2D UTILE DAMO
+            typ = 'TXM',
+            defaut = 'NO TITLE IN THE STEERING FILE',
+            fr = """Titre du cas etudie.""",
+            ang = """Title of the studied case.""",
+        ),
+#       -----------------------------------
+        RELEASE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = 'TRUNK',
+            fr = """Numero de version des bibliotheques ARTEMIS TELEMAC2D UTILE DAMO
 BIEF et HP.
 Si ce nom commence par D il s''agit de l''option Debug (exemple DV1P0)
 Si ce nom commence par F il s''agit de l''option Flowtrace.""",
-                ang = """Number of the release of the ARTEMIS TELEMAC2D UTILE DAMO BIEF
+            ang = """Number of the release of the ARTEMIS TELEMAC2D UTILE DAMO BIEF
 and HP libraries.
 If this number begins by D, it corresponds to the Debug option
 (example : DV3P0).
 If this number begins by F, it corresponds to the Flowtrace option.""",
-            ),
-#           -----------------------------------
-            DESCRIPTION_DES_LIBRARIES = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', min= 6, max= 6,
-                defaut = 'builds|PPP|lib|artemisMMMVVV.LLL;builds|PPP|lib|biefMMMVVV.LLL;builds|PPP|lib|hermesMMMVVV.LLL;builds|PPP|lib|damoMMMVVV.LLL;builds|PPP|lib|parallelMMMVVV.LLL;builds|PPP|lib|specialMMMVVV.LLL',
-                fr = """Description des librairies de ARTEMIS""",
-                ang = """ARTEMIS LIBRARIES description""",
-            ),
-#           -----------------------------------
-            DEFAULT_EXECUTABLE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = 'builds|PPP|bin|artemisMMMVVV.exe',
-                fr = """Executable par defaut de ARTEMIS""",
-                ang = """Default executable for ARTEMIS""",
-            ),
-#           -----------------------------------
-            DEFAULT_PARALLEL_EXECUTABLE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = 'builds|PPP|bin|artemisMMMVVV.exe',
-                fr = """Executable parallele par defaut de Artemis""",
-                ang = """Default parallel executable for Artemis""",
-            ),
-        ),
-#       -----------------------------------
-        COMPUTATION_ENVIRONMENT = FACT(statut='f',
-#       -----------------------------------
-#           -----------------------------------
-            VECTOR_LENGTH = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'I',
-                defaut = [1],
-                fr = """LONGUEUR DU VECTEUR POUR LES MACHINES VECTORIELLES""",
-                ang = """VECTOR LENGTH ON VECTOR MACHINES""",
-            ),
-#           -----------------------------------
-            USER_CRAY = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = '',
-                fr = """Userid CRAY de l''utilisateur.""",
-                ang = """Userid CRAY of the user.""",
-            ),
-#           -----------------------------------
-            PASSWORD = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = '',
-                fr = """Mot de passe associe a l''USER CRAY.""",
-                ang = """Password associated to the CRAY Userid.""",
-            ),
-#           -----------------------------------
-            LIBRARIES = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = 'artemis,telemac,util,damo,bief,hp',
-                fr = """Ensemble des bibliotheques utilises pour un calcul.""",
-                ang = """Set of libraries required for an ARTEMIS computation.""",
-            ),
-#           -----------------------------------
-            CPU_TIME = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = '10',
-                fr = """Temps CPU (en secondes) alloue pour la realisation du calcul.
-Attention, il s''agit bien d''une chaine de caracteres.""",
-                ang = """CPU time (in sec) specified for a computation on CRAY.
-Warning : it is written as a Character.""",
-            ),
-#           -----------------------------------
-            MEMORY_SPACE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = '1500000W',
-                fr = """Place memoire (en mots de 8 octets) reservee en machine pour la
-realisation du calcul.""",
-                ang = """Memory space (in words of 8 bytes) reserved for a computation on
-CRAY.""",
-            ),
-#           -----------------------------------
-            PRIORITY = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = 'JOUR',
-                fr = """Classe de facturation demandee pour le calcul : il y a trois
-possibilites : jour, nuit et weekend.""",
-                ang = """Type of invoice requested for CRAY computation : there are
-3 possibilities : jour, nuit, and weekend.""",
-            ),
-#           -----------------------------------
-            ACCOUNT_NUMBER = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = '',
-                fr = """Numero du compte calcul sur lequel sera impute le cout
-du calcul.""",
-                ang = """Account number to which the cost of computation shall be
-charged.""",
-            ),
-#           -----------------------------------
-            DICTIONARY = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = 'artemis.dico',
-                fr = """Dictionnaire des mots cles.""",
-                ang = """Key word dictionary.""",
-            ),
-        ),
-#       -----------------------------------
-        CONTROL = FACT(statut='f',
-#       -----------------------------------
-#           -----------------------------------
-            ORIGIN_COORDINATES = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'I', min= 2, max= 2,
-                defaut = [0,0],
-                fr = """Valeur en metres, utilise pour eviter les trops grands
-nombres, transmis
-dans le format Selafin mais pas d''autre traitement pour l''instant""",
-                ang = """Value in metres, used to avoid large real numbers,
-added in Selafin format, but so far no other treatment""",
-            ),
         ),
     ),
 #   -----------------------------------
-    GRAPHICS_AND_LISTING = FACT(statut='f',
+    COMPUTATION_ENVIRONMENT = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
-        GRAPHIC_PRINTOUT_PERIOD = SIMP(statut ='f',
+        VECTOR_LENGTH = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'I',
             defaut = [1],
-            fr = """Determine la periode, en nombre de periodes de houle,
-d''impression des VARIABLES POUR LES SORTIES GRAPHIQUES (voir ce mot-
-cle) dans le FICHIER DES RESULTATS""",
-            ang = """Fixes the period, in number of wave periods, for the writing
-of the VARIABLES FOR GRAPHIC PRINTOUTS (see this key-word) in the
-RESULTS FILE""",
+            fr = """LONGUEUR DU VECTEUR POUR LES MACHINES VECTORIELLES""",
+            ang = """VECTOR LENGTH ON VECTOR MACHINES""",
         ),
 #       -----------------------------------
-        LISTING_PRINTOUT_PERIOD = SIMP(statut ='f',
+        USER_CRAY = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'I',
-            defaut = [1],
-            fr = """Determine la periode, en nombre de periodes de houle,
-d''impression des VARIABLES A IMPRIMER (voir ce mot-cle). Pour la mise
-au point, il faut savoir que la sortie des resultats est effectuee
-systematiquement sur le fichier de retour d''execution du code
-(actuellement accessible par le menu 3.e de SPF sur IBM)""",
-            ang = """Fixes the period, in number of wave periods, for the writing
-of the VARIABLES TO BE PRINTED (see this key-word)""",
+            typ = 'TXM',
+            defaut = '',
+            fr = """Userid CRAY de l''utilisateur.""",
+            ang = """Userid CRAY of the user.""",
         ),
 #       -----------------------------------
-        WAVE_HEIGHTS_SMOOTHING = SIMP(statut ='f',
+        PASSWORD = SIMP(statut ='f',
 #       -----------------------------------
-            typ = bool,
-            defaut = [False],
-            fr = """OUI si on souhaite lisser les hauteurs de houle
-pour ameliorer le calcul des contraintes de radiation
-(actif uniquement en houle reguliere).
-Valeur par defaut = NON.""",
-            ang = """YES when one wants to smooth the wave heights
-to improve the radiation stresses computation
-(only used in regular wave mode).
-Default value = NO.""",
+            typ = 'TXM',
+            defaut = '',
+            fr = """Mot de passe associe a l''USER CRAY.""",
+            ang = """Password associated to the CRAY Userid.""",
+        ),
+#       -----------------------------------
+        LIBRARIES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = 'artemis,telemac,util,damo,bief,hp',
+            fr = """Ensemble des bibliotheques utilises pour un calcul.""",
+            ang = """Set of libraries required for an ARTEMIS computation.""",
+        ),
+#       -----------------------------------
+        CPU_TIME = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = '10',
+            fr = """Temps CPU (en secondes) alloue pour la realisation du calcul.
+Attention, il s''agit bien d''une chaine de caracteres.""",
+            ang = """CPU time (in sec) specified for a computation on CRAY.
+Warning : it is written as a Character.""",
+        ),
+#       -----------------------------------
+        MEMORY_SPACE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = '1500000W',
+            fr = """Place memoire (en mots de 8 octets) reservee en machine pour la
+realisation du calcul.""",
+            ang = """Memory space (in words of 8 bytes) reserved for a computation on
+CRAY.""",
+        ),
+#       -----------------------------------
+        PRIORITY = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = 'JOUR',
+            fr = """Classe de facturation demandee pour le calcul : il y a trois
+possibilites : jour, nuit et weekend.""",
+            ang = """Type of invoice requested for CRAY computation : there are
+3 possibilities : jour, nuit, and weekend.""",
+        ),
+#       -----------------------------------
+        ACCOUNT_NUMBER = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = '',
+            fr = """Numero du compte calcul sur lequel sera impute le cout
+du calcul.""",
+            ang = """Account number to which the cost of computation shall be
+charged.""",
         ),
     ),
 )
@@ -643,129 +471,6 @@ etc...""",
 etc....""",
     ),
 #   -----------------------------------
-    SOLVER = FACT(statut='f',
-#   -----------------------------------
-#       -----------------------------------
-        MAXIMUM_NUMBER_OF_ITERATIONS_FOR_SOLVER = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'I',
-            defaut = [60000],
-            fr = """Les algorithmes utilises pour la resolution du systeme
-matriciel etant iteratifs, il est necessaire de limiter le nombre
-d''iterations autorisees""",
-            ang = """Algorithms used for solving the matrix system are iterative.
-It is then necessary to limit the maximum number of iterations""",
-        ),
-#       -----------------------------------
-        PRECONDITIONING = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'TXM',
-            into = ["no preconditioning","diagonal preconditioning","block-diagonal preconditioning","absolute value diagonal preconditioning","Crout preconditioning"],
-            defaut = ["diagonal preconditioning"],
-            fr = """Permet de preconditionner le systeme de l''etape de propagation afin
-d''accelerer la convergence lors de sa resolution.
-   - 0 : pas de preconditionnement,
-   - 2 : preconditionnement diagonal.
-   - 3 : preconditionnement bloc-diagonal.
-   - 5 : preconditionnement diagonal en valeur absolue.
-   - 7 : preconditionnement de Crout par element.
-Certains preconditionnements sont cumulables
-(les diagonaux 2 ou 3 avec les autres)
-Pour cette raison on ne retient que les nombres premiers pour
-designer les preconditionnements. Si l''on souhaite en cumuler
-plusieurs on formera le produit des options correspondantes.""",
-            ang = """Enables to apply preconditionning the matrix system to accelerate
-the convergence of the solver.
-   - 0 : no preconditionning
-   - 2 : diagonal preconditionning
-   - 3 : block-diagonal preconditionning
-   - 5 : diagonal preconditionning in absolute value
-   - 7 : Element Crout preconditionning.
-Few of them can be combined
-(numbers 2 or 3 with the other)
-To combine some preconditionning, impose the product of the previous
-numbers : example 6 means preconditionnig 2 and 3 applied.""",
-        ),
-#       -----------------------------------
-        SOLVER = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'TXM',
-            into = ["conjugate gradient","conjugate residual","conjugate gradient on a normal equation","minimum error","squared conjugate gradient","CGSTAB","GMRES","direct"],
-            defaut = ["direct"],
-            fr = """Permet de choisir le solveur utilise pour la resolution de l''etape de
-propagation. Toutes les methodes proposees actuellement s''apparentent
-au Gradient Conjugue. Ce sont :
- 1 : gradient conjugue
- 2 : residu conjugue
- 3 : gradient conjugue sur equation normale
- 4 : erreur minimale
- 5 : gradient conjugue carre (non programme)
- 6 : gradient conjugue de type CGSTAB
- 7 : GMRES
- 8 : solveur direct""",
-            ang = """Enables to choose the solver used for solving the matrix system.
-They are :
- 1 : conjugate gradient
- 2 : conjugate residual
- 3 : conjugate gradient on the normal equation
- 4 : minimum error
- 5 : squarred conjugate gradient (not programmed)
- 6 : CGSTAB conjugate gradient
- 7 : GMRES
- 8 : direct solver""",
-        ),
-#       -----------------------------------
-        SOLVER_OPTION = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'I',
-            defaut = [3],
-            fr = """Parametre definissant la dimension de l''espace de Krylov
-pour le solveur 7 (GMRES)""",
-            ang = """Defines the dimension of the Krylov space when using
-the solver 7 (GMRES)""",
-        ),
-#       -----------------------------------
-        SOLVER_ACCURACY = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'R',
-            defaut = [1.E-4],
-            fr = """Precision demandee pour la resolution de l''equation de Berkhoff.""",
-            ang = """Accuracy requested for the linear system solver.""",
-        ),
-#       -----------------------------------
-        INFORMATION = FACT(statut='f',
-#       -----------------------------------
-#           -----------------------------------
-            DISCRETIZATION_IN_SPACE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'I',
-                defaut = [1],
-                fr = """ NON ACTIVE POUR LE MOMENT""",
-                ang = """NOT ACTIVE FOR THE MOMENT""",
-            ),
-#           -----------------------------------
-            ZERO = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'R',
-                defaut = [1.E-12],
-                fr = """Non active pour l''instant.""",
-                ang = """Non active at the moment.""",
-            ),
-#           -----------------------------------
-            BIDON_STRING = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                defaut = '',
-                fr = """TABLEAU DE CARACTERES DE TAILLE :4
-Place reservee pour eventuellement introduire
- de nouvelles
- chaines de caracteres (nouveaux fichiers...).""",
-                ang = """Character Array of size : 4
-Reserved to introduce new character strings (new file names...).""",
-            ),
-        ),
-    ),
-#   -----------------------------------
     GENERAL = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
@@ -815,60 +520,6 @@ breaking wave height. Do not confuse with coefficient Gamma
 used in the JONSAP spectrum.""",
     ),
 #   -----------------------------------
-    INFORMATION = FACT(statut='f',
-#   -----------------------------------
-#       -----------------------------------
-        SUB_ITERATIONS_ACCURACY_FOR_DISSIPATION = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'R',
-            defaut = [1.E-2],
-            fr = """Donne la precision requise pour les sous-iterations du calcul
-du coefficient de dissipation.""",
-            ang = """Fixes the accuracy requested for sub-iterations necessary to
-determine the dissipation coefficients.""",
-        ),
-#       -----------------------------------
-        MAXIMUM_OF_SUB_ITERATIONS = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'I',
-            defaut = [15],
-            fr = """Donne le nombre maximum admis de sous-iterations pour le calcul
-du coefficient de dissipation""",
-            ang = """Fixes the maximum number of sub-iterations for the computation
-of dissipation.""",
-        ),
-#       -----------------------------------
-        DISSIPATION_RELAXATION = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'R',
-            defaut = [0.5],
-            fr = """Donne le coefficient de relaxation entre deux sous-iterations
-pour le calcul du coefficient de dissipation.""",
-            ang = """Fixes the relaxation coefficient used between two sub-iterations
-for the computation of the dissipation term.""",
-        ),
-#       -----------------------------------
-        MAXIMUM_OF_SUB_ITERATIONS_FOR_TETAP = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'I',
-            defaut = [15],
-            fr = """Donne le nombre maximum admis de sous-iterations pour le calcul
-automatique de tetap""",
-            ang = """Fixes the maximum number of sub-iterations for the automatic
-computation of tetap""",
-        ),
-#       -----------------------------------
-        RELAXATION_ON_TETAP = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'R',
-            defaut = [1.],
-            fr = """Donne le coefficient de relaxation entre deux sous-iterations
-pour le calcul de l angle d incidence automatique.""",
-            ang = """Fixes the relaxation coefficient used between two sub-iterations
-for the computation of automatic tetap.""",
-        ),
-    ),
-#   -----------------------------------
     BOTTOM_FRICTION = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
@@ -898,6 +549,25 @@ in the computation.""",
 Non utilise dans ARTEMIS. On le laisse par coherence avec TELEMAC2D""",
             ang = """Do not confuse with the FRICTION FACTOR.
 Not used in ARTEMIS. It is let here for consistence with TELEMAC2D.""",
+        ),
+#       -----------------------------------
+        FORMULATION = FACT(statut='f',
+#       -----------------------------------
+#           -----------------------------------
+            BOTTOM_FRICTION_LAW = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'TXM', max='**',
+                into = ["Formulation de Kostense integrant le calcul de Ue (1986)","Formulation de Putnam \& Johnson (1949)"],
+                defaut = ["Formulation de Kostense integrant le calcul de Ue (1986)"],
+                fr = """Utilise avec l''option FROTTEMENT = OUI.
+Fixe le choix de la formulation du frottement :
+  1 : Kostense et al., 1986
+  2 : Putnam \& Johnson, 1949.""",
+                ang = """Used with the option FRICTION = YES.
+Fixes the formulation used for bottom friction law :
+  1 : Kostense et al., 1986
+  2 : Putnam \& Johnson, 1949.""",
+            ),
         ),
 #       -----------------------------------
         INFORMATION = FACT(statut='f',
@@ -1004,25 +674,6 @@ to calculate the friction factor.
             ),
         ),
 #       -----------------------------------
-        FORMULATION = FACT(statut='f',
-#       -----------------------------------
-#           -----------------------------------
-            BOTTOM_FRICTION_LAW = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM', max='**',
-                into = ["Formulation de Kostense integrant le calcul de Ue (1986)","Formulation de Putnam \& Johnson (1949)"],
-                defaut = ["Formulation de Kostense integrant le calcul de Ue (1986)"],
-                fr = """Utilise avec l''option FROTTEMENT = OUI.
-Fixe le choix de la formulation du frottement :
-  1 : Kostense et al., 1986
-  2 : Putnam \& Johnson, 1949.""",
-                ang = """Used with the option FRICTION = YES.
-Fixes the formulation used for bottom friction law :
-  1 : Kostense et al., 1986
-  2 : Putnam \& Johnson, 1949.""",
-            ),
-        ),
-#       -----------------------------------
         FORMULATION_OF_REGIME = FACT(statut='f',
 #       -----------------------------------
 #           -----------------------------------
@@ -1101,6 +752,60 @@ Fixe le facteur de frottement choisi uniforme sur le domaine""",
                 ang = """Used with the option FRICTION FACTOR IMPOSED = YES.
 Fixes the value of the friction factor uniform over the domain.""",
             ),
+        ),
+    ),
+#   -----------------------------------
+    INFORMATION = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        SUB_ITERATIONS_ACCURACY_FOR_DISSIPATION = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [1.E-2],
+            fr = """Donne la precision requise pour les sous-iterations du calcul
+du coefficient de dissipation.""",
+            ang = """Fixes the accuracy requested for sub-iterations necessary to
+determine the dissipation coefficients.""",
+        ),
+#       -----------------------------------
+        MAXIMUM_OF_SUB_ITERATIONS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = [15],
+            fr = """Donne le nombre maximum admis de sous-iterations pour le calcul
+du coefficient de dissipation""",
+            ang = """Fixes the maximum number of sub-iterations for the computation
+of dissipation.""",
+        ),
+#       -----------------------------------
+        DISSIPATION_RELAXATION = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [0.5],
+            fr = """Donne le coefficient de relaxation entre deux sous-iterations
+pour le calcul du coefficient de dissipation.""",
+            ang = """Fixes the relaxation coefficient used between two sub-iterations
+for the computation of the dissipation term.""",
+        ),
+#       -----------------------------------
+        MAXIMUM_OF_SUB_ITERATIONS_FOR_TETAP = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = [15],
+            fr = """Donne le nombre maximum admis de sous-iterations pour le calcul
+automatique de tetap""",
+            ang = """Fixes the maximum number of sub-iterations for the automatic
+computation of tetap""",
+        ),
+#       -----------------------------------
+        RELAXATION_ON_TETAP = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [1.],
+            fr = """Donne le coefficient de relaxation entre deux sous-iterations
+pour le calcul de l angle d incidence automatique.""",
+            ang = """Fixes the relaxation coefficient used between two sub-iterations
+for the computation of automatic tetap.""",
         ),
     ),
 #   -----------------------------------
@@ -1187,60 +892,271 @@ for random waves.""",
     ),
 )
 # -----------------------------------------------------------------------
-PHYSICAL_PARAMETERS = PROC(nom= "PHYSICAL_PARAMETERS",op = None,
+INPUT_OUTPUT_GRAPHICS_AND_LISTING = PROC(nom= "INPUT_OUTPUT_GRAPHICS_AND_LISTING",op = None,
 # -----------------------------------------------------------------------
+#   -----------------------------------
+    GRAPHIC_PRINTOUT_PERIOD = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'I',
+        defaut = [1],
+        fr = """Determine la periode, en nombre de periodes de houle,
+d''impression des VARIABLES POUR LES SORTIES GRAPHIQUES (voir ce mot-
+cle) dans le FICHIER DES RESULTATS""",
+        ang = """Fixes the period, in number of wave periods, for the writing
+of the VARIABLES FOR GRAPHIC PRINTOUTS (see this key-word) in the
+RESULTS FILE""",
+    ),
+#   -----------------------------------
+    LISTING_PRINTOUT_PERIOD = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'I',
+        defaut = [1],
+        fr = """Determine la periode, en nombre de periodes de houle,
+d''impression des VARIABLES A IMPRIMER (voir ce mot-cle). Pour la mise
+au point, il faut savoir que la sortie des resultats est effectuee
+systematiquement sur le fichier de retour d''execution du code
+(actuellement accessible par le menu 3.e de SPF sur IBM)""",
+        ang = """Fixes the period, in number of wave periods, for the writing
+of the VARIABLES TO BE PRINTED (see this key-word)""",
+    ),
+#   -----------------------------------
+    WAVE_HEIGHTS_SMOOTHING = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = [False],
+        fr = """OUI si on souhaite lisser les hauteurs de houle
+pour ameliorer le calcul des contraintes de radiation
+(actif uniquement en houle reguliere).
+Valeur par defaut = NON.""",
+        ang = """YES when one wants to smooth the wave heights
+to improve the radiation stresses computation
+(only used in regular wave mode).
+Default value = NO.""",
+    ),
+#   -----------------------------------
+    FREE_SURFACE_ANIMATION = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = [False],
+        fr = """Option utilisee si l on veut produire le fichier de phases
+et amplitudes qui servira a calculer la position de la surface libre
+en tout point du maillage.
+A besoin des noms de FICHIER DES PHASES ET AMPLITUDES et
+FICHIER DE SURFACE LIBRE""",
+        ang = """This option informs that the phase and amplitude file is to
+be generated. This file will be used to determine the free surface
+elevation throughout the model area.
+Remember to give AMPLITUDE AND PHASE FILE and FREE SURFACE FILE""",
+    ),
+#   -----------------------------------
+    INFORMATION_SOLVER = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        RELAXATION_COEFFICIENT = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [1.4],
+            fr = """  Non utilise dans la version 3.0 .
+  Ce coefficient doit etre compris entre 0 et 2.
+  coefficient de relaxation  dans le cas d''une resolution par la
+  methode  de panchang et al.
+  voir Solution of the Mild Slope Wave Problem by Iteration
+       Applied Ocean Research, 1991, Vol. 13, No. 4.""",
+            ang = """  Not used in version 3.0 .
+  This coefficient is a real between 0 and 2.
+  It is a relaxation coefficient used in the solving method proposed
+  by Panchang et al.
+  See  Solution of the Mild Slope Wave Problem by Iteration
+       Applied Ocean Research, 1991, Vol. 13, No. 4.""",
+        ),
+#       -----------------------------------
+        LISTING_PRINTOUT = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = [True ],
+            fr = """Sortie des resultats sur support papier.
+Si l''on met NON le listing ne contient que l''en-tete et la mention
+FIN NORMALE DU PROGRAMME
+Commande a eviter.""",
+            ang = """If NOT is specified for this key-word, the printout listing just
+contains the head and the sentence END OF PROGRAM.
+It is adviced not to use this way.""",
+        ),
+#       -----------------------------------
+        INFORMATIONS_ABOUT_SOLVER = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = [True ],
+            fr = """Donne le nombre d''iterations necessaires a la convergence du solveur.""",
+            ang = """Gives the iterations number which was necessary for the solver
+to converge.""",
+        ),
+#       -----------------------------------
+        VALIDATION = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = [False],
+            fr = """Option utilisee principalement pour le dossier de validation. Le
+fichier des resultats du calcul precedent est alors considere comme une
+reference a laquelle on va comparer le calcul. La comparaison est
+effectuee par le sous-programme VALIDA qui peut etre une comparaison
+avec une solution exacte par exemple.""",
+            ang = """This option is primarily used for the validation documents.
+The PREVIOUS COMPUTATION FILE is then considered as a
+reference which the computation is going to be compared with.
+The comparison is made by the subroutine VALIDA, which can be
+modified as to
+so as to include, for example,a comparison with an exact solution.""",
+        ),
+#       -----------------------------------
+        b_VALIDATIONG = BLOC(condition="VALIDATION == True",
+#       -----------------------------------
+#           -----------------------------------
+            REFERENCE_FILE_FORMAT = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN','SERAFIND','MED'],
+                defaut = 'SERAFIN?',
+                fr = """Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+                ang = """Previous computation results file format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5""",
+            ),
+        ),
+    ),
+)
+# -----------------------------------------------------------------------
+NUMERICAL_PARAMETERS_SOLVER = PROC(nom= "NUMERICAL_PARAMETERS_SOLVER",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    MAXIMUM_NUMBER_OF_ITERATIONS_FOR_SOLVER = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'I',
+        defaut = [60000],
+        fr = """Les algorithmes utilises pour la resolution du systeme
+matriciel etant iteratifs, il est necessaire de limiter le nombre
+d''iterations autorisees""",
+        ang = """Algorithms used for solving the matrix system are iterative.
+It is then necessary to limit the maximum number of iterations""",
+    ),
+#   -----------------------------------
+    PRECONDITIONING = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ["no preconditioning","diagonal preconditioning","block-diagonal preconditioning","absolute value diagonal preconditioning","Crout preconditioning"],
+        defaut = ["diagonal preconditioning"],
+        fr = """Permet de preconditionner le systeme de l''etape de propagation afin
+d''accelerer la convergence lors de sa resolution.
+   - 0 : pas de preconditionnement,
+   - 2 : preconditionnement diagonal.
+   - 3 : preconditionnement bloc-diagonal.
+   - 5 : preconditionnement diagonal en valeur absolue.
+   - 7 : preconditionnement de Crout par element.
+Certains preconditionnements sont cumulables
+(les diagonaux 2 ou 3 avec les autres)
+Pour cette raison on ne retient que les nombres premiers pour
+designer les preconditionnements. Si l''on souhaite en cumuler
+plusieurs on formera le produit des options correspondantes.""",
+        ang = """Enables to apply preconditionning the matrix system to accelerate
+the convergence of the solver.
+   - 0 : no preconditionning
+   - 2 : diagonal preconditionning
+   - 3 : block-diagonal preconditionning
+   - 5 : diagonal preconditionning in absolute value
+   - 7 : Element Crout preconditionning.
+Few of them can be combined
+(numbers 2 or 3 with the other)
+To combine some preconditionning, impose the product of the previous
+numbers : example 6 means preconditionnig 2 and 3 applied.""",
+    ),
+#   -----------------------------------
+    SOLVER = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ["conjugate gradient","conjugate residual","conjugate gradient on a normal equation","minimum error","squared conjugate gradient","CGSTAB","GMRES","direct"],
+        defaut = ["direct"],
+        fr = """Permet de choisir le solveur utilise pour la resolution de l''etape de
+propagation. Toutes les methodes proposees actuellement s''apparentent
+au Gradient Conjugue. Ce sont :
+ 1 : gradient conjugue
+ 2 : residu conjugue
+ 3 : gradient conjugue sur equation normale
+ 4 : erreur minimale
+ 5 : gradient conjugue carre (non programme)
+ 6 : gradient conjugue de type CGSTAB
+ 7 : GMRES
+ 8 : solveur direct""",
+        ang = """Enables to choose the solver used for solving the matrix system.
+They are :
+ 1 : conjugate gradient
+ 2 : conjugate residual
+ 3 : conjugate gradient on the normal equation
+ 4 : minimum error
+ 5 : squarred conjugate gradient (not programmed)
+ 6 : CGSTAB conjugate gradient
+ 7 : GMRES
+ 8 : direct solver""",
+    ),
+#   -----------------------------------
+    SOLVER_OPTION = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'I',
+        defaut = [3],
+        fr = """Parametre definissant la dimension de l''espace de Krylov
+pour le solveur 7 (GMRES)""",
+        ang = """Defines the dimension of the Krylov space when using
+the solver 7 (GMRES)""",
+    ),
+#   -----------------------------------
+    SOLVER_ACCURACY = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'R',
+        defaut = [1.E-4],
+        fr = """Precision demandee pour la resolution de l''equation de Berkhoff.""",
+        ang = """Accuracy requested for the linear system solver.""",
+    ),
 #   -----------------------------------
     INFORMATION = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
-        MINIMUM_VALUE_FOR_H = SIMP(statut ='f',
+        DISCRETIZATION_IN_SPACE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R',
-            defaut = [1.E-7],
-            fr = """Fixe la valeur minimale de H
-Non active pour l''instant.""",
-            ang = """Fixes the minimum value of H
-Non active at the moment.""",
+            typ = 'I',
+            defaut = [1],
+            fr = """ NON ACTIVE POUR LE MOMENT""",
+            ang = """NOT ACTIVE FOR THE MOMENT""",
         ),
 #       -----------------------------------
-        WAVE_PERIOD = SIMP(statut ='f',
+        ZERO = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'R',
-            defaut = [10.],
-            fr = """Definit la periode de la houle en mode monochromatique.""",
-            ang = """Defines the wave period for monochromatic mode.""",
+            defaut = [1.E-12],
+            fr = """Non active pour l''instant.""",
+            ang = """Non active at the moment.""",
         ),
 #       -----------------------------------
-        DIRECTION_OF_WAVE_PROPAGATION = SIMP(statut ='f',
+        BIDON_STRING = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R',
-            defaut = [0.0],
-            fr = """Donne la direction du vecteur d''onde de la houle incidente. L''angle
-est donne en degres et est compte positivement dans le sens direct
-a partir de l''axe des x.
-Il s''agit de la direction principale  de propagation.
-Cette direction est la meme a toutes les frontieres maritimes.
-Si l''utilisateur veut specifier des directions differentes sur
-differentes frontieres, il doit le faire dans son FORTRAN dans le
-sous-programme BORH en specifiant la variable TETAB.""",
-            ang = """Fixes the direction towards the incident waves at boundaries go to.
-It is counted in degress and positively in the trigonometric sense
-relatively to the x axis.
-This value is prescribed as a constant value along all the wave
-incident type boundaries. If one wants to specify a non uniform value,
-the user has to specify the value TETAB in the sub-routine BORH.""",
-        ),
-#       -----------------------------------
-        ORIGINAL_HOUR_OF_TIME = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'I', min= 3, max= 3,
-            defaut = [0,0,0],
-            fr = """Permet de fixer l''heure d''origine des temps du modele lors
-de la prise en compte de la force generatrice de la maree.""",
-            ang = """Give the time of the time origin of the model when taking into
-account the tide generating force.""",
+            typ = 'TXM',
+            defaut = '',
+            fr = """TABLEAU DE CARACTERES DE TAILLE :4
+Place reservee pour eventuellement introduire
+ de nouvelles
+ chaines de caracteres (nouveaux fichiers...).""",
+            ang = """Character Array of size : 4
+Reserved to introduce new character strings (new file names...).""",
         ),
     ),
+)
+# -----------------------------------------------------------------------
+PHYSICAL_PARAMETERS = PROC(nom= "PHYSICAL_PARAMETERS",op = None,
+# -----------------------------------------------------------------------
 #   -----------------------------------
     RANDOM_WAVE = FACT(statut='f',
 #   -----------------------------------
@@ -1489,28 +1405,76 @@ the period scanning.""",
             ),
         ),
     ),
+#   -----------------------------------
+    INFORMATION = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        MINIMUM_VALUE_FOR_H = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [1.E-7],
+            fr = """Fixe la valeur minimale de H
+Non active pour l''instant.""",
+            ang = """Fixes the minimum value of H
+Non active at the moment.""",
+        ),
+#       -----------------------------------
+        WAVE_PERIOD = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [10.],
+            fr = """Definit la periode de la houle en mode monochromatique.""",
+            ang = """Defines the wave period for monochromatic mode.""",
+        ),
+#       -----------------------------------
+        DIRECTION_OF_WAVE_PROPAGATION = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'R',
+            defaut = [0.0],
+            fr = """Donne la direction du vecteur d''onde de la houle incidente. L''angle
+est donne en degres et est compte positivement dans le sens direct
+a partir de l''axe des x.
+Il s''agit de la direction principale  de propagation.
+Cette direction est la meme a toutes les frontieres maritimes.
+Si l''utilisateur veut specifier des directions differentes sur
+differentes frontieres, il doit le faire dans son FORTRAN dans le
+sous-programme BORH en specifiant la variable TETAB.""",
+            ang = """Fixes the direction towards the incident waves at boundaries go to.
+It is counted in degress and positively in the trigonometric sense
+relatively to the x axis.
+This value is prescribed as a constant value along all the wave
+incident type boundaries. If one wants to specify a non uniform value,
+the user has to specify the value TETAB in the sub-routine BORH.""",
+        ),
+#       -----------------------------------
+        ORIGINAL_HOUR_OF_TIME = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I', min= 3, max= 3,
+            defaut = [0,0,0],
+            fr = """Permet de fixer l''heure d''origine des temps du modele lors
+de la prise en compte de la force generatrice de la maree.""",
+            ang = """Give the time of the time origin of the model when taking into
+account the tide generating force.""",
+        ),
+    ),
 )
 # -----------------------------------------------------------------------
-EQUATIONS = PROC(nom= "EQUATIONS",op = None,
+EQUATIONS_SMOOTHINGS = PROC(nom= "EQUATIONS_SMOOTHINGS",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    SMOOTHINGS = FACT(statut='f',
+    BOTTOM_TOPOGRAPHY_SMOOTHING = SIMP(statut ='f',
 #   -----------------------------------
-#       -----------------------------------
-        BOTTOM_TOPOGRAPHY_SMOOTHING = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'I',
-            defaut = [0],
-            fr = """Nombre de lissages effectues sur la topographie.
+        typ = 'I',
+        defaut = [0],
+        fr = """Nombre de lissages effectues sur la topographie.
 chaque lissage, effectue a l''aide d''une matrice de masse,
 est conservatif.
 Utilise lorsque les donnees de bathymetrie donnent des resultats
 trop irreguliers apres interpolation.""",
-            ang = """Number of smoothings done on the topography.
+        ang = """Number of smoothings done on the topography.
 Each smoothing, using a mass matrix, is conservative.
 It is used when bathymetric data provide too irregular results
 after interpolation.""",
-        ),
     ),
 )
 # -----------------------------------------------------------------------
@@ -1582,75 +1546,6 @@ PHYSICAL_CONSTANTS = PROC(nom= "PHYSICAL_CONSTANTS",op = None,
     ),
 )
 # -----------------------------------------------------------------------
-INPUT_OUTPUT_GRAPHICS_AND_LISTING = PROC(nom= "INPUT_OUTPUT_GRAPHICS_AND_LISTING",op = None,
-# -----------------------------------------------------------------------
-#   -----------------------------------
-    INFORMATION_SOLVER = FACT(statut='f',
-#   -----------------------------------
-#       -----------------------------------
-        RELAXATION_COEFFICIENT = SIMP(statut ='f',
-#       -----------------------------------
-            typ = 'R',
-            defaut = [1.4],
-            fr = """  Non utilise dans la version 3.0 .
-  Ce coefficient doit etre compris entre 0 et 2.
-  coefficient de relaxation  dans le cas d''une resolution par la
-  methode  de panchang et al.
-  voir Solution of the Mild Slope Wave Problem by Iteration
-       Applied Ocean Research, 1991, Vol. 13, No. 4.""",
-            ang = """  Not used in version 3.0 .
-  This coefficient is a real between 0 and 2.
-  It is a relaxation coefficient used in the solving method proposed
-  by Panchang et al.
-  See  Solution of the Mild Slope Wave Problem by Iteration
-       Applied Ocean Research, 1991, Vol. 13, No. 4.""",
-        ),
-#       -----------------------------------
-        LISTING_PRINTOUT = SIMP(statut ='f',
-#       -----------------------------------
-            typ = bool,
-            defaut = [True ],
-            fr = """Sortie des resultats sur support papier.
-Si l''on met NON le listing ne contient que l''en-tete et la mention
-FIN NORMALE DU PROGRAMME
-Commande a eviter.""",
-            ang = """If NOT is specified for this key-word, the printout listing just
-contains the head and the sentence END OF PROGRAM.
-It is adviced not to use this way.""",
-        ),
-#       -----------------------------------
-        INFORMATIONS_ABOUT_SOLVER = SIMP(statut ='f',
-#       -----------------------------------
-            typ = bool,
-            defaut = [True ],
-            fr = """Donne le nombre d''iterations necessaires a la convergence du solveur.""",
-            ang = """Gives the iterations number which was necessary for the solver
-to converge.""",
-        ),
-#       -----------------------------------
-        VALIDATION = SIMP(statut ='f',
-#       -----------------------------------
-            typ = bool,
-            defaut = [False],
-            fr = """Option utilisee principalement pour le dossier de validation. Le
-fichier des resultats du calcul precedent est alors considere comme une
-reference a laquelle on va comparer le calcul. La comparaison est
-effectuee par le sous-programme VALIDA qui peut etre une comparaison
-avec une solution exacte par exemple.""",
-            ang = """This option is primarily used for the validation documents.
-The PREVIOUS COMPUTATION FILE is then considered as a
-reference which the computation is going to be compared with.
-The comparison is made by the subroutine VALIDA, which can be
-modified as to
-so as to include, for example,a comparison with an exact solution.""",
-        ),
-#       -----------------------------------
-        b_VALIDATIONG = BLOC(condition="VALIDATION == True",
-#       -----------------------------------
-        ),
-    ),
-)
-# -----------------------------------------------------------------------
 RESULTS = PROC(nom= "RESULTS",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
@@ -1679,9 +1574,9 @@ Les possibilites offertes sont les suivantes :
     - E prive(1,2) (variable 14)
     - F prive(1,3) (variable 15)
     - G prive(1,4) (variable 16)
-    - T01 premi�re p�riode moyenne spectrale
-    - T02 deuxi�me p�riode moyenne spectrale
-    - TM troisi�me p�riode moyenne spectrale
+    - T01 premiere periode moyenne spectrale
+    - T02 deuxieme periode moyenne spectrale
+    - TM troisieme periode moyenne spectrale
     - FX force en X
     - FY force en Y
     - INC incidence de la houle
@@ -1932,6 +1827,192 @@ want to import the spectrum for ARTEMIS""",
     ),
 )
 # -----------------------------------------------------------------------
+INPUT_OUTPUT__INFORMATION = PROC(nom= "INPUT_OUTPUT__INFORMATION",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    COMPUTATIONAL_INFORMATION = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        DESCRIPTION_DES_LIBRARIES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', min= 6, max= 6,
+            defaut = 'builds|PPP|lib|artemisMMMVVV.LLL;builds|PPP|lib|biefMMMVVV.LLL;builds|PPP|lib|hermesMMMVVV.LLL;builds|PPP|lib|damoMMMVVV.LLL;builds|PPP|lib|parallelMMMVVV.LLL;builds|PPP|lib|specialMMMVVV.LLL',
+            fr = """Description des librairies de ARTEMIS""",
+            ang = """ARTEMIS LIBRARIES description""",
+        ),
+#       -----------------------------------
+        DEFAULT_EXECUTABLE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = 'builds|PPP|bin|artemisMMMVVV.exe',
+            fr = """Executable par defaut de ARTEMIS""",
+            ang = """Default executable for ARTEMIS""",
+        ),
+#       -----------------------------------
+        DEFAULT_PARALLEL_EXECUTABLE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            defaut = 'builds|PPP|bin|artemisMMMVVV.exe',
+            fr = """Executable parallele par defaut de Artemis""",
+            ang = """Default parallel executable for Artemis""",
+        ),
+    ),
+#   -----------------------------------
+    COMPUTATION_ENVIRONMENT = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        DICTIONARY = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = 'artemis.dico',
+            fr = """Dictionnaire des mots cles.""",
+            ang = """Key word dictionary.""",
+        ),
+    ),
+#   -----------------------------------
+    CONTROL = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        ORIGIN_COORDINATES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I', min= 2, max= 2,
+            defaut = [0,0],
+            fr = """Valeur en metres, utilise pour eviter les trops grands
+nombres, transmis
+dans le format Selafin mais pas d''autre traitement pour l''instant""",
+            ang = """Value in metres, used to avoid large real numbers,
+added in Selafin format, but so far no other treatment""",
+        ),
+    ),
+)
+# -----------------------------------------------------------------------
+INPUT_OUTPUT__FILES = PROC(nom= "INPUT_OUTPUT__FILES",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    GEOMETRY_FILE_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ['SERAFIN','SERAFIND','MED'],
+        defaut = 'SERAFIN?',
+        fr = """Format du fichier de geometrie.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+        ang = """Geometry file format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5""",
+    ),
+#   -----------------------------------
+    RESULTS_FILE_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ['SERAFIN','SERAFIND','MED'],
+        defaut = 'SERAFIN?',
+        fr = """Format du fichier de resultats.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+        ang = """Results file format. Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5""",
+    ),
+#   -----------------------------------
+    TOMAWAC_DATA_FILE_1_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ['SERAFIN','SERAFIND','MED'],
+        defaut = 'SERAFIN?',
+        fr = """Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+        ang = """Previous computation results file format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5""",
+    ),
+#   -----------------------------------
+    BINARY_DATA_FILE_1_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ['SERAFIN','SERAFIND','MED'],
+        defaut = 'SERAFIN?',
+        fr = """Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+        ang = """Previous computation results file format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5""",
+    ),
+#   -----------------------------------
+    BINARY_DATA_FILE_2_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ['SERAFIN','SERAFIND','MED'],
+        defaut = 'SERAFIN?',
+        fr = """Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+        ang = """Previous computation results file format.
+Possible values are:
+- SERAFIN : classical single precision format in Telemac;
+- SERAFIND: classical double precision format in Telemac;
+- MED     : MED format based on HDF5""",
+    ),
+#   -----------------------------------
+    AMPLITUDE_AND_PHASE_FILE_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        defaut = 'SERAFIN',
+        fr = """""",
+        ang = """""",
+    ),
+#   -----------------------------------
+    FREE_SURFACE_FILE_FORMAT = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        defaut = 'SERAFIN',
+        fr = """""",
+        ang = """""",
+    ),
+#   -----------------------------------
+    NAMES = FACT(statut='f',
+#   -----------------------------------
+#       -----------------------------------
+        NUMBER_OF_DERIVATIVES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = [0],
+            fr = """Definit le nombre de derivees utilisateurs, dans le cadre
+de la differentiation algorithmique.""",
+            ang = """Defines the number of user derivatives, within the framework
+of the algorithmic differentiation.""",
+        ),
+#       -----------------------------------
+        NAMES_OF_DERIVATIVES = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM', min= 2, max= 2,
+            fr = """Noms des derivees utilisateurs en 32 caracteres,
+         16 pour le nom, 16 pour l''unite""",
+            ang = """Name of user derivatives in 32 characters,
+         16 for the name, 16 for the unit.""",
+        ),
+    ),
+)
+# -----------------------------------------------------------------------
 TOPOGRAPHY_EFFECTS_EXTENDED_MILD_SLOPE_EQUATION = PROC(nom= "TOPOGRAPHY_EFFECTS_EXTENDED_MILD_SLOPE_EQUATION",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
@@ -1971,15 +2052,48 @@ la coherence du maillage, points superposes, etc.""",
 checkmesh will look for errors in the mesh, superimposed points, etc.""",
     ),
 )
+# -----------------------------------------------------------------------
+INPUT_OUTPUT__GRAPHICS_AND_LISTING = PROC(nom= "INPUT_OUTPUT__GRAPHICS_AND_LISTING",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    FIRST_TIME_IN_THE_FREE_SURFACE_FILE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'R',
+        defaut = [10000.],
+        fr = """Determine le temps a partir duquel debute l ecriture
+des resultats dans le FICHIER DE SURFACE LIBRE.""",
+        ang = """Determines the time from which the results are written
+in the FREE SURFACE FILE.""",
+    ),
+#   -----------------------------------
+    TIME_STEP = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'R',
+        defaut = [0.25],
+        fr = """Definit le pas de temps en secondes.""",
+        ang = """Specifies the time step in seconds.""",
+    ),
+#   -----------------------------------
+    NUMBER_OF_TIME_STEPS = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'I',
+        defaut = [0],
+        fr = """Definit le nombre de pas de  temps pour la sortie graphique
+FICHIER DE SURFACE LIBRE.""",
+        ang = """Specifies the number of time steps in FREE SURFACE FILE.""",
+    ),
+)
 Ordre_Des_Commandes = (
-'INPUT_OUTPUT',
+'INPUT_OUTPUT_FILES',
+'INPUT_OUTPUT_INFORMATION',
 'NUMERICAL_PARAMETERS',
 'DISSIPATION',
+'INPUT_OUTPUT_GRAPHICS_AND_LISTING',
+'NUMERICAL_PARAMETERS_SOLVER',
 'PHYSICAL_PARAMETERS',
-'EQUATIONS',
+'EQUATIONS_SMOOTHINGS',
 'INITIAL_CONDITIONS_EQUATIONS',
 'PHYSICAL_CONSTANTS',
-'INPUT_OUTPUT_GRAPHICS_AND_LISTING',
 'RESULTS',
 'CURRENT',
 'TETAP_CONVERGENCE',
@@ -1988,17 +2102,22 @@ Ordre_Des_Commandes = (
 'PHASE_DEFINITION',
 'INFORMATION',
 'CHAINING',
+'INPUT_OUTPUT__INFORMATION',
+'INPUT_OUTPUT__FILES',
 'TOPOGRAPHY_EFFECTS_EXTENDED_MILD_SLOPE_EQUATION',
-'GENERAL')
+'GENERAL',
+'INPUT_OUTPUT__GRAPHICS_AND_LISTING')
 Classement_Commandes_Ds_Arbre = (
-'INPUT_OUTPUT',
+'INPUT_OUTPUT_FILES',
+'INPUT_OUTPUT_INFORMATION',
 'NUMERICAL_PARAMETERS',
 'DISSIPATION',
+'INPUT_OUTPUT_GRAPHICS_AND_LISTING',
+'NUMERICAL_PARAMETERS_SOLVER',
 'PHYSICAL_PARAMETERS',
-'EQUATIONS',
+'EQUATIONS_SMOOTHINGS',
 'INITIAL_CONDITIONS_EQUATIONS',
 'PHYSICAL_CONSTANTS',
-'INPUT_OUTPUT_GRAPHICS_AND_LISTING',
 'RESULTS',
 'CURRENT',
 'TETAP_CONVERGENCE',
@@ -2007,5 +2126,8 @@ Classement_Commandes_Ds_Arbre = (
 'PHASE_DEFINITION',
 'INFORMATION',
 'CHAINING',
+'INPUT_OUTPUT__INFORMATION',
+'INPUT_OUTPUT__FILES',
 'TOPOGRAPHY_EFFECTS_EXTENDED_MILD_SLOPE_EQUATION',
-'GENERAL')
+'GENERAL',
+'INPUT_OUTPUT__GRAPHICS_AND_LISTING')

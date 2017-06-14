@@ -26,7 +26,7 @@
        distinguish between configurations.
 -->
    <action xref="1"
-       do="translate;run;cas;princi"
+       do="run;cas;princi"
        code="telemac2d" target="t2d_pildepon.cas"
        title="pildepon scalar mode"
        outrefs="massb_A.txt"
@@ -48,17 +48,17 @@ if path.exists( path.join(example_dir,'1','massb_A.txt') ):
    </cast>
 
    <action xref="2"
-       do="translate;run;cas;princi"
+       do="run;cas;princi"
        code="telemac2d" target="t2d_pildepon_qua.cas"
        title="pildepon scalar mode"
    />
    <action xref="3"
-       do="translate;run;cas;princi"
+       do="run;cas;princi"
        code="telemac2d" target="t2d_pildepon_cin.cas"
        title="pildepon scalar mode"
    />
    <action xref="4"
-       do="translate;run;cas;princi" ncsize="4"
+       do="run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_pildepon.cas"
        title="pildepon parallel mode"
        outrefs="massb_A.txt"
@@ -83,12 +83,12 @@ def copy4(oFile,root):
    </cast>
 
    <action xref="5"
-       do="translate;run;cas;princi" ncsize="4"
+       do="run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_pildepon_qua.cas"
        title="pildepon parallel mode"
    />
    <action xref="6"
-       do="translate;run;cas;princi" ncsize="4"
+       do="run;cas;princi" ncsize="4"
        code="telemac2d" target="t2d_pildepon_cin.cas"
        title="pildepon parallel mode"
    />

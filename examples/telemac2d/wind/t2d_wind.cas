@@ -62,7 +62,6 @@ COMPUTATION CONTINUED                        = YES
 /----------------------------------------------
 /
 LAW OF BOTTOM FRICTION                       = 0
-FRICTION COEFFICIENT                         = 60.
 TURBULENCE MODEL                             = 1
 VELOCITY DIFFUSIVITY                         = 0.
 /
@@ -92,4 +91,3 @@ WIND VELOCITY ALONG X                        = 5.
 WIND VELOCITY ALONG Y                        = 0.
 /  END OF STEERING FILE
 /
-&FIN

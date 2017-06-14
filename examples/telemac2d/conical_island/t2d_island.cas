@@ -27,7 +27,7 @@ LISTING PRINTOUT PERIOD         = 100
 TIME STEP                       = 0.05
 /NUMBER OF TIME STEPS            = 4500
 /EQUATIONS                       = 'BOUSSINESQ'
-EQUATIONS                       = 'SAINT-VENANT VF'
+EQUATIONS                       = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME            = 6
 DESIRED COURANT NUMBER          = 0.8
 VARIABLE TIME-STEP              = YES
@@ -74,4 +74,3 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
 INITIAL GUESS FOR H             = 1
 MATRIX STORAGE                  = 3
 /
-&FIN

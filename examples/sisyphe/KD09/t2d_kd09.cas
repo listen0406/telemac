@@ -61,5 +61,3 @@ FREE SURFACE GRADIENT COMPATIBILITY : 0.9
 /----------------------------------------------------------------------/
 COUPLING WITH                                 =  'SISYPHE'
 COUPLING PERIOD FOR SISYPHE                   =  1
-/
-&FIN

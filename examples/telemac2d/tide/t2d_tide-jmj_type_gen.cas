@@ -2,6 +2,7 @@
 /                       INFORMATIC ENVIRONMENT
 /----------------------------------------------------------------------/
 /
+TITLE = 'TIDE JMJ TYPE GEN TEST CASE'
 FORTRAN FILE                       : 'user_fortran-jmj_gen'
 BOUNDARY CONDITIONS FILE           : geo_tide.cli
 GEOMETRY FILE                      : geo_tide.slf
@@ -87,4 +88,3 @@ MASS-LUMPING ON H                               : 1.
 CONTINUITY CORRECTION                           : YES
 TREATMENT OF NEGATIVE DEPTHS                    : 2
 /
-&FIN

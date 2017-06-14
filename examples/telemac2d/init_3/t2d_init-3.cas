@@ -41,7 +41,6 @@ PREVIOUS COMPUTATION FILE                   : ini_init-3.slf
 TITLE : 'TELEMAC-2D - Initiation - Calcul numero 3'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,T1,Q'
-VARIABLES TO BE PRINTED                              : ''
 TIME STEP                                      : 2.5
 /DUREE DU CALCUL                                   : 10800.
 NUMBER OF TIME STEPS : 4320
@@ -76,13 +75,13 @@ COEFFICIENT FOR DIFFUSION OF TRACERS             : 0.
 TREATMENT OF THE LINEAR SYSTEM                    : 2
 / FOR A PERFECT MASS BALANCE
 CONTINUITY CORRECTION                          : YES
-TREATMENT OF NEGATIVE DEPTHS                 : 2
 /
 /----------------------------------------------------------------------
 /                       TRACEUR
 /----------------------------------------------------------------------
 /
 NUMBER OF TRACERS : 1
+NAMES OF TRACERS : 'TRACER 1       NO UNIT          '
 ABSCISSAE OF SOURCES              : 247.360992431641
 ORDINATES OF SOURCES              : 559.887023925781
 VALUES OF THE TRACERS AT THE SOURCES   : 100.
@@ -92,4 +91,3 @@ MASS-LUMPING ON H                 : 1.
 MASS-LUMPING ON VELOCITY        : 1.
 IMPLICITATION FOR DEPTH      : 1.
 /
-&FIN

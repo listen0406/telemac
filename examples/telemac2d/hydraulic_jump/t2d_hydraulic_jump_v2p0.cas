@@ -30,7 +30,7 @@ RESULTS FILE             = r2d_hydraulic_jump_v2p0.slf
 /
 COMPUTATION CONTINUED : NO
 TITLE                                        = 'BUMP CASE 3'
-VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,S,B,Q,F,H,N,O,R,O2,R2'
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,S,B,Q,F,H,N,O,R'
 NUMBER OF PRIVATE ARRAYS : 6
 GRAPHIC PRINTOUT PERIOD                      = 500
 LISTING PRINTOUT PERIOD                      = 500
@@ -76,6 +76,5 @@ SOLVER                                       = 7
 SOLVER OPTION                                = 3
 /
 MATRIX STORAGE : 1
-TREATMENT OF THE LINEAR SYSTEM : 1   SOLVER : 7
+TREATMENT OF THE LINEAR SYSTEM : 1
 /
-&FIN

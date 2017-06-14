@@ -28,10 +28,10 @@ TITLE      ='TELEMAC 2D : TEST DECROISSANCE TRACEURS'
 /---------------------------------------------------------------------
 /
 LISTING PRINTOUT PERIOD             =240
-VARIABLES FOR GRAPHIC PRINTOUTS =H,S,B,T1,T2
+VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,T*'
 GRAPHIC PRINTOUT PERIOD   =60
-MASS-BALANCE                        =VRAI
-INFORMATION ABOUT SOLVER           =VRAI
+MASS-BALANCE                        =YES
+INFORMATION ABOUT SOLVER           =YES
 /
 /---------------------------------------------------------------------
 / EQUATIONS

@@ -13,7 +13,6 @@ NUMBER OF TIME STEPS = 1620
 GRAPHIC PRINTOUT PERIOD = 800
 LISTING PRINTOUT PERIOD = 800
 /----------------------------------------------------------------------/
-FRICTION COEFFICIENT = 0.01
 VELOCITY DIFFUSIVITY = 0.00001
 INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION = 0.0
@@ -37,4 +36,3 @@ IMPLICITATION FOR DEPTH = 0.501
 IMPLICITATION FOR VELOCITY = 0.501
 /----------------------------------------------------------------------/
 /
-&FIN

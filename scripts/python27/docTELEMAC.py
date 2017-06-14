@@ -276,8 +276,14 @@ use the options --validation/reference/user/release to compile only one
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    options = parser.parse_args()
-   # path to the root
-   PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   # The path to the root relates to the script launched, which implies
+   # that the user environment knows which to run
+   # (this script is stored under .../scripts/python27/)
+   #PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
+   PWD = path.dirname(path.dirname( path.dirname(__file__)) )
+   if options.root_dir != '': PWD = path.abspath(options.root_dir)
+   # The path to the python scripts is defined by the script launched
+   PYT = path.dirname(__file__)
    if options.root_dir != '': PWD = options.root_dir
    # user configuration name
    USETELCFG = ''
@@ -315,6 +321,7 @@ use the options --validation/reference/user/release to compile only one
    for cfgname in cfgs:
       # still in lower case
       if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+      cfgs[cfgname]['pytel'] = PYT
       if options.root_dir != '':
          cfgs[cfgname]['root'] = path.abspath(options.root_dir)
          root = path.abspath(options.root_dir)

@@ -42,7 +42,7 @@ LAW OF BOTTOM FRICTION = 3
 FRICTION COEFFICIENT   = 40.
 TURBULENCE MODEL       = 1
 VELOCITY DIFFUSIVITY   = 0.021
-INITIAL CONDITIONS     = 'COTE NULLE'
+INITIAL CONDITIONS     = 'ZERO ELEVATION'
 /--------------------------------------------------------------------/
 /   NUMERICAL OPTIONS
 /--------------------------------------------------------------------/
@@ -63,5 +63,4 @@ SOLVER OPTION                      = 1
 PRECONDITIONING                    = 2
 /
 CONTINUITY CORRECTION              = YES
-&FIN
 

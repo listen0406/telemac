@@ -1,5 +1,5 @@
 
-# coding: utf-8
+# -*- coding: latin-1 -*-
 
 from Accas import *
 class DateJJMMAAAA:
@@ -37,7 +37,7 @@ class Tuple:
 
 
 
-JdC = JDC_CATA (code = 'TELEMAC',
+JdC = JDC_CATA (code = 'SISYPHE',
                 execmodul = None,
                 )
 # =======================================================================
@@ -132,21 +132,31 @@ are read on channel SIS\_FILES(SISLIQ)%LU.""",
          name""",
         ),
 #       -----------------------------------
-        NUMBER_OF_DIFFERENTIATORS = SIMP(statut ='f',
+        NUMBER_OF_DERIVATIVES = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'I',
             defaut = [0],
-            fr = """Definit le nombre de differentiateurs utilisateurs.""",
-            ang = """Defines the number of user differentiators""",
+            fr = """Definit le nombre de derivees utilisateurs, dans le cadre
+de la differentiation algorithmique.""",
+            ang = """Defines the number of user derivatives, within the framework
+of the algorithmic differentiation.""",
         ),
 #       -----------------------------------
-        NAMES_OF_DIFFERENTIATORS = SIMP(statut ='f',
+        NAMES_OF_DERIVATIVES = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM', min= 2, max= 2,
-            fr = """Noms des differentiateurs utilisateurs en 32 caracteres,
+            fr = """Noms des derivees utilisateurs en 32 caracteres,
          16 pour le nom, 16 pour l''unite""",
-            ang = """Name of user differentiators in 32 characters,
+            ang = """Name of user derivatives in 32 characters,
          16 for the name, 16 for the unit.""",
+        ),
+#       -----------------------------------
+        AD_NUMBER_OF_DIRECTIONS = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'I',
+            defaut = [1],
+            fr = """Definit le nombre de directions de differentiateurs.""",
+            ang = """Defines the number of directions for the differentiators""",
         ),
 #       -----------------------------------
         LIST_OF_FILES = SIMP(statut ='f',
@@ -919,6 +929,15 @@ To use with the option constant flow discharge""",
         ang = """using the parametrisation for secondary currents""",
     ),
 #   -----------------------------------
+    SECONDARY_CURRENTS_FILE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = [False],
+        fr = """Pour prendre en compte les courants secondaires avec FICHIER""",
+        ang = """The radii needed for the parametrisation of secondary currents
+are read from SELFAIN file""",
+    ),
+#   -----------------------------------
     MASS_CONCENTRATION = SIMP(statut ='f',
 #   -----------------------------------
         typ = bool,
@@ -1177,7 +1196,7 @@ scheme.""",
     TYPE_OF_ADVECTION = SIMP(statut ='f',
 #   -----------------------------------
         typ = 'TXM',
-        into = ["CHARACTERISTICS","SUPG","CONSERVATIVE N-SCHEME","CONSERVATIVE N-SCHEME","CONSERVATIVE PSI-SCHEME","NON CONSERVATIVE PSI SCHEME","IMPLICIT NON CONSERVATIVE N SCHEME","EDGE-BASED N-SCHEME","EDGE-BASED N-SCHEME"],
+        into = ["CHARACTERISTICS","SUPG","CONSERVATIVE N-SCHEME","CONSERVATIVE N-SCHEME","CONSERVATIVE PSI-SCHEME","NON CONSERVATIVE PSI SCHEME","IMPLICIT NON CONSERVATIVE N SCHEME","EDGE-BASED N-SCHEME","EDGE-BASED N-SCHEME","ERIA SCHEME"],
         defaut = ["CHARACTERISTICS"],
         fr = """Determine le schema utilise pour la convection :
 1: caracteristiques
@@ -2399,6 +2418,34 @@ for tracers""",
         ),
     ),
 )
+# -----------------------------------------------------------------------
+NUMERICAL_PARAMETERS__SOLVER = PROC(nom= "NUMERICAL_PARAMETERS__SOLVER",op = None,
+# -----------------------------------------------------------------------
+#   -----------------------------------
+    AD_SYMBOLIC_LINEAR_SOLVER = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = False,
+        fr = """Enables the symbolic linear solver for AD.""",
+        ang = """Enables the symbolic linear solver for AD.""",
+    ),
+#   -----------------------------------
+    AD_LINEAR_SOLVER_RESET_DERIVATIVES = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = True,
+        fr = """Resets the derivatives for AD.""",
+        ang = """Resets the derivatives for AD.""",
+    ),
+#   -----------------------------------
+    AD_LINEAR_SOLVER_DERIVATIVE_CONVERGENCE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = True,
+        fr = """Iterative linear solvers:  derivative convergence test for AD.""",
+        ang = """Iterative linear solvers:  derivative convergence test for AD.""",
+    ),
+)
 Ordre_Des_Commandes = (
 'INPUT_OUTPUT__FILES',
 'INPUT_OUTPUT__INFORMATION',
@@ -2425,7 +2472,8 @@ Ordre_Des_Commandes = (
 'SEDIMENTOLOGY',
 'COMPUTATIONAL_INFORMATION',
 'EQUATIONS__BOUNDARY_CONDITIONS',
-'EQUATIONS__ADVECTION')
+'EQUATIONS__ADVECTION',
+'NUMERICAL_PARAMETERS__SOLVER')
 Classement_Commandes_Ds_Arbre = (
 'INPUT_OUTPUT__FILES',
 'INPUT_OUTPUT__INFORMATION',
@@ -2452,4 +2500,5 @@ Classement_Commandes_Ds_Arbre = (
 'SEDIMENTOLOGY',
 'COMPUTATIONAL_INFORMATION',
 'EQUATIONS__BOUNDARY_CONDITIONS',
-'EQUATIONS__ADVECTION')
+'EQUATIONS__ADVECTION',
+'NUMERICAL_PARAMETERS__SOLVER')

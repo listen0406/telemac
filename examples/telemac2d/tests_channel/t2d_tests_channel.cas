@@ -39,7 +39,6 @@ INITIAL ELEVATION               = 0.3832
 /----------------------------------------------
 /
 LAW OF BOTTOM FRICTION          = 0
-FRICTION COEFFICIENT            = 0.001
 TURBULENCE MODEL                = 1
 VELOCITY DIFFUSIVITY            = 0.0
 CORIOLIS                        = NO
@@ -65,4 +64,3 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 600
 MASS-BALANCE                    = YES
 MATRIX STORAGE                  = 3
 /
-&FIN

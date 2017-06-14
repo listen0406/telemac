@@ -115,4 +115,3 @@ TURBULENCE MODEL                               =  1
 /----------------------------------------------------------------
 COUPLING WITH                                 =  'SISYPHE'
 COUPLING PERIOD FOR SISYPHE                   =  1
-&FIN

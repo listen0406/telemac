@@ -84,5 +84,3 @@ MASS-LUMPING ON H          = 1.
 MASS-LUMPING ON VELOCITY   = 0.9
 /
 MATRIX STORAGE             = 3
-/
-&FIN

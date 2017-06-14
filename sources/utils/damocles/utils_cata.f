@@ -58,27 +58,33 @@
           CATA_TYP = 'bool'
         ELSE IF(MYDICO(IKEY)%KTYPE.EQ.4) THEN
           CATA_TYP = "'TXM'"
-! If the keyword is a file changing type accordingly
+          ! If the keyword is a file changing type accordingly
           IF(MYDICO(IKEY)%SUBMIT(1:1).NE.' ') THEN
-! Check if it is an input or output file
+            ! Check if it is an input or output file
             IF (INDEX(MYDICO(IKEY)%SUBMIT,'LIT').NE.0) THEN
-              CATA_TYP="('Fichier','All Files (*)')"
+              IF(TRIM(MYDICO(IKEY)%APPARENCE).EQ.'FILE_OR_FOLDER') THEN
+                ! TODO: Reaplce by fichierourepertoire when i get it
+                ! working
+                CATA_TYP="'FichierOuRepertoire'"
+              ELSE
+                CATA_TYP="('Fichier','All Files (*)')"
+              ENDIF
             ELSE
               CATA_TYP="('Fichier','All Files (*)','Sauvegarde')"
             ENDIF
           ENDIF
         ELSE
-! SHOULD NOT HAPPEN
+          ! SHOULD NOT HAPPEN
           WRITE(*,*) 'AY CARAMBA'
           WRITE(*,*) IKEY, MYDICO(IKEY)%KNOM(LNG)
           CALL PLANTE(1)
           STOP
         ENDIF
-! If we have a into switching to TXM
+        ! If we have a into switching to TXM
         IF(MYDICO(IKEY)%CHOIX(LNG)(1:1).NE.' ') THEN
             CATA_TYP = "'TXM'"
         ENDIF
-! Defining size of variables
+        ! Defining size of variables
         IF(MYDICO(IKEY)%APPARENCE(1:4).EQ.'LIST') THEN
           CATA_TYP = TRIM(CATA_TYP)//", max='**'"
         ELSE IF (MYDICO(IKEY)%APPARENCE(1:5).EQ.'TUPLE') THEN
@@ -147,21 +153,22 @@
 !
 !-----------------------------------------------------------------------
         CATA_DEFAUT = REPEAT(' ',DEFAUT_LEN)
-! HANDLE DEFAULT VALUES FOR HASH
-      IF(MYDICO(IKEY)%HASH_ID(1,LNG)(1:1).NE.' '.AND.
-     &   MYDICO(IKEY)%DEFAUT(EN)(1:1).NE.' ') THEN
-          IF(MYDICO(IKEY)%TAILLE.NE.1) THEN
-! LOOP ON VALUES
+        ! HANDLE DEFAULT VALUES FOR HASH
+        IF(MYDICO(IKEY)%HASH_ID(1,LNG)(1:1).NE.' '.AND.
+     &     MYDICO(IKEY)%DEFAUT(EN)(1:1).NE.' ') THEN
+          IF(MYDICO(IKEY)%TAILLE.NE.1.OR.
+     &       MYDICO(IKEY)%APPARENCE(1:7).EQ.'DYNLIST') THEN
+            ! LOOP ON VALUES
             MYLEN = LEN(TRIM(MYDICO(IKEY)%DEFAUT(LNG)))
             CATA_DEFAUT = "["
             IDX = 1
             POS_WORD = 1
             DO WHILE(IDX.NE.0)
               IDX = INDEX(MYDICO(IKEY)%DEFAUT(LNG)(POS_WORD:MYLEN),";")
-! CHECK IF IT IS THE LAST ONE
+              ! CHECK IF IT IS THE LAST ONE
               IF(IDX.EQ.0) THEN
-! NEED TO USE A TMP STRING OTHERWISE THE WHOLE STRING IS
-! PASSED
+                ! NEED TO USE A TMP STRING OTHERWISE THE WHOLE STRING IS
+                ! PASSED
                 TMP = REPEAT(' ',KEYWORD_LEN)
                 TMP(1:(MYLEN-POS_WORD)+1) =
      &                MYDICO(IKEY)%DEFAUT(LNG)(POS_WORD:MYLEN)
@@ -173,8 +180,8 @@
                 TMP(1:(IDX-1)) =
      &                MYDICO(IKEY)%DEFAUT(LNG)(POS_WORD:POS_WORD+IDX-2)
                 CATA_DEFAUT = TRIM(CATA_DEFAUT) //
-     &                    TRIM(GET_HASH_VALUE(IKEY,TMP,LNG))
-     &                    //","
+     &                      TRIM(GET_HASH_VALUE(IKEY,TMP,LNG))
+     &                      //","
               ENDIF
               POS_WORD = POS_WORD +  IDX
             ENDDO
@@ -182,19 +189,20 @@
             CATA_DEFAUT = GET_HASH_VALUE(IKEY,
      &                                   MYDICO(IKEY)%DEFAUT(LNG),LNG)
           ENDIF
-! CAS IF WE HAVE A STRING
+        ! CAS IF WE HAVE A STRING
         ELSE IF(MYDICO(IKEY)%KTYPE.EQ.4) THEN
           CATA_DEFAUT = "'"//TRIM(MYDICO(IKEY)%DEFAUT(LNG))//"'"
         ELSE IF(MYDICO(IKEY)%KTYPE.EQ.3) THEN
-          IF(MYDICO(IKEY)%TAILLE.NE.1) THEN
-! LOOP ON VALUES
+          IF(MYDICO(IKEY)%TAILLE.NE.1 .OR.
+     &       MYDICO(IKEY)%APPARENCE(1:7).EQ.'DYNLIST') THEN
+            ! LOOP ON VALUES
             MYLEN = LEN(TRIM(MYDICO(IKEY)%DEFAUT(LNG)))
             CATA_DEFAUT = "["
             IDX = 1
             POS_WORD = 1
             DO WHILE(IDX.NE.0)
               IDX = INDEX(MYDICO(IKEY)%DEFAUT(LNG)(POS_WORD:MYLEN),";")
-! CHECK IF IT IS THE LAST ONE
+              ! CHECK IF IT IS THE LAST ONE
               IF(IDX.EQ.0) THEN
                 CATA_DEFAUT = TRIM(CATA_DEFAUT)//
      &   LOGI2BOOL(MYDICO(IKEY)%DEFAUT(LNG)(POS_WORD:MYLEN))
@@ -210,7 +218,8 @@
             CATA_DEFAUT = LOGI2BOOL(MYDICO(IKEY)%DEFAUT(LNG))
           ENDIF
         ELSE
-          IF(MYDICO(IKEY)%TAILLE.NE.1) THEN
+          IF(MYDICO(IKEY)%TAILLE.NE.1 .OR.
+     &       MYDICO(IKEY)%APPARENCE(1:7).EQ.'DYNLIST') THEN
             ! LOOP ON VALUES
             MYLEN = LEN(TRIM(MYDICO(IKEY)%DEFAUT(LNG)))
             CATA_DEFAUT = "["
@@ -262,19 +271,19 @@
         I = 1
         CHOIX = MYDICO(IKEY)%CHOIX(LNG)
         MYLEN = LEN(TRIM(CHOIX))
-! Here we have two cases:
-! 1 - The list is of type '1=str';'2=str';...
-!     In which case we must identify the pairs
-!     And create the array of values in mydico
-! 2 - It is a basic string list '"str"';'"str"';.??
+        ! Here we have two cases:
+        ! 1 - The list is of type '1=str';'2=str';...
+        !     In which case we must identify the pairs
+        !     And create the array of values in mydico
+        ! 2 - It is a basic string list '"str"';'"str"';.??
         POS_EGAL = INDEX(CHOIX(POS_WORD:MYLEN),"=")
         IF (POS_EGAL.EQ.0) THEN
-! CASE 2
+          ! CASE 2
           CATA_INTO = REPEAT(' ',CHOIX_LEN)
           IDX = 1
           DO WHILE(IDX.NE.0)
             IDX = INDEX(CHOIX(POS_WORD:MYLEN),";")
-! CHECK IF IT IS THE LAST ONE
+            ! CHECK IF IT IS THE LAST ONE
             IF(IDX.EQ.0) THEN
               CATA_INTO = TRIM(CATA_INTO) // "'" //
      &                    CHOIX(POS_WORD:MYLEN)// "'"
@@ -285,7 +294,7 @@
             POS_WORD = POS_WORD +  IDX
           ENDDO
         ELSE
-! CASE 1
+          ! CASE 1
           CATA_INTO = REPEAT(' ',CHOIX_LEN)
           DO WHILE(POS_EGAL.NE.0)
             IF(I.GT.MAXENUM) THEN
@@ -297,7 +306,7 @@
             MYDICO(IKEY)%HASH_ID(I,LNG) = CHOIX(POS_WORD:(POS_EGAL-1))
             POS_WORD = POS_EGAL +  IDX - 1
             POS_EGAL = POS_EGAL + 1
-! CHECK IF IT IS THE LAST ONE
+            ! CHECK IF IT IS THE LAST ONE
             IF(IDX.EQ.0) THEN
               MYDICO(IKEY)%HASH_VAL(I,LNG) = CHOIX(POS_EGAL:MYLEN)
               CATA_INTO = TRIM(CATA_INTO) // CHOIX(POS_EGAL:MYLEN)
@@ -396,14 +405,14 @@
         NFIC = 666
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
-!
-! English
-!
+        !
+        ! English
+        !
         WRITE(NFIC,'(A)') '#/usr/bin/env python'
         WRITE(NFIC,'(A)') '# -*- coding: latin-1 -*-'
         WRITE(NFIC,'(A)') 'TelemacdicoEn = {'
         DO IKEY = 1,NKEY
-! CHECK IF THE KEYWORD HAS AN ENUM
+          ! CHECK IF THE KEYWORD HAS AN ENUM
           IF(MYDICO(IKEY)%HASH_ID(1,EN)(1:1).NE.' ') THEN
             WRITE(NFIC,'(A)') "'"//
      &         TRIM(CATA_NAME(MYDICO(IKEY)%KNOM(EN)))//"' : {"
@@ -537,6 +546,8 @@
         CHARACTER(LEN=144),INTENT(IN) :: PATH
         INTEGER NFIC, IERR, IKEY, I
         CHARACTER(LEN=144) :: FILENAME
+        INTEGER :: MYLEN(2),POS_WORD(2),IDX(2)
+        CHARACTER(LEN=CHOIX_LEN) :: CHOIX(2)
 !
 !-----------------------------------------------------------------------
         NFIC = 666
@@ -547,11 +558,10 @@
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
 
         WRITE(NFIC,'(A)') '<?xml version="1.0" encoding="utf-8"?>'
-        WRITE(NFIC,'(A)')
-     &                  '<!DOCTYPE TS><TS version="1.1" language="en">'
+        WRITE(NFIC,'(A)')'<!DOCTYPE TS><TS version="1.1" language="en">'
         WRITE(NFIC,'(A)') '<context>'
-        WRITE(NFIC,'(4X,A)') '<name>@defaut</name>'
-! Loop on keywords
+        WRITE(NFIC,'(4X,A)') '<name>@default</name>'
+        ! Loop on keywords
         DO IKEY=1,NKEY
           WRITE(NFIC,'(4X,A)') '<message>'
           WRITE(NFIC,'(8X,A)') '<source>'//
@@ -560,41 +570,25 @@
           WRITE(NFIC,'(8X,A)') '<translation>'//
      &            TRIM(MYDICO(IKEY)%KNOM(EN))//'</translation>'
           WRITE(NFIC,'(4X,A)') '</message>'
-!          IF(MYDICO(IKEY)%HASH_ID(1,EN)(1:1).NE.' ') THEN
-!            I = 1
-!            DO WHILE(MYDICO(IKEY)%HASH_ID(I,EN)(1:1).NE.' '
-!     &               .AND.I.LE.MAXENUM)
-!              WRITE(NFIC,'(4X,A)') '<message>'
-!              WRITE(NFIC,'(8X,A)') '<source>'//
-!     &               TRIM(CATA_NAME(MYDICO(IKEY)%HASH_VAL(I,EN)))//
-!     &               '</source>'
-!              WRITE(NFIC,'(8X,A)') '<translation>'//
-!     &           TRIM(MYDICO(IKEY)%HASH_VAL(I,EN))//
-!     &                             '</translation>'
-!              WRITE(NFIC,'(4X,A)') '</message>'
-!              I = I + 1
-!            ENDDO
-!          ENDIF
         ENDDO
-!
+        !
         WRITE(NFIC,'(A)') '</context>'
         WRITE(NFIC,'(A)') '</TS>'
         CLOSE(NFIC)
-!
-! French
-!
+
+        !
+        ! French
+        !
         FILENAME = REPEAT(' ',144)
         FILENAME = TRIM(PATH)//'cata_name2fra_name.ts'
 
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
-
         WRITE(NFIC,'(A)') '<?xml version="1.0" encoding="utf-8"?>'
-        WRITE(NFIC,'(A)')
-     &                  '<!DOCTYPE TS><TS version="1.1" language="en">'
+        WRITE(NFIC,'(A)')'<!DOCTYPE TS><TS version="1.1" language="fr">'
         WRITE(NFIC,'(A)') '<context>'
         WRITE(NFIC,'(4X,A)') '<name>@defaut</name>'
-! Loop on keywords
+        ! Loop on keywords
         DO IKEY=1,NKEY
           WRITE(NFIC,'(4X,A)') '<message>'
           WRITE(NFIC,'(8X,A)') '<source>'//
@@ -603,25 +597,118 @@
           WRITE(NFIC,'(8X,A)') '<translation>'//
      &            TRIM(MYDICO(IKEY)%KNOM(FR))//'</translation>'
           WRITE(NFIC,'(4X,A)') '</message>'
-!          IF(MYDICO(IKEY)%HASH_ID(1,FR)(1:1).NE.' ') THEN
-!            I = 1
-!            DO WHILE(MYDICO(IKEY)%HASH_ID(I,FR)(1:1).NE.' '
-!     &               .AND.I.LE.MAXENUM)
-!              WRITE(NFIC,'(4X,A)') '<message>'
-!              WRITE(NFIC,'(8X,A)') '<source>'//
-!     &               TRIM(CATA_NAME(MYDICO(IKEY)%HASH_VAL(I,EN))) //
-!     &               '</source>'
-!              WRITE(NFIC,'(8X,A)') '<translation>'//
-!     &           TRIM(MYDICO(IKEY)%HASH_VAL(I,FR))//
-!     &                             '</translation>'
-!              WRITE(NFIC,'(4X,A)') '</message>'
-!              I = I + 1
-!            ENDDO
-!          ENDIF
         ENDDO
-!
+        ! Adding into for string keyword
+        DO IKEY = 1,NKEY
+          ! If we have a keyword with a choix made of string and no = in the
+          ! choix
+          IF (MYDICO(IKEY)%KTYPE.EQ.4 .AND.
+     &        MYDICO(IKEY)%CHOIX(FR)(1:1).NE.' '.AND.
+     &        INDEX(MYDICO(IKEY)%CHOIX(FR),"=").EQ.0) THEN
+            ! Identiying each values in the CHOIX string
+            IDX(:) = 1
+            POS_WORD(:) = 1
+            CHOIX(FR) = MYDICO(IKEY)%CHOIX(FR)
+            CHOIX(EN) = MYDICO(IKEY)%CHOIX(EN)
+            MYLEN(FR) = LEN(TRIM(CHOIX(FR)))
+            MYLEN(EN) = LEN(TRIM(CHOIX(EN)))
+            DO WHILE(IDX(FR).NE.0)
+              DO I=1,2
+                IDX(I) = INDEX(CHOIX(I)(POS_WORD(I):MYLEN(I)),";")
+              ENDDO
+              ! Skipping empty strings
+              IF(IDX(EN).EQ.1) THEN
+                DO I=1,2
+                  POS_WORD(I) = POS_WORD(I) + IDX(I)
+                ENDDO
+                CYCLE
+              ENDIF
+              WRITE(NFIC,'(4X,A)') '<message>'
+              IF(IDX(FR).EQ.0) THEN
+                WRITE(NFIC,'(8X,A)') '<source2>'//
+     &                 CHOIX(EN)(POS_WORD(EN):MYLEN(EN))//
+     &                 '</source2>'
+                WRITE(NFIC,'(8X,A)') '<translation2>'//
+     &                 CHOIX(FR)(POS_WORD(FR):MYLEN(FR))//
+     &                 '</translation2>'
+              ELSE
+                WRITE(NFIC,'(8X,A)') '<source2>'//
+     &                 CHOIX(EN)(POS_WORD(EN):POS_WORD(EN)+IDX(EN)-2)//
+     &                 '</source2>'
+                WRITE(NFIC,'(8X,A)') '<translation2>'//
+     &                 CHOIX(FR)(POS_WORD(FR):POS_WORD(FR)+IDX(FR)-2)//
+     &                 '</translation2>'
+              ENDIF
+              WRITE(NFIC,'(4X,A)') '</message>'
+              DO I=1,2
+                POS_WORD(I) = POS_WORD(I) + IDX(I)
+              ENDDO
+            ENDDO
+          ENDIF
+        ENDDO
+        !
         WRITE(NFIC,'(A)') '</context>'
         WRITE(NFIC,'(A)') '</TS>'
+        CLOSE(NFIC)
+        !
+        ! English
+        !
+        FILENAME = REPEAT(' ',144)
+        FILENAME = TRIM(PATH)//'dicoCasEnToCata.py'
+
+        OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
+        CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
+
+        WRITE(NFIC,'(A)') 'dicoCataToEngTelemac = {'
+        DO IKEY=1,NKEY
+          WRITE(NFIC,'(4X,A)') '"'//
+     &               TRIM(CATA_NAME(MYDICO(IKEY)%KNOM(EN)))//
+     &               '" : "'//
+     &               TRIM(MYDICO(IKEY)%KNOM(EN))//
+     &               '",'
+
+        ENDDO
+        WRITE(NFIC,'(A)') '}'
+        WRITE(NFIC,'(A)') 'dicoCasEnToCata = {'
+        DO IKEY=1,NKEY
+          WRITE(NFIC,'(4X,A)') '"'//
+     &               TRIM(MYDICO(IKEY)%KNOM(EN))//
+     &               '" : "'//
+     &               TRIM(CATA_NAME(MYDICO(IKEY)%KNOM(EN)))//
+     &               '",'
+
+        ENDDO
+        WRITE(NFIC,'(A)') '}'
+        CLOSE(NFIC)
+        !
+        ! French
+        !
+        FILENAME = REPEAT(' ',144)
+        FILENAME = TRIM(PATH)//'dicoCasFrToCata.py'
+
+        OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
+        CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
+
+        WRITE(NFIC,'(A)') 'dicoCataToFrTelemac = {'
+        DO IKEY=1,NKEY
+          WRITE(NFIC,'(4X,A)') '"'//
+     &               TRIM(CATA_NAME(MYDICO(IKEY)%KNOM(EN)))//
+     &               '" : "'//
+     &               TRIM(MYDICO(IKEY)%KNOM(FR))//
+     &               '",'
+
+        ENDDO
+        WRITE(NFIC,'(A)') '}'
+        WRITE(NFIC,'(A)') 'dicoCasFrToCata = {'
+        DO IKEY=1,NKEY
+          WRITE(NFIC,'(4X,A)') '"'//
+     &               TRIM(MYDICO(IKEY)%KNOM(FR))//
+     &               '" : "'//
+     &               TRIM(CATA_NAME(MYDICO(IKEY)%KNOM(EN)))//
+     &               '",'
+
+        ENDDO
+        WRITE(NFIC,'(A)') '}'
         CLOSE(NFIC)
 !-----------------------------------------------------------------------
 !
@@ -833,12 +920,14 @@
 !
         CHARACTER(LEN=KEYWORD_LEN) :: CAT_NAME
         CHARACTER(LEN=3) CATA_STAT
+        CHARACTER(LEN=7) INTO
         CHARACTER(LEN=72) CATA_FILE
         CHARACTER(LEN=CHOIX_LEN) :: MYCATA_INTO
         INTEGER :: MYLEN,IERR,I
         INTEGER :: ICOND,IDEP
 !
 !-----------------------------------------------------------------------
+        INTO = REPEAT(" ",7)
         IF(KEY_WRITTEN(IKEY)) THEN
           RETURN
         ELSE
@@ -879,9 +968,14 @@
         WRITE(NFIC,'(A)') REPEAT(' ',4*(LEVEL+1))//'typ = '//
      &                    TRIM(CATA_TYP(IKEY,LNG))//","
 ! List of values if there is one
+        IF(MYDICO(IKEY)%APPARENCE(1:).EQ."DYNLIST2") THEN
+          INTO = "intoSug"
+        ELSE
+          INTO = "into"
+        ENDIF
         IF(MYDICO(IKEY)%CHOIX(LNG)(1:1).NE.' ') THEN
-          WRITE(NFIC,'(A)') REPEAT(' ',4*(LEVEL+1))//'into = ['//
-     &                      TRIM(MYCATA_INTO)//"],"
+          WRITE(NFIC,'(A)') REPEAT(' ',4*(LEVEL+1))//TRIM(INTO)//
+     &                      ' = ['//TRIM(MYCATA_INTO)//"],"
         ENDIF
 ! Default value
         IF(MYDICO(IKEY)%DEFAUT(1).NE.'OBLIGATOIRE') THEN
@@ -935,16 +1029,14 @@
         IMPLICIT NONE
 !
         CHARACTER(LEN=144), INTENT(IN) :: FILENAME
-      CHARACTER(LEN=10), INTENT(IN) :: CODE_NAME
-!
+        CHARACTER(LEN=10), INTENT(IN) :: CODE_NAME
+        !
         INTEGER :: NFIC,IERR
         INTEGER :: IRUB1
         INTEGER :: IRUB2
         INTEGER :: IRUB3
         INTEGER :: IKEY
         INTEGER LEVEL,LNG
-!
-!-----------------------------------------------------------------------
         NFIC = 666
         LNG = EN
         ALLOCATE(KEY_WRITTEN(NKEY),STAT=IERR)
@@ -955,7 +1047,7 @@
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
         WRITE(NFIC,'(a)') ''
-        WRITE(NFIC,'(a)') '# coding: utf-8'
+        WRITE(NFIC,'(a)') '# -*- coding: latin-1 -*-'
         WRITE(NFIC,'(a)') ''
         WRITE(NFIC,'(a)') 'from Accas import *'
         WRITE(NFIC,'(a)') 'class DateJJMMAAAA:'

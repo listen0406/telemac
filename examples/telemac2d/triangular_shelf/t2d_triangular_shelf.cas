@@ -27,7 +27,7 @@ LISTING PRINTOUT PERIOD         = 100
 TIME STEP                       = 0.05
 VARIABLE TIME-STEP              = YES
 DURATION                        = 20
-EQUATIONS                       = 'SAINT-VENANT VF'
+EQUATIONS                       = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME            = 6
 DESIRED COURANT NUMBER          = 0.8
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9
@@ -75,4 +75,3 @@ IMPLICITATION FOR DEPTH         = 0.5
 IMPLICITATION FOR VELOCITY      = 0.5
 MASS-BALANCE                    = YES
 /
-&FIN

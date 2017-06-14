@@ -53,7 +53,7 @@ OPTION FOR LIQUID BOUNDARIES    = 2
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-EQUATIONS                       = 'SAINT-VENANT VF'
+EQUATIONS                       = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME            = 2
 NUMBER OF PRIVATE ARRAYS        = 1
 TIDAL FLATS                     = YES
@@ -68,4 +68,3 @@ IMPLICITATION FOR DEPTH         = 1.
 IMPLICITATION FOR VELOCITY      = 0.6
 INITIAL GUESS FOR H             = 1
 /
-&FIN
