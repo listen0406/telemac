@@ -182,11 +182,11 @@
               ENDDO
             ENDDO
           ELSE
-             DO JF=1,NF
-                DO JP=1,NPLAN
-                   F(IP,JP,JF)=0.D0
-                ENDDO
-             ENDDO
+            DO JF=1,NF
+              DO JP=1,NPLAN
+                F(IP,JP,JF)=0.D0
+              ENDDO
+            ENDDO
           ENDIF
 !
         ENDDO ! IP
