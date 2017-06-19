@@ -97,13 +97,14 @@ ROOT=''
 #
 # Function used in the xml files to do the comparaison between two files
 #
-def mapdiff(a1,a2):
+def mapdiff(a1,a2,notime=False):
    """
       @brief Create a new values containing the diff of the values
       of the two arguments
 
       @param a1 A Values object containing the keys {support,names,values,time}
       @param a2 A Values object containing the keys {support,names,values,time}
+      @notime (optional) allow comparison of result with different time
 
       @return A 4-uple (time,nameOfTheVariables,support,values)
    """
@@ -128,12 +129,13 @@ def mapdiff(a1,a2):
                     a2.names[ivar][0:15]+' for a2'}])
 
    # Checking if we have the same time step
-   if abs(a1.time[0] - a2.time[0]) > 1e-6:
-      raise Exception([{
-           'name':'mapdiff',
-           'msg':'The time of the two times are different \n'+\
-                 str(a1.time[0])+' for a1\n'+\
-                 str(a2.time[0])+' for a2'}])
+   if notime == False:
+      if abs(a1.time[0] - a2.time[0]) > 1e-6:
+         raise Exception([{
+              'name':'mapdiff',
+              'msg':'The time of the two times are different \n'+\
+                    str(a1.time[0])+' for a1\n'+\
+                    str(a2.time[0])+' for a2'}])
 
    # Making a1-a2 for each variable and each point
    for ivar in range(nvar):
