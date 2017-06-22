@@ -97,18 +97,15 @@
 !
 ! LOGICAL THAT DEFINE THE OUTPUTS
 !
-      IF(PRESENT(IIMP).AND.PRESENT(ILEO))THEN
-        IMP=IIMP
-        LEO=ILEO
-      ELSE
-        IMP=.FALSE.
-        LEO=.FALSE.
-        LTT=(LT/LISPRD)*LISPRD
-        IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
-        LTT=(LT/LEOPRD)*LEOPRD
-        IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-        IF(LT.EQ.0) LEO=.TRUE.
-      ENDIF
+      IMP=.FALSE.
+      LEO=.FALSE.
+      LTT=(LT/LISPRD)*LISPRD
+      IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
+      LTT=(LT/LEOPRD)*LEOPRD
+      IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+      IF(LT.EQ.0) LEO=.TRUE.
+      IF(PRESENT(IIMP))IMP=IIMP
+      IF(PRESENT(ILEO))LEO=ILEO
 !
 !-----------------------------------------------------------------------
 !

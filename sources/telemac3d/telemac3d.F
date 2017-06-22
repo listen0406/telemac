@@ -1462,7 +1462,7 @@
      &               U,V,AT,VISCVI,DT,CHARR,SUSP,
 !                          1 PRECLUDES THE USE OF THE FOLLOWING ARGUMENTS
      &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,DIRMOY,HM0,TPR5,
-     &               ORBVEL)
+     &               ORBVEL,.FALSE.)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE SISYPHE'
         CALL CONFIG_CODE(1)
 !
@@ -1634,7 +1634,7 @@
 !                          1 PRECLUDES THE USE OF THE 4 FOLLOWING ARGUMENTS
      &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,
 !                    VARIABLES TRANSMITTED FROM TOMAWAC
-     &               DIRMOY,HM0,TPR5,ORBVEL)
+     &               DIRMOY,HM0,TPR5,ORBVEL,.FALSE.)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SISYPHE'
         CALL CONFIG_CODE(1)
 !

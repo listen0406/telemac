@@ -49,9 +49,9 @@ files: bief_def.f
   bief_nbpts.f
   bief_allvec.f
   bief_nbpel.f
+  bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
-  bief_dim2_ext.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
@@ -342,10 +342,10 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
-  dot.f
   p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -489,7 +489,6 @@ files: bief_def.f
   cvtrvf_nerd.f
   kspg11.f
   ksupg.f
-  cvtrvf_eria.f
   flux_mask.f
   flux_ef_vf_3.f
   flux_ef_vf_2.f
@@ -500,6 +499,7 @@ files: bief_def.f
   tvf_2.f
   cflvf.f
   cvtrvf.f
+  cvtrvf_eria.f
   cvdftr.F
   diffin.f
   cflp12.f
@@ -790,8 +790,8 @@ files: friction_def.f
   interpmeteo2.f
   meteo.f
   buse.f
-  read_fic_frliq.f
   sta_dis_cur.f
+  read_fic_frliq.f
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f
@@ -831,10 +831,10 @@ files: declarations_telemac3d.f
   utimp.f
   source.f
   check.f
-  q3.f
   read_bin_frliq.f
   vel_prof_z.f
   debimp_3d.f
+  q3.f
   tra_prof_z.f
   sl3.f
   tidal_model_t3d.f

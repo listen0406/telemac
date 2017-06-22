@@ -7,7 +7,7 @@
      & CONSTFLOW,NSIS_CFD,SISYPHE_CFD,CODE,PERICOU,
      & U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
      & FLBOR_TEL,SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
-     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,API_ITER)
+     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,API_ITER,GRCOMP)
 !
 !***********************************************************************
 ! SISYPHE   V7P2
@@ -183,6 +183,7 @@
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !| ZF_TEL         |<->| BOTTOM ELEVATION OF THE CALLING TELEMAC
 !| API_ITER       |<->| OPTIONAL - CURRENT ITERATION NUMBER IN THE API_SISYPHE
+!| YAGOUT         |-->| LOGICAL: IF YES GRAPHIC OUTPUT (STEERED BY T2D)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
@@ -217,7 +218,8 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UCONV_TEL,VCONV_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
-      INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER
+      LOGICAL,           INTENT(IN)    :: YAGOUT
+      INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER,GRCOMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -971,7 +973,7 @@
 ! CONCENTRATION OUTPUT IN G/L
 !
         IF(UNIT) CALL OS('X=CX    ',X=CS,C=XMVS)
-        CALL PREDES(0,AT0)
+        CALL PREDES(0,AT0,.TRUE.,CODE)
 !
 !       PRINTS OUT THE RESULTS
 !
@@ -979,7 +981,8 @@
         CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
      &                   NPOIN,SIS_FILES(SISRES)%LU,'STD',
      &                   AT0,0,LISPR,LEOPR,SORLEO,SORIMP,MAXVAR,
-     &                   TEXTE,PTINIG,PTINIL)
+     &                   TEXTE,PTINIG,PTINIL,
+     &                   ILEO=YAGOUT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END BIEF_DESIMP'
 !
         IF(UNIT) CALL OS('X=CX    ',X=CS,C=1.D0/XMVS)
@@ -1891,13 +1894,22 @@
         IF(UNIT) CALL OS('X=CX    ', X=CS, C= XMVS)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREDES'
-        CALL PREDES(LT,AT0)
+        CALL PREDES(LT,AT0,YAGOUT,CODE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREDES'
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
-        CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
-     &                   NPOIN,SIS_FILES(SISRES)%LU,
-     &                   'STD',AT0,LT,LISPR,LEOPR,
-     &                   SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL)
+        IF(PRESENT(GRCOMP))THEN
+          CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
+     &                     NPOIN,SIS_FILES(SISRES)%LU,
+     &                     'STD',AT0,LT,LISPR,LEOPR,
+     &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
+     &                     ILEO=YAGOUT,COMPGRAPH=GRCOMP)
+        ELSE
+          CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
+     &                     NPOIN,SIS_FILES(SISRES)%LU,
+     &                     'STD',AT0,LT,LISPR,LEOPR,
+     &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
+     &                     ILEO=YAGOUT)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
 !
         IF(UNIT) CALL OS('X=CX    ', X=CS,  C= 1.D0/XMVS)

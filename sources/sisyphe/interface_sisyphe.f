@@ -551,10 +551,12 @@
       END INTERFACE
 !
       INTERFACE
-        SUBROUTINE PREDES(LLT,AAT)
+        SUBROUTINE PREDES(LLT,AAT,YAGOUT,CODE)
           IMPLICIT NONE
           INTEGER, INTENT(IN) :: LLT
           DOUBLE PRECISION, INTENT(IN) :: AAT
+          CHARACTER(LEN=24), INTENT(IN):: CODE
+          LOGICAL,INTENT(IN)           :: YAGOUT 
         END SUBROUTINE
       END INTERFACE
 !
@@ -657,7 +659,8 @@
      &                     U3D,V3D,T_TEL,VISC_TEL,
      &                     DT_TEL,CHARR_TEL,SUSP_TEL,FLBOR_TEL,
      &                     SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
-     &                     THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,API_ITER)
+     &                     THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,
+     &                     API_ITER,GRCOMP)
           USE BIEF_DEF
           IMPLICIT NONE
           INTEGER,          INTENT(IN)   :: PART,LOOPCOUNT,GRAFCOUNT
@@ -678,7 +681,8 @@
           TYPE(BIEF_OBJ), INTENT(IN)     :: UCONV_TEL,VCONV_TEL
           TYPE(BIEF_OBJ), INTENT(IN)     :: THETAW_TEL,HW_TEL,TW_TEL
           TYPE(BIEF_OBJ), INTENT(IN)     :: UW_TEL
-          INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER
+          LOGICAL,        INTENT(IN)     :: YAGOUT
+          INTEGER, OPTIONAL, INTENT(IN)  :: API_ITER,GRCOMP
         END SUBROUTINE
       END INTERFACE
 !
