@@ -1261,9 +1261,8 @@
           ENDIF
         ENDDO
         ! Transfering group information from geometry to result file
-        write(lu,*) 'Transfering'
-        CALL TRANSFER_GROUP_PART_INFO(FFORMAT,NINP,NOUT,TYP_ELEM,
-     &           TYP_BND_ELEM, IKLE_BND_P, NELEBD_P, NDP_BND, 
+        CALL TRANSFER_GROUP_PART_INFO(FFORMAT,NINP,NOUT,
+     &           TYP_BND_ELEM, IKLE_BND_P, NELEBD_P, NDP_BND,
      &           NELEBD, KNOLG_BND_P, .TRUE., NPOIN, NPOIN_P(I),
      &           KNOLG(:,I), IERR)
         CALL CHECK_CALL(IERR,'PARTEL:TRANSFER_GROUP_PART_INFO')

@@ -35,7 +35,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
-      INTEGER,          INTENT(IN)  :: FID, NPOIN, NELEBD, TYP_BND_ELEM
+      INTEGER,          INTENT(IN)  :: FID, NPOIN, TYP_BND_ELEM
+      INTEGER,          INTENT(IN)  :: NELEBD
       INTEGER,          INTENT(INOUT) :: IPOBO(NPOIN)
       INTEGER,          INTENT(OUT) :: IERR
 !
@@ -50,8 +51,7 @@
         CASE ('SERAFIN')
           CALL GET_BND_IPOBO_SRF(FID, TYP_BND_ELEM,NPOIN,IPOBO, IERR)
         CASE ('MED    ')
-          CALL GET_BND_IPOBO_MED(FID,TYP_BND_ELEM,NPOIN,NELEBD,IPOBO,
-     &      IERR)
+          CALL GET_BND_IPOBO_MED(FID,TYP_BND_ELEM,NPOIN,IPOBO,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'GET_BND_IPOBO : MAUVAIS FORMAT : ',FFORMAT

@@ -36,6 +36,8 @@
         INTEGER :: ID
         INTEGER :: NCLI
         INTEGER, ALLOCATABLE :: NBOR(:)
+        ! Numbering for boundary segment
+        INTEGER, ALLOCATABLE :: NBOR_SEG(:)
         ! Contains for each boundary element type if it is indeed a boundary
         LOGICAL, ALLOCATABLE :: IS_BND(:)
         ! Number of boundary groups
@@ -64,6 +66,7 @@
      &            0, 0, 0, 0 /)
 !
       TYPE(MED_INFO) :: MED_OBJ_TAB(MAX_FILE)
+      INTEGER, PARAMETER :: SOL_BND = 2
 !
 !-----------------------------------------------------------------------
 !
@@ -357,8 +360,8 @@
         INTEGER,          INTENT(OUT) :: IERR
 !
 #if defined (HAVE_MED)
-        INTEGER :: MED_ID,OFFSET,NCLI,NBND_GRP,I
-        LOGICAL :: ISOPENED, IS_USED
+        INTEGER :: MED_ID,NCLI,NBND_GRP,I
+        LOGICAL :: ISOPENED
 !
 !-----------------------------------------------------------------------
 !
@@ -447,6 +450,9 @@
         CALL CHECK_CALL(IERR,'CLOSE_BND_MED:CLOSE')
         IF(ALLOCATED(MED_OBJ_TAB(MED_ID)%NBOR)) THEN
           DEALLOCATE(MED_OBJ_TAB(MED_ID)%NBOR)
+        ENDIF
+        IF(ALLOCATED(MED_OBJ_TAB(MED_ID)%NBOR_SEG)) THEN
+          DEALLOCATE(MED_OBJ_TAB(MED_ID)%NBOR_SEG)
         ENDIF
         IF(ALLOCATED(MED_OBJ_TAB(MED_ID)%IS_BND)) THEN
           DEALLOCATE(MED_OBJ_TAB(MED_ID)%IS_BND)
@@ -1103,7 +1109,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE GET_BND_IPOBO_MED(FILE_ID,TYPE_ELEM_BND,NPOIN,NELEBD,
+      SUBROUTINE GET_BND_IPOBO_MED(FILE_ID,TYPE_ELEM_BND,NPOIN,
      &  IPOBO,IERR)
 !
 !BRIEF    DETERMINES THE TABLE IPOBO: 1 IF BOUNDARY NODE, 0 OTHERWISE
@@ -1114,14 +1120,13 @@
 !| FILE_ID        |<--| MED FILE DESCRIPTOR
 !| TYPE_ELEM_BND  |<--| BOUNDARY ELEMENT TYPE IN SLF FORMAT
 !| NPOIN          |<--| TOTAL NUMBER OF NODES
-!| NELEBD         |<--| TOTAL NUMBER OF BOUNDARY ELEMENTS
 !| IPOBO          |-->| LOGICAL TABLE FOR BOUNDARY NODES
 !| IERR           |-->| ERROR TAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: FILE_ID, TYPE_ELEM_BND, NPOIN, NELEBD
+      INTEGER, INTENT(IN) :: FILE_ID, TYPE_ELEM_BND, NPOIN
       INTEGER, INTENT(INOUT) :: IPOBO(NPOIN)
       INTEGER, INTENT(OUT) :: IERR
 !
@@ -1289,6 +1294,11 @@
           TRAV1(NELEBD,1) = IKLE(I)
           TRAV1(NELEBD,2) = IKLE(I+NELEM)
         ENDDO
+        ! Initialising boundary element renumbering
+        ALLOCATE(MED_OBJ_TAB(MED_ID)%NBOR_SEG(NELEBD))
+        DO I=1,NELEBD
+          MED_OBJ_TAB(MED_ID)%NBOR_SEG(I) = I
+        ENDDO
 !
 !       GET MESH COORDINATES
         ALLOCATE(X(NPOIN),STAT=IERR)
@@ -1331,6 +1341,10 @@
         TRAV1(ISUIV,2) = TRAV1(1,2)
         TRAV1(1,1) = NOEUD1
         TRAV1(1,2) = NOEUD2
+        NOEUD1 = MED_OBJ_TAB(MED_ID)%NBOR_SEG(ISUIV)
+        MED_OBJ_TAB(MED_ID)%NBOR_SEG(ISUIV) =
+     &    MED_OBJ_TAB(MED_ID)%NBOR_SEG(1)
+        MED_OBJ_TAB(MED_ID)%NBOR_SEG(1) = NOEUD1
 !
         IILE = 0
         NILE = 1
@@ -1351,6 +1365,10 @@
               TRAV1(ISUIV,2) = TRAV1(I,2)
               TRAV1(I,1) = NOEUD1
               TRAV1(I,2) = NOEUD2
+              NOEUD1 = MED_OBJ_TAB(MED_ID)%NBOR_SEG(ISUIV)
+              MED_OBJ_TAB(MED_ID)%NBOR_SEG(ISUIV) =
+     &          MED_OBJ_TAB(MED_ID)%NBOR_SEG(I)
+              MED_OBJ_TAB(MED_ID)%NBOR_SEG(I) = NOEUD1
               KP1BOR(I+NPTFR) = I-1
               KP1BOR(I-1) = I
               SWAP = .TRUE.
@@ -1371,6 +1389,10 @@
                 TRAV1(ISUIV,2) = TRAV1(I,2)
                 TRAV1(I,1) = NOEUD1
                 TRAV1(I,2) = NOEUD2
+                NOEUD1 = MED_OBJ_TAB(MED_ID)%NBOR_SEG(ISUIV)
+                MED_OBJ_TAB(MED_ID)%NBOR_SEG(ISUIV) =
+     &            MED_OBJ_TAB(MED_ID)%NBOR_SEG(I)
+                MED_OBJ_TAB(MED_ID)%NBOR_SEG(I) = NOEUD1
                 KP1BOR(I+NPTFR) = I-1
                 KP1BOR(I-1) = I
                 SWAP = .TRUE.
@@ -1421,7 +1443,6 @@
           NBOR(I      ) = TRAV1(I,1)
           MED_OBJ_TAB(MED_ID)%NBOR(I) = NBOR(I)
         ENDDO
-
 
         DEALLOCATE(IKLE)
         DEALLOCATE(X,Y)
@@ -1859,8 +1880,11 @@
         INTEGER, ALLOCATABLE :: FAMILY(:)
         INTEGER, ALLOCATABLE :: IKLE(:)
         INTEGER :: NDP,IGRP,MED_ID
-        INTEGER :: INODE,IELEM,J,K,IPTFR
+        INTEGER :: INODE,IELEM,K,IPTFR
         INTEGER :: TYPE_ELEM_MED
+        INTEGER :: IGRP_CUR, IGRP_NXT
+        INTEGER :: BND_TYP_CUR, BND_TYP_NXT
+        INTEGER :: CURRENT, NEXT
 !
 !-----------------------------------------------------------------------
 !
@@ -1903,41 +1927,47 @@
         ENDDO
 !       LOOP ON ALL ELEMENTS
         DO IELEM=1,NELEBD
+          CURRENT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(IELEM)
+          NEXT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(MOD(IELEM,NELEBD)+1)
+          INODE = IKLE(CURRENT)
 !
-!         LOOP ON NODES
-          DO J=1,NDP
-!
-            INODE = IKLE(IELEM+(J-1)*NELEBD)
-!
-!           GET THE NODE BOUNDARY NUMBERING
-            IPTFR = 0
-            DO K=1,NPTFR
-              IF(NBOR(K).EQ.INODE) THEN
-                IPTFR = K
-                EXIT
-              ENDIF
-            ENDDO
-!
-!           ERROR IF THE NODE IS NOT FOUND
-            IF(IPTFR.EQ.0) THEN
-              IERR = HERMES_BND_POINT_NOT_FOUND_ERR
-              RETURN
+!         GET THE NODE BOUNDARY NUMBERING
+          IPTFR = 0
+          DO K=1,NPTFR
+            IF(NBOR(K).EQ.INODE) THEN
+              IPTFR = K
+              EXIT
             ENDIF
-!
-!           STORE VALUE OF THE GIVEN NODE
-            IGRP = FAMILY(IELEM)
-            ! Taking boundary conditions with higher lihbor
-            IF (MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,1) .GT.
-     &          LIHBOR(IPTFR)) THEN
-              LIHBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,1)
-              LIUBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,2)
-              LIVBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,3)
-              IF (TRAC) THEN
-                LITBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,4)
-              ENDIF
-            ENDIF
-!
           ENDDO
+
+!         STORE VALUE OF THE GIVEN NODE
+          IGRP_CUR = FAMILY(CURRENT)
+          IGRP_NXT = FAMILY(NEXT)
+          BND_TYP_CUR = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP_CUR,1)
+          BND_TYP_NXT = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP_NXT,1)
+          ! Taking boundary conditions with higher lihbor
+          IF (BND_TYP_CUR.EQ.SOL_BND.AND.
+     &        BND_TYP_NXT.EQ.SOL_BND) THEN
+            IGRP = IGRP_CUR
+          ELSE IF(BND_TYP_CUR.EQ.SOL_BND) THEN
+            IGRP = IGRP_NXT
+          ELSE IF(BND_TYP_NXT.EQ.SOL_BND) THEN
+            IGRP = IGRP_CUR
+          ELSE IF(BND_TYP_CUR.EQ.BND_TYP_NXT) THEN
+            IGRP = IGRP_CUR
+          ELSE
+            ! Is not allowed to have two different liquid boundaries
+            ! next ot each other
+            IERR = HERMES_TWO_DIFF_LIQ_BND_ERR
+            RETURN
+          ENDIF
+          ! Defining values
+          LIHBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,1)
+          LIUBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,2)
+          LIVBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,3)
+          IF (TRAC) THEN
+            LITBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,4)
+          ENDIF
         ENDDO
 !
 !       FREE MEMORY
@@ -2027,7 +2057,7 @@
         CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_MED:MFDFDI')
 !
 !       CONVERT MED FORMAT TO SLF
-        VAR_LIST(I) = VAR_NAME
+        VAR_LIST(I) = VAR_NAME(1:16)
         UNIT_LIST(I) = CUNIT
       ENDDO
 !
@@ -2279,7 +2309,7 @@
 !-----------------------------------------------------------------------
 !
       SUBROUTINE SET_MESH_MED(FILE_ID,NB_DIM_PB,NB_DIM_MESH,TYPE_ELEM,
-     &  NDP,NPTFR,NPTIR,NELEM,NPOIN,IKLE,IPOBO,KNOLG,COORD,NPLAN,
+     &  NDP,NPTIR,NELEM,NPOIN,IKLE,KNOLG,COORD,NPLAN,
      &  DATE,TIME,IERR)
 !
 !BRIEF    WRITES A MESH IN A MED FILE
@@ -2290,12 +2320,10 @@
 !| NB_DIM_MESH    |<--| NUMBER OF DIMENSION OF THE MESH
 !| TYPE_ELEM      |<--| TYPE OF THE ELEMENT IN SLF FORMAT
 !| NDP            |<--| NUMBER OF POINTS PER ELEMENT
-!| NPTFR          |<--| NUMBER OF BOUNDARY NODES
 !| NPTIR          |<--| NUMBER OF INTERFACE NODES FOR THE SUB-DOMAIN
 !| NELEM          |<--| TOTAL NUMBER OF ELEMENTS
 !| NPOIN          |<--| TOTAL NUMBER OF NODES
 !| IKLE           |<--| CONNECTIVITY TABLE
-!| IPOBO          |<--| LOGICAL TABLE FOR BOUNDARY NODES
 !| KNOLG          |<--| NODES INDEX TABLE FROM LOCAL TO GLOBAL
 !| COORD          |<--| COORDINATES OF THE NODES
 !| NPLAN          |<--| NUMBER OF PLANES
@@ -2307,9 +2335,9 @@
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: FILE_ID, NB_DIM_PB, NB_DIM_MESH
-      INTEGER, INTENT(IN) :: NELEM, NPOIN, TYPE_ELEM, NDP, NPTIR, NPTFR
+      INTEGER, INTENT(IN) :: NELEM, NPOIN, TYPE_ELEM, NDP, NPTIR
       INTEGER, INTENT(IN) :: NPLAN
-      INTEGER, INTENT(IN) :: IKLE(NDP*NELEM),IPOBO(NPOIN), KNOLG(NPOIN)
+      INTEGER, INTENT(IN) :: IKLE(NDP*NELEM), KNOLG(NPOIN)
       DOUBLE PRECISION, INTENT(IN) :: COORD(NB_DIM_MESH*NPOIN)
       INTEGER, INTENT(IN) :: DATE(3), TIME(3)
       INTEGER, INTENT(OUT) :: IERR
@@ -2598,7 +2626,7 @@
         DEALLOCATE(GRP_NAME)
       ENDDO
       ! Transfering group values from SRC_ID
-      MED_OBJ_TAB(MED_ID_DST)%NBND_GRP = 
+      MED_OBJ_TAB(MED_ID_DST)%NBND_GRP =
      &        MED_OBJ_TAB(MED_ID_SRC)%NBND_GRP
       NBND_GRP = MED_OBJ_TAB(MED_ID_DST)%NBND_GRP
       ALLOCATE(MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(NBND_GRP,4),
@@ -2607,22 +2635,22 @@
       ALLOCATE(MED_OBJ_TAB(MED_ID_DST)%BND_GRP_NAME(NBND_GRP),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'BND_GRP_NAME')
       DO I=1,NBND_GRP
-        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,1) = 
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,1) =
      &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,1)
-        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,2) = 
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,2) =
      &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,2)
-        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,3) = 
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,3) =
      &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,3)
-        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,4) = 
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,4) =
      &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,4)
-        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_NAME(I)(:) = 
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_NAME(I)(:) =
      &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_NAME(I)
       ENDDO
       END SUBROUTINE
 #endif
 !
       SUBROUTINE TRANSFER_GROUP_PART_INFO_MED(
-     &     SOURCE_ID, DEST_ID, TYP_ELEM,
+     &     SOURCE_ID, DEST_ID,
      &     TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
      &     NDP_DEST, NELEBD_SRC, KNOLG_BND,
      &     TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
@@ -2648,7 +2676,7 @@
 !| TRANS_POINT    |-->| IF TRUE TRANSFERING GROUP ON POINTS AS WELL
 !| NPOIN_SRC      |-->| Number of points in input file
 !| NPOIN_DEST     |-->| Number if points in output file
-!| KNOLG          |-->| Local to global numbering 
+!| KNOLG          |-->| Local to global numbering
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -2660,7 +2688,6 @@
       INTEGER,          INTENT(IN)  :: NELEBD_DEST
       INTEGER,          INTENT(IN)  :: NDP_DEST
       INTEGER,      INTENT(IN)  :: IKLE_BND_DEST(NELEBD_DEST*NDP_DEST)
-      INTEGER,          INTENT(IN)  :: TYP_ELEM
       INTEGER,          INTENT(IN)  :: TYP_BND_ELEM
       INTEGER,          INTENT(IN)  :: NELEBD_SRC
       INTEGER,          INTENT(IN)  :: KNOLG_BND(NELEBD_SRC)
@@ -2680,7 +2707,7 @@
 !
 
       ! Transferring families and group info
-      CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME, 
+      CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME,
      &                 MNAME2, HAS_FAM_ON_POINT, IERR)
 
       ! For boundary elements
@@ -2792,13 +2819,12 @@
       CHARACTER(LEN=MED_NAME_SIZE)    :: MNAME, MNAME2
       INTEGER :: TYPE_ELEM_MED
       INTEGER, ALLOCATABLE :: FAM_NUM(:)
-      INTEGER :: INUM, IFAM, NB_FAMILY
       INTEGER :: NPOIN
       INTEGER :: NELEM
       LOGICAL :: HAS_FAM_ON_POINT
 !
       ! Transferring families and group info
-      CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME, 
+      CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME,
      &                 MNAME2, HAS_FAM_ON_POINT, IERR)
       ! For boundary elements
       IF(TYP_BND_ELEM.NE.0.AND.NELEBD.NE.0) THEN
@@ -2839,11 +2865,11 @@
 
         CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_ELEM_MED,FAM_NUM,IERR)
-        ! If the function crashed that means we do not have 
+        ! If the function crashed that means we do not have
         ! families on the elements
         IF(IERR.GE.0) THEN
           CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNR:ELEM')
-         
+
           CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_CELL,
      &                TYPE_ELEM_MED,NELEM,FAM_NUM,IERR)
           CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNW:ELEM')
@@ -2951,7 +2977,7 @@
      &    TYPE_BND_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD,
      &    IKLE_BND,IERR)
         CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW')
-!     
+!
         ! Create all the types of boundary conditions
         h_val = (/ 4,5,2/)
         u_val = (/ 6,0,4,5,2/)
@@ -2963,7 +2989,7 @@
         ALLOCATE(MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(
      &               MED_OBJ_TAB(MED_ID)%NBND_GRP), STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'MEDOBJ%GRP_NAME')
-        
+
         ifam = -1
         do i=1,nval(1)
           do j=1,nval(2)
@@ -2972,13 +2998,13 @@
               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,2) = u_val(j)
               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,3) = u_val(j)
               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,4) = t_val(k)
-              list_val(-ifam) = 
-     &              h_val(I)*1000 + u_val(j)*100 
+              list_val(-ifam) =
+     &              h_val(I)*1000 + u_val(j)*100
      &              + u_val(j)*10 + t_val(k)
               GRP_NAME = 'CONLIM_'//TRIM(I2CHAR(h_val(i)))//
-     &                   TRIM(I2CHAR(u_val(j)))// 
-     &                   TRIM(I2CHAR(u_val(j)))// 
-     &                   TRIM(I2CHAR(t_val(k))) 
+     &                   TRIM(I2CHAR(u_val(j)))//
+     &                   TRIM(I2CHAR(u_val(j)))//
+     &                   TRIM(I2CHAR(t_val(k)))
               MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(-ifam) = GRP_NAME
               FAM_NAME = 'FAM_'//TRIM(GRP_NAME)
               write(lu,*) 'Adding: ',TRIM(GRP_NAME)
@@ -2989,11 +3015,11 @@
      &                    GRP_NAME,IERR)
               CALL CHECK_CALL(IERR,
      &               'SET_BND_MED:MFACRE:'//TRIM(GRP_NAME))
-              ifam = ifam - 1 
+              ifam = ifam - 1
             enddo
           enddo
         enddo
-!     
+!
 !       DEFINE FAMILY NUMBER
         ALLOCATE(FAM_NUM(NELEBD),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'FAM_NUM')
@@ -3013,18 +3039,18 @@
             CALL CHECK_CALL(IERR,'SET_BND')
           endif
         ENDDO
-!     
+!
 !       WRITE FAMILY NUMBER IN THE MED FILE
         CALL MMHFNW(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_BND_ELEM_MED,NELEBD,FAM_NUM,IERR)
         DEALLOCATE(FAM_NUM)
-!     
+!
       ENDIF
 
 !     WRITING THE BOUNDARY FILE
       WRITE(NCLI,*) MED_OBJ_TAB(MED_ID)%NBND_GRP
       do i=1,MED_OBJ_TAB(MED_ID)%NBND_GRP
-        WRITE(NCLI,*) 
+        WRITE(NCLI,*)
      &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,1),
      &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,2),
      &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,3),

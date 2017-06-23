@@ -2,7 +2,7 @@
                      SUBROUTINE TRANSFER_GROUP_PART_INFO
 !                    ***********************************
 !
-     &(FFORMAT,SOURCE_ID, DEST_ID, TYP_ELEM,
+     &(FFORMAT,SOURCE_ID, DEST_ID,
      & TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
      & NDP_DEST, NELEBD_SRC, KNOLG_BND,
      & TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
@@ -12,7 +12,7 @@
 !***********************************************************************
 !
 !brief    Transfer group information from fid into fid2
-!+        with fid2 a partionned mesh of fid               
+!+        with fid2 a partionned mesh of fid
 !+        Writes boundary elements as well
 !
 !history  Y AUDOUIN (LNHE)
@@ -34,7 +34,7 @@
 !| TRANS_POINT    |-->| IF TRUE TRANSFERING GROUP ON POINTS AS WELL
 !| NPOIN_SRC      |-->| Number of points in input file
 !| NPOIN_DEST     |-->| Number if points in output file
-!| KNOLG          |-->| Local to global numbering 
+!| KNOLG          |-->| Local to global numbering
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -51,7 +51,6 @@
       INTEGER,          INTENT(IN)  :: NELEBD_DEST
       INTEGER,          INTENT(IN)  :: NDP_DEST
       INTEGER,       INTENT(IN)  :: IKLE_BND_DEST(NELEBD_DEST*NDP_DEST)
-      INTEGER,          INTENT(IN)  :: TYP_ELEM
       INTEGER,          INTENT(IN)  :: TYP_BND_ELEM
       INTEGER,          INTENT(IN)  :: NELEBD_SRC
       INTEGER,          INTENT(IN)  :: KNOLG_BND(NELEBD_SRC)
@@ -69,7 +68,7 @@
           CONTINUE
         CASE ('MED    ')
           CALL TRANSFER_GROUP_PART_INFO_MED(
-     &     SOURCE_ID, DEST_ID, TYP_ELEM,
+     &     SOURCE_ID, DEST_ID,
      &     TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
      &     NDP_DEST, NELEBD_SRC, KNOLG_BND,
      &     TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
