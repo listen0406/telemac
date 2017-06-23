@@ -1021,7 +1021,7 @@ Work with all active configurations.
 
       # Compiling api if asked for
       if 'api' in cfg['options']:
-          compile_api(cfgs, cfgname, False)
+          compile_api(cfgs, cfgname, True)
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():
