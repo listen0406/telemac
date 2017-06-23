@@ -593,6 +593,7 @@ files: interface_hermes.f
   get_mesh_date.f
   get_bnd_connectivity.f
   transfer_group_info.f
+  transfer_group_part_info.f
   get_data_var_list2.f
 
 [nestor]

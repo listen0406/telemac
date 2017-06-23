@@ -568,6 +568,8 @@ files: interface_hermes.f
   get_bnd_value.f
   lit.F
   ecri2.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor

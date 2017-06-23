@@ -506,6 +506,8 @@ files: interface_hermes.f
   update_data_mesh.f
   close_bnd.f
   close_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

@@ -48,6 +48,8 @@ files: interface_hermes.f
   get_bnd_value.f
   get_mesh_connectivity.f
   get_mesh_l2g_numbering.f
+  transfer_group_info.f
+  transfer_group_part_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

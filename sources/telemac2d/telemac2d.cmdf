@@ -575,6 +575,8 @@ files: interface_hermes.f
   close_mesh.f
   open_mesh.f
   open_bnd.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor

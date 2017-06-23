@@ -1,6 +1,6 @@
-!                 ************
+!                 ****************
                   MODULE UTILS_MED
-!                 ************
+!                 ****************
 !
 !***********************************************************************
 ! HERMES  V7P0                                                 2015
@@ -2520,6 +2520,236 @@
 #endif
       RETURN
       END SUBROUTINE
+#if defined HAVE_MED
+      SUBROUTINE TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID,DEST_ID,
+     &                    MNAME_SRC,MNAME_DST,HAS_FAM_ON_POINT,IERR)
+!BRIEF    Transfer group and families definition from source_id into dest_id
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| SOURCE_ID       |-->| FILE DESCRIPTOR OF INPUT FILE
+!| DEST_ID         |-->| FILE DESCRIPTOR OF OUTPUT FILE
+!| MNAME_SRC       |<->| MESH NAME FOR INPUT FILE
+!| MNAME_DST       |<->| MESH NAME FOR OUTPUT FILE
+!| HAS_FAM_ON_POINT|-->| CONNECTIVITY FOR OUTPUT FILE BOUNDARY ELEMENTS
+!| IERR            |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      IMPLICIT NONE
+!
+      INTEGER,          INTENT(IN)  :: SOURCE_ID
+      INTEGER,          INTENT(IN)  :: DEST_ID
+      CHARACTER(LEN=MED_NAME_SIZE), INTENT(INOUT):: MNAME_SRC, MNAME_DST
+      LOGICAL, INTENT(OUT) :: HAS_FAM_ON_POINT
+      INTEGER,          INTENT(OUT) :: IERR
+!
+      INTEGER :: MED_ID_SRC, MED_ID_DST
+      INTEGER :: NB_GRP, NBND_GRP
+      CHARACTER(LEN=MED_LNAME_SIZE),ALLOCATABLE :: GRP_NAME(:)
+      CHARACTER(LEN=MED_NAME_SIZE) FAM_NAME
+      INTEGER :: I
+      INTEGER :: INUM, IFAM, NB_FAMILY
+
+!     GET INFO FROM THE MED FILE OBJECT
+      CALL GET_MED_OBJ(SOURCE_ID,MED_ID_SRC,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:MMHCYR')
+!     GET INFO FROM THE MED FILE OBJECT
+      CALL GET_MED_OBJ(DEST_ID,MED_ID_DST,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:MMHCYR')
+      MNAME_SRC = MED_OBJ_TAB(MED_ID_SRC)%MESH_NAME
+      MNAME_DST = MED_OBJ_TAB(MED_ID_DST)%MESH_NAME
+
+      CALL MFANFA(SOURCE_ID,MNAME_SRC,NB_FAMILY,IERR)
+      CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFANFA')
+!
+      HAS_FAM_ON_POINT = .FALSE.
+      ! Creating all the families that are in src into dest
+      DO IFAM = 1, NB_FAMILY
+!
+!       READ THE NUMBER OF GROUP PER FAMILY
+        CALL MFANFG(SOURCE_ID,MNAME_SRC,IFAM,NB_GRP,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFANFG')
+!
+        ALLOCATE(GRP_NAME(MAX(NB_GRP,1)),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_COMMON:GRP_NAME')
+        GRP_NAME(:) = REPEAT(' ',MED_LNAME_SIZE)
+
+!       READ THE TYPE OF FAMILY
+        CALL MFAFAI(SOURCE_ID,MNAME_SRC,IFAM,FAM_NAME,INUM,
+     &              GRP_NAME,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFAFAI')
+        ! Skipping famille_zero
+        IF(INUM.EQ.0) THEN
+          DEALLOCATE(GRP_NAME)
+          CYCLE
+        ENDIF
+        ! Families on point have a positive number
+        IF(INUM.GT.0) HAS_FAM_ON_POINT = .TRUE.
+!
+        ! WRITE THE FAMILY
+        CALL MFACRE(DEST_ID,MNAME_DST,FAM_NAME,INUM,MAX(NB_GRP,1),
+     &              GRP_NAME,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_COMMON:MFACRE')
+!
+        DEALLOCATE(GRP_NAME)
+      ENDDO
+      ! Transfering group values from SRC_ID
+      MED_OBJ_TAB(MED_ID_DST)%NBND_GRP = 
+     &        MED_OBJ_TAB(MED_ID_SRC)%NBND_GRP
+      NBND_GRP = MED_OBJ_TAB(MED_ID_DST)%NBND_GRP
+      ALLOCATE(MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(NBND_GRP,4),
+     &         STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'BND_GRP_VAL')
+      ALLOCATE(MED_OBJ_TAB(MED_ID_DST)%BND_GRP_NAME(NBND_GRP),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'BND_GRP_NAME')
+      DO I=1,NBND_GRP
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,1) = 
+     &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,1)
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,2) = 
+     &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,2)
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,3) = 
+     &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,3)
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_VAL(I,4) = 
+     &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_VAL(I,4)
+        MED_OBJ_TAB(MED_ID_DST)%BND_GRP_NAME(I)(:) = 
+     &         MED_OBJ_TAB(MED_ID_SRC)%BND_GRP_NAME(I)
+      ENDDO
+      END SUBROUTINE
+#endif
+!
+      SUBROUTINE TRANSFER_GROUP_PART_INFO_MED(
+     &     SOURCE_ID, DEST_ID, TYP_ELEM,
+     &     TYP_BND_ELEM, IKLE_BND_DEST, NELEBD_DEST,
+     &     NDP_DEST, NELEBD_SRC, KNOLG_BND,
+     &     TRANS_POINT, NPOIN_SRC, NPOIN_DEST, KNOLG, IERR)
+!BRIEF    Transfer group information from source_id into dest_id
+!+        Writes boundary elements as well where dest_id is a partition
+!+        of source_id
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| SOURCE_ID      |-->| FILE DESCRIPTOR OF INPUT FILE
+!| DEST_ID        |-->| FILE DESCRIPTOR OF OUTPUT FILE
+!| TYPE_ELEM      |-->| TYPE OF THE ELEMENTS
+!| TYPE_BND_ELEM  |-->| TYPE OF THE BOUNDARY ELEMENTS
+!| IKLE_BND_DEST  |-->| CONNECTIVITY FOR OUTPUT FILE BOUNDARY ELEMENTS
+!| NELEBD_DEST    |-->| NUMBER OF BOUNDARY ELEMENTS IN OUTPUT FILE
+!| NDP_DEST       |-->| Number of node per element in output file
+!| NELEBD_SRC     |-->| Number of noudary elements in the input file
+!| KNOLG_BND      |-->| Local to global numbering for boundary elements
+!| TRANS_POINT    |-->| IF TRUE TRANSFERING GROUP ON POINTS AS WELL
+!| NPOIN_SRC      |-->| Number of points in input file
+!| NPOIN_DEST     |-->| Number if points in output file
+!| KNOLG          |-->| Local to global numbering 
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!
+      IMPLICIT NONE
+!
+      INTEGER,          INTENT(IN)  :: SOURCE_ID
+      INTEGER,          INTENT(IN)  :: DEST_ID
+      INTEGER,          INTENT(IN)  :: NELEBD_DEST
+      INTEGER,          INTENT(IN)  :: NDP_DEST
+      INTEGER,      INTENT(IN)  :: IKLE_BND_DEST(NELEBD_DEST*NDP_DEST)
+      INTEGER,          INTENT(IN)  :: TYP_ELEM
+      INTEGER,          INTENT(IN)  :: TYP_BND_ELEM
+      INTEGER,          INTENT(IN)  :: NELEBD_SRC
+      INTEGER,          INTENT(IN)  :: KNOLG_BND(NELEBD_SRC)
+      LOGICAL,          INTENT(IN)  :: TRANS_POINT
+      INTEGER,          INTENT(IN)  :: NPOIN_SRC
+      INTEGER,          INTENT(IN)  :: NPOIN_DEST
+      INTEGER,          INTENT(IN)  :: KNOLG(NPOIN_DEST)
+      INTEGER,          INTENT(OUT) :: IERR
+!
+#if defined HAVE_MED
+      CHARACTER(LEN=MED_NAME_SIZE)    :: MNAME, MNAME2
+      INTEGER :: TYPE_ELEM_MED
+      INTEGER, ALLOCATABLE :: FAM_NUM(:)
+      INTEGER, ALLOCATABLE :: FAM_NUM_DEST(:)
+      INTEGER :: I
+      LOGICAL :: HAS_FAM_ON_POINT
+!
+
+      ! Transferring families and group info
+      CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME, 
+     &                 MNAME2, HAS_FAM_ON_POINT, IERR)
+
+      ! For boundary elements
+      IF(TYP_BND_ELEM.NE.0.AND.NELEBD_DEST.NE.0) THEN
+!       READ THE FAMILY NUMBER FOR EACH ELEMENT
+        CALL CONVERT_ELEM_TYPE(TYP_BND_ELEM, TYPE_ELEM_MED, IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:CONVERT_ELEM_TYPE')
+
+!       WRITES CONNECTIVITY TABLE
+        CALL MMHCYW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
+     &    TYPE_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD_DEST,
+     &    IKLE_BND_DEST,IERR)
+        CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW:BND')
+
+        ! Getting family number of every boundary element in input file
+        ALLOCATE(FAM_NUM(NELEBD_SRC),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_PART:FAM_NUM:BND')
+
+        CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
+     &              TYPE_ELEM_MED,FAM_NUM,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNR:BND')
+
+        ! Building family number for ouput file using knolg_bnd
+        ALLOCATE(FAM_NUM_DEST(NELEBD_DEST),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'FAM_NUM_DEST:BND')
+        DO I=1,NELEBD_DEST
+          FAM_NUM_DEST(I) = FAM_NUM(KNOLG_BND(I))
+        ENDDO
+        ! Writting family number for boundary element
+        CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_CELL,
+     &              TYPE_ELEM_MED,NELEBD_DEST,FAM_NUM_DEST,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNW:BND')
+
+        DEALLOCATE(FAM_NUM)
+        DEALLOCATE(FAM_NUM_DEST)
+      ENDIF
+
+      ! For nodes
+      IF(TRANS_POINT.AND.HAS_FAM_ON_POINT) THEN
+!       READ THE FAMILY NUMBER FOR EACH ELEMENT
+
+        ALLOCATE(FAM_NUM(NPOIN_SRC),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_PART:FAM_NUM')
+
+        CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_NODE,
+     &              MED_NONE,FAM_NUM,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNR')
+
+        ! Building family number for ouput file using knolg
+        ALLOCATE(FAM_NUM_DEST(NPOIN_DEST),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'FAM_NUM_DEST')
+        DO I=1,NPOIN_DEST
+          FAM_NUM_DEST(I) = FAM_NUM(KNOLG(I))
+        ENDDO
+        ! Writting family number for point
+        CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_NODE,
+     &              MED_NONE,NPOIN_DEST,FAM_NUM_DEST,IERR)
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_PART:MMHFNW')
+
+        DEALLOCATE(FAM_NUM)
+        DEALLOCATE(FAM_NUM_DEST)
+      ENDIF
+#else
+!
+!     MED LIBRARY NOT LOADED
+      IERR = HERMES_MED_NOT_LOADED_ERR
+!
+#endif
+      END SUBROUTINE
 !
       SUBROUTINE TRANSFER_GROUP_INFO_MED(SOURCE_ID, DEST_ID, TYP_ELEM,
      &                               TYP_BND_ELEM, IKLE_BND, NELEBD,
@@ -2560,114 +2790,85 @@
 !
 #if defined (HAVE_MED)
       CHARACTER(LEN=MED_NAME_SIZE)    :: MNAME, MNAME2
-      INTEGER :: MED_ID
-      INTEGER :: MED_ID2, TYPE_ELEM_MED
-      CHARACTER(LEN=MED_LNAME_SIZE),ALLOCATABLE :: GRP_NAME(:)
-      CHARACTER(LEN=MED_NAME_SIZE) FAM_NAME
+      INTEGER :: TYPE_ELEM_MED
       INTEGER, ALLOCATABLE :: FAM_NUM(:)
       INTEGER :: INUM, IFAM, NB_FAMILY
-      INTEGER :: NB_GRP
       INTEGER :: NPOIN
       INTEGER :: NELEM
+      LOGICAL :: HAS_FAM_ON_POINT
 !
-!     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(SOURCE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:MMHCYR')
-!     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(DEST_ID,MED_ID2,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:MMHCYR')
-      MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
-      MNAME2 = MED_OBJ_TAB(MED_ID2)%MESH_NAME
-
-      CALL MFANFA(SOURCE_ID,MNAME,NB_FAMILY,IERR)
-      CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MFANFA')
-!
-      DO IFAM = 1, NB_FAMILY
-!
-!       READ THE NUMBER OF GROUP PER FAMILY
-        CALL MFANFG(SOURCE_ID,MNAME,IFAM,NB_GRP,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MFANFG')
-!
-        ALLOCATE(GRP_NAME(MAX(NB_GRP,1)),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:GRP_NAME')
-        GRP_NAME(:) = REPEAT(' ',MED_LNAME_SIZE)
-
-!       READ THE TYPE OF FAMILY
-        CALL MFAFAI(SOURCE_ID,MNAME,IFAM,FAM_NAME,INUM,GRP_NAME,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MFAFAI')
-        ! Skipping famille_zero
-        IF(INUM.EQ.0) CYCLE
-!
-        ! WRITE THE FAMILY
-        CALL MFACRE(DEST_ID,MNAME2,FAM_NAME,INUM,MAX(NB_GRP,1),
-     &              GRP_NAME,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MFACRE')
-!
-        DEALLOCATE(GRP_NAME)
-      ENDDO
+      ! Transferring families and group info
+      CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME, 
+     &                 MNAME2, HAS_FAM_ON_POINT, IERR)
       ! For boundary elements
-      IF(TYP_BND_ELEM.NE.0) THEN
+      IF(TYP_BND_ELEM.NE.0.AND.NELEBD.NE.0) THEN
 !       READ THE FAMILY NUMBER FOR EACH ELEMENT
         CALL CONVERT_ELEM_TYPE(TYP_BND_ELEM, TYPE_ELEM_MED, IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:CONVERT_ELEM_TYPE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:CONVERT_ELEM_TYPE')
 
 !       WRITES CONNECTIVITY TABLE
-        CALL MMHCYW(DEST_ID,MNAME,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
+        CALL MMHCYW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
      &    TYPE_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD,
      &    IKLE_BND,IERR)
         CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW')
 
         ALLOCATE(FAM_NUM(NELEBD),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:FAM_NUM')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_INFO:FAM_NUM')
 
         CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_ELEM_MED,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNR')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNR')
 
         CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_ELEM_MED,NELEBD,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNW')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNW')
         DEALLOCATE(FAM_NUM)
       ENDIF
 
       IF(TRANS_ELEM) THEN
         ! For elements
         CALL GET_MESH_NELEM_MED(SOURCE_ID, TYP_ELEM, NELEM, IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:CONVERT_ELEM_TYPE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:CONVERT_ELEM_TYPE')
 !       READ THE FAMILY NUMBER FOR EACH ELEMENT
         CALL CONVERT_ELEM_TYPE(TYP_ELEM, TYPE_ELEM_MED, IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:CONVERT_ELEM_TYPE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:CONVERT_ELEM_TYPE')
 
         ALLOCATE(FAM_NUM(NELEM),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:FAM_NUM')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_INFO:FAM_NUM:ELEM')
         FAM_NUM(:) = 0
 
         CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &              TYPE_ELEM_MED,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNR')
-
-        CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_CELL,
-     &              TYPE_ELEM_MED,NELEM,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNW')
+        ! If the function crashed that means we do not have 
+        ! families on the elements
+        IF(IERR.GE.0) THEN
+          CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNR:ELEM')
+         
+          CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_CELL,
+     &                TYPE_ELEM_MED,NELEM,FAM_NUM,IERR)
+          CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNW:ELEM')
+        ELSE
+          IERR = 0
+        ENDIF
         DEALLOCATE(FAM_NUM)
       ENDIF
 
       ! For nodes
-      IF(TRANS_POINT) THEN
+      IF(TRANS_POINT.AND.HAS_FAM_ON_POINT) THEN
         CALL GET_MESH_NPOIN_MED(SOURCE_ID, TYP_ELEM, NPOIN, IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:CONVERT_ELEM_TYPE')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:CONVERT_ELEM_TYPE')
 !       READ THE FAMILY NUMBER FOR EACH ELEMENT
 
         ALLOCATE(FAM_NUM(NPOIN),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:FAM_NUM')
+        CALL CHECK_ALLOCATE(IERR,'TRANSFER_GROUP_INFO:FAM_NUM')
 
         CALL MMHFNR(SOURCE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_NODE,
      &              MED_NONE,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNR')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNR')
 
         CALL MMHFNW(DEST_ID,MNAME2,MED_NO_DT,MED_NO_IT,MED_NODE,
      &              MED_NONE,NPOIN,FAM_NUM,IERR)
-        CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNW')
+        CALL CHECK_CALL(IERR,'TRANSFER_GROUP_INFO:MMHFNW')
         DEALLOCATE(FAM_NUM)
       ENDIF
 #else
@@ -2722,8 +2923,14 @@
       INTEGER :: MED_ID, TYPE_BND_ELEM_MED
       CHARACTER(LEN=MED_LNAME_SIZE) GRP_NAME
       CHARACTER(LEN=MED_NAME_SIZE) FAM_NAME
-      INTEGER :: NCLI,I,VAL
+      INTEGER :: NCLI,I,j,k
       INTEGER,ALLOCATABLE :: FAM_NUM(:)
+      integer, parameter :: nval(3) = (/3,5,3/)
+      INTEGER :: h_val(nval(1))
+      INTEGER :: u_val(nval(2))
+      INTEGER :: t_val(nval(3))
+      INTEGER :: list_val(nval(1)*nval(2)*nval(3))
+      integer :: ifam
 !
 !-----------------------------------------------------------------------
 !
@@ -2737,67 +2944,93 @@
       CALL CONVERT_ELEM_TYPE(TYPE_BND_ELT,TYPE_BND_ELEM_MED,IERR)
       CALL CHECK_CALL(IERR,'SET_BND_MED:CONVERT_ELEM_TYPE')
 !
-!     WRITES CONNECTIVITY TABLE
-      CALL MMHCYW(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
-     &  TYPE_BND_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD,
-     &  IKLE_BND,IERR)
-      CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW')
-!
-!     CREATING THE FAMILIES FOR EACH BOUNDARY TYPES
-      GRP_NAME = 'CONLIM_2222'
-      FAM_NAME = 'FAM_-1_CONLIM_2222'
-      CALL MFACRE(FILE_ID,MNAME,FAM_NAME,-1,1,GRP_NAME,IERR)
-      CALL CHECK_CALL(IERR,'SET_BND_MED:MFACRE:2222')
-      GRP_NAME = 'CONLIM_5666'
-      FAM_NAME = 'FAM_-2_CONLIM_5666'
-      CALL MFACRE(FILE_ID,MNAME,FAM_NAME,-2,1,GRP_NAME,IERR)
-      CALL CHECK_CALL(IERR,'SET_BND_MED:MFACRE:5666')
-      GRP_NAME = 'CONLIM_4666'
-      FAM_NAME = 'FAM_-3_CONLIM_4666'
-      CALL MFACRE(FILE_ID,MNAME,FAM_NAME,-3,1,GRP_NAME,IERR)
-      CALL CHECK_CALL(IERR,'SET_BND_MED:MFACRE:4666')
-      GRP_NAME = 'CONLIM_4555'
-      FAM_NAME = 'FAM_-4_CONLIM_4555'
-      CALL MFACRE(FILE_ID,MNAME,FAM_NAME,-4,1,GRP_NAME,IERR)
-      CALL CHECK_CALL(IERR,'SET_BND_MED:MFACRE:4555')
-      GRP_NAME = 'CONLIM_5444'
-      FAM_NAME = 'FAM_-5_CONLIM_5444'
-      CALL MFACRE(FILE_ID,MNAME,FAM_NAME,-5,1,GRP_NAME,IERR)
-      CALL CHECK_CALL(IERR,'SET_BND_MED:MFACRE:5444')
-!
-!     DEFINE FAMILY NUMBER
-      ALLOCATE(FAM_NUM(NELEBD),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'FAM_NUM')
-      DO I=1,NELEBD
-        VAL = LIHBOR(I)*1000 + LIUBOR(I)*100 + LIVBOR(I)*10 + LITBOR(I)
-        SELECT CASE(VAL)
-        CASE(2222)
-          FAM_NUM(I) = -1
-        CASE(5666)
-          FAM_NUM(I) = -2
-        CASE(4666)
-          FAM_NUM(I) = -3
-        CASE(4555)
-          FAM_NUM(I) = -4
-        CASE(5444)
-          FAM_NUM(I) = -5
-        CASE DEFAULT
+      ! If we do not have families in the file creating somes
+      IF(MED_OBJ_TAB(MED_ID)%NBND_GRP.EQ.0) THEN
+!       WRITES CONNECTIVITY TABLE
+        CALL MMHCYW(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,0.0,MED_CELL,
+     &    TYPE_BND_ELEM_MED,MED_NODAL,MED_NO_INTERLACE,NELEBD,
+     &    IKLE_BND,IERR)
+        CALL CHECK_CALL(IERR,'SET_MESH_MED:MMHCYW')
+!     
+        ! Create all the types of boundary conditions
+        h_val = (/ 4,5,2/)
+        u_val = (/ 6,0,4,5,2/)
+        t_val = (/ 4,5,2/)
+        MED_OBJ_TAB(MED_ID)%NBND_GRP = nval(1)*nval(2)*nval(3)
+        ALLOCATE(MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(
+     &               MED_OBJ_TAB(MED_ID)%NBND_GRP,4), STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'MEDOBJ%BND_GRP_VAL')
+        ALLOCATE(MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(
+     &               MED_OBJ_TAB(MED_ID)%NBND_GRP), STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'MEDOBJ%GRP_NAME')
+        
+        ifam = -1
+        do i=1,nval(1)
+          do j=1,nval(2)
+            do k=1,nval(3)
+              MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,1) = h_val(i)
+              MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,2) = u_val(j)
+              MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,3) = u_val(j)
+              MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(-ifam,4) = t_val(k)
+              list_val(-ifam) = 
+     &              h_val(I)*1000 + u_val(j)*100 
+     &              + u_val(j)*10 + t_val(k)
+              GRP_NAME = 'CONLIM_'//TRIM(I2CHAR(h_val(i)))//
+     &                   TRIM(I2CHAR(u_val(j)))// 
+     &                   TRIM(I2CHAR(u_val(j)))// 
+     &                   TRIM(I2CHAR(t_val(k))) 
+              MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(-ifam) = GRP_NAME
+              FAM_NAME = 'FAM_'//TRIM(GRP_NAME)
+              write(lu,*) 'Adding: ',TRIM(GRP_NAME)
+              write(lu,*) TRIM(FAM_NAME)
+              write(lu,*) ifam
+!             CREATING THE FAMILIES FOR EACH BOUNDARY TYPES
+              CALL MFACRE(FILE_ID,MNAME,FAM_NAME,ifam,1,
+     &                    GRP_NAME,IERR)
+              CALL CHECK_CALL(IERR,
+     &               'SET_BND_MED:MFACRE:'//TRIM(GRP_NAME))
+              ifam = ifam - 1 
+            enddo
+          enddo
+        enddo
+!     
+!       DEFINE FAMILY NUMBER
+        ALLOCATE(FAM_NUM(NELEBD),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'FAM_NUM')
+        DO I=1,NELEBD
           FAM_NUM(I) = 0
-        END SELECT
-      ENDDO
-!
-!     WRITE FAMILY NUMBER IN THE MED FILE
-      CALL MMHFNW(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
-     &            TYPE_BND_ELEM_MED,NELEBD,FAM_NUM,IERR)
-      DEALLOCATE(FAM_NUM)
-!
+          do J=1,MED_OBJ_TAB(MED_ID)%NBND_GRP
+            IF(LIHBOR(I).EQ.MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(j,1).AND.
+     &         LIUBOR(I).EQ.MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(j,2).AND.
+     &         LIVBOR(I).EQ.MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(j,3).AND.
+     &         LITBOR(I).EQ.MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(j,4)) THEN
+              FAM_NUM(I) = -j
+              exit
+            endif
+          enddo
+          if(FAM_NUM(I).EQ.0) THEN
+            IERR = HERMES_UNKNOWN_BND_CONDITION
+            CALL CHECK_CALL(IERR,'SET_BND')
+          endif
+        ENDDO
+!     
+!       WRITE FAMILY NUMBER IN THE MED FILE
+        CALL MMHFNW(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
+     &              TYPE_BND_ELEM_MED,NELEBD,FAM_NUM,IERR)
+        DEALLOCATE(FAM_NUM)
+!     
+      ENDIF
+
 !     WRITING THE BOUNDARY FILE
-      WRITE(NCLI,*) 5
-      WRITE(NCLI,*) 2, 2, 2, 2, 'CONLIM_2222'
-      WRITE(NCLI,*) 5, 6, 6, 6, 'CONLIM_5666'
-      WRITE(NCLI,*) 4, 6, 6, 6, 'CONLIM_4666'
-      WRITE(NCLI,*) 4, 5, 5, 5, 'CONLIM_4555'
-      WRITE(NCLI,*) 5, 4, 4, 4, 'CONLIM_5444'
+      WRITE(NCLI,*) MED_OBJ_TAB(MED_ID)%NBND_GRP
+      do i=1,MED_OBJ_TAB(MED_ID)%NBND_GRP
+        WRITE(NCLI,*) 
+     &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,1),
+     &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,2),
+     &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,3),
+     &               MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(I,4),
+     &               MED_OBJ_TAB(MED_ID)%BND_GRP_NAME(I)
+      enddo
 
 #else
 !

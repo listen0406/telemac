@@ -838,12 +838,16 @@ def getGLOGEO(cas,iFiles):
    # ~~ look for GLOBAL GEO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    GLOGEO = ''
    FMTGEO = ''
+   GLOBND = ''
    for k in cas[1][0]:
       if k in iFiles:
          if iFiles[k].split(';')[5][-4:] == 'GEOM':
             GLOGEO = iFiles[k].split(';')[1]
             FMTGEO = getFileFormat(cas,k)
-   return GLOGEO,FMTGEO
+         if iFiles[k].split(';')[5] == 'CONLIM':
+            GLOBND = iFiles[k].split(';')[1]
+         
+   return GLOGEO,FMTGEO,GLOBND
 
 def getFileFormat(cas,keyword):
    """
@@ -988,7 +992,7 @@ def runCode(exe,sortiefile):
       '\n'+'~'*18+'\n'+str(proc.stderr.read().strip())+'\n'+'~'*18})
    return False
 
-def runRecollection(gretel,cas,glogeo,fmtgeo,oFiles,ncsize,bypass):
+def runRecollection(gretel,cas,glogeo,fmtgeo,globnd,oFiles,ncsize,bypass):
 
    if ncsize < 2: return True
    # ~~ aggregate output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1007,7 +1011,7 @@ def runRecollection(gretel,cas,glogeo,fmtgeo,oFiles,ncsize,bypass):
                if "NOMBRE DE PLANS HORIZONTAUX" in cas[1][0]:
                   idx = cas[1][0].index("NOMBRE DE PLANS HORIZONTAUX")
                nplan = 0 if idx == -1 else cas[1][1][idx][0]
-               runGRETEL(gretel,crun,fileFormat,glogeo,fmtgeo,ncsize,nplan,bypass)
+               runGRETEL(gretel,crun,fileFormat,glogeo,fmtgeo,globnd,ncsize,nplan,bypass)
             except Exception as e:
                raise Exception([filterMessage({'name':'runRecollection'},e,bypass)])
          if tpe[0:6] == 'DELWAQ':
@@ -1018,13 +1022,15 @@ def runRecollection(gretel,cas,glogeo,fmtgeo,oFiles,ncsize,bypass):
                raise Exception([filterMessage({'name':'runRecollection'},e,bypass)])
    return True
 
-def runGRETEL(gretel,file,fileFormat,geom,geoFormat,ncsize,nplan,bypass):
+def runGRETEL(gretel,file,fileFormat,geom,geoFormat,bnd,ncsize,nplan,bypass):
 
    # ~~ Run GRETEL ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   putFileContent('gretel_'+file+'.par',
-                  [geom,geoFormat,file,fileFormat,str(ncsize),str(nplan)])
+   gretel_par = 'gretel_'+file+'.par'
+   gretel_log = 'gretel_'+file+'.log'
+   putFileContent(gretel_par,
+                  [geom,geoFormat,bnd,file,fileFormat,str(ncsize),str(nplan)])
    mes = MESSAGES(size=10)
-   cmd = gretel+' < gretel_'+file+'.par >> gretel_'+file+'.log'
+   cmd = '%s < %s >> %s'%(gretel, gretel_par, gretel_log)
    try:
       tail,code = mes.runCmd(cmd,bypass)
    except Exception as e:
@@ -1032,7 +1038,7 @@ def runGRETEL(gretel,file,fileFormat,geom,geoFormat,ncsize,nplan,bypass):
              [filterMessage(
                {'name':'runGRETEL',
                 'msg':'something went wrong, I am not sure why. Here is the log:\n'\
-                      +'\n'.join(getFileContent('gretel_'+file+'.log'))
+                      +'\n'.join(getFileContent(gretel_log))
                },e,bypass)])
    if code != 0:
       raise Exception([
@@ -1040,7 +1046,7 @@ def runGRETEL(gretel,file,fileFormat,geom,geoFormat,ncsize,nplan,bypass):
              'msg':'Could not split your file '+file\
                    +' (runcode='+str(code)+') with the error as follows:'\
                    +'\n      '+tail+'\n\nHere is the log:\n'\
-                   +'\n'.join(getFileContent('gretel_'+file+'.log'))
+                   +'\n'.join(getFileContent(gretel_log))
             }])
    return
 
@@ -1358,7 +1364,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          # ~~> Run PARTEL for the base files (GEO,CONLIM,SECTIONS,ZONES,WEIRS)
          CONLIM = getCONLIM(CASFiles[name]['cas'],
                             MODFiles[CASFiles[name]['code']]['iFS'])    # Global CONLIM file
-         GLOGEO,FMTGEO = getGLOGEO(CASFiles[name]['cas'],
+         GLOGEO,FMTGEO,GLOBND = getGLOGEO(CASFiles[name]['cas'],
                                    MODFiles[CASFiles[name]['code']]['iFS'])    # Global GEO file
          section_name = CASFiles[name]['section']
          zone_name = CASFiles[name]['zone']
@@ -1384,7 +1390,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
 
          for cplage in CASFiles[name]['with']:
             CONLIM = getCONLIM(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
-            GLOGEO, FMTGEO = getGLOGEO(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
+            GLOGEO, FMTGEO, GLOBND = getGLOGEO(CASFiles[name]['with'][cplage]['cas'],MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
             section_name = CASFiles[name]['with'][cplage]['section']
             zone_name = CASFiles[name]['with'][cplage]['zone']
             weir_name = CASFiles[name]['with'][cplage]['weir']
@@ -1553,14 +1559,14 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          print '    +> ',name
          chdir(CASFiles[name]['wir'])
          # Global GEO file
-         GLOGEO,FMTGEO = getGLOGEO(CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['iFS'])
-         runRecollection(execmd,CASFiles[name]['cas'],GLOGEO,FMTGEO,
+         GLOGEO,FMTGEO,GLOBND = getGLOGEO(CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['iFS'])
+         runRecollection(execmd,CASFiles[name]['cas'],GLOGEO,FMTGEO,GLOBND,
                          MODFiles[CASFiles[name]['code']]['oFS'],
                          ncsize,options.bypass)
          for cplage in CASFiles[name]['with']:
-            GLOGEO,FMTGEO = getGLOGEO(CASFiles[name]['with'][cplage]['cas'],
+            GLOGEO,FMTGEO,GLOBND = getGLOGEO(CASFiles[name]['with'][cplage]['cas'],
                                       MODFiles[CASFiles[name]['with'][cplage]['code']]['iFS'])
-            runRecollection(execmd,CASFiles[name]['with'][cplage]['cas'],GLOGEO,FMTGEO,
+            runRecollection(execmd,CASFiles[name]['with'][cplage]['cas'],GLOGEO,FMTGEO,GLOBND,
                             MODFiles[CASFiles[name]['with'][cplage]['code']]['oFS'],
                             ncsize,options.bypass)
 

@@ -247,7 +247,8 @@
      &                     MESH,
      &                     1,
      &                     MARDAT,
-     &                     MARTIM)
+     &                     MARTIM,
+     &                     NGEO=ART_FILES(ARTGEO)%LU)
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'

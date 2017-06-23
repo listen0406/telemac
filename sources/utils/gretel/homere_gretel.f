@@ -26,6 +26,7 @@
 !
       LOGICAL IS
       CHARACTER(LEN=250) :: GEO
+      CHARACTER(LEN=250) :: BND
       CHARACTER(LEN=8)   :: GEOFORMAT,RESFORMAT
       CHARACTER(LEN=250) :: RES
       INTEGER            :: NPARTS, NPLAN
@@ -88,6 +89,24 @@
       ELSE
         WRITE(LU,*) ' INPUT: ', GEOFORMAT
       ENDIF
+!      
+      WRITE (LU,*) '--GLOBAL BOUNDARY FILE: '
+      READ(LI,*) BND
+!
+      IF (BND.EQ.' ') THEN
+        WRITE (LU,*) ' NO FILENAME '
+        CALL PLANTE(1)
+        STOP
+      ELSE
+        WRITE(LU,*) 'INPUT: ',TRIM(BND)
+      ENDIF
+
+      INQUIRE (FILE=BND,EXIST=IS)
+      IF (.NOT.IS) THEN
+        WRITE (LU,*)' FILE DOES NOT EXIST: ',TRIM(BND)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
       WRITE(LU,*) '--RESULT FILE: '
       READ(LI,*) RES
@@ -130,7 +149,7 @@
       READ (LI,*) NPLAN
       WRITE (LU,*) ' INPUT: ',NPLAN
 !
-      CALL GRETEL_AUTOP(GEO,GEOFORMAT,RES,RESFORMAT,NPARTS,NPLAN)
+      CALL GRETEL_AUTOP(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPARTS,NPLAN)
 !
       STOP 0
       END PROGRAM

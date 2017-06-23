@@ -45,6 +45,10 @@ files: interface_hermes.f
   add_data.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
+  close_bnd.f
+  open_bnd.f
 
 [partel]
 path: <root>|sources|utils|partel
