@@ -834,3 +834,37 @@ class ApiModule(object):
                                           'type':vartype.rstrip()}
 
         return var_info
+
+    def dump_var_info(self):
+        """
+        Print Missing information for each variable
+        """
+        var_info = {}
+
+        vnames, vinfo = self.list_variables()
+
+        for varname, varinfo in zip(vnames, vinfo):
+            print "For Variable ",varname.strip()
+            vartype, readonly, ndim, ient, jent, kent, get_pos, set_pos, self.ierr = self.get_var_type(varname)
+            if self.ierr != 0:
+                print "- Missing in get_var_type"
+            dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
+
+            if get_pos == -1:
+                print " - Missing get position"
+            if set_pos == -1:
+                print " - Missing set position"
+            if vartype == '':
+                print " - Missing vartype"
+            if ndim != 0:
+                if ndim >= 1:
+                    if dim1 == 0:
+                        print " - Missing dim1"
+                if ndim >= 2:
+                    if dim2 == 0:
+                        print " - Missing dim2"
+                if ndim >= 3:
+                    if dim3 == 0:
+                        print " - Missing dim3"
+
+        return var_info

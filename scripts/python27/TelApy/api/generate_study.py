@@ -25,31 +25,35 @@ def study_function({inputs}):
     # Moving to the study folder (folder containing the steering file)
     os.chdir(os.path.dirname('{steering_file}'))
     # Creation of the instance {module}
-    my_module = {module}('{steering_file}', user_fortran='{user_fortran}', comm=comm)
-    {read_case_getset}
+    my_case = {module}('{steering_file}', user_fortran='{user_fortran}', comm=comm)
+    {run_config_getset}
     # Reading the steering file informations
-    my_module.set_case()
-    {init_getset}
+    my_case.set_case()
+    {run_read_case_getset}
     # Initalization
-    my_module.init_state_default()
-    {run_getset}
+    my_case.init_state_default()
+    {run_init_getset}
     # Run all time steps
-    my_module.run_all_time_steps()
-    {finalize_getset}
+    my_case.run_all_time_steps()
+    {run_timestep_getset}
     # Ending the run
-    my_module.finalize()
-    {del_getset}
+    my_case.finalize()
+    {run_finalize_getset}
     # Instance delete
-    del(my_module)
+    del(my_case)
 
     return {outputs}
-"""
 
-POS_READ_CASE = 0
-POS_INIT = 1
-POS_RUN = 2
-POS_FINALIZE = 3
-POS_DEL = 4
+if __name__ == "__main__":
+    study_function()
+"""
+NO_POSITION=-1
+RUN_SET_CONFIG_POS=0
+RUN_READ_CASE_POS=1
+RUN_ALLOCATION_POS=2
+RUN_INIT_POS=3
+RUN_TIMESTEP_POS=4
+RUN_FINALIZE_POS=5
 
 VARINFO = {}
 
@@ -95,14 +99,14 @@ def generate_set(input_variable):
     # Checking what type of zone definition we have
     if 'INDEX' in input_variable['VAR_INFO']['ZONE_DEF']:
         i, j, k = input_variable['VAR_INFO']['ZONE_DEF']['INDEX']
-        string = "my_study.set('%s', %s, i=%i; j=%i, k=%i)"%(var_name, name, i, j, k)
+        string = "my_case.set('%s', %s, i=%i, j=%i, k=%i)"%(var_name, name, i, j, k)
     elif 'RANGE' in input_variable:
         # TODO: See how to handle ranges
-        string = "my_study.set_on_range('%s', '%s')"%(name, var_name, i, j, k)
+        string = "my_case.set_on_range('%s', '%s')"%(name, var_name, i, j, k)
     elif 'POLYGON' in input_variable:
         poly = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON']
         # TODO: Check type of poly
-        string = "my_study.set_on_polygon('%s', %s, %s)"%(var_name, name, str(poly))
+        string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name, name, str(poly))
     else:
         raise Exception("Missing Zone definition")
 
@@ -127,7 +131,7 @@ def generate_get(output_variable):
     # Checking what type of zone definition we have
     if 'INDEX' in output_variable['VAR_INFO']['ZONE_DEF']:
         i, j, k = output_variable['VAR_INFO']['ZONE_DEF']['INDEX']
-        string = "%s = my_study.get('%s', i=%i, j=%i, k=%i)"%(name, var_name, i, j, k)
+        string = "%s = my_case.get('%s', i=%i, j=%i, k=%i)"%(name, var_name, i, j, k)
     else:
         raise Exception("Missin Zone definition")
 
@@ -136,6 +140,11 @@ def generate_get(output_variable):
 def handle_variables(jdc):
     """
     Extract all the informations for the input and ouput variables
+
+    @param eficas dictionary
+
+    @returns list of input names, list if input types, list of input values
+             list of output names, list of output types, getset array
     """
 
     input_names = []
@@ -143,7 +152,7 @@ def handle_variables(jdc):
     input_val = []
     output_names = []
     output_types = []
-    getset = ["", "", "", "", ""]
+    getset = ["", "", "", "", "", "", ""]
 
     input_vars = get_jdc_dict_var_as_tuple(jdc, "INPUT_VARIABLE")
     output_vars = get_jdc_dict_var_as_tuple(jdc, "OUTPUT_VARIABLE")
@@ -155,6 +164,8 @@ def handle_variables(jdc):
         varname = var['VAR_INFO']['VAR_NAME'].rstrip()
         pos = VARINFO[varname]['set_pos']
         vartype = VARINFO[varname]['type']
+        if pos == NO_POSITION:
+           raise Exception(["Unknown position for "+var])
         getset[pos] += generate_set(var) + linesep + ' '*4
         input_val.append(var['VAR_INFO']['DEFAULT_VALUE'])
         input_types.append(vartype)
@@ -162,6 +173,8 @@ def handle_variables(jdc):
         varname = var['VAR_INFO']['VAR_NAME'].rstrip()
         pos = VARINFO[varname]['get_pos']
         vartype = VARINFO[varname]['type']
+        if pos == NO_POSITION:
+           raise Exception(["Unknown position for "+var])
         output_types.append(vartype)
         getset[pos] += generate_get(var) + linesep + ' '*4
 
@@ -183,11 +196,6 @@ def build_var_info(jdc):
 
     del(t2d)
 
-    for key in sorted(VARINFO.keys()):
-        print "%s:"%key
-        for key2 in VARINFO[key]:
-            print "-- %s = %s"%(key2,VARINFO[key][key2])
-
 def generate_study_script(jdc):
     """
     Builds a study function from an Eficas dictionary
@@ -204,31 +212,36 @@ def generate_study_script(jdc):
     user_fortran = jdc.get('USER_FORTRAN', 'None')
     module = 'Telemac2d'
 
-    input_names, _, _, output_names, _, getset = handle_variables(jdc)
+    input_names, _, input_val, output_names, _, getset = handle_variables(jdc)
+
+    inputs = ["%s=%s"%input_data for input_data in zip(input_names, input_val)]
 
     my_study = study_template.format(\
-            inputs=", ".join(input_names),\
+            inputs=", ".join(inputs),\
             outputs=", ".join(output_names),\
             module=module,\
             steering_file=steering_file,\
             user_fortran=user_fortran,
-            read_case_getset=getset[0],\
-            init_getset=getset[1],\
-            run_getset=getset[2],\
-            finalize_getset=getset[3],\
-            del_getset=getset[4])
+            run_config_getset=getset[RUN_SET_CONFIG_POS],\
+            run_read_case_getset=getset[RUN_READ_CASE_POS],\
+            run_init_getset=getset[RUN_INIT_POS] + getset[RUN_ALLOCATION_POS],\
+            run_timestep_getset=getset[RUN_TIMESTEP_POS],\
+            run_finalize_getset=getset[RUN_FINALIZE_POS])
 
     return my_study
 
-def generate_yacs_study(jdc):
+def generate_study_yacs(jdc):
     """
     Creates a yacs file from an eficas dictionary
 
     @param jdc The eficas data
 
-    @returns The string containg the yacs file
+    @returns A YACS scheme
     """
-    import SALOMERuntime
+    try:
+        import SALOMERuntime
+    except:
+        raise Exception(["Missing Salome this function is only available within Salome"])
 
     # Generating python script for the study
     python_script = generate_study_script(jdc)
@@ -283,9 +296,6 @@ def generate_yacs_study(jdc):
             varval = bool(val)
         else:
             raise Exception("Unknow type %s for %s"%(typ, name))
-        print "name", name
-        print "vartype", typ
-        print "varval", varval
         var = node0.edAddInputPort(name, vartyp)
         var.edInitPy(varval)
 
@@ -302,8 +312,6 @@ def generate_yacs_study(jdc):
             vartyp = tb
         else:
             raise Exception("Unknow type %s for %s"%(typ, name))
-        print "name", name
-        print "vartype", typ
         out = node0.edAddOutputPort(name, vartyp)
 
     return p
@@ -319,5 +327,5 @@ if __name__ == "__main__":
     with open('my_study.py','w') as fobj:
         fobj.write(my_study)
 
-    my_yacs = generate_yacs_study(params)
+    my_yacs = generate_study_yacs(params)
     my_yacs.saveSchema('my_study.xml')
