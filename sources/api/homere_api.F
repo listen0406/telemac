@@ -220,8 +220,9 @@
         ENDIF
         ! Boggus call to compile some functions
         IF(1.EQ.0) THEN
-          CALL TRANSFER_GROUP_INFO()
-          CALL GET_DATA_VAR_LIST2()
+          CALL CTRANSFER_GROUP_INFO(GEO_FILE,I,I,I,I,(/1/),1,1,
+     &                              .FALSE.,.FALSE.,I)
+          CALL GET_DATA_VAR_LIST2(GEO_FILE,I,1,(/''/),(/''/),I)
         ENDIF
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         END PROGRAM HOMERE_API
