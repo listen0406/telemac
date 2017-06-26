@@ -175,24 +175,25 @@
    <cast xref="myPlot" config="oneofall" type="2d:" time="[0:-1]" >
        <a1 vars=":map" target="3:T2DRES" />
        <python>
-def plot( data  ) :
+def plot( data ,root ) :
     from os import getcwd
     import mtlplots.myPlot2dPerspective3d
     from mtlplots.myPlot2dPerspective3d import myPlot2dPerspective3d
     zlimits=[0.0, 4.0]
+    example_dir = path.join(root,'examples','telemac2d','gouttedo')
     # timeIndex -> 0s 0.6s 1.2s  nameIndex -> "'WATER DEPTH     '"
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[0], nameIndex=2, colorMapFileName='jet', zlimits=zlimits )
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[3], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[6], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[9], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[12], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[15], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[0], nameIndex=2, colorMapFileName='jet', zlimits=zlimits )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[3], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[6], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[9], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[12], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[15], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
 
     # timeIndex -> 1.8s 2.4s 3.0s nameIndex -> "'WATER DEPTH     '"
-    myPlot2dPerspective3d( data,getcwd(), "gouttedo", timeIndexs=[-1], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
+    myPlot2dPerspective3d( data,example_dir, "gouttedo", timeIndexs=[-1], nameIndex=2, colorMapFileName='jet', zlimits=zlimits  )
     return [],[],[],[]
        </python>
-       <myInfo vars="plot( a1 )" />
+       <myInfo vars="plot( a1, ROOT )" />
    </cast>
 
 <!--   <plot2d xref="img/WaterDepth_t1_cin" size="(7;7)" >
