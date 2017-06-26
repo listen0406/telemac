@@ -118,19 +118,17 @@
       ENDIF
 !
       DEALLOCATE(IPOBO)
-!      
+!
       IF(PRESENT(NGEO)) THEN
-        write(*,*) 'mesh%typelm',mesh%typelm
-        write(*,*) 'mesh%typelmbnd',mesh%typelmbnd
         ! Transfering boundary information
         CALL GET_BND_NELEM(FFORMAT,NGEO,MESH%TYPELMBND,NELEBD,IERR)
         CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_NELEM')
         ! Getting boundary connectivity
         ALLOCATE(IKLE_BND(NELEBD*2), STAT=IERR)
-        CALL GET_BND_CONNECTIVITY(FFORMAT, NGEO, MESH%TYPELMBND, 
+        CALL GET_BND_CONNECTIVITY(FFORMAT, NGEO, MESH%TYPELMBND,
      &                            NELEBD, 2, IKLE_BND, IERR)
         CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_CONNECTIVITYO')
-        
+
         CALL TRANSFER_GROUP_INFO(FFORMAT, NGEO, NFILE, MESH%TYPELM,
      &   MESH%TYPELMBND,IKLE_BND,NELEBD,2,.TRUE.,.TRUE.,IERR)
         CALL CHECK_CALL(IERR,'WRITE_MESH:TRANSFER_GROUP_INFO')
