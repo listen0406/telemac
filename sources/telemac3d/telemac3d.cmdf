@@ -563,13 +563,13 @@ files: interface_hermes.f
   set_header.f
   set_mesh.f
   add_data.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
   update_data_mesh.f
   get_bnd_numbering.f
   get_bnd_value.f
   lit.F
   ecri2.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor

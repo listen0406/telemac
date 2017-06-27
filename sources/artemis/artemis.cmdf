@@ -502,12 +502,12 @@ files: interface_hermes.f
   get_bnd_value.f
   set_header.f
   set_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
   add_data.f
   update_data_mesh.f
   close_bnd.f
   close_mesh.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

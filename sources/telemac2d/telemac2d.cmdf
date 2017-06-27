@@ -562,6 +562,8 @@ files: interface_hermes.f
   get_bnd_npoin.f
   get_mesh_dimension.f
   set_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
   get_bnd_numbering.f
   get_bnd_value.f
   set_header.f
@@ -575,8 +577,6 @@ files: interface_hermes.f
   close_mesh.f
   open_mesh.f
   open_bnd.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor

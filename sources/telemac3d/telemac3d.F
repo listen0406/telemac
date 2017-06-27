@@ -1465,7 +1465,7 @@
      &               U,V,AT,VISCVI,DT,CHARR,SUSP,
 !                          1 PRECLUDES THE USE OF THE FOLLOWING ARGUMENTS
      &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,DIRMOY,HM0,TPR5,
-     &               ORBVEL,.FALSE.)
+     &               ORBVEL,.TRUE.)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DU PREMIER APPEL DE SISYPHE'
         CALL CONFIG_CODE(1)
 !

@@ -468,6 +468,8 @@ files: interface_hermes.f
   get_bnd_value.f
   set_header.f
   set_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
   get_mesh_coord.f
   add_data.f
   update_data_mesh.f
@@ -478,8 +480,6 @@ files: interface_hermes.f
   get_mesh_l2g_numbering.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

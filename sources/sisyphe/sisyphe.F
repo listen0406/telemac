@@ -577,7 +577,8 @@
 !                      TIMESTEP                          : DT
 !
 !
-        ! INITIALIZING IN CASE OF COUPLING
+!       INITIALIZING IN CASE OF COUPLING
+        write(lu,*)'in Sisssss ', part,dt,tprec, perma,npas,nidt,ncalcu
         IF(PART.EQ.0.OR.(PART.EQ.2.AND.CODE(1:7).EQ.'TELEMAC')) THEN
           AT0=T_TEL
           DT = DT_TEL

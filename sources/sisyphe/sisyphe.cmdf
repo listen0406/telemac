@@ -521,10 +521,10 @@ files: interface_hermes.f
   update_data_mesh.f
   set_header.f
   set_mesh.f
-  close_bnd.f
-  close_mesh.f
   get_bnd_connectivity.f
   transfer_group_info.f
+  close_bnd.f
+  close_mesh.f
 
 [nestor]
 path: <root>|sources|nestor
