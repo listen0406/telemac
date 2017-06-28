@@ -1100,7 +1100,7 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  NGEO=T3D_FILES(T3DGEO)%LU)            
+     &                  NGEO=T3D_FILES(T3DGEO)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
       ENDIF
 !
@@ -1122,7 +1122,7 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  NGEO=T3D_FILES(T3DGEO)%LU)            
+     &                  NGEO=T3D_FILES(T3DGEO)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH EN RESTART'
       ENDIF
 !
@@ -1189,7 +1189,7 @@
      &                  1,               ! NOMBRE DE PLAN /NA/
      &                  DATE,            ! DATE DEBUT
      &                  TIME,            ! HEURE DEBUT
-     &                  NGEO=T3D_FILES(T3DGEO)%LU)            
+     &                  NGEO=T3D_FILES(T3DGEO)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
 !
 !       2D OUTPUT
@@ -1637,7 +1637,7 @@
 !                          1 PRECLUDES THE USE OF THE 4 FOLLOWING ARGUMENTS
      &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,
 !                    VARIABLES TRANSMITTED FROM TOMAWAC
-     &               DIRMOY,HM0,TPR5,ORBVEL,.FALSE.)
+     &               DIRMOY,HM0,TPR5,ORBVEL,.TRUE.)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SISYPHE'
         CALL CONFIG_CODE(1)
 !
