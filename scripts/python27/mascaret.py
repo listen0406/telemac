@@ -43,7 +43,7 @@ def createMascaretFiles(cfg,cas):
    # If already there checking that we have the right name inside
    else:
       print '~+> Checking FichierCas.txt'
-      with open("FichierCas.txt",'rw') as fobj:
+      with open("FichierCas.txt",'r') as fobj:
         casFile = fobj.readline()
       if casFile.strip("'\n") != cas:
          raise Exception([{'name':'createMascaretFiles',

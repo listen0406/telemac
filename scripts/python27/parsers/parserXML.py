@@ -61,7 +61,8 @@
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-from os import path, remove, walk, chdir, mkdir, listdir, getcwd, environ
+from os import path, remove, walk, chdir, mkdir, listdir, getcwd, environ, system, sep
+from shutil import copy
 from optparse import Values
 import sys
 from copy import deepcopy
@@ -74,10 +75,12 @@ import math
 # ~~> dependencies from within pytel/parsers
 from parserKeywords import scanDICO,scanCAS,readCAS,rewriteCAS,translateCAS, getCASLang,getKeyWord,setKeyValue, getIOFilesSubmit
 from parserSortie import getLatestSortieFiles
+from parserXCAS import scan_xcas
 #from parserCSV import getVariableCSV,putDataCSV,addColumnCSV
 from parserFortran import getPrincipalWrapNames,filterPrincipalWrapNames
 # ~~> dependencies towards the root of pytel
 from runcode import runCAS,getNCSIZE,processExecutable
+from mascaret import createMascaretFiles
 # ~~> dependencies towards other pytel/modules
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) ) # clever you !
 from utils.files import getFileContent,putFileContent,addFileContent,createDirectories,copyFile,moveFile, matchSafe,diffTextFiles
@@ -98,88 +101,88 @@ ROOT=''
 # Function used in the xml files to do the comparaison between two files
 #
 def mapdiff(a1,a2,notime=False):
-   """
-      @brief Create a new values containing the diff of the values
-      of the two arguments
+    """
+        @brief Create a new values containing the diff of the values
+         of the two arguments
 
-      @param a1 A Values object containing the keys {support,names,values,time}
-      @param a2 A Values object containing the keys {support,names,values,time}
-      @notime (optional) allow comparison of result with different time
+        @param a1 A Values object containing the keys {support,names,values,time}
+        @param a2 A Values object containing the keys {support,names,values,time}
+        @notime (optional) allow comparison of result with different time
 
-      @return A 4-uple (time,nameOfTheVariables,support,values)
-   """
-   # Cheking they have the same shape should be (ntime,nvar,npoin)
-   diff = np.zeros(a2.values.shape,dtype=a2.values.dtype)
-   # With ntime = 1
-   if a1.values.shape != a2.values.shape:
-      print "Error in files the two array do not have the same shape"
-      print "a1 shape: ",a1.values.shape
-      print "a2 shape: ",a2.values.shape
-      return None
-   # Shape of the values should be (ntime,nvar,npoin)
-   ntime,nvar,npoin = a2.values.shape
+        @return A 4-uple (time,nameOfTheVariables,support,values)
+    """
+    # Cheking they have the same shape should be (ntime,nvar,npoin)
+    diff = np.zeros(a2.values.shape,dtype=a2.values.dtype)
+    # With ntime = 1
+    if a1.values.shape != a2.values.shape:
+        print "Error in files the two array do not have the same shape"
+        print "a1 shape: ",a1.values.shape
+        print "a2 shape: ",a2.values.shape
+        return None
+    # Shape of the values should be (ntime,nvar,npoin)
+    ntime,nvar,npoin = a2.values.shape
 
-   # Checking that it is the same variables in each files
-   for ivar in range(nvar):
-      if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
-         raise Exception([{
-              'name':'mapdiff',
-              'msg':'The name of the two variable are different \n'+\
+    # Checking that it is the same variables in each files
+    for ivar in range(nvar):
+        if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
+            raise Exception([{
+                'name':'mapdiff',
+                'msg':'The name of the two variable are different \n'+\
                     a1.names[ivar][0:15]+' for a1\n'+\
                     a2.names[ivar][0:15]+' for a2'}])
 
-   # Checking if we have the same time step
-   if notime == False:
-      if abs(a1.time[0] - a2.time[0]) > 1e-6:
-         raise Exception([{
-              'name':'mapdiff',
-              'msg':'The time of the two times are different \n'+\
+    # Checking if we have the same time step
+    if notime == False:
+        if abs(a1.time[0] - a2.time[0]) > 1e-6:
+            raise Exception([{
+                'name':'mapdiff',
+                'msg':'The time of the two times are different \n'+\
                     str(a1.time[0])+' for a1\n'+\
                     str(a2.time[0])+' for a2'}])
 
-   # Making a1-a2 for each variable and each point
-   for ivar in range(nvar):
-      for i in range(npoin):
-         diff[0][ivar][i] = abs(a2.values[0][ivar][i]\
+    # Making a1-a2 for each variable and each point
+    for ivar in range(nvar):
+        for i in range(npoin):
+            diff[0][ivar][i] = abs(a2.values[0][ivar][i]\
                                  - a1.values[0][ivar][i])
-   return a2.time,a2.names,a2.support,diff
+    return a2.time,a2.names,a2.support,diff
 
 def checkval(a0,eps):
-   """
-      @brief Will loop on all variable and display the max error
+    """
+        @brief Will loop on all variable and display the max error
 
-      @param a0 A Values object containg the difference between two results
-      @param eps The epsilon for each variable or a global one
+        @param a0 A Values object containg the difference between two results
+        @param eps The epsilon for each variable or a global one
 
-      @return True if all the variable max are below EPS
-              False otherwise
-   """
-   ntime,nvar,npoin = a0.values.shape
-   # Getting eps for each variable
-   if not eps:
-      # if eps is empty setting default value i.e. 1
-      print " "*8+"~> TODO: Set Epsilon value"
-      EPS = [1.e-4]*nvar
-   elif len(eps) == 1:
-      # If only one was given using it for all the variables
-      EPS = [eps[0]]*nvar
-   elif len(eps) != nvar:
-      # Otherwise one mus be given for each variable
-      print "Error in length of espilon"
-      return False
-   else:
-      EPS = eps
+        @return True if all the variable max are below EPS
+                False otherwise
+    """
+    ntime,nvar,npoin = a0.values.shape
+    # Getting eps for each variable
+    if not eps:
+        # if eps is empty setting default value i.e. 1
+        print " "*8+"~> TODO: Set Epsilon value"
+        EPS = [1.e-4]*nvar
+    elif len(eps) == 1:
+        # If only one was given using it for all the variables
+        EPS = [eps[0]]*nvar
+    elif len(eps) != nvar:
+        # Otherwise one mus be given for each variable
+        print "Error in length of espilon"
+        return False
+    else:
+        EPS = eps
 
-   print " "*8+"~> Validation for time (in reference file):",a0.time[0]
-   # Loop on variables
-   value=False
-   for ivar in range(nvar):
-      err = max(a0.values[0][ivar])
-      print " "*10+"- Difference for variable ",a0.names[ivar],": ",err
-      if err >= EPS[ivar]:
-         print " "*12+"Epsilon reached",EPS[ivar]
-         value=True
-   return value
+    print " "*8+"~> Validation for time (in reference file):",a0.time[0]
+    # Loop on variables
+    value=False
+    for ivar in range(nvar):
+        err = max(a0.values[0][ivar])
+        print " "*10+"- Difference for variable ",a0.names[ivar],": ",err
+        if err >= EPS[ivar]:
+            print " "*12+"Epsilon reached",EPS[ivar]
+            value=True
+    return value
 # _____                           __________________________________
 # ____/ Specific TELEMAC Toolbox /_________________________________/
 #
@@ -190,40 +193,40 @@ DICOS = {}
 
 def getDICO(cfg,code):
 
-   dicoFile = path.join(cfg['MODULES'][code]['path'],code+'.dico')
-   if dicoFile not in DICOS:
-      print '    +> register this DICO file: ' + dicoFile
-      frgb,dico = scanDICO(dicoFile)
-      idico,odico = getIOFilesSubmit(frgb,dico)
-      globals()['DICOS'].update({dicoFile:{ 'frgb':frgb, 'dico':dico, 'input':idico, 'output':odico }})
+    dicoFile = path.join(cfg['MODULES'][code]['path'],code+'.dico')
+    if dicoFile not in DICOS:
+        print '    +> register this DICO file: ' + dicoFile
+        frgb,dico = scanDICO(dicoFile)
+        idico,odico = getIOFilesSubmit(frgb,dico)
+        globals()['DICOS'].update({dicoFile:{ 'frgb':frgb, 'dico':dico, 'input':idico, 'output':odico }})
 
-   return dicoFile
+    return dicoFile
 
 # _____                      _______________________________________
 # ____/ General XML Toolbox /______________________________________/
 #
 """
-   Will read the xml's XML keys based on the template do.
-   +: those with None are must have
-   +: those without None are optional and reset if there
-   Will add extra keys even if it does ont know what to do.
+    Will read the xml's XML keys based on the template do.
+    +: those with None are must have
+    +: those without None are optional and reset if there
+    Will add extra keys even if it does ont know what to do.
 """
 def getXMLKeys(xml,do):
 
-   xcpt = []                            # try all keys for full report
-   done = do.copy()                     # shallow copy is here sufficient
-   for key in done:
-      if key not in xml.keys():
-         if done[key] == None:
-            xcpt.append({'name':'getXMLKeys','msg':'cannot find the key: '+key})
-      else:
-         done[key] = xml.attrib[key]
-   if xcpt != []: raise Exception(xcpt) # raise full report
-   for key in xml.keys():
-      if key not in done:
-         done[key] = xml.attrib[key]
+    xcpt = []                            # try all keys for full report
+    done = do.copy()                     # shallow copy is here sufficient
+    for key in done:
+        if key not in xml.keys():
+            if done[key] == None:
+                xcpt.append({'name':'getXMLKeys','msg':'cannot find the key: '+key})
+        else:
+            done[key] = xml.attrib[key]
+    if xcpt != []: raise Exception(xcpt) # raise full report
+    for key in xml.keys():
+        if key not in done:
+            done[key] = xml.attrib[key]
 
-   return done
+    return done
 
 def setSafe(casFile,cas,idico,odico,safe):
 
@@ -1274,7 +1277,27 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
             createDirectories(do.active['safe'])
 
             # ~~ Step 3a. Deals with TELEMAC launchers ~~~~~~~~~~~~~
-            if do.active["code"] in cfg['MODULES']:
+            if do.active["code"] == 'mascaret':
+               do.availacts = "run"
+               doable = xmlConfig[cfgname]['options'].todos
+               if doable == '': doable = do.active["do"]
+               if doable == '' or doable == 'all': doable = do.availacts
+               if "run" in doable.split(';'):
+                  mascfile=[]
+                  mascfile = scan_xcas(path.join(do.active['path'],do.active['target']))
+                  for mf in mascfile:
+                      copy(path.join(do.active['path'],mf),path.join(do.active['safe'],mf))
+                  copy(path.join(do.active['path'],do.active['target']),path.join(do.active['safe'],do.active['target']))
+                  chdir(do.active['safe'])
+                  createMascaretFiles(cfg, do.active['target'])
+                  mascaretexe = cfg['root'] + sep + 'builds'+ sep + cfgname + sep + 'bin' + \
+                  sep + 'mascaret' + cfg['SYSTEM']['sfx_exe'] + ' FichierCas.txt'
+                  try:
+                      updated = system(mascaretexe)
+                  except Exception as e:
+                     xcpt.append(filterMessage({'name':'runmascaret','msg':'   +> run'},e,bypass))
+
+            elif do.active["code"] in cfg['MODULES']:
 
                do.availacts = "translate;run;compile;princi"
 
@@ -1334,7 +1357,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                            'iFS':iFSPlage, 'oFS':oFSPlage, 'sortie':sortiePlage })
                         if sortiePlage != []: links[mod].update({ 'sortie':sortiePlage })
                if links != {}: do.updateCFG({ "links":links })
-
                # ~~> Complete all actions
                # options.todos takes: translate;run;compile and none
                doable = xmlConfig[cfgname]['options'].todos
@@ -1387,7 +1409,6 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                doable = xmlConfig[cfgname]['options'].todos
                if doable == '': doable = do.active["code"]
                if doable == '' or doable == 'all': doable = do.availacts
-
                # ~~> Action type E. Running exec
                if "exec" in doable.split(';'):
                   try:
@@ -2091,7 +2112,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
 
    # ~~ Error management ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpt != []:  # raise full failure report
-      raise Exception({'name':'runXML','msg':'in xmlFile: '+xmlFile,'tree':xcpt})
+        raise Exception({'name':'runXML','msg':'in xmlFile: '+xmlFile,'tree':xcpt})
 
    # ~~ Final report summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    return reports
@@ -2100,13 +2121,13 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
 # ____/ MAIN CALL  /_______________________________________________/
 #
 
-__author__="Sebastien E. Bourban; Juliette C. Parisi; David H. Roscoe; "
-__date__ ="$2-Aug-2011 11:51:36$"
+__author__= "Sebastien E. Bourban; Juliette C. Parisi; David H. Roscoe; "
+__date__ = "$2-Aug-2011 11:51:36$"
 
 if __name__ == "__main__":
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print '\n\nMy work is done\n\n'
 
-   sys.exit(0)
+    sys.exit(0)
