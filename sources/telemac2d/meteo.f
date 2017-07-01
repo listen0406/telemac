@@ -67,6 +67,12 @@
 !+  can be used by the other modules. This makes it possible to
 !+  remove subsequent calls to INTERPMETEO in TELEMAC3D
 !
+!history J.-M. HERVOUET (RETIRED)
+!+        01/07/2017
+!+        V7P2
+!+  Setting of UL moved outside the test IF(LT.EQ.0)... After a post by
+!+  Qilong Bi (thanks Qilong...).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| ATMFILEA       |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
@@ -145,11 +151,11 @@
 !
 !-----------------------------------------------------------------------
 !
+      UL = FILES(ATMFILEA)%LU
+
 !     AT FIRST TIMESTEP
 !
       IF(LT.EQ.0) THEN
-!
-        UL = FILES(ATMFILEA)%LU
 !
 !       ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
 !
