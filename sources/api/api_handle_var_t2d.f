@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T2D=41
+        INTEGER, PARAMETER :: NB_VAR_T2D=42
         CHARACTER(LEN=T2D_VAR_LEN),ALLOCATABLE :: VNAME_T2D(:)
         CHARACTER(LEN=T2D_INFO_LEN),ALLOCATABLE :: VINFO_T2D(:)
 !
@@ -93,6 +93,8 @@
           VALEUR = INST%CHESTR%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
           VALEUR = INST%AT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TMAX') THEN
+          VALEUR = INST%TMAX
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
           VALEUR = INST%DEBIT(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALRANGE') THEN
@@ -353,6 +355,10 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%T2D_FILES(I)%NAME(J:J)
           ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%EQUA(J:J)
+          ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
           VALEUR = ""
         ELSE
@@ -580,6 +586,8 @@
           DIM1 = SIZE(INST%CHESTR%R)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
+           DIM1 = 20
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
           DIM1 = 144
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE')THEN
@@ -614,8 +622,10 @@
       !PARAM IENT      [OUT]    1 if the numbering is on point
       !PARAM JENT      [OUT]    1 if the numbering is on point
       !PARAM KENT      [OUT]    1 if the numbering is on point
-      !PARAM GETPOS    [OUT]    1 if the numbering is on point
-      !PARAM SETPOS    [OUT]    1 if the numbering is on point
+      !PARAM GETPOS    [OUT]    Postion after which the get is posible
+      !+                        on the variable
+      !PARAM SETPOS    [OUT]    Postion after which the Set is posible
+      !+                        on the variable
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -915,6 +925,12 @@
           NDIM = 0
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
+          VARTYPE = 'STRING'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -1073,6 +1089,9 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.YNEBOR'
           VINFO_T2D(I) = 'NORMAL Y TO 1D BOUNDARY POINTS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.EQUATION'
+          VINFO_T2D(I) = 'NAME OF THE EQUATION USED'
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR
             RETURN

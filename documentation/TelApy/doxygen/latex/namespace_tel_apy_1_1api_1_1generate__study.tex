@@ -1,0 +1,209 @@
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study}{\section{Tel\+Apy.\+api.\+generate\+\_\+study Namespace Reference}
+\label{namespace_tel_apy_1_1api_1_1generate__study}\index{Tel\+Apy.\+api.\+generate\+\_\+study@{Tel\+Apy.\+api.\+generate\+\_\+study}}
+}
+\subsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a744a21c02938cd64f87c2c5ccfa21fb9}{jdc\+\_\+to\+\_\+dict}
+\begin{DoxyCompactList}\small\item\em This tricky function transforms a Jd\+C with a single command into a dictionary that can be used more easily from a Python context (thanks to M. \end{DoxyCompactList}\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a71624a45a7d9d3001d6d09e91ba95db0}{get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple}
+\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a5df91249f0d416e609ccdd761f91c779}{generate\+\_\+set}
+\begin{DoxyCompactList}\small\item\em Will generate a string containing a call to the set of the api. \end{DoxyCompactList}\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a996e498509a71e8b419a46f8f628b362}{generate\+\_\+get}
+\begin{DoxyCompactList}\small\item\em Will generate a string containing a call to the get of the api. \end{DoxyCompactList}\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a4e4a47a58d724783d7e7ea2cc564becb}{handle\+\_\+variables}
+\begin{DoxyCompactList}\small\item\em Extract all the informations for the input and ouput variables. \end{DoxyCompactList}\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_aae0e8dc3421119f680ab774611e871ee}{build\+\_\+var\+\_\+info}
+\begin{DoxyCompactList}\small\item\em Build the V\+A\+R\+I\+N\+F\+O dictionary. \end{DoxyCompactList}\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_aeb3d32ea8a02ee52e0bef74986695395}{generate\+\_\+study\+\_\+script}
+\begin{DoxyCompactList}\small\item\em Builds a study function from an Eficas dictionary. \end{DoxyCompactList}\item 
+def \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a70c3db0a83847b69e8d63acea16ce2bf}{generate\+\_\+yacs\+\_\+study}
+\begin{DoxyCompactList}\small\item\em Creates a yacs file from an eficas dictionary. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\subsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a7d75442625a95e216d550a2cbfaaab74}{study\+\_\+template} = \textbackslash{}
+\item 
+int \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a445885708e65535cf54a6151bf89690b}{P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E} = 0
+\item 
+int \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a2928fdd7f1c1d2e94c1280f6b2106d77}{P\+O\+S\+\_\+\+I\+N\+I\+T} = 1
+\item 
+int \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_ac04c426cca2f0ebd658597c9f2426555}{P\+O\+S\+\_\+\+R\+U\+N} = 2
+\item 
+int \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a93732558bb69086b57c40f3e1f6de75d}{P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E} = 3
+\item 
+int \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a3f8d0ba97471596511432a03657cd10e}{P\+O\+S\+\_\+\+D\+E\+L} = 4
+\item 
+dictionary \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_ac12f39249b1b05945835c4e52688f339}{V\+A\+R\+I\+N\+F\+O} = \{\}
+\item 
+tuple \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a44fb41c9064473290465ffa559538c42}{jdc} = jdcfile.\+read()
+\item 
+tuple \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a347fcfb484b5d7bf36cc0b53a589be83}{params} = \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a744a21c02938cd64f87c2c5ccfa21fb9}{jdc\+\_\+to\+\_\+dict}(\hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a44fb41c9064473290465ffa559538c42}{jdc}, \mbox{[}'T\+E\+L\+E\+M\+A\+C2\+D', '\+\_\+\+F'\mbox{]})
+\item 
+tuple \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a9a689571453752c6bef7a7fb47ef009c}{my\+\_\+study} = \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_aeb3d32ea8a02ee52e0bef74986695395}{generate\+\_\+study\+\_\+script}(\hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a347fcfb484b5d7bf36cc0b53a589be83}{params})
+\item 
+tuple \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_acbd8cb5424eee9db179e7ee0f0ec0c21}{my\+\_\+yacs} = \hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a70c3db0a83847b69e8d63acea16ce2bf}{generate\+\_\+yacs\+\_\+study}(\hyperlink{namespace_tel_apy_1_1api_1_1generate__study_a347fcfb484b5d7bf36cc0b53a589be83}{params})
+\end{DoxyCompactItemize}
+
+
+\subsection{Function Documentation}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_aae0e8dc3421119f680ab774611e871ee}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!build\+\_\+var\+\_\+info@{build\+\_\+var\+\_\+info}}
+\index{build\+\_\+var\+\_\+info@{build\+\_\+var\+\_\+info}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{build\+\_\+var\+\_\+info}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+build\+\_\+var\+\_\+info (
+\begin{DoxyParamCaption}
+\item[{}]{jdc}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_aae0e8dc3421119f680ab774611e871ee}
+
+
+Build the V\+A\+R\+I\+N\+F\+O dictionary. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em jdc} & The eficas dictionary \\
+\hline
+\end{DoxyParams}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a996e498509a71e8b419a46f8f628b362}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!generate\+\_\+get@{generate\+\_\+get}}
+\index{generate\+\_\+get@{generate\+\_\+get}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{generate\+\_\+get}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+generate\+\_\+get (
+\begin{DoxyParamCaption}
+\item[{}]{output\+\_\+variable}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_a996e498509a71e8b419a46f8f628b362}
+
+
+Will generate a string containing a call to the get of the api. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em output\+\_\+variable} & Eficas output\+\_\+variable rubrique\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a string 
+\end{DoxyReturn}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a5df91249f0d416e609ccdd761f91c779}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!generate\+\_\+set@{generate\+\_\+set}}
+\index{generate\+\_\+set@{generate\+\_\+set}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{generate\+\_\+set}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+generate\+\_\+set (
+\begin{DoxyParamCaption}
+\item[{}]{input\+\_\+variable}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_a5df91249f0d416e609ccdd761f91c779}
+
+
+Will generate a string containing a call to the set of the api. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em input\+\_\+variable} & Eficas input\+\_\+variable rubrique\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+a string 
+\end{DoxyReturn}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_aeb3d32ea8a02ee52e0bef74986695395}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!generate\+\_\+study\+\_\+script@{generate\+\_\+study\+\_\+script}}
+\index{generate\+\_\+study\+\_\+script@{generate\+\_\+study\+\_\+script}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{generate\+\_\+study\+\_\+script}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+generate\+\_\+study\+\_\+script (
+\begin{DoxyParamCaption}
+\item[{}]{jdc}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_aeb3d32ea8a02ee52e0bef74986695395}
+
+
+Builds a study function from an Eficas dictionary. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em jdc} & The eficas dictionary\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+A string containing the python script of the study 
+\end{DoxyReturn}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a70c3db0a83847b69e8d63acea16ce2bf}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!generate\+\_\+yacs\+\_\+study@{generate\+\_\+yacs\+\_\+study}}
+\index{generate\+\_\+yacs\+\_\+study@{generate\+\_\+yacs\+\_\+study}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{generate\+\_\+yacs\+\_\+study}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+generate\+\_\+yacs\+\_\+study (
+\begin{DoxyParamCaption}
+\item[{}]{jdc}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_a70c3db0a83847b69e8d63acea16ce2bf}
+
+
+Creates a yacs file from an eficas dictionary. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em jdc} & The eficas data\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+The string containg the yacs file 
+\end{DoxyReturn}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a71624a45a7d9d3001d6d09e91ba95db0}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple@{get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple}}
+\index{get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple@{get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+get\+\_\+jdc\+\_\+dict\+\_\+var\+\_\+as\+\_\+tuple (
+\begin{DoxyParamCaption}
+\item[{}]{jdc\+\_\+dict, }
+\item[{}]{varname}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_a71624a45a7d9d3001d6d09e91ba95db0}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a4e4a47a58d724783d7e7ea2cc564becb}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!handle\+\_\+variables@{handle\+\_\+variables}}
+\index{handle\+\_\+variables@{handle\+\_\+variables}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{handle\+\_\+variables}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+handle\+\_\+variables (
+\begin{DoxyParamCaption}
+\item[{}]{jdc}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_a4e4a47a58d724783d7e7ea2cc564becb}
+
+
+Extract all the informations for the input and ouput variables. 
+
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a744a21c02938cd64f87c2c5ccfa21fb9}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!jdc\+\_\+to\+\_\+dict@{jdc\+\_\+to\+\_\+dict}}
+\index{jdc\+\_\+to\+\_\+dict@{jdc\+\_\+to\+\_\+dict}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{jdc\+\_\+to\+\_\+dict}]{\setlength{\rightskip}{0pt plus 5cm}def Tel\+Apy.\+api.\+generate\+\_\+study.\+jdc\+\_\+to\+\_\+dict (
+\begin{DoxyParamCaption}
+\item[{}]{jdc, }
+\item[{}]{command\+\_\+list}
+\end{DoxyParamCaption}
+)}}\label{namespace_tel_apy_1_1api_1_1generate__study_a744a21c02938cd64f87c2c5ccfa21fb9}
+
+
+This tricky function transforms a Jd\+C with a single command into a dictionary that can be used more easily from a Python context (thanks to M. 
+
+Courtois and G. Boulant). 
+
+\subsection{Variable Documentation}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a44fb41c9064473290465ffa559538c42}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!jdc@{jdc}}
+\index{jdc@{jdc}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{jdc}]{\setlength{\rightskip}{0pt plus 5cm}tuple jdc = jdcfile.\+read()}}\label{namespace_tel_apy_1_1api_1_1generate__study_a44fb41c9064473290465ffa559538c42}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a9a689571453752c6bef7a7fb47ef009c}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!my\+\_\+study@{my\+\_\+study}}
+\index{my\+\_\+study@{my\+\_\+study}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{my\+\_\+study}]{\setlength{\rightskip}{0pt plus 5cm}tuple my\+\_\+study = {\bf generate\+\_\+study\+\_\+script}({\bf params})}}\label{namespace_tel_apy_1_1api_1_1generate__study_a9a689571453752c6bef7a7fb47ef009c}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_acbd8cb5424eee9db179e7ee0f0ec0c21}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!my\+\_\+yacs@{my\+\_\+yacs}}
+\index{my\+\_\+yacs@{my\+\_\+yacs}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{my\+\_\+yacs}]{\setlength{\rightskip}{0pt plus 5cm}tuple my\+\_\+yacs = {\bf generate\+\_\+yacs\+\_\+study}({\bf params})}}\label{namespace_tel_apy_1_1api_1_1generate__study_acbd8cb5424eee9db179e7ee0f0ec0c21}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a347fcfb484b5d7bf36cc0b53a589be83}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!params@{params}}
+\index{params@{params}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{params}]{\setlength{\rightskip}{0pt plus 5cm}tuple params = {\bf jdc\+\_\+to\+\_\+dict}({\bf jdc}, \mbox{[}'T\+E\+L\+E\+M\+A\+C2\+D', '\+\_\+\+F'\mbox{]})}}\label{namespace_tel_apy_1_1api_1_1generate__study_a347fcfb484b5d7bf36cc0b53a589be83}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a3f8d0ba97471596511432a03657cd10e}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!P\+O\+S\+\_\+\+D\+E\+L@{P\+O\+S\+\_\+\+D\+E\+L}}
+\index{P\+O\+S\+\_\+\+D\+E\+L@{P\+O\+S\+\_\+\+D\+E\+L}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{P\+O\+S\+\_\+\+D\+E\+L}]{\setlength{\rightskip}{0pt plus 5cm}int P\+O\+S\+\_\+\+D\+E\+L = 4}}\label{namespace_tel_apy_1_1api_1_1generate__study_a3f8d0ba97471596511432a03657cd10e}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a93732558bb69086b57c40f3e1f6de75d}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E@{P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E}}
+\index{P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E@{P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E}]{\setlength{\rightskip}{0pt plus 5cm}int P\+O\+S\+\_\+\+F\+I\+N\+A\+L\+I\+Z\+E = 3}}\label{namespace_tel_apy_1_1api_1_1generate__study_a93732558bb69086b57c40f3e1f6de75d}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a2928fdd7f1c1d2e94c1280f6b2106d77}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!P\+O\+S\+\_\+\+I\+N\+I\+T@{P\+O\+S\+\_\+\+I\+N\+I\+T}}
+\index{P\+O\+S\+\_\+\+I\+N\+I\+T@{P\+O\+S\+\_\+\+I\+N\+I\+T}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{P\+O\+S\+\_\+\+I\+N\+I\+T}]{\setlength{\rightskip}{0pt plus 5cm}int P\+O\+S\+\_\+\+I\+N\+I\+T = 1}}\label{namespace_tel_apy_1_1api_1_1generate__study_a2928fdd7f1c1d2e94c1280f6b2106d77}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a445885708e65535cf54a6151bf89690b}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E@{P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E}}
+\index{P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E@{P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E}]{\setlength{\rightskip}{0pt plus 5cm}int P\+O\+S\+\_\+\+R\+E\+A\+D\+\_\+\+C\+A\+S\+E = 0}}\label{namespace_tel_apy_1_1api_1_1generate__study_a445885708e65535cf54a6151bf89690b}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_ac04c426cca2f0ebd658597c9f2426555}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!P\+O\+S\+\_\+\+R\+U\+N@{P\+O\+S\+\_\+\+R\+U\+N}}
+\index{P\+O\+S\+\_\+\+R\+U\+N@{P\+O\+S\+\_\+\+R\+U\+N}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{P\+O\+S\+\_\+\+R\+U\+N}]{\setlength{\rightskip}{0pt plus 5cm}int P\+O\+S\+\_\+\+R\+U\+N = 2}}\label{namespace_tel_apy_1_1api_1_1generate__study_ac04c426cca2f0ebd658597c9f2426555}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_a7d75442625a95e216d550a2cbfaaab74}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!study\+\_\+template@{study\+\_\+template}}
+\index{study\+\_\+template@{study\+\_\+template}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{study\+\_\+template}]{\setlength{\rightskip}{0pt plus 5cm}study\+\_\+template = \textbackslash{}}}\label{namespace_tel_apy_1_1api_1_1generate__study_a7d75442625a95e216d550a2cbfaaab74}
+\hypertarget{namespace_tel_apy_1_1api_1_1generate__study_ac12f39249b1b05945835c4e52688f339}{\index{Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}!V\+A\+R\+I\+N\+F\+O@{V\+A\+R\+I\+N\+F\+O}}
+\index{V\+A\+R\+I\+N\+F\+O@{V\+A\+R\+I\+N\+F\+O}!Tel\+Apy\+::api\+::generate\+\_\+study@{Tel\+Apy\+::api\+::generate\+\_\+study}}
+\subsubsection[{V\+A\+R\+I\+N\+F\+O}]{\setlength{\rightskip}{0pt plus 5cm}dictionary V\+A\+R\+I\+N\+F\+O = \{\}}}\label{namespace_tel_apy_1_1api_1_1generate__study_ac12f39249b1b05945835c4e52688f339}

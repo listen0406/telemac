@@ -71,6 +71,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC, ONLY : GRACJG_CNT
       USE BIEF, EX_GRACJG => GRACJG
 !
       IMPLICIT NONE
@@ -99,7 +100,6 @@
 !-----------------------------------------------------------------------
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-      INTEGER, SAVE     :: CNT = 0
       LOGICAL           :: FINISH
 !
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -121,7 +121,7 @@
 !   INITIALISES
 !
 !> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-      CNT = CNT + 1
+      GRACJG_CNT = GRACJG_CNT + 1
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
       WRITE(LU,*) 'AD LINEAR SOLVER RESET DERIVATIVES :: ',
      &     AD_LINSOLV_RESETDERIV

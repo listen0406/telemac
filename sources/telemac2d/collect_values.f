@@ -35,9 +35,6 @@
       INTRINSIC ABS
 !
       INTEGER SEND_REQ(100),RECV_REQ(100)
-      INTEGER, SAVE :: MSG_TAG = 5000
-!
-      SAVE SEND_REQ, RECV_REQ
 !
 !-----------------------------------------------------------------------
 !

@@ -656,6 +656,8 @@
       DEJA_IPM2 = .FALSE.
       DEJA_BTM = .FALSE.
       DEJA_FLUSECT2D = .FALSE.
+      MSG_TAG = 5000
+      MSG_TAG_TRA = 5000
 !
 !=======================================================================
 !

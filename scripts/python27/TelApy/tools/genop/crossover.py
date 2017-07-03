@@ -4,23 +4,22 @@ Crossover operator
 
 Author(s) : Fabrice Zaoui
 
-Copyright EDF 2016
+Copyright EDF 2016-2017
 
+:param 'ind1': first individual of couples
+:param 'ind2': second individual of couples
+:param 'bounds' : lower and upper bounds of variables
+:param 'pbcross': crossover probability
+:return: updated populations ind1 and ind2
 """
 
 import numpy as np
 
 
 def crossover(ind1, ind2, bounds, pbcross):
-"""
-   Crossover operator
-   :param 'ind1': first individual of couples
-   :param 'ind2': second individual of couples
-   :param 'bounds' : lower and upper bounds of variables
-   :param 'pbcross': crossover probability
-
-   :return: updated populations ind1 and ind2
-"""
+    """
+    Crossover genetic operator
+    """
     (nbcouples, nvar) = ind1.shape
     todo1 = np.zeros((nbcouples, 1))
     todo2 = np.zeros((nbcouples, 1))

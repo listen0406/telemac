@@ -1,7 +1,6 @@
 #! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
-    @package generate_study
     Tools to generate python, yacs scripts from data
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury

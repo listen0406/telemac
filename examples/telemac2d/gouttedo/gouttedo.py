@@ -4,7 +4,7 @@ from TelApy.api.t2d import Telemac2d
 from mpi4py import MPI
 # Creation of the instance Telemac3d
 comm = MPI.COMM_WORLD
-t2d = Telemac2d('t2d_gouttedo.cas',user_fortran ='t2d_gouttedo.f',comm=comm)
+t2d = Telemac2d('t2d_gouttedo.cas',user_fortran ='user_fortran',comm=comm)
 ierr = 0
 rank = comm.Get_rank()
 ncsize = comm.Get_size()

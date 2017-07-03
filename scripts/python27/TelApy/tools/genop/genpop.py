@@ -5,7 +5,7 @@ Generate initial individuals from a uniform distribution
 
 Author(s) : Fabrice Zaoui
 
-Copyright EDF 2016
+Copyright EDF 2016-2017
 
 :param 'bounds': array of domain constraints (lower and upper bounds)
 :param 'nvar': the number of variables
@@ -17,12 +17,15 @@ import numpy as np
 
 
 def genpop(bounds, nvar, npop):
+    """
+    New population of individuals with uniform distributions
+    """
     lower = bounds[:, 0]
-    x_range = bounds[:, 1] - bounds[:, 0]
+    xrange = bounds[:, 1] - bounds[:, 0]
     pop = np.array([]).reshape(0, nvar)
-    for _ in range(0, npop):
+    for i in range(0, npop):
         randval = np.random.uniform(0, 1, (nvar, 1))
         randval = randval.reshape(nvar, )
-        individual = lower + x_range*randval
+        individual = lower + xrange*randval
         pop = np.vstack([pop, individual])
     return pop

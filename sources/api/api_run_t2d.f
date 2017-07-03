@@ -21,7 +21,8 @@
       PRIVATE
       ! COMMON VALUES TO DEFINE OUTPUT + LANGUAGE
 !
-      INTEGER TDEB(8),TFIN(8),NCAR,NIT_ORI,NIT_TO_DO
+      INTEGER TDEB(8),TFIN(8),NCAR,NIT_ORI
+      DOUBLE PRECISION :: DT_ORI
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
@@ -188,10 +189,10 @@
         IERR = 0
 !
         ! RUN THE INITIAL TIME STEP
-        CALL TELEMAC2D(PASS=0,ATDEP=0.D0,NITER=0,CODE='       ',
-     &                  NITERORI=0)
         NIT_ORI = INST%NIT
-        NIT_TO_DO = NIT_ORI
+        DT_ORI = INST%DT
+        CALL TELEMAC2D(PASS=0,ATDEP=0.D0,NITER=0,CODE='       ',
+     &                  NITERORI=NIT_ORI)
 !
       END SUBROUTINE RUN_INIT_T2D_D
 !
@@ -219,8 +220,6 @@
         INST%NIT = INST%LT
         CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
      &       CODE='       ',NITERORI=NIT_ORI)
-        NIT_TO_DO = NIT_TO_DO - 1
-!
       END SUBROUTINE RUN_TIMESTEP_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,7 +1,6 @@
 #! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
-    @package sis
     Python wrapper to the Fortran APIs of Sisyphe
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury, Renaud Barate

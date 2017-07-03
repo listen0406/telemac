@@ -719,7 +719,6 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
                   if path.basename(oriFile) == path.basename(wirFile): found = True
                if not found: relevant = False
          else: relevant = False
-
    else:
    # ~~ default executable
       useFile = 'out_' + path.basename(exeFile)

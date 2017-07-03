@@ -354,6 +354,7 @@
 !     WAQ PROCESS (1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)
 !
 !      INTEGER WAQPROCESS
+      INTEGER :: GRACJG_CNT = 0
 !
 !-----------------------------------------------------------------------
 !

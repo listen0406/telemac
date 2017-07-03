@@ -561,6 +561,7 @@ files: interface_hermes.f
   utils_serafin.F
   get_data_value.f
   get_data_var_list.f
+  get_data_var_list2.f
   get_data_time.f
   get_data_ntimestep.f
   get_data_nvar.f
@@ -594,7 +595,6 @@ files: interface_hermes.f
   set_bnd.f
   get_mesh_date.f
   transfer_group_part_info.f
-  get_data_var_list2.f
 
 [nestor]
 path: <root>|sources|nestor

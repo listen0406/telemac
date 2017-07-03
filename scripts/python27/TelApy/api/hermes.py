@@ -1,7 +1,6 @@
 #! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
-    @package hermes
     Python wrapper to the Fortran APIs of module hermes of Telemac-Mascaret
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury, Renaud Barate

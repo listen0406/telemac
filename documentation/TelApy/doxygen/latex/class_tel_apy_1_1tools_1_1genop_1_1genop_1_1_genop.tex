@@ -1,0 +1,142 @@
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop}{\section{Genop Class Reference}
+\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop}\index{Genop@{Genop}}
+}
+
+
+The base class for the Genetic Opimization.  
+
+
+\subsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+def \hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ac775ee34451fdfa742b318538164070e}{\+\_\+\+\_\+init\+\_\+\+\_\+}
+\begin{DoxyCompactList}\small\item\em Initialize some algorithmic parameters to default values \+:return\+: a new object from \hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop}{Genop}. \end{DoxyCompactList}\item 
+def \hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a3d5912674f655d309d5f51470b7cdbc7}{initialize}
+\begin{DoxyCompactList}\small\item\em Description of the minimization problem \+:param 'f'\+: the name of the python function where the cost function\textbackslash{} is implemented (type\+: str) \+:param 'n'\+: the number of optimization variables (type\+: int) \+:param 'bounds'\+: a numpy array for the lower and upper bounds of\textbackslash{} optimization variables (type\+: int) \+:return\+: error code = 0 if successful (type\+: int) \end{DoxyCompactList}\item 
+def \hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa2aa53b3fe29378b00f28d91712ca019}{optimize}
+\begin{DoxyCompactList}\small\item\em Do the genetic algorithm with 'niter' generations \+:param 'nbgen'\+: the maximal number of gnerations (i.\+e. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\subsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a32d8517b7e4da4d35b321fe37fd47472}{popsize}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a52f5c6254a8773c1ec103f6dc76e9d95}{pbmut}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a8513bef09ab714568a6e8e9960fb6970}{pbcross}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ad8b2fe0982d5a5d5213c34f40232f6cd}{nbcouples}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a41b7a8ddbfce0a80ede450172a817af9}{pressure}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa9e289eddb591991c9bc7321dc5b186b}{verbose}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a97eeeed8b0b043ac0c43ba166d195b3c}{function}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_acc6d2c5b016c1bd91afc4b42a336bbcd}{nvar}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_acee3e615ab2e204eb6de728857fa61ad}{nsimul}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa88cd70ec11880aa8a698595d0bc7aaa}{bounds}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aae17b2c59f7836054773a62778ac7397}{popiter}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ad5feb9429c8a2216b66bca49bc574763}{foptiter}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aef0c27cb6afc50be96bff0fb5db8b1ee}{epsconv}
+\end{DoxyCompactItemize}
+
+
+\subsection{Detailed Description}
+The base class for the Genetic Opimization. 
+
+\subsection{Constructor \& Destructor Documentation}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ac775ee34451fdfa742b318538164070e}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!\+\_\+\+\_\+init\+\_\+\+\_\+@{\+\_\+\+\_\+init\+\_\+\+\_\+}}
+\index{\+\_\+\+\_\+init\+\_\+\+\_\+@{\+\_\+\+\_\+init\+\_\+\+\_\+}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{\+\_\+\+\_\+init\+\_\+\+\_\+}]{\setlength{\rightskip}{0pt plus 5cm}def \+\_\+\+\_\+init\+\_\+\+\_\+ (
+\begin{DoxyParamCaption}
+\item[{}]{self, }
+\item[{}]{popsize = {\ttfamily 100}, }
+\item[{}]{pbcross = {\ttfamily 0.7}, }
+\item[{}]{pbmut = {\ttfamily 0.1}}
+\end{DoxyParamCaption}
+)}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ac775ee34451fdfa742b318538164070e}
+
+
+Initialize some algorithmic parameters to default values \+:return\+: a new object from \hyperlink{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop}{Genop}. 
+
+
+
+\subsection{Member Function Documentation}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a3d5912674f655d309d5f51470b7cdbc7}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!initialize@{initialize}}
+\index{initialize@{initialize}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{initialize}]{\setlength{\rightskip}{0pt plus 5cm}def initialize (
+\begin{DoxyParamCaption}
+\item[{}]{self, }
+\item[{}]{func, }
+\item[{}]{nvar, }
+\item[{}]{bounds}
+\end{DoxyParamCaption}
+)}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a3d5912674f655d309d5f51470b7cdbc7}
+
+
+Description of the minimization problem \+:param 'f'\+: the name of the python function where the cost function\textbackslash{} is implemented (type\+: str) \+:param 'n'\+: the number of optimization variables (type\+: int) \+:param 'bounds'\+: a numpy array for the lower and upper bounds of\textbackslash{} optimization variables (type\+: int) \+:return\+: error code = 0 if successful (type\+: int) 
+
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa2aa53b3fe29378b00f28d91712ca019}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!optimize@{optimize}}
+\index{optimize@{optimize}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{optimize}]{\setlength{\rightskip}{0pt plus 5cm}def optimize (
+\begin{DoxyParamCaption}
+\item[{}]{self, }
+\item[{}]{nbgen = {\ttfamily 10}, }
+\item[{}]{nproc = {\ttfamily 1}}
+\end{DoxyParamCaption}
+)}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa2aa53b3fe29378b00f28d91712ca019}
+
+
+Do the genetic algorithm with 'niter' generations \+:param 'nbgen'\+: the maximal number of gnerations (i.\+e. 
+
+iterations) \+:param 'nproc'\+: the number of processes (parallel simulations) \+:return\+: a tuple of two elements for all the iterations\+:
+\begin{DoxyItemize}
+\item the best parameters
+\item the associated optimal cost functions 
+\end{DoxyItemize}
+
+\subsection{Member Data Documentation}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa88cd70ec11880aa8a698595d0bc7aaa}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!bounds@{bounds}}
+\index{bounds@{bounds}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{bounds}]{\setlength{\rightskip}{0pt plus 5cm}bounds}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa88cd70ec11880aa8a698595d0bc7aaa}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aef0c27cb6afc50be96bff0fb5db8b1ee}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!epsconv@{epsconv}}
+\index{epsconv@{epsconv}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{epsconv}]{\setlength{\rightskip}{0pt plus 5cm}epsconv}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aef0c27cb6afc50be96bff0fb5db8b1ee}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ad5feb9429c8a2216b66bca49bc574763}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!foptiter@{foptiter}}
+\index{foptiter@{foptiter}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{foptiter}]{\setlength{\rightskip}{0pt plus 5cm}foptiter}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ad5feb9429c8a2216b66bca49bc574763}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a97eeeed8b0b043ac0c43ba166d195b3c}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!function@{function}}
+\index{function@{function}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{function}]{\setlength{\rightskip}{0pt plus 5cm}function}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a97eeeed8b0b043ac0c43ba166d195b3c}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ad8b2fe0982d5a5d5213c34f40232f6cd}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!nbcouples@{nbcouples}}
+\index{nbcouples@{nbcouples}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{nbcouples}]{\setlength{\rightskip}{0pt plus 5cm}nbcouples}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_ad8b2fe0982d5a5d5213c34f40232f6cd}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_acee3e615ab2e204eb6de728857fa61ad}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!nsimul@{nsimul}}
+\index{nsimul@{nsimul}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{nsimul}]{\setlength{\rightskip}{0pt plus 5cm}nsimul}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_acee3e615ab2e204eb6de728857fa61ad}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_acc6d2c5b016c1bd91afc4b42a336bbcd}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!nvar@{nvar}}
+\index{nvar@{nvar}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{nvar}]{\setlength{\rightskip}{0pt plus 5cm}nvar}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_acc6d2c5b016c1bd91afc4b42a336bbcd}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a8513bef09ab714568a6e8e9960fb6970}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!pbcross@{pbcross}}
+\index{pbcross@{pbcross}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{pbcross}]{\setlength{\rightskip}{0pt plus 5cm}pbcross}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a8513bef09ab714568a6e8e9960fb6970}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a52f5c6254a8773c1ec103f6dc76e9d95}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!pbmut@{pbmut}}
+\index{pbmut@{pbmut}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{pbmut}]{\setlength{\rightskip}{0pt plus 5cm}pbmut}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a52f5c6254a8773c1ec103f6dc76e9d95}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aae17b2c59f7836054773a62778ac7397}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!popiter@{popiter}}
+\index{popiter@{popiter}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{popiter}]{\setlength{\rightskip}{0pt plus 5cm}popiter}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aae17b2c59f7836054773a62778ac7397}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a32d8517b7e4da4d35b321fe37fd47472}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!popsize@{popsize}}
+\index{popsize@{popsize}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{popsize}]{\setlength{\rightskip}{0pt plus 5cm}popsize}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a32d8517b7e4da4d35b321fe37fd47472}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a41b7a8ddbfce0a80ede450172a817af9}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!pressure@{pressure}}
+\index{pressure@{pressure}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{pressure}]{\setlength{\rightskip}{0pt plus 5cm}pressure}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_a41b7a8ddbfce0a80ede450172a817af9}
+\hypertarget{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa9e289eddb591991c9bc7321dc5b186b}{\index{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}!verbose@{verbose}}
+\index{verbose@{verbose}!Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop@{Tel\+Apy\+::tools\+::genop\+::genop\+::\+Genop}}
+\subsubsection[{verbose}]{\setlength{\rightskip}{0pt plus 5cm}verbose}}\label{class_tel_apy_1_1tools_1_1genop_1_1genop_1_1_genop_aa9e289eddb591991c9bc7321dc5b186b}

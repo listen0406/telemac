@@ -1,7 +1,6 @@
 #! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
-    @package api_module
     Python wrapper to the Fortran APIs of Telemac-Mascaret
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury, Renaud Barate
@@ -19,6 +18,8 @@ from compileAPI import get_api_ld_flags, get_api_incs_flags,\
                        compile_princi_lib, build_config
 from TelApy.tools.polygon import is_in_polygon
 from ctypes import cdll
+import os
+from os import path
 
 def decode_range(string):
     """
@@ -100,8 +101,9 @@ class ApiModule(object):
                 if comm is not None:
                     comm.barrier()
                         # Load user fortran
-                self.user_fortran_lib_path = 'libuser_fortran' + \
-                                             cfgs[cfgname]['sfx_lib']
+                self.user_fortran_lib_path = path.join(os.getcwd(),'libuser_fortran' + \
+                                             cfgs[cfgname]['sfx_lib'])
+                print 'self.user_fortran_lib_path',self.user_fortran_lib_path
                 self.user_fortran_lib = cdll.LoadLibrary(self.user_fortran_lib_path)
 
         # Load api
@@ -225,7 +227,21 @@ class ApiModule(object):
 
         @retuns the number of computed time steps
         """
+
         ntimesteps = self.get("MODEL.NTIMESTEPS")
+        # Check if we are in finite volume
+        equation = ''
+        try:
+            equation = self.get("MODEL.EQUATION")
+            print "equation",equation
+            if 'VF' in equation:
+                ntimesteps = 1
+        except Exception as e:
+            # If the keyword does not exist then the module does not have finite volumes
+            # TODO: Check that it is true
+            print(e)
+            pass
+
         for _ in xrange(ntimesteps):
             self.ierr = self.run_one_time_step()
             if self.ierr:
@@ -395,31 +411,31 @@ class ApiModule(object):
 
         # Checking that index are within bound
         if ndim >= 1:
-            if not 0 < i <= dim1:
-                raise Exception("i=%i is not within [1,%i]"%(i, dim1))
+            if not 0 <= i < dim1:
+                raise Exception("i=%i is not within [0,%i]"%(i, dim1))
 
         if ndim >= 2:
-            if not 0 < j <= dim2:
-                raise Exception("i=%i is not within [1,%i]"%(i, dim1))
+            if not 0 <= j < dim2:
+                raise Exception("i=%i is not within [0,%i]"%(i, dim2))
 
         if ndim == 3:
-            if not 0 < k <= dim3:
-                raise Exception("i=%i is not within [1,%i]"%(i, dim1))
+            if not 0 <= k < dim3:
+                raise Exception("i=%i is not within [0,%i]"%(i, dim3))
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
             value, self.ierr = \
-                 self.api_get_double(self.my_id, varname, global_num, i, j, k)
+                 self.api_get_double(self.my_id, varname, global_num, i+1, j+1, k+1)
         elif "INTEGER" in vartype:
             value, self.ierr = self.api_get_integer(self.my_id, varname,
-                                                    i, j, k)
+                                                    i+1, j+1, k+1)
         elif "STRING" in vartype:
             tmp_value, self.ierr = self.api_get_string(self.my_id, varname,
                                                        dim1)
             value = tmp_value.tostring().strip()
         elif "BOOLEAN" in vartype:
             value, self.ierr = self.api_get_boolean(self.my_id, varname,
-                                                    i, j, k)
+                                                    i+1, j+1, k+1)
         else:
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
@@ -457,32 +473,32 @@ class ApiModule(object):
 
         # Checking that index are within bound
         if ndim >= 1:
-            if not 0 < i <= dim1:
-                raise Exception("i=%i is not within [1,%i]"%(i, dim1))
+            if not 0 <= i < dim1:
+                raise Exception("i=%i is not within [0,%i]"%(i, dim1))
 
         if ndim >= 2:
-            if not 0 < j <= dim2:
-                raise Exception("i=%i is not within [1,%i]"%(i, dim1))
+            if not 0 <= j < dim2:
+                raise Exception("i=%i is not within [0,%i]"%(i, dim2))
 
         if ndim == 3:
-            if not 0 < k <= dim3:
-                raise Exception("i=%i is not within [1,%i]"%(i, dim1))
+            if not 0 <= k < dim3:
+                raise Exception("i=%i is not within [0,%i]"%(i, dim3))
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
             self.ierr = \
                self.api_set_double(self.my_id, varname, value, global_num,
-                                   i, j, k)
+                                   i+1, j+1, k+1)
         elif "INTEGER" in vartype:
             self.ierr = self.api_set_integer(self.my_id, varname, value,
-                                             i, j, k)
+                                             i+1, j+1, k+1)
         elif "STRING" in vartype:
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim1 - len(value))
             self.ierr = self.api_set_string(self.my_id, varname, tmp_str, dim1)
         elif "BOOLEAN" in vartype:
             self.ierr = self.api_set_boolean(self.my_id, varname, value,
-                                             i, j, k)
+                                             i+1, j+1, k+1)
         else:
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
@@ -679,12 +695,12 @@ class ApiModule(object):
 
             # Initialising array
             res = np.full((len(my_irange), len(my_jrange)),
-                          self.get(varname, i=1, j=1))
+                          self.get(varname))
 
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
                 for j, val_j in enumerate(my_jrange):
-                    res[i, j] = self.get(varname, i=val_i+1, j=val_j+1)
+                    res[i, j] = self.get(varname, i=val_i, j=val_j)
         elif ndim == 3:
             # Checking range
             if irange == "":
@@ -700,14 +716,14 @@ class ApiModule(object):
 
             # Initialising array
             res = np.full((len(my_irange), len(my_jrange), len(my_krange)),
-                          self.get(varname, i=1, j=1, k=1))
+                          self.get(varname))
 
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
                 for j, val_j in enumerate(my_jrange):
                     for k, val_k in enumerate(my_krange):
-                        res[i, j, k] = self.get(varname, i=val_i+1,
-                                                j=val_j+1, k=val_k+1)
+                        res[i, j, k] = self.get(varname, i=val_i,
+                                                j=val_j, k=val_k)
         else:
             raise Exception("Getting range of a 0d variable!!\n\
                              Use basic set instead")
@@ -764,7 +780,7 @@ class ApiModule(object):
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
                 for j, val_j in enumerate(my_jrange):
-                    self.set(varname, values[i, j], i=val_i+1, j=val_j+1)
+                    self.set(varname, values[i, j], i=val_i, j=val_j)
 
         elif ndim == 3:
             # Checking range
@@ -789,8 +805,8 @@ class ApiModule(object):
             for i, val_i in enumerate(my_irange):
                 for j, val_j in enumerate(my_jrange):
                     for k, val_k in enumerate(my_krange):
-                        self.set(varname, values[i, j, k], i=val_i+1,
-                                 j=val_j+1, k=val_k+1)
+                        self.set(varname, values[i, j, k], i=val_i,
+                                 j=val_j, k=val_k)
         else:
             raise Exception("Setting range of a 0d variable!!\n\
                              Use basic set instead")

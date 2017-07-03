@@ -524,8 +524,9 @@
       !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
       !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
       !+                        1 IF IT IS WRITTABLE
-      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
-      !+                        (0 IF IT IS NOT AN ARRAY)
+      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
+      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
+      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -584,6 +585,8 @@
           DIM1 = INST%LIEBOR%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
+          DIM1 = 0
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -603,30 +606,48 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM INST   [IN,OUT]    THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
-      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
-      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
-      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
+      !PARAM IENT      [OUT]    1 if the numbering is on point
+      !PARAM JENT      [OUT]    1 if the numbering is on point
+      !PARAM KENT      [OUT]    1 if the numbering is on point
+      !PARAM GETPOS    [OUT]    Postion after which the get is posible
+      !+                        on the variable
+      !PARAM SETPOS    [OUT]    Postion after which the Set is posible
+      !+                        on the variable
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_SIS_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM, IERR)
+     &        (VARNAME, VARTYPE, READONLY, NDIM, IENT, JENT, KENT,
+     &         GETPOS, SETPOS, IERR)
 !
         CHARACTER(LEN=SIS_VAR_LEN),  INTENT(IN)  :: VARNAME
         CHARACTER(LEN=SIS_TYPE_LEN), INTENT(OUT) :: VARTYPE
-          LOGICAL,                     INTENT(OUT) :: READONLY
+        LOGICAL,                     INTENT(OUT) :: READONLY
         INTEGER,                     INTENT(OUT) :: NDIM
         INTEGER,                     INTENT(OUT) :: IERR
+        INTEGER,                     INTENT(OUT) :: IENT
+        INTEGER,                     INTENT(OUT) :: JENT
+        INTEGER,                     INTENT(OUT) :: KENT
+        INTEGER,                     INTENT(OUT) :: GETPOS
+        INTEGER,                     INTENT(OUT) :: SETPOS
 !
         IERR = 0
         VARTYPE = ''
-          READONLY = .TRUE.
+        READONLY = .TRUE.
         NDIM = 0
+        IENT = 0
+        JENT = 0
+        KENT = 0
+        GETPOS = -1
+        SETPOS = -1
 !
         IF(TRIM(VARNAME).EQ.'MODEL.FLOWRATEQ') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.

@@ -38,7 +38,7 @@
 \definecolor{PantonePurple}{RGB}{137,79,191}
 \definecolor{PantoneGreen}{RGB}{0,153,124}
 \definecolor{PantonePink}{RGB}{214,2,112}
-
+\definecolor{Corail}{RGB}{231,62,1}
 %\colorlet{ColorBase1}{EdfBlue}
 
 % Please refer to http://www.colorhexa.com
@@ -65,7 +65,7 @@
 \DeclareOption{Stbtel}{\colorlet{ColorBase1}{LightGreen}}
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
 \DeclareOption{Misc}{\colorlet{ColorBase1}{Peridot}}
-
+\DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
 \newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
@@ -91,7 +91,7 @@
 	\usepackage[T1]{fontenc}
 	\newcommand{\og}{\guillemotleft}
 	\newcommand{\fg}{\guillemotright\xspace}
-	
+
 }
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
@@ -117,6 +117,7 @@
 \newcommand{\tel}{{\scshape Telemac}\xspace}
 \newcommand{\estel}{{\scshape Estel-3D}\xspace}
 \newcommand{\damocles}{{\scshape Damocles}\xspace}
+\newcommand{\TelApy}{{\scshape TelApy}\xspace}
 \newcommand{\salome}{{\scshape Salome}\xspace}
 
 %----------------------------------------------------------------------------------------

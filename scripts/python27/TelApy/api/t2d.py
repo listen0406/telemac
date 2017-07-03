@@ -1,7 +1,6 @@
 #! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
-    @package t2d
     Python wrapper to the Fortran APIs of Telemac 2D
 
     Author(s): Fabrice Zaoui, Yoann Audouin, Cedric Goeury, Renaud Barate
@@ -73,9 +72,9 @@ class Telemac2d(ApiModule):
         self.usave = np.zeros((self.nbnodes, ))
         self.vsave = np.zeros((self.nbnodes, ))
         for i in xrange(self.nbnodes):
-            self.hsave[i] = self.get('MODEL.WATERDEPTH', i=i+1)
-            self.usave[i] = self.get('MODEL.VELOCITYU', i=i+1)
-            self.vsave[i] = self.get('MODEL.VELOCITYV', i=i+1)
+            self.hsave[i] = self.get('MODEL.WATERDEPTH', i=i)
+            self.usave[i] = self.get('MODEL.VELOCITYU', i=i)
+            self.vsave[i] = self.get('MODEL.VELOCITYV', i=i)
         return
 
     def restore_state(self):
@@ -87,9 +86,9 @@ class Telemac2d(ApiModule):
             raise Exception('Error: unable to restore the hydraulic state.' \
                         '\nNo saved state found')
         for i in xrange(self.nbnodes):
-            self.set('MODEL.WATERDEPTH', self.hsave[i], i=i+1)
-            self.set('MODEL.VELOCITYU', self.usave[i], i=i+1)
-            self.set('MODEL.VELOCITYV', self.vsave[i], i=i+1)
+            self.set('MODEL.WATERDEPTH', self.hsave[i], i=i)
+            self.set('MODEL.VELOCITYU', self.usave[i], i=i)
+            self.set('MODEL.VELOCITYV', self.vsave[i], i=i)
 
     def get_state(self):
         """
@@ -102,9 +101,9 @@ class Telemac2d(ApiModule):
         self.u_vel = np.zeros((nbnodes, ))
         self.v_vel = np.zeros((nbnodes, ))
         for i in xrange(nbnodes):
-            self.depth[i] = self.get('MODEL.WATERDEPTH', i=i+1)
-            self.u_vel[i] = self.get('MODEL.VELOCITYU', i=i+1)
-            self.v_vel[i] = self.get('MODEL.VELOCITYV', i=i+1)
+            self.depth[i] = self.get('MODEL.WATERDEPTH', i=i)
+            self.u_vel[i] = self.get('MODEL.VELOCITYU', i=i)
+            self.v_vel[i] = self.get('MODEL.VELOCITYV', i=i)
         return self.depth, self.u_vel, self.v_vel
 
     def set_state(self, hval, uval, vval):
@@ -117,9 +116,9 @@ class Telemac2d(ApiModule):
         """
         nbnodes = self.get('MODEL.NPOIN')
         for i in xrange(nbnodes):
-            self.set('MODEL.WATERDEPTH', hval[i], i=i+1)
-            self.set('MODEL.VELOCITYU', uval[i], i=i+1)
-            self.set('MODEL.VELOCITYV', vval[i], i=i+1)
+            self.set('MODEL.WATERDEPTH', hval[i], i=i)
+            self.set('MODEL.VELOCITYU', uval[i], i=i)
+            self.set('MODEL.VELOCITYV', vval[i], i=i)
         return
 
     def show_state(self, show=True):
@@ -162,14 +161,14 @@ class Telemac2d(ApiModule):
         """
         if polygon is None:
             for i in xrange(len(bathy)):
-                self.set("MODEL.BOTTOMELEVATION", bathy[i], i=i+1)
+                self.set("MODEL.BOTTOMELEVATION", bathy[i], i=i)
         else:
             for i in xrange(len(bathy)):
                 coordx = self.get("MODEL.X", i=i)
                 coordy = self.get("MODEL.Y", i=i)
                 if is_in_polygon(coordx, coordy, polygon):
                     self.set("MODEL.BOTTOMELEVATION",
-                             bathy[i], i=i+1)
+                             bathy[i], i=i)
 
         return
 

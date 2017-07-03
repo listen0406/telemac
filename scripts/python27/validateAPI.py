@@ -7,6 +7,7 @@ import sys
 import glob
 import shutil
 import argparse
+import filecmp
 from os import path, sep, walk, chdir, remove, environ, mkdir, \
                listdir, getcwd
 from config import parseConfigFile
@@ -14,9 +15,8 @@ from config import parseConfigFile
 from utils.messages import MESSAGES, filterMessage, banner
 from parsers.parserKeywords import scanCAS,readCAS,getKeyWord,setKeyValue,scanDICO,getIOFilesSubmit
 from utils.files import getFileContent
-from mpi4py import MPI
 
-def main(config_name, config_file, root_dir, validation_directory,example,clean):
+def main(config_name, config_file, root_dir, validation_directory,example,clean,ncsize):
     """
        Main function
 
@@ -26,6 +26,7 @@ def main(config_name, config_file, root_dir, validation_directory,example,clean)
        :param: validation_directory name of the example repository to validate
        :param: example case to compute
        :param: clean keyword to know if or not the tmp directory are remove after validation
+       :param: ncsize keyword to know the number of core for the Telemac computation       
     """
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -82,160 +83,164 @@ def main(config_name, config_file, root_dir, validation_directory,example,clean)
         #cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
         print '\n\n'+'\n'.join(banner(cfgname))
     return xcptss
-    
-def PretreatmentTest(TestCasePath):
+
+def CopyFileToTmp(TestCasePath):
+    """
+       CopyFileToTmp function
+
+       :param: path to the test case to validate
+    """
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     if not path.exists(TestCasePath +sep+'tmp'):
-        mkdir(pathtotestcase +sep+'tmp')
-    chdir(pathtotestcase +sep+'tmp')
+        mkdir(TestCasePath +sep+'tmp')
+    chdir(TestCasePath +sep+'tmp')
 
     dicoFile = path.join(environ['HOMETEL'],'sources', ARGS.validationFolder,ARGS.validationFolder+'.dico')
-    print '\n... reading the main module dictionary'
     frgb,dico = scanDICO(dicoFile)
-
     iFS,oFS = getIOFilesSubmit(frgb,dico)
-
-    casFilesPath = glob.glob(pathtotestcase +sep+'*.cas')
+    casFilesPath = glob.glob(TestCasePath +sep+'*.cas')
     list_file = [] 
     for casFile in casFilesPath:
         shutil.copyfile(casFile,path.basename(casFile))
         cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
         user_fortran = None
-        for key in iFS:
-            print '~~~~~~~~~~>',key
-            value,defaut = getKeyWord(key,cas,dico,frgb)
-            if value != []:
-                ffile=value[0].strip("'")
-                shutil.copyfile(pathtotestcase+sep+ffile,ffile)
-                if 'FORTRAN' in key:
-                    user_fortran = ffile
-        list_file.append((path.basename(casFile),user_fortran))
+        value,defaut = getKeyWord('EQUATIONS',cas,dico,frgb)
+        if value == []:
+            value =  defaut
+        if value[0].strip("'")==defaut[0].strip("'"):
+            for key in iFS:
+                value,defaut = getKeyWord(key,cas,dico,frgb)
+                if value != []:
+                    ffile=value[0].strip("'")
+                    if 'FORTRAN' in key:
+                        if path.exists(TestCasePath+sep+'tmp'+sep+ffile):
+                            shutil.rmtree(TestCasePath+sep+'tmp'+sep+ffile)
+                        user_fortran = ffile
+                        shutil.copytree(TestCasePath+sep+ffile,ffile)
+                    else:
+                        shutil.copyfile(TestCasePath+sep+ffile,ffile)
+            list_file.append((path.basename(casFile),user_fortran))
     return list_file
 
-def partel_python(t2d,ncsize,casFile):
-    dicoFile = path.join(environ['HOMETEL'],'sources', ARGS.validationFolder,ARGS.validationFolder+'.dico')
-    print '\n... reading the main module dictionary'
-    frgb,dico = scanDICO(dicoFile)
-    iFS,_ = getIOFilesSubmit(frgb,dico)
-    cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
-    value,defaut = getKeyWord('BOUNDARY CONDITIONS FILE',cas,dico,frgb)
-    cli_file = value[0].strip("'")
-    for key in iFS:
-        value,defaut = getKeyWord(key,cas,dico,frgb)
-        if value != []:
-            ffile=value[0].strip("'")
-            if iFS[key].split(';')[5][0:7] == 'SELAFIN':  
-                ierr = t2d.api_inter.run_partel(t2d.my_id,ffile,cli_file,ncsize,1,'SERAFIN ',' ',' ',' ')
+def getNameResultFile(Cas):
+    """
+       getNameResultFile Function
 
-def RunTelemac(t2d):
-##    Telemac Steering file reading
-##        self.t2d = Telemac2d(self.casFile,user_fortran =self.UserForFile[1:len(self.UserForFile)-1])
-    t2d.set_case()
-    t2d.init_state_default()
-    t2d.run_all_time_steps()        
-    t2d.finalize()
-
-def gretel_python(t2d,ncsize,casFile):
-    dicoFile = path.join(environ['HOMETEL'],'sources', ARGS.validationFolder,ARGS.validationFolder+'.dico')
-    print '\n... reading the main module dictionary'
+       :param: name of the telemac steering file
+    """
+    dicoFile = path.join(environ['HOMETEL'],'sources', 'telemac2d','telemac2d.dico')
     frgb,dico = scanDICO(dicoFile)
     _,oFS = getIOFilesSubmit(frgb,dico)
-    cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
-    value,defaut = getKeyWord('GEOMETRY FILE',cas,dico,frgb)
-    geo_file = value[0].strip("'")
-    for key in oFS:
-        value,defaut = getKeyWord(key,cas,dico,frgb)
-        if value != []:
-            ffile=value[0].strip("'")
-            if oFS[key].split(';')[5][0:7] == 'SELAFIN':  
-                ierr = t2d.api_inter.run_gretel(t2d.my_id,geo_file,'SERAFIN ',ffile,'SERAFIN ',ncsize,0)
-
-def ResFilePost(t2d,comm,GeoFile,ResFile):
-    if ( comm.Get_size() > 1):
-        print ResFile,ResFile[1:len(ResFile)-1]
-        ierr = t2d.api_inter.run_gretel(t2d.my_id,GeoFile,'SERAFIN ',ResFile,'SERAFIN ',comm.Get_size(),0)
+    cas = readCAS(scanCAS(getFileContent(Cas)),dico,frgb)
+    value,defaut = getKeyWord('RESULTS FILE',cas,dico,frgb)
+    res_file = value[0].strip("'")
+    return res_file
 
 if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    comm = MPI.COMM_WORLD
-    rank = comm.Get_rank()
-    ncsize = comm.Get_size()
-    if rank==0:
-        print '@@@@Nb_proc==>',ncsize
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
-        PARSER = argparse.ArgumentParser(\
-            description='Make the validation of Telemac-Mascaret API '\
-                'and/or executable using the API')
-        PARSER.add_argument(\
-            "-c", "--configname",
-            dest='configName',
-            default="",
-            help="specify configuration name, default is randomly \
+    print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+    PARSER = argparse.ArgumentParser(\
+        description='Make the validation of Telemac-Mascaret API '\
+            'and/or executable using the API')
+    PARSER.add_argument(\
+        "-c", "--configname",
+        dest='configName',
+        default="",
+        help="specify configuration name, default is randomly \
                     found in the configuration file")
-        PARSER.add_argument(\
-            "-f", "--configfile",
-            dest='configFile',
-            default="",
-            help="specify configuration file, default is systel.cfg")
-        PARSER.add_argument(\
-            "-r", "--rootdir",
-            dest='rootDir',
-            default="",
-            help="specify the root, default is taken from config file")
-        PARSER.add_argument(\
-            "-v", "--valdir",
-            dest='validationFolder',
-            default="telemac2d",
-            help="specify the folder to validate")
-        PARSER.add_argument(\
-            "-e", "--example",
+    PARSER.add_argument(\
+        "-f", "--configfile",
+        dest='configFile',
+        default="",
+        help="specify configuration file, default is systel.cfg")
+    PARSER.add_argument(\
+        "-r", "--rootdir",
+        dest='rootDir',
+        default="",
+        help="specify the root, default is taken from config file")
+    PARSER.add_argument(\
+        "-v", "--valdir",
+        dest='validationFolder',
+        default="telemac2d",
+        help="specify the folder to validate")
+    PARSER.add_argument(\
+        "-e", "--example",
         dest='example',
-            default="gouttedo",
-            help="specify the name of the test case to compute")
-        PARSER.add_argument(\
-            "-cl", "--clean",
-            dest='clean',
-            default="yes",
-            help="specify if or not the Tmp folder must be clean")
-        ARGS = PARSER.parse_args()
+        #            default="gouttedo",
+        default="",
+        help="specify the name of the test case to compute")
+    PARSER.add_argument(\
+        "-cl", "--clean",
+        dest='clean',
+        default="yes",
+        help="specify if or not the Tmp folder must be clean")
+    PARSER.add_argument(\
+        "-n", "--ncsize",
+        dest='ncsize',
+        default="1",
+        help="Specify the number of cores for the computation")
+    ARGS = PARSER.parse_args()
 
 # Running main function
-        XCPTS = main(ARGS.configName, ARGS.configFile, ARGS.rootDir,
-                     ARGS.validationFolder,ARGS.example,ARGS.clean)
-    else:
-        ARGS = None
-        XCPTS = None
-
-    XCPTS =comm.bcast(XCPTS, root=0)
-    ARGS = comm.bcast(ARGS, root=0)
-    ARGS.configName =comm.bcast(ARGS.configName, root=0)
-    ARGS.configFile =comm.bcast(ARGS.configFile, root=0)
-    ARGS.rootDir =comm.bcast(ARGS.rootDir, root=0)
-    ARGS.validationFolder =comm.bcast(ARGS.validationFolder, root=0)
-    ARGS.example =comm.bcast(ARGS.example, root=0)
-    ARGS.clean =comm.bcast(ARGS.clean, root=0)
+    XCPTS = main(ARGS.configName, ARGS.configFile, ARGS.rootDir,
+                 ARGS.validationFolder,ARGS.example,ARGS.clean,ARGS.ncsize)
+    
+    if path.exists('ValidationTelApy.log'):
+        remove('ValidationTelApy.log')
+    fichier = open('ValidationTelApy.log','a')
+    fichier.write("-----Listing Validation TelApy-------\n")
     
     if ARGS.validationFolder == 'telemac2d':
+        pathtotestcase = path.join(environ['HOMETEL'], 'examples', ARGS.validationFolder)
+        listTestCase = []
         if ARGS.example != '':
-            pathtotestcase = path.join(environ['HOMETEL'], 'examples', ARGS.validationFolder,ARGS.example)
-            if rank==0:
-                list_file=PretreatmentTest(pathtotestcase)
-            else:
-                list_file = None
-            comm.Barrier()
-            chdir(pathtotestcase +sep+'tmp')
-            list_file=comm.bcast(list_file, root=0)
-            print 'my rank=',comm.Get_rank()
-            print 'je suis ici',getcwd()
+            listTestCase.append(ARGS.example)
+        else:
+            listTestCase = listdir(pathtotestcase)
+# Remove Sequential Test case hydraulic_jump,wesel,convergence
+            listTestCase.remove('hydraulic_jump')
+            listTestCase.remove('wesel')
+            listTestCase.remove('delwaq')
+            listTestCase.remove('convergence')
+            listTestCase.remove('ruptmoui')
+# Remove weirs pb to debug
+            listTestCase.remove('weirs')
+            listTestCase.remove('dambreak')
+            listTestCase.remove('estimation')
+            listTestCase.remove('pluie')
+        for i in listTestCase:
+            print '<><><><><><><><><><><><>>>>>>',i
+            fichier.write('Lancement du cas test '+i+'\n')
+            list_file=CopyFileToTmp(pathtotestcase+sep+i)
+            chdir(pathtotestcase+sep+i+sep+'tmp')
             for cas,fortran in list_file:
-                print '***********',cas,fortran,'*****************'
-                t2d = Telemac2d(cas,user_fortran=fortran,comm=comm)
-                comm.Barrier()
-                if comm.Get_size()>1:
-                    partel_python(t2d,comm.Get_size(),cas)
-                comm.Barrier()
-                RunTelemac(t2d)
-                comm.Barrier()
-                if comm.Get_size()>1:
-                    gretel_python(t2d,comm.Get_size(),cas)
-                del(t2d)
+# Running Telemac based on TelApy
+                shutil.copyfile(path.join(environ['HOMETEL'], 'scripts','python27')+sep+'template.py',getcwd()+sep+'template.py')
+###                fichier.write('mpirun -n '+ARGS.ncsize+' '+'template.py'+'\n')
+                if fortran!=None:
+                    os.system('mpirun -n '+ARGS.ncsize+' '+'template.py'+' -i '+cas+' -f '+fortran)
+                else:
+                    os.system('mpirun -n '+ARGS.ncsize+' '+'template.py'+' -i '+cas)
+                ResFile = getNameResultFile(cas)
+                shutil.move(ResFile,ResFile+'_api')
+###                fichier.write('fin normal du cas en mode API '+cas+'\n')
+# Running Telemac based on TelApy
+# Running Telemac based on classical way
+###                fichier.write('telemac2d.py --ncsize='+ARGS.ncsize+' '+str(cas)+'\n')
+                os.system('telemac2d.py --ncsize='+ARGS.ncsize+' '+cas)
+###                fichier.write('fin normal du cas en mode classique '+cas+'\n')
+# Running Telemac based on classical way
+# Result comparison between api and classical Telemac computation
+                Compare = filecmp.cmp(ResFile,ResFile+'_api')
+                if Compare==True:
+                    fichier.write(str(cas)+'                       PASSED'+'\n')
+                else:
+                    fichier.write(str(cas)+'                       FAILED'+'\n')
+            if ARGS.clean == 'yes':
+                chdir(pathtotestcase+sep+i)
+                shutil.rmtree(pathtotestcase+sep+i+sep+'tmp')
+                
+        fichier.write('my work is done '+'\n')
+        

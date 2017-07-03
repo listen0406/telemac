@@ -359,7 +359,7 @@
 !
 ! INTEGERS
 !
-      INTEGER IELM,I,IELMX,ISOUSI,STOP2,LEOPRD_CHARR,DISCLIN
+      INTEGER I,IELMX,ISOUSI,STOP2,LEOPRD_CHARR,DISCLIN
       INTEGER REF
       INTEGER TROUVE(MAXVAR+10)
 !
@@ -385,9 +385,7 @@
 !
 ! ADDED FOR KINETIC SCHEMES
 !
-      DOUBLE PRECISION DTN,FLUSORTN,FLUENTN,TMAX,DTT,SVOID(1)
-!
-      INTEGER LTT
+      DOUBLE PRECISION DTN,FLUSORTN,FLUENTN,DTT,SVOID(1)
 !
 !-----------------------------------------------------------------------
 !
@@ -434,15 +432,9 @@
 !
 !-----------------------------------------------------------------------
 !
-      SAVE
-!
-!-----------------------------------------------------------------------
-!
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-#if defined COMPAD
+#if defined(COMPAD)
       CALL AD_TELEMAC2D_BEGIN
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -456,7 +448,7 @@
       SIS_CPL%SUSP=.FALSE.
       YAFLODEL=.FALSE.
       DISCLIN=11
-      NFLOT=0
+!!      NFLOT=0
 !
 !-----------------------------------------------------------------------
 !
@@ -470,7 +462,7 @@
 !     LOGICAL FOR LISTING AND GRAPHICAL OUTPUT
       IMP=.FALSE.
       LEO=.FALSE.
-      COMPLEO=0
+      IF(PASS.LE.0) COMPLEO=0
 !
 !-----------------------------------------------------------------------
 !
@@ -559,13 +551,15 @@
 !
 !=======================================================================
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_INITIALISATION_BEGIN
 #endif
-!< JR @ RWTH
 !
 !=======================================================================
+!
+!  DROGUES INITIALIZATION
+!
+      NFLOT=0
 !
 !  TYPES OF DISCRETISATION: P1 TRIANGLES FOR NOW
 !
@@ -1063,7 +1057,7 @@
 !-----------------------------------------------------------------------
 !
       LT=0
-      LTT=0
+      LT2=0
 !
 !=======================================================================
 ! EXTENDS THE VARIABLES WHICH ARE NOT LINEAR P1
@@ -1339,11 +1333,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_INITIALISATION_END
 #endif
-!< JR @ RWTH
 !
 !=======================================================================
 ! END OF INITIAL CONDITIONS
@@ -1506,7 +1498,7 @@
      &                   DT,LT,TOTAL_ITER,ENTET,MASKTR,
      &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
      &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
-     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,LTT,ITRAC)
+     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,LT2,ITRAC)
             ENDDO
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BILANT1'
           ENDIF
@@ -1635,11 +1627,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_TIMESTEP_BEGIN
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -2119,11 +2109,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_SUBITERATION_BEGIN
 #endif
-!< JR @ RWTH
 !
 !=======================================================================
 !
@@ -2354,7 +2342,7 @@
      &       BM1%X%R,BM2%X%R,OPTVF,
      &       HSTOK%R,HCSTOK%R,LOGFR%I,DSZ%R,FLUXT,FLUHBOR,
      &       FLBOR,DTN,FLUSORTN,FLUENTN,
-     &       LTT,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
+     &       LT2,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
      &       TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I,V2DPAR,
      &       UDEL,VDEL,HROPT,RAIN,PLUIE,MASS_RAIN,BILMAS,
      &       FU,FV,YASMO,CORIOL,FCOR,SPHERI,MESH%COSLAT,MESH%SINLAT,LEO)
@@ -2363,12 +2351,6 @@
         AT = AT + DT
         IF (LT.GE.NIT.OR.AT.GT.TMAX.OR.
      &      ((TMAX-AT)/TMAX).LT.1E-15) THEN !LAST TIME STEP
-           ! Set lt in order for the last timestep to be written
-!           IF(MOD(LT,LEOPRD).EQ.0) THEN
-!             LT = (LT/LEOPRD)*LEOPRD
-!           ELSE
-!             LT = ((LT/LEOPRD) + 1)*LEOPRD
-!           ENDIF
            ! Set lt as the last timestep
            NIT = LT
            ENTET = .TRUE.
@@ -2439,11 +2421,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_SUBITERATION_END
 #endif
-!< JR @ RWTH
 !
 !=======================================================================
 ! END OF THE LOOP OF THE SUB-ITERATIONS
@@ -2647,7 +2627,7 @@
      &                   DT,LT,TOTAL_ITER,ENTET,MASKTR,
      &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
      &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
-     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,LTT,ITRAC)
+     &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,LT2,ITRAC)
             ENDDO
 !
           ENDIF
@@ -2997,11 +2977,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_TIMESTEP_END
 #endif
-!< JR @ RWTH
 !
 ! 700: TIME LOOP
 !
@@ -3022,11 +3000,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_END
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

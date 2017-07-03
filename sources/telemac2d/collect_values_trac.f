@@ -35,9 +35,6 @@
       INTRINSIC ABS
 !
       INTEGER SEND_REQ(100),RECV_REQ(100)
-      INTEGER, SAVE :: MSG_TAG = 5000
-!
-      SAVE SEND_REQ, RECV_REQ
 !
 !-----------------------------------------------------------------------
 !
@@ -48,10 +45,10 @@
 !
 !       MESSAGE TAG UPDATE
 !
-        IF(MSG_TAG.LT.1000000) THEN
-          MSG_TAG = MSG_TAG + 1
+        IF(MSG_TAG_TRA.LT.1000000) THEN
+          MSG_TAG_TRA = MSG_TAG_TRA + 1
         ELSE
-          MSG_TAG = 5001
+          MSG_TAG_TRA = 5001
         ENDIF
 !
 !
@@ -62,7 +59,7 @@
           IK = WNODES_PROC(IL)%NB_NODES
 !##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
           CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK,8,
-     &                 IP,MSG_TAG,RECV_REQ(IL))
+     &                 IP,MSG_TAG_TRA,RECV_REQ(IL))
 !          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK*8,
 !     &                 IP,MSG_TAG,RECV_REQ(IL))
 !##< JR @ RWTH
@@ -86,7 +83,7 @@
           ENDDO
 !!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
           CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK,8,
-     &                 IP,MSG_TAG,SEND_REQ(IL))
+     &                 IP,MSG_TAG_TRA,SEND_REQ(IL))
 !          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK*8,
 !     &                 IP,MSG_TAG,SEND_REQ(IL))
 !##< JR @ RWTH

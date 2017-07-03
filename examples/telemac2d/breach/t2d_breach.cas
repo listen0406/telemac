@@ -94,7 +94,7 @@ TIME STEP                               =0.5
 /
 SUPG OPTION                             =1;2
 /
-DURATION                            =2700
+NUMBER OF TIME STEPS = 5400
 /
 CONTINUITY CORRECTION                   = YES
 /

@@ -1,0 +1,114 @@
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop}{\section{Newop Class Reference}
+\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop}\index{Newop@{Newop}}
+}
+
+
+The base class for the Sci\+Py Opimization.  
+
+
+\subsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+def \hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_ac775ee34451fdfa742b318538164070e}{\+\_\+\+\_\+init\+\_\+\+\_\+}
+\begin{DoxyCompactList}\small\item\em Initialize some algorithmic parameters to default values \+:return\+: a new object from \hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop}{Newop}. \end{DoxyCompactList}\item 
+def \hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a3d5912674f655d309d5f51470b7cdbc7}{initialize}
+\begin{DoxyCompactList}\small\item\em Description of the minimization problem \+:param 'f'\+: the name of the python function where the cost function\textbackslash{} is implemented (type\+: str) \+:param 'n'\+: the number of optimization variables (type\+: int) \+:param 'bounds'\+: a numpy array for the lower and upper bounds of\textbackslash{} optimization variables (type\+: int) \+:param 'vdx'\+: the finite difference steps for each variable \+:return\+: error code = 0 if successful (type\+: int) \end{DoxyCompactList}\item 
+def \hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa2aa53b3fe29378b00f28d91712ca019}{optimize}
+\begin{DoxyCompactList}\small\item\em Do the l-\/bfgs-\/b algorithm with 'niter' iterations \+:param 'varx0'\+: initial guess \+:param 'niter'\+: the maximal number of iterations \+:param 'nproc'\+: the number of processes (parallel simulations) \+:return\+: a tuple of two elements at the end of the optimization process\+: \end{DoxyCompactList}\end{DoxyCompactItemize}
+\subsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aacddc911cdfe5cd5ec97b084754542d4}{dx}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aef6535641eca4ab97b34b7aced2c7ca9}{vdx}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a6121cd51f0d39d18585bd7632e24fc48}{maxfun}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa9e289eddb591991c9bc7321dc5b186b}{verbose}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a97eeeed8b0b043ac0c43ba166d195b3c}{function}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_acc6d2c5b016c1bd91afc4b42a336bbcd}{nvar}
+\item 
+\hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa88cd70ec11880aa8a698595d0bc7aaa}{bounds}
+\end{DoxyCompactItemize}
+
+
+\subsection{Detailed Description}
+The base class for the Sci\+Py Opimization. 
+
+\subsection{Constructor \& Destructor Documentation}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_ac775ee34451fdfa742b318538164070e}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!\+\_\+\+\_\+init\+\_\+\+\_\+@{\+\_\+\+\_\+init\+\_\+\+\_\+}}
+\index{\+\_\+\+\_\+init\+\_\+\+\_\+@{\+\_\+\+\_\+init\+\_\+\+\_\+}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{\+\_\+\+\_\+init\+\_\+\+\_\+}]{\setlength{\rightskip}{0pt plus 5cm}def \+\_\+\+\_\+init\+\_\+\+\_\+ (
+\begin{DoxyParamCaption}
+\item[{}]{self, }
+\item[{}]{dx = {\ttfamily 1.e-\/6}, }
+\item[{}]{maxfun = {\ttfamily 2000}, }
+\item[{}]{verbose = {\ttfamily True}}
+\end{DoxyParamCaption}
+)}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_ac775ee34451fdfa742b318538164070e}
+
+
+Initialize some algorithmic parameters to default values \+:return\+: a new object from \hyperlink{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop}{Newop}. 
+
+
+
+\subsection{Member Function Documentation}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a3d5912674f655d309d5f51470b7cdbc7}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!initialize@{initialize}}
+\index{initialize@{initialize}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{initialize}]{\setlength{\rightskip}{0pt plus 5cm}def initialize (
+\begin{DoxyParamCaption}
+\item[{}]{self, }
+\item[{}]{func, }
+\item[{}]{nvar, }
+\item[{}]{bounds, }
+\item[{}]{vdx = {\ttfamily None}}
+\end{DoxyParamCaption}
+)}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a3d5912674f655d309d5f51470b7cdbc7}
+
+
+Description of the minimization problem \+:param 'f'\+: the name of the python function where the cost function\textbackslash{} is implemented (type\+: str) \+:param 'n'\+: the number of optimization variables (type\+: int) \+:param 'bounds'\+: a numpy array for the lower and upper bounds of\textbackslash{} optimization variables (type\+: int) \+:param 'vdx'\+: the finite difference steps for each variable \+:return\+: error code = 0 if successful (type\+: int) 
+
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa2aa53b3fe29378b00f28d91712ca019}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!optimize@{optimize}}
+\index{optimize@{optimize}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{optimize}]{\setlength{\rightskip}{0pt plus 5cm}def optimize (
+\begin{DoxyParamCaption}
+\item[{}]{self, }
+\item[{}]{varx0, }
+\item[{}]{niter = {\ttfamily 100}, }
+\item[{}]{nproc = {\ttfamily 1}}
+\end{DoxyParamCaption}
+)}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa2aa53b3fe29378b00f28d91712ca019}
+
+
+Do the l-\/bfgs-\/b algorithm with 'niter' iterations \+:param 'varx0'\+: initial guess \+:param 'niter'\+: the maximal number of iterations \+:param 'nproc'\+: the number of processes (parallel simulations) \+:return\+: a tuple of two elements at the end of the optimization process\+: 
+
+
+\begin{DoxyItemize}
+\item the value of optimal parameters
+\item the associated cost function 
+\end{DoxyItemize}
+
+\subsection{Member Data Documentation}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa88cd70ec11880aa8a698595d0bc7aaa}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!bounds@{bounds}}
+\index{bounds@{bounds}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{bounds}]{\setlength{\rightskip}{0pt plus 5cm}bounds}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa88cd70ec11880aa8a698595d0bc7aaa}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aacddc911cdfe5cd5ec97b084754542d4}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!dx@{dx}}
+\index{dx@{dx}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{dx}]{\setlength{\rightskip}{0pt plus 5cm}dx}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aacddc911cdfe5cd5ec97b084754542d4}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a97eeeed8b0b043ac0c43ba166d195b3c}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!function@{function}}
+\index{function@{function}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{function}]{\setlength{\rightskip}{0pt plus 5cm}function}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a97eeeed8b0b043ac0c43ba166d195b3c}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a6121cd51f0d39d18585bd7632e24fc48}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!maxfun@{maxfun}}
+\index{maxfun@{maxfun}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{maxfun}]{\setlength{\rightskip}{0pt plus 5cm}maxfun}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_a6121cd51f0d39d18585bd7632e24fc48}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_acc6d2c5b016c1bd91afc4b42a336bbcd}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!nvar@{nvar}}
+\index{nvar@{nvar}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{nvar}]{\setlength{\rightskip}{0pt plus 5cm}nvar}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_acc6d2c5b016c1bd91afc4b42a336bbcd}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aef6535641eca4ab97b34b7aced2c7ca9}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!vdx@{vdx}}
+\index{vdx@{vdx}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{vdx}]{\setlength{\rightskip}{0pt plus 5cm}vdx}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aef6535641eca4ab97b34b7aced2c7ca9}
+\hypertarget{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa9e289eddb591991c9bc7321dc5b186b}{\index{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}!verbose@{verbose}}
+\index{verbose@{verbose}!Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop@{Tel\+Apy\+::tools\+::newop\+::newop\+::\+Newop}}
+\subsubsection[{verbose}]{\setlength{\rightskip}{0pt plus 5cm}verbose}}\label{class_tel_apy_1_1tools_1_1newop_1_1newop_1_1_newop_aa9e289eddb591991c9bc7321dc5b186b}

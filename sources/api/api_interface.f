@@ -60,7 +60,6 @@
         INTEGER :: EXEC_POS
 !
         IERR = 0
-        CODE = 'T2D'
            ! The partitioning is done sequentially
             ! PARITIONING THE GEOMETRY FILE
         CALL PARTEL(NAMEINP, NAMECLI, NPARTS, PMETHOD, FFORMAT,
@@ -96,7 +95,6 @@
 !
         INTEGER :: EXEC_POS
 !
-        CODE = 'T2D'
            ! The partitioning is done sequentially
             ! PARITIONING THE GEOMETRY FILE
         CALL PARRES(NAMEGEO, NAMEINP, NPARTS, GEOFORMAT,INPFORMAT)
@@ -167,6 +165,7 @@
 !
         INTEGER :: EXEC_POS
 !
+        CODE = 'T2D'
         CALL CREATE_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -443,10 +442,6 @@
         INTEGER                                   :: ID2
         INTEGER                                   :: ID3
         INTEGER :: GETPOS, SETPOS
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!        DOUBLE PRECISION P_DMIN,P_DMAX
-!        EXTERNAL P_DMIN,P_DMAX
-!##< JR @ RWTH
 !
         CALL CHECK_INSTANCE_T2D(ID,IERR)
         IF(IERR.NE.0) RETURN
@@ -1008,6 +1003,7 @@
 !
         INTEGER :: EXEC_POS
 !
+        CODE = 'SIS'
         CALL CREATE_INSTANCE_SIS(ID,IERR)
         IF(IERR.NE.0) RETURN
 !
@@ -1530,15 +1526,22 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_VAR_TYPE_SIS
-     &        (VARNAME, VARTYPE, READONLY, NDIM, IERR)
+     &        (VARNAME, VARTYPE, READONLY, NDIM, IENT, JENT, KENT,
+     &         GETPOS, SETPOS, IERR)
           CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
           CHARACTER(LEN=SIS_TYPE_LEN),     INTENT(OUT) :: VARTYPE
           LOGICAL,               INTENT(OUT) :: READONLY
           INTEGER,               INTENT(OUT) :: NDIM
+          INTEGER,               INTENT(OUT) :: IENT
+          INTEGER,               INTENT(OUT) :: JENT
+          INTEGER,               INTENT(OUT) :: KENT
+          INTEGER,               INTENT(OUT) :: GETPOS
+          INTEGER,               INTENT(OUT) :: SETPOS
           INTEGER,               INTENT(OUT) :: IERR
 !
         CALL GET_VAR_TYPE_SIS_D
-     &        (VARNAME, VARTYPE, READONLY, NDIM, IERR)
+     &        (VARNAME, VARTYPE, READONLY, NDIM, IENT, JENT, KENT,
+     &         GETPOS, SETPOS, IERR)
       END SUBROUTINE GET_VAR_TYPE_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
