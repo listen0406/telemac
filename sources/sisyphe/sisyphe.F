@@ -155,6 +155,7 @@
 !| DT_TEL         |-->| TIME STEP FROM TELEMAC
 !| FLBOR_TEL      |-->| FLOW FLUXES AT BOUNDARIES
 !| GRAFCOUNT      |-->| PERIOD OF GRAPHICAL OUTPUTS
+!| GRCOMP         |-->| COUNTER FOR GRAPHICAL OUTPUTS
 !| HN_TEL         |-->| WATER DEPTH FROM TEL HN
 !| H_TEL          |-->| WATER DEPTH FROM TEL H (N+1)
 !| H_PROP         |-->| WATER DEPTH FROM DIVERGENCE TERM IN CONTINUITY.
@@ -578,7 +579,6 @@
 !
 !
 !       INITIALIZING IN CASE OF COUPLING
-        write(lu,*)'in Sisssss ', part,dt,tprec, perma,npas,nidt,ncalcu
         IF(PART.EQ.0.OR.(PART.EQ.2.AND.CODE(1:7).EQ.'TELEMAC')) THEN
           AT0=T_TEL
           DT = DT_TEL
