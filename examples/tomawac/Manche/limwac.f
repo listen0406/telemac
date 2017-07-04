@@ -55,7 +55,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
 !| AT             |-->| COMPUTATION TIME
-!| FMTBI1         |-->| BINARY FILE 1 FORMAT 
+!| FMTBI1         |-->| BINARY FILE 1 FORMAT
 !| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| DEPTH          |-->| WATER DEPTH
@@ -70,7 +70,7 @@
 !| GAMMAL         |-->| BOUNDARY PEAK FACTOR
 !| GRAVIT         |-->| GRAVITY ACCELERATION
 !| HM0L           |-->| BOUNDARY SIGNIFICANT WAVE HEIGHT
-!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA 
+!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA
 !| KENT           |-->| B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
 !| KSORT          |-->| B.C.: FREE BOUNDARY: NO ENERGY ENTERING THE DOMAIN
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
@@ -142,7 +142,7 @@
       DOUBLE PRECISION AT1,AT2,COEF2,ATT,C,FCL1,FCL2,COEF
       DOUBLE PRECISION CL1(12,25,NPCL),CL2(12,25,NPCL)
       INTEGER IFRM,IFRP,NBP,NBM,NENR,NPB2(NPCL),IP,I
-!     
+!
       SAVE AT1,AT2,CL1,CL2,NENR,NPCLI,NPB2
 !
 !
@@ -293,7 +293,6 @@
                 FCL2=CL2(IPLAN,IFF,IFRM)+COEF2*
      *              (CL2(IPLAN,IFF,IFRP)-CL2(IPLAN,IFF,IFRM))
                 FBOR(IPTFR,IPLAN,IFF)=FCL1+(FCL2-FCL1)*COEF
-                write(*,*) FBOR(IPTFR,IPLAN,IFF)
               ENDIF
 30          CONTINUE
 20        CONTINUE
@@ -342,51 +341,51 @@
 !
       RETURN
       END
-C                       ***************
+!                       ***************
                         SUBROUTINE TEMP
-C                       ***************
-C
+!                       ***************
+!
      *(TV ,DAT,DDC)
-C
-C***********************************************************************
-C  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
-C***********************************************************************
-C
-C   FONCTION : CE SOUS-PROGRAMME CALCULE LE TEMPS EN SECONDE
-C              ENTRE LES DATES DAT ET DDC
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________.
-C !      NOM       !MODE!                   ROLE                       !
-C !________________!____!______________________________________________!
-C !    TV          !<-- !  ECART DE TEMPS EN SECONDES                  !
-C !    DAT         ! -->!  DATE D'UN ENREGISTREMENT DES VENTS          !
-C !    DDC         ! -->!  DATE DU DEBUT DU CALCUL                     !
-C !________________!____!______________________________________________!
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C
-C-----------------------------------------------------------------------
-C
-C APPELE PAR : LECVEN
-C
-C SOUS-PROGRAMME APPELE : AUCUN
-C
-C***********************************************************************
-C
+!
+!***********************************************************************
+!  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
+!***********************************************************************
+!
+!   FONCTION : CE SOUS-PROGRAMME CALCULE LE TEMPS EN SECONDE
+!              ENTRE LES DATES DAT ET DDC
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________.
+! !      NOM       !MODE!                   ROLE                       !
+! !________________!____!______________________________________________!
+! !    TV          !<-- !  ECART DE TEMPS EN SECONDES                  !
+! !    DAT         ! -->!  DATE D'UN ENREGISTREMENT DES VENTS          !
+! !    DDC         ! -->!  DATE DU DEBUT DU CALCUL                     !
+! !________________!____!______________________________________________!
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!
+!-----------------------------------------------------------------------
+!
+! APPELE PAR : LECVEN
+!
+! SOUS-PROGRAMME APPELE : AUCUN
+!
+!***********************************************************************
+!
       IMPLICIT NONE
-C
+!
       INTEGER ADC,MDC,JDC,HDC,MNDC,ADT,MDT,JDT,HDT,MNDT
       INTEGER NJDM(0:12)
       DOUBLE PRECISION TV,DDC,DAT
-C
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+!
       DATA NJDM /0,0,31,59,90,120,151,181,212,243,273,304,334/
-C       ON NE TRAITE PAS LES ANNEES BISSEXTILES !!
-C
-C  DECODAGE DE LA DATE DU DEBUT DU CALCUL
-C
+!       ON NE TRAITE PAS LES ANNEES BISSEXTILES !!
+!
+!  DECODAGE DE LA DATE DU DEBUT DU CALCUL
+!
       ADC=INT(DDC*1.D-8)
       MDC=INT(DDC*1.D-6)
       JDC=INT(DDC*1.D-4)
@@ -395,9 +394,9 @@ C
       HDC =HDC-100*JDC
       JDC =JDC-100*MDC
       MDC =MDC-100*ADC
-C
-C  DECODAGE DE LA DATE DE L'ENREGISTREMENT DU VENT
-C
+!
+!  DECODAGE DE LA DATE DE L'ENREGISTREMENT DU VENT
+!
       ADT=INT(DAT*1.D-8)
       MDT=INT(DAT*1.D-6)
       JDT=INT(DAT*1.D-4)
@@ -406,9 +405,9 @@ C
       HDT =HDT-100*JDT
       JDT =JDT-100*MDT
       MDT =MDT-100*ADT
-C
+!
       TV=((((ADT-ADC)*365+(JDT+NJDM(MDT)-JDC-NJDM(MDC)))*24 +
      *     HDT-HDC)*60 + MNDT-MNDC)*60
-C
+!
       RETURN
       END
