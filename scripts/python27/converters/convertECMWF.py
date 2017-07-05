@@ -118,33 +118,33 @@ def robust(func):
       while True:
          try:
             return func(*args,**kwargs)
-         except urllib2.HTTPError, e:
-            print "WARNING: httplib2.HTTPError received %s" % (e)
+         except urllib2.HTTPError as e:
+            print( "WARNING: httplib2.HTTPError received %s" % (str(e)) )
             if e.code < 500: raise
             tries += 1
             if tries > 10: raise
             time.sleep(60)
-         except httplib.BadStatusLine, e:
-            print "WARNING: httplib.BadStatusLine received %s" % (e)
+         except httplib.BadStatusLine as e:
+            print( "WARNING: httplib.BadStatusLine received %s" % (str(e)) )
             tries += 1
             if tries > 10: raise
             time.sleep(60)
-         except urllib2.URLError, e:
-            print "WARNING: httplib2.URLError received %s %s" % (e.errno, e)
+         except urllib2.URLError as e:
+            print( "WARNING: httplib2.URLError received %s %s" % ( str(e.errno), str(e) ) )
             tries += 1
             if tries > 10: raise
             time.sleep(60)
          except APIException:
             raise
          except RetryError, e:
-            print "WARNING: HTTP received %s" % (e.code)
-            print e.text
+            print( "WARNING: HTTP received %s" & (str(e.code)) )
+            print( e.text )
             tries += 1
             if tries > 10: raise
             time.sleep(60)
          except:
-            print "Unexpected error:", sys.exc_info()[0]
-            print traceback.format_exc()
+            print( "Unexpected error: %s" & (str( sys.exc_info()[0] )) )
+            print( traceback.format_exc() )
             raise
 
    return wrapped
@@ -163,12 +163,12 @@ class Ignore303(urllib2.HTTPRedirectHandler):
                while o != URL and len(o) and len(n) and o[-1] == n[-1]:
                   o = o[0:-1]
                   n = n[0:-1]
-               print
-               print "*** ECMWF API has moved"
-               print "***   OLD: %s" % o
-               print "***   NEW: %s" % n
-               print "*** Please update your ~/.ecmwfapirc file"
-               print
+               print()
+               print( "*** ECMWF API has moved" )
+               print( "***   OLD: %s" % (o) )
+               print( "***   NEW: %s" % (n) )
+               print( "*** Please update your ~/.ecmwfapirc file" )
+               print()
                SAY = False
          data = None
          if req.has_data(): data = req.get_data()
@@ -199,7 +199,7 @@ class Connection(object):
    @robust
    def call(self, url, payload = None, method = "GET"):
 
-      if self.verbose: print method, url
+      if self.verbose: print( method +' '+ url )
 
       headers = { "Accept" : "application/json", "From" : self.email, "X-ECMWF-KEY" : self.key }
 
@@ -220,12 +220,12 @@ class Connection(object):
       try:
          try:
             res  = opener.open(req)
-         except urllib2.HTTPError,e:
+         except urllib2.HTTPError as e:
             # It seems that some version of urllib2 are buggy
             if e.code <= 299: res = e
             else: raise
-      except urllib2.HTTPError,e:
-         print e
+      except urllib2.HTTPError as e:
+         print( repr(e) )
          error = True
          res   = e
          # 502: Proxy Error
@@ -237,10 +237,10 @@ class Connection(object):
       if code in [201, 202]: self.location = res.headers.get("Location",    self.location)
 
       if self.verbose:
-         print "Code", code
-         print "Content-Type", res.headers.get("Content-Type")
-         print "Content-Length", res.headers.get("Content-Length")
-         print "Location", res.headers.get("Location")
+         print( "Code " + code )
+         print( "Content-Type " + res.headers.get("Content-Type") )
+         print( "Content-Length " + res.headers.get("Content-Length") )
+         print( "Location " + res.headers.get("Location") )
 
       body = res.read()
       res.close()
@@ -251,19 +251,19 @@ class Connection(object):
       else:
          try:
             self.last  =  json.loads(body)
-         except Exception, e:
+         except Exception as e:
             self.last = { "error" : "%s: %s" % (e, body) }
             error = True
 
-      if self.verbose: print json.dumps(self.last,indent=4)
+      if self.verbose: print( repr(json.dumps(self.last,indent=4)) )
 
       self.status = self.last.get("status", self.status)
 
-      if self.verbose: print "Status", self.status
+      if self.verbose: print( "Status " + self.status )
 
       if "messages" in self.last:
          for n in self.last["messages"]:
-            if not self.quiet: print n
+            if not self.quiet: print( n )
             self.offset += 1
 
       if code == 200 and self.status == "complete":
@@ -288,7 +288,7 @@ class Connection(object):
    def GET(self, url): return self.call(url, None, "GET")
 
    def wait(self):
-      if self.verbose: print "Sleeping %s second(s)" % (self.retry)
+      if self.verbose: print( "Sleeping %s second(s)" % (str(self.retry))  )
       time.sleep(self.retry)
       self.call(self.location, None, "GET")
 
@@ -324,19 +324,19 @@ class ECMWF():
       self.connection = Connection(config['email'], config['key'], quiet = True, verbose = False)
       # ~> Verify connection
       user = self.connection.call("%s/%s" % (config['url'], "who-am-i"))
-      print '   ~> access through username: %s\n' % (user["full_name"] or "user '%s'" % user["uid"],)
+      print( '   ~> access through username: %s\n' % (user["full_name"] or "user '%s'" % user["uid"],) )
       # ~> Request dataset
       self.connection.submit("%s/%s/requests" % (config['url'], dataset), request)
       status = self.connection.status
-      print '   ~> request has been',status
+      print( '   ~> request has been ' + status )
       # ~> Wait for remote processing
       while not self.connection.ready():
          if status != self.connection.status:
             status = self.connection.status
-            print '   ~> request remains',status,'...'
+            print( '   ~> request remains ' + status + '...' )
          self.connection.wait()
       # ~> Request completed
-      print '   ~> request is now',self.connection.status
+      print( '   ~> request is now ' + self.connection.status )
       self.connection.cleanup()
 
    def downloadECMWF(self):
@@ -364,9 +364,9 @@ class ECMWF():
          # ~> have I got everything ?
          if ibar == result["size"]: break
          if tries == 3:
-            print "    ... exhausted the number of download trials.\nYou may wish to attempt this again later."
+            print( "    ... exhausted the number of download trials.\nYou may wish to attempt this again later." )
             sys.exit()
-         print "    ... trying to download the data once more ..."
+         print( "    ... trying to download the data once more ..." )
          tries += 1
 
    def appendHeaderECMWF(self,ecmwfdata):
@@ -464,7 +464,7 @@ class ECMWF():
       # ecmwfdata.variables['sp'].units
       # ecmwfdata.variables['sp'].missing_value
 
-      if self.type == 'wave':
+      if self.typ == 'wave':
          # ~~> SIGNIFICANT WAVE PERIOD == 'mwp'
          var2d = np.swapaxes( ecmwfdata.variables['mwp'][itime][:], 0,1).ravel()
          varof = ecmwfdata.variables['mwp'].add_offset
@@ -488,21 +488,21 @@ class ECMWF():
          var2d = np.swapaxes( ecmwfdata.variables['sp'][itime][:], 0,1).ravel()
          varof = ecmwfdata.variables['sp'].add_offset
          varsf = ecmwfdata.variables['sp'].scale_factor
-         #print ecmwfdata.variables['sp'].units
+         #print( ecmwfdata.variables['sp'].units )
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> WIND VELOCITY U == 'u10'
          var2d = np.swapaxes( ecmwfdata.variables['u10'][itime][:], 0,1).ravel()
          varof = ecmwfdata.variables['u10'].add_offset
          varsf = ecmwfdata.variables['u10'].scale_factor
-         #print ecmwfdata.variables['u10'].units
+         #print( ecmwfdata.variables['u10'].units )
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> WIND VELOCITY V == 'v10'
          var2d = np.swapaxes( ecmwfdata.variables['v10'][itime][:], 0,1).ravel()
          varof = ecmwfdata.variables['v10'].add_offset
          varsf = ecmwfdata.variables['v10'].scale_factor
-         #print ecmwfdata.variables['v10'].units
+         #print( ecmwfdata.variables['v10'].units )
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> AIR TEMPERATURE == 't2m'
@@ -523,10 +523,10 @@ class ECMWF():
       self.slf2d.fole.update({ 'endian': ">" })     # big endian
       self.slf2d.fole.update({ 'float': ('f',4) })  # single precision
 
-      print '     +> Write SELAFIN header'
+      print( '     +> Write SELAFIN header' )
       self.appendHeaderECMWF(ecmwfdata)
 
-      print '     +> Write SELAFIN core'
+      print( '     +> Write SELAFIN core' )
       ibar = 0
       if showbar: pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
       for t in range(len(self.slf2d.tags['times'])):
@@ -550,14 +550,16 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+72*'~'+'\n'
+   print( '\n\nInterpreting command line options\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Download ECMWF data into a SELAFIN file\n
-Examples 1:
-> convertECMWF.py --from 2011-02-15 --stop 2011-06-15 --bl 34,140 --tr 41,147 ecmwf-4m.slf
-      '''))
+Download ECMWF data into a SELAFIN file
+      '''),
+      usage=' (--help for help)\n---------\n      =>  %(prog)s [options] rootname\n---------',
+      epilog=('''\nexamples:\n---------
+1:    => convertECMWF.py --from 2011-02-15 --stop 2011-06-15 --bl 34,140 --tr 41,147 ecmwf-4m.slf
+---------'''))
    parser.add_argument(\
       "rootName",default='',
       help="specify the root name of the resulting SELAFIN file." )
@@ -578,18 +580,17 @@ Examples 1:
      help="type of dataset requested either 'oper' (atmospheric) or 'wave' (waves), etc.")
    options = parser.parse_args()
 
-
    # Arbitrary 6-day period
    period = [[],[]]
    if options.tfrom != None:
       for i in options.tfrom.split('-'): period[0].append(int(i))
    else:
-      print '... could not find your from date. Please use --from option (- delimited, no spaces).\n\n'
+      print( '... could not find your from date. Please use --from option (- delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.tstop != None:
       for i in options.tstop.split('-'): period[1].append(int(i))
    else:
-      print '... could not find your stop date. Please use --stop option (- delimited, no spaces).\n\n'
+      print( '... could not find your stop date. Please use --stop option (- delimited, no spaces).\n\n' )
       sys.exit(1)
 
    # arbitrary box (small pieve of the atlantic side of Mexico)
@@ -597,17 +598,17 @@ Examples 1:
    if options.blcorner != None:
       for i in options.blcorner.split(','): modelbox[0].append(int(i))
    else:
-      print '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n'
+      print( '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.trcorner != None:
       for i in options.trcorner.split(','): modelbox[1].append(int(i))
    else:
-      print '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n'
+      print( '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n' )
       sys.exit(1)
 
    # rootName
    #if len(args) != 1:
-   #   print '... only one file name is necessary to capture the processed dataset.\n\n'
+   #   print( '... only one file name is necessary to capture the processed dataset.\n\n' )
    #   sys.exit(1)
    rootName = options.rootName #args[-1]
    head,tail = path.splitext(rootName)
@@ -636,9 +637,8 @@ Examples 1:
    if options.dataset == 'wave': req['param'] = "swh/mwp/mwd"
    else: req['param'] = "134.128/165.128/166.128/167.128"
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nMaking an ECMWF request\n'
+   print( '\n\n'+72*'~'+'\n' )
+   print( '\nMaking an ECMWF request\n' )
    ecmwf2slf = ECMWF("datasets/%s" % (req['dataset']),period,req)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -646,23 +646,21 @@ Examples 1:
 #
 # Unfortunately, I did not manage to access the NetCDF file remotely
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nHaving to download the ECMWF file first\n'
+   print( '\n\n'+72*'~'+'\n' )
+   print( '\nHaving to download the ECMWF file first\n' )
 
    ecmwf2slf.downloadECMWF()
-   print "   ~> download completed."
+   print( "   ~> download completed." )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nConverting netcdf file into SELAFIN\n'
+   print( '\n\n'+72*'~'+'\n' )
+   print( '\nConverting netcdf file into SELAFIN\n' )
    ecmwf2slf.putContent(rootName)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

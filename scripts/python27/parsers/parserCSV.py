@@ -51,7 +51,7 @@ var_bracks = re.compile(r'(?P<name>.*?)(?P<unit>\([\w,*\s+-/:]*?\))')
 csv_header = re.compile(r'[#]')
 
 class CSV:
-   
+
    def __init__(self,fileName=''):
       self.rowheader = []
       self.rowvars = []
@@ -87,7 +87,7 @@ class CSV:
          self.colunits = xunit
          self.colcore = np.array([x0])
       elif len(x[1]) != len(self.colcore[0]):
-         print '... cannot aggregate columns of different supports: ',x[0]
+         print( '... cannot aggregate columns of different supports: '+repr(x[0]) )
          sys.exit(1)
       u0 = '(-)'
       ynames,y0 = ys
@@ -147,7 +147,7 @@ class CSV:
 
    def getFileContent(self,fileName):
       if not path.exists(fileName):
-         print '... could not find your CSV file: ',fileName
+         print( '... could not find your CSV file: '+fileName )
          sys.exit(1)
       SrcF = open(fileName,'r')
       # ~~> parse header
@@ -158,8 +158,8 @@ class CSV:
          else: isHead = False
       # ~~> parse variables / units
       if ',' not in line.rstrip():
-         print '... could not find more than one column in your CSV file: ',fileName
-         print 'you need at one support column, either T(time), L(length), X and Y (coordinates), but found only ',line
+         print( '... could not find more than one column in your CSV file: '+fileName )
+         print( 'you need at one support column, either T(time), L(length), X and Y (coordinates), but found only '+line )
          sys.exit(1)
       vars = line.rstrip().split(',')
       self.colvars = vars[0]
@@ -181,6 +181,6 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

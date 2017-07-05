@@ -414,36 +414,36 @@ def crossMesh(polyline,IKLE,MESHX,MESHY,tree=None,neighbours=None):
          rank = 0
          found,ej,xyj,bj = dichoLocateMesh(rank,eo,xyo,ei,xyi,IKLE,MESHX,MESHY,tree)
          if not found:
-            print '... Could not find easily an intersection with the mesh'
+            print( '... Could not find easily an intersection with the mesh' )
             sys.exit(1)
          found,rayo,neighbours = xyTraceMesh(ej,xyj,xyo,IKLE,MESHX,MESHY,neighbours)
-         #print 'raya'
+         #print( 'raya' )
          for j in range(rayo['n'])[:-1]:
-            #print rayo['e'][j],rayo['xy'][j]
+            #print( rayo['e'][j],rayo['xy'][j] )
             ipt.append(rayo['xy'][j]); iet.append(rayo['e'][j]); ibr.append(rayo['b'][j])
          found,rayi,neighbours = xyTraceMesh(ej,xyj,xyi,IKLE,MESHX,MESHY,neighbours)
-         #print 'rayb'
+         #print( 'rayb' )
          for j in range(rayi['n'])[(rayi['n']-1)::-1]:
-            #print rayi['e'][j],rayi['xy'][j]
+            #print( rayi['e'][j],rayi['xy'][j] )
             ipt.append(rayi['xy'][j]); iet.append(rayi['e'][j]); ibr.append(rayi['b'][j])
       elif bi == [] and bo != []:
          found,rayi,neighbours = xyTraceMesh(eo,xyo,xyi,IKLE,MESHX,MESHY,neighbours)
-         #print 'rayc'
+         #print( 'rayc' )
          for j in range(rayi['n'])[(rayi['n']-1)::-1]:
-            #print rayi['e'][j],rayi['xy'][j]
+            #print( rayi['e'][j],rayi['xy'][j] )
             ipt.append(rayi['xy'][j]); iet.append(rayi['e'][j]); ibr.append(rayi['b'][j])
       elif bi != [] and bo == []:
       # it is necessary to reverse the ray for a case with first end outside
          found,rayo,neighbours = xyTraceMesh(ei,xyi,xyo,IKLE,MESHX,MESHY,neighbours)
-         #print 'rayd'
+         #print( 'rayd' )
          for j in range(rayo['n']): #[(rayo['n']-1)::-1]:
-            #print rayo['e'][j],rayo['xy'][j]
+            #print( rayo['e'][j],rayo['xy'][j] )
             ipt.append(rayo['xy'][j]); iet.append(rayo['e'][j]); ibr.append(rayo['b'][j])
       else:
          found,rayi,neighbours = xyTraceMesh(eo,xyo,xyi,IKLE,MESHX,MESHY,neighbours)
-         #print 'rayi',rayi
+         #print( 'rayi',rayi )
          for j in range(rayi['n'])[(rayi['n']-1)::-1]:
-            #print rayi['e'][j],rayi['xy'][j]
+            #print( rayi['e'][j],rayi['xy'][j] )
             ipt.append(rayi['xy'][j]); iet.append(rayi['e'][j]); ibr.append(rayi['b'][j])
 
       xyo = xyi; bo = bi; eo = ei
@@ -524,8 +524,8 @@ def tessellatePoly(i2s,debug=True):
    """
 
    # ~~ Ensuring Clockwisines ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if debug: print '     +> Ensuring clockwisiness of input polygons'
-   if debug: print '        - Distinguishing the outter polygon'
+   if debug: print( '     +> Ensuring clockwisiness of input polygons' )
+   if debug: print( '        - Distinguishing the outter polygon' )
    pol_areas = np.zeros(len(i2s.poly), dtype=np.float)
    if debug: pbar = ProgressBar(maxval=i2s.npoin).start()
    for ip in range(len(i2s.poly)):
@@ -535,7 +535,7 @@ def tessellatePoly(i2s,debug=True):
       if debug: pbar.update(ip)
    if debug: pbar.finish()
    pol_main = np.argmax(pol_areas)
-   if debug: print '        - Forcing clockwise / anti-clockwise prerties'
+   if debug: print( '        - Forcing clockwise / anti-clockwise prerties' )
    if debug: pbar = ProgressBar(maxval=i2s.npoin).start()
    if i2s.type[pol_main] == 1:
       if isClockwise(i2s.poly[pol_main]): i2s.poly[pol_main] = np.flipud(i2s.poly[pol_main])
@@ -546,7 +546,7 @@ def tessellatePoly(i2s,debug=True):
    if debug: pbar.finish()
 
    # ~~ Sorting out polygons' edges ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if debug: print '     +> Sorting out egdes of the input polygons'
+   if debug: print( '     +> Sorting out egdes of the input polygons' )
    MESHX = np.zeros(i2s.npoin)
    MESHY = np.zeros(i2s.npoin)
    pol_edges = []
@@ -577,24 +577,24 @@ def tessellatePoly(i2s,debug=True):
    pol_edges = pol_edges[np.argsort(pol_edges,order=('h','t'))]
 
    # ~~ Delaunay triangulation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if debug: print '     +> Delaunay triangulation of all points (outside and inside)'
+   if debug: print( '     +> Delaunay triangulation of all points (outside and inside)' )
    IKLE2 = Delaunay(np.dstack((MESHX,MESHY))[0]).vertices
 
    # ~~ Constraining the triangulation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if debug: print '     +> Constraining the triangulation to the input polygon'
+   if debug: print( '     +> Constraining the triangulation to the input polygon' )
    # Note:
    #   Because the nodes in the polygon are ordered, it should be easy to
    #   identify when an ( edges[0] != edges[0]-1 ), and check whether it is
    #   a poly-closing edge or an edge to be swapped.
    #   /!\ that get_edges() is ordered, but not necessarily oriented
 
-   if debug: print '        - Extracting edges from the triangulation'
+   if debug: print( '        - Extracting edges from the triangulation' )
    tri = Triangulation(MESHX,MESHY,IKLE2).get_cpp_triangulation()
    tri_neigh = tri.get_neighbors()
    tri_edges = np.asarray( zip(*np.sort(tri.get_edges()).T), dtype=[ ('h',int),('t',int) ] )
    tri_edges = tri_edges[np.argsort(tri_edges,order=('h','t'))]
 
-   if debug: print '        - Searching for missing edges in the triangulation'
+   if debug: print( '        - Searching for missing edges in the triangulation' )
    ipe = 0; ite = 0
    swp_edges = []
    if debug: pbar = ProgressBar(maxval=len(pol_edges)).start()
@@ -617,7 +617,7 @@ def tessellatePoly(i2s,debug=True):
          ite += 1
    if debug: pbar.finish()
 
-   if debug: print '        - Swapping the edges to follow input polygons'
+   if debug: print( '        - Swapping the edges to follow input polygons' )
    # Note:
    #   A ray is traced along the missing edges so to break through and rebuild
    #      the triangulation incorporating the missing edge. If there is only one
@@ -725,12 +725,12 @@ def tessellatePoly(i2s,debug=True):
    if debug: pbar.finish()
 
    # ~~ Removing outside elements ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if debug: print '     +> Removing the outside elements'
+   if debug: print( '     +> Removing the outside elements' )
 
-   if debug: print '        - Computing iso-barycentres'
+   if debug: print( '        - Computing iso-barycentres' )
    isoxy = np.column_stack((np.sum(MESHX[IKLE2],axis=1)/3.0,np.sum(MESHY[IKLE2],axis=1)/3.0))
 
-   if debug: print '        - Identifying and removing who is out'
+   if debug: print( '        - Identifying and removing who is out' )
    # pol_main is the domain boundary. The others are islands
    tri_inside = np.ones(len(IKLE2),dtype=bool)
    tri_mask = np.arange(len(IKLE2),dtype=np.int)[np.equal(*pol_nbres[np.sort(IKLE2).T[0::2]])]
@@ -749,7 +749,7 @@ def tessellatePoly(i2s,debug=True):
    if debug: pbar.finish()
    IKLE2 = IKLE2[tri_inside]
 
-   if debug: print '     +> set IPOBO'
+   if debug: print( '     +> set IPOBO' )
    IPOB2 = np.arange(i2s.npoin, dtype=np.int) + 1
 
    return IKLE2,IPOB2,MESHX,MESHY
@@ -792,14 +792,14 @@ def filterPolyResolution(i2s,factor,debug=True):
 
 def crossCheckBoundaries(MESHX,MESHY,IKLE2,IPOB0,debug=True):
 
-   if debug: print '     +> removing cross boundaries'
+   if debug: print( '     +> removing cross boundaries' )
    # ~~> establish neighborhood
    tri_neigh = Triangulation(MESHX,MESHY,IKLE2).get_cpp_triangulation().get_neighbors()
    crosspts = np.where(IPOB0==4)[0]
    sout = - np.ones(len(crosspts),dtype=np.int)
    eout = np.extract(np.any(IPOB0[IKLE2]==4,axis=1),np.arange(len(IKLE2)))
    for i in range(len(crosspts)):
-      if debug: print '        - node: ',crosspts[i],' ( ',MESHX[crosspts[i]],' , ',MESHY[crosspts[i]],' )'
+      if debug: print( '        - node: ',crosspts[i],' ( ',MESHX[crosspts[i]],' , ',MESHY[crosspts[i]],' )' )
       jout = IKLE2[eout[np.where(IKLE2[eout]==crosspts[i])[0]]]
       if len(jout) == 2: kout = 0
       else: # how about if you have more than 3 nodes connecting ?
@@ -816,11 +816,11 @@ def crossCheckBoundaries(MESHX,MESHY,IKLE2,IPOB0,debug=True):
 
 def getIPOBO(MESHX,MESHY,IKLE2,debug=True):
 
-   if debug: print '     +> sorting boundary nodes'
+   if debug: print( '     +> sorting boundary nodes' )
    # ~~> establish neighborhood
    tri_neigh = Triangulation(MESHX,MESHY,IKLE2).get_cpp_triangulation().get_neighbors()
    ebounds = []
-   if debug: print '        - identify'
+   if debug: print( '        - identify' )
    pbar = ProgressBar(maxval=len(IKLE2)).start()
    for i in range(len(IKLE2)):
       if tri_neigh[i,0] < 0: ebounds.append([IKLE2[i][0],IKLE2[i][1]])
@@ -829,10 +829,10 @@ def getIPOBO(MESHX,MESHY,IKLE2,debug=True):
       pbar.update(i)
    pbar.finish()
    # ~~> assemble the enssemble of boundary segments
-   if debug: print '        - assemble'
+   if debug: print( '        - assemble' )
    pbounds = joinSegments(ebounds)
    # ~~> define IPOBO from an arbitrary start point
-   if debug: print '        - set'
+   if debug: print( '        - set' )
    IPOB2 = np.zeros(len(MESHX),dtype=np.int)
    iptfr = 0
    for p in pbounds:
@@ -844,7 +844,7 @@ def getIPOBO(MESHX,MESHY,IKLE2,debug=True):
 
 def showBoundaryNodes(MESHX,MESHY,IKLE2,debug=True):
 
-   if debug: print '     +> highlight boundary nodes'
+   if debug: print( '     +> highlight boundary nodes' )
    # ~~> establish neighborhood
    tri_neigh = Triangulation(MESHX,MESHY,IKLE2).get_cpp_triangulation().get_neighbors()
    # ~~> check boundary nodes
@@ -867,7 +867,7 @@ def showBoundaryNodes(MESHX,MESHY,IKLE2,debug=True):
 
 def showNodeConnections(MESHX,MESHY,IKLE2,debug=True):
 
-   if debug: print '     +> count node connections'
+   if debug: print( '     +> count node connections' )
    # ~~> establish neighborhood
    tri_edges = Triangulation(MESHX,MESHY,IKLE2).get_cpp_triangulation().get_edges()
    # ~~> count node connections
@@ -878,7 +878,7 @@ def showNodeConnections(MESHX,MESHY,IKLE2,debug=True):
 
 def mergeMin4Nodes(MESHX,MESHY,IKLE2,WHERE,debug=True):
 
-   if debug: print '     +> removing nodes connected to 4 or less others'
+   if debug: print( '     +> removing nodes connected to 4 or less others' )
    # ~~> preparing masks
    mask_IKLE2 = np.ones(len(IKLE2),dtype=bool)
    mask_NPOIN = np.ones(len(MESHX),dtype=bool)
@@ -901,7 +901,7 @@ def mergeMin4Nodes(MESHX,MESHY,IKLE2,WHERE,debug=True):
 
 def cleaveMax7Nodes(MESHX,MESHY,IKLE2,WHERE,debug=True):
 
-   if debug: print '     +> cleaving nodes connected of '
+   if debug: print( '     +> cleaving nodes connected of ' )
    # ~~> preparing masks
    add_IKLE2 = []
    add_MESHX = []
@@ -919,12 +919,12 @@ def cleaveMax7Nodes(MESHX,MESHY,IKLE2,WHERE,debug=True):
          dist += math.sqrt( dxmin*dxmin + dymin*dymin )/len(edges)
          dx += dxmin/len(edges)
          dy += dymin/len(edges)
-      print dist,dx,dy
+      print( repr( (dist,dx,dy) ) )
       # ~~> nodes surounding the problematic node
       n = np.setdiff1d(np.unique(IKLE2[w]),[ipoin])
       xc = np.sum(MESHX[n])/len(n)
       yc = np.sum(MESHY[n])/len(n)
-      print xc,yc,xc+dist*dx/2./math.sqrt(dx*dx+dy*dy),yc+dist*dy/2./math.sqrt(dx*dx+dy*dy)
+      print( repr( (xc,yc,xc+dist*dx/2./math.sqrt(dx*dx+dy*dy),yc+dist*dy/2./math.sqrt(dx*dx+dy*dy)) ) )
 
       sys.exit()
 
@@ -933,9 +933,9 @@ def cleaveMax7Nodes(MESHX,MESHY,IKLE2,WHERE,debug=True):
       dist = math.sqrt( dxmin*dxmin + dymin*dymin )
       dxmax = abs(max( MESHX[n][1:] - MESHX[n][:-1] ))
       dymax = abs(max( MESHY[n][1:] - MESHY[n][:-1] ))
-      print ipoin,xc,yc,dist,dxmax,dymax
+      print( repr( (ipoin,xc,yc,dist,dxmax,dymax) ) )
       # ~~> two elements are to be added
-      #print ipoin,w,n
+      #print( ipoin,w,n )
    sys.exit()
    pass
 
@@ -943,7 +943,7 @@ def removeDuplicateNodes(MESHX,MESHY,IKLE2,alpha,debug=True):
    # /!\ just checking ...
    # TODO: implement the removal / merge of the duplicated nodes
 
-   if debug: print '     +> checking for duplicated nodes'
+   if debug: print( '     +> checking for duplicated nodes' )
    tree = cKDTree(np.column_stack((MESHX,MESHY)))
 
    found = False
@@ -966,21 +966,21 @@ def removeDuplicateNodes(MESHX,MESHY,IKLE2,alpha,debug=True):
 
 def removeExtraNodes(MESHX,MESHY,IKLE2,debug=True):
 
-   if debug: print '     +> removing extra nodes'
+   if debug: print( '     +> removing extra nodes' )
    # ~~> KNOLG(NPOIN3) gives the global node number such that
    #   for i = 1,NPOIN3: Fwrite(i) = Fread(KNOLG(i)) and is ordered
    KNOLG = np.sort( np.unique( np.ravel(IKLE2), return_index=True )[0] )
    KNOGL = dict(zip( KNOLG,range(len(KNOLG)) ))
    LIKLE = - np.ones_like(IKLE2,dtype=np.int)
    if debug:
-      print '        - renumbering connectivity'
+      print( '        - renumbering connectivity' )
       pbar = ProgressBar(maxval=len(IKLE2)).start()
    for k in range(len(IKLE2)):
       LIKLE[k] = [ KNOGL[IKLE2[k][0]], KNOGL[IKLE2[k][1]], KNOGL[IKLE2[k][2]] ]
       if debug: pbar.update(k)
    if debug:
       pbar.finish()
-      print '        - removing extra nodes from mesh'
+      print( '        - removing extra nodes from mesh' )
       pbar = ProgressBar(maxval=len(IKLE2)).start()
    for k in KNOLG:
       MESHX[KNOGL[k]] = MESHX[k]
@@ -992,7 +992,7 @@ def removeExtraNodes(MESHX,MESHY,IKLE2,debug=True):
 
 def mapThinPlateSpline(MESHX,MESHY,BATHX,BATHY,BATHZ,npoin,alpha,debug=True):
 
-   if debug: print '     +> creating a proximity tree'
+   if debug: print( '     +> creating a proximity tree' )
    tree = cKDTree(np.column_stack((BATHX,BATHY)))
    # ~~> mask for the proximity points
    mask = np.zeros(npoin,dtype=np.int)
@@ -1000,7 +1000,7 @@ def mapThinPlateSpline(MESHX,MESHY,BATHX,BATHY,BATHZ,npoin,alpha,debug=True):
    VARSOR = np.zeros(len(MESHX),dtype=np.float)
 
    if debug:
-      print '     +> thin plate spline mapping'
+      print( '     +> thin plate spline mapping' )
       pbar = ProgressBar(maxval=len(MESHX)).start()
    A = np.zeros((npoin+3,npoin+3),dtype=np.float)
    row = np.zeros(npoin+3,dtype=np.float)
@@ -1062,13 +1062,13 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Command line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Tools for sampling and interpolating through triangular meshes.
-      '''))
-   parser.add_argument( "args",nargs='*' )
+Tools for editing, sampling and interpolating through triangular meshes.
+      '''),
+      usage=' (--help for help)\n---------\n      =>  %(prog)s [options] in-file.slf out-file.slf\n---------')
    parser.add_argument(\
       "-x","--crosses",action="store_true",dest="xpts",default=False,
       help="check and remove cross boundary points" )
@@ -1090,15 +1090,16 @@ Tools for sampling and interpolating through triangular meshes.
    parser.add_argument(\
       "-r","--smoothing",dest="alpha",default=None,
       help="smoothing factor (thin plate spline)" )
+   parser.add_argument( "args", metavar='2x selafin files', default='', nargs=2,
+      help="first file: your input mesh; second file: the processed mesh")
    options = parser.parse_args()
-   if len(options.args) < 1:
-      print '\nAt least a code name (and its associated inputs) are required\n'
-      parser.print_help()
-      sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    slfFile = options.args[0]
+   if not path.exists(slfFile):
+      print( '... the provided (first) file does not seem to exist: '+slfFile+'\n\n' )
+      sys.exit(1)
    outFile = options.args[1]
    slf = SELAFIN(slfFile)
 
@@ -1191,17 +1192,17 @@ Tools for sampling and interpolating through triangular meshes.
    slf.fole.update({ 'endian': ">" })     # big endian
    slf.fole.update({ 'float': ('f',4) })  # single precision
 
-   print '     +> Write SELAFIN header'
+   print( '     +> Write SELAFIN header' )
    slf.appendHeaderSLF()
 
-   print '     +> Write SELAFIN core'
+   print( '     +> Write SELAFIN core' )
    slf.appendCoreTimeSLF(0.0)
    slf.appendCoreVarsSLF([VARSOR])
    slf.fole['hook'].close()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 
@@ -1214,7 +1215,7 @@ Tools for sampling and interpolating through triangular meshes.
    mesh_info.set_facets([ [0,1],[1,2],[2,3],[3,0] ])
    mesh = build(mesh_info,)
    for i,p in enumerate(mesh_info.points):
-      print i,p
+      print( i,p )
 
    sys.exit()
 
@@ -1233,5 +1234,5 @@ Tools for sampling and interpolating through triangular meshes.
       if msk[i2] >= 0: msk[i2] = msk[i2]+1
       if msk[i3] >= 0: msk[i3] = msk[i3]+1
 
-   print msk[0:15]
+   print( msk[0:15] )
 """

@@ -88,7 +88,7 @@ class InS:
       # ~~> Case of a Kenue type i2s/i3s file
       if tail in ['.i2s','.i3s']: self.parseContent(fileName)
       else:
-         print '\nThe polygon file extension is required to be either i2s or i3s'
+         print( '\nThe polygon file extension is required to be either i2s or i3s' )
          sys.exit(1)
 
 
@@ -116,7 +116,7 @@ class InS:
                self.oatrbut.append(proc.group('after').strip())
                self.atrbut.update({self.oatrbut[-1]:[]})
             else:
-               print '... Could not read the order of your Attributes:',core[icore]
+               print( '... Could not read the order of your Attributes:'+core[icore] )
                sys.exit(1)
          # ... more instruction coming ...
          icore += 1
@@ -133,13 +133,13 @@ class InS:
          # ~~> polygon head
          proc = re.match(var_1int,core[icore].strip())
          if not proc:
-            print '\nCould not parse the following polyline header: '+core[icore].strip()
+            print( '\nCould not parse the following polyline header: '+core[icore].strip() )
             sys.exit(1)
          nrec = int(proc.group('number'))
          a = proc.group('after').strip().split()
          if len(a) != self.natrbut:
             if self.natrbut != 0:
-               print '... Could not find the correct number of attribute:',core[icore].strip(),', ',self.natrbut,' expected'
+               print( '... Could not find the correct number of attribute:'+core[icore].strip()+', '+str(self.natrbut)+' expected' )
                sys.exit(1)
             else:
                self.natrbut = len(a)
@@ -154,7 +154,7 @@ class InS:
             if not proc:
                proc = re.match(var_1int,nbres[0])
                if not proc:
-                  print '\nCould not parse the following polyline record: '+core[icore+irec].strip()
+                  print( '\nCould not parse the following polyline record: '+core[icore+irec].strip() )
                   sys.exit(1)
             nbres[0] = float(proc.group('number'))
             procd = re.match(var_1dbl,nbres[1])
@@ -275,7 +275,7 @@ def getXYn(file):
       if not proc:
          proc = re.match(var_2dbl,core[icore]+' ')
          if not proc:
-            print '\nCould not parse the first record: '+core[icore]
+            print( '\nCould not parse the first record: '+core[icore] )
             sys.exit(1)
          else: fileType = 'xy'
       else: fileType = 'xyz'
@@ -289,13 +289,13 @@ def getXYn(file):
       if fileType == 'xy':
          proc = re.match(var_2dbl,core[icore]+' ')
          if not proc:
-            print '\nCould not parse the following xyz record: '+core[icore]
+            print( '\nCould not parse the following xyz record: '+core[icore] )
             sys.exit(1)
          xyz.append([float(proc.group('number1')),float(proc.group('number2'))])
       elif fileType == 'xyz':
          proc = re.match(var_3dbl,core[icore]+' ')
          if not proc:
-            print '\nCould not parse the following xyz record: '+core[icore]
+            print( '\nCould not parse the following xyz record: '+core[icore] )
             sys.exit(1)
          xyz.append([float(proc.group('number1')),float(proc.group('number2')),float(proc.group('number3'))])
       icore += 1

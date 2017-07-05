@@ -109,7 +109,7 @@ def parseArrayFrame(s,size=-1):
                frameA = range( frameA[0],frameA[1]+1,frameA[2] )
       elif procr: frameA = ( float(procr.group('n')), )
       else:
-         print '... could not parse the point <' + node[0] + '> from the string "' + s + '"'
+         print( '... could not parse the point <' + node[0] + '> from the string "' + s + '"' )
          sys.exit(1)
 
       # ~~> Final packing
@@ -168,8 +168,8 @@ def parseArrayPoint(s,size=-1):
          if len(xy) == 2: pointA = ( float(xy[0]),float(xy[1]) )
          #if len(xy) == 3: pointA = ( float(xy[0]),float(xy[1]),float(xy[2]) )
          if len(xy) != 2:
-            print '... we are not allowing anything anything but a pair (x,y). You have: <' + node[0] + '>from the string "' + s + '"'
-            print '   +> if you need (x,y,z) you should use a depth above plan 0: (x,y)@z#0'
+            print( '... we are not allowing anything anything but a pair (x,y). You have: <' + node[0] + '>from the string "' + s + '"' )
+            print( '   +> if you need (x,y,z) you should use a depth above plan 0: (x,y)@z#0' )
             sys.exit(1)
       elif proce:
          pointA = []
@@ -178,12 +178,12 @@ def parseArrayPoint(s,size=-1):
          if len(xy) == 2: pointA = ( int(xy[0]),int(xy[1]) )
          elif len(xy) == 3: pointA = ( int(xy[0]),int(xy[1]),int(xy[2]) )
          else:
-            print '... could not parse the number of re-sampling steps. You have: <' + node[0] + '>from the string "' + s + '"'
+            print( '... could not parse the number of re-sampling steps. You have: <' + node[0] + '>from the string "' + s + '"' )
             sys.exit(1)
          points.append( pointA )
          continue
       else:
-         print '... could not parse the point <' + node[0] + '> from the string "' + s + '"'
+         print( '... could not parse the point <' + node[0] + '> from the string "' + s + '"' )
          sys.exit(1)
 
       # ~~> Is it a depth d or a plane p or both
@@ -232,7 +232,7 @@ def parseArrayGrid(s,size):
    grids = []
    minz = 0.; maxz = 0.
    minp = 0; maxp = 0
-   
+
    if len(size) == 3: (minx,miny),(maxx,maxy),(minp,maxp) = size
    elif len(size) == 2:
       if len(size[0]) == 2: (minx,miny),(maxx,maxy) = size
@@ -263,7 +263,7 @@ def parseArrayGrid(s,size):
    # ~~ Decoding of user entrance ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    s2g = parseArrayPoint(s)
    if gcd(len(s2g),3) != 3:
-      print '... could not parse your grid . "' + s + '". It should be triplets made of 2 points (;)(;) and an array of resampling steps {;}.'
+      print( '... could not parse your grid . "' + s + '". It should be triplets made of 2 points (;)(;) and an array of resampling steps {;}.' )
       sys.exit(1)
    for i in range(len(s2g)/3):
       pta,ptb,np = s2g[3*i:3*(i+1)]
@@ -295,13 +295,13 @@ def parseArrayPaires(s):
          if len(xy) == 2: pointA = ( float(xy[0]),float(xy[1]) )
          #if len(xy) == 3: pointA = ( float(xy[0]),float(xy[1]),float(xy[2]) )
          if len(xy) != 2:
-            print '... we are not allowing anything anything but a pair (x,y). You have: <' + node[0] + '>from the string "' + s + '"'
-            print '   +> if you need (x,y,z) you should use a depth above plan 0: (x,y)@z#0'
+            print( '... we are not allowing anything anything but a pair (x,y). You have: <' + node[0] + '>from the string "' + s + '"' )
+            print( '   +> if you need (x,y,z) you should use a depth above plan 0: (x,y)@z#0' )
             sys.exit(1)
       elif proce:
          pointA = []
       else:
-         print '... could not parse the point <' + node[0] + '> from the string "' + s + '"'
+         print( '... could not parse the point <' + node[0] + '> from the string "' + s + '"' )
          sys.exit(1)
 
       # ~~> Final packing
@@ -320,22 +320,22 @@ if __name__ == "__main__":
 
    # ~~ space ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if True:    # S.E.Bourban completed testing on August 25, 2013
-      print '\n\n'
+      print( '\n\n' )
       strings = [ '5','9@2,58#3,18,4#1,4#1,76@0.e-3,8@0.5','(4,5,6),[]#900', '(3;4,5)#[]', '(4;5,6)#[5:4;6;0:-1:2]', \
          '(5)','9@2,58#3,18,(4;7)#1,4#1,(76;4)@1.e-1,[8@(0.5;0.7)','(4;5,6)#[5;6]','(4;5,6)@(-5#3;6)' ]
-      for s in strings: print s,' => ',parseArrayPoint(s)
+      for s in strings: print( s+' => '+repr(parseArrayPoint(s)) )
 
    # ~~ time ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if True:   # S.E.Bourban completed testing on August 25, 2013
-      print '\n\n'
+      print( '\n\n' )
       strings = [ '5','[4]','[5,6,7,0]', \
          '(5.6)','(76);(4),[(3.3);4:14:2;0:6;8]' ]
-      for s in strings: print s,' => ',parseArrayFrame(s)
+      for s in strings: print( s+' => '+repr(parseArrayFrame(s)) )
 
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 
@@ -369,7 +369,7 @@ def parseArrayPaires(s):
          else:
             if re.match(var_dist,v) or re.match(var_cote,v) or re.match(var_plan,v): p.append(v)
             else:
-               print '... could not parse the array: ' + s
+               print( '... could not parse the array: ' + s )
                sys.exit(1)
       z.append(p)
 

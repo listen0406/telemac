@@ -45,7 +45,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
@@ -53,41 +53,42 @@ Creates a binary sponge file from a global model (SLF form)
    by interpolating on a given GEO model domain. The time series in
    the SPG file are extracted only at the nodes where the SPONGE mask
    value is more than 0.5.
-      '''))
-   parser.add_argument( "args",nargs=3 )
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s  geo-mask.slf in-result.slf out-sponge.slf \n---------')
+   parser.add_argument( "args", default='', nargs=3 )
    options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    geoFile = options.args[0]
    if not path.exists(geoFile):
-      print '... the provided geoFile does not seem to exist: '+geoFile+'\n\n'
+      print( '... the provided geoFile does not seem to exist: '+geoFile+'\n\n' )
       sys.exit(1)
 
    # Read the new GEO file and its SPONGE MASK variable
-   print '   +> getting hold of the GEO file and of its SPONGE MASK'
+   print( '   +> getting hold of the GEO file and of its SPONGE MASK' )
    geo = SELAFIN(geoFile)
    bat,spg = geo.getVariablesAt( 0,subsetVariablesSLF("BOTTOM: ;SPONGE MASK: ",geo.VARNAMES)[0] )[0:2]
-   print '   +> extracting the masked elements'
+   print( '   +> extracting the masked elements' )
    # Keeping only masked nodes
    MASK = geo.IKLE2[np.where( np.sum(np.in1d(geo.IKLE2,np.sort(np.where( spg > 0. )[0])).reshape(geo.NELEM2,geo.NDP2),axis=1) > 0 )]
    BOR = np.unique(MASK) + 1
 
    # Find corresponding (x,y) for the mask
-   print '   +> getting hold of the GEO file and of its bathymetry'
+   print( '   +> getting hold of the GEO file and of its bathymetry' )
    xys = np.vstack( (geo.MESHX[BOR-1],geo.MESHY[BOR-1]) ).T
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    slfFile = options.args[1]
    if not path.exists(geoFile):
-      print '... the provided slfFile does not seem to exist: '+slfFile+'\n\n'
+      print( '... the provided slfFile does not seem to exist: '+slfFile+'\n\n' )
       sys.exit(1)
    slf = SELAFIN(slfFile)
    slf.setKDTree()
    slf.setMPLTri()
 
-   print '   +> support extraction'
+   print( '   +> support extraction' )
    # Extract triangles and weigths in 2D
    support2d = []
    ibar = 0; pbar = ProgressBar(maxval=len(xys)).start()
@@ -132,7 +133,7 @@ Creates a binary sponge file from a global model (SLF form)
    bnd.NPOIN3 = bnd.NPOIN2*slf.NPLAN
    bnd.IPARAM = [0,0,0,0,0,0,bnd.NPLAN,0,0,0]
    bnd.IPOB2 = BOR   # /!\ Note that IPOBO keeps the original numbering
-   print '   +> masking and setting connectivity'
+   print( '   +> masking and setting connectivity' )
    # Set the array that only includes elements of geo.IKLE2 with at least two nodes in BOR
    IKLE2 = MASK
    # ~~> re-numbering IKLE2 as a local connectivity matrix
@@ -158,14 +159,14 @@ Creates a binary sponge file from a global model (SLF form)
    bnd.MESHX = geo.MESHX[BOR-1]
    bnd.MESHY = geo.MESHY[BOR-1]
 
-   print '   +> writing header'
+   print( '   +> writing header' )
    # Write header
    bnd.appendHeaderSLF()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ writes BND core ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '   +> setting variables'
+   print( '   +> setting variables' )
    # TIME and DATE extraction
    bndDATES = slf.DATETIME
    bndTIMES = slf.tags['times']
@@ -174,7 +175,7 @@ Creates a binary sponge file from a global model (SLF form)
    vars = subsetVariablesSLF("ELEVATION Z: ;VELOCITY U: ;VELOCITY V: ;SALINITY: ;TEMPERATURE: ",slf.VARNAMES)
 
    # Read / Write data, one time step at a time to support large files
-   print '   +> reading / writing variables'
+   print( '   +> reading / writing variables' )
    pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
    zeros = np.zeros((bnd.NPOIN3,1),dtype=np.float)
    for t in range(len(slf.tags['times'])):
@@ -200,7 +201,7 @@ Creates a binary sponge file from a global model (SLF form)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

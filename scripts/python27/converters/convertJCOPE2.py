@@ -1,4 +1,10 @@
 #!/usr/bin/env python
+# _____           __________________________________________________
+# ____/ Python 3 /_________________________________________________/
+#
+# necessrary for un-ended prints
+from __future__ import print_function
+
 """@author Sebastien E. Bourban and Noemie Durand
 """
 """@note ... this work is based on a collaborative effort between
@@ -43,8 +49,8 @@ from utils.progressbar import ProgressBar
 try:
    from pydap.client import open_url
 except:
-   print '... you are in bad luck !'
-   print '  ~>  you need the pydap library unzipped locally'
+   print( '... you are in bad luck !' )
+   print( '  ~>  you need the pydap library unzipped locally' )
    sys.exit(1)
 
 
@@ -72,20 +78,21 @@ class JCOPE2():
       jcope2root = 'http://apdrc.soest.hawaii.edu/dods/public_data/FRA-JCOPE2'
 
       # ~~~~ Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Extract JCOPE2 time records\n'
+      print( '     +> Extract JCOPE2 time records\n' )
       self.experiments = []
       experiment = {} # /!\ only one time period covered at this stage
       for jvar in jcope2vars:
          jcope2url = jcope2root+'/'+jvar
          jcope2data = open_url(jcope2url)
          NIT = jcope2data['time'].shape[0]
-         print '        x '+str(NIT)+' records from '+jcope2url,
+         # /!\ the following print statement requires __future__
+         print( '        x '+str(NIT)+' records from '+jcope2url, end='' )
          ITs = []
          ATs = []
          for itime in range(NIT):
             d = datetime(jcope2date[0],jcope2date[1],jcope2date[2])+timedelta(itime)
-            if itime == 0: print ' from: ',str(d),
-            if itime == NIT-1: print ' to: ',str(d)
+            if itime == 0: print( ' from: ' + str(d), end='' )
+            if itime == NIT-1: print( ' to: ' + str(d) )
             if self.moddates[0] <= d and d <= self.moddates[1]:
                ITs.append(itime)
                ATs.append(d)
@@ -93,11 +100,11 @@ class JCOPE2():
             for ivar in jcope2data.keys():
                if ivar not in [ 'time', 'lev', 'lat', 'lon' ]: experiment.update( {ivar:jcope2data[ivar]} )
          else:
-            print '... I could not find the time to do your work'
-            print '  ~>  you may need to select a different time period'
+            print( '... I could not find the time to do your work' )
+            print( '  ~>  you may need to select a different time period' )
             sys.exit(1)
       self.experiments.append((experiment,NIT,ITs,ATs))
-      print '\n'
+      print( '\n' )
 
 
    def getHeaderJCOPE2(self,bounds):
@@ -106,7 +113,7 @@ class JCOPE2():
       self.slf3d = SELAFIN('')     # slf3d
       self.slf2d = SELAFIN('')     # slf2d surface
 
-      print '     +> Set SELAFIN Variables'
+      print( '     +> Set SELAFIN Variables' )
       self.slf3d.TITLE = ''
       self.slf3d.NBV1 = 6
       self.slf3d.NVAR = 6
@@ -127,17 +134,17 @@ class JCOPE2():
       # ~~~~ Grid coordinates ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
       # ~~> the whole of the 2D grid sizes
-      print '     +> Extract JCOPE2 sizes'
+      print( '     +> Extract JCOPE2 sizes' )
       # /!\ 't' gives me access to NPLAN in 3D
       jcope2data = self.experiments[0][0]['temp']
       NX1D = jcope2data['lon'].shape[0]
       NY1D = jcope2data['lat'].shape[0]
-      print '     +> Extract JCOPE2 mesh'
+      print( '     +> Extract JCOPE2 mesh' )
       lonX1D = jcope2data['lon'].data[0:NX1D]
       latY1D = jcope2data['lat'].data[0:NY1D]
       # ~~> no correction for lat,lon
       # ~~> subset for the SELAFIN
-      print '     +> Set SELAFIN mesh'
+      print( '     +> Set SELAFIN mesh' )
       self.jcope2ilon = np.where(( lonX1D >= bounds[0][1] )*( lonX1D <= bounds[1][1] ))[0]
       self.jcope2ilat = np.where(( latY1D >= bounds[0][0] )*( latY1D <= bounds[1][0] ))[0]
       x = lonX1D[ self.jcope2ilon ]
@@ -146,7 +153,7 @@ class JCOPE2():
       NY1D = len(y)
 
       # ~~~~ MESH sizes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Set SELAFIN sizes'
+      print( '     +> Set SELAFIN sizes' )
       # ~~> 3D
       self.slf3d.NPLAN = jcope2data['lev'].shape[0]
       self.ZPLAN = jcope2data['lev'][0:self.slf3d.NPLAN][::-1] # I do not know any other way
@@ -168,7 +175,7 @@ class JCOPE2():
       self.slf2d.IPARAM = [ 0,0,0,0,0,0,            1,     0,0,0 ]
 
       # ~~~~ Connectivity ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Set the default SELAFIN IKLE 3D'
+      print( '     +> Set the default SELAFIN IKLE 3D' )
       ielem = 0; pbar = ProgressBar(maxval=self.slf3d.NELEM3).start()
       self.slf3d.IKLE3 = np.zeros((self.slf3d.NELEM3,self.slf3d.NDP3),dtype=np.int)
       for k in range(1,self.slf3d.NPLAN):
@@ -197,7 +204,7 @@ class JCOPE2():
       self.slf2d.IKLE3 = np.compress( [ True,True,True,False,False,False ], self.slf3d.IKLE3[0:self.slf3d.NELEM2], axis=1 ) #.reshape((self.slf3d.NELEM2,self.slf3d.NDP2))
 
       # ~~~~ Boundaries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Set SELAFIN IPOBO'
+      print( '     +> Set SELAFIN IPOBO' )
       pbar = ProgressBar(maxval=NX1D+NY1D).start()
       IPOB2 = np.zeros(self.slf3d.NPOIN2,dtype=np.int)
       # ~~> along the x-axis (lon)
@@ -218,7 +225,7 @@ class JCOPE2():
 
       # ~~~~ Connectivity ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       # /!\ 'el' gives me access to the real mesh removing elements with -99 values
-      print '     +> Mask the non-values from the SELAFIN IKLE'
+      print( '     +> Mask the non-values from the SELAFIN IKLE' )
       jcope2data = self.experiments[0][0]['el']
       var = np.swapaxes( jcope2data['el'].data[0,0,self.jcope2ilat[0]:self.jcope2ilat[-1]+1,self.jcope2ilon[0]:self.jcope2ilon[-1]+1][0], 1,2).ravel()
       # ~> the elements you wish to keep
@@ -257,7 +264,7 @@ class JCOPE2():
       self.slf3d.IPOB3 = np.ravel(np.add(np.repeat(self.slf2d.IPOB2,self.slf3d.NPLAN).reshape((self.slf2d.NPOIN2,self.slf3d.NPLAN)),self.slf2d.NPOIN2*np.arange(self.slf3d.NPLAN)).T)
 
       # ~~~~ Mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Set SELAFIN mesh'
+      print( '     +> Set SELAFIN mesh' )
       self.slf3d.MESHX = np.tile(x,NY1D).reshape(NY1D,NX1D).T.ravel()[self.MASK2] + 0.042
       self.slf3d.MESHY = np.tile(y,NX1D)[self.MASK2] + 0.042
       self.slf2d.MESHX = self.slf3d.MESHX
@@ -271,7 +278,7 @@ class JCOPE2():
       ilon = [ self.jcope2ilon[0], self.jcope2ilon[-1]+1 ]
 
       # ~~~~ Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Extract JCOPE2 time records'
+      print( '     +> Extract JCOPE2 time records' )
       self.slf3d.tags = { 'times':[] }
       # ~~~~ Start Date and Time ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       self.slf3d.tags['times'] = 86400.0 * np.arange(nbar)
@@ -282,7 +289,7 @@ class JCOPE2():
       self.slf2d.IPARAM[9] = 1
 
       #a = np.arange(40).reshape(5,8)[::-1].ravel()  # 5 plans, 8 points
-      print '     +> Write SELAFIN headers'
+      print( '     +> Write SELAFIN headers' )
       if not only2D:
          self.slf3d.fole = {}
          self.slf3d.fole.update({ 'hook': open('t3d_'+rootName,'wb') })
@@ -299,7 +306,7 @@ class JCOPE2():
       # ~~~~ Time loop(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       #var3d = np.zeros(self.slf3d.NPOIN3,dtype=np.float)
       #var2d = np.zeros(self.slf2d.NPOIN3,dtype=np.float)
-      print '     +> Write SELAFIN cores'
+      print( '     +> Write SELAFIN cores' )
       ibar = 0; pbar = ProgressBar(maxval=6*nbar).start()
       for e in self.experiments:
          jcope2data = e[0]
@@ -403,17 +410,20 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+72*'~'+'\n'
+   print( '\n\nInterpreting command line options\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Download JCOPE2 data into a SELAFIN file\n
-Example 1: Extract about 80 days of 2D results only from January 2, 1993.
-> convertJCOPE2.py --from 1993-01-02 --stop 1993-03-25 --bl 34,140 --tr 41,147 -r jcope2-80d.slf --2d\n
-Example 2: Extract 4 months from both 2D and 3D dataset
-> convertJCOPE2.py --from 1993-01-02 --stop 1993-05-02 --bl 34,140 --tr 41,147 -r jcope2-4m1993.slf
-> convertJCOPE2.py --from 1993-01-02 --stop 1993-05-02 --bl 10,108 --tr 62,180 -r visu-jcope2-4m1993.slf
-      '''))
+Download JCOPE2 data into a SELAFIN file
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [options]\n---------',
+      epilog=('''\nexamples:\n---------
+1: Extract about 80 days of 2D results only from January 2, 1993.
+      => convertJCOPE2.py --from 1993-01-02 --stop 1993-03-25 --bl 34,140 --tr 41,147 -r jcope2-80d.slf --2d
+2: Extract 4 months from both 2D and 3D dataset
+      => convertJCOPE2.py --from 1993-01-02 --stop 1993-05-02 --bl 34,140 --tr 41,147 -r jcope2-4m1993.slf
+      => convertJCOPE2.py --from 1993-01-02 --stop 1993-05-02 --bl 10,108 --tr 62,180 -r visu-jcope2-4m1993.slf
+---------'''))
    parser.add_argument(\
       "-r", "--root",dest="rootName",default='jcope2.slf',required=True,
       help="root name used for the output" )
@@ -439,12 +449,12 @@ Example 2: Extract 4 months from both 2D and 3D dataset
    if options.tfrom != None:
       for i in options.tfrom.split('-'): period[0].append(int(i))
    else:
-      print '... could not find your from date. Please use --from option (- delimited, no spaces).\n\n'
+      print( '... could not find your from date. Please use --from option (- delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.tstop != None:
       for i in options.tstop.split('-'): period[1].append(int(i))
    else:
-      print '... could not find your stop date. Please use --stop option (- delimited, no spaces).\n\n'
+      print( '... could not find your stop date. Please use --stop option (- delimited, no spaces).\n\n' )
       sys.exit(1)
 
    # arbitrary box (small pieve of the atlantic side of Mexico)
@@ -452,12 +462,12 @@ Example 2: Extract 4 months from both 2D and 3D dataset
    if options.blcorner != None:
       for i in options.blcorner.split(','): modelbox[0].append(int(i))
    else:
-      print '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n'
+      print( '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.trcorner != None:
       for i in options.trcorner.split(','): modelbox[1].append(int(i))
    else:
-      print '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n'
+      print( '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n' )
       sys.exit(1)
 
    # rootName
@@ -469,24 +479,22 @@ Example 2: Extract 4 months from both 2D and 3D dataset
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nProcessing header (mesh, connectivity, etc.)\n'
+   print( '\n\n'+'~'*72+'\n' )
+   print( '\nProcessing header (mesh, connectivity, etc.)\n' )
    jc2slf = JCOPE2(period)
    jc2slf.getHeaderJCOPE2(modelbox)
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nProcessing core variables (time record, variables, etc.)\n'
+   print( '\n\n'+'~'*72+'\n' )
+   print( '\nProcessing core variables (time record, variables, etc.)\n' )
    tic = time.time()
-   print '\nExtraction start time:   '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(tic))
+   print( '\nExtraction start time:   '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(tic)) )
    jc2slf.putContent(rootName,only2D)
    toc = time.time()
-   print '\nExtraction end time:     '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(toc))
-   print '___________\nDuration:     '+str(int(toc-tic))+' seconds\n'
+   print( '\nExtraction end time:     '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(toc)) )
+   print( '___________\nDuration:     '+str(int(toc-tic))+' seconds\n' )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

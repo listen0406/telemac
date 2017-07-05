@@ -58,14 +58,27 @@ def main(action=None):
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
-   parser = ArgumentParser(\
-      formatter_class=RawDescriptionHelpFormatter,
-      description=('''\n
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
+   if action == None:
+      parser = ArgumentParser(\
+         formatter_class=RawDescriptionHelpFormatter,
+         description=('''\n
 Tools for handling KENUE files and related in python
-      '''))
-   parser.add_argument( "args",nargs='*' )
-   # valid for i2s / i3s
+         '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s action [options] BlueKenueFile(s)\n---------',
+         epilog=(''))
+      # valid for i2s / i3s
+      parser.add_argument( "action", default=None, \
+         choices=['i2s','i3s'] )
+   else:
+      parser = ArgumentParser(\
+         formatter_class=RawDescriptionHelpFormatter,
+         description=('''\n
+One of the tools to handle KENUE files and related in python
+         '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s [options] BlueKenueFile(s)\n---------',
+         epilog=(''))
+      parser.set_defaults(action=action)
    parser.add_argument(\
       "--replace",action="store_true",dest="freplace",default=False,
       help="if present, the output file will eventualy replace the input file" )
@@ -93,55 +106,56 @@ Tools for handling KENUE files and related in python
    parser.add_argument(\
       "--ll2sph",dest="ll2sph",default=None,
       help="convert from longitude-latitude to spherical" )
+   parser.add_argument( "args", metavar='BlueKenue file(s)',nargs="+" )
 
    options = parser.parse_args()
-   if not action is None:
-       options.args.insert(0, action)
-   if len(options.args) < 1:
-      print '\nThe name of one file at least is required\n'
-      parser.print_help()
-      sys.exit(1)
+   #if not action is None:
+   #    options.args.insert(0, action)
+   #if len(options.args) < 1:
+   #   print( '\nThe name of one file at least is required\n' )
+   #   parser.print_help()
+   #   sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   codeName = options.args[0]
+   codeName = options.action
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of I2S / I3S ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if codeName in ['i2s','i3s'] :
 
       if not options.freplace:
-         if len(options.args) != 3:
-            print '\nThe code ',codeName,' (without --replace) uses a minimum of 2 argumensts, aside from the options\n'
+         if len(options.args) != 2:
+            print( '\nThe code '+codeName+' (without --replace) uses a minimum of 2 argumensts, aside from the options\n' )
             parser.print_help()
             sys.exit(1)
-         insFiles = [ options.args[1] ]
-         outFile = options.args[2]
+         insFiles = [ options.args[0] ]
+         outFile = options.args[1]
       else:
-         insFiles = options.args[1:]
+         insFiles = options.args
          outFile = "smooth-tmp.i2s"
 
       for insFile in insFiles:
 
          insFile = path.realpath(insFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
-         print '\n\nProcessing ' + path.basename(insFile) + ' within ' + path.dirname(insFile) + '\n'+'~'*72+'\n'
+         print( '\n\nProcessing ' + path.basename(insFile) + ' within ' + path.dirname(insFile) + '\n'+'~'*72+'\n' )
          ins = InS( insFile )
          if options.sph2ll != None: ins.sph2ll(options.sph2ll.split(":"))
          if options.ll2sph != None: ins.ll2sph(options.ll2sph.split(":"))
          if options.fclock:
-            print '\nMake closed loops clockwise'
+            print( '\nMake closed loops clockwise' )
             ins.makeClockwise()
          if options.faclock:
-            print '\nMake closed loops anti-clockwise'
+            print( '\nMake closed loops anti-clockwise' )
             ins.makeAntiClockwise()
          #if options.fduplicates:
-         #   print '\nRemove duplicates'
+         #   print( '\nRemove duplicates' )
          #   ins.removeDuplicates()
          #if options.fduplangles:
-         #   print '\nRemove return angles'
+         #   print( '\nRemove return angles' )
          #   ins.removeDuplangles()
          if options.fsubdivise != None:
-            print '\nSubdivise and average'
+            print( '\nSubdivise and average' )
             ins.smoothSubdivise(float(options.fsubdivise))
          if options.fsubsample != None:
             distance = ''; angle = ''
@@ -149,10 +163,10 @@ Tools for handling KENUE files and related in python
                if "dist" in dw.split('=')[0]: distance = dw.split('=')[1]
                if "angl" in dw.split('=')[0]: angle = dw.split('=')[1]
             if distance != '':
-               print '\nSubsample based on proximity'
+               print( '\nSubsample based on proximity' )
                ins.smoothSubsampleDistance(float(distance))
             if angle != '':
-               print '\nSubsample based on flatness'
+               print( '\nSubsample based on flatness' )
                ins.smoothSubsampleAngle(float(angle))
 
          ins.putContent( outFile )
@@ -162,12 +176,12 @@ Tools for handling KENUE files and related in python
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\nDo not know what to do with this code name: ',codeName
+      print( '\nDo not know what to do with this code name: '+codeName )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
    sys.exit(0)
 
 if __name__ == "__main__":

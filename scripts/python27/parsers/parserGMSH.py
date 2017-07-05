@@ -139,15 +139,15 @@ class MSH(SELAFIN):
       proc = re.match(self.frst_keys,line)
       if proc:
          if proc.group('key') != "MeshFormat":
-            print '... Could not recognise your MSH file format. Missing MeshFormat key.'
+            print( '... Could not recognise your MSH file format. Missing MeshFormat key.' )
             sys.exit(1)
          line = file.next().split()
          if line[0] != "2.2":
-            print '... Could not read your MSH file format. Only the version 2.2 is allowed.'
+            print( '... Could not read your MSH file format. Only the version 2.2 is allowed.' )
             sys.exit(1)
          fileType = int(line[1])
          if fileType == 1:
-            print '... I have never done this before. Do check it works'
+            print( '... I have never done this before. Do check it works' )
             line = file.next()
             l,isize,chk = unpack('>i',line.read(4+4+4))
          floatSize = int(line[2])
@@ -156,7 +156,7 @@ class MSH(SELAFIN):
       proc = re.match(self.last_keys,line)
       if proc:
          if proc.group('key') != "MeshFormat":
-            print '... Could not complete reading the header of you MSH file format. Missing EndMeshFormat key.'
+            print( '... Could not complete reading the header of you MSH file format. Missing EndMeshFormat key.' )
             sys.exit(1)
 
       # ~~ Loop on sections ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,13 +165,13 @@ class MSH(SELAFIN):
          except: break
          proc = re.match(self.frst_keys,line)
          if not proc:
-            print '... Was expecting a new Section starter. Found this instead: ',line
+            print( '... Was expecting a new Section starter. Found this instead: '+line )
             sys.exit(1)
          key = proc.group('key')
 
       # ~~ Section Nodes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          if key == "Nodes":
-            print '     +> mesh x,y,z'
+            print( '     +> mesh x,y,z' )
             NPOIN = int(file.next())
             if self.file['float'][0] == 'd':
                MESHX = np.zeros(NPOIN,dtype=np.float64)
@@ -199,7 +199,7 @@ class MSH(SELAFIN):
 
       # ~~ Section Nodes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          elif proc.group('key') == "Elements":
-            print '     +> renumbered connectivity'
+            print( '     +> renumbered connectivity' )
             NELEM = int(file.next())
             IKLE2 = - np.ones((NELEM,3),dtype=np.int)
             for i in range(NELEM):
@@ -223,22 +223,22 @@ class MSH(SELAFIN):
       proc = re.match(self.last_keys,line)
       if proc:
          if proc.group('key') != key:
-            print '... Could not complete reading the header of you MSH file format. Missing ',key,' end key.'
+            print( '... Could not complete reading the header of you MSH file format. Missing '+key+' end key.' )
             sys.exit(1)
 
       # ~~> sizes
-      print '     +> sizes'
+      print( '     +> sizes' )
       self.NDP3 = 3; self.NDP2 = 3; self.NPLAN = 1
       self.NELEM3 = self.NELEM2; self.NPOIN3 = self.NPOIN2
       self.IKLE3 = self.IKLE2
       self.IPARAM = [ 0,0,0,0,0,0,            1,     0,0,0 ]
 
-      print '     +> boundaries'
+      print( '     +> boundaries' )
       # ~~> establish neighborhood
       neighbours = Triangulation(self.MESHX,self.MESHY,self.IKLE3).get_cpp_triangulation().get_neighbors()
       # ~~> build the enssemble of boundary segments
       ebounds = []
-      #print '        - identify'
+      #print( '        - identify' )
       #pbar = ProgressBar(maxval=self.NELEM3).start()
       #for i in range(self.NELEM3):
       #   if neighbours[i,0] < 0: ebounds.append([self.IKLE3[i][0],self.IKLE3[i][1]])
@@ -247,10 +247,10 @@ class MSH(SELAFIN):
       #   pbar.update(i)
       #pbar.finish()
       # ~~> assemble the enssemble of boundary segments
-      #print '        - assemble'
+      #print( '        - assemble' )
       #pbounds = polygons.joinSegments(ebounds)
       # ~~> define IPOBO from an arbitrary start point
-      #print '        - set'
+      #print( '        - set' )
       self.IPOB3 = np.ones(self.NPOIN3,dtype=np.int)
       #self.IPOB3 = np.zeros(self.NPOIN3,dtype=np.int)
       #iptfr = 0
@@ -269,10 +269,10 @@ class MSH(SELAFIN):
       self.fole.update({ 'endian': ">" })     # big endian
       self.fole.update({ 'float': ('f',4) })  # single precision
 
-      print '     +> Write SELAFIN header'
+      print( '     +> Write SELAFIN header' )
       self.appendHeaderSLF()
 
-      print '     +> Write SELAFIN core'
+      print( '     +> Write SELAFIN core' )
       self.appendCoreTimeSLF(0.0)
       self.appendCoreVarsSLF([self.MESHZ])
       self.fole['hook'].close()
@@ -289,7 +289,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n\
@@ -298,7 +298,7 @@ Tools for handling MSH files when created by the mesh generator GMSH
    parser.add_argument( "args",nargs='*' )
    options = parser.parse_args()
    if len(options.args) < 1:
-      print '\nThe name of and action is required, together with associated arguments\n'
+      print( '\nThe name of and action is required, together with associated arguments\n' )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -311,20 +311,20 @@ Tools for handling MSH files when created by the mesh generator GMSH
 
       # ~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if len(options.args) != 2:
-         print '.. One MSH file name is required\n'
+         print( '.. One MSH file name is required\n' )
          parser.print_help()
          sys.exit(1)
       fileName = options.args[1]
       if not path.exists(fileName):
-         print '... Could not file your MSH file: ',fileName
+         print( '... Could not file your MSH file: '+fileName )
          sys.exit(1)
 
       # ~~ Parse the MSH file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '      ~> scanning your MSH file: ',path.basename(fileName)
+      print( '      ~> scanning your MSH file: '+path.basename(fileName) )
       msh = MSH(fileName)
       head,tail = path.splitext(fileName)
       # ~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '      ~> converting it to a SELAFIN: ',path.basename(fileName)
+      print( '      ~> converting it to a SELAFIN: '+path.basename(fileName) )
       msh.putContent(head+'.slf')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -333,30 +333,30 @@ Tools for handling MSH files when created by the mesh generator GMSH
 
       # ~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if len(options.args) != 2:
-         print '... One i2s/i3s file name is required\n'
+         print( '... One i2s/i3s file name is required\n' )
          parser.print_help()
          sys.exit(1)
       fileName = options.args[1]
       if not path.exists(fileName):
-         print '... Could not file your i2s/i3s file: ',fileName
+         print( '... Could not file your i2s/i3s file: '+fileName )
          sys.exit(1)
 
       # ~~ Parse the i2s/i3s file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '      ~> scanning your MSH file: ',path.basename(fileName)
+      print( '      ~> scanning your MSH file: '+path.basename(fileName) )
       geo = GEO(fileName)
       head,tail = path.splitext(fileName)
       # ~~ Convert to GEO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '      ~> converting it to a SELAFIN: ',path.basename(fileName)
+      print( '      ~> converting it to a SELAFIN: '+path.basename(fileName) )
       geo.putContent(head+'.geo')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\nDo not know what to do with this code name: ',codeName
+      print( '\nDo not know what to do with this code name: '+codeName )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

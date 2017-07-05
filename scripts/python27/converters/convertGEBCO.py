@@ -60,7 +60,7 @@ class GEBCO(SELAFIN):
       self.VARNAMES = ['BOTTOM          ']
       self.VARUNITS = ['M               ']
 
-      print '     +> header'
+      print( '     +> header' )
       # ~~> load header (ASC type)
       gebcofile = open(fname,'r')
       # ~~
@@ -68,22 +68,22 @@ class GEBCO(SELAFIN):
       gline.append(gebcofile.readline().split())
       if gline[-1][0] == "ncols": NX1D = int(gline[-1][1])
       else:
-         print '.. Could not read this file format. Key ncols expected here.'
+         print( '.. Could not read this file format. Key ncols expected here.' )
          sys.exit(1)
       gline.append(gebcofile.readline().split())
       if gline[-1][0] == "nrows": NY1D = int(gline[-1][1])
       else:
-         print '.. Could not read this file format. Key nrows expected here.'
+         print( '.. Could not read this file format. Key nrows expected here.' )
          sys.exit(1)
       gline.append(gebcofile.readline().split())
       if gline[-1][0] == "xllcorner": xllcorner = np.float(gline[-1][1])
       else:
-         print '.. Could not read this file format. Key xllcorner expected here.'
+         print( '.. Could not read this file format. Key xllcorner expected here.' )
          sys.exit(1)
       gline.append(gebcofile.readline().split())
       if gline[-1][0] == "yllcorner": yllcorner = np.float(gline[-1][1])
       else:
-         print '.. Could not read this file format. Key yllcorner expected here.'
+         print( '.. Could not read this file format. Key yllcorner expected here.' )
          sys.exit(1)
       gline.append(gebcofile.readline().split())
       if gline[-1][0] == "cellsize":
@@ -94,23 +94,23 @@ class GEBCO(SELAFIN):
          gline.append(gebcofile.readline().split())
          if gline[-1][0] in ["ydim","dy"]: ydim = np.float(gline[-1][1])
          else:
-            print '.. Could not read this file format. Key ydim expected here.'
+            print( '.. Could not read this file format. Key ydim expected here.' )
             sys.exit(1)
       else:
-         print '.. Could not read this file format. Key cellsize or xdim expected here.'
+         print( '.. Could not read this file format. Key cellsize or xdim expected here.' )
          sys.exit(1)
       gline.append(gebcofile.readline().split())
       if gline[-1][0] == "NODATA_value": NODATA_value = int(gline[-1][1])
       else:
-         print '.. Could not read this file format. Key NODATA_value expected here.'
+         print( '.. Could not read this file format. Key NODATA_value expected here.' )
          sys.exit(1)
       # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       gebcofile.close()
 
-      print '     +> bathymetry'
+      print( '     +> bathymetry' )
       # ~~> load ASCII content, ignoring the header lines
       z = np.loadtxt(fname, skiprows=len(gline)).T.ravel()
-      print '     +> filtered connectivity'
+      print( '     +> filtered connectivity' )
       # ~~> temporary IKLE
       aval = min(z) - 1
       if vals[0] != None: aval = float(vals[0])
@@ -137,7 +137,7 @@ class GEBCO(SELAFIN):
             pbar.update(ielem)
       pbar.finish()
 
-      print '     +> renumbered connectivity'
+      print( '     +> renumbered connectivity' )
       # ~~> intermediate connectivity
       GIKLE = ikle3[np.not_equal(*(np.sort(ikle3).T[0::2]))]
       KNOLG = np.unique( np.ravel(GIKLE) )
@@ -150,7 +150,7 @@ class GEBCO(SELAFIN):
          pbar.update(k)
       pbar.finish()
 
-      print '     +> mesh x,y,z'
+      print( '     +> mesh x,y,z' )
       # ~~> defines grid
       x = xllcorner + xdim * np.arange(NX1D,dtype=np.float) - xdim/2.
       y = yllcorner - ydim * np.arange(NY1D,dtype=np.float) + ydim * NY1D - ydim/2.
@@ -158,7 +158,7 @@ class GEBCO(SELAFIN):
       self.MESHY = np.tile(y,NX1D)[KNOLG]
       self.z = z[KNOLG]
 
-      print '     +> sizes'
+      print( '     +> sizes' )
       # ~~> sizes
       self.NPLAN = 1
       self.NDP2 = 3
@@ -169,12 +169,12 @@ class GEBCO(SELAFIN):
       self.NELEM3 = self.NELEM2
       self.IPARAM = [ 0,0,0,0,0,0,            1,     0,0,0 ]
 
-      print '     +> boundaries'
+      print( '     +> boundaries' )
       # ~~> establish neighborhood
       neighbours = Triangulation(self.MESHX,self.MESHY,self.IKLE3).get_cpp_triangulation().get_neighbors()
       # ~~> build the enssemble of boundary segments
       ebounds = []
-      print '        - identify'
+      print( '        - identify' )
       pbar = ProgressBar(maxval=self.NELEM3).start()
       for i in range(self.NELEM3):
          if neighbours[i,0] < 0: ebounds.append([self.IKLE3[i][0],self.IKLE3[i][1]])
@@ -183,10 +183,10 @@ class GEBCO(SELAFIN):
          pbar.update(i)
       pbar.finish()
       # ~~> assemble the enssemble of boundary segments
-      print '        - assemble'
+      print( '        - assemble' )
       pbounds = polygons.joinSegments(ebounds)
       # ~~> define IPOBO from an arbitrary start point
-      print '        - set'
+      print( '        - set' )
       self.IPOB3 = np.zeros(self.NPOIN3,dtype=np.int)
       iptfr = 0
       for p in pbounds:
@@ -204,10 +204,10 @@ class GEBCO(SELAFIN):
       self.fole.update({ 'endian': ">" })     # big endian
       self.fole.update({ 'float': ('f',4) })  # single precision
 
-      print '     +> Write SELAFIN header'
+      print( '     +> Write SELAFIN header' )
       self.appendHeaderSLF()
 
-      print '     +> Write SELAFIN core'
+      print( '     +> Write SELAFIN core' )
       self.appendCoreTimeSLF(0.0)
       self.appendCoreVarsSLF([self.z])
       self.fole['hook'].close()
@@ -224,12 +224,14 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+72*'~'+'\n'
+   print( '\n\nInterpreting command line options\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Load GEBCO data into a SELAFIN file
-      '''))
+Load GEBCO data (as an ASCII file) into a SELAFIN file
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [options] rootname\n---------',
+      epilog=(''))
    parser.add_argument(\
       "rootName",default='',
       help="specify the root name of the resulting SELAFIN file." )
@@ -259,13 +261,14 @@ Load GEBCO data into a SELAFIN file
    # rootName
    rootName = options.rootName # args[-1]
    if not path.exists(rootName):
-      print '... the provided GEBCO file does not seem to exist: '+rootName+'\n\n'
+      print( '... the provided GEBCO file does not seem to exist: '+rootName+'\n\n' )
       sys.exit(1)
    head,tail = path.splitext(rootName)
 
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nLoading the GEBCO file\n'
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Download the GEBCO file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   print( '\n\n'+72*'~'+'\n' )
+   print( '\nLoading the GEBCO file\n' )
    gebco2slf = GEBCO(rootName,(options.abval,options.beval))
 
    gebco2slf.MESHX = gebco2slf.MESHX + float(options.axp)
@@ -292,14 +295,12 @@ Load GEBCO data into a SELAFIN file
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   print '\n\n\
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n'
-   print '\nConverting into SELAFIN\n'
+   print( '\n\n'+72*'~'+'\n' )
+   print( '\nConverting into SELAFIN\n' )
    gebco2slf.putContent(head+'.slf')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

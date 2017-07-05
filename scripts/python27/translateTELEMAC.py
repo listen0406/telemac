@@ -157,7 +157,7 @@ class dlgBox(QtGui.QWidget) :
       while 1:
          if not self.getNextFile():
             self.Exit()              #> no more input file available
-         print self.outFileName
+         print( self.outFileName )
          if self.getNextText():
             break              #> next translation text in todoLines
          self.endOfFile()
@@ -398,7 +398,7 @@ class dlgBox(QtGui.QWidget) :
             self.Exit()              #> no more input file available
          if self.getNextText():
             break              #> next translation text in todoLines
-         print self.outFileName
+         print( self.outFileName )
          self.endOfFile()
 
       # ~~ Set initial text boxes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -430,10 +430,10 @@ class dlgBox(QtGui.QWidget) :
          self.outFileName = path.splitext(self.outFileName)[0]+'.noe'
          poolLines = self.doneLines
          for line in self.waitLines:
-            print '>'+line[1][0]+line[1][1]+line[1][2]
+            print( '>'+line[1][0]+line[1][1]+line[1][2] )
             poolLines.append(line[1][0]+line[1][1]+line[1][2])
          poolLines.extend(self.leftLines)
-         print poolLines
+         print( repr(poolLines) )
          putFileContent(self.outFileName,poolLines)
       sys.exit(1)
 
@@ -464,7 +464,7 @@ if __name__ == "__main__":
    debug = False
 
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    USETELCFG = ''
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
    PWD = path.dirname(path.dirname(path.dirname(sys.argv[0])))
@@ -483,7 +483,7 @@ Testing ...
       help="specify configuration file, default is systel.cfg" )
    options = parser.parse_args()
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -508,5 +508,5 @@ Testing ...
 
    """      for mod in cfg['COMPILER']['MODULES']:
 # ~~ Scans all source files to build a relation database ~~~~~~~~~~~
-         print '\n\nTranslation of module  ' + mod + '\n'+'~'*72+'\n'
+         print( '\n\nTranslation of module  ' + mod + '\n'+'~'*72+'\n' )
    """

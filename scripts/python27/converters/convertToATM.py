@@ -46,25 +46,26 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-A script to map weather type data contained into a SELAFIN, onto a
-   spatially and time varying SELAFIN file of your choosing (your MESH).
-      '''))
-   parser.add_argument( "args",default='',nargs=3 )
+A script to map weather type data (varying in space and time) contained into
+    a SELAFIN, onto a SELAFIN file of your choosing (your MESH).
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s  geo-mesh.slf in-weather.slf out-weather.slf \n---------')
+   parser.add_argument( "args", default='', nargs=3 )
    options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    geoFile = options.args[0]
    if not path.exists(geoFile):
-      print '... the provided geoFile does not seem to exist: '+geoFile+'\n\n'
+      print( '... the provided geoFile does not seem to exist: '+geoFile+'\n\n' )
       sys.exit(1)
 
 # Find corresponding (x,y) in corresponding new mesh
-   print '   +> getting hold of the GEO file'
+   print( '   +> getting hold of the GEO file' )
    geo = SELAFIN(geoFile)
    xys = np.vstack( (geo.MESHX,geo.MESHY) ).T
 
@@ -72,13 +73,13 @@ A script to map weather type data contained into a SELAFIN, onto a
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    slfFile = options.args[1]
    if not path.exists(slfFile):
-      print '... the provided slfFile does not seem to exist: '+slfFile+'\n\n'
+      print( '... the provided slfFile does not seem to exist: '+slfFile+'\n\n' )
       sys.exit(1)
    slf = SELAFIN(slfFile)
    slf.setKDTree()
    slf.setMPLTri()
 
-   print '   +> support extraction'
+   print( '   +> support extraction' )
    # Extract triangles and weights in 2D
    support2d = []
    ibar = 0; pbar = ProgressBar(maxval=len(xys)).start()
@@ -121,7 +122,7 @@ A script to map weather type data contained into a SELAFIN, onto a
    atm.NPOIN3 = geo.NPOIN2*atm.NPLAN
    atm.NELEM2 = geo.NELEM2
 
-   print '   +> setting connectivity'
+   print( '   +> setting connectivity' )
    if atm.NPLAN > 1:
       atm.NELEM3 = geo.NELEM2*(atm.NPLAN-1)
       atm.IKLE2 = geo.IKLE2
@@ -142,14 +143,14 @@ A script to map weather type data contained into a SELAFIN, onto a
    atm.MESHX = geo.MESHX
    atm.MESHY = geo.MESHY
 
-   print '   +> writing header'
+   print( '   +> writing header' )
    # Write header
    atm.appendHeaderSLF()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ writes ATM core ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '   +> setting variables'
+   print( '   +> setting variables' )
    # TIME and DATE extraction
    atmDATES = slf.DATETIME
    atmTIMES = slf.tags['times']
@@ -173,7 +174,7 @@ A script to map weather type data contained into a SELAFIN, onto a
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

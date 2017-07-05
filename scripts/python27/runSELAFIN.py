@@ -153,45 +153,45 @@ class scanSELAFIN(PARAFINS,chopSELAFIN): # /!\ does not support PARAFINS yet -- 
          chopSELAFIN.updateTIMES(self,tfrom,tstep,tstop)
 
    def printHeader(self):
-      if self.slf.file['endian'] == ">": print 'This file appears to be coded in "big endian"'
-      else: print 'This SELAFIN file appears to be coded in "little endian"'
-      if self.slf.file['float'] == ('f',4): print 5*' '+'and the floats are assumed to be SINGLE PRECISION\n'
-      else: print 5*' '+'and the floats are assumed to be DOUBLE PRECISION\n'
-      print "TITLE        :    <" + self.slf.TITLE + ">"
+      if self.slf.file['endian'] == ">": print( 'This file appears to be coded in "big endian"' )
+      else: print( 'This SELAFIN file appears to be coded in "little endian"' )
+      if self.slf.file['float'] == ('f',4): print( 5*' '+'and the floats are assumed to be SINGLE PRECISION\n' )
+      else: print( 5*' '+'and the floats are assumed to be DOUBLE PRECISION\n' )
+      print( "TITLE        :    <" + self.slf.TITLE + ">" )
       if self.slf.IPARAM[9] == 1:    # /!\ needs proper formatting
-         print "DATE / TIME  : ", \
-         self.slf.DATETIME[2],"-",self.slf.DATETIME[1],"-",self.slf.DATETIME[0]," ", \
-         self.slf.DATETIME[3],":",self.slf.DATETIME[4],":",self.slf.DATETIME[5]
-      if len(self.slf.VARNAMES) > 0: print "VARIABLES    :\n   - " + "\n   - ".join(v+u for v,u in zip(self.slf.VARNAMES,self.slf.VARUNITS))
-      if len(self.slf.CLDNAMES) > 0: print "CLANDESTINES :\n   - " + "\n   - ".join(v+u for v,u in zip(self.slf.CLDNAMES,self.slf.CLDUNITS))
-      print "NUMBERs      :"
-      print "   - NPLAN* = ",self.slf.IPARAM[6],"\n   - NPTFR* = ",self.slf.IPARAM[7],"\n   - IFACE* = ",self.slf.IPARAM[8]
-      print "   - NELEM3 = ",self.slf.NELEM3,"\n   - NPOIN3 = ",self.slf.NPOIN3,"\n   - NDP3   = ",self.slf.NDP3,"\n   - NPLAN  = ",self.slf.NPLAN
-      if self.slf.NPLAN > 1: print "   - NELEM2 = ",self.slf.NELEM2,"\n   - NPOIN2 = ",self.slf.NPOIN2,"\n   - NDP2   = ",self.slf.NDP2
-      if self.slf.NPOIN2 > 0: print "MESH         : / min: [ ",np.min(self.slf.MESHX),";",np.min(self.slf.MESHY),"]  / max: [ ",np.max(self.slf.MESHX),";",np.max(self.slf.MESHY),"]"
-      print "ARRAYs       :"
-      print "   - IKLE  : / min: [ ",np.min(self.slf.IKLE3)+1,"]  / max: [ ",np.max(self.slf.IKLE3)+1,"]",self.slf.IKLE3+1
-      print "   - IPOBO : / min: [ ",np.min(self.slf.IPOB3),"]  / max: [ ",np.max(self.slf.IPOB3),"]",self.slf.IPOB3
+         print( "DATE / TIME  : "+ \
+            str(self.slf.DATETIME[2])+"-"+str(self.slf.DATETIME[1])+"-"+str(self.slf.DATETIME[0])+" "+ \
+            str(self.slf.DATETIME[3])+":"+str(self.slf.DATETIME[4])+":"+str(self.slf.DATETIME[5]) )
+      if len(self.slf.VARNAMES) > 0: print( "VARIABLES    :\n   - " + "\n   - ".join(v+u for v,u in zip(self.slf.VARNAMES,self.slf.VARUNITS)) )
+      if len(self.slf.CLDNAMES) > 0: print( "CLANDESTINES :\n   - " + "\n   - ".join(v+u for v,u in zip(self.slf.CLDNAMES,self.slf.CLDUNITS)) )
+      print( "NUMBERs      :" )
+      print( "   - NPLAN* = "+str(self.slf.IPARAM[6])+"\n   - NPTFR* = "+str(self.slf.IPARAM[7])+"\n   - IFACE* = "+str(self.slf.IPARAM[8]) )
+      print( "   - NELEM3 = "+str(self.slf.NELEM3)+"\n   - NPOIN3 = "+str(self.slf.NPOIN3)+"\n   - NDP3   = "+str(self.slf.NDP3)+"\n   - NPLAN  = "+str(self.slf.NPLAN) )
+      if self.slf.NPLAN > 1: print( "   - NELEM2 = "+str(self.slf.NELEM2)+"\n   - NPOIN2 = "+str(self.slf.NPOIN2)+"\n   - NDP2   = "+str(self.slf.NDP2) )
+      if self.slf.NPOIN2 > 0: print( "MESH         : / min: [ "+str(np.min(self.slf.MESHX))+";"+str(np.min(self.slf.MESHY))+"]  / max: [ "+str(np.max(self.slf.MESHX))+";"+str(np.max(self.slf.MESHY))+"]" )
+      print( "ARRAYs       :" )
+      print( "   - IKLE  : / min: [ "+str(np.min(self.slf.IKLE3)+1)+"]  / max: [ "+str(np.max(self.slf.IKLE3)+1)+"] "+repr(self.slf.IKLE3+1) )
+      print( "   - IPOBO : / min: [ "+str(np.min(self.slf.IPOB3))+"]  / max: [ "+str(np.max(self.slf.IPOB3))+"] "+repr(self.slf.IPOB3) )
 
    def printCore(self):
       for v in range(self.slf.NBV1):
-         print "VARIABLE     : ",self.slf.VARNAMES[v]
+         print( "VARIABLE     : "+self.slf.VARNAMES[v] )
          for t in range(len(self.slf.tags['times'])):
             VARSOR = self.slf.getVariablesAt( t,[self.slf.VARINDEX[v]] )
-            if self.slf.NPOIN2 > 0: print "    / TIME: ",self.slf.tags['times'][t],"/ min:",np.min(VARSOR[0]),"/ max:",np.max(VARSOR[0])
+            if self.slf.NPOIN2 > 0: print( "    / TIME: "+str(self.slf.tags['times'][t])+"/ min:"+str(np.min(VARSOR[0]))+"/ max:"+str(np.max(VARSOR[0])) )
       for v in range(self.slf.NBV2):
-         print "CLANDESTINE  : ",self.slf.CLDNAMES[v]
+         print( "CLANDESTINE  : "+self.slf.CLDNAMES[v] )
          for t in range(len(self.slf.tags['times'])):
             VARSOR = self.slf.getVariablesAt( t,[self.slf.VARINDEX[v+self.slf.NBV1]] )
-            if self.slf.NPOIN2 > 0: print "    / TIME: ",self.slf.tags['times'][t],"/ min:",np.min(VARSOR[0]),"/ max:",np.max(VARSOR[0])
+            if self.slf.NPOIN2 > 0: print( "    / TIME: "+str(self.slf.tags['times'][t])+"/ min:"+str(np.min(VARSOR[0]))+"/ max:"+str(np.max(VARSOR[0])) )
 
    def printTimeSummary(self):
-      print "NUMBER OF TIMES : ",len(self.slf.tags['times'])
-      print "FIRST TIME STEP : ",self.slf.tags['times'][0]
-      print "LAST TIME STEP  : ",self.slf.tags['times'][len(self.slf.tags['times'])-1]
-      if len(self.slf.tags['times']) > 1: print "TIME STEP       : ", \
-         ( self.slf.tags['times'][len(self.slf.tags['times'])-1] - self.slf.tags['times'][0] )/( len(self.slf.tags['times'])-1 )
-      else: print "ONLY ONE TIME FRAME"
+      print( "NUMBER OF TIMES : "+str(len(self.slf.tags['times'])) )
+      print( "FIRST TIME STEP : "+str(self.slf.tags['times'][0]) )
+      print( "LAST TIME STEP  : "+str(self.slf.tags['times'][len(self.slf.tags['times'])-1]) )
+      if len(self.slf.tags['times']) > 1: print( "TIME STEP       : "+ \
+         str( ( self.slf.tags['times'][len(self.slf.tags['times'])-1] - self.slf.tags['times'][0] )/( len(self.slf.tags['times'])-1 ) ) )
+      else: print( "ONLY ONE TIME FRAME" )
 
 class alterSELAFIN(PARAFINS,chopSELAFIN):
 
@@ -344,11 +344,11 @@ class transfSELAFIN(PARAFINS,alterSELAFIN):
       self.slf.appendHeaderSLF()
 
       # ~~> Time stepping
-      print '\n      > Input signal based on:'
-      print '      - ',self.slf.NVAR/2,' direction(s)'
-      print '      - for the following periods:',self.slf.tags['times']
+      print( '\n      > Input signal based on:' )
+      print( '      - '+str(self.slf.NVAR/2)+' direction(s)' )
+      print( '      - for the following periods:'+repr(self.slf.tags['times']) )
       # ~~> Time stepping
-      print '\n      > Going through time (',len(self.history),'time steps) :'
+      print( '\n      > Going through time ('+str(len(self.history))+'time steps) :' )
       pbar = ProgressBar(maxval=len(self.history)).start()
 
       for ti in range(len(self.history)):
@@ -565,35 +565,35 @@ class scanSPECTRAL(scanSELAFIN):
       scanSELAFIN.printHeader(self)
       nd = self.slf.NPOIN3-self.slf.NELEM3
       nf = self.slf.NPOIN3/nd
-      print "FREQUENCIES ",nf," / min: [ ",self.slf.MESHY[0],"]  / max: [ ",self.slf.MESHY[self.slf.NPOIN3-nd],"]"
-      print ' '.join([ repr(i) for i in self.slf.MESHY[0::nd] ])
-      print "DIRECTIONS  ",nd," / angle: ",360./nd
+      print( "FREQUENCIES "+str(nf)+" / min: [ "+str(self.slf.MESHY[0])+"]  / max: [ "+str(self.slf.MESHY[self.slf.NPOIN3-nd])+"]" )
+      print( ' '.join([ repr(i) for i in self.slf.MESHY[0::nd] ]) )
+      print( "DIRECTIONS  "+str(nd)+" / angle: "+str(360./nd) )
 
    def printCore(self,na):
       for v in range(self.slf.NBV1):
-         print "VARIABLE     : ",self.slf.VARNAMES[v]
+         print( "VARIABLE     : "+self.slf.VARNAMES[v] )
          for t in range(len(self.slf.tags['times'])):
             VARSOR = self.slf.getVariablesAt( t,[self.slf.VARINDEX[v]] )
-            print "    / TIME: ",self.slf.tags['times'][t]
+            print( "    / TIME: "+str(self.slf.tags['times'][t]) )
             # na significant figures
             accuracy = np.power(10.0, -na+np.floor(np.log10(abs(np.max(VARSOR)))))
-            print '\nFACTOR ', accuracy
+            print( '\nFACTOR '+ str(accuracy) )
             #spe = np.reshape(np.array((VARSOR/accuracy),dtype=np.int),(self.NPOIN3-self.NELEM3,-1)) # by direction
             spe = np.reshape(np.array((VARSOR/accuracy),dtype=np.int),(self.slf.NPOIN3/(self.slf.NPOIN3-self.slf.NELEM3),-1)) # by frequency
-            for s in spe: print ' '.join([ repr(i).rjust(na+1) for i in s ])
-            print '\n'
+            for s in spe: print( ' '.join([ repr(i).rjust(na+1) for i in s ]) )
+            print( '\n' )
       for v in range(self.slf.NBV2):
-         print "CLANDESTINE  : ",self.slf.CLDNAMES[v]
+         print( "CLANDESTINE  : "+str(self.slf.CLDNAMES[v]) )
          for t in range(len(self.slf.tags['times'])):
             VARSOR = self.slf.getVariablesAt( t,[self.slf.VARINDEX[v+self.slf.NBV1]] )
-            print "    / TIME: ",self.slf.tags['times'][t]
+            print( "    / TIME: "+str(self.slf.tags['times'][t]) )
             # na significant figures
             accuracy = np.power(10.0, -na+np.floor(np.log10(abs(np.max(VARSOR)))))
-            print '\nFACTOR ', accuracy
+            print( '\nFACTOR '+ str(accuracy) )
             #spe = np.reshape(np.array((VARSOR/accuracy),dtype=np.int),(self.NPOIN3-self.NELEM3,-1)) # by direction
             spe = np.reshape(np.array((VARSOR/accuracy),dtype=np.int),(self.slf.NPOIN3/(self.slf.NPOIN3-self.slf.NELEM3),-1)) # by frequency
-            for s in spe: print ' '.join([ repr(i).rjust(na+1) for i in s ])
-            print '\n'
+            for s in spe: print( ' '.join([ repr(i).rjust(na+1) for i in s ]) )
+            print( '\n' )
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -622,10 +622,11 @@ def main(action=None):
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
-   parser = ArgumentParser(\
-      formatter_class=RawDescriptionHelpFormatter,
-      description=('''\n
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
+   if action == None:
+      parser = ArgumentParser(\
+         formatter_class=RawDescriptionHelpFormatter,
+         description=('''\n
 Tools for handling SELAFIN files and TELEMAC binary related in python\n
 Possible actions:\n
    scan        will print information about the SELAFIN, such as variables, their vales etc.
@@ -637,12 +638,20 @@ Possible actions:\n
    merge       will merge two files together, whether they are continuous simulations
                   (same variables) or putting variables together (same time definition)
    subdivide   will subdivide a mesh by one iteration (splitting all triangles in four others)
-      '''))
-   #parser.add_argument(
-   #   dest="action", type=str,
-   #   choices=set(("scan", "spec", "chop", "alter", "merge", "subdivide")),
-   #   help="""Choose one in the list below:
-   parser.add_argument( "args",nargs='*' )
+         '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s action [options] filename(s)\n---------',
+         epilog=(''))
+      parser.add_argument( "code", default=None, \
+         choices=['scan','spec','chop','alter','merge','diff','calcs','crunch','transf','sample','subdivide','tessalate'] )
+   else:
+      parser = ArgumentParser(\
+         formatter_class=RawDescriptionHelpFormatter,
+         description=('''\n
+One of the tools to handle SELAFIN files and TELEMAC binary related in python
+         '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s [options] filename(s)\n---------',
+         epilog=(''))
+      parser.set_defaults(code=action)
    # valid for scan, chop and alter
    parser.add_argument(\
       "-v", "--vars",dest="xvars",default=None,
@@ -742,32 +751,26 @@ Possible actions:\n
    parser.add_argument(\
       "--parallel",action="store_true",dest="parallel",default=False,
       help="if option there, will assume input files have not been recollected, in which case you also need one example of the global file" )
+   parser.add_argument( "args", metavar='SELAFIN file(s)', nargs="+" )
 
    options = parser.parse_args()
-   # Adding the action first if called from alter/scan/chop.py
-   if not action is None:
-       options.args.insert(0,action)
-   if len(options.args) < 1:
-      print '\nThe name of one SELAFIN file at least is required\n'
-      parser.print_help()
-      sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   codeName = options.args[0]
+   codeName = options.code
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of SCAN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if codeName == 'scan':
 
-      slfFiles = options.args[1:]
+      slfFiles = options.args
       for slfFile in slfFiles:
 
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
-            print '\nCould not find the file named: ',slfFile
+            print( '\nCould not find the file named: '+slfFile )
             sys.exit(1)
-         print '\n\nScanning ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+         print( '\n\nScanning ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
          vars = options.xvars
          if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
          slf = scanSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars )
@@ -779,14 +782,14 @@ Possible actions:\n
 # ~~~~ Case of SPECTRAL file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    elif codeName == 'spec':
 
-      slfFiles = options.args[1:]
+      slfFiles = options.args
       for slfFile in slfFiles:
 
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
-            print '\nCould not find the file named: ',slfFile
+            print( '\nCould not find the file named: '+slfFile )
             sys.exit(1)
-         print '\n\nScanning ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+         print( '\n\nScanning ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
          vars = options.xvars
          if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
          slf = scanSPECTRAL( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars )
@@ -801,31 +804,31 @@ Possible actions:\n
       rootFile = None
       if not options.freplace:
          if not options.parallel:
-            if len(options.args) != 3:
-               print '\nThe code "chop" (without --replace) here requires 2 file names\n'
+            if len(options.args) != 2:
+               print( '\nThe code "chop" (without --replace) here requires 2 file names\n' )
                parser.print_help()
                sys.exit(1)
-            slfFiles = [ options.args[1] ]
-            outFile = options.args[2]
+            slfFiles = [ options.args[0] ]
+            outFile = options.args[1]
          else:
-            if len(options.args) != 4:
-               print '\nThe code "chop" (without --replace) here requires 2 file names and 1 file root name for the partition\n'
+            if len(options.args) != 3:
+               print( '\nThe code "chop" (without --replace) here requires 2 file names and 1 file root name for the partition\n' )
                parser.print_help()
                sys.exit(1)
-            slfFiles = [ options.args[1] ]
-            rootFile = options.args[2]
-            outFile = options.args[3]
+            slfFiles = [ options.args[0] ]
+            rootFile = options.args[1]
+            outFile = options.args[2]
       else:
-         slfFiles = options.args[1:]
+         slfFiles = options.args
          outFile = "chop-tmp.slf"
 
       for slfFile in slfFiles:
 
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
-            print '\nCould not find the file named: ',slfFile
+            print( '\nCould not find the file named: '+slfFile )
             sys.exit(1)
-         print '\n\nChoping ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+         print( '\n\nChoping ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
          vars = options.xvars
          if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
          slf = chopSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars, root=rootFile )
@@ -843,31 +846,31 @@ Possible actions:\n
       rootFile = None
       if not options.freplace:
          if not options.parallel:
-            if len(options.args) != 3:
-               print '\nThe code "alter" (without --replace) requires 2 file names\n'
+            if len(options.args) != 2:
+               print( '\nThe code "alter" (without --replace) requires 2 file names\n' )
                parser.print_help()
                sys.exit(1)
-            slfFiles = [ options.args[1] ]
-            outFile = options.args[2]
+            slfFiles = [ options.args[0] ]
+            outFile = options.args[1]
          else:
-            if len(options.args) != 4:
-               print '\nThe code "alter" (without --replace) here requires 2 file names and 1 file root name for the partition\n'
+            if len(options.args) != 3:
+               print( '\nThe code "alter" (without --replace) here requires 2 file names and 1 file root name for the partition\n' )
                parser.print_help()
                sys.exit(1)
-            slfFiles = [ options.args[1] ]
-            rootFile = options.args[2]
-            outFile = options.args[3]
+            slfFiles = [ options.args[0] ]
+            rootFile = options.args[1]
+            outFile = options.args[2]
       else:
-         slfFiles = options.args[1:]
+         slfFiles = options.args
          outFile = "chop-tmp.slf"
 
       for slfFile in slfFiles:
 
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
-            print '\nCould not find the file named: ',slfFile
+            print( '\nCould not find the file named: '+slfFile )
             sys.exit(1)
-         print '\n\nAltering ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+         print( '\n\nAltering ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
          vars = options.xvars
          if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
          slf = alterSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars, root=rootFile  )
@@ -913,37 +916,37 @@ Possible actions:\n
 
       rootFile = None
       if not options.parallel:
-         if len(options.args) < 4:
-            print '\nThe code "merge" requires at leat 2 file names, aside from the options\n'
+         if len(options.args) < 3:
+            print( '\nThe code "merge" requires at leat 2 file names, aside from the options\n' )
             parser.print_help()
             sys.exit(1)
-         slfFiles = options.args[1:len(options.args)-1]
+         slfFiles = options.args[0:len(options.args)-1]
          outFile = options.args[len(options.args)-1]
 
          slfs = SELAFINS()
-         print '\n\nMerging into ' + path.basename(outFile) + ' within ' + path.dirname(outFile) + '\n'+'~'*72+'\n'
+         print( '\n\nMerging into ' + path.basename(outFile) + ' within ' + path.dirname(outFile) + '\n'+'~'*72+'\n' )
          for slfFile in slfFiles:
             slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
             if not path.exists(slfFile):
-               print '\nCould not find the file named: ',slfFile
+               print( '\nCould not find the file named: '+slfFile )
                sys.exit(1)
             slfs.add( slfFile )
 
          slfs.putContent(outFile)
 
       else:
-         if len(options.args) != 4:
-            print '\nThe code "merge" here requires 2 file names and 1 file root name for the partition\n'
+         if len(options.args) != 3:
+            print( '\nThe code "merge" here requires 2 file names and 1 file root name for the partition\n' )
             parser.print_help()
             sys.exit(1)
-         slfFile = options.args[1]
-         rootFile = options.args[2]
-         outFile = options.args[3]
+         slfFile = options.args[0]
+         rootFile = options.args[1]
+         outFile = options.args[2]
 
-         print '\n\nMerging into ' + path.basename(outFile) + ' within ' + path.dirname(outFile) + '\n'+'~'*72+'\n'
+         print( '\n\nMerging into ' + path.basename(outFile) + ' within ' + path.dirname(outFile) + '\n'+'~'*72+'\n' )
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
-            print '\nCould not find the file named: ',slfFile
+            print( '\nCould not find the file named: '+slfFile )
             sys.exit(1)
 
          vars = options.xvars
@@ -967,19 +970,19 @@ Possible actions:\n
 # ~~~~ Case of DIFF ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    elif codeName == 'diff':
 
-      if len(options.args) < 3:
-         print '\nThe code "diff" uses a minimum of 3 argumensts, aside from the options\n'
+      if len(options.args) < 2:
+         print( '\nThe code "diff" uses a minimum of 3 argumensts, aside from the options\n' )
          parser.print_help()
          sys.exit(1)
-      slfFiles = options.args[1:len(options.args)-1]
+      slfFiles = options.args[0:len(options.args)-1]
       outFile = options.args[len(options.args)-1]
 
       slfs = SELAFINS()
-      print '\n\nDifferences into ' + path.basename(outFile) + '\n'+'~'*72+'\n'
+      print( '\n\nDifferences into ' + path.basename(outFile) + '\n'+'~'*72+'\n' )
       for slfFile in slfFiles:
          slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
          if not path.exists(slfFile):
-            print '\nCould not find the file named: ',slfFile
+            print( '\nCould not find the file named: '+slfFile )
             sys.exit(1)
          slfs.add( slfFile )
 
@@ -990,30 +993,30 @@ Possible actions:\n
    elif codeName == 'sample':
       rootFile = None
       if not options.parallel:
-         if len(options.args) < 4:
-            print '\nThe code "sample" requires at least 2 file names and one series of node numbers\n'
+         if len(options.args) < 3:
+            print( '\nThe code "sample" requires at least 2 file names and one series of node numbers\n' )
             parser.print_help()
             sys.exit(1)
-         slfFile = options.args[1]
+         slfFile = options.args[0]
+         outFile = options.args[1]
+         nodList = []
+         for nod in options.args[2].split(" "): nodList.append(int(nod))
+      else:
+         if len(options.args) != 4:
+            print( '\nThe code "sample" here requires 2 file names, 1 file root name for the partition and 1 series of node numbers\n' )
+            parser.print_help()
+            sys.exit(1)
+         slfFile = options.args[0]
+         rootFile = options.args[1]
          outFile = options.args[2]
          nodList = []
          for nod in options.args[3].split(" "): nodList.append(int(nod))
-      else:
-         if len(options.args) != 5:
-            print '\nThe code "sample" here requires 2 file names, 1 file root name for the partition and 1 series of node numbers\n'
-            parser.print_help()
-            sys.exit(1)
-         slfFile = options.args[1]
-         rootFile = options.args[2]
-         outFile = options.args[3]
-         nodList = []
-         for nod in options.args[4].split(" "): nodList.append(int(nod))
 
       slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
       if not path.exists(slfFile):
-         print '\nCould not find the file named: ',slfFile
+         print( '\nCould not find the file named: '+slfFile )
          sys.exit(1)
-      print '\n\nSample ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+      print( '\n\nSample ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
       vars = options.xvars
       if options.xvars != None: vars = cleanQuotes(options.xvars.replace('_',' '))
       slf = chopSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars, root=rootFile )
@@ -1026,66 +1029,66 @@ Possible actions:\n
    elif codeName == 'calcs' or codeName == 'crunch' or codeName == 'transf':
       rootFile = None
       if not options.parallel:
-         if len(options.args) < 3:
-            print '\nThe code "calcs" requires 2 file names\n'
+         if len(options.args) < 2:
+            print( '\nThe code "calcs" requires 2 file names\n' )
             parser.print_help()
             sys.exit(1)
-         slfFile = options.args[1]
-         outFile = options.args[2]
+         slfFile = options.args[0]
+         outFile = options.args[1]
       else:
-         if len(options.args) != 4:
-            print '\nThe code "calcs" requires 2 file names and 1 root file name for parallel inputs\n'
+         if len(options.args) != 3:
+            print( '\nThe code "calcs" requires 2 file names and 1 root file name for parallel inputs\n' )
             parser.print_help()
             sys.exit(1)
-         slfFile = options.args[1]
-         rootFile = options.args[2]
-         outFile = options.args[3]
+         slfFile = options.args[0]
+         rootFile = options.args[1]
+         outFile = options.args[2]
 
       slfFile = path.realpath(slfFile)  #/!\ to do: possible use of os.path.relpath() and comparison with os.getcwd()
       if not path.exists(slfFile):
-         print '\nCould not find the file named: ',slfFile
+         print( '\nCould not find the file named: '+slfFile )
          sys.exit(1)
-      print '\n\nCalculations for ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+      print( '\n\nCalculations for ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
       vars = options.xvars; calcList = []
       if options.xvars != None:
          vars = cleanQuotes(options.xvars.replace('_',' '))
          calcList = vars.split(':')
       if codeName == 'calcs':
          slf = calcsSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), root=rootFile )
-         print '   ~> Assembling the following variables together into the file:'
+         print( '   ~> Assembling the following variables together into the file:' )
          for calc in calcList:
             if calc.upper() in "WATER DEPTH":
-               print '      +> WATER DEPTH'
+               print( '      +> WATER DEPTH' )
                slf.calcWaterDepth()
             if calc.upper() in "KINETIC ENERGY":
-               print '      +> KINETIC ENERGY'
+               print( '      +> KINETIC ENERGY' )
                slf.calcKineticEnergy()
       elif codeName == 'transf':
          slf = transfSELAFIN( slfFile, times = (float(options.tfrom),float(options.tstep),float(options.tstop)), root=rootFile )
-         print '   ~> Computing an animation for the following variable(s):'
+         print( '   ~> Computing an animation for the following variable(s):' )
          for calc in calcList:
             if calc.upper() in "WAVE SURFACE":
-               print '      +> WAVE SURFACE'
+               print( '      +> WAVE SURFACE' )
                #if options.points != None:
                slf.calcFreeSurfaceFromARTEMIS()
             #if calc.upper() in "TIDE SURFACE":
-            #   print '      +> TIDE SURFACE and CURRENTS'
+            #   print( '      +> TIDE SURFACE and CURRENTS' )
             #   slf.calcFreeSurfaceFromTPXO()
       elif codeName == 'crunch':
          slf = crunchSELAFIN( slfFile, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), root=rootFile )
-         print '   ~> Assembling the following variables into the file:'
+         print( '   ~> Assembling the following variables into the file:' )
          for calc in calcList:
             if calc.upper() in "SURFACE RANGE":
-               print '      +> SURFACE RANGE'
+               print( '      +> SURFACE RANGE' )
                slf.calcSurfaceRange()
             if calc.upper() in "MAXIMUM SPEED":
-               print '      +> MAXIMUM SPEED'
+               print( '      +> MAXIMUM SPEED' )
                slf.calcMaximumSpeed()
             if calc.upper() in "TIME OF PEAK":
-               print '      +> TIME OF PEAK'
+               print( '      +> TIME OF PEAK' )
                slf.calcPeakTimeModuloM2()
             if calc.upper() in "RESIDUAL U":
-               print '      +> RESIDUAL U'
+               print( '      +> RESIDUAL U' )
                slf.calcResidualVelocity()
       slf.alterTIMES( mT=float(options.atm),pT=float(options.atp) )
       slf.alterMESH( mX=float(options.axm),pX=float(options.axp),mY=float(options.aym),pY=float(options.ayp) )
@@ -1100,23 +1103,23 @@ Possible actions:\n
    elif codeName == 'subdivide':
 
       if not options.freplace:
-         if len(options.args) != 3:
-            print '\nThe code "subdivide" (without --replace) here requires 2 file names\n'
-            sys.exit(1)
-         slfFile = options.args[1]
-         outFile = options.args[2]
-      else:
          if len(options.args) != 2:
-            print '\nThe code "subdivide" (with --replace) here requires 1 file name at a time\n'
+            print( '\nThe code "subdivide" (without --replace) here requires 2 file names\n' )
             sys.exit(1)
-         slfFile = options.args[1]
+         slfFile = options.args[0]
+         outFile = options.args[1]
+      else:
+         if len(options.args) != 1:
+            print( '\nThe code "subdivide" (with --replace) here requires 1 file name at a time\n' )
+            sys.exit(1)
+         slfFile = options.args[0]
          outFile = "subdivide-tmp.slf"
 
       slfFile = path.realpath(slfFile)
       if not path.exists(slfFile):
-         print '\nCould not find the file named: ',slfFile
+         print( '\nCould not find the file named: '+slfFile )
          sys.exit(1)
-      print '\n\nSubdividing ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n'
+      print( '\n\nSubdividing ' + path.basename(slfFile) + ' within ' + path.dirname(slfFile) + '\n'+'~'*72+'\n' )
       slf = subSELAFIN( slfFile )
       slf.putContent( outFile )
 
@@ -1126,29 +1129,29 @@ Possible actions:\n
 # ~~~~ Case of TESSELLATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    elif codeName == 'tessellate':
       if not options.freplace:
-         if len(options.args) != 3:
-            print '\nThe code "tessellate" here requires one i2s/i3s file and one output slf file\n'
-            sys.exit(1)
-         i3sFile = options.args[1]
-         outFile = options.args[2]
-      else:
          if len(options.args) != 2:
-            print '\nThe code "tessellate" here requires one i2s/i3s file\n'
+            print( '\nThe code "tessellate" here requires one i2s/i3s file and one output slf file\n' )
             sys.exit(1)
-         i3sFile = options.args[1]
+         i3sFile = options.args[0]
+         outFile = options.args[1]
+      else:
+         if len(options.args) != 1:
+            print( '\nThe code "tessellate" here requires one i2s/i3s file\n' )
+            sys.exit(1)
+         i3sFile = options.args[0]
          head,tail = path.splitext(i3sFile)
          outFile = head+'.slf'
 
       i3sFile = path.realpath(i3sFile)
       if not path.exists(i3sFile):
-         print '\nCould not find the file named: ',i3sFile
+         print( '\nCould not find the file named: '+i3sFile )
          sys.exit(1)
 
-      print '\n\nTessellating ' + path.basename(i3sFile) + ' within ' + path.dirname(i3sFile) + '\n'+'~'*72+'\n'
+      print( '\n\nTessellating ' + path.basename(i3sFile) + ' within ' + path.dirname(i3sFile) + '\n'+'~'*72+'\n' )
       i2s = InS( i3sFile )
       IKLE2,IPOB2,MESHX,MESHY = tessellatePoly(i2s,debug=True)
 
-      print '\n\nWriting down the SELAFIN file ' + path.basename(outFile) + '\n'+'~'*72+'\n'
+      print( '\n\nWriting down the SELAFIN file ' + path.basename(outFile) + '\n'+'~'*72+'\n' )
       slf = SELAFIN('')
       slf.TITLE = ''
       slf.NPLAN = 1
@@ -1192,12 +1195,12 @@ Possible actions:\n
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\nDo not know what to do with this code name: ',codeName
+      print( '\nDo not know what to do with this code name: '+codeName )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

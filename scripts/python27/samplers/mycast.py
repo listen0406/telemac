@@ -48,7 +48,7 @@ def whatTimeSLF(instr,ctimes):
    return parseArrayFrame(instr,len(ctimes))
    # TODO: check that you are not breaking anything
    #t = parseArrayFrame(instr,len(ctimes))
-   #if len(t) != 1: print '... the time definition should only have one frame in this case. It is: ',instr,'. I will assume you wish to plot the last frame.'
+   #if len(t) != 1: print( '... the time definition should only have one frame in this case. It is: ',instr,'. I will assume you wish to plot the last frame.' )
    #return [ t[len(t)-1] ]
 
 def whatVarsSLF(instr,vnames):
@@ -65,14 +65,14 @@ def whatSample(inspl,box):
    plans = []
    for grid in parseArrayGrid(inspl,box):
       if grid[0][0] == grid[1][0]:
-         print '... same min(x)=',grid[0][0],' and max(x)=',grid[1][0],' values in: ',inspl,'. I cannot create a box.'
+         print( '... same min(x)='+str(grid[0][0])+' and max(x)='+str(grid[1][0])+' values in: '+repr(inspl)+'. I cannot create a box.' )
          continue # TODO: add exception
       if grid[0][1] == grid[1][1]:
-         print '... same min(y)=',grid[0][1],' and max(y)=',grid[1][1],' values in: ',inspl,'. I cannot create a box.'
+         print( '... same min(y)='+str(grid[0][1])+' and max(y)='+str(grid[1][1])+' values in: '+repr(inspl)+'. I cannot create a box.' )
          continue # TODO: add exception
       if len(grid[0]) > 2:
          if grid[0][2] == grid[1][2]:
-            print '... same min(z)=',grid[0][2],' and max(z)=',grid[1][2],' values in: ',inspl,'. I cannot create a box.'
+            print( '... same min(z)='+str(grid[0][2])+' and max(z)='+str(grid[1][2])+' values in: '+repr(inspl)+'. I cannot create a box.' )
             continue # TODO: add exception
          mx,my,mz = np.meshgrid(np.linspace(grid[0][0], grid[1][0], grid[-1][0]+1),np.linspace(grid[0][1], grid[1][1], grid[-1][1]+1),np.linspace(grid[0][2], grid[1][2], grid[-1][2]+1))
          grids.append((len(mx[0][0]),len(mx[0]),len(mx),np.concatenate(mx),np.concatenate(my),np.concatenate(mz)))
@@ -171,7 +171,7 @@ class castSELAFIN(SELAFIN): # /!\ does not support PARAFINS yet -- because of th
       xyo = []; zpo = []
       for xyi,zpi in parseArrayPoint(whatPOINTS,self.NPLAN):
          if xyi == []:
-            print '... I could not find anything to extract in "',what["extract"].strip(),'" as support for the cross section.'
+            print( '... I could not find anything to extract in "'+what["extract"].strip()+'" as support for the cross section.' )
             sys.exit(1)
          if type(xyi) == type(()): xyo.append(xyi)
          else: xyo.append( (self.MESHX[xyi],self.MESHY[xyi]) )
@@ -213,7 +213,7 @@ class castSELAFIN(SELAFIN): # /!\ does not support PARAFINS yet -- because of th
       xyo = []; zpo = []
       for xyi,zpi in parseArrayPoint(whatPOINTS,self.NPLAN):
          if xyi == []:
-            print '... I could not find anything to extract in "',what["extract"].strip(),'" as support for the cross section.'
+            print( '... I could not find anything to extract in "'+what["extract"].strip()+'" as support for the cross section.' )
             sys.exit(1)
          if type(xyi) == type(()): xyo.append(xyi)
          else: xyo.append( (self.MESHX[xyi],self.MESHY[xyi]) )
@@ -264,7 +264,7 @@ class castSELAFIN(SELAFIN): # /!\ does not support PARAFINS yet -- because of th
       xyo = []; zpo = []
       for xyi,zpi in parseArrayPoint(whatPOINTS,self.NPLAN):
          #if xyi != []:
-         #   print '... I will assume that all 2D nodes are considered at this stage.'
+         #   print( '... I will assume that all 2D nodes are considered at this stage.' )
          #   sys.exit(1)
          for p in zpi:                         # /!\ common definition of plans
             if p not in zpo: zpo.append(p)     # /!\ only allowing plans for now
@@ -285,8 +285,8 @@ class castSELAFIN(SELAFIN): # /!\ does not support PARAFINS yet -- because of th
          if 'FREE SURFACE' in vname: vars = subsetVariablesSLF('FREE SURFACE',self.VARNAMES)
          if 'SURFACE LIBRE' in vname: vars = subsetVariablesSLF('SURFACE LIBRE',self.VARNAMES)
       if vars == []:
-         print '... Could not find [\'ELEVATION\'] or [\'COTE Z\'] in ',self.VARNAMES
-         print '   +> Your file may not be a 3D file (?)'
+         print( '... Could not find [\'ELEVATION\'] or [\'COTE Z\'] in '+repr(self.VARNAMES) )
+         print( '   +> Your file may not be a 3D file (?)' )
          sys.exit(1)
       return self.IKLE3,self.MESHX,self.MESHY,getValuePolyplanSLF(self.file,self.tags,t,zpo,self.NVAR,self.NPOIN3,self.NPLAN,vars)[0][0]
 
@@ -305,7 +305,7 @@ class castSELAFIN(SELAFIN): # /!\ does not support PARAFINS yet -- because of th
          else: xyo.append( (self.MESHX[xyi],self.MESHY[xyi]) )
          for p in zpi:                         # /!\ common deinition of plans
             if p not in zpo: zpo.append(p)     # /!\ only allowing plans for now
-      if len(zpo) != 1: print '... the vertical definition should only have one plan in this case. It is: ',whatPOINTS,'. I will assume you wish to plot the higher plane.'
+      if len(zpo) != 1: print( '... the vertical definition should only have one plan in this case. It is: '+repr(whatPOINTS)+'. I will assume you wish to plot the higher plane.' )
       # could be more than one variables including v, but only one time frame t and one plan
       data = getValuePolyplanSLF(self.file,self.tags,t,zpo,self.NVAR,self.NPOIN3,self.NPLAN,vars)
       VARSORS = []
@@ -365,28 +365,28 @@ class Caster:
          slf.setMPLTri()
          self.object.update({ what['file']:slf })
       else: # TODO: raise exception
-         print '... do not know how to extract from this format: ' + typl
+         print( '... do not know how to extract from this format: ' + typl )
          sys.exit(1)
 
    def set(self,vref,cast):
       if vref in self.obdata.keys():
-         print '... cast reference already used: ' + vref
+         print( '... cast reference already used: ' + vref )
          sys.exit(1)
       self.obdata.update({ vref:cast })
 
    def get(self,typl,what):
       if typl == '':
          if what['file'] in self.obdata.keys(): return self.obdata[what['file']]
-         print '... I did not cast the following reference: ' + what['file']
+         print( '... I did not cast the following reference: ' + what['file'] )
          sys.exit(1)
       if what['file'] not in self.object: # TODO: raise exception
-         print '... the cast does not include reference to your file : ' + what['file']
+         print( '... the cast does not include reference to your file : ' + what['file'] )
          sys.exit(1)
       if what['type'][0:2].lower() == '1d': return self.get1D(typl,what)
       elif what['type'][0:2].lower() == '2d': return self.get2D(typl,what)
       elif what['type'][0:2].lower() == '3d': return self.get3D(typl,what)
       else: # TODO: raise exception
-         print '... do not know how to extract from this key: ' + what['type'][0:2]
+         print( '... do not know how to extract from this key: ' + what['type'][0:2] )
          sys.exit(1)
 
    def get1D(self,typl,what):
@@ -423,10 +423,10 @@ class Caster:
             #    [ [ [x0,x1,.]p0,[x0,x1,.]p1,. ]t0, [ [x0,x1,.]p0,[x0,x1,.]p1,. ]t1,. ]v1,
             #    ... ]
          else:
-            print '... do not know how to draw this SELAFIN type: ' + what['type']
+            print( '... do not know how to draw this SELAFIN type: ' + what['type'] )
             sys.exit(1)
       else: # TODO: raise exception
-         print '... do not know how to extract from this format: ' + what['type']
+         print( '... do not know how to extract from this format: ' + what['type'] )
          sys.exit(1)
       return self.obdata[what["xref"]]
 
@@ -583,7 +583,7 @@ class Caster:
                      'function':'none', 'values':VARSORS })
                   return self.obdata[what["xref"]]
                   # return (MESHX,MESHY,IKLE3),VARSORS
-               else: print '... do not know how to draw this SELAFIN type: ' + vtype
+               else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
 
          elif what['type'].split(':')[1] == '':
 
@@ -665,16 +665,16 @@ class Caster:
                      'function':'none', 'values':VARSORS })
                   return self.obdata[what["xref"]]
                   # return (MESHX,MESHY,IKLE3),VARSORS
-               else: print '... do not know how to draw this SELAFIN type: ' + vtype
-          
+               else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
+
 
          # ~~> unkonwn
          else: # TODO: raise exception
-            print '... do not know how to do this type of extraction: ' + what['type'].split(':')[1]
+            print( '... do not know how to do this type of extraction: ' + what['type'].split(':')[1] )
 
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to extract from this format: ' + typl
+         print( '... do not know how to extract from this format: ' + typl )
 
    def get3D(self,typl,what):
       obj = self.object[what['file']]
@@ -706,7 +706,7 @@ class Caster:
                IKLE4 = []; support2d = []
                grids,plans = whatSample(what["sample"],[(min(supMESHX),min(supMESHY)),(max(supMESHX),max(supMESHY)),[0,obj.NPLAN]])
                if len(plans) < 2:
-                  print '... you have to have more than one plan in '+what["sample"]+' for the smapling of a 3d volume'
+                  print( '... you have to have more than one plan in '+what["sample"]+' for the smapling of a 3d volume' )
                   sys.exit(1)
                for dimx,dimy,x,y in grids:
                   for xyi in np.dstack((x,y))[0]:
@@ -759,7 +759,7 @@ class Caster:
                      'unit':'vector', 'support':(MESHX,MESHY,MESHZ,IKLE4),
                      'function':'none', 'values':VARSORS })
                   return self.obdata[what["xref"]]
-               else: print '... do not know how to draw this SELAFIN type: ' + vtype
+               else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
 
          elif what['type'].split(':')[1] == 'p-section':
 
@@ -830,7 +830,7 @@ class Caster:
                      'function':'none', 'values':VARSORS })
                   return self.obdata[what["xref"]]
                   # return (MESHX,MESHY,MESHZ,IKLE3),VARSORS
-               else: print '... do not know how to draw this SELAFIN type: ' + vtype
+               else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
 
          elif what['type'].split(':')[1] == 'v-section':
 
@@ -944,15 +944,15 @@ class Caster:
                      'function':'none', 'values':VARSORS })
                   return self.obdata[what["xref"]]
                   # return (MESHX,MESHY,IKLE3),VARSORS
-               else: print '... do not know how to draw this SELAFIN type: ' + vtype
+               else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
 
          # ~~> unknown
          else: # TODO: raise exception
-            print '... do not know how to do this type of extraction: ' + what['type'].split(':')[1]
+            print( '... do not know how to do this type of extraction: ' + what['type'].split(':')[1] )
 
       # ~~> unknown
       else: # TODO: raise exception
-         print '... do not know how to extract from this format: ' + typl
+         print( '... do not know how to extract from this format: ' + typl )
 
 
 # _____             ________________________________________________

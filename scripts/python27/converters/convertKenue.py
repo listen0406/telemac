@@ -72,32 +72,36 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Vaiours operations are carried out on Blue Kenue type files
-      '''))
-   parser.add_argument( "args",default='',nargs='*' )
+Various operations are carried out on Blue Kenue type files\n
+Possible action(s):\n
+   i2s2shp    will convert an i2s file into a shape file.
+      '''),
+      usage=' (--help for help)\n---------\n      =>  %(prog)s action [options] filename(s)\n---------',
+      epilog=('''\nexamples:\n---------
+1:    => convertKenue.py i2s2shp myfile.i2s
+---------'''))
+   parser.add_argument( "action", default='', choices=['i2s2shp'] )
    parser.add_argument(\
       "--sph2ll",dest="sph2ll",default=None,
       help="convert from spherical to longitude-latitude" )
+   parser.add_argument( "args",nargs="+" )
+
    options = parser.parse_args()
-   if len(options.args) < 1:
-      print '\nAt least a code name (and its associated inputs) are required\n'
-      parser.print_help()
-      sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   codeName = options.args[0]
+   codeName = options.action
 
    if codeName in ['i2s2shp'] :
-      insFiles = options.args[1:]
+      insFiles = options.args
       for insFile in insFiles:
 
          insFile = path.realpath(insFile)
-         print '\n\nSmoothing ' + path.basename(insFile) + ' within ' + path.dirname(insFile) + '\n'+'~'*72+'\n'
+         print( '\n\nSmoothing ' + path.basename(insFile) + ' within ' + path.dirname(insFile) + '\n'+'~'*72+'\n' )
          ins = InS2Shp( insFile )
          if options.sph2ll != None: ins.sph2ll(options.sph2ll.split(":"))
 
@@ -106,6 +110,6 @@ Vaiours operations are carried out on Blue Kenue type files
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

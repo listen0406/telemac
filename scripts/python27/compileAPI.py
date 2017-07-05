@@ -125,7 +125,7 @@ def compile_princi_lib(princi_file, cfgname, cfgs, incs_flags, ld_flags):
     command += ' ' + incs_flags + ' ' + ld_flags
 
     mes = MESSAGES(size=10)
-    print "command",command
+    print( "command",command )
     try:
         tail, code = mes.runCmd(command, False)
     except Exception as execpt:
@@ -273,12 +273,12 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompile
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
-        print 'Error during first part of f2py for ',name, execpt.returncode
-        print execpt.output
+        print( 'Error during first part of f2py for '+name+ repr(execpt.returncode) )
+        print( repr(execpt.output) )
         sys.exit(1)
     if not silent:
-        print output
-    print "    ~> First part of f2py for %s passed"%name
+        print( repr(output) )
+    print( "    ~> First part of f2py for %s passed" % name )
 
     pwd = getcwd()
     chdir(path.join(api_dir, 'lib'))
@@ -288,12 +288,12 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompile
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
-        print 'Error during second part of f2py for ',name, execpt.returncode
-        print execpt.output
+        print( 'Error during second part of f2py for '+name+ repr(execpt.returncode) )
+        print( repr(execpt.output) )
         sys.exit(1)
     if not silent:
-        print output
-    print "    ~> Second part of f2py of %s passed"%name
+        print( repr(output) )
+    print( "    ~> Second part of f2py of %s passed" % name )
     chdir(pwd)
 
 def compile_api(cfgs, cfgname, silent, fcompiler="gnu95"):
@@ -303,10 +303,10 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95"):
        @param cfgs List of configurations info
        @param cfgname Name of the configuration for which we compile the API
     """
-    print '\nCompiling the API \n'+'~'*72+'\n'
+    print( '\nCompiling the API \n'+'~'*72+'\n' )
 
     source_api, source_hermes = generate_api(cfgs, cfgname)
-    print "    ~> Wrap_api built"
+    print( "    ~> Wrap_api built" )
 
     skip_source = 'get_boolean_t2d_d get_double_t2d_d '
     skip_source += 'get_integer_t2d_d get_string_t2d_d '
@@ -318,9 +318,9 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95"):
     skip_source += 'set_integer_sis_d set_string_sis_d'
     ld_flags = get_api_ld_flags(cfgs, cfgname)
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
-    print "    ~> Compiling Modules api"
+    print( "    ~> Compiling Modules api" )
     compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags, fcompiler, silent)
-    print "    ~> Compiling hermes api"
+    print( "    ~> Compiling hermes api" )
     compile_api_f2py('hermes', api_dir, source_hermes, '', ld_flags, fcompiler, silent)
 
 def compile_obj(fortran_file, cfg, cfgname):
@@ -342,7 +342,7 @@ def compile_obj(fortran_file, cfg, cfgname):
                                              'include'))
     cmd = cmd.replace('<mods>', mods)
     cmd = cmd.replace('<f95name>', fortran_file)
-    print cmd
+    print( cmd )
     try:
         retcode = call(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError:
@@ -374,7 +374,7 @@ def compile_exe(fortran_file, cfg, cfgname, user_fortran=''):
         objs += ' ' +  root2 + cfg['sfx_obj']
     cmd = cmd.replace('<objs>', objs)
     cmd = cmd.replace('<exename>', root+cfg['sfx_exe'])
-    print cmd
+    print( cmd )
     try:
         retcode = call(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError:
@@ -436,16 +436,16 @@ def build_config(config_name, config_file, root_dir):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     if not path.isfile(config_file):
-        print '\nNot able to get to the configuration file: '\
-              + config_file + '\n'
+        print( '\nNot able to get to the configuration file: '\
+              + config_file + '\n' )
         dircfg = path.abspath(path.dirname(config_file))
         if path.isdir(dircfg):
-            print ' ... in directory: ' + dircfg + '\n ... use instead: '
+            print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
             _, _, filenames = walk(dircfg).next()
             for fle in filenames:
                 _, tail = path.splitext(fle)
                 if tail == '.cfg':
-                    print '    +> ', fle
+                    print( '    +> '+ fle )
         raise Exception('Error in configuration file')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -475,7 +475,7 @@ def compileAPI(config_name, config_file, root_dir, exe_file):
     xcptss = MESSAGES()
 
     for cfgname in cfgs:
-        print '\n\n'+'\n'.join(banner(cfgname))
+        print( '\n\n'+'\n'.join(banner(cfgname)) )
 
         # Check if we are compiling a fortran or recompiling the API
         compile_api_exe(exe_file, cfgs, cfgname, user_fortran)
@@ -485,7 +485,7 @@ def compileAPI(config_name, config_file, root_dir, exe_file):
 if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+    print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
     PARSER = argparse.ArgumentParser(\
                     description='Compile Telemac-Mascaret API '\
                                  'and/or executable using the API')
@@ -519,12 +519,12 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if XCPTS.notEmpty():
-        print '\n\nHummm ... I could not complete my work.\n'\
-        '~'*72+'\n'+ XCPTS.exceptMessages()
+        print( '\n\nHummm ... I could not complete my work.\n'+ \
+           '~'*72+'\n'+ XCPTS.exceptMessages() )
         sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     else:
-        print '\n\nMy work is done\n\n'
+        print( '\n\nMy work is done\n\n' )
         sys.exit(0)

@@ -66,7 +66,7 @@ def getINSEL(file):
    # ~~ Get all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    core = getFileContent(file)
    if not re.match(dat_footer,core[len(core)-1]):
-      print '\nCould not parse the following end line of the file: '+core[len(core)-1]
+      print( '\nCould not parse the following end line of the file: '+core[len(core)-1] )
       sys.exit(1)
 
    # ~~ First scan at INSEL and DAMM ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -96,7 +96,7 @@ def getINSEL(file):
                xyi.append((proc.group('number1'),proc.group('number2')))
                val.append('')
             else:
-               print '\nCould not parse the following polyline record: '+core[iline]
+               print( '\nCould not parse the following polyline record: '+core[iline] )
                sys.exit(1)
       iline += 1
    poly.append(xyi); npoin += len(xyi); typ.append(t); vals.append(val)
@@ -150,7 +150,7 @@ __date__ ="$09-Sep-2011 08:51:29$"
 if __name__ == "__main__":
    debug = False
 
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
@@ -161,7 +161,7 @@ Tools for handling Janet native files in python.
    options = parser.parse_args()
 
    if len(options.args) != 1:
-      print '\nThis program takes only one INSEL type file as a time as input.\n ... an i2s or i3s file of the same name will be created depending on the INSEL content.'
+      print( '\nThis program takes only one INSEL type file as a time as input.\n ... an i2s or i3s file of the same name will be created depending on the INSEL content.' )
       sys.exit(1)
 
    janFile = options.args[0]
@@ -177,6 +177,6 @@ Tools for handling Janet native files in python.
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

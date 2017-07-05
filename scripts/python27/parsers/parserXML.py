@@ -67,7 +67,6 @@ from optparse import Values
 import sys
 from copy import deepcopy
 from socket import gethostname
-from types import StringTypes
 from fractions import gcd
 # ~~> dependencies added for casting within XML
 import numpy as np
@@ -93,96 +92,94 @@ from mtlplots.myplot2d import Figure2D,Dumper2D
 from mtlplots.myplot3d import Figure3D,Dumper3D
 from samplers.mycast import Caster
 
-ROOT=''
-
 # _____                               ______________________________
 # ____/ Test case validation Toolkit /_____________________________/
 #
 # Function used in the xml files to do the comparaison between two files
 #
 def mapdiff(a1,a2,notime=False):
-    """
-        @brief Create a new values containing the diff of the values
-         of the two arguments
+   """
+      @brief Create a new values containing the diff of the values
+      of the two arguments
 
-        @param a1 A Values object containing the keys {support,names,values,time}
-        @param a2 A Values object containing the keys {support,names,values,time}
-        @notime (optional) allow comparison of result with different time
+      @param a1 A Values object containing the keys {support,names,values,time}
+      @param a2 A Values object containing the keys {support,names,values,time}
+      @notime (optional) allow comparison of result with different time
 
-        @return A 4-uple (time,nameOfTheVariables,support,values)
-    """
-    # Cheking they have the same shape should be (ntime,nvar,npoin)
-    diff = np.zeros(a2.values.shape,dtype=a2.values.dtype)
-    # With ntime = 1
-    if a1.values.shape != a2.values.shape:
-        print "Error in files the two array do not have the same shape"
-        print "a1 shape: ",a1.values.shape
-        print "a2 shape: ",a2.values.shape
-        return None
-    # Shape of the values should be (ntime,nvar,npoin)
-    ntime,nvar,npoin = a2.values.shape
+      @return A 4-uple (time,nameOfTheVariables,support,values)
+   """
+   # Cheking they have the same shape should be (ntime,nvar,npoin)
+   diff = np.zeros(a2.values.shape,dtype=a2.values.dtype)
+   # With ntime = 1
+   if a1.values.shape != a2.values.shape:
+      print( "Error in files the two array do not have the same shape" )
+      print( "a1 shape: "+repr(a1.values.shape) )
+      print( "a2 shape: "+repr(a2.values.shape) )
+      return None
+   # Shape of the values should be (ntime,nvar,npoin)
+   ntime,nvar,npoin = a2.values.shape
 
-    # Checking that it is the same variables in each files
-    for ivar in range(nvar):
-        if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
-            raise Exception([{
+   # Checking that it is the same variables in each files
+   for ivar in range(nvar):
+      if a1.names[ivar][0:15] != a2.names[ivar][0:15]:
+         raise Exception([{
                 'name':'mapdiff',
                 'msg':'The name of the two variable are different \n'+\
                     a1.names[ivar][0:15]+' for a1\n'+\
                     a2.names[ivar][0:15]+' for a2'}])
 
-    # Checking if we have the same time step
-    if notime == False:
-        if abs(a1.time[0] - a2.time[0]) > 1e-6:
-            raise Exception([{
+   # Checking if we have the same time step
+   if notime == False:
+      if abs(a1.time[0] - a2.time[0]) > 1e-6:
+         raise Exception([{
                 'name':'mapdiff',
                 'msg':'The time of the two times are different \n'+\
                     str(a1.time[0])+' for a1\n'+\
                     str(a2.time[0])+' for a2'}])
 
-    # Making a1-a2 for each variable and each point
-    for ivar in range(nvar):
-        for i in range(npoin):
-            diff[0][ivar][i] = abs(a2.values[0][ivar][i]\
+   # Making a1-a2 for each variable and each point
+   for ivar in range(nvar):
+      for i in range(npoin):
+         diff[0][ivar][i] = abs(a2.values[0][ivar][i]\
                                  - a1.values[0][ivar][i])
-    return a2.time,a2.names,a2.support,diff
+   return a2.time,a2.names,a2.support,diff
 
 def checkval(a0,eps):
-    """
-        @brief Will loop on all variable and display the max error
+   """
+      @brief Will loop on all variable and display the max error
 
-        @param a0 A Values object containg the difference between two results
-        @param eps The epsilon for each variable or a global one
+      @param a0 A Values object containg the difference between two results
+      @param eps The epsilon for each variable or a global one
 
-        @return True if all the variable max are below EPS
-                False otherwise
-    """
-    ntime,nvar,npoin = a0.values.shape
-    # Getting eps for each variable
-    if not eps:
-        # if eps is empty setting default value i.e. 1
-        print " "*8+"~> TODO: Set Epsilon value"
-        EPS = [1.e-4]*nvar
-    elif len(eps) == 1:
-        # If only one was given using it for all the variables
-        EPS = [eps[0]]*nvar
-    elif len(eps) != nvar:
-        # Otherwise one mus be given for each variable
-        print "Error in length of espilon"
-        return False
-    else:
-        EPS = eps
+      @return True if all the variable max are below EPS
+              False otherwise
+   """
+   ntime,nvar,npoin = a0.values.shape
+   # Getting eps for each variable
+   if not eps:
+      # if eps is empty setting default value i.e. 1
+      print( " "*8+"~> TODO: Set Epsilon value" )
+      EPS = [1.e-4]*nvar
+   elif len(eps) == 1:
+      # If only one was given using it for all the variables
+      EPS = [eps[0]]*nvar
+   elif len(eps) != nvar:
+      # Otherwise one mus be given for each variable
+      print( "Error in length of espilon" )
+      return False
+   else:
+      EPS = eps
 
-    print " "*8+"~> Validation for time (in reference file):",a0.time[0]
-    # Loop on variables
-    value=False
-    for ivar in range(nvar):
-        err = max(a0.values[0][ivar])
-        print " "*10+"- Difference for variable ",a0.names[ivar],": ",err
-        if err >= EPS[ivar]:
-            print " "*12+"Epsilon reached",EPS[ivar]
-            value=True
-    return value
+   print( " "*8+"~> Validation for time (in reference file):"+str(a0.time[0]) )
+   # Loop on variables
+   value=False
+   for ivar in range(nvar):
+      err = max(a0.values[0][ivar])
+      print( " "*10+"- Difference for variable "+a0.names[ivar]+": "+str(err) )
+      if err >= EPS[ivar]:
+         print( " "*12+"Epsilon reached"+str(EPS[ivar]) )
+         value=True
+   return value
 # _____                           __________________________________
 # ____/ Specific TELEMAC Toolbox /_________________________________/
 #
@@ -193,40 +190,40 @@ DICOS = {}
 
 def getDICO(cfg,code):
 
-    dicoFile = path.join(cfg['MODULES'][code]['path'],code+'.dico')
-    if dicoFile not in DICOS:
-        print '    +> register this DICO file: ' + dicoFile
-        frgb,dico = scanDICO(dicoFile)
-        idico,odico = getIOFilesSubmit(frgb,dico)
-        globals()['DICOS'].update({dicoFile:{ 'frgb':frgb, 'dico':dico, 'input':idico, 'output':odico }})
+   dicoFile = path.join(cfg['MODULES'][code]['path'],code+'.dico')
+   if dicoFile not in DICOS:
+      print( '    +> register this DICO file: ' + dicoFile )
+      frgb,dico = scanDICO(dicoFile)
+      idico,odico = getIOFilesSubmit(frgb,dico)
+      globals()['DICOS'].update({dicoFile:{ 'frgb':frgb, 'dico':dico, 'input':idico, 'output':odico }})
 
-    return dicoFile
+   return dicoFile
 
 # _____                      _______________________________________
 # ____/ General XML Toolbox /______________________________________/
 #
 """
-    Will read the xml's XML keys based on the template do.
-    +: those with None are must have
-    +: those without None are optional and reset if there
-    Will add extra keys even if it does ont know what to do.
+   Will read the xml's XML keys based on the template do.
+   +: those with None are must have
+   +: those without None are optional and reset if there
+   Will add extra keys even if it does ont know what to do.
 """
 def getXMLKeys(xml,do):
 
-    xcpt = []                            # try all keys for full report
-    done = do.copy()                     # shallow copy is here sufficient
-    for key in done:
-        if key not in xml.keys():
-            if done[key] == None:
-                xcpt.append({'name':'getXMLKeys','msg':'cannot find the key: '+key})
-        else:
-            done[key] = xml.attrib[key]
-    if xcpt != []: raise Exception(xcpt) # raise full report
-    for key in xml.keys():
-        if key not in done:
-            done[key] = xml.attrib[key]
+   xcpt = []                            # try all keys for full report
+   done = do.copy()                     # shallow copy is here sufficient
+   for key in done:
+      if key not in xml.keys():
+         if done[key] == None:
+            xcpt.append({'name':'getXMLKeys','msg':'cannot find the key: '+key})
+      else:
+         done[key] = xml.attrib[key]
+   if xcpt != []: raise Exception(xcpt) # raise full report
+   for key in xml.keys():
+      if key not in done:
+         done[key] = xml.attrib[key]
 
-    return done
+   return done
 
 def setSafe(casFile,cas,idico,odico,safe):
 
@@ -257,7 +254,7 @@ def setSafe(casFile,cas,idico,odico,safe):
          ifile = path.join(safe,val)
          iFS.append([k,[ifile],idico[k]])
          #if not path.isfile(ifile):
-         #   print '... file does not exist ',ifile
+         #   print( '... file does not exist ',ifile )
          #   sys.exit(1)
       if k in odico:
          val = v[0].strip("'\"")
@@ -376,7 +373,10 @@ class ACTION:
       if self.active["rank"] == '': self.active["rank"] = rank
       if self.active["rank"] == '': self.active["rank"] = '953'
       self.active["rank"] = int(self.active["rank"])
-      if isinstance(self.active["deprefs"], StringTypes):
+      found = False
+      try: found  = isinstance(self.active["deprefs"], basestring)
+      except: found  = isinstance(self.active["deprefs"], str)
+      if found:
          deprefs = {}
          if self.active["deprefs"] != '':
             for depref in self.active["deprefs"].split(';'):
@@ -386,7 +386,10 @@ class ACTION:
                   dep = depref
                deprefs.update({ref:dep})
          self.active["deprefs"] = deprefs
-      if isinstance(self.active["outrefs"], StringTypes):
+      found = False
+      try: found  = isinstance(self.active["outrefs"], basestring)
+      except: found  = isinstance(self.active["outrefs"], str)
+      if found:
          outrefs = {}
          if self.active["outrefs"] != '':
             for outref in self.active["outrefs"].split(';'):
@@ -576,7 +579,7 @@ class actionRUN(ACTION):
    def addCFG(self,cfgname,cfg):
       if not ( self.active["code"] == 'exec' or
                self.active["code"] in cfg['MODULES'] ):
-         print '... do not know about: ' + self.active["code"] + ' in configuration: ' + cfgname
+         print( '... do not know about: ' + self.active["code"] + ' in configuration: ' + cfgname )
          sys.exit(1)
       ACTION.addCFG(self,cfgname,cfg)
       ACTION.updateCFG(self,{ "links": {},
@@ -604,7 +607,7 @@ class actionRUN(ACTION):
       sacFile = path.join(active['safe'],active["target"])
       oneup = path.dirname(active['safe'])            # copied one level up
       if matchSafe(casFile,active["target"]+'.??',oneup,rebuild):
-         print '      ~> translate cas file: ' + active["target"]
+         print( '      ~> translate cas file: ' + active["target"] )
          casfr,casgb = translateCAS(casFile,DICOS[active['dico']]['frgb'])  #/!\ removes comments at end of lines
          moveFile(casfr,oneup)
          moveFile(casgb,oneup)
@@ -614,7 +617,7 @@ class actionRUN(ACTION):
          casFile = path.join(active['path'],link['target'])
          sacFile = path.join(active['safe'],link['target'])
          if matchSafe(casFile,link['target']+'.??',oneup,rebuild):
-            print '      ~> translate cas file: ' + link['target']
+            print( '      ~> translate cas file: ' + link['target'] )
             casfr,casgb = translateCAS(casFile,DICOS[link['dico']]['frgb'])  #/!\ removes comments at end of lines
             moveFile(casfr,oneup)
             moveFile(casgb,oneup)
@@ -720,7 +723,7 @@ class actionRUN(ACTION):
       sortieFiles = getLatestSortieFiles(sacFile)
       outputs = self.dids[self.active["xref"]][self.active['cfg']]['output']
       if matchSafe(casFile,self.active["target"]+'_*??h??min??s*.sortie',self.active['safe'],rebuild):
-         print '     +> running cas file: ' + self.active["target"]
+         print( '     +> running cas file: ' + self.active["target"] )
          for k in outputs:
             # In case k is read and write
             if 'LIT' in k[2]:
@@ -743,7 +746,7 @@ class actionRUN(ACTION):
                raise Exception([filterMessage({'name':'runCommand','msg':'I can see your file '+oFile+' but cannot copy it'},e,True)])
          else: raise Exception([{'name':'runCommand','msg':'I cannot see your output file '+oFile+' from within action reference '+self.active["xref"]}])
 
-      print '\n\n... this work is done (I mean I have dealt with reference '+self.active["xref"]+')\n\n'
+      print( '\n\n... this work is done (I mean I have dealt with reference '+self.active["xref"]+')\n\n' )
       return updated
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -775,13 +778,13 @@ class actionRUN(ACTION):
             htmlFile = path.join(oneup,path.splitext(path.basename(princiFile))[0]+'.html')
             if matchSafe(htmlFile,path.basename(htmlFile),oneup,rebuild):
                # ~~> Scans the principal user PRINCI file
-               print '      ~> scanning your PRINCI file: ',path.basename(princiFile)
+               print( '      ~> scanning your PRINCI file: '+path.basename(princiFile) )
                pFiles = getPrincipalWrapNames(princiFile)
                if pFiles == []:
                   raise Exception([{'name':'ACTION::diffPRINCI','msg':'I could not recognised entities in your PRINCI: '+princiFile}])
                else:
-                  print '        +> found:'
-                  for pType,pFile in pFiles: print '           - ',pFile
+                  print( '        +> found:' )
+                  for pType,pFile in pFiles: print( '           - '+pFile )
                # ~~> Scans the entire system
                oFiles = {}
                for mod in cfg['MODULES']:
@@ -794,11 +797,11 @@ class actionRUN(ACTION):
                         if pFile.lower() == n:
                            oFiles.update( filterPrincipalWrapNames( [pFile],[path.join(dirpath,fle)] ) )
                if oFiles == {}:
-                  print '/!\\ warning: could not relate the following in your PRINCI with the system: '+princiFile
-                  for oFile in oFiles: print '           x ',oFile
+                  print( '/!\\ warning: could not relate the following in your PRINCI with the system: '+princiFile )
+                  for oFile in oFiles: print( '           x '+oFile )
                else:
-                  print '        +> found:'
-                  for oFile in oFiles: print '           - ',oFile
+                  print( '        +> found:' )
+                  for oFile in oFiles: print( '           - '+oFile )
                # ~~> Save temporarily for subsequent difference
                princiName,princiExt = path.splitext(path.basename(princiFile))
                oriFile = path.join(oneup,cfgname,princiName+'.original'+princiExt)
@@ -811,7 +814,7 @@ class actionRUN(ACTION):
                of = open(htmlFile,'wb')
                of.writelines( diff )
                of.close()
-               print '       ~> comparison successful ! created: ' + path.basename(htmlFile)
+               print( '       ~> comparison successful ! created: ' + path.basename(htmlFile) )
                updated = True
          elif path.isdir(princiFile):
             fileToDiff = {}
@@ -826,10 +829,10 @@ class actionRUN(ACTION):
                   if fle.lower().endswith((".f",".f90")):
                      if fle in fileToDiff:
                         fileToDiff[fle] = path.join(dirpath,fle)
-            print '        +> found:'
+            print( '        +> found:' )
             for fle,oriFile in fileToDiff.iteritems():
                if oriFile != '':
-                  print '           - ',fle
+                  print( '           - '+fle )
                   htmlFile = path.join(oneup,fle+'.html')
                   with open(htmlFile,'wb') as of:
                      of.writelines( diffTextFiles(oriFile,path.join(princiFile,fle),options) )
@@ -855,7 +858,7 @@ class actionRUN(ACTION):
             DICOS[active['dico']]['frgb'],cfg['TRACE'],self.bypass)
       except Exception as e:
          raise Exception([filterMessage({'name':'ACTION::compilePRINCI'},e,self.bypass)])   # only one item here
-      print '       ~> compilation successful ! created: ' + path.basename(exeFile)
+      print( '       ~> compilation successful ! created: ' + path.basename(exeFile) )
 
       return updated
 
@@ -866,7 +869,7 @@ class actionRUN(ACTION):
    def runCommand(self,rebuild):
 
       updated = False
-      print '    +> executing your command:\n      ', self.active["do"]
+      print( '    +> executing your command:\n      '+ self.active["do"] )
       mes = MESSAGES(size=10)
 
       # ~~> copy of inputs
@@ -1152,12 +1155,12 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
    if rankdont == 1: dodo = False
    if gcd(rankdont,rankdo) == 1: dodo = False
    if not dodo:
-      print '    > nothing to do here at this stage'
+      print( '    > nothing to do here at this stage' )
       return reports
-   ROOT = xmlConfig[xmlConfig.keys()[0]]['cfg']['root']
+   root = xmlConfig[xmlConfig.keys()[0]]['cfg']['root']
    pytel = xmlConfig[xmlConfig.keys()[0]]['cfg']['pytel']
 
-   print '... interpreting XML test specification file: ' + path.basename(xmlFile)
+   print( '... interpreting XML test specification file: ' + path.basename(xmlFile) )
    # ~~ Decoration process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #
    #    This needs to be developed further
@@ -1189,7 +1192,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                         if not path.exists(fileName) and path.exists(path.join(pytel,'ColourMaps',fileName)):
                            dc.tasks["look"][i][c] = path.join(pytel,'ColourMaps',fileName)
                         else:
-                           print "... Could not access/read expected colour map file content: " + fileName
+                           print( "... Could not access/read expected colour map file content: " + fileName )
                            sys.exit(1)
          except Exception as e:
             xcpt.append(filterMessage({'name':'runXML','msg':'add look to the list'},e,bypass))
@@ -1357,6 +1360,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                            'iFS':iFSPlage, 'oFS':oFSPlage, 'sortie':sortiePlage })
                         if sortiePlage != []: links[mod].update({ 'sortie':sortiePlage })
                if links != {}: do.updateCFG({ "links":links })
+
                # ~~> Complete all actions
                # options.todos takes: translate;run;compile and none
                doable = xmlConfig[cfgname]['options'].todos
@@ -1409,6 +1413,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                doable = xmlConfig[cfgname]['options'].todos
                if doable == '': doable = do.active["code"]
                if doable == '' or doable == 'all': doable = do.availacts
+
                # ~~> Action type E. Running exec
                if "exec" in doable.split(';'):
                   try:
@@ -1556,7 +1561,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
    # /!\ you can only have one of them per variable
          xref = cast.tasks['xref']
          task = cast.dids[typeCast][xref]
-         print '    +> reference: ',xref,' of type ',typeCast
+         print( '    +> reference: '+xref+' of type '+typeCast )
 
          xvars = ''   # now done with strings as arrays proved to be too challenging
          for var in task["vars"]:
@@ -1599,7 +1604,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                         caster.add( fileName[2], var )
                         space[var['xref']] = caster.get( fileName[2], var )
                      except:
-                        print '         > will ignore this for now.'
+                        print( '         > will ignore this for now.' )
                         space[var['xref']] = fileName[0][0]
                   else:
                      r = eval( var["vars"] )
@@ -1637,7 +1642,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                if var in ['fail','warn','value']:
                   r = eval( cast.tasks['return'][var] )
                   report.update({ var:r })
-                  print '        - cast:',var,' = ',repr(r),' ( expression: ',cast.tasks['return'][var],' )'
+                  print( '        - cast: '+var+' = '+repr(r)+' ( expression: '+cast.tasks['return'][var]+' )' )
                else: report.update({ var:cast.tasks['return'][var] })
             report.update({'title':cast.tasks['return']['fail']})
 
@@ -1771,10 +1776,10 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   decos = save.tasks['deco'].split(';')
                   save.tasks['deco'] = {}
                   for deco in decos:
-                     if dc.dids['deco'].has_key(deco):
+                     if deco in dc.dids['deco']:
                         save.tasks['deco'].update(dc.dids['deco'][deco])
                      else: raise Exception([{'name':'runXML','msg':'could not find reference to deco tag <'+deco+'> for figure "'+save.tasks['xref']+'"'}])
-               elif dc.dids['deco'].has_key(save.tasks['xref']):
+               elif save.tasks['xref'] in dc.dids['deco']:
                   save.tasks['deco'] = dc.dids['deco'][save.tasks['xref']]
                else:
                   if typeSave[4:6] == '1d': save.tasks['deco'] = decoDefault1D
@@ -1786,7 +1791,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   decos = save.tasks[namex][index]['deco'].split(';')
                   save.tasks[namex][index]['deco'] = {}
                   for deco in decos:
-                     if dc.dids['deco'].has_key(deco):
+                     if deco in dc.dids['deco']:
                         for name in dc.dids['deco'][deco]:
                            if name in ['look','data']: save.tasks[namex][index]['deco'].update(dc.dids['deco'][deco][name][0])
                      else: raise Exception([{'name':'runXML','msg':'could not find reference to deco tag <'+deco+'> for figure "'+save.tasks['xref']+'"'}])
@@ -1811,7 +1816,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          for layer in task["layers"]:
             if layer['fileName'] != {}: oneFound = True
          if not oneFound: continue
-         print '    +> reference: ',xref,' of type ',typeSave
+         print( '    +> reference: '+xref+' of type '+typeSave )
 
          xlayers = ''   # now done with strings as arrays proved to be too challenging
          for layer in task["layers"]:
@@ -1843,7 +1848,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
             else:
                nbFile += 1
                extractName = '.'.join([xref.replace(' ','_'),str(nbFile),task['saveas']])
-            print '       ~> saved as: ',extractName
+            print( '       ~> saved as: '+extractName )
             extractName = path.join(path.dirname(xmlFile),extractName)
             # ~~> Create Figure
             if typeSave[4:6] == "1d": figure = Dumper1D(caster,task)
@@ -2002,10 +2007,10 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   decos = plot.tasks['deco'].split(';')
                   plot.tasks['deco'] = {}
                   for deco in decos:
-                     if dc.dids['deco'].has_key(deco):
+                     if deco in dc.dids['deco']:
                         plot.tasks['deco'].update(dc.dids['deco'][deco])
                      else: raise Exception([{'name':'runXML','msg':'could not find reference to deco tag <'+deco+'> for figure "'+plot.tasks['xref']+'"'}])
-               elif dc.dids['deco'].has_key(plot.tasks['xref']):
+               elif plot.tasks['xref'] in dc.dids['deco']:
                   plot.tasks['deco'] = dc.dids['deco'][plot.tasks['xref']]
                else:
                   if typePlot[4:6] == '1d': plot.tasks['deco'] = {} #{'look':[decoDefault1D]}
@@ -2017,7 +2022,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   decos = plot.tasks[namex][index]['deco'].split(';')
                   plot.tasks[namex][index]['deco'] = {}
                   for deco in decos:
-                     if dc.dids['deco'].has_key(deco):
+                     if deco in dc.dids['deco']:
                         for name in dc.dids['deco'][deco]:
                            if name in ['look','data']: plot.tasks[namex][index]['deco'].update(dc.dids['deco'][deco][name][0])
                      else: raise Exception([{'name':'runXML','msg':'could not find reference to layer deco tag: '+deco+' for figure '+plot.tasks['xref']}])
@@ -2043,7 +2048,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          for layer in draw["layers"]:
             if layer['fileName'] != {}: oneFound = True
          if not oneFound: continue
-         print '    +> reference: ',xref,' of type ',typePlot
+         print( '    +> reference: '+xref+' of type '+typePlot )
 
          xlayers = ''   # now done with strings as arrays proved to be too challenging
          for layer in draw["layers"]:
@@ -2078,7 +2083,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
             else:
                nbFile += 1
                figureName = '.'.join([xref.replace(' ','_'),str(nbFile),draw['saveas']])
-            print '       ~> saved as: ',figureName
+            print( '       ~> saved as: '+figureName )
             figureName = path.join(path.dirname(xmlFile),figureName)
             # ~~> Create Figure
             if typePlot[4:6] == "1d": figure = Figure1D(caster,draw)
@@ -2112,7 +2117,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
 
    # ~~ Error management ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpt != []:  # raise full failure report
-        raise Exception({'name':'runXML','msg':'in xmlFile: '+xmlFile,'tree':xcpt})
+      raise Exception({'name':'runXML','msg':'in xmlFile: '+xmlFile,'tree':xcpt})
 
    # ~~ Final report summary ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    return reports
@@ -2126,8 +2131,8 @@ __date__ = "$2-Aug-2011 11:51:36$"
 
 if __name__ == "__main__":
 
-    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-    # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print '\n\nMy work is done\n\n'
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   print( '\n\nMy work is done\n\n' )
 
-    sys.exit(0)
+   sys.exit(0)

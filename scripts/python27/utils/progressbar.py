@@ -185,7 +185,7 @@ class FileTransferSpeed(ProgressBarWidget):
 class RotatingMarker(ProgressBarWidget):
 #class RotatingMarker(Widget):
 #   __slots__ = ('markers', 'curmark')
-    
+
    def __init__(self, markers='|/-\\'):
       self.markers = markers
       self.curmark = -1
@@ -224,7 +224,10 @@ class Bar(ProgressBarWidgetHFill):
       #self.fill = fill
       #self.fill_left = fill_left
    def _format_marker(self, pbar):
-      if isinstance(self.marker, (str, unicode)):
+      found = False
+      try: found = isinstance(self.marker, basestring)
+      except: found = isinstance(self.marker, str)
+      if found:
          return self.marker
       else:
          return self.marker.update(pbar)
@@ -427,11 +430,14 @@ class ProgressBar(object):
       num_hfill = 0
       currwidth = 0
       for i, w in enumerate(self.widgets):
+          found = False
+          try: found = isinstance(w, basestring)
+          except: found = isinstance(w, str)
           if isinstance(w, ProgressBarWidgetHFill):
               r.append(w)
               hfill_inds.append(i)
               num_hfill += 1
-          elif isinstance(w, (str, unicode)):
+          elif found:
               r.append(w)
               currwidth += len(w)
           else:

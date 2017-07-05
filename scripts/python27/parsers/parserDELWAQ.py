@@ -73,26 +73,26 @@ class DELWAQ:
 
       # ~~> Read the steering file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if not path.exists(fileName):
-         print '... Could not file your DELWAQ file: ',fileName
+         print( '... Could not file your DELWAQ file: '+fileName )
          sys.exit(1)
       self.dwqList = self.parseDWQ(getFileContent(fileName))
 
       # ~~> Read the geometry file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = self.dwqList['grid-indices-file']
       if not path.exists(fle):
-         print '...Could not find the GEO file: ',fle
+         print( '...Could not find the GEO file: '+fle )
          sys.exit(1)
       self.geo = SELAFIN(fle)
       self.NPOIN3 = int(self.dwqList['grid-cells-first-direction'])
       if self.NPOIN3 != self.geo.NPOIN3:
-         print '...In consistency in numbers with GEO file: ',self.NPOIN3,self.geo.NPOIN3
+         print( '...In consistency in numbers with GEO file: '+str(self.NPOIN3)+' '+str(self.geo.NPOIN3) )
          sys.exit(1)
       self.NSEG3 = int(self.dwqList['grid-cells-second-direction'])
 
       # ~~> Read the CONLIM file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = self.dwqList['grid-coordinates-file']
       if not path.exists(fle):
-         print '...Could not find the CONLIM file: ',fle
+         print( '...Could not find the CONLIM file: '+fle )
          sys.exit(1)
       self.conlim = CONLIM(fle)
 
@@ -147,7 +147,7 @@ class DELWAQ:
                dwqList.update({proc.group('key').lower():word})
                continue
             else:
-               print '... Could not understand the following complex key: ',proc.group('key')
+               print( '... Could not understand the following complex key: '+proc.group('key') )
          proc = re.match(self.key_word,line)
          if proc:
             i += 1
@@ -158,7 +158,7 @@ class DELWAQ:
                elif sval: dwqList.update({proc.group('key').lower():sval.group('squot').strip("'")})
                else: dwqList.update({proc.group('key').lower():proc.group('word').strip().strip("'")})
             else:
-               print '... Could not understand the following simple key: ',proc.group('key')
+               print( '... Could not understand the following simple key: '+proc.group('key') )
 
       return dwqList
 
@@ -193,12 +193,12 @@ class DELWAQ:
       # ~~ Openning files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = open(fileName,'rb')
       fole = open(foleName,'wb')
-      print '           +> writing the surfaces-file: ',foleName
+      print( '           +> writing the surfaces-file: '+foleName )
 
       # ~~ Read/Write dimensions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       l,n1,n2,n3,n4,n5,n6,chk = unpack('>i6ii',fle.read(4+24+4))
       if l != chk:
-         print '... Cannot read the first 6 INTEGER from your DELWAQ file'
+         print( '... Cannot read the first 6 INTEGER from your DELWAQ file' )
          sys.exit(1)
       fole.write(pack('<i6ii',4*6,n1,n2,n3,n4,n5,n6,4*6))
 
@@ -218,7 +218,7 @@ class DELWAQ:
       # ~~ Openning files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = open(fileName,'rb')
       fole = open(foleName,'wb')
-      print '           +> writing the lengths-file: ',foleName
+      print( '           +> writing the lengths-file: '+foleName )
 
       # ~~ Read/Write dimensions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       NSEG2 = ( 3*self.geo.NELEM3 + self.conlim.NPTFR )/2
@@ -247,7 +247,7 @@ class DELWAQ:
       # ~~ Openning files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = open(fileName,'rb')
       fole = open(foleName,'wb')
-      print '           +> writing the pointers-file: ',foleName
+      print( '           +> writing the pointers-file: '+foleName )
 
       # ~~ Read lengths ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       for _ in range(self.geo.NPLAN):
@@ -267,7 +267,7 @@ class DELWAQ:
       # ~~ Openning files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = open(fileName,'rb')
       fole = open(foleName,'wb')
-      print '           +> writing the volumes-file: ',foleName
+      print( '           +> writing the volumes-file: '+foleName )
 
       # ~~ Read/Write dimensions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       n1 = self.NPOIN3+1
@@ -298,7 +298,7 @@ class DELWAQ:
       # ~~ Openning files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = open(fileName,'rb')
       fole = open(foleName,'wb')
-      print '           +> writing the flows-file: ',foleName
+      print( '           +> writing the flows-file: '+foleName )
 
       # ~~ Read/Write dimensions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       NSEG2 = ( 3*self.geo.NELEM3 + self.conlim.NPTFR )/2
@@ -330,7 +330,7 @@ class DELWAQ:
       # ~~ Openning files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fle = open(fileName,'rb')
       fole = open(foleName,'wb')
-      print '           +> writing the areas-file: ',foleName
+      print( '           +> writing the areas-file: '+foleName )
 
       # ~~ Read/Write dimensions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       NSEG2 = ( 3*self.geo.NELEM3 + self.conlim.NPTFR )/2
@@ -370,7 +370,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    USETELCFG = ''
    PWD = path.dirname(path.dirname(path.dirname(path.dirname(sys.argv[0]))))
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -381,8 +381,8 @@ if __name__ == "__main__":
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n\
 Tools for handling DELWAQ files when created by TELEMAC
-      '''))
-   parser.add_argument( "args",nargs='*' )
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [option] delwaq.cas \n---------')
    parser.add_argument(\
       "-c", "--configname",dest="configName",default=USETELCFG,
       help="specify configuration name, default is randomly found in the configuration file" )
@@ -404,30 +404,31 @@ Tools for handling DELWAQ files when created by TELEMAC
    parser.add_argument(\
       "--stop",dest="tstop",default="-1",
       help="specify the last frame included (negative from the end)" )
+   parser.add_argument( "args",nargs="+" )
    options = parser.parse_args()
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
-            if tail == '.cfg' : print '    +> ',fle
+            if tail == '.cfg' : print( '    +> '+fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgs = parseConfigFile(options.configFile,options.configName)
    cfgname = cfgs.iterkeys().next()
-   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+   if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
    cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if len(options.args) < 1:
-      print '\nAt least one DELWAQ steering file name is required\n'
+      print( '\nAt least one DELWAQ steering file name is required\n' )
       parser.print_help()
       sys.exit(1)
    fileNames = options.args
@@ -437,7 +438,7 @@ Tools for handling DELWAQ files when created by TELEMAC
    for fle in fileNames:
 
       # ~~> Parse DELWAQ steering file
-      print '      ~> scanning your DELWAQ file: ',path.basename(fle)
+      print( '      ~> scanning your DELWAQ file: '+path.basename(fle) )
       dwq = DELWAQ(fle)
 
       # ~~> Possible options so far
@@ -451,6 +452,6 @@ Tools for handling DELWAQ files when created by TELEMAC
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

@@ -350,7 +350,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Command line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
@@ -360,7 +360,7 @@ Testing ...
    parser.add_argument("--sph2ll",dest="sph2ll",default=None,help="convert from spherical to longitude-latitude" )
    options = parser.parse_args()
    if len(options.args) < 1:
-      print '\nAt least a code name (and its associated inputs) are required\n'
+      print( '\nAt least a code name (and its associated inputs) are required\n' )
       parser.print_help()
       sys.exit(1)
 
@@ -379,7 +379,7 @@ Testing ...
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 
@@ -409,7 +409,7 @@ def cutAngleJoinSplit(poly,angle,dist,stencil):
                   iline += stencil
                #   should use split / join
                #   poly = np.delete(poly,iline%len(line))
-               #   print 'I can delete the following',a,b,c
+               #   print( 'I can delete the following',a,b,c )
                #   sys.exit(1)
                #   found += 1
                #   continue

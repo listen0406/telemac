@@ -407,7 +407,7 @@ def parseDeclarations(lines):
          proc = re.match(def_close,line)
          if proc :
             ignoreblock = False
-            if proc.group('name') and debug: print 'No mane at TYPE END of TYPE ' + name
+            if proc.group('name') and debug: print( 'No mane at TYPE END of TYPE ' + name )
          core.pop(0); headline = True; continue
 
       # ~~ Common Declaration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -533,7 +533,7 @@ def parsePrincipalWrap(lines):
       typ = proc.group('type').strip()
       if ( typ != '' ):
          if not re.match(typ_name,typ):
-            print 'Invalid header type ' + typ + ' ' + objt + ' ' + name + ( '\n|   '.join(lines[:5]) + '\n| ...' )
+            print( 'Invalid header type ' + typ + ' ' + objt + ' ' + name + ( '\n|   '.join(lines[:5]) + '\n| ...' ) )
             sys.exit(1) #return [],[],[],lines
       proc = re.match(argnames,name)
       if proc :
@@ -581,22 +581,22 @@ def parsePrincipalWrap(lines):
             if block < 0 :
                if ltain: ctain = ctain + 1
                if proc.group('name') != name:
-                  if proc.group('name') != None: print 'Different name at END ' + objt + ' ' + name
+                  if proc.group('name') != None: print( 'Different name at END ' + objt + ' ' + name )
                if proc.group('object') != objt:
-                  if proc.group('object') != None and proc.group('object') not in objt: print 'Different type at END ' + objt
+                  if proc.group('object') != None and proc.group('object') not in objt: print( 'Different type at END ' + objt )
                return core[1:count+ctain],[ objt[0:1], name, args, resu ],face,core[count+ctain+1:count],core[count+1:]
          # ~~> Acount for empty MODULE (including only INTERFACE and CONTAINS)
          if ltain and block == 0 and count+1 >= len(core)-1:
             if proc.group('name') != name:
-               if debug: print 'Different name at END ' + objt + ' ' + name
+               if debug: print( 'Different name at END ' + objt + ' ' + name )
             if proc.group('object') != objt:
-               if debug and proc.group('object') not in objt: print 'Different type at END ' + objt
+               if debug and proc.group('object') not in objt: print( 'Different type at END ' + objt )
             return core[1:count+ctain],[ objt[0:1], name, args, resu ],face,core[count+ctain+1:count],core[count+2:]
       else:
-         print 'Invalid header type for first line ' + lines[0]
+         print( 'Invalid header type for first line ' + lines[0] )
          sys.exit(1)
 
-   print 'Invalid header type for first line ' + lines[0]
+   print( 'Invalid header type for first line ' + lines[0] )
    sys.exit(1)
    return # /!\ this return is just for python parsing
 
@@ -617,7 +617,7 @@ def parsePrincipalMain(lines,who,typ,name,args,resu):
    # ~~ Imposes IMPLICIT NONE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    core,l = parseImplicitNone(core)
    if not l and whi['type'] != 'M' and debug:
-      print 'No IMPLICIT NONE in ',whi['name'],whi['file']
+      print( 'No IMPLICIT NONE in '+whi['name']+' '+whi['file'] )
 
    # ~~ Lists declarations in File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    core,decs = parseDeclarations(core)
@@ -834,7 +834,7 @@ def putScanContent(cfg,fileName,wcw):
 #                     xml = ' '*xmlIndents+'<uses'
 #                     for k in whoc['uses']:
 #                        for v in whoc['uses'][k]: addToList(whoi['uses'],k,v)
-#                     #print whoc['uses']
+#                     #print( whoc['uses'] )
 #                  if whoc['vars'] != {} or whoc['args'] != []:
 #                     xmlIndents += 3
 #                     xml = ' '*xmlIndents+'<vars'
@@ -891,7 +891,7 @@ def putScanContent(cfg,fileName,wcw):
 def refactorSources(subset,cmdf,BYPASS):
    genmod = cmdf['general']['module']
    name = cmdf['general']['name'].split('.')[0]
-   #print 'Refactoring tree top: ',genmod
+   #print( 'Refactoring tree top: ',genmod )
    # ~~> scanning main names
    refnames = []
    numfiles = 0
@@ -919,7 +919,7 @@ def refactorSources(subset,cmdf,BYPASS):
          # refactor the file
          for refname in refnames: srci = refactorName(srci,refname,refname+'_'+name.upper())
          # write the file
-         #print '  ... completed ',path.join(genpath,fle)
+         #print( '  ... completed ',path.join(genpath,fle) )
          F = open(path.join(genpath,fle),'wb')
          F.write(srci)
          F.close()
@@ -949,11 +949,11 @@ def scanSources(cfgdir,cfg,BYPASS):
       # In case of subdirectories loop on the subdirectories as well
       FileList = cfg['MODULES'][mod]['files']
       if len(FileList) == 0:
-         print '... found an empty module: ' + mod
+         print( '... found an empty module: ' + mod )
          sys.exit(1)
       ODir = path.join(cfg['MODULES'][mod]['path'],cfgdir)
 
-      print '... now scanning ', path.basename(cfg['MODULES'][mod]['path'])
+      print( '... now scanning '+ path.basename(cfg['MODULES'][mod]['path']) )
 
       ibar = 0; pbar = ProgressBar(maxval=len(FileList)).start()
       #/!\ if you need to print within this loop, you now need to use
@@ -1108,7 +1108,7 @@ def scanSources(cfgdir,cfg,BYPASS):
          who = wcw[mod][name]
          for f in who['vars']['xtn']:
             if f not in who['functions']:
-               if debug: print f,' declared but not used in ',who['name']
+               if debug: print( f+' declared but not used in '+who['name'] )
                who['functions'].append(f)
          for f in fct:
             while f in who['functions']:
@@ -1186,7 +1186,7 @@ def scanEnunciation(name):
    options.ablines = 3
    options.context = False
    # ~~> differentiate
-   print '\n\nDifferenciating:\n    +> ' + name + '\nand +> ' + difFile + '\n'+'~'*72+'\n'
+   print( '\n\nDifferenciating:\n    +> ' + name + '\nand +> ' + difFile + '\n'+'~'*72+'\n' )
    # ~~> use of writelines because diff is a generator
    diff = diffTextFiles(name,difFile,options)
    # ~~> write differentiator
@@ -1195,13 +1195,13 @@ def scanEnunciation(name):
       of = open(htmlFile,'wb')
       of.writelines( diff )
       of.close()
-      print '\n      ~> produced: ',htmlFile,'\n'
+      print( '\n      ~> produced: '+htmlFile,'\n' )
    #elif options.unified:
    #   diffFile = path.splitext(difFile)[0]+'.diff'
    #   of = open(diffFile,'wb')
    #   of.writelines( diff )
    #   of.close()
-   #   print '\n      ~> produced: ',diffFile,'\n'
+   #   print( '\n      ~> produced: ',diffFile,'\n' )
    #else:
    #   sys.stdout.writelines( diff )
    sys.exit()
@@ -1292,19 +1292,19 @@ def parseFortHeader(core):
       if line == []:
          proc = re.match(varcomment,core[0])
          if proc:
-            #print core[0].rstrip()
+            #print( core[0].rstrip() )
             if proc.group('vars').strip() != '':
                var = proc.group('vars').strip()
                val = proc.group('after').strip()
                ino = proc.group('inout').strip()
                if ino == '!!' or ino == '||': ino = '<>'
-               #print val
+               #print( val )
                vrs.update({var:[ino,[val]]})
             elif proc.group('after').strip() != '':
-               #print vrs
+               #print( vrs )
                vrs[var][1].append(proc.group('after').strip())
-            #print '##'+proc.group('vars')+'##','@@'+proc.group('inout')+'@@','>>'+proc.group('after')+'<<'
-            #print var,vrs[var]
+            #print( '##'+proc.group('vars')+'##','@@'+proc.group('inout')+'@@','>>'+proc.group('after')+'<<' )
+            #print( var,vrs[var] )
          core.pop(0)
          continue
       line = line[0].rstrip()
@@ -1467,7 +1467,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    USETELCFG = ''
    PWD = path.dirname(path.dirname(path.dirname(path.dirname(sys.argv[0]))))
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -1512,21 +1512,21 @@ Testing ...
       help='Set number of before/after context lines (default 3)')
    options = parser.parse_args()
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
-            if tail == '.cfg' : print '    +> ',fle
+            if tail == '.cfg' : print( '    +> '+fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgs = parseConfigFile(options.configFile,options.configName)
    cfgname = cfgs.iterkeys().next()
-   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+   if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
    if options.modules != '': cfgs[cfgname]['modules'] = options.modules
    cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
@@ -1534,7 +1534,7 @@ Testing ...
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if len(options.args) < 2:
-      print '\nAn action name and at least one file are required\n'
+      print( '\nAn action name and at least one file are required\n' )
       parser.print_help()
       sys.exit(1)
    codeName = options.args[0]
@@ -1542,34 +1542,34 @@ Testing ...
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Comparison with standard PRINCI ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if codeName == 'princi':
-      print '\n\nScanning Fortran\n'+'~'*72+'\n'
+      print( '\n\nScanning Fortran\n'+'~'*72+'\n' )
 
       if len(options.args[1:]) >= 1:
          difFile = options.args[1]
          # ~~> Scans the first user PRINCI file
-         print '      ~> scanning your PRINCI file: ',path.basename(difFile)
+         print( '      ~> scanning your PRINCI file: '+path.basename(difFile) )
          pFiles = getPrincipalWrapNames(difFile)
          if pFiles == []:
-            print '         ... nothing !'
-            print '\n... This does not seem a Fortran file I can read.\n'
+            print( '         ... nothing !' )
+            print( '\n... This does not seem a Fortran file I can read.\n' )
             sys.exit(1)
          else:
-            print '        +> found:'
-            for oType,oFile in pFiles: print '           - ',oFile
+            print( '        +> found:' )
+            for oType,oFile in pFiles: print( '           - '+oFile )
 
       if len(options.args[1:]) == 1: # if only one PRINCI ...
          # ~~> Get and store original version of files
-         print '      ~> scanning the entire system: '
+         print( '      ~> scanning the entire system: ' )
          oFiles = {}
          for mod in cfg['MODULES']: oFiles.update( filterPrincipalWrapNames( pFiles,
             getTheseFiles(cfg['MODULES'][mod]['path'],['.f','.f90','.F','.F90']) ) )
          if oFiles == {}:
-            print '         ... nothing !'
-            print '\n... Your program does not seem to be related to the system in this configuration.\n'
+            print( '         ... nothing !' )
+            print( '\n... Your program does not seem to be related to the system in this configuration.\n' )
             sys.exit(1)
          else:
-            print '        +> found:'
-            for oFile in oFiles: print '           - ',path.basename(oFile)
+            print( '        +> found:' )
+            for oFile in oFiles: print( '           - '+path.basename(oFile) )
          oriFile = path.splitext(difFile)[0]+'.original'+path.splitext(difFile)[1]
          putFileContent(oriFile,[])
          for p in pFiles:
@@ -1580,7 +1580,7 @@ Testing ...
          oriFile = options.args[2]
 
       # ~~> Execute diff
-      print '\n\nDifferenciating:\n    +> ' + oriFile + '\nand +> ' + difFile + '\n'+'~'*72+'\n'
+      print( '\n\nDifferenciating:\n    +> ' + oriFile + '\nand +> ' + difFile + '\n'+'~'*72+'\n' )
       # ~~> use of writelines because diff is a generator
       diff = diffTextFiles(oriFile,difFile,options)
       remove(oriFile)
@@ -1589,13 +1589,13 @@ Testing ...
          of = open(htmlFile,'wb')
          of.writelines( diff )
          of.close()
-         print '\n      ~> produced: ',htmlFile,'\n'
+         print( '\n      ~> produced: '+htmlFile+'\n' )
       elif options.unified:
          diffFile = path.splitext(difFile)[0]+'.diff'
          of = open(diffFile,'wb')
          of.writelines( diff )
          of.close()
-         print '\n      ~> produced: ',diffFile,'\n'
+         print( '\n      ~> produced: '+diffFile+'\n' )
       else:
          sys.stdout.writelines( diff )
 
@@ -1603,11 +1603,11 @@ Testing ...
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Case of UNKNOWN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\nDo not know what to do with this code name: ',codeName
+      print( '\nDo not know what to do with this code name: '+codeName )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

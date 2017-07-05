@@ -108,11 +108,11 @@ def mapDecoDefault(decoUser,default):
                   mpar[key] = parseArrayFrame(upar[key])
                   del upar[key]
                elif type(mpl.rcParams[key][0]) == type("") or type(mpl.rcParams[key][0]) == type(unicode('')):
-                  print upar[key].strip('[]')
+                  print( upar[key].strip('[]') )
                   mpar[key] = [ s.strip() for s in upar[key].strip('[]').replace(';',',').split(',') ]
                   del upar[key]
                else:
-                  print '... I did not know ',type(mpl.rcParams[key]),' for key:',key,'. Could be an acceptable type'
+                  print( '... I did not know ',type(mpl.rcParams[key]),' for key: '+key+'. Could be an acceptable type' )
                   sys.exit()
             elif type(mpl.rcParams[key]) == type(True):
                mpar[key] = ( upar[key].lower() == 'true' )
@@ -127,7 +127,7 @@ def mapDecoDefault(decoUser,default):
                mpar[key] = upar[key]
                del upar[key]
             else:
-               print '... I did not know ',type(mpl.rcParams[key]),' for key:',key,'. Could be an acceptable type'
+               print( '... I did not know ',type(mpl.rcParams[key]),' for key: '+key+'. Could be an acceptable type' )
                sys.exit()
       elif key == "dpi":
          if upar[key] != '':
@@ -150,7 +150,7 @@ def mapDecoDefault(decoUser,default):
 def drawColouredTriMaps(myplt,decoUser,vtype,(x,y,z,ikle,v)):
 
    opacity = 0.5
-   if decoUser.has_key('opacity'):
+   if 'opacity' in decoUser:
       if decoUser['opacity'] != '':
          opacity = float(decoUser['opacity'])
 
@@ -168,18 +168,18 @@ def drawColouredTriMaps(myplt,decoUser,vtype,(x,y,z,ikle,v)):
 
    colours = surf.parent
 
-   if decoUser.has_key('colour_range'):
+   if 'colour_range' in decoUser:
       if decoUser['colour_range'] != '':
          colour_range = parseArrayPaires(decoUser['colour_range'])[0][:]
          colours.scalar_lut_manager.data_range = colour_range
 
-   if decoUser.has_key('number_colours'):
+   if 'number_colours' in decoUser:
       if decoUser['number_colours'] != '':
          number_colours = int(decoUser['number_colours'])
          colours.scalar_lut_manager.number_of_colors = number_colours
          colours.scalar_lut_manager.number_of_labels = number_colours + 1
 
-   if decoUser.has_key('z_scale'):
+   if 'z_scale' in decoUser:
       if decoUser['z_scale'] != '':
          z_scale = float(decoUser['z_scale'])
          surf.actor.actor.scale = np.array([1.0, 1.0, z_scale])
@@ -188,7 +188,7 @@ def drawColouredTriMaps(myplt,decoUser,vtype,(x,y,z,ikle,v)):
 
    if "contour" in vtype:
       surf.enable_contours = True
-      if decoUser.has_key('number_colours'):
+      if 'number_colours' in decoUser:
          if decoUser['number_colours'] != '':
             number_colours = int(decoUser['number_colours'])
             surf.contour.number_of_contours = number_colours
@@ -213,19 +213,19 @@ def drawColouredTriVects(myplt,decoUser,vtype,(x,y,z,ikle,uvw,normalised)):
 
    vel = myplt.pipeline.vectors( struct )
 
-   if decoUser.has_key('z_scale'):
+   if 'z_scale' in decoUser:
       if decoUser['z_scale'] != '':
          z_scale = float(decoUser['z_scale'])
          vel.actor.actor.scale = np.array([1.0, 1.0, z_scale])
 
    colours = vel.parent
 
-   if decoUser.has_key('colour_range'):
+   if 'colour_range' in decoUser:
       if decoUser['colour_range'] != '':
          colour_range = parseArrayPaires(decoUser['colour_range'])[0][:]
          colours.scalar_lut_manager.data_range = colour_range
 
-   if decoUser.has_key('number_colours'):
+   if 'number_colours' in decoUser:
       if decoUser['number_colours'] != '':
          number_colours = int(decoUser['number_colours'])
          colours.scalar_lut_manager.number_of_colors = number_colours
@@ -245,19 +245,19 @@ def drawColouredTriVects(myplt,decoUser,vtype,(x,y,z,ikle,uvw,normalised)):
       stream.seed.widget = stream.seed.widget_list[2]
       stream.seed.widget.enabled = False
 
-      if decoUser.has_key('z_scale'):
+      if 'z_scale' in decoUser:
          if decoUser['z_scale'] != '':
             z_scale = float(decoUser['z_scale'])
             stream.actor.actor.scale = np.array([1.0, 1.0, z_scale])
 
       colours = stream.parent
 
-      if decoUser.has_key('colour_range'):
+      if 'colour_range' in decoUser:
          if decoUser['colour_range'] != '':
             colour_range = parseArrayPaires(decoUser['colour_range'])[0][:]
             colours.scalar_lut_manager.data_range = colour_range
 
-      if decoUser.has_key('number_colours'):
+      if 'number_colours' in decoUser:
          if decoUser['number_colours'] != '':
             number_colours = int(decoUser['number_colours'])
             colours.scalar_lut_manager.number_of_colors = number_colours
@@ -274,7 +274,7 @@ def drawColouredTriVects(myplt,decoUser,vtype,(x,y,z,ikle,uvw,normalised)):
 def drawColouredTriMaps_Plane(myplt,decoUser,vtype,(x,y,z,ikle,v)):
 
    opacity = 0.5
-   if decoUser.has_key('opacity'):
+   if 'opacity' in decoUser:
       if decoUser['opacity'] != '':
          opacity = float(decoUser['opacity'])
 
@@ -291,19 +291,19 @@ def drawColouredTriMaps_Plane(myplt,decoUser,vtype,(x,y,z,ikle,v)):
    surf.actor.mapper.interpolate_scalars_before_mapping = True
    surf.actor.property.lighting = False
 
-   if decoUser.has_key('z_scale'):
+   if 'z_scale' in decoUser:
       if decoUser['z_scale'] != '':
          z_scale = float(decoUser['z_scale'])
          surf.actor.actor.scale = np.array([1.0, 1.0, z_scale])
 
    colours = surf.parent
 
-   if decoUser.has_key('colour_range'):
+   if 'colour_range' in decoUser:
       if decoUser['colour_range'] != '':
          colour_range = parseArrayPaires(decoUser['colour_range'])[0][:]
          colours.scalar_lut_manager.data_range = colour_range
 
-   if decoUser.has_key('number_colours'):
+   if 'number_colours' in decoUser:
       if decoUser['number_colours'] != '':
          number_colours = int(decoUser['number_colours'])
          colours.scalar_lut_manager.number_of_colors = number_colours
@@ -340,7 +340,7 @@ class Dumper3D(Caster):
          if not self.oudata: self.oudata = SELAFIN()
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to write to this format: ' + self.obtype
+         print( '... do not know how to write to this format: ' + self.obtype )
          sys.exit(1)
 
    def save(self,fileName):
@@ -426,7 +426,7 @@ class Figure3D(Caster):
                     drawColouredTriVects(self.plt,what['deco'],vtype,(MESHX,MESHY,MESHZ,IKLE3,VARSORS,False))
 
                   #elif "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],vtype,(MESHX,MESHY,VARSORS,True))
-                  #else: print '... do not know how to draw this SELAFIN type: ' + vtype
+                  #else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
                   #deco(self.plt,self.upar,np.ravel(MESHX[IKLE3]),np.ravel(MESHY[IKLE3]))
 
          elif what['type'].split(':')[1] == 'p-section':

@@ -33,7 +33,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
    parser = argparse.ArgumentParser(description='Compile Telemac-Mascaret API '\
                                                 'and/or executable using the API')
    parser.add_argument("-c","--configname",
@@ -107,15 +107,15 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(args.configFile):
-      print '\nNot able to get to the configuration file: ' + args.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + args.configFile + '\n' )
       dircfg = path.abspath(path.dirname(args.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',fle
+               print( '    +> '+fle )
       raise Exception('Error in configuration file')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -125,7 +125,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    cfgs = parseConfigFile(args.configFile,args.configName)
-   if not cfgs[args.configName].has_key('root'):
+   if 'root' not in cfgs[args.configName]:
       cfgs[args.configName]['root'] = HOMETEL
    if args.rootDir != '':
       cfgs[args.configName]['root'] = path.abspath(args.rootDir)
@@ -159,5 +159,5 @@ if __name__ == "__main__":
              sectionFile,zoneFile,weirFile,
              geoFile,geoFileFmt,partitionningMethod)
 
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
    sys.exit(0)

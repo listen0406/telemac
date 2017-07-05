@@ -95,24 +95,24 @@ class splitSELAFIN():
 
    def __init__(self,SLFfileName,CLMfileName,SEQfileName='',splitCONLIM=False,DOMfileRoot=''):
 
-      print '\n... Acquiring global files'
+      print( '\n... Acquiring global files' )
       # ~~> Acquire global CONLIM file
-      print '    +> CONLIM file'
+      print( '    +> CONLIM file' )
       self.clm = CONLIM(CLMfileName)
       self.isCONLIM = splitCONLIM
 
       # ~~> Acquire global SELAFIN file
-      print '    +> SELAFIN file'
+      print( '    +> SELAFIN file' )
       self.slf = SELAFIN(SLFfileName)
 
       # ~~> Acquire global SELAFIN file
       if SEQfileName != '':
-         print '    +> SEQUENCE file'
+         print( '    +> SEQUENCE file' )
          self.NPARTS,self.NSPLIT,self.KSPLIT = self.getSplitFromSequence(np.array( getFileContent(SEQfileName), dtype='<i4' ))
       else:
          self.NPARTS,self.NSPLIT,self.KSPLIT = self.getSplitFromNodeValues('PROCESSORS')
 
-      print '\n... Split by elements in ',self.NPARTS,' parts\n'
+      print( '\n... Split by elements in '+str(self.NPARTS)+' parts\n' )
 
       # ~~> Clean inconsistencies in boundary segments
       self.IPOBO,self.NSPLIT,self.KSPLIT = self.setSplitForBoundaries(self.NSPLIT,self.clm.KFRGL,self.KSPLIT)
@@ -170,7 +170,7 @@ class splitSELAFIN():
       # ~~> Filter for 'PROCESSORS' as input to the getVariablesAt method
       i,vn = subsetVariablesSLF(var,self.slf.VARNAMES)
       if i == []:
-         print '... Could not find ',var,', you may need another split method'
+         print( '... Could not find '+var+', you may need another split method' )
          sys.exit(1)
       # ~~> NSPLIT is the interger value of the variable PROCESSORS (time frame 0)
       NSPLIT = np.array( self.slf.getVariablesAt( 0,i )[0], dtype=np.int)
@@ -198,7 +198,7 @@ class splitSELAFIN():
                for p1,p2,p3 in zip([0,1,2],[1,2,0],[2,0,1]):
                   if NSPLIT[e[p1]] != KSPLIT[k] and NSPLIT[e[p2]] != KSPLIT[k]:
                      if IPOBO[e[p1]] != 0 and IPOBO[e[p2]] != 0:
-                        print '       ~> correcting boundary segment at iteration: ',nloop,(e[p1],e[p2]),k,KSPLIT[k],e,NSPLIT[e]
+                        print( '       ~> correcting boundary segment at iteration: '+str(nloop)+' '+repr((e[p1],e[p2]))+' '+str(k)+' '+repr(KSPLIT[k])+' '+str(e)+' '+repr(NSPLIT[e]) )
                         NSPLIT[e[p1]] = NSPLIT[e[p3]]
                         NSPLIT[e[p2]] = NSPLIT[e[p3]]
                         KSPLIT[k] = NSPLIT[e[p3]]
@@ -211,7 +211,7 @@ class splitSELAFIN():
          for k in range(len(self.slf.IKLE)):
             e = self.slf.IKLE[k]
             if min( NSPLIT[e] ) != max( NSPLIT[e] ) and KSPLIT[k] != min( NSPLIT[e] ):
-               print '       ~> correcting internal segment at iteration: ',nloop,k,KSPLIT[k],e,NSPLIT[e]
+               print( '       ~> correcting internal segment at iteration: '+str(nloop)+' '+str(k)+' '+repr(KSPLIT[k])+' '+str(e)+' '+repr(NSPLIT[e]) )
                KSPLIT[k] = min( NSPLIT[e] )
                found = True
 
@@ -257,7 +257,7 @@ class splitSELAFIN():
             while w < len(HLINK):
                if HLINK[w] < len(HLINK):
                   if INTER['h'][HEADT[w]] == INTER['t'][HEADT[HLINK[w]]] and INTER['t'][HEADT[w]] == INTER['h'][HEADT[HLINK[w]]]:
-                     print '       ~> Removing dupicate segments in part: ',part,SINTER[part][HEADT[w]],SINTER[part][HEADT[HLINK[w]]]
+                     print( '       ~> Removing dupicate segments in part: '+str(part)+' '+repr(SINTER[part][HEADT[w]])+' '+repr(SINTER[part][HEADT[HLINK[w]]]) )
                      if HEADT[w] > HEADT[HLINK[w]]:
                         SINTER[part].pop(HEADT[w])
                         SINTER[part].pop(HEADT[HLINK[w]])
@@ -301,7 +301,7 @@ class splitSELAFIN():
          if np.count_nonzero( MASKER[e] ) < 2 or KSPLIT[k] == part: continue
          for p1,p2 in zip([0,1,2],[1,2,0]):
             if MASKER[e[p1]] > 0 and MASKER[e[p2]] > 0 and MASKER[e[p2]] > MASKER[e[p1]]:
-               print '       ~> Warning for element of part: ',part,'(was:',KSPLIT[k],') ',k,e
+               print( '       ~> Warning for element of part: '+str(part)+' (was:'+repr(KSPLIT[k])+') '+str(k)+' '+str(e) )
                #KSPLIT[k] = part
          pbar.update(k)
       pbar.finish()
@@ -501,26 +501,26 @@ class splitSELAFIN():
       fmtn = '00000' + str(self.NPARTS-1)
       fmtn = fmtn[len(fmtn)-5:]
 
-      print '\n... Split the boundary connectivity'
+      print( '\n... Split the boundary connectivity' )
       # ~~> Assemble internal and external segments
       polyCLOSED = dict([ (i,[]) for i in range(self.NPARTS) ])
       polyFILTER = dict([ (i,[]) for i in range(self.NPARTS) ])
       polyGLOSED = []
       for part in range(self.NPARTS): # this could be done in parallel
 
-         print '    +> Joining up boundary segments for part: ',part+1
+         print( '    +> Joining up boundary segments for part: '+str(part+1) )
          # ~~> Joining up boundaries for sub-domains
-         print '       ~> main internal segments'
+         print( '       ~> main internal segments' )
          self.PINTER[part] = self.joinPairs(self.PINTER[part])
-         print '       ~> main external segments'
+         print( '       ~> main external segments' )
          polyHALO = self.joinPairs(self.PNHALO[part])
          polyHALO.extend(self.PINTER[part])
          polyHALO = self.joinSegments(polyHALO)
-         print '       ~> odd segments'
+         print( '       ~> odd segments' )
          polyODDS = self.joinSegments(self.PNODDS[part])
-         print '       ~> stitching with the odd ones'
+         print( '       ~> stitching with the odd ones' )
          polyGones = self.tetrisOddSegments(polyHALO,polyODDS)
-         print '       ~> final closure'
+         print( '       ~> final closure' )
          polyCLOSED[part] = self.joinSegments(polyGones)
 
          # ~~> Building up the entire picture
@@ -531,10 +531,10 @@ class splitSELAFIN():
       polyGLOSED = self.joinSegments(polyGLOSED)
 
       if self.isDOMAIN != '':
-         print '\n... Printing the domain split into a series of i2s files'
+         print( '\n... Printing the domain split into a series of i2s files' )
          # ~~> Convert node numbers into x,y
          for part in range(self.NPARTS):
-            print '    +> part ',part+1,' of ',self.NPARTS
+            print( '    +> part '+str(part+1)+' of '+str(self.NPARTS) )
             polyXY = []
             for pg in range(len(polyCLOSED[part])):
                pxy = []
@@ -560,13 +560,13 @@ class splitSELAFIN():
          fileName = path.join(path.dirname(self.slf.file['name']),self.isDOMAIN+'.i2s')
          putInS(fileName,[],'i2s',polyXY)
 
-      print '\n... Final check to the element partitioning'
+      print( '\n... Final check to the element partitioning' )
       for part in range(self.NPARTS): # this could be done in parallel
          self.KSPLIT = self.resetPartition(part,self.PINTER[part],self.KSPLIT)
 
       if self.isDOMAIN != '':
          # ~~> This is optional
-         print '\n... Printing the domain split into a SELAFIN'
+         print( '\n... Printing the domain split into a SELAFIN' )
          fileRoot,fileExts = path.splitext(self.slf.file['name'])
          self.slf.fole.update({ 'hook': open(fileRoot+'_PROCS'+fileExts,'wb') })
          self.slf.appendHeaderSLF()
@@ -576,17 +576,17 @@ class splitSELAFIN():
          self.slf.appendCoreVarsSLF(VARSOR)
          self.slf.fole['hook'].close()
 
-      print '\n... Storing the global liquid boundary numbering (NUMLIQ)'
+      print( '\n... Storing the global liquid boundary numbering (NUMLIQ)' )
       # ~~> Implying NUMLIQ and the number NFRLIQ based on the joined-up lines
       self.clm.setNUMLIQ(polyGLOSED)
 
-      print '\n... Split the mesh connectivity'
+      print( '\n... Split the mesh connectivity' )
       # ~~> Preliminary set up for LIKLE, KNOLG and KEMLG by parts
       LIKLE = dict([ (i,[]) for i in range(self.NPARTS) ])
       KELLG = dict([ (i,[]) for i in range(self.NPARTS) ])
       KNOLG = dict([ (i,[]) for i in range(self.NPARTS) ])
       for part in range(self.NPARTS):
-         print '    +> re-ordering IKLE for part ',part+1
+         print( '    +> re-ordering IKLE for part '+str(part+1) )
          LIKLE[part],KELLG[part],KNOLG[part] = self.getIKLE(part)
 
       # ~~> CONLIM file: Preliminary set up of IFAPAR and ISEG for all parts
@@ -604,7 +604,7 @@ class splitSELAFIN():
       #   Switching parts of ISEG for final call: part 2
       for i in ISEG:
          if len(ISEG[i]) != 2:
-            print '... You have a boundary node surounded with more than two boundary segments: ',i
+            print( '... You have a boundary node surounded with more than two boundary segments: '+str(i) )
             sys.exit(1)
          parts = ISEG[i].keys()
          ISEG[i] = { parts[0]:ISEG[i][parts[1]], parts[1]:ISEG[i][parts[0]] }
@@ -623,11 +623,11 @@ class splitSELAFIN():
                   NPTIR[part][ip].append(ipart)
                   NPTIR[ipart][ip].append(part)
 
-      print '... Split of the SELAFIN file'
+      print( '... Split of the SELAFIN file' )
       for part in range(self.NPARTS):
          fmti = '00000' + str(part)
          fmti = fmti[len(fmti)-5:]
-         print '    +> part ',part+1,' of ',self.NPARTS
+         print( '    +> part '+str(part+1)+' of '+str(self.NPARTS) )
 
          self.slfn.IKLE2 = LIKLE[part]
          self.slfn.NELEM2 = len(LIKLE[part])
@@ -638,7 +638,7 @@ class splitSELAFIN():
          # ~~> IPOBO (or IRAND) converted into KNOLG[part]
          self.slfn.IPOBO = KNOLG[part]+1
 
-         print '       ~> filtering the MESH'
+         print( '       ~> filtering the MESH' )
          # ~~> GEO file: MESH coordinates
          self.slfn.MESHX = np.zeros(self.slfn.NPOIN2,dtype=np.float32)
          self.slfn.MESHY = np.zeros(self.slfn.NPOIN2,dtype=np.float32)
@@ -650,7 +650,7 @@ class splitSELAFIN():
          self.slfn.file['name'] = fileRoot+fmtn+'-'+fmti+fileExts
 
          # ~~> GEO file: Printing
-         print '       ~> printing: ',self.slfn.file['name']
+         print( '       ~> printing: '+self.slfn.file['name'] )
          self.slfn.fole.update({ 'hook': open(self.slfn.file['name'],'wb') })
          self.slfn.appendHeaderSLF()
          LVARSOR = np.zeros((self.slfn.NVAR,self.slfn.NPOIN2),dtype=np.float32)
@@ -663,9 +663,9 @@ class splitSELAFIN():
 
       if not self.isCONLIM: return
 
-      print '\n... Connect elements across internal boundaries (IFAPAR)'
+      print( '\n... Connect elements across internal boundaries (IFAPAR)' )
       for part in range(self.NPARTS):
-         print '    +> part ',part+1,' of ',self.NPARTS
+         print( '    +> part '+str(part+1)+' of '+str(self.NPARTS) )
          # ~~> CONLIM file: Preliminary set up of PEHALO elements accross internal boundaries
          PEHALO = {}; SEHALO = {}
          #   Step 1: find out about the primary elements and loop through IKLE
@@ -673,7 +673,7 @@ class splitSELAFIN():
          MASKER = NPTIR[part].keys()
          self.NSPLIT[MASKER] += 1
 
-         print '       ~> Assembling primary elements with other side'
+         print( '       ~> Assembling primary elements with other side' )
          # Sub Step 1: Assembling all edges from the other sides
          maxbar = 0; ibar = 0
          for ip in range(self.NPARTS): maxbar += len(LIKLE[ip])
@@ -716,7 +716,7 @@ class splitSELAFIN():
          pbar.finish()
          # Sub Step 3: Final clean up of the other side ? no need but check later for (ei)[0] == 0
          #   Step 2: find out about the secondary elements on IKLE ( local LIKLE ? )
-         print '       ~> Assembling secondary elements of that side'
+         print( '       ~> Assembling secondary elements of that side' )
          pbar = ProgressBar(maxval=len(LIKLE[part])).start()
          for k in range(len(LIKLE[part])):
             j = KELLG[part][k]
@@ -734,7 +734,7 @@ class splitSELAFIN():
             pbar.update(k)
          pbar.finish()
          #   Step 3: finally cross reference information between SEHALO and PEHALO
-         print '       ~> Combining sides surrounding the halo-elements'
+         print( '       ~> Combining sides surrounding the halo-elements' )
          for ie in PEHALO:
             if PEHALO[ie][0] == 0: continue
             k = PEHALO[ie][0]      # element number in its local part numbering
@@ -757,12 +757,12 @@ class splitSELAFIN():
                   IFAPAR[part][k][1+2*p1] = PEHALO[ie][1][1]
 
       # ~~> CONLIM file: Write to file ... pfuuuuuh ... this is it !
-      print '\n... Split of the CONLIM files'
+      print( '\n... Split of the CONLIM files' )
       for part in range(self.NPARTS):
          fmti = '00000' + str(part)
          fmti = fmti[len(fmti)-5:]
 
-         print '    +> part: ',part+1,' of ',self.NPARTS
+         print( '    +> part: '+str(part+1)+' of '+str(self.NPARTS) )
          # ~~> CONLIM file: Set the filter
          INDEX = np.zeros_like(self.clm.INDEX,dtype=np.int)
          for contour in polyFILTER[part]:
@@ -790,7 +790,7 @@ class splitSELAFIN():
 
          # ~~> CONLIM file
          fileRoot,fileExts = path.splitext(self.clm.fileName)
-         print '       ~> printing: ',fileRoot+fmtn+'-'+fmti+fileExts
+         print( '       ~> printing: '+fileRoot+fmtn+'-'+fmti+fileExts )
          self.clm.putContent(fileRoot+fmtn+'-'+fmti+fileExts)
 
       return
@@ -951,16 +951,16 @@ if __name__ == "__main__":
    PWD = getcwd()
    partelName = path.join(PWD,'PARTEL.PAR')
    if not path.exists(partelName):
-      print '... could not find the PARTEL.PAR file in ',PWD
+      print( '... could not find the PARTEL.PAR file in '+PWD )
       sys.exit(1)
    files = getFileContent(partelName)
    fileSLF = path.join(PWD,files[0].strip())
    if not path.exists(fileSLF):
-      print '... could not find the file ',fileSLF,' in ',PWD
+      print( '... could not find the file ',fileSLF,' in '+PWD )
       sys.exit(1)
    fileCLM = path.join(PWD,files[1].strip())
    if not path.exists(fileCLM):
-      print '... could not find the file ',fileCLM,' in ',PWD
+      print( '... could not find the file ',fileCLM,' in '+PWD )
       sys.exit(1)
    fileSEQ = path.join(PWD,'RESULT_SEQ_METIS')
    if not path.exists(fileSEQ): fileSEQ = ''
@@ -974,6 +974,6 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

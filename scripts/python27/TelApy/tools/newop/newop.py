@@ -58,8 +58,8 @@ class Newop(object):
         error = validate(func, nvar, bounds, vdx, self.verbose)
         if error:
             if self.verbose:
-                print '--> newop Error!'
-                print '\tIncorrect arguments.'
+                print( '--> newop Error!' )
+                print( '\tIncorrect arguments.' )
             return -1
         # Save all the information
         self.function = func
@@ -82,9 +82,9 @@ class Newop(object):
         """
         if self.__ready is False:
             if self.verbose:
-                print '--> newop Error!'
-                print '\tThe problem is not correctly initialized.'
-                print '\tRun the "initialize" method before optimizing.'
+                print( '--> newop Error!' )
+                print( '\tThe problem is not correctly initialized.' )
+                print( '\tRun the "initialize" method before optimizing.' )
             return -1
 
         # call to SciPy minimizer

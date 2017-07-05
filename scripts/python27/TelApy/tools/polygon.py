@@ -74,7 +74,7 @@ def is_in_polygon(pt_x, pt_y, poly):
 
 if __name__ == "__main__":
     MY_POLY = [(0.0, 0.0), (0.0, 1.0), (1.0, 2.0), (2.0, 2.0), (2.0, 0.0)]
-    print is_in_polygon(1.0, 1.0, MY_POLY), True
-    print is_in_polygon(0.0, 0.0, MY_POLY), True
-    print is_in_polygon(-1.0, 1.0, MY_POLY), False
-    print is_in_polygon(2.0, 0.0, MY_POLY), True
+    print( repr(is_in_polygon(1.0, 1.0, MY_POLY)) + ' True' )
+    print( repr(is_in_polygon(0.0, 0.0, MY_POLY)) + ' True' )
+    print( repr(is_in_polygon(-1.0, 1.0, MY_POLY)) + ' False' )
+    print( repr(is_in_polygon(2.0, 0.0, MY_POLY)) + ' True' )

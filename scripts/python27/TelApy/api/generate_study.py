@@ -65,14 +65,14 @@ def jdc_to_dict(jdc, command_list):
     context = {}
     for command in command_list:
         context[command] = _args_to_dict
-    exec "parameters = " + jdc.strip() in context
+    exec("parameters = " + jdc.strip() in context)
     return context['parameters']
 
 def _args_to_dict(**kwargs):
     return kwargs
 
 def get_jdc_dict_var_as_tuple(jdc_dict, varname):
-    if not jdc_dict.has_key(varname):
+    if varname not in jdc_dict:
         return tuple()
     elif not isinstance(jdc_dict[varname], types.TupleType):
         return (jdc_dict[varname],)

@@ -26,7 +26,7 @@ def main(config_name, config_file, root_dir, validation_directory,example,clean,
        :param: validation_directory name of the example repository to validate
        :param: example case to compute
        :param: clean keyword to know if or not the tmp directory are remove after validation
-       :param: ncsize keyword to know the number of core for the Telemac computation       
+       :param: ncsize keyword to know the number of core for the Telemac computation
     """
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -56,16 +56,16 @@ def main(config_name, config_file, root_dir, validation_directory,example,clean,
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     if not path.isfile(config_file):
-        print '\nNot able to get to the configuration file: '\
-              + config_file + '\n'
+        print( '\nNot able to get to the configuration file: '\
+              + config_file + '\n' )
         dircfg = path.abspath(path.dirname(config_file))
         if path.isdir(dircfg):
-            print ' ... in directory: ' + dircfg + '\n ... use instead: '
+            print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
             _, _, filenames = walk(dircfg).next()
             for fle in filenames:
                 _, tail = path.splitext(fle)
                 if tail == '.cfg':
-                    print '    +> ', fle
+                    print( '    +> '+ fle )
         raise Exception('Error in configuration file')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -77,11 +77,11 @@ def main(config_name, config_file, root_dir, validation_directory,example,clean,
 
     for cfgname in cfgs:
         # still in lower case
-        if not cfgs[cfgname].has_key('root'):
+        if 'root' not in cfgs[cfgname]:
             cfgs[cfgname]['root'] = root_dir
         # parsing for proper naming
         #cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
-        print '\n\n'+'\n'.join(banner(cfgname))
+        print( '\n\n'+'\n'.join(banner(cfgname)) )
     return xcptss
 
 def CopyFileToTmp(TestCasePath):
@@ -100,7 +100,7 @@ def CopyFileToTmp(TestCasePath):
     frgb,dico = scanDICO(dicoFile)
     iFS,oFS = getIOFilesSubmit(frgb,dico)
     casFilesPath = glob.glob(TestCasePath +sep+'*.cas')
-    list_file = [] 
+    list_file = []
     for casFile in casFilesPath:
         shutil.copyfile(casFile,path.basename(casFile))
         cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
@@ -140,7 +140,7 @@ def getNameResultFile(Cas):
 if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+    print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
     PARSER = argparse.ArgumentParser(\
         description='Make the validation of Telemac-Mascaret API '\
             'and/or executable using the API')
@@ -186,12 +186,12 @@ if __name__ == "__main__":
 # Running main function
     XCPTS = main(ARGS.configName, ARGS.configFile, ARGS.rootDir,
                  ARGS.validationFolder,ARGS.example,ARGS.clean,ARGS.ncsize)
-    
+
     if path.exists('ValidationTelApy.log'):
         remove('ValidationTelApy.log')
     fichier = open('ValidationTelApy.log','a')
     fichier.write("-----Listing Validation TelApy-------\n")
-    
+
     if ARGS.validationFolder == 'telemac2d':
         pathtotestcase = path.join(environ['HOMETEL'], 'examples', ARGS.validationFolder)
         listTestCase = []
@@ -211,7 +211,7 @@ if __name__ == "__main__":
             listTestCase.remove('estimation')
             listTestCase.remove('pluie')
         for i in listTestCase:
-            print '<><><><><><><><><><><><>>>>>>',i
+            print( '<><><><><><><><><><><><>>>>>> '+str(i) )
             fichier.write('Lancement du cas test '+i+'\n')
             list_file=CopyFileToTmp(pathtotestcase+sep+i)
             chdir(pathtotestcase+sep+i+sep+'tmp')
@@ -241,6 +241,6 @@ if __name__ == "__main__":
             if ARGS.clean == 'yes':
                 chdir(pathtotestcase+sep+i)
                 shutil.rmtree(pathtotestcase+sep+i+sep+'tmp')
-                
+
         fichier.write('my work is done '+'\n')
-        
+

@@ -127,7 +127,7 @@ def getColourMap(fileName):
    #   fileName = path.join(environ['PYTELPATH'],path.join('ColourMaps',fileName))
    #   f = open(fileName,'r')
    else:
-      print "... Could not access/read expected colour map file content: " + fileName
+      print( "... Could not access/read expected colour map file content: " + fileName )
       sys.exit(1)
 
    # just in case of file access, parser problems:
@@ -137,7 +137,7 @@ def getColourMap(fileName):
       xmlRoot = xmlTree.getroot()
       f.close()
    except:
-      print "... Could not access/read expected colour map file content: " + fileName
+      print( "... Could not access/read expected colour map file content: " + fileName )
       f.close()
       sys.exit(1)
 
@@ -226,7 +226,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 """

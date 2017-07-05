@@ -131,7 +131,7 @@ def trimTree(name,lname,lst,rebuild):
          for lib in libdw:
             if lrank[lib]['up'] == [] and lib not in liborder: liborder.insert(0,lib)
       if liborder == []:
-         print ' ... found recursive loop with',name,' :',lrank
+         print( ' ... found recursive loop with '+name+':',lrank )
          sys.exit(1)
       libdws = []
       for lib in liborder:
@@ -148,7 +148,7 @@ def getTree(name,lname,lst,level,lrank,rebuild):
    # ~~ Recursive tree ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if level != []:
       if name in zip(*level)[0]:
-         print 'found recursive loop with',name,' :',' => '.join(zip(*level)[0])
+         print( 'found recursive loop with '+name+':'+' => '.join(zip(*level)[0]) )
          #sys.exit(1)
          return lst[lname][name]['time']
    # ~~ New leaf ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -160,7 +160,7 @@ def getTree(name,lname,lst,level,lrank,rebuild):
       if lib not in lrank[lname]['up'] and lib != lname: lrank[lname]['up'].append(lib)
    # ~~ prints the tree to screen:
    time = lst[lname][name]['time']
-   #if debug: print '===> use',name,lname,lst[lname][name]['uses']
+   #if debug: print( '===> use '+name+' '+lname+' '+repr(lst[lname][name]['uses']) )
    for use in lst[lname][name]['uses']:
       libname = lname
       if lst[lname].get(use) == None:
@@ -171,7 +171,7 @@ def getTree(name,lname,lst,level,lrank,rebuild):
          tTree = getTree(use,libname,lst,level,lrank,rebuild)
          level.pop()
          if rebuild < 3: time = time * tTree
-   #if debug: print '===> call',name,lname,lst[lname][name]['calls']
+   #if debug: print( '===> call '+name+' '+lname+' '+repr(lst[lname][name]['calls']) )
    for call in lst[lname][name]['calls']:
       libname = lname
       if lst[lname].get(call) == None:
@@ -183,7 +183,7 @@ def getTree(name,lname,lst,level,lrank,rebuild):
          tTree = getTree(call.strip(),libname,lst,level,lrank,rebuild)
          level.pop()
          if rebuild < 3: time = time * tTree
-   #if debug and lst[lname][name]['functions'] != []: print '===> fcts',name,lname,lst[lname][name]['functions']
+   #if debug and lst[lname][name]['functions'] != []: print( '===> fcts '+name+' '+lname+' '+repr(lst[lname][name]['functions']) )
    for function in lst[lname][name]['functions']:
       libname = lname
       if lst[lname].get(function) == None:
@@ -200,8 +200,8 @@ def getTree(name,lname,lst,level,lrank,rebuild):
       if [lst[lname][name]['file'],lname] not in MAKSYSTEL['add']: MAKSYSTEL['add'].append([lst[lname][name]['file'],lname])
    else:
       if [name,lname] not in MAKSYSTEL['tag']: MAKSYSTEL['tag'].append([name,lname])
-   #print "|  "*len(level) + name + "  > "  + lname
-   #ndu print to check 0s and 1s print "|  "*len(level) + name + '  (' + str(time) + ')'
+   #print( "|  "*len(level) + name + "  > "  + lname )
+   #ndu print to check 0s and 1s print( "|  "*len(level) + name + '  (' + str(time) + ')' )
 
    return lst[lname][name]['time']
 
@@ -213,8 +213,8 @@ def compileMascaretDependencies(cfg,cfgName):
       param cfgName Name of the configuration
    """
    if cfg['cmd_obj_c'] == '':
-      print "Missing cmd_obj_c in your configuration file to "+\
-            "compile mascaret C dependencies"
+      print( "Missing cmd_obj_c in your configuration file to "+\
+            "compile mascaret C dependencies" )
       sys.exit(1)
 
    srcName = path.join(cfg['root'],'sources','mascaret','Deriv','adstack.c')
@@ -239,7 +239,7 @@ def compileMascaretDependencies(cfg,cfgName):
    mes = MESSAGES(size=10)
    try:
       if (isNewer(srcName,objName) == 1) and rebuild < 2:
-         print '      +> There is no need to compile C object'
+         print( '      +> There is no need to compile C object' )
       else:
          try:
             tail,code = mes.runCmd(cmd,False)
@@ -253,7 +253,7 @@ def compileMascaretDependencies(cfg,cfgName):
                   {'name':'compileMascaretDepencies',
                    'msg':'Could not compile your file adstack'
                   }])
-         print '   - completed: ../sources/mascaret/Deriv/adstack.c'
+         print( '   - completed: ../sources/mascaret/Deriv/adstack.c' )
 
    except Exception as e:
       xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)+'\n         ... so it may have to be removed from the following cmdf file: '+cmdFile},e,options.bypass)])
@@ -272,7 +272,7 @@ def compileMascaretDependencies(cfg,cfgName):
              'msg':'Could not compile your file adstack'
             }])
 
-   print '   - completed: ../sources/mascaret/Deriv/adstack.c'
+   print( '   - completed: ../sources/mascaret/Deriv/adstack.c' )
    """
    HOMERES['HOMERE_MASCARET']['add'].append((path.dirname(objName),'adstack.o','mascaret'))
 
@@ -314,7 +314,7 @@ def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
    cmd = cmd.replace('<f95name>',path.join(odict['path'],oname))
    cmd = cmd.replace('<config>',ObjDir).replace('<root>',cfg['root'])
 
-   if debug: print cmd
+   if debug: print( cmd )
    # ~~> remove gosts
    out = mes.cleanCmd(tasks)
    task = mes.startCmd( tasks,(cmd,bypass,Array('c',' '*10000),Value('i',0)),path.join(odict['path'],oname).replace(path.dirname(cfg['root']),'...') )
@@ -347,7 +347,7 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    LibFiles = ''
    for lib in HOMERES[lprog]['deps'][:HOMERES[lprog]['deps'].index(lname)]:
       l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
-      #print '     -> ',lib,l
+      #print( '     -> '+lib+' '+l )
       if not path.exists(l): raise Exception([{'name':'createLibFiles','msg':'Library missing:\n      '+l}])
       LibFiles = l + ' ' + LibFiles
 
@@ -381,7 +381,7 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
       cmd = cmd.replace('<objs>',ObjFiles)
    cmd = cmd.replace('<libname>',path.basename(LibFile))
 
-   if debug : print cmd
+   if debug : print( cmd )
    mes.startCmd( tasks,(cmd,bypass,Array('c',' '*10000),Value('i',0)),LibFile.replace(path.dirname(cfg['root']),'...') )
    return False
 
@@ -483,7 +483,7 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
    # <exename> and <objs> ... still to be replaced
    xecmd = xecmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
 
-   if debug : print cmd
+   if debug : print( cmd )
    try:
       tail,code = mes.runCmd(cmd,bypass)
       if tail != '':
@@ -497,7 +497,7 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
       if path.exists(ObjCmd): remove(ObjCmd)
       if path.exists(ExeCmd): remove(ExeCmd)
       raise Exception([{'name':'createExeFiles','msg':'something went wrong, I am not sure why (runcode='+str(code)+').\n      '+tail}])
-   print '   - created ' + ExeFile.replace(path.dirname(cfg['root']),'...')
+   print( '   - created ' + ExeFile.replace(path.dirname(cfg['root']),'...') )
 
    # ~~> Make the keys portable (no full path)
    for k in cfg['TRACE']:
@@ -614,7 +614,7 @@ def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
    # <pydname> and <objs> ... still to be replaced
    #xecmd = xecmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
 
-   if debug : print cmd
+   if debug : print( cmd )
    try:
       tail,code = mes.runCmd(cmd,False)
       #if tail != '':
@@ -628,7 +628,7 @@ def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
       #if path.exists(ObjCmd): remove(ObjCmd)
       #if path.exists(ExeCmd): remove(ExeCmd)
       raise Exception([{'name':'createExeFiles','msg':'something went wrong, I am not sure why (runcode='+str(code)+').\n      '+tail}])
-   print '   - created ' + PydFile.replace(path.dirname(cfg['root']),'...')
+   print( '   - created ' + PydFile.replace(path.dirname(cfg['root']),'...') )
 
    # ~~> Make the keys portable (no full path)
    #for k in cfg['TRACE']:
@@ -652,7 +652,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
@@ -662,7 +662,8 @@ Compile the TELEMAC system:\n
 3. create object files, libraries, executable, and other binaries
    depending on your configuration settings
 Work with all active configurations.
-      '''))
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [options] \n---------')
    parser.add_argument(\
       "-c", "--configname",metavar="config name",
       dest="configName",default='',
@@ -735,24 +736,24 @@ Work with all active configurations.
    except:
       pass
    if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
-      print '      (the command svn is not installed, or your local copy is not linked to the repository)\n\n'
+      print( '\n'.join(banner('unknown revision')) )
+      print( '      (the command svn is not installed, or your local copy is not linked to the repository)\n\n' )
    else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      if svnurl != '': print( '\n'.join(banner(svnurl.split('/')[-1])) )
+      if svnrev != '': print( '\n'.join(banner('rev. #'+svnrev)) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',fle
+               print( '    +> '+fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -764,7 +765,7 @@ Work with all active configurations.
    cfgs = parseConfigFile(options.configFile,options.configName)
    for cfgname in cfgs:
       # still in lower case
-      if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+      if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
       cfgs[cfgname]['pytel'] = PYT
       if options.rootDir != '': cfgs[cfgname]['root'] = PWD
       if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
@@ -778,13 +779,13 @@ Work with all active configurations.
 # ~~~~ Separately dealing with rescan for all configs ? ~~~~~~~~~~~~
    for cfgname in cfgs:
 
-      print '\n\n'+'\n'.join(banner(cfgname))
-      print 'Scanning the source code for:\n'+'~'*72+'\n'
-      print '    +> configuration: ' +  cfgname
-      if 'brief' in cfgs[cfgname]: print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
-      print '    +> root:          ' +  cfgs[cfgname]['root']
-      print '    +> modules:       ' +  cfgs[cfgname]['modules']
-      print '\n\n'+'~'*72+'\n'
+      print( '\n\n'+'\n'.join(banner(cfgname)) )
+      print( 'Scanning the source code for:\n'+'~'*72+'\n' )
+      print( '    +> configuration: ' +  cfgname )
+      if 'brief' in cfgs[cfgname]: print( '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n' )
+      print( '    +> root:          ' +  cfgs[cfgname]['root'] )
+      print( '    +> modules:       ' +  cfgs[cfgname]['modules'] )
+      print( '\n\n'+'~'*72+'\n' )
 
       # parsing for proper naming
       try: cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],options.cleanup and options.rescan,options.bypass)
@@ -798,7 +799,7 @@ Work with all active configurations.
 
 # ~~ Builds the Call Tree for each tree top ~~~~~~~~~~~~~~~~~~~~~~~~
          HOMERES = {}
-         print '\nUpdating your cmdf file for compilation without scan\n'+'~'*72+'\n'
+         print( '\nUpdating your cmdf file for compilation without scan\n'+'~'*72+'\n' )
          # ~~> top
          #   has the shape of a dictionary file, where the entry key is the name
          #   of a main program (e.g. SPLITSEL, HOMERE_PARTEL, GREDELMET_AUTOP, ...)
@@ -813,7 +814,7 @@ Work with all active configurations.
                # ~~> for each of those, you are expected to write a cmdf file,
                #   which will be used to compile that particular top of the tree
                #   and its dependencies.
-               print '      +> '+item,'(',ones,')'
+               print( '      +> '+item+' ('+ones+')' )
 
 # ~~ Builds the Call Tree for each main program ~~~~~~~~~~~~~~~~~~~~
                debug = False; rebuild = cfg['COMPILER']['REBUILD']
@@ -851,7 +852,7 @@ Work with all active configurations.
                   # ~~> check the update for new libraries
                   if FileList['general']['liborder'] != FixeList['general']['liborder']:
                      FixeList['general']['liborder'] = FileList['general']['liborder']
-                     print '         The number of elements linked together has changed: ' + ' | '.join(FileList['general']['liborder'])
+                     print( '         The number of elements linked together has changed: ' + ' | '.join(FileList['general']['liborder']) )
                      fixes = FixeList.keys()
                      for lib in fixes:
                         if lib == 'general': continue
@@ -868,7 +869,7 @@ Work with all active configurations.
                            if fic not in FixeList[lib]['files']:
                               mes += '\n         ~ ' + lib + ' | ' + fic
                               FixeList[lib]['files'].append(fic)
-                  if mes != '': print '         The following have been added to the CMDF file: ' + ForCmd + mes
+                  if mes != '': print( '         The following have been added to the CMDF file: ' + ForCmd + mes )
                   # ~~> remove inexistant files
                   mes = ''
                   for lib in FixeList:
@@ -878,7 +879,7 @@ Work with all active configurations.
                         if not path.exists(path.join(FixeList[lib]['path'],fix.replace('|',sep))):
                            mes += '\n         ~ ' + lib + ' | ' + fix
                            del FixeList[lib]['files'][ FixeList[lib]['files'].index(fix) ]
-                  if mes != '': print '         The following will be removed from the CMDF file: ' + ForCmd + mes
+                  if mes != '': print( '         The following will be removed from the CMDF file: ' + ForCmd + mes )
                   # ~~> put content as CMDF file
                   putScanContent(ForCmd,cfg['root'],FixeList)
 
@@ -901,7 +902,7 @@ Work with all active configurations.
                cmdfFiles[mod].update({cmdf['general']['name']:cmdf})
 # ~~ Look whether .o older than .f ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          for item in cmdfFiles[mod]:
-            print '\n\nCompiling from the tree top ' + item + ' plus dependents\n'+'~'*72+'\n'
+            print( '\n\nCompiling from the tree top ' + item + ' plus dependents\n'+'~'*72+'\n' )
             MAKSYSTEL = {'add':[],'tag':[],'deps':cmdfFiles[mod][item]['general']['liborder'],'lib':''}
             HOMERES.update({item:MAKSYSTEL})
             for lib in MAKSYSTEL['deps']:
@@ -929,20 +930,20 @@ Work with all active configurations.
             tasks = []
             mes = MESSAGES(size=10,ncsize=options.ncsize)
 # ~~ Creates modules and objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            if HOMERES[item]['add'] == []: print '      +> There is no need to compile any object'
+            if HOMERES[item]['add'] == []: print( '      +> There is no need to compile any object' )
             else:
 # ~~ Refactor some of the names
                if mod in cfg['ADDONES']:
-                  print '      +> Refactoring the tree top ',item
+                  print( '      +> Refactoring the tree top '+item )
                   refactorSources(HOMERES[item]['add'],cmdfFiles[mod][item],False)
-               print '      +> Compile / Assemble / Link'
+               print( '      +> Compile / Assemble / Link' )
                ibar = 0; pbar = ProgressBar(maxval=len(HOMERES[item]['add'])).start()
                # ~~> just checking
-               #print mod,HOMERES[item]['deps'],cfg['MODULES'].keys()
+               #print( mod+' '+HOMERES[item]['deps']+' '+cfg['MODULES'].keys() )
                #for mod in HOMERES[item]['deps']:
                #   if mod not in cfg['MODULES']:
                #      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> dependency checks','msg':'\n ... The compilation of '+item+' depends on '+mod+' but you seem to have removed it from the "modules" of your configuration file.'})])
-               #      print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+               #      print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages() )
                #      sys.exit(1)
                for pth,obj,lib in HOMERES[item]['add']:
                   # path is where the .o and .mod will eventually be created, for each file
@@ -954,7 +955,7 @@ Work with all active configurations.
                      else: xcpts.addMessages([{'name':'compileTELEMAC::createObjFiles:\n      +> failed: '+x+'\n'+e}])
                      ibar = ibar + 1; pbar.update(ibar)
                   if xcpts.notEmpty():
-                     print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                     print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages() )
                      sys.exit(1)
                # ~~> waiting for the remaining queued jobs to complete
                out = mes.flushCmd(tasks)
@@ -964,7 +965,7 @@ Work with all active configurations.
                   ibar = ibar + 1; pbar.update(ibar)
                pbar.finish()
                if xcpts.notEmpty():
-                  print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                  print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages() )
                   sys.exit(1)
                sleep(1)
             if item == 'HOMERE_MASCARET':
@@ -978,13 +979,13 @@ Work with all active configurations.
                # ~~> waiting for the remaining queued jobs to complete
                out = mes.flushCmd(tasks)
                for x,o,e,c,m in out:
-                  if e == '': print '   - completed: ' + m
+                  if e == '': print( '   - completed: ' + m )
                   else: xcpts.addMessages([{'name':'compileTELEMAC::createLibFiles:\n      +> failed: '+x+'\n'+e}])
                if xcpts.notEmpty():
-                  print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                  print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages() )
                   sys.exit(1)
                foundLib = foundLib and f
-            if foundLib: print '      +> There is no need to package any library'
+            if foundLib: print( '      +> There is no need to package any library' )
             else: sleep(1)
 # ~~ Creates executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if cfg['MODULES'][mod]['xexe'] != '':
@@ -996,7 +997,7 @@ Work with all active configurations.
                      foundExe = createExeFiles(cfg,item,mod,cfgname,prog,mes,options.bypass)
                   except Exception as e:
                      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating executable: '+ item.lower()},e,options.bypass)])
-                  if foundExe: print '      +> There is no need to create the associate executable'
+                  if foundExe: print( '      +> There is no need to create the associate executable' )
 # ~~ Creates a python module ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if cfg['MODULES'][mod]['xpyd'] != '':
                foundPyd = True
@@ -1013,9 +1014,9 @@ Work with all active configurations.
                except Exception as e:
                   xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> creating python module: '+ item.lower()},e,options.bypass)])
                if xcpts.notEmpty():
-                  print '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages()
+                  print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 + '\n\n' + xcpts.exceptMessages() )
                   sys.exit(1)
-               if foundPyd: print '      +> There is no need to create the associate python module'
+               if foundPyd: print( '      +> There is no need to create the associate python module' )
 # ~~ End of scans for all cmdf files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       if not found: xcpts.addMessages([{'name':'compileTELEMAC::main:','msg':'Could not find any cmdf file for config ' + cfgname + '. You may have to use the --rescan option'}])
 
@@ -1025,12 +1026,12 @@ Work with all active configurations.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():
-      print '\n\nHummm ... I could not complete my work.\n'\
-         +'~'*72+'\n'+ xcpts.exceptMessages()
+      print( '\n\nHummm ... I could not complete my work.\n'+ \
+         '~'*72+'\n'+ xcpts.exceptMessages() )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\n\nMy work is done\n\n'
+      print( '\n\nMy work is done\n\n' )
       sys.exit(0)

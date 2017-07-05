@@ -168,11 +168,11 @@ def mapDecoDefault(decoUser,default):
                   mpar[key] = parseArrayFrame(upar[key])
                   del upar[key]
                elif type(mpl.rcParams[key][0]) == type("") or type(mpl.rcParams[key][0]) == type(unicode('')):
-                  print upar[key].strip('[]')
+                  print( upar[key].strip('[]') )
                   mpar[key] = [ s.strip() for s in upar[key].strip('[]').replace(';',',').split(',') ]
                   del upar[key]
                else:
-                  print '... I did not know ',type(mpl.rcParams[key]),' for key:',key,'. Could be an acceptable type'
+                  print( '... I did not know '+type(mpl.rcParams[key])+' for key: '+key+'. Could be an acceptable type' )
                   sys.exit(1)
             elif type(mpl.rcParams[key]) == type(True):
                mpar[key] = ( upar[key].lower() == 'true' )
@@ -193,7 +193,7 @@ def mapDecoDefault(decoUser,default):
                mpar[key] = upar[key]
                del upar[key]
             else:
-               print '... I did not know ',type(mpl.rcParams[key]),' for key:',key,'. Could be an acceptable type'
+               print( '... I did not know '+type(mpl.rcParams[key])+' for key: '+key+'. Could be an acceptable type' )
                sys.exit(1)
       elif key == "dpi":
          if upar[key] != '':
@@ -209,7 +209,7 @@ def mapDecoDefault(decoUser,default):
             pairs = parseArrayPaires(upar[key])
             if len(pairs) == 2: pairs.extend([(0.,0.),(0.,0.)])
             elif len(pairs) != 4:
-               print '... could not interprete roi ('+upar[key]+'): ' + pairs
+               print( '... could not interprete roi ('+upar[key]+'): ' + pairs )
                sys.exit(1)
             upar[key] = pairs
 
@@ -243,7 +243,7 @@ def drawImage(myplt,decoUser,fname):
    import Image
    image1 = Image.open(fname)
 
-   if decoUser.has_key('extent'):
+   if 'extent' in decoUser:
       extent = eval(decoUser['extent'])
       myplt.imshow(image1.transpose(1),extent=extent)
    else:
@@ -274,20 +274,20 @@ def drawColouredTriMaps(myplt,decoUser,(x,y,ikle,z)):
 
    # ~~> Line Width
    linewidths = decoDefault['lines.linewidth']
-   if decoUser.has_key('linewidths'): linewidths = float(decoUser['linewidths'])
+   if 'linewidths' in decoUser: linewidths = float(decoUser['linewidths'])
    # ~~> Line Colour
    colors = decoDefault['lines.color']
-   if decoUser.has_key('colors'): colors = decoUser['colors']
+   if 'colors' in decoUser: colors = decoUser['colors']
    # ~~> Line Labels
    fontsize = 9        #/!\ do find and set a default
-   if decoUser.has_key('fontsize'): fontsize = int(decoUser['fontsize'])
+   if 'fontsize' in decoUser: fontsize = int(decoUser['fontsize'])
    inline = 1          #/!\ do find and set a default
-   if decoUser.has_key('inline'): inline = int(decoUser['inline'])
+   if 'inline' in decoUser: inline = int(decoUser['inline'])
    fmt=u'%1.1f'         #/!\ do find and set a default
-   if decoUser.has_key('fmt'): fmt = decoUser['fmt']
+   if 'fmt' in decoUser: fmt = decoUser['fmt']
 
    # ~~> Colour maps
-   if decoUser.has_key('cmap') and decoUser['cmap'].split('.')[-1] == 'xml':
+   if 'cmap' in decoUser and decoUser['cmap'].split('.')[-1] == 'xml':
       cmap = mpl.colors.LinearSegmentedColormap('user',getColourMap(decoUser['cmap']))
       decoUser['cmap'] = cmap
 
@@ -298,11 +298,11 @@ def drawColouredTriMaps(myplt,decoUser,(x,y,ikle,z)):
       except:
          pass
 
-   if decoUser.has_key('levels'): decoUser['levels'] = sorted(decoUser['levels'])
+   if 'levels' in decoUser: decoUser['levels'] = sorted(decoUser['levels'])
 
    cs = myplt.tricontourf(x,y,ikle, z, **decoUser)
 
-#   if (decoUser.has_key('colourbar')):
+#   if ('colourbar' in decoUser):
 #      if (decoUser['colourbar'] == "yes"):
 #         # make a colour bar
 #         cb = eval("myplt."+"colorbar"+"()")
@@ -351,8 +351,8 @@ def drawLabeledTriContours(myplt,decoUser,(x,y,ikle,z)):
 #   try:
 #      cs = myplt.tricontour( x,y,ikle, z , levels, linewidths=np.arange(.5,4,.5))
 #   except:
-#      print '\ntricontour not available on your system'
-#      print ' ... unable to plot 2D figures'
+#      print( '\ntricontour not available on your system' )
+#      print( ' ... unable to plot 2D figures' )
 
    # + inline of clabel() can be either:
    #    0 (the label is written on top of the contour)
@@ -401,7 +401,7 @@ def drawLabeledTriContours(myplt,decoUser,(x,y,ikle,z)):
 def drawColouredTriVects(myplt,decoUser,(x,y,uv,normalised)):
 
    # ~~> Colour maps
-   if decoUser.has_key('cmap') and decoUser['cmap'].split('.')[-1] == 'xml':
+   if 'cmap' in decoUser and decoUser['cmap'].split('.')[-1] == 'xml':
       cmap = mpl.colors.LinearSegmentedColormap('user',getColourMap(decoUser['cmap']))
       decoUser['cmap'] = cmap
 
@@ -431,13 +431,13 @@ def drawColouredTriVects(myplt,decoUser,(x,y,uv,normalised)):
    else:
      cs = myplt.quiver(x,y,uv[0],uv[1], norm=myplt.Normalize(zmin,zmax), **decoVector )
 
-#   print 'units', cs.units
-#   print 'pivot', cs.pivot
-#   print 'color', cs.color
+#   print( 'units', cs.units )
+#   print( 'pivot', cs.pivot )
+#   print( 'color', cs.color )
 
    cs.set_array(z)
 
-#   if (decoUser.has_key('colourbar')):
+#   if ('colourbar' in decoUser):
 #      if (decoUser['colourbar'] == "yes"):
 #      # make a colour bar
 #         cb = myplt.colorbar(cs, shrink=1.0, extend='both')
@@ -447,18 +447,14 @@ def drawColouredTriVects(myplt,decoUser,(x,y,uv,normalised)):
    key_length = 1.0
    key_label = ''
 
-   if (decoUser.has_key('key_x')):
-      key_x = float(decoUser['key_x'])
-   if (decoUser.has_key('key_y')):
-      key_y = float(decoUser['key_y'])
-   if (decoUser.has_key('key_length')):
-      key_length = float(decoUser['key_length'])
-   if (decoUser.has_key('key_label')):
-      key_label = decoUser['key_label']
+   if 'key_x' in decoUser: key_x = float(decoUser['key_x'])
+   if 'key_y' in decoUser: key_y = float(decoUser['key_y'])
+   if 'key_length' in decoUser: key_length = float(decoUser['key_length'])
+   if 'key_label' in decoUser: key_label = decoUser['key_label']
 
-   if (decoUser.has_key('key')):
-      if (decoUser['key'] == "yes"):
-      # make a key
+   if 'key' in decoUser:
+      if decoUser['key'] == "yes":
+         # make a key
          cb = myplt.quiverkey(cs,key_x,key_y,key_length,key_label)
 
    #ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
@@ -522,8 +518,8 @@ def deco(myplt,upar,dpar):
 
    #curax.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v]))     # sets up title
 
-   #if geometry.has_key('cmapPlot'): fig.colorbar(colection)     # sets up colourbar
-   #if geometry.has_key('cmapPlot'): fig.colorbar(colormap)     # sets up colourbar
+   #if 'cmapPlot' in geometry: fig.colorbar(colection)     # sets up colourbar
+   #if 'cmapPlot' in geometry: fig.colorbar(colormap)     # sets up colourbar
 
    return
 
@@ -549,7 +545,7 @@ class Dumper2D(Caster):
          support = cast.support
          values = cast.values
          if len(support) != 3:
-            print '... not enough information to save as 2d variable'
+            print( '... not enough information to save as 2d variable' )
             sys.exit(1)
          obj = self.object[what['file']]
          # ~~ SELAFIN header ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -584,13 +580,13 @@ class Dumper2D(Caster):
          if max(self.oudata.IPARAM[9],obj.IPARAM[9]) >0:
             if self.oudata.DATETIME != obj.DATETIME: self.oudata.IPARAM[9] = 0
          if self.oudata.NELEM2 != obj.NELEM2 or self.oudata.NPOIN2 != obj.NPOIN2:
-            print '... mismatch between the 2D sizes of layers of a same save2d object '
+            print( '... mismatch between the 2D sizes of layers of a same save2d object ' )
             sys.exit(1)
          self.oudata.IKLE3 = self.oudata.IKLE2; self.oudata.IPOB3 = self.oudata.IPOB2
 
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to write to this format: ' + self.obtype
+         print( '... do not know how to write to this format: ' + self.obtype )
          sys.exit(1)
 
    def save(self,fileName):
@@ -609,7 +605,7 @@ class Dumper2D(Caster):
 
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to write to this format: ' + self.obtype
+         print( '... do not know how to write to this format: ' + self.obtype )
          sys.exit(1)
 
 # _____                          ___________________________________
@@ -688,7 +684,7 @@ class Figure2D(Caster):
       Caster.add(self,typl,what)
 
       if len(what['vars'].split(';')) > 1: # TODO: raise exception
-         print '... do not know support multiple variables anymore: ' + what['vars']
+         print( '... do not know support multiple variables anymore: ' + what['vars'] )
          sys.exit(1)
 
       if 'tif' in typl.lower():
@@ -762,7 +758,7 @@ class Figure2D(Caster):
             elif "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
             elif "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,False))
             elif "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,True))
-            else: print '... do not know how to draw this SELAFIN type: ' + vtype
+            else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
             x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHY[IKLE3])
             if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
             else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
@@ -835,7 +831,7 @@ class Figure2D(Caster):
                   elif "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
                   elif "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,False))
                   elif "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,True))
-                  else: print '... do not know how to draw this SELAFIN type: ' + vtype
+                  else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
                   x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHY[IKLE3])
                   if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
                   else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
@@ -843,13 +839,13 @@ class Figure2D(Caster):
 
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to do this type of extraction: ' + what['type'].split(':')[1]
+         print( '... do not know how to do this type of extraction: ' + what['type'].split(':')[1] )
 
       # ~~> unkonwn
       #else: # TODO: raise exception
-      #   print '... do not know how to draw from this format: ' + typl
+      #   print( '... do not know how to draw from this format: ' + typl )
 
-      #if (what['deco'].has_key('set')):
+      #if ('set' in what['deco']):
       #   cb = eval("self.plt."+what['deco']['set']+"()")
 
    def show(self):

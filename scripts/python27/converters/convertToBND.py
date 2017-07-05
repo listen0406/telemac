@@ -54,14 +54,15 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-A script to map 2D or 3D outter model results into a SELAFIN, onto the
+A script to map 2D or 3D outter model results, stored as SELAFIN files, onto the
    spatially and time varying boundary of a spatially contained SELAFIN file
    of your choosing (your MESH).
-      '''))
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s  open-bound.cli geo-mesh.slf in-outer.slf out-bound.slf \n---------')
    parser.add_argument( "args",default='',nargs=4 )
    options = parser.parse_args()
 
@@ -69,21 +70,21 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
 # ~~~~ cli+slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cliFile = options.args[0]
    if not path.exists(cliFile):
-      print '... the provided cliFile does not seem to exist: '+cliFile+'\n\n'
+      print( '... the provided cliFile does not seem to exist: '+cliFile+'\n\n' )
       sys.exit(1)
    geoFile = options.args[1]
    if not path.exists(cliFile):
-      print '... the provided geoFile does not seem to exist: '+geoFile+'\n\n'
+      print( '... the provided geoFile does not seem to exist: '+geoFile+'\n\n' )
       sys.exit(1)
 
    # Read the new CLI file to get boundary node numbers
-   print '   +> getting hold of the CONLIM file and of its liquid boundaries'
+   print( '   +> getting hold of the CONLIM file and of its liquid boundaries' )
    cli = CONLIM(cliFile)
    # Keeping only open boundary nodes
    BOR = np.extract( cli.BOR['lih'] != 2, cli.BOR['n'] )
 
    # Find corresponding (x,y) in corresponding new mesh
-   print '   +> getting hold of the GEO file and of its bathymetry'
+   print( '   +> getting hold of the GEO file and of its bathymetry' )
    geo = SELAFIN(geoFile)
    xys = np.vstack( (geo.MESHX[BOR-1],geo.MESHY[BOR-1]) ).T
    bat = geo.getVariablesAt( 0,subsetVariablesSLF("BOTTOM: ",geo.VARNAMES)[0] )[0]
@@ -92,13 +93,13 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    slfFile = options.args[2]
    if not path.exists(cliFile):
-      print '... the provided slfFile does not seem to exist: '+slfFile+'\n\n'
+      print( '... the provided slfFile does not seem to exist: '+slfFile+'\n\n' )
       sys.exit(1)
    slf = SELAFIN(slfFile)
    slf.setKDTree()
    slf.setMPLTri()
 
-   print '   +> support extraction'
+   print( '   +> support extraction' )
    # Extract triangles and weigths in 2D
    support2d = []
    ibar = 0; pbar = ProgressBar(maxval=len(xys)).start()
@@ -143,7 +144,7 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    bnd.NPOIN3 = bnd.NPOIN2*slf.NPLAN
    bnd.IPARAM = [0,0,0,0,0,0,bnd.NPLAN,0,0,0]
    bnd.IPOB2 = BOR   # /!\ Note that IPOBO keeps the original numbering
-   print '   +> masking and setting connectivity'
+   print( '   +> masking and setting connectivity' )
    # Set the array that only includes elements of geo.IKLE2 with at least two nodes in BOR
    MASK = geo.IKLE2[np.where( np.sum(np.in1d(geo.IKLE2,np.sort(BOR-1)).reshape(geo.NELEM2,geo.NDP2),axis=1) == 2 )]
    IKLE2 = np.ravel(MASK)[np.in1d(MASK,np.sort(BOR-1))].reshape(len(MASK),2) # this IKLE2 keeps the original numbering
@@ -170,14 +171,14 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    bnd.MESHX = geo.MESHX[BOR-1]
    bnd.MESHY = geo.MESHY[BOR-1]
 
-   print '   +> writing header'
+   print( '   +> writing header' )
    # Write header
    bnd.appendHeaderSLF()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ writes BND core ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '   +> setting variables'
+   print( '   +> setting variables' )
    # TIME and DATE extraction
    bndDATES = slf.DATETIME
    bndTIMES = slf.tags['times']
@@ -186,7 +187,7 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    vars = subsetVariablesSLF("ELEVATION Z: ;VELOCITY U: ;VELOCITY V: ;SALINITY: ;TEMPERATURE: ",slf.VARNAMES)
 
    # Read / Write data, one time step at a time to support large files
-   print '   +> reading / writing variables'
+   print( '   +> reading / writing variables' )
    pbar = ProgressBar(maxval=len(slf.tags['times'])).start()
    zeros = np.zeros((bnd.NPOIN3,1),dtype=np.float)
    for t in range(len(slf.tags['times'])):
@@ -212,7 +213,7 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

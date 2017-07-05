@@ -103,7 +103,7 @@ class ApiModule(object):
                         # Load user fortran
                 self.user_fortran_lib_path = path.join(os.getcwd(),'libuser_fortran' + \
                                              cfgs[cfgname]['sfx_lib'])
-                print 'self.user_fortran_lib_path',self.user_fortran_lib_path
+                print( 'self.user_fortran_lib_path '+self.user_fortran_lib_path )
                 self.user_fortran_lib = cdll.LoadLibrary(self.user_fortran_lib_path)
 
         # Load api
@@ -233,13 +233,13 @@ class ApiModule(object):
         equation = ''
         try:
             equation = self.get("MODEL.EQUATION")
-            print "equation",equation
+            print( "equation "+equation )
             if 'VF' in equation:
                 ntimesteps = 1
         except Exception as e:
             # If the keyword does not exist then the module does not have finite volumes
             # TODO: Check that it is true
-            print(e)
+            print( repr(e) )
             pass
 
         for _ in xrange(ntimesteps):
@@ -279,7 +279,7 @@ class ApiModule(object):
         """
         pt_val = np.array([[xval, yval]])
         if self.coordx is None:
-            print "[debug] get_node:get_mesh"
+            print( "[debug] get_node:get_mesh" )
             _, _, _ = self.get_mesh()
         xy_array = np.array([self.coordx, self.coordy]).transpose()
         return np.argmin(cdist(xy_array, pt_val))
@@ -331,10 +331,10 @@ class ApiModule(object):
         @retuns the figure object
         """
         if self.coordx is None:
-            print "[debug] getting_mesh"
+            print( "[debug] getting_mesh" )
             _, _, _ = self.get_mesh()
         if self.bottom is None:
-            print "[debug] getting_bottom"
+            print( "[debug] getting_bottom" )
             self.bottom = np.zeros((self.nbnodes, ))
             for i in xrange(self.nbnodes):
                 self.bottom[i] = \
@@ -402,11 +402,11 @@ class ApiModule(object):
         value = None
         vartype, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s type"%varname)
         dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s dimension"%varname)
 
         # Checking that index are within bound
@@ -440,7 +440,7 @@ class ApiModule(object):
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error retrieving data from variable %s"%varname)
 
         return value
@@ -459,12 +459,12 @@ class ApiModule(object):
         """
         vartype, readonly, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while setting variable %s type"%varname)
 
         dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s dimension"%varname)
 
         # Check readonly value
@@ -503,7 +503,7 @@ class ApiModule(object):
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error retrieving data from variable %s"%varname)
 
         return self.ierr
@@ -518,11 +518,11 @@ class ApiModule(object):
         """
         _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s type"%varname)
         dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s dimension"%varname)
 
         if ndim == 1:
@@ -561,11 +561,11 @@ class ApiModule(object):
         """
         _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s type"%varname)
         dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s dimension"%varname)
 
         if ndim == 1:
@@ -667,7 +667,7 @@ class ApiModule(object):
         """
         _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s type"%varname)
 
         if ndim == 1:
@@ -742,7 +742,7 @@ class ApiModule(object):
         """
         _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
         if self.ierr != 0:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception("Error while getting variable %s type"%varname)
 
         if ndim == 1:
@@ -827,7 +827,7 @@ class ApiModule(object):
         """
         ierr = self.run_finalize(self.my_id)
         if ierr:
-            print self.get_error_message()
+            print( self.get_error_message() )
             raise Exception('Error: no deletion')
         return ierr
 
@@ -860,27 +860,27 @@ class ApiModule(object):
         vnames, vinfo = self.list_variables()
 
         for varname, varinfo in zip(vnames, vinfo):
-            print "For Variable ",varname.strip()
+            print( "For Variable "+varname.strip() )
             vartype, readonly, ndim, ient, jent, kent, get_pos, set_pos, self.ierr = self.get_var_type(varname)
             if self.ierr != 0:
-                print "- Missing in get_var_type"
+                print( "- Missing in get_var_type" )
             dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
 
             if get_pos == -1:
-                print " - Missing get position"
+                print( " - Missing get position" )
             if set_pos == -1:
-                print " - Missing set position"
+                print( " - Missing set position" )
             if vartype == '':
-                print " - Missing vartype"
+                print( " - Missing vartype" )
             if ndim != 0:
                 if ndim >= 1:
                     if dim1 == 0:
-                        print " - Missing dim1"
+                        print( " - Missing dim1" )
                 if ndim >= 2:
                     if dim2 == 0:
-                        print " - Missing dim2"
+                        print( " - Missing dim2" )
                 if ndim >= 3:
                     if dim3 == 0:
-                        print " - Missing dim3"
+                        print( " - Missing dim3" )
 
         return var_info

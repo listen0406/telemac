@@ -98,8 +98,8 @@ def subsetVariablesSLF(vars,ALLVARS):
             ids.append(jvar)
             names.append(ALLVARS[jvar].strip())
    if len(ids) < len(v):
-      print "... Could not find ",v," in ",ALLVARS
-      print "   +> may be you forgot to switch name spaces into underscores in your command ?"
+      print( "... Could not find "+v+" in "+repr(ALLVARS) )
+      print( "   +> may be you forgot to switch name spaces into underscores in your command ?" )
       sys.exit(1)
 
    return ids,names
@@ -160,8 +160,8 @@ def getEdgesSLF(IKLE,MESHX,MESHY,showbar=True):
       from matplotlib.tri import Triangulation
       edges = Triangulation(MESHX,MESHY,IKLE).get_cpp_triangulation().get_edges()
    except:
-      #print '... you are in bad luck !'
-      #print '       ~>  without matplotlib based on python 2.7, this operation takes ages'
+      #print( '... you are in bad luck !' )
+      #print( '       ~>  without matplotlib based on python 2.7, this operation takes ages' )
       edges = []
       ibar = 0
       if showbar: pbar = ProgressBar(maxval=len(IKLE)).start()
@@ -181,10 +181,10 @@ def getNeighboursSLF(IKLE,MESHX,MESHY,showbar=True):
       from matplotlib.tri import Triangulation
       neighbours = Triangulation(MESHX,MESHY,IKLE).get_cpp_triangulation().get_neighbors()
    except:
-      #print '... you are in bad luck !'
-      #print '       ~>  without matplotlib based on python 2.7, this operation takes a little longer'
+      #print( '... you are in bad luck !' )
+      #print( '       ~>  without matplotlib based on python 2.7, this operation takes a little longer' )
       insiders = {}; bounders = {}
-      #print '    +> start listing neighbours of edges'
+      #print( '    +> start listing neighbours of edges' )
       ibar = 0
       if showbar: pbar = ProgressBar(maxval=(3*len(IKLE))).start()
       for e,i in zip(IKLE,range(len(IKLE))):
@@ -299,8 +299,8 @@ def getEndianFromChar(f,nchar):
       f.seek(pointer)
       l,c,chk = unpack(endian+'i'+str(nchar)+'si',f.read(4+nchar+4))
    if l!=chk:
-      print '... Cannot read '+str(nchar)+' characters from your binary file'
-      print '     +> Maybe it is the wrong file format ?'
+      print( '... Cannot read '+str(nchar)+' characters from your binary file' )
+      print( '     +> Maybe it is the wrong file format ?' )
       sys.exit(1)
    f.seek(pointer)
    return endian
@@ -316,8 +316,8 @@ def getFloatTypeFromFloat(f,endian,nfloat):
    r = unpack(endian+str(nfloat)+cfloat,f.read(ifloat*nfloat))
    chk = unpack(endian+'i',f.read(4))
    if l!=chk:
-      print '... Cannot read '+str(nfloat)+' floats from your binary file'
-      print '     +> Maybe it is the wrong file format ?'
+      print( '... Cannot read '+str(nfloat)+' floats from your binary file' )
+      print( '     +> Maybe it is the wrong file format ?' )
       sys.exit(1)
    f.seek(pointer)
    return cfloat,ifloat
@@ -792,8 +792,7 @@ class SELAFINS:
          accuracy = np.power(10.0, -5+np.floor(np.log10(mmax)))  #/!\ max always positive
          if len(slf.tags['times']) != len(self.slfs[0].tags['times']): same = False
          else:
-            same = same and ( accuracy > \
-               np.max( slf.tags['times'] - self.slfs[0].tags['times'] ) - np.min( slf.tags['times'] - self.slfs[0].tags['times'] ) )
+            for t1,t2 in zip(slf.tags['times'],self.slfs[0].tags['times']): same = same and ( accuracy > (t1-t2) )
       return same
 
    def pop(self,index=0):
@@ -899,9 +898,9 @@ class SELAFINS:
          pbar.finish()
          self.slf.fole['hook'].close()
       else:
-         print "Does not know how to merge your files. Try either:"
-         print "    + to make sure your files have the same time support"
-         print "    + to make sure your files have the same variables"
+         print( "Does not know how to merge your files. Try either:" )
+         print( "    + to make sure your files have the same time support" )
+         print( "    + to make sure your files have the same variables" )
          sys.exit(1)
 
    def __del__(self):
@@ -928,7 +927,7 @@ class PARAFINS(SELAFINS):
             self.slf.NVAR = self.slf.NBV1 + self.slf.NBV2
             self.slf.VARINDEX = range(self.slf.NVAR)
          else:
-            print "... Incompatibilities between files for ",path.basename(root)
+            print( "... Incompatibilities between files for "+path.basename(root) )
             sys.exit(1)
          # ~~> Create the corresponding map
          self.mapPOIN = np.zeros(self.slf.NPOIN3,dtype=np.int)
@@ -946,17 +945,17 @@ class PARAFINS(SELAFINS):
       slfnames = glob.glob(root+'?????-?????')
       # ~~> match expression
       if slfnames == []:
-         print "... Could not find any sub-files to the root: ",root
+         print( "... Could not find any sub-files to the root: "+root )
          return []
       npsize = len(slfnames)
       for nptime in range(npsize):
          fo = root+'{0:05d}-{1:05d}'.format(npsize-1,nptime)
          if not fo in slfnames:
-            print "... Could not find the following sub-file in the list: ",fo
+            print( "... Could not find the following sub-file in the list: "+fo )
             return []
-      print '      +> Reading the header from the following partitions:'
+      print( '      +> Reading the header from the following partitions:' )
       for fle in sorted(slfnames):
-         print '         ~> '+path.basename(fle)
+         print( '         ~> '+path.basename(fle) )
          slf = SELAFIN(fle)
          self.slfs.append(slf)
       return
@@ -979,13 +978,13 @@ class PARAFINS(SELAFINS):
          if fsize == 4: z = np.zeros((len(varsIndexes),len(nodes),len(self.slf.tags['cores'])),dtype=np.float32)
          else: z = np.zeros((len(varsIndexes),len(nodes),len(self.slf.tags['cores'])),dtype=np.float64)
          mproc = self.mapPOIN[nodes]
-         print '      +> Extracting time series from the following partitions:'
+         print( '      +> Extracting time series from the following partitions:' )
          for islf,slf in zip(range(len(self.slfs)),self.slfs):
             if not islf in mproc: continue
             # ~~> Filter the list of nodes according to sub IPOBO
             subGnodes = np.compress( mproc==islf, np.array( zip(range(len(nodes)),nodes), dtype=[ ('r',int),('n',int) ] ) )
             subLnodes = np.searchsorted(np.sort(slf.IPOB2),subGnodes['n']) + 1 # /!\ why does this work in a sorted way ?
-            print '         ~> ',len(subLnodes),' nodes from partition ',islf
+            print( '         ~> '+str(len(subLnodes))+' nodes from partition '+str(islf) )
             # ~~> Get the series from individual sub-files
             subz = slf.getSERIES(subLnodes,varsIndexes)
             # ~~> Reorder according to original list of nodes
@@ -1009,7 +1008,7 @@ class PARAFINS(SELAFINS):
 
    def cutContent(self,root,showbar=True):
       islf = SELAFIN(root)
-      print '      +> Writing the core of the following partitions:'
+      print( '      +> Writing the core of the following partitions:' )
       for slf in self.slfs: #TODO: do this loop in python parallel with a bottle neck at islf.getVALUES(t)
          sub = deepcopy(slf)
          sub.fole.update({ 'endian': islf.fole['endian'] })
@@ -1085,7 +1084,7 @@ class PARAFINS(SELAFINS):
          fileName = path.basename(sub.file['name']).replace(self.slf.file['name'],root)
          sub.fole.update({ 'hook': open(fileName,'wb') })
          sub.appendHeaderSLF()
-         print '         ~> '+path.basename(fileName)
+         print( '         ~> '+path.basename(fileName) )
          # ~~> Time stepping
          sub.tags['times'] = islf.tags['times']
          if fsize == 4: VARSORS = np.zeros((sub.NVAR,sub.NPOIN3),dtype=np.float32)
@@ -1109,6 +1108,6 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

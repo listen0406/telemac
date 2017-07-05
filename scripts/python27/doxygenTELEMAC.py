@@ -1,4 +1,10 @@
 #!/usr/bin/env python
+# _____           __________________________________________________
+# ____/ Python 3 /_________________________________________________/
+#
+# necessrary for un-ended prints
+from __future__ import print_function
+
 """@author Sebastien E. Bourban and Noemie Durand
 """
 """@note ... this work is based on a collaborative effort between
@@ -72,9 +78,9 @@ def createDOXYGEN(ifile,ilines,lname,list):
    # ~~ Parsers ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    olines = []
 
-   print '    +>  ',path.basename(ifile),
+   print( '    +>  '+path.basename(ifile), end='' )
    for name,subname,doxy,body in parseDoxyWrap(ilines):
-      print subname, name,
+      print( subname+' '+name, end='' )
       who = list[lname][subname]
 
       # ~~ General
@@ -220,8 +226,8 @@ def createDOXYGEN(ifile,ilines,lname,list):
                   olines.append('!>    </td><td> ' + d[1][3])
                else:
                   olines.append('!>    </td><td> ')
-                  print '\nHistory comment missing in: ' + subname + '\n'
-                  print d
+                  print( '\nHistory comment missing in: ' + subname + '\n' )
+                  print( repr(d) )
                   sys.exit()
                olines.append('!>   </td></tr>')
          olines.append('!>   </table>\n!')
@@ -241,7 +247,7 @@ def createDOXYGEN(ifile,ilines,lname,list):
       #   #   \n!>  <div id="dynsection-1-content" class="dyncontent" style="display:none;">'])
       #   olines.extend(['!>\n!>     <tr><th>Name(s)</th><th>(in-out)</th><th>Description</th></tr>'])
       #   for v in sorted(vars.keys()):
-      #      #print v,vars[v][1]
+      #      #(print( v,vars[v][1] ))
       #      ino = ['-','-','-']
       #      if '<' in vars[v][0]: ino[0] = '<'
       #      if '>' in vars[v][0]: ino[2] = '>'
@@ -272,7 +278,7 @@ def createDOXYGEN(ifile,ilines,lname,list):
       for line in body:
          olines.append(line)
 
-   print ''
+   print( '' )
    return olines
 """
       <link rel="stylesheet" href="./images/design.css" type="text/css" media="screen,projection" />
@@ -444,7 +450,7 @@ def replaceDOXYGEN(doxydocs):
       for fle in filenames :
          head,tail = path.splitext(fle)
          if tail == '.html' :
-            print '    +> ',fle
+            print( '    +> '+fle )
             lines = ''.join(getFileContent(path.join(dirpath,fle)))
             proc = True
             while proc:
@@ -458,7 +464,7 @@ def replaceDOXYGEN(doxydocs):
                         proc = True
                         b = proc1.group('after')
                         lines = a + otext + b
-                        #print 'replacing: ',proc0.group('text')+proc1.group('before')
+                        #print( 'replacing: ',proc0.group('text')+proc1.group('before') )
             putFileContent(path.join(dirpath,fle),[lines])
 
    return
@@ -476,12 +482,13 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
 Generate the DOXYGEN documentation of the whole TELEMAC system.
-      '''))
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [options] \n---------')
    parser.add_argument(\
       "-c", "--configname",dest="configName",default='',
       help="specify configuration name, default is randomly found in the configuration file" )
@@ -537,23 +544,23 @@ Generate the DOXYGEN documentation of the whole TELEMAC system.
    except:
       pass
    if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
+      print( '\n'.join(banner('unknown revision')) )
    else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      if svnurl != '': print( '\n'.join(banner(svnurl.split('/')[-1])) )
+      if svnrev != '': print( '\n'.join(banner('rev. #'+svnrev)) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames  = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',fle
+               print( '    +> '+fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -562,7 +569,7 @@ Generate the DOXYGEN documentation of the whole TELEMAC system.
    cfgname = cfgs.iterkeys().next()
 
    # still in lower case
-   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+   if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = PWD
    if options.modules != '': cfgs[cfgname]['modules'] = options.modules.replace(',',' ').replace(';',' ').replace('.',' ')
    if options.doxyDir == '':
@@ -572,18 +579,18 @@ Generate the DOXYGEN documentation of the whole TELEMAC system.
    if not path.isdir(cfgs[cfgname]['doxydocs']): createDirectories(cfgs[cfgname]['doxydocs'])
    # parsing for proper naming
    cfg = parseConfig_DoxygenTELEMAC(cfgs[cfgname])
-   print '\n\nScanning the source code for:\n'+'~'*72+'\n'
-   print '    +> configuration: ' +  cfgname
-   if 'brief' in cfgs[cfgname]: print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
-   print '    +> root:          ' +  cfgs[cfgname]['root']
-   print '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n'+'~'*72+'\n'
+   print( '\n\nScanning the source code for:\n'+'~'*72+'\n' )
+   print( '    +> configuration: ' +  cfgname )
+   if 'brief' in cfgs[cfgname]: print( '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n' )
+   print( '    +> root:          ' +  cfgs[cfgname]['root'] )
+   print( '    +> modules:       ' +  cfgs[cfgname]['modules'] + '\n\n'+'~'*72+'\n' )
 
    # ~~ Scans all source files to build a relation database ~~
    fic,mdl,sbt,fct,prg,dep,racine = scanSources(cfgname,cfg,BYPASS)
 
    # ~~ Scann all source files to update Doxygen ~~~~~~~~~~~~~~~~
    for mod in fic:
-      print '\nCreating the DOXYGEN headers for ' + mod + '\n'+'~'*72+'\n'
+      print( '\nCreating the DOXYGEN headers for ' + mod + '\n'+'~'*72+'\n' )
       for ifile in fic[mod]:
 
          # ~~ Read the content of the source file ~~~~~~~~~~~~
@@ -597,11 +604,11 @@ Generate the DOXYGEN documentation of the whole TELEMAC system.
          putFileContent(ofile,olines)
 
    # ~~ Run Doxygen ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\nNow running DOXYGEN within ' + cfg['doxydocs'] + '\n'+'~'*72+'\n'
+   print( '\nNow running DOXYGEN within ' + cfg['doxydocs'] + '\n'+'~'*72+'\n' )
    chdir(cfg['doxydocs'])
    if not path.exists(cfgs[cfgname]['cmd_doxygen']):
-      print 'Do not know where to find ',cfgs[cfgname]['cmd_doxygen']
-      print ' ... you can correct this through the key cmd_doxygen in your configuration file'
+      print( 'Do not know where to find '+cfgs[cfgname]['cmd_doxygen'] )
+      print( ' ... you can correct this through the key cmd_doxygen in your configuration file' )
       sys.exit(1)
    if sp.call([cfgs[cfgname]['cmd_doxygen']]):
       sys.exit(1)
@@ -612,7 +619,7 @@ Generate the DOXYGEN documentation of the whole TELEMAC system.
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

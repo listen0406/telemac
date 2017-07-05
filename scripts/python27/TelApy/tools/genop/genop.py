@@ -77,8 +77,8 @@ class Genop(object):
         error = validate(func, nvar, bounds, self.verbose)
         if error:
             if self.verbose:
-                print '--> genop Error!'
-                print '\tIncorrect arguments.'
+                print( '--> genop Error!' )
+                print( '\tIncorrect arguments.' )
             return -1
         # Save all the information
         self.function = func
@@ -102,9 +102,9 @@ class Genop(object):
         """
         if self.__ready is False:
             if self.verbose:
-                print '--> genop Error!'
-                print '\tThe problem is not correctly initialized.'
-                print '\tRun the "initialize" method before optimizing.'
+                print( '--> genop Error!' )
+                print( '\tThe problem is not correctly initialized.' )
+                print( '\tRun the "initialize" method before optimizing.' )
             return -1
         self.popiter = np.array([]).reshape(0, self.nvar)
         self.foptiter = np.array([]).reshape(0, 1)

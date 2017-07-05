@@ -1,3 +1,9 @@
+# _____           __________________________________________________
+# ____/ Python 3 /_________________________________________________/
+#
+# necessrary for un-ended prints
+from __future__ import print_function
+
 """@author Juliette C.E. Parisi and Sebastien E. Bourban
 """
 """@note ... this work is based on a collaborative effort between
@@ -23,6 +29,7 @@
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
+# ~~> python 3 compatibility
 # ~~> dependencies towards standard python
 import sys
 from os import path
@@ -35,9 +42,9 @@ from pydap.client import open_url
 try:
    from pydap.client import open_url
 except:
-   print '... you are in bad luck !'
-   print '  ~>  you need the pydap library unzipped locally'
-   print '  ~>  and if you have, you will also need the httplib2 library installed with your python'
+   print( '... you are in bad luck !' )
+   print( '  ~>  you need the pydap library unzipped locally' )
+   print( '  ~>  and if you have, you will also need the httplib2 library installed with your python' )
    sys.exit(1)
 # ~~> dependencies towards other pytel scripts
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) )
@@ -81,7 +88,7 @@ class HYCOM():
       self.moddates = [ datetime(*dates[0]),datetime(*dates[1]) ]
 
       # ~~~~ Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Extract HYCOM time records\n'
+      print( '     +> Extract HYCOM time records\n' )
       hycomurls = [ \
          'http://tds.hycom.org/thredds/dodsC/GLBa0.08/expt_91.2', \
          'http://tds.hycom.org/thredds/dodsC/GLBa0.08/expt_91.1', \
@@ -99,24 +106,26 @@ class HYCOM():
                success = True
                hycomdata = open_url(hycomurl)
                NIT = hycomdata['Date'].shape[0]
-               print '        x '+str(NIT)+' records from '+hycomurl,
+               # /!\ the following print statement requires __future__
+               print( '        x '+str(NIT)+' records from '+hycomurl, end='' )
                ITs = []
                ATs = []
                z = zip(hycomdata['Date'][0:NIT],range(NIT))
             except:
                success = False
-               print ' ... re-attempting '
+               print( ' ... re-attempting ' )
 
          for hycomdate,itime in z:
             d = datetime(int(str(hycomdate)[0:4]),int(str(hycomdate)[4:6]),int(str(hycomdate)[6:8]))
-            if itime == 0: print ' from: ',str(d),
-            if itime == NIT-1: print ' to: ',str(d)
+            # /!\ the following print statement requires __future__
+            if itime == 0: print( ' from: '+str(d), end='' )
+            if itime == NIT-1: print( ' to: '+str(d) )
             if self.moddates[0] <= d and d <= self.moddates[1]:
                ITs.append(itime)
                ATs.append(d)
          if ITs != []: self.experiments.append((hycomdata,NIT,ITs,ATs,hycomurl))
 
-      print '\n'
+      print( '\n' )
 
 
    def getHeaderHYCOM(self,bounds):
@@ -125,7 +134,7 @@ class HYCOM():
       self.slf3d = SELAFIN('')     # slf3d
       self.slf2d = SELAFIN('')     # slf2d surface
 
-      print '     +> Set SELAFIN Variables'
+      print( '     +> Set SELAFIN Variables' )
       self.slf3d.TITLE = ''
       self.slf3d.NBV1 = 6
       self.slf3d.NVAR = 6
@@ -156,22 +165,22 @@ class HYCOM():
          try:
             success = True
             # ~~> the whole of the 2D grid sizes
-            print '     +> Extract HYCOM sizes'
+            print( '     +> Extract HYCOM sizes' )
             NX1D = self.hycomdata['X'].shape[0]
             NY1D = self.hycomdata['Y'].shape[0]
-            print '     +> Extract HYCOM mesh'
+            print( '     +> Extract HYCOM mesh' )
             lonX1D = self.hycomdata['Longitude']['Longitude'].data[0,0:NX1D].ravel()%360
             latY1D = self.hycomdata['Latitude']['Latitude'].data[0:NY1D,0].ravel()
          except:
             success = False
-            print ' ... re-attempting '
+            print( ' ... re-attempting ' )
       # ~~> lat,lon correction
       for i in range(NX1D):
          if( lonX1D[i] > 180 ): lonX1D[i] = lonX1D[i] - 360.0
       for i in range(2172,NY1D):
          latY1D[i] = 47.0 + ( i-2172 )/18.0
       # ~~> subset for the SELAFIN
-      print '     +> Set SELAFIN mesh'
+      print( '     +> Set SELAFIN mesh' )
       self.hycomilon = np.where(( lonX1D >= bounds[0][1] )*( lonX1D <= bounds[1][1] ))[0]
       self.hycomilat = np.where(( latY1D >= bounds[0][0] )*( latY1D <= bounds[1][0] ))[0]
       x = lonX1D[ self.hycomilon ]
@@ -185,12 +194,12 @@ class HYCOM():
       while not success:
          try:
             success = True
-            print '     +> Set SELAFIN sizes'
+            print( '     +> Set SELAFIN sizes' )
             self.slf3d.NPLAN = self.hycomdata['Depth'].shape[0]
             self.ZPLAN = self.hycomdata['Depth'][0:self.slf3d.NPLAN][::-1] # I do not know any other way
          except:
             success = False
-            print ' ... re-attempting '
+            print( ' ... re-attempting ' )
       self.slf3d.NDP2 = 3
       self.slf3d.NDP3 = 6
       self.slf3d.NPOIN2 = NX1D * NY1D
@@ -208,14 +217,14 @@ class HYCOM():
       self.slf2d.NELEM3 = self.slf2d.NELEM2
       self.slf2d.IPARAM = [ 0,0,0,0,0,0,            1,     0,0,0 ]
 
-      print '     +> Set SELAFIN mesh'
+      print( '     +> Set SELAFIN mesh' )
       self.slf3d.MESHX = np.tile(x,NY1D).reshape(NY1D,NX1D).T.ravel()
       self.slf3d.MESHY = np.tile(y,NX1D)
       self.slf2d.MESHX = self.slf3d.MESHX[0:self.slf2d.NPOIN2]
       self.slf2d.MESHY = self.slf3d.MESHY[0:self.slf2d.NPOIN2]
 
       # ~~~~ Connectivity ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Set SELAFIN IKLE'
+      print( '     +> Set SELAFIN IKLE' )
       ielem = 0; pbar = ProgressBar(maxval=self.slf3d.NELEM3).start()
       self.slf3d.IKLE3 = np.zeros((self.slf3d.NELEM3,self.slf3d.NDP3),dtype=np.int)
       for k in range(1,self.slf3d.NPLAN):
@@ -244,7 +253,7 @@ class HYCOM():
       self.slf2d.IKLE3 = np.compress( np.repeat([True,False],self.slf2d.NDP2), self.slf3d.IKLE3[0:self.slf3d.NELEM2], axis=1 ) #.reshape((self.slf3d.NELEM2,self.slf3d.NDP2))
 
       # ~~~~ Boundaries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Set SELAFIN IPOBO'
+      print( '     +> Set SELAFIN IPOBO' )
       pbar = ProgressBar(maxval=NX1D+NY1D).start()
       self.slf3d.IPOB3 = np.zeros(self.slf3d.NPOIN3,dtype=np.int)
       # ~~> along the x-axis (lon)
@@ -275,7 +284,7 @@ class HYCOM():
       ilon = [ self.hycomilon[0], self.hycomilon[-1]+1 ]
 
       # ~~~~ Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '     +> Extract HYCOM time records'
+      print( '     +> Extract HYCOM time records' )
       self.slf3d.tags = { 'times':[] }
       # ~~~~ Start Date and Time ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       self.slf3d.tags['times'] = 86400.0 * np.arange(nbar)
@@ -286,7 +295,7 @@ class HYCOM():
       self.slf2d.IPARAM[9] = 1
 
       #a = np.arange(40).reshape(5,8)[::-1].ravel()  # 5 plans, 8 points
-      print '     +> Write SELAFIN headers'
+      print( '     +> Write SELAFIN headers' )
       if not only2D:
          self.slf3d.fole = {}
          self.slf3d.fole.update({ 'hook': open('t3d_'+rootName,'wb') })
@@ -303,7 +312,7 @@ class HYCOM():
       # ~~~~ Time loop(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       var3d = np.zeros(self.slf3d.NPOIN3,dtype=np.float)
       var2d = np.zeros(self.slf2d.NPOIN3,dtype=np.float)
-      print '     +> Write SELAFIN cores'
+      print( '     +> Write SELAFIN cores' )
       ibar = 0; pbar = ProgressBar(maxval=10*nbar).start()
       for e in self.experiments[::-1]:
          hycomdata = e[0]
@@ -485,18 +494,21 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Download HyCOM data into a SELAFIN file\n
-Example 1: Extraction of 2 months of 2D and 3D HYCOM data for ADCP comparison.
-> convertHYCOM.py --from 2013-08-01 --stop 2013-11-21 --bl 20,-119 --tr 29,-108 -r hycom-2m.slf\n
-Example 2: Extraction of 3 years of 2D HYCOM data for big picture review.
-> convertHYCOM.py --from 2010-11-21 --stop 2013-11-21 --bl 20,-119 --tr 29,-108 -r hycom-3y.slf --2d\n
-Example 3: Extraction of 3 years of 2D HYCOM data for big picture review.
-> convertHYCOM.py --from 2010-11-21 --stop 2013-11-21 --bl -55,-70 --tr -45,-50 -r hycom-3y.slf --2d
-      '''))
+Download HyCOM data into a SELAFIN file
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [options]\n---------',
+      epilog=('''\nexamples:\n---------
+1: Extraction of 2 months of 2D and 3D HYCOM data for ADCP comparison.
+      => convertHYCOM.py --from 2013-08-01 --stop 2013-11-21 --bl 20,-119 --tr 29,-108 -r hycom-2m.slf
+2: Extraction of 3 years of 2D HYCOM data for big picture review.
+      => convertHYCOM.py --from 2010-11-21 --stop 2013-11-21 --bl 20,-119 --tr 29,-108 -r hycom-3y.slf --2d
+3: Extraction of 3 years of 2D HYCOM data for big picture review.
+      => convertHYCOM.py --from 2010-11-21 --stop 2013-11-21 --bl -55,-70 --tr -45,-50 -r hycom-3y.slf --2d
+---------'''))
    parser.add_argument(\
       "-r", "--root",dest="rootName",default='hycom.slf',required=True,
       help="root name used for the output" )
@@ -522,12 +534,12 @@ Example 3: Extraction of 3 years of 2D HYCOM data for big picture review.
    if options.tfrom != None:
       for i in options.tfrom.split('-'): period[0].append(int(i))
    else:
-      print '... could not find your from date. Please use --from option (- delimited, no spaces).\n\n'
+      print( '... could not find your from date. Please use --from option (- delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.tstop != None:
       for i in options.tstop.split('-'): period[1].append(int(i))
    else:
-      print '... could not find your stop date. Please use --stop option (- delimited, no spaces).\n\n'
+      print( '... could not find your stop date. Please use --stop option (- delimited, no spaces).\n\n' )
       sys.exit(1)
 
    # arbitrary box (small pieve of the atlantic side of Mexico)
@@ -535,12 +547,12 @@ Example 3: Extraction of 3 years of 2D HYCOM data for big picture review.
    if options.blcorner != None:
       for i in options.blcorner.split(','): modelbox[0].append(int(i))
    else:
-      print '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n'
+      print( '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.trcorner != None:
       for i in options.trcorner.split(','): modelbox[1].append(int(i))
    else:
-      print '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n'
+      print( '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n' )
       sys.exit(1)
 
    # rootName
@@ -552,22 +564,22 @@ Example 3: Extraction of 3 years of 2D HYCOM data for big picture review.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '\n\n'+'~'*72+'\n'
-   print '\nProcessing header (mesh, connectivity, etc.)\n'
+   print( '\n\n'+'~'*72+'\n' )
+   print( '\nProcessing header (mesh, connectivity, etc.)\n' )
    hy2slf = HYCOM(period)
    hy2slf.getHeaderHYCOM(modelbox)
 
-   print '\n\n'+'~'*72+'\n'
-   print '\nProcessing core variables (time record, variables, etc.)\n'
+   print( '\n\n'+'~'*72+'\n' )
+   print( '\nProcessing core variables (time record, variables, etc.)\n' )
    tic = time.time()
-   print '\nExtraction start time:   '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(tic))
+   print( '\nExtraction start time:   '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(tic)) )
    hy2slf.putContent(rootName,only2D)
    toc = time.time()
-   print '\nExtraction end time:     '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(toc))
-   print '___________\nDuration:     '+str(int(toc-tic))+' seconds\n'
+   print( '\nExtraction end time:     '+time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(toc)) )
+   print( '___________\nDuration:     '+str(int(toc-tic))+' seconds\n' )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

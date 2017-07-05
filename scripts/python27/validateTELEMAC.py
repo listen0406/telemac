@@ -186,13 +186,13 @@ class REPORT:
          if len(n) < 3: continue
          if n[0] == version and repname in n[1]:
             if path.join(dirpath,file) != fileName:
-               print '      +> Moving existing: ' + n[2] + ' to ' + path.basename(fileName)
+               print( '      +> Moving existing: ' + n[2] + ' to ' + path.basename(fileName) )
                try:
                   self.reports[repname].update({ 'head':self.loadHead(path.join(dirpath,file)) })
                   self.reports[repname].update({ 'core':self.loadCore(path.join(dirpath,file)) })
                   moveFile2File(path.join(dirpath,file),fileName)
                except:
-                  print '      ... I could not make sense of your previous report: ' + file + ' so I deleted it '
+                  print( '      ... I could not make sense of your previous report: ' + file + ' so I deleted it ' )
                   remove(path.join(dirpath,file))
 
       return self.reports[repname]['core']
@@ -275,7 +275,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
@@ -444,26 +444,26 @@ Used to validate the TELEMAC system against a benchmark of test cases.
    if svnrev != '': VERSION += '-svn'+svnrev
    if svnurl != '': VERSION += '-'+svnurl.split('/')[-1]
    if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
+      print( '\n'.join(banner('unknown revision')) )
    else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      if svnurl != '': print( '\n'.join(banner(svnurl.split('/')[-1])) )
+      if svnrev != '': print( '\n'.join(banner('rev. #'+svnrev)) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
-            if tail == '.cfg' : print '    +> ',fle
+            if tail == '.cfg' : print( '    +> '+fle )
       sys.exit(1)
    # Checking if symlink is available
    if (options.use_link and not checkSymLink(options.use_link)):
-      print '\nThe symlink option is only available on Linux systems. Remove the option and try again'
+      print( '\nThe symlink option is only available on Linux systems. Remove the option and try again' )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -492,11 +492,11 @@ Used to validate the TELEMAC system against a benchmark of test cases.
    if options.args != []:
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
-      print '\n\nScanning XML files and configurations\n'+'~'*72+'\n'
+      print( '\n\nScanning XML files and configurations\n'+'~'*72+'\n' )
       xmls = {}
       for cfgname in cfgs:
          # still in lower case
-         if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+         if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
          cfgs[cfgname]['pytel'] = PYT
          root = cfgs[cfgname]['root']
          if options.rootDir != '': cfgs[cfgname]['root'] = PWD
@@ -504,14 +504,14 @@ Used to validate the TELEMAC system against a benchmark of test cases.
          cfgs[cfgname]['display'] = options.display
          # parsing for proper naming
          cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
-         print '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys())
+         print( '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys()) )
          #cfg.update({ 'PWD':PWD })
          if options.cleanup: cfg['REBUILD'] = 2
 
          for xmlFile in options.args:
             if not path.isfile(xmlFile):
-               print '\nNot able to find your XML file: ' + xmlFile
-               print ' ... maybe something wrong with your command line'
+               print( '\nNot able to find your XML file: ' + xmlFile )
+               print( ' ... maybe something wrong with your command line' )
                sys.exit(1)
             if not xmlFile in xmls: xmls.update({xmlFile:{}})
             xmls[xmlFile].update({cfgname:{'cfg':cfg,'options':options}})
@@ -519,7 +519,7 @@ Used to validate the TELEMAC system against a benchmark of test cases.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Running the XML commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       for xmlFile in xmls:
-         print '\n\nFocused validation on ' + xmlFile + '\n'+'~'*72+'\n'
+         print( '\n\nFocused validation on ' + xmlFile + '\n'+'~'*72+'\n' )
          try:
             report = reports.add(options.report,root,VERSION)
          except Exception as e:
@@ -547,11 +547,11 @@ Used to validate the TELEMAC system against a benchmark of test cases.
    else:
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Turning XML / config loops inside out ~~~~~~~~~~~~~~~~~~~~~~~
-      print '\n\nScanning XML files and configurations\n'+'~'*72+'\n'
+      print( '\n\nScanning XML files and configurations\n'+'~'*72+'\n' )
       xmls = {}; nxmls = 0
       for cfgname in cfgs:
          # still in lower case
-         if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+         if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
          cfgs[cfgname]['pytel'] = PYT
          root = cfgs[cfgname]['root']
          if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
@@ -562,7 +562,7 @@ Used to validate the TELEMAC system against a benchmark of test cases.
             cfgs[cfgname]['val_root'] = options.val_root
          # parsing for proper naming
          cfg = parseConfig_ValidateTELEMAC(cfgs[cfgname])
-         print '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys())
+         print( '    +> '+cfgname+': ' + ', '.join(cfg['VALIDATION'].keys()) )
          #cfg.update({ 'PWD':PWD })
          if options.cleanup: cfg['REBUILD'] = 2
          # gathering XMLs
@@ -582,14 +582,14 @@ Used to validate the TELEMAC system against a benchmark of test cases.
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Running the XML commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      print '\n\nLooping through all XML files ...\n'+'~'*72+'\n'
+      print( '\n\nLooping through all XML files ...\n'+'~'*72+'\n' )
       ixmls = 0
       for codeName in xmls:
          for key in xmls[codeName]:
             for xmlFile in xmls[codeName][key]:
                ixmls += 1
-               print '\n\nValidation < '  + str(ixmls) + '/' + str(nxmls) + ' > of ' + key + ' of module ' + codeName
-               print '     XML file: ' + xmlFile + '\n'+'~'*72
+               print( '\n\nValidation < '  + str(ixmls) + '/' + str(nxmls) + ' > of ' + key + ' of module ' + codeName )
+               print( '     XML file: ' + xmlFile + '\n'+'~'*72 )
                try:
                   report = reports.add(options.report,root,VERSION)
                except Exception as e:
@@ -619,13 +619,13 @@ Used to validate the TELEMAC system against a benchmark of test cases.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():
-      print '\n\nHummm ... I could not complete my work.\n'\
-      '~'*72 + '\n' + xcpts.exceptMessages()
+      print( '\n\nHummm ... I could not complete my work.\n'+ \
+         '~'*72 + '\n' + xcpts.exceptMessages() )
       sys.exit(1)
 
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\n\nMy work is done\n\n'
+      print( '\n\nMy work is done\n\n' )
       sys.exit(0)

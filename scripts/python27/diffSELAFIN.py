@@ -48,13 +48,13 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
 Reporting on differences between two SELAFIN files
-      '''))
-   parser.add_argument( "args",nargs='*' )
+      '''),
+      usage=' (--help for help)\n---------\n      =>  %(prog)s [options] file1.slf file2.slf\n---------')
    # ~~> Uselessly set to True as default ... may change in the future
    # ~~> The real switches
    parser.add_argument(\
@@ -85,22 +85,24 @@ Reporting on differences between two SELAFIN files
    parser.add_argument(\
       "-b","--bypass",action="store_true",dest="bypass",default=False,
       help="Will bypass certain mismatches between files" )
+   parser.add_argument( "args", metavar='file1,file2', default='', nargs=2,
+      help="operation: ( files1 - file2 )" )
    options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Double checks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    if len(options.args) != 2:
-      print '\nThe names of two SELAFIN files are required\n\n'
+      print( '\nThe names of two SELAFIN files are required\n\n' )
       parser.print_help()
       sys.exit(1)
    slfFile1 = options.args[0]
    if not path.exists(slfFile1):
-      print '\nCould not find the file named: ',slfFile1
+      print( '\nCould not find the file named: '+slfFile1 )
       sys.exit(1)
    slfFile2 = options.args[1]
    if not path.exists(slfFile2):
-      print '\nCould not find the file named: ',slfFile2
+      print( '\nCould not find the file named: '+slfFile2 )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -112,10 +114,10 @@ Reporting on differences between two SELAFIN files
    slf2 = scanSELAFIN( slfFile2, times = (int(options.tfrom),int(options.tstep),int(options.tstop)), vars  = vars )
 
    if options.scan:
-      print '\n\nFirst file: '+slfFile1+'\n'+72*'~'+'\n'
+      print( '\n\nFirst file: '+slfFile1+'\n'+72*'~'+'\n' )
       slf1.printHeader()
       slf1.printTimeSummary()
-      print '\n\nSecond file: '+slfFile2+'\n'+72*'~'+'\n'
+      print( '\n\nSecond file: '+slfFile2+'\n'+72*'~'+'\n' )
       slf2.printHeader()
       slf2.printTimeSummary()
 
@@ -125,21 +127,21 @@ Reporting on differences between two SELAFIN files
 # ~~~~ Header differences ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    if options.head:
-      print '\n\nHeader differences: \n'+72*'~'+'\n'
+      print( '\n\nHeader differences: \n'+72*'~'+'\n' )
 
       # ~~> File formats
       if slf1.slf.file['endian'] != slf2.slf.file['endian']:
-         print '\n  <> File ENDIANs:\n'
-         if slf1.slf.file['endian'] == ">": print '     + '+slfFile1+' is BIG ENDIAN'
-         else: print '     + '+slfFile1+' is LITTLE ENDIAN'
-         if slf2.slf.file['endian'] == ">": print '     + '+slfFile2+' is BIG ENDIAN'
-         else: print '     + '+slfFile2+' is LITTLE ENDIAN'
+         print( '\n  <> File ENDIANs:\n' )
+         if slf1.slf.file['endian'] == ">": print( '     + '+slfFile1+' is BIG ENDIAN' )
+         else: print( '     + '+slfFile1+' is LITTLE ENDIAN' )
+         if slf2.slf.file['endian'] == ">": print( '     + '+slfFile2+' is BIG ENDIAN' )
+         else: print( '     + '+slfFile2+' is LITTLE ENDIAN' )
       if slf1.slf.file['float'] != slf2.slf.file['float']:
-         print '\n  <> File FLOATs:\n'
-         if slf1.slf.file['float'] == ('d',8): print '     + '+slfFile1+' is DOUBLE PRECISION'
-         else: print '     + '+slfFile1+' is SINGLE PRECISION'
-         if slf2.slf.file['float'] == ('d',8): print '     + '+slfFile2+' is DOUBLE PRECISION'
-         else: print '     + '+slfFile2+' is SINGLE PRECISION'
+         print( '\n  <> File FLOATs:\n' )
+         if slf1.slf.file['float'] == ('d',8): print( '     + '+slfFile1+' is DOUBLE PRECISION' )
+         else: print( '     + '+slfFile1+' is SINGLE PRECISION' )
+         if slf2.slf.file['float'] == ('d',8): print( '     + '+slfFile2+' is DOUBLE PRECISION' )
+         else: print( '     + '+slfFile2+' is SINGLE PRECISION' )
 
    # ~~> File contents
    mes = '\n  <> List of variable names:\n'
@@ -160,10 +162,10 @@ Reporting on differences between two SELAFIN files
       else:
          mes = mes + '\n        * '+slf2.slf.VARNAMES[ivar]
          found = True
-   if found and options.head: print mes
+   if found and options.head: print( mes )
    if len(cmn_vars) == 0:
       comparable = False
-      print '\n  /!\\ no common variables. The files are not comparables.\n'
+      print( '\n  /!\\ no common variables. The files are not comparables.\n' )
    for ivar in range(len(slf1.slf.VARNAMES)):
       if slf1.slf.VARNAMES[ivar] not in cmn_vars: slf1.slf.VARINDEX.pop(ivar)
    for ivar in range(len(slf2.slf.VARNAMES)):
@@ -172,9 +174,9 @@ Reporting on differences between two SELAFIN files
    # ~~> File reference dates and times
    if options.head:
       if max( np.array(slf1.slf.DATETIME) - np.array(slf2.slf.DATETIME) ) > 0:
-         print '\n  <> Different reference dates:'
-         print '     + '+slfFile1+': ',slf1.slf.DATETIME
-         print '     + '+slfFile2+': ',slf2.slf.DATETIME
+         print( '\n  <> Different reference dates:' )
+         print( '     + '+slfFile1+': '+repr(slf1.slf.DATETIME) )
+         print( '     + '+slfFile2+': '+repr(slf2.slf.DATETIME) )
 
    # ~~> File time frames
    mes = '\n  <> List of time frames:\n'
@@ -221,12 +223,12 @@ Reporting on differences between two SELAFIN files
          for t in range(len(slf2.slf.tags['cores']))[::-1]:
             if t not in times2: slf2.slf.tags['cores'].remove(slf2.slf.tags['cores'][t])
          times0 = range(len(slf2.slf.tags['times']))
-         if options.head: print mes
+         if options.head: print( mes )
       else:
          comparable = False
-         print '\n  /!\\ no common time frames. The files are not comparables.\n'
+         print( '\n  /!\\ no common time frames. The files are not comparables.\n' )
       times0 = range(len(slf1.slf.tags['times'])) # ... for instance
-   if found and options.head: print mes
+   if found and options.head: print( mes )
 
    # ~~> File geometries
    mes = ''
@@ -239,37 +241,37 @@ Reporting on differences between two SELAFIN files
       mes = mes + '     * NPLAN = '+str(slf2.slf.NPLAN)+' in '+slfFile2
       mes = mes + '\n'
    if mes != '':
-      if options.head: print '\n  <> Gemetry:\n'+mes
+      if options.head: print( '\n  <> Gemetry:\n'+mes )
       comparable = False
-      print '\n  /!\\ different geometries. The files are not comparables.\n'
+      print( '\n  /!\\ different geometries. The files are not comparables.\n' )
 
    if options.head:
       # ~~> File trangulations
       d = slf1.slf.IKLE2 - slf2.slf.IKLE2
       if len(np.argwhere( d > [0,0,0] )) > 0:
-         print '\n  <> 2D Triangulation:\n'
-         print '     + number of mismatches: ',len(np.argwhere( d == [0,0,0] ).T[0])
-         print '     + mismatched elements: ',np.argwhere( d == [0,0,0] ).T[0][::3]
+         print( '\n  <> 2D Triangulation:\n' )
+         print( '     + number of mismatches: '+srt(len(np.argwhere( d == [0,0,0] ).T[0])) )
+         print( '     + mismatched elements: '+repr(np.argwhere( d == [0,0,0] ).T[0][::3]) )
          #comparable = False
-         #print '\n  /!\\ different triangulation. The files are not comparables.\n'
+         #print( '\n  /!\\ different triangulation. The files are not comparables.\n' )
 
    if options.head:
       # ~~> File geo-localisation
       d = np.sqrt( np.power((slf1.slf.MESHX-slf2.slf.MESHX),2) + np.power((slf1.slf.MESHY-slf2.slf.MESHY),2) )
       e = np.argwhere( d > float(options.epsilon) ).ravel()
       if len(e) > 0:
-         print '\n  <> Geo-Localisation:\n'
-         print '     + maximum distance between points : ',max(d[e])
-         print '     + number of points above clocelyness threshold : '+str(len(e))+' (i.e. '+str(100*len(e)/len(d))+'% of points)'
-         print '     + node numbers : ',np.arange(slf1.slf.NPOIN3)[e]
+         print( '\n  <> Geo-Localisation:\n' )
+         print( '     + maximum distance between points : '+str(max(d[e])) )
+         print( '     + number of points above clocelyness threshold : '+str(len(e))+' (i.e. '+str(100*len(e)/len(d))+'% of points)' )
+         print( '     + node numbers : '+repr(np.arange(slf1.slf.NPOIN3)[e]) )
          #comparable = False
-         #print '\n  /!\\ different geo-localisations. The files are not comparables.\n'
+         #print( '\n  /!\\ different geo-localisations. The files are not comparables.\n' )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Core differences ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    if options.core and comparable:
-      print '\n\nCore differences: \n'+72*'~'+'\n'
+      print( '\n\nCore differences: \n'+72*'~'+'\n' )
 
       found = False
       for t in times0:
@@ -279,16 +281,16 @@ Reporting on differences between two SELAFIN files
             e = np.argwhere( d > float(options.epsilon) ).ravel()
             if len(e) > 0:
                found = True
-               print '\n  <> Frame: '+str(t)+' (times: '+'{0:.2f}'.format(slf1.slf.tags['times'][t])+' / '+'{0:.2f}'.format(slf2.slf.tags['times'][t])+'), Variable: '+slf1.slf.VARNAMES[ivar]+'\n'
-               print '     + max difference: ',max(d[e])
+               print( '\n  <> Frame: '+str(t)+' (times: '+'{0:.2f}'.format(slf1.slf.tags['times'][t])+' / '+'{0:.2f}'.format(slf2.slf.tags['times'][t])+'), Variable: '+slf1.slf.VARNAMES[ivar]+'\n' )
+               print( '     + max difference: ',max(d[e]) )
                np.arange(slf1.slf.NPOIN3)[e]
-               print '     + number of values above threshold : '+str(len(e))+' (i.e. '+str(100*len(e)/len(d))+'% of points)'
-               print '     + node numbers :          ',np.arange(slf1.slf.NPOIN3)[e]
-               print '     + values at those nodes : ',d[np.arange(slf1.slf.NPOIN3)[e]]
-      if not found: print '  <> None to the epsilon: ',options.epsilon
+               print( '     + number of values above threshold : '+str(len(e))+' (i.e. '+str(100*len(e)/len(d))+'% of points)' )
+               print( '     + node numbers :          '+repr(np.arange(slf1.slf.NPOIN3)[e]) )
+               print( '     + values at those nodes : '+repr(d[np.arange(slf1.slf.NPOIN3)[e]]) )
+      if not found: print( '  <> None to the epsilon: '+repr(options.epsilon) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

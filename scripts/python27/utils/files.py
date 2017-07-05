@@ -170,7 +170,7 @@ def symlinkFile(src, dest):
    # If link already exist overwrite it
    try:
       symlink(src, dest)
-   except OSError, e:
+   except OSError as e:
       if e.errno == errno.EEXIST:
          remove(dest)
          symlink(src, dest)
@@ -382,7 +382,7 @@ def isOnline(url='http://www.opentelemac.org/', timeout=5):
       urllib2.urlopen(url,timeout=timeout)
       return True
    except urllib2.URLError:
-      print("... could not connect through to the internet.")
+      print( "... could not connect through to the internet." )
    return False
 
 # _____             ________________________________________________
@@ -397,6 +397,6 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

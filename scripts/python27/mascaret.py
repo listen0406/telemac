@@ -2,14 +2,14 @@
 """@author Yoann Audouin
 """
 """@note ... this work is based on a collaborative effort between
-  .________.                                                          ,--.
-  |        |                                                      .  (  (
-  |,-.    /   HR Wallingford                EDF - LNHE           / \_ \_/ .--.
-  /   \  /    Howbery Park,                 6, quai Watier       \   )   /_   )
-   ,.  `'     Wallingford, Oxfordshire      78401 Cedex           `-'_  __ `--
-  /  \   /    OX10 8BA, United Kingdom      Chatou, France        __/ \ \ `.
- /    `-'|    www.hrwallingford.com         innovation.edf.com   |    )  )  )
-!________!                                                        `--'   `--
+                                                                      ,--.         .________.
+                                                                  .  (  (          |        |
+       _,^>,_        ARTELIA                 EDF - LNHE         / \_ \_/ .--.      |,-.    /   HR Wallingford
+    ,</   -._`       6 rue de Lorraine       6, quai Watier     \   )   /_   )     /   \  /    Howbery Park,
+  <%/        `*>     38130 Echirolles        78401 Cedex         `-'_  __ `--       ,.  `'     Wallingford, Oxfordshire
+                     France                  Chatou, France      __/ \ \ `.        /  \   /    OX10 8BA, United Kingdom
+A  R  T  E  L  I  A  www.arteliagroup.com    innovation.edf.com |    )  )  )      /    `-'|    www.hrwallingford.com
+                                                                 `--'   `--      !________!
 """
 
 # ~~> dependencies towards standard python
@@ -37,12 +37,12 @@ def createMascaretFiles(cfg,cas):
    """
    # Create the FichierCas.txt if it does not exist
    if not path.isfile("FichierCas.txt"):
-      print '~+> Creating FichierCas.txt'
+      print( '~+> Creating FichierCas.txt' )
       with open("FichierCas.txt",'w') as fobj:
          fobj.write("'"+cas+"'\n")
    # If already there checking that we have the right name inside
    else:
-      print '~+> Checking FichierCas.txt'
+      print( '~+> Checking FichierCas.txt' )
       with open("FichierCas.txt",'r') as fobj:
         casFile = fobj.readline()
       if casFile.strip("'\n") != cas:
@@ -53,13 +53,13 @@ def createMascaretFiles(cfg,cas):
 
    # Copying the abaque file if necessary
    if not path.isfile("Abaques.txt"):
-      print '~+> Copying Abaques.txt'
+      print( '~+> Copying Abaques.txt' )
       shutil.copyfile(path.join(cfg['root'],'sources','mascaret','data',
                                 'Abaques.txt'),
                       "Abaques.txt")
    # Copying the controle file if necessary
    if not path.isfile("Controle.Txt"):
-      print '~+> Copying Controle.txt'
+      print( '~+> Copying Controle.txt' )
       shutil.copyfile(path.join(cfg['root'],'sources','mascaret','data',
                                 'Controle.txt'),
                       "Controle.txt")
@@ -72,7 +72,7 @@ def main():
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n\
@@ -128,26 +128,26 @@ Run the mascaret executable in the current folder, given a CAS file.
    except:
       pass
    if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
+      print( '\n'.join(banner('unknown revision')) )
    else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      if svnurl != '': print( '\n'.join(banner(svnurl.split('/')[-1])) )
+      if svnrev != '': print( '\n'.join(banner('rev. #'+svnrev)) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',fle
+               print( '    +> '+fle )
       sys.exit(1)
    if len(options.args) < 1:
-      print '\nThe name of the CAS file is required\n'
+      print( '\nThe name of the CAS file is required\n' )
       parser.print_help()
       sys.exit(1)
 
@@ -163,7 +163,7 @@ Run the mascaret executable in the current folder, given a CAS file.
    xcpts = MESSAGES()
 
    # still in lower case
-   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+   if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = path.abspath(options.rootDir)
    # parsing for proper naming
    cfg = parseConfig_RunningTELEMAC(cfgs[cfgname])
@@ -188,14 +188,14 @@ Run the mascaret executable in the current folder, given a CAS file.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty() or code != 0:
-      print '\n\nHummm ... I could not complete my work.\n'+'~'*72\
-      + xcpts.exceptMessages()
+      print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 \
+         + xcpts.exceptMessages() )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\n\nMy work is done\n\n'
+      print( '\n\nMy work is done\n\n' )
       sys.exit(0)
 
 if __name__ == "__main__":

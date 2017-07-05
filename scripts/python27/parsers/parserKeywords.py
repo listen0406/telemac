@@ -211,7 +211,7 @@ def rewriteCAS(cas):
             if len(lcur) < 72:
                line = line + lcur + ';\n'
                lcur = '   '+str(v)
-            else:  print '... warning: CAS file cannot read this value: ',lcur
+            else:  print( '... warning: CAS file cannot read this value: '+lcur )
       lines.append(line+lcur)
 
    lines.append('')
@@ -313,7 +313,7 @@ def scanDICO(dicoFile):
                proc = re.match(entryquote,proc.group('after').strip())
                line = line + proc.group('before')
                l = proc.group('after').strip()
-               print '>',l
+               print( '> '+l )
             else:
                i = i + 1
                l = l.strip() + ' ' + dicoLines[i].strip()
@@ -341,13 +341,13 @@ def scanDICO(dicoFile):
       if not proc: break
       kw = proc.group('key').strip()
       if kw not in dicokeys:
-         print 'unknown key ',kw,proc.group('after'),dicoStream
+         print( 'unknown key '+kw+' '+proc.group('after')+' '+dicoStream )
          sys.exit(1)
       dicoStream = proc.group('after')   # still hold the separator
       # ~~ val
       proc = re.match(val_equals,dicoStream)
       if not proc:
-         print 'no value to keyword ',kw
+         print( 'no value to keyword '+kw )
          sys.exit(1)
       val = []
       while proc:
@@ -362,7 +362,7 @@ def scanDICO(dicoFile):
    dico = {'FR':{},'GB':{},'DICO':dicoFile}; keywords = {}
    while keylist != []:
       if keylist[0][0] != 'NOM' and keylist[1][0] != 'NOM1':
-         print 'could not read NOM or NOM1 from ',keylist[0][1]
+         print( 'could not read NOM or NOM1 from '+keylist[0][1] )
          sys.exit(1)
       dico['FR'].update({keylist[0][1][0].replace('"',"'"):keylist[1][1][0].replace('"',"'")})
       dico['GB'].update({keylist[1][1][0].replace('"',"'"):keylist[0][1][0].replace('"',"'")})
@@ -398,7 +398,7 @@ def getIOFilesSubmit(frgb,dico):
             oFiles.update({frgb['FR'][key]:dico[key]['SUBMIT'][0]})
          else:
             if 'void' not in dico[key]['SUBMIT'][0]:
-               print '... hmm, this is embarrassing. I do not know what to do with ', key
+               print( '... hmm, this is embarrassing. I do not know what to do with '+ key )
                sys.exit(1)
 
    return iFiles,oFiles
@@ -513,7 +513,7 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    USETELCFG = ''
    PWD = path.dirname(path.dirname(path.dirname(path.dirname(sys.argv[0]))))
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -539,14 +539,14 @@ Testing ...
       help="the suite of validation ranks (all by defult)" )
    options = parser.parse_args()
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.dirname(options.configFile)
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
-            if tail == '.cfg' : print '    +> ',fle
+            if tail == '.cfg' : print( '    +> '+fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -556,7 +556,7 @@ Testing ...
    #  /!\  for testing purposes ... no real use
    for cfgname in cfgs:
       # still in lower case
-      if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+      if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
       if options.rootDir != '': cfgs[cfgname]['root'] = options.rootDir
       # parsing for proper naming
       if options.rank != '': cfgs[cfgname]['val_rank'] = options.rank
@@ -566,11 +566,11 @@ Testing ...
 
       for mod in cfg['VALIDATION']:
 # ~~ Scans all CAS files to launch validation ~~~~~~~~~~~~~~~~~~~~~~
-         print '\n\nConfiguration ' + cfgname + ', Module '+ mod + '\n'+'~'*72+'\n'
-         print '... reading module dictionary'
+         print( '\n\nConfiguration ' + cfgname + ', Module '+ mod + '\n'+'~'*72+'\n' )
+         print( '... reading module dictionary' )
          frgb,dico = scanDICO(path.join(path.join(cfg['MODULES'][mod]['path'],'lib'),mod+'.dico'))
          for casFile in cfg['VALIDATION'][mod]:
-            print '... CAS file: ',casFile
+            print( '... CAS file: '+casFile )
             casKeys = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
                #/!\ for testing purposes ... no real use.
                #/!\ Note that casKeys is made of lines,(keys,values)

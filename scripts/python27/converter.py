@@ -28,9 +28,9 @@ try:
     from MEDLoader import *
     ML_AVAIL = True
 except ImportError:
-    print "MEDLaoder unavailable boundary elements will "\
-          "not be added when converting to MED"
-    print "Install MEDLoader or run inside a salome shell"
+    print( "MEDLaoder unavailable boundary elements will "\
+          + "not be added when converting to MED" )
+    print( "Install MEDLoader or run inside a salome shell" )
     ML_AVAIL = False
 
 # _____             ________________________________________________
@@ -348,7 +348,7 @@ Example 2:
       stbtel_args = [path_stbtel, casName]
       if options.rootDir is not None:
          stbtel_args += ["-r", options.rootDir]
-      print "Calling:", " ".join(stbtel_args)
+      print( "Calling: "+ " ".join(stbtel_args) )
       rc = sp.call(stbtel_args)
 
       if rc != 0:
@@ -359,14 +359,14 @@ Example 2:
       # In case of a conversion srf to med adding bnd elements and we have boundaries
       if(inputFormat == 'SERAFIN' and outputFormat == 'MED' \
          and options.boundaryFile and ML_AVAIL):
-          print "-> Adding boundary elements"
+          print( "-> Adding boundary elements" )
           add_bnd(outputFile)
 
 
 
-   print '\n\n'+'~'*72
+   print( '\n\n'+'~'*72 )
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

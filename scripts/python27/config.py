@@ -194,24 +194,24 @@ def getConfigs(file,name,bypass=False):
    # ~~ Read Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgs = cfgfile.get('Configurations','configs')
    if cfgs == '' :
-      print '\nPlease specify appropriate configuration names for key [Configurations] in the config file\n'
+      print( '\nPlease specify appropriate configuration names for key [Configurations] in the config file\n' )
       sys.exit(1)
    # ~~ Filter Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    cfgnames = cfgs.split()
    if name != '':
       if name not in cfgnames:
-         print '\nNot able to find your configuration [' + name + '] in the configuration file: ' + file
-         if bypass: print ' ... will try to gess the configuration from the general keys and move on ...'
+         print( '\nNot able to find your configuration [' + name + '] in the configuration file: ' + file )
+         if bypass: print( ' ... will try to gess the configuration from the general keys and move on ...' )
          else:
-            print '\n ... use instead:'
-            for cfg in cfgnames : print '    +> ',cfg
+            print( '\n ... use instead:' )
+            for cfg in cfgnames : print( '    +> '+cfg )
             sys.exit(1)
 
       cfgnames = [name]
    # ~~ Verify presence of configs ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    for cfg in cfgnames:
       if cfg not in cfgfile.sections():
-         print '\nNot able to find the configuration [' + cfg + '] in the configuration file: ' + file
+         print( '\nNot able to find the configuration [' + cfg + '] in the configuration file: ' + file )
          sys.exit(1)
    # ~~ Read General ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    try:
@@ -235,7 +235,7 @@ def getConfigs(file,name,bypass=False):
 """
 def parseConfigFile(file,name,bypass=False):
    # ~~ Parse CFG File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print "... parsing configuration file: " + file
+   print( "... parsing configuration file: " + file )
    generalDict,configDict = getConfigs(file,name,bypass)
 
    # ~~ Replacing user keys throughout ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -252,14 +252,14 @@ def parseConfigFile(file,name,bypass=False):
       for k in key_records:
          key = k.strip('[]')
          for cfgkey in configDict[cfgname]:
-            if configDict[cfgname].has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,configDict[cfgname][key])
+            if key in configDict[cfgname]: configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,configDict[cfgname][key])
       # ~~> defaulting [key] to the environment, if so defined
       for cfgkey in configDict[cfgname]:
          for k in re.findall(key_sqbrack,configDict[cfgname][cfgkey]):
             key = k.strip('[]')
-            if environ.has_key(key): configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,environ[key])
+            if key in environ: configDict[cfgname][cfgkey] = configDict[cfgname][cfgkey].replace(k,environ[key])
             else:
-               print '... Could not find your special key ',k,' in key ',cfgkey,' of configuration ',cfgname
+               print( '... Could not find your special key '+k+' in key '+cfgkey+' of configuration '+cfgname )
    globals()["CONFIGS"] = configDict
    return configDict
 
@@ -270,10 +270,10 @@ def parseConfigFile(file,name,bypass=False):
 def getConfigKey(cfg,key,there,empty):
    # ~~ Get the root of the System ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if there and not key in cfg:
-      print ('\nKey %s required in configuration (or on the command line as an option) \n' % (key))
+      print( '\nKey %s required in configuration (or on the command line as an option) \n' % (key) )
       sys.exit(1)
    if empty and cfg[key] == '':
-      print ('\nKey %s required non empty field \n' % (key))
+      print( '\nKey %s required non empty field \n' % (key) )
       sys.exit(1)
    if not key in cfg: return ''
    return cfg[key]
@@ -422,14 +422,14 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',False,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get version if present
@@ -511,13 +511,13 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    cfgTELEMAC['COMPILER'].update({'REBUILD':tbd})
    for mod in get:
       if mod not in cfgTELEMAC['MODULES']:
-         print ('\nThe following module does not exist %s \n' % (mod))
+         print( '\nThe following module does not exist %s \n' % (mod) )
          sys.exit(1)
    # TODO: check if you need this
    #for mod in get:
    #   if mod not in cfgTELEMAC['MODULES']:
    #      del cfgTELEMAC['COMPILER']['MODULES'][cfgTELEMAC['COMPILER']['MODULES'].index(mod)]
-   #print cfgTELEMAC['COMPILER']
+   #print( cfgTELEMAC['COMPILER'] )
    #sys.exit()
 
    # Get command_zip: and command_piz:
@@ -554,14 +554,14 @@ def parseConfig_TranslateTELEMAC(cfg):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(CONFIGS[cfg],'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC[cfg].update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',False,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get version if present
@@ -581,7 +581,7 @@ def parseConfig_TranslateTELEMAC(cfg):
    cfgTELEMAC[cfg]['COMPILER'].update({'MODULES':get.split()})
    for mod in get.split():
       if mod not in cfgTELEMAC[cfg]['MODULES']:
-         print ('\nThe following module does not exist %s \n' % (mod))
+         print( '\nThe following module does not exist %s \n' % (mod) )
          sys.exit(1)
    for mod in get.split():
       if mod not in cfgTELEMAC[cfg]['MODULES']:
@@ -600,14 +600,14 @@ def parseConfig_TranslateCAS(cfg):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(CONFIGS[cfg],'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC[cfg].update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',False,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get version if present
@@ -627,7 +627,7 @@ def parseConfig_TranslateCAS(cfg):
    cfgTELEMAC[cfg]['COMPILER'].update({'MODULES':get.split()})
    for mod in get.split():
       if mod not in cfgTELEMAC[cfg]['MODULES']:
-         print ('\nThe following module does not exist %s \n' % (mod))
+         print( '\nThe following module does not exist %s \n' % (mod) )
          sys.exit(1)
    for mod in get.split():
       if mod not in cfgTELEMAC[cfg]['MODULES']:
@@ -652,14 +652,14 @@ def parseConfig_DoxygenTELEMAC(cfg):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',False,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get destination doxydocs: ...
@@ -688,7 +688,7 @@ def parseConfig_DoxygenTELEMAC(cfg):
    cfgTELEMAC['COMPILER'].update({'REBUILD':tbd})
    for mod in get.split():
       if mod not in cfgTELEMAC['MODULES']:
-         print ('\nThe following module does not exist %s \n' % (mod))
+         print( '\nThe following module does not exist %s \n' % (mod) )
          sys.exit(1)
    for mod in get.split():
       if mod not in cfgTELEMAC['MODULES']:
@@ -719,14 +719,14 @@ def parseConfig_CompactTELEMAC(cfg):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',False,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get options for printing purposes
@@ -761,14 +761,14 @@ def parseConfig_ValidateTELEMAC(cfg):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',True,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get version if present
@@ -806,8 +806,8 @@ def parseConfig_ValidateTELEMAC(cfg):
    if not 'val_root' in cfg:
       val_root = path.realpath(path.join(cfgTELEMAC['root'],'examples'))
       if not path.isdir(val_root):
-         print '\nNot able to find your validation set from the path: ' + val_root + '\n'
-         print ' ... check the val_root key in your configuration file'
+         print( '\nNot able to find your validation set from the path: ' + val_root + '\n' )
+         print( ' ... check the val_root key in your configuration file' )
          sys.exit(1)
    else:
       val_root = cfg['val_root'].replace('<root>',cfgTELEMAC['root'])
@@ -867,14 +867,14 @@ def parseConfig_RunningTELEMAC(cfg):
    # or the absolute path to the TELEMAC root
    get = getConfigKey(cfg,'root',True,True)
    if not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'root':path.normpath(get)})
    # Get pytel: ...
    # or the absolute path to the root of the python scripts
    get = getConfigKey(cfg,'pytel',False,False)
    if get != '' and not path.exists(get):
-      print ('\nThe following directory does not exist %s \n' % (get))
+      print( '\nThe following directory does not exist %s \n' % (get) )
       sys.exit(1)
    cfgTELEMAC.update({'pytel':path.normpath(get)})
    # Get version if present
@@ -1084,8 +1084,8 @@ def getTAGs(key,cfgDict,sources):
 def getPARTEL(cfgDict):
    # ~~ Loads Compiler Commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    partel = {}
-   if cfgDict.has_key('par_path'): partel.update({'PATH':cfgDict['par_path']})
-   if cfgDict.has_key('par_cmdexec'): partel.update({'EXEC':cfgDict['par_cmdexec']})
+   if 'par_path' in cfgDict: partel.update({'PATH':cfgDict['par_path']})
+   if 'par_cmdexec' in cfgDict: partel.update({'EXEC':cfgDict['par_cmdexec']})
    return partel
 
 """
@@ -1095,11 +1095,11 @@ def getPARTEL(cfgDict):
 def getMPI(cfgDict):
    # ~~ Loads Compiler Commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    mpi = {}
-   if cfgDict.has_key('mpi_cmdexec'):
+   if 'mpi_cmdexec' in cfgDict:
       mpi.update({'EXEC':cfgDict['mpi_cmdexec']})
-      if cfgDict.has_key('mpi_infile'): mpi.update({'INFILE':cfgDict['mpi_infile']})
+      if 'mpi_infile' in cfgDict: mpi.update({'INFILE':cfgDict['mpi_infile']})
       mpi.update({'HOSTS':gethostname().split('.')[0]}) # /!\ defaulting on  the local hostname
-      if cfgDict.has_key('mpi_hosts'):
+      if 'mpi_hosts' in cfgDict:
          if len(cfgDict['mpi_hosts'].split()) > 0: mpi['HOSTS'] = cfgDict['mpi_hosts']
       mpi.update({'HOSTFILE': 'MPI_HOSTFILE'})
    return mpi
@@ -1111,13 +1111,13 @@ def getMPI(cfgDict):
 def getHPC(cfgDict):
    # ~~ Loads Compiler Commands ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    hpc = {}
-   if cfgDict.has_key('hpc_cmdexec'):
+   if 'hpc_cmdexec' in cfgDict:
       hpc.update({'EXCODE':cfgDict['hpc_cmdexec']})
-      if cfgDict.has_key('hpc_stdin'): hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
-   if cfgDict.has_key('hpc_runcode'):
+      if 'hpc_stdin' in cfgDict: hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
+   if 'hpc_runcode' in cfgDict:
       hpc.update({'PYCODE':cfgDict['hpc_runcode']})
-      if cfgDict.has_key('hpc_stdin'): hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
-   if cfgDict.has_key('hpc_depend'):
+      if 'hpc_stdin' in cfgDict: hpc.update({'STDIN':['HPC_STDIN',cfgDict['hpc_stdin'].replace(r'\n','\n')]})
+   if 'hpc_depend' in cfgDict:
       hpc.update({'DEPEND':cfgDict['hpc_depend']})
    return hpc
 
@@ -1162,7 +1162,7 @@ def parseUserModules(cfgDict,modules):
    # ~~ Check forgotten ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    for mod in userList.split():
       if '-' == mod[0:1]:
-         print '\nCould not find the following module:',mod[1:]
+         print( '\nCould not find the following module: '+repr(mod[1:]) )
          sys.exit(1)
    # ~~ Deal with all ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if 'system' in userList : userList = ' '.join(modules.keys())
@@ -1214,8 +1214,8 @@ def cleanConfig(cfg,cfgname):
    cfgDir = path.join(path.join(cfg['root'],'builds'),cfgname)
    if path.exists(cfgDir):
       removeDirectories(cfgDir)
-      print '\n    +> build deleted!'
-   else: print '\n ... Found no build to delete!'
+      print( '\n    +> build deleted!' )
+   else: print( '\n ... Found no build to delete!' )
 
 
 # _____             ________________________________________________
@@ -1229,14 +1229,15 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
 List active configurations:\n
 1. check if your system points to a valid configuration file
 2. parse your configuration file and display the briefs of your active configurations
-      '''))
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s [options] \n---------')
    parser.add_argument(\
       "-c", "--configname",metavar="config name",
       #nargs="*" ... TODO: try supporting this
@@ -1294,44 +1295,44 @@ List active configurations:\n
    except:
       pass
    if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
+      print( '\n'.join(banner('unknown revision')) )
    else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      if svnurl != '': print( '\n'.join(banner(svnurl.split('/')[-1])) )
+      if svnrev != '': print( '\n'.join(banner('rev. #'+svnrev)) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.dirname(options.configFile)
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames:
             head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',fle
+               print( '    +> '+fle )
       sys.exit(1)
 
    cfgs = parseConfigFile(options.configFile,options.configName,False)
 
    for cfgname in cfgs:
-      print '\n\n'+'~'*72+'\n'
+      print( '\n\n'+'~'*72+'\n' )
       # still in lower case
-      if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+      if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
       if options.rootDir != '': cfgs[cfgname]['root'] = PWD
       # parsing for proper naming
       cfg = parseConfig_CompileTELEMAC(cfgs[cfgname],False,False)
 
-      print cfgname + ': \n    '
-      if 'brief' in cfgs[cfgname]: print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
-      print '    +> root:    ',cfg['root']
-      print '    +> module:  ',' / '.join(cfg['MODULES'].keys())
+      print( cfgname + ': \n    ' )
+      if 'brief' in cfgs[cfgname]: print( '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n' )
+      print( '    +> root:    '+cfg['root'] )
+      print( '    +> module:  '+' / '.join(cfg['MODULES'].keys()) )
       if options.configDelete: cleanConfig(cfg,cfgname)
 
-   print '\n\n'+'~'*72+'\n'
+   print( '\n\n'+'~'*72+'\n' )
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)

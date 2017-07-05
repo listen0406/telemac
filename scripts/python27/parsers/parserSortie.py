@@ -64,7 +64,7 @@ class Sortie:
 
    def getFileContent(self,fileName):
       if not path.exists(fileName):
-         print '... could not find your CSV file: ',fileName
+         print( '... could not find your CSV file: '+fileName )
          sys.exit(1)
       self.sortie = getFileContent(fileName)
 
@@ -140,7 +140,7 @@ class Sortie:
             for i in range(liqnumber):
                fluxesProf.append([])
                boundNames.append( 'Boundary ' + str(i+1) )
-            #print '... Could find ' + str(liqnumber) + ' open boundaries'
+            #print( '... Could find ' + str(liqnumber) + ' open boundaries' )
             break
          iLine = iLine + 1
       # ~~ Initiates profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -161,7 +161,7 @@ class Sortie:
                while not proc:
                   iLine = iLine + 1
                   if iLine >= len(self.sortie):
-                     print '... Could not parse FLUXES FOR BOUNDARY ' + str(i+1)
+                     print( '... Could not parse FLUXES FOR BOUNDARY ' + str(i+1) )
                      sys.exit(1)
                   proc = re.match(form_volfluxes,self.sortie[iLine])
                fluxesProf[i].append(float(proc.group('value')))
@@ -170,7 +170,7 @@ class Sortie:
             while not proc:
                iLine = iLine + 1
                if iLine >= len(self.sortie):
-                  print '... Could not parse RELATIVE ERROR IN VOLUME '
+                  print( '... Could not parse RELATIVE ERROR IN VOLUME ' )
                   sys.exit(1)
                   proc = re.match(form_volerror,self.sortie[iLine])
             errorsProf.append(float(proc.group('value')))
@@ -216,6 +216,6 @@ class Sortie:
          elif v == "volfluxes": y0.append(y2)
          elif v == "volerror": y0.append(y3)
          else:
-            print '... do not know how to extract: ' + v + ' of support ' + s
+            print( '... do not know how to extract: ' + v + ' of support ' + s )
             sys.exit(1)
       return x0,y0

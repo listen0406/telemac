@@ -161,20 +161,20 @@ def runDamocles(exePath,paramFile,logFile=''):
       param logFile Redirecting ouput to that file if present
    """
    if not path.exists(exePath):
-      print "You need to compile damocles to use it..."
+      print( "You need to compile damocles to use it..." )
       sys.exit(1)
    # Run Fortran program
    mes = MESSAGES(size=10)
    # TODO: Error handling when damocles crashes
    try:
       if logFile == '':
-         print "%s < %s " % (exePath,paramFile)
+         print( "%s < %s " % (exePath,paramFile) )
          tail, code = mes.runCmd("%s < %s" % (exePath,paramFile), False)
       else:
-         print "%s < %s > %s" % (exePath,paramFile,logFile)
+         print( "%s < %s > %s" % (exePath,paramFile,logFile) )
          tail, code = mes.runCmd("%s < %s > %s" % (exePath,paramFile,logFile), False)
    except OSError as exc:
-      print exc.message
+      print( repr(exc.message) )
       sys.exit(1)
    if code !=0:
       raise Exception([
@@ -251,7 +251,7 @@ def main():
    """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    parser = ArgumentParser()
    parser.add_argument("-c", "--configname",
                  dest="configName",
@@ -311,16 +311,16 @@ def main():
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(args.configFile):
-      print '\nNot able to get to the configuration file: %s\n' % \
-           args.configFile
+      print( '\nNot able to get to the configuration file: %s\n' % \
+           args.configFile )
       dircfg = path.abspath(path.dirname(args.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames:
             _, tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ', fle
+               print( '    +> '+ fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -335,7 +335,7 @@ def main():
    else:
       moduleList = args.modules.split(';')
    # Identify Root value
-   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+   if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
    cfgs[cfgname]['pytel'] = PYT
    if args.root_dir != '':
       cfgs[cfgname]['root'] = path.abspath(args.root_dir)
@@ -383,11 +383,11 @@ def main():
 
 # ~~~~ Compile the valiation documentation
 
-   print '\n\n'+'~'*72
+   print( '\n\n'+'~'*72 )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

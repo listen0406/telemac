@@ -161,11 +161,11 @@ def mapDecoDefault(decoUser,default):
                   mpar[key] =  parseArrayFrame(upar[key])
                   del upar[key]
                elif type(mpl.rcParams[key][0]) == type("") or type(mpl.rcParams[key][0]) == type(unicode('')):
-                  print upar[key].strip('[]')
+                  print( upar[key].strip('[]') )
                   mpar[key] = [ s.strip() for s in upar[key].strip('[]').replace(';',',').split(',') ]
                   del upar[key]
                else:
-                  print '... I did not know ',type(mpl.rcParams[key]),' for key:',key,'. Could be an acceptable type'
+                  print( '... I did not know '+str(type(mpl.rcParams[key]))+' for key: '+key+'. Could be an acceptable type' )
                   sys.exit(1)
             elif type(mpl.rcParams[key]) == type(True):
                mpar[key] = ( upar[key].lower() == 'true' )
@@ -186,7 +186,7 @@ def mapDecoDefault(decoUser,default):
                mpar[key] = upar[key]
                del upar[key]
             else:
-               print '... I did not know ',type(mpl.rcParams[key]),' for key:',key,'. Could be an acceptable type'
+               print( '... I did not know '+type(mpl.rcParams[key])+' for key: '+key+'. Could be an acceptable type' )
                sys.exit(1)
       elif key == "dpi":
          if upar[key] != '':
@@ -202,7 +202,7 @@ def mapDecoDefault(decoUser,default):
             pairs = parseArrayPaires(upar[key])
             if len(pairs) == 2: pairs.extend([(0.,0.),(0.,0.)])
             elif len(pairs) != 4:
-               print '... could not interprete roi ('+upar[key]+'): ' + pairs
+               print( '... could not interprete roi ('+upar[key]+'): ' + pairs )
                sys.exit(1)
             upar[key] = pairs
 
@@ -344,7 +344,7 @@ class Dumper1D(Caster):
 
       # ~~> only csv is recognised fr now
       if self.obtype != 'csv': # TODO: raise exception
-         print '... do not know how to write to this format: ' + self.obtype
+         print( '... do not know how to write to this format: ' + self.obtype )
          sys.exit(1)
 
       # ~~> initialisation
@@ -375,7 +375,7 @@ class Dumper1D(Caster):
 
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to extract from this format: ' + typl
+         print( '... do not know how to extract from this format: ' + typl )
          sys.exit(1)
 
    def save(self,fileName):
@@ -447,7 +447,7 @@ class Figure1D(Caster):
       Caster.add(self,typl,what)
 
       if len(what['vars'].split(';')) > 1: # TODO: raise exception
-         print '... do not know support multiple variables anymore: ' + what['vars']
+         print( '... do not know support multiple variables anymore: ' + what['vars'] )
          sys.exit(1)
 
       # ~~> 1D time history from 2D or 3D results
@@ -480,7 +480,7 @@ class Figure1D(Caster):
 
       # ~~> unkonwn
       else: # TODO: raise exception
-         print '... do not know how to draw from this format: ' + typl
+         print( '... do not know how to draw from this format: ' + typl )
          sys.exit(1)
 
    def show(self):

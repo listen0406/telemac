@@ -1,4 +1,10 @@
 #!/usr/bin/env python
+# _____           __________________________________________________
+# ____/ Python 3 /_________________________________________________/
+#
+# necessrary for un-ended prints
+from __future__ import print_function
+
 """@author Sebastien E. Bourban, Noemie Durand and Alain Weisgerber
 """
 """@note ... this work is based on a collaborative effort between
@@ -237,7 +243,7 @@ def getGretelCmd(pbin,cfg):
    # ~~> Temporary variable to keep pbin unchanged
    PARDir = pbin
    if cfg['PARTEL'] != {}:
-      if cfg['PARTEL'].has_key('PATH'):
+      if 'PATH' in cfg['PARTEL']:
          PARDir = cfg['PARTEL']['PATH'].replace('<root>',cfg['root']).replace('<config>',pbin)
    # ~~> GRETEL Executable
    execmd = path.join(PARDir,'gretel'+cfg['SYSTEM']['sfx_exe'])
@@ -313,8 +319,8 @@ def processCAS(casFiles,dico,frgb):
          raise Exception([{'name':'processCAS','msg':'batched CAS files should have same LANGUAGE '+str(lang)+' != '+path.basename(cf)}])
 
    # ~~ For Information ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   if lang == 1: print '    +> simulation en Francais'
-   if lang == 2: print '    +> running in English'
+   if lang == 1: print( '    +> simulation en Francais' )
+   if lang == 2: print( '    +> running in English' )
 
    return cases,lang,ncsize
 
@@ -385,7 +391,7 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,dico,frgb,use_link):
                      continue
                elif iFiles[k].split(';')[5][0:3] == 'CAS':
                   #   > force the copying of the CAS file for some reason
-                  print '      re-copying: ', crun
+                  print( '      re-copying: '+ crun )
                   putFileContent(crun,cas[0])
                   # /!\ this may not be compatible with the 72-character rule of DAMOCLES
                   #newcas = [line[1:] if line[0] == ' ' else line for line in cas[0]]
@@ -393,15 +399,15 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,dico,frgb,use_link):
                   continue
                else:
                   #   > you have passed all checks - you can ignore that file
-                  print '        ignoring: ', path.basename(cref),crun
+                  print( '        ignoring: '+ path.basename(cref)+' '+crun )
                   continue
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          # ~~> files are otherwise copied (or linked)
          if use_link:
-            print '         linking: ', path.basename(cref),crun
+            print( '         linking: '+ path.basename(cref)+' '+crun )
             symlinkFile(path.join(getcwd(),cref), crun)
          else:
-            print '         copying: ', path.basename(cref),crun
+            print( '         copying: '+ path.basename(cref)+' '+crun )
             shutil.copyfile(path.join(getcwd(),cref), crun)
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          # ~~> last special treatment for some of the ASCII files
@@ -442,7 +448,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                crun = oFiles[k].split(';')[1]+'_{0:03d}'.format(npsize)
                if not path.isfile(crun): break
                shutil.move(crun,cref) #shutil.copy2(crun,cref)
-               print '        moving: ', path.basename(cref)
+               print( '        moving: '+ path.basename(cref) )
                npsize = npsize + 1
             npsize = 1
             while 1:                              # VERTICAL SECTION FILES
@@ -460,7 +466,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                   crun = oFiles[k].split(';')[1]+'_{0:03d}'.format(npsize)+'-{0:03d}'.format(nptime)
                   if not path.isfile(crun): break
                   shutil.move(crun,cref) #shutil.copy2(crun,cref)
-                  print '        moving: ', path.basename(cref)
+                  print( '        moving: '+ path.basename(cref) )
                   nptime = nptime + 1
                npsize = npsize + 1
          elif oFiles[k].split(';')[5] == 'PARAL' and ncsize > 1: # MAIN MODULE
@@ -478,7 +484,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                crun = oFiles[k].split(';')[1]+'{0:05d}-{1:05d}'.format(ncsize-1,npsize)
                if not path.isfile(crun): break
                shutil.move(crun,cref) #shutil.copy2(crun,cref)
-               print '        moving: ', path.basename(cref)
+               print( '        moving: '+ path.basename(cref) )
                npsize = npsize + 1
          elif oFiles[k].split(';')[5] == 'MULTI2':
             for crun in listdir('.') :
@@ -493,7 +499,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                         if not path.isfile(bs+'_old'+str(i)+es): break
                      shutil.move(cref,bs+'_old'+str(i)+es)
                   shutil.move(crun,cref)
-                  print '        moving: ', path.basename(cref)
+                  print( '        moving: '+ path.basename(cref) )
          else:
             cref = path.join(CASDir,v[0].strip("'\""))
             if path.isfile(cref):
@@ -508,7 +514,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                xcpt.append({'name':'processECR','msg':'did not create outfile: '+path.basename(cref)+' ('+crun+')'})
                continue
             shutil.move(crun,cref)
-            print '        moving: ', path.basename(cref)
+            print( '        moving: '+ path.basename(cref) )
 
    # ~~~ copy the sortie file(s) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    sortiefiles = []
@@ -519,7 +525,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
          xcpt.append({'name':'processECR','msg':'did not create listing file: '+path.basename(cref)+' ('+crun+')'})
          raise Exception(xcpt) # raise full report
       shutil.copy(crun,cref)
-      print '       copying: ', path.basename(cref)
+      print( '       copying: '+ path.basename(cref) )
       sortiefiles.append(cref)
 
       # ~~~> If in parallel, also copy the slave log files called PEnnnnn_xxxxx.log
@@ -535,7 +541,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
                xcpt.append({'name':'processECR','msg':'could not find the listing file: '+crun})
                raise Exception(xcpt) # raise full report
             shutil.copy(crun,cref)
-            print '       copying: ',path.basename(cref)
+            print( '       copying: '+ path.basename(cref) )
             sortiefiles.append(cref)
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpt != []: raise Exception(xcpt) # raise full report
@@ -547,7 +553,7 @@ def processARTNIM(cas,CASDir,dico,frgb):
    # ~~> Output to the prost process
    value,defaut = getKeyWord('FICHIER DE SURFACE LIBRE',cas,dico,frgb)
    if value == []: return ''
-   print '    +> ',value[0].replace("'","")
+   print( '    +> '+value[0].replace("'","") )
 
    fileNameWfs = path.join(CASDir,value[0].replace("'",""))
    if path.isfile(fileNameWfs):
@@ -617,8 +623,8 @@ def getMPICommand(cfgMPI):
 
 def getHPCCommand(cfgHPC):
    # ~~> Executable
-   if cfgHPC.has_key('EXCODE'): hpcCmd = cfgHPC['EXCODE']
-   elif cfgHPC.has_key('PYCODE'): hpcCmd = cfgHPC['PYCODE']
+   if 'EXCODE' in cfgHPC: hpcCmd = cfgHPC['EXCODE']
+   elif 'PYCODE' in cfgHPC: hpcCmd = cfgHPC['PYCODE']
    # ~~> script
    if 'STDIN' in cfgHPC:
       hpc_stdin = cfgHPC['STDIN'][0]
@@ -628,7 +634,7 @@ def getHPCCommand(cfgHPC):
 
 def getHPCDepend(cfgHPC):
    # ~~> Executable
-   if cfgHPC.has_key('DEPEND'): return cfgHPC['DEPEND']
+   if 'DEPEND' in cfgHPC: return cfgHPC['DEPEND']
    else: return ''
 
 def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
@@ -719,6 +725,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
                   if path.basename(oriFile) == path.basename(wirFile): found = True
                if not found: relevant = False
          else: relevant = False
+
    else:
    # ~~ default executable
       useFile = 'out_' + path.basename(exeFile)
@@ -733,7 +740,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> if relevant, no need to re-compile
    if relevant:
-      print '        ignoring: ',exeFort
+      print( '        ignoring: '+exeFort )
       return exeFort,False
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -741,15 +748,15 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    if oriFort == []:
       if path.exists(exeFort):
          remove(exeFort)
-         print '      re-copying: ',path.basename(exeFile),exeFort
+         print( '      re-copying: '+path.basename(exeFile)+' '+exeFort )
       else:
-         print '         copying: ',path.basename(exeFile),exeFort
+         print( '         copying: '+path.basename(exeFile)+' '+exeFort )
       shutil.copy2(exeFile,exeFort)
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> otherwise, remove user files
    else:
-      print '  > requires re-compilation'
+      print( '  > requires re-compilation' )
       # removing source files
       if path.exists(wirFort): removeDirectories(wirFort)
       # removing the executable file
@@ -758,10 +765,10 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> ... and copying fortran file(s)
-      print '        creating: ', wirFort
+      print( '        creating: '+ wirFort )
       createDirectories(wirFort)
       for oriFile in oriFort:
-         print '         copying: ', path.basename(oriFile), wirFort
+         print( '         copying: '+ path.basename(oriFile)+' '+wirFort )
          if path.isfile(oriFile): copyFile(oriFile,wirFort)
          else: copyFiles(oriFile,wirFort)
 
@@ -777,7 +784,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       for k in trace: objCmd = objCmd.replace('['+k+']',path.normpath(trace[k]))
       # ~~ local compilation
       chdir(wirFort)
-      print '  compiling objs: ',
+      print( '  compiling objs: ', end='' )
       # ~~ compilation one file at a time
       objs = []
       # Reordonning user fortran to compile module first
@@ -785,6 +792,8 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       user_files = []
       tmp = []
       for f90 in sorted(listdir(wirFort)):
+          # /!\ TODO avoid using hard-coded explicit assumptions
+          #          use getPrincipalWrapNames(f90)[0], or better, scan the local user tree
          if f90.lower()[0] == "m":
             user_files.append(f90)
          else:
@@ -801,9 +810,9 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
             raise Exception([filterMessage({'name':'processExecutable','msg':'something went wrong for no reason in executing:\n\n'+ \
                objCmd.replace('<f95name>',f90)+'\n\nPlease verify your compiler installation.'},e,bypass)])
          if code != 0: raise Exception([{'name':'processExecutable','msg':'could not compile your FORTRAN (runcode='+str(code)+').\n      '+tail}])
-         print path.splitext(f90)[0]+system['sfx_obj'],
+         print( path.splitext(f90)[0]+system['sfx_obj'], end='' )
          objs.append(path.splitext(f90)[0]+system['sfx_obj'])
-      print '\n'
+      print( '\n' )
       # ~~ default command line for linkage into an executable
       cmdxFile = path.join(plib,codeName+'.cmdx')
       if not path.exists(cmdxFile): raise Exception([{'name':'processExecutable','msg': \
@@ -818,7 +827,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       except Exception as e:
          raise Exception([filterMessage({'name':'processExecutable','msg':'something went wrong for no reason. Please verify your external library installation.'},e,bypass)])
       if code != 0: raise Exception([{'name':'processExecutable','msg':'could not link your executable (runcode='+str(code)+').\n      '+tail}])
-      print '         created: ',path.basename(exeFort)
+      print( '         created: '+path.basename(exeFort) )
       shutil.copy2(exeFort,curdir)
 
    return exeFort,True
@@ -845,7 +854,7 @@ def getGLOGEO(cas,iFiles):
             FMTGEO = getFileFormat(cas,k)
          if iFiles[k].split(';')[5] == 'CONLIM':
             GLOBND = iFiles[k].split(';')[1]
-         
+
    return GLOGEO,FMTGEO,GLOBND
 
 def getFileFormat(cas,keyword):
@@ -869,7 +878,7 @@ def runPartition(partel,geom,fmtgeom,conlim,ncsize,bypass,section_name,zone_name
 
    if ncsize < 2: return True
    # ~~ split GEO, CONLIM, SECTIONS, ZONES and WEIR file ~~~~~~~~~~~~~~~~~
-   print '\n... partitioning base files (geo, conlim, sections, zones and weirs)'
+   print( '\n... partitioning base files (geo, conlim, sections, zones and weirs)' )
    try:
       runPARTEL(partel,geom,fmtgeom,conlim,ncsize,bypass,
                 section_name,zone_name,weir_name,geom,fmtgeom,iPart)
@@ -882,13 +891,13 @@ def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_na
 
    if ncsize < 2: return True
    # ~~ split input files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n... splitting / copying other input files'
+   print( '\n... splitting / copying other input files' )
    for k in cas[1][0]:
       if k in iFiles:
          crun = iFiles[k].split(';')[1]
          if iFiles[k].split(';')[5][-4:] == 'GEOM': continue
          elif iFiles[k].split(';')[5][0:7] == 'SELAFIN':
-            print ' partitioning: ', path.basename(crun)
+            print( ' partitioning: '+ path.basename(crun) )
             try:
                # Get the real name of the file to identify the format
                # A better solution would be to find the definition of the format in the cas file
@@ -899,12 +908,12 @@ def copyPartition(partel,cas,geom,fmtgeom,conlim,iFiles,ncsize,bypass,section_na
                raise Exception([filterMessage({'name':'copyPartition'},e,bypass)])
          elif iFiles[k].split(';')[5][0:5] == 'PARAL':
             if use_link:
-               print '  duplilinking: ', path.basename(crun)
+               print( '  duplilinking: '+ path.basename(crun) )
                for n in range(ncsize):
                   symlinkFile(crun,
                               crun+('00000'+str(ncsize-1))[-5:]+'-'+('00000'+str(n))[-5:])
             else:
-               print '   duplicating: ', path.basename(crun)
+               print( '   duplicating: '+ path.basename(crun) )
                for n in range(ncsize):
                   shutil.copy2(crun,
                                crun+('00000'+str(ncsize-1))[-5:]+'-'+('00000'+str(n))[-5:])
@@ -920,7 +929,7 @@ def runPARTEL(partel,file,fileFormat,conlim,ncsize,bypass,section_name,zone_name
    mes = MESSAGES(size=10)
    for p in parCmd:
       try:
-         print '    +> ',p
+         print( '    +> '+p )
          tail,code = mes.runCmd(p,bypass)
       except Exception as e:
          raise Exception([filterMessage(
@@ -955,13 +964,13 @@ def print_twice(pipe,ofile):
       # has stopped.
       if (dat == ''):
          if not lastlineempty:
-            print dat                   # Print to screen
+            print( dat )                # Print to screen
             if ofile != None:
                ofile.write(dat+'\n')    # Write to sortiefile (if requested)
             lastlineempty = True        # Set to avoid printing multiple consecutive newlines
       else:
          lastlineempty = False
-         print dat                      # Print to screen
+         print( dat )                   # Print to screen
          if ofile != None:
             ofile.write(dat+'\n')       # Write to sortiefile (if requested)
 
@@ -1000,7 +1009,7 @@ def runRecollection(gretel,cas,glogeo,fmtgeo,globnd,oFiles,ncsize,bypass):
          crun = oFiles[k].split(';')[1]
          tpe = oFiles[k].split(';')[5]
          if tpe[0:7] == 'SELAFIN':
-            print '    collecting: ', path.basename(crun)
+            print( '    collecting: '+ path.basename(crun) )
             try:
                fileFormat = getFileFormat(cas,k)
                # We need nplan for gretel in med format
@@ -1014,7 +1023,7 @@ def runRecollection(gretel,cas,glogeo,fmtgeo,globnd,oFiles,ncsize,bypass):
             except Exception as e:
                raise Exception([filterMessage({'name':'runRecollection'},e,bypass)])
          if tpe[0:6] == 'DELWAQ':
-            print '    collecting: ', path.basename(crun)
+            print( '    collecting: '+ path.basename(crun) )
             try:
                runGREDEL(gretel,crun,glogeo,tpe[6:],ncsize,bypass)
             except Exception as e:
@@ -1080,7 +1089,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # ~~~~ Read the main DICO File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    dicoFile = path.join(cfg['MODULES'][codeName]['path'],codeName+'.dico')
    if not path.exists(dicoFile): raise Exception([{'name':'runCAS','msg':'could not find the DICO file: '+dicoFile}])
-   print '\n... reading the main module dictionary'
+   print( '\n... reading the main module dictionary' )
    frgb,dico = scanDICO(dicoFile)
    iFS,oFS = getIOFilesSubmit(frgb,dico)
    #> MODFiles avoids duplication of dico parsing
@@ -1096,7 +1105,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    #    - if options.run, to get to the FORTRAN FILE for compilation
    #    - if options.compileonly, same as options.run
    #    - if options.merge, to get the ECR files and associated ncsize
-   print '\n... processing the main CAS file(s)'
+   print( '\n... processing the main CAS file(s)' )
    try:
       cases,lang,ncsize = processCAS(casNames,MODFiles[codeName]['dico'],MODFiles[codeName]['frgb'])
    except Exception as e:
@@ -1115,10 +1124,10 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    ncruns = len(CASFiles)
 
    # /!\ options.mpi is True only if you are in your second call, within the HPC queue; you have already used up your HPC credits
-   if options.mpi and cfg.has_key('HPC'): cfg['HPC'] = {}
+   if options.mpi and 'HPC' in cfg: cfg['HPC'] = {}
    # /!\ hpcpass is True only if you are in your first call and you intend to do a second call with the same configuration
    hpcpass = False
-   if cfg['HPC'] != {}: hpcpass = ( cfg['HPC'].has_key('PYCODE') )
+   if cfg['HPC'] != {}: hpcpass = ( 'PYCODE' in cfg['HPC'] )
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1133,7 +1142,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    #    > CASFiles[name]['wir'] is where the local executable will be
    #    > CASFiles[name]['wrt'] is whether to force the update or not
    #    > CASFiles[name]['dir'] is where the CAS file is from
-   print '\n... handling temporary directories'
+   print( '\n... handling temporary directories' )
    for name in CASFiles:
       # ~~> default temporary directory name
       TMPDir = processTMP(CASFiles[name]['dir']+sep+name)    #/!\ includes date/time in the name
@@ -1156,7 +1165,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    #    - if options.run, to run in coupled mode ?? may not need to know that ??
    #    - if options.compileonly, to aggregate FORTRAN FILEs
    #    - if options.merge, to include coupling code files in ECR
-   print '\n... checking coupling between codes'
+   print( '\n... checking coupling between codes' )
    for name in CASFiles:
       cplages,defaut = getKeyWord('COUPLING WITH',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['dico'],MODFiles[CASFiles[name]['code']]['frgb'])
       CASFiles[name].update({ 'with':{} })
@@ -1194,7 +1203,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # Outputs ...
    #    > nctile, ncnode, ncsize
    #    > lang, casdir
-   print '\n... checking parallelisation'
+   print( '\n... checking parallelisation' )
    nctile,ncnode,ncsize = checkParaTilling(options.nctile,options.ncnode,options.ncsize,ncruns,ncsize)
    if cfg['MPI'] != {}: ncsize = max( 1, ncsize )
    elif ncsize > 1:
@@ -1230,7 +1239,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    zone_name = ' '
    weir_name = ' '
    if not options.merge and not options.run and not hpcpass:
-      print '\n... first pass at updating all input files'
+      print( '\n... first pass at updating all input files' )
       for name in CASFiles:
          # >>> Placing yourself where the CAS File is
          chdir(CASFiles[name]['dir'])
@@ -1278,7 +1287,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    #    - if options.compileonly, obvisouly this is the main executable to create
    #    - if you are in your first pass of two of the HPC configuration, as you may need to update the name in the STDIN script
    if not options.merge and not options.split and not hpcpass:
-      print '\n... checking the executable'
+      print( '\n... checking the executable' )
       for name in CASFiles:
          # >>> Placing yourself where the CAS is
          chdir(CASFiles[name]['dir'])
@@ -1298,7 +1307,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # Note: the mpicmd is unique and run once
    if not options.merge and not hpcpass:
       if cfg['MPI'] != {}:
-         print '\n... modifying run command to MPI instruction'
+         print( '\n... modifying run command to MPI instruction' )
          # ~~> MPI host file provided through the command line
          if options.hosts != '':
             if 'HOSTS' in cfg['MPI']: cfg['MPI']['HOSTS'] = options.hosts.replace(':',' ')
@@ -1333,17 +1342,17 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Getting out if compile only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if options.compileonly and not hpcpass:
-      print '\n\n'+'~'*72+'\n'
-      print '... Your simulation is ready for launch and you can now :\n'
-      print '    +> re-run without option -x (--compileonly) or with option --run\n'
+      print( '\n\n'+'~'*72+'\n' )
+      print( '... Your simulation is ready for launch and you can now :\n' )
+      print( '    +> re-run without option -x (--compileonly) or with option --run\n' )
       if cfg['MPI'] == {}:
-         print '    +> or run the following command within each local subdirectory:'
+         print( '    +> or run the following command within each local subdirectory:' )
          for name in CASFiles:
-            print '       -> in <'+CASFiles[name]['wir'].replace(CASFiles[name]['dir'],'.')+sep+'>',
-            print ' run with EXE:\n                 ',path.basename(CASFiles[name]['exe'])
+            print( '       -> in <'+CASFiles[name]['wir'].replace(CASFiles[name]['dir'],'.')+sep+'>'+ \
+               ' run with EXE:\n                 '+path.basename(CASFiles[name]['exe']) )
       else:
-         print '    +> or run with MPI: '
-         for name in CASFiles: print '                 '+CASFiles[name]['run']
+         print( '    +> or run with MPI: ' )
+         for name in CASFiles: print( '                 '+CASFiles[name]['run'] )
       return []
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -1352,7 +1361,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    #    - if options.split, to execute PARTEL if ncsize > 0
    #    - options.compileonly is out already
    if not options.merge and not options.run and ncsize > 0 and not hpcpass:
-      print '\n... modifying run command to PARTEL instruction'
+      print( '\n... modifying run command to PARTEL instruction' )
       for name in CASFiles:
          chdir(CASFiles[name]['wir'])
          # ~~> Path
@@ -1405,15 +1414,15 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Getting out if split only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if options.split and not hpcpass:
-      print '\n\n'+'~'*72+'\n'
-      print '... Your simulation is almost ready for launch. You need to compile your executable with the option -x (--compileonly)\n'
+      print( '\n\n'+'~'*72+'\n' )
+      print( '... Your simulation is almost ready for launch. You need to compile your executable with the option -x (--compileonly)\n' )
       return []          # Split only: do not proceed any further
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling sortie file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # Outputs ...
    #    > CASFiles.values()[0]['sortie']
-   print '\n... handling sortie file(s)'
+   print( '\n... handling sortie file(s)' )
    if not options.sortieFile:
       for name in CASFiles: CASFiles[name]['sortie'] = None
    else:
@@ -1425,7 +1434,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          for name in CASFiles: CASFiles[name]['sortie'] = path.basename(CASFiles[name]['sortie'])+'.sortie'
 
    if not options.merge:
-      print '\n\nRunning your simulation(s) :\n'+'~'*72+'\n'
+      print( '\n\nRunning your simulation(s) :\n'+'~'*72+'\n' )
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Running the Executable ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # You need to do this if ...
@@ -1438,10 +1447,10 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
       if cfg['HPC'] == {}:
          for name in CASFiles:  # /!\ This should be done in parallel when multiple CASFiles
             chdir(CASFiles[name]['wir'])
-            print '\n\n'+CASFiles[name]['run']+'\n\n'
+            print( '\n\n'+CASFiles[name]['run']+'\n\n' )
             # ~~> added banner - TODO: add RELEASE to the dico
             #value,defaut = getKeyWord('RELEASE',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['dico'],MODFiles[CASFiles[name]['code']]['frgb'])
-            #if defaut != []: print '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower()))
+            #if defaut != []: print( '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower())) )
             # ~~> here you go run
             if not runCode(CASFiles[name]['run'],CASFiles[name]['sortie']):
                raise Exception([filterMessage({'name':'runCAS','msg':'Did not seem to catch that error...'})])
@@ -1457,14 +1466,14 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    #    - CASFiles[name]['run']
    # Outputs ...
    #    > runcmd and putFileContent(stdinfile,)
-      elif not cfg['HPC'].has_key('STDIN'):
+      elif 'STDIN' not in cfg['HPC']:
          raise Exception([{'name':'runCAS','msg':'\nI would need the key hpc_stdin in you configuration so I can launch your simulation on the HPC queue.'}])
       else:
          jobID = ''
          for name in CASFiles:  # /!\ This is being done in parallel when multiple CASFiles
             #if not hpcpass:
             chdir(CASFiles[name]['wir'])
-            print '\n... modifying run command to HPC instruction'
+            print( '\n... modifying run command to HPC instruction' )
             # ~~> HPC Command line launching runcode
             hpccmd = getHPCCommand(cfg['HPC'])
             if not hpcpass: hpccmd = hpccmd.replace('<wdir>',CASFiles[name]['wir'])
@@ -1525,37 +1534,37 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
 
             # ~~> added banner
             value,defaut = getKeyWord('RELEASE',CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['dico'],MODFiles[CASFiles[name]['code']]['frgb'])
-            print '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower()))
+            print( '\n'.join(banner(CASFiles[name]['code']+' - '+defaut[0].lower())) )
             # ~~> here you go run
             if not runCode(hpccmd,sortie):
                raise Exception([filterMessage({'name':'runCAS','msg':'Did not seem to catch that error...'})])
             jobID = getFileContent(sortie)[0].strip()
-            print '... Your simulation ('+name+') has been launched through the queue.\n'
+            print( '... Your simulation ('+name+') has been launched through the queue.\n' )
             if hpcpass:
-               print '   +> You need to wait for completion before checking on results.\n'
+               print( '   +> You need to wait for completion before checking on results.\n' )
             else:
-               print '   +> You need to wait for completion before re-collecting files using the option --merge\n'
+               print( '   +> You need to wait for completion before re-collecting files using the option --merge\n' )
          return []
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Getting out if run only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #    - options.split and options.compileonly are out already
    if options.run:
-      print '\n\n'+'~'*72+'\n'
-      print '... Your simulation has been completed but you need to re-collect files using the option --merge\n'
+      print( '\n\n'+'~'*72+'\n' )
+      print( '... Your simulation has been completed but you need to re-collect files using the option --merge\n' )
       return []          # Run only: do not proceed any further
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling the recollection ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #    - options.split and options.compileonly and options run are out already
    if ncsize > 0:
-      print '\n\n'+'~'*72+'\n'
-      print '... merging separated result files\n'
+      print( '\n\n'+'~'*72+'\n' )
+      print( '... merging separated result files\n' )
       # ~~> Path
       execmd = getGretelCmd(pbin,cfg)
       # ~~> Run GRETEL
       for name in CASFiles:
-         print '    +> ',name
+         print( '    +> '+name )
          chdir(CASFiles[name]['wir'])
          # Global GEO file
          GLOGEO,FMTGEO,GLOBND = getGLOGEO(CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['iFS'])
@@ -1571,11 +1580,11 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~ Handling all output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\n'+'~'*72+'\n'
-   print '... handling result files\n'
+   print( '\n\n'+'~'*72+'\n' )
+   print( '... handling result files\n' )
    sortiefiles = []
    for name in CASFiles:
-      print '    +> ',name
+      print( '    +> '+name )
       chdir(CASFiles[name]['wir'])
       # ~~> copying all primary result files
       files = processECR(CASFiles[name]['cas'],MODFiles[CASFiles[name]['code']]['oFS'],
@@ -1604,7 +1613,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          try:
             removeDirectories(CASFiles[name]['wir'])
          except Exception as e:
-            print '\n\nWarning: Your operating system does not allow me to remove a directory\n\n'
+            print( '\n\nWarning: Your operating system does not allow me to remove a directory\n\n' )
 
    return sortiefiles
 
@@ -1620,18 +1629,38 @@ def main(module=None):
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+72*'~'+'\n'
-   parser = ArgumentParser(\
-      formatter_class=RawDescriptionHelpFormatter,
-      description=('''\n
+   print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
+   if module == None:
+      parser = ArgumentParser(\
+         formatter_class=RawDescriptionHelpFormatter,
+         description=('''\n
 runcode is the execution launcher for all TELEMAC modules.\n
-Examples:
-> runcode.py module file.cas
-where:\n
-   module     is the name of the TELEMAC module or component
-   file.cas   is the corresponding steering file.
-      '''))
-   parser.add_argument( "args",nargs='*' )
+where module can be:\n
+   telemac2d   the 2D hydrodyanmic / tracer / water quality solver
+   telemac3d   the 3D hydrodynamic / tracer / water quality solver
+   artemis     the phase resolving wave solver
+   tomawac     the 3rd generation wave transformation solver
+   sisyphe     the sediment transport and geomorphogical solver
+   stbtel      a pre-processor for the modules
+   postel3d    a post-processor for telemac3d
+         '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s module [options] casfile(s)\n---------',
+         epilog=('''\nexamples:\n---------
+1:    => runcode.py telemac2d -s t2d.cas
+---------'''))
+      parser.add_argument( "module", default=none, \
+         choices=['telemac2d','telemac3d','artemis','tomawac','stbtel','postel3d','sisyphe','partel','estel3d'] )
+   else:
+      parser = ArgumentParser(\
+         formatter_class=RawDescriptionHelpFormatter,
+         description=('''\n
+%(prog)s is one of the execution launcher for the TELEMAC system.
+         '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s [options] casfile(s)\n---------',
+         epilog=('''\nexamples:\n---------
+1:    => %(prog)s -s t2d.cas
+---------'''))
+      parser.set_defaults(module=module)
    # ~~> Environment
    parser.add_argument(\
       "-c", "--configname",dest="configName",default='',
@@ -1706,10 +1735,9 @@ where:\n
    parser.add_argument(\
       "--use-link",action="store_true",dest="use_link",default=False,
       help="Will use link instead of copy in the temporary folder (Unix system only)" )
+   parser.add_argument( "args", metavar='cas file(s)',nargs="+" )
+
    options = parser.parse_args()
-   # If module is given add it as first argument
-   if not module is None:
-       options.args.insert(0,module)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1749,37 +1777,37 @@ where:\n
    except:
       pass
    if svnrev+svnurl == '':
-      print '\n'.join(banner('unknown revision'))
+      print( '\n'.join(banner('unknown revision')) )
    else:
-      if svnurl != '': print '\n'.join(banner(svnurl.split('/')[-1]))
-      if svnrev != '': print '\n'.join(banner('rev. #'+svnrev))
+      if svnurl != '': print( '\n'.join(banner(svnurl.split('/')[-1])) )
+      if svnrev != '': print( '\n'.join(banner('rev. #'+svnrev)) )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: ' + options.configFile + '\n'
+      print( '\nNot able to get to the configuration file: ' + options.configFile + '\n' )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames :
             head,tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ',fle
+               print( '    +> '+fle )
       sys.exit(1)
-   if len(options.args) < 2:
-      print '\nThe name of the module to run and one CAS file at least are required\n'
-      parser.print_help()
-      sys.exit(1)
+   #if len(options.args) < 2:
+   #   print( '\nThe name of the module to run and one CAS file at least are required\n' )
+   #   parser.print_help()
+   #   sys.exit(1)
    # Checking if symlink is available
    if (options.use_link and not checkSymLink(options.use_link)):
-      print '\nThe symlink option is only available on Linux systems. Remove the option and try again'
+      print( '\nThe symlink option is only available on Linux systems. Remove the option and try again' )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   codeName = options.args[0]
-   casFiles = options.args[1:]
+   codeName = options.module
+   casFiles = options.args
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1787,21 +1815,21 @@ where:\n
    cfgname = cfgs.iterkeys().next()
 
    # still in lower case
-   if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+   if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
    if options.rootDir != '': cfgs[cfgname]['root'] = PWD
    # recognised keys in the config
-   if options.ncsize == '' and cfgs[cfgname].has_key('ncsize'):
+   if options.ncsize == '' and 'ncsize' in cfgs[cfgname]:
       options.ncsize = cfgs[cfgname]['ncsize']
-   if options.nctile == '' and cfgs[cfgname].has_key('nctile'):
+   if options.nctile == '' and 'nctile' in cfgs[cfgname]:
       options.nctile = cfgs[cfgname]['nctile']
-   if options.ncnode == '' and cfgs[cfgname].has_key('ncnode'):
+   if options.ncnode == '' and 'ncnode' in cfgs[cfgname]:
       options.ncnode = cfgs[cfgname]['ncnode']
 
    # bypass errors and carries on
    options.bypass = False
    if options.split or options.merge or options.run:
       if options.wDir == '':
-         print '\nPlease use option -w (--workdirectory) with either of the options --split, --run or --merge\n'
+         print( '\nPlease use option -w (--workdirectory) with either of the options --split, --run or --merge\n' )
          sys.exit(1)
    if (options.split and options.merge) \
       or (options.split and options.run) \
@@ -1809,26 +1837,26 @@ where:\n
       or (options.merge and options.run) \
       or (options.merge and options.compileonly) \
       or (options.run and options.compileonly):
-      print '\nOnly one of the options --split, --run, --merge or --compileonly (-x) can be used at a time'
+      print( '\nOnly one of the options --split, --run, --merge or --compileonly (-x) can be used at a time' )
       sys.exit(1)
    # parsing for proper naming
    cfg = parseConfig_RunningTELEMAC(cfgs[cfgname])
 
-   print '\n\nRunning your CAS file for:\n'+'~'*72+'\n'
-   print '    +> configuration: ' +  cfgname
+   print( '\n\nRunning your CAS file for:\n'+'~'*72+'\n' )
+   print( '    +> configuration: ' +  cfgname )
    if 'brief' in cfgs[cfgname]:
-      print '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n'
-   print '    +> root:          ' +  cfgs[cfgname]['root']
+      print( '\n    +> '+'\n    |  '.join(cfgs[cfgname]['brief'].split('\n')) + '\n' )
+   print( '    +> root:          ' +  cfgs[cfgname]['root'] )
    if options.wDir != '':
-      print '    +> directory      ' +  options.wDir
+      print( '    +> directory      ' +  options.wDir )
       options.tmpdirectory = False
-   print '\n\n'+'~'*72+'\n'
+   print( '\n\n'+'~'*72+'\n' )
 
 # >>> Check wether the config has been compiled for the runcode
    if options.compileonly:
       cfg['REBUILD'] = 1
    if codeName not in cfg['MODULES']:
-      print '\nThe code requested is not installed on this system : ' + codeName + '\n'
+      print( '\nThe code requested is not installed on this system : ' + codeName + '\n' )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -1845,14 +1873,14 @@ where:\n
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():
-      print '\n\nHummm ... I could not complete my work.\n'+'~'*72\
-      + xcpts.exceptMessages()
+      print( '\n\nHummm ... I could not complete my work.\n'+'~'*72 \
+         + xcpts.exceptMessages() )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    else:
-      print '\n\nMy work is done\n\n'
+      print( '\n\nMy work is done\n\n' )
       sys.exit(0)
 
 if __name__ == "__main__":

@@ -65,12 +65,12 @@ def compiletex(texfile, version):
       tail, code = mes.runCmd("pdflatex --jobname=%s_%s %s.tex" % \
                        (texfile, version, texfile), False)
    except OSError as exc:
-      print exc.message
+      print( repr(exc.message) )
       sys.exit(1)
 
    if code != 0:
-      print 'Latex compilation failed'
-      print tail
+      print( 'Latex compilation failed' )
+      print( tail )
       sys.exit(1)
 
    # Bibtex compilation
@@ -78,12 +78,12 @@ def compiletex(texfile, version):
       tail, code = mes.runCmd("bibtex %s.aux" % \
                        (texfile+'_'+version), False)
    except OSError as exc:
-      print exc.message
+      print( repr(exc.message) )
       sys.exit(1)
 
    if code != 0:
-      print 'Bibtex compilation failed'
-      print tail
+      print( 'Bibtex compilation failed' )
+      print( tail )
       sys.exit(1)
 
    # Second compilation
@@ -91,12 +91,12 @@ def compiletex(texfile, version):
       tail, code = mes.runCmd("pdflatex --jobname=%s_%s %s.tex" % \
                        (texfile, version, texfile), False)
    except OSError as exc:
-      print exc.message
+      print( repr(exc.message) )
       sys.exit(1)
 
    if code != 0:
-      print 'Latex compilation failed'
-      print tail
+      print( 'Latex compilation failed' )
+      print( tail )
       sys.exit(1)
 
    # Third compilation
@@ -104,12 +104,12 @@ def compiletex(texfile, version):
       tail, code = mes.runCmd("pdflatex --jobname=%s_%s %s.tex" % \
                        (texfile, version, texfile), False)
    except OSError as exc:
-      print exc.message
+      print( repr(exc.message) )
       sys.exit(1)
 
    if code != 0:
-      print 'Latex compilation failed'
-      print tail
+      print( 'Latex compilation failed' )
+      print( tail )
       sys.exit(1)
 
 
@@ -185,10 +185,10 @@ def generate_ref_from_dict(exePath,dictionary,latexFile,lng,cleanup):
       mes = MESSAGES(size=10)
       # TODO: Error handling when damocles crashes
       try:
-         print "%s < %s > %s" % (exePath,paramFile,logFile)
+         print( "%s < %s > %s" % (exePath,paramFile,logFile) )
          tail, code = mes.runCmd("%s < %s > %s" % (exePath,paramFile,logFile), False)
       except OSError as exc:
-         print exc.message
+         print( repr(exc.message) )
          sys.exit(1)
       if code !=0:
          raise Exception([
@@ -211,7 +211,7 @@ def compile_doc(doc_dir, doc_name, version, cleanup, fullcleanup):
    chdir(doc_dir)
    if cleanup or fullcleanup:
       clean_doc(doc_dir, fullcleanup)
-      print '   - Cleaned up folder '+doc_dir+'\n'
+      print( '   - Cleaned up folder '+doc_dir+'\n' )
    else:
       # removing pdflatex temporary files
       clean_doc(doc_dir, False)
@@ -225,7 +225,7 @@ def main():
    """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nLoading Options and Configurations\n'+'~'*72+'\n'
+   print( '\n\nLoading Options and Configurations\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
@@ -284,7 +284,6 @@ use the options --validation/reference/user/release to compile only one
    if options.root_dir != '': PWD = path.abspath(options.root_dir)
    # The path to the python scripts is defined by the script launched
    PYT = path.dirname(__file__)
-   if options.root_dir != '': PWD = options.root_dir
    # user configuration name
    USETELCFG = ''
    if 'USETELCFG' in environ: USETELCFG = environ['USETELCFG']
@@ -299,16 +298,16 @@ use the options --validation/reference/user/release to compile only one
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
    if not path.isfile(options.configFile):
-      print '\nNot able to get to the configuration file: %s\n' % \
-           options.configFile
+      print( '\nNot able to get to the configuration file: %s\n' % \
+           options.configFile )
       dircfg = path.abspath(path.dirname(options.configFile))
       if path.isdir(dircfg) :
-         print ' ... in directory: ' + dircfg + '\n ... use instead: '
+         print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
          _, _, filenames = walk(dircfg).next()
          for fle in filenames:
             _, tail = path.splitext(fle)
             if tail == '.cfg' :
-               print '    +> ', fle
+               print( '    +> '+ fle )
       sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -320,7 +319,7 @@ use the options --validation/reference/user/release to compile only one
    doall = not (options.validation or options.user or options.reference or options.release_note )
    for cfgname in cfgs:
       # still in lower case
-      if not cfgs[cfgname].has_key('root'): cfgs[cfgname]['root'] = PWD
+      if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
       cfgs[cfgname]['pytel'] = PYT
       if options.root_dir != '':
          cfgs[cfgname]['root'] = path.abspath(options.root_dir)
@@ -357,8 +356,8 @@ use the options --validation/reference/user/release to compile only one
       output_mess = '\n\n'
       # Look on all the modules for the documentation
       for code_name in moduleList:
-         print '\nCompilation of the documentation for '+ code_name + \
-               '\n'+'~'*72
+         print( '\nCompilation of the documentation for '+ code_name + \
+               '\n'+'~'*72 )
 	 # list of what to do for the module
          todo = []
          if (options.validation or doall):
@@ -411,16 +410,16 @@ use the options --validation/reference/user/release to compile only one
                            version,
                            options.cleanup, options.fullcleanup)
             else:
-               print "   - Error for %s %s, %s.tex not found " % \
-                    (path.basename(doc_dir), code_name+"_"+doc_type)
+               print( "   - Error for %s %s, %s.tex not found " % \
+                    (path.basename(doc_dir), code_name+"_"+doc_type) )
                sys.exit(1)
             if not (options.cleanup or options.fullcleanup):
                output_mess += '   - Created %s_%s_%s.pdf\n' % \
                           (code_name, doc_type, version)
       # List of the other documentation
       for doc in miscList:
-         print '\nCompilation of the documentation for '+ doc + \
-               '\n'+'~'*72
+         print( '\nCompilation of the documentation for '+ doc + \
+               '\n'+'~'*72 )
          doc_dir = path.join(root,'documentation',\
                   'Misc',doc)
          chdir(doc_dir)
@@ -429,19 +428,19 @@ use the options --validation/reference/user/release to compile only one
                         version,
                         options.cleanup, options.fullcleanup)
          else:
-            print "   - Error in %s, %s.tex not found " % \
-                 (path.basename(doc_dir), doc)
+            print( "   - Error in %s, %s.tex not found " % \
+                 (path.basename(doc_dir), doc) )
             sys.exit(1)
          if not (options.cleanup or options.fullcleanup):
             output_mess += '   - Created %s_%s.pdf\n' % \
                        (doc, version)
 
-   print output_mess
-   print '\n\n'+'~'*72
+   print( output_mess )
+   print( '\n\n'+'~'*72 )
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

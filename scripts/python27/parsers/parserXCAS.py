@@ -1,12 +1,15 @@
 """@author Christophe Coulet
 """
 
-"""@note ... 
-ARTELIA
-6 rue de Lorraine
-38130 Echirolles
-"""
+"""@note ...
 
+       _,^>,_            ARTELIA
+    ,</   -._`           6 rue de Lorraine
+  <%/        `*>         38130 Echirolles
+                         France
+A  R  T  E  L  I  A      www.arteliagroup.com
+
+"""
 """@history 27/06/2017 -- Christophe Coulet:
          Creation of parser
          Return the list of Mascaret Input File
@@ -62,7 +65,7 @@ __date__ = "$27-Jun-2017 12:13:25$"
 if __name__ == "__main__":
 
     inputf = scan_xcas('sarap.xcas')
-    print inputf
+    print( inputf )
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print '\n\nMy work is done\n\n'
+    print( '\n\nMy work is done\n\n' )

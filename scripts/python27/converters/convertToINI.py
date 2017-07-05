@@ -55,25 +55,26 @@ if __name__ == "__main__":
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nInterpreting command line options\n'+'~'*72+'\n'
+   print( '\n\nInterpreting command line options\n'+'~'*72+'\n' )
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-A script to map 2D or 3D outter model results into a SELAFIN, onto the
+A script to map 2D or 3D outter model results stored in a SELAFIN file, onto the
    one frame of contained SELAFIN file of your choosing (your MESH).
-      '''))
-   parser.add_argument( "args",default='',nargs=3 )
+      '''),
+      usage=' (--help for help)\n---------\n       =>  %(prog)s  geo-mesh.slf in-result.slf out-init.slf \n---------')
+   parser.add_argument( "args", default='', nargs=3 )
    options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf new mesh ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    geoFile = options.args[0]
    if not path.exists(geoFile):
-      print '... the provided geoFile does not seem to exist: '+geoFile+'\n\n'
+      print( '... the provided geoFile does not seem to exist: '+geoFile+'\n\n' )
       sys.exit(1)
 
 # Find corresponding (x,y) in corresponding new mesh
-   print '   +> getting hold of the GEO file and of its bathymetry'
+   print( '   +> getting hold of the GEO file and of its bathymetry' )
    geo = SELAFIN(geoFile)
    xys = np.vstack( (geo.MESHX,geo.MESHY) ).T
    bat = geo.getVariablesAt( 0,subsetVariablesSLF("BOTTOM: ",geo.VARNAMES)[0] )[0]
@@ -82,13 +83,13 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    slfFile = options.args[1]
    if not path.exists(slfFile):
-      print '... the provided geoFile does not seem to exist: '+slfFile+'\n\n'
+      print( '... the provided geoFile does not seem to exist: '+slfFile+'\n\n' )
       sys.exit(1)
    slf = SELAFIN(slfFile)
    slf.setKDTree()
    slf.setMPLTri()
 
-   print '   +> support extraction'
+   print( '   +> support extraction' )
    # Extract triangles and weights in 2D
    support2d = []
    ibar = 0; pbar = ProgressBar(maxval=len(xys)).start()
@@ -134,7 +135,7 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    ini.NELEM2 = geo.NELEM2
    ini.NELEM3 = ini.NELEM2*(ini.NPLAN-1)
 
-   print '   +> setting connectivity'
+   print( '   +> setting connectivity' )
    ini.IKLE3 = \
       np.repeat(geo.NPOIN2*np.arange(ini.NPLAN-1),geo.NELEM2*ini.NDP3).reshape((geo.NELEM2*(ini.NPLAN-1),ini.NDP3)) + \
       np.tile(np.add(np.tile(geo.IKLE2,2),np.repeat(geo.NPOIN2*np.arange(2),geo.NDP2)),(ini.NPLAN-1,1))
@@ -145,14 +146,14 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    ini.MESHX = geo.MESHX
    ini.MESHY = geo.MESHY
 
-   print '   +> writing header'
+   print( '   +> writing header' )
    # Write header
    ini.appendHeaderSLF()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ writes INI core ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   print '   +> setting variables'
+   print( '   +> setting variables' )
    # TIME and DATE extraction
    iniDATES = slf.DATETIME
    iniTIMES = slf.tags['times']
@@ -163,13 +164,13 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    # Read / Write data for first time step
    zeros = np.zeros((ini.NPOIN3,1),dtype=np.float)
 
-   print '   +> extracting variables'
+   print( '   +> extracting variables' )
    data = getValueHistorySLF( slf.file,slf.tags,[0],support3d,slf.NVAR,slf.NPOIN3,slf.NPLAN,vars )
 
    # special case for TEMPERATURE and SALINITY
    data[3] = np.maximum( data[3],zeros )
    data[4] = np.maximum( data[4],zeros )
-   print '   +> correcting variables'
+   print( '   +> correcting variables' )
    # duplicate values below bottom
    d = np.reshape(np.transpose(np.reshape(np.ravel(data),(ini.NVAR,ini.NPOIN2,ini.NPLAN)),(0,2,1)),(ini.NVAR,ini.NPOIN3))
    #for ipoin in range(ini.NPOIN2):
@@ -179,7 +180,7 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
    #            d[ivar][ipoin+(iplan-1)*ini.NPOIN2] = d[ivar][ipoin+iplan*ini.NPOIN2]
    #      if d[3][ipoin+(iplan-1)*ini.NPOIN2] < 28.0:
    #         d[3][ipoin+(iplan-1)*ini.NPOIN2] = max(d[3][ipoin+iplan*ini.NPOIN2],28.0)
-   print '   +> writing variables'
+   print( '   +> writing variables' )
    ini.appendCoreTimeSLF( 0 )
    ini.appendCoreVarsSLF( d )
 
@@ -188,7 +189,7 @@ A script to map 2D or 3D outter model results into a SELAFIN, onto the
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   print '\n\nMy work is done\n\n'
+   print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
 

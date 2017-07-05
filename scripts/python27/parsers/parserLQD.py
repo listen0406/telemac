@@ -70,10 +70,10 @@ def getLQD(file):
       core[jcore].replace(',',' ')
       # ~~> Variable header
       if core[icore].split()[0].upper() != 'T':
-         print '\nThought I would find T for this LQD file on this line: '+core[icore]
+         print( '\nThought I would find T for this LQD file on this line: '+core[icore] )
          sys.exit(1)
       if len(core[icore].split()) != len(core[jcore].split()):
-         print '\nThought I to corresponding units for this LQD file on this line: '+core[jcore]
+         print( '\nThought I to corresponding units for this LQD file on this line: '+core[jcore] )
          sys.exit(1)
       vrs = zip( core[icore].upper().split(),core[jcore].upper().split() )
 
@@ -101,7 +101,7 @@ def putLQD(fle,head,vrs,date0,time,xyz):
    core = head
    from datetime import datetime
    core.append( "#Date&Time: "+datetime(*date0).strftime("%d/%m/%Y %H:%M:%S") )
-   
+
    names = 'T'; units = 's'
    if xyz.ndim == 2:
       for name,unit in vrs:

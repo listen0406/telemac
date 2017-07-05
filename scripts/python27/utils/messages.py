@@ -62,29 +62,29 @@ def filterMessage(d,e=None,bypass=True):
             if 'name' in d: cd['name'] = d['name']+':\n      '+cd['name']
             if 'msg' in d: cd['msg'] = d['msg']+':\n      '+cd['msg']
          if bypass: return cd
-         print reprMessage([cd])
+         print( reprMessage([cd]) )
          sys.exit(1)
       elif type(e.args) == type([]):
          message = []
          for i in e.args: message.append(i)
          cd.update({'tree':message})
-         print cd     #\
+         print( cd )  #\
          sys.exit(1)   # > This should never happend
          return cd    #/
       else:
          cd.update({'tree':[repr(e.args)]})
-         print cd     #\
+         print( cd )  #\
          sys.exit(1)   # > This should never happend
          return cd    #/
    # ~~> case without
    else:
       if type(d) == type({}):
          if bypass: return d.copy()
-         print reprMessage([d])
+         print( reprMessage([d]) )
          sys.exit(1)
       else:
          cd = {'name':'uncontroled error from python:','msg':repr(d)}
-         print cd    #\
+         print( cd ) #\
          sys.exit(1)  # > This should never happend or maybe ?
          return cd   #/
 
@@ -99,7 +99,7 @@ def reprMessage(items):
             mi = mi + '\n   |' + '\n   |'.join(me.split('\n'))
          message.append(mi)
       else:
-         print items      #\
+         print( items )   #\
          sys.exit(1)       # > This should not happend
    return '\n'.join(message)
 
@@ -331,12 +331,12 @@ class LETTERS:
       self.ascii[126][1]  = ['      ','      ','      ','  /\\/|',' |/\\/ ','      ','      ','      ']                                         #>  ~
 
       # ~~> print the ASCII character set one character at a time
-      #for i in self.ascii: print '\n'+str(i)+' -> '+self.ascii[i][0]+'\n'+'\n'.join(self.ascii[i][size])
+      #for i in self.ascii: print( '\n'+str(i)+' -> '+self.ascii[i][0]+'\n'+'\n'.join(self.ascii[i][size]) )
       # ~~> print the ASCII character on one line
       #lines = self.ascii[32][size]
       #for i in self.ascii:
       #   for j in range(len(self.ascii[i][size])): lines[j] += self.ascii[i][size][j]
-      #print '\n'.join(lines)
+      #print( '\n'.join(lines) )
 
    def render(self,text):
       lines = [ ' ' for i in self.ascii[32][self.size] ]
