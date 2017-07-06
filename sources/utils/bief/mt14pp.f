@@ -2,7 +2,7 @@
                      SUBROUTINE MT14PP
 !                    *****************
 !
-     &( T,XM,PPQD,LEGO,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
+     &( T,XM,PPQ,LEGO,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
      &  SURFAC,IKLE,NELEM,NELMAX,SIGMAG,SPECAD)
 !
 !***********************************************************************
@@ -60,12 +60,6 @@
 !+        V6P3
 !+   Arguments X,Y,Z removed.
 !
-!history  C-T PHAM (EDF R&D, LNHE)
-!+        26/06/2017
-!+        V7P3
-!+   After SB changes DATA -> PARAMETER, regression with nag compiler
-!+   Use of a dummy argument PPQD and a local variable PPQ
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE FORMULA
 !| G              |-->| FUNCTION USED IN THE FORMULA
@@ -74,7 +68,7 @@
 !| LEGO           |-->| LOGICAL. IF YES RESULT ASSEMBLED.
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| PPQD           |-->| STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
+!| PPQ            |-->| STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
 !| SF             |-->| BIEF_OBJ STRUCTURE OF F
 !| SG             |-->| BIEF_OBJ STRUCTURE OF G
 !| SH             |-->| BIEF_OBJ STRUCTURE OF H
@@ -100,7 +94,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NELEM,NELMAX
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,6),PPQD(6,6)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,6),PPQ(6,6)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,6),XM(30,NELMAX)
 !
@@ -121,7 +115,6 @@
 !     DECLARATIONS SPECIFIC TO THIS SUBROUTINE
 !
       INTEGER IELEM,IELMW
-      INTEGER PPQ(6,6)
       DOUBLE PRECISION XSUR3
       DOUBLE PRECISION LI0J0,LI0K0,LJ0I0,LJ0K0,LK0I0,LK0J0
       DOUBLE PRECISION LI3J3,LI3K3,LJ3I3,LJ3K3,LK3I3,LK3J3
@@ -151,14 +144,6 @@
       PARAMETER ( IPLUS3 = (/ 4 , 5 , 6 , 1 , 2 , 3 /) )
       PARAMETER ( INDIC  = (/ 4 , 4 , 5 , 3 , 6 , 2 , 1 , 1 /) )
 !##< SEB @ HRW
-      PARAMETER ( PPQ = RESHAPE( (/
-!     NONSYMMETRICAL P1-P1 PRISMS EBE (S=1)
-     &         0 , 16 , 17 , 18 , 19 , 20 ,
-     &         1 ,  0 , 21 , 22 , 23 , 24 ,
-     &         2 ,  6 ,  0 , 25 , 26 , 27 ,
-     &         3 ,  7 , 10 ,  0 , 28 , 29 ,
-     &         4 ,  8 , 11 , 13 ,  0 , 30 ,
-     &         5 ,  9 , 12 , 14 , 15 ,  0 /), SHAPE=(/ 6,6 /) ) )
 !
 !=======================================================================
 !
