@@ -65,18 +65,32 @@
 !.....LOCAL VARIABLES
 !     """""""""""""""
       INTEGER IP, IPOIN, IP2, I
-      INTEGER ICLM, J, IELEM,ILM
+      INTEGER ICLM, J, IELEM,ILM,CLMAX
       INTEGER M, ICST, ICST2, NCST, IP_S, ILP, L(2)
       DOUBLE PRECISION AC,QUO,RAD1
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
 ! 
       IF(.NOT.DEJA_FRMSET)THEN
-        ALLOCATE(ILM_POIN(NPOIN2,8))
+        CLMAX=0  
+        DO IPOIN =1, NPOIN2
+          ICLM=0
+          DO  IELEM=1,NELEM2
+            IF (IPOIN.EQ.IKLE(IELEM,1)) THEN
+              ICLM=ICLM+1
+            ELSEIF (IPOIN.EQ.IKLE(IELEM,2)) THEN
+              ICLM=ICLM+1
+            ELSEIF (IPOIN.EQ.IKLE(IELEM,3)) THEN
+              ICLM=ICLM+1
+            ENDIF
+          ENDDO
+          IF(ICLM.GT.CLMAX) CLMAX=ICLM
+        ENDDO
+        ALLOCATE(ILM_POIN(NPOIN2,CLMAX))
         ALLOCATE(CLM(NPOIN2))
         ALLOCATE(KACC(NPOIN2))
         ALLOCATE(NB_C(NPOIN2))
-        ALLOCATE(SUR_P(NPOIN2,8))
+        ALLOCATE(SUR_P(NPOIN2,CLMAX))
         ALLOCATE(STACK(NPOIN2))
         ALLOCATE(STACK2(NPOIN2))
         ALLOCATE(ALREADY_POM(NPOIN2))
@@ -103,7 +117,16 @@
           ENDIF
         ENDDO
         CLM(IPOIN)=ICLM
-        IF(CLM(IPOIN).GT.8) WRITE(LU,*) '**** OUPS ', IPOIN,CLM(IPOIN)
+        IF(CLM(IPOIN).GT.CLMAX) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'LE POINT',IPOIN,'A TROP DE VOISIN:',CLM(IPOIN)
+          ELSE
+            WRITE(LU,*)  'POINT',IPOIN,'HAS TOO MANY NEIGHBOUR: '
+     &            ,CLM(IPOIN)
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF  
       ENDDO
 !
 ! searching for the points which are around the point IPOIN
