@@ -125,6 +125,7 @@
       DOUBLE PRECISION VITVEN,VITMIN
       INTEGER ADC,MDC,JDC,HDC,NVHMA,NVCOU,NVWIN,NBD,K,IPLAN,IFREQ
       LOGICAL IMPRES, DEBRES
+      DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-7
 !
 !-----------------------------------------------------------------------
 !
@@ -435,7 +436,7 @@
 !     BY DEFAULT THE DIRECTIONS OF PROPAGATION ARE EVENLY DISTRIBUTED
 !
       DO IPLAN = 1,NPLAN+1
-        TETA(IPLAN) = (IPLAN-1)*DEUPI/NPLAN
+        TETA(IPLAN) = ((IPLAN-1)*DEUPI+EPSILO)/NPLAN
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -635,9 +636,6 @@
 !  7  C AFFECTATION DES CONDITIONS AUX LIMITES A L'INSTANT INITIAL.
 !=====C============================================================
 !
-      write(*,*) 'WAC_FILE'
-      write(*,*) WAC_FILES(WACFO1)%LU, WAC_FILES(WACBI1)%LU,
-     & 'avt',WAC_FILES(WACBI1)%FMT,'apres'
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
       CALL LIMWAC
      &(F     , FBOR,   LIFBOR, NPTFR,  NPLAN,  NF,    TETA,
@@ -691,7 +689,8 @@
         IMPRES=.TRUE.
         DEBRES=.TRUE.
       ENDIF
-      IF(LT.EQ.0) IMPRES=.TRUE.
+!     ON COMMENTE CAR GRADEB PAS PRIS EN COMPTE
+!     IF(LT.EQ.0) IMPRES=.TRUE.
 !
       IF(IMPRES) THEN
 !
@@ -718,7 +717,7 @@
 !.....9.4 IMPRESSION (EVENTUELLE) DES SPECTRES DIRECTIONNELS.
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
-        IREC = (LT - GRADEB) ! Should be 0
+        IREC = (LT - GRADEB)    ! Should be 0
         CALL ECRSPE(F, TETA, NPLAN , FREQ, NF  , NF, NPOIN2, AT, 
      &  IREC, TSDER, NOLEO, NPLEO, WAC_FILES(WACLEO)%LU ,
      &  WAC_FILES(WACLEO)%FMT, WAC_FILES(WACLEO)%NAME,
