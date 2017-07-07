@@ -1648,7 +1648,7 @@ where module can be:\n
          epilog=('''\nexamples:\n---------
 1:    => runcode.py telemac2d -s t2d.cas
 ---------'''))
-      parser.add_argument( "module", default=none, \
+      parser.add_argument( "module", default=None, \
          choices=['telemac2d','telemac3d','artemis','tomawac','stbtel','postel3d','sisyphe','partel','estel3d'] )
    else:
       parser = ArgumentParser(\
