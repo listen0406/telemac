@@ -1,8 +1,8 @@
 !                     **************************
                       SUBROUTINE CALCS3D_BIOMASS
 !                     **************************
-     &  (NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,RAYEFF,NTRAC,ZPROP,
-     &   T1,T2,T3,T4,T5,T6,DEBUG,YATEMP,IND_T)
+     &  (NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,RAYEFF,ZPROP,
+     &   T1,T2,T3,T4,T5,T6,DEBUG)
 !
 !
 !***********************************************************************
@@ -16,14 +16,19 @@
 !+        V7P2
 !+       CREATION
 !
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANKTR.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
 !| DT             |-->| TIME STEP
-!| IND_T          |-->| INDEX OF TEMPERATURE IN TRACER TABLE
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| NPOIN2         |-->| TOTAL NUMBER OF MESH NODES
 !| NPOIN3         |-->| TOTAL NUMBER OF MESH NODES
-!| NTRAC          |-->| OLD NUMBER OF TRACER (BEFORE WAQ RTACERS)
 !| RAYEFF         |-->| EFFECT OF SUNSHINE ON ALGAE GROWTH
 !| T1,..,T6       |<->| 3D WORKING STRUCTURES
 !| T2_1,T2_2      |<->| 2D WORKING STRUCTURES
@@ -31,7 +36,6 @@
 !| TEXP           |<--| EXPLICIT SOURCE TERMES
 !| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
 !| WATTEMP        |-->| WATER TEMPERATURE
-!| YATEMP         |-->| IF TEMPERATURE IS VARIABLE
 !| ZPROP          |-->| 3D MESH NODE POSTIONS AFTER PROPAGATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !-----------------------------------------------------------------------
@@ -39,9 +43,9 @@
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY: CMAX,CTOXIC,IK,ZSD,I0,MEXTINC,KP,KN,
-     &                              CMORALG,TRESPIR,PROPHOC,DTP,PRONITC,
-     &                              K360,K320,PERNITS,WPOR,WNOR,
-     &                              SECTODAY,KPE
+     &  CMORALG,TRESPIR,PROPHOC,DTP,PRONITC,K360,K320,PERNITS,
+     &  WPOR,WNOR,SECTODAY,KPE,
+     &  WAQTR,RANKTR,IND_T,IND_PHY,IND_NO3,IND_PO4,IND_NOR,IND_POR
       USE INTERFACE_WAQTEL, EX_CALCS3D_BIOMASS => CALCS3D_BIOMASS
 !-----------------------------------------------------------------------
 ! .___________.____.____.______________________________________________.
@@ -78,9 +82,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN   ) :: NPOIN2,NPOIN3,NTRAC
-      INTEGER          , INTENT(IN   ) :: DEBUG,IND_T,NPLAN
-      LOGICAL          , INTENT(IN   ) :: YATEMP
+      INTEGER          , INTENT(IN   ) :: NPOIN2,NPOIN3
+      INTEGER          , INTENT(IN   ) :: DEBUG,NPLAN
       DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,RAYEFF
@@ -90,9 +93,8 @@
 !
 !
 !     LOCAL VARIABLES
-      INTEGER                     :: RANKTR1,RANKTR2,RANKTR3,RANKTR4
-      INTEGER                     :: RANKTR5,I,J
-      INTEGER         , PARAMETER :: ADDTR = 5
+      INTEGER                     :: I,J,ITRAC
+!      INTEGER         , PARAMETER :: WAQTR = 5
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION, PARAMETER :: UNSURVINGT=0.05D0
       DOUBLE PRECISION            :: G1
@@ -108,18 +110,10 @@
 !     LNUT IS STOCKED IN T5 ==> 3D TABLE
       CALL OS( 'X=0     ',X=T5)
 !
-!     PRELIMINARY COMPUTATIONS
-!
-      RANKTR1 = NTRAC-4      ! PHY
-      RANKTR2 = NTRAC-3      ! PO4
-      RANKTR3 = NTRAC-2      ! POR
-      RANKTR4 = NTRAC-1      ! NO3
-      RANKTR5 = NTRAC        ! NOR
-!
 !     G1 IS STOCKED IN T6, WE TAKE INTO ACCOUNT VARIABLE TEMPERATURE
 !
       G1 = WATTEMP/20.D0
-      IF(YATEMP)THEN
+      IF( IND_T.GT.1 )THEN
         CALL OS('X=CY    ',X=T6,Y=TN%ADR(IND_T)%P,C=UNSURVINGT)
       ELSE
         CALL OS('X=C     ',X=T6,C=G1)
@@ -127,12 +121,12 @@
 !
 !     RAYEFF WITH SMITH FORMULA
 !
-      CALL RAY_EFFECT(ZSD,TN%ADR(RANKTR1)%P,NPOIN3,MEXTINC,I0,IK,KPE,
+      CALL RAY_EFFECT(ZSD,TN%ADR(IND_PHY)%P,NPOIN3,MEXTINC,I0,IK,KPE,
      &                RAYEFF,ZPROP,T1,T2)
 !
 !     COMPUTE LNUT
 !
-      CALL NUTEFF(T5%R,TN,NPOIN3,RANKTR2,RANKTR4,KP,KN)
+      CALL NUTEFF(T5%R,TN,NPOIN3,IND_PO4,IND_NO3,KP,KN)
 !
 !     RATE OF ALGAE GROWTH
 !
@@ -140,77 +134,74 @@
 !
 !     RATE OF ALGAE DISAPPEARANCE
 !
-      CALL ALGAE_DEATH(T4%R,T4%R,CMORALG,TN%ADR(RANKTR1)%P%R,TRESPIR,T6,
+      CALL ALGAE_DEATH(T4%R,T4%R,CMORALG,TN%ADR(IND_PHY)%P%R,TRESPIR,T6,
      &                  CTOXIC(2),NPOIN3)
 !
 !
 !     LET'S NOW COMPUTE SOURCE TERMS
 !
-!     FIRST TRACER [PHY] (RANKTR1)
+!     FIRST TRACER [PHY] (IND_PHY)
 !
       CALL OS( 'X=Y-Z   ' ,X=T1                 ,Y=T3,Z=T4)
-      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(RANKTR1)%P,Y=T1,
-     &                     Z=TN%ADR(RANKTR1)%P)
+      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+     &                     Z=TN%ADR(IND_PHY)%P)
 !
-!     SECOND TRACER [PO4] (RANKTR2)
+!     SECOND TRACER [PO4] (IND_PO4)
 !
       CALL OS( 'X=CY    ' ,X=T1,Y=T4                    ,C=DTP      )
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                )
-      CALL OS( 'X=CXY   ' ,X=T1,Y=TN%ADR(RANKTR1)%P     ,C=PROPHOC  )
-      CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(RANKTR3)%P,Z=T6,C=K320     )
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(RANKTR2)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=CXY   ' ,X=T1,Y=TN%ADR(IND_PHY)%P     ,C=PROPHOC  )
+      CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(IND_POR)%P,Z=T6,C=K320     )
+      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T2          )
 !
-!     THIRD TRACER [POR] (RANKTR3)
+!     THIRD TRACER [POR] (IND_POR)
 !
       G1=PROPHOC*(1.D0-DTP)
-      CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(RANKTR1)%P,C=G1       )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(RANKTR3)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(IND_PHY)%P,C=G1       )
+      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T2          )
 !     SURFACE SOURCES
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(RANKTR3)%P%R(J)= TEXP%ADR(RANKTR3)%P%R(J)-
+        TEXP%ADR(IND_POR)%P%R(J)= TEXP%ADR(IND_POR)%P%R(J)-
      &          WPOR/MAX(EPS,ZPROP%R(J))
       ENDDO
 !
-!     FOURTH TRACER [NO3] (RANKTR4)
+!     FOURTH TRACER [NO3] (IND_NO3)
 !
       CALL OS( 'X=CY    ' ,X=T1,Y=T4                      ,C=PERNITS)
       CALL OS( 'X=C(Y-Z)' ,X=T1,Y=T1                 ,Z=T3,C=PRONITC)
-      CALL OS( 'X=XY    ' ,X=T1,Y=TN%ADR(RANKTR1)%P                 )
-      CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(RANKTR5)%P  ,Z=T6,C=K360   )
+      CALL OS( 'X=XY    ' ,X=T1,Y=TN%ADR(IND_PHY)%P                 )
+      CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(IND_NOR)%P  ,Z=T6,C=K360   )
 !
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(RANKTR4)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1,Z=T2          )
 !
-!     FIFTH TRACER [NOR] (RANKTR5)
+!     FIFTH TRACER [NOR] (IND_NOR)
 !
       G1=PRONITC*(1.D0-PERNITS)
-      CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(RANKTR1)%P,C=G1       )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(RANKTR5)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(IND_PHY)%P,C=G1       )
+      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T2          )
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(RANKTR5)%P%R(J)= TEXP%ADR(RANKTR5)%P%R(J)-
+        TEXP%ADR(IND_NOR)%P%R(J)= TEXP%ADR(IND_NOR)%P%R(J)-
      &          WNOR/MAX(EPS,ZPROP%R(J))
       ENDDO
 !
 !     CONVERT SECONDS TO DAYS
 !
-      CALL OS('X=CX    ',X=TEXP%ADR(RANKTR1)%P,C=SECTODAY)
-      CALL OS('X=CX    ',X=TEXP%ADR(RANKTR2)%P,C=SECTODAY)
-      CALL OS('X=CX    ',X=TEXP%ADR(RANKTR3)%P,C=SECTODAY)
-      CALL OS('X=CX    ',X=TEXP%ADR(RANKTR4)%P,C=SECTODAY)
-      CALL OS('X=CX    ',X=TEXP%ADR(RANKTR5)%P,C=SECTODAY)
-!
+      DO J = 1,WAQTR
+        ITRAC = RANKTR(J)
+        CALL OS('X=CX    ',X=TEXP%ADR(ITRAC)%P,C=SECTODAY)
+      ENDDO
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
 !                   (IMPLICIT PART IS ADDED IN CVDFTR)
 !
 !     ACTIVATE BIEF_OBJ FOR FURTHER CALCULATIONS
 !
-      TEXP%ADR(RANKTR1)%P%TYPR='Q'
-      TEXP%ADR(RANKTR2)%P%TYPR='Q'
-      TEXP%ADR(RANKTR3)%P%TYPR='Q'
-      TEXP%ADR(RANKTR4)%P%TYPR='Q'
-      TEXP%ADR(RANKTR5)%P%TYPR='Q'
+      DO J = 1,WAQTR
+        ITRAC = RANKTR(J)
+        TEXP%ADR(ITRAC)%P%TYPR='Q'
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !

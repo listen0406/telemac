@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special hermes parallel damocles bief nestor ad tomawac sisyphe waqtel gretel partel telemac2d api
+liborder: special hermes parallel damocles bief nestor ad tomawac sisyphe rice2d waqtel gretel partel telemac2d api
 name: api
 
 [ad]
@@ -52,6 +52,7 @@ files: bief_def.f
   declarations_telemac.f
   elapse.f
   inclus.f
+  addtracer.f
   read_submit.f
   sortie.f
   jultim.f
@@ -561,7 +562,6 @@ files: interface_hermes.f
   utils_serafin.F
   get_data_value.f
   get_data_var_list.f
-  get_data_var_list2.f
   get_data_time.f
   get_data_ntimestep.f
   get_data_nvar.f
@@ -595,6 +595,7 @@ files: interface_hermes.f
   set_bnd.f
   get_mesh_date.f
   transfer_group_part_info.f
+  get_data_var_list2.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -674,6 +675,11 @@ files: declarations_partel.f
   partitioner.F
   partel.F
   parres.f
+
+[rice2d]
+path: <root>|sources|rice2d
+files: declarations_rice2d.f
+  nametrac_rice2d.f
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -823,12 +829,13 @@ files: friction_def.f
   tpxo.f
   deall_telemac2d.f
   m_coupling_estel3d.f
-  sta_dis_cur.f
-  debimp.f
   read_fic_frliq.f
-  tr.f
   vit.f
+  sta_dis_cur.f
+  tr.f
   q.f
+  debimp.f
+  sl.f
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f
@@ -837,7 +844,6 @@ files: friction_def.f
   nodalf_schureman.f
   bord_tide_misc.f
   tidal_model_t2d.f
-  sl.f
   dis_sta_cur.f
   bord.f
   valro.f
@@ -1109,7 +1115,9 @@ files: declarations_tomawac.f
 path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
-  increase_ntrac.F
+  fv_zones.F90
+  t3d_aed2.F90
+  nametrac_waqtel.F
   yasmi_waq.f
   reaer.f
   satur_o2.f
@@ -1124,8 +1132,6 @@ files: declarations_waqtel.f
   depos_fx.f
   calcs2d_micropol.f
   calcs3d_biomass.f
-  fv_zones.F90
-  t3d_aed2.F90
   calcs3d_aed2.F
   calcs3d_o2.f
   calcs2d_thermic.f

@@ -88,16 +88,15 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS2D_O2'
             CALL CALCS2D_O2
      &           (NPOIN2,WATTEMP,O2SATU,DEMBEN,FORMK2,K1,K44,K22,PHOTO,
-     &            RESP,TN,TEXP,TIMP,T1,T2,T3,T4,NTRAC,H,HPROP,U,V,
-     &            MASSOU,DT,VOLU2D,IND_T.NE.0,IND_T,DEBUG)
+     &            RESP,TN,TEXP,TIMP,T1,T2,T3,T4,H,HPROP,U,V,MASSOU,DT,
+     &            VOLU2D,DEBUG)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS2D_O2'
           ELSEIF(DIMM.EQ.3)THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_O2'
             CALL CALCS3D_O2
      &           (NPOIN3,NPOIN2,NPLAN,WATTEMP,O2SATU,DEMBEN,
      &            FORMK2,K1,K44,K22,PHOTO,RESP,TN,TEXP,TIMP,
-     &            T1,T2,T2_1,T2_2,NTRAC,H,HPROP,ZPROP,U,V,
-     &            IND_T.NE.0,IND_T)
+     &            T1,T2,T2_1,T2_2,H,HPROP,ZPROP,U,V)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROMCALCS3D_O2'
           ENDIF
 !
@@ -106,15 +105,14 @@
         CASE(2)
           IF(DIMM.EQ.2)THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS2D_BIOMASS'
-            CALL CALCS2D_BIOMASS(NPOIN2,WATTEMP,TN,TEXP,RAYEFF,NTRAC,H,
+            CALL CALCS2D_BIOMASS(NPOIN2,WATTEMP,TN,TEXP,RAYEFF,H,
      &                           HPROP,T1,T2,T3,T4,T5,T6,DEBUG,MASSOU,
-     &                           DT,VOLU2D,IND_T.NE.0,IND_T)
+     &                           DT,VOLU2D)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS2D_BIOMASS'
           ELSEIF(DIMM.EQ.3)THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_BIOMASS'
             CALL CALCS3D_BIOMASS(NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,
-     &                           RAYEFF,NTRAC,ZPROP,T1,T2,T3,T4,
-     &                           T5,T6,DEBUG,IND_T.NE.0,IND_T)
+     &                           RAYEFF,ZPROP,T1,T2,T3,T4,T5,T6,DEBUG)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_BIOMASS'
           ENDIF
 !
@@ -123,15 +121,13 @@
         CASE(3)
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCSXD_EUTRO'
           IF(DIMM.EQ.2)THEN
-            CALL CALCS2D_EUTRO(NPOIN2,WATTEMP,TN,TEXP,TIMP,RAYEFF,NTRAC,
+            CALL CALCS2D_EUTRO(NPOIN2,WATTEMP,TN,TEXP,TIMP,RAYEFF,
      &                         H,HPROP,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
-     &                         T11,T12,DEBUG,MASSOU,DT,VOLU2D,
-     &                         IND_T.NE.0,IND_T,U,V)
+     &                         T11,T12,DEBUG,MASSOU,DT,VOLU2D,U,V)
           ELSEIF(DIMM.EQ.3)THEN
             CALL CALCS3D_EUTRO(NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,
-     &                         TIMP,RAYEFF,NTRAC,HPROP,ZPROP,T1,T2_1,
-     &                         T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,
-     &                         IND_T.NE.0,IND_T,U,V)
+     &                         TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T3,T4,
+     &                         T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,U,V)
           ENDIF
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCSXD_EUTRO'
 !
@@ -140,10 +136,10 @@
         CASE(4)
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCSXD_MICROPOL'
           IF(DIMM.EQ.2)THEN
-            CALL CALCS2D_MICROPOL(NPOIN2,NTRAC,TN,TEXP,TIMP,H,HPROP,
+            CALL CALCS2D_MICROPOL(NPOIN2,TN,TEXP,TIMP,H,HPROP,
      &                            CF,U,V,T1,T2,T3,T4,DT,VOLU2D,MASSOU)
           ELSEIF(DIMM.EQ.3)THEN
-            CALL CALCS3D_MICROPOL(NPOIN3,NPOIN2,NPLAN,NTRAC,TN,TEXP,
+            CALL CALCS3D_MICROPOL(NPOIN3,NPOIN2,NPLAN,TN,TEXP,
      &                            TIMP,ZPROP,CF,U,V,T2_1,T2_2,T2_3,T1,
      &                            DEBUG)
           ENDIF

@@ -16,7 +16,14 @@
 !+        08/2016
 !+        V7P3
 !+        AED2 coupling
-!+
+!
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -66,14 +73,17 @@
 !
 !-----------------------------------------------------------------------
 !
-!
 !     WAQ PROCESS (1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)
 !
       INTEGER WAQPROCESS
 !
 !     NUMBER OF TRACERS ADDED WHEN USING WAQPROCESS
 !
-      INTEGER  ADDTR
+      INTEGER  WAQTR
+!
+!     INDICES OF TRACERS ADDED WHEN USING WAQPROCESS
+!
+      INTEGER  RANKTR(MAXWQVAR)
 !
 !     TO KNOW IF A VARIABLE WILL BE EXITED ON FILE, ON LISTING
 !
@@ -138,6 +148,44 @@
 !     FORMULA OF ATMOSPHERIC RADIATION (GLM)
 !
       INTEGER IRAY_ATM
+!
+!-----------------------------------------------------------------------
+!
+!     WATER QUALITY INDICES
+!     (EVEN IF SOME ARE DUPLICATED IN TELEMAC)
+!
+!     TEMPERATURE
+      INTEGER IND_T
+!     SALINITY
+      INTEGER IND_S
+!     DISSOLVED O2
+      INTEGER IND_O2
+!     ORGANIC LOAD
+      INTEGER IND_OL
+!     NH4 LOAD
+      INTEGER IND_NH4
+!     PHYTO BIOMASS
+      INTEGER IND_PHY
+!     DISSOLVED PO4
+      INTEGER IND_PO4
+!     POR NON ASSIM
+      INTEGER IND_POR
+!     DISSOLVED NO3
+      INTEGER IND_NO3
+!     NOR NON ASSIM
+      INTEGER IND_NOR
+!     SUSPENDED LOAD
+      INTEGER IND_SS
+!     BED SEDIMENTS
+      INTEGER IND_SF
+!     MICRO POLLUTANT
+      INTEGER IND_C
+!     ABS. SUSP. LOAD.
+      INTEGER IND_CSS
+!     ABSORB. BED SED.
+      INTEGER IND_CSF
+!     THIS COULD ACTUALLY BE AN ARRAY
+      INTEGER IND_AED2(MAXWQVAR)
 !
 !-----------------------------------------------------------------------
 !

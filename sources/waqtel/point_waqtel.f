@@ -2,8 +2,7 @@
                      SUBROUTINE POINT_WAQTEL
 !                    ***********************
 !
-     &(WAQPROCESS,MESH2D,IELM1,VENT,WINDX,WINDY,ATMOS,PATMOS,
-     & MESH3D,IELM3)
+     &(MESH2D,IELM1,VENT,WINDX,WINDY,ATMOS,PATMOS,MESH3D,IELM3)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   21/08/2010
@@ -24,7 +23,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_WAQTEL,ONLY:K2,RAYEFF,TAIR
+      USE DECLARATIONS_WAQTEL,ONLY:K2,RAYEFF,TAIR,WAQPROCESS
       USE INTERFACE_WAQTEL, EX_POINT_WAQTEL => POINT_WAQTEL
 !
       IMPLICIT NONE
@@ -32,7 +31,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL,         INTENT(IN   ) :: VENT,ATMOS
-      INTEGER,         INTENT(IN   ) :: IELM1,WAQPROCESS
+      INTEGER,         INTENT(IN   ) :: IELM1
       TYPE(BIEF_OBJ ), INTENT(INOUT) :: WINDX,WINDY
       TYPE(BIEF_OBJ ), INTENT(INOUT) :: PATMOS
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D

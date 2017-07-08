@@ -123,6 +123,13 @@
 !+        V7P2
 !+   Allowing k-epsilon model on a direction and not on the other.
 !
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Re-working NAMETRAC to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes in 2d.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<->| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<->| KEYWORD IN CHARACTER
@@ -135,7 +142,7 @@
       USE INTERFACE_TELEMAC3D, ONLY : NOMVAR_2D_IN_3D,NOMVAR_TELEMAC3D
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS,NWQVARS,NWQBEN,
+      USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS,NWQVARS,NWQBEN,
      &                                NWQDIAGS
 #if defined HAVE_AED2
       USE T3D_AED2
@@ -211,8 +218,6 @@
 ! DO NOT PRINT THE DICTIONARY OUT
 !
       DOC = .FALSE.
-! INITIALIZATION OF WAQ TRACERS TO BE ADDED
-      ADDTR = 0
 !
 !-----------------------------------------------------------------------
 !     OPENS THE DICTIONARY AND STEERING FILES
@@ -450,37 +455,65 @@
 !
       NIT       = MAX(MOTINT(ADRESS(1, 1)),0)
       NPLAN     = MAX(MOTINT(ADRESS(1, 2)),2)
-      NTRAC     = MAX(MOTINT(ADRESS(1, 3)),0)
 !
-!     IF COUPLING WITH WAQTEL NTRAC WILL INCREASE AUTOMATICALLY
-!     DO THE SAME WITH SEDI
+!     THE NUMBER OF TRACERS DEPENDS ON VARIOUS ASPECTS INLCLUDING:
+!     - WATER QUALITY PROCESSES
+!     - OTHERS POSSIBLE
+!
+!     USER DEFINED NUMBER OF TRACERS
+      NTRAC     = MAX(MOTINT(ADRESS(1, 3)),0)
+!     INITIALISES AND READS THE NAMES OF TRACERS
+      NTRTOT=DIMEN(4,56)
+      IF( NTRTOT.GT.NTRAC ) NTRAC = NTRTOT
+      IF( NTRAC.GT.0 ) THEN
+        DO I=1,NTRAC
+          WRITE(CHAR2,'(I2)') I
+          IF(LNG.EQ.1) THEN
+            NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
+     &                   // '??              '
+          ELSEIF(LNG.EQ.2) THEN
+            NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
+     &                   // '??              '
+          ENDIF
+        ENDDO
+      ENDIF
+      IF( NTRTOT.GT.0 ) THEN
+        DO I=1,NTRTOT
+          NAMETRAC(I) = MOTCAR(ADRESS(4,56)+I-1)(1:32)
+        ENDDO
+      ENDIF
+!
+!     ADD TRACER CONTRIBUTION FOR WATER QUALITY PROCESSES
+!     TODO: DO THE SAME WITH SEDI
 !
 !     WATER QUALITY PROCESS
       WAQPROCESS = MOTINT( ADRESS(1,127)   )
-!
-      IF((INCLUS(COUPLING,'WAQTEL')).AND.(WAQPROCESS.EQ.6)) THEN
+      IF( INCLUS(COUPLING,'WAQTEL') ) THEN
+        IF( WAQPROCESS.EQ.6 ) THEN
 #if defined HAVE_AED2
 !     READING OF THE AED2 STEERING FILE
-        CALL GET_FREE_ID(I)
-        CALL INIT_AED2_MODELS(I,PATH,NWQVARS,NWQBEN,NWQDIAGS)
-        ADDTR = NWQVARS
+          CALL GET_FREE_ID(I)
+          CALL INIT_AED2_MODELS(I,PATH,NWQVARS,NWQBEN,NWQDIAGS)
 #else
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &       'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
-        CALL PLANTE(1)
+          IF(LNG.EQ.1) WRITE(LU,*)
+     &         'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+          IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+          CALL PLANTE(1)
+          STOP
 #endif
+        ENDIF
+        CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,WAQPROCESS )
       ENDIF
 !
-!     CHANGE DUE TO COUPLING WITH WAQTEL
-      IF(INCLUS(COUPLING,'WAQTEL')) THEN
-        NTRTOT=DIMEN(4,56)
-        IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
-          DO I=1,NTRTOT
-           IF(MOTCAR(ADRESS(4,56)+I-1)(1:11).EQ.'TEMPERATURE') IND_T=I
-          ENDDO
-        ENDIF
-        CALL INCREASE_NTRAC(NTRAC,IND_T,WAQPROCESS,ADDTR)
+!     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-3D
+!
+      IND_T=0
+      IND_S=0
+      IF( NTRAC.GT.0 ) THEN
+        DO I=1,NTRAC
+          IF(NAMETRAC(I)(1:11).EQ.'TEMPERATURE') IND_T = I
+          IF(NAMETRAC(I)(1: 7).EQ.'SALINIT')     IND_S = I
+        ENDDO
       ENDIF
 !
       MIXING    = MAX(MOTINT(ADRESS(1, 4)),0)
@@ -1409,27 +1442,6 @@
 !     FORMAT OF THE BOUNDARY FILE
       T3D_FILES(T3DBND)%FMT = MOTCAR( ADRESS(4,23) )(1:8)
       CALL MAJUS(T3D_FILES(T3DBND)%FMT)
-!
-!     INITIALISES AND READS THE NAMES OF TRACERS
-!
-      IF(NTRAC.GT.0) THEN
-        DO I=1,NTRAC
-          WRITE(CHAR2,'(I2)') I
-          IF(LNG.EQ.1) THEN
-            NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
-     &                   // '??              '
-          ELSEIF(LNG.EQ.2) THEN
-            NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
-     &                   // '??              '
-          ENDIF
-        ENDDO
-      ENDIF
-      NTRTOT=DIMEN(4,56)
-      IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
-        DO I=1,NTRTOT
-          NAMETRAC(I) = MOTCAR(ADRESS(4,56)+I-1)(1:32)
-        ENDDO
-      ENDIF
 !
       ELEMENT = MOTCAR(ADRESS(4,60))(1:72)
 !
@@ -2434,17 +2446,6 @@
         ENDIF
         CALL PLANTE(1)
         STOP
-      ENDIF
-!
-!  LOOKS FOR TEMPERATURE AND SALINITY IN THE TRACERS
-!
-      IND_T=0
-      IND_S=0
-      IF(NTRAC.GE.1) THEN
-        DO I=1,NTRAC
-          IF(NAMETRAC(I)(1:11).EQ.'TEMPERATURE') IND_T = I
-          IF(NAMETRAC(I)(1: 7).EQ.'SALINIT')     IND_S = I
-        ENDDO
       ENDIF
 !
 !  CHECKS THE EXISTENCE OF RELEVANT TRACERS FOR DELWAQ

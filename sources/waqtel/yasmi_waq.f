@@ -1,14 +1,14 @@
 !                       ***********************
                         SUBROUTINE YASMI_WAQ
 !                       ***********************
-     &  (NTRAC,YASMI)
+     &  (YASMI)
 !
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0
 !***********************************************************************
 !
-!brieF tells which rtacers will have implicit source terms
+!brieF tells which tracers will have implicit source terms
 !
 !
 !history  R.ATA
@@ -16,8 +16,12 @@
 !+        V7P2
 !+        CREATION
 !
+!         R. ATA 
+!+        07/07/2016
+!+        V7P3
+!+        ADAPTATION FOR THE NEW MANAGEMENT OF TRACERS
+!              
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NTRAC          |-->| ACTUAL NUMBER OF TRACER (OLD TRACER + ADDTR)
 !| YASMI          |<--| LOGICS FOR IMPLICIT SOURCE TERMS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -31,81 +35,77 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER          , INTENT(IN   )::  NTRAC
       LOGICAL          , INTENT(INOUT)::  YASMI(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-
-      INTEGER :: NTRAC1
 !
 !-----------------------------------------------------------------------
 !
-      NTRAC1 = NTRAC - ADDTR
       SELECT CASE(WAQPROCESS)
 !
 !       O2 MODULE
 !
         CASE(1)
 !         DISSOLVED O2
-          YASMI(NTRAC1+1)=.FALSE.
+          YASMI(IND_O2)=.FALSE.
 !         ORGANIC LOAD
-          YASMI(NTRAC1+2)=.TRUE.
+          YASMI(IND_OL)=.TRUE.
 !         NH4 LOAD
-          YASMI(NTRAC1+3)=.TRUE.
+          YASMI(IND_NH4)=.TRUE.
 !
 !       BIOMASS MODULE
 !
         CASE(2)
 !         PHYTO BIOMASS
-          YASMI(NTRAC1+1)=.FALSE.
+          YASMI(IND_PHY)=.FALSE.
 !         DISSOLVED PO4
-          YASMI(NTRAC1+2)=.FALSE.
+          YASMI(IND_PO4)=.FALSE.
 !         POR NON ASSIM
-          YASMI(NTRAC1+3)=.FALSE.
+          YASMI(IND_POR)=.FALSE.
 !         DISSOLVED NO3
-          YASMI(NTRAC1+4)=.FALSE.
+          YASMI(IND_NO3)=.FALSE.
 !         NO3 NON ASSIM
-          YASMI(NTRAC1+5)=.FALSE.
+          YASMI(IND_NO3)=.FALSE.
 !
 !       EUTRO MODULE
 !
         CASE(3)
 !         PHYTO BIOMASS
-          YASMI(NTRAC1+1)=.FALSE.
+          YASMI(IND_PHY)=.FALSE.
 !         DISSOLVED PO4
-          YASMI(NTRAC1+2)=.FALSE.
+          YASMI(IND_PO4)=.FALSE.
 !         POR NON ASSIM
-          YASMI(NTRAC1+3)=.FALSE.
+          YASMI(IND_POR)=.FALSE.
 !         DISSOLVED NO3
-          YASMI(NTRAC1+4)=.FALSE.
+          YASMI(IND_NO3)=.FALSE.
 !         NOR NON ASSIM
-          YASMI(NTRAC1+5)=.FALSE.
+          YASMI(IND_NOR)=.FALSE.
 !         CHARGE NH4
-          YASMI(NTRAC1+6)=.TRUE.
+          YASMI(IND_NH4)=.TRUE.
 !         ORGANIC LOAD
-          YASMI(NTRAC1+7)=.TRUE.
+          YASMI(IND_OL)=.TRUE.
 !         DISSOLVED O2
-          YASMI(NTRAC1+8)=.FALSE.
+          YASMI(IND_O2)=.FALSE.
 !
 !       MICROPOL MODULE
 !
         CASE(4)
 !         SUSPENDED LOAD
-          YASMI(NTRAC1+1)=.FALSE.
+          YASMI(IND_SS)=.FALSE.
 !         BED SEDIMENTS
-          YASMI(NTRAC1+2)=.FALSE.
+          YASMI(IND_SF)=.FALSE.
 !         MICRO POLLUTANT
-          YASMI(NTRAC1+3)=.TRUE.
+          YASMI(IND_C)=.TRUE.
 !         ABS. SUSP. LOAD
-          YASMI(NTRAC1+4)=.TRUE.
+          YASMI(IND_CSS)=.TRUE.
 !         ABSORB. BED SED
-          YASMI(NTRAC1+5)=.FALSE.
+          YASMI(IND_CSF)=.FALSE.
 !
 !      THERMIC MODULE
 !
         CASE(5)
-          YASMI(NTRAC1+1)=.FALSE.
+          YASMI(IND_T)=.FALSE.
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,10)WAQPROCESS

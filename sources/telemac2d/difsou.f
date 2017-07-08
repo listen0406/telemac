@@ -142,7 +142,7 @@
      &  ICONVFT,OPTADV_TR,PATMOS,LISTIN,GRAV,ZF,DEBUG,IND_S,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
      &  WNODES_PROC,WNODES
-      USE DECLARATIONS_WAQTEL,ONLY: FORMRS,O2SATU,ADDTR,WAQPROCESS,
+      USE DECLARATIONS_WAQTEL,ONLY: FORMRS,O2SATU,WAQTR,WAQPROCESS,
      &  WATTEMP,RSW,ABRS,RAYEFF
       USE INTERFACE_WAQTEL
 !
@@ -216,7 +216,7 @@
 !       WHEN COUPLING WITH WAQTEL, PREPARE IMPLICIT SOURCE TERMS
 !
         IF(INCLUS(COUPLING,'WAQTEL')) THEN
-          CALL YASMI_WAQ(NTRA,YASMI)
+          CALL YASMI_WAQ(YASMI)
         ENDIF
       ENDIF
 !
@@ -407,7 +407,7 @@
 !                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
 !     &                                            WAQPROCESS.EQ.3))THEN
 !                  H1   = HPROP%R(IR)
-!                  TRUP = TN%ADR(NTRAC-ADDTR+1)%P%R(IR)
+!                  TRUP = TN%ADR(NTRAC-WAQTR+1)%P%R(IR)
 !                  IF(NCSIZE.GT.1)THEN 
 !                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
 !                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
@@ -433,7 +433,7 @@
 !                under the effect of "nothing" (sources,boundary conditions... )
 !                needs to think more about it.
 !                  CALL REAER_WEIR (FORMRS,H1,H2,ABRS,WATTEMP,EPS,
-!     &                             O2SATU,TRUP,TN,ADDTR,WAQPROCESS,
+!     &                             O2SATU,TRUP,TN,WAQTR,WAQPROCESS,
 !     &                             IR,NTRAC)
 
 !                ENDIF

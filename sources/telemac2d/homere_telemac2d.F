@@ -17,7 +17,13 @@
 !history  R. ATA
 !+        10/11/2014
 !+        V7P0
-!+       add waq variables for lecdon_telemac2d
+!+        add waq variables for lecdon_telemac2d
+!
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -27,6 +33,7 @@
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
       USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ,WAQPROCESS
+      USE DECLARATIONS_RICE2D,  ONLY : ICE_FILES,MAXLU_ICE
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_WAQTEL
       USE INTERFACE_STBTEL
@@ -40,6 +47,7 @@
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
       CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE5='RICE2D                  '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
@@ -182,10 +190,28 @@
         CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
      &                       4,.FALSE.)
 !
-!       UPDATING TRACER INFORMATION OF WAQTEL
+!       RESETS TELEMAC2D CONFIGURATION
 !
-        CALL NAMETRAC_WAQ(TEXTE,TEXTPR,NAMETRAC,NTRAC,IND_T,
-     &                    MAXTRA,ICONVFT,VISCT,2)
+        CALL CONFIG_CODE(1)
+!
+!       MEMORY ORGANISATION
+!
+        CALL POINT_WAQTEL(MESH,IELM1,VENT,WINDX,WINDY,ATMOS,
+     &                    PATMOS)
+!
+      ENDIF
+
+!-----------------------------------------------------------------------
+!
+!     INITIALISES RICE2D
+!
+      IF(INCLUS(COUPLING,'RICE2D')) THEN
+!
+        CALL PRINT_HEADER(CODE5,CODE1)
+!
+        CALL LECDON_RICE2D(FILE_DESC,PATH,NCAR,CODE5)
+        CALL BIEF_OPEN_FILES(CODE5,ICE_FILES,MAXLU_ICE,PATH,NCAR,
+     &                       5,.FALSE.)
 !
 !       RESETS TELEMAC2D CONFIGURATION
 !
@@ -193,10 +219,11 @@
 !
 !       MEMORY ORGANISATION
 !
-        CALL POINT_WAQTEL(WAQPROCESS,MESH,IELM1,VENT,WINDX,WINDY,ATMOS,
-     &                    PATMOS)
+        CALL POINT_RICE2D(MESH,IELM1)
 !
       ENDIF
+!
+!-----------------------------------------------------------------------
 !
 !=======================================================================
 !
@@ -286,7 +313,11 @@
       ENDIF
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
         CALL CONFIG_CODE(4)
-        CALL BIEF_CLOSE_FILES(CODE3,WAQ_FILES,MAXLU_WAQ,.FALSE.)
+        CALL BIEF_CLOSE_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,.FALSE.)
+      ENDIF
+      IF(INCLUS(COUPLING,'RICE2D')) THEN
+        CALL CONFIG_CODE(5)
+        CALL BIEF_CLOSE_FILES(CODE5,ICE_FILES,MAXLU_ICE,.FALSE.)
       ENDIF
 !
 !-----------------------------------------------------------------------

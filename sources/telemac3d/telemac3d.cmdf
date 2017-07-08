@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special parallel hermes damocles bief waqtel nestor ad sisyphe tomawac telemac2d telemac3d
+liborder: special hermes parallel damocles bief waqtel nestor ad sisyphe tomawac telemac2d telemac3d
 name: telemac3d
 
 [ad]
@@ -39,7 +39,6 @@ files: bief_def.f
   elapse.f
   read_submit.f
   sortie.f
-  bief_close_files.f
   read_config.f
   bief_init.f
   inclus.f
@@ -87,6 +86,8 @@ files: bief_def.f
   cmpobj.f
   ovd_2.f
   os.f
+  addtracer.f
+  bief_close_files.f
   streamline.f
   jultim.f
   gregtim.f
@@ -538,8 +539,6 @@ path: <root>|sources|utils|hermes
 files: interface_hermes.f
   utils_med.F
   utils_serafin.F
-  close_bnd.f
-  close_mesh.f
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
   get_mesh_nplan.f
@@ -556,6 +555,8 @@ files: interface_hermes.f
   get_bnd_ipobo.f
   open_mesh.f
   open_bnd.f
+  close_bnd.f
+  close_mesh.f
   get_data_value.f
   get_data_var_list.f
   get_data_time.f
@@ -615,13 +616,13 @@ files: declarations_parallel.F
   interface_parallel.f
   p_dmin.F
   p_dmax.F
-  p_exit.F
   p_init.F
   p_isum.F
   p_wait_paraco.F
   p_iwrit.F
   p_iread.F
   p_imax.F
+  p_exit.F
   p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
@@ -765,8 +766,8 @@ files: declarations_special.F
   plante.F
   print_header.f
   get_free_id.f
-  get_nodes_per_element.f
   check_allocate.f
+  get_nodes_per_element.f
   write_error.f
   check_call.f
   extens.f
@@ -818,8 +819,8 @@ path: <root>|sources|telemac3d
 files: declarations_telemac3d.f
   interface_telemac3d.f
   point_telemac3d.f
-  nomvar_2d_in_3d.f
   nomvar_telemac3d.f
+  nomvar_2d_in_3d.f
   lecdon_telemac3d.F
   amr_plan.f
   calcot.f
@@ -1066,8 +1067,7 @@ files: interface_waqtel.f
   point_waqtel.f
   fv_zones.F90
   t3d_aed2.F90
-  increase_ntrac.F
-  nametrac_waq.F
+  nametrac_waqtel.F
   exchange_with_atmosphere.f
   calcs3d_thermics.f
   reaer.f

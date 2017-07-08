@@ -110,6 +110,18 @@
 !+        V7P2
 !+  Checking the number of values of tracers in the rain.
 !
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Re-working NAMETRAC to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -120,7 +132,6 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_WAQTEL, ONLY : ADDTR,WAQPROCESS
 !
       USE INTERFACE_TELEMAC2D, EX_LECDON_TELEMAC2D => LECDON_TELEMAC2D
       USE INTERFACE_WAQTEL
@@ -227,7 +238,6 @@
       ENDDO
 !     WRITES OUT INFO
       DOC = .FALSE.
-      ADDTR = 0
 !
 !-----------------------------------------------------------------------
 !     OPENS DICTIONNARY AND STEERING FILES
@@ -605,28 +615,77 @@
       J_ORIG = MOTINT( ADRESS(1,65)+1 )
 !     DELWAQ PRINTOUT PERIOD
       WAQPRD = MOTINT( ADRESS(1,66)   )
-!     NUMBER OF TRACERS
-      NTRAC  = MOTINT( ADRESS(1,67)   )
-!     CHANGES DUE TO SECCURENTS (OMEGA: NEW TRACER)
-      IF(SECCURRENTS) THEN
-        NTRAC = NTRAC + 1
-        IND_SEC = NTRAC
-      ENDIF
 !     DOSSIER_COUPLAGE = MOTCAR( ADRESS(4,39) )
       COUPLING  = MOTCAR( ADRESS(4,40) )
       CALL MAJUS(COUPLING)
-!     WATER QUALITY PROCESS
-      WAQPROCESS = MOTINT( ADRESS(1,100)   )
-!     CHANGE DUE TO COUPLING WITH WAQTEL
-      IF(INCLUS(COUPLING,'WAQTEL')) THEN
-        NTRTOT=DIMEN(4,74)
-        IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
-          DO I=1,NTRTOT
-           IF(MOTCAR(ADRESS(4,74)+I-1)(1:11).EQ.'TEMPERATURE')IND_T=I
-          ENDDO
-        ENDIF
-        CALL INCREASE_NTRAC(NTRAC,IND_T,WAQPROCESS,ADDTR)
+!
+!     THE NUMBER OF TRACERS DEPENDS ON VARIOUS ASPECTS INLCLUDING:
+!     - SECONDARY CURRENTS
+!     - WATER QUALITY PROCESSES
+!     - ICE PROCESSES
+!
+!     USER DEFINED NUMBER OF TRACERS
+      NTRAC  = MOTINT( ADRESS(1,67)   )
+!     INITIALISES AND READS THE NAMES OF TRACERS
+      NTRTOT = DIMEN(4,74)
+      IF( NTRTOT.GT.NTRAC ) NTRAC = NTRTOT
+      IF( NTRAC.GT.0 ) THEN
+        DO I=1,NTRAC
+          WRITE(CHAR2,'(I2)') I
+          IF(LNG.EQ.1) THEN
+            NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
+     &                  // '??              '
+          ELSEIF(LNG.EQ.2) THEN
+            NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
+     &                  // '??              '
+          ENDIF
+        ENDDO
       ENDIF
+      IF( NTRTOT.GT.0 ) THEN
+        DO I=1,NTRTOT
+          NAMETRAC(I) = MOTCAR(ADRESS(4,74)+I-1)(1:32)
+        ENDDO
+      ENDIF
+!
+!     ADD TRACER CONTRIBUTION FOR WATER QUALITY PROCESSES
+      IF( (INCLUS(COUPLING,'WAQTEL')) .AND.
+     &    (MOTINT(ADRESS(1,100)).GT.0) ) THEN
+         CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,MOTINT(ADRESS(1,100)) )
+      ENDIF
+!     ADD TRACER CONTRIBUTION FOR ICE PROCESSES
+      IF( (INCLUS(COUPLING,'RICE2D')) .AND.
+     &    (MOTINT(ADRESS(1,110)).GT.0) ) THEN
+        CALL NAMETRAC_RICE2D( NAMETRAC,NTRAC,MOTINT(ADRESS(1,110)) )
+      ENDIF
+!
+!     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-2D
+      IND_T = 0
+      IND_S = 0
+!      IND_F = 0
+      IF( NTRAC.GT.0 ) THEN
+        DO I=1,NTRAC
+          IF(NAMETRAC(I)(1:11).EQ.'TEMPERATURE') IND_T = I
+          IF(NAMETRAC(I)(1: 7).EQ.'SALINIT')     IND_S = I
+!          IF(NAMETRAC(I)(1:3).EQ.'FRA' .AND. NAMETRAC(I)(5:6).EQ.'IL')
+!     &      IND_F = I
+        ENDDO
+      ENDIF
+!#########################
+!         TRACERS 2 AND 5 ARE NOT ADVECTED NEITHER DIFFUSED
+!          ICONVFT(NTRAC1+2)=0
+!          ICONVFT(NTRAC1+5)=0
+!          CALL OS( 'X=0     ' , X=VISCT%ADR(NTRAC1+2)%P)
+!          CALL OS( 'X=0     ' , X=VISCT%ADR(NTRAC1+5)%P)
+!
+!##> SEB@HRW: FOR IND_SEC TO BE CORRECT, THIS HAS TO BE DONE AFTER
+!             WAQTEL AND AFTER RICED2D
+!     CHANGES DUE TO SECCURENTS (OMEGA: NEW TRACER - LAST ONE)
+      IF(SECCURRENTS) THEN
+        NTRAC = NTRAC + 1
+        IND_SEC = NTRAC
+        NAMETRAC(IND_SEC) = 'OMEGA           NA              '
+      ENDIF
+!##< SEB@HRW
 !
 !     PREVIOUS KEYWORDS DEPENDING ON NTRAC
 !
@@ -971,10 +1030,10 @@
 !     CHECKING IF THE RIGHT NUMBER IS GIVEN IS
 !     DONE AFTER GETTING RAIN.
 !
-      DO I=1,NTRAC
-         TRAIN(I) = 0.D0
-      ENDDO
       IF(NTRAC.GT.0.AND.TROUVE(2,63).EQ.2) THEN
+        DO I=1,NTRAC
+          TRAIN(I) = 0.D0
+        ENDDO
         DO I=1,DIMEN(2,63)
           TRAIN(I) = MOTREA(ADRESS(2,63)+I-1)
         ENDDO
@@ -1214,37 +1273,6 @@
 !     STAGE-DISCHARGE CURVES FILE
 !     NOMMAB=MOTCAR( ADRESS(4,73) )
       T2D_FILES(T2DMAB)%NAME=MOTCAR( ADRESS(4,73) )
-!     INITIALISES AND READS THE NAMES OF TRACERS
-      IF(NTRAC.GT.0) THEN
-        DO I=1,NTRAC
-          WRITE(CHAR2,'(I2)') I
-          IF(LNG.EQ.1) THEN
-           NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
-     &                   // '??              '
-          ELSEIF(LNG.EQ.2) THEN
-           NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
-     &                   // '??              '
-          ENDIF
-        ENDDO
-      ENDIF
-      NTRTOT=DIMEN(4,74)
-      IF(NTRTOT.GT.0.AND.NTRAC.GT.0) THEN
-        DO I=1,NTRTOT
-          NAMETRAC(I) = MOTCAR(ADRESS(4,74)+I-1)(1:32)
-        ENDDO
-      ENDIF
-      IF(SECCURRENTS) THEN
-        NAMETRAC(IND_SEC) = 'OMEGA           NA              '
-      ENDIF
-!     Locating temperature and salinity
-      IND_T = 0
-      IND_S =0
-      IF(NTRAC.GE.1) THEN
-        DO I=1,NTRAC
-          IF(NAMETRAC(I)(1:11).EQ.'TEMPERATURE') IND_T = I
-          IF(NAMETRAC(I)(1: 7).EQ.'SALINIT')     IND_S = I
-        ENDDO
-      ENDIF
 !     SOURCES FILE
       T2D_FILES(T2DVEF)%NAME=MOTCAR( ADRESS(4,75) )
 !     76 AND 77 IN DELWAQ FILES ABOVE

@@ -50,7 +50,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
-      USE DECLARATIONS_WAQTEL , ONLY : WAQ_FILES,MAXLU_WAQ,WAQPROCESS
+      USE DECLARATIONS_WAQTEL , ONLY : WAQ_FILES,MAXLU_WAQ
       USE DECLARATIONS_TELEMAC3D
       USE DECLARATIONS_TELEMAC2D, ONLY:WINDX,WINDY
       USE INTERFACE_TELEMAC3D
@@ -59,7 +59,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
+      INTEGER TDEB(8),TFIN(8),NCAR
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
@@ -155,39 +155,13 @@
 !
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
 !
-        WRITE(LU,108)
-        WRITE(LU,109)
-108   FORMAT(100('-'),////////,
-     &16X,
-     &'W   W  AAAAA  QQQQQ  TTTTT  EEEEE  L     ',/,16X,
-     &'W   W  A   A  Q   Q    T    E      L     ',/,16X,
-     &'W W W  AAAAA  Q Q Q    T    EEE    L     ',/,16X,
-     &'WW WW  A   A  Q  QQ    T    E      L     ',/,16X,
-     &'W   W  A   A  QQQQQ    T    EEEEE  LLLLL ',//)
-109   FORMAT(15X,
-     &"                                           ",/,15X,
-     &"                                           ",/,15X,
-     &"         ,      ,      ,      ,            ",/,15X,
-     &"         )\     )\     )\     )\           ",/,15X,
-     &"        /  \   /  \   /  \   /  \          ",/,15X,
-     &"       '    ' '    ' '    ' '    '         ",/,15X,
-     &"       ',  ,' ',  ,' ',  ,' ',  ,'         ",/,15X,
-     &"         `'     `'     `'     `'           ",/,15X,
-     &"                                           ",///)
+        CALL PRINT_HEADER(CODE4,CODE1)
 !
       CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,CODE4)
       CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
      &                     4,.FALSE.)
 !
-!     UPDATING TRACER INFORMATION OF WAQTEL
-!
-      CALL NAMETRAC_WAQ(TEXT3,TEXTP3,NAMETRAC,NTRAC,IND_T,
-     &                  MAXTRA,SCHCTA,VISCTA,3)
-!
-!     UPDATING TRACER INFORMATION OF WAQTEL (2D VARIABLES)
-!
-      CALL NAMETRAC_WAQ(TEXTE,TEXTPR,NAMETRAC,NTRAC,IND_T,
-     &                  MAXTRA,SCHCTA,VISCTA,23)
+!     NAMETRAC IS NOW CALLED IN LECDON_TELEMAC3D
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -195,7 +169,7 @@
 !
 !     MEMORY ORGANISATION
 !
-      CALL POINT_WAQTEL(WAQPROCESS,MESH2D,IELM2H,VENT,WINDX,WINDY,
+      CALL POINT_WAQTEL(MESH2D,IELM2H,VENT,WINDX,WINDY,
      &                  ATMOS,PATMOS,MESH3D,IELM3)
 !
       ENDIF
