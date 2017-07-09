@@ -19,7 +19,7 @@ def showNpArray(name, ar ):
 def showVal(name, ar ) :
    print( "%s=%s" %(name,repr(ar)) )
 
-def myPlot2dPerspective3d( data, codeName, caseName, timeIndexs=[0], nameIndex=0,  colorMapFileName='jet', ext=".png", zlimits=None  ) :
+def myPlot2dPerspective3d( data, trvPath, caseName, timeIndexs=[0], nameIndex=0,  colorMapFileName='jet', ext=".png", zlimits=None  ) :
    """\
 exeaple :
    codeName="telemac2d"

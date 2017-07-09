@@ -72,10 +72,13 @@ if path.exists( path.join(getcwd(),'1','massb_A.txt') ):
    <cast xref="copy-4" config="oneofall" >
       <python>
 def copy4(oFile):
+# TODO: investigate use 4:outrefs (tmpvar)
    from os import path, getcwd
    from shutil import copyfile
-   if path.exists(oFile):
-      copyfile(oFile, path.join(getcwd(),'img','4-'+path.basename(oFile)))
+   #if path.exists(oFile):
+   #   copyfile(oFile, path.join(getcwd(),'img','4-'+path.basename(oFile)))
+   if path.exists( path.join(getcwd(),'4','massb_A.txt') ):
+      copyfile(path.join(getcwd(),'4','massb_A.txt'), path.join(getcwd(),'img','4-massb_A.txt'))
    return [],[],[],[]
       </python>
       <tmpvar target="4:outrefs" />
