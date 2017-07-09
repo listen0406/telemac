@@ -61,7 +61,7 @@
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-from os import path, remove, walk, chdir, mkdir, listdir, getcwd, environ, system, sep
+from os import path, remove, walk, chdir, mkdir, listdir, system, sep
 from shutil import copy
 from optparse import Values
 import sys
@@ -1159,6 +1159,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
       return reports
    root = xmlConfig[xmlConfig.keys()[0]]['cfg']['root']
    pytel = xmlConfig[xmlConfig.keys()[0]]['cfg']['pytel']
+   pwd = path.dirname(xmlFile)
 
    print( '... interpreting XML test specification file: ' + path.basename(xmlFile) )
    # ~~ Decoration process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1227,6 +1228,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
    space = locals()
 
    for xmlChild in xmlRoot:
+      chdir(pwd)
 
    # ~~ Main action process ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    #
