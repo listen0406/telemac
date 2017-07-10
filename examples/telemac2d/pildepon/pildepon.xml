@@ -176,14 +176,14 @@ def copy_file():
    return [],[],[],[]
 
 def check_file():
-   from os import path, remove
+   from os import path, remove, getcwd
    filePath = path.join(getcwd(),'img','table.txt')
    if path.exists(filePath):
       remove(filePath)
    return [],[],[],[]
 
 def force(force_lin,force_quad,force_vf):
-   from os import path
+   from os import path, getcwd
    import matplotlib.pyplot as plt
    infileF_lin = open(force_lin, "r")
    infileF_quad = open(force_quad, "r")
