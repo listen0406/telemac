@@ -136,6 +136,9 @@
       NAMEGB(1)=NAME1GB
       NAMEGB(2)=NAME2GB
       NAMEGB(3)=NAME3GB
+      DO J=1,3
+         TROUVE(J)=.FALSE.
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !

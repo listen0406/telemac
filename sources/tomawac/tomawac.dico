@@ -62,8 +62,8 @@ TYPE = ENTIER
 INDEX = 3
 MNEMO = 'NIT'
 TAILLE= 1
-DEFAUT = 1
-DEFAUT1 = 1
+/DEFAUT = 1
+/DEFAUT1 = 1
 RUBRIQUE =
 'PARAMETRES GENERAUX';'TEMPS';''
 RUBRIQUE1 =
@@ -407,8 +407,7 @@ AIDE = 'Choix du type de format du fichier des vents :
 4 = format utilisateur (Modifier alors  la procedure venuti.f)
 **Mots-cles associes :**
 FICHIER DES VENTS BINAIRE
-FICHIER DES VENTS FORMATE
-BINAIRE DU FICHIER DES VENTS'
+FICHIER DES VENTS FORMATE'
 AIDE1 = 'Selection of winds file format type :
 \begin{itemize}
 \item 3 = selafin, TELEMAC type
@@ -417,7 +416,6 @@ AIDE1 = 'Selection of winds file format type :
  \begin{CommentBlock}{Related keywords}
 WINDS FILE TYPE\\
 WINDS FILE\\
-WINDS FILE BINARY
 \end{CommentBlock}'
 
 NOM = 'NOMBRE DE SOUS-ITERATIONS POUR LES TERMES SOURCES'
@@ -1381,7 +1379,6 @@ d''actualisation de la profondeur d''eau et des courants de maree.
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE'
 AIDE1 = 'Determines the period in number of iterations to
 update the tidal currents and the water depth.
@@ -1390,7 +1387,6 @@ update the tidal currents and the water depth.
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
-TIDAL WATER LEVEL FILE BINARY\\
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE\\
 \end{CommentBlock}'
 
@@ -1419,7 +1415,6 @@ AIDE = 'Choix du type de format du fichier du niveau de la maree :
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE
 PERIODE D ACTUALISATION DE LA MAREE'
 AIDE1 = 'Selection of the type of tidal water level file format :
 \begin{itemize}
@@ -1430,7 +1425,6 @@ AIDE1 = 'Selection of the type of tidal water level file format :
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
-TIDAL WATER LEVEL FILE BINARY\\
 TIDE REFRESHING PERIOD
 \end{CommentBlock}'
 
@@ -1453,7 +1447,6 @@ dans le fichier TELEMAC
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE
 PERIODE D ACTUALISATION DE LA MAREE'
 AIDE1 = 'Rank of the water level data in the TELEMAC file
 \\
@@ -1461,7 +1454,6 @@ AIDE1 = 'Rank of the water level data in the TELEMAC file
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
-TIDAL WATER LEVEL FILE BINARY\\
 TIDE REFRESHING PERIOD
 \end{CommentBlock}'
 
@@ -1836,8 +1828,8 @@ TYPE = REEL
 INDEX = 1
 MNEMO = 'DT'
 TAILLE= 1
-DEFAUT = 1.
-DEFAUT1 = 1.
+/DEFAUT = ' '
+/DEFAUT1 = ' '
 RUBRIQUE = 
 'PARAMETRES GENERAUX';'TEMPS'
 RUBRIQUE1 =
@@ -1858,8 +1850,8 @@ TYPE = REEL
 INDEX = 2
 MNEMO = 'F1'
 TAILLE= 1
-DEFAUT = 1
-DEFAUT1 = 1
+/DEFAUT = 1
+/DEFAUT1 = 1
 RUBRIQUE =
 'PARAMETRES GENERAUX';'DISCRETISATION SPECTRALE';''
 RUBRIQUE1 = 
@@ -1930,7 +1922,6 @@ ce qui permet de se reperer par rapport au fichier des vents,
 **Mots-cles associes :**
 FICHIER DES VENTS BINAIRE
 FICHIER DES VENTS FORMATE
-BINAIRE DU FICHIER DES VENTS
 FORMAT DU FICHIER DES VENTS'
 AIDE1 = 'Gives the date of the computation beginning. The format
 is yyyymmddhhmm,
@@ -1941,7 +1932,6 @@ wind file.
  \begin{CommentBlock}{Related keywords}
 BINARY WIND FILE\\
 FORMATTED WIND FILE\\
-WIND FILE BINARY\\
 WIND FILE FORMAT
 \end{CommentBlock}'
 
@@ -4216,6 +4206,33 @@ made.
 GEOMETRY FILE FORMAT
 \end{CommentBlock}'
 
+NOM = 'FORMAT DU FICHIER DE GEOMETRIE'
+NOM1 = 'GEOMETRY FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 39
+MNEMO = 'WAC\_FILES(WACGEO)%FMT'
+DEFAUT = 'SERAFIN?'
+DEFAUT1 = 'SERAFIN?'
+NIVEAU = 0
+CHOIX = 'SERAFIN?';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN?';'SERAFIND';'MED     '
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+AIDE = 'Format du fichier de geometrie.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'Geometry file format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}'
+
 NOM = 'FICHIER FORTRAN'
 NOM1 = 'FORTRAN FILE'
 TYPE = CARACTERE
@@ -4415,7 +4432,6 @@ NIVEAU = 0
 AIDE = 'Nom du fichier dans lequel seront ecrits les resultats du calcul
 bidimensionnels.
 Mots-cles associes
-BINAIRE DU FICHIER DES RESULTATS 2D
 VARIABLES POUR LES SORTIES GRAPHIQUES 2D
 PERIODE OUR LES SORTIES GRAPHIQUES
 NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES'
@@ -4423,7 +4439,6 @@ AIDE1 = 'Name of the file into which the results of the two-dimensional
 computation will be written.
 \\
  \begin{CommentBlock}{Related keywords}
-2D RESULTS FILE BINARY\\
 VARIABLES FOR 2D GRAPHIC PRINTOUTS\\
 PERIOD FOR GRAPHIC PRINTOUTS\\
 NUMBER OF FIRST ITERATION FOR GRAPHIC PRINTOUTS
@@ -4473,7 +4488,7 @@ NIVEAU = 1
 AIDE = 'Nom du fichier dans lequel seront ecrits les spectres
 ponctuels.
 **Mots-cles associes :**
-BINAIRE DU FICHIER DES RESULTATS PONCTUELS
+FORMAT DU FICHIER DE SPECTRE
 ABSCISSES DES POINTS DE SORTIE DU SPECTRE
 ORDONNEES DES POINTS DE SORTIE DU SPECTRE
 PERIODE POUR LES SORTIES GRAPHIQUES
@@ -4482,7 +4497,7 @@ AIDE1 = 'Name of the file into which the punctual spectra will be
 written.
 \\
  \begin{CommentBlock}{Related keywords}
-PUNCTUAL RESULTS FILE BINARY\\
+SPECTRUM FILE FORMAT\\
 ABSCISSAE OF SPECTRUM PRINTOUT POINTS\\
 ORDINATES OF SPECTRUM PRINTOUT POINTS\\
 PERIOD FOR GRAPHIC PRINTOUTS\\
@@ -4568,6 +4583,28 @@ ABSCISSAE OF SPECTRUM PRINTOUT POINTS\\
 PUNCTUAL RESULT FILE
 \end{CommentBlock}'
 
+NOM = 'SUITE DE CALCUL'
+NOM1 = 'NEXT COMPUTATION'
+TYPE = LOGIQUE
+INDEX = 4
+MNEMO = 'Variable SUIT'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 1
+AIDE = 'Indique si on fait une suite de calcul.
+**Mots-cles associes :**
+FICHIER DU CALCUL PRECEDENT'
+AIDE1 = 'Indicates whether a next compution is done.
+\\
+ \begin{CommentBlock}{Related keywords}
+PREVIOUS COMPUTATION FILE
+\end{CommentBlock}'
+
 NOM = 'FICHIER DU CALCUL PRECEDENT'
 NOM1 = 'PREVIOUS COMPUTATION FILE'
 TYPE = CARACTERE
@@ -4581,7 +4618,7 @@ RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
 RUBRIQUE1 = 
 'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 1
+NIVEAU = 0
 AIDE = 'Nom d''un fichier contenant les resultats d''un calcul precedent
 realise sur le meme maillage et qui va fournir les conditions
 initiales pour une suite de calcul.
@@ -4594,6 +4631,33 @@ conditions for a next computation.
  \begin{CommentBlock}{Related keywords}
 BINARY OF THE PREVIOUS COMPUTATION FILE
 \end{CommentBlock}'
+
+NOM = 'FORMAT DU FICHIER DU CALCUL PRECEDENT'
+NOM1 = 'PREVIOUS COMPUTATION FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 41
+MNEMO = 'WAC\_FILES(WACPRE)%FMT'
+DEFAUT = 'SERAFIN?'
+DEFAUT1 = 'SERAFIN?'
+CHOIX = 'SERAFIN?';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN?';'SERAFIND';'MED     '
+NIVEAU = 0
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+AIDE = 'Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont seulement:
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'Previous computation results file format.
+Possible values are only:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}'
 
 NOM = 'FICHIER DES COURANTS BINAIRE'
 NOM1 = 'BINARY CURRENTS FILE'
@@ -4653,41 +4717,6 @@ BINARY CURRENTS FILE\\
 CURRENTS FILE FORMAT
 \end{CommentBlock}'
 
-NOM = 'FICHIER BINAIRE 1'
-NOM1 = 'BINARY FILE 1'
-TYPE = CARACTERE
-INDEX = 14
-MNEMO = 'Variable WAC\_FILES(WACBI1)%NAME'
-TAILLE= 0
-SUBMIT = 'WACBI1-READ;WACBI1;FACUL;BIN;LIT;SCAL'
-DEFAUT = ' '
-DEFAUT1 = ' '
-RUBRIQUE = 
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 = 
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 1
-AIDE = 'Fichier de donnees code en binaire mis a la disposition
-de l''utilisateur.'
-AIDE1 = 'Binary-coded data file made available to the user.'
-
-NOM = 'FICHIER FORMATE 1'
-NOM1 = 'FORMATTED FILE 1'
-TYPE = CARACTERE
-INDEX = 15
-MNEMO = 'Variable WAC\_FILES(WACFO1)%NAME'
-TAILLE= 0
-SUBMIT = 'WACFO1-READ;WACFO1;FACUL;ASC;LIT;SCAL'
-DEFAUT = ' '
-DEFAUT1 = ' '
-RUBRIQUE = 
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 = 
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 2
-AIDE = 'Fichier de donnees formate mis a la disposition
-de l''utilisateur.'
-AIDE1 = 'Formatted data file made available to the user.'
 
 NOM = 'NUMERO DE VERSION'
 NOM1 = 'RELEASE'
@@ -4730,6 +4759,33 @@ FORMATTED WINDS FILE\\
 WINDS FILE FORMAT
 \end{CommentBlock}'
 
+NOM = 'FORMAT DU FICHIER DES VENTS BINAIRE'
+NOM1 = 'BINARY WINDS FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 46
+MNEMO = 'WAC\_FILES(WACVEB)%FMT'
+DEFAUT = 'SERAFIN?'
+DEFAUT1 = 'SERAFIN?'
+CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
+NIVEAU = 1
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER VENT'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'WIND FILE'
+AIDE = 'Format du fichier binaire des vents.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'wind data binary file format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}'
+
 NOM = 'FICHIER DES VENTS FORMATE'
 NOM1 = 'FORMATTED WINDS FILE'
 TYPE = CARACTERE
@@ -4756,6 +4812,7 @@ CONSIDERATION OF WIND\\
 BINARY WINDS FILE\\
 WINDS FILE FORMAT
 \end{CommentBlock}'
+
 NOM = 'FICHIER DE REFERENCE'
 NOM1 = 'REFERENCE FILE'
 TYPE = CARACTERE
@@ -4780,6 +4837,34 @@ AIDE1 = 'Name of validation data file
 VALIDATION
 \end{CommentBlock}'
 
+NOM = 'FORMAT DU FICHIER DE REFERENCE'
+NOM1 = 'REFERENCE FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 42
+MNEMO = 'WAC\_FILES(WACREF)%FMT'
+DEFAUT = 'SERAFIN?'
+DEFAUT1 = 'SERAFIN?'
+CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
+NIVEAU = 1
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+COMPORT = 'DISPLAY %VALIDATION% = OUI'
+AIDE = 'Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'Previous computation results file format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}'
+
 NOM = 'FICHIER DU NIVEAU DE LA MAREE BINAIRE'
 NOM1 = 'BINARY TIDAL WATER LEVEL FILE'
 TYPE = CARACTERE
@@ -4799,16 +4884,14 @@ AIDE = 'Nom du fichier de donnees du niveau d''eau (si binaire).
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE
-PERIODE D ACTUALISATION DE LA MAREE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE'
+PERIODE D ACTUALISATION DE LA MAREE'
 AIDE1 = 'Name of the water level data file (if binary).
 \\
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF TIDE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
 TIDAL WATER LEVEL FILE FORMAT\\
-TIDE REFRESHING PERIOD\\
-TIDAL WATER LEVEL FILE BINARY
+TIDE REFRESHING PERIOD
 \end{CommentBlock}'
 
 NOM = 'FORMAT DU FICHIER DE LA MAREE BINAIRE'
@@ -4858,44 +4941,15 @@ AIDE = 'Nom du fichier de donnees du niveau d''eau (si formate).
 PRISE EN COMPTE D UN COURANT
 FICHIER DES COURANTS BINAIRE
 FORMAT DU FICHIER DES COURANTS
-PERIODE D ACTUALISATION DE LA MAREE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE'
+PERIODE D ACTUALISATION DE LA MAREE'
 AIDE1 = 'Name of the tidal data file (if formatted).
 \\
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 TIDAL WATER LEVEL FILE FORMAT\\
-TIDE REFRESHING PERIOD\\
-TIDAL WATER LEVEL FILE BINARY
+TIDE REFRESHING PERIOD
 \end{CommentBlock}'
-
-NOM = 'FORMAT DU FICHIER DE GEOMETRIE'
-NOM1 = 'GEOMETRY FILE FORMAT'
-TYPE = CARACTERE
-INDEX = 39
-MNEMO = 'WAC\_FILES(WACGEO)%FMT'
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-NIVEAU = 0
-CHOIX = 'SERAFIN?';'SERAFIND';'MED     '
-CHOIX1 = 'SERAFIN?';'SERAFIND';'MED     '
-RUBRIQUE = 
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 = 
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-AIDE = 'Format du fichier de geometrie.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5'
-AIDE1 = 'Geometry file format.
-Possible values are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}'
 
 NOM = 'FORMAT DU FICHIER DES COURANTS BINAIRE'
 NOM1 = 'BINARY CURRENTS FILE FORMAT'
@@ -4917,88 +4971,6 @@ Les valeurs possibles sont :
 - SERAFIND: format standard double precision pour Telemac;
 - MED     : format MED base sur HDF5'
 AIDE1 = 'Currents binary file format.
-Possible values are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}'
-
-NOM = 'FORMAT DU FICHIER DU CALCUL PRECEDENT'
-NOM1 = 'PREVIOUS COMPUTATION FILE FORMAT'
-TYPE = CARACTERE
-INDEX = 41
-MNEMO = 'WAC\_FILES(WACPRE)%FMT'
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
-CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
-NIVEAU = 1
-RUBRIQUE = 
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 = 
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-AIDE = 'Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont seulement:
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5'
-AIDE1 = 'Previous computation results file format.
-Possible values are only:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}'
-
-NOM = 'FORMAT DU FICHIER DE REFERENCE'
-NOM1 = 'REFERENCE FILE FORMAT'
-TYPE = CARACTERE
-INDEX = 42
-MNEMO = 'WAC\_FILES(WACREF)%FMT'
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
-CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
-NIVEAU = 1
-RUBRIQUE = 
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 = 
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-COMPORT = 'DISPLAY %VALIDATION% = OUI'
-AIDE = 'Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5'
-AIDE1 = 'Previous computation results file format.
-Possible values are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}'
-
-NOM = 'FORMAT DU FICHIER DE DONNEES BINAIRE 1'
-NOM1 = 'BINARY DATA FILE 1 FORMAT'
-TYPE = CARACTERE
-INDEX = 43
-MNEMO = 'WAC\_FILES(WACBI1)%FMT'
-DEFAUT = '        '
-DEFAUT1 = '        '
-CHOIX = '        ';'SERAFIN ';'SERAFIND';'MED     '
-CHOIX1 = '        ';'SERAFIN ';'SERAFIND';'MED     '
-NIVEAU = 2
-RUBRIQUE = 
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 = 
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-AIDE = 'Format du fichier des donnees binaires.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5'
-AIDE1 = 'binary data file format.
 Possible values are:
 \begin{itemize}
 \item SERAFIN : classical single precision format in Telemac;
@@ -5044,33 +5016,6 @@ AIDE1= 'Names of variables in SERAFIN format files
        \item 4: Wind velocity along Y
        \item 5: Depth
 \end{itemize} '
-
-NOM = 'FORMAT DU FICHIER DES VENTS BINAIRE'
-NOM1 = 'BINARY WINDS FILE FORMAT'
-TYPE = CARACTERE
-INDEX = 46
-MNEMO = 'WAC\_FILES(WACVEB)%FMT'
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
-CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
-NIVEAU = 1
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER VENT'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INPUT';'WIND FILE'
-AIDE = 'Format du fichier binaire des vents.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5'
-AIDE1 = 'wind data binary file format.
-Possible values are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}'
 
 NOM = 'OPTION POUR LA QUEUE DIAGNOSTIQUE'
 NOM1 = 'OPTION FOR DIAGNOSTIC TAIL'
@@ -5174,13 +5119,13 @@ NIVEAU = 1
 AIDE = 'Nom du fichier dans lequel sera ecrit le tableau F (spectre
 de variance) en fin de calcul dans le but de faire une suite de calcul.
 **Mots-cles associes :**
-BINAIRE DU FICHIER DES RESULTATS GLOBAUX'
+FORMAT DU FICHIER DES RESULTATS GLOBAUX'
 AIDE1 = 'Name of the file in which the table F (density spectrum)
 is written at the end of the computation in order to realise a next
 computation.
 \\
  \begin{CommentBlock}{Related keywords}
-BINARY OF THE GLOBAL RESULT FILE
+GLOBAL RESULT FILE FORMAT
 \end{CommentBlock}'
 
 NOM = 'FORMAT DU FICHIER DES RESULTATS GLOBAUX'
@@ -5209,6 +5154,69 @@ Possible values are:
 \item SERAFIND: classical double precision format in Telemac;
 \item MED     : MED format based on HDF5
 \end{itemize}'
+
+NOM = 'FICHIER BINAIRE 1'
+NOM1 = 'BINARY FILE 1'
+TYPE = CARACTERE
+INDEX = 14
+MNEMO = 'Variable WAC\_FILES(WACBI1)%NAME'
+TAILLE= 0
+SUBMIT = 'WACBI1-READ;WACBI1;FACUL;BIN;LIT;SCAL'
+DEFAUT = ' '
+DEFAUT1 = ' '
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 1
+AIDE = 'Fichier de donnees code en binaire mis a la disposition
+de l''utilisateur.'
+AIDE1 = 'Binary-coded data file made available to the user.'
+
+NOM = 'FORMAT DU FICHIER DE DONNEES BINAIRE 1'
+NOM1 = 'BINARY DATA FILE 1 FORMAT'
+TYPE = CARACTERE
+INDEX = 43
+MNEMO = 'WAC\_FILES(WACBI1)%FMT'
+DEFAUT = '        '
+DEFAUT1 = '        '
+CHOIX = '        ';'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = '        ';'SERAFIN ';'SERAFIND';'MED     '
+NIVEAU = 2
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+AIDE = 'Format du fichier des donnees binaires.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5'
+AIDE1 = 'binary data file format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}'
+
+NOM = 'FICHIER FORMATE 1'
+NOM1 = 'FORMATTED FILE 1'
+TYPE = CARACTERE
+INDEX = 15
+MNEMO = 'Variable WAC\_FILES(WACFO1)%NAME'
+TAILLE= 0
+SUBMIT = 'WACFO1-READ;WACFO1;FACUL;ASC;LIT;SCAL'
+DEFAUT = ' '
+DEFAUT1 = ' '
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
+NIVEAU = 2
+AIDE = 'Fichier de donnees formate mis a la disposition
+de l''utilisateur.'
+AIDE1 = 'Formatted data file made available to the user.'
 
 NOM = 'LISTE DES FICHIERS'
 NOM1 = 'LIST OF FILES'
@@ -5310,7 +5318,7 @@ NOM1 = 'CONSIDERATION OF SOURCE TERMS'
 TYPE = LOGIQUE
 INDEX = 1
 MNEMO = 'Variable TSOU'
-TAILLE= 0
+TAILLE= 1
 DEFAUT = .TRUE.
 DEFAUT1 = .TRUE.
 RUBRIQUE = 'TERMES SOURCES'
@@ -5359,28 +5367,6 @@ spheriques.'
 AIDE1 = 'Indicates whether the coordinates are spherical (unit=
 degree) or cartesian (unit = meter).'
 
-NOM = 'SUITE DE CALCUL'
-NOM1 = 'NEXT COMPUTATION'
-TYPE = LOGIQUE
-INDEX = 4
-MNEMO = 'Variable SUIT'
-TAILLE= 0
-DEFAUT = .FALSE.
-DEFAUT1 = .FALSE.
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
-NIVEAU = 1
-AIDE = 'Indique si on fait une suite de calcul.
-**Mots-cles associes :**
-FICHIER DU CALCUL PRECEDENT'
-AIDE1 = 'Indicates whether a next compution is done.
-\\
- \begin{CommentBlock}{Related keywords}
-PREVIOUS RESULTS FILE
-\end{CommentBlock}'
-
 NOM = 'PROFONDEUR INFINIE'
 NOM1 = 'INFINITE DEPTH'
 TYPE = LOGIQUE
@@ -5402,12 +5388,12 @@ NOM1 = 'CONSIDERATION OF A STATIONARY CURRENT'
 TYPE = LOGIQUE
 INDEX = 6
 MNEMO = 'COUSTA'
-TAILLE= 0
+TAILLE= 1
 DEFAUT = .FALSE.
 DEFAUT1 = .FALSE.
 RUBRIQUE = 'PARAMETRES GENERAUX';'METEO'
 RUBRIQUE1 = 'GENERAL PARAMETERS';'METEO'
-NIVEAU = 1
+NIVEAU = 0
 AIDE = 'Indique si on prend en compte un courant, dans un fichier ou
 dans condiw.f.
 **Mots-cles associes :**
@@ -5424,12 +5410,12 @@ NOM1 = 'CONSIDERATION OF A WIND'
 TYPE = LOGIQUE
 INDEX = 7
 MNEMO = 'Variable VENT'
-TAILLE= 0
+TAILLE= 1
 DEFAUT = .FALSE.
 DEFAUT1 = .FALSE.
 RUBRIQUE = 'PARAMETRES GENERAUX';'METEO'
 RUBRIQUE1 = 'GENERAL PARAMETERS';'METEO'
-NIVEAU = 1
+NIVEAU = 0
 AIDE = 'Indique si on prend en compte un vent, dans un fichier ou dans
 venuti.f.
 **Mots-cles associes :**
@@ -5534,12 +5520,12 @@ NOM1 = 'CONSIDERATION OF TIDE'
 TYPE = LOGIQUE
 INDEX = 12
 MNEMO = 'Variable MAREE'
-TAILLE= 0
+TAILLE= 1
 DEFAUT = .FALSE.
 DEFAUT1 = .FALSE.
 RUBRIQUE = 'PARAMETRES GENERAUX';'METEO'
 RUBRIQUE1 = 'GENERAL PARAMETERS';'METEO'
-NIVEAU = 1
+NIVEAU = 0
 AIDE = 'Indique si on prend en compte l''influence de la maree,
 c''est-a-dire, prise en compte d''un niveau d''eau et de courants
 instationnaires.
@@ -5547,8 +5533,7 @@ instationnaires.
 FICHIER DU NIVEAU DE LA MAREE FORMATE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE
-PERIODE D ACTUALISATION DE LA MAREE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE'
+PERIODE D ACTUALISATION DE LA MAREE'
 AIDE1 = 'Indicates whether a current is taken into account, either in
 a file or in cdicow.f.
 \\
@@ -5556,8 +5541,7 @@ a file or in cdicow.f.
 FORMATTED TIDAL WATER LEVEL FILE\\
 BINARY TIDAL WATER LEVEL FILE\\
 TIDAL WATER LEVEL FILE FORMAT\\
-TIDE REFRESHING PERIOD\\
-TIDAL WATER LEVEL FILE BINARY
+TIDE REFRESHING PERIOD
 \end{CommentBlock}'
 
 NOM = 'CONVENTION TRIGONOMETRIQUE'
@@ -5691,8 +5675,10 @@ TAILLE= 0
 SUBMIT = 'LEOWXY-READ;LEOWXY;FACUL;ASC;LIT;PARAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
 NIVEAU = 1
 AIDE = 'Fichier texte au format DAT de Salome avec les coordonnées 
 des spectres a ecrire.'
@@ -5708,8 +5694,10 @@ TAILLE= 0
 SUBMIT = 'LEOIXY-READ;LEOIXY;FACUL;ASC;LIT;PARAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER DE CONDITION LIMITE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
 NIVEAU = 1
 AIDE = 'Fichier texte au format DAT de Salome avec les coordonnées 
 des spectres qui vont etre impose en conditions limites.'
@@ -5732,8 +5720,10 @@ TAILLE= 0
 SUBMIT = 'IMPSPE-READ;IMPSPE;FACUL;BIN;LIT;PARAL'
 DEFAUT = ' '
 DEFAUT1 = ' '
-RUBRIQUE = 'FICHIERS DE DONNEES'
-RUBRIQUE1 = 'DATA FILE'
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER DE CONDITION LIMITE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
 NIVEAU = 1
 AIDE = 'Nom du fichier contenant le maillage des spectres a imposer.'
 AIDE1 = 'Name of the file containing the mesh with the imposed spectra.
@@ -5755,8 +5745,10 @@ DEFAUT1 = 'SERAFIN '
 NIVEAU = 1
 CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
 CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
-RUBRIQUE = 'FICHIERS DE DONNEES'
-RUBRIQUE1 = 'DATA FILE'
+RUBRIQUE = 
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER DE CONDITION LIMITE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
 AIDE = 'Format du fichier des spectres imposes.
 Les valeurs possibles sont :
 - SERAFIN : format standard simple precision pour Telemac;
@@ -5785,9 +5777,11 @@ MNEMO = 'UNITSPE'
 TAILLE= 0
 DEFAUT = 1.
 DEFAUT1 = 1.
-RUBRIQUE = 'FICHIERS DE DONNEES'
-RUBRIQUE1 = 'DATA FILE'
-NIVEAU = 2
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER DE CONDITION LIMITE'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
+NIVEAU = 1
 AIDE = 'Unite donnee en secondes, par exemple 3600. si le temps
 est donne en heures.'
 AIDE1 = 'Unit given in seconds, for example 3600. if time
@@ -5808,9 +5802,11 @@ MNEMO = 'PHASSPE'
 TAILLE= 0
 DEFAUT = 0.
 DEFAUT1 = 0.
-RUBRIQUE = 'FICHIERS DE DONNEES'
-RUBRIQUE1 = 'DATA FILE'
-NIVEAU = 2
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'ENTREE';'FICHIER DE CONDITION LIMITE'
+RUBRIQUE1 = 
+'COMPUTATION ENVIRONMENT';'INPUT';'BOUNDARY CONDITION FILE'
+NIVEAU = 1
 AIDE = 'Sera retranche au temps lu dans le fichier.
 L''unite est celle du fichier.'
 AIDE1 = 'Will be withdrawn from the time read in the file.
@@ -5832,6 +5828,8 @@ TAILLE= 0
 DEFAUT = .TRUE.
 DEFAUT1 = .TRUE.
 NIVEAU = 1
+RUBRIQUE = 'TERMES SOURCES'
+RUBRIQUE1 = 'SOURCE TERMS'
 AIDE = 'Indique si on prend en compte les termes sources sur les
 frontieres imposees.'
 AIDE1 = 'Indicates whether source terms are taken into account on
