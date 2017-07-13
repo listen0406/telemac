@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   01/09/2016
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -92,6 +92,12 @@
 !+        23/09/2016
 !+        V7P2
 !+   add new turbulence model of spalart-allmaras
+!
+!history  L.LEBALLEUR (ACTIMAR)
+!+        30/03/2017
+!+        V7P3
+!+   Modification of MISC_NCMX_BTM and MISC_CONSTID_BTM
+!+   Adding 7 extra harmonic constituents, for FES2014 database.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2378,19 +2384,21 @@
       DOUBLE PRECISION, ALLOCATABLE :: TABENT_IPM2(:,:)
       LOGICAL :: DEJA_IPM2 = .FALSE.
       ! bord_tide_misc
-      INTEGER, PARAMETER   :: MISC_NCMX_BTM = 54
+      INTEGER, PARAMETER   :: MISC_NCMX_BTM = 61
       CHARACTER(LEN=4) :: MISC_CONSTID_BTM(MISC_NCMX_BTM) =
      &                 (/'2MK6','2MN6','2MS6','2N2 ','2Q1 ',
      &                   '2SM2','2SM6','E2  ','Tta1','J1  ',
      &                   'K1  ','K2  ','KJ2 ','KQ1 ','L2  ',
-     &                   'La2 ','M1  ','M2  ','M4  ','M6  ',
-     &                   'Mf  ','MK3 ','MK4 ','MKS2','Mm  ',
-     &                   'MN4 ','MO3 ','MP1 ','MS4 ','MSK6',
-     &                   'MSN2','MSN6','MSqm','Mtm ','Mu2 ',
-     &                   'N2  ','Nu2 ','O1  ','OO1 ','P1  ',
-     &                   'Pi1 ','Q1  ','R2  ','Ro1 ','S2  ',
-     &                   'S4  ','Sig1','SK4 ','SN4 ','T2  ',
-     &                   'Phi1','Ki1 ','Psi1','Z0  '/)
+     &                   'La2 ','M1  ','M2  ','M3  ','M4  ',
+     &                   'M6  ','M8  ','Mf  ','MK3 ','MK4 ',
+     &                   'MKS2','Mm  ','MN4 ','MO3 ','MP1 ',
+     &                   'MS4 ','MSf ','MSK6','MSN2','MSN6',
+     &                   'MSqm','Mtm ','Mu2 ','N2  ','N4  ',
+     &                   'Nu2 ','O1  ','OO1 ','P1  ','Pi1 ',
+     &                   'Q1  ','R2  ','Ro1 ','S1  ','S2  ',
+     &                   'S4  ','Sa  ','Sig1','SK4 ','SN4 ',
+     &                   'Ssa ','T2  ','Phi1','Ki1 ','Psi1',
+     &                   'Z0  '/)
       LOGICAL :: DEJA_BTM = .FALSE.
       INTEGER :: NTIDE_BTM, NPTFRL_BTM,NWAVES_BTM,NWAVES2_BTM
       INTEGER, ALLOCATABLE :: FIRSTTIDE_BTM(:),LASTTIDE_BTM(:)

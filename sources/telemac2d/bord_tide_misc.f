@@ -33,6 +33,13 @@
 !+        V7P1
 !+   Schematic tides
 !
+!history  C-T PHAM (LNHE)
+!+        13/07/2017
+!+        V7P3
+!+   Adding 7 extra harmonic constituents, for FES2014 (L.LEBALLEUR).
+!+   Because of the addition of M3 between M2 and M4, OMEGA_BTM cannot
+!+   taken for index 19 for quarter diurnal constituents
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
 !|                |   | BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
@@ -455,6 +462,8 @@
      &                          MARDAT,MARTIM)
 !
 !  JUST TO COMPUTE OMEGA_BTM FOR EVERY WAVE FOR SCHEMATIC TIDES ONLY
+!  BEWARE!!! 18 IS FOR M2. BE CAREFUL IF AN EXTRA CONSTITUENT IS
+!  INTRODUCED BEFORE M2
 !
         ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
           CALL NODALUPV_SCHUREMAN(UPV_BTM,OMEGA_BTM,MARDAT,MARTIM)
@@ -466,7 +475,7 @@
             ELSEIF(    MISC_CONSTID_BTM(I)(2:2).EQ.'4'
      &             .OR.MISC_CONSTID_BTM(I)(3:3).EQ.'4'
      &             .OR.MISC_CONSTID_BTM(I)(4:4).EQ.'4') THEN
-              OMEGA_BTM(I) = OMEGA_BTM(19)
+              OMEGA_BTM(I) = OMEGA_BTM(18)*2.D0
             ELSEIF(    MISC_CONSTID_BTM(I)(2:2).EQ.'1'
      &             .OR.MISC_CONSTID_BTM(I)(3:3).EQ.'1'
      &             .OR.MISC_CONSTID_BTM(I)(4:4).EQ.'1') THEN
