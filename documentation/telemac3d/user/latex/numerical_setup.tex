@@ -124,8 +124,8 @@ explained that the zero option corresponds to a deactivation of the term.
 
 \subsection{Advection of the three-dimensional variables}
 
-The advection schemesadvection schemes of the three-dimensional variables (i.e.
-all the variables but the water depth) are (for further details about these
+The advection schemes of the three-dimensional variables (i.e.
+all the variables except the water depth) are (for further details about these
 options, the reader shall refer to the Theoretical Note):
 
 \begin{itemize}
@@ -193,6 +193,8 @@ Theoretical Note).
 
 The SUPG scheme can be configured using specific keywords (see \ref{sec:supg}).
 
+The MURD schemes present several options described in \ref{sec:MURD}.
+
 \subsection{Configuration of the SUPG scheme}
 \label{sec:supg}
 When using the SUPG method, the user must determine the type of upwinding
@@ -218,10 +220,45 @@ used in models for which the Courant number remains low. If the Courant number
 cannot be estimated, it is strongly recommended to use option 1 (which can be
 considered as the most universal).
 
+\subsection{Configuration of the MURD schemes}
+\label{sec:MURD}
+The N and PSI residual distribution schemes present different options that allow
+to increase the accuracy of the numerical scheme or to deal with tidal flats.
+The keyword \telkey{SCHEME OPTION FOR ADVECTION OF VELOCITIES} (which can be
+found also for $k$-$\epsilon$ and tracers) specifies the desired option and must
+be used coupled with the keyword
+\telkey{SCHEME FOR ADVECTION OF VELOCITIES}= 4 (or 5).
+It can be set to:
+\begin{itemize}
+ \item 1: explicit scheme (default value),
+ \item 2: first order predictor-corrector scheme,
+ \item 3: second order predictor-corrector scheme,
+ \item 4: locally semi-implicit predictor-corrector scheme
+(for tidal flats): LIPS.
+\end{itemize}
+Like in \telemac{2D}, the predictor-corrector schemes need an additional
+parameter which represents the number of iterations for every time step
+(or sub-time step) to converge to the solution.
+The keyword \telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES} plays this
+role and it is useful for unsteady cases.
+For quasi-steady flows, the number of corrections does not have a large impact
+on the solution, so it can be set to 0.
+On the other hand, for unsteady flows, it is suggested to set the keyword
+\telkey{NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES}= 2 (at least),
+which is a good compromise between accuracy and computational time.
+Indeed, by increasing the number of corrections, the scheme is more accurate but
+the CPU time rapidly increases.\\
+The keyword \telkey{NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES} can be
+activated only for locally semi-implicit predictor-corrector schemes (LIPS).
+As the keyword mentions, it allows to subdivide the time step given by the user
+in the steering file, into several sub-steps.
+Again, it produces an effect on the precision of the scheme and it is convenient
+to set this keyword in order to have Courant numbers not too large (around 1).
+
 \subsection{Configuration of the weak characteristics}
 
 When choosing the method of characteristics, two forms can be used with the
-keyword\telkey{OPTION FOR CHARACTERISTICS}:
+keyword \telkey{OPTION FOR CHARACTERISTICS}:
 
 \begin{itemize}
 \item 1: the strong form (by default),
