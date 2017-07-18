@@ -284,7 +284,7 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompile
     chdir(path.join(api_dir, 'lib'))
     # Second step of call to f2py
     cmd = 'f2py --quiet -c %s --fcompiler=%s -I%s %s '\
-              %(pyf_file, fcompiler, path.join(api_dir,'include'), ld_flags)
+              %(path.basename(pyf_file), fcompiler, path.join(api_dir,'include'), ld_flags)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
