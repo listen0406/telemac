@@ -817,8 +817,12 @@ def parseConfig_ValidateTELEMAC(cfg):
    # Removing python27 from examples if "system" or "python27" are not in cfg
    if not ("system" in cfg['modules'] or "python27" in cfg['modules']):
        examples.remove("python27")
-   for mod in (' '.join(examples)).split():   # /!\ other ways to copy ?
+   for mod in list(examples):
       if mod not in get and mod in cfgTELEMAC['MODULES']: examples.remove(mod)
+   # Exception for mascaret as it is not in cfgTELEMAC['MODULES']
+   # Because it does not have a mascaret.dico file
+   if 'mascaret' not in get:
+      examples.remove('mascaret')
    for mod in examples:
       val_dir = path.join(val_root,mod)
       val_mod = getFiles_ValidationTELEMAC(val_dir,val_ranks)
