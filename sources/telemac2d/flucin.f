@@ -81,9 +81,9 @@
      &                                    GRADIJ_FC,GRADJI_FC,DEJA_FC
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+!##>JR @ ADJOINTWARE: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

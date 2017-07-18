@@ -128,6 +128,12 @@
 !+        V7P0
 !+        AUTOMATIC ANGLE CALCULATION
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LF             |-->| INDICATOR OF FIRST RESOLUTION FOR DISSIPATION LOOP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,9 +144,7 @@
       USE INTERFACE_ARTEMIS, EX_BERKHO => BERKHO
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: LF
@@ -163,20 +167,16 @@
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG,COS,SIN,ATAN
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL P_DMAX
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
       DEGRAD = PI / 180.D0
 !      PARAMETER( PI = 3.1415926535897932384626433D0 , DEGRAD=PI/180.D0 )
       RADDEG = 180.D0 / PI
 !      PARAMETER( RADDEG = 180.D0 / PI )
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !--------------------------
 !      LANGAUTO=.FALSE.

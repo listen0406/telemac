@@ -42,13 +42,13 @@
 !+        Replacement of COMPLEX numbers by their imaginary and real parts
 !+        (to be compatible with algorithmic differentiation tools)
 !
-!history  J.RIEHME (RWTH)
+!history  J.RIEHME (ADJOINTWARE)
 !+        26/12/2016
 !+        V7P3
 !+        Replacement of DATA statements equivalent PARAMETER statements
 !+        (as no DATA statement allowed for allocatable user types)
 !
-!history  J.RIEHME (RWTH)
+!history  J.RIEHME (ADJOINTWARE)
 !+        26/01/2017
 !+        V7P3
 !+        Removal of EQUIVALENCE statements
@@ -59,6 +59,12 @@
 !reference RICHARD RAY'S
 !+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
 !+  CORRECTED JULY 12, 2000
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -151,7 +157,7 @@
 !
 !     MORE ACCURATE VALUES
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!>JR @ ADJOINTWARE: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
 !      DATA TPXO_OMEGA_D/
       PARAMETER ( TPXO_OMEGA_D = (/
      &    1.405189025757300D-4,1.454441043328608D-4,
@@ -170,7 +176,7 @@
      &    4.363323129985823D-4,1.503693060899916D-4,
      &    2.081166466046360D-4/
      & ) )
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
 !+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
@@ -194,7 +200,7 @@
 !     2MK3 MAY BE WRONG, IT IS DIFFERENT FROM THE ORIGINAL VALUE
 !     M8 ARE THE SAME, MODULO TWO*PI
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!>JR @ ADJOINTWARE: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
 !      DATA TPXO_PHASE_MKB/
       PARAMETER ( TPXO_PHASE_MKB = (/
      &    1.73155754567656D0,  0.00000000000000D0,
@@ -213,7 +219,7 @@
      &    0.00000000000000D0,  4.55162776150302D0,
      &    3.29011141748067D0/
      & ) )
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
 !+ NOW THIS CORRECTION IS DONE USING THE SAL FILE (H_TPXO3_90-90.LOAD)
@@ -223,7 +229,7 @@
 !+ THIS WAS IN WEIGHTS.f BEFORE - PLACED HERE NOT TO MIX WITH W!
 !+ TO REMOVE SOLID EARTH TIDE MULTIPLY BY BETA:
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!>JR @ ADJOINTWARE: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
 !      DATA TPXO_BETA_SE/
       PARAMETER ( TPXO_BETA_SE = (/
      &    0.9540D0,      0.9540D0,      0.9400D0,      0.9400D0,
@@ -236,7 +242,7 @@
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
      &    0.9540D0/
      & ) )
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !      DATA BETA_SE/29*1./
 !
 !     INTEGER TPXO_ISPEC_D(TPXO_NCMX)
@@ -270,7 +276,7 @@
 !     DOUBLE PRECISION TPXO_BETA(TPXO_NCON)
       DOUBLE PRECISION :: TPXO_W(TPXO_NCON,8)
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!>JR @ ADJOINTWARE: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
 !      DATA TPXO_W(1,:) /1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
 !      DATA TPXO_W(2,:) /0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
 !      DATA TPXO_W(3,:) /0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
@@ -316,7 +322,7 @@
      &   0.D0,0.D0,-0.03748D0,0.12419D0,0.D0,0.05843D0,0.D0,-0.29027D0,
      &   0.D0,0.D0,0.00842D0,0.01002D0,0.D0,-0.03064D0,0.D0,0.15028D0
      &  /), SHAPE=(/ 17,8 /) ) )
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -1348,11 +1354,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)  :: DTIME,LATITUDE
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!>JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: PU(*),PF(*)
 !      DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1432,11 +1438,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)  :: TIME1
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!>JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: ARG(*), F(*), U(*)
 !      DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1452,10 +1458,10 @@
       DOUBLE PRECISION, PARAMETER :: PP=282.94D0
       ! SOLAR PERIGEE AT EPOCH 2000.
 !
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
 !     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
       INTRINSIC COS,SIN,ATAN
 !
@@ -1469,10 +1475,10 @@
 !     DETERMINES EQUILIBRIUM ARGUMENTS
 !     --------------------------------
       CALL ASTROL( TIME1, SHPN )
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
       S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 
       HOUR = (TIME1 - INT(TIME1))*24.D0
       T1 = 15.D0*HOUR
@@ -1979,10 +1985,10 @@
 !      COMPLEX(KIND(1.D0)) Z8(8)
       DOUBLE PRECISION Z8_R(8),Z8_I(8)
 !
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
 !      EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
       CHARACTER(LEN=4) CID8(8)      ! IN ORDER TO CORRESPOND RR COEFFICIENTS
 !##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
@@ -2063,10 +2069,10 @@
       T1 = 15.D0*HOUR
       T2 = 30.D0*HOUR
       CALL ASTROL( TIME, SHPN )
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
       S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
       ARG(1)  = T1 - 4.D0*S + H + 2.D0*P - 90.D0 ! 2Q1
       ARG(2)  = T1 - 4.D0*S + 3.D0*H - 90.D0     ! sigma1
@@ -2425,7 +2431,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_PARALLEL
+      USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -2559,11 +2565,11 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
+!>JR @ ADJOINTWARE: READING AND WRITING ASSUMED ARRAYS
 !      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
      &     ( TH_LIM_R(I),I=1,2 ),( PH_LIM_R(I),I=1,2 ),C_ID_MOD(1:NC)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -3280,6 +3286,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -3340,9 +3347,6 @@
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
       INTRINSIC ATAN
-!
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL         P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
@@ -3446,13 +3450,13 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
+!>JR @ ADJOINTWARE: READING AND WRITING ASSUMED ARRAYS
 !      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
      $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
      $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
      $     C_ID_MOD(1:NC)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -4217,13 +4221,13 @@
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
+!>JR @ ADJOINTWARE: READING AND WRITING ASSUMED ARRAYS
 !      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
      $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
      $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
      $     C_ID_MOD(1:NC)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

@@ -46,6 +46,12 @@
 !+  computation: flux given as argument, mass computed differently,
 !+  and coefficient CSF_SABLE.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CSF_SABLE      |-->| 1-POROSITY
 !| DT             |-->| TIME STEP
@@ -89,9 +95,7 @@
       USE DECLARATIONS_SISYPHE, ONLY : NSICLM,MAXFRO
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -129,11 +133,6 @@
       DOUBLE PRECISION VCUMUCLA(NSICLM),FLUXT,FLUXTCLA,VOLDEP
 !     DOUBLE PRECISION MASST
       DOUBLE PRECISION FLT_BOUND(MAXFRO),VOLDEPC
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

@@ -2,9 +2,9 @@
                      SUBROUTINE P_WRIT
 !                    *****************
 !
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
      &(BUFFER,N,BYTES,DEST,DATATYPE)
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -71,22 +71,19 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
       INTEGER, INTENT(IN)          :: N,BYTES,DEST,DATATYPE
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!##> JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: BUFFER(*)
 !      DOUBLE PRECISION, INTENT(OUT) :: BUFFER(*)
-!< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -95,7 +92,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
 !      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
 #  ifdef COMPAD
 !      WRITE(LU,*) 'COMPAD  ::  p_writ.F (IN) :: DATATYPE', DATATYPE
@@ -103,7 +100,7 @@
 #  else
       CALL MPI_SEND(BUFFER,N*BYTES,MPI_BYTE,DEST,4711,COMM,IER)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       IF (IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_WRITE: ERREUR IN MPI_SEND'

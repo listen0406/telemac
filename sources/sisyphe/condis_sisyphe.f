@@ -37,6 +37,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CONSTFLOW      |<->|LOGICAL, CONSTANT FLOW DISCHARGE OR NOT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,9 +52,7 @@
       USE DECLARATIONS_SISYPHE
       !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -56,10 +60,6 @@
       LOGICAL, INTENT(INOUT) :: CONSTFLOW
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER, EXTERNAL      :: P_ISUM
-!##< JR @ RWTH
 !
 !3/ LOCAL VARIABLES
 !--------------------

@@ -595,9 +595,8 @@
         CALL BIEF_ALLVEC_IN_BLOCK(ADVAR,NADVAR,1,'AD    ',IELMT,
      &                            1,2,MESH)
         DO I=1,NADVAR
-!##> JR @ RWTH: INITIALISATION TO ZERO: TODO IN AD_GET_SISYPHE
-!           ADVAR%ADR(I)%P%R=0.D0
-!##< JR @ RWTH
+!
+          ADVAR%ADR(I)%P%R = 0.D0
           CALL AD_GET_SISYPHE(I,ADVAR%ADR(I)%P)
 !
           IF( SORLEO(K+I).OR.SORIMP(K+I) )

@@ -44,6 +44,12 @@
 !+   Conditional allocation of SUC1, SVC1, SUC2, SVC2 changed because
 !+   they are used by lecsui.f in case of restart.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -52,17 +58,11 @@
       USE DECLARATIONS_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
       INTEGER IELBT,IELM0,IELB1,CFG(2),NC,NS
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
 !
 !***********************************************************************
 !
@@ -442,7 +442,7 @@
 !
 !     ONLY FOR OUTPUTS, ALLOCATED WITHOUT MEMORY, THE MEMORY WILL
 !     BE TAKEN IN ARRAYS OF BLOCK TB
-!                        
+!
       CALL BIEF_ALLVEC(1,FORCEX,'FORCEX',1, 1, 0 ,MESH)
       CALL BIEF_ALLVEC(1,FORCEY,'FORCEY',1, 1, 0 ,MESH)
       CALL BIEF_ALLVEC(1,CONTXX,'CONTXX',1, 1, 0 ,MESH)
@@ -547,7 +547,7 @@
       CALL ADDBLO(VARSOR,PFREA8)
 !     24: USTAR
       CALL ADDBLO(VARSOR,SUSOLD)
-!     25: CDRAG      
+!     25: CDRAG
       CALL ADDBLO(VARSOR,SCDRA2)
       CALL ADDBLO(VARSOR,SZ0OLD)
       CALL ADDBLO(VARSOR,STAUWA)

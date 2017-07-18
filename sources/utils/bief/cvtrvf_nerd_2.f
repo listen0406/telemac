@@ -59,6 +59,12 @@
 !+        V7P1
 !+   Adaptation to the fact that MESH%FAC is now replaced by MESH%IFAC.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING UTILISE DANS L'EQUATION DE CONTINUITE
 !| BILAN          |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
@@ -153,9 +159,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS2, INDIC_CPOS2
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_DMIN,P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -184,11 +188,6 @@
       TYPE(BIEF_MESH)                 :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
-!      EXTERNAL         P_DSUM,P_DMIN,P_DMAX
-!##< JR @ RWTH
 !
       INTEGER I,IOPT1,IOPT2,NPOIN,IPTFR,I1,I2,NITER,REMAIN_SEG,NEWREMAIN
       INTEGER IR

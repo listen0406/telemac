@@ -100,6 +100,12 @@
 !+   HPROP is not equal to HN in coupling, but to HN_TEL, in Sisyphe
 !+   what is called HN is in fact H in Telemac-2D or 3D.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -277,9 +283,7 @@
       USE INTERFACE_SISYPHE,EX_SUSPENSION_MAIN => SUSPENSION_MAIN
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       ! 2/ GLOBAL VARIABLES
@@ -347,10 +351,6 @@
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER :: I,J
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DSUM
-!##< JR @ RWTH
 !
 !======================================================================!
 !                               PROGRAM                                !

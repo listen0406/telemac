@@ -48,6 +48,12 @@
 !+        V7P3
 !+      ADD MODASS=3
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MESH           |-->| MESH STRUCTURE
 !| X              |-->| BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
@@ -58,9 +64,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DSUMERR
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -71,11 +75,6 @@
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER NPX,IBL,TYPX
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM, P_DSUMERR
-!      EXTERNAL         P_DSUM, P_DSUMERR
-!##< JR @ RWTH
       DOUBLE PRECISION PAIR(2),P_ERR
 !
 !-----------------------------------------------------------------------

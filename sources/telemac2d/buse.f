@@ -45,6 +45,12 @@
 !+        V7P2
 !+     Adding more variables and more equations, more types of flows
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |-->| ELEVATIONS OF CULVERTS
 !| ANGBUS         |-->| ANGLE OF CULVERTS WITH AXIS OX.
@@ -91,9 +97,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -137,11 +141,6 @@
       DOUBLE PRECISION TWOTHIRDS,FOURTHIRDS
 !
       INTRINSIC SQRT,COS,SIN,MIN,MAX,ABS,ACOS
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

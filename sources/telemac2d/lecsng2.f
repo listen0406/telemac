@@ -16,6 +16,12 @@
 !+        V7P1
 !+   Creation
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC           |-->| LOGICAL UNIT OF FORMATED DATA FILE 1
 !| IOPTAN         |<--| OPTION FOR TANGENTIAL VELOCITIES
@@ -25,9 +31,7 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -39,11 +43,6 @@
 !
       INTEGER N, NB, I, IPTFR, K, L, ERROR, NB16
       DOUBLE PRECISION XDIG1, XDIG2, YDIG1, YDIG2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
 !
       INTEGER, DIMENSION(:), ALLOCATABLE :: TMP_NODES
 !

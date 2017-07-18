@@ -61,6 +61,12 @@
 !+        V7P2
 !+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -77,9 +83,7 @@
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN,P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -99,11 +103,6 @@
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN,P_DSUM
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX,P_DMIN,P_DSUM
-!##< JR @ RWTH
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -824,7 +823,6 @@
 !
 !
 !                 LINES BELOW ARE AN EXAMPLE
-!                                    =======
 !    TO BE GIVEN :
 !
 !    TAIR  = AIR TEMPERATURE WHICH MAY VARY WITH TIME

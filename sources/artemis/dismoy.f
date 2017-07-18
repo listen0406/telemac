@@ -65,10 +65,10 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW,JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
 !      PI = 3.1415926535897932384626433D0
-!< SEB @ HRW, JR @ RWTH
+!##< SEB @ HRW,JR @ ADJOINTWARE
 !
 !     COMPUTES THE AVERAGE DISTANCE BETWEEN A NODE AND ITS NEIGHBOURS
 !     -----------------------------------------------------------

@@ -32,6 +32,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CTRLSC         |-->| NUMBERS OF POINTS IN THE CONTROL SECTIONS
 !| CUMFLO         |-->| KEYWORD: PRINTING CUMULATED FLOWRATES
@@ -50,9 +56,7 @@
      &                                  WORK_FPR, OLD_METHOD_FPR,
      &                                  INIT_FPR, NSEO_FPR
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_DSUM,P_IMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -67,17 +71,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN, P_DSUM
-!      INTEGER                        P_IMIN
-!      EXTERNAL         P_DMAX,P_DMIN,P_DSUM,P_IMIN
-!##< JR @ RWTH
 !
       INTEGER ISEC,II,ERR
       CHARACTER(LEN=16), PARAMETER :: FMTZON='(4(1X,1PG21.14))'
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION :: DTMP1,DTMP2,DTMP3,DTMP4
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -138,12 +137,12 @@
 !
       IF(II.GE.0) THEN
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
             DTMP1 = P_DMIN(FLX(ISEC))
             DTMP2 = P_DMAX(FLX(ISEC))
             DTMP3 = P_DMIN(VOLNEG(ISEC))
             DTMP4 = P_DMAX(VOLPOS(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
       IF(LNG.EQ.1) WRITE(LU,132) ISEC,CTRLSC(1+2*(ISEC-1)),
      &                                CTRLSC(2+2*(ISEC-1)),
@@ -220,11 +219,11 @@
 !
           DO ISEC = 1,NSEC
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
             DTMP1 = P_DSUM(FLX(ISEC))
             DTMP2 = P_DSUM(VOLNEG(ISEC))
             DTMP3 = P_DSUM(VOLPOS(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
             IF(LNG.EQ.1) WRITE(LU,232) ISEC,TRIM(CHAIN(ISEC)%DESCR),
      &                                 DTMP1,DTMP2,DTMP3

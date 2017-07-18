@@ -1648,10 +1648,9 @@
         CALL BIEF_ALLVEC_IN_BLOCK(ADVAR,NADVAR,1,'AD    ',IELMX,
      &                            1,2,MESH)
         DO I = 1,NADVAR
-!##> JR @ RWTH: INITIALISATION TO ZERO: TODO IN AD_GET_TELEMAC2D
-!           ADVAR%ADR(I)%P%R=0.D0
-!##< JR @ RWTH
-          CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
+!
+           ADVAR%ADR(I)%P%R = 0.D0
+           CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
 !
           IF( J.GT.MAXVAR ) THEN
             IF(LNG.EQ.1) THEN

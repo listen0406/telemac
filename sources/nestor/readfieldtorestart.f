@@ -103,10 +103,10 @@
              IF(.NOT. ALLOCATED( F(n)%Z) )
      &                 ALLOCATE( F(n)%Z( F(n)%nNodes ))
              !DO i=1, F(n)%nNodes
-!##> JR @ RWTH: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
+!##>JR @ ADJOINTWARE: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
                Read(fu,*)  ( F(n)%Z(i), i=1, F(n)%nNodes )
 !               Read(fu,*)  F(n)%Z(:)
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
              !ENDDO
              CYCLE
            CASE( '___dZ' ) !----------------------------------------
@@ -114,10 +114,10 @@
              IF(.NOT. ALLOCATED( F(n)%dZ) )
      &                 ALLOCATE( F(n)%dZ( F(n)%nNodes ))
              !DO i=1, F(n)%nNodes
-!##> JR @ RWTH: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
+!##>JR @ ADJOINTWARE: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
                Read(fu,*)  ( F(n)%dZ(i), i=1, F(n)%nNodes )
 !               Read(fu,*)  F(n)%dZ(:)
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
              !ENDDO
              CYCLE
            CASE( '_refZ' ) !----------------------------------------
@@ -125,10 +125,10 @@
              IF(.NOT. ASSOCIATED( F(n)%refZ) )
      &                 ALLOCATE( F(n)%refZ( F(n)%nNodes ))
              !DO i=1, F(n)%nNodes
-!##> JR @ RWTH: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
+!##>JR @ ADJOINTWARE: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
                Read(fu,*)  ( F(n)%refZ(i), i=1, F(n)%nNodes )
 !               Read(fu,*)  F(n)%refZ(:)
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
              !ENDDO
              F(n)%targZ => F(n)%refZ(:)
              CYCLE
@@ -137,10 +137,10 @@
              IF(.NOT. ALLOCATED( F(n)%km) )
      &                 ALLOCATE( F(n)%km( F(n)%nNodes ))
              !DO i=1, F(n)%nNodes
-!##> JR @ RWTH: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
+!##>JR @ ADJOINTWARE: AVOID PART_REF WITH NON-ZERO RANK IN MODE T1V
                Read(fu,*)  ( F(n)%km(i), i=1, F(n)%nNodes )
 !               Read(fu,*)  F(n)%km(:)
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
              !ENDDO
              CYCLE
            CASE( 'ToDig' ) !----------------------------------------

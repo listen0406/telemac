@@ -39,6 +39,12 @@
 !+        V7P2
 !+  adjust time step to graphical outputs
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NS             |-->| TOTAL NUMBER OF NODES
 !| G              |-->| GRAVITY
@@ -60,9 +66,7 @@
       USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,COMPLEO,PTINIG,LT
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -81,10 +85,6 @@
       DOUBLE PRECISION RA3,EPSL,SIGMAX,UA2,UA3,UNORM,DTT
       DOUBLE PRECISION RESTE, GPRDTIME
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN
-!      EXTERNAL P_DMIN
-!##< JR @ RWTH
       INTRINSIC MIN,CEILING
 !
 !-----------------------------------------------------------------------

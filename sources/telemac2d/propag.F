@@ -160,7 +160,7 @@
 !history  R.NHEILI (Univerte de Perpignan, DALI)
 !+        24/02/2016
 !+        V7
-!+        Compensated assembly of the interface node 
+!+        Compensated assembly of the interface node
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        15/03/2016
@@ -179,6 +179,12 @@
 !+        V7P2
 !+   Adaptation to splitting of cvtrvf_pos into cvtrvf_nerd and
 !+   cvtrvf_eria.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
@@ -351,9 +357,7 @@
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -419,11 +423,6 @@
       INTEGER I1,I2,I3,DIMLIM,DIMGLO,N,IOPT,DISCLIN
 !
       DOUBLE PRECISION Z(1),SL1,SL1U,C,FL1,FL2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
       LOGICAL MSKGRA
 !
@@ -1623,13 +1622,13 @@
 !       CALL APPDOTS(CV2,MESH)
 !       CALL APPDOTS(CV3,MESH)
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
         CALL SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #endif
-!< SEB @ HRW
+!##< SEB @ HRW
 !
       ELSEIF(SOLSYS.EQ.2) THEN
 !

@@ -109,11 +109,19 @@
 !+        V7P3
 !+   Replacement of the DATA declarations by the PARAMETER associates
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM,
+     &  P_SYNC, P_MPI_TYPE_FREE,P_MPI_ALLTOALL,P_MPI_ALLTOALLV,
+     &  P_MPI_ALLTOALLV_ALG,P_MPI_ALLTOALLV_OIL
       IMPLICIT NONE
       PRIVATE
 !
@@ -1494,14 +1502,14 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -2248,14 +2256,14 @@
 !     FOR STOCHASTIC DIFFUSION
       DOUBLE PRECISION RAND1,RAND2,A,B,C,D,E,DIFF_X,DIFF_Y,DEUXPI
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ  = 1.D-4
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3050,14 +3058,14 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3726,21 +3734,16 @@
       DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM
       DOUBLE PRECISION PAS2
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
-!
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA EPSILO / -1.D-6 /
 !      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -4478,20 +4481,14 @@
       DOUBLE PRECISION PAS,A1,A2,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,FP
       DOUBLE PRECISION PAS2,DFP,DENOM
 !
-
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
-!
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -5204,14 +5201,14 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA ISUI2  / 3 , 1 , 2 /
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -5618,14 +5615,14 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT,ACOS
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA ISUI2  / 3 , 1 , 2 /
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6124,14 +6121,14 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA ISUI2  / 3 , 1 , 2 /
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6594,14 +6591,14 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA ISUI   / 2 , 3 , 1 /
 !      DATA ISUI2  / 3 , 1 , 2 /
 !      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI =  (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -7812,10 +7809,10 @@
       DOUBLE PRECISION SHP33,SHP31,SHP34,UMSHZ,UMSHF
 !
 !     SHOULD BE SAME EPSILO THAN SCHAR11
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSILO / 1.D-6 /
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -8114,10 +8111,6 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -8557,10 +8550,6 @@
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN
       DOUBLE PRECISION XVOID,YVOID,ZVOID
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -8800,15 +8789,10 @@
 !
       DOUBLE PRECISION DET1,DET2,DET3,ZF,ZS,X1,X2,X3,Y1,Y2,Y3,SURDET
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
-!
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSILO/1.D-10/
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-10
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -9260,10 +9244,6 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -9638,10 +9618,6 @@
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN,NFLOT_OIL
       DOUBLE PRECISION XVOID,YVOID,ZVOID
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -9880,10 +9856,6 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

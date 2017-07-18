@@ -33,6 +33,12 @@
 !+   Name of variables
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CST            |<->| CONCENTRATION AT TIME T(N+1)
 !| DT             |-->| TIME STEP IN SECONDS
@@ -50,9 +56,7 @@
      &    EX_SUSPENSION_LISTING => SUSPENSION_LISTING
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       ! 2/ GLOBAL VARIABLES
@@ -69,11 +73,7 @@
       ! ------------------
       INTEGER          :: IMAX,IMA
       DOUBLE PRECISION :: XMAX,XMA
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER                        P_IMAX
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
+!
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !

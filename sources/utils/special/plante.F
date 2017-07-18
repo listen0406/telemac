@@ -60,7 +60,7 @@
 #endif /* NO_STD_FLUSH || NAGFOR */
 !
 #if defined HAVE_MPI
-!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
+!##> JR @ ADJOINTWARE: ALLOW THE USE OF THE MPI MODULE
 #  if defined HAVE_MPI_MOD
       USE MPI
       IMPLICIT NONE
@@ -68,7 +68,7 @@
       IMPLICIT NONE
       INCLUDE 'mpif.h'
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 #endif
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -78,9 +78,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ICODE, IERR
-!##> J.R @ RIEHME: WRONG DATA TYPE
+!##> JR @ ADJOINTWARE: WRONG DATA TYPE
       LOGICAL MPI_IS_INIT
-!##< J.R @ RIEHME
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -118,9 +118,9 @@
       WRITE(LU,*) 'RETURNING EXIT CODE: ', ICODE
 !
 #if defined HAVE_MPI
-!##> J.R @ RIEHME: WRONG DATA TYPE
+!##> JR @ ADJOINTWARE: WRONG DATA TYPE
       IF(MPI_IS_INIT) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
-!##< J.R @ RIEHME
+!##< JR @ ADJOINTWARE
 #endif
       STOP 1   ! WHICH IS USUALLY EQUIVALENT TO CALL EXIT(1)
 !

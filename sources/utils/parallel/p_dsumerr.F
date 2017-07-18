@@ -22,9 +22,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -39,7 +36,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> TODO: JR @ RWTH
+!##> TODO: JR @ ADJOINTWARE
 #  ifdef COMPAD
         IF(LNG.EQ.1) WRITE(LU,*) 'P_DSUMERR : PAS ENCORE IMPLEMENTEE'
         IF(LNG.EQ.2) WRITE(LU,*) 'P_DSUMERR: NOT YET IMPLEMENTED'
@@ -52,7 +49,7 @@
       CALL MPI_ALLGATHER (PARTIAL, 2, MPI_DOUBLE_PRECISION,
      & ALL_PARTIAL_SUM, 2, MPI_DOUBLE_PRECISION, MPI_COMM_WORLD, IER)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       CALL SUMTWO(2*NUM_PROCS, ALL_PARTIAL_SUM,P_DSUMERR)
       DEALLOCATE(ALL_PARTIAL_SUM)

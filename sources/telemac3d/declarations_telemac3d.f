@@ -1458,11 +1458,11 @@
 !
       INTEGER NSP_DIST
 !
-!> RK @ BAW
+!##> RK @ BAW
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATING in VECTOR MODES
 !
       INTEGER AD_NUMOFDIR
-!< RK @ BAW
+!##< RK @ BAW
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------
@@ -1694,15 +1694,6 @@
 !
       LOGICAL CONCOR
 !
-!> RK @ BAW
-!     USE OF SYMBOLIC LINEAR SOLVER FOR AD
-!
-!      LOGICAL AD_SYMBLINSOLV       !! JR  moved to declarations_special !!
-!
-!     RESET DERIVATIVES FOR ITERATIVE LINEAR SOLVER FOR AD
-!
-!      LOGICAL AD_LINSOLV_RESETDERIV      !! JR  moved to declarations_special !!
-!< RK @ BAW
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------
@@ -2422,7 +2413,7 @@
       LOGICAL :: DEJALU_TRISOU = .FALSE.
 !
 !
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!##>JR @ ADJOINTWARE: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
 !     TYPE COMPONENTS MUST BE SAVED
       SAVE :: FLUXTOTCUM, RIMAX, FICT, ZERO, AT, DT, DUREE, GRAV, FCOR,
      &     FAIR, FUAIR, FVAIR, RHO0, RUGOF0, RUGOL0, HMIN, HAULIN,
@@ -2437,7 +2428,7 @@
      &     CFMAX, MPART, TURBA, CGEL, TURBB, CINI, LONGIT, CONC_LAYER,
      &     TOCE_LAYER, ES_LAYER, MASSUSP0, MASSUSP, MASDEP, MASBED0,
      &     MASBED, TREST, AC, HLIM
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
       END MODULE DECLARATIONS_TELEMAC3D
 

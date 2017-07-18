@@ -75,6 +75,12 @@
 !+   Stricter allowances, and more prints in TESTING mode. In 3D to
 !+   avoid mass losses, the NERD scheme should transmit all the fluxes.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
 !| DIMGLO         |-->| FIRST DIMENSION OF ARRAY GLOSEG
@@ -141,9 +147,7 @@
      &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -190,13 +194,6 @@
       INTEGER REMAIN_SEG,NEWREMAIN,REMAIN_TOT
 !
 !-----------------------------------------------------------------------
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
       DOUBLE PRECISION RINIT,C,NEWVOL,RFLUX,RFLUX_OLD
       DOUBLE PRECISION VOLSEG1,VOLSEG2
@@ -839,10 +836,10 @@
         IF(NCSIZE.GT.1) CALL PARCOM(STRA03,2,MESH3)
         CALL OS('X=X-Y   ',X=STRA03,Y=SVOLU2)
 !       CHECKS EQUALITY OF ASSEMBLED VOLUMES
-!##> JR @ RWTH: AVOID I/O OF ACTIVE FUNCTION
+!##>JR @ ADJOINTWARE: AVOID I/O OF ACTIVE FUNCTION
         TMP1 = P_DOTS(STRA03,STRA03,MESH3)
         WRITE(LU,*) 'ERROR ON VOLUMES = ',TMP1
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -57,6 +57,12 @@
 !+        V7P1
 !+   Imposed flowrates on the bed.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLBORL        |-->| CONNECTIVITY TABLE OF LATERAL BOUNDARIES
 !| LT             |-->| CURRENT TIME STEP NUMBER
@@ -71,9 +77,7 @@
       USE DECLARATIONS_TELEMAC3D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -89,11 +93,6 @@
       INTEGER IPTFR,IETAGE,ITRAC
       DOUBLE PRECISION FLUDI(MAXTRA+5),FLUS1(MAXTRA+5),FLUXTOTAL
       INTRINSIC SQRT
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !=======================================================================
 !

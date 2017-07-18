@@ -27,9 +27,9 @@
       PUBLIC :: IMPOSE_BND_SPECTRA
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! 
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!     
+!
       ! TIME VARIABLES
       DOUBLE PRECISION :: TV1,TV2
       INTEGER :: RECORD1,RECORD2
@@ -57,6 +57,11 @@
       ! OPTIONAL ARGUMENTS
       INTEGER NNELEBD, TYP_BND
 !
+!##> JR @ ADJOINTWARE: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!     TYPE COMPONENTS MUST BE SAVED (FOR AD VECTOR MODE)
+      SAVE :: TV1, TV2, TIME1, TIME2
+!##< JR @ ADJOINTWARE
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !***********************************************************************
@@ -66,9 +71,9 @@
 !                    *****************************
                      SUBROUTINE IMPOSE_BND_SPECTRA
 !                    *****************************
-!     
+!
      &     (IMP_FILE,LT,AT,FBOR,NPTFR,NPLAN,NF)
-!     
+!
 !***********************************************************************
 !     TOMAWAC   V7P3                                   23/02/2017
 !***********************************************************************
@@ -101,7 +106,7 @@
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!     
+!
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       INTEGER, INTENT(IN)            :: LT
       DOUBLE PRECISION, INTENT(IN)   :: AT

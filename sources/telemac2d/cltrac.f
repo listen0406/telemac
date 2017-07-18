@@ -43,6 +43,12 @@
 !+        V6P3
 !+   Adaptation to the dynamic allocation of weirs
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| H              |-->| WATER DEPTH
 !| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
@@ -63,9 +69,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -84,11 +88,6 @@
       INTEGER I,I1,I2,N,N1,N2,ITRAC
 !
       DOUBLE PRECISION Z1,Z2,T1,T2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

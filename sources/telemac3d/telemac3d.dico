@@ -7758,8 +7758,8 @@ a better divergence-free field.'
 / ALGORITHMIC DIFFERENTIATION                                         /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
-NOM = 'NOMBRE DE DERIVEES'
-NOM1 = 'NUMBER OF DERIVATIVES'
+NOM = 'AD NOMBRE DES DERIVEES'
+NOM1 = 'AD NUMBER OF DERIVATIVES'
 TYPE = ENTIER
 INDEX = 13
 MNEMO = 'NADVAR'
@@ -7774,8 +7774,8 @@ de la differentiation algorithmique.'
 AIDE1 = 'Defines the number of user derivatives, within the framework
 of the algorithmic differentiation.'
 /
-NOM = 'NOMS DES DERIVEES'
-NOM1 = 'NAMES OF DERIVATIVES'
+NOM = 'AD NOMS DES DERIVEES'
+NOM1 = 'AD NAMES OF DERIVATIVES'
 TYPE = CARACTERE
 INDEX = 13
 MNEMO = 'NAME\_ADVAR'

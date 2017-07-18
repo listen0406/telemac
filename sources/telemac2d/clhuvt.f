@@ -52,6 +52,12 @@
 !+        V7P0
 !+   All formulas involving P_DMAX and P_DMIN simplified.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHESTR         |-->| FRICTION COEFFICIENT.
 !| H              |-->| WATER DEPTH.
@@ -83,9 +89,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -111,11 +115,6 @@
       DOUBLE PRECISION H0,H2,ZF0,ZF2,X0,X2,Y0,Y2,UNORM1,T1,T2
 !
       INTRINSIC ABS,SQRT,SIGN
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

@@ -74,15 +74,19 @@
 !+    Arguments added to the call elebd.
 !+    Note that all the history before this is wrong...
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY : BIEF_NCSIZE => NCSIZE, NBMAXNSHARE, IPID, FRONT2
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_TIME
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       ! MAX PARTITION NUMBER [00000..99999]
@@ -202,10 +206,6 @@
 !
 !   FOR SCOTCH
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      EXTERNAL P_TIME
-!      DOUBLE PRECISION P_TIME
-!##< JR @ RWTH
       CHARACTER(LEN=MAXLENTMPDIR) :: PATH
       INTEGER :: NCAR, NCSIZE
       INTEGER :: ID_INPUT

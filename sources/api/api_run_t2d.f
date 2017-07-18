@@ -39,13 +39,17 @@
       PUBLIC :: RUN_INIT_T2D_D
       PUBLIC :: RUN_TIMESTEP_T2D_D
       PUBLIC :: RUN_FINALIZE_T2D_D
-
+!##> JR @ ADJOINTWARE: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!     TYPE COMPONENTS MUST BE SAVED (FOR AD VECTOR MODE)
+      SAVE :: DT_ORI
+!##< JR @ ADJOINTWARE
+!
       CONTAINS
+      !
       ! SET THE LU AND LNG VALUES
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
       !HISTORY Y AUDOUIN (EDF R&D, LNHE)
       !+       21/08/2013
       !+       V6P3

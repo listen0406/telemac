@@ -11,7 +11,7 @@
 !+   The variables defined in the MPI module / include are also
 !+   declared with dummy values when used in scalar mode.
 !
-!history  JAN RIEHME  (RWTH-ADAWARE)
+!history  JAN RIEHME  (ADJOINTWARE)
 !+
 !+        V7P3
 !+   Allowing for a switch from the include 'mpif.h'
@@ -23,7 +23,7 @@
 !+   Further simplifying the switch with USE MPI and debugging the
 !+     use in scalar mode.
 !
-!warning  JAN RIEHME  (RWTH-ADJOINTWARE )
+!warning  JAN RIEHME  (ADJOINTWARE )
 !+   For a system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
 !+     has a compiler dependent value (for instance, gfortran :8).
 !+   This value might not be invalid for others, so it is no good idea
@@ -38,7 +38,7 @@
 !
 #if defined HAVE_MPI
 !
-!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
+!##> JR @ ADJOINTWARE: ALLOW THE USE OF THE MPI MODULE
 #  if defined HAVE_MPI_MOD
         USE MPI
         IMPLICIT NONE
@@ -46,11 +46,11 @@
 #  else
         IMPLICIT NONE
         INCLUDE 'mpif.h'
-!##> JR @ RWTH: DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
+!##> JR @ ADJOINTWARE: DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
 !        INTEGER, PARAMETER :: MY_ADDRESS_KIND = MPI_ADDRESS_KIND
         INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
         INTEGER WAIT_REQ_PARACO(MPI_STATUS_SIZE,100)
         INTEGER :: COMM = MPI_COMM_WORLD

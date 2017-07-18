@@ -1218,11 +1218,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NCELLS, NCOLS
-!> SEB @ HRW: ASSUMED SIZE ARRAY (*)
+!##> SEB @ HRW: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION , INTENT(INOUT) :: FLUXAED2(:,:,:)
 !      DOUBLE PRECISION , INTENT(OUT  ) :: FLUXAED2(:,:,:)
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

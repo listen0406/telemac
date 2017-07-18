@@ -68,17 +68,23 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
-!     history A JOLY (LNHE)
-!     +       16/02/2017
-!     +       V7P3
-!     +   In some instances, PROXIM could find a node in only one processor
-!     +   domain (and therefore NOLEO), but MESH%ELTCAR was in another.
-!     +   This case is now taken into account.
+!history A JOLY (LNHE)
+!+       16/02/2017
+!+       V7P3
+!+   In some instances, PROXIM could find a node in only one processor
+!+   domain (and therefore NOLEO), but MESH%ELTCAR was in another.
+!+   This case is now taken into account.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
 !| AUXIL          |<->| DIRECTIONAL SPECTRUM WORK TABLE
-!| FMTSCO         |-->| SPECTRUM FILE FORMAT 
+!| FMTSCO         |-->| SPECTRUM FILE FORMAT
 !| DATE           |-->| START DATE
 !| DEBRES         |-->| LOGICAL INDICATING THE FIRST TIME STEP TO PRINT
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
@@ -107,9 +113,7 @@
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
@@ -147,11 +151,6 @@
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
       INTEGER :: ID
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX,P_ISUM
-!      EXTERNAL P_IMAX,P_ISUM
-!##< JR @ RWTH
 !
       DOUBLE PRECISION, ALLOCATABLE :: F_INTF(:,:)
 !
@@ -257,15 +256,15 @@
 !         CHARACTERISED BY A TITLE AND NAME OF OUTPUT VARIABLES
 !         CONTAINED IN THE FILE.
 !
-          IF (NAMSCO(1:1).NE.' ') THEN 
+          IF (NAMSCO(1:1).NE.' ') THEN
             CALL WRITE_HEADER(FMTSCO, ! RESULTS FILE FORMAT
      &           NSCO,          ! LU FOR RESULTS FILE
      &           TITCAS,        ! TITLE
      &           NLEO,          ! MAX NUMBER OF OUTPUT VARIABLES
      &           TEXTE,         ! NAMES OF OUTPUT VARIABLES
      &           SORLEO)        ! PRINT TO FILE OR NOT
-            
-!     
+
+!
 !         WRITES THE MESH IN THE OUTPUT FILE
 !
             CALL WRITE_MESH(FMTSCO, ! RESULTS FILE FORMAT
@@ -275,7 +274,7 @@
      &           DATE,          ! START DATE
      &           TIME)          ! START TIME
           ENDIF
-!     
+!
           IF(TISPEF(1:1).NE.' ') THEN
             WRITE(NSPE,'(A1,A72)') '/', TITCAS
             WRITE(NSPE,'(I3)') NLEO
@@ -331,7 +330,7 @@
 !       2) PROCESSOR 0 READS ALL FILES AND MERGES IN THE FINAL FILE
 !
         IF(IPID.EQ.0) THEN
-          IF (NAMSCO(1:1).NE.' ') THEN 
+          IF (NAMSCO(1:1).NE.' ') THEN
             DO ILEO=1,NLEO
               OPEN(ID,FILE=EXTENS(NLEO,ILEO),
      &                FORM='UNFORMATTED',STATUS='OLD')
@@ -347,7 +346,7 @@
               ENDDO
               CLOSE(ID,STATUS='DELETE')
             ENDDO
-          ENDIF 
+          ENDIF
           IF (TISPEF(1:1).NE.' ') THEN
             DO JF=1,NF
               WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
@@ -356,7 +355,7 @@
           ENDIF
          ENDIF
       ELSE
-        IF (NAMSCO(1:1).NE.' ') THEN 
+        IF (NAMSCO(1:1).NE.' ') THEN
           DO ILEO=1,NLEO
             II=NOLEO(ILEO)
             DO JF=1,NF
@@ -371,7 +370,7 @@
      &                    AUXIL,NPSPE,ISTAT)
             CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
           ENDDO
-        ENDIF 
+        ENDIF
         IF (TISPEF(1:1).NE.' ') THEN
           DO JF=1,NF
             WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),

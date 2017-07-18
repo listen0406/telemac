@@ -17,6 +17,11 @@
 !+        V7P0
 !+   CREATION OF THE ROUTINE
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
@@ -25,9 +30,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 
       INTEGER I , ITERMU
@@ -36,17 +39,13 @@
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG,ATAN
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL P_DMAX
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
 !      PARAMETER(PI = 3.1415926535897932384626433D0)
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !------------------------------------------------------------------------------
 ! K   = MEAN WAVE NUMBER

@@ -43,9 +43,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -59,7 +56,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ RWTH:
+!##> JR @ ADJOINTWARE:
 #  ifdef COMPAD
       P_DSUM=0.D0
       CALL AMPI_ALLREDUCE(MYPART,P_DSUM,1,AMPI_TYPE,
@@ -68,7 +65,7 @@
       CALL MPI_ALLREDUCE(MYPART,P_DSUM,1,MPI_DOUBLE_PRECISION,
      &                   MPI_SUM,COMM,IER)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_DSUM: ERREUR DANS MPI_ALLREDUCE'

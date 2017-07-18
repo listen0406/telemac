@@ -49,6 +49,12 @@
 !+        V6P2
 !+   Modification for siphon management
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTSIP         |-->| ELEVATIONS OF PIPES
 !| ANGSIP         |-->| ANGLE OF PIPES WITH AXIS OX.
@@ -79,9 +85,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : V2DPAR,DT
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -108,11 +112,6 @@
       DOUBLE PRECISION D1,D2,S1,S2,CE1,CE2,CS1,CS2,Q,QMAX1,QMAX2
 !
       INTRINSIC SQRT,COS,SIN
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL         P_DMAX
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

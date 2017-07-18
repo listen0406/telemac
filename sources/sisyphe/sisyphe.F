@@ -144,6 +144,12 @@
 !+       V7P2
 !+   Adding differentiated variables
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -194,9 +200,7 @@
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -223,12 +227,6 @@
       INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER,GRCOMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER                        P_IMAX
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
 !
       INTEGER, PARAMETER :: NHIST = 0
       INTEGER, PARAMETER :: NSOR = 100
@@ -292,12 +290,12 @@
 !======================================================================!
 !======================================================================!
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_BEGIN
       CALL AD_SISYPHE_INITIALISATION_BEGIN
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !     PART 1 : INITIALISATION
@@ -363,7 +361,7 @@
           MASDEPT(I)=0.D0
         ENDDO
 !
-!> SBO @ HRW: DIFFERENTIATED VARIABLES
+!##> SEB @ HRW: DIFFERENTIATED VARIABLES
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
         K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
@@ -374,7 +372,7 @@
           ENDDO
         ENDIF
 !
-!< SEB @ HRW
+!##< SEB @ HRW
 ! --------  INITIALISES (SETS TO 0) THE ARRAYS
 !
         CALL INIT_ZERO
@@ -538,7 +536,7 @@
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
-     &                  NGEO=SIS_FILES(SISGEO)%LU)        
+     &                  NGEO=SIS_FILES(SISGEO)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_WRITE_MESH'
 !
 !   --- FILLS IN MASKEL BY DEFAULT
@@ -1025,11 +1023,11 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_INITIALISATION_END
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !=======================================================================
 !
@@ -1088,11 +1086,11 @@
           IF(PART.EQ.3.AND.API_ITER.GT.1) GOTO 111
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_TIMESTEP_BEGIN
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1771,11 +1769,11 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SISYPHE_SUBITERATION_END
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1928,11 +1926,11 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SISYPHE_LOOPRECORDS_END
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1951,11 +1949,11 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SISYPHE_TIMESTEP_END
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !=======================================================================
 !
@@ -1970,11 +1968,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_END
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

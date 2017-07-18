@@ -83,10 +83,10 @@
 !
       LOGICAL FLAG
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA EPSILO / 1.D-6 /
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

@@ -43,6 +43,12 @@
 !+   modified call to LECLIM to harvest HB, TETAP, ALFAP and RP values
 !+   from the cli file
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -56,9 +62,7 @@
 !-----------------------------------------------------------------------
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 ! INTEGERS
@@ -85,16 +89,10 @@
 !
       DOUBLE PRECISION BID,ECRHMU,MODHMU,PONDER
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX,P_IMIN
-!      DOUBLE PRECISION P_DMIN
-!      EXTERNAL P_IMAX,P_IMIN,P_DMIN
-!##< JR @ RWTH
-!
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##>JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA HIST /9999.D0/
       PARAMETER ( HIST = (/ 9999.D0 /) )
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -111,12 +109,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION PI
       PI = 4.D0 * ATAN( 1.D0 )
       RADDEG = 180.D0 / PI
 !      RADDEG = 180.D0/3.141592654D0
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !=======================================================================
 !

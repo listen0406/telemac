@@ -129,12 +129,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_BEGIN
       CALL AD_TOMAWAC_INITIALISATION_BEGIN
 #endif
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -147,7 +147,7 @@
 !
 !     lambda0 non initialisée n'est pas dans le dico contrairement a telemac2d
       lambd0=0.D0
-      
+
 !
 !=====C
 !  1  C INITIALISATIONS DES VARIABLES LOCALES
@@ -416,7 +416,7 @@
      &                  NGEO=WAC_FILES(WACGEO)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
       ENDIF
-!     
+!
 !-----------------------------------------------------------------------
 !
 ! CONDITIONS INITIALES
@@ -643,7 +643,7 @@
      & FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL, HM0L,
      & APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,X, Y,
      & KENT,   KSORT,  WAC_FILES(WACFO1)%LU, WAC_FILES(WACBI1)%LU,
-     & WAC_FILES(WACBI1)%FMT,  UV,     VV,     SPEULI,VENT, VENSTA, 
+     & WAC_FILES(WACBI1)%FMT,  UV,     VV,     SPEULI,VENT, VENSTA,
      & GRAVIT, PRIVE,  NPRIV,  SPEC,   FRA,
      & DEPTH,  FRABL,  BOUNDARY_COLOUR%I, WAC_FILES(IMPSPE))
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
@@ -718,7 +718,7 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IREC = (LT - GRADEB)    ! Should be 0
-        CALL ECRSPE(F, TETA, NPLAN , FREQ, NF  , NF, NPOIN2, AT, 
+        CALL ECRSPE(F, TETA, NPLAN , FREQ, NF  , NF, NPOIN2, AT,
      &  IREC, TSDER, NOLEO, NPLEO, WAC_FILES(WACLEO)%LU ,
      &  WAC_FILES(WACLEO)%FMT, WAC_FILES(WACLEO)%NAME,
      &  DEBRES, TITCAS, DATE, TIME,
@@ -789,11 +789,11 @@
 !
 !------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_INITIALISATION_END
 #endif
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !=======================================================================
 !
@@ -853,11 +853,11 @@
 !
 !------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_TIMESTEP_BEGIN
 #endif
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !------------------------------------------------------------------
 !
@@ -950,9 +950,9 @@
      &   FREQ,   IKLE2,  IBOR,   TRA01, SSHP1, SSHZ,   ELT,
      &   ETA,    DEPTH,  DZX,    DZY,   XK,    CG,     ITR01,
      &   NPOIN3, NPOIN2, NELEM2, NPLAN, NF,    COURAN.OR.PART.EQ.1,
-     &   SPHE,   PROINF, A,      DFREQ, F,     CCG,    DIV, DELTA, 
+     &   SPHE,   PROINF, A,      DFREQ, F,     CCG,    DIV, DELTA,
      &   DDX,    DDY,    F2DIFM, NBOR,  NPTFR, XKONPT, RX,
-     &   RY,     RXX,    RYY,    NEIGB, NB_CLOSE,DIFFRA,MAXNSP, 
+     &   RY,     RXX,    RYY,    NEIGB, NB_CLOSE,DIFFRA,MAXNSP,
      &   FLTDIF, MESH3D, MESH,   IELM3, TB,    ISUB,   MESH%IKLE)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREDIF'
         ENDIF
@@ -1026,7 +1026,7 @@
      &  NBOR,   NPTFR,  DDC,    TV1,   TV2,   UV1,    VV1,    UV2,  VV2,
      &  TETA,   SINTET, COSTET, INDIV,  TAILF,RAISF,  GRAVIT, CFROT1,
      &  CMOUT1, CMOUT2, CMOUT3, CMOUT4,CMOUT5,CMOUT6, AT,     DTSI,
-     &  ROAIR,  ROEAU,  XKAPPA, BETAM, DECAL, CDRAG,  ALPHA,  ZVENT, 
+     &  ROAIR,  ROEAU,  XKAPPA, BETAM, DECAL, CDRAG,  ALPHA,  ZVENT,
      &  NF,     NPLAN,  NPOIN2, IANGNL,COEFNL,F1,     NSITS,  SMOUT,
      &  SFROT,  SVENT,  LVENT,  STRIF, VENT,  VENSTA, VX_CTE, VY_CTE,
      &  SBREK,  ALFABJ, GAMBJ1, GAMBJ2,IQBBJ, IHMBJ,  IFRBJ,  BORETG,
@@ -1108,14 +1108,14 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IREC = (LT - GRADEB)/GRAPRD
         IF(COURAN.OR.PART.EQ.1) THEN
-          CALL ECRSPE(TSTOT, TETA,  NPLAN, FREQ, NF, NF, NPOIN2, AT, 
-     &                IREC,  TSDER, NOLEO, NPLEO, 
+          CALL ECRSPE(TSTOT, TETA,  NPLAN, FREQ, NF, NF, NPOIN2, AT,
+     &                IREC,  TSDER, NOLEO, NPLEO,
      &                WAC_FILES(WACLEO)%LU, WAC_FILES(WACLEO)%FMT,
      &                WAC_FILES(WACLEO)%NAME,
      &                DEBRES,TITCAS,DATE,  TIME, MESH%KNOLG%I,
      &                MESH,WAC_FILES(WACSPE)%LU, WAC_FILES(WACSPE)%NAME)
         ELSE
-          CALL ECRSPE(F,     TETA,  NPLAN, FREQ, NF, NF, NPOIN2, AT, 
+          CALL ECRSPE(F,     TETA,  NPLAN, FREQ, NF, NF, NPOIN2, AT,
      &                IREC,  TSDER, NOLEO, NPLEO,
      &                WAC_FILES(WACLEO)%LU, WAC_FILES(WACLEO)%FMT,
      &                WAC_FILES(WACLEO)%NAME,
@@ -1136,7 +1136,7 @@
      &              NPLAN, NF,    RAISF,1,     1,      1)
         CALL RADIAT(FX_WAC%R, FY_WAC%R, XK, TSTOT, CG,
 !        SXX,   SXY,   SYY,
-!     &              XK,          CG,    DEPTH, 
+!     &              XK,          CG,    DEPTH,
      &              TSDER, TRA36,    TRA37,    TRA38, TRA39)
         IF(VENT) THEN
           CALL OV('X=Y     ',UV_WAC%R,SUV%R,SUV%R,0.D0,NPOIN2)
@@ -1180,11 +1180,11 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
-          CALL AD_TOMAWAC_TIMESTEP_END
+      CALL AD_TOMAWAC_TIMESTEP_END
 #endif
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1228,11 +1228,11 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_END
 #endif
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !

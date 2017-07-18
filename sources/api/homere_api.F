@@ -7,7 +7,7 @@
 !
 #if defined HAVE_MPI
 !
-!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
+!##>JR @ ADJOINTWARE: ALLOW THE USE OF THE MPI MODULE
 #  if defined HAVE_MPI_MOD
         USE MPI
         IMPLICIT NONE
@@ -15,7 +15,7 @@
         IMPLICIT NONE
         INCLUDE 'mpif.h'
 #  endif
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
 #endif
         INTEGER ::  I,J, IERR, ID_SIS, ID_T2D, IDUM
         INTEGER :: NPOIN,NPTFR,NELEM,NELMAX,CPL_PERIOD
@@ -93,7 +93,7 @@
 #  if defined COMPAD
            WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
      &          'MPI_INIT NOT AD-READY'
-           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
+           WRITE(LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
            CALL PLANTE(1)
            STOP
 #  endif
@@ -210,7 +210,7 @@
 #  if defined COMPAD
            WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
      &          'MPI_FINALIZE NOT AD-READY'
-           WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
+           WRITE(LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
            CALL PLANTE(1)
            STOP
 #  endif

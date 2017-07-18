@@ -26,6 +26,12 @@
 !+   Correction bug NUMLIQ(NPTFR)
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOT         |-->| COEFFICIENT OF MASS-LUMPING
 !| CST            |<->| CONCENTRATION AT TIME T(N+1)
@@ -70,9 +76,7 @@
       USE DECLARATIONS_SISYPHE, ONLY: MASS0, MASST
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
@@ -96,11 +100,6 @@
       DOUBLE PRECISION            :: ERREUR, PERDUE, FLUXT, MASS_INIT
 !     HERE 300 IS MAXFRO, THE MAXIMUM NUMBER OF LIQUID BOUNDARIES
       DOUBLE PRECISION FLT_BOUND(300)
-      ! 4/ EXTERNAL FUNCTION
-      ! --------------------
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DSUM
-!##< JR @ RWTH
 !
 !======================================================================!
 !======================================================================!

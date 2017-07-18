@@ -84,10 +84,10 @@
 !
 !     MAXIMUM CONCENTRATION CORRESPONDING TO DENSE PACKING
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##>JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA CMAX/0.6D0/
       DOUBLE PRECISION, PARAMETER :: CMAX = 0.6D0
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !!
 !======================================================================!
 !======================================================================!

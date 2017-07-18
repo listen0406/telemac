@@ -43,11 +43,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!>JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: UPVWAVE(*),WWAVE(*)
 !      DOUBLE PRECISION, INTENT(OUT) :: UPVWAVE(*),WWAVE(*)
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

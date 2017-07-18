@@ -58,11 +58,11 @@
 !
 !======================================================================
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_INIT
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -90,11 +90,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TELEMAC2D
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -123,11 +123,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -156,11 +156,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TOMAWAC
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -322,11 +322,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_FINALIZE
 #endif
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

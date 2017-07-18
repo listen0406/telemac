@@ -48,7 +48,7 @@
 /  - LOGICAL (LOGIQUE):
 /       1-8, 10-32, 61, 253
 /  - CHARACTER (CARACTERE):
-/       1-25, 27, 29-42, 51, 54, 57,58, 62-69, 99-101
+/       1-9, 11-25, 27, 29-42, 51, 54, 57,58, 62-70, 99-101
 /
 /-------------------------------------------------------------------------------
 /
@@ -2328,7 +2328,7 @@ NOM = 'FICHIER DE COURANTS SECONDAIRES'
 NOM1 = 'SECONDARY CURRENTS FILE'
 TYPE = LOGIQUE
 INDEX = 59
-MNEMO = 'HAVESECFILE' 
+MNEMO = 'HAVESECFILE'
 TAILLE = 0
 DEFAUT = NON
 DEFAUT1 = NO
@@ -3708,8 +3708,8 @@ AIDE1 = 'To cancel sediment fluxes to and from dry points'
 / ALGORITHMIC DIFFERENTIATION                                         /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
-NOM = 'NOMBRE DE DERIVEES'
-NOM1 = 'NUMBER OF DERIVATIVES'
+NOM = 'AD NOMBRE DE DERIVEES'
+NOM1 = 'AD NUMBER OF DERIVATIVES'
 TYPE = ENTIER
 INDEX = 30
 MNEMO = 'NADVAR'
@@ -3724,10 +3724,10 @@ de la differentiation algorithmique.'
 AIDE1 = 'Defines the number of user derivatives, within the framework
 of the algorithmic differentiation.'
 /
-NOM = 'NOMS DES DERIVEES'
-NOM1 = 'NAMES OF DERIVATIVES'
+NOM = 'AD NOMS DES DERIVEES'
+NOM1 = 'AD NAMES OF DERIVATIVES'
 TYPE = CARACTERE
-INDEX = 10
+INDEX = 70
 MNEMO = 'NAME\_ADVAR'
 TAILLE = 2
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'

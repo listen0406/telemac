@@ -16,6 +16,12 @@
 !+        V7P0
 !+        NEW SUBROUTINE CREATED / IMPLEMENTED
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
 !| ECRHMU             |-->| ERROR ON WAVE HEIGHT BETWEEN 2 ITERATIONS
@@ -27,9 +33,7 @@
       USE DECLARATIONS_ARTEMIS
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       INTEGER I,ITERMU
@@ -37,10 +41,6 @@
 !-----------------------------------------------------------------------
 !
       INTRINSIC ABS,MIN,MAX,LOG
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL P_DMAX
-!##< JR @ RWTH
 !
 !----------------------------------------------------------------------
 !

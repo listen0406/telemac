@@ -35,17 +35,14 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
+!##> JR @ ADJOINTWARE: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER,INTENT(INOUT) :: IBUF(*)
       INTEGER,INTENT(IN)    :: NB
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -61,13 +58,13 @@
         STOP
       ENDIF
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
+!##> JR @ ADJOINTWARE: ARGUMENT OF MPI CALL WITH WRONG INTENT
 #  if defined COMPAD
       CALL AMPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
 #  else
       CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       IF(IER.NE.0) THEN
         WRITE(LU,*) 'WAIT_PARACO:'

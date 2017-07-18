@@ -305,6 +305,12 @@
 !+       V7P2
 !+   Adding differentiated variables
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
@@ -335,9 +341,7 @@
       USE ALGAE_TRANSP
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
-!##< JR @ RWTH
 !
       IMPLICIT NONE
 !
@@ -394,11 +398,6 @@
 !     FRICTION DATA
       INTEGER :: KFROT_TP
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX,P_IMIN
-!      DOUBLE PRECISION P_DMIN
-!      EXTERNAL P_IMAX,P_IMIN,P_DMIN
-!##< JR @ RWTH
       CHARACTER(LEN=3), PARAMETER :: CCODE = 'T2D'
 !
       INTEGER :: OLD_LEOPRD
@@ -507,7 +506,7 @@
       IF(ITURB.NE.3) ALIRE(11) = 0
       IF(ITURB.EQ.1) ALIRE(12) = 0
 !
-!> SBO @ HRW: DIFFERENTIATED VARIABLES
+!##> SBO @ HRW: DIFFERENTIATED VARIABLES
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
       IF(NADVAR.GT.0) THEN
@@ -517,7 +516,7 @@
         ENDDO
       ENDIF
 !
-!< SEB @ HRW
+!##< SEB @ HRW
 !-----------------------------------------------------------------------
 !
 !     USE DOPRINT TO LIMIT TELEMAC-2D OUTPUTS IN THE LISTING
@@ -2764,7 +2763,7 @@
         IF(LEO.AND.EQUA(1:15).NE.'SAINT-VENANT VF')COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
-! 
+!
        YASIS = .FALSE.
        YASIS = PERCOU*(LT/PERCOU).EQ.LT
 !

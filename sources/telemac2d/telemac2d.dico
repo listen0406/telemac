@@ -4689,8 +4689,8 @@ velocity'
 /   4.6 - ALGORITHMIC DIFFERENTIATION                                         /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
-NOM = 'NOMBRE DE DERIVEES'
-NOM1 = 'NUMBER OF DERIVATIVES'
+NOM = 'AD NOMBRE DE DERIVEES'
+NOM1 = 'AD NUMBER OF DERIVATIVES'
 TYPE = INTEGER
 INDEX = 104
 TAILLE = 1
@@ -4707,8 +4707,8 @@ de la differentiation algorithmique.'
 AIDE1 = 'Defines the number of user derivatives, within the framework
 of the algorithmic differentiation.'
 /
-NOM = 'NOMS DES DERIVEES'
-NOM1 = 'NAMES OF DERIVATIVES'
+NOM = 'AD NOMS DES DERIVEES'
+NOM1 = 'AD NAMES OF DERIVATIVES'
 TYPE = STRING
 INDEX = 13
 TAILLE = 2

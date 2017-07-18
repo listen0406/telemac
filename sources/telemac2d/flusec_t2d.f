@@ -31,6 +31,12 @@
 !+   New way of computing discharges through control sections.
 !+   First version.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME_FLUSECT2D STEP
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
@@ -52,9 +58,7 @@
      &                            NUMBEROFLINES_FLUSECT2D,
      &                            TIME_FLUSECT2D
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -84,11 +88,6 @@
       DOUBLE PRECISION :: SEGYMIN,SEGYMAX
       DOUBLE PRECISION,ALLOCATABLE :: FLUXLINES(:,:)
 !
-!     PARALLEL DATA NOT NEEDED, USING P_DSUM
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
       DOUBLE PRECISION :: SUMFLX, SUMVOLFLUX
 !
 !
@@ -123,9 +122,9 @@
         ENDIF
 !       READ NODES INTO FLUXLINE
         DO I = 1,NUMBEROFLINES_FLUSECT2D
-!##> JR @ RWTH: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
+!##>JR @ ADJOINTWARE: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
           READ(INP,*) ( FLUXLINES(I,ISEC), ISEC=1, 9 )
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
         ENDDO
 !
         WRITE(LU,*) 'FLUXLINES FOUND ',NUMBEROFLINES_FLUSECT2D

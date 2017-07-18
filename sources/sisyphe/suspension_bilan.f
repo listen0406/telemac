@@ -66,6 +66,12 @@
 !+   Name of variables
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOT         |-->| COEFFICIENT OF MASS-LUMPING
 !| CSF            |-->| VOLUME CONCENTRATION OF THE SEDIMENT BED
@@ -101,9 +107,7 @@
       USE INTERFACE_SISYPHE,EX_SUSPENSION_BILAN => SUSPENSION_BILAN
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
@@ -124,11 +128,6 @@
       DOUBLE PRECISION            :: ERREUR, PERDUE, FLUXT
 !     HERE 300 IS MAXFRO, THE MAXIMUM NUMBER OF LIQUID BOUNDARIES
       DOUBLE PRECISION FLT_BOUND(300)
-      ! 4/ EXTERNAL FUNCTION
-      ! --------------------
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DSUM
-!##< JR @ RWTH
 !
 !======================================================================!
 !======================================================================!

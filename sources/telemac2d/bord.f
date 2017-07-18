@@ -59,6 +59,12 @@
 !+   Thompson. Correction proposed by HRW (the values of U and V
 !+   are in this case taken as the values at the previous time step).
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
 !| H              |-->| DEPTH AT TIME N
@@ -105,9 +111,7 @@
      &                                  TIDALTYPE,BOUNDARY_COLOUR
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -137,12 +141,6 @@
       DOUBLE PRECISION Z,QIMP,ZMIN(MAXFRO)
 !
       LOGICAL YAZMIN
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX,P_DMIN
-!##< JR @ RWTH
 !
       INTRINSIC MAX
 !

@@ -38,12 +38,12 @@
 !+     Differentiation. See SOLVE for more details on arguments.
 !+
 !
-!history  J.RIEHME (STCE) and S.E.BOURBAN (HRW)
+!history  J.RIEHME (ADJOINTWARE) and S.E.BOURBAN (HRW)
 !+        23/11/2016
 !+        V7P2
 !+        Implementation and validation
-
-!history  S.E.BOURBAN (HRW) and J.RIEHME (STCE)
+!
+!history  S.E.BOURBAN (HRW) and J.RIEHME (ADJOINTWARE)
 !+        20/03/2017
 !+        V7P3
 !+        Assembling recursive dependencies within this subroutine
@@ -126,8 +126,8 @@
 
       IF ( .NOT. AD_SYMBLINSOLV ) THEN
 !
-        WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER (', CNT,
-     &        ')  ::  not requested'
+!        WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER (', CNT,
+!     &        ')  ::  not requested'
 !
 !       0.1 SOLVE ORIGINAL SYSTEM
 !

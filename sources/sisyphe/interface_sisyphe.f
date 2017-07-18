@@ -183,9 +183,9 @@
         INTEGER,          INTENT(IN)   :: I
         DOUBLE PRECISION, INTENT(IN)    :: Z_HIGH
         DOUBLE PRECISION, INTENT(IN)    :: Z_LOW
-!> SEB @ HRW: /!\ ASSUMED SIZE ARRAY (*) FOR (OUT) ARRAYS
+!##> SEB @ HRW: /!\ ASSUMED SIZE ARRAY (*) FOR (OUT) ARRAYS
         DOUBLE PRECISION, INTENT(OUT) :: A(10)
-!< SEB @ HRW
+!##< SEB @ HRW
         END FUNCTION
       END INTERFACE
 !
@@ -556,7 +556,7 @@
           INTEGER, INTENT(IN) :: LLT
           DOUBLE PRECISION, INTENT(IN) :: AAT
           CHARACTER(LEN=24), INTENT(IN):: CODE
-          LOGICAL,INTENT(IN)           :: YAGOUT 
+          LOGICAL,INTENT(IN)           :: YAGOUT
         END SUBROUTINE
       END INTERFACE
 !

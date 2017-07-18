@@ -1,9 +1,9 @@
 !                    ******************
                      SUBROUTINE P_IREAD
 !                    ******************
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
      &(BUFFER,N,BYTES,SOURCE,ITAG,IREQ)
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !
 !***********************************************************************
@@ -44,22 +44,19 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
       INTEGER, INTENT(IN) :: N,BYTES,SOURCE,ITAG,IREQ
 !!      INTEGER, INTENT(IN) :: NBYTES,SOURCE,ITAG,IREQ
-!##< JR @ RWTH
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!##< JR @ ADJOINTWARE
+!##> JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: BUFFER(*)
 !      DOUBLE PRECISION, INTENT(OUT) :: BUFFER(*)
-!< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -73,7 +70,7 @@
 !-----------------------------------------------------------------------
 !
 
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
 !      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
 #  ifdef COMPAD
       CALL AMPI_IRECV(BUFFER,N,AMPI_TYPE,SOURCE,ITAG,
@@ -82,7 +79,7 @@
       CALL MPI_IRECV(BUFFER,N*BYTES,MPI_BYTE,SOURCE,ITAG,
      &                COMM,IREQ,IER)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IREAD: ERREUR IN MPI_IRECV'

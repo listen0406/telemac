@@ -113,8 +113,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!! COMPAD-DCO  BEGIN  JR2016
-!> JR @ STCE
+!##> JR @ ADJOINTWARE
 !
 !    SPECIAL FLAGS THAT ALTER BEHAVIOUT OF DIFFERENTIATED MODELS
 !
@@ -129,9 +128,7 @@
 !     USE DERIVATIVES FOR CONVERGENCE TEST IN LINEAR SOLVER FOR AD
 !
       LOGICAL AD_LINSOLV_DERIVATIVE_CONVERGENCE
-!< JR @ STCE
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2016
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

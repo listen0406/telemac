@@ -34,17 +34,14 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
+!##> JR @ ADJOINTWARE: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER, INTENT(INOUT)  :: DATA_TYPE
 !      INTEGER, INTENT(IN)  :: DATA_TYPE
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
       INTEGER, INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

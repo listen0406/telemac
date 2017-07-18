@@ -78,13 +78,13 @@
 !
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: ITRA01,ITRA04,IFAN
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: IPREV(3)
 !      DATA IPREV  / 3 , 1 , 2 /
 !      DATA EPSILO / 1.D-6 /
       PARAMETER ( IPREV = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

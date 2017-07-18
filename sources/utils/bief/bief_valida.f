@@ -46,6 +46,12 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACOMPARER      |-->| INDICATES WHICH VARIABLE TO COMPARE
 !| IT             |-->| TIME STEP NUMBER
@@ -67,9 +73,7 @@
       USE DECLARATIONS_TELEMAC
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -87,11 +91,6 @@
       INTEGER IVAR,I,IREF,IRES,IERMAX,IERR
 !
       DOUBLE PRECISION TIMEREF,TIMERES,ERMAX,HIST(1),ERR
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL         P_DMAX
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

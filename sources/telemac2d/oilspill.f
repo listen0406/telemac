@@ -20,6 +20,12 @@
 !+  Second version
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !=======================================================================
 !
@@ -58,9 +64,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       TYPE(BIEF_OBJ) :: UCONV_OIL,VCONV_OIL
@@ -90,11 +94,11 @@
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: SOLU_3D
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: KDISS_3D,KVOL_3D
 !
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
+!##>JR @ ADJOINTWARE: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
 !     TYPE COMPONENTS MUST BE SAVED
       SAVE :: VOLDEV_2D, TAMB_2D, AREA_2D, ETA_OIL_3D, RHO_OIL_3D,
      $     VOLDEV_3D, TAMB_3D, AREA_3D, ETA_OIL_2D, RHO_OIL_2D
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
       CONTAINS
 !
@@ -961,12 +965,6 @@
 !
       TYPE(BIEF_OBJ) :: SVOID
 !
-
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
-!
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
 !
@@ -1509,10 +1507,10 @@
 !
       IF(NFLOT.GT.0) THEN
         RHO_EAU=1000.D0
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
 !      PI  = ACOS (-1.D0)
-!< SEB @ HRW
+!##< SEB @ HRW
 !       HARDCODED WATER MOLECULAR VISCOSITY
         NU=1.D-6
         NU2=NU**2
@@ -2561,9 +2559,9 @@
       DOUBLE PRECISION MASSE_PART,MASSE_INACT,MASSE_INI,MASSE_EVAP
       DOUBLE PRECISION MASSE_DISS,BILAN_OIL
 !
-!> CG @ EDF: ALGORITHMIC DIFFERENTIATION
+!##> CG @ EDF: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION :: DTMP1,DTMP2
-!< CG @ EDF
+!##< CG @ EDF
 !
 !-----------------------------------------------------------------------
 !--------------------------INITIALIZATION-------------------------------
@@ -2626,7 +2624,7 @@
      &                '----------------------------------------'
           WRITE(LU,*) '      BALANCE OF OIL SPILL             ',
      &               '                                        '
-!> CG @ EDF: ALGORITHMIC DIFFERENTIATION
+!##> CG @ EDF: ALGORITHMIC DIFFERENTIATION
           DTMP1 = P_DSUM(MASSE_PART)
           DTMP2 = P_DSUM(MASSE_INI)
           WRITE(LU,*) '    MASS OF SPILL    ',DTMP1,
@@ -2647,7 +2645,7 @@
           WRITE(LU,*) '      BALANCE SURFACE SPILL         ',DTMP1
           WRITE(LU,*) '---------------------------------------',
      &                '---------------------------------------'
-!< CG @ EDF
+!##< CG @ EDF
         ELSE
 !
 !--------------------------------------------------------------------------

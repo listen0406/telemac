@@ -32,9 +32,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -43,11 +40,11 @@
       INTEGER, INTENT(IN)  :: RECV_DISPL(*),RECV_DATYP
       INTEGER, INTENT(OUT) :: IERR
       TYPE(ALG_TYPE), INTENT(IN)  :: SEND_BUFFER(*)
-!##> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+!##> JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       TYPE(ALG_TYPE), INTENT(INOUT) :: RECV_BUFFER(*)
 !      TYPE(ALG_TYPE), INTENT(OUT) :: RECV_BUFFER(*)
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -55,14 +52,14 @@
       IERR = 0
 !
 #if defined HAVE_MPI
-!##> JR @ RWTH: TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
-!#  if defined COMPAD
-!      WRITE(LU,*) 'P_MPI_ALLTOALLV_ALG: COMPAD CRITICAL MPI OPERATION'
-!      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
-!      CALL PLANTE(1)
-!      STOP
-!#  endif
-!##< JR @ RWTH
+!##> JR @ ADJOINTWARE: TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
+#  if defined COMPAD
+      WRITE(LU,*) 'P_MPI_ALLTOALLV_ALG: COMPAD CRITICAL MPI OPERATION'
+      WRITE(LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
+      CALL PLANTE(1)
+      STOP
+#  endif
+!##< JR @ ADJOINTWARE
       CALL MPI_ALLTOALLV(SEND_BUFFER,NSEND,SEND_DISPL,SEND_DATYP,
      &                   RECV_BUFFER,NRECV,RECV_DISPL,RECV_DATYP,
      &                   COMM,IERR)

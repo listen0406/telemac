@@ -29,6 +29,12 @@
 !+   New way of computing discharges through control sections.
 !+   First version.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME_FLUSEC2 STEP
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
@@ -54,9 +60,7 @@
      &                                NUMBEROFLINES_FLUSEC2,
      &                                TIME_FLUSEC2
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -93,12 +97,6 @@
       DOUBLE PRECISION :: SEGXMIN,SEGXMAX
       DOUBLE PRECISION :: SEGYMIN,SEGYMAX
       DOUBLE PRECISION,ALLOCATABLE :: FLUXLINES (:,:)
-!
-!     PARALLEL DATA NOT NEEDED, USING P_DSUM
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !----------------------------------------------------------------------
 !

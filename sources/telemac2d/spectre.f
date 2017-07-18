@@ -35,6 +35,12 @@
 !+        V7P0
 !+   Securing bound checking in parallelism.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -43,9 +49,7 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       DOUBLE PRECISION PI,CFX,CFY,A,B
@@ -54,11 +58,6 @@
       INTEGER M,I,J,K,N
 !
       INTRINSIC COS,SIN,ACOS,MOD,ATAN2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN,P_DMAX
-!      EXTERNAL         P_DMIN,P_DMAX
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -95,10 +94,10 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> SEB @ HRW, JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
 !      PI = ACOS(-1.D0) ! ACOS NOT DIFFERENTIABLE
-!< SEB @ HRW, JR @ RWTH
+!< SEB @ HRW, JR @ ADJOINTWARE
       M = AFEND-AFBGN+1
 !
       IF(LT.GE.AFBGN.AND.LT.LE.AFEND) THEN
@@ -175,11 +174,11 @@
                   A=AMPL%ADR(I)%P%R(LIST_PTS(J))
                   B=PHAS%ADR(I)%P%R(LIST_PTS(J))
                 ENDIF
-!##> JR @ RWTH: AVOID I/O OF ACTIVE FUNCTION RESULTS
+!##>JR @ ADJOINTWARE: AVOID I/O OF ACTIVE FUNCTION RESULTS
                 TMP1 = P_DMIN(A)+P_DMAX(A)
                 TMP2 = P_DMIN(B)+P_DMAX(B)
                 WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
               ELSE
                 WRITE(LU,100) NAME_PTS(J),
      &                        AMPL%ADR(I)%P%R(LIST_PTS(J)),

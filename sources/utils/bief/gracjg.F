@@ -99,7 +99,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       LOGICAL           :: FINISH
 !
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -110,7 +110,7 @@
 #if defined COMPAD_DCO_T1V
       INTEGER           :: T1V_NOD,I
 #endif
-!< JR @ RWTH
+!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -120,13 +120,13 @@
 !
 !   INITIALISES
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       GRACJG_CNT = GRACJG_CNT + 1
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-      WRITE(LU,*) 'AD LINEAR SOLVER RESET DERIVATIVES :: ',
-     &     AD_LINSOLV_RESETDERIV
-      WRITE(LU,*) 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE :: ',
-     &     AD_LINSOLV_DERIVATIVE_CONVERGENCE
+!      WRITE(LU,*) 'AD LINEAR SOLVER RESET DERIVATIVES :: ',
+!     &     AD_LINSOLV_RESETDERIV
+!      WRITE(LU,*) 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE :: ',
+!     &     AD_LINSOLV_DERIVATIVE_CONVERGENCE
 !
 ! 1.  RESET INCOMING TANGENTS TO ZERO TO AVOID DEPENDENCY OF OVERALL
 !     TANGENTS FROM INITIAL SOLUTIONS FOR FIRST CONJUGADE GRADIENT
@@ -164,7 +164,7 @@
 !
 #endif
 !
-!< JR @ RWTH
+!< JR @ ADJOINTWARE
 !
       STO1 = 0.D0
       CROUT =.FALSE.
@@ -267,7 +267,7 @@
 !
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE AND STORE IT
 #if defined COMPAD_DCO_T1S
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
@@ -275,7 +275,7 @@
 #if defined COMPAD_DCO_T1V
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #endif
-!< JR @ RWTH
+!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !  ITERATIONS LOOP:
@@ -298,7 +298,7 @@
 !
 ! CHECKS END:
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 !      IF(RMRM.LE.XL*CFG%EPS**2) GO TO 900
       FINISH = RMRM.LE.XL*CFG%EPS**2
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -306,23 +306,27 @@
 ! 1.  SET TO ZERO TO AVOID ADDTIONAL TEST
       DRV_ERR = 0.D0
 ! 2a. ABSOLUTE CHANGE TO LAST STEP
-!     DRV_ERR  = SUM( DRV1 - DRV0 )**2
+      DRV_ERR  = SUM( DRV1 - DRV0 )**2
 ! 2b. RELATIVE CHANGE TO LAST STEP
-      DRV_ERR = SUM( DRV0*DRV0 )
+!      DRV_ERR = SUM( DRV0*DRV0 )
+!      IF ( DRV_ERR .GT. 0.0 ) THEN
+!        DRV_ERR  = SUM( (DRV1 - DRV0 )**2 ) / DRV_ERR
+!      ENDIF
 ! 3.  TEST CONVERGENCE
-      IF ( DRV_ERR .GT. 0.0 ) THEN
-        DRV_ERR  = SUM( DRV1 - DRV0 )**2 / DRV_ERR
-      ENDIF
-!! COMPAD-DCO  BEGIN  JR2016
       IF ( AD_LINSOLV_DERIVATIVE_CONVERGENCE ) THEN
          FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
       ENDIF
 !! COMPAD-DCO  original code
 !!      FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
-!! COMPAD-DCO  END    JR2016
+!#if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
+!      WRITE(LU,*) '  CG  CONVTEST',CNT,M,FINISH,RMRM,' :: ',
+!     &     SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2)),
+!     &     SQRT(SUM(DRV0**2))
+!#endif
+!< JR @ ADJOINTWARE
 #endif
       IF ( FINISH ) GO TO 900
-!< JR @ RWTH
+!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 ! PRECONDITIONING : SOLVES C G = R
@@ -387,7 +391,7 @@
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
 !-----------------------------------------------------------------------
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE
 !     AND STORE TANGENT OF FORMER X
@@ -400,7 +404,7 @@
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #  endif
 #endif
-!< JR @ RWTH
+!< JR @ ADJOINTWARE
 !-----------------------------------------------------------------------
 !
       IF(M.LT.CFG%NITMAX) GO TO 2
@@ -438,16 +442,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-      IF (LNG.EQ.1) WRITE(LU,*) '  CG_FIN CONVTEST',
-     &  CNT,M,FINISH,RMRM,' :: ',
-     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
-      IF (LNG.EQ.2) WRITE(LU,*) '  CG_END CONVTEST',
-     &  CNT,M,FINISH,RMRM,' :: ',
-     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
+!      IF (LNG.EQ.1) WRITE(LU,*) '  CG_FIN CONVTEST',
+!     &  CNT,M,FINISH,RMRM,' :: ',
+!     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
+!      IF (LNG.EQ.2) WRITE(LU,*) '  CG_END CONVTEST',
+!     &  CNT,M,FINISH,RMRM,' :: ',
+!     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
 #endif
-!< JR @ RWTH
+!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

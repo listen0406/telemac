@@ -45,6 +45,12 @@
 !+   A use of P_DSUM removed in the scalar section (caused a stop with
 !+   some compilers).
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHARR          |-->| LOGICAL, BEDLOAD OR NOT
 !| CTRLSC         |-->| NUMBERS OF POINTS IN THE CONTROL SECTIONS
@@ -69,9 +75,7 @@
       USE DECLARATIONS_SISYPHE, ONLY: SIS_FILES,SISSEO,CHAIN,
      &                                INIT_FLUXPR,WORK,WORKB
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_DSUM,P_IMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -88,18 +92,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN,P_DSUM
-!      INTEGER                        P_IMIN
-!      EXTERNAL         P_DMAX,P_DMIN,P_DSUM,P_IMIN
-!##< JR @ RWTH
-!
       INTEGER ISEC,II,ERR,NSEO
       CHARACTER(LEN=16) :: FMTZON='(4(1X,1PG21.14))'
       LOGICAL :: OLD_METHOD=.FALSE.
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION :: DTMP1,DTMP2,DTMP3,DTMP4
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -226,12 +224,12 @@
 !           SECTIONS ACROSS 2 SUB-DOMAINS WILL HAVE NSEG=0 OR -1
 !           AND -1 WANTED HERE FOR RELEVANT MESSAGE
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
             DTMP1 = P_DMIN(FLX(ISEC))
             DTMP2 = P_DMAX(FLX(ISEC))
             DTMP3 = P_DMIN(VOLNEG(ISEC))
             DTMP4 = P_DMAX(VOLPOS(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
             II=P_IMIN(NSEG(ISEC))
             IF(II.GE.0) THEN
 !
@@ -243,22 +241,22 @@
      &                                   DTMP1+DTMP2,DTMP3,DTMP4
 !
               IF(SUSP) THEN
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
                 DTMP1 = P_DMIN(FLXS(ISEC))
                 DTMP2 = P_DMAX(FLXS(ISEC))
                 DTMP3 = P_DMIN(VOLNEGS(ISEC))
                 DTMP4 = P_DMAX(VOLPOSS(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
                 IF(LNG.EQ.1) WRITE(LU,1301) DTMP1+DTMP2,DTMP3,DTMP4
                 IF(LNG.EQ.2) WRITE(LU,1302) DTMP1+DTMP2,DTMP3,DTMP4
               ENDIF
               IF(CHARR) THEN
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
                 DTMP1 = P_DMIN(FLXC(ISEC))
                 DTMP2 = P_DMAX(FLXC(ISEC))
                 DTMP3 = P_DMIN(VOLNEGC(ISEC))
                 DTMP4 = P_DMAX(VOLPOSC(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
                 IF(LNG.EQ.1) WRITE(LU,1303) DTMP1+DTMP2,DTMP3,DTMP4
                 IF(LNG.EQ.2) WRITE(LU,1304) DTMP1+DTMP2,DTMP3,DTMP4
               ENDIF
@@ -296,11 +294,11 @@
         DO ISEC = 1,NSEC
 !
           IF(NCSIZE.GT.1) THEN
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
             DTMP1 = P_DSUM(FLX(ISEC))
             DTMP2 = P_DSUM(VOLNEG(ISEC))
             DTMP3 = P_DSUM(VOLPOS(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
             IF(LNG.EQ.1) WRITE(LU,230) ISEC,TRIM(CHAIN(ISEC)%DESCR),
      &                                 DTMP1,DTMP2,DTMP3
             IF(LNG.EQ.2) WRITE(LU,231) ISEC,TRIM(CHAIN(ISEC)%DESCR),
@@ -323,11 +321,11 @@
      &               'CUMULATED POSITIVE VOLUME: ',G16.7)
           IF(SUSP) THEN
             IF(NCSIZE.GT.1) THEN
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               DTMP1 = P_DSUM(FLXS(ISEC))
               DTMP2 = P_DSUM(VOLNEGS(ISEC))
               DTMP3 = P_DSUM(VOLPOSS(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
               IF(LNG.EQ.1) WRITE(LU,2301) DTMP1,DTMP2,DTMP3
               IF(LNG.EQ.2) WRITE(LU,2302) DTMP1,DTMP2,DTMP3
             ELSE
@@ -347,11 +345,11 @@
 !
           IF(CHARR) THEN
             IF(NCSIZE.GT.1) THEN
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               DTMP1 = P_DSUM(FLXC(ISEC))
               DTMP2 = P_DSUM(VOLNEGC(ISEC))
               DTMP3 = P_DSUM(VOLPOSC(ISEC))
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
               IF(LNG.EQ.1) WRITE(LU,2303) DTMP1,DTMP2,DTMP3
               IF(LNG.EQ.2) WRITE(LU,2304) DTMP1,DTMP2,DTMP3
             ELSE
@@ -382,10 +380,10 @@
         IF(CHARR.AND..NOT.SUSP) THEN
           IF(NCSIZE.GT.1) THEN
             DO ISEC=1,NSEC
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               DTMP1 = P_DSUM(FLXC(ISEC))
               WORK(ISEC) = DTMP1
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
             ENDDO
 !           IN // ONLY PROCESSOR 0 WRITES THE FILE
             IF(IPID.EQ.0) THEN
@@ -401,10 +399,10 @@
         IF(SUSP.AND..NOT.CHARR) THEN
           IF(NCSIZE.GT.1) THEN
             DO ISEC=1,NSEC
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               DTMP1 = P_DSUM(FLXS(ISEC))
               WORK(ISEC) = DTMP1
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
             ENDDO
 !           IN // ONLY PROCESSOR 0 WRITES THE FILE
             IF(IPID.EQ.0) THEN
@@ -420,12 +418,12 @@
         IF(SUSP.AND.CHARR) THEN
           IF(NCSIZE.GT.1) THEN
             DO ISEC=1,NSEC
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               DTMP1 = P_DSUM(FLXC(ISEC))
               WORK(ISEC) = DTMP1
               DTMP2 = P_DSUM(FLXS(ISEC))
               WORKB(ISEC)= DTMP2
-!< JR @ RWTH
+!##<JR @ ADJOINTWARE
             ENDDO
             IF(IPID.EQ.0) THEN
               WRITE (NSEO,FMT=FMTZON) TPS,(WORK(ISEC),ISEC=1,NSEC),

@@ -22,6 +22,12 @@
 !+        V7P2
 !+   New management of parallelism
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IOPTAN         |-->| OPTION FOR TANGENTIAL VELOCITIES.
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -34,9 +40,7 @@
 !     &                                  TWEIRA,TWEIRB,MAXNPS
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -78,11 +82,6 @@
       DOUBLE PRECISION TRAC_2A_2(NTRAC),TRAC_2B_2(NTRAC)
       DOUBLE PRECISION TRAC_A1(NTRAC) ,TRAC_B1(NTRAC)
       DOUBLE PRECISION TRAC_A2(NTRAC) ,TRAC_B2(NTRAC)
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
       INTEGER, DIMENSION(:), ALLOCATABLE :: LIST_NODES
       INTEGER, DIMENSION(:), ALLOCATABLE :: LIST_PROC

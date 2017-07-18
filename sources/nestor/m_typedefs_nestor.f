@@ -7,7 +7,7 @@
 !**                                               *********************************************
 !      ________________________________________________________________
 !     |                                                                |
-!     |     SEB @ HRW, JR @ RWTH                                       |
+!     |     SEB @ HRW,JR @ ADJOINTWARE                                       |
 !     |     COMPATIBILITY WITH STANDARD FORTRAN                        |
 !     |                                                                |
       INTEGER, PARAMETER :: K4  = SELECTED_INT_KIND(8)
@@ -101,7 +101,7 @@
      &                ,DIMENSION   (:)    ::   Z
         REAL (KIND=R8),ALLOCATABLE
      &                ,DIMENSION   (:)    ::   dZ
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
+!##>JR @ ADJOINTWARE: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
 !    Strange compilation failure with dynamic component initialisers.
 !    Need to be tracked down someday.   DANGER
         REAL (KIND=R8),POINTER
@@ -110,7 +110,7 @@
         REAL (KIND=R8),POINTER
      &                ,DIMENSION   (:)    ::   targZ
      &                                                 => null()
-!##< JR @ RWTH
+!##<JR @ ADJOINTWARE
         REAL (KIND=R8),ALLOCATABLE
      &                ,DIMENSION   (:)    ::   km
        !REAL (KIND=R8),POINTER            ::   critZ

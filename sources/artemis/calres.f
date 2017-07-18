@@ -52,11 +52,11 @@
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
 !      PARAMETER (PI = 3.1415926535897932384626433D0)
 !      PARAMETER (RADDEG = 57.29577951D0)
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !=======================================================================
 ! WAVE HEIGHT HHO <=> Hm0

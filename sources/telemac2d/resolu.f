@@ -108,6 +108,12 @@
 !+        V7P2
 !+    include rain and evaporation
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AIRE           |-->| ELEMENT AREA
 !| AIRS           |-->| CELL AREA
@@ -221,9 +227,7 @@
      &                                 COMPLEO,PTINIG
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
@@ -284,11 +288,6 @@
       LOGICAL RECONSTRUCT,THEEND
       INTEGER I,IS,K,ICIN,IVIS,NORDRE,ITRAC
       DOUBLE PRECISION XNC,W1,DMIN,BETA,TEST,GPRDTIME,RESTE
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN
-!      EXTERNAL P_DMIN
-!##< JR @ RWTH
 !
       DOUBLE PRECISION,PARAMETER:: EPS =  1.D-6
 !

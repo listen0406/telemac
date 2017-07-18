@@ -28,6 +28,12 @@
 !+   Adding global variables
 !+   CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |<--| ELEVATION OF ENTRY AND EXIT OF CULVERTS
 !| ANGBUS         |<--| ANGLE OF CULVERTS WITH AXIS OX
@@ -62,9 +68,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -95,16 +99,12 @@
 !
       DOUBLE PRECISION PI
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DMAX,P_DMIN
-!##< JR @ RWTH
-!
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
 !      PARAMETER(PI=3.14159265358979323846D0)
-!< SEB @ HRW
+!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

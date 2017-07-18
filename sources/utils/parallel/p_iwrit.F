@@ -2,9 +2,9 @@
                      SUBROUTINE P_IWRIT
 !                    ******************
 !
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
      &(BUFFER,N,BYTES,DEST,ITAG,IREQ)
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -44,17 +44,14 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
       INTEGER, INTENT(IN)          :: N, BYTES,DEST,ITAG,IREQ
 !!      INTEGER, INTENT(IN)          :: NBYTES,DEST,ITAG,IREQ
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
       DOUBLE PRECISION, INTENT(IN) :: BUFFER(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -65,7 +62,7 @@
 !-----------------------------------------------------------------------
 !
 
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
 !      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
 #  ifdef COMPAD
       CALL AMPI_ISEND(BUFFER,N,AMPI_TYPE,DEST,ITAG,
@@ -74,7 +71,7 @@
       CALL MPI_ISEND(BUFFER,N*BYTES,MPI_BYTE,DEST,ITAG,
      &                COMM,IREQ,IER)
 #  endif
-!##< JR @ RWTH
+!##< JR @ ADJOINTWARE
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRIT: ERREUR IN MPI_ISEND'
