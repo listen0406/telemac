@@ -244,8 +244,8 @@ subroutine CALCUL( &
                   AO = 0._DOUBLE
                   AP = DSING(numseuil) / BSING(numseuil)
                endif
-            ! cas 3 : B = C = 0 (type F(Q,Zaval)
-            else
+            ! cas 3 : B = 0 et C <> 0 (type F(Q,Zaval)
+            elseif( dabs(CSING(numseuil)).gt.EPS6 ) then
                if( Q(j).gt.0._DOUBLE ) then ! debit positif
                   AL = 0._DOUBLE
                   AM = 1._DOUBLE
@@ -258,6 +258,21 @@ subroutine CALCUL( &
                   AL = ASING(numseuil) / CSING(numseuil)
                   AM = 0._DOUBLE
                   AP = DSING(numseuil) / CSING(numseuil)
+               endif
+            ! cas 4 : B = 0 et C = 0
+            else
+               if( Q(j).gt.0._DOUBLE ) then ! debit positif
+                  AL = 0._DOUBLE
+                  AM = 1._DOUBLE
+                  AN = 0._DOUBLE
+                  AO = 0._DOUBLE
+                  AP = 0._DOUBLE
+               elseif( Q(j).lt.0._DOUBLE) then ! debit negatif
+                  AO = -1._DOUBLE
+                  AN = 0._DOUBLE
+                  AL = 0._DOUBLE
+                  AM = 0._DOUBLE
+                  AP = 0._DOUBLE
                endif
             endif
             
