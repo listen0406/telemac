@@ -844,6 +844,7 @@ files: declarations_telemac3d.f
   tr3.f
   vit3.f
   bord3d.f
+  user_bord3d.f
   t3d_trsce.f
   viscko.f
   t3d_debsce.f

@@ -5,7 +5,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -66,6 +66,13 @@
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+!
+!history  C.-T. PHAM (EDF, LNHE)
+!+        04/04/2017
+!+        V7P3
+!+   Call of USER_BORD3D at the end of the subroutine for user FORTRAN
+!+   to compute specific boundary conditions without dealing with the
+!+   full BORD3D subroutine (some examples are commented)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
@@ -878,6 +885,9 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL USER_BORD3D
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-

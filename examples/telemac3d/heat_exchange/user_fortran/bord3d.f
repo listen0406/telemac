@@ -5,7 +5,7 @@
      &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -61,6 +61,19 @@
 !+        V7P2
 !+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  C.-T. PHAM (EDF, LNHE)
+!+        04/04/2017
+!+        V7P3
+!+   Call of USER_BORD3D at the end of the subroutine for user FORTRAN
+!+   to compute specific boundary conditions without dealing with the
+!+   full BORD3D subroutine (some examples are commented)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -77,6 +90,7 @@
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN,P_DSUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -96,9 +110,6 @@
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
-      DOUBLE PRECISION P_DMIN,P_DSUM
-      INTEGER  P_IMAX
-      EXTERNAL P_IMAX,P_DMIN,P_DSUM
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -819,7 +830,6 @@
 !
 !
 !                 LINES BELOW ARE AN EXAMPLE
-!                                    =======
 !    TO BE GIVEN :
 !
 !    TAIR  = AIR TEMPERATURE WHICH MAY VARY WITH TIME
@@ -875,6 +885,9 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL USER_BORD3D
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-
