@@ -420,7 +420,7 @@ class Figure1D(Caster):
       #   instance, so only one area where we can draw, but Matplotlib allows more than one
 
       # ~~~ figure decoration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      mpl.rcdefaults()
+      #mpl.rcdefaults() C. COULET put in comment otherwise it cancel the update in line 415
 
       # ~~> user params
       if self.upar['title'] != '': plt.title(self.upar['title'])

@@ -4,6 +4,8 @@ Release V7P2R1 (21 Apr 2017)
 Bug fixes
 ---------------------
 
+- Fix In Tomawac limwac is called after computation and before output
+- Fix In scripts Correction of bug for myplot1d.py (mpl.rcdefaults() remains after update of user deco)
 - Fix in Mascaret: Pointer initializations
 - Cleaning of some subroutines after Feature #403: deletion of unused variables
 - Mascaret  Wrong initialization for some values : DSS and DBS set to W0 (0.) instead of EPS8 (1E-8).
