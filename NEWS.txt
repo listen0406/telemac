@@ -4,6 +4,7 @@ Release V7P2R1 (21 Apr 2017)
 Bug fixes
 ---------------------
 
+- Fix in Mascaret: Pointer initializations
 - Cleaning of some subroutines after Feature #403: deletion of unused variables
 - Mascaret  Wrong initialization for some values : DSS and DBS set to W0 (0.) instead of EPS8 (1E-8).
 - Fix in Tomawac No dissipation with strong current when there are no current
