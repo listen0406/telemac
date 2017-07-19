@@ -366,8 +366,12 @@ subroutine  PAPY            ( &
       else
          ! LE LIT MAJEUR EST SOLLICITE EN DESSOUS DES ZONES DE  DEBORDEMENT
          ! CELA N EST PAS COMPTE : TOUT EST MIS EN ZONE DE STOCKAGE
-         DSRG = DSRG + DS2G
-         DBRG = DBRG + DB2G
+!> correction P. CHASSE (Pb estuaire loire)
+!         DSRG = DSRG + DS2G
+!         DBRG = DBRG + DB2G
+         DSS = EPS8 !W0 (correction C. COULET)
+         DBS = EPS8 !W0 (correction C. COULET)
+!< fin modif
          DS2G = W0
          DS2 = DS2 + DS2G
          DB2G = W0
@@ -386,13 +390,18 @@ subroutine  PAPY            ( &
          DSRD  = DSRD + ( W1 - ALPHA ) * S2SousCoteDebord(2)
          DBRD  = DBRD + ( W1 - ALPHA )**2 * DB2D
       else
- !        DSS = DSS + DS2D
- !        DBS = DBS + DB2D
- !       correction nicole
- ! LE LIT MAJEUR EST SOLLICITE EN DESSOUS DES ZONES DE  DEBORDEMENT
- ! CELA N EST PAS COMPTE : TOUT EST MIS EN ZONE DE STOCKAGE
-         DSRD  = DSRD + DS2D
-         DBRD  = DBRD + DB2D 
+!> correction N. GOUTAL (Pb estuaire loire + symetrie RD/RG)
+!         DSS = DSS + DS2D
+!         DBS = DBS + DB2D
+         ! LE LIT MAJEUR EST SOLLICITE EN DESSOUS DES ZONES DE  DEBORDEMENT
+         ! CELA N EST PAS COMPTE : TOUT EST MIS EN ZONE DE STOCKAGE
+!> correction P. CHASSE (Pb estuaire loire)
+!         DSRD  = DSRD + DS2D
+!         DBRD  = DBRD + DB2D
+!< fin modif N. GOUTAL
+         DSS = EPS8 !W0 (correction C. COULET)
+         DBS = EPS8 !W0 (correction C. COULET)
+!< fin modif P. CHASSE
          DS2D = W0
          DS2 = DS2 + DS2D
          DB2D = W0

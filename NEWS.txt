@@ -4,8 +4,15 @@ Release V7P2R1 (21 Apr 2017)
 Bug fixes
 ---------------------
 
+- Cleaning of some subroutines after Feature #403: deletion of unused variables
+- Mascaret  Wrong initialization for some values : DSS and DBS set to W0 (0.) instead of EPS8 (1E-8).
+- Fix in Tomawac No dissipation with strong current when there are no current
+- Fix A bug when using characteristics and quasi-bubble elements
+- Fix An error corrected in the case of sub-steps (NSP_DIST>1). It could cause mass loss.
+- Fix Bug in postel3d when input is in MED format (hard coded serafin)
+- Fix Error when compiling with nag misplaced arguments
 - Fix remove spurious pritings in TELEMAC-2D.
-- Fix #403 non-initialised variables in read_fic_sources and read_fic_frliq.
+- Fix 403 non-initialised variables in read_fic_sources and read_fic_frliq.
 - Fix suspension computation in SISYPHE.
 - Correction for Boundary conditiond in MED.
 - Various fixes in documentations and comments.
