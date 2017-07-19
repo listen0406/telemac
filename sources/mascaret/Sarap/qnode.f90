@@ -29,7 +29,7 @@ subroutine QNODE (   &
 ! PROGICIEL : MASCARET        A. LEBOSSE
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : 8.1.4               EDF-CEREMA
 ! *********************************************************************
 !
 !  FONCTION :

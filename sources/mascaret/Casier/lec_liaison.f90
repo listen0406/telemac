@@ -30,7 +30,7 @@ subroutine LEC_LIAISON( &
 ! PROGICIEL : MASCARET                C. RISSOAN
 !                                     F. ZAOUI
 !
-! VERSION : 8.1.3                     EDF-CEREMA
+! VERSION : 8.1.4                     EDF-CEREMA
 !
 ! LECTURE DE LA VARIABLE LIAISON
 ! ******************************************************************

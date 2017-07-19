@@ -20,7 +20,7 @@ Module M_NODE_TRACER_T
 !***********************************************************************
 ! PROGICIEL : MASCARET-TRACER     F. ZAOUI
 !
-! VERSION : 8.1.3                   EDF-CEREMA
+! VERSION : 8.1.4                   EDF-CEREMA
 !***********************************************************************
 
    integer     , dimension(:)     ,    pointer :: NB_CHILD => null()    ! POUR CHAQUE NOEUD, LE NOMBRE DE NOEUDS AVAL

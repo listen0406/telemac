@@ -20,7 +20,7 @@ module M_DECODER_GEOM_CASIER_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        A. LEBOSEE    C. RISSOAN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
 
    interface

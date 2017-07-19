@@ -20,7 +20,7 @@
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !                            F. ZAOUI
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 ! *********************************************************************
 subroutine  PRETRAIT_INTERFACE                             ( &
 
@@ -75,7 +75,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE - S. MANDELKERN - N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : LECTURE DU FICHIER CAS PAR APPEL DU LOGICIEL DAMOCLES.
 !----------------------------------------------------------------------
@@ -1397,9 +1397,9 @@ use Fox_dom                 ! parser XML Fortran
               (X(isect) >= (Profil(iprof+1)%AbsAbs - EPS4)))
 
       if ((abs(X(isect)- Profil(size(Profil(:)))%AbsAbs)) <= 0.0001)  exit
+
       iprof = iprof + 1
     end do
-
 	XDT(isect) = (X(isect) - Profil(iprof)%AbsAbs) /               &
                  (Profil(iprof + 1)%AbsAbs - Profil(iprof)%AbsAbs)
 	IDT(isect) = iprof
@@ -1590,7 +1590,7 @@ use Fox_dom                 ! parser XML Fortran
        ProfFinBief           , &
        absc_rel_ext_deb_bief , &
        absc_rel_ext_fin_bief , &
-       InterpLinCoeffFrott   , &
+	   InterpLinCoeffFrott   , &
        UniteListing          , &
        document              , &
        Erreur                  & ! Erreur
@@ -2086,7 +2086,7 @@ call LEC_DEVER             ( &
       call DATE_S(chaine_date)
 
       if(VersionCode == 3) then
-        write(UniteListing,10000) ' 8.1.3 ', chaine_date
+        write(UniteListing,10000) ' 8.1.4 ', chaine_date
       endif
 
       if(VersionCode == 2) then

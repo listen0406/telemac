@@ -20,7 +20,7 @@ module M_MESSAGE_CASIER_C
 !***********************************************************************
 ! PROGICIEL : MASCARET        A. LEBOSEE    C. RISSOAN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
 
 ! === CE MODULE CONTIENT LES MESSAGES D'ERREUR LONGS ET COURTS 

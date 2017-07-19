@@ -125,7 +125,6 @@ def compile_princi_lib(princi_file, cfgname, cfgs, incs_flags, ld_flags):
     command += ' ' + incs_flags + ' ' + ld_flags
 
     mes = MESSAGES(size=10)
-    print( "command",command )
     try:
         tail, code = mes.runCmd(command, False)
     except Exception as execpt:
@@ -192,6 +191,9 @@ def generate_api(cfgs, cfgname):
             lib_name_tel = 'api'+dyn_ext
         mycopy(path.join(lib_dir, lib.replace('|',sep), lib_name_tel), \
                          path.join(api_dir, 'lib', 'lib'+lib_name+dyn_ext))
+    # Copying mascaret library
+    mycopy(path.join(lib_dir, 'mascaret', 'mascaret'+dyn_ext), \
+                     path.join(api_dir, 'lib', 'libmascaret'+dyn_ext))
 
     # Copying Modules
     for root, _, files in walk(lib_dir):
@@ -342,7 +344,6 @@ def compile_obj(fortran_file, cfg, cfgname):
                                              'include'))
     cmd = cmd.replace('<mods>', mods)
     cmd = cmd.replace('<f95name>', fortran_file)
-    print( cmd )
     try:
         retcode = call(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError:
@@ -374,7 +375,6 @@ def compile_exe(fortran_file, cfg, cfgname, user_fortran=''):
         objs += ' ' +  root2 + cfg['sfx_obj']
     cmd = cmd.replace('<objs>', objs)
     cmd = cmd.replace('<exename>', root+cfg['sfx_exe'])
-    print( cmd )
     try:
         retcode = call(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError:

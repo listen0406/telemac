@@ -20,13 +20,14 @@ module M_FICHIER_T
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================
 
 integer :: UL_LST
 integer :: UL_LST_CAS
+integer :: UL_LST_LIA
 
 type FICHIER_T
   sequence
@@ -202,7 +203,7 @@ contains
    end function GET_TAILLE_VAR_FICHIER
 
 ! .................................................................................................................................
-! Permet de modifier la taille les variables de type pointeurs fortran 
+! Permet de modifier la taille les variables de type pointeurs fortran
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 

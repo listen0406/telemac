@@ -45,6 +45,7 @@ def createMascaretFiles(cfg,cas):
       print( '~+> Checking FichierCas.txt' )
       with open("FichierCas.txt",'r') as fobj:
         casFile = fobj.readline()
+      print "casFile", casFile
       if casFile.strip("'\n") != cas:
          raise Exception([{'name':'createMascaretFiles',
                            'msg':'Incorrect CAS file \nIn FichierCas.txt: '\
@@ -65,7 +66,7 @@ def createMascaretFiles(cfg,cas):
                       "Controle.txt")
 
 
-def main():
+def main(skip=False):
    """
       Main function that runs the mascaret executable in the current folder
    """
@@ -153,7 +154,10 @@ Run the mascaret executable in the current folder, given a CAS file.
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   cas = options.args[0]
+   if skip:
+       cas = options.args[1]
+   else:
+       cas = options.args[0]
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -175,8 +179,9 @@ Run the mascaret executable in the current folder, given a CAS file.
                         e,options.bypass))
 
 
-   mascaretExe = cfg['root'] + sep + 'builds'+ sep + cfgname + sep + 'bin' + \
-                 sep + 'mascaret' + cfgs[cfgname]['sfx_exe'] + ' FichierCas.txt'
+   mascaretExe = path.join(cfg['root'], 'builds', cfgname, 'bin', \
+                 'mascaret' + cfgs[cfgname]['sfx_exe'])
+   print "mascaretExe ", mascaretExe
    try:
       tail,code = xcpts.runCmd(mascaretExe,options.bypass)
    except Exception as e:

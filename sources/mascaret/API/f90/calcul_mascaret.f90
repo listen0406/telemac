@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 ! *********************************************************************
    !.................................................................................................................................
    ! Calcul d'un nouvel etat au "TpsFinal" en utilisant le modele courant et l'etat precedent
@@ -183,7 +183,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     UL_LST_CAS = 33
     FichierListingCasier = Modele%FichierListingCasier
     FichierListingCasier%Unite = UL_LST_CAS
-    
+    UL_LST_LIA = 34
+    FichierListingLiaison = Modele%FichierListingLiaison
+    FichierListingLiaison%Unite = UL_LST_LIA
   else
     ul_lst     = -1
     FichierListing%Unite = -1
@@ -425,7 +427,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     END DO
 
   end if !endif (Modele%OptionCasier)
-  
+
   !==========================================================================
   !                                BOUCLE DE CALCUL
   !==========================================================================
@@ -776,7 +778,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
         if (phase_mascaret == PHASE_INITIALISATION .or. &
          phase_mascaret == PHASE_CALCUL) then
 
-           if(.not.associated(SVRAI)) then 
+           if(.not.associated(SVRAI)) then
                allocate (SVRAI(nb_sect), STAT = retour)
                if(retour.ne.0) then
                    RetourErreur = 1
@@ -784,7 +786,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                    return
                endif
            endif
-           if(.not.associated(QVRAI)) then 
+           if(.not.associated(QVRAI)) then
                allocate (QVRAI(nb_sect), STAT = retour)
                if(retour.ne.0) then
                    RetourErreur = 1
@@ -792,7 +794,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
                    return
                endif
            endif
-           if(.not.associated(ZVRAI)) then 
+           if(.not.associated(ZVRAI)) then
                allocate (ZVRAI(nb_sect), STAT = retour)
                if(retour.ne.0) then
                    RetourErreur = 1
@@ -874,7 +876,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
 
         end select
 
-      
+
 ! CALCUL DES VARIABLES COMPLEMENTAIRES
 !=====================================
     if (phase_post == PHASE_INITIALISATION .or. &
@@ -1054,9 +1056,9 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
     if (phase_stock == PHASE_INITIALISATION .or. &
       phase_stock == PHASE_CALCUL) then
       if (Impression) then
-      
+
         Etat%Q(:) = Etat%Q1(:) + Etat%Q2(:)
-        
+
         call STOCK       ( Modele%X               , &
                           Modele%ZREF            , &
                           Modele%RGC  , Modele%RDC      , &
@@ -1196,8 +1198,19 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
              Etat%DT = Temps - Etat%TempsPrecedent
           else
               Etat%Q(:) = Etat%Q1(:) + Etat%Q2(:)
+              Etat%Y(:) = Etat%Z(:) - Modele%ZREF(:)
+              where( abs(Etat%S1(:)).GT.EPS6 )
+                 Etat%V1(:) = Etat%Q1(:) / Etat%S1(:)
+              elsewhere
+                 Etat%V1(:) = 0._DOUBLE
+              end where
+              where( abs(Etat%S2(:)).GT.EPS6 )
+                 Etat%V2(:) = Etat%Q2(:) / Etat%S2(:)
+              elsewhere
+                 Etat%V2(:) = 0._DOUBLE
+              end where
               if (Modele%OptionCasier) then
-	         if (Impression) then 
+	         if (Impression) then
     	            rewind(FichierListingCasier%Unite)
     	            close(FichierListingCasier%Unite)
     	            rewind(FichierListingLiaison%Unite)

@@ -148,6 +148,7 @@ from utils.messages import MESSAGES,filterMessage,banner
 from parsers.parserKeywords import scanCAS,readCAS,scanDICO, getCASLang,getKeyWord,setKeyValue,getIOFilesSubmit
 from parsers.parserSortie import getLatestSortieFiles
 from runSELAFIN import transfSELAFIN
+from mascaret import main as main_mascaret
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -725,7 +726,6 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
                   if path.basename(oriFile) == path.basename(wirFile): found = True
                if not found: relevant = False
          else: relevant = False
-
    else:
    # ~~ default executable
       useFile = 'out_' + path.basename(exeFile)
@@ -1738,6 +1738,9 @@ where module can be:\n
    parser.add_argument( "args", metavar='cas file(s)',nargs="+" )
 
    options = parser.parse_args()
+   # If module is mascaret calling mascaret's main
+   if options.module == 'mascaret':
+       main_mascaret(True)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -26,7 +26,7 @@ subroutine CLPLUIE( &
 ! PROGICIEL : MASCARET                     A. LEBOSSE 
 !                                          C. RISSOAN
 !
-! VERSION : 8.1.3                  EDF-CEREMA
+! VERSION : 8.1.4                  EDF-CEREMA
 !
 !TRAITEMENT DES DEBITS D'APPORT DANS UN CASIER, REPRESENTANT UNE PLUIE
 !*********************************************************************

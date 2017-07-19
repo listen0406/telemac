@@ -17,11 +17,12 @@ ifdef SYSTEMROOT
 else
 	ifeq ($(shell uname),Linux)
 # GNU/Linux OS
-		MASC = mascaret mascaret.so
+#		MASC = mascaret mascaret.so
+		MASC = mascaret.so
 		FFLAGS = $(OPT) $(DBG) -I./Fox/objs/finclude/  -fPIC
 		CFLAGS = $(OPT) $(DBG) -I./Fox/objs/finclude/  -fPIC
-		LDFLAGS = $(OPT) $(DBG) -I./Fox/objs/finclude/ -static -L./Fox/objs/lib -lFoX_dom -lFoX_sax -lFoX_common -lFoX_utils -lFoX_fsys
-		LDFLAGSLIB = $(OPT) $(DBG) -I./Fox/objs/finclude/ -L./Fox/objs/lib -lFoX_dom -lFoX_sax -lFoX_common -lFoX_utils -lFoX_fsys
+#		LDFLAGS = $(OPT) $(DBG) -I./Fox/objs/finclude/ -static -L./Fox/objs/lib -lFoX_dom -lFoX_sax -lFoX_common -lFoX_utils -lFoX_fsys
+		LDFLAGSLIB = $(OPT) $(DBG) -I./Fox/objs/finclude/ -L./Fox/objs/lib -lFoX_dom -lFoX_sax -lFoX_common -lFoX_utils -lFoX_fsys -lFoX_wcml -lFoX_wkml -lFoX_wxml
 	else
 # Mac OSX
 		MASC = mascaretOSX mascaret.dylib
@@ -940,6 +941,8 @@ m_xindic_s.o: Modules/m_xindic_s.f90 m_precision.o m_message_c.o m_erreur_t.o m_
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_xindic_s.f90
 m_zbrent_i.o: ModulesMascaret/m_zbrent_i.f90 m_precision.o m_erreur_t.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	ModulesMascaret/m_zbrent_i.f90
+m_zone_frot_t.o: Modules/m_zone_frot_t.f90 m_precision.o
+	$(FC) $(FFLAGS) $(OTHERFLAGS) -c        Modules/m_zone_frot_t.f90
 m_zone_seche_t.o: Modules/m_zone_seche_t.f90 m_precision.o
 	$(FC) $(FFLAGS) $(OTHERFLAGS) -c	Modules/m_zone_seche_t.f90
 mailler.o: Pretrait/mailler.f90 m_precision.o m_parametre_c.o m_constantes_calcul_c.o m_profil_t.o m_maille_t.o m_erreur_t.o m_message_c.o m_traiter_erreur_i.o

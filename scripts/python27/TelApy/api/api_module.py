@@ -78,6 +78,7 @@ class ApiModule(object):
         self.tri = None
         self.coordx = None
         self.coordy = None
+        self.parallel_run = False
 
         self.user_fortran_lib = None
         self.user_fortran_lib_path = None
@@ -85,6 +86,7 @@ class ApiModule(object):
         rank = 0
         if comm is not None:
             rank = comm.Get_rank()
+            self.parallel_run = comm.Get_size() > 1
         if recompile:
             # Compiling API with user_fortran
             if user_fortran is not None:
@@ -115,6 +117,8 @@ class ApiModule(object):
         except Exception as execpt:
             if sys.platform.startswith('linux'):
                 ext = 'so'
+            elif sys.platform.startswith('darwin'):
+                ext = 'dylib'
             elif sys.platform.startswith('win'):
                 ext = 'dll'
             else:
@@ -233,7 +237,6 @@ class ApiModule(object):
         equation = ''
         try:
             equation = self.get("MODEL.EQUATION")
-            print( "equation "+equation )
             if 'VF' in equation:
                 ntimesteps = 1
         except Exception as e:
@@ -259,13 +262,13 @@ class ApiModule(object):
         self.coordx = np.zeros((self.nbnodes, ))
         self.coordy = np.zeros((self.nbnodes, ))
         for i in xrange(self.nbnodes):
-            self.coordx[i] = self.get('MODEL.X', i=i+1)
-            self.coordy[i] = self.get('MODEL.Y', i=i+1)
+            self.coordx[i] = self.get('MODEL.X', i=i, global_num=not(self.parallel_run))
+            self.coordy[i] = self.get('MODEL.Y', i=i, global_num=not(self.parallel_run))
         self.nelem = self.get('MODEL.NELEM')
         self.tri = np.zeros((self.nelem, 3), dtype=np.int)
         for i in xrange(self.nelem):
             for j in xrange(3):
-                self.tri[i, j] = self.get('MODEL.IKLE', i=i+1, j=j+1) - 1
+                self.tri[i, j] = self.get('MODEL.IKLE', i=i, j=j) - 1
         return self.coordx, self.coordy, self.tri
 
     def get_node(self, xval, yval):
@@ -279,7 +282,6 @@ class ApiModule(object):
         """
         pt_val = np.array([[xval, yval]])
         if self.coordx is None:
-            print( "[debug] get_node:get_mesh" )
             _, _, _ = self.get_mesh()
         xy_array = np.array([self.coordx, self.coordy]).transpose()
         return np.argmin(cdist(xy_array, pt_val))
@@ -338,7 +340,7 @@ class ApiModule(object):
             self.bottom = np.zeros((self.nbnodes, ))
             for i in xrange(self.nbnodes):
                 self.bottom[i] = \
-                    self.get('MODEL.BOTTOMELEVATION', i=i+1)
+                    self.get('MODEL.BOTTOMELEVATION', i=i)
         fig = plt.figure()
         if visu2d:
             plt.tripcolor(self.coordx, self.coordy, self.tri, self.bottom,
@@ -408,6 +410,11 @@ class ApiModule(object):
         if self.ierr != 0:
             print( self.get_error_message() )
             raise Exception("Error while getting variable %s dimension"%varname)
+        # If we have a string the first dimension is the size of the string
+        if vartype == "STRING":
+            ndim -= 1
+            dim1 = dim2
+            dim2 = dim3
 
         # Checking that index are within bound
         if ndim >= 1:
@@ -416,11 +423,11 @@ class ApiModule(object):
 
         if ndim >= 2:
             if not 0 <= j < dim2:
-                raise Exception("i=%i is not within [0,%i]"%(i, dim2))
+                raise Exception("j=%i is not within [0,%i]"%(i, dim2))
 
         if ndim == 3:
             if not 0 <= k < dim3:
-                raise Exception("i=%i is not within [0,%i]"%(i, dim3))
+                raise Exception("k=%i is not within [0,%i]"%(i, dim3))
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
@@ -431,7 +438,7 @@ class ApiModule(object):
                                                     i+1, j+1, k+1)
         elif "STRING" in vartype:
             tmp_value, self.ierr = self.api_get_string(self.my_id, varname,
-                                                       dim1)
+                                                       dim1, i+1, j+1)
             value = tmp_value.tostring().strip()
         elif "BOOLEAN" in vartype:
             value, self.ierr = self.api_get_boolean(self.my_id, varname,
@@ -478,11 +485,11 @@ class ApiModule(object):
 
         if ndim >= 2:
             if not 0 <= j < dim2:
-                raise Exception("i=%i is not within [0,%i]"%(i, dim2))
+                raise Exception("j=%i is not within [0,%i]"%(i, dim2))
 
         if ndim == 3:
             if not 0 <= k < dim3:
-                raise Exception("i=%i is not within [0,%i]"%(i, dim3))
+                raise Exception("k=%i is not within [0,%i]"%(i, dim3))
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
@@ -495,7 +502,8 @@ class ApiModule(object):
         elif "STRING" in vartype:
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim1 - len(value))
-            self.ierr = self.api_set_string(self.my_id, varname, tmp_str, dim1)
+            self.ierr = self.api_set_string(self.my_id, varname, tmp_str,
+                                            dim1, i+1, j+1)
         elif "BOOLEAN" in vartype:
             self.ierr = self.api_set_boolean(self.my_id, varname, value,
                                              i+1, j+1, k+1)
@@ -530,22 +538,22 @@ class ApiModule(object):
             res = np.full((dim1), self.get(varname, i=1))
             # Looping on all indexes
             for i in xrange(dim1):
-                res[i] = self.get(varname, i=i+1)
+                res[i] = self.get(varname, i=i)
         elif ndim == 2:
             # Initialising array
-            res = np.full((dim1, dim2), self.get(varname, i=1, j=1))
+            res = np.full((dim1, dim2), self.get(varname, i=0, j=0))
             # Looping on all indexes
             for i in xrange(dim1):
                 for j in xrange(dim2):
-                    res[i, j] = self.get(varname, i=i+1, j=j+1)
+                    res[i, j] = self.get(varname, i=i, j=j)
         elif ndim == 3:
             # Initialising array
-            res = np.full((dim1, dim2, dim3), self.get(varname, i=1, j=1, k=1))
+            res = np.full((dim1, dim2, dim3), self.get(varname, i=0, j=0, k=0))
             # Looping on all indexes
             for i in xrange(dim1):
                 for j in xrange(dim2):
                     for k in xrange(dim3):
-                        res[i, j, k] = self.get(varname, i=i+1, j=j+1, k=k+1)
+                        res[i, j, k] = self.get(varname, i=i, j=j, k=k)
         else:
             raise Exception("Getting array of a 0d variable!!\n\
                              Use basic get instead")
@@ -575,7 +583,7 @@ class ApiModule(object):
                                  %(str(values.shape), str((dim1,))))
             # Looping on all indexes
             for i in xrange(dim1):
-                self.set(varname, values[i], i=i+1)
+                self.set(varname, values[i], i=i)
         elif ndim == 2:
             # Initialising array
             if values.shape != (dim1, dim2):
@@ -584,7 +592,7 @@ class ApiModule(object):
             # Looping on all indexes
             for i in xrange(dim1):
                 for j in xrange(dim2):
-                    self.set(varname, values[i, j], i=i+1, j=j+1)
+                    self.set(varname, values[i, j], i=i, j=j)
         elif ndim == 3:
             # Initialising array
             if values.shape != (dim1, dim2, dim3):
@@ -594,7 +602,7 @@ class ApiModule(object):
             for i in xrange(dim1):
                 for j in xrange(dim2):
                     for k in xrange(dim3):
-                        self.set(varname, values[i, j, k], i=i+1, j=j+1, k=k+1)
+                        self.set(varname, values[i, j, k], i=i, j=j, k=k)
         else:
             raise Exception("Setting array of a 0d variable!!\n\
                              Use basic set instead")
@@ -627,10 +635,10 @@ class ApiModule(object):
             raise Exception("No points are within the polygon")
         # Build the numpy array
         res = np.full((len(points_in_poly)),
-                      self.get(varname, i=points_in_poly[0]+1))
+                      self.get(varname, i=points_in_poly[0]))
         # Looping on all the points that are within the polygon
         for i, point in enumerate(points_in_poly):
-            res[i] = self.get(varname, i=point+1)
+            res[i] = self.get(varname, i=point, global_num=not(self.parallel_run))
 
         return res
 
@@ -651,7 +659,7 @@ class ApiModule(object):
                                  self.coordx,
                                  self.coordy):
             if is_in_polygon(pt_x, pt_y, poly):
-                self.set(varname, value, i=i+1)
+                self.set(varname, value, i=i, global_num=not(self.parallel_run))
 
 
     def get_on_range(self, varname, irange, jrange="", krange=""):
@@ -678,11 +686,11 @@ class ApiModule(object):
             my_irange = decode_range(irange)
 
             # Initialising array
-            res = np.full((len(my_irange)), self.get(varname, i=1))
+            res = np.full((len(my_irange)), self.get(varname, i=0))
 
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
-                res[i] = self.get(varname, i=val_i+1)
+                res[i] = self.get(varname, i=val_i)
         elif ndim == 2:
             # Checking range
             if irange == "":
@@ -759,7 +767,7 @@ class ApiModule(object):
 
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
-                self.set(varname, values[i], i=val_i+1)
+                self.set(varname, values[i], i=val_i)
 
         elif ndim == 2:
             # Checking range

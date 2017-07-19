@@ -21,7 +21,7 @@ module M_LEC_GEOM_V3P0_I
 ! PROGICIEL : MASCARET        S. MANDELKERN
 !                             D. POIZAT
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
    interface
 

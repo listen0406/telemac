@@ -20,7 +20,7 @@ module M_CQINJ_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        C. RISSOAN          N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
    interface
 

@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 ! *********************************************************************
    !.................................................................................................................................
    ! Importation de l'etat Mascaret a partir du fichier natif contenant la ligne d'eau initiale
@@ -424,6 +424,14 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
       endif
       Etat%Q1(:) = Etat%Q(:)		! permet d'entrer le debit de la ligne d'eau initiale au premier pas de temps
 
+      if(.not.associated(Etat%V1)) allocate (Etat%V1(nb_sect), STAT = retour)
+      if (retour /= 0) then
+         Erreur = retour
+         ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.V1'
+         return
+      endif
+      Etat%V1(:) = W0    ! W0 = 0._DOUBLE
+
       if(.not.associated(Etat%Qdeverse)) allocate (Etat%Qdeverse(nb_sect), STAT = retour)
       if (retour /= 0) then
          Erreur = retour
@@ -447,6 +455,22 @@ subroutine INIT_ETAT_MASCARET(Erreur, Identifiant, NomFichier, Impression)
          return
       endif
       Etat%Q2(:) = W0    ! W0 = 0._DOUBLE
+
+      if(.not.associated(Etat%V2)) allocate (Etat%V2(nb_sect), STAT = retour)
+      if (retour /= 0) then
+         Erreur = retour
+         ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.V2'
+         return
+      endif
+      Etat%V2(:) = W0    ! W0 = 0._DOUBLE
+
+      if(.not.associated(Etat%Y)) allocate (Etat%Y(nb_sect), STAT = retour)
+      if (retour /= 0) then
+         Erreur = retour
+         ptrMsgsErreurs(Identifiant) = 'INIT_LIGNE_MASCARET - Unable to allocate State.Y'
+         return
+      endif
+      Etat%Y(:) = W0    ! W0 = 0._DOUBLE
 
       if(.not.associated(Etat%S1)) allocate (Etat%S1(nb_sect), STAT = retour)
       if (retour /= 0) then

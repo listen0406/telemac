@@ -23,7 +23,7 @@ module M_REZO_INTERFACE_I
 !                           E. BEN SLAMA
 !                           S. MANDELKERN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
    interface
 
@@ -87,7 +87,7 @@ module M_REZO_INTERFACE_I
 !                             E. BEN SLAMA    S. MANDELKERN
 !                             F. ZAOUI
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : 8.1.4               EDF-CEREMA
 ! *********************************************************************
 ! FONCTION :
 !

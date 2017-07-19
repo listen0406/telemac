@@ -20,7 +20,7 @@ MODULE M_DIFF_JCOUT_I
 !***********************************************************************
 ! PROGICIEL : MASCARET       F. DEMANGEON
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
   IMPLICIT NONE
   INTERFACE 

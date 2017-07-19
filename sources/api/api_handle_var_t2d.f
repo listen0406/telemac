@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T2D=42
+        INTEGER, PARAMETER :: NB_VAR_T2D=43
         CHARACTER(LEN=T2D_VAR_LEN),ALLOCATABLE :: VNAME_T2D(:)
         CHARACTER(LEN=T2D_INFO_LEN),ALLOCATABLE :: VINFO_T2D(:)
 !
@@ -236,6 +236,8 @@
           VALEUR = INST%NIT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           VALEUR = INST%LT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COMPLEO') THEN
+          VALEUR = INST%COMPLEO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELMAX') THEN
           VALEUR = INST%MESH%NELMAX
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
@@ -299,6 +301,8 @@
           INST%SIS%LEOPRD = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           INST%LT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COMPLEO') THEN
+          INST%COMPLEO = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(INDEX1)=VALEUR
         ELSE
@@ -321,18 +325,20 @@
       !PARAM INST   [IN,OUT]    THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
       !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM VALUELEN   [IN]    Length of the string
       !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
       !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_STRING_T2D_D
-     &     (INST, VARNAME, VALEUR, VALUELEN, IERR)
+     &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
         TYPE(INSTANCE_T2D),    INTENT(IN) :: INST
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -381,18 +387,20 @@
       !PARAM INST   [IN,OUT]    THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
       !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
       !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
       !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING_T2D_D
-     &     (INST, VARNAME, VALEUR, VALUELEN, IERR)
+     &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
         TYPE(INSTANCE_T2D),    INTENT(INOUT) :: INST
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -773,6 +781,12 @@
           NDIM = 0
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.COMPLEO') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.XNEBOR') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -1029,6 +1043,9 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.LT'
           VINFO_T2D(I) = 'CURRENT TIME STEP'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.COMPLEO'
+          VINFO_T2D(I) = 'GRAPHIC OUTPUT COUNTER'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.NBOR'
           VINFO_T2D(I) = 'GLOBAL NUMBER OF BOUNDARY POINTS'

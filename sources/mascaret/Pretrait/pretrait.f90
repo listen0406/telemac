@@ -73,7 +73,7 @@ subroutine  PRETRAIT                                       ( &
 ! PROGICIEL : MASCARET       S. MANDELKERN - N. GOUTAL
 !                            F. ZAOUI  
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 ! *********************************************************************
 !  FONCTION : LECTURE DU FICHIER CAS PAR APPEL DU LOGICIEL DAMOCLES.
 !----------------------------------------------------------------------
@@ -97,7 +97,7 @@ subroutine  PRETRAIT                                       ( &
    use M_PROFIL_T            ! Type  PROFIL_T
    use M_SINGULARITE_T       ! Type SINGULARITE_T
    use M_ZONE_SECHE_T        ! Type ZONE_SECHE_T
-   use M_ZONE_FROT_T         ! Type ZONE_SECHE_T
+   use M_ZONE_FROT_T         ! Type ZONE_FROT_T
 !TAPENADE--
    use M_DONNEES_CRUES_CALAGE_T ! type pour les donnees de crues
    use M_DONNEES_CALAGE_T       ! Donnees pour le calage automatique du Strickler
@@ -416,7 +416,7 @@ subroutine  PRETRAIT                                       ( &
    call DATE_S(chaine_date)
 
    if( VersionCode == 3 ) then
-      write(UniteListing,10000) ' 8.1.3 ', chaine_date
+      write(UniteListing,10000) ' 8.1.4 ', chaine_date
    endif
 
    if( VersionCode == 2 ) then
@@ -2184,7 +2184,8 @@ subroutine  PRETRAIT                                       ( &
       iprof = iprof_inf
       do while( ( X(isect) <  (Profil(iprof)%AbsAbs   - EPS4) ) .or.    &
                 ( X(isect) >= (Profil(iprof+1)%AbsAbs - EPS4) ) )
-         if( ( dabs(X(isect)- Profil(size(Profil(:)))%AbsAbs)) <= 0.0001_DOUBLE )  exit
+         if( ( dabs(X(isect)- Profil(size(Profil(:)))%AbsAbs)) <= 0.0001_DOUBLE ) exit
+
          iprof = iprof + 1
       end do
       XDT(isect) = ( X(isect) - Profil(iprof)%AbsAbs ) / ( Profil(iprof + 1)%AbsAbs - Profil(iprof)%AbsAbs )

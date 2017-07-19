@@ -20,7 +20,7 @@ MODULE M_APIMASCARET_STATIC
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
   use M_MASCARET_T
   implicit none
@@ -76,6 +76,8 @@ MODULE M_APIMASCARET_STATIC
 		TEST_INIT_AND_ID = 2
 		RETURN
 	  end if
+
+	  ptrMsgsErreurs(Identifiant) = ''
 	  
 	  RETURN
    end function TEST_INIT_AND_ID

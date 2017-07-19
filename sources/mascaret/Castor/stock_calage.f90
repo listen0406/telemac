@@ -34,7 +34,7 @@ subroutine STOCK_CALAGE( &
 !***********************************************************************
 !  PROGICIEL : MASCARET
 !
-!  VERSION : 8.1.3           EDF-CEREMA
+!  VERSION : 8.1.4           EDF-CEREMA
 !
 !  FONCTION :  STOCKAGE SUR FICHIER AU FORMAT `LIDO NON PERMANENT'
 !  --------    DES RESULTATS PROPRES A CASIER

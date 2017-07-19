@@ -20,7 +20,7 @@ module M_TRAITER_ERREUR_CASIER_I
 !***********************************************************************
 ! PROGICIEL : MASCARET       A. LEBOSSE     C. RISSOAN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
 interface TRAITER_ERREUR_CASIER
 

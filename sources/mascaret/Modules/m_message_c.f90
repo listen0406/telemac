@@ -20,7 +20,7 @@ module M_MESSAGE_C
 !***********************************************************************
 ! PROGICIEL : MASCARET       N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
 ! === CE MODULE CONTIENT LES MESSAGES D'ERREUR LONGS ET COURTS ===
 

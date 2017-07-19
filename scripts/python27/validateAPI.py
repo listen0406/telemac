@@ -243,4 +243,3 @@ if __name__ == "__main__":
                 shutil.rmtree(pathtotestcase+sep+i+sep+'tmp')
 
         fichier.write('my work is done '+'\n')
-

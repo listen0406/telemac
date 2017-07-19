@@ -20,7 +20,7 @@ module M_ZBRENT_I
 ! *********************************************************************
 ! PROGICIEL : MASCARET         J.-M. HERVOUET
 !
-! VERSION : 8.1.3                EDF-CEREMA
+! VERSION : 8.1.4                EDF-CEREMA
 ! *********************************************************************
    interface
 

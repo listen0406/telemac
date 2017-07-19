@@ -694,18 +694,20 @@
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
       !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM VALUELEN   [IN]    Length of the string
       !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
       !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_STRING_T2D(ID, VARNAME, VALEUR,
-     &             VALUELEN, IERR)
+     &             VALUELEN, INDEX1, INDEX2, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -713,7 +715,7 @@
         IF(IERR.NE.0) RETURN
 !
         CALL GET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                        VALUELEN, IERR)
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
 !
       END SUBROUTINE GET_STRING_T2D
 !
@@ -730,18 +732,20 @@
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
       !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
       !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
       !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
-      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING_T2D(ID, VARNAME, VALEUR,
-     &             VALUELEN, IERR)
+     &             VALUELEN, INDEX1, INDEX2, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -749,7 +753,7 @@
         IF(IERR.NE.0) RETURN
 !
         CALL SET_STRING_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME, VALEUR,
-     &                        VALUELEN, IERR)
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
 !
       END SUBROUTINE SET_STRING_T2D
 !

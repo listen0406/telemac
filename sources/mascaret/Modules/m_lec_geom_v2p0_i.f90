@@ -22,7 +22,7 @@ module M_LEC_GEOM_V2P0_I
 !                             A. LEBOSSE
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : 8.1.4              EDF-CEREMA
 !***********************************************************************
    interface
 

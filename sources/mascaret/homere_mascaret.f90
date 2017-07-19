@@ -25,7 +25,7 @@ program HOMERE_MASCARET
 !                             C.COULET
 !                             F. DEMANGEON
 !
-! VERSION : 8.1.3               EDF-CEREMA-ARTELIA
+! VERSION : 8.1.4               EDF-CEREMA-ARTELIA
 ! *********************************************************************
 ! Fonction : Programme Chef d'Orchestre, Execution pas a pas d'un des
 !            trois noyaux de calculs :
@@ -179,7 +179,7 @@ program HOMERE_MASCARET
    real(DOUBLE)    , dimension(:), pointer :: UNODE => null()   ! vitesse (etat mascaret)
    real(DOUBLE)    , dimension(:), pointer :: CNODE => null()   ! celerite (etat mascaret)
    integer         , dimension(:), pointer :: JGNODE => null()
-   integer         , dimension(:), pointer :: JDNODE => null()
+   integer         , dimension(:), pointer :: JDNODE=> null()
    integer         , dimension(:), pointer :: IFIGE => null()
    real(DOUBLE)    , dimension(:,:), pointer :: FLUX => null()
    real(DOUBLE)    , dimension(:)  , pointer :: DebitFlux => null()
@@ -360,7 +360,6 @@ program HOMERE_MASCARET
    real (DOUBLE)           ,dimension(:,:),pointer  :: FLUENT => null()
    real (DOUBLE)           ,dimension(:,:), pointer :: FLUSOR => null()
    real (DOUBLE)           ,dimension(:,:), pointer :: FLUSRC => null()
-   
 !--TAPENADE
 
    !======================== Instructions ========================
@@ -425,7 +424,7 @@ program HOMERE_MASCARET
    retour        = 0
    !Erreur%arbredappel = 'MAIN'
    Print *
-   Print * ,'MASCARET v8.1.3 == Copyright (C) 2000-2017 EDF-CEREMA =='
+   Print * ,'MASCARET v8.1.4 == Copyright (C) 2000-2017 EDF-CEREMA =='
    Print *
    Print * , 'Data File : ' // TRIM(FichierMotCle%Nom)
    Print *

@@ -27,7 +27,7 @@ subroutine DECODER_GEOM_CASIER ( &
 ! .....................................................................
 !  PROGICIEL : MASCARET          C. RISSOAN
 !
-!    VERSION : 8.1.3                     EDF-CEREMA
+!    VERSION : 8.1.4                     EDF-CEREMA
 ! .....................................................................
 !
 !

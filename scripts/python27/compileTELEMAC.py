@@ -217,64 +217,47 @@ def compileMascaretDependencies(cfg,cfgName):
             "compile mascaret C dependencies" )
       sys.exit(1)
 
-   srcName = path.join(cfg['root'],'sources','mascaret','Deriv','adstack.c')
-   objName = path.join(cfg['root'],'builds',cfgName,'lib','mascaret','adstack.o')
-   cmd = cfg['cmd_obj_c'].replace('<srcName>',srcName)
-   cmd = cmd.replace('<objName>',objName)
+   srcNames = []
+   srcNames.append('Deriv|adstack.c')
+   srcNames.append('API|cpp|apimascaret.c')
 
-   """
-   cmd = cfg['cmd_obj_c'].replace('<srcName>',
-                              path.join(cfg['root'],
-                                       'sources',
-                                       'mascaret',
-                                       'Deriv',
-                                       'adstack.c'))
-   cmd = cmd.replace('<objName>',path.join(cfg['root'],
-                                          'builds',
-                                          cfgName,
-                                          'lib',
-                                          'mascaret',
-                                          'adstack.o'))
-   """
-   mes = MESSAGES(size=10)
-   try:
-      if (isNewer(srcName,objName) == 1) and rebuild < 2:
-         print( '      +> There is no need to compile C object' )
-      else:
-         try:
-            tail,code = mes.runCmd(cmd,False)
-         except Exception as e:
-            raise Exception([filterMessage(
-                  {'name':'compileMascaretDepencies',
-                   'msg':'something went wrong, I am not sure why.\n'
-                  },e,bypass)])
-         if code != 0:
-            raise Exception([
-                  {'name':'compileMascaretDepencies',
-                   'msg':'Could not compile your file adstack'
-                  }])
-         print( '   - completed: ../sources/mascaret/Deriv/adstack.c' )
 
-   except Exception as e:
-      xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file for compilation: '+path.basename(srcName)+'\n         ... so it may have to be removed from the following cmdf file: '+cmdFile},e,options.bypass)])
+   for srcName in srcNames:
 
-   """
-   try:
-      tail,code = mes.runCmd(cmd,False)
-   except Exception as e:
-      raise Exception([filterMessage(
-            {'name':'compileMascaretDepencies',
-             'msg':'something went wrong, I am not sure why.\n'
-            },e,bypass)])
-   if code != 0:
-      raise Exception([
-            {'name':'compileMascaretDepencies',
-             'msg':'Could not compile your file adstack'
-            }])
+      objName = srcName.split('|')[-1].replace('.c','.o')
 
-   print( '   - completed: ../sources/mascaret/Deriv/adstack.c' )
-   """
-   HOMERES['HOMERE_MASCARET']['add'].append((path.dirname(objName),'adstack.o','mascaret'))
+      srcPath = path.join(cfg['root'],'sources','mascaret',*srcName.split('|'))
+      objPath = path.join(cfg['root'],'builds',cfgName,'lib','mascaret',objName)
+
+      cmd = cfg['cmd_obj_c'].replace('<srcName>',srcPath)
+      cmd = cmd.replace('<objName>',objPath)
+
+      mes = MESSAGES(size=10)
+      try:
+         if (isNewer(srcPath,objPath) == 1) and rebuild < 2:
+            print '      +> There is no need to compile C object'
+         else:
+            try:
+               tail,code = mes.runCmd(cmd,False)
+            except Exception as e:
+               raise Exception([filterMessage(
+                     {'name':'compileMascaretDepencies',
+                      'msg':'something went wrong, I am not sure why.\n'
+                     },e,bypass)])
+            if code != 0:
+               raise Exception([
+                     {'name':'compileMascaretDepencies',
+                      'msg':'Could not compile your file adstack'
+                     }])
+            print '   - completed: .../sources/mascaret/'+srcName.replace('|','/')
+
+      except Exception as e:
+         xcpts.addMessages([filterMessage({'name':'compileTELEMAC::main:\n      +> Could not find the following file \
+                                                   for compilation: '+path.basename(srcPath)+'\n         \
+                                                   ... so it may have to be removed from the following cmdf file: '+cmdFile
+                                          },e,options.bypass)])
+
+      HOMERES['HOMERE_MASCARET']['add'].append((path.dirname(objName),objName,'mascaret'))
 
 def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
    # ~~ Assumes that the source filenames are in lower case ~~~~~~~~
