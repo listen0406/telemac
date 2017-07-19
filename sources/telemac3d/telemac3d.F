@@ -1095,7 +1095,8 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  NGEO=T3D_FILES(T3DGEO)%LU)
+     &                  NGEO=T3D_FILES(T3DGEO)%LU,
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
       ENDIF
 !
@@ -1117,7 +1118,8 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
-     &                  NGEO=T3D_FILES(T3DGEO)%LU)
+     &                  NGEO=T3D_FILES(T3DGEO)%LU,
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH EN RESTART'
       ENDIF
 !
@@ -1184,7 +1186,8 @@
      &                  1,               ! NOMBRE DE PLAN /NA/
      &                  DATE,            ! DATE DEBUT
      &                  TIME,            ! HEURE DEBUT
-     &                  NGEO=T3D_FILES(T3DGEO)%LU)
+     &                  NGEO=T3D_FILES(T3DGEO)%LU,
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
 !
 !       2D OUTPUT

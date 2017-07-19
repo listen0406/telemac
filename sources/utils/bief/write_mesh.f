@@ -2,7 +2,7 @@
                      SUBROUTINE WRITE_MESH
 !                    *********************
 !
-     &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,NGEO)
+     &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,NGEO,GEOFORMAT)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -55,6 +55,7 @@
 !| TIME           |-->| 3 INTEGERS (HOUR, MINUTE, SECOND)
 !| NGEO           |-->| ID of the geometry file if given group
 !|                |   | informations are tranfered from it to nfile
+!| GEOFORMAT      |-->| Format of the geometry file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_WRITE_MESH => WRITE_MESH
@@ -71,6 +72,7 @@
       INTEGER, DIMENSION(3), INTENT(IN) :: DATE
       INTEGER, DIMENSION(3), INTENT(IN) :: TIME
       INTEGER, OPTIONAL,     INTENT(IN) :: NGEO
+      CHARACTER(LEN=8), OPTIONAL,  INTENT(IN) :: GEOFORMAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -119,7 +121,7 @@
 !
       DEALLOCATE(IPOBO)
 !
-      IF(PRESENT(NGEO)) THEN
+      IF(PRESENT(NGEO).AND.NCSIZE.LE.1.AND.GEOFORMAT.EQ.FFORMAT) THEN
         ! Transfering boundary information
         CALL GET_BND_NELEM(FFORMAT,NGEO,MESH%TYPELMBND,NELEBD,IERR)
         CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_NELEM')
@@ -130,7 +132,7 @@
         CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_CONNECTIVITYO')
 
         CALL TRANSFER_GROUP_INFO(FFORMAT, NGEO, NFILE, MESH%TYPELM,
-     &   MESH%TYPELMBND,IKLE_BND,NELEBD,2,.TRUE.,.TRUE.,IERR)
+     &   MESH%TYPELMBND,IKLE_BND,NELEBD,2,.TRUE.,.FALSE.,IERR)
         CALL CHECK_CALL(IERR,'WRITE_MESH:TRANSFER_GROUP_INFO')
         DEALLOCATE(IKLE_BND)
       ENDIF

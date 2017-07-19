@@ -536,7 +536,8 @@
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
-     &                  NGEO=SIS_FILES(SISGEO)%LU)
+     &                  NGEO=SIS_FILES(SISGEO)%LU,
+     &                  GEOFORMAT=SIS_FILES(SISGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_WRITE_MESH'
 !
 !   --- FILLS IN MASKEL BY DEFAULT

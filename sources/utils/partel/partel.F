@@ -184,7 +184,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: X(:), Y(:)
       DOUBLE PRECISION,ALLOCATABLE :: DATAVAL(:), DATAVAL_P(:)
       INTEGER, ALLOCATABLE :: KNOLG_P(:), IKLE_P(:), IKLE3D_P(:)
-      INTEGER, ALLOCATABLE :: KNOLG_BND_P(:)
+      INTEGER, ALLOCATABLE :: KNOGL_BND(:)
       INTEGER :: IERR, ITIME, IVAR
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
       INTEGER NELEBD, NELEBD_P
@@ -513,10 +513,10 @@
       NCSIZE =  1
 
       CALL VOISIN(IFABOR, NELEM2, NELEM2, 11, IKLE, NELEM2,
-     &                   NPOIN2, NACHB, NBOR(1:NPTFR), NPTFR, IT1, IT2)
+     &                   NPOIN2, NACHB, NBOR, NPTFR, IT1, IT2)
       DEALLOCATE(NACHB)
 !
-      CALL ELEBD (NELBOR, NULONE, KP1BOR, IFABOR, NBOR(1:NPTFR), IKLE,
+      CALL ELEBD (NELBOR, NULONE, KP1BOR, IFABOR, NBOR, IKLE,
      &                   NELEM2, IKLBOR, NELEM2, NELEM2,
      &                   NPOIN2, NPTFR, 11, LIHBOR, 2, IFANUM,
      &                   1, ISEGF, IT1, IT2, IT3 ,
@@ -1194,32 +1194,33 @@
         !
         ALLOCATE(IKLE_BND_P(NELEBD_P*NDP_BND),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:IKLE_BND_P')
-        ALLOCATE(LIHBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(LIHBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:LIHBOR_P')
-        ALLOCATE(LIUBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(LIUBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:LIUBOR_P')
-        ALLOCATE(LIVBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(LIVBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:LIVBOR_P')
-        ALLOCATE(HBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(HBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:HBOR_P')
-        ALLOCATE(UBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(UBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:UBOR_P')
-        ALLOCATE(VBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(VBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:VBOR_P')
-        ALLOCATE(CHBORD_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(CHBORD_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:CHBORD_P')
-        ALLOCATE(LITBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(LITBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:LITBOR_P')
-        ALLOCATE(TBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(TBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:TBOR_P')
-        ALLOCATE(ATBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(ATBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:ATBOR_P')
-        ALLOCATE(BTBOR_P(NELEBD_P),STAT=IERR)
+        ALLOCATE(BTBOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:BTBOR_P')
-        ALLOCATE(KNOLG_BND_P(NELEBD_P),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'PARTEL:KNOLG_BND_P')
+        ALLOCATE(KNOGL_BND(NELEBD),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:KNOGL_BND')
         J = 0
         DO K=1,NELEBD
+          KNOGL_BND(K) = 0
           ! If both point of the segment are in the partition then the segment is in the partition
           FULLY_IN = .TRUE.
           DO L=1,NDP_BND
@@ -1230,45 +1231,39 @@
           ENDDO
           IF(FULLY_IN) THEN
             J = J + 1
-            M = IKLE_BND(K)
-            DO N=1,NPTFR
-              IF(NBOR(N).EQ.M) EXIT
-            ENDDO
-            LIHBOR_P(J) = LIHBOR(N)
-            LIUBOR_P(J) = LIUBOR(N)
-            LIVBOR_P(J) = LIVBOR(N)
-            LITBOR_P(J) = LITBOR(N)
             DO L=1,NDP_BND
               M = IKLE_BND(K+(L-1)*NELEBD)
               IKLE_BND_P(J+(L-1)*NELEBD_P) = KNOGL(M,I)
-              DO N=1,NPTFR
-                IF(NBOR(N).EQ.M) EXIT
-              ENDDO
-              LIHBOR_P(J) = MIN(LIHBOR_P(J),LIHBOR(N))
-              LIUBOR_P(J) = MIN(LIUBOR_P(J),LIUBOR(N))
-              LIVBOR_P(J) = MIN(LIVBOR_P(J),LIVBOR(N))
-              LITBOR_P(J) = MIN(LITBOR_P(J),LITBOR(N))
             ENDDO
-
-            HBOR_P(J) = HBOR(K)
-            UBOR_P(J) = UBOR(K)
-            VBOR_P(J) = VBOR(K)
-            CHBORD_P(J) = CHBORD(K)
-            TBOR_P(J) = TBOR(K)
-            ATBOR_P(J) = ATBOR(K)
-            BTBOR_P(J) = BTBOR(K)
-            KNOLG_BND_P(J) = K
+            KNOGL_BND(K) = J
           ENDIF
+        ENDDO
+!
+        K = 0
+        DO J=1,NPTFR
+          IF(KNOGL(NBOR(J),I).EQ.0) CYCLE
+          K = K + 1
+          HBOR_P(K) = HBOR(J)
+          UBOR_P(K) = UBOR(J)
+          VBOR_P(K) = VBOR(J)
+          CHBORD_P(K) = CHBORD(J)
+          TBOR_P(K) = TBOR(J)
+          ATBOR_P(K) = ATBOR(J)
+          BTBOR_P(K) = BTBOR(J)
+          LIHBOR_P(K) = LIHBOR(J)
+          LIUBOR_P(K) = LIUBOR(J)
+          LIVBOR_P(K) = LIVBOR(J)
+          LITBOR_P(K) = LITBOR(J)
         ENDDO
         ! Transfering group information from geometry to result file
         CALL TRANSFER_GROUP_PART_INFO(FFORMAT,NINP,NOUT,
      &           TYP_BND_ELEM, IKLE_BND_P, NELEBD_P, NDP_BND,
-     &           NELEBD, KNOLG_BND_P, .TRUE., NPOIN, NPOIN_P(I),
+     &           NELEBD, KNOGL_BND, .TRUE., NPOIN, NPOIN_P(I),
      &           KNOLG(:,I), IERR)
         CALL CHECK_CALL(IERR,'PARTEL:TRANSFER_GROUP_PART_INFO')
 
         CALL SET_BND(FFORMAT,NOUT,TYP_BND_ELEM,NELEBD_P,NDP_BND,
-     &               IKLE_BND_P,LIHBOR_P,LIUBOR_P,
+     &               IKLE_BND_P,NPTFR_P(I),LIHBOR_P,LIUBOR_P,
      &               LIVBOR_P,HBOR_P,UBOR_P,VBOR_P,CHBORD_P,
      &               LITBOR_P,TBOR_P,ATBOR_P,BTBOR_P,IERR)
         CALL CHECK_CALL(IERR,'PARTEL:SET_BND')
@@ -1288,7 +1283,7 @@
         DEALLOCATE(TBOR_P)
         DEALLOCATE(ATBOR_P)
         DEALLOCATE(BTBOR_P)
-        DEALLOCATE(KNOLG_BND_P)
+        DEALLOCATE(KNOGL_BND)
 !
 ! TIME STAMP (SECONDS)
 !

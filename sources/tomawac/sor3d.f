@@ -149,7 +149,8 @@
      &                NPLAN,      ! NUMBER OF PLANES
      &                DATE,       ! START DATE
      &                TIME,       ! START TIME
-     &                NGEO=WAC_FILES(WACGEO)%LU)
+     &                NGEO=WAC_FILES(WACGEO)%LU,
+     &                GEOFORMAT=WAC_FILES(WACGEO)%FMT)
 !
 ! WRITES TIME
 !
