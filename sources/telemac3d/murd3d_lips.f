@@ -38,6 +38,11 @@
 !+   Old volumes and new volumes were not correctly set in case of
 !+   sub-steps, i.e. when NSP_DIST>1, causing a loss of tracer mass.
 !
+!history J-M HERVOUET (EDF LAB, LNHE)
+!+     10/07/2017
+!+     V7P3
+!+   Treatment of explicit source term S0F added.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
 !| BEDBOU         |-->| OPEN BOUNDARY CONDITIONS ON THE BED
@@ -187,6 +192,8 @@
       DOUBLE PRECISION :: SECU,C,XSUR6,LOCALMIN,LOCALMAX,COEF
       DOUBLE PRECISION :: H1,H2,H3,H4,H5,H6,SURNSP,DDT
       TYPE(SLVCFG)     :: SLVPSI
+!
+      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT,FXMATPAR,SUR2VOL
 !> SEB @ HRW, JR @ RWTH, CG @ EDF: ALGORITHMIC DIFFERENTIATION
@@ -835,6 +842,25 @@
 !----------------------------------------------------------------------
 !
       ENDDO
+!
+!-----------------------------------------------------------------------
+!
+!     EXPLICIT SOURCE TERMS
+!
+      IF(S0F%TYPR.NE.'0') THEN
+        DO IP=1,NPOIN3
+          IF(VOLU(IP).GT.EPS) THEN
+            FC(IP)=FC(IP)+DT*S0F%R(IP)/VOLU(IP)
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     IMPLICIT SOURCE TERMS ???
+!
+!-----------------------------------------------------------------------
+!
 !
       IF(INFOR) THEN
         IF(LNG.EQ.1) WRITE(LU,902) NSP_DIST
