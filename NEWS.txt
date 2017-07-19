@@ -4,6 +4,7 @@ Release V7P2R1 (21 Apr 2017)
 Bug fixes
 ---------------------
 
+- Fix Definition of UL moved out the test IF(LT.EQ.0) THEN... (after a post by Qilong Bi).
 - Fix In Tomawac limwac is called after computation and before output
 - Fix In scripts Correction of bug for myplot1d.py (mpl.rcdefaults() remains after update of user deco)
 - Fix in Mascaret: Pointer initializations

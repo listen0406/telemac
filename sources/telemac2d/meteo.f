@@ -67,6 +67,12 @@
 !+  can be used by the other modules. This makes it possible to
 !+  remove subsequent calls to INTERPMETEO in TELEMAC3D
 !
+!history J.-M. HERVOUET (RETIRED)
+!+        01/07/2017
+!+        V7P2
+!+  Setting of UL moved outside the test IF(LT.EQ.0)... After a post by
+!+  Qilong Bi (thanks Qilong...).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| ATMOS          |-->| YES IF PRESSURE TAKEN INTO ACCOUNT
@@ -148,16 +154,14 @@
 !
 !-----------------------------------------------------------------------
 !
+      UL = FILES(ATMFILEA)%LU
+
 !     AT FIRST TIMESTEP
 !
       IF(LT.EQ.0) THEN
 !
         UL = FILES(ATMFILEA)%LU
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
         PI = 4.D0 * ATAN( 1.D0 )
-!        PI = ACOS(-1.D0) ! ACOS NOT DIFFERENTIABLE
-!< SEB @ HRW, JR @ RWTH
-!
 !       ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
 !
         IF(ATMOS.OR.WATER_QUALITY) THEN
