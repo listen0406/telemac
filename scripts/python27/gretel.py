@@ -68,6 +68,10 @@ if __name__ == "__main__":
              dest="resFileFmt",
              default='SERAFIN',
              help="Format of the geometry file(SERAFIN,SERAFIND or MED), default is SERAFIN" )
+   parser.add_argument("--bnd-file",
+             dest="bndFile",
+             default='T2DCLI',
+             help="Name of the boundary file" )
    parser.add_argument("--ncsize",
              dest="ncsize",
              default=8,
@@ -127,6 +131,7 @@ if __name__ == "__main__":
       with open(args.inputFile,'r') as f:
          geoFile = f.readline().strip('\n')
          geoFileFmt = f.readline().strip('\n')
+         bnd = f.readline().strip('\n')
          resFile = f.readline().strip('\n')
          resFileFmt = f.readline().strip('\n')
          ncsize = f.readline().strip('\n')
@@ -134,6 +139,7 @@ if __name__ == "__main__":
    else:
       geoFile = args.geoFile
       geoFileFmt = args.geoFileFmt
+      bnd = args.bndFile
       resFile = args.resFile
       resFileFmt = args.resFileFmt
       ncsize = args.ncsize
@@ -144,7 +150,7 @@ if __name__ == "__main__":
    grecmd = getGretelCmd(pbin,cfg)
    # Running paritionning
 
-   runGRETEL(grecmd,resFile,resFileFmt,geoFile,geoFileFmt,ncsize,nplan,False)
+   runGRETEL(grecmd,resFile,resFileFmt,geoFile,geoFileFmt,bnd,ncsize,nplan,False)
 
    print( '\n\nMy work is done\n\n' )
    sys.exit(0)
