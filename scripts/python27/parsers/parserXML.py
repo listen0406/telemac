@@ -52,7 +52,7 @@
 """@history 27/05/2014 -- Sebastien E. Bourban:
          Major modification to the looping logic of the XML file.
          Instead of split ACTIONs, GETs, PLOTs, ... it now does these in order
-            of appreance in the XML file.
+            of appearance in the XML file.
 """
 """@brief
 """
@@ -74,7 +74,7 @@ import math
 # ~~> dependencies from within pytel/parsers
 from parserKeywords import scanDICO,scanCAS,readCAS,rewriteCAS,translateCAS, getCASLang,getKeyWord,setKeyValue, getIOFilesSubmit
 from parserSortie import getLatestSortieFiles
-from parserXCAS import scan_xcas
+from parserMASCARET import scan_xcas
 #from parserCSV import getVariableCSV,putDataCSV,addColumnCSV
 from parserFortran import getPrincipalWrapNames,filterPrincipalWrapNames
 # ~~> dependencies towards the root of pytel
