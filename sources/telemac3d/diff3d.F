@@ -10,7 +10,7 @@
      & NPOIN2,NPOIN3,INCHYD,SEM3D,YASEM3D,IT1,NPTFR3,NBOR3,MASKPT,
      & TRAV3,MESH2D,MESH3D,MTRA1,MTRA2,IELM3,MSUPG,IELM2H,IELM2V,
      & MDIFF,MATR2H,MASKBR,SVIDE,MSK,MASKEL,H,
-     & NPLAN,OPTBAN,OPTDIF,TETADI,YAWCC,WCC,AGGLOD,VOLU,
+     & NPLAN,OPTBAN,TETADI,YAWCC,WCC,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,VELOCITY,RAIN,PLUIE,TRAIN,
      & SIGMAG,IPBOT,SETDEP,OPTSOU)
 !
@@ -171,7 +171,6 @@
 !| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
 !| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
 !|                |   | MODIFIED AND PIECE-WISE LINEAR
-!| OPTDIF         |-->| OPTION FOR THE DIFFUSION OF F
 !| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
 !| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
 !| S0F            |<->| EXPLICIT SOURCE TERM (DIM=F/T)
@@ -195,10 +194,7 @@
 !| T3_02          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
 !| T3_03          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
 !| T3_04          |<->| BIEF_OBJ STRUCTURE FOR LOCAL WORK
-!| TETADI         |<->| IMPLICITATION COEFFICIENT OF THE DIAGONAL
-!|                |   | OF DIFFUSION IF OPTDIF = 2
-!|                |   | IMPLICITATION COEFFICIENT OF DIFFUSION
-!|                |   | IF OPTDIF = 1
+!| TETADI         |<->| IMPLICITATION COEFFICIENT OF DIFFUSION
 !| TETASUPG       |-->| IMPLICITATION COEFFICIENT FOR SUPG
 !| TRAIN          |-->| VALUE OF TRACER IN RAIN
 !| TRAV3          |<->| 3D WORK ARRAYS
@@ -230,7 +226,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,OPTDIF,NSCE
+      INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,NSCE
       INTEGER, INTENT(IN)             :: NPOIN2,SETDEP,OPTSOU
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FD,FC,FN,S0F,S1F,VISCF
       TYPE(BIEF_OBJ), INTENT(IN)      :: LIFBOL,LIFBOF,LIFBOS
@@ -269,7 +265,6 @@
 !-----------------------------------------------------------------------
 !
       NITERD = SLVDIF%NITMAX
-      IF(OPTDIF.EQ.2) TETADI = 0.D0
 !
 !=======================================================================
 !   MASS MATRIX
@@ -513,20 +508,16 @@
 !
 !=======================================================================
 !
-        IF(OPTDIF.EQ.1) THEN
+!       SEMI-IMPLICITATION OF THE DIFFUSION
 !
-!         SEMI-IMPLICITATION OF THE DIFFUSION
-!
-          IF(TETADI.LT.0.999D0) THEN
-!           IF(TETADI.GT.0.001) THEN
-            CALL MATVEC ('X=X+CAY  ',SEM3D,MDIFF,FN,
-     &                   (TETADI-1.D0)/SIGMAF,MESH3D)
-          ENDIF
-!         IF TETADI=0, NO NEED TO ADD MDIFF
-          IF(TETADI.GT.0.001D0) THEN
-            CALL OM('M=M+CN  ',MTRA2,MDIFF,SVIDE,TETADI/SIGMAF,MESH3D)
-          ENDIF
-!
+        IF(TETADI.LT.0.999D0) THEN
+!         IF(TETADI.GT.0.001) THEN
+          CALL MATVEC ('X=X+CAY  ',SEM3D,MDIFF,FN,
+     &                 (TETADI-1.D0)/SIGMAF,MESH3D)
+        ENDIF
+!       IF TETADI=0, NO NEED TO ADD MDIFF
+        IF(TETADI.GT.0.001D0) THEN
+          CALL OM('M=M+CN  ',MTRA2,MDIFF,SVIDE,TETADI/SIGMAF,MESH3D)
         ENDIF
 !
 ! TAKES THE IMPLICIT BOUNDARY TERMS INTO ACCOUNT (FRICTION FOR EXAMPLE)
@@ -648,7 +639,7 @@
 !
 !=======================================================================
 !
-      IF(SCHCF.EQ.ADV_SUP.AND.OPTDIF.EQ.1) THEN
+      IF(SCHCF.EQ.ADV_SUP) THEN
         IF(MTRA2%TYPEXT.EQ.'S') THEN
           CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
         ENDIF
@@ -763,72 +754,26 @@
 !
 !-----------------------------------------------------------------------
 !
-!---> IMPLICIT DIFFUSION (STANDARD)
+!---> IMPLICIT DIFFUSION
 !
-      IF(OPTDIF.EQ.1) THEN
-!
-        CALL DIRI01(FD,MTRA2,SEM3D,T3_03,IT1%I,T3_01,T3_02,MESH3D,
-     &              KDIR,MSK,MASKPT)
+      CALL DIRI01(FD,MTRA2,SEM3D,T3_03,IT1%I,T3_01,T3_02,MESH3D,
+     &            KDIR,MSK,MASKPT)
 !
 !   SOLVES THE LINEAR SYSTEM:
 !
-        IF(TETADI.GT.0.001D0.OR.SCHCF.EQ.ADV_SUP) THEN
+      IF(TETADI.GT.0.001D0.OR.SCHCF.EQ.ADV_SUP) THEN
 !##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
-          CALL AD_SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
-     &                INFO, MESH3D, MTRA1)
+        CALL AD_SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
+     &              INFO, MESH3D, MTRA1)
 #else
-          CALL SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
-     &                INFO, MESH3D, MTRA1)
+        CALL SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
+     &              INFO, MESH3D, MTRA1)
 #endif
 !##< SEB @ HRW
-        ELSE
-          IF(NCSIZE.GT.1) CALL PARCOM(MTRA2%D,2,MESH3D)
-          CALL OS('X=Y/Z   ',FD,SEM3D,MTRA2%D,0.D0,2,0.D0,1.D-10)
-        ENDIF
-!
-!---> EXPLICIT DIFFUSION / PARTIAL IMPLICITATION OF 2XDIAGONAL
-!
-      ELSEIF(OPTDIF.EQ.2) THEN
-!---> BACKS UP IF NITERD> 1
-        CALL OS( 'X=Y     ' , T3_04 , SEM3D , SVIDE , C )
-!---> NITER=1
-        CALL OS('X=CY    ',T3_01,MDIFF%D,T3_01,2.D0/SIGMAF )
-        CALL OM( 'M=M+D   ',MTRA2,MTRA2,T3_01,C,MESH3D)
-! CALL OM( 'M=N     ',MTRA1,MTRA2,MTRA2,C,MESH3D)
-!
-        CALL MATVEC
-     &       ('X=X+CAY ',SEM3D,MDIFF,FN,-1.D0/SIGMAF,MESH3D)
-        CALL OS('X=X+CYZ ',SEM3D,FN,MDIFF%D,2.D0/SIGMAF)
-!
-        CALL DIRI01(FD,MTRA2,SEM3D,T3_03,IT1%I,T3_01,T3_02,MESH3D,
-     &            KDIR,MSK,MASKPT)
-!
-!-->  SOLVES THE LINEAR SYSTEM:
-!
-        CALL LUMP(T3_01, MTRA2, MESH3D, 1.D0)
-        CALL OS( 'X=Y/Z   ' , FD , SEM3D , T3_01 , C )
-!
-!---> GAUSS-SEIDEL ITERATIONS
-!
-        IF(NITERD.GE.2) THEN
-        DO ITERD = 2,NITERD
-          CALL OS( 'X=Y     ' , SEM3D , T3_04 , SVIDE , C )
-          CALL MATVEC
-     &       ('X=X+CAY ',SEM3D,MDIFF,FD,-1.D0/SIGMAF,MESH3D)
-          CALL OS('X=X+CYZ ',SEM3D,FD,MDIFF%D,2.D0/SIGMAF)
-!
-          CALL DIRI01(FD,MTRA2,SEM3D,T3_03,IT1%I,T3_01,T3_02,MESH3D,
-     &              KDIR,MSK,MASKPT)
-!
-!---> SOLVES THE DIAGONAL LINEAR SYSTEM:
-!
-          CALL LUMP(T3_01, MTRA2, MESH3D, 1.D0)
-          CALL OS( 'X=Y/Z   ' , FD , SEM3D , T3_01 , C )
-!
-        ENDDO
-        ENDIF
-!
+      ELSE
+        IF(NCSIZE.GT.1) CALL PARCOM(MTRA2%D,2,MESH3D)
+        CALL OS('X=Y/Z   ',FD,SEM3D,MTRA2%D,0.D0,2,0.D0,1.D-10)
       ENDIF
 !
 !=======================================================================

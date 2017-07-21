@@ -1,6 +1,11 @@
 Trunk (Unreleased)
 ===========================
 
+- TELEMAC-3D: remove the option OPTDIF to keep only one formulation
+  (OPTDIF could take the values 1 or 2 but the
+  option 2 did not seem to bring improvements compared to the option 1.
+  It was was not used in any test-case, neither documented so we only kept
+  the option 1 in the code.)
 - STBTEL: Now refining the boundary conditions as well as the mesh
   Available through the script convertert.py as well
 - Addons: Adding vim-syntax for .cas and .dico files

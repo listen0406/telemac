@@ -4793,29 +4793,6 @@ The possible choices are:
 \item TETRAHEDRON: the same but prisms are split into tetrahedrons.
 \end{itemize}'
 /
-NOM = 'OPTION POUR LA DIFFUSION'
-NOM1 = 'OPTION FOR THE DIFFUSION'
-TYPE = ENTIER
-INDEX = 93
-MNEMO = 'OPTDIF'
-TAILLE = 0
-DEFAUT  = 1
-DEFAUT1 = 1
-RUBRIQUE = 'PARAMETRES NUMERIQUES';'GENERAL'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS';'GENERAL'
-NIVEAU = 1
-AIDE = 'Fixe le type de resolution de l''etape de diffusion.
-Les choix possibles sont :
-\begin{itemize}
-\item 1 : diffusion implicite ;
-\item 2 : decouplee horizontale-verticale.
-\end{itemize}'
-AIDE1= 'Option to solve the diffusion step. Possible choices are:
-\begin{itemize}
-\item 1: implicit diffusion,
-\item 2: splitting horizontal-vertical.
-\end{itemize}'
-/
 NOM = 'IMPLICITATION POUR LA DIFFUSION'
 NOM1 = 'IMPLICITATION FOR DIFFUSION'
 TYPE = REEL

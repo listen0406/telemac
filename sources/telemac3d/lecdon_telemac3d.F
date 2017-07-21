@@ -660,7 +660,6 @@
       MARTIM(1)     = MOTINT( ADRESS(1,92) )
       MARTIM(2)     = MOTINT( ADRESS(1,92) + 1 )
       MARTIM(3)     = MOTINT( ADRESS(1,92) + 2 )
-      OPTDIF        = MOTINT( ADRESS(1,93) )
 !     HYDSTEP       = MOTINT( ADRESS(1,94) )
       NBUSE         = MOTINT( ADRESS(1,58) )
       OPTBUSE       = MOTINT( ADRESS(1,57) )
