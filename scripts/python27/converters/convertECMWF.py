@@ -465,16 +465,16 @@ class ECMWF():
       # ecmwfdata.variables['sp'].missing_value
 
       if self.typ == 'wave':
+         # ~~> WAVE HEIGHT == 'swh'
+         var2d = np.swapaxes( ecmwfdata.variables['swh'][itime][:], 0,1).ravel()
+         varof = ecmwfdata.variables['swh'].add_offset
+         varsf = ecmwfdata.variables['swh'].scale_factor
+         self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
+
          # ~~> SIGNIFICANT WAVE PERIOD == 'mwp'
          var2d = np.swapaxes( ecmwfdata.variables['mwp'][itime][:], 0,1).ravel()
          varof = ecmwfdata.variables['mwp'].add_offset
          varsf = ecmwfdata.variables['mwp'].scale_factor
-         self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
-
-         # ~~> MEAN WAVE DIRECTION == 'mwd'
-         var2d = np.swapaxes( ecmwfdata.variables['mwd'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['mwd'].add_offset
-         varsf = ecmwfdata.variables['mwd'].scale_factor
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> MEAN WAVE DIRECTION == 'mwd'
@@ -558,7 +558,9 @@ Download ECMWF data into a SELAFIN file
       '''),
       usage=' (--help for help)\n---------\n      =>  %(prog)s [options] rootname\n---------',
       epilog=('''\nexamples:\n---------
-1:    => convertECMWF.py --from 2011-02-15 --stop 2011-06-15 --bl 34,140 --tr 41,147 ecmwf-4m.slf
+1:    => convertECMWF.py --from 2011-02-15 --stop 2011-02-20 --bl 34,140 --tr 41,147 --dataset interm --stream wave ecmwf-erai-atm-5d.slf
+2:    => convertECMWF.py --from 2011-02-15 --stop 2011-02-20 --bl 34,140 --tr 41,147 --dataset interm --stream oper ecmwf-erai-wav-5d.slf
+3:    => convertECMWF.py --from 2011-02-15 --stop 2011-02-20 --bl 34,140 --tr 41,147 --dataset era5 --stream wave ecmwf-era5-wav-5d.slf
 ---------'''))
    parser.add_argument(\
       "rootName",default='',
@@ -576,8 +578,12 @@ Download ECMWF data into a SELAFIN file
       "--tr",dest="trcorner",default=None,required=True,
       help="specify the top right corner (27,-110)" )
    parser.add_argument(\
-     "--dataset",dest="dataset",default='oper',
-     help="type of dataset requested either 'oper' (atmospheric) or 'wave' (waves), etc.")
+      "--dataset",dest="dataset",default='interim',
+      choices=set(("interim", "era5")),
+      help="type of dataset requested either 'interim' or 'era5', depending on periods and resolution, etc.")
+   parser.add_argument(\
+      "--stream",dest="stream",default='oper',
+      help="type of stream requested either 'oper' (atmospheric) or 'wave' (waves), etc.")
    options = parser.parse_args()
 
    # Arbitrary 6-day period
@@ -608,33 +614,53 @@ Download ECMWF data into a SELAFIN file
 
    # rootName
    #if len(args) != 1:
-   #   print( '... only one file name is necessary to capture the processed dataset.\n\n' )
+   #   print( '... only one file name is necessary to capture the processed stream.\n\n' )
    #   sys.exit(1)
    rootName = options.rootName #args[-1]
    head,tail = path.splitext(rootName)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Making a request ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   req = {
-          'dataset' : "interim",
-          'step'    : "0",
-          'number'  : "all",
-          'levtype' : "sfc",
-          'date'    : "2011-02-15/to/2011-06-15",
-          'time'    : "00/06/12/18",
-          # 'origin'  : "all",
-          'type'    : "an",
-          'param'   : "134.128/165.128/166.128/167.128", # because these are ambigous: "ap/u10/v10/t2m"
-          'area'    : "41/140/34/147",
-          'grid'    : "0.125/0.125",
-          'target'  : head+'.nc',
-          'format'  : 'netcdf',
-          'class'   : "ei",
-          'stream'  : options.dataset
-          }
+   if options.dataset == 'interim':
+      req = {
+         'dataset' : "interim",
+         'step'    : "0",
+         'number'  : "all",
+         'levtype' : "sfc",      # surface or single level
+         'date'    : "2011-02-15/to/2011-06-15",
+         'time'    : "00/06/12/18",
+         # 'origin'  : "all",
+         'type'    : "an",       # analysis
+         'param'   : "134.128/165.128/166.128/167.128", # because these are ambigous: "ap/u10/v10/t2m"
+         'area'    : "41/140/34/147",
+         'grid'    : "0.125/0.125",
+         'target'  : head+'.nc',
+         'format'  : 'netcdf',
+         'class'   : "ei",
+         'stream'  : options.stream
+      }
+   elif options.dataset == 'era5':
+      req = {
+         'dataset' : "era5",
+         'step'    : "0",
+         'number'  : "all",
+         'levtype' : "sfc",      # surface or single level
+         'date'    : "2011-02-15/to/2011-06-15",
+         'time'    : "00/01/02/03/04/05/06/07/08/09/10/11/12/13/14/15/16/17/18/19/20/21/22/23",
+         # 'origin'  : "all",
+         'type'    : "an",       # analysis
+         'param'   : "134.128/165.128/166.128/167.128", # because these are ambigous: "ap/u10/v10/t2m"
+         'area'    : "41/140/34/147",
+         'grid'    : "0.125/0.125",
+         'target'  : head+'.nc',
+         'format'  : 'netcdf',
+         'class'   : "ea",
+         'stream'  : options.stream
+      }
+
    req['date'] = options.tfrom + '/to/' + options.tstop
    req['area'] = options.blcorner.replace(',','/') + '/' + options.trcorner.replace(',','/')
-   if options.dataset == 'wave': req['param'] = "swh/mwp/mwd"
+   if options.stream == 'wave': req['param'] = "swh/mwp/mwd"
    else: req['param'] = "134.128/165.128/166.128/167.128"
 
    print( '\n\n'+72*'~'+'\n' )
