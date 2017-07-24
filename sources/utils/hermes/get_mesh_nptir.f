@@ -31,15 +31,16 @@
 !
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
-      INTEGER,          INTENT(INOUT) :: NPTIR
+      INTEGER,          INTENT(OUT) :: NPTIR
       INTEGER,          INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      NPTIR = 0
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_MESH_NPTIR_SRF(FID, NPTIR, IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_MESH_NPTIR_MED(FID, NPTIR, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

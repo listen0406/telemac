@@ -466,6 +466,8 @@ files: interface_hermes.f
   get_mesh_coord.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

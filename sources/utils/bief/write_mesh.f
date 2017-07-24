@@ -2,7 +2,7 @@
                      SUBROUTINE WRITE_MESH
 !                    *********************
 !
-     &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME)
+     &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,NGEO,GEOFORMAT)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -53,6 +53,9 @@
 !| NPLAN          |-->| NUMBER OF PLANES (3D)
 !| DATE           |-->| 3 INTEGERS (YEAR, MONTH, DAY)
 !| TIME           |-->| 3 INTEGERS (HOUR, MINUTE, SECOND)
+!| NGEO           |-->| ID of the geometry file if given group
+!|                |   | informations are tranfered from it to nfile
+!| GEOFORMAT      |-->| Format of the geometry file
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_WRITE_MESH => WRITE_MESH
@@ -68,11 +71,15 @@
       TYPE(BIEF_MESH),       INTENT(IN) :: MESH
       INTEGER, DIMENSION(3), INTENT(IN) :: DATE
       INTEGER, DIMENSION(3), INTENT(IN) :: TIME
+      INTEGER, OPTIONAL,     INTENT(IN) :: NGEO
+      CHARACTER(LEN=8), OPTIONAL,  INTENT(IN) :: GEOFORMAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER :: IERR, I, NDP
       INTEGER, ALLOCATABLE :: IPOBO(:)
+      INTEGER, ALLOCATABLE :: IKLE_BND(:)
+      INTEGER :: NELEBD
 !
 !-----------------------------------------------------------------------
 !
@@ -113,6 +120,24 @@
       ENDIF
 !
       DEALLOCATE(IPOBO)
+!
+      IF(PRESENT(NGEO)) THEN
+        IF(NCSIZE.LE.1.AND.GEOFORMAT.EQ.FFORMAT) THEN
+          ! Transfering boundary information
+          CALL GET_BND_NELEM(FFORMAT,NGEO,MESH%TYPELMBND,NELEBD,IERR)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_NELEM')
+          ! Getting boundary connectivity
+          ALLOCATE(IKLE_BND(NELEBD*2), STAT=IERR)
+          CALL GET_BND_CONNECTIVITY(FFORMAT, NGEO, MESH%TYPELMBND,
+     &                              NELEBD, 2, IKLE_BND, IERR)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:GET_BND_CONNECTIVITYO')
+
+          CALL TRANSFER_GROUP_INFO(FFORMAT, NGEO, NFILE, MESH%TYPELM,
+     &     MESH%TYPELMBND,IKLE_BND,NELEBD,2,.TRUE.,.FALSE.,IERR)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:TRANSFER_GROUP_INFO')
+          DEALLOCATE(IKLE_BND)
+        ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

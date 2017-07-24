@@ -4,6 +4,7 @@ Release V7P2R1 (21 Apr 2017)
 Bug fixes
 ---------------------
 
+- Fix In hermes: Proper conversion of boundary segment into boundary points
 - Fix unconsistancy in the number of parameter of oil_flot with those of the
   interface.
 - Fix In tomawac: test if the result name is not white before writing in it

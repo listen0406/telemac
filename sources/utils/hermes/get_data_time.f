@@ -33,15 +33,16 @@
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
       INTEGER,          INTENT(IN)  :: RECORD
-      DOUBLE PRECISION, INTENT(INOUT) :: TIME
+      DOUBLE PRECISION, INTENT(OUT) :: TIME
       INTEGER,          INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      TIME = 0.0
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_DATA_TIME_SRF(FID,RECORD,TIME,IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_DATA_TIME_MED(FID,RECORD,TIME,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

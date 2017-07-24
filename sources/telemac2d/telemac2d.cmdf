@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac2d
 module: telemac2d
-liborder: special parallel hermes damocles bief nestor ad stbtel sisyphe tomawac waqtel telemac2d
+liborder: special damocles parallel hermes bief nestor ad stbtel sisyphe tomawac waqtel telemac2d
 name: HOMERE_TELEMAC2D
 
 [ad]
@@ -561,6 +561,8 @@ files: interface_hermes.f
   open_bnd.f
   close_bnd.f
   close_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor

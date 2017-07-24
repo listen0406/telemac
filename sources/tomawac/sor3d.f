@@ -71,6 +71,7 @@
       USE BIEF
       USE INTERFACE_HERMES
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,WACGEO
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -149,7 +150,9 @@
      &                MESH3D,
      &                NPLAN,      ! NUMBER OF PLANES
      &                DATE,       ! START DATE
-     &                TIME)       ! START TIME
+     &                TIME,       ! START TIME
+     &                NGEO=WAC_FILES(WACGEO)%LU,
+     &                GEOFORMAT=WAC_FILES(WACGEO)%FMT)
 !
 ! WRITES TIME
 !

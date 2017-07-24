@@ -33,23 +33,23 @@
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
       INTEGER,          INTENT(IN)  :: TYPE_BND_ELEM
-      INTEGER,          INTENT(INOUT) :: NPTFR
+      INTEGER,          INTENT(OUT) :: NPTFR
       INTEGER,          INTENT(OUT) :: IERR
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      NPTFR = 0
       IF(TYPE_BND_ELEM.EQ.TYPE_NULL) THEN
-        NPTFR = 0
         IERR = 0
         RETURN
       ENDIF
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_BND_NPOIN_SRF(FID, TYPE_BND_ELEM, NPTFR,IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_BND_NPOIN_MED(FID,TYPE_BND_ELEM,NPTFR,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

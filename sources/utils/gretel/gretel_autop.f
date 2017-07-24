@@ -53,11 +53,11 @@
 !
       CHARACTER(LEN=300) :: RESPAR
 !
-      CHARACTER*80 TITSEL
-      CHARACTER*32,ALLOCATABLE :: TEXTELU(:)
-      CHARACTER*16,ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
+      CHARACTER(LEN=80) TITSEL
+      CHARACTER(LEN=32),ALLOCATABLE :: TEXTELU(:)
+      CHARACTER(LEN=16),ALLOCATABLE :: VAR_NAME(:), VAR_UNIT(:)
       CHARACTER(LEN=16) :: VARNAME
-      CHARACTER*11 EXTENS
+      CHARACTER(LEN=11) EXTENS
       EXTERNAL  EXTENS
       INTRINSIC REAL
 !
@@ -76,9 +76,6 @@
       LI=5
       LU=6
       LNG=2
-      NGEO = 2
-      NRES = 3
-      NRESPAR = 4
 
 !
 !|==================================================================|

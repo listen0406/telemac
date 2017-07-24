@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|utils|gretel
 module: gretel
-liborder: special hermes bief partel gretel
+liborder: special damocles hermes bief partel gretel
 name: HOMERE_GRETEL
 
 [bief]
@@ -10,6 +10,11 @@ files: bief_def.f
   bief.f
   read_mesh_info.f
   read_mesh_conn.f
+
+[damocles]
+path: <root>|sources|utils|damocles
+files: declarations_damocles.f
+  next.f
 
 [gretel]
 path: <root>|sources|utils|gretel

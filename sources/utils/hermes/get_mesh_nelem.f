@@ -33,21 +33,21 @@
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
       INTEGER,          INTENT(IN)  :: TYP_ELEM
-      INTEGER,          INTENT(INOUT) :: NELEM
+      INTEGER,          INTENT(OUT) :: NELEM
       INTEGER,          INTENT(OUT) :: IERR
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      NELEM = 0
       IF(TYP_ELEM.EQ.TYPE_NULL) THEN
-        NELEM = 0
         RETURN
       ENDIF
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_MESH_NELEM_SRF(FID, TYP_ELEM, NELEM, IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_MESH_NELEM_MED(FID, TYP_ELEM, NELEM, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

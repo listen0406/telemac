@@ -31,15 +31,16 @@
 !
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
-      INTEGER,          INTENT(INOUT) :: NDIM
+      INTEGER,          INTENT(OUT) :: NDIM
       INTEGER,          INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      NDIM = 0
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_MESH_DIMENSION_SRF(FID, NDIM, IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_MESH_DIMENSION_MED(FID, NDIM, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

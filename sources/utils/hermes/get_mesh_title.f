@@ -31,15 +31,16 @@
 !
       CHARACTER(LEN=8),  INTENT(IN)  :: FFORMAT
       INTEGER,           INTENT(IN)  :: FID
-      CHARACTER(LEN=80), INTENT(INOUT) :: TITLE
+      CHARACTER(LEN=80), INTENT(OUT) :: TITLE
       INTEGER,           INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      TITLE = REPEAT(' ', 80)
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_MESH_TITLE_SRF(FID, TITLE, IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_MESH_TITLE_MED(FID, TITLE, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
@@ -56,5 +57,3 @@
 !
       RETURN
       END
-
-

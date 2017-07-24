@@ -211,8 +211,9 @@
      &                  MESH,
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
-     &                  MARTIM)        ! START TIME
-      IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'
+     &                  MARTIM,        ! START TIME
+     &                  NGEO=ART_FILES(ARTGEO)%LU,
+     &                  GEOFORMAT=ART_FILES(ARTGEO)%FMT)
 !
 !-----------------------------------------------------------------------
 !

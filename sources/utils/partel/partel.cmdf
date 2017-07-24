@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|utils|partel
 module: partel
-liborder: special hermes parallel bief partel
+liborder: special damocles hermes parallel bief partel
 name: HOMERE_PARTEL
 
 [bief]
@@ -12,6 +12,11 @@ files: bief_def.f
   front2.f
   voisin.f
   read_mesh_info.f
+
+[damocles]
+path: <root>|sources|utils|damocles
+files: declarations_damocles.f
+  next.f
 
 [hermes]
 path: <root>|sources|utils|hermes
@@ -48,6 +53,7 @@ files: interface_hermes.f
   get_bnd_value.f
   get_mesh_connectivity.f
   get_mesh_l2g_numbering.f
+  transfer_group_part_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|sisyphe
 module: sisyphe
-liborder: special hermes parallel damocles bief nestor ad sisyphe
+liborder: special damocles hermes parallel bief nestor ad sisyphe
 name: HOMERE_SISYPHE
 
 [ad]
@@ -509,6 +509,8 @@ files: interface_hermes.f
   set_mesh.f
   close_bnd.f
   close_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor

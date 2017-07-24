@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|utils|splitsel
 module: splitsel
-liborder: special hermes bief splitsel
+liborder: special damocles hermes bief splitsel
 name: SPLITSEL
 
 [bief]
@@ -13,6 +13,11 @@ files: bief_def.f
   read_mesh_coord.f
   read_mesh_info.f
   read_mesh_conn.f
+
+[damocles]
+path: <root>|sources|utils|damocles
+files: declarations_damocles.f
+  next.f
 
 [hermes]
 path: <root>|sources|utils|hermes

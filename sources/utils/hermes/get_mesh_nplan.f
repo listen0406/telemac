@@ -31,15 +31,16 @@
 !
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
       INTEGER,          INTENT(IN)  :: FID
-      INTEGER,          INTENT(INOUT) :: NPLAN
+      INTEGER,          INTENT(OUT) :: NPLAN
       INTEGER,          INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      NPLAN = 0
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL GET_MESH_NPLAN_SRF(FID, NPLAN, IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
           CALL GET_MESH_NPLAN_MED(FID, NPLAN, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

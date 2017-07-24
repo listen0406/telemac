@@ -703,7 +703,9 @@
      &                  MESH,
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
-     &                  MARTIM)        ! START TIME
+     &                  MARTIM,        ! START TIME
+     &                  T2D_FILES(T2DGEO)%LU,
+     &                  T2D_FILES(T2DGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH'
 !
       ENDIF

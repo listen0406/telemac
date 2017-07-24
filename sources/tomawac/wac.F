@@ -358,7 +358,9 @@
      &                MESH,
      &                1,             ! NOMBRE DE PLAN /NA/
      &                DATE,          ! DATE DEBUT
-     &                TIME)          ! HEURE DEBUT
+     &                TIME,          ! HEURE DEBUT
+     &                NGEO=WAC_FILES(WACGEO)%LU,
+     &                GEOFORMAT=WAC_FILES(WACGEO)%FMT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
 !
 !-----------------------------------------------------------------------

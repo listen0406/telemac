@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|postel3d
 module: postel3d
-liborder: special parallel hermes damocles bief postel3d
+liborder: special damocles parallel hermes bief postel3d
 name: HOMERE_POSTEL3D
 
 [bief]

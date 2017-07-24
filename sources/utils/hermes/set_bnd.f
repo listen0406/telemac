@@ -2,7 +2,7 @@
                      SUBROUTINE SET_BND
 !                    ******************
 !
-     &(FFORMAT,FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,LIHBOR,LIUBOR,
+     &(FFORMAT,FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,NPTFR,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,
      & LITBOR,TBOR,ATBOR,BTBOR,IERR)
 !
@@ -24,6 +24,7 @@
 !| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
 !| NDP            |-->| NUMBER OF POINTS PER BOUNDARY ELEMENT
 !| IKLE           |-->| CONNECTIVITY ARRAY FOR THE BOUNDARY ELEMENTS
+!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
 !| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
@@ -50,6 +51,7 @@
       INTEGER,          INTENT(IN)  :: NELEBD
       INTEGER,          INTENT(IN)  :: NDP
       INTEGER,          INTENT(IN)  :: IKLE(NELEBD*NDP)
+      INTEGER,          INTENT(IN)  :: NPTFR
       INTEGER,          INTENT(IN)  :: LIUBOR(NELEBD),LIVBOR(NELEBD)
       INTEGER,          INTENT(IN)  :: LIHBOR(NELEBD),LITBOR(NELEBD)
       DOUBLE PRECISION, INTENT(IN)  :: UBOR(NELEBD),VBOR(NELEBD)
@@ -60,15 +62,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL SET_BND_SRF(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,
      &                     LIHBOR,LIUBOR,
      &                     LIVBOR,HBOR,UBOR,VBOR,CHBORD,
      &                     LITBOR,TBOR,ATBOR,BTBOR,IERR)
-        CASE ('MED     ')
-          CALL SET_BND_MED(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,LIHBOR,
-     &                     LIUBOR,LIVBOR,LITBOR,IERR)
+        CASE ('MED    ')
+          CALL SET_BND_MED(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,NPTFR,
+     &                     LIHBOR,LIUBOR,LIVBOR,LITBOR,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'GET_SET_BND : MAUVAIS FORMAT : ',FFORMAT

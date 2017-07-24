@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|artemis
 module: artemis
-liborder: special hermes parallel damocles bief artemis
+liborder: special damocles hermes parallel bief artemis
 name: HOMERE_ARTEMIS
 
 [artemis]
@@ -494,6 +494,8 @@ files: interface_hermes.f
   update_data_mesh.f
   close_bnd.f
   close_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel

@@ -578,6 +578,8 @@ files: interface_hermes.f
   set_bnd.f
   get_mesh_date.f
   get_bnd_connectivity.f
+  transfer_group_info.f
+  transfer_group_part_info.f
 
 [nestor]
 path: <root>|sources|nestor

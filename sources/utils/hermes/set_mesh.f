@@ -71,23 +71,28 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (FFORMAT)
-        CASE ('SERAFIN ','SERAFIND')
+      SELECT CASE (FFORMAT(1:7))
+        CASE ('SERAFIN')
           CALL SET_MESH_SRF(FFORMAT,FILE_ID,MESH_DIM,TYPELM,NDP,NPTFR,
      &                      NPTIR,NELEM,NPOIN,IKLE,IPOBO,
      &                      KNOLG,X,Y,NPLAN,DATE,TIME,IERR)
-        CASE ('MED     ')
+        CASE ('MED    ')
 !         STORE COORDINATES
           ALLOCATE(COORD(NPOIN*MESH_DIM),STAT=IERR)
           CALL CHECK_ALLOCATE(IERR,'SET_MESH:COORD')
           DO I=1,NPOIN
             COORD(I) = X(I)
             COORD(I+NPOIN) = Y(I)
-            IF (PRESENT(Z)) COORD(I+2*NPOIN) = Z(I)
           ENDDO
+          IF (PRESENT(Z).AND.(MESH_DIM.EQ.3)) THEN
+            DO I=1,NPOIN
+              COORD(I+2*NPOIN) = Z(I)
+            ENDDO
+          ENDIF
 !
-          CALL SET_MESH_MED(FILE_ID,MESH_DIM,MESH_DIM,TYPELM,NDP,NPTFR,
-     &      NPTIR,NELEM,NPOIN,IKLE,IPOBO,KNOLG,COORD,NPLAN,IERR)
+          CALL SET_MESH_MED(FILE_ID,MESH_DIM,MESH_DIM,TYPELM,NDP,
+     &      NPTIR,NELEM,NPOIN,IKLE,KNOLG,COORD,NPLAN,
+     &      DATE,TIME,IERR)
           DEALLOCATE(COORD)
 
         CASE DEFAULT
