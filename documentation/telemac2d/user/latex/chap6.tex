@@ -137,7 +137,15 @@ This keyword offers the same option than the keyword \telkey{LAW OF BOTTOM FRICT
 
 \subsection{ Wind influence}
 
- \telemac{2D} can be used to simulate flow under the influence of a wind blowing on the water surface. The logical keyword  \telkey{WIND} is used first of all for determining whether this influence is to be taken into account. If so, the coefficient is then provided with the keyword \telkey{COEFFICIENT OF WIND INFLUENCE} (see {\S} below). Since V7P0 release, wind effect is managed using a new keyword, OPTION FOR WIND (default 0): this keyword can have the following values:
+ \telemac{2D} can be used to simulate flow under the influence of a wind blowing on the water surface. The force induced by wind is considered in the same way than the friction effect on the bottom. the following force is consequentely added to the right handside term of the momentum equation:
+\begin{equation}
+F_x=1/h \frac{\rho_{air}}{\rho_{water}}a_{wind}U_{wind}\sqrt{U^2_{wind}+V^2{wind}} 
+\end{equation}
+\begin{equation}
+F_y=1/h \frac{\rho_{air}}{\rho_{water}}a_{wind}V_{wind}\sqrt{U^2_{wind}+V^2{wind}} 
+\end{equation}
+This expression is not considering the wind influence as drag force, like it is the case commonly. In order to retrive a drag-like expression, reader should write this force in the followng form : $F_x=0.5\rho_{air}C_d U^2 A$ where $Cd$ is the drag coefficient, A the effective area and U is the velocity magnitude of the wind.
+The logical keyword  \telkey{WIND} is used first of all for determining whether this influence is to be taken into account. If so, the coefficient is then provided with the keyword \telkey{COEFFICIENT OF WIND INFLUENCE} (see {\S} below). Since V7P0 release, wind effect is managed using a new keyword, OPTION FOR WIND (default 0): this keyword can have the following values:
 
 \begin{itemize}
 \item [\nonumber] 0: this means no wind effect (this is equivalent to put keyword\telkey{ WIND }to FALSE),
