@@ -298,9 +298,9 @@
 !                VENT           H     AIR    AIR          AIR   AIR
 !
 !
-!                               1                         2     2
-!              FV           =  --- * F    * V    * SQRT( U   + V    )
-!                VENT           H     AIR    AIR          AIR   AIR
+!                                                     2     2
+!              FV           =    F    * V    * SQRT( U   + V    )
+!                VENT             AIR    AIR          AIR   AIR
 !
 !
       IF(VENT) THEN
@@ -416,6 +416,9 @@
 !
       IF(NREJET.GT.0) THEN
 !
+!       FOR CONSERVATIVE FORM (FOR FV) MOMENTUM SOURCE ADDED BY SOURCES
+!       (OR SINK) IS U_sce*D_Sce AND V_sce*D_sce (NOT THE SAME THAN FOR
+!        NON-CONSERVATIVE FORM)
         YASMH = .TRUE.
         YASMO = .TRUE.
 !
@@ -428,7 +431,7 @@
 !         IS NOT IN THE SUB-DOMAIN
           IF(IR.GT.0) THEN
             IF(OPTSOU.EQ.1) THEN
-!            LINEAR VERSION NOT COMAPTIBLE WITH FV
+!            LINEAR VERSION NOT COMPATIBLE WITH FV
 !             SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
               IF(LNG.EQ.1) WRITE(LU,322)
               IF(LNG.EQ.2) WRITE(LU,323)
@@ -452,10 +455,8 @@
             IF(IR.GT.0) THEN
 !             MOMENTUM ADDED BY THE SOURCE
 !      -      MOMENTUM TAKEN BY THE SOURCE
-              FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
-     &        DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-              FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
-     &        DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+              FU%R(IR)=FU%R(IR) + VUSCE(AT,I)*DSCE(I)
+              FV%R(IR)=FV%R(IR) + VVSCE(AT,I)*DSCE(I)
             ENDIF
           ENDDO
         ENDIF
@@ -465,6 +466,10 @@
 !     CULVERTS
 !
       IF(NSIPH.GT.0) THEN
+!
+!       FOR CONSERVATIVE FORM (FOR FV) MOMENTUM SOURCE ADDED BY SOURCES
+!       (OR SINK) IS U_sce*D_Sce AND V_sce*D_sce (NOT THE SAME THAN FOR
+!        NON-CONSERVATIVE FORM)
 !
         YASMH = .TRUE.
         YASMO = .TRUE.
@@ -483,10 +488,8 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)-DSIP(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) - (USIP(I,1)-UN%R(IR))*
-     &      DSIP(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) - (VSIP(I,1)-VN%R(IR))*
-     &      DSIP(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            FU%R(IR) = FU%R(IR) - USIP(I,1)*DSIP(I)
+            FV%R(IR) = FV%R(IR) - VSIP(I,1)*DSIP(I)
           ENDIF
           IR = SORSIP(I)
           IF(IR.GT.0) THEN
@@ -501,10 +504,8 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)+DSIP(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) + (USIP(I,2)-UN%R(IR))*
-     &      DSIP(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) + (VSIP(I,2)-VN%R(IR))*
-     &      DSIP(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            FU%R(IR) = FU%R(IR) + USIP(I,2)*DSIP(I)
+            FV%R(IR) = FV%R(IR) + VSIP(I,2)*DSIP(I)
           ENDIF
         ENDDO
       ENDIF
@@ -512,6 +513,11 @@
 !     TUBES OR BRIDGES
 !
       IF(NBUSE.GT.0) THEN
+!
+!
+!       FOR CONSERVATIVE FORM (FOR FV) MOMENTUM SOURCE ADDED BY SOURCES
+!       (OR SINK) IS U_sce*D_Sce AND V_sce*D_sce (NOT THE SAME THAN FOR
+!        NON-CONSERVATIVE FORM)
 !
         YASMH = .TRUE.
         YASMO = .TRUE.
@@ -530,10 +536,8 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)-DBUS(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) - (VBUS(1,I)-VN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            FU%R(IR) = FU%R(IR) - UBUS(1,I)*DBUS(I)
+            FV%R(IR) = FV%R(IR) - VBUS(1,I)*DBUS(I)
           ENDIF
           IR = SORBUS(I)
           IF(IR.GT.0) THEN
@@ -548,10 +552,8 @@
 !             "DIRAC" VERSION
               SMH%R(IR)=SMH%R(IR)+DBUS(I)
             ENDIF
-            FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-            FV%R(IR) = FV%R(IR) + (VBUS(2,I)-VN%R(IR))*
-     &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+            FU%R(IR) = FU%R(IR) + UBUS(2,I)*DBUS(I)
+            FV%R(IR) = FV%R(IR) + VBUS(2,I)*DBUS(I)
           ENDIF
         ENDDO
       ENDIF
@@ -571,7 +573,7 @@
           IR = WNODES_PROC(N)%NUM_LOC(I)
           K  = WNODES_PROC(N)%LIST_NODES(I)
           SMH%R(IR) = SMH%R(IR) + WNODES(K)%QN * UNSV2D%R(IR)
-! QUANTITY OF MOVEMENTS NOT TAKEN INTO ACCOUNT FOR THE MOMENT
+! MOMENTUM NOT TAKEN INTO ACCOUNT FOR THE MOMENT
 ! The following lines generate instability and crash
 ! Probably because we would like to impose velocities accross  solid boundaries!
 !
