@@ -49,7 +49,7 @@ def mycopy(src,dst):
        remove(dst)
    symlink(src,dst)
 
-def compile_API(cfgs,cfgname,fcompiler,user_fortran):
+def compile_API(cfgs,cfgname,fcompiler,ccompiler,static,user_fortran):
    print 'Compiling the API \n'+'~'*72+'\n'
    api_dir = path.join(cfgs[cfgname]['root'],'builds',cfgname,'wrap_api')
    lib_dir = path.join(cfgs[cfgname]['root'],'builds',cfgname,'lib')
@@ -59,32 +59,33 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
       mkdir(api_dir+sep+'src')
       mkdir(api_dir+sep+'include')
    # Copying libraries
-   mycopy(path.join(lib_dir,'telemac2d','homere_api.so'),\
-                   path.join(api_dir,'lib','libtelemac2d.so'))
-   mycopy(path.join(lib_dir,'api','homere_api.so'),\
-                   path.join(api_dir,'lib','libapi_telemac2d.so'))
-   mycopy(path.join(lib_dir,'sisyphe','homere_api.so'),\
-                   path.join(api_dir,'lib','libsisyphe.so'))
-   mycopy(path.join(lib_dir,'nestor','homere_api.so'),\
-                   path.join(api_dir,'lib','libnestor.so'))
-   mycopy(path.join(lib_dir,'tomawac','homere_api.so'),\
-                   path.join(api_dir,'lib','libtomawac.so'))
-   mycopy(path.join(lib_dir,'waqtel','homere_api.so'),\
-                   path.join(api_dir,'lib','libwaqtel.so'))
-   mycopy(path.join(lib_dir,'utils','bief','homere_api.so'),\
-                   path.join(api_dir,'lib','libbief.so'))
-   mycopy(path.join(lib_dir,'utils','special','homere_api.so'),\
-                   path.join(api_dir,'lib','libspecial.so'))
-   mycopy(path.join(lib_dir,'utils','parallel','homere_api.so'),\
-                   path.join(api_dir,'lib','libparallel.so'))
-   mycopy(path.join(lib_dir,'utils','damocles','homere_api.so'),\
-                   path.join(api_dir,'lib','libdamocles.so'))
-   mycopy(path.join(lib_dir,'utils','hermes','homere_api.so'),\
-                   path.join(api_dir,'lib','libhermes.so'))
-   mycopy(path.join(lib_dir,'utils','gretel','homere_api.so'),\
-                   path.join(api_dir,'lib','libgretel.so'))
-   mycopy(path.join(lib_dir,'utils','partel','homere_api.so'),\
-                   path.join(api_dir,'lib','libpartel.so'))
+   lib_ext = cfgs[cfgname]['sfx_lib']
+   mycopy(path.join(lib_dir,'telemac2d','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libtelemac2d'+lib_ext))
+   mycopy(path.join(lib_dir,'api','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libapi_telemac2d'+lib_ext))
+   mycopy(path.join(lib_dir,'sisyphe','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libsisyphe'+lib_ext))
+   mycopy(path.join(lib_dir,'nestor','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libnestor'+lib_ext))
+   mycopy(path.join(lib_dir,'tomawac','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libtomawac'+lib_ext))
+   mycopy(path.join(lib_dir,'waqtel','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libwaqtel'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','bief','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libbief'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','special','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libspecial'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','parallel','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libparallel'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','damocles','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libdamocles'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','hermes','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libhermes'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','gretel','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libgretel'+lib_ext))
+   mycopy(path.join(lib_dir,'utils','partel','homere_api'+lib_ext),\
+                   path.join(api_dir,'lib','libpartel'+lib_ext))
    # Copying Modules
    for root, dirs, files in walk(lib_dir):
       for ffile in files:
@@ -150,13 +151,34 @@ def compile_API(cfgs,cfgname,fcompiler,user_fortran):
 
    # Second step of call to f2py
    lib_cmd = ld_flags
-   lib_cmd += ' -L'+api_dir+sep+'lib'
+   if not static:
+       lib_cmd += ' -L'+api_dir+sep+'lib'
    if user_fortran != '':
       lib_cmd += ' ' + '-luser_fortran'
-   lib_cmd += ' -ltelemac2d -lapi_telemac2d -lwaqtel -lbief -lspecial -lnestor'
-   lib_cmd += ' -lsisyphe -ltomawac -lparallel -ldamocles -lhermes -lgretel -lpartel'
-   cmd = 'f2py --quiet -c %s --fcompiler=%s -I%s %s '%(pyfFile,\
+   compiler_info = ''
+   if ccompiler != '':
+       compiler_info = '--compiler='+ccompiler
+   if static:
+       lib_cmd += ' '+api_dir+sep+'lib'+sep+'libapi_telemac2d'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libtelemac2d'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libsisyphe'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libnestor'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libtomawac'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libwaqtel'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libgretel'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libpartel'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libbief'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libparallel'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libhermes'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libdamocles'+lib_ext+' '+\
+             api_dir+sep+'lib'+sep+'libspecial'+lib_ext
+   else:
+       lib_cmd += ' -ltelemac2d -lapi_telemac2d -lwaqtel -lbief -lspecial -lnestor'
+       lib_cmd += ' -lsisyphe -ltomawac -lparallel -ldamocles -lhermes -lgretel -lpartel'
+
+   cmd = 'f2py --quiet -c %s --fcompiler=%s %s -I%s %s '%(pyfFile,\
                                                args.fcompiler,
+                                               compiler_info,
                                                api_dir+sep+'include',
                                                lib_cmd)
    try:
@@ -260,8 +282,12 @@ if __name__ == "__main__":
              help="specify the root, default is taken from config file" )
    parser.add_argument("--fcompiler",
              dest="fcompiler",
-             default='gfortran',
-             help="spectify the option to give to f2py, default is gfortran" )
+             default='gnu95',
+             help="spectify the option to give to f2py, default is gnu95" )
+   parser.add_argument("--compiler",
+             dest="compiler",
+             default='',
+             help="spectify the option to give to f2py, default is None" )
    parser.add_argument("--user-fortran",
              dest="user_fortran",
              default='',
@@ -270,6 +296,11 @@ if __name__ == "__main__":
              dest="exeFile",
              default="",
              help="Compile the program exeFile")
+   parser.add_argument("--static",
+             dest="static",
+             action="store_true",
+             default=False,
+             help="Compile the api with static libraries")
    args = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -323,7 +354,7 @@ if __name__ == "__main__":
       if args.exeFile != "":
          compile_API_exe(args.exeFile,cfgs,cfgname,args.user_fortran)
       else:
-         compile_API(cfgs,cfgname,args.fcompiler,args.user_fortran)
+         compile_API(cfgs,cfgname,args.fcompiler,args.compiler,args.static,args.user_fortran)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
