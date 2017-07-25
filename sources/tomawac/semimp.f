@@ -818,7 +818,7 @@
                 FM2 =AUX2*FMOY(IP)
                 MF1=INT(AUX3*LOG10(FM1)+1.D0)
                 MF2=INT(AUX3*LOG10(FM2)+1.D0)
-                MFMAX=MIN(MAX(MF1,MF2),NF)
+                MFMAX=MAX(MIN(MAX(MF1,MF2),NF),1)
 !
 !       6.3 MODIFIES THE HIGH FREQUENCY PART OF THE SPECTRUM
 !           A DECREASE IN F**(-TAILF) IS IMPOSED BEYOND
