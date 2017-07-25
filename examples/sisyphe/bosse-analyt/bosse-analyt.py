@@ -26,7 +26,7 @@ sis.run_all_time_steps()
 
 sis.finalize()
 if ( rank == 0 and ncsize > 1):
-    sis.api_inter.run_gretel(sis.my_id,'geo_bosse.slf','SERAFIN ','sis_bosse.slf','SERAFIN ',ncsize,0)
+    sis.api_inter.run_gretel(sis.my_id,'geo_bosse.slf','SERAFIN ','geo_bosse.cli','sis_bosse.slf','SERAFIN ',ncsize,0)
 
 del(sis)
 

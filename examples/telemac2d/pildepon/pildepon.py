@@ -24,6 +24,6 @@ comm.Barrier()
 # Ending the run
 t2d.finalize()
 if ( rank == 0 and ncsize > 1):
-    t2d.api_inter.run_gretel(t2d.my_id,'geo_pildepon.slf','SERAFIN ','r2d_pildepon.slf','SERAFIN ',ncsize,0)
+    t2d.api_inter.run_gretel(t2d.my_id,'geo_pildepon.slf','SERAFIN ','geo_pildepon.cli','r2d_pildepon.slf','SERAFIN ',ncsize,0)
 # Instance delete
 del(t2d)
