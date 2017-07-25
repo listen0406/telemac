@@ -3305,6 +3305,7 @@
         ENDIF
       ENDDO
       ENDIF
+      ISVECTOR = .FALSE.
 !
       RETURN
       END SUBROUTINE IFVECTOR_
