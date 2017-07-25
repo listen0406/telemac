@@ -822,7 +822,8 @@ def parseConfig_ValidateTELEMAC(cfg):
    # Exception for mascaret as it is not in cfgTELEMAC['MODULES']
    # Because it does not have a mascaret.dico file
    if 'mascaret' not in get:
-      examples.remove('mascaret')
+      if 'mascaret' in examples:
+         examples.remove('mascaret')
    for mod in examples:
       val_dir = path.join(val_root,mod)
       val_mod = getFiles_ValidationTELEMAC(val_dir,val_ranks)
