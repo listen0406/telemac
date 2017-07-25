@@ -98,7 +98,7 @@
 ! CASE OF RADII FROM FILE
       IF(HAVESECFILE) THEN
 ! ALPHA IS CALIBRATION FACTOR
-        ALPHAL = ALPHA
+        ALPHAL = 7.D0/ALPHA
 ! CALCULATING
         CALL OS('X=-Y     ' , T1 , RADSEC , RADSEC , C      ) ! -RADIUS
         CALL OS('X=Y/Z    ' , T8 , HN     , T1     , C      ) ! HN/-RADIUS
