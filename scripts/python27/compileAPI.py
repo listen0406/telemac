@@ -37,6 +37,21 @@ from utils.messages import MESSAGES, filterMessage, banner
 __author__ = "Y. Audouin"
 __date__ = "$04-may-2016 14:04:00$"
 
+LIST_LIBS = ['api',
+             'telemac2d',
+             'sisyphe',
+             'nestor',
+             'tomawac',
+             'rice2d',
+             'waqtel',
+             'utils|gretel',
+             'utils|partel',
+             'utils|bief',
+             'utils|parallel',
+             'utils|hermes',
+             'utils|damocles',
+             'utils|special']
+
 def mycopy(src, dst):
     """
     Custom copy that will remove the destination first if it is there
@@ -66,7 +81,7 @@ def get_api_incs_flags(cfgs, cfgname):
 
     return incs_flags
 
-def get_api_ld_flags(cfgs, cfgname):
+def get_api_ld_flags(cfgs, cfgname, static):
     """
     Retuns the string for ld_flags for api
 
@@ -75,15 +90,24 @@ def get_api_ld_flags(cfgs, cfgname):
 
     @returns the string
     """
+    dyn_ext = cfgs[cfgname]['sfx_lib']
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
 
     ld_flags = cfgs[cfgname]['libs_all'].replace('<root>',
                                                  cfgs[cfgname]['root'])\
                                         .replace('\n', ' ')
-    ld_flags += ' -L'+api_dir+sep+'lib'
-    ld_flags += ' -ltelemac2d -lapi -lwaqtel -lbief -lspecial -lnestor'
-    ld_flags += ' -lsisyphe -ltomawac -lparallel -ldamocles'
-    ld_flags += ' -lhermes -lgretel -lpartel'
+    # Adding library path
+    if not static:
+        ld_flags += ' -L'+api_dir+sep+'lib '
+
+    lib_ext = cfgs[cfgname]['sfx_lib']
+    # Adding list of libraries
+    for lib_name in LIST_LIBS:
+        lib = lib_name.split('|')[-1]
+        if static:
+            ld_flags += api_dir+sep+lib+lib_ext+" "
+        else:
+            ld_flags += "-l"+lib+" "
 
     return ld_flags
 
@@ -181,10 +205,7 @@ def generate_api(cfgs, cfgname):
         mkdir(api_dir+sep+'include')
     # Copying libraries
     dyn_ext = cfgs[cfgname]['sfx_lib']
-    list_libs = ['telemac2d', 'api', 'sisyphe', 'nestor', 'tomawac', \
-                 'waqtel', 'utils|bief', 'utils|special', 'utils|parallel', \
-                 'utils|hermes', 'utils|gretel', 'utils|partel', 'utils|damocles']
-    for lib in list_libs:
+    for lib in LIST_LIBS:
         lib_name = lib.split('|')[-1]
         lib_name_tel = lib_name+'4api'+dyn_ext
         if lib == 'api':
@@ -248,7 +269,7 @@ def generate_api(cfgs, cfgname):
 
     return source_api, source_hermes
 
-def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompiler, silent):
+def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompiler, compiler, silent):
     """
     Running f2py to generate Python wrapper
 
@@ -284,21 +305,24 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompile
 
     pwd = getcwd()
     chdir(path.join(api_dir, 'lib'))
+    if compiler != '':
+        compile_cmd = "--compiler="+compiler
+
     # Second step of call to f2py
-    cmd = 'f2py --quiet -c %s --fcompiler=%s -I%s %s '\
-              %(path.basename(pyf_file), fcompiler, path.join(api_dir,'include'), ld_flags)
+    cmd = 'f2py --quiet -c %s --fcompiler=%s %s -I%s %s '\
+              %(path.basename(pyf_file), fcompiler, compiler, path.join(api_dir,'include'), ld_flags)
     try:
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
         print( 'Error during second part of f2py for '+name+ repr(execpt.returncode) )
-        print( repr(execpt.output) )
+        print( execpt.output )
         sys.exit(1)
     if not silent:
         print( repr(output) )
     print( "    ~> Second part of f2py of %s passed" % name )
     chdir(pwd)
 
-def compile_api(cfgs, cfgname, silent, fcompiler="gnu95"):
+def compile_api(cfgs, cfgname, silent, fcompiler="gnu95", compiler="gnu95", static=False):
     """
        Compiling the APIs for Telemac-Mascaret
 
@@ -318,85 +342,12 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95"):
     skip_source += 'get_integer_sis_d get_string_sis_d '
     skip_source += 'get_var_size_sis_d set_boolean_sis_d set_double_sis_d '
     skip_source += 'set_integer_sis_d set_string_sis_d'
-    ld_flags = get_api_ld_flags(cfgs, cfgname)
+    ld_flags = get_api_ld_flags(cfgs, cfgname, static)
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
     print( "    ~> Compiling Modules api" )
-    compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags, fcompiler, silent)
+    compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags, fcompiler, compiler, silent)
     print( "    ~> Compiling hermes api" )
-    compile_api_f2py('hermes', api_dir, source_hermes, '', ld_flags, fcompiler, silent)
-
-def compile_obj(fortran_file, cfg, cfgname):
-    """
-       Compile a fortran using configuration information
-
-       @param fortran_file The file to be compiled
-       @param cfg The configuration object
-       @param cfgname The name of the configuration to compile the file with
-    """
-    cmd = cfg['cmd_obj']
-    incs = cfg['incs_all']
-    cmd = cmd.replace('<incs>', incs)
-    mods = cfg['mods_all'].replace('<config>',
-                                   path.join(cfg['root'],
-                                             'builds',
-                                             cfgname,
-                                             'wrap_api',
-                                             'include'))
-    cmd = cmd.replace('<mods>', mods)
-    cmd = cmd.replace('<f95name>', fortran_file)
-    try:
-        retcode = call(cmd, shell=True, stderr=STDOUT)
-    except CalledProcessError:
-        raise Exception("Cannot compile fortran file %s error: %d" \
-                          % (fortran_file, retcode))
-
-def compile_exe(fortran_file, cfg, cfgname, user_fortran=''):
-    """
-    Compile a fortran using configuration information
-
-    @param fortran_file The file to be compiled
-    @param cfg The configuration object
-    @param cfgname The name of the configuration to compile the file with
-    """
-    root, _ = path.splitext(path.basename(fortran_file))
-    cmd = cfg['cmd_exe']
-    libs = cfg['libs_all'] + ' -L'+path.join(cfg['root'], 'builds',
-                                             cfgname, 'wrap_api', 'lib')\
-           + " "
-    deps_t2d = ['special', 'parallel', 'damocles', 'hermes',
-                'bief', 'partel', 'gretel', 'waqtel', 'nestor', 'sisyphe',
-                'tomawac', 'telemac2d', 'api']
-    for lib in deps_t2d:
-        libs += "-l"+lib+" "
-    cmd = cmd.replace('<libs>', libs)
-    objs = root + cfg['sfx_obj']
-    if user_fortran != '':
-        root2, _ = path.splitext(path.basename(user_fortran))
-        objs += ' ' +  root2 + cfg['sfx_obj']
-    cmd = cmd.replace('<objs>', objs)
-    cmd = cmd.replace('<exename>', root+cfg['sfx_exe'])
-    try:
-        retcode = call(cmd, shell=True, stderr=STDOUT)
-    except CalledProcessError:
-        raise Exception("Cannot compile exe fortran file %s error: %d" \
-                          % (fortran_file, retcode))
-
-def compile_api_exe(program_file, cfgs, cfgname, user_fortran):
-    """
-    Compile the Fortran program file with the Telemac-Mascaret libraries
-    and compile the user Fortran file if there is one
-
-    @param program_file The program fortran
-    @param cfgs Configurations informations
-    @param cfgname Name of the configuration used here
-    @param user_fortran The user Fortran file
-    """
-    cfg = cfgs[cfgname]
-    if user_fortran != '':
-        compile_obj(user_fortran, cfg, cfgname)
-    # Compile the program_file.o
-    compile_obj(program_file, cfg, cfgname)
-    compile_exe(program_file, cfg, cfgname, user_fortran=user_fortran)
+    compile_api_f2py('hermes', api_dir, source_hermes, '', ld_flags, fcompiler, compiler, silent)
 
 def build_config(config_name, config_file, root_dir):
     """
@@ -458,73 +409,3 @@ def build_config(config_name, config_file, root_dir):
 
     return cfgs
 
-def compileAPI(config_name, config_file, root_dir, exe_file):
-    """
-       Main function
-
-       @param config_name Name of the telemac configuration
-       @param config_file Name of the configuration file
-       @param root_dir Path to the root folder of telemac
-       @param exe_file Name of the file to compile
-    """
-
-
-    cfgs = build_config(config_name, config_file, root_dir)
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    xcptss = MESSAGES()
-
-    for cfgname in cfgs:
-        print( '\n\n'+'\n'.join(banner(cfgname)) )
-
-        # Check if we are compiling a fortran or recompiling the API
-        compile_api_exe(exe_file, cfgs, cfgname, user_fortran)
-    return xcptss
-
-
-if __name__ == "__main__":
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
-    PARSER = argparse.ArgumentParser(\
-                    description='Compile Telemac-Mascaret API '\
-                                 'and/or executable using the API')
-    PARSER.add_argument(\
-              "-c", "--configname",
-              dest='configName',
-              default="",
-              help="specify configuration name, default is randomly \
-                    found in the configuration file")
-    PARSER.add_argument(\
-              "-f", "--configfile",
-              dest='configFile',
-              default="",
-              help="specify configuration file, default is systel.cfg")
-    PARSER.add_argument(\
-              "-r", "--rootdir",
-              dest='rootDir',
-              default="",
-              help="specify the root, default is taken from config file")
-    PARSER.add_argument(\
-              "--exe",
-              dest="exeFile",
-              default="",
-              help="Compile the program exeFile")
-    ARGS = PARSER.parse_args()
-
-# Running main function
-    XCPTS = compileAPI(ARGS.configName, ARGS.configFile, ARGS.rootDir,
-                  ARGS.exeFile)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if XCPTS.notEmpty():
-        print( '\n\nHummm ... I could not complete my work.\n'+ \
-           '~'*72+'\n'+ XCPTS.exceptMessages() )
-        sys.exit(1)
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    else:
-        print( '\n\nMy work is done\n\n' )
-        sys.exit(0)

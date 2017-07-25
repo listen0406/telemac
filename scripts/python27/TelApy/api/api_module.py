@@ -95,7 +95,7 @@ class ApiModule(object):
                 cfgname = cfgs.keys()[0]
                 if rank == 0:
                     incs_flags = get_api_incs_flags(cfgs, cfgname)
-                    ld_flags = get_api_ld_flags(cfgs, cfgname)
+                    ld_flags = get_api_ld_flags(cfgs, cfgname, False)
                     compile_princi_lib(user_fortran, cfgname, cfgs,
                                        incs_flags, ld_flags)
 

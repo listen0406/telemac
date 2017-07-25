@@ -1005,7 +1005,10 @@ Work with all active configurations.
 
       # Compiling api if asked for
       if 'api' in cfg['options']:
-          compile_api(cfgs, cfgname, True)
+          compile_api(cfgs, cfgname, silent=True,
+                      fcompiler='gnu95',
+                      compiler='',
+                      static='static' in cfg['options'])
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if xcpts.notEmpty():
