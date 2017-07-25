@@ -177,7 +177,7 @@ def compile_API(cfgs,cfgname,fcompiler,ccompiler,static,user_fortran):
        lib_cmd += ' -lsisyphe -ltomawac -lparallel -ldamocles -lhermes -lgretel -lpartel'
 
    cmd = 'f2py --quiet -c %s --fcompiler=%s %s -I%s %s '%(pyfFile,\
-                                               args.fcompiler,
+                                               fcompiler,
                                                compiler_info,
                                                api_dir+sep+'include',
                                                lib_cmd)
