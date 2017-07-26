@@ -3076,28 +3076,6 @@ AIDE1 = 'Takes into account the advection terms or not.
 If YES, some advection terms can still be ignored with the keywords
 \telkey{SCHEME FOR ADVECTION OF...}'
 
-NOM = 'ETAPE DE DIFFUSION'
-NOM1 = 'DIFFUSION STEP'
-TYPE = LOGIQUE
-INDEX = 3
-MNEMO = 'DIFFUS'
-TAILLE = 0
-DEFAUT = OUI
-DEFAUT1 = YES
-RUBRIQUE = 'EQUATIONS, DIFFUSION'
-RUBRIQUE1 = 'EQUATIONS, DIFFUSION'
-NIVEAU = 1
-COMPORT =
-'Foreground ("EQUATIONS, DIFFUSION")
-IS BRUT (brown)'
-AIDE = 'Prise en compte ou non des termes de diffusion.
-En cas de reponse positive,
-on peut encore supprimer certains termes de diffusion avec
-les mots-cles \telkey{SCHEMA POUR LA DIFFUSION...}'
-AIDE1 = 'Takes into account the diffusion terms or not.
-If YES, some diffusion terms can still be ignored with the keywords
-\telkey{SCHEME FOR DIFFUSION OF...}'
-
 NOM = 'ETAPE DE PROPAGATION'
 NOM1 = 'PROPAGATION STEP'
 TYPE = LOGIQUE

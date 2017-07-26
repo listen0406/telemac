@@ -160,7 +160,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL CONVEC, DIFFUS
+      LOGICAL CONVEC
       INTEGER I,J,K,NTRTOT,ITRAC
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
@@ -1270,7 +1270,6 @@
 !
       DEBU      = .NOT.MOTLOG(ADRESS(3,1))
       CONVEC    = MOTLOG(ADRESS(3, 2))
-      DIFFUS    = MOTLOG(ADRESS(3, 3))
       PROP      = MOTLOG(ADRESS(3, 4))
       CORIOL    = MOTLOG(ADRESS(3, 5))
       VENT      = MOTLOG(ADRESS(3, 6))
@@ -2191,11 +2190,6 @@
 ! SETS VARIABLES WHEN THE DIFFUSION STEP IS NOT REQUIRED
 ! Q? WHAT HAPPENS WHEN SUPG ADVECTION IS REQUIRED, BUT NO DIFFUSION
 !
-      IF(.NOT.DIFFUS) THEN
-        SCHDVI = 0
-        SCHDTA = 0
-        SCHDKE = 0
-      ENDIF
       IF(NTRAC.EQ.0) SCHDTA = 0
       IF(ITURBV.NE.3.AND.ITURBH.NE.3.AND.
      &   ITURBV.NE.7.AND.ITURBH.NE.7) THEN
@@ -2626,40 +2620,11 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(.NOT.DIFFUS.AND.KFROT.NE.0) THEN
-!
-          IF(LNG.EQ.1) WRITE(LU,173)
-          IF(LNG.EQ.2) WRITE(LU,174)
- 173      FORMAT(///,1X,'ATTENTION !  SANS ETAPE DE DIFFUSION',/,1X,
-     &                    'LE FROTTEMENT N''EST PAS PRIS EN COMPTE',///)
- 174      FORMAT(///,1X,'BEWARE ! WITHOUT DIFFUSION STEP',/,1X,
-     &                    'FRICTION IS NOT TAKEN INTO ACCOUNT',///)
-!
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
       IF(LISTIN) THEN
         IF(LNG.EQ.1) WRITE(LU,200) TITCAS
         IF(LNG.EQ.2) WRITE(LU,201) TITCAS
  200    FORMAT(/1X,'SORTIE DE LECDON. TITRE DE L''ETUDE :',/,1X,A72,/)
  201    FORMAT(/1X,'EXITING LECDON. NAME OF THE STUDY:',/,1X,A72,/)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-! BUOYANCY IS NOW IMPLICIT IN DIFFUSION JUST MAKE SURE YOU HAVE IT NOW
-!
-      IF(NTRAC.NE.0.AND..NOT.DIFFUS) THEN
-!
-          IF(LNG.EQ.1) WRITE(LU,177)
-          IF(LNG.EQ.2) WRITE(LU,178)
- 177      FORMAT(///,1X,'ATTENTION ! DIFFUSION OBLIGATOIRE AVEC',/,1X,
-     &          'TRACEUR ACTIFS',///)
- 178      FORMAT(///,1X,'BEWARE ! DIFFUSION STEP MANDATORY',/,1X,
-     &         'WITH A BUOYANCY EFFECT',///)
-          DIFFUS=.TRUE.
-!
       ENDIF
 !
 !-----------------------------------------------------------------------

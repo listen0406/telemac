@@ -1,6 +1,12 @@
 Trunk (Unreleased)
 ===========================
 
+- TELEMAC-3D: remove the option DIFFUS. This option was meant
+  to remove the diffusion but it actually did not
+  remove the diffusion on U,V. Besides, it could happen that when using
+  DIFFUS=NO the source terms were not included in W and the tracers.
+  We thus chose to remove this option altogether. From now on, to
+  disable the diffusion the user can only set a zero diffusion coefficient.
 - TELEMAC-3D: remove the option OPTDIF to keep only one formulation
   (OPTDIF could take the values 1 or 2 but the
   option 2 did not seem to bring improvements compared to the option 1.
