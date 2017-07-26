@@ -82,6 +82,7 @@
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES, WACVEB, WACVEF
       IMPLICIT NONE
 !
 !
@@ -272,10 +273,13 @@
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TV1=AT
         TV2=AT
-        CALL OV( 'X=Y     ' , UV1 , UV , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , UV2 , UV , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VV1 , VV , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VV2 , VV , Z , 0.D0 , NPOIN2)
+        IF (WAC_FILES(WACVEB)%NAME.NE.' '.OR.
+     &      WAC_FILES(WACVEF)%NAME.NE.' ') THEN
+          CALL OV( 'X=Y     ' , UV1 , UV , Z , 0.D0 , NPOIN2)
+          CALL OV( 'X=Y     ' , UV2 , UV , Z , 0.D0 , NPOIN2)
+          CALL OV( 'X=Y     ' , VV1 , VV , Z , 0.D0 , NPOIN2)
+          CALL OV( 'X=Y     ' , VV2 , VV , Z , 0.D0 , NPOIN2)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
