@@ -145,10 +145,6 @@
         DEJA_WAC=.TRUE.
       ENDIF
 !
-!     lambda0 non initialisée n'est pas dans le dico contrairement a telemac2d
-      lambd0=0.D0
-
-!
 !=====C
 !  1  C INITIALISATIONS DES VARIABLES LOCALES
 !=====C======================================
@@ -276,6 +272,10 @@
      &            MESH,BOUNDARY_COLOUR%I)
       IF(DEBUG.GT.0) WRITE(LU,*) 'SORTIE DE LECLIM'
 !
+!
+!     LAMBD00 is not initialised yet and can produce some Nan
+!     Is it useful to have it as a keyword like in telemac2D ?      
+      LAMBD0=0.D0
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INBIEF POUR MESH2D'
       CALL INBIEF(LIFBOR,KLOG,SITR31,SITR32,SITR33,
      &            LVMAC,IELM2,LAMBD0,SPHE,MESH,STSDER,STSTOT,1,1,EQUA)
@@ -379,7 +379,9 @@
 !
       IF(.NOT.PROINF) THEN
         DO IP=1,NPOIN2
-          DEPTH(IP)=MAX(ZREPOS-ZF(IP),0.9D0*PROMIN)
+!          DEPTH(IP)=MAX(ZREPOS-ZF(IP),0.9D0*PROMIN)
+! DO NOT UNDERSTAND 0.9
+          DEPTH(IP)=MAX(ZREPOS-ZF(IP),PROMIN)
         ENDDO
       ENDIF
 !
@@ -462,7 +464,7 @@
         CALL LECSUI(F, NPLAN, NF, NPOIN2, AT,
      &              UC, VC, UC1, VC1, UC2, VC2,
      &              UV, VV, UV1, VV1, UV2, VV2,
-     &              VENT  ,TV1   ,TV2   ,COUSTA.OR.PART.EQ.0 ,
+     &              VENT ,TV1   ,TV2   ,COUSTA.OR.PART.EQ.0 ,
      &              WAC_FILES(WACPRE)%LU,WAC_FILES(WACPRE)%FMT,
      &              DEPTH, TC1, TC2, ZM1, ZM2,
      &              DZHDT, TM1, TM2, MAREE.OR.PART.EQ.0,TSDER)
@@ -475,7 +477,8 @@
 !       JMH: DEPTH MAY BE MODIFIED IN CONDIW
         IF(.NOT.PROINF) THEN
           DO IP=1,NPOIN2
-            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
+!            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
+            IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=PROMIN
           ENDDO
         ENDIF
       ENDIF
@@ -632,6 +635,13 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE IMPR'
       CALL IMPR(LISPRD,LT,AT,LT,3)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE IMPR'
+      IF (PART.EQ.0) THEN
+!     ONLY FOR COUPLAGE BUT CAN INDUCE PROBLEM IN TELEMAC2D IF NOT DONE.
+         CALL OS('X=0     ',X=FX_WAC)
+         CALL OS('X=0     ',X=FY_WAC)
+         CALL OS('X=0     ',X=UV_WAC)
+         CALL OS('X=0     ',X=VV_WAC)
+      ENDIF
 !
 !=====C
 !  7  C AFFECTATION DES CONDITIONS AUX LIMITES A L'INSTANT INITIAL.
@@ -665,6 +675,7 @@
       IF(.NOT.PROINF) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRETE'
         CALL ECRETE(F, DEPTH, NPOIN2, NPLAN, NF, PROMIN)
+!   SHOULD THINK OT THAT ....         
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRETE'
       ENDIF
 !
@@ -873,15 +884,15 @@
       CALL IMPR(LISPRD,LT,AT,LT,3)
 !
 !     11.2 MISE A ZERO DU SPECTRE SUR LES POINTS OU PROF < PROMIN
-!
+!     I GUESS I DO NOT HAVE THOSE ANYMORE....SINCE I CHANGED DEPTH 
       IF (.NOT.PROINF) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRETE'
         CALL ECRETE(SF%R,SDEPTH%R,NPOIN2,NPLAN,NF,PROMIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRETE'
       ENDIF
-!
+!LT1=MAX((LT/LAM)*LAM,2) : DO NOT SEE WHY STARTING AT 2 ...
+      IF (MAREE.OR.COURAN) LT1=1+(LT/LAM)*LAM
       IF(MAREE) THEN
-        LT1=MAX((LT/LAM)*LAM,2)
 !       JMH 08/02/20013 : THIS WAS DONE TO ADD AFTER THE
 !       ELEVATION READ IN CORMAR. NOW WE READ DIRECTLY THE DEPTH
 !       SO THIS IS PROBABLY USELESS.
@@ -904,7 +915,8 @@
      &              NVHMA,NVCOU,PART,U_TEL,V_TEL,H_TEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CORMAR'
         DO IP=1,NPOIN2
-          IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9*PROMIN
+!          IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9*PROMIN
+          IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=PROMIN
         ENDDO
 !
 !......11.3.1 PREPARING PROPAGATION (METHOD OF CHARACTERISTICS).
@@ -965,7 +977,7 @@
 !
       IF(PROP) THEN
         CALL IMPR(LISPRD,LT,AT,LT,5)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PROPA'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PROPA',LT
         CALL PROPA(F, B,      SSHP1, SSHZ, SSHF, ELT, ETA, FRE,
      &      IKLE_EXT, NPOIN3, NPOIN2,NPLAN,NF,   COURAN.OR.PART.EQ.1,
 !                                               WORK ARRAYS HERE
