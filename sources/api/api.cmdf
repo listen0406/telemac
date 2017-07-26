@@ -81,13 +81,13 @@ files: bief_def.f
   bief_ininds.f
   cpikle2.f
   read_mesh_info.f
-  corrxy.f
-  read_mesh_coord.f
+  mxptel31.f
+  mxptel.f
   cpikle3.f
   read_mesh_conn.f
   ov_2.f
-  mxptel31.f
-  mxptel.f
+  corrxy.f
+  read_mesh_coord.f
   almesh.f
   ovd.f
   cmpobj.f
@@ -517,10 +517,10 @@ files: bief_def.f
 
 [damocles]
 path: <root>|sources|utils|damocles
-files: majus.f
-  declarations_damocles.f
-  preval.f
+files: declarations_damocles.f
   next.f
+  majus.f
+  preval.f
   intlu.f
   longlu.f
   cmd.f
@@ -558,9 +558,9 @@ files: interface_hermes.f
   get_mesh_dimension.f
   get_mesh_npoin.f
   get_mesh_l2g_numbering.f
-  get_mesh_coord.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  get_mesh_coord.f
   close_bnd.f
   close_mesh.f
   get_data_time.f
@@ -568,6 +568,8 @@ files: interface_hermes.f
   get_data_var_list.f
   get_data_ntimestep.f
   set_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
   add_data.f
   update_data_mesh.f
   get_bnd_numbering.f
@@ -577,8 +579,6 @@ files: interface_hermes.f
   ecri2.f
   set_bnd.f
   get_mesh_date.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
   transfer_group_part_info.f
 
 [nestor]
@@ -857,6 +857,7 @@ files: friction_def.f
   poro11.f
   poros.f
   corstr.f
+  chpconv.f
   akepin.f
   cltrac.f
   condin_adj.f
@@ -878,7 +879,6 @@ files: friction_def.f
   read_fic_sources.f
   debsce.f
   cosake.f
-  chpconv.f
   vistur.f
   hpropa.f
   wall_friction.f

@@ -492,12 +492,12 @@ files: bief_def.f
   segbor.f
   bief_ininds.f
   cpikle2.f
-  corrxy.f
-  read_mesh_coord.f
-  cpikle3.f
-  read_mesh_conn.f
   mxptel31.f
   mxptel.f
+  cpikle3.f
+  read_mesh_conn.f
+  corrxy.f
+  read_mesh_coord.f
   almesh.f
   bief_open_files.f
   elapse.f
@@ -548,21 +548,21 @@ files: interface_hermes.f
   get_bnd_npoin.f
   get_mesh_dimension.f
   set_mesh.f
+  get_bnd_connectivity.f
+  transfer_group_info.f
   get_bnd_numbering.f
   get_bnd_value.f
   set_header.f
   lit.F
   ecri2.f
   get_mesh_l2g_numbering.f
-  get_mesh_coord.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  get_mesh_coord.f
   open_mesh.f
   open_bnd.f
   close_bnd.f
   close_mesh.f
-  get_bnd_connectivity.f
-  transfer_group_info.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -830,6 +830,7 @@ files: friction_def.f
   poro11.f
   poros.f
   corstr.f
+  chpconv.f
   akepin.f
   cltrac.f
   condin_adj.f
@@ -851,7 +852,6 @@ files: friction_def.f
   read_fic_sources.f
   debsce.f
   cosake.f
-  chpconv.f
   vistur.f
   hpropa.f
   wall_friction.f

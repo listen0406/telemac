@@ -25,12 +25,12 @@ files: bief_def.f
 [damocles]
 path: <root>|sources|utils|damocles
 files: declarations_damocles.f
+  next.f
   preval.f
   longlu.f
   cmd.f
   majus.f
   precar.f
-  next.f
   carlu.f
   influ.f
   loglu.f

@@ -39,6 +39,7 @@ files: interface_hermes.f
   get_bnd_npoin.f
   get_mesh_date.f
   add_data.f
+  transfer_group_part_info.f
   get_bnd_connectivity.f
   get_bnd_nelem.f
   close_bnd.f
@@ -53,7 +54,6 @@ files: interface_hermes.f
   get_bnd_value.f
   get_mesh_connectivity.f
   get_mesh_l2g_numbering.f
-  transfer_group_part_info.f
 
 [parallel]
 path: <root>|sources|utils|parallel
