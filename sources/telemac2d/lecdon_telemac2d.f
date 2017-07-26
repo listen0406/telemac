@@ -174,7 +174,7 @@
       CHARACTER(LEN=72)    MOTCLE(4,MAXKEYWORD,2)
       INTEGER              TROUVE(4,MAXKEYWORD)
       LOGICAL DOC
-      INTEGER :: ID_DICO,ID_CAS
+      INTEGER :: ID_DICO,ID_CAS,II
 !
 !     END OF DECLARATIONS FOR DAMOCLES CALL :
 !
@@ -910,88 +910,118 @@
           DSCE(K) = MOTREA( ADRESS(2,38) + K-1 )
         ENDDO
       ENDIF
-      NREJEX = DIMEN(2,36)
-      IF(NREJEX.EQ.NREJET) THEN
-        DO K=1,NREJEX
-          XSCE(K) = MOTREA( ADRESS(2,36) + K-1 )
+      NREJETI=DIMEN(2,111)
+      IF(NREJETI.NE.0)THEN
+!       SOURCES WILL BE GIVEN BY NODES NUMBER AND NOT BY COORDINATES
+        IF(NREJETI.NE.NREJET)THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) NREJET,' DEBITS DE SOURCES DONNES'
+            WRITE(LU,*) NREJETI,' NUMEROS DE NOEUDS DE SOURCES TROUVES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) NREJET,' DISCHARGE OF SOURCES GIVEN'
+            WRITE(LU,*) NREJETI,' NODE NUMBERS FOR SOURCES FOUND '
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ELSE
+          DO K=1,NREJETI
+            ISCE(K)=MOTINT(ADRESS(1,111)+K-1)
+          ENDDO  
+        ENDIF
+!       AUTOMATICALLY AFFECT COORDINATES OF SOURCES
+        DO K=1,NREJETI
+          II=GLOBAL_TO_LOCAL_POINT(ISCE(K),MESH)
+          IF(II.NE.0)THEN
+            XSCE(K)=X(II)
+            YSCE(K)=Y(II)
+          ENDIF
         ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) NREJET,' ABSCISSES DES SOURCES ATTENDUES'
-          WRITE(LU,*) NREJEX,' TROUVEES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) NREJET,' ABSCISSAE OF SOURCES EXPECTED'
-          WRITE(LU,*) NREJEX,' FOUND'
-        ENDIF
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-      NREJEY = DIMEN(2,37)
-      IF(NREJEY.EQ.NREJET) THEN
-        DO K=1,NREJEY
-          YSCE(K) = MOTREA( ADRESS(2,37) + K-1 )
-        ENDDO
-      ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) NREJET,' ABSCISSES DES SOURCES ATTENDUES'
-          WRITE(LU,*) NREJEY,' TROUVEES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) NREJET,' ABSCISSAE OF SOURCES EXPECTED'
-          WRITE(LU,*) NREJEY,' FOUND'
-        ENDIF
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-      NREJTR = DIMEN(2,39)
-      IF(NREJTR.EQ.NTRAC*NREJET) THEN
-        IF(NTRAC.GT.0) THEN
-          DO ITRAC=1,NTRAC
-          DO K=1,NREJET
-            TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*NTRAC+ITRAC-1)
+!     OTHERWISE SOURCES ARE GIVEN BY COORDINATES
+        NREJEX = DIMEN(2,36)
+        IF(NREJEX.EQ.NREJET) THEN
+          DO K=1,NREJEX
+            XSCE(K) = MOTREA( ADRESS(2,36) + K-1 )
           ENDDO
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) NREJET,' ABSCISSES DES SOURCES ATTENDUES'
+            WRITE(LU,*) NREJEX,' TROUVEES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) NREJET,' ABSCISSAE OF SOURCES EXPECTED'
+            WRITE(LU,*) NREJEX,' FOUND'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        NREJEY = DIMEN(2,37)
+        IF(NREJEY.EQ.NREJET) THEN
+          DO K=1,NREJEY
+            YSCE(K) = MOTREA( ADRESS(2,37) + K-1 )
+          ENDDO
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) NREJET,' ABSCISSES DES SOURCES ATTENDUES'
+            WRITE(LU,*) NREJEY,' TROUVEES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) NREJET,' ABSCISSAE OF SOURCES EXPECTED'
+            WRITE(LU,*) NREJEY,' FOUND'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+        NREJTR = DIMEN(2,39)
+        IF(NREJTR.EQ.NTRAC*NREJET) THEN
+          IF(NTRAC.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              DO K=1,NREJET
+               TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*NTRAC+ITRAC-1)
+              ENDDO
+            ENDDO
+          ENDIF
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) NREJET*NTRAC,
+     &     '  VALEURS DES TRACEURS DES SOURCES ATTENDUES'
+            WRITE(LU,*) NREJTR,' TROUVEES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) NREJET*NTRAC,
+     &      ' VALUES OF THE TRACERS AT THE SOURCES EXPECTED'
+            WRITE(LU,*) NREJTR,' FOUND'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        NCOSUP = DIMEN(2,40)
+        IF(NCOSUP.NE.0) THEN
+          DO K=1,NCOSUP
+            COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
           ENDDO
         ENDIF
-      ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) NREJET*NTRAC,
-     &    ' VALEURS DES TRACEURS DES SOURCES ATTENDUES'
-          WRITE(LU,*) NREJTR,' TROUVEES'
+        NCRITE = DIMEN(2,41)
+        IF(NCRITE.NE.0) THEN
+          DO K=1,NCRITE
+            CRIPER(K) = MOTREA( ADRESS(2,41) + K-1 )
+          ENDDO
         ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) NREJET*NTRAC,
-     &    ' VALUES OF THE TRACERS AT THE SOURCES EXPECTED'
-          WRITE(LU,*) NREJTR,' FOUND'
+        TMOY = MOTREA( ADRESS(2,42) )
+        NREJEU = DIMEN(2,43)
+        IF(NREJEU.NE.0) THEN
+          DO K=1,NREJEU
+            USCE(K) = MOTREA( ADRESS(2,43) + K-1 )
+          ENDDO
         ENDIF
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-      NCOSUP = DIMEN(2,40)
-      IF(NCOSUP.NE.0) THEN
-        DO K=1,NCOSUP
-          COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
-        ENDDO
-      ENDIF
-      NCRITE = DIMEN(2,41)
-      IF(NCRITE.NE.0) THEN
-        DO K=1,NCRITE
-          CRIPER(K) = MOTREA( ADRESS(2,41) + K-1 )
-        ENDDO
-      ENDIF
-      TMOY = MOTREA( ADRESS(2,42) )
-      NREJEU = DIMEN(2,43)
-      IF(NREJEU.NE.0) THEN
-        DO K=1,NREJEU
-          USCE(K) = MOTREA( ADRESS(2,43) + K-1 )
-        ENDDO
-      ENDIF
-      NREJEV = DIMEN(2,44)
-      IF(NREJEV.NE.0) THEN
-        DO K=1,NREJEV
+        NREJEV = DIMEN(2,44)
+        IF(NREJEV.NE.0) THEN
+          DO K=1,NREJEV
           VSCE(K) = MOTREA( ADRESS(2,44) + K-1 )
-        ENDDO
-      ENDIF
+          ENDDO
+        ENDIF
       DUREE = MOTREA( ADRESS(2,45) )
       NORD  = MOTREA( ADRESS(2,46) )
       ELDER(1) = MOTREA( ADRESS(2,47)     )

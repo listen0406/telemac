@@ -1304,8 +1304,9 @@
 !
 !-----------------------------------------------------------------------
 !  LOCATION OF THE OUTLETS
-!
-      IF(NREJET.NE.0.OR.NREJTR.NE.0) THEN
+!     
+!     ONLY CALLED FOR SOURCES GIVEN BY THEIR COODINATES
+      IF((NREJET.NE.0.OR.NREJTR.NE.0).AND.NREJETI.EQ.0) THEN
         CALL PROXIM(ISCE,XSCE,YSCE,
      &              MESH%X%R,MESH%Y%R,
      &              NREJET,NPOIN,

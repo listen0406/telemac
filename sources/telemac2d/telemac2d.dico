@@ -24,7 +24,7 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-110
+/       1-111
 /  - REAL (REEL):
 /       1-6, 14-77
 /  - LOGICAL (LOGIQUE):
@@ -2924,6 +2924,26 @@ sources'
 AIDE1 =
 ' Name of the file containing time-dependent information on sources'
 /
+NOM = 'NUMEROS GLOBAUX DES NOEUDS DES SOURCES'
+NOM1 = 'BLOBAL NUMBERS OF SOURCE NODES'
+TYPE = INTEGER
+INDEX = 111
+TAILLE = 2
+MNEMO = 'ISCE'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'SOURCES'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'SOURCES'
+NIVEAU = 1
+AIDE =
+' Numeros globaux des noeuds du maillage sur lequels sont affectes des
+points source'
+AIDE1 =
+' Global numbers of nodes in the mesh that correspond to source point 
+locations'
+
 ////////////////////////////////////////////////////////////////////////
 /////// 2.2.6-WATER QUALITY INFO
 ////////////////////////////////////////////////////////////////////////
