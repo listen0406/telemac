@@ -1818,6 +1818,29 @@ Voir le manuel utilisateur pour la valeur a donner.'
 AIDE1 = 'Sets the value of the wind driving coefficient.
 See the User Manual for the value to give.'
 
+NOM = 'COEFFICIENT D''INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT'
+NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
+TYPE = LOGIQUE
+INDEX = 22
+MNEMO = 'FAIRACCU'
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE =
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'METEOROLOGY'
+NIVEAU = 0
+COMPORT =
+'Foreground ("EQUATIONS*VENT*VALEURS NUMERIQUES")
+IS BRUT (brown)'
+AIDE = 'Si OUI, la valeur du coefficient d''entrainement du vent est
+calculee en fonction de la vitesse du vent.
+La valeur de \telkey{COEFFICIENT D''INFLUENCE DU VENT} est ecrasee.'
+AIDE1 = 'If YES, the value of the wind driving coefficient is computed
+with respect to the wind velocity.
+The value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.'
+
 NOM = 'VITESSE DU VENT SUIVANT X'
 NOM1 = 'WIND VELOCITY ALONG X'
 TYPE = REEL

@@ -74,6 +74,11 @@
 !+   to compute specific boundary conditions without dealing with the
 !+   full BORD3D subroutine (some examples are commented)
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        24/07/2017
+!+        V7P3
+!+   Keyword to compute the wind drag coefficient more accurately
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
 !|                |   | CONSERVATION.
@@ -108,7 +113,7 @@
       INTEGER IPTFR,ITRAC,IPLAN,I3D
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
-      DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
+      DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
@@ -784,21 +789,23 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
       IF(VENT) THEN
-        ROEAU = 1000.D0
+!       ROEAU = 1000.D0
         ROAIR = 1.3D0
         DO IPOIN2 = 1,NPOIN2
 !         RELATIVE WIND
           WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
           WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
-!         A MORE ACCURATE TREATMENT
-!         IF(VITV.LE.5.D0) THEN
-!           FAIR = ROAIR/ROEAU*0.565D-3
-!         ELSEIF (VITV.LE.19.22D0) THEN
-!           FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
-!         ELSE
-!           FAIR = ROAIR/ROEAU*2.513D-3
-!         ENDIF
+          IF(FAIRACCU) THEN
+!           A MORE ACCURATE TREATMENT
+            IF(VITV.LE.5.D0) THEN
+              FAIR = ROAIR/RHO0*0.565D-3
+            ELSEIF (VITV.LE.19.22D0) THEN
+              FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
+            ELSE
+              FAIR = ROAIR/RHO0*2.513D-3
+            ENDIF
+          ENDIF
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
 !           EXPLICIT PART

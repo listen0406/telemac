@@ -53,6 +53,12 @@
 !+   Gradients done with ZPROP, which enables the use of UNSV3D: cheaper
 !+   and avoids a hidden parameter, see MINIMUM_VOLUME in MESH_PROP.
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        24/07/2017
+!+        V7P3
+!+   The relative velocity is used (not the absolute one) for the wind
+!+   treatment (coefficient of wind drag FAIR)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |<->| TURBULENT ENERGY K
 !| C1             |-->| CONSTANT FOR K-EPSILON MODEL
@@ -131,7 +137,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION VISC,G,S1,VITV,FAIR
+      DOUBLE PRECISION VISC,G,S1,VITV,FAIR,WINDRELX,WINDRELY
       DOUBLE PRECISION TAU,A12LOG,LL,YY,YP,ROAIR
       DOUBLE PRECISION SURPRAN,UNSURTAU,SQRCMU
       INTEGER N,N2D
@@ -322,7 +328,10 @@
       IF(VENT.AND.WSIK) THEN
         DO N2D=1,NPOIN2
           N=NPOIN3-NPOIN2+N2D
-          VITV=SQRT(WIND%ADR(1)%P%R(N2D)**2+WIND%ADR(2)%P%R(N2D)**2)
+!         RELATIVE WIND LIKE IN BORD3D
+          WINDRELX=WIND%ADR(1)%P%R(N2D)-U%R(N)
+          WINDRELY=WIND%ADR(2)%P%R(N2D)-V%R(N)
+          VITV=SQRT(WINDRELX**2+WINDRELY**2)
 !         SEE BORD3D, USER MAY HAVE CHANGED THE FORMULATION...
 !         A SOLUTION WOULD BE TO STORE FAIR IN AN ARRAY
           IF(VITV.LE.5.D0) THEN
