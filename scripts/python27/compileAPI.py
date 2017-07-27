@@ -47,7 +47,7 @@ def mycopy(src,dst):
    """
    if path.exists(dst):
        remove(dst)
-   shutils.copy2(src,dst)
+   shutil.copy2(src,dst)
 
 def compile_API(cfgs,cfgname,fcompiler,ccompiler,static,user_fortran):
    print 'Compiling the API \n'+'~'*72+'\n'
