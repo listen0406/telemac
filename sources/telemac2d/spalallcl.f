@@ -18,6 +18,11 @@
 !          while the friction has non negligeable effects on the
 !          production and destruction terms
 ! 
+!history  A BOURGOIN
+!+        26/07/2017
+!+        V7P2 
+!+        first improvements: consider bottom friction effects
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
@@ -33,6 +38,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_SPALALLCL => SPALALLCL
+      USE DECLARATIONS_TELEMAC2D, ONLY : CF,UN,VN,HN,MESH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -45,7 +51,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: K
+      INTEGER          :: K,N
+      DOUBLE PRECISION :: DIST,USTAR,NUFOND,CNU
 !
 !-----------------------------------------------------------------------
 !
@@ -57,8 +64,10 @@
 !
 !=======================================================================
 
+      CNU=1.D0/12.96D0
       DO K=1, NPTFR
         NUBOR(K)=NUMIN
+        N=MESH%NBOR%I(K)
 !
 !  DIRICHLET ON VISCSA
 !
@@ -67,7 +76,10 @@
 !
 !           INPUT BOUNDARY: TURBULENCE DUE TO THE BOTTOM
 !
-              NUBOR(K)=NUMIN
+            DIST  = MESH%DISBOR%R(K)*0.33D0
+            USTAR = SQRT(0.5D0*CF%R(N)*(UN%R(N)**2.D0+VN%R(N)**2.D0 ))
+            NUFOND=USTAR*HN%R(N)*CNU
+            NUBOR(K) = MAX(NUFOND,NUMIN)
           ELSEIF(LIUBOR(K).EQ.KLOG.OR.LIUBOR(K).EQ.KADH) THEN
 !
 !           WALL

@@ -26,6 +26,12 @@
 !+     variable to be advected. Dummy variables FLULIM, FLULIMEBE and
 !+     YAFLULIMEBE added.
 !
+!history R.ATA & A. BOURGOIN
+!      29/07/2016
+!      V7P3
+!      new adaptation of constants used for the model
+!      they seem to give better results
+! 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CM2            |<->| MATRIX
 !| DIF            |<->| DIFFUSION MATRIX
@@ -78,7 +84,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : H,HN,HPROP,TB2,DM1,
      &   ZCONV,SOLSYS,VISC_S,SMH,UNSV2D,V2DPAR,VOLU2D,OPTSOU,FLBOR,
-     &   FLBORTRA,MASKTR,OPTADV_SA,AM2,DEBUG,FLODEL,NCO_DIST,NSP_DIST,
+     &   FLBORTRA,MASKTR,OPTADV_SA,AM2,DEBUG,NCO_DIST,NSP_DIST,
      &   MAXADV
       USE INTERFACE_TELEMAC2D, EX_SPALART_ALLMARAS => SPALART_ALLMARAS
       IMPLICIT NONE
@@ -103,12 +109,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: I,NPOIN,DIMGLO,OPT_PSI_TF,IOPT,N
+      INTEGER          :: I,NPOIN,DIMGLO,IOPT,N
       DOUBLE PRECISION :: CB1, CB2, KAP, CW1, CW2, CW3, CV1, FV2
       DOUBLE PRECISION :: FW, R, G, CHI, CHI3, D, SIG, C
-      DOUBLE PRECISION :: AGGLOSA, SL1,FV1,BS,FT2,KAP2
+      DOUBLE PRECISION :: AGGLOSA, SL1,FV1,BS,TSV,TS,FT2,KAP2
       DOUBLE PRECISION :: CT3,CT4,CB22,TETASA,MASSSA
-      DOUBLE PRECISION :: CBK,CV13,CW6,PCW,UNSS
+      DOUBLE PRECISION :: CBK,CV13,CW6,PCW,UNSS,DISTB
 !     WATER DINAMIC VISCOSITY
       DOUBLE PRECISION, PARAMETER :: PROPNU2=1.D-6
 !
@@ -130,11 +136,11 @@
 !
 ! SETS THE CONSTANTS (TO BE MOVED TO COSASA.F
         KAP=0.41D0
-        SIG=1.D0/0.85D0 !1/SIG
-        CB1= 0.015D0 ! 0.105D0
-        CB2= 0.562D0 ! 0.462D0
+        SIG=3.D0/2.D0 !1/SIG
+        CB1= 0.1355D0 ! 0.105D0
+        CB2= 0.622D0 ! 0.462D0
         CW1=CB1/KAP**2.D0+(1.D0+CB2)*SIG
-        CW2=0.1215D0
+        CW2=0.3D0  !0.1215D0
         CW3=2.D0
         CV1=7.1D0
         AGGLOSA=1.D0
@@ -359,23 +365,24 @@
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM (T4, 1, MESH)
       ENDIF
+      CALL OS( 'X=Y/Z   ' , T4 , T4 , T3 , C    )
       CALL OS( 'X=SQR(Y)' , T4 , T4 , T4 , 1.D0 )
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-6'
 !
 !     2- COMPUTE FIRST PRODUCTION TERM PROD1 (STOCKED IN T1)
 !
-      DO I=1, NPOIN
-        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !+CR1*KS/D
-        FT2=CT3*EXP(-CT4*CHI**2.D0)
-        T1%R(I)=CB1*T4%R(I)*VISCSA%R(I)*(1.D0-FT2)
-      ENDDO
-      IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-7'
+!      DO I=1, NPOIN
+!        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !+CR1*KS/D
+!        FT2=CT3*EXP(-CT4*CHI**2.D0)
+!        T1%R(I)=CB1*T4%R(I)*VISCSA%R(I)*(1.D0-FT2)
+!      ENDDO
+!      IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-7'
 !
 !     ADD IT TO SM
 !
-      CALL OS('X=X+Y   ', SM, T1     , T1, C)
+!      CALL OS('X=X+Y   ', SM, T1     , T1, C)
 !
-      CALL OS('X=YZ    ' ,T5, VISCSA ,T3 , C)
+!      CALL OS('X=YZ    ' ,T5, VISCSA ,T3 , C)
 !
 !     3- COMPUTE 2ND PRODUCTION TERM PROD2 (STOCKED IN T2)
 !
@@ -385,28 +392,34 @@
       PCW  = (1.D0+CW3**6)**UNSS
       CW6  = CW3**6
       CBK  = CB1/KAP2
+      DISTB=SUM(MESH%DISBOR%R)/REAL(NPTFR)
 !
       DO I=1, NPOIN
-        D=MAX(WDIST%R(I),1.D-12)!+0.03*KS
+!       D=MAX(WDIST%R(I),1.D-12)!+0.03*KS
+        D=WDIST%R(I)+DISTB   !+0.03*KS
         CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-12) !+CR1*KS/D
         FT2=CT3*EXP(-CT4*CHI**2)
         CHI3=CHI**3.D0
         FV1=CHI3/MAX((CHI3+CV13),1.D-12)
         FV2=1.D0-CHI/(1.D0+CHI*FV1)
         BS=VISCSA%R(I)*FV2/(KAP*D)**2
-        T1%R(I)=CB1*BS*VISCSA%R(I)*(1.D0-FT2)
+        TSV=(BS+T4%R(I))/UNSV2D%R(I)
+        T1%R(I)=CB1*TSV*VISCSA%R(I)*(1.D0-FT2)
         ! DESTRUCTION (IMPLICIT)
-        BS=BS+VISCSA%R(I)*T4%R(I)/MAX(T5%R(I),1.D-12)
-        R=MIN(VISCSA%R(I)/(BS*KAP2*D**2),10.D0)
+!        BS=BS+VISCSA%R(I)*T4%R(I)/MAX(T5%R(I),1.D-12)
+        TS=T4%R(I)+BS
+        R=MIN(VISCSA%R(I)/(TS*KAP2*D**2),10.D0)
         G=R+CW2*(R**6-R)
         FW=G*PCW/(G**6+CW6)**UNSS
-        T2%R(I)=(CW1*FW-CBK*FT2)*VISCSA%R(I)/D**2
+        T2%R(I)=MAX((CW1*FW-CBK*FT2)*VISCSA%R(I)/(MAX(D,1.D-12))**2,
+     & 1.D-6)
       ENDDO
+!
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-8'
 !
 !     WHILE EVERYTHING IN P2 IS ASSUMED CONSTANT, P2 WILL GIVE
 !
-      CALL OS('X=XY    ',T1 ,T3 ,T3 ,C )
+!      CALL OS('X=XY    ',T1 ,T3 ,T3 ,C )
 !     ADD P2 TO SM
       CALL OS('X=X+Y   ',SM ,T1 ,T1 ,C )
 !     SAME FOR DESTRUCTION
@@ -424,11 +437,12 @@
 !
 !     COMPUTE THE SECOND PART OF DIFFUSION TERMS (EXPLICIT)
 !
-      CB22=(1.D0+CB2)*SIG
+!AB    CB22=(1.D0+CB2)*SIG
+       CB22=CB2*SIG 
       CALL VECTOR(T4,'=','TRSAF           ',IELMNU,
      &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
 !
-      CALL OS('X=X+CY   ', SM, T4, T4, DT)
+      CALL OS('X=X+CY   ', SM, T4, T4, 1.D0) ! DT ?
 !
 !    LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 1 CM )
 !

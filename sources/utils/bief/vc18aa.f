@@ -17,12 +17,10 @@
 !+  VEC(I) = XMUL   /     PSI(I) *
 !+                 /OMEGA
 !+
-!+              DU           DV     
+!+              DF           DF     
 !+     *     ( (--)^2  +    (--)^2  )  D(OMEGA)
 !+              DX           DY     
 !+
-!+
-!+    U AND V ARE VECTORS
 !+
 !+    PSI(I) IS A BASE OF TYPE IELM
 !
@@ -78,7 +76,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      XSUR12 = XMUL / 24.D0
+      XSUR12 = XMUL / 12.D0
 !
 !-----------------------------------------------------------------------
 !
@@ -105,7 +103,7 @@
         V21 = V(IKLE2(IELEM)) - V(IKLE1(IELEM))
         V31 = V(IKLE3(IELEM)) - V(IKLE1(IELEM))
 !
-        FACT = ( ( X2*V31-X3*V21)**2+(Y2*U21-Y3*U31)**2 )
+        FACT = ( ( X2*V31-X3*V21)**2+(Y2*U31-Y3*U21)**2 )
      &         * XSUR12 / SURFAC(IELEM)
 !
         W1(IELEM) = FACT

@@ -14,6 +14,10 @@
 !+        31/08/2015
 !+        V7p0
 !+
+!history A BOURGOIN
+!+       29/07/2017
+!+        V7p2
+!         improvements 
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NUMIN          |-->| MINIMUM VISCSA IF CLIPPING
@@ -23,6 +27,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TELEMAC2D, EX_AKSAIN => AKSAIN
+      USE DECLARATIONS_TELEMAC2D, ONLY : CF,U,V,H
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -33,17 +38,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER           N,IELMU
-      DOUBLE PRECISION  CS,CS2,CV1
+      INTEGER           N
+      DOUBLE PRECISION  USTAR,CNU
 !
 !-----------------------------------------------------------------------
 !
-      CS = 0.1D0
-      CS2 = CS**2
-      CV1=7.1D0
-!
+      CNU=1.D0/12.96D0
       DO N=1,NPOIN
-        VISCSA(N)=1.D-5
+        USTAR = SQRT(0.5D0*CF%R(N)*(U%R(N)**2+V%R(N)**2 ))
+        VISCSA(N)=MAX(USTAR*H%R(N)*CNU,NUMIN)
       ENDDO
 !
 !-----------------------------------------------------------------------
