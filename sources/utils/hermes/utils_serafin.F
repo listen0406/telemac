@@ -878,7 +878,6 @@
         INTEGER(KIND=K8) :: MY_POS
         INTEGER          :: SRF_ID
         INTEGER :: I
-        INTEGER(KIND=K4) :: TMP
         !
         CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:GET_SRF_OBJ')
@@ -888,12 +887,8 @@
         ! POS_DATE=0 <=> NO DATE
         IF(SRF_OBJ_TAB(SRF_ID)%POS_DATE.NE.0) THEN
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_DATE + 4
-          DO I=1,6
-            READ(FILE_ID,POS=MY_POS,IOSTAT=IERR) TMP
-            MY_POS = MY_POS + SRF_OBJ_TAB(SRF_ID)%KS
-            CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:READ')
-            DATE(I) = TMP
-          ENDDO
+          READ(FILE_ID,POS=MY_POS,IOSTAT=IERR) (DATE(I),I=1,6)
+          CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:READ')
         ENDIF
         !
         RETURN
@@ -1038,11 +1033,8 @@
           ! Positioning the file pointer
           READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
           ! WE NEED TO CERTIFY THAT THE INTEGER READ IS ON 4 BYTES
-          DO I=1,ARRAY_SIZE
-            READ(FILE_ID,IOSTAT=IERR) TMP
-            CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_SRF:READ')
-            IKLE(I) = TMP
-          ENDDO
+          READ(FILE_ID,IOSTAT=IERR) (IKLE(I),I=1,ARRAY_SIZE)
+          CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_SRF:READ')
         ENDIF
         !
         RETURN
@@ -1200,9 +1192,8 @@
         INTEGER          :: SRF_ID
         INTEGER :: I, ARRAY_SIZE
         INTEGER :: DBL_TYP
-        REAL(KIND=R4) :: W
-        REAL(KIND=R8) :: D
         INTEGER(KIND=K4) :: TAG
+        REAL(KIND=R4),ALLOCATABLE :: COORD_2(:)
         !
         CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'GET_MESH_COORD_SRF:GET_SRF_OBJ')
@@ -1223,16 +1214,16 @@
         ! Positioning the file pointer
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TAG
         ! Loop on all value depending on real precision (single or double)
-        DO I=1,ARRAY_SIZE
-          IF(DBL_TYP.EQ.4) THEN
-            READ(FILE_ID,IOSTAT=IERR) W
-            COORD(I) = DBLE(W)
-          ELSE
-            READ(FILE_ID,IOSTAT=IERR) D
-            COORD(I) = D
-          ENDIF
+        IF(DBL_TYP.EQ.4) THEN
+          ALLOCATE(COORD_2(ARRAY_SIZE),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'COORD_2')
+          READ(FILE_ID,IOSTAT=IERR) (COORD_2(I),I=1,ARRAY_SIZE)
+          COORD = DBLE(COORD_2)
+          DEALLOCATE(COORD_2)
+        ELSE
+          READ(FILE_ID,IOSTAT=IERR) (COORD(I),I=1,ARRAY_SIZE)
+        ENDIF
           CALL CHECK_CALL(IERR,'GET_MESH_COORD_SRF:READ')
-        ENDDO
         !
         RETURN
       END SUBROUTINE
@@ -1281,12 +1272,8 @@
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_IPOBO + 4
         ! Positionning the file pointer
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
-        DO I=1,ARRAY_SIZE
-          ! Reading 4 byte integer
-          READ(FILE_ID,IOSTAT=IERR) TMP
-          CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_SRF:READ')
-          KNOLG(I) = TMP
-        ENDDO
+        READ(FILE_ID,IOSTAT=IERR) (KNOLG(I),I=1,ARRAY_SIZE)
+        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_SRF:READ')
         !
         RETURN
       END SUBROUTINE
@@ -1380,11 +1367,8 @@
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_IPOBO + 4
         ! Positionning the file pointer
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TMP
-        DO I=1,ARRAY_SIZE
-          READ(FILE_ID,IOSTAT=IERR) TMP
-          CALL CHECK_CALL(IERR,'GET_MESH_IPOBO_SRF:READ')
-          IPOBO(I) = TMP
-        ENDDO
+        READ(FILE_ID,IOSTAT=IERR) (IPOBO(I),I=1,ARRAY_SIZE)
+        CALL CHECK_CALL(IERR,'GET_MESH_IPOBO_SRF:READ')
         !
         RETURN
       END SUBROUTINE
@@ -1421,10 +1405,8 @@
         INTEGER, INTENT(INOUT) :: NBOR(NPTFR)
         INTEGER, INTENT(OUT) :: IERR
         !
-        INTEGER :: TYP_ELEM
-        TYP_ELEM = 1
         CALL GET_BND_CONNECTIVITY_SRF(FILE_ID,TYP_ELEM_BND,NPTFR,
-     &                                TYP_ELEM,NBOR,IERR)
+     &                                POINT_BND_ELT_TYPE,NBOR,IERR)
         CALL CHECK_CALL(IERR,
      &             'GET_BND_NUMBERING_SRF:GET_BND_CONNECTIVITY_SRF')
         !
@@ -1918,7 +1900,7 @@
         INTEGER(KIND=K8) :: MY_POS
         INTEGER          :: SRF_ID, IVAR
         INTEGER :: I, ARRAY_SIZE, NTIMESTEP, IREC
-        REAL :: W
+        REAL(KIND=R4),ALLOCATABLE :: TMP(:)
         INTEGER(KIND=K4) :: TAG
         !
         CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
@@ -1962,15 +1944,16 @@
      &          + INT(IVAR-1,K8) * SRF_OBJ_TAB(SRF_ID)%SIZE_DATA
         ! Quick read to position the file pointer
         READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TAG
-        DO I=1,N
-          IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
-            READ(FILE_ID,IOSTAT=IERR) W
-            RES_VALUE(I) = DBLE(W)
-          ELSE
-            READ(FILE_ID,IOSTAT=IERR) RES_VALUE(I)
-          ENDIF
-          CALL CHECK_CALL(IERR,'GET_DATA_VALUE_SRF:READ')
-        ENDDO
+        IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
+          ALLOCATE(TMP(N),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'TMP')
+          READ(FILE_ID,IOSTAT=IERR) (TMP(I),I=1,ARRAY_SIZE)
+          RES_VALUE = DBLE(TMP)
+          DEALLOCATE(TMP)
+        ELSE
+          READ(FILE_ID,IOSTAT=IERR) (RES_VALUE(I),I=1,ARRAY_SIZE)
+        ENDIF
+        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_SRF:READ')
         READ(FILE_ID,IOSTAT=IERR) TAG
         !
         RETURN
