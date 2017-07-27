@@ -3119,9 +3119,9 @@ Read the usermanual section dealing with the boundary conditions""",
                 typ = 'R',
                 defaut = 20.,
                 fr = """TEMPERATURE DE REFERENCE POUR LE CALCUL DES EFFETS DE DENSITE
-A UTILISER AVEC LE MOT-CLE "EFFETS DE DENSITE"""",
+A UTILISER AVEC LE MOT-CLE EFFETS DE DENSITE""",
                 ang = """REFERENCE TEMPERATURE FOR DENSITY EFFECTS
-TO BE USED WITH THE KEY-WORD "DENSITY EFFECTS"""",
+TO BE USED WITH THE KEY-WORD DENSITY EFFECTS""",
             ),
         ),
 #       -----------------------------------
