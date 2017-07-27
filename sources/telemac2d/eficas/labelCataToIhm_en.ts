@@ -49,6 +49,10 @@
         <translation>Option for tidal boundary conditions</translation>
     </message>
     <message>
+        <source>RICE2D_STEERING_FILE</source>
+        <translation>Rice2d steering file</translation>
+    </message>
+    <message>
         <source>NUMBER_OF_TIME_STEPS</source>
         <translation>Number of time steps</translation>
     </message>
@@ -337,10 +341,6 @@
         <translation>Prescribed flowrates</translation>
     </message>
     <message>
-        <source>SISYPHE_STEERING_FILE</source>
-        <translation>Sisyphe steering file</translation>
-    </message>
-    <message>
         <source>REFINEMENT_LEVELS</source>
         <translation>Refinement levels</translation>
     </message>
@@ -465,10 +465,6 @@
         <translation>Diffusivity for DELWAQ</translation>
     </message>
     <message>
-        <source>AD_NUMBER_OF_DIRECTIONS</source>
-        <translation>Ad number of directions</translation>
-    </message>
-    <message>
         <source>BOTTOM_SURFACES_DELWAQ_FILE</source>
         <translation>Bottom surfaces DELWAQ file</translation>
     </message>
@@ -545,8 +541,8 @@
         <translation>Exchange areas DELWAQ file</translation>
     </message>
     <message>
-        <source>NAMES_OF_DERIVATIVES</source>
-        <translation>Names of derivatives</translation>
+        <source>SISYPHE_STEERING_FILE</source>
+        <translation>Sisyphe steering file</translation>
     </message>
     <message>
         <source>IMPLICITATION_FOR_DIFFUSION_OF_VELOCITY</source>
@@ -575,6 +571,10 @@
     <message>
         <source>DELWAQ_STEERING_FILE</source>
         <translation>DELWAQ steering file</translation>
+    </message>
+    <message>
+        <source>AD_NAMES_OF_DERIVATIVES</source>
+        <translation>Ad names of derivatives</translation>
     </message>
     <message>
         <source>CONVERGENCE_STUDY</source>
@@ -945,10 +945,6 @@
         <translation>Preconditioning for K-Epsilon model</translation>
     </message>
     <message>
-        <source>ACCURACY_OF_SPALART_ALLMARAS</source>
-        <translation>Accuracy of spalart-allmaras</translation>
-    </message>
-    <message>
         <source>PRODUCTION_COEFFICIENT_FOR_SECONDARY_CURRENTS</source>
         <translation>Production coefficient for secondary currents</translation>
     </message>
@@ -997,6 +993,10 @@
         <translation>Checking the mesh</translation>
     </message>
     <message>
+        <source>AD_NUMBER_OF_DERIVATIVES</source>
+        <translation>Ad number of derivatives</translation>
+    </message>
+    <message>
         <source>COMPATIBLE_COMPUTATION_OF_FLUXES</source>
         <translation>Compatible computation of fluxes</translation>
     </message>
@@ -1017,8 +1017,8 @@
         <translation>Duration</translation>
     </message>
     <message>
-        <source>NUMBER_OF_DERIVATIVES</source>
-        <translation>Number of derivatives</translation>
+        <source>ACCURACY_OF_SPALART_ALLMARAS</source>
+        <translation>Accuracy of spalart-allmaras</translation>
     </message>
     <message>
         <source>COEFFICIENT_1_FOR_LAW_OF_TRACERS_DEGRADATION</source>
@@ -1167,6 +1167,10 @@
     <message>
         <source>OPTION_FOR_TSUNAMI_GENERATION</source>
         <translation>Option for tsunami generation</translation>
+    </message>
+    <message>
+        <source>ICE_PROCESSES</source>
+        <translation>Ice processes</translation>
     </message>
     <message>
         <source>VARIABLE_TIME_STEP</source>

@@ -149,10 +149,6 @@
         <translation>Correction de continuite</translation>
     </message>
     <message>
-        <source>NAMES_OF_DERIVATIVES</source>
-        <translation>Noms des derivees</translation>
-    </message>
-    <message>
         <source>FREE_SURFACE_GRADIENT_COMPATIBILITY</source>
         <translation>Compatibilite du gradient de surface libre</translation>
     </message>
@@ -313,6 +309,10 @@
         <translation>METIS</translation>
     </message>
     <message>
+        <source>ICE_PROCESSES</source>
+        <translation>Processus lies aux glaces</translation>
+    </message>
+    <message>
         <source>ZONES_FILE</source>
         <translation>Fichier des zones</translation>
     </message>
@@ -405,10 +405,6 @@
         <translation>Precision sur epsilon</translation>
     </message>
     <message>
-        <source>AD_NUMBER_OF_DIRECTIONS</source>
-        <translation>Ad nombre de directions</translation>
-    </message>
-    <message>
         <source>THRESHOLD_DEPTH_FOR_WIND</source>
         <translation>Profondeur limite pour le vent</translation>
     </message>
@@ -493,6 +489,10 @@
         <translation>Implicitation pour la diffusion des vitesses</translation>
     </message>
     <message>
+        <source>AD_NAMES_OF_DERIVATIVES</source>
+        <translation>Ad noms des derivees</translation>
+    </message>
+    <message>
         <source>WEIRS_DATA_FILE</source>
         <translation>Fichier de donnees des seuils</translation>
     </message>
@@ -511,6 +511,10 @@
     <message>
         <source>MEAN_DEPTH_FOR_LINEARIZATION</source>
         <translation>Profondeur moyenne pour la linearisation</translation>
+    </message>
+    <message>
+        <source>AD_NUMBER_OF_DERIVATIVES</source>
+        <translation>Ad nombre de derivees</translation>
     </message>
     <message>
         <source>LAW_OF_FRICTION_ON_LATERAL_BOUNDARIES</source>
@@ -607,10 +611,6 @@
     <message>
         <source>MAXIMUM_NUMBER_OF_FRICTION_DOMAINS</source>
         <translation>Nombre maximum de domaines de frottement</translation>
-    </message>
-    <message>
-        <source>NUMBER_OF_DERIVATIVES</source>
-        <translation>Nombre de derivees</translation>
     </message>
     <message>
         <source>DURATION</source>
@@ -1291,6 +1291,10 @@
     <message>
         <source>ZERO ELEVATION</source>
         <translation>COTE NULLE</translation>
+    </message>
+    <message>
+        <source>RICE2D_STEERING_FILE</source>
+        <translation>Fichier des parametres de rice2d</translation>
     </message>
     <message>
         <source>ACCURACY_OF_K</source>
