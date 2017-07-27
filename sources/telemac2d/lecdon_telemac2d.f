@@ -910,17 +910,21 @@
           DSCE(K) = MOTREA( ADRESS(2,38) + K-1 )
         ENDDO
       ENDIF
-      NREJETI=DIMEN(2,111)
+      NREJETI=DIMEN(1,111)
       IF(NREJETI.NE.0)THEN
 !       SOURCES WILL BE GIVEN BY NODES NUMBER AND NOT BY COORDINATES
         IF(NREJETI.NE.NREJET)THEN
           IF(LNG.EQ.1) THEN
+            WRITE(LU,4053)
             WRITE(LU,*) NREJET,' DEBITS DE SOURCES DONNES'
             WRITE(LU,*) NREJETI,' NUMEROS DE NOEUDS DE SOURCES TROUVES'
+            WRITE(LU,4055)
           ENDIF
           IF(LNG.EQ.2) THEN
+            WRITE(LU,4054)
             WRITE(LU,*) NREJET,' DISCHARGE OF SOURCES GIVEN'
             WRITE(LU,*) NREJETI,' NODE NUMBERS FOR SOURCES FOUND '
+            WRITE(LU,4055)
           ENDIF
           CALL PLANTE(1)
           STOP
@@ -2690,6 +2694,12 @@
 3000    FORMAT(/1X,'SORTIE DE LECDON. TITRE DE L''ETUDE :',/,1X,A72,/)
 3001    FORMAT(/1X,'EXITING LECDON. NAME OF THE STUDY:',/,1X,A72,/)
       ENDIF
+!
+!
+4053  FORMAT(/,80('+'),/,'L ERREUR SUIVANTE EST DETECTEE:',/)
+4054  FORMAT(/,80('+'),/,'THE FOLLOWING ERROR DETECTED : ',/)
+4055  FORMAT(/,80('+'))
+
 !
 !-----------------------------------------------------------------------
 !
