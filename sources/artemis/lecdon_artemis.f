@@ -203,7 +203,7 @@
       MARTIM(2) = MOTINT( ADRESS(1,22) + 1 )
       MARTIM(3) = MOTINT( ADRESS(1,22) + 2 )
       NPRIV     = MOTINT( ADRESS(1,23) )
-      NCSIZE    = MOTINT( ADRESS(1,24) )
+!     NCSIZE    = MOTINT( ADRESS(1,24) )
 !     ORIGIN COORDINATES
       I_ORIG    = MOTINT( ADRESS(1,25)   )
       J_ORIG    = MOTINT( ADRESS(1,25)+1 )
