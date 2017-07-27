@@ -5,7 +5,7 @@
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
-/FICHIER FORTRAN = 'tom_shoal.f'
+/FORTRAN FILE = 'tom_shoal.f'
 GEOMETRY FILE = 'geo_shoal.slf'
 BOUNDARY CONDITIONS FILE = 'geo_shoal.cli'
 2D RESULTS FILE = 'r2d_shoal.slf'
@@ -25,7 +25,7 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS =17.074281692504883
 /--------------------------------------------------------------------
 TIME STEP = 0.1
 NUMBER OF TIME STEP = 12000
-/NOMBRE DE PAS DE TEMPS = 6000
+/NUMBER OF TIME STEP = 6000
 NUMBER OF DIRECTIONS = 36
 NUMBER OF FREQUENCIES = 22
 MINIMAL FREQUENCY = 0.35
