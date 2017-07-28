@@ -117,7 +117,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Y(*),DA(*),XA(SIZXA,*),C
       DOUBLE PRECISION, INTENT(INOUT) :: W(NELMAX,*)
       LOGICAL, INTENT(IN)             :: LEGO
-      TYPE(BIEF_MESH), INTENT(IN)     :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT)     :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
