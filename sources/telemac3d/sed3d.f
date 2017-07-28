@@ -191,7 +191,7 @@
 !
       IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'SEDIMENT BED MASS BALANCE AT TIME=',AT
-        WRITE(LU,*) 'MASSE OF BED                        : ',MASBED
+        WRITE(LU,*) 'MASS OF BED                        : ',MASBED
         IF(MASDEP.GT.0) THEN
           WRITE(LU,*) 'TOTAL DEPOSITED MASS               :', MASDEP
         ELSE
