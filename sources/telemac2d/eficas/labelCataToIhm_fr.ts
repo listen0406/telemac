@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE TS><TS version="1.1" language="fr"><context>
-    <name>@deafult</name>
+    <name>@default</name>
     <message>
         <source>COEFFICIENT_TO_CALIBRATE_TIDAL_VELOCITIES</source>
         <translation>Coefficient de calage des vitesses de courant</translation>
