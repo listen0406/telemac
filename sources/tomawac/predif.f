@@ -214,7 +214,7 @@
           WRITE(LU,*) ''
           WRITE(LU,*) '***************************************'
           WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
-          WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OF VARYING   '
+          WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OR VARYING   '
           WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
           WRITE(LU,*) '***************************************'
         ENDIF
