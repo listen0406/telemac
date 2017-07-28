@@ -22,7 +22,7 @@ import sys
 import time
 import shutil
 from subprocess import call
-from os import path, sep, walk, chdir, remove, environ, mkdir, system, symlink
+from os import path, sep, walk, chdir, remove, environ, mkdir, system
 import argparse
 # ~~> dependencies towards the root of pytel
 from config import parseConfigFile,parseConfig_CompileTELEMAC
