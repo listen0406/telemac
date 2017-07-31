@@ -363,7 +363,7 @@
 !
 ! INTEGERS
 !
-      INTEGER I,IELMX,ISOUSI,STOP2,LEOPRD_CHARR,DISCLIN
+      INTEGER I,II,IELMX,ISOUSI,STOP2,LEOPRD_CHARR,DISCLIN
       INTEGER REF
       INTEGER TROUVE(MAXVAR+10)
 !
@@ -1306,11 +1306,22 @@
 !  LOCATION OF THE OUTLETS
 !     
 !     ONLY CALLED FOR SOURCES GIVEN BY THEIR COODINATES
-      IF((NREJET.NE.0.OR.NREJTR.NE.0).AND.NREJETI.EQ.0) THEN
-        CALL PROXIM(ISCE,XSCE,YSCE,
-     &              MESH%X%R,MESH%Y%R,
-     &              NREJET,NPOIN,
-     &              MESH%IKLE%I,NELEM,NELMAX)
+      IF(NREJETI.NE.0.OR.NREJET.NE.0.OR.NREJTR.NE.0)THEN
+        IF(NREJETI.NE.0)THEN
+!       AUTOMATICALLY ASSIGNS COORDINATES OF SOURCES
+          DO I=1,NREJETI
+            II=GLOBAL_TO_LOCAL_POINT(ISCE(I),MESH)
+            IF(II.NE.0)THEN
+              XSCE(I)=X(II)
+              YSCE(I)=Y(II)
+             ENDIF
+           ENDDO
+         ELSEIF(NREJET.NE.0) THEN
+           CALL PROXIM(ISCE,XSCE,YSCE,
+     &                MESH%X%R,MESH%Y%R,
+     &                NREJET,NPOIN,
+     &                MESH%IKLE%I,NELEM,NELMAX)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

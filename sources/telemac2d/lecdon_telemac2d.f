@@ -174,7 +174,7 @@
       CHARACTER(LEN=72)    MOTCLE(4,MAXKEYWORD,2)
       INTEGER              TROUVE(4,MAXKEYWORD)
       LOGICAL DOC
-      INTEGER :: ID_DICO,ID_CAS,II
+      INTEGER :: ID_DICO,ID_CAS
 !
 !     END OF DECLARATIONS FOR DAMOCLES CALL :
 !
@@ -933,14 +933,29 @@
             ISCE(K)=MOTINT(ADRESS(1,111)+K-1)
           ENDDO  
         ENDIF
-!       AUTOMATICALLY AFFECT COORDINATES OF SOURCES
-        DO K=1,NREJETI
-          II=GLOBAL_TO_LOCAL_POINT(ISCE(K),MESH)
-          IF(II.NE.0)THEN
-            XSCE(K)=X(II)
-            YSCE(K)=Y(II)
+        NREJTR = DIMEN(2,39)
+        IF(NREJTR.EQ.NTRAC*NREJETI) THEN
+          IF(NTRAC.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              DO K=1,NREJETI
+               TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*NTRAC+ITRAC-1)
+              ENDDO
+            ENDDO
           ENDIF
-        ENDDO
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) NREJETI*NTRAC,
+     &     '  VALEURS DES TRACEURS DES SOURCES ATTENDUES'
+            WRITE(LU,*) NREJTR,' TROUVEES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) NREJETI*NTRAC,
+     &      ' VALUES OF THE TRACERS AT THE SOURCES EXPECTED'
+            WRITE(LU,*) NREJTR,' FOUND'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ELSE
 !     OTHERWISE SOURCES ARE GIVEN BY COORDINATES
         NREJEX = DIMEN(2,36)
@@ -977,7 +992,6 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-      ENDIF
         NREJTR = DIMEN(2,39)
         IF(NREJTR.EQ.NTRAC*NREJET) THEN
           IF(NTRAC.GT.0) THEN
@@ -1001,6 +1015,8 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+      ENDIF
+!
         NCOSUP = DIMEN(2,40)
         IF(NCOSUP.NE.0) THEN
           DO K=1,NCOSUP
