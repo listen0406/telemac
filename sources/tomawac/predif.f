@@ -209,6 +209,8 @@
           WRITE(LU,*) ' PRISE EN COMPTE EN PRESENCE D''UN     '
           WRITE(LU,*) ' COURANT OU D''UNE HAUTEUR D''EAU      '
           WRITE(LU,*) ' VARIABLE                              '
+          WRITE(LU,*) ' IL FAUT CHOISIR ENTRE LE COURANT      '
+          WRITE(LU,*) ' ET LA DIFFRACTION                     '
           WRITE(LU,*) '***************************************'
         ELSE
           WRITE(LU,*) ''
@@ -216,6 +218,8 @@
           WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
           WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OR VARYING   '
           WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
+          WRITE(LU,*) ' ONE HAS TO CHOOSE BETWEEN COURANT AND '
+          WRITE(LU,*) ' DIFFRACTION                           '
           WRITE(LU,*) '***************************************'
         ENDIF
         CALL PLANTE(1)
