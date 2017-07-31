@@ -1310,7 +1310,8 @@
         IF(NREJETI.NE.0)THEN
 !       AUTOMATICALLY ASSIGNS COORDINATES OF SOURCES
           DO I=1,NREJETI
-            II=GLOBAL_TO_LOCAL_POINT(ISCE(I),MESH)
+            II     = GLOBAL_TO_LOCAL_POINT(ISCE(I),MESH)
+            ISCE(I)= II
             IF(II.NE.0)THEN
               XSCE(I)=X(II)
               YSCE(I)=Y(II)
