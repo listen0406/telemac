@@ -29,11 +29,6 @@
        code="tomawac" target="tom_shoal.cas"
        title="shoal parallel mode"
    />
-   <action xref="3"
-       do="translate;run;cas;princi" ncsize="4"
-       code="tomawac" target="tom_windshoal.cas"
-       title="shoal+wind parallel mode"
-   />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:WACRES" />
@@ -54,13 +49,6 @@
       <v8 vars=":map" target="2:WACRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[1e-4])" />
-   </cast>
-   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="2:WACRES" />
-      <v8 vars=":map" target="3:WACRES" />
-      <v9 vars="mapdiff(v7,v8)" />
-      <return title="Comparison between shoal and windshoal run."
          fail="checkval(v9,[1e-4])" />
    </cast>
 
