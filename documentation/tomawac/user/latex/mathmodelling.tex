@@ -310,7 +310,7 @@ Q_{in} =\sigma .\varepsilon .\beta .\left(\left[\frac{u_{*} }{C} +z_{\alpha } \r
 \end{equation}
 with the following notations:
 
-$ \epsilon = \rho_{air}/\rho_{water }$is the ratio of air and water specific gravities ($ \epsilon = 1.25 10-3$).
+$ \epsilon = \rho_{air}/\rho_{water }$is the ratio of air and water specific gravities ($ \epsilon = 1.25\hspace{0.1cm}10^{-3}$).
 
  $C = \sigma/k$ is the wave phase velocity
 
@@ -365,7 +365,7 @@ z_{0} =\frac{\tilde{z}_{0} }{\sqrt{1-\tau _{w} /\tau _{s} } } \mbox{  avec  }\ti
 
 The initial value of friction velocity u* being used in the iterative algorithm is obtained considering a constant drag coefficient:
 
-$u_{*}^{} =\sqrt{C_{D} } U_{10} $ where: $C_D = 1.2875 10-3$ by default.
+$u_{*}^{} =\sqrt{C_{D} } U_{10} $ where: $C_D = 1.2875\hspace{.1cm} 10^{-3}$ by default.
 
  The wave stress tw itself is computed from the variance spectrum F (via the source term Qin) using the following relation:
 \begin{equation} \label{GrindEQ__4_32_}
@@ -381,7 +381,7 @@ In fact, that source term has eight parameters, namely:
 \item  water specific gravity ${\rho}_{water}$ (corresponding to the keyword \textit{WATER DENSITY} in the steering file). Its default value is taken as $1,000 kg/m^{3}$.
 \item  constant $\alpha$ (corresponding to the keyword \textit{CHARNOCK CONSTANT} in the steering file). Its default value is taken as 0.01, in accordance with the Janssen's proposal and the standard value adopted in the model WAM-Cycle 4.
 \item  constant $\kappa$ (corresponding to the keyword \textit{VON KARMAN CONSTANT} in the steering file). Its default value is taken as 0.41, i.e. the typical value.
-\item  initial drag coefficient $C_D$ (corresponding to the keyword \textit{WIND DRAG COEFFICIENT} in the steering file). This drag coefficient is provided for initializing the iterative computation of friction velocity u*. Its default value is taken as 1.2875 10-3.
+\item  initial drag coefficient $C_D$ (corresponding to the keyword \textit{WIND DRAG COEFFICIENT} in the steering file). This drag coefficient is provided for initializing the iterative computation of friction velocity u*. Its default value is taken as $1.2875\hspace{.1cm} 10^{-3}$.
 \item  offset constant $z_\alpha$ (corresponding to the keyword \textit{SHIFT GROWING CURVE DUE TO WIND} in the steering file). Its default value is taken as 0.011, in accordance with the value adopted in the model WAM-Cycle 4.
 \item  elevation at which the wind is recorded (corresponding to the keyword \textit{WIND MEASUREMENTS LEVEL} in the steering file). Its default value is taken as 10 m: its corresponds to the typical value and to the value being adopted in the above explanations.
 \end{itemize}
@@ -400,8 +400,8 @@ Q_{in} =\beta F \mbox{    where:  }\beta =\max \left[0\; ;\; 0.25\frac{\rho _{ai
  The shear velocity value u* used is obtained considering a drag coefficient linearly depending on the wind velocity:
 \bequ
 \barr{lll}
-u_{*}^{} =\sqrt{C_{D} } U_{10} \mbox{ where }: & C_D = 6.5 10-5  + 8 10-4 U_{10}& \mbox{ if }U_{10} > 7.5 m/s.\\[6pt]
-                                               & C_D = 1.2875 10-3              & \mbox{ if }U_{10} < 7.5 m/s.
+u_{*}^{} =\sqrt{C_{D} } U_{10} \mbox{ where }: & C_D = 6.5\hspace{0.1cm} 10^{-5}  + 8\hspace{0.1cm} 10^{-4} U_{10}& \mbox{ if }U_{10} > 7.5 m/s.\\[6pt]
+                                               & C_D = 1.2875\hspace{0.1cm}10^{-3}              & \mbox{ if }U_{10} < 7.5 m/s.
 \earr
 \eequ
 That source term only uses two parameters, namely:
