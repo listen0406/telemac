@@ -218,7 +218,7 @@
           WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
           WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OR VARYING   '
           WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
-          WRITE(LU,*) ' ONE HAS TO CHOOSE BETWEEN COURANT AND '
+          WRITE(LU,*) ' ONE HAS TO CHOOSE BETWEEN CURRENT AND '
           WRITE(LU,*) ' DIFFRACTION                           '
           WRITE(LU,*) '***************************************'
         ENDIF
