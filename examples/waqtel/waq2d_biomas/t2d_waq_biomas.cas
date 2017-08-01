@@ -22,7 +22,6 @@ TITLE = 'Water Quality- BIOMASS process for Channel'
 GEOMETRY FILE             = 'geo_waq_biomas.slf'
 BOUNDARY CONDITIONS FILE  = 'geo_waq_biomas.cli'
 RESULTS FILE              = 'r2d_waq_biomas.slf'
-FORTRAN FILE              = 'user_fortran'
 /REFERENCE FILE            = 'f2d_waq_biomas.slf'
 /VALIDATION                = YES
 /DEBUGGER   : 1
@@ -47,8 +46,8 @@ INFORMATION ABOUT SOLVER         = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
-INITIAL CONDITIONS              = PARTICULAR
+INITIAL CONDITIONS = 'CONSTANT DEPTH'
+INITIAL DEPTH      = 2.
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
