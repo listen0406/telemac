@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
@@ -38,6 +38,11 @@
 !+        V7P1
 !+   Change in the number of arguments when calling CONDI_TPXO
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/08/2017
+!+        V7P3
+!+   Change in the number of arguments when calling CONDI_TPXO
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -55,8 +60,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITRAC
-      INTEGER I
+      INTEGER ITRAC,I
 !
 !-----------------------------------------------------------------------
 !
@@ -95,7 +99,7 @@
         CALL CONDI_TPXO(NPOIN,MESH%NPTFR,MESH%NBOR%I,
      &                  X,Y,H%R,U%R,V%R,
      &                  LIHBOR%I,LIUBOR%I,KENT,KENTU,
-     &                  GEOSYST,NUMZONE,LAMBD0,PHI0,
+     &                  GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      &                  T2D_FILES,T2DBB1,T2DBB2,
      &                  MARDAT,MARTIM,INTMICON,MSL,
      &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG)
@@ -105,7 +109,7 @@
 !
 !  TO BE MODIFIED BY USER IF SPECIAL INITIAL CONDITIONS
 !
-!  KD09 dam-break IC:
+!  KD09 DAM-BREAK IC:
         DO I=1,NPOIN
           IF(X(I).GT.5.D0) THEN
             H%R(I) = 0.D0
@@ -149,7 +153,7 @@
 !
 !-----------------------------------------------------------------------
 !
-! INITIALISES THE VISCOSITY
+!   INITIALISES THE VISCOSITY
 !
       CALL OS('X=C     ',X=VISC,C=PROPNU)
 !
@@ -157,4 +161,3 @@
 !
       RETURN
       END
-

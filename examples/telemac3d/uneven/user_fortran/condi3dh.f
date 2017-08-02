@@ -15,6 +15,11 @@
 !+   Creation from not splitted CONDIM
 !+   Called by CONDIM
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/08/2017
+!+        V7P3
+!+   Change in the number of arguments when calling CONDI_TPXO
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -58,7 +63,7 @@
         CALL CONDI_TPXO(NPOIN2,MESH2D%NPTFR,MESH2D%NBOR%I,
      &                  X2%R,Y2%R,H%R,U2D%R,V2D%R,
      &                  LIHBOR%I,LIUBOL%I,KENT,KENTU,
-     &                  GEOSYST,NUMZONE,LATIT,LONGIT,
+     &                  GEOSYST,NUMZONE,T3DL93,LATIT,LONGIT,
      &                  T3D_FILES,T3DBB1,T3DBB2,
      &                  MARDAT,MARTIM,INTMICON,MSL,
      &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG)
@@ -92,10 +97,10 @@
 !     END OF USER INPUT
       ELSE
         IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CONDIM : CONDITION INITIALE NON PREVUE : ',CDTINI
+        WRITE(LU,*) 'CONDI3DH : CONDITION INITIALE NON PREVUE : ',CDTINI
         ENDIF
         IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'CONDIM: INITIAL CONDITION UNKNOWN: ',CDTINI
+        WRITE(LU,*) 'CONDI3DH: INITIAL CONDITION UNKNOWN: ',CDTINI
         ENDIF
         CALL PLANTE(1)
         STOP

@@ -824,6 +824,7 @@ files: friction_def.f
   tel4del.f
   oil_flot.f
   oilspill.f
+  lambert93.f
   conv_mercator_to_degdec.f
   conv_lambert_to_degdec.f
   tpxo.f

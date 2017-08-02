@@ -8042,3 +8042,22 @@ NIVEAU = 1
 AIDE  = 'Executable parallele par defaut de \telemac{3d}.'
 AIDE1 = 'Default parallel executable for \telemac{3d}.'
 /
+NOM = 'FICHIER DE CONVERSION LAMBERT 93'
+NOM1 = 'LAMBERT 93 CONVERSION FILE'
+TYPE = STRING
+INDEX = 35
+TAILLE = 1
+SUBMIT = 'NL93-READ;T3DL93;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DL93)'
+RUBRIQUE =
+'INTERNAL';'';''
+RUBRIQUE1 =
+'INTERNAL';'';''
+NIVEAU = 1
+AIDE =
+'Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.'
+AIDE1 =
+'Name of file GR3DF97A, conversion grid for Lambert 93.'
+/

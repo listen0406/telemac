@@ -3,11 +3,11 @@
 !                    ************************
 !
      &(NBOR,LIHBOR,LIUBOR,NPTFR,
-     & KENT,KENTU,MESH,GEOSYST,NUMZONE,LAMBD0,PHI0,TIDALTYPE,
+     & KENT,KENTU,MESH,GEOSYST,NUMZONE,NL93,LAMBD0,PHI0,TIDALTYPE,
      & BOUNDARY_COLOUR,MAXFRO,NFO2,NBI2,NRFO,XSHIFT,YSHIFT,BETA)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   22/11/2016
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    GENERATES HARMONIC CONSTANTS FOR BOUNDARY CONDITIONS WITH TIDES
@@ -42,6 +42,7 @@
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NFO2           |-->| LOGICAL UNIT OF TIDE DATA BASE FILE
 !| NBI2           |-->| LOGICAL UNIT OF TIDAL MODEL FILE
+!| NL93           |-->| LOGICAL UNIT OF CONVERSION GRID FOR LAMBERT 93
 !| NRFO           |-->| LOGICAL UNIT OF HARMONIC CONSTANTS FILE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
@@ -59,7 +60,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPTFR,NFO2,NBI2,NRFO
+      INTEGER, INTENT(IN)            :: NPTFR,NFO2,NBI2,NRFO,NL93
       INTEGER, INTENT(IN)            :: KENT,KENTU,MAXFRO
       INTEGER, INTENT(IN)            :: GEOSYST,NUMZONE,TIDALTYPE
       INTEGER, INTENT(IN)            :: LIHBOR(NPTFR),LIUBOR(NPTFR)
@@ -268,7 +269,7 @@
         CALL CONV_LAMBERT_TO_DEGDEC(NNBTIDE,
      &                              XBTIDE(1:NNBTIDE),YBTIDE(1:NNBTIDE),
      &                              LAMBDA(1:NNBTIDE),PHI(1:NNBTIDE),
-     &                              NUMZONE)
+     &                              NUMZONE,NL93)
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NNBTIDE

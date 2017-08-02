@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   02/10/2014
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
@@ -103,6 +103,7 @@
 !     T3DBDD: TIDE DATA BASE
 !     T3DHAR: HARMONIC CONSTANTS FILE
 !     T3DTID: TIDAL MODEL FILE
+!     T3DL93: CONVERSION GRID FOR LAMBERT 93
 !
 !-----------------------------------------------------------------------
 !
@@ -149,9 +150,21 @@
             CALL PLANTE(1)
             STOP
           ENDIF
+          IF(     GEOSYST.EQ.4.AND.NUMZONE.EQ.93
+     &       .AND.T3D_FILES(T3DL93)%NAME(1:1).EQ.' ') THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'DONNER LE FICHIER DE CONVERSION LAMBERT 93'
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*) 'PLEASE GIVE THE LAMBERT 93 CONVERSION FILE'
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
           CALL BORD_TIDAL_BC(MESH2D%NBOR%I,LIHBOR%I,LIUBOL%I,
      &                       NPTFR2,KENT,KENTU,
-     &                       MESH2D,GEOSYST,NUMZONE,LATIT,LONGIT,
+     &                       MESH2D,GEOSYST,NUMZONE,
+     &                       T3D_FILES(T3DL93)%LU,LATIT,LONGIT,
      &                       TIDALTYPE,BOUNDARY_COLOUR,MAXFRO,
      &                       T3D_FILES(T3DBDD)%LU,
      &                       T3D_FILES(T3DTID)%LU,
@@ -185,7 +198,8 @@
      &                      BOUNDARY_COLOUR,
      &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWG,
      &                      MARDAT,MARTIM,T3D_FILES,T3DBB1,T3DBB2,
-     &                      X,Y,GEOSYST,NUMZONE,LATIT,LONGIT,INTMICON)
+     &                      X,Y,GEOSYST,NUMZONE,T3DL93,LATIT,LONGIT,
+     &                      INTMICON)
       ELSEIF(TIDALDB.EQ.3) THEN
         IF(T3D_FILES(T3DHAR)%NAME(1:1).EQ.' ') THEN
           IF(LNG.EQ.1) THEN
@@ -248,11 +262,11 @@
 !       TEST ON NUMTIDE PROBABLY NO LONGER USEFUL
         IF(NUMTIDE%I(K).GT.0.AND.IFRLIQ.GT.0) THEN
           IF(BND_TIDE(IFRLIQ).GT.0) THEN
-!         POSSIBLE SMOOTHING AT THE BEGINNING
-!         IF(AT.LT.1800.D0) THEN
-!           UBTIDE%R(K) = UBTIDE%R(K)*(AT/1800.D0)
-!           VBTIDE%R(K) = VBTIDE%R(K)*(AT/1800.D0)
-!         ENDIF
+!           POSSIBLE SMOOTHING AT THE BEGINNING
+!           IF(AT.LT.1800.D0) THEN
+!             UBTIDE%R(K) = UBTIDE%R(K)*(AT/1800.D0)
+!             VBTIDE%R(K) = VBTIDE%R(K)*(AT/1800.D0)
+!           ENDIF
             IF(LIUBOL%I(K).EQ.KENTU) THEN
               DO NP=1,NPLAN
                 IBORD=(NP-1)*NPTFR2+K

@@ -2348,11 +2348,11 @@
 !                    *********************
 !
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
-     & GEOSYST,NUMZONE,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
+     & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
      & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2422,6 +2422,8 @@
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !|  T2DBB2        |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
+!|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!|                |   | IN T2D_FILES
 !|  T2D_FILES     |-->| ARRAY OF FILES
 !|  TIDALTYPE     |-->| TYPE OF TIDE TO MODEL
 !|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
@@ -2442,7 +2444,7 @@
       INTEGER, INTENT(IN)             :: KENT,KENTU
       INTEGER, INTENT(IN)             :: LIHBOR(*),LIUBOR(*)
       INTEGER, INTENT(IN)             :: NBOR(NPTFR)
-      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE
+      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARTIM(3)
       INTEGER, INTENT(INOUT)          :: ICALHW,MARDAT(3)
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL
@@ -2741,7 +2743,7 @@
       ELSEIF(GEOSYST.EQ.4) THEN
         CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
      &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE)
+     &                              NUMZONE,T2D_FILES(T2DL93)%LU)
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -3204,10 +3206,11 @@
      & NUMLIQ,KENT,KENTU,MESH,NOMIMP,TIDALTYPE,CTIDE,MSL,CTIDEV,
      & NODALCORR,BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,NUMTIDE,
      & ICALHW,MARDAT,MARTIM,
-     & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,LAMBD0,PHI0,INTMICON)
+     & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
+     & INTMICON)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3275,6 +3278,8 @@
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| T2DBB1         |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !| T2DBB2         |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
+!| T2DL93         |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!|                |   | IN T2D_FILES
 !| T2D_FILES      |-->| ARRAY OF FILES
 !| TEMPS          |-->| TIME IN SECONDS
 !| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
@@ -3295,7 +3300,7 @@
 !
       INTEGER, INTENT(IN)             :: NPOIN,NPTFR,NCOTE,NVITES
       INTEGER, INTENT(IN)             :: T2DBB1,T2DBB2,GEOSYST,NUMZONE
-      INTEGER, INTENT(IN)             :: KENT,KENTU,NODALCORR
+      INTEGER, INTENT(IN)             :: KENT,KENTU,NODALCORR,T2DL93
       INTEGER, INTENT(IN)             :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARDAT(3),MARTIM(3)
@@ -3621,7 +3626,7 @@
       ELSEIF(GEOSYST.EQ.4) THEN
         CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
      &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE)
+     &                              NUMZONE,T2D_FILES(T2DL93)%LU)
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -4096,11 +4101,11 @@
                      SUBROUTINE CD2MSL_TPXO
 !                    **********************
 !
-     &(NPOIN,X,Y,H,GEOSYST,NUMZONE,LAMBD0,PHI0,T2D_FILES,T2DBB1,CAMPLIF,
-     & MSL)
+     &(NPOIN,X,Y,H,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,
+     & CAMPLIF,MSL)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -4135,6 +4140,8 @@
 !|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
+!|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!|                |   | IN T2D_FILES
 !|  T2D_FILES     |-->| ARRAY OF FILES
 !|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
 !|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
@@ -4149,7 +4156,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN,T2DBB1
-      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE
+      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,CAMPLIF,MSL
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN)
@@ -4265,7 +4272,7 @@
       ELSEIF(GEOSYST.EQ.4) THEN
         CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
      &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE)
+     &                              NUMZONE,T2D_FILES(T2DL93)%LU)
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN

@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
@@ -38,16 +38,21 @@
 !+        V7P1
 !+   Change in the number of arguments when calling CONDI_TPXO
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/08/2017
+!+        V7P3
+!+   Change in the number of arguments when calling CONDI_TPXO
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_SPECIAL
       USE TPXO
       USE OKADA
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -95,7 +100,7 @@
         CALL CONDI_TPXO(NPOIN,MESH%NPTFR,MESH%NBOR%I,
      &                  X,Y,H%R,U%R,V%R,
      &                  LIHBOR%I,LIUBOR%I,KENT,KENTU,
-     &                  GEOSYST,NUMZONE,LAMBD0,PHI0,
+     &                  GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      &                  T2D_FILES,T2DBB1,T2DBB2,
      &                  MARDAT,MARTIM,INTMICON,MSL,
      &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG)
@@ -157,7 +162,7 @@
 !
 !-----------------------------------------------------------------------
 !
-! INITIALISES THE VISCOSITY
+!   INITIALISES THE VISCOSITY
 !
       CALL OS('X=C     ',X=VISC,C=PROPNU)
 !
@@ -165,4 +170,3 @@
 !
       RETURN
       END
-

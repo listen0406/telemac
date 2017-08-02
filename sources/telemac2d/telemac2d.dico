@@ -8089,3 +8089,22 @@ AIDE =
 AIDE1 =
 'Default parallel executable for T2D'
 /
+NOM = 'FICHIER DE CONVERSION LAMBERT 93'
+NOM1 = 'LAMBERT 93 CONVERSION FILE'
+TYPE = STRING
+INDEX = 35
+TAILLE = 1
+SUBMIT = 'NL93-READ;T2DL93;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DL93)'
+RUBRIQUE =
+'INTERNAL';'';''
+RUBRIQUE1 =
+'INTERNAL';'';''
+NIVEAU = 1
+AIDE =
+'Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.'
+AIDE1 =
+'Name of file GR3DF97A, conversion grid for Lambert 93.'
+/

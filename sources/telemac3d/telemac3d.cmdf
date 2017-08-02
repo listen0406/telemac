@@ -778,6 +778,7 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
+  lambert93.f
   conv_mercator_to_degdec.f
   conv_lambert_to_degdec.f
   tpxo.f
