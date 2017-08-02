@@ -76,7 +76,6 @@
 !
 !           INPUT BOUNDARY: TURBULENCE DUE TO THE BOTTOM
 !
-            DIST  = MESH%DISBOR%R(K)*0.33D0
             USTAR = SQRT(0.5D0*CF%R(N)*(UN%R(N)**2.D0+VN%R(N)**2.D0 ))
             NUFOND=USTAR*HN%R(N)*CNU
             NUBOR(K) = MAX(NUFOND,NUMIN)
