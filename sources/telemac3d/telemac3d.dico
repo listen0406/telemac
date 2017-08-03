@@ -42,7 +42,7 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-69, 71-77, 81,82, 84-87, 89-93, 95-127
+/       1-77, 81,82, 84-87, 89-93, 95-127
 /  - REAL (REEL):
 /       1-6, 8-36, 51-67, 71,72, 77-107, 119
 /  - LOGICAL (LOGIQUE):
@@ -5612,6 +5612,24 @@ en temps des sources.'
 AIDE1 = 'Name of the file containing time-dependent
 information on sources.'
 /
+NOM = 'NUMEROS GLOBAUX DES NOEUDS DES SOURCES'
+NOM1 = 'GLOBAL NUMBERS OF SOURCE NODES'
+TYPE = INTEGER
+INDEX = 70
+TAILLE = 2
+MNEMO = 'ISCE'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'PHYSICAL PARAMETERS';'SOURCES'
+NIVEAU = 1
+AIDE =
+'Numeros globaux des noeuds du maillage 2D sur lequels sont affectes des
+points source.'
+AIDE1 =
+'Global numbers of nodes in the 2D mesh that correspond to source point
+locations.'
+/
 NOM = 'FICHIER DE RESULTATS BINAIRE'
 NOM1 = 'BINARY RESULTS FILE'
 TYPE = CARACTERE
@@ -6632,7 +6650,7 @@ Possible choices are:
 \item 3: Lambert 3 south,
 \item 4: Lambert 4 Corsica,
 \item 22: Lambert 22 extended,
-\item 93: Lambert 93 extended,
+\item 93: Lambert 93,
 \item X: UTM zone with WGS84 (X is the number of the zone).
 \end{itemize}'
 

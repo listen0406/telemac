@@ -1114,37 +1114,8 @@
 !     ABSCISSAE GIVEN
 !
       NPTSCE=DIMEN(2,80)
+      IF(DIMEN(2,80).EQ.0) NPTSCE=DIMEN(2,83)
       NSCE = NPTSCE + 2*NBUSE
-
-      DO I=1,NPTSCE
-        XSCE(I) = MOTREA(ADRESS(2,80)+I-1)
-      ENDDO
-!
-      IF(DIMEN(2,81).EQ.NPTSCE) THEN
-        DO I=1,NPTSCE
-          YSCE(I) = MOTREA(ADRESS(2,81)+I-1)
-        ENDDO
-      ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE D''ORDONNEES DES SOURCES'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF ORDINATES OF SOURCES'
-        CALL PLANTE(1)
-        STOP
-      ENDIF
-!
-      IF(DIMEN(2,82).EQ.NPTSCE) THEN
-        DO I=1,NPTSCE
-          ZSCE(I) = MOTREA(ADRESS(2,82)+I-1)
-        ENDDO
-      ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE DE COTES DES SOURCES'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF ELEVATIONS OF SOURCES'
-        CALL PLANTE(1)
-        STOP
-      ENDIF
 !
       IF(DIMEN(2,83).EQ.NPTSCE) THEN
         DO I=1,NPTSCE
@@ -1158,6 +1129,63 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+!
+      NREJETI=DIMEN(1,70)
+      IF(NREJETI.GT.0) THEN
+!     SOURCES GIVEN BY GLOBAL NODE NUMBERS
+        IF(NREJETI.NE.NPTSCE) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,193)
+            WRITE(LU,*) DIMEN(2,83),' DEBITS DE SOURCES DONNES'
+            WRITE(LU,*) NREJETI,' NUMEROS DE NOEUDS DE SOURCES TROUVES'
+            WRITE(LU,195)
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,194)
+            WRITE(LU,*) DIMEN(2,83),' DISCHARGE OF SOURCES GIVEN'
+            WRITE(LU,*) NREJETI,' NODE NUMBERS FOR SOURCES FOUND '
+            WRITE(LU,195)
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ELSE
+          DO I=1,NREJETI
+            ISCE(I)=MOTINT(ADRESS(1,70)+I-1)
+          ENDDO
+        ENDIF
+      ELSE
+!     SOURCES GIVEN BY COORDINATES
+        DO I=1,NPTSCE
+          XSCE(I) = MOTREA(ADRESS(2,80)+I-1)
+        ENDDO
+!
+        IF(DIMEN(2,81).EQ.NPTSCE) THEN
+          DO I=1,NPTSCE
+            YSCE(I) = MOTREA(ADRESS(2,81)+I-1)
+          ENDDO
+        ELSE
+          IF(LNG.EQ.1) WRITE(LU,*)
+     &    'MAUVAIS NOMBRE D''ORDONNEES DES SOURCES'
+          IF(LNG.EQ.2) WRITE(LU,*)
+     &    'WRONG NUMBER OF ORDINATES OF SOURCES'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+      ENDIF
+      IF(DIMEN(2,82).EQ.NPTSCE) THEN
+        DO I=1,NPTSCE
+          ZSCE(I) = MOTREA(ADRESS(2,82)+I-1)
+        ENDDO
+      ELSE
+        IF(LNG.EQ.1) WRITE(LU,*)
+     &    'MAUVAIS NOMBRE DE COTES DES SOURCES'
+        IF(LNG.EQ.2) WRITE(LU,*)
+     &    'WRONG NUMBER OF ELEVATIONS OF SOURCES'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 !
       IF(NTRAC.GT.0.AND.NPTSCE.GT.0) THEN
         IF(DIMEN(2,84).NE.NTRAC*NPTSCE) THEN
@@ -2996,6 +3024,11 @@
         ENDIF
       ENDIF
 !
+!-----------------------------------------------------------------------
+193   FORMAT(/,80('+'),/,'ERREUR SUIVANTE DETECTEE :',/)
+194   FORMAT(/,80('+'),/,'FOLLOWING ERROR DETECTED: ',/)
+195   FORMAT(/,80('+'))
+
 !-----------------------------------------------------------------------
 !
       RETURN

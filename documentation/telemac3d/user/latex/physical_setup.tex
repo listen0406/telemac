@@ -342,12 +342,20 @@ the friction velocity. See previous section for more information.
 \telemac{3D} offers an opportunity to place momentum sources or sinks in any
 point of the domain.
 
-The user places horizontally the various sources using the keywords
-\telkey{ABSCISSAE OF SOURCES} and \telkey{ORDINATES OF SOURCES}. They are
-arrays of reals giving the co-ordinates of sources, in meters. Actually,
-\telemac{3D} will position a source at the closest mesh point to the point as
-specified by these keywords. The software will determine itself the number of
-source according to the number of values given to each keyword.
+The user has two options to place horizontally the various sources:
+\begin{enumerate}
+\item  using the keywords \telkey{ABSCISSAE OF SOURCES} and
+\telkey{ORDINATES OF SOURCES}. They are arrays of reals giving the co-ordinates
+of sources, in meters. Actually, \telemac{3D} will position a source at the
+closest mesh point to the point as specified by these keywords. The software
+will determine itself the number of sources according to the number of values
+given to each keyword,
+\item using the keyword \telkey{GLOBAL NUMBERS OF SOURCE NODES}.
+This is an array of integers which contains the global numbers of nodes
+in the 2D mesh that correspond to source point locations. The software
+will determine itself the number of sources according to the number of values
+given to the keyword.
+\end{enumerate}
 
 The vertical positioning of the sources is done using the keyword
 \telkey{ELEVATIONS OF SOURCES}. \telemac{3D} places the sources on the nearest
