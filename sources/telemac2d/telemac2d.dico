@@ -25,13 +25,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-19,21-108,111
+/       1-19,21-108,110-111
 /  - REAL (REEL):
 /       1-77
 /  - LOGICAL (LOGIQUE):
 /       1-55
 /  - CHARACTER (CARACTERE):
-/       1-3,6-13,15-15,17-20,23-29,33-34,36-41,54-54,57-102
+/       1-3,6-13,15-15,17-20,23-29,33-41,54-54,57-102
 /
 /-------------------------------------------------------------------------------
 /
@@ -7111,11 +7111,31 @@ RUBRIQUE1 =
 'TIDES';'CALIBRATION';''
 NIVEAU = 0
 AIDE =
-'Systeme de coordonnees geographiques dans lequel est construit le
-modele numerique. Indiquer la zone correspondante avec le mot-cle'
+'Systeme de coordonnees geographiques dans lequel est construit
+le modele numerique.
+Indiquer la zone correspondante avec le mot-cle.
+Indique le systeme de coordonnees geographiques dans lequel est
+construit le modele numerique. Les choix possibles sont :
+\begin{itemize}
+\item 0 : defini par l''utilisateur ;
+\item 1 : WGS84 longitude/latitude en degres reels ;
+\item 2 : WGS84 nord UTM ;
+\item 3 : WGS84 sud UTM ;
+\item 4 : Lambert ;
+\item 5 : projection Mercator.
+\end{itemize}'
 AIDE1 =
-'Geographic coordinates system in which the numerical model is built.
-Indicate the corresponding zone with the keyword'
+'Geographic coordinates system in which the numerical model is
+built. Indicate the corresponding zone with the keyword.
+The possible choices are:
+\begin{itemize}
+\item 0: defined by the user,
+\item 1: WGS84 longitude/latitude in real degrees,
+\item 2: WGS84 Northern UTM,
+\item 3: WGS84 Southern UTM,
+\item 4: Lambert,
+\item 5: Mercator projection.
+\end{itemize}'
 /
 NOM = 'NUMERO DE FUSEAU OU PROJECTION DANS LE SYSTEME GEOGRAPHIQUE'
 NOM1 = 'ZONE NUMBER IN GEOGRAPHIC SYSTEM'
@@ -7132,6 +7152,7 @@ CHOIX =
 '3="LAMBERT 3 SUD"';
 '4="LAMBERT 4 CORSE"';
 '22="LAMBERT 2 ETENDU"';
+'93="LAMBERT 93"';
 '30="ZONE UTM, PAR EXEMPLE"'
 CHOIX1 =
 '-1="NO DEFAULT VALUE"';
@@ -7140,6 +7161,7 @@ CHOIX1 =
 '3="LAMBERT 3 SOUTH"';
 '4="LAMBERT 4 CORSICA"';
 '22="LAMBERT 2 EXTENDED"';
+'93="LAMBERT 93"';
 '30="UTM ZONE, E.G."'
 RUBRIQUE =
 'MAREES';'CALIBRATION';''
@@ -7147,13 +7169,53 @@ RUBRIQUE1 =
 'TIDES';'CALIBRATION';''
 NIVEAU = 1
 AIDE =
-'Numero de zone (fuseau ou type de projection) lors de l''utilisation
-d''une projection plane. Indiquer le systeme geographique dans lequel
-est construit le modele numerique avec le mot-cle SYSTEME GEOGRAPHIQUE'
+'Numero de zone (fuseau ou type de projection) lors de
+l''utilisation d''une projection plane. Indiquer le systeme
+geographique dans lequel est construit le modele numerique avec le
+mot-cle \telkey{SYSTEME GEOGRAPHIQUE}.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : Lambert 1 nord ;
+\item 2 : Lambert 2 centre ;
+\item 3 : Lambert 3 sud ;
+\item 4 : Lambert 4 Corse ;
+\item 22 : Lambert 2 etendu ;
+\item 93 : Lambert 93 ;
+\item X : Valeur UTM de la zone WGS84 (X est le numero de la zone).
+\end{itemize}'
 AIDE1 =
-'Number of zone when using a plane projection. Indicate the geographic
-system in which the numerical model is built with the keyword GEOGRAPHIC
-SYSTEM'
+'Number of zone when using a plane projection.
+Indicate the geographic system in which the numerical model is built
+with the keyword \telkey{GEOGRAPHIC SYSTEM}.
+Possible choices are:
+\begin{itemize}
+\item 1: Lambert 1 north,
+\item 2: Lambert 2 center,
+\item 3: Lambert 3 south,
+\item 4: Lambert 4 Corsica,
+\item 22: Lambert 22 extended,
+\item 93: Lambert 93 extended,
+\item X: UTM zone with WGS84 (X is the number of the zone).
+\end{itemize}'
+/
+NOM = 'FICHIER DE CONVERSION LAMBERT 93'
+NOM1 = 'LAMBERT 93 CONVERSION FILE'
+TYPE = STRING
+INDEX = 35
+TAILLE = 1
+SUBMIT = 'NL93-READ;T2DL93;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DL93)'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.'
+AIDE1 =
+'Name of file GR3DF97A, conversion grid for Lambert 93.'
 /
 NOM = 'COEFFICIENT DE CALAGE DU NIVEAU DE MER'
 NOM1 = 'COEFFICIENT TO CALIBRATE SEA LEVEL'
@@ -8088,23 +8150,4 @@ AIDE =
 'Executable parallele par defaut de T2D'
 AIDE1 =
 'Default parallel executable for T2D'
-/
-NOM = 'FICHIER DE CONVERSION LAMBERT 93'
-NOM1 = 'LAMBERT 93 CONVERSION FILE'
-TYPE = STRING
-INDEX = 35
-TAILLE = 1
-SUBMIT = 'NL93-READ;T2DL93;FACUL;ASC;LIT;SCAL'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'T2D\_FILES(T2DL93)'
-RUBRIQUE =
-'INTERNAL';'';''
-RUBRIQUE1 =
-'INTERNAL';'';''
-NIVEAU = 1
-AIDE =
-'Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.'
-AIDE1 =
-'Name of file GR3DF97A, conversion grid for Lambert 93.'
 /

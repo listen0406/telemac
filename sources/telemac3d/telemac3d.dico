@@ -44,11 +44,11 @@
 /  - INTEGER (ENTIER):
 /       1-69, 71-77, 81,82, 84-87, 89-93, 95-127
 /  - REAL (REEL):
-/       1-6, 8-37, 51-69, 71,72, 77-107, 119
+/       1-6, 8-36, 51-67, 71,72, 77-107, 119
 /  - LOGICAL (LOGIQUE):
-/       1-21, 32-34, 51, 53, 62, 70-72, 75-87, 90-93, 118
+/       1-2, 4-22, 32-34, 51, 61, 70-72, 75-87, 90-93, 118
 /  - CHARACTER (CARACTERE):
-/       1-3, 6-13, 16, 18-23, 25, 27-34, 41, 50-53, 55-95, 99-101
+/       1-3, 6-13, 16, 18-23, 25, 27-35, 41, 50-53, 55-95, 99-101
 /
 /-------------------------------------------------------------------------------
 /
@@ -6573,6 +6573,7 @@ CHOIX=
 '3="LAMBERT 3 SUD"';
 '4="LAMBERT 4 CORSE"';
 '22="LAMBERT 2 ETENDU"';
+'93="LAMBERT 93"';
 '30="ZONE UTM, PAR EXEMPLE"'
 CHOIX1=
 '-1="NO DEFAULT VALUE"';
@@ -6581,6 +6582,7 @@ CHOIX1=
 '3="LAMBERT 3 SOUTH"';
 '4="LAMBERT 4 CORSICA"';
 '22="LAMBERT 2 EXTENDED"';
+'93="LAMBERT 93"';
 '30="UTM ZONE, E.G."'
 RUBRIQUE = 'PARAMETRES NUMERIQUES'
 RUBRIQUE1 = 'NUMERICAL PARAMETERS'
@@ -6596,6 +6598,7 @@ Les choix possibles sont :
 \item 3 : Lambert 3 sud ;
 \item 4 : Lambert 4 Corse ;
 \item 22 : Lambert 2 etendu ;
+\item 93 : Lambert 93 ;
 \item X : Valeur UTM de la zone WGS84 (X est le numero de la zone).
 \end{itemize}'
 AIDE1 = 'Number of zone when using a plane projection.
@@ -6608,8 +6611,28 @@ Possible choices are:
 \item 3: Lambert 3 south,
 \item 4: Lambert 4 Corsica,
 \item 22: Lambert 22 extended,
+\item 93: Lambert 93 extended,
 \item X: UTM zone with WGS84 (X is the number of the zone).
 \end{itemize}'
+
+NOM = 'FICHIER DE CONVERSION LAMBERT 93'
+NOM1 = 'LAMBERT 93 CONVERSION FILE'
+TYPE = STRING
+INDEX = 35
+TAILLE = 1
+SUBMIT = 'NL93-READ;T3DL93;FACUL;ASC;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T3D\_FILES(T3DL93)'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'MAREES';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'TIDES';'BOUNDARY CONDITIONS'
+NIVEAU = 1
+AIDE =
+'Nom du fichier gr3df97a.txt, grille de conversion pour Lambert 93.'
+AIDE1 =
+'Name of file gr3df97a.txt, conversion grid for Lambert 93.'
 
 NOM = 'INTERPOLATION DE COMPOSANTES MINEURES'
 NOM1 = 'MINOR CONSTITUENTS INFERENCE'
@@ -8041,23 +8064,4 @@ RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
 NIVEAU = 1
 AIDE  = 'Executable parallele par defaut de \telemac{3d}.'
 AIDE1 = 'Default parallel executable for \telemac{3d}.'
-/
-NOM = 'FICHIER DE CONVERSION LAMBERT 93'
-NOM1 = 'LAMBERT 93 CONVERSION FILE'
-TYPE = STRING
-INDEX = 35
-TAILLE = 1
-SUBMIT = 'NL93-READ;T3DL93;FACUL;ASC;LIT;SCAL'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'T3D\_FILES(T3DL93)'
-RUBRIQUE =
-'INTERNAL';'';''
-RUBRIQUE1 =
-'INTERNAL';'';''
-NIVEAU = 1
-AIDE =
-'Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.'
-AIDE1 =
-'Name of file GR3DF97A, conversion grid for Lambert 93.'
 /
