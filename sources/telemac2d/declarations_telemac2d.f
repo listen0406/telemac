@@ -1541,6 +1541,10 @@
 !
       LOGICAL CONVERGENCE
 !
+!     IF YES KEEP LONG LAT IN RESULT FILE
+!
+      LOGICAL KEEP_LONLAT
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS

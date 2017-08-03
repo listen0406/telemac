@@ -29,7 +29,7 @@
 /  - REAL (REEL):
 /       1-77
 /  - LOGICAL (LOGIQUE):
-/       1-55
+/       1-56
 /  - CHARACTER (CARACTERE):
 /       1-3,6-13,15-15,17-20,23-29,33-41,54-54,57-102
 /
@@ -7136,6 +7136,26 @@ The possible choices are:
 \item 4: Lambert,
 \item 5: Mercator projection.
 \end{itemize}'
+
+NOM = 'FICHIER RESULTAT EN LONGITUDE-LATITUDE'
+NOM1 = 'RESULT FILE IN LONGITUDE-LATITUDE'
+TYPE = LOGICAL
+INDEX = 56
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = 'KEEP_LONLAT'
+RUBRIQUE =
+'MAREES';'CALIBRATION';''
+RUBRIQUE1 =
+'TIDES';'CALIBRATION';''
+NIVEAU = 1
+AIDE =
+'donne les coordonnees dans le fichier resultats en longitude-latitude 
+si le fichier geo est aussi donnee en long lat'
+AIDE1 =
+'gives result file in longitude latitude if geo file is 
+also given in long lat'
 /
 NOM = 'NUMERO DE FUSEAU OU PROJECTION DANS LE SYSTEME GEOGRAPHIQUE'
 NOM1 = 'ZONE NUMBER IN GEOGRAPHIC SYSTEM'

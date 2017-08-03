@@ -91,8 +91,12 @@
       INTEGER, ALLOCATABLE :: IPOBO(:)
       INTEGER, ALLOCATABLE :: IKLE_BND(:)
       INTEGER :: NELEBD
+      LOGICAL :: YESLL
 !
 !-----------------------------------------------------------------------
+!
+      YESLL=.FALSE.
+      IF(PRESENT(LATLONG))YESLL=LATLONG
 !
 !     BUILDING IPOBO ONLY IN SERIAL RUN
       IF(NCSIZE.LE.1) THEN
@@ -118,7 +122,7 @@
       NDP = MESH%NDS(MESH%TYPELM+1,3)
 !     New option to write results with LAT-LONG coordinates
 !     
-      IF(PRESENT(LATLONG).AND.PRESENT(GEOFORMAT).AND.PRESENT(NGEO))THEN
+      IF(YESLL.AND.PRESENT(GEOFORMAT).AND.PRESENT(NGEO))THEN
         NDIM=MESH%DIM1
         NPOIN=MESH%NPOIN
         CALL CPSTVC(MESH%X,T1)

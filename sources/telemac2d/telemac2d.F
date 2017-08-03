@@ -756,7 +756,7 @@
      &                  T1,T2,          ! WORKING ARRAYS
      &                  NGEO=T2D_FILES(T2DGEO)%LU,
      &                  GEOFORMAT=T2D_FILES(T2DGEO)%FMT,
-     &                  LATLONG=PROTYP0.EQ.3) ! IF LONG-LAT COORDINATES
+     &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)!IF LONG-LAT
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH'
 !
       ENDIF

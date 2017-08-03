@@ -1323,6 +1323,7 @@
 !     This one is in declarations_telemac.f
       CHECK_MESH   = MOTLOG(ADRESS(3,21))
       FAIRACCU     = MOTLOG(ADRESS(3,22))
+      KEEP_LONLAT  = MOTLOG(ADRESS(3,31))
       TASSE        = MOTLOG(ADRESS(3,51))
 ! OBSOLE REPLACED BY ITASS
 !      GIBSON       = MOTLOG(ADRESS(3,52))
