@@ -3493,9 +3493,10 @@ S${}_{12}$ is the cross-section of the pipe. CS${}_{1}$ and CS${}_{2}$ are the h
  This option is activated when the keyword \textit{SPHERICAL COORDINATES} \textit{SPHERICAL COORDINATES} is positioned at YES (default value NO). In this case, TELEMAC-2D calls a subroutine named LATITULATITU at the beginning of the computation. This calculates a set of tables depending on the latitude of each point. To do this, it uses the Cartesian coordinates of each point provided in the geometry file, and the latitude of the point of origin of the mesh provided by the user in the steering file with the keyword \textit{LATITUDE OF ORIGIN POINTLATITUDE OF ORIGIN POINT}.
 
  By default, TELEMAC-2D assumes that the mesh coordinates are given Cartesian coordinates. User can change this choice by using the keyword SPATIAL PROJECTION TYPE (default 1 which corresponds to Cartesian coordinates). Indeed, when choosing the value 2, the coordinates are considered in accordance with Mercator's projection. The value 3, the mesh has to be in longitude-latitude (in degrees!). It is important to notice here that, if option SPHERICAL COORDINATES=YES, SPATIAL PROJECTION TYPE has to be 2 or 3.
+\newline
+Moreover, TELEMAC-2D generates a result file, by default, with cartesien coordinates. If, SPATIAL PROJECTION TYPE is set to 2 or 3, result file is given in Mercator projection. From release V7P3 and on, user can obtain result file written in longitude/latitude (only when SPATIAL PROJECTION TYPE =3) by setting the keyword RESULT FILE IN LONGITUDE-LATITUDE =TRUE (default value).   
 
  The LATITU subroutine (BIEF library) may be modified by the user to introduce any other latitude-dependent computation.
-
 
 \subsection{ Adding new variablesAdding new variables (NOMVAR\_TELEMAC2D and PRERES\_TELEMAC2D)}
 
