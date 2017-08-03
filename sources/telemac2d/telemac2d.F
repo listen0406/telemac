@@ -721,7 +721,7 @@
           CALL WRITE_HEADER(T2D_FILES(T2DRBI)%FMT, T2D_FILES(T2DRBI)%LU,
      &                      TITCAS, MAXVAR, TEXTE, SORLEOA)
           CALL WRITE_MESH(T2D_FILES(T2DRBI)%FMT, T2D_FILES(T2DRBI)%LU,
-     &                    MESH,1,MARDAT,MARTIM)
+     &                    MESH,1,MARDAT,MARTIM,T1,T2)
         ENDIF
 !
       ELSE
@@ -753,8 +753,10 @@
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
-     &                  T2D_FILES(T2DGEO)%LU,
-     &                  T2D_FILES(T2DGEO)%FMT)
+     &                  T1,T2,          ! WORKING ARRAYS
+     &                  NGEO=T2D_FILES(T2DGEO)%LU,
+     &                  GEOFORMAT=T2D_FILES(T2DGEO)%FMT,
+     &                  LATLONG=PROTYP0.EQ.3) ! IF LONG-LAT COORDINATES
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH'
 !
       ENDIF

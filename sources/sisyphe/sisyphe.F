@@ -536,6 +536,7 @@
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
+     &                  T1,T2,
      &                  NGEO=SIS_FILES(SISGEO)%LU,
      &                  GEOFORMAT=SIS_FILES(SISGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_WRITE_MESH'

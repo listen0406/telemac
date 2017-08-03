@@ -68,7 +68,7 @@
       USE BIEF
       USE INTERFACE_HERMES
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,WACGEO
+      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,WACGEO,STRA31,STRA32
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -149,6 +149,7 @@
      &                NPLAN,      ! NUMBER OF PLANES
      &                DATE,       ! START DATE
      &                TIME,       ! START TIME
+     &                STRA31,STRA32,
      &                NGEO=WAC_FILES(WACGEO)%LU,
      &                GEOFORMAT=WAC_FILES(WACGEO)%FMT)
 !

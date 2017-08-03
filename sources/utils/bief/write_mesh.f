@@ -2,7 +2,8 @@
                      SUBROUTINE WRITE_MESH
 !                    *********************
 !
-     &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,NGEO,GEOFORMAT)
+     &(FFORMAT,NFILE,MESH,NPLAN,DATE,TIME,T1,T2,
+     & NGEO,GEOFORMAT,LATLONG)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -46,6 +47,12 @@
 !+        V7P1
 !+   Deallocate of IPOBO must always be done.
 !
+!history  R. ATA (EDF LAB, LNHE)
+!+        03/08/2017
+!+        V7P3
+!+   Add option that allows to give results in long/lat
+!
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FFORMAT        |-->| FILE FORMAT
 !| NFILE          |-->| LOGICAL UNIT OF FILE
@@ -56,6 +63,8 @@
 !| NGEO           |-->| ID of the geometry file if given group
 !|                |   | informations are tranfered from it to nfile
 !| GEOFORMAT      |-->| Format of the geometry file
+!| LATLONG        |-->| LAT-LONG coordinate
+!| T1,T2          |<->| Working arrays
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_WRITE_MESH => WRITE_MESH
@@ -66,17 +75,19 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=8) ,     INTENT(IN) :: FFORMAT
-      INTEGER          ,     INTENT(IN) :: NFILE,NPLAN
-      TYPE(BIEF_MESH),       INTENT(IN) :: MESH
-      INTEGER, DIMENSION(3), INTENT(IN) :: DATE
-      INTEGER, DIMENSION(3), INTENT(IN) :: TIME
-      INTEGER, OPTIONAL,     INTENT(IN) :: NGEO
-      CHARACTER(LEN=8), OPTIONAL,  INTENT(IN) :: GEOFORMAT
+      CHARACTER(LEN=8),          INTENT(IN   ) :: FFORMAT
+      INTEGER        ,           INTENT(IN   ) :: NFILE,NPLAN
+      TYPE(BIEF_MESH),           INTENT(IN   ) :: MESH
+      TYPE(BIEF_OBJ ),           INTENT(INOUT):: T1,T2
+      INTEGER, DIMENSION(3),     INTENT(IN   ) :: DATE
+      INTEGER, DIMENSION(3),     INTENT(IN   ) :: TIME
+      INTEGER         ,OPTIONAL, INTENT(IN   ) :: NGEO
+      CHARACTER(LEN=8),OPTIONAL, INTENT(IN   ) :: GEOFORMAT
+      LOGICAL         ,OPTIONAL, INTENT(IN   ) :: LATLONG
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: IERR, I, NDP
+      INTEGER :: IERR, I, NDP,NDIM,NPOIN
       INTEGER, ALLOCATABLE :: IPOBO(:)
       INTEGER, ALLOCATABLE :: IKLE_BND(:)
       INTEGER :: NELEBD
@@ -105,20 +116,66 @@
       CALL CHECK_ALLOCATE(IERR,'IPOBO')
 !
       NDP = MESH%NDS(MESH%TYPELM+1,3)
-      IF(MESH%DIM1.EQ.3) THEN
-        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
-     &                MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
-     &                MESH%IKLE%I,IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,
-     &                NPLAN,DATE,TIME,IERR,Z=MESH%Z%R)
-        CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+!     New option to write results with LAT-LONG coordinates
+!     
+      IF(PRESENT(LATLONG).AND.PRESENT(GEOFORMAT).AND.PRESENT(NGEO))THEN
+        NDIM=MESH%DIM1
+        NPOIN=MESH%NPOIN
+        CALL CPSTVC(MESH%X,T1)
+        CALL CPSTVC(MESH%X,T2)
+!       GET X COORDINATE
+        CALL GET_MESH_COORD(GEOFORMAT,NGEO,1,NDIM,NPOIN,T1%R,IERR)
+        IF(IERR.NE.0) THEN
+          IF (LNG.EQ.1) 
+     &    WRITE(LU,*) 'WRITE_MESH : ERREUR LORS DE LA LECTURE DE X'
+          IF (LNG.EQ.2)
+     &    WRITE(LU,*) 'WRITE_MESH : ERROR WHILE READING X ARRAY'
+          CALL PLANTE(1)
+        ENDIF
+!       GET Y COORDINATE
+        CALL GET_MESH_COORD(FFORMAT,NGEO,2,NDIM,NPOIN,T2%R,IERR)
+        IF(IERR.NE.0) THEN
+          IF (LNG.EQ.1)
+     &    WRITE(LU,*) 'WRITE_MESH : ERREUR LORS DE LA LECTURE DE Y'
+          IF (LNG.EQ.2) 
+     &    WRITE(LU,*) 'WRITE_MESH : ERROR WHILE READING Y ARRAY'
+          CALL PLANTE(1)
+        ENDIF
+!       CALL OF CORXY
+        CALL CORRXY(T1%R,T2%R,NPOIN)
+! 
+        IF(MESH%DIM1.EQ.3) THEN
+          CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
+     &                  MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
+     &                 MESH%IKLE%I,IPOBO,MESH%KNOLG%I,T1%R,T2%R,
+     &                  NPLAN,DATE,TIME,IERR,Z=MESH%Z%R)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+        ELSE
+          CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
+     &                  MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
+     &                 MESH%IKLE%I,IPOBO,MESH%KNOLG%I,T1%R,T2%R,
+     &                  NPLAN,DATE,TIME,IERR)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+        ENDIF
+!
       ELSE
-        CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
-     &                MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
-     &                MESH%IKLE%I,IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,
-     &                NPLAN,DATE,TIME,IERR)
-        CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+        IF(MESH%DIM1.EQ.3) THEN
+          CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
+     &                  MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
+     &                 MESH%IKLE%I,IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,
+     &                  NPLAN,DATE,TIME,IERR,Z=MESH%Z%R)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+        ELSE
+          CALL SET_MESH(FFORMAT,NFILE,MESH%DIM1,MESH%TYPELM,NDP,
+     &                  MESH%NPTFR,NPTIR,MESH%NELEM,MESH%NPOIN,
+     &                 MESH%IKLE%I,IPOBO,MESH%KNOLG%I,MESH%X%R,MESH%Y%R,
+     &                  NPLAN,DATE,TIME,IERR)
+          CALL CHECK_CALL(IERR,'WRITE_MESH:SET_MESH')
+        ENDIF
       ENDIF
 !
+     
+
       DEALLOCATE(IPOBO)
 !
       IF(PRESENT(NGEO)) THEN

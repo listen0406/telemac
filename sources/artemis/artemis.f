@@ -228,6 +228,7 @@
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
      &                  MARTIM,        ! START TIME
+     &                  T1,T2,         ! WORKING ARRAYS
      &                  NGEO=ART_FILES(ARTGEO)%LU,
      &                  GEOFORMAT=ART_FILES(ARTGEO)%FMT)
 !
@@ -247,7 +248,8 @@
      &                     MESH,
      &                     1,
      &                     MARDAT,
-     &                     MARTIM)
+     &                     MARTIM,
+     &                     T1,T2)  
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'

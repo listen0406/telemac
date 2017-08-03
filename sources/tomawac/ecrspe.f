@@ -110,7 +110,7 @@
       USE BIEF
 !
       USE INTERFACE_HERMES
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,STRA31,STRA32
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
@@ -272,7 +272,8 @@
      &           MESHF,
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
-     &           TIME)          ! START TIME
+     &           TIME,          ! START TIME
+     &           STRA31,STRA32) !  
           ENDIF
 !
           IF(TISPEF(1:1).NE.' ') THEN

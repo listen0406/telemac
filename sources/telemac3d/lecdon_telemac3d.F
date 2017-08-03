@@ -666,6 +666,7 @@
 !     SLVDSE%KRYLOV = MOTINT( ADRESS(1,84) )
       ITURBH        = MOTINT( ADRESS(1,85) )
       PROTYP        = MOTINT( ADRESS(1,86) )
+      PROTYP0       = PROTYP
       OPTASS        = MOTINT( ADRESS(1,87) )
       OPTASS2D      = OPTASS
 !     ??????        = MOTINT( ADRESS(1,88)     )

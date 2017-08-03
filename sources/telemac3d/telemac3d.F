@@ -1095,8 +1095,10 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
+     &                  T2_01,T2_02,       ! WORKING ARRAYS
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
-     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT)
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
+     &                  LATLONG=PROTYP0.EQ.3) ! IF LONG-LAT COORDINATES
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
       ENDIF
 !
@@ -1118,8 +1120,10 @@
      &                  NPLAN,           ! NUMBER OF PLANE /NA/
      &                  DATE,            ! START DATE
      &                  TIME,            ! START HOUR
+     &                  T2_01,T2_02,     ! WORKING ARRAYS
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
-     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT)
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
+     &                  LATLONG=PROTYP0.EQ.3) ! IF LONG-LAT COORDINATES
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH EN RESTART'
       ENDIF
 !
@@ -1186,8 +1190,10 @@
      &                  1,               ! NOMBRE DE PLAN /NA/
      &                  DATE,            ! DATE DEBUT
      &                  TIME,            ! HEURE DEBUT
+     &                  T2_01,T2_02,       ! WORKING ARRAYS
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
-     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT)
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
+     &                  LATLONG=PROTYP0.EQ.3) ! IF LONG-LAT COORDINATES
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
 !
 !       2D OUTPUT

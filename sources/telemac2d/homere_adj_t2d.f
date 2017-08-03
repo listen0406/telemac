@@ -617,7 +617,7 @@
         CALL WRITE_HEADER(T2D_FILES(T2DRBI)%FMT,T2D_FILES(T2DRBI)%LU,
      &                    TITCAS, MAXVAR, TEXTE, SORLEOA)
         CALL WRITE_MESH(T2D_FILES(T2DRBI)%FMT,T2D_FILES(T2DRBI)%LU,MESH,
-     &                  NPLAN, MARDAT, MARTIM)
+     &                  NPLAN, MARDAT, MARTIM,T1,T2)
         CALL BIEF_DESIMP(T2D_FILES(T2DRBI)%FMT,VARSOR,
      &                   NPOIN,T2D_FILES(T2DRBI)%LU,
      &                   'STD',0.D0,0,LISPRD,LEOPRD,
