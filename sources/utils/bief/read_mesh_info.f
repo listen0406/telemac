@@ -143,7 +143,6 @@
           ENDIF
         ENDIF
       ENDIF
-
       IF(PRESENT(NELEBD)) NELEBD = NNELEBD
       IF(PRESENT(TYP_BND_ELEM)) TYP_BND_ELEM = TYP_BND
 !
@@ -157,8 +156,13 @@
       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NPLAN')
 !
       ! Getting the number of boundary points
+      ! If we are in parallel partel will have compute boundary on node
+      IF(NCSIZE.GT.1) THEN
+        TYP_BND = POINT_BND_ELT_TYPE
+      ENDIF
       CALL GET_BND_NPOIN(FFORMAT,NFIC,TYP_BND,NPTFR,IERR)
       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NPOIN:NPTFR')
+      write(lu,*) 'nptfr',nptfr
 !
       ! TODO: See If nptir is actually used before leclim same for nptfr
       NPTIR = 0
@@ -172,7 +176,7 @@
 !       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NELEM:BND_ELEM')
 !     ENDIF
 !
-!  PRINTOUT FORMATS: (SEB@HRW - THIS CANNOT BE CERTAIN)
+!  PRINTOUT FORMATS:
 !
       IF(LNG.EQ.1) THEN
         WRITE(LU,300) TITLE(1:72)
