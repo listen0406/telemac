@@ -1,3 +1,11 @@
+Release V7P2R3 (11 Jul 2017)
+===========================
+
+Bug fixes
+---------------------
+
+- Fix in hermes: Proper conversion of boundary segment into boundary points in MED format
+
 Release V7P2R2 (31 Jul 2017)
 ===========================
 
