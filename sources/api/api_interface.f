@@ -115,12 +115,13 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_GRETEL(ID,GEO,GEOFORMAT,RES,RESFORMAT,NPROC,
+      SUBROUTINE RUN_GRETEL(ID,GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
      &     NPLAN_RES)
 !
         INTEGER,           INTENT(IN) :: ID
         CHARACTER(LEN=250), INTENT(IN) :: GEO
         CHARACTER(LEN=250), INTENT(IN) :: RES
+        CHARACTER(LEN=250), INTENT(IN) :: BND
         CHARACTER(LEN=8),   INTENT(INOUT) :: GEOFORMAT,RESFORMAT
         INTEGER,            INTENT(IN) :: NPROC
         INTEGER,            INTENT(INOUT) :: NPLAN_RES
@@ -129,7 +130,8 @@
 !
            ! The partitioning is done sequentially
             ! PARITIONING THE GEOMETRY FILE
-        CALL GRETEL_AUTOP(GEO,GEOFORMAT,RES,RESFORMAT,NPROC,NPLAN_RES)
+        CALL GRETEL_AUTOP(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,
+     &                    NPLAN_RES)
 
       END SUBROUTINE RUN_GRETEL
 !

@@ -2,8 +2,16 @@
 # Class Telemac2d import
 from TelApy.api.t2d import Telemac2d
 from mpi4py import MPI
+from os import path, chdir, environ, getcwd
 # Creation of the instance Telemac3d
 comm = MPI.COMM_WORLD
+
+root = environ.get('HOMETEL',path.join('..', '..', '..'))
+
+pwd = getcwd()
+
+chdir(path.join(root,'examples','telemac2d','gouttedo'))
+
 t2d = Telemac2d('t2d_gouttedo.cas',user_fortran ='user_fortran',comm=comm)
 ierr = 0
 rank = comm.Get_rank()
@@ -25,3 +33,4 @@ if ( rank == 0 and ncsize > 1):
     t2d.api_inter.run_gretel(t2d.my_id,'geo_gouttedo.slf','SERAFIN ','geo_gouttedo.cli','r2d_gouttedo_v1p0.slf','SERAFIN ',ncsize,0)
 # Instance delete
 del(t2d)
+chdir(pwd)
