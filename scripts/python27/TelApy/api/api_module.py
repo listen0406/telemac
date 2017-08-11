@@ -438,7 +438,7 @@ class ApiModule(object):
                                                     i+1, j+1, k+1)
         elif "STRING" in vartype:
             tmp_value, self.ierr = self.api_get_string(self.my_id, varname,
-                                                       dim1, i+1, j+1)
+                                                       i+1, j+1)
             value = tmp_value.tostring().strip()
         elif "BOOLEAN" in vartype:
             value, self.ierr = self.api_get_boolean(self.my_id, varname,
@@ -503,7 +503,7 @@ class ApiModule(object):
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim1 - len(value))
             self.ierr = self.api_set_string(self.my_id, varname, tmp_str,
-                                            dim1, i+1, j+1)
+                                            i+1, j+1)
         elif "BOOLEAN" in vartype:
             self.ierr = self.api_set_boolean(self.my_id, varname, value,
                                              i+1, j+1, k+1)
