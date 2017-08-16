@@ -228,7 +228,7 @@
         CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
         CALL OV('X=Y     ',DEPTH,TRA01(       1:  NPOIN2),Z,0.D0,NPOIN2)
-        
+
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TM1=AT
         TM2=AT
@@ -236,7 +236,7 @@
         CALL OV( 'X=Y     ' , ZM2 , DEPTH , Z , 0.D0   , NPOIN2)
         CALL OV( 'X=C     ' , DZHDT , DEPTH , Z , 0.D0 , NPOIN2)
       ELSE
-        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,1,
+        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
         CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
       ENDIF
