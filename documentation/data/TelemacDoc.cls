@@ -347,35 +347,6 @@
 %----------------------------------------------------------------------------------------
 
 \newcommand{\TelemacCopyright}{%
-\vspace*{2cm}
-\begin{center}
-\section*{AVERTISSEMENT / CAUTION}
-\end{center}
-
-\bigskip
-
-L'acc\`{e}s \`{a} ce document, ainsi que son utilisation, sont strictement limit\'{e}s aux personnes express\'{e}ment habilit\'{e}es par EDF.
-
-EDF ne pourra \^{e}tre tenu responsable, au titre d'une action en responsabilit\'{e} contractuelle, en responsabilit\'{e} d\'{e}lictuelle ou de tout autre action, de tout dommage direct ou indirect, ou de quelque nature qu'il soit, ou de tout pr\'{e}judice, notamment, de nature financier ou commercial, r\'{e}sultant de l'utilisation d'une quelconque information contenue dans ce document.
-
-Les donn\'{e}es et informations contenues dans ce document sont fournies "en l'\'{e}tat" sans aucune garantie expresse ou tacite de quelque nature que ce soit.
-
-Toute modification, reproduction, extraction d'\'{e}l\'{e}ments, r\'{e}utilisation de tout ou partie de ce document sans autorisation pr\'{e}alable \'{e}crite d'EDF ainsi que toute diffusion externe \`{a} EDF du pr\'{e}sent document ou des informations qu'il contient est strictement interdite sous peine de sanctions.
-
-\bigskip
-
-\begin{center}
-\--\--\--\--\--\--\--
-\end{center}
-
-The access to this document and its use are strictly limited to the persons expressly authorized to do so by EDF.
-
-EDF shall not be deemed liable as a consequence of any action, for any direct or indirect damage, including, among others, commercial or financial loss arising from the use of any information contained in this document.
-
-This document and the information contained therein are provided "as are" without any warranty of any kind, either expressed or implied.
-
-Any total or partial modification, reproduction, new use, distribution or extraction of elements of this document or its content, without the express and prior written consent of EDF is strictly forbidden. Failure to comply to the above provisions will expose to sanctions.
-\clearpage
 }
 
 %----------------------------------------------------------------------------------------
