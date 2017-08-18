@@ -20,7 +20,7 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         ! The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_T2D=43
+        INTEGER, PARAMETER :: NB_VAR_T2D=47
         CHARACTER(LEN=T2D_VAR_LEN),ALLOCATABLE :: VNAME_T2D(:)
         CHARACTER(LEN=T2D_INFO_LEN),ALLOCATABLE :: VINFO_T2D(:)
 !
@@ -103,6 +103,8 @@
           VALEUR = INST%CTIDEV
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           VALEUR = INST%MSL
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
+          VALEUR = INST%FAIR
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -175,6 +177,8 @@
           INST%CTIDEV = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           INST%MSL = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
+          INST%FAIR = VALEUR
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -361,6 +365,21 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%T2D_FILES(I)%NAME(J:J)
           ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
+          I = INST%T2ATMB
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%T2D_FILES(I)%NAME(J:J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FO2FILE') THEN
+          I = INST%T2DFO2
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%T2D_FILES(I)%NAME(J:J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBCFILE') THEN
+          I = INST%T2DIMP
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%T2D_FILES(I)%NAME(J:J)
+          ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%EQUA(J:J)
@@ -410,6 +429,21 @@
         IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           I = INST%T2DRES
           DO J=1,VALUELEN
+            INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
+          I = INST%T2ATMB
+          DO J = 1,VALUELEN
+            INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FO2FILE') THEN
+          I = INST%T2DFO2
+          DO J = 1,VALUELEN
+            INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBCFILE') THEN
+          I = INST%T2DIMP
+          DO J = 1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
@@ -597,6 +631,12 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
            DIM1 = 20
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
+          DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
+          DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FO2FILE') THEN
+          DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBCFILE') THEN
           DIM1 = 144
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE')THEN
           DIM1 = SIZE(INST%BND_TIDE)
@@ -888,10 +928,34 @@
           NDIM = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
+          VARTYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FO2FILE') THEN
+          VARTYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LIQBCFILE') THEN
+          VARTYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
+          IENT = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
           IENT = 1
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
@@ -984,7 +1048,7 @@
           VINFO_T2D(I) = 'CURRENT TIME'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.BCFILE'
-          VINFO_T2D(I) = 'BOUNDARY CONFITION FILE NAME'
+          VINFO_T2D(I) = 'BOUNDARY CONDITION FILE NAME'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.BND_TIDE'
           VINFO_T2D(I) = 'OPTION FOR TIDAL BOUNDARY CONDITIONS'
@@ -994,6 +1058,9 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.CHESTR'
           VINFO_T2D(I) = 'STRIKLER ON POINT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.FAIR'
+          VINFO_T2D(I) = 'FAIR ON POINT'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.COTE'
           VINFO_T2D(I) = '???'
@@ -1012,6 +1079,15 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.GEOMETRYFILE'
           VINFO_T2D(I) = 'NAME OF THE GEOMERY FILE'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.METEOFILE'
+          VINFO_T2D(I) = 'NAME OF THE BINARY ATMOSPHERIC FILE'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.FO2FILE'
+          VINFO_T2D(I) = 'NAME OF THE FORMATTED DATA FILE 2'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.LIQBCFILE'
+          VINFO_T2D(I) = 'NAME OF THE LIQUID BOUNDARIES FILE'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.GRAPH_PERIOD'
           VINFO_T2D(I) = 'GRAPHICAL OUTPUT PERIOD'
