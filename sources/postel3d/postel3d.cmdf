@@ -27,9 +27,9 @@ files: bief_def.f
   segbor.f
   bief_nbfel.f
   bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   bief_allmat.f
   bief_ininds.f
   cpikle2.f
@@ -73,10 +73,14 @@ files: declarations_damocles.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hash_table.f
   utils_med.F
+  utils_cgns.F
   utils_serafin.F
   get_data_var_list.f
   get_mesh_nplan.f
+  lib_vtk_io.F
+  utils_vtk.F
   open_mesh.f
   close_mesh.f
   get_mesh_title.f
@@ -142,4 +146,5 @@ files: declarations_special.F
   write_error.f
   check_call.f
   get_free_id.f
+  blanc2uscore.f
   extens.f

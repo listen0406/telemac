@@ -40,6 +40,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -71,6 +72,11 @@
         CASE ('MED    ')
           CALL SET_BND_MED(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,NPTFR,
      &                     LIHBOR,LIUBOR,LIVBOR,LITBOR,IERR)
+        CASE ('CGNS')
+          CALL SET_BND_CGNS(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,
+     &                     LIHBOR,LIUBOR,
+     &                     LIVBOR,HBOR,UBOR,VBOR,CHBORD,
+     &                     LITBOR,TBOR,ATBOR,BTBOR,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'GET_SET_BND : MAUVAIS FORMAT : ',FFORMAT

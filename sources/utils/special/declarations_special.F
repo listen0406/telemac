@@ -44,6 +44,8 @@
       INTEGER, PARAMETER :: MAXKEYWORD = 300
       ! Max lenght of the path of the temporary folder
       INTEGER, PARAMETER :: MAXLENTMPDIR = 250
+      ! Max lenght for the name of a file
+      INTEGER, PARAMETER :: MAXLENFILE = 250
 !     Integer values to allow the allocation of I4 and I8 integers.
 !
 !     The syntax will be :
@@ -82,6 +84,9 @@
       INTEGER, PARAMETER :: HERMES_WRONG_SIZE = 1017
       INTEGER, PARAMETER :: HERMES_UNKNOWN_BND_CONDITION = 1018
       INTEGER, PARAMETER :: HERMES_TWO_DIFF_LIQ_BND_ERR = 1019
+      INTEGER, PARAMETER :: HERMES_VTK_NOT_LOADED_ERR = 1020
+      INTEGER, PARAMETER :: HERMES_WRITE_ONLY_ERR = 1021
+      INTEGER, PARAMETER :: HERMES_CGNS_NOT_LOADED_ERR = 1022
 !
 !     TYPE OF ELEMENTS
 !

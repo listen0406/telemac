@@ -27,6 +27,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -47,6 +48,9 @@
      &                          IKLE_BND,IERR)
         CASE ('MED    ')
           CALL GET_BND_CONNECTIVITY_MED(FID, TYP_BND_ELEM,NELEBD,NDP,
+     &                          IKLE_BND,IERR)
+        CASE ('CGNS   ')
+          CALL GET_BND_CONNECTIVITY_CGNS(FID, TYP_BND_ELEM,NELEBD,NDP,
      &                          IKLE_BND,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

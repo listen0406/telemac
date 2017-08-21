@@ -24,6 +24,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE HASH_TABLE
 !
       IMPLICIT NONE
 #if defined (HAVE_MED)
@@ -57,14 +58,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      INTEGER, PARAMETER :: MAX_FILE = 30
-      INTEGER :: NFILES = 0
 !
 !     HASH TABLE FOR FILES
-      INTEGER :: HASH(MAX_FILE) =
-     &         (/ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-     &            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-     &            0, 0, 0, 0 /)
+      INTEGER :: HASH(MAX_FILE) = 0
 !
       TYPE(MED_INFO) :: MED_OBJ_TAB(MAX_FILE)
       INTEGER, PARAMETER :: SOL_BND = 2
@@ -72,102 +68,6 @@
 !-----------------------------------------------------------------------
 !
       CONTAINS
-!
-!-----------------------------------------------------------------------
-!
-      SUBROUTINE GET_MED_OBJ(FILE_ID,INFO,IERR)
-!
-!brief    GET THE ID OF A MED FILE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID     |<--| ID OF THE FILE
-!| INFO        |-->| MED NUMBERING OF THE FILE
-!| IERR        |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        IMPLICIT NONE
-!
-        INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: INFO
-        INTEGER, INTENT(OUT) :: IERR
-!
-        INTEGER :: MED_ID, I
-!
-!-----------------------------------------------------------------------
-!
-        MED_ID = 0
-!
-!       LOOK FOR THE ID LINKED TO THAT FILE_ID
-        IF(NFILES.GE.1) THEN
-          DO I=1,MAX_FILE
-            IF (HASH(I).EQ.FILE_ID) THEN
-              MED_ID = I
-              EXIT
-            ENDIF
-          ENDDO
-        ENDIF
-!
-!       IF MED_ID == 0 THEN NO ID WAS FOUND RETURN ERROR
-        IF(MED_ID.EQ.0) THEN
-          IERR = HERMES_FILE_NOT_OPENED_ERR
-        ELSE
-          IERR = 0
-        ENDIF
-        INFO = MED_ID
-!
-        RETURN
-      END SUBROUTINE
-!
-!-----------------------------------------------------------------------
-!
-      SUBROUTINE ADD_MED_FILE(FILE_ID,MED_ID,IERR)
-!
-!brief    ADD NEW MED FILE IN HASH TABLE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID     |<--| ID OF THE FILE
-!| MED_ID      |-->| MED NUMBERING OF THE FILE
-!| IERR        |-->| ERROR TAG
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        IMPLICIT NONE
-!
-        INTEGER, INTENT(IN)  :: FILE_ID
-        INTEGER, INTENT(OUT) :: IERR
-        INTEGER, INTENT(INOUT) :: MED_ID
-!
-!-----------------------------------------------------------------------
-!
-        MED_ID = 0
-!
-!       CHECK IF THE FILE IS ALREADY OPEN
-        CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-        IF(MED_ID.NE.0) THEN
-          IERR = HERMES_FILE_ID_ALREADY_IN_USE_ERR
-          RETURN
-        ENDIF
-!
-!       WE RESET THE IERR TO ZERO AS THE PREVIOUS CALL SHOULD
-!       HAVE CRASHED AS THE FILE IS NOT OPENED YET
-        IERR = 0
-!
-!       CHECK IF WE'VE REACH THE MAXIMUM NUMBER OF FILES
-        IF(NFILES.EQ.MAX_FILE) THEN
-          IERR = HERMES_MAX_FILE_ERR
-          RETURN
-        ENDIF
-!
-!       Look far a place in the hash table
-        MED_ID = 1
-        DO
-          IF(HASH(MED_ID).EQ.0) EXIT
-          MED_ID = MED_ID + 1
-        ENDDO
-        NFILES = NFILES + 1
-        HASH(MED_ID) = FILE_ID
-!
-        RETURN
-      END SUBROUTINE
 !
 !-----------------------------------------------------------------------
 !
@@ -255,8 +155,8 @@
       ENDIF
 !
 !     CREATE A NEW OBJECT FOR THE NEW MED FILE
-      CALL ADD_MED_FILE(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'OPEN_MESH_MED:ADD_MED_FILE')
+      CALL ADD_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'OPEN_MESH_MED:ADD_OBJ')
 !
 !     Identify the name of the mesh if in read only
       IF(MED_MODE.EQ.MED_ACC_RDONLY) THEN
@@ -314,12 +214,11 @@
 !
 #if defined (HAVE_MED)
 !
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'CLOSE_MESH_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'CLOSE_MESH_MED:GET_OBJ')
 !
       ! Clearing id in the hash table
       HASH(MED_ID) = 0
-      NFILES = NFILES - 1
 !
 !     CLOSE MED FILE
       CALL MFICLO(FILE_ID, IERR)
@@ -366,8 +265,8 @@
 !
 !-----------------------------------------------------------------------
 !
-        CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_BND_MED:GET_MED_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+        CALL CHECK_CALL(IERR,'OPEN_BND_MED:GET_OBJ')
 !
         ! First we check if the file is already opened
         ! Telemac is using one boundary file for all the mesh file
@@ -440,8 +339,8 @@
 !
 !-----------------------------------------------------------------------
 !
-        CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_BND_MED:GET_MED_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+        CALL CHECK_CALL(IERR,'CLOSE_BND_MED:GET_OBJ')
 !
         ISOPENED = .FALSE.
         ! CHECK IF THE FILE IS STILL OPENED AS IT COULD HAVE BEEN CLOSED
@@ -502,8 +401,8 @@
 !-----------------------------------------------------------------------
 !
 !     STORE THE NAME OF THE MESH IN THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_TITLE_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_TITLE_MED:GET_OBJ')
       TITLE_MED = REPEAT(' ',MED_COMMENT_SIZE)
 !     READS THE TITLE OF THE MESH IF ther is one
       CALL MFICOR(FILE_ID,TITLE_MED,IERR)
@@ -555,8 +454,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_NELEM_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_NELEM_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERTS TYPE OF ELEMENTS
@@ -658,8 +557,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERTS TYPE OF ELEMENTS
@@ -711,8 +610,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_NPOIN_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_NPOIN_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERTS TYPE OF ELEMENTS
@@ -829,7 +728,7 @@
 !----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
       CALL CHECK_CALL(IERR,'COORD_MED:GET_MESH_OBJ_FILE')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
@@ -890,8 +789,8 @@
 !----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     READ THE NODES INDEX TABLE FROM LOCAL TO GLOBAL
@@ -939,8 +838,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_MED:GET_OBJ')
 !
 
 !     INITIALISATION
@@ -1002,8 +901,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_MED:GET_OBJ')
 !
       NPLAN = 0
 !     INITIALISATION
@@ -1065,8 +964,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_MED:GET_OBJ')
 !
 !     INITIALISATION
       ! Looping on all parameter to check if nplan is in
@@ -1153,8 +1052,8 @@
       ENDDO
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_IPOBO_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_IPOBO_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
       IF(MED_OBJ_TAB(MED_ID)%NO_BND) THEN
         IERR = 0
@@ -1254,8 +1153,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NUMBERING_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NUMBERING_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
       IF(MED_OBJ_TAB(MED_ID)%NO_BND) THEN
@@ -1511,8 +1410,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:MMHCYR')
 !
 !     CONVERTS TYPE OF ELEMENTS
       CALL CONVERT_ELEM_TYPE(TYPE_ELEM, TYPE_ELEM_MED, IERR)
@@ -1578,8 +1477,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 
 !
@@ -1661,8 +1560,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_GRP_VALUE_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:MMHCYR')
       NCLI = MED_OBJ_TAB(MED_ID)%NCLI
       IF(MED_OBJ_TAB(MED_ID)%NO_BND) THEN
         IERR = 0
@@ -1727,8 +1626,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_FAMILY_MED:GET_MED_OBJ_FILE')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_FAMILY_MED:GET_OBJ_FILE')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERTS TYPE OF ELEMENTS
@@ -1826,8 +1725,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NPOIN_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NPOIN_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERTS TYPE OF ELEMENTS
@@ -1946,8 +1845,8 @@
 !-----------------------------------------------------------------------
 !
 !       GET INFO FROM THE MED FILE OBJECT
-        CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_VALUE:GET_MED_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_VALUE:GET_OBJ')
 !       CONVERTS TYPE OF ELEMENTS
         CALL CONVERT_ELEM_TYPE(TYPE_BND_ELEM, TYPE_ELEM_MED, IERR)
         CALL CHECK_CALL(IERR,'GET_BND_VALUE_MED:CONVERT_ELEM_TYPE')
@@ -1979,6 +1878,7 @@
 
         ! IF we have a partitionned file groups are on points
         ! otherwise they are on elements
+        write(*,*) 'nptir',nptir
         IF(NPTIR.NE.0) THEN
           ALLOCATE(FAMILY(NPTFR),STAT=IERR)
           CALL CHECK_ALLOCATE(IERR,'GET_BND_VALUE_MED:FAMILY')
@@ -2142,8 +2042,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     LOOP ON THE VARIABLES
@@ -2198,8 +2098,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_DATA_NTIMESTEP_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_DATA_NTIMESTEP_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     READ THE NUMBER OF VARIABLES
@@ -2259,8 +2159,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_DATA_TIME_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_DATA_TIME_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     GET THE NAME OF THE FIRST FIELD TO HAVE ACCESS TO THE TIME
@@ -2321,8 +2221,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_DATA_VALUE_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_DATA_VALUE_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERT SLF FORMAT TO MED
@@ -2391,8 +2291,8 @@
       CALL CHECK_CALL(IERR,'SET_HEADER_MED:MFICOW')
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'SET_HEADER_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'SET_HEADER_MED:GET_OBJ')
       MED_OBJ_TAB(MED_ID)%MESH_NAME = 'MESH'
 !
 #else
@@ -2476,8 +2376,8 @@
       DT_UNIT_MED = 'S'//CHAR(0)
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'SET_MESH_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'SET_MESH_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     CONVERTS TYPE OF ELEMENTS
@@ -2615,7 +2515,7 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
       CALL CHECK_CALL(IERR, 'ADD_DATA_MED:GET_MED_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
       NB_COMP = 1! ONLY ONE COMPONENT
@@ -2682,11 +2582,11 @@
       INTEGER :: NPTIR
 
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(SOURCE_ID,MED_ID_SRC,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,SOURCE_ID,MED_ID_SRC,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_OBJ')
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(DEST_ID,MED_ID_DST,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,DEST_ID,MED_ID_DST,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_OBJ')
       MNAME_SRC = MED_OBJ_TAB(MED_ID_SRC)%MESH_NAME
       MNAME_DST = MED_OBJ_TAB(MED_ID_DST)%MESH_NAME
 
@@ -2819,8 +2719,8 @@
       CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME,
      &                 MNAME2, HAS_FAM_ON_POINT, IERR)
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(SOURCE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,SOURCE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'GET_BND_NELEM_MED:GET_OBJ')
 
       ! For boundary elements
       IF(TYP_BND_ELEM.NE.0.AND.NELEBD_DEST.NE.0) THEN
@@ -2949,8 +2849,8 @@
       INTEGER :: I,J
       INTEGER :: MED_ID
 !
-      CALL GET_MED_OBJ(SOURCE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'OPEN_BND_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,SOURCE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'OPEN_BND_MED:GET_OBJ')
       ! Transferring families and group info
       CALL TRANSFER_GROUP_INFO_COMMON_MED(SOURCE_ID, DEST_ID, MNAME_SRC,
      &                 MNAME_DST, HAS_FAM_ON_POINT, IERR)
@@ -3108,8 +3008,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'SET_BND_MED:GET_MED_OBJ')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'SET_BND_MED:GET_OBJ')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
       NCLI = MED_OBJ_TAB(MED_ID)%NCLI
 !
@@ -3255,7 +3155,7 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !
 !     UPDATE MESH COORDINATES IF NECESSARY
@@ -3486,8 +3386,8 @@
 !-----------------------------------------------------------------------
 !
 !     GET INFO FROM THE MED FILE OBJECT
-      CALL GET_MED_OBJ(FILE_ID,MED_ID,IERR)
-      CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:GET_MED_OBJ_FILE')
+      CALL GET_OBJ(HASH,FILE_ID,MED_ID,IERR)
+      CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:GET_OBJ_FILE')
       MNAME = MED_OBJ_TAB(MED_ID)%MESH_NAME
 !     Only computing the array if it was not done before
       IF(.NOT.ALLOCATED(MED_OBJ_TAB(MED_ID)%IS_BND)) THEN

@@ -48,9 +48,9 @@ files: bief_def.f
   bief_nbpts.f
   bief_allvec.f
   bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
@@ -161,7 +161,6 @@ files: bief_def.f
   mt03cc.f
   mt12ab.f
   mt01aa.f
-  mt12aa.f
   mt99bb.f
   mt04pp.f
   mt08bb.f
@@ -176,7 +175,7 @@ files: bief_def.f
   mt06oo.f
   mt06pp.f
   mt06aa.f
-  mt04bb.f
+  mt02pp.f
   mt05pp.f
   mt04tt.f
   mt12bb.f
@@ -190,7 +189,7 @@ files: bief_def.f
   mt05aa.f
   mt11aa.f
   mt11ab.f
-  mt02pp.f
+  mt11ac.f
   mt03aa.f
   mt02bb.f
   mt01bb.f
@@ -198,7 +197,7 @@ files: bief_def.f
   mt06ff.f
   mt12ac.f
   mt99aa.f
-  mt11ac.f
+  mt12aa.f
   mt04cc.f
   mt08ab.f
   mt08pp.f
@@ -211,6 +210,7 @@ files: bief_def.f
   mt13aa.f
   mt06bb.f
   mt15pp.f
+  mt04bb.f
   mt06ft.f
   mt03bb.f
   mt07bb.f
@@ -537,7 +537,9 @@ files: majus.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hash_table.f
   utils_med.F
+  utils_cgns.F
   utils_serafin.F
   get_mesh_nelem.f
   get_mesh_npoin_per_element.f
@@ -553,6 +555,8 @@ files: interface_hermes.f
   get_mesh_coord.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  lib_vtk_io.F
+  utils_vtk.F
   open_mesh.f
   open_bnd.f
   close_bnd.f
@@ -650,6 +654,7 @@ files: declarations_sisyphe.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
   read_sections_sisyphe.f
+  ad_get_sisyphe.F
   point_sisyphe.f
   interface_sisyphe_bedload.f
   interface_sisyphe_suspension.f
@@ -704,7 +709,6 @@ files: declarations_sisyphe.f
   noerod.f
   bilan_sisyphe.f
   init_constant.F
-  ad_get_sisyphe.F
   predes.f
   sis_arret.f
   condim_sisyphe.f
@@ -764,13 +768,14 @@ files: declarations_sisyphe.f
 path: <root>|sources|utils|special
 files: declarations_special.F
   plante.F
+  check_allocate.f
   print_header.f
   get_free_id.f
-  check_allocate.f
   get_nodes_per_element.f
   write_error.f
   check_call.f
   extens.f
+  blanc2uscore.f
   sumtwo.f
 
 [telemac2d]
@@ -778,8 +783,8 @@ path: <root>|sources|telemac2d
 files: friction_def.f
   declarations_telemac2d.f
   interface_telemac2d.f
-  lambert93.f
   conv_mercator_to_degdec.f
+  lambert93.f
   conv_lambert_to_degdec.f
   tpxo.f
   oil_flot.f
@@ -842,10 +847,10 @@ files: declarations_telemac3d.f
   tra_prof_z.f
   sl3.f
   tidal_model_t3d.f
+  user_bord3d.f
   tr3.f
   vit3.f
   bord3d.f
-  user_bord3d.f
   t3d_trsce.f
   viscko.f
   t3d_debsce.f

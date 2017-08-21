@@ -17,7 +17,9 @@ files: bief_def.f
 [hermes]
 path: <root>|sources|utils|hermes
 files: interface_hermes.f
+  hash_table.f
   utils_med.F
+  utils_cgns.F
   utils_serafin.F
   get_bnd_numbering.f
   get_data_value.f
@@ -25,6 +27,8 @@ files: interface_hermes.f
   get_data_time.f
   get_data_ntimestep.f
   get_data_nvar.f
+  lib_vtk_io.F
+  utils_vtk.F
   set_header.f
   set_mesh.f
   add_data.f
@@ -55,6 +59,7 @@ files: declarations_special.F
   write_error.f
   check_call.f
   get_free_id.f
+  blanc2uscore.f
 
 [splitsel]
 path: <root>|sources|utils|splitsel

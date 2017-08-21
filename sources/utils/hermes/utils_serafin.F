@@ -28,10 +28,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE HASH_TABLE
       IMPLICIT NONE
-!
-      INTEGER, PARAMETER :: MAX_FILE = 3000
-      INTEGER :: NFILES = 0
 !
       INTEGER, PARAMETER :: VAR_SIZE = 32 ! SIZE OF A VARIABLE TEXT
       INTEGER, PARAMETER :: TITLE_SIZE = 80 ! SIZE OF A TITLE
@@ -78,115 +76,6 @@
 !-----------------------------------------------------------------------
 !
       CONTAINS
-!***********************************************************************
-      SUBROUTINE GET_SRF_OBJ
-!***********************************************************************
-!
-     &(FILE_ID,INFO,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Returns the index in the srf_obj_tab for a give file id
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| ID OF THE FILE
-!| INFO           |<->| ID IN THE SRF_OBJ_TAB
-!| IERR           |-->| 0 IF EVERYTHING WENT FINE, ERROR INDEX OTHERWISE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        IMPLICIT NONE
-        !
-        INTEGER, INTENT(IN) :: FILE_ID
-        INTEGER, INTENT(INOUT) :: INFO
-        INTEGER, INTENT(OUT) :: IERR
-        !
-        INTEGER :: SRF_ID, I
-        !
-        SRF_ID = 0
-        ! LOOK FOR THE ID LINKED TO THAT FILE_ID
-        IF(NFILES.GE.1) THEN
-          DO I=1,MAX_FILE
-            IF (HASH(I).EQ.FILE_ID) THEN
-              SRF_ID = I
-              EXIT
-            ENDIF
-          ENDDO
-        ENDIF
-        ! IF SRF_ID == 0 THEN NO ID WAS FOUND RETURN ERROR
-        IF(SRF_ID.EQ.0) THEN
-          IERR = HERMES_FILE_NOT_OPENED_ERR
-        ELSE
-          IERR = 0
-        ENDIF
-        INFO = SRF_ID
-        !
-        RETURN
-      END SUBROUTINE
-
-!***********************************************************************
-      SUBROUTINE ADD_SRF_FILE
-!***********************************************************************
-!
-     &(FILE_ID,SRF_ID,IERR)
-!
-!***********************************************************************
-! HERMES   V7P0                                               01/05/2014
-!***********************************************************************
-!
-!brief    Add a new file to the srf_obj_tab and returns its new id
-!
-!history  Y AUDOUIN (LNHE)
-!+        24/03/2014
-!+        V7P0
-!+
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FILE_ID        |-->| ID OF THE FILE
-!| SRF_ID         |<->| ID IN THE SRF_OBJ_TAB
-!| IERR           |-->| 0 IF EVERYTHING WENT FINE, ERROR INDEX OTHERWISE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        IMPLICIT NONE
-        !
-        INTEGER, INTENT(IN)  :: FILE_ID
-        INTEGER, INTENT(INOUT) :: SRF_ID
-        INTEGER, INTENT(OUT) :: IERR
-        !
-        SRF_ID = 0
-        ! CHECK IF THE FILE IS ALREADY OPEN
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        IF(SRF_ID.NE.0) THEN
-          IERR = HERMES_FILE_ID_ALREADY_IN_USE_ERR
-          RETURN
-        ENDIF
-        ! WE RESET THE IERR TO ZERO AS THE PREVIOUS CALL SHOULD
-        ! HAVE CRASHED AS THE FILS IS NOT OPENED YET
-        IERR = 0
-        ! CHECK IF WE'VE REACH THE MAXIMUM NUMBER OF FILES
-        IF(NFILES.EQ.MAX_FILE) THEN
-          IERR = HERMES_MAX_FILE_ERR
-          RETURN
-        ENDIF
-        !
-        ! Look far a place in the hash table
-        SRF_ID = 1
-        DO
-          IF(HASH(SRF_ID).EQ.0) EXIT
-          SRF_ID = SRF_ID + 1
-        ENDDO
-        NFILES = NFILES + 1
-        HASH(SRF_ID) = FILE_ID
-        !
-        RETURN
-      END SUBROUTINE
-
 !***********************************************************************
       SUBROUTINE IDENTIFY_TYP_ELT
 !***********************************************************************
@@ -396,8 +285,8 @@
         !
         CALL GET_FREE_ID(FILE_ID)
         ! ADD A NEW FILE TO THE HASH TABLE
-        CALL ADD_SRF_FILE(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:ADD_SRF_FILE')
+        CALL ADD_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'OPEN_MESH_SRF:ADD_OBJ')
         !
         ! BECAUSE of the stream mode in write only we need to have read access
         ! to position the file pointer so if the file is in write only
@@ -648,8 +537,8 @@
         INTEGER :: NPTFR
         LOGICAL :: ISOPENED, IS_USED
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'OPEN_BND_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'OPEN_BND_SRF:GET_OBJ')
         !
         ! Open the boundary file with a set id available
         ! First we check if the file is already opened
@@ -718,8 +607,8 @@
         INTEGER SRF_ID
         LOGICAL ISOPENED
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_BND_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'CLOSE_BND_SRF:GET_OBJ')
         !
         ISOPENED = .FALSE.
         ! Check if the file is still opened as it could have been closed
@@ -761,12 +650,11 @@
         !
         INTEGER SRF_ID,I
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_OBJ')
         !
         ! Clearing id in the hash table
         HASH(SRF_ID) = 0
-        NFILES = NFILES - 1
         ! Closing the file
         CLOSE(FILE_ID,IOSTAT=IERR)
         ! RESET SRF_OBJ_TAB(SRF_ID) TO ZEROS
@@ -836,8 +724,8 @@
         INTEGER(KIND=K8) :: MY_POS
         INTEGER          :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_OBJ')
         !
         MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_TITLE + 4
         READ(FILE_ID,POS=MY_POS,IOSTAT=IERR)
@@ -879,8 +767,8 @@
         INTEGER          :: SRF_ID
         INTEGER :: I
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_DATE_SRF:GET_OBJ')
         !
         ! Default value
         DATE(1:6) = (/ 0,0,0,0,0,0 /)
@@ -926,8 +814,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NELEM_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_NELEM_SRF:GET_OBJ')
         !
         IF(TYP_ELT.EQ.SRF_OBJ_TAB(SRF_ID)%TYP_ELT) THEN
           NELEM = SRF_OBJ_TAB(SRF_ID)%NELEM
@@ -970,9 +858,9 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,
-     &                  'GET_MESH_NPOIN_PER_ELEMENT_SRF:GET_SRF_OBJ')
+     &                  'GET_MESH_NPOIN_PER_ELEMENT_SRF:GET_OBJ')
         !
         NDP = 0
         IF(TYP_ELT.EQ.SRF_OBJ_TAB(SRF_ID)%TYP_ELT) THEN
@@ -1023,8 +911,8 @@
         INTEGER          :: I
         INTEGER(KIND=K4) :: TMP
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_CONNECTIVITY_SRF:GET_OBJ')
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NELEM * SRF_OBJ_TAB(SRF_ID)%NDP
         !
@@ -1072,8 +960,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPOIN_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_NPOIN_SRF:GET_OBJ')
         !
         NPOIN = SRF_OBJ_TAB(SRF_ID)%NPOIN
         !
@@ -1110,8 +998,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_NPLAN_SRF:GET_OBJ')
         !
         NPLAN = SRF_OBJ_TAB(SRF_ID)%NPLAN
         !
@@ -1148,8 +1036,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_DIMENSION_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_DIMENSION_SRF:GET_OBJ')
         !
         NDIM = SRF_OBJ_TAB(SRF_ID)%NDIM
         !
@@ -1195,8 +1083,8 @@
         INTEGER(KIND=K4) :: TAG
         REAL(KIND=R4),ALLOCATABLE :: COORD_2(:)
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_COORD_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_COORD_SRF:GET_OBJ')
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
         DBL_TYP = SRF_OBJ_TAB(SRF_ID)%RS
@@ -1264,8 +1152,8 @@
         INTEGER :: ARRAY_SIZE,I
         INTEGER(KIND=K4) :: TMP
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING_SRF:GET_OBJ')
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
         !
@@ -1309,8 +1197,8 @@
         INTEGER :: SRF_ID
         !
         !TODO: Remove that function ??
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_NPTIR_SRF:GET_OBJ')
         !
         NPTIR = SRF_OBJ_TAB(SRF_ID)%NPTIR
         !
@@ -1359,8 +1247,8 @@
         INTEGER :: ARRAY_SIZE, I
         INTEGER(KIND=K4) TMP
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_IPOBO_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_IPOBO_SRF:GET_OBJ')
         !
         ARRAY_SIZE = SRF_OBJ_TAB(SRF_ID)%NPOIN
         !
@@ -1441,8 +1329,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NELEM_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_NELEM_SRF:GET_OBJ')
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.EQ.TYPE_BND_ELEM) THEN
@@ -1492,8 +1380,8 @@
         DOUBLE PRECISION :: DDUM
         INTEGER :: IDUM
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:GET_OBJ')
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.NE.TYP_BND_ELT) THEN
@@ -1576,8 +1464,8 @@
         INTEGER :: IDUM
         DOUBLE PRECISION :: DDUM
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_VALUE_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_VALUE_SRF:GET_OBJ')
         !
         ! Checking that we have the right element type
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.NE.TYP_BND_ELEM) THEN
@@ -1646,8 +1534,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_BND_NPOIN_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_NPOIN_SRF:GET_OBJ')
         !
         IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.EQ.TYPE_BND_ELEM) THEN
           NPTFR = SRF_OBJ_TAB(SRF_ID)%NPTFR
@@ -1692,8 +1580,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_NVAR_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_NVAR_SRF:GET_OBJ')
         !
         NVAR = SRF_OBJ_TAB(SRF_ID)%NVAR
         !
@@ -1735,8 +1623,8 @@
         INTEGER :: SRF_ID
         INTEGER :: I
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST_SRF:GET_OBJ')
         !
         ! Test if the number of variable given as argument is the same
         ! as the one in the file
@@ -1782,8 +1670,8 @@
         !
         INTEGER :: SRF_ID
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_NTIMSTEP_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_NTIMSTEP_SRF:GET_OBJ')
         !
         NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
         !
@@ -1830,8 +1718,8 @@
         REAL :: W
         INTEGER :: IREC,NTIMESTEP
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_TIME_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_TIME_SRF:GET_OBJ')
         !
         NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
         ! CHECK IF THE RECORD IS IN THE FILE
@@ -1903,8 +1791,8 @@
         REAL(KIND=R4),ALLOCATABLE :: TMP(:)
         INTEGER(KIND=K4) :: TAG
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_DATA_VALUE_SRF:GET_OBJ')
         !
         NTIMESTEP = SRF_OBJ_TAB(SRF_ID)%NTIMESTEP
         ! CHECK IF THE RECORD IS IN THE FILE
@@ -2000,8 +1888,8 @@
         INTEGER(KIND=K4) :: TMP, TMP2
         !
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_HEADER_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'SET_HEADER_SRF:GET_OBJ')
         !
         ! WRITING THE TITLE RECORD
         TAG = TITLE_SIZE ! 80 CHARCATERS
@@ -2106,8 +1994,8 @@
         INTEGER(KIND=K4) :: TMP(10), TAG
         INTEGER(KIND=K4), ALLOCATABLE :: IKLES(:)
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_MESH_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_MESH_SRF:GET_OBJ')
         !
         ! DEFINES THE SIZE OF REAL IN THE FILE
         IF(FFORMAT.EQ.'SERAFIND') THEN
@@ -2341,8 +2229,8 @@
         INTEGER :: SRF_ID,I,IVAR, IREC
         INTEGER(KIND=K4) :: TAG
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'ADD_DATA_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'ADD_DATA_SRF:GET_OBJ')
         !
         ! Get the position of the variable
         IVAR = 0
@@ -2462,8 +2350,8 @@
         !
         INTEGER :: SRF_ID, I, NCLI
         !
-        CALL GET_SRF_OBJ(FILE_ID,SRF_ID,IERR)
-        CALL CHECK_CALL(IERR,'SET_BND_SRF:GET_SRF_OBJ')
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'SET_BND_SRF:GET_OBJ')
         !
         NCLI = SRF_OBJ_TAB(SRF_ID)%NCLI
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = TYPE_BND_ELT

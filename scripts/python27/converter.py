@@ -130,7 +130,7 @@ def add_bnd(inputFile):
       nodeInGroup = meshFile2D.getNodeGroupArr(groupName)
       for cell in range(nSegment):
          cell1,cell2 = m1D.getNodeIdsOfCell(cell)
-         if groupName != 'CONLIM_222':
+         if groupName != 'CONLIM_2222':
             if cell1 in nodeInGroup and cell2 in nodeInGroup:
                cells.append(cell)
          else:
@@ -166,11 +166,11 @@ def build_cas(options,extens,inputFormat,inputFile,outputFormat,outputFile):
       inAdditionalFile += "LOG FILE : '%s' \n" % (options.logFile + extens)
    ## Output files
    outAdditionalFile = ''
-   if outputFormat == "SERAFIN":
-      outAdditionalFile += "OUTPUT BOUNDARY FILE : '%s'\n" % (outputFile[:-3] + 'cli' + extens)
-   # If th output is in UNV format add the name of the log file
-   if outputFormat == "UNV":
-      outAdditionalFile += "OUTPUT LOG FILE : '%s'\n" % (outputFile[:-3]+'log'+extens)
+   if options.boundaryFile:
+      if outputFormat in ["SERAFIN", "CGNS"]:
+         outAdditionalFile += "OUTPUT BOUNDARY FILE : '%s'\n" % (outputFile[:-3] + 'cli' + extens)
+      if outputFormat == "MED":
+         outAdditionalFile += "OUTPUT BOUNDARY FILE : '%s'\n" % (outputFile[:-3] + 'bnd' + extens)
 
    return casCanvas.format(
              debug=debug,

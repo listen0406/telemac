@@ -29,6 +29,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -50,6 +51,9 @@
      &                                   NDP, IERR)
         CASE ('MED    ')
           CALL GET_MESH_CONNECTIVITY_MED(FID, TYP_ELEM, IKLE, NELEM,
+     &                                   NDP, IERR)
+        CASE ('CGNS   ')
+          CALL GET_MESH_CONNECTIVITY_CGNS(FID, TYP_ELEM, IKLE, NELEM,
      &                                   NDP, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

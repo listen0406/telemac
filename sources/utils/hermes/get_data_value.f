@@ -29,6 +29,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -52,6 +53,9 @@
      &                                RES_VALUE,N,IERR)
         CASE ('MED    ')
           CALL GET_DATA_VALUE_MED(FID,RECORD,VAR_NAME,
+     &      RES_VALUE,N,IERR)
+        CASE ('CGNS   ')
+          CALL GET_DATA_VALUE_CGNS(FID,RECORD,VAR_NAME,
      &      RES_VALUE,N,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN

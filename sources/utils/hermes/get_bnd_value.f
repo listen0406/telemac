@@ -41,6 +41,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -89,6 +90,10 @@
               BTBOR(I) = 0.D0
             ENDIF
           ENDDO
+        CASE ('CGNS   ')
+          CALL GET_BND_VALUE_CGNS(FID, TYP_BND_ELEM,NPTFR,LIHBOR,LIUBOR,
+     &                           LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
+     &                           LITBOR,TBOR,ATBOR,BTBOR, IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'GET_BND_VALUE : MAUVAIS FORMAT : ',FFORMAT

@@ -26,6 +26,8 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_VTK
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -40,11 +42,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER :: I
       SELECT CASE (FFORMAT(1:7))
         CASE ('SERAFIN')
           CALL SET_HEADER_SRF(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
         CASE ('MED    ')
           CALL SET_HEADER_MED(FILE_ID,TITLE,IERR)
+        CASE ('VTK    ')
+          CALL SET_HEADER_VTK(FILE_ID,TITLE,NVAR,IERR)
+        CASE ('CGNS   ')
+          CALL SET_HEADER_CGNS(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'SET_HEADER : MAUVAIS FORMAT : ',FFORMAT
