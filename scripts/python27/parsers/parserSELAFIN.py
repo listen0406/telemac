@@ -544,7 +544,7 @@ class SELAFIN:
          self.NDP2 = self.NDP3 / 2
       # ~~ Read the IKLE array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       f.seek(4,1)
-      self.IKLE3 = np.array( unpack(endian+str(self.NELEM3*self.NDP3)+'i',f.read(4*self.NELEM3*self.NDP3)) ) - 1
+      self.IKLE3 = np.array( unpack(endian+str(self.NELEM3*self.NDP3)+'I',f.read(4*self.NELEM3*self.NDP3)) ) - 1
       f.seek(4,1)
       self.IKLE3 = self.IKLE3.reshape((self.NELEM3,self.NDP3))
       if self.NPLAN > 1: self.IKLE2 = np.compress( np.repeat([True,False],self.NDP2), self.IKLE3[0:self.NELEM2], axis=1 )
@@ -650,9 +650,9 @@ class SELAFIN:
       # ~~ Write NELEM3, NPOIN3, NDP3, NPLAN ~~~~~~~~~~~~~~~~~~~~~~~~~~~
       f.write(pack(endian+'6i',4*4,self.NELEM3,self.NPOIN3,self.NDP3,1,4*4))  #/!\ where is NPLAN ?
       # ~~ Write the IKLE array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      f.write(pack(endian+'i',4*self.NELEM3*self.NDP3))
-      f.write(pack(endian+str(self.NELEM3*self.NDP3)+'i',*(self.IKLE3.ravel()+1)))
-      f.write(pack(endian+'i',4*self.NELEM3*self.NDP3))
+      f.write(pack(endian+'I',4*self.NELEM3*self.NDP3))
+      f.write(pack(endian+str(self.NELEM3*self.NDP3)+'I',*(self.IKLE3.ravel()+1)))
+      f.write(pack(endian+'I',4*self.NELEM3*self.NDP3))
       # ~~ Write the IPOBO array ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       f.write(pack(endian+'i',4*self.NPOIN3))
       f.write(pack(endian+str(self.NPOIN3)+'i',*(self.IPOB3)))

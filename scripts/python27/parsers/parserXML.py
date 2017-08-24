@@ -1090,7 +1090,7 @@ class groupCAST(GROUPS):
          "time": '[-1]', "extract": '', "vars": [],
          "sample": '', "target": '', "rank":'',
          "deprefs":'', "outrefs":'', "where":'',
-         "type":'', "config": 'distinct' })
+         "type":'', "config": 'oneofall' })
    groupkeys = deepcopy(GROUPS.groupkeys)
    groupkeys.update({ "vars":'', "time":'', "extract":'', "sample": '', "config":'', "where":'', "type":'' })
    avaylkeys = deepcopy(GROUPS.avaylkeys)
@@ -1246,26 +1246,45 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
          report.update(dc.filtrkeys); updated = False
          action = xmlChild
 
-         # ~~ Step 1. Common check for keys and driving file ~~~~~~~
+         # ~~ Step 1. Common checks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         #
+         #   - keys
          try:
             targetFile = do.addAction(action,rank)
             report.update({ 'xref':do.active['xref'], 'updt':False, 'fail':False, 'warn':False, 'rank':do.active['rank'], 'value':0, 'title':'This was ignored' })
          except Exception as e:
             xcpt.append(filterMessage({'name':'runXML','msg':'add todo to the list'},e,bypass))
             continue    # bypass rest of the loop
-         else:
-            oneFound = False
-            if path.isfile(path.join(do.active['path'],targetFile)): oneFound = True
-            for d in sys.path:
-               if path.isfile(path.join(d,targetFile)): oneFound = True
-            if not oneFound:
-               raise Exception([{'name':'runXML','msg':'could not find your target file'+targetFile}])
-               #continue    # bypass rest of the loop
+         #
+         #   - driving files
+         oneFound = False
+         if path.isfile(path.join(do.active['path'],targetFile)): oneFound = True
+         for d in sys.path:
+            if path.isfile(path.join(d,targetFile)): oneFound = True
+         if not oneFound:
+            raise Exception([{'name':'runXML','msg':'could not find your target file'+targetFile}])
+            #continue    # bypass rest of the loop
+         #
+         #   - configurations
+         oneFound = False
+         for cfgname in xmlConfig:
+            # TODO: parsing ranges of configurations
+            if "config" in do.active.keys() and not oneFound:
+               cfgFound = True
+               for c in do.active["config"].split(','): cfgFound = cfgFound and ( c in cfgname )
+               if cfgFound:
+                  oneFound = True
+                  do.active["config"] = cfgname
+               else: continue
+            else: oneFound = True
+         if not oneFound:
+            raise Exception([{'name':'runXML','msg':'could not find the specified configuration made up of the following string(s) '+do.active["config"]+' on your system.\n      ... do check action '+do.active['xref']+' within '+path.basename(xmlFile)}])
 
-         # ~~ Step 2. Loop over configurations ~~~~~~~~~~~~~~~~~~~~~
-         #oneFound = False
+         # ~~ Step 2. Loop over configurations ~~~~~~~~~~~~~~~~~~~~
          for cfgname in xmlConfig:
             cfg = xmlConfig[cfgname]['cfg']
+            if "config" in do.active.keys():
+               if do.active["config"] not in cfgname: continue
             #if not do.addCFG(cfgname,cfg): continue
             #oneFound = True
             do.addCFG(cfgname,cfg)

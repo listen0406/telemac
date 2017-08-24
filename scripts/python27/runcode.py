@@ -1320,7 +1320,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
                hosts.append(i); n += 1
                if n == ncsize: break
          # ~~> MPI Command line and options ( except <exename> )
-         mpicmd = getMPICommand(cfg['MPI']) # /!\ cfg['MPI'] is also modified
+         mpicmd = getMPICommand(cfg['MPI']).replace('<root>',cfg['root']) # /!\ cfg['MPI'] is also modified
          # mpi_exec supports: -n <ncsize> -wdir <wdir> <exename>
          mpicmd = mpicmd.replace('<ncsize>',str(ncsize))
          for name in CASFiles:
@@ -1365,7 +1365,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
       for name in CASFiles:
          chdir(CASFiles[name]['wir'])
          # ~~> Path
-         parcmd = getPartelCmd(pbin,cfg,CASFiles[name])
+         parcmd = getPartelCmd(pbin,cfg,CASFiles[name]).replace('<root>',cfg['root'])
          # >>> Add running command
          CASFiles[name].update({ 'par':parcmd })
 
@@ -1475,7 +1475,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
             chdir(CASFiles[name]['wir'])
             print( '\n... modifying run command to HPC instruction' )
             # ~~> HPC Command line launching runcode
-            hpccmd = getHPCCommand(cfg['HPC'])
+            hpccmd = getHPCCommand(cfg['HPC']).replace('<root>',cfg['root'])
             if not hpcpass: hpccmd = hpccmd.replace('<wdir>',CASFiles[name]['wir'])
             else: hpccmd = hpccmd.replace('<wdir>',CASFiles[name]['dir'])
             # ~~> HPC dependency between jobs
@@ -1561,7 +1561,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
       print( '\n\n'+'~'*72+'\n' )
       print( '... merging separated result files\n' )
       # ~~> Path
-      execmd = getGretelCmd(pbin,cfg)
+      execmd = getGretelCmd(pbin,cfg).replace('<root>',cfg['root'])
       # ~~> Run GRETEL
       for name in CASFiles:
          print( '    +> '+name )

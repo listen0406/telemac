@@ -279,9 +279,23 @@ if __name__ == "__main__":
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Used to validate the TELEMAC system against a benchmark of test cases.
-      '''))
-   parser.add_argument( "args",nargs='*' )
+Used to validate the TELEMAC system against a benchmark of test cases for
+a certain rank, an integer defined as a multiplication (combination) of prime
+numbers as follows:
+   - 0: (default value), means that that everything goes.
+   - 2: rank 2 or remain integer when divided by 2
+   - 3: rank 4 or remain integer when divided by 3
+   - 5: rank 5 or remain integer when divided by 5
+   - ...
+which means that, for instance:
+   - 6: can be divided by 2 and 3, therefore will include all test cases of rank 2 or 3.
+   -210: will include test cases of rank 2, 3, 5 and 7 (2x3x5x7=210)
+      '''),
+         usage=' (--help for help)\n---------\n      =>  %(prog)s module [options] xmlfile(s)\n---------',
+         epilog=('''\nexamples:\n---------
+1:    => validateTELEMAC.py xmlfile.xml
+2:    => validateTELEMAC.py -k 13
+---------'''))
    parser.add_argument(\
       "-c", "--configname",dest="configName",default='',
       help="specify configuration name, default is the first found in the configuration file" )
@@ -345,33 +359,7 @@ Used to validate the TELEMAC system against a benchmark of test cases.
 # Combine with all filters above, "rank" now controls everything and Jenkins can control "rank"
    parser.add_argument(\
       "-k","--rank",dest="rank",default='0',
-      help='''1 integer only (--rank 0 is the default)
-         \n
-         *** Options *** \t\t\t\t\n
-         2: will run the test cases of rank 2
-         \n
-         6: will run the test cases of rank 2 and 3 (2x3=6)
-         \n
-         30: will run the test cases of rank 2, 3 and 5 (2x3x5=30)
-         \t\t\t\n
-         210: will run the test cases of rank 2, 3, 5 and 7 (2x3x5x7=210)
-         \t\t\t\n
-         2310: will run the test cases of rank 2, 3, 5, 7 and 11 (2x3x5x7x11=2310)
-         \t\t\n
-         0: will run everything, including the test cases with issues
-         \t\t\t\t\n
-         *** Key *** \t\t\t\t\t\n
-         Rank 2: The individual test case takes less than 10sec to run
-         \t\t\t\t\n
-         Rank 3: The individual test case takes between 10sec and 1min to run
-         \t\t\n
-         Rank 5: The individual test case takes between 1min and 10min to run
-         \t\t\n
-         Rank 7: The individual test case takes between 10min and 1h to run
-         \t\t\t\n
-         Rank 11: The individual test case takes more than 1h to run
-         \t\t\t\t\n
-         Rank 13: Problematic test cases''' )
+      help="specify the (combination of) rank(s) to be validated (dfualt is 0, i.e. all test cases)" )
    parser.add_argument(\
       "--valrootdir",dest="val_root",default='',
       help="specify the directory in which to search the validation cases, default is taken from config file" )
@@ -391,6 +379,7 @@ Used to validate the TELEMAC system against a benchmark of test cases.
    parser.add_argument(\
       "--use-link",action="store_true",dest="use_link",default=False,
       help="Will use link instead of copy in the temporary folder (Unix system only)" )
+   parser.add_argument( "args", metavar='xml file(s)', nargs='*' )
    options = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

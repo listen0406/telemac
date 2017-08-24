@@ -655,7 +655,7 @@ class Caster:
                if "map" in vtype or "label" in vtype:
                   self.obdata[what["xref"]] = Values({'type':what['type'],
                      'unit':'map', 'support':(MESHX,MESHY,IKLE3),
-                     'function':'none', 'values':VARSORS,'names':varNames,
+                     'function':'none', 'values':VARSORS,'names':vars[1],
                      'time':time})
                   return self.obdata[what["xref"]]
                   # return (MESHX,MESHY,IKLE3),VARSORS
