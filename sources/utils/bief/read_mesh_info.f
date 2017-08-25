@@ -162,7 +162,6 @@
       ENDIF
       CALL GET_BND_NPOIN(FFORMAT,NFIC,TYP_BND,NPTFR,IERR)
       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NPOIN:NPTFR')
-      write(lu,*) 'nptfr',nptfr
 !
       ! TODO: See If nptir is actually used before leclim same for nptfr
       NPTIR = 0
