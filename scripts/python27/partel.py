@@ -34,7 +34,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
-   parser = argparse.ArgumentParser(description='Compile Telemac-Mascaret API '\
+   parser = argparse.ArgumentParser(description='Run the partitionning step (partel) '\
                                                 'and/or executable using the API')
    parser.add_argument("-c","--configname",
              dest='configName',
@@ -51,7 +51,7 @@ if __name__ == "__main__":
    parser.add_argument("--input-file",
              dest="inputFile",
              default='',
-             help="Name of partel parameter file. This option will surcharge all the others" )
+             help="Name of partel parameter file (PARTEL.PAR). This option will surcharge all the others" )
    parser.add_argument("--file",
              dest="geoFile",
              default='T2DGEO',

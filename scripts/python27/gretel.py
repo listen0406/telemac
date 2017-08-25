@@ -34,8 +34,7 @@ if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
-   parser = argparse.ArgumentParser(description='Compile Telemac-Mascaret API '\
-                                                'and/or executable using the API')
+   parser = argparse.ArgumentParser(description='Run the merging step (gretel) ')
    parser.add_argument("-c","--configname",
              dest='configName',
              default="",
@@ -51,11 +50,11 @@ if __name__ == "__main__":
    parser.add_argument("--input-file",
              dest="inputFile",
              default='',
-             help="Name of partel parameter file. This option will surcharge all the others" )
+             help="Name of gretel parameter file (GRETEL.PAR). This option will surcharge all the others" )
    parser.add_argument("--geo-file",
              dest="geoFile",
              default='T2DGEO',
-             help="Name of the file to be partitionned" )
+             help="Name of the geometry file associated with the file to be merged" )
    parser.add_argument("--geo-file-format",
              dest="geoFileFmt",
              default='SERAFIN',
@@ -63,7 +62,7 @@ if __name__ == "__main__":
    parser.add_argument("--res-file",
              dest="resFile",
              default='T2DRES',
-             help="Name of the file to be partitionned" )
+             help="Name of the file to be merged" )
    parser.add_argument("--res-file-format",
              dest="resFileFmt",
              default='SERAFIN',
