@@ -366,7 +366,7 @@ def processLIT(cas,iFiles,TMPDir,ncsize,update,dico,frgb,use_link):
          #   > if the requested input does not exist, append to the exceptions and
          #    carry on checking the other inputs.
          if not path.isfile(cref):
-            xcpt.append({'name':'processLIT','msg':'input file does exist ( '+path.basename(cref)+' ) for key '+k})
+            xcpt.append({'name':'processLIT','msg':'input file does not exist ( '+path.basename(cref)+' ) for key '+k})
             continue
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          # ~~> checking validity of default files
@@ -646,9 +646,8 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       - if necessary, compiling the FORTRAN into the executable
       The background of this function sits where the CAS file is
 
-   @param cas:
-   @param exeFile: provides the name of the default executable as well as the
-      the system preference for that file extension
+   @param cas:  Everything that touches the CAS file.
+   @param pbin: Location of the default executables
    @param plib: location of the associated libs (and cmdo and cmdx files)
    @param update: whether to force the source copying / re-compilation
    @param dico:
@@ -660,22 +659,35 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    @note even in case of coupling, the principal executable remains
    @note possible fortran files may or may not be associated with the
       principal code and may be files or directories
+   @note If the executable exist, and that the user fortran files have not
+      changed and that the system has not been recompiled, then the executable
+      remains valid
+   @note The name of the executable is taken to be based on the name defined
+      by the user, i.e. the name of the PRINCI whether it is a file or a
+      directory.
+   @note
+      > cas['wir'] is where the local executable will be (the temp directory)
+      > cas['wrt'] is whether to force the update or not
+      > cas['dir'] is where the CAS file is from
+   @note
+      - exeFile: The name of the default executable as well as the system
+        preference for that file extension
+      - oriFile: The user define name of the executable, based on the name of
+        the FORTRAN FILE whether a file or a directory.
+      - useName,objName,f90Name,objCmd,exeCmd
    """
    # ~~ exception error, if any
    mes = MESSAGES(size=10)
-   # current directory should be where the CAS is
+   # ~~ saving current location
    curdir = getcwd()
-   # ~~ relevance of the executable
-   relevant = True
-   # ~~ reset the source file in any case
-   if cas['wrt']: relevant = False
    # ~~ principal code name
    codeName = cas['code']
-   # ~~ default compilation
+   # ~~ default executable (no user defined fortran file(s)
    exeFile = path.join(pbin,codeName+system['sfx_exe'])
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> list possible user fortran files, including coupling
+   #
    oriFort = []
    value,defaut = getKeyWord('FICHIER FORTRAN',cas['cas'],dico,frgb)
    if value != []:
@@ -684,9 +696,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
          if path.isfile(oriFile): oriFort.append( oriFile )
          else:
             for f in listdir(oriFile):
-               if path.isdir(f) or f[0] == '.':
-                  continue
-               oriFort.append( path.join(oriFile,f) )
+               if path.isfile(path.join(oriFile,f)): oriFort.append( path.join(oriFile,f) )
    for cplage in cas['with']:
       vplage,defaut = getKeyWord('FICHIER FORTRAN',cas['with'][cplage]['cas'],dico,frgb)
       if vplage != []:
@@ -695,47 +705,55 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
             if path.isfile(oriFile): oriFort.append( oriFile )
             else:
                for f in listdir(oriFile):
-                  if path.isdir(f) or f[0] == '.':
-                     continue
-                  oriFort.append( path.join(oriFile,f) )
+                  if path.isfile(path.join(oriFile,f)): oriFort.append( path.join(oriFile,f) )
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # ~~> check relevance of the executable
+   # ~~> check relevance of the executable (assumed True to start with)
    #
+   relevant = True
+   #
+   # ~~ case of user fortran
    if oriFort != []:
-   # ~~ user executable, default from dictionary is now INUTILE
-      # user_fortran will locally contain all user fortran files
+      # wirFort working sub-directory, locally contain all user fortran files
       wirFort = path.join(cas['wir'],'user_fortran')
       # useFile is the name of the local executable regardeless
-      # TODO: check if you need the prefix "out_" for anti-virus controls
-      useFile = 'out_user_fortran'+system['sfx_exe']
+      useFile = 'out_'+path.basename(path.splitext(oriFile)[0])+system['sfx_exe']
       exeFort = path.join(cas['wir'],useFile)
       # ~~ check if compiltion is required
-      if relevant:
-         if path.exists(exeFort):
-            # ~~ is the default executable exeFile newer than the local executable ?
-            if isNewer(exeFort,exeFile) == 1: relevant = False
-            # ~~ is(are) the source file(s) newer than the local executable ?
-            for oriFile in oriFort:
-               if isNewer(exeFort,oriFile) == 1: relevant = False
-               if isNewer(path.join(wirFort,path.basename(oriFile)),oriFile) == 1: relevant = False
-            # ~~ is(are) the local source file(s) newer than the source file(s) ?
+      if path.exists(exeFort):
+         # ~~ is the default executable exeFile newer than the local executable ?
+         if isNewer(exeFort,exeFile) == 1: relevant = False
+         # ~~ is(are) the source file(s) newer than the local executable ?
+         for oriFile in oriFort:
+            if isNewer(exeFort,oriFile) == 1: relevant = False
+         # ~~ is(are) the local source file(s) newer than the source file(s) ?
+         for oriFile in oriFort:
+            if isNewer(path.join(wirFort,path.basename(oriFile)),oriFile) == 1: relevant = False
+         # ~~ is(are) the original source file(s) accounted for amongst the local source file(s) ?
+         for oriFile in oriFort:
+            found  = False
             for wirFile in listdir(wirFort):
+               if path.basename(oriFile) == path.basename(wirFile): found = True
+            if not found: relevant = False
+         # ~~ is(are) the local source file(s) still relevant compared to the original source file(s) ?
+         for wirFile in listdir(wirFort):
+            if path.splitext(wirFile)[1] != system['sfx_obj'] and path.splitext(wirFile)[1] != system['sfx_mod']:
                found  = False
                for oriFile in oriFort:
                   if path.basename(oriFile) == path.basename(wirFile): found = True
-               if not found: relevant = False
-         else: relevant = False
+            if not found: relevant = False
+      else: relevant = False
+   #
+   # ~~ without user fortran
    else:
    # ~~ default executable
       useFile = 'out_' + path.basename(exeFile)
       exeFort = path.join(cas['wir'],useFile)
       # ~~ check if compiltion is required
-      if relevant:
-         if path.exists(exeFort):
-            # ~~ is the default executable exeFile newer than the local executable ?
-            if isNewer(exeFort,exeFile) == 1: relevant = False
-         else: relevant = False
+      if path.exists(exeFort):
+         # ~~ is the default executable exeFile newer than the local executable ?
+         if isNewer(exeFort,exeFile) == 1: relevant = False
+      else: relevant = False
 
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> if relevant, no need to re-compile
@@ -782,7 +800,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       objCmd = getFileContent(cmdoFile)[0]
       # ~~ make the keys portable (no full path)
       for k in trace: objCmd = objCmd.replace('['+k+']',path.normpath(trace[k]))
-      # ~~ local compilation
+      # ~~ into local compilation
       chdir(wirFort)
       print( '  compiling objs: ', end='' )
       # ~~ compilation one file at a time
@@ -792,18 +810,16 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       user_files = []
       tmp = []
       for f90 in sorted(listdir(wirFort)):
-          # /!\ TODO avoid using hard-coded explicit assumptions
-          #          use getPrincipalWrapNames(f90)[0], or better, scan the local user tree
-         if f90.lower()[0] == "m":
-            user_files.append(f90)
-         else:
-            tmp.append(f90)
+         if path.isfile(f90):
+            # /!\ TODO avoid using hard-coded explicit assumptions
+            #          use getPrincipalWrapNames(f90)[0], or better, scan the local user tree
+            if f90.lower()[0] == "m":
+               user_files.append(f90)
+            else:
+               tmp.append(f90)
       user_files.extend(tmp)
       # Looping on ordered fortran files
       for f90 in user_files:
-         # Skipping folder and hidden files
-         if path.isdir(f90) or f90[0] == '.':
-            continue
          try:
             tail,code = mes.runCmd(objCmd.replace('<f95name>',f90),bypass)
          except Exception as e:
@@ -829,6 +845,9 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
       if code != 0: raise Exception([{'name':'processExecutable','msg':'could not link your executable (runcode='+str(code)+').\n      '+tail}])
       print( '         created: '+path.basename(exeFort) )
       shutil.copy2(exeFort,curdir)
+
+      # ~~ out of local compilation
+      chdir(curdir)
 
    return exeFort,True
 
