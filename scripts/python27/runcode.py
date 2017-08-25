@@ -971,11 +971,12 @@ def runPARTEL(partel,file,fileFormat,conlim,ncsize,bypass,section_name,zone_name
 
 # ~~~ CCW: amended runCode to include optional listing file        ~~~
 # ~~~      print_twice echos the listing output to the sortie file ~~~
-def print_twice(pipe,ofile):
+def print_twice(pipe,ofile,last_line):
 
    # Utility subroutine to print listing data both to stdout
    # and to the listing file, accessed via the ofile handle
    lastlineempty = False      # JPG addition here as opposed to argument
+   last_dat = ''
    for line in iter(pipe.readline,''):
       dat = line.rstrip()
       # This IF statement just avoid printing a lot of blank lines
@@ -992,22 +993,30 @@ def print_twice(pipe,ofile):
          print( dat )                   # Print to screen
          if ofile != None:
             ofile.write(dat+'\n')       # Write to sortiefile (if requested)
+         last_dat = dat
+
+   last_line.append(last_dat)
 
 def runCode(exe,sortiefile):
    ofile = None
+   lasterr = []
+   lastout = []
    # If sortiefile is required, open it
    if sortiefile != None: ofile = open(sortiefile,"w")
    # Start process with command 'exe', and direct standard output and
    # standard error into PIPE (part of the Popen object called proc)
    proc = Popen(exe,bufsize=1024,stdout=PIPE,stderr=PIPE,shell=True)
-   # Define a thread, t1, that will execute the subroutine 'print_twice', with
+   # Define a thread, t1, t2 that will execute the subroutine 'print_twice', with
    # the args given.
-   t1 = threading.Thread(target=print_twice,args=(proc.stdout,ofile))
+   t1 = threading.Thread(target=print_twice,args=(proc.stdout,ofile,lastout))
+   t2 = threading.Thread(target=print_twice,args=(proc.stderr,ofile,lasterr))
    # Start the print_twice thread. This continues until the stdout buffer is empty
    # (usually when the Telemac code has terminated)
    t1.start()
-   # Wait for t1 to terminate before continuing
+   t2.start()
+   # Wait for t1, t2 to terminate before continuing
    t1.join()
+   t2.join()
    # Close the sortiefile, if used
    if ofile: ofile.close()
    # Wait to make sure that the Telemac code really has terminated
@@ -1016,7 +1025,7 @@ def runCode(exe,sortiefile):
    proc.wait()
    if proc.returncode == 0: return True
    raise Exception({'name':'runCode','msg':'Fail to run\n'+exe+
-      '\n'+'~'*18+'\n'+str(proc.stderr.read().strip())+'\n'+'~'*18})
+      '\n'+'~'*18+'\n'+str(lasterr[0])+'\n'+'~'*18})
    return False
 
 def runRecollection(gretel,cas,glogeo,fmtgeo,globnd,oFiles,ncsize,bypass):
