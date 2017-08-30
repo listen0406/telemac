@@ -40,6 +40,12 @@
 !+        02/12/2011
 !+   Z changed from 'elevation' to 'elevation above bottom'
 !+
+!
+!history  T BENSON (HRW)
+!+        30/08/2017
+!+   It was possible to get a negative viscosity in very shallow
+!+   areas with MIXING LENGTH MODEL=3. Now fixed to be 0.d0 at least.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| HN             |-->| WATER DEPTH AT TIME N
 !| KARMAN         |-->| KARMAN CONSTANT
@@ -95,6 +101,7 @@
             I3D = I + (IPLAN-1)*NPOIN2
             HH=MAX(HN(I),1.D-6)
             LM2(I3D)=(1.D0-Z(I3D)/HH)*(KARMAN*Z(I3D))**2
+            LM2(I3D)=MAX(LM2(I3D),0.D0)
           ENDDO
         ENDDO
 !
