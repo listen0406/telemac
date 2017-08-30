@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python
 """@author Yoann Audouin
 
    @note ... this work is based on a collaborative effort between
