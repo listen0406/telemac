@@ -81,6 +81,12 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        31/08/2017
+!+        V7P3
+!+   Divisions by 0 secured, due to the fact that some compilers handle
+!+   numbers smaller than TINY(1.D0).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
 !| DIMGLO         |-->| FIRST DIMENSION OF ARRAY GLOSEG
@@ -570,7 +576,8 @@
           IF(SAVED_VOLU2%R(I1).GT.0.D0) THEN
             I2=GLOSEG(I,2)
 !           SHARING ON DEMAND: RMASS(I)/FLUX_REMOVED%R(I1) IS A PERCENTAGE
-            VOLSEG1=SAVED_VOLU2%R(I1)*RMASS(I)/FLUX_REMOVED%R(I1)
+!                              PARENTHESIS ADDED TO FORCE THE ORDER
+            VOLSEG1=SAVED_VOLU2%R(I1)*(RMASS(I)/FLUX_REMOVED%R(I1))
 !           END OF SHARING ON DEMAND
             IF(RMASS(I).GE.VOLSEG1) THEN
 !             ALL VOLSEG1 WILL BE TRANSFERED TO POINT2
@@ -581,7 +588,7 @@
               T5%R(I2)=T5%R(I2)+VOLSEG1*SAVED_F%R(I1)
 !             THIS MAY BE DONE SEVERAL TIMES FOR THE SAME POINT
 !             BUT THE LAST ONE WILL BE THE GOOD ONE
-              FC(I2)=T5%R(I2)/VOLU2(I2)
+              FC(I2)=T5%R(I2)/MAX(VOLU2(I2),1.D-300)
               RFLUX=RFLUX+RMASS(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_MURD3D_POS(NEWREMAIN)=I
@@ -606,7 +613,7 @@
           IF(SAVED_VOLU2%R(I2).GT.0.D0) THEN
             I1=GLOSEG(I,1)
 !           SHARING ON DEMAND
-            VOLSEG2=-SAVED_VOLU2%R(I2)*RMASS(I)/FLUX_REMOVED%R(I2)
+            VOLSEG2=-SAVED_VOLU2%R(I2)*(RMASS(I)/FLUX_REMOVED%R(I2))
 !           END OF SHARING ON DEMAND
             IF(-RMASS(I).GE.VOLSEG2) THEN
 !             ALL VOLSEG2 WILL BE TRANSFERED TO POINT 1
@@ -614,7 +621,7 @@
               VOLU2(I1)=VOLU2(I1)+VOLSEG2
               RMASS(I) =RMASS(I) +VOLSEG2
               T5%R(I1)=T5%R(I1)+VOLSEG2*SAVED_F%R(I2)
-              FC(I1)=T5%R(I1)/VOLU2(I1)
+              FC(I1)=T5%R(I1)/MAX(VOLU2(I1),1.D-300)
               RFLUX=RFLUX-RMASS(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_MURD3D_POS(NEWREMAIN)=I
