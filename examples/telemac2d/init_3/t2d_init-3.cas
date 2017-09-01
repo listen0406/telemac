@@ -81,7 +81,7 @@ CONTINUITY CORRECTION                          : YES
 /----------------------------------------------------------------------
 /
 NUMBER OF TRACERS : 1
-NAMES OF TRACERS : 'TRACER 1       NO UNIT          '
+NAMES OF TRACERS : 'TRACER 1        NO UNIT         '
 ABSCISSAE OF SOURCES              : 247.360992431641
 ORDINATES OF SOURCES              : 559.887023925781
 VALUES OF THE TRACERS AT THE SOURCES   : 100.
