@@ -258,7 +258,8 @@
       EXTERNAL EXTENS
 !D********************************************************
       INTEGER SOMFAC(3,4)
-      PARAMETER ( SOMFAC = (/ 1,2,3 , 4,1,2 , 2,3,4 , 3,4,1  /) )
+      PARAMETER ( SOMFAC = reshape((/ 1,2,3 , 4,1,2 , 2,3,4 , 3,4,1 /),
+     &                             (/3,4/) ))
 !
 !-------------
 ! 1. PREAMBULE
@@ -625,7 +626,7 @@
 
         TXT = ' '
         DO I=1, NBCOLOR
-          DATA_TEMP = I2CHAR(PRIORITY(I))
+          DATA_TEMP = I2CHAR2(PRIORITY(I))
           TXT_OLD = TXT
           TXT = TRIM(TXT_OLD) // ' ' // TRIM(DATA_TEMP)
         ENDDO

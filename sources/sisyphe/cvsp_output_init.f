@@ -183,14 +183,16 @@
      &     USRMSH,
      &     USRMSH_NPLAN,     ! NUMBER OF PLANES /NA/
      &     MARDAT,           ! START DATE
-     &     MARTIM)           ! START TIME
+     &     MARTIM,           ! START TIME
+     &     T1,T2)
 
       CALL WRITE_MESH(CP_FILES(4)%FMT, ! RESULTS FILE FORMAT
      &     CP_FILES(4)%LU,   ! LU FOR RESULTS FILE
      &     USRMSH_2DHYD,
      &     USRMSH_2DHYD_NPLAN, ! NUMBER OF PLANES /NA/
      &     MARDAT,           ! START DATE
-     &     MARTIM)           ! START TIME
+     &     MARTIM,           ! START TIME
+     &     T1,T2)
 !
 !-----------------------------------------------------------------------
 ! INITS OUTPUT VECTORS

@@ -2,8 +2,10 @@ SRCS= \
 bief_def.f declarations_telemac.f bief.f \
 streamline.f algae_transp.f   \
 addblo.f  allblo.f allblo_in_block.f             \
+twosum.f twoprod.f \
 almesh.f anti_dirac.f  appdots.f      asmve1.f       attend.f  \
 asmvec.f     asseg_3d.f     assex3.f      assve1.f   assve1i8.f  assvec.f \
+addtracer.f \
 as3_1111_q.f as3_1111_s.f   as3_1313_q.f  as3_1313_s.f  as3_1113.f    as3_1311.f    as3_1212_q.f  as3_1212_s.f \
 as3_1112.f   as3_1211.f     as3_3131_s.f  as3_3131_q.f  as3_4141_s.f  as3_4141_q.f as3_8181_s.f as3_8181_q.f \
 bief_allmat.f bief_allvec.f bief_allvec_in_block.f bief_close_files.f bief_deallobj.f bief_deallvec.f bief_deallmat.f \
@@ -24,7 +26,7 @@ des11.f      des21.f        des41.f       descen.f  \
 diffcl.f     diffin.f       dimens.f  \
 diraux.f     diri01.f       diri04.f      diri09.f  \
 dirich.f     dlduseg.f      dldu11.f      dldu21.f      dldu41.f  \
-dmo.f        dot.f          dots.f        double_to_integer.f downup.f  \
+dmo.f        dot.f          dot_comp.f    dots.f        double_to_integer.f downup.f  \
 dwnup1.f     elapse.f      elebd.f       eleb3d.f eleb3dt.f \
 elebd31.f    bief_eof.f     equnor.f      errmin.f      errmax.f    fasp.f  \
 filp10.f     filp11.f       filp12.f      filpol.f  find_variable.f  first_all_biefobj.f flux_ef_vf.f  flux_ef_vf_2.f  flux_ef_vf_3.f  flux_ef_vf_3d.f \
@@ -58,13 +60,15 @@ om1112.f     om1113.f       om1201.f      om1211.f  om1302.f  om1311.f  om2121.f
 om4111.f     om4121.f       om4141.f      om5111.f  om5161.f  opass.f \
 os.f         osbd.f         osdb.f \
 osdbif.f     ov.f           ovbd.f        ovd.f \
-ovdb.f       ovd_2.f        ov_2.f        paraco.f paracoi.f paracoi8.f \
+ov_comp.f \
+ovdb.f       ovd_2.f        ov_2.f        paraco.f paracoi.f paracoi8.f paraco_comp.f \
 parcom.f       parcom2.f     parcom2i.f parcom2i8.f parcom2_seg.f parcom2i_seg.f parcom_bord.f parini.f  \
+parcom_comp.f parcom2_comp.f \
 positive_depths.f positive_depths_eria.f positive_depths_nerd.f  \
 prebd4.f     prebd9.f       prebdt.f \
 precd1.f     precd4.f       precd9.f      precdt.f  preverseg.f  preverebe.f \
 proxim.f     ptel11.f       ptel31.f      ptel41.f  pttoel.f      puog.f \
-puog1.f      p_dot.f        p_dots.f      \
+puog1.f      p_dot.f        p_dots.f      p_dotpair.f\
 read_bin_2d.f read_config.f read_submit.f remseg.f  rem11.f \
 rem21.f      rem41.f        remont.f      rescjg.f \
 sd_md.f      sd_mdi.f       sd_mdm.f      sd_mdp.f      sd_mdu.f  sd_nroc.f \
@@ -88,7 +92,7 @@ vc15aa.f     vc16aa.f       vc17aa.f      vc18aa.f      vc18pp.f      vc19aa.f  
 veclen.f     vector.f       vectos.f      vgfpsi.f  \
 voisin.f     voisin31.f     waitfor.f     write_header.f  write_data.f  write_mesh.f \
 solve_mumps_par.F pre4_mumps.F solve_mumps.F \
-read_dataset.f read_mesh_conn.f read_mesh_coord.f read_mesh_info.f read_partel_info.f
+read_dataset.f read_mesh_conn.f read_mesh_coord.f read_mesh_info.f read_partel_info.f bief_animp.f
 
 LIBS= \
 			$(DEST)/lib/libhermes.a \

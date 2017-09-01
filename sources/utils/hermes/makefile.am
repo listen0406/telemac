@@ -1,7 +1,11 @@
 SRCS= \
  interface_hermes.f\
+ hash_table.f\
  utils_serafin.f\
  utils_med.F\
+ utils_cgns.F\
+ lib_vtk_io.F\
+ utils_vtk.F\
  add_data.f\
  close_bnd.f\
  close_mesh.f\
@@ -34,6 +38,8 @@ SRCS= \
  set_bnd.f\
  set_header.f\
  set_mesh.f\
+ transfer_group_info.f\
+ transfer_group_part_info.f\
  update_data_mesh.f
 
 LIBS= \

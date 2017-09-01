@@ -16,7 +16,7 @@ extmsk.f           findksce.f flot3d.f flupri.f flused.f fluver_2.f flux_cor.f f
 flux3d.f           fonvas.f   fsgrad.f   grad2d.f ifab3d.f ifab3dt.f impsed.f    kepcl3.f \
 kepicl.f           kepini.f   komcl3.f   lichek.f \
 limi3d.f           longml.f   make_zconv.f mask3d.f \
-mass3d.f           massed.f   mesh_prop.f mittit.f mudstress3d.f \
+mass3d.f           massed.f   mesh_prop.f mesh_transf.f mittit.f mudstress3d.f \
 murd3d.f           murd3d_lips.f murd3d_pos.f  nomvar_telemac3d.f  nomvar_2d_in_3d.f  numliq_3d.f \
 nuwave_p0.f        phstat.f   plane_bottom.f  preadv.f   prediv.f  prepare_advection.f q3.f \
 read_bin_frliq.f   rhs_pressure.f     sed3d.f    set_dif.f sed_fall.f   sl3.f      smago.f    smago3d.f \
@@ -26,7 +26,8 @@ tfond.f            tidal_model_t3d.f     transf_zchar.f trid1d.f tridw2.f  tridw
 utimp.f            tvf_imp_3d.f vel_prof_z.f  velres.f   \
 vermoy.f           viscke.f   viscko.f   visclip.f visclm.f \
 viscos.f           vissma.f   vitchu.f   vit3.f \
-wave_equation.f    wchind.f   wcturb.f   wstarw.f   wstar.f
+wave_equation.f    wchind.f   wcturb.f   wstarw.f   wstar.f \
+user_bord3d.f condi3dh.f condi3duvw.f  condi3dtrac.f  condi3dkep.f  condi3dp.f
 
 LIBS=\
 		 $(DEST)/lib/libtelemac2d.a \

@@ -28,10 +28,11 @@ MODULE fv_aed2_csv_reader
    PRIVATE     ! by default, make everything private
 !
 ! TODO: MAKE THIS BELOW GENERIC TO ALL COMPILERS /!\
+!
 #if defined SINGLE
-#  define AED_REAL real(4)
+#define AED_REAL real(4)
 #else
-#  define AED_REAL real(8)
+#define AED_REAL real(8)
 #endif
 
    INTEGER,PARAMETER :: bufsize=2048

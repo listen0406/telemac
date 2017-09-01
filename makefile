@@ -31,6 +31,7 @@ MODULES= utils/special \
  stbtel \
  postel3d \
  waqtel \
+ rice2d \
  telemac2d \
  telemac3d \
  api \

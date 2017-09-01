@@ -10,7 +10,8 @@ EXE=
 
 # Get list of files
 TMP=$(SRCS:.f=.o)
-OBJS=$(TMP:.F=.o)
+TMP2=$(TMP:.F90=.o)
+OBJS=$(TMP2:.F=.o)
 
 LKLIB=$(LIBS) $(FC_LIBS)
 FFLAGS=$(FCFLAGS) -I$(DEST)/include

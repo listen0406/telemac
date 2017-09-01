@@ -34,7 +34,7 @@
       IMPLICIT NONE
 !
       PRIVATE
-      PUBLIC :: SOLRAD,SHORTRAD,EVAPO
+      PUBLIC :: SOLRAD,SHORTRAD,EVAPO,LEAP,DAYNUM
 !
 !-----------------------------------------------------------------------
 !

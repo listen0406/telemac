@@ -8,7 +8,7 @@ MESSAGE=echo
 # Fortran Compiler
 FC=mpif90
 # Option fo compiler
-FCFLAGS=-fconvert=big-endian -frecord-marker=4 -DHAVE_MPI -DHAVE_MED -DHAVE_VTK -I${MEDHOME}/include
+FCFLAGS= -cpp -fconvert=big-endian -frecord-marker=4 -DHAVE_MPI -DHAVE_MED -DHAVE_VTK -I${MEDHOME}/include
 
 # Exe generator
 LD=mpif90
