@@ -411,7 +411,7 @@ class ApiModule(object):
             print( self.get_error_message() )
             raise Exception("Error while getting variable %s dimension"%varname)
         # If we have a string the first dimension is the size of the string
-        if vartype == "STRING":
+        if "STRING" in vartype:
             ndim -= 1
             dim0 = dim1
             dim1 = dim2
