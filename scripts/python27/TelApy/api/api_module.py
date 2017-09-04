@@ -413,6 +413,7 @@ class ApiModule(object):
         # If we have a string the first dimension is the size of the string
         if vartype == "STRING":
             ndim -= 1
+            dim0 = dim1
             dim1 = dim2
             dim2 = dim3
 
@@ -438,7 +439,7 @@ class ApiModule(object):
                                                     i+1, j+1, k+1)
         elif "STRING" in vartype:
             tmp_value, self.ierr = self.api_get_string(self.my_id, varname,
-                                                       len(varname), i+1, j+1)
+                                                       dim0, i+1, j+1)
             value = tmp_value.tostring().strip()
         elif "BOOLEAN" in vartype:
             value, self.ierr = self.api_get_boolean(self.my_id, varname,
