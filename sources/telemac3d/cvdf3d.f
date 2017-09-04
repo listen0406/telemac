@@ -20,7 +20,7 @@
      & VOLU2D,V2DPAR,SETDEP,OPTSOU,ZN,OPTADV,NCO_DIST,NSP_DIST,TB2)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    SOLVES THE ADVECTION-DIFFUSION STEP.
@@ -92,6 +92,11 @@
 !+        V7P2
 !+   Arguments changed in the call to murd3d and murd3d_pos. Work array
 !+   TRAV3%ADR(10)%P is already used for S0F2.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        04/09/2017
+!+        V7P3
+!+   OPTADV transmitted to MURD3D_POS instead of a hardcoded 2.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
@@ -564,7 +569,7 @@
      &                  MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
      &                  TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
      &                  TRAV3%ADR(8)%P,
-     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV,OPTSOU)
+     &                  TRAV3%ADR(9)%P,OPTADV,IELM3,MAXADV,OPTSOU)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -592,7 +597,7 @@
      &                  MESH3D%GLOSEG%DIM1,MESH2D%NSEG,NPLAN,
      &                  TRAV3%ADR(6)%P,TRAV3%ADR(7)%P,
      &                  TRAV3%ADR(8)%P,
-     &                  TRAV3%ADR(9)%P,2,IELM3,MAXADV,OPTSOU)
+     &                  TRAV3%ADR(9)%P,OPTADV,IELM3,MAXADV,OPTSOU)
 !
 !       S0F CANCELLED TO AVOID A DUPLICATE TREATMENT
 !       IF DIFF3D IS CALLED AFTER
@@ -860,3 +865,4 @@
 !
       RETURN
       END
+

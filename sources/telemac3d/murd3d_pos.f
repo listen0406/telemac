@@ -14,11 +14,7 @@
 ! TELEMAC3D   V7P3
 !***********************************************************************
 !
-!brief    ADVECTION OF A VARIABLE WITH AN UPWIND FINITE
-!+                VOLUME SCHEME.
-!+
-!+           (THE ADVECTION IS DONE EDGE BY EDGE, WHICH ENABLES
-!+                LOCAL DEPTHS EQUAL TO ZERO).
+!brief    ADVECTION OF A TRACER WITH THE NERD SCHEME
 !
 !warning  HERE FLUXES IN FLODEL ARE FROM POINT 2 TO POINT 1.
 !+
@@ -86,6 +82,16 @@
 !+        V7P3
 !+   Divisions by 0 secured, due to the fact that some compilers handle
 !+   numbers smaller than TINY(1.D0).
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        04/09/2017
+!+        V7P3
+!+   Now two options, 1 as before, 2: final volumes changed to get an
+!+   exact mass-conservation of tracer. 2 should not be mixed with other
+!+   advection schemes (they would give mass errors). 
+!+   The sum of the new volumes is equal to the sum of the old volumes,
+!+   so the mass balance of water is unchanged (and anyway is computed
+!+   with the depths which are unchanged).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
@@ -171,7 +177,8 @@
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXT(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXTPAR(NPOIN3)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: VOLU(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: VOLU2(NPOIN3),FBORL(NPTFR3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3),FLUX
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3)
@@ -218,15 +225,23 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPTION.NE.2) THEN
+      IF(OPTION.NE.1.AND.OPTION.NE.2) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'OPTION INCONNUE DANS MURD3D_POS : ',OPTION
+          WRITE(LU,*) 'OPTION 1 CHOISIE A LA PLACE'
+          WRITE(LU,*) 'POUR LE MOT-CLE :'
+          WRITE(LU,*) 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
+          WRITE(LU,*) 'OPTIONS POSSIBLES : 1 ET 2'
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'UNKNOWN OPTION IN MURD3D_POS: ',OPTION
+          WRITE(LU,*) 'OPTION 1 TAKEN INSTEAD'
+          WRITE(LU,*) 'FOR THE KEYWORD:'
+          WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF TRACERS'
+          WRITE(LU,*) 'AVAILABLE OPTIONS: 1 AND 2'
         ENDIF
-        CALL PLANTE(1)
-        STOP
+!       CALL PLANTE(1)
+!       STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -745,47 +760,45 @@
 !
 !     UPDATING VOLUME (FOR CONTROLS AND EVAPORATION THAT COMES AFTER)
 !
-      IF(TESTING.OR.RAIN) THEN
-!       EXITING SOURCES (WITH FC UNCHANGED)
-        IF(NSCE.GT.0) THEN
-          IF(OPTSOU.EQ.1) THEN
-!           SOURCE NOT CONSIDERED AS A DIRAC
-            DO IS=1,NSCE
-              DO IPOIN=1,NPOIN3
-!               HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-                IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
-                  VOLU2(IPOIN)=VOLU2(IPOIN)+
-     &                        DT*SOURCES%ADR(IS)%P%R(IPOIN)
-                ENDIF
-              ENDDO
-            ENDDO
-          ELSEIF(OPTSOU.EQ.2) THEN
-!           SOURCE CONSIDERED AS A DIRAC
-            DO IS=1,NSCE
-              IF(ISCE(IS).GT.0) THEN
-                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-!               HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-                IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
-                  VOLU2(IPOIN)=VOLU2(IPOIN)+
-     &                        DT*SOURCES%ADR(1)%P%R(IPOIN)
-                ENDIF
+!     EXITING SOURCES (WITH VOLU2 CHANGED AND FC UNCHANGED)
+      IF(NSCE.GT.0) THEN
+        IF(OPTSOU.EQ.1) THEN
+!         SOURCE NOT CONSIDERED AS A DIRAC
+          DO IS=1,NSCE
+            DO IPOIN=1,NPOIN3
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                      DT*SOURCES%ADR(IS)%P%R(IPOIN)
               ENDIF
             ENDDO
-          ENDIF
-        ENDIF
-!       EXITING BEDFLUXES (WITH FC UNCHANGED)
-        IF(BEDBOU) THEN
-          DO IPOIN=1,NPOIN2
-!           HERE VERSION OF BEDFLU ASSEMBLED IN PARALLEL
-!             IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
-!               VOLU2(IPOIN)=VOLU2(IPOIN)+
-!      &                    DT*BEDFLU%R(IPOIN)
-!             ENDIF
-            IF(T2_18%R(IPOIN).LT.0.D0) THEN
-              VOLU2(IPOIN)=VOLU2(IPOIN)+DT*T2_18%R(IPOIN)
+          ENDDO
+        ELSEIF(OPTSOU.EQ.2) THEN
+!         SOURCE CONSIDERED AS A DIRAC
+          DO IS=1,NSCE
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                      DT*SOURCES%ADR(1)%P%R(IPOIN)
+              ENDIF
             ENDIF
           ENDDO
         ENDIF
+      ENDIF
+!     EXITING BEDFLUXES (WITH FC UNCHANGED)
+      IF(BEDBOU) THEN
+        DO IPOIN=1,NPOIN2
+!         HERE VERSION OF BEDFLU ASSEMBLED IN PARALLEL
+!           IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
+!             VOLU2(IPOIN)=VOLU2(IPOIN)+
+!      &                  DT*BEDFLU%R(IPOIN)
+!           ENDIF
+          IF(T2_18%R(IPOIN).LT.0.D0) THEN
+            VOLU2(IPOIN)=VOLU2(IPOIN)+DT*T2_18%R(IPOIN)
+          ENDIF
+        ENDDO
       ENDIF
 !
 !     RAIN-EVAPORATION (HERE ONLY EVAPORATION, NOT RAIN, HENCE
@@ -822,31 +835,64 @@
         ENDIF
       ENDIF
 !
-!     EXITING FLUXES (NO EFFECT ON THE TRACER, JUST MASS BALANCE, BUT NECESSARY
-!                     FOR CONTROLS OR FOR RAIN)
+!     EXITING FLUXES (NO EFFECT ON TRACER, JUST TO GET THE RIGHT VOLUME)
+!
+      IF(NCSIZE.GT.1) THEN
+        DO I = 1,NPTFR3
+          IPOIN=NBOR3(I)
+          VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXTPAR(IPOIN),0.D0)
+        ENDDO
+      ELSE
+        DO I = 1,NPTFR3
+          IPOIN=NBOR3(I)
+          VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXT(IPOIN),0.D0)
+        ENDDO
+      ENDIF
+!
+!     CORRECTING FINAL VOLUMES
+!
+      DO I=1,NPOIN3
+        TRA02(I)=VOLUN(I)
+        TRA03(I)=VOLU(I)
+      ENDDO
+!     TRA02: VOLUN ASSEMBLED IN // TRA03: VOLU ASSEMBLED IN //.
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM(STRA02,2,MESH3)
+        CALL PARCOM(STRA03,2,MESH3)
+      ENDIF
+!
+!     WATCHOUT DYNAMITE !!!!!!!
+!     WITH THIS OPTION THE DEPTHS WILL NO LONGER CORRESPOND TO THE VOLUMES !!!
+!
+      IF(OPTION.EQ.2) THEN
+!
+!       RETRIEVING A NON ASSEMBLED NEW VOLU BASED ON THE ASSEMBLED VOLU2
+!
+        DO I=1,NPOIN3
+          IF(TRA03(I).GT.1.D-20) THEN
+            VOLU(I)=VOLU(I)*(VOLU2(I)/TRA03(I))
+          ELSEIF(TRA02(I).GT.1.D-20) THEN
+            VOLU(I)=VOLU2(I)*(VOLUN(I)/TRA02(I))
+          ELSE
+!           IFAC USED, HERE A 3D IFAC WOULD BE USEFUL
+            IPOIN=1+MOD(I-1,NPOIN2)
+            VOLU(I)=VOLU2(I)*MESH2%IFAC%I(IPOIN)
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!     CONTROL OF FINAL VOLUMES
 !
       IF(TESTING) THEN
-        IF(NCSIZE.GT.1) THEN
-          DO I = 1,NPTFR3
-            IPOIN=NBOR3(I)
-            VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXTPAR(IPOIN),0.D0)
-          ENDDO
-        ELSE
-          DO I = 1,NPTFR3
-            IPOIN=NBOR3(I)
-            VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXT(IPOIN),0.D0)
-          ENDDO
-        ENDIF
         DO I=1,NPOIN3
           TRA03(I)=VOLU(I)
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(STRA03,2,MESH3)
         CALL OS('X=X-Y   ',X=STRA03,Y=SVOLU2)
 !       CHECKS EQUALITY OF ASSEMBLED VOLUMES
-!##>JR @ ADJOINTWARE: AVOID I/O OF ACTIVE FUNCTION
         TMP1 = P_DOTS(STRA03,STRA03,MESH3)
         WRITE(LU,*) 'ERROR ON VOLUMES = ',TMP1
-!##<JR @ ADJOINTWARE
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -872,10 +918,11 @@
         IF(LNG.EQ.2) WRITE(LU,102) SCHCF,NITER
       ENDIF
 !
-101   FORMAT(1X,'MURD3D_POS OPTION: ',1I4,'  ',1I4,' ITERATIONS')
-102   FORMAT(1X,'MURD3D_POS OPTION: ',1I4,'  ',1I4,' ITERATIONS')
+101   FORMAT(1X,'MURD3D_POS SCHEMA : ',1I4,'  ',1I4,' ITERATIONS')
+102   FORMAT(1X,'MURD3D_POS SCHEME: ',1I4,'  ',1I4,' ITERATIONS')
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+
