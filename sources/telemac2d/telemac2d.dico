@@ -4890,7 +4890,7 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Noms des differentiateurs utilisateurs en 32 caracteres,
-         16 pour le nom, 16 pour l''unite'
+         16 pour le nom, 16 pour l''unite.'
 AIDE1 =
 'Name of user differentiators in 32 characters,
          16 for the name, 16 for the unit.'
@@ -4909,7 +4909,7 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
 AIDE =
-'Enables the symbolic linear solver for AD.'
+'Permet le solveur lineaire symbolique pour l AD.'
 AIDE1 =
 'Enables the symbolic linear solver for AD.'
 /
@@ -4927,11 +4927,11 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
 AIDE =
-'Resets the derivatives for AD.'
+'Remet a zero les derivees pour l AD.'
 AIDE1 =
 'Resets the derivatives for AD.'
 /
-NOM = 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE'
+NOM = 'AD CONVERGENCE DES DERIVEES POUR LE SOLVEUR LINEAIRE'
 NOM1 = 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE'
 TYPE = LOGICAL
 INDEX = 55
@@ -4945,9 +4945,10 @@ RUBRIQUE1 =
 'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
 AIDE =
-'Iterative linear solvers:  derivative convergence test for AD.'
+'Solveur lineaire iteratif : test de convergence des derivees
+pour l AD.'
 AIDE1 =
-'Iterative linear solvers:  derivative convergence test for AD.'
+'Iterative linear solvers: derivative convergence test for AD.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 4.7-ADVANCED

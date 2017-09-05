@@ -313,7 +313,7 @@ CHOIX = '1="VISCOSITE CONSTANTE"';
         '2="LONGUEUR DE MELANGE"';
         '3="MODELE K-EPSILON"';
         '4="SMAGORINSKI"';
-        '7="MODELE K-OMEGA" '
+        '7="MODELE K-OMEGA"'
 CHOIX1 = '1="CONSTANT VISCOSITY"';
          '2="MIXING LENGTH"';
          '3="K-EPSILON MODEL"';
@@ -2537,7 +2537,7 @@ CHOIX = 'U="vitesse moyenne suivant l axe des x (m/s)"';
         'HD="epaisseur du lit de sediment (m)"';
         'EF="flux d''erosion (kg/m2/s)"';
         'DF="flux de Depot (kg/m2/s)"';
-        'DZF=" bed evolution "';
+        'DZF="evolution du lit"';
         'PRIVE1="tableau de travail PRIVE 1"';
         'PRIVE2="tableau de travail PRIVE 2"';
         'PRIVE3="tableau de travail PRIVE 3"';
@@ -2569,7 +2569,7 @@ CHOIX1 = 'U="depth averaged velocity along x axis (m/s)"';
         'HD="thickness of the sediment bed layer (m)"';
         'EF="erosion rate (kg/m2/s)"';
         'DF="deposition flux (kg/m2/s)"';
-        'DZF=" evolution du lit"';
+        'DZF="bed evolution "';
         'PRIVE1="work array PRIVE 1"';
         'PRIVE2="work array PRIVE 2"';
         'PRIVE3="work array PRIVE 3"';
@@ -4243,11 +4243,11 @@ DEFAUT1 = 1
 CHOIX = '1="VISCOSITE CONSTANTE"';
         '3="MODELE K-EPSILON"';
         '4= "SMAGORINSKI"';
-        '7="MODELE K-OMEGA" '
+        '7="MODELE K-OMEGA"'
 CHOIX1 = '1="CONSTANT VISCOSITY"';
          '3="K-EPSILON MODEL"';
          '4="SMAGORINSKI"';
-         '7="K-OMEGA MODEL" '
+         '7="K-OMEGA MODEL"'
 RUBRIQUE = 'EQUATIONS';'MODELE DE TURBULENCE'
 RUBRIQUE1 = 'EQUATIONS';'TURBULENCE MODEL'
 NIVEAU = 1
@@ -4325,7 +4325,7 @@ treated by \telemac{3d} using Mercator projection.'
 
 NOM = 'FICHIER RESULTAT EN LONGITUDE-LATITUDE'
 NOM1 = 'RESULT FILE IN LONGITUDE-LATITUDE'
-TYPE = LOGICAL
+TYPE = LOGIQUE
 INDEX = 31
 TAILLE = 1
 DEFAUT = OUI
@@ -4337,11 +4337,11 @@ RUBRIQUE1 =
 'TIDES';'CALIBRATION';''
 NIVEAU = 1
 AIDE =
-'donne les coordonnees dans le fichier resultats en longitude-latitude 
-si le fichier geo est aussi donnee en long lat'
+'Donne les coordonnees dans le fichier resultats en longitude-latitude 
+si le fichier de geometrie est aussi donne en longitude-latitude.'
 AIDE1 =
-'gives result file in longitude latitude if geo file is 
-also given in long lat'
+'Gives the coordinates of the result file in longitude-latitude
+if the geometry file is also given in longitude-latitude.'
 /
 
 NOM = 'LATITUDE DU POINT ORIGINE'
@@ -7806,8 +7806,10 @@ MNEMO = 'NADVAR'
 TAILLE = 0
 DEFAUT = 0
 DEFAUT1 = 0
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE =
+'DIFFERENTIATION AUTOMATIQUE';'';''
+RUBRIQUE1 =
+'AUTOMATIC DIFFERENTIATION';'';''
 NIVEAU = 1
 AIDE = 'Definit le nombre de derivees utilisateurs, dans le cadre
 de la differentiation algorithmique.'
@@ -7820,11 +7822,13 @@ TYPE = CARACTERE
 INDEX = 13
 MNEMO = 'NAME\_ADVAR'
 TAILLE = 2
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE =
+'DIFFERENTIATION AUTOMATIQUE';'';''
+RUBRIQUE1 =
+'AUTOMATIC DIFFERENTIATION';'';''
 NIVEAU = 1
 AIDE = 'Noms des derivees utilisateurs en 32 caracteres,
-         16 pour le nom, 16 pour l''unite'
+         16 pour le nom, 16 pour l''unite.'
 AIDE1 = 'Name of user derivatives in 32 characters,
          16 for the name, 16 for the unit.'
 /
@@ -7837,11 +7841,13 @@ MNEMO = 'AD\_NUMOFDIR'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE =
+'DIFFERENTIATION AUTOMATIQUE';'';''
+RUBRIQUE1 =
+'AUTOMATIC DIFFERENTIATION';'';''
 NIVEAU = 1
 AIDE = 'Definit le nombre de directions de differentiateurs.'
-AIDE1 = 'Defines the number of directions for the differentiators'
+AIDE1 = 'Defines the number of directions for the differentiators.'
 /
 NOM = 'AD SOLVEUR LINEAIRE SYMBOLIQUE'
 NOM1 = 'AD SYMBOLIC LINEAR SOLVER'
@@ -7851,10 +7857,12 @@ MNEMO = 'AD\_SYMBLINSOLV'
 TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
-RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER'
+RUBRIQUE =
+'DIFFERENTIATION AUTOMATIQUE';'';''
+RUBRIQUE1 =
+'AUTOMATIC DIFFERENTIATION';'';''
 NIVEAU = 1
-AIDE = 'Enables the symbolic linear solver for AD.'
+AIDE = 'Permet le solveur lineaire symbolique pour l AD.'
 AIDE1 = 'Enables the symbolic linear solver for AD.'
 /
 NOM = 'AD REMISE A ZERO DES DERIVEES DU SOLVEUR LINEAIRE'
@@ -7865,13 +7873,15 @@ MNEMO = 'AD\_LINSOLV\_RESETDERIV'
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER'
+RUBRIQUE =
+'DIFFERENTIATION AUTOMATIQUE';'';''
+RUBRIQUE1 =
+'AUTOMATIC DIFFERENTIATION';'';''
 NIVEAU = 1
-AIDE = 'Resets the derivatives for AD.'
+AIDE = 'Remet a zero les derivees pour l AD.'
 AIDE1 = 'Resets the derivatives for AD.'
 /
-NOM = 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE'
+NOM = 'AD CONVERGENCE DES DERIVEES POUR LE SOLVEUR LINEAIRE'
 NOM1 = 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE'
 TYPE = LOGIQUE
 INDEX = 34
@@ -7879,11 +7889,14 @@ MNEMO = 'AD\_LINSOLV\_DERIVATIVE\_CONVERGENCE'
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER'
+RUBRIQUE =
+'DIFFERENTIATION AUTOMATIQUE';'';''
+RUBRIQUE1 =
+'AUTOMATIC DIFFERENTIATION';'';''
 NIVEAU = 1
-AIDE = 'Iterative linear solvers:  derivative convergence test for AD.'
-AIDE1 = 'Iterative linear solvers:  derivative convergence test for AD.'
+AIDE = 'Solveur lineaire iteratif : test de convergence des derivees
+pour l AD.'
+AIDE1 = 'Iterative linear solvers: derivative convergence test for AD.'
 /
 /
 / FOR SCRIPTS
