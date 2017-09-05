@@ -89,7 +89,6 @@
 !     """"""""""""""""""
       USTO  =UVENT*SQRT(CDRAG)
       TAUO  =MAX(USTO**2,TAUW+TAUMIN)
-!
   190 CONTINUE
       ITR   = ITR+1
 !
@@ -97,6 +96,20 @@
 !     """""""""""""""""""""""""""""""""""
       USTO  = SQRT(TAUO)
       X     = TAUW/TAUO
+      IF(ABS(1.D0-X).LT.1.D-300) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'DANS LA ROUTINE TAUTOT JE DIVISE PAR 1-X'
+          WRITE(LU,*) 'ET X=',X,' VENT TROP FORT ET MODELE =1 '
+          WRITE(LU,*) 'ESSAYEZ AVEC MODELE =2 ?'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'IN ROUTINE TAUTOT I DIVIDE BY 1-X'
+          WRITE(LU,*) 'AND X=',X,' WIND TOO STRONG AND MODELE =1 ?'
+          WRITE(LU,*) 'MAY BE YOU CAN TRY WITH MODELE=2 ?'
+        ENDIF
+        CALL PLANTE(3)
+        STOP
+      ENDIF 
       ZE    = MAX(0.1D0*XNUAIR/USTO,ALPHA*TAUO/(GRAVIT*SQRT(1.D0-X)))
       AUX   = LOG(ZVENT/ZE)
       FOLD  = USTO-XKAPPA*UVENT/AUX

@@ -120,7 +120,7 @@
 !
       DO IFF=1,NF
 !
-!       COPY OF F*B INTO T3_01
+!       COPY OF F*B INTO T3_01=TRA02 ? 
 !
         IF(.NOT.COURAN) THEN
           DO IPLAN=1,NPLAN

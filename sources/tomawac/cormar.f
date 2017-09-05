@@ -6,7 +6,7 @@
      &  NVHMA , NVCOU , PART  , U_TEL , V_TEL , H_TEL )
 !
 !***********************************************************************
-! TOMAWAC   V7P0                                   14/06/2011
+! TOMAWAC   V7P3                                   27/07/2017
 !***********************************************************************
 !
 !brief    INITIALISES ARRAYS OF PHYSICAL PARAMETERS.

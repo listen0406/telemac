@@ -97,8 +97,8 @@
       DO IP=1,NPOIN2
         UC(IP)   = UCONST
         VC(IP)   = VCONST
-        ZM(IP)   = 3.D0
-        DZHDT(IP)= 0.D0
+!        ZM(IP)   = 3.D0
+!        DZHDT(IP)= 0.D0
       ENDDO ! IP
 !
 !-----------------------------------------------------------------------

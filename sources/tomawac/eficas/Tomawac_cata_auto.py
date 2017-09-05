@@ -230,7 +230,6 @@ PUNCTUAL RESULTS FILE
                 fr = """Nom du fichier dans lequel seront ecrits les resultats du calcul
 bidimensionnels.
 Mots-cles associes
-BINAIRE DU FICHIER DES RESULTATS 2D
 VARIABLES POUR LES SORTIES GRAPHIQUES 2D
 PERIODE OUR LES SORTIES GRAPHIQUES
 NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES""",
@@ -238,7 +237,6 @@ NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES""",
 computation will be written.
 \\
  \begin{CommentBlock}{Related keywords}
-2D RESULTS FILE BINARY\\
 VARIABLES FOR 2D GRAPHIC PRINTOUTS\\
 PERIOD FOR GRAPHIC PRINTOUTS\\
 NUMBER OF FIRST ITERATION FOR GRAPHIC PRINTOUTS
@@ -271,7 +269,7 @@ Possible values are:
                 fr = """Nom du fichier dans lequel seront ecrits les spectres
 ponctuels.
 **Mots-cles associes :**
-BINAIRE DU FICHIER DES RESULTATS PONCTUELS
+FORMAT DU FICHIER DE SPECTRE
 ABSCISSES DES POINTS DE SORTIE DU SPECTRE
 ORDONNEES DES POINTS DE SORTIE DU SPECTRE
 PERIODE POUR LES SORTIES GRAPHIQUES
@@ -280,7 +278,7 @@ NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES""",
 written.
 \\
  \begin{CommentBlock}{Related keywords}
-PUNCTUAL RESULTS FILE BINARY\\
+SPECTRUM FILE FORMAT\\
 ABSCISSAE OF SPECTRUM PRINTOUT POINTS\\
 ORDINATES OF SPECTRUM PRINTOUT POINTS\\
 PERIOD FOR GRAPHIC PRINTOUTS\\
@@ -376,13 +374,13 @@ NUMBER OF FIRST ITERATION FOR GRAPHIC PRINTOUTS
                 fr = """Nom du fichier dans lequel sera ecrit le tableau F (spectre
 de variance) en fin de calcul dans le but de faire une suite de calcul.
 **Mots-cles associes :**
-BINAIRE DU FICHIER DES RESULTATS GLOBAUX""",
+FORMAT DU FICHIER DES RESULTATS GLOBAUX""",
                 ang = """Name of the file in which the table F (density spectrum)
 is written at the end of the computation in order to realise a next
 computation.
 \\
  \begin{CommentBlock}{Related keywords}
-BINARY OF THE GLOBAL RESULT FILE
+GLOBAL RESULT FILE FORMAT
 \end{CommentBlock}""",
             ),
 #           -----------------------------------
@@ -403,6 +401,16 @@ Possible values are:
 \item SERAFIND: classical double precision format in Telemac;
 \item MED     : MED format based on HDF5
 \end{itemize}""",
+            ),
+#           -----------------------------------
+            FILE_WITH_COORDINATES_OF_SPECTRA_TO_WRITE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Fichier texte au format DAT de Salome avec les coordonnées
+des spectres a ecrire.""",
+                ang = """Text file following the DAT format of Salome with the
+coordinates of the spectra to output.""",
             ),
         ),
     ),
@@ -570,8 +578,7 @@ Possible values are:
 4 = format utilisateur (Modifier alors  la procedure venuti.f)
 **Mots-cles associes :**
 FICHIER DES VENTS BINAIRE
-FICHIER DES VENTS FORMATE
-BINAIRE DU FICHIER DES VENTS""",
+FICHIER DES VENTS FORMATE""",
                 ang = """Selection of winds file format type :
 \begin{itemize}
 \item 3 = selafin, TELEMAC type
@@ -580,7 +587,6 @@ BINAIRE DU FICHIER DES VENTS""",
  \begin{CommentBlock}{Related keywords}
 WINDS FILE TYPE\\
 WINDS FILE\\
-WINDS FILE BINARY
 \end{CommentBlock}""",
             ),
 #           -----------------------------------
@@ -622,24 +628,6 @@ WINDS FILE FORMAT
 \end{CommentBlock}""",
             ),
 #           -----------------------------------
-            FORMATTED_WINDS_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Nom du fichier de donnees de vent (si formate).
-**Mots-cles associes :**
-PRISE EN COMPTE DU VENT
-FICHIER DES VENTS BINAIRE
-FORMAT DU FICHIER DES VENTS""",
-                ang = """Name of wind data file (if formatted).
-\\
- \begin{CommentBlock}{Related keywords}
-CONSIDERATION OF WIND\\
-BINARY WINDS FILE\\
-WINDS FILE FORMAT
-\end{CommentBlock}""",
-            ),
-#           -----------------------------------
             BINARY_WINDS_FILE_FORMAT = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM',
@@ -658,6 +646,24 @@ Possible values are:
 \item MED     : MED format based on HDF5
 \end{itemize}""",
             ),
+#           -----------------------------------
+            FORMATTED_WINDS_FILE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Nom du fichier de donnees de vent (si formate).
+**Mots-cles associes :**
+PRISE EN COMPTE DU VENT
+FICHIER DES VENTS BINAIRE
+FORMAT DU FICHIER DES VENTS""",
+                ang = """Name of wind data file (if formatted).
+\\
+ \begin{CommentBlock}{Related keywords}
+CONSIDERATION OF WIND\\
+BINARY WINDS FILE\\
+WINDS FILE FORMAT
+\end{CommentBlock}""",
+            ),
         ),
 #       -----------------------------------
         TIDAL_FILE = FACT(statut='o',
@@ -675,7 +681,6 @@ Possible values are:
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE
 PERIODE D ACTUALISATION DE LA MAREE""",
                 ang = """Selection of the type of tidal water level file format :
 \begin{itemize}
@@ -686,7 +691,6 @@ PERIODE D ACTUALISATION DE LA MAREE""",
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
-TIDAL WATER LEVEL FILE BINARY\\
 TIDE REFRESHING PERIOD
 \end{CommentBlock}""",
             ),
@@ -701,7 +705,6 @@ dans le fichier TELEMAC
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE
 PERIODE D ACTUALISATION DE LA MAREE""",
                 ang = """Rank of the water level data in the TELEMAC file
 \\
@@ -709,7 +712,6 @@ PERIODE D ACTUALISATION DE LA MAREE""",
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
-TIDAL WATER LEVEL FILE BINARY\\
 TIDE REFRESHING PERIOD
 \end{CommentBlock}""",
             ),
@@ -743,16 +745,14 @@ L''unite est celle du fichier""",
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE
-PERIODE D ACTUALISATION DE LA MAREE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE""",
+PERIODE D ACTUALISATION DE LA MAREE""",
                 ang = """Name of the water level data file (if binary).
 \\
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF TIDE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
 TIDAL WATER LEVEL FILE FORMAT\\
-TIDE REFRESHING PERIOD\\
-TIDAL WATER LEVEL FILE BINARY
+TIDE REFRESHING PERIOD
 \end{CommentBlock}""",
             ),
 #           -----------------------------------
@@ -784,16 +784,14 @@ Possible values are:
 PRISE EN COMPTE D UN COURANT
 FICHIER DES COURANTS BINAIRE
 FORMAT DU FICHIER DES COURANTS
-PERIODE D ACTUALISATION DE LA MAREE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE""",
+PERIODE D ACTUALISATION DE LA MAREE""",
                 ang = """Name of the tidal data file (if formatted).
 \\
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 TIDAL WATER LEVEL FILE FORMAT\\
-TIDE REFRESHING PERIOD\\
-TIDAL WATER LEVEL FILE BINARY
+TIDE REFRESHING PERIOD
 \end{CommentBlock}""",
             ),
         ),
@@ -814,6 +812,25 @@ made.
  \begin{CommentBlock}{Related keywords}
 GEOMETRY FILE FORMAT
 \end{CommentBlock}""",
+            ),
+#           -----------------------------------
+            GEOMETRY_FILE_FORMAT = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN?','SERAFIND','MED'],
+                defaut = 'SERAFIN?',
+                fr = """Format du fichier de geometrie.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+                ang = """Geometry file format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}""",
             ),
 #           -----------------------------------
             FORTRAN_FILE = SIMP(statut ='f',
@@ -865,40 +882,59 @@ the bathymetric data yield too irregular data after interpolation.
 Also refer to the CORFON subroutine.""",
             ),
 #           -----------------------------------
-            PREVIOUS_COMPUTATION_FILE = SIMP(statut ='f',
+            NEXT_COMPUTATION = SIMP(statut ='f',
 #           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Nom d''un fichier contenant les resultats d''un calcul precedent
+                typ = bool,
+                defaut = False,
+                fr = """Indique si on fait une suite de calcul.
+**Mots-cles associes :**
+FICHIER DU CALCUL PRECEDENT""",
+                ang = """Indicates whether a next compution is done.
+\\
+ \begin{CommentBlock}{Related keywords}
+PREVIOUS COMPUTATION FILE
+\end{CommentBlock}""",
+            ),
+#           -----------------------------------
+            b_NEXT_COMPUTATIONG = BLOC(condition="NEXT_COMPUTATION == True",
+#           -----------------------------------
+#               -----------------------------------
+                PREVIOUS_COMPUTATION_FILE = SIMP(statut ='o',
+#               -----------------------------------
+                    typ = ('Fichier','All Files (*)'),
+                    defaut = '',
+                    fr = """Nom d''un fichier contenant les resultats d''un calcul precedent
 realise sur le meme maillage et qui va fournir les conditions
 initiales pour une suite de calcul.
 **Mots-cles associes :**
 BINAIRE DU FICHIER DU CALCUL PRECEDENT""",
-                ang = """Name of the file containing the global results of a previous
+                    ang = """Name of the file containing the global results of a previous
 computation realised with the same mesh. This file gives the initial
 conditions for a next computation.
 \\
  \begin{CommentBlock}{Related keywords}
 BINARY OF THE PREVIOUS COMPUTATION FILE
 \end{CommentBlock}""",
-            ),
-#           -----------------------------------
-            BINARY_FILE_1 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Fichier de donnees code en binaire mis a la disposition
-de l''utilisateur.""",
-                ang = """Binary-coded data file made available to the user.""",
-            ),
-#           -----------------------------------
-            FORMATTED_FILE_1 = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Fichier de donnees formate mis a la disposition
-de l''utilisateur.""",
-                ang = """Formatted data file made available to the user.""",
+                ),
+#               -----------------------------------
+                PREVIOUS_COMPUTATION_FILE_FORMAT = SIMP(statut ='o',
+#               -----------------------------------
+                    typ = 'TXM',
+                    into = ['SERAFIN?','SERAFIND','MED'],
+                    defaut = 'SERAFIN?',
+                    fr = """Format du fichier de resultats du calcul precedent.
+Les valeurs possibles sont seulement:
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+                    ang = """Previous computation results file format.
+Possible values are only:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}""",
+                ),
             ),
 #           -----------------------------------
             REFERENCE_FILE = SIMP(statut ='f',
@@ -913,44 +949,6 @@ VALIDATION""",
  \begin{CommentBlock}{Related keywords}
 VALIDATION
 \end{CommentBlock}""",
-            ),
-#           -----------------------------------
-            GEOMETRY_FILE_FORMAT = SIMP(statut ='o',
-#           -----------------------------------
-                typ = 'TXM',
-                into = ['SERAFIN?','SERAFIND','MED'],
-                defaut = 'SERAFIN?',
-                fr = """Format du fichier de geometrie.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-                ang = """Geometry file format.
-Possible values are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}""",
-            ),
-#           -----------------------------------
-            PREVIOUS_COMPUTATION_FILE_FORMAT = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                into = ['SERAFIN','SERAFIND','MED'],
-                defaut = 'SERAFIN?',
-                fr = """Format du fichier de resultats du calcul precedent.
-Les valeurs possibles sont seulement:
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-                ang = """Previous computation results file format.
-Possible values are only:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}""",
             ),
 #           -----------------------------------
             REFERENCE_FILE_FORMAT = SIMP(statut ='f',
@@ -972,6 +970,15 @@ Possible values are:
 \end{itemize}""",
             ),
 #           -----------------------------------
+            BINARY_FILE_1 = SIMP(statut ='f',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Fichier de donnees code en binaire mis a la disposition
+de l''utilisateur.""",
+                ang = """Binary-coded data file made available to the user.""",
+            ),
+#           -----------------------------------
             BINARY_DATA_FILE_1_FORMAT = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM',
@@ -991,17 +998,108 @@ Possible values are:
 \end{itemize}""",
             ),
 #           -----------------------------------
-            NEXT_COMPUTATION = SIMP(statut ='f',
+            FORMATTED_FILE_1 = SIMP(statut ='f',
 #           -----------------------------------
-                typ = bool,
-                defaut = [False],
-                fr = """Indique si on fait une suite de calcul.
-**Mots-cles associes :**
-FICHIER DU CALCUL PRECEDENT""",
-                ang = """Indicates whether a next compution is done.
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Fichier de donnees formate mis a la disposition
+de l''utilisateur.""",
+                ang = """Formatted data file made available to the user.""",
+            ),
+        ),
+#       -----------------------------------
+        BOUNDARY_CONDITION_FILE = FACT(statut='o',
+#       -----------------------------------
+#           -----------------------------------
+            FILE_WITH_COORDINATES_OF_SPECTRA_TO_IMPOSE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Fichier texte au format DAT de Salome avec les coordonnées
+des spectres qui vont etre impose en conditions limites.""",
+                ang = """Text file following the DAT format of Salome with the
+coordinates of the spectra that will be imposed on the boundary.
 \\
  \begin{CommentBlock}{Related keywords}
-PREVIOUS RESULTS FILE
+IMPOSED SPECTRA FILE
+IMPOSED SPECTRA FILE FORMAT
+TIME UNIT OF IMPOSED SPECTRA FILE
+TIME SHIFT OF IMPOSED SPECTRA FILE
+\end{CommentBlock}""",
+            ),
+#           -----------------------------------
+            IMPOSED_SPECTRA_FILE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Nom du fichier contenant le maillage des spectres a imposer.""",
+                ang = """Name of the file containing the mesh with the imposed spectra.
+\\
+ \begin{CommentBlock}{Related keywords}
+IMPOSED SPECTRA FILE FORMAT
+TIME UNIT OF IMPOSED SPECTRA FILE
+TIME SHIFT OF IMPOSED SPECTRA FILE
+FILE WITH COORDINATES OF SPECTRA TO IMPOSE
+\end{CommentBlock}""",
+            ),
+#           -----------------------------------
+            IMPOSED_SPECTRA_FILE_FORMAT = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN','SERAFIND','MED'],
+                defaut = 'SERAFIN',
+                fr = """Format du fichier des spectres imposes.
+Les valeurs possibles sont :
+- SERAFIN : format standard simple precision pour Telemac;
+- SERAFIND: format standard double precision pour Telemac;
+- MED     : format MED base sur HDF5""",
+                ang = """Imposed spectra file format.
+Possible values are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in Telemac;
+\item SERAFIND: classical double precision format in Telemac;
+\item MED     : MED format based on HDF5
+\end{itemize}
+\\
+ \begin{CommentBlock}{Related keywords}
+IMPOSED SPECTRA FILE
+TIME UNIT OF IMPOSED SPECTRA FILE
+TIME SHIFT OF IMPOSED SPECTRA FILE
+FILE WITH COORDINATES OF SPECTRA TO IMPOSE
+\end{CommentBlock}""",
+            ),
+#           -----------------------------------
+            TIME_UNIT_OF_IMPOSED_SPECTRA_FILE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'R',
+                defaut = [1.],
+                fr = """Unite donnee en secondes, par exemple 3600. si le temps
+est donne en heures.""",
+                ang = """Unit given in seconds, for example 3600. if time
+is given in hours.
+\\
+ \begin{CommentBlock}{Related keywords}
+IMPOSED SPECTRA FILE
+IMPOSED SPECTRA FILE FORMAT
+TIME SHIFT OF IMPOSED SPECTRA FILE
+FILE WITH COORDINATES OF SPECTRA TO IMPOSE
+\end{CommentBlock}""",
+            ),
+#           -----------------------------------
+            TIME_SHIFT_OF_IMPOSED_SPECTRA_FILE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'R',
+                defaut = [0.],
+                fr = """Sera retranche au temps lu dans le fichier.
+L''unite est celle du fichier.""",
+                ang = """Will be withdrawn from the time read in the file.
+ The unit is that of the file.
+\\
+ \begin{CommentBlock}{Related keywords}
+IMPOSED SPECTRA FILE
+IMPOSED SPECTRA FILE FORMAT
+TIME UNIT OF IMPOSED SPECTRA FILE
+FILE WITH COORDINATES OF SPECTRA TO IMPOSE
 \end{CommentBlock}""",
             ),
         ),
@@ -1018,7 +1116,6 @@ GENERAL_PARAMETERS = PROC(nom= "GENERAL_PARAMETERS",op = None,
         NUMBER_OF_TIME_STEP = SIMP(statut ='o',
 #       -----------------------------------
             typ = 'I',
-            defaut = 1,
             fr = """Definit le nombre de pas de temps effectues lors de
 l''execution du code.
 **Mots-cles associes :**
@@ -1033,7 +1130,6 @@ TIME STEP
         TIME_STEP = SIMP(statut ='o',
 #       -----------------------------------
             typ = 'R',
-            defaut = 1.,
             fr = """Definit le pas de temps en secondes.
 **Mots-cles associes :**
 NOMBRE DE PAS DE TEMPS""",
@@ -1054,7 +1150,6 @@ ce qui permet de se reperer par rapport au fichier des vents,
 **Mots-cles associes :**
 FICHIER DES VENTS BINAIRE
 FICHIER DES VENTS FORMATE
-BINAIRE DU FICHIER DES VENTS
 FORMAT DU FICHIER DES VENTS""",
             ang = """Gives the date of the computation beginning. The format
 is yyyymmddhhmm,
@@ -1065,7 +1160,6 @@ wind file.
  \begin{CommentBlock}{Related keywords}
 BINARY WIND FILE\\
 FORMATTED WIND FILE\\
-WIND FILE BINARY\\
 WIND FILE FORMAT
 \end{CommentBlock}""",
         ),
@@ -1118,7 +1212,6 @@ SPECTRUM TAIL FACTOR
         MINIMAL_FREQUENCY = SIMP(statut ='o',
 #       -----------------------------------
             typ = 'R',
-            defaut = 1,
             fr = """Definit la frequence minimale en Hz.
 On obtient les autres frequences grace a la RAISON FREQUENTIELLE r et le
 NOMBRE DE FREQUENCES NF par $f=f0*r^{k-1}$ k=1,NF.
@@ -1231,7 +1324,6 @@ d''actualisation de la profondeur d''eau et des courants de maree.
 PRISE EN COMPTE DE LA MAREE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FICHIER DU NIVEAU DE LA MAREE FORMATE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE""",
             ang = """Determines the period in number of iterations to
 update the tidal currents and the water depth.
@@ -1240,7 +1332,6 @@ update the tidal currents and the water depth.
 CONSIDERATION OF TIDE\\
 BINARY TIDAL WATER LEVEL FILE\\
 FORMATTED TIDAL WATER LEVEL FILE\\
-TIDAL WATER LEVEL FILE BINARY\\
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE\\
 \end{CommentBlock}""",
         ),
@@ -1273,10 +1364,10 @@ CONSIDERATION OF A WIND
 \end{CommentBlock}""",
         ),
 #       -----------------------------------
-        CONSIDERATION_OF_A_STATIONARY_CURRENT = SIMP(statut ='f',
+        CONSIDERATION_OF_A_STATIONARY_CURRENT = SIMP(statut ='o',
 #       -----------------------------------
             typ = bool,
-            defaut = [False],
+            defaut = False,
             fr = """Indique si on prend en compte un courant, dans un fichier ou
 dans condiw.f.
 **Mots-cles associes :**
@@ -1289,10 +1380,10 @@ CURRENTS FILE
 \end{CommentBlock}""",
         ),
 #       -----------------------------------
-        CONSIDERATION_OF_A_WIND = SIMP(statut ='f',
+        CONSIDERATION_OF_A_WIND = SIMP(statut ='o',
 #       -----------------------------------
             typ = bool,
-            defaut = [False],
+            defaut = False,
             fr = """Indique si on prend en compte un vent, dans un fichier ou dans
 venuti.f.
 **Mots-cles associes :**
@@ -1320,10 +1411,10 @@ CONSIDERATION OF A WIND
 \end{CommentBlock}""",
         ),
 #       -----------------------------------
-        CONSIDERATION_OF_TIDE = SIMP(statut ='f',
+        CONSIDERATION_OF_TIDE = SIMP(statut ='o',
 #       -----------------------------------
             typ = bool,
-            defaut = [False],
+            defaut = False,
             fr = """Indique si on prend en compte l''influence de la maree,
 c''est-a-dire, prise en compte d''un niveau d''eau et de courants
 instationnaires.
@@ -1331,8 +1422,7 @@ instationnaires.
 FICHIER DU NIVEAU DE LA MAREE FORMATE
 FICHIER DU NIVEAU DE LA MAREE BINAIRE
 FORMAT DU FICHIER DU NIVEAU DE LA MAREE
-PERIODE D ACTUALISATION DE LA MAREE
-BINAIRE DU FICHIER DU NIVEAU DE LA MAREE""",
+PERIODE D ACTUALISATION DE LA MAREE""",
             ang = """Indicates whether a current is taken into account, either in
 a file or in cdicow.f.
 \\
@@ -1340,8 +1430,7 @@ a file or in cdicow.f.
 FORMATTED TIDAL WATER LEVEL FILE\\
 BINARY TIDAL WATER LEVEL FILE\\
 TIDAL WATER LEVEL FILE FORMAT\\
-TIDE REFRESHING PERIOD\\
-TIDAL WATER LEVEL FILE BINARY
+TIDE REFRESHING PERIOD
 \end{CommentBlock}""",
         ),
     ),
@@ -1570,7 +1659,7 @@ CONSIDERATION OF SOURCE TERMS
     CONSIDERATION_OF_SOURCE_TERMS = SIMP(statut ='f',
 #   -----------------------------------
         typ = bool,
-        defaut = [True ],
+        defaut = True,
         fr = """Indique la prise en compte ou non de l ensemble des termes
 sources.
 **Mots-cles associes :**
@@ -1593,6 +1682,16 @@ WAVE BLOCKING DISSIPATION\\
 NON-LINEAR TRANSFERS BETWEEN FREQUENCIES\\
 TRIAD INTERACTION
 \end{CommentBlock}""",
+    ),
+#   -----------------------------------
+    TAKING_INTO_ACCOUNT_SOURCE_TERMS_ON_IMPOSED_BOUNDARIES = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = [True ],
+        fr = """Indique si on prend en compte les termes sources sur les
+frontieres imposees.""",
+        ang = """Indicates whether source terms are taken into account on
+imposed boundaries.""",
     ),
 #   -----------------------------------
     WIND = FACT(statut='o',

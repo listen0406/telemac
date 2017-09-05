@@ -95,7 +95,10 @@
         COSMOY=0.D0
         SINMOY=0.D0
         VARIAN=0.D0
-        DO JF=1,NF
+!-----C-------------------------------------------------------C
+!-----C  SUMS UP THE DISCRETISED PART OF THE SPECTRUM         C
+!-----C-------------------------------------------------------C
+       DO JF=1,NF
 !
           TAUXC=0.D0
           TAUXS=0.D0
@@ -112,12 +115,18 @@
           SINMOY=SINMOY+TAUXS
           VARIAN=VARIAN+TAUXE
         ENDDO                    ! JF
+!-----C-------------------------------------------------------------C
+!-----C  TAKES INTO ACCOUNT THE HIGH FREQUENCY PART (OPTIONAL)      C
+!-----C-------------------------------------------------------------C
         IF (TAILF.GT.1.D0) THEN
-           COEFT=FREQ(NF)/((TAILF-1.D0)*DFREQ(NF))
-           COSMOY=COSMOY+TAUXC*COEFT
-           SINMOY=SINMOY+TAUXS*COEFT
-           VARIAN=VARIAN+TAUXE*COEFT
+          COEFT=FREQ(NF)/((TAILF-1.D0)*DFREQ(NF))
+          COSMOY=COSMOY+TAUXC*COEFT
+          SINMOY=SINMOY+TAUXS*COEFT
+          VARIAN=VARIAN+TAUXE*COEFT
         ENDIF
+!-----C-------------------------------------------------------------C
+!-----C  COMPUTES THE DIRECTIONAL WIDTH                             C
+!-----C-------------------------------------------------------------C
         IF (VARIAN.GT.SEUIL) THEN
           AUXS=SINMOY/VARIAN
           AUXC=COSMOY/VARIAN

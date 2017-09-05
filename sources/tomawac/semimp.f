@@ -281,7 +281,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
-     &                                 SOURCE_ON_BND
+     &                                 SOURCE_ON_BND,DEBUG
       USE INTERFACE_TOMAWAC, EX_SEMIMP => SEMIMP
 !
       USE DECLARATIONS_TELEMAC
@@ -403,7 +403,9 @@
 !       0.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !       -----------------------------------------------
 !
-        CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+         IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
+         CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+         IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 !
 !       0.2 COMPUTES THE CORRECTION COEFFICIENT ON THE SPECTRUM
 !       -------------------------------------------------------
@@ -483,6 +485,7 @@
               NVENT=NVEB
               FMTVEN=FMTVEB
             ENDIF
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
             CALL NOUDON(VENTX,NAMEWX,
      &                        'WIND ALONG X    M/S             ',2,
      &                  VENTY,NAMEWY,
@@ -493,8 +496,11 @@
      &                  NVENT,FMTVEN,NBOR,NPTFR,TFIN,DDC,TV1,TV2,
      &                  U1,U2,V1,V2,V1,V2,INDIC,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
           ELSE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN(VENTX,VENTY,X,Y,NPOIN2,TFIN,DDC,VX_CTE,VY_CTE)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE ANAVEN'
           ENDIF
 !
 !         2.2 COMPUTES THE WIND DIRECTION
@@ -514,14 +520,18 @@
 !
           IF(SVENT.GE.2.OR.(LVENT.EQ.1.AND.SVENT.NE.1).OR.
      &        (SMOUT.EQ.2.AND.SVENT.NE.1)) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE USTAR2'
             CALL USTAR2( USNEW , VENTX , VENTY , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE USTAR2'
           ENDIF
 !
         ENDIF
 !
         IF(VENT.AND.SVENT.EQ.1) THEN
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE USTAR1'
           CALL USTAR1(USNEW,Z0NEW,TAUWAV,VENTX,VENTY,
      &                CDRAG,ALPHA,XKAPPA,ZVENT,GRAVIT,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE USTAR1'
         ENDIF
 !
 !
@@ -531,30 +541,40 @@
 !       3.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !       -----------------------------------------------
 !
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
         CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 !
         IF (CBAJ.EQ.0) THEN
 !
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
              CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYEN'
              CALL KMOYEN (XKMOY, XK , F, FREQ, DFREQ , TAILF, NF,
      &            NPLAN, NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYEN'
           ELSEIF (CBAJ.EQ.1) THEN
 !
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
              CALL FREM01 (FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYE2'
              CALL KMOYE2(XKMOY, XK, F, FREQ, DFREQ, TAILF, NF, NPLAN ,
      &            NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYE2'
           ELSE
             WRITE(LU,*) 'UNKNOWN VALUE OF BAJ:',CBAJ
             CALL PLANTE(1)
@@ -581,25 +601,33 @@
 !
         IF(VENT) THEN
           IF(SVENT.EQ.1) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1'
             CALL QWIND1
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
      &  TWNEW , Z0OLD , Z0NEW , TETA  , ROAIR , ROEAU , BETAM , XKAPPA,
      &  DECAL , GRAVIT, NF    , NPLAN , NPOIN2, CIMPLI, TOLD  , TNEW  ,
      &  TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
             CALL STRESS
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , FREQ  , DFREQ ,
      &  TETA  , SINTET, COSTET, ROAIR , ROEAU , XKAPPA, BETAM , DECAL ,
      &  GRAVIT, NPOIN2, NPLAN , NF    , TAUX1 , TAUX2 , TAUX3 )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS'
           ELSEIF(SVENT.EQ.2) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND2'
             CALL QWIND2
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
      &  TWNEW , TETA  , ROAIR , ROEAU , NF    , NPLAN , NPOIN2,
      &  CIMPLI, T3_01%R,T3_02%R )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND2'
           ELSEIF(SVENT.EQ.3) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND3'
             CALL QWIND3
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
      &  TWNEW , TETA  , NF    , NPLAN , NPOIN2, CIMPLI, COEFWD,
      &  COEFWE, COEFWF, COEFWH, TAUX1 , TAUX2 , TAUX3 , TAUX4 )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND3'
 !
           ENDIF
 !
@@ -607,9 +635,11 @@
 !       """""""""""""""""""""""""""""""""""""""
 !
           IF(LVENT.EQ.1) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWINDL'
             CALL QWINDL(TSTOT,FREQ,USOLD,USNEW,TWOLD,TWNEW,TETA,
      &                  NF,NPLAN,NPOIN2,CIMPLI,T3_01%R,T3_02%R,
      &                  TAUX5,TAUX6)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWINDL'
           ENDIF
 !
         ELSE
@@ -657,13 +687,16 @@
 !
         IF(STRIF.EQ.1) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN1'
           CALL QNLIN1(TSTOT,TSDER,IANGNL,COEFNL,NF,NPLAN,F1,RAISF,
      &                TAILF,PROINF,NPOIN2,F,DEPTH,XKMOY,TAUX1,TAUX2,
      &                TAUX3,TAUX4,TAUX5,TAUX6)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN1'
 !
         ELSEIF (STRIF.EQ.2) THEN
 !
 !         sets XCCMDI values for MDIA method
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN2'
           XCCMDI(1)=8.360D7
           XCCMDI(2)=7.280D7
           XCCMDI(3)=3.340D7
@@ -678,8 +711,10 @@
      &  F1    , RAISF , TAILF , PROINF, NPOIN2, F   , DEPTH , XKMOY ,
      &  TAUX1 , TAUX2 , XCCMDI(K))
           ENDDO
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN2'
 !....calls GQM method
         ELSEIF (STRIF.EQ.3) THEN
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN3'
           CALL QNLIN3
      &( TSTOT , TSDER , F     , NPOIN2, NPLAN , NF    ,
      &  RAISF , SEUIL , TAUX1 , LBUF  , DIMBUF, F_POIN, F_COEF,
@@ -687,6 +722,7 @@
      &  K_IF1 , K_IF2 , K_IF3 , TB_V14, TB_V24, TB_V34, K_1P  , K_1M  ,
      &  K_1P2P, K_1P3M, K_1P2M, K_1P3P, K_1M2P, K_1M3M, K_1M2M, K_1M3P,
      &  TB_TPM, TB_TMP, TB_FAC, NCONF , NCONFM, IDCONF)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN3'
 !GM Fin
         ENDIF
 !
@@ -695,16 +731,20 @@
 !
         IF(SMOUT.EQ.1) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT1'
           CALL QMOUT1
      &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
      &  PROINF, CMOUT1, CMOUT2, NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT1'
 !
         ELSEIF(SMOUT.EQ.2) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT2'
           CALL QMOUT2
      &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
      &  USOLD , USNEW , DEPTH , PROINF, CMOUT3, CMOUT4, CMOUT5, CMOUT6,
      &  NF    , NPLAN , NPOIN2, CIMPLI, TAUX1 , TAUX2 , TAUX5 , TAUX6 )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT2'
 !
         ENDIF
 !
@@ -712,9 +752,11 @@
 !       -------------------------------
 !
         IF(SFROT.EQ.1.AND..NOT.PROINF) THEN
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QFROT1'
            CALL QFROT1
      &( TSTOT , TSDER , F     , XK    , DEPTH , CFROT1, GRAVIT, NF    ,
      &  NPLAN , NPOIN2, TAUX1 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
         ELSEIF(SFROT.NE.0) THEN
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'OPTION POUR LA DISSIPATION PAR FROTTEMENT'
@@ -799,7 +841,9 @@
 !       6.1 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       ----------------------------------------------
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
           CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
 !
           AUX1=GRAVIT/(7.D0*DEUPI*FREQ(1))
           AUX2=2.5D0/FREQ(1)
@@ -895,8 +939,10 @@
 !
   751       CONTINUE
             IF (CBAJ.EQ.1) THEN
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
               CALL FREMOY(TAUX3, F, FREQ, DFREQ, TAILF, NF, NPLAN,
      &              NPOIN2 )
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
             ELSE
               DO IP=1,NPOIN2
                 TAUX3(IP)=FMOY(IP)
@@ -907,38 +953,48 @@
 !           MEAN FREQUENCY F01
 !           - - - - - - - - - - -
   752       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
             CALL FREM01
      &( TAUX3 , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
             GOTO 759
 !
 !           MEAN FREQUENCY F02
 !           - - - - - - - - - - -
   753       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM02'
             CALL FREM02
      &( TAUX3 , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM02'
             GOTO 759
 !
 !           PEAK FREQUENCY (DISCRETE FREQUENCY WITH MAX VARIANCE)
 !           - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   754       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREPIC'
             CALL FREPIC
      &( TAUX3 , F     , FREQ  , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREPIC'
             GOTO 759
 !
 !           PEAK FREQUENCY (READ WITH EXPONENT 5)
 !           - - - - - - - - - - - - - - - - - - - - - - - - - -
   755       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FPREAD'
             CALL FPREAD
      &( TAUX3 , F     , FREQ  , DFREQ , NF    , NPLAN , NPOIN2, 5.D0  ,
      &  TAILF )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FPREAD'
             GOTO 759
 !
 !           PEAK FREQUENCY (READ WITH EXPONENT 8)
 !           - - - - - - - - - - - - - - - - - - - - - - - - - -
   756       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FPREAD'
             CALL FPREAD
      &( TAUX3 , F     , FREQ  , DFREQ , NF    , NPLAN , NPOIN2, 8.D0  ,
      &  TAILF)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FPREAD'
 !
   759       CONTINUE
 !
@@ -963,7 +1019,9 @@
 !         7.3 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !         --------------------------------------------
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
           CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 !
 !
 !         7.4 COMPUTES THE WAVE BREAKING CONTRIBUTION
@@ -974,9 +1032,11 @@
 !
           IF(SBREK.EQ.1) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK1'
           CALL QBREK1
      &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , ALFABJ, GAMBJ1,
      &  GAMBJ2, IQBBJ , IHMBJ , NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK1'
 !
 !
 !         7.4.2 BREAKING ACCORDING TO THORNTON AND GUZA (1983)
@@ -984,9 +1044,11 @@
 !
           ELSEIF(SBREK.EQ.2) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
           CALL QBREK2
      &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , BORETG, GAMATG,
      &  IWHTG , NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
 !
 !
 !         7.4.3 BREAKING ACCORDING TO ROELVINK (1993)
@@ -994,9 +1056,11 @@
 !
           ELSEIF(SBREK.EQ.3) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
           CALL QBREK3
      &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , ALFARO, GAMARO,
      &  GAM2RO, IEXPRO, IDISRO, NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
 !
 !
 !         7.4.4 BREAKING ACCORDING TO IZUMIYA AND HORIKAWA (1984)
@@ -1004,9 +1068,11 @@
 !
           ELSEIF(SBREK.EQ.4) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
           CALL QBREK4
      &( TSTOT , F     ,TAUX3,VARIAN,DEPTH,BETAIH,EM2SIH,
      &  GRAVIT, NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF(SBREK.NE.0) THEN
             IF(LNG.EQ.1) THEN
@@ -1022,27 +1088,35 @@
 !       7.5 NON-LINEAR INTERACTIONS BETWEEN FREQUENCY TRIPLETS
 !       -----------------------------------------------------------
           IF(STRIA.EQ.1) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
             CALL FREMOY
      &( FMOY  , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
             CALL QTRIA1
      &( F     , XK    , FREQ  , DEPTH , RAISF , ALFLTA, RFMLTA,
      &  NF    , NPLAN , NPOIN2, TSTOT , VARIAN, FMOY  )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
 !
           ELSEIF(STRIA.EQ.2) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA2'
             CALL QTRIA2
      &( F     , XK    , FREQ  , DFREQ , DEPTH , TETA  , SINTET, COSTET ,
      &  KSPB  , BDISPB, BDSSPB, RAISF , NF    , NPLAN , NPOIN2 ,
      &  NBD   , QINDI , TSTOT )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA2'
           ENDIF
 !
 !
 !         7.6 WAVE BLOCKING DISSIPATION
 !         -----------------------------
           IF(SDSCU.EQ.2) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
             CALL QDSCUR
      &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
      &  DEPTH , PROINF, CDSCUR, CMOUT4, NF    , NPLAN , NPOIN2, CIMPLI,
      &  TAUX2 ,T3_01%R,T3_02%R)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
           ENDIF
 !
 !======================================================================
@@ -1051,8 +1125,10 @@
 !======================================================================
 !
           IF(VEGETATION) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
             CALL QVEG( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
      &                 XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
 !
 !======================================================================

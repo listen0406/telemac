@@ -185,7 +185,7 @@
      &                DEPTH,NAMEH, 'WATER DEPTH     M               ',2,
      &                X, Y, NPOIN2, UL, FFORMAT, NBOR, NPTFR,
      &                AT, DDC, TM1, TM2, UC1, UC2, VC1, VC2,
-     &                ZM1,  ZM2, INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
+     &                ZM1, ZM2, INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
      &                UNITMAB,PHASMAB)
           CALL OV('X=Y-Z   ',DZHDT, ZM2, ZM1, 0.D0, NPOIN2)
           CALL OV('X=CX    ',DZHDT, DZHDT, DZHDT, 1.D0/(TM2-TM1),NPOIN2)
@@ -294,7 +294,7 @@
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NPLAN),
      &              UV, VV, FREQ, TETA, GRAVIT,
      &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
-     &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2 ,XLAMDA,NPOIN2,
+     &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2, XLAMDA,NPOIN2,
      &              NPLAN, NF, 0, E2FMIN, DEPTH, FRABI)
       ELSE
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NPLAN),
