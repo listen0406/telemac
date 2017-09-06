@@ -230,7 +230,7 @@ def main():
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
 By Default all the documentation are generated\n
-use the options --validation/reference/user/release to compile only one
+use the options --validation/reference/user/release/theory to compile only one
       '''))
    parser.add_argument(\
       "-c", "--configname",dest="configName",default='',
@@ -265,6 +265,9 @@ use the options --validation/reference/user/release to compile only one
    parser.add_argument(\
       "--release",action="store_true",dest="release_note",default=False,
       help="Will generate the release note" )
+   parser.add_argument(\
+      "--theory",action="store_true",dest="theory_guide",default=False,
+      help="Will generate the theory guide" )
    parser.add_argument(\
       "--clean",action="store_true",dest="cleanup",default=False,
       help="Will remove all temporary file "\
@@ -316,7 +319,7 @@ use the options --validation/reference/user/release to compile only one
    cfgname = cfgs.iterkeys().next()
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Compile the valiation documentation
-   doall = not (options.validation or options.user or options.reference or options.release_note )
+   doall = not (options.validation or options.user or options.reference or options.release_note or options.theory_guide)
    for cfgname in cfgs:
       # still in lower case
       if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
@@ -399,6 +402,8 @@ use the options --validation/reference/user/release to compile only one
             todo.append('user')
          if (options.release_note or doall):
             todo.append('release_note')
+         if (options.theory_guide or doall):
+            todo.append('theory_guide')
          for doc_type in todo:
             doc_dir = path.join(root,'documentation',\
                      code_name,doc_type)

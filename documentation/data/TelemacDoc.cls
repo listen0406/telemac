@@ -150,7 +150,7 @@
 
 \RequirePackage{eso-pic} % Required for specifying an image background in the title page
 
-\RequirePackage{amsmath,amsfonts,amssymb,amsthm,bm} % For math equations, theorems, symbols, etc
+\RequirePackage{amsmath,amsfonts,amssymb,amsthm,bm,amsbsy} % For math equations, theorems, symbols, etc
 
 % Figures
 \RequirePackage{float}
@@ -681,12 +681,12 @@
 %lengths
 \newlength{\BlockBoxWidth}
 \setlength{\BlockBoxWidth}{\textwidth}
-\addtolength{\BlockBoxWidth}{-40pt}
+\addtolength{\BlockBoxWidth}{-20pt}
 
 
 \newlength{\BlockTextWidth}
 \setlength{\BlockTextWidth}{\BlockBoxWidth}
-\addtolength{\BlockTextWidth}{-40pt}
+\addtolength{\BlockTextWidth}{-20pt}
 
 % text command
 \newcommand{\BlockTitle}{}

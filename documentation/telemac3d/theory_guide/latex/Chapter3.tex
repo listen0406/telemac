@@ -1,0 +1,271 @@
+In this chapter, we describe the time-scheme used in TELEMAC-3D in 
+a continuous-space framework. The aim is to help the reader understand
+what comes in the chapter \ref{Chapter4}, where the space-time discretisation
+is described\footnote{It is important to bear in mind that demonstrations 
+of conservation can only be done with the full space-time discretisation.}.
+In TELEMAC-3D, a fractional-steps method is used for the time discretisation.
+An important aspect of the algorithm is that the horizontal and vertical velocities are
+not treated in the same way. Moreover, there are two definitions of the velocity field
+in the algorithm: the one calculated on the basis of the continuity equation so as to ensure
+mass conservation and the one calculated on the basis of the momentum equation. Later on,
+we refer to them as the conservative velocity field (denoted by $\vec{u}^C$) and the momentum velocity field (denoted by $\vec{u}$), respectively. 
+Throughout the document, the 2D vector corresponding to the $x$ and $y$
+components of a vector is denoted with a $2D$ subscript. 
+On the other hand, we denote with an $A$ superscript the fields obtained after an advection step, 
+while we denote with a $D$ superscript the fields obtained after an advection-diffusion step.
+The algorithm then consists of several steps, which order depends on the
+option \texttt{DYNAMIC PRESSURE IN WAVE EQUATION}. 
+In TELEMAC-3D, we call wave equation the equation solved to calculate
+the new water depth values. It is indeed an equation of wave propagation
+since we do not solve the coupled system linking $h^{n+1}$ and $\vec{u}^c$,
+but rather write $\vec{u}^c$ as a function of $h^{n+1}$ and introduce
+this formula into the equation on $h^{n+1}$. There are two options in TELEMAC-3D:
+either the dynamic pressure is calculated after the values of $h^{n+1}$ and
+$\vec{u}^c$ are known, or it is calculated once $\vec{u}^c$ has been written 
+as a function of $h^{n+1}$ based on an intermediate velocity, which is
+thereafter corrected through a projection step, and then only $h^{n+1}$ is
+calculated. We list the different steps below, for each value of the key-word.
+
+\section{Dynamic pressure calculated after the wave equation 
+resolution}
+This corresponds to the option \texttt{DYNAMIC PRESSURE IN WAVE EQUATION=NO}, 
+which is the one by default in TELEMAC-3D. The algorithm then consists of 
+the following steps:
+\begin{enumerate}
+\item \textbf{an advection step for the momentum horizontal velocities}, 
+using the conservative velocity for the advection:
+\begin{equation}
+    \dfrac{\vec{u}_{2D}^{A}-\vec{u}_{2D}^n}{\delta t} 
+    + \left(\vec{u}^{C}\cdot\Grad\right)\vec{u}_{2D}^{*}=0 \medskip \\
+\end{equation}
+\begin{CommentBlock}{Remarks about the advection term $\left(\vec{u}^{C}\cdot\Grad\right)\vec{u}_{2D}^{*}$:}
+\begin{itemize}
+\item $\vec{u}^{C}$ is used as the advecting velocity because it is 
+specifically computed so as to be divergence-free at step 5. 
+When using a conservative advection scheme, this makes it possible to ensure mass-conservation 
+at machine precision, with any discretisation.
+It is a very important feature of TELEMAC-3D, especially for dilution studies where tracer conservation is
+of primary importance\footnote{In the studies, the meshes are usually quite coarse,
+on the one hand because bathymetric data have a limited accuracy, but also to limit
+computational times, so that this is really a key-feature.}. 
+\item the time-discretisation of the advected field $\vec{u}_{2D}$ is not specified yet, which is accounted for by the $*$ superscript. 
+Indeed, in TELEMAC-3D there are various methods for the computation
+of the advection term: the methods of characteristics, distributive schemes or finite elements can be used.
+The basic forms of distributive schemes -- N, PSI, are explicit, while more complex forms can be semi-implicited
+in time. On the other hand, the SUPG scheme is implicit and the characteristics method consists of an exact
+time-integration between two time-steps. This is dealt with in the section \ref{equations de transport}.
+\end{itemize}
+\end{CommentBlock}
+
+\item \textbf{an advection-diffusion step for the momentum vertical velocity}, 
+using the conservative velocity field for the advection and the momentum velocity for the diffusion:
+\begin{equation}
+    \dfrac{w^D-w^n}{\delta t}+
+    \left(\vec{u}^{C}\cdot\Grad\right)w^{*}=
+    -g+ \tilde{F}_z+\Div(\nu_E\vec{S}\cdot\vec{e}_z)
+\end{equation}
+\begin{CommentBlock}{Remark:}
+In this system, the term $\tilde{F}_z$ contains the buoyancy forces, 
+Coriolis force, tidal force, source points inputs and outputs 
+(isolated or linked through the culvert fomulation), rain and evaporation. 
+If present, these terms are treated explicitly.
+\end{CommentBlock}
+
+Actually, the diffusion term is written as $\nu_E \Lap w$ instead of $\Div(\nu\vec{S}\cdot\vec{e}_z)$,
+even though with turbulence models $\nu_E$, which is equal to $\nu+\nu_T$, may not be spatially constant.
+Then, the diffusion term can be partially or fully implicited using 
+a coefficient of implicitation for the diffusion $\theta_d$, 
+so that this step reads:
+\begin{equation}
+    \dfrac{w^D-w^n}{\delta t}+
+    \left(\vec{u}^{C}\cdot\Grad\right)w^{*}=
+    -g+ \tilde{F}_z+\nu_E\left(\theta_{d}\Lap w^D + (1-\theta_{d})\Lap w^n\right)
+\end{equation}
+\begin{CommentBlock}{Remark:}
+When applying the Finite Elements space-discretisation to this step,
+some diffusion boundary terms appear (friction terms), which may actually be treated
+implicitely or explicitely. This is described in the section \ref{etape hydrostatique}.
+\end{CommentBlock}
+
+\item \textbf{a hydrostatic step}, which consists in computing the new depth
+together with the conservative horizontal velocities:
+\begin{equation}\label{eq:hydrostatic_first_system}
+  \left\{\begin{array}{l}
+    \dfrac{\eta^{n+1}-\eta^{n}}{\delta t} 
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\vec{u}_{2D}^{C}~dz}=0 \medskip \\
+    \dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{A}}{\delta t}=-g\Grad_{2D}\left(\theta_h h^{n+1}+(1-\theta_h)h^n+b\right)
+    + \tilde{\vec{F}}_{2D}
+    +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{C}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) \medskip \\
+  \end{array}\right.
+\end{equation}
+
+This system corresponds to the lines 1, 2 and 4 of \eqref{eq:NS_FS_expanded}, excluding the advection terms
+since they have already been treated in the previous fractional step.
+In the second line, $\eta$ was replaced by $h + b$ and 
+$\theta_h$ is a user-defined coefficient of the implicitation for the water depth.
+$b$ is considered constant here.
+For the resolution of this step, the expression of $\vec{u}_{2D}^{C}$ given by the second 
+line is injected into the first line. This yields a propagation equation on $\eta^{n+1}$.
+The user also has the choice to partially implicit the velocity field during this step. 
+The system \eqref{eq:hydrostatic_first_system} is then modified and reads:
+
+\begin{equation}\label{eq:hydrostatic_second_system}
+  \left\{\begin{array}{l}
+    \dfrac{h^{n+1}-h^{n}}{\delta t} 
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\vec{u}_{2D}^{C}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
+    \dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
+     + \tilde{\vec{F}}_{2D}
+     +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{C}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) \medskip \\
+  \end{array}\right.
+\end{equation}
+where $\theta_u$ is the user-defined coefficient of implicitation of the velocity.
+Without a Finite Elements discretisation of the system it is more convenient to write only
+the case where $\theta_d=0$, \textit{i.e.} an explicit diffusion, but what follows can also
+be done with a fully implicit or partially implicit diffusion. 
+We define an intermediate velocity field
+$\vec{u}^{aux}$ such as:
+\begin{equation}
+  \dfrac{\vec{u}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
+     + \tilde{\vec{F}}_{2D}
+     +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right)
+\end{equation}
+and $\tilde{w}^{aux}=w^D$. 
+Thus, in the case where $\theta_d=0$, 
+injecting the second line of \eqref{eq:hydrostatic_second_system} into the 
+first, the following equation is obtained:
+\begin{equation}
+  \begin{array}{ll}
+    \dfrac{h^{n+1}-h^{n}}{\delta t}+ \nabla_{2D}\cdot \displaystyle{\int_b^\eta
+      -\delta t\theta_ug \theta_h \Grad_{2D}(h^{n+1}-h^n)dz}= &\medskip \\
+     & \hspace{-7cm}-\nabla_{2D}\cdot \displaystyle{\int_b^\eta
+      \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz}\medskip \\
+  \end{array}
+\label{eq:wave_equation_time}
+\end{equation}
+Solving this equation provides the value of $h^{n+1}$. 
+The field $\vec{u}^{C}$ to be used for the advection is then defined by:
+\begin{equation}
+\vec{u}^{C}=\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n
+\end{equation}
+so as to be consistent with the conservation of the tracers (see the section
+\ref{masse traceur}).
+\item \textbf{a step of mesh motion} where the new layers elevations are 
+calulcated based on the new values of water depth.
+\item \textbf{a pressure step} for computing the dynamic pressure and calculating the momentum velocity field:
+\begin{equation}
+  \left\{\begin{array}{l}
+    \Lap p_d^{n+1} = \dfrac{\rho}{\delta t}\Div \tilde{\vec{u}}^{n+1} \medskip \\
+    \dfrac{\vec{u}^{n+1}-\tilde{\vec{u}}^{n+1}}{\delta t} = -\dfrac{1}{\rho}\Grad p_d^{n+1}
+  \end{array}\right.
+\end{equation}
+where $\tilde{\vec{u}}^{n+1}$ is defined by:
+%denotes the non divergence-free vector of components $(u^C, v^C, w^C)$.
+\begin{equation}
+\tilde{\vec{u}}^{n+1}=\vec{u}_{2D}^{aux}-\delta tg\theta_h\Grad_{2D}(h^{n+1}-h^n)
+\end{equation}
+
+\begin{CommentBlock}{Remark:}
+This step corresponds to the resolution of the Navier--Stokes equations using a Chorin-Temam type 
+projection method (see the section \ref{sec:Chorin}) where $\tilde{\vec{u}}^{n+1}$ is the predicted velocity field.
+\end{CommentBlock}
+
+\item a step for the \textbf{computation of the conservative vertical velocity}:
+\begin{equation}
+  \dfrac{\partial w^{C}}{\partial z}=-\dfrac{\partial u^{C}}{\partial x}-\dfrac{\partial v^{C}}{\partial y}, ~w^{C}|_b=0
+\end{equation}
+\item \textbf{a final advection-diffusion step for tracers} 
+(including $k$ and $\epsilon$ when the $k-\epsilon$ turbulence model is used), 
+using the conservative velocity field for the advection:
+\begin{equation}\label{eq:keps_discreteTime}
+  \left\{
+    \begin{array}{l}
+      \dfrac{k^{n+1}-k^n}{\delta t} +\vec{u}^C\cdot\Grad k^{*}= \mathbb{P}^n + \mathbb{G}^n - \epsilon^n \dfrac{k^{n+1}}{k^n} + \nu_{k}^n (\theta_d\Lap k^{n+1}+(1-\theta_d)\Lap k^{n}) \smallskip \\
+      \dfrac{\epsilon^{n+1}-\epsilon^n}{\delta t} +\vec{u}^C\cdot\Grad \epsilon^{*}= \dfrac{\epsilon^n}{k^n}\left(C_{\epsilon_1}\mathbb{P}^n
+        +C_{\epsilon_3}\mathbb{G}^n-C_{\epsilon_2,Y}^n\epsilon^{n+1}\right)+\nu_{\epsilon}^n(\theta_d\Lap \epsilon^{n+1}+(1-\theta_d)\Lap \epsilon^n)
+    \end{array}
+  \right.
+\end{equation}
+See the section \ref{sec:kepsequations} for the definitions of $\mathbb{P}$, $\mathbb{G}$, $\mu_{k}$, $\mu_{\epsilon}$, etc. 
+$\nu_T^{n+1}$ is then calculated through the equation \eqref{eq:nut} 
+and for remaining tracers (temperature, salinity, etc), the following time-discretised equation is solved:
+\begin{equation}
+  \dfrac{T^{n+1}-T^n}{\delta t}+\vec{u}^C\cdot\Grad T^{*} = F_{source}+K_T^{n+1}(\theta_d\Lap T^{n+1}+(1-\theta_d)\Lap T^n)
+\end{equation}
+
+%\textcolor{red}{Termes source explicites / implicites ??} 
+
+\begin{CommentBlock}{Hydrostatic model}
+In TELEMAC-3D, it is possible to solve the Navier--Stokes equations with the assumption 
+of hydrostatic pressure: the pressure step (step 5) is then entirely skipped.
+However, we highly recommend the use the non-hydrostatic option given the poor results
+obtained with the hydrostatic option on some cases, in particular when active scalars have a significant
+effect on the flow or for wave simulations.
+\end{CommentBlock}
+\end{enumerate}
+
+\section{Dynamic pressure calculated during the wave equation
+resolution}\label{sec:dynamicpressureinwaveequation}
+This corresponds to the option \texttt{DYNAMIC PRESSURE IN WAVE EQUATION=YES}.
+The algorithm is then modified compared to the one above:
+\begin{enumerate}
+\item \textbf{the advection step for the momentum horizontal velocities} is unchanged;
+\item \textbf{the advection-diffusion step for the momentum vertical velocity}
+is also unchanged;
+\item \textbf{the hydrostatic step}, is modified. The equations to be solved
+now read:
+\begin{equation}\label{eq:hydrostatic_third_system}
+  \left\{\begin{array}{l}
+    \dfrac{h^{n+1}-h^{n}}{\delta t} 
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\vec{u}_{2D}^{C}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
+    \begin{array}{ll}\dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{n}}{\delta t}&=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
+     + \tilde{\vec{F}}_{2D}\medskip \\
+     &+\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{C}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) -\dfrac{1}{\rho}\Grad p_d^n
+  \end{array}
+\end{array}\right.
+\end{equation}
+First, a predicted velocity field $\tilde{\vec{u}}^{aux}$ is calculated:
+\begin{equation}
+  \dfrac{\tilde{\vec{u}}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
+     + \tilde{\vec{F}}_{2D}
+     +\nu_E \left(\theta_d\Lap \tilde{\vec{u}}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right)
+\end{equation}
+and $\tilde{w}^{aux}=w^D$. The 2D part of $\tilde{\vec{u}}^{aux}$ 
+is equal to $\vec{u}^{C}$ defined from the second line of
+ \eqref{eq:hydrostatic_third_system}
+but without the term $-g \theta_h \Grad_{2D}(h^{n+1}-h^n)$, which is still unkown.
+The projection method is then applied so as to calculate the dynamic pressure 
+at this stage and to find a divergence-free velocity field $\vec{u}^{aux}$:
+\begin{equation}
+  \left\{\begin{array}{l}
+    \Lap p_d^{n+1} = \dfrac{\rho}{\delta t}\Div \tilde{\vec{u}}^{aux} \medskip \\
+    \dfrac{\vec{u}^{aux}-\tilde{\vec{u}}^{aux}}{\delta t} = -\dfrac{1}{\rho}\Grad p_d^{n+1}
+  \end{array}\right.
+\end{equation}
+
+The expression of $\vec{u}_{2D}^{aux}$ is then used to replace $\vec{u}_{2D}^{C}$
+in the first line of \eqref{eq:hydrostatic_third_system}:
+\begin{equation}
+  \begin{array}{ll}
+    \dfrac{h^{n+1}-h^{n}}{\delta t}+ \nabla_{2D}\cdot \displaystyle{\int_b^\eta
+      -\delta t\theta_u
+            g \theta_h \Grad_{2D}(h^{n+1}-h^n) 
+      ~dz}= &\medskip \\
+
+     & \hspace{-7cm}-\nabla_{2D}\cdot \displaystyle{\int_b^\eta
+      \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz}
+  \end{array}
+\label{eq:wave_equation_time}
+\end{equation}
+Solving this system provides the value of $h^{n+1}$. The value of $\vec{u}_{2D}^{C}$ is then obtained through:
+\begin{equation}
+\vec{u}^{C}=\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n
+\end{equation}
+%by solving the second line of \eqref{eq:hydrostatic_second_system}.
+
+\item \textbf{a step of mesh motion}, which is unchanged;
+
+\item a step for the \textbf{computation of the conservative vertical velocity},
+which is unchanged;
+\item \textbf{a final advection-diffusion step for tracers}, also unchanged.
+\end{enumerate}
+

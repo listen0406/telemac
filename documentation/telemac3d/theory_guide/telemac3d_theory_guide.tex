@@ -1,0 +1,212 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  Telemac3D Documentation
+%  Theory guide
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+\documentclass[Telemac3D]{../../data/TelemacDoc} % Default font size and left-justified equations
+
+%%---------------------------------------------------------------------------
+%%Equations
+%%---------------------------------------------------------------------------
+\renewcommand{\Grad}{\vec \nabla}
+\renewcommand{\Div}{\nabla \cdot}
+\renewcommand{\Lap}{\nabla^2}%{\text{lap}\hspace{0.1em}}
+\newcommand{\BLap}{\vec{\nabla}^2}
+\newcommand{\DivD}{\nabla_{2D} \cdot}
+\newcommand{\Divast}{\nabla^* \cdot}
+
+%%---------------------------------------------------------------------------
+%% Tableaux
+%%---------------------------------------------------------------------------
+%\usepackage{booktabs,multirow}
+%\usepackage{lscape}
+%\usepackage{longtable}
+%\newcommand{\minitab}[2][1]{\begin{tabular}{#1}#2\end{tabular}}
+%%\usepackage{array}
+%%\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+%%\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+%%\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+%%---------------------------------------------------------------------------
+%% Nomenclature
+%%---------------------------------------------------------------------------
+\usepackage{ifthen}
+\usepackage{nomencl}
+%
+\makenomenclature
+\renewcommand{\nompreamble}{\markboth{%
+                            \MakeUppercase\nomname}{\MakeUppercase\nomname}%
+                           }
+
+\renewcommand{\nomgroup}[1]{
+\ifthenelse{\equal{#1}{C}}{\item[\textbf{In the continuous domain}]}{
+\ifthenelse{\equal{#1}{D}}{\item[\textbf{In the discrete domain}]}{
+{}
+}% matches discrete domain
+}% matches continuous domain
+}
+
+%%---------------------------------------------------------------------------
+%% Pour les commentaires
+%%---------------------------------------------------------------------------
+\newcommand{\commentAJ}[1]{
+{\color{red}{#1}}}
+
+\newcommand{\commentAL}[1]{
+{\color{EdfOrange}{#1}}}
+
+
+\newcommand{\commentLA}[1]{
+{\color{blue}{#1}}}
+
+\begin{document}
+
+\let\cleardoublepage\clearpage
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+\title{TELEMAC-3D}
+\subtitle{Theory guide}
+\version{7.2}
+\author{Otto Mattic}
+\date{\today}
+\maketitle
+\clearpage
+
+
+%----------------------------------------------------------------------------------------
+%	COPYRIGHT PAGE
+%----------------------------------------------------------------------------------------
+
+\newpage
+
+\thispagestyle{empty}
+
+\TelemacCopyright{}
+
+
+%----------------------------------------------------------------------------------------
+%	TABLE OF CONTENTS
+%----------------------------------------------------------------------------------------
+
+
+\pagestyle{empty} % No headers
+
+\tableofcontents% Print the table of contents itself
+
+%\cleardoublepage % Forces the first chapter to start on an odd page so it's on the right
+
+\pagestyle{fancy} % Print headers again
+
+%----------------------------------------------------------------------------------------
+%	The whole thing
+%----------------------------------------------------------------------------------------
+%%===========================================================================
+%\section{Reminders and definition of variables}
+%%===========================================================================
+%
+%Bold variables will represent vectors and tensors, and plain font will represent scalars; i.e.:
+%
+%\begin{align}
+%\vec{A} = \left[\begin{array}{c}
+%		A_x
+%		\\
+%		A_y
+%		\\
+%		A_z
+%		\end{array}\right]
+%\end{align}
+%
+%Furthermore, the following operators are defined:
+%
+%\begin{subequations}
+%\begin{align}
+%\Grad\{A\}		= & \vec{\nabla} A
+%\\
+%\Grad\{\vec{A}\}		= & \vec{\nabla} \vec{A}^T
+%\\
+%\Div\{\vec{A}\}	= & \vec{\nabla} \cdot \vec{A}
+%\\
+%\Lap\{B,A\} =	& \vec{\nabla} \cdot \left( B\vec{\nabla} A\right)
+%\notag\\
+%			=	& \Div\{B\Grad\{A\}\}
+%\\
+%\BLap\{B,\vec{A}\} =	& \vec{\nabla} \cdot \left( B\vec{\nabla} \vec{A}^T\right)
+%\notag\\
+%						=	& \Div\{B\Grad\{\vec{A}\}\}
+%\end{align}
+%\end{subequations}
+%
+%Where $\vec{\nabla}$ is the nabla operator defined as:
+%
+%\begin{align}
+%\vec{\nabla} = \left[\begin{array}{c}
+%		\dfrac{\partial}{\partial x}
+%		\\[1em]
+%		\dfrac{\partial}{\partial y}
+%		\\[1em]
+%		\dfrac{\partial}{\partial z}
+%		\end{array}\right]
+%\end{align}
+%
+%In addition $\vec{A}^T$ is the transpose of vector $\vec{A}$.
+
+%===========================================================================
+% Nomenclature
+%===========================================================================
+
+\printnomenclature
+
+\chapter{Equations and modelling choices in a continuous framework}\label{Chapter1}
+\input{latex/Chapter1.tex}
+\newpage
+
+\chapter{Principles of the Finite Elements method}\label{Chapter2}
+\input{latex/Chapter2.tex}
+\newpage
+
+\chapter{Time discretisation in TELEMAC-3D}\label{Chapter3}
+\input{latex/Chapter3.tex}
+\newpage
+
+\chapter{Space-time discretisation in TELEMAC-3D}\label{Chapter4}
+\input{latex/Chapter4.tex}
+\newpage
+
+\chapter{Appendix A: Calculation of the buoyancy source terms in the transformed mesh}\label{appendixA}
+\input{latex/Appendix_A.tex}
+\newpage
+
+%\chapter{Appendix A: Thompson formulation for radiative open boundary conditions}\label{appendixA}
+%\input{Appendix_A.tex}
+%\newpage
+
+%\chapter{Appendix B: Notes sur la transformation sigma}\label{appendixB}
+%\input{Appendix_B.tex}
+%\newpage
+%
+%\chapter{Appendix B: Résolution de l'équation de continuité dans le maillage transformé}\label{appendixC}
+%\input{Appendix_C.tex}
+%\newpage
+
+\nomenclature[D_U*]{$\vec{U}^*$}{Fluid velocity vector in the transformed domain \dotfill (m/s)}
+\nomenclature[D_U*_x]{$U^*$}{Fluid velocity along axis $x$ in the transformed domain; not that $U^*=U$ \dotfill (m/s)}
+\nomenclature[D_U*_y]{$V^*$}{Fluid velocity along axis $y$ in the transformed domain; not that $V^*=V$  \dotfill (m/s)}
+\nomenclature[D_U*_z]{$W^*$}{Fluid velocity along axis $z$ in the transformed domain \dotfill (m/s)}
+
+%===========================================================================
+% Bibliography
+%===========================================================================
+
+%\addcontentsline{toc}{section}{References}
+\bibliographystyle{plainnat}
+\nocite{*}
+\bibliography{latex/telemac3d_theory_guide}
+
+%\bibliography{../../data/biblio}
+
+\end{document}
