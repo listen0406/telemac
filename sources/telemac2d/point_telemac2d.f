@@ -116,6 +116,13 @@
 !+        V7P2
 !+   add SA turbulence model's tools
 !
+!history J-M HERVOUET (jubilado)
+!+        06/09/2017
+!+        V7P3
+!+   Hack corrected in the allocation of W. If it is correctly allocated
+!+   before, the previous implementation triggered an error because ERR
+!+   was not initialised.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -263,14 +270,24 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(.NOT.ALLOCATED(W)) ALLOCATE(W(NPOIN),STAT=ERR)
+      IF(.NOT.ALLOCATED(W)) THEN
+        ALLOCATE(W(NPOIN),STAT=ERR)
+      ELSEIF(SIZE(W).NE.NPOIN) THEN
+        DEALLOCATE(W)
+        ALLOCATE(W(NPOIN),STAT=ERR)
+      ELSE
+!       W ALREADY ALLOCATED WITH THE RIGHT SIZE
+        ERR=0
+      ENDIF
 !
       IF(ERR.NE.0) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'POINT_TELEMAC2D : MAUVAISE ALLOCATION DE W'
+          WRITE(LU,*) '                  ERREUR NUMERO ',ERR
         ENDIF
         IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'POINT_TELEMAC2D: WRONG ALLOCATION OF W'
+          WRITE(LU,*) '                 ERROR NUMBER ',ERR
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -1692,4 +1709,3 @@
 !
       RETURN
       END
-
