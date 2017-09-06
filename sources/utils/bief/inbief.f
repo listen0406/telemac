@@ -6,7 +6,7 @@
      & LAMBD0,SPHERI,MESH,T1,T2,OPTASS,PRODUC,EQUA,MESH2D)
 !
 !***********************************************************************
-! BIEF   V7P1
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    PREPARES THE DATA STRUCTURE FOR BIEF.
@@ -78,6 +78,12 @@
 !+        V7P1
 !+   Correction to the computation of the both Y and XDEL in spherical
 !+      coordinates, accounting for the fact that the Earth is round.
+!
+!history  J-M HERVOUET (Jubilado)
+!+        06/09/2017
+!+        V7P3
+!+   MESH%IKLE%DIM1 replaced with MESH%IKLE%MAXDIM1 in calls to VOISIN,
+!+   VOISIN31 and ELEBD.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
@@ -208,7 +214,7 @@
 !
       IF(IELM.EQ.11.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
         CALL VOISIN(MESH%IFABOR%I,NELEM2,NELMAX2,IELM,MESH%IKLE%I,
-     &              MESH%IKLE%DIM1,
+     &              MESH%IKLE%MAXDIM1,
      &              NPOIN2,MESH%NACHB%I,MESH%NBOR%I,NPTFR2,IT1%I,IT2%I)
 !
       ELSEIF(IELM.NE.31) THEN
@@ -230,7 +236,8 @@
 !       NOTE: IN 3D IKLBOR BUILT HERE WITH NELEB 2D AND NELEBX 3D.
 !
         CALL ELEBD(MESH%NELBOR%I,MESH%NULONE%I,MESH%KP1BOR%I,
-     &             MESH%IFABOR%I,MESH%NBOR%I,MESH%IKLE%I,MESH%IKLE%DIM1,
+     &             MESH%IFABOR%I,MESH%NBOR%I,MESH%IKLE%I,
+     &             MESH%IKLE%MAXDIM1,
      &             MESH%IKLBOR%I,NELEM2,NELMAX2,NPOIN2,NPTFR2,IELM,
      &             LIHBOR,KLOG,MESH%IFANUM%I,OPTASS,MESH%ISEG%I,
      &             IT1%I,IT2%I,IT3%I,MESH%NELEBX,MESH%NELEB)
@@ -244,7 +251,7 @@
 !       BUILDING ARRAYS FOR TETRAHEDRONS
 !
         CALL VOISIN31(MESH%IFABOR%I,NELEM,NELMAX,IELM,MESH%IKLE%I,
-     &                MESH%IKLE%DIM1,NPOIN,MESH%NBOR%I,NPTFR,
+     &                MESH%IKLE%MAXDIM1,NPOIN,MESH%NBOR%I,NPTFR,
      &                LIHBOR,KLOG,MESH%INDPU%I,IKLESTR,NELEB2)
 !
         CALL ELEBD31(MESH%NELBOR%I,MESH%NULONE%I,MESH%IKLBOR%I,
@@ -555,7 +562,7 @@
 !
       IF(IELM.EQ.51) THEN
         CALL VOISIN31(MESH%IFABOR%I,NELEM,NELMAX,IELM,MESH%IKLE%I,
-     &                MESH%IKLE%DIM1,NPOIN,MESH%NBOR%I,NPTFR,
+     &                MESH%IKLE%MAXDIM1,NPOIN,MESH%NBOR%I,NPTFR,
      &                LIHBOR,KLOG,MESH%INDPU%I,IKLESTR,1)
       ENDIF
 !
@@ -586,10 +593,10 @@
 !
       IF(IELM.EQ.11.AND.PRODUC.EQ.2) THEN
 !
-      CALL FROPRO(MESH%NBOR%I,MESH%IKLE%I,
-     &            NELEM,NELMAX,NPOIN,MESH%NPMAX,NPTFR,IELM,
-     &            MESH%IKLEM1%I,MESH%LIMVOI%I,OPTASS,PRODUC,MXPTVS,
-     &            IT1%I,MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH%NSEG)
+        CALL FROPRO(MESH%NBOR%I,MESH%IKLE%I,
+     &              NELEM,NELMAX,NPOIN,MESH%NPMAX,NPTFR,IELM,
+     &              MESH%IKLEM1%I,MESH%LIMVOI%I,OPTASS,PRODUC,MXPTVS,
+     &              IT1%I,MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH%NSEG)
 !
       ENDIF
 !
@@ -683,4 +690,3 @@
 !
       RETURN
       END
-
