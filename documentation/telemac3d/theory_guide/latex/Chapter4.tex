@@ -998,7 +998,7 @@ the matrix $UGUG$ is no longer symmetric.
 When advection of a variable is done with the help of this method, the steps
 of advection and diffusion are in fact treated at the same time.
 
-\section{\label{diffusion 3D}Space discretisation of the advection--diffusion step}
+\section{\label{diffusion 3D}Space discretisation of the diffusion step}
 
 Depending on the chosen advection scheme, the diffusion and advection
 are either treated implicitly at the same time (SUPG scheme) or successively,
@@ -1012,27 +1012,68 @@ problem, which is parabolic, the reader can refer to Raviart and Thomas
 Given the complexity of a diffusion stage with the sigma transform, and the
 numerical artefacts which are its consequence, this stage is executed in the
 real mesh. 
-The Finite Elements discretisation of the diffusion step reads:
+The variational formulation of the diffusion step reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}\vec{\Psi_j}d\Omega -
-\delta t \theta_d\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}
-\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\vec{\Psi_j}d\Omega \bigskip \\
-& +\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega
+\displaystyle{\int_\Omega}\vec{u}^D\vec{\Psi_i}d\Omega -
+\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\vec{\Psi_i}
+d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\vec{\Psi_i}d\Omega \bigskip \\
+& +\delta t (1-\theta_d)\displaystyle{\int_\Omega}
+\Div(\nu_{Ej}\Grad\vec{u}^A)\vec{\Psi_i}d\Omega
 \end{array}\label{eq:diff}
 \end{equation}
-for all degrees of freedom $i$, $j$, where $\theta_d$ is the coefficient
-of implicitation of the diffusion. Each component of $\vec{u}$ is discretised
-using a P1 basis on the prisms, which is why the bases are vectorial here.
+where $\theta_d$ is the coefficient of implicitation of the diffusion. 
+The vectorial bases $\vec{\Psi_i}$ correspond to a P1 basis on the prism 
+for each space direction.
+In the left-hand side, the second term is written as:
+\begin{equation}
+\begin{array}{ll}
+\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\vec{\Psi_i}d\Omega& =
+\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i)d\Omega
+-\displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Omega \bigskip\\
+& =\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
+d\Gamma - \displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Omega\end{array}
+\end{equation}
+The second line is obtained using the Gauss theorem on the integral of 
+the divergence. The corresponding boundary integral corresponds to the 
+friction on the boundaries, which is prescribed.  
+The Finite Elements discretisation of the diffusion step then reads:
+\begin{equation}
+\begin{array}{ll}
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}\vec{\Psi_j}d\Omega +
+\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
+:\Grad\vec{\Psi_j}d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{\Psi_i}\vec{\Psi_j}d\Omega \bigskip \\
+& ~\hspace{-4cm}+\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{\Psi_i}\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega
++\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
+d\Gamma
+\end{array}\label{eq:diff}
+\end{equation}
+for all degrees of freedom $i$, $j$. 
 The construction of the diffusion matrix in the real mesh composed of prisms
 of arbitrary shape is not easy because the Jacobian of the isoparametric 
 transformation between an arbitrary prism and the reference prism appears 
 in the denominator in the calculation of the diffusion matrix.
+Indeed, the matrix terms corresponding to the second integral in the
+left-hand side are calculated in the reference element:
+\begin{equation}
+\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}d\Omega=
+\displaystyle{\int_{\hat{\Omega}}}\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}
+|\vec{J}|d\hat{\Omega}
+\end{equation}
+where $\hat{\Omega}$ is the transformation of $\Omega$ into a set of
+reference prisms through $F$, defined by \eqref{eq:transfF} 
+and $|\vec{J}|$ is the Jacobian of $F$, defined by \eqref{eq:jacobian}.
+The terms $\Grad\vec{\Psi_i}$ are then written (for example for the first
+coefficient of the matrix):
+\begin{equation}
+(\Grad\vec{\Psi_i})_{xx}=\dfrac{\partial \Psi_{xi}}{\partial \alpha}\dfrac{\partial \alpha}{\partial x}
+\end{equation}
+and the term $\partial \alpha / \partial x$ is equal to $1/|\vec{J}|$.
 However, this Jacobian is not a constant, therefore
 we cannot get a polynomial expression for the matrix coefficients and
-their integration over $\Omega$ is tricky.
+their integration over $\hat{\Omega}$ is tricky.
 It is however possible to find an approximation of the diffusion matrix on
 prisms, \textit{e.g.} by considering a constant average Jacobian on 
 every prism to get a polynomial expression of the coefficients. 
@@ -1057,7 +1098,7 @@ approximate diffusion matrix on prisms is not obvious in
 preliminary numerical tests.
 \begin{figure}[tbh]%
 \centering
-\includegraphics[scale=0.5]{graphics/prism_tetra.pdf}%
+\includegraphics[scale=0.4]{graphics/prism_tetra.pdf}%
 \caption{Decomposition of a prism into three tetrahedra.}%
 \label{decoupage prisme}%
 \end{figure}
@@ -1079,12 +1120,14 @@ diffusion ($\theta_d=0$), the first term in the left-hand side is mass-lumped
 and \eqref{eq:diff} reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}d\Omega -
-\delta t \theta_d\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}
-\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}d\Omega +
+\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
+:\Grad\vec{\Psi_j}d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
 \vec{\Psi_i}\vec{\Psi_j}d\Omega \bigskip \\
-& +\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
+& ~\hspace{-4cm}+\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
 \vec{\Psi_i}\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega
++\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
+d\Gamma
 \end{array}
 \end{equation}
 
@@ -2027,29 +2070,30 @@ Once $p_{d}^{n+1}$ is known, $\vec{u}^{n+1}$ is retrieved with the second line o
 \end{equation}
 which is discretised into:
 \begin{equation}
-\displaystyle{\int_{\Omega}}\vec{u}_i^{n+1}\Psi_i\Psi_jd\Omega
--\displaystyle{\int_{\Omega}}\vec{\tilde{u}}_i^{n+1}\Psi_i\Psi_jd\Omega=
+\displaystyle{\int_{\Omega}}\vec{u}_j^{n+1}\Psi_j\Psi_id\Omega
+-\displaystyle{\int_{\Omega}}\vec{\tilde{u}}_j^{n+1}\Psi_j\Psi_id\Omega=
 -\dfrac{\delta t}{\rho}\displaystyle{\int_{\Omega}} 
-p_{di}^{n+1}\Grad\Psi_{i}\Psi_jd\Omega
+p_{dj}^{n+1}\Grad\Psi_{j}\Psi_id\Omega
 \end{equation}
 for all degrees of freedom $i$, $j$. In this equation, the pressure gradient
 was discretised through:
 \begin{equation}
-\Grad p_{d}^{n+1}=\sum_i p_{di}^{n+1}\Grad\Psi_{i}
+\Grad p_{d}^{n+1}=\sum_j p_{dj}^{n+1}\Grad\Psi_{j}
 \end{equation}
-by deriving the discretised pressure, $p(x,y,z)=\sum_ip_i\Psi_i(x,y,z)$.
+by deriving the discretised pressure, $p(x,y,z)=\sum_jp_j\Psi_j(x,y,z)$.
 The two terms of the left-hand side are mass-lumped in TELEMAC-3D (there is no
 option available yet to solve the full linear system), so that the velocity
 $\vec{u}^{n+1}$ is calculated through:
 \begin{equation}
-\vec{u}_i^{n+1}=\vec{\tilde{u}}_i^{n+1}-\dfrac{\delta t}{\rho}
-\dfrac{\displaystyle{\int_{\Omega}}p_{di}^{n+1}\Grad\Psi_{i}\Psi_jd\Omega}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}
+\vec{u}_j^{n+1}=\vec{\tilde{u}}_j^{n+1}-\dfrac{\delta t}{\rho}
+\dfrac{\displaystyle{\int_{\Omega}}p_{dj}^{n+1}\Grad\Psi_{j}\Psi_id\Omega}
+{\displaystyle{\int_{\Omega}}\Psi_{j}d\Omega}
 \end{equation}
 %This projection method is the weak point of the non-hydrostatic option. The
 %detailed reasons and various possible improvements were pondered in reference
 %\cite{release57}.
-for all degrees of freedom $i$, $j$. The term $\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega$ in the denominator of the right-hand side is calculated in
+for all degrees of freedom $i$, $j$. The term $\displaystyle{\int_{\Omega}}
+\Psi_{j}d\Omega$ in the denominator of the right-hand side is calculated in
 agreement with the choice of mass-lumping on the water-height term in the
 wave equation: if mass-lumping was activated, it is calculated through the
 equation \eqref{eq:volu}.

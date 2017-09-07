@@ -190,8 +190,105 @@ In TELEMAC-3D, Lagarange finite elements are used: P1 bases on prismatic
 \end{equation}
 with:
 \begin{equation}
-\int_\Omega\Psi=1~,~~\int_{\Omega_{2D}}\Psi^H=1~,~~\int_{z=b}^\eta\Psi^V=1
+\dsum_{i=1}^{n}\Psi_i=1~,~~\dsum_{i=1}^{npoin2}\Psi_i^H=1~,~~\dsum_{i=1}^{nplan}\Psi_i^V=1
 \end{equation}
+where $npoin2$ is the number of points of the 2D mesh, $nplan$ is the number of
+points along the vertical, $\Psi^H$ is represented in the figure \ref{emprise base} and $\Psi^V$ is
+a 1-D P1 basis along $z$, as represented in the figure \ref{base en 1D}, but defined on the quadrangles composing the lateral faces of the prisms.
+In order to simplify the computations of the matrices stemming from the Finite Eelements formulations, 
+they are calculated in reference elements and with reference bases. 
+Each element of the real mesh is transformed into a reference element, and the elementary
+contributions are computed in each element in a decoupled way. In TELEMAC-3D, the
+Edge-by-Edge technique is applied and there is no global matrix assembly. 
+%The diagonal and extra-diagonal terms of the matrices are stored separately 
+%and vectorised procedures for performing algebraic operations are provided.
+The reference element used in TELEMAC-3D is shown in the figure \ref{fig:reference_element}. 
+
+\begin{figure}
+\begin{center}
+\includegraphics[scale=0.5]{./graphics/reference_element.pdf}
+\end{center}
+\caption{Sketch of the reference element used in TELEMAC-3D. The nodes indices
+are indicated in blue whereas the coordinates in the $(\alpha, \beta, \gamma)$
+system are indicated in black.}
+\label{fig:reference_element}
+\end{figure}
+
+The basis functions $\Phi_i$ corresponding to the 6 nodes of the reference element read:
+\begin{equation}
+\begin{array}{ll}
+\Phi_1 = (1-\alpha-\beta)(1-\gamma)/2 \hspace{0.5cm}& \Phi_4 = (1 - \alpha - \beta)(1 + \gamma)/2 \medskip \\
+\Phi_2 = \alpha(1 - \gamma)/2 &\Phi_5 = \alpha(1 + \gamma)/2 \medskip \\
+\Phi_3 = \beta(1 - \gamma)/2 &\Phi_6 = \beta(1 + \gamma)/2
+\end{array}
+\end{equation}
+
+The basis functions $\Psi_i$ in the real mesh are obtained by an 
+iso-parametric transformation of $\Phi_i$. The nodes of the prismatic elements 
+in the real mesh have coordinates $(x_i, y_i, z_i)$. 
+The coordinates of a point $P(x, y, z)$ within an element of the real mesh
+are related to the coordinates in the reference element by:
+\begin{equation}
+x=\sum_{i=1}^6x_i\Phi_i(\alpha,\beta,\gamma)~,~~~y=\sum_{i=1}^6y_i\Phi_i(\alpha,\beta,\gamma)~,~~~z=\sum_{i=1}^6z_i\Phi_i(\alpha,\beta,\gamma)
+\label{eq:xprism}
+\end{equation}
+Since the lateral faces of the prisms are vertical, some coordinates coincide: 
+$x_1=x_4$, $y_1=y_4$, $x_2=x_5$, $y_2=y_5$, $x_3=x_6$, $y_3=y_6$, so that the
+relations \eqref{eq:xprism} are simplified into:
+\begin{equation}
+\begin{array}{l}
+x = (1-\alpha-\beta)x_1+\alpha x_2+\beta x_3 \medskip\\
+y = (1-\alpha-\beta)y_1+\alpha y_2+\beta y_3 \medskip\\
+z = \dfrac{1}{2}\left[(1-\alpha-\beta)z_1+\alpha z_2+\beta z_3\right](1-\gamma)+
+ \dfrac{1}{2}\left[(1-\alpha-\beta)z_4+\alpha z_5+\beta z_6\right](1+\gamma)
+\end{array}
+\end{equation}
+The Jacobian of this transformation, denoted by $|\vec{J}|$, reads:
+\begin{equation}
+\begin{array}{ll}
+|\vec{J}|& =\dfrac{1}{2}\left[(x_2-x_1)(y_3-y_1)+(x_1-x_3)(y_2-y_1)\right]\medskip \\
+& \left[(1-\alpha-\beta)z_4+\alpha z_5+\beta z_6-(1-\alpha-\beta)z_1-\alpha z_2
+-\beta z_3\right]
+\end{array}
+\label{eq:jacobian}
+\end{equation}
+Let $F$ be the transformation that from $(\alpha, \beta, \gamma)$ 
+yields $(x,y,z)$. The bases in the real mesh $\Psi_i$ are obtained 
+from the bases in the reference element through:
+\begin{equation}
+\Psi_i(x,y,z)=\Phi_i(F^{-1}(x,y,z))
+\label{eq:transfF}
+\end{equation}
+
+In some parts of the algorithm a two-dimensional approach is needed, 
+as \textit{e.g.} in the free-surface step or for the computation of the 
+friction in the diffusion step. In the case of the 2-D integrals, triangular 
+elements with linear interpolation are used. For vertical lateral boundaries, 
+quadrilaterals with linear interpolation are used. 
+The reference elements are: a triangle with nodes at $(0, 0)$, $(0, 1)$, $(1, 0)$ and a square with nodes $(-1,-1)$, $(1,-1)$, $(1, 1)$, $(-1, 1)$, as 
+represented in the figure \ref{fig:reference_elements_2D}.
+The linear interpolation functions for the triangle are:
+\begin{equation}
+\Phi_1 = (1 - \xi - \lambda)
+\Phi_2 = \xi
+\Phi_3 = \lambda
+\end{equation}
+and for the quadrilaterals:
+\begin{equation}
+\Phi_1 = (1 - \xi - \lambda + \xi\lambda)/4
+\Phi_2 = (1 + \xi - \lambda - \xi\lambda/4
+\Phi_3 = (1 + \xi + \lambda + \xi\lambda)/4
+\Phi_4 = (1 - \xi + \lambda - \xi\lambda)/4
+\end{equation}
+\begin{figure}
+\begin{center}
+\includegraphics[scale=0.5]{./graphics/reference_elements_2D.pdf}
+\end{center}
+\caption{Sketch of the 2D reference elements used in TELEMAC-3D. 
+The nodes indices are indicated in blue whereas the coordinates in the
+local referential of each element are indicated in black.}
+\label{fig:reference_elements_2D}
+\end{figure}
 
 \section{Variational principle for boundary value problems%
 \index{variational formulation}%
