@@ -93,21 +93,19 @@
           TYPE(BIEF_OBJ), INTENT(INOUT) :: OBJ
         END SUBROUTINE
 !
-        SUBROUTINE BIEF_ALLVEC(NAT,VEC,NOM,IELM,DIM2,STATUT,MESH,
-     &                         REFINE)
+        SUBROUTINE BIEF_ALLVEC(NAT,VEC,NOM,IELM,DIM2,STATUT,MESH)
           USE BIEF_DEF
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          TYPE(BIEF_OBJ) , INTENT(INOUT):: VEC
-          INTEGER        , INTENT(IN)   :: NAT,IELM
-          INTEGER        , INTENT(IN)   :: DIM2,STATUT
-          CHARACTER(LEN=6)    , INTENT(IN)   :: NOM
-          TYPE(BIEF_MESH) , INTENT(IN)  :: MESH
-          INTEGER, INTENT(IN), OPTIONAL :: REFINE
+          TYPE(BIEF_OBJ) , INTENT(INOUT)   :: VEC
+          INTEGER        , INTENT(IN)      :: NAT,IELM
+          INTEGER        , INTENT(IN)      :: DIM2,STATUT
+          CHARACTER(LEN=6)    , INTENT(IN) :: NOM
+          TYPE(BIEF_MESH) , INTENT(IN)     :: MESH
         END SUBROUTINE
 !
         SUBROUTINE BIEF_ALLVEC_IN_BLOCK(BLO,N,NAT,NOMGEN,IELM,
-     &                                  NDIM,STATUT,MESH,REFINE)
+     &                                  NDIM,STATUT,MESH)
           USE BIEF_DEF
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -115,12 +113,11 @@
           INTEGER, INTENT(IN) :: N,NAT,IELM,NDIM,STATUT
           CHARACTER(LEN=6), INTENT(IN) :: NOMGEN
           TYPE(BIEF_MESH) , INTENT(IN) :: MESH
-          INTEGER, INTENT(IN), OPTIONAL :: REFINE
         END SUBROUTINE
 !
         SUBROUTINE ALMESH
      &  (MESH,NOM,IELM,SPHERI,CFG,FFORMAT,NFIC,EQUA,REFINE,NPLAN,NPMAX,
-     &   NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE)
+     &   NPTFRX,NELMAX,PROJECTION,LATI0,LONGI0,CONVERGENCE,RLEVEL)
           USE BIEF_DEF
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -134,7 +131,7 @@
           INTEGER          , INTENT(INOUT)           :: CFG(2)
           INTEGER          , INTENT(IN)              :: REFINE
           INTEGER          , INTENT(IN),    OPTIONAL :: NPLAN
-          INTEGER          , INTENT(IN),    OPTIONAL :: NPMAX
+          INTEGER          , INTENT(IN),    OPTIONAL :: NPMAX,RLEVEL
           INTEGER          , INTENT(IN),    OPTIONAL :: NPTFRX
           INTEGER          , INTENT(IN),    OPTIONAL :: NELMAX
           INTEGER          , INTENT(INOUT), OPTIONAL :: PROJECTION

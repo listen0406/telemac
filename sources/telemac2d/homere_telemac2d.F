@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    1) READS ALL NECESSARY DATA.
@@ -106,8 +106,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ALLOCATES MEMORY
+!     ALLOCATES MEMORY (AND LEVEL 0 OF REFINEMENT IF CONVERGENCE STUDY)
 !
+      RLEVEL=0
       CALL POINT_TELEMAC2D
 !
 !-----------------------------------------------------------------------
@@ -231,9 +232,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     STANDARD MODE: ONE TELEMAC2D CALL
+!       STANDARD MODE: ONE TELEMAC2D CALL
 !
-      CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
+        CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ')
 !
 !-----------------------------------------------------------------------
 !
@@ -254,33 +255,32 @@
      &                   FINEMESH%NPTFRX,NTRAC,.FALSE.,CORRESP=CORRESP)
         WRITE(LU,*) "END OF THE FINE MESH GENERATION"
 !
-!       RLEVELS TELEMAC2D CALLS WITH SUCCESSIVE REFINEMENTS
+!       RLEVELS+1 TELEMAC2D CALLS WITH SUCCESSIVE REFINEMENTS
 !
         WRITE(LU,*) "ENTERING THE LOOP OF TELEMAC2D CALLS"
-        DO IERR = 1,RLEVELS+1
+        DO RLEVEL = 1,RLEVELS+1
 !
-          WRITE(LU,*) "CALL ", IERR, " TO TELEMAC2D"
-!          WRITE(T2D_FILES(T2DRES)%NAME, FMT='(A,I6,A)')
-!     &           'level_', IERR, '.slf'
-
+          WRITE(LU,*) "CALL ",IERR, " TO TELEMAC2D"
           CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ',
-     &                   CONVERGENCE_LEVEL=IERR)
+     &                   CONVERGENCE_LEVEL=RLEVEL)
 !
           DO ITRAC=1,NTRAC
-          WRITE(LU,*) "ERROR ON THE TRACER", ITRAC
+            WRITE(LU,*) "ERROR ON THE TRACER", ITRAC
             CALL ERROR_COMPUTATION(T%ADR(ITRAC)%P%R,MESH,FINEMESH,
      &                             FINEMESH%NELMAX,MESH%NPOIN,
-     &                             CORRESP,RLEVELS+1,IERR,MESH%IKLE%I,
+     &                             CORRESP,RLEVELS+1,RLEVEL,MESH%IKLE%I,
      &                             FINEMESH%IKLE%I)
           ENDDO
 !
-          IF(IERR.EQ.RLEVELS+1) EXIT
+          IF(RLEVEL.EQ.RLEVELS+1) EXIT
           CALL REFINE_MESH(1,MESH,MESH%NELMAX,MESH%NPTFRX,
      &                     NTRAC,.TRUE.,LIHBOR=LIHBOR%I,LIUBOR=LIUBOR%I,
      &                     LIVBOR=LIVBOR%I,LITBOR=LITBOR,HBOR=HBOR%R,
      &                     UBOR=UBOR%R,VBOR=VBOR%R,CHBORD=CHBORD%R,
      &                     TBOR=TBOR,ATBOR=ATBOR,BTBOR=BTBOR,ZF=ZF,
      &                     H=H,TEXP=TEXP,TTILD=TTILD,TN=TN)
+!         NEW SIZES OF ARRAYS
+          CALL POINT_TELEMAC2D
 !
         ENDDO
 !
@@ -346,3 +346,4 @@
 !
       STOP 0
       END
+

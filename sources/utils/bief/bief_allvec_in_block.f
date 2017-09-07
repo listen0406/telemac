@@ -2,7 +2,7 @@
                      SUBROUTINE BIEF_ALLVEC_IN_BLOCK
 !                    *******************************
 !
-     &( BLO , N , NAT , NOMGEN , IELM , NDIM , STATUT , MESH , REFINE)
+     &( BLO , N , NAT , NOMGEN , IELM , NDIM , STATUT , MESH )
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -33,7 +33,7 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !history  J-M HERVOUET (jubilado)
-!+        04/11/2016
+!+        07/09/2017
 !+        V7P3
 !+   Allowing several successive allocations of the same BIEF_OBJ.
 !
@@ -65,23 +65,14 @@
       INTEGER         , INTENT(IN)    :: IELM,NDIM,STATUT,NAT,N
       CHARACTER(LEN=6), INTENT(IN)    :: NOMGEN
       TYPE(BIEF_MESH) , INTENT(IN)    :: MESH
-      INTEGER, INTENT(IN), OPTIONAL   :: REFINE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IDEB,I,II,REF
+      INTEGER IDEB,I,II
 !
       CHARACTER(LEN=6) :: NOM
       CHARACTER(LEN=1), PARAMETER :: CHIFFRE(0:9) =
      &            (/'0','1','2','3','4','5','6','7','8','9'/)
-!
-!-----------------------------------------------------------------------
-!
-      IF(PRESENT(REFINE)) THEN
-        REF=REFINE
-      ELSE
-        REF=0
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -130,13 +121,7 @@
               NULLIFY(BLO%ADR(I)%P%R)
               NULLIFY(BLO%ADR(I)%P%I)
             ENDIF
-            IF(REF.GT.0) THEN
-              CALL BIEF_ALLVEC(NAT,BLO%ADR(I)%P,NOM,IELM,NDIM,STATUT,
-     &                         MESH,REF)
-            ELSE
-              CALL BIEF_ALLVEC(NAT,BLO%ADR(I)%P,NOM,IELM,NDIM,STATUT,
-     &                         MESH)
-            ENDIF
+            CALL BIEF_ALLVEC(NAT,BLO%ADR(I)%P,NOM,IELM,NDIM,STATUT,MESH)
             BLO%ADR(I)%P%FATHER = BLO%NAME
 !
           ENDDO ! I

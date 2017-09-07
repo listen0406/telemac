@@ -1297,8 +1297,9 @@
       INTEGER IASCNOPT
 !
 !     NUMBER OF REFINEMENT LEVELS FOR THE CONVERGENCE STUDY
+!     CURRENT LEVEL
 !
-      INTEGER RLEVELS
+      INTEGER RLEVELS,RLEVEL
 !
 !-----------------------------------------------------------------------
 !
