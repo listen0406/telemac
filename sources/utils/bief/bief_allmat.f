@@ -2,8 +2,7 @@
                      SUBROUTINE BIEF_ALLMAT
 !                    **********************
 !
-     &( MAT , NOM , IELM1 , IELM2 , CFG , TYPDIA , TYPEXT , MESH ,
-     &  REFINE )
+     &( MAT , NOM , IELM1 , IELM2 , CFG , TYPDIA , TYPEXT , MESH )
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -33,6 +32,11 @@
 !+        V7P3
 !+   Allowing several successive allocations of the same BIEF_OBJ.
 !
+!history  J-M HERVOUET (jubilado)
+!+        08/09/2017
+!+        V7P3
+!+   Optional argument REFINE removed.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CFG            |-->| INFORMATION ON STORAGE OF MATRIX
 !|                |   | CFG(1): STORAGE   CFG(2): MATRIX-VECTOR PRODUCT
@@ -57,19 +61,12 @@
       INTEGER         , INTENT(IN)    :: IELM1,IELM2,CFG(2)
       CHARACTER(LEN=1), INTENT(IN)    :: TYPDIA,TYPEXT
       TYPE(BIEF_MESH) , INTENT(IN)    :: MESH
-      INTEGER, INTENT(IN), OPTIONAL   :: REFINE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELMD,REF
 !
       CHARACTER(LEN=6) :: NAME
-!
-      IF(PRESENT(REFINE)) THEN
-        REF=REFINE
-      ELSE
-        REF=0
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !  HEADER COMMON TO ALL OBJECTS
@@ -130,16 +127,9 @@
 !
       NAME = 'X' // NOM(1:5)
 !
-      IF(REF.GT.0) THEN
-        CALL BIEF_ALLVEC(1,MAT%X,NAME,
-     &         BIEF_DIM1_EXT(IELM1,IELM2,CFG(1),TYPEXT,MESH)*4**REF,
-     &         BIEF_DIM2_EXT(IELM1,IELM2,CFG(1),TYPEXT,MESH),
-     &         0,MESH)
-      ELSE
-        CALL BIEF_ALLVEC(1,MAT%X,NAME,
+      CALL BIEF_ALLVEC(1,MAT%X,NAME,
      &            BIEF_DIM1_EXT(IELM1,IELM2,CFG(1),TYPEXT,MESH),
      &            BIEF_DIM2_EXT(IELM1,IELM2,CFG(1),TYPEXT,MESH),0,MESH)
-      ENDIF
 !
 !     TYPE IS FORGOTTEN UNTIL INITIALISATION OF MATRIX
 !     MAT%TYPEXT = TYPEXT(1:1)
@@ -157,4 +147,3 @@
 !
       RETURN
       END
-

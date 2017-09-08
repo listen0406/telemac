@@ -123,7 +123,8 @@
 !+   before, the previous implementation triggered an error because ERR
 !+   was not initialised. Other modifications and simplifications to 
 !+   enable several successive calls allocating the same objects, for
-!+   the refinement procedure.
+!+   the refinement procedure. No more extra argument REF for
+!+   BIEF_ALLVEC and BIEF_ALLMAT.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -470,8 +471,7 @@
       IELMHT = IELMH
 !     AM1 USED FOR THE TRACERS
       IF(NTRAC.GT.0) IELMHT = MAX(IELMHT,IELMT)
-      CALL BIEF_ALLMAT(AM1,'AM1   ',IELMHT,IELMHT,CFG,'Q','Q',MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(AM1,'AM1   ',IELMHT,IELMHT,CFG,'Q','Q',MESH)
 !
       TYP='Q'
       IF(ICONVF(1).NE.ADV_SUP    .AND.
@@ -489,31 +489,24 @@
       IF(EQUA(1:10).EQ.'BOUSSINESQ') THEN
         TYP='Q'
       ENDIF
-      CALL BIEF_ALLMAT(AM2,'AM2   ',IELMUT,IELMUT,CFG,'Q',TYP,MESH,
-     &                 REF)
-      CALL BIEF_ALLMAT(AM3,'AM3   ',IELMUT,IELMUT,CFG,'Q',TYP,MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(AM2,'AM2   ',IELMUT,IELMUT,CFG,'Q',TYP,MESH)
+      CALL BIEF_ALLMAT(AM3,'AM3   ',IELMUT,IELMUT,CFG,'Q',TYP,MESH)
 !
 !  BM1 AND BM2:
 !
-      CALL BIEF_ALLMAT(BM1,'BM1   ',IELMH,IELMU,CFG,'Q','Q',MESH,
-     &                 REF)
-      CALL BIEF_ALLMAT(BM2,'BM2   ',IELMH,IELMU,CFG,'Q','Q',MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(BM1,'BM1   ',IELMH,IELMU,CFG,'Q','Q',MESH)
+      CALL BIEF_ALLMAT(BM2,'BM2   ',IELMH,IELMU,CFG,'Q','Q',MESH)
 !
 !  STORES CV1, BM1 AND BM2 FOR CORRECTION FOR CONTINUITY
 !  BM1S ALWAYS ALLOCATED FOR CALLING CVTRVF IN CASE OF
 !  IMPLICIT ADVECTION SCHEME
 !
-      CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'Q','Q',MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(BM1S,'BM1S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
       IF(CORCON.AND.SOLSYS.EQ.1) THEN
-        CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'Q','Q',MESH,
-     &                   REF)
+        CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'Q','Q',MESH)
         CALL BIEF_ALLVEC(1,CV1S,'CV1S  ',IELMX,1,2,MESH)
       ELSE
-        CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'0','0',MESH,
-     &                   REF)
+        CALL BIEF_ALLMAT(BM2S,'BM2S  ',IELMH,IELMU,CFG,'0','0',MESH)
         CALL BIEF_ALLVEC(1,CV1S,'CV1S  ',0,1,0,MESH)
       ENDIF
 !
@@ -527,18 +520,14 @@
       ENDIF
       IF(EQUA(1:10).EQ.'BOUSSINESQ') IELMC1 = MAX(IELMC1,IELMU)
 !
-      CALL BIEF_ALLMAT(CM1,'CM1   ',IELMC1,IELMC2,CFG,'Q','Q',MESH,
-     &                 REF)
-      CALL BIEF_ALLMAT(CM2,'CM2   ',IELMC1,IELMC2,CFG,'Q','Q',MESH,
-     &                 REF)
-      CALL BIEF_ALLMAT(TM1,'TM1   ',IELMU ,IELMU ,CFG,'Q','Q',MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(CM1,'CM1   ',IELMC1,IELMC2,CFG,'Q','Q',MESH)
+      CALL BIEF_ALLMAT(CM2,'CM2   ',IELMC1,IELMC2,CFG,'Q','Q',MESH)
+      CALL BIEF_ALLMAT(TM1,'TM1   ',IELMU ,IELMU ,CFG,'Q','Q',MESH)
 !
 !  BOUNDARY MATRIX
 !
       IELBX = MAX(IELBU,IELBH,IELBT,IELBK,IELBE)
-      CALL BIEF_ALLMAT(MBOR,'MBOR  ',IELBX,IELBX,CFGBOR,'Q','Q',MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(MBOR,'MBOR  ',IELBX,IELBX,CFGBOR,'Q','Q',MESH)
 !
 !  MATRICES A23 AND A32 USED FOR DIAGONAL-BLOCK PRECONDITIONING
 !  OR FOR THE BOUSSINESQ EQUATIONS
@@ -546,10 +535,8 @@
       TYP = '0'
       IF(3*(SLVPRO%PRECON/3).EQ.SLVPRO%PRECON) TYP = 'Q'
       IF(EQUA(1:10).EQ.'BOUSSINESQ') TYP = 'Q'
-      CALL BIEF_ALLMAT(A23,'A23   ',IELMU,IELMU,CFG,TYP,TYP,MESH,
-     &                 REF)
-      CALL BIEF_ALLMAT(A32,'A32   ',IELMU,IELMU,CFG,TYP,TYP,MESH,
-     &                 REF)
+      CALL BIEF_ALLMAT(A23,'A23   ',IELMU,IELMU,CFG,TYP,TYP,MESH)
+      CALL BIEF_ALLMAT(A32,'A32   ',IELMU,IELMU,CFG,TYP,TYP,MESH)
 !
 ! BLOCK OF THE MATRICES IN PROPAG
 !
@@ -1693,3 +1680,4 @@
 !
       RETURN
       END
+

@@ -512,8 +512,8 @@ files: declarations_parallel.F
   p_dsum.F
   p_ireadi8.F
   p_iwriti8.F
-  p_dmin.F
   p_dmax.F
+  p_dmin.F
   p_ireadi.F
   p_iwriti.F
 
@@ -555,10 +555,10 @@ files: declarations_tomawac.f
   qbbj78.f
   qbrek1.f
   qveg.f
+  gammln.f
   foncro.f
   bornes.f
   qgauss.f
-  gammln.f
   qbrek3.f
   qbrek2.f
   qwind3.f

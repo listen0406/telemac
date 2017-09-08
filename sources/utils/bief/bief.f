@@ -74,7 +74,7 @@
         END SUBROUTINE
 !
         SUBROUTINE BIEF_ALLMAT(MAT,NOM,IELM1,IELM2,CFG,
-     &                         TYPDIA,TYPEXT,MESH,REFINE)
+     &                         TYPDIA,TYPEXT,MESH)
           USE BIEF_DEF
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
@@ -83,7 +83,6 @@
           CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXT
           CHARACTER(LEN=6), INTENT(IN)  :: NOM
           TYPE(BIEF_MESH) , INTENT(IN)  :: MESH
-          INTEGER, INTENT(IN), OPTIONAL :: REFINE
         END SUBROUTINE
 !
         SUBROUTINE BIEF_DEALLOBJ(OBJ)

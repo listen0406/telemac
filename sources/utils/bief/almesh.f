@@ -76,7 +76,7 @@
 !+   by the INTERFACE_PARALLEL
 !
 !history  J-M HERVOUET (EDF R&D, LNHE)
-!+        07/09/2017
+!+        08/09/2017
 !+        V7P3
 !+   New optional argument RLEVEL added. Parts of the subroutine not
 !+   executed when RLEVEL > 0 and NPOIN, NPTFR, NELEM retrieved in
@@ -431,8 +431,7 @@
       STOCFG = CFG(1)
       CFG(1) = 1
       CALL FIRST_ALL_BIEFOBJ(MESH%M)
-      CALL BIEF_ALLMAT(MESH%M,'M     ',IELM,IELM,CFG,'Q','Q',MESH,
-     &                 REFINE)
+      CALL BIEF_ALLMAT(MESH%M,'M     ',IELM,IELM,CFG,'Q','Q',MESH)
       CFG(1) = STOCFG
 !
 !     WORKING MATRIX BY SEGMENT
@@ -440,11 +439,9 @@
       CALL FIRST_ALL_BIEFOBJ(MESH%MSEG)
 !     FROM 5.9 ON, ALWAYS DONE IN 2D (IELM=11,12,13 OR 14)
       IF(CFG(1).EQ.3.OR.10*(IELM/10).EQ.10) THEN
-        CALL BIEF_ALLMAT(MESH%MSEG,'MSEG  ',
-     &                   IELM,IELM,CFG,'Q','Q',MESH,REFINE)
+        CALL BIEF_ALLMAT(MESH%MSEG,'MSEG  ',IELM,IELM,CFG,'Q','Q',MESH)
       ELSE
-        CALL BIEF_ALLMAT(MESH%MSEG,'MSEG  ',
-     &                   IELM,IELM,CFG,'0','0',MESH)
+        CALL BIEF_ALLMAT(MESH%MSEG,'MSEG  ',IELM,IELM,CFG,'0','0',MESH)
       ENDIF
 !
 !     WORKING ARRAY FOR A NOT ASSEMBLED VECTOR
@@ -972,3 +969,4 @@
 !
       RETURN
       END
+

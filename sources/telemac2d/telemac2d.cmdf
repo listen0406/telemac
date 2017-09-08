@@ -818,11 +818,11 @@ files: friction_def.f
   wrihyd.f
   tel4del.f
   sta_dis_cur.f
+  debimp.f
   read_fic_frliq.f
   tr.f
   vit.f
   q.f
-  debimp.f
   conv_mercator_to_degdec.f
   lambert93.f
   conv_lambert_to_degdec.f
@@ -1031,10 +1031,10 @@ files: declarations_tomawac.f
   qbbj78.f
   qbrek1.f
   qveg.f
+  gammln.f
   foncro.f
   bornes.f
   qgauss.f
-  gammln.f
   qbrek3.f
   qbrek2.f
   qwind3.f
