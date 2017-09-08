@@ -43,6 +43,7 @@ MODULE fv_zones
 
    PUBLIC init_zones, calc_zone_areas, copy_to_zone, copy_from_zone
    PUBLIC compute_zone_benthic_fluxes !, distribute_flux_from_zone
+   PUBLIC zone
 
    !#--------------------------------------------------------------------------#
    !# Module Data
