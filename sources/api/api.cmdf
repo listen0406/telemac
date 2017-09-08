@@ -1122,6 +1122,7 @@ path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
   fv_zones.F90
+  fv_aed2_csv_reader.F90
   t3d_aed2.F90
   nametrac_waqtel.F
   yasmi_waq.f

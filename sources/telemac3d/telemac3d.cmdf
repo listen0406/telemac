@@ -1073,6 +1073,7 @@ files: interface_waqtel.f
   declarations_waqtel.f
   point_waqtel.f
   fv_zones.F90
+  fv_aed2_csv_reader.F90
   t3d_aed2.F90
   nametrac_waqtel.F
   exchange_with_atmosphere.f

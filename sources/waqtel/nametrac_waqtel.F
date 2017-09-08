@@ -56,6 +56,7 @@
 ! AED2
 #if defined HAVE_AED2
       CHARACTER(LEN=16),ALLOCATABLE :: NAMESAED2(:)
+      INTEGER I
 #endif
 !
 !-----------------------------------------------------------------------
