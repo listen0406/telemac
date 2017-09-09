@@ -165,7 +165,7 @@
             W2D(IELEM,2)=W3D(IELEM,2)
             W2D(IELEM,3)=W3D(IELEM,3)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,INIFLO,IOPT)
         ELSEIF(IPLAN.EQ.NPLAN) THEN
@@ -176,7 +176,7 @@
             W2D(IELEM,2)=W3D(N3+IELEM,5)
             W2D(IELEM,3)=W3D(N3+IELEM,6)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,INIFLO,IOPT)
         ELSE
@@ -188,7 +188,7 @@
             W2D(IELEM,2)=W3D(N3+IELEM,5)
             W2D(IELEM,3)=W3D(N3+IELEM,6)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,INIFLO,IOPT)
 !         POINTS 1, 2, 3 OF UPPER LEVEL
@@ -198,7 +198,7 @@
             W2D(IELEM,2)=W3D(N4+IELEM,2)
             W2D(IELEM,3)=W3D(N4+IELEM,3)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,.FALSE.,IOPT)
 !                                       !!!!!!!
@@ -315,7 +315,7 @@
 !
 !     HERE 2D FLUXES !!!!!!!!!!!!!
 !
-      CALL FLUX_EF_VF(FLOW,W2D,NSEG2D,NELEM2,
+      CALL FLUX_EF_VF(FLOW,W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                MESH2D%IKLE%I,INIFLO,IOPT)
 !

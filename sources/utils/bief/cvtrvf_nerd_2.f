@@ -277,7 +277,7 @@
 ! DIFFERENT OPTIONS TO COMPUTE THE FLUXES
 !----------------------------------------
 !
-      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,MESH%NELMAX,
      &                MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,IOPT1)
 !

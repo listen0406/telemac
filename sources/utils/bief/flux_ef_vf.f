@@ -2,7 +2,7 @@
                      SUBROUTINE FLUX_EF_VF
 !                    *********************
 !
-     &(FLOW,PHIEL,NSEG,NELEM,ELTSEG,ORISEG,IKLE,INIFLO,IOPT,FN,
+     &(FLOW,PHIEL,NSEG,NELEM,NELMAX,ELTSEG,ORISEG,IKLE,INIFLO,IOPT,FN,
      & YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
 !
 !***********************************************************************
@@ -45,6 +45,11 @@
 !+        V7P3
 !+   Adding flux limitation with two options, EBE or per segment
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        09/09/2017
+!+        V7P3
+!+   Argument NELMAX added for dimensioning arrays, instead of NELEM.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELTSEG         |-->| SEGMENTS OF EVERY TRIANGLE
 !| FLOW           |<--| FLUXES PER SEGMENTS
@@ -53,6 +58,7 @@
 !| INIFLO         |-->| IF(YES) FLOW WILL BE INITIALISED AT 0
 !| IOPT           |-->| OPTION FOR THE CONSTANT PER ELEMENT
 !| NELEM          |-->| NUMBER OF ELEMENTS
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NSEG           |-->| NUMBER OF SEGMENTS
 !| ORISEG         |-->| ORIENTATION OF SEGMENTS OF EVERY TRIANGLE
 !| PHIEL          |-->| PER ELEMENT, FLUXES LEAVING POINTS
@@ -65,15 +71,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)                    :: NSEG,IOPT,NELEM
-      INTEGER, INTENT(IN)                    :: ELTSEG(NELEM,3)
-      INTEGER, INTENT(IN)                    :: ORISEG(NELEM,3)
-      INTEGER, INTENT(IN)                    :: IKLE(NELEM,3)
+      INTEGER, INTENT(IN)                    :: NSEG,IOPT,NELEM,NELMAX
+      INTEGER, INTENT(IN)                    :: ELTSEG(NELMAX,3)
+      INTEGER, INTENT(IN)                    :: ORISEG(NELMAX,3)
+      INTEGER, INTENT(IN)                    :: IKLE(NELMAX,3)
       DOUBLE PRECISION, INTENT(INOUT)        :: FLOW(NSEG)
-      DOUBLE PRECISION, INTENT(IN)           :: PHIEL(NELEM,3)
+      DOUBLE PRECISION, INTENT(IN)           :: PHIEL(NELMAX,3)
       LOGICAL, INTENT(IN)                    :: INIFLO
       TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL   :: FN
-      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIMEBE(NELEM,3)
+      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIMEBE(NELMAX,3)
       DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIM(NSEG)
       LOGICAL, INTENT(IN), OPTIONAL          :: YAFLULIM,YAFLULIMEBE
 !

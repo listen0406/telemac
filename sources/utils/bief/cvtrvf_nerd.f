@@ -132,7 +132,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IOPT1,IOPT2,NPOIN,IPTFR,I1,I2,NITER,NEWREMAIN
-      INTEGER IR,N,NELEM,REMAIN,NSEG
+      INTEGER IR,N,NELEM,NELMAX,REMAIN,NSEG
 !
 !-----------------------------------------------------------------------
 !
@@ -146,6 +146,7 @@
 !-----------------------------------------------------------------------
 !
       NELEM=MESH%NELEM
+      NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
       NPOIN=H%DIM1
 !
@@ -267,7 +268,7 @@
 !                   BUT TO GET THE NON ASSEMBLED FORM MESH%W
 !       COMPUTING FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
 !       FXMAT IS NOT ASSEMBLED IN //
-        CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+        CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,IOPT1)
 !       LIMITATION OF FLUXES (IF REQUESTED, E.G. USED BY SISYPHE)

@@ -2,10 +2,11 @@
                      SUBROUTINE FLUX_EF_VF_2
 !                    ***********************
 !
-     &(PHIEL,NELEM,IKLE,IOPT,NPOIN,FN,FI_I,FSTAR,HN,H,SU,TETA,DFDT)
+     &(PHIEL,NELEM,NELMAX,IKLE,IOPT,NPOIN,FN,FI_I,FSTAR,HN,H,SU,TETA,
+     & DFDT)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    Equivalent of FLUX_EF_VF, the result is given in terms of
@@ -23,6 +24,11 @@
 !+   Simplification, N fluxes taken instead of PSI fluxes to be
 !+   added to the derivative in time when option PSI is asked. IOPT
 !+   is thus no longer used here.
+!
+!history  J-M HERVOUET (jubilado)
+!+        09/09/2017
+!+        V7P3
+!+   Argument NELMAX added, for dimensioning arrays IKLE and PHIEL.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FI_I           |<--| ASSEMBLED CONTRIBUTIONS
@@ -48,10 +54,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: IOPT,NELEM
-      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
+      INTEGER, INTENT(IN)             :: IOPT,NELEM,NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(IN)             :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: PHIEL(NELEM,3)
+      DOUBLE PRECISION, INTENT(IN)    :: PHIEL(NELMAX,3)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FN
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FSTAR(NPOIN),H(NPOIN),HN(NPOIN)

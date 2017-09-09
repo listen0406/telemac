@@ -515,6 +515,7 @@
 !
       IF(NIT.EQ.1.OR.(IOPT1.EQ.3.AND..NOT.LIPS)) THEN
         CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+     &                  MESH%NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
 !                                          N SCHEME FORCED (HERE FOR CFL ONLY)
      &                  MESH%IKLE%I,.TRUE.,2,
@@ -581,6 +582,7 @@
 !
       IF(IOPT1.EQ.3.AND..NOT.LIPS) THEN
         CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+     &                  MESH%NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,IOPT1,T4)
 !       CANCELS FLUXES TO AND FROM MASKED POINTS
@@ -734,7 +736,7 @@
 !
           IF(ICOR.EQ.0) THEN
 !           FN GIVEN FOR FSTAR
-            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
+            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,MESH%NELMAX,
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
 !                                                          FN
@@ -745,7 +747,7 @@
      &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,T4)
           ELSE
 !           FSTAR REALLY GIVEN
-            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
+            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,MESH%NELMAX,
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
 !                                                          FN
@@ -864,7 +866,7 @@
           DFDT(I)=(F%R(I)-T4%R(I))/DDT
         ENDDO
 !
-        CALL FLUX_EF_VF_2(MESH%W%R,MESH%NELEM,
+        CALL FLUX_EF_VF_2(MESH%W%R,MESH%NELEM,MESH%NELMAX,
 !                                                      FN
      &                    MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
 !    &                    FI_I,FSTAR, HN   H

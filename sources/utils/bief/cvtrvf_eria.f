@@ -38,6 +38,11 @@
 !+        V7P3
 !+   Second order in time added.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        09/09/2017
+!+        V7P3
+!+   Treating cases where NELMAX is not equal to NELEM.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
@@ -132,7 +137,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IOPT2,NPOIN,IPTFR,I1,I2,I3,NITER,NEWREMAIN
+      INTEGER I,IOPT2,NPOIN,IPTFR,I1,I2,I3,NITER,NEWREMAIN,NELMAX
       INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG,ISEG
       INTEGER OPTPRE,OPTCOR,ISEG1,ISEG2,ISEG3
 !
@@ -157,6 +162,7 @@
 !     INDIC_CPOS WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !
       NELEM=MESH%NELEM
+      NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
       NPOIN=H%DIM1
       SURDT=1.D0/DT
@@ -285,13 +291,13 @@
 !     COPYING EBE FLUXES INTO FLOPOINT
       DO I=1,NELEM
         FLOP1(I)=MESH%W%R(I)
-        FLOP2(I)=MESH%W%R(I+NELEM)
-        FLOP3(I)=MESH%W%R(I+2*NELEM)
+        FLOP2(I)=MESH%W%R(I+NELMAX)
+        FLOP3(I)=MESH%W%R(I+2*NELMAX)
       ENDDO
 !     ASSEMBLING EBE FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
 !     HARDCODED OPTION 2 (MUST BE THE SAME AS IN POSITIVE_DEPTHS)
 !     FXMAT IS NOT ASSEMBLED IN //
-      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
      &                MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,2)
 !     ASSEMBLING FXMAT IN PARALLEL
@@ -401,8 +407,8 @@
       DO IR=1,REMAIN
         I=INDIC_CPOS(IR)
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !       A PRIORI AVAILABLE VOLUMES
         VOL1=MESH%SURFAC%R(I)*HT%R(I1)*TIERS
         VOL2=MESH%SURFAC%R(I)*HT%R(I2)*TIERS
@@ -435,8 +441,8 @@
       DO IR=1,REMAIN
         I=INDIC_CPOS(IR)
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !       A PRIORI AVAILABLE VOLUMES
         VOL1=MESH%SURFAC%R(I)*HT%R(I1)*TIERS
         VOL2=MESH%SURFAC%R(I)*HT%R(I2)*TIERS
@@ -466,8 +472,8 @@
         I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !       A PRIORI AVAILABLE VOLUMES FOR THIS ELEMENT
 !
@@ -629,8 +635,8 @@
         I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !
         FP1=FLOP1(I)*DTLIM1(I)
         FP2=FLOP2(I)*DTLIM2(I)
@@ -731,8 +737,8 @@
           I=INDIC_CPOS(IR)
 !
           I1=MESH%IKLE%I(I        )
-          I2=MESH%IKLE%I(I  +NELEM)
-          I3=MESH%IKLE%I(I+2*NELEM)
+          I2=MESH%IKLE%I(I  +NELMAX)
+          I3=MESH%IKLE%I(I+2*NELMAX)
 !         LIMITED VOLUMES TRAVELLING BETWEEN POINTS
           FP1=FLOP1(I)*DTLIM1(I)
           FP2=FLOP2(I)*DTLIM2(I)
@@ -771,8 +777,8 @@
           I=INDIC_CPOS(IR)
 !
           I1=MESH%IKLE%I(I        )
-          I2=MESH%IKLE%I(I  +NELEM)
-          I3=MESH%IKLE%I(I+2*NELEM)
+          I2=MESH%IKLE%I(I  +NELMAX)
+          I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !         LIMITED VOLUMES BETWEEN POINTS
 !
@@ -865,8 +871,8 @@
             DO IR=1,REMAIN
               I=INDIC_CPOS(IR)
               I1=MESH%IKLE%I(I        )
-              I2=MESH%IKLE%I(I  +NELEM)
-              I3=MESH%IKLE%I(I+2*NELEM)
+              I2=MESH%IKLE%I(I  +NELMAX)
+              I3=MESH%IKLE%I(I+2*NELMAX)
               LOCALMIN=MIN( F%R(I1), F%R(I2), F%R(I3),
      &                     T3%R(I1),T3%R(I2),T3%R(I3))
               LOCALMAX=MAX( F%R(I1), F%R(I2), F%R(I3),
@@ -898,8 +904,8 @@
 !
               I=INDIC_CPOS(IR)
               I1=MESH%IKLE%I(I        )
-              I2=MESH%IKLE%I(I  +NELEM)
-              I3=MESH%IKLE%I(I+2*NELEM)
+              I2=MESH%IKLE%I(I  +NELMAX)
+              I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !             LIMITED VOLUMES BETWEEN POINTS
 !
@@ -1000,8 +1006,8 @@
 !
               I=INDIC_CPOS(IR)
               I1=MESH%IKLE%I(I        )
-              I2=MESH%IKLE%I(I  +NELEM)
-              I3=MESH%IKLE%I(I+2*NELEM)
+              I2=MESH%IKLE%I(I  +NELMAX)
+              I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !             LIMITED VOLUMES BETWEEN POINTS
 !

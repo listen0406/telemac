@@ -80,10 +80,11 @@
 !+      coordinates, accounting for the fact that the Earth is round.
 !
 !history  J-M HERVOUET (Jubilado)
-!+        06/09/2017
+!+        09/09/2017
 !+        V7P3
 !+   MESH%IKLE%DIM1 replaced with MESH%IKLE%MAXDIM1 in calls to VOISIN,
-!+   VOISIN31 and ELEBD.
+!+   VOISIN31 and ELEBD. NELEM replaced with MESH%ELTSEG%DIM1 in the
+!+   call to COMP_NH_COM_SEG.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
@@ -572,7 +573,8 @@
 !
 !       COMPLETES NH_COM_SEG WITH SEGMENT NUMBERS ONCE ELTSEG IS KNOWN
 !
-        CALL COMP_NH_COM_SEG(MESH%ELTSEG%I,NELEM,MESH%NH_COM_SEG%I,
+        CALL COMP_NH_COM_SEG(MESH%ELTSEG%I,MESH%ELTSEG%DIM1,
+     &                       MESH%NH_COM_SEG%I,
      &                       MESH%NH_COM_SEG%DIM1,MESH%NB_NEIGHB_SEG,
      &                       MESH%NB_NEIGHB_PT_SEG%I,
      &                       MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
@@ -690,3 +692,4 @@
 !
       RETURN
       END
+
