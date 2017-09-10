@@ -5,7 +5,7 @@
      & (WW,WSS,WUP,WDOWN,SOMMEW)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    ENSURES THE TRANSFER OF THE AVERAGE PER LAYER
@@ -86,6 +86,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (jubilado)
+!+        10/09/2017
+!+        V7P3
+!+   Adaptation to cases where MESH3D%NELMAX is not equal to NELEM3.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| SOMMEW         |<->|
 !| WDOWN          |<->|
@@ -109,9 +114,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPLAN, IPLANINF, IPLANSUP
-      INTEGER IAD,  IADINF, IADSUP
-      INTEGER IELEM2, IELEM3, I1, I2, I3
+      INTEGER IPLAN,IPLANINF,IPLANSUP,NELMAX,IAD,IADINF,IADSUP
+      INTEGER IELEM2,IELEM3,I1,I2,I3
 !
       DOUBLE PRECISION :: SURDT,SURNPLANMU
 !
@@ -121,6 +125,7 @@
 !
 !=======================================================================
 !
+      NELMAX=MESH3D%NELMAX
       SURDT=1.D0/DT
       SURNPLANMU=1.D0/(NPLAN-1)
 !
@@ -195,11 +200,11 @@
         DO IELEM2 = 1, NELEM2
            IELEM3 = (IPLAN-1) * NELEM2 + IELEM2
            I1=MESH3D%IKLE%I(IELEM3)
-           I2=MESH3D%IKLE%I(IELEM3+NELEM3)
-           I3=MESH3D%IKLE%I(IELEM3+2*NELEM3)
+           I2=MESH3D%IKLE%I(IELEM3+NELMAX)
+           I3=MESH3D%IKLE%I(IELEM3+2*NELMAX)
            T3_01%R(I1)=T3_01%R(I1)+MESH3D%W%R(IELEM3)
-           T3_01%R(I2)=T3_01%R(I2)+MESH3D%W%R(IELEM3+NELEM3)
-           T3_01%R(I3)=T3_01%R(I3)+MESH3D%W%R(IELEM3+2*NELEM3)
+           T3_01%R(I2)=T3_01%R(I2)+MESH3D%W%R(IELEM3+NELMAX)
+           T3_01%R(I3)=T3_01%R(I3)+MESH3D%W%R(IELEM3+2*NELMAX)
         ENDDO
       ENDDO
 !
@@ -324,3 +329,4 @@
 !
       RETURN
       END
+

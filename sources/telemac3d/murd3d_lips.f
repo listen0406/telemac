@@ -719,7 +719,8 @@
             ENDDO
           ENDIF
 !
-          CALL FLUX_IMP3D(DIM1XB,XB,NELEM3,ELTSEG,ORISEG,FXMATPAR,
+          CALL FLUX_IMP3D(DIM1XB,XB,NELEM3,MESH3D%NELMAX,
+     &                    ELTSEG,ORISEG,FXMATPAR,
      &                    MESH3D%NSEG,IKLE3,NPOIN3,FNSUB,FI_I%R,
 !                                         DFDT
      &                    MESH3D%SURFAC%R,TRA02,TETAF_VAR,

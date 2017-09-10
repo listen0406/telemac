@@ -94,9 +94,10 @@
 !+   TRAV3%ADR(10)%P is already used for S0F2.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        04/09/2017
+!+        10/09/2017
 !+        V7P3
 !+   OPTADV transmitted to MURD3D_POS instead of a hardcoded 2.
+!+   Adaptations for cases where NELMAX is not equal to NELEM
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AFBORF         |-->| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
@@ -294,7 +295,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IP,K,IPTFR,IS,I,IIS,PARA,DIM1X
+      INTEGER IP,K,IPTFR,IS,I,IIS,PARA,DIM1X,NELMAX
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
       DOUBLE PRECISION STOFD,TETASUPG
       CHARACTER(LEN=1) :: S0FTYPR,NUZTYPR
@@ -307,6 +308,8 @@
       LOGICAL YADIRFLU,YASCE,VELOCITY,YARAIN
 !
 !***********************************************************************
+!
+      NELMAX=MESH3D%NELMAX
 !
 !     FOR DIMENSIONING XA AND XB IN MURD3D.
 !
@@ -475,7 +478,7 @@
      &              MMURD,MMURD%D%R,MMURD%X%R,DIM1X,
      &              T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
      &              IKLE3%I,MESH2D,MESH3D,
-     &              NELEM3,NPOIN3,DT,SCHCF,LV,MSK,MASKEL%R,INFOR,
+     &              NELEM3,NELMAX,NPOIN3,DT,SCHCF,LV,MSK,MASKEL%R,INFOR,
      &              CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
      &              SOURCES,FSCE,RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,
      &              TRAV3%ADR(5)%P,TRAV3%ADR(6)%P,MASKPT%R,OPTBAN,
@@ -501,7 +504,7 @@
      &              MESH3D%M,MESH3D%M%D%R,MESH3D%M%X%R,DIM1X,
      &              T3_02%R,T3_03%R,T3_04%R,T3_02,T3_03,T3_04,
      &              IKLE3%I,MESH2D,MESH3D,
-     &              NELEM3,NPOIN3,DT,SCHCF,LV,MSK,MASKEL%R,INFOR,
+     &              NELEM3,NELMAX,NPOIN3,DT,SCHCF,LV,MSK,MASKEL%R,INFOR,
      &              CALFLU,FLUXF,FLUEXT%R,S0F2,NSCE,ISCE,KSCE,
      &              SOURCES,FSCE,
      &              RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,

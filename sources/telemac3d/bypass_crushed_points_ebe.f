@@ -3,10 +3,10 @@
 !                    ************************************
 !
      &(VOLU,SVOLU,VOLUN,SVOLUN,FLUX,TRA01,MESH2,MESH3,
-     & NPOIN3,NELEM2,NELEM3,NPLAN,IKLE)
+     & NPOIN3,NELEM2,NELEM3,NELMAX,NPLAN,IKLE)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    BYPASSES FLUXES TO POINTS THAT WILL REMAIN WITH
@@ -62,6 +62,7 @@
 !| MESH3          |<->| 3D MESH
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| SVOLU          |-->| BIEF_OBJ STRUCTURE, WITH SVOLU%R=VOLU
@@ -80,7 +81,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN3,NELEM3,NELEM2,NPLAN
-      INTEGER, INTENT(IN)             :: IKLE(NELEM3,6)
+      INTEGER, INTENT(IN)             :: NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,6)
 !
       DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
 !

@@ -3,13 +3,13 @@
 !                    ****************
 !
      & (AUBORL,LIUBOL,
-     &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELEM2,
+     &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELEM2,NELMAX2,
      &  U,V,W,NBOR,NPOIN2,NPLAN,NPTFR,
      &  DNUVIH,DNUVIV,KARMAN,LISRUL,KFROTL,
      &  KENT,KENTU,KSORT,KADH,KLOG,UETCAL,NONHYD,UTANG,MESH2D)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES U STAR AND AUBOR.
@@ -41,6 +41,11 @@
 !+        V7P1
 !+   Avoiding divisions by 0 in the smooth regime section.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+   Adding the argument NELMAX2 for dimensioning IKLE.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AUBORL         |---|
 !| DISBOR         |-->| DISTANCE AU BORD DES POINTS VOISINS DU BORD
@@ -60,7 +65,8 @@
 !| MESH2D         |---|
 !| NBOR           |-->| ADRESSES DES POINTS DE BORD
 !| NELBOR         |---|
-!| NELEM2         |---|
+!| NELEM2         |-->| NUMBER OF ELEMENTS IN THE 2D MESH.
+!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH.
 !| NONHYD         |---|
 !| NPLAN          |-->| NOMBRE DE PLANS  DU MAILLAGE 3D
 !| NPOIN2         |-->| NOMBRE DE POINTS DU MAILLAGE 2D
@@ -79,16 +85,15 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPTFR,NPLAN,NPOIN2,KENTU,NELEM2
+      INTEGER, INTENT(IN) :: NPTFR,NPLAN,NPOIN2,KENTU,NELEM2,NELMAX2
       INTEGER, INTENT(IN) :: LISRUL,KENT,KSORT,KADH,KLOG,KFROTL
 !
       INTEGER, INTENT(INOUT) :: LIUBOL(NPTFR,NPLAN)
 !
       INTEGER, INTENT(IN) :: NBOR(NPTFR),NELBOR(NPTFR),NULONE(NPTFR)
-      INTEGER, INTENT(IN) :: IKLE(NELEM2,3)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX2,3)
 !
       DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN) :: W(NPOIN2,NPLAN)

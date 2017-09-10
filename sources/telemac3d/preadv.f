@@ -244,7 +244,8 @@
 !         NOT PROGRAMMED YET FOR TETRAHEDRA !!!!!!!!!!
           CALL BYPASS_CRUSHED_POINTS_EBE(VOLU%R,VOLU,VOLUN%R,VOLUN,
      &                                   MMURD%X%R,T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,NELEM2,NELEM3,NPLAN,
+     &                                   NPOIN3,NELEM2,NELEM3,
+     &                                   MESH3D%NELMAX,NPLAN,
      &                                   MESH3D%IKLE%I)
 !         OFF-DIAGONAL TERMS MODIFIED, SO DIAGONAL CHANGED ACCORDINGLY
           CALL DIAG_MURD(MMURD%D%R,MMURD%X%R,NELEM3,MESH3D%NELMAX,

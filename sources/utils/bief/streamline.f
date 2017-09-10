@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! BIEF 7.2
+! BIEF 7.3
 !***********************************************************************
 !
 !brief    MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC2D (OR TELEMAC3D)
@@ -1392,12 +1392,11 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 ,NELMAX2, NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA)
 !
 !***********************************************************************
-! BIEF VERSION 6.2           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
+! BIEF VERSION 7.3
 !
 ! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE
 ! 12/10/05 : BUG CORRIGE, VOIR VARIABLE IELE QUI ETAIT AVANT IEL
@@ -1474,9 +1473,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -1487,7 +1486,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD,SIGMA
@@ -2166,7 +2165,7 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA,VISCVI,STOCHA)
 !
 !***********************************************************************
@@ -2225,8 +2224,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,STOCHA
-      INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK,NELMAX2
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -2237,7 +2236,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD,SIGMA
@@ -2948,7 +2947,7 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -3011,7 +3010,8 @@
 ! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
 ! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            |
+! |    NELEM2      | -->| NUMBER OF ELEMENTS IN THE 2D MESH  
+! |    NELMAX2     | -->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH
 ! |    NPLAN       | -->| NOMBRE DE PLANS.                             |
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
 ! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
@@ -3030,9 +3030,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -3043,7 +3043,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
@@ -3622,12 +3622,11 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 7.0           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
+! BIEF VERSION 7.3
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -3670,7 +3669,7 @@
 ! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
 ! |    DT          | -->| PAS DE TEMPS.                                |
 ! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          |                   |
+! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          
 ! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
 ! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
 ! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
@@ -3706,9 +3705,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -3720,19 +3719,17 @@
       DOUBLE PRECISION, INTENT(IN)    :: ZSTAR(NPLAN+1)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
-      LOGICAL, INTENT(IN)             :: ADD
+      LOGICAL         , INTENT(IN)    :: ADD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELE,ISO,ISPDONE,NSP,NSPMAX
-      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
-      INTEGER IETP1
+      INTEGER IELE,ISO,ISPDONE,NSP,NSPMAX,IETP1
+      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
 !
-      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM
-      DOUBLE PRECISION PAS2
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM,PAS2
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
@@ -4364,12 +4361,11 @@
      &( U , V , W , F , DT , NRK , X , Y , ZSTAR , FREQ ,IKLE2 ,IBOR ,
      &  XPLOT , YPLOT , ZPLOT  , FPLOT,DX , DY , DZ , DF,
      &  SHP   , SHZ   , SHF    , ELT    , ETA ,
-     &  FRE   , NPLOT , NPOIN2 , NELEM2 , NPLAN , NF,SURDET ,
+     &  FRE   , NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , NF,SURDET ,
      &  SENS  , IFAPAR, NCHDIM ,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 6.3           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
+! BIEF VERSION 7.3
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -4448,9 +4444,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NF
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NF,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: V(NPOIN2,NPLAN,NF)
@@ -4467,7 +4463,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT),DF(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT),FRE(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
@@ -6919,7 +6915,7 @@
      & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
 !
 !***********************************************************************
-! BIEF VERSION 7.1
+! BIEF VERSION 7.3
 !***********************************************************************
 !
 !brief    Computes characteristic pathlines and interpolates functions
@@ -6946,6 +6942,11 @@
 !+        V7P1
 !+   Argument NRK added, it was hardcoded to 3. It is the
 !+   number of sub-steps to do the characteristic pathline.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+   Argument NELMAX added to SCHAR41_SIGMA
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -7166,7 +7167,7 @@
           STOP
         ENDIF
 !
-        WRITE(LU,*) 'USING STREAMLINE VERSION 7.2 FOR CHARACTERISTICS'
+        WRITE(LU,*) 'USING STREAMLINE VERSION 7.3 FOR CHARACTERISTICS'
 !
 !       NOW THE VERY NECESSARY INITIALISATION PROCEDURES
 !
@@ -7282,7 +7283,7 @@
           CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,NPOIN2,
-     &                    NELEM,NPLAN,SURDET,SENS,MESH%IFAPAR%I,
+     &                    NELEM,NELMAX,NPLAN,SURDET,SENS,MESH%IFAPAR%I,
      &                    NCHDIM,NCHARA,ADD,SIGMA,VISC,STOCHA)
         ELSE
           IF(PERIO.AND..NOT.SIGMA) THEN
@@ -7291,13 +7292,13 @@
      &                           Y,ZSTAR,FREQ,IKLE,IFABOR,
      &                           XCONV,YCONV,ZCONV,FCONV,DX,DY,
      &                           DZ,DF,SHP,SHZ,SHF,ELT,ETA,FRE,NPLOT,
-     &                           NPOIN2,NELEM,NPLAN,NF,SURDET,SENS,
-     &                           MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
+     &                           NPOIN2,NELEM,NELMAX,NPLAN,NF,SURDET,
+     &                           SENS,MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
             ELSE
               CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                        IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                        DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,
-     &                        NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                        NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                        MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
             ENDIF
           ELSEIF(.NOT.PERIO) THEN
@@ -7306,13 +7307,13 @@
               CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,
-     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
             ELSE
               CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,
-     &                    NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                    NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                    MESH%IFAPAR%I,NCHDIM,NCHARA,ADD,SIGMA)
             ENDIF
           ELSE
@@ -7531,7 +7532,7 @@
                 CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV,
-     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA,
      &                          VISC,STOCHA)
               ELSE
@@ -7542,16 +7543,16 @@
      &                                 XCONV,YCONV,ZCONV,FCONV,
      &                                 DX,DY,DZ,DF,SHPBUF,SHZBUF,SHFBUF,
      &                                 ELTBUF,ETABUF,FREBUF,NARRV,
-     &                                 NPOIN2,NELEM,NPLAN,NF,SURDET,
-     &                                 SENS,MESH%IFAPAR%I,
+     &                                 NPOIN2,NELEM,NELMAX,NPLAN,NF,
+     &                                 SURDET,SENS,MESH%IFAPAR%I,
      &                                 NCHDIM,NARRV,.TRUE.)
                   ELSE
                     CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                              IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                              DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,
-     &                              NARRV,NPOIN2,NELEM,NPLAN,SURDET,
-     &                              SENS,MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                              .TRUE.)
+     &                              NARRV,NPOIN2,NELEM,NELMAX,NPLAN,
+     &                              SURDET,SENS,MESH%IFAPAR%I,NCHDIM,
+     &                              NARRV,.TRUE.)
                   ENDIF
                 ELSEIF(.NOT.PERIO) THEN
                   IF(SIGMA) THEN
@@ -7559,14 +7560,14 @@
                     CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,
      &                                ZSTAR,Z,IKLE,IFABOR,XCONV,YCONV,
      &                                ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
-     &                                ELTBUF,ETABUF,NARRV,
-     &                                NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                                ELTBUF,ETABUF,NARRV,NPOIN2,
+     &                                NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                                MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
                   ELSE
                     CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV,
-     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA)
                   ENDIF
                 ELSE

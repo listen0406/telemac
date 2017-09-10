@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(IFABOR,LIUBOF,LIUBOL,LIUBOS,KP1BOR,NELBOR,NULONE,
-     & IKLE2,NELEM2,NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
+     & IKLE2,NELEM2,NELMAX2,NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -46,6 +46,7 @@
 !| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
 !|                |   | ELEMENT.
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
+!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NETAGE         |-->| NUMBER OF PLANES - 1
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
@@ -66,11 +67,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)          :: NELEM2,NPOIN2,NETAGE,NPLAN,TRANSF
-      INTEGER, INTENT(IN)          :: NPTFR,KLOG
-      INTEGER, INTENT(INOUT)       :: IFABOR(NELEM2,5,NETAGE)
+      INTEGER, INTENT(IN)          :: NPTFR,KLOG,NELMAX2
+      INTEGER, INTENT(INOUT)       :: IFABOR(NELMAX2,5,NETAGE)
       INTEGER, INTENT(IN)          :: LIUBOF(NPOIN2),LIUBOS(NPOIN2)
       INTEGER, INTENT(IN)          :: LIUBOL(NPTFR,NPLAN)
-      INTEGER, INTENT(IN)          :: IKLE2(NELEM2,3)
+      INTEGER, INTENT(IN)          :: IKLE2(NELMAX2,3)
       INTEGER, INTENT(IN)          :: NULONE(NPTFR,2)
       INTEGER, INTENT(IN)          :: KP1BOR(NPTFR), NELBOR(NPTFR)
 !

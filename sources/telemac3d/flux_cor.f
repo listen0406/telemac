@@ -3,10 +3,10 @@
 !                    *******************
 !
      &(FC,FINSUB,FI_I,ZSTART,ZEND,DFDT,XB,DIM1XB,TETA,IKLE3,
-     & MESH3,NELEM3,NPOIN3,IELM3,SCHCF)
+     & MESH3,NELEM3,NELMAX,NPOIN3,IELM3,SCHCF)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    Computation of fluxes with PSI limitation for the corrector step.
@@ -25,6 +25,11 @@
 !+    N fluxes used instead of PSI fluxes when computing the flux
 !+    contribution to be added to the derivative in time.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+    Adding argument NELMAX for dimensioning IKLE3.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DFDT           |-->| DERIVATIVE IN TIME (F*-FN/DT) FOR THE ACTUAL TIME-STEP
 !| DIM1XB         |-->| FIRST DIMENSION OF XB
@@ -35,6 +40,7 @@
 !| IKLE3          |-->| GLOBAL 3D CONNECTIVITY
 !| MESH3          |<->| 3D MESH
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| SCHCF          |-->| ADVECTION SCHEME FOR F
 !| TETA           |-->| IMPLICITATION COEFFICIENT
@@ -52,10 +58,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3
+      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,NELMAX
       INTEGER, INTENT(IN)             :: IELM3,DIM1XB
 !                                                     6 OR 4
-      INTEGER, INTENT(IN)             :: IKLE3(NELEM3,*)
+      INTEGER, INTENT(IN)             :: IKLE3(NELMAX,*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN3),FINSUB(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN3)

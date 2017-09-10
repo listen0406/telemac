@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief
@@ -218,6 +218,11 @@
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+   Adding NELMAX2 in list of arguments of ifab3d, ifab3dt and TBORD.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -462,7 +467,7 @@
      &   (MESH3D%IFABOR%I,LIUBOF%I,LIUBOL%I,LIUBOS%I,
      &    MESH2D%KP1BOR%I,MESH2D%NELBOR%I,
      &    MESH2D%NULONE%I,IKLE2%I,
-     &    NELEM2,NPOIN2,NPTFR2,NPLAN,NETAGE,
+     &    NELEM2,NELMAX2,NPOIN2,NPTFR2,NPLAN,NETAGE,
      &    KLOG,TRANSF)
       ELSEIF(IELM3.EQ.51) THEN
         CALL IFAB3DT
@@ -470,7 +475,7 @@
      &    MESH2D%IFABOR%I,LIUBOF%I,LIUBOL%I,LIUBOS%I,
      &    MESH2D%KP1BOR%I,MESH2D%NELBOR%I,
      &    MESH2D%NULONE%I,IKLE2%I,IKLE3%I,
-     &    NELEM2,MESH3D%NELMAX,NPOIN2,NPTFR2,NPLAN,NETAGE,
+     &    NELEM2,NELMAX2,MESH3D%NELMAX,NPOIN2,NPTFR2,NPLAN,NETAGE,
      &    KLOG,TRANSF)
       ENDIF
 !
@@ -479,8 +484,8 @@
       CALL CHECK(IKLE2%I,NBOR2%I,MESH2D%NELBOR%I,MESH3D%IKLBOR%I,
      &           MESH3D%NELEB,MESH3D%NELEBX,
      &           IKLE3%I,MESH3D%NELBOR%I,MESH3D%NULONE%I,
-     &           MESH3D%NULONE%DIM1,MESH3D%NULONE%DIM2,
-     &           NBOR3%I,NELEM2,NPOIN2,NPTFR2,NELEM3,NPTFR3,LISTIN)
+     &           MESH3D%NULONE%DIM1,MESH3D%NULONE%DIM2,NBOR3%I,
+     &           NELMAX2,NPOIN2,NPTFR2,MESH3D%NELMAX,NPTFR3,LISTIN)
 !
 ! LOOKS FOR THE BOTTOM AND BOTTOM FRICTION VARIABLES IN THE GEOMETRY FILE
 !
@@ -1891,7 +1896,7 @@
       CALL TBORD(AUBORL%R,LIUBOL%I,
      &           RUGOL%R,
      &           MESH2D%DISBOR%R,MESH2D%NELBOR%I,MESH2D%NULONE%I,
-     &           MESH2D%IKLE%I,NELEM2,
+     &           MESH2D%IKLE%I,NELEM2,NELMAX2,
      &           U%R,V%R,W%R,
      &           NBOR2%I,NPOIN2,NPLAN,NPTFR2,DNUVIH,DNUVIV,
      &           KARMAN,LISRUL,KFROTL,

@@ -80,7 +80,7 @@
 !+      coordinates, accounting for the fact that the Earth is round.
 !
 !history  J-M HERVOUET (Jubilado)
-!+        09/09/2017
+!+        10/09/2017
 !+        V7P3
 !+   MESH%IKLE%DIM1 replaced with MESH%IKLE%MAXDIM1 in calls to VOISIN,
 !+   VOISIN31 and ELEBD. NELEM replaced with MESH%ELTSEG%DIM1 in the
@@ -266,7 +266,7 @@
         CALL ELEB3D(MESH%IKLE%I,MESH%NBOR%I,
      &              MESH%NELBOR%I,MESH%IKLBOR%I,
      &              MESH%NELEB,MESH%NELEBX,
-     &              MESH%NULONE%I,NELEM2,NPOIN2,NPLAN,NPLAN-1,NPTFR2)
+     &              MESH%NULONE%I,NELMAX2,NPOIN2,NPLAN,NPLAN-1,NPTFR2)
 !
       ELSEIF(IELM.EQ.51) THEN
 !
@@ -277,7 +277,7 @@
 !         THIS IS FOR CALLING STOSEG
           CALL ELEB3DT(MESH%IKLE%I,MESH%NBOR%I,MESH%NELBOR%I,
      &                 MESH2D%NELBOR%I,MESH%IKLBOR%I,
-     &                 MESH%NELEB,MESH%NELEBX,MESH%NULONE%I,NELEM2,
+     &                 MESH%NELEB,MESH%NELEBX,MESH%NULONE%I,NELMAX2,
      &                 NPOIN2,NPLAN,NPLAN-1,NPTFR2,
      &                 MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX)
         ELSE
