@@ -3,10 +3,10 @@
 !                    *****************
 !
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   D,C,
-     & IKLE,NELEM,NELMAX,NDIAG)
+     & IKLE,NELEM,NELMAX,NDIAG,STOX)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    OPERATIONS ON MATRICES WITH P1 PRISMS
@@ -69,10 +69,10 @@
 !+     XA(IELEM,29)  ---->  A(6,4)
 !+     XA(IELEM,30)  ---->  A(6,5)
 !
-!history  J-M HERVOUET (LNHE)     ; F  LEPEINTRE (LNH)
+!history  J-M HERVOUET (LNHE) ; F  LEPEINTRE (LNH)
 !+        09/07/2008
 !+        V5P9
-!+
+!+   First version dates back to a long time ago...  
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -86,6 +86,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (LNHE)
+!+        11/09/2017
+!+        V7P3
+!+   Adding the argument STOX  
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
 !| D              |-->| A DIAGONAL MATRIX
@@ -96,6 +101,8 @@
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| OP             |-->| OPERATION TO BE DONE (SEE ABOVE)
+!| STOX           |-->| STORAGE MODE OF OFF-DIAGONAL TERMS
+!|                |   | 1: XM(NELMAX,*) 2: XM(*,NELMAX)
 !| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
 !|                |   | TYPDIM = 'Q' : ANY VALUE
 !|                |   | TYPDIM = 'I' : IDENTITY
@@ -123,7 +130,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NELEM,NELMAX,NDIAG
+      INTEGER, INTENT(IN) :: NELEM,NELMAX,NDIAG,STOX
       INTEGER, INTENT(IN) :: IKLE(NELMAX,6)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
       DOUBLE PRECISION, INTENT(IN)    :: DN(*),D(*),XN(NELMAX,*)
@@ -139,6 +146,25 @@
 !
 !-----------------------------------------------------------------------
 !
+!     CHECKING THE OFF-DIAGONAL STORAGE...
+!
+      IF(STOX.EQ.2.AND.OP(3:8).NE.'N     ') THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'OM4141 (BIEF) : STOCKAGE EXTRADIAGONAL 2'
+          WRITE(LU,*) '                NON PROGRAMME'
+          WRITE(LU,*) '                AVEC OPERATION ',OP
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'OM4141 (BIEF): OFF-DIAGONAL STORAGE 2'
+          WRITE(LU,*) '               NOT IMPLEMENTED'
+          WRITE(LU,*) '               WITH OPERATION ',OP
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       IF(OP(3:8).EQ.'N     ') THEN
 !
         IF(TYPDIN(1:1).EQ.'Q') THEN
@@ -146,8 +172,8 @@
         ELSEIF(TYPDIN(1:1).EQ.'I'.OR.TYPDIN(1:1).EQ.'0') THEN
 !         NOTHING TO DO, ONLY NEEDS TO COPY TYPDIN
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,5) TYPDIN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,6) TYPDIN(1:1)
+           IF(LNG.EQ.1) WRITE(LU,5) TYPDIN(1:1)
+           IF(LNG.EQ.2) WRITE(LU,6) TYPDIN(1:1)
 5          FORMAT(1X,'OM4141 (BIEF) : TYPDIN INCONNU :',A1)
 6          FORMAT(1X,'OM4141 (BIEF) : TYPDIN UNKNOWN :',A1)
            CALL PLANTE(1)
@@ -156,13 +182,25 @@
         TYPDIM(1:1)=TYPDIN(1:1)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-          DO I=1,15
-            CALL OV( 'X=Y     ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
-          ENDDO ! I
+          IF(STOX.EQ.2) THEN
+!           SLICING THE COPY WOULD MAKE TOO MANY LOOPS, THE WHOLE COPIED
+!           EVEN IF NELMAX MAY BE LARGER THAN NELEM
+            CALL OV( 'X=Y     ',XM,XN,Z,C,15*NELMAX)
+          ELSE
+            DO I=1,15
+              CALL OV( 'X=Y     ',XM(1,I),XN(1,I),Z,C,NELEM)
+            ENDDO
+          ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
-          DO I=1,30
-            CALL OV( 'X=Y     ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
-          ENDDO ! I
+          IF(STOX.EQ.2) THEN
+!           SLICING THE COPY WOULD MAKE TOO MANY LOOPS, THE WHOLE COPIED
+!           EVEN IF NELMAX MAY BE LARGER THAN NELEM
+            CALL OV( 'X=Y     ' ,XM,XN,Z,C,30*NELMAX)
+          ELSE
+            DO I=1,30
+              CALL OV( 'X=Y     ' ,XM(1,I),XN(1,I),Z,C,NELEM)
+            ENDDO
+          ENDIF
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
@@ -557,52 +595,13 @@
         CALL OV( 'X=C     ' , DM , Y , Z , 0.D0 , NDIAG )
 !
         IF(TYPEXM(1:1).EQ.'S') THEN
-          CALL OV( 'X=C     ' , XM(1,1 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,2 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,3 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,4 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,5 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,6 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,7 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,8 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,9 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,10) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,11) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,12) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,13) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,14) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,15) , Y , Z , 0.D0 , NELEM )
+          DO I=1,15
+            CALL OV( 'X=C     ' , XM(1,I) , Y , Z , 0.D0 , NELEM )
+          ENDDO
         ELSEIF(TYPEXM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=C     ' , XM(1,1 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,2 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,3 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,4 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,5 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,6 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,7 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,8 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,9 ) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,10) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,11) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,12) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,13) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,14) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,15) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,16) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,17) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,18) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,19) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,20) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,21) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,22) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,23) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,24) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,25) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,26) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,27) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,28) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,29) , Y , Z , 0.D0 , NELEM )
-          CALL OV( 'X=C     ' , XM(1,30) , Y , Z , 0.D0 , NELEM )
+          DO I=1,30
+            CALL OV( 'X=C     ' , XM(1,I) , Y , Z , 0.D0 , NELEM )
+          ENDDO
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,710) TYPEXM(1:1)
           IF (LNG.EQ.2) WRITE(LU,711) TYPEXM(1:1)
@@ -620,21 +619,9 @@
       ELSEIF(OP(3:8).EQ.'X(M)  ') THEN
 !
         IF(TYPEXM(1:1).EQ.'S') THEN
-          CALL OV( 'X=Y     ' , XM(1,16) , XM(1, 1) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,17) , XM(1, 2) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,18) , XM(1, 3) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,19) , XM(1, 4) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,20) , XM(1, 5) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,21) , XM(1, 6) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,22) , XM(1, 7) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,23) , XM(1, 8) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,24) , XM(1, 9) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,25) , XM(1,10) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,26) , XM(1,11) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,27) , XM(1,12) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,28) , XM(1,13) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,29) , XM(1,14) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,30) , XM(1,15) , Z , C , NELEM )
+          DO I=1,15
+            CALL OV( 'X=Y     ',XM(1,I+15),XM(1,I),Z,C,NELEM)
+          ENDDO
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,810) TYPEXM(1:1)
           IF (LNG.EQ.2) WRITE(LU,811) TYPEXM(1:1)
@@ -667,7 +654,7 @@
       IF(J.GT.0) THEN
         DO I = 1,J
           CALL OV ( 'X=XY    ' , XM(1,I) , D , Z , C , NELEM )
-        ENDDO ! I
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------

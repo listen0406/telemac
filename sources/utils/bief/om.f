@@ -407,7 +407,7 @@
 !
           CALL OM4141(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
      &                NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
-     &                IKLE,NELEM,NELMAX,NDIAGM)
+     &                IKLE,NELEM,NELMAX,NDIAGM,M%STOX)
 !
         ELSEIF(IELN1.EQ.71.AND.IELN2.EQ.71) THEN
 !

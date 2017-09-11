@@ -3898,11 +3898,11 @@
 !
         SUBROUTINE OM4141(OP ,  DM,TYPDIM,XM,TYPEXM,
      &                    DN,TYPDIN,XN,TYPEXN,   D,C,
-     &                    IKLE,NELEM,NELMAX,NDIAG)
+     &                    IKLE,NELEM,NELMAX,NDIAG,STOX)
           USE BIEF_DEF
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          INTEGER, INTENT(IN) :: NELEM,NELMAX,NDIAG
+          INTEGER, INTENT(IN) :: NELEM,NELMAX,NDIAG,STOX
           INTEGER, INTENT(IN) :: IKLE(NELMAX,6)
           CHARACTER(LEN=8), INTENT(IN)    :: OP
           DOUBLE PRECISION, INTENT(IN)    :: DN(*),D(*),XN(NELMAX,*)
