@@ -118,6 +118,7 @@
           IOPT=2
           CALL FLUX_EF_VF_3D(FLODEL%R,MESH2D%W%R,MESH3D%W%R,
      &                       MESH2D%NSEG,MESH3D%NSEG,MESH2D%NELEM,
+     &                       MESH2D%NELMAX,
      &                       MESH3D%NELEM,MESH2D,.TRUE.,IOPT,1,
      &                       IELM3,NPLAN,MESH3D%IKLE%I,MESH3D%NELMAX,
      &                       MESH3D%KNOLG%I)

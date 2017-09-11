@@ -637,7 +637,7 @@
 !=======================================================================
 !
       CALL MAKE_ZCONV(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,TETAZCOMP,TETAH,
-     &                NELEM2,OPTBAN,MESH2D%IKLE%I,MESH2D)
+     &                NELEM2,NELMAX2,OPTBAN,MESH2D%IKLE%I,MESH2D)
 !
 !=======================================================================
 !     COMPUTES NEW VELOCITIES

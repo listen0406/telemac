@@ -220,9 +220,10 @@
 !+   by the INTERFACE_PARALLEL
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        10/09/2017
+!+        11/09/2017
 !+        V7P3
-!+   Adding NELMAX2 in list of arguments of ifab3d, ifab3dt and TBORD.
+!+   Adding NELMAX2 in list of arguments of ifab3d, ifab3dt, TBORD,
+!+   flux_ef_vf_3d and make_zconv.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1348,8 +1349,8 @@
      &              UNSV2D,T2_01,NPOIN2,OPTBAN,SVIDE)
 !       COMPUTING OLD ZCONV AND GRAZCO
         CALL MAKE_ZCONV(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,
-     &                  TETAZCOMP,TETAH,
-     &                  NELEM2,OPTBAN,MESH2D%IKLE%I,MESH2D)
+     &                  TETAZCOMP,TETAH,NELEM2,NELMAX2,
+     &                  OPTBAN,MESH2D%IKLE%I,MESH2D)
 !       RESETTING NEW ZFLATS AND GRADZS
         CALL FSGRAD(GRADZS,ZFLATS,Z(NPOIN3-NPOIN2+1:NPOIN3),
      &              ZF,IELM2H,MESH2D,MSK,MASKEL,
@@ -2332,7 +2333,7 @@
      &            UCONV,VCONV,SVIDE,MESH3D,MSK,MASKEL)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VECTOR'
       CALL FLUX_EF_VF_3D(FLODEL%R,MESH2D%W%R,MESH3D%W%R,
-     &                   MESH2D%NSEG,MESH3D%NSEG,NELEM2,
+     &                   MESH2D%NSEG,MESH3D%NSEG,NELEM2,NELMAX2,
      &                   MESH3D%NELEM,MESH2D,.TRUE.,
      &                   2,2,MESH3D%TYPELM+1,NPLAN,
 !                          2: HORIZONTAL FLUXES FROM TOP TO BOTTOM

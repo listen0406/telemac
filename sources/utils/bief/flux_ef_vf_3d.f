@@ -2,11 +2,11 @@
                      SUBROUTINE FLUX_EF_VF_3D
 !                    ************************
 !
-     &(FLOW,W2D,W3D,NSEG2D,NSEG3D,NELEM2,NELEM3,MESH2D,INIFLO,
+     &(FLOW,W2D,W3D,NSEG2D,NSEG3D,NELEM2,NELMAX2,NELEM3,MESH2D,INIFLO,
      & IOPT,SENS,IELM3,NPLAN,IKLE,NELMAX,KNOLG)
 !
 !***********************************************************************
-! BIEF   V6P2                                   21/08/2010
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    The 3D Element By Element fluxes leaving points are grouped
@@ -50,6 +50,11 @@
 !+        V6P2
 !+   Computation of fluxes and assembly swapped in intermediate planes.
 !
+!history  J.-M. HERVOUET (LNHE)
+!+        11/09/2017
+!+        V7P3
+!+   Argument NELMAX2 added for dimensioning arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FLOW           |<--| FLUX
 !| IELM3          |-->| DISCRETISATION IN 3D
@@ -62,6 +67,7 @@
 !|                |   | UP TO NPOIN2)
 !| MESH2D         |-->| 2D MESH
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
+!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS (SEE IKLE)
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
@@ -84,14 +90,15 @@
       INTEGER, INTENT(IN)             :: NSEG2D,NSEG3D,NELEM2,NELEM3
 !                                             *=NSEG2D*NPLAN+NPOIN2*NETAGE
       INTEGER, INTENT(IN)             :: IOPT,SENS,IELM3,NPLAN,NELMAX
+      INTEGER, INTENT(IN)             :: NELMAX2
 !                                                    6 IF IELM3=41
 !                                                    4 IF IELM3=51
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLOW(NSEG3D)
 !                                                   6 IF IELM3=41
 !                                                   4 IF IELM3=51
-      DOUBLE PRECISION, INTENT(IN)    :: W3D(NELEM3,*)
-      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3)
+      DOUBLE PRECISION, INTENT(IN)    :: W3D(NELMAX,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELMAX2,3)
       LOGICAL, INTENT(IN)             :: INIFLO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
 !

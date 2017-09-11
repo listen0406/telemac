@@ -213,6 +213,7 @@
 !       BUT ADV_LEO AND ADV_LEO_PT NEVER DONE WITH IELM3=51
         CALL FLUX_EF_VF_3D(FLODEL%R,MESH2%W%R,MESH3%W%R,
      &                     MESH2%NSEG,MESH3%NSEG,MESH2%NELEM,
+     &                     MESH2%NELMAX,
      &                     MESH3%NELEM,MESH2,.TRUE.,IOPT,1,
      &                     IELM3,NPLAN,MESH3%IKLE%I,MESH3%NELMAX,
      &                     MESH3%KNOLG%I)
