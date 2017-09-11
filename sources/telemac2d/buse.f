@@ -51,6 +51,12 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!History A. LEROY (LNHE)
+!+        11/09/2017
+!+        V7P3
+!+     Correct the formulation 1 (Carlier) so that it falls back to a
+!+     siphon formula when necessary
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |-->| ELEVATIONS OF CULVERTS
 !| ANGBUS         |-->| ANGLE OF CULVERTS WITH AXIS OX.
@@ -220,7 +226,7 @@
 !
             IF(S1.GT.RD1.AND.S1.GT.RD2) THEN
 !
-              IF(S1.LT.(RD1+HAUT1).AND.S1.LT.(RD2+HAUT1)) THEN
+              IF(S1.LT.(RD1+HAUT1).AND.S1.LT.(RD2+HAUT2)) THEN
 !             FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S2.GT.(TWOTHIRDS*(S1-RD))+RD) THEN
                   Q = LARG*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2))*(S2-RD2)
@@ -232,8 +238,8 @@
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
                 SECBUS(N) = LARG * HAUT1
-                IF(S1.GE.(RD1+HAUT1)) THEN
-                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L))
+                IF(S1.GE.(RD1+HAUT1).AND.S1.LT.(RD2+HAUT2)) THEN
+                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(1+CE1+L))
                 ELSE
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(L+CS2+CE1))
                 ENDIF

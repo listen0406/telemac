@@ -1,6 +1,8 @@
 Trunk (Unreleased)
 ===========================
 
+- TELEMAC-2D/TELEMAC-3D: fix the culvert formulation 1 so that
+  it falls back to the siphon formulation in that specific case.
 - TELEMAC-3D: remove the option DIFFUS. This option was meant
   to remove the diffusion but it actually did not
   remove the diffusion on U,V. Besides, it could happen that when using
