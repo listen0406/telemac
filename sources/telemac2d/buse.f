@@ -526,17 +526,17 @@
      &     (CLPBUS(N).EQ.3))
      &     DBUS(N) = 0.D0
 !
-! THIS WOULD GENERATE TOO MUCH TEXT IN THE OUTPUT FILE WHEN USING A LOT OF CULVERTS
-!        IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
-!          WRITE(LU,*) ' '
-!          IF(LNG.EQ.1) THEN
-!            WRITE(LU,*) 'BUSE ',N,' DEBIT DE ',DBUS(N),' M3/S'
-!          ENDIF
-!          IF(LNG.EQ.2) THEN
-!            WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
-!          ENDIF
-!          WRITE(LU,*) ' '
-!        ENDIF
+!       PRINT FLOW RATES VALUES FOR EACH ACTIVE CULVERT
+        IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
+          WRITE(LU,*) ' '
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'BUSE ',N,' DEBIT DE ',DBUS(N),' M3/S'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
+          ENDIF
+          WRITE(LU,*) ' '
+        ENDIF
 !
 !  TREATS THE VELOCITIES AT THE SOURCES
 !  SAME APPROACH FOR VELOCITY AND TRACER
