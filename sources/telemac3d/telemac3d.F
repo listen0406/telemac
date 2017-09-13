@@ -1104,7 +1104,7 @@
      &                  T2_01,T2_02,       ! WORKING ARRAYS
      &                  NGEO=T3D_FILES(T3DGEO)%LU,
      &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
-     &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)! IF LONG-LAT 
+     &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)! IF LONG-LAT
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
       ENDIF
 !
@@ -1616,7 +1616,7 @@
         CALL BUSE(RELAXB,NBUSE,ENTBUS,SORBUS,GRAV,
      &            H%R,ZF%R,DBUS%R,LRGBUS%R,HAUBUS%R,CLPBUS%I,
      &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
-     &            NTRAC,TA,TBUS,UBUS,VBUS,U%R,V%R,LISTIN,
+     &            NTRAC,TA,TBUS,UBUS,VBUS,U%R,V%R,INFOGR,
      &            CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
      &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R,
      &            MAXSCE,NPTSCE,NPOIN2,KSCE)

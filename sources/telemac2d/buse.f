@@ -11,7 +11,7 @@
      & NPTSCE,NPOIN2,KSCE)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   23/05/2012
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !Brief    TREATS CULVERTS/TUBES (OR BRIDGES) IN CHARGE
@@ -238,8 +238,9 @@
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
                 SECBUS(N) = LARG * HAUT1
-                IF(S1.GE.(RD1+HAUT1).AND.S1.LT.(RD2+HAUT2)) THEN
-                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(1+CE1+L))
+                IF(S1.GE.(RD1+HAUT1).AND.S2.LT.(RD2+HAUT2)) THEN
+                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+HAUT2))
+     &                              /(1.D0+CE1+L))
                 ELSE
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(L+CS2+CE1))
                 ENDIF
@@ -258,16 +259,17 @@
                   Q = -LARG*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L+CS1))*(S1-RD1)
                   SECBUS(N) = (S1-RD1) * LARG
                 ELSE
-                  Q = - LARG*SQRT(2.D0*GRAV)*SQRT((S2-RD2)**3)*0.385D0
+                  Q = -LARG*SQRT(2.D0*GRAV)*SQRT((S2-RD2)**3)*0.385D0
                   SECBUS(N) = (S2-RD2) * LARG
                 ENDIF
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
                 SECBUS(N) = LARG * HAUT1
-                IF(S2.GE.(RD2+HAUT1)) THEN
-                  Q = - SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L))
+                IF(S2.GE.(RD2+HAUT2).AND.S1.LT.(RD1+HAUT1)) THEN
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT1))
+     &                                /(1.D0+CE2+L))
                 ELSE
-                  Q = - SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
                 ENDIF
               ENDIF
             ELSE
@@ -528,14 +530,12 @@
 !
 !       PRINT FLOW RATES VALUES FOR EACH ACTIVE CULVERT
         IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
-          WRITE(LU,*) ' '
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'BUSE ',N,' DEBIT DE ',DBUS(N),' M3/S'
           ENDIF
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
           ENDIF
-          WRITE(LU,*) ' '
         ENDIF
 !
 !  TREATS THE VELOCITIES AT THE SOURCES
