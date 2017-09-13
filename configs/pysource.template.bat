@@ -1,6 +1,6 @@
-@rem This file is a template for a Windows environement (Dos) file 
-@rem runnning "pysource.template.bat" will position all 
-@rem the necessary environement variable for telemac
+@rem This file is a template for a Windows environment (Dos) file 
+@rem running "pysource.template.bat" will position all 
+@rem the necessary environment variables for telemac
 @rem To adapt to your installation replace word <word> by their local value
 @rem
 @rem Path to telemac root dir
