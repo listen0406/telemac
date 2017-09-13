@@ -1926,7 +1926,7 @@
           DO IELEM=1,NELEBD
             CURRENT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(IELEM)
             NEXT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(MOD(IELEM,NELEBD)+1)
-            INODE = IKLE(CURRENT)
+            INODE = IKLE(NEXT)
 !
 !           GET THE NODE BOUNDARY NUMBERING
             IPTFR = 0
@@ -1950,13 +1950,8 @@
               IGRP = IGRP_NXT
             ELSE IF(BND_TYP_NXT.EQ.SOL_BND) THEN
               IGRP = IGRP_CUR
-            ELSE IF(BND_TYP_CUR.EQ.BND_TYP_NXT) THEN
-              IGRP = IGRP_CUR
             ELSE
-              ! Is not allowed to have two different liquid boundaries
-              ! next ot each other
-              IERR = HERMES_TWO_DIFF_LIQ_BND_ERR
-              RETURN
+              IGRP = IGRP_CUR
             ENDIF
             ! Defining values
             LIHBOR(IPTFR) = MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(IGRP,1)
