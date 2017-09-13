@@ -582,6 +582,7 @@ files: hash_table.f
   close_mesh.f
   open_mesh.f
   open_bnd.f
+  get_bnd_color.f
 
 [nestor]
 path: <root>|sources|nestor

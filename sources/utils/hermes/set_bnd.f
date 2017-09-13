@@ -4,7 +4,7 @@
 !
      &(FFORMAT,FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,NPTFR,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,
-     & LITBOR,TBOR,ATBOR,BTBOR,IERR)
+     & LITBOR,TBOR,ATBOR,BTBOR,COLOR,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -35,6 +35,7 @@
 !| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
 !| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
 !| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
+!| COLOR          |<--| Boundary color of the boundary element
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -59,6 +60,7 @@
       DOUBLE PRECISION, INTENT(IN)  :: HBOR(NELEBD),CHBORD(NELEBD)
       DOUBLE PRECISION, INTENT(IN)  :: TBOR(NELEBD),ATBOR(NELEBD)
       DOUBLE PRECISION, INTENT(IN)  :: BTBOR(NELEBD)
+      INTEGER,          INTENT(IN)  :: COLOR(NELEBD)
       INTEGER,          INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -68,7 +70,7 @@
           CALL SET_BND_SRF(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,
      &                     LIHBOR,LIUBOR,
      &                     LIVBOR,HBOR,UBOR,VBOR,CHBORD,
-     &                     LITBOR,TBOR,ATBOR,BTBOR,IERR)
+     &                     LITBOR,TBOR,ATBOR,BTBOR,COLOR,IERR)
         CASE ('MED    ')
           CALL SET_BND_MED(FID,TYPE_BND_ELT,NELEBD,NDP,IKLE,NPTFR,
      &                     LIHBOR,LIUBOR,LIVBOR,LITBOR,IERR)

@@ -1408,6 +1408,70 @@
         RETURN
       END SUBROUTINE
 !***********************************************************************
+      SUBROUTINE GET_BND_COLOR_SRF
+!***********************************************************************
+!
+     &(FILE_ID,TYP_BND_ELT,NELEBD,COLOR,IERR)
+!
+!***********************************************************************
+! HERMES   V7P0                                               01/05/2014
+!***********************************************************************
+!
+!brief    Reads the connectivity of the boundary elements
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| TYP_BND_ELEM   |-->| TYPE OF THE BOUNDARY ELEMENTS
+!| NELEBD         |-->| NUMBER OF BOUNDARY ELEMENTS
+!| COLOR          |<->| Boundary color
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        IMPLICIT NONE
+        !
+        INTEGER, INTENT(IN) :: FILE_ID
+        INTEGER, INTENT(IN) :: TYP_BND_ELT
+        INTEGER, INTENT(IN) :: NELEBD
+        INTEGER, INTENT(INOUT) :: COLOR(NELEBD)
+        INTEGER, INTENT(OUT) :: IERR
+        !
+        INTEGER :: SRF_ID, I
+        DOUBLE PRECISION :: DDUM
+        INTEGER :: IDUM
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:GET_OBJ')
+        !
+        ! Checking that we have the right element type
+        IF(SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT.NE.TYP_BND_ELT) THEN
+          IERR = HERMES_WRONG_ELEMENT_TYPE_ERR
+          RETURN
+        ENDIF
+        ! Read the boundary file we only care about the connectivity
+        REWIND(SRF_OBJ_TAB(SRF_ID)%NCLI)
+        DO I=1,SRF_OBJ_TAB(SRF_ID)%NPTFR
+          READ(SRF_OBJ_TAB(SRF_ID)%NCLI,*,IOSTAT=IERR) IDUM,IDUM,IDUM,
+     &                         DDUM  ,DDUM  ,DDUM,
+     &                         DDUM ,IDUM,DDUM,DDUM,DDUM,
+     &                         IDUM, COLOR(I)
+          IF(IERR.LT.0) THEN
+            ! End of file reached
+            CALL CHECK_CALL(IERR,
+     &               'GET_BND_CONNECTIVITY_SRF:READ:END OF FILE')
+          ELSE IF (IERR.GT.0) THEN
+            ! Error during read
+            CALL CHECK_CALL(IERR,'GET_BND_CONNECTIVITY_SRF:READ')
+          ENDIF
+        ENDDO
+        !
+        RETURN
+      END SUBROUTINE
+!***********************************************************************
       SUBROUTINE GET_BND_VALUE_SRF
 !***********************************************************************
 !
@@ -2300,7 +2364,7 @@
      &(FILE_ID,TYPE_BND_ELT,NELEBD,NDP,IKLE,
      & LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,
-     & LITBOR,TBOR,ATBOR,BTBOR,IERR)
+     & LITBOR,TBOR,ATBOR,BTBOR,COLOR,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -2346,6 +2410,7 @@
         DOUBLE PRECISION, INTENT(IN)  :: HBOR(NELEBD),CHBORD(NELEBD)
         DOUBLE PRECISION, INTENT(IN)  :: TBOR(NELEBD),ATBOR(NELEBD)
         DOUBLE PRECISION, INTENT(IN)  :: BTBOR(NELEBD)
+        INTEGER,          INTENT(IN)  :: COLOR(NELEBD)
         INTEGER,          INTENT(OUT) :: IERR
         !
         INTEGER :: SRF_ID, I, NCLI
@@ -2362,7 +2427,7 @@
      &                         HBOR(I),UBOR(I),VBOR(I),
      &                         CHBORD(I),LITBOR(I),
      &                         TBOR(I),ATBOR(I),BTBOR(I),
-     &                         IKLE(I),I
+     &                         IKLE(I),COLOR(I)
  4000       FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
      &           F24.12,3X,I1,1X,3(F24.12,1X),1I9,1X,1I9,
      &           1X,I10,1X,2(F27.15,1X),I8)

@@ -484,6 +484,7 @@ files: interface_hermes.f
   get_mesh_l2g_numbering.f
   get_mesh_connectivity.f
   get_bnd_ipobo.f
+  get_bnd_color.f
 
 [parallel]
 path: <root>|sources|utils|parallel

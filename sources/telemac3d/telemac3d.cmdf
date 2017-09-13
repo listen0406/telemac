@@ -575,6 +575,7 @@ files: interface_hermes.f
   get_bnd_value.f
   lit.F
   ecri2.f
+  get_bnd_color.f
 
 [nestor]
 path: <root>|sources|nestor
