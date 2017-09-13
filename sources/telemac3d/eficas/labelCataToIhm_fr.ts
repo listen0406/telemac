@@ -69,8 +69,8 @@
         <translation>Option pour les buses</translation>
     </message>
     <message>
-        <source>SPECIAL</source>
-        <translation>PARTICULIERES</translation>
+        <source>I3E</source>
+        <translation>I3E</translation>
     </message>
     <message>
         <source>TOMAWAC_STEERING_FILE</source>
@@ -79,6 +79,10 @@
     <message>
         <source>PRECONDITIONING_FOR_PPE</source>
         <translation>Preconditionnement pour ppe</translation>
+    </message>
+    <message>
+        <source>AD_NUMBER_OF_DERIVATIVES</source>
+        <translation>Ad nombre des derivees</translation>
     </message>
     <message>
         <source>FLOCCULATION</source>
@@ -129,16 +133,16 @@
         <translation>Fichier binaire de donnees atmospheriques</translation>
     </message>
     <message>
-        <source>NAMES_OF_DERIVATIVES</source>
-        <translation>Noms des derivees</translation>
-    </message>
-    <message>
         <source>FREE_SURFACE_GRADIENT_COMPATIBILITY</source>
         <translation>Compatibilite du gradient de surface libre</translation>
     </message>
     <message>
         <source>THRESHOLD_CONCENTRATION_FOR_HINDERED_SETTLING</source>
         <translation>Concentration limite pour vitesse de chute entravee</translation>
+    </message>
+    <message>
+        <source>GLOBAL_NUMBERS_OF_SOURCE_NODES</source>
+        <translation>Numeros globaux des noeuds des sources</translation>
     </message>
     <message>
         <source>NODES_DISTANCES_DELWAQ_FILE</source>
@@ -182,7 +186,7 @@
     </message>
     <message>
         <source>AD_LINEAR_SOLVER_DERIVATIVE_CONVERGENCE</source>
-        <translation>Ad linear solver derivative convergence</translation>
+        <translation>Ad convergence des derivees pour le solveur lineaire</translation>
     </message>
     <message>
         <source>MAXIMUM_NUMBER_OF_SOURCES</source>
@@ -245,8 +249,8 @@
         <translation>Elements masques par l'utilisateur</translation>
     </message>
     <message>
-        <source>NAMES_OF_TRACERS</source>
-        <translation>Noms des traceurs</translation>
+        <source>STEERING_FILE</source>
+        <translation>Fichier des parametres</translation>
     </message>
     <message>
         <source>IBM</source>
@@ -317,6 +321,10 @@
         <translation>Nombre maximum de frontieres sur le fond</translation>
     </message>
     <message>
+        <source>SISYPHE</source>
+        <translation>SISYPHE</translation>
+    </message>
+    <message>
         <source>TREATMENT_OF_NEGATIVE_DEPTHS</source>
         <translation>Traitement des hauteurs negatives</translation>
     </message>
@@ -331,6 +339,10 @@
     <message>
         <source>PREVIOUS_COMPUTATION_FILE</source>
         <translation>Fichier du calcul precedent</translation>
+    </message>
+    <message>
+        <source>RESULT_FILE_IN_LONGITUDE_LATITUDE</source>
+        <translation>Fichier resultat en longitude-latitude</translation>
     </message>
     <message>
         <source>NUMBER_OF_TIME_STEPS</source>
@@ -373,8 +385,8 @@
         <translation>Loi de frottement sur les parois laterales</translation>
     </message>
     <message>
-        <source>COUPLING_PERIOD_FOR_SISYPHE</source>
-        <translation>Periode de couplage pour sisyphe</translation>
+        <source>NUMBER_OF_2D_PRIVATE_ARRAYS</source>
+        <translation>Nombre de tableaux prives 2d</translation>
     </message>
     <message>
         <source>STANDARD_VALUES_FOR_TRACERS</source>
@@ -441,8 +453,8 @@
         <translation>Option du schema pour la convection du K-Epsilon</translation>
     </message>
     <message>
-        <source>COEFFICIENT_FOR_VERTICAL_DIFFUSION_OF_TRACERS</source>
-        <translation>Coefficient de diffusion vertical des traceurs</translation>
+        <source>EROSION_COEFFICIENT</source>
+        <translation>Coefficient d'erosion</translation>
     </message>
     <message>
         <source>LISTING_PRINTOUT_PERIOD</source>
@@ -465,12 +477,16 @@
         <translation>Preconditionnement pour la diffusion du K-Epsilon</translation>
     </message>
     <message>
+        <source>DELWAQ</source>
+        <translation>DELWAQ</translation>
+    </message>
+    <message>
         <source>COEFFICIENT_FOR_HORIZONTAL_DIFFUSION_OF_VELOCITIES</source>
         <translation>Coefficient de diffusion Horizontal des vitesses</translation>
     </message>
     <message>
-        <source>I3E</source>
-        <translation>I3E</translation>
+        <source>SPECIAL</source>
+        <translation>PARTICULIERES</translation>
     </message>
     <message>
         <source>PREVIOUS_COMPUTATION_FILE_FORMAT</source>
@@ -493,6 +509,10 @@
         <translation>Mass-lumping pour la diffusion</translation>
     </message>
     <message>
+        <source>AD_NAMES_OF_DERIVATIVES</source>
+        <translation>Ad noms des derivees</translation>
+    </message>
+    <message>
         <source>OPTION_OF_SOLVER_FOR_PPE</source>
         <translation>Option du solveur pour ppe</translation>
     </message>
@@ -509,6 +529,10 @@
         <translation>Profondeur moyenne pour la linearisation</translation>
     </message>
     <message>
+        <source>VELOCITIES_OF_THE_SOURCES_ALONG_Z</source>
+        <translation>Vitesses des sources selon z</translation>
+    </message>
+    <message>
         <source>DENSITY_LAW</source>
         <translation>Loi de densite</translation>
     </message>
@@ -521,8 +545,8 @@
         <translation>Option du schema pour la convection des vitesses</translation>
     </message>
     <message>
-        <source>AIR_PRESSURE</source>
-        <translation>Pression atmospherique</translation>
+        <source>SUPG_OPTION</source>
+        <translation>Option de SUPG</translation>
     </message>
     <message>
         <source>FLOCCULATION_FORMULA</source>
@@ -533,8 +557,12 @@
         <translation>Format du fichier binaire de donnees atmospheriques</translation>
     </message>
     <message>
-        <source>SUPG_OPTION</source>
-        <translation>Option de SUPG</translation>
+        <source>COEFFICIENT_OF_WIND_INFLUENCE_VARYING_WITH_WIND_SPEED</source>
+        <translation>Coefficient d'influence du vent dependant de la vitesse du vent</translation>
+    </message>
+    <message>
+        <source>AIR_PRESSURE</source>
+        <translation>Pression atmospherique</translation>
     </message>
     <message>
         <source>SKIN_FRICTION_CORRECTION</source>
@@ -593,8 +621,8 @@
         <translation>Concentration limite fluide-solide</translation>
     </message>
     <message>
-        <source>NUMBER_OF_DERIVATIVES</source>
-        <translation>Nombre de derivees</translation>
+        <source>SOLVER_FOR_DIFFUSION_OF_K_EPSILON</source>
+        <translation>Solveur pour la diffusion du K-Epsilon</translation>
     </message>
     <message>
         <source>DURATION</source>
@@ -633,10 +661,6 @@
         <translation>Fichier de resultats formate</translation>
     </message>
     <message>
-        <source>DIFFUSION_STEP</source>
-        <translation>Etape de diffusion</translation>
-    </message>
-    <message>
         <source>VERTICAL_FLUXES_DELWAQ_FILE</source>
         <translation>Fichier DELWAQ des flux verticaux</translation>
     </message>
@@ -651,6 +675,10 @@
     <message>
         <source>FORTRAN_FILE</source>
         <translation>Fichier fortran</translation>
+    </message>
+    <message>
+        <source>NOTHING</source>
+        <translation>RIEN</translation>
     </message>
     <message>
         <source>SCOTCH</source>
@@ -685,8 +713,8 @@
         <translation>Solveur pour la diffusion des vitesses</translation>
     </message>
     <message>
-        <source>STEERING_FILE</source>
-        <translation>Fichier des parametres</translation>
+        <source>NAMES_OF_TRACERS</source>
+        <translation>Noms des traceurs</translation>
     </message>
     <message>
         <source>DEBUGGER</source>
@@ -853,8 +881,8 @@
         <translation>Condition limite dynamique</translation>
     </message>
     <message>
-        <source>VELOCITIES_OF_THE_SOURCES_ALONG_Z</source>
-        <translation>Vitesses des sources selon z</translation>
+        <source>LIQUID_BOUNDARIES_FILE</source>
+        <translation>Fichier des frontieres liquides</translation>
     </message>
     <message>
         <source>VELOCITIES_OF_THE_SOURCES_ALONG_X</source>
@@ -863,6 +891,10 @@
     <message>
         <source>VELOCITIES_OF_THE_SOURCES_ALONG_Y</source>
         <translation>Vitesses des sources selon Y</translation>
+    </message>
+    <message>
+        <source>TOMAWAC</source>
+        <translation>TOMAWAC</translation>
     </message>
     <message>
         <source>SALINITY_FOR_DELWAQ</source>
@@ -875,10 +907,6 @@
     <message>
         <source>OPTION_FOR_CHARACTERISTICS</source>
         <translation>Option pour les caracteristiques</translation>
-    </message>
-    <message>
-        <source>SERAFIN</source>
-        <translation>SERAFIN</translation>
     </message>
     <message>
         <source>MAXIMUM_NUMBER_OF_TRACERS</source>
@@ -921,8 +949,8 @@
         <translation>Fichier de donnees binaire 2</translation>
     </message>
     <message>
-        <source>SOLVER_FOR_DIFFUSION_OF_K_EPSILON</source>
-        <translation>Solveur pour la diffusion du K-Epsilon</translation>
+        <source>COEFFICIENT_FOR_VERTICAL_DIFFUSION_OF_TRACERS</source>
+        <translation>Coefficient de diffusion vertical des traceurs</translation>
     </message>
     <message>
         <source>PRESCRIBED_VELOCITIES</source>
@@ -937,16 +965,16 @@
         <translation>HAUTEUR NULLE</translation>
     </message>
     <message>
+        <source>LAMBERT_93_CONVERSION_FILE</source>
+        <translation>Fichier de conversion lambert 93</translation>
+    </message>
+    <message>
         <source>NUMBER_OF_TRACERS</source>
         <translation>Nombre de traceurs</translation>
     </message>
     <message>
         <source>PARTICULAR</source>
         <translation>SPECIAL</translation>
-    </message>
-    <message>
-        <source>EROSION_COEFFICIENT</source>
-        <translation>Coefficient d'erosion</translation>
     </message>
     <message>
         <source>DEFAULT_EXECUTABLE</source>
@@ -977,10 +1005,6 @@
         <translation>Information sur le bilan de masse a chaque sortie listing</translation>
     </message>
     <message>
-        <source>OPTION_FOR_THE_DIFFUSION</source>
-        <translation>Option pour la diffusion</translation>
-    </message>
-    <message>
         <source>SOLVER_FOR_PROPAGATION</source>
         <translation>Solveur pour la propagation</translation>
     </message>
@@ -989,8 +1013,8 @@
         <translation>Fichier DELWAQ des echanges entre noeuds</translation>
     </message>
     <message>
-        <source>NUMBER_OF_2D_PRIVATE_ARRAYS</source>
-        <translation>Nombre de tableaux prives 2d</translation>
+        <source>COUPLING_PERIOD_FOR_SISYPHE</source>
+        <translation>Periode de couplage pour sisyphe</translation>
     </message>
     <message>
         <source>INITIAL_VALUES_OF_TRACERS</source>
@@ -1185,10 +1209,6 @@
         <translation>Nombre de buses</translation>
     </message>
     <message>
-        <source>CONSTANT_SEDIMENT_SETTLING_VELOCITY</source>
-        <translation>Vitesse de chute constante</translation>
-    </message>
-    <message>
         <source>RELEASE</source>
         <translation>Numero de version</translation>
     </message>
@@ -1231,6 +1251,10 @@
     <message>
         <source>HARMONIC_CONSTANTS_FILE</source>
         <translation>Fichier des constantes harmoniques</translation>
+    </message>
+    <message>
+        <source>SERAFIN?</source>
+        <translation>SERAFIN?</translation>
     </message>
     <message>
         <source>MAXIMUM_NUMBER_OF_ITERATIONS_FOR_VERTICAL_VELOCITY</source>
@@ -1301,6 +1325,10 @@
         <translation>Nombre de couches du lit cohesif</translation>
     </message>
     <message>
+        <source>WAQTEL</source>
+        <translation>WAQTEL</translation>
+    </message>
+    <message>
         <source>WATER_QUALITY_PROCESS</source>
         <translation>Processus de qualite d'eau</translation>
     </message>
@@ -1333,8 +1361,8 @@
         <translation>Valeurs des traceurs des sources</translation>
     </message>
     <message>
-        <source>LIQUID_BOUNDARIES_FILE</source>
-        <translation>Fichier des frontieres liquides</translation>
+        <source>CONSTANT_SEDIMENT_SETTLING_VELOCITY</source>
+        <translation>Vitesse de chute constante</translation>
     </message>
     <message>
         <source>NON_HYDROSTATIC_VERSION</source>
