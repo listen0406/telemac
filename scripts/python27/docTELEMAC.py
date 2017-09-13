@@ -21,7 +21,7 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import chdir, remove, walk, environ, path, linesep, sep
+from os import chdir, remove, walk, environ, path, linesep, sep, mkdir
 from argparse import ArgumentParser,RawDescriptionHelpFormatter
 # ~~> dependencies towards the root of pytel
 from config import parseConfigFile, parseConfig_ValidateTELEMAC
@@ -126,6 +126,10 @@ def create_case_list_file(doc_dir, val_dir, cfg_val, cleanup):
       return the list of cases that where missing the .tex file
    """
    case_list_file = path.join(doc_dir,'latex','CASELIST.tex')
+   # Creating latex folder if not there
+   # often the case with git (empty folder are not created)
+   if not path.exists(path.join(doc_dir,'latex')):
+       mkdir(path.join(doc_dir,'latex'))
    skipedCases = []
    if cleanup:
       if path.exists(case_list_file):
@@ -161,8 +165,11 @@ def generate_ref_from_dict(exePath,dictionary,latexFile,lng,cleanup):
                 2: English
    """
    #Building input parameter file
-   paramFile = path.join(path.dirname(latexFile),'gen_ref.par')
-   logFile = path.join(path.dirname(latexFile),'gen_ref.log')
+   latex_dir = path.dirname(latexFile)
+   if not path.exists(latex_dir):
+       mkdir(latex_dir)
+   paramFile = path.join(latex_dir,'gen_ref.par')
+   logFile = path.join(latex_dir,'gen_ref.log')
    # Cleanup
    if(cleanup):
      if path.exists(paramFile):
@@ -403,7 +410,9 @@ use the options --validation/reference/user/release/theory to compile only one
          if (options.release_note or doall):
             todo.append('release_note')
          if (options.theory_guide or doall):
-            todo.append('theory_guide')
+            # theory guide only available for telemac3d
+            if code_name == 'telemac3d':
+               todo.append('theory_guide')
          for doc_type in todo:
             doc_dir = path.join(root,'documentation',\
                      code_name,doc_type)
