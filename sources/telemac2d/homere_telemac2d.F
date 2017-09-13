@@ -43,7 +43,6 @@
 !
       INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
 !
-      CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
       CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '

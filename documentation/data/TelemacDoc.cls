@@ -120,6 +120,9 @@
 \newcommand{\TelApy}{{\scshape TelApy}\xspace}
 \newcommand{\salome}{{\scshape Salome}\xspace}
 
+\newcommand{\fortran}{Fortran\xspace}
+\newcommand{\python}{Python\xspace}
+
 %----------------------------------------------------------------------------------------
 %	VARIOUS REQUIRED PACKAGES
 %----------------------------------------------------------------------------------------

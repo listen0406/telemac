@@ -2,7 +2,7 @@
                      SUBROUTINE CONDIN_ADJ
 !                    *********************
 !
-     &(ALIRE,NRES,RESFORMAT,TROUVE)
+     &(NRES,RESFORMAT)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -34,11 +34,8 @@
 !+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALIRE          |-->| ARRAY FOR ALL VARIABLES 0:VARIABLE DISCARDED
-!|                |   |                         1:VARIABLE TO BE READ
 !| NRES           |-->| LOGICAL UNIT OF RESULTS FILE
-!| TROUVE         |<--| ARRAY FOR ALL VARIABLES 0:VARIABLE NOT FOUND
-!|                |   |                         1:VARIABLE FOUND
+!| RESFORMAT      |-->| FORMAT OF RESULTS FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -50,9 +47,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    :: ALIRE(*),NRES
+      INTEGER, INTENT(IN)    :: NRES
       CHARACTER(LEN=*), INTENT(IN) :: RESFORMAT
-      INTEGER, INTENT(INOUT) :: TROUVE(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

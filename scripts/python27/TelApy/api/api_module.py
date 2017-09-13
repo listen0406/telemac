@@ -7,12 +7,14 @@
 
     Copyright EDF 2016
 """
+from __future__ import print_function
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 from mpl_toolkits.mplot3d import Axes3D
 from scipy.spatial.distance import cdist
+import shutil
 #
 from compileAPI import get_api_ld_flags, get_api_incs_flags,\
                        compile_princi_lib, build_config
@@ -20,6 +22,8 @@ from TelApy.tools.polygon import is_in_polygon
 from ctypes import cdll
 import os
 from os import path
+from parsers.parserKeywords import scanCAS,readCAS,getKeyWord,setKeyValue,scanDICO,getIOFilesSubmit
+from utils.files import getFileContent
 
 def decode_range(string):
     """
@@ -158,17 +162,121 @@ class ApiModule(object):
         self.casfile = casfile
         self.dicofile = dicofile
         if comm is not None:
-            self.comm = comm.py2f()
+            self.fcomm = comm.py2f()
+            self.ncsize = comm.Get_size()
+            self.rank = comm.Get_rank()
         else:
-            self.comm = 0
+            self.fcomm = 0
+            self.ncsize = 0
+            self.rank = 0
+        self.comm = comm
         self.code = code
         self._initstate = 0
+
         # run_set_config
         self.my_id, self.ierr = self.run_set_config(self.stdout,\
-                                                 self.lang, self.comm)
+                                                 self.lang, self.fcomm)
         if self.ierr != 0:
             raise Exception('Error: unable to initialize Telemac2d.\n\
                              Try to use get_error_message for more information')
+        # Running partitionning step if in parallel
+        if self.ncsize > 1:
+            if self.rank == 0:
+                self.paritionning_step()
+            self.comm.Barrier()
+
+    def paritionning_step(self):
+        """
+           Partition function
+           It will run partel for the files that needs to be split and copy the others
+
+        """
+        frgb,dico = scanDICO(self.dicofile)
+        iFS,_ = getIOFilesSubmit(frgb,dico)
+        cas = readCAS(scanCAS(getFileContent(self.casfile)),dico,frgb)
+
+        # Get the name of the boundary conditions file
+        value,defaut = getKeyWord('BOUNDARY CONDITIONS FILE',cas,dico,frgb)
+        cli_file = value[0].strip("'")
+
+        # Check if we have some of the optionnals file for
+        sec_file=' '
+        weirs_file = ' '
+        zone_file = ' '
+        type_s = 0
+
+        value,defaut = getKeyWord('SECTIONS INPUT FILE',cas,dico,frgb)
+        if value!= []:
+            sec_file =value[0].strip("'")
+        value,defaut = getKeyWord('ZONES FILE',cas,dico,frgb)
+        if value!= []:
+            zone_file =value[0].strip("'")
+
+        value,defaut = getKeyWord('WEIRS DATA FILE',cas,dico,frgb)
+        if value!= []:
+            weirs_file =value[0].strip("'")
+            value,defaut = getKeyWord('TYPE OF WEIRS',cas,dico,frgb)
+            if value != []:
+                type_s = value[0]
+            else:
+                type_s = defaut[0]
+            if type_s != 2:
+                weirs_file = ' '
+
+        # Loop on all input files
+        for key in iFS:
+            value,defaut = getKeyWord(key,cas,dico,frgb)
+            if value != []:
+                ffile=value[0].strip("'")
+                if key =='GEOMETRY FILE':
+                    print("Running partitioning of geometry file")
+                    ierr = self.api_inter.run_partel(self.my_id, ffile, cli_file,
+                                                     self.ncsize, 1, 'SERAFIN ',
+                                                     sec_file, zone_file, weirs_file)
+                elif iFS[key].split(';')[5][0:7] == 'SELAFIN':
+                    print("Running partitioning of ",ffile)
+                    ierr = self.api_inter.run_partel(self.my_id, ffile, cli_file,
+                                                     self.ncsize,1,'SERAFIN ',
+                                                     ' ', ' ', ' ')
+                elif iFS[key].split(';')[5][0:7] == 'PARAL' or \
+                     (key == 'WEIRS DATA FILE' and type_s != 2):
+                    for i in range(self.ncsize):
+                        print("Copying of ",ffile)
+                        shutil.copyfile(ffile,ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,i))
+
+    def concatenation_step(self):
+        """
+           Concatenate function
+           will run gretel for the file where it is necessary
+        """
+        frgb,dico = scanDICO(self.dicofile)
+        _,oFS = getIOFilesSubmit(frgb,dico)
+        cas = readCAS(scanCAS(getFileContent(self.casfile)),dico,frgb)
+
+        # Get name of the geometry file
+        value,defaut = getKeyWord('GEOMETRY FILE',cas,dico,frgb)
+        geo_file = value[0].strip("'")
+
+        # Get the name of the boundary conditions file
+        value,defaut = getKeyWord('BOUNDARY CONDITIONS FILE',cas,dico,frgb)
+        cli_file = value[0].strip("'")
+
+        # Get name of the geometry file
+        value,defaut = getKeyWord('NUMBER OF HORIZONTAL LEVELS',cas,dico,frgb)
+        nplan = value[0] if value != [] else 0
+        print("nplan", nplan)
+
+        # Loop on all output files
+        for key in oFS:
+            value,defaut = getKeyWord(key,cas,dico,frgb)
+            if value != []:
+                ffile=value[0].strip("'")
+                if oFS[key].split(';')[5][0:7] == 'SELAFIN':
+                    ierr = self.api_inter.run_gretel(self.my_id ,geo_file, 'SERAFIN ',
+                                                     cli_file, ffile, 'SERAFIN ',
+                                                     self.ncsize, nplan)
+                if oFS[key].split(';')[5][0:6] == 'DELWAQ':
+                    print("Delwaq is not handled yet merging will have to be done by hand.")
 
     def set_case(self):
         """
@@ -237,12 +345,12 @@ class ApiModule(object):
         equation = ''
         try:
             equation = self.get("MODEL.EQUATION")
-            if 'VF' in equation:
+            print("equation",equation)
+            if 'VF' in equation or 'FV' in equation:
                 ntimesteps = 1
         except Exception as e:
             # If the keyword does not exist then the module does not have finite volumes
             # TODO: Check that it is true
-            print( repr(e) )
             pass
 
         for _ in xrange(ntimesteps):
@@ -333,10 +441,10 @@ class ApiModule(object):
         @retuns the figure object
         """
         if self.coordx is None:
+            print( "[debug] getting_bottom" )
             print( "[debug] getting_mesh" )
             _, _, _ = self.get_mesh()
         if self.bottom is None:
-            print( "[debug] getting_bottom" )
             self.bottom = np.zeros((self.nbnodes, ))
             for i in xrange(self.nbnodes):
                 self.bottom[i] = \
@@ -838,6 +946,13 @@ class ApiModule(object):
         if ierr:
             print( self.get_error_message() )
             raise Exception('Error: no deletion')
+
+        # Running partitionning step if in parallel
+        if(self.comm != 0):
+            if(self.comm.Get_size()>1):
+                if(self.comm.Get_rank()==0):
+                    self.concatenation_step()
+                self.comm.Barrier()
         return ierr
 
     def generate_var_info(self):

@@ -124,16 +124,16 @@ class Mascaret(object):
         logging.basicConfig(level=i_log)
         self.logger.info('Using MascaretApi')
         # Load the library libmascaret.so
-        libmascaret = 'libmascaret_c.so'
+        libmascaret = 'libmascaret.so'
         self.load_mascaret(libmascaret)
         self.iprint = 0
         self.id_masc = None
 
     def create_mascaret(self, iprint):
         """Create an instance of Mascaret
-        
+
         Uses Mascaret Api :meth:`C_CREATE_MASCARET`
-        
+
         @oaram iprint integer flag value for the Mascaret listing files
         """
         id_masc = ctypes.c_int()
@@ -146,7 +146,7 @@ class Mascaret(object):
 
     def import_model(self, files_name, files_type):
         """Read model from Mascaret files
-        
+
         Uses Mascaret Api :meth:`C_IMPORT_MODELE_MASCARET`
 
         @param str files_name: array of the Mascaret data files
@@ -173,27 +173,11 @@ class Mascaret(object):
         self.error = self.libmascaret.C_DELETE_MASCARET(self.id_masc)
         self.logger.debug("Model #{} deleted.".format(self.id_masc.value))
 
-
-    @error.setter
-    def error(self, value):
-        """Detect errors
-
-        Overwright attribute setter to detect API errors.
-        If :attr:`error` is not set null, an error is raised and the programme
-        is terminated.
-
-        :param int value: value to assign
-        """
-        if value != 0:
-            self.logger.error("API error:\n{}".format(self.error_message()))
-            raise SystemExit
-        self._error = 0
-
     def save_state(self):
         """Save a state
-        
+
         Mascaret Api :meth:`C_SAVE_ETAT_MASCARET`
-        
+
         :return: id number for the saved state
         :rtype: int
         """
@@ -207,9 +191,9 @@ class Mascaret(object):
 
     def free_saved_state(self, saved_state):
         """Free all the saved states
-        
+
         Mascaret Api :meth:`C_FREE_SAVE_ETAT_MASCARET`
-        
+
         @param int saved_state: id number of the state to delete
         """
         saved_state_c = ctypes.c_int(saved_state)
@@ -220,7 +204,7 @@ class Mascaret(object):
 
     def get_hydro(self):
         """Get the water levels (m) and discharge values (m3/s)
-        
+
         :return: water levels and discharges for all 1D nodes
         :rtype: list
         """
@@ -237,9 +221,9 @@ class Mascaret(object):
 
     def set_state(self, id_state):
         """Set state of a Mascaret model
-        
+
         Mascaret Api :meth:`C_SET_ETAT_MASCARET`
-        
+
         @param: int id_state: id number of the state to restore
         """
         id_state_c = ctypes.c_int(id_state)
@@ -261,7 +245,7 @@ class Mascaret(object):
         """Initialize the model from hydraulic values
 
         Mascaret Api :meth:`C_INIT_LIGNE_MASCARET`
-        
+
         @param z_val list or array: water levels (m)
         @param q_val list or array: discharges (m3/s)
         """
@@ -280,7 +264,7 @@ class Mascaret(object):
         """Initialize the model from a .lig file
 
         Mascaret Api :meth:`C_INIT_LIGNE_MASCARET`
-        
+
         @param str hydro_file: '.lig' Mascaret file
         """
         init_file_name_c = (ctypes.c_char_p)(*[hydro_file])
@@ -291,9 +275,9 @@ class Mascaret(object):
 
     def get_double(self, var_name, i=0, j=0, k=0):
         """Get the real value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_GET_DOUBLE_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param int i: first index of the Mascaret variable
         @param int j: second index of the Mascaret variable
@@ -315,9 +299,9 @@ class Mascaret(object):
 
     def get_int(self, var_name, i=0, j=0, k=0):
         """Get the integer value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_GET_INT_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param int i: first index of the Mascaret variable
         @param int j: second index of the Mascaret variable
@@ -339,7 +323,7 @@ class Mascaret(object):
 
     def get_bool(self, var_name, i=0, j=0, k=0):
         """Get the boolean value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_GET_BOOL_MASCARET`
 
         @param str var_name: name of the Mascaret variable
@@ -363,9 +347,9 @@ class Mascaret(object):
 
     def get_string(self, var_name, i=0, j=0, k=0):
         """Get the string value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_GET_STRING_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param int i: first index of the Mascaret variable
         @param int j: second index of the Mascaret variable
@@ -387,14 +371,14 @@ class Mascaret(object):
 
     def set_int(self, var_name, val, i=0, j=0, k=0):
         """Set the integer value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_SET_INT_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param int val: scalar value to set
         @param int i: first index of the Mascaret variable
         @param int j: second index of the Mascaret variable
-        @param int k: third index of the Mascaret variable        
+        @param int k: third index of the Mascaret variable
         """
         val_c = ctypes.c_int(val)
         i_c = ctypes.c_int(i)
@@ -408,9 +392,9 @@ class Mascaret(object):
 
     def set_bool(self, var_name, val, i=0, j=0, k=0):
         """Set the boolean value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_SET_BOOL_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param bool val: scalar value to set
         @param int i: first index of the Mascaret variable
@@ -429,9 +413,9 @@ class Mascaret(object):
 
     def set_string(self, var_name, val, i=0, j=0, k=0):
         """Set the string value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_SET_STRING_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param str val: scalar value to set
         @param int i: first index of the Mascaret variable
@@ -450,9 +434,9 @@ class Mascaret(object):
 
     def set_double(self, var_name, val, i=0, j=0, k=0):
         """Set the real value of a Mascaret variable
-        
+
         Mascaret Api :meth:`C_SET_DOUBLE_MASCARET`
-        
+
         @param str var_name: name of the Mascaret variable
         @param float val: scalar value to set
         @param int i: first index of the Mascaret variable
@@ -471,7 +455,7 @@ class Mascaret(object):
 
     def get_type_var(self, var_name):
         """Get the type of a Mascaret variable
-        
+
         Use Mascaret Api :meth:`C_GET_TYPE_VAR_MASCARET`
 
         @param str var_name: name of the Mascaret variable
@@ -495,7 +479,7 @@ class Mascaret(object):
 
     def get_var_size(self, var_name, index=0):
         """Get the size(s) of a Mascaret variable
-        
+
         Use Mascaret Api :meth:`C_GET_TAILLE_VAR_MASCARET`
 
         @param str var_name: name of the Mascaret variable
@@ -520,7 +504,7 @@ class Mascaret(object):
 
     def set_var_size(self, var_name, size1, size2, size3, index=0):
         """Set the size(s) of a Mascaret variable
-        
+
         Use Mascaret Api :meth:`C_SET_TAILLE_VAR_MASCARET`
 
         @param str var_name: name of the Mascaret variable
@@ -542,9 +526,9 @@ class Mascaret(object):
 
     def compute(self, t_0, t_end, time_step):
         """Direct computation of Mascaret
-        
+
         Use Mascaret Api :meth:`C_CALCUL_MASCARET`.
-        
+
         @param float t_0: initial time of the computation (s)
         @param float t_end: end time of the computation (s)
         @param float time_step: time step of the computation (s)
@@ -560,9 +544,9 @@ class Mascaret(object):
     def compute_bc(self, t_0, t_end, time_step, tab_timebc, nb_timebc,  \
                    nb_bc, tab_cl1, tab_cl2):
         """Indirect computation of Mascaret with a control on the boundary conditions
-        
+
         Use Mascaret Api :meth:`C_CALCUL_MASCARET_CONDITION_LIMITE`.
-        
+
         @param float t_0: initial time of the computation (s)
         @param float t_end: end time of the computation (s)
         @param float time_step: time step of the computation (s)
@@ -599,9 +583,9 @@ class Mascaret(object):
 
     def get_var_desc(self):
         """Get info on the Mascaret variables
-        
+
         Use Mascaret Api :meth:`C_GET_DESC_VAR_MASCARET`
-        
+
         :return: information on all the Mascaret variables ('Model' or 'State')
         :rtype: str, str, int
         """
@@ -637,9 +621,9 @@ class Mascaret(object):
 
     def import_xml(self, file_name, import_model):
         """Import Model or State of Mascaret from xml files
-        
+
         Use Mascaret Api :meth:`C_IMPORT_XML`
-        
+
         @param str file_name: name the xml file
         @param int import_model: flag to import Model or State
         """
@@ -653,9 +637,9 @@ class Mascaret(object):
 
     def export_xml(self, file_name, description, export_model):
         """Export Model or State of Mascaret to xml files
-        
+
         Use Mascaret Api :meth:`C_EXPORT_XML`
-        
+
         @param str file_name: name the xml file
         @param int description:  flag to add info on variables
         @param int export_model: flag to export Model or State
@@ -671,9 +655,9 @@ class Mascaret(object):
 
     def export_xml_saint_venant(self, file_name):
         """Export data for the SVT code
-        
+
         Use Mascaret Api :meth:`C_EXPORT_XML_SAINT_VENANT`
-        
+
         @param str file_name: name of the xml file
         """
         file_name_c = ctypes.c_char_p(file_name.encode("utf-8"))
@@ -685,9 +669,9 @@ class Mascaret(object):
 
     def open_tag_xml(self, file_name, unit, anchor):
         """Open xml file and root tag
-        
+
         Use Mascaret Api :meth:`C_OUVERTURE_BALISE_XML`
-        
+
         @param str file_name: name of the xml file
         @param int unit: logical unit
         @param str anchor: root tag name
@@ -703,12 +687,12 @@ class Mascaret(object):
 
     def export_var_xml(self, unit, var_name, description):
         """Export of a Mascaret variable to xml file
-        
+
         Use Mascaret Api :meth:`C_EXPORT_VAR_XML`
-        
+
         @param int unit: logical unit
         @param str var_name: name of the Mascaret variable
-        @param int description: flag to add info of the variable 
+        @param int description: flag to add info of the variable
         """
         var_name_c = ctypes.c_char_p(var_name.encode("utf-8"))
         unit_c = ctypes.c_int(unit)
@@ -722,9 +706,9 @@ class Mascaret(object):
     def export_uservar_xml(self, unit, var_name, var_type, description, \
                            var_val):
         """Export of user variable to xml file
-        
+
         Use Mascaret Api :meth:`C_EXPORT_USERVAR_XML`.
-        
+
         @param int unit: logical unit
         @param str var_name: name of the user variable
         @param str var_type: type of the user variable
@@ -744,9 +728,9 @@ class Mascaret(object):
 
     def close_tag_xml(self, unit, anchor):
         """Close xml file and root tag
-        
+
         Use Mascaret Api :meth:`C_FERMETURE_BALISE_XML`
-        
+
         @param int unit: logical unit
         @param str anchor: root tag name
         """
@@ -760,9 +744,9 @@ class Mascaret(object):
 
     def get_nb_cl(self):
         """Get the number of boundary conditions
-        
+
         Use Mascaret Api :meth:`C_GET_NB_CONDITION_LIMITE_MASCARET`
-        
+
         :return: the number of BC
         :rtype: int
         """
@@ -779,7 +763,7 @@ class Mascaret(object):
         """Get the names of boundary conditions
 
         Use Mascaret Api :meth:`C_GET_NOM_CONDITION_LIMITE_MASCARET`
-        
+
         @param int num_cl: number of the boundary condition to consider
         :return: the number of BC and name
         :rtype: int, str
