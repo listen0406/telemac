@@ -172,7 +172,7 @@ f(\theta) = \frac{4}{6\theta}
 \end{equation*}
 \item Talmon \textit{et al.}~\cite{Talmon95}:
 \begin{equation*}
-f(\theta) = \frac{1}{\beta_2}\sqrt{\theta}
+f(\theta) = \frac{1}{\beta_2\sqrt{\theta}}
 \end{equation*}
 where $\beta_2$ is an empirical coefficient. The default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 \end{itemize}
@@ -460,6 +460,6 @@ QSBL="bed load transport rate (m2/s)";
 \end{lstlisting}
 
 \begin{WarningBlock}{Note:}
-The sediment discharge is the mass of sedimentary material, both particulate and dissolved, that passes across a given flow-transverse cross section of a given flow in unit time.  
+The sediment discharge is the mass of sedimentary material, both particulate and dissolved, that passes across a given flow-transverse cross section of a given flow in unit time. The flag {\ttfamily M} accounts for the total solid discharge (bed load and suspended load), while {\ttfamily QSBL} accounts for the bed load solid discharge.
 \end{WarningBlock}
 

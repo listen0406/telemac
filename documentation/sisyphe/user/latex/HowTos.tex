@@ -192,10 +192,9 @@ NAMES OF PRIVATE VARIABLES= 'ZONE                            '
 
 %\pagebreak
 %-------------------------------------------------------------------------------
-\section{Suppress bed updating}
+%\section{Suppress bed updating}
 %-------------------------------------------------------------------------------
-Set \telkey{STATIONARY MODE = YES} (logical type, set to {\ttfamily = NO} by default)           
-
+%Set \telkey{STATIONARY MODE = YES} (logical type, set to {\ttfamily = NO} by default)           
 
 %\pagebreak
 %-------------------------------------------------------------------------------
@@ -216,4 +215,62 @@ Then the following alias can be declared:
 %-------------------------------------------------------------------------------
 \section{Prevent erosion when water depth is smaller than a threshold value}
 %-------------------------------------------------------------------------------
-At for example intertidal wetlands with flooding and drying or tidal areas, the bottom friction could be very high when the water depth is very small, even for small velocities, leading to high and unphysical erosion rates. To prevent that, the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT} can be used (the value by default is $1.0^{-3}$m). This keyword is activated when \telkey{TIDAL FLATS = YES}.
+At for example intertidal wetlands with flooding and drying or tidal areas, the bottom friction could be very high when the water depth is very small, even for small velocities, leading to high and unphysical erosion rates. To prevent that, the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT} can be used (the value by default is $1.0 \times 10^{-3}$m). This keyword is activated when \telkey{TIDAL FLATS = YES}.
+
+%\pagebreak
+%-------------------------------------------------------------------------------
+\section{Set a non-erodible bottom}
+%-------------------------------------------------------------------------------
+\subsection{By defining a variable in the geometry file (e.g. BlueKenue)}
+\begin{enumerate}
+\item Create a new variable in your geometry file, for example \texttt{NOER}
+\item Set the following keywords in the \sisyphe steering file:
+\begin{lstlisting}[frame=trBL]
+NUMBER OF PRIVATE ARRAYS = 1
+NAMES OF PRIVATE VARIABLES= 'NOER            M               '
+\end{lstlisting}
+\item The above private variable can be accessed via the \texttt{PRIVE} structure, for example with the \texttt{PRIVE\%ADR(1)\%P\%R} for the (private) variable number $1$.
+\item Modify the subroutine \texttt{noerod.f} as follows:
+  \begin{itemize}
+    \item Add the following line just below \texttt{USE BIEF}:
+      \begin{lstlisting}[frame=trBL]
+        USE DECLARATIONS_SISYPHE, ONLY: PRIVE
+      \end{lstlisting}
+    \item Replace for example the default \texttt{CALL OV} that sets the erodible bed 100 m below the river bottom \texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)} by the following:
+      \begin{lstlisting}[frame=trBL]
+       CALL OV('X=Y-Z   ',ZR,ZF,PRIVE%ADR(1)%P%R,0.D0,NPOIN)
+      \end{lstlisting}
+  \end{itemize}
+\item Don't forget to call this subroutine from the keyword \texttt{FORTRAN FILE} in the steering file
+\end{enumerate}
+  
+ \begin{WarningBlock}{Warning:}  
+The \texttt{X=Y-Z} function, here it works when \texttt{NOER} (that is to say \texttt{PRIVE\%ADR(1)\%P\%R}) is the \textbf{thickness of the erodible bed}, not the elevation of the non-erodible bed.
+ \end{WarningBlock}
+
+ \subsection{Non-erodible bed everywhere}
+Replace in \texttt{noerod.f} the line of code:
+\begin{lstlisting}[frame=trBL]
+  CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
+\end{lstlisting}
+with
+\begin{lstlisting}[frame=trBL]
+\texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,0.D0,NPOIN)}
+\end{lstlisting} 
+ 
+ 
+{\footnotesize Thanks to Pilou1253, Jos\'e Diaz and Costas (Cyamin) for this contribution in the Forum}
+
+%\pagebreak
+%-------------------------------------------------------------------------------
+\section{Modify the bottom from the subroutine corfon}
+%-----------------------------------------------------------------------------
+For example, you want to set the bottom at node $325$ equal to $2.1$ m
+\begin{itemize}
+\item Sequential: \texttt{ZF\%R(325)=2.1D0}
+\item Parallel: \texttt{ZF\%R(GLOBAL\_TO\_LOCAL\_POINT(325,MESH))=2.1D0}
+\end{itemize}
+
+If there are several nodes to be modified, use a loop.
+
+{\footnotesize Thanks to JMH (post \#9747)}
