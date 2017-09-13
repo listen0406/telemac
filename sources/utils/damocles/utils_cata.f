@@ -1044,7 +1044,8 @@
         KEY_WRITTEN(:) = .FALSE.
         WRITE(*,*) '---- EFICAS CATALOG PROCESS ----'
         WRITE(*,*) 'WRITING IN : ',TRIM(FILENAME)
-        OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
+        ! Adding recl for nag compiler
+        OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR,RECL=AIDE_LEN+100)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
         WRITE(NFIC,'(a)') ''
         WRITE(NFIC,'(a)') '# -*- coding: latin-1 -*-'

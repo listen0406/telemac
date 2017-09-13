@@ -218,6 +218,16 @@ def genCata(codeName,exePath,inputDict,inputDep,cataName,enumName,tsPath):
       f.write(cataName+'\n')
       f.write(enumName+'\n')
       f.write(tsPath)
+   # Removing files if they exist
+   if path.exists(cataName):
+       remove(cataName)
+   if path.exists(enumName):
+       remove(enumName)
+   if path.exists(tsPath+path.sep+"labelCataToIhm_en.ts"):
+       remove(tsPath+path.sep+"labelCataToIhm_en.ts")
+   if path.exists(tsPath+path.sep+"labelCataToIhm_fr.ts"):
+       remove(tsPath+path.sep+"labelCataToIhm_fr.ts")
+
    runDamocles(exePath, paramFile)
    # Running modification on the ts files
    eficas_translation(path.join(tsPath,"cata_name2eng_name.ts"),
