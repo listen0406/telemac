@@ -62,7 +62,9 @@
 !-----------------------------------------------------------------------
 !
       WAQPROCESS = PROCESS
-      WAQTR = 0
+!     FOR THE CASE AED2 (6), WAQTR HAS BEEN CALCULATED BEFORE, WHEN
+!     CALLING INIT_AED2_MODELS IN LECDON_TELEMAC3D
+!     WAQTR = 0
       RANKTR = 0
 !
       IND_T = 0     ! TEMPERATURE
@@ -210,7 +212,7 @@
 !      THERMIC MODULE
 !
         CASE(5)
-            WAQTR = 1
+          WAQTR = 1
 !       1. ~~> TEMPERATURE
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_T,
