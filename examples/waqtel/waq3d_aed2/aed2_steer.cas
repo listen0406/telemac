@@ -1,3 +1,4 @@
+/DEBUGGER = 1
 /
 / First attempt to generate a steering file
 /  for waq module of the Telemac system
@@ -31,5 +32,11 @@ AED2 STEERING FILE               = 'aed2.nml'
 AED2 PHYTOPLANKTON STEERING FILE = 'aed2_phyto_pars.nml'
 /AED2 ZOOPLANKTON STEERING FILE   = 'aed2_zoop_pars.nml'
 /AED2 PATHOGEN STEERING FILE      = 'aed2_pathogen_pars.nml'
+/
+/----------------------------
+/ EXCHANGE WITH ATMOSPHERE
+/----------------------------
+/
+SECCHI DEPTH =0.9
 /
 &FIN

@@ -47,7 +47,7 @@
 !
 #if defined HAVE_AED2
 ! INITIALIZATION OF SOURCE TERMS
-      DO J=1,NTRAC
+      DO J=3,NTRAC
         CALL OS('X=0     ',X=TEXP%ADR(J)%P)
       ENDDO
 !
