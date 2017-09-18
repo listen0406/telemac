@@ -3,6 +3,10 @@ Trunk (Unreleased)
 
 - TELEMAC-2D/TELEMAC-3D: fix the culvert formulation 1 so that
   it falls back to the siphon formulation in that specific case.
+- TELEMAC-2D/TELEMAC-3D: sources can also be assigned with global node numbers
+- TELEMAC-2D/TELEMAC-3D: Lambert 93 projection when modelling tide.
+- TELEMAC-2D/TELEMAC-3D: Adding 7 extra harmonic constituents,
+  for FES2014 tidal database (M3, M8, Msf, N4, S1, Sa, SSa).
 - TELEMAC-3D: remove the option DIFFUS. This option was meant
   to remove the diffusion but it actually did not
   remove the diffusion on U,V. Besides, it could happen that when using
@@ -14,6 +18,16 @@ Trunk (Unreleased)
   option 2 did not seem to bring improvements compared to the option 1.
   It was was not used in any test-case, neither documented so we only kept
   the option 1 in the code.)
+- TELEMAC-3D: modular CONDIM and BORD3D subroutines (initial conditions
+  and boundary conditions). Simplification of the CONDIM subroutine
+  (initial conditions + mesh transformation), now split into several
+  subroutines which do various and separated treatments (e.g. initial
+  conditions for water depths, velocities, tracers... or mesh
+  transformation different from the classical sigma transformation).
+  The user only needs to fill one short file per variable. No need to
+  keep the whole CONDIM subroutine.
+  For BORD3D, every specific treatment is implemented in a separate
+  subroutine USER_BORD3D called by BORD3D (see examples to fill).
 - STBTEL: Now refining the boundary conditions as well as the mesh
   Available through the script convertert.py as well
 - Addons: Adding vim-syntax for .cas and .dico files
@@ -22,6 +36,40 @@ Trunk (Unreleased)
   computed in parallel with a laplacian operator.
 - TELEMAC-2D: new framework for automatic convergence studies
 - TELEMAC-3D: coupling with the water quality library AED2.
+
+
+New keywords:
+All modules:
+For Automatic Differentiation (AD)
+- AD NUMBER OF DERIVATIVES (AD NOMBRE DE DERIVEES)
+- AD NAMES OF DERIVATIVES (AD NOMS DES DERIVEES)
+- AD NUMBER OF DIRECTIONS (AD NOMBRE DE DIRECTIONS)
+- AD SYMBOLIC LINEAR SOLVER (AD SOLVEUR LINEAIRE SYMBOLIQUE)
+- AD LINEAR SOLVER RESET DERIVATIVES
+(AD REMISE A ZERO DES DERIVEES DU SOLVEUR LINEAIRE)
+- AD LINEAR SOLVER DERIVATIVE CONVERGENCE
+(AD CONVERGENCE DES DERIVEES POUR LE SOLVEUR LINEAIRE)
+
+TELEMAC-2D/TELEMAC-3D:
+Keyword to assign global node numbers to sources:
+GLOBAL NUMBERS OF SOURCE NODES (NUMEROS GLOBAUX DES NOEUDS DES SOURCES)
+Keyword to give the coordinates of the result file in longitude-latitude
+if the geometry file is also given in longitude-latitude:
+RESULT FILE IN LONGITUDE-LATITUDE (FICHIER RESULTAT EN LONGITUDE-LATITUDE)
+File to provide for the conversion in Lambert 93 for tides. It is
+located in the tide examples of T2D (gr3df97a.txt):
+LAMBERT 93 CONVERSION FILE (FICHIER DE CONVERSION LAMBERT 93)
+
+TELEMAC-3D:
+New keyword to compute the wind drag coefficient more accurately (FAIR):
+- COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED
+(COEFFICIENT D INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT)
+
+
+Deleted keywords:
+TELEMAC-3D:
+- OPTION FOR THE DIFFUSION (OPTION POUR LA DIFFUSION), mnemo OPTDIF
+- DIFFUSION STEP (ETAPE DE DIFFUSION), mnemo DIFFUS
 
 Release V7P2R0 (31 Dec 2016)
 ===========================
