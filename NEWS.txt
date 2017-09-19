@@ -1,6 +1,8 @@
 Trunk (Unreleased)
 ===========================
 
+- all modules: FORTRAN FILE can be a folder that contains several files,
+  not a single file (but still possible)
 - TELEMAC-2D/TELEMAC-3D: fix the culvert formulation 1 so that
   it falls back to the siphon formulation in that specific case.
 - TELEMAC-2D/TELEMAC-3D: sources can also be assigned with global node numbers
