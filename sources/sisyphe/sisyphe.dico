@@ -3716,12 +3716,16 @@ MNEMO = 'NADVAR'
 TAILLE = 0
 DEFAUT = 0
 DEFAUT1 = 0
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFERENTIATION AUTOMATIQUE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
-AIDE = 'Definit le nombre de derivees utilisateurs, dans le cadre
+AIDE =
+'Definit le nombre de derivees utilisateurs, dans le cadre
 de la differentiation algorithmique.'
-AIDE1 = 'Defines the number of user derivatives, within the framework
+AIDE1 =
+'Defines the number of user derivatives, within the framework
 of the algorithmic differentiation.'
 /
 NOM = 'AD NOMS DES DERIVEES'
@@ -3730,8 +3734,10 @@ TYPE = CARACTERE
 INDEX = 70
 MNEMO = 'NAME\_ADVAR'
 TAILLE = 2
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFERENTIATION AUTOMATIQUE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
 AIDE = 'Noms des derivees utilisateurs en 32 caracteres,
          16 pour le nom, 16 pour l''unite'
@@ -3747,8 +3753,10 @@ MNEMO = 'AD\_NUMOFDIR'
 TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
-RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
-RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFERENTIATION AUTOMATIQUE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
 AIDE = 'Definit le nombre de directions de differentiateurs.'
 AIDE1 = 'Defines the number of directions for the differentiators'
@@ -3761,11 +3769,15 @@ MNEMO = 'AD\_SYMBLINSOLV'
 TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
-RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFERENTIATION AUTOMATIQUE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
-AIDE = 'Enables the symbolic linear solver for AD.'
-AIDE1 = 'Enables the symbolic linear solver for AD.'
+AIDE =
+'Permet le solveur lineaire symbolique pour l AD.'
+AIDE1 =
+'Enables the symbolic linear solver for AD.'
 /
 NOM = 'AD REMISE A ZERO DES DERIVEES DU SOLVEUR LINEAIRE'
 NOM1 = 'AD LINEAR SOLVER RESET DERIVATIVES'
@@ -3775,13 +3787,17 @@ MNEMO = 'AD\_LINSOLV\_RESETDERIV'
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFERENTIATION AUTOMATIQUE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
-AIDE = 'Resets the derivatives for AD.'
-AIDE1 = 'Resets the derivatives for AD.'
+AIDE =
+'Remet a zero les derivees pour l AD.'
+AIDE1 =
+'Resets the derivatives for AD.'
 /
-NOM = 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE'
+NOM = 'AD CONVERGENCE DES DERIVEES POUR LE SOLVEUR LINEAIRE'
 NOM1 = 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE'
 TYPE = LOGIQUE
 INDEX = 32
@@ -3789,11 +3805,16 @@ MNEMO = 'AD\_LINSOLV\_DERIVATIVE\_CONVERGENCE'
 TAILLE = 1
 DEFAUT = OUI
 DEFAUT1 = YES
-RUBRIQUE = 'PARAMETRES NUMERIQUES, SOLVEUR'
-RUBRIQUE1 = 'NUMERICAL PARAMETERS, SOLVER'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFERENTIATION AUTOMATIQUE';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'AUTOMATIC DIFFERENTIATION';''
 NIVEAU = 1
-AIDE = 'Iterative linear solvers:  derivative convergence test for AD.'
-AIDE1 = 'Iterative linear solvers:  derivative convergence test for AD.'
+AIDE =
+'Solveur lineaire iteratif : test de convergence des derivees
+pour l AD.'
+AIDE1 =
+'Iterative linear solvers: derivative convergence test for AD.'
 /
 /
 / FOR PERL OR PYTHON SCRIPTS
