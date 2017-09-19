@@ -17,7 +17,7 @@ Trunk (Unreleased)
   (OPTDIF could take the values 1 or 2 but the
   option 2 did not seem to bring improvements compared to the option 1.
   It was was not used in any test-case, neither documented so we only kept
-  the option 1 in the code.)
+  the option 1 in the code)
 - TELEMAC-3D: modular CONDIM and BORD3D subroutines (initial conditions
   and boundary conditions). Simplification of the CONDIM subroutine
   (initial conditions + mesh transformation), now split into several
@@ -28,6 +28,13 @@ Trunk (Unreleased)
   keep the whole CONDIM subroutine.
   For BORD3D, every specific treatment is implemented in a separate
   subroutine USER_BORD3D called by BORD3D (see examples to fill).
+- ARTEMIS: Creation of free surface elevation (time/space varying) files.
+- ARTEMIS: Removing the need to code within BORH (using LECLIM and
+the BOUNDARY CONDITION FILE instead).
+- ARTEMIS: Automated calculation of the phase for incident boundaries
+  (in PHBOR), starting from the "node of attack" of the offshore wave,
+  iteratively computed along both sides away from the attack node
+  along the rest of the incident boundary.
 - STBTEL: Now refining the boundary conditions as well as the mesh
   Available through the script convertert.py as well
 - Addons: Adding vim-syntax for .cas and .dico files
@@ -65,6 +72,11 @@ New keyword to compute the wind drag coefficient more accurately (FAIR):
 - COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED
 (COEFFICIENT D INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT)
 
+ARTEMIS:
+FREE SURFACE ANIMATION (ANIMATION DE LA SURFACE LIBRE)
+AMPLITUDE AND PHASE FILE (FICHIER DES PHASES ET AMPLITUDES)
+AMPLITUDE AND PHASE FILE FORMAT
+(FORMAT DU FICHIER DES PHASES ET AMPLITUDES)
 
 Deleted keywords:
 TELEMAC-3D:
