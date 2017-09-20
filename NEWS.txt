@@ -1,4 +1,4 @@
-Trunk (Unreleased)
+Release V7P3R0 (Unreleased)
 ===========================
 
 - all modules: FORTRAN FILE can be a folder that contains several files,
@@ -45,7 +45,7 @@ the BOUNDARY CONDITION FILE instead).
   computed in parallel with a laplacian operator.
 - TELEMAC-2D: new framework for automatic convergence studies
 - TELEMAC-3D: coupling with the water quality library AED2.
-- TOMAWAC: Automatic imposed spectrum on nested mesh.  
+- TOMAWAC: Automatic imposed spectrum on nested mesh.
 
 New keywords:
 All modules:
