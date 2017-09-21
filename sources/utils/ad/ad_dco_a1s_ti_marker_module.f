@@ -25,7 +25,7 @@
           PRINT *,'DCO_A1S_TI_MARKER_LIST_SETUP( ', NIT,' )'
           IF ( NIT < 0 ) THEN
              PRINT *,'ERROR: DCO_A1S_TI_MARKER_LIST_SETUP :: NIT (',
-     $            NIT,') < 0 !!'
+     &            NIT,') < 0 !!'
              STOP
           END IF
           ALLOCATE( TIM%data(0:NIT))
@@ -54,8 +54,8 @@
           PRINT *,'TIMdata  : ',SIZE(TIM%data,1),' elements'
           DO i = 0, SIZE(TIM%data)-1
              PRINT *,'TIMdata ',i,' : ', TIM%data(i)%frst,
-     $            ' -> ',TIM%data(i)%frst+TIM%data(i)%size,
-     $            '  ( ',TIM%data(i)%size,' )'
+     &            ' -> ',TIM%data(i)%frst+TIM%data(i)%size,
+     &            '  ( ',TIM%data(i)%size,' )'
           END DO
         END SUBROUTINE DCO_A1S_TI_MARKER_LIST_PRINT
       END MODULE DCO_A1S_TI_MARKER_LIST_MODULE
@@ -78,12 +78,12 @@
           PRINT *,'Called : DCO_A1S_TI_MARKER_SETUP(',NTIM,',',NIT,')'
           IF ( NTIM < 1 ) THEN
              PRINT *,'ERROR: DCO_A1S_TI_MARKER_SETUP :: NTIM (',
-     $            NTIM,') < 1 !!'
+     &            NTIM,') < 1 !!'
              STOP
           END IF
           IF ( NIT < 0 ) THEN
              PRINT *,'ERROR: DCO_A1S_TI_MARKER_SETUP :: NIT (',
-     $            NIT,') < 0 !!'
+     &            NIT,') < 0 !!'
              STOP
           END IF
           ALLOCATE( DCO_A1S_TI_MARKER(NTIM) )
@@ -104,12 +104,12 @@
           CHARACTER(LEN=*),            INTENT(IN)  :: who
           IF ( TIM < 1 .OR. TIM > SIZE(DCO_A1S_TI_MARKER,1) ) THEN
              PRINT *,'ERROR: DCO_A1S_TI_MARKER_'//who//' :: INVALID TIM NUMBER ',
-     $            TIM, ' !!'
+     &            TIM, ' !!'
              STOP
           END IF
           IF ( tstp < 0 .OR. tstp > SIZE(DCO_A1S_TI_MARKER(TIM)%data,1) ) THEN
              PRINT *,'ERROR: DCO_A1S_TI_MARKER_'//who//' :: INVALID TSTP NUMBER ',
-     $             tstp,'                    !!'
+     &             tstp,'                    !!'
              STOP
           END IF
         END SUBROUTINE ARG_CHECK
@@ -151,7 +151,7 @@
           INTEGER, INTENT(IN)                       :: TIM
           IF ( TIM < 1 .OR. TIM > SIZE(DCO_A1S_TI_MARKER,1) ) THEN
              PRINT *,'ERROR: DCO_A1S_TI_MARKER_PRINT :: INVALID TIM NUMBER ',
-     $            TIM, ' !!'
+     &            TIM, ' !!'
              STOP
           END IF
           CALL DCO_A1S_TI_MARKER_LIST_PRINT( DCO_A1S_TI_MARKER(TIM) )

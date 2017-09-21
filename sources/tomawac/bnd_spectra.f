@@ -208,7 +208,7 @@
         BC_F2=10.D10
         BC_RAISF=0.D0
         DO IPOIN=1,BC_NPOIN
-          IF((abs(BC_X(IPOIN)).LE.EPSILON).AND.(BC_Y(IPOIN).GE.0.0))THEN
+          IF((ABS(BC_X(IPOIN)).LE.EPSILON).AND.(BC_Y(IPOIN).GE.0.0))THEN
             BC_NF=BC_NF+1
             F_TEMP=BC_Y(IPOIN)
             IF(F_TEMP.LT.BC_F1)THEN
