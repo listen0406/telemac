@@ -49,6 +49,7 @@
       USE FV_ZONES
       USE FV_AED2_CSV_READER
       USE DECLARATIONS_SPECIAL
+      USE BIEF
 
       IMPLICIT NONE
 
@@ -1206,7 +1207,7 @@
                            SUBROUTINE DO_AED2_MODELS &
 !                          *************************
 !
-      (NCELLS, NCOLS, FLUXAED2)
+      (NCELLS, NCOLS, FLUXAED2, EXTCAED2, TA)
 !
 !***********************************************************************
 ! WAQTEL      V7P3
@@ -1225,6 +1226,8 @@
       INTEGER, INTENT(IN) :: NCELLS, NCOLS
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION , INTENT(INOUT) :: FLUXAED2(:,:,:)
+      DOUBLE PRECISION , INTENT(OUT  ) :: EXTCAED2(:,:)
+      TYPE(BIEF_OBJ), INTENT(IN) :: TA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1234,10 +1237,12 @@
       AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
       TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
 
-      INTEGER  I, COL, LEV, TOP, BOT, V
+      INTEGER  I, J, COL, LEV, TOP, BOT, V
       AED_REAL RAIN_LOSS
 !
 !-----------------------------------------------------------------------
+      FLUXAED2(:,:,:)= 0.D0
+      EXTCAED2(:,:)  = 0.D0
 !
 !BEGIN
 
@@ -1310,6 +1315,12 @@
 
 !# COMPUTE BOTTOM SHEAR STRESS FOR THIS COLUMN BASED ON USTAR FROM HOST
         COL_TAUB = RHO(BOT)*(USTAR_BED(COL)*USTAR_BED(COL))
+
+        DO J=1,N_VARS
+          DO LEV=TOP,BOT
+            CC(J,LEV) = TA%ADR(J+2)%P%R(COL+(BOT-LEV)*NCOLS)
+          ENDDO
+        ENDDO
 
 !# SET COLUMN DATA STRUCTURE FROM GLOBAL ARRAYS
         CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
@@ -1385,11 +1396,12 @@
 
         CALL CHECK_STATES(COLUMN, TOP, BOT)
 
-!  AJOUT BOUCLE POUR EXPORTER LES TERMES SOURCES
+!  EXPORT OF SOURCE TERMS
         DO LEV = TOP, BOT
           DO I = 1, N_VARS
             FLUXAED2(COL,I,BOT-LEV+1)= FLUX(I,LEV)
           ENDDO !N_VARS
+          EXTCAED2(COL,BOT-LEV+1) = EXTCOEFF(LEV)
         ENDDO !LEV
       ENDDO ! COLS
 !OMP END DO

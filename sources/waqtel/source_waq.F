@@ -57,6 +57,9 @@
       USE DECLARATIONS_WAQTEL,ONLY : DEMBEN,PHOTO,RESP,FORMK2,
      &                               O2SATU,K1,K22,K44,WATTEMP
       USE INTERFACE_WAQTEL, EX_SOURCE_WAQ => SOURCE_WAQ
+#if defined HAVE_AED2
+      USE DECLARATIONS_WAQTEL,ONLY : EXTCAED2,DEJA_SW
+#endif
 !
       IMPLICIT NONE
 !
@@ -78,6 +81,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER IERR
+!
+!-----------------------------------------------------------------------
 !
       SELECT CASE(WAQPROCESS)
 !
@@ -168,16 +174,16 @@
 !
         CASE(6)
 #if defined HAVE_AED2
+          IF(.NOT.DEJA_SW) THEN
+            ALLOCATE(EXTCAED2(NPOIN2,NPLAN),STAT=IERR)
+            DEJA_SW = .TRUE.
+          ENDIF
           IF(DIMM.EQ.3)THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_AED2'
-            CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,TEXP,NTRAC)
+            CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,ZPROP%R,IND_T,IND_S,
+     &                        TN,TEXP,TIMP,LONGIT,LATIT,LISTIN,AT,
+     &                        MARDAT,MARTIM,NTRAC,EXTCAED2)
             IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_AED2'
-!
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_THERMICV'
-            CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,IND_T,
-     &                            IND_S,TN,TEXP,TIMP,LONGIT,LATIT,
-     &                            LISTIN,AT,MARDAT,MARTIM)
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_THERMICV'
           ENDIF
 #else
           IF(LNG.EQ.1) WRITE(LU,*)
