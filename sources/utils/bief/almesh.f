@@ -82,6 +82,12 @@
 !+   executed when RLEVEL > 0 and NPOIN, NPTFR, NELEM retrieved in
 !+   structure MESH.
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        22/09/2017
+!+        V7P3
+!+   In the convergence procedure, exact formulas are now used for
+!+   dimensioning the arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CONVERGENCE    |-->| IF YES, WE ARE IN A REFINEMENT PROCEDURE
 !| EQUA           |-->| NAME IN 20 CHARACTERS TO ENABLE DIFFERENT
@@ -217,7 +223,9 @@
 !     ALLOCATES THE TEMPORARY TABLE FOR THE BOUNDARY NODES
 !
       IF(CONV) THEN
-        ALLOCATE(IPOBO(NPOIN*7**REFINE),STAT=ERR)
+!       HERE NSEGBOR STILL UNKNOWN, REPLACED BY NPOIN
+        NNPMAX=NPOIN+(NELEM*(4**REFINE-1)+NPOIN*(2**REFINE-1))/2
+        ALLOCATE(IPOBO(NNPMAX),STAT=ERR)
       ELSE
         ALLOCATE(IPOBO(NPOIN),STAT=ERR)
       ENDIF
@@ -238,27 +246,39 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(NCSIZE.GT.1) THEN
+!       IN PARALLEL MODE NSEGBOR (COMPUTED IN SEGBOR) IS NOT NPTFR
+!       IT INCLUDES INTERNAL SEGMENTS
+        CALL SEGBOR(NSEGBOR,IKLES,NELEM,NPOIN)
+      ELSE
+        NSEGBOR=NPTFR
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     INITIALISES COMMONS DIMS AND NODES
 !
       IF(PRESENT(NPMAX)) THEN
         NNPMAX = NPMAX
       ELSEIF(CONV) THEN
-        NNPMAX = NPOIN*7**REFINE
+!       EXACT FORMULA FOR ELEMENTS SUCCESSIVELY SPLIT INTO 4
+        NNPMAX = NPOIN+(NELEM*(4**REFINE-1)+NSEGBOR*(2**REFINE-1))/2
       ELSE
         NNPMAX = NPOIN
       ENDIF
       IF(PRESENT(NPTFRX)) THEN
         NNPTFRX = NPTFRX
       ELSEIF (CONV) THEN
-        NNPTFRX = NPTFR*7**REFINE
+!       EXACT FORMULA
+        NNPTFRX = NSEGBOR*2**REFINE
       ELSE
         NNPTFRX = NPTFR
       ENDIF
       IF(PRESENT(NELMAX)) THEN
         NNELMAX = NELMAX
       ELSEIF (CONV) THEN
+!       EXACT FORMULA
         NNELMAX = NELEM*4**REFINE
-        WRITE(LU,*) "NELMAX = ", NNELMAX
       ELSE
         NNELMAX = NELEM
       ENDIF
@@ -277,16 +297,12 @@
       IF(REFLEVEL.GT.0) THEN
         NPOIN=MESH%NPOIN
         NPTFR=MESH%NPTFR
-        NELEM=MESH%NELEM       
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-      IF(NCSIZE.GT.1) THEN
-!       IN PARALLEL MODE NSEGBOR (COMPUTED IN SEGBOR) IS NOT NPTFR
-        CALL SEGBOR(NSEGBOR,IKLES,NELEM,NPOIN)
-      ELSE
-        NSEGBOR=NPTFR
+        NELEM=MESH%NELEM
+        IF(NCSIZE.GT.1) THEN
+          NSEGBOR=NSEGBOR*2**REFLEVEL
+        ELSE
+          NSEGBOR=NPTFR
+        ENDIF   
       ENDIF
 !
 !     IN CALL ININDS, ALL VALUES ARE 2D VALUES
