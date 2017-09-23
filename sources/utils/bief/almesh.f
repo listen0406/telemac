@@ -83,10 +83,11 @@
 !+   structure MESH.
 !
 !history  J-M HERVOUET (EDF R&D, LNHE)
-!+        22/09/2017
+!+        23/09/2017
 !+        V7P3
 !+   In the convergence procedure, exact formulas are now used for
-!+   dimensioning the arrays.
+!+   dimensioning the arrays. Moreover IKLES and IPOBO, and a number
+!+   of other arrays need not be overdimensioned.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CONVERGENCE    |-->| IF YES, WE ARE IN A REFINEMENT PROCEDURE
@@ -213,22 +214,12 @@
 !
 !     ALLOCATES THE TEMPORARY CONNECTIVITY TABLE
 !
-      IF(CONV) THEN
-        ALLOCATE(IKLES(NELEM*4**REFINE*NDP),STAT=ERR)
-      ELSE
-        ALLOCATE(IKLES(NELEM*NDP),STAT=ERR)
-      ENDIF
+      ALLOCATE(IKLES(NELEM*NDP),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'ALMESH:IKLES')
 !
 !     ALLOCATES THE TEMPORARY TABLE FOR THE BOUNDARY NODES
 !
-      IF(CONV) THEN
-!       HERE NSEGBOR STILL UNKNOWN, REPLACED BY NPOIN
-        NNPMAX=NPOIN+(NELEM*(4**REFINE-1)+NPOIN*(2**REFINE-1))/2
-        ALLOCATE(IPOBO(NNPMAX),STAT=ERR)
-      ELSE
-        ALLOCATE(IPOBO(NPOIN),STAT=ERR)
-      ENDIF
+      ALLOCATE(IPOBO(NPOIN),STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'ALMESH:IPOBO')
 !
 !     GETS CONNECTIVITY TABLE IKLE AND READS IPOBO IF NOT IN PARALLEL
@@ -262,13 +253,14 @@
         NNPMAX = NPMAX
       ELSEIF(CONV) THEN
 !       EXACT FORMULA FOR ELEMENTS SUCCESSIVELY SPLIT INTO 4
+!       UP TO LEVEL REFINE
         NNPMAX = NPOIN+(NELEM*(4**REFINE-1)+NSEGBOR*(2**REFINE-1))/2
       ELSE
         NNPMAX = NPOIN
       ENDIF
       IF(PRESENT(NPTFRX)) THEN
         NNPTFRX = NPTFRX
-      ELSEIF (CONV) THEN
+      ELSEIF(CONV) THEN
 !       EXACT FORMULA
         NNPTFRX = NSEGBOR*2**REFINE
       ELSE
@@ -276,7 +268,7 @@
       ENDIF
       IF(PRESENT(NELMAX)) THEN
         NNELMAX = NELMAX
-      ELSEIF (CONV) THEN
+      ELSEIF(CONV) THEN
 !       EXACT FORMULA
         NNELMAX = NELEM*4**REFINE
       ELSE
@@ -484,7 +476,6 @@
       CALL FIRST_ALL_BIEFOBJ(MESH%DPY)
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         NSEG=BIEF_NBSEG(IELM1,MESH)
-        IF(CONV) NSEG=NSEG*4**REFINE
         CALL BIEF_ALLVEC(1,MESH%VNOIN ,'VNOIN ',3*NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%CMI   ,'CMI   ',2*NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%AIRST ,'AIRST ',2*NSEG,1,0,MESH)
@@ -503,7 +494,6 @@
 !
       CALL FIRST_ALL_BIEFOBJ(MESH%COORDG)
       NSEG=BIEF_NBSEG(IELM1,MESH)
-      IF(CONV) NSEG=NSEG*4**REFINE
       CALL BIEF_ALLVEC(1,MESH%COORDG ,'COORDG',4*NSEG,1,0,MESH)
 !
 !     FOR PARALLEL MODE
@@ -745,27 +735,21 @@
       CALL FIRST_ALL_BIEFOBJ(MESH%ORISEGBOR)
 !
       CALL BIEF_ALLVEC(2,MESH%GLOSEG,'GLOSEG',
-     &                 BIEF_NBSEG(IELM,MESH)*4**REFINE,
-     &                 2,0,MESH)
+     &                 BIEF_NBSEG(IELM,MESH),2,0,MESH)
       CALL BIEF_ALLVEC(2,MESH%ELTSEG,'ELTSEG',
      &                 BIEF_NBMPTS(IELM0,MESH),
-     &                 BIEF_NBSEGEL(IELM,MESH)*4**REFINE,
-     &                 0,MESH)
+     &                 BIEF_NBSEGEL(IELM,MESH),0,MESH)
       CALL BIEF_ALLVEC(2,MESH%ORISEG,'ORISEG',
      &                 BIEF_NBMPTS(IELM0,MESH),
-     &                 BIEF_NBSEGEL(IELM,MESH)*4**REFINE,
-     &                 0,MESH)
+     &                 BIEF_NBSEGEL(IELM,MESH),0,MESH)
       CALL BIEF_ALLVEC(2,MESH%GLOSEGBOR,'GSGBOR',
-     &                 BIEF_NBSEG(IELB1,MESH)*4**REFINE,
-     &                 2,0,MESH)
+     &                 BIEF_NBSEG(IELB1,MESH),2,0,MESH)
       CALL BIEF_ALLVEC(2,MESH%ELTSEGBOR,'ESGBOR',
      &                 BIEF_NBMPTS(IELB0,MESH),
-     &                 BIEF_NBSEGEL(IELB1,MESH)*4**REFINE,
-     &                 0,MESH)
+     &                 BIEF_NBSEGEL(IELB1,MESH),0,MESH)
       CALL BIEF_ALLVEC(2,MESH%ORISEGBOR,'OSGBOR',
      &                 BIEF_NBMPTS(IELB0,MESH),
-     &                 BIEF_NBSEGEL(IELB1,MESH)*4**REFINE,
-     &                 0,MESH)
+     &                 BIEF_NBSEGEL(IELB1,MESH),0,MESH)
 !
 !     INTEGER ARRAY FOR THE METHOD OF CHARACTERISTICS
 !     THE STARTING ELEMENT (0 IF NOT IN THIS SUBDOMAIN)
@@ -808,15 +792,15 @@
         CALL BIEF_ALLVEC(2,MESH%KNOLG,'KNOLG ',
      &                   IELM1            ,1,1,MESH)
         CALL BIEF_ALLVEC(2,MESH%NACHB,'NACHB ',
-     &                   NBMAXNSHARE*NPTIR*2**REFINE,1,0,MESH)
+     &                   NBMAXNSHARE*NPTIR,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%ISEG ,'ISEG  ',
      &                   IELBOR(IELM1,1)  ,1,1,MESH)
         CALL BIEF_ALLVEC(2,MESH%INDPU,'INDPU ',
      &                   IELM1              ,1,1,MESH)
         CALL BIEF_ALLVEC(2,MESH%NHP  ,'NHP   ',
-     &                   NBMAXDSHARE*2*NPTIR*2**REFINE,1,0,MESH)
+     &                   NBMAXDSHARE*2*NPTIR,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%NHM  ,'NHM   ',
-     &                   NBMAXDSHARE*2*NPTIR*2**REFINE,1,0,MESH)
+     &                   NBMAXDSHARE*2*NPTIR,1,0,MESH)
         CALL BIEF_ALLVEC(2,MESH%IFAPAR,'IFAPAR',10,6,1,MESH)
 !
         DO I=1,6*BIEF_NBPTS(10,MESH)
@@ -985,4 +969,3 @@
 !
       RETURN
       END
-

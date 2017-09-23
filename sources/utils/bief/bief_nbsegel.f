@@ -2,31 +2,36 @@
                      INTEGER FUNCTION BIEF_NBSEGEL
 !                    *****************************
 !
-     &(IELM,MESH,REFINE)
+     &(IELM,MESH)
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    GIVES THE NUMBER OF SEGMENTS PER ELEMENT
 !+                FOR EACH TYPE OF ELEMENT.
 !
 !history  J-M HERVOUET (LNH)
-!+        08/04/04
+!+        08/04/2004
 !+        V5P5
-!+
+!+   Adding argument MESH.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
 !+        V6P0
 !+   Translation of French comments within the FORTRAN sources into
-!+   English comments
+!+   English comments.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        21/08/2010
 !+        V6P0
 !+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
+!+   cross-referencing of the FORTRAN sources.
+!
+!history  J-M HERVOUET (LNH)
+!+        23/09/2017
+!+        V7P3
+!+   Removing argument REFINE added in version 7.2.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM           |-->| TYPE OF ELEMENT
@@ -41,7 +46,6 @@
 !
       INTEGER, INTENT(IN)         :: IELM
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
-      INTEGER,INTENT(IN),OPTIONAL :: REFINE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -53,11 +57,7 @@
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(PRESENT(REFINE)) THEN
-          BIEF_NBSEGEL = MESH%NDS(IELM,6)*2**REFINE
-        ELSE
-          BIEF_NBSEGEL = MESH%NDS(IELM,6)
-        ENDIF
+        BIEF_NBSEGEL = MESH%NDS(IELM,6)
       ENDIF
 !
 !-----------------------------------------------------------------------
