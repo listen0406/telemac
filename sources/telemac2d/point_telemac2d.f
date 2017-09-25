@@ -126,6 +126,11 @@
 !+   the refinement procedure. No more extra argument REF for
 !+   BIEF_ALLVEC and BIEF_ALLMAT.
 !
+!history J-M HERVOUET (jubilado)
+!+        25/09/2017
+!+        V7P3
+!+   Allocation of FINEMESH must be done once, unlike MESH.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -234,18 +239,20 @@
 !     JMH: NOW ALMESH CAN BE CALLED SEVERAL TIMES WITH THE SAME BIEF_MESH
       CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,
      &            T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
-     &            EQUA,REF,PROJECTION=PROTYP,LATI0=LAMBD0,
+     &            EQUA,RLEVELS,PROJECTION=PROTYP,LATI0=LAMBD0,
      &            LONGI0=PHI0,CONVERGENCE=CONVERGENCE,RLEVEL=RLEVEL)
 !
-      IF(CONVERGENCE) THEN
-        WRITE(LU,*) "ALLOCATE FINEMESH FOR CONVERGENCE STUDY"
-        WRITE(LU,*) "REF = ", REF
+!     FINEMESH ALLOCATED ONLY ONCE, WITH OVERDIMENSIONING ALLOWING
+!     FURTHER REFINEMENT
+!
+      IF(CONVERGENCE.AND.RLEVEL.EQ.0) THEN
+        WRITE(LU,*) 'ALLOCATE FINEMESH FOR CONVERGENCE STUDY'
+        WRITE(LU,*) 'RLEVELS+1=',RLEVELS+1
         CALL ALMESH(FINEMESH,'FMESH ',IELMX,SPHERI,CFG,
      &              T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
      &              EQUA,RLEVELS+1,PROJECTION=PROTYP,LATI0=LAMBD0,
-     &              LONGI0=PHI0,CONVERGENCE=CONVERGENCE,RLEVEL=0)
-        WRITE(LU,*) "IKLE ALLOCATED WITH DIM= ", FINEMESH%IKLE%DIM1*
-     &             FINEMESH%IKLE%DIM2
+!    &              EQUA,RLEVELS  ,PROJECTION=PROTYP,LATI0=LAMBD0,
+     &              LONGI0=PHI0,CONVERGENCE=CONVERGENCE,RLEVEL=RLEVEL)
       ENDIF
 !
 !     ALIAS FOR CERTAIN COMPONENTS OF MESH
