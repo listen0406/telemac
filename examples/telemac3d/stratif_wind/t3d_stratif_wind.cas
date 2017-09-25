@@ -38,7 +38,6 @@ ACCURACY FOR DIFFUSION OF VELOCITIES : 1.E-8
 ACCURACY FOR VERTICAL VELOCITY       : 1.E-8
 IMPLICITATION FOR DEPTH      : 1.
 MASS-LUMPING FOR DEPTH      = 1.
-MASS-LUMPING FOR VELOCITIES = 1.
 /----------------------------------------------------------------------
 /                        PHYSICAL OPTIONS
 /----------------------------------------------------------------------

@@ -48,7 +48,6 @@ ACCURACY FOR DIFFUSION OF VELOCITIES : 1.E-7
 IMPLICITATION FOR DEPTH      : 0.6
 IMPLICITATION FOR VELOCITIES : 0.6
 MASS-LUMPING FOR DEPTH      = 1.
-MASS-LUMPING FOR VELOCITIES = 1.
 /----------------------------------------------------------------------
 /             VENT (10 m/s  direction OUEST)
 /----------------------------------------------------------------------

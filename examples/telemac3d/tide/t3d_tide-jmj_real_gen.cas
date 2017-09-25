@@ -73,7 +73,6 @@ PRECONDITIONING FOR PPE                             : 17
 IMPLICITATION FOR DEPTH                             : 1.
 /
 MASS-LUMPING FOR DEPTH                              : 1.
-MASS-LUMPING FOR VELOCITIES                         : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.
 /
 &FIN
