@@ -72,7 +72,6 @@ ACCURACY FOR PPE                                    : 1.E-6
 IMPLICITATION FOR DEPTH                             : 1.
 /
 MASS-LUMPING FOR DEPTH                              : 1.
-MASS-LUMPING FOR VELOCITIES                         : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.
 /
 /INITIAL CONDITIONS               = 'CONSTANT ELEVATION'
