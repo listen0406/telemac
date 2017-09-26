@@ -180,6 +180,12 @@
 
 !  ASSOCIATION DES POINTEURS AED2 A CEUX DE T3D
 !  3D
+      DO J=1,WQ%NWQ
+        DO I=1,NPOIN3
+          WQ%CC(J,I) = TA%ADR(J+2)%P%R(I)
+        ENDDO
+      ENDDO
+
       WQ%TEMP => TA%ADR(IND_T)%P%R
       WQ%SAL  => TA%ADR(IND_S)%P%R
       WQ%WIND = 0.D0
