@@ -1318,7 +1318,7 @@
 !
       DEBU      = .NOT.MOTLOG(ADRESS(3,1))
       CONVEC    = MOTLOG(ADRESS(3, 2))
-      PROP      = MOTLOG(ADRESS(3, 4))
+!     PROP      = MOTLOG(ADRESS(3, 4))
       CORIOL    = MOTLOG(ADRESS(3, 5))
       VENT      = MOTLOG(ADRESS(3, 6))
       ATMOS     = MOTLOG(ADRESS(3, 7))
@@ -1931,8 +1931,6 @@
 !-----------------------------------------------------------------------
 !
       IELMH = 11
-!
-      PROP=.FALSE.
 !
       IELMU = IELMH
 !

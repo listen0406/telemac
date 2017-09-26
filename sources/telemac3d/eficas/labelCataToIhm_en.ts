@@ -909,10 +909,6 @@
         <translation>Maximum number of iterations for diffusion of K-epsilon</translation>
     </message>
     <message>
-        <source>PROPAGATION_STEP</source>
-        <translation>Propagation step</translation>
-    </message>
-    <message>
         <source>ELEMENT</source>
         <translation>Element</translation>
     </message>

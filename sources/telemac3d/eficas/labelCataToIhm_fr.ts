@@ -229,10 +229,6 @@
         <translation>Contrainte critique d'erosion des couches de vase</translation>
     </message>
     <message>
-        <source>PROPAGATION_STEP</source>
-        <translation>Etape de propagation</translation>
-    </message>
-    <message>
         <source>ELEMENT</source>
         <translation>Element</translation>
     </message>

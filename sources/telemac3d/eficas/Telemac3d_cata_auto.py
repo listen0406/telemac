@@ -2429,25 +2429,12 @@ The possible choices are:
         PROPAGATION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
-            PROPAGATION_STEP = SIMP(statut ='o',
+            SOLVER_FOR_PROPAGATION = SIMP(statut ='o',
 #           -----------------------------------
-                typ = bool,
-                defaut = True,
-                fr = """Prise en compte ou non des termes de propagation.
-Cette etape doit actuellement etre effectuee.""",
-                ang = """Takes into account the propagation terms or not.
-This step has to be done currently.""",
-            ),
-#           -----------------------------------
-            b_PROPAGATION_STEPG = BLOC(condition="PROPAGATION_STEP == True",
-#           -----------------------------------
-#               -----------------------------------
-                SOLVER_FOR_PROPAGATION = SIMP(statut ='o',
-#               -----------------------------------
-                    typ = 'TXM',
-                    into = ["conjugate gradient","conjugate residual","conjugate gradient on a normal equation","minimum error","squared conjugate gradient","cgstab","gmres","direct solver"],
-                    defaut = "conjugate gradient",
-                    fr = """Permet de choisir le solveur utilise pour la resolution de
+                typ = 'TXM',
+                into = ["conjugate gradient","conjugate residual","conjugate gradient on a normal equation","minimum error","squared conjugate gradient","cgstab","gmres","direct solver"],
+                defaut = "conjugate gradient",
+                fr = """Permet de choisir le solveur utilise pour la resolution de
 l''etape de propagation.
 Les choix possibles sont :
 \begin{itemize}
@@ -2460,7 +2447,7 @@ Les choix possibles sont :
 \item 7 : GMRES ;
 \item 8 : solveur direct.
 \end{itemize}""",
-                    ang = """Choice of the solver for the propagation equation.
+                ang = """Choice of the solver for the propagation equation.
 Possible choices are:
 \begin{itemize}
 \item 1: conjugate gradient,
@@ -2472,50 +2459,50 @@ Possible choices are:
 \item 7: GMRES,
 \item 8: direct solver.
 \end{itemize}""",
-                ),
+            ),
+#           -----------------------------------
+            b_SOLVER_FOR_PROPAGATIONG = BLOC(condition="SOLVER_FOR_PROPAGATION == 'gmres'",
+#           -----------------------------------
 #               -----------------------------------
-                b_SOLVER_FOR_PROPAGATIONG = BLOC(condition="SOLVER_FOR_PROPAGATION == 'gmres'",
-#               -----------------------------------
-#                   -----------------------------------
-                    OPTION_OF_SOLVER_FOR_PROPAGATION = SIMP(statut ='o',
-#                   -----------------------------------
-                        typ = 'I',
-                        defaut = 3,
-                        fr = """Dimension de l''espace de Krylov pour la methode GMRES (7).""",
-                        ang = """Dimension of Krylov space for the GMRES method (7).""",
-                    ),
-                ),
-#               -----------------------------------
-                ACCURACY_FOR_PROPAGATION = SIMP(statut ='o',
-#               -----------------------------------
-                    typ = 'R',
-                    defaut = 1.E-6,
-                    fr = """Fixe la precision demandee pour l''etape de propagation.""",
-                    ang = """Sets the accuracy needed for the computation
-of the propagation step.""",
-                ),
-#               -----------------------------------
-                MAXIMUM_NUMBER_OF_ITERATIONS_FOR_PROPAGATION = SIMP(statut ='o',
+                OPTION_OF_SOLVER_FOR_PROPAGATION = SIMP(statut ='o',
 #               -----------------------------------
                     typ = 'I',
-                    defaut = 200,
-                    fr = """Les algorithmes utilises pour la resolution de l''etape de
+                    defaut = 3,
+                    fr = """Dimension de l''espace de Krylov pour la methode GMRES (7).""",
+                    ang = """Dimension of Krylov space for the GMRES method (7).""",
+                ),
+            ),
+#           -----------------------------------
+            ACCURACY_FOR_PROPAGATION = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'R',
+                defaut = 1.E-6,
+                fr = """Fixe la precision demandee pour l''etape de propagation.""",
+                ang = """Sets the accuracy needed for the computation
+of the propagation step.""",
+            ),
+#           -----------------------------------
+            MAXIMUM_NUMBER_OF_ITERATIONS_FOR_PROPAGATION = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'I',
+                defaut = 200,
+                fr = """Les algorithmes utilises pour la resolution de l''etape de
 propagation etant iteratifs; il est necessaire de limiter le nombre
 d''iterations autorisees.
 Remarque : un maximum de 40 iterations par pas de temps semble
 raisonnable.""",
-                    ang = """Since the algorithms used for solving the propagation step are
+                ang = """Since the algorithms used for solving the propagation step are
 iterative, the allowed number of iterations should be limited.
 NOTE: a maximum number of 40 iterations per time step seems to be
 reasonable.""",
-                ),
-#               -----------------------------------
-                PRECONDITIONING_FOR_PROPAGATION = SIMP(statut ='o',
-#               -----------------------------------
-                    typ = 'TXM',
-                    into = ["no preconditioning","diagonal","diagonal condensed","diagonal with absolute values","Crout","Gauss-Seidel EBE","Matrix defined by the user","diagonal and Crout","direct solver on the vertical","diagonal condensed and Crout","diagonal and direct solver on the vertical"],
-                    defaut = "diagonal",
-                    fr = """Permet de preconditionner le systeme de l''etape de propagation
+            ),
+#           -----------------------------------
+            PRECONDITIONING_FOR_PROPAGATION = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ["no preconditioning","diagonal","diagonal condensed","diagonal with absolute values","Crout","Gauss-Seidel EBE","Matrix defined by the user","diagonal and Crout","direct solver on the vertical","diagonal condensed and Crout","diagonal and direct solver on the vertical"],
+                defaut = "diagonal",
+                fr = """Permet de preconditionner le systeme de l''etape de propagation
 afin d''accelerer la convergence lors de sa resolution. Les choix
 possibles sont :
 \begin{itemize}
@@ -2536,7 +2523,7 @@ Certains preconditionnements sont cumulables
 Pour cette raison on ne retient que les nombres premiers pour
 designer les preconditionnements. Si l''on souhaite en cumuler
 plusieurs on formera le produit des options correspondantes.""",
-                    ang = """Choice of the preconditioning in the propagation step linear
+                ang = """Choice of the preconditioning in the propagation step linear
 system that the convergence is speeded up when it is being solved.
 Possible choices are:
 \begin{itemize}
@@ -2557,14 +2544,14 @@ performed concurrently with the others.
 Only prime numbers are therefore kept to denote the preconditioning
 operations. When several of them are to be performed concurrently,
 the product of relevant options shall be done.""",
-                ),
-#               -----------------------------------
-                INITIAL_GUESS_FOR_DEPTH = SIMP(statut ='o',
-#               -----------------------------------
-                    typ = 'TXM',
-                    into = ["zero","previous","extrapolation"],
-                    defaut = "previous",
-                    fr = """Tir initial du solveur de l''etape de propagation.
+            ),
+#           -----------------------------------
+            INITIAL_GUESS_FOR_DEPTH = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ["zero","previous","extrapolation"],
+                defaut = "previous",
+                fr = """Tir initial du solveur de l''etape de propagation.
 Offre la possibilite de modifier la valeur initiale de $\delta h$,
 accroissement de $h$, a chaque iteration,
 dans l''etape de propagation en utilisant les valeurs
@@ -2578,7 +2565,7 @@ du systeme. Trois possibilites sont offertes :
 \item 2 : $\delta h$ = 2 $\delta h_n$ - $\delta h_{n-1}$
 (extrapolation).
 \end{itemize}""",
-                    ang = """Initial guess for the solver in the propagation step.
+                ang = """Initial guess for the solver in the propagation step.
 Makes it possible to modify the initial value of $\delta h$, upon each
 iteration in the propagation step, by using the ultimate values this
 variable had in the earlier time steps. Thus, the convergence can be
@@ -2589,30 +2576,29 @@ speeded up when the system is being solved. 3 options are available:
 in the next previous time step),
 \item 2: $\delta h$ = 2 $\delta h_n$ - $\delta h_{n-1}$ (extrapolation).
 \end{itemize}""",
-                ),
-#               -----------------------------------
-                LINEARIZED_PROPAGATION = SIMP(statut ='o',
-#               -----------------------------------
-                    typ = bool,
-                    defaut = False,
-                    fr = """Permet de lineariser l''etape de propagation,
+            ),
+#           -----------------------------------
+            LINEARIZED_PROPAGATION = SIMP(statut ='o',
+#           -----------------------------------
+                typ = bool,
+                defaut = False,
+                fr = """Permet de lineariser l''etape de propagation,
 par exemple lors de la realisation de cas tests pour lesquels on dispose
 d''une solution analytique dans le cas linearise.""",
-                    ang = """Provided for linearizing the propagation step, e.g. when
+                ang = """Provided for linearizing the propagation step, e.g. when
 performing test-cases for which an analytical solution in the linearized
 case is available.""",
-                ),
-#               -----------------------------------
-                MEAN_DEPTH_FOR_LINEARIZATION = SIMP(statut ='o',
-#               -----------------------------------
-                    typ = 'R',
-                    defaut = 0.,
-                    fr = """Fixe la hauteur d''eau autour de laquelle s''effectue la
+            ),
+#           -----------------------------------
+            MEAN_DEPTH_FOR_LINEARIZATION = SIMP(statut ='o',
+#           -----------------------------------
+                typ = 'R',
+                defaut = 0.,
+                fr = """Fixe la hauteur d''eau autour de laquelle s''effectue la
 linearisation lorsque l''option \telkey{PROPAGATION LINEARISEE} est
 choisie.""",
-                    ang = """Sets the water depth about which the linearization is done when
+                ang = """Sets the water depth about which the linearization is done when
 the \telkey{LINEARIZED PROPAGATION} option is selected.""",
-                ),
             ),
         ),
 #       -----------------------------------
