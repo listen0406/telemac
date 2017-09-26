@@ -14,7 +14,7 @@
 / ENTREES-SORTIES, FICHIERS
 /---------------------------------------------------------------------
 
-NAMES OF TRACERS                  ='Traceur 1';'Traceur 2'
+NAMES OF TRACERS ='Traceur 1       NO DIMENSION    '
 STEERING FILE             ='t2d_convergence.cas'
 RESULTS FILE              ='r2d_convergence.slf'
 BOUNDARY CONDITIONS FILE ='geo_convergence.cli'
@@ -54,11 +54,11 @@ REFINEMENT LEVELS =2
 
 LAW OF BOTTOM FRICTION : 0
 ADVECTION = NO
-DIFFUSION OF VELOCITY                              =NO
+DIFFUSION OF VELOCITY =NO
 LAW OF TRACERS DEGRADATION                     =0
 INITIAL VALUES OF TRACERS                      =0.
 IMPLICITATION COEFFICIENT OF TRACERS            =0.
-ACCURACY FOR DIFFUSION OF TRACERS            =1.E-10
+ACCURACY FOR DIFFUSION OF TRACERS            =1.E-12
 COEFFICIENT FOR DIFFUSION OF TRACERS               =1.0
 
 /---------------------------------------------------------------------
