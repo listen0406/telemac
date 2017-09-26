@@ -588,7 +588,7 @@
         IF ( TGT%TYPE .EQ. 4 ) THEN
           IF ( ASSOCIATED(TGT%ADR) ) THEN
             DO I = 1, TGT%N
-              CALL AD_PRINT_BIEF_OBJ( TGT%ADR(i)%P,SCNT,RECLVL+1,"","" )
+              CALL AD_PRINT_BIEF_OBJ( TGT%ADR(I)%P,SCNT,RECLVL+1,"","" )
             ENDDO
           ENDIF
         ENDIF
@@ -706,7 +706,7 @@
         IF ( TGTA%TYPE .EQ. 4 ) THEN
           IF ( ASSOCIATED(TGTA%ADR) ) THEN
             DO I = 1, TGTA%N
-              CALL AD_DIFF_INT_PRINT_BIEF_OBJ( TGTA%ADR(i)%P, PVAL,
+              CALL AD_DIFF_INT_PRINT_BIEF_OBJ( TGTA%ADR(I)%P, PVAL,
      &             WHTA,SCNT, RECLVL+1,MSG,FIL )
             ENDDO
           ENDIF
@@ -871,7 +871,7 @@
      &     '  ELMLIN', TGTA%ELMLIN,'  ELMCOL', TGTA%ELMCOL
         WRITE(LU,*) SPC,'(M)  TGTB','  STO', TGTB%STO,
      &     '  STOX', TGTB%STOX,
-     $     '  ELMLIN', TGTB%ELMLIN,'  ELMCOL', TGTB%ELMCOL
+     &     '  ELMLIN', TGTB%ELMLIN,'  ELMCOL', TGTB%ELMCOL
         WRITE(LU,'(1x,A,A)',ADVANCE='NO') SPC,'(M)     CHECK  :::  '
         IF ( TGTA%STO .NE. TGTB%STO )
      &    WRITE(LU,'(A)',ADVANCE='NO') ' STO  '
@@ -926,8 +926,8 @@
             DO I = 1, TGTA%N
               WRITE(LU,*) SPC,'(M)  DIFFING NOW   BLOCKS ',
      &          'TGTA%ADR(',i,')%P    TGTB%ADR(',i,')%P'
-              CALL  AD_DIFF_PRINT_BIEF_OBJ(TGTA%ADR(i)%P,WHTA,
-     &          TGTB%ADR(i)%P, WHTB, SCNT, RECLVL+1,MSG,FIL )
+              CALL  AD_DIFF_PRINT_BIEF_OBJ(TGTA%ADR(I)%P,WHTA,
+     &          TGTB%ADR(I)%P, WHTB, SCNT, RECLVL+1,MSG,FIL )
             ENDDO
           ENDIF
         ENDIF

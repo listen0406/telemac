@@ -3458,9 +3458,9 @@
 !>JR @ ADJOINTWARE: READING AND WRITING ASSUMED ARRAYS
 !      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
-     $     C_ID_MOD(1:NC)
+     &     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
+     &     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
+     &     C_ID_MOD(1:NC)
 !<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
@@ -4231,9 +4231,9 @@
 !>JR @ ADJOINTWARE: READING AND WRITING ASSUMED ARRAYS
 !      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
-     $     C_ID_MOD(1:NC)
+     &     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
+     &     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
+     &     C_ID_MOD(1:NC)
 !<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------

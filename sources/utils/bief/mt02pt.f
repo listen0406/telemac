@@ -116,7 +116,7 @@
 !
 !##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA STO /
-      PARAMETER ( STO = reshape((/
+      PARAMETER ( STO = RESHAPE((/
      &           00 , 01 , 02 , 03 , 04 , 05 ,
      &           01 , 00 , 06 , 07 , 08 , 09 ,
      &           02 , 06 , 00 , 10 , 11 , 12 ,
