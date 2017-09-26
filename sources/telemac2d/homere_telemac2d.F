@@ -24,6 +24,11 @@
 !+        V7P3
 !+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
 !
+!history  A. LEROY (LNHE) & J-M HERVOUET (jubilado)
+!+        26/09/2017
+!+        V7P3
+!+        Convergence procedure updated.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -251,8 +256,8 @@
         WRITE(LU,*) 'WITH ', FINEMESH%NPOIN, 'INITIAL POINTS'
         WRITE(LU,*) 'WITH ', FINEMESH%NPTFRX, 'BOUNDARY POINTS MAX'
         WRITE(LU,*) 'WITH ', FINEMESH%NPTFR, 'INITIAL BOUNDARY POINTS'
-        ALLOCATE(CORRESP(FINEMESH%NELMAX,RLEVELS+1))
-        CALL REFINE_MESH(RLEVELS+1,FINEMESH,FINEMESH%NELMAX,
+        ALLOCATE(CORRESP(FINEMESH%NELMAX,RLEVELS))
+        CALL REFINE_MESH(RLEVELS,FINEMESH,FINEMESH%NELMAX,
      &                   FINEMESH%NPTFRX,NTRAC,.FALSE.,CORRESP=CORRESP)
         WRITE(LU,*) 'END OF THE FINE MESH GENERATION'
 !
@@ -265,13 +270,15 @@
           CALL TELEMAC2D(PASS=-1,ATDEP=0.D0,NITER=0,CODE='       ',
      &                   CONVERGENCE_LEVEL=RLEVEL)
 !
-          DO ITRAC=1,NTRAC
-            WRITE(LU,*) 'ERROR ON THE TRACER', ITRAC
-            CALL ERROR_COMPUTATION(T%ADR(ITRAC)%P%R,MESH,FINEMESH,
-     &                             FINEMESH%NELMAX,MESH%NPOIN,
-     &                             CORRESP,RLEVELS+1,RLEVEL,MESH%IKLE%I,
-     &                             FINEMESH%IKLE%I)
-          ENDDO
+          IF(NTRAC.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              WRITE(LU,*) 'ERROR ON THE TRACER',ITRAC
+              CALL ERROR_COMPUTATION(T%ADR(ITRAC)%P%R,MESH,FINEMESH,
+     &                               FINEMESH%NELMAX,MESH%NPOIN,
+     &                               CORRESP,RLEVELS,RLEVEL,MESH%IKLE%I,
+     &                               FINEMESH%IKLE%I)
+            ENDDO
+          ENDIF
 !
           IF(RLEVEL.EQ.RLEVELS+1) EXIT
           CALL REFINE_MESH(1,MESH,MESH%NELMAX,MESH%NPTFRX,
