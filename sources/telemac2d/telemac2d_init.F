@@ -21,17 +21,14 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL CORBOT
-      ! Loop integer
-      INTEGER I,ITRAC,IVAR,II
-      INTEGER IELMX
-
-      INTEGER NFRLIQ0
+!
+      INTEGER I,ITRAC,IVAR,II,IELMX,NFRLIQ0
       DOUBLE PRECISION C
 !     FRICTION DATA
       INTEGER :: KFROT_TP
 !
       CHARACTER(LEN=3), PARAMETER :: CCODE = 'T2D'
-
+!
       INTRINSIC MAX
 !
 !=======================================================================
@@ -1107,20 +1104,17 @@
 !
       CALL INFILTRATION_INIT(NPOIN,(CODE(1:7).EQ.'ESTEL3D'))
 !
+!-----------------------------------------------------------------------
+!
 !     SAVES THE DEPTH CALCULATED BY TELEMAC2D FOR ESTEL3D
 !
       IF(CODE(1:7).EQ.'ESTEL3D') CALL DEPTH_FILL(H%R)
-!
-!=======================================================================
-!
-! : 3                    /* TIME LOOP */
-!
-!=======================================================================
 !
 !     STORES DT FOR CASE WITH VARIABLE TIME-STEP
 !
       DTCAS = DT
 !
-!     CALLED BY ANOTHER PROGRAM, ONLY INITIALISATION REQUIRED
+!-----------------------------------------------------------------------
 !
-      END SUBROUTINE
+      RETURN
+      END
