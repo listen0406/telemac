@@ -126,10 +126,12 @@
 !+   the refinement procedure. No more extra argument REF for
 !+   BIEF_ALLVEC and BIEF_ALLMAT.
 !
-!history J-M HERVOUET (jubilado)
-!+        25/09/2017
+!history A. LEROY (LNHE) & J-M HERVOUET (jubilado)
+!+        26/09/2017
 !+        V7P3
 !+   Allocation of FINEMESH must be done once, unlike MESH.
+!+   FINEMESH at same level than the finest computation (was one level
+!+   more before).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -236,7 +238,6 @@
 !     ALLOCATES THE MESH STRUCTURE
 !
       REF = RLEVELS
-!     JMH: NOW ALMESH CAN BE CALLED SEVERAL TIMES WITH THE SAME BIEF_MESH
       CALL ALMESH(MESH,'MESH  ',IELMX,SPHERI,CFG,
      &            T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
      &            EQUA,RLEVELS,PROJECTION=PROTYP,LATI0=LAMBD0,
@@ -247,11 +248,10 @@
 !
       IF(CONVERGENCE.AND.RLEVEL.EQ.0) THEN
         WRITE(LU,*) 'ALLOCATE FINEMESH FOR CONVERGENCE STUDY'
-        WRITE(LU,*) 'RLEVELS+1=',RLEVELS+1
+        WRITE(LU,*) 'RLEVELS=',RLEVELS
         CALL ALMESH(FINEMESH,'FMESH ',IELMX,SPHERI,CFG,
      &              T2D_FILES(T2DGEO)%FMT,T2D_FILES(T2DGEO)%LU,
-     &              EQUA,RLEVELS+1,PROJECTION=PROTYP,LATI0=LAMBD0,
-!    &              EQUA,RLEVELS  ,PROJECTION=PROTYP,LATI0=LAMBD0,
+     &              EQUA,RLEVELS,PROJECTION=PROTYP,LATI0=LAMBD0,
      &              LONGI0=PHI0,CONVERGENCE=CONVERGENCE,RLEVEL=RLEVEL)
       ENDIF
 !
