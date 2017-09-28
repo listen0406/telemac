@@ -7,7 +7,7 @@
      & CHBORD,TBOR,ATBOR,BTBOR,ZF,H,TEXP,TTILD,TN)
 !
 !***********************************************************************
-! STBTEL  V7P2                                   24/03/2016
+! STBTEL  V7P3
 !***********************************************************************
 !
 !brief    Refines RLEVELS times a mesh by successive divisions of
@@ -22,6 +22,12 @@
 !+        27/10/2016
 !+        V7P2
 !+        Adapting to new optimised subroutine DIVISE.
+!
+!history  J.-M. HERVOUET (JUBILADO)
+!+        22/09/2017
+!+        V7P3
+!+        Resetting here the new dimension of TTILD, TN, etc. is no
+!+        longer useful.
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -121,12 +127,12 @@
       ENDDO
 !
       DO I=1,RLEVELS
-        WRITE(LU,*) "CALL TO DIVISE NUMBER ", I
-        CALL DIVISE (MESHINIT%X%R,MESHINIT%Y%R,
-     &               IKLE,NCOLOR,MESHINIT%NPOIN,
-     &               MESHINIT%NELEM,MESHINIT%NELMAX,NSOM2,SOM2,
-     &               TRAV1,TRAV2,SHP,TRAV3,NPOINMAX,
-     &               CORR=CORRESP,LEVEL=I)
+        WRITE(LU,*) 'CALL TO DIVISE NUMBER ',I
+        CALL DIVISE(MESHINIT%X%R,MESHINIT%Y%R,
+     &              IKLE,NCOLOR,MESHINIT%NPOIN,
+     &              MESHINIT%NELEM,MESHINIT%NELMAX,NSOM2,SOM2,
+     &              TRAV1,TRAV2,SHP,TRAV3,NPOINMAX,
+     &              CORR=CORRESP,LEVEL=I)
 !       BUILDING XEL AND YEL OF NEW MESH
         DO IELEM=1,MESHINIT%NELEM
           I1=IKLE(IELEM,1)
@@ -150,7 +156,7 @@
 !
       IELM = 11
 !
-      WRITE(LU,*) "CALL VOISIN"
+      WRITE(LU,*) 'CALL VOISIN'
       CALL VOISIN(IFABOR,MESHINIT%NELEM,MESHINIT%NELMAX,IELM,IKLE,
      &            MESHINIT%NELMAX,MESHINIT%NPOIN,NACHB,NBOR,
      &            MESHINIT%NPTFR,TRAV1,TRAV2)
@@ -159,8 +165,7 @@
 !     COUNTERCLOCKWISE FOR CONTOUR, CLOCKWISE FOR ISLANDS
 !
       OLD_NPTFR = MESHINIT%NPTFR
-      WRITE(LU,*) "MESHINIT%X SIZE = ", SIZE(MESHINIT%X%R)
-      WRITE(LU,*) "CALL RANBO"
+      WRITE(LU,*) 'CALL RANBO'
       CALL RANBO(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV4,MESHINIT%NPTFR,
      &           MESHINIT%X%R,MESHINIT%Y%R,NCOLFR,3,MESHINIT%NPOIN,
      &           MESHINIT%NELEM,MESHINIT%NELMAX,3)
@@ -179,30 +184,25 @@
         DO I=1,MESHINIT%NPOIN
           ZF%R(I) = 0.D0
         ENDDO
-        WRITE(LU,*) "IN STBTEL REFINE MESH", MESHINIT%NPOIN
-        DO ITRAC=1,NTRAC
-          TEXP%ADR(ITRAC)%P%DIM1=MESHINIT%NPOIN
-          TTILD%ADR(ITRAC)%P%DIM1=MESHINIT%NPOIN
-          TN%ADR(ITRAC)%P%DIM1=MESHINIT%NPOIN
-        ENDDO
+        WRITE(LU,*) 'IN STBTEL REFINE MESH', MESHINIT%NPOIN
       ENDIF
 !
 !     RENUMBERING NODES FOR OPTIMISING ASSEMBLY
 !
       IF(OPTASS) THEN
-        WRITE(LU,*) "CALL RENUM"
+        WRITE(LU,*) 'CALL RENUM'
         CALL RENUM(MESHINIT%X%R,MESHINIT%Y%R,WORK,IKLE,NBOR,
      &             TRAV1,TRAV2,TRAV3,NCOLOR,COLOR,MESHINIT%NPTFR)
       ENDIF
 !
-      WRITE(LU,*) "COPY IKLE AND IFABOR"
+      WRITE(LU,*) 'COPY IKLE AND IFABOR'
       DO J=1,MESHINIT%NELEM
         DO K=1,3
           MESHINIT%IKLE%I((K-1)*MESHINIT%NELMAX+J) = IKLE(J,K)
           MESHINIT%IFABOR%I((K-1)*MESHINIT%NELMAX+J) = IFABOR(J,K)
         ENDDO
       ENDDO
-      WRITE(LU,*) "COPY NBOR AND KP1BOR"
+      WRITE(LU,*) 'COPY NBOR AND KP1BOR'
       DO J=1,MESHINIT%NPTFR
         MESHINIT%NBOR%I(J) = NBOR(J)
         MESHINIT%KP1BOR%I(J) = KP1BOR(J)
@@ -223,3 +223,4 @@
 !
       RETURN
       END
+
