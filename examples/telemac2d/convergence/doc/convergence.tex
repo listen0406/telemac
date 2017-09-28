@@ -11,7 +11,7 @@ It only involves the diffusion of a tracer so that the convergence study
 measures the error done on the resolution of the time-discretised
 tracer equation:
 \begin{equation}
-\dfrac{T^{n+1} - T^{n}}{\Delta t} = -K \nabla^2 T^{n+1}
+\dfrac{T^{n+1} - T^{n}}{\Delta t} = K \nabla^2 T^{n+1}
 \end{equation}
 where $K$ is the coefficient of diffusion for the tracer
 and $\Delta t$ is the time-step size.
@@ -37,7 +37,7 @@ The water height is constant and equal to $2m$ and the velocity
 is equal to zero.
 The tracer is initialised with:
 \begin{equation}
-T = \left(1 - \dfrac{2 K}{\Delta t}\left(\dfrac{2 \pi}{L}\right)^2 \right)
+T = \left(1 + \dfrac{2 K}{\Delta t}\left(\dfrac{2 \pi}{L}\right)^2 \right)
 \sin \left(\dfrac{2 \pi}{L}x \right)
 \sin \left( \dfrac{2 \pi}{L}y\right)
 \end{equation}
@@ -55,7 +55,6 @@ T = \sin \left(\dfrac{2 \pi}{L}x \right) \sin \left( \dfrac{2 \pi}{L}y\right)
 The solver accuracy for the tracer diffusion is set to $10^{-10}$.
 The advection and diffusion of velocities are deactivated in the steering file.
 The simulation is done for 1 iteration.
-
 
 \section{Results}
 We compare the numerical solution for the tracer
