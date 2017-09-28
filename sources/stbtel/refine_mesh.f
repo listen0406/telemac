@@ -24,10 +24,10 @@
 !+        Adapting to new optimised subroutine DIVISE.
 !
 !history  J.-M. HERVOUET (JUBILADO)
-!+        22/09/2017
+!+        27/09/2017
 !+        V7P3
 !+        Resetting here the new dimension of TTILD, TN, etc. is no
-!+        longer useful.
+!+        longer useful. Idem for ZF%DIM1 and H%DIM1.
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -157,6 +157,9 @@
       IELM = 11
 !
       WRITE(LU,*) 'CALL VOISIN'
+!     JMH: HERE NBOR NOT INITIALISED, BUT USED ONLY IF NCSIZE.GT.1
+!          THUS NOT A PROBLEM SINCE REFINEMENT PROCEDURE DOES NOT
+!          WORK IN PARALLEL
       CALL VOISIN(IFABOR,MESHINIT%NELEM,MESHINIT%NELMAX,IELM,IKLE,
      &            MESHINIT%NELMAX,MESHINIT%NPOIN,NACHB,NBOR,
      &            MESHINIT%NPTFR,TRAV1,TRAV2)
@@ -178,13 +181,12 @@
         CALL FILL_LIM(OLD_NPTFR,NPTFRMAX,NTRAC,LIHBOR,
      &                LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,
      &                CHBORD,TBOR,ATBOR,BTBOR)
-        ZF%DIM1= MESHINIT%NPOIN
-        H%DIM1 = MESHINIT%NPOIN
 !       FIXME: SHOULD BE GENERIC
+!       JMH: COULD BE DONE ONCE AFTER THE LAST REFINEMENT, WITH FINEMESH%NPOIN
         DO I=1,MESHINIT%NPOIN
           ZF%R(I) = 0.D0
         ENDDO
-        WRITE(LU,*) 'IN STBTEL REFINE MESH', MESHINIT%NPOIN
+        WRITE(LU,*) 'IN STBTEL REFINE_MESH', MESHINIT%NPOIN
       ENDIF
 !
 !     RENUMBERING NODES FOR OPTIMISING ASSEMBLY
