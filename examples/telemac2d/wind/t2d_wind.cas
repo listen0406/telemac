@@ -71,7 +71,7 @@ VELOCITY DIFFUSIVITY                         = 0.
 /
 TYPE OF ADVECTION                            = 1;5
 SUPG OPTION                                  = 1;2
-SOLVER ACCURACY                              = 1.E-3
+SOLVER ACCURACY                              = 1.E-8
 DISCRETIZATIONS IN SPACE                     = 11 ; 11
 PRECONDITIONING                              = 2
 IMPLICITATION FOR DEPTH                      = 0.5
