@@ -45,9 +45,11 @@
       <look format="png" colourbar="jet.xml" size="(12,5)" />
       <data title="Sub-critical flow over a bump" />
    </deco>
+   <!-- Plot a 3D view into the PNG file "figure1.png".
    <plot3d xref="figure2" config="oneofall" time="[-1]" deco="figure2;size2" >
       <layer vars="TEMPERATURE:map" target="f3d_amr.slf" />
    </plot3d>
+-->
 <!-- Cast analytical solution before plotting ~~~~~~~~~~~~~~~~~~~~~~
    -->
    <!-- Cast analytical solution on the same support as the data
