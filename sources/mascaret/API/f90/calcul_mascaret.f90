@@ -112,38 +112,38 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
    integer         :: FormatResu2
    logical         :: ImpressionCalcul
    real(DOUBLE)    :: DTLEVY
-   real(DOUBLE)    , dimension(:), pointer :: SVRAI ! SECTION MOUILLEE ANALYTIQUE
-   real(DOUBLE)    , dimension(:), pointer :: ZVRAI ! COTE ANALYTIQUE
-   real(DOUBLE)    , dimension(:), pointer :: QVRAI ! DEBIT ANALYTIQUE
+   real(DOUBLE)    , dimension(:), pointer :: SVRAI  => null()! SECTION MOUILLEE ANALYTIQUE
+   real(DOUBLE)    , dimension(:), pointer :: ZVRAI  => null()! COTE ANALYTIQUE
+   real(DOUBLE)    , dimension(:), pointer :: QVRAI  => null()! DEBIT ANALYTIQUE
    real(DOUBLE)  :: TempsInitial
    real(DOUBLE)  :: TempsMaximum
    integer       :: nb_pas, nb_sect, NbPasTemps
-   real(DOUBLE)    , dimension(:), pointer :: ZInitial
+   real(DOUBLE)    , dimension(:), pointer :: ZInitial => null()
    real(DOUBLE)                            :: PasTempsOptimal
-   real(DOUBLE)   , dimension(:), pointer  :: VolBiefActif
-   real(DOUBLE)   , dimension(:), pointer  :: VolBiefStockage
-   real(DOUBLE)   , dimension(:), pointer  :: QAmontPrec
-   real(DOUBLE)   , dimension(:), pointer  :: QAvalPrec
+   real(DOUBLE)   , dimension(:), pointer  :: VolBiefActif => null()
+   real(DOUBLE)   , dimension(:), pointer  :: VolBiefStockage => null()
+   real(DOUBLE)   , dimension(:), pointer  :: QAmontPrec => null()
+   real(DOUBLE)   , dimension(:), pointer  :: QAvalPrec => null()
 
  ! Variables complementaires
 
-   real(DOUBLE)    , dimension(:), pointer :: HMOY  ! S/B
-   real(DOUBLE)    , dimension(:), pointer :: Q2G   ! Debit maj gauche
-   real(DOUBLE)    , dimension(:), pointer :: Q2D   ! Debit maj droit
-   real(DOUBLE)    , dimension(:), pointer :: CHARG ! Charge
-   real(DOUBLE)    , dimension(:), pointer :: ZMAX  ! Cote max
-   real(DOUBLE)    , dimension(:), pointer :: TZMAX ! Temps du Z max
-   real(DOUBLE)    , dimension(:), pointer :: VZMAX ! Vitesse max
-   real(DOUBLE)    , dimension(:), pointer :: ZMIN  ! Cote min
-   real(DOUBLE)    , dimension(:), pointer :: TZMIN ! Temps du Z min
-   real(DOUBLE)    , dimension(:), pointer :: V1MIN ! Vitesse mineur min
-   real(DOUBLE)    , dimension(:), pointer :: V1MAX ! Vitesse mineur max
-   real(DOUBLE)    , dimension(:), pointer :: BMAX  ! Largeur au miroir max
-   real(DOUBLE)    , dimension(:), pointer :: TOND  ! temps d'arrivee onde
-   real(DOUBLE)    , dimension(:), pointer :: QMAX  ! Debit max
-   real(DOUBLE)    , dimension(:), pointer :: TQMAX ! Temps du debit max
-   real(DOUBLE)    , dimension(:), pointer :: EMAX  ! Energie max
-   real(DOUBLE)    , dimension(:), pointer :: TAUF  ! Contrainte de frottement
+   real(DOUBLE)    , dimension(:), pointer :: HMOY  => null() ! S/B
+   real(DOUBLE)    , dimension(:), pointer :: Q2G  => null()  ! Debit maj gauche
+   real(DOUBLE)    , dimension(:), pointer :: Q2D  => null()  ! Debit maj droit
+   real(DOUBLE)    , dimension(:), pointer :: CHARG  => null()! Charge
+   real(DOUBLE)    , dimension(:), pointer :: ZMAX  => null() ! Cote max
+   real(DOUBLE)    , dimension(:), pointer :: TZMAX  => null()! Temps du Z max
+   real(DOUBLE)    , dimension(:), pointer :: VZMAX  => null()! Vitesse max
+   real(DOUBLE)    , dimension(:), pointer :: ZMIN  => null() ! Cote min
+   real(DOUBLE)    , dimension(:), pointer :: TZMIN  => null()! Temps du Z min
+   real(DOUBLE)    , dimension(:), pointer :: V1MIN  => null()! Vitesse mineur min
+   real(DOUBLE)    , dimension(:), pointer :: V1MAX  => null()! Vitesse mineur max
+   real(DOUBLE)    , dimension(:), pointer :: BMAX  => null() ! Largeur au miroir max
+   real(DOUBLE)    , dimension(:), pointer :: TOND  => null() ! temps d'arrivee onde
+   real(DOUBLE)    , dimension(:), pointer :: QMAX  => null() ! Debit max
+   real(DOUBLE)    , dimension(:), pointer :: TQMAX  => null()! Temps du debit max
+   real(DOUBLE)    , dimension(:), pointer :: EMAX  => null() ! Energie max
+   real(DOUBLE)    , dimension(:), pointer :: TAUF  => null() ! Contrainte de frottement
    real(DOUBLE)  :: DiffTpsMax_TpsPrec ! difference (TempsMaximum - TempsPrecedent)
    integer :: nbCasier
    integer :: nbLiaison
