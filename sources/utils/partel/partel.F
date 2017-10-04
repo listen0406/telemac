@@ -966,7 +966,7 @@
 !           WRITE Boundary parallel informatiosn
 !           CONCERNING THE NODE WHICH HAS BEEN RESEARCHED
 !
-            WRITE (NCLM,*) K, KNOGL(NBOR(K),I),
+            WRITE (NCLM,*) COLOR(K), KNOGL(NBOR(K),I),
      &                     ISEG, XSEG, YSEG, NUMLIQ(K)
           ENDIF
 !
