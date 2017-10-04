@@ -14,7 +14,7 @@ in order to encapsulate and simplify the different API \python calls. This set
 of transformation constitutes the \TelApy module.
 
 The first section of this chapter is dedicated to the \fortran API of
-\telemacsystem. Then, the \python TelApy module is presented.
+\telemacsystem. Then, the \python \TelApy module is presented.
 
 \section{ \telemacsystem \fortran API description}
 %--------------------------------------------------------------------------------
@@ -39,12 +39,12 @@ object classes, and variables." \\
 The API’s main goal is to have control on a simulation while running a case.
 For example, it must allow the user to stop the simulation at any time step,
 retrieve some variables values and change them. In order to make this possible,
-a \fortran structure called instance was developed in the API. This informatic
+a \fortran structure called instance is used in the API. This informatic
 struture is described in the paragraph \ref{subsec:instan}. The instance
 structure gives direct access to the physical memory of variables, and allows
 therefore the variable control (see paragraph \ref{subsec:var}). Furthermore,
-modifications have been made in \telemacsystem main subroutines to make
-hydraulic cases execution possible time step by time step. This will be
+based on modifications in \telemacsystem main subroutines, it is possible to
+run hydraulic case time step by time step. This will be
 presented in the paragraph \ref{subsec:exec}. And finaly, the parallelism is
 evoked (paragraph \ref{subsec:para}).
 All \fortran routines are available in the directory "api" of \telemacsystem
@@ -71,7 +71,7 @@ module dedicated to this purpose and is composed of:
 \item Some pointers to the concerned module variables. This is what makes it
   possible to manipulate the variables of the module by having a direct access
   to their memory location. The list of variables that can be accessed is given
-  in the Table \ref{var_access}. Not every varaible within \telemac{2D} is
+  in the Table \ref{var_access}. Not all variables within \telemac{2D} are
   there. However adding a new variable is pretty easy, the 5 steps procedure is
   described in section \ref{var_add}.
 \end{itemize}
@@ -234,7 +234,7 @@ end subroutine get_var_size_t2d
 \begin{CommentBlock}{Comment:}
 \centering
 If the desired variable is a scalar then, it has no first, second or third
-dimension and \verb!dim1!, \verb!dim2!, \verb!dim3! are equal to zero.
+dimension and \verb!dim1!, \verb! dim2!, \verb! dim3! are equal to zero.
 \end{CommentBlock}
 
 \item get/set the value of a variable for a given index.
@@ -305,10 +305,10 @@ computation steps:
 
 \begin{itemize}
 \item Configuration setup. This function initialises the instance and the
-  listing output. The instance, characterised by the $ID$ integer parameter,
+  listing output. The instance, characterised by the \textbf{id} integer parameter,
   represents a run of \telemac{2D}.
 
-\begin{lstlisting}[language=Fortran]
+\begin{lstlisting}
 subroutine run_set_config_t2d(id,lu,lng,ierr)
 !
   integer, intent(out) :: id
@@ -335,13 +335,14 @@ the same time. In the current version you can only have one instance at a time.
 
 \item Reading the \telemac{2D} steering file. This function reads the case file and
   set the variable of the \telemac{2D} steering file accordingly.
-\begin{lstlisting}[language=Fortran]
+
+\begin{lstlisting}
 subroutine run_read_case_t2d(id,cas_file, dico_file, ierr)
 !
-  integer,            intent(in)  :: id
+  integer, intent(out) :: id
   character(len=144), intent(in)  :: cas_file
   character(len=144), intent(in)  :: dico_file
-  integer,            intent(out) :: ierr
+  integer, intent(out) :: ierr
 !
 end subroutine run_read_case_t2d
 \end{lstlisting}
@@ -365,7 +366,7 @@ given in the steering file will be used.
   needed in \telemac{2D}. Any modifications to quantities of \telemac{2D}
   should be done before the call to that function.
 
-\begin{lstlisting}[language=Fortran]
+\begin{lstlisting}
 subroutine run_allocation_t2d(id,ierr)
 !
   integer, intent(in)  :: id
@@ -383,8 +384,8 @@ end subroutine run_allocation_t2d
   conditions of \telemac{2D} It corresponds to the time-step 0 of a
   \telemac{2D} run.
 
-\begin{lstlisting}[language=Fortran]
-subroutine run_init_t2d(id,ierr)
+\begin{lstlisting}
+subroutine run_init_t2d(id,ierr)(id,ierr)
 !
   integer, intent(in)  :: id
   integer, intent(out) :: ierr
@@ -401,7 +402,7 @@ end subroutine run_run_init_t2d
 \item Computation function that runs one time-step of \telemac{2D}. To compute
   all time steps, a loop on this function must be done.
 
-\begin{lstlisting}[language=Fortran]
+\begin{lstlisting}
 subroutine run_timestep_t2d(id,ierr)
 !
   integer, intent(in)  :: id
@@ -409,6 +410,7 @@ subroutine run_timestep_t2d(id,ierr)
 !
 end subroutine run_timestep_t2d
 \end{lstlisting}
+
 
 \begin{itemize}
 \item \textbf{id}: The id of the instance.
@@ -419,7 +421,8 @@ end subroutine run_timestep_t2d
   deallocate all the arrays and delete the instance. To start a new execution
   of \telemac{2D} the function RUN\_SET\_CONFIG must be run again.
 
-\begin{lstlisting}[language=Fortran]
+
+\begin{lstlisting}
 subroutine run_finalize_t2d(id,ierr)
 !
   integer, intent(in)  :: id
@@ -441,7 +444,7 @@ corresponding instance pointers. These routines are then called in the same
 order to insure a well execution of the computation in the API main
 program.
 
-\subsection{Parralelisation}
+\subsection{Parallelisation}
 \label{subsec:para}
 All steps associated with parallel computation must be performed by the user
 when he chooses to launch his calculation on several processors. In this case,
@@ -463,13 +466,13 @@ of the \fortran API. Thus, a \python overlay was developed in order to
 encapsulate and simplify the different API \python calls. The different \python
 functions written to simplify the use of API are available in the directory
 "$HOMETEL/scripts/python27/TelAPy/$".
-A Doxygen documentation is available and allows the user to visualize \python
+A \doxygen documentation is available and allows the user to visualize \python
 classes, functions that can be used as well as its input and output variables
 and so on.
 
-In order to launch the Doxygen documentation, the user need to copy and paste
-the link "$HOMETEL/documentation/TelAPy/doxygen/html/index.html$" into his
-favorite internet browser. Then, the user can navigate in the Doxygen
+In order to launch the \doxygen documentation, the user need to copy and paste
+the link "$HOME$\-$TEL/documentation/TelAPy/doxygen/html/index.html$" into his
+favorite internet browser. Then, the user can navigate in the \doxygen
 environment in order to find information. For example, if the package list
 widget is selected, then, all \python tools are visible such as:
 
@@ -490,39 +493,22 @@ widget is selected, then, all \python tools are visible such as:
 \item tools
 \begin{itemize}
 \item genop: Optimization tool based on genetic algorithms
-\begin{itemize}
-\item costfunction
-\item crossover
-\item genop
-\item genpop
-\item mutation
-\item selection
-\item showresults
-\item validate
-\end{itemize}
 \item newop: Optimization tool based onthe SciPy minimizer function
-\begin{itemize}
-\item newop
-\item numval
-\item validate
-\end{itemize}
-\item polygon: Function allowing to give point indices which are in a polygon defined by the user
-\item simul:
-\item test\_genop
-\item test\_newop
+\item polygon: Function allowing to give point indices which are in a polygon
+  defined by the user
 \end{itemize}
 \end{itemize}
 \end{itemize}
 
 Then, if some information are desired on a specific class as for example
-"api\_module", by click on this class, all function contained in it are listed
+"api\_module", by clicking on this class, all function contained in it are listed
 as follow:
 
 \begin{itemize}
 \item \verb+def _init_+: Constructor for api module
 \item \verb+def set_case+: Read the steering file and run allocation
 \item \verb+def init_state_default+: Initialize the state of the model Telemac
-  2D with the values of disharges and water levels as indicated by the steering
+  2D with the values of discharges and water levels as indicated by the steering
   file
 \item \verb+def run_one_time_step+: Run one the time step
 \item \verb+def run_all_time_steps+: Run all the time steps
@@ -540,7 +526,7 @@ as follow:
 \item \verb+def set_array+: Changes all the values from a variable into a numpy
   array
 \item \verb+def get_on_polygon+: Retrieves values for point within the polygon
-  poly Warning this works only on array that are of size NPOIN
+  poly. Warning: this works only on array that are of size NPOIN
 \item \verb+def set_on_polygon+: Set varname to value on all points that are
   within the polygon poly Warning this works only on array that are of size
   NPOIN
@@ -551,8 +537,8 @@ as follow:
 \item \verb+def get_error_message+: Get the error message from the \fortran
   sources
 \item \verb+def finalize+: Delete the \telemacsystem instance
-\item \verb+def generate_var_info+: Returns a dictionary containg specific
-  informations for each variable
+\item \verb+def generate_var_info+: Returns a dictionary containing specific
+  information for each variable
 \end{itemize}
 
 For each of the previous functions all information concerning the inputs and
