@@ -76,7 +76,7 @@
 !+   Stability criterion for the LIPS scheme was too restrictive
 !+   compared to theory. The real theoretical value is now taken.
 !
-!history  J-M HERVOUET (EDF LAB, LNHE)
+!history  J-M HERVOUET (jubilado)
 !+        27/09/2016
 !+        V7P2
 !+   Predictor and corrector of LIPS grouped in the same loop.
@@ -85,13 +85,19 @@
 !+   is slightly changed. Coefficients COEMIN and COESOU removed in the
 !+   call to cflvf.
 !
-!history  J-M HERVOUET (EDF LAB, LNHE)
+!history  J-M HERVOUET (jubilado)
 !+        20/10/2016
 !+        V7P2
 !+   Reduction of time-step for predictor-corrector is no longer fixed
 !+   to be 2, any value > 1 is possible, but here hardcoded at 2.D0.
 !+   So no change except for further research (values less than 2 seem
 !+   to give better results).
+!
+!history  J-M HERVOUET (jubilado)
+!+        29/09/2017
+!+        V7P3
+!+   Theory of stability condition slightly changed for all predictor-
+!+   corrector and LIPS schemes. Steady state flows unchanged.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
@@ -218,7 +224,7 @@
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT,FXMATPAR
 !
       DOUBLE PRECISION C,K,SURK,KM1,KM1SURK
-      LOGICAL MASS_BAL,PREDICOR,LIPS
+      LOGICAL MASS_BAL,PREDICOR,LIPS,WITHABS
 !
       TYPE(SLVCFG)::SLVPSI
 !
@@ -552,11 +558,15 @@
 !     DIVIDED BY 2 FOR PREDICTOR-CORRECTORS
 !
       IF(PREDICOR.AND.NCO_DIST.GT.0) THEN
-        SECU=SURK
+!       SECU=SURK
+        SECU=1.D0
+        WITHABS=.TRUE.
       ELSEIF(LIPS) THEN
         SECU=1.D0
+        WITHABS=.TRUE.
       ELSE
         SECU=0.99D0
+        WITHABS=.FALSE.
       ENDIF
 !
 !     HARDCODED OPTION FOR THE CFL (AND OPTION 2 ONLY FOR THE N SCHEME)
@@ -572,7 +582,7 @@
      &           MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH,MSK,MASKPT,
      &           RAIN,PLUIE%R,T4%R,MESH%NELEM,MESH%IKLE%I,
      &           LIMTRA,KDIR,KDDL,FBOR%R,FSCEXP%R,TRAIN,MESH%NBOR%I,
-     &           T2,T6,SECU,OPTCFL)
+     &           T2,T6,SECU,OPTCFL,WITHABS)
 !
 !     NOW RECOMPUTING THE PSI FLUXES (THE N FLUXES HAVE BEEN
 !                                     USED FOR THE STABILITY CRITERION).
@@ -607,12 +617,10 @@
 !
       IF(LIPS) THEN
         DO I=1,HN%DIM1
-!         FOR CLASSICAL N-SCHEME
-!         TETAF_VAR(I)=MAX(0.D0,1.D0-SECU*NN*T2%R(I)/DT)
-!         FOR PREDICTOR CORRECTOR N-SCHEME
-          TETAF_VAR%R(I)=MAX(0.D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
-!         TRYING SECOND ORDER !!!!!!
-!         TETAF_VAR%R(I)=MAX(0.5D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
+! V7P2
+!         TETAF_VAR%R(I)=MAX(0.D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
+! V7P3
+          TETAF_VAR%R(I)=MAX(0.D0,1.D0-NSP_DIST*T2%R(I)/DT)
         ENDDO
         DDT=DT/NSP_DIST/0.999999D0
       ENDIF
