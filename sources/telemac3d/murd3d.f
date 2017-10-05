@@ -133,6 +133,12 @@
 !+        V7P7
 !+   Corrections when NELMAX is different from NELEM3.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        05/10/2017
+!+        V7P7
+!+   Treatment of explicit source terms moved at the end, after the
+!+   corrector. Otherwise the corrector cancels it.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
@@ -1234,36 +1240,20 @@
         ENDDO
       ENDIF
 !
-!     FLUXES AND SOURCE TERMS
+!     FLUXES
 !
-      IF(S0F%TYPR.NE.'0') THEN
+      IF(OPTBAN.EQ.2) THEN
         DO IPOIN=1,NPOIN3
-          IF(OPTBAN.EQ.2) THEN
-            IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*
-     &                   (S0F%R(IPOIN)+TRA02(IPOIN))/TRA01(IPOIN)
-            ENDIF
-          ELSE
-            IF(TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*
-     &                   (S0F%R(IPOIN)+TRA02(IPOIN))/TRA01(IPOIN)
-            ENDIF
+          IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
+            FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
           ENDIF
         ENDDO
       ELSE
-        IF(OPTBAN.EQ.2) THEN
-          DO IPOIN=1,NPOIN3
-            IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
-            ENDIF
-          ENDDO
-        ELSE
-          DO IPOIN=1,NPOIN3
-            IF(TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
-            ENDIF
-          ENDDO
-        ENDIF
+        DO IPOIN=1,NPOIN3
+          IF(TRA01(IPOIN).GT.EPS) THEN
+            FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
+          ENDIF
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------
@@ -1498,7 +1488,7 @@
             ENDDO
           ENDIF
 !
-!         SOURCES TO ADD
+!         FLUXES FROM THE CORRECTOR
 !
           DO IPOIN=1,NPOIN3
             IF(TRA01(IPOIN).GT.EPS) THEN
@@ -1508,6 +1498,24 @@
 !
         ENDDO
       ENDIF  ! IF(PREDICOR.AND.NCO_DIST.GT.1)
+!
+!     EXPLICIT SOURCE TERMS, TREATED A POSTERIORI
+!
+      IF(S0F%TYPR.NE.'0') THEN
+        DO IPOIN=1,NPOIN3
+          IF(OPTBAN.EQ.2) THEN
+            IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
+              FC(IPOIN)=FC(IPOIN)+DTJALFA*S0F%R(IPOIN)/TRA01(IPOIN)
+            ENDIF
+          ELSE
+            IF(TRA01(IPOIN).GT.EPS) THEN
+              FC(IPOIN)=FC(IPOIN)+DTJALFA*S0F%R(IPOIN)/TRA01(IPOIN)
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!
 !
 !     DTJ WAS THE REMAINING TIME, ALFA*DTJ HAS BEEN DONE, THE REST IS:
       DTJ = DTJ * (1.D0-ALFA)
