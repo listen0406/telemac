@@ -27,12 +27,17 @@
 /-------------------------------------------------------------------/
 /   INPUT OUTPUT
 /-------------------------------------------------------------------/
+/
 BOUNDARY CONDITIONS FILE = geo_pildepon.cli
 GEOMETRY FILE            = geo_pildepon.slf
 LIQUID BOUNDARIES FILE   = t2d_pildepon.lqd
 FORTRAN FILE             = 'user_fortran'
 RESULTS FILE             = r2d_pildepon.slf
 FORMATTED RESULTS FILE   = force.txt
+/
+/REFERENCE FILE : f2d_pildepon.slf
+/VALIDATION : YES
+/
 /-------------------------------------------------------------------/
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
@@ -88,26 +93,24 @@ FREE SURFACE GRADIENT COMPATIBILITY             = 0.9
 /--------------------------------------------------------------/
 /   TRACERS
 /--------------------------------------------------------------/
-NUMBER OF TRACERS = 11
+NUMBER OF TRACERS = 9
 INITIAL VALUES OF TRACERS = 1.D0;1.D0;1.D0;1.D0;1.D0;1.D0;1.D0;
-1.D0;1.D0;1.D0;1.D0
+                            1.D0;1.D0
 DIFFUSION OF TRACERS = NO
 ACCURACY FOR DIFFUSION OF TRACERS = 1.E-10
-SCHEME FOR ADVECTION OF TRACERS          =1;1;4;4;4;4;5;5;5;5;13
-SCHEME OPTION FOR ADVECTION OF TRACERS   =1;2;1;2;3;4;1;2;3;4;1
+SCHEME FOR ADVECTION OF TRACERS          =1;4;4;4;5;5;5;5;13
+SCHEME OPTION FOR ADVECTION OF TRACERS   =1;1;2;3;4;1;2;3; 1
 NUMBER OF SUB-STEPS OF DISTRIBUTIVE SCHEMES = 10
 NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES = 5
-SOLVER FOR DIFFUSION OF TRACERS          =1;1;1;1;1;1;1;1;1;1;1
+SOLVER FOR DIFFUSION OF TRACERS          =1;1;1;1;1;1;1;1;1
 /
-NAMES OF TRACERS = 'CARACT. FORTES  TRACEUR 1       ';
-'CARACT. FAIBLES TRACEUR 2       ';
-'SCHEMA N        TRACEUR 3       ';
-'SCHEMA N  PC 1  TRACEUR 4       ';
-'SCHEMA N  PC 2  TRACEUR 5       ';
-'SCHEMA N  IMP   TRACEUR 6       ';
-'SCHEMA PSI      TRACEUR 7       ';
-'SCHEMA PSI PC 1 TRACEUR 8       ';
-'SCHEMA PSI PC 2 TRACEUR 9       ';
-'SCHEMA PSI IMP  TRACEUR 10      ';
-'NERD            TRACEUR 11      '
+NAMES OF TRACERS = 'STRONG CARACT.  TRACEUR 1       ';
+                   'N SCHEME        TRACEUR 3       ';
+                   'N SCHEME  PC 1  TRACEUR 4       ';
+                   'N SCHEME  PC 2  TRACEUR 5       ';
+                   'LIPS SCHEME     TRACEUR 6       ';
+                   'PSI SCHEME      TRACEUR 7       ';
+                   'PSI SCHEME PC 1 TRACEUR 8       ';
+                   'PSI SCHEME PC 2 TRACEUR 9       ';
+                   'NERD            TRACEUR 11      '
 /
