@@ -133,7 +133,7 @@
 ! PRECONDITIONING OF A:
 !=======================================================================
 !
-      CALL OM( 'M=DMD   ' , A , A , D , 0.D0 , MESH )
+      CALL OM('M=DMD   ', M=A, D=D, MESH=MESH)
 !     IF PRECON = 2 OR 3
       IF((2*(PRECON/2).EQ.PRECON.OR.3*(PRECON/3).EQ.PRECON).AND.
      &                                                 .NOT.DIADON) THEN

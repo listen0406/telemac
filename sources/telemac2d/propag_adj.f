@@ -354,13 +354,13 @@
 !
 !     COMPUTES MATRIX FOR ADJOINT SYSTEM
 !
-      CALL OM( 'M=TN    ' , TAM1, AM1, S, C, MESH )
-      CALL OM( 'M=TN    ' , TAM2, AM2, S, C, MESH )
-      CALL OM( 'M=TN    ' , TAM3, AM3, S, C, MESH )
-      CALL OM( 'M=TN    ' , TBM1, BM1, S, C, MESH )
-      CALL OM( 'M=TN    ' , TBM2, BM2, S, C, MESH )
-      CALL OM( 'M=TN    ' , TCM1, CM1, S, C, MESH )
-      CALL OM( 'M=TN    ' , TCM2, CM2, S, C, MESH )
+      CALL OM('M=TN    ', M=TAM1, N=AM1, MESH=MESH)
+      CALL OM('M=TN    ', M=TAM2, N=AM2, MESH=MESH)
+      CALL OM('M=TN    ', M=TAM3, N=AM3, MESH=MESH)
+      CALL OM('M=TN    ', M=TBM1, N=BM1, MESH=MESH)
+      CALL OM('M=TN    ', M=TBM2, N=BM2, MESH=MESH)
+      CALL OM('M=TN    ', M=TCM1, N=CM1, MESH=MESH)
+      CALL OM('M=TN    ', M=TCM2, N=CM2, MESH=MESH)
 !
 !=======================================================================
 !

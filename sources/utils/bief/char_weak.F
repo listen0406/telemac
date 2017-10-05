@@ -505,8 +505,8 @@
 !       PARTIALLY LUMPING THE MASS-MATRIX
 !
         CALL LUMP(T2,AM1,MESH,AGGLO)
-        CALL OM( 'M=CN    ' , AM1 , AM1 , FTILD  , 1.D0-AGGLO , MESH )
-        CALL OM( 'M=M+D   ' , AM1 , AM1 , T2     , 0.D0       , MESH )
+        CALL OM('M=CN    ', M=AM1, N=AM1, C=1.D0-AGGLO, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM1, D=T2, MESH=MESH)
 !
 !       INITIAL GUESS (AS IF MATRIX LUMPED...)
 !

@@ -554,8 +554,8 @@
             ENDIF
           ENDDO
           IF(T4%ELM.NE.IELMU) CALL CHGDIS(T4,T4%ELM,IELMU,MESH)
-          CALL OM( 'M=X(M)  ' , TM1 , TM1 , S  , C , MESH )
-          CALL OM( 'M=DM    ' , TM1 , TM1 , T4 , C , MESH )
+          CALL OM('M=X(M)  ', M=TM1, MESH=MESH)
+          CALL OM('M=DM    ', M=TM1, D=T4, MESH=MESH)
 !         RESTORES DIFFUSION
           CALL OS('X=Y     ',VISC,VISC_S,VISC_S,C)
         ENDIF
@@ -566,7 +566,7 @@
           CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
      &                IELBOR(IELMU,1),IELBOR(IELMU,1),
      &               -1.D0,AUBOR,S,S,S,S,S,MESH,.TRUE.,MASK%ADR(UNEU)%P)
-          CALL OM( 'M=M+N   ' , TM1 , MBOR , S , C , MESH )
+          CALL OM('M=M+N   ', M=TM1, N=MBOR, MESH=MESH)
         ENDIF
 !
 !       EXPLICIT PART DEALT WITH IN THE NEXT IF(DIFVIT...
@@ -682,7 +682,7 @@
 !
 !                           OPTBAN.NE.3 TO AVOID POROSITY IN AM2
       IF(IELMU.EQ.IELMH.AND.OPTBAN.NE.3) THEN
-        CALL OM( 'M=N     ' , AM2 , AM1 , S , C , MESH )
+        CALL OM('M=N     ', M=AM2, N=AM1, MESH=MESH)
       ELSE
         CALL MATRIX(AM2,'M=N     ',FORMUL,IELMU,IELMU,
      &              SL1,TE3,S,S,S,S,S,MESH,MSK,MASKEL)
@@ -690,8 +690,8 @@
 !     MASS-LUMPING OF AM2 :
       IF(AGGLOU.GT.0.001D0) THEN
         CALL LUMP(T2,AM2,MESH,AGGLOU)
-        CALL OM( 'M=CN    ' , AM2 , AM2 , S  , 1.D0-AGGLOU , MESH )
-        CALL OM( 'M=M+D   ' , AM2 , AM2 , T2 , C           , MESH )
+        CALL OM('M=CN    ', M=AM2, N=AM2, C=1.D0-AGGLOU, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM2, D=T2, MESH=MESH)
       ENDIF
 !
       ELSEIF(SOLSYS.EQ.2) THEN
@@ -711,8 +711,8 @@
 !
       IF(AGGLOH.GT.0.001D0) THEN
         CALL LUMP(T1,AM1,MESH,AGGLOH)
-        CALL OM( 'M=CN    ' , AM1 , AM1 , S , 1.D0-AGGLOH , MESH )
-        CALL OM( 'M=M+D   ' , AM1 , AM1 , T1 , C          , MESH )
+        CALL OM('M=CN    ', M=AM1, N=AM1, C=1.D0-AGGLOH, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
       ENDIF
 !
 ! END OF MASS-LUMPING
@@ -721,7 +721,7 @@
 ! FOR THE COMPUTATION OF THE TERMS FROM TIME DERIVATIVES
 !
       IF(SOLSYS.EQ.1) THEN
-        CALL OM( 'M=N     ' , AM3 , AM2 , S , C , MESH )
+        CALL OM('M=N     ', M=AM3, N=AM2, MESH=MESH)
       ELSEIF(SOLSYS.EQ.2) THEN
         CALL OS('X=Y     ',X=AM3%D,Y=AM2%D)
         AM3%TYPDIA=AM2%TYPDIA
@@ -845,9 +845,9 @@
 !       MATRIX : AM2 HAS A NON-SYMMETRICAL STRUCTURE
 !
         IF(AM2%TYPEXT.NE.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
+          CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
         ENDIF
-        CALL OM( 'M=M+CN  ' , AM2 , CM2 , S , TETAU , MESH )
+        CALL OM('M=M+CN  ', M=AM2, N=CM2, C=TETAU, MESH=MESH)
 !
         CALL OS( 'X=X+Y   ' , X=T1 , Y=UN )
         CALL OS( 'X=X+Y   ' , X=T2 , Y=VN )
@@ -1107,9 +1107,9 @@
           IF(TETAD.LT.0.9999D0) THEN
             IF(TETAD.GT.0.0001D0) THEN
               IF(AM2%TYPEXT.EQ.'S'.AND.TM1%TYPEXT.EQ.'Q') THEN
-                CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
+                CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
               ENDIF
-              CALL OM( 'M=M+CN  ' , AM2 , TM1 , S , TETAD , MESH )
+              CALL OM('M=M+CN  ', M=AM2, N=TM1, C=TETAD, MESH=MESH)
             ENDIF
 !           EXPLICIT PART :
             CALL MATVEC( 'X=X+CAY ',CV2,TM1,UN,TETAD-1.D0,MESH)
@@ -1117,9 +1117,9 @@
           ELSE
 !           ENTIRELY IMPLICIT
             IF(AM2%TYPEXT.EQ.'S'.AND.TM1%TYPEXT.EQ.'Q') THEN
-              CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
+              CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
             ENDIF
-            CALL OM( 'M=M+N   ' , AM2 , TM1 , S , C , MESH )
+            CALL OM('M=M+N   ', M=AM2, N=TM1, MESH=MESH)
           ENDIF
 !
         ELSE
@@ -1136,7 +1136,7 @@
 !    AM3 = AM2 (DIFFUSION HAS BEEN ADDED TO AM2, NOT TO AM3)
 !
       IF(SOLSYS.EQ.1) THEN
-        CALL OM( 'M=N     ' , AM3 , AM2 , S , C , MESH )
+        CALL OM('M=N     ', M=AM3, N=AM2, MESH=MESH)
       ELSEIF(SOLSYS.EQ.2) THEN
         CALL OS('X=Y     ',X=AM3%D,Y=AM2%D)
       ENDIF
@@ -1156,8 +1156,8 @@
 !       MASS-LUMPING :
         IF(AGGLOH.GT.0.001D0) THEN
           CALL LUMP(T1,TM1,MESH,AGGLOH)
-          CALL OM( 'M=CN    ' , TM1 , TM1 , S , 1.D0-AGGLOH , MESH )
-          CALL OM( 'M=M+D   ' , TM1 , TM1 , T1 , C          , MESH )
+          CALL OM('M=CN    ', M=TM1, N=TM1, C=1.D0-AGGLOH, MESH=MESH)
+          CALL OM('M=M+D   ', M=TM1, D=T1, MESH=MESH)
         ENDIF
         CALL MATVEC('X=X+AY  ',CV1,TM1,HN,C,MESH)
       ENDIF
@@ -1166,8 +1166,8 @@
 !
 !  TAKES THE IMPLICIT SOURCE TERMS INTO ACCOUNT:
 !
-      CALL OM( 'M=M+D   ' , AM2,AM2 , T3 , C , MESH )
-      CALL OM( 'M=M+D   ' , AM3,AM3 , T4 , C , MESH )
+      CALL OM('M=M+D   ', M=AM2, D=T3, MESH=MESH)
+      CALL OM('M=M+D   ', M=AM3, D=T4, MESH=MESH)
 !
 !=======================================================================
 !
@@ -1518,9 +1518,9 @@
         IF(CORCON.AND.NFRLIQ.GT.0) THEN
 !
 !         SAVES THE CONTINUITY EQUATION
-          CALL OM( 'M=N     ' , TM1  , AM1 , S , C , MESH )
-          CALL OM( 'M=N     ' , BM1S , BM1 , S , C , MESH )
-          CALL OM( 'M=N     ' , BM2S , BM2 , S , C , MESH )
+          CALL OM('M=N     ', M=TM1 , N=AM1, MESH=MESH)
+          CALL OM('M=N     ', M=BM1S, N=BM1, MESH=MESH)
+          CALL OM('M=N     ', M=BM2S, N=BM2, MESH=MESH)
           CALL OS( 'X=Y     ' ,X=CV1S,Y=CV1)
 !
         ENDIF
@@ -1560,19 +1560,19 @@
 !
 !     PRECONDITIONING FOR AM1
 !
-      IF(AM1%TYPEXT.EQ.'S') CALL OM( 'M=X(M)  ' , AM1,AM1 ,S,C,MESH )
-      CALL OM( 'M=DM    ' , AM1 , AM1 , T1    , C , MESH )
-      CALL OM( 'M=MD    ' , AM1 , AM1 , HTILD , C , MESH )
+      IF(AM1%TYPEXT.EQ.'S') CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
+      CALL OM('M=DM    ', M=AM1, D=T1   , MESH=MESH)
+      CALL OM('M=MD    ', M=AM1, D=HTILD, MESH=MESH)
 !
 !     PRECONDITIONING FOR BM1 AND BM2 :
 !
-      CALL OM( 'M=DM    ' , BM1 , BM1 , T1 , C , MESH )
-      CALL OM( 'M=DM    ' , BM2 , BM2 , T1 , C , MESH )
+      CALL OM('M=DM    ', M=BM1, D=T1, MESH=MESH)
+      CALL OM('M=DM    ', M=BM2, D=T1, MESH=MESH)
 !
 !     PRECONDITIONING FOR CM1 AND CM2 :
 !
-      CALL OM( 'M=MD    ' , CM1 , CM1 , HTILD , C , MESH )
-      CALL OM( 'M=MD    ' , CM2 , CM2 , HTILD , C , MESH )
+      CALL OM('M=MD    ', M=CM1, D=HTILD, MESH=MESH)
+      CALL OM('M=MD    ', M=CM2, D=HTILD, MESH=MESH)
 !
       ENDIF
 !
@@ -1595,13 +1595,13 @@
             A32%TYPDIA='Q'
             A23%TYPEXT='Q'
             A32%TYPEXT='Q'
-            CALL OM( 'M=0     ' , A23,A23 , S,C , MESH )
-            CALL OM( 'M=0     ' , A32,A32 , S,C , MESH )
+            CALL OM('M=0     ', M=A23, MESH=MESH)
+            CALL OM('M=0     ', M=A32, MESH=MESH)
             IF (AM2%TYPEXT.EQ.'S') THEN
-             CALL OM( 'M=X(M)  ' , AM2,AM2 , S,C , MESH )
+             CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
             ENDIF
             IF (AM3%TYPEXT.EQ.'S') THEN
-             CALL OM( 'M=X(M)  ' , AM3,AM3 , S,C , MESH )
+             CALL OM('M=X(M)  ', M=AM3, MESH=MESH)
             ENDIF
           ENDIF
         ENDIF
@@ -1639,8 +1639,8 @@
 !       STORES AM1 IN BM1 AND CV1 IN BM2%D
 !
         IF(CORCON.AND.NFRLIQ.GT.0) THEN
-          CALL OM('M=N     ',BM1,AM1,S,C,MESH)
-          CALL OS('X=Y     ',X=BM2%D,Y=CV1)
+          CALL OM('M=N     ', M=BM1, N=AM1, MESH=MESH)
+          CALL OS('X=Y     ', X=BM2%D, Y=CV1)
         ENDIF
 !
         CALL DIRICH(DH,AM1,CV1,HBOR,LIMPRO%I,TB,MESH,KDIR,MSK,MASKPT)

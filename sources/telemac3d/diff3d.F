@@ -293,8 +293,8 @@
 !               THIS MAY CAUSE PROBLEMS IN LINEAR SYSTEMS
         IF(MSK) CALL OS('X=+(Y,C)',X=T3_01,Y=T3_01,C=1.D-3)
 !       CALL LUMP(T3_01,MTRA2,MESH3D,AGGLO)
-        CALL OM( 'M=CN    ',MTRA2,MTRA2 , SVIDE , 1.D0-AGGLO , MESH3D )
-        CALL OM( 'M=M+D   ',MTRA2,MTRA2 , T3_01 , 0.D0       , MESH3D )
+        CALL OM('M=CN    ', M=MTRA2, N=MTRA2, C=1.D0-AGGLO, MESH=MESH3D)
+        CALL OM('M=M+D   ', M=MTRA2, D=T3_01, MESH=MESH3D)
       ENDIF
 !
 !=======================================================================
@@ -340,8 +340,8 @@
      &              IELM3,IELM3,0.5D0,DM1,ZCONV,SVIDE,
      &              UCONV,VCONV,WSCONV,MESH3D,MSK,MASKEL)
 !       COEFFICIENT 1/DT HAS ALREADY BEEN PUT IN MTRA1 (0.5=0.5*DT/DT)
-        CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
-        CALL OM('M=M+N   ',MTRA2,MTRA1,SVIDE,C,MESH3D)
+        CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
+        CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
 !       RIGHT HAND SIDE PART
 !                                            =FN IN THIS OPTION
         CALL MATVEC ('X=X+CAY  ',SEM3D,MTRA1,FC,1.D0,MESH3D)
@@ -411,8 +411,8 @@
 !                  VOLU USED FOR MASS-CONSERVATION
 !                 (COMPATIBILITY WITH CONTINUITY EQUATION)
       IF(S1F%TYPR.NE.'0'.AND.YAS1F) THEN
-        CALL OS( 'X=YZ    ' , X=T3_01 , Y=S1F , Z=VOLU )
-        CALL OM( 'M=M+D   ' , MTRA2 , MTRA2 , T3_01 , C , MESH3D )
+        CALL OS('X=YZ    ', X=T3_01, Y=S1F, Z=VOLU)
+        CALL OM('M=M+D   ', M=MTRA2, D=T3_01, MESH=MESH3D)
       ENDIF
 !
 !=======================================================================
@@ -517,7 +517,8 @@
         ENDIF
 !       IF TETADI=0, NO NEED TO ADD MDIFF
         IF(TETADI.GT.0.001D0) THEN
-          CALL OM('M=M+CN  ',MTRA2,MDIFF,SVIDE,TETADI/SIGMAF,MESH3D)
+          CALL OM('M=M+CN  ', M=MTRA2, N=MDIFF, C=TETADI/SIGMAF,
+     &            MESH=MESH3D)
         ENDIF
 !
 ! TAKES THE IMPLICIT BOUNDARY TERMS INTO ACCOUNT (FRICTION FOR EXAMPLE)
@@ -538,7 +539,7 @@
 !        CALL MATRIX
 !    *   (MATR2V, 'M=N     ', FORMUL, IELM2V, IELM2V, -1.D0, AFBORL,
 !    *    SVIDE, SVIDE, SVIDE, SVIDE, SVIDE, MESH3D, MSK, MASKBR)
-!        CALL OM('M=M+N   ',MTRA2,MATR2V,SVIDE,C,MESH3D)
+!        CALL OM('M=M+N   ', M=MTRA2, N=MATR2V, MESH=MESH3D)
 !
 !   BOTTOM (MASS-LUMPED FORM AS IN 2D):
 !
@@ -623,8 +624,8 @@
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
      &                IELM3,IELM3,1.D0,WCC,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
-          CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
-          CALL OM('M=M+N   ',MTRA2,MTRA1,SVIDE,C,MESH3D)
+          CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
+          CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
         ENDIF
 !
 !=======================================================================
@@ -641,9 +642,9 @@
 !
       IF(SCHCF.EQ.ADV_SUP) THEN
         IF(MTRA2%TYPEXT.EQ.'S') THEN
-          CALL OM('M=X(M)  ',MTRA2,MTRA2,SVIDE,C,MESH3D)
+          CALL OM('M=X(M)  ',M=MTRA2, MESH=MESH3D)
         ENDIF
-        CALL OM ('M=M+CN  ',MTRA2, MSUPG, SVIDE, TETASUPG, MESH3D )
+        CALL OM ('M=M+CN  ', M=MTRA2, N=MSUPG, C=TETASUPG, MESH=MESH3D)
       ENDIF
 !
 !=======================================================================

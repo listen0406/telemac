@@ -170,13 +170,13 @@
       AGGLOE = 1.D0
       IF(AGGLOK.GT.0.001D0) THEN
         CALL LUMP(T1,MAK,MESH,AGGLOK)
-        CALL OM( 'M=CN    ' , MAK , MAK , S  , 1.D0-AGGLOK , MESH )
-        CALL OM( 'M=M+D   ' , MAK , MAK , T1 , C           , MESH )
+        CALL OM('M=CN    ', M=MAK, N=MAK, C=1.D0-AGGLOK, MESH=MESH)
+        CALL OM('M=M+D   ', M=MAK, D=T1, MESH=MESH)
       ENDIF
       IF(AGGLOE.GT.0.001D0) THEN
         CALL LUMP(T1,MAE,MESH,AGGLOE)
-        CALL OM( 'M=CN    ' , MAE , MAE , S  , 1.D0-AGGLOE , MESH )
-        CALL OM( 'M=M+D   ' , MAE , MAE , T1 , C           , MESH )
+        CALL OM('M=CN    ', M=MAE, N=MAE, C=1.D0-AGGLOE, MESH=MESH)
+        CALL OM('M=M+D   ', M=MAE, D=T1, MESH=MESH)
       ENDIF
 !
 !     --------------------------------------------------
@@ -266,10 +266,10 @@
         CALL MATVEC( 'X=X+CAY ',SMK,CM2,AKN,TETAK-1.D0,MESH)
         CALL MATVEC( 'X=X+CAY ',SME,CM2,EPN,TETAK-1.D0,MESH)
 !       ADDS SUPG MATRIX TO MAK AND MAE
-        CALL OM( 'M=X(M)  ' , MAK , MAK , S , C , MESH )
-        CALL OM( 'M=M+CN  ' , MAK , CM2 , S , TETAK , MESH )
-        CALL OM( 'M=X(M)  ' , MAE , MAE , S , C , MESH )
-        CALL OM( 'M=M+CN  ' , MAE , CM2 , S , TETAK , MESH )
+        CALL OM('M=X(M)  ', M=MAK, MESH=MESH)
+        CALL OM('M=M+CN  ', M=MAK, N=CM2, C=TETAK, MESH=MESH)
+        CALL OM('M=X(M)  ', M=MAE, MESH=MESH)
+        CALL OM('M=M+CN  ', M=MAE, N=CM2, C=TETAK, MESH=MESH)
 !
       ELSEIF(ICONV.EQ.ADV_LPO.OR.
      &       ICONV.EQ.ADV_NSC.OR.
@@ -510,8 +510,8 @@
 !     ADDS TO THE DIAGONAL OF THE MASS MATRIX
 !     -------------------------------------------
 !
-      CALL OM( 'M=M+D   ' , MAK , MAK , T1 , C , MESH )
-      CALL OM( 'M=M+D   ' , MAE , MAE , T2 , C , MESH )
+      CALL OM('M=M+D   ', M=MAK, D=T1, MESH=MESH)
+      CALL OM('M=M+D   ', M=MAE, D=T2, MESH=MESH)
 !
 !***********************************************************************
 !
@@ -522,8 +522,8 @@
 !
 !***********************************************************************
 !
-      CALL OM( 'M=M+CN  ' , MAK , TM1 , S , 1.D0/SIGMAK , MESH )
-      CALL OM( 'M=M+CN  ' , MAE , TM1 , S , 1.D0/SIGMAE , MESH )
+      CALL OM('M=M+CN  ', M=MAK, N=TM1, C=1.D0/SIGMAK, MESH=MESH)
+      CALL OM('M=M+CN  ', M=MAE, N=TM1, C=1.D0/SIGMAE, MESH=MESH)
 !
 !***********************************************************************
 !     DIRICHLET TYPE BOUNDARY CONDITIONS

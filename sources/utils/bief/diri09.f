@@ -203,29 +203,29 @@
 !
       STODIA = A11%TYPDIA
       A11%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , A11,A11 ,T1,C,MESH)
+      CALL OM('M=DMD   ', M=A11, D=T1, MESH=MESH)
       A11%TYPDIA=STODIA
 !
 !=======================================================================
 ! A12 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A12,A12 ,T1,C,MESH)
-      CALL OM( 'M=MD    ' , A12,A12 ,T2,C,MESH)
+      CALL OM('M=DM    ', M=A12, D=T1, MESH=MESH)
+      CALL OM('M=MD    ', M=A12, D=T2, MESH=MESH)
 !
 !=======================================================================
 ! A13 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A13,A13 ,T1,C,MESH)
-      CALL OM( 'M=MD    ' , A13,A13 ,T3,C,MESH)
+      CALL OM('M=DM    ', M=A13, D=T1, MESH=MESH)
+      CALL OM('M=MD    ', M=A13, D=T3, MESH=MESH)
 !
 !=======================================================================
 ! A21 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A21,A21 ,T2,C,MESH)
-      CALL OM( 'M=MD    ' , A21,A21 ,T1,C,MESH)
+      CALL OM('M=DM    ', M=A21, D=T2, MESH=MESH)
+      CALL OM('M=MD    ', M=A21, D=T1, MESH=MESH)
 !
 !=======================================================================
 ! A22 PRECONDITIONING :
@@ -233,29 +233,29 @@
 !
       STODIA = A22%TYPDIA
       A22%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , A22,A22 ,T2,C,MESH)
+      CALL OM('M=DMD   ', M=A22, D=T2, MESH=MESH)
       A22%TYPDIA=STODIA
 !
 !=======================================================================
 ! A23 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A23,A23 ,T2,C,MESH)
-      CALL OM( 'M=MD    ' , A23,A23 ,T3,C,MESH)
+      CALL OM('M=DM    ', M=A23, D=T2, MESH=MESH)
+      CALL OM('M=MD    ', M=A23, D=T3, MESH=MESH)
 !
 !=======================================================================
 ! A31 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A31,A31 ,T3,C,MESH)
-      CALL OM( 'M=MD    ' , A31,A31 ,T1,C,MESH)
+      CALL OM('M=DM    ', M=A31, D=T3, MESH=MESH)
+      CALL OM('M=MD    ', M=A31, D=T1, MESH=MESH)
 !
 !=======================================================================
 ! A32 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A32,A32 ,T3,C,MESH)
-      CALL OM( 'M=MD    ' , A32,A32 ,T2,C,MESH)
+      CALL OM('M=DM    ', M=A32, D=T3, MESH=MESH)
+      CALL OM('M=MD    ', M=A32, D=T2, MESH=MESH)
 !
 !=======================================================================
 ! A33 PRECONDITIONING :
@@ -263,7 +263,7 @@
 !
       STODIA = A33%TYPDIA
       A33%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , A33,A33 ,T3,C,MESH)
+      CALL OM('M=DMD   ', M=A33, D=T3, MESH=MESH)
       A33%TYPDIA=STODIA
 !
 !-----------------------------------------------------------------------

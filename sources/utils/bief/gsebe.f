@@ -90,7 +90,7 @@
 !
 !         B%D IS HERE A STRUCTURE OF VECTOR
 !         USED AS DUMMY DIAGONAL
-          CALL OM( 'M=N     ' , B , A , B%D , C , MESH )
+          CALL OM('M=N     ', M=B, N=A, MESH=MESH)
           B%TYPDIA='I'
 !
       ELSEIF(SA.GT.0.AND.SB.GT.0) THEN
@@ -98,9 +98,8 @@
 !       TAKES THE DIAGONALS OF BLOCK A
 !
         DO I=1,SB
-          CALL OM( 'M=N     ' ,  B%ADR(I)%P ,
-     &              A%ADR(1+(SB+1)*(I-1))%P , B%ADR(I)%P%D ,
-     &              C , MESH )
+          CALL OM('M=N     ', M=B%ADR(I)%P, N=A%ADR(1+(SB+1)*(I-1))%P,
+     &            MESH=MESH)
           B%ADR(I)%P%TYPDIA='I'
         ENDDO ! I
 !
@@ -108,7 +107,7 @@
 !
 !       TAKES THE 1ST DIAGONAL OF BLOCK A
 !
-        CALL OM( 'M=N     ' ,B,A%ADR(1)%P,B%D,C,MESH)
+        CALL OM('M=N     ', M=B, N=A%ADR(1)%P, MESH=MESH)
         B%TYPDIA='I'
 !
       ELSE

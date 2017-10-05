@@ -136,7 +136,7 @@
 !
       OLDDIA=S%TYPDIA
       S%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , S , S , WORK2 , C , MESH )
+      CALL OM('M=DMD   ', M=S, D=WORK2, MESH=MESH)
       S%TYPDIA=OLDDIA
 !
 !----------------------------------------------------------------------

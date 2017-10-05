@@ -2,7 +2,7 @@
                      SUBROUTINE OM0101
 !                    *****************
 !
-     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   D,C,
+     &(OP ,DM,TYPDIM,XM,TYPEXM,DN,TYPDIN,XN,TYPEXN,D,C,
      & IKLE,NELEM,NELMAX,NDIAG)
 !
 !***********************************************************************
@@ -442,7 +442,7 @@
 !
       IF(J.GT.0) THEN
         DO I = 1,J
-          CALL OV ( 'X=XY    ' , XM(1,I) , D , Z , C , NELEM )
+          CALL OV ( 'X=XY    ',XM(1,I), D, Z, C, NELEM)
         ENDDO
       ENDIF
 !

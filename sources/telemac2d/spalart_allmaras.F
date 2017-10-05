@@ -31,7 +31,7 @@
 !      V7P3
 !      new adaptation of constants used for the model
 !      they seem to give better results
-! 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CM2            |<->| MATRIX
 !| DIF            |<->| DIFFUSION MATRIX
@@ -165,8 +165,8 @@
 !      AGGLOSA = 1.D0
 !      IF(AGGLOSA.GT.0.001D0) THEN
 !        CALL LUMP(T1,MAS,MESH,AGGLOSA)
-!        CALL OM( 'M=CN    ' , MAS , MAS , S  , 1.D0-AGGLOSA , MESH )
-!        CALL OM( 'M=M+D   ' , MAS , MAS , T1 , C            , MESH )
+!        CALL OM('M=CN    ', M=MAS, N=MAS, C=1.D0-AGGLOSA, MESH=MESH)
+!        CALL OM('M=M+D   ', M=MAS, D=T1, MESH=MESH)
 !      ENDIF
 !
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-1'
@@ -243,8 +243,8 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-321'
         CALL MATVEC( 'X=X+CAY ',SM,CM2,NUN,TETASA-1.D0,MESH)
 !       ADDS SUPG MATRIX TO MAS
-        CALL OM( 'M=X(M)  ' , MAS , MAS , S , C , MESH )
-        CALL OM( 'M=M+CN  ' , MAS , CM2 , S , TETASA , MESH )
+        CALL OM('M=X(M)  ', M=MAS, MESH=MESH)
+        CALL OM('M=M+CN  ', M=MAS, N=CM2, C=TETASA, MESH=MESH)
         IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-322'
 !
       ELSEIF(ICONV.EQ.ADV_LPO.OR.
@@ -425,7 +425,7 @@
 !     SAME FOR DESTRUCTION
       CALL OS( 'X=XY    ' , T2 , T3 , T3 , C )
 !     BUT IMPLICITLY ==> ADD TO THE DIAG OF MASS MATRIX
-      CALL OM( 'M=M+D   ' , MAS , MAS , T2 , C , MESH )
+      CALL OM('M=M+D   ', M=MAS, D=T2, MESH=MESH)
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-9'
 !
 !
@@ -433,12 +433,12 @@
 !
 !     FIRST PART OF DIFFUSION TERM IS TREATED IMPLICITLY
 !        ==> COMBINE MASS AND DIFFUSION MATRICES
-      CALL OM('M=M+CN  ', MAS, DIF, S, SIG, MESH)
+      CALL OM('M=M+CN  ', M=MAS, N=DIF, C=SIG, MESH=MESH)
 !
 !     COMPUTE THE SECOND PART OF DIFFUSION TERMS (EXPLICIT)
 !
 !AB    CB22=(1.D0+CB2)*SIG
-       CB22=CB2*SIG 
+       CB22=CB2*SIG
       CALL VECTOR(T4,'=','TRSAF           ',IELMNU,
      &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
 !

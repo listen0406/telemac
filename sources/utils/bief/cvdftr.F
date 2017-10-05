@@ -452,8 +452,8 @@
 !
       IF(AGGLOT.GT.0.001D0) THEN
         CALL LUMP(T1,AM1,MESH,AGGLOT)
-        CALL OM( 'M=CN    ' , AM1 , AM1 , S  , 1.D0-AGGLOT , MESH )
-        CALL OM( 'M=M+D   ' , AM1 , AM1 , T1 , C           , MESH )
+        CALL OM('M=CN    ', M=AM1, N=AM1, C=1.D0-AGGLOT, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
       ENDIF
 !
       ENDIF
@@ -510,7 +510,7 @@
 !       AM1 MADE NONSYMMETRICAL IF IT WAS NOT ALREADY
 !
         IF(AM1%TYPEXT.NE.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM1 , AM1 , S , C , MESH )
+          CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
         ENDIF
 !
 !       SUPG CONTRIBUTION TO THE MASS MATRIX
@@ -547,7 +547,7 @@
 !
 ! ADDS THE IMPLICIT ADVECTION PART IN AM2 TO AM1
 !
-        CALL OM( 'M=M+CN  ' , AM1,AM2 , S , TETAT , MESH )
+        CALL OM('M=M+CN  ', M=AM1, N=AM2, C=TETAT, MESH=MESH)
 !
 !-----------------------------------------------------------------------
 !
@@ -698,8 +698,8 @@
 !         MULTIPLIES THE MATRIX BY 1/HPROP
           CALL OS( 'X=1/Y   ',T4,HPR,HPR,C,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-2)
-          CALL OM( 'M=X(M)  ' , AM2 , AM2 , S  , C , MESH )
-          CALL OM( 'M=DM    ' , AM2 , AM2 , T4 , C , MESH )
+          CALL OM('M=X(M)  ', M=AM2, MESH=MESH )
+          CALL OM('M=DM    ', M=AM2, D=T4, MESH=MESH)
 !         RETURNS THE DIFFUSION
           CALL OS('X=Y     ',VISC,VISC_S,VISC_S,C)
         ENDIF
@@ -713,13 +713,13 @@
      &                IELBOR(IELMF,1),IELBOR(IELMF,1),
      &                -1.D0,AFBOR,S,S,S,S,S,
      &                MESH,.TRUE.,MASKTR%ADR(MSKNEU)%P)
-          CALL OM( 'M=M+N   ' , AM2 , MBOR , S , C , MESH )
+          CALL OM('M=M+N   ', M=AM2, N=MBOR, MESH=MESH)
         ENDIF
 !
 !       DIFFUSION TERMS
 !
         IF(AM1%TYPEXT.NE.'Q'.AND.AM2%TYPEXT.EQ.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM1 , AM1 , S , C , MESH )
+          CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
         ENDIF
 !
         IF(TETATD.NE.1.D0) THEN
@@ -727,10 +727,10 @@
           CALL MATVEC( 'X=AY    ',T1,AM2,FN,C,MESH)
           CALL OS( 'X=X+CY  ' , SM , T1 , T1 , TETATD-1.D0 )
 !         IMPLICIT DIFFUSION TERM ( AM1 + TETAT * AM2 )
-          CALL OM( 'M=M+CN  ' , AM1,AM2 , S , TETATD , MESH )
+          CALL OM('M=M+CN  ', M=AM1, N=AM2, C=TETATD, MESH=MESH)
         ELSE
 !         IMPLICIT DIFFUSION TERM ( AM1 + AM2 )
-          CALL OM( 'M=M+N   ' , AM1,AM2 , S ,0.D0, MESH )
+          CALL OM('M=M+N   ', M=AM1, N=AM2, MESH=MESH)
         ENDIF
 !
 !       BOUNDARY STRESS TERMS
@@ -752,29 +752,29 @@
 !         JMH MODIFICATION 23/09/98
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &                1.D0,SMH,S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL OS( 'X=Y/Z   ' ,T1,T2,HPR,C,
+          CALL OS('X=Y/Z   ',T1,T2,HPR,C,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         IMPLICIT PART OF THE POINT SOURCE TERM
 !         - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
-          CALL OS( 'X=CX    ' , T1 , T1 , T1 , TETAT )
-          CALL OM( 'M=M+D   ' , AM1 , AM1 , T1 , TETAT , MESH )
+          CALL OS('X=CX    ', T1 , T1 , T1 , TETAT )
+          CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
 !         PREPARES THE EXPLICIT PART
-          CALL OS( 'X=YZ    ' , T1 , SMH , FSCEXP , C )
+          CALL OS('X=YZ    ', T1 , SMH , FSCEXP , C )
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
      &                1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL OS( 'X=Y/Z   ' ,T1,T2,HPR,C,
+          CALL OS('X=Y/Z   ',T1,T2,HPR,C,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-3)
-          CALL OS( 'X=X+Y   ' , SM , T1 , T1 , C )
+          CALL OS('X=X+Y   ', SM , T1 , T1 , C )
         ELSEIF(OPTSOU.EQ.2) THEN
-          CALL OS( 'X=Y/Z   ' ,T1,SMH,HPR,C,
+          CALL OS('X=Y/Z   ',T1,SMH,HPR,C,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         EXPLICIT PART OF THE POINT SOURCE TERM
 !         1/HPROP (FSCE-(1-TETAT)FN) SMH
-          CALL OS( 'X=X+YZ  ' , SM , T1 , FSCEXP , C )
+          CALL OS('X=X+YZ  ', SM , T1 , FSCEXP , C )
 !         IMPLICIT PART OF THE POINT SOURCE TERM
 !         - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
-          CALL OS( 'X=CX    ' ,X=T1,C=TETAT )
-          CALL OM( 'M=M+D   ' , AM1 , AM1 , T1 , TETAT , MESH )
+          CALL OS('X=CX    ', X=T1, C=TETAT)
+          CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
         ENDIF
 !
       ENDIF
@@ -790,7 +790,7 @@
 !       IMPLICIT PART OF THE POINT SOURCE TERM
 !       - TETAT T 1/HPROP SUM ( SCE PSI D(OMEGA)
         CALL OS('X=CX    ',X=T1,C=TETAT)
-        CALL OM('M=M+D   ',AM1,AM1,T1,TETAT,MESH)
+        CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
 !       PREPARES THE EXPLICIT PART
         CALL OS('X=CYZ   ',T1,PLUIE,FN,TETAT-1.D0)
 !       VALUE OF TRACER IN RAIN CONSIDERED (ONLY EXPLICIT HENCE LIKE TETAT=0)
@@ -822,8 +822,8 @@
 !       POSSIBLE MASS-LUMPING
         IF(AGGLOT.GT.0.001D0) THEN
           CALL LUMP(T1,AM2,MESH,AGGLOT)
-          CALL OM( 'M=CN    ' , AM2 , AM2 , S  , 1.D0-AGGLOT , MESH )
-          CALL OM( 'M=M+D   ' , AM2 , AM2 , T1 , C           , MESH )
+          CALL OM('M=CN    ', M=AM2, N=AM2, C=1.D0-AGGLOT, MESH=MESH)
+          CALL OM('M=M+D   ', M=AM2, D=T1, MESH=MESH)
         ENDIF
 !       COMPUTES SMI/H (DOES NOT CHECK IF H SIZE IS SUFFICIENT!!)
         IF(OPTBAN.GT.0) THEN
@@ -836,13 +836,13 @@
 !         DIVIDES WITHOUT CHECKING
           CALL OS( 'X=Y/Z   ',X=T4,Y=SMI,Z=H)
         ENDIF
-        CALL OM( 'M=X(M)  ' , AM2 , AM2 , S  , C , MESH )
-        CALL OM( 'M=MD    ' , AM2 , AM2 , T4 , C , MESH )
+        CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
+        CALL OM('M=MD    ', M=AM2, D=T4, MESH=MESH)
 !       ADDS TO MATRIX AM1
         IF(AM1%TYPEXT.NE.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM1 , AM1 , S , C , MESH )
+          CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
         ENDIF
-        CALL OM( 'M=M+N   ' , AM1 , AM2 , S , C , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=AM2, MESH=MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------

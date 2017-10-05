@@ -281,7 +281,7 @@
 !
 !     IF (ISOLVE(1).EQ.7) THEN
 !
-!        CALL OM('M=CN    ',AM3,AM1,Z,1.D0/(RELAX*(2.D0-RELAX)),MESH)
+!        CALL OM('M=CN    ',M=AM3,N=AM1,C=1.D0/(RELAX*(2.D0-RELAX)),MESH=MESH)
 !
 !     ENDIF
 !
@@ -335,7 +335,7 @@
 !     --------------------------------------------------
 !     COMPUTES DIFFUSION MATRIX - MASS MATRIX
 !     --------------------------------------------------
-      CALL OM( 'M=M+CN  ' , AM1 , AM2 , C , -1.D0 , MESH )
+      CALL OM('M=M+CN  ', M=AM1, N=AM2, C=-1.D0, MESH=MESH)
 !
 
 !
@@ -347,7 +347,7 @@
         CALL MATRIX(AM2,'M=N     ','MAUGUG          ', IELM , IELM ,
      &            1.D0 , S,S,S,UC,VC,S,MESH,MSK,MASKEL)
 !
-        CALL OM( 'M=M+CN  ' , AM1 , AM2 , C , -1.D0 , MESH )
+        CALL OM('M=M+CN  ', M=AM1, N=AM2, C=-1.D0, MESH=MESH)
 !
       ENDIF
 !     --------------------------------
@@ -355,8 +355,8 @@
 !     --------------------------------
 !
 !     AM1 et AM2 --> NON-SYMETRIQUES
-      CALL OM( 'M=X(M)  ' , AM1 , AM1 , SBID , CBID , MESH )
-      CALL OM( 'M=X(M)  ' , AM2 , AM2 , SBID , CBID , MESH )
+      CALL OM('M=X(M)  ' , M=AM1, MESH=MESH)
+      CALL OM('M=X(M)  ' , M=AM2, MESH=MESH)
 !
 !     ----------------------------
 !     BOUNDARY TERM: INCIDENT WAVE
@@ -365,14 +365,14 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI1B,S,S,S,S,S,MESH,.TRUE.,MASK1)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ' , M=AM1 , N=MBOR, MESH=MESH)
 !
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
      &        MESH,.TRUE.,MASK1)
-          CALL OM( 'M=M+N   ' , AM1 , MBOR , SBID , CBID , MESH )
+          CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
 !
       ENDIF
@@ -382,13 +382,13 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
      &        MESH,.TRUE.,MASK2)
-          CALL OM( 'M=M+N   ' , AM1 , MBOR , SBID , CBID , MESH )
+          CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
       ENDIF
 !     ------------------------------
@@ -397,7 +397,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
       END IF
 !     --------------------- ---------
 !     BOUNDARY TERM: IMPOSED WAVE
@@ -405,7 +405,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
       END IF
 !
 !     ------------------------------
@@ -415,13 +415,13 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI1B,S,S,S,S,S,MESH,.TRUE.,MASK5)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
      &        MESH,.TRUE.,MASK5)
-          CALL OM( 'M=M+N   ' , AM1 , MBOR , SBID , CBID , MESH )
+          CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
 !
       ENDIF
@@ -626,13 +626,13 @@
 !     ADD TERMS TO BM1 FOR THE CURRENT 2*OMEGA.U TERM
 !     ----------------------------------------------------------
 !          ON DESYMETRISE BM1
-        CALL OM( 'M=X(M)  ' , BM1 , BM1 , SBID , CBID , MESH )
+        CALL OM('M=X(M)  ', M=BM1, MESH=MESH)
 !
         CALL MATRIX(BM2,'M=N     ','MATVGR          ',IELM ,IELM ,
      &            2D0*OMEGA , S,S,S,UC,VC,S,
      &            MESH,MSK,MASKEL)
 !
-        CALL OM( 'M=M+N   ' , BM1 , BM2 , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=BM2, MESH=MESH)
 !
 !     ----------------------------------------------------------
 !     ADD TERMS TO THE MATRIX BM1 FOR THE CURRENT : DIV(U) TERM
@@ -657,7 +657,7 @@
      &            OMEGA , T16,S,S,S,S,S,
      &            MESH,MSK,MASKEL)
 !
-        CALL OM( 'M=M+N   ' , BM1 , BM2 , SBID , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=BM2, MESH=MESH)
       ENDIF
 
 
@@ -672,7 +672,7 @@
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,APHI1B,S,S,S,S,S,MESH,.TRUE.,MASK1)
 !         WRITE (*,*)'MBOR = ', MBOR%TYPEXT
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: FREE EXIT
@@ -680,7 +680,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &           -1.D0,APHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: SOLID BOUNDARY
@@ -688,7 +688,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,APHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: IMPOSED WAVE
@@ -696,7 +696,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &           -1.D0,APHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: INCIDENT POTENTIAL
@@ -704,14 +704,14 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,APHI1B,S,S,S,S,S,MESH,.TRUE.,MASK5)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 
 !     ---------
 !     AM2 = AM1
 !     ---------
 !
-      CALL OM( 'M=N     ' , AM2 , AM1 , SBID , CBID , MESH )
+      CALL OM('M=N     ', M=AM2, N=AM1, MESH=MESH)
 !
 !     --------------------------
 !     BM1 BECOMES NONSYMMETRICAL
@@ -721,7 +721,7 @@
 !
 !      WRITE(LU,*) 'MATRIX BM non sym'
       IF ((.NOT.COURANT).OR.ITERKN.EQ.0) THEN
-        CALL OM( 'M=X(M)  ' , BM1 , BM1 , SBID , CBID , MESH )
+        CALL OM('M=X(M)  ', M=BM1, MESH=MESH)
       ENDIF
 
 !
@@ -731,14 +731,14 @@
 !
 !     MASLU = 1.D0
 !     CALL LUMP(T1,BM1,MESH,XMESH,MASLU,MSK,MASKEL)
-!     CALL OM( 'M=CN    ' , BM1 , BM1 , T1 , 1.D0-MASLU , MESH )
-!     CALL OM( 'M=M+D   ' , BM1 , BM1 , T1 , C          , MESH )
+!     CALL OM('M=CN    ', M=BM1, N=BM1, C=1.D0-MASLU, MESH=MESH)
+!     CALL OM('M=M+D   ', M=BM1, D=T1, MESH=MESH)
 !
 !     ----------
 !     BM2 = -BM1
 !     ----------
 !
-      CALL OM( 'M=CN    ' , BM2 , BM1 , C , -1.D0 , MESH )
+      CALL OM('M=CN    ', M=BM2, N=BM1, C=-1.D0, MESH=MESH)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - BM MATRIX PREPARED'
 !
@@ -784,8 +784,8 @@
 !     ==========================================================
 !
       IF (3*(SLVART%PRECON/3).EQ.SLVART%PRECON) THEN
-        CALL OM( 'M=X(M)  ' , AM1 , AM1 , SBID , CBID , MESH )
-        CALL OM( 'M=X(M)  ' , AM2 , AM2 , SBID , CBID , MESH )
+        CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
+        CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
       ENDIF
 !
 !     ==============================

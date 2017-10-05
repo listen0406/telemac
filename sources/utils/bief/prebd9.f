@@ -190,40 +190,40 @@
 !=======================================================================
 !
 !  A21 :
-      CALL OM( 'M=M-DN  ' , A21 , A11 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A21, N=A11, D=D21, MESH=MESH)
 !  A22 :
-      CALL OM( 'M=M-DN  ' , A22 , A12 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A22, N=A12, D=D21, MESH=MESH)
 !  A23 :
-      CALL OM( 'M=M-DN  ' , A23 , A13 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A23, N=A13, D=D21, MESH=MESH)
 !  A31 :
-      CALL OM( 'M=M-DN  ' , A31 , A11 , D31 , C , MESH)
-      CALL OM( 'M=M-DN  ' , A31 , A21 , D32 , C , MESH)
+      CALL OM('M=M-DN  ', M=A31, N=A11, D=D31, MESH=MESH)
+      CALL OM('M=M-DN  ', M=A31, N=A21, D=D32, MESH=MESH)
 !  A32 :
-      CALL OM( 'M=M-DN  ' , A32 , A12 , D31 , C , MESH)
-      CALL OM( 'M=M-DN  ' , A32 , A22 , D32 , C , MESH)
+      CALL OM('M=M-DN  ', M=A32, N=A12, D=D31, MESH=MESH)
+      CALL OM('M=M-DN  ', M=A32, N=A22, D=D32, MESH=MESH)
 !  A33 :
-      CALL OM( 'M=M-DN  ' , A33 , A13 , D31 , C , MESH)
-      CALL OM( 'M=M-DN  ' , A33 , A23 , D32 , C , MESH)
+      CALL OM('M=M-DN  ', M=A33, N=A13, D=D31, MESH=MESH)
+      CALL OM('M=M-DN  ', M=A33, N=A23, D=D32, MESH=MESH)
 !
 !=======================================================================
 ! MULTIPLIES A ON THE RIGHT BY U INVERTED
 !=======================================================================
 !
 !  A12 :
-      CALL OM( 'M=M-ND  ' , A12 , A11 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A12, N=A11, D=D12, MESH=MESH)
 !  A22 :
-      CALL OM( 'M=M-ND  ' , A22 , A21 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A22, N=A21, D=D12, MESH=MESH)
 !  A32 :
-      CALL OM( 'M=M-ND  ' , A32 , A31 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A32, N=A31, D=D12, MESH=MESH)
 !  A13 :
-      CALL OM( 'M=M-ND  ' , A13 , A11 , D13 , C , MESH)
-      CALL OM( 'M=M-ND  ' , A13 , A12 , D23 , C , MESH)
+      CALL OM('M=M-ND  ', M=A13, N=A11, D=D13, MESH=MESH)
+      CALL OM('M=M-ND  ', M=A13, N=A12, D=D23, MESH=MESH)
 !  A23 :
-      CALL OM( 'M=M-ND  ' , A23 , A21 , D13 , C , MESH)
-      CALL OM( 'M=M-ND  ' , A23 , A22 , D23 , C , MESH)
+      CALL OM('M=M-ND  ', M=A23, N=A21, D=D13, MESH=MESH)
+      CALL OM('M=M-ND  ', M=A23, N=A22, D=D23, MESH=MESH)
 !  A33 :
-      CALL OM( 'M=M-ND  ' , A33 , A31 , D13 , C , MESH)
-      CALL OM( 'M=M-ND  ' , A33 , A32 , D23 , C , MESH)
+      CALL OM('M=M-ND  ', M=A33, N=A31, D=D13, MESH=MESH)
+      CALL OM('M=M-ND  ', M=A33, N=A32, D=D23, MESH=MESH)
 !
 !-----------------------------------------------------------------------
 !

@@ -88,12 +88,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: C
       CHARACTER(LEN=8), INTENT(IN)    :: OP
-      TYPE(BIEF_OBJ)  , INTENT(INOUT), TARGET :: M
-      TYPE(BIEF_OBJ)  , INTENT(IN)   , TARGET :: N
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: D
-      TYPE(BIEF_MESH) , INTENT(IN)    :: MESH
+      TYPE(BIEF_OBJ)  , INTENT(INOUT), TARGET, OPTIONAL :: M
+      TYPE(BIEF_OBJ)  , INTENT(IN), TARGET, OPTIONAL    :: N
+      TYPE(BIEF_OBJ)  , INTENT(IN), TARGET, OPTIONAL    :: D
+      DOUBLE PRECISION, INTENT(IN), OPTIONAL            :: C
+      TYPE(BIEF_MESH) , INTENT(IN), OPTIONAL            :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -102,11 +102,67 @@
       INTEGER STOM,STON,NPTFR,MDIAGX
       INTEGER SIZXN,SZMXN,NETAGE
 !
+      LOGICAL YAN,YAD,YAC
       TYPE(BIEF_OBJ), POINTER :: NN
+      TYPE(BIEF_OBJ), POINTER :: DD
+      DOUBLE PRECISION CC
 !
       CHARACTER(LEN=1) TYPDIM,TYPEXM,TYPDIN,TYPEXN
 !
       INTEGER, DIMENSION(:), POINTER :: IKLE
+!
+      YAN=.FALSE.
+      YAD=.FALSE.
+      YAC=.FALSE.
+      IF(INCLUS(OP,'N')) YAN=.TRUE.
+      IF(INCLUS(OP,'D').OR.INCLUS(OP,'MSK')) YAD=.TRUE.
+      IF(INCLUS(OP,'C')) YAC=.TRUE.
+!
+      IF(YAN) THEN
+        IF(PRESENT(N)) THEN
+          NN=>N
+        ELSE
+          WRITE(LU,*) "---------------------------------"
+          IF (LNG.EQ.1) WRITE(LU,1) OP
+          IF (LNG.EQ.2) WRITE(LU,2) OP
+1         FORMAT(1X,'OM (BIEF) : N ABSENT ET OPERATION ',A8,' DEMANDEE')
+2         FORMAT(1X,'OM (BIEF) : N MISSING AND OPERATION ',A8,' ASKED')
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ELSE
+        NN=>M
+      ENDIF
+!
+      IF(YAD) THEN
+        IF(PRESENT(D)) THEN
+          DD=>D
+        ELSE
+          WRITE(LU,*) "---------------------------------"
+          IF (LNG.EQ.1) WRITE(LU,3) OP
+          IF (LNG.EQ.2) WRITE(LU,4) OP
+3         FORMAT(1X,'OM (BIEF) : D ABSENT ET OPERATION ',A8,' DEMANDEE')
+4         FORMAT(1X,'OM (BIEF) : D MISSING AND OPERATION ',A8,' ASKED')
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ELSE
+        DD=>M
+      ENDIF
+!
+      IF(PRESENT(C)) THEN
+        CC=C
+      ELSE
+        IF(YAC) THEN
+          WRITE(LU,*) "---------------------------------"
+          IF (LNG.EQ.1) WRITE(LU,5) OP
+          IF (LNG.EQ.2) WRITE(LU,6) OP
+5         FORMAT(1X,'OM (BIEF) : C ABSENT ET OPERATION ',A8,' DEMANDEE')
+6         FORMAT(1X,'OM (BIEF) : C MISSING AND OPERATION ',A8,' ASKED')
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -158,12 +214,6 @@
 !-----------------------------------------------------------------------
 !
 !     EXTRACTS THE CHARACTERISTICS OF MATRIX N (OPTIONAL)
-!
-      IF(INCLUS(OP,'0')) THEN
-        NN => M
-      ELSE
-        NN => N
-      ENDIF
 !
       IF(INCLUS(OP,'N')) THEN
         TYPDIN = NN%TYPDIA
@@ -228,9 +278,9 @@
 !
 !     ELEMENTS WITH 2 POINTS
 !
-      CALL OM0101(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                 NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
-     &                 IKLE,NELEM,NELMAX,NDIAGM)
+      CALL OM0101(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
+     &            NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
+     &            IKLE,NELEM,NELMAX,NDIAGM)
 !
 !
 !     ELEMENTS WITH 3 POINTS
@@ -247,20 +297,20 @@
 !
           IF (MODASS .EQ. 3) THEN
             CALL OM1111(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                  NN%D%R,TYPDIN,NN%X%R,TYPEXN,D%R,C,
+     &                  NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                  IKLE,NELEM,NELMAX,NDIAGM,
      &                  DM_ERR=M%D%E, DN_ERR=NN%D%E,
      &                  D_ERR=D%E)
           ELSE
             CALL OM1111(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                  NN%D%R,TYPDIN,NN%X%R,TYPEXN,D%R,C,
+     &                  NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                  IKLE,NELEM,NELMAX,NDIAGM)
           ENDIF
 !
         ELSEIF(IELN1.EQ.1.AND.IELN2.EQ.1) THEN
 !
           CALL OM1101(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN, C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                     MESH%NULONE%I,MESH%NELBOR%I,
      &                     MESH%NBOR%I,
      &                     NELMAX,NDIAGM,NDIAGN,MESH%NELEBX,
@@ -296,13 +346,13 @@
      &        (IELN1.EQ.12.AND.IELN2.EQ.12)      ) THEN
 !
           CALL OM2121(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                IKLE,NELEM,NELMAX,NDIAGM)
         ELSEIF(  (IELM1.EQ.12.AND.IELM2.EQ.12) .AND.
      &           (IELN1.EQ.1 .AND.IELN2.EQ.1 )   ) THEN
 !
           CALL OM1201(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN, C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                     MESH%NULONE%I,MESH%NELBOR%I,
      &                     MESH%NBOR%I,
      &                     NELMAX,NDIAGM,NDIAGN,MESH%NELEBX,
@@ -312,7 +362,7 @@
 !         PRISMS SPLIT IN TETRAHEDRONS M INTERIOR MATRIX
 !                                      N LATERAL BOUNDARY MATRIX
           CALL OM5161(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,C,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                MESH%NULONE%I,MESH%NELBOR%I,MESH%NBOR%I,
      &                NELMAX,NDIAGN,SIZXN,SZMXN)
 !
@@ -321,7 +371,7 @@
 !         NOT STRUCTURED TETRAHEDRONS    M INTERIOR MATRIX
 !                                        N LATERAL BOUNDARY MATRIX
           CALL OM3181(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,C,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                MESH%NULONE%I,MESH%NELBOR%I,MESH%NBOR%I,
      &                NELMAX,NDIAGN,MESH%NELEB,SZMXN)
 !
@@ -331,7 +381,7 @@
 !                                      N BOTTOM (NB) OR SURFACE (NS) BOUNDARY MATRIX
 !                                      OPERATIONS M+NB AND M+NS
           CALL OM5111(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN, C,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                NDIAGN,NDIAGX,SIZXN,SZMXN,NETAGE,NELMAX)
 !
         ELSE
@@ -356,7 +406,7 @@
         IF((IELN1.EQ.11.AND.IELN2.EQ.12).OR.
      &     (IELN1.EQ.12.AND.IELN2.EQ.11.AND.OP(1:4).EQ.'M=TN')) THEN
           CALL OM1112(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                     IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
           IF (LNG.EQ.1) WRITE(LU,100) M%NAME
@@ -380,7 +430,7 @@
         IF((IELN1.EQ.12.AND.IELN2.EQ.11).OR.
      &     (IELN1.EQ.11.AND.IELN2.EQ.12.AND.OP(1:4).EQ.'M=TN')) THEN
           CALL OM1211(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
           IF (LNG.EQ.1) WRITE(LU,100) M%NAME
@@ -405,28 +455,28 @@
         IF( (IELN1.EQ.41.AND.IELN2.EQ.41).OR.
      &      (IELN1.EQ.13.AND.IELN2.EQ.13)        ) THEN
 !
-          CALL OM4141(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
+          CALL OM4141(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                IKLE,NELEM,NELMAX,NDIAGM,M%STOX)
 !
         ELSEIF(IELN1.EQ.71.AND.IELN2.EQ.71) THEN
 !
           CALL OM4121(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                   NN%D%R,TYPDIN,NN%X%R,TYPEXN,C,
+     &                   NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                   MESH%NULONE%I,MESH%NELBOR%I,MESH%NBOR%I,
      &                   NELMAX,NDIAGN,SIZXN,SZMXN)
 !
         ELSEIF(IELN1.EQ.11.AND.IELN2.EQ.11) THEN
 !
           CALL OM4111(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN, C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                     NDIAGN,NDIAGX,SIZXN,SZMXN,NETAGE,NELMAX)
 !
         ELSEIF(  (IELM1.EQ.13.AND.IELM2.EQ.13) .AND.
      &           (IELN1.EQ.2 .AND.IELN2.EQ.2 )   ) THEN
 !
           CALL OM1302(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN, C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,CC,
      &                     MESH%NULONE%I,MESH%NELBOR%I,
      &                     MESH%NBOR%I,
      &                     NELMAX,NDIAGM,NPTFR,MESH%NELEBX,
@@ -454,7 +504,7 @@
         IF((IELN1.EQ.11.AND.IELN2.EQ.13).OR.
      &     (IELN1.EQ.13.AND.IELN2.EQ.11.AND.OP(1:4).EQ.'M=TN')) THEN
           CALL OM1113(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                     IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
           IF (LNG.EQ.1) WRITE(LU,100) M%NAME
@@ -478,7 +528,7 @@
         IF((IELN1.EQ.13.AND.IELN2.EQ.11).OR.
      &     (IELN1.EQ.11.AND.IELN2.EQ.13.AND.OP(1:4).EQ.'M=TN')) THEN
           CALL OM1311(OP , M%D%R,TYPDIM,M%X%R,TYPEXM ,
-     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN, D%R,C,
+     &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
           IF (LNG.EQ.1) WRITE(LU,100) M%NAME
@@ -530,7 +580,7 @@
            NSEG2 = BIEF_NBSEG(NN%ELMCOL,MESH)
 !
            CALL OMBORSEG(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &          NN%D%R,TYPDIN,NN%X%R,TYPEXN,D%R,C,
+     &          NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &          NDIAGN,MSEG1,MSEG2,NSEG1,NSEG2,MESH%GLOSEG%I,
      &          MESH%GLOSEG%MAXDIM1,
      &          MESH%NBOR%I,MESH%NPTFR)
@@ -553,7 +603,7 @@
 !       SEGMENTS ARE NOT CONSIDERED (NUMBER 13,14 AND 15, SO 3 PER ELEMENT)
 !
         CALL OMSEG(OP , M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                  NN%D%R,TYPDIN,NN%X%R,TYPEXN,D%R,C,
+     &                  NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                  NDIAGM,NSEG1,NSEG2,MESH%GLOSEG%I,
      &                  MESH%GLOSEG%MAXDIM1)
 !
@@ -577,7 +627,7 @@
           NSEG2 = BIEF_NBSEG(M%ELMCOL,MESH)
 !
           CALL OMSEGBOR(OP,M%D%R,TYPDIM,M%X%R,TYPEXM,
-     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,D%R,C,
+     &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                     NDIAGM,NSEG1,NSEG2,MESH%NBOR%I,
      &                     NPTFR,M%ELMLIN,NN%ELMLIN,
      &                     BIEF_NBSEG(11,MESH),
