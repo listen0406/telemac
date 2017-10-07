@@ -2980,23 +2980,23 @@
 !
       ELSEIF(FORMUL(1:6).EQ.'MAMURD') THEN
 !
-!     INVERTED STORAGE !!!!!!!!!!!!!! SEE MT14PP AND MT14TT !!!!!!!!!!!!
+!       INVERTED STORAGE !!!!!!!!!!!!!! SEE MT14PP AND MT14TT !!!!!!!!!!!!
 !
-      STOX=2
+        STOX=2
 !
-!     CHARACTER 7 INFORMS WHETHER SIGMAG OR NOT
+!       CHARACTER 7 INFORMS WHETHER SIGMAG OR NOT
 !
-      SIGMAG = .FALSE.
-      IF(FORMUL(7:7).EQ.'2') SIGMAG = .TRUE.
+        SIGMAG = .FALSE.
+        IF(FORMUL(7:7).EQ.'2') SIGMAG = .TRUE.
 !
-!     CHARACTER 8 GIVES THE DETAILS FOR CALL TO VC04PP
+!       CHARACTER 8 GIVES THE DETAILS FOR CALL TO VC04PP
 !
-      SPECAD = .FALSE.
-      IF(FORMUL(8:8).EQ.'2') SPECAD = .TRUE.
+        SPECAD = .FALSE.
+        IF(FORMUL(8:8).EQ.'2') SPECAD = .TRUE.
 !
-!     CHARACTERS 14 TO 16 GIVE THE SCHEME OPTION
+!!!!!!!!!!! DIAGONAL NEVER ASSEMBLED (IT IS REDONE IN MURD3D) !!!!!!!!!!
 !
-      IF(FORMUL(14:16).EQ.'PSI') LEGO = .FALSE.
+        LEGO = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
