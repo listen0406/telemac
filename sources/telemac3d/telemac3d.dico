@@ -4484,17 +4484,11 @@ NOM1 = 'NUMBER OF GAUSS POINTS FOR WEAK CHARACTERISTICS'
 TYPE = INTEGER
 INDEX = 117
 TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
+DEFAUT = 6
+DEFAUT1 = 6
 MNEMO = 'NGAUSS'
-CHOIX =
-'1="1 point"';
-'3="3 points"';
-'6="6 points"'
-CHOIX1 =
-'1="1 point"';
-'3="3 points"';
-'6="6 points"'
+CHOIX ='6="6 points"'
+CHOIX1 ='6="6 points"'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -4503,15 +4497,11 @@ NIVEAU = 2
 AIDE =
 'Voir les release notes v6.3.
 \begin{itemize}
-\item 1 : 1 point,
-\item 3 : 3 points,
 \item 6 : 6 points.
 \end{itemize}'
 AIDE1 =
 'See release notes v6.3.
 \begin{itemize}
-\item 1: 1 point,
-\item 3: 3 points,
 \item 6: 6 points.
 \end{itemize}'
 /
