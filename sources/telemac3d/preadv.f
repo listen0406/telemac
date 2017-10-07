@@ -5,7 +5,7 @@
      &(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    PREPARES THE ADVECTION STEP BY COMPUTING THE
@@ -97,6 +97,12 @@
 !+        V7P2
 !+   Adding a banner when TRIDW3 is called, to understand where
 !+   information on a solver comes from.
+!
+!history  J-M HERVOUET (LNHE)
+!+        06/10/2017
+!+        V7P3
+!+   Formula for calling MAMURD matrix simplified, N and PSI are no
+!+   longer distinguished.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ISOUSI         |-->| RANK OF CURRENT SUB-ITERATION
@@ -224,15 +230,7 @@
 !
       IF(N_ADV(ADV_NSC).GT.0.OR.N_ADV(ADV_PSI).GT.0) THEN
 !
-!       NOTE: THE MATRIX IS THE SAME IN N-SCHEME OR PSI-SCHEME BUT
-!             WITH PSI SCHEME THE DIAGONAL IS NOT ASSEMBLED BECAUSE
-!             IT IS ASSEMBLED IN MURD3D.
-!
-        IF(N_ADV(ADV_NSC).GT.0) THEN
-          FORMUL = 'MAMURD 2     N  '
-        ELSE
-          FORMUL = 'MAMURD 2     PSI'
-        ENDIF
+        FORMUL = 'MAMURD 2        '
         CALL MATRIX
 !                                                           !!!
      &  (MMURD,'M=N     ',FORMUL,IELM3,IELM3,1.D0,DM1,ZCONV,WEL,
@@ -263,10 +261,7 @@
 !
       IF(N_ADV(ADV_NSC_TF).GT.0) THEN
 !
-!       NOTE: THE MATRIX IS THE SAME IN BOTH CASES BUT
-!             WITH PSI SCHEME THE DIAGONAL IS NOT ASSEMBLED
-!             IT IS WHAT WE WANT HERE
-        FORMUL = 'MAMURD 2     PSI'
+        FORMUL = 'MAMURD 2        '
         CALL MATRIX
 !                                                             !!!
      &  (MURD_TF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,DM1,ZCONV,WEL,
