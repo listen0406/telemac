@@ -119,13 +119,13 @@
       <layer vars="BOTTOM  :mesh" target="1:T3DGEO" />
    </plot2d>
    <plot2d xref="img/resultscoupVert" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('Velocity')" >
-      <layer vars="VITESSE U :map"  extract="(0;0)(500;200)" target="1:T3DRES" deco="chili"/>
+      <layer vars="VELOCITY U :map"  extract="(0;0)(500;200)" target="1:T3DRES" deco="chili"/>
    </plot2d>
    <plot2d xref="img/resultscoupVert2" type="v-section" config="oneofall" time="[-1]" size="(12;7)"  set="title('Velocity')" >
-      <layer vars="VITESSE U :map"  extract="(0;150)(1000;150)" target="1:T3DRES" deco="chili"/>
+      <layer vars="VELOCITY U :map"  extract="(0;150)(1000;150)" target="1:T3DRES" deco="chili"/>
    </plot2d>
    <plot2d xref="img/resultshori" type="p-section" extract="[]#[-5]" config="oneofall" time="[-1]" size="(12;7)"  set="title('Velocity')" >
-      <layer vars="VITESSE U :map"  target="1:T3DRES" deco="chili"/>
+      <layer vars="VELOCITY U :map"  target="1:T3DRES" deco="chili"/>
    </plot2d>
     <plot2d xref="img/resultsTOM" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave heigth')">
       <layer vars="WAVE HEIGHT HM0 :map" target="1:WACRES" deco="hiver" />
