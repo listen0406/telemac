@@ -130,16 +130,19 @@
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        10/09/2017
-!+        V7P7
+!+        V7P3
 !+   Corrections when NELMAX is different from NELEM3.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
-!+        06/10/2017
-!+        V7P7
+!+        10/10/2017
+!+        V7P3
 !+   Treatment of explicit source terms moved at the end, after the
 !+   corrector. Otherwise the corrector cancels it.
 !+   Correction of the stability criterion of predictor-correctors (due
 !+   to error corrected in the previous theory, as done in 2D).
+!+   Diagonal of MURD matrix always recomputed (may be different
+!+   depending on the scheme option, currently not even assembled in
+!+   matriy.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
@@ -745,26 +748,39 @@
         DO IPOIN=1,NPOIN3
           DB(IPOIN)=0.D0
         ENDDO
-        DO IELEM = 1,NELEM3
-          I1 = IKLE3(IELEM,1)
-          I2 = IKLE3(IELEM,2)
-          I3 = IKLE3(IELEM,3)
-          I4 = IKLE3(IELEM,4)
-          I5 = IKLE3(IELEM,5)
-          I6 = IKLE3(IELEM,6)
-          DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
-     &                 -XB(04,IELEM)-XB(05,IELEM)
-          DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
-     &                 -XB(08,IELEM)-XB(09,IELEM)
-          DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
-     &                 -XB(11,IELEM)-XB(12,IELEM)
-          DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
-     &                 -XB(13,IELEM)-XB(14,IELEM)
-          DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
-     &                 -XB(28,IELEM)-XB(15,IELEM)
-          DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
-     &                 -XB(29,IELEM)-XB(30,IELEM)
-        ENDDO
+        IF(IELM3.EQ.41) THEN
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            I5 = IKLE3(IELEM,5)
+            I6 = IKLE3(IELEM,6)
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+     &                   -XB(04,IELEM)-XB(05,IELEM)
+            DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
+     &                   -XB(08,IELEM)-XB(09,IELEM)
+            DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
+     &                   -XB(11,IELEM)-XB(12,IELEM)
+            DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
+     &                   -XB(13,IELEM)-XB(14,IELEM)
+            DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
+     &                   -XB(28,IELEM)-XB(15,IELEM)
+            DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
+     &                   -XB(29,IELEM)-XB(30,IELEM)
+          ENDDO
+        ELSEIF(IELM3.EQ.51) THEN
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+            DB(I2)=DB(I2)-XB(04,IELEM)-XB(05,IELEM)-XB(07,IELEM)
+            DB(I3)=DB(I3)-XB(06,IELEM)-XB(08,IELEM)-XB(10,IELEM)
+            DB(I4)=DB(I4)-XB(09,IELEM)-XB(11,IELEM)-XB(12,IELEM)
+          ENDDO
+        ENDIF
         CALL MATVEC('X=AY     ',STRA02,B,SFC,0.D0,MESH3D)
         IF(PRECOR) THEN
 !         DB HAS TO BE COMPLETED (COMPARE THE IMPLEMENTATIONS FOR THE PSI
