@@ -55,7 +55,6 @@ HORIZONTAL TURBULENCE MODEL                     : 3
 /	ADVECTION-DIFFUSION
 /--------------------------------------------------
 SCHEME FOR ADVECTION OF VELOCITIES              : 1
-SUPG OPTION                                     : 0;0
 NON-HYDROSTATIC VERSION                         : YES
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 TREATMENT OF FLUXES AT THE BOUNDARIES           : 1;1
