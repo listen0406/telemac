@@ -147,7 +147,7 @@
           STOP
         ENDIF
       ELSE
-        DD=>M
+        DD=>M%D
       ENDIF
 !
       IF(PRESENT(C)) THEN
