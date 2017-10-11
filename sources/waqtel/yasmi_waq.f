@@ -16,11 +16,11 @@
 !+        V7P2
 !+        CREATION
 !
-!         R. ATA 
+!         R. ATA
 !+        07/07/2016
 !+        V7P3
 !+        ADAPTATION FOR THE NEW MANAGEMENT OF TRACERS
-!              
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| YASMI          |<--| LOGICS FOR IMPLICIT SOURCE TERMS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -102,10 +102,13 @@
 !         ABSORB. BED SED
           YASMI(IND_CSF)=.FALSE.
 !
-!      THERMIC MODULE
+!       THERMIC MODULE
 !
         CASE(5)
           YASMI(IND_T)=.FALSE.
+!
+!       DEFAULT
+!
         CASE DEFAULT
           IF(LNG.EQ.1) THEN
             WRITE(LU,10)WAQPROCESS
