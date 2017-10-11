@@ -521,6 +521,7 @@ files: interface_hermes.f
   get_data_ntimestep.f
   get_bnd_numbering.f
   get_bnd_value.f
+  get_bnd_color.f
   add_data.f
   update_data_mesh.f
   set_header.f
@@ -529,7 +530,6 @@ files: interface_hermes.f
   transfer_group_info.f
   close_bnd.f
   close_mesh.f
-  get_bnd_color.f
 
 [nestor]
 path: <root>|sources|nestor
