@@ -980,7 +980,8 @@ def getFolders_ModulesTELEMAC(root,rescan,bypass):
             else: modules[moddir].update({'dico':fle})
 
          if f[len(f)-1].lower() in ['.cmdf']:   # /!\ you found at least one cmdf file
-            if rescan: remove(path.join(dirpath,fle))
+            if rescan and ("mascaret" not in f):
+               remove(path.join(dirpath,fle))
             else:
                cmdf = getScanContent(path.join(dirpath,fle),root,bypass)
                genmod = cmdf['general']['module']
