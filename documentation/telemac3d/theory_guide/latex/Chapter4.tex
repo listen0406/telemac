@@ -1015,12 +1015,12 @@ real mesh.
 The variational formulation of the diffusion step reads:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\int_\Omega}\vec{u}^D\vec{\Psi_i}d\Omega -
-\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\vec{\Psi_i}
-d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\vec{\Psi_i}d\Omega \bigskip \\
+\displaystyle{\int_\Omega}\vec{u}^D\cdot\vec{\Psi_i}d\Omega -
+\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi_i}
+d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\cdot\vec{\Psi_i}d\Omega \bigskip \\
 & +\delta t (1-\theta_d)\displaystyle{\int_\Omega}
-\Div(\nu_{Ej}\Grad\vec{u}^A)\vec{\Psi_i}d\Omega
-\end{array}\label{eq:diff}
+\Div(\nu_{Ej}\Grad\vec{u}^A)\cdot\vec{\Psi_i}d\Omega
+\end{array}\label{eq:diffcont}
 \end{equation}
 where $\theta_d$ is the coefficient of implicitation of the diffusion. 
 The vectorial bases $\vec{\Psi_i}$ correspond to a P1 basis on the prism 
@@ -1028,7 +1028,7 @@ for each space direction.
 In the left-hand side, the second term is written as:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\vec{\Psi_i}d\Omega& =
+\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi_i}d\Omega& =
 \displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i)d\Omega
 -\displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Omega \bigskip\\
 & =\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
@@ -1037,17 +1037,20 @@ d\Gamma - \displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Ome
 The second line is obtained using the Gauss theorem on the integral of 
 the divergence. The corresponding boundary integral corresponds to the 
 friction on the boundaries, which is prescribed.  
-The Finite Elements discretisation of the diffusion step then reads:
+The Finite Element discretisation of the term $\Grad\vec{u}^D$ reads:
+\begin{equation}
+\Grad\vec{u}^D=\sum_j \vec{u}_j^D\Grad\vec{\Psi}_j
+\end{equation}
+The Finite Element discretisation of the equation \eqref{eq:diffcont} then reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}\vec{\Psi_j}d\Omega +
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}\cdot\vec{\Psi_j}d\Omega +
 \delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
-:\Grad\vec{\Psi_j}d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\vec{\Psi_j}d\Omega \bigskip \\
-& ~\hspace{-4cm}+\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega
-+\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
-d\Gamma
+:\Grad\vec{\Psi_j}d\Omega - \vec{u}_j^D\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{\Psi}_j
+\cdot\vec{\Psi}_i\cdot\vec{n}d\Gamma& = \vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{\Psi_i}\cdot\vec{\Psi_j}d\Omega \bigskip \\
+& ~\hspace{-4cm}+\delta t (1-\theta_d)\nu_{Ej}\vec{u}_j^A\displaystyle{\int_\Omega}
+\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}d\Omega
 \end{array}\label{eq:diff}
 \end{equation}
 for all degrees of freedom $i$, $j$. 
@@ -1245,14 +1248,14 @@ treated in the diffusion stage, explicitly (Coriolis, source points, culverts,
 rain and evaporation, tidal forcing, etc.).
 
 \section{\label{etape hydrostatique}Space discretisation of the hydrostatic step}
-
-We recall that we wrote the following system for the calculation of $h^{n+1}-h^{n}$ and
-$\vec{u}_{2D}^C$ in the section \ref{Chapter3}:
+Here we only consider the case where the dynamic pressure is calculated after the resolution of
+the hydrostatic step. We recall that we wrote the following system for the calculation of $h^{n+1}-h^{n}$ and
+$\tilde{\vec{u}}_{2D}^{n+1}$ in the section \ref{Chapter3}:
 \begin{equation}
   \left\{\begin{array}{l}
     \dfrac{h^{n+1}-h^{n}}{\delta t}
-    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\vec{u}_{2D}^{C}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
-    \dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\tilde{\vec{u}}_{2D}^{n+1}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
+    \dfrac{\tilde{\vec{u}}_{2D}^{n+1}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
      + \tilde{\vec{F}}_{2D}
      +\Div(\nu_E \Grad \vec{u}_{2D}) \medskip \\
   \end{array}\right.
@@ -1262,10 +1265,11 @@ The time-discretisation for the diffusion term in the second line will be specif
 In the sub-sections \ref{continuitytransformed} and \ref{momentumvariational},
 a variational formulation for the depth-integrated
 continuity equation (first line of this system) and for the horizontal momentum equation (second line)
-are be derived. The latter will provides an expression of $\vec{u}_{2D}^{C}$,
+are derived. The latter will provides an expression of $\tilde{\vec{u}}_{2D}^{n+1}$,
 that is introduced in the first line in order to calculate $h^{n+1}$.
-Once $h^{n+1}$ is known, the value of $\vec{u}_{2D}^{C}$ is retrieved through the horizontal
-momentum equation.
+Once $h^{n+1}$ is known, the value of $\tilde{\vec{u}}_{2D}^{n+1}$ is retrieved through the horizontal
+momentum equation. In between, a conservative velocity $\vec{u}_{2D}^C$ will have been calculated, 
+which is the one used for the advection terms.
 
 %In the momentum equation, increments of the water depth are made to appear by
 %a semi-implicitation of the free surface, like for the Saint-Venant equations:%
@@ -1430,7 +1434,7 @@ For all the degrees of freedom $i$. $\vec{u}\cdot\Grad_{2D}$ means that
 only the first two components of the 3D velocity are taken into account. 
 The velocity $\vec{u}$ is here:%
 \begin{equation}
-\vec{u}=\theta_{u}\vec{u}^{C}+(1-\theta_{u})\vec{u}^{A}
+\vec{u}=\theta_{u}\tilde{\vec{u}}^{n+1}+(1-\theta_{u})\vec{u}^{n}
 \end{equation}
 %\bigskip Our previous 2D continuity equation:
 %\begin{equation}
@@ -1515,14 +1519,14 @@ The integration on the vertical of the equation \eqref{contidistr} thus reads:
 t}\right)d\Omega_{2D}+{\displaystyle\sum_{j~above~i}}
 \left(-FLUINT(j)+FLUEXT(j)-SOURCE(j)\right)  =0
 \end{equation}
-or, more explicitly:%
+or, more explicitely:%
 \begin{equation}
 \left[\begin{array}{l}
 \displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\left(\dfrac{h^{n+1}-h^{n}}{\delta
 t}\right)d\Omega_{2D}+
 {\displaystyle\sum_{j~above~i}}FLUEXT(j)\\\bigskip
 -\displaystyle{\sum_{j~above~i}}\int\nolimits_{\Omega^{\ast}}\Delta
-z~\left(\theta_{u}\vec{u}^{C}+(1-\theta_{u})\vec{u}^{n}\right)\cdot\Grad^{\ast}\Psi_{j}^*d\Omega^{\ast}
+z~\left(\theta_{u}\tilde{\vec{u}}^{n+1}+(1-\theta_{u})\vec{u}^{n}\right)\cdot\Grad^{\ast}\Psi_{j}^*d\Omega^{\ast}
 \end{array}\right]
 ={\displaystyle\sum_{j~above~i}}SOURCE(j)\label{eq:hequation}
 \end{equation}
@@ -1536,18 +1540,26 @@ otherwise the discrete conservation of mass is not achieved.
 \end{CommentBlock}
 
 \subsection{Estimation of the 2D conservative velocity}\label{momentumvariational}
-In what follows, we want to obtain a formula to calculate $\vec{u}^C$ that 
+In what follows, we want to obtain a formula to calculate $\tilde{\vec{u}}^{n+1}$ that 
 not involve having to solve a linear system: we need to then introduce
 that formula into the equation \eqref{eq:hequation} to calculate $h^{n+1}$.
-For this, we discretize the second line of the system \eqref{eq:systeme_hydrostatique}, recalled below:
+For this, we discretize the second line of the system \eqref{eq:wave_equation_time}, recalled below:
 \begin{equation}
-  \dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
-  + \tilde{\vec{F}}_{2D}
-  +\Div(\nu_E \Grad \vec{u}_{2D})
+%  \dfrac{\tilde{\vec{u}}_{2D}^{n+1}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
+%  + \tilde{\vec{F}}_{2D}
+%  +\Div(\nu_E \Grad \vec{u}_{2D})
+\dfrac{\vec{u}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
+     + \tilde{\vec{F}}_{2D}
+     +\nu_E \Lap \vec{u}_{2D}\medskip\\
+\end{equation}
+Here the time discretisation of the diffusion term has not been specified: it is going to be specified below.
+Recall that we then have:
+\begin{equation}
+ \tilde{\vec{u}}_{2D}^{n+1}=\vec{u}_{2D}^{aux}-g \theta_h \delta t\Grad_{2D}(h^{n+1}-h^n)
 \end{equation}
 We leave the framework of Finite Elements in this section, since we do not
 write a variational formulation of the equation but rather use or compute nodal 
-values of each term so as to obtain $\vec{u}_{2D}^{C}$.
+values of each term so as to obtain $\vec{u}_{2D}^{aux}$ and then $\tilde{\vec{u}}_{2D}^{n+1}$.
 The gradient term $-g\theta_{h}\Grad_{2D}(h^{n+1}-h^{n})$,
 written also $-g\theta_{h}\Grad_{2D}(\delta h)$, shall be kept
 in this continuous form when being introduced in the depth-integrated continuity equation.
@@ -1577,33 +1589,33 @@ An integration by parts of the numerator yields:
 \end{equation}
 Let us consider that the volumic
 term is treated explicitly for the sake of simplicity.
-The boundary term is treated implicitly.
+The boundary term is treated implicitely.
 The above equation then becomes:
 \begin{equation}
 \displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}d\Omega\simeq
-\displaystyle{\int_{\Gamma}}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{C}\cdot\vec{n}d\Gamma
+\displaystyle{\int_{\Gamma}}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}d\Gamma
 -\displaystyle{\int_{\Omega}}\nu_{E}\Grad\vec{u}_{2D}^{n}\cdot\Grad\Psi_{i}d\Omega
 \end{equation}
-Now to deal with $\nu_{E}\Grad\vec{u}_{2D}^{C}\cdot\vec{n}$ we write that:
+Now to deal with $\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}$ we write that:
 \begin{equation}
-\nu_{E}\Grad u^{C}\cdot\vec{n}=aubor~u^{C}+bubor
+\nu_{E}\Grad u^{aux}\cdot\vec{n}=aubor~u^{aux}+bubor
 \end{equation}
 and:
 \begin{equation}
-\nu_{E}\Grad v^{C}\cdot\vec{n} = avbor~v^{C}+bvbor
+\nu_{E}\Grad v^{aux}\cdot\vec{n} = avbor~v^{aux}+bvbor
 \end{equation}
 $avbor=aubor$ represents the stress due to friction and $bubor$ and $bvbor$ an
 explicit stress due for example to wind at the free surface or any other
 stress at the bed or the lateral boundaries.
-The term $\int_{\Gamma}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{C}\cdot\vec{n}d\Gamma$
+The term $\int_{\Gamma}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}d\Gamma$
 finally takes the form of a diagonal matrix multiplied
 by the velocity vector plus an explicit stress denoted by $\vec{bubor}$,
 with components $bubor$ and $bvbor$. We now 
-estimate the nodal value of $aubor~\vec{u}_{2D}^{C}$ with the formula 
+estimate the nodal value of $aubor~\vec{u}_{2D}^{aux}$ with the formula 
 \eqref{eq:nodalvalue} and define $fric3d$ as:
 \begin{equation}
-\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}~aubor~\vec{u}_{2D}^{C}d\Gamma}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}=-fric3d~\vec{u}_{2D}^{C}
+\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}~aubor~\vec{u}_{2D}^{aux}d\Gamma}
+{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}=-fric3d~\vec{u}_{2D}^{aux}
 \end{equation}
 We then use mass-lumping on $fric3d$ so as to have:
 \begin{equation}
@@ -1636,7 +1648,7 @@ Finally, we estimate the diffusion term as:
 \begin{equation}
 \dfrac{\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}d\Omega}
 {\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}\approx
--fric3d~\vec{u}_{2D}^{C}-\vec{diff}
+-fric3d~\vec{u}_{2D}^{aux}-\vec{diff}
 \end{equation}
 %The expression of $\vec{u}^{C}$ carried over in the mass
 %conservation equation will be:
@@ -1646,11 +1658,11 @@ Finally, we estimate the diffusion term as:
 %\label{finalvel}
 %\end{equation}
 
-The expression of $\vec{u}_{2D}^{C}$ to be injected in the equation 
+The expression of $\tilde{\vec{u}}_{2D}^{n+1}$ to be injected in the equation 
 \eqref{eq:hequation} then reads:
 \begin{equation}
-\vec{u}_{2D}^{C}=D^{-1}\left(\vec{u}_{2D}^{A}+\delta t\left[-g\theta_{h}\Grad_{2D}
-\delta h+\dfrac{\displaystyle{\int_{\Omega_{2D}}}[-g\Grad_{2D}\eta^{n}]
+\tilde{\vec{u}}_{2D}^{n+1}=D^{-1}\left(\vec{u}_{2D}^{A}+\delta t\left[-g\theta_{h}\Grad_{2D}
+\delta h^{n+1}+\dfrac{\displaystyle{\int_{\Omega_{2D}}}[-g\Grad_{2D}\eta^{n}]
 \Psi_{i}^{h}d\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}d\Omega_{2D}}
 +\vec{P}_{2D}+\vec{F}_{2D}-\vec{diff}\right]\right)\label{eq:uc}
 \end{equation}
@@ -1671,16 +1683,18 @@ with the explicit treatment of the volumic integral for the diffusion term, we h
 D^{-1}=\dfrac{1}{1+\delta t(fric3d+s1u)}%
 \end{equation}
 but it is intentionally kept in the form $D^{-1}$ because $D$ will become a
-matrix when an implicit diffusion is taken into account.
+matrix when an implicit diffusion is taken into account (see the Finite Elements
+discretisation of the diffusion step described in the equation \eqref{eq:diff}
+for a better understanding of the implicit treatment of the diffusion).
 $\vec{P}_{2D}$ stands for $-\int_{\Omega}1/\rho\Grad_{2D} p_{d}\Psi_{i}d\Omega$.
 %\textcolor{red}{Not divided by a psi integral??}
 %We thus have an equation for the calculation of $\vec{u}^{C}$.
 
-In the equation \eqref{eq:uc}, $\Grad_{2D}\delta h$ is calculated as 
+In the equation \eqref{eq:uc}, $\Grad_{2D}\delta h^{n+1}$ is calculated as 
 a nodal value, like $-g\,\Grad_{2D}\eta^{n}$, that is:%
 \begin{equation}
 \dfrac{\displaystyle{\int_{\Omega_{2D}}}[-g\theta_{h}\Grad_{2D}\delta
-h-g\Grad_{2D}\eta^{n}]\Psi_{i}^{h}d\Omega_{2D}}
+h^{n+1}-g\Grad_{2D}\eta^{n}]\Psi_{i}^{h}d\Omega_{2D}}
 {\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}d\Omega_{2D}}
 \end{equation}
 This is provisional, we will see in the next subsection that in the continuity
@@ -1711,7 +1725,7 @@ equation $\Grad_{2D}\eta^{n}$ can be treated differently suppress wiggles.
 
 \subsection{Variational formulation of the equation on $h^{n+1}$ - pseudo wave equation}
 
-Let us define:
+We have defined:
 \begin{equation}
 \vec{u}^{aux}=D^{-1}\left(\vec{u}_{2D}^{A}+\delta t\left[-
 \dfrac{\displaystyle{\int_{\Omega_{2D}}}g\Grad_{2D}\eta^{n}\Psi_{i}^{h}d\Omega_{2D}}

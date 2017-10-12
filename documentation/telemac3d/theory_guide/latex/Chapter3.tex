@@ -8,7 +8,8 @@ An important aspect of the algorithm is that the horizontal and vertical velocit
 not treated in the same way. Moreover, there are two definitions of the velocity field
 in the algorithm: the one calculated on the basis of the continuity equation so as to ensure
 mass conservation and the one calculated on the basis of the momentum equation. Later on,
-we refer to them as the conservative velocity field (denoted by $\vec{u}^C$) and the momentum velocity field (denoted by $\vec{u}$), respectively. 
+we refer to them as the conservative velocity field (denoted by $\vec{u}^C$) and the momentum
+velocity field (denoted by $\vec{u}$), respectively. 
 Throughout the document, the 2D vector corresponding to the $x$ and $y$
 components of a vector is denoted with a $2D$ subscript. 
 On the other hand, we denote with an $A$ superscript the fields obtained after an advection step, 
@@ -41,7 +42,10 @@ using the conservative velocity for the advection:
 \begin{CommentBlock}{Remarks about the advection term $\left(\vec{u}^{C}\cdot\Grad\right)\vec{u}_{2D}^{*}$:}
 \begin{itemize}
 \item $\vec{u}^{C}$ is used as the advecting velocity because it is 
-specifically computed so as to be divergence-free at step 5. 
+specifically computed so as to be divergence-free at step 5. Here the value of
+$\vec{u}^{C}$ from the previous time-step is used, although for the sake of simplicity in
+the notations we did not write it as $\vec{u}^{Cn}$ (while the field $\vec{u}^{C}$ later calculated
+through the equation \eqref{eq:uc} should be denoted by $\vec{u}^{Cn+1}$).
 When using a conservative advection scheme, this makes it possible to ensure mass-conservation 
 at machine precision, with any discretisation.
 It is a very important feature of TELEMAC-3D, especially for dilution studies where tracer conservation is
@@ -92,60 +96,68 @@ together with the conservative horizontal velocities:
 \begin{equation}\label{eq:hydrostatic_first_system}
   \left\{\begin{array}{l}
     \dfrac{\eta^{n+1}-\eta^{n}}{\delta t} 
-    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\vec{u}_{2D}^{C}~dz}=0 \medskip \\
-    \dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{A}}{\delta t}=-g\Grad_{2D}\left(\theta_h h^{n+1}+(1-\theta_h)h^n+b\right)
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\tilde{\vec{u}}_{2D}^{n+1}~dz}=0 \medskip \\
+    \dfrac{\tilde{\vec{u}}_{2D}^{n+1}-\vec{u}_{2D}^{A}}{\delta t}=-g\Grad_{2D}\eta^{n+1}
     + \tilde{\vec{F}}_{2D}
-    +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{C}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) \medskip \\
+    +\nu_E \Lap \vec{u}_{2D}^n\medskip \\
   \end{array}\right.
 \end{equation}
 
 This system corresponds to the lines 1, 2 and 4 of \eqref{eq:NS_FS_expanded}, excluding the advection terms
 since they have already been treated in the previous fractional step.
-In the second line, $\eta$ was replaced by $h + b$ and 
-$\theta_h$ is a user-defined coefficient of the implicitation for the water depth.
-$b$ is considered constant here.
-For the resolution of this step, the expression of $\vec{u}_{2D}^{C}$ given by the second 
-line is injected into the first line. This yields a propagation equation on $\eta^{n+1}$.
-The user also has the choice to partially implicit the velocity field during this step. 
+%We defined an intermediate velocity field $\vec{u}^{aux}$ such as:
+%\begin{equation}
+%  \dfrac{\vec{u}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
+%     + \tilde{\vec{F}}_{2D}
+%     +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right)
+%\end{equation}
+The diffusion term was written here in a fully explicit form for the sake of simplicity but
+the user actually has the choice to partially implicit it using a coefficient $\theta_d$.
+This will be described with more details in the section \ref{momentumvariational}.
+By replacing $\eta$ by $h + b$ in the second line of \eqref{eq:hydrostatic_first_system}
+and partially impliciting the water depth with a 
+coefficient $\theta_h$, the term $\Grad_{2D}\eta^{n+1}$ of the second line is actually re-written:
+\begin{equation}
+\Grad_{2D}(\theta_h\eta^{n+1}+(1-\theta_h)\eta^n) = \Grad_{2D}\left(\theta_h h^{n+1}+(1-\theta_h)h^n+b\right)
+\end{equation}
+We used the fact that $b$ is considered constant in time here.
+The user also has the choice to partially implicit the velocity field during this step, using a coefficient
+$\theta_u$ in the first line of the system \eqref{eq:hydrostatic_first_system}.
 The system \eqref{eq:hydrostatic_first_system} is then modified and reads:
-
 \begin{equation}\label{eq:hydrostatic_second_system}
   \left\{\begin{array}{l}
     \dfrac{h^{n+1}-h^{n}}{\delta t} 
-    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\vec{u}_{2D}^{C}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
-    \dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\tilde{\vec{u}_{2D}}^{n+1}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
+    \dfrac{\tilde{\vec{u}}_{2D}^{n+1}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
      + \tilde{\vec{F}}_{2D}
-     +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{C}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) \medskip \\
+     +\nu_E \Lap \vec{u}_{2D}^n\medskip \\
   \end{array}\right.
 \end{equation}
-where $\theta_u$ is the user-defined coefficient of implicitation of the velocity.
-Without a Finite Elements discretisation of the system it is more convenient to write only
-the case where $\theta_d=0$, \textit{i.e.} an explicit diffusion, but what follows can also
-be done with a fully implicit or partially implicit diffusion. 
-We define an intermediate velocity field
-$\vec{u}^{aux}$ such as:
+For the resolution of this system,
+the expression of $\tilde{\vec{u}}_{2D}^{n+1}$ given by the second 
+line is injected into the first line. This yields a propagation equation on $\eta^{n+1}$.
+The system \eqref{eq:hydrostatic_first_system} is then modified and reads:
 \begin{equation}
-  \dfrac{\vec{u}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
-     + \tilde{\vec{F}}_{2D}
-     +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right)
-\end{equation}
-and $\tilde{w}^{aux}=w^D$. 
-Thus, in the case where $\theta_d=0$, 
-injecting the second line of \eqref{eq:hydrostatic_second_system} into the 
-first, the following equation is obtained:
-\begin{equation}
-  \begin{array}{ll}
+   \left\{\begin{array}{l}
+   \begin{array}{ll}
     \dfrac{h^{n+1}-h^{n}}{\delta t}+ \nabla_{2D}\cdot \displaystyle{\int_b^\eta
       -\delta t\theta_ug \theta_h \Grad_{2D}(h^{n+1}-h^n)dz}= &\medskip \\
      & \hspace{-7cm}-\nabla_{2D}\cdot \displaystyle{\int_b^\eta
-      \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz}\medskip \\
-  \end{array}
+      \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz} \\
+  \end{array}\medskip\\
+  \dfrac{\vec{u}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
+     + \tilde{\vec{F}}_{2D}
+     +\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right)\medskip\\
+    \tilde{\vec{u}}_{2D}^{n+1}=\vec{u}_{2D}^{aux}-g \theta_h \delta t\Grad_{2D}(h^{n+1}-h^n)
+        \end{array}\right.
 \label{eq:wave_equation_time}
 \end{equation}
-Solving this equation provides the value of $h^{n+1}$. 
-The field $\vec{u}^{C}$ to be used for the advection is then defined by:
+where we display the scheme using $\theta_d$ for partial implicitation of the diffusion.
+Solving the first line of this system provides the value of $h^{n+1}$. 
+The field $\vec{u}^{C}$ to be used for the advection at the next time-step is then defined by:
 \begin{equation}
 \vec{u}^{C}=\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n
+\label{eq:uc}
 \end{equation}
 so as to be consistent with the conservation of the tracers (see the section
 \ref{masse traceur}).
@@ -216,10 +228,10 @@ now read:
 \begin{equation}\label{eq:hydrostatic_third_system}
   \left\{\begin{array}{l}
     \dfrac{h^{n+1}-h^{n}}{\delta t} 
-    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\vec{u}_{2D}^{C}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
-    \begin{array}{ll}\dfrac{\vec{u}_{2D}^{C}-\vec{u}_{2D}^{n}}{\delta t}&=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\vec{u}_{2D}^{n+1}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
+    \begin{array}{ll}\dfrac{\vec{u}_{2D}^{n+1}-\vec{u}_{2D}^{n}}{\delta t}&=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
      + \tilde{\vec{F}}_{2D}\medskip \\
-     &+\nu_E \left(\theta_d\Lap \vec{u}_{2D}^{C}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) -\dfrac{1}{\rho}\Grad p_d^n
+     &+\nu_E \left(\theta_d\Lap \tilde{\vec{u}}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right) -\dfrac{1}{\rho}\Grad p_d^n
   \end{array}
 \end{array}\right.
 \end{equation}
@@ -229,10 +241,7 @@ First, a predicted velocity field $\tilde{\vec{u}}^{aux}$ is calculated:
      + \tilde{\vec{F}}_{2D}
      +\nu_E \left(\theta_d\Lap \tilde{\vec{u}}_{2D}^{aux}+(1-\theta_d)\Lap \vec{u}_{2D}^{n}\right)
 \end{equation}
-and $\tilde{w}^{aux}=w^D$. The 2D part of $\tilde{\vec{u}}^{aux}$ 
-is equal to $\vec{u}^{C}$ defined from the second line of
- \eqref{eq:hydrostatic_third_system}
-but without the term $-g \theta_h \Grad_{2D}(h^{n+1}-h^n)$, which is still unkown.
+and $\tilde{w}^{aux}=w^D$. 
 The projection method is then applied so as to calculate the dynamic pressure 
 at this stage and to find a divergence-free velocity field $\vec{u}^{aux}$:
 \begin{equation}
@@ -242,7 +251,7 @@ at this stage and to find a divergence-free velocity field $\vec{u}^{aux}$:
   \end{array}\right.
 \end{equation}
 
-The expression of $\vec{u}_{2D}^{aux}$ is then used to replace $\vec{u}_{2D}^{C}$
+The expression of $\vec{u}_{2D}^{aux}$ is then used to replace $\vec{u}_{2D}^{n+1}$
 in the first line of \eqref{eq:hydrostatic_third_system}:
 \begin{equation}
   \begin{array}{ll}
@@ -254,7 +263,7 @@ in the first line of \eqref{eq:hydrostatic_third_system}:
      & \hspace{-7cm}-\nabla_{2D}\cdot \displaystyle{\int_b^\eta
       \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz}
   \end{array}
-\label{eq:wave_equation_time}
+\label{eq:wave_equation_time2}
 \end{equation}
 Solving this system provides the value of $h^{n+1}$. The value of $\vec{u}_{2D}^{C}$ is then obtained through:
 \begin{equation}

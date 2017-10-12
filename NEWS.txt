@@ -45,7 +45,7 @@ the BOUNDARY CONDITION FILE instead).
   computed in parallel with a laplacian operator.
 - TELEMAC-2D: new framework for automatic convergence studies
 - TELEMAC-3D: coupling with the water quality library AED2.
-- TOMAWAC: Automatic imposed spectrum on nested mesh.  
+- TOMAWAC: Automatic imposed spectrum on nested mesh.
 
 New keywords:
 All modules:
@@ -110,6 +110,11 @@ TOMAWAC:
 - PUNCTUAL RESULTS FILE BINARY
 - TIDAL WATER LEVEL FILE BINARY
 - WINDS FILE BINARY
+
+Documentation:
+TELEMAC-3D:
+- New theory guide for TELEMAC-3D. The previous release notes were removed
+and shall be re-introduced in future versions to track version-specific changes.
 
 Release V7P2R0 (31 Dec 2016)
 ===========================
