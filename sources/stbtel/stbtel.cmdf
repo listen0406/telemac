@@ -77,11 +77,11 @@ files: hash_table.f
   get_bnd_npoin.f
   get_bnd_value.f
   get_mesh_dimension.f
+  get_bnd_color.f
   get_mesh_npoin.f
   get_mesh_connectivity.f
   lit.F
   ecri2.f
-  get_bnd_color.f
 
 [parallel]
 path: <root>|sources|utils|parallel

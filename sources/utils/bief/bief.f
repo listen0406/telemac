@@ -103,6 +103,12 @@
           TYPE(BIEF_MESH) , INTENT(IN)     :: MESH
         END SUBROUTINE
 !
+        SUBROUTINE DEALL_BIEF()
+!
+          USE DECLARATIONS_SPECIAL
+          IMPLICIT NONE
+        END SUBROUTINE
+
         SUBROUTINE BIEF_ALLVEC_IN_BLOCK(BLO,N,NAT,NOMGEN,IELM,
      &                                  NDIM,STATUT,MESH)
           USE BIEF_DEF

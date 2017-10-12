@@ -16,7 +16,7 @@
 !| MESH           |-->| THE MESH TO BE DEALLOCATED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF
+      USE BIEF,EX_DEALL_BIEF=>DEALL_BIEF
       USE STREAMLINE, ONLY: DEALLOC_STREAMLINE
       USE ALGAE_TRANSP, ONLY: DEALLOC_ALGAE
       USE DECLARATIONS_TELEMAC
@@ -35,18 +35,22 @@
         CALL BIEF_DEALLOBJ(TBB)
         CALL BIEF_DEALLOBJ(BB)
         CALL BIEF_DEALLOBJ(BX)
+        FIRST_SOLVE = .TRUE.
       ENDIF
       ! CVTRVF_POS_2
       IF(DEJA_CPOS2) THEN
         DEALLOCATE(INDIC_CPOS2)
+        DEJA_CPOS2=.FALSE.
       ENDIF
       ! POSITIVE_DEPTHS
       IF(DEJA_PDEPT) THEN
         DEALLOCATE(INDIC_PDEPT)
+        DEJA_PDEPT=.FALSE.
       ENDIF
       ! CVTRVF_POS
       IF(DEJA_CPOS) THEN
         DEALLOCATE(INDIC_CPOS)
+        DEJA_CPOS=.FALSE.
       ENDIF
       ! SD_SOLVE_1
       IF(SIZE_IN.NE.0) THEN
