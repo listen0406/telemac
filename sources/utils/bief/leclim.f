@@ -90,11 +90,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NPTFR_BND, I, VAL, IERR, K
+      INTEGER NPTFR_BND, I, IERR, K
       INTEGER, ALLOCATABLE :: BOUNDARY_COLOUR2(:)
       CHARACTER(LEN=144) :: NAMEPAR
       INTEGER :: DIMUBOR, TYPE_BND_ELEM, NDP_BND, NELEBD
-      INTEGER, ALLOCATABLE :: IKLE_BND(:)
 !
       CHARACTER(LEN=11) :: EXTENS
       EXTERNAL EXTENS
