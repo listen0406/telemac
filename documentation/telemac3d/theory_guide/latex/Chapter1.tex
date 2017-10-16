@@ -1094,9 +1094,9 @@ where:%
 is the Richardson number. $f$ and $f_{T}$ are the damping functions%
 \index{damping functions}
 of the velocity and tracer which help to refine the model and adapt it to
-special cases, particularly for stratifications. If the stratification 
-is stable, which corresponds to a positive Richardson number, 
-$f$ is near zero. If the stratification is unstable, which 
+special cases, particularly for stratifications. If the stratification
+is stable, which corresponds to a positive Richardson number,
+$f$ is near zero. If the stratification is unstable, which
 corresponds to a negative Richardson number,
 $f$ takes a value between 1 and $\infty$, depending on the authors.
 There are many expressions for damping functions, which always show a tendency
@@ -1571,7 +1571,7 @@ formula:
     )+7.8(1-e^{-\dfrac{y^{+}}{11}})-\dfrac{y^{+}}{11}e^{-0.33y^{+}}}%
 \end{equation}
 This law is implicit as $y^{+}$\ depends on $u_*$, and $u_*$ is
-found by successive iterations (10 iterations are done). 
+found by successive iterations (10 iterations are done).
 We then write:
 \begin{equation}
   \nu\dfrac{\partial u}{\partial n}=-u_*{}^{2}%
@@ -1811,24 +1811,24 @@ is the perpendicular pointing outwards from the boundary.
 
 \subsection{Modelling active scalars effects}\label{sec:boussinesq}
 
-Many industrial and environmental flows involve fluids which density varies 
+Many industrial and environmental flows involve fluids which density varies
 as a function of the temperature or of a scalar concentration like salinity.
-In many of these flows the Mach number is low ($< 0.3$) so that they are 
-weakly-compressible (the variations of density due to velocity variations 
+In many of these flows the Mach number is low ($< 0.3$) so that they are
+weakly-compressible (the variations of density due to velocity variations
 can be neglected as a first approximation).
-Such flows are subject to buoyancy effects due to gravity, 
+Such flows are subject to buoyancy effects due to gravity,
 which may generate density currents and stratifications.
 Besides, in most cases they are turbulent.
-It is then important for numerical models to represent the buoyancy 
+It is then important for numerical models to represent the buoyancy
 effects in combination with turbulence effects.
-%There are important differences in terms of vocabulary between flows 
+%There are important differences in terms of vocabulary between flows
 where the active scalar is the temperature and where it is a scalar concentration.
-%In order to avoid introducing too many notations, the framework of 
+%In order to avoid introducing too many notations, the framework of
 non-isothermal flows was chosen in this work, although the model also applies to other active scalars.
 
 The density variations in buoyant flows mainly affect the flow dynamics through the gravity term.
 In a numerical model one possibility is to let the density vary in the Navier--Stokes equations.
-Then the expression of the momentum equation is not modified but 
+Then the expression of the momentum equation is not modified but
 care must be taken when solving the Navier--Stokes equations that the density is a varying quantity.
 
 An alternative approach is to apply the so-called Boussinesq approximation for flows where
@@ -1852,23 +1852,23 @@ coefficients $\beta_{i}$:%
 \dfrac{\Delta\rho}{\rho_{o}}=-\sum\limits_{i}\beta_{i}\left(  T_{i}-T_{i}%
 ^{0}\right)  _{i}%
 \end{equation}
-where $\beta_{i}$ can be positive (temperature) or negative (salinity, sediment in suspension). 
+where $\beta_{i}$ can be positive (temperature) or negative (salinity, sediment in suspension).
 $T_{i}^{0}$ is the reference value of the tracer $i$.
 
 \begin{CommentBlock}{Remark:}
 In TELEMAC-3D, there are several density laws implemented. By default the reference density
 is the one of fresh water at 4$^\circ$C: 999.972kg~m$^{-3}$. The density law 1
 corresponds to variations due to the temperature only, with a dilatation coefficient
-$\beta=-7.10^{-6}^\circ C^{-1}$  (it is thus a contraction coefficient). 
+$\beta=-7.10^{-6}{}^\circ C^{-1}$  (it is thus a contraction coefficient).
 The density law 2 corresponds to variations due to the
 salinity only, with a dilatation coefficient of $-0.75.10^{-3}psu^{-1}$.
 The density law 3 corresponds to variations due to both salinity and temperature (with the
 same dilatation coefficients). The density law 4 corresponds to a user-defined
 density law and is always used in the case of a sediment concentration effect on the density.
 For example, to represent the density variations due to the salinity and temperature on
-sea-water at 10$^\circ$C (with a reference salinity of 35 psu), 
-the reference density would be \mbox{1025 kg m$^{-3}$}, the thermal dilatation coefficient 
-$2.10^{-4}^\circ C^{-1}$ and the haline dilatation coefficient $-2.10^{-4}$psu$^{-1}$.
+sea-water at 10$^\circ$C (with a reference salinity of 35 psu),
+the reference density would be \mbox{1025 kg m$^{-3}$}, the thermal dilatation coefficient
+$2.10^{-4}{}^\circ C^{-1}$ and the haline dilatation coefficient $-2.10^{-4}$psu$^{-1}$.
 \end{CommentBlock}
 
 The pressure gradient term in the momentum equations is then
