@@ -50,6 +50,7 @@ the BOUNDARY CONDITION FILE instead).
 period for graphic output) 
 - TELEMAC-2D: Activation of source terms for FV (Mass and Momentum): so far only partially
 implemented for mass source terms. 
+- TELEMAC-2D: New turbulence model (Spalart-Allmaras)
 
 New keywords:
 All modules:
