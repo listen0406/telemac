@@ -1099,7 +1099,7 @@ The coefficients ATBOR and BTBOR apply to the segment between the boundary point
 
 \paragraph{ Prescribing velocity profiles}
 
- In the case of a flowrate or velocity conditions, the user can specify the velocity profile computed by TELEMAC-2D, using the keyword \textit{VELOCITY PROFILESVELOCITY PROFILES}. The user must supply one value for each open boundary. The following options are available:
+ In the case of a flowrate or velocity conditions, the user can specify the velocity profile computed by TELEMAC-2D, using the keyword \textit{VELOCITY PROFILES}. The user must supply one value for each open boundary. The following options are available:
 
 \begin{enumerate}
 \item  1: The velocity vector is normal to the boundary. In the case of a prescribed flowrate, the value of the vector is set to 1 and then multiplied by a constant in order to obtain the desired flowrate (given by the keyword \textit{PRESCRIBED FLOWRATESPRESCRIBED FLOWRATES} or by the function QQ). In the case of a prescribed velocity, the value used for the velocity norm is provided by the keyword \textit{PRESCRIBED VELOCITIESPRESCRIBED VELOCITIES} or by the function VITVIT. In any case, the velocity profile is constant along the boundary. It is the default configuration,

@@ -381,7 +381,12 @@ Order of curves is not important. Order of columns may be swapped like in the ex
  Taking a simplified view, it may be said that, in the case of the first option, the values are ``imposed'', in the case of the second option, the values are ``suggested''.
 
 \begin{WarningBlock}{Note:}
-This option will trigger the computation of characteristics' trajectories in order to get informations from inside the domain.
+\begin{numbering}
+\item This keyword should be given for ALL liquid boundaries like given in the following example: \newline
+    \telkey{OPTION FOR LIQUID BOUNDARIES}= 2;1;2;2 \newline
+which means that you are asking Telemac to apply Thompson boundary condition to boundaries number 1,3 and 4; unlike boundary number 2, where Telemac will use a strong prescription.
+\item This option will trigger the computation of characteristics' trajectories in order to get informations from inside the domain.
+\end{numbering}
 \end{WarningBlock}
 
 \subsection{ Elements Masking}
