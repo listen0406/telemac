@@ -313,7 +313,7 @@ m      m3/s
 30.       3.
 40.       4.
 50.       5.
-\end{lstlisting} 
+\end{lstlisting}
 Order of curves is not important. Order of columns may be swapped like in the example for boundary 2. Lines beginning with \# are comments. Lines with units are mandatory but units are not checked so far. The number of points given is free and is not necessarily the same for different curves.
 
  N.B.: at initial conditions the discharge at exits may be null. The initial elevation must correspond to what is in the stage-discharge curve; otherwise a sudden variation will be imposed. To avoid extreme situations the curve may be limited to a range of discharges. In the example above for boundary 1; discharges below 61 m${}^{3}$/s will all give an elevation of 0. m, discharges above 63 m${}^{3}$/s will give an elevation of 0.2 m.
@@ -351,7 +351,7 @@ Order of curves is not important. Order of columns may be swapped like in the ex
 \includegraphics*[width=5.24in, height=2.04in, keepaspectratio=false]{./graphics/bad_profile.png}
 \caption{Bad prescription of velocity profile.}
 \label{bad:prescr:vel:prof}
-\end{figure} 
+\end{figure}
 
  because the finite element interpolation will generate a non-zero flow though a solid segment. In this case, it is better to cancel the velocities on the first and last points of the boundary, as shown on Figure \ref{good:presc:vel:prof}.
 
@@ -359,7 +359,7 @@ Order of curves is not important. Order of columns may be swapped like in the ex
 \includegraphics*[width=5.24in, height=2.04in, keepaspectratio=false]{./graphics/good_profile.png}
 \caption{Good prescription of velocity profile.}
 \label{good:presc:vel:prof}
-\end{figure} 
+\end{figure}
 
 
 \subsection{  Thompson boundary conditions}
@@ -381,12 +381,12 @@ Order of curves is not important. Order of columns may be swapped like in the ex
  Taking a simplified view, it may be said that, in the case of the first option, the values are ``imposed'', in the case of the second option, the values are ``suggested''.
 
 \begin{WarningBlock}{Note:}
-\begin{numbering}
+\begin{enumerate}
 \item This keyword should be given for ALL liquid boundaries like given in the following example: \newline
     \telkey{OPTION FOR LIQUID BOUNDARIES}= 2;1;2;2 \newline
 which means that you are asking Telemac to apply Thompson boundary condition to boundaries number 1,3 and 4; unlike boundary number 2, where Telemac will use a strong prescription.
 \item This option will trigger the computation of characteristics' trajectories in order to get informations from inside the domain.
-\end{numbering}
+\end{enumerate}
 \end{WarningBlock}
 
 \subsection{ Elements Masking}

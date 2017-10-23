@@ -3,11 +3,11 @@
 
 \section{  Introduction}
 
- Since release 7.0, \telemac{2d} offers the possibility to simulate simple water quality processes. We give here some preliminary elements about theory, implementation and use of the water quality software \Waqtel. This code was originally extracted from \Tracer the water quality module of the 1D Mascaret system. 
+ Since release 7.0, \telemac{2d} offers the possibility to simulate simple water quality processes. We give here some preliminary elements about theory, implementation and use of the water quality software \waqtel. This code was originally extracted from TRACER the water quality module of the 1D Mascaret system.
 
 \section{ Theoretical aspects}
 
- \Waqtel offers the use of 6 water quality (WAQ) processes. These processes generate source terms that are added to the advection-diffusion equation resolved in Telemac-2d. These processes are the following:
+ \waqtel offers the use of 6 water quality (WAQ) processes. These processes generate source terms that are added to the advection-diffusion equation resolved in Telemac-2d. These processes are the following:
 
 \begin{itemize}
 \item  O2 module:  which gives the evolution of oxygen O2 in the flow and accounts for the interaction with the organic load and ammoniacal load. This module is simple since it does not take into consideration all the complexity of biological phenomena linked to the production, the elimination and the transport of oxygen. For more details about this process, reader is invited to the following manual and references therein (\cite{El-Kadi2012}).
@@ -61,7 +61,7 @@
 \end{enumerate}
 
 \item  Thermic module: this module computes the evolution of water temperature as a function of heat exchange balance with atmosphere. Only the exchanges with atmosphere are considered, those with lateral boundaries and with the bed are neglected or have to be given in the boundary conditions file.
-\item The Aquatic Ecodynamics library (AED2): this library is fully developed by an australian consortium (see website for more information http://aed.see.uwa.edu.au/research/models/AED/ ).  
+\item The Aquatic Ecodynamics library (AED2): this library is fully developed by an australian consortium (see website for more information http://aed.see.uwa.edu.au/research/models/AED/ ).
 \end{itemize}
 
 
@@ -95,7 +95,7 @@
      \hline
    \end{tabular}
   \caption{Example of meteo data file }\label{tab:meteo}
-\end{table} 
+\end{table}
 
 
 \subsection{ O2 module}
@@ -341,7 +341,7 @@ RA=e_{air}\sigma\left(T_{air}+273.15 \right)^4\left(1+k\left(\frac{c}{8}\right)^
 \begin{table}
   \centering
   \begin{tabular}{|l|c|}
-     \hline 
+     \hline
      Type of cloud & k \\
      \hline \hline
      Cirrus & 0.04 \\
@@ -350,7 +350,7 @@ RA=e_{air}\sigma\left(T_{air}+273.15 \right)^4\left(1+k\left(\frac{c}{8}\right)^
      Altostratus & 0.2 \\
      Cumulus & 0.2 \\
      Stratus & 0.24\\
-     \hline 
+     \hline
    \end{tabular}
   \caption{Values of k depending on cloud type}\label{tab:kcloud}
 \end{table}
