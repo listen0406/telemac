@@ -17,6 +17,7 @@ SRCS= \
  get_bnd_npoin.f\
  get_bnd_numbering.f\
  get_bnd_value.f\
+ get_bnd_color.f\
  get_data_ntimestep.f\
  get_data_nvar.f\
  get_data_time.f\
