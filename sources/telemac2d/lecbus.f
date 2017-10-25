@@ -4,7 +4,8 @@
 !
      &(RELAXB,NBUSE,ENTBUS,SORBUS,LRGBUS,HAUBUS,CLPBUS,
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,IFIC,MESH,
-     & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,CIRC)
+     & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,CIRC,DELBUS,
+     & AABUS)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   20/11/2015
@@ -35,6 +36,8 @@
 !+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AABUS          |<--| HORIZONTAL ANGLE OF THE PIPE USER DEFINED OR
+!|                |   | CALCULATED BASED ON THE MESH
 !| ALTBUS         |<--| ELEVATION OF ENTRY AND EXIT OF CULVERTS
 !| ANGBUS         |<--| ANGLE OF CULVERTS WITH AXIS OX
 !|                |   |   AUTOMATICALLY COMPUTED BY DEFAULT
@@ -64,6 +67,7 @@
 !| NBUSE          |-->| NUMBER OF CULVERTS
 !| RELAXB         |<--| RELAXATION COEFFICIENT.
 !| SORBUS         |<--| INDICES OF CULVERTS EXITS IN GLOBAL MESH NUMBERING
+!| DELBUS         |<--| ANGLE OF THE PIPES WITH THE VERTICAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -87,15 +91,18 @@
       DOUBLE PRECISION , INTENT(INOUT) :: CV5(NBUSE),C5(NBUSE)
       DOUBLE PRECISION , INTENT(INOUT) :: CTRASH(NBUSE),FRICBUS(NBUSE)
       DOUBLE PRECISION , INTENT(INOUT) :: LONGBUS(NBUSE)
+      DOUBLE PRECISION , INTENT(INOUT) :: DELBUS(NBUSE,2)
+      INTEGER          , INTENT(INOUT) :: AABUS(NBUSE)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N,NUMBUSE
+      INTEGER N,NUMBUSE,DA
 !
       DOUBLE PRECISION XSOR,YSOR,XENT,YENT
-!     DOUBLE PRECISION ANG1,ANG2
+      DOUBLE PRECISION ANG1,ANG2
       DOUBLE PRECISION DX,DY,ANG,CE1,CE2,CS1,CS2
       DOUBLE PRECISION HAU1,HAU2,ALT1,ALT2
+      DOUBLE PRECISION DELTA1,DELTA2
 !
       DOUBLE PRECISION PI
 !
@@ -134,7 +141,8 @@
      &                       ALT1,ALT2,
      &                       CV(N),C56(N),CV5(N),
      &                       C5(N),CTRASH(N),HAU2,
-     &                       FRICBUS(N),LONGBUS(N),CIRC(N)
+     &                       FRICBUS(N),LONGBUS(N),CIRC(N),
+     &                       DELTA1,DELTA2,ANG1,ANG2,AABUS(N)
         CEBUS(N,1)=CE1
         CEBUS(N,2)=CE2
         CSBUS(N,1)=CS1
@@ -143,43 +151,45 @@
         HAUBUS(N,2)=HAU2
         ALTBUS(N,1)=ALT1
         ALTBUS(N,2)=ALT2
-! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW FROM THE DATA FILE
-!     &                      ,ANG1,ANG2,
+        DELBUS(N,1) = DELTA1*PI/180.D0
+        DELBUS(N,2) = DELTA2*PI/180.D0
 !
 !       IN // GLOBAL VALUES REPLACED BY THE LOCAL VALUES FOR FURTHER USE
-!
         ENTBUS(N)=GLOBAL_TO_LOCAL_POINT(ENTBUS(N),MESH)
         SORBUS(N)=GLOBAL_TO_LOCAL_POINT(SORBUS(N),MESH)
 !
-        IF(ENTBUS(N).GT.0) THEN
-          XENT=MESH%X%R(ENTBUS(N))
-          YENT=MESH%Y%R(ENTBUS(N))
+!       DIRECTION OF FLOW SET BASED ON THE MESH
+        IF (AABUS(N).EQ.1) THEN
+          IF(ENTBUS(N).GT.0) THEN
+            XENT=MESH%X%R(ENTBUS(N))
+            YENT=MESH%Y%R(ENTBUS(N))
+          ELSE
+            XENT=0.D0
+            YENT=0.D0
+          ENDIF
+          IF(SORBUS(N).GT.0) THEN
+            XSOR=MESH%X%R(SORBUS(N))
+            YSOR=MESH%Y%R(SORBUS(N))
+          ELSE
+            XSOR=0.D0
+            YSOR=0.D0
+          ENDIF
+          IF(NCSIZE.GT.1) THEN
+            XENT=P_DMAX(XENT)+P_DMIN(XENT)
+            YENT=P_DMAX(YENT)+P_DMIN(YENT)
+            XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
+            YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
+          ENDIF
+          DX  = XSOR-XENT
+          DY  = YSOR-YENT
+          ANG = ATAN(DY/DX)
+          ANGBUS(N,1) = ANG
+          ANGBUS(N,2) = ANG
+!       DIRECTION OF FLOW SET BASED ON THE DATA FILE
         ELSE
-          XENT=0.D0
-          YENT=0.D0
+          ANGBUS(N,1) = ANG1*PI/180.D0
+          ANGBUS(N,2) = ANG2*PI/180.D0
         ENDIF
-        IF(SORBUS(N).GT.0) THEN
-          XSOR=MESH%X%R(SORBUS(N))
-          YSOR=MESH%Y%R(SORBUS(N))
-        ELSE
-          XSOR=0.D0
-          YSOR=0.D0
-        ENDIF
-        IF(NCSIZE.GT.1) THEN
-          XENT=P_DMAX(XENT)+P_DMIN(XENT)
-          YENT=P_DMAX(YENT)+P_DMIN(YENT)
-          XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
-          YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
-        ENDIF
-        DX  = XSOR-XENT
-        DY  = YSOR-YENT
-        ANG = ATAN(DY/DX)
-        ANGBUS(N,1) = ANG
-        ANGBUS(N,2) = ANG
-! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW
-! FROM THE DATA FILE
-!        ANGBUS(N,1) = ANG1*PI/180.D0
-!        ANGBUS(N,2) = ANG2*PI/180.D0
       ENDDO !  N
 !
       GO TO 1000

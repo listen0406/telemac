@@ -173,10 +173,6 @@
         <translation>Dictionary</translation>
     </message>
     <message>
-        <source>SIPHONS_DATA_FILE</source>
-        <translation>Siphons data file</translation>
-    </message>
-    <message>
         <source>WATER_DISCHARGE_OF_SOURCES</source>
         <translation>Water discharge of sources</translation>
     </message>
@@ -595,10 +591,6 @@
     <message>
         <source>VALIDATION</source>
         <translation>Validation</translation>
-    </message>
-    <message>
-        <source>NUMBER_OF_SIPHONS</source>
-        <translation>Number of siphons</translation>
     </message>
     <message>
         <source>BINARY_ATMOSPHERIC_DATA_FILE_FORMAT</source>

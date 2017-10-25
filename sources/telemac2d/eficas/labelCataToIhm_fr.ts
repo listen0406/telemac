@@ -41,10 +41,6 @@
         <translation>Periode pour les sorties de flotteurs</translation>
     </message>
     <message>
-        <source>SIPHONS_DATA_FILE</source>
-        <translation>Fichier de donnees des siphons</translation>
-    </message>
-    <message>
         <source>COMPUTATION_CONTINUED</source>
         <translation>Suite de calcul</translation>
     </message>
@@ -1323,10 +1319,6 @@
     <message>
         <source>COEFFICIENT_TO_CALIBRATE_SEA_LEVEL</source>
         <translation>Coefficient de calage du niveau de mer</translation>
-    </message>
-    <message>
-        <source>NUMBER_OF_SIPHONS</source>
-        <translation>Nombre de siphons</translation>
     </message>
     <message>
         <source>INITIAL_GUESS_FOR_H</source>

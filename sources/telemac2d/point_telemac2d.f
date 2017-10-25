@@ -121,7 +121,7 @@
 !+        V7P3
 !+   Hack corrected in the allocation of W. If it is correctly allocated
 !+   before, the previous implementation triggered an error because ERR
-!+   was not initialised. Other modifications and simplifications to 
+!+   was not initialised. Other modifications and simplifications to
 !+   enable several successive calls allocating the same objects, for
 !+   the refinement procedure. No more extra argument REF for
 !+   BIEF_ALLVEC and BIEF_ALLMAT.
@@ -1133,58 +1133,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  ARRAYS USED FOR CULVERT
-!
-      IF(NSIPH.GT.0) THEN
-        CALL BIEF_ALLVEC(2,ENTSIP,'ENTSIP',NSIPH,1,0,MESH)
-        CALL BIEF_ALLVEC(2,SORSIP,'SORSIP',NSIPH,1,0,MESH)
-        CALL BIEF_ALLVEC(1,SECSIP,'SECSIP',NSIPH,1,0,MESH)
-        CALL BIEF_ALLVEC(1,ALTSIP,'ALTSIP',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,CSSIP ,'CSSIP ',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,CESIP ,'CESIP ',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,DELSIP,'DELSIP',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,ANGSIP,'ANGSIP',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,LSIP  ,'LSIP  ',NSIPH,1,0,MESH)
-        CALL BIEF_ALLVEC(1,USIP  ,'USIP  ',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,VSIP  ,'VSIP  ',NSIPH,2,0,MESH)
-        CALL BIEF_ALLVEC(1,DSIP  ,'DSIP  ',NSIPH,1,0,MESH)
-        DO I=1, NSIPH
-          DSIP%R(I)=0.D0
-        ENDDO
-        CALL ALLBLO(TSIP ,'TSIP  ')
-        IF(NTRAC.GT.0) THEN
-          CALL BIEF_ALLVEC_IN_BLOCK(TSIP,NTRAC,1,'TSIP  ',
-     &                              NSIPH,2,0,MESH)
-        ELSE
-          CALL BIEF_ALLVEC_IN_BLOCK(TSIP,1    ,1,'TSIP  ',
-     &                              NSIPH,2,0,MESH)
-        ENDIF
-      ELSE
-        CALL BIEF_ALLVEC(2,ENTSIP,'ENTSIP',0,1,0,MESH)
-        CALL BIEF_ALLVEC(2,SORSIP,'SORSIP',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,SECSIP,'SECSIP',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,ALTSIP,'ALTSIP',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,CSSIP ,'CSSIP ',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,CESIP ,'CESIP ',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,DELSIP,'DELSIP',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,ANGSIP,'ANGSIP',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,LSIP  ,'LSIP  ',0,1,0,MESH)
-        CALL BIEF_ALLVEC(1,USIP  ,'USIP  ',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,VSIP  ,'VSIP  ',0,2,0,MESH)
-        CALL BIEF_ALLVEC(1,DSIP  ,'DSIP  ',0,1,0,MESH)
-        CALL ALLBLO(TSIP ,'TSIP  ')
-        IF(NTRAC.GT.0) THEN
-          CALL BIEF_ALLVEC_IN_BLOCK(TSIP,NTRAC,1,'TSIP  ',
-     &                              0,2,0,MESH)
-        ELSE
-          CALL BIEF_ALLVEC_IN_BLOCK(TSIP,1    ,1,'TSIP  ',
-     &                              0,2,0,MESH)
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!  ARRAYS USED FOR TUBES/BRIDGES
+!  ARRAYS USED FOR CULVERTS/SIPHONS
 !
       IF(NBUSE.GT.0) THEN
         CALL BIEF_ALLVEC(2,ENTBUS ,'ENTBUS ',NBUSE,1,0,MESH)
@@ -1209,6 +1158,8 @@
         CALL BIEF_ALLVEC(1,FRICBUS,'FRICBUS',NBUSE,1,0,MESH)
         CALL BIEF_ALLVEC(1,LONGBUS,'LONGBUS',NBUSE,1,0,MESH)
         CALL BIEF_ALLVEC(2,CIRC   ,'CIRC   ',NBUSE,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DELBUS ,'DELBUS ',NBUSE,2,0,MESH)
+        CALL BIEF_ALLVEC(2,AABUS  ,'AABUS  ',NBUSE,1,0,MESH)
         DO I=1, NBUSE
           DBUS%R(I)=0.D0
           SECBUS%R(I)=1.D0
@@ -1244,6 +1195,8 @@
         CALL BIEF_ALLVEC(1,FRICBUS,'FRICBUS',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,LONGBUS,'LONGBUS',0,1,0,MESH)
         CALL BIEF_ALLVEC(2,CIRC   ,'CIRC   ',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DELBUS ,'DELBUS ',0,2,0,MESH)
+        CALL BIEF_ALLVEC(2,AABUS  ,'AABUS  ',0,1,0,MESH)
         CALL ALLBLO(TBUS ,'TBUS  ')
         IF(NTRAC.GT.0) THEN
           CALL BIEF_ALLVEC_IN_BLOCK(TBUS,NTRAC,1,'TBUS  ',

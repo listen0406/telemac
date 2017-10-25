@@ -987,7 +987,6 @@ files: friction_def.f
   kepscl.f
   flot.f
   spalallin.f
-  siphon.f
   trsce.f
   cosake.f
   gestio.f

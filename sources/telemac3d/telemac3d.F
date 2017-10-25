@@ -936,7 +936,7 @@
      &              HAUBUS%R,CLPBUS%I,ALTBUS%R,CSBUS%R,CEBUS%R,
      &              ANGBUS%R,LBUS%R,T3D_FILES(T3DBUS)%LU,MESH2D,
      &              CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
-     &              LONGBUS%R,CIRC%I)
+     &              LONGBUS%R,CIRC%I,DELBUS%R,AABUS%I)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECBUS'
       ENDIF
 !-----------------------------------------------------------------------
@@ -1398,8 +1398,8 @@
      &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
      &            NTRAC,TA,TBUS,UBUS,VBUS,U%R,V%R,LISTIN,
      &            CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
-     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R,
-     &            MAXSCE,NPTSCE,NPOIN2,KSCE)
+     &            LONGBUS%R,CIRC%I,DELBUS%R,OPTBUSE,V2DPAR,DT,
+     &            SECBUS%R,MAXSCE,NPTSCE,NPOIN2,KSCE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
         DO I=1,NBUSE
           QSCE2(NPTSCE+I)      =-DBUS%R(I)
@@ -1618,8 +1618,8 @@
      &            ALTBUS%R,CSBUS%R,CEBUS%R,ANGBUS%R,LBUS%R,
      &            NTRAC,TA,TBUS,UBUS,VBUS,U%R,V%R,INFOGR,
      &            CV%R,C56%R,CV5%R,C5%R,CTRASH%R,FRICBUS%R,
-     &            LONGBUS%R,CIRC%I,OPTBUSE,V2DPAR,DT,SECBUS%R,
-     &            MAXSCE,NPTSCE,NPOIN2,KSCE)
+     &            LONGBUS%R,CIRC%I,DELBUS%R,OPTBUSE,V2DPAR,DT,
+     &            SECBUS%R,MAXSCE,NPTSCE,NPOIN2,KSCE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BUSE'
         DO I=1,NBUSE
           QSCE2(NPTSCE+I)      =-DBUS%R(I)

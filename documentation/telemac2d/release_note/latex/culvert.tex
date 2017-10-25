@@ -661,7 +661,7 @@ Here below an example is given:\\
 
 Relaxation, Number of culverts\\
 0.05 2\\
-I1  I2  CE1  CE2  CS1  CS2  LRG HAUT1 CLP LBUS Z1 Z2 CV  C56  CV5  C5 CT HAUT2 FRIC LENGTH CIRC\\
+I1  I2  CE1  CE2  CS1  CS2  LRG HAUT1 CLP LBUS Z1 Z2 CV  C56  CV5  C5 CT HAUT2 FRIC LENGTH CIRC D1 D2 A1 A2 AA\\
 data culvert 1  ...\\
 data culvert 2 ...\\
 ... \\
@@ -687,6 +687,10 @@ CT is the loss coefficient due to the presence of trash screens ($C_t$).
 FRIC is the Manning Strikler coefficient.
 The length of the culvert can be set (LENGTH parameter), and its shape can be specified through the parameter CIRC (equal to 1 in
 case of a circular section, 0 for a rectangular section).
-
-
+D1 and D2 are the angles that the pipe makes with respect to the bottom, in degrees. 
+A1 and A2 are the angles with respect to the x axis. 
+For a vertical intake, the angle with the bottom will therefore be 90${}^\circ$.
+They are used to account for the current direction at source or sink point.
+AA is a parameter which allows the user to choose whether A1 and A2 are automatically computed by TELEMAC
+or whether the data file values are used to set these angles: AA=1 -- automatic angle; AA=0 -- user-set angle.
 
