@@ -55,7 +55,6 @@ CORIOLIS COEFFICIENT                            : 1.10E-4
 /	ADVECTION-DIFFUSION
 /--------------------------------------------------
 SCHEME FOR ADVECTION OF VELOCITIES              : 1
-SUPG OPTION                                     : 0;0
 NON-HYDROSTATIC VERSION                         : YES
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 /
