@@ -581,6 +581,10 @@
         <translation>Convergence study</translation>
     </message>
     <message>
+        <source>GLOBAL_NUMBERS_OF_SOURCE_NODES</source>
+        <translation>Global numbers of source nodes</translation>
+    </message>
+    <message>
         <source>NAMES_OF_PRIVATE_VARIABLES</source>
         <translation>Names of private variables</translation>
     </message>
@@ -623,6 +627,10 @@
     <message>
         <source>COUPLING_PERIOD_FOR_TOMAWAC</source>
         <translation>Coupling period for TOMAWAC</translation>
+    </message>
+    <message>
+        <source>VELOCITY_DELWAQ_FILE</source>
+        <translation>Velocity DELWAQ file</translation>
     </message>
     <message>
         <source>WAVE_ENHANCED_FRICTION_FACTOR</source>
@@ -969,8 +977,8 @@
         <translation>Names of tracers</translation>
     </message>
     <message>
-        <source>VELOCITY_DELWAQ_FILE</source>
-        <translation>Velocity DELWAQ file</translation>
+        <source>RESULT_FILE_IN_LONGITUDE_LATITUDE</source>
+        <translation>Result file in longitude-latitude</translation>
     </message>
     <message>
         <source>H_CLIPPING</source>
@@ -987,6 +995,10 @@
     <message>
         <source>PARAMETER_ESTIMATION</source>
         <translation>Parameter estimation</translation>
+    </message>
+    <message>
+        <source>LAMBERT_93_CONVERSION_FILE</source>
+        <translation>Lambert 93 conversion file</translation>
     </message>
     <message>
         <source>CHECKING_THE_MESH</source>

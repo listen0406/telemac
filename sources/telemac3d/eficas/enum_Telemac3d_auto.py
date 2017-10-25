@@ -169,8 +169,6 @@ TelemacdicoEn = {
     2:"weak",
   },
 'NUMBER_OF_GAUSS_POINTS_FOR_WEAK_CHARACTERISTICS' : {
-    1:"1 point",
-    3:"3 points",
     6:"6 points",
   },
 'SCHEME_FOR_DIFFUSION_OF_VELOCITIES' : {
@@ -590,8 +588,6 @@ TelemacdicoFr = {
     2:"faibles",
   },
 'NUMBER_OF_GAUSS_POINTS_FOR_WEAK_CHARACTERISTICS' : {
-    1:"1 point",
-    3:"3 points",
     6:"6 points",
   },
 'SCHEME_FOR_DIFFUSION_OF_VELOCITIES' : {

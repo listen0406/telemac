@@ -2722,18 +2722,14 @@ If N or PSI scheme:
                 NUMBER_OF_GAUSS_POINTS_FOR_WEAK_CHARACTERISTICS = SIMP(statut ='f',
 #               -----------------------------------
                     typ = 'TXM',
-                    into = ["1 point","3 points","6 points"],
-                    defaut = "3 points",
+                    into = ["6 points"],
+                    defaut = "6 points",
                     fr = """Voir les release notes v6.3.
 \begin{itemize}
-\item 1 : 1 point,
-\item 3 : 3 points,
 \item 6 : 6 points.
 \end{itemize}""",
                     ang = """See release notes v6.3.
 \begin{itemize}
-\item 1: 1 point,
-\item 3: 3 points,
 \item 6: 6 points.
 \end{itemize}""",
                 ),

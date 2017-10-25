@@ -153,6 +153,10 @@
         <translation>Compatibilite du gradient de surface libre</translation>
     </message>
     <message>
+        <source>GLOBAL_NUMBERS_OF_SOURCE_NODES</source>
+        <translation>Numeros globaux des noeuds des sources</translation>
+    </message>
+    <message>
         <source>NAMES_OF_PRIVATE_VARIABLES</source>
         <translation>Noms des variables privees</translation>
     </message>
@@ -194,7 +198,7 @@
     </message>
     <message>
         <source>AD_LINEAR_SOLVER_DERIVATIVE_CONVERGENCE</source>
-        <translation>Ad linear solver derivative convergence</translation>
+        <translation>Ad convergence des derivees pour le solveur lineaire</translation>
     </message>
     <message>
         <source>TOLERANCES_FOR_IDENTIFICATION</source>
@@ -753,6 +757,10 @@
         <translation>Valeurs imposees des traceurs</translation>
     </message>
     <message>
+        <source>RESULT_FILE_IN_LONGITUDE_LATITUDE</source>
+        <translation>Fichier resultat en longitude-latitude</translation>
+    </message>
+    <message>
         <source>PTSCOTCH</source>
         <translation>PTSCOTCH</translation>
     </message>
@@ -939,6 +947,10 @@
     <message>
         <source>ZERO DEPTH</source>
         <translation>HAUTEUR NULLE</translation>
+    </message>
+    <message>
+        <source>LAMBERT_93_CONVERSION_FILE</source>
+        <translation>Fichier de conversion lambert 93</translation>
     </message>
     <message>
         <source>COMPATIBLE_COMPUTATION_OF_FLUXES</source>

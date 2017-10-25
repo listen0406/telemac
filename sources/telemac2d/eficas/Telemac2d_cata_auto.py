@@ -1652,6 +1652,15 @@ en temps des sources""",
                 ang = """Name of the file containing time-dependent
 information on sources""",
             ),
+#           -----------------------------------
+            GLOBAL_NUMBERS_OF_SOURCE_NODES = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'I', min=0, max='**',
+                fr = """ Numeros globaux des noeuds du maillage sur lequels sont affectes des
+points source""",
+                ang = """ Global numbers of nodes in the mesh that correspond to source point
+locations""",
+            ),
         ),
 #       -----------------------------------
         WATER_QUALITY_INFO = FACT(statut='f',
@@ -2681,7 +2690,7 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = 'TXM', min= 2, max= 2,
             fr = """Noms des differentiateurs utilisateurs en 32 caracteres,
-         16 pour le nom, 16 pour l''unite""",
+         16 pour le nom, 16 pour l''unite.""",
             ang = """Name of user differentiators in 32 characters,
          16 for the name, 16 for the unit.""",
         ),
@@ -2690,7 +2699,7 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = bool,
             defaut = False,
-            fr = """Enables the symbolic linear solver for AD.""",
+            fr = """Permet le solveur lineaire symbolique pour l AD.""",
             ang = """Enables the symbolic linear solver for AD.""",
         ),
 #       -----------------------------------
@@ -2698,7 +2707,7 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = bool,
             defaut = True,
-            fr = """Resets the derivatives for AD.""",
+            fr = """Remet a zero les derivees pour l AD.""",
             ang = """Resets the derivatives for AD.""",
         ),
 #       -----------------------------------
@@ -2706,8 +2715,9 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = bool,
             defaut = True,
-            fr = """Iterative linear solvers:  derivative convergence test for AD.""",
-            ang = """Iterative linear solvers:  derivative convergence test for AD.""",
+            fr = """Solveur lineaire iteratif : test de convergence des derivees
+pour l AD.""",
+            ang = """Iterative linear solvers: derivative convergence test for AD.""",
         ),
     ),
 #   -----------------------------------
@@ -3838,6 +3848,14 @@ Old name in 6.1 version: TIDE DATA BASE""",
             fr = """Constantes harmoniques extraites du fichier du modele de maree""",
             ang = """Harmonic constants extracted from the tidalmodel file""",
         ),
+#       -----------------------------------
+        LAMBERT_93_CONVERSION_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.""",
+            ang = """Name of file GR3DF97A, conversion grid for Lambert 93.""",
+        ),
     ),
 #   -----------------------------------
     PHYSICAL_PARAMETERS = FACT(statut='o',
@@ -3893,10 +3911,30 @@ TO ADJUST SEA LEVEL.""",
             typ = 'TXM',
             into = ["NO DEFAULT VALUE","DEFINED BY USER","WGS84 LONGITUDE/LATITUDE IN REAL DEGREES","WGS84 NORTHERN UTM","WGS84 SOUTHERN UTM","LAMBERT","MERCATOR FOR TELEMAC"],
             defaut = "NO DEFAULT VALUE",
-            fr = """Systeme de coordonnees geographiques dans lequel est construit le
-modele numerique. Indiquer la zone correspondante avec le mot-cle""",
-            ang = """Geographic coordinates system in which the numerical model is built.
-Indicate the corresponding zone with the keyword""",
+            fr = """Systeme de coordonnees geographiques dans lequel est construit
+le modele numerique.
+Indiquer la zone correspondante avec le mot-cle.
+Indique le systeme de coordonnees geographiques dans lequel est
+construit le modele numerique. Les choix possibles sont :
+\begin{itemize}
+\item 0 : defini par l''utilisateur ;
+\item 1 : WGS84 longitude/latitude en degres reels ;
+\item 2 : WGS84 nord UTM ;
+\item 3 : WGS84 sud UTM ;
+\item 4 : Lambert ;
+\item 5 : projection Mercator.
+\end{itemize}""",
+            ang = """Geographic coordinates system in which the numerical model is
+built. Indicate the corresponding zone with the keyword.
+The possible choices are:
+\begin{itemize}
+\item 0: defined by the user,
+\item 1: WGS84 longitude/latitude in real degrees,
+\item 2: WGS84 Northern UTM,
+\item 3: WGS84 Southern UTM,
+\item 4: Lambert,
+\item 5: Mercator projection.
+\end{itemize}""",
         ),
 #       -----------------------------------
         b_GEOGRAPHIC_SYSTEMG = BLOC(condition="GEOGRAPHIC_SYSTEM in ['WGS84 NOTHERN UTM','WGS84 SOUTHERN UTM','LAMBERT']",
@@ -3905,15 +3943,46 @@ Indicate the corresponding zone with the keyword""",
             ZONE_NUMBER_IN_GEOGRAPHIC_SYSTEM = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM',
-                into = ["NO DEFAULT VALUE","LAMBERT 1 NORTH","LAMBERT 2 CENTER","LAMBERT 3 SOUTH","LAMBERT 4 CORSICA","LAMBERT 2 EXTENDED","UTM ZONE, E.G."],
+                into = ["NO DEFAULT VALUE","LAMBERT 1 NORTH","LAMBERT 2 CENTER","LAMBERT 3 SOUTH","LAMBERT 4 CORSICA","LAMBERT 2 EXTENDED","LAMBERT 93","UTM ZONE, E.G."],
                 defaut = "NO DEFAULT VALUE",
-                fr = """Numero de zone (fuseau ou type de projection) lors de l''utilisation
-d''une projection plane. Indiquer le systeme geographique dans lequel
-est construit le modele numerique avec le mot-cle SYSTEME GEOGRAPHIQUE""",
-                ang = """Number of zone when using a plane projection. Indicate the geographic
-system in which the numerical model is built with the keyword GEOGRAPHIC
-SYSTEM""",
+                fr = """Numero de zone (fuseau ou type de projection) lors de
+l''utilisation d''une projection plane. Indiquer le systeme
+geographique dans lequel est construit le modele numerique avec le
+mot-cle \telkey{SYSTEME GEOGRAPHIQUE}.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : Lambert 1 nord ;
+\item 2 : Lambert 2 centre ;
+\item 3 : Lambert 3 sud ;
+\item 4 : Lambert 4 Corse ;
+\item 22 : Lambert 2 etendu ;
+\item 93 : Lambert 93 ;
+\item X : Valeur UTM de la zone WGS84 (X est le numero de la zone).
+\end{itemize}""",
+                ang = """Number of zone when using a plane projection.
+Indicate the geographic system in which the numerical model is built
+with the keyword \telkey{GEOGRAPHIC SYSTEM}.
+Possible choices are:
+\begin{itemize}
+\item 1: Lambert 1 north,
+\item 2: Lambert 2 center,
+\item 3: Lambert 3 south,
+\item 4: Lambert 4 Corsica,
+\item 22: Lambert 22 extended,
+\item 93: Lambert 93 extended,
+\item X: UTM zone with WGS84 (X is the number of the zone).
+\end{itemize}""",
             ),
+        ),
+#       -----------------------------------
+        RESULT_FILE_IN_LONGITUDE_LATITUDE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = True,
+            fr = """donne les coordonnees dans le fichier resultats en longitude-latitude
+si le fichier geo est aussi donnee en long lat""",
+            ang = """gives result file in longitude latitude if geo file is
+also given in long lat""",
         ),
 #       -----------------------------------
         COEFFICIENT_TO_CALIBRATE_SEA_LEVEL = SIMP(statut ='o',
@@ -4263,14 +4332,14 @@ Written by the user.""",
 1 : METIS
 2 : SCOTCH
 3 : PARMETIS
-AIDE1 =
-'PARTITIONING TOOL SELECTION
+4 : PTSCOTCH
+etc...""",
+        ang = """PARTITIONING TOOL SELECTION
 1 : METIS
 2 : SCOTCH
 3 : PARMETIS
 4 : PTSCOTCH
 etc...""",
-        ang = """""",
     ),
 #   -----------------------------------
     RELEASE = SIMP(statut ='f',
