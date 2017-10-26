@@ -122,6 +122,7 @@
 
 \newcommand{\fortran}{Fortran\xspace}
 \newcommand{\python}{Python\xspace}
+\newcommand{\doxygen}{Doxygen\xspace}
 
 %----------------------------------------------------------------------------------------
 %	VARIOUS REQUIRED PACKAGES
@@ -342,6 +343,7 @@
 	\end{tikzpicture}
 	\end{titlepage}%
 }
+
 \makeatother
 
 
