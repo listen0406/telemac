@@ -130,7 +130,9 @@
       CASE(3)
 !
         DO I = N_START, N_END
-          CF%R(I) = 2.D0*GRAV/CHESTR%R(I)**2/HC%R(I)**TIERS
+          TERM1 = CHESTR%R(I)**2
+          TERM2 = HC%R(I)**(1.D0/3.D0)
+          CF%R(I) = 2.D0*GRAV/TERM1/TERM2
         ENDDO
 !
 ! LAW OF MANNING
