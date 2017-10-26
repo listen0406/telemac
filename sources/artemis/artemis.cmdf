@@ -65,10 +65,10 @@ files: bief_def.f
   ov.f
   bief_nbpts.f
   bief_allvec.f
-  bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
+  bief_nbpel.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
@@ -504,6 +504,7 @@ files: interface_hermes.f
   get_data_ntimestep.f
   get_bnd_numbering.f
   get_bnd_value.f
+  get_bnd_color.f
   set_header.f
   set_mesh.f
   get_bnd_connectivity.f
@@ -512,7 +513,6 @@ files: interface_hermes.f
   update_data_mesh.f
   close_bnd.f
   close_mesh.f
-  get_bnd_color.f
 
 [parallel]
 path: <root>|sources|utils|parallel
