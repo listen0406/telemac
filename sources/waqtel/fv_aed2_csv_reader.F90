@@ -21,6 +21,7 @@
 
 MODULE fv_aed2_csv_reader
 
+   USE DECLARATIONS_SPECIAL
    IMPLICIT NONE
 
 !-------------------------------------------------------------------------------
@@ -30,9 +31,9 @@ MODULE fv_aed2_csv_reader
 ! TODO: MAKE THIS BELOW GENERIC TO ALL COMPILERS /!\
 !
 #if defined SINGLE
-#define AED_REAL real(4)
+#define AED_REAL real(KIND=R4)
 #else
-#define AED_REAL real(8)
+#define AED_REAL real(KIND=R8)
 #endif
 
    INTEGER,PARAMETER :: bufsize=2048

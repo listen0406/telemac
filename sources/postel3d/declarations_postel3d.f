@@ -194,11 +194,7 @@
       INTEGER POSPRE,POSHOR,POSVER,POSGEO
 !
 !-----------------------------------------------------------------------
-! save all - important
 !
-!##>JR @ ADJOINTWARE: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-      SAVE :: HMIN, COTINT, HREF, DISTOR, X2DV, Y2DV
-!##<JR @ ADJOINTWARE
+      SAVE
 !
       END MODULE DECLARATIONS_POSTEL3D
