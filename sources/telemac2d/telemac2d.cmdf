@@ -844,7 +844,6 @@ files: friction_def.f
   aksain.f
   walldist.f
   source_telemac2d.f
-  lecsip.f
   akepin.f
   read_fic_curves.f
   mesures.f
