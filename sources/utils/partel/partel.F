@@ -124,6 +124,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: TBOR(:),ATBOR(:),BTBOR(:)
       INTEGER, ALLOCATABLE :: LIHBOR_P(:),LIUBOR_P(:)
       INTEGER, ALLOCATABLE :: LIVBOR_P(:),LITBOR_P(:),COLOR_P(:)
+      INTEGER, ALLOCATABLE :: NBOR_P(:)
       DOUBLE PRECISION, ALLOCATABLE :: HBOR_P(:),UBOR_P(:),VBOR_P(:)
       DOUBLE PRECISION, ALLOCATABLE :: CHBORD_P(:)
       DOUBLE PRECISION, ALLOCATABLE :: TBOR_P(:),ATBOR_P(:),BTBOR_P(:)
@@ -154,6 +155,7 @@
       INTEGER MAX_NELEM_P
       INTEGER  MAX_NPOIN_P,MAX_N_NEIGH
       INTEGER I, J, K, L , M, N, ISO, IDUM
+      INTEGER IPTFR, IPTFR_P
       INTEGER ISEG, NTIMESTEP
 !
       REAL XSEG, YSEG
@@ -1225,6 +1227,8 @@
         CALL CHECK_ALLOCATE(IERR,'PARTEL:KNOGL_BND')
         ALLOCATE(COLOR_P(NPTFR_P(I)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'PARTEL:COLOR')
+        ALLOCATE(NBOR_P(NPTFR_P(I)),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'PARTEL:NBOR')
         J = 0
         DO K=1,NELEBD
           KNOGL_BND(K) = 0
@@ -1246,23 +1250,25 @@
           ENDIF
         ENDDO
 !
-        K = 0
-        DO J=1,NPTFR
-          IF(KNOGL(NBOR(J),I).EQ.0) CYCLE
-          K = K + 1
-          HBOR_P(K) = HBOR(J)
-          UBOR_P(K) = UBOR(J)
-          VBOR_P(K) = VBOR(J)
-          CHBORD_P(K) = CHBORD(J)
-          TBOR_P(K) = TBOR(J)
-          ATBOR_P(K) = ATBOR(J)
-          BTBOR_P(K) = BTBOR(J)
-          LIHBOR_P(K) = LIHBOR(J)
-          LIUBOR_P(K) = LIUBOR(J)
-          LIVBOR_P(K) = LIVBOR(J)
-          LITBOR_P(K) = LITBOR(J)
-          COLOR_P(K) = COLOR(J)
+        IPTFR_P = 0
+        DO IPTFR=1,NPTFR
+          IF(KNOGL(NBOR(IPTFR),I).EQ.0) CYCLE
+          IPTFR_P = IPTFR_P + 1
+          NBOR_P(IPTFR_P) = KNOGL(NBOR(IPTFR),I)
+          HBOR_P(IPTFR_P) = HBOR(IPTFR)
+          UBOR_P(IPTFR_P) = UBOR(IPTFR)
+          VBOR_P(IPTFR_P) = VBOR(IPTFR)
+          CHBORD_P(IPTFR_P) = CHBORD(IPTFR)
+          TBOR_P(IPTFR_P) = TBOR(IPTFR)
+          ATBOR_P(IPTFR_P) = ATBOR(IPTFR)
+          BTBOR_P(IPTFR_P) = BTBOR(IPTFR)
+          LIHBOR_P(IPTFR_P) = LIHBOR(IPTFR)
+          LIUBOR_P(IPTFR_P) = LIUBOR(IPTFR)
+          LIVBOR_P(IPTFR_P) = LIVBOR(IPTFR)
+          LITBOR_P(IPTFR_P) = LITBOR(IPTFR)
+          COLOR_P(IPTFR_P) = COLOR(IPTFR)
         ENDDO
+
         ! Transfering group information from geometry to result file
         CALL TRANSFER_GROUP_PART_INFO(FFORMAT,NINP,NOUT,
      &           TYP_BND_ELEM, IKLE_BND_P, NELEBD_P, NDP_BND,
@@ -1270,10 +1276,11 @@
      &           KNOLG(:,I), IERR)
         CALL CHECK_CALL(IERR,'PARTEL:TRANSFER_GROUP_PART_INFO')
 
-        CALL SET_BND(FFORMAT,NOUT,TYP_BND_ELEM,NELEBD_P,NDP_BND,
-     &               IKLE_BND_P,NPTFR_P(I),LIHBOR_P,LIUBOR_P,
+        CALL SET_BND(FFORMAT,NOUT,POINT_BND_ELT_TYPE,NPTFR_P(I),1,
+     &               NBOR_P,NPTFR_P(I),LIHBOR_P,LIUBOR_P,
      &               LIVBOR_P,HBOR_P,UBOR_P,VBOR_P,CHBORD_P,
-     &               LITBOR_P,TBOR_P,ATBOR_P,BTBOR_P,COLOR_P,IERR)
+     &               LITBOR_P,TBOR_P,ATBOR_P,BTBOR_P,
+     &               COLOR_P,IERR)
         CALL CHECK_CALL(IERR,'PARTEL:SET_BND')
         !
         CALL CLOSE_BND(FFORMAT,NOUT,IERR)
@@ -1292,6 +1299,7 @@
         DEALLOCATE(ATBOR_P)
         DEALLOCATE(BTBOR_P)
         DEALLOCATE(COLOR_P)
+        DEALLOCATE(NBOR_P)
         DEALLOCATE(KNOGL_BND)
 !
 ! TIME STAMP (SECONDS)
