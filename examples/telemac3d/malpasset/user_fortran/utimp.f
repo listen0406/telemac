@@ -2,7 +2,7 @@
                      SUBROUTINE UTIMP
 !                    ****************
 !
-     & (LT,TIME,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
+     & (GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -41,8 +41,6 @@
 !| GRAPRDL        |-->| GRAPHIC PRINTOUT PERIOD
 !| LISDEBL        |-->| NUMBER OF FIRST TIME STEP FOR LISTING PRINTOUTS
 !| LISPRDL        |-->| LISTING PRINTOUT PERIOD
-!| LT             |-->| ITERATION NUMBER
-!| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -54,8 +52,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: TIME
-      INTEGER, INTENT(IN) :: LT,GRADEBL,GRAPRDL,LISDEBL,LISPRDL
+      INTEGER, INTENT(IN) :: GRADEBL,GRAPRDL,LISDEBL,LISPRDL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

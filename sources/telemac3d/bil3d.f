@@ -2,7 +2,7 @@
                      SUBROUTINE BIL3D
 !                    ****************
 !
-     &(LT,IKLBORL,NPTFR,NETAG,NELEM)
+     &(LT,NIT,IKLBORL,NPTFR,NETAG,NELEM)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -65,7 +65,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLBORL        |-->| CONNECTIVITY TABLE OF LATERAL BOUNDARIES
-!| LT             |-->| CURRENT TIME STEP NUMBER
 !| NELEM          |-->| NUMBER OF ELEMENTS IN THE 2D MESH
 !| NETAG          |-->| NUMBER OF LAYERS (I.E. NPLAN-1)
 !| NPTFR          |-->| NUMBER OF 2D BOUNDARY POINTS
@@ -74,7 +73,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_BIL3D => BIL3D
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_TELEMAC3D, EX_LT => LT, EX_NIT => NIT
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
@@ -82,7 +81,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: LT,NPTFR,NETAG,NELEM
+      INTEGER, INTENT(IN) :: LT,NIT
+      INTEGER, INTENT(IN) :: NPTFR,NETAG,NELEM
       INTEGER, INTENT(IN) :: IKLBORL(NELEBX,4)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

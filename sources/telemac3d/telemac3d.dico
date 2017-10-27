@@ -5861,6 +5861,44 @@ AIDE1 =
 'Name of the file containing the harmonic constants extracted
 from the tidal model file (JMJ) or other atlases (FES, NEA, PREVIMER).'
 /
+NOM = 'FORMAT DU FICHIER DU MODELE DE MAREE'
+NOM1 = 'TIDAL MODEL FILE FORMAT'
+TYPE = STRING
+INDEX = 17
+TAILLE = 1
+DEFAUT = 'SERAFIN?'
+DEFAUT1 = 'SERAFIN?'
+MNEMO = 'T3D\_FILES(T3DTID)\%FMT'
+CHOIX =
+'SERAFIN?';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN?';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'MAREES';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'HYDRODYNAMICS';'TIDES';'BOUNDARY CONDITIONS'
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DU MODELE DE MAREE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{TIDAL MODEL FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
 NOM = 'FICHIER DU MODELE DE MAREE'
 NOM1 = 'TIDAL MODEL FILE'
 TYPE = STRING

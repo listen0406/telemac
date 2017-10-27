@@ -339,7 +339,9 @@
           CALL PARCOM2_SEG(FLOPAR%R,FLOPAR%R,FLOPAR%R,
      &                     MESH2D%NSEG,NPLAN,2,1,MESH2D,1,IELM3)
         ELSE
-          FLOPAR%R=>FLODEL%R
+          DO I=1,FLOPAR%DIM1
+            FLOPAR%R(I) = FLODEL%R(I)
+          ENDDO
         ENDIF
       ENDIF
 !

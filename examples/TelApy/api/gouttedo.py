@@ -19,8 +19,6 @@ t2d.set_case()
 t2d.init_state_default()
 # Run all time steps
 t2d.run_all_time_steps()
-# Running gretel
-comm.Barrier()
 # Ending the run
 t2d.finalize()
 # Instance delete

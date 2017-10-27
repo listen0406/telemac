@@ -2,7 +2,8 @@
                      SUBROUTINE LECDON_TELEMAC3D
 !                    ***************************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR)
+     &(MOTCAR,FILE_DESC,PATH,NCAR,
+     & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -157,6 +158,8 @@
       CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=250), INTENT(IN)    :: PATH
       INTEGER, INTENT(IN)               :: NCAR
+      CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -191,6 +194,10 @@
 !
 !-----------------------------------------------------------------------
 !
+      DO I=1,MAXVAR
+        MNEMO(I) = REPEAT(' ',8)
+        MNEM3(I) = REPEAT(' ',8)
+      ENDDO
       IF (LNG.EQ.1) WRITE(LU,101)
       IF (LNG.EQ.2) WRITE(LU,102)
 !
@@ -223,6 +230,8 @@
 !     OPENS THE DICTIONARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
+      NOM_DIC=REPEAT(' ',250)
+      NOM_CAS=REPEAT(' ',250)
       IF(NCAR.GT.0) THEN
 !
         NOM_DIC=PATH(1:NCAR)//'T3DDICO'
@@ -234,8 +243,14 @@
         NOM_CAS='T3DCAS'
 !
       ENDIF
+      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+        NOM_DIC=DICO_FILE
+        NOM_CAS=CAS_FILE
+      ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)
+      write(lu,*) "dictionary",nom_dic
+      write(lu,*) "cas",nom_cas
       OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
       CALL GET_FREE_ID(ID_CAS)
       OPEN(ID_CAS,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
@@ -1455,6 +1470,7 @@
       T3D_FILES(T3DHAR)%NAME=MOTCAR( ADRESS(4,86) )
 !     TIDAL MODEL FILE
       T3D_FILES(T3DTID)%NAME=MOTCAR( ADRESS(4,87) )
+      T3D_FILES(T3DTID)%FMT=MOTCAR( ADRESS(4,17) )
 !     TIDE DATA BASE FILE
       T3D_FILES(T3DBDD)%NAME=MOTCAR( ADRESS(4,88) )
 !     BINARY TIDE DATABASE FILE 1 (FOR SATELLITE ALTIMETRY)

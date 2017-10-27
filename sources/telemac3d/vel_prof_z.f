@@ -2,7 +2,7 @@
                      DOUBLE PRECISION FUNCTION VEL_PROF_Z
 !                    ************************************
 !
-     &( I , IPOIN2 , TIME , LT , IPLAN , ENTET , IOPT )
+     &( I , IPOIN2 , IPLAN , ENTET , IOPT )
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -36,8 +36,6 @@
 !| IOPT           |-->| OPTION FOR THE VELOCITY PROFILE
 !| IPLAN          |-->| PLAN NUMBER
 !| IPOIN2         |-->| 2D GLOBAL NUMBER OF POINT CONSIDERED
-!| LT             |-->| ITERATION NUMBER
-!| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -49,8 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT,LT
-      DOUBLE PRECISION , INTENT(IN) :: TIME
+      INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
       LOGICAL          , INTENT(IN) :: ENTET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

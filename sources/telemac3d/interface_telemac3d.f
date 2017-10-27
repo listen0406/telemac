@@ -127,11 +127,12 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE BIL3D(LT,IKLBORL,NPTFR,NETAG,NELEM)
+        SUBROUTINE BIL3D(LT,NIT,IKLBORL,NPTFR,NETAG,NELEM)
       USE DECLARATIONS_TELEMAC3D, ONLY:NELEBX
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER, INTENT(IN) :: LT,NPTFR,NETAG,NELEM
+      INTEGER, INTENT(IN) :: LT,NIT
+      INTEGER, INTENT(IN) :: NPTFR,NETAG,NELEM
       INTEGER, INTENT(IN) :: IKLBORL(NELEBX,4)
         END SUBROUTINE
       END INTERFACE
@@ -151,12 +152,9 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE BORD3D(AAT,LT,IINFOGR,NPTFR2_DIM,NFRLIQ)
+        SUBROUTINE BORD3D(NPTFR2_DIM,NFRLIQ)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          DOUBLE PRECISION, INTENT(IN)    :: AAT
-          INTEGER         , INTENT(IN)    :: LT
-          LOGICAL         , INTENT(IN)    :: IINFOGR
           INTEGER         , INTENT(IN)    :: NPTFR2_DIM
           INTEGER         , INTENT(IN)    :: NFRLIQ
         END SUBROUTINE
@@ -1259,13 +1257,16 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR)
+        SUBROUTINE LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR,
+     & CAS_FILE,DICO_FILE)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
           CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
           CHARACTER(LEN=250), INTENT(IN) :: PATH
           INTEGER, INTENT(IN) :: NCAR
+          CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
+          CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
         END SUBROUTINE
       END INTERFACE
 !
@@ -1360,11 +1361,10 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE MASS3D(INFO,LT)
+        SUBROUTINE MASS3D(INFO)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
           LOGICAL, INTENT(IN) :: INFO
-          INTEGER, INTENT(IN) :: LT
         END SUBROUTINE
       END INTERFACE
 !
@@ -1752,10 +1752,9 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE PRERES_TELEMAC3D(LT)
+        SUBROUTINE PRERES_TELEMAC3D()
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          INTEGER, INTENT(IN) :: LT
         END SUBROUTINE
       END INTERFACE
 !
@@ -2014,10 +2013,8 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE SOURCE_TRAC
-     &  (LT)
+        SUBROUTINE SOURCE_TRAC()
       IMPLICIT NONE
-      INTEGER, INTENT(IN)           :: LT
       END SUBROUTINE
       END INTERFACE
 !
@@ -2161,12 +2158,11 @@
 !
       INTERFACE
         DOUBLE PRECISION FUNCTION TRA_PROF_Z
-     &                          (I,IPOIN2,AT,LT,IPLAN,INFOGR,IOPT,ITRAC)
+     &                          (I,IPOIN2,IPLAN,INFOGR,IOPT,ITRAC)
         USE DECLARATIONS_SPECIAL
         IMPLICIT NONE
-        INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT,LT
+        INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
         INTEGER          , INTENT(IN) :: ITRAC
-        DOUBLE PRECISION , INTENT(IN) :: AT
         LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
@@ -2402,11 +2398,10 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE UTIMP(LT,AT,GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
+        SUBROUTINE UTIMP(GRADEBL,GRAPRDL,LISDEBL,LISPRDL)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          DOUBLE PRECISION, INTENT(IN) :: AT
-          INTEGER, INTENT(IN) :: LT,GRADEBL,GRAPRDL,LISDEBL,LISPRDL
+          INTEGER, INTENT(IN) :: GRADEBL,GRAPRDL,LISDEBL,LISPRDL
         END SUBROUTINE
       END INTERFACE
 !
@@ -2414,11 +2409,10 @@
 !
       INTERFACE
         DOUBLE PRECISION FUNCTION VEL_PROF_Z
-     &( I , IPOIN2 , AT , LT , IPLAN , INFOGR , IOPT )
+     &( I , IPOIN2 , IPLAN , INFOGR , IOPT )
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT,LT
-          DOUBLE PRECISION , INTENT(IN) :: AT
+          INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
           LOGICAL          , INTENT(IN) :: INFOGR
         END FUNCTION
       END INTERFACE
@@ -2627,10 +2621,10 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE WAVE_EQUATION(LT,ISOUSI)
+        SUBROUTINE WAVE_EQUATION(ISOUSI)
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          INTEGER, INTENT(IN) :: LT,ISOUSI
+          INTEGER, INTENT(IN) :: ISOUSI
         END SUBROUTINE
       END INTERFACE
 !
@@ -2691,6 +2685,16 @@
           TYPE(BIEF_OBJ),    INTENT(INOUT) :: WS
           DOUBLE PRECISION,  INTENT(IN   ) :: Z(*)
           INTEGER,           INTENT(IN   ) :: NPOIN2,NPLAN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE TELEMAC3D(PASS,NIT_ORI)
+        IMPLICIT NONE
+        INTEGER,          INTENT(IN) :: PASS
+        INTEGER,          INTENT(IN) :: NIT_ORI
         END SUBROUTINE
       END INTERFACE
 !

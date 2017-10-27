@@ -178,7 +178,7 @@
 !
 !           UPDATING SMH AND PLUIE IN CASE EVAPORATION HAS BEEN LIMITED
 !
-            CALL OS('X=YZ    ',X=PLUIE,Y=T2_06,Z=VOLU2D)         
+            CALL OS('X=YZ    ',X=PLUIE,Y=T2_06,Z=VOLU2D)
             IF(NCSIZE.GT.1) THEN
               CALL OS('X=Y     ',X=PARAPLUIE,Y=PLUIE)
               CALL PARCOM(PARAPLUIE,2,MESH2D)

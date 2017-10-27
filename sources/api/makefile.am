@@ -5,6 +5,9 @@ api_handle_var_sis.f\
 api_instance_t2d.f\
 api_handle_var_t2d.f\
 api_run_t2d.f\
+api_instance_t3d.f\
+api_handle_var_t3d.f\
+api_run_t3d.f\
 api_coupling.f\
 api_run_sis.f\
 api_interface.f\

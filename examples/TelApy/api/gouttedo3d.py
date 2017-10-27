@@ -1,0 +1,26 @@
+#!/usr/bin/env python
+# Class Telemac2d import
+from TelApy.api.t3d import Telemac3d
+from mpi4py import MPI
+from os import path, chdir, environ, getcwd
+# Creation of the instance Telemac3d
+comm = MPI.COMM_WORLD
+
+root = environ.get('HOMETEL',path.join('..', '..', '..'))
+
+pwd = getcwd()
+
+chdir(path.join(root,'examples','telemac3d','gouttedo'))
+
+t3d = Telemac3d('t3d_gouttedo.cas',user_fortran ='user_fortran',comm=comm)
+
+t3d.set_case()
+# Initalization
+t3d.init_state_default()
+# Run all time steps
+t3d.run_all_time_steps()
+# Ending the run
+t3d.finalize()
+# Instance delete
+del(t3d)
+chdir(pwd)

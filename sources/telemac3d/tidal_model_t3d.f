@@ -167,7 +167,7 @@
      &                       T3D_FILES(T3DL93)%LU,LATIT,LONGIT,
      &                       TIDALTYPE,BOUNDARY_COLOUR,MAXFRO,
      &                       T3D_FILES(T3DBDD)%LU,
-     &                       T3D_FILES(T3DTID)%LU,
+     &                       T3D_FILES(T3DTID)%FMT,T3D_FILES(T3DTID)%LU,
      &                       T3D_FILES(T3DHAR)%LU,XSHIFT,YSHIFT,BETA0)
         ENDIF
 !

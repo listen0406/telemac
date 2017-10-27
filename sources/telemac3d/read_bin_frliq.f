@@ -283,6 +283,12 @@
           ENDDO
         ENDDO
       ENDIF
+
+      DEALLOCATE(VARVALUE)
+      DEALLOCATE(ZVALUE)
+      DEALLOCATE(BNAMES)
+      DEALLOCATE(BUNIT)
+      DEALLOCATE(IPOBO)
 !
 !-----------------------------------------------------------------------
 !

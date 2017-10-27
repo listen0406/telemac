@@ -2,59 +2,66 @@
 # Class Telemac2d import
 from __future__ import print_function
 from TelApy.api.t2d import Telemac2d
+from TelApy.api.t3d import Telemac3d
 from mpi4py import MPI
 from os import  path,environ
-from optparse import OptionParser
-from parsers.parserKeywords import scanCAS,readCAS,getKeyWord,setKeyValue,scanDICO,getIOFilesSubmit
-from utils.files import getFileContent
+from argparse import ArgumentParser
 import shutil
 
-def run_telemac(t2d,comm):
-    t2d.set_case()
-    t2d.init_state_default()
-    t2d.run_all_time_steps()
-    comm.Barrier()
-    t2d.finalize()
+def run(module, steering_file, fortran_file, double_run):
+    """
+    Running a full study
 
-
-if __name__=="__main__":
-
-    # Define a parser for the program options
-    parser = OptionParser("Usage: %prog input-file-name -o output-file-name [options]\n"+
-         "Example: template.py -i t2d.gouttedo.cas -f t2d.gouttedo.f -o r2d_gouttedo.slf")
-    # output name option
-    parser.add_option("-o","--output-file",
-             type="string",
-             dest="outputFile",
-             default="",
-             help="name of the output file")
-    # output fomrat
-    parser.add_option("-f","--fortran-file",
-             type="string",
-             dest="fortranFile",
-             default="",
-             help="name of the fortran file")
-    # output fomrat
-    parser.add_option("-i","--input-format",
-             type="string",
-             dest="inputFile",
-             default="",
-             help="name of the input format")
-    # reading the options
-    options, args = parser.parse_args()
-
-    casFile = options.inputFile
-    forFile = options.fortranFile
+    @param module Name of the module
+    @param steering_file Name of the steering file
+    @param fortran_file Name of the fortran file
+    @param double_run If true running main computation twice
+    """
     # Creation of the instance Telemac2d
     comm = MPI.COMM_WORLD
-    if forFile!='':
-        t2d = Telemac2d(casFile, user_fortran=forFile, comm=comm)
-    else:
-        t2d = Telemac2d(casFile, comm=comm)
-    ierr = 0
+    fortran = None if fortran_file == '' else fortran_file
+    print("fotran",fortran)
+    if module == "telemac2d":
+        study = Telemac2d(steering_file, user_fortran=fortran, comm=comm)
+    if module == "telemac3d":
+        study = Telemac3d(steering_file, user_fortran=fortran, comm=comm)
     # Running telemac
-    run_telemac(t2d,comm)
+    run_core(study, comm)
+    if double_run:
+        run_core(study, comm)
     # Instance delete
-    del(t2d)
+    del(study)
+
+def run_core(study, comm):
+    study.set_case()
+    study.init_state_default()
+    study.run_all_time_steps()
+    comm.Barrier()
+    study.finalize()
+
+if __name__=="__main__":
+    # Define a parser for the program options
+    parser = ArgumentParser()
+    # Name of the module
+    parser.add_argument("module",
+             choices=['telemac2d', 'telemac3d'],
+             help="name of the steering file")
+    # Name of the steerinf file
+    parser.add_argument("steering_file",
+             help="name of the steering file")
+    # Name of the fortran file
+    parser.add_argument("-f","--fortran-file",
+             dest="fortran_file",
+             default="",
+             help="name of the fortran file")
+    # Name of the fortran file
+    parser.add_argument("--double-run",
+             dest="double_run",
+             action="store_true",
+             help="Running main computation twice")
+    # reading the options
+    args = parser.parse_args()
+
+    run(args.module, args.steering_file, args.fortran_file, args.double_run)
 
     print("My work is done")

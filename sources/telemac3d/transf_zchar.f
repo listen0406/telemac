@@ -79,12 +79,12 @@
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) 'TRANSF_ZCHAR :'
             WRITE(LU,*) 'LE MOT-CLE TRANSFORMATION DU MAILLAGE'
-            WRITE(LU,*) 'DEVRAIT ETRE EGAL A ',ITRA
+            WRITE(LU,*) 'DEVRAIT ETRE EGAL A ',ITRA,TRANSF
           ENDIF
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'TRANSF_ZCHAR:'
             WRITE(LU,*) 'THE KEYWORD MESH TRANSFORMATION'
-            WRITE(LU,*) 'SHOULD BE EQUAL TO ',ITRA
+            WRITE(LU,*) 'SHOULD BE EQUAL TO ',ITRA,TRANSF
           ENDIF
           CALL PLANTE(1)
           STOP

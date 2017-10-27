@@ -14,6 +14,9 @@
       USE API_HANDLE_VAR_T2D
       USE API_INSTANCE_T2D
       USE API_RUN_T2D
+      USE API_HANDLE_VAR_T3D
+      USE API_INSTANCE_T3D
+      USE API_RUN_T3D
       USE API_HANDLE_VAR_SIS
       USE API_INSTANCE_SIS
       USE API_RUN_SIS
@@ -977,6 +980,811 @@
         ENDIF
 !
       END SUBROUTINE GET_ERROR_MESSAGE_T2D
+!
+!***********************************************************************
+!     TELEMAC3D
+!***********************************************************************
+!
+!
+! EXECUTION FUNCTIONS
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID   [OUT]    ID OF THE INSTANCE
+      !PARAM LU    [IN]    OUTPUT STREAM ID
+      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
+      !PARAM COMM  [IN]    MPI COMMUNICATOR
+      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                   ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_SET_CONFIG_T3D(ID,LU,LNG,COMM,IERR)
+!
+        INTEGER,  INTENT(OUT) :: ID
+        INTEGER,  INTENT(IN) :: LU, LNG, COMM
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CODE = 'T3D'
+        CALL CREATE_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T3D(ID)%MYPOSITION
+        WRITE(LU, *) 'POSITION',EXEC_POS,RUN_READ_CASE_POS
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_SET_CONFIG_T3D',
+     &                      NO_POSITION,
+     &                      RUN_READ_CASE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_SET_CONFIG_POS
+!
+        CALL RUN_SET_CONFIG_T3D_D(INSTANCE_LIST_T3D(ID),LU,LNG,
+     &                            COMM,IERR)
+        IF(IERR.NE.0) RETURN
+        CALL SET_VAR_LIST_T3D_D(IERR)
+!
+      END SUBROUTINE RUN_SET_CONFIG_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF READS THE CASE FILE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
+      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_READ_CASE_T3D(ID,CAS_FILE, DICO_FILE, IERR)
+!
+          INTEGER,            INTENT(IN) :: ID
+          CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
+          CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+          INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T3D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_READ_CASE_T3D',
+     &                      RUN_SET_CONFIG_POS,
+     &                      RUN_ALLOCATION_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_READ_CASE_POS
+!
+        CALL RUN_READ_CASE_T3D_D(INSTANCE_LIST_T3D(ID),CAS_FILE,
+     &                           DICO_FILE, IERR)
+!
+      END SUBROUTINE RUN_READ_CASE_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF ALLOCATE ALL OF TELEMAC3D VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_ALLOCATION_T3D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T3D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_ALLOCATION_T3D',
+     &                           RUN_READ_CASE_POS,
+     &                           RUN_INIT_POS,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_ALLOCATION_POS
+!
+        CALL RUN_ALLOCATION_T3D_D(INSTANCE_LIST_T3D(ID),IERR)
+!
+      END SUBROUTINE RUN_ALLOCATION_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE TELEMAC3D VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_INIT_T3D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T3D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_INIT_T3D',
+     &                           RUN_ALLOCATION_POS,
+     &                           RUN_TIMESTEP_POS,IERR)
+        INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_INIT_POS
+!
+        CALL RUN_INIT_T3D_D(INSTANCE_LIST_T3D(ID),IERR)
+      END SUBROUTINE RUN_INIT_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF RUN A TIMESTEP IN TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_T3D(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T3D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_T3D',
+     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_TIMESTEP_POS
+!
+        CALL RUN_TIMESTEP_T3D_D(INSTANCE_LIST_T3D(ID),IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF FINALIZE A TELEMAC3D RUN
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_FINALIZE_T3D(ID,IERR)
+!
+        INTEGER :: EXEC_POS
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_T3D(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_FINALIZE_T3D',
+     &        RUN_TIMESTEP_POS,NO_POSITION,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_T3D(ID)%MYPOSITION = RUN_FINALIZE_POS
+!
+        CALL RUN_FINALIZE_T3D_D(INSTANCE_LIST_T3D(ID),IERR)
+        IF(IERR.NE.0) RETURN
+        CALL DELETE_INSTANCE_T3D(ID,IERR)
+        DEALLOCATE(VNAME_T3D)
+        DEALLOCATE(VINFO_T3D)
+!
+      END SUBROUTINE RUN_FINALIZE_T3D
+!
+!  VARIABLE ACCESS FUNCTIONS
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE VARIABLE FROM TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_T3D
+     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
+!
+        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
+        INTEGER,                    INTENT(INOUT) :: INDEX1
+        INTEGER,                    INTENT(INOUT) :: INDEX2
+        INTEGER,                    INTENT(INOUT) :: INDEX3
+        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CHARACTER(LEN=T3D_TYPE_LEN)               :: VARTYPE
+        LOGICAL                                   :: READONLY
+        INTEGER                                   :: NDIM
+        INTEGER                                   :: IENT
+        INTEGER                                   :: JENT
+        INTEGER                                   :: KENT
+        INTEGER                                   :: ID1
+        INTEGER                                   :: ID2
+        INTEGER                                   :: ID3
+        INTEGER :: GETPOS, SETPOS
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        VALEUR = 0
+        IF(GLOBAL_NUM)THEN
+
+          CALL GET_VAR_TYPE_T3D(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
+          ELSE
+             ID3=INDEX3
+          END IF
+!
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
+     &                             VALEUR,ID1,ID2, ID3, IERR)
+          END IF
+          VALEUR=P_DMAX(VALEUR)
+        ELSE
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                         ID1, ID2, ID3, IERR)
+        END IF
+!
+      END SUBROUTINE GET_DOUBLE_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_T3D
+     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
+        INTEGER,                    INTENT(IN) :: INDEX1
+        INTEGER,                    INTENT(IN) :: INDEX2
+        INTEGER,                    INTENT(IN) :: INDEX3
+        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CHARACTER(LEN=T3D_TYPE_LEN)               :: VARTYPE
+        LOGICAL                                   :: READONLY
+        INTEGER                                   :: NDIM
+        INTEGER                                   :: IENT
+        INTEGER                                   :: JENT
+        INTEGER                                   :: KENT
+        INTEGER                                   :: ID1
+        INTEGER                                   :: ID2
+        INTEGER                                   :: ID3
+        INTEGER :: GETPOS,SETPOS
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF(GLOBAL_NUM)THEN
+          CALL GET_VAR_TYPE_T3D(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
+          ! TODO: Create dedcaced error message
+
+          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
+     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
+     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
+            IERR = -1
+          ENDIF
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
+          ELSE
+             ID1 = INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
+          ELSE
+             ID2 = INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_T3D(ID)%MESH2D)
+          ELSE
+             ID3=INDEX3
+          END IF
+!
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL SET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
+     &                            VALEUR, ID1,ID2, ID3, IERR)
+          END IF
+        ELSE
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL SET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                         ID1,ID2, ID3, IERR)
+        END IF
+!
+      END SUBROUTINE SET_DOUBLE_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET AN INTEGER VARIABLE FROM TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_T3D(ID, VARNAME, VALEUR,
+     &             INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                     INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE GET_INTEGER_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_T3D(ID, VARNAME, VALEUR,
+     &             INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                      INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE SET_INTEGER_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A STRING VARIABLE FROM TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM VALUELEN   [IN]    Length of the string
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_STRING_T3D(ID, VARNAME, VALEUR,
+     &             VALUELEN, INDEX1, INDEX2, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_STRING_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
+!
+      END SUBROUTINE GET_STRING_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_STRING_T3D(ID, VARNAME, VALEUR,
+     &             VALUELEN, INDEX1, INDEX2, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_STRING_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
+!
+      END SUBROUTINE SET_STRING_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A BOOLEAN VARIABLE FROM TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_BOOLEAN_T3D
+     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+          INTEGER,               INTENT(IN) :: ID
+          CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+          INTEGER,               INTENT(OUT) :: VALEUR
+          INTEGER,               INTENT(IN) :: INDEX1
+          INTEGER,               INTENT(IN) :: INDEX2
+          INTEGER,               INTENT(IN) :: INDEX3
+          INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                      INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE GET_BOOLEAN_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_BOOLEAN_T3D
+     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+          INTEGER,               INTENT(IN) :: ID
+          CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+          INTEGER,               INTENT(IN) :: VALEUR
+          INTEGER,               INTENT(IN) :: INDEX1
+          INTEGER,               INTENT(IN) :: INDEX2
+          INTEGER,               INTENT(IN) :: INDEX3
+          INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_BOOLEAN_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME, VALEUR,
+     &                      INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE SET_BOOLEAN_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET INFORMATIONS ON A VARIABLE OF TELEMAC3D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+       !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
+      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
+      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
+      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
+      !+                        1 IF IT IS WRITTABLE
+      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
+      !+                        (0 IF IT IS NOT AN ARRAY)
+      !PARAM IENT      [OUT]    1 if the numbering is on point
+      !PARAM JENT      [OUT]    1 if the numbering is on point
+      !PARAM KENT      [OUT]    1 if the numbering is on point
+      !PARAM GETPOS    [OUT]    1 if the numbering is on point
+      !PARAM SETPOS    [OUT]    1 if the numbering is on point
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_TYPE_T3D
+     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &         GETPOS,SETPOS,IERR)
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=T3D_TYPE_LEN),     INTENT(OUT) :: VARTYPE
+        LOGICAL,               INTENT(OUT) :: READONLY
+        INTEGER,               INTENT(OUT) :: NDIM
+        INTEGER,               INTENT(OUT) :: IERR
+        INTEGER,               INTENT(OUT) :: IENT
+        INTEGER,               INTENT(OUT) :: JENT
+        INTEGER,               INTENT(OUT) :: KENT
+        INTEGER,               INTENT(OUT) :: GETPOS
+        INTEGER,               INTENT(OUT) :: SETPOS
+!
+        CALL GET_VAR_TYPE_T3D_D
+     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &         GETPOS, SETPOS, IERR)
+      END SUBROUTINE GET_VAR_TYPE_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
+      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
+      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
+      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_SIZE_T3D(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=T3D_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: DIM1
+        INTEGER,               INTENT(OUT) :: DIM2
+        INTEGER,               INTENT(OUT) :: DIM3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_VAR_SIZE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
+     &                          DIM1, DIM2, DIM3, IERR)
+!
+      END SUBROUTINE GET_VAR_SIZE_T3D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
+      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_LIST_T3D(VARNAME, VARINFO, IERR)
+!
+        CHARACTER(LEN=T3D_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
+        CHARACTER(LEN=T3D_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER I
+
+        IERR = 0
+        DO I=1,NB_VAR_T3D
+          VARNAME(I) = VNAME_T3D(I)
+          VARINFO(I) = VINFO_T3D(I)
+        ENDDO
+!
+      END SUBROUTINE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !brief Returns the error message of the instance
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY MP DAOU (AEE HNUM)
+      !+       19/07/2017
+      !+       V7P2
+      !+       CREATION OF THE TELEMAC3D INTERFACE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !param id    [in]    id of the instance
+      !param ierr  [in]    Error code
+      !param mess  [out]   The erro message
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_ERROR_MESSAGE_T3D(ID,IERR,MESS)
+        INTEGER, INTENT(IN) :: ID
+        INTEGER, INTENT(IN) :: IERR
+        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
+!
+        CHARACTER(LEN=T3D_INFO_LEN) :: INST_MESS
+        CHARACTER(LEN=50) :: ERR_TYPE
+        INTEGER :: IERR2
+!
+        CALL CHECK_INSTANCE_T3D(ID,IERR2)
+        IF(IERR2.NE.0) THEN
+          MESS = TRIM(ERR_MESS)
+        ELSE
+          CALL GET_INSTANCE_ERROR_T3D(ID,INST_MESS)
+          CALL GET_ERROR_TYPE(ID,INST_MESS)
+          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
+        ENDIF
+!
+      END SUBROUTINE GET_ERROR_MESSAGE_T3D
 !
 !***********************************************************************
 !     SISYPHE

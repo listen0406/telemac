@@ -2,7 +2,7 @@
                      SUBROUTINE BORD3D
 !                    *****************
 !
-     &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
+     &(NPTFR2_DIM,NFRLIQ)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P3
@@ -80,9 +80,6 @@
 !+   Keyword to compute the wind drag coefficient more accurately
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
-!|                |   | CONSERVATION.
-!| LT             |-->| CURRENT TIME STEP NUMBER
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPTFR2_DIM     |-->| NPTFR2? NOT USED
 !| TIME           |-->| TIME OF TIME STEP
@@ -100,10 +97,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     TIME AND ENTET ARE AT AND INFOGR (NOW IN DECLARATIONS_TELEMAC3D)
-      DOUBLE PRECISION, INTENT(IN)    :: TIME
-      INTEGER         , INTENT(IN)    :: LT
-      LOGICAL         , INTENT(IN)    :: ENTET
       INTEGER         , INTENT(IN)    :: NPTFR2_DIM
       INTEGER         , INTENT(IN)    :: NFRLIQ
 !
@@ -268,7 +261,7 @@
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'ELEVATION Z     ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    ENTET,READ_BIN_Z)
+     &    INFOGR,READ_BIN_Z)
       ELSE
         READ_BIN_Z = .FALSE.
       ENDIF
@@ -385,7 +378,7 @@
 !         CASE OF A VERTICAL PROFILE
           IF(VERPROVEL(IFRLIQ).NE.1) THEN
             PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
             UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
             VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
           ENDIF
@@ -409,12 +402,12 @@
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'VELOCITY U      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    ENTET,READ_BIN_U)
+     &    INFOGR,READ_BIN_U)
         ! GET V FROM THE BINARY BOUNDARY DATA FILE
         CALL READ_BIN_FRLIQ
      &   (T3_02%R,'VELOCITY V      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    ENTET,READ_BIN_V)
+     &    INFOGR,READ_BIN_V)
         IF(.NOT.READ_BIN_U.OR..NOT.READ_BIN_V) THEN
           IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
      &                 "VITESSE U OU V MANQUANTE DANS LE",
@@ -503,7 +496,7 @@
           CALL READ_BIN_FRLIQ
      &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &     ENTET,READ_BIN_TR)
+     &     INFOGR,READ_BIN_TR)
            IF(.NOT.READ_BIN_TR) THEN
              IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
      &                    "VALEUR DU TRACEUR ",ITRAC,
@@ -584,7 +577,7 @@
 !           CASE OF A PROFILE ON THE VERTICAL
             IPROF=VERPROTRA(ITRAC+(IFRLIQ-1)*NTRAC)
             IF(IPROF.NE.1) THEN
-              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),AT,LT,NP,
+              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),NP,
      &                         INFOGR,IPROF,ITRAC)
               IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
 !               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)

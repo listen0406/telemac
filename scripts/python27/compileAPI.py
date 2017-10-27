@@ -38,6 +38,7 @@ __author__ = "Y. Audouin"
 __date__ = "$04-may-2016 14:04:00$"
 
 LIST_LIBS = ['api',
+             'telemac3d',
              'telemac2d',
              'sisyphe',
              'nestor',
@@ -223,8 +224,9 @@ def generate_api(cfgs, cfgname):
                 mycopy(path.join(root, ffile),
                        path.join(api_dir, 'include', ffile))
 
-    # Copying sources for t2d and sis
+    # Copying sources for t3d, t2d and sis
     src_list = []
+    src_list.append("api_handle_var_t3d.f")
     src_list.append("api_handle_var_t2d.f")
     src_list.append("api_handle_var_sis.f")
     src_list.append("api_handle_error.f")
@@ -341,7 +343,11 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95", compiler="gnu95", stat
     skip_source += 'get_boolean_sis_d get_double_sis_d '
     skip_source += 'get_integer_sis_d get_string_sis_d '
     skip_source += 'get_var_size_sis_d set_boolean_sis_d set_double_sis_d '
-    skip_source += 'set_integer_sis_d set_string_sis_d'
+    skip_source += 'set_integer_sis_d set_string_sis_d '
+    skip_source += 'get_boolean_t3d_d get_double_t3d_d '
+    skip_source += 'get_integer_t3d_d get_string_t3d_d '
+    skip_source += 'get_var_size_t3d_d set_boolean_t3d_d set_double_t3d_d '
+    skip_source += 'set_integer_t3d_d set_string_t3d_d'
     ld_flags = get_api_ld_flags(cfgs, cfgname, static)
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
     print( "    ~> Compiling Modules api" )

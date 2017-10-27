@@ -167,7 +167,7 @@
      &                       T2D_FILES(T2DL93)%LU,LAMBD0,PHI0,
      &                       TIDALTYPE,BOUNDARY_COLOUR,MAXFRO,
      &                       T2D_FILES(T2DBDD)%LU,
-     &                       T2D_FILES(T2DTID)%LU,
+     &                       T2D_FILES(T2DTID)%FMT,T2D_FILES(T2DTID)%LU,
      &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA)
         ENDIF
 !

@@ -425,6 +425,7 @@
       TYPE(BIEF_OBJ),TARGET :: DBUS, TBUS, CLPBUS
       TYPE(BIEF_OBJ),TARGET :: SECBUS, LONGBUS,AABUS
       TYPE(BIEF_OBJ),TARGET :: CV, C56, CV5, C5, CTRASH, FRICBUS, CIRC
+      DOUBLE PRECISION RELAXB
 !
 !     BLOCK OF VARIABLES TO BE ADVECTED BY CHARACTERISTICS
 !
@@ -903,7 +904,11 @@
 !
 !     NUMBER OF TIME STEPS
 !
-      INTEGER NIT
+      INTEGER, TARGET :: NIT
+!
+!     TIME STEP
+!
+      INTEGER, TARGET :: LT
 !
 !     NUMBER OF HORIZONTAL PLANES
 !
@@ -927,11 +932,11 @@
 !
 !     PRINTOUT PERIOD FOR RESULT FILE
 !
-      INTEGER GRAPRD
+      INTEGER, TARGET :: GRAPRD
 !
 !     LISTING PRINTOUT PERIOD
 !
-      INTEGER LISPRD
+      INTEGER, TARGET :: LISPRD
 !
 !     NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS
 !
@@ -993,6 +998,10 @@
 !     PLANE NUMBERS OF SOURCE POINTS IN THE 2D MESH
 !
       INTEGER, ALLOCATABLE, TARGET :: KSCE(:)
+!
+!     ENTRY CULVERT AND OUTPUT CULVERT ARRAYS
+!
+      INTEGER, POINTER, DIMENSION(:) :: KENTBUS,KSORBUS
 !
 !     NUMBER OF VELOCITIES OF SOURCES GIVEN
 !
@@ -1213,7 +1222,7 @@
 !
 !     KEYWORD DEBUGGER
 !
-      INTEGER DEBUG
+      INTEGER, TARGET :: DEBUG
 !
 !     SKIN FRICTION
 !
@@ -1233,11 +1242,11 @@
 !
 !     GEOMETRY FILE NUMBER
 !
-      INTEGER T3DGEO
+      INTEGER, TARGET :: T3DGEO
 !
 !     BOUNDARY CONDITIONS FILE NUMBER
 !
-      INTEGER T3DCLI
+      INTEGER, TARGET :: T3DCLI
 !
 !     PREVIOUS COMPUTATION FILE NUMBER
 !
@@ -1245,7 +1254,7 @@
 !
 !     RESULT FILE NUMBER
 !
-      INTEGER T3DRES
+      INTEGER, TARGET :: T3DRES
 !
 !     BOTTOM TOPOGRAPHY FILE NUMBER
 !
@@ -1394,7 +1403,7 @@
 !
 !     TIDAL TYPE OF BOUNDARY CONDITIONS
 !
-      INTEGER, ALLOCATABLE :: BND_TIDE(:)
+      INTEGER, ALLOCATABLE, TARGET :: BND_TIDE(:)
 !
 !     VERTICAL VELOCITY DERIVATIVES
 !
@@ -1708,15 +1717,15 @@
 !
 !     TIME
 !
-      DOUBLE PRECISION AT
+      DOUBLE PRECISION, TARGET :: AT
 !
 !     TIMESTEP
 !
-      DOUBLE PRECISION DT
+      DOUBLE PRECISION, TARGET :: DT
 !
 !     DURATION
 !
-      DOUBLE PRECISION DUREE
+      DOUBLE PRECISION, TARGET :: DUREE
 !
 !     GRAVITY ACCELERATION
 !
@@ -1809,7 +1818,11 @@
 !
 !     ARRAY OF PRESCRIBED FLOWRATES, ELEVATIONS, VELOCITIES
 !
-      DOUBLE PRECISION, ALLOCATABLE :: DEBIMP(:),COTIMP(:),VITIMP(:)
+      DOUBLE PRECISION, ALLOCATABLE, TARGET :: DEBIMP(:), COTIMP(:)
+!
+!     ARRAY OF PRESCRIBED  VELOCITIES
+!
+      DOUBLE PRECISION, POINTER :: VITIMP(:)
 !
 !     ARRAY OF PRESCRIBED FLOWRATES, SURFACE, VELOCITIES FOR LIQUID BOUNDARIES IMPOSED ON THE BED
 !
@@ -1942,7 +1955,7 @@
 !
 !     FLUX AT BOUNDARIES
 !
-      DOUBLE PRECISION, ALLOCATABLE :: FLUX_BOUNDARIES(:)
+      DOUBLE PRECISION, ALLOCATABLE, TARGET :: FLUX_BOUNDARIES(:)
 !
 !     FOR STORING DISCHARGE-ELEVATION CURVES
 !
@@ -1971,15 +1984,15 @@
 !
 !     COEFFICIENT TO CALIBRATE TIDAL RANGE
 !
-      DOUBLE PRECISION CTIDE
+      DOUBLE PRECISION, TARGET :: CTIDE
 !
 !     COEFFICIENT TO CALIBRATE TIDAL VELOCITIES
 !
-      DOUBLE PRECISION CTIDEV
+      DOUBLE PRECISION, TARGET :: CTIDEV
 !
 !     COEFFICIENT TO CALIBRATE SEA LEVEL
 !
-      DOUBLE PRECISION MSL
+      DOUBLE PRECISION, TARGET :: MSL
 !
 !     COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL
 !     MOVED TO WAQTEL
@@ -2048,7 +2061,7 @@
 !
 !     CHOICE OF EQUATIONS TO SOLVE
 !
-      CHARACTER(LEN=20) EQUA
+      CHARACTER(LEN=20), TARGET :: EQUA
 !
 !
 !
@@ -2135,11 +2148,11 @@
 !
 !     2D MESH WITH SIGMA-MESH SPECIFIC FEATURES
 !
-      TYPE(BIEF_MESH) :: MESH2D
+      TYPE(BIEF_MESH), TARGET :: MESH2D
 !
 !     3D MESH WITH SIGMA-MESH SPECIFIC FEATURES
 !
-      TYPE(BIEF_MESH) :: MESH3D
+      TYPE(BIEF_MESH), TARGET :: MESH3D
 !
 !-----------------------------------------------------------------------
 ! (10) ALIASES
@@ -2407,7 +2420,7 @@
 !
 !     DATA STRUCTURE WITH DATA ON FILES
 !
-      TYPE(BIEF_FILE) :: T3D_FILES(MAXLU_T3D)
+      TYPE(BIEF_FILE), TARGET :: T3D_FILES(MAXLU_T3D)
 !
 !
 !-----------------------------------------------------------------------
@@ -2416,6 +2429,36 @@
 !
 !-----------------------------------------------------------------------
 !
+!  VARIABLES TO BE READ WHEN SUITE IS CALLED:
+!  0 : DISCARD    1 : READ  (SAME NUMBERING AS IN NOMVAR)
+!
+!                  U V   H   ZF
+      INTEGER :: ALIRE2D(MAXVAR) = (/ 1,1,0,1,0,1,(0,LLL=7,MAXVAR) /)
+!                   U V   H   ZF
+!      DATA ALIRE2D/1,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0/
+!
+!     IN 3D FILES
+!                                                         U V
+!                                             U V W       C C
+!                                             C C C     D O O
+!                                             O O O   D H N N
+!                                         D   N N N   M H V V U V W
+!                   Z U V W       K E     P   V V V   1 N C C D D D
+      INTEGER :: ALIRE3D(MAXVAR) = (/
+     &              1,1,1,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,0,
+     &              (0,LLL=27,MAXVAR) /)
+!      DATA ALIRE3D/1,1,1,1,0,0,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!     &             0,0,0,0,0,0,0,0,0,0/
+      LOGICAL CHARR,SUSP
       ! TODO: DO initialisation of value in point_telemac3d.f
       ! MURD3D_POS
       LOGICAL :: DEJA_MURD3D_POS = .FALSE.
@@ -2426,7 +2469,6 @@
       LOGICAL :: DEJALU_TRISOU = .FALSE.
 !
       SAVE
-!
 !
       END MODULE DECLARATIONS_TELEMAC3D
 

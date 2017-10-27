@@ -86,9 +86,9 @@
 !
 !-----------------------------------------------------------------------
 ! READS THE STEERING FILE
+      DUMMY = ' '
 !
-      CALL LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR)
-!
+      CALL LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 ! OPENS THE FILES
 !
@@ -176,7 +176,9 @@
 !
 !=======================================================================
 !
-      CALL TELEMAC3D
+      CALL TELEMAC3D(PASS=-1,NIT_ORI=NIT)
+!
+! Valeur de PASS mise "par défaut"
 !
 !-----------------------------------------------------------------------
 !

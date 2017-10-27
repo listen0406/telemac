@@ -2,7 +2,7 @@
                      DOUBLE PRECISION FUNCTION TRA_PROF_Z
 !                    ************************************
 !
-     &( I , IPOIN2 , TIME , LT , IPLAN , ENTET , IOPT , ITRAC )
+     &( I , IPOIN2 , IPLAN , ENTET , IOPT , ITRAC )
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -46,8 +46,6 @@
 !| IPLAN          |-->| PLAN NUMBER
 !| IPOIN2         |-->| 2D GLOBAL NUMBER OF POINT CONSIDERED
 !| ITRAC          |-->| TRACER NUMBER
-!| LT             |-->| ITERATION NUMBER
-!| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -59,9 +57,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT,LT
+      INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
       INTEGER          , INTENT(IN) :: ITRAC
-      DOUBLE PRECISION , INTENT(IN) :: TIME
       LOGICAL          , INTENT(IN) :: ENTET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

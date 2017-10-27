@@ -18,7 +18,12 @@ from parsers.parserKeywords import scanCAS,readCAS,getKeyWord,setKeyValue,scanDI
 from utils.files import getFileContent
 from TelApy.api.t2d import Telemac2d
 
-def run_telemac_api(cas, ncsize, user_fortran):
+
+MODULE_HANDLED = ['telemac2d','telemac3d']
+KEY_RES = {'telemac2d':'RESULTS FILE', \
+           'telemac3d':'3D RESULT FILE'}
+
+def run_telemac_api(module, cas, ncsize, user_fortran):
     """
     Running a cas using the api
 
@@ -26,15 +31,15 @@ def run_telemac_api(cas, ncsize, user_fortran):
     @param ncsize Number of parallel processors
     @param ncsize Name of the user fortran None if none
     """
-    cmd = "mpiexec -n {ncsize} template.py -i {cas} {fortran} > run.log"
+    cmd = "mpiexec -n {ncsize} template.py {module} {cas} {fortran} > run.log"
 
     if user_fortran is not None:
         fortran = " -f "+user_fortran
     else:
         fortran = ''
 
-    print(cmd.format(cas=cas, ncsize=ncsize, fortran=fortran))
-    os.system(cmd.format(cas=cas, ncsize=ncsize, fortran=fortran))
+    print(cmd.format(module=module, cas=cas, ncsize=ncsize, fortran=fortran))
+    os.system(cmd.format(module=module, cas=cas, ncsize=ncsize, fortran=fortran))
 
     passed = False
     with open('run.log','r') as f:
@@ -44,14 +49,14 @@ def run_telemac_api(cas, ncsize, user_fortran):
 
     return passed
 
-def run_telemac_normal(cas, ncsize):
+def run_telemac_normal(module, cas, ncsize):
     """
     Normale run of telemac
 
     @param cas The name of the steering file
     @param ncsize Number of parallel processors
     """
-    cmd = 'telemac2d.py --ncsize='+str(ncsize)+' '+cas+' > run.log'
+    cmd = module+'.py --ncsize='+str(ncsize)+' '+cas+' > run.log'
     print(cmd)
     os.system(cmd)
 
@@ -126,11 +131,15 @@ def process_config(config_name, config_file, root_dir):
         #cfg = parseConfig_CompileTELEMAC(cfgs[cfgname])
     return xcptss, root_dir
 
-def copy_file_to_tmp(test_dir, tmp_dir, module, root_dir):
+def copy_file_to_tmp(test_dir, tmp_dir, module, root_dir, skip_test):
     """
        Copy all the files needed by the test case into the temporary folder
 
-       :param: path to the test case to validate
+       @param test_dir path to the test case to validate
+       @param tmp_dir path to the test case temporary folder
+       @param test_dir Name of the module
+       @param test_dir Root directory of the installation
+       @param skip_test Test cases to skip
     """
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -143,19 +152,21 @@ def copy_file_to_tmp(test_dir, tmp_dir, module, root_dir):
 
     # Getting list on input/output files from the dictionary
     dicoFile = path.join(root_dir,'sources', module, module+'.dico')
-    frgb,dico = scanDICO(dicoFile)
-    iFS,oFS = getIOFilesSubmit(frgb,dico)
+    frgb, dico = scanDICO(dicoFile)
+    iFS, oFS = getIOFilesSubmit(frgb,dico)
     # Getting list of steering file
     casFilesPath = glob.glob(test_dir +sep+'*.cas')
 
     list_file = []
     for casFile in casFilesPath:
-        shutil.copyfile(casFile,path.basename(casFile))
-        cas = readCAS(scanCAS(getFileContent(casFile)),dico,frgb)
+        if path.basename(casFile) in skip_test:
+            continue
+        shutil.copyfile(casFile, path.basename(casFile))
+        cas = readCAS(scanCAS(getFileContent(casFile)), dico, frgb)
         user_fortran = None
         # Looping on input files
         for key in iFS:
-            value,defaut = getKeyWord(key,cas,dico,frgb)
+            value, defaut = getKeyWord(key, cas, dico, frgb)
             if value != []:
                 ffile=value[0].strip("'")
                 # if we have a user fortran
@@ -169,21 +180,22 @@ def copy_file_to_tmp(test_dir, tmp_dir, module, root_dir):
         list_file.append((path.basename(casFile),user_fortran))
     return list_file
 
-def get_result_file_name(Cas):
+def get_result_file_name(module, cas_file):
     """
        Returns the name of the result file for a given case
 
-       :param: name of the telemac steering file
+       :param module: name of the telemac module
+       :param cas_file: name of the telemac steering file
     """
-    dicoFile = path.join(environ['HOMETEL'],'sources', 'telemac2d','telemac2d.dico')
+    dicoFile = path.join(environ['HOMETEL'],'sources', module, module+'.dico')
     frgb,dico = scanDICO(dicoFile)
     _,oFS = getIOFilesSubmit(frgb,dico)
-    cas = readCAS(scanCAS(getFileContent(Cas)),dico,frgb)
-    value,defaut = getKeyWord('RESULTS FILE',cas,dico,frgb)
+    cas = readCAS(scanCAS(getFileContent(cas_file)),dico,frgb)
+    value,defaut = getKeyWord(KEY_RES[module],cas,dico,frgb)
     res_file = value[0].strip("'")
     return res_file
 
-def main(configName, configFile, validationFolder, example, nncsize, clean):
+def main(configName, configFile, modules, example, nncsize, clean):
 # Running main function
     XCPTS, root_dir = process_config(configName, configFile, '')
 
@@ -192,8 +204,65 @@ def main(configName, configFile, validationFolder, example, nncsize, clean):
     fichier = open('ValidationTelApy.log','a')
     fichier.write("-----Listing Validation TelApy-------\n")
 
-    if validationFolder == 'telemac2d':
-        module = validationFolder
+    seq_only = {}
+    skip_test = {}
+    # Specifcation for each module
+    for module in MODULE_HANDLED:
+        seq_only[module] = []
+        skip_test[module] = []
+
+    # Sequential only test cases
+    seq_only['telemac2d'].append('t2d_hydraulic_jump_v1p0.cas')
+    seq_only['telemac2d'].append('t2d_hydraulic_jump_v2p0.cas')
+    seq_only['telemac2d'].append('t2d_wesel.cas')
+    seq_only['telemac2d'].append('t2d_wesel_pos.cas')
+    seq_only['telemac2d'].append('t2d_delwaq.cas')
+    seq_only['telemac2d'].append('t2d_ruptmoui.cas')
+    seq_only['telemac2d'].append('t2d_triangular_shelf.cas')
+    seq_only['telemac2d'].append('t2d_island.cas')
+    seq_only['telemac2d'].append('t2d_tide-jmj_real_gen.cas')
+    seq_only['telemac2d'].append('t2d_tide-jmj_type_gen.cas')
+    seq_only['telemac2d'].append('t2d_dambreak_v1p0.cas')
+
+    seq_only['telemac3d'].append('t3d_delwaq.cas')
+    seq_only['telemac3d'].append('t3d_pluie.cas')
+    seq_only['telemac3d'].append('t3d_tide-jmj_real_gen.cas')
+
+    # Test case that can not work with api
+
+    # Using homere_adj not handle by api
+    skip_test['telemac2d'].append('estimation')
+    # Reruning telemac from homere not handled by api
+    skip_test['telemac2d'].append('convergence')
+    # Case that are not run by validation
+    skip_test['telemac2d'].append('t2d_tide-jmj_type_med.cas')
+    skip_test['telemac2d'].append('t2d_tide-ES_real.cas')
+
+    # Non telemac3d case in folder
+    skip_test['telemac3d'].append('t2d_canal.cas')
+    skip_test['telemac3d'].append('p3d_amr.cas')
+    skip_test['telemac3d'].append('p3d_bump.cas')
+    skip_test['telemac3d'].append('p3d_canal.cas')
+    skip_test['telemac3d'].append('p3d_cooper.cas')
+    skip_test['telemac3d'].append('p3d_depot.cas')
+    skip_test['telemac3d'].append('p3d_flume_slope.cas')
+    skip_test['telemac3d'].append('p3d_gouttedo.cas')
+    skip_test['telemac3d'].append('p3d_lock-hydro.cas')
+    skip_test['telemac3d'].append('p3d_lock-nonhydro.cas')
+    skip_test['telemac3d'].append('p3d_nonlinearwave.cas')
+    skip_test['telemac3d'].append('p3d_piledepon.cas')
+    skip_test['telemac3d'].append('p3d_piledepon-nonhydro.cas')
+    skip_test['telemac3d'].append('p3d_pluie.cas')
+    skip_test['telemac3d'].append('p3d_rouse.cas')
+    skip_test['telemac3d'].append('p3d_stratification.cas')
+    skip_test['telemac3d'].append('p3d_tetra.cas')
+    skip_test['telemac3d'].append('p3d_vent.cas')
+    skip_test['telemac3d'].append('p3d_V.cas')
+    # Coupling test case
+    skip_test['telemac3d'].append('depot')
+    skip_test['telemac3d'].append('heat_exchange')
+
+    for module in modules:
         fichier.write("-- For module " + module + "\n")
         module_dir = path.join(root_dir, 'examples', module)
         list_test_case = []
@@ -201,36 +270,16 @@ def main(configName, configFile, validationFolder, example, nncsize, clean):
             list_test_case.append(example)
         else:
             list_test_case = sorted(listdir(module_dir))
+
         # Sequential only test_case
-        seq_only = []
-        seq_only.append('t2d_hydraulic_jump_v1p0.cas')
-        seq_only.append('t2d_hydraulic_jump_v2p0.cas')
-        seq_only.append('t2d_wesel.cas')
-        seq_only.append('t2d_wesel_pos.cas')
-        seq_only.append('t2d_delwaq.cas')
-        seq_only.append('t2d_ruptmoui.cas')
-        seq_only.append('t2d_triangular_shelf.cas')
-        seq_only.append('t2d_island.cas')
-        seq_only.append('t2d_tide-jmj_real_gen.cas')
-        seq_only.append('t2d_tide-jmj_type_gen.cas')
-        seq_only.append('t2d_dambreak_v1p0.cas')
-        # Test case that can not work with api
-        skip_test = []
-        # Using homere_adj not handle by api
-        skip_test.append('estimation')
-        # Reruning telemac from homere not handled by api
-        skip_test.append('convergence')
-        # Case that are not run by validation
-        skip_test.append('t2d_tide-jmj_type_med.cas')
-        skip_test.append('t2d_tide-ES_real.cas')
         for i,test_case in enumerate(list_test_case):
-            if test_case in skip_test:
+            if test_case in skip_test[module]:
                 continue
             case_dir = path.join(module_dir,test_case)
             tmp_dir = path.join(case_dir,'tmp')
-            print( "<"str(i+1)+"/"+str(len(list_test_case))+'> '+str(test_case))
+            print( "<"+str(i+1)+"/"+str(len(list_test_case))+'> '+str(test_case))
             fichier.write('Running test case '+test_case+'\n')
-            list_file = copy_file_to_tmp(case_dir, tmp_dir, module, root_dir)
+            list_file = copy_file_to_tmp(case_dir, tmp_dir, module, root_dir, skip_test[module])
 
             chdir(tmp_dir)
 
@@ -238,24 +287,24 @@ def main(configName, configFile, validationFolder, example, nncsize, clean):
                 #
                 # Running Telemac based on TelApy
                 #
-                if cas in skip_test:
+                if cas in skip_test[module]:
                     continue
                 # Get results names
-                res_file = get_result_file_name(cas)
+                res_file = get_result_file_name(module, cas)
                 api_res_file = res_file+'_api'
 
                 # Running in sequential mode if the case does not run in parallel
-                if cas in seq_only:
+                if cas in seq_only[module]:
                     ncsize = 1
                 else:
                     ncsize = nncsize
-                passed_api = run_telemac_api(cas, ncsize, fortran)
+                passed_api = run_telemac_api(module, cas, ncsize, fortran)
 
                 if passed_api:
                     shutil.move(res_file, api_res_file)
                 # Running Telemac classical way
                 #
-                passed_normal = run_telemac_normal(cas, ncsize)
+                passed_normal = run_telemac_normal(module, cas, ncsize)
 
                 #
                 # Result comparison between api and classical Telemac computation
@@ -308,10 +357,10 @@ if __name__ == "__main__":
         default="",
         help="specify configuration file, default is systel.cfg")
     PARSER.add_argument(\
-        "-v", "--valdir",
-        dest='validationFolder',
+        "-m", "--module",
+        dest='modules',
         default="telemac2d",
-        help="specify the folder to validate")
+        help="specify the list of folder to validate seprated by ,")
     PARSER.add_argument(\
         "--clean",
         action="store_true",
@@ -326,10 +375,9 @@ if __name__ == "__main__":
     PARSER.add_argument(\
         "-e", "--example",
         dest='example',
-        #            default="gouttedo",
         default="",
         help="specify the name of the test case to compute")
     ARGS = PARSER.parse_args()
-    main(ARGS.configName, ARGS.configFile, ARGS.validationFolder,
+    main(ARGS.configName, ARGS.configFile, ARGS.modules.split(','),
          ARGS.example, ARGS.ncsize, ARGS.clean)
 

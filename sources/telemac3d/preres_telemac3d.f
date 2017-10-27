@@ -2,8 +2,6 @@
                      SUBROUTINE PRERES_TELEMAC3D
 !                    ***************************
 !
-     &(LT)
-!
 !***********************************************************************
 ! TELEMAC3D   V7P1                                   21/08/2010
 !***********************************************************************
@@ -68,7 +66,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: LT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -135,7 +132,8 @@
 !
       LEO=.FALSE.
       LTT=(LT/GRAPRD)*GRAPRD
-      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.(LT.GE.GRADEB.OR.LT.EQ.0)) THEN
+      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.
+     &   (LT.GE.GRADEB.OR.LT.EQ.0)) THEN
         LEO=.TRUE.
       ENDIF
 !
@@ -217,9 +215,15 @@
 ! FIRST TIMESTEP : SETS HERE TO 0 IF LT=0
 !=======================================================================
 !
-!      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
-      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUER)
-      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUDP)
+!     IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) THEN
+!       CALL OS( 'X=0     ' , X=EPAI)
+!     ENDIF
+      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) THEN
+        CALL OS( 'X=0     ' , X=FLUER)
+      ENDIF
+      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) THEN
+        CALL OS( 'X=0     ' , X=FLUDP)
+      ENDIF
 !
 !=======================================================================
 ! FRICTION VELOCITY
