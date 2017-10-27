@@ -468,8 +468,11 @@ which means that, for instance:
    if not options.display:
       import matplotlib.pyplot as plt
       plt.switch_backend('agg')
-      from mayavi import mlab
-      mlab.options.offscreen = True
+      try:
+         from mayavi import mlab
+         mlab.options.offscreen = True
+      except ImportError:
+         pass
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -68,6 +68,11 @@ import sys
 from copy import deepcopy
 from socket import gethostname
 from fractions import gcd
+try:
+   from mayavi import mlab
+   MAYAVI_AVAIL = True
+except ImportError:
+   MAYAVI_AVAIL = False
 # ~~> dependencies added for casting within XML
 import numpy as np
 import math
@@ -86,10 +91,11 @@ from utils.files import getFileContent,putFileContent,addFileContent,createDirec
 from utils.messages import filterMessage, MESSAGES
 from mtlplots.myplot1d import decoDefault as decoDefault1D
 from mtlplots.myplot2d import decoDefault as decoDefault2D
-from mtlplots.myplot3d import decoDefault as decoDefault3D
 from mtlplots.myplot1d import Figure1D,Dumper1D
 from mtlplots.myplot2d import Figure2D,Dumper2D
-from mtlplots.myplot3d import Figure3D,Dumper3D
+if MAYAVI_AVAIL:
+   from mtlplots.myplot3d import Figure3D,Dumper3D
+   from mtlplots.myplot3d import decoDefault as decoDefault3D
 from samplers.mycast import Caster
 
 # _____                               ______________________________
@@ -1805,7 +1811,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                else:
                   if typeSave[4:6] == '1d': save.tasks['deco'] = decoDefault1D
                   if typeSave[4:6] == '2d': save.tasks['deco'] = decoDefault2D
-                  if typeSave[4:6] == '3d': save.tasks['deco'] = decoDefault3D
+                  if typeSave[4:6] == '3d':
+                     if not MAYAVI_AVAIL:
+                        return
+                     else:				  
+				        save.tasks['deco'] = decoDefault3D
             # > at the layer level
             if type(save.tasks[namex][index]['deco']) == type(''):
                if save.tasks[namex][index]['deco'] != '':
@@ -1819,7 +1829,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                else:
                   if typeSave[4:6] == '1d': save.tasks[namex][index]['deco'] = decoDefault1D
                   if typeSave[4:6] == '2d': save.tasks[namex][index]['deco'] = decoDefault2D
-                  if typeSave[4:6] == '3d': save.tasks[namex][index]['deco'] = decoDefault3D
+                  if typeSave[4:6] == '3d':
+                     if not MAYAVI_AVAIL:
+                        return
+                     else:				  
+				        save.tasks[namex][index]['deco'] = decoDefault3D
 
          save.update(save.tasks)
 
@@ -1874,7 +1888,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
             # ~~> Create Figure
             if typeSave[4:6] == "1d": figure = Dumper1D(caster,task)
             if typeSave[4:6] == "2d": figure = Dumper2D(caster,task)
-            if typeSave[4:6] == "3d": figure = Dumper3D(caster,task)
+            if typeSave[4:6] == "3d":
+               if not MAYAVI_AVAIL:
+                  return
+               else:
+                  figure = Dumper3D(caster,task)
 
             for layer,cfgs in zip(task["layers"],cfglist.split(';')):
                for cfg in cfgs.split(':'):
@@ -2036,7 +2054,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                else:
                   if typePlot[4:6] == '1d': plot.tasks['deco'] = {} #{'look':[decoDefault1D]}
                   if typePlot[4:6] == '2d': plot.tasks['deco'] = decoDefault2D
-                  if typePlot[4:6] == '3d': plot.tasks['deco'] = decoDefault3D
+                  if typePlot[4:6] == '3d': 
+                     if not MAYAVI_AVAIL:
+                        return
+                     else:
+                        plot.tasks['deco'] = decoDefault3D
             # > at the layer level
             if type(plot.tasks[namex][index]['deco']) == type(''):
                if plot.tasks[namex][index]['deco'] != '':
@@ -2050,7 +2072,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                else:
                   if typePlot[4:6] == '1d': plot.tasks[namex][index]['deco'] = {} #{'look':[decoDefault1D]}
                   if typePlot[4:6] == '2d': plot.tasks[namex][index]['deco'] = decoDefault2D
-                  if typePlot[4:6] == '3d': plot.tasks[namex][index]['deco'] = decoDefault3D
+                  if typePlot[4:6] == '3d':
+                     if not MAYAVI_AVAIL:
+                        return
+                     else:
+                        plot.tasks['deco'] = decoDefault3D
 
          plot.update(plot.tasks)
 
@@ -2109,7 +2135,11 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
             # ~~> Create Figure
             if typePlot[4:6] == "1d": figure = Figure1D(caster,draw)
             if typePlot[4:6] == "2d": figure = Figure2D(caster,draw)
-            if typePlot[4:6] == "3d": figure = Figure3D(caster,draw)
+            if typePlot[4:6] == "3d":
+               if not MAYAVI_AVAIL:
+                  return
+               else:
+                  figure = Figure3D(caster,draw)
 
             display = False
             for layer,cfgs in zip(draw["layers"],cfglist.split(';')):

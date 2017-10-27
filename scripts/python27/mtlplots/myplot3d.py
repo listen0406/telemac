@@ -24,8 +24,12 @@ from os import path, environ, stat, mkdir
 from copy import deepcopy
 import numpy as np
 # ~~> mayavi
-from mayavi import mlab
-from tvtk.api import tvtk
+try:
+   from mayavi import mlab
+   from tvtk.api import tvtk
+   MAYAVI_AVAIL = True
+except ImportError:
+   MAYAVI_AVAIL = False
 # ~~> dependencies towards other mtlplots
 from plotTELEMAC import getColourMap
 # ~~> dependencies towards other pytel/modules
