@@ -479,18 +479,18 @@ In practise, the following approach is used:
   and which should be kept aside. The new elevations and velocities to be imposed are deduced.
   These are not necessarily the ones provided by the user.
 \end{itemize}
-%The Thompson method, adapted to the Saint-Venant equations, is detailed
-%in the Appendix A (\ref{appendixA}), but a quick description is given here.
+The Thompson method, adapted to the Saint-Venant equations, is detailed
+in the Appendix A (\ref{appendixA}), but a quick description is given here.
 The idea of the Thompson method is to consider the Saint-Venant equations
 in matricial form and to change referential so as to
 place oneself in a referential local to a boundary point.
 
 \begin{WarningBlock}{Important:}
 Since the Thompson formulation is based on the Saint-Venant equations,
-it adapted to flows which are quasi-horizontal close to the open boundaries
+it is adapted to flows which are quasi-horizontal close to the open boundaries
 (\textit{i.e.} the vertical velocity is about zero in these areas).
-When this is not the case, using the Thompson formulation may lead to inconsistencies,
-increased numerical dissipation, etc.
+Wen thi is not the case, using the Thompson formulation may lead to inconsistencies
+(\textit{e.g.} increased numerical dissipation, spurious velocity fields, etc.).
 \end{WarningBlock}
 
 Let $(\xi, \zeta)$ be the coordinates in this new referential.
@@ -2950,8 +2950,8 @@ CT is the loss coefficient due to the presence of trash screens ($C_t$).
 FRIC is the Manning Strikler coefficient.
 The length of the culvert can be set (LENGTH parameter), and its shape can be specified through the parameter CIRC (equal to 1 in
 case of a circular section, 0 for a rectangular section).
-D1 and D2 are the angles that the pipe makes with respect to the bottom, in degrees. 
-A1 and A2 are the angles with respect to the x axis. 
+D1 and D2 are the angles that the pipe makes with respect to the bottom, in degrees.
+A1 and A2 are the angles with respect to the x axis.
 For a vertical intake, the angle with the bottom will therefore be 90${}^\circ$.
 They are used to account for the current direction at source or sink point.
 AA is a parameter which allows the user to choose whether A1 and A2 are automatically computed by TELEMAC

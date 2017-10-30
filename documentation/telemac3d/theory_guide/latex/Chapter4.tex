@@ -9,6 +9,11 @@ $\Omega_{2D}$ with triangles, then to duplicate this mesh vertically as
 sketched in the figure \ref{maillage 3D 1}. 
 Calculation in two and three dimensions with the same mesh is thus possible.
 
+In this chapter, we drop the time superscripts in the notation of the
+conservative velocity field $\vec{u}^C$ for the sake of simplicity in the notations.
+It is always $\vec{u}^{Cn}$ when involved in the advection of the velocity, 
+and $\vec{u}^{Cn+1}$ everywhere else.
+
 \begin{figure}[tbh]%
 \centering
 \includegraphics[scale=0.5]{graphics/classical_mesh.pdf}%
@@ -198,6 +203,13 @@ piecewise constant vertically.
 \section{\label{equations de transport}Solving transport equations in 3D
 \index{advection}%
 }
+
+\begin{WarningBlock}{Section under construction}
+This section directly comes from the last TELEMAC-3D release notes and has not been 
+reshaped yet. It contains some explanations regarding the advection schemes but
+no general description of the schemes themselves. The notations used in this
+section are also the ones from the last release notes.
+\end{WarningBlock}
 
 Here we assume that the general problem of advection schemes is known, and we
 shall not fully explain the principle of the different techniques. We just
@@ -1212,7 +1224,7 @@ integral along $z$ and to find the value of $\Delta\rho(\eta)$ above one point
 of elevation $z$.
 
 \begin{CommentBlock}{Remark:}
-The Appendix A %\ref{appendixA}
+The Appendix B \ref{appendixB}
 explains how these terms can be calculated in
 the transformed mesh. TELEMAC-3D contains the corresponding code but it is not
 used at the moment.
@@ -1803,6 +1815,7 @@ vertical we get to:
 %if we take $\nu_{wave}$ defined by the equation \ref{nuwave}.
 \end{CommentBlock}
 
+
 Finally, the variational formulation of the equation on $h^{n+1}$ reads:%
 \begin{equation}
 \begin{array}{l}
@@ -1826,16 +1839,18 @@ and $\vec{u}_{2D}^{C}$ is calculated through:
 %{\int_{\Omega_{2D}}\Psi_{i}^{h}d\Omega_{2D}}\right] \label{finalvelocity}%
 %\end{equation}
 
+%\clearpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{CommentBlock}{Remark:}
 In case the gradient of the dynamic pressure is included in $\vec{u}^{aux}$,
 a term $-\dfrac{1}{\rho}\Grad p_{d}$ is added to
-the momentum equation, where $p_{d}$ is taken as the 
-dynamic pressure of the previous time-step. 
+the momentum equation, where $p_{d}$ is calculated by applying the Chorin 
+projection method before calculating the new water depth. 
 This corresponds to the key-word \texttt{DYNAMIC PRESSURE IN WAVE EQUATION}
 (see the section \ref{sec:dynamicpressureinwaveequation}).
 \end{CommentBlock}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{CommentBlock}{Some history:}
@@ -2127,7 +2142,7 @@ All the demonstrations of conservation of mass for the distributive
 schemes were done considering that both the advection and the mass conservation equation
 (both in the form of the wave equation and in its classical form to retrieve $w^C$),
 are solved in the transformed mesh. They could be solved in the fixed mesh but
-we do not have proofs of conservation in that case.
+this would increase the complexity of the algorithm.
 \end{CommentBlock}
 
 %It is more judicious to solve the 3D mass conservation equation in a fixed mesh. 
@@ -3071,7 +3086,20 @@ a~\,priori\,~added\,~mass+a~\,posteriori\,~added\,~mass+observed\,flux
 \end{equation}
 which is the wanted flux.
 
+\section{Prescription of the boundary conditions}
+
+\begin{WarningBlock}{Section under construction}
+This section has not been written yet. Actually, it will probably be 
+spreaded over the previous subsections: for each sub-step of the time scheme,
+specific boundary conditions are prescribed.
+\end{WarningBlock}
+
 \section{\label{bancs decouvrants 3D}Treatment of dry zones and smashed elements\index{uncovered beds!3D}}
+
+\begin{WarningBlock}{Section under construction}
+This section directly comes from the last TELEMAC-3D release notes and has not been 
+reshaped yet. 
+\end{WarningBlock}
 
 On dry zones, all elements of the mesh are smashed and have no volume. This
 can also happen without dry zones, when the user imposes a plane with constant
