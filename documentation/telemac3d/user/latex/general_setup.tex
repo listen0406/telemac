@@ -1274,10 +1274,17 @@ the following values:
 
 \item 22: Lambert 2 extended,
 
+\item 93: Lambert 93,
+
 \item $X$: UTM zone value of the WGS84 ($X$ is the number of the
 zone).
 \end{itemize}
 
+If using the Lambert 93 projection, the user has to copy the file provided
+in the tide examples of \telemac{2D} called gr3df97a.txt which is used
+for the conversion in the Lambert 93 projection.
+The keyword \telkey{LAMBERT 93 CONVERSION FILE} has to indicate the path
+and the name of the gr3df97a.txt file.
 
 \subsubsection{Calibration of the information}
 
