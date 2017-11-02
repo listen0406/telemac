@@ -452,7 +452,7 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    #  /!\ hard coded template.
    #  TODO: remove requirement for fix template
    #
-   get = getFolders_ModulesTELEMAC(cfgTELEMAC['root'],rescan,bypass)
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC['root'],rescan,bypass)
    cfgTELEMAC.update({'MODULES':get})
    #  ... at this stage, you may not have found any or all cmdf files, and
    #  thus not know yet about the tags.
@@ -500,15 +500,19 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    #  and in which 'update' means a rebuild of the lib and exe
    #  and in which 'clean' means a rebuild of the obj, lib and exe
    #  and Get options: for the switches such as parallel, openmi, mumps, etc.
-   get,tbd = parseUserModules(cfg,cfgTELEMAC['MODULES'])
+   get,tbr = parseUserModules(cfg,cfgTELEMAC['MODULES'])
    get = get.split()
    #  Add extra modules for special effects as priority items (insert(0,))
    #  where can be passive, for instance
    for mod in cfgTELEMAC['ADDONES']:
       if mod not in get: get.insert(0,mod)
+   #  Delayed removal of the relevant CMDF
+   for mod in tbd:
+      if mod in get:
+         for fle in tbd[mod]: remove(fle)
 
    cfgTELEMAC['COMPILER'].update({'MODULES':get})
-   cfgTELEMAC['COMPILER'].update({'REBUILD':tbd})
+   cfgTELEMAC['COMPILER'].update({'REBUILD':tbr})
    for mod in get:
       if mod not in cfgTELEMAC['MODULES']:
          print( '\nThe following module does not exist %s \n' % (mod) )
@@ -574,10 +578,11 @@ def parseConfig_TranslateTELEMAC(cfg):
    # Deduce the actual list of modules existing within the root teldir,
    # identified by matching the directory structure to the template
    # teldir\module_name\*telver\
-   cfgTELEMAC[cfg].update({'MODULES':getFolders_ModulesTELEMAC(cfgTELEMAC[cfg]['root'],False,False)})
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC[cfg]['root'],False,False)
+   cfgTELEMAC[cfg].update({'MODULES':get})
    cfgTELEMAC[cfg].update({'COMPILER':{}})
    # Get cmplr_mod: user list of module
-   get,tbd = parseUserModules(CONFIGS[cfg],cfgTELEMAC[cfg]['MODULES'])
+   get,tbr = parseUserModules(CONFIGS[cfg],cfgTELEMAC[cfg]['MODULES'])
    cfgTELEMAC[cfg]['COMPILER'].update({'MODULES':get.split()})
    for mod in get.split():
       if mod not in cfgTELEMAC[cfg]['MODULES']:
@@ -620,10 +625,11 @@ def parseConfig_TranslateCAS(cfg):
    # Deduce the actual list of modules existing within the root teldir,
    # identified by matching the directory structure to the template
    # teldir\module_name\*telver\
-   cfgTELEMAC[cfg].update({'MODULES':getFolders_ModulesTELEMAC(cfgTELEMAC[cfg]['root'],False,False)})
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC[cfg]['root'],False,False)
+   cfgTELEMAC[cfg].update({'MODULES':get})
    cfgTELEMAC[cfg].update({'COMPILER':{}})
    # Get cmplr_mod: user list of module
-   get,tbd = parseUserModules(CONFIGS[cfg],cfgTELEMAC[cfg]['MODULES'])
+   get,tbr = parseUserModules(CONFIGS[cfg],cfgTELEMAC[cfg]['MODULES'])
    cfgTELEMAC[cfg]['COMPILER'].update({'MODULES':get.split()})
    for mod in get.split():
       if mod not in cfgTELEMAC[cfg]['MODULES']:
@@ -675,7 +681,8 @@ def parseConfig_DoxygenTELEMAC(cfg):
    # Deduce the actual list of modules existing within the root teldir,
    # identified by matching the directory structure to the template
    # teldir\module_name\*telver\
-   cfgTELEMAC.update({'MODULES':getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)})
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)
+   cfgTELEMAC.update({'MODULES':get})
 
    cfgTELEMAC.update({'COMPILER':{}})
    # Get modules: user list of module
@@ -683,9 +690,9 @@ def parseConfig_DoxygenTELEMAC(cfg):
    # and in which 'update' means an update only of the source files and tags
    # and in which 'clean' means a rebuild of all source files and tags
    # and Get options: for the switches such as parallel, openmi, mumps, etc.
-   get,tbd = parseUserModules(cfg,cfgTELEMAC['MODULES'])
+   get,tbr = parseUserModules(cfg,cfgTELEMAC['MODULES'])
    cfgTELEMAC['COMPILER'].update({'MODULES':get.split()})
-   cfgTELEMAC['COMPILER'].update({'REBUILD':tbd})
+   cfgTELEMAC['COMPILER'].update({'REBUILD':tbr})
    for mod in get.split():
       if mod not in cfgTELEMAC['MODULES']:
          print( '\nThe following module does not exist %s \n' % (mod) )
@@ -736,7 +743,8 @@ def parseConfig_CompactTELEMAC(cfg):
    # Deduce the actual list of modules existing within the root teldir,
    # identified by matching the directory structure to the template
    # teldir\module_name\*telver\
-   cfgTELEMAC.update({'MODULES':getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)})
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)
+   cfgTELEMAC.update({'MODULES':get})
 
    # Get command_zip: and command_piz:
    # the command lines to zip/unzip respectively
@@ -781,7 +789,8 @@ def parseConfig_ValidateTELEMAC(cfg):
    # Deduce the actual list of modules existing within the root teldir,
    # identified by matching the directory structure to the template
    # teldir\module_name\
-   cfgTELEMAC.update({'MODULES':getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)})
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)
+   cfgTELEMAC.update({'MODULES':get})
    # Get libs_all: ... libs_artemis: ... mods_all: ... etc.
    # for every module in the list of modules to account for
    # specific external includes for all or each module
@@ -812,8 +821,8 @@ def parseConfig_ValidateTELEMAC(cfg):
    else:
       val_root = cfg['val_root'].replace('<root>',cfgTELEMAC['root'])
    _, examples, _ = walk(val_root).next()
-   get,tbd = parseUserModules(cfg,cfgTELEMAC['MODULES'])
-   cfgTELEMAC.update({'REBUILD':tbd})
+   get,tbr = parseUserModules(cfg,cfgTELEMAC['MODULES'])
+   cfgTELEMAC.update({'REBUILD':tbr})
    # Removing python27 from examples if "system" or "python27" are not in cfg
    if not ("system" in cfg['modules'] or "python27" in cfg['modules']):
        examples.remove("python27")
@@ -892,10 +901,11 @@ def parseConfig_RunningTELEMAC(cfg):
    # Deduce the actual list of modules existing within the root teldir,
    # identified by matching the directory structure to the template
    # teldir\module_name\*telver\
-   cfgTELEMAC.update({'MODULES':getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)})
+   get,tbd = getFolders_ModulesTELEMAC(cfgTELEMAC['root'],False,False)
+   cfgTELEMAC.update({'MODULES':get})
 
-   get,tbd = parseUserModules(cfg,cfgTELEMAC['MODULES'])
-   cfgTELEMAC.update({'REBUILD':tbd})
+   get,tbr = parseUserModules(cfg,cfgTELEMAC['MODULES'])
+   cfgTELEMAC.update({'REBUILD':tbr})
    # You do not need 'get' at this stage
 
    # Get path_parallel: for parallel option
@@ -958,6 +968,7 @@ def getFolders_ModulesTELEMAC(root,rescan,bypass):
    # the dico and the fortran files will be stored without their path.
    #
    modules = {}
+   tobedel = {}
    sources = path.join(root,'sources')
    if not path.exists(sources):
       raise Exception([{'name':'getFolders_ModulesTELEMAC','msg':'... I could not locate the source code in '+sources+'\n     ... you may not have told me where the root is on your system.'}])
@@ -980,8 +991,9 @@ def getFolders_ModulesTELEMAC(root,rescan,bypass):
             else: modules[moddir].update({'dico':fle})
 
          if f[len(f)-1].lower() in ['.cmdf']:   # /!\ you found at least one cmdf file
-            if rescan and ("mascaret" not in f):
-               remove(path.join(dirpath,fle))
+            if rescan:
+               if not moddir in tobedel: tobedel.update({moddir:[path.join(dirpath,fle)]}) # remove(path.join(dirpath,fle))
+               else: tobedel[moddir].append(path.join(dirpath,fle))
             else:
                cmdf = getScanContent(path.join(dirpath,fle),root,bypass)
                genmod = cmdf['general']['module']
@@ -1013,7 +1025,9 @@ def getFolders_ModulesTELEMAC(root,rescan,bypass):
                      if not subdir in modules: modules.update({subdir:{'path':subpath,'dico':fle,'cmdfs':[]}})
                      else: modules[subdir].update({'dico':fle})
                   if f[len(f)-1].lower() in ['.cmdf']:   # /!\ you found at least one cmdf file
-                     if rescan: remove(path.join(subpath,fle))
+                     if rescan:
+                        if not subdir in tobedel: tobedel.update({subdir:[path.join(subpath,fle)]}) #remove(path.join(subpath,fle))
+                        else: tobedel[subdir].append(path.join(subpath,fle))
                      else:
                         cmdf = getScanContent(path.join(subpath,fle),root,bypass)
                         genmod = cmdf['general']['module']
@@ -1027,7 +1041,7 @@ def getFolders_ModulesTELEMAC(root,rescan,bypass):
                      elif not 'files' in modules[subdir]: modules[subdir].update({'files':[fle]})
                      elif fle not in modules[subdir]['files']: modules[subdir]['files'].append(fle)
 
-   return modules
+   return modules,tobedel
 
 """
    Etract links to user defined external dependencies
