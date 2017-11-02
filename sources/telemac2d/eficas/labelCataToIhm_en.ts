@@ -205,8 +205,8 @@
         <translation>Prescribed tracers values</translation>
     </message>
     <message>
-        <source>MAXIMUM_NUMBER_OF_ITERATIONS_FOR_SOLVER</source>
-        <translation>Maximum number of iterations for solver</translation>
+        <source>RESULT_FILE_IN_LONGITUDE_LATITUDE</source>
+        <translation>Result file in longitude-latitude</translation>
     </message>
     <message>
         <source>FLUXLINE</source>
@@ -403,6 +403,10 @@
     <message>
         <source>NUMBER_OF_SUB_STEPS_OF_DISTRIBUTIVE_SCHEMES</source>
         <translation>Number of sub-steps of distributive schemes</translation>
+    </message>
+    <message>
+        <source>MAXIMUM_NUMBER_OF_ITERATIONS_FOR_SOLVER</source>
+        <translation>Maximum number of iterations for solver</translation>
     </message>
     <message>
         <source>SPACING_OF_ROUGHNESS_ELEMENTS</source>
@@ -619,10 +623,6 @@
     <message>
         <source>COUPLING_PERIOD_FOR_TOMAWAC</source>
         <translation>Coupling period for TOMAWAC</translation>
-    </message>
-    <message>
-        <source>VELOCITY_DELWAQ_FILE</source>
-        <translation>Velocity DELWAQ file</translation>
     </message>
     <message>
         <source>WAVE_ENHANCED_FRICTION_FACTOR</source>
@@ -893,6 +893,10 @@
         <translation>Option of the hydrostatic reconstruction</translation>
     </message>
     <message>
+        <source>TIDAL_MODEL_FILE_FORMAT</source>
+        <translation>Tidal model file format</translation>
+    </message>
+    <message>
         <source>NUMBER_OF_TRACERS</source>
         <translation>Number of tracers</translation>
     </message>
@@ -969,8 +973,8 @@
         <translation>Names of tracers</translation>
     </message>
     <message>
-        <source>RESULT_FILE_IN_LONGITUDE_LATITUDE</source>
-        <translation>Result file in longitude-latitude</translation>
+        <source>VELOCITY_DELWAQ_FILE</source>
+        <translation>Velocity DELWAQ file</translation>
     </message>
     <message>
         <source>H_CLIPPING</source>

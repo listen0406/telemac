@@ -25,13 +25,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-19,21-108,110-111
+/       1-19,21-45,47-108,110-111
 /  - REAL (REEL):
 /       1-77
 /  - LOGICAL (LOGIQUE):
 /       1-56
 /  - CHARACTER (CARACTERE):
-/       1-3,6-13,15-15,17-20,23-29,33-41,54-54,57-102
+/       1-3,6-13,15-20,23-29,33-41,54-54,57-88,90-102
 /
 /-------------------------------------------------------------------------------
 /
@@ -1164,6 +1164,26 @@ written,
 the periodicity being given by the key-word:
 GRAPHIC PRINTOUT PERIOD.'
 /
+NOM = 'FICHIER RESULTAT EN LONGITUDE-LATITUDE'
+NOM1 = 'RESULT FILE IN LONGITUDE-LATITUDE'
+TYPE = LOGICAL
+INDEX = 56
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = 'KEEP\_LONLAT'
+RUBRIQUE =
+'ENVIRONEMENT DE CALCUL';'FICHIERS DE SORTIE';'FICHIERS RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT FILES';'RESULTS FILES'
+NIVEAU = 1
+AIDE =
+'donne les coordonnees dans le fichier resultats en longitude-latitude
+si le fichier geo est aussi donnee en long lat'
+AIDE1 =
+'gives result file in longitude latitude if geo file is
+also given in long lat'
+/
 NOM = 'FORMAT DU FICHIER DE RESULTATS BINAIRE'
 NOM1 = 'BINARY RESULTS FILE FORMAT'
 TYPE = STRING
@@ -2269,7 +2289,7 @@ AIDE1 =
 point number   zone number'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.2-ICE PROCESSES
+/////// 2.3.2-ICE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'PROCESSUS LIES AUX GLACES'
 NOM1 = 'ICE PROCESSES'
@@ -2282,7 +2302,7 @@ MNEMO = 'ICEPROCESS'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'GLACES'
 RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'ICE PROCESSES'
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'ICE'
 NIVEAU = 1
 AIDE =
 'Donne le numero du processus des glaces, avec le numero defini
@@ -3063,7 +3083,7 @@ points source'
 AIDE1 =
 ' Global numbers of nodes in the mesh that correspond to source point
 locations'
-
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.7-WATER QUALITY INFO
 ////////////////////////////////////////////////////////////////////////
@@ -6674,7 +6694,7 @@ AIDE1 =
 - GENERAL (New solution with sources points'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.3-CULVERTS
+///// 9.2-CULVERTS
 ////////////////////////////////////////////////////////////////////////
 NOM = 'NOMBRE DE BUSES'
 NOM1 = 'NUMBER OF CULVERTS'
@@ -6739,7 +6759,7 @@ AIDE1 =
 Telemac'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.4-BREACHES
+///// 9.3-BREACHES
 ////////////////////////////////////////////////////////////////////////
 NOM = 'BRECHE'
 NOM1 = 'BREACH'
@@ -6785,125 +6805,6 @@ AIDE1 =
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIDES
 ////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////
-///// 10.1-BOUNDARY CONDITIONS
-////////////////////////////////////////////////////////////////////////
-NOM = 'BASE DE DONNEES DE MAREE'
-NOM1 = 'TIDAL DATA BASE'
-TYPE = INTEGER
-INDEX = 77
-TAILLE = 1
-DEFAUT = -1
-DEFAUT1 = -1
-MNEMO = 'TIDALDB'
-CHOIX =
-'-1="PAS DE VALEUR PAR DEFAUT"';
-'1="JMJ"';
-'2="TPXO"';
-'3="DIVERS (LEGOS-NEA, FES20XX, PREVIMER...)"'
-CHOIX1 =
-'-1="NO DEFAULT VALUE"';
-'1="JMJ"';
-'2="TPXO"';
-'3="MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"'
-RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
-RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
-NIVEAU = 0
-AIDE =
-'Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
-dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE
-MAREE. Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit
-telecharger les fichiers de constantes harmoniques sur internet'
-AIDE1 =
-'For JMJ, indicate the location of the files bdd\_jmj and geofin with
-keywords TIDE DATA BASE and TIDAL MODEL FILE. For TPXO, LEGOS-NEA,
-FES20XX and PREVIMER, the user has to download files of harmonic
-constituents on the internet'
-/
-NOM = 'FORMAT DU FICHIER DU MODELE DE MAREE'
-NOM1 = 'TIDAL MODEL FILE FORMAT'
-TYPE = STRING
-INDEX = 16
-TAILLE = 1
-DEFAUT = 'SERAFIN?'
-DEFAUT1 = 'SERAFIN?'
-MNEMO = 'T2D\_FILES(T2DTID)\%FMT'
-CHOIX =
-'SERAFIN?';
-'SERAFIND';
-'MED'
-CHOIX1 =
-'SERAFIN?';
-'SERAFIND';
-'MED'
-RUBRIQUE =
-'HYDRODYNAMIQUE';'MAREES';'CONDITIONS AUX LIMITES'
-RUBRIQUE1 =
-'HYDRODYNAMICS';'TIDES';'BOUNDARY CONDITIONS'
-NIVEAU = 1
-AIDE =
-'Format du \telkey{FICHIER DU MODELE DE MAREE}.
-Les valeurs possibles sont :
-\begin{itemize}
-\item SERAFIN : format standard simple precision pour \tel ;
-\item SERAFIND: format standard double precision pour \tel ;
-\item MED     : format MED double precision base sur HDF5.
-\end{itemize}'
-AIDE1 =
-'Format of the \telkey{TIDAL MODEL FILE}.
-Possible choices are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in \tel,
-\item SERAFIND: classical double precision format in \tel,
-\item MED     : MED double precision format based on HDF5.
-\end{itemize}'
-/
-NOM = 'FICHIER DU MODELE DE MAREE'
-NOM1 = 'TIDAL MODEL FILE'
-TYPE = STRING
-INDEX = 84
-TAILLE = 1
-SUBMIT = 'NTID-READ;T2DTID;FACUL;BIN;LIT;SCAL'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'T2D\_FILES(T2DTID)'
-RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
-RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
-NIVEAU = 1
-AIDE =
-'Fichier de geometrie du modele dont sont extraites
-les constantes harmoniques'
-AIDE1 =
-'Geometry file of the model from which harmonic constituents
-are extracted'
-/
-NOM = 'BASE ASCII DE DONNEES DE MAREE'
-NOM1 = 'ASCII DATABASE FOR TIDE'
-TYPE = STRING
-INDEX = 85
-TAILLE = 1
-SUBMIT = 'NBDD-READ;T2DBDD;FACUL;ASC;LIT;PARAL'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'T2D\_FILES(T2DBDD)'
-RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
-RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
-NIVEAU = 1
-AIDE =
-'Base de donnees de constantes harmoniques
-tirees du fichier du modele de maree.
-Ancien nom en version 6.1 : BASE DE DONNEES DE MAREE'
-AIDE1 =
-'Tide data base of harmonic constituents
-extracted from the tidal model file.
-Old name in 6.1 version: TIDE DATA BASE'
-/
 NOM = 'BASE BINAIRE 1 DE DONNEES DE MAREE'
 NOM1 = 'BINARY DATABASE 1 FOR TIDE'
 TYPE = STRING
@@ -6914,9 +6815,9 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T2D\_FILES(T2DBB1)'
 RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
+'MAREES';'';''
 RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
+'TIDES';'';''
 NIVEAU = 1
 AIDE =
 'Base de donnees binaire 1 tiree du fichier du modele de maree.
@@ -6937,9 +6838,9 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T2D\_FILES(T2DBB2)'
 RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
+'MAREES';'';''
 RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
+'TIDES';'';''
 NIVEAU = 1
 AIDE =
 'Base de donnees binaire 2 tiree du fichier du modele de maree.
@@ -6950,131 +6851,6 @@ AIDE1 =
  In the case of the TPXO satellite altimetry model, this file should
  be for tidal velocities, for instance u\_tpxo7.2'
 /
-NOM = 'INTERPOLATION DE COMPOSANTES MINEURES'
-NOM1 = 'MINOR CONSTITUENTS INFERENCE'
-TYPE = LOGICAL
-INDEX = 46
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'INTMICON'
-RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
-RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
-NIVEAU = 1
-AIDE =
-'Pour la base de donnees TPXO uniquement.
-Interpolation de composantes harmoniques mineures
-a partir de celles lues dans les fichiers d''entree
-lies aux mots-cles BASE BINAIRE 1 DE DONNEES DE MAREE
-et BASE BINAIRE 2 DE DONNEES DE MAREE'
-AIDE1 =
-'For TPXO tidal data base only.
-Inference of minor constituents from the one read in input files
-linked to keywords BINARY DATABASE 1 FOR TIDE
-and BINARY DATABASE 2 FOR TIDE'
-/
-NOM = 'FICHIER DES CONSTANTES HARMONIQUES'
-NOM1 = 'HARMONIC CONSTANTS FILE'
-TYPE = STRING
-INDEX = 83
-TAILLE = 1
-SUBMIT = 'NHAR-READWRITE;T2DHAR;FACUL;ASC;ECRLIT;PARAL'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'T2D\_FILES(T2DHAR)'
-RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
-RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
-NIVEAU = 1
-AIDE =
-'Constantes harmoniques extraites du fichier du modele de maree'
-AIDE1 =
-'Harmonic constants extracted from the tidalmodel file'
-/
-////////////////////////////////////////////////////////////////////////
-///// 10.2-PHYSICAL PARAMETERS
-////////////////////////////////////////////////////////////////////////
-NOM = 'FORCE GENERATRICE DE LA MAREE'
-NOM1 = 'TIDE GENERATING FORCE'
-TYPE = LOGICAL
-INDEX = 28
-TAILLE = 1
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'MAREE'
-RUBRIQUE =
-'MAREES';'PARAMETRES PHYSIQUES';''
-RUBRIQUE1 =
-'TIDES';'PHYSICAL PARAMETERS';''
-NIVEAU = 0
-AIDE =
-'Active la prise en compte de la force generatrice de la maree'
-AIDE1 =
-'The tide generating force is taken into account.'
-/
-NOM = 'OPTION POUR LES CONDITIONS AUX LIMITES DE MAREE'
-NOM1 = 'OPTION FOR TIDAL BOUNDARY CONDITIONS'
-TYPE = INTEGER
-INDEX = 75
-TAILLE = 2
-MNEMO = 'BND\_TIDE'
-CHOIX =
-'0="Pas de maree"';
-'1="Maree reelle (methodologie recommandee)"';
-'2="Maree de vive-eau exceptionnelle (coef. presque 120)"';
-'3="Maree de vive-eau moyenne (coef. presque 95)"';
-'4="Maree moyenne (coef. presque 70)"';
-'5="Maree de morte-eau moyenne (coef. presque 45)"';
-'6="Maree de morte-eau exceptionnelle (coef. presque 20)"';
-'7="Maree reelle (methodologie d avant 2010)"'
-CHOIX1 =
-'0="No tide"';
-'1="Real tide (recommended methodology)"';
-'2="Astronomical tide"';
-'3="Mean spring tide"';
-'4="Mean tide"';
-'5="Mean neap tide"';
-'6="Astronomical neap tide"';
-'7="Real tide (methodology before 2010)"'
-APPARENCE =
-'LIST'
-RUBRIQUE =
-'MAREES';'PARAMETRES PHYSIQUES';''
-RUBRIQUE1 =
-'TIDES';'PHYSICAL PARAMETERS';''
-NIVEAU = 0
-AIDE =
-'Option pour les conditions aux limites de maree. Pour des marees
-reelles, l option 1 est recommandee. Depuis la version 7.1, ce mot-cle
-est un tableau avec une valeur donnee par frontiere liquide, separee par
-point-virgules. Ceci permet d''avoir des conditions de maree (ou pas)
-calculees sur des frontieres liquides avec vitesses ou hauteur d eau
-imposees. Ca evite un conflit lors de l utilisation de seuils dans le
-domaine. 0 est le code pour des conditions autres que des conditions de
-maree. ATTENTION depuis la version 7.1 ! Les anciens modeles doivent
-etre changes si la frontiere de maree n a pas le numero 1. Dans ce cas,
-le mot-cle doit etre change et plus de valeurs doivent etre donnees.
-Calage possible par les mots-cles COEFFICIENT POUR CALAGE EN MARNAGE et
-COEFFICIENT POUR CALAGE EN NIVEAU.'
-AIDE1 =
-'Option for tidal boundary conditions. For real tides, option 1 is
-recommended. This keyword has been an array with a value given per
-liquid boundary, separated by semicolons, since version 7.1. This
-enables to have tidal conditions (or not) computed on liquid boundaries
-with prescribed velocities or depths, avoiding a clash when using weirs
-in the domain. 0 codes for conditions other than tidal. BEWARE since
-version 7.1! Old models must be changed if their tidal boundary is not
-number 1. In that case this keyword must be changed and more values
-given. Possible calibration with the keywords COEFFICIENT TO ADJUST
-TIDAL RANGE, COEFFICENT TO CALIBRATE TIDAL VELOCITIES, and COEFFICIENT
-TO ADJUST SEA LEVEL.'
-/
-////////////////////////////////////////////////////////////////////////
-///// 10.3-CALIBRATION
-////////////////////////////////////////////////////////////////////////
 NOM = 'SYSTEME GEOGRAPHIQUE'
 NOM1 = 'GEOGRAPHIC SYSTEM'
 TYPE = INTEGER
@@ -7100,9 +6876,9 @@ CHOIX1 =
 '4="LAMBERT"';
 '5="MERCATOR FOR TELEMAC"'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
+'TIDES';'';''
 NIVEAU = 0
 AIDE =
 'Systeme de coordonnees geographiques dans lequel est construit
@@ -7130,26 +6906,6 @@ The possible choices are:
 \item 4: Lambert,
 \item 5: Mercator projection.
 \end{itemize}'
-
-NOM = 'FICHIER RESULTAT EN LONGITUDE-LATITUDE'
-NOM1 = 'RESULT FILE IN LONGITUDE-LATITUDE'
-TYPE = LOGICAL
-INDEX = 56
-TAILLE = 1
-DEFAUT = OUI
-DEFAUT1 = YES
-MNEMO = 'KEEP\_LONLAT'
-RUBRIQUE =
-'MAREES';'CALIBRATION';''
-RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
-NIVEAU = 1
-AIDE =
-'donne les coordonnees dans le fichier resultats en longitude-latitude
-si le fichier geo est aussi donnee en long lat'
-AIDE1 =
-'gives result file in longitude latitude if geo file is
-also given in long lat'
 /
 NOM = 'NUMERO DE FUSEAU OU PROJECTION DANS LE SYSTEME GEOGRAPHIQUE'
 NOM1 = 'ZONE NUMBER IN GEOGRAPHIC SYSTEM'
@@ -7178,9 +6934,9 @@ CHOIX1 =
 '93="LAMBERT 93"';
 '30="UTM ZONE, E.G."'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
+'TIDES';'';''
 NIVEAU = 1
 AIDE =
 'Numero de zone (fuseau ou type de projection) lors de
@@ -7222,9 +6978,9 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T2D\_FILES(T2DL93)'
 RUBRIQUE =
-'MAREES';'CONDITIONS AUX LIMITES';''
+'MAREES';'';''
 RUBRIQUE1 =
-'TIDES';'BOUNDARY CONDITIONS';''
+'TIDES';'';''
 NIVEAU = 1
 AIDE =
 'Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.'
@@ -7240,14 +6996,258 @@ DEFAUT = 0.
 DEFAUT1 = 0.
 MNEMO = 'MSL'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
+'TIDES';'';''
 NIVEAU = 0
 AIDE =
 'Coefficient pour ajuster le niveau de mer'
 AIDE1 =
 'Coefficient to calibrate the sea level'
+/
+NOM = 'NUMERO GLOBAL DU POINT POUR CALER LA PLEINE MER'
+NOM1 = 'GLOBAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER'
+TYPE = INTEGER
+INDEX = 99
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'ICALHWG'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Numero global du point par rapport auquel les ondes de maree sont
+dephasees pour debuter le calcul par une pleine mer (en marees
+schematiques seulement). Ne concerne que les bases de constantes
+harmoniques de type TPXO.'
+AIDE1 =
+'Global number of the point with respect to which the tidal
+constituents have their phase shifted to start the calculation with a
+high water (for schematic tides only). Only harmonic constants databases
+like TPXO are concerned.'
+/
+NOM = 'INTERPOLATION DE COMPOSANTES MINEURES'
+NOM1 = 'MINOR CONSTITUENTS INFERENCE'
+TYPE = LOGICAL
+INDEX = 46
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'INTMICON'
+RUBRIQUE =
+'MAREES';'';''
+RUBRIQUE1 =
+'TIDES';'';''
+NIVEAU = 1
+AIDE =
+'Pour la base de donnees TPXO uniquement.
+Interpolation de composantes harmoniques mineures
+a partir de celles lues dans les fichiers d''entree
+lies aux mots-cles BASE BINAIRE 1 DE DONNEES DE MAREE
+et BASE BINAIRE 2 DE DONNEES DE MAREE'
+AIDE1 =
+'For TPXO tidal data base only.
+Inference of minor constituents from the one read in input files
+linked to keywords BINARY DATABASE 1 FOR TIDE
+and BINARY DATABASE 2 FOR TIDE'
+/
+////////////////////////////////////////////////////////////////////////
+///// 10.1-BOUNDARY CONDITIONS
+////////////////////////////////////////////////////////////////////////
+NOM = 'OPTION POUR LES CONDITIONS AUX LIMITES DE MAREE'
+NOM1 = 'OPTION FOR TIDAL BOUNDARY CONDITIONS'
+TYPE = INTEGER
+INDEX = 75
+TAILLE = 2
+MNEMO = 'BND\_TIDE'
+CHOIX =
+'0="Pas de maree"';
+'1="Maree reelle (methodologie recommandee)"';
+'2="Maree de vive-eau exceptionnelle (coef. presque 120)"';
+'3="Maree de vive-eau moyenne (coef. presque 95)"';
+'4="Maree moyenne (coef. presque 70)"';
+'5="Maree de morte-eau moyenne (coef. presque 45)"';
+'6="Maree de morte-eau exceptionnelle (coef. presque 20)"';
+'7="Maree reelle (methodologie d avant 2010)"'
+CHOIX1 =
+'0="No tide"';
+'1="Real tide (recommended methodology)"';
+'2="Astronomical tide"';
+'3="Mean spring tide"';
+'4="Mean tide"';
+'5="Mean neap tide"';
+'6="Astronomical neap tide"';
+'7="Real tide (methodology before 2010)"'
+APPARENCE =
+'LIST'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 0
+AIDE =
+'Option pour les conditions aux limites de maree. Pour des marees
+reelles, l option 1 est recommandee. Depuis la version 7.1, ce mot-cle
+est un tableau avec une valeur donnee par frontiere liquide, separee par
+point-virgules. Ceci permet d''avoir des conditions de maree (ou pas)
+calculees sur des frontieres liquides avec vitesses ou hauteur d eau
+imposees. Ca evite un conflit lors de l utilisation de seuils dans le
+domaine. 0 est le code pour des conditions autres que des conditions de
+maree. ATTENTION depuis la version 7.1 ! Les anciens modeles doivent
+etre changes si la frontiere de maree n a pas le numero 1. Dans ce cas,
+le mot-cle doit etre change et plus de valeurs doivent etre donnees.
+Calage possible par les mots-cles COEFFICIENT POUR CALAGE EN MARNAGE et
+COEFFICIENT POUR CALAGE EN NIVEAU.'
+AIDE1 =
+'Option for tidal boundary conditions. For real tides, option 1 is
+recommended. This keyword has been an array with a value given per
+liquid boundary, separated by semicolons, since version 7.1. This
+enables to have tidal conditions (or not) computed on liquid boundaries
+with prescribed velocities or depths, avoiding a clash when using weirs
+in the domain. 0 codes for conditions other than tidal. BEWARE since
+version 7.1! Old models must be changed if their tidal boundary is not
+number 1. In that case this keyword must be changed and more values
+given. Possible calibration with the keywords COEFFICIENT TO ADJUST
+TIDAL RANGE, COEFFICENT TO CALIBRATE TIDAL VELOCITIES, and COEFFICIENT
+TO ADJUST SEA LEVEL.'
+/
+NOM = 'BASE DE DONNEES DE MAREE'
+NOM1 = 'TIDAL DATA BASE'
+TYPE = INTEGER
+INDEX = 77
+TAILLE = 1
+DEFAUT = -1
+DEFAUT1 = -1
+MNEMO = 'TIDALDB'
+CHOIX =
+'-1="PAS DE VALEUR PAR DEFAUT"';
+'1="JMJ"';
+'2="TPXO"';
+'3="DIVERS (LEGOS-NEA, FES20XX, PREVIMER...)"'
+CHOIX1 =
+'-1="NO DEFAULT VALUE"';
+'1="JMJ"';
+'2="TPXO"';
+'3="MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 0
+AIDE =
+'Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
+dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE
+MAREE. Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit
+telecharger les fichiers de constantes harmoniques sur internet'
+AIDE1 =
+'For JMJ, indicate the location of the files bdd\_jmj and geofin with
+keywords TIDE DATA BASE and TIDAL MODEL FILE. For TPXO, LEGOS-NEA,
+FES20XX and PREVIMER, the user has to download files of harmonic
+constituents on the internet'
+/
+NOM = 'FICHIER DES CONSTANTES HARMONIQUES'
+NOM1 = 'HARMONIC CONSTANTS FILE'
+TYPE = STRING
+INDEX = 83
+TAILLE = 1
+SUBMIT = 'NHAR-READWRITE;T2DHAR;FACUL;ASC;ECRLIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DHAR)'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'Constantes harmoniques extraites du fichier du modele de maree'
+AIDE1 =
+'Harmonic constants extracted from the tidalmodel file'
+/
+NOM = 'FICHIER DU MODELE DE MAREE'
+NOM1 = 'TIDAL MODEL FILE'
+TYPE = STRING
+INDEX = 84
+TAILLE = 1
+SUBMIT = 'NTID-READ;T2DTID;FACUL;BIN;LIT;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DTID)'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'Fichier de geometrie du modele dont sont extraites
+les constantes harmoniques'
+AIDE1 =
+'Geometry file of the model from which harmonic constituents
+are extracted'
+/
+NOM = 'FORMAT DU FICHIER DU MODELE DE MAREE'
+NOM1 = 'TIDAL MODEL FILE FORMAT'
+TYPE = STRING
+INDEX = 16
+TAILLE = 1
+DEFAUT = 'SERAFIN?'
+DEFAUT1 = 'SERAFIN?'
+MNEMO = 'T2D\_FILES(T2DTID)\%FMT'
+CHOIX =
+'SERAFIN?';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN?';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DU MODELE DE MAREE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{TIDAL MODEL FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+/
+NOM = 'BASE ASCII DE DONNEES DE MAREE'
+NOM1 = 'ASCII DATABASE FOR TIDE'
+TYPE = STRING
+INDEX = 85
+TAILLE = 1
+SUBMIT = 'NBDD-READ;T2DBDD;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DBDD)'
+RUBRIQUE =
+'MAREES';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'TIDES';'BOUNDARY CONDITIONS';''
+NIVEAU = 1
+AIDE =
+'Base de donnees de constantes harmoniques
+tirees du fichier du modele de maree.
+Ancien nom en version 6.1 : BASE DE DONNEES DE MAREE'
+AIDE1 =
+'Tide data base of harmonic constituents
+extracted from the tidal model file.
+Old name in 6.1 version: TIDE DATA BASE'
 /
 NOM = 'COEFFICIENT DE CALAGE DU MARNAGE'
 NOM1 = 'COEFFICIENT TO CALIBRATE TIDAL RANGE'
@@ -7258,9 +7258,9 @@ DEFAUT = 1.
 DEFAUT1 = 1.
 MNEMO = 'CTIDE'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'CONDITIONS AUX LIMITES';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
+'TIDES';'BOUNDARY CONDITIONS';''
 NIVEAU = 0
 AIDE =
 'Coefficient pour ajuster le marnage de l''onde de maree
@@ -7278,9 +7278,9 @@ DEFAUT = 999999.
 DEFAUT1 = 999999.
 MNEMO = 'CTIDEV'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'CONDITIONS AUX LIMITES';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
+'TIDES';'BOUNDARY CONDITIONS';''
 NIVEAU = 0
 AIDE =
 'Coefficient pour ajuster les composantes de vitesse
@@ -7302,9 +7302,9 @@ DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'ICALHWB'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'CONDITIONS AUX LIMITES';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
+'TIDES';'BOUNDARY CONDITIONS';''
 NIVEAU = 1
 AIDE =
 'Numero local du point entre 1 et le nombre de points de frontiere
@@ -7321,29 +7321,26 @@ databases). The tidal constituents have their phase shifted with respect
 to this point to start the simulation with a high water (for schematic
 tides only).'
 /
-NOM = 'NUMERO GLOBAL DU POINT POUR CALER LA PLEINE MER'
-NOM1 = 'GLOBAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER'
-TYPE = INTEGER
-INDEX = 99
+////////////////////////////////////////////////////////////////////////
+///// 10.2-PHYSICAL PARAMETERS
+////////////////////////////////////////////////////////////////////////
+NOM = 'FORCE GENERATRICE DE LA MAREE'
+NOM1 = 'TIDE GENERATING FORCE'
+TYPE = LOGICAL
+INDEX = 28
 TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
-MNEMO = 'ICALHWG'
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'MAREE'
 RUBRIQUE =
-'MAREES';'CALIBRATION';''
+'MAREES';'PARAMETRES PHYSIQUES';''
 RUBRIQUE1 =
-'TIDES';'CALIBRATION';''
-NIVEAU = 1
+'TIDES';'PHYSICAL PARAMETERS';''
+NIVEAU = 0
 AIDE =
-'Numero global du point par rapport auquel les ondes de maree sont
-dephasees pour debuter le calcul par une pleine mer (en marees
-schematiques seulement). Ne concerne que les bases de constantes
-harmoniques de type TPXO.'
+'Active la prise en compte de la force generatrice de la maree'
 AIDE1 =
-'Global number of the point with respect to which the tidal
-constituents have their phase shifted to start the calculation with a
-high water (for schematic tides only). Only harmonic constants databases
-like TPXO are concerned.'
+'The tide generating force is taken into account.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 11-COUPLING
