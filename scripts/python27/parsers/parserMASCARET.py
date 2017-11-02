@@ -13,7 +13,7 @@ A  R  T  E  L  I  A      www.arteliagroup.com
 """@history 27/06/2017 -- Christophe Coulet:
          Creation of parser of XCAS file
          Return the list of Mascaret Input File
-   
+
    @history 20/07/2017 -- Christophe Coulet:
          Rename the parser which become parserMascaret
          Adding capabilities to read Opthyca and Rubens results
@@ -217,13 +217,13 @@ __date__ = "$27-Jun-2017 12:13:25$"
 
 if __name__ == "__main__":
 #    time_res, reach_idx, section_idx, section_pk = lit_res_opt('mascaret_imp_ecr.opt')
-    lit_res_rub('mascaret.rub')
-'''
-    print( time_res )
-    print( reach_idx )
-    print( section_idx )
-    print( section_pk )
-'''
+   lit_res_rub('mascaret.rub')
+   """
+   print( time_res )
+   print( reach_idx )
+   print( section_idx )
+   print( section_pk )
+   """
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-print( '\n\nMy work is done\n\n' )
+   print( '\n\nMy work is done\n\n' )
