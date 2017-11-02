@@ -63,7 +63,7 @@
 !       WHICH ARE ARRAYS OF POINTERS TO BIEF_OBJ STRUCTURES
 !
         TYPE POINTER_TO_BIEF_OBJ
-          TYPE(BIEF_OBJ), POINTER :: P
+          TYPE(BIEF_OBJ), POINTER :: P => NULL()
         END TYPE POINTER_TO_BIEF_OBJ
 !
 !=======================================================================
@@ -134,15 +134,15 @@
 !
 !         POINTER TO DOUBLE PRECISION 1-DIMENSION ARRAY
 !         DATA ARE STORED HERE FOR A DOUBLE PRECISION VECTOR
-          DOUBLE PRECISION, POINTER,DIMENSION(:)::R
+          DOUBLE PRECISION, POINTER,DIMENSION(:)::R => NULL()
 
 !         POINTER TO DOUBLE PRECISION 1-DIMENSION ARRAY
 !         DATA ARE STORED HERE FOR A DOUBLE PRECISION VECTOR
-          DOUBLE PRECISION, POINTER,DIMENSION(:)::E
+          DOUBLE PRECISION, POINTER,DIMENSION(:)::E => NULL()
 !
 !         POINTER TO INTEGER 1-DIMENSION ARRAY
 !         DATA ARE STORED HERE FOR AN INTEGER VECTOR
-          INTEGER, POINTER,DIMENSION(:)::I
+          INTEGER, POINTER,DIMENSION(:)::I => NULL()
 !
 !-----------------------------------------------------------------------
 !
@@ -173,7 +173,7 @@
           TYPE(BIEF_OBJ), POINTER :: D => NULL()
 !
 !         POINTER TO A BIEF_OBJ FOR EXTRA-DIAGONAL TERMS
-          TYPE(BIEF_OBJ), POINTER :: X
+          TYPE(BIEF_OBJ), POINTER :: X => NULL()
 !
 !         PRO: TYPE OF MATRIX-VECTOR PRODUCT
           INTEGER PRO
@@ -190,7 +190,7 @@
 !         MAXBLOCK: MAXIMUM NUMBER OF OBJECTS IN THE BLOCK
           INTEGER MAXBLOCK
 !         ADR: ARRAY OF POINTERS TO OBJECTS (WILL BE OF SIZE MAXBLOCK)
-          TYPE(POINTER_TO_BIEF_OBJ), POINTER, DIMENSION(:) :: ADR
+          TYPE(POINTER_TO_BIEF_OBJ), POINTER :: ADR(:) => NULL()
 !
 !-----------------------------------------------------------------------
 !
