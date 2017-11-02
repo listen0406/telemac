@@ -204,7 +204,7 @@
       CALL GET_MESH_NPOIN(FFORMAT,NBI2,TYP_ELEM,NPOIN2,IERR)
       CALL CHECK_CALL(IERR,'BTBC:GET_MESH_NPOIN')
 !  DYNAMIC ALLOCATIONS OF ARRAYS
-      ALLOCATE(IKLESA(NELEM,NDP))
+      ALLOCATE(IKLESA(NDP,NELEM))
 !  X AND Y
       ALLOCATE(XTIDE(NPOIN2))
       ALLOCATE(YTIDE(NPOIN2))
@@ -226,12 +226,12 @@
       CALL CHECK_CALL(IERR,'BTBC:GET_DATA_VALUE')
 !
       DO J=1,NELEM
-        X1 = XTIDE(IKLESA(J,1))
-        X2 = XTIDE(IKLESA(J,2))
-        X3 = XTIDE(IKLESA(J,3))
-        Y1 = YTIDE(IKLESA(J,1))
-        Y2 = YTIDE(IKLESA(J,2))
-        Y3 = YTIDE(IKLESA(J,3))
+        X1 = XTIDE(IKLESA(1,J))
+        X2 = XTIDE(IKLESA(2,J))
+        X3 = XTIDE(IKLESA(3,J))
+        Y1 = YTIDE(IKLESA(1,J))
+        Y2 = YTIDE(IKLESA(2,J))
+        Y3 = YTIDE(IKLESA(3,J))
         SURFAC(J) = 0.5D0 * ( (X2-X1)*(Y3-Y1) - (X3-X1)*(Y2-Y1) )
       ENDDO
 !
@@ -361,9 +361,9 @@
         DIS=-9.D99
 !
         J=1
-        N1=IKLESA(J,1)
-        N2=IKLESA(J,2)
-        N3=IKLESA(J,3)
+        N1=IKLESA(1,J)
+        N2=IKLESA(2,J)
+        N3=IKLESA(3,J)
 !
         A1 =         XM*YTIDE(N2) - XTIDE(N2)*YM + XTIDE(N2)*YTIDE(N3)
      &      - XTIDE(N3)*YTIDE(N2) + XTIDE(N3)*YM -        XM*YTIDE(N3)
@@ -382,13 +382,13 @@
 !
           J=J+1
           IF(J.NE.NELEM+1) THEN
-            N1=IKLESA(J,1)
-            N2=IKLESA(J,2)
-            N3=IKLESA(J,3)
+            N1=IKLESA(1,J)
+            N2=IKLESA(2,J)
+            N3=IKLESA(3,J)
           ELSE
-            N1=IKLESA(IELEP,1)
-            N2=IKLESA(IELEP,2)
-            N3=IKLESA(IELEP,3)
+            N1=IKLESA(1,IELEP)
+            N2=IKLESA(2,IELEP)
+            N3=IKLESA(3,IELEP)
           ENDIF
 !
           A1 =         XM*YTIDE(N2) - XTIDE(N2)*YM + XTIDE(N2)*YTIDE(N3)
@@ -410,9 +410,9 @@
           ENDIF
 !
           J=IELEP
-          N1=IKLESA(J,1)
-          N2=IKLESA(J,2)
-          N3=IKLESA(J,3)
+          N1=IKLESA(1,J)
+          N2=IKLESA(2,J)
+          N3=IKLESA(3,J)
 !
           A1 =         XM*YTIDE(N2) - XTIDE(N2)*YM + XTIDE(N2)*YTIDE(N3)
      &        - XTIDE(N3)*YTIDE(N2) + XTIDE(N3)*YM -        XM*YTIDE(N3)
