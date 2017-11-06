@@ -1,6 +1,12 @@
 Trunk (Unreleased)
 ===========================
 
+- TelApy: Adding API for TELEMAC-3D
+
+
+7.3 (Unreleased)
+===========================
+
 - all modules: FORTRAN FILE can be a folder that contains several files,
   not a single file (but still possible)
 - TELEMAC-2D/TELEMAC-3D: fix the culvert formulation 1 so that
@@ -46,10 +52,10 @@ the BOUNDARY CONDITION FILE instead).
 - TELEMAC-2D: new framework for automatic convergence studies
 - TELEMAC-3D: coupling with the water quality library AED2.
 - TOMAWAC: Automatic imposed spectrum on nested mesh.
-- TELEMAC-2D: I/O criteria of result file now homogenous with FE or FV (steered by time-step and 
-period for graphic output) 
+- TELEMAC-2D: I/O criteria of result file now homogenous with FE or FV (steered by time-step and
+period for graphic output)
 - TELEMAC-2D: Activation of source terms for FV (Mass and Momentum): so far only partially
-implemented for mass source terms. 
+implemented for mass source terms.
 - TELEMAC-2D: New turbulence model (Spalart-Allmaras)
 
 New keywords:
