@@ -85,8 +85,8 @@
         <translation>Binary database 2 for tide</translation>
     </message>
     <message>
-        <source>VOLUMES_DELWAQ_FILE</source>
-        <translation>Volumes DELWAQ file</translation>
+        <source>DELWAQ_STEERING_FILE</source>
+        <translation>DELWAQ steering file</translation>
     </message>
     <message>
         <source>DESCRIPTION_OF_LIBRARIES</source>
@@ -505,6 +505,10 @@
         <translation>Wind velocity along Y</translation>
     </message>
     <message>
+        <source>VOLUMES_DELWAQ_FILE</source>
+        <translation>Volumes DELWAQ file</translation>
+    </message>
+    <message>
         <source>TOLERANCES_FOR_IDENTIFICATION</source>
         <translation>Tolerances for identification</translation>
     </message>
@@ -567,10 +571,6 @@
     <message>
         <source>RELEASE</source>
         <translation>Release</translation>
-    </message>
-    <message>
-        <source>DELWAQ_STEERING_FILE</source>
-        <translation>DELWAQ steering file</translation>
     </message>
     <message>
         <source>AD_NAMES_OF_DERIVATIVES</source>
