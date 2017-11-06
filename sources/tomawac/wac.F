@@ -151,10 +151,6 @@
 !COUPLAGE : verification des conditions pour le couplage
 !           TELEMAC-TOMAWAC
 !
-        IF (ABS(PART).EQ.1) THEN
-           WRITE(*,*) 'ABS(PART)',ABS(PART)
-           RETURN
-        ENDIF
       IF(DEBUG.GT.0) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,*)'ENTREE DANS TOMAWAC, AVEC T_TEL=',T_TEL,
