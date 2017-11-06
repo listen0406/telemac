@@ -307,7 +307,7 @@ Possible values are:
 #           -----------------------------------
             ABSCISSAE_OF_SPECTRUM_PRINTOUT_POINTS = SIMP(statut ='f',
 #           -----------------------------------
-                typ = 'R', min= 2, max= 2,
+                typ = 'R', min=0, max='**',
                 fr = """Tableau donnant les abscisses des points de sortie Seraphin du
 spectre et de dimension maximale 99. Les points de sortie du spectre
 sont les points 2D les plus proches des coordonnees specifiees
@@ -326,7 +326,7 @@ PUNCTUAL RESULTS FILE
 #           -----------------------------------
             ORDINATES_OF_SPECTRUM_PRINTOUT_POINTS = SIMP(statut ='f',
 #           -----------------------------------
-                typ = 'R', min= 2, max= 2,
+                typ = 'R', min=0, max='**',
                 fr = """Tableau donnant les ordonnees des points de sortie Seraphin du
 spectre et de dimension max 99.Les points de sortie du spectre
 sont les points 2D les plus proches des coordonnees specifiees
@@ -1060,8 +1060,8 @@ Possible values are:
 \item SERAFIND: classical double precision format in Telemac;
 \item MED     : MED format based on HDF5
 \end{itemize}
-\\
- \begin{CommentBlock}{Related keywords}
+
+\begin{CommentBlock}{Related keywords}
 IMPOSED SPECTRA FILE
 TIME UNIT OF IMPOSED SPECTRA FILE
 TIME SHIFT OF IMPOSED SPECTRA FILE
@@ -4143,122 +4143,6 @@ STARTING TIME STEP FOR DIFFFRACTION
         ),
     ),
 )
-# -----------------------------------------------------------------------
-INPUT_OUTPUT__FILES = PROC(nom= "INPUT_OUTPUT__FILES",op = None,
-# -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
-#   -----------------------------------
-    NAMES = FACT(statut='o',
-#   -----------------------------------
-#       -----------------------------------
-        FILE_WITH_COORDINATES_OF_SPECTRA_TO_WRITE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = '',
-            fr = """Fichier texte au format DAT de Salome avec les coordonnées
-des spectres a ecrire.""",
-            ang = """Text file following the DAT format of Salome with the
-coordinates of the spectra to output.""",
-        ),
-#       -----------------------------------
-        FILE_WITH_COORDINATES_OF_SPECTRA_TO_IMPOSE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = '',
-            fr = """Fichier texte au format DAT de Salome avec les coordonnées
-des spectres qui vont etre impose en conditions limites.""",
-            ang = """Text file following the DAT format of Salome with the
-coordinates of the spectra that will be imposed on the boundary.
-\\
- \begin{CommentBlock}{Related keywords}
-IMPOSED SPECTRA FILE
-IMPOSED SPECTRA FILE FORMAT
-TIME UNIT OF IMPOSED SPECTRA FILE
-TIME SHIFT OF IMPOSED SPECTRA FILE
-\end{CommentBlock}""",
-        ),
-    ),
-)
-# -----------------------------------------------------------------------
-DATA_FILE = PROC(nom= "DATA_FILE",op = None,
-# -----------------------------------------------------------------------
-    UIinfo = {"groupes": ("CACHE")},
-#   -----------------------------------
-    IMPOSED_SPECTRA_FILE = SIMP(statut ='f',
-#   -----------------------------------
-        typ = ('Fichier','All Files (*)'),
-        defaut = '',
-        fr = """Nom du fichier contenant le maillage des spectres a imposer.""",
-        ang = """Name of the file containing the mesh with the imposed spectra.
-\\
- \begin{CommentBlock}{Related keywords}
-IMPOSED SPECTRA FILE FORMAT
-TIME UNIT OF IMPOSED SPECTRA FILE
-TIME SHIFT OF IMPOSED SPECTRA FILE
-FILE WITH COORDINATES OF SPECTRA TO IMPOSE
-\end{CommentBlock}""",
-    ),
-#   -----------------------------------
-    IMPOSED_SPECTRA_FILE_FORMAT = SIMP(statut ='f',
-#   -----------------------------------
-        typ = 'TXM',
-        into = ['SERAFIN','SERAFIND','MED'],
-        defaut = 'SERAFIN',
-        fr = """Format du fichier des spectres imposes.
-Les valeurs possibles sont :
-- SERAFIN : format standard simple precision pour Telemac;
-- SERAFIND: format standard double precision pour Telemac;
-- MED     : format MED base sur HDF5""",
-        ang = """Imposed spectra file format.
-Possible values are:
-\begin{itemize}
-\item SERAFIN : classical single precision format in Telemac;
-\item SERAFIND: classical double precision format in Telemac;
-\item MED     : MED format based on HDF5
-\end{itemize}
-\\
- \begin{CommentBlock}{Related keywords}
-IMPOSED SPECTRA FILE
-TIME UNIT OF IMPOSED SPECTRA FILE
-TIME SHIFT OF IMPOSED SPECTRA FILE
-FILE WITH COORDINATES OF SPECTRA TO IMPOSE
-\end{CommentBlock}""",
-    ),
-#   -----------------------------------
-    TIME_UNIT_OF_IMPOSED_SPECTRA_FILE = SIMP(statut ='f',
-#   -----------------------------------
-        typ = 'R',
-        defaut = [1.],
-        fr = """Unite donnee en secondes, par exemple 3600. si le temps
-est donne en heures.""",
-        ang = """Unit given in seconds, for example 3600. if time
-is given in hours.
-\\
- \begin{CommentBlock}{Related keywords}
-IMPOSED SPECTRA FILE
-IMPOSED SPECTRA FILE FORMAT
-TIME SHIFT OF IMPOSED SPECTRA FILE
-FILE WITH COORDINATES OF SPECTRA TO IMPOSE
-\end{CommentBlock}""",
-    ),
-#   -----------------------------------
-    TIME_SHIFT_OF_IMPOSED_SPECTRA_FILE = SIMP(statut ='f',
-#   -----------------------------------
-        typ = 'R',
-        defaut = [0.],
-        fr = """Sera retranche au temps lu dans le fichier.
-L''unite est celle du fichier.""",
-        ang = """Will be withdrawn from the time read in the file.
- The unit is that of the file.
-\\
- \begin{CommentBlock}{Related keywords}
-IMPOSED SPECTRA FILE
-IMPOSED SPECTRA FILE FORMAT
-TIME UNIT OF IMPOSED SPECTRA FILE
-FILE WITH COORDINATES OF SPECTRA TO IMPOSE
-\end{CommentBlock}""",
-    ),
-)
 Ordre_Des_Commandes = (
 'COMPUTATION_ENVIRONMENT',
 'GENERAL_PARAMETERS',
@@ -4266,9 +4150,7 @@ Ordre_Des_Commandes = (
 'INITIAL_CONDITIONS',
 'INTERNAL',
 'BOUNDARY_CONDITIONS',
-'TRANSPORT',
-'INPUT_OUTPUT__FILES',
-'DATA_FILE')
+'TRANSPORT')
 Classement_Commandes_Ds_Arbre = (
 'COMPUTATION_ENVIRONMENT',
 'GENERAL_PARAMETERS',
@@ -4276,6 +4158,4 @@ Classement_Commandes_Ds_Arbre = (
 'INITIAL_CONDITIONS',
 'INTERNAL',
 'BOUNDARY_CONDITIONS',
-'TRANSPORT',
-'INPUT_OUTPUT__FILES',
-'DATA_FILE')
+'TRANSPORT')

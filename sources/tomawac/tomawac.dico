@@ -4542,6 +4542,8 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
 NIVEAU = 1
+APPARENCE =
+'DYNLIST'
 AIDE = 'Tableau donnant les abscisses des points de sortie Seraphin du
 spectre et de dimension maximale 99. Les points de sortie du spectre
 sont les points 2D les plus proches des coordonnees specifiees
@@ -4568,6 +4570,8 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
 NIVEAU = 1
+APPARENCE =
+'DYNLIST'
 AIDE = 'Tableau donnant les ordonnees des points de sortie Seraphin du
 spectre et de dimension max 99.Les points de sortie du spectre
 sont les points 2D les plus proches des coordonnees specifiees

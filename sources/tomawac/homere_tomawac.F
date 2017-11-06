@@ -85,6 +85,11 @@
 !     READS THE STEERING FILE
 !
       CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE)
+      CALL FLUSH(6)
+      CALL SLEEP(10)
+!     CALL PLANTE(1)
+      STOP 0 
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -147,5 +152,6 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL FLUSH(6)
       STOP 0
       END
