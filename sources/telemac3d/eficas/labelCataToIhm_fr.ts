@@ -77,6 +77,10 @@
         <translation>Fichier des parametres de TOMAWAC</translation>
     </message>
     <message>
+        <source>TIDAL_MODEL_FILE_FORMAT</source>
+        <translation>Format du fichier du modele de maree</translation>
+    </message>
+    <message>
         <source>PRECONDITIONING_FOR_PPE</source>
         <translation>Preconditionnement pour ppe</translation>
     </message>

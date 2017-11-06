@@ -2721,17 +2721,12 @@ If N or PSI scheme:
 #               -----------------------------------
                 NUMBER_OF_GAUSS_POINTS_FOR_WEAK_CHARACTERISTICS = SIMP(statut ='f',
 #               -----------------------------------
-                    typ = 'TXM',
-                    into = ["6 points"],
-                    defaut = "6 points",
+                    typ = 'I',
+                    defaut = 6,
                     fr = """Voir les release notes v6.3.
-\begin{itemize}
-\item 6 : 6 points.
-\end{itemize}""",
+6 (points) est le seul choix pour TELEMAC-3D.""",
                     ang = """See release notes v6.3.
-\begin{itemize}
-\item 6: 6 points.
-\end{itemize}""",
+6 (points) is the only choice for TELEMAC-3D.""",
                 ),
 #               -----------------------------------
                 MASS_LUMPING_FOR_WEAK_CHARACTERISTICS = SIMP(statut ='o',
@@ -3421,6 +3416,27 @@ at tidal open boundary conditions.
 Default value 999999. means that the square root of
 \telkey{COEFFICIENT TO CALIBRATE TIDAL RANGE} is taken.""",
                 ),
+            ),
+#           -----------------------------------
+            TIDAL_MODEL_FILE_FORMAT = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'TXM',
+                into = ['SERAFIN?','SERAFIND','MED'],
+                defaut = 'SERAFIN?',
+                fr = """Format du \telkey{FICHIER DU MODELE DE MAREE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}""",
+                ang = """Format of the \telkey{TIDAL MODEL FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}""",
             ),
 #           -----------------------------------
             TIDAL_MODEL_FILE = SIMP(statut ='f',
@@ -5251,7 +5267,7 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).""",
             typ = 'I',
             defaut = 0,
             fr = """Donne le numero du processus de qualite d''eau
-(de 1 a 5) :
+(de 1 a 6) :
 \begin{itemize}
 \item 0 : rien ;
 \item 1 : O2 ;
@@ -5261,7 +5277,7 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).""",
 \item 5 : THERMIC ;
 \item 6 : AED2.
 \end{itemize}""",
-            ang = """Gives the water quality process number (from 1 to 5):
+            ang = """Gives the water quality process number (from 1 to 6):
 \begin{itemize}
 \item 0: nothing,
 \item 1: O2,

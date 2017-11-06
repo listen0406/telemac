@@ -31,7 +31,7 @@
 /  - LOGICAL (LOGIQUE):
 /       1-2,5-22,31-34,51-51,61-61,70-72,75-87,90-93,118     OUT OF 47
 /  - CHARACTER (CARACTERE):
-/       1-3,6-13,16-16,18-23,25-25,27-35,41-41,50-53,55-95,99-101     OUT OF 77
+/       1-3,6-13,16-23,25-25,27-35,41-41,50-53,55-95,99-101     OUT OF 78
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -4487,8 +4487,6 @@ TAILLE = 1
 DEFAUT = 6
 DEFAUT1 = 6
 MNEMO = 'NGAUSS'
-CHOIX ='6="6 points"'
-CHOIX1 ='6="6 points"'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -4496,14 +4494,10 @@ RUBRIQUE1 =
 NIVEAU = 2
 AIDE =
 'Voir les release notes v6.3.
-\begin{itemize}
-\item 6 : 6 points.
-\end{itemize}'
+6 (points) est le seul choix pour TELEMAC-3D.'
 AIDE1 =
 'See release notes v6.3.
-\begin{itemize}
-\item 6: 6 points.
-\end{itemize}'
+6 (points) is the only choice for TELEMAC-3D.'
 /
 NOM = 'MASS-LUMPING POUR LES CARACTERISTIQUES FAIBLES'
 NOM1 = 'MASS-LUMPING FOR WEAK CHARACTERISTICS'
@@ -8967,7 +8961,7 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Donne le numero du processus de qualite d''eau
-(de 1 a 5) :
+(de 1 a 6) :
 \begin{itemize}
 \item 0 : rien ;
 \item 1 : O2 ;
@@ -8978,7 +8972,7 @@ AIDE =
 \item 6 : AED2.
 \end{itemize}'
 AIDE1 =
-'Gives the water quality process number (from 1 to 5):
+'Gives the water quality process number (from 1 to 6):
 \begin{itemize}
 \item 0: nothing,
 \item 1: O2,

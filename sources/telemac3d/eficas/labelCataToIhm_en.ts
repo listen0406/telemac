@@ -933,6 +933,10 @@
         <translation>Option for tidal boundary conditions</translation>
     </message>
     <message>
+        <source>TIDAL_MODEL_FILE_FORMAT</source>
+        <translation>Tidal model file format</translation>
+    </message>
+    <message>
         <source>SCHEME_FOR_DIFFUSION_OF_K_EPSILON</source>
         <translation>Scheme for diffusion of K-epsilon</translation>
     </message>
