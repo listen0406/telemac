@@ -21,12 +21,12 @@
 -->
    <action xref="1"
        do="translate;run;cas;princi"
-       code="tomawac" target="manche.cas"
+       code="tomawac" target="tom_manche.cas"
        title="Storm : calculted geometry (double in Fortran user)"
    />
    <action xref="2"
        do="translate;run;cas;princi"
-       code="tomawac" target="manchelim.cas"
+       code="tomawac" target="tom_manchelim.cas"
        title="Storm : read geometry (simple in a file)"
    />
    <cast xref="ref1" config="oneofall" time="[-1]" type="2d:">

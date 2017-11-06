@@ -1,11 +1,12 @@
 /********************************************************************
 /             FICHIER DES PARAMETRES DE TOMAWAC
 /********************************************************************
+/MODE TROISIEME GENERATION = OUI
 /--------------------------------------------------------------------
-/     FILES
+/     FICHIERS
 /--------------------------------------------------------------------
- FORTRAN FILE = 'manche.f'
- GEOMETRY FILE = 'manche.geo'
+ FORTRAN FILE = 'limwac.f'
+ GEOMETRY FILE = 'geo_spherique.slf'
  BOUNDARY CONDITIONS FILE = 'manche.cl'
  BINARY WINDS FILE = 'vents.slf'
  WINDS FILE FORMAT = 3
@@ -20,7 +21,7 @@
 /          'HAUTEUR D''EAU   M               '
  FORMATTED FILE 1 = 'manche.lar'
 
- 2D RESULTS FILE = 'manche.slf'
+ 2D RESULTS FILE = 'manche2.slf'
  PUNCTUAL RESULTS FILE = 'manche.spe'
 /FICHIER DE REFERENCE = 'manche_V1P3.r2d'
 /--------------------------------------------------------------------
