@@ -506,9 +506,9 @@ def parseConfig_CompileTELEMAC(cfg,rescan,bypass):
    #  where can be passive, for instance
    for mod in cfgTELEMAC['ADDONES']:
       if mod not in get: get.insert(0,mod)
-   #  Delayed removal of the relevant CMDF
+   #  Delayed removal of the relevant CMDF - exception made for mascaret
    for mod in tbd:
-      if mod in get:
+      if mod in get and mod != 'mascaret':
          for fle in tbd[mod]: remove(fle)
 
    cfgTELEMAC['COMPILER'].update({'MODULES':get})
@@ -1014,10 +1014,10 @@ def getFolders_ModulesTELEMAC(root,rescan,bypass):
             if moddir not in ['utils']:
                for fle in filenames :
                   f = path.splitext(fle)
-                  if f[len(f)-1].lower() in ['.f','.f90']:      # /!\ you found a source file
-                     if not moddir in modules: modules.update({moddir:{'path':subpath,'files':[fle],'cmdfs':[]}})
-                     elif not 'files' in modules[moddir]: modules[moddir].update({'files':[fle]})
-                     else: modules[moddir]['files'].append(fle)
+                  if f[len(f)-1].lower() in ['.f','.f90','.c']:       # /!\ you found a source file
+                     if not moddir in modules: modules.update({moddir:{'path':modroot,'files':[path.join(subpath,fle).replace(modroot,'')[1:]],'cmdfs':[]}})
+                     elif not 'files' in modules[moddir]: modules[moddir].update({'files':[path.join(subpath,fle).replace(modroot,'')[1:]]})
+                     else: modules[moddir]['files'].append(path.join(subpath,fle).replace(modroot,'')[1:])
             else:
                for fle in filenames:
                   f = path.splitext(fle)

@@ -529,7 +529,7 @@ def parsePrincipalWrap(lines):
    if proc :
       name = proc.group('after')
       resu = proc.group('result')
-      objt = proc.group('object')
+      objt = proc.group('object').split()[-1]
       typ = proc.group('type').strip()
       if ( typ != '' ):
          if not re.match(typ_name,typ):
