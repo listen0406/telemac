@@ -105,6 +105,7 @@
       DOUBLE PRECISION DELTA1,DELTA2
 !
       DOUBLE PRECISION PI
+      DOUBLE PRECISION, PARAMETER:: EPSL=1.D-12
 !
 !-----------------------------------------------------------------------
 !
@@ -190,6 +191,28 @@
           ANGBUS(N,1) = ANG1*PI/180.D0
           ANGBUS(N,2) = ANG2*PI/180.D0
         ENDIF
+        IF(SORBUS(N).GT.0) THEN
+          XSOR=MESH%X%R(SORBUS(N))
+          YSOR=MESH%Y%R(SORBUS(N))
+        ELSE
+          XSOR=0.D0
+          YSOR=0.D0
+        ENDIF
+        IF(NCSIZE.GT.1) THEN
+          XENT=P_DMAX(XENT)+P_DMIN(XENT)
+          YENT=P_DMAX(YENT)+P_DMIN(YENT)
+          XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
+          YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
+        ENDIF
+        DX  = XSOR-XENT
+        DY  = YSOR-YENT
+        ANG = ATAN(DY/MAX(DX,EPSL))
+        ANGBUS(N,1) = ANG
+        ANGBUS(N,2) = ANG
+! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW
+! FROM THE DATA FILE
+!        ANGBUS(N,1) = ANG1*PI/180.D0
+!        ANGBUS(N,2) = ANG2*PI/180.D0
       ENDDO !  N
 !
       GO TO 1000
