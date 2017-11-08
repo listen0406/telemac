@@ -1041,8 +1041,8 @@
         <translation>Convection</translation>
     </message>
     <message>
-        <source>INFORMATION_ABOUT_SPALART_ALLMARAS_MODEL</source>
-        <translation>Information sur le modele spalart-allmaras</translation>
+        <source>VOLUMES_DELWAQ_FILE</source>
+        <translation>Fichier DELWAQ des volumes</translation>
     </message>
     <message>
         <source>ABSCISSAE_OF_SOURCES</source>
@@ -1077,8 +1077,8 @@
         <translation>Conditions d'humidite precedente</translation>
     </message>
     <message>
-        <source>VOLUMES_DELWAQ_FILE</source>
-        <translation>Fichier DELWAQ des volumes</translation>
+        <source>INFORMATION_ABOUT_SPALART_ALLMARAS_MODEL</source>
+        <translation>Information sur le modele spalart-allmaras</translation>
     </message>
     <message>
         <source>VELOCITY_FOR_DELWAQ</source>

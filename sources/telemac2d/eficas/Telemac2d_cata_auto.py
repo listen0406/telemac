@@ -4102,17 +4102,25 @@ variables belong to the other code and are given back in the results
 file.""",
     ),
 #   -----------------------------------
+    COUPLING_DIRECTORY = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'TXM',
+        defaut = '',
+        fr = """Nom complet du dossier d echange des fichiers
+ pour couplage de codes""",
+        ang = """Name with full path of the directory where the files will
+ be exchanged for coupling""",
+    ),
+#   -----------------------------------
     DELWAQ = FACT(statut='o',
 #   -----------------------------------
 #       -----------------------------------
-        COUPLING_DIRECTORY = SIMP(statut ='f',
+        DELWAQ_STEERING_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM',
+            typ = ('Fichier','All Files (*)','Sauvegarde'),
             defaut = '',
-            fr = """Nom complet du dossier d echange des fichiers
- pour couplage de codes""",
-            ang = """Name with full path of the directory where the files will
- be exchanged for coupling""",
+            fr = """Fichier de resultats pour le couplage avec Delwaq""",
+            ang = """Results file for coupling with Delwaq""",
         ),
 #       -----------------------------------
         DELWAQ_PRINTOUT_PERIOD = SIMP(statut ='f',
@@ -4121,6 +4129,30 @@ file.""",
             defaut = 1,
             fr = """Periode de sortie des resultats pour Delwaq""",
             ang = """Printout period for Delwaq file""",
+        ),
+#       -----------------------------------
+        EXCHANGES_BETWEEN_NODES_DELWAQ_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            defaut = '',
+            fr = """Fichier de resultats pour le couplage avec Delwaq""",
+            ang = """Results file for coupling with Delwaq""",
+        ),
+#       -----------------------------------
+        NODES_DISTANCES_DELWAQ_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            defaut = '',
+            fr = """Fichier de resultats pour le couplage avec Delwaq""",
+            ang = """Results file for coupling with Delwaq""",
+        ),
+#       -----------------------------------
+        BOTTOM_SURFACES_DELWAQ_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            defaut = '',
+            fr = """Fichier de resultats pour le couplage avec Delwaq""",
+            ang = """Results file for coupling with Delwaq""",
         ),
 #       -----------------------------------
         VOLUMES_DELWAQ_FILE = SIMP(statut ='f',
@@ -4147,46 +4179,6 @@ file.""",
             ang = """Results file for coupling with Delwaq""",
         ),
 #       -----------------------------------
-        SALINITY_DELWAQ_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
-            defaut = '',
-            fr = """Fichier de resultats pour le couplage avec Delwaq""",
-            ang = """Results file for coupling with Delwaq""",
-        ),
-#       -----------------------------------
-        BOTTOM_SURFACES_DELWAQ_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
-            defaut = '',
-            fr = """Fichier de resultats pour le couplage avec Delwaq""",
-            ang = """Results file for coupling with Delwaq""",
-        ),
-#       -----------------------------------
-        EXCHANGES_BETWEEN_NODES_DELWAQ_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
-            defaut = '',
-            fr = """Fichier de resultats pour le couplage avec Delwaq""",
-            ang = """Results file for coupling with Delwaq""",
-        ),
-#       -----------------------------------
-        NODES_DISTANCES_DELWAQ_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
-            defaut = '',
-            fr = """Fichier de resultats pour le couplage avec Delwaq""",
-            ang = """Results file for coupling with Delwaq""",
-        ),
-#       -----------------------------------
-        TEMPERATURE_DELWAQ_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)','Sauvegarde'),
-            defaut = '',
-            fr = """Fichier de resultats pour le couplage avec Delwaq""",
-            ang = """Results file for coupling with Delwaq""",
-        ),
-#       -----------------------------------
         VELOCITY_DELWAQ_FILE = SIMP(statut ='f',
 #       -----------------------------------
             typ = ('Fichier','All Files (*)','Sauvegarde'),
@@ -4203,7 +4195,7 @@ file.""",
             ang = """Results file for coupling with Delwaq""",
         ),
 #       -----------------------------------
-        DELWAQ_STEERING_FILE = SIMP(statut ='f',
+        TEMPERATURE_DELWAQ_FILE = SIMP(statut ='f',
 #       -----------------------------------
             typ = ('Fichier','All Files (*)','Sauvegarde'),
             defaut = '',
@@ -4211,20 +4203,12 @@ file.""",
             ang = """Results file for coupling with Delwaq""",
         ),
 #       -----------------------------------
-        SALINITY_FOR_DELWAQ = SIMP(statut ='f',
+        SALINITY_DELWAQ_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = bool,
-            defaut = False,
-            fr = """Decide de la sortie de la salinite pour Delwaq""",
-            ang = """Triggers output of salinity for Delwaq""",
-        ),
-#       -----------------------------------
-        TEMPERATURE_FOR_DELWAQ = SIMP(statut ='f',
-#       -----------------------------------
-            typ = bool,
-            defaut = False,
-            fr = """Decide de la sortie de la temperature pour Delwaq""",
-            ang = """Triggers output of temperature for Delwaq""",
+            typ = ('Fichier','All Files (*)','Sauvegarde'),
+            defaut = '',
+            fr = """Fichier de resultats pour le couplage avec Delwaq""",
+            ang = """Results file for coupling with Delwaq""",
         ),
 #       -----------------------------------
         VELOCITY_FOR_DELWAQ = SIMP(statut ='f',
@@ -4241,6 +4225,22 @@ file.""",
             defaut = False,
             fr = """Decide de la sortie du coefficient de diffusion pour Delwaq""",
             ang = """Triggers output of diffusion for Delwaq""",
+        ),
+#       -----------------------------------
+        TEMPERATURE_FOR_DELWAQ = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Decide de la sortie de la temperature pour Delwaq""",
+            ang = """Triggers output of temperature for Delwaq""",
+        ),
+#       -----------------------------------
+        SALINITY_FOR_DELWAQ = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Decide de la sortie de la salinite pour Delwaq""",
+            ang = """Triggers output of salinity for Delwaq""",
         ),
     ),
 #   -----------------------------------
