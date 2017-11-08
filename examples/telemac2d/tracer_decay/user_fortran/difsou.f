@@ -3,9 +3,9 @@
 !                    *****************
 !
      &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
-     & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NSIPH,ENTSIP,SORSIP,
-     & DSIP,TSIP,NBUSE,ENTBUS,SORBUS,DBUS,TBUS,NWEIRS,TYPSEUIL,
-     & N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,TWEIRB)
+     & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
+     & DBUS,TBUS,NWEIRS,TYPSEUIL,N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,
+     & TWEIRB)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -98,10 +98,8 @@
 !| AT             |-->| TIME IN SECONDS
 !| DBUS           |-->| DISCHARGE OF TUBES.
 !| DSCE           |-->| DISCHARGE OF POINT SOURCES
-!| DSIP           |-->| DISCHARGE OF CULVERT.
 !| DT             |-->| TIME STEP
 !| ENTBUS         |-->| INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
-!| ENTSIP         |-->| INDICES OF ENTRY OF PIPE IN GLOBAL NUMBERING
 !| FAC            |-->| IN PARALLEL :
 !|                |   | 1/(NUMBER OF SUB-DOMAINS OF THE POINT)
 !| HPROP          |-->| PROPAGATION DEPTH
@@ -109,13 +107,11 @@
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| NBUSE          |-->| NUMBER OF TUBES
+!| NBUSE          |-->| NUMBER OF CULVERTS
 !| NREJET         |-->| NUMBER OF POINT SOURCES.
-!| NSIPH          |-->| NUMBER OF CULVERTS
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| NWEIRS         |-->| NUMBER OF WEIRS
 !| SORBUS         |-->| INDICES OF TUBES EXITS IN GLOBAL NUMBERING
-!| SORSIP         |-->| INDICES OF PIPES EXITS IN GLOBAL NUMBERING
 !| TBUS           |-->| VALUES OF TRACERS AT TUBES EXTREMITY
 !| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
 !| TEXP           |-->| EXPLICIT SOURCE TERM.
@@ -125,7 +121,6 @@
 !| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
 !|                |   | IN TRACER EQUATION, EQUAL TO:
 !|                |   | TSCE - ( 1 - TETAT ) TN
-!| TSIP           |-->| VALUES OF TRACERS AT CULVERT EXTREMITY
 !| TWEIRA         |-->| VALUES OF TRACERS ON SIDE A OF WEIR
 !| TWEIRB         |-->| VALUES OF TRACERS ON SIDE B OF WEIR
 !| TYPSEUIL       |-->| TYPE OF WEIRS (IF = 2, WEIRS TREATED AS SOURCES POINTS)
@@ -152,18 +147,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN)    :: ISCE(*),NREJET,NTRAC
-      INTEGER          , INTENT(IN)    :: NSIPH,NBUSE,NWEIRS
+      INTEGER          , INTENT(IN)    :: NBUSE,NWEIRS
       INTEGER          , INTENT(IN)    :: N_NGHB_W_NODES
-      INTEGER          , INTENT(IN)    :: ENTSIP(NSIPH),SORSIP(NSIPH)
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
       INTEGER          , INTENT(IN)    :: FAC(*)
       LOGICAL          , INTENT(INOUT) :: YASMI(*)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
-      DOUBLE PRECISION , INTENT(IN)    :: DSIP(NSIPH),DBUS(NBUSE)
+      DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
       DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,TSIP,TBUS
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,TBUS
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: TWEIRA,TWEIRB
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: NDGA1,NDGB1
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TSCEXP,TEXP,TIMP
@@ -201,7 +195,7 @@
 !-----------------------------------------------------------------------
 !     INITIALIALIZATION OF YASMI
       IF(LT.EQ.1)THEN
-        DO ITRAC=1,NTRA   
+        DO ITRAC=1,NTRA
           IF(LOITRAC(ITRAC).EQ.0) THEN
             YASMI(ITRAC)=.FALSE.
           ELSEIF(LOITRAC(ITRAC).EQ.1) THEN
@@ -315,41 +309,6 @@
 !
         ENDIF
 !
-        IF(NSIPH.GT.0) THEN
-          DO I = 1 , NSIPH
-            IR = ENTSIP(I)
-            IF(IR.GT.0) THEN
-              IF(NCSIZE.GT.1) THEN
-!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
-                MASSOU(ITRAC)=MASSOU(ITRAC)-DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(I)*FAC(IR)
-              ELSE
-                MASSOU(ITRAC)=MASSOU(ITRAC)-DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(I)
-              ENDIF
-              TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &           TSIP%ADR(ITRAC)%P%R(I) -
-     &           (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
-            IR = SORSIP(I)
-            IF(IR.GT.0) THEN
-              IF(NCSIZE.GT.1) THEN
-!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
-                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(NSIPH+I)*FAC(IR)
-              ELSE
-                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(NSIPH+I)
-              ENDIF
-              TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &           TSIP%ADR(ITRAC)%P%R(NSIPH+I) -
-     &           (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
-          ENDDO
-        ENDIF
-!
         IF(NBUSE.GT.0) THEN
           DO I = 1 , NBUSE
             IR = ENTBUS(I)
@@ -422,7 +381,7 @@
 !     &                                            WAQPROCESS.EQ.3))THEN
 !                  H1   = HPROP%R(IR)
 !                  TRUP = TN%ADR(NTRAC-WAQTR+1)%P%R(IR)
-!                  IF(NCSIZE.GT.1)THEN 
+!                  IF(NCSIZE.GT.1)THEN
 !                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
 !                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
 !                  ENDIF
@@ -435,7 +394,7 @@
 !                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
 !     &                                            WAQPROCESS.EQ.3))THEN
 !                  H2  = HPROP%R(IR)
-!                  IF(NCSIZE.GT.1)THEN 
+!                  IF(NCSIZE.GT.1)THEN
 !                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
 !                  ENDIF
 !                ENDIF
@@ -451,12 +410,12 @@
 !     &                             IR,NTRAC)
 
 !                ENDIF
-!              ENDIF               
+!              ENDIF
           ENDDO
         ENDIF
 !
         IF(NCSIZE.GT.1.AND.
-     &     (NREJET.GT.0.OR.NSIPH.GT.0.OR.NBUSE.GT.0.OR.
+     &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.
      &     (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
            MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
         ENDIF
