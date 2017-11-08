@@ -2735,21 +2735,12 @@ If N or PSI scheme:
 #               -----------------------------------
                 NUMBER_OF_GAUSS_POINTS_FOR_WEAK_CHARACTERISTICS = SIMP(statut ='f',
 #               -----------------------------------
-                    typ = 'TXM',
-                    into = ["1 point","3 points","6 points"],
-                    defaut = "3 points",
+                    typ = 'I',
+                    defaut = 6,
                     fr = """Voir les release notes v6.3.
-\begin{itemize}
-\item 1 : 1 point,
-\item 3 : 3 points,
-\item 6 : 6 points.
-\end{itemize}""",
+6 (points) est le seul choix pour TELEMAC-3D.""",
                     ang = """See release notes v6.3.
-\begin{itemize}
-\item 1: 1 point,
-\item 3: 3 points,
-\item 6: 6 points.
-\end{itemize}""",
+6 (points) is the only choice for TELEMAC-3D.""",
                 ),
 #               -----------------------------------
                 MASS_LUMPING_FOR_WEAK_CHARACTERISTICS = SIMP(statut ='o',
@@ -5269,7 +5260,7 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).""",
             typ = 'I',
             defaut = 0,
             fr = """Donne le numero du processus de qualite d''eau
-(de 1 a 5) :
+(de 1 a 6) :
 \begin{itemize}
 \item 0 : rien ;
 \item 1 : O2 ;
@@ -5279,7 +5270,7 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).""",
 \item 5 : THERMIC ;
 \item 6 : AED2.
 \end{itemize}""",
-            ang = """Gives the water quality process number (from 1 to 5):
+            ang = """Gives the water quality process number (from 1 to 6):
 \begin{itemize}
 \item 0: nothing,
 \item 1: O2,
