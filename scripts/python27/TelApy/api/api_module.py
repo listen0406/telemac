@@ -878,12 +878,12 @@ class ApiModule(object):
 
         return res
 
-    def set_on_range(self, varname, values, irange, jrange="", krange=""):
+    def set_on_range(self, varname, value, irange, jrange="", krange=""):
         """
         Retrieves the values of the variable on the range given as argument
 
         @param varname Name of the variable
-        @param values Numpy array containing the values on the ranges
+        @param value  Value to apply on the ranges
         @param irange Range for index i (first dimension)
         @param jrange Range for index j (second dimension)
         @param krange Range for index k (third dimension)
@@ -900,14 +900,9 @@ class ApiModule(object):
             # Decoding ranges
             my_irange = decode_range(irange)
 
-            # Checking that values has the proper shape
-            if values.shape != (len(my_irange),):
-                raise Exception("Error in shape of values is %s should be %s"\
-                                 %(str(values.shape), str((len(irange),))))
-
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
-                self.set(varname, values[i], i=val_i)
+                self.set(varname, value, i=val_i)
 
         elif ndim == 2:
             # Checking range
@@ -919,16 +914,10 @@ class ApiModule(object):
             my_irange = decode_range(irange)
             my_jrange = decode_range(jrange)
 
-            # Checking that values has the proper shape
-            if values.shape != (len(irange), len(jrange)):
-                raise Exception("Error in shape of values is %s should be %s"\
-                                 %(str(values.shape),
-                                   str((len(irange), len(jrange)))))
-
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
                 for j, val_j in enumerate(my_jrange):
-                    self.set(varname, values[i, j], i=val_i, j=val_j)
+                    self.set(varname, value, i=val_i, j=val_j)
 
         elif ndim == 3:
             # Checking range
@@ -943,17 +932,11 @@ class ApiModule(object):
             my_jrange = decode_range(jrange)
             my_krange = decode_range(krange)
 
-            # Checking that values has the proper shape
-            if values.shape != (len(irange), len(jrange), len(krange)):
-                raise Exception("Error in shape of values is %s should be %s"\
-                                %(str(values.shape),
-                                  str((len(irange), len(jrange), len(krange)))))
-
             # Looping on all indexes
             for i, val_i in enumerate(my_irange):
                 for j, val_j in enumerate(my_jrange):
                     for k, val_k in enumerate(my_krange):
-                        self.set(varname, values[i, j, k], i=val_i,
+                        self.set(varname, value, i=val_i,
                                  j=val_j, k=val_k)
         else:
             raise Exception("Setting range of a 0d variable!!\n\
@@ -978,12 +961,11 @@ class ApiModule(object):
             print( self.get_error_message() )
             raise Exception('Error: no deletion')
 
-        # Running partitionning step if in parallel
-        if(self.comm != 0):
-            if(self.comm.Get_size()>1):
-                if(self.comm.Get_rank()==0):
-                    self.concatenation_step()
-                self.comm.Barrier()
+        # Running merging step if in parallel
+        if self.ncsize > 1:
+            if self.rank == 0:
+                self.concatenation_step()
+            self.comm.Barrier()
         return ierr
 
     def generate_var_info(self):

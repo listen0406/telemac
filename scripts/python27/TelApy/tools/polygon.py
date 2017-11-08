@@ -72,6 +72,21 @@ def is_in_polygon(pt_x, pt_y, poly):
 
     return (nsect % 2) == 1
 
+def import_poly_from_file(filename, sep=','):
+    """
+    import the polygon coordinates from file
+
+    param filename File which contains the polygon coordinates
+    param poly List of the points representing the polygon
+    """
+    # Building polygon from file
+    poly = []
+    with open(filename,'r') as fle:
+       for line in fle:
+        x,y = line.split(sep)
+        poly.append( (float(x), float(y)) )
+    return poly
+
 if __name__ == "__main__":
     MY_POLY = [(0.0, 0.0), (0.0, 1.0), (1.0, 2.0), (2.0, 2.0), (2.0, 0.0)]
     print( repr(is_in_polygon(1.0, 1.0, MY_POLY)) + ' True' )

@@ -7,8 +7,9 @@
 
     Copyright EDF 2016
 """
-from os import linesep
+from os import linesep, path
 import types
+from TelApy.tools.polygon import import_poly_from_file
 
 # Template for the Python script of a study
 study_template =\
@@ -17,14 +18,78 @@ study_template =\
 # Class {module} import
 from TelApy.api.t2d import {module}
 from mpi4py import MPI
-import os
+
+TMP_DIR_NAME = 'tmp_'
+
+def create_tmp_folder(tmp_path,data_path):
+    "Creating temporary folder and copying input files folder"
+    import string, random
+    from os import sep, mkdir, walk
+    from shutil import copy, copytree
+    #
+    liste_char = string.ascii_letters+string.digits
+    compteur = 7
+    random_string = ""
+    for i in range(compteur):
+        random_string += liste_char[random.randint(0,len(liste_char)-1)]
+    tmp_dir = tmp_path + sep + TMP_DIR_NAME + str(random_string)
+    mkdir(tmp_dir)
+
+    # Copying all that is in the case dir into temporary folder
+    _, subdirs, files = walk(data_path).next()
+    for fle in files:
+        copy(data_path+sep+fle, tmp_dir)
+    for subdir in subdirs:
+        copytree(data_path+sep+subdir, tmp_dir+sep+subdir)
+
+    return tmp_dir, random_string
+
+def delete_tmp_folder(tmp_path, res_path, random_string, res_file):
+    "Removing temporary folder and copying back result file"
+    from os import path
+    from shutil import copy, rmtree
+    #
+    copy(path.join(tmp_path, 'input.txt'),
+         path.join(res_path, 'input_'+random_string+'.txt'))
+    copy(path.join(tmp_path, 'output.txt'),
+         path.join(res_path, 'output_'+random_string+'.txt'))
+    root, ext = path.splitext(res_file)
+    copy(path.join(tmp_path, res_file),
+         path.join(res_path, root+'_'+random_string+ext))
+
+    rmtree(tmp_path)
+
+def dump_input_data({inputs}):
+    "Dumping input data into a input.txt file"
+    input_file = 'input.txt'
+    with open(input_file,'w') as f:
+        f.write('#{input_names}\\n'.replace(',', ' '))
+        for iput in [{input_names}]:
+            f.write(str(iput)+' ')
+
+def dump_output_data({outputs}, res_file):
+    "Dumping output data into a input.txt file"
+    "Creating temporary folder and copying input files folder"
+    output_file = 'output.txt'
+    with open(output_file,'w') as f:
+        f.write('#{outputs}\\n'.replace(',', ' '))
+        for output in [{outputs}]:
+            f.write(str(output)+' ')
+        f.write(res_file)
 
 def study_function({inputs}):
+    from os import path, sep, chdir
     comm = MPI.COMM_WORLD
-    # Moving to the study folder (folder containing the steering file)
-    os.chdir(os.path.dirname('{steering_file}'))
+    steering_file = path.basename('{steering_file}')
+    case_dir = path.dirname('{steering_file}')
+    user_fortran = None if '{user_fortran}' == 'None' else '{user_fortran}'.replace(case_dir+sep,'')
+    # Creating a temporary folder to run the study
+    tmp_dir, random_string = create_tmp_folder('{working_dir}', case_dir)
+    # Moving to the study folder
+    chdir(tmp_dir)
+    dump_input_data({input_names})
     # Creation of the instance {module}
-    my_case = {module}('{steering_file}', user_fortran='{user_fortran}', comm=comm)
+    my_case = {module}(steering_file, user_fortran=user_fortran, comm=comm)
     {run_config_getset}
     # Reading the steering file informations
     my_case.set_case()
@@ -40,6 +105,9 @@ def study_function({inputs}):
     {run_finalize_getset}
     # Instance delete
     del(my_case)
+    dump_output_data({outputs}, res_file)
+    # Creating a temporary folder to run the study
+    tmp_dir = delete_tmp_folder(tmp_dir, '{res_path}', random_string, res_file)
 
     return {outputs}
 
@@ -99,12 +167,16 @@ def generate_set(input_variable):
     if 'INDEX' in input_variable['VAR_INFO']['ZONE_DEF']:
         i, j, k = input_variable['VAR_INFO']['ZONE_DEF']['INDEX']
         string = "my_case.set('%s', %s, i=%i, j=%i, k=%i)"%(var_name, name, i, j, k)
-    elif 'RANGE' in input_variable:
-        # TODO: See how to handle ranges
-        string = "my_case.set_on_range('%s', '%s')"%(name, var_name, i, j, k)
-    elif 'POLYGON' in input_variable:
+    elif 'RANGE' in input_variable['VAR_INFO']['ZONE_DEF']:
+        irange = input_variable['VAR_INFO']['ZONE_DEF']['RANGE']
+        string = "my_case.set_on_range('%s', %s, '%s')"%(var_name, name, irange)
+    elif 'POLYGON_FILE' in input_variable['VAR_INFO']['ZONE_DEF']:
+        poly_file = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON_FILE']['FILE_NAME']
+        poly_sep = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON_FILE']['SEPARATOR']
+        poly = import_poly_from_file(poly_file, poly_sep)
+        string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name, name, str(poly))
+    elif 'POLYGON' in input_variable['VAR_INFO']['ZONE_DEF']:
         poly = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON']
-        # TODO: Check type of poly
         string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name, name, str(poly))
     else:
         raise Exception("Missing Zone definition")
@@ -195,6 +267,54 @@ def build_var_info(jdc):
 
     del(t2d)
 
+def get_result_keyword(module):
+    """
+    Get the keyword for the result file
+
+    @param module Module of TELEMAC-MACARET
+    """
+    if module == 'Telemac2d':
+        key_name = 'MODEL.RESULTFILE'
+    else:
+        raise Exception(["module "+module+" is not handled by generate_study yet!"])
+
+    return key_name
+
+def get_result_file(module):
+    """
+    Generate the Api command to set the result file name
+
+    @param module Module of TELEMAC-MACARET
+    @param res_file Name of the new result file
+    """
+
+    key_name = get_result_keyword(module)
+
+    var = {'NAME':'res_file',
+           'VAR_INFO':{'VAR_NAME':key_name,
+                       'ZONE_DEF':{'INDEX':(0,0,0)}
+                       }
+          }
+    return generate_get(var)
+
+def set_result_file(module, res_file):
+    """
+    Generate the Api command to set the result file name
+
+    @param module Module of TELEMAC-MACARET
+    @param res_file Name of the new result file
+    """
+
+    key_name = get_result_keyword(module)
+
+    var = {'NAME':'tmpname',
+           'VAR_INFO':{'VAR_NAME':key_name,
+                       'ZONE_DEF':{'INDEX':(0,0,0)}
+                       }
+          }
+    return generate_set(var).replace('tmpname',"'{}'".format(res_file))
+
+
 def generate_study_script(jdc):
     """
     Builds a study function from an Eficas dictionary
@@ -215,8 +335,16 @@ def generate_study_script(jdc):
 
     inputs = ["%s=%s"%input_data for input_data in zip(input_names, input_val)]
 
+    # Adding result file if in the catalog
+    res_folder = jdc.get('RESULT_FOLDER', path.dirname(steering_file))
+
+    if 'RESULTS_FILE_NAME' in jdc:
+        getset[RUN_READ_CASE_POS] += set_result_file(module, jdc['RESULTS_FILE_NAME']) + linesep + ' '*4
+    getset[RUN_READ_CASE_POS] += get_result_file(module) + linesep + ' '*4
+
     my_study = study_template.format(\
             inputs=", ".join(inputs),\
+            input_names=", ".join(input_names),\
             outputs=", ".join(output_names),\
             module=module,\
             steering_file=steering_file,\
@@ -225,7 +353,9 @@ def generate_study_script(jdc):
             run_read_case_getset=getset[RUN_READ_CASE_POS],\
             run_init_getset=getset[RUN_INIT_POS] + getset[RUN_ALLOCATION_POS],\
             run_timestep_getset=getset[RUN_TIMESTEP_POS],\
-            run_finalize_getset=getset[RUN_FINALIZE_POS])
+            run_finalize_getset=getset[RUN_FINALIZE_POS],\
+            working_dir=jdc['WORKING_DIRECTORY'],\
+            res_path=res_folder)
 
     return my_study
 
@@ -273,7 +403,7 @@ def generate_study_yacs(jdc):
     # Creating function node
     node0 = r.createFuncNode("","STUDY")
     bloc0.edAddChild(node0)
-    node0.setFname("my_study")
+    node0.setFname("study_function")
     node0.setScript(python_script)
     node0.setExecutionMode("remote")
     node0.setContainer(cont)
