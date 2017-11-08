@@ -22,14 +22,13 @@
 /   (3) dans la rubrique CONDITIONS INITIALES :                      /
 /   - COTE INITIALE DU PLAN D'EAU AU REPOS : niveau marin par rapport/
 /          au Zero Hydrographique (metres)                           /
-/   et éventuellement :                                              /
+/   et eventuellement :                                              /
 /   - FREQUENCE DE PIC INITIALE : meme valeur qu'aux limites         /
 /   - DIRECTION PRINCIPALE 1 INITIALE : meme valeur qu'aux limites   /
 /                                                                    /
 /   NE PAS TOUCHER AUX AUTRES MOTS-CLES QUI SONT CORRECTS A PRIORI.  /
 /                                                                    /
 /********************************************************************/
-/PROCESSEURS PARALLELES = 2
 /DEBUGGER = 1
 /--------------------------------------------------------------------/
 /     FICHIERS

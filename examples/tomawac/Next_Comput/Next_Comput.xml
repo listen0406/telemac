@@ -21,12 +21,12 @@
 -->
    <action xref="1"
        do="translate;run;cas;princi"
-       code="tomawac" target="next_comput.cas"
+       code="tomawac" target="tom_next_comput.cas"
        title="Next_Comput scalar mode"
    />
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
-       code="tomawac" target="next_comput.cas"
+       code="tomawac" target="tom_next_comput.cas"
        title="Next_Comput parallel mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
