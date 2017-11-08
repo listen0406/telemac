@@ -31,12 +31,12 @@
    />
    <action xref="3"
        do="translate;run;cas;princi"
-       code="tomawac" target="tom_littoral.cas"
+       code="tomawac" target="tom_3Dlittoral.cas"
        title="littoral3D T3D+TOM scalar mode"
    />
    <action xref="4"
        do="translate;run;cas;princi" ncsize="4"
-       code="tomawac" target="tom_littoral.cas"
+       code="tomawac" target="tom_3Dlittoral.cas"
        title="littoral3D T3D+TOM parallel mode"
    />
 <!--    <action xref="post"
