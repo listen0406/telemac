@@ -26,8 +26,9 @@
 from __future__ import absolute_import
 from __future__ import print_function
 
-import sys,os
-from os import path, listdir, system, chdir
+import sys
+from os import path, listdir, system, chdir, environ, remove
+from argparse import ArgumentParser
 import shutil
 import re
 
@@ -59,6 +60,13 @@ class bcolors:
         BOLD = '\033[1m'
         UNDERLINE = '\033[4m'
 
+PREFIX = {'telemac2d':'t2d',
+          'telemac3d':'t3d',
+          'tomawac':'tom',
+          'sisyphe':'sis',
+          'artemis':'art',
+          'waqtel':'waq'}
+
 def clean_up_diff(cas_file, eficas_cas_file, tmp_diff):
     """
     Remove obsolete lines from diff
@@ -77,9 +85,8 @@ def clean_up_diff(cas_file, eficas_cas_file, tmp_diff):
     return new_diff
 
 
-def validate_catalog(module, val_folder, rootDir, leger, lang=''):
-    """
-    """
+def validate_catalog(module, val_folder, rootDir, leger, lng=''):
+    sys.argv = ['reecrit_cas_en_comm.py']
     app = QApplication(sys.argv)
     print(" "*2,"~> For module",val_folder)
     examples_dir = path.join(rootDir,'examples',val_folder)
@@ -94,17 +101,20 @@ def validate_catalog(module, val_folder, rootDir, leger, lang=''):
         for case in sorted(listdir(example_dir)):
             if case.endswith('.cas') and \
                "_reecrit" not in case and \
-               case[0:3] == "t2d" and \
+               case[0:3] == PREFIX[module] and \
                "_reecrit" not in case and \
                "_ori" not in case:
                 # Adding lang extension (.fr for translated french case)
-                mycase = case + lang
+                ext_lang = '.fr' if lng == 'fr' else ''
+                mycase = case + ext_lang
                 print(" "*6,"~> For test case ",mycase)
 
                 root, ext = path.splitext(case)
-                if lang != '':
+                if lng == 'fr':
+                    lang = 'fr'
                     ori = "_ori_fr"
                 else:
+                    lang = ''
                     ori = "_ori"
                 ori_case = root + ori + ".cas"
                 if leger:
@@ -128,7 +138,7 @@ def validate_catalog(module, val_folder, rootDir, leger, lang=''):
                         ou = '.',
                         cr=False,
                         leger=leger,
-                        langue=lang[1:])
+                        langue=lang)
                 except Exception as e:
                     print(e)
                     crashed.append(mycase)
@@ -157,13 +167,13 @@ def validate_catalog(module, val_folder, rootDir, leger, lang=''):
                     continue
 
                 # Clean up of files
-                os.remove(ori_case)
-                os.remove(eficas_case)
-                os.remove(run_log)
-                os.remove(run_eficas_log)
-                os.remove(tmp_diff_file)
-                if os.path.exists("out_user_fortran"):
-                    os.remove("out_user_fortran")
+                remove(ori_case)
+                remove(eficas_case)
+                remove(run_log)
+                remove(run_eficas_log)
+                remove(tmp_diff_file)
+                if path.exists("out_user_fortran"):
+                    remove("out_user_fortran")
                 shutil.rmtree(ori_case+"_dir")
                 shutil.rmtree(eficas_case+"_dir")
 
@@ -176,13 +186,36 @@ def validate_catalog(module, val_folder, rootDir, leger, lang=''):
         print("The following test in",val_folder," have a difference with normal run:",different)
 
 if __name__ == "__main__":
+    parser = ArgumentParser()
+    parser.add_argument(\
+       "-m", "--module",
+       dest="module",
+       help="specify on which module to run the eficas validation ")
+    parser.add_argument(\
+       "-f", "--folder",
+       dest="folder",
+       default='',
+       help="specify in which example folder to run the eficas validation (Default the module one)")
+    parser.add_argument(\
+       "-l", "--light",
+       action='store_true',
+       dest="light",
+       help="Have eficas export steering file in light format")
+    parser.add_argument(\
+       "-r", "--root_dir",dest="root_dir",default='',
+       help="specify the root, default is taken from config file" )
+    parser.add_argument(\
+       "--lng",dest="lng",default='ang',
+       help="specify the language in which the test cases are" )
+
+    args = parser.parse_args()
     # Testing Telemac2d english test cases
-    validate_catalog('telemac2d','telemac2d','/home/B61570/opentelemac/git/trunk', leger=False)
-    #validate_catalog('telemac2d','telemac2d','/home/B61570/opentelemac/git/trunk', leger=True)
+    if args.root_dir == '':
+        root_dir = environ['HOMETEL']
+    else:
+        root_dir = args.root_dir
+    if args.folder == '':
+        args.folder = args.module
 
-    # Testing Telemac2d french test cases
-    # Need to have run validation first so translated cases are created
-    #system("bash copy_fr_case.sh ~/opentelemac/git/trunk/examples/telemac2d")
-    #validate_catalog('telemac2d','telemac2d','/home/B61570/opentelemac/git/trunk', False, lang='.fr')
 
-    #validate_catalog('telemac2d','sisyphe','/home/B61570/opentelemac/git/trunk', False)
+    validate_catalog(args.module, args.folder, root_dir, leger=args.light, lng=args.lng)
