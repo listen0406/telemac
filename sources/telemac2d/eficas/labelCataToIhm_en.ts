@@ -209,8 +209,8 @@
         <translation>Prescribed tracers values</translation>
     </message>
     <message>
-        <source>MAXIMUM_NUMBER_OF_ITERATIONS_FOR_SOLVER</source>
-        <translation>Maximum number of iterations for solver</translation>
+        <source>RESULT_FILE_IN_LONGITUDE_LATITUDE</source>
+        <translation>Result file in longitude-latitude</translation>
     </message>
     <message>
         <source>FLUXLINE</source>
@@ -409,6 +409,10 @@
         <translation>Number of sub-steps of distributive schemes</translation>
     </message>
     <message>
+        <source>MAXIMUM_NUMBER_OF_ITERATIONS_FOR_SOLVER</source>
+        <translation>Maximum number of iterations for solver</translation>
+    </message>
+    <message>
         <source>SPACING_OF_ROUGHNESS_ELEMENTS</source>
         <translation>Spacing of roughness elements</translation>
     </message>
@@ -579,6 +583,10 @@
     <message>
         <source>CONVERGENCE_STUDY</source>
         <translation>Convergence study</translation>
+    </message>
+    <message>
+        <source>GLOBAL_NUMBERS_OF_SOURCE_NODES</source>
+        <translation>Global numbers of source nodes</translation>
     </message>
     <message>
         <source>NAMES_OF_PRIVATE_VARIABLES</source>
@@ -893,6 +901,10 @@
         <translation>Option of the hydrostatic reconstruction</translation>
     </message>
     <message>
+        <source>TIDAL_MODEL_FILE_FORMAT</source>
+        <translation>Tidal model file format</translation>
+    </message>
+    <message>
         <source>NUMBER_OF_TRACERS</source>
         <translation>Number of tracers</translation>
     </message>
@@ -987,6 +999,10 @@
     <message>
         <source>PARAMETER_ESTIMATION</source>
         <translation>Parameter estimation</translation>
+    </message>
+    <message>
+        <source>LAMBERT_93_CONVERSION_FILE</source>
+        <translation>Lambert 93 conversion file</translation>
     </message>
     <message>
         <source>CHECKING_THE_MESH</source>

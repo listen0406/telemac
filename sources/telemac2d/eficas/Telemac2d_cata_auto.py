@@ -675,6 +675,16 @@ the periodicity being given by the key-word:
 GRAPHIC PRINTOUT PERIOD.""",
             ),
 #           -----------------------------------
+            RESULT_FILE_IN_LONGITUDE_LATITUDE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = bool,
+                defaut = True,
+                fr = """donne les coordonnees dans le fichier resultats en longitude-latitude
+si le fichier geo est aussi donnee en long lat""",
+                ang = """gives result file in longitude latitude if geo file is
+also given in long lat""",
+            ),
+#           -----------------------------------
             BINARY_RESULTS_FILE_FORMAT = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM',
@@ -1238,7 +1248,7 @@ point number   zone number""",
             ),
         ),
 #       -----------------------------------
-        ICE_PROCESSES = FACT(statut='o',
+        ICE = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
             ICE_PROCESSES = SIMP(statut ='f',
@@ -1651,6 +1661,15 @@ of the flow at this location is taken""",
 en temps des sources""",
                 ang = """Name of the file containing time-dependent
 information on sources""",
+            ),
+#           -----------------------------------
+            GLOBAL_NUMBERS_OF_SOURCE_NODES = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'I', min=0, max='**',
+                fr = """ Numeros globaux des noeuds du maillage sur lequels sont affectes des
+points source""",
+                ang = """ Global numbers of nodes in the mesh that correspond to source point
+locations""",
             ),
         ),
 #       -----------------------------------
@@ -2681,7 +2700,7 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = 'TXM', min= 2, max= 2,
             fr = """Noms des differentiateurs utilisateurs en 32 caracteres,
-         16 pour le nom, 16 pour l''unite""",
+         16 pour le nom, 16 pour l''unite.""",
             ang = """Name of user differentiators in 32 characters,
          16 for the name, 16 for the unit.""",
         ),
@@ -2690,7 +2709,7 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = bool,
             defaut = False,
-            fr = """Enables the symbolic linear solver for AD.""",
+            fr = """Permet le solveur lineaire symbolique pour l AD.""",
             ang = """Enables the symbolic linear solver for AD.""",
         ),
 #       -----------------------------------
@@ -2698,7 +2717,7 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = bool,
             defaut = True,
-            fr = """Resets the derivatives for AD.""",
+            fr = """Remet a zero les derivees pour l AD.""",
             ang = """Resets the derivatives for AD.""",
         ),
 #       -----------------------------------
@@ -2706,8 +2725,9 @@ of the algorithmic differentiation.""",
 #       -----------------------------------
             typ = bool,
             defaut = True,
-            fr = """Iterative linear solvers:  derivative convergence test for AD.""",
-            ang = """Iterative linear solvers:  derivative convergence test for AD.""",
+            fr = """Solveur lineaire iteratif : test de convergence des derivees
+pour l AD.""",
+            ang = """Iterative linear solvers: derivative convergence test for AD.""",
         ),
     ),
 #   -----------------------------------
@@ -3748,112 +3768,146 @@ is done with the breaches data file.""",
 TIDES = PROC(nom= "TIDES",op = None,
 # -----------------------------------------------------------------------
 #   -----------------------------------
-    BOUNDARY_CONDITIONS = FACT(statut='o',
+    BINARY_DATABASE_1_FOR_TIDE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = ('Fichier','All Files (*)'),
+        defaut = '',
+        fr = """Base de donnees binaire 1 tiree du fichier du modele de maree.
+ Dans le cas des donnees satellitaires de TPXO, ce fichier correspond
+ aux donnees de niveau d''eau, par exemple h\_tpxo7.2""",
+        ang = """Binary database 1 extracted from the tidal model file.
+ In the case of the TPXO satellite altimetry model, this file should
+ be for free surface level, for instance h\_tpxo7.2""",
+    ),
+#   -----------------------------------
+    BINARY_DATABASE_2_FOR_TIDE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = ('Fichier','All Files (*)'),
+        defaut = '',
+        fr = """Base de donnees binaire 2 tiree du fichier du modele de maree.
+ Dans le cas des donnees satellitaires de TPXO, ce fichier correspond
+ aux donnees de vitesse de marrees, par exemple u\_tpxo7.2""",
+        ang = """Binary database 2 extracted from the tidal model file.
+ In the case of the TPXO satellite altimetry model, this file should
+ be for tidal velocities, for instance u\_tpxo7.2""",
+    ),
+#   -----------------------------------
+    GEOGRAPHIC_SYSTEM = SIMP(statut ='o',
+#   -----------------------------------
+        typ = 'TXM',
+        into = ["NO DEFAULT VALUE","DEFINED BY USER","WGS84 LONGITUDE/LATITUDE IN REAL DEGREES","WGS84 NORTHERN UTM","WGS84 SOUTHERN UTM","LAMBERT","MERCATOR FOR TELEMAC"],
+        defaut = "NO DEFAULT VALUE",
+        fr = """Systeme de coordonnees geographiques dans lequel est construit
+le modele numerique.
+Indiquer la zone correspondante avec le mot-cle.
+Indique le systeme de coordonnees geographiques dans lequel est
+construit le modele numerique. Les choix possibles sont :
+\begin{itemize}
+\item 0 : defini par l''utilisateur ;
+\item 1 : WGS84 longitude/latitude en degres reels ;
+\item 2 : WGS84 nord UTM ;
+\item 3 : WGS84 sud UTM ;
+\item 4 : Lambert ;
+\item 5 : projection Mercator.
+\end{itemize}""",
+        ang = """Geographic coordinates system in which the numerical model is
+built. Indicate the corresponding zone with the keyword.
+The possible choices are:
+\begin{itemize}
+\item 0: defined by the user,
+\item 1: WGS84 longitude/latitude in real degrees,
+\item 2: WGS84 Northern UTM,
+\item 3: WGS84 Southern UTM,
+\item 4: Lambert,
+\item 5: Mercator projection.
+\end{itemize}""",
+    ),
+#   -----------------------------------
+    b_GEOGRAPHIC_SYSTEMG = BLOC(condition="GEOGRAPHIC_SYSTEM in ['WGS84 NOTHERN UTM','WGS84 SOUTHERN UTM','LAMBERT']",
 #   -----------------------------------
 #       -----------------------------------
-        TIDAL_DATA_BASE = SIMP(statut ='o',
+        ZONE_NUMBER_IN_GEOGRAPHIC_SYSTEM = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
-            into = ["NO DEFAULT VALUE","JMJ","TPXO","MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"],
+            into = ["NO DEFAULT VALUE","LAMBERT 1 NORTH","LAMBERT 2 CENTER","LAMBERT 3 SOUTH","LAMBERT 4 CORSICA","LAMBERT 2 EXTENDED","LAMBERT 93","UTM ZONE, E.G."],
             defaut = "NO DEFAULT VALUE",
-            fr = """Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
-dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE
-MAREE. Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit
-telecharger les fichiers de constantes harmoniques sur internet""",
-            ang = """For JMJ, indicate the location of the files bdd\_jmj and geofin with
-keywords TIDE DATA BASE and TIDAL MODEL FILE. For TPXO, LEGOS-NEA,
-FES20XX and PREVIMER, the user has to download files of harmonic
-constituents on the internet""",
+            fr = """Numero de zone (fuseau ou type de projection) lors de
+l''utilisation d''une projection plane. Indiquer le systeme
+geographique dans lequel est construit le modele numerique avec le
+mot-cle \telkey{SYSTEME GEOGRAPHIQUE}.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : Lambert 1 nord ;
+\item 2 : Lambert 2 centre ;
+\item 3 : Lambert 3 sud ;
+\item 4 : Lambert 4 Corse ;
+\item 22 : Lambert 2 etendu ;
+\item 93 : Lambert 93 ;
+\item X : Valeur UTM de la zone WGS84 (X est le numero de la zone).
+\end{itemize}""",
+            ang = """Number of zone when using a plane projection.
+Indicate the geographic system in which the numerical model is built
+with the keyword \telkey{GEOGRAPHIC SYSTEM}.
+Possible choices are:
+\begin{itemize}
+\item 1: Lambert 1 north,
+\item 2: Lambert 2 center,
+\item 3: Lambert 3 south,
+\item 4: Lambert 4 Corsica,
+\item 22: Lambert 22 extended,
+\item 93: Lambert 93 extended,
+\item X: UTM zone with WGS84 (X is the number of the zone).
+\end{itemize}""",
         ),
-#       -----------------------------------
-        b_TIDAL_DATA_BASEG = BLOC(condition="TIDAL_DATA_BASE == 'TPXO'",
-#       -----------------------------------
-#           -----------------------------------
-            MINOR_CONSTITUENTS_INFERENCE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = bool,
-                defaut = False,
-                fr = """Pour la base de donnees TPXO uniquement.
+    ),
+#   -----------------------------------
+    LAMBERT_93_CONVERSION_FILE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = ('Fichier','All Files (*)'),
+        defaut = '',
+        fr = """Nom du fichier GR3DF97A, grille de conversion pour Lambert 93.""",
+        ang = """Name of file GR3DF97A, conversion grid for Lambert 93.""",
+    ),
+#   -----------------------------------
+    COEFFICIENT_TO_CALIBRATE_SEA_LEVEL = SIMP(statut ='o',
+#   -----------------------------------
+        typ = 'R',
+        defaut = 0.,
+        fr = """Coefficient pour ajuster le niveau de mer""",
+        ang = """Coefficient to calibrate the sea level""",
+    ),
+#   -----------------------------------
+    GLOBAL_NUMBER_OF_THE_POINT_TO_CALIBRATE_HIGH_WATER = SIMP(statut ='f',
+#   -----------------------------------
+        typ = 'I',
+        defaut = 0,
+        fr = """Numero global du point par rapport auquel les ondes de maree sont
+dephasees pour debuter le calcul par une pleine mer (en marees
+schematiques seulement). Ne concerne que les bases de constantes
+harmoniques de type TPXO.""",
+        ang = """Global number of the point with respect to which the tidal
+constituents have their phase shifted to start the calculation with a
+high water (for schematic tides only). Only harmonic constants databases
+like TPXO are concerned.""",
+    ),
+#   -----------------------------------
+    MINOR_CONSTITUENTS_INFERENCE = SIMP(statut ='f',
+#   -----------------------------------
+        typ = bool,
+        defaut = False,
+        fr = """Pour la base de donnees TPXO uniquement.
 Interpolation de composantes harmoniques mineures
 a partir de celles lues dans les fichiers d''entree
 lies aux mots-cles BASE BINAIRE 1 DE DONNEES DE MAREE
 et BASE BINAIRE 2 DE DONNEES DE MAREE""",
-                ang = """For TPXO tidal data base only.
+        ang = """For TPXO tidal data base only.
 Inference of minor constituents from the one read in input files
 linked to keywords BINARY DATABASE 1 FOR TIDE
 and BINARY DATABASE 2 FOR TIDE""",
-            ),
-#           -----------------------------------
-            BINARY_DATABASE_1_FOR_TIDE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Base de donnees binaire 1 tiree du fichier du modele de maree.
- Dans le cas des donnees satellitaires de TPXO, ce fichier correspond
- aux donnees de niveau d''eau, par exemple h\_tpxo7.2""",
-                ang = """Binary database 1 extracted from the tidal model file.
- In the case of the TPXO satellite altimetry model, this file should
- be for free surface level, for instance h\_tpxo7.2""",
-            ),
-#           -----------------------------------
-            BINARY_DATABASE_2_FOR_TIDE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Base de donnees binaire 2 tiree du fichier du modele de maree.
- Dans le cas des donnees satellitaires de TPXO, ce fichier correspond
- aux donnees de vitesse de marrees, par exemple u\_tpxo7.2""",
-                ang = """Binary database 2 extracted from the tidal model file.
- In the case of the TPXO satellite altimetry model, this file should
- be for tidal velocities, for instance u\_tpxo7.2""",
-            ),
-        ),
-#       -----------------------------------
-        TIDAL_MODEL_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = '',
-            fr = """Fichier de geometrie du modele dont sont extraites
-les constantes harmoniques""",
-            ang = """Geometry file of the model from which harmonic constituents
-are extracted""",
-        ),
-#       -----------------------------------
-        ASCII_DATABASE_FOR_TIDE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = '',
-            fr = """Base de donnees de constantes harmoniques
-tirees du fichier du modele de maree.
-Ancien nom en version 6.1 : BASE DE DONNEES DE MAREE""",
-            ang = """Tide data base of harmonic constituents
-extracted from the tidal model file.
-Old name in 6.1 version: TIDE DATA BASE""",
-        ),
-#       -----------------------------------
-        HARMONIC_CONSTANTS_FILE = SIMP(statut ='f',
-#       -----------------------------------
-            typ = ('Fichier','All Files (*)'),
-            defaut = '',
-            fr = """Constantes harmoniques extraites du fichier du modele de maree""",
-            ang = """Harmonic constants extracted from the tidalmodel file""",
-        ),
     ),
 #   -----------------------------------
-    PHYSICAL_PARAMETERS = FACT(statut='o',
+    BOUNDARY_CONDITIONS = FACT(statut='o',
 #   -----------------------------------
-#       -----------------------------------
-        TIDE_GENERATING_FORCE = SIMP(statut ='o',
-#       -----------------------------------
-            typ = bool,
-            defaut = False,
-            fr = """Active la prise en compte de la force generatrice de la maree""",
-            ang = """The tide generating force is taken into account.""",
-        ),
-#       -----------------------------------
-        b_TIDE_GENERATING_FORCEG = BLOC(condition="TIDE_GENERATING_FORCE == True",
-#       -----------------------------------
-        ),
 #       -----------------------------------
         OPTION_FOR_TIDAL_BOUNDARY_CONDITIONS = SIMP(statut ='o',
 #       -----------------------------------
@@ -3883,45 +3937,75 @@ given. Possible calibration with the keywords COEFFICIENT TO ADJUST
 TIDAL RANGE, COEFFICENT TO CALIBRATE TIDAL VELOCITIES, and COEFFICIENT
 TO ADJUST SEA LEVEL.""",
         ),
-    ),
-#   -----------------------------------
-    CALIBRATION = FACT(statut='o',
-#   -----------------------------------
 #       -----------------------------------
-        GEOGRAPHIC_SYSTEM = SIMP(statut ='o',
+        TIDAL_DATA_BASE = SIMP(statut ='o',
 #       -----------------------------------
             typ = 'TXM',
-            into = ["NO DEFAULT VALUE","DEFINED BY USER","WGS84 LONGITUDE/LATITUDE IN REAL DEGREES","WGS84 NORTHERN UTM","WGS84 SOUTHERN UTM","LAMBERT","MERCATOR FOR TELEMAC"],
+            into = ["NO DEFAULT VALUE","JMJ","TPXO","MISCELLANEOUS (LEGOS-NEA, FES20XX, PREVIMER...)"],
             defaut = "NO DEFAULT VALUE",
-            fr = """Systeme de coordonnees geographiques dans lequel est construit le
-modele numerique. Indiquer la zone correspondante avec le mot-cle""",
-            ang = """Geographic coordinates system in which the numerical model is built.
-Indicate the corresponding zone with the keyword""",
+            fr = """Pour JMJ, renseigner la localisation du fichier bdd\_jmj et geofin
+dans les mots-cles BASE DE DONNEES DE MAREE et FICHIER DU MODELE DE
+MAREE. Pour TPXO, LEGOS-NEA, FES20XX et PREVIMER, l''utilisateur doit
+telecharger les fichiers de constantes harmoniques sur internet""",
+            ang = """For JMJ, indicate the location of the files bdd\_jmj and geofin with
+keywords TIDE DATA BASE and TIDAL MODEL FILE. For TPXO, LEGOS-NEA,
+FES20XX and PREVIMER, the user has to download files of harmonic
+constituents on the internet""",
         ),
 #       -----------------------------------
-        b_GEOGRAPHIC_SYSTEMG = BLOC(condition="GEOGRAPHIC_SYSTEM in ['WGS84 NOTHERN UTM','WGS84 SOUTHERN UTM','LAMBERT']",
+        b_TIDAL_DATA_BASEG = BLOC(condition="TIDAL_DATA_BASE == 'TPXO'",
 #       -----------------------------------
-#           -----------------------------------
-            ZONE_NUMBER_IN_GEOGRAPHIC_SYSTEM = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'TXM',
-                into = ["NO DEFAULT VALUE","LAMBERT 1 NORTH","LAMBERT 2 CENTER","LAMBERT 3 SOUTH","LAMBERT 4 CORSICA","LAMBERT 2 EXTENDED","UTM ZONE, E.G."],
-                defaut = "NO DEFAULT VALUE",
-                fr = """Numero de zone (fuseau ou type de projection) lors de l''utilisation
-d''une projection plane. Indiquer le systeme geographique dans lequel
-est construit le modele numerique avec le mot-cle SYSTEME GEOGRAPHIQUE""",
-                ang = """Number of zone when using a plane projection. Indicate the geographic
-system in which the numerical model is built with the keyword GEOGRAPHIC
-SYSTEM""",
-            ),
         ),
 #       -----------------------------------
-        COEFFICIENT_TO_CALIBRATE_SEA_LEVEL = SIMP(statut ='o',
+        HARMONIC_CONSTANTS_FILE = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'R',
-            defaut = 0.,
-            fr = """Coefficient pour ajuster le niveau de mer""",
-            ang = """Coefficient to calibrate the sea level""",
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Constantes harmoniques extraites du fichier du modele de maree""",
+            ang = """Harmonic constants extracted from the tidalmodel file""",
+        ),
+#       -----------------------------------
+        TIDAL_MODEL_FILE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Fichier de geometrie du modele dont sont extraites
+les constantes harmoniques""",
+            ang = """Geometry file of the model from which harmonic constituents
+are extracted""",
+        ),
+#       -----------------------------------
+        TIDAL_MODEL_FILE_FORMAT = SIMP(statut ='f',
+#       -----------------------------------
+            typ = 'TXM',
+            into = ['SERAFIN?','SERAFIND','MED'],
+            defaut = 'SERAFIN?',
+            fr = """Format du \telkey{FICHIER DU MODELE DE MAREE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}""",
+            ang = """Format of the \telkey{TIDAL MODEL FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}""",
+        ),
+#       -----------------------------------
+        ASCII_DATABASE_FOR_TIDE = SIMP(statut ='f',
+#       -----------------------------------
+            typ = ('Fichier','All Files (*)'),
+            defaut = '',
+            fr = """Base de donnees de constantes harmoniques
+tirees du fichier du modele de maree.
+Ancien nom en version 6.1 : BASE DE DONNEES DE MAREE""",
+            ang = """Tide data base of harmonic constituents
+extracted from the tidal model file.
+Old name in 6.1 version: TIDE DATA BASE""",
         ),
 #       -----------------------------------
         COEFFICIENT_TO_CALIBRATE_TIDAL_RANGE = SIMP(statut ='o',
@@ -3965,19 +4049,21 @@ databases). The tidal constituents have their phase shifted with respect
 to this point to start the simulation with a high water (for schematic
 tides only).""",
         ),
+    ),
+#   -----------------------------------
+    PHYSICAL_PARAMETERS = FACT(statut='o',
+#   -----------------------------------
 #       -----------------------------------
-        GLOBAL_NUMBER_OF_THE_POINT_TO_CALIBRATE_HIGH_WATER = SIMP(statut ='f',
+        TIDE_GENERATING_FORCE = SIMP(statut ='o',
 #       -----------------------------------
-            typ = 'I',
-            defaut = 0,
-            fr = """Numero global du point par rapport auquel les ondes de maree sont
-dephasees pour debuter le calcul par une pleine mer (en marees
-schematiques seulement). Ne concerne que les bases de constantes
-harmoniques de type TPXO.""",
-            ang = """Global number of the point with respect to which the tidal
-constituents have their phase shifted to start the calculation with a
-high water (for schematic tides only). Only harmonic constants databases
-like TPXO are concerned.""",
+            typ = bool,
+            defaut = False,
+            fr = """Active la prise en compte de la force generatrice de la maree""",
+            ang = """The tide generating force is taken into account.""",
+        ),
+#       -----------------------------------
+        b_TIDE_GENERATING_FORCEG = BLOC(condition="TIDE_GENERATING_FORCE == True",
+#       -----------------------------------
         ),
     ),
 )
@@ -4263,14 +4349,14 @@ Written by the user.""",
 1 : METIS
 2 : SCOTCH
 3 : PARMETIS
-AIDE1 =
-'PARTITIONING TOOL SELECTION
+4 : PTSCOTCH
+etc...""",
+        ang = """PARTITIONING TOOL SELECTION
 1 : METIS
 2 : SCOTCH
 3 : PARMETIS
 4 : PTSCOTCH
 etc...""",
-        ang = """""",
     ),
 #   -----------------------------------
     RELEASE = SIMP(statut ='f',
