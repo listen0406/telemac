@@ -13,50 +13,50 @@
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
-<!--   <action xref="1"
+   <action xref="1slf"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_oceanic.cas"
        title="Oceanic mesh"
    />
-    <action xref="2"
+    <action xref="2slf"
        do="translate;run;cas;princi" ncsize="2"
        code="tomawac" target="tom_oceanic.cas"
        title="Oceanic mesh parallel mode"
    />
-    <action xref="3"
+    <action xref="3slf"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_coastal.cas"
        title="Coastal mesh"
    />
-    <action xref="4"
+<!--    <action xref="4"
        do="translate;run;cas;princi" ncsize="2"
        code="tomawac" target="tom_coastal.cas"
        title="Coastal mesh parallel mode"
    />-->
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!--   <cast xref="ref-1:r2d" config="oneofall" time="[-1]" type="2d:">
-      <v1 vars=":map" target="1:WACRES" />
+   <cast xref="ref-1:r2d" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="1slf:WACRES" />
       <v2 vars=":map" target="f2d_OceanicResults.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Check oceanic result at the last time step."
          fail="checkval(v3,[1e-7,1e-7,1e-7,1e-7,1e-7])" />
    </cast>
    <cast xref="ref-2:r2d" config="oneofall" time="[-1]" type="2d:">
-      <v4 vars=":map" target="2:WACRES" />
+      <v4 vars=":map" target="2slf:WACRES" />
       <v5 vars=":map" target="f2d_OceanicResults.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Check oceanic result from paral at the last time step."
          fail="checkval(v6,[1e-7,1e-7,1e-7,1e-7,1e-7])" />
    </cast>
    <cast xref="ref-3:r2d" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="3:WACRES" />
+      <v7 vars=":map" target="3slf:WACRES" />
       <v8 vars=":map" target="f2d_CoastalResults.slf" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Check coastal result at the last time step."
          fail="checkval(v9,[1e-7,1e-7,1e-7,1e-7,1e-7])" />
    </cast>
-   <cast xref="ref-4:r2d" config="oneofall" time="[-1]" type="2d:">
+<!--   <cast xref="ref-4:r2d" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="4:WACRES" />
       <v11 vars=":map" target="f2d_CoastalResults.slf" />
       <v12 vars="mapdiff(v10,v11)" />
@@ -161,16 +161,16 @@ def printvar(v) :
    print v
    return [],[],[],[]
       </python>-->
-<!--      <v13 vars="printvar('        ~> 1:r2d-3:r2d')" />
+      <v13 vars="printvar('        ~> 1slf:r2d-3slf:r2d')" />
       <v14 vars="printheader(-1)" />
-      <v15 vars="compare_diff_mesh('1:r2d_OceanicResults.slf','3:r2d_CoastalResults.slf',-1)" />
+      <v15 vars="compare_diff_mesh('1slf:r2d_OceanicResults.slf','3slf:r2d_CoastalResults.slf',-1)" />
       <v16 vars="check_fail_diff_mesh(v15.values,[1e-2,1e-2,1e-2,1e-2,1e-2])" />
-      <v17 vars="printvar('        ~> 2:r2d-4:r2d')" />
+<!--      <v17 vars="printvar('        ~> 2:r2d-4:r2d')" />
       <v18 vars="printheader(-1)" />
       <v19 vars="compare_diff_mesh('2:r2d_OceanicResults.slf','4:r2d_CoastalResults.slf',-1)" />
-      <v20 vars="check_fail_diff_mesh(v19.values,[1e-2,1e-2,1e-2,1e-2,1e-2])" />-->
+      <v20 vars="check_fail_diff_mesh(v19.values,[1e-2,1e-2,1e-2,1e-2,1e-2])" /> -->
    </cast>
-<!-- Casting from SELAFIN files to compare spectra~~~~~~~~~~~~~~~~~~ -->
+ Casting from SELAFIN files to compare spectra~~~~~~~~~~~~~~~~~~ -->
     <cast xref="check spectra" config="oneofall" type="2d:" time="[-1]" >
       <python>
 def compare_diff_spe(f1,f2,t_read):
@@ -276,32 +276,32 @@ def printvar(v) :
    print v
    return [],[],[],[]
       </python>
- <!--     <r0 vars="printvar('        ~> ref-1:spe')" />
+      <r0 vars="printvar('        ~> ref-1:spe')" />
       <r1 vars="printheader(-1)" />
-      <r2 vars="compare_diff_spe('1:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
+      <r2 vars="compare_diff_spe('1slf:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
       <r3 vars="check_fail_spe(r2.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
       <r4 vars="printvar('        ~> ref-2:spe')" />
       <r5 vars="printheader(-1)" />
-      <r6 vars="compare_diff_spe('2:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
+      <r6 vars="compare_diff_spe('2slf:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
       <r7 vars="check_fail_spe(r6.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
       <r8 vars="printvar('        ~> ref-3:spe')" />
       <r9 vars="printheader(-1)" />
-      <r10 vars="compare_diff_spe('3:spe_CoastalResults.slf','fsp_CoastalResults.slf',-1)" />
+      <r10 vars="compare_diff_spe('3slf:spe_CoastalResults.slf','fsp_CoastalResults.slf',-1)" />
       <r11 vars="check_fail_spe(r10.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
-      <r12 vars="printvar('        ~> ref-4:spe')" />
+ <!--     <r12 vars="printvar('        ~> ref-4:spe')" />
       <r13 vars="printheader(-1)" />
       <r14 vars="compare_diff_spe('4:spe_CoastalResults.slf','fsp_CoastalResults.slf',-1)" />
       <r15 vars="check_fail_spe(r14.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
-                1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
+                1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />-->
       <r16 vars="printvar('        ~> 1-3:spe')" />
       <r17 vars="printheader(-1)" />
-      <r18 vars="compare_diff_spe('1:spe_OceanicResults.slf','3:spe_CoastalResults.slf',-1)" />
+      <r18 vars="compare_diff_spe('1slf:spe_OceanicResults.slf','3slf:spe_CoastalResults.slf',-1)" />
       <r19 vars="check_fail_spe(r18.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
-      <r20 vars="printvar('        ~> 2-4:spe')" />
+<!--      <r20 vars="printvar('        ~> 2-4:spe')" />
       <r21 vars="printheader(-1)" />
       <r22 vars="compare_diff_spe('2:spe_OceanicResults.slf','4:spe_CoastalResults.slf',-1)" />
       <r23 vars="check_fail_spe(r22.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
@@ -380,14 +380,14 @@ def printvar(v) :
    print v
    return [],[],[],[]
       </python>
-<!--      <t0 vars="printvar('        ~> write table:r2d')" />
+      <t0 vars="printvar('        ~> write table:r2d')" />
       <t1 vars="write_table('tab_r2d.tex',
           ['Oceanic - Reference','Coastal - Reference','Oceanic - Coastal'],
-          [v3,v6,v9,v12,v15,v19],[1e-2,1e-2,1e-2,1e-2,1e-2])" />
+          [v3,v6,v9,v15,v15,v15],[1e-2,1e-2,1e-2,1e-2,1e-2])" />
       <t2 vars="printvar('        ~> write table:spe')" />
       <t3 vars="write_table('tab_spe.tex',
           ['Oceanic - Reference','Coastal - Reference','Oceanic - Coastal'],
-          [r2,r6,r10,r14,r18,r22],
+          [r2,r6,r10,r18,r18,r18],
           [1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
           1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />-->
    </cast>
@@ -506,10 +506,10 @@ def printvar(v) :
    print v
    return [],[],[],[]
       </python>
- <!--     <p0 vars="printvar('        ~> plot cross sections:r2d')" />
+      <p0 vars="printvar('        ~> plot cross sections:r2d')" />
       <p1 vars="plot_cross_sections(['f2d_OceanicResults.slf','f2d_CoastalResults.slf',
-                '1:r2d_OceanicResults.slf','3:r2d_CoastalResults.slf'],-1,100,
-                 ['WAVE HEIGHT HM0 ','MEAN PERIOD TMOY','WAVE SPREAD     '])" /> -->
+                '1slf:r2d_OceanicResults.slf','3slf:r2d_CoastalResults.slf'],-1,100,
+                 ['WAVE HEIGHT HM0 ','MEAN PERIOD TMOY','WAVE SPREAD     '])" /> 
    </cast>
 
 </validation>

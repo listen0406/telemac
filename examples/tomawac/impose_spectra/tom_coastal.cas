@@ -4,11 +4,8 @@
 /*------------------------------------------------------------------*/
 /* PROBLEM FILE                                                     */
 /*------------------------------------------------------------------*/
-GEOMETRY FILE = './geo_CoastalMesh.med'
-GEOMETRY FILE FORMAT = 'MED     '
-BOUNDARY CONDITIONS FILE = './geo_CoastalMesh.cli'
-/GEOMETRY FILE = './geo_CoastalMesh.slf'
-/BOUNDARY CONDITIONS FILE = './geo_slfCoastal.cli'
+BOUNDARY CONDITIONS FILE = './geo_CoastalMesh_slf.cli'
+GEOMETRY FILE = './geo_CoastalMesh.slf'
 2D RESULTS FILE = './r2d_CoastalResults.slf'
 /*------------------------------------------------------------------*/
 /* WRITING SPECTRA                                                  */
