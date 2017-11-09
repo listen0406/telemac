@@ -1,6 +1,5 @@
 !                    *********************
                      SUBROUTINE DEALL_BIEF
-!                    *********************
 !
 !***********************************************************************
 ! BIEF   V7P0
@@ -56,68 +55,89 @@
       ! SD_SOLVE_1
       IF(SIZE_IN.NE.0) THEN
         DEALLOCATE(IN_SS1)
+        SIZE_IN = 0
       ENDIF
       IF(SIZE_IP.NE.0) THEN
         DEALLOCATE(IP_SS1)
+        SIZE_IP = 0
       ENDIF
       IF(SIZE_ISEGIP.NE.0) THEN
         DEALLOCATE(ISEGIP_SS1)
+        SIZE_ISEGIP = 0
       ENDIF
       IF(SIZE_IW1.NE.0) THEN
         DEALLOCATE(IW1_SS1)
+        SIZE_IW1 = 0
       ENDIF
       IF(SIZE_INDTRI.NE.0) THEN
         DEALLOCATE(INDTRI_SS1)
+        SIZE_INDTRI = 0
       ENDIF
       IF(SIZE_INX.NE.0) THEN
         DEALLOCATE(INX_SS1)
+        SIZE_INX = 0
       ENDIF
       IF(SIZE_IPX.NE.0) THEN
         DEALLOCATE(IPX_SS1)
+        SIZE_IPX = 0
       ENDIF
       IF(SIZE_AC.NE.0) THEN
         DEALLOCATE(AC_SS1)
+        SIZE_AC = 0
       ENDIF
       IF(SIZE_ACTRI.NE.0) THEN
         DEALLOCATE(ACTRI_SS1)
+        SIZE_ACTRI = 0
       ENDIF
       IF(SIZE_ISP.NE.0) THEN
         DEALLOCATE(ISP_SS1)
+        SIZE_ISP = 0
       ENDIF
       IF(SIZE_RSP.NE.0) THEN
         DEALLOCATE(RSP_SS1)
+        SIZE_RSP = 0
       ENDIF
       ! SD_SOLVE_4
       IF(SIZE_GLOSEG4.NE.0) THEN
         DEALLOCATE(GLOSEG4_SS4)
+        SIZE_GLOSEG4 = 0
       ENDIF
       IF(SIZE_DA.NE.0) THEN
         DEALLOCATE(DA_SS4)
+        SIZE_DA = 0
       ENDIF
       IF(SIZE_XA.NE.0) THEN
         DEALLOCATE(XA_SS4)
+        SIZE_XA = 0
       ENDIF
       IF(SIZE_RHS.NE.0) THEN
         DEALLOCATE(RHS_SS4)
+        SIZE_RHS = 0
       ENDIF
       IF(SIZE_XINC.NE.0) THEN
         DEALLOCATE(XINC_SS4)
+        SIZE_XINC = 0
       ENDIF
       ! PRE4_MUMPS
       IF(SIZE_GLOSEG4_P4M.NE.0) THEN
         DEALLOCATE(GLOSEG4_P4M)
+        SIZE_GLOSEG4 = 0
       ENDIF
       IF(SIZE_DA_P4M.NE.0) THEN
         DEALLOCATE(DA_P4M)
+        SIZE_DA_P4M = 0
       ENDIF
       IF(SIZE_XA_P4M.NE.0) THEN
         DEALLOCATE(XA_P4M)
+        SIZE_XA_P4M = 0
       ENDIF
       IF(SIZE_RHS_P4M.NE.0) THEN
         DEALLOCATE(RHS_P4M)
+        SIZE_RHS_P4M = 0
       ENDIF
       IF(SIZE_XINC_P4M.NE.0) THEN
         DEALLOCATE(XINC_P4M)
+        SIZE_XINC_P4M = 0
       ENDIF
       ! CHARAC
       IF(DEJA_CHARAC) THEN
@@ -133,10 +153,12 @@
         CALL BIEF_DEALLOBJ(SHPBUF)
         CALL BIEF_DEALLOBJ(SHZBUF)
         CALL BIEF_DEALLOBJ(SHZWEA)
+        DEJA_CHARAC = .FALSE.
       ENDIF
       ! DERIVE
       IF(DEJA_DERIVE) THEN
         CALL BIEF_DEALLOBJ(SVOID_DERIVE)
+        DEJA_DERIVE = .FALSE.
       ENDIF
       IF(.NOT.INIT_ALG) THEN
         DEALLOCATE(BUFF_1D_D)

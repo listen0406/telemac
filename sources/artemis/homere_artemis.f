@@ -56,6 +56,7 @@
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=144) DUMMY
 !
 !-----------------------------------------------------------------------
 !
@@ -71,7 +72,8 @@
 !
 !     READS THE STEERING FILE
 !
-      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,CODE)
+      DUMMY = ' '
+      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,CODE,DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 !
 !     OPENS THE FILES

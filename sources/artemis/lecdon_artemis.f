@@ -2,7 +2,8 @@
                      SUBROUTINE LECDON_ARTEMIS
 !                    *************************
 !
-     &(FILE_DESC,PATH,NCAR,CODE)
+     &(FILE_DESC,PATH,NCAR,CODE,
+     & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! ARTEMIS   V7P2
@@ -28,7 +29,7 @@
 !history  N.DURAND (HRW)
 !+        November 2016
 !+        V7P2
-!+   Addition of new keywords in the steering file re: animation of the 
+!+   Addition of new keywords in the steering file re: animation of the
 !+   free surface. ANIMFS and ART_FILES(ARTAMP)%NAME read from file
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -45,6 +46,19 @@
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
+!
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      CHARACTER(LEN=24), INTENT(IN)     :: CODE
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      INTEGER, INTENT(IN)               :: NCAR
+      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+!     API
+      CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL LSTOP
       INTEGER I,KK
@@ -65,11 +79,6 @@
       LOGICAL DOC
       CHARACTER(LEN=250) :: NOM_CAS
       CHARACTER(LEN=250) :: NOM_DIC
-! ARGUMENTS
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
       INTEGER :: ID_DICO, ID_CAS
 ! EXTRA DECLARATIONS FOR OUTPUT OF AMPLITUDE AND PHASE FILE
       CHARACTER*2                       :: CLT      ! PERIOD COMPONENT NUMBER
@@ -112,6 +121,10 @@
         NOM_DIC='ARTDICO'
         NOM_CAS='ARTCAS'
 !
+      ENDIF
+      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+        NOM_DIC=DICO_FILE
+        NOM_CAS=CAS_FILE
       ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)
@@ -455,7 +468,7 @@
 !
       IF (.NOT.ALEMON .AND. .NOT.ALEMUL .AND. .NOT.BALAYE) NPALE = 1
 !
-! IF AMPLITUDE AND PHASE FILE IS REQUIRED, NAME OF VARIABLES IN TEXTANIM 
+! IF AMPLITUDE AND PHASE FILE IS REQUIRED, NAME OF VARIABLES IN TEXTANIM
 ! AND LOGICAL ARRAY FOR OUTPUT IN SORNIM
 !
       IF (ANIMFS) THEN

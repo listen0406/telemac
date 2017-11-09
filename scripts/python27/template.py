@@ -3,6 +3,7 @@
 from __future__ import print_function
 from TelApy.api.t2d import Telemac2d
 from TelApy.api.t3d import Telemac3d
+from TelApy.api.art import Artemis
 from mpi4py import MPI
 from os import  path,environ
 from argparse import ArgumentParser
@@ -20,11 +21,12 @@ def run(module, steering_file, fortran_file, double_run):
     # Creation of the instance Telemac2d
     comm = MPI.COMM_WORLD
     fortran = None if fortran_file == '' else fortran_file
-    print("fotran",fortran)
     if module == "telemac2d":
         study = Telemac2d(steering_file, user_fortran=fortran, comm=comm)
-    if module == "telemac3d":
+    elif module == "telemac3d":
         study = Telemac3d(steering_file, user_fortran=fortran, comm=comm)
+    elif module == "artemis":
+        study = Artemis(steering_file, user_fortran=fortran, comm=comm)
     # Running telemac
     run_core(study, comm)
     if double_run:
@@ -44,7 +46,7 @@ if __name__=="__main__":
     parser = ArgumentParser()
     # Name of the module
     parser.add_argument("module",
-             choices=['telemac2d', 'telemac3d'],
+             choices=['telemac2d', 'telemac3d', 'artemis'],
              help="name of the steering file")
     # Name of the steerinf file
     parser.add_argument("steering_file",

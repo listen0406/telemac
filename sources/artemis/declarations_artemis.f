@@ -461,7 +461,7 @@
       INTEGER, PARAMETER :: KPOT  =  7
 !
 !     DEBUGGER
-      INTEGER :: DEBUG
+      INTEGER, TARGET :: DEBUG
 !
 ! coordonnee de l'origine
       INTEGER I_ORIG
@@ -844,7 +844,7 @@
 !
 !brief MESH STRUCTURE
 !
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_MESH),TARGET :: MESH
 !
 !-----------------------------------------------------------------------
 !
@@ -974,19 +974,19 @@
       INTEGER, PARAMETER :: MAXLU_ART = 45  !44 + 1 newfilename
 !brief NAME OF THE GEOMETRY FILE
 ! nom du fichier de geometrie
-      INTEGER :: ARTGEO
+      INTEGER, TARGET :: ARTGEO
 !brief NAME OF THE STEERING FILE
 ! nom du fichier des parametres
       INTEGER :: ARTCAS
 !brief NAME OF THE BOUNDARY CONDITIONS FILE
 ! nom du fichier des conditions aux limites
-      INTEGER :: ARTCLI
+      INTEGER, TARGET :: ARTCLI
 !brief NAME OF THE BOTTOM TOPOGRAPHY FILE
 ! nom du fichier des fonds
       INTEGER :: ARTFON
 !brief NAME OF THE RESULTS FILE
 ! nom du fichier des resultats
-      INTEGER :: ARTRES
+      INTEGER, TARGET :: ARTRES
 !brief NAME OF THE BINARY RESULTS FILE
 ! nom du fichier des resultats binaire
       INTEGER :: ARTRBI
@@ -1021,7 +1021,7 @@
 
 !brief
 !
-      TYPE(BIEF_FILE) :: ART_FILES(MAXLU_ART)
+      TYPE(BIEF_FILE), TARGET :: ART_FILES(MAXLU_ART)
 
       SAVE
       END MODULE DECLARATIONS_ARTEMIS

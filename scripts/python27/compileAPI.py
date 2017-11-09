@@ -43,6 +43,7 @@ LIST_LIBS = ['api',
              'sisyphe',
              'nestor',
              'tomawac',
+             'artemis',
              'rice2d',
              'waqtel',
              'utils|gretel',
@@ -75,7 +76,7 @@ def get_api_incs_flags(cfgs, cfgname):
     """
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
 
-    incs_flags = cfgs[cfgname]['incs_all'].replace('<root>',
+    incs_flags = cfgs[cfgname].get('incs_all','').replace('<root>',
                                                    cfgs[cfgname]['root'])\
                                           .replace('\n', ' ')
     incs_flags += ' -I'+api_dir+sep+'include'
@@ -224,11 +225,12 @@ def generate_api(cfgs, cfgname):
                 mycopy(path.join(root, ffile),
                        path.join(api_dir, 'include', ffile))
 
-    # Copying sources for t3d, t2d and sis
+    # Copying sources for t3d, t2d, art and sis
     src_list = []
     src_list.append("api_handle_var_t3d.f")
     src_list.append("api_handle_var_t2d.f")
     src_list.append("api_handle_var_sis.f")
+    src_list.append("api_handle_var_art.f")
     src_list.append("api_handle_error.f")
     src_list.append("api_interface.f")
     src_dir = path.join(cfgs[cfgname]['root'], 'sources', 'api')
@@ -347,7 +349,11 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95", compiler="gnu95", stat
     skip_source += 'get_boolean_t3d_d get_double_t3d_d '
     skip_source += 'get_integer_t3d_d get_string_t3d_d '
     skip_source += 'get_var_size_t3d_d set_boolean_t3d_d set_double_t3d_d '
-    skip_source += 'set_integer_t3d_d set_string_t3d_d'
+    skip_source += 'set_integer_t3d_d set_string_t3d_d '
+    skip_source += 'get_boolean_art_d get_double_art_d '
+    skip_source += 'get_integer_art_d get_string_art_d '
+    skip_source += 'get_var_size_art_d set_boolean_art_d set_double_art_d '
+    skip_source += 'set_integer_art_d set_string_art_d '
     ld_flags = get_api_ld_flags(cfgs, cfgname, static)
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
     print( "    ~> Compiling Modules api" )

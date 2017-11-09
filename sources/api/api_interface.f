@@ -20,6 +20,9 @@
       USE API_HANDLE_VAR_SIS
       USE API_INSTANCE_SIS
       USE API_RUN_SIS
+      USE API_HANDLE_VAR_ART
+      USE API_INSTANCE_ART
+      USE API_RUN_ART
       USE API_COUPLING
       USE DECLARATIONS_PARTEL
       USE BIEF_DEF,ONLY:EX_NCSIZE=>NCSIZE
@@ -2603,5 +2606,821 @@
      &                                INSTANCE_LIST_T2D(ID_T2D),IERR)
 
       END SUBROUTINE SET_VAR_T2D
+!
+!***********************************************************************
+!     ARTEMIS
+!***********************************************************************
+!
+!
+! EXECUTION FUNCTIONS
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE INSTANCE AND SET THE OUTPUT
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID   [OUT]    ID OF THE INSTANCE
+      !PARAM LU    [IN]    OUTPUT STREAM ID
+      !PARAM LNG   [IN]    OUTPUT LANGUAGE 2 ENGLISH 1 FRENCH
+      !PARAM COMM  [IN]    MPI COMMUNICATOR
+      !PARAM IERR [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                   ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_SET_CONFIG_ART(ID,LU,LNG,COMM,IERR)
+!
+        INTEGER,  INTENT(OUT) :: ID
+        INTEGER,  INTENT(IN) :: LU, LNG, COMM
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CODE = 'ART'
+        CALL CREATE_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_ART(ID)%MYPOSITION
+        WRITE(LU, *) 'POSITION',EXEC_POS,RUN_READ_CASE_POS
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_SET_CONFIG_ART',
+     &                      NO_POSITION,
+     &                      RUN_READ_CASE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_SET_CONFIG_POS
+!
+        CALL RUN_SET_CONFIG_ART_D(INSTANCE_LIST_ART(ID),LU,LNG,
+     &                            COMM,IERR)
+        IF(IERR.NE.0) RETURN
+        CALL SET_VAR_LIST_ART_D(IERR)
+!
+      END SUBROUTINE RUN_SET_CONFIG_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF READS THE CASE FILE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
+      !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_READ_CASE_ART(ID,CAS_FILE, DICO_FILE, IERR)
+!
+          INTEGER,            INTENT(IN) :: ID
+          CHARACTER(LEN=144), INTENT(IN) :: CAS_FILE
+          CHARACTER(LEN=144), INTENT(IN) :: DICO_FILE
+          INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_ART(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_READ_CASE_ART',
+     &                      RUN_SET_CONFIG_POS,
+     &                      RUN_ALLOCATION_POS,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_READ_CASE_POS
+!
+        CALL RUN_READ_CASE_ART_D(INSTANCE_LIST_ART(ID),CAS_FILE,
+     &                           DICO_FILE, IERR)
+!
+      END SUBROUTINE RUN_READ_CASE_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF ALLOCATE ALL OF ARTEMIS VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_ALLOCATION_ART(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_ART(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_ALLOCATION_ART',
+     &                           RUN_READ_CASE_POS,
+     &                           RUN_INIT_POS,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_ALLOCATION_POS
+!
+        CALL RUN_ALLOCATION_ART_D(INSTANCE_LIST_ART(ID),IERR)
+!
+      END SUBROUTINE RUN_ALLOCATION_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF INITIALISE THE ARTEMIS VARIABLES
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_INIT_ART(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_ART(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_INIT_ART',
+     &                           RUN_ALLOCATION_POS,
+     &                           RUN_TIMESTEP_POS,IERR)
+        INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_INIT_POS
+!
+        CALL RUN_INIT_ART_D(INSTANCE_LIST_ART(ID),IERR)
+      END SUBROUTINE RUN_INIT_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF RUN A TIMESTEP IN ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_TIMESTEP_ART(ID,IERR)
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_ART(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_TIMESTEP_ART',
+     &          RUN_INIT_POS,RUN_FINALIZE_POS,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_TIMESTEP_POS
+!
+        CALL RUN_TIMESTEP_ART_D(INSTANCE_LIST_ART(ID),IERR)
+!
+      END SUBROUTINE RUN_TIMESTEP_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF FINALIZE A ARTEMIS RUN
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_FINALIZE_ART(ID,IERR)
+!
+        INTEGER :: EXEC_POS
+!
+        INTEGER,            INTENT(IN) :: ID
+        INTEGER,            INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        EXEC_POS = INSTANCE_LIST_ART(ID)%MYPOSITION
+        CALL CHECK_CALL_POSITION(EXEC_POS,'RUN_FINALIZE_ART',
+     &        RUN_TIMESTEP_POS,NO_POSITION,IERR)
+        IF(IERR.NE.0) RETURN
+        INSTANCE_LIST_ART(ID)%MYPOSITION = RUN_FINALIZE_POS
+!
+        CALL RUN_FINALIZE_ART_D(INSTANCE_LIST_ART(ID),IERR)
+        IF(IERR.NE.0) RETURN
+        CALL DELETE_INSTANCE_ART(ID,IERR)
+        DEALLOCATE(VNAME_ART)
+        DEALLOCATE(VINFO_ART)
+!
+      END SUBROUTINE RUN_FINALIZE_ART
+!
+!  VARIABLE ACCESS FUNCTIONS
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE VARIABLE FROM ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !HISTORY C GOEURY (EDF R&D, LNHE)
+      !+       01/09/2016
+      !+       V7P1
+      !+       TREATMENT OF PARTITIONNING
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_ART
+     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
+!
+        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
+        INTEGER,                    INTENT(INOUT) :: INDEX1
+        INTEGER,                    INTENT(INOUT) :: INDEX2
+        INTEGER,                    INTENT(INOUT) :: INDEX3
+        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CHARACTER(LEN=ART_TYPE_LEN)               :: VARTYPE
+        LOGICAL                                   :: READONLY
+        INTEGER                                   :: NDIM
+        INTEGER                                   :: IENT
+        INTEGER                                   :: JENT
+        INTEGER                                   :: KENT
+        INTEGER                                   :: ID1
+        INTEGER                                   :: ID2
+        INTEGER                                   :: ID3
+        INTEGER :: GETPOS, SETPOS
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        VALEUR = 0
+        IF(GLOBAL_NUM)THEN
+
+          CALL GET_VAR_TYPE_ART(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_ART(ID)%MESH)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_ART(ID)%MESH)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_ART(ID)%MESH)
+          ELSE
+             ID3=INDEX3
+          END IF
+!
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
+     &                             VALEUR,ID1,ID2, ID3, IERR)
+          END IF
+          VALEUR=P_DMAX(VALEUR)
+        ELSE
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                         ID1, ID2, ID3, IERR)
+        END IF
+!
+      END SUBROUTINE GET_DOUBLE_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !HISTORY C GOEURY (EDF R&D, LNHE)
+      !+       01/09/2016
+      !+       V7P1
+      !+       TREATMENT OF PARTITIONNING
+      !!
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_ART
+     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,                    INTENT(IN)    :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)    :: VARNAME
+        DOUBLE PRECISION,           INTENT(IN)    :: VALEUR
+        INTEGER,                    INTENT(IN) :: INDEX1
+        INTEGER,                    INTENT(IN) :: INDEX2
+        INTEGER,                    INTENT(IN) :: INDEX3
+        LOGICAL,                    INTENT(IN)    :: GLOBAL_NUM
+        INTEGER,                    INTENT(OUT)   :: IERR
+!
+        CHARACTER(LEN=ART_TYPE_LEN)               :: VARTYPE
+        LOGICAL                                   :: READONLY
+        INTEGER                                   :: NDIM
+        INTEGER                                   :: IENT
+        INTEGER                                   :: JENT
+        INTEGER                                   :: KENT
+        INTEGER                                   :: ID1
+        INTEGER                                   :: ID2
+        INTEGER                                   :: ID3
+        INTEGER :: GETPOS,SETPOS
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        IF(GLOBAL_NUM)THEN
+          CALL GET_VAR_TYPE_ART(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
+          ! TODO: Create dedcaced error message
+
+          IF ((IENT.EQ.1).AND.(ID1.LE.0).OR.
+     &        (JENT.EQ.1).AND.(ID2.LE.0).OR.
+     &        (KENT.EQ.1).AND.(ID3.LE.0)) THEN
+            IERR = -1
+          ENDIF
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_ART(ID)%MESH)
+          ELSE
+             ID1 = INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_ART(ID)%MESH)
+          ELSE
+             ID2 = INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_ART(ID)%MESH)
+          ELSE
+             ID3=INDEX3
+          END IF
+!
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL SET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
+     &                            VALEUR, ID1,ID2, ID3, IERR)
+          END IF
+        ELSE
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL SET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                         ID1,ID2, ID3, IERR)
+        END IF
+!
+      END SUBROUTINE SET_DOUBLE_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET AN INTEGER VARIABLE FROM ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_ART(ID, VARNAME, VALEUR,
+     &             INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                     INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE GET_INTEGER_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_ART(ID, VARNAME, VALEUR,
+     &             INDEX1, INDEX2, INDEX3, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_INTEGER_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                      INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE SET_INTEGER_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A STRING VARIABLE FROM ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM VALUELEN   [IN]    Length of the string
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_STRING_ART(ID, VARNAME, VALEUR,
+     &             VALUELEN, INDEX1, INDEX2, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_STRING_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
+!
+      END SUBROUTINE GET_STRING_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_STRING_ART(ID, VARNAME, VALEUR,
+     &             VALUELEN, INDEX1, INDEX2, IERR)
+!
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_STRING_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
+!
+      END SUBROUTINE SET_STRING_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A BOOLEAN VARIABLE FROM ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_BOOLEAN_ART
+     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+          INTEGER,               INTENT(IN) :: ID
+          CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+          INTEGER,               INTENT(OUT) :: VALEUR
+          INTEGER,               INTENT(IN) :: INDEX1
+          INTEGER,               INTENT(IN) :: INDEX2
+          INTEGER,               INTENT(IN) :: INDEX3
+          INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                      INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE GET_BOOLEAN_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_BOOLEAN_ART
+     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+          INTEGER,               INTENT(IN) :: ID
+          CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+          INTEGER,               INTENT(IN) :: VALEUR
+          INTEGER,               INTENT(IN) :: INDEX1
+          INTEGER,               INTENT(IN) :: INDEX2
+          INTEGER,               INTENT(IN) :: INDEX3
+          INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL SET_BOOLEAN_ART_D(INSTANCE_LIST_ART(ID), VARNAME, VALEUR,
+     &                      INDEX1, INDEX2, INDEX3, IERR)
+!
+      END SUBROUTINE SET_BOOLEAN_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET INFORMATIONS ON A VARIABLE OF ARTEMIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
+      !PARAM VARTYPE   [OUT]    TYPE OF THE VARIABLE
+      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
+      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
+      !+                        1 IF IT IS WRITTABLE
+      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
+      !+                        (0 IF IT IS NOT AN ARRAY)
+      !PARAM IENT      [OUT]    1 if the numbering is on point
+      !PARAM JENT      [OUT]    1 if the numbering is on point
+      !PARAM KENT      [OUT]    1 if the numbering is on point
+      !PARAM GETPOS    [OUT]    1 if the numbering is on point
+      !PARAM SETPOS    [OUT]    1 if the numbering is on point
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_TYPE_ART
+     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &         GETPOS,SETPOS,IERR)
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=ART_TYPE_LEN),     INTENT(OUT) :: VARTYPE
+        LOGICAL,               INTENT(OUT) :: READONLY
+        INTEGER,               INTENT(OUT) :: NDIM
+        INTEGER,               INTENT(OUT) :: IERR
+        INTEGER,               INTENT(OUT) :: IENT
+        INTEGER,               INTENT(OUT) :: JENT
+        INTEGER,               INTENT(OUT) :: KENT
+        INTEGER,               INTENT(OUT) :: GETPOS
+        INTEGER,               INTENT(OUT) :: SETPOS
+!
+        CALL GET_VAR_TYPE_ART_D
+     &        (VARNAME, VARTYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &         GETPOS, SETPOS, IERR)
+      END SUBROUTINE GET_VAR_TYPE_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM ID         [IN]    ID OF THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
+      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
+      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
+      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_SIZE_ART(ID, VARNAME, DIM1, DIM2, DIM3, IERR)
+        INTEGER,               INTENT(IN) :: ID
+        CHARACTER(LEN=ART_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: DIM1
+        INTEGER,               INTENT(OUT) :: DIM2
+        INTEGER,               INTENT(OUT) :: DIM3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL GET_VAR_SIZE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
+     &                          DIM1, DIM2, DIM3, IERR)
+!
+      END SUBROUTINE GET_VAR_SIZE_ART
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM VARNAME   [OUT]    LIST OF ALL THE VARIABLES
+      !PARAM VARINFO   [OUT]    LIST OF ALL THE DESCRIPTIONS
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_LIST_ART(VARNAME, VARINFO, IERR)
+!
+        CHARACTER(LEN=ART_VAR_LEN),  INTENT(INOUT) :: VARNAME(*)
+        CHARACTER(LEN=ART_INFO_LEN), INTENT(INOUT) :: VARINFO(*)
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER I
+
+        IERR = 0
+        DO I=1,NB_VAR_ART
+          VARNAME(I) = VNAME_ART(I)
+          VARINFO(I) = VINFO_ART(I)
+        ENDDO
+!
+      END SUBROUTINE
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !brief Returns the error message of the instance
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !history y audouin (edf r&d, lnhe)
+      !+       21/08/2013
+      !+       V6P3
+      !+       creation of the file
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !param id    [in]    id of the instance
+      !param ierr  [in]    Error code
+      !param mess  [out]   The erro message
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_ERROR_MESSAGE_ART(ID,IERR,MESS)
+        INTEGER, INTENT(IN) :: ID
+        INTEGER, INTENT(IN) :: IERR
+        CHARACTER(LEN=ERROR_MESS_LEN), INTENT(OUT) :: MESS
+!
+        CHARACTER(LEN=ART_INFO_LEN) :: INST_MESS
+        CHARACTER(LEN=50) :: ERR_TYPE
+        INTEGER :: IERR2
+!
+        CALL CHECK_INSTANCE_ART(ID,IERR2)
+        IF(IERR2.NE.0) THEN
+          MESS = TRIM(ERR_MESS)
+        ELSE
+          CALL GET_INSTANCE_ERROR_ART(ID,INST_MESS)
+          CALL GET_ERROR_TYPE(ID,INST_MESS)
+          MESS = TRIM(ERR_TYPE) // '\n' // INST_MESS
+        ENDIF
+!
+      END SUBROUTINE GET_ERROR_MESSAGE_ART
 
       END MODULE API_INTERFACE

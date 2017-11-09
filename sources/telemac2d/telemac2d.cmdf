@@ -576,8 +576,8 @@ files: hash_table.f
   transfer_group_info.f
   lit.F
   ecri2.f
-  get_mesh_l2g_numbering.f
   get_mesh_connectivity.f
+  get_mesh_l2g_numbering.f
   get_bnd_ipobo.f
   close_bnd.f
   close_mesh.f

@@ -19,9 +19,10 @@ from utils.files import getFileContent
 from TelApy.api.t2d import Telemac2d
 
 
-MODULE_HANDLED = ['telemac2d','telemac3d']
+MODULE_HANDLED = ['telemac2d', 'telemac3d', 'artemis']
 KEY_RES = {'telemac2d':'RESULTS FILE', \
-           'telemac3d':'3D RESULT FILE'}
+           'telemac3d':'3D RESULT FILE',
+           'artemis':'RESULTS FILE'}
 
 def run_telemac_api(module, cas, ncsize, user_fortran):
     """
@@ -228,6 +229,7 @@ def main(configName, configFile, modules, example, nncsize, clean):
     seq_only['telemac3d'].append('t3d_pluie.cas')
     seq_only['telemac3d'].append('t3d_tide-jmj_real_gen.cas')
 
+    seq_only['artemis'].append('none')
     # Test case that can not work with api
 
     # Using homere_adj not handle by api
@@ -261,6 +263,12 @@ def main(configName, configFile, modules, example, nncsize, clean):
     # Coupling test case
     skip_test['telemac3d'].append('depot')
     skip_test['telemac3d'].append('heat_exchange')
+
+    # Artemis animated test case
+    skip_test['artemis'].append('art_bj78_animated.cas')
+    skip_test['artemis'].append('art_creocean_animated.cas')
+    skip_test['artemis'].append('art_creocean_2.cas')
+    skip_test['artemis'].append('art_creocean.cas')
 
     for module in modules:
         fichier.write("-- For module " + module + "\n")

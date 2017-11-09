@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief nestor ad tomawac sisyphe rice2d waqtel telemac2d gretel telemac3d partel api
+liborder: special damocles hermes parallel bief nestor ad tomawac sisyphe rice2d waqtel telemac2d gretel partel artemis telemac3d api
 name: api
 
 [ad]
@@ -43,17 +43,67 @@ files: ad_telemac3d_initialisation_begin.f
 path: <root>|sources|api
 files: api_handle_error.f
   api_instance_t3d.f
+  api_instance_sis.f
   api_handle_var_t3d.f
   api_run_t3d.f
+  api_instance_art.f
+  api_handle_var_art.f
   api_instance_t2d.f
   api_handle_var_t2d.f
-  api_instance_sis.f
   api_handle_var_sis.f
   api_coupling.f
+  api_run_art.f
   api_run_sis.f
   api_run_t2d.f
   api_interface.f
+  api_run_cpl.f
   homere_api.F
+
+[artemis]
+path: <root>|sources|artemis
+files: declarations_artemis.f
+  interface_artemis.f
+  masque_artemis.f
+  calcqb.f
+  calcfw.f
+  calcue.f
+  fwspec.f
+  calcmu.f
+  stwc.f
+  twcale.f
+  radia2.f
+  radia1.f
+  dismoy.f
+  borh.f
+  calcmn.f
+  caltetap.f
+  phbor.f
+  fcte1.f
+  fcte2.f
+  pentco.f
+  cntpre.f
+  solvelambda.f
+  relaxmu.f
+  caldir.f
+  berkho.f
+  art_corfon.f
+  spd.f
+  dirale.f
+  utimp.f
+  calctm.f
+  entart.f
+  calres.f
+  calre2.f
+  calueb2.f
+  lecwac1.f
+  condih.f
+  spe.f
+  perale.f
+  artemis.f
+  nomvar_artemis.f
+  lecdon_artemis.f
+  deall_artemis.f
+  point_artemis.f
 
 [bief]
 path: <root>|sources|utils|bief
@@ -538,6 +588,7 @@ files: bief_def.f
   tsloc.f
   derive.f
   share_3d_fluxes.f
+  bief_animp.f
   time_in_seconds.f
   cvtrvf_nerd_2.f
   crsl12.f
@@ -616,9 +667,10 @@ files: interface_hermes.f
   transfer_group_info.f
   lit.F
   ecri2.f
-  set_bnd.f
   get_mesh_date.f
+  set_bnd.f
   transfer_group_part_info.f
+  get_data_var_list2.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -694,10 +746,10 @@ files: declarations_parallel.F
 [partel]
 path: <root>|sources|utils|partel
 files: declarations_partel.f
+  parres.f
   c_binding.F
   partitioner.F
   partel.F
-  parres.f
 
 [rice2d]
 path: <root>|sources|rice2d
