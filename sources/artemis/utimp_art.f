@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE UTIMP
-!                    ****************
+!                    ********************
+                     SUBROUTINE UTIMP_ART
+!                    ********************
 !
      &(PHIR,PHII,C,CG,K,X,Y,ZF,H,
      & HHO,U0,V0,PHAS,S,TRA01,TRA02,TRA03,TRA04,INCI,
@@ -95,7 +95,7 @@
 !| ZF             |-->| BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_ARTEMIS, EX_UTIMP=> UTIMP
+      USE INTERFACE_ARTEMIS, EX_UTIMP_ART=> UTIMP_ART
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL

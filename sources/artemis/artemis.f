@@ -249,7 +249,7 @@
      &                     1,
      &                     MARDAT,
      &                     MARTIM,
-     &                     T1,T2)  
+     &                     T1,T2)
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'
@@ -600,7 +600,7 @@
 !=======================================================================
 !
       IF(DEBUG.GT.0) WRITE(LU,*) '> PRINTING USER VARIABLES'
-      CALL UTIMP
+      CALL UTIMP_ART
      &(PHIR%R,PHII%R,C%R,CG%R,K%R,MESH%X%R,MESH%Y%R,ZF%R,H%R,
      & HHO%R,U0%R,V0%R,PHAS%R,S%R,T1%R,T2%R,T3%R,T4%R,INCI%R,
      & GRAV,PER,OMEGA,MESH%IKLE%I,MESH%NBOR%I,MESH%KP1BOR%I,

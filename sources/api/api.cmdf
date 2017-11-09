@@ -89,7 +89,7 @@ files: declarations_artemis.f
   art_corfon.f
   spd.f
   dirale.f
-  utimp.f
+  utimp_art.f
   calctm.f
   entart.f
   calres.f

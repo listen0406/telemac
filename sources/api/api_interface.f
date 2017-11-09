@@ -429,9 +429,7 @@
       SUBROUTINE GET_DOUBLE_T2D
      &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
 !
-!##>JR @ ADJOINTWARE: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
         USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-!##<JR @ ADJOINTWARE
         INTEGER,                    INTENT(IN)    :: ID
         CHARACTER(LEN=T2D_VAR_LEN), INTENT(IN)    :: VARNAME
         DOUBLE PRECISION,           INTENT(OUT)   :: VALEUR
@@ -1089,7 +1087,7 @@
       !+       V7P2
       !+       CREATION OF THE TELEMAC3D INTERFACE
       !
-	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
@@ -1157,7 +1155,7 @@
       !+       V7P2
       !+       CREATION OF THE TELEMAC3D INTERFACE
       !
-	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
@@ -1329,7 +1327,7 @@
       !+       V7P2
       !+       CREATION OF THE TELEMAC3D INTERFACE
       !
-	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
       !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
