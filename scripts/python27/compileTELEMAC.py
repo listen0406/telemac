@@ -341,10 +341,10 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    # ~~ Lists all objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjFiles = ''
    for pth,obj,lib in HOMERES[item]['add']:
-      obj = path.splitext(path.join(pth,path.basename(obj)))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
+      obj = path.splitext(path.join(pth,obj))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
       if lib == lname: ObjFiles = ObjFiles + (obj+' ')
    for pth,obj,lib in HOMERES[item]['tag']:
-      obj = path.splitext(path.join(pth,path.basename(obj)))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
+      obj = path.splitext(path.join(pth,obj))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
       if lib == lname: ObjFiles = ObjFiles + (obj+' ')
 
    # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -358,13 +358,14 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    # ~~ creation of the librairies (according to makefile.wnt + systel.ini):
    # ~~ xilink.exe -lib /nologo /out:postel3dV5P9.lib declarations_postel3d.obj coupeh.obj lecdon_postel3d.obj postel3d.obj coupev.obj lecr3d.obj pre2dh.obj pre2dv.obj ecrdeb.obj nomtra.obj homere_postel3d.obj point_postel3d.obj
    cmd = cmd.replace('<libs>',LibFiles)
+   if lprog == 'HOMERE_MASCARET':
+      cmd = cmd.replace('<objs>','*.o')
+   else:
+      cmd = cmd.replace('<objs>',ObjFiles)
    cmd = cmd.replace('<libname>',path.basename(LibFile))
-   objs = ObjFiles.split()
-   for iobjs in range(int(len(objs)/255.)+1):
-      pmd = cmd.replace('<objs>',' '.join(objs[255*iobjs:255*(iobjs+1)]))
-      if debug : print( pmd )
-      mes.flushCmd(tasks)
-      mes.startCmd( tasks,(pmd,bypass,Array('c',' '*10000),Value('i',0)),LibFile.replace(path.dirname(cfg['root']),'...') )
+
+   if debug : print( cmd )
+   mes.startCmd( tasks,(cmd,bypass,Array('c',' '*10000),Value('i',0)),LibFile.replace(path.dirname(cfg['root']),'...') )
    return False
 
 def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
@@ -443,7 +444,10 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
    # ~~ creation of the exe (according to makefile.wnt + systel.ini):
    # ~~ xilink.exe /stack:536870912 /out:postel3dV5P9.exe declarations_postel3d.obj coupeh.obj lecdon_postel3d.obj postel3d.obj coupev.obj lecr3d.obj pre2dh.obj pre2dv.obj ecrdeb.obj nomtra.obj homere_postel3d.obj point_postel3d.obj ..\..\..\bief\bief_V5P9\1\biefV5P9.lib ..\..\..\damocles\damo_V5P9\1\damoV5P9.lib ..\..\..\paravoid\paravoid_V5P9\1\paravoidV5P9.lib ..\..\..\special\special_V5P9\1\specialV5P9.lib
    cmd = cmd.replace('<libs>',LibFiles)
-   cmd = cmd.replace('<objs>',ObjFiles)
+   if ename == 'HOMERE_MASCARET':
+      cmd = cmd.replace('<objs>','*.o')
+   else:
+      cmd = cmd.replace('<objs>',ObjFiles)
 
    xocmd = cfg['MODULES'][emdul]['xobj']
    xocmd = xocmd.replace('<incs>',cfg['MODULES'][emdul]['incs'])
