@@ -17,17 +17,35 @@
        do="translate;run;cas;princi"
        code="tomawac" target="tom_oceanic.cas"
        title="Oceanic mesh"
-   />
+       outrefs="r2d_OceanicResults.slf"   />
+   -->
+   <action xref="1slfb"
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_oceanic.cas"
+       title="Oceanic mesh"
+       outrefs="spe_OceanicResults.slf"   />
+   
     <action xref="2slf"
        do="translate;run;cas;princi" ncsize="2"
        code="tomawac" target="tom_oceanic.cas"
        title="Oceanic mesh parallel mode"
-   />
+       outrefs="r2d_OceanicResults.slf"   />
+    <action xref="2slfb"
+       do="translate;run;cas;princi" ncsize="2"
+       code="tomawac" target="tom_oceanic.cas"
+       title="Oceanic mesh parallel mode"
+       outrefs="spe_OceanicResults.slf"   />
+
     <action xref="3slf"
        do="translate;run;cas;princi"
        code="tomawac" target="tom_coastal.cas"
        title="Coastal mesh"
-   />
+       outrefs="r2d_CoastalResults.slf"  />
+    <action xref="3slfb"
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_coastal.cas"
+       title="Coastal mesh"
+       outrefs="spe_CoastalResults.slf"  />
 <!--    <action xref="4"
        do="translate;run;cas;princi" ncsize="2"
        code="tomawac" target="tom_coastal.cas"
@@ -66,15 +84,17 @@
    <cast xref="compare diff mesh" config="oneofall" type="2d:" time="[-1]" >
       <python>
 def compare_diff_mesh(f1,f2,t_read):
-   from os import path, remove, environ
+   from os import path, remove, environ, getcwd
    from parsers import parserSELAFIN
    # read file names
    f1 = f1.split(':')
-   file1Path = path.join(environ['HOMETEL'],'examples','tomawac',
-      'impose_spectra',f1[0],environ['USETELCFG'],f1[1])
+#   file1Path = path.join(environ['HOMETEL'],'examples','tomawac',
+#      'impose_spectra',f1[0],environ['USETELCFG'],f1[1])
+   file1Path = path.join(getcwd(),f1[0],f1[1])
    f2 = f2.split(':')
-   file2Path = path.join(environ['HOMETEL'],'examples','tomawac',
-      'impose_spectra',f2[0],environ['USETELCFG'],f2[1])
+#   file2Path = path.join(environ['HOMETEL'],'examples','tomawac',
+#      'impose_spectra',f2[0],environ['USETELCFG'],f2[1])
+   file2Path = path.join(getcwd(),f2[0],f2[1])
    # Open serafin files
    SerafinFile1 = parserSELAFIN.SELAFIN(file1Path)
    SerafinFile2 = parserSELAFIN.SELAFIN(file2Path)
@@ -174,27 +194,31 @@ def printvar(v) :
     <cast xref="check spectra" config="oneofall" type="2d:" time="[-1]" >
       <python>
 def compare_diff_spe(f1,f2,t_read):
-   from os import path, remove, environ
+   from os import path, remove, environ, getcwd
    from parsers import parserSELAFIN
    # read file names
    if ':' in f1 :
       f1 = f1.split(':')
-      file1Path = path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra',f1[0],environ['USETELCFG'],f1[1])
+      file1Path = path.join(getcwd(),f1[0],f1[1])
+#      file1Path = path.join(environ['HOMETEL'],'examples','tomawac',
+#         'impose_spectra',f1[0],environ['USETELCFG'],f1[1])
       print "f1[0]",f1[0]
       print "f1[1]",f1[1]
    else :
-      file1Path = path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra',f1)
+#      file1Path = path.join(environ['HOMETEL'],'examples','tomawac',
+#         'impose_spectra',f1)
+      file1Path = path.join(getcwd(),f1)
    if ':' in f2 :
       f2 = f2.split(':')
-      file2Path = path.join(environ['HOMETEL'],'examples','tomawac',
-      'impose_spectra',f2[0],environ['USETELCFG'],f2[1])
+      file2Path = path.join(getcwd(),f2[0],f2[1])
+#     file2Path = path.join(environ['HOMETEL'],'examples','tomawac',
+#     'impose_spectra',f2[0],environ['USETELCFG'],f2[1])
       print "f2[0]",f2[0]
       print "f2[1]",f2[1]
    else :
-      file2Path = path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra',f2)
+#      file2Path = path.join(environ['HOMETEL'],'examples','tomawac',
+#         'impose_spectra',f2)
+      file2Path = path.join(getcwd(),f2)
    # Open serafin files
    SerafinFile1 = parserSELAFIN.SELAFIN(file1Path)
    SerafinFile2 = parserSELAFIN.SELAFIN(file2Path)
@@ -278,17 +302,17 @@ def printvar(v) :
       </python>
       <r0 vars="printvar('        ~> ref-1:spe')" />
       <r1 vars="printheader(-1)" />
-      <r2 vars="compare_diff_spe('1slf:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
+      <r2 vars="compare_diff_spe('1slfb:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
       <r3 vars="check_fail_spe(r2.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
       <r4 vars="printvar('        ~> ref-2:spe')" />
       <r5 vars="printheader(-1)" />
-      <r6 vars="compare_diff_spe('2slf:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
+      <r6 vars="compare_diff_spe('2slfb:spe_OceanicResults.slf','fsp_OceanicResults.slf',-1)" />
       <r7 vars="check_fail_spe(r6.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
       <r8 vars="printvar('        ~> ref-3:spe')" />
       <r9 vars="printheader(-1)" />
-      <r10 vars="compare_diff_spe('3slf:spe_CoastalResults.slf','fsp_CoastalResults.slf',-1)" />
+      <r10 vars="compare_diff_spe('3slfb:spe_CoastalResults.slf','fsp_CoastalResults.slf',-1)" />
       <r11 vars="check_fail_spe(r10.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
  <!--     <r12 vars="printvar('        ~> ref-4:spe')" />
@@ -298,7 +322,7 @@ def printvar(v) :
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />-->
       <r16 vars="printvar('        ~> 1-3:spe')" />
       <r17 vars="printheader(-1)" />
-      <r18 vars="compare_diff_spe('1slf:spe_OceanicResults.slf','3slf:spe_CoastalResults.slf',-1)" />
+      <r18 vars="compare_diff_spe('1slfb:spe_OceanicResults.slf','3slfb:spe_CoastalResults.slf',-1)" />
       <r19 vars="check_fail_spe(r18.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
 <!--      <r20 vars="printvar('        ~> 2-4:spe')" />
@@ -306,21 +330,25 @@ def printvar(v) :
       <r22 vars="compare_diff_spe('2:spe_OceanicResults.slf','4:spe_CoastalResults.slf',-1)" />
       <r23 vars="check_fail_spe(r22.values,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,
                 1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />-->
-   </cast>
+   </cast> 
 <!-- table ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  -->
     <cast xref="write table sumarising validation" config="oneofall" type="2d:" time="[-1]" >
       <python>
 def write_table(TabName,HeaderNames,VarList,eps) :
-   from os import path, environ, stat, mkdir
+   from os import path, environ, stat, mkdir,getcwd
    # Define table tex file
    try:
-      stat(path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra','table'))
+#     stat(path.join(environ['HOMETEL'],'examples','tomawac',
+#        'impose_spectra','table'))
+      stat(path.join(getcwd(),'table'))
    except:
-      mkdir(path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra','table'))
-   tab_name = path.join(environ['HOMETEL'],'examples','tomawac',
-      'impose_spectra','table',TabName)
+#     mkdir(path.join(environ['HOMETEL'],'examples','tomawac',
+#        'impose_spectra','table'))
+      mkdir(path.join(getcwd(),'table'))
+#   tab_name = path.join(environ['HOMETEL'],'examples','tomawac',
+#      'impose_spectra','table',TabName)
+   tab_name = path.join(getcwd(),'table',TabName)
+   print(tab_name)
    # Extract data
    n_var = len(VarList)
    var_names = []
@@ -395,7 +423,7 @@ def printvar(v) :
     <cast xref="plot cross sections:r2d" config="oneofall" type="2d:" time="[-1]" >
       <python>
 def plot_cross_sections(fnames,t_plot,y_plot,pvar):
-   from os import path, environ, stat, mkdir
+   from os import path, environ, stat, mkdir,getcwd
    from parsers import parserSELAFIN
    import matplotlib.pyplot as plt
    # read file names
@@ -403,13 +431,14 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    for file in fnames :
       if ':' in file :
          file = file.split(':')
-         FilePath = path.join(environ['HOMETEL'],'examples','tomawac',
-            'impose_spectra',file[0],environ['USETELCFG'],file[1])
+#         FilePath = path.join(environ['HOMETEL'],'examples','tomawac',
+#            'impose_spectra',file[0],environ['USETELCFG'],file[1])
+         FilePath = path.join(getcwd(),file[0],file[1])
       else :
-         FilePath = path.join(environ['HOMETEL'],'examples','tomawac',
-            'impose_spectra',file)
+         FilePath = path.join(getcwd(),file)
       fserafin.append(parserSELAFIN.SELAFIN(FilePath))
-   # Read mesh componenents
+      # Read mesh componenents
+   print(FilePath)
    NPOIN = []
    X = []
    Y = []
@@ -479,11 +508,13 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
                   p_lambda[i][ip,2]*var[n3])
    # plot the cross sections
    try:
-      stat(path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra','img'))
+#      stat(path.join(environ['HOMETEL'],'examples','tomawac',
+#         'impose_spectra','img'))
+      stat(path.join(getcwd(),'img'))
    except:
-      mkdir(path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra','img'))
+#      mkdir(path.join(environ['HOMETEL'],'examples','tomawac',
+#         'impose_spectra','img'))
+      mkdir(path.join(getcwd(),'img'))
    for ivar in xrange(len(pvar)) :
       iv = VarName[0].index(pvar[ivar])
       fig = plt.figure(pvar[ivar])
@@ -496,8 +527,11 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
          else :
             plt.plot(x_plot,vp[i][:,ivar],linewidth=2.0)
       plt.legend(fnames, loc=9, bbox_to_anchor=(0.5,-0.15), ncol=2)
-      plt.savefig(path.join(environ['HOMETEL'],'examples','tomawac',
-         'impose_spectra','img','%s.png' % (pvar[ivar].strip().replace(' ','_'))),
+#      plt.savefig(path.join(environ['HOMETEL'],'examples','tomawac',
+#         'impose_spectra','img','%s.png' % (pvar[ivar].strip().replace(' ','_'))),
+#         bbox_inches="tight")
+      print(path.join(getcwd(),'img','%s.png' % (pvar[ivar].strip().replace(' ','_'))))
+      plt.savefig(path.join(getcwd(),'img','%s.png' % (pvar[ivar].strip().replace(' ','_'))),
          bbox_inches="tight")
       #fig.show()
       
