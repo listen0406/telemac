@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="2" >
+<validation xref="case" rank="11" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -64,7 +64,7 @@
       <return title="Comparison with the reference file (last period)."
          fail="checkval(v33,[1.e-8])" />
    </cast>
-   
+
    <cast xref="ref-2(amp1)" config="oneofall" time="[0]" type="2d:">
       <v14 vars=":map" target="2:ARTAMP" />
       <v15 vars=":map" target="famp_bj78_20per.slf" />
@@ -86,7 +86,7 @@
       <return title="Comparison with the reference file (last period)."
          fail="checkval(v36,[1.e-8])" />
    </cast>
-   
+
 <!-- Check parallel against scalar ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="1:ARTRES" />

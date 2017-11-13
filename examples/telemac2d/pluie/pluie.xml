@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="5" >
+<validation xref="case" rank="3" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -22,22 +22,22 @@
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie.cas"
        title="pluie parallel mode"
-   />   
-   <action xref="3" 
+   />
+   <action xref="3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie_cn.cas"
        title="rain with runoff model scalar mode"
-   />   
+   />
    <action xref="4" ncsize="8"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie_cn.cas"
        title="rain with runoff model parallel mode"
    />
-   <action xref="5" 
+   <action xref="5"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie_cn_geo_hyetograph.cas"
        title="rain with hyetopgraph model scalar mode"
-   />   
+   />
    <action xref="6" ncsize="8"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_pluie_cn_geo_hyetograph.cas"

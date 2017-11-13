@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="11" >
+<validation xref="case" rank="7" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -35,26 +35,26 @@
        title="fetch_lim scalar mode"
    />
    <action xref="4"
-       do="translate;run;cas;princi" ncsize="4" 
-       code="tomawac" target="tom_fetch_lim_fd.cas" 
-       title="fetch_lim parallel mode" 
+       do="translate;run;cas;princi" ncsize="4"
+       code="tomawac" target="tom_fetch_lim_fd.cas"
+       title="fetch_lim parallel mode"
        />
 <!-- Cas "artificiels" pour augmenter la couverture -->
-   
+
    <action xref="5"
-       do="translate;run;cas;princi" 
-       code="tomawac" target="tom_test4.cas" 
-       title="fetch_lim scalar mode" 
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_test4.cas"
+       title="fetch_lim scalar mode"
    />
    <action xref="6"
-       do="translate;run;cas;princi" 
-       code="tomawac" target="tom_test6.cas" 
-       title="fetch_lim scalar mode" 
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_test6.cas"
+       title="fetch_lim scalar mode"
    />
    <action xref="7"
-       do="translate;run;cas;princi" 
-       code="tomawac" target="tom_test6bis.cas" 
-       title="fetch_lim scalar mode" 
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_test6bis.cas"
+       title="fetch_lim scalar mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -123,7 +123,7 @@
 
    <deco xref="rose">
       <look cmap="Purples.xml" extend="'max'"/>
-   </deco>  
+   </deco>
       <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="BOTTOM:mesh" target="3:WACGEO" />
    </plot2d>

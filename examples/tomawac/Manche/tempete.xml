@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="13" >
+<validation xref="case" rank="7" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -50,7 +50,7 @@
       <return title="Comparison between 2 geometries run."
          fail="checkval(v9,[0.2,360,1e-8,1e-8,1e-8,0.015,0.015,0.015 ])" />
    </cast>
- 
+
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 
@@ -60,7 +60,7 @@
 -->
    <deco xref="bleu">
      <look cmap="Artic.xml" extend="'max'"/>
-   </deco>  
+   </deco>
 <deco xref="hiver">
       <look cmap="winter.xml" extend="'max'"/>
    </deco>

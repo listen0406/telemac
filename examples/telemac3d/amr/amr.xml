@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="11" >
+<validation xref="case" rank="5" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -10,7 +10,7 @@
       <data title="amr" author="S.E.Bourban" contact="s.bourban@hrwallingford.com" />
    </deco>
    <deco xref="vect">
-      <look colour="jet.xml" /> 
+      <look colour="jet.xml" />
    </deco>
    <deco xref="line">
       <look colour="k" />
