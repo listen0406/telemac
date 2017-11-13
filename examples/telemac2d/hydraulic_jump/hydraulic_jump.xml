@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="hydraulic_jump" rank="5" >
+<validation xref="hydraulic_jump" rank="3" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -20,7 +20,6 @@
    /!\ do="cas;princi" are being ignored at the moment
 -->
 <!-- TODO: Implement analytic solution in python and in parallel -->
-<!-- TODO: Add test of hydrualic jump v2p0 -->
    <action xref="1"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_hydraulic_jump_v1p0.cas"

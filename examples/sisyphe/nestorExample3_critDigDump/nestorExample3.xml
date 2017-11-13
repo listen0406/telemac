@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="5" >
+<validation xref="case" rank="7" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -51,7 +51,7 @@
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.e-4])" />
-   </cast>  
+   </cast>
    <cast xref="ref-1-t2d" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="1:T2DRES" />
       <v11 vars=":map" target="f2d_nestor3.slf" />
@@ -72,7 +72,7 @@
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[1.e-4])" />
-   </cast>  
+   </cast>
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="5" >
+<validation xref="case" rank="3" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -55,7 +55,7 @@
 
    <deco xref="rose">
       <look cmap="Blues.xml" extend="'max'"/>
-   </deco>  
+   </deco>
       <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="FOND            :mesh" target="1:WACGEO" deco="rose"/>
    </plot2d>
