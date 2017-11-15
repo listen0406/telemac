@@ -65,5 +65,3 @@ WIND VELOCITY ALONG Y         :  0.
 /----------------------------------------------------------------------
 MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS    : 200
 MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES : 200
-
-&FIN

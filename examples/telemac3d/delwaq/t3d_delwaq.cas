@@ -47,8 +47,8 @@ VELOCITY FOR DELWAQ    : YES
 VELOCITY DELWAQ FILE                : dwq_delwaq-vitesse.dwq
 DIFFUSION FOR DELWAQ   : YES
 DIFFUSIVITY DELWAQ FILE             : dwq_delwaq-diffusion.dwq
-/SALINITE POUR DELWAQ  : YES
-SALINITY DELWAQ FILE                : dwq_delwaq-salinite.dwq
+/SALINITY FOR DELWAQ    : YES
+/SALINITY DELWAQ FILE                : dwq_delwaq-salinite.dwq
 TEMPERATURE FOR DELWAQ : YES
 TEMPERATURE DELWAQ FILE             : dwq_delwaq-temperature.dwq
 DELWAQ STEERING FILE                : dwq_delwaq.hyd
@@ -97,5 +97,3 @@ INITIAL VALUES OF TRACERS : 0.
 ACCURACY FOR DIFFUSION OF TRACERS = 1.E-7
 MASS-BALANCE : YES
 TREATMENT OF FLUXES AT THE BOUNDARIES : 2;2
-/
-&FIN
