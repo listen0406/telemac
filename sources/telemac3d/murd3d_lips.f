@@ -21,33 +21,39 @@
 !+     BASED ON THE N, PSI, PREDICTOR CORRECTOR SCHEMES.
 !+     This scheme is the equivalent of the 2D LIPS, but in 3D.
 !
-!history S. PAVAN (LHSV) & J-M HERVOUET (EDF LAB, LNHE)
+!history S. PAVAN (LHSV) & J-M HERVOUET (JUBILADO)
 !+     01/09/2016
 !+     V7P2
 !+     First version.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     10/09/2016
 !+     V7P2
 !+   Limitation of the predictor must be done also at the first
 !+   correction.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     25/10/2016
 !+     V7P2
 !+   Simplification, height of prism no longer taken into account when
 !+   computing SUR2VOL. Corresponding modification in FLUX_IMP3D.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     05/05/2017
 !+     V7P3
 !+   Old volumes and new volumes were not correctly set in case of
 !+   sub-steps, i.e. when NSP_DIST>1, causing a loss of tracer mass.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     10/07/2017
 !+     V7P3
 !+   Treatment of explicit source term S0F added.
+!
+!history J-M HERVOUET (JUBILADO)
+!+     02/10/2017
+!+     V7P3
+!+   Stability criterion changed, absolute values of fluxes used. The
+!+   previous criterion could be wrong in unsteady flows.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
@@ -415,14 +421,8 @@
       ENDDO
 !
       DO I=1,MESH3D%NSEG
-!          ASSEMBLED (THEN FXMAT NOT ASSEMBLED IS USED)
-        IF(FXMATPAR(I).GT.0.D0) THEN
-!         MAX(...,0.D0) FOR 1
-          DENOM%R(GLOSEG(I,1)) = DENOM%R(GLOSEG(I,1)) + FXMAT(I)
-        ELSE
-!         MAX(...,0.D0) FOR 2
-          DENOM%R(GLOSEG(I,2)) = DENOM%R(GLOSEG(I,2)) - FXMAT(I)
-        ENDIF
+        DENOM%R(GLOSEG(I,1)) = DENOM%R(GLOSEG(I,1)) + ABS(FXMAT(I))
+        DENOM%R(GLOSEG(I,2)) = DENOM%R(GLOSEG(I,2)) + ABS(FXMAT(I))
       ENDDO
 !
 !     masking points/elements not done
@@ -430,11 +430,8 @@
 !     BOUNDARY TERMS (IF NEGATIVE: ENTERING FLUXES)
 !
       DO IPOIN = 1,NPOIN3
-!          ASSEMBLED
-        IF(FLUEXTPAR(IPOIN).GT.0.D0) THEN
-!                                       NOT ASSEMBLED
-          DENOM%R(IPOIN)=DENOM%R(IPOIN)+FLUEXT(IPOIN)
-        ENDIF
+!                                     NOT ASSEMBLED
+        DENOM%R(IPOIN)=DENOM%R(IPOIN)+ABS(FLUEXT(IPOIN))
       ENDDO
 !
 !     SOURCES CHANGE THE MONOTONICITY CRITERION
@@ -450,12 +447,9 @@
 !           AND NECESSARY FOR MAX AND MIN
             IF(NCSIZE.GT.1) IIS=IIS+NSCE
             DO IPOIN=1,NPOIN3
-!                            ASSEMBLED
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
                 DENOM%R(IPOIN)=DENOM%R(IPOIN)
-!                                          NOT ASSEMBLED
-     &                        -SOURCES%ADR(IIS)%P%R(IPOIN)
-              ENDIF
+!                                              NOT ASSEMBLED
+     &                        +ABS(SOURCES%ADR(IIS)%P%R(IPOIN))
             ENDDO
           ENDDO
         ELSEIF(OPTSOU.EQ.2) THEN
@@ -469,23 +463,20 @@
             IF(NCSIZE.GT.1) IIS=2
             IF(ISCE(IS).GT.0) THEN
               IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-!                            ASSEMBLED
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
-                DENOM%R(IPOIN)=DENOM%R(IPOIN)
-!                                          NOT ASSEMBLED
-     &                        -SOURCES%ADR(IIS)%P%R(IPOIN)
-              ENDIF
+              DENOM%R(IPOIN)=DENOM%R(IPOIN)
+!                                            NOT ASSEMBLED
+     &                      +ABS(SOURCES%ADR(IIS)%P%R(IPOIN))
             ENDIF
           ENDDO
         ENDIF
       ENDIF
 !
-!     EVAPORATION CHANGES THE MONOTONICITY CRITERION (NOT RAIN)
+!     RAIN AND EVAPORATION CHANGE THE MONOTONICITY CRITERION
 !
       IF(RAIN) THEN
         DO N=1,NPOIN2
           IPOIN=NPOIN3-NPOIN2+N
-          DENOM%R(IPOIN)=DENOM%R(IPOIN)-MIN(PLUIE(N),0.D0)
+          DENOM%R(IPOIN)=DENOM%R(IPOIN)+ABS(PLUIE(N))
         ENDDO
       ENDIF
 !
@@ -498,8 +489,7 @@
 !       IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
 !       DO IPOIN=1,NPOIN2
 !         revoir la convention pour bedflu...
-!         DENOM%R(IPOIN)=DENOM%R(IPOIN)+MAX(T2_01%R(IPOIN),0.D0)
-!    &                                 -MIN(T2_01%R(IPOIN),0.D0)
+!         DENOM%R(IPOIN)=DENOM%R(IPOIN)+ABS(T2_01%R(IPOIN))
 !       ENDDO
 !     ENDIF
 !
@@ -521,8 +511,6 @@
           CALL OV('X=Y     ',FC   ,FN,FN,C,NPOIN3)
         ELSE
           CALL OV('X=Y     ',FNSUB,FC,FC,C,NPOIN3)
-!         WHY NOT ?
-!         CALL OV('X=Y     ',FC   ,FNSUB,FNSUB,C,NPOIN3)
         ENDIF
 !
 !       VOLUMES AT THE BEGINNING AND END OF THE SUB-ITERATION
@@ -547,7 +535,8 @@
           ENDDO
         ENDIF
 !
-!       TRA02 IS FIRST THE VOLUME (ASSEMBLED IN //) AT THE BEGINNING OF THE SUB-ITERATION
+!       TRA02 IS FIRST THE VOLUME (ASSEMBLED IN //)
+!       AT THE BEGINNING OF THE SUB-ITERATION
 !
         CALL OV ('X=Y     ',TRA02, VOLUN_SUB%R,VOLUN_SUB%R,C,NPOIN3)
         IF(NCSIZE.GT.1) CALL PARCOM(STRA02,2,MESH3D)
@@ -564,7 +553,7 @@
 !
         SECU=0.9999999D0
         DO I=1,NPOIN3
-          TETAF_VAR(I)=MAX(0.D0,1.D0-0.5D0*SECU*TRA02(I)/DDT)
+          TETAF_VAR(I)=MAX(0.D0,1.D0-SECU*TRA02(I)/DDT)
         ENDDO
 !
 !----------------------------------------------------------------------
@@ -851,3 +840,4 @@
 !
       RETURN
       END
+
