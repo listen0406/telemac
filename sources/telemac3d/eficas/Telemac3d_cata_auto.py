@@ -440,7 +440,7 @@ if the geometry file is also given in longitude-latitude.""",
 #           -----------------------------------
             VARIABLES_FOR_3D_GRAPHIC_PRINTOUTS = SIMP(statut ='o',
 #           -----------------------------------
-                typ = 'TXM', min= 4, max= 4,
+                typ = 'TXM', min=0, max='**',
                 into = ["velocity along x axis (m/s)","velocity along y axis (m/s)","velocity along z axis (m/s)","elevation z (m)","concentration for tracer 1","concentration for tracer 2","concentration for tracer 3","concentration for tracer 4","concentration for tracer 5","concentration for tracer 6","concentration for tracer 7","concentration for tracer 8","concentration for tracer 9","concentrations for tracers from 1 to 9","concentrations for tracers from 10 to 99","viscosity for U and V along x axis (m2/s)","viscosity for U and V along y axis (m2/s)","viscosity for U and V along z axis (m2/s)","viscosity for tracers along x axis (m2/s)","viscosity for tracers along y axis (m2/s)","viscosity for tracers along z axis (m2/s)","Richardson number in case of mixing length model","turbulent energie for k-epsilon model (J/kg)","dissipation of turbulent energie (W/kg)","dynamic pressure (multiplied by DT/RHO)","hydrostatic pressure (in Pascals)","relative density","private variable 1","private variable 2","private variable 3","private variable 4"],
                 defaut = ["elevation z (m)","velocity along x axis (m/s)","velocity along y axis (m/s)","velocity along z axis (m/s)"],
                 fr = """Noms des variables que l''utilisateur veut ecrire dans
@@ -895,14 +895,14 @@ que l''on prend le dernier enregistrement""",
 start from in the \telkey{PREVIOUS COMPUTATION FILE}.
 0 means that the last record is taken.""",
             ),
-#           -----------------------------------
-            INITIAL_TIME_SET_TO_ZERO = SIMP(statut ='f',
-#           -----------------------------------
-                typ = bool,
-                defaut = False,
-                fr = """Remet le temps a zero en cas de suite de calcul.""",
-                ang = """Initial time set to zero in case of restart.""",
-            ),
+        ),
+#       -----------------------------------
+        INITIAL_TIME_SET_TO_ZERO = SIMP(statut ='f',
+#       -----------------------------------
+            typ = bool,
+            defaut = False,
+            fr = """Remet le temps a zero en cas de suite de calcul.""",
+            ang = """Initial time set to zero in case of restart.""",
         ),
 #       -----------------------------------
         RESTART_MODE = SIMP(statut ='f',
@@ -1121,22 +1121,6 @@ The \telkey{LATITUDE OF ORIGIN POINT}, which corresponds to
 ordinate $y$ = 0 in the mesh, must moreover be given.""",
         ),
 #       -----------------------------------
-        b_SPHERICAL_COORDINATESG = BLOC(condition="SPHERICAL_COORDINATES == True",
-#       -----------------------------------
-#           -----------------------------------
-            LATITUDE_OF_ORIGIN_POINT = SIMP(statut ='o',
-#           -----------------------------------
-                typ = 'R',
-                defaut = 0.,
-                fr = """Donne la valeur de la latitude du point origine du maillage
-(pour la projection de Mercator, voir le mot cle
-\telkey{SYSTEME GEOGRAPHIQUE}).""",
-                ang = """Gives the value of the latitude of the origin point of the
-mesh (for the Mercator projection, see the keyword
-\telkey{GEOGRAPHIC SYSTEM}).""",
-            ),
-        ),
-#       -----------------------------------
         SPATIAL_PROJECTION_TYPE = SIMP(statut ='o',
 #       -----------------------------------
             typ = 'TXM',
@@ -1166,6 +1150,18 @@ Option 2 or 3 mandatory for spherical coordinates. Option 3: latitude
 and longitude in degrees! When using option 3, the coordinates are
 automatically
 treated by \telemac{3d} using Mercator projection.""",
+        ),
+#       -----------------------------------
+        LATITUDE_OF_ORIGIN_POINT = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.,
+            fr = """Donne la valeur de la latitude du point origine du maillage
+(pour la projection de Mercator, voir le mot cle
+\telkey{SYSTEME GEOGRAPHIQUE}).""",
+            ang = """Gives the value of the latitude of the origin point of the
+mesh (for the Mercator projection, see the keyword
+\telkey{GEOGRAPHIC SYSTEM}).""",
         ),
 #       -----------------------------------
         LONGITUDE_OF_ORIGIN_POINT = SIMP(statut ='o',
@@ -1294,7 +1290,7 @@ If YES, some advection terms can still be ignored with the keywords
 \telkey{SCHEME FOR ADVECTION OF...}""",
         ),
 #       -----------------------------------
-        b_TREATMENT_OF_FLUXES_AT_THE_BOUNDARIESF = BLOC(condition="(ADVECTION_STEP == True and SCHEME_FOR_ADVECTION_OF_VELOCITIES in ['N-SCHEME FOR TIDAL FLATS','LEO POSTMA FOR TIDAL FLATS','EXPLICIT + SUPG','EXPLICIT + MURD SCHEME N','EXPLICIT LEO POSTMA','EXPLICIT + MURD SCHEME PSI'])",
+        b_TREATMENT_OF_FLUXES_AT_THE_BOUNDARIESF = BLOC(condition="(ADVECTION_STEP == True and ((SCHEME_FOR_ADVECTION_OF_TRACERS in ['N-SCHEME FOR TIDAL FLATS','LEO POSTMA FOR TIDAL FLATS','EXPLICIT + SUPG','EXPLICIT + MURD SCHEME N','EXPLICIT LEO POSTMA','EXPLICIT + MURD SCHEME PSI']) or (SCHEME_FOR_ADVECTION_OF_K_EPSILON in ['N-SCHEME FOR TIDAL FLATS','LEO POSTMA FOR TIDAL FLATS','EXPLICIT + SUPG','EXPLICIT + MURD SCHEME N','EXPLICIT LEO POSTMA','EXPLICIT + MURD SCHEME PSI']) or (SCHEME_FOR_ADVECTION_OF_VELOCITIES in ['N-SCHEME FOR TIDAL FLATS','LEO POSTMA FOR TIDAL FLATS','EXPLICIT + SUPG','EXPLICIT + MURD SCHEME N','EXPLICIT LEO POSTMA','EXPLICIT + MURD SCHEME PSI'])))",
 #       -----------------------------------
         ),
 #       -----------------------------------
@@ -3138,7 +3134,7 @@ constants. In the case of the OSU satellite altimetry model (TPXO type),
 this file should be for tidal velocities, for instance u\_tpxo7.2.""",
         ),
 #       -----------------------------------
-        GEOGRAPHIC_SYSTEM = SIMP(statut ='o',
+        GEOGRAPHIC_SYSTEM = SIMP(statut ='f',
 #       -----------------------------------
             typ = 'TXM',
             into = ["NO DEFAULT VALUE","DEFINED BY USER","WGS84 LONGITUDE/LATITUDE IN REAL DEGREES","WGS84 NORTHERN UTM","WGS84 SOUTHERN UTM","LAMBERT","MERCATOR PROJECTION"],
@@ -3215,6 +3211,18 @@ Possible choices are:
             ang = """Name of file gr3df97a.txt, conversion grid for Lambert 93.""",
         ),
 #       -----------------------------------
+        COEFFICIENT_TO_CALIBRATE_SEA_LEVEL = SIMP(statut ='o',
+#       -----------------------------------
+            typ = 'R',
+            defaut = 0.,
+            fr = """Coefficient pour ajuster le niveau de mer.
+Ce coefficient correspond d''habitude au niveau moyen de la mer
+ou une valeur proche.""",
+            ang = """Coefficient to calibrate the sea level.
+This coefficient usually corresponds to the mean sea level
+or a close value.""",
+        ),
+#       -----------------------------------
         b_GLOBAL_NUMBER_OF_THE_POINT_TO_CALIBRATE_HIGH_WATERF = BLOC(condition="(TIDAL_DATA_BASE == 'TPXO' and OPTION_FOR_TIDAL_BOUNDARY_CONDITIONS >=2 and OPTION_FOR_TIDAL_BOUNDARY_CONDITIONS <= 6)",
 #       -----------------------------------
         ),
@@ -3233,18 +3241,6 @@ the tidal constituents have their phase shifted
 to start the calculation with a high water
 (for schematic tides only).
 Only harmonic constants databases like TPXO are concerned.""",
-        ),
-#       -----------------------------------
-        COEFFICIENT_TO_CALIBRATE_SEA_LEVEL = SIMP(statut ='o',
-#       -----------------------------------
-            typ = 'R',
-            defaut = 0.,
-            fr = """Coefficient pour ajuster le niveau de mer.
-Ce coefficient correspond d''habitude au niveau moyen de la mer
-ou une valeur proche.""",
-            ang = """Coefficient to calibrate the sea level.
-This coefficient usually corresponds to the mean sea level
-or a close value.""",
         ),
 #       -----------------------------------
         MINOR_CONSTITUENTS_INFERENCE = SIMP(statut ='f',
@@ -3271,10 +3267,6 @@ and \telkey{BINARY DATABASE 2 FOR TIDE}.""",
                 defaut = False,
                 fr = """Active la prise en compte de la force generatrice de la maree""",
                 ang = """The tide generating force is taken into account.""",
-            ),
-#           -----------------------------------
-            b_TIDE_GENERATING_FORCEG = BLOC(condition="TIDE_GENERATING_FORCE == True",
-#           -----------------------------------
             ),
         ),
 #       -----------------------------------
@@ -3418,6 +3410,16 @@ Default value 999999. means that the square root of
                 ),
             ),
 #           -----------------------------------
+            TIDAL_MODEL_FILE = SIMP(statut ='f',
+#           -----------------------------------
+                typ = ('Fichier','All Files (*)'),
+                defaut = '',
+                fr = """Fichier de geometrie du modele dont sont extraites
+les constantes harmoniques (JMJ seulement).""",
+                ang = """Geometry file of the model from which harmonic constituents
+are extracted (JMJ only).""",
+            ),
+#           -----------------------------------
             TIDAL_MODEL_FILE_FORMAT = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM',
@@ -3437,16 +3439,6 @@ Possible choices are:
 \item SERAFIND: classical double precision format in \tel,
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}""",
-            ),
-#           -----------------------------------
-            TIDAL_MODEL_FILE = SIMP(statut ='f',
-#           -----------------------------------
-                typ = ('Fichier','All Files (*)'),
-                defaut = '',
-                fr = """Fichier de geometrie du modele dont sont extraites
-les constantes harmoniques (JMJ seulement).""",
-                ang = """Geometry file of the model from which harmonic constituents
-are extracted (JMJ only).""",
             ),
 #           -----------------------------------
             ASCII_DATABASE_FOR_TIDE = SIMP(statut ='f',
@@ -4077,9 +4069,9 @@ TRACERS = PROC(nom= "TRACERS",op = None,
     b_NUMBER_OF_TRACERSG = BLOC(condition="NUMBER_OF_TRACERS != 0",
 #   -----------------------------------
 #       -----------------------------------
-        NAMES_OF_TRACERS = SIMP(statut ='o',
+        NAMES_OF_TRACERS = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM', min= 2, max= 2,
+            typ = 'TXM', min=0, max='**',
             fr = """Noms des traceurs en 32 caracteres, 16 pour le nom,
 16 pour l''unite.""",
             ang = """Name of tracers in 32 characters, 16 for the name,
@@ -4093,9 +4085,9 @@ TRACERS = PROC(nom= "TRACERS",op = None,
         METEOROLOGY = FACT(statut='f',
 #       -----------------------------------
 #           -----------------------------------
-            VALUES_OF_TRACERS_IN_THE_RAIN = SIMP(statut ='o',
+            VALUES_OF_TRACERS_IN_THE_RAIN = SIMP(statut ='f',
 #           -----------------------------------
-                typ = 'R', min= 2, max= 2,
+                typ = 'R', min=0, max='**',
                 fr = """Fixe la valeur des traceurs dans la pluie.""",
                 ang = """Sets the value of the tracers in the rain.""",
             ),
@@ -4104,9 +4096,9 @@ TRACERS = PROC(nom= "TRACERS",op = None,
         SOURCES = FACT(statut='f',
 #       -----------------------------------
 #           -----------------------------------
-            VALUE_OF_THE_TRACERS_AT_THE_SOURCES = SIMP(statut ='o',
+            VALUE_OF_THE_TRACERS_AT_THE_SOURCES = SIMP(statut ='f',
 #           -----------------------------------
-                typ = 'R', min= 2, max= 2,
+                typ = 'R', min=0, max='**',
                 fr = """Fixe la valeur des traceurs aux sources
 toutes les sources pour le premier traceur
 puis toutes les sources du deuxieme traceur, etc.
@@ -4156,7 +4148,7 @@ active tracers. The possible choices are:
             b_DENSITY_LAWG = BLOC(condition="DENSITY_LAW == 4",
 #           -----------------------------------
 #               -----------------------------------
-                BETA_EXPANSION_COEFFICIENT_FOR_TRACERS = SIMP(statut ='o',
+                BETA_EXPANSION_COEFFICIENT_FOR_TRACERS = SIMP(statut ='f',
 #               -----------------------------------
                     typ = 'R', min=0, max='**',
                     fr = """Unite : K$^{-1}$.
@@ -4169,13 +4161,16 @@ This coefficient is used to define the evolution of the water density
 with respect to the tracer concentration when using
 \telkey{DENSITY LAW} = 4.""",
                 ),
-            ),
-#           -----------------------------------
-            STANDARD_VALUES_FOR_TRACERS = SIMP(statut ='f',
-#           -----------------------------------
-                typ = 'R', min= 2, max= 2,
-                fr = """Valeur du traceur pour laquelle la densite est donnee.""",
-                ang = """Reference value of tracers corresponding to the given density.""",
+#               -----------------------------------
+                STANDARD_VALUES_FOR_TRACERS = SIMP(statut ='f',
+#               -----------------------------------
+                    typ = 'R', min=0, max='**',
+                    fr = """Valeur du traceur pour laquelle la densite est donnee lors de
+l''utilisation de la valeur 4 du mot cle
+\telkey{LOI DE DENSITE}.""",
+                    ang = """Reference value of tracers corresponding to the given density
+when using \telkey{DENSITY LAW} = 4.""",
+                ),
             ),
         ),
     ),
@@ -4196,7 +4191,7 @@ then at the second, and so on, with the same logic as
 #       -----------------------------------
         TRACERS_VERTICAL_PROFILES = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'TXM', min= 2, max= 2,
+            typ = 'TXM', min=0, max='**',
             into = ["User defined","Constant","Constant or Rouse if sediment", "Normalized Rouse profile and imposed conc", "Modified Rouse profile accounting for molecular viscosity"],
             fr = """Permet de specifier le type de profil de concentration des
 traceurs sur la verticale. Les choix possibles sont :
@@ -4225,7 +4220,7 @@ or Rouse (sediment),
 #       -----------------------------------
         INITIAL_VALUES_OF_TRACERS = SIMP(statut ='o',
 #       -----------------------------------
-            typ = 'R', min= 2, max= 2,
+            typ = 'R', min=0, max='**',
             fr = """Fixe la valeur initiale des traceurs.""",
             ang = """Sets the initial values of tracers.""",
         ),
@@ -4237,9 +4232,9 @@ or Rouse (sediment),
         ADVECTION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
-            SCHEME_FOR_ADVECTION_OF_TRACERS = SIMP(statut ='o',
+            SCHEME_FOR_ADVECTION_OF_TRACERS = SIMP(statut ='f',
 #           -----------------------------------
-                typ = 'TXM', min= 2, max= 2,
+                typ = 'TXM', min=0, max='**',
                 into = ["NO ADVECTION","CHARACTERISTICS","EXPLICIT + SUPG","EXPLICIT LEO POSTMA","EXPLICIT + MURD SCHEME N","EXPLICIT + MURD SCHEME PSI","LEO POSTMA FOR TIDAL FLATS","N-SCHEME FOR TIDAL FLATS"],
                 fr = """Fixe le schema utilise pour la convection des traceurs.
 Les choix possibles sont :
@@ -4269,8 +4264,8 @@ Possible choices are:
 #           -----------------------------------
             SCHEME_OPTION_FOR_ADVECTION_OF_TRACERS = SIMP(statut ='f',
 #           -----------------------------------
-                typ = 'I',
-                defaut = 1,
+                typ = 'I', min=0, max='**',
+                defaut = [1],
                 fr = """Si present remplace et a priorite sur :
 \telkey{OPTION POUR LES CARACTERISTIQUES} et
 \telkey{OPTION DE SUPG}.
@@ -4297,7 +4292,7 @@ If N or PSI scheme:
         DIFFUSION = FACT(statut='o',
 #       -----------------------------------
 #           -----------------------------------
-            SCHEME_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='o',
+            SCHEME_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
 #           -----------------------------------
                 typ = 'TXM',
                 into = ["NO DIFFUSION","IMPLICIT","VERTICAL DIFFUSION ONLY"],
@@ -4323,9 +4318,9 @@ Possible choices are:
             b_SCHEME_FOR_DIFFUSION_OF_TRACERSG = BLOC(condition="SCHEME_FOR_DIFFUSION_OF_TRACERS != 'NO DIFFUSION'",
 #           -----------------------------------
 #               -----------------------------------
-                SOLVER_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='o',
+                SOLVER_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
 #               -----------------------------------
-                    typ = 'TXM', min= 2, max= 2,
+                    typ = 'TXM', min=0, max='**',
                     into = ["conjugate gradient","conjugate residual","conjugate gradient on a normal equation","minimum error","squared conjugate gradient","cgstab","gmres","direct solver"],
                     fr = """Permet de choisir le solveur utilise pour la resolution de
 la diffusion des traceurs.
@@ -4354,19 +4349,7 @@ Possible choices are:
 \end{itemize}""",
                 ),
 #               -----------------------------------
-                b_SOLVER_FOR_DIFFUSION_OF_TRACERSG = BLOC(condition="SOLVER_FOR_DIFFUSION_OF_TRACERS == 'gmres'",
-#               -----------------------------------
-#                   -----------------------------------
-                    OPTION_OF_SOLVER_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
-#                   -----------------------------------
-                        typ = 'I',
-                        defaut = 3,
-                        fr = """Dimension de l''espace de Krylov pour la methode GMRES (7).""",
-                        ang = """Dimension of Krylov space for the GMRES method (7).""",
-                    ),
-                ),
-#               -----------------------------------
-                ACCURACY_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='o',
+                ACCURACY_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
 #               -----------------------------------
                     typ = 'R',
                     defaut = 1.E-6,
@@ -4376,7 +4359,7 @@ des traceurs.""",
 the diffusion of the tracers.""",
                 ),
 #               -----------------------------------
-                MAXIMUM_NUMBER_OF_ITERATIONS_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='o',
+                MAXIMUM_NUMBER_OF_ITERATIONS_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
 #               -----------------------------------
                     typ = 'I',
                     defaut = 60,
@@ -4386,9 +4369,9 @@ de temps pour le calcul de la diffusion des traceurs.""",
 tracers.""",
                 ),
 #               -----------------------------------
-                PRECONDITIONING_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='o',
+                PRECONDITIONING_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
 #               -----------------------------------
-                    typ = 'TXM', min= 2, max= 2,
+                    typ = 'TXM', min=0, max='**',
                     into = ["no preconditioning","diagonal","diagonal condensed","diagonal with absolute values","Crout","Gauss-Seidel EBE","Matrix defined by the user","diagonal and Crout","direct solver on the vertical","diagonal condensed and Crout","diagonal and direct solver on the vertical"],
                     fr = """Permet de preconditionner le systeme relatif
 a la diffusion des traceurs. Les choix possibles sont :
@@ -4421,6 +4404,14 @@ Possible choices are:
 \item 34: diagonal and direct solver on the vertical.
 \end{itemize}""",
                 ),
+            ),
+#           -----------------------------------
+            OPTION_OF_SOLVER_FOR_DIFFUSION_OF_TRACERS = SIMP(statut ='f',
+#           -----------------------------------
+                typ = 'I',
+                defaut = 3,
+                fr = """Dimension de l''espace de Krylov pour la methode GMRES (7).""",
+                ang = """Dimension of Krylov space for the GMRES method (7).""",
             ),
         ),
     ),
