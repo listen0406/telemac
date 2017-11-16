@@ -336,7 +336,7 @@ def generate_study_script(jdc):
     inputs = ["%s=%s"%input_data for input_data in zip(input_names, input_val)]
 
     # Adding result file if in the catalog
-    res_folder = jdc.get('RESULT_FOLDER', path.dirname(steering_file))
+    res_folder = jdc.get('RESULT_DIRECTORY', path.dirname(steering_file))
 
     if 'RESULTS_FILE_NAME' in jdc:
         getset[RUN_READ_CASE_POS] += set_result_file(module, jdc['RESULTS_FILE_NAME']) + linesep + ' '*4
