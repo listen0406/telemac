@@ -67,7 +67,7 @@ def dump_input_data({inputs}):
         for iput in [{input_names}]:
             f.write(str(iput)+' ')
 
-def dump_output_data({outputs}, res_file):
+def dump_output_data({outputs}):
     "Dumping output data into a input.txt file"
     "Creating temporary folder and copying input files folder"
     output_file = 'output.txt'
@@ -75,7 +75,6 @@ def dump_output_data({outputs}, res_file):
         f.write('#{outputs}\\n'.replace(',', ' '))
         for output in [{outputs}]:
             f.write(str(output)+' ')
-        f.write(res_file)
 
 def study_function({inputs}):
     from os import path, sep, chdir
@@ -105,7 +104,7 @@ def study_function({inputs}):
     {run_finalize_getset}
     # Instance delete
     del(my_case)
-    dump_output_data({outputs}, res_file)
+    dump_output_data({outputs})
     # Creating a temporary folder to run the study
     tmp_dir = delete_tmp_folder(tmp_dir, '{res_path}', random_string, res_file)
 
