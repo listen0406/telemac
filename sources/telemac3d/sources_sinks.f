@@ -72,6 +72,12 @@
 !+   was swapped compared to OPTSOU=1. It is now aloke for both options.
 !+   This triggered a mistake when a source was on an interface point.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        29/10/2017
+!+        V7P3
+!+   In case OPTSOU=2 the address of assembled sources was wrong, 2 was
+!+   taken in parallel instead of 1.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -161,12 +167,10 @@
           CALL CPSTVC(SMH,T2_01)
           CALL OS('X=0     ',X=T2_01)
 !         SMH IS ASSEMBLED IN PARALLEL, WE TAKE THE ASSEMBLED ARRAY
-          IAD=1
-          IF(NCSIZE.GT.1) IAD=2
           DO IP=1,NPLAN
             DO I=1,NPOIN2
               T2_01%R(I)=
-     &        T2_01%R(I)+SOURCES%ADR(IAD)%P%R(I+NPOIN2*(IP-1))
+     &        T2_01%R(I)+SOURCES%ADR(1)%P%R(I+NPOIN2*(IP-1))
             ENDDO
           ENDDO
           CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
