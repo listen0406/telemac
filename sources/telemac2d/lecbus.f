@@ -106,6 +106,7 @@
 !
       DOUBLE PRECISION PI
       DOUBLE PRECISION, PARAMETER:: EPSL=1.D-12
+      INTRINSIC     SIGN
 !
 !-----------------------------------------------------------------------
 !
@@ -183,7 +184,7 @@
           ENDIF
           DX  = XSOR-XENT
           DY  = YSOR-YENT
-          ANG = ATAN(DY/DX)
+          ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
           ANGBUS(N,1) = ANG
           ANGBUS(N,2) = ANG
 !       DIRECTION OF FLOW SET BASED ON THE DATA FILE
@@ -206,13 +207,13 @@
         ENDIF
         DX  = XSOR-XENT
         DY  = YSOR-YENT
-        ANG = ATAN(DY/MAX(DX,EPSL))
+        ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
         ANGBUS(N,1) = ANG
         ANGBUS(N,2) = ANG
 ! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW
 ! FROM THE DATA FILE
-!        ANGBUS(N,1) = ANG1*PI/180.D0
-!        ANGBUS(N,2) = ANG2*PI/180.D0
+        ANGBUS(N,1) = ANG1*PI/180.D0
+        ANGBUS(N,2) = ANG2*PI/180.D0
       ENDDO !  N
 !
       GO TO 1000
