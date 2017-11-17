@@ -34,8 +34,8 @@ RECORD NUMBER IN WAVE FILE = 2
 /----------------------------------------------------------------
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
-/ durée de simulation sur 10 jours:
-/ si méthode des caractéristiques;
+/ duree de simulation sur 10 jours:
+/ si methode des caracteristiques;
 TIME STEP                                      =  1.0
 NUMBER OF TIME STEPS                           =  113841
 GRAPHIC PRINTOUT PERIOD                        =  5692
