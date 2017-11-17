@@ -115,8 +115,9 @@ def add_bnd(inputFile):
 
    # Extract 2D mesh
    m2D = meshFile2D.getMeshAtLevel(0)
+   m0D = meshFile2D.getMeshAtLevel(-2)
 
-   # Compute boudanry elements
+   # Compute boundary elements
    m1D = m2D.computeSkin()
 
    # Order cells for med format
@@ -127,7 +128,8 @@ def add_bnd(inputFile):
    grps = []
    for groupName in meshFile2D.getGroupsNames():
       cells = []
-      nodeInGroup = meshFile2D.getNodeGroupArr(groupName)
+      ptInGroup = meshFile2D.getGroupArr(-2, groupName)
+      nodeInGroup = [m0D.getNodeIdsOfCell(pt[0])[0] for pt in ptInGroup]
       for cell in range(nSegment):
          cell1,cell2 = m1D.getNodeIdsOfCell(cell)
          if groupName != 'CONLIM_2222':
