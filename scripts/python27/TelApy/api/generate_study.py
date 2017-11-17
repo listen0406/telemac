@@ -444,6 +444,48 @@ def generate_study_yacs(jdc):
 
     return p
 
+def cat_into(out, filenames):
+    """
+    Merge first line of the first file in filenames and second line for all of them
+
+    @param out Merged file
+    @param filenames List of files to be merged
+    """
+    with open(out, 'w') as f:
+        for filename in filenames:
+            fin = open(filename,"r")
+            var = fin.readlines()
+            # Writing first line of the first file
+            if filename == filenames[0]:
+                f.write(var[0])
+            # Last line of each file
+            f.write(var[-1]+'\n')
+            fin.close()
+
+def parametric_study_post(file_to_consider):
+    """
+    Will gather results from a parametric study (input, output, result_file)
+
+    @param List of type of files to handle
+    """
+    for indice, filetype in enumerate(file_to_consider):
+        # Treatment for data files files (ascii file containing parameters value)
+        if filetype in ['input', 'output']:
+            if os.path.exists(os.getcwd()+os.sep+filetype+'.txt'):
+                os.remove(os.getcwd()+os.sep+filetype+'.txt')
+            fichiers = glob.glob(filetype+'_*')
+            fichiers.sort()
+            cat_into(filetype+'.txt',fichiers)
+            for filename in fichiers:
+                os.remove(filename)
+        else:
+        # Treatment for results files files (binairy file)
+            root, ext = path.splitext(filetype)
+            fichiers = glob.glob(root+'_*'+ext)
+            fichiers.sort()
+            for indice, filename in enumerate(fichiers):
+                os.rename(filename, root+'_'+str(indice)+ext)
+
 if __name__ == "__main__":
 
     with open('test.comm') as jdcfile:
