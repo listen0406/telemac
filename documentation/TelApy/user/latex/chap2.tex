@@ -66,7 +66,7 @@ by the API. The definition of the "instance" structure is made in a \fortran
 module dedicated to this purpose and is composed of:
 
 \begin{itemize}
-\item An indice defining the instance I.D.
+\item An index defining the instance I.D.
 \item A string which can contain error messages.
 \item Some pointers to the concerned module variables. This is what makes it
   possible to manipulate the variables of the module by having a direct access
@@ -200,9 +200,9 @@ end subroutine get_var_type_t2d
 \item \textbf{ient}: 1 if the index corresponds to a mesh point
 \item \textbf{jent}: 1 if the index corresponds to a mesh point
 \item \textbf{kent}: 1 if the index corresponds to a mesh point
-\item \textbf{getpos}: give the function name after which one the variable
+\item \textbf{getpos}: give the function position after which one the variable
   information can be "get"
-\item \textbf{setpos}: give the function name after which one the variable
+\item \textbf{setpos}: give the function position after which one the variable
   information can be "set"
 \item \textbf{ierr}: 0 if everything went smoothly, an error index otherwise.
 \end{itemize}
@@ -224,6 +224,7 @@ end subroutine get_var_size_t2d
 \end{lstlisting}
 %
 \begin{itemize}
+\item \textbf{id}: The id of the instance.  
 \item \textbf{varname}: The name of the variable.
 \item \textbf{dim1}: Size of the first dimension.
 \item \textbf{dim2}: Size of the second dimension.
@@ -240,7 +241,7 @@ dimension and \verb!dim1!, \verb! dim2!, \verb! dim3! are equal to zero.
 \item get/set the value of a variable for a given index.
 
 These functions depend on the variable type. However, the concept is the same
-for all kind of type. Moreover, the type distinction is removed in TelApy based
+for all kind of types. Moreover, the type distinction is removed in TelApy based
 on \python benefits. Therefore, for these reasons, the next routine header is
 focused only on the double type variable. The information for the other routine
 are available in the \fortran file section of API in the \telemacsystem.
@@ -438,10 +439,10 @@ end subroutine run_finalize_t2d
 
 \end{itemize}
 
-For each routines defined above, the identity number of the instance is used as
+For each routine defined above, the identity number of the instance is used as
 an input argument allowing all computation variables to be linked with the
 corresponding instance pointers. These routines are then called in the same
-order to insure a well execution of the computation in the API main
+order to insure a correct execution of the computation in the API main
 program.
 
 \subsection{Parallelisation}
@@ -470,7 +471,7 @@ A \doxygen documentation is available and allows the user to visualize \python
 classes, functions that can be used as well as its input and output variables
 and so on.
 
-In order to launch the \doxygen documentation, the user need to copy and paste
+In order to launch the \doxygen documentation, the user needs to copy and paste
 the link "$HOME$\-$TEL/documentation/TelAPy/doxygen/html/index.html$" into his
 favorite internet browser. Then, the user can navigate in the \doxygen
 environment in order to find information. For example, if the package list
@@ -527,7 +528,7 @@ as follow:
   array
 \item \verb+def get_on_polygon+: Retrieves values for point within the polygon
   poly. Warning: this works only on array that are of size NPOIN
-\item \verb+def set_on_polygon+: Set varname to value on all points that are
+\item \verb+def set_on_polygon+: Set a varname value on all points that are
   within the polygon poly Warning this works only on array that are of size
   NPOIN
 \item \verb+def get_on_range+: Retrieves the values of the variable on the
