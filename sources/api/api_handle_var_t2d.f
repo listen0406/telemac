@@ -440,6 +440,11 @@
           I = INST%T2DRES
           DO J=1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
+         ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
+          I = INST%T2DGEO
+          DO J=1,VALUELEN
+            INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
           I = INST%T2ATMB
