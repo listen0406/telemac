@@ -557,17 +557,20 @@ class ApiModule(object):
             dim2 = dim3
 
         # Checking that index are within bound
-        if ndim >= 1:
-            if not 0 <= i < dim1:
-                raise Exception("i=%i is not within [0,%i]"%(i, dim1))
+        # Only doing that for local numbering and sequential runs
+        # TODO: See how to hand that so that it works for both
+        if not global_num or not self.parallel_run:
+            if ndim >= 1:
+                if not 0 <= i < dim1:
+                    raise Exception("i=%i is not within [0,%i]"%(i, dim1))
 
-        if ndim >= 2:
-            if not 0 <= j < dim2:
-                raise Exception("j=%i is not within [0,%i]"%(i, dim2))
+            if ndim >= 2:
+                if not 0 <= j < dim2:
+                    raise Exception("j=%i is not within [0,%i]"%(j, dim2))
 
-        if ndim == 3:
-            if not 0 <= k < dim3:
-                raise Exception("k=%i is not within [0,%i]"%(i, dim3))
+            if ndim == 3:
+                if not 0 <= k < dim3:
+                    raise Exception("k=%i is not within [0,%i]"%(k, dim3))
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
@@ -619,17 +622,20 @@ class ApiModule(object):
             raise Exception("Variable %s is readonly"%varname)
 
         # Checking that index are within bound
-        if ndim >= 1:
-            if not 0 <= i < dim1:
-                raise Exception("i=%i is not within [0,%i]"%(i, dim1))
+        # Only doing that for local numbering and sequential runs
+        # TODO: See how to hand that so that it works for both
+        if not global_num or not self.parallel_run:
+            if ndim >= 1:
+                if not 0 <= i < dim1:
+                    raise Exception("i=%i is not within [0,%i]"%(i, dim1))
 
-        if ndim >= 2:
-            if not 0 <= j < dim2:
-                raise Exception("j=%i is not within [0,%i]"%(i, dim2))
+            if ndim >= 2:
+                if not 0 <= j < dim2:
+                    raise Exception("j=%i is not within [0,%i]"%(j, dim2))
 
-        if ndim == 3:
-            if not 0 <= k < dim3:
-                raise Exception("k=%i is not within [0,%i]"%(i, dim3))
+            if ndim == 3:
+                if not 0 <= k < dim3:
+                    raise Exception("k=%i is not within [0,%i]"%(k, dim3))
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
