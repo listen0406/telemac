@@ -39,6 +39,8 @@
         INTEGER, ALLOCATABLE :: NBOR(:)
         ! Numbering for boundary segment
         INTEGER, ALLOCATABLE :: NBOR_SEG(:)
+        ! For each boundary point gives segments containing it
+        INTEGER, ALLOCATABLE :: PT2SEG(:,:)
         ! Contains for each boundary element type if it is indeed a boundary
         LOGICAL, ALLOCATABLE :: IS_BND(:)
         LOGICAL :: NO_BND
@@ -1223,6 +1225,8 @@
         CALL CHECK_ALLOCATE(IERR,'GET_BND_NUMBERING_MED:TRAV1')
         ALLOCATE(KP1BOR(NPTFR*2),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'GET_BND_NUMBERING_MED:KP1BOR')
+        ALLOCATE(MED_OBJ_TAB(MED_ID)%PT2SEG(NPTFR,2),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'GET_BND_NUMBERING_MED:PT2SEG')
 !
 !       Only take into account the real boundary elements
         NELEBD = 0
@@ -1294,6 +1298,8 @@
 !
         DO I=2,NPTFR
           SWAP = .FALSE.
+          MED_OBJ_TAB(MED_ID)%PT2SEG(I,1) =
+     &      MED_OBJ_TAB(MED_ID)%NBOR_SEG(I-1)
 !
 !         SEACH OF THE EDGE WHOSE FIRST NODE IS IDENTICAL TO THE SECOND ONE
 !         OF THE PREVIOUS EDGE
@@ -1345,6 +1351,8 @@
 !
             ENDDO! ISUIV
           ENDIF
+          MED_OBJ_TAB(MED_ID)%PT2SEG(I,2) =
+     &          MED_OBJ_TAB(MED_ID)%NBOR_SEG(I)
           IF(SWAP) CYCLE
 !
 !         IF NO FOLLOWING POINT IS FOUND, WE VERIFY THAT THE LAST AND THE FIRST
@@ -1362,6 +1370,10 @@
 !
           KP1BOR(NILE+NPTFR) = I-1
           KP1BOR(I-1) = NILE
+          MED_OBJ_TAB(MED_ID)%PT2SEG(NILE,1) =
+     &      MED_OBJ_TAB(MED_ID)%NBOR_SEG(I-1)
+          MED_OBJ_TAB(MED_ID)%PT2SEG(NILE,2) =
+     &      MED_OBJ_TAB(MED_ID)%NBOR_SEG(NILE)
           IILE = IILE+1
           NILE = I
 !
@@ -1378,6 +1390,10 @@
 !
         KP1BOR(NILE+NPTFR) = NPTFR
         KP1BOR(NPTFR) = NILE
+        MED_OBJ_TAB(MED_ID)%PT2SEG(NILE,1) =
+     &    MED_OBJ_TAB(MED_ID)%NBOR_SEG(NPTFR)
+        MED_OBJ_TAB(MED_ID)%PT2SEG(NILE,2) =
+     &    MED_OBJ_TAB(MED_ID)%NBOR_SEG(NILE)
 !
 !       THE TABLE NBOR IS FILLED AND THE COLOR OF THE BOUNDARY NODES IS STORED
 !       IN THE TABLE NCOLFR
@@ -1930,33 +1946,12 @@
      &                                  NDP, IKLE, IERR)
           CALL CHECK_CALL(IERR,'GET_BND_VALUE_MED:GET_BND_CONN_MED')
 !
-!         LOOP ON ALL ELEMENTS
-          ! Reordering ikle
-          DO IELEM=1,NELEBD-1
-            CURRENT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(IELEM)
-            NEXT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(IELEM+1)
-            ! In case the segment are not in order
-            ! This is assure that we will test each node
-            IF(IKLE(CURRENT+NELEBD).NE.IKLE(NEXT)) THEN
-              INODE = IKLE(NEXT+NELEBD)
-              IKLE(NEXT+NELEBD) = IKLE(NEXT)
-              IKLE(NEXT) = INODE
-            ENDIF
-          ENDDO
-          DO IELEM=1,NELEBD
-            CURRENT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(IELEM)
-            NEXT = MED_OBJ_TAB(MED_ID)%NBOR_SEG(MOD(IELEM,NELEBD)+1)
-            INODE = IKLE(NEXT)
+!         LOOP ON ALL BOUNDARY POINTS
+          DO IPTFR=1,NPTFR
+            CURRENT = MED_OBJ_TAB(MED_ID)%PT2SEG(IPTFR,1)
+            NEXT = MED_OBJ_TAB(MED_ID)%PT2SEG(IPTFR,2)
+            INODE = MED_OBJ_TAB(MED_ID)%NBOR(IPTFR)
 !
-!           GET THE NODE BOUNDARY NUMBERING
-            IPTFR = 0
-            DO K=1,NPTFR
-              IF(NBOR(K).EQ.INODE) THEN
-                IPTFR = K
-                EXIT
-              ENDIF
-            ENDDO
-
 !           STORE VALUE OF THE GIVEN NODE
             IGRP_CUR = FAMILY(CURRENT)
             IGRP_NXT = FAMILY(NEXT)
