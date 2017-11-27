@@ -68,7 +68,7 @@
       ! Value of lihbor for a solid boundary
       INTEGER, PARAMETER :: SOL_BND = 2
       ! OFFSET for families on points when in parallel
-      INTEGER,PARAMETER :: OFFSET = 100
+      INTEGER,PARAMETER :: OFFSET = 1000
 !
 !-----------------------------------------------------------------------
 !
@@ -3400,13 +3400,14 @@
         ! In case we do not have boundary element in the mesh
         ALLOCATE(MED_OBJ_TAB(MED_ID)%IS_BND(MAX(NELEM,1)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:is_bnd')
+
         IF(NELEM.NE.0) THEN
 !
 !         READ THE FAMILY NUMBER FOR EACH ELEMENT
           MED_OBJ_TAB(MED_ID)%NO_BND = .FALSE.
           ALLOCATE(NUM_FAMILY(NELEM),STAT=IERR)
           CALL CHECK_ALLOCATE(IERR,'IDENTIFY_BND_ELMT:num_family')
-
+!
           CALL MMHFNR(FILE_ID,MNAME,MED_NO_DT,MED_NO_IT,MED_CELL,
      &                TYPE_ELEM_MED,NUM_FAMILY,IERR)
           CALL CHECK_CALL(IERR,'IDENTIFY_BND_ELMT:MMHFNR')
