@@ -4177,12 +4177,12 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'IORDRH'
 CHOIX =
-'1="precedent"';
 '0="zero"';
+'1="precedent"';
 '2="extrapolation"'
 CHOIX1 =
-'1="previous"';
 '0="zero"';
+'1="previous"';
 '2="extrapolation"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO PROPAGATION';''
