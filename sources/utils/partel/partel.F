@@ -262,6 +262,8 @@
 !----------------------------------------------------------------------
 !
       NDP_2D=3
+      ! SET NCSIZE TO 1 TO USE VOISIN AND READ_MESH_INFO IN SERIAL MODE
+      NCSIZE=1
 !
       WRITE(LU,*) '+---- PARTEL: BEGINNING -------------+'
       CALL SYSTEM_CLOCK (COUNT=TEMPS, COUNT_RATE=PARSEC)
@@ -516,8 +518,6 @@
         ENDDO
       ENDDO
 !
-      ! SET NCSIZE TO 1 TO USE VOISIN IN SERIAL MODE
-      NCSIZE =  1
 
       CALL VOISIN(IFABOR, NELEM2, NELEM2, 11, IKLE, NELEM2,
      &                   NPOIN2, NACHB, NBOR, NPTFR, IT1, IT2)
