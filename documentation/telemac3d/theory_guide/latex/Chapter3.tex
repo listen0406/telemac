@@ -114,7 +114,8 @@ since they have already been treated in the previous fractional step.
 %\end{equation}
 The diffusion term was written here in a fully explicit form for the sake of simplicity but
 the user actually has the choice to partially implicit it using a coefficient $\theta_d$.
-This will be described with more details in the section \ref{momentumvariational}.
+This will be described with more details in the section \ref{momentumvariational}.\\
+
 By replacing $\eta$ by $h + b$ in the second line of \eqref{eq:hydrostatic_first_system}
 and partially impliciting the water depth with a 
 coefficient $\theta_h$, the term $\Grad_{2D}\eta^{n+1}$ of the second line is actually re-written:
@@ -128,7 +129,7 @@ The system \eqref{eq:hydrostatic_first_system} is then modified and reads:
 \begin{equation}\label{eq:hydrostatic_second_system}
   \left\{\begin{array}{l}
     \dfrac{h^{n+1}-h^{n}}{\delta t} 
-    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\tilde{\vec{u}_{2D}}^{n+1}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
+    + \nabla_{2D}\cdot \displaystyle{\int_b^\eta\left(\theta_u\tilde{\vec{u}}_{2D}^{n+1}+(1-\theta_u)\vec{u}_{2D}^n\right)~dz}=0 \medskip \\
     \dfrac{\tilde{\vec{u}}_{2D}^{n+1}-\vec{u}_{2D}^{A}}{\delta t}=-g \theta_h \Grad_{2D}(h^{n+1}-h^n) -g\Grad_{2D}\eta^n
      + \tilde{\vec{F}}_{2D}
      +\nu_E \Lap \vec{u}_{2D}^n\medskip \\
@@ -144,7 +145,7 @@ The system \eqref{eq:hydrostatic_first_system} is then modified and reads:
     \dfrac{h^{n+1}-h^{n}}{\delta t}+ \nabla_{2D}\cdot \displaystyle{\int_b^\eta
       -\delta t\theta_ug \theta_h \Grad_{2D}(h^{n+1}-h^n)dz}= &\medskip \\
      & \hspace{-7cm}-\nabla_{2D}\cdot \displaystyle{\int_b^\eta
-      \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz} \\
+      \left[\theta_u\vec{u}_{2D}^{aux}+(1-\theta_u)\vec{u}_{2D}^n\right]~dz} \\
   \end{array}\medskip\\
   \dfrac{\vec{u}_{2D}^{aux}-\vec{u}_{2D}^{A}}{\delta t}= -g\Grad_{2D}\eta^n
      + \tilde{\vec{F}}_{2D}
@@ -155,9 +156,9 @@ The system \eqref{eq:hydrostatic_first_system} is then modified and reads:
 \end{equation}
 where we display the scheme using $\theta_d$ for partial implicitation of the diffusion.
 Solving the first line of this system provides the value of $h^{n+1}$. 
-The field $\vec{u}^{Cn+1}$ to be used for the advection at the next time-step is then defined by:
+The field $\vec{u}_{2D}^{Cn+1}$ to be used for the advection at the next time-step is then defined by:
 \begin{equation}
-\vec{u}^{Cn+1}=\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n
+\vec{u}_{2D}^{Cn+1}=\theta_u\vec{u}_{2D}^{aux}+(1-\theta_u)\vec{u}_{2D}^n
 \label{eq:uc}
 \end{equation}
 so as to be consistent with the conservation of the tracers (see the section
@@ -174,7 +175,7 @@ calulcated based on the new values of water depth.
 where $\tilde{\vec{u}}^{n+1}$ is defined by:
 %denotes the non divergence-free vector of components $(u^C, v^C, w^C)$.
 \begin{equation}
-\tilde{\vec{u}}^{n+1}=\vec{u}_{2D}^{aux}-\delta tg\theta_h\Grad_{2D}(h^{n+1}-h^n)
+\tilde{\vec{u}}^{n+1}=\vec{u}_{2D}^{aux}-\delta tg\theta_h\Grad_{2D}(h^{n+1}-h^n)+w^D\vec{e}_z
 \end{equation}
 
 \begin{CommentBlock}{Remark:}
@@ -262,13 +263,13 @@ in the first line of \eqref{eq:hydrostatic_third_system}:
       ~dz}= &\medskip \\
 
      & \hspace{-7cm}-\nabla_{2D}\cdot \displaystyle{\int_b^\eta
-      \left[\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n\right]~dz}
+      \left[\theta_u\vec{u}_{2D}^{aux}+(1-\theta_u)\vec{u}_{2D}^n\right]~dz}
   \end{array}
 \label{eq:wave_equation_time2}
 \end{equation}
 Solving this system provides the value of $h^{n+1}$. The value of $\vec{u}_{2D}^{Cn+1}$ is then obtained through:
 \begin{equation}
-\vec{u}^{Cn+1}=\theta_u\vec{u}^{aux}+(1-\theta_u)\vec{u}^n
+\vec{u}_{2D}^{Cn+1}=\theta_u\vec{u}_{2D}^{aux}+(1-\theta_u)\vec{u}_{2D}^n
 \end{equation}
 %by solving the second line of \eqref{eq:hydrostatic_second_system}.
 

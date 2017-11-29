@@ -1027,20 +1027,20 @@ real mesh.
 The variational formulation of the diffusion step reads:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\int_\Omega}\vec{u}^D\cdot\vec{\Psi_i}d\Omega -
-\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi_i}
-d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\cdot\vec{\Psi_i}d\Omega \bigskip \\
+\displaystyle{\int_\Omega}\vec{u}^D\cdot\vec{\Psi}_id\Omega -
+\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi}_i
+d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\cdot\vec{\Psi}_id\Omega \bigskip \\
 & +\delta t (1-\theta_d)\displaystyle{\int_\Omega}
-\Div(\nu_{Ej}\Grad\vec{u}^A)\cdot\vec{\Psi_i}d\Omega
+\Div(\nu_{E}\Grad\vec{u}^A)\cdot\vec{\Psi}_id\Omega
 \end{array}\label{eq:diffcont}
 \end{equation}
 where $\theta_d$ is the coefficient of implicitation of the diffusion. 
-The vectorial bases $\vec{\Psi_i}$ correspond to a P1 basis on the prism 
+The vectorial bases $\vec{\Psi}_i$ correspond to a P1 basis on the prism 
 for each space direction.
 In the left-hand side, the second term is written as:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi_i}d\Omega& =
+\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi}_id\Omega& =
 \displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i)d\Omega
 -\displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Omega \bigskip\\
 & =\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
@@ -1056,13 +1056,13 @@ The Finite Element discretisation of the term $\Grad\vec{u}^D$ reads:
 The Finite Element discretisation of the equation \eqref{eq:diffcont} then reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}\cdot\vec{\Psi_j}d\Omega +
-\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
-:\Grad\vec{\Psi_j}d\Omega - \vec{u}_j^D\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{\Psi}_j
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi}_i\cdot\vec{\Psi}_jd\Omega +
+\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi}_i
+:\Grad\vec{\Psi}_jd\Omega - \vec{u}_j^D\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{\Psi}_j
 \cdot\vec{\Psi}_i\cdot\vec{n}d\Gamma& = \vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\cdot\vec{\Psi_j}d\Omega \bigskip \\
+\vec{\Psi}_i\cdot\vec{\Psi}_jd\Omega \bigskip \\
 & ~\hspace{-4cm}+\delta t (1-\theta_d)\nu_{Ej}\vec{u}_j^A\displaystyle{\int_\Omega}
-\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}d\Omega
+\Grad\vec{\Psi}_i:\Grad\vec{\Psi}_jd\Omega
 \end{array}\label{eq:diff}
 \end{equation}
 for all degrees of freedom $i$, $j$. 
@@ -1073,17 +1073,17 @@ in the denominator in the calculation of the diffusion matrix.
 Indeed, the matrix terms corresponding to the second integral in the
 left-hand side are calculated in the reference element:
 \begin{equation}
-\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}d\Omega=
-\displaystyle{\int_{\hat{\Omega}}}\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}
+\displaystyle{\int_\Omega}\Grad\vec{\Psi}_i:\Grad\vec{\Psi}_jd\Omega=
+\displaystyle{\int_{\hat{\Omega}}}\Grad\vec{\Psi}_i:\Grad\vec{\Psi}_j
 |\vec{J}|d\hat{\Omega}
 \end{equation}
 where $\hat{\Omega}$ is the transformation of $\Omega$ into a set of
 reference prisms through $F$, defined by \eqref{eq:transfF} 
 and $|\vec{J}|$ is the Jacobian of $F$, defined by \eqref{eq:jacobian}.
-The terms $\Grad\vec{\Psi_i}$ are then written (for example for the first
+The terms $\Grad\vec{\Psi}_i$ are then written (for example for the first
 coefficient of the matrix):
 \begin{equation}
-(\Grad\vec{\Psi_i})_{xx}=\dfrac{\partial \Psi_{xi}}{\partial \alpha}\dfrac{\partial \alpha}{\partial x}
+(\Grad\vec{\Psi}_i)_{xx}=\dfrac{\partial \Psi_{xi}}{\partial \alpha}\dfrac{\partial \alpha}{\partial x}
 \end{equation}
 and the term $\partial \alpha / \partial x$ is equal to $1/|\vec{J}|$.
 However, this Jacobian is not a constant, therefore
@@ -1135,12 +1135,12 @@ diffusion ($\theta_d=0$), the first term in the left-hand side is mass-lumped
 and \eqref{eq:diff} reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}d\Omega +
-\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
-:\Grad\vec{\Psi_j}d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\vec{\Psi_j}d\Omega \bigskip \\
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi}_id\Omega +
+\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi}_i
+:\Grad\vec{\Psi}_jd\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{\Psi}_i\vec{\Psi}_jd\Omega \bigskip \\
 & ~\hspace{-4cm}+\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega
+\vec{\Psi}_i\Div(\nu_{Ej}\Grad\vec{\Psi}_j)d\Omega
 +\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
 d\Gamma
 \end{array}
@@ -1156,7 +1156,7 @@ necessary.
 \end{CommentBlock}
 
 \begin{CommentBlock}{Remark:}
-The calculation of $\displaystyle{\int_\Omega}\vec{\Psi_i}d\Omega$ in the 
+The calculation of $\displaystyle{\int_\Omega}\vec{\Psi}_id\Omega$ in the 
 left-hand side is done in agreement with the choice of mass-lumping for
 the water heigth term in the wave equation (see the section 
 \ref{sec:masslumping}).
@@ -1277,7 +1277,7 @@ The time-discretisation for the diffusion term in the second line will be specif
 In the sub-sections \ref{continuitytransformed} and \ref{momentumvariational},
 a variational formulation for the depth-integrated
 continuity equation (first line of this system) and for the horizontal momentum equation (second line)
-are derived. The latter will provides an expression of $\tilde{\vec{u}}_{2D}^{n+1}$,
+are derived. The latter will provide an expression of $\tilde{\vec{u}}_{2D}^{n+1}$,
 that is introduced in the first line in order to calculate $h^{n+1}$.
 Once $h^{n+1}$ is known, the value of $\tilde{\vec{u}}_{2D}^{n+1}$ is retrieved through the horizontal
 momentum equation. In between, a conservative velocity $\vec{u}_{2D}^C$ will have been calculated, 

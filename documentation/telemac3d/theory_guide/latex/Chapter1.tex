@@ -59,6 +59,10 @@ Note that $\vec{n}_{\eta}$ and $\vec{n}_{b}$ are not defined as unit vectors.
 At the moment, the bed elevation also is a univocal function of coordinates $x$ and $y$. A
 vertical bed can thus only be represented by a steep slope.
 
+Throughout the document, vectors with the subscript ${2D}$ correspond to the 2D horizontal vector
+of $x$ and $y$ components: let $\vec{u}=u \vec{e}_x+v \vec{e}_y+w\vec{e}_z$ be the 3D velocity, then
+$\vec{u}_{2D}= u \vec{e}_x+v \vec{e}_y$.
+
 \begin{CommentBlock}{Possible improvement:}
 Investigations regarding how to extend the TELEMAC-3D software to non univocal beds
 have been undertaken but are still in progress (see \textit{e.g.} \cite{Wang2016}).
@@ -109,7 +113,9 @@ The behaviour law~\eqref{eq:fluidBehaviour} was obtained by introducing a model 
 
 Most of the time, the flows considered here involve buoyancy effects due to active scalars.
 Density variations in buoyant flows mainly affect the flow dynamics through the gravity term.
-We consider that the Boussinesq approximation is valid for the flows considered here, \textit{i.e.} $\dfrac{\Delta \rho}{\rho_0} << 1$ where $\rho_0$ is the reference density and $\Delta\rho$ the fluctuations around it\footnote{The upper limit for the Boussinesq approximation validity is considered in~\cite{Viollet1997} to be $\dfrac{\Delta \rho}{\rho} <0.1$.}.
+We consider that the Boussinesq approximation is valid for the flows considered here, \textit{i.e.} $\dfrac{\Delta \rho}{\rho_0} << 1$
+where $\rho_0$ is the reference density and $\Delta\rho$ the fluctuations around
+it\footnote{The upper limit for the Boussinesq approximation validity is considered in~\cite{Viollet1997} to be $\dfrac{\Delta \rho}{\rho} <0.1$.}.
 This enables the treatment of buoyancy affecting the fluid motion by means of the gravity term only (see the section \ref{sec:boussinesq}).
 Then, the fluid density is considered as constant and the continuity equation \eqref{eq:ContinuityRef} can be rewritten as:
 \begin{equation}
@@ -210,15 +216,13 @@ On the bed, the condition~\eqref{eq:SolidBoundary} is equivalent to:
 \end{align}
 This gives:
 \begin{align}
-  \left.w\right\rvert_{z=b} - \dfrac{\partial b}{\partial t} - \left.\vec{u}\right\rvert_{\Gamma_b}\cdot\Grad b = 0\hspace{0.5cm}\text{ on ~}\Gamma_b
+  \left.w\right\rvert_{z=b} - \dfrac{\partial b}{\partial t} - \left.\vec{u}_{2D}\right\rvert_{\Gamma_b}\cdot\Grad_{2D} b = 0\hspace{0.5cm}\text{ on ~}\Gamma_b
   \label{eq:BedBoundary}
 \end{align}
 Where $\left.w\right\rvert_{z=b}$ is the vertical component of fluid velocity of the bed, $\left.\vec{u}\right\rvert_{\Gamma_b}$ is the fluid velocity on the boundary $\Gamma_b$.
-The condition \eqref{eq:BedBoundary} corresponds to the fact that a point of the bed will stay on the bed.
-
-Note that the outwards normal to the bed is calculated as: $\vec{n}_b=-\Grad b$, and since $b$ is only a function of $x$, $y$ and $t$: $\vec{u}\cdot\vec{n}_b=-\vec{u}_{2D}\cdot\Grad_{2D}b$.
-
-The dynamic condition at the solid boundaries accounts for the shear-stress $\vec{\tau}$:
+The condition \eqref{eq:BedBoundary} corresponds to the fact that a point of the bed will stay on the bed: it is a kinematic condition.
+%Here, the outwards normal to the bed is calculated as: $\vec{n}_b=-\Grad b$, and since $b$ is only a function of $x$, $y$ and $t$: $\vec{u}\cdot\vec{n}_b=-\vec{u}_{2D}\cdot\Grad_{2D}b$.
+On the other hand, the dynamic condition at the solid boundaries accounts for the shear-stress $\vec{\tau}$:
 \begin{align}
   \vec{\tau} = -\mu\dfrac{\partial \vec{u}}{\partial\vec{n}}\hspace{0.5cm}\text{ on ~}\Gamma_b \cup \Gamma_s
 \end{align}
@@ -233,9 +237,9 @@ Knowledge of this stress requires knowledge of the flow.
 The turbulence models will provide the modelling, based on knowledge of the current in the vicinity of the bed.
 In one dimension the shear stress is written as:%
 \begin{equation}
-  \tau=-\rho u^{\ast2}%
+  \tau=-\rho u_*^{2}%
 \end{equation}
-which is a definition of a shear velocity $u^{\ast}$.
+which is a definition of a shear velocity $u_{\ast}$.
 The shear-stress will then be prescribed as a boundary condition in turbulence models (see the section \ref{contraintes turbulentes}).
 
 \begin{WarningBlock}{Warning:}
@@ -256,14 +260,13 @@ As before, this represents the fact that at the free-surface, the velocity of th
 If $z$ is on the free surface. This gives:
 
 \begin{align}
-  \left.w\right\rvert_{z=\eta} - \dfrac{\partial\eta}{\partial t} - \left.\vec{u}\right\rvert_{\Gamma_\eta}\cdot\Grad\eta = 0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
+  \left.w\right\rvert_{z=\eta} - \dfrac{\partial\eta}{\partial t} - \left.\vec{u}_{2D}\right\rvert_{\Gamma_\eta}\cdot\Grad_{2D}\eta = 0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
   \label{eq:FreeSurfaceBoundary}
 \end{align}
 
 Where $\left.w\right\rvert_{z=\eta}$ is the vertical component of fluid velocity of the free-surface, $\left.\vec{u}\right\rvert_{\Gamma_\eta}$ is the fluid velocity on the boundary $\Gamma_\eta$.
-Furthermore, the outwards normal of the free-surface is calculated as: $\vec{n}_\eta=\Grad\eta$, and since $\eta$ is only a function of $x$, $y$ and $t$: $\vec{u}\cdot\vec{n}_\eta=\vec{u}_{2D}\cdot\Grad_{2D}\eta$.
-
-The dynamic condition at the free-surface reads:
+%Here, the outwards normal of the free-surface is calculated as: $\vec{n}_\eta=\Grad\eta$, and since $\eta$ is only a function of $x$, $y$ and $t$: $\vec{u}\cdot\vec{n}_\eta=\vec{u}_{2D}\cdot\Grad_{2D}\eta$.
+On the other hand, the dynamic condition at the free-surface reads:
 \begin{align}
   (\vec{\sigma}_\tau \cdot\vec{n}_\eta)_{fluid} = (\vec{\sigma}_\tau \cdot\vec{n}_\eta)_{air}
   \label{eq:dynFS}
@@ -282,7 +285,6 @@ forcing appears in the equations through the two-dimensional condition at the su
   a_{wind}\vec{w}\left\Vert \vec{w}\right\Vert
 \end{equation}
 with $\rho_{air}$ = 1.29 kg/m$^{3}$.
-
 $\vec{u}_{2D}$ is the horizontal velocity at the surface and
 $\vec{w}$ the wind velocity 10 m above the water. The coefficient $a_{wind}$
 (dimensionless) is given by Flather \cite{flather76}:%
@@ -690,13 +692,13 @@ computed according to the advection, diffusion and source terms of the momentum 
 %\begin{equation}\label{eq:hydrostatic_algorithm}
 %  \left\{
 %    \begin{array}{l}
-%      \displaystyle{\dfrac{\tilde{\vec{u}}^{n+1}-\vec{u}^n}{\Delta t}}= - (\vec{u}^n \cdot \Grad) \vec{u}^n
+%      \displaystyle{\dfrac{\tilde{\vec{u}}^{n+1}-\vec{u}^n}{\delta t}}= - (\vec{u}^n \cdot \Grad) \vec{u}^n
 %      + \dfrac{1}{\rho_0} \vec{\Div} \left(\mu \left[\Grad \tilde{\vec{u}}^{n+1} + (\Grad \tilde{\vec{u}}^{n+1})^T\right]\right)+ \vec{g} + \tilde{\vec{F}}\\
 %      \dfrac{\partial\eta^{n+1}}{\partial t}
 %      + \DivD\left(\displaystyle{\int_b^\eta\tilde{\vec{u}}_{2D}^{n+1}dz}\right)
 %      = 0 \\
 %      p_h^{n+1} = g\rho_0(\eta^{n+1}-z) + p_0 + g\rho_0\displaystyle{\int_z^{\eta^{n+1}}\dfrac{\Delta\rho}{\rho_0}dz}  \\
-%      \vec{u}^{n+1}=\tilde{\vec{u}}^{n+1} - \dfrac{\Delta t}{\rho_0}\Grad p_h^{n+1}
+%      \vec{u}^{n+1}=\tilde{\vec{u}}^{n+1} - \dfrac{\delta t}{\rho_0}\Grad p_h^{n+1}
 %    \end{array}
 %  \right.
 %\end{equation}
@@ -760,13 +762,13 @@ Here we only describe the projection scheme used in TELEMAC-3D.
 For more details about projection schemes see \cite{Guermond2006} or the summary of that paper in the first Chapter of \cite{Leroy2014}.
 In the first sub-steps, the velocity estimation is based on the viscous and external forces, and on the hydrostatic pressure gradient computed through the resolution of \eqref{eq:FS_eq_6}:
 \begin{equation}\label{eq:chorin_step1}
-  \displaystyle{\dfrac{\tilde{\vec{u}}^{n+1}-\vec{u}^n}{\Delta t}}= - (\vec{u}^n \cdot \Grad) \vec{u}^n -\dfrac{1}{\rho} \Grad p_h^{n+1}
+  \displaystyle{\dfrac{\tilde{\vec{u}}^{n+1}-\vec{u}^n}{\delta t}}= - (\vec{u}^n \cdot \Grad) \vec{u}^n -\dfrac{1}{\rho} \Grad p_h^{n+1}
   + \dfrac{1}{\rho} \vec{\Div} \left(\mu \left[\Grad \tilde{\vec{u}}^{n+1} + (\Grad \tilde{\vec{u}}^{n+1})^T\right]\right)+ \vec{g} + \tilde{\vec{F}}\\
 \end{equation}
-$\tilde{\vec{u}}^{n+1}$ is the estimated velocity field, $\Delta t$ is the time-step size and the superscripts $n$ correspond to the time iteration number.
+$\tilde{\vec{u}}^{n+1}$ is the estimated velocity field, $\delta t$ is the time-step size and the superscripts $n$ correspond to the time iteration number.
 The dynamic pressure gradient then intervenes in the last sub-step:
 \begin{equation}\label{eq:chorin_step2}
-  \displaystyle{\dfrac{\vec{u}^{n+1}-\tilde{\vec{u}}^{n+1}}{\Delta t}}=-\dfrac{1}{\rho} \Grad p_d^{n+1}
+  \displaystyle{\dfrac{\vec{u}^{n+1}-\tilde{\vec{u}}^{n+1}}{\delta t}}=-\dfrac{1}{\rho} \Grad p_d^{n+1}
 \end{equation}
 which corresponds to the projection of $\tilde{\vec{u}}^{n+1}$ onto the divergence-free vectorial space.
 Indeed, the pressure $p_d^{n+1}$ involved in~\eqref{eq:chorin_step2} was previously computed through a pressure Poisson equation:
@@ -775,20 +777,29 @@ Indeed, the pressure $p_d^{n+1}$ involved in~\eqref{eq:chorin_step2} was previou
   \Lap p_d^{n+1}=\dfrac{\rho}{\delta t}\Div \tilde{\vec{u}}^{n+1}
 \end{equation}
 which corresponds to the enforcement of the incompressibility constraint \mbox{$\Div \vec{u}^{n+1}=0 $} on~\eqref{eq:chorin_step2}.
-In this scheme the wall boundary conditions applied to the velocity field read:
+In this scheme, wall boundary conditions are applied to the predicted and final velocity field, respectively.
+Since the friction part of the viscous term (boundary shear-stress) is treated implicitly, it is necessary to impose the
+no-slip condition on the predicted velocity:
 \begin{equation}\label{eq:ChorinBCs}
-  \left\{\begin{array}{l}
-      \tilde{\vec{u}}^{n+1}|_{\Gamma_s\cup\Gamma_b} = 0 \\
-      \vec{u}^{n+1}\cdot\vec{n}|_{\Gamma_s\cup\Gamma_b} = 0 \\
-    \end{array}\right.
+%  \left\{\begin{array}{l}
+      \tilde{\vec{u}}^{n+1}|_{\Gamma_s\cup\Gamma_b} = 0
+      %\vec{u}^{n+1}\cdot\vec{n}|_{\Gamma_s\cup\Gamma_b} = 0 \\
+%    \end{array}\right.
 \end{equation}
-When a turbulence model is used the shear-stress is also prescribed at the solid boundaries.
-In order to better estimate velocity gradients close to the solid boundaries, a non-zero velocity is assigned tangential to the solid walls when using a turbulence model,
-through a wall function.
-Note that a Dirichlet condition on $\tilde{\vec{u}}^{n+1}$ is necessary because the friction part of the viscous term (boundary shear-stress) is treated implicitly.
+We consider that there are no moving walls in the simulation, hence the zero value.
+In order to better estimate velocity gradients close to the solid boundaries, when using a turbulence model a non-zero tangential velocity is assigned,
+through a wall function. Then, the shear-stress is also prescribed at the solid boundaries through a Neumann boundary condition on the predicted velocity.
+The only condition prescribed onto the final velocity field is the impermeability condition:
+\begin{equation}\label{eq:ChorinBCs}
+%  \left\{\begin{array}{l}
+      %\tilde{\vec{u}}^{n+1}|_{\Gamma_s\cup\Gamma_b} = 0
+      \vec{u}^{n+1}\cdot\vec{n}|_{\Gamma_s\cup\Gamma_b} = 0
+%    \end{array}\right.
+\end{equation}
+%Note that a Dirichlet condition on $\tilde{\vec{u}}^{n+1}$ is necessary because the friction part of the viscous term (boundary shear-stress) is treated implicitly.
 % \commentAL{This is not clear to me since we prescribe the friction term through the boundary conditions.}
 On the other hand, pressure boundary conditions are now necessary for the resolution of~\eqref{eq:poisson}, which involves second derivatives of the pressure.
-The pressure wall boundary condition is obtained by projecting the equation~\eqref{eq:chorin_step2} onto the normal to the wall, which yields:
+The pressure wall boundary condition is obtained by projecting the equation~\eqref{eq:chorin_step2} onto the normal to the wall, which yields, assuming a constant viscosity:
 \begin{equation}\label{eq:pressureHomogeneousNeumann}
   \Grad p_d^{n+1} \cdot \vec{n}|_{\Gamma_s\cup\Gamma_b} = -\dfrac{\rho}{\delta t}\left(\vec{u}^{n+1}-\tilde{\vec{u}}^{n+1}\right) \cdot \vec{n}|_{\Gamma_s\cup\Gamma_b} = 0
 \end{equation}
@@ -838,887 +849,7 @@ At the free-surface and open boundaries the pressure boundary conditions are imp
 % \end{equation}
 % with $C$ a celerity usually taken as $\sqrt{gH}$, $H$ being the elevation of the free-surface above the bed at the outlet.\\
 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{\label{turbulence}Modelling turbulence and dispersion%
-  \index{turbulence}%
-}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-When the Reynolds number%
-\index{Reynolds!number}%
-, defined as $Re=\dfrac{UL}{\nu}$, where $U$ and $L$ are a characteristic velocity
-and length scale of the flow, becomes greater than around 2000, physical quantities
-like the velocity and the pressure show rapid variations in time and space. The value
-2000 is actually an order of magnitude, valid for canals, and varies greatly
-according to the flows. It also depends on the choice of characteristic quantities
-$U$ and $L$. For large Reynolds numbers, \textit{i.e.} for a majority of applications,
-regular or laminar solutions, are no longer stable and are replaced by chaotic
-solutions highly variable in space and time, at different time and space scales.
-These fluctuations are not described in TELEMAC: only the average values are of interest in most
-industrial or environmental problems.
-These averages can be averages in time (the case of a steady\ flow), averages of the same experiment
-conducted a certain number of times (definition of the Reynolds average) or averages
-over space (the case of homogeneous flow). Unfortunately, due to the
-non-linearity of advection terms, the averaged flow is no longer the solution
-for the Navier--Stokes equations and the equations of this averaged flow are
-called \textquotedblleft Reynolds equations\textquotedblright%
-\index{Reynolds!equations}.
-
-\subsection{Reynolds-Averaged Navier--Stokes models}\label{sec:RANS}
-
-While a turbulent field is highly variable in space and time, it presents a smooth and less variable mean.
-This observation led to the idea of applying a statistical mean operator to the equations.
-For $N$ occurrences of a flow the Reynolds average applied to a field $A$ is defined as:
-\begin{equation}
-  \overline A = \lim_{N \to \infty}\dfrac{1}{N}\sum_{i=1}^NA^i
-\end{equation}
-This newly defined field $\overline A$ is called the mean field and is a flow feature: it is not sensitive to small perturbations of the initial conditions.
-Considering an instantaneous field $A$ (dropping the superscript $i$ which referred to the instance number), it is then written as:
-\begin{equation}
-  A = \overline A + A'
-\end{equation}
-where $A'$ is a fluctuating field which is different between two instances of the flow.
-The mean field, contrarily to the instantaneous one, is smooth and reproducible.
-It may be constant over time or invariant along a direction, while the instantaneous field is always time-variable and three-dimensional.
-Thus, an approach for modelling turbulent flows is to try to simulate the mean fields.
-Applying the Reynolds average operator to the Navier--Stokes equations~\eqref{eq:NS_buoyant} yields the Reynolds-Averaged Navier--Stokes (RANS) equations for incompressible flows:
-\begin{equation}\label{eq:Reynolds}
-  \left\{
-    \begin{array}{l}
-      \nabla \cdot \overline{\vec{u}} = 0 \medskip \\
-      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \overline{p} + \dfrac{1}{\rho} \vec{\nabla} \cdot \left(\mu \left[\vec{\nabla} \overline{\vec{u}} + (\vec{\nabla} \overline{\vec{u}})^T\right]\right)+ \vec{g}-\vec\nabla \cdot \vec{R} + \tilde{\vec{F}}\\
-    \end{array}
-  \right.
-\end{equation}
-The application of the Reynolds average operator to the non-linear convection term in the momentum equation (2nd term in the left-hand side of~\eqref{eq:MomentumRef}) led
-to an additional stress tensor $\vec{R}$ called the Reynolds stress tensor and defined as:
-\begin{equation}
-  \vec{R} = \overline{\vec{u}'\otimes\vec{u}'}
-\end{equation}
-A transport equation on the components of the Reynolds stress tensor (called Reynolds stresses) can be obtained by
-subtracting~\eqref{eq:Reynolds} to~\eqref{eq:NS_buoyant}, tensorially multiplying the result by $\vec{u}'$ and then applying the Reynolds average operator.
-Though, this does not close the problem since this transport equation involves new unknown terms, in particular third order moments of $\vec{u}'$.
-It is thus necessary to find a heuristic closure law in order to solve the system.
-
-
-A first-order closure of the system consists in writing a closure law linking the second order moments of the fluctuating velocity to its first order moments,
-without solving the transport equation on $\vec R$.
-In other words, it relies on the construction of a behaviour law that expresses $\vec{R}$ as a function of $\overline{\vec{u}}$.
-Such a behaviour law was proposed by Boussinesq through a model similar to the Stokes model~\eqref{eq:fluidBehaviour} for the Cauchy stress, which aims at representing the
-diffusion and dissipation effects of the turbulent eddies through an eddy viscosity, as well as the additional ``pressure'' they induce in the flow. The Boussinesq model reads:
-\begin{equation}\label{eq:Boussinesq}
-  \vec{R} = \dfrac{2}{3}k\vec{I}_d-2\nu_T\vec S
-\end{equation}
-where $\vec S$ is the mean strain rate tensor:
-\begin{equation}\label{eq:meanS}
-  \vec S \doteqdot \overline{\vec s} = \dfrac{1}{2}\left(\vec\nabla \overline{\vec{u}} + (\vec\nabla \overline{\vec{u}})^T\right)
-\end{equation}
-$k$ is the kinetic energy of the fluctuating velocity field per unit mass (called turbulent kinetic energy):
-\begin{equation}
-  k=\dfrac{1}{2} tr \vec R=\dfrac{1}{2}\overline{|\vec{u}'|^2}
-\end{equation}
-and $\nu_T$ is the eddy viscosity.
-With this model the RANS equations are written as:
-\begin{equation}\label{eq:Reynolds_k}
-  \left\{
-    \begin{array}{l}
-      \nabla \cdot \overline{\vec{u}} = 0 \medskip \\
-      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \tilde p + \dfrac{1}{\rho} \vec{\nabla} \cdot \left[2\mu_E\vec S\right]+ \vec{g} + \tilde{\vec{F}}\\
-    \end{array}
-  \right.
-\end{equation}
-where $\tilde p = \overline{p}+\dfrac{2}{3}\rho k$ and $\mu_E=\mu+\mu_T$ is an effective viscosity, with $\mu_T = \rho \nu_T$.
-The remaining task is then to build a model for the eddy viscosity computation.
-
-A variety of models is available to compute the eddy viscosity, from the simplest and coarsest
-(zero equation or one equation models) to more complex ones like the $k-\epsilon$ model or even
-Reynolds-stress models.
-Turbulence models with zero, one, or two equations are all based on a
-hypothesis of isotropic turbulence. However, in certain applications a tensor
-of isotropic turbulent viscosity is not adapted. For example, when the mesh is
-hundreds of metres in the horizontal direction, but of the order of one meter in
-the vertical direction, or when dispersion along the vertical is taken into account.
-
-%This is done starting from the transport equation on $k$, which is obtained by taking the trace of the transport equation on the Reynolds stresses, and reads:
-%\begin{equation}\label{eq:kEquation}
-%  \dfrac{d k}{d t} = \mathbb P + \nabla \cdot \vec{Q}^k - \epsilon
-%\end{equation}
-%where $\mathbb P$ is a production term whose definition is ~\mbox{$\mathbb P=-\vec{R}\!:\!\vec{S}$}
-%\footnote{We recall that $\vec{A}\!:\!\vec{B} = tr(\vec{A}\vec{B}^T) = A_{ij}B_{ij}$ with the Einstein notation.}.
-%By using the Boussinesq model~\eqref{eq:Boussinesq}, it can be written as%
-%\footnote{Strictly speaking, the term $-\dfrac{2}{3}k \nabla \cdot \vec v$ should be taken into account for flows that are not truly incompressible.}:
-%\begin{equation}\label{eq:production}
-%  \mathbb P = \nu_T S^2
-%\end{equation}
-%with $S$ the scalar mean rate-of-strain defined as:
-%\begin{equation}\label{eq:scalarS}
-%  S = \sqrt{2\vec{S}:\vec{S}}
-%\end{equation}
-%On the other hand, $\epsilon$ corresponds to a dissipation of turbulent kinetic energy (transformed into thermal energy) due to the viscosity, defined as:
-%\begin{equation}
-%  \epsilon = \nu \sum_i\sum_j\overline{\left(\dfrac{\partial u'_i}{\partial x_j}\right)^2}
-%\end{equation}
-%where $\dfrac{\partial u'_i}{\partial x_j}$  denotes the derivative of the $ith$ component of $\vec u'$ with respect to the $jth$ coordinate.
-%Although it is possible to write an exact transport equation on $\epsilon$, the latter includes complex terms that cannot be explicitly calculated.
-%This is why, in the $k-\epsilon$ model $\epsilon$ is computed through a simplified equation that reproduces the $k$ equation (see equation~\eqref{eq:epsilonEquation} below).
-%
-%In~\eqref{eq:kEquation}, $\vec{Q}^k$ is the flux of $k$, which represents a transport of
-%kinetic and potential energy by the eddies and the molecular viscosity.
-%The flux of $k$ can be modelled through a diffusion term:
-%\begin{equation}
-%  \nabla \cdot \vec{Q}^k = \dfrac{1}{\rho}\nabla \cdot \left(\mu_k \vec \nabla k\right)
-%\end{equation}
-%where $\mu_k$ is defined as $\mu_k = \mu+\dfrac{\mu_T}{\sigma_k}$, $\sigma_k$ being a model constant.
-
-\begin{CommentBlock}{Remark:}
-For a tracer, the Boussinesq model is expressed by the formula:%
-\begin{equation}
-  -\overline{u_{i}^{^{\prime}}T^{\prime}}=\dfrac{\nu_T}{Pr_T}\dfrac{\partial
-    T}{\partial x_{i}}%
-\end{equation}
-where $Pr_T$ is the turbulent Prandtl number, $Pr_T=\dfrac{\nu_T}{K_T}$
-(if $T$ is the temperature; with salinity,
-it would be the turbulent Schmidt number, $\sigma_{T}$).
-The turbulent Prandtl and Schmidt numbers range generally between 0.8
-and 1.2 depending on the flow, but other values are sometimes favoured,
-particularly in the presence of sediments. In TELEMAC-3D they are supposed equal
-to each other and with a constant value in the flow. This value can be
-chosen by the user: by default it is taken equal to 1.
-\end{CommentBlock}
-
-We shall now examine, in increasing complexity, the different turbulent models
-used in TELEMAC-3D.
-The different models presented later will differ by the value $\nu_T$ that they provide. In some
-cases, in order to take into account the effect of dispersion, turbulent
-viscosity will be considered as an anisotropic quantity, with different values
-along each direction. The coefficient $\nu_T$ is dimensionally the product
-of a velocity and a length. It is considered roughly to represent the product
-of velocity of an eddy with the distance along which it mixes momentum. This
-interpretation demonstrates the anisotropy of the process. On the other hand,
-in the Boussinesq model, the Reynolds tensor%
-\index{Reynolds!tensor}
-is always analogous to the deformation tensor, with an isotropic behaviour as
-per elastic material.
-After presenting \textquotedblleft zero-equation\textquotedblright\ models, we
-shall detail the most commonly used two-equation
-model: the $k$--$\varepsilon$ model, and finally specify the values of shear stress near walls
-due to turbulence.
-
-\subsection{\label{turbulence 0 equation}Zero-equation models}
-
-These very simple models assume that turbulent viscosity is constant, or
-directly depend on known or easily calculable parameters.
-
-\subsubsection{Constant viscosity}
-
-Constant viscosity is sufficient when flow is governed by the pressure
-gradient and by advection, in the tide flow regime for example, and especially
-for modelling oceanic circulation on a large scale. In 2D, this constant
-viscosity should include dispersion. The values of $\nu_T$ provided in the
-literature (see \cite{fischer79}) extend from 0.12 m$^{2}$/s (transversal
-diffusion in the Mackenzie River) to 1500 m$^{2}$/s (longitudinal diffusion in
-the Missouri River).
-
-\subsubsection{Nezu and Nakagawa model%
-  \index{Nezu and Nakagawa model}%
-}
-
-This model, published in 1993, gets its inspiration from the expression
-$\nu_T=\kappa u^{\ast}z$ in the boundary layer above the bed. But it also
-takes into account that turbulent viscosity decreases to zero towards the free
-surface (assuming the absence of wind). Nezu and Nakagawa \cite{nezu93}\ then propose:%
-
-\begin{equation}
-  \nu_T=\kappa u^{\ast}z\left(  1-\dfrac{z}{h}\right)
-\end{equation}
-
-
-This model is very useful for representing diffusion along the vertical.
-
-\subsubsection{\label{longueurs de melange}Mixing length models%
-  \index{mixing length model}%
-}
-
-\paragraph{Standard mixing length models:}
-
-this model, proposed by Prandtl%
-\index{Prandtl}
-\cite{prandtl25} in 1925 gives the value of the viscosity coefficient as:%
-
-\begin{equation}
-  \nu_T=L_{m}^{2}\sqrt{2S_{ij}S_{ij}}%
-\end{equation}
-where $\vec{S}$ is the strain rate tensor%
-\index{strain rate tensor}
-of average motion, with:%
-
-\begin{equation}
-  S_{ij}=\dfrac{1}{2}\left(  \dfrac{\partial\overline{u_{i}}}{\partial x_{j}%
-    }+\dfrac{\partial\overline{u_{j}}}{\partial x_{i}}\right)
-\end{equation}
-
-
-$L_{m}$ is the \textquotedblleft mixing length\textquotedblright\ parameter
-equal to $\kappa y$ at a distance $y$ from the wall, with $\kappa=0.41$ (von
-Karman constant)%
-\index{von Karman!constant}%
-, till the size of eddies is no longer influenced by the wall and remains
-constant (in the case of flow between two walls, the limit is situated at
-1/10th of the space between the walls). This model is used to describe the
-velocity profile in the vicinity of a wall. It is obtained by a hypothesis of
-equilibrium turbulence (for details see the section \ref{k-epsilon 3D}).
-
-\paragraph{\label{longueur de melange sur la verticale}Mixing length models
-  along the vertical:}
-
-still according to the Prandtl model, applied this time along the vertical,
-the model provides vertical viscosities to be used for velocities or tracers:%
-
-\begin{equation}
-  \nu_{z}=f(Ri)\,L_{m}^{2}\sqrt{\left(  \dfrac{\partial u}{\partial z}\right)
-    ^{2}+\left(  \dfrac{\partial v}{\partial z}\right)  ^{2}}%
-\end{equation}
-and:%
-
-\begin{equation}
-  \nu_{zT}=f_{T}(Ri)\,L_{m}^{2}\sqrt{\left(  \dfrac{\partial u}{\partial
-        z}\right)  ^{2}+\left(  \dfrac{\partial v}{\partial z}\right)  ^{2}}%
-\end{equation}
-where:%
-
-\begin{equation}
-  Ri=-\dfrac{g}{\rho_{0}}\dfrac{\dfrac{\partial\rho}{\partial z}}{\left(
-      \dfrac{\partial u}{\partial z}\right)  ^{2}+\left(  \dfrac{\partial v}{\partial
-        z}\right)  ^{2}}%
-\end{equation}
-is the Richardson number. $f$ and $f_{T}$ are the damping functions%
-\index{damping functions}
-of the velocity and tracer which help to refine the model and adapt it to
-special cases, particularly for stratifications. If the stratification
-is stable, which corresponds to a positive Richardson number,
-$f$ is near zero. If the stratification is unstable, which
-corresponds to a negative Richardson number,
-$f$ takes a value between 1 and $\infty$, depending on the authors.
-There are many expressions for damping functions, which always show a tendency
-to decrease with $Ri$. One way of obtaining an expression is to start with the
-Reynolds tensor equations \index{Reynolds!tensor}
-and assume a local equilibrium of turbulence, so certain terms can be ignored.
-The remaining terms are then modelled. We get an algebraic system dependent on
-the Richardson number. By choosing the models described in reference
-\cite{soliva82}, we arrive at the graph in the figure \ref{figure6}\ for damping
-functions of velocity and temperature. The function defined for temperature
-does not exceed 1 for $R_{i}=0$ but it does for the velocity. So there is a
-turbulent Prandtl number different from 1 in a neutral situation ($Ri=0$). In
-the case of a tracer, different from a temperature, other damping functions
-can be used. For example:
-\begin{equation}
-f(Ri)=\left(  1+a\,Ri\right)  ^{b}%
-\end{equation}
-$a$ and $b$ being two constants depending on the nature of the tracer. This is
-a totally empirical law, but it is sometimes used in the presence of sediment.
-
-\begin{figure}[H]%
-  \centering
-  \includegraphics[scale = 0.5, trim=0 0 200 50, clip]{graphics/richardson.pdf}
-  \caption{Damping functions on the velocity and tracer}
-  \label{figure6}%
-\end{figure}
-
-The mixing length $L_{m}$ can be modelled in different ways:
-
-\textbf{Classical} \textbf{Prandtl} \textbf{model} (see \cite{rodi84}):
-
-$L_{m}=\kappa z$\ if $z\leq0.2h$ (here, $z$ is the distance to the bed and
-$h$ the water depth).
-
-$L_{m}=0.2\kappa h$\ if $z\geq0.2h$.
-
-\textbf{Nezu and Nakagawa model} (see \cite{nezu93}):%
-
-\[
-L_{m}=\kappa z\sqrt{1-\dfrac{z}{h}}%
-\]
-
-
-In this case the mixing length vanishes at the free surface. This model can
-give a logarithmic velocity profile from bed to free surface.
-
-\textbf{Quetin} \textbf{model} (1977, see \cite{quetin77}):%
-\index{Quetin model}%
-%
-
-\[
-L_{m}=\dfrac{1}{\dfrac{1}{\kappa z}+\dfrac{1}{0.65d}}%
-\]
-where $d$ is the distance to the free surface.
-
-\textbf{Tsanis model} (see \cite{tsanis89}):%
-\index{Tsanis model}%
-
-
-$L_{m}=\kappa z$\ if $z\leq0.2h$ (here, $z$ is the distance to the bed and
-$h$ the water depth).
-
-$L_{m}=0.2\kappa h$\ if $z\geq0.2h$ and $z\leq0.8h$.
-
-$L_{m}=\kappa d$\ if $z\geq0.8h$ ($d$ is the distance to the free surface).
-
-In the production of turbulence expression, the horizontal gradients of $u$
-and $v$ as well as the gradients of $w$ are assumed negligible compared to the
-vertical gradients. The term:
-\[
-\sqrt{\left(  \dfrac{\partial u}{\partial z}\right)  ^{2}+\left(
-    \dfrac{\partial v}{\partial z}\right)  ^{2}}%
-\]
-is thus only an approximation of $\sqrt{2S_{ij}S_{ij}}$. For a calculation in
-the vicinity of a structure (quay, spikes, etc.), the gradients overlooked
-here can become important. However, their presence in the vertical viscosity
-expression would not be of much help to perform an efficient calculation
-around a structure. A mixing length model for horizontal viscosity would also
-become necessary. Hence a precise computation of flow around structures is not
-possible with this turbulence modelling.%
-
-
-
-\subsubsection{\label{smagorinski}Smagorinski model%
-  \index{Smagorinski model}%
-}
-
-The Smagorinski model (see \cite{smagorinski63}) has a meaning only in
-numerical modelling and is based on the mixing length model. It belongs to the
-category of sub-grid turbulence models. The principle is as follows:
-turbulence is the solution of the Navier--Stokes equations. It would naturally
-appear in the numerical solutions if the size of finite elements allowed the
-reproduction of all mechanisms including the viscous dissipation of very small
-vortices. Only in the formation of smaller vortices, where turbulence is
-inhibited by the mesh, does modelling take place in a numerical simulation.
-Smagorinski's idea is to add to the molecular viscosity a turbulent viscosity
-deduced from a mixing length model. This mixing length corresponds to the size
-of the vortices smaller than that of the mesh size. We simply arrive at the
-following formulation:%
-
-\begin{equation}
-  \nu_T=C_{s}^{2}\Delta^{2}\sqrt{2S_{ij}S_{ij}}%
-\end{equation}
-where $C_{s}$ is a dimensionless coefficient to be calibrated and $\Delta$ the
-mesh size derived in 2D or 3D from the surface or from the volume of the
-elements. The values of $C_{s}$ range from 0.1 (flow in a canal) to 0.2
-(isotropic turbulence). This model is best understood in 3D. In 2D it does not
-take dispersion into account.
-
-
-\subsection{\label{k-epsilon 3D}Two-equations $k$--$\varepsilon$ model%
-  \index{k--$\varepsilon$ model|textbf}%
-}
-
-This model is based on the calculation of physical quantities representing
-turbulence in the flow.
-%$k$ and $\varepsilon$ respectively designate turbulent
-%kinetic energy%
-%\index{turbulent kinetic energy}
-%and its dissipation%
-%\index{dissipation}%
-%:%
-%
-%\begin{equation}
-%  k=\dfrac{1}{2}\overline{u_{i}^{^{\prime}}u_{i}^{^{\prime}}}%
-%\end{equation}
-%%
-%
-%\begin{equation}
-%  \varepsilon=\nu\overline{\dfrac{\partial u_{i}^{^{\prime}}}{\partial x_{j}%
-%    }\dfrac{\partial u_{i}^{^{\prime}}}{\partial x_{j}}}%
-%\end{equation}
-%where $u_{i}^{^{\prime}}$ is the turbulent fluctuation%
-%\index{turbulent fluctuation}
-%of velocity and where the bar represents averaging.
-
-\subsubsection{$k$ and $\varepsilon$ equations:}\label{sec:kepsequations}
-
-The transport equation on $k$ is obtained by taking the trace of the transport equation on the Reynolds stresses, and reads:
-\begin{equation}\label{eq:kEquation}
-  \dfrac{\partial k}{\partial t} +\overline{\vec{u}}\cdot \Grad k= \mathbb P + \nabla \cdot \vec{Q}^k - \epsilon - G
-\end{equation}
-where $\mathbb P$ is a production term whose definition is ~\mbox{$\mathbb P=-\vec{R}\!:\!\vec{S}$}
-\footnote{We recall that $\vec{A}\!:\!\vec{B} = tr(\vec{A}\vec{B}^T) = A_{ij}B_{ij}$ with the Einstein notation.}.
-By using the Boussinesq model~\eqref{eq:Boussinesq}, it can be written as%
-\footnote{Strictly speaking, the term $-\dfrac{2}{3}k \nabla \cdot \vec v$ should be taken into account for flows that are not truly incompressible.}:
-\begin{equation}\label{eq:production}
-  \mathbb P = \nu_T S^2
-\end{equation}
-with $S$ the scalar mean rate-of-strain defined as:
-\begin{equation}\label{eq:scalarS}
-  S = \sqrt{2\vec{S}:\vec{S}}
-\end{equation}
-$G$ is a source term due to the forces of gravity in the case of temperature gradients:%
-
-\[
-G=\beta\dfrac{\nu_T}{Pr_T}g\dfrac{\partial T}{\partial z}%
-\]
-with $\beta=-\dfrac{1}{\rho}\dfrac{\partial\rho}{\partial T}$, $Pr_T$ being the turbulent
-Prandtl number.
-\index{Prandtl}%
-
-In~\eqref{eq:kEquation}, $\vec{Q}^k$ is the flux of $k$, which represents a transport of
-kinetic and potential energy by the eddies and the molecular viscosity.
-The flux of $k$ can be modelled through a diffusion term:
-\begin{equation}
-  \nabla \cdot \vec{Q}^k = \dfrac{1}{\rho}\nabla \cdot \left(\mu_k \vec \nabla k\right)
-\end{equation}
-where $\mu_k$ is defined as $\mu_k = \mu+\dfrac{\mu_T}{\sigma_k}$, $\sigma_k$ being a model constant.
-On the other hand, $\epsilon$ corresponds to a dissipation of turbulent kinetic energy (transformed into thermal energy) due to the viscosity, defined as:
-\begin{equation}
-  \epsilon = \nu \sum_i\sum_j\overline{\left(\dfrac{\partial u'_i}{\partial x_j}\right)^2}
-\end{equation}
-where $\dfrac{\partial u'_i}{\partial x_j}$  denotes the derivative of the $ith$ component of $\vec u'$ with respect to the $jth$ coordinate.
-Although it is possible to write an exact transport equation on $\epsilon$, the latter includes complex terms that cannot be explicitly calculated.
-This is why, in the $k-\epsilon$ model $\epsilon$ is computed through a simplified equation that reproduces the $k$ equation:
-\begin{equation}\label{eq:epsilonEquation}
-  \dfrac{\partial\varepsilon}{\partial t}+\overline{\vec{u}}\cdot \Grad \epsilon =
-+C_{1\varepsilon}\dfrac{\varepsilon}{k}\left[  P+\left(  1-C_{3\varepsilon
-}\right)  G\right]  -C_{2\varepsilon}\dfrac{\varepsilon^{2}}{k}
-+ \dfrac{1}{\rho}\nabla \cdot \left(\mu_\epsilon \vec \nabla \epsilon\right)
-\end{equation}
-where $\mu_\epsilon$ is defined as: $\mu_\epsilon = \mu+\dfrac{\mu_T}{\sigma_\epsilon}$, $\sigma_\epsilon$ being a constant.
-$C_{1\epsilon}$ and $C_{2\epsilon}$ are also constants of the model (see the table~\ref{epsilon}).
-The equation~\eqref{eq:epsilonEquation} has no theoretical background but relies on empirical considerations.
-The term $\dfrac{\epsilon}{k}$ ensures the equation homogeneity and the source terms are supposed proportional to the ones in the $k$ equation.
-It is the frequency of the large eddies.
-
-Note that the $k-\epsilon$ model is not accurate concerning non-inertial and streamline curvature effects, as well as severe deviation from local equilibrium.
-Besides, it was shown that computing the production term through~\eqref{eq:production} leads to over-estimations of $k$ and thus of $\nu_T$.
-In order to avoid this, Guimet \& Laurence~\cite{Guimet2002} proposed to restrict the production term to a linear behaviour for high values of the rate-of-strain,
-obtained from the equilibrium between $\mathbb P$ and $\epsilon$ for fully developed homogeneous turbulence.
-This yields a linear-quadratic model for the production%
-\footnote{This essentially recovers the SST modification~\cite{Menter1994}, although it does not include a low-Reynolds treatment.}:
-\begin{equation}\label{eq:P}
-\mathbb P = \text{min}\left(\sqrt{C_\mu} k S, \nu_T S^2 \right)
-\end{equation}
-Another issue is that the size of the large eddies, given by $L_t \sim \dfrac{k^{3/2}}{\epsilon}$, may be predicted arbitrarily large, which is not physical since $L_t$ should
-be bounded at least by $L$, the characteristic size of the flow.
-To remedy this issue, Yap~\cite{Yap1987} proposed a modification of the $C_{2\epsilon}$ coefficient in order to increase the dissipation of turbulent kinetic energy:
-\begin{equation}\label{eq:Cepsilon2_Yap}
-  C_{2\epsilon,Y} = \text{max}\left(C_{2\epsilon} - \text{max}\left[ 0, 0.83\left(\dfrac{L_t}{L}-1\right)\left(\dfrac{L_t}{L}\right)^2 \right],0\right)
-\end{equation}
-
-\begin{CommentBlock}{Remark:}
-By default the Yap treatment for $C_{2\epsilon}$ is not activated in TELEMAC-3D.
-This choice of option is hard-coded in the routine CSTKEP.f at the line 183.
-\end{CommentBlock}
-
-The Kolmogorov dimensional analysis~\cite{Kolmogorov1991} leads to a definition of the eddy viscosity as a function of $k$ and $\epsilon$,
-which corresponds to the fact that the large turbulent eddies are the ones that most interact with the mean flow.
-$\nu_T$ is thus written as proportional to the length scale of the large eddies, $L_t \sim \dfrac{k^{3/2}}{\epsilon}$, which yields:
-\begin{equation}\label{eq:nut}
-\nu_T = C_\mu \dfrac{k^2}{\epsilon}
-\end{equation}
-$C_\mu$ is the Prandtl-Kolmogorov constant.
-
-The constants of the $k$--$\varepsilon$ model have been determined by
-comparison with simple situations. The constants $C_{\mu}$ and
-$C_{1\varepsilon}$ are obtained from data for turbulent flow near a rigid
-wall. The free decay of grid turbulence helps us to find a value for
-$C_{2\varepsilon}$ on the basis of well-documented experimental data. The
-constants $\sigma_{k}$ and $\sigma_{\varepsilon}$ have been \textquotedblleft
-optimised\textquotedblright, based on the performance of the model in both the
-test cases just mentioned. Obtaining $C_{3\varepsilon} $ is elaborated in
-references \cite{launder74} and \cite{Viollet2002}. We retain that
-$C_{3\varepsilon}$ is equal to 1 for a stable situation, i.e. if $G$ is
-negative, and equal to 0 for unstable stratifications. $\sigma_{k} $ is
-sometimes called \textquotedblleft Prandtl's turbulent number for the kinetic
-energy of turbulence\textquotedblright.
-All these constants are summarised in the table \ref{epsilon}.%
-
-\textbf{Remarks:}
-\begin{itemize}
-\item {It is the equilibrium hypothesis between the creation of turbulence and
-dissipation which leads to the mixing length model%
-\index{mixing length model}%
-. Actually, by assuming $P=\varepsilon$, and as $\nu_T\approx\dfrac{k^{2}%
-}{\varepsilon}$, we immediately find $\nu_T\approx\dfrac{k^{2}}{P}$. Also
-$\nu_T\approx\sqrt{k}L_{t}$, where $L_{t}$ is the characteristic size of
-vortices. We get:
-\[
-\nu_T^{2}\approx\dfrac{k^{2}}{2S_{ij}S_{ij}}%
-\]
-and $\nu_T^{4}\approx k^{2}L_{t}^{4}$. By dividing the second equation by
-the first one, member by member, we finally get:%
-
-\[
-\nu_T\approx L_{t}^{2}\sqrt{2S_{ij}S_{ij}}%
-\]
-}
-\item{In internal flow modelling, the term $-\dfrac{2}{3}k\,\delta_{ij}$ is often
-omitted because it plays the same role as pressure. If we want to have the
-true pressure, it is not possible to integrate this term which should thus
-appear in numerical resolution.
-}
-\end{itemize}
-
-\begin{table}[tbp] \centering
-  \caption{constants of the $k$--$\varepsilon $ model  \label{epsilon}}$%
-  \begin{tabular}
-    [c]{|c|c|c|c|c|c|c|c|}\hline
-    $C\mu$ & $C_{\mu T}$ & $Pr$ & $C_{1\varepsilon}$ & $C_{2\varepsilon}$ &
-    $C_{3\varepsilon}$ & $\sigma_{k}$ & $\sigma_{\varepsilon}$\\\hline
-    0.09 & 0.09 & 1.0 & 1.44 & 1.92 & 0 if $G>$ 0 and 1 if $G\leq$ 0 & 1.0 &
-    1.3\\\hline
-  \end{tabular}
-  \ $%
-\end{table}%
-
-
-\paragraph{\label{k-epsilon limites}Boundary conditions of the $k$%
-  --$\varepsilon$ model}
-
-\paragraph{Rigid boundaries:}
-
-to define rigid boundary conditions%
-\index{boundary conditions!$k$--$\varepsilon$ model}%
-, it is considered that turbulence is in local equilibrium at the wall, such
-that the production of turbulence (due to shear at the wall and at the bed)
-is equal to dissipation and the velocity profile is locally logarithmic. This
-idea was exploited by Mellor and Yamada to establish a zero-equation
-turbulence model (see \cite{mellor74}).
-
-With the equilibrium hypothesis, at a distance $\delta\ $from the wall, the
-$k$--$\varepsilon$ model equations are:%
-
-\begin{equation}
-  k=\dfrac{u\ast^{2}}{\sqrt{c_{\mu}}}%
-\end{equation}
-%
-
-\begin{equation}
-  \varepsilon=\dfrac{u\ast^{3}}{k\,\delta}%
-\end{equation}
-
-
-The distance $\delta$ is chosen equal to 1/10th of the local mesh size,
-measured along the normal direction to the wall. In the presence of
-turbulence, the boundary condition for velocity is now written as:
-\[
-\nu_T\dfrac{\partial u}{\partial n}=-u\ast^{2}%
-\]
-$\nu$ being replaced by $\nu_T$.
-
-\paragraph{Liquid boundaries:}
-
-without additional information on the value of $k$ and $\varepsilon$ at a
-liquid boundary, a \textquotedblleft weak\textquotedblright\ condition is
-applied, i.e. $\nu_T\dfrac{\partial k}{\partial n}=0$ and $\nu_T%
-\dfrac{\partial\varepsilon}{\partial n}=0$. Such a condition can, however, give
-rise to numerical problems at the entrance of a domain.
-
-\paragraph{Free-surface:}
-
-The treatment of boundary conditions on $k$ and $\epsilon$ at the free-surface
-is tricky since it is not clear what to do in this case.
-In TELEMAC-3D, the following is done:
-\begin{itemize}
-\item the production term is considered quadratic at the free-surface:
-\begin{equation}
-\mathbb{P}=\nu_TS^2
-\end{equation}
-\item $\nu_T$ is calculated through the formula \eqref{eq:nut} but with a specific value of $k$.
-The later is calculated based on the definition of the friction
-velocity at the free-surface (obtained from the equation \eqref{eq:windstress}):
-\begin{equation}
-u_*|_{z=\eta}=\sqrt{a_{wind}\rho_{air}/\rho}~w
-\end{equation}
-and considering that $k$ is defined by $k=u_*^2/\sqrt{C_\mu}$. The value
-of $k$ at the free-surface is thus taken as:
-\begin{equation}
-k|_{z=\eta}=\left(\dfrac{a_{wind}\rho_{air}w^2/\rho}{\sqrt{C_\mu}}\right)^2
-\end{equation}
-\end{itemize}
-
-\begin{CommentBlock}{Remark:}
-In the absence of wind the boundary condition on $k$ and $\epsilon$
-at the free-surface consists in applying a zero-gradient.
-However, the presence of the free-surface should reduce the length scale of the large eddies \cite{Hunt1984}.
-A possibility to take this effect into account is to use the boundary condition on $\epsilon$
-proposed in \cite{Celik1984}:
-\begin{equation}
-\epsilon_\eta=\dfrac{k_\eta^{3/2}}{\alpha h}
-\end{equation}
-where $\alpha \approx 0.18$ is an empirical constant, $k_\eta$ and $\epsilon_\eta$ are
-the values of $k$ and $\epsilon$ at the free-surface and $h$ is the water depth.
-\end{CommentBlock}
-
-\subsection{Other models}
-
-Though sufficiently difficult to implement numerically, the $k$--$\varepsilon$
-model has obvious limitations, particularly for eddies behind obstacles and in
-the presence of a high rate of deformation (tensor $S_{ij}$) near a stagnation
-point, for example. The Reynolds Stress Transport Model is a higher order model. The six
-Reynolds stress%
-\index{Reynolds!stress}
-equations are then directly solved, and the $\varepsilon$ equation, together
-with the equations of scalar turbulent flux of temperature and salinity. Only
-this type of model is capable of really taking into account turbulence
-anisotropy by dropping the Boussinesq model. However, the triple
-correlations of the equations are difficult to model and the boundary
-conditions difficult to justify. This model has not been implemented in TELEMAC-3D yet.
-% To our knowledge, this is the reason why
-% there is still no industry-oriented application of this model in free surface hydrodynamics.
-
-\subsection{\label{contraintes turbulentes}Turbulent stress on the walls}
-
-The presence of walls in turbulent flows makes the
-latter anisotropic and increases the production of turbulence due to shearing effects.
-Modelling near-wall turbulence is crucial in order to correctly reproduce the flows,
-since the no-slip condition leads to large values of the velocity gradient at the walls,
-which generates turbulence.
-Let us denote by $y$ the distance to a wall and $y^+$ the dimensionless distance to a wall, defined as:
-\begin{equation}\label{eq:yPlus}
-  y^+=\dfrac{y u_*}{\nu}
-\end{equation}
-with $u_*$ a friction velocity, defined by:
-\begin{equation}
-  -\rho u_*^2\dfrac{\vec{u}_\tau}{\|\vec{u}_\tau\|} = \vec{\tau} = \mu \left.\dfrac{\partial \vec{u}_\tau}{\partial y}\right|_{y=0}
-\end{equation}
-where $\vec{u}_\tau$ is the wall tangential velocity to the wall and $\vec{\tau}$ is the shear-stress,
-with units \mbox{kg m$^{-1}$s$^{-2}$}.
-The observation of the turbulent flow between two horizontal parallel plane walls (this configuration is called the plane Poiseuille channel)
-led to a sub-division of the near-wall region into three areas~\cite{Viollet2002}:
-\begin{itemize}
-\item the viscous sub-layer: $0<y^+<8$
-\item the buffer layer: $8<y^+<30$
-\item the inertial sub-layer: $30<y^+<0.2e^+$
-\end{itemize}
-where $e^+$ is the dimensionless half-height of the channel, defined by $e^+=\dfrac{e u_{*}}{\nu}$ with $e$ the half-height.
-The turbulence is negligible in the viscous sub-layer while the viscous effects are small in the inertial sub-layer.
-In the latter, the velocity profile distribution along the normal to the wall follows a logarithmic law, so that this zone is also called the logarithmic zone.
-If the characteristic roughness size of the wall is greater
-than the thickness of the viscous sub-layer, this viscous sub-layer cannot
-develop and the flow is known to be hydraulically rough. If there is a viscous
-sub-layer the flow is known to be hydraulically smooth. To describe the velocity profile
-in the different layers, we consider a 1D flow for the sake of simplicity.
-In the inertial layer, the velocity profile takes the following form:\\
-
-\textbf{For hydraulically smooth flow:}%
-\index{smooth flow}%
-%
-
-\begin{equation}
-  \dfrac{u}{u_*}=\dfrac{1}{\kappa}\ln\left(  \dfrac{yu_*}{\nu}\right)
-  +5.2 \label{logarsmooth}%
-\end{equation}
-For hydraulically smooth flow the linear and logarithmic laws are unified by
-the Reichard law:%
-
-\begin{equation}
-  \dfrac{u}{u_*}=\dfrac{1}{\kappa}\ln(1+\kappa y^{+})+7.8(1-e^{-\dfrac{y^{+}%
-    }{11}})-\dfrac{y^{+}}{11}e^{-0.33y^{+}} \label{REICHARD}%
-\end{equation}
-
-\textbf{For hydraulically rough flow:}%
-\index{rough flow}%
-%
-
-\begin{equation}\label{eq:logarrough}
-  \dfrac{u}{u_*}=\dfrac{1}{\kappa}\ln\left(  \dfrac{33\,y}{k_{s}}\right)
-  =\dfrac{1}{\kappa}\ln\left(  \dfrac{y}{k_{s}}\right)  +8.5
-\end{equation}
-where $k_{s}$ is the roughness size.
-An equivalent way of writing the velocity profile for the hydraulically rough
-flow is:%
-
-\begin{equation}
-  \dfrac{u}{u_*}=\dfrac{1}{\kappa}\ln\left(  \dfrac{y}{y_{o}}\right)
-  \label{logarrough}%
-\end{equation}
-where$\;y_{o}\approx\dfrac{k_{s}}{33}$.
-Reference \cite{Viollet2002} contains theoretical justifications of these formulae.\\
-
-Directly simulating near-wall turbulence requires very fine
-meshes and modified turbulence models (so-called low-Reynolds turbulence models).
-Then, the computational points closest to the wall must be located in the viscous sub-layer.
-This is computationally expensive, especially for flows with high-Reynolds numbers.
-This led to the development of wall functions, based on semi-empirical formulae,
-which are used to reproduce near-wall effects with coarser discretisations.
-This corresponds to high-Reynolds-number turbulence models and requires
-the computational points closest to the wall to be located in the inertial layer.
-% Since RANS models were designed in order to coarsen the space-time discretisation, a wall boundary model is required in
-% order to reproduce the effects of near-wall turbulence.
-In Eulerian models, this can be done by designing the mesh so that
-the first calculation point is in the logarithmic zone.
-Another possibility is to solve the discretised equations
-on a~'classical'~mesh, where the nodes located on the wall
-are treated in the same way as if they were shifted in the
-normal direction so as to be in the logarithmic zone, as for instance in~\cite{Kuzmin2007}.
-%This makes it possible to resolve the region with more than one or two points.
-This is done in TELEMAC-3D: the velocity at the wall is taken in the boundary layer at a distance $y$.
-$y$ is arbitrarily chosen or made to depend on the local mesh size
-(\textit{e.g.} the edge point is at a distance from
-the real wall equal to 1/10th of the size of the mesh).
-Then, it is possible to specify the laws to be adopted in numerical
-simulations to compute $u_*$ at the walls.
-%In TELEMAC-3D, only the case of hydraulically rough flows
-%is considered (since in environmental flows, smooth regimes are
-%hardly ever encountered).
-
-\subsubsection{Hydraulically smooth flow%
-  \index{smooth flow}%
-}
-By knowing $u$ and
-$y$, the Reichard law (Equation \ref{REICHARD})\ gives $u_*$ from the
-formula:
-\index{Reichard law}
-\begin{equation}
-  \dfrac{u_*}{u}=\dfrac{1}{\dfrac{1}{\kappa}\ln(1+\kappa y^{+}%
-    )+7.8(1-e^{-\dfrac{y^{+}}{11}})-\dfrac{y^{+}}{11}e^{-0.33y^{+}}}%
-\end{equation}
-This law is implicit as $y^{+}$\ depends on $u_*$, and $u_*$ is
-found by successive iterations (10 iterations are done).
-We then write:
-\begin{equation}
-  \nu\dfrac{\partial u}{\partial n}=-u_*{}^{2}%
-\end{equation}
-
-\subsubsection{Hydraulically rough flow}
-
-Dimensional analysis
-shows that $\vec{\tau}$ has the form:
-\begin{equation}
-\vec{\tau}=-\dfrac{1}{2}\rho C_{f}\|\vec{u}\|\vec{u}
-\end{equation}
-where $C_{f}$ is a dimensionless friction
-coefficient. This general formula for shear forces supposes that
-$\vec{u}$ is sufficiently far from the wall. It can also be written
-as:
-\begin{equation}
-  \mu\dfrac{\partial\vec{u}}{\partial \vec{n}}=-\dfrac{1}{2}\rho C_{f}\|\vec{u}\|\vec{u}%
-\end{equation}
-
-The specification of the stress $\mu\partial\vec{u} / \partial \vec{n}$ will naturally appear in the variational formulation of the
-diffusion terms in finite elements. The bed shear stress condition will thus be ensured:
-\begin{itemize}
-\item Either by a turbulence model which will provide a formula for the stress
-  $\mu\dfrac{\partial\vec{u}}{\partial \vec{n}}$, based on the expression of
-  the roughness at the bed and flow in the vicinity of the bed. Most
-  often, the turbulence model gives the shear velocity $u^{\ast}$, or the
-  friction coefficient C$_{f}$.
-
-\item Or by knowledge of a friction coefficient $C_{f}$ and its associated
-  velocity $\vec{u}$, which, due to the laws of bed shear stress
-  in two dimensions, will be the average velocity on the vertical (the friction
-  coefficients on the bed will thus be the same in two and three dimensions).
-  This is the case of the Ch\'{e}zy, Strickler and Manning formulae:
-
-  \textbf{Ch\'{e}zy formula:}%
-  \index{Ch\'{e}zy!formula|textbf}
-  ($C$ is the Ch\'{e}zy coefficient):%
-  \begin{equation}
-    C_{f}=\dfrac{2g}{C^{2}}%
-  \end{equation}
-
-  \textbf{Strickler formula:}%
-  \index{Strickler!formula|textbf}
-  ($S$ is the Strickler coefficient):%
-  \begin{equation}
-    C_{f}=\dfrac{2g}{h^{1/3}S^{2}}%
-  \end{equation}
-
-  \textbf{Manning formula:}%
-  \index{Manning!formula}
-  ($m$ is the Manning coefficient, equal to the inverse of the Strickler coefficient):%
-  \begin{equation}
-    C_{f}=\dfrac{2g\,m^{2}}{h^{1/3}}%
-  \end{equation}
-\end{itemize}
-%In Section
-%\ref{sec:solidBoundaries}\
-%We have examined the Ch\'{e}zy, Strickler and Manning formulae.
-%and Nikuradse formulae. For Nikuradse formula%
-%\index{Nikuradse formula}%
-%, we can now understand how it stems from the Ch\'{e}zy law and an integration
-%vertically of the logarithmic profile given in Equation \eqref{eq:logarrough}.
-
-When the roughness size $k_{s}$ is known, the following laws can also be used:\\
-
-\textbf{Nikuradse formula:}%
-\index{Nikuradse!formula}
-This law stems from a depth-averaged value of the logarithmic turbulent velocity profile \eqref{eq:logarrough}.
-The corresponding Chézy coefficient is obtained by the formula:%
-\begin{equation}
-  C=7.83\text{ln}\left(12\dfrac{h}{k_s}\right)
-\end{equation}
-
-\textbf{Haaland formula:}
-\begin{equation}
-  C_{f}=\dfrac{1}{4\,\left[  0.6\ln\left(  \left(  \dfrac{6.9\nu}{4h\sqrt
-            {u^{2}+v^{2}}}\right)  ^{3}+\dfrac{k_{s}}{14.8h}\right)  \,\right]  ^{2}}%
-\end{equation}
-\textbf{Ramette formula:}
-according to Ramette \cite{ramette81}, the roughness size $k_{s}$ can also be
-connected to the Ch\'{e}zy coefficient%
-\index{Ch\'{e}zy!coefficient}
-$C$ by the expression:
-\begin{equation}
-  C\,=\,\dfrac{26.4}{k_{s}^{1/6}}\,\left(  \dfrac{k_{s}}{h}\right)  ^{1/24}h^{1/6}%
-\end{equation}
-This last empirical formula is not dimensionless and requires a strict respect
-of IS units.\\
-
-\begin{CommentBlock}{Remark:}
-In TELEMAC-3D, there are options relying on the prescription of a friction coefficient,
-with association to the depth-averaged velocity, because it seemed important to be able to
-build a 3D model based on a 2D model without changing the calibration -- the Haaland, Chézy,
-Strickler and Manning options. The Nikuradse
-option, on the other hand, makes it possible to prescribe a friction based on a logarithmic
-velocity profile for a given bed roughness, without any averaging of the velocity along the vertical.
-It thus seems more appropriate than the depth-averaged models for the simulation of non quasi-horizontal flows.
-\end{CommentBlock}
-\newpage
-\begin{CommentBlock}{Possible improvement for active scalars modelling:}
-%\subsubsection{Turbulent boundary conditions on the temperature}
-At the moment, in TELEMAC-3D there is no treatment for the temperature boundary condition
-when a Dirichlet condition is prescribed.
-However, the temperature gradients close to the walls may be large in
-turbulent mode, which generates turbulence as in the case of the velocity gradients.
-If one were to consider applications where the tracer come close to a solid boundary,
-it would be necessary to impose a wall function on the temperature with the $k-\epsilon$ model.
-This is probably marginal but nevetheles the formulation is reported here.
-Considering a 1-D fully developed flow field and thermal field in a channel,
-the integration of the temperature equation along the normal to the wall,
-from the wall to the centre of the channel reads:
-\begin{equation}
-  -Q_w = K_T \dfrac{d\overline T}{dy}
-\end{equation}
-where $y$ is the normal distance to the wall and $Q_w$ the heat flux applied at the wall.
-Integrating once more yields:
-\begin{equation}\label{eq:temperatureIntegral}
-  \int_{T_w}^{\overline T} d\overline T = - Q_w \int_0^y\dfrac{dy}{K_T}
-\end{equation}
-where $T_w$ is the wall temperature. Defining the dimensionless variable
-$T^+ = \dfrac{(T_w-\overline T)u_*}{Q_w}$, the equation~\eqref{eq:temperatureIntegral} can be written as:
-\begin{equation}
-  T^+ = \int_0^{y^+}\dfrac{\nu dy^+}{K_T}
-\end{equation}
-where $y^+$ is defined by~\eqref{eq:yPlus}. The integration of this equation can be done assuming a decomposition of the near-wall region into a laminar layer where $T^+$ varies linearly with $y^+$ and a turbulent layer where it follows a logarithmic law, as in~\cite{Bredberg2000}. It is also possible to use a three-layers model (see~\cite{Code_Saturne}) through:
-\begin{equation}\label{eq:Tplus}
-  \left\{\begin{array}{ll}
-      T^+=Pr\hspace{0.05cm}y^+ & \text{if}~ y^+<y_1^+ \smallskip \\
-      T^+=a_2-\dfrac{Pr_T}{2 a_1 \left(y^+\right)^2} &  \text{if}~ y_1^+ \le y^+<y_2^+ \smallskip \\
-      T^+=\dfrac{Pr_T}{\kappa}\text{ln}~y^++a_3 &  \text{if}~ y^+>y_2^+ \smallskip \\
-    \end{array}\right.
-\end{equation}
-where the following constants were defined:
-\begin{equation}\label{eq:Tplus_constants}
-  \left\{\begin{array}{l}
-      y_1^+ = \left(\dfrac{a_{4}}{Pr}\right)^{1/3}~,~~~ y_2^+ = \sqrt{\dfrac{a_{4}\kappa}{Pr_T}}~,~~~a_1 = \dfrac{Pr_T}{a_{4}}, \smallskip \\
-      a_2 = 15 Pr^{2/3}~,~~~a_3 = 15 Pr^{2/3} - \dfrac{Pr_T}{2\kappa}\left(1+\text{ln}~\dfrac{a_{4}\kappa}{Pr_T}\right)~,~~~ a_{4}=1000
-    \end{array}\right.
-\end{equation}
-Recall that $\kappa$ is defined in the table~\ref{epsilon} and $Pr_T$ is the turbulent Prandtl number. Finally, $Pr=\dfrac{\nu}{K}$ is the molecular Prandtl number.
-\end{CommentBlock}
-%At the free-surface a homogeneous Neumann condition is imposed (no heat-flux).
-%On the other hand, at inflow boundaries a Dirichlet condition is set on the temperature, whereas at outflow boundaries
-%a homogeneous Neumann condition is prescribed (like for $k$ and $\epsilon$).
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Modelling scalars in the flows}
+\section{Modelling tracers in the flows}
 
 The tracer represents a temperature%
 \index{temperature}
@@ -1737,76 +868,65 @@ Physically, the evolution in time of the tracer depends:
 
 \item On source or sink terms.
 \end{itemize}
-
 It is unnecessary to specify here in which unit the tracer is expressed.
 
-\subsection{\label{traceurs 3D transport}Transport--diffusion equation of a scalar}
+\subsection{\label{traceurs 3D transport}Advection--diffusion equation of a tracer}
 
 In three dimensions, the tracer equation in a conservative form is as follows:%
-
 \begin{equation}
   \dfrac{\partial}{\partial t}(\rho T)+\Div(\rho T\vec{u}+\vec{q})=F_{source}%
 \end{equation}
 where $F_{source}$ is the rate of creation and $\vec{q}$ is the flux due to
 the molecular diffusion (and, later in this document, turbulence) as:%
-
 \begin{equation}
-  \vec{q}=-\rho K_E \Grad(T)
+  \vec{q}=-\rho K \Grad T
 \end{equation}
-
-$K_E$ is the diffusion coefficient of the tracer.
-In case of a turbulent flow, this coefficient is actually the sum of the molecular and turbulent
-diffusion coefficients, denoted by $K$ and $K_T$ respectively:
-\begin{equation}
-K_E=K+K_T
-\end{equation}
-where $K_T$ is defined by:
-\begin{equation}
-K_T = \dfrac{\nu_T}{Pr_T}
-\end{equation}
+$K$ is the molecular diffusion coefficient of the tracer.
+%In case of a turbulent flow, this coefficient is actually the sum of the molecular and turbulent
+%diffusion coefficients, denoted by $K$ and $K_T$ respectively:
+%\begin{equation}
+%K_E=K+K_T
+%\end{equation}
+%where $K_T$ is defined by:
+%\begin{equation}
+%K_T = \dfrac{\nu_T}{Pr_T}
+%\end{equation}
 %where $Pr_T$ is the turbulent Prandlt number.
 In the non-conservative form, by using the mass conservation equation, one
 obtains the equation known as the transport--diffusion equation:%
-\begin{equation}
-  \dfrac{\partial T}{\partial t}+\left(  \vec{u}\cdot\Grad\right)  T=\Div\left(%
-    K_E\,\Grad(T)\right)  +Q
+\begin{equation}\label{eq:transport_scalaire}
+  \dfrac{\partial T}{\partial t}+\left(\vec{u}\cdot\Grad\right) T =
+  \Div\left(K\Grad T\right)+Q
 \end{equation}
 where $Q$ is a source or sink term.
 
-This equation is written again in the developed form:%
+%This equation is written again in the developed form:%
+%\begin{equation}
+%  \dfrac{\partial T}{\partial t}+u\dfrac{\partial T}{\partial x}+v\dfrac{\partial
+%    T}{\partial y}+w\dfrac{\partial T}{\partial z}=\dfrac{\partial}{\partial
+%    x}\left(  K_E\dfrac{\partial T}{\partial x}\right)  +\dfrac{\partial
+%  }{\partial y}\left(  K_E\dfrac{\partial T}{\partial y}\right)
+%  +\dfrac{\partial}{\partial z}\left(  K_E\dfrac{\partial T}{\partial
+%      z}\right)  +Q
+%\end{equation}
 
-\begin{equation}
-  \dfrac{\partial T}{\partial t}+u\dfrac{\partial T}{\partial x}+v\dfrac{\partial
-    T}{\partial y}+w\dfrac{\partial T}{\partial z}=\dfrac{\partial}{\partial
-    x}\left(  K_E\dfrac{\partial T}{\partial x}\right)  +\dfrac{\partial
-  }{\partial y}\left(  K_E\dfrac{\partial T}{\partial y}\right)
-  +\dfrac{\partial}{\partial z}\left(  K_E\dfrac{\partial T}{\partial
-      z}\right)  +Q
-\end{equation}
-
-\subsection{\label{traceurs 3D limites}Boundary conditions%
-  \index{boundary conditions!tracer}%
-}
+\subsection{\label{traceurs 3D limites}Boundary conditions\index{boundary conditions!tracer}}
 
 The boundary conditions of the tracers on the walls are:
-
-\noindent No-flux boundary condition%
-\index{no-flux boundary condition}%
-:%
-
+\begin{itemize}
+\item No-flux boundary condition \index{no-flux boundary condition}:
 \begin{equation}
-  K_E\dfrac{\partial T}{\partial n}=0
+  K\dfrac{\partial T}{\partial n}=0
 \end{equation}
 where the notation $\dfrac{\partial T}{\partial n}$ represents
-$\,\Grad T.\,\vec{n}$, where $\vec{n}$
+$\Grad T\cdot\vec{n}$, where $\vec{n}$
 is the perpendicular pointing outwards from the boundary.
 
-\noindent Flux boundary condition:%
-
+\item Robin boundary condition:
 \begin{equation}
-  K_E\dfrac{\partial T}{\partial n}=aT+b
+  K\Grad T\cdot\vec{n}=aT+b
 \end{equation}
-
+\end{itemize}
 
 
 \subsection{Modelling active scalars effects}\label{sec:boussinesq}
@@ -1824,17 +944,18 @@ effects in combination with turbulence effects.
 %There are important differences in terms of vocabulary between flows
 where the active scalar is the temperature and where it is a scalar concentration.
 %In order to avoid introducing too many notations, the framework of
-non-isothermal flows was chosen in this work, although the model also applies to other active scalars.
+non-isothermal flows was chosen in this work, although the model also applies to other active scalars.\\
 
 The density variations in buoyant flows mainly affect the flow dynamics through the gravity term.
 In a numerical model one possibility is to let the density vary in the Navier--Stokes equations.
 Then the expression of the momentum equation is not modified but
 care must be taken when solving the Navier--Stokes equations that the density is a varying quantity.
-
 An alternative approach is to apply the so-called Boussinesq approximation for flows where
-$\dfrac{\Delta \rho}{\rho} << 1$\footnote{The upper limit for the Boussinesq approximation validity is considered in~\cite{Viollet1997} to be $\dfrac{\delta \rho}{\rho} <0.1$.},
-which enables the treatment of buoyancy affecting the fluid motion by means of the gravity term only.
-Then, the fluid density is considered as constant.
+$\dfrac{\Delta \rho}{\rho} << 1$,
+which enables the treatment of buoyancy affecting the fluid motion by means of the gravity term
+only\footnote{The upper limit for the Boussinesq approximation validity is considered
+in~\cite{Viollet1997} to be $\dfrac{\delta \rho}{\rho} <0.1$.}.
+Then, the fluid density is considered as constant.\\
 
 The difference in density $\Delta\rho$ is then given by an equation of state which
 connects the reference density $\rho_0$ of the fluid to the tracers' concentrations of active tracers.
@@ -1844,10 +965,7 @@ This equation of state has the form:%
 \end{equation}
 where $T_{i}$ is the $i$th active tracer transported. The increase in density
 is proportional to the differences in concentration, by the intermediary of
-volumetric dilatation%
-\index{dilatation coefficients}
-coefficients $\beta_{i}$:%
-
+volumetric expansion coefficients $\beta_{i}$:%
 \begin{equation}\label{eq:boussinesq_density_variation}
 \dfrac{\Delta\rho}{\rho_{o}}=-\sum\limits_{i}\beta_{i}\left(  T_{i}-T_{i}%
 ^{0}\right)  _{i}%
@@ -1856,19 +974,19 @@ where $\beta_{i}$ can be positive (temperature) or negative (salinity, sediment 
 $T_{i}^{0}$ is the reference value of the tracer $i$.
 
 \begin{CommentBlock}{Remark:}
-In TELEMAC-3D, there are several density laws implemented. By default the reference density
+In TELEMAC-3D, there are several implemented density laws. By default the reference density
 is the one of fresh water at 4$^\circ$C: 999.972kg~m$^{-3}$. The density law 1
-corresponds to variations due to the temperature only, with a dilatation coefficient
+corresponds to variations due to the temperature only, with an expansion coefficient
 $\beta=-7.10^{-6}{}^\circ C^{-1}$  (it is thus a contraction coefficient).
 The density law 2 corresponds to variations due to the
-salinity only, with a dilatation coefficient of $-0.75.10^{-3}psu^{-1}$.
+salinity only, with an expansion coefficient of $-0.75.10^{-3}psu^{-1}$.
 The density law 3 corresponds to variations due to both salinity and temperature (with the
-same dilatation coefficients). The density law 4 corresponds to a user-defined
+same expansion coefficients). The density law 4 corresponds to a user-defined
 density law and is always used in the case of a sediment concentration effect on the density.
 For example, to represent the density variations due to the salinity and temperature on
 sea-water at 10$^\circ$C (with a reference salinity of 35 psu),
-the reference density would be \mbox{1025 kg m$^{-3}$}, the thermal dilatation coefficient
-$2.10^{-4}{}^\circ C^{-1}$ and the haline dilatation coefficient $-2.10^{-4}$psu$^{-1}$.
+the reference density would be \mbox{1025 kg m$^{-3}$}, the thermal expansion coefficient
+$2.10^{-4}{}^\circ C^{-1}$ and the haline expansion coefficient $-2.10^{-4}$psu$^{-1}$.
 \end{CommentBlock}
 
 The pressure gradient term in the momentum equations is then
@@ -1900,8 +1018,7 @@ The latter is defined by:
     \end{array}
   \right.
 \end{equation}
-or even, by writing $\rho$ as $\rho=\rho_{0}+\Delta\rho$:%
-
+or even, by writing $\rho=\rho_{0}+\Delta\rho$:%
 \begin{equation}
 \dfrac{\partial p_h}{\partial z}=-\rho_{0}g\left(  1+\dfrac{\Delta\rho}{\rho_{0}%
 }\right)
@@ -1927,7 +1044,7 @@ and replacing $p_h$ by its expression:
 \end{array}\right.
   \label{eq:grad_pres_hyd}
 \end{equation}
-In the third line, the terms involving $\left(\dfrac{\Delta \rho}{\rho_0}\right)^2$ were neglected.
+In the third line, the terms involving $\left(\dfrac{\Delta \rho}{\rho_0}\right)^2$ were neglected (second order terms).
 
 The terms of \eqref{eq:grad_pres_hyd} that involve the quantity $\dfrac{\Delta\rho}{\rho_0}$
 are grouped with the momentum buoyancy forces in the source term $\vec{F}$ of the equation \eqref{eq:MomentumRef}; therefore:
@@ -2262,6 +1379,874 @@ of 0.85 (or the roughness length) may be changed if needed.
 u_{2} = \dfrac{u_{10}\log(\dfrac{2}{z_{0}})}{\log(\dfrac{10}{z_{0}})}%
 \end{equation}
 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\label{turbulence}Modelling turbulence and dispersion%
+  \index{turbulence}%
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+When the Reynolds number\index{Reynolds!number}, defined as $Re=\dfrac{UL}{\nu}$, where $U$ and $L$ are a characteristic velocity
+and length scale of the flow, becomes greater than around 2000, physical quantities
+like the velocity and the pressure show rapid variations in time and space. The value
+2000 is actually an order of magnitude, valid for canals, and varies greatly
+according to the flows. It also depends on the choice of characteristic quantities
+$U$ and $L$. For large Reynolds numbers, \textit{i.e.} for a majority of applications,
+regular or laminar solutions, are no longer stable and are replaced by chaotic
+solutions highly variable in space and time, at different time and space scales.
+These fluctuations are not described in TELEMAC: only the average values are of interest in most
+industrial or environmental problems.
+These averages are done over the same experiment conducted a certain number of times (definition of the Reynolds average),
+but for the sake of commodity in the experimental setup they may be time averages in case of a steady flow, or space averages
+in case of a homogeneous flow.
+Unfortunately, due to the non-linearity of advection terms, the averaged flow is no longer the solution
+for the Navier--Stokes equations and the equations of this averaged flow are
+called \textquotedblleft Reynolds-Averaged Navier--Stokes equations\textquotedblright%
+\index{Reynolds!equations}.
+
+\subsection{Reynolds-Averaged Navier--Stokes models}\label{sec:RANS}
+
+While a turbulent field is highly variable in space and time, it presents a smooth and less variable mean.
+This observation led to the idea of applying a statistical mean operator to the equations.
+For $N$ occurrences of a flow the Reynolds average applied to a field $A$ is defined as:
+\begin{equation}
+  \overline A = \lim_{N \to \infty}\dfrac{1}{N}\sum_{i=1}^NA^i
+\end{equation}
+This newly defined field $\overline A$ is called the mean field and is a flow feature: it is not sensitive to small perturbations of the initial conditions.
+Considering an instantaneous field $A$ (dropping the superscript $i$ which referred to the instance number), it is then written as:
+\begin{equation}
+  A = \overline A + A'
+\end{equation}
+where $A'$ is a fluctuating field which is different between two instances of the flow.
+The mean field, contrarily to the instantaneous one, is smooth and reproducible.
+It may happen to be constant over time or invariant along a direction, while the instantaneous field is always time-variable and three-dimensional.
+Thus, an approach for modelling turbulent flows is to try to simulate the mean fields.
+Applying the Reynolds average operator to the Navier--Stokes equations~\eqref{eq:NS_buoyant} yields the Reynolds-Averaged Navier--Stokes (RANS) equations for incompressible flows:
+\begin{equation}\label{eq:Reynolds}
+  \left\{
+    \begin{array}{l}
+      \nabla \cdot \overline{\vec{u}} = 0 \medskip \\
+      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \overline{p} + \dfrac{1}{\rho} \vec{\nabla} \cdot \left(\mu \left[\vec{\nabla} \overline{\vec{u}} + (\vec{\nabla} \overline{\vec{u}})^T\right]\right)+ \vec{g}-\vec\nabla \cdot \vec{R} + \tilde{\vec{F}}\\
+    \end{array}
+  \right.
+\end{equation}
+The application of the Reynolds average operator to the non-linear convection term in the momentum equation (2nd term in the left-hand side of~\eqref{eq:MomentumRef}) led
+to an additional stress tensor $\vec{R}$ called the Reynolds stress tensor and defined as:
+\begin{equation}
+  \vec{R} = \overline{\vec{u}'\otimes\vec{u}'}
+\end{equation}
+A transport equation on the components of the Reynolds stress tensor (called Reynolds stresses) can be obtained by
+subtracting~\eqref{eq:Reynolds} to~\eqref{eq:NS_buoyant}, tensorially multiplying the result by $\vec{u}'$ and then applying the Reynolds average operator.
+Though, this does not close the problem since this transport equation involves new unknown terms, in particular third order moments of $\vec{u}'$.
+It is thus necessary to find a heuristic closure law in order to solve the system.
+
+
+A first-order closure of the system consists in writing a closure law linking the second order moments of the fluctuating velocity to its first order moments,
+without solving the transport equation on $\vec R$.
+In other words, it relies on the construction of a behaviour law that expresses $\vec{R}$ as a function of $\overline{\vec{u}}$.
+Such a behaviour law was proposed by Boussinesq through a model similar to the Stokes model~\eqref{eq:fluidBehaviour} for the Cauchy stress, which aims at representing the
+diffusion and dissipation effects of the turbulent eddies through an eddy viscosity, as well as the additional ``pressure'' they induce in the flow. The Boussinesq model reads:
+\begin{equation}\label{eq:Boussinesq}
+  \vec{R} = \dfrac{2}{3}k\vec{I}_d-2\nu_T\vec S
+\end{equation}
+where $\vec S$ is the mean strain rate tensor:
+\begin{equation}\label{eq:meanS}
+  \vec S \doteqdot \overline{\vec s} = \dfrac{1}{2}\left(\vec\nabla \overline{\vec{u}} + (\vec\nabla \overline{\vec{u}})^T\right)
+\end{equation}
+$k$ is the kinetic energy of the fluctuating velocity field per unit mass (called turbulent kinetic energy):
+\begin{equation}
+  k=\dfrac{1}{2} tr \vec R=\dfrac{1}{2}\overline{|\vec{u}'|^2}
+\end{equation}
+and $\nu_T$ is the eddy viscosity.
+With this model the RANS equations are written as:
+\begin{equation}\label{eq:Reynolds_k}
+  \left\{
+    \begin{array}{l}
+      \nabla \cdot \overline{\vec{u}} = 0 \medskip \\
+      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \tilde p + \dfrac{1}{\rho} \vec{\nabla} \cdot \left[2\mu_E\vec S\right]+ \vec{g} + \tilde{\vec{F}}\\
+    \end{array}
+  \right.
+\end{equation}
+where $\tilde p = \overline{p}+\dfrac{2}{3}\rho k$ and $\mu_E=\mu+\mu_T$ is an effective viscosity, with $\mu_T = \rho \nu_T$.
+The remaining task is then to build a model for the eddy viscosity computation.
+
+A variety of models is available to compute the eddy viscosity, from the simplest and coarsest
+(zero equation or one equation models) to more complex ones like the $k-\epsilon$ model or even
+Reynolds-stress models.
+Turbulence models with zero, one, or two equations are all based on a
+hypothesis of isotropic turbulence. However, in certain applications a tensor
+of isotropic turbulent viscosity is not adapted. For example, when the mesh is
+hundreds of metres in the horizontal direction, but of the order of one meter in
+the vertical direction, or when dispersion along the vertical is taken into account.
+
+%This is done starting from the transport equation on $k$, which is obtained by taking the trace of the transport equation on the Reynolds stresses, and reads:
+%\begin{equation}\label{eq:kEquation}
+%  \dfrac{d k}{d t} = \mathbb P + \nabla \cdot \vec{Q}^k - \epsilon
+%\end{equation}
+%where $\mathbb P$ is a production term whose definition is ~\mbox{$\mathbb P=-\vec{R}\!:\!\vec{S}$}
+%\footnote{We recall that $\vec{A}\!:\!\vec{B} = tr(\vec{A}\vec{B}^T) = A_{ij}B_{ij}$ with the Einstein notation.}.
+%By using the Boussinesq model~\eqref{eq:Boussinesq}, it can be written as%
+%\footnote{Strictly speaking, the term $-\dfrac{2}{3}k \nabla \cdot \vec v$ should be taken into account for flows that are not truly incompressible.}:
+%\begin{equation}\label{eq:production}
+%  \mathbb P = \nu_T S^2
+%\end{equation}
+%with $S$ the scalar mean rate-of-strain defined as:
+%\begin{equation}\label{eq:scalarS}
+%  S = \sqrt{2\vec{S}:\vec{S}}
+%\end{equation}
+%On the other hand, $\epsilon$ corresponds to a dissipation of turbulent kinetic energy (transformed into thermal energy) due to the viscosity, defined as:
+%\begin{equation}
+%  \epsilon = \nu \sum_i\sum_j\overline{\left(\dfrac{\partial u'_i}{\partial x_j}\right)^2}
+%\end{equation}
+%where $\dfrac{\partial u'_i}{\partial x_j}$  denotes the derivative of the $ith$ component of $\vec u'$ with respect to the $jth$ coordinate.
+%Although it is possible to write an exact transport equation on $\epsilon$, the latter includes complex terms that cannot be explicitly calculated.
+%This is why, in the $k-\epsilon$ model $\epsilon$ is computed through a simplified equation that reproduces the $k$ equation (see equation~\eqref{eq:epsilonEquation} below).
+%
+%In~\eqref{eq:kEquation}, $\vec{Q}^k$ is the flux of $k$, which represents a transport of
+%kinetic and potential energy by the eddies and the molecular viscosity.
+%The flux of $k$ can be modelled through a diffusion term:
+%\begin{equation}
+%  \nabla \cdot \vec{Q}^k = \dfrac{1}{\rho}\nabla \cdot \left(\mu_k \vec \nabla k\right)
+%\end{equation}
+%where $\mu_k$ is defined as $\mu_k = \mu+\dfrac{\mu_T}{\sigma_k}$, $\sigma_k$ being a model constant.
+
+\begin{CommentBlock}{Remark:}
+  In the tracer equation \eqref{eq:transport_scalaire}, an additional correlation
+  term appears: $-\overline{u_{i}^{^{\prime}}T^{\prime}}$.
+  The Boussinesq model is then expressed by the formula:%
+  \begin{equation}
+    -\overline{u_{i}^{^{\prime}}T^{\prime}}=\dfrac{\nu_T}{Pr_T}\dfrac{\partial
+      T}{\partial x_{i}}%
+  \end{equation}
+  where $Pr_T$ is the turbulent Prandtl number (if $T$ is the temperature; with salinity,
+  it would be the turbulent Schmidt number, $\sigma_{T}$).
+  The turbulent Prandtl and Schmidt numbers range generally between 0.8
+  and 1.2 depending on the flow, but other values are sometimes favoured,
+  particularly in the presence of sediments. In TELEMAC-3D they are supposed equal
+  to each other and with a constant value in the flow. This value can be
+  chosen by the user: by default it is taken equal to 1.
+  The transport--diffusion equation for a scalar,  \eqref{eq:transport_scalaire}, then becomes:
+  \begin{equation}\label{eq:transport_scalaire_turb}
+    \dfrac{\partial T}{\partial t}+\left(\vec{u}\cdot\Grad\right) T =
+    \Div\left(K_E\Grad(T)\right)+Q
+  \end{equation}
+  where:
+  \begin{equation}
+    K_E=K+K_T
+  \end{equation}
+  with $K_T$ defined by:
+  \begin{equation}
+    K_T = \dfrac{\nu_T}{Pr_T}
+  \end{equation}
+\end{CommentBlock}
+
+We shall now examine, in increasing complexity, the different turbulent models
+used in TELEMAC-3D.
+The different models presented later will differ by the value $\nu_T$ that they provide. In some
+cases, in order to take into account the effect of dispersion, turbulent
+viscosity will be considered as an anisotropic quantity, with different values
+along each direction. The coefficient $\nu_T$ is dimensionally the product
+of a velocity and a length. It is considered roughly to represent the product
+of velocity of an eddy with the distance along which it mixes momentum. This
+interpretation demonstrates the anisotropy of the process. On the other hand,
+in the Boussinesq model, the Reynolds tensor%
+\index{Reynolds!tensor}
+is always analogous to the deformation tensor, with an isotropic behaviour as
+per elastic material.
+After presenting \textquotedblleft zero-equation\textquotedblright\ models, we
+shall detail the most commonly used two-equation
+model: the $k$--$\epsilon$ model, and finally specify the values of shear stress near walls
+due to turbulence.
+
+\subsection{\label{turbulence 0 equation}Zero-equation models}
+
+These very simple models assume that turbulent viscosity is constant, or
+directly depend on known or easily calculable parameters.
+
+\subsubsection{Constant viscosity}
+
+Constant viscosity is sufficient when flow is governed by the pressure
+gradient and by advection, in the tide flow regime for example, and especially
+for modelling oceanic circulation on a large scale. In 2D, this constant
+viscosity should include dispersion. The values of $\nu_T$ provided in the
+literature (see \cite{fischer79}) extend from 0.12 m$^{2}$/s (transversal
+diffusion in the Mackenzie River) to 1500 m$^{2}$/s (longitudinal diffusion in
+the Missouri River).
+
+\subsubsection{Nezu and Nakagawa model \cite{nezu93}%
+  \index{Nezu and Nakagawa model}%
+}
+
+This model, published in 1993, gets its inspiration from the expression
+$\nu_T=\kappa u_{\ast}z$ in the boundary layer above the bed. But it also
+takes into account that turbulent viscosity decreases to zero towards the free
+surface (assuming the absence of wind). Nezu and Nakagawa \cite{nezu93}\ then propose:%
+
+\begin{equation}
+  \nu_T=\kappa u_{\ast}z\left(  1-\dfrac{z}{h}\right)
+\end{equation}
+
+
+This model is very useful for representing diffusion along the vertical.
+
+\subsubsection{\label{longueurs de melange}Mixing length models%
+  \index{mixing length model}%
+}
+
+\paragraph{Standard mixing length models:}
+
+this model, proposed by Prandtl \index{Prandtl}
+\cite{prandtl25} in 1925 gives the value of the viscosity coefficient as:
+
+\begin{equation}\label{eq:prandtl}
+  \nu_T=L_{m}^{2}\sqrt{2\vec{S}:\vec{S}} %\sqrt{2S_{ij}S_{ij}}
+\end{equation}
+where $\vec{S}$ is the strain rate tensor \index{strain rate tensor}
+of average motion, with:
+\begin{equation}
+  S_{ij}=\dfrac{1}{2}\left(  \dfrac{\partial\overline{u_{i}}}{\partial x_{j}}
+  + \dfrac{\partial\overline{u_{j}}}{\partial x_{i}}\right)
+\end{equation}
+We recall that given two tensors $\vec{A}$ and $\vec{B}$, $\vec{A}\!:\!\vec{B} = tr(\vec{A}\vec{B}^T) = A_{ij}B_{ij}$
+with the Einstein notation, $tr$ being the trace operator. In the equation \eqref{eq:prandtl},
+$L_{m}$ is the \textquotedblleft mixing length\textquotedblright\ parameter
+equal to $\kappa y$ at a distance $y$ from the wall, with $\kappa=0.41$ (von
+Karman constant)\index{von Karman!constant}, till the size of eddies is no longer
+influenced by the wall and remains constant (in the case of flow between two
+walls, the limit is situated at 1/10th of the space between the walls).
+This model is used to describe the velocity profile in the vicinity of a wall.
+It is obtained by a hypothesis of equilibrium turbulence
+(for details see the section \ref{k-epsilon 3D}).
+
+\paragraph{\label{longueur de melange sur la verticale}Mixing length models
+  along the vertical:}
+
+still according to the Prandtl model, applied this time along the vertical,
+the model provides vertical viscosities to be used for velocities or tracers:%
+
+\begin{equation}
+  \nu_{z}=f(Ri)\,L_{m}^{2}\sqrt{\left(  \dfrac{\partial u}{\partial z}\right)
+    ^{2}+\left(  \dfrac{\partial v}{\partial z}\right)  ^{2}}%
+\end{equation}
+and:%
+
+\begin{equation}
+  \nu_{zT}=f_{T}(Ri)\,L_{m}^{2}\sqrt{\left(  \dfrac{\partial u}{\partial
+        z}\right)  ^{2}+\left(  \dfrac{\partial v}{\partial z}\right)  ^{2}}%
+\end{equation}
+where:%
+
+\begin{equation}
+  Ri=-\dfrac{g}{\rho_{0}}\dfrac{\dfrac{\partial\rho}{\partial z}}{\left(
+      \dfrac{\partial u}{\partial z}\right)  ^{2}+\left(  \dfrac{\partial v}{\partial
+        z}\right)  ^{2}}%
+\end{equation}
+is the Richardson number. $f$ and $f_{T}$ are the damping functions%
+\index{damping functions}
+of the velocity and tracer which help to refine the model and adapt it to
+special cases, particularly for stratifications. If the stratification
+is stable, which corresponds to a positive Richardson number,
+$f$ is near zero. If the stratification is unstable, which
+corresponds to a negative Richardson number,
+$f$ takes a value between 1 and $\infty$, depending on the authors.
+There are many expressions for damping functions, which always show a tendency
+to decrease with $Ri$. One way of obtaining an expression is to start with the
+Reynolds tensor equations \index{Reynolds!tensor}
+and assume a local equilibrium of turbulence, so certain terms can be ignored.
+The remaining terms are then modelled. We get an algebraic system dependent on
+the Richardson number. By choosing the models described in reference
+\cite{soliva82}, we arrive at the graph in the figure \ref{figure6}\ for damping
+functions of velocity and temperature. The function defined for temperature
+does not exceed 1 for $R_{i}=0$ but it does for the velocity. So there is a
+turbulent Prandtl number different from 1 in a neutral situation ($Ri=0$). In
+the case of a tracer, different from a temperature, other damping functions
+can be used. For example:
+\begin{equation}
+f(Ri)=\left(  1+a\,Ri\right)  ^{b}%
+\end{equation}
+$a$ and $b$ being two constants depending on the nature of the tracer. This is
+a totally empirical law, but it is sometimes used in the presence of sediment.
+
+\begin{figure}[H]%
+  \centering
+  \includegraphics[scale = 0.5, trim=0 0 200 50, clip]{graphics/richardson.pdf}
+  \caption{Damping functions on the velocity and tracer}
+  \label{figure6}%
+\end{figure}
+
+The mixing length $L_{m}$ can be modelled in different ways:
+
+\textbf{Classical} \textbf{Prandtl} \textbf{model} (see \cite{rodi84}):
+
+$L_{m}=\kappa z$\ if $z\leq0.2h$ (here, $z$ is the distance to the bed and
+$h$ the water depth).
+
+$L_{m}=0.2\kappa h$\ if $z\geq0.2h$.
+
+\textbf{Nezu and Nakagawa model} (see \cite{nezu93}):%
+
+\[
+L_{m}=\kappa z\sqrt{1-\dfrac{z}{h}}%
+\]
+
+
+In this case the mixing length vanishes at the free surface. This model can
+give a logarithmic velocity profile from bed to free surface.
+
+\textbf{Quetin} \textbf{model} (1977, see \cite{quetin77}):%
+\index{Quetin model}%
+%
+
+\[
+L_{m}=\dfrac{1}{\dfrac{1}{\kappa z}+\dfrac{1}{0.65d}}%
+\]
+where $d$ is the distance to the free surface.
+
+\textbf{Tsanis model} (see \cite{tsanis89}):%
+\index{Tsanis model}%
+
+
+$L_{m}=\kappa z$\ if $z\leq0.2h$ (here, $z$ is the distance to the bed and
+$h$ the water depth).
+
+$L_{m}=0.2\kappa h$\ if $z\geq0.2h$ and $z\leq0.8h$.
+
+$L_{m}=\kappa d$\ if $z\geq0.8h$ ($d$ is the distance to the free surface).
+
+In the production of turbulence expression, the horizontal gradients of $u$
+and $v$ as well as the gradients of $w$ are assumed negligible compared to the
+vertical gradients. The term:
+\[
+\sqrt{\left(  \dfrac{\partial u}{\partial z}\right)  ^{2}+\left(
+    \dfrac{\partial v}{\partial z}\right)  ^{2}}%
+\]
+is thus only an approximation of $\sqrt{2S_{ij}S_{ij}}$. For a calculation in
+the vicinity of a structure (quay, spikes, etc.), the gradients overlooked
+here can become important. However, their presence in the vertical viscosity
+expression would not be of much help to perform an efficient calculation
+around a structure. A mixing length model for horizontal viscosity would also
+become necessary. Hence a precise computation of flow around structures is not
+possible with this turbulence modelling.%
+
+
+
+\subsubsection{\label{smagorinski}Smagorinski model%
+  \index{Smagorinski model}%
+}
+
+The Smagorinski model (see \cite{smagorinski63}) has a meaning only in
+numerical modelling and is based on the mixing length model. It belongs to the
+category of sub-grid turbulence models. The principle is as follows:
+turbulence is the solution of the Navier--Stokes equations. It would naturally
+appear in the numerical solutions if the size of finite elements allowed the
+reproduction of all mechanisms including the viscous dissipation of very small
+vortices. Only in the formation of smaller vortices, where turbulence is
+inhibited by the mesh, does modelling take place in a numerical simulation.
+Smagorinski's idea is to add to the molecular viscosity a turbulent viscosity
+deduced from a mixing length model. This mixing length corresponds to the size
+of the vortices smaller than that of the mesh size. We simply arrive at the
+following formulation:%
+
+\begin{equation}
+  \nu_T=C_{s}^{2}\Delta^{2}\sqrt{2S_{ij}S_{ij}}%
+\end{equation}
+where $C_{s}$ is a dimensionless coefficient to be calibrated and $\Delta$ the
+mesh size derived in 2D or 3D from the surface or from the volume of the
+elements. The values of $C_{s}$ range from 0.1 (flow in a canal) to 0.2
+(isotropic turbulence). This model is best understood in 3D. In 2D it does not
+take dispersion into account.
+
+
+\subsection{\label{k-epsilon 3D}Two-equations $k$--$\epsilon$ model%
+  \index{k--$\epsilon$ model|textbf}%
+}
+
+This model is based on the calculation of physical quantities representing
+turbulence in the flow.
+%$k$ and $\epsilon$ respectively designate turbulent
+%kinetic energy%
+%\index{turbulent kinetic energy}
+%and its dissipation%
+%\index{dissipation}%
+%:%
+%
+%\begin{equation}
+%  k=\dfrac{1}{2}\overline{u_{i}^{^{\prime}}u_{i}^{^{\prime}}}%
+%\end{equation}
+%%
+%
+%\begin{equation}
+%  \epsilon=\nu\overline{\dfrac{\partial u_{i}^{^{\prime}}}{\partial x_{j}%
+%    }\dfrac{\partial u_{i}^{^{\prime}}}{\partial x_{j}}}%
+%\end{equation}
+%where $u_{i}^{^{\prime}}$ is the turbulent fluctuation%
+%\index{turbulent fluctuation}
+%of velocity and where the bar represents averaging.
+
+\subsubsection{$k$ and $\epsilon$ equations:}\label{sec:kepsequations}
+
+The transport equation on $k$ is obtained by taking the trace of the transport equation on the Reynolds stresses, and reads:
+\begin{equation}\label{eq:kEquation}
+  \dfrac{\partial k}{\partial t} +\overline{\vec{u}}\cdot \Grad k= \mathbb P + \nabla \cdot \vec{Q}^k - \epsilon + \mathbb{G}
+\end{equation}
+where $\mathbb P$ is a production term whose definition is ~\mbox{$\mathbb P=-\vec{R}\!:\!\vec{S}$}.
+By using the Boussinesq model~\eqref{eq:Boussinesq}, it can be written as%
+\footnote{Strictly speaking, the term $-\dfrac{2}{3}k \nabla \cdot \vec u$ should be taken into account for flows that are not truly incompressible.}:
+\begin{equation}\label{eq:production}
+  \mathbb P = \nu_T S^2
+\end{equation}
+with $S$ the scalar mean rate-of-strain defined as:
+\begin{equation}\label{eq:scalarS}
+  S = \sqrt{2\vec{S}:\vec{S}}
+\end{equation}
+$\mathbb{G}$ is a source term due to the forces of gravity in the case of temperature gradients.
+It comes from the derivation of the Reynolds stress equation under the form: $\mathbb G = -\beta\vec{g}\cdot \overline{\vec{u}'T'}$, and thus also appears in the $k$ equation. This term is modelled through a turbulent thermal diffusivity model,
+which yields:
+\begin{equation}
+\mathbb{G}=-\beta\dfrac{\nu_T}{Pr_T}g\dfrac{\partial \overline{T}}{\partial z}%
+\end{equation}
+with $\beta=-\dfrac{1}{\rho}\dfrac{\partial\rho}{\partial \overline{T}}$, $Pr_T$ being the turbulent
+Prandtl number.\index{Prandtl}%
+In~\eqref{eq:kEquation}, $\vec{Q}^k$ is the flux of $k$, which represents a transport of
+kinetic and potential energy by the eddies and the molecular viscosity.
+The flux of $k$ can be modelled through a diffusion term:
+\begin{equation}
+  \nabla \cdot \vec{Q}^k = \dfrac{1}{\rho}\nabla \cdot \left(\mu_k \vec \nabla k\right)
+\end{equation}
+where $\mu_k$ is defined as $\mu_k = \mu+\dfrac{\mu_T}{\sigma_k}$, $\sigma_k$ being a model constant.
+On the other hand, $\epsilon$ corresponds to a dissipation of turbulent kinetic energy (transformed into thermal energy) due to the viscosity, defined as:
+\begin{equation}
+  \epsilon = \nu \sum_i\sum_j\overline{\left(\dfrac{\partial u'_i}{\partial x_j}\right)^2}
+\end{equation}
+where $\dfrac{\partial u'_i}{\partial x_j}$  denotes the derivative of the $ith$ component of $\vec u'$ with respect to the $jth$ coordinate.
+Although it is possible to write an exact transport equation on $\epsilon$, the latter includes complex terms that cannot be explicitly calculated.
+This is why, in the $k-\epsilon$ model $\epsilon$ is computed through a simplified equation that reproduces the $k$ equation:
+\begin{equation}\label{eq:epsilonEquation}
+  \dfrac{\partial\epsilon}{\partial t}+\overline{\vec{u}}\cdot \Grad \epsilon =
+C_{1\epsilon}\dfrac{\epsilon}{k}\left(\mathbb P+(1-C_{3\epsilon})\mathbb G\right)  -C_{2\epsilon}\dfrac{\epsilon^2}{k}
++ \dfrac{1}{\rho}\Div \left(\mu_\epsilon \vec \nabla \epsilon\right)
+\end{equation}
+where $\mu_\epsilon$ is defined as: $\mu_\epsilon = \mu+\dfrac{\mu_T}{\sigma_\epsilon}$, $\sigma_\epsilon$ being a constant.
+$C_{1\epsilon}$ and $C_{2\epsilon}$ are also constants of the model (see the table~\ref{epsilon}).
+The equation~\eqref{eq:epsilonEquation} has no theoretical background but relies on empirical considerations. The constant $C_{3\epsilon}$ was introduced in order to represent the fact that stable stratifications
+weaken turbulence. It is thus taken as equal to one if $\mathbb G$ is negative, and zero otherwise.
+The term $\epsilon/k$ is the frequency of the large eddies, it ensures the equation homogeneity.
+The $\epsilon$ source terms are supposed proportional to the ones in the $k$ equation.\\
+
+Note that the $k-\epsilon$ model is not accurate concerning non-inertial and streamline curvature effects, as well as severe deviation from local equilibrium.
+Besides, it was shown that computing the production term through~\eqref{eq:production} leads to over-estimations of $k$ and thus of $\nu_T$.
+In order to avoid this, Guimet \& Laurence~\cite{Guimet2002} proposed to restrict the production term to a linear behaviour for high values of the rate-of-strain,
+obtained from the equilibrium between $\mathbb P$ and $\epsilon$ for fully developed homogeneous turbulence.
+This yields a linear-quadratic model for the production%
+\footnote{This essentially recovers the SST modification~\cite{Menter1994}, although it does not include a low-Reynolds treatment.}:
+\begin{equation}\label{eq:P}
+\mathbb P = \text{min}\left(\sqrt{C_\mu} k S, \nu_T S^2 \right)
+\end{equation}
+Another issue is that the size of the large eddies, given by $L_t \sim \dfrac{k^{3/2}}{\epsilon}$, may be predicted arbitrarily large, which is not physical since $L_t$ should
+be bounded at least by $L$, the characteristic size of the flow.
+To remedy this issue, Yap~\cite{Yap1987} proposed a modification of the $C_{2\epsilon}$ coefficient in order to increase the dissipation of turbulent kinetic energy:
+\begin{equation}\label{eq:Cepsilon2_Yap}
+  C_{2\epsilon,Y} = \text{max}\left(C_{2\epsilon} - \text{max}\left[ 0, 0.83\left(\dfrac{L_t}{L}-1\right)\left(\dfrac{L_t}{L}\right)^2 \right],0\right)
+\end{equation}
+
+\begin{CommentBlock}{Remark:}
+By default the Yap treatment for $C_{2\epsilon}$ is not activated in TELEMAC-3D.
+This choice of option is hard-coded in the routine CSTKEP.f at the line 183.
+\end{CommentBlock}
+
+The Kolmogorov dimensional analysis~\cite{Kolmogorov1991} leads to a definition of the eddy viscosity as a function of $k$ and $\epsilon$,
+which corresponds to the fact that the large turbulent eddies are the ones that most interact with the mean flow.
+$\nu_T$ is thus written as proportional to the length scale of the large eddies, $L_t \sim \dfrac{k^{3/2}}{\epsilon}$, which yields:
+\begin{equation}\label{eq:nut}
+\nu_T = C_\mu \dfrac{k^2}{\epsilon}
+\end{equation}
+$C_\mu$ is the Prandtl-Kolmogorov constant.\\
+
+The constants of the $k$--$\epsilon$ model have been determined by
+comparison with simple situations. The constants $C_{\mu}$ and
+$C_{1\epsilon}$ are obtained from data for turbulent flow near a rigid
+wall. The free decay of grid turbulence helps us to find a value for
+$C_{2\epsilon}$ on the basis of well-documented experimental data. The
+constants $\sigma_{k}$ and $\sigma_{\epsilon}$ have been \textquotedblleft
+optimised\textquotedblright, based on the performance of the model in both the
+test cases just mentioned. Obtaining $C_{3\epsilon} $ is elaborated in
+references \cite{launder74} and \cite{Viollet2002}. We retain that
+$C_{3\epsilon}$ is equal to 1 for a stable situation, i.e. if $\mathbb G$ is
+negative, and equal to 0 for unstable stratifications. $\sigma_{k}$ is
+sometimes called \textquotedblleft Prandtl's turbulent number for the kinetic
+energy of turbulence\textquotedblright.
+All these constants are summarised in the table \ref{epsilon}.%
+
+\textbf{Remarks:}
+\begin{itemize}
+\item {It is the equilibrium hypothesis between the creation of turbulence and
+dissipation which leads to the mixing length model%
+\index{mixing length model}%
+. Actually, by assuming $P=\epsilon$, and as $\nu_T\approx\dfrac{k^{2}%
+}{\epsilon}$, we immediately find $\nu_T\approx\dfrac{k^{2}}{P}$. Also
+$\nu_T\approx\sqrt{k}L_{t}$, where $L_{t}$ is the characteristic size of
+vortices. We get:
+\[\nu_T^{2}\approx\dfrac{k^{2}}{2S_{ij}S_{ij}}\]
+and $\nu_T^{4}\approx k^{2}L_{t}^{4}$. By dividing the second equation by
+the first one, member by member, we finally get:%
+
+\[\nu_T\approx L_{t}^{2}\sqrt{2S_{ij}S_{ij}}\]
+}
+\item{In internal flow modelling, the term $-\dfrac{2}{3}k\,\delta_{ij}$ is often
+omitted because it plays the same role as pressure. If we want to have the
+true pressure, it is not possible to integrate this term which should thus
+appear in numerical resolution.
+}
+\end{itemize}
+
+\begin{table}[tbp] \centering
+  \caption{constants of the $k$--$\epsilon $ model  \label{epsilon}}$%
+  \begin{tabular}
+    [c]{|c|c|c|c|c|c|c|c|}\hline
+    $\kappa$ & $C_\mu$ & $Pr_T$ & $C_{1\epsilon}$ & $C_{2\epsilon}$ &
+    $C_{3\epsilon}$ & $\sigma_{k}$ & $\sigma_{\epsilon}$\\\hline
+    0.41 & 0.09 & 1.0 & 1.44 & 1.92 & 0 if $\mathbb G>$ 0 and 1 if $\mathbb G\leq$ 0 & 1.0 &
+    1.3\\\hline
+  \end{tabular}
+  \ $%
+\end{table}%
+
+
+\paragraph{\label{k-epsilon limites}Boundary conditions of the $k$%
+  --$\epsilon$ model}
+
+\paragraph{Rigid boundaries:}
+
+to define rigid boundary conditions%
+\index{boundary conditions!$k$--$\epsilon$ model},
+it is considered that turbulence is in local equilibrium at the wall, such
+that the production of turbulence (due to shear at the wall and at the bed)
+is equal to dissipation and the velocity profile is locally logarithmic. This
+idea was exploited by Mellor and Yamada to establish a zero-equation
+turbulence model (see \cite{mellor74}).
+With the equilibrium hypothesis, at a distance $\delta$ from the wall, the
+$k$--$\epsilon$ model equations are:
+\begin{equation}
+  k=\dfrac{u_\ast^{2}}{\sqrt{C_{\mu}}}
+\end{equation}
+
+\begin{equation}
+  \epsilon=\dfrac{u_\ast^{3}}{\kappa \delta}%
+\end{equation}
+The distance $\delta$ is chosen equal to 1/10th of the local mesh size,
+measured along the normal direction to the wall. In the presence of
+turbulence, the boundary condition for velocity is now written as:
+\begin{equation}
+\nu_T\dfrac{\partial u}{\partial n}=-u_\ast^{2}%
+\end{equation}
+$\nu$ being replaced by $\nu_T$.
+
+\paragraph{Liquid boundaries:}
+
+without additional information on the value of $k$ and $\epsilon$ at a
+liquid boundary, a \textquotedblleft weak\textquotedblright\ condition is
+applied, i.e. $\nu_T\dfrac{\partial k}{\partial n}=0$ and
+$\nu_T\dfrac{\partial\epsilon}{\partial n}=0$. Such a condition can, however, give
+rise to numerical problems at the entrance of a domain.
+
+\paragraph{Free-surface:}
+The treatment of boundary conditions on $k$ and $\epsilon$ at the free-surface
+is tricky since it is not clear what to do in this case.
+In TELEMAC-3D, the following is done:
+\begin{itemize}
+\item the production term is considered quadratic at the free-surface:
+\begin{equation}
+\mathbb{P}=\nu_TS^2
+\end{equation}
+\item $\nu_T$ is calculated through the formula \eqref{eq:nut} but with a specific value of $k$.
+The later is calculated based on the definition of the friction
+velocity at the free-surface (obtained from the equation \eqref{eq:windstress}):
+\begin{equation}
+u_\ast|_{z=\eta}=\sqrt{a_{wind}\rho_{air}/\rho}~w
+\end{equation}
+and considering that $k$ is defined by $k=u_\ast^2/\sqrt{C_\mu}$. The value
+of $k$ at the free-surface is thus taken as:
+\begin{equation}
+k|_{z=\eta}=\left(\dfrac{a_{wind}\rho_{air}w^2/\rho}{\sqrt{C_\mu}}\right)^2
+\end{equation}
+\end{itemize}
+
+\begin{CommentBlock}{Remark:}
+In the absence of wind the boundary condition on $k$ and $\epsilon$
+at the free-surface is a zero-gradient.
+However, the presence of the free-surface should reduce the length scale of the large eddies \cite{Hunt1984}.
+A possibility to take this effect into account is to use the boundary condition on $\epsilon$
+proposed in \cite{Celik1984}:
+\begin{equation}
+\epsilon_\eta=\dfrac{k_\eta^{3/2}}{\alpha h}
+\end{equation}
+where $\alpha \approx 0.18$ is an empirical constant, $k_\eta$ and $\epsilon_\eta$ are
+the values of $k$ and $\epsilon$ at the free-surface and $h$ is the water depth.
+\end{CommentBlock}
+
+\subsection{Other models}
+
+Though sufficiently difficult to implement numerically, the $k$--$\epsilon$
+model has obvious limitations, particularly for eddies behind obstacles and in
+the presence of a high rate of deformation (tensor $S_{ij}$) near a stagnation
+point, for example. The Reynolds Stress Model (RSM) is a higher order model. The six
+Reynolds stress%
+\index{Reynolds!stress}
+equations are then directly solved, and the $\epsilon$ equation, together
+with the equations of scalar turbulent flux of temperature and salinity. Only
+this type of model is capable of really taking into account turbulence
+anisotropy by dropping the Boussinesq model. However, the triple
+correlations of the equations are difficult to model and the boundary
+conditions difficult to justify. This model has not been implemented in TELEMAC-3D yet.
+% To our knowledge, this is the reason why
+% there is still no industry-oriented application of this model in free surface hydrodynamics.
+
+\subsection{\label{contraintes turbulentes}Turbulent stress on the walls}
+
+The presence of walls in turbulent flows makes the
+latter anisotropic and increases the production of turbulence due to shearing effects.
+Modelling near-wall turbulence is crucial in order to correctly reproduce the flows,
+since the no-slip condition leads to large values of the velocity gradient at the walls,
+which generates turbulence.
+Let us denote by $y$ the distance to a wall and $y^+$ the dimensionless distance to a wall, defined as:
+\begin{equation}\label{eq:yPlus}
+  y^+=\dfrac{y u_*}{\nu}
+\end{equation}
+with $u_*$ a friction velocity, defined by:
+\begin{equation}
+  -\rho u_*^2\dfrac{\vec{u}_\tau}{u_\tau} = \vec{\tau} = \mu \left.\dfrac{\partial \vec{u}_\tau}{\partial y}\right|_{y=0}
+\end{equation}
+where $\vec{u}_\tau$ is the tangential velocity to the wall, $u_\tau$ its norm and $\vec{\tau}$ is the shear-stress,
+with units \mbox{kg m$^{-1}$s$^{-2}$}.
+The observation of the turbulent flow between two horizontal parallel plane walls (this configuration is called the plane Poiseuille channel)
+led to a sub-division of the near-wall region into three areas~\cite{Viollet2002}:
+\begin{itemize}
+\item the viscous sub-layer: $0<y^+<8$
+\item the buffer layer: $8<y^+<30$
+\item the inertial sub-layer: $30<y^+<0.2e^+$
+\end{itemize}
+where $e^+$ is the dimensionless half-height of the channel, defined by $e^+=\dfrac{e u_{*}}{\nu}$ with $e$ the half-height.
+The turbulence is negligible in the viscous sub-layer while the viscous effects are small in the inertial sub-layer.
+In the latter, the velocity profile distribution along the normal to the wall follows a logarithmic law, so that this zone is also called the logarithmic zone.
+If the characteristic roughness size of the wall is greater
+than the thickness of the viscous sub-layer, this viscous sub-layer cannot
+develop and the flow is known to be hydraulically rough. If there is a viscous
+sub-layer the flow is known to be hydraulically smooth.
+%To describe the velocity profile
+%in the different layers, we consider a 1D flow for the sake of simplicity.
+In the inertial layer, the velocity profile takes the following form:\\
+
+\textbf{For hydraulically smooth flow:}\index{smooth flow}
+\begin{equation}
+  \dfrac{u_\tau}{u_*}=\dfrac{1}{\kappa}\ln\left(y^+\right)+5.2 \label{logarsmooth}
+\end{equation}
+For hydraulically smooth flow the linear and logarithmic laws are unified by
+the Reichard law:
+\begin{equation}
+  \dfrac{u_\tau}{u_*}=\dfrac{1}{\kappa}\ln(1+\kappa y^{+})+7.8(1-e^{-\dfrac{y^{+}%
+    }{11}})-\dfrac{y^{+}}{11}e^{-0.33y^{+}} \label{REICHARD}%
+\end{equation}
+
+\textbf{For hydraulically rough flow:}\index{rough flow}
+\begin{equation}\label{eq:logarrough}
+  \dfrac{u_\tau}{u_*}=\dfrac{1}{\kappa}\ln\left(  \dfrac{33 y}{k_{s}}\right)
+  =\dfrac{1}{\kappa}\ln\left(  \dfrac{y}{k_{s}}\right)  +8.5
+\end{equation}
+where $k_{s}$ is the roughness size.
+An equivalent way of writing the velocity profile for the hydraulically rough
+flow is:%
+\begin{equation}
+  \dfrac{u_\tau}{u_*}=\dfrac{1}{\kappa}\ln\left(  \dfrac{y}{y_{o}}\right)
+  \label{logarrough}%
+\end{equation}
+where$\;y_{o}\approx\dfrac{k_{s}}{33}$.
+The reference \cite{Viollet2002} contains theoretical justifications of these formulae.\\
+
+Directly simulating near-wall turbulence requires very fine
+meshes and modified turbulence models (so-called low-Reynolds turbulence models).
+Then, the computational points closest to the wall must be located in the viscous sub-layer.
+This is computationally expensive, especially for flows with high-Reynolds numbers.
+This led to the development of wall functions, based on semi-empirical formulae,
+which are used to reproduce near-wall effects with coarser discretisations.
+This corresponds to high-Reynolds-number turbulence models and requires
+the computational points closest to the wall to be located in the inertial layer.
+% Since RANS models were designed in order to coarsen the space-time discretisation, a wall boundary model is required in
+% order to reproduce the effects of near-wall turbulence.
+In Eulerian models, this can be done by designing the mesh so that
+the first calculation point is in the logarithmic zone.
+Another possibility is to solve the discretised equations
+on a~'classical'~mesh, where the nodes located on the wall
+are treated in the same way as if they were shifted in the
+normal direction so as to be in the logarithmic zone, as for instance in~\cite{Kuzmin2007}.
+%This makes it possible to resolve the region with more than one or two points.
+This is done in TELEMAC-3D: the velocity at the wall is taken in the boundary layer at a distance $y$.
+$y$ is arbitrarily chosen or made to depend on the local mesh size
+(\textit{e.g.} the edge point is at a distance from
+the real wall equal to 1/10th of the size of the mesh).
+Then, it is possible to specify the laws to be adopted in numerical
+simulations to compute $u_*$ at the walls.
+%In TELEMAC-3D, only the case of hydraulically rough flows
+%is considered (since in environmental flows, smooth regimes are
+%hardly ever encountered).
+
+\subsubsection{Hydraulically smooth flow%
+  \index{smooth flow}%
+}
+By knowing $u_\tau$ and
+$y$, the Reichard law (Equation \ref{REICHARD})\ gives $u_*$ from the
+formula:
+\index{Reichard law}
+\begin{equation}
+  \dfrac{u_*}{u_\tau}=\dfrac{1}{\dfrac{1}{\kappa}\ln(1+\kappa y^{+}%
+    )+7.8(1-e^{-\dfrac{y^{+}}{11}})-\dfrac{y^{+}}{11}e^{-0.33y^{+}}}%
+\end{equation}
+This law is implicit as $y^{+}$\ depends on $u_*$, and $u_*$ is
+found by successive iterations (10 iterations are done).
+We then write:
+\begin{equation}
+  \nu\dfrac{\partial u_\tau}{\partial n}=-u_*{}^{2}%
+\end{equation}
+
+\subsubsection{Hydraulically rough flow}
+Dimensional analysis
+shows that $\vec{\tau}$ has the form:
+\begin{equation}
+\vec{\tau}=-\dfrac{1}{2}\rho C_{f}\vec{u}_\tau\vec{u}_\tau
+\end{equation}
+where $C_{f}$ is a dimensionless friction
+coefficient. This general formula for shear forces supposes that
+$\vec{u}_\tau$ is sufficiently far from the wall. It can also be written
+as:
+\begin{equation}
+  \mu\dfrac{\partial\vec{u}_\tau}{\partial \vec{n}}=-\dfrac{1}{2}\rho C_{f}\vec{u}_\tau\vec{u}_\tau%
+\end{equation}
+
+The specification of the stress $\mu\partial\vec{u}_\tau / \partial \vec{n}$ will naturally appear in
+the variational formulation of the diffusion terms in finite elements.
+The bed shear stress condition will thus be ensured:
+\begin{itemize}
+\item Either by a turbulence model which will provide a formula for the stress
+  $\mu\dfrac{\partial\vec{u}_\tau}{\partial \vec{n}}$, based on the expression of
+  the roughness at the bed and flow in the vicinity of the bed. Most
+  often, the turbulence model gives the shear velocity $u_{\ast}$, or the
+  friction coefficient $C_{f}$.
+
+\item Or by knowledge of a friction coefficient $C_{f}$ and its associated
+  velocity $\vec{u}_\tau$, which, due to the laws of bed shear stress
+  in two dimensions, will be the average velocity on the vertical (the friction
+  coefficients on the bed will thus be the same in two and three dimensions).
+  This is the case of the Ch\'{e}zy, Strickler and Manning formulae:
+
+  \textbf{Ch\'{e}zy formula:}%
+  \index{Ch\'{e}zy!formula|textbf}
+  ($C$ is the Ch\'{e}zy coefficient):%
+  \begin{equation}
+    C_{f}=\dfrac{2g}{C^{2}}%
+  \end{equation}
+
+  \textbf{Strickler formula:}%
+  \index{Strickler!formula|textbf}
+  ($S$ is the Strickler coefficient):%
+  \begin{equation}
+    C_{f}=\dfrac{2g}{h^{1/3}S^{2}}%
+  \end{equation}
+
+  \textbf{Manning formula:}%
+  \index{Manning!formula}
+  ($m$ is the Manning coefficient, equal to the inverse of the Strickler coefficient):%
+  \begin{equation}
+    C_{f}=\dfrac{2g\,m^{2}}{h^{1/3}}%
+  \end{equation}
+\end{itemize}
+%In Section
+%\ref{sec:solidBoundaries}\
+%We have examined the Ch\'{e}zy, Strickler and Manning formulae.
+%and Nikuradse formulae. For Nikuradse formula%
+%\index{Nikuradse formula}%
+%, we can now understand how it stems from the Ch\'{e}zy law and an integration
+%vertically of the logarithmic profile given in Equation \eqref{eq:logarrough}.
+When the roughness size $k_{s}$ is known, the following laws can also be used:\\
+
+\textbf{Nikuradse formula:}%
+\index{Nikuradse!formula}
+This law stems from a depth-averaged value of the logarithmic turbulent velocity profile \eqref{eq:logarrough}.
+The corresponding Chézy coefficient is obtained by the formula:%
+\begin{equation}
+  C=7.83\text{ln}\left(12\dfrac{h}{k_s}\right)
+\end{equation}
+
+\textbf{Haaland formula:}
+\begin{equation}
+  C_{f}=\dfrac{1}{4\left[0.6\ln\left(\left(\dfrac{6.9\nu}{4h\sqrt
+            {u^{2}+v^{2}}}\right)^{3}+\dfrac{k_{s}}{14.8h}\right)\right]^{2}}
+\end{equation}
+\textbf{Ramette formula:}
+according to Ramette \cite{ramette81}, the roughness size $k_{s}$ can also be
+connected to the Ch\'{e}zy coefficient%
+\index{Ch\'{e}zy!coefficient}
+$C$ by the expression:
+\begin{equation}
+  C = \dfrac{26.4}{k_{s}^{1/6}}\left(\dfrac{k_{s}}{h}\right)^{1/24}h^{1/6}
+\end{equation}
+This last empirical formula is not dimensionless and requires a strict respect
+of IS units.\\
+
+\begin{CommentBlock}{Remark:}
+In TELEMAC-3D, there are options relying on the prescription of a friction coefficient,
+with association to the depth-averaged velocity, because it seemed important to be able to
+build a 3D model based on a 2D model without changing the calibration -- the Haaland, Chézy,
+Strickler and Manning options. The Nikuradse
+option, on the other hand, makes it possible to prescribe a friction based on a logarithmic
+velocity profile for a given bed roughness, without any averaging of the velocity along the vertical.
+It thus seems more appropriate than the depth-averaged models for the simulation of non quasi-horizontal flows.
+\end{CommentBlock}
+\newpage
+\begin{CommentBlock}{Possible improvement for active scalars modelling:}
+%\subsubsection{Turbulent boundary conditions on the temperature}
+At the moment, in TELEMAC-3D there is no treatment for the temperature boundary condition
+when a Dirichlet condition is prescribed.
+However, the temperature gradients close to the walls may be large in
+turbulent mode, which generates turbulence as in the case of the velocity gradients.
+If one were to consider applications where the tracer come close to a solid boundary,
+it would be necessary to impose a wall function on the temperature with the $k-\epsilon$ model.
+This is probably marginal but nevetheles the formulation is reported here.
+Considering a 1-D fully developed flow field and thermal field in a channel,
+the integration of the temperature equation along the normal to the wall,
+from the wall to the centre of the channel reads:
+\begin{equation}
+  -Q_w = K_T \dfrac{d\overline T}{dy}
+\end{equation}
+where $y$ is the normal distance to the wall and $Q_w$ the heat flux applied at the wall.
+Integrating once more yields:
+\begin{equation}\label{eq:temperatureIntegral}
+  \int_{T_w}^{\overline T} d\overline T = - Q_w \int_0^y\dfrac{dy}{K_T}
+\end{equation}
+where $T_w$ is the wall temperature. Defining the dimensionless variable
+$T^+ = \dfrac{(T_w-\overline T)u_*}{Q_w}$, the equation~\eqref{eq:temperatureIntegral} can be written as:
+\begin{equation}
+  T^+ = \int_0^{y^+}\dfrac{\nu dy^+}{K_T}
+\end{equation}
+where $y^+$ is defined by~\eqref{eq:yPlus}. The integration of this equation can be done assuming a decomposition of the near-wall region into a laminar layer where $T^+$ varies linearly with $y^+$ and a turbulent layer where it follows a logarithmic law, as in~\cite{Bredberg2000}. It is also possible to use a three-layers model (see~\cite{Code_Saturne}) through:
+\begin{equation}\label{eq:Tplus}
+  \left\{\begin{array}{ll}
+      T^+=Pr\hspace{0.05cm}y^+ & \text{if}~ y^+<y_1^+ \smallskip \\
+      T^+=a_2-\dfrac{Pr_T}{2 a_1 \left(y^+\right)^2} &  \text{if}~ y_1^+ \le y^+<y_2^+ \smallskip \\
+      T^+=\dfrac{Pr_T}{\kappa}\text{ln}~y^++a_3 &  \text{if}~ y^+>y_2^+ \smallskip \\
+    \end{array}\right.
+\end{equation}
+where the following constants were defined:
+\begin{equation}\label{eq:Tplus_constants}
+  \left\{\begin{array}{l}
+      y_1^+ = \left(\dfrac{a_{4}}{Pr}\right)^{1/3}~,~~~ y_2^+ = \sqrt{\dfrac{a_{4}\kappa}{Pr_T}}~,~~~a_1 = \dfrac{Pr_T}{a_{4}}, \smallskip \\
+      a_2 = 15 Pr^{2/3}~,~~~a_3 = 15 Pr^{2/3} - \dfrac{Pr_T}{2\kappa}\left(1+\text{ln}~\dfrac{a_{4}\kappa}{Pr_T}\right)~,~~~ a_{4}=1000
+    \end{array}\right.
+\end{equation}
+Recall that $\kappa$ is defined in the table~\ref{epsilon} and $Pr_T$ is the turbulent Prandtl number. Finally, $Pr=\dfrac{\nu}{K}$ is the molecular Prandtl number.
+\end{CommentBlock}
+%At the free-surface a homogeneous Neumann condition is imposed (no heat-flux).
+%On the other hand, at inflow boundaries a Dirichlet condition is set on the temperature, whereas at outflow boundaries
+%a homogeneous Neumann condition is prescribed (like for $k$ and $\epsilon$).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Modelling culverts in the flow}
 
@@ -3165,8 +3150,8 @@ since $\vec{x}$ may not be in the computational domain anymore at time $t^{n+1}$
 Throughout this document, the reference mesh is denoted by $\Omega^*$, and
 the fields in the reference mesh are denoted with a $*$ superscript.
 We denote by $\mathcal{A}^*$ the mapping that associates to each point $\vec{x}^*$ in $\Omega^*$ a
-point $\vec{x}$ in $\Omega$. Here, to simplify the notations we dropped the time-dependence
-in the notations, but keep in mind that $\Omega$ varies in time, as well as $\mathcal{A}^*$.
+point $\vec{x}$ in $\Omega$. Here, we dropped the time-dependence
+in the notations to simplify, but keep in mind that $\Omega$ varies in time, as well as $\mathcal{A}^*$.
 $\vec{x}^*$ represents the coordinates in the reference domain.
 It is assumed in TELEMAC-3D that $\mathcal{A}^*$ is invertible with continuous inverse $\mathcal{A}$.
 
@@ -3192,7 +3177,7 @@ the domain velocity can also be written as follows:
 \end{equation}
 The Jacobian matrix of $\mathcal{A}^*$ is denoted by $\vec{J}^*$ and defined by:
 \begin{equation}
-J_{ij}^*(x,y,z^*,t)=\left[\dfrac{\partial \mathcal{A}^*(x^*_i)}{\partial x^*_j}\right]
+J_{ij}^*(x,y,z^*,t)=\dfrac{\partial \mathcal{A}^*(x^*_i)}{\partial x^*_j}
 \end{equation}
 The continuous expression of the Jacobian
 determinant is then:
@@ -3455,7 +3440,7 @@ Using the formula \eqref{transfsig}, this equation becomes:
 
 On the other hand, the velocities in the transformed mesh are defined by:
 \begin{equation}
-u^{\ast}=\dfrac{dx^{\ast}}{dt}=\dfrac{dx}{dt}=u
+u_{\ast}=\dfrac{dx^{\ast}}{dt}=\dfrac{dx}{dt}=u
 \end{equation}
 %
 \begin{equation}
