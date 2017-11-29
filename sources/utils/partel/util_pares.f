@@ -83,7 +83,7 @@
       !     DIMENSION DU TABLEAU EST LE NUMERO DU TRIANGLE, LA DEUXIEME DONNE
       !     LES NUMEROS DES NOEUDS DE TETRAEDRES QUI LE DEFINISSENT.
       INTEGER :: SOMFAC(3,4)
-      PARAMETER ( SOMFAC = reshape((/ 1,2,3 , 4,1,2 ,
+      PARAMETER ( SOMFAC = RESHAPE((/ 1,2,3 , 4,1,2 ,
      &                                2,3,4 , 3,4,1 /),(/3,4/) ))
 
 !-----------------------------------------------------------------------

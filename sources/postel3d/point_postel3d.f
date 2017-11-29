@@ -65,8 +65,6 @@
 !
       EQUA = 'NO_EQUATION_IS_GIVEN'
 !
-      write(*,*) POS_FILES(POSGEO)%TELNAME
-      write(*,*) POS_FILES(POSGEO)%FMT
       CALL ALMESH(MESH2D,'MESH2D',IELMX,SPHERI,CFG,
      &            POS_FILES(POSGEO)%FMT,NGEO,
      &            EQUA,0,NPLAN=1)

@@ -98,19 +98,19 @@
         INTEGER,            INTENT(OUT) :: IERR
 !
         CHARACTER(LEN=144) MOTCAR(INST%MAXKEYWORD)
-       CHARACTER(LEN=144) FILE_DESC(4,INST%MAXKEYWORD)
+        CHARACTER(LEN=144) FILE_DESC(4,INST%MAXKEYWORD)
 !
         IERR = 0
 !
         CALL BIEF_INIT(CODE1,PATH,NCAR,.TRUE.)
 !
-!     INITIAL TIME FOR COMPUTATION DURATION
+!       INITIAL TIME FOR COMPUTATION DURATION
 !
         CALL DATE_AND_TIME(VALUES=TDEB)
 !
-!     PRINTS BANNER TO LISTING
+!       PRINTS BANNER TO LISTING
 !
-      CALL PRINT_HEADER(CODE1,'                        ')
+        CALL PRINT_HEADER(CODE1,'                        ')
 !
 !-----------------------------------------------------------------------
 !
@@ -119,8 +119,6 @@
      &                        PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !-----------------------------------------------------------------------
-!
-!     OPENS THE FILES FOR TELEMAC3D
 !
       END SUBROUTINE RUN_READ_CASE_T3D_D
 !
@@ -143,13 +141,12 @@
         INTEGER,            INTENT(OUT) :: IERR
 !
         INTEGER :: IFLOT
-!!        LOGICAL :: IS_COUPLED
+!
+!       OPENS THE FILES FOR TELEMAC3D
 !
         IERR = 0
 !
         IFLOT = 0
-!!        IS_COUPLED = INCLUS(INST%COUPLING,'SISYPHE')
-!!     &           .OR. INCLUS(INST%COUPLING,'TOMAWAC')
 !
         CALL BIEF_OPEN_FILES(CODE1,INST%T3D_FILES,
      &                       INST%MAXLU_T3D,

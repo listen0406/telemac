@@ -64,7 +64,7 @@
 !      DOUBLE PRECISION            :: THERMIC
       DOUBLE PRECISION            :: DH,VELMAG,WDMAG,HWIN
 
-      DOUBLE PRECISION :: tim0,tair0,cld0,tdew0,visb0,snow0,rain0,wind0
+      DOUBLE PRECISION :: TIM0,TAIR0,CLD0,TDEW0,VISB0,SNOW0,RAIN0,WIND0
 !
       INTRINSIC MAX
 !
@@ -145,18 +145,18 @@
 
         DO I=1,NPOIN
 
-         VELMAG = SQRT(U%R(I)**2 + V%R(I)**2)
-         IF (ANFEM%R(I).GT.0.5) THEN   ! consider ice effects
-             DH = 2.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
-             CALL FHC_RICE2D(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
-         ELSE   ! no ice effects
-             DH = 4.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
-             CALL FHC_RICE2D(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
-         ENDIF
+          VELMAG = SQRT(U%R(I)**2 + V%R(I)**2)
+          IF (ANFEM%R(I).GT.0.5) THEN   ! consider ice effects
+            DH = 2.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
+            CALL FHC_RICE2D(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
+          ELSE   ! no ice effects
+            DH = 4.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
+            CALL FHC_RICE2D(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
+          ENDIF
 
-         PHIWI%R(I) = -HWIN*(TN%ADR(IND_T)%P%R(I)-TMELT)
+          PHIWI%R(I) = -HWIN*(TN%ADR(IND_T)%P%R(I)-TMELT)
 
-         TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
+          TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
      &  CONSTSS*PHIWI%R(I)*(ANFEM%R(I))/ MAX(HPROP%R(I),EPS)
 
 

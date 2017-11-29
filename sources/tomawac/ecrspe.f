@@ -273,7 +273,7 @@
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
      &           TIME,          ! START TIME
-     &           STRA31,STRA32) !  
+     &           STRA31,STRA32) !
           ENDIF
 !
           IF(TISPEF(1:1).NE.' ') THEN
@@ -354,7 +354,7 @@
      &             (F_INTF(ILEO,JF),ILEO=1,NLEO)
             ENDDO
           ENDIF
-         ENDIF
+        ENDIF
       ELSE
         IF (NAMSCO(1:1).NE.' ') THEN
           DO ILEO=1,NLEO
@@ -377,7 +377,7 @@
             WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &            (F_INTF(ILEO,JF),ILEO=1,NLEO)
           ENDDO
-         ENDIF
+        ENDIF
 !
       ENDIF
 !

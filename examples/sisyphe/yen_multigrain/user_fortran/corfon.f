@@ -68,7 +68,7 @@
 !
 ! part1: straight flume left
 ! at the end (11.5 m, z = 9.977)
-        IF (X(I).LE. 101.1819D0.AND.y(i).LE.42.6371D0) THEN
+        IF (X(I).LE. 101.1819D0.AND.Y(I).LE.42.6371D0) THEN
           ZF%R(I) = 10.D0 - ABS(Y(I)-31.1371D0)*0.002D0
         ENDIF
 !
@@ -99,7 +99,7 @@
 !
 ! part III: straight part right
 ! starts with ~ 9.961192852465999
-        IF (x(I).GE.101.1819D0.AND.Y(I).LE.42.6371D0) THEN
+        IF (X(I).GE.101.1819D0.AND.Y(I).LE.42.6371D0) THEN
           ZF%R(I)= 9.951867258771284D0-(42.6371D0-Y(I))*(0.002D0)
         ENDIF
 !

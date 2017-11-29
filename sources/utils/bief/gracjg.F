@@ -133,14 +133,14 @@
 !! COMPAD-DCO  BEGIN  JR2016
       IF (AD_LINSOLV_RESETDERIV ) THEN
 #  if defined COMPAD_DCO_T1S
-         CALL DCO_T1S_SET( X%ADR(1)%P%R, 0.D0, 1 )
+        CALL DCO_T1S_SET( X%ADR(1)%P%R, 0.D0, 1 )
 #  endif
 #  if defined COMPAD_DCO_T1V
-         T1V_NOD = DCO_T1V_GET_NOD()
-!         WRITE(LU,*) 'T1V  NOD  :: ',t1V_NOD
-         DO I=1, T1V_NOD
-            CALL DCO_T1V_SET( X%ADR(1)%P%R, 0.D0, 1, I )
-         END DO
+        T1V_NOD = DCO_T1V_GET_NOD()
+!        WRITE(LU,*) 'T1V  NOD  :: ',t1V_NOD
+        DO I=1, T1V_NOD
+           CALL DCO_T1V_SET( X%ADR(1)%P%R, 0.D0, 1, I )
+        END DO
 #  endif
       END IF
 !! COMPAD-DCO  original code
@@ -314,7 +314,7 @@
 !      ENDIF
 ! 3.  TEST CONVERGENCE
       IF ( AD_LINSOLV_DERIVATIVE_CONVERGENCE ) THEN
-         FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
+        FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
       ENDIF
 !! COMPAD-DCO  original code
 !!      FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )

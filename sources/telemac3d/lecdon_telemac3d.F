@@ -249,8 +249,6 @@
       ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)
-      write(lu,*) "dictionary",nom_dic
-      write(lu,*) "cas",nom_cas
       OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
       CALL GET_FREE_ID(ID_CAS)
       OPEN(ID_CAS,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')

@@ -356,12 +356,12 @@
 !=======================================================================
 !
       IF(PASS.EQ.0) THEN
-       IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'INITIALISATION DE TELEMAC3D POUR ',CODE1
-       ENDIF
-       IF(LNG.EQ.2) THEN
-         WRITE(LU,*) 'INITIALISING TELEMAC3D FOR ',CODE1
-       ENDIF
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) 'INITIALISATION DE TELEMAC3D POUR ',CODE1
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*) 'INITIALISING TELEMAC3D FOR ',CODE1
+        ENDIF
         IF(LNG.EQ.1) WRITE(LU,*) 'INITIALISATION TELEMAC3D'
         IF(LNG.EQ.2) WRITE(LU,*) 'INITIALISING TELEMAC3D'
       ELSEIF(PASS.EQ.1) THEN

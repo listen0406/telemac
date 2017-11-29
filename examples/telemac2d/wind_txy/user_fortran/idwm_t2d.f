@@ -211,7 +211,7 @@
         END IF
 
         IF (MIN4LOC < 1) THEN
-         TMP4 = 0
+          TMP4 = 0
         ELSE
           TMP4 = ELEV(MIN4LOC,3)
         END IF

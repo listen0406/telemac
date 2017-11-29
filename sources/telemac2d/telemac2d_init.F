@@ -797,13 +797,13 @@
             IF(II.NE.0)THEN
               XSCE(I)=X(II)
               YSCE(I)=Y(II)
-             ENDIF
-           ENDDO
-         ELSEIF(NREJET.NE.0) THEN
-           CALL PROXIM(ISCE,XSCE,YSCE,
-     &                MESH%X%R,MESH%Y%R,
-     &                NREJET,NPOIN,
-     &                MESH%IKLE%I,NELEM,NELMAX)
+            ENDIF
+          ENDDO
+        ELSEIF(NREJET.NE.0) THEN
+          CALL PROXIM(ISCE,XSCE,YSCE,
+     &               MESH%X%R,MESH%Y%R,
+     &               NREJET,NPOIN,
+     &               MESH%IKLE%I,NELEM,NELMAX)
         ENDIF
       ENDIF
 !

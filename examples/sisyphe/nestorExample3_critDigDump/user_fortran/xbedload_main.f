@@ -1,5 +1,5 @@
 !                    ***********************
-                     SUBROUTINE xBEDLOAD_MAIN
+                     SUBROUTINE XBEDLOAD_MAIN
 !                    ***********************
 !
      &(ACLADM,KSP,KSR, V2DPAR,UNSV2D,CF,EBOR,FW,HN,LIQBOR,
@@ -191,7 +191,7 @@
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_BEDLOAD_MAIN => BEDLOAD_MAIN
-cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
+!gl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
       USE DECLARATIONS_SISYPHE, ONLY :           NOMBLAY
       IMPLICIT NONE
 !
@@ -356,23 +356,23 @@ cgl   USE DECLARATIONS_SISYPHE, ONLY : DREDGESIM,NOMBLAY
 !      nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor
 !     nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor / nestor
 !
-       IF (NESTOR.EQV..TRUE.) THEN
-       CALL InterFaceRunNestor(   NPOIN      !  number of points (Nodes)
-     &                          , NSICLA     !  number of SIze CLAsses
-     &                          , LT         !  Telemac time step
-     &                          , DTS        !  duration of Sisyphe time step
-     &                          , AT0        !  time
-     &                          , ELAY0      !  active layer thickness [m]
-     &                          , ZF%R       !  bottom [m+NN]
-     &                          , ZFCL_C     !  evolution per class per time step [m]
-     &                          , AVAIL(1:NPOIN,1,1:NSICLA)    !
-     &                          , MESH%KNOLG%I    ! index list: Local to Global node index
-!    &                          , MESH%KNOGL%I    ! index list: Global to Local node index
-!    &                          , SIZE( MESH%KNOGL%I(:))    ! index list: Global to Local node index
-!    &                          , MESH%X%R
-!    &                          , MESH%Y%R
-     &                        )
-       ENDIF
+      IF (NESTOR.EQV..TRUE.) THEN
+        CALL INTERFACERUNNESTOR(   NPOIN      !  NUMBER OF POINTS (NODES)
+     &                           , NSICLA     !  number of SIze CLAsses
+     &                           , LT         !  Telemac time step
+     &                           , DTS        !  duration of Sisyphe time step
+     &                           , AT0        !  time
+     &                           , ELAY0      !  active layer thickness [m]
+     &                           , ZF%R       !  bottom [m+NN]
+     &                           , ZFCL_C     !  evolution per class per time step [m]
+     &                           , AVAIL(1:NPOIN,1,1:NSICLA)    !
+     &                           , MESH%KNOLG%I    ! index list: Local to Global node index
+!    &                           , MESH%KNOGL%I    ! index list: Global to Local node index
+!    &                           , SIZE( MESH%KNOGL%I(:))    ! index list: Global to Local node index
+!    &                           , MESH%X%R
+!    &                           , MESH%Y%R
+     &                         )
+      ENDIF
 !
 !     CALLS DREDGESIM
 !

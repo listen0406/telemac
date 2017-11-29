@@ -88,7 +88,7 @@
 !  HOUR ANGLE AT SUNRISE, RADIANS  (4.9)
       HSS = ACOS( -TAN(PHS) * TAN(DELTA) )
       IF (HSS.LT.0.0) THEN
-         HSS=-HSS
+        HSS=-HSS
       ENDIF
 !  SUN SET, HRS  (4.11)
       HSET = 12. + HSS * 12. / PI - (PI - ALPHS) / PI * 12.0
@@ -109,19 +109,19 @@
 
 !  NO SUN, BEFORE SUNRISE OR AFTER SUNSET
       IF (HS1.GT.HSET.AND.HS2.GT.HSET) THEN
-         RETURN
+        RETURN
       ENDIF
       IF (HS1.LT.HRIS.AND.HS2.LT.HRIS) THEN
-         RETURN
+        RETURN
       ENDIF
 !
       IF (HS1.LT.HRIS .AND. HS2.GT.HRIS) THEN
-         RHS1=(12.-HRIS)*PI/12.
-         HS1=HRIS
+        RHS1=(12.-HRIS)*PI/12.
+        HS1=HRIS
       ENDIF
       IF (HS2.GT.HSET.AND.HS1.LT.HSET) THEN
-         RHS2=(12.0-HSET)*PI/12.
-         HS2=HSET
+        RHS2=(12.0-HSET)*PI/12.
+        HS2=HSET
       ENDIF
 !
 !  AVERAGE SOLAR TIME ANGLE
@@ -147,20 +147,20 @@
 !
       IF (IW.EQ.0) THEN  ! IF ALBE = 0, "OPEN WATER" CONDITIONS
         IF (PHCL.EQ.0.) THEN
-         PHRR=0.
+          PHRR=0.
         ELSE  ! ESTIMATE REFLECTIVITY OF OPEN WATER SURFACE
-         CR = AMAX1(1. - PHRI / PHCL,0.0)  ! (4.25) - CLOUDINESS RATIO
-         AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
-         BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
-         ALR = AA * ALPHA ** BB ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
-         PHRR = ALR * PHRI  ! AMOUNT OF SOLAR RADIATION REFLECTED
+          CR = AMAX1(1. - PHRI / PHCL,0.0)  ! (4.25) - CLOUDINESS RATIO
+          AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
+          BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
+          ALR = AA * ALPHA ** BB ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
+          PHRR = ALR * PHRI  ! AMOUNT OF SOLAR RADIATION REFLECTED
         ENDIF
 !
 !  USE THE ALBEDO SPECIFIED TO INCLUDE REFLECTIVE EFFECTS OF ICE PRESENT
 !
       ELSE
-         PHRR = ALBE * PHRI  ! (4.20)
-         IF (PHCL.EQ.0.) PHRR=0.
+        PHRR = ALBE * PHRI  ! (4.20)
+        IF (PHCL.EQ.0.) PHRR=0.
       ENDIF
 !
       PHPS = PHRI - PHRR  ! NET SOLAR RADIATION BETWEEN T1-T2, (4.20)

@@ -1,5 +1,5 @@
 !                    ************************
-                     SUBROUTINE xINIT_SEDIMENT
+                     SUBROUTINE XINIT_SEDIMENT
 !                    ************************
 !
      &(NSICLA,ELAY,ZF,ZR,NPOIN,AVAIL,FRACSED_GF,AVA0,
@@ -246,7 +246,7 @@
       !  It was opened by default.
 
 !!!   SUBROUTINE   CALL InterFaceInitSimuDig
-      CALL InterFaceInitNestor(
+      CALL INTERFACEINITNESTOR(
      &                             NCSIZE, IPID, NPOIN
      &                           , NSICLA
      &                           , MARDAT, MARTIM ! Sis start: date , time

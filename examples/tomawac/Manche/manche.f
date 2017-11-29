@@ -47,7 +47,7 @@
           ZF(K)=ZF(K)
         ELSE
           ZF(K)=-10.D0
-       ENDIF
+        ENDIF
       ENDDO
 !
       RETURN
@@ -411,9 +411,9 @@
                   IF (LIFBOR(IPTFR).EQ.KENT) THEN
                     COEF2=REAL(IPTFR-NBM)/REAL(NBP-NBM)
                     FCL1=CL1(IPLAN,IFF,IFRM)+COEF2*
-     *                (CL1(IPLAN,IFF,IFRP)-CL1(IPLAN,IFF,IFRM))
+     &                (CL1(IPLAN,IFF,IFRP)-CL1(IPLAN,IFF,IFRM))
                     FCL2=CL2(IPLAN,IFF,IFRM)+COEF2*
-     *                (CL2(IPLAN,IFF,IFRP)-CL2(IPLAN,IFF,IFRM))
+     &                (CL2(IPLAN,IFF,IFRP)-CL2(IPLAN,IFF,IFRM))
                     FBOR(IPTFR,IPLAN,IFF)=FCL1+(FCL2-FCL1)*COEF
                   ENDIF
 30              CONTINUE
@@ -423,7 +423,7 @@
         ENDIF !SPEULI
 1000  FORMAT(I5)
 2000  FORMAT(21I5)
-3000  FORMAT(f9.1)
+3000  FORMAT(F9.1)
 4000  FORMAT(5G16.7)
 !     ===========================================================
 !     END OF USER MODIFICATIONS
@@ -467,7 +467,7 @@
                         SUBROUTINE TEMP
 !                       ***************
 !
-     *(TV ,DAT,DDC)
+     &(TV ,DAT,DDC)
 !
 !***********************************************************************
 !  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
@@ -529,7 +529,7 @@
       MDT =MDT-100*ADT
 !
       TV=((((ADT-ADC)*365+(JDT+NJDM(MDT)-JDC-NJDM(MDC)))*24 +
-     *     HDT-HDC)*60 + MNDT-MNDC)*60
+     &     HDT-HDC)*60 + MNDT-MNDC)*60
 !
       RETURN
       END

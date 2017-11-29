@@ -1089,14 +1089,14 @@
 !
 !
       IF(TYPE_ELEM_BND.EQ.POINT_BND_ELT_TYPE) THEN
-        call get_bnd_npoin_med(file_id,type_elem_bnd,nptfr,ierr)
-        call check_call(ierr,'get_bnd_ipobo_med:get_bnd_npoin')
-        ALLOCATE(NBOR(NPTFR),stat=ierr)
-        call check_allocate(ierr,'nbor')
+        CALL GET_BND_NPOIN_MED(FILE_ID,TYPE_ELEM_BND,NPTFR,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_IPOBO_MED:GET_BND_NPOIN')
+        ALLOCATE(NBOR(NPTFR),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR,'NBOR')
 
-        CALL GET_BND_NUMBERING_MED(FILE_ID,TYPE_elem_bnd,nptfr,
-     &                             NBOR,ierr)
-        call check_call(ierr,'get_bnd_ipobo_med:get_bnd_npoin')
+        CALL GET_BND_NUMBERING_MED(FILE_ID,TYPE_ELEM_BND,NPTFR,
+     &                             NBOR,IERR)
+        CALL CHECK_CALL(IERR,'GET_BND_IPOBO_MED:GET_BND_NPOIN')
         DO I = 1, NPTFR
           IPOBO(NBOR(I)) = 1
         ENDDO
@@ -3044,7 +3044,7 @@
         H_VAL = (/ 4,5,2/)
         U_VAL = (/ 6,0,4,5,2/)
         T_VAL = (/ 4,5,2/)
-        MED_OBJ_TAB(MED_ID)%NBND_GRP = nval(1)*nval(2)*nval(3)
+        MED_OBJ_TAB(MED_ID)%NBND_GRP = NVAL(1)*NVAL(2)*NVAL(3)
         ALLOCATE(MED_OBJ_TAB(MED_ID)%BND_GRP_VAL(
      &               MED_OBJ_TAB(MED_ID)%NBND_GRP,4), STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'MEDOBJ%BND_GRP_VAL')
@@ -3521,7 +3521,7 @@
       ENDIF
       END SUBROUTINE
 
-      SUBROUTINE POINT2SEG(P1,P2,BND_TYP_P1,BND_TYP_p2,SEG)
+      SUBROUTINE POINT2SEG(P1,P2,BND_TYP_P1,BND_TYP_P2,SEG)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: P1,P2
       INTEGER, INTENT(IN) :: BND_TYP_P1

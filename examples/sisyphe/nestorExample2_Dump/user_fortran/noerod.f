@@ -70,7 +70,7 @@
 !
 !     DEFAULT VALUE: ZR=ZF-100.D0
 !
-cgl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
+!gl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
       CALL OV('X=Y+C   ',ZR,ZF,ZF, -10.D0,NPOIN)
 !
 !------------------

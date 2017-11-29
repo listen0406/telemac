@@ -1046,7 +1046,7 @@
       !+       V7P2
       !+       CREATION OF THE TELEMAC3D INTERFACE
       !
-	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM CAS_FILE   [IN]    PATH TO THE CASE FILE
       !PARAM DICO_FILE  [IN]    PATH TO THE DICTIONARY FILE
@@ -1122,7 +1122,7 @@
       !+       V7P2
       !+       CREATION OF THE TELEMAC3D INTERFACE
       !
-	  !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !PARAM ID         [IN]    ID OF THE INSTANCE
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
@@ -1651,7 +1651,7 @@
       !BRIEF GET INFORMATIONS ON A VARIABLE OF TELEMAC3D
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !
-       !HISTORY MP DAOU (AEE HNUM)
+      !HISTORY MP DAOU (AEE HNUM)
       !+       19/07/2017
       !+       V7P2
       !+       CREATION OF THE TELEMAC3D INTERFACE
