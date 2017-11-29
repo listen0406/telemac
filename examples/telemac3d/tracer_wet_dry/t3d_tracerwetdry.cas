@@ -52,6 +52,3 @@ ORDINATES OF SOURCES = 60.0
 ELEVATIONS OF SOURCES = 1.0
 WATER DISCHARGE OF SOURCES = 1.0
 VALUE OF THE TRACERS AT THE SOURCES = 1.0
-/----------------------------------------------------------------------/
-&ETA
-&FIN

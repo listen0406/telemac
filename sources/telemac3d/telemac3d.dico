@@ -844,7 +844,7 @@ CHOIX1 =
 'P3="private variable 3"';
 'P4="private variable 4"'
 APPARENCE =
-';DYNLIST'
+'DYNLIST'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
 RUBRIQUE1 =
@@ -5514,7 +5514,7 @@ RUBRIQUE =
 'HYDRODYNAMIQUE';'MAREES';''
 RUBRIQUE1 =
 'HYDRODYNAMICS';'TIDES';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Systeme de coordonnees geographiques dans lequel est construit
 le modele numerique.
@@ -5622,6 +5622,28 @@ AIDE =
 AIDE1 =
 'Name of file gr3df97a.txt, conversion grid for Lambert 93.'
 /
+NOM = 'COEFFICIENT DE CALAGE DU NIVEAU DE MER'
+NOM1 = 'COEFFICIENT TO CALIBRATE SEA LEVEL'
+TYPE = REAL
+INDEX = 101
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'MSL'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'MAREES';''
+RUBRIQUE1 =
+'HYDRODYNAMICS';'TIDES';''
+NIVEAU = 0
+AIDE =
+'Coefficient pour ajuster le niveau de mer.
+Ce coefficient correspond d''habitude au niveau moyen de la mer
+ou une valeur proche.'
+AIDE1 =
+'Coefficient to calibrate the sea level.
+This coefficient usually corresponds to the mean sea level
+or a close value.'
+/
 NOM = 'NUMERO GLOBAL DU POINT POUR CALER LA PLEINE MER'
 NOM1 = 'GLOBAL NUMBER OF THE POINT TO CALIBRATE HIGH WATER'
 TYPE = INTEGER
@@ -5647,28 +5669,6 @@ the tidal constituents have their phase shifted
 to start the calculation with a high water
 (for schematic tides only).
 Only harmonic constants databases like TPXO are concerned.'
-/
-NOM = 'COEFFICIENT DE CALAGE DU NIVEAU DE MER'
-NOM1 = 'COEFFICIENT TO CALIBRATE SEA LEVEL'
-TYPE = REAL
-INDEX = 101
-TAILLE = 1
-DEFAUT = 0.
-DEFAUT1 = 0.
-MNEMO = 'MSL'
-RUBRIQUE =
-'HYDRODYNAMIQUE';'MAREES';''
-RUBRIQUE1 =
-'HYDRODYNAMICS';'TIDES';''
-NIVEAU = 0
-AIDE =
-'Coefficient pour ajuster le niveau de mer.
-Ce coefficient correspond d''habitude au niveau moyen de la mer
-ou une valeur proche.'
-AIDE1 =
-'Coefficient to calibrate the sea level.
-This coefficient usually corresponds to the mean sea level
-or a close value.'
 /
 NOM = 'INTERPOLATION DE COMPOSANTES MINEURES'
 NOM1 = 'MINOR CONSTITUENTS INFERENCE'
@@ -6958,6 +6958,8 @@ TYPE = STRING
 INDEX = 56
 TAILLE = 2
 MNEMO = 'NAMETRAC'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'';''
 RUBRIQUE1 =
@@ -6965,7 +6967,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("ENTREES-SORTIES, FICHIERS*NOMS")
 IS BRUT (red)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Noms des traceurs en 32 caracteres, 16 pour le nom,
 16 pour l''unite.'
@@ -6985,11 +6987,13 @@ TYPE = REAL
 INDEX = 32
 TAILLE = 2
 MNEMO = 'TRAIN'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES PHYSIQUES';'METEOROLOGIE'
 RUBRIQUE1 =
 'TRACERS';'PHYSICAL PARAMETERS';'METEOROLOGY'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Fixe la valeur des traceurs dans la pluie.'
 AIDE1 =
@@ -7004,11 +7008,13 @@ TYPE = REAL
 INDEX = 84
 TAILLE = 2
 MNEMO = 'TASCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
 'TRACERS';'PHYSICAL PARAMETERS';'SOURCES'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Fixe la valeur des traceurs aux sources
 toutes les sources pour le premier traceur
@@ -7071,15 +7077,20 @@ TYPE = REAL
 INDEX = 9
 TAILLE = 2
 MNEMO = 'T0AC'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES PHYSIQUES';'DENSITE'
 RUBRIQUE1 =
 'TRACERS';'PHYSICAL PARAMETERS';'DENSITY'
 NIVEAU = 1
 AIDE =
-'Valeur du traceur pour laquelle la densite est donnee.'
+'Valeur du traceur pour laquelle la densite est donnee lors de
+l''utilisation de la valeur 4 du mot cle
+\telkey{LOI DE DENSITE}.'
 AIDE1 =
-'Reference value of tracers corresponding to the given density.'
+'Reference value of tracers corresponding to the given density
+when using \telkey{DENSITY LAW} = 4.'
 /
 NOM = 'COEFFICIENT DE DILATATION BETA POUR LES TRACEURS'
 NOM1 = 'BETA EXPANSION COEFFICIENT FOR TRACERS'
@@ -7093,7 +7104,7 @@ RUBRIQUE =
 'TRACEURS';'PARAMETRES PHYSIQUES';'DENSITE'
 RUBRIQUE1 =
 'TRACERS';'PHYSICAL PARAMETERS';'DENSITY'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Unite : K$^{-1}$.
 Ce coefficient permet de definir l''evolution de la densite de
@@ -7149,6 +7160,8 @@ CHOIX1 =
 '2="Constant or Rouse if sediment"';
 '3= "Normalized Rouse profile and imposed conc"';
 '4= "Modified Rouse profile accounting for molecular viscosity"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'CONDITIONS AUX LIMITES';''
 RUBRIQUE1 =
@@ -7185,6 +7198,8 @@ TYPE = REAL
 INDEX = 20
 TAILLE = 2
 MNEMO = 'TRAC0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'INITIALISATION';''
 RUBRIQUE1 =
@@ -7225,6 +7240,8 @@ CHOIX1 =
 '5="EXPLICIT + MURD SCHEME PSI"';
 '13="LEO POSTMA FOR TIDAL FLATS"';
 '14="N-SCHEME FOR TIDAL FLATS"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -7232,7 +7249,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("EQUATIONS, CONVECTION*GENERAL")
 IS BRUT (blue)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Fixe le schema utilise pour la convection des traceurs.
 Les choix possibles sont :
@@ -7264,10 +7281,12 @@ NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF TRACERS'
 TYPE = INTEGER
 INDEX = 66
-TAILLE = 1
+TAILLE = 2
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'OPTADV\_TR'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -7322,7 +7341,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("EQUATIONS, DIFFUSION*GENERAL")
 IS BRUT (blue)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Permet de specifier si l''on utilise ou non la diffusion
 des traceurs
@@ -7366,6 +7385,8 @@ CHOIX1 =
 '6="cgstab"';
 '7="gmres"';
 '8="direct solver"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -7373,7 +7394,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("EQUATIONS, DIFFUSION*GENERAL")
 IS BRUT (brown)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Permet de choisir le solveur utilise pour la resolution de
 la diffusion des traceurs.
@@ -7414,7 +7435,7 @@ RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
 'TRACERS';'NUMERICAL PARAMETERS';'DIFFUSION'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
 des traceurs.'
@@ -7437,7 +7458,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("EQUATIONS, DIFFUSION*TRACEUR")
 IS BRUT (brown)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Limite le nombre d''iterations du solveur a chaque pas
 de temps pour le calcul de la diffusion des traceurs.'
@@ -7475,6 +7496,8 @@ CHOIX1 =
 '17="direct solver on the vertical"';
 '21="diagonal condensed and Crout"';
 '34="diagonal and direct solver on the vertical"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -7482,7 +7505,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("EQUATIONS, DIFFUSION*GENERAL")
 IS BRUT (brown)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Permet de preconditionner le systeme relatif
 a la diffusion des traceurs. Les choix possibles sont :

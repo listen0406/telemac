@@ -73,5 +73,3 @@ IMPLICITATION FOR DEPTH                             : 1.
 /
 MASS-LUMPING FOR DEPTH                              : 1.
 MASS-LUMPING FOR DIFFUSION                          : 1.
-/
-&FIN

@@ -30,7 +30,7 @@ LISTING PRINTOUT PERIOD               =720
 VARIABLES FOR 2D GRAPHIC PRINTOUTS    =U,V,S,H,B,TA1
 VARIABLES FOR 3D GRAPHIC PRINTOUTS    =Z,U,V,W,TA1
 
-ORIGINAL DATE OF TIME                 =2014;09;10
+ORIGINAL DATE OF TIME                 =2014;9;10
 ORIGINAL HOUR OF TIME                 =16;01;00
 
 MASS-BALANCE                          =TRUE
@@ -109,5 +109,3 @@ DENSITY LAW                                     =0
 /----------------------------------------------------------------------/
 
 TIDAL FLATS                                     =YES
-
-&FIN
