@@ -15,6 +15,7 @@
 \renewcommand{\Grad}{\vec \nabla}
 \renewcommand{\Div}{\nabla \cdot}
 \renewcommand{\Lap}{\nabla^2}%{\text{lap}\hspace{0.1em}}
+\newcommand{\BDiv}{\vec{\nabla} \cdot}
 \newcommand{\BLap}{\vec{\nabla}^2}
 \newcommand{\DivD}{\nabla_{2D} \cdot}
 \newcommand{\Divast}{\nabla^* \cdot}
@@ -76,33 +77,41 @@
 This theory guide was created by Agnès Leroy (EDF R\&D, LNHE), based on the previous available TELEMAC-3D
 documentation. In particular, most of the material came from documents written by Jean-Michel
 Hervouet (EDF R\&D, LNHE), be it his book, \textit{Hydrodynamics of Free-Surface Flows}, which also lists a number of contributors, or the
-TELEMAC-3D release notes. The release notes also included contributions by Chi-Tuan Pham (EDF R\&D, LNHE). 
+TELEMAC-3D release notes. The release notes also included contributions by Chi-Tuân Pham (EDF R\&D, LNHE).
 This guide, as well as the abovementioned sources, rely on previous work by Jacek Jankowski and Astrid Decoene during their respective PhD theses.
-It also benefits from contributions by Lamia Abbas, Pierrick Quemar and Antoine Joly.
+It also benefits from contributions by Lamia Abbas, Pierrick Quemar, Antoine Joly and Jacques Fontaine.
+
+\newpage
+
+\chapter*{Work under construction}\label{workunderconstruction}
+We would like to warn the reader that this document is still under construction and
+could be improved in many ways. Any remarks, suggestions, corrections, etc. are welcome
+and can be submitted to the TELEMAC developing team through the forum in the Documentation
+category: \url{http://www.opentelemac.org/index.php/kunena/10-documentation}.
 
 \newpage
 
 \chapter*{Abstract}\label{Abstract}
-This guide aims at providing a comprehensive overlook of the theory behind TELEMAC-3D. 
+This guide aims at providing a comprehensive overlook of the theory behind TELEMAC-3D.
 It is based on Jean-Michel Hervouet's book, \textit{Hydrodynamics of Free-Surface Flows} \cite{hervouet007}, as well as
 on the previous TELEMAC-3D release notes. It is organised into four chapters: the first two describe the equations
 and modelling choices in a continuous framework, as well as the principles of the Finite Elements method.
 The latter was nearly directly taken from \textit{Hydrodynamics of Free Surface Flows}, but
-also includes some contributions from Jacek Jankowski's PhD thesis. 
+also includes some contributions from Jacek Jankowski's PhD thesis.
 After this, the time discretisation and then the space-time discretisation of the equations are described in two separate chapters.
 While the first two chapters are rather classical, the last two are specific to TELEMAC-3D. They benefitted from a lot
 of material from the former release notes and from \textit{Hydrodynamics of Free-Surface Flows}.
 They are still unfinished at this stage. In particular, they contain some information regarding the resolution of the advection
 in TELEMAC-3D and the treatment of tidal flats, but these two sections directly come from the last release notes
-and have not been adapted to this guide yet. Nevertheless, we hope that these chapters will help the 
+and have not been adapted to this guide yet. Nevertheless, we hope that these chapters will help the
 TELEMAC-3D users and developers better understand what is at the core of the module.\\
 
 The main contributions in this theory guide, compared to previous works, lie in the new format
-of the document, which aims at gathering all the theoretical background of TELEMAC-3D. 
+of the document, which aims at gathering all the theoretical background of TELEMAC-3D.
 It includes highlighted remarks regarding the limits and possible improvements of the models used in the code.
-The chapter 3 is new: it aims at giving the reader an overview of the time scheme, even though all 
-the demonstrations of consistency, conservation, etc. are only valid when written for the space-time 
-discretised equations. New notations are adopted compared to previous works, with the hope that 
+The chapter 3 is new: it aims at giving the reader an overview of the time scheme, even though all
+the demonstrations of consistency, conservation, etc. are only valid when written for the space-time
+discretised equations. New notations are adopted compared to previous works, with the hope that
 they will facilitate the understanding of the numerical schemes.
 
 

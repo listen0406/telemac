@@ -22,13 +22,28 @@ The domain of calculation is thus defined by:%
   \caption{Sketch of the calculation domain (inspired by \cite{hervouet007}).}%
   \label{figure1}%
 \end{figure}
+\begin{CommentBlock}{Remark:}
+  At the moment, bed motion is possible only when modelling
+  the bed evolution due to sediment transport in TELEMAC-3D. Then, $b$ is really a function of time,
+  which modifies the equations presented in this chapter,
+  but we did not detail the corresponding changes in the present version of the document.
+\end{CommentBlock}
+
 Gravity is directed towards decreasing $z$.
 The height of the water column, or water depth, will be denoted by $h$ and is
 equal to $\eta-b$.
 The bed elevation is given data. The water depth is generally an unknown quantity.
-The time will be denoted by $t$.\\
+The time will be denoted by $t$. Throughout the document, vectors with the subscript ${2D}$
+correspond to the 2D horizontal vector
+of $x$ and $y$ components: let $\vec{u}=u \vec{e}_x+v \vec{e}_y+w\vec{e}_z$ be the 3D velocity, then
+$\vec{u}_{2D}= u \vec{e}_x+v \vec{e}_y$.\\
 
-Let us now define the normal vectors to the bed and to the free surface.
+Let us now define the normal vectors to the boundaries.
+There are four types of boundaries to be considered: the bed $\Gamma_b$,
+the free-surface $\Gamma_\eta$, liquid lateral boundaries $\Gamma_l$ and solid
+lateral boundaries $\Gamma_s$. Let $\vec{n}$ be the normal to a boundary, oriented outwards the domain.
+We denote by $\vec{n}_b$, $\vec{n}_\eta$, $\vec{n}_l$ and $\vec{n}_s$ the outward normal to the bed,
+the free-surface, the liquid lateral boundaries and the solid lateral boundaries.
 The free surface is a univalent function of coordinates $x$ and $y$, which
 excludes calculation of waves on the verge of breaking, and varies with time.
 Its equation is in the form of $z=\eta(x,y,t)$. It can also be written as
@@ -36,7 +51,6 @@ $\Phi(x,y,z,t)=0$ with:%
 \begin{equation}
   \Phi(x,y,z,t)=z-\eta(x,y,t)
 \end{equation}
-
 The normal to the free surface, directed towards increasing $z$ (hence
 external in relation to the volume containing water), is then the vector (not normalised):%
 \begin{equation}
@@ -47,7 +61,6 @@ This vector has the following components:
   \vec{n}_{\eta} =\left(  -\dfrac{\partial \eta}{\partial x},-\dfrac{\partial \eta%
     }{\partial y},1\right)
 \end{equation}
-
 The normal to the bed would be expressed in the same way but by replacing
 $\eta$ by $b$, and with a minus sign to make it external to the volume of
 water. That is:%
@@ -56,16 +69,14 @@ water. That is:%
     }{\partial y},-1\right)
 \end{equation}
 Note that $\vec{n}_{\eta}$ and $\vec{n}_{b}$ are not defined as unit vectors.
-At the moment, the bed elevation also is a univocal function of coordinates $x$ and $y$. A
-vertical bed can thus only be represented by a steep slope.
-
-Throughout the document, vectors with the subscript ${2D}$ correspond to the 2D horizontal vector
-of $x$ and $y$ components: let $\vec{u}=u \vec{e}_x+v \vec{e}_y+w\vec{e}_z$ be the 3D velocity, then
-$\vec{u}_{2D}= u \vec{e}_x+v \vec{e}_y$.
+In \telemac{3d}, the bed elevation is a univocal function of coordinates $x$ and $y$. 
 
 \begin{CommentBlock}{Possible improvement:}
-Investigations regarding how to extend the TELEMAC-3D software to non univocal beds
-have been undertaken but are still in progress (see \textit{e.g.} \cite{Wang2016}).
+  The fact that the function $b(x,y)$ is univocal is imposed by the choices in the numerical
+  scheme of \telemac{3d}. It implies that vertical sections of the bed can only be
+  represented through a steep slope. Investigations regarding how to extend the \telemac{3d}
+  software to non univocal beds have been undertaken but are still in progress
+  (see \textit{e.g.} \cite{Wang2016}).
 \end{CommentBlock}
 
 % ---------------------------------------------------------------------------
@@ -73,7 +84,7 @@ have been undertaken but are still in progress (see \textit{e.g.} \cite{Wang2016
 % ---------------------------------------------------------------------------
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Formulation}
+%\subsection{Formulation}
 The Navier--Stokes equations for incompressible flows consist of two equations: the continuity and the momentum equations.
 We first consider a possibly compressible flow in a domain $\Omega$ of dimension 3.
 The compressible continuity equation represents the mass conservation in a continuous medium and reads:
@@ -102,7 +113,7 @@ On the other hand, the behaviour law used for a Newtonian fluid reads%
 \end{equation}
 where $\vec{I}$ is the identity tensor in dimension 3, $\vec{\sigma}_\tau$ is the shear-stress tensor, $\vec{s}$ is the strain-rate tensor,
 $p$ is the pressure, $\mu$ is the dynamic molecular viscosity
-and $\lambda$ is equal to $\zeta-\dfrac{2}{3}\mu$ where $\zeta$ is the bulk viscosity.
+and $\lambda$ is equal to $\zeta-2/3\mu$ where $\zeta$ is the bulk viscosity.
 The tensor $\vec{s}$ is defined as:
 \begin{equation}\label{eq:strain-rate}
   \vec{s} = \dfrac{1}{2}\left[\Grad\vec{u} + \Grad\vec{u}^T\right]
@@ -113,10 +124,11 @@ The behaviour law~\eqref{eq:fluidBehaviour} was obtained by introducing a model 
 
 Most of the time, the flows considered here involve buoyancy effects due to active scalars.
 Density variations in buoyant flows mainly affect the flow dynamics through the gravity term.
-We consider that the Boussinesq approximation is valid for the flows considered here, \textit{i.e.} $\dfrac{\Delta \rho}{\rho_0} << 1$
+We consider that the Boussinesq approximation is valid for the flows considered here, \textit{i.e.} $\Delta \rho/\rho_0 \ll 1$
 where $\rho_0$ is the reference density and $\Delta\rho$ the fluctuations around
-it\footnote{The upper limit for the Boussinesq approximation validity is considered in~\cite{Viollet1997} to be $\dfrac{\Delta \rho}{\rho} <0.1$.}.
-This enables the treatment of buoyancy affecting the fluid motion by means of the gravity term only (see the section \ref{sec:boussinesq}).
+it\footnote{The upper limit for the Boussinesq approximation validity is considered in~\cite{Viollet1997} to be $\Delta \rho/\rho < 0.1$.}.
+This enables the treatment of buoyancy affecting the fluid motion by means of the gravity term only
+(see the section \ref{sec:boussinesq}).
 Then, the fluid density is considered as constant and the continuity equation \eqref{eq:ContinuityRef} can be rewritten as:
 \begin{equation}
   \Div \vec{u} = 0
@@ -124,18 +136,23 @@ Then, the fluid density is considered as constant and the continuity equation \e
 \end{equation}
 
 The equation \eqref{eq:ContinuityFS} can be used to simplify the shear-stress tensor $\vec{\sigma}_\tau$.
-Considering that the density $\rho$ is constant, the Navier--Stokes equations then read:
+Considering that the density $\rho$ is constant, and neglecting the term $\vec{\Div} \left(\mu \Grad \vec{u}^T\right)$,
+the Navier--Stokes equations then read:
 \begin{equation}\label{eq:NS_buoyant}
   \left\{
     \begin{array}{l}
       \Div \vec{u} = 0 \medskip \\
-      \dfrac{\partial \vec{u} }{\partial t} + (\vec{u} \cdot \Grad) \vec{u} = -\dfrac{1}{\rho} \Grad p + \dfrac{1}{\rho} \vec{\Div} \left(\mu \left[\Grad \vec{u}
-          + \Grad \vec{u}^T\right]\right)+ \vec{g} + \tilde{\vec{F}}\\
+      \dfrac{\partial \vec{u} }{\partial t} + (\vec{u} \cdot \Grad) \vec{u} = -\dfrac{1}{\rho} \Grad p + \dfrac{1}{\rho} \vec{\Div} \left(\mu \Grad \vec{u}\right)+ \vec{g} + \tilde{\vec{F}}\\
     \end{array}
   \right.
 \end{equation}
 where $\tilde{\vec{F}}$ represents the external forces plus the buoyancy terms (see the section~\ref{sec:FS-NS},
 equation \eqref{eq:buoyancyTerms} for their definition).
+
+\begin{WarningBlock}{Warning:}
+  The term $\vec{\Div} \left(\mu \Grad \vec{u}^T\right)$ is always neglected in \telemac{3d}, but it may have an
+  influence in case of turbulent flows, when the viscosity is not constant (see the section \ref{turbulence}).
+\end{WarningBlock}
 
 % Using the Boussinesq approximation, and the corresponding continuity equation \eqref{eq:ContinuityFS}, then the momentum equation \eqref{eq:MomentumRef} can be rewritten as:
 %
@@ -163,7 +180,7 @@ equation \eqref{eq:buoyancyTerms} for their definition).
 
 
 % ---------------------------------------------------------------------------
-\subsection{Boundary conditions}
+\section{Boundary conditions}
 % ---------------------------------------------------------------------------
 The closure of the system~\eqref{eq:NS_buoyant} involves the imposition of initial and boundary conditions on the velocity%
 \footnote{Note that in fact, with these initial and boundary conditions the existence and uniqueness of a global solution
@@ -172,13 +189,10 @@ The closure of the system~\eqref{eq:NS_buoyant} involves the imposition of initi
 The pressure is the Lagrangian multiplier that stems from the minimisation of the momentum equation
 under the constraint \mbox{$\Div \vec{u} = 0$}~\cite{Aris1962}.
 Its computation is a key-point in the resolution of the incompressible Navier-Stokes equations.
-Many methods were developed to compute it and the strategy adopted in TELEMAC-3D is described in the
+Many methods were developed to compute it and the strategy adopted in \telemac{3d} is described in the
 section~\ref{sec:pressureStrategy}.
 It is noteworthy that at this stage of the considerations, the pressure does not require any boundary conditions.
 
-For the domain $\Omega$, there are four possible boundaries: the bed $\Gamma_b$, the free-surface $\Gamma_\eta$, liquid lateral boundaries $\Gamma_l$ and solid lateral boundaries $\Gamma_s$.
-Let $\vec{n}$ be the normal of the boundary oriented outwards the domain.
-We denote by $\vec{n}_b$, $\vec{n}_\eta$, $\vec{n}_l$ and $\vec{n}_s$ the outward normal to the bed, the free-surface, the liquid lateral boundaries and the solid lateral boundaries.
 %We also denote by $b(x,y,t)$ the bed elevation and by $\eta(x,y,t)$ the free-surface elevation.\\
 
 \nomenclature[C_Omega]{$\Omega$}{Fluid domain \dotfill (-)}
@@ -186,28 +200,25 @@ We denote by $\vec{n}_b$, $\vec{n}_\eta$, $\vec{n}_l$ and $\vec{n}_s$ the outwar
 \nomenclature[C_Gamma_eta]{$\Gamma_\eta$}{Free-surface boundary of the domain \dotfill (-)}
 \nomenclature[C_Gamma_l]{$\Gamma_l$}{Liquid boundaries of the domain \dotfill (-)}
 \nomenclature[C_Gamma_s]{$\Gamma_s$}{Solid boundaries of the domain \dotfill (-)}
+\nomenclature[C_n]{$\vec{n}$}{Normal of the boundary towards the outside of the domain \dotfill (-)}
 
 % ...........................................................................
-\subsubsection{Bed and lateral solid boundaries}\label{sec:solidBoundaries}
+\subsection{Bed and lateral solid boundaries}\label{sec:solidBoundaries}
 % ...........................................................................
 
 On solid boundaries, the kinematic condition expressing the imperviousness is:
-
-\nomenclature[C_n]{$\vec{n}$}{Normal of the boundary towards the outside of the domain \dotfill (-)}
-
 \begin{align}
   \left.\vec{u}\right\rvert_{\Gamma_s}\cdot\vec{n}_s = 0\hspace{0.5cm}\text{ and ~} \left.\vec{u}\right\rvert_{\Gamma_b}\cdot\vec{n}_b = 0
   \label{eq:SolidBoundary}
 \end{align}
-Where $\left.\vec{u}\right\rvert_{\Gamma_i}$ is the fluid velocity on the solid boundary $\Gamma_i$ (either the bed or a lateral boundary).
-
-On the lateral solid boundaries this is equivalent to:
+Where $\left.\vec{u}\right\rvert_{\Gamma_i}$ is the fluid velocity on the solid boundary $\Gamma_i$
+(either the bed or a lateral boundary).
+On the lateral solid boundaries, this is equivalent to:
 \begin{align}
-  \left.\vec{u}\right\rvert_{\Gamma_s}\cdot\vec{n}_{s,2D} = 0\hspace{0.5cm}\text{ on ~}\Gamma_s
+  \left.\vec{u}\right\rvert_{\Gamma_s}\cdot\vec{n}_{s2D} = 0\hspace{0.5cm}\text{ on ~}\Gamma_s
   \label{eq:LatSolidBoundary}
 \end{align}
 since they are vertical.
-
 On the bed, the condition~\eqref{eq:SolidBoundary} is equivalent to:
 \nomenclature[C_b]{$b$}{Elevation of the bed \dotfill (m)}
 \begin{align}
@@ -220,91 +231,86 @@ This gives:
   \label{eq:BedBoundary}
 \end{align}
 Where $\left.w\right\rvert_{z=b}$ is the vertical component of fluid velocity of the bed, $\left.\vec{u}\right\rvert_{\Gamma_b}$ is the fluid velocity on the boundary $\Gamma_b$.
-The condition \eqref{eq:BedBoundary} corresponds to the fact that a point of the bed will stay on the bed: it is a kinematic condition.
+The condition \eqref{eq:BedBoundary} corresponds to the fact that a point of the bed will stay on the bed:
+it is a kinematic condition.
 %Here, the outwards normal to the bed is calculated as: $\vec{n}_b=-\Grad b$, and since $b$ is only a function of $x$, $y$ and $t$: $\vec{u}\cdot\vec{n}_b=-\vec{u}_{2D}\cdot\Grad_{2D}b$.
 On the other hand, the dynamic condition at the solid boundaries accounts for the shear-stress $\vec{\tau}$:
 \begin{align}
   \vec{\tau} = -\mu\dfrac{\partial \vec{u}}{\partial\vec{n}}\hspace{0.5cm}\text{ on ~}\Gamma_b \cup \Gamma_s
 \end{align}
-
 % \commentAL{To do: write the definition and modelling of the shear-stress.}
-The bed shear stress $\vec{\tau}$%
-\index{bed shear stress}
+The bed shear stress $\vec{\tau}$\index{bed shear stress}
 acting on the fluid is oriented opposite to the tangential velocity to the bed:
-it is the opposite of the stress applied by the fluid onto the bed, which
+it is the opposite to the stress applied by the fluid onto the bed, which
 is in the direction of the current.
 Knowledge of this stress requires knowledge of the flow.
 The turbulence models will provide the modelling, based on knowledge of the current in the vicinity of the bed.
-In one dimension the shear stress is written as:%
+In one dimension the shear stress is written as:
 \begin{equation}
   \tau=-\rho u_*^{2}%
 \end{equation}
 which is a definition of a shear velocity $u_{\ast}$.
-The shear-stress will then be prescribed as a boundary condition in turbulence models (see the section \ref{contraintes turbulentes}).
+The shear-stress will then be prescribed as a boundary condition in turbulence models
+(see the section \ref{contraintes turbulentes}).
 
 \begin{WarningBlock}{Warning:}
 In case no turbulence model is used, the friction is still always prescribed as that of a turbulent flow.
 %Do we want to add an option for laminar shear stress?
 \end{WarningBlock}
 % ...........................................................................
-\subsubsection{Free-surface boundary}
+\subsection{Free-surface boundary}
 % ...........................................................................
 
 The kinematic condition on the free-surface reads:
 \nomenclature[C_eta]{$\eta$}{Elevation of the free-surface \dotfill (m)}
-
 \begin{align}
   \dfrac{d}{dt}(z-\eta)=0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
 \end{align}
 As before, this represents the fact that at the free-surface, the velocity of the fluid is equal to the velocity of the free-surface.
 If $z$ is on the free surface. This gives:
-
 \begin{align}
   \left.w\right\rvert_{z=\eta} - \dfrac{\partial\eta}{\partial t} - \left.\vec{u}_{2D}\right\rvert_{\Gamma_\eta}\cdot\Grad_{2D}\eta = 0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
   \label{eq:FreeSurfaceBoundary}
 \end{align}
-
-Where $\left.w\right\rvert_{z=\eta}$ is the vertical component of fluid velocity of the free-surface, $\left.\vec{u}\right\rvert_{\Gamma_\eta}$ is the fluid velocity on the boundary $\Gamma_\eta$.
+Where $\left.w\right\rvert_{z=\eta}$ is the vertical component of fluid velocity of the free-surface,
+$\left.\vec{u}\right\rvert_{\Gamma_\eta}$ is the fluid velocity on the boundary $\Gamma_\eta$.
 %Here, the outwards normal of the free-surface is calculated as: $\vec{n}_\eta=\Grad\eta$, and since $\eta$ is only a function of $x$, $y$ and $t$: $\vec{u}\cdot\vec{n}_\eta=\vec{u}_{2D}\cdot\Grad_{2D}\eta$.
 On the other hand, the dynamic condition at the free-surface reads:
 \begin{align}
   (\vec{\sigma}_\tau \cdot\vec{n}_\eta)_{fluid} = (\vec{\sigma}_\tau \cdot\vec{n}_\eta)_{air}
   \label{eq:dynFS}
 \end{align}
-Assuming that the pressure is equal to the atmospheric pressure $p_0$ and the viscous air stress is small enough to be disregarded (which is not always the case), the condition \eqref{eq:dynFS} comes to:
+Assuming that the pressure is equal to the atmospheric pressure $p_{atm}$ and the viscous air
+stress is small enough to be disregarded (which is not the case when wind effects are taken into account),
+the condition \eqref{eq:dynFS} comes to:
 \begin{align}
-  p = p_0 \hspace{0.3cm}\text{and}\hspace{0.3cm} \vec{\sigma}\cdot\vec{n}_\eta = 0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
+  p = p_{atm} \hspace{0.3cm}\text{and}\hspace{0.3cm} \vec{\sigma}\cdot\vec{n}_\eta = 0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
 \end{align}
 
-In case the influence of wind is taken into account, wind%
-\index{wind}
-forcing appears in the equations through the two-dimensional condition at the surface:%
-
+\subsubsection{Wind-induced stress on the free-surface}
+In case the influence of wind is taken into account, wind
+forcing appears in the equations through the two-dimensional condition at the surface:
 \begin{equation}\label{eq:windstress}
   \vec{\sigma}\cdot\vec{n}_\eta = \mu\dfrac{\partial\vec{u}_{2D}}{\partial n}=\rho_{air}%\dfrac{\rho_{air}}{\rho_{fluid}}
-  a_{wind}\vec{w}\left\Vert \vec{w}\right\Vert
+  a_{wind} u_{wind}\vec{u}_{wind}
 \end{equation}
-with $\rho_{air}$ = 1.29 kg/m$^{3}$.
+$\rho_{air}$, the air density, is a function of the air temperature.
+However, in TELEMAC-3D a constant value of 1.3 kg/m$^{3}$ is used for the wind-induced friction
+on the free-surface.
 $\vec{u}_{2D}$ is the horizontal velocity at the surface and
-$\vec{w}$ the wind velocity 10 m above the water. The coefficient $a_{wind}$
-(dimensionless) is given by Flather \cite{flather76}:%
-
+$\vec{u}_{wind}$ the wind velocity, usually measured 10 m above the water, and $u_{wind}$ is its norm.
+The coefficient $a_{wind}$ (dimensionless) is given by Flather \cite{flather76}:%
 \begin{equation}%
   \left\{
     \begin{tabular}
       [c]{ll}%
-      $a_{wind}=0.565\;10^{-3}\quad$&if$\quad\left\Vert \vec{w}\right\Vert \leq
-      5\;$m/s\\
-      $a_{wind}=\left(  -0.12+0.137\left\Vert \vec{w}\right\Vert \right)
-      \;10^{-3}\quad$&if$\quad5\,\,$m/s$\leq\left\Vert \vec{w}\right\Vert
-      \leq19.22\;$m/s\\
-      $a_{wind}=2.513\;10^{-3}\quad$&if$\quad\left\Vert \vec{w}\right\Vert
-      \geq19.22\;$m/s
+      $a_{wind}=0.565\;10^{-3}\quad$ & if$\quad\left\Vert \vec{w}\right\Vert \leq 5\;$m/s\\
+      $a_{wind}=\left(-0.12+0.137\left\Vert \vec{w}\right\Vert\right)\;10^{-3}\quad$ & if $\quad5\,\,$
+      m/s$\leq\left\Vert \vec{w}\right\Vert \leq19.22\;$m/s\\
+      $a_{wind}=2.513\;10^{-3}\quad$ & if$\quad\left\Vert \vec{w}\right\Vert\geq19.22\;$m/s
     \end{tabular}
   \right.
 \end{equation}
-
-
 The coefficient $a_{wind}$ hides complex phenomena and the above values are
 only a guideline. In fact, the influence of the wind depends on the roughness
 of the free surface, which is itself dependent on the wind and the distance
@@ -312,7 +318,7 @@ over which it is applied (called \textquotedblleft fetch\textquotedblright)%
 \index{fetch}%
 .
 % ...........................................................................
-\subsubsection{Liquid boundaries}
+\subsection{Liquid boundaries}
 % ...........................................................................
 
 On the open boundaries, additional information is required on the pressure,
@@ -321,15 +327,15 @@ purely artificial, usually cause difficulties in numerical modelling.
 In particular, certain choices of boundary conditions will not
 necessarily lead to well-defined problems (that depends on the nature
 of the flow -- sub-critical / super-critical, and its direction).
-In TELEMAC-3D, the most common ways to prescribe open boundaries are:
+In \telemac{3d}, the most common ways to prescribe open boundaries are:
 \begin{itemize}
 \item to prescribe a water level by imposing a hydrostatic pressure profile along the vertical;
 \item to prescribe a discharge by imposing a constant horizontal velocity profile along the vertical;
 \item to prescribe tidal boundary conditions (see the paragraph below: the horizontal velocities and/or water level are prescribed);
-\item to prescribe the tracers values.
+\item to prescribe the scalars values.
 \end{itemize}
 When the open boundary is experiencing an incoming mass flux, the values specified by the user
-for the flow rate, water height or tracers are prescribed. When it is experiencing an outgoing
+for the flow rate, water height or scalars are prescribed. When it is experiencing an outgoing
 mass flux, a homogeneous Neumann boundary condition is applied by interpolating the fields based
 on the interior values.
 
@@ -337,12 +343,12 @@ It is possible to program more complex open boundary conditions in a dedicated s
 In general, what is to be prescribed onto an open boundary is highly dependent on the flow itself.
 
 \begin{CommentBlock}{Remark:}
-At the moment in TELEMAC-3D it is not possible to prescribe the dynamic pressure at an open
+At the moment in \telemac{3d} it is not possible to prescribe the dynamic pressure at an open
 boundary -- it did not prove necessary until now for the targeted applications.
 \end{CommentBlock}
 
 
-\paragraph{Tidal boundary conditions}\label{tides}
+\subsubsection{Tidal boundary conditions}\label{tides}
 
 The theory used to model tides in TELEMAC can be read in \cite{jmj} and
 \cite{schureman71}. It is partly described here. When modelling tides, open
@@ -367,9 +373,8 @@ one of the horizontal components of velocity of the constituent, $\phi_{F_{i}}$
 is the phase, $f_{i}(t)$ and $g_{i}(t)$ are the nodal factors (see below)
 and $\phi_{i}^{0}$ is the phase at the original time of the simulation.
 
-
 \begin{CommentBlock}{Remark:}
-In previous versions of TELEMAC-3D release notes and in the TELEMAC-2D documentation, different notations were used
+In previous versions of \telemac{3d} release notes and in the TELEMAC-2D documentation, different notations were used
 for the initial phase and nodal factors. To avoid confusions in the notations,
 they are slightly different in the present document: $v_{i}$ (from previous notations)
 is denoted here by $g_{i}$ and $u_{i}^{0}$ is denoted by $\phi_{i}^{0}$.
@@ -391,7 +396,6 @@ calibrate the sea levels. The coefficients $A_{f_{i}}$ and $\phi_{f_{i}}$ are
 constant in time and only depend on the location. This information is highly
 sought after in the modelling of tides and some databases do exist for
 different areas.
-
 Among the different databases of harmonic constants available, four of them
 can be used with the TELEMAC system to force the open boundary conditions:
 
@@ -437,9 +441,7 @@ calculating tidal open boundary conditions.
 
 \begin{itemize}
 \item one multiplier coefficient to calibrate tidal ranges ($CTIDE$),
-
 \item one multiplier coefficient to calibrate velocities ($CTIDEV$),
-
 \item one multiplier coefficient to calibrate sea level ($MSL$).
 \end{itemize}
 
@@ -453,12 +455,11 @@ u = CTIDEV \sum_{i} u_{i}
 \begin{equation}
 v = CTIDEV \sum_{i} v_{i}
 \end{equation}
-%\\
 For more information, the reader can read \cite{phammareev6p2} and
 \cite{phamlyard}.
 
 
-\paragraph{Thompson formulation for radiative open boundary conditions}\label{thompson}
+\subsubsection{Thompson formulation for radiative open boundary conditions}\label{thompson}
 
 The existence of artificial boundaries in the calculation domains, \textit{e.g.}
 in the open sea, often raises the question of boundary conditions and
@@ -481,14 +482,14 @@ In practise, the following approach is used:
   and which should be kept aside. The new elevations and velocities to be imposed are deduced.
   These are not necessarily the ones provided by the user.
 \end{itemize}
-The Thompson method, adapted to the Saint-Venant equations, is detailed
+The Thompson method, adapted to the shallow water equations, is detailed
 in the Appendix A (\ref{appendixA}), but a quick description is given here.
-The idea of the Thompson method is to consider the Saint-Venant equations
+The idea of the Thompson method is to consider the shallow water equations
 in matricial form and to change referential so as to
 place oneself in a referential local to a boundary point.
 
 \begin{WarningBlock}{Important:}
-Since the Thompson formulation is based on the Saint-Venant equations,
+Since the Thompson formulation is based on the shallow water equations,
 it is adapted to flows which are quasi-horizontal close to the open boundaries
 (\textit{i.e.} the vertical velocity is about zero in these areas).
 Wen thi is not the case, using the Thompson formulation may lead to inconsistencies
@@ -496,7 +497,7 @@ Wen thi is not the case, using the Thompson formulation may lead to inconsistenc
 \end{WarningBlock}
 
 Let $(\xi, \zeta)$ be the coordinates in this new referential.
-It is then possible to re-write the Saint-Venant system in this referential,
+It is then possible to re-write the shallow water system in this referential,
 and to derive the following system (see \cite{hervouet007}, pp. 105--108):
 \begin{equation}
 \dfrac{\partial W}{\partial t} + \Lambda \dfrac{\partial W}{\partial \xi} = LS_\xi
@@ -535,11 +536,11 @@ W_3 = h\left(-\overline{c}+U_\xi-\overline{U_\xi} \right) & \text{(advection wit
 \end{equation}
 The method of characteristics is then used to propagate the invariants.
 Source terms, if any, are taken into account in a fractional step.
-Three (or more, with tracers) characteristic curves per open boundary point thus have to be
+Three (or more, with scalars) characteristic curves per open boundary point thus have to be
 calculated. %and, each time the corresponding advection field prepared on the entire domain.
 This makes this method more time consuming than only prescribing the field
 values at the boundary, but it sometimes is the only way to stabilise a simulation.
-Once the Riemann invariants are known, the Saint-Venant variable ($h$, $U$, $V$, $T$) are recovered
+Once the Riemann invariants are known, the shallow water variables ($h$, $U$, $V$, $T$) are recovered
 with the following formulae:
 \begin{equation}
 \left\{\begin{array}{l}
@@ -583,11 +584,11 @@ For more details about the implementation, see \cite{hervouet007} pp.105--108
 and the release notes for TELEMAC version 6.1 \cite{release61}.
 
 % ---------------------------------------------------------------------------
-\section{Treatment of the pressure field in TELEMAC-3D}\label{sec:pressureStrategy}
+\section{Treatment of the pressure field in \telemac{3d}}\label{sec:pressureStrategy}
 
 \subsection{Decomposition of the pressure}
 
-In TELEMAC-3D the pressure is decomposed into a hydrostatic and a dynamic part, \textit{i.e.}:
+In \telemac{3d} the pressure is decomposed into a hydrostatic and a dynamic part, \textit{i.e.}:
 
 \begin{align}
   p=p_h+p_d
@@ -599,19 +600,19 @@ Where $p_h$ represents the hydrostatic pressure and $p_d$ the dynamic pressure.
 
 The hydrostatic pressure is defined by the following equation:
 \begin{align}
-  p_h = \rho g (\eta-z) + p_0
+  p_h = \rho g (\eta-z) + p_{atm}
 \end{align}
 
 Under the Boussinesq approximation, this gives:
 
 \begin{align}
-  p_h  = g\rho_0(\eta-z) + p_0 + g\rho_0\int_z^\eta\dfrac{\Delta\rho}{\rho_0}dz
+  p_h  = g\rho_0(\eta-z) + p_{atm} + g\rho_0\int_z^\eta\dfrac{\Delta\rho}{\rho_0}~dz
 \end{align}
 
 The hydrostatic pressure is thus a function of the free-surface elevation $\eta$, and it is necessary to compute the latter.
 This is done by solving an equation on $\eta$ that is obtained from the integration of the continuity equation on the vertical.
 The derivation of this equation is described in the subsection~\ref{sec:FSequation}.
-On the other hand, the dynamic pressure is still coupled to the velocity field, and the strategy adopted in TELEMAC-3D
+On the other hand, the dynamic pressure is still coupled to the velocity field, and the strategy adopted in \telemac{3d}
 is to compute it using the Chorin and Temam projection scheme~\cite{Chorin1968, Temam1968}.
 This is described in the subsection~\ref{sec:Chorin}.
 Let us now focus on the computation of the hydrostatic pressure, and so on the computation of the free-surface elevation.
@@ -623,30 +624,30 @@ Let us now focus on the computation of the hydrostatic pressure, and so on the c
 It is possible to show that if the continuity equation \eqref{eq:ContinuityFS} and the kinematic condition on the bed~\eqref{eq:BedBoundary} are satisfied,
 then the kinematic condition at the free-surface~\eqref{eq:FreeSurfaceBoundary} is equivalent to:
 \begin{align}
-  \dfrac{\partial \eta}{\partial t} + \DivD\left(\int_{b}^{\eta}\vec{u}_{2D} dz\right) = 0
+  \dfrac{\partial \eta}{\partial t} + \DivD\left(\int_{b}^{\eta}\vec{u}_{2D}~dz\right) = 0
   \label{eq:FS_eq0}
 \end{align}
 
 The implication from~\eqref{eq:FreeSurfaceBoundary} to \eqref{eq:FS_eq0} is demonstrated by integrating the continuity equation \eqref{eq:ContinuityFS} from the bed to the free-surface:
 
 \begin{align}
-  \int_b^\eta\Div\vec{u}dz = 0
+  \int_b^\eta\Div\vec{u}~dz = 0
   \label{eq:FS_eq_1}
 \end{align}
 
 If we develop the equation \eqref{eq:FS_eq_1} to separate the horizontal and vertical directions, then we get:
 
 \begin{align}
-  \int_b^\eta\Div\vec{u}dz =& \int_b^\eta\DivD\vec{u}_{2D}dz +\int_b^\eta\dfrac{\partial w}{\partial z}dz = 0
+  \int_b^\eta\Div\vec{u}~dz =& \int_b^\eta\DivD\vec{u}_{2D}~dz +\int_b^\eta\dfrac{\partial w}{\partial z}~dz = 0
   \notag\\
-  =& \int_b^\eta\DivD\vec{u}_{2D}dz + \left.w\right\rvert_{z=\eta} - \left.w\right\rvert_{z=b} = 0
+  =& \int_b^\eta\DivD\vec{u}_{2D}~dz + \left.w\right\rvert_{z=\eta} - \left.w\right\rvert_{z=b} = 0
   \label{eq:FS_eq_2}
 \end{align}
 
 The Leibniz's theorem then gives:
 
 \begin{align}
-  \int_b^\eta\DivD\vec{u}_{2D}dz = \DivD\left(\int_b^\eta\vec{u}_{2D}dz\right)
+  \int_b^\eta\DivD\vec{u}_{2D}~dz = \DivD\left(\int_b^\eta\vec{u}_{2D}~dz\right)
   - \left.\vec{u}_{2D}\right\rvert_{z=\eta}\cdot\Grad_{2D}\eta
   + \left.\vec{u}_{2D}\right\rvert_{z=b}\cdot\Grad_{2D}b
   \label{eq:FS_eq_3}
@@ -655,23 +656,22 @@ The Leibniz's theorem then gives:
 Using the equation \eqref{eq:FS_eq_3} to rewrite \eqref{eq:FS_eq_2}, we get:
 
 \begin{align}
-  \DivD\left(\int_b^\eta\vec{u}_{2D}dz\right) - \left.\vec{u}_{2D}\right\rvert_{z=\eta}\cdot\Grad_{2D}\eta + \left.\vec{u}_{2D}\right\rvert_{z=b}\cdot\Grad_{2D}b + \left.w\right\rvert_{z=\eta} - \left.w\right\rvert_{z=b} = 0
+  \DivD\left(\int_b^\eta\vec{u}_{2D}~dz\right) - \left.\vec{u}_{2D}\right\rvert_{z=\eta}\cdot\Grad_{2D}\eta + \left.\vec{u}_{2D}\right\rvert_{z=b}\cdot\Grad_{2D}b + \left.w\right\rvert_{z=\eta} - \left.w\right\rvert_{z=b} = 0
   \label{eq:FS_eq_4}
 \end{align}
 
 Using the kinematic condition at the free-surface \eqref{eq:FreeSurfaceBoundary}, the equation \eqref{eq:FS_eq_4} can be rewritten as:
 
 \begin{align}
-  \dfrac{\partial\eta}{\partial t} + \DivD\left(\int_b^\eta\vec{u}_{2D}dz\right) = F_b\notag \\
+  \dfrac{\partial\eta}{\partial t} + \DivD\left(\int_b^\eta\vec{u}_{2D}~dz\right) = F_b\notag \\
   \label{eq:FS_eq_5}
 \end{align}
 
 Where the right hand-side of the equation \eqref{eq:FS_eq_5} is defined as the conditions on the bed boundary:
 \nomenclature[C_F_b]{$F_b$}{Boundary condition on the bed, used to solve for the free-surface elevation \dotfill (m)}
-
 \begin{align}
   F_b =
-  \left.w\right\rvert_{z=b} - \left.\vec{u}_{2D}\right\rvert_{z=b}\cdot\Grad_{2D}\{b\}
+  \left.w\right\rvert_{z=b} - \left.\vec{u}_{2D}\right\rvert_{z=b}\cdot\Grad_{2D}b
 \end{align}
 
 In the case of a fixed, impermeable bed then the condition \eqref{eq:BedBoundary}
@@ -679,25 +679,25 @@ implies that $F_b=0$. The equation \eqref{eq:FS_eq_4} simplifies
 into the following equation on the free-surface elevation:
 \begin{align}
   \dfrac{\partial\eta}{\partial t}
-  + \DivD\left(\int_b^\eta\vec{u}_{2D}dz\right)
+  + \DivD\left(\int_b^\eta\vec{u}_{2D}~dz\right)
   = 0
   \label{eq:FS_eq_6}
 \end{align}
 
 The boundary conditions in the equation \eqref{eq:FS_eq_6} are prescribed through the imposition of a water level or the prescription of horizontal velocities at the boundary.
 
-In TELEMAC-3D, the hydrostatic pressure is obtained through the resolution of \eqref{eq:FS_eq_6}, with values for $\vec{u}_{2D}$
+In \telemac{3d}, the hydrostatic pressure is obtained through the resolution of \eqref{eq:FS_eq_6}, with values for $\vec{u}_{2D}$
 computed according to the advection, diffusion and source terms of the momentum equation.
-%In case the hydrostatic version of TELEMAC-3D is used, the algorithm solved by the code is thus the following in a continuous framework:
+%In case the hydrostatic version of \telemac{3d} is used, the algorithm solved by the code is thus the following in a continuous framework:
 %\begin{equation}\label{eq:hydrostatic_algorithm}
 %  \left\{
 %    \begin{array}{l}
 %      \displaystyle{\dfrac{\tilde{\vec{u}}^{n+1}-\vec{u}^n}{\delta t}}= - (\vec{u}^n \cdot \Grad) \vec{u}^n
 %      + \dfrac{1}{\rho_0} \vec{\Div} \left(\mu \left[\Grad \tilde{\vec{u}}^{n+1} + (\Grad \tilde{\vec{u}}^{n+1})^T\right]\right)+ \vec{g} + \tilde{\vec{F}}\\
 %      \dfrac{\partial\eta^{n+1}}{\partial t}
-%      + \DivD\left(\displaystyle{\int_b^\eta\tilde{\vec{u}}_{2D}^{n+1}dz}\right)
+%      + \DivD\left(\displaystyle{\int_b^\eta\tilde{\vec{u}}_{2D}^{n+1}~dz}\right)
 %      = 0 \\
-%      p_h^{n+1} = g\rho_0(\eta^{n+1}-z) + p_0 + g\rho_0\displaystyle{\int_z^{\eta^{n+1}}\dfrac{\Delta\rho}{\rho_0}dz}  \\
+%      p_h^{n+1} = g\rho_0(\eta^{n+1}-z) + p_{atm} + g\rho_0\displaystyle{\int_z^{\eta^{n+1}}\dfrac{\Delta\rho}{\rho_0}~dz}  \\
 %      \vec{u}^{n+1}=\tilde{\vec{u}}^{n+1} - \dfrac{\delta t}{\rho_0}\Grad p_h^{n+1}
 %    \end{array}
 %  \right.
@@ -721,11 +721,11 @@ Indeed, let us consider two Euclidean vectorial spaces $E$ and $F$:
 with the following scalar products on $E$ and $F$:
 \begin{equation}
   \begin{array}{l}
-    \langle \vec u , \vec v \rangle = \displaystyle{\int_\Omega} \vec u \cdot \vec v d\Omega \smallskip\\
-    (p,q) = \displaystyle{\int_\Omega} pq d\Omega
+    \langle \vec u , \vec v \rangle = \displaystyle{\int_\Omega} \vec u \cdot \vec v~d\Omega \smallskip\\
+    (p,q) = \displaystyle{\int_\Omega} pq~d\Omega
   \end{array}
 \end{equation}
-Considering that $\int_\Omega \Div (p\vec v) d\Omega = (p, \Div \vec v) + \langle \Grad p , \vec v \rangle$, the following relation is found:
+Considering that $\int_\Omega \Div (p\vec v)~d\Omega = (p, \Div \vec v) + \langle \Grad p , \vec v \rangle$, the following relation is found:
 \begin{equation}
   (p, \Div \vec v) + \langle \Grad p , \vec v \rangle = \displaystyle{\oint_{\partial \Omega}}p \vec v \cdot \vec n d\Gamma = 0
 \end{equation}
@@ -755,15 +755,15 @@ Then, the projection operator $\vec P$ is used to project this velocity field on
 
 In all the variants of pressure-correction schemes, the estimated velocity is computed based on the viscous and external forces.
 Some variants also take the pressure gradient of the former time-step into account at this stage.
-In TELEMAC-3D, the gradient of the hydrostatic pressure is taken into account in the prediction.
+In \telemac{3d}, the gradient of the hydrostatic pressure is taken into account in the prediction.
 In the second sub-step, the estimated velocity is corrected through its projection onto the vectorial space $K$ of divergence-free vectors.
 
-Here we only describe the projection scheme used in TELEMAC-3D.
+Here we only describe the projection scheme used in \telemac{3d}.
 For more details about projection schemes see \cite{Guermond2006} or the summary of that paper in the first Chapter of \cite{Leroy2014}.
 In the first sub-steps, the velocity estimation is based on the viscous and external forces, and on the hydrostatic pressure gradient computed through the resolution of \eqref{eq:FS_eq_6}:
 \begin{equation}\label{eq:chorin_step1}
   \displaystyle{\dfrac{\tilde{\vec{u}}^{n+1}-\vec{u}^n}{\delta t}}= - (\vec{u}^n \cdot \Grad) \vec{u}^n -\dfrac{1}{\rho} \Grad p_h^{n+1}
-  + \dfrac{1}{\rho} \vec{\Div} \left(\mu \left[\Grad \tilde{\vec{u}}^{n+1} + (\Grad \tilde{\vec{u}}^{n+1})^T\right]\right)+ \vec{g} + \tilde{\vec{F}}\\
+  + \dfrac{1}{\rho} \vec{\Div} \left(\mu \Grad \tilde{\vec{u}}^{n+1} \right)+ \vec{g} + \tilde{\vec{F}}\\
 \end{equation}
 $\tilde{\vec{u}}^{n+1}$ is the estimated velocity field, $\delta t$ is the time-step size and the superscripts $n$ correspond to the time iteration number.
 The dynamic pressure gradient then intervenes in the last sub-step:
@@ -799,7 +799,8 @@ The only condition prescribed onto the final velocity field is the impermeabilit
 %Note that a Dirichlet condition on $\tilde{\vec{u}}^{n+1}$ is necessary because the friction part of the viscous term (boundary shear-stress) is treated implicitly.
 % \commentAL{This is not clear to me since we prescribe the friction term through the boundary conditions.}
 On the other hand, pressure boundary conditions are now necessary for the resolution of~\eqref{eq:poisson}, which involves second derivatives of the pressure.
-The pressure wall boundary condition is obtained by projecting the equation~\eqref{eq:chorin_step2} onto the normal to the wall, which yields, assuming a constant viscosity:
+The pressure wall boundary condition is obtained by projecting the equation~\eqref{eq:chorin_step2} onto the normal to the wall,
+which yields:
 \begin{equation}\label{eq:pressureHomogeneousNeumann}
   \Grad p_d^{n+1} \cdot \vec{n}|_{\Gamma_s\cup\Gamma_b} = -\dfrac{\rho}{\delta t}\left(\vec{u}^{n+1}-\tilde{\vec{u}}^{n+1}\right) \cdot \vec{n}|_{\Gamma_s\cup\Gamma_b} = 0
 \end{equation}
@@ -811,7 +812,7 @@ This homogeneous Neumann condition is artificial and was shown to induce a numer
 Note that the correct pressure wall boundary condition is obtained by projecting the momentum equation (2nd line of \eqref{eq:NS_buoyant}) onto the normal to the wall, which yields:
 \begin{equation}\label{eq:wallBCs_p}
   \left.\dfrac{\partial}{\partial \vec n}\left(\dfrac{u^2}{2} + \dfrac{p_d}{\rho}\right)\right|_{\Gamma_s\cup\Gamma_b} =
-  \left.\left(\nu \BLap\vec u\right) \cdot \vec n\right|_{\Gamma_s\cup\Gamma_b}
+  \left.\BDiv \left(\nu \Grad \vec u\right) \cdot \vec n\right|_{\Gamma_s\cup\Gamma_b}
 \end{equation}
 % Treating the viscous term explicitly, in the Lagrangian framework there is no need to impose boundary conditions on $\tilde{\vec{v}}^{n+1}$
 % and the wall boundary condition on $\vec{v}^{n+1}$ is imposed through~\eqref{eq:wallBCs_v}.
@@ -849,17 +850,17 @@ At the free-surface and open boundaries the pressure boundary conditions are imp
 % \end{equation}
 % with $C$ a celerity usually taken as $\sqrt{gH}$, $H$ being the elevation of the free-surface above the bed at the outlet.\\
 
-\section{Modelling tracers in the flows}
+\section{Modelling scalars in the flows}
 
-The tracer represents a temperature%
+The scalar represents a temperature%
 \index{temperature}
 or a physical quantity contained in water (colouring agent, sediment%
 \index{sediment}%
-). If the tracer interacts with the hydrodynamics of the flow, it is called
-active; if not, it is passive. Active tracers are mostly temperature and
-salinity, sometimes sediment. Passive tracers can serve for water quality studies.
+). If the scalar interacts with the hydrodynamics of the flow, it is called
+active; if not, it is passive. Active scalars are mostly temperature and
+salinity, sometimes sediment. Passive scalars can serve for water quality studies.
 
-Physically, the evolution in time of the tracer depends:
+Physically, the evolution in time of the scalar depends:
 
 \begin{itemize}
 \item On the current which carries it (advection).
@@ -868,11 +869,11 @@ Physically, the evolution in time of the tracer depends:
 
 \item On source or sink terms.
 \end{itemize}
-It is unnecessary to specify here in which unit the tracer is expressed.
+It is unnecessary to specify here in which unit the scalar is expressed.
 
-\subsection{\label{traceurs 3D transport}Advection--diffusion equation of a tracer}
+\subsection{\label{traceurs 3D transport}Advection--diffusion equation of a scalar}
 
-In three dimensions, the tracer equation in a conservative form is as follows:%
+In three dimensions, the scalar equation in a conservative form is as follows:%
 \begin{equation}
   \dfrac{\partial}{\partial t}(\rho T)+\Div(\rho T\vec{u}+\vec{q})=F_{source}%
 \end{equation}
@@ -881,7 +882,7 @@ the molecular diffusion (and, later in this document, turbulence) as:%
 \begin{equation}
   \vec{q}=-\rho K \Grad T
 \end{equation}
-$K$ is the molecular diffusion coefficient of the tracer.
+$K$ is the molecular diffusion coefficient of the scalar.
 %In case of a turbulent flow, this coefficient is actually the sum of the molecular and turbulent
 %diffusion coefficients, denoted by $K$ and $K_T$ respectively:
 %\begin{equation}
@@ -910,15 +911,15 @@ where $Q$ is a source or sink term.
 %      z}\right)  +Q
 %\end{equation}
 
-\subsection{\label{traceurs 3D limites}Boundary conditions\index{boundary conditions!tracer}}
+\subsection{\label{traceurs 3D limites}Boundary conditions\index{boundary conditions!scalar}}
 
-The boundary conditions of the tracers on the walls are:
+The boundary conditions of the scalars on the walls are:
 \begin{itemize}
 \item No-flux boundary condition \index{no-flux boundary condition}:
 \begin{equation}
   K\dfrac{\partial T}{\partial n}=0
 \end{equation}
-where the notation $\dfrac{\partial T}{\partial n}$ represents
+where the notation $\partial T/\partial n$ represents
 $\Grad T\cdot\vec{n}$, where $\vec{n}$
 is the perpendicular pointing outwards from the boundary.
 
@@ -951,30 +952,30 @@ In a numerical model one possibility is to let the density vary in the Navier--S
 Then the expression of the momentum equation is not modified but
 care must be taken when solving the Navier--Stokes equations that the density is a varying quantity.
 An alternative approach is to apply the so-called Boussinesq approximation for flows where
-$\dfrac{\Delta \rho}{\rho} << 1$,
+$\Delta \rho/\rho \ll 1$,
 which enables the treatment of buoyancy affecting the fluid motion by means of the gravity term
 only\footnote{The upper limit for the Boussinesq approximation validity is considered
-in~\cite{Viollet1997} to be $\dfrac{\delta \rho}{\rho} <0.1$.}.
+in~\cite{Viollet1997} to be $\Delta \rho/\rho < 0.1$.}.
 Then, the fluid density is considered as constant.\\
 
 The difference in density $\Delta\rho$ is then given by an equation of state which
-connects the reference density $\rho_0$ of the fluid to the tracers' concentrations of active tracers.
+connects the reference density $\rho_0$ of the fluid to the scalars' concentrations of active scalars.
 This equation of state has the form:%
 \begin{equation}
-\dfrac{\Delta\rho}{\rho_{o}}=f(T_{1},...,T_{i},...,T_{n})
+\dfrac{\Delta\rho}{\rho_{0}}=f(T_{1},...,T_{i},...,T_{n})
 \end{equation}
-where $T_{i}$ is the $i$th active tracer transported. The increase in density
+where $T_{i}$ is the $i$th active scalar transported. The increase in density
 is proportional to the differences in concentration, by the intermediary of
 volumetric expansion coefficients $\beta_{i}$:%
 \begin{equation}\label{eq:boussinesq_density_variation}
-\dfrac{\Delta\rho}{\rho_{o}}=-\sum\limits_{i}\beta_{i}\left(  T_{i}-T_{i}%
+\dfrac{\Delta\rho}{\rho_{0}}=-\sum\limits_{i}\beta_{i}\left(  T_{i}-T_{i}%
 ^{0}\right)  _{i}%
 \end{equation}
 where $\beta_{i}$ can be positive (temperature) or negative (salinity, sediment in suspension).
-$T_{i}^{0}$ is the reference value of the tracer $i$.
+$T_{i}^{0}$ is the reference value of the scalar $i$.
 
 \begin{CommentBlock}{Remark:}
-In TELEMAC-3D, there are several implemented density laws. By default the reference density
+In \telemac{3d}, there are several implemented density laws. By default the reference density
 is the one of fresh water at 4$^\circ$C: 999.972kg~m$^{-3}$. The density law 1
 corresponds to variations due to the temperature only, with an expansion coefficient
 $\beta=-7.10^{-6}{}^\circ C^{-1}$  (it is thus a contraction coefficient).
@@ -1002,11 +1003,11 @@ developed to the first order:% and the density difference is assumed to only imp
   \approx & \dfrac{1}{\rho_0}\left(1-\dfrac{\Delta\rho}{\rho_0}\right)\Grad p
   %\notag \\
   %\approx & g\left(1 - \dfrac{\Delta \rho}{\rho_0}\right)\Grad \eta
-  %+ g\Grad \left(\int_z^\eta\dfrac{\Delta\rho}{\rho_0}dz\right)
+  %+ g\Grad \left(\int_z^\eta\dfrac{\Delta\rho}{\rho_0}~dz\right)
   \label{eq:grad_pres}
 \end{align}
 
-The second line is a obtained by developing $1/(1+\dfrac{\Delta\rho}{\rho_0}) $ to the first order in $\Delta\rho/\rho_0$.
+The second line is a obtained by developing $1/(1+\Delta\rho/\rho_0)$ to the first order in $\Delta\rho/\rho_0$.
 %The third line is obtained by ignoring the second order terms in $\Delta\rho/\rho_0$.
 It is then supposed that the density variations only intervene through the gravity term involved in the hydrostatic pressure.
 The latter is defined by:
@@ -1027,7 +1028,7 @@ from which one obtains the expression of the hydrostatic pressure at elevation $
 
 \begin{equation}
 p_h=p_{atm}+\rho_{0}g\left(  \eta-z\right)  +\rho_{0}g\int\nolimits_{z}^{\eta%
-}\dfrac{\Delta\rho}{\rho_{0}}dz^{\prime} \label{valeurdep}%
+}\dfrac{\Delta\rho}{\rho_{0}}~dz^{\prime} \label{valeurdep}%
 \end{equation}
 The equation \eqref{eq:grad_pres} thus becomes:
 \begin{equation}
@@ -1037,22 +1038,22 @@ and replacing $p_h$ by its expression:
 \begin{equation}
 \left\{\begin{array}{l}
 \dfrac{1}{\rho}\dfrac{\partial p}{\partial x} \approx g\left(1 - \dfrac{\Delta \rho}{\rho_0}\right)\dfrac{\partial \eta}{\partial x}
-+ g\dfrac{\partial}{\partial x} \left(\displaystyle{\int_z^\eta}\dfrac{\Delta\rho}{\rho_0}dz\right)+ \dfrac{1}{\rho_0}\dfrac{\partial p_d}{\partial x}\medskip \\
++ g\dfrac{\partial}{\partial x} \left(\displaystyle{\int_z^\eta}\dfrac{\Delta\rho}{\rho_0}~dz\right)+ \dfrac{1}{\rho_0}\dfrac{\partial p_d}{\partial x}\medskip \\
 \dfrac{1}{\rho}\dfrac{\partial p}{\partial y} \approx g\left(1 - \dfrac{\Delta \rho}{\rho_0}\right)\dfrac{\partial \eta}{\partial y}
-+ g\dfrac{\partial}{\partial y} \left(\displaystyle{\int_z^\eta}\dfrac{\Delta\rho}{\rho_0}dz\right)+ \dfrac{1}{\rho_0}\dfrac{\partial p_d}{\partial y}\medskip \\
++ g\dfrac{\partial}{\partial y} \left(\displaystyle{\int_z^\eta}\dfrac{\Delta\rho}{\rho_0}~dz\right)+ \dfrac{1}{\rho_0}\dfrac{\partial p_d}{\partial y}\medskip \\
 \dfrac{1}{\rho}\dfrac{\partial p}{\partial z} \approx - g + \dfrac{1}{\rho_0}\dfrac{\partial p_d}{\partial z}\\
 \end{array}\right.
   \label{eq:grad_pres_hyd}
 \end{equation}
-In the third line, the terms involving $\left(\dfrac{\Delta \rho}{\rho_0}\right)^2$ were neglected (second order terms).
+In the third line, the terms involving $\left(\Delta \rho/\rho_0\right)^2$ were neglected (second order terms).
 
-The terms of \eqref{eq:grad_pres_hyd} that involve the quantity $\dfrac{\Delta\rho}{\rho_0}$
+The terms of \eqref{eq:grad_pres_hyd} that involve the quantity $\Delta\rho/\rho_0$
 are grouped with the momentum buoyancy forces in the source term $\vec{F}$ of the equation \eqref{eq:MomentumRef}; therefore:
 
 \begin{equation}\left\{\begin{array}{l}
   \tilde{\vec{F}}_{2D} = \vec{F}_{2D}
   - g\dfrac{\Delta\rho}{\rho_0}\Grad_{2D}\eta
-  + g\Grad_{2D}\left(\displaystyle{\int_z^\eta}\dfrac{\Delta\rho}{\rho_0}dz\right) \\
+  + g\Grad_{2D}\left(\displaystyle{\int_z^\eta}\dfrac{\Delta\rho}{\rho_0}~dz\right) \\
     \tilde{F}_{z} = F_{z}\end{array}\right.
   \label{eq:buoyancyTerms}
 \end{equation}
@@ -1067,13 +1068,13 @@ The momentum equation then becomes:
 \begin{equation}
       \rho_0\dfrac{\partial \vec{u} }{\partial t}
       + \rho_0\left(\vec{u}\cdot\vec{\nabla}\right)\vec{u} = - \vec{\nabla} p
-      + \vec{\nabla} \cdot \left(2\mu_E \vec{S}\right) + \rho\vec{g} + \rho_0\vec{F}
+      + \vec{\nabla} \cdot \left(\mu_E \Grad \vec{u}\right) + \rho\vec{g} + \rho_0\vec{F}
 \end{equation}
 with $\rho$ written as: $\rho = \rho_0 + \Delta \rho$, the above equation divided by $\rho_0$ becomes:
 \begin{equation}
       \dfrac{\partial \vec{u} }{\partial t}
       + \left(\vec{u}\cdot\vec{\nabla}\right)\vec{u} = - \dfrac{1}{\rho_0}\vec{\nabla} p
-      + \dfrac{1}{\rho_0}\vec{\nabla} \cdot \left(2\mu_E \vec{S}\right) + \vec{g}
+      + \dfrac{1}{\rho_0}\vec{\nabla} \cdot \left(\mu_E \Grad \vec{u}\right) + \vec{g}
       + \dfrac{\Delta \rho}{\rho_0}\vec{g} + \vec{F}
 \end{equation}
 Then, the buoyancy terms only affect the z-equation and considering the law \eqref{eq:boussinesq_density_variation} for
@@ -1093,7 +1094,7 @@ case were done, where no significant difference was observed between the two for
 \index{heat}}
 
 Two models to compute heat exchange between water and atmosphere are available
-in TELEMAC-3D: a linearised formula of the balance of heat exchange fluxes at
+in \telemac{3d}: a linearised formula of the balance of heat exchange fluxes at
 the free surface that is first described below and a model that computes the
 complete balance of exchanged fluxes then described.\\
 
@@ -1108,7 +1109,7 @@ The heat flux leaving the liquid domain is written as:
 \Phi=-\rho C_{P\,}K\,\Grad T.\vec{n}=-\rho
 C_{P\,}K\dfrac{\partial T}{\partial z}%
 \end{equation}
-with $C_{P}=4180\,$J/kg/${^{\circ}}$C. Recall that $K$ is the coefficient
+with $C_{P}=4180\,$J/kg/${^{\circ}}$C. Recall that $K$ (m$^2$s$^{-1}$ is the coefficient
 of molecular heat diffusion in water.
 
 By equating the two formulations, one deduces the boundary conditions:%
@@ -1120,18 +1121,18 @@ T-T_{air}\right)
 The coefficient $A$ should include phenomena like radiation, convection of air
 in contact with water and latent heat produced by evaporation of water. Sweers
 \cite{sweers76} expresses the coefficient $A$, in W/m$^{2}$/${^{\circ}}$C,
-according to the temperature of water $T$ and the wind velocity $w$ measured
+according to the temperature of water $T$ and the wind velocity $u_{wind}$ measured
 at the point under consideration, in m/s:%
 
 \begin{equation}
-\label{sweers}A=(4.48+0.049T)+2021.5\,b\,(1+w)\,(1.12+0.018\,T+0.00158\,T^{2})
+\label{sweers}A=(4.48+0.049T)+2021.5\,b\,(1+u_{wind})\,(1.12+0.018\,T+0.00158\,T^{2})
 \end{equation}
 
 The parameter $b$ varies depending on the location. Its average value on the
 shores of the Channel and of the Atlantic is 0.0025. It is higher in the
 Mediterranean, where it reaches approximately 0.0035. \newline
 
-A much more elaborated model is implemented in TELEMAC-3D. This module
+A much more elaborated model is implemented in \telemac{3d}. This module
 calculates the complete balance of exchanged fluxes involved:
 
 \begin{itemize}
@@ -1144,7 +1145,7 @@ calculates the complete balance of exchanged fluxes involved:
 
 Whereas the long wave radiation (atmospheric radiation $RA$) is absorbed in
 the first centimetres of the water column, the short wave radiation (solar
-radiation $RS$) penetrates the water column. Evaporation is calculated by TELEMAC-3D.
+radiation $RS$) penetrates the water column. Evaporation is calculated by \telemac{3d}.
 Heat exchanges with the atmosphere are taken into account at two levels:
 \begin{itemize}
 \item the complete balance of exchanged fluxes at the free surface is
@@ -1277,7 +1278,7 @@ where:
 \item $AA$ ($\mathrm{{W}.m^{-2}}$) and $BB$ (dimensionless) are coefficients
 related to luminosity and sky colour and have to be chosen with respect to the
 considered area. Three possibilities are suggested (see the table \ref{tab_sky_type}%
-) but the mean values are used by default in TELEMAC-3D,
+) but the mean values are used by default in \telemac{3d},
 \item $h$ is the angular height of the sun (rad), which depends on the latitude and
 longitude of the location and changes with day and hour,
 %\item $C$ is the nebulosity (tenths). Some meteorological services like
@@ -1376,7 +1377,7 @@ then considered, with a roughness length of $z_{0} =
 0.0002~\mathrm{{m}}$. This leads to $u_{2} = 0.85 u_{10}$. This value
 of 0.85 (or the roughness length) may be changed if needed.
 \begin{equation}
-u_{2} = \dfrac{u_{10}\log(\dfrac{2}{z_{0}})}{\log(\dfrac{10}{z_{0}})}%
+u_{2} = \dfrac{u_{10}\log\left(\dfrac{2}{z_{0}}\right)}{\log\left(\dfrac{10}{z_{0}}\right)}%
 \end{equation}
 
 
@@ -1386,7 +1387,7 @@ u_{2} = \dfrac{u_{10}\log(\dfrac{2}{z_{0}})}{\log(\dfrac{10}{z_{0}})}%
   \index{turbulence}%
 }
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-When the Reynolds number\index{Reynolds!number}, defined as $Re=\dfrac{UL}{\nu}$, where $U$ and $L$ are a characteristic velocity
+When the Reynolds number\index{Reynolds!number}, defined as $Re=UL/\nu$, where $U$ and $L$ are a characteristic velocity
 and length scale of the flow, becomes greater than around 2000, physical quantities
 like the velocity and the pressure show rapid variations in time and space. The value
 2000 is actually an order of magnitude, valid for canals, and varies greatly
@@ -1426,7 +1427,8 @@ Applying the Reynolds average operator to the Navier--Stokes equations~\eqref{eq
   \left\{
     \begin{array}{l}
       \nabla \cdot \overline{\vec{u}} = 0 \medskip \\
-      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \overline{p} + \dfrac{1}{\rho} \vec{\nabla} \cdot \left(\mu \left[\vec{\nabla} \overline{\vec{u}} + (\vec{\nabla} \overline{\vec{u}})^T\right]\right)+ \vec{g}-\vec\nabla \cdot \vec{R} + \tilde{\vec{F}}\\
+      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \overline{p} + \dfrac{1}{\rho} \vec{\nabla} \cdot \left(\mu \Grad \overline{\vec{u}} \right)
+      + \vec{g}-\vec\nabla \cdot \vec{R} + \tilde{\vec{F}}\\
     \end{array}
   \right.
 \end{equation}
@@ -1458,17 +1460,17 @@ $k$ is the kinetic energy of the fluctuating velocity field per unit mass (calle
   k=\dfrac{1}{2} tr \vec R=\dfrac{1}{2}\overline{|\vec{u}'|^2}
 \end{equation}
 and $\nu_T$ is the eddy viscosity.
-With this model the RANS equations are written as:
+With this model, and neglecting again the term $\BDiv \left(\mu_E\Grad \vec{u}^T\right)$, the RANS equations are written as:
 \begin{equation}\label{eq:Reynolds_k}
   \left\{
     \begin{array}{l}
       \nabla \cdot \overline{\vec{u}} = 0 \medskip \\
-      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \tilde p + \dfrac{1}{\rho} \vec{\nabla} \cdot \left[2\mu_E\vec S\right]+ \vec{g} + \tilde{\vec{F}}\\
+      \dfrac{\partial \overline{\vec{u}} }{\partial t} + (\overline{\vec{u}} \cdot \Grad)\overline{\vec{u}}=-\dfrac{1}{\rho} \vec{\nabla} \tilde p + \dfrac{1}{\rho} \vec{\nabla} \cdot \left[\mu_E\Grad \vec{u}\right]+ \vec{g} + \tilde{\vec{F}}\\
     \end{array}
   \right.
 \end{equation}
-where $\tilde p = \overline{p}+\dfrac{2}{3}\rho k$ and $\mu_E=\mu+\mu_T$ is an effective viscosity, with $\mu_T = \rho \nu_T$.
-The remaining task is then to build a model for the eddy viscosity computation.
+where $\tilde p = \overline{p}+2/3 \rho k$ and $\mu_E=\mu+\mu_T$ is an effective viscosity, with $\mu_T = \rho \nu_T$.
+The remaining task is then to build a model for the eddy viscosity computation.\\
 
 A variety of models is available to compute the eddy viscosity, from the simplest and coarsest
 (zero equation or one equation models) to more complex ones like the $k-\epsilon$ model or even
@@ -1511,7 +1513,7 @@ the vertical direction, or when dispersion along the vertical is taken into acco
 %where $\mu_k$ is defined as $\mu_k = \mu+\dfrac{\mu_T}{\sigma_k}$, $\sigma_k$ being a model constant.
 
 \begin{CommentBlock}{Remark:}
-  In the tracer equation \eqref{eq:transport_scalaire}, an additional correlation
+  In the scalar equation \eqref{eq:transport_scalaire}, an additional correlation
   term appears: $-\overline{u_{i}^{^{\prime}}T^{\prime}}$.
   The Boussinesq model is then expressed by the formula:%
   \begin{equation}
@@ -1522,13 +1524,13 @@ the vertical direction, or when dispersion along the vertical is taken into acco
   it would be the turbulent Schmidt number, $\sigma_{T}$).
   The turbulent Prandtl and Schmidt numbers range generally between 0.8
   and 1.2 depending on the flow, but other values are sometimes favoured,
-  particularly in the presence of sediments. In TELEMAC-3D they are supposed equal
+  particularly in the presence of sediments. In \telemac{3d} they are supposed equal
   to each other and with a constant value in the flow. This value can be
   chosen by the user: by default it is taken equal to 1.
   The transport--diffusion equation for a scalar,  \eqref{eq:transport_scalaire}, then becomes:
   \begin{equation}\label{eq:transport_scalaire_turb}
     \dfrac{\partial T}{\partial t}+\left(\vec{u}\cdot\Grad\right) T =
-    \Div\left(K_E\Grad(T)\right)+Q
+    \Div\left(K_E\Grad T\right)+Q
   \end{equation}
   where:
   \begin{equation}
@@ -1540,8 +1542,7 @@ the vertical direction, or when dispersion along the vertical is taken into acco
   \end{equation}
 \end{CommentBlock}
 
-We shall now examine, in increasing complexity, the different turbulent models
-used in TELEMAC-3D.
+We shall now examine, in increasing complexity, the various turbulence models available in \telemac{3d}.
 The different models presented later will differ by the value $\nu_T$ that they provide. In some
 cases, in order to take into account the effect of dispersion, turbulent
 viscosity will be considered as an anisotropic quantity, with different values
@@ -1622,7 +1623,7 @@ It is obtained by a hypothesis of equilibrium turbulence
   along the vertical:}
 
 still according to the Prandtl model, applied this time along the vertical,
-the model provides vertical viscosities to be used for velocities or tracers:%
+the model provides vertical viscosities to be used for velocities or scalars:%
 
 \begin{equation}
   \nu_{z}=f(Ri)\,L_{m}^{2}\sqrt{\left(  \dfrac{\partial u}{\partial z}\right)
@@ -1643,7 +1644,7 @@ where:%
 \end{equation}
 is the Richardson number. $f$ and $f_{T}$ are the damping functions%
 \index{damping functions}
-of the velocity and tracer which help to refine the model and adapt it to
+of the velocity and scalar which help to refine the model and adapt it to
 special cases, particularly for stratifications. If the stratification
 is stable, which corresponds to a positive Richardson number,
 $f$ is near zero. If the stratification is unstable, which
@@ -1659,18 +1660,18 @@ the Richardson number. By choosing the models described in reference
 functions of velocity and temperature. The function defined for temperature
 does not exceed 1 for $R_{i}=0$ but it does for the velocity. So there is a
 turbulent Prandtl number different from 1 in a neutral situation ($Ri=0$). In
-the case of a tracer, different from a temperature, other damping functions
+the case of a scalar, different from a temperature, other damping functions
 can be used. For example:
 \begin{equation}
 f(Ri)=\left(  1+a\,Ri\right)  ^{b}%
 \end{equation}
-$a$ and $b$ being two constants depending on the nature of the tracer. This is
+$a$ and $b$ being two constants depending on the nature of the scalar. This is
 a totally empirical law, but it is sometimes used in the presence of sediment.
 
 \begin{figure}[H]%
   \centering
   \includegraphics[scale = 0.5, trim=0 0 200 50, clip]{graphics/richardson.pdf}
-  \caption{Damping functions on the velocity and tracer}
+  \caption{Damping functions on the velocity and scalar}
   \label{figure6}%
 \end{figure}
 
@@ -1791,7 +1792,7 @@ The transport equation on $k$ is obtained by taking the trace of the transport e
 \end{equation}
 where $\mathbb P$ is a production term whose definition is ~\mbox{$\mathbb P=-\vec{R}\!:\!\vec{S}$}.
 By using the Boussinesq model~\eqref{eq:Boussinesq}, it can be written as%
-\footnote{Strictly speaking, the term $-\dfrac{2}{3}k \nabla \cdot \vec u$ should be taken into account for flows that are not truly incompressible.}:
+\footnote{Strictly speaking, the term $-2/3 k \nabla \cdot \vec u$ should be taken into account for flows that are not truly incompressible.}:
 \begin{equation}\label{eq:production}
   \mathbb P = \nu_T S^2
 \end{equation}
@@ -1805,7 +1806,7 @@ which yields:
 \begin{equation}
 \mathbb{G}=-\beta\dfrac{\nu_T}{Pr_T}g\dfrac{\partial \overline{T}}{\partial z}%
 \end{equation}
-with $\beta=-\dfrac{1}{\rho}\dfrac{\partial\rho}{\partial \overline{T}}$, $Pr_T$ being the turbulent
+with $\beta=-1/\rho(\partial\rho/\partial \overline{T})$, $Pr_T$ being the turbulent
 Prandtl number.\index{Prandtl}%
 In~\eqref{eq:kEquation}, $\vec{Q}^k$ is the flux of $k$, which represents a transport of
 kinetic and potential energy by the eddies and the molecular viscosity.
@@ -1813,12 +1814,12 @@ The flux of $k$ can be modelled through a diffusion term:
 \begin{equation}
   \nabla \cdot \vec{Q}^k = \dfrac{1}{\rho}\nabla \cdot \left(\mu_k \vec \nabla k\right)
 \end{equation}
-where $\mu_k$ is defined as $\mu_k = \mu+\dfrac{\mu_T}{\sigma_k}$, $\sigma_k$ being a model constant.
+where $\mu_k$ is defined as $\mu_k = \mu+\mu_T/\sigma_k$, $\sigma_k$ being a model constant.
 On the other hand, $\epsilon$ corresponds to a dissipation of turbulent kinetic energy (transformed into thermal energy) due to the viscosity, defined as:
 \begin{equation}
   \epsilon = \nu \sum_i\sum_j\overline{\left(\dfrac{\partial u'_i}{\partial x_j}\right)^2}
 \end{equation}
-where $\dfrac{\partial u'_i}{\partial x_j}$  denotes the derivative of the $ith$ component of $\vec u'$ with respect to the $jth$ coordinate.
+where $\partial u'_i/\partial x_j$  denotes the derivative of the $i$th component of $\vec u'$ with respect to the $j$th coordinate.
 Although it is possible to write an exact transport equation on $\epsilon$, the latter includes complex terms that cannot be explicitly calculated.
 This is why, in the $k-\epsilon$ model $\epsilon$ is computed through a simplified equation that reproduces the $k$ equation:
 \begin{equation}\label{eq:epsilonEquation}
@@ -1826,7 +1827,7 @@ This is why, in the $k-\epsilon$ model $\epsilon$ is computed through a simplifi
 C_{1\epsilon}\dfrac{\epsilon}{k}\left(\mathbb P+(1-C_{3\epsilon})\mathbb G\right)  -C_{2\epsilon}\dfrac{\epsilon^2}{k}
 + \dfrac{1}{\rho}\Div \left(\mu_\epsilon \vec \nabla \epsilon\right)
 \end{equation}
-where $\mu_\epsilon$ is defined as: $\mu_\epsilon = \mu+\dfrac{\mu_T}{\sigma_\epsilon}$, $\sigma_\epsilon$ being a constant.
+where $\mu_\epsilon$ is defined as: $\mu_\epsilon = \mu+\mu_T/\sigma_\epsilon$, $\sigma_\epsilon$ being a constant.
 $C_{1\epsilon}$ and $C_{2\epsilon}$ are also constants of the model (see the table~\ref{epsilon}).
 The equation~\eqref{eq:epsilonEquation} has no theoretical background but relies on empirical considerations. The constant $C_{3\epsilon}$ was introduced in order to represent the fact that stable stratifications
 weaken turbulence. It is thus taken as equal to one if $\mathbb G$ is negative, and zero otherwise.
@@ -1842,7 +1843,7 @@ This yields a linear-quadratic model for the production%
 \begin{equation}\label{eq:P}
 \mathbb P = \text{min}\left(\sqrt{C_\mu} k S, \nu_T S^2 \right)
 \end{equation}
-Another issue is that the size of the large eddies, given by $L_t \sim \dfrac{k^{3/2}}{\epsilon}$, may be predicted arbitrarily large, which is not physical since $L_t$ should
+Another issue is that the size of the large eddies, given by $L_t \sim k^{3/2}/\epsilon$, may be predicted arbitrarily large, which is not physical since $L_t$ should
 be bounded at least by $L$, the characteristic size of the flow.
 To remedy this issue, Yap~\cite{Yap1987} proposed a modification of the $C_{2\epsilon}$ coefficient in order to increase the dissipation of turbulent kinetic energy:
 \begin{equation}\label{eq:Cepsilon2_Yap}
@@ -1850,13 +1851,13 @@ To remedy this issue, Yap~\cite{Yap1987} proposed a modification of the $C_{2\ep
 \end{equation}
 
 \begin{CommentBlock}{Remark:}
-By default the Yap treatment for $C_{2\epsilon}$ is not activated in TELEMAC-3D.
+By default the Yap treatment for $C_{2\epsilon}$ is not activated in \telemac{3d}.
 This choice of option is hard-coded in the routine CSTKEP.f at the line 183.
 \end{CommentBlock}
 
 The Kolmogorov dimensional analysis~\cite{Kolmogorov1991} leads to a definition of the eddy viscosity as a function of $k$ and $\epsilon$,
 which corresponds to the fact that the large turbulent eddies are the ones that most interact with the mean flow.
-$\nu_T$ is thus written as proportional to the length scale of the large eddies, $L_t \sim \dfrac{k^{3/2}}{\epsilon}$, which yields:
+$\nu_T$ is thus written as proportional to the length scale of the large eddies, $L_t \sim k^{3/2}/\epsilon$, which yields:
 \begin{equation}\label{eq:nut}
 \nu_T = C_\mu \dfrac{k^2}{\epsilon}
 \end{equation}
@@ -1882,8 +1883,8 @@ All these constants are summarised in the table \ref{epsilon}.%
 \item {It is the equilibrium hypothesis between the creation of turbulence and
 dissipation which leads to the mixing length model%
 \index{mixing length model}%
-. Actually, by assuming $P=\epsilon$, and as $\nu_T\approx\dfrac{k^{2}%
-}{\epsilon}$, we immediately find $\nu_T\approx\dfrac{k^{2}}{P}$. Also
+. Actually, by assuming $\mathbb P=\epsilon$, and as $\nu_T\approx k^{2}/\epsilon$,
+we immediately find $\nu_T\approx k^{2}/\mathbb P$. Also
 $\nu_T\approx\sqrt{k}L_{t}$, where $L_{t}$ is the characteristic size of
 vortices. We get:
 \[\nu_T^{2}\approx\dfrac{k^{2}}{2S_{ij}S_{ij}}\]
@@ -1892,7 +1893,7 @@ the first one, member by member, we finally get:%
 
 \[\nu_T\approx L_{t}^{2}\sqrt{2S_{ij}S_{ij}}\]
 }
-\item{In internal flow modelling, the term $-\dfrac{2}{3}k\,\delta_{ij}$ is often
+\item{In internal flow modelling, the term $-2/3 \, k\,\delta_{ij}$ is often
 omitted because it plays the same role as pressure. If we want to have the
 true pressure, it is not possible to integrate this term which should thus
 appear in numerical resolution.
@@ -1945,14 +1946,14 @@ $\nu$ being replaced by $\nu_T$.
 
 without additional information on the value of $k$ and $\epsilon$ at a
 liquid boundary, a \textquotedblleft weak\textquotedblright\ condition is
-applied, i.e. $\nu_T\dfrac{\partial k}{\partial n}=0$ and
-$\nu_T\dfrac{\partial\epsilon}{\partial n}=0$. Such a condition can, however, give
+applied, i.e. $\nu_T(\partial k/\partial n)=0$ and
+$\nu_T(\partial\epsilon/\partial n)=0$. Such a condition can, however, give
 rise to numerical problems at the entrance of a domain.
 
 \paragraph{Free-surface:}
 The treatment of boundary conditions on $k$ and $\epsilon$ at the free-surface
 is tricky since it is not clear what to do in this case.
-In TELEMAC-3D, the following is done:
+In \telemac{3d}, the following is done:
 \begin{itemize}
 \item the production term is considered quadratic at the free-surface:
 \begin{equation}
@@ -1962,12 +1963,12 @@ In TELEMAC-3D, the following is done:
 The later is calculated based on the definition of the friction
 velocity at the free-surface (obtained from the equation \eqref{eq:windstress}):
 \begin{equation}
-u_\ast|_{z=\eta}=\sqrt{a_{wind}\rho_{air}/\rho}~w
+u_\ast|_{z=\eta}=\sqrt{a_{wind}\rho_{air}/\rho}~u_{wind}
 \end{equation}
 and considering that $k$ is defined by $k=u_\ast^2/\sqrt{C_\mu}$. The value
 of $k$ at the free-surface is thus taken as:
 \begin{equation}
-k|_{z=\eta}=\left(\dfrac{a_{wind}\rho_{air}w^2/\rho}{\sqrt{C_\mu}}\right)^2
+k|_{z=\eta}=\left(\dfrac{a_{wind}\rho_{air}u_{wind}^2/\rho}{\sqrt{C_\mu}}\right)^2
 \end{equation}
 \end{itemize}
 
@@ -1997,7 +1998,7 @@ with the equations of scalar turbulent flux of temperature and salinity. Only
 this type of model is capable of really taking into account turbulence
 anisotropy by dropping the Boussinesq model. However, the triple
 correlations of the equations are difficult to model and the boundary
-conditions difficult to justify. This model has not been implemented in TELEMAC-3D yet.
+conditions difficult to justify. This model has not been implemented in \telemac{3d} yet.
 % To our knowledge, this is the reason why
 % there is still no industry-oriented application of this model in free surface hydrodynamics.
 
@@ -2025,7 +2026,7 @@ led to a sub-division of the near-wall region into three areas~\cite{Viollet2002
 \item the buffer layer: $8<y^+<30$
 \item the inertial sub-layer: $30<y^+<0.2e^+$
 \end{itemize}
-where $e^+$ is the dimensionless half-height of the channel, defined by $e^+=\dfrac{e u_{*}}{\nu}$ with $e$ the half-height.
+where $e^+$ is the dimensionless half-height of the channel, defined by $e^+=e u_{*}/\nu$ with $e$ the half-height.
 The turbulence is negligible in the viscous sub-layer while the viscous effects are small in the inertial sub-layer.
 In the latter, the velocity profile distribution along the normal to the wall follows a logarithmic law, so that this zone is also called the logarithmic zone.
 If the characteristic roughness size of the wall is greater
@@ -2059,7 +2060,7 @@ flow is:%
   \dfrac{u_\tau}{u_*}=\dfrac{1}{\kappa}\ln\left(  \dfrac{y}{y_{o}}\right)
   \label{logarrough}%
 \end{equation}
-where$\;y_{o}\approx\dfrac{k_{s}}{33}$.
+where$\;y_{o}\approx k_{s}/33$.
 The reference \cite{Viollet2002} contains theoretical justifications of these formulae.\\
 
 Directly simulating near-wall turbulence requires very fine
@@ -2079,13 +2080,13 @@ on a~'classical'~mesh, where the nodes located on the wall
 are treated in the same way as if they were shifted in the
 normal direction so as to be in the logarithmic zone, as for instance in~\cite{Kuzmin2007}.
 %This makes it possible to resolve the region with more than one or two points.
-This is done in TELEMAC-3D: the velocity at the wall is taken in the boundary layer at a distance $y$.
+This is done in \telemac{3d}: the velocity at the wall is taken in the boundary layer at a distance $y$.
 $y$ is arbitrarily chosen or made to depend on the local mesh size
 (\textit{e.g.} the edge point is at a distance from
 the real wall equal to 1/10th of the size of the mesh).
 Then, it is possible to specify the laws to be adopted in numerical
 simulations to compute $u_*$ at the walls.
-%In TELEMAC-3D, only the case of hydraulically rough flows
+%In \telemac{3d}, only the case of hydraulically rough flows
 %is considered (since in environmental flows, smooth regimes are
 %hardly ever encountered).
 
@@ -2126,7 +2127,7 @@ the variational formulation of the diffusion terms in finite elements.
 The bed shear stress condition will thus be ensured:
 \begin{itemize}
 \item Either by a turbulence model which will provide a formula for the stress
-  $\mu\dfrac{\partial\vec{u}_\tau}{\partial \vec{n}}$, based on the expression of
+  $\mu (\partial\vec{u}_\tau / \partial \vec{n}$, based on the expression of
   the roughness at the bed and flow in the vicinity of the bed. Most
   often, the turbulence model gives the shear velocity $u_{\ast}$, or the
   friction coefficient $C_{f}$.
@@ -2192,7 +2193,7 @@ This last empirical formula is not dimensionless and requires a strict respect
 of IS units.\\
 
 \begin{CommentBlock}{Remark:}
-In TELEMAC-3D, there are options relying on the prescription of a friction coefficient,
+In \telemac{3d}, there are options relying on the prescription of a friction coefficient,
 with association to the depth-averaged velocity, because it seemed important to be able to
 build a 3D model based on a 2D model without changing the calibration -- the Haaland, Chézy,
 Strickler and Manning options. The Nikuradse
@@ -2203,11 +2204,11 @@ It thus seems more appropriate than the depth-averaged models for the simulation
 \newpage
 \begin{CommentBlock}{Possible improvement for active scalars modelling:}
 %\subsubsection{Turbulent boundary conditions on the temperature}
-At the moment, in TELEMAC-3D there is no treatment for the temperature boundary condition
+At the moment, in \telemac{3d} there is no treatment for the temperature boundary condition
 when a Dirichlet condition is prescribed.
 However, the temperature gradients close to the walls may be large in
 turbulent mode, which generates turbulence as in the case of the velocity gradients.
-If one were to consider applications where the tracer come close to a solid boundary,
+If one were to consider applications where the scalar come close to a solid boundary,
 it would be necessary to impose a wall function on the temperature with the $k-\epsilon$ model.
 This is probably marginal but nevetheles the formulation is reported here.
 Considering a 1-D fully developed flow field and thermal field in a channel,
@@ -2222,7 +2223,7 @@ Integrating once more yields:
   \int_{T_w}^{\overline T} d\overline T = - Q_w \int_0^y\dfrac{dy}{K_T}
 \end{equation}
 where $T_w$ is the wall temperature. Defining the dimensionless variable
-$T^+ = \dfrac{(T_w-\overline T)u_*}{Q_w}$, the equation~\eqref{eq:temperatureIntegral} can be written as:
+$T^+ = (T_w-\overline T)u_*/Q_w$, the equation~\eqref{eq:temperatureIntegral} can be written as:
 \begin{equation}
   T^+ = \int_0^{y^+}\dfrac{\nu dy^+}{K_T}
 \end{equation}
@@ -2750,7 +2751,7 @@ Following Carlier \cite{Carlier1972} the head loss through parallel pillars is g
 \begin{equation}
 \Delta H_p = C_p \dfrac{U^2}{2g}
 \end{equation}
-where $C_p=\beta \left(\dfrac{Lp}{b}\right)^{4/3} \text{sin} \theta$  represents the head
+where $C_p=\beta \left(Lp/b\right)^{4/3} \text{sin} \theta$  represents the head
 loss coefficient due to the presence of pillars. $Lp$ is the thickness of the pillars, $b$
 the free thickness between two consecutive pillars and $\beta$
 a coefficient dependent on cross-shore section of the pillar.\\
@@ -2770,7 +2771,7 @@ Here an assumption is made when calculating the hydraulic radius since the
 code does not make any kind of backwater analysis to get the
 precise water depths that occur in the culvert (like Mike 11 does).
 \begin{table}[H]
-\caption{Different parameters for each type of flow to calculate the hydraulic radius in TELEMAC-3D.}
+\caption{Different parameters for each type of flow to calculate the hydraulic radius in \telemac{3d}.}
 \label{tab:culvert_tab3}
 \begin{center}\begin{tabular}{|c|c|c|}
 \hline
@@ -2872,27 +2873,27 @@ included in DELFT 3D is the way how the head loss coefficient is calculated.
 While in TELEMAC, the Carlier reference \cite{Carlier1972} was followed, in DELFT 3D they refer
 to experiments executed by Flanders Hydraulic Research.
 
-\subsubsection{Transport of tracers through culverts}
+\subsubsection{Transport of scalars through culverts}
 
 With the implementation of the culvert functionality,
 some modifications had to be done in the code such that
-it would be possible to model the passage of the tracer through the culvert structure.
+it would be possible to model the passage of the scalar through the culvert structure.
 Following the same idea implemented to model the flow through culverts,
-the concentration of the tracer in the model domain is assigned to source and sink terms
-for tracers. When the flow goes from the river to the floodplain,
-there is a source point in the floodplain with a tracer concentration equal to the one
-in the river. At the same time in the river there is a sink term with the same tracer
+the concentration of the scalar in the model domain is assigned to source and sink terms
+for scalars. When the flow goes from the river to the floodplain,
+there is a source point in the floodplain with a scalar concentration equal to the one
+in the river. At the same time in the river there is a sink term with the same scalar
 concentration. The opposite happens when the flow goes from the floodplain to the river.
-Please note that it is the tracer concentration that is assigned to the source term
-and not the tracer concentration per second.
+Please note that it is the scalar concentration that is assigned to the source term
+and not the scalar concentration per second.
 In its structure, TELEMAC deals with that concentration and associates it to the
 discharge and volume of fluid at the source terms.
-In order to take into account the transport of tracers in the model the
-user has only to specify in the steering file the keywords relative to the tracers.
+In order to take into account the transport of scalars in the model the
+user has only to specify in the steering file the keywords relative to the scalars.
 
-\subsection{Input data for TELEMAC-3D}
+\subsection{Input data for \telemac{3d}}
 
-In order to take culverts into account in TELEMAC-3D the user has to define in the
+In order to take culverts into account in \telemac{3d} the user has to define in the
 steering file two keywords: \\
 NUMBER OF CULVERTS \\
 CULVERTS DATA FILE\\
@@ -2953,7 +2954,7 @@ vector of the Earth can then be written as:
 \begin{equation}
 \vec{\Omega}=\Omega\vec{k}
 \end{equation}
-with $\Omega=\dfrac{2\pi}{T}$ where $T$ is equal to $86164$: the duration in seconds of the
+with $\Omega= 2\pi/T$ where $T$ is equal to $86164$: the duration in seconds of the
 sidereal day.\\
 
 Let $R_a$ be a fixed referential with its origin at the centre of the Earth and
@@ -3093,7 +3094,7 @@ is defined by:
 \begin{equation}
 \gamma=2\Omega\sin(\lambda)
 \end{equation}
-It is about equal to $10^{-4}$ at
+It is about equal to $10^{-4}s^{-1}$ at
 a latitude of 45$^\circ$N. The Coriolis forces have a significant impact on the
 fluid motion when their magnitude is of the same order as the inertia forces.
 This is measured by the Rossby number, that corresponds to the ratio between
@@ -3110,7 +3111,7 @@ It is however negligible in rivers and lakes (and even more so in kitchen sinks.
 
 \begin{CommentBlock}{Remark:}
 The term due to the vertical
-velocity is ignored in TELEMAC-3D; however, it may have some importance
+velocity is ignored in \telemac{3d}; however, it may have some importance
 in oceanic flows on the mesoscale, as pointed out by Mahadevan \textit{et al.} \cite{mahadevan96}.
 \end{CommentBlock}
 
@@ -3128,11 +3129,11 @@ The Arbitrary Lagrangian-Eulerian (ALE) formulation was developed in order to
 simplify the treatment of problems with moving boundaries, in particular
 for fluid-structure interaction problems and for flows with moving interfaces
 (see \cite{Hirt1974, Chan1975, Donea1981}, for example). It is reviewed and interpreted
-in a Finite Elements context, with a view of using it in TELEMAC-3D, in \cite{Decoene2006}.
+in a Finite Elements context, with a view of using it in \telemac{3d}, in \cite{Decoene2006}.
 In \cite{Decoene2009}, Decoene \textit{et al.} demonstrated the equivalence between the
 ALE formulation and the classical sigma-transform with a particular type of ALE mapping.
 They introduced a generalised form of the sigma transformation, which can now be used in
-TELEMAC-3D.
+\telemac{3d}.
 
 The idea of the ALE formulation is to define a reference configuration -- generally chosen
 to be fixed, and a mapping that gives the correspondence between the real domain and
@@ -3150,19 +3151,20 @@ since $\vec{x}$ may not be in the computational domain anymore at time $t^{n+1}$
 Throughout this document, the reference mesh is denoted by $\Omega^*$, and
 the fields in the reference mesh are denoted with a $*$ superscript.
 We denote by $\mathcal{A}^*$ the mapping that associates to each point $\vec{x}^*$ in $\Omega^*$ a
-point $\vec{x}$ in $\Omega$. Here, we dropped the time-dependence
+point $\vec{x}$ in $\Omega$, and $\mathcal{A}$ the mapping that associates to each point $\vec{x}$ in $\Omega$ a
+point $\vec{x}^*$ in $\Omega^*$. Here, we dropped the time-dependence
 in the notations to simplify, but keep in mind that $\Omega$ varies in time, as well as $\mathcal{A}^*$.
 $\vec{x}^*$ represents the coordinates in the reference domain.
-It is assumed in TELEMAC-3D that $\mathcal{A}^*$ is invertible with continuous inverse $\mathcal{A}$.
+It is assumed in \telemac{3d} that $\mathcal{A}^*$ is invertible with continuous inverse $\mathcal{A}$.
 
 \begin{WarningBlock}{Warning:}
-Note that this assumption makes it impossible for TELEMAC-3D to treat the breaking
+Note that this assumption makes it impossible for \telemac{3d} to treat the breaking
 of the free-surface based on this ALE formulation.
 \end{WarningBlock}
 
 The time-derivative of a field $f$ in the reference domain is
-denoted by $\left(\dfrac{\partial f}{\partial t}\right)_{x^*,y^*,z^*}(\vec{x},t)$.
-In TELEMAC-3D the mesh motion is only allowed along the vertical and in the
+denoted by $\left(\partial f/\partial t\right)_{x^*,y^*,z^*}(\vec{x},t)$.
+In \telemac{3d} the mesh motion is only allowed along the vertical and in the
 reference mesh, only the $z$ coordinate is modified.
 The other coordinates and time remain unchanged. In other words, $t^{\ast}=t
 $, $x^{\ast}=x$ and $y^{\ast}=y$.
@@ -3185,10 +3187,10 @@ determinant is then:
 J^*(x,y,z^*,t)=\left(\dfrac{\partial z}{\partial z^*}\right)_{x,y,t}
 \end{equation}
 
-In TELEMAC-3D, the domain motion is managed through the sigma transformation,
+In \telemac{3d}, the domain motion is managed through the sigma transformation,
 either in its classical or its generalised form.
 It is necessary here to introduce one notion of the space discretisation in
-TELEMAC-3D, which is that the mesh is structured on the vertical.
+\telemac{3d}, which is that the mesh is structured on the vertical.
 It is built as an extrusion of a 2D mesh along the vertical, then divided into layers.
 A transformation of the variable $z$ is then done for each layer,
 so that $z^*$ is equal to $0$ at the bottom of a layer and $1$ at the top.
@@ -3211,8 +3213,8 @@ This is an affine transformation giving a transformed domain $\Omega^{*} $.
 The elevations are shifted and multiplied by a coefficient $1/h$. For a
 function $f$, the volume integrals are thus modified in the following manner:%
 \begin{equation}
-\int_{\Omega} f d\Omega = \int_{\Omega^{\ast}}\left(\dfrac{\partial z}{\partial z^{\ast}}\right)_{x,y,t}
-f^{\ast}d\Omega^{\ast}=\int_{\Omega^{\ast}}h f^\ast d\Omega^{\ast}
+\int_{\Omega} f~d\Omega = \int_{\Omega^{\ast}}\left(\dfrac{\partial z}{\partial z^{\ast}}\right)_{x,y,t}
+f^{\ast}~d\Omega^{\ast}=\int_{\Omega^{\ast}}h f^\ast ~d\Omega^{\ast}
 \end{equation}
 \end{CommentBlock}
 
@@ -3348,8 +3350,8 @@ It ensures the conservation of the domain's volume when changing referentials an
 to be fulfilled in the discrete framework.
 %With this formula and using the equation \eqref{transfsig2bis}, the following relation is obtained:
 %\begin{equation}
-%\dfrac{d}{dt}\int_\Omega f(\vec{x},t)d\Omega = \int_\Omega
-%\left[\left(\dfrac{\partial f}{\partial t}\right)_{x,y,z^*}+f(\vec{x},t)\Div \vec{c}\right]d\Omega
+%\dfrac{d}{dt}\int_\Omega f(\vec{x},t)~d\Omega = \int_\Omega
+%\left[\left(\dfrac{\partial f}{\partial t}\right)_{x,y,z^*}+f(\vec{x},t)\Div \vec{c}\right]~d\Omega
 %\end{equation}
 
 %$\overrightarrow{W}_{mesh}$ will be the vector with components (0,0,$W_{mesh}
@@ -3661,19 +3663,20 @@ The Navier-Stokes equations are now written as follows, in the ALE framework,
 with the decomposition of $p$ into $p_h$ and $p_d$ and where $\rho$ is constant, equal to $\rho_0$:
 \begin{equation}
 \left\{\begin{array}{l}
-  \displaystyle{\dfrac{\partial \vec{u} }{\partial t} + ((\vec{u}-\vec{c}) \cdot \Grad) \vec{u} = -\dfrac{1}{\rho} \Grad (p_h+p_d) + \dfrac{1}{\rho} \vec{\Div} \left(\mu_E \left[\Grad \vec{u}
-      + \Grad \vec{u}^T\right]\right)+ \vec{g} + \vec{F}}\medskip\\
-  \displaystyle{p_h = g\rho(\eta-z) + p_0 + g\rho\int_z^\eta\dfrac{\Delta\rho}{\rho}dz}\medskip\\
+  \displaystyle{\dfrac{\partial \vec{u} }{\partial t} + ((\vec{u}-\vec{c}) \cdot \Grad) \vec{u} = -\dfrac{1}{\rho} \Grad (p_h+p_d) + \dfrac{1}{\rho} \BDiv \left(\mu_E \Grad \vec{u}\right)+ \vec{g} + \vec{F}}\medskip\\
+  \displaystyle{p_h = g\rho(\eta-z) + p_{atm} + g\rho\int_z^\eta\dfrac{\Delta\rho}{\rho}~dz}\medskip\\
   \displaystyle{\dfrac{\partial\eta}{\partial t}
-  + \DivD\left(\int_b^\eta\vec{u}_{2D}dz\right) = F_b} \medskip \\
+  + \DivD\left(\int_b^\eta\vec{u}_{2D}~dz\right) = F_b} \medskip \\
   \displaystyle{\Div \vec{u} = 0}
   \label{eq:NS_FS}
 \end{array}\right.
 \end{equation}
-
+Here we wrote the system in the real domain $\Omega$ but without specifying any time-evolution of the domain yet, otherwise
+the notations would be much more complex. Bear in mind that in the chapter \ref{Chapter4}, we will
+write the space-time discretisation of this system, written in a moving domain.
 From now on we define:
 \begin{align}
-  \vec{F}^{visc}= \dfrac{1}{\rho} \vec{\Div} \left(\mu_E \left[\Grad \vec{u} + \Grad \vec{u}^T\right]\right)
+  \vec{F}^{visc}= \dfrac{1}{\rho} \vec{\Div} \left(\mu_E \Grad \vec{u}\right)
   \label{eq:visc_forces}
 \end{align}
 
@@ -3687,8 +3690,8 @@ Let us expand the system of equations \eqref{eq:NS_FS} in order to seperate the 
     \notag \medskip\\
     \displaystyle{\dfrac{\partial w}{\partial t} = - ((\vec{u}-\vec{c})\cdot\Grad)w + F_z^{visc} - \dfrac{1}{\rho}\dfrac{\partial p_d}{\partial z} + F_z}
     \notag \medskip\\
-    \displaystyle{p_h = g\rho(\eta-z) + p_0 + g\rho\int_z^\eta\dfrac{\Delta\rho}{\rho}dz}\medskip\\
-    \displaystyle{\dfrac{\partial\eta}{\partial t} = - \DivD\left(\int_b^\eta\vec{u}_{2D}dz\right)+ F_b}
+    \displaystyle{p_h = g\rho(\eta-z) + p_{atm} + g\rho\int_z^\eta\dfrac{\Delta\rho}{\rho}~dz}\medskip\\
+    \displaystyle{\dfrac{\partial\eta}{\partial t} = - \DivD\left(\int_b^\eta\vec{u}_{2D}~dz\right)+ F_b}
     \notag \medskip\\
     \displaystyle{\Div\vec{u} = 0}
   \end{array}\right.
@@ -3696,11 +3699,10 @@ Let us expand the system of equations \eqref{eq:NS_FS} in order to seperate the 
 \end{equation}
 
 where the buoyancy terms are included in $\tilde{F}_x$ and $\tilde{F}_y$ (see the section \ref{sec:boussinesq}). Besides this system of equations, we also solve
-a tracer equation:
+a scalar equation:
 \begin{equation}
-\dfrac{\partial T}{\partial t}+\left((\vec{u}-\vec{c})\cdot\Grad\right)T - \Div\left(K_{E}
-\Grad(T)\right)+Q=0
-\label{eq:tracerEquation}
+\dfrac{\partial T}{\partial t}+\left((\vec{u}-\vec{c})\cdot\Grad\right)T - \Div\left(K_{E}\Grad T\right)+Q=0
+\label{eq:scalarEquation}
 \end{equation}
 
 \subsection{Navier--Stokes equations in Mercator projection%
