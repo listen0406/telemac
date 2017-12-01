@@ -41,14 +41,16 @@ files: bief_def.f
   sortie.f
   read_config.f
   bief_init.f
-  inclus.f
-  allblo.f
-  bief_nbmpts.f
-  first_all_biefobj.f
   bief_deallvec.f
   bief_deallmat.f
   deallblo.f
   bief_deallobj.f
+  outbief.f
+  dealmesh.f
+  inclus.f
+  allblo.f
+  bief_nbmpts.f
+  first_all_biefobj.f
   ov.f
   bief_nbpts.f
   bief_allvec.f
@@ -83,6 +85,7 @@ files: bief_def.f
   mxptel.f
   almesh.f
   bief_open_files.f
+  streamline.f
   twosum.f
   twoprod.f
   ov_comp.f
@@ -90,9 +93,6 @@ files: bief_def.f
   cmpobj.f
   ovd_2.f
   os.f
-  addtracer.f
-  bief_close_files.f
-  streamline.f
   jultim.f
   gregtim.f
   flux3dlim.f
@@ -512,6 +512,9 @@ files: bief_def.f
   algae_transp.f
   derive.f
   share_3d_fluxes.f
+  addtracer.f
+  bief_close_files.f
+  deall_bief.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -559,8 +562,6 @@ files: interface_hermes.f
   utils_vtk.F
   open_mesh.f
   open_bnd.f
-  close_bnd.f
-  close_mesh.f
   get_data_value.f
   get_data_var_list.f
   get_data_time.f
@@ -576,6 +577,8 @@ files: interface_hermes.f
   transfer_group_info.f
   lit.F
   ecri2.f
+  close_bnd.f
+  close_mesh.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -627,7 +630,6 @@ files: declarations_parallel.F
   p_iwrit.F
   p_iread.F
   p_imax.F
-  p_exit.F
   p_mpi_alltoallv.F
   p_mpi_type_get_extent.F
   p_mpi_type_create_struct.F
@@ -647,6 +649,7 @@ files: declarations_parallel.F
   p_ireadi.F
   p_iwriti.F
   p_imin.F
+  p_exit.F
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -654,9 +657,7 @@ files: declarations_sisyphe.f
   lecdon_split_outputpoints.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
-  read_sections_sisyphe.f
-  ad_get_sisyphe.F
-  point_sisyphe.f
+  deall_sisyphe.f
   interface_sisyphe_bedload.f
   interface_sisyphe_suspension.f
   interface_sisyphe.f
@@ -710,6 +711,7 @@ files: declarations_sisyphe.f
   noerod.f
   bilan_sisyphe.f
   init_constant.F
+  ad_get_sisyphe.F
   predes.f
   sis_arret.f
   condim_sisyphe.f
@@ -764,6 +766,8 @@ files: declarations_sisyphe.f
   init_zero.f
   entete_sisyphe.f
   sisyphe.F
+  read_sections_sisyphe.f
+  point_sisyphe.f
 
 [special]
 path: <root>|sources|utils|special
@@ -826,9 +830,6 @@ path: <root>|sources|telemac3d
 files: declarations_telemac3d.f
   interface_telemac3d.f
   point_telemac3d.f
-  nomvar_telemac3d.f
-  nomvar_2d_in_3d.f
-  lecdon_telemac3d.F
   phstat.f
   vermoy.f
   preres_telemac3d.f
@@ -960,16 +961,16 @@ files: declarations_telemac3d.f
   murd3d_pos.f
   cvdf3d.f
   telemac3d.F
+  deall_telemac3d.f
+  nomvar_telemac3d.f
+  nomvar_2d_in_3d.f
+  lecdon_telemac3d.F
   homere_telemac3d.f
 
 [tomawac]
 path: <root>|sources|tomawac
 files: declarations_tomawac.f
-  point_tomawac.f
   interface_tomawac.f
-  nomvar_tomawac.f
-  tomawac_constants.f
-  lecdon_tomawac.f
   preqt2.f
   tetmoy.f
   lecsui.f
@@ -1068,16 +1069,18 @@ files: declarations_tomawac.f
   anacos.f
   condiw.f
   wac.F
+  point_tomawac.f
+  nomvar_tomawac.f
+  tomawac_constants.f
+  lecdon_tomawac.f
 
 [waqtel]
 path: <root>|sources|waqtel
 files: interface_waqtel.f
   declarations_waqtel.f
-  point_waqtel.f
   fv_zones.F90
   fv_aed2_csv_reader.F90
   t3d_aed2.F90
-  nametrac_waqtel.F
   t3d_construct_aed2.F90
   exchange_with_atmosphere.f
   calcs3d_thermics.f
@@ -1102,4 +1105,6 @@ files: interface_waqtel.f
   calcs3d_thermicv.f
   calcs2d_eutro.f
   source_waq.F
+  point_waqtel.f
+  nametrac_waqtel.F
   lecdon_waqtel.f

@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac2d
 module: telemac2d
-liborder: special parallel hermes damocles bief nestor ad sisyphe tomawac rice2d stbtel waqtel telemac2d
+liborder: special hermes parallel damocles bief nestor ad sisyphe tomawac rice2d stbtel waqtel telemac2d
 name: telemac2d
 
 [ad]
@@ -43,6 +43,11 @@ files: bief_def.f
   bief.f
   read_submit.f
   sortie.f
+  streamline.f
+  bief_deallvec.f
+  bief_deallmat.f
+  deallblo.f
+  bief_deallobj.f
   cpstvc.f
   twosum.f
   twoprod.f
@@ -53,6 +58,13 @@ files: bief_def.f
   ov.f
   ov_2.f
   os.f
+  bief_nbpts.f
+  bief_nbmpts.f
+  bief_allvec.f
+  algae_transp.f
+  deall_bief.f
+  outbief.f
+  dealmesh.f
   read_dataset.f
   inclu2.f
   write_data.f
@@ -60,21 +72,12 @@ files: bief_def.f
   bief_desimp.f
   errmax.f
   read_mesh_info.f
-  streamline.f
-  bief_nbpts.f
   paraco.f
   parcom2.f
   parcom2_seg.f
   parcom.f
-  bief_nbmpts.f
-  bief_allvec.f
   jultim.f
   gregtim.f
-  bief_deallvec.f
-  bief_deallmat.f
-  deallblo.f
-  bief_deallobj.f
-  algae_transp.f
   dimens.f
   om2121.f
   bief_nbpel.f
@@ -668,6 +671,7 @@ files: declarations_sisyphe.f
   lecdon_split_outputpoints.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
+  deall_sisyphe.f
   interface_sisyphe_bedload.f
   interface_sisyphe_suspension.f
   interface_sisyphe.f
@@ -1005,6 +1009,7 @@ files: friction_def.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
   error_computation.F
+  deall_telemac2d.f
   homere_telemac2d.F
 
 [tomawac]

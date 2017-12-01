@@ -89,7 +89,6 @@ files: declarations_artemis.f
   art_corfon.f
   spd.f
   dirale.f
-  utimp_art.f
   calctm.f
   entart.f
   calres.f
@@ -97,6 +96,7 @@ files: declarations_artemis.f
   calueb2.f
   lecwac1.f
   condih.f
+  utimp_art.f
   spe.f
   perale.f
   artemis.f

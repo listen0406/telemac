@@ -313,6 +313,7 @@
       IF(INCLUS(COUPLING,'SISYPHE')) THEN
         CALL CONFIG_CODE(2)
         CALL BIEF_CLOSE_FILES(CODE2,SIS_FILES,MAXLU_SIS,.FALSE.)
+        CALL DEALL_SISYPHE
       ENDIF
 !
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
@@ -327,6 +328,9 @@
         CALL CONFIG_CODE(5)
         CALL BIEF_CLOSE_FILES(CODE5,ICE_FILES,MAXLU_ICE,.FALSE.)
       ENDIF
+
+      CALL DEALL_TELEMAC2D
+      CALL DEALL_BIEF
 !
 !-----------------------------------------------------------------------
 !

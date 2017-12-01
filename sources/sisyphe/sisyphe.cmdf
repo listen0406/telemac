@@ -29,6 +29,12 @@ files: bief_def.f
   sortie.f
   read_config.f
   bief_init.f
+  bief_deallvec.f
+  bief_deallmat.f
+  deallblo.f
+  bief_deallobj.f
+  outbief.f
+  dealmesh.f
   bief_open_files.f
   ov.f
   bief_nbpts.f
@@ -468,6 +474,8 @@ files: bief_def.f
   write_header.f
   write_mesh.f
   bief_close_files.f
+  algae_transp.f
+  deall_bief.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -611,6 +619,7 @@ files: declarations_sisyphe.f
   lecdon_split_outputpoints.f
   nomvar_sisyphe.f
   lecdon_sisyphe.f
+  deall_sisyphe.f
   read_sections_sisyphe.f
   ad_get_sisyphe.F
   point_sisyphe.f
