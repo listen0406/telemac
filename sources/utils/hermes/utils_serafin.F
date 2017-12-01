@@ -1991,11 +1991,101 @@
         SRF_OBJ_TAB(SRF_ID)%NVAR = NVAR
       END SUBROUTINE
 !***********************************************************************
+      PURE FUNCTION COMPUTE_NEXT
+!***********************************************************************
+!
+     &(N,H,W) RESULT(NX)
+!
+!***********************************************************************
+!brief    Helper function for IGETMI. Compute the next element to move.
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| N              |-->| CURRENT ELEMENT
+!| H              |-->| HEIGHT
+!| W              |-->| WIDTH
+!| NX             |<--| NEXT ELEMENT TO MOVE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+              INTEGER,INTENT(IN) :: N,H,W
+              INTEGER :: NX
+              NX = (MOD((N-1),H)*W + (N-1)/H)+1
+      END FUNCTION
+!***********************************************************************
+      SUBROUTINE IGETMI
+!***********************************************************************
+!
+     &(M, H, W)
+!
+!***********************************************************************
+!brief    Integer GEneral Transpose Matrix In-place
+!
+!         Perform an in-place transpose of a non-square matrix of
+!         integers stored in a single dimension array.
+!         The subroutine will use h*w bits of auxilary memory but that
+!         will be to the detriment of the execution time.
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| M              |<->| MATRIX TO TRANSPOSE
+!| H              |-->| HEIGHT
+!| W              |-->| WIDTH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        IMPLICIT NONE
+!
+        INTEGER, INTENT(INOUT) :: M(:)
+        INTEGER, INTENT(IN) :: H,W
+!
+        INTEGER INTEGER_SIZE,NUM_BYTES,BYTE_INDEX,BIT_INDEX
+        INTEGER NUM_BITS, NUM_INTS
+        INTEGER I,J,NX,START,TMP,TMP2
+        INTEGER, ALLOCATABLE :: MOVED(:)
+
+!
+#if defined NAGFOR
+        INTEGER_SIZE=4
+#else
+        INTEGER_SIZE=INT(SIZEOF(I))!SHOULD RETURN A VALUE BETWEEN
+                                   !4 OR 8,MAYBE MORE LATER, BUT IT WILL
+                                   !FIT INTO AN INT ANYWAY
+#endif
+        NUM_BITS=H*W
+        NUM_BYTES=NUM_BITS/8
+        NUM_INTS=NUM_BYTES/INTEGER_SIZE
+        NUM_INTS=NUM_INTS+1
+!
+        ALLOCATE(MOVED(NUM_INTS))
+        MOVED = 0
+!
+        DO J=2, (H*W)-1
+          !FIRST CHECK IF WE HAVE ALREADY MOVED THE NUMBER
+          BYTE_INDEX=J/BIT_SIZE(I) +1
+          BIT_INDEX=MOD(J,BIT_SIZE(I))
+          IF (BTEST(MOVED(BYTE_INDEX), BIT_INDEX )) CYCLE
+!
+          START=J
+          TMP=M(START)
+          I=COMPUTE_NEXT(START,H,W)
+          NX=COMPUTE_NEXT(I,H,W)
+          DO
+            TMP2=M(I)
+            M(I)=TMP
+!
+            !MARK THE NUMBER AS MOVED
+            BYTE_INDEX=I/BIT_SIZE(I) +1
+            BIT_INDEX=MOD(I,BIT_SIZE(I))
+            MOVED(BYTE_INDEX)=IBSET(MOVED(BYTE_INDEX),BIT_INDEX)
+!
+            I=NX
+            NX=COMPUTE_NEXT(NX,H,W)
+            TMP=TMP2
+            IF(I==START) EXIT
+          END DO
+          M(I)=TMP
+        END DO
+        DEALLOCATE(MOVED)
+      END SUBROUTINE
+!***********************************************************************
       SUBROUTINE SET_MESH_SRF
 !***********************************************************************
 !
      &(FFORMAT,FILE_ID,MESH_DIM,TYPELT,NDP,NPTFR,NPTIR,NELEM,NPOIN,
-     & IKLE,IPOBO,KNOLG,X,Y,NPLAN,DATE,TIME,IERR)
+     & IKLE,IPOBO,KNOLG,X,Y,NPLAN,DATE,TIME,IERR,IN_PLACE)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -2018,7 +2108,7 @@
 !| NPTIR          |-->| NUMBER OF INTERFACE POINT
 !| NELEM          |-->| NUMBER OF ELEMENT IN THE MESH
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| IKLE           |-->| CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
+!| IKLE           |<->| CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
 !| IPOBO          |-->| IS A BOUNDARY POINT ? ARRAY
 !| KNOLG          |-->| LOCAL TO GLOBAL NUMBERING ARRAY
 !| X              |-->| X COORDINATES OF THE MESH POINTS
@@ -2044,11 +2134,12 @@
         INTEGER,               INTENT(IN) :: NPTIR
         INTEGER,               INTENT(IN) :: NELEM
         INTEGER,               INTENT(IN) :: NPOIN
-        INTEGER,               INTENT(IN) :: IKLE(NDP*NELEM)
+        INTEGER,               INTENT(INOUT) :: IKLE(NDP*NELEM)
         INTEGER,               INTENT(IN) :: IPOBO(*)
         INTEGER,               INTENT(IN) :: KNOLG(*)
         DOUBLE PRECISION,      INTENT(IN) :: X(NPOIN),Y(NPOIN)
         INTEGER,               INTENT(OUT) :: IERR
+        LOGICAL, OPTIONAL,     INTENT(IN) :: IN_PLACE
         !
         INTEGER(KIND=K8) :: MY_POS
         INTEGER :: I,SRF_ID,IKLES_SIZE,IELEM,IPLAN
@@ -2057,6 +2148,13 @@
         !
         INTEGER(KIND=K4) :: TMP(10), TAG
         INTEGER(KIND=K4), ALLOCATABLE :: IKLES(:)
+        LOGICAL :: TRANSPOSE_IN_PLACE
+        !
+        IF(PRESENT(IN_PLACE)) THEN
+          TRANSPOSE_IN_PLACE=IN_PLACE
+        ELSE
+          TRANSPOSE_IN_PLACE=.FALSE.
+        END IF
         !
         CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
         CALL CHECK_CALL(IERR,'GET_MESH_SRF:GET_OBJ')
@@ -2162,16 +2260,22 @@
 !         nelem*2=(nelem/3)*6
           IKLES_SIZE = NELEM*2
         ENDIF
-        ALLOCATE(IKLES(IKLES_SIZE),STAT=IERR)
-        CALL CHECK_ALLOCATE(IERR,'SET_MESH_SRF:IKLES')
+        IF(.NOT. TRANSPOSE_IN_PLACE) THEN
+          ALLOCATE(IKLES(IKLES_SIZE),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'SET_MESH_SRF:IKLES')
+        END IF
 !       inversion of ikle in ikles
         IF(TYPELT.NE.50) THEN
-          DO I = 1,SRF_OBJ_TAB(SRF_ID)%NDP
-            DO IELEM = 1,NELEM
-              IKLES((IELEM-1)*SRF_OBJ_TAB(SRF_ID)%NDP+I) =
-     &                                     IKLE((I-1)*NELEM+IELEM)
+          IF(.NOT. TRANSPOSE_IN_PLACE) THEN
+            DO I = 1,SRF_OBJ_TAB(SRF_ID)%NDP
+              DO IELEM = 1,NELEM
+                IKLES((IELEM-1)*SRF_OBJ_TAB(SRF_ID)%NDP+I) =
+     &                                       IKLE((I-1)*NELEM+IELEM)
+              ENDDO
             ENDDO
-          ENDDO
+          ELSE
+            CALL IGETMI(IKLE,NELEM,NDP)
+          END IF
         ELSE
 !         tetrahedrons regrouped into prisms
 !         the first tetrahedrons in a layer have the first 3 points like the bottom of the prism
@@ -2198,15 +2302,18 @@
         ENDIF
         !
         TAG = IKLES_SIZE*SRF_OBJ_TAB(SRF_ID)%KS
-        WRITE(FILE_ID,IOSTAT=IERR)
-     &                       TAG,IKLES(1:IKLES_SIZE),TAG
+        IF(.NOT. TRANSPOSE_IN_PLACE) THEN
+          WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLES(1:IKLES_SIZE),TAG
+        ELSE
+          WRITE(FILE_ID,IOSTAT=IERR)TAG,IKLE(1:IKLES_SIZE),TAG
+        END IF
         CALL CHECK_CALL(IERR,'SET_MESH_SRF:WRITE')
         SRF_OBJ_TAB(SRF_ID)%POS_IPOBO = SRF_OBJ_TAB(SRF_ID)%POS_IKLE
      &      + (4 +
      &           SRF_OBJ_TAB(SRF_ID)%NELEM*SRF_OBJ_TAB(SRF_ID)%NDP
      &          * SRF_OBJ_TAB(SRF_ID)%KS
      &           + 4)
-        DEALLOCATE(IKLES)
+        IF(.NOT. TRANSPOSE_IN_PLACE) DEALLOCATE(IKLES)
         !
         ! Write ipobo or knolg depending if serial or parallel
         !

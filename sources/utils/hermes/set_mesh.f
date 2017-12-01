@@ -4,7 +4,7 @@
 !
      &(FFORMAT,FILE_ID,MESH_DIM,TYPELM,NDP,NPTFR,
      & NPTIR,NELEM,NPOIN,IKLE,IPOBO,
-     & KNOLG,X,Y,NPLAN,DATE,TIME,IERR,Z)
+     & KNOLG,X,Y,NPLAN,DATE,TIME,IERR,Z,IN_PLACE)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -27,7 +27,7 @@
 !| NPTIR          |-->| NUMBER OF INTERFACE POINT
 !| NELEM          |-->| NUMBER OF ELEMENT IN THE MESH
 !| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| IKLE           |-->| CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
+!| IKLE           |<->| CONNECTIVITY ARRAY FOR THE MAIN ELEMENT
 !| IPOBO          |-->| IS A BOUNDARY POINT ? ARRAY
 !| KNOLG          |-->| LOCAL TO GLOBAL NUMBERING ARRAY
 !| X              |-->| X COORDINATES OF THE MESH POINTS
@@ -59,12 +59,13 @@
       INTEGER,          INTENT(IN)  :: NPTIR
       INTEGER,          INTENT(IN)  :: NELEM
       INTEGER,          INTENT(IN)  :: NPOIN
-      INTEGER,          INTENT(IN)  :: IKLE(NELEM*NDP)
+      INTEGER,          INTENT(INOUT)  :: IKLE(NELEM*NDP)
       INTEGER,          INTENT(IN)  :: IPOBO(*)
       INTEGER,          INTENT(IN)  :: KNOLG(*)
       DOUBLE PRECISION, INTENT(IN)  :: X(NPOIN),Y(NPOIN)
       INTEGER,          INTENT(OUT) :: IERR
       DOUBLE PRECISION, INTENT(IN), OPTIONAL :: Z(*)
+      LOGICAL,          INTENT(IN), OPTIONAL :: IN_PLACE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -77,7 +78,8 @@
         CASE ('SERAFIN')
           CALL SET_MESH_SRF(FFORMAT,FILE_ID,MESH_DIM,TYPELM,NDP,NPTFR,
      &                      NPTIR,NELEM,NPOIN,IKLE,IPOBO,
-     &                      KNOLG,X,Y,NPLAN,DATE,TIME,IERR)
+     &                      KNOLG,X,Y,NPLAN,DATE,TIME,IERR,
+     &                      IN_PLACE=IN_PLACE)
         CASE ('MED    ')
 !         STORE COORDINATES
           ALLOCATE(COORD(NPOIN*MESH_DIM),STAT=IERR)

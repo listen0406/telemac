@@ -904,12 +904,13 @@ files: friction_def.f
   mixlength.f
   telemac2d_init.F
   difsou.f
-  sta_dis_cur.f
   read_fic_frliq.f
-  tr.f
   vit.f
+  sta_dis_cur.f
+  tr.f
   q.f
   debimp.f
+  sl.f
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f
@@ -918,7 +919,6 @@ files: friction_def.f
   nodalf_schureman.f
   bord_tide_misc.f
   tidal_model_t2d.f
-  sl.f
   dis_sta_cur.f
   bord.f
   valro.f

@@ -747,6 +747,14 @@ files: declarations_parallel.F
 path: <root>|sources|utils|partel
 files: declarations_partel.f
   parres.f
+  mod_hash_table.f
+  mod_compute_boundary_and_interface.f
+  mod_numbering_open_boundaries.f
+  mod_write_solutions.f
+  mod_init_dataval.f
+  mod_handle_sections.f
+  mod_handle_friction_zones.f
+  mod_handle_weirs.f
   c_binding.F
   partitioner.F
   partel.F
@@ -1006,12 +1014,12 @@ files: friction_def.f
   mixlength.f
   telemac2d_init.F
   difsou.f
-  tr.f
   vit.f
+  tr.f
   q.f
   debimp.f
-  tidal_model_t2d.f
   sl.f
+  tidal_model_t2d.f
   dis_sta_cur.f
   bord.f
   valro.f
