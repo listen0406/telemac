@@ -29,7 +29,7 @@ $L^{2}(\Omega)$ denotes the set of square integrable functions. A dot product
 can be defined on this set as:%
 
 \begin{equation}
-(u,v)_{0}=\int_{\Omega}uv\,d\Omega
+(u,v)_{0}=\int_{\Omega}uv~d\Omega
 \end{equation}
 
 
@@ -39,8 +39,8 @@ function gradient would also be square integrable. This subset is denoted
 $H^{1}(\Omega)$. A new dot product is defined in $H^{1}(\Omega)$ as:%
 
 \begin{equation}
-(u,v)_{1}=\int_{\Omega}uv\,+\overrightarrow{grad}(u).\overrightarrow{grad}%
-(v)d\Omega
+(u,v)_{1}=\int_{\Omega}uv+\overrightarrow{grad}(u)\cdot\overrightarrow{grad}%
+(v)~d\Omega
 \end{equation}
 
 
@@ -296,11 +296,11 @@ local referential of each element are indicated in black.}
 
 Having restricted our function $u$ to a representation $u_{h}$, based on a
 discrete number of unknowns $u_{i}$, we now wish to minimize $L(u_{h})-f$. The
-variational method states that the dot product $\int_{\Omega}(L(u_{h}%
-)-f)\varphi_{i}d\Omega$ is zero for some functions $\varphi_{i}$ called test
-functions%
-\index{test function}%
-. The choice of these functions defines the variants of the finite element
+variational method states that the dot product
+$\int_{\Omega}(L(u_{h})-f)\varphi_{i}~d\Omega$
+is zero for some functions $\varphi_{i}$ called test
+functions\index{test function}.
+The choice of these functions defines the variants of the finite element
 method. The most classical technique, the Galerkin technique, consists in
 choosing test functions equal to the basis functions: $\varphi_{i}=\Psi_{i}$.
 In this case, if $u_{h}$ is decomposed as $\sum\nolimits_{i=1}^{n}u_{i}%

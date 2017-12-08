@@ -5,9 +5,14 @@ horizontal projection constitutes one of the finite elements (triangle with
 linear interpolation) used to resolve the Saint-Venant equations in two
 dimensions. It is thus possible to build a three-dimensional mesh from a
 two-dimensional mesh. It only requires to mesh the two-dimensional domain
-$\Omega_{2D}$ with triangles, then to duplicate this mesh vertically as 
-sketched in the figure \ref{maillage 3D 1}. 
+$\Omega_{2D}$ with triangles, then to duplicate this mesh vertically as
+sketched in the figure \ref{maillage 3D 1}.
 Calculation in two and three dimensions with the same mesh is thus possible.
+
+In this chapter, we drop the time superscripts in the notation of the
+conservative velocity field $\vec{u}^C$ for the sake of simplicity in the notations.
+It is always $\vec{u}^{Cn}$ when involved in the advection of the velocity,
+and $\vec{u}^{Cn+1}$ everywhere else.
 
 \begin{figure}[tbh]%
 \centering
@@ -55,7 +60,7 @@ is a representation of such a mesh.
 $\theta$ constant for each plane}
 
 The coordinate $z^{\ast}$ of plane $ip$ in the transformed mesh is no longer
-$\dfrac{ip-1}{np-1}$ but a given number $\theta_{ip}$ such that $0\leq
+$(ip-1)/(np-1)$ but a given number $\theta_{ip}$ such that $0\leq
 \theta_{ip}\leq1$ and, for intermediary planes, $\theta_{ip-1}<\theta
 _{ip}<\theta_{ip+1}$. We now have:
 
@@ -65,8 +70,8 @@ x,y\right)  -b\left(  x,y\right)  \right)
 \end{equation}
 
 The figure \ref{maillage 3D 2} shows an example of a 3D mesh built with the
-following values: $\theta_{1}=0,\,\theta_{2}=\dfrac{1}{6},\,\theta_{3}=\dfrac
-{1}{3},\,\theta_{4}=\dfrac{2}{3},\,\theta_{5}=1$, where the planes are numbered
+following values:
+$\theta_{1}=0,\,\theta_{2}=1/6,\,\theta_{3}=1/3,\,\theta_{4}=2/3,\,\theta_{5}=1$, where the planes are numbered
 from the bed to the free-surface. The choice of values of
 $\theta_{ip}$ is free, the only constraints being a value of $0$ for the
 bed ($ip=1$), a value of 1 for the free surface ($ip=np$) and a series of
@@ -184,8 +189,7 @@ z^{\ast}=\dfrac{z-z_{ip}}{z_{ip+1}-z_{ip}}
 It is interesting to notice that the four methods given above to build the mesh
 belong to two different families:
 \begin{itemize}
-\item the first two are such that $\dfrac{\partial z}{\partial
-z^{\ast}}=h$, they thus rely on the classic sigma transformation
+\item the first two are such that $\partial z/\partial z^{\ast}=h$, they thus rely on the classic sigma transformation
 \item for the last two, which correspond to generalized sigma transformations:
 \begin{equation}
 \dfrac{\partial z}{\partial z^{\ast}}=z_{ip+1}-z_{ip}=\Delta z
@@ -198,6 +202,13 @@ piecewise constant vertically.
 \section{\label{equations de transport}Solving transport equations in 3D
 \index{advection}%
 }
+
+\begin{WarningBlock}{Section under construction}
+This section directly comes from the last TELEMAC-3D release notes and has not been
+reshaped yet. It contains some explanations regarding the advection schemes but
+no general description of the schemes themselves. The notations used in this
+section are also the ones from the last release notes.
+\end{WarningBlock}
 
 Here we assume that the general problem of advection schemes is known, and we
 shall not fully explain the principle of the different techniques. We just
@@ -252,15 +263,15 @@ velocity, it is linked to the real vertical velocity by the formula:%
 w=\dfrac{\partial z}{\partial t}+u\dfrac{\partial z}{\partial x}+v\dfrac{\partial
 z}{\partial y}+w^{\ast}\dfrac{\partial z}{\partial z^{\ast}}%
 \end{equation}
-where $\dfrac{\partial z}{\partial z^{\ast}}$ is $\Delta z$ when we apply a
+where $\partial z/\partial z^{\ast}$ is $\Delta z$ when we apply a
 sigma transformation that changes a layer of width $\Delta z$ into a layer of
 width 1. Our vertical displacements are thus in reality:%
 \begin{equation}
 \Delta z^{\ast}=w^{\ast}\dfrac{\partial z}{\partial z^{\ast}}~\dfrac
 {ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}~\delta t
 \end{equation}
-and $\dfrac{ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}$ is here to give the value
-$\dfrac{\partial z^{\ast}}{\partial z}$ that retrieves the wanted formula
+and $(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$ is here to give the value
+$\partial z^{\ast}/\partial z$ that retrieves the wanted formula
 $\Delta z^{\ast}=w^{\ast}\delta t$. At this level we understand that the
 values of ZSTAR must correspond to a sigma transformation that changes a layer
 $\Delta z$ into a layer of width 1. A solution would be for example that we
@@ -272,7 +283,7 @@ Actually we are free to apply any correction factor in the vertical
 displacements if they are taken into account also in the values of ZSTAR. In
 other words we can multiply the coordinates in a layer by any constant without
 changing the result. The interest is then that the correction factor
-$\dfrac{ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}$ could be a constant independent of
+$(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$ could be a constant independent of
 the layer.\ Then the displacements would keep their meaning all over the mesh.
 Otherwise we would have to stop at every plane, and recompute a new
 displacement compatible with the new metrics (this is done with the
@@ -303,9 +314,9 @@ We work with the transformed fixed mesh and we want to guarantee the global
 conservation of the function $f$ by showing that one has:%
 
 \begin{equation}
-\int\nolimits_{\Omega^{\ast}}\,\Delta z^{n+1}\dfrac{(f^{n+1}-f^{n})}{\delta t}
+\int\nolimits_{\Omega^{\ast}}\,\Delta z^{n+1}\dfrac{(f^{n+1}-f^{n})}{\delta t}~
 d\Omega^{\ast}+\int\nolimits_{\Omega^{\ast}}\Delta z\vec{u}^{\ast}
-\cdot\Grad f^{n}d\Omega^{\ast}=0
+\cdot\Grad f^{n}~d\Omega^{\ast}=0
 \end{equation}
 based on our local equations. We recall that $\vec{u}^{\ast}$ is
 made up of the components ($u,v,w^{\ast}$).
@@ -314,19 +325,20 @@ The first term is initially written as:%
 
 \begin{equation}
 \int\nolimits_{\Omega^{\ast}}\Delta z^{n+1}\dfrac{(f^{n+1}-f^{n})}{\delta
-t}d\Omega^{\ast}=\sum\limits_{ip=1}^{np}\dfrac{(f_{ip}^{n+1}-f_{ip}^{n}%
+t}~d\Omega^{\ast}=\sum\limits_{ip=1}^{np}\dfrac{(f_{ip}^{n+1}-f_{ip}^{n}%
 )}{\delta t}\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\Delta
-z^{n+1}d\Omega^{\ast}
+z^{n+1}~d\Omega^{\ast}
 \end{equation}
 We later denote:
 \begin{equation}
-\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\,\Delta z^{n+1}d\Omega^{\ast
+\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\,\Delta z^{n+1}~d\Omega^{\ast
 }=S_{ip}%
 \end{equation}
-to obtain $\sum\nolimits_{ip=1}^{np}\dfrac{(f_{ip}^{n+1}-f_{ip}^{n})S_{ip}%
-}{\delta t}$, the first term of the equation of a point $ip$.
+to obtain
+$\sum\nolimits_{ip=1}^{np}(f_{ip}^{n+1}-f_{ip}^{n})S_{ip}/\delta t$,
+the first term of the equation of a point $ip$.
 For the second term, $\int\nolimits_{\Omega^{\ast}}\Delta z\vec{u}
-\cdot\Grad f^{n}d\Omega^{\ast}$, we
+\cdot\Grad f^{n}~d\Omega^{\ast}$, we
 shall calculate it element by element, and for each element share the
 contributions over the points it is made up of. The sum of all our equations
 will again give us the global equation desired.
@@ -335,7 +347,7 @@ By limiting ourselves to a prism $P^{\ast}$ of the transformed mesh, we shall
 thus try to calculate:%
 
 \begin{equation}
-\Phi_{P}=\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad(f)dP^{\ast}
+\Phi_{P}=\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad(f)~dP^{\ast}
 \end{equation}
 by trying to put it into the form:
 \begin{equation}
@@ -346,19 +358,19 @@ scheme. By decomposing $f$, we already know that:
 
 \begin{equation}
 \Phi_{P}=\sum\limits_{i=1}^{6}f_{i}^{n}\int\nolimits_{P^{\ast}}\Delta
-z\vec{u}\cdot\Grad\Psi_{i}dP^{\ast}%
+z\vec{u}\cdot\Grad\Psi_{i}~dP^{\ast}%
 \end{equation}
 
 Now the terms:%
 \begin{equation}
-\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad\Psi_{i}dP^{\ast}%
+\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad\Psi_{i}~dP^{\ast}%
 \end{equation}
 can be decomposed in horizontal or vertical gradients in the form $a_{i}%
 +b_{i}$ with:
 \begin{equation}
 a_{i}=\int\nolimits_{P^{\ast}}\Delta z u\dfrac{\partial\Psi_{i}}{\partial
-x}dP^{\ast}+\int\nolimits_{P^{\ast}}\Delta z v\dfrac{\partial\Psi_{i}%
-}{\partial y}dP^{\ast}%
+x}~dP^{\ast}+\int\nolimits_{P^{\ast}}\Delta z v\dfrac{\partial\Psi_{i}%
+}{\partial y}~dP^{\ast}%
 \end{equation}
 and:%
 \begin{equation}
@@ -472,21 +484,19 @@ If $\Phi_{P}^{+}\geq\Phi_{P}^{-}$:
 
 \qquad If $f_{j}^{n}\geq f_{i}^{n}$, then $\lambda_{ij}$ is cancelled,
 
-\qquad otherwise $\lambda_{ij}$ is replaced by $\dfrac{\Phi_{P}}{\Phi_{P}^{+}%
-}\lambda_{ij}$.
+\qquad otherwise $\lambda_{ij}$ is replaced by $\lambda_{ij}\Phi_{P}/\Phi_{P}^{+}$.
 
 If $\Phi_{P}^{+}\leq\Phi_{P}^{-}$:
 
 \qquad If $f_{j}^{n}\geq f_{i}^{n}$, then $\lambda_{ij}$ is replaced by
-$-\dfrac{\Phi_{P}}{\Phi_{P}^{-}}\lambda_{ij}$,
+$-\lambda_{ij}\Phi_{P}/\Phi_{P}^{-}$,
 
 \qquad otherwise $\lambda_{ij}$ is cancelled.
 
 The following is an explanation of these manipulations. In the case where the
-positive contributions are the most important, we multiply them by $\dfrac
-{\Phi_{P}}{\Phi_{P}^{+}}$ and we cancel the negative contributions. What was
-$\Phi_{P}^{-}$ is thus cancelled, what was $\Phi_{P}^{+}$ becomes $\Phi
-_{P}^{+}\dfrac{\Phi_{P}}{\Phi_{P}^{+}}=\Phi_{P}$. The final expression for
+positive contributions are the most important, we multiply them by $\Phi_{P}/\Phi_{P}^{+}$
+and we cancel the negative contributions. What was $\Phi_{P}^{-}$ is thus cancelled,
+what was $\Phi_{P}^{+}$ becomes $\Phi _{P}^{+}\Phi_{P}/\Phi_{P}^{+}=\Phi_{P}$. The final expression for
 $\Phi_{P}$ remains unchanged. The case $\Phi_{P}^{+}\leq\Phi_{P}^{-}$ can
 easily be deduced.
 
@@ -507,7 +517,7 @@ the denominator.
 \paragraph{\label{murdconservation}Remarks on mass conservation with the
 MURD scheme}
 
-The MURD scheme is perfectly compatible with the proof of tracer mass
+The MURD scheme is perfectly compatible with the proof of scalar mass
 conservation set out in Section \ref{masse traceur} and with the continuity
 step described in Section \ref{wstarmoyen}. We have in fact said in this
 section that:%
@@ -538,14 +548,12 @@ We see that the term in brackets is (ignoring the sign):%
 
 \begin{equation}
 \dfrac{1}{(z_{ip}^{\ast}-z_{ip+1}^{\ast})}\int\nolimits_{z_{ip}^{\ast}%
-}^{z_{ip+1}^{\ast}}\left[  \Delta zw^{\ast}(z^{\ast})\right]  _{j}dz^{\ast}%
+}^{z_{ip+1}^{\ast}}\left[  \Delta zw^{\ast}(z^{\ast})\right]  _{j}~dz^{\ast}%
 \end{equation}
-which we have denoted $\overline{\left(  \Delta zw^{\ast}\right)  }%
-_{ip+\dfrac{1}{2}}^{j}$. These terms are produced to resolve the continuity equation.
-
-If mass lumping has been used when computing $\overline{\left(  \Delta
-zw^{\ast}\right)  }_{ip+\dfrac{1}{2}}^{j}$ (see the note at the end of Section
-\ref{wstarmoyen}), then the coefficients $b_{i}$ must be computed in a
+which we have denoted $\overline{\left(  \Delta zw^{\ast}\right)}_{ip+1/2}^{j}$.
+These terms are produced to resolve the continuity equation.
+If mass lumping has been used when computing $\overline{\left(\Delta zw^{\ast}\right)}_{ip+1/2}^{j}$
+(see the note at the end of the section \ref{wstarmoyen}), then the coefficients $b_{i}$ must be computed in a
 compatible way, which is:%
 
 \begin{equation}
@@ -707,7 +715,7 @@ settling velocity is taken into account in a fully implicit way in the
 diffusion step. The former treatment consisted of computing first a centered
 advection term (call to MATRIX with formula 'MATFGR \ \ \ \ \ \ \ \ \ Z'), and
 then upwinding (subroutine upwind, which merely adds a diffusion with a
-coefficient $\dfrac{\Delta z~w_{c}}{2}$, where $\Delta z$\ is the local mesh
+coefficient $\Delta z~w_{c}/2$, where $\Delta z$\ is the local mesh
 size on the vertical). Though this technique would give a perfectly implicit
 upwind scheme in a regular one-dimensional mesh, it is more difficult to prove
 stability and monotonicity in our 3-dimensional context, with $\Delta z $
@@ -737,7 +745,7 @@ equation gives for every point $i$:%
 %BeginExpansion
 {\displaystyle\int\nolimits_{\Omega}}
 %EndExpansion
-\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}d\Omega+%
+\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}~d\Omega+%
 %TCIMACRO{\dint \nolimits_{\Omega}}%
 %BeginExpansion
 {\displaystyle\int\nolimits_{\Omega}}
@@ -753,7 +761,7 @@ Then we integrate by parts the divergence term:%
 %BeginExpansion
 {\displaystyle\int\nolimits_{\Omega}}
 %EndExpansion
-\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}d\Omega-%
+\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}~d\Omega-%
 %TCIMACRO{\dint \nolimits_{\Gamma}}%
 %BeginExpansion
 {\displaystyle\int\nolimits_{\Gamma}}
@@ -771,7 +779,7 @@ Then we integrate by parts the divergence term:%
 The boundary term is treated in the boundary conditions, it is on one side the
 flux coming from the free surface (i.e. zero) and on the other side the
 deposition on the bed. The deposition is discretised with an implicit
-concentration, and with mass-lumping, i.e. with the approximation 
+concentration, and with mass-lumping, i.e. with the approximation
 ${\displaystyle\int\nolimits_{\Gamma}}
 \Psi_{i}C\vec{w_{c}}~.\vec{n}~d\Gamma\simeq C_{i}^{n+1}%
 {\displaystyle\int\nolimits_{\Gamma}}
@@ -779,7 +787,7 @@ ${\displaystyle\int\nolimits_{\Gamma}}
 constant we see clearly that this term is $-w_{c}C_{i}^{n+1}
 {\displaystyle\int\nolimits_{\Omega_{2d}}}
 \Psi_{i}~d\Omega_{2d}$. $\Omega_{2d}$ refers to the 2D mesh and is horizontal.
-${\displaystyle\int\nolimits_{\Omega_{2d}}}\Psi_{i}~d\Omega_{2d}$ 
+${\displaystyle\int\nolimits_{\Omega_{2d}}}\Psi_{i}~d\Omega_{2d}$
 is the area around point $i$ (equivalent to the finite
 volume). This term is negative (seen from the suspension it is a loss of
 sediment), this is why it is treated implicitly.
@@ -788,14 +796,13 @@ Now the matrix corresponding to the term ${\displaystyle\int\nolimits_{\Omega}}
 \Psi_{i}\operatorname{div}(-\vec{w_{c}}C)~d\Omega=0$:
 
 This term represents the internal fluxes that change the concentration of a
-point (think that ${\displaystyle\int\nolimits_{\Omega}}
-\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}d\Omega$ is the variation of mass).
+point (think that ${\int_{\Omega}}\Psi_{i}(C^{n+1}-C^{n})/\delta t~d\Omega$ is the variation of mass).
 The matrix will be built element by element, so we restrict to a single prism.
 The area associated to points is $SURFAC/3$, where $SURFAC$\ is the area of
 the triangle formed by a projection on the horizontal of upper and lower sides
 of the prism, or the corresponding triangle in the 2D mesh. Assembling all
 $SURFAC/3$ of elements around a point gives ${\displaystyle\int
-\nolimits_{\Omega_{2d}}}\Psi_{i}~d\Omega_{2d}$, 
+\nolimits_{\Omega_{2d}}}\Psi_{i}~d\Omega_{2d}$,
 the integral of the 2D basis of this point.%
 
 \begin{figure}[h]%
@@ -946,9 +953,9 @@ with:%
 \begin{equation}
 m_{ij}=
 {\displaystyle\int\nolimits_{\Omega^{\ast}}}
-h\Psi_{i}^{\ast}\Psi_{j}^{\ast}d\Omega^{\ast}=%
+h\Psi_{i}^{\ast}\Psi_{j}^{\ast}~d\Omega^{\ast}=%
 {\displaystyle\int\nolimits_{\Omega}}
-\Psi_{i}\Psi_{j\,}d\Omega
+\Psi_{i}\Psi_{j\,}~d\Omega
 \end{equation}
 
 $M$, whose general term is $m_{ij}$, is the mass matrix. It may be estimated
@@ -957,8 +964,8 @@ either in the real mesh or in the fixed mesh.%
 \begin{equation}
 vgr_{ij}=%
 {\displaystyle\int\nolimits_{\Omega^{\ast}}}
-h\varphi_{i}^{\ast}\vec{u}^{\ast}.\,\Grad^{\ast}\left(
-\varphi_{j}^{\ast}\right)  d\Omega^{\ast}%
+h\varphi_{i}^{\ast}\vec{u}^{\ast}\cdot\,\Grad^{\ast}\left(
+\varphi_{j}^{\ast}\right)  ~d\Omega^{\ast}%
 \end{equation}
 
 
@@ -970,7 +977,7 @@ ugug_{ij}=\dfrac{\delta t}{2}%
 {\displaystyle\int\nolimits_{\Omega^{\ast}}}
 h\vec{u}^{\ast}.\,\Grad^{\ast}\left(  \Psi_{i}^{\ast}\right)
 \,\vec{u}^{\ast}.\,\Grad^{\ast}\left(  \Psi
-_{j}^{\ast}\right)  d\Omega^{\ast}%
+_{j}^{\ast}\right)  ~d\Omega^{\ast}%
 \end{equation}
 
 $UGUG$, whose general term is $ugug_{ij}$, is the additional matrix from SUPG.
@@ -990,7 +997,7 @@ ugug_{ij}=\dfrac{\delta t}{2}%
 {\displaystyle\int\nolimits_{\Omega^{\ast}}}
 h\vec{u}_{h}^{\ast}.\,\Grad^{\ast}\left(  \Psi
 _{i}^{\ast}\right)  \,\vec{u}^{\ast}.\,\Grad^{\ast
-}\left(  \Psi_{j}^{\ast}\right)  d\Omega^{\ast}%
+}\left(  \Psi_{j}^{\ast}\right)  ~d\Omega^{\ast}%
 \end{equation}
 with $\vec{u}_{h}^{\ast}=(u,v,0)$. When this approximation is made
 the matrix $UGUG$ is no longer symmetric.
@@ -1002,41 +1009,48 @@ of advection and diffusion are in fact treated at the same time.
 
 Depending on the chosen advection scheme, the diffusion and advection
 are either treated implicitly at the same time (SUPG scheme) or successively,
-first calculating the advection (with the characteristics method or a 
-distributive scheme) and then adding the diffusion to the advected 
-field. In this section we only consider the discretisation of the 
-diffusion term.
+first calculating the advection (with the characteristics method or a
+distributive scheme) and then adding the diffusion to the advected
+field. In this section we only consider the discretisation of the
+diffusion term. In this section, we denote with a $D$ superscript
+the fields obtained after the diffusion has been calculated.
+Remember from the chapter \ref{Chapter3} that the diffusion is
+hardly ever calculated on its own: it can only be the case for the
+vertical velocity prediction, when the advection and diffusion are treated
+separately. \\
+
 For the conditions of existence and uniqueness of the solution for the diffusion
 problem, which is parabolic, the reader can refer to Raviart and Thomas
-\cite{raviart83} or to the book by Pironneau \cite{pironneau88} (in French).
+\cite{raviart83} or to the book by Pironneau \cite{pironneau88} (in French).\\
+
 Given the complexity of a diffusion stage with the sigma transform, and the
 numerical artefacts which are its consequence, this stage is executed in the
-real mesh. 
+real mesh.
 The variational formulation of the diffusion step reads:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\int_\Omega}\vec{u}^D\cdot\vec{\Psi_i}d\Omega -
-\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi_i}
-d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\cdot\vec{\Psi_i}d\Omega \bigskip \\
+\displaystyle{\int_\Omega}\vec{u}^D\cdot\vec{\Psi}_i~d\Omega -
+\delta t \theta_d\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi}_i
+~d\Omega & = \displaystyle{\int_\Omega}\vec{u}^A\cdot\vec{\Psi}_i~d\Omega \bigskip \\
 & +\delta t (1-\theta_d)\displaystyle{\int_\Omega}
-\Div(\nu_{Ej}\Grad\vec{u}^A)\cdot\vec{\Psi_i}d\Omega
+\Div(\nu_{E}\Grad\vec{u}^A)\cdot\vec{\Psi}_i~d\Omega
 \end{array}\label{eq:diffcont}
 \end{equation}
-where $\theta_d$ is the coefficient of implicitation of the diffusion. 
-The vectorial bases $\vec{\Psi_i}$ correspond to a P1 basis on the prism 
+where $\theta_d$ is the coefficient of implicitation of the diffusion.
+The vectorial bases $\vec{\Psi}_i$ correspond to a P1 basis on the prism
 for each space direction.
 In the left-hand side, the second term is written as:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi_i}d\Omega& =
-\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i)d\Omega
--\displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Omega \bigskip\\
+\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D)\cdot\vec{\Psi}_i~d\Omega& =
+\displaystyle{\int_\Omega}\Div(\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i)~d\Omega
+-\displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^D~d\Omega \bigskip\\
 & =\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
-d\Gamma - \displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^Dd\Omega\end{array}
+~d\Gamma - \displaystyle{\int_\Omega}\nu_{E}\Grad\vec{\Psi}_i:\Grad\vec{u}^D~d\Omega\end{array}
 \end{equation}
-The second line is obtained using the Gauss theorem on the integral of 
-the divergence. The corresponding boundary integral corresponds to the 
-friction on the boundaries, which is prescribed.  
+The second line is obtained using the Gauss theorem on the integral of
+the divergence. The corresponding boundary integral corresponds to the
+friction on the boundaries, which is prescribed.
 The Finite Element discretisation of the term $\Grad\vec{u}^D$ reads:
 \begin{equation}
 \Grad\vec{u}^D=\sum_j \vec{u}_j^D\Grad\vec{\Psi}_j
@@ -1044,42 +1058,42 @@ The Finite Element discretisation of the term $\Grad\vec{u}^D$ reads:
 The Finite Element discretisation of the equation \eqref{eq:diffcont} then reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}\cdot\vec{\Psi_j}d\Omega +
-\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
-:\Grad\vec{\Psi_j}d\Omega - \vec{u}_j^D\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{\Psi}_j
-\cdot\vec{\Psi}_i\cdot\vec{n}d\Gamma& = \vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\cdot\vec{\Psi_j}d\Omega \bigskip \\
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi}_i\cdot\vec{\Psi}_j~d\Omega +
+\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi}_i
+:\Grad\vec{\Psi}_j~d\Omega - \vec{u}_j^D\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{\Psi}_j
+\cdot\vec{\Psi}_i\cdot\vec{n}~d\Gamma& = \vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{\Psi}_i\cdot\vec{\Psi}_j~d\Omega \bigskip \\
 & ~\hspace{-4cm}+\delta t (1-\theta_d)\nu_{Ej}\vec{u}_j^A\displaystyle{\int_\Omega}
-\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}d\Omega
+\Grad\vec{\Psi}_i:\Grad\vec{\Psi}_j~d\Omega
 \end{array}\label{eq:diff}
 \end{equation}
-for all degrees of freedom $i$, $j$. 
+for all degrees of freedom $i$, $j$.
 The construction of the diffusion matrix in the real mesh composed of prisms
-of arbitrary shape is not easy because the Jacobian of the isoparametric 
-transformation between an arbitrary prism and the reference prism appears 
+of arbitrary shape is not easy because the Jacobian of the isoparametric
+transformation between an arbitrary prism and the reference prism appears
 in the denominator in the calculation of the diffusion matrix.
 Indeed, the matrix terms corresponding to the second integral in the
 left-hand side are calculated in the reference element:
 \begin{equation}
-\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}d\Omega=
-\displaystyle{\int_{\hat{\Omega}}}\Grad\vec{\Psi_i}:\Grad\vec{\Psi_j}
-|\vec{J}|d\hat{\Omega}
+\displaystyle{\int_\Omega}\Grad\vec{\Psi}_i:\Grad\vec{\Psi}_j~d\Omega=
+\displaystyle{\int_{\hat{\Omega}}}\Grad\vec{\Psi}_i:\Grad\vec{\Psi}_j
+|\vec{J}|~d\hat{\Omega}
 \end{equation}
 where $\hat{\Omega}$ is the transformation of $\Omega$ into a set of
-reference prisms through $F$, defined by \eqref{eq:transfF} 
+reference prisms through $F$, defined by \eqref{eq:transfF}
 and $|\vec{J}|$ is the Jacobian of $F$, defined by \eqref{eq:jacobian}.
-The terms $\Grad\vec{\Psi_i}$ are then written (for example for the first
+The terms $\Grad\vec{\Psi}_i$ are then written (for example for the first
 coefficient of the matrix):
 \begin{equation}
-(\Grad\vec{\Psi_i})_{xx}=\dfrac{\partial \Psi_{xi}}{\partial \alpha}\dfrac{\partial \alpha}{\partial x}
+(\Grad\vec{\Psi}_i)_{xx}=\dfrac{\partial \Psi_{xi}}{\partial \alpha}\dfrac{\partial \alpha}{\partial x}
 \end{equation}
 and the term $\partial \alpha / \partial x$ is equal to $1/|\vec{J}|$.
 However, this Jacobian is not a constant, therefore
 we cannot get a polynomial expression for the matrix coefficients and
 their integration over $\hat{\Omega}$ is tricky.
 It is however possible to find an approximation of the diffusion matrix on
-prisms, \textit{e.g.} by considering a constant average Jacobian on 
-every prism to get a polynomial expression of the coefficients. 
+prisms, \textit{e.g.} by considering a constant average Jacobian on
+every prism to get a polynomial expression of the coefficients.
 This is what is done at the moment in TELEMAC-3D. \\
 
 This problem does not exist with tetrahedra and a linear interpolation,
@@ -1096,8 +1110,8 @@ Writing this pre-assembly shows that all the properties of a diffusion matrix
 (sum of the terms of each line equal to zero, sum of the terms of each column
 equal to zero) are actually transferred from the tetrahedra to the prisms.
 This technique has been implemented in TELEMAC-3D but is not used at the moment.
-The advantage of this technique compared to the 
-approximate diffusion matrix on prisms is not obvious in 
+The advantage of this technique compared to the
+approximate diffusion matrix on prisms is not obvious in
 preliminary numerical tests.
 \begin{figure}[tbh]%
 \centering
@@ -1123,14 +1137,14 @@ diffusion ($\theta_d=0$), the first term in the left-hand side is mass-lumped
 and \eqref{eq:diff} reads:
 \begin{equation}
 \begin{array}{ll}
-\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi_i}d\Omega +
-\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi_i}
-:\Grad\vec{\Psi_j}d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\vec{\Psi_j}d\Omega \bigskip \\
+\vec{u}_j^D\displaystyle{\int_\Omega}\vec{\Psi}_i~d\Omega +
+\delta t \theta_d\nu_{Ej}\vec{u}_j^D\displaystyle{\int_\Omega}\Grad\vec{\Psi}_i
+:\Grad\vec{\Psi}_j~d\Omega & = \vec{u}_j^A\displaystyle{\int_\Omega}
+\vec{\Psi}_i\vec{\Psi}_j~d\Omega \bigskip \\
 & ~\hspace{-4cm}+\delta t (1-\theta_d)\vec{u}_j^A\displaystyle{\int_\Omega}
-\vec{\Psi_i}\Div(\nu_{Ej}\Grad\vec{\Psi_j})d\Omega
+\vec{\Psi}_i\Div(\nu_{Ej}\Grad\vec{\Psi}_j)~d\Omega
 +\displaystyle{\int_\Gamma}\nu_{E}\Grad\vec{u}^D\cdot\vec{\Psi}_i\cdot\vec{n}
-d\Gamma
+~d\Gamma
 \end{array}
 \end{equation}
 
@@ -1144,9 +1158,9 @@ necessary.
 \end{CommentBlock}
 
 \begin{CommentBlock}{Remark:}
-The calculation of $\displaystyle{\int_\Omega}\vec{\Psi_i}d\Omega$ in the 
+The calculation of $\displaystyle{\int_\Omega}\vec{\Psi}_i~d\Omega$ in the
 left-hand side is done in agreement with the choice of mass-lumping for
-the water heigth term in the wave equation (see the section 
+the water heigth term in the wave equation (see the section
 \ref{sec:masslumping}).
 \end{CommentBlock}
 
@@ -1174,7 +1188,7 @@ y}\right)  _{x,t}-g\dfrac{\partial}{\partial y}\left(  \int\nolimits_{z}%
 The terms $F_{x}$ and $F_{y}$ are calculated on the mesh at time $t^{n}$ on
 the basis of differences in density $\Delta\rho$. These differences in density
 themselves have been evaluated earlier with the help of a state function in
-which the different concentrations of active tracers appear.
+which the different concentrations of active scalars appear.
 Bijvelds \cite{bijvelds01} compares the treatment of these terms in sigma
 transform formulation, in different software.
 The term $F_{x}$ can be calculated either in the real mesh or in the transformed mesh.
@@ -1212,7 +1226,7 @@ integral along $z$ and to find the value of $\Delta\rho(\eta)$ above one point
 of elevation $z$.
 
 \begin{CommentBlock}{Remark:}
-The Appendix A %\ref{appendixA}
+The Appendix B \ref{appendixB}
 explains how these terms can be calculated in
 the transformed mesh. TELEMAC-3D contains the corresponding code but it is not
 used at the moment.
@@ -1236,7 +1250,7 @@ hydraulically rough flow):%
 \index{rough flow}%
 %
 \begin{equation}
-u^*=\dfrac{\kappa u_{plane\,1}}{\ln\left(\dfrac{33\Delta z}{k_{s}}\right)}%
+u_*=\dfrac{\kappa u_{plane\,1}}{\ln\left(\dfrac{33\Delta z}{k_{s}}\right)}%
 \end{equation}
 where $u_{plane\,1}$ is the velocity at the first point above the bed and
 $\Delta z$ the altitude of this point above the bed.
@@ -1265,10 +1279,10 @@ The time-discretisation for the diffusion term in the second line will be specif
 In the sub-sections \ref{continuitytransformed} and \ref{momentumvariational},
 a variational formulation for the depth-integrated
 continuity equation (first line of this system) and for the horizontal momentum equation (second line)
-are derived. The latter will provides an expression of $\tilde{\vec{u}}_{2D}^{n+1}$,
+are derived. The latter will provide an expression of $\tilde{\vec{u}}_{2D}^{n+1}$,
 that is introduced in the first line in order to calculate $h^{n+1}$.
 Once $h^{n+1}$ is known, the value of $\tilde{\vec{u}}_{2D}^{n+1}$ is retrieved through the horizontal
-momentum equation. In between, a conservative velocity $\vec{u}_{2D}^C$ will have been calculated, 
+momentum equation. In between, a conservative velocity $\vec{u}_{2D}^C$ will have been calculated,
 which is the one used for the advection terms.
 
 %In the momentum equation, increments of the water depth are made to appear by
@@ -1308,7 +1322,7 @@ For each degree of freedom $i$ we should thus solve:
 \dfrac{\partial\Delta z u}{\partial x}\right)_{y,z^{\ast},t}+\left(
 \dfrac{\partial\Delta z v}{\partial y}\right)_{x,z^{\ast},t}+\left(
 \dfrac{\partial\Delta z w^{\ast}}{\partial z^{\ast}}\right)_{x,y,t}\right]
-\Psi_{i}^{\ast}d\Omega^{\ast}=0
+\Psi_{i}^{\ast}~d\Omega^{\ast}=0
 \end{equation}
 We shall go through the process of vertical integration of this equation, and then
 of injection of the velocity coming from the momentum equation, to derive
@@ -1323,7 +1337,7 @@ the space-time discretised equation on $h^{n+1}-h^{n}$.
 %\end{equation}
 %where we see the underlying depth-integrated continuity equation.
 %It is actually this form of the mass conservation equation that is found while
-%demonstrating the mass conservation of the tracer (see the section
+%demonstrating the mass conservation of the scalar (see the section
 %\ref{masse traceur}). Discretized as such, this equation whose unknown is
 %$w^{\ast}$ or rather $\Delta z w^{\ast}$ leads to an ill-posed system.
 %The boundary conditions are $w^{\ast}=0$ at the bottom and the free surface, if they are impermeable.
@@ -1386,7 +1400,7 @@ the space-time discretised equation on $h^{n+1}-h^{n}$.
 %To circumvent this problem, a solution consists of changing the unknown or, to
 %be more accurate, of giving a specific definition of the unknown $\Delta
 %zw^{\ast}$. This definition, which will be given in the next paragraph, has
-%been inspired by the necessity to get an exact mass conservation of tracers
+%been inspired by the necessity to get an exact mass conservation of scalars
 %with distributive schemes. As a matter of fact, it will in due course appear
 %that this definition of $\Delta zw^{\ast}$ is entirely compatible with these
 %distributive schemes.
@@ -1404,7 +1418,7 @@ A variational formulation of the 3D continuity equation in the transformed mesh
 (equation \ref{divutransf}) can be written in the form:
 \begin{equation}
 \begin{array}{ll}
-\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{\ast}d\Omega^{\ast} & =
+\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{\ast}~d\Omega^{\ast} & =
 FLUINT(i)+FLUVER(i) \\ \medskip
 & -FLUEXT(i)+SOURCE(i) \label{contidistr}
 \end{array}
@@ -1412,12 +1426,12 @@ FLUINT(i)+FLUVER(i) \\ \medskip
 with the following notations:
 \begin{equation}
 FLUINT(i)=\displaystyle{\int_{\Omega^{\ast}}}\Delta z\vec{u}
-\cdot\Grad_{2D}\Psi_{i}^{\ast}d\Omega^{\ast}
+\cdot\Grad_{2D}\Psi_{i}^{\ast}~d\Omega^{\ast}
 \end{equation}
 
 \begin{equation}
 FLUVER(i)=\int_{\Omega^{\ast}}\Delta zw^{\ast}\dfrac{\partial\Psi_{i}^{\ast}%
-}{\partial z^{\ast}}d\Omega^{\ast}%
+}{\partial z^{\ast}}~d\Omega^{\ast}%
 \end{equation}
 
 \begin{equation}
@@ -1427,11 +1441,11 @@ SOURCE(i)=\dfrac{\int\nolimits_{\Omega}Q_{sce}\Psi_{isce}\Psi_{i}\,d\Omega
 %
 \begin{equation}
 FLUEXT(i)=\int\nolimits_{\Gamma_{liq}^{\ast}}\Delta z\vec{u}%
-\cdot\vec{n}\Psi_{i}^{\ast}d\Gamma^{\ast}%
+\cdot\vec{n}\Psi_{i}^{\ast}~d\Gamma^{\ast}%
 \end{equation}
 
-For all the degrees of freedom $i$. $\vec{u}\cdot\Grad_{2D}$ means that 
-only the first two components of the 3D velocity are taken into account. 
+For all the degrees of freedom $i$. $\vec{u}\cdot\Grad_{2D}$ means that
+only the first two components of the 3D velocity are taken into account.
 The velocity $\vec{u}$ is here:%
 \begin{equation}
 \vec{u}=\theta_{u}\tilde{\vec{u}}^{n+1}+(1-\theta_{u})\vec{u}^{n}
@@ -1447,26 +1461,26 @@ Let us now sum these integrals over the degrees of freedom located above each $i
 It is actually easier to write the first term in the real domain $\Omega$ to simplify it.
 By definition of $\Delta z$, we have:
 \begin{equation}
-\displaystyle{\int_{\Omega}}\Psi_id\Omega=
-\displaystyle{\int_{\Omega^*}}\Psi_i^*\dfrac{\partial z}{\partial z *}d\Omega^*=
-\displaystyle{\int_{\Omega^*}}\Psi_i^*\Delta zd\Omega^*
+\displaystyle{\int_{\Omega}}\Psi_i~d\Omega=
+\displaystyle{\int_{\Omega^*}}\Psi_i^*\dfrac{\partial z}{\partial z *}~d\Omega^*=
+\displaystyle{\int_{\Omega^*}}\Psi_i^*\Delta z~d\Omega^*
 \end{equation}
 Let us sum all the values of $\displaystyle{\int_{\Omega}}\Psi_id\Omega$
 along the degrees of freedom $j$ on the vertical of $i$:
 \begin{equation}
 \begin{array}{ll}
-\displaystyle{\sum_{j~above~i}}\left(\displaystyle{\int_{\Omega}}\Psi_jd\Omega\right)&=
-\displaystyle{\sum_{j~above~i}}\left(\displaystyle{\int_{\Omega_{2D}}}\left(\displaystyle{\int_{z=b}^{\eta}}\Psi_j^Vdz\right)\Psi_i^Hd\Omega_{2D}\right)\bigskip\\
-& = \displaystyle{\int_{\Omega_{2D}}}\left(\displaystyle{\int_{z=b}^{\eta}}\displaystyle{\sum_{j~above~i}}\Psi_j^Vdz\right)\Psi_i^Hd\Omega_{2D}\bigskip\\
-& = \displaystyle{\int_{\Omega_{2D}}}h\Psi_i^Hd\Omega_{2D}
+\displaystyle{\sum_{j~above~i}}\left(\displaystyle{\int_{\Omega}}\Psi_j~d\Omega\right)&=
+\displaystyle{\sum_{j~above~i}}\left(\displaystyle{\int_{\Omega_{2D}}}\left(\displaystyle{\int_{z=b}^{\eta}}\Psi_j^V~dz\right)\Psi_i^H~d\Omega_{2D}\right)\bigskip\\
+& = \displaystyle{\int_{\Omega_{2D}}}\left(\displaystyle{\int_{z=b}^{\eta}}\displaystyle{\sum_{j~above~i}}\Psi_j^V~dz\right)\Psi_i^H~d\Omega_{2D}\bigskip\\
+& = \displaystyle{\int_{\Omega_{2D}}}h\Psi_i^H~d\Omega_{2D}
 \end{array}
 \end{equation}
 The integral and sum symbols commute because the basis functions are always positive.
 The first term of the equation \eqref{contidistr} thus becomes:
 \begin{equation}
 \begin{array}{ll}
-\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{\ast}d\Omega^{\ast} &=
-\dfrac{1}{\delta t}\displaystyle{\int_{\Omega_{2D}}}(h^{n+1}-h^n)\Psi_i^Hd\Omega_{2D}
+\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{\ast}~d\Omega^{\ast} &=
+\dfrac{1}{\delta t}\displaystyle{\int_{\Omega_{2D}}}(h^{n+1}-h^n)\Psi_i^H~d\Omega_{2D}
 %\dfrac{1}{\delta t}\displaystyle{\int_{z=0}^1}\left(\displaystyle{\int_{\Omega^*}}
 %\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{*}d\Omega\right)&=
 %\dfrac{1}{\delta t}\displaystyle{\sum_{j~above~i}}\left(\displaystyle{\int_{\Omega^*}}
@@ -1487,9 +1501,9 @@ vertical because of the properties of the basis function:
 \begin{equation}
 \begin{array}{ll}
 \displaystyle{\sum_{j~above~i}}\displaystyle{\int_{\Omega^{\ast}}}\Delta zw^{\ast}
-\dfrac{\partial\Psi_{j}^{\ast}}{\partial z^{\ast}}d\Omega^{\ast} & =
+\dfrac{\partial\Psi_{j}^{\ast}}{\partial z^{\ast}}~d\Omega^{\ast} & =
 \displaystyle{\sum_{j~above~i}}\displaystyle{\int_{\Omega^{\ast}}}\Delta zw^{\ast}
-\dfrac{\partial\Psi_{j}^{v\ast}}{\partial z^{\ast}}\Psi_{i}^{h}d\Omega^{\ast}%\\ \bigskip
+\dfrac{\partial\Psi_{j}^{v\ast}}{\partial z^{\ast}}\Psi_{i}^{h}~d\Omega^{\ast}%\\ \bigskip
 %& = \displaystyle{\sum_{j~above~i}}\displaystyle{\int_{\Omega_{2D}}}\left(\displaystyle{\int_{z^*=0}^1}\Delta zw^{\ast}
 %\dfrac{\partial\Psi_{j}^{v\ast}}{\partial z^{\ast}}dz^*\right)\Psi_{i}^{h}d\Omega_{2D}\\ \bigskip
 %& = \displaystyle{\int_{\Omega^{\ast}}}\Delta zw^{\ast}
@@ -1506,7 +1520,7 @@ vertical because of the properties of the basis function:
 \includegraphics[scale=0.5]{graphics/fluvert.pdf}
 \end{center}
 \caption{Sketch of the cancellation of $\displaystyle{\sum_{j~above~i}}\displaystyle{\int_{\Omega^{\ast}}}\Delta zw^{\ast}
-\dfrac{\partial\Psi_{j}^{v\ast}}{\partial z^{\ast}}\Psi_{i}^{h}d\Omega^{\ast}$: the 
+(\partial\Psi_{j}^{v\ast}/\partial z^{\ast})\Psi_{i}^{h}~d\Omega^{\ast}$: the
 integral above a point $j$ cancels out with the one below $j+1$. The sum on
 the whole vertical is thus equal to zero.}
 \label{fig:fluvert}
@@ -1516,17 +1530,17 @@ as shown in the figure \ref{fig:fluvert}.
 The integration on the vertical of the equation \eqref{contidistr} thus reads:
 \begin{equation}
 \displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\left(\dfrac{h^{n+1}-h^{n}}{\delta
-t}\right)d\Omega_{2D}+{\displaystyle\sum_{j~above~i}}
+t}\right)~d\Omega_{2D}+{\displaystyle\sum_{j~above~i}}
 \left(-FLUINT(j)+FLUEXT(j)-SOURCE(j)\right)  =0
 \end{equation}
 or, more explicitely:%
 \begin{equation}
 \left[\begin{array}{l}
 \displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\left(\dfrac{h^{n+1}-h^{n}}{\delta
-t}\right)d\Omega_{2D}+
+t}\right)~d\Omega_{2D}+
 {\displaystyle\sum_{j~above~i}}FLUEXT(j)\\\bigskip
 -\displaystyle{\sum_{j~above~i}}\int\nolimits_{\Omega^{\ast}}\Delta
-z~\left(\theta_{u}\tilde{\vec{u}}^{n+1}+(1-\theta_{u})\vec{u}^{n}\right)\cdot\Grad^{\ast}\Psi_{j}^*d\Omega^{\ast}
+z~\left(\theta_{u}\tilde{\vec{u}}^{n+1}+(1-\theta_{u})\vec{u}^{n}\right)\cdot\Grad^{\ast}\Psi_{j}^*~d\Omega^{\ast}
 \end{array}\right]
 ={\displaystyle\sum_{j~above~i}}SOURCE(j)\label{eq:hequation}
 \end{equation}
@@ -1540,7 +1554,7 @@ otherwise the discrete conservation of mass is not achieved.
 \end{CommentBlock}
 
 \subsection{Estimation of the 2D conservative velocity}\label{momentumvariational}
-In what follows, we want to obtain a formula to calculate $\tilde{\vec{u}}^{n+1}$ that 
+In what follows, we want to obtain a formula to calculate $\tilde{\vec{u}}^{n+1}$ that
 not involve having to solve a linear system: we need to then introduce
 that formula into the equation \eqref{eq:hequation} to calculate $h^{n+1}$.
 For this, we discretize the second line of the system \eqref{eq:wave_equation_time}, recalled below:
@@ -1558,43 +1572,43 @@ Recall that we then have:
  \tilde{\vec{u}}_{2D}^{n+1}=\vec{u}_{2D}^{aux}-g \theta_h \delta t\Grad_{2D}(h^{n+1}-h^n)
 \end{equation}
 We leave the framework of Finite Elements in this section, since we do not
-write a variational formulation of the equation but rather use or compute nodal 
+write a variational formulation of the equation but rather use or compute nodal
 values of each term so as to obtain $\vec{u}_{2D}^{aux}$ and then $\tilde{\vec{u}}_{2D}^{n+1}$.
 The gradient term $-g\theta_{h}\Grad_{2D}(h^{n+1}-h^{n})$,
-written also $-g\theta_{h}\Grad_{2D}(\delta h)$, shall be kept
+written also $-g\theta_{h}\Grad_{2D}\delta h$, shall be kept
 in this continuous form when being introduced in the depth-integrated continuity equation.
 When necessary, the nodal values of the fields or their gradients are estimated
 with the following formula:
 \begin{equation}
-\left[f\right]_i\approx\dfrac{\displaystyle{\int_\Omega} f\Psi_id\Omega}{\displaystyle{\int_\Omega}\Psi_id\Omega}\label{eq:nodalvalue}
+\left[f\right]_i\approx\dfrac{\displaystyle{\int_\Omega} f\Psi_i~d\Omega}{\displaystyle{\int_\Omega}\Psi_i~d\Omega}\label{eq:nodalvalue}
 \end{equation}
 or for a 2D field:
 \begin{equation}
-\left[f\right]_i\approx\dfrac{\displaystyle{\int_{\Omega_{2D}}}f\Psi_id\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}\Psi_id\Omega_{2D}}\label{eq:nodalvalue2D}
+\left[f\right]_i\approx\dfrac{\displaystyle{\int_{\Omega_{2D}}}f\Psi_i~d\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}\Psi_i~d\Omega_{2D}}\label{eq:nodalvalue2D}
 \end{equation}
 Note that this is only an approximation of the nodal value of $f$.
 Using this technique for the diffusion term yields:
 \begin{equation}
-\dfrac{\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u})\Psi_{i}d\Omega}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}
+\dfrac{\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u})\Psi_{i}~d\Omega}
+{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega}
 \end{equation}
 a form in which the discretisation in time is still not specified since we
 wish to retain the friction terms in an implicit form and the volumic term in an
 explicit, semi-implicit or implicit form.
 An integration by parts of the numerator yields:
 \begin{equation}
-\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}d\Omega=
-\displaystyle{\int_{\Gamma}}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}\cdot\vec{n}d\Gamma-
-\displaystyle{\int_{\Omega}}\nu_{E}\Grad\vec{u}_{2D}\cdot\Grad\Psi_{i}d\Omega
+\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}~d\Omega=
+\displaystyle{\int_{\Gamma}}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}\cdot\vec{n}~d\Gamma-
+\displaystyle{\int_{\Omega}}\nu_{E}\Grad\vec{u}_{2D}\cdot\Grad\Psi_{i}~d\Omega
 \end{equation}
 Let us consider that the volumic
 term is treated explicitly for the sake of simplicity.
 The boundary term is treated implicitely.
 The above equation then becomes:
 \begin{equation}
-\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}d\Omega\simeq
-\displaystyle{\int_{\Gamma}}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}d\Gamma
--\displaystyle{\int_{\Omega}}\nu_{E}\Grad\vec{u}_{2D}^{n}\cdot\Grad\Psi_{i}d\Omega
+\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}~d\Omega\simeq
+\displaystyle{\int_{\Gamma}}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}~d\Gamma
+-\displaystyle{\int_{\Omega}}\nu_{E}\Grad\vec{u}_{2D}^{n}\cdot\Grad\Psi_{i}~d\Omega
 \end{equation}
 Now to deal with $\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}$ we write that:
 \begin{equation}
@@ -1607,47 +1621,46 @@ and:
 $avbor=aubor$ represents the stress due to friction and $bubor$ and $bvbor$ an
 explicit stress due for example to wind at the free surface or any other
 stress at the bed or the lateral boundaries.
-The term $\int_{\Gamma}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}d\Gamma$
+The term $\int_{\Gamma}\Psi_{i}\nu_{E}\Grad\vec{u}_{2D}^{aux}\cdot\vec{n}~d\Gamma$
 finally takes the form of a diagonal matrix multiplied
 by the velocity vector plus an explicit stress denoted by $\vec{bubor}$,
-with components $bubor$ and $bvbor$. We now 
-estimate the nodal value of $aubor~\vec{u}_{2D}^{aux}$ with the formula 
+with components $bubor$ and $bvbor$. We now
+estimate the nodal value of $aubor~\vec{u}_{2D}^{aux}$ with the formula
 \eqref{eq:nodalvalue} and define $fric3d$ as:
 \begin{equation}
-\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}~aubor~\vec{u}_{2D}^{aux}d\Gamma}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}=-fric3d~\vec{u}_{2D}^{aux}
+\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}~aubor~\vec{u}_{2D}^{aux}~d\Gamma}
+{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega}=-fric3d~\vec{u}_{2D}^{aux}
 \end{equation}
 We then use mass-lumping on $fric3d$ so as to have:
 \begin{equation}
-fric3d\simeq-\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}d\Gamma}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega} aubor =
--\dfrac{aubor}{cos(\alpha)}~\dfrac{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}d\Omega_{2D}}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}%
+fric3d\simeq-\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}~d\Gamma}
+{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega} aubor =
+-\dfrac{aubor}{cos(\alpha)}~\dfrac{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}~d\Omega_{2D}}
+{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega}%
 \end{equation}
 
-Indeed, $\dfrac{1}{cos(\alpha)}$ is equal to $\sqrt{1+\left(  \dfrac{\partial b%
-}{\partial x}\right)^{2}+\left(  \dfrac{\partial b}{\partial y}\right)
-^{2}} $ and as a matter of fact, we have:
+Indeed, $1/cos(\alpha)$ is equal to $\sqrt{1+\left(\partial b/\partial x\right)^{2}+\left(\partial b/\partial y\right)^{2}}$
+and as a matter of fact, we have:
 \begin{equation}
 d\Gamma=\sqrt{1+\left(\dfrac{\partial b}{\partial x}\right)^{2}
 +\left(\dfrac{\partial b}{\partial y}\right)^{2}}d\Omega_{2D}
 \end{equation}
 on the bed, because the 2-dimensional domain is flat, whereas there is a
 slope of the 2-dimensional boundary of the 3-dimensional domain.
-On the other hand, we estimate the nodal value of $\nu_{E}\Grad\vec{u}_{2D}^{n}$ 
+On the other hand, we estimate the nodal value of $\nu_{E}\Grad\vec{u}_{2D}^{n}$
 with the formula \eqref{eq:nodalvalue} and define $\vec{diff}$ as:
 \begin{equation}
 \vec{diff}=\dfrac{\displaystyle{\int_{\Omega}}\nu_{E}\Grad\vec{u}_{2D}^{n}
-\cdot\Grad\Psi_{i}d\Omega}{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}
--\vec{bubor}\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}d\Gamma}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}
+\cdot\Grad\Psi_{i}~d\Omega}{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega}
+-\vec{bubor}\dfrac{\displaystyle{\int_{\Gamma}}\Psi_{i}~d\Gamma}
+{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega}
 \end{equation}
-The nodal values of $\vec{bubor}$ were also approximated and a mass-lumping 
+The nodal values of $\vec{bubor}$ were also approximated and a mass-lumping
 was used to extract it from the integral, like for $\vec{aubor}$.
 Finally, we estimate the diffusion term as:
 \begin{equation}
-\dfrac{\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}d\Omega}
-{\displaystyle{\int_{\Omega}}\Psi_{i}d\Omega}\approx
+\dfrac{\displaystyle{\int_{\Omega}}\Div(\nu_{E}\Grad\vec{u}_{2D})\Psi_{i}~d\Omega}
+{\displaystyle{\int_{\Omega}}\Psi_{i}~d\Omega}\approx
 -fric3d~\vec{u}_{2D}^{aux}-\vec{diff}
 \end{equation}
 %The expression of $\vec{u}^{C}$ carried over in the mass
@@ -1658,12 +1671,12 @@ Finally, we estimate the diffusion term as:
 %\label{finalvel}
 %\end{equation}
 
-The expression of $\tilde{\vec{u}}_{2D}^{n+1}$ to be injected in the equation 
+The expression of $\tilde{\vec{u}}_{2D}^{n+1}$ to be injected in the equation
 \eqref{eq:hequation} then reads:
 \begin{equation}
 \tilde{\vec{u}}_{2D}^{n+1}=D^{-1}\left(\vec{u}_{2D}^{A}+\delta t\left[-g\theta_{h}\Grad_{2D}
 \delta h^{n+1}+\dfrac{\displaystyle{\int_{\Omega_{2D}}}[-g\Grad_{2D}\eta^{n}]
-\Psi_{i}^{h}d\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}d\Omega_{2D}}
+\Psi_{i}^{h}~d\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}~d\Omega_{2D}}
 +\vec{P}_{2D}+\vec{F}_{2D}-\vec{diff}\right]\right)\label{eq:uc}
 \end{equation}
 %while after the calculation of $\delta h$, $\vec{u}_{2D}^{C}$ is calculated
@@ -1686,16 +1699,16 @@ but it is intentionally kept in the form $D^{-1}$ because $D$ will become a
 matrix when an implicit diffusion is taken into account (see the Finite Elements
 discretisation of the diffusion step described in the equation \eqref{eq:diff}
 for a better understanding of the implicit treatment of the diffusion).
-$\vec{P}_{2D}$ stands for $-\int_{\Omega}1/\rho\Grad_{2D} p_{d}\Psi_{i}d\Omega$.
+$\vec{P}_{2D}$ stands for $-\int_{\Omega}1/\rho\Grad_{2D} p_{d}\Psi_{i}~d\Omega$.
 %\textcolor{red}{Not divided by a psi integral??}
 %We thus have an equation for the calculation of $\vec{u}^{C}$.
 
-In the equation \eqref{eq:uc}, $\Grad_{2D}\delta h^{n+1}$ is calculated as 
+In the equation \eqref{eq:uc}, $\Grad_{2D}\delta h^{n+1}$ is calculated as
 a nodal value, like $-g\,\Grad_{2D}\eta^{n}$, that is:%
 \begin{equation}
 \dfrac{\displaystyle{\int_{\Omega_{2D}}}[-g\theta_{h}\Grad_{2D}\delta
-h^{n+1}-g\Grad_{2D}\eta^{n}]\Psi_{i}^{h}d\Omega_{2D}}
-{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}d\Omega_{2D}}
+h^{n+1}-g\Grad_{2D}\eta^{n}]\Psi_{i}^{h}~d\Omega_{2D}}
+{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}~d\Omega_{2D}}
 \end{equation}
 This is provisional, we will see in the next subsection that in the continuity
 equation $\Grad_{2D}\eta^{n}$ can be treated differently suppress wiggles.
@@ -1728,16 +1741,16 @@ equation $\Grad_{2D}\eta^{n}$ can be treated differently suppress wiggles.
 We have defined:
 \begin{equation}
 \vec{u}^{aux}=D^{-1}\left(\vec{u}_{2D}^{A}+\delta t\left[-
-\dfrac{\displaystyle{\int_{\Omega_{2D}}}g\Grad_{2D}\eta^{n}\Psi_{i}^{h}d\Omega_{2D}}
-{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}d\Omega_{2D}}
+\dfrac{\displaystyle{\int_{\Omega_{2D}}}g\Grad_{2D}\eta^{n}\Psi_{i}^{h}~d\Omega_{2D}}
+{\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}~d\Omega_{2D}}
 +\vec{P}_{2D}+\vec{F}_{2D}-\vec{diff}\right]\right)\label{UAUX}
 \end{equation}
 The depth-integrated continuity equation in variational formulation is then written as:
 \begin{equation}
 \begin{array}{l}
-\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\left(\dfrac{h^{n+1}-h^{n}}{\delta t}\right)d\Omega_{2D}
+\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\left(\dfrac{h^{n+1}-h^{n}}{\delta t}\right)~d\Omega_{2D}
 +g\delta t\theta_{h}\theta_{u}\displaystyle{\sum_{j~above~i}}
-\left(\displaystyle{\int_{\Omega^{\ast}}}\Delta z~D^{-1}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{j}^{*}d\Omega^{\ast}\right)=\\\medskip
+\left(\displaystyle{\int_{\Omega^{\ast}}}\Delta z~D^{-1}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{j}^{*}~d\Omega^{\ast}\right)=\\\medskip
 \displaystyle{\sum_{j~above~i}}
 \left(\displaystyle{\int_{\Omega^{\ast}}}\Delta z~
 \left(\theta_{u}\vec{u}^{aux}+(1-\theta_{u})\vec{u}^{n}\right)
@@ -1751,10 +1764,10 @@ The second term in the left-hand side is written as:
 \begin{equation}
 \begin{array}{l}
 g\delta t\theta_{h}\theta_{u}\displaystyle{\sum_{j~above~i}}
-\left(\displaystyle{\int_{\Omega^{\ast}}}\Delta z~D^{-1}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{j}^{*}d\Omega^{\ast}\right)=%\\\bigskip
+\left(\displaystyle{\int_{\Omega^{\ast}}}\Delta z~D^{-1}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{j}^{*}~d\Omega^{\ast}\right)=%\\\bigskip
 %g\delta t\theta_{h}\theta_{u}
 %\displaystyle{\int_{\Omega_{2D}}}\left(\displaystyle{\sum_{j~above~i}}\Delta z~D^{-1}\right)\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}d\Omega^{\ast}=%\\\bigskip
-\displaystyle{\int_{\Omega_{2D}}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}d\Omega^{\ast}
+\displaystyle{\int_{\Omega_{2D}}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}~d\Omega^{\ast}
 \end{array}
 \end{equation}
 %\bigskip The term:%
@@ -1780,36 +1793,37 @@ The choice of $\nu_{wave}$ as a piece-wise constant function stems
 from the fact that when summed over the vertical, the terms:%
 \begin{equation}
 \sum_{j~above~i}\int_{\Omega^{\ast}}\Delta zg\delta t
-\theta_{h}\theta_{u}D^{-1}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{j}^*d\Omega^{\ast}
+\theta_{h}\theta_{u}D^{-1}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{j}^*~d\Omega^{\ast}
 \end{equation}
 should give:
 \begin{equation}
-\int_{\Omega_{2D}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}d\Omega_{2D}
+\int_{\Omega_{2D}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}~d\Omega_{2D}
 \end{equation}
-In this way the treatment of this term is simpler and we 
+In this way the treatment of this term is simpler and we
 recover a Saint-Venant like continuity equation.
 If we consider the integral:
 \begin{equation}
 \int_{\Omega^{\ast}}\Delta z~g\delta t\theta_{h}\theta_{u}D^{-1}\Grad(h^{n+1}-h^{n})
-\cdot\Grad\Psi_{j}^{*}d\Omega^{\ast}
+\cdot\Grad\Psi_{j}^{*}~d\Omega^{\ast}
 \end{equation}
 on a prism, the only real 3-dimensional function is $\Delta z~D^{-1}$, so that
 $\Delta z~D^{-1}$ can be replaced by its average on the prism $\overline
 {\Delta z~D^{-1}}$ without changing the result. Then by summing over the
 vertical we get to:
 \begin{equation}
-\int_{\Omega_{2D}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}d\Omega_{2D}
+\int_{\Omega_{2D}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}~d\Omega_{2D}
 \end{equation}
 %if we take $\nu_{wave}$ defined by the equation \ref{nuwave}.
 \end{CommentBlock}
 
+
 Finally, the variational formulation of the equation on $h^{n+1}$ reads:%
 \begin{equation}
 \begin{array}{l}
-\displaystyle{\int_{\Omega_{2D}}}\left(\dfrac{h^{n+1}-h^{n}}{\delta t}\right)\Psi_{i}^{h}d\Omega_{2D}
-+\displaystyle{\int_{\Omega_{2D}}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}d\Omega_{2D}=\bigskip\\
+\displaystyle{\int_{\Omega_{2D}}}\left(\dfrac{h^{n+1}-h^{n}}{\delta t}\right)\Psi_{i}^{h}~d\Omega_{2D}
++\displaystyle{\int_{\Omega_{2D}}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}~d\Omega_{2D}=\bigskip\\
 \displaystyle{\sum_{j~above~i}}\left(\displaystyle{\int_{\Omega^{\ast}}}
-\Delta z (\theta_{u}\vec{u}^{aux}+(1-\theta_{u})\vec{u}^{n})\cdot\Grad\Psi_{j}^{*}d\Omega^{\ast})\right)
+\Delta z (\theta_{u}\vec{u}^{aux}+(1-\theta_{u})\vec{u}^{n})\cdot\Grad\Psi_{j}^{*}~d\Omega^{\ast})\right)
 +\displaystyle{\sum_{j~above~i}}\left(  SOURCE(j)-FLUEXT(j)\right)
 \end{array}
 \label{contiwave}%
@@ -1826,16 +1840,18 @@ and $\vec{u}_{2D}^{C}$ is calculated through:
 %{\int_{\Omega_{2D}}\Psi_{i}^{h}d\Omega_{2D}}\right] \label{finalvelocity}%
 %\end{equation}
 
+%\clearpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{CommentBlock}{Remark:}
 In case the gradient of the dynamic pressure is included in $\vec{u}^{aux}$,
-a term $-\dfrac{1}{\rho}\Grad p_{d}$ is added to
-the momentum equation, where $p_{d}$ is taken as the 
-dynamic pressure of the previous time-step. 
+a term $-(1/\rho)\Grad p_{d}$ is added to
+the momentum equation, where $p_{d}$ is calculated by applying the Chorin
+projection method before calculating the new water depth.
 This corresponds to the key-word \texttt{DYNAMIC PRESSURE IN WAVE EQUATION}
 (see the section \ref{sec:dynamicpressureinwaveequation}).
 \end{CommentBlock}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{CommentBlock}{Some history:}
@@ -1845,29 +1861,29 @@ mistake: average on the vertical and discretisation do not commute. The right
 thing to do is to first discretise the equations in 3D, then to sum them over
 the vertical. This sum is thus discrete and done plane by plane. In the more
 recent versions the only technique proposed is the wave equation, which
-consists of eliminating the velocity from the depth-summed continuity equation, 
-yielding an equation on the depth, which looks like a wave equation as the celerity 
+consists of eliminating the velocity from the depth-summed continuity equation,
+yielding an equation on the depth, which looks like a wave equation as the celerity
 of waves clearly appears in it.
 \end{CommentBlock}
 
 \subsubsection{Equivalence between the pseudo-wave equation and a Saint-Venant like continuity equation}
-The continuity equation, given bed and free-surface boundary conditions, 
-yields a Saint-Venant like continuity equation. The classical version of the 
+The continuity equation, given bed and free-surface boundary conditions,
+yields a Saint-Venant like continuity equation. The classical version of the
 Saint-Venant continuity equation is recalled below, with a variational formulation and a time discretisation:
 \begin{equation}
 \displaystyle{\int_{\Omega_{2D}}}\left(\dfrac{h^{n+1}-h^{n}}{\delta t}
-\right)\Psi_{i}^{h}d\Omega_{2D}
-+\displaystyle{\int_{\Gamma_{2D}}}h\vec{U}\cdot\vec{n}\Psi_{i}^{h}d\Gamma_{2D}
--\displaystyle{\int_{\Omega_{2D}}}h\vec{U}\cdot\Grad\Psi_{i}^{h}d\Omega_{2D}=0
+\right)\Psi_{i}^{h}~d\Omega_{2D}
++\displaystyle{\int_{\Gamma_{2D}}}h\vec{U}\cdot\vec{n}\Psi_{i}^{h}~d\Gamma_{2D}
+-\displaystyle{\int_{\Omega_{2D}}}h\vec{U}\cdot\Grad\Psi_{i}^{h}~d\Omega_{2D}=0
 \end{equation}
-The continuity equation solved to obtain the values of water height, 
+The continuity equation solved to obtain the values of water height,
 \eqref{contiwave}, can also be considered as:%
 \begin{equation}
 \begin{array}{l}
 \displaystyle{\int_{\Omega_{2D}}}\left(\dfrac{h^{n+1}-h^{n}}{\delta t}
-\right)\Psi_{i}^{h}d\Omega_{2D}-\displaystyle{\sum_{j~above~i}}\left(
+\right)\Psi_{i}^{h}~d\Omega_{2D}-\displaystyle{\sum_{j~above~i}}\left(
 \displaystyle{\int_{\Omega^{\ast}}}\Delta z\vec{u}^{comp}\cdot\Grad\Psi_{j}^{*}
-d\Omega^{\ast}\right)\bigskip\\
+~d\Omega^{\ast}\right)\bigskip\\
 -\displaystyle{\sum_{j~above~i}}\left(  SOURCE(j)-FLUEXT(j)\right)  =0
 \end{array}
 \end{equation}
@@ -1879,7 +1895,7 @@ We have:
 \begin{equation}
 \displaystyle{\sum_{j~above~i}}\left(
 \displaystyle{\int_{\Omega^{\ast}}}\Delta z\vec{u}^{comp}\cdot\Grad\Psi_{j}^{*}
-d\Omega^{\ast}\right)=\int_{\Omega_{2D}}\displaystyle{\sum_{j~above~i}}\Delta z\vec{u}^{comp}\cdot\Grad\Psi_j^Hd\Omega_{2D}
+~d\Omega^{\ast}\right)=\int_{\Omega_{2D}}\displaystyle{\sum_{j~above~i}}\Delta z\vec{u}^{comp}\cdot\Grad\Psi_j^H~d\Omega_{2D}
 \end{equation}
 For the same reason as $FLUEXT = 0$, so that the equation \eqref{contiwave}
 is a form of depth-integrated continuity equation, as expected.
@@ -1889,36 +1905,36 @@ is a form of depth-integrated continuity equation, as expected.
 Mass-lumping may be used to solve the pseudo-wave equation.
 It is always the case when distributive schemes are used for the advection,
 otherwise it is a choice left to the user.
-In case mass-lumping is used, the left-hand side of the equation 
+In case mass-lumping is used, the left-hand side of the equation
 \eqref{contiwave} is approximated in the form:
 \begin{equation}
 \dfrac{1}{\delta t}\int\nolimits_{\Omega_{2D}}(h^{n+1}-h^{n})\Psi_{i}^{h}
-d\Omega_{2D}\simeq\dfrac{(h_{i}^{n+1}-h_{i}^{n})}{\delta t}\int%
-\nolimits_{\Omega_{2D}}\Psi_{i}^{h}d\Omega_{2D}%
+~d\Omega_{2D}\simeq\dfrac{(h_{i}^{n+1}-h_{i}^{n})}{\delta t}\int%
+\nolimits_{\Omega_{2D}}\Psi_{i}^{h}~d\Omega_{2D}%
 \end{equation}
-then the terms $\int\nolimits_{\Omega^{n+1}}\Psi_{i}d\Omega^{n+1}$ and
-$\int\nolimits_{\Omega^{n}}\Psi_{i}d\Omega^{n}$ must be modified accordingly
+then the terms $\int\nolimits_{\Omega^{n+1}}\Psi_{i}~d\Omega^{n+1}$ and
+$\int\nolimits_{\Omega^{n}}\Psi_{i}~d\Omega^{n}$ must be modified accordingly
 everywhere they are used in the equations. Indeed, for a case like the one
-shown in the figure \ref{fig:masslumping}, the integral of the basis 
-around $i$ is not equal to zero while $h_i$ is equal to 0, so that the 
-mass-lumped terms involving $h_i$ will cancel out but not the ones 
+shown in the figure \ref{fig:masslumping}, the integral of the basis
+around $i$ is not equal to zero while $h_i$ is equal to 0, so that the
+mass-lumped terms involving $h_i$ will cancel out but not the ones
 involving other quantities. This leads to spurious mass transfers and must be avoided. As a matter of fact, we must write:%
 \begin{equation}
-\int\nolimits_{\Omega}\Psi_{i}d\Omega=\int_{\Omega^{\ast}}h\Psi_{i}^{\ast
-}d\Omega^{\ast}\simeq h_{i}\int_{\Omega^{\ast}}\Psi_{i}^{\ast}d\Omega^{\ast}%
+\int\nolimits_{\Omega}\Psi_{i}~d\Omega=\int_{\Omega^{\ast}}h\Psi_{i}^{\ast
+}~d\Omega^{\ast}\simeq h_{i}\int_{\Omega^{\ast}}\Psi_{i}^{\ast}~d\Omega^{\ast}%
 \label{eq:volu}
 \end{equation}
 In this way, the calculation the diffusion stage (for the vertical velocity and
-tracers) and the velocity correction stage remain compatible 
+scalars) and the velocity correction stage remain compatible
 with the mass-lumped pseudo wave equation.
 
 \begin{figure}
 \begin{center}
 \includegraphics[scale=0.5]{graphics/masslumping.pdf}
 \end{center}
-\caption{Sketch of a configuration where mass-lumping would lead to an 
+\caption{Sketch of a configuration where mass-lumping would lead to an
 incompatibility between the pseudo wave equation and the calculation
-of $\Delta zw^{C*}$ without a specific treatment of the terms $\int\nolimits_{\Omega}\Psi_{i}d\Omega$ in the equations.}\label{fig:masslumping}
+of $\Delta zw^{C*}$ without a specific treatment of the terms $\int\nolimits_{\Omega}\Psi_{i}~d\Omega$ in the equations.}\label{fig:masslumping}
 \end{figure}
 
 \begin{CommentBlock}{Remark:}
@@ -1933,93 +1949,93 @@ the explicit free surface gradient is a linear function taken as:
 \begin{equation}
 \Grad\eta^{n}_{linear}\simeq\dfrac{{\displaystyle\int_{\Omega}}
 \Grad\eta^{n}\Psi_{i}~d\Omega}{{\displaystyle\int_{\Omega}}
-\Psi_{i}d\Omega}
+\Psi_{i}~d\Omega}
 \end{equation}
 for every degree of freedom $i$ with test function $\Psi_{i}$. This is the
-"compatible" way of computing the gradient. Oscillations of $\eta$ are 
-not "seen" by this way of discretising the gradient and do not 
+"compatible" way of computing the gradient. Oscillations of $\eta$ are
+not "seen" by this way of discretising the gradient and do not
 trigger a velocity that would
-cause artificial maxima of free-surface elevation to smooth out. 
-To damp such spurious oscillations, $\Grad\eta^{n}$ should be considered as a 
-piece-wise constant function, in a way consistant with the fact 
-that $\eta^{n}$ is a linear function. This is the "non compatible way" 
+cause artificial maxima of free-surface elevation to smooth out.
+To damp such spurious oscillations, $\Grad\eta^{n}$ should be considered as a
+piece-wise constant function, in a way consistant with the fact
+that $\eta^{n}$ is a linear function. This is the "non compatible way"
 of computing the gradient.
 
-%However, oscillations of $\eta$ are not "seen" by this way of 
+%However, oscillations of $\eta$ are not "seen" by this way of
 %discretising the gradient and do not trigger a velocity that would
-%cause artificial maxima of free-surface elevation to smooth out. 
-%To damp such spurious oscillations, $\Grad\eta^{n}$ should be considered as a 
-%piece-wise constant function, in a way consistant with the fact 
-%that $\eta^{n}$ is a linear function. This is the "non compatible way" 
+%cause artificial maxima of free-surface elevation to smooth out.
+%To damp such spurious oscillations, $\Grad\eta^{n}$ should be considered as a
+%piece-wise constant function, in a way consistant with the fact
+%that $\eta^{n}$ is a linear function. This is the "non compatible way"
 %of computing the gradient.
-%In the wave equation routine of TELEMAC-3D, 
+%In the wave equation routine of TELEMAC-3D,
 %it happens that $\eta$ is written as:
 %\begin{equation}
 %\eta=\eta^{n}+\theta_{h}(h^{n+1}-h^{n})
 %\end{equation}
 %If we look at the equation \ref{contiwave} we see that the increment of depth is
-On the other hand, the terms involving $\Grad(h^{n+1}-h^{n})$ in 
-\eqref{contiwave} are 
+On the other hand, the terms involving $\Grad(h^{n+1}-h^{n})$ in
+\eqref{contiwave} are
 piece-wise constant functions, since they are the gradients of a piece-wise
 linear function. This is the ``non-compatible'' way of discretising the
 free-surface gradient.
 %These two manners to discretise the water depth are called the ``compatible''
 %and ``non compatible'' discretisations.
-The ``compatible'' way of discretising $\Grad\eta^n$ 
+The ``compatible'' way of discretising $\Grad\eta^n$
 makes it possible to obtain a velocity field such as
-\mbox{$\dfrac{\partial h}{\partial t}+\Div(h\vec{u})=0$} is fulfilled.
+\mbox{$\partial h/\partial t+\Div(h\vec{u})=0$} is fulfilled.
 However, with this discretisation, oscillations of $\eta$ are invisible
 because they do not trigger a velocity that would
-cause artificial maxima of free-surface elevation to smooth out. 
+cause artificial maxima of free-surface elevation to smooth out.
 The ``non-compatible'' way of discretising $\eta$ helps
 smoothing out spurious oscillations but the velocity field
 does not exactly obey the continuity equation anymore.\\
-%To damp such spurious oscillations, $\Grad\eta^{n}$ can be considered as a 
-%piece-wise constant function, in a way consistant with the fact 
-%that $\eta^{n}$ is a linear function. This is the "non compatible way" 
+%To damp such spurious oscillations, $\Grad\eta^{n}$ can be considered as a
+%piece-wise constant function, in a way consistant with the fact
+%that $\eta^{n}$ is a linear function. This is the "non compatible way"
 %of computing the gradient.
 %treated in a non compatible way because it ends up in the term:
 %\begin{equation}
 %\int_{\Omega_{2D}}\nu_{wave}\Grad(h^{n+1}-h^{n})\cdot\Grad\Psi_{i}^{h}d\Omega_{2D}
 %\end{equation}
 %where $\Grad(h^{n+1}-h^{n})$ is naturally taken as a
-%piece-wise constant function, whereas the explicit part $\eta^{n}$ is 
+%piece-wise constant function, whereas the explicit part $\eta^{n}$ is
 %treated in a compatible way to give $\vec{u}^{aux}$ through the equation
 %\eqref{UAUX}.
 
-To sum up, a totally compatible $\Grad\eta$ ensures 
-a better compatibility of the continuity equation with the velocity field, 
+To sum up, a totally compatible $\Grad\eta$ ensures
+a better compatibility of the continuity equation with the velocity field,
 %in the sense that we would be
 %able to show a velocity $\vec{u}$ so as
 %\mbox{$\dfrac{\partial h}{\partial t}+\Div(h\vec{u})=0$}.
 while a totally non compatible $\Grad\eta$ makes it
 possible to suppress spurious oscillations of the free-surface elevation.
-It happens that the non compatible treatment of $\Grad(h^{n+1}-h^{n})$ is 
+It happens that the non compatible treatment of $\Grad(h^{n+1}-h^{n})$ is
 not always sufficient to suppress spurious oscillations, hence the
-idea of treating also the term $\Grad \eta^{n}$ in a non-compatible way. 
-This can be achieved by suppressing $\Grad \eta^{n}$ in the computation 
+idea of treating also the term $\Grad \eta^{n}$ in a non-compatible way.
+This can be achieved by suppressing $\Grad \eta^{n}$ in the computation
 of $\vec{u}^{aux}$ (equation \eqref{UAUX}), and adding the following term to
 the right hand side of the continuity equation:
 \begin{equation}
--\int_{\Omega_{2D}}\dfrac{\nu_{wave}}{\theta_{h}}\left[\Grad\eta^{n}\right]_{piece-wise~const.}\cdot\Grad\Psi_{i}^{h}d\Omega_{2D}
+-\int_{\Omega_{2D}}\dfrac{\nu_{wave}}{\theta_{h}}\left[\Grad\eta^{n}\right]_{piece-wise~const.}\cdot\Grad\Psi_{i}^{h}~d\Omega_{2D}
 \end{equation}
-Suppressing $\Grad\eta^{n}$ in the computation of $\vec{u}^{aux}$ 
+Suppressing $\Grad\eta^{n}$ in the computation of $\vec{u}^{aux}$
 is actually equivalent to adding:
 \begin{equation}
 -\int_{\Omega}\dfrac{\nu_{wave}}{\theta_{h}}\left[\Grad\eta^{n}\right]_{linear}
-\cdot\Grad\Psi_{i}^{h}d\Omega
+\cdot\Grad\Psi_{i}^{h}~d\Omega
 \end{equation}
 to the right-hand side of the continuity equation. The two terms do not sum to
 zero because $\Grad\eta^{n}$ is not discretised in the same
 way. With a parameter $\theta^{comp}$ varying from 0 to
-1 we can skip from compatible to non compatible $\Grad\eta^{n}$. 
+1 we can skip from compatible to non compatible $\Grad\eta^{n}$.
 %\textcolor{red}{The figure \ref{figure1} shows the effect of a choice of
 %$\theta^{comp}$=0.9 in the case of a flow around bridge piers. Wiggles are
 %clearly suppressed.}
 When recovering the final velocity with the formula
 \eqref{eq:ucfinal}, one must not forget that $\vec{u}^{aux}$ lacks
 the non compatible part of the free surface gradient, hence this lacking part
-must be added, and it can only be done in a compatible way to get a 
+must be added, and it can only be done in a compatible way to get a
 linear contribution.\\
 
 \begin{CommentBlock}{Remark:}
@@ -2040,54 +2056,54 @@ We recall that in this step the following equations are solved:
     \dfrac{\vec{u}^{n+1}-\tilde{\vec{u}}^{n+1}}{\delta t} = -\dfrac{1}{\rho}\Grad p_d^{n+1}
   \end{array}\right.\label{eq:pressurestepdiscrete}
 \end{equation}
-where $\tilde{\vec{u}}^{n+1}$ denotes the non divergence-free vector of components 
+where $\tilde{\vec{u}}^{n+1}$ denotes the non divergence-free vector of components
 $(u^C, v^C, w^D)$ (see the chapter \ref{Chapter3}).
 The variational formulation is written as:%
 \begin{equation}
-\int_{\Omega}\Div\left(\dfrac{\delta t}{\rho}\Grad p_{d}\right)\Psi_{i}d\Omega =
-\int_{\Omega} \Div\vec{\widetilde{u}}^{n+1}\Psi_{i}d\Omega
+\int_{\Omega}\Div\left(\dfrac{\delta t}{\rho}\Grad p_{d}\right)\Psi_{i}~d\Omega =
+\int_{\Omega} \Div\vec{\widetilde{u}}^{n+1}\Psi_{i}~d\Omega
 \end{equation}
 The left-hand side of this equation is integrated by parts:
 \begin{equation}
-\int_{\Gamma}\Psi_{i}\dfrac{\delta t}{\rho}\Grad p_{d}\cdot \vec{n}d\Gamma
--\int_{\Omega}\dfrac{\delta t}{\rho}\Grad p_{d}\cdot\Grad \Psi_{i}d\Omega
+\int_{\Gamma}\Psi_{i}\dfrac{\delta t}{\rho}\Grad p_{d}\cdot \vec{n}~d\Gamma
+-\int_{\Omega}\dfrac{\delta t}{\rho}\Grad p_{d}\cdot\Grad \Psi_{i}~d\Omega
 =\int_{\Omega}\Div\vec{\widetilde{u}}^{n+1}\Psi_{i}\,d\Omega
 \end{equation}
 which is also:%
 \begin{equation}
-\int_{\Omega}\dfrac{\delta t}{\rho}\Grad p_{d}\cdot \Grad\Psi_{i}d\Omega =
-\int_{\Gamma}\Psi_{i}\dfrac{\delta t}{\rho}\Grad p_{d} \cdot \vec{n}d\Gamma
--\int_{\Omega}\Div\vec{\widetilde{u}}^{n+1}\Psi_{i}d\Omega\label{basic}%
+\int_{\Omega}\dfrac{\delta t}{\rho}\Grad p_{d}\cdot \Grad\Psi_{i}~d\Omega =
+\int_{\Gamma}\Psi_{i}\dfrac{\delta t}{\rho}\Grad p_{d} \cdot \vec{n}~d\Gamma
+-\int_{\Omega}\Div\vec{\widetilde{u}}^{n+1}\Psi_{i}~d\Omega\label{basic}%
 \end{equation}
 
 
-and by admitting the condition $\dfrac{\partial p_{d}}{\partial n}=0$ 
+and by admitting the condition $\partial p_{d}/\partial n=0$
 as a wall boundary condition for $p_{d}$, we arrive at the system:%
 \begin{equation}
-\int_{\Omega}\dfrac{\delta t}{\rho}\Grad p_{d}^{n+1}\cdot\Grad\Psi_{i}d\Omega =
--\int_{\Omega}\Div\vec{\widetilde{u}}^{n+1}\Psi_{i}d\Omega\label{lapla}
+\int_{\Omega}\dfrac{\delta t}{\rho}\Grad p_{d}^{n+1}\cdot\Grad\Psi_{i}~d\Omega =
+-\int_{\Omega}\Div\vec{\widetilde{u}}^{n+1}\Psi_{i}~d\Omega\label{lapla}
 \end{equation}
 This is the Poisson equation. The matrix of this system is a diffusion-type
 matrix built with 1 in the place of viscosity, the pressure found being in
-fact $\dfrac{\delta t}{\rho}p_{d}$. The boundary condition on the free surface
-is $p_{d}=0$. 
+fact $(\delta t/\rho)p_{d}$. The boundary condition on the free surface
+is $p_{d}=0$.
 %This is one of the reasons why the divergence of the velocity is
 %not zero after the projection (equation \ref{lapla}\ is locally cancelled by
 %the Dirichlet treatment).
 Once $p_{d}^{n+1}$ is known, $\vec{u}^{n+1}$ is retrieved with the second line of
 \eqref{eq:pressurestepdiscrete}, which is also subjected to a variational formulation:%
 \begin{equation}
-\displaystyle{\int_{\Omega}}\vec{u}^{n+1}\Psi_id\Omega
--\displaystyle{\int_{\Omega}}\vec{\widetilde{u}}^{n+1}\Psi_id\Omega=
--\dfrac{\delta t}{\rho}\displaystyle{\int_{\Omega}}\Grad p_{d}^{n+1}\Psi_{i}d\Omega
+\displaystyle{\int_{\Omega}}\vec{u}^{n+1}\Psi_i~d\Omega
+-\displaystyle{\int_{\Omega}}\vec{\widetilde{u}}^{n+1}\Psi_i~d\Omega=
+-\dfrac{\delta t}{\rho}\displaystyle{\int_{\Omega}}\Grad p_{d}^{n+1}\Psi_{i}~d\Omega
 \label{projec2}%
 \end{equation}
 which is discretised into:
 \begin{equation}
-\displaystyle{\int_{\Omega}}\vec{u}_j^{n+1}\Psi_j\Psi_id\Omega
--\displaystyle{\int_{\Omega}}\vec{\tilde{u}}_j^{n+1}\Psi_j\Psi_id\Omega=
--\dfrac{\delta t}{\rho}\displaystyle{\int_{\Omega}} 
-p_{dj}^{n+1}\Grad\Psi_{j}\Psi_id\Omega
+\displaystyle{\int_{\Omega}}\vec{u}_j^{n+1}\Psi_j\Psi_i~d\Omega
+-\displaystyle{\int_{\Omega}}\vec{\tilde{u}}_j^{n+1}\Psi_j\Psi_i~d\Omega=
+-\dfrac{\delta t}{\rho}\displaystyle{\int_{\Omega}}
+p_{dj}^{n+1}\Grad\Psi_{j}\Psi_i~d\Omega
 \end{equation}
 for all degrees of freedom $i$, $j$. In this equation, the pressure gradient
 was discretised through:
@@ -2100,25 +2116,25 @@ option available yet to solve the full linear system), so that the velocity
 $\vec{u}^{n+1}$ is calculated through:
 \begin{equation}
 \vec{u}_j^{n+1}=\vec{\tilde{u}}_j^{n+1}-\dfrac{\delta t}{\rho}
-\dfrac{\displaystyle{\int_{\Omega}}p_{dj}^{n+1}\Grad\Psi_{j}\Psi_id\Omega}
-{\displaystyle{\int_{\Omega}}\Psi_{j}d\Omega}
+\dfrac{\displaystyle{\int_{\Omega}}p_{dj}^{n+1}\Grad\Psi_{j}\Psi_i~d\Omega}
+{\displaystyle{\int_{\Omega}}\Psi_{j}~d\Omega}
 \end{equation}
 %This projection method is the weak point of the non-hydrostatic option. The
 %detailed reasons and various possible improvements were pondered in reference
 %\cite{release57}.
 for all degrees of freedom $i$, $j$. The term $\displaystyle{\int_{\Omega}}
-\Psi_{j}d\Omega$ in the denominator of the right-hand side is calculated in
+\Psi_{j}~d\Omega$ in the denominator of the right-hand side is calculated in
 agreement with the choice of mass-lumping on the water-height term in the
 wave equation: if mass-lumping was activated, it is calculated through the
 equation \eqref{eq:volu}.
 
 \section{\label{calcul de w}Computing the conservative vertical velocity}
 
-The conservative vertical velocity $w^C$ is calculated on the basis of the 
-mass conservation equation. 
+The conservative vertical velocity $w^C$ is calculated on the basis of the
+mass conservation equation.
 %As pressure is assumed hydrostatic, $w$ is required only for the
-%advection step at the next time step. 
-As the advection is executed in the fixed transformed mesh, it is actually 
+%advection step at the next time step.
+As the advection is executed in the fixed transformed mesh, it is actually
 $w^{C\ast}$ that we ought to know. Indeed, $w^{C}$ is only used during the calculation
 of the advection terms.
 
@@ -2127,10 +2143,10 @@ All the demonstrations of conservation of mass for the distributive
 schemes were done considering that both the advection and the mass conservation equation
 (both in the form of the wave equation and in its classical form to retrieve $w^C$),
 are solved in the transformed mesh. They could be solved in the fixed mesh but
-we do not have proofs of conservation in that case.
+this would increase the complexity of the algorithm.
 \end{CommentBlock}
 
-%It is more judicious to solve the 3D mass conservation equation in a fixed mesh. 
+%It is more judicious to solve the 3D mass conservation equation in a fixed mesh.
 %Thus we avoid the to and fro movement between the real and fixed mesh which makes the
 %calculation unwieldy.
 In fact, except in the case of advection by the method of characteristics,
@@ -2173,29 +2189,29 @@ With a simple sigma transformation, we would in fact get:
 _{x,y}+\left(\dfrac{\partial hu^C}{\partial x}\right)_{y,z^{\ast},t}+\left(
 \dfrac{\partial hv^C}{\partial y}\right)_{x,z^{\ast},t}+\left(  \dfrac{\partial
 hw^{C\ast}}{\partial z^{\ast}}\right)_{x,y,t}\right]  \Psi_{i}^{\ast
-}d\Omega^{\ast}=0
+}~d\Omega^{\ast}=0
 \end{equation}
 where we see the underlying depth-integrated continuity equation.
 It is actually this form of the mass conservation equation that is found while
-demonstrating the mass conservation of the tracer (see the section
+demonstrating the mass conservation of the scalar (see the section
 \ref{masse traceur}). Discretized as such, this equation whose unknown is
-$w^{C\ast}$ or rather $\Delta zw^{C\ast}$ leads to a system that is 
+$w^{C\ast}$ or rather $\Delta zw^{C\ast}$ leads to a system that is
 ill-conditioned. The boundary conditions are
 $w^{C\ast}=0$ at the bed and the free surface, if they are impermeable. The term:%
 \begin{equation}
 \int_{\Omega^{\ast}}\left(  \dfrac{\partial\Delta zw^{C\ast}}{\partial z^{\ast}}\right)_{x,y,t}
-\Psi_{i}^{\ast}d\Omega^{\ast}%
+\Psi_{i}^{\ast}~d\Omega^{\ast}%
 \end{equation}
 with the unknown $\Delta zw^{C\ast}$ leads to a matrix $A$ with general term:%
 \begin{equation}
 A_{ij}=\int_{\Omega^{\ast}}\dfrac{\partial\Psi_{j}^{\ast}}{\partial z^{\ast}%
-}\Psi_{i}^{\ast}d\Omega^{\ast}%
+}\Psi_{i}^{\ast}~d\Omega^{\ast}%
 \end{equation}
 
 Outside the boundaries, the diagonal terms of this matrix are zero and it is not
 invertible. From the boundary conditions at the bed and the free surface, we arrive at
 disconnected solutions between two successive planes (parasitic oscillations),
-or an impossibility. 
+or an impossibility.
 %This is because the only unknown retained for solving
 %mass conservation is the vertical velocity. The figure \ref{probleme surcontraint}
 %shows the case of a mesh reduced to two planes, where no degree of freedom is
@@ -2220,7 +2236,7 @@ or an impossibility.
 To circumvent this problem, a solution consists of changing unknowns or, to
 be more precise, of giving a specific definition of the unknown $\Delta
 zw^{C\ast}$. This definition, which will be given in the next paragraph, has
-been inspired by the necessity to get an exact mass conservation of tracers
+been inspired by the necessity to get an exact mass conservation of scalars
 with distributive schemes. As a matter of fact, it will in due course appear
 that this definition of $\Delta zw^{C\ast}$ is entirely compatible with these
 distributive schemes.
@@ -2229,9 +2245,9 @@ distributive schemes.
 
 For each point $i$ of the mesh, the calculation of $\Delta zw^{C\ast}$ is done by solving:%
 \begin{equation}
-\int_{\Omega^{\ast}}\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{\ast}d\Omega^{\ast}=
-\delta t\int_{\Omega^{\ast}}\Delta z\vec{u}^C\cdot\Grad\Psi_{i}^{\ast}d\Omega^{\ast}
--\delta t\int_{\Gamma^{\ast}}\Delta z\vec{u}^C\cdot\vec{n}\Psi_{i}^{\ast}d\Gamma^{\ast}
+\int_{\Omega^{\ast}}\left(\Delta z^{n+1}-\Delta z^{n}\right)\Psi_{i}^{\ast}~d\Omega^{\ast}=
+\delta t\int_{\Omega^{\ast}}\Delta z\vec{u}^C\cdot\Grad\Psi_{i}^{\ast}~d\Omega^{\ast}
+-\delta t\int_{\Gamma^{\ast}}\Delta z\vec{u}^C\cdot\vec{n}\Psi_{i}^{\ast}~d\Gamma^{\ast}
 \end{equation}
 In the right-hand side, no time discretization of $\Delta z$ is specified yet.
 Actually, it must be consistent with the 2D continuity equation, as will be
@@ -2253,10 +2269,10 @@ equation:
 \begin{equation}
 \begin{array}{ll}
 \displaystyle{\int_{\Omega^{\ast}}}\Delta zw^{C\ast}\dfrac{\partial\Psi_{i}^{\ast}}{\partial
-z^{\ast}}d\Omega^{\ast} & =\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\left(  \Delta
-z^{n+1}-\Delta z^{n}\right)  \Psi_{i}^{\ast}d\Omega^{\ast} \bigskip\\
-& -\displaystyle{\int_{\Omega^{\ast}}}\Delta z\vec{u}^C\cdot\Grad_{2D}\Psi_{i}^{\ast}d\Omega^{\ast}
-+\displaystyle{\int_{\Gamma^{\ast}}}\Delta z\vec{u}^C\cdot\vec{n}\Psi_{i}^{\ast}d\Gamma^{\ast} 
+z^{\ast}}~d\Omega^{\ast} & =\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\left(  \Delta
+z^{n+1}-\Delta z^{n}\right)  \Psi_{i}^{\ast}~d\Omega^{\ast} \bigskip\\
+& -\displaystyle{\int_{\Omega^{\ast}}}\Delta z\vec{u}^C\cdot\Grad_{2D}\Psi_{i}^{\ast}~d\Omega^{\ast}
++\displaystyle{\int_{\Gamma^{\ast}}}\Delta z\vec{u}^C\cdot\vec{n}\Psi_{i}^{\ast}~d\Gamma^{\ast}
 \end{array}\label{CONT3D}
 \end{equation}
 
@@ -2266,7 +2282,7 @@ the left-hand side which contains unknowns. For this, it should be considered
 that we work with prisms in the transformed fixed mesh, hence with horizontal
 base and top. In these conditions, prisms are homothetic to the reference
 prism and the 3D bases are products of one function of $x$ and $y$ and one
-function of $z$ %(let us recall that for example $\Psi_{1}=(1-\alpha -\beta)\dfrac{(1-\gamma)}{2})$). 
+function of $z$ %(let us recall that for example $\Psi_{1}=(1-\alpha -\beta)\dfrac{(1-\gamma)}{2})$).
 The function of $x$ and $y$ is the same as
 the basis functions of triangles with linear interpolation. This makes it possible to
 break down each basis as $\Psi_{i}^{\ast}=\Psi_{i}^{h}\Psi_{i}^{v}$ where $\Psi
@@ -2280,28 +2296,28 @@ $z$. Thus:%
 
 For any elevation $z^*$, we discretize the function $\Delta z\vec{u}^{C\ast}$ on the 2D domain as follows:%
 \begin{equation}
-\Delta z\vec{u}^{C\ast}=\sum\limits_{j=1}^{npoin2}\left[ 
+\Delta z\vec{u}^{C\ast}=\sum\limits_{j=1}^{npoin2}\left[
 \Delta z\vec{u}^{C\ast}(z^{\ast})\right]_{j}\Psi_{j}^{h}(x,y)
 \end{equation}
-where $npoin2$ is the number of degrees of freedom in the 2D mesh. 
+where $npoin2$ is the number of degrees of freedom in the 2D mesh.
 
 \begin{WarningBlock}{Remark:}
 This choice is very impacting and constitutes a decorrelation of
-the layers with regards to the vertical velocity. 
-%It comes to considering that the values of $\Delta z w^{C\ast}$ on each layer 
+the layers with regards to the vertical velocity.
+%It comes to considering that the values of $\Delta z w^{C\ast}$ on each layer
 %only depend on the values of the horizontal velocity above and below.
 \end{WarningBlock}
 
 %\textcolor{red}{$\Delta zw^{C\ast}(z^{\ast})$ is a function defined between 0 and 1 for each vertical line of nodes of the transformed mesh.}
 The left-hand side of the equation \ref{CONT3D} then becomes:%
 \begin{equation}
-\sum_{j=1}^{npoin2}\left(\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}d\Omega_{2D}
+\sum_{j=1}^{npoin2}\left(\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}~d\Omega_{2D}
 \int_{0}^{1}\left[\Delta zw^{\ast}(z^{\ast})\right]_{j}\dfrac{\partial\Psi_{i}^{v}}
-{\partial z^{\ast}}dz^{\ast}\right)
+{\partial z^{\ast}}~dz^{\ast}\right)
 \end{equation}
-The mass matrix of the 2D mesh appears in $\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}d\Omega_{2D}$.
+The mass matrix of the 2D mesh appears in $\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}~d\Omega_{2D}$.
 According to the position of the point $i$, the value of $\partial
-\Psi_{i}^{v}/\partial z^{\ast}$ in a prism is equal to $\pm 1/\Delta z^{\ast}$, 
+\Psi_{i}^{v}/\partial z^{\ast}$ in a prism is equal to $\pm 1/\Delta z^{\ast}$,
 where $\Delta z^{\ast}$ is the height of the prism (these bases
 are linear; their value is 1 at the top and 0 at the bed or vice versa).
 
@@ -2310,10 +2326,11 @@ the free surface, we get:
 \begin{equation}
 \begin{array}{ll}
 \displaystyle{\int_{0}^{1}}\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}
-\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}dz^{\ast}& =
-\dfrac{1}{z_{ip}^{\ast}-z_{ip-1}^{\ast}}\displaystyle{\int_{z_{ip-1}^{\ast}}}^{z_{ip}^{\ast}}\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}dz^{\ast}\\\bigskip
+\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}~dz^{\ast}& =
+\dfrac{1}{z_{ip}^{\ast}-z_{ip-1}^{\ast}}\displaystyle{\int_{z_{ip-1}^{\ast}}}^{z_{ip}^{\ast}}
+\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}~dz^{\ast}\\\bigskip
 & -\dfrac{1}{z_{ip+1}^{\ast}-z_{ip}^{\ast}}\displaystyle{\int_{z_{ip}^{\ast}
-}^{z_{ip+1}^{\ast}}}\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}dz^{\ast}
+}^{z_{ip+1}^{\ast}}}\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}~dz^{\ast}
 \end{array}
 \end{equation}
 The quantities retrieved here are the ones which help to calculate the
@@ -2323,12 +2340,12 @@ Let us define:%
 \begin{equation}
 \overline{\left(  \Delta zw^{C\ast}\right)  }_{ip-\dfrac{1}{2}}^{j}=\dfrac
 {1}{(z_{ip}^{\ast}-z_{ip-1}^{\ast})}\int\nolimits_{z_{ip-1}^{\ast}}%
-^{z_{ip}^{\ast}}\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}dz^{\ast}%
+^{z_{ip}^{\ast}}\left[  \Delta zw^{C\ast}(z^{\ast})\right]_{j}~dz^{\ast}%
 \end{equation}
 we finally get:%
 \begin{equation}
 \int\nolimits_{0}^{1}\left[\Delta zw^{C\ast}(z^{\ast})\right]_{j}
-\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}dz^{\ast}=\overline{\left(
+\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}~dz^{\ast}=\overline{\left(
 \Delta zw^{C\ast}\right)}_{ip-1/2}^{j}-\overline{\left(\Delta
 zw^{C\ast}\right)}_{ip+1/2}^{j}%
 \end{equation}
@@ -2336,31 +2353,31 @@ zw^{C\ast}\right)}_{ip+1/2}^{j}%
 For a point located on the bed, we have:%
 \begin{equation}
 \int_{0}^{1}\,\left[  \Delta zw^{C\ast}(z^{\ast})\right]  _{j}%
-\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}dz^{\ast}=+\overline{\left(
+\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}~dz^{\ast}=+\overline{\left(
 \Delta zw^{C\ast}\right)  }_{1+1/2}^{j}%
 \end{equation}
 and at the surface:%
 \begin{equation}
 \int_{0}^{1}\,\left[  \Delta zw^{C\ast}(z^{\ast})\right]  _{j}%
-\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}dz^{\ast}=-\overline{\left(
+\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}~dz^{\ast}=-\overline{\left(
 \Delta zw^{C\ast}\right)  }_{np-1/2}^{j}%
 \end{equation}
 
-We arrive at a series of linear systems (one per plane), 
+We arrive at a series of linear systems (one per plane),
 which, after discretisation, read:%
 \begin{equation}
 \begin{array}{l}
 \displaystyle{\sum_{j=1}^{npoin2}}\left(
-\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}d\Omega_{2D}\left[
+\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}~d\Omega_{2D}\left[
 \overline{\left(\Delta zw^{C\ast}\right)}_{ip+1/2}^{j}
 -\overline{\left(\Delta zw^{C\ast}\right)}_{ip-1/2}^{j}
 \right]\right) = \\\bigskip
 -\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}
 \displaystyle{\sum_{j=1}^{npoin3}}
-\left(\Delta z_j^{n+1}-\Delta z_j^{n}\right) 
-\Psi_{j}^{\ast}\Psi_{i}^{\ast}d\Omega^{\ast}
-+\int_{\Omega^{\ast}}\displaystyle{\sum_{j=1}^{npoin2}}\Delta z_j\Psi_{j}^{\ast}\displaystyle{\sum_{k=1}^{npoin2}}\Psi_{k}^{\ast}\vec{u}_k^C\cdot\Grad_{2D}\Psi_{i}^{\ast}d\Omega^{\ast}\\\bigskip
--\displaystyle{\int_{\Gamma_{liq}^{\ast}}}\displaystyle{\sum_{j=1}^{npoin2}}\Delta z_j\Psi_{j}^{\ast}\displaystyle{\sum_{k=1}^{npoin2}}\vec{u}_k^C\Psi_{k}^{\ast}\cdot\vec{n}\Psi_{i}^{\ast}d\Gamma^{\ast} 
+\left(\Delta z_j^{n+1}-\Delta z_j^{n}\right)
+\Psi_{j}^{\ast}\Psi_{i}^{\ast}~d\Omega^{\ast}
++\int_{\Omega^{\ast}}\displaystyle{\sum_{j=1}^{npoin2}}\Delta z_j\Psi_{j}^{\ast}\displaystyle{\sum_{k=1}^{npoin2}}\Psi_{k}^{\ast}\vec{u}_k^C\cdot\Grad_{2D}\Psi_{i}^{\ast}~d\Omega^{\ast}\\\bigskip
+-\displaystyle{\int_{\Gamma_{liq}^{\ast}}}\displaystyle{\sum_{j=1}^{npoin2}}\Delta z_j\Psi_{j}^{\ast}\displaystyle{\sum_{k=1}^{npoin2}}\vec{u}_k^C\Psi_{k}^{\ast}\cdot\vec{n}\Psi_{i}^{\ast}~d\Gamma^{\ast}
 \end{array}\label{tridw2}
 \end{equation}
 We deliberately kept the summation signs in the equations because they
@@ -2371,33 +2388,33 @@ either run on the 2D points or on the 3D points.
 %\end{WarningBlock}
 %
 In this form, the
-new unknowns $\overline{\left(\Delta zw^{C\ast}\right)  }_{ip+1/2}^{j}$ 
+new unknowns $\overline{\left(\Delta zw^{C\ast}\right)  }_{ip+1/2}^{j}$
 can be found layer by layer starting from the bed, or in the same
 way from the surface.
-The system's matrix is always the same mass matrix and is easily invertible. 
+The system's matrix is always the same mass matrix and is easily invertible.
 On the other hand, there are still too many equations and it is likely that, if
 we start from the bed, the boundary condition at the free surface will not
-be retrieved. This does not happen since the depth-integrated 
-continuity equation was resolved in a compatible way to calculate the 
+be retrieved. This does not happen since the depth-integrated
+continuity equation was resolved in a compatible way to calculate the
 free surface. In fact, the sum of all
 equations, layer after layer, eliminates all the unknowns $\overline{\left(
 \Delta zw^{C\ast}\right)  }_{ip+1/2}^{j}$ and restores the mass
-conservation expression of the pseudo-wave equation. 
+conservation expression of the pseudo-wave equation.
 If the latter has been correctly resolved, the linear system
-of the last plane is deduced from the others, 
+of the last plane is deduced from the others,
 and hence it cannot give rise to contradictions.\\
 
-The equation \ref{tridw2} 
-is actually simplified by mass lumping. 
+The equation \ref{tridw2}
+is actually simplified by mass lumping.
 In this case, the left-hand side reads:
 \begin{equation}
-\displaystyle{\sum_{j=1}^{npoin2}}\left(\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}d\Omega_{2D}\right)\left[  \overline{\left(
-\Delta zw^{C\ast}\right)  }_{ip+1/2}^{i}-\overline{\left(  \Delta
+\displaystyle{\sum_{j=1}^{npoin2}}\left(\int_{\Omega_{2D}}\Psi_{i}^{h}\Psi_{j}^{h}~d\Omega_{2D}\right)
+\left[  \overline{\left(\Delta zw^{C\ast}\right)  }_{ip+1/2}^{i}-\overline{\left(  \Delta
 zw^{C\ast}\right)  }_{ip-1/2}^{i}\right]
 \end{equation}
 and the system is solved by a mere division of the right-hand side by
-$\int\nolimits_{\Omega_{2D}}\Psi_{i}^{h}d\Omega_{2D}$. The same mass lumping
-must also be done when computing the corresponding terms in the tracer
+$\int\nolimits_{\Omega_{2D}}\Psi_{i}^{h}~d\Omega_{2D}$. The same mass lumping
+must also be done when computing the corresponding terms in the scalar
 equation (see the section \ref{murdconservation} and the computation of the terms $b_{i}$) in order to ensure the mass conservation.
 
 
@@ -2459,40 +2476,40 @@ transformed mesh, and then multiplied by a test function and integrated on the
 \begin{equation}
 \begin{array}{ll}
 \displaystyle{\int_{\Omega_{2D}}}\left(\int_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}
-w^{Cn+1}dz^{\ast}\right)  \Psi_{i}^{h}d\Omega_{2D} & =\displaystyle{\int_{\Omega_{2D}}}\left(
+w^{Cn+1}~dz^{\ast}\right)  \Psi_{i}^{h}d\Omega_{2D} & =\displaystyle{\int_{\Omega_{2D}}}\left(
 \int_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}\left(  \Delta zw^{C\ast}\right)
-^{n+1}dz^{\ast}\right)  \Psi_{i}^{h}d\Omega_{2D}\\\bigskip
+^{n+1}~dz^{\ast}\right)  \Psi_{i}^{h}d\Omega_{2D}\\\bigskip
 & +\displaystyle{\int_{\Omega_{2D}}}\left(  \int_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}\left(
 \dfrac{z^{n+1}-z^{n}}{\delta t}+u^C\dfrac{\partial z^{n}}{\partial x}
-+v^C\dfrac{\partial z^{n}}{\partial y}\right)  dz^{\ast}\right)  
-\Psi_{i}^{h}d\Omega_{2D}
++v^C\dfrac{\partial z^{n}}{\partial y}\right)  ~dz^{\ast}\right)
+\Psi_{i}^{h}~d\Omega_{2D}
 \end{array}
 \end{equation}
 where $ip$ is the number of the lower plane of the layer, and $i$ is the
 global number of a node in the 2D mesh. As $w$ is linear, we have:%
 
 \begin{equation}
-\int_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}w^{Cn+1}dz^{\ast}=(w_{ip}^{Cn+1}%
+\int_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}w^{Cn+1}~dz^{\ast}=(w_{ip}^{Cn+1}%
 +w_{ip+1}^{Cn+1})\dfrac{\Delta z_{ip+1/2}^{\ast}}{2}%
 \end{equation}
-By using similar formulae for $\dfrac{z^{n+1}-z^{n}}{\delta t}$, we get:%
+By using similar formulae for $(z^{n+1}-z^{n})/\delta t$, we get:%
 \begin{equation}
 \begin{array}{ll}
 \displaystyle{\int_{\Omega_{2D}}}(w_{ip}^{Cn+1}+w_{ip+1}^{Cn+1})\Psi_{i}^{h}\,d\Omega
 _{2D}& =2\displaystyle{\int_{\Omega_{2D}}}(\Delta zw^{C\ast})_{ip+1/2}^{n+1}\Psi_{i}^{h}
-d\Omega_{2D}\\\bigskip
+~d\Omega_{2D}\\\bigskip
 & +\dfrac{1}{\delta t}\displaystyle{\int_{\Omega_{2D}}}(z_{ip}^{n+1}+z_{ip+1}^{n+1}-z_{ip}%
-^{n}-z_{ip+1}^{n})\Psi_{i}^{h}d\Omega_{2D} \\\bigskip
+^{n}-z_{ip+1}^{n})\Psi_{i}^{h}~d\Omega_{2D} \\\bigskip
 & +\dfrac{2}{\Delta z_{ip+1/2}^{\ast}}\displaystyle{\int_{\Omega_{2D}}}\left(  \int%
 _{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}\left(  u^C\dfrac{\partial z^{n}}{\partial
-x}+v^C\dfrac{\partial z^{n}}{\partial y}\right)  dz^{\ast}\right)  \Psi_{i}^{h}
-d\Omega_{2D}
+x}+v^C\dfrac{\partial z^{n}}{\partial y}\right)  ~dz^{\ast}\right)  \Psi_{i}^{h}
+~d\Omega_{2D}
 \end{array}
 \end{equation}
 We recognize here a series of linear systems on the 2D mesh, the matrix being
 the mass matrix. For every layer in the mesh, we shall get $w_{ip}%
 ^{Cn+1}+w_{ip+1}^{Cn+1}$. If we start from $ip=1$, the first value $w_{1}^{Cn+1}$
-is given by the boundary condition on the bed, 
+is given by the boundary condition on the bed,
 and then the boundary condition at the free surface
 should be naturally ensured. Another possibility is to start from the free
 surface, and going down to the bed.
@@ -2507,44 +2524,44 @@ w_{ip}^{Cn+1}=\dfrac{(ip-1)w_{ip}^{Cdown}+(np-ip)w_{ip}^{Cup}}{np-1}%
 \end{equation}
 where $np$ is still the number of superimposed meshes of triangles.
 
-\section{\label{tracer in dimension 3}Space discretisation of the tracer equation\index{tracer}}
+\section{\label{scalar in dimension 3}Space discretisation of the scalar equation\index{scalar}}
 
-The tracer equation \eqref{eq:tracerEquation} in a moving mesh is 
+The scalar equation \eqref{eq:scalarEquation} in a moving mesh is
 recalled below:
 \begin{equation}
 \dfrac{\partial T}{\partial t}+\left((\vec{u}-\vec{c})\cdot\Grad\right)
 T - \Div\left(K_E\Grad(T)\right)+Q=0
 \end{equation}
-The advection takes place in the fixed transformed mesh 
+The advection takes place in the fixed transformed mesh
 with the methods presented in the section \ref{equations de transport}.
 It is either coupled with the diffusion (the case of the SUPG scheme) or
-solved before the diffusion (the case of the characteristics 
+solved before the diffusion (the case of the characteristics
 and distributive schemes). The advection equation is written as:%
 \begin{equation}
-\int_{\Omega^{\ast}}\Delta z(T^{n+1}-T^{n})\Psi_{i}^{\ast}d\Omega^{\ast}
+\int_{\Omega^{\ast}}\Delta z(T^{n+1}-T^{n})\Psi_{i}^{\ast}~d\Omega^{\ast}
 +\delta t\int_{\Omega^{\ast}}\Delta z\vec{u}^{\ast}\cdot\Grad T
-\Psi_{i}^{\ast}d\Omega^{\ast}=0
+\Psi_{i}^{\ast}~d\Omega^{\ast}=0
 \end{equation}
 
-We recall that the velocity of the mesh is also taken into 
+We recall that the velocity of the mesh is also taken into
 account by this formula, as explained in the section \ref{sec:ALE}.
 In 1995, Janin (see \cite{janin95}) found a remarkable solution for building a monotonic and at the same time conservative scheme:
 \begin{itemize}
-\item the use of a distributive scheme called the MURD scheme 
+\item the use of a distributive scheme called the MURD scheme
 (see the section \ref{schema murd en dimension 3});
-\item the choice of advection in a mesh fixed in time $t^{n+1}$, 
-with $T$ written in an explicit way in the term $\Grad T$ 
-(see the demonstration of conservation of the tracer in the 
+\item the choice of advection in a mesh fixed in time $t^{n+1}$,
+with $T$ written in an explicit way in the term $\Grad T$
+(see the demonstration of conservation of the scalar in the
 section \ref{masse traceur});
-\item a compatible resolution of the mass conservation equation, 
-with a variable $\Delta zw^{C\ast}$ averaged per layer as seen 
+\item a compatible resolution of the mass conservation equation,
+with a variable $\Delta zw^{C\ast}$ averaged per layer as seen
 in the section \ref{wstarmoyen}.
 \end{itemize}
 
-Only a good comprehension of these three points allows one to 
+Only a good comprehension of these three points allows one to
 appreciate the interest and originality of this approach.
-Diffusion has fewer constraints and is calculated in the real mesh. 
-In 2005 mass conservation of the tracer was extended to the SUPG\ advection scheme, using the same ideas.
+Diffusion has fewer constraints and is calculated in the real mesh.
+In 2005 mass conservation of the scalar was extended to the SUPG\ advection scheme, using the same ideas.
 
 \section{\label{masse en 3D}The conservation of mass}
 
@@ -2556,76 +2573,76 @@ The conservation of mass on a domain $\Omega$ is written as:
 \begin{equation}
 {\displaystyle\int\nolimits_{\Omega}}
 \left(\dfrac{\partial u}{\partial x}+\dfrac{\partial v}{\partial y}
-+\dfrac{\partial w}{\partial z}\right)  d\Omega=0
++\dfrac{\partial w}{\partial z}\right) ~ d\Omega=0
 \end{equation}
 With the calculation of $\Delta zw^{C*}$ through the resolution of this
 equation in the transformed mesh, we ensure that the conservative
 velocity field is indeed almost divergence-free, considering
 that the discretisation of the continuity equation induces some errors.
-Overall conservation of mass is actually possible without a local 
-resolution of the continuity, hence without a divergence-free 
-3D velocity field. A more localized conservation will be imposed 
-for the conservation of the tracer.
+Overall conservation of mass is actually possible without a local
+resolution of the continuity, hence without a divergence-free
+3D velocity field. A more localized conservation will be imposed
+for the conservation of the scalar.
 
-\subsection{\label{masse traceur}Conservation of tracer
-\index{conservation of mass!tracer}\index{tracer}
+\subsection{\label{masse traceur}Conservation of scalar
+\index{conservation of mass!scalar}\index{scalar}
 }
 
-The conservation of the tracer is written as:
+The conservation of the scalar is written as:
 \begin{equation}
-\int_{\Omega}(T^{n+1}-T^{n})d\Omega+\delta t\int_{\Gamma}T\vec{u}\cdot
-\vec{n}d\Gamma-\delta t\int_{\Gamma}K_{E}\dfrac{\partial T}{\partial n}
-d\Gamma-\delta t\int_{\Omega}Qd\Omega=0
+\int_{\Omega}(T^{n+1}-T^{n})~d\Omega+\delta t\int_{\Gamma}T\vec{u}\cdot
+\vec{n}~d\Gamma-\delta t\int_{\Gamma}K_{E}\dfrac{\partial T}{\partial n}
+~d\Gamma-\delta t\int_{\Omega}Q~d\Omega=0
 \label{eq:conservationTraceur}
 \end{equation}
 where $Q$ is a source term. If Dirichlet-type boundary conditions
 \index{Dirichlet boundary conditions (imposed values)}
-are imposed on the boundaries, this spoils the conservation and 
-a correction is needed 
+are imposed on the boundaries, this spoils the conservation and
+a correction is needed
 (see below in the section \ref{dirichletdistributif}).
-The non-conservative equation resolved for each degree of 
+The non-conservative equation resolved for each degree of
 freedom is as follows:
 \begin{equation}
 \int_{\Omega}\left(\dfrac{\partial T}{\partial t}+(\vec{u}^C-\vec{c})
-\cdot\Grad T-\nabla\left(K_{E}\nabla T\right)-Q\right)\Psi_{i}d\Omega=0
+\cdot\Grad T-\nabla\left(K_{E}\nabla T\right)-Q\right)\Psi_{i}~d\Omega=0
 \end{equation}
 
-Considering only the advection of the tracer we have:
+Considering only the advection of the scalar we have:
 \begin{equation}
 \int_{\Omega}(T^{n+1}-T^{n})d\Omega+\delta t\int_{\Omega}(\vec{u}^C-\vec{c})
-\cdot \Grad T d\Omega=0
+\cdot \Grad T ~d\Omega=0
 \label{eq:advectionTraceur}
 \end{equation}
 which, with \eqref{eq:conservationTraceur}, is equivalent to:
 \begin{equation}
 \int_{\Omega}(T^{n+1}-T^{n})d\Omega+\delta t\int_{\Gamma}T\vec{u}^C\cdot
-\vec{n}d\Gamma=0
+\vec{n}~d\Gamma=0
 \end{equation}
 We dropped the diffusion term and the creation/destruction
-term $Q$ which are not really a problem for the conservation of mass. 
-%To achieve conservation, it would thus be necessary to add the 
+term $Q$ which are not really a problem for the conservation of mass.
+%To achieve conservation, it would thus be necessary to add the
 %following term to the right-hand side of \eqref{eq:advectionTraceur}:
 %\begin{equation}
 %\delta t\int_{\Omega}T\Div\vec{u}^Cd\Omega
 %\end{equation}
-%which, in principle, is zero. This is where a compatibility 
+%which, in principle, is zero. This is where a compatibility
 %condition with the continuity equation appears.
-This formulation in the real domain actually masks the problem of the 
-evolution of $\Omega$ and the fact that the advection step 
-of the tracer should be done in the fixed mesh if the advection
-was already done there. Written in the fixed mesh, 
-the conservation of the tracer reads:
+This formulation in the real domain actually masks the problem of the
+evolution of $\Omega$ and the fact that the advection step
+of the scalar should be done in the fixed mesh if the advection
+was already done there. Written in the fixed mesh,
+the conservation of the scalar reads:
 \begin{equation}
 \int_{\Omega^{\ast}}(\Delta z^{n+1}T^{n+1}-\Delta z^{n}T^{n})d\Omega^{\ast}
 +\delta t\int_{\Gamma^{\ast}}\Delta zT\vec{u}^{C\ast}\cdot\vec{n}
-d\Gamma^{\ast}=0
+~d\Gamma^{\ast}=0
 \end{equation}
-while the advection equation of the tracer 
-in the fixed mesh at an instant taken between $t^{n}$ and $t^{n+1}$ 
+while the advection equation of the scalar
+in the fixed mesh at an instant taken between $t^{n}$ and $t^{n+1}$
 gives:
 \begin{equation}
-\int_{\Omega^{\ast}}\Delta z(T^{n+1}-T^{n})d\Omega^{\ast}+\delta t
-\int_{\Omega^{\ast}}\Delta z\vec{u}^{\ast}\cdot\Grad Td\Omega^{\ast}=0 
+\int_{\Omega^{\ast}}\Delta z(T^{n+1}-T^{n})~d\Omega^{\ast}+\delta t
+\int_{\Omega^{\ast}}\Delta z\vec{u}^{\ast}\cdot\Grad T~d\Omega^{\ast}=0
 \label{convT}
 \end{equation}
 In this equation, if the fixed mesh is chosen at instant $t^{n}+\theta
@@ -2638,70 +2655,70 @@ gradient. If we define:
 \begin{equation}
 T=\theta_{T}T^{n+1}+(1-\theta_{T})T^{n}%
 \end{equation}
-the integral equation above, by adding the following null 
+the integral equation above, by adding the following null
 expression to it:
 \begin{equation}
-\delta t\int_{\Gamma^{\ast}}\Delta zT\vec{u}^{C\ast}\cdot\vec{n}d\Gamma^{\ast}
--\delta t\int_{\Gamma^{\ast}}\Delta zT\vec{u}^{C\ast}\cdot\vec{n}d\Gamma^{\ast}
+\delta t\int_{\Gamma^{\ast}}\Delta zT\vec{u}^{C\ast}\cdot\vec{n}~d\Gamma^{\ast}
+-\delta t\int_{\Gamma^{\ast}}\Delta zT\vec{u}^{C\ast}\cdot\vec{n}~d\Gamma^{\ast}
 \end{equation}
 can then be written as:
 \begin{equation}
 \begin{array}{l}
 \displaystyle{\int_{\Omega^{\ast}}}
-(\Delta z^{n+1}T^{n+1}-\Delta z^{n}T^{n})d\Omega^{\ast}
+(\Delta z^{n+1}T^{n+1}-\Delta z^{n}T^{n})~d\Omega^{\ast}
 +\delta t\displaystyle{\int_{\Gamma^{\ast}}}
-\Delta zT\vec{u}^{C\ast}\cdot\vec{n}d\Gamma^{\ast}\bigskip\\
+\Delta zT\vec{u}^{C\ast}\cdot\vec{n}~d\Gamma^{\ast}\bigskip\\
 -\displaystyle{\int_{\Omega^{\ast}}}
-\theta_{h}T^{n}(\Delta z^{n+1}-\Delta z^{n})d\Omega^{\ast}
+\theta_{h}T^{n}(\Delta z^{n+1}-\Delta z^{n})~d\Omega^{\ast}
 +(1-\theta_{T})\delta t\displaystyle{\int_{\Omega^{\ast}}}
-\Delta z\vec{u}^{C\ast}\cdot\Grad T^{n}d\Omega^{\ast}\bigskip\\
+\Delta z\vec{u}^{C\ast}\cdot\Grad T^{n}~d\Omega^{\ast}\bigskip\\
 -(1-\theta_{T})\delta t\displaystyle{\int_{\Gamma^{\ast}}}
-\Delta zT^{n}\vec{u}^{C\ast}\cdot\vec{n}d\Gamma^{\ast}
+\Delta zT^{n}\vec{u}^{C\ast}\cdot\vec{n}~d\Gamma^{\ast}
 -\displaystyle{\int_{\Omega^{\ast}}}
-(1-\theta_{h})T^{n+1}(\Delta z^{n+1}-\Delta z^{n})d\Omega^{\ast}\bigskip\\
+(1-\theta_{h})T^{n+1}(\Delta z^{n+1}-\Delta z^{n})~d\Omega^{\ast}\bigskip\\
 +\theta_{T}\delta t\displaystyle{\int_{\Omega^{\ast}}}
-\Delta z\vec{u}^{C\ast}\cdot\Grad T^{n+1}d\Omega^{\ast}
+\Delta z\vec{u}^{C\ast}\cdot\Grad T^{n+1}~d\Omega^{\ast}
 -\theta_{T}\delta t\displaystyle{\int_{\Gamma^{\ast}}}
-\Delta zT^{n+1}\vec{u}^{C\ast}\cdot\vec{n}d\Gamma^{\ast}=0
+\Delta zT^{n+1}\vec{u}^{C\ast}\cdot\vec{n}~d\Gamma^{\ast}=0
 \end{array}
 \end{equation}
 
 It has to be proved that the last three lines are zero to guarantee the
-conservation of the tracer. By breaking down $T^{n}$ and $T^{n+1}$ on the
-basis $\Psi_{i}^{\ast}$ of the transformed mesh, 
+conservation of the scalar. By breaking down $T^{n}$ and $T^{n+1}$ on the
+basis $\Psi_{i}^{\ast}$ of the transformed mesh,
 two conditions are sufficient:
 \begin{equation}
 \theta_{h}+\theta_{T}=1
 \end{equation}
 and:
 \begin{equation}
-\int_{\Omega^{\ast}}(\Delta z^{n+1}-\Delta z^{n})\Psi_{i}^{\ast}d\Omega^{\ast}
+\int_{\Omega^{\ast}}(\Delta z^{n+1}-\Delta z^{n})\Psi_{i}^{\ast}~d\Omega^{\ast}
 -\delta t\int_{\Omega^{\ast}}\Delta z\vec{u}^{C\ast}\cdot\Grad \Psi_{i}^{\ast}
-d\Omega^{\ast}+\delta t\int_{\Gamma^{\ast}}\Psi_{i}^{\ast}\Delta z\vec{u}^{C\ast}\cdot\vec{n}d\Gamma^{\ast}=0
+~d\Omega^{\ast}+\delta t\int_{\Gamma^{\ast}}\Psi_{i}^{\ast}\Delta z\vec{u}^{C\ast}\cdot\vec{n}~d\Gamma^{\ast}=0
 \label{eq:cond2}
 \end{equation}
 
-At this point the variational formulation of the depth-integrated mass 
+At this point the variational formulation of the depth-integrated mass
 conservation equation appears.
 We arrive at \textbf{two fundamental conclusions}:
 \begin{itemize}
-\item the conservation of the mass of the tracer requires a compatible
+\item the conservation of the mass of the scalar requires a compatible
 treatment of the depth-integrated continuity equation so that the condition
-\eqref{eq:cond2} is satisfied; 
-\item the condition $\theta_{h}+\theta_{T}=1$ which signifies, 
-for instance, that if an explicit scheme is used to calculate 
-the value of $\int_{\Omega^{\ast}}\Delta z\vec{u}\cdot\Grad Td\Omega^{\ast}$,
+\eqref{eq:cond2} is satisfied;
+\item the condition $\theta_{h}+\theta_{T}=1$ which signifies,
+for instance, that if an explicit scheme is used to calculate
+the value of $\int_{\Omega^{\ast}}\Delta z\vec{u}\cdot\Grad T~d\Omega^{\ast}$,
 the advection step should be done (paradoxically) in the
-mesh fixed at time $t^{n+1}$. A more detailed demonstration of tracer
-conservation will be given in the section \ref{sourcesdistributive} 
+mesh fixed at time $t^{n+1}$. A more detailed demonstration of scalar
+conservation will be given in the section \ref{sourcesdistributive}
 below, with the example of a distributive advection scheme.
 \end{itemize}
 
 \section{\label{sources3d}Sources and sinks of fluid in the Navier--Stokes equations\index{sources}\index{sinks}}
 
-In order to deal with water or tracer inputs into a domain, \textit{e.g.} drainage pipes whose dimensions are less than the size of finite elements, we use the concept of sources and sink points in the domain. 
-The fluid flow, with or without tracer, is considered as entering 
-the calculation domain at a single point. 
+In order to deal with water or scalar inputs into a domain, \textit{e.g.} drainage pipes whose dimensions are less than the size of finite elements, we use the concept of sources and sink points in the domain.
+The fluid flow, with or without scalar, is considered as entering
+the calculation domain at a single point.
 %This concept, already treated for the Saint-Venant equations, is artificial in certain aspects and for the Navier--Stokes equations requires a thorough examination.
 
 \subsection{\label{sourcesoffluid}Sources of fluid}
@@ -2715,128 +2732,128 @@ the equation \ref{divutransf}, we now have to solve:%
 +\left(\dfrac{\partial\Delta zu^C}{\partial x}\right)_{y,z^{\ast},t}
 +\left(\dfrac{\partial\Delta zv^C}{\partial y}\right)_{x,z^{\ast},t}
 +\left(\dfrac{\partial\Delta zw^{C\ast}}{\partial z^{\ast}}\right)_{x,y,t}\right]
-\Psi_{i}^{\ast}d\Omega^{\ast}
-=\int_{\Omega^{\ast}}\Delta z\Div\vec{u}^{C\ast}\Psi_{i}^{\ast}d\Omega^{\ast}
+\Psi_{i}^{\ast}~d\Omega^{\ast}
+=\int_{\Omega^{\ast}}\Delta z\Div\vec{u}^{C\ast}\Psi_{i}^{\ast}~d\Omega^{\ast}
 \end{equation}
-Recall that \mbox{$\int_{\Omega^{\ast}}\Delta z\Div\vec{u}^C\Psi_{i}^{\ast}d\Omega^{\ast}=\int_{\Omega}\Div\vec{u}\Psi_{i}d\Omega$}. With inputs our
-outputs of fluid in the domain, $\Div\vec{u}^C$ will not be 
-zero in certain points. The integral $\Div\vec{u}^C$ around a domain 
-surrounding a source point will be the discharge 
-of the source $Q_{sce}$. 
-%As in 2D, but taking into account the vertical, 
-To take this into account, one solution consists of 
+Recall that \mbox{$\int_{\Omega^{\ast}}\Delta z\Div\vec{u}^C\Psi_{i}^{\ast}~d\Omega^{\ast}=\int_{\Omega}\Div\vec{u}\Psi_{i}~d\Omega$}. With inputs our
+outputs of fluid in the domain, $\Div\vec{u}^C$ will not be
+zero in certain points. The integral $\Div\vec{u}^C$ around a domain
+surrounding a source point will be the discharge
+of the source $Q_{sce}$.
+%As in 2D, but taking into account the vertical,
+To take this into account, one solution consists of
 adding to the right-hand side of the continuity equation the term:%
 \begin{equation}
 \sum_{i3d\text{\thinspace above\thinspace\thinspace}i2d}\dfrac{
 \displaystyle{\int_{\Omega}}
-Q_{sce}\Psi_{isce}\Psi_{i3d}d\Omega}{\displaystyle{\int_{\Omega}}
-\Psi_{isce}d\Omega}
+Q_{sce}\Psi_{isce}\Psi_{i3d}~d\Omega}{\displaystyle{\int_{\Omega}}
+\Psi_{isce}~d\Omega}
 \end{equation}
-where $isce$ is the point where the fluid is entering or leaving. 
+where $isce$ is the point where the fluid is entering or leaving.
 It is worth noticing that:
 \begin{equation}
 \sum_{i3d\text{\thinspace above\thinspace\thinspace}i2d}
 \dfrac{\displaystyle{\int_{\Omega}}
-Q_{sce}\Psi_{isce}\Psi_{i3d}d\Omega}{\displaystyle{\int_{\Omega}}
-\Psi_{isce}d\Omega}\text{ }\neq\text{ }\dfrac{
+Q_{sce}\Psi_{isce}\Psi_{i3d}~d\Omega}{\displaystyle{\int_{\Omega}}
+\Psi_{isce}~d\Omega}\text{ }\neq\text{ }\dfrac{
 \displaystyle{\int_{\Omega_{2D}}}
-Q_{sce}\Psi_{isce}^{h}\Psi_{i2d}d\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}
-\Psi_{isce}^{h}d\Omega_{2D}}%
+Q_{sce}\Psi_{isce}^{h}\Psi_{i2d}~d\Omega_{2D}}{\displaystyle{\int_{\Omega_{2D}}}
+\Psi_{isce}^{h}~d\Omega_{2D}}%
 \end{equation}
-On the other hand, the series of linear systems giving 
-the vertical velocities averaged over each plane is then 
+On the other hand, the series of linear systems giving
+the vertical velocities averaged over each plane is then
 written for every point $i$ in the 2D mesh as:%
 \begin{equation}
 \begin{array}{l}
 \displaystyle{\sum_{j=1}^{npoin2}}\left\{
-\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\Psi_{j}^{h}d\Omega_{2D}
+\displaystyle{\int_{\Omega_{2D}}}\Psi_{i}^{h}\Psi_{j}^{h}~d\Omega_{2D}
 \left[\overline{\left(\Delta zw^{C\ast}\right)}_{ip+1/2}^{j}
 -\overline{\left(\Delta zw^{C\ast}\right)}_{ip-1/2}^{j}\right]
 \right\}\\\bigskip
 =-\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}
 \left(\Delta z^{n+1}-\Delta z^{n}\right)
-\Psi_{i}^{\ast}d\Omega^{\ast}+\displaystyle{\int_{\Omega^{\ast}}}
-\Delta z\vec{u}\cdot\Grad_{2D}\Psi_{i}^{\ast}d\Omega^{\ast}\\\bigskip
+\Psi_{i}^{\ast}~d\Omega^{\ast}+\displaystyle{\int_{\Omega^{\ast}}}
+\Delta z\vec{u}\cdot\Grad_{2D}\Psi_{i}^{\ast}~d\Omega^{\ast}\\\bigskip
 -\displaystyle{\int_{\Gamma_{liq}^{\ast}}}
-\Delta z\vec{u}\cdot\vec{n}\Psi_{i}^{\ast}d\Gamma^{\ast}
+\Delta z\vec{u}\cdot\vec{n}\Psi_{i}^{\ast}~d\Gamma^{\ast}
 +\displaystyle{\sum_{i3d\text{\thinspace above\thinspace\thinspace}i2d}}
 \dfrac{\displaystyle{\int_{\Omega}}Q_{sce}\Psi_{isce}
-\Psi_{i3d}d\Omega}{\displaystyle{\int_{\Omega}}\Psi_{isce}d\Omega}
+\Psi_{i3d}~d\Omega}{\displaystyle{\int_{\Omega}}\Psi_{isce}~d\Omega}
 \end{array}
 \end{equation}
-The domain $\Omega$ is here considered at the same instant as 
-the other flux terms. 
+The domain $\Omega$ is here considered at the same instant as
+the other flux terms.
 
-\subsection{\label{sourcesdistributive}Sources of tracer with a distributive scheme\index{distributive scheme}}
+\subsection{\label{sourcesdistributive}Sources of scalar with a distributive scheme\index{distributive scheme}}
 
-Having seen both the conservation of tracer mass 
+Having seen both the conservation of scalar mass
 and the sources of water, we
-are now in a position to understand how to 
-deal with sources of tracers. As a
-matter of fact it is necessary to rely on the 
+are now in a position to understand how to
+deal with sources of scalars. As a
+matter of fact it is necessary to rely on the
 proof of conservation of the
-tracer mass to find out which source terms to apply to it. 
-The treatment of the advection terms has its importance 
+scalar mass to find out which source terms to apply to it.
+The treatment of the advection terms has its importance
 and we take here the example of the MURD
-scheme which will be presented in the section 
+scheme which will be presented in the section
 \ref{schema murd en dimension 3}. It
 is an explicit scheme and it is about the only thing to recall in what
 follows. We recall the following notations:
 
 \begin{equation}
 FLUINT(i)=\int_{\Omega^{\ast}}\Delta z\vec{u}^C\cdot\Grad_{2D}\Psi_{i}^{\ast}
-d\Omega^{\ast}
+~d\Omega^{\ast}
 \end{equation}
 
 \begin{equation}
 FLUVER(i)=\int_{\Omega^{\ast}}\Delta zw^{C\ast}\dfrac{\partial\Psi_{i}^{\ast}
-}{\partial z^{\ast}}d\Omega^{\ast}
+}{\partial z^{\ast}}~d\Omega^{\ast}
 \end{equation}
 
 \begin{equation}
 SOURCE(i)=\dfrac{\int\nolimits_{\Omega}Q_{sce}\Psi_{isce}\Psi_{i}d\Omega}
-{\int_{\Omega}\Psi_{isce}d\Omega}\alpha(i)
+{\int_{\Omega}\Psi_{isce}~d\Omega}\alpha(i)
 \end{equation}
 
 \begin{equation}
 FLUEXT(i)=\int_{\Gamma_{liq}^{\ast}}\Delta z\vec{u}^C\cdot\vec{n}
-\Psi_{i}^{\ast}d\Gamma^{\ast}
+\Psi_{i}^{\ast}~d\Gamma^{\ast}
 \end{equation}
 
 \bigskip The continuity equation is then written as:
 \begin{equation}
 \dfrac{1}{\delta t}\int_{\Omega^{\ast}}\left(\Delta z^{n+1}-\Delta z^{n}
-\right)\Psi_{i}^{\ast}d\Omega^{\ast}=FLUINT(i)+FLUVER(i)-FLUEXT(i)+SOURCE(i)
+\right)\Psi_{i}^{\ast}~d\Omega^{\ast}=FLUINT(i)+FLUVER(i)-FLUEXT(i)+SOURCE(i)
 \end{equation}
 
 
-The equation for the tracer $T$ is as follows:%
+The equation for the scalar $T$ is as follows:%
 \begin{equation}
 \dfrac{1}{\delta t}\int_{\Omega^{\ast}}\Delta z^{n+1}
-\left(T^{n+1}-T^{n}\right)  \Psi_{i}^{\ast}d\Omega^{\ast}=
--\int_{\Omega^{\ast}}\Delta z\vec{u}\cdot\Grad T^{n}\Psi_{i}^{\ast}d\Omega^{\ast}+SOURCE\_TRAC(i)
+\left(T^{n+1}-T^{n}\right)  \Psi_{i}^{\ast}~d\Omega^{\ast}=
+-\int_{\Omega^{\ast}}\Delta z\vec{u}\cdot\Grad T^{n}\Psi_{i}^{\ast}~d\Omega^{\ast}+SOURCE\_TRAC(i)
 \end{equation}
 where the term $\int_{\Omega^{\ast}}\Delta z\vec{u}%
 .\Grad(T^{n})\Psi_{i}^{\ast}d\Omega^{\ast}$ is explicit and
 calculated by the distributive scheme.
-$SOURCE\_TRAC(i)$ is the source term we look for. 
-The overall conservation of the tracer mass is shown by 
+$SOURCE\_TRAC(i)$ is the source term we look for.
+The overall conservation of the scalar mass is shown by
 first multiplying all the continuity equations by
-$T_{i}^{n}$, then by adding them, and eventually by adding to 
-them all the tracer equations, which gives:
+$T_{i}^{n}$, then by adding them, and eventually by adding to
+them all the scalar equations, which gives:
 
 \begin{equation}
 \begin{array}{l}
 \dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}
-\left(\Delta z^{n+1}-\Delta z^{n}\right)T^{n}d\Omega^{\ast}
+\left(\Delta z^{n+1}-\Delta z^{n}\right)T^{n}~d\Omega^{\ast}
 +\dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}\Delta z^{n+1}
-\left(T^{n+1}-T^{n}\right)  d\Omega^{\ast}\bigskip\\
+\left(T^{n+1}-T^{n}\right)  ~d\Omega^{\ast}\bigskip\\
 =\displaystyle{\sum_{i}}FLUINT(i)T_{i}^{n}+
 \displaystyle{\sum_{i}}FLUVER(i)T_{i}^{n}
 -\displaystyle{\sum_{i}}FLUEXT(i)T_{i}^{n}\bigskip\\
 +\displaystyle{\sum_{i}}SOURCE(i)T_{i}^{n}
 -\displaystyle{\int_{\Omega^{\ast}}}
-\Delta z\vec{u}\cdot\Grad T^{n}d\Omega^{\ast}
+\Delta z\vec{u}\cdot\Grad T^{n}~d\Omega^{\ast}
 +\displaystyle{\sum_{i}}SOURCE\_TRAC(i)
 \end{array}
 \end{equation}
@@ -2844,21 +2861,21 @@ them all the tracer equations, which gives:
 Now, the distributive scheme ensures that:%
 \begin{equation}
 \sum\limits_{i}FLUINT(i)T_{i}^{n}+\sum\limits_{i}FLUVER(i)T_{i}^{n}%
--\int_{\Omega^{\ast}}\Delta z\vec{u}\cdot\Grad T^{n}d\Omega^{\ast}=0
+-\int_{\Omega^{\ast}}\Delta z\vec{u}\cdot\Grad T^{n}~d\Omega^{\ast}=0
 \end{equation}
-because it simply performs a redistribution of the first 
+because it simply performs a redistribution of the first
 two terms without changing its sum. We finally arrive at:
 \begin{equation}
 \begin{array}{ll}
 \dfrac{1}{\delta t}\displaystyle{\int_{\Omega^{\ast}}}
-\left(\Delta z^{n+1}T^{n+1}-\Delta z^{n}T^{n}\right)d\Omega^{\ast} & =
+\left(\Delta z^{n+1}T^{n+1}-\Delta z^{n}T^{n}\right)~d\Omega^{\ast} & =
 -\displaystyle{\sum_{i}}FLUEXT(i)T_{i}^{n}
 +\displaystyle{\sum_{i}}SOURCE(i)T_{i}^{n}\bigskip\\
 & +\displaystyle{\sum_{i}}SOURCE\_TRAC(i)
 \end{array}
 \end{equation}
-In the case of a source with a tracer value $T_{sce}$, 
-the conservation of mass of tracer imposes that:
+In the case of a source with a scalar value $T_{sce}$,
+the conservation of mass of scalar imposes that:
 \begin{equation}
 \sum_{i}SOURCE(i)T_{i}^{n}+\sum_{i}SOURCE\_TRAC(i)=Q_{sce}T_{sce}
 \end{equation}
@@ -2868,15 +2885,15 @@ SOURCE\_TRAC(i)=(T_{sce}-T_{i}^{n})SOURCE(i)
 \end{equation}
 If there are several sources, there should be a distinction between the
 $SOURCE(i)$ vectors for each source.
-If the source is actually a sink, then $SOURCE(i)$ 
-is negative and a different treatment is necessary. 
+If the source is actually a sink, then $SOURCE(i)$
+is negative and a different treatment is necessary.
 As a matter of fact, in a sink, the value of the
-tracer now exiting the domain is not $T_{sce}$, 
-but rather the local value $T_{i}$, so that $SOURCE\_TRAC(i)$ 
-must in fact be cancelled. Everywhere $T_{sce}$ appears, it must 
-be replaced by $T_{i}$ (here $T_{i}^{n} $ because we have an explicit 
-scheme, but it could as well be $T_{i}^{n+1}$ with an implicit scheme). 
-To take sinks into account as well as sources, we must thus 
+scalar now exiting the domain is not $T_{sce}$,
+but rather the local value $T_{i}$, so that $SOURCE\_TRAC(i)$
+must in fact be cancelled. Everywhere $T_{sce}$ appears, it must
+be replaced by $T_{i}$ (here $T_{i}^{n} $ because we have an explicit
+scheme, but it could as well be $T_{i}^{n+1}$ with an implicit scheme).
+To take sinks into account as well as sources, we must thus
 consider that:
 \begin{equation}
 SOURCE\_TRAC(i)=(T_{sce}-T_{i}^{n})MAX(SOURCE(i),0)
@@ -2889,12 +2906,12 @@ distributive scheme%
 }
 
 As the previous subsections give a full proof of the mass conservation of the
-tracer, we are now in a position to deal with the problem of imposed boundary
+scalar, we are now in a position to deal with the problem of imposed boundary
 conditions. The distributive schemes pay no attention to prescribed values at
-the boundaries; they just take the tracer at time $t^{n}$ and ensure mass
+the boundaries; they just take the scalar at time $t^{n}$ and ensure mass
 conservation and monotonicity. A user may want to prescribe given values at an
-entrance to the domain, or a given tracer flux. If nothing special is done the
-flux of the tracer through the boundaries (here positive if entering the
+entrance to the domain, or a given scalar flux. If nothing special is done the
+flux of the scalar through the boundaries (here positive if entering the
 domain) will be:%
 
 \begin{equation}
@@ -2905,7 +2922,7 @@ observed\,\,flux=-\int\nolimits_{\Gamma_{liq}^{\ast}}\Delta zT^{n}%
 
 \begin{equation}
 =-\sum\limits_{i\,}T_{i}^{n}\int\nolimits_{\Gamma_{liq}^{\ast}}\Delta
-z\vec{u}.\vec{n}\Psi_{i}^{\ast}d\Gamma^{\ast}=-\sum\limits_{i\,}%
+z\vec{u}\cdot\vec{n}\Psi_{i}^{\ast}~d\Gamma^{\ast}=-\sum\limits_{i\,}%
 T_{i}^{n}FLUEXT(i)
 \end{equation}
 and the imposed values will not be ensured. The summation on $i$ must be
@@ -2914,14 +2931,14 @@ in fact like to have:%
 
 \begin{equation}
 wanted\,\,flux=-\int\nolimits_{\Gamma_{liq}^{\ast}}\Delta zT^{imposed}%
-\vec{u}.\vec{n}\,d\Gamma^{\ast}\ \text{\ and }\ T_{i}^{n+1}%
+\vec{u}\cdot\vec{n}\,d\Gamma^{\ast}\ \text{\ and }\ T_{i}^{n+1}%
 =T_{i}^{imposed}\text{ on boundaries}%
 \end{equation}
 
 
 Both conditions are not compatible. Brutally setting $T_{i}^{n+1}%
 =T_{i}^{imposed}$ or $T_{i}^{n}=T_{i}^{imposed}$ on boundaries will add or
-remove tracer mass in the domain, because the basis functions on the
+remove scalar mass in the domain, because the basis functions on the
 boundaries go inside the domain, thus creating an artificial flux. We propose
 here a relaxation of the Dirichlet conditions which consists of replacing
 $T_{i}^{n}$ by:%
@@ -2936,7 +2953,7 @@ flux gives the wanted flux. The added mass is:%
 
 \begin{equation}
 added\,\,mass=\theta(T_{i}^{imposed}-T_{i}^{n})\int_{\Omega^{\ast}}\Delta
-z^{n}\Psi_{i}^{\ast}d\Omega^{\ast}=\theta(T_{i}^{imposed}-T_{i}^{n}%
+z^{n}\Psi_{i}^{\ast}~d\Omega^{\ast}=\theta(T_{i}^{imposed}-T_{i}^{n}%
 )\int_{\Omega^{n}}\Psi_{i}\,d\Omega^{n}%
 \end{equation}
 the new observed flux is:%
@@ -2957,38 +2974,38 @@ we have to choose:%
 
 \begin{equation}
 \theta=\dfrac{-FLUEXT(i)}{\left[  -FLUEXT(i)+\dfrac{1}{\delta t}\int_{\Omega
-^{n}}\Psi_{i}d\Omega^{n}\right]  }%
+^{n}}\Psi_{i}~d\Omega^{n}\right]  }%
 \end{equation}
 
 
 This local value of $\theta$ is considered only for entrances, i.e. when
 $FLUEXT(i)$ is negative, then $\theta$ is always between 0 and 1.
 
-After applying the distributive scheme the value of the tracer initially set
+After applying the distributive scheme the value of the scalar initially set
 at the boundary, $T_{i}^{n}+\theta(T_{i}^{imposed}-T_{i}^{n})$, will have been
 slightly modified by the algorithm but still ensures monotonicity, and the
 correct prescribed flux will be observed if a mass balance is done.
 
-\subsection{Sources of tracer with the SUPG advection scheme%
+\subsection{Sources of scalar with the SUPG advection scheme%
 \index{SUPG (Streamline Upwind Petrov Galerkin)}%
 }
 
 We have taken the example of a distributive scheme for our explanations in the
 last two subsections. The theory with a SUPG advection scheme (see
 \cite{hervouet007}) would be similar but with a few modifications detailed
-hereafter, due to the fact that this scheme is implicit, the tracer considered
+hereafter, due to the fact that this scheme is implicit, the scalar considered
 being $\theta_{T}T^{n+1}+(1-\theta_{T})T^{n}$. The mesh used for the advection
 equation must be taken at time $(1-\theta_{T})\,t^{n+1}+\theta_{T}\,t^{n}$.
-The derivative in time of the tracer is thus in the transformed mesh:%
+The derivative in time of the scalar is thus in the transformed mesh:%
 
 \begin{equation}
 \dfrac{1}{\delta t}\int_{\Omega^{\ast}}\left[  (1-\theta_{T})\Delta
 z^{n+1}+\theta_{T}\Delta z^{n}\right]  \left(  T^{n+1}-T^{n}\right)  \Psi
-_{i}^{\ast}d\Omega^{\ast}%
+_{i}^{\ast}~d\Omega^{\ast}%
 \end{equation}
 
 
-Consequently, in the proof of tracer mass conservation, Equation
+Consequently, in the proof of scalar mass conservation, Equation
 \ref{contidistr} is no longer multiplied by $T_{i}^{n}$ but by $\theta
 _{T}T_{i}^{n+1}+(1-\theta_{T})T_{i}^{n}$ so that the combination and sum of
 all equations form on the left-hand side the term:%
@@ -3000,19 +3017,19 @@ z^{n}T)\,d\Omega^{\ast}%
 
 
 As will be seen later, the SUPG theory introduces an extra term into the
-tracer equation, in the form:%
+scalar equation, in the form:%
 
 \begin{equation}
 -\int_{\Omega^{\ast}}\Delta z\vec{u}.\Grad%
 (T^{n})\,k\dfrac{\vec{u}}{\left\vert \vec{u}\right\vert
-}~.~\Grad(\Psi_{i}^{\ast})d\Omega^{\ast}%
+}~.~\Grad(\Psi_{i}^{\ast})~d\Omega^{\ast}%
 \end{equation}
 on the right-hand side, but this term is cancelled when summed over all bases
 $\Psi_{i}^{\ast}$ because their sum equals 1.
 
 As in our proof $SOURCE(i)$ in the continuity equation is now multiplied by
-$\theta_{T}T_{i}^{n+1}+(1-\theta_{T})T_{i}^{n}$, the source of the tracer is
-accordingly modified in the tracer equation:%
+$\theta_{T}T_{i}^{n+1}+(1-\theta_{T})T_{i}^{n}$, the source of the scalar is
+accordingly modified in the scalar equation:%
 
 \begin{equation}
 SOURCE\_TRAC(i)=\left[  T_{sce}-\theta_{T}T_{i}^{n+1}+(1-\theta_{T})T_{i}%
@@ -3041,7 +3058,7 @@ a~\,posteriori~\,added\,~mass
 %
 
 \begin{equation}
-=\Delta T^{n+1}\int_{\Omega^{n}}\Psi_{i}d\Omega^{n+1}=-\delta
+=\Delta T^{n+1}\int_{\Omega^{n}}\Psi_{i}~d\Omega^{n+1}=-\delta
 t\,FLUEXT(i)\,\theta\,(T_{i}^{n}+\Delta T^{n}-T_{i}^{D})
 \end{equation}
 
@@ -3055,7 +3072,7 @@ observed\,\,flux=-\delta t\left[  T_{i}^{n}+\Delta T^{n}+\theta(T_{i}%
 and as:%
 
 \begin{equation}
-a~\,priori\,~added~\,mass=\Delta T_{i}^{n}\int_{\Omega^{n}}\Psi_{i}d\Omega
+a~\,priori\,~added~\,mass=\Delta T_{i}^{n}\int_{\Omega^{n}}\Psi_{i}~d\Omega
 ^{n}=-\delta t\,FLUEXT(i)\left[  T_{i}^{imposed}-T_{i}^{n}-\Delta
 T^{n}\right]
 \end{equation}
@@ -3071,7 +3088,20 @@ a~\,priori\,~added\,~mass+a~\,posteriori\,~added\,~mass+observed\,flux
 \end{equation}
 which is the wanted flux.
 
+\section{Prescription of the boundary conditions}
+
+\begin{WarningBlock}{Section under construction}
+This section has not been written yet. Actually, it will probably be
+spreaded over the previous subsections: for each sub-step of the time scheme,
+specific boundary conditions are prescribed.
+\end{WarningBlock}
+
 \section{\label{bancs decouvrants 3D}Treatment of dry zones and smashed elements\index{uncovered beds!3D}}
+
+\begin{WarningBlock}{Section under construction}
+This section directly comes from the last TELEMAC-3D release notes and has not been
+reshaped yet.
+\end{WarningBlock}
 
 On dry zones, all elements of the mesh are smashed and have no volume. This
 can also happen without dry zones, when the user imposes a plane with constant
@@ -3237,7 +3267,7 @@ unstable.\ This numerical problem is known as "hydrostatic inconsistencies".
 Up to version 5.7, there was in TELEMAC-3D a treatment of hydrostatic
 inconsistencies based on the shape of prismatic elements (key-word HYDROSTATIC
 INCONSISTENCY FILTER). It consisted in cancelling the salinity (or other
-tracers like temperature) gradients if the condition:
+scalars like temperature) gradients if the condition:
 \begin{equation}
 MAX(Z1,Z2,Z3)>MIN(Z4,Z5,Z6)
 \end{equation}
