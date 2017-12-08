@@ -1513,11 +1513,6 @@ the Reichard law:%
     }{11}})-\dfrac{y^{+}}{11}e^{-0.33y^{+}} \label{REICHARD}%
 \end{equation}
 
-\begin{CommentBlock}{Remark:}
-Hydraulically smooth flows are not considered in TELEMAC-3D since they
-are hardly ever met with in environmental flows.
-\end{CommentBlock}
-
 \textbf{For hydraulically rough flow:}%
 \index{rough flow}%
 %
@@ -1582,12 +1577,13 @@ We then write:
   \nu\dfrac{\partial u}{\partial n}=-u_*{}^{2}%
 \end{equation}
 
+\subsubsection{Hydraulically rough flow}
+
 Dimensional analysis
 shows that $\vec{\tau}$ has the form:
-\[
+\begin{equation}
 \vec{\tau}=-\dfrac{1}{2}\rho C_{f}\|\vec{u}\|\vec{u}
-\]
-
+\end{equation}
 where $C_{f}$ is a dimensionless friction
 coefficient. This general formula for shear forces supposes that
 $\vec{u}$ is sufficiently far from the wall. It can also be written
@@ -1596,10 +1592,8 @@ as:
   \mu\dfrac{\partial\vec{u}}{\partial \vec{n}}=-\dfrac{1}{2}\rho C_{f}\|\vec{u}\|\vec{u}%
 \end{equation}
 
-
 The specification of the stress $\mu\partial\vec{u} / \partial \vec{n}$ will naturally appear in the variational formulation of the
 diffusion terms in finite elements. The bed shear stress condition will thus be ensured:
-
 \begin{itemize}
 \item Either by a turbulence model which will provide a formula for the stress
   $\mu\dfrac{\partial\vec{u}}{\partial \vec{n}}$, based on the expression of
@@ -1827,9 +1821,9 @@ which may generate density currents and stratifications.
 Besides, in most cases they are turbulent.
 It is then important for numerical models to represent the buoyancy
 effects in combination with turbulence effects.
-%There are important differences in terms of vocabulary between flows
+There are important differences in terms of vocabulary between flows
 where the active scalar is the temperature and where it is a scalar concentration.
-%In order to avoid introducing too many notations, the framework of
+In order to avoid introducing too many notations, the framework of
 non-isothermal flows was chosen in this work, although the model also applies to other active scalars.
 
 The density variations in buoyant flows mainly affect the flow dynamics through the gravity term.
@@ -1845,7 +1839,6 @@ Then, the fluid density is considered as constant.
 The difference in density $\Delta\rho$ is then given by an equation of state which
 connects the reference density $\rho_0$ of the fluid to the tracers' concentrations of active tracers.
 This equation of state has the form:%
-
 \begin{equation}
 \dfrac{\Delta\rho}{\rho_{o}}=f(T_{1},...,T_{i},...,T_{n})
 \end{equation}
@@ -1880,7 +1873,6 @@ $2.10^{-4}{}^\circ C^{-1}$ and the haline dilatation coefficient $-2.10^{-4}$psu
 
 The pressure gradient term in the momentum equations is then
 developed to the first order:% and the density difference is assumed to only impact the hydrostatic pressure gradient:%
-
 %\begin{equation}
 %-\dfrac{1}{\rho} \Grad p \approx -\dfrac{1}{\rho_{0}}\left(
 %1-\dfrac{\Delta\rho}{\rho_{0}}\right)  \Grad p%
