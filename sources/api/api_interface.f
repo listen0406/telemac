@@ -2195,11 +2195,13 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_STRING_SIS(ID, VARNAME, VALEUR,
-     &             VALUELEN, IERR)
+     &             VALUELEN, INDEX1, INDEX2, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -2207,7 +2209,7 @@
         IF(IERR.NE.0) RETURN
 !
         CALL GET_STRING_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        VALUELEN, IERR)
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
 !
       END SUBROUTINE GET_STRING_SIS
 !
@@ -2231,11 +2233,13 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING_SIS(ID, VARNAME, VALEUR,
-     &             VALUELEN, IERR)
+     &             VALUELEN, INDEX1, INDEX2, IERR)
 !
         INTEGER,               INTENT(IN) :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -2243,7 +2247,7 @@
         IF(IERR.NE.0) RETURN
 !
         CALL SET_STRING_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
-     &                        VALUELEN, IERR)
+     &                        VALUELEN, INDEX1, INDEX2, IERR)
 !
       END SUBROUTINE SET_STRING_SIS
 !

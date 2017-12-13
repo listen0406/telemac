@@ -344,11 +344,13 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_STRING_SIS_D
-     &     (INST, VARNAME, VALEUR, VALUELEN, IERR)
+     &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
         TYPE(INSTANCE_SIS),    INTENT(IN) :: INST
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
@@ -400,11 +402,13 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_STRING_SIS_D
-     &     (INST, VARNAME, VALEUR, VALUELEN, IERR)
+     &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
 !
         TYPE(INSTANCE_SIS),    INTENT(INOUT) :: INST
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
         INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
         CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
         INTEGER,               INTENT(OUT) :: IERR
 !
