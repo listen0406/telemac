@@ -162,8 +162,10 @@ def checkval(a0,eps):
    """
    ntime,nvar,npoin = a0.values.shape
    # Getting eps for each variable
+   force_success = False
    if not eps:
-      # if eps is empty setting default value i.e. 1
+      force_success = True
+      # if eps is empty setting default value i.e. 1.e-4
       print( " "*8+"~> TODO: Set Epsilon value" )
       EPS = [1.e-4]*nvar
    elif len(eps) == 1:
@@ -185,7 +187,8 @@ def checkval(a0,eps):
       if err >= EPS[ivar]:
          print( " "*12+"Epsilon reached"+str(EPS[ivar]) )
          value=True
-   return value
+
+   return value and (not force_success)
 # _____                           __________________________________
 # ____/ Specific TELEMAC Toolbox /_________________________________/
 #
@@ -1670,7 +1673,13 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   r = eval( cast.tasks['return'][var] )
                   report.update({ var:r })
                   print( '        - cast: '+var+' = '+repr(r)+' ( expression: '+cast.tasks['return'][var]+' )' )
-               else: report.update({ var:cast.tasks['return'][var] })
+                  # if epsilon was reached then we crash
+                  if var in ['fail'] and r:
+                     raise Exception([{'name':'runXML',
+                                      'msg':'Epsilon was reached for the test case with "'\
+                                            + cast.tasks['return'][var] + '"'}])  # only one item here
+               else:
+                  report.update({ var:cast.tasks['return'][var] })
             report.update({'title':cast.tasks['return']['fail']})
 
          if xcpt != []: raise Exception({'name':'runXML','msg':'looking at casting in xmlFile: '+xmlFile,'tree':xcpt})
@@ -1814,7 +1823,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   if typeSave[4:6] == '3d':
                      if not MAYAVI_AVAIL:
                         return
-                     else:				  
+                     else:
 				        save.tasks['deco'] = decoDefault3D
             # > at the layer level
             if type(save.tasks[namex][index]['deco']) == type(''):
@@ -1832,7 +1841,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                   if typeSave[4:6] == '3d':
                      if not MAYAVI_AVAIL:
                         return
-                     else:				  
+                     else:
 				        save.tasks[namex][index]['deco'] = decoDefault3D
 
          save.update(save.tasks)
@@ -2054,7 +2063,7 @@ def runXML(xmlFile,xmlConfig,reports,bypass,runOnly):
                else:
                   if typePlot[4:6] == '1d': plot.tasks['deco'] = {} #{'look':[decoDefault1D]}
                   if typePlot[4:6] == '2d': plot.tasks['deco'] = decoDefault2D
-                  if typePlot[4:6] == '3d': 
+                  if typePlot[4:6] == '3d':
                      if not MAYAVI_AVAIL:
                         return
                      else:
