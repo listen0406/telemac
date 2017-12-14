@@ -1,5 +1,5 @@
 % case name
-\chapter{solit}
+\chapter{Solitary wave}
 %
 % - Purpose & Description:
 %     These first two parts give reader short details about the test case,
@@ -147,17 +147,18 @@ The non-hydrostatic version is used. Advection of velocities is done with the me
 The solver for the pressure is a conjugate gradient with diagonal preconditionning,
 an accuracy of $1e-6$ is asked for with a maximum number of iterations of 500.
 A coefficient of implicitation for the depth and velocities of 0.51 is used.
-A mass-lumping is used on the depth, with a cofficient of 1.
+A mass-lumping is used on the depth, with a coefficient of 1.
 There are no tidal flats in this case.
 %
 \section{Results}
 %
 \begin{figure}[H]
 \begin{center}
-  \includegraphicsmaybe{[scale=0.6]}{img/figure3a.pdf}
-  \includegraphicsmaybe{[scale=0.6]}{img/figure3b.pdf}
-  \includegraphicsmaybe{[scale=0.6]}{img/figure3c.pdf}
-\caption{Solitary wave propagation over a flat bottom: simulation results using 2, 3 and 4 planes.}
+  \includegraphicsmaybe{[scale=0.35]}{img/solit_2planes.png}
+  \includegraphicsmaybe{[scale=0.35]}{img/solit_3planes.png}
+  \includegraphicsmaybe{[scale=0.35]}{img/solit_4planes.png}
+\caption{Solitary wave propagation over a flat bottom: simulation results using 2, 3 and 4 planes: the
+colours represent the velocity magnitude, from 0 (blue) to 1 (red).}
 \label{fig:solit_results}
 \end{center}
 \end{figure}
