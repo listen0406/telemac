@@ -29,7 +29,7 @@
 /  - REAL (REEL):
 /       1-6,8-36,51-67,71-72,77-107,119     OUT OF 86
 /  - LOGICAL (LOGIQUE):
-/       1-2,4-22,31-34,51-51,61-61,70-72,75-87,90-93,118     OUT OF 48
+/       1-2,5-22,31-34,51-51,61-61,70-72,75-87,90-93,118     OUT OF 47
 /  - CHARACTER (CARACTERE):
 /       1-3,6-13,16-16,18-23,25-25,27-35,41-41,50-53,55-95,99-101     OUT OF 77
 /
@@ -3963,29 +3963,6 @@ The possible choices are:
 ////////////////////////////////////////////////////////////////////////
 /////// 5.4.2-PROPAGATION
 ////////////////////////////////////////////////////////////////////////
-NOM = 'ETAPE DE PROPAGATION'
-NOM1 = 'PROPAGATION STEP'
-TYPE = LOGICAL
-INDEX = 4
-TAILLE = 1
-DEFAUT = OUI
-DEFAUT1 = YES
-MNEMO = 'PROP'
-RUBRIQUE =
-'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'PROPAGATION'
-RUBRIQUE1 =
-'HYDRODYNAMICS';'NUMERICAL PARAMETERS';'PROPAGATION'
-COMPORT =
-'Foreground ("EQUATIONS, PROPAGATION")
-IS BRUT (brown)'
-NIVEAU = 0
-AIDE =
-'Prise en compte ou non des termes de propagation.
-Cette etape doit actuellement etre effectuee.'
-AIDE1 =
-'Takes into account the propagation terms or not.
-This step has to be done currently.'
-/
 NOM = 'SOLVEUR POUR LA PROPAGATION'
 NOM1 = 'SOLVER FOR PROPAGATION'
 TYPE = INTEGER
