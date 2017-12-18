@@ -7,13 +7,19 @@
    /!\ This section is being ignored at the moment -->
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
-      <data title="solit" author="C-T.Pham" contact="www.opentelemac.org" />
+      <data title="solit" author="C-T.Pham, A.Leroy" contact="www.opentelemac.org" />
    </deco>
    <deco xref="vect">
       <look colour="jet.xml" />
    </deco>
    <deco xref="line">
       <look colour="k" />
+   </deco>
+   <deco xref="PlotVert">
+      <look aspect="6" size="(20,10)" roi="(1;-10)(600;0)" levels="np.arange(0.0,1.1,0.1)" cmap="jet"/>
+   </deco>
+   <deco xref="PlotHoriz">
+      <look aspect="6" size="(20,5)" roi="(0;0)(600;6)" />
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,8 +130,14 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="mesh" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="elevation Z:mesh" target="1:T3DRES" />
+   <plot2d xref="doc/img/solit_2planes" type="v-section" extract="(0;3)(600;3)" config="oneofall" time="[-1]" deco="PlotVert">
+      <layer vars="velocity:map" target="1:T3DRES" deco="PlotVert" />
+   </plot2d>
+   <plot2d xref="doc/img/solit_3planes" type="v-section" extract="(0;3)(600;3)" config="oneofall" time="[-1]" deco="PlotVert">
+      <layer vars="velocity:map" target="3:T3DRES" deco="PlotVert" />
+   </plot2d>
+   <plot2d xref="doc/img/solit_4planes" type="v-section" extract="(0;3)(600;3)" config="oneofall" time="[-1]" deco="PlotVert">
+      <layer vars="velocity:map" target="5:T3DRES" deco="PlotVert" />
    </plot2d>
 
 </validation>
