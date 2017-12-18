@@ -351,10 +351,11 @@
 ! COMPUTE THE EXACT SOLUTION
 !=======================================================================
 !
-      PI 3.141592653589D0
-      PE0.5
-      WP=2.*PI/PER
-      A=39
+      PI = 3.141592653589D0
+      PER=0.5
+      WPLG=2.*PI/PER
+      A=0.39
+
 !
       IF((LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23))) THEN
         DO N = 1, NPOIN
