@@ -20,7 +20,7 @@
 !
       IMPLICIT NONE
 #if defined(HAVE_CGNS)
-      include 'cgnslib_f.h'
+      INCLUDE 'cgnslib_f.h'
 #endif
 !
       INTEGER, PARAMETER :: VAR_SIZE = 32 ! SIZE OF A VARIABLE TEXT
@@ -116,7 +116,7 @@
         ENDIF
         !
         CALL CG_OPEN_F(FILE_NAME,CGNS_OPENMODE,FILE_ID,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_OPEN_F')
         !
         CALL ADD_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
@@ -136,14 +136,14 @@
           CALL CG_BASE_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNSNAME,CGNS_OBJ_TAB(CGNS_ID)%NDIM,
      &                        IPHYSDIM,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_BASE_READ_F')
           ! READ ZONE INFORMATION
           CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE = 1
           CALL CG_ZONE_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,CGNSNAME,
      &                        ISIZE(1,:),IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_ZONE_READ_F')
           CGNS_OBJ_TAB(CGNS_ID)%NPOIN = ISIZE(1,1)
           CGNS_OBJ_TAB(CGNS_ID)%TITLE = CGNSNAME
@@ -155,7 +155,7 @@
      &       CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION,CGNSNAME,TYPGEO,
      &       ISTART,IEND,NBDYELEM,
      &       PARENT_FLAG,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'OPEN_MESH_CGNS:CG_SECTION_READ_F')
           ! COUNTING THE NUMBER OF ELEMENTS
           CGNS_OBJ_TAB(CGNS_ID)%NELEM = IEND
@@ -176,31 +176,31 @@
           ! READING THE NUMBER OF TIMESTEP
           CALL CG_BITER_READ_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &             CGNSNAME,CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP,IERR)
-          if(ierr.ne.cg_ok) call cg_error_exit_f
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'OPEN_MESH:CG_BITER_READ_F')
           ! IF WE HAVE RESULTS
           IF(CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP.NE.0) THEN
             CALL CG_NFIELDS_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,1,
      &                        CGNS_OBJ_TAB(CGNS_ID)%NVAR,IERR)
-            if(ierr.ne.cg_ok) call cg_error_exit_f
+            IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
             CALL CHECK_CALL(IERR,'OPEN_MESH:CG_NFIELDS_F')
             ! READING THE TIME TABLE
             ! GO TO BASEITERATIVEDATA LEVEL
             CALL CG_GOTO_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                     IERR,'BaseIterativeData_t',
      &                     1,'end')
-            if(ierr.ne.cg_ok) call cg_error_exit_f
+            IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
             CALL CHECK_CALL(IERR,'OPEN_MESH:CG_GOTO_F')
             ALLOCATE(CGNS_OBJ_TAB(CGNS_ID)%TIMES(
      &                    CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP),STAT=IERR)
             CALL CHECK_ALLOCATE(IERR,'TIMES')
             ! THERE IS NORAMLY ONLY ONE TABLE UNDER THE BASE ITERATIVE NODE
             CALL CG_ARRAY_READ_F(1,CGNS_OBJ_TAB(CGNS_ID)%TIMES,IERR)
-            if(ierr.ne.cg_ok) call cg_error_exit_f
+            IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
             CALL CHECK_CALL(IERR,'OPEN_MESH:CG_ARRAY_READ_F')
           ENDIF
-        else
+        ELSE
           CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE = 1
           CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE = 1
           CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION = 1
@@ -388,25 +388,25 @@
           CALL CG_BITER_WRITE_F(FILE_ID,
      &         CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,'TimeIterValues',
      &         CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP,IERR)
-          if(ierr.ne.cg_ok) call cg_error_exit_f
+          IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_BITER_WRITE_F')
           ! GO TO BASEITERATIVEDATA LEVEL AND WRITE TIME VALUES
           CALL CG_GOTO_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,IERR,
      &                   'BaseIterativeData_t',
      &                   1,'end')
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_GOTO_F')
           CALL CG_ARRAY_WRITE_F('TimeValues',REALDOUBLE,1,
      &               CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP,
      &               CGNS_OBJ_TAB(CGNS_ID)%TIMES,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_ARRAY_WRITE_F')
           ! CREATE ZONEITERATIVEDATA
           CALL CG_ZITER_WRITE_F(FILE_ID,
      &              CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &              CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &              'ZoneIterativeData',IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_ZITER_WRITE_F')
           ! GO TO ZONEITERATIVEDATA LEVEL AND GIVE INFO TELLING WHICH
           ! FLOW SOLUTION CORRESPONDS WITH WHICH TIME (SOLNAME(1) CORRESPONDS
@@ -422,25 +422,25 @@
      &             IERR,'Zone_t',
      &             CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &             'ZoneIterativeData_t',1,'end')
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_GOTO_F BIS')
           IDATA(1)=32
           IDATA(2)=CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP
           CALL CG_ARRAY_WRITE_F('FlowSolutionPointers',CHARACTER,
      &                       2,IDATA,SOLNAME,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_ARRAY_WRITE_F BIS')
           ! ADD SIMULATIONTYPE
           CALL CG_SIMULATION_TYPE_WRITE_F(FILE_ID,
      &                 CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                 TIMEACCURATE,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_SIMULATION_TYPE_WRITE_F')
           DEALLOCATE(SOLNAME)
         ENDIF
         ! CLOSE CGNS CFILE
         CALL CG_CLOSE_F(FILE_ID,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'CLOSE_MESH:CG_CLOSE_F')
         ! Deallocating arrays
         IF(ALLOCATED(CGNS_OBJ_TAB(CGNS_ID)%TIMES)) THEN
@@ -494,10 +494,10 @@
         INTEGER          :: CGNS_ID
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'CLOSE_MESH:GET_CGNS_OBJ')
         !
-        TITLE = repeat(' ',TITLE_SIZE)
+        TITLE = REPEAT(' ',TITLE_SIZE)
         TITLE(1:32) = CGNS_OBJ_TAB(CGNS_ID)%TITLE
         !
 #else
@@ -660,7 +660,7 @@
      &            CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &            CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION,
      &            IELEM,PARENT,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,
      &        'GET_MESH_CONNECTIVITY_CGNS:CG_ELEMENTS_READ_F')
         ! BUILDING THE CONNECTIVITY TABLE
@@ -868,7 +868,7 @@
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        COORDNAME,
      &                        REALDOUBLE,1,NPOIN,COORD,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'GET_MESH_COORD_CGNS:CG_COORD_READ_F')
         !
 #else
@@ -927,12 +927,12 @@
      &                 IERR, 'Zone_t', CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                 'DiscreteData_t', DISCR_NO,
      &                 'UserDefinedData_t', INDEXU, 'end')
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'GET_MESH_L2G_NUMBERING:CG_GOTO_F')
 
         INDEX_DIM = 1
         CALL CG_ARRAY_READ_F(KNOLG, INTEGER, IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,
      &                  'GET_MESH_L2G_NUMBERING_CGNS:CG_ARRAY_READ_F')
         !
@@ -1485,7 +1485,7 @@
           CALL CG_FIELD_INFO_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                         CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,1,
      &                         IVAR,DATATYPE,VARNAME,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'GET_DATA_VAR_LIST:CG_FIELD_INFO_F '//
      &                          I2CHAR(IVAR))
           VAR_LIST(IVAR) = VARNAME(1:16)
@@ -1657,7 +1657,7 @@
      &                       CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,RECORD+1,
      &                       VAR_NAME,REALDOUBLE,1,N,
      &                       RES_VALUE,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'GET_DATA_VALUE_CGNS:CG_FIELD_READ_F')
         !
 #else
@@ -1805,7 +1805,7 @@
         IPHYSDIM=MESH_DIM
         CALL CG_BASE_WRITE_F(FILE_ID,BASENAME,ICELLDIM,IPHYSDIM,
      &                       CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_BASE_WRITE_F')
         !  DEFINE ZONE NAME (USER CAN GIVE ANY NAME)
         ZONENAME = CGNS_OBJ_TAB(CGNS_ID)%TITLE(1:32)
@@ -1822,7 +1822,7 @@
      &                       ZONENAME,ISIZE,
      &                       UNSTRUCTURED,
      &                       CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_ZONE_WRITE_F')
         ! WRITE GRID COORDINATES (USER MUST USE SIDS-STANDARD NAMES HERE)
         CALL CG_COORD_WRITE_F(FILE_ID,
@@ -1830,14 +1830,14 @@
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        REALDOUBLE,
      &                        'CoordinateX',X,INDEX_COORD,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_COORD_WRITE_F X')
         CALL CG_COORD_WRITE_F(FILE_ID,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        REALDOUBLE,
      &                        'CoordinateY',Y,INDEX_COORD,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_COORD_WRITE_F Y')
         IF(MESH_DIM.EQ.3) THEN
           CALL CG_COORD_WRITE_F(FILE_ID,
@@ -1845,7 +1845,7 @@
      &                          CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                          REALDOUBLE,
      &                          'CoordinateZ',Z,INDEX_COORD,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_COORD_WRITE_F Z')
         ENDIF
         ! SET ELEMENT CONNECTIVITY:
@@ -1854,7 +1854,7 @@
         ! BUILDING THE CONNECTIVITY TABLE
         DO I=1,NELEM
           DO J=1,NDP
-            IELEM(J,I) = IKLE((j-1)*NELEM+I)
+            IELEM(J,I) = IKLE((J-1)*NELEM+I)
           ENDDO
         ENDDO
         ! UNSORTED BOUNDARY ELEMENTS
@@ -1878,7 +1878,7 @@
      &   'Elem',CGNS_TYPE_ELEM,1,NELEM,
      &   NBDYELEM,IELEM,
      &   CGNS_OBJ_TAB(CGNS_ID)%INDEX_SECTION,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_SECTION_WRITE_F')
         DEALLOCATE(IELEM)
 
@@ -1889,7 +1889,7 @@
 !    &   CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
 !    &   CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE, 'discrete#1',
 !    &                               discr_no, ierr)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
 !       call check_call(ierr,'set_mesh_cgns:cg_discrete_write_f')
 
 !       ! *** discrete data arrays, defined on
@@ -1905,7 +1905,7 @@
 !         CALL CG_ARRAY_WRITE_F('knolgIpobo', INTEGER, INDEX_DIM,
 !    &                          NPOIN, IPOBO, IERR)
 !       ENDIF
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
 !       CALL CHECK_CALL(IERR,'SET_MESH_CGNS:CG_array_write_f')
 
 #else
@@ -1958,7 +1958,7 @@
 #if defined (HAVE_CGNS)
         INTEGER :: CGNS_ID
         CHARACTER(LEN=32) :: SOLNAME
-        CHARACTER(LEN=32) :: sids_name
+        CHARACTER(LEN=32) :: SIDS_NAME
         DOUBLE PRECISION, ALLOCATABLE :: TMP(:)
         !
         CALL GET_OBJ(HASH,FILE_ID,CGNS_ID,IERR)
@@ -1974,7 +1974,7 @@
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
      &                        SOLNAME,VERTEX,
      &                        CGNS_OBJ_TAB(CGNS_ID)%INDEX_FLOW,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
           CALL CHECK_CALL(IERR,'ADD_DATA_CGNS:CG_SOL_WRITE_F '//
      &                         I2CHAR(RECORD))
           ! Update times
@@ -1997,13 +1997,13 @@
      &       CGNS_OBJ_TAB(CGNS_ID)%NTIMESTEP + 1
         ENDIF
         !   WRITE FLOW SOLUTION (USER MUST USE SIDS-STANDARD NAMES HERE)
-        call VARNAME2SIDS(var_name,sids_name)
+        CALL VARNAME2SIDS(VAR_NAME,SIDS_NAME)
         ! DECLARING A NEW VARIABLE
         CALL CG_FIELD_WRITE_F(FILE_ID,CGNS_OBJ_TAB(CGNS_ID)%INDEX_BASE,
      &           CGNS_OBJ_TAB(CGNS_ID)%INDEX_ZONE,
-     &           CGNS_OBJ_TAB(CGNS_ID)%INDEX_FLOW,REALDOUBLE,sids_name,
+     &           CGNS_OBJ_TAB(CGNS_ID)%INDEX_FLOW,REALDOUBLE,SIDS_NAME,
      &           VAR_VALUE,CGNS_OBJ_TAB(CGNS_ID)%INDEX_FIELD,IERR)
-        if(ierr.ne.cg_ok) call cg_error_exit_f
+        IF(IERR.NE.CG_OK) CALL CG_ERROR_EXIT_F
         CALL CHECK_CALL(IERR,'ADD_DATA_CGNS:CG_FIELD_WRITE_F '//
      &                  VAR_NAME)
         !
@@ -2127,7 +2127,7 @@
         CHARACTER(LEN=VAR_SIZE), INTENT(IN) :: VAR_NAME
         CHARACTER(LEN=32), INTENT(OUT) :: SIDS_NAME
         !
-        CHARACTER(LEN=16) var
+        CHARACTER(LEN=16) VAR
         INTEGER :: I
 
         VAR = VAR_NAME(1:16)

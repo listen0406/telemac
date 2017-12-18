@@ -1,9 +1,9 @@
 !                    ******************************
                      SUBROUTINE READ_SPECTRA_COORDS
 !                    ******************************
-!     
+!
      &     (FID,NP,XP,YP)
-!     
+!
 !***********************************************************************
 !     TOMAWAC   V7P3                                   21/02/2017
 !***********************************************************************
@@ -26,20 +26,20 @@
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
-!     
-!     
+!
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!     
+!
       INTEGER, INTENT(IN)                         :: FID
       INTEGER, INTENT(INOUT)                      :: NP
       DOUBLE PRECISION,ALLOCATABLE, INTENT(INOUT) :: XP(:),YP(:)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-       INTEGER I
-       INTEGER I_GLO
-       DOUBLE PRECISION NE,ZP
-!     
+      INTEGER I
+      INTEGER I_GLO
+      DOUBLE PRECISION NE,ZP
+!
 !-----------------------------------------------------------------------
 !
 ! CHECK TO SEE IF THE PRINTOUT POINTS ARE ONLY DEFINED ONE WAY

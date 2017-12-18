@@ -84,8 +84,8 @@
       DOUBLE PRECISION AUXC  , AUXS  , DFDTET, DTETAR, AUXI
       DOUBLE PRECISION SEUIL , COEFT
       DOUBLE PRECISION SINMOY, COSMOY
-      DOUBLE PRECISION VARIAN, TAUXE 
-      DOUBLE PRECISION TAUXS, TAUXC 
+      DOUBLE PRECISION VARIAN, TAUXE
+      DOUBLE PRECISION TAUXS, TAUXC
 !
 !
       SEUIL=1.D-20
@@ -98,7 +98,7 @@
 !-----C-------------------------------------------------------C
 !-----C  SUMS UP THE DISCRETISED PART OF THE SPECTRUM         C
 !-----C-------------------------------------------------------C
-       DO JF=1,NF
+        DO JF=1,NF
 !
           TAUXC=0.D0
           TAUXS=0.D0

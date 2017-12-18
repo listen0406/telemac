@@ -274,7 +274,7 @@
 !
 !
 !     LAMBD00 is not initialised yet and can produce some Nan
-!     Is it useful to have it as a keyword like in telemac2D ?      
+!     Is it useful to have it as a keyword like in telemac2D ?
       LAMBD0=0.D0
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE INBIEF POUR MESH2D'
       CALL INBIEF(LIFBOR,KLOG,SITR31,SITR32,SITR33,
@@ -638,10 +638,10 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE IMPR'
       IF (PART.EQ.0) THEN
 !     ONLY FOR COUPLAGE BUT CAN INDUCE PROBLEM IN TELEMAC2D IF NOT DONE.
-         CALL OS('X=0     ',X=FX_WAC)
-         CALL OS('X=0     ',X=FY_WAC)
-         CALL OS('X=0     ',X=UV_WAC)
-         CALL OS('X=0     ',X=VV_WAC)
+        CALL OS('X=0     ',X=FX_WAC)
+        CALL OS('X=0     ',X=FY_WAC)
+        CALL OS('X=0     ',X=UV_WAC)
+        CALL OS('X=0     ',X=VV_WAC)
       ENDIF
 !
 !=====C
@@ -676,7 +676,7 @@
       IF(.NOT.PROINF) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRETE'
         CALL ECRETE(F, DEPTH, NPOIN2, NPLAN, NF, PROMIN)
-!   SHOULD THINK OT THAT ....         
+!   SHOULD THINK OT THAT ....
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE ECRETE'
       ENDIF
 !
@@ -689,7 +689,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PROXIM'
       IF(NPLEO.GT.0) THEN
-         CALL PROXIM(NOLEO, XLEO, YLEO, X, Y, NPLEO, NPOIN2,
+        CALL PROXIM(NOLEO, XLEO, YLEO, X, Y, NPLEO, NPOIN2,
      &        IKLE2,NELEM2,NELEM2)
       ENDIF
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PROXIM'
@@ -863,7 +863,7 @@
 !=====C============================
 !
       DO LT_WAC=1,NIT
-!     
+!
 !------------------------------------------------------------------
 !
 !##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
@@ -885,7 +885,7 @@
       CALL IMPR(LISPRD,LT,AT,LT,3)
 !
 !     11.2 MISE A ZERO DU SPECTRE SUR LES POINTS OU PROF < PROMIN
-!     I GUESS I DO NOT HAVE THOSE ANYMORE....SINCE I CHANGED DEPTH 
+!     I GUESS I DO NOT HAVE THOSE ANYMORE....SINCE I CHANGED DEPTH
       IF (.NOT.PROINF) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRETE'
         CALL ECRETE(SF%R,SDEPTH%R,NPOIN2,NPLAN,NF,PROMIN)

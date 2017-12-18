@@ -77,27 +77,27 @@
 !
       DO J=1,NPOIN
 
-       NCOUCHES(J) = 3
+        NCOUCHES(J) = 3
 
-       ES(J,1) = 0.1D0
-       ES(J,2) = 0.1D0
-       ES(J,3) = 9.8D0
+        ES(J,1) = 0.1D0
+        ES(J,2) = 0.1D0
+        ES(J,3) = 9.8D0
 
-!       IF(  MESH%X%R(J) > 600.0_8 )  THEN  ! debug
-!         AVA0(1) = 1.0_8                   ! debug
-!         AVA0(2) = 0.0_8                   ! debug
-!         AVA0(3) = 0.0_8                   ! debug
-!       ELSE                                ! debug
-!         AVA0(1) = 0.0_8                   ! debug
-!         AVA0(2) = 0.0_8                   ! debug
-!         AVA0(3) = 1.0_8                   ! debug
-!       ENDIF                               ! debug
+!        IF(  MESH%X%R(J) > 600.0_8 )  THEN  ! debug
+!          AVA0(1) = 1.0_8                   ! debug
+!          AVA0(2) = 0.0_8                   ! debug
+!          AVA0(3) = 0.0_8                   ! debug
+!        ELSE                                ! debug
+!          AVA0(1) = 0.0_8                   ! debug
+!          AVA0(2) = 0.0_8                   ! debug
+!          AVA0(3) = 1.0_8                   ! debug
+!        ENDIF                               ! debug
 
-       DO I = 1, NSICLA
-         DO K = 1, NCOUCHES(J)
-           AVAIL(J,K,I) = AVA0(I)
-         ENDDO
-       ENDDO
+        DO I = 1, NSICLA
+          DO K = 1, NCOUCHES(J)
+            AVAIL(J,K,I) = AVA0(I)
+          ENDDO
+        ENDDO
 
       ENDDO
 

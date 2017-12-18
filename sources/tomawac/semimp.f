@@ -403,9 +403,9 @@
 !       0.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !       -----------------------------------------------
 !
-         IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
-         CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
-         IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
+        CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 !
 !       0.2 COMPUTES THE CORRECTION COEFFICIENT ON THE SPECTRUM
 !       -------------------------------------------------------
@@ -1165,7 +1165,7 @@
         ENDIF
 !
 !======================================================================
-!        9 IGNORE BOUNDARY CONDITIONS ON IMPOSED BOUNDARIES 
+!        9 IGNORE BOUNDARY CONDITIONS ON IMPOSED BOUNDARIES
 !======================================================================
 ! ALONG THE IMPOSED BOUNDARIES, REWRITE THE CORRECT SPECTRUM
 ! IF THE SOURCE TERMS SHOULD NOT BE TAKEN INTO ACCOUNT

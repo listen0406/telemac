@@ -473,7 +473,7 @@
           IF ( ASSOCIATED( SRC%D ) ) THEN
             ALLOCATE(TGT%D)
             CALL AD_DEEP_COPY_BIEF_OBJ( TGT%D, SRC%D, SCNT, RECLVL+1 )
-         ENDIF
+          ENDIF
         ENDIF
 !
 !       TYPE(BIEF_OBJ), POINTER :: X

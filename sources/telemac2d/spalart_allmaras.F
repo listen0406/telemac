@@ -31,7 +31,7 @@
 !      V7P3
 !      new adaptation of constants used for the model
 !      they seem to give better results
-! 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CM2            |<->| MATRIX
 !| DIF            |<->| DIFFUSION MATRIX
@@ -438,7 +438,7 @@
 !     COMPUTE THE SECOND PART OF DIFFUSION TERMS (EXPLICIT)
 !
 !AB    CB22=(1.D0+CB2)*SIG
-       CB22=CB2*SIG 
+      CB22=CB2*SIG
       CALL VECTOR(T4,'=','TRSAF           ',IELMNU,
      &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
 !
