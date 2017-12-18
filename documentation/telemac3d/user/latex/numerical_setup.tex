@@ -49,11 +49,12 @@ See section \ref{sec:advection} for more information on the possible choices.
 \subsection{Diffusion step}
 \label{sec:difstep}
 
-Whether the diffusion terms are taken into account or not is established by
-means of the logical keyword \telkey{DIFFUSION STEP} (default value YES).
-However, even though that keyword is set to YES, then some diffusion terms can
-be deactivated by means of the following complete keywords by the following
-keywords:
+%Deleted keyword in v7.3
+%Whether the diffusion terms are taken into account or not is established by
+%means of the logical keyword \telkey{DIFFUSION STEP} (default value YES).
+%However, even though that keyword is set to YES, then
+Some diffusion terms can be deactivated by means of the following complete
+keywords by the following keywords:
 
 \begin{itemize}
 \item \telkey{SCHEME FOR DIFFUSION OF VELOCITIES},
@@ -66,19 +67,21 @@ keywords:
 The 0 value at each keyword cancels the diffusion, whereas the 1 value
 (default value) leads to the implicit calculation of diffusion.
 
-For the treatment of the diffusion, two choices are possible for the keyword
-\telkey{OPTION FOR THE DIFFUSION}. The default value 1 means an implicit
-treatment whereas the value 2 means an uncoupled treatment between the
-horizontal diffusion and the vertical diffusion.
+%Deleted keyword in v7.3
+%For the treatment of the diffusion, two choices are possible for the keyword
+%\telkey{OPTION FOR THE DIFFUSION}. The default value 1 means an implicit
+%treatment whereas the value 2 means an uncoupled treatment between the
+%horizontal diffusion and the vertical diffusion.
 
 
 \subsection{Propagation step}
 
-The velocity and water depth propagation processes are taken into account by
-the logical keyword \telkey{PROPAGATION STEP} (default value YES).
+%Deleted keyword in v7.3
+%The velocity and water depth propagation processes are taken into account by
+%the logical keyword \telkey{PROPAGATION STEP} (default value YES).
 
-Since the version 6.0 of TELEMAC, the propagation step is necessarily treated
-with \telemac{2D} "wave equation" option.
+Since the version 6.0 of TELEMAC, the propagation step (for velocity and water
+depth) is necessarily treated with \telemac{2D} "wave equation" option.
 
 The propagation step can be linearized by activating the keyword
 \telkey{LINEARIZED PROPAGATION} (default value = NO) particularly when one
