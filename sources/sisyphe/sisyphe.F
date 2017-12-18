@@ -1911,7 +1911,7 @@
      &                     NPOIN,SIS_FILES(SISRES)%LU,
      &                     'STD',AT0,LT,LISPR,LEOPR,
      &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
-     &                     ILEO=YAGOUT,COMPGRAPH=GRCOMP)
+     &                     ILEO=YAGOUT,COMPGRAPH=GRCOMP+1)
         ELSE
           CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
      &                     NPOIN,SIS_FILES(SISRES)%LU,
