@@ -187,7 +187,7 @@
       CALL CDLPROJ(NPOIN,NPTFR,NBOR,LIMPRO,XNEBOR,YNEBOR,KNEU,W)
 !
       DO I =1,NPOIN
-!        IF(W(1,I).LE.1.D-12) W(1,I)=0.D0
+        IF(W(1,I).LE.1.D-12) W(1,I)=0.D0
         IF(ABS(W(2,I)).LE.1.D-12) W(2,I)=0.D0
         IF(ABS(W(3,I)).LE.1.D-12) W(3,I)=0.D0
       ENDDO

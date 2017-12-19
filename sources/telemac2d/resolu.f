@@ -374,7 +374,7 @@
           W(3,I)= QV(I)
         ENDDO ! I
 !
-!CALCUL DU DT QUI SATISFAIT CFL
+!      COMPUTE DT UNDER CFL CONDITION
 !
         CALL CALDT(NPOIN,G,HN,U,V,DTHAUT,DT,AT,TMAX,
      &             CFLWTD,ICIN,DTVARI,LISTIN,LEO,NORDRE)
@@ -503,11 +503,6 @@
       ENDIF
 !-----------------------------------------------------------------------
 !
-!                     HYDRO UPDATING
-!-----------------------------------------------------------------------
-!
-      DT = MIN(DTN,TMAX-AT)
-!
 !     GRAPHICAL OUTPUT FOR ORDER 2
 !
       IF(NORDRE.EQ.2)THEN
@@ -518,15 +513,21 @@
         IS=CEILING(AT/GPRDTIME)
         RESTE=IS*GPRDTIME-AT
 !
-        IF(RESTE.GT.1.E-13.AND.LT.GT.PTINIG)THEN
-          IF(RESTE.LE.DT.OR.THEEND)THEN  ! HERE THERE IS GRAPHICAL OUTPUT
+        IF(RESTE.GT.1.E-16.AND.LT.GT.PTINIG)THEN
+          IF(RESTE.LE.DTN.OR.THEEND)THEN  ! HERE THERE IS GRAPHICAL OUTPUT
              LEO = .TRUE.
              COMPLEO=COMPLEO+1
            ENDIF
-           DT=MIN(RESTE,DT)
+           DTN=MIN(RESTE,DTN)
         ENDIF
       ENDIF
+!
 !     END OF GRAPHICAL OUTPUT
+!  
+!-----------------------------------------------------------------------
+!                     HYDRO UPDATING
+!-----------------------------------------------------------------------
+      DT = MIN(DTN,TMAX-AT)
 !
 !
       FLUENT =FLUENTN
