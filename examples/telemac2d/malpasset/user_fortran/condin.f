@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V6P3                                   21/08/2010
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
@@ -36,11 +36,6 @@
 !history  C.-T. PHAM (LNHE)
 !+        03/09/2015
 !+        V7P1
-!+   Change in the number of arguments when calling CONDI_TPXO
-!
-!history  C.-T. PHAM (EDF, LNHE)
-!+        01/08/2017
-!+        V7P3
 !+   Change in the number of arguments when calling CONDI_TPXO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,7 +152,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!   INITIALISES THE VISCOSITY
+! INITIALISES THE VISCOSITY
 !
       CALL OS('X=C     ',X=VISC,C=PROPNU)
 !
@@ -165,3 +160,4 @@
 !
       RETURN
       END
+
