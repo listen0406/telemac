@@ -12,8 +12,7 @@ of the TelApy module.
 \section{Instance}
 %
 As already explained in section \ref{ch:TelApy_description}, in order to
-control the data used by \telemac{2D} a \fortran Structure a part of it is
-presented below that contains all the global variable of \telemac{2D} is used.
+control the data used by \telemac{2D} a \fortran Structure called "instance" containing all global variables of \telemac{2D} is used. A part of this strucrure is presented below.
 In addition, some functions, described below, are available in order to handle
 that structure. All the instance functions can be found in the module
 \verb!m_instance_t2d!.
@@ -59,7 +58,7 @@ type instance_t2d
 !
    integer, pointer :: debug
 !
-end type ! model_t2d
+   end type ! model_t2d
 \end{lstlisting}
 
 During the use of the API, two arrays are available in order to keep track the

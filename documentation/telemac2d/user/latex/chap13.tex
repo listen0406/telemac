@@ -129,28 +129,28 @@ S${}_{12}$ is the cross-section of the pipe. CS${}_{1}$ and CS${}_{2}$ are the h
 
 \section{ Dykes breaches}
 \label{sec:dykes}
- \telemac{2d} allows simulating dikes breaching by suddenly or gradually lowering the altitude of some points. This feature is enabled using the logical keyword \textit{BREACH}. The description of the breaching process is provided in the file specified by the keyword \textit{BREACHES DATA FILE}.
+ \telemac{2d} allows simulating dykes breaching by suddenly or gradually lowering the altitude of some points. This feature is enabled using the logical keyword \textit{BREACH}. The description of the breaching process is provided in the file specified by the keyword \textit{BREACHES DATA FILE}.
 
  In the current release, 3 types of breaching process are available:
 
 \begin{itemize}
 \item  at a given time,
 
-\item  when the water level above the dike reaches a given value,
+\item  when the water level above the dyke reaches a given value,
 
 \item  when the water level at a given point reaches a certain value.
 \end{itemize}
 
- The breaching zone is defined by a polyline of several points associated to a bandwidth. The final situation is characterized by a bottom altitude that will be reached by all the points located in the breaching zone. If after the dike breaching, the bottom level is not constant, it is thus necessary to divide the dike into several breaching polylines.
+ The breaching zone is defined by a polyline of several points associated to a bandwidth. The final situation is characterized by a bottom altitude that will be reached by all the points located in the breaching zone. If after the dyke breaching, the bottom level is not constant, it is thus necessary to divide the dyke into several breaching polylines.
 
- Since release 7.0, it is possible to take into account a lateral growth of the breach (dike opening by widening). Old breaching processes are not affected by this new feature. However, the breaches file is modified as follows:
+ Since release 7.0, it is possible to take into account a lateral growth of the breach (dyke opening by widening). Old breaching processes are not affected by this new feature. However, the breaches file is modified as follows:
 
 \begin{itemize}
 \item  addition of two new lines for selecting breach opening option. These two lines -- comment line and the value for the option -- come after the breach duration. The options are selected using:
 \begin{enumerate}
-\item [\nonumber] 1: for dike opening by bottom lowering (the old implementation)
+\item [\nonumber] 1: for dyke opening by bottom lowering (the old implementation)
 
-\item [\nonumber] 2: for dike opening by widening (the newly added option)
+\item [\nonumber] 2: for dyke opening by widening (the newly added option)
 
 \end{enumerate}
 \item  the width of polygon defining breach is given for each breach
@@ -171,7 +171,7 @@ S${}_{12}$ is the cross-section of the pipe. CS${}_{1}$ and CS${}_{2}$ are the h
 # Duration of the breaching process (0.0 = instant opening)
 0.0
 # option of lateral growth
-#(1= bottom lowering, 2=dike opening by widening)
+#(1= bottom lowering, 2=dyke opening by widening)
 2
 # Final bottom altitude of the breach
 5.9
@@ -193,7 +193,7 @@ S${}_{12}$ is the cross-section of the pipe. CS${}_{1}$ and CS${}_{2}$ are the h
 # Duration of the breaching process (0.0 = instant opening)
 300.0
 # Option of lateral growth
-# (1= bottom lowering, 2=dike opening by widening)
+# (1= bottom lowering, 2=dyke opening by widening)
 1
 # Final bottom altitude of the breach
 5.5
@@ -222,7 +222,7 @@ S${}_{12}$ is the cross-section of the pipe. CS${}_{1}$ and CS${}_{2}$ are the h
 1
 # Final bottom altitude of the breach
 5.0
-# Number of points on the dike axis where the breach will appear
+# Number of points on the dyke axis where the breach will appear
 4
 # Description of the polyline
 2900.0 37.5
