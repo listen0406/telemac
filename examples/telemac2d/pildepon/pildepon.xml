@@ -337,7 +337,7 @@ def force(force_lin,force_quad,force_vf):
    <plot2d xref="img/Velocity_tf" size="(10;8)" set="colorbar;title('velocity')">
       <layer vars="velocity:map" target="1:T2DRES" config="oneofall" time="[-1]" deco="vel"/>
    </plot2d>
-   <plot2d xref="img/Velocity arrows" size="(10;8)" set="colorbar" >
+   <plot2d xref="img/Velocity arrows" size="(10;8)" >
       <layer vars="velocity:angle" target="1:T2DRES" config="oneofall" time="[-1]" extract="[20;20]" />
    </plot2d>
 <!--plot1d~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

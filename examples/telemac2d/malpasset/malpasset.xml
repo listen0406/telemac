@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="malpasset" rank="7" >
+<validation xref="malpasset" rank="3" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -9,13 +9,90 @@
       <look format="png" colourbar="jet.xml" />
       <data title="malpasset" author="R.Ata" contact="www.opentelemac.org" />
    </deco>
-   <deco xref="vect">
-      <look colour="jet.xml" />
+   <deco xref="M_Bottom_contour">
+      <look
+         cmap="jet"
+         levels="np.linspace(0,100,11)"
+         colorbar="True"
+         title_colorbar="Bottom $[m]$"
+         shrink="0.3"
+         orientation="horizontal"
+         pad="0.2"
+      />
    </deco>
-   <deco xref="line">
-      <look colour="k" />
+   <deco xref="Bottom_contour">
+      <look
+         title="Bottom level"
+         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         author="A.REBAI"
+      />
+   </deco>
+   <deco xref="Mesh">
+      <look
+         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         author="A.REBAI"
+      />
+   </deco>
+   <deco xref="contour0s">
+      <look
+         title="$t=0.0s$"
+         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         author="A.REBAI"
+      />
+   </deco>
+   <deco xref="contour200s">
+      <look
+         title="$t=200.0s$"
+         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         author="A.REBAI"
+      />
+   </deco>
+   <deco xref="contour400s">
+      <look
+         title="$t=400.0s$"
+         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         author="A.REBAI"
+      />
+   </deco>
+   <deco xref="contour600s">
+      <look
+         title="$t=600.0s$"
+         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         author="A.REBAI"
+      />
+   </deco>
+   <deco xref="M_depth_contour">
+      <look
+         cmap="jet"
+         levels="[1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
+         colorbar="True"
+         title_colorbar="Water depth $[m]$"
+         shrink="0.3"
+         orientation="horizontal"
+         pad="0.2"
+      />
    </deco>
 
+   <deco xref="M_velocity_contour">
+      <look
+         cmap="jet"
+         levels="[.1, 3, 6, 9, 12, 15, 18, 21, 24, 27]"
+         colorbar="True"
+         title_colorbar="Velocity $[m]$"
+         shrink="0.45"
+         orientation="horizontal"
+         pad="0.2"
+      />
+   </deco>
+   <deco xref="Velocity_arrow">
+      <look
+         color='gray'
+         grid_delta="(200;200)"
+         units='xy'
+         scale='.005'
+         linewidths='0.01'
+      />
+   </deco>
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
@@ -216,7 +293,57 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-<!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
--->
+   <!-- Plot a mesh into the PNG file "figure7.png".
+      - Locations: extraction for the entire mesh
+      - File:      extraction from file 1:T2DGEO above
+  -->
+   <plot2d xref="img/bathy" config="oneofall" size="(12;5)" time="[0]" deco="Bottom_contour" >
+      <layer vars="BOTTOM:map" target="1:T2DRES" deco="M_Bottom_contour"/>
+   </plot2d>
+   <plot2d xref="img/mesh" config="oneofall" size="(12;5)" time="[0]" deco="Mesh" >
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+   </plot2d>
+
+   <plot2d xref="img/figure_depth0s" config="oneofall" time="[0]" size="(14;5)" deco="contour0s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="WATER DEPTH:map" target="1:T2DRES" deco="M_depth_contour"/>
+   </plot2d>
+
+   <plot2d xref="img/figure_depth200s" config="oneofall" time="[1]" size="(14;5)" deco="contour200s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="WATER DEPTH:map" target="1:T2DRES" deco="M_depth_contour"/>
+   </plot2d>
+
+   <plot2d xref="img/figure_depth400s" config="oneofall" time="[2]" size="(14;5)" deco="contour400s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="WATER DEPTH:map" target="1:T2DRES" deco="M_depth_contour"/>
+   </plot2d>
+
+   <plot2d xref="img/figure_depth600s" config="oneofall" time="[3]" size="(14;5)" deco="contour600s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="WATER DEPTH:map" target="1:T2DRES" deco="M_depth_contour"/>
+   </plot2d>
+
+   <plot2d xref="img/figure_velocity0s" config="oneofall" time="[0]" size="(14;5)" deco="contour0s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="VELOCITY:map" target="1:T2DRES" deco="M_velocity_contour"/>
+      <layer vars="VELOCITY:angle" target="1:T2DRES" deco="Velocity_arrow"/>
+   </plot2d>
+   <plot2d xref="img/figure_velocity200s" config="oneofall" time="[1]" size="(14;5)" deco="contour200s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="VELOCITY:map" target="1:T2DRES" deco="M_velocity_contour"/>
+      <layer vars="VELOCITY:angle" target="1:T2DRES" deco="Velocity_arrow"/>
+   </plot2d>
+   <plot2d xref="img/figure_velocity400s" config="oneofall" time="[2]" size="(14;5)" deco="contour400s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="VELOCITY:map" target="1:T2DRES" deco="M_velocity_contour"/>
+      <layer vars="VELOCITY:angle" target="1:T2DRES" deco="Velocity_arrow"/>
+   </plot2d>
+   <plot2d xref="img/figure_velocity600s" config="oneofall" time="[3]" size="(14;5)" deco="contour600s" roi="(3000;2000)(13000;6000)">
+      <layer vars="BOTTOM:mesh" target="1:T2DRES"/>
+      <layer vars="VELOCITY:map" target="1:T2DRES" deco="M_velocity_contour"/>
+      <layer vars="VELOCITY:angle" target="1:T2DRES" deco="Velocity_arrow"/>
+   </plot2d>
+
 
 </validation>
