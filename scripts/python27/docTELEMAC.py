@@ -371,47 +371,47 @@ use the options --validation/reference/user/release/theory to compile only one
 	 # list of what to do for the module
          todo = []
          if (options.validation or doall):
-            if code_name == 'TelApy': continue
-            # Building Validation LaTeX file
-            doc_dir = path.join(root,'documentation',\
-                     code_name,'validation')
-            chdir(doc_dir)
-            if options.caseList != '':
-                listOfCase = options.caseList.split(',')
-            else:
-                listOfCase = cfg['VALIDATION'][code_name].keys()
-                listOfCase.remove('path')
-            skipedCase = create_case_list_file(doc_dir, \
-                                  cfg['VALIDATION'][code_name]['path'],\
-                                  listOfCase,\
-                                  options.cleanup or options.fullcleanup)
-            for case in skipedCase:
-               output_mess += '   - /!\ Missing LaTeX file for '+case+'\n'
-            todo.append('validation')
+            if code_name != 'TelApy':
+                # Building Validation LaTeX file
+                doc_dir = path.join(root,'documentation',\
+                         code_name,'validation')
+                chdir(doc_dir)
+                if options.caseList != '':
+                    listOfCase = options.caseList.split(',')
+                else:
+                    listOfCase = cfg['VALIDATION'][code_name].keys()
+                    listOfCase.remove('path')
+                skipedCase = create_case_list_file(doc_dir, \
+                                      cfg['VALIDATION'][code_name]['path'],\
+                                      listOfCase,\
+                                      options.cleanup or options.fullcleanup)
+                for case in skipedCase:
+                   output_mess += '   - /!\ Missing LaTeX file for '+case+'\n'
+                todo.append('validation')
          if (options.reference or doall):
-            if code_name == 'TelApy': continue
-            # Path to the dictionary
-            dictionary = path.join(root,'sources',code_name,\
-                         code_name+'.dico')
-            # Path to latex File
-            latexFile = path.join(root,'documentation',\
-                      code_name,'reference',\
-                      'latex','Corpus.tex')
-            # English only for now
-            lng = '2'
-            # Path to bin directory
-            exePath = path.join(root,'builds',cfgname,\
-                      'bin','damocles'+\
-                      cfg['SYSTEM']['sfx_exe'])
-            generate_ref_from_dict(exePath,dictionary,latexFile,lng,\
-                                   options.cleanup or options.fullcleanup)
-            todo.append('reference')
+            if code_name != 'TelApy':
+                # Path to the dictionary
+                dictionary = path.join(root,'sources',code_name,\
+                             code_name+'.dico')
+                # Path to latex File
+                latexFile = path.join(root,'documentation',\
+                          code_name,'reference',\
+                          'latex','Corpus.tex')
+                # English only for now
+                lng = '2'
+                # Path to bin directory
+                exePath = path.join(root,'builds',cfgname,\
+                          'bin','damocles'+\
+                          cfg['SYSTEM']['sfx_exe'])
+                generate_ref_from_dict(exePath,dictionary,latexFile,lng,\
+                                       options.cleanup or options.fullcleanup)
+                todo.append('reference')
          if (options.user or doall):
             # Normal Compilation of a LaTeX file
             todo.append('user')
          if (options.release_note or doall):
-            if code_name == 'TelApy': continue
-            todo.append('release_note')
+            if code_name != 'TelApy':
+                todo.append('release_note')
          if (options.theory_guide or doall):
             # theory guide only available for telemac3d
             if code_name == 'telemac3d':
