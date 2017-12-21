@@ -482,7 +482,8 @@
              CALL GET_DOUBLE_T2D_D(INSTANCE_LIST_T2D(ID), VARNAME,
      &                             VALEUR,ID1,ID2, ID3, IERR)
           END IF
-          IF(EX_NCSIZE.GT.1)THEN
+          IF(EX_NCSIZE.GT.1.AND.
+     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
              VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
           END IF
         ELSE
@@ -1295,7 +1296,10 @@
              CALL GET_DOUBLE_T3D_D(INSTANCE_LIST_T3D(ID), VARNAME,
      &                             VALEUR,ID1,ID2, ID3, IERR)
           END IF
-          VALEUR=P_DMAX(VALEUR)
+          IF(EX_NCSIZE.GT.1.AND.
+     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
+             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
+          END IF
         ELSE
           IF(IENT.EQ.1)THEN
              ID1 = INSTANCE_LIST_T3D(ID)%MESH2D%KNOLG%I(INDEX1)
@@ -2043,18 +2047,84 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_DOUBLE_SIS
-     &     (ID, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+     &   (ID, VARNAME, VALEUR, GLOBAL_NUM, INDEX1, INDEX2, INDEX3, IERR)
 !
+        USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
         INTEGER,               INTENT(IN) :: ID
         CHARACTER(LEN=SIS_VAR_LEN), INTENT(IN)  :: VARNAME
         DOUBLE PRECISION,      INTENT(OUT) :: VALEUR
         INTEGER,               INTENT(IN) :: INDEX1
         INTEGER,               INTENT(IN) :: INDEX2
         INTEGER,               INTENT(IN) :: INDEX3
+        LOGICAL,               INTENT(IN) :: GLOBAL_NUM
         INTEGER,               INTENT(OUT) :: IERR
+!
+        CHARACTER(LEN=SIS_TYPE_LEN)               :: VARTYPE
+        LOGICAL                                   :: READONLY
+        INTEGER                                   :: NDIM
+        INTEGER                                   :: IENT
+        INTEGER                                   :: JENT
+        INTEGER                                   :: KENT
+        INTEGER                                   :: ID1
+        INTEGER                                   :: ID2
+        INTEGER                                   :: ID3
+        INTEGER :: GETPOS, SETPOS
 !
         CALL CHECK_INSTANCE_SIS(ID,IERR)
         IF(IERR.NE.0) RETURN
+!
+        VALEUR = 0
+        IF(GLOBAL_NUM)THEN
+
+          CALL GET_VAR_TYPE_SIS(VARNAME, VARTYPE, READONLY,
+     &                         NDIM,IENT,JENT,KENT,GETPOS,SETPOS,IERR)
+          IF(IENT.EQ.1)THEN
+             ID1 = GLOBAL_TO_LOCAL_POINT(INDEX1,
+     &                                   INSTANCE_LIST_SIS(ID)%MESH)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = GLOBAL_TO_LOCAL_POINT(INDEX2,
+     &                                   INSTANCE_LIST_SIS(ID)%MESH)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = GLOBAL_TO_LOCAL_POINT(INDEX3,
+     &                                   INSTANCE_LIST_SIS(ID)%MESH)
+          ELSE
+             ID3=INDEX3
+          END IF
+!
+          IF((.NOT.(ID1.EQ.0.AND.ID2.EQ.0.AND.ID3.EQ.0)).OR.
+     &       (INDEX1.EQ.0.AND.INDEX2.EQ.0.AND.INDEX3.EQ.0)) THEN
+             CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME,
+     &                             VALEUR,ID1,ID2, ID3, IERR)
+          END IF
+          IF(EX_NCSIZE.GT.1.AND.
+     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
+             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
+          END IF
+        ELSE
+          IF(IENT.EQ.1)THEN
+             ID1 = INSTANCE_LIST_SIS(ID)%MESH%KNOLG%I(INDEX1)
+          ELSE
+             ID1=INDEX1
+          END IF
+          IF(JENT.EQ.1)THEN
+             ID2 = INSTANCE_LIST_SIS(ID)%MESH%KNOLG%I(INDEX2)
+          ELSE
+             ID2=INDEX2
+          END IF
+          IF(KENT.EQ.1)THEN
+             ID3 = INSTANCE_LIST_SIS(ID)%MESH%KNOLG%I(INDEX3)
+          ELSE
+             ID3=INDEX3
+          END IF
+          CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
+     &                         ID1, ID2, ID3, IERR)
+        END IF
 !
         CALL GET_DOUBLE_SIS_D(INSTANCE_LIST_SIS(ID), VARNAME, VALEUR,
      &                        INDEX1, INDEX2, INDEX3, IERR)
@@ -2924,7 +2994,10 @@
              CALL GET_DOUBLE_ART_D(INSTANCE_LIST_ART(ID), VARNAME,
      &                             VALEUR,ID1,ID2, ID3, IERR)
           END IF
-          VALEUR=P_DMAX(VALEUR)
+          IF(EX_NCSIZE.GT.1.AND.
+     &       ((IENT.EQ.1).OR.(JENT.EQ.1).OR.(KENT.EQ.1))) THEN
+             VALEUR=P_DMAX(VALEUR)+P_DMIN(VALEUR)
+          END IF
         ELSE
           IF(IENT.EQ.1)THEN
              ID1 = INSTANCE_LIST_ART(ID)%MESH%KNOLG%I(INDEX1)

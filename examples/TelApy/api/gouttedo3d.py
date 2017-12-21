@@ -16,7 +16,7 @@ t3d = Telemac3d('t3d_gouttedo.cas',user_fortran ='user_fortran',comm=comm)
 
 t3d.set_case()
 # Initalization
-varnames,varinfo = sis.list_variables()
+varnames,varinfo = t3d.list_variables()
 for name,info in zip(varnames,varinfo):
     print name
     print info

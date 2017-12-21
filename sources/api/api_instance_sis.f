@@ -164,7 +164,38 @@
           RETURN
         ENDIF
 !
+        CALL UPDATE_INSTANCE_SIS(ID, IERR)
+        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%NSIS_CFD = 1
+        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%SISYPHE_CFD = .FALSE.
+        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%CONSTFLOW = .FALSE.
+        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%CHARR = .FALSE.
+        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%SUSP = .FALSE.
+        INSTANCE_LIST_SIS(ID)%TEL%CODE = 'SISYPHE                 '
         INSTANCE_LIST_SIS(ID)%MYPOSITION = NO_POSITION
+        INSTANCE_LIST_SIS(ID)%TEL%T = 0.D0
+        INSTANCE_LIST_SIS(ID)%TEL%SOLSYS = 1  !Not existant in sisyphe
+
+        END SUBROUTINE CREATE_INSTANCE_SIS
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !brief Updates a sisyphe instance
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !history R-S MOURADI (edf r&d, lnhe)
+      !+       17/03/2016
+      !+       V7P1
+      !+       creation of the file
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !param id    [in]    id of the instance
+      !param ierr [out]    0 if subroutine successfull,
+      !+                   error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE UPDATE_INSTANCE_SIS(ID,IERR)
+      ! initialise instance for sisyphe
+        INTEGER, INTENT(IN) :: ID
+        INTEGER, INTENT(OUT) :: IERR
+
+        IERR = 0
         INSTANCE_LIST_SIS(ID)%Q => Q
         INSTANCE_LIST_SIS(ID)%E => E
         INSTANCE_LIST_SIS(ID)%TOB => TOB
@@ -217,20 +248,12 @@
         INSTANCE_LIST_SIS(ID)%TEL%UETCAR => T1
         INSTANCE_LIST_SIS(ID)%TEL%CF => T1
         INSTANCE_LIST_SIS(ID)%TEL%KS => T1
-        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%NSIS_CFD = 1
-        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%SISYPHE_CFD = .FALSE.
-        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%CONSTFLOW = .FALSE.
-        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%CHARR = .FALSE.
-        INSTANCE_LIST_SIS(ID)%TEL%SIS_CPL%SUSP = .FALSE.
-        INSTANCE_LIST_SIS(ID)%TEL%CODE = 'SISYPHE                 '
         INSTANCE_LIST_SIS(ID)%TEL%PERICOU => PERCOU
         INSTANCE_LIST_SIS(ID)%TEL%U3D => T1
         INSTANCE_LIST_SIS(ID)%TEL%V3D => T1
-        INSTANCE_LIST_SIS(ID)%TEL%T = 0.D0
         INSTANCE_LIST_SIS(ID)%TEL%VISC => T1
         INSTANCE_LIST_SIS(ID)%TEL%DT = DELT
         INSTANCE_LIST_SIS(ID)%TEL%FLBOR => T1
-        INSTANCE_LIST_SIS(ID)%TEL%SOLSYS = 1  !Not existant in sisyphe
         INSTANCE_LIST_SIS(ID)%TEL%DM1 => T1
         INSTANCE_LIST_SIS(ID)%TEL%UCONV => T1
         INSTANCE_LIST_SIS(ID)%TEL%VCONV => T1
@@ -239,9 +262,8 @@
         INSTANCE_LIST_SIS(ID)%TEL%HW => T1
         INSTANCE_LIST_SIS(ID)%TEL%TW => T1
         INSTANCE_LIST_SIS(ID)%TEL%UW => T1
-
-        !TEMPORAIRES
-        END SUBROUTINE CREATE_INSTANCE_SIS
+!
+      END SUBROUTINE UPDATE_INSTANCE_SIS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !brief deletes a sisyphe instance
@@ -297,6 +319,7 @@
           ERR_MESS = 'INSTANCE NUMBER WAS NOT CREATED'
           RETURN
         ENDIF
+        CALL UPDATE_INSTANCE_SIS(ID, IERR)
         END SUBROUTINE CHECK_INSTANCE_SIS
 
 !

@@ -657,14 +657,17 @@
           READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Z') THEN
+          IENT = 1
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOMELEVATION') THEN
+          IENT = 1
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZF_C') THEN
+          IENT = 1
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
@@ -685,10 +688,12 @@
           READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          IENT = 1
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          IENT = 1
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
@@ -709,6 +714,7 @@
           READONLY = .FALSE.
           NDIM = 1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CHESTR') THEN
+          IENT = 1
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
