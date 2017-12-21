@@ -10,7 +10,7 @@
      & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,API_ITER,GRCOMP)
 !
 !***********************************************************************
-! SISYPHE   V7P2
+! SISYPHE   V7P3
 !***********************************************************************
 !
 !brief  The real main program of Sisyphe, with the time loop.
@@ -150,6 +150,13 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!
+!history  N. HUYBRECHTS & P. TASSI 
+!+        December 2017
+!+        V7P3
+!+   Correction of input argument for the subroutine TASSEMENT_2
+!+   ES replaced by ES_VASE
+!                     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -1605,7 +1612,7 @@
         ELSEIF(ITASS.EQ.2.OR.ITASS.EQ.3) THEN
 !!!! ONLY FOR ONE CLASS
           CALL TASSEMENT_2(ZF,NPOIN,DTS,ELAY,T3,T2,LT,XMVS,XMVE,GRAV,
-     &        NOMBLAY,ES,CONC_VASE,MS_VASE%R,XWC(1),
+     &        NOMBLAY,ES_VASE,CONC_VASE,MS_VASE%R,XWC(1),
      &        COEF_N,CONC_GEL,CONC_MAX)
 !        ELSEIF(ITASS.EQ.3) THEN
 !!!! ONLY FOR ONE CLASS
