@@ -68,8 +68,9 @@
 !
       DO I = 1, NPOIN
 
-        QSC%R(I) = ACOEFF * U2D%R(I) * (U2D%R(I)**2+V2D%R(I)**2)   ! Grass (1981) type bedload (total load)
-        QSS%R(I) = 0.D0                                            ! Zero suspended load
+        QSC%R(I) = ACOEFF * SQRT(U2D%R(I)**2 + V2D%R(I)**2) *
+     &         (U2D%R(I)**2+V2D%R(I)**2)   ! Grass (1981) type bedload 
+        QSS%R(I) = 0.D0                    ! Zero suspended load
 
       END DO
 !

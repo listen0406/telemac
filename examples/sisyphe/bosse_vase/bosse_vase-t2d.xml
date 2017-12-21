@@ -56,14 +56,14 @@
       <v11 vars=":map" target="f2d_bosse_vase-t2d.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[1.e-4])" />
+         fail="checkval(v12,[1.e-3])" />
    </cast>
    <cast xref="ref-2-t2d" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="2:T2DRES" />
       <v14 vars=":map" target="f2d_bosse_vase-t2d.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[1.e-4])" />
+         fail="checkval(v15,[1.e-3])" />
    </cast>
    <cast xref="cas-parall-t2d" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="1:T2DRES" />
