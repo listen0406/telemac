@@ -71,7 +71,7 @@ TYPE OF ADVECTION                               : 1;5
 SUPG OPTION                                     : 0;0
 /
 SOLVER                                          : 1
-SOLVER ACCURACY                                 : 1.E-4
+SOLVER ACCURACY                                 : 1.E-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER         : 500
 PRECONDITIONING                                 : 2
 /
