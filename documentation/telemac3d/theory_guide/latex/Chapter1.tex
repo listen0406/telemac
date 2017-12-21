@@ -267,7 +267,7 @@ The kinematic condition on the free-surface reads:
   \dfrac{d}{dt}(z-\eta)=0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
 \end{align}
 As before, this represents the fact that at the free-surface, the velocity of the fluid is equal to the velocity of the free-surface.
-If $z$ is on the free surface. This gives:
+If $z$ is on the free surface, this gives:
 \begin{align}
   \left.w\right\rvert_{z=\eta} - \dfrac{\partial\eta}{\partial t} - \left.\vec{u}_{2D}\right\rvert_{\Gamma_\eta}\cdot\Grad_{2D}\eta = 0 \hspace{0.5cm}\text{ on ~}\Gamma_\eta
   \label{eq:FreeSurfaceBoundary}
@@ -368,8 +368,8 @@ f_{i}(\vec{x},t) = f_{i}(t) A_{f_{i}}(\vec{x}) \cos\left(  2\pi\dfrac{t}{T_{i}} 
 \end{equation}
 where $f$ is the water depth $h$ or one of the horizontal components of
 velocity $u$ or $v$, $i$ refers to the considered constituent, $T_{i}$ is the
-period of the constituent, $A_{F_{i}}$ is the amplitude of the water depth or
-one of the horizontal components of velocity of the constituent, $\phi_{F_{i}}$
+period of the constituent, $A_{f_{i}}$ is the amplitude of the water depth or
+one of the horizontal components of velocity of the constituent, $\phi_{f_{i}}$
 is the phase, $f_{i}(t)$ and $g_{i}(t)$ are the nodal factors (see below)
 and $\phi_{i}^{0}$ is the phase at the original time of the simulation.
 
@@ -492,7 +492,7 @@ place oneself in a referential local to a boundary point.
 Since the Thompson formulation is based on the shallow water equations,
 it is adapted to flows which are quasi-horizontal close to the open boundaries
 (\textit{i.e.} the vertical velocity is about zero in these areas).
-Wen thi is not the case, using the Thompson formulation may lead to inconsistencies
+When this is not the case, using the Thompson formulation may lead to inconsistencies
 (\textit{e.g.} increased numerical dissipation, spurious velocity fields, etc.).
 \end{WarningBlock}
 
@@ -1191,7 +1191,7 @@ period of simulation and a mean value of 0.17 is often used \cite{tva},
 \end{itemize}
 
 \begin{table}[ptbh]
-\caption{Coefficient $Nua$ characterising the type of could }%
+\caption{Coefficient $Nua$ characterising the type of cloud }%
 \label{tab_cloud_type}%
 \centering
 \begin{tabular}
