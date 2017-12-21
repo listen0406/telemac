@@ -66,6 +66,12 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  R.KOPMANN (BAW)
+!+        Dezember 2017
+!+        V7P2
+!+   Zeroed the layer thicknesses if a layer was destroyed and setting 
+!+   the first class to 1 and all others to zero
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
 !| AVAIL          |<->| SEDIMENT FRACTION FOR EACH LAYER, CLASS, POINT
@@ -259,6 +265,14 @@
                 DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
                   ES(J,K) = ES(J,K+1)
                 ENDDO
+!RK last layer must be zeroed, AVAIL: first class = 1, others = 0
+                ES(J,NLAYER%I(J)) = 0.D0
+                AVAIL(J,NLAYER%I(J),1) = 1.D0
+                DO I=2,NSICLA
+                  AVAIL(J,NLAYER%I(J),I) = 0.D0
+                ENDDO
+
+
 !
 !             HERE NLAYER.GT.1 AND NOT .GT.2, SO 2 !
 !
@@ -289,12 +303,19 @@
                     ENDIF
                   ELSE
                     AVAIL(J,1,I) = 0.D0
+! Fraction 1 should be 1, if all the others are zero
+                    AVAIL(J,1,1) = 1.D0
                   ENDIF
                   AVAIL(J,2,I) = 0.D0
                 ENDDO
+! Fraction 1 should be 1, if all the others are zero
+                AVAIL(J,2,1) = 1.D0
                 NLAYNEW(J) = NLAYER%I(J) - 1
                 ELAY%R(J) = HEIGH
                 ESTRATNEW(J) = 0.D0
+!RK a layer was just canceled, the layer thickness of the canceled layer should be set to zero
+!   for graphic printout and restart
+                ES(J,NLAYNEW(J)+1) = 0.D0
               ENDIF
 !
 !           ONLY LAYER 1 ERODED
@@ -413,6 +434,11 @@
             ELAY%R(J) = HEIGH
             ESTRATNEW(J) = 0.D0
             NLAYNEW(J) = 1
+!RK
+            DO I=2,NOMBLAY
+              ES(J,I) = 0.D0
+            END DO
+!
           ENDIF
         ENDIF
 !
