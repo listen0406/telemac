@@ -156,6 +156,8 @@
           ! CENTER OF SEGMENT G1G2
           X_MIDPOINT = 0.5D0*(XG1+XG2)
           Y_MIDPOINT = 0.5D0*(YG1+YG2)
+          CMI(1,ISEG) = X_MIDPOINT
+          CMI(2,ISEG) = Y_MIDPOINT
           ! JMI: IN WHICH ELEMENT IS CMI
           ! WE USE INPOLY FUNCTION (SEE INPOLY.F)
           XSOM(1)=X(I1)
@@ -165,8 +167,6 @@
           YSOM(2)=Y(I2)
           YSOM(3)=Y(I3)
           IF(INPOLY(X_MIDPOINT,Y_MIDPOINT,XSOM,YSOM,3 ))THEN
-            CMI(1,ISEG) = X_MIDPOINT
-            CMI(2,ISEG) = Y_MIDPOINT
             JMI(ISEG)= IELEM
           ENDIF
         ENDDO
@@ -194,17 +194,21 @@
         DO I = 1,3
           ISEG = ELTSEG(IELEM,I)
           IF(JMI(ISEG).EQ.0.AND.
-     &       IFABOR(IELEM,I).NE.-1.AND.IFABOR(IELEM,I).NE.0) THEN
+     &       IFABOR(IELEM,I).NE.-1.AND.IFABOR(IELEM,I).NE.0.AND.
+     &       IFABOR(IELEM,I).NE.-2)THEN    ! THIS IS ALL NON INTERFACE NODES 
             IF(.NOT.DEJA)THEN
               WRITE(LU,*)'MESH WITH POOR QUALITY '
               WRITE(LU,*)'FOR INSTANCE, SEE ELEMENT :',IELEM
-              WRITE(LU,*)'WITH NODES',I1,I2,I3
+              IF(NCSIZE.GT.1)I1=MESH%KNOLG%I(I1)
+              IF(NCSIZE.GT.1)I2=MESH%KNOLG%I(I2)
+              IF(NCSIZE.GT.1)I3=MESH%KNOLG%I(I3) 
+              WRITE(LU,*)'WITH GLOBAL NODES',I1,I2,I3,IFABOR(IELEM,I)
               DEJA=.TRUE.
             ENDIF
           ENDIF
-          CMI(1,ISEG)=0.5D0*(COORD_G(ISEG,1)+COORD_G(ISEG,3))
-          CMI(2,ISEG)=0.5D0*(COORD_G(ISEG,2)+COORD_G(ISEG,4))
-          JMI(ISEG)=IELEM
+!         CMI(1,ISEG)=0.5D0*(COORD_G(ISEG,1)+COORD_G(ISEG,3))
+!         CMI(2,ISEG)=0.5D0*(COORD_G(ISEG,2)+COORD_G(ISEG,4))
+         JMI(ISEG)=IELEM
         ENDDO
       ENDDO
 !
