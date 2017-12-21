@@ -98,6 +98,8 @@
       DOUBLE PRECISION HAU1,HAU2,ALT1,ALT2
 !
       DOUBLE PRECISION PI
+      DOUBLE PRECISION, PARAMETER:: EPSL=1.D-12
+      INTRINSIC     SIGN
 !
 !-----------------------------------------------------------------------
 !
@@ -173,7 +175,7 @@
         ENDIF
         DX  = XSOR-XENT
         DY  = YSOR-YENT
-        ANG = ATAN(DY/DX)
+        ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
         ANGBUS(N,1) = ANG
         ANGBUS(N,2) = ANG
 ! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW
