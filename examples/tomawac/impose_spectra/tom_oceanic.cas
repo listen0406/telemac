@@ -4,8 +4,9 @@
 /*------------------------------------------------------------------*/
 /* PROBLEM FILE                                                     */
 /*------------------------------------------------------------------*/
-BOUNDARY CONDITIONS FILE = './geo_OceanicMesh_slf.cli'
+/DEBUGGER=1
 GEOMETRY FILE = './geo_OceanicMesh.slf'
+BOUNDARY CONDITIONS FILE = './geo_OceanicMesh.cli'
 2D RESULTS FILE = './r2d_OceanicResults.slf'
 /*------------------------------------------------------------------*/
 /* WRITING SPECTRA                                                  */
@@ -19,7 +20,7 @@ FILE WITH COORDINATES OF SPECTRA TO WRITE =
 TITLE = 'OCEANIC MESH'
 PERIOD FOR GRAPHIC PRINTOUTS = 100
 PERIOD FOR LISTING PRINTOUTS = 10
-VARIABLES FOR 2D GRAPHIC PRINTOUTS = 
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 'HM0,DMOY,SPD,TMOY,TPR5'
 /*------------------------------------------------------------------*/
 /* DISCRETISATION                                                   */

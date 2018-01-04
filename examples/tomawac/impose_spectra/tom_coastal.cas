@@ -4,8 +4,8 @@
 /*------------------------------------------------------------------*/
 /* PROBLEM FILE                                                     */
 /*------------------------------------------------------------------*/
-BOUNDARY CONDITIONS FILE = './geo_CoastalMesh_slf.cli'
 GEOMETRY FILE = './geo_CoastalMesh.slf'
+BOUNDARY CONDITIONS FILE = './geo_CoastalMesh.cli'
 2D RESULTS FILE = './r2d_CoastalResults.slf'
 /*------------------------------------------------------------------*/
 /* WRITING SPECTRA                                                  */
