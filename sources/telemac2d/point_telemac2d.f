@@ -133,6 +133,11 @@
 !+   FINEMESH at same level than the finest computation (was one level
 !+   more before).
 !
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   add new variable ZRL (reference level for Nestor)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -404,6 +409,12 @@
 ! BOTTOM ELEVATION ARRAY:
 !
       CALL BIEF_ALLVEC(1,ZF,'ZF    ',IELMH,1,1,MESH)
+      
+!##>  BGL @ BAW: REFERENCE LEVEL FOR NESTOR
+!
+      CALL BIEF_ALLVEC(1,ZRL,'ZRL   ',IELMH,1,1,MESH)
+!##<  BGL @ BAW
+      
 !
 ! BOTTOM ELEVATION ARRAY BY ELEMENT (TIDAL FLATS)
 !
@@ -640,7 +651,10 @@
 !  MAXIMUM USEFUL SIZE
 !
       NTRT=0
-      ILAST=34
+!##>  BGL @ BAW: REFERENCE LEVEL FOR NESTOR
+!      ILAST=34
+      ILAST=35
+!##<  BGL @ BAW
       IF(NTRAC.GT.0) THEN
 !       NTRT = 7
 !       BECAUSE OF THE POSITION OF TRACERS IN VARSOR (WILL BE
@@ -1529,7 +1543,15 @@
 ! 34  WALL DISTANCE
       CALL ADDBLO(VARSOR,WDIST)
 !
-!     THE LAST RANK IN VARSOR (SO FAR 34)
+!
+!##>  BGL @ BAW: 
+!
+! 35  REFERENCE LEVEL FOR NESTOR
+      CALL ADDBLO(VARSOR,ZRL)
+!      
+!     THE LAST RANK IN VARSOR (SO FAR 35)
+!
+!##<  BGL @ BAW
 !
       IF(ILAST.NE.VARSOR%N) THEN
         WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'

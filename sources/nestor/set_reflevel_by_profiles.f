@@ -2,105 +2,114 @@
 !*********************************************************************************************
 !***                                              ********************************************
 !***                                              ********************************************
-      SUBROUTINE  Set_RefLevelByProfiles         !********************************************
+      SUBROUTINE  Set_RefLevel_by_Profiles       !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     & ( F, fileNameRefLev )
-
+!     & ( F, fileNameRefLev )
+     & ( F )
+!
       USE m_TypeDefs_Nestor
-      USE m_Nestor , ONLY : ParallelComputing, ipid
-
-         
-
-#ifndef NESTOR_INTERFACES                                        
-      USE m_Interfaces_Nestor, ONLY :  open_File
-     &                               , ErrMsgAndStop
+      USE m_Nestor , ONLY : ParallelComputing, ipid, LuRefF
+!
+!
+!
+#ifndef NESTOR_INTERFACES
+      USE m_Interfaces_Nestor, ONLY :  ErrMsgAndStop
      &                               , Intpol_Z_parallel_Profils
      &                               , Intpol_Z_angular_Profils
-#endif NESTOR_INTERFACES                                        
-
+#endif
+!
       IMPLICIT NONE
-
-      CHARACTER(128),INTENT(IN)    :: fileNameRefLev ! file containing profiles for reference level
+!
+!      CHARACTER(128),INTENT(IN)    :: fileNameRefLev ! file containing profiles for reference level
       TYPE(t_Field) ,INTENT(INOUT) :: F
-
-
-#ifndef NESTOR_INTERFACES 
+!
+!
+#ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
-      CHARACTER (128)              :: fileName     ! file containing profiles for reference level
-
+!
       TYPE(t_Leg_3D), ALLOCATABLE, DIMENSION(:) :: P
-
-      INTEGER         :: stat, ip, nProfiles, linecount
-
+!
+      INTEGER         :: stat, ip, nProfiles, linecount, dataLine
+!
+      LOGICAL         :: no_END
+!
       REAL (KIND=R8)  :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD  ! points:  A,B,C,D
       REAL (KIND=R8)  :: xAB,yAB , xCD,yCD                    ! vetkors: AB, CD
       REAL (KIND=R8)  :: absAB, absCD                         ! length of vetkors AB,CD
       REAL (KIND=R8)  :: skaABCD, skaCDCD                     ! skalar produkts
       REAL (KIND=R8)  :: r, angleABCD                         ! relation, angle(AB,CD), angle(SA,SN)
       !REAL (KIND=R8):: r2d = 565.48667764602D0 ! = 360/2*Pi conversion factor: radian to degree ! debug only
-
+!
       CHARACTER (256) ::  line
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
-
-
-!      dbug WRITE(6,*)'?>-------  SR Set_RefLevelByProfiles -------'
-      SRname%s = "Set_RefLevelByProfiles"                     ! subroutine name
+!
+!
+!      dbug WRITE(6,*)'?>-------  SR Set_RefLevel_by_Profiles -------'
+      SRname%s = "Set_RefLevel_by_Profiles"                     ! subroutine name
       SRname%i =  22                                          ! length of name string
-
+!
       F%refZ(:) = -9999.99D0
-
-      fileName = fileNameRefLev
-
-      !WRITE(6,*)'?> read profiles from file '
-      !WRITE(6,*)'?> fileName = ',fileName
-
-      CALL open_File( fileName, 51, 'r' )
+!
+      no_END = .TRUE.
+      REWIND LuRefF   ! LuRefF = Logical Unit REFerence level File
+!
       linecount = 0
+      dataLine = 0
       DO
-        READ(51, '(A)', IOSTAT = stat) line
+        linecount = linecount + 1
+        READ(LuRefF, '(A)', IOSTAT = stat) line
         !WRITE(*, '(A)') line
         IF( stat           /=  0    ) EXIT
         IF( line(1:1)      == '#'   ) CYCLE
         IF( LEN_TRIM(line) ==  0    ) CYCLE
-        IF( line(1:3)      == 'END' ) EXIT
-        linecount = linecount + 1
+        IF( line(1:3)      == 'END' ) THEN
+          no_END = .FALSE.
+          EXIT
+        ENDIF
+        dataLine = dataLine + 1
       ENDDO
-
-      IF(linecount <= 0) Call ErrMsgAndStop(
+!
+      IF(no_END) CALL ErrMsgAndStop(
+     &    "while read ReferezLevel file                    ",48
+     &   ,"reason: The reference level must be terminated  ",48
+     &   ,"        with a line which starts with   END     ",48
+     &   ,"        occured in line: ", 25, linecount, SRname, ipid  )
+!
+      IF(dataLine <= 0) Call ErrMsgAndStop(
      &    "while read ReferezLevel file  ",30
      &   ,"check content of file !",23," ",1," ",1, -1, SRname, ipid  )
-
-      nProfiles = linecount
+!
+      nProfiles = dataLine
 !      WRITE(6,*) '?> number of Profiles = ',nProfiles                  ! debug
-
+!
       ALLOCATE( P(nProfiles) )
 !      WRITE(6,'(" ?>",7(1x,a15))')                                     ! debug
 !     & 'xL---', 'yL---','zL---','xR---','yR---','zR---','km--- '       ! debug
-      REWIND 51
+      REWIND LuRefF
       linecount = 0
       ip = 0
       DO
         linecount = linecount + 1
-        READ(51,'(A)') line
+        READ(LuRefF,'(A)') line
         IF( line(1:1)      == '#'   ) CYCLE
         IF( LEN_TRIM(line) ==  0    ) CYCLE
         IF( line(1:3)      == 'END' ) EXIT
         ip = ip + 1
         READ(line,*, IOSTAT = stat)             ! read profiles
      &  P(ip)%x1,P(ip)%y1,P(ip)%z1,P(ip)%x2,P(ip)%y2,P(ip)%z2,P(ip)%km
-
+!
         IF(stat /= 0) CALL ErrMsgAndStop(
      &    "while read ReferezLevel file      ",34
      &   ,"reason: 7 real values are expected",34
      &   ,"        or   END       is expected",34
      &   ,"        occured in line: ", 25, linecount, SRname, ipid  )
-
+!
 !        WRITE(6,'(" ?>     ",7(1x,g15.6))')                            ! debug
 !     &  P(ip)%x1,P(ip)%y1,P(ip)%z1,P(ip)%x2,P(ip)%y2,P(ip)%z2,P(ip)%km ! debug
-
+!
       ENDDO
-
+!
       !_________________________________________________________________
       ! 1)  calculate angle between two lines each given by two points  |
       !                                                                 |
@@ -114,7 +123,7 @@
         !   orthogonal projection of vector AB on vector CD:
         !          vector  Ag = skalarProdukt(AB,CD) / |CD| * CD
         !---------------------------------------------------------------
-
+!
         !                     D                vector AB:  xAB = xB - xA  ,   yAB = yB - yA
         !                     *                vector CD:  xCD = xD - xC  ,   yCD = yD - yC
         !                     :\
@@ -142,12 +151,12 @@
         xD = P(ip+1)%x1
         yD = P(ip+1)%y1
         zD = P(ip+1)%z1
-
+!
         xAB = xB - xA             ! vector AB: x component
         yAB = yB - yA             !     "      y component
         xCD = xD - xC             ! vector CD: x component
         yCD = yD - yC             !     "      y component
-
+!
         !---------------------------------------------------------------
         !   angle between two vectors:
         !          skalarProd(AB,CD) = |AB|*|CD|*cos(angleABCD)
@@ -156,9 +165,9 @@
         skaCDCD = xCD*xCD + yCD*yCD   ! skalarProduct(CD,CD)
         absCD   = SQRT( skaCDCD )
         absAB   = SQRT( xAB**2 + yAB**2 )
-
+!
         r =  skaABCD / skaCDCD   ! skalProd(CD,AB) / skalProd(CD,CD)
-
+!
         !______________________________________________________________
         !  check for angle bigger or equal  90deg                      |
         !  calculate the angle ________________________________________|
@@ -166,9 +175,9 @@
      &    ,"reason: Angle between profiles is to big !",42
      &    ,"        max < 90deg                       ",42
      &    ,"occured at profile: ",20, ip, SRname, ipid      )
-
+!
         angleABCD = ACOS( skaABCD / (absAB * absCD) )
-
+!
         !______________________________________________________________
         !  check for parallelism                                       |
         !  calculate intersection of lines ____________________________|
@@ -181,23 +190,22 @@
      &       ( F, xA,yA,zA,  xB,yB,zB,  xC,yC,zC,  xD,yD,zD
      &          , ip, P(ip)%km, P(ip+1)%km,  angleABCD     )
         ENDIF
-
+!
       ENDDO    !  ip=1, nProfiles - 1
-
+!
       IF( MINVAL(F%refZ) < -1000.0D0 ) Call ErrMsgAndStop( "  ", 2
      &,"reason: Some field nodes are not overlaped by profiles",54
      &,"        Fit profils or field polygon !                ",54
      &," ",1, -1, SRname, ipid      )
-
-
+!
+!
       IF( ParallelComputing ) CALL P_SYNC()
-      CLOSE( 51 ) ! file:  _DigWsp_Prof.dat
-!      dbug WRITE(6,*)'?>-------  SR Set_RefLevelByProfiles End ---'
+!      dbug WRITE(6,*)'?>-------  SR Set_RefLevel_by_Profiles End ---'
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************
-#endif NESTOR_INTERFACES                         !******************************************** 
-      END SUBROUTINE Set_RefLevelByProfiles      !********************************************
+#endif
+      END SUBROUTINE Set_RefLevel_by_Profiles    !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
 !*********************************************************************************************

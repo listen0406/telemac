@@ -924,7 +924,8 @@ CHOIX =
 'MAXV="vitesse maximum"';
 'TMXV="temps de la vitesse maximum"';
 'US="vitesse de frottement"';
-'G1="gradient 1, etc. "'
+'G1="gradient 1, etc. "';
+'ZRL="reference level for Nestor "'
 CHOIX1 =
 'U="velocity along x axis (m/s)"';
 'V="velocity along y axis (m/s)"';
@@ -959,7 +960,8 @@ CHOIX1 =
 'MAXV="maximum velocity"';
 'TMXV="time of maximum velocity"';
 'US="friction velocity"';
-'G1="gradient 1, etc. "'
+'G1="gradient 1, etc. "';
+'ZRL="reference level for Nestor "'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -8159,4 +8161,81 @@ AIDE =
 'Executable parallele par defaut de T2D'
 AIDE1 =
 'Default parallel executable for T2D'
+/
+NOM = 'NESTOR'
+NOM1 = 'NESTOR'
+TYPE = LOGICAL
+INDEX = 57
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'NESTOR'
+NIVEAU = 0
+AIDE = 'use the module Nestor to change the bottom'
+AIDE1 = 'use the module Nestor to change the bottom'
+/
+NOM = 'FICHIER DE NESTOR ACTION'
+NOM1 = 'NESTOR ACTION FILE'
+TYPE = STRING
+INDEX = 50
+MNEMO = 'T2D\_FILES(T2NACT)%NAME'
+SUBMIT = 'T2NACT-READ;T2NACT;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE='LISTE IS FICHIER'
+RUBRIQUE = 'DIVERS'
+RUBRIQUE1 = 'MISCELLANEOUS'
+COMPORT = 'DISPLAY %NESTOR% = OUI'
+AIDE = 'Nom du fichier de commandes de nestor'
+AIDE1 = 'Name of the Nestor steering file'
+/
+NOM = 'FICHIER DE NESTOR POLYGON'
+NOM1 = 'NESTOR POLYGON FILE'
+TYPE = STRING
+INDEX = 51
+MNEMO = 'T2D\_FILES(T2NPOL)%NAME'
+SUBMIT = 'T2NPOL-READ;T2NPOL;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE='LISTE IS FICHIER'
+RUBRIQUE = 'DIVERS'
+RUBRIQUE1 = 'MISCELLANEOUS'
+COMPORT = 'DISPLAY %NESTOR% = OUI'
+AIDE = 'Nom du fichier de polygons de Nestor'
+AIDE1 = 'Name of the Nestor polygon file'
+/
+NOM = 'FICHIER DE NESTOR DE SURFACE REFERENCE'
+NOM1 = 'NESTOR SURFACE REFERENCE FILE'
+TYPE = STRING
+INDEX = 52
+MNEMO = 'T2D\_FILES(T2NREF)%NAME'
+SUBMIT = 'T2NREF-READ;T2NREF;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE='LISTE IS FICHIER'
+RUBRIQUE = 'DIVERS'
+RUBRIQUE1 = 'MISCELLANEOUS'
+COMPORT = 'DISPLAY %NESTOR% = OUI'
+AIDE = 'Nom du fichier de reference surface de Nestor'
+AIDE1 = 'Name of the Nestor file which contains the reference
+         water surface'
+/
+NOM = 'FICHIER DE NESTOR RESTART'
+NOM1 = 'NESTOR RESTART FILE'
+TYPE = STRING
+INDEX = 53
+MNEMO = 'T2D\_FILES(T2NRST)%NAME'
+SUBMIT = 'T2NRST-READ;T2NRST;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE='LISTE IS FICHIER'
+RUBRIQUE = 'DIVERS'
+RUBRIQUE1 = 'MISCELLANEOUS'
+COMPORT = 'DISPLAY %NESTOR% = OUI'
+AIDE = 'Nom du fichier de Nestor restart'
+AIDE1 = 'Name of the Nestor restart file'
 /

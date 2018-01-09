@@ -99,6 +99,11 @@
 !+   Modification of MISC_NCMX_BTM and MISC_CONSTID_BTM
 !+   Adding 7 extra harmonic constituents, for FES2014 database.
 !
+!history  B. GLANDER (BAW)
+!+        28/11/2017
+!+        V7P2
+!+   add coupling with Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -573,6 +578,11 @@
 !
       TYPE(BIEF_OBJ),TARGET :: WDIST
 !
+!##> BGL @ BAW: REFERENCE LEVEL FOR NESTOR
+!
+      TYPE(BIEF_OBJ),TARGET :: ZRL
+!##< BGL @ BAW
+
 !-----------------------------------------------------------------------
 !
 !       2) MATRICES
@@ -710,8 +720,9 @@
 !     06/10/2015: 45
 !     15/03/2016: 46
 !     30/08/2016: 48
+!     28/11/2017: 52   coupling with Nestor
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 48
+      INTEGER, PARAMETER :: MAXLU_T2D = 52        ! NESTOR
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -841,6 +852,22 @@
 !     FLUXLINE FILE NUMBER (NEW METHOD FOR CROSS SECTIONS)
 !
       INTEGER T2DFLX
+!
+!     NESTOR ACTION FILE
+!
+      INTEGER T2NACT
+!
+!     NESTOR POLYGON FILE
+!
+      INTEGER T2NPOL
+!
+!     NESTOR REFERENCE LEVEL FILE
+!
+      INTEGER T2NREF
+!
+!     NESTOR RESTART FILE
+!
+      INTEGER T2NRST
 !
 !     LAMBERT 93 CONVERSION FILE
 !
@@ -1534,6 +1561,11 @@
 !     IF YES KEEP LONG LAT IN RESULT FILE
 !
       LOGICAL KEEP_LONLAT
+!##> BGL @ BAW
+!     IF YES, USE NESTOR
+!
+      LOGICAL NESTOR
+!##< BGL @ BAW
 !
 !-----------------------------------------------------------------------
 !
@@ -2460,5 +2492,13 @@
       INTEGER :: TOTAL_ITER
 !
       SAVE
+!
+!
+!##> BGL @ BAW  coupling Nestor 
+      TYPE(BIEF_OBJ), TARGET :: NES_DZ
+!
+      DOUBLE PRECISION, ALLOCATABLE :: AVAIL(:,:,:)
+!##< BGL @ BAW
+!     ============================================
 !
       END MODULE DECLARATIONS_TELEMAC2D

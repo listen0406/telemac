@@ -311,6 +311,11 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history B. GLANDER (BAW)
+!+       28/11/2017
+!+       V7P2
+!+   add coupling with Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param atdep     [in] starting time when called for coupling
 !param code      [in] calling program (if coupling)
@@ -479,7 +484,10 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
 !         SEE NOMVAR_TELEMAC2D
-          ALIRE(34+ITRAC) = 1
+!>##  BGL @ BAW  06.12.2017
+!          ALIRE(34+ITRAC) = 1
+          ALIRE(35+ITRAC) = 1
+!<##  BGL @ BAW
         ENDDO
       ENDIF
 !
@@ -495,7 +503,10 @@
       IF(NADVAR.GT.0) THEN
         DO IVAR=1,NADVAR
 !         SEE NOMVAR_TELEMAC2D
-          ALIRE(34+NTRAC+2*NPERIAF+IVAR) = 1
+!>##  BGL @ BAW  06.12.2017
+!          ALIRE(34+NTRAC+2*NPERIAF+IVAR) = 1
+          ALIRE(35+NTRAC+2*NPERIAF+IVAR) = 1
+!<##  BGL @ BAW
         ENDDO
       ENDIF
 !
@@ -1636,6 +1647,11 @@
       ENDDO ! ISIS_CFD
       IF (SIS_CPL%SISYPHE_CFD) SIS_CPL%CONSTFLOW = .TRUE.
 999   CONTINUE
+!
+!=======================================================================
+!     BGL @ BAW     COUPLING WITH NESTOR
+!
+      IF(NESTOR) CALL NESTOR_T2D_INTERFACE(2)
 !
 !=======================================================================
 !

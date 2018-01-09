@@ -680,15 +680,22 @@ files: m_typedefs_interface.f
   m_interfaces_nestor.f
   my_flush.f
   infomessage.f
+  backfill_to_level.f
+  reset_bottom.f
+  write_action_visualisation.f
   errmsgandstop.f
   open_file.f
   intersection.f
   intpol_z_angular_profils.f
   intpol_z_parallel_profils.f
-  set_reflevelbyprofiles.f
+  set_reflevel_by_profiles.f
+  set_reflevel_by_waterlevel.f
   calculate_planarlevel.f
+  dealloc_dump_field.f
   dump_by_time.f
   dump_by_rate.f
+  dump_by_time_planar.f
+  dump_by_rate_planar.f
   dig_by_time.f
   calcdigvolumeinradius.f
   dig_by_criterion.f
@@ -705,6 +712,7 @@ files: m_typedefs_interface.f
   diff_time.f
   datestringtoseconds.f
   parsesteerline.f
+  set_action_defaults.f
   readdigactions.f
   readpolygons.f
   initialisenestor.f
@@ -953,6 +961,7 @@ files: friction_def.f
   vistur.f
   complim.f
   href.f
+  nestor_t2d_interface.f
   fluxpr_telemac2d.f
   flusec_telemac2d.f
   okada.f

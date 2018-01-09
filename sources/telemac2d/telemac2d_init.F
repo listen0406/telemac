@@ -458,6 +458,13 @@
 !       FRICTION COEFFICIENT ALSO READ IN CASE IT HAS BEEN DONE
 !       BY THE USER INTERFACE (JMH 27/11/2006)
         ALIRE(19)=1
+!
+!>##  BGL @ BAW  06.12.2017
+!          TO READ REFERENCE LEVEL ZRL FOR NESTOR
+        IF(NESTOR)  ALIRE(35)=1
+!<##  BGL @ BAW
+!
+!
         CALL READ_DATASET(T2D_FILES(T2DPRE)%FMT,T2D_FILES(T2DPRE)%LU,
      &                    VARSOR,NPOIN,START_RECORD,AT,TEXTPR,TROUVE,
      &                    ALIRE,LISTIN,START_RECORD.EQ.0,MAXVAR)
@@ -1042,6 +1049,33 @@
         CALL CONFIG_CODE(1)
 !
       ENDIF
+!
+!
+!     ==== COUPLING WITH NESTOR ========================================
+!     BGL Nov. 2017
+!
+      IF(NESTOR) THEN
+!
+        IF(INCLUS(COUPLING,'SISYPHE')) THEN
+          WRITE (LU,*) 'ERROR:---------------------------------------'
+          WRITE (LU,*) 'ERROR:   Must not coulpe both: '
+          WRITE (LU,*) 'ERROR:               Telemc2D with Sisyphe'
+          WRITE (LU,*) 'ERROR:       and     Telemc2D with Nestor  !'
+          WRITE (LU,*) 'ERROR:    '
+          WRITE (LU,*) 'ERROR:   In case you need Sisyphe and Nestor'
+          WRITE (LU,*) 'ERROR:   couple Netor with Sisyphe !'
+          WRITE (LU,*) 'ERROR:---------------------------------------'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+        CALL NESTOR_T2D_INTERFACE(1)
+!
+      ENDIF !(NESTOR)
+!     ==================================================================
+!
+!
+!
 !
 !     INITIALISES CONSTANT FLOW DISCHARGE (SEE SISYPHE)
 !     ------------------------------------------------------------------

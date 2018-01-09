@@ -1910,6 +1910,24 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,CF,U,V,H,UNSV2D
         END SUBROUTINE
       END INTERFACE
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE NESTOR_T2D_INTERFACE
+     &(OPTION)
+      USE BIEF
+      USE DECLARATIONS_TELEMAC2D, ONLY :  NESTOR, NPOIN, IELMH
+     &                                  , T2D_FILES,T2NACT,T2NPOL
+     &                                  , T2NREF,T2NRST
+     &                                  , ZF, HN, T13, T14
+     &                                  , MESH, MSK, MASKEL
+     &                                  , LT, DT, AT, LEOPRD
+     &                                  , MARDAT, MARTIM 
+     &                                  , NES_DZ, AVAIL, ZRL
+      IMPLICIT NONE
+      INTEGER, INTENT(IN) :: OPTION
+        END SUBROUTINE
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !

@@ -23,7 +23,6 @@
 ! |   OPTION       | -->| 1 : INITIALISATION (CALLED IN SISYPHE)
 ! |                |    | 2 : CALLED EVERY TIME STEP (FROM
 ! |                |    |     BEDLOAD_POSTTREATMENT)
-! |                |    | 3 : END  (CALLED IN SISYPHE)
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
@@ -32,22 +31,25 @@
 !***********************************************************************
 !
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,DT,NPOIN,NSICLA,DZF_GF,
-     &                                 ZFCL_C,AVAIL,MESH,SIS_FILES,
-     &                                 SISMAF,SISGEO,ZF, MSK, MASKEL,
-     &                                 MESH,T13,T14,IELMH_SIS,NELEM,
-     &                                 NLAYER,E,ZR,HN,FDM,LEOPR,
-     &                                 PTINIG,LT,MARDAT,MARTIM,XKV,XMVS,
-     &                                 DEBU,MOFAC,DT,NSOUS,AT0,ELAY0
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NPOIN,NSICLA
+     &                                ,ZFCL_C,AVAIL,MESH,SIS_FILES
+     &                                ,ZF, MSK, MASKEL
+     &                                ,MESH,T13,T14,IELMH_SIS
+     &                                ,ZR,HN,LEOPR
+     &                                ,LT,DT,MARDAT,MARTIM
+     &                                ,MOFAC,DT,NSOUS,AT0,ELAY0
+     &                                ,SIS_FILES,SINACT,SINPOL
+     &                                ,          SINREF,SINRST
 !
 !      USE DECLARATIONS_TELEMAC2D, ONLY : LEOPRD
-      USE DECLARATIONS_SPECIAL
+!      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: OPTION
-      DOUBLE PRECISION :: DTS
+      DOUBLE PRECISION    :: DTS
+      LOGICAL             :: calledby_t2d
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -60,31 +62,34 @@
 !
 !     INITIALISATION
 !
+      calledby_t2d = .FALSE.
 
 !      _____________________________________________________________________
 !     /________ calculation of Node-areas for all nodes of grid ___________/
-      ! calculation of Node-areas in T13      !  for parallel: here the
-      ! interface-nodes                                                                                                         !> node-area is allready reduced
+      ! calculation of Node-areas in T13      !  for parallel: here the interface-nodes
+      !                                          node-area is allready reduced
       CALL VECTOR(T13,'=','MASBAS          '
      &      ,IELMH_SIS,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
 !RK warum ist das hier auskommentiert?!?
 !         IF(NCSIZE.GT.1) CALL PARCOM(T13,2,MESH)
-
-      CLOSE( SIS_FILES(SISMAF)%LU )
-      !> Close the SimuDig steering file (e.g. _DigActions.dat )
-
-
-      CALL INTERFACEINITNESTOR(
-     &                             NCSIZE, IPID, NPOIN
-     &                           , NSICLA
-     &                           , MARDAT, MARTIM ! Sis start: date , time
-     &                           , MOFAC    ! morphological factor
-     &                           , LEOPR  ! period of graphical outputs
-     &                        , MESH%X%R
-     &                        , MESH%Y%R
-     &                        , T13%R
-     &                        , MAXVAL( MESH%KNOLG%I(:) )
-     &                                       )
+!
+!
+      CALL INTERFACEINITNESTOR(  NCSIZE, IPID, NPOIN
+     &                         , NSICLA
+     &                         , MARDAT, MARTIM ! Sis start: date , time
+     &                         , MOFAC    ! morphological factor
+     &                         , LEOPR  ! period of graphical outputs
+     &                         , MESH%X%R
+     &                         , MESH%Y%R
+     &                         , T13%R
+     &                         , MAXVAL( MESH%KNOLG%I(:) )
+     &                         , ZF%R       !  bottom at time 0 [m+NN]    Itera
+     &                         , SIS_FILES(SINACT)%LU     ! logical unit to NESTOR ACTION FILE
+     &                         , SIS_FILES(SINPOL)%LU     ! logical unit to NESTOR POLYGON FILE
+     &                         , SIS_FILES(SINREF)%LU     ! logical unit to NESTOR SURFACE REFERENCE FILE
+     &                         , SIS_FILES(SINRST)%LU     ! logical unit to NESTOR RESTART FILE
+     &                         , calledby_t2d
+     &                        )
 
 
 ! LEOPRD aus T2D, GRAFCOUNT in sisyphe.f
@@ -115,17 +120,18 @@
 !
         IF (NESTOR.EQV..TRUE.) THEN
           DTS = DT/NSOUS
-          CALL INTERFACERUNNESTOR(   NPOIN      !  NUMBER OF POINTS (NODES)
-     &                           , NSICLA     !  number of SIze CLAsses
-     &                           , LT         !  Telemac time step
-     &                           , DTS        !  duration of Sisyphe time step
-     &                           , AT0        !  time
-     &                           , ELAY0      !  active layer thickness [m]
-     &                           , ZF%R       !  bottom [m+NN]
-     &                           , ZFCL_C     !  evolution per class per time step [m]
-     &                           , AVAIL(1:NPOIN,1,1:NSICLA)    !
-     &                           , MESH%KNOLG%I    ! index list: Local to Global node index
-     &                         )
+          CALL INTERFACERUNNESTOR(  NPOIN      !  NUMBER OF POINTS (NODES)
+     &                            , NSICLA     !  number of SIze CLAsses
+     &                            , LT         !  Telemac time step
+     &                            , DTS        !  duration of Sisyphe time step
+     &                            , AT0        !  time
+     &                            , ELAY0      !  active layer thickness [m]
+     &                            , ZF%R       !  bottom [m+NN]
+     &                            , ZFCL_C     !  evolution per class per time step [m]
+     &                            , AVAIL(1:NPOIN,1,1:NSICLA)    !
+     &                            , MESH%KNOLG%I    ! index list: Local to Global node index
+     &                            , HN%R       !  water depth [m]                               ! Itera
+     &                           )
         ENDIF
 
 !
@@ -145,3 +151,4 @@
 !
       RETURN
       END
+                                               

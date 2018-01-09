@@ -55,6 +55,11 @@
 !+   Elder model of turbulence is asked, the name of viscosity is
 !+   replaced by longitudinal dispersion.
 !
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   add variable 35 with Referenz Level (ZRL) for Nestor 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
@@ -130,6 +135,7 @@
       TEXTE (32) = 'TAU_S           NA              '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'WALLDIST        M               '
+      TEXTE (35) = 'REFERENCE LEVEL M               '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -174,6 +180,7 @@
       TEXTPR (32) = 'TAU_S           NA              '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'WALLDIST        M               '
+      TEXTPR (35) = 'REFERENCE LEVEL M               '
 !
 !-----------------------------------------------------------------------
 !
@@ -219,6 +226,7 @@
       TEXTE (32) = 'TAU_S           NA              '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'DIST PAROI      M               '
+      TEXTE (35) = 'REFERENCE LEVEL M               '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -262,7 +270,7 @@
       TEXTPR (32) = 'TAU_S           NA              '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'DIST PAROI      M               '
-!
+      TEXTPR (35) = 'REFERENCE LEVEL M               '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -339,9 +347,12 @@
 !     WALL DISTANCE
       MNEMO(34)   = 'WDIST   '
 !
-!     THE LAST RANK 34
+!     REFERENVE LEVEL FOR NESTOR
+      MNEMO(35)   = 'ZRL     '
 !
-      ILAST = 34
+!     THE LAST RANK 35
+!
+      ILAST = 35
       INEXT = ILAST+1
 !
 !-----------------------------------------------------------------------

@@ -122,6 +122,12 @@
 !+        between user defined tracers, water quality processes and
 !+        ice processes.
 !
+!history  B. GLANDER (BAW)
+!+        28/11/2017
+!+        V7P2
+!+   add coupling with Nestor
+!
+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -376,6 +382,16 @@
           T2ATMB = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DL93') THEN
           T2DL93 = I
+!
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NACT') THEN   ! NESTOR
+          T2NACT = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NPOL') THEN   ! NESTOR
+          T2NPOL = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NREF') THEN   ! NESTOR
+          T2NREF = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NRST') THEN   ! NESTOR
+          T2NRST = I
+!
         ENDIF
       ENDDO
 !
@@ -1207,6 +1223,10 @@
 !
       KEEP_LONLAT = MOTLOG( ADRESS(3,56))
 !
+!##> BGL @ BAW     COUPLING WITH NESTOR
+      NESTOR = MOTLOG(ADRESS(3,57))      
+!##< BGL @ BAW
+!
       IF(.NOT.DEFZON) NZONE=0
 !
 !     CHARACTER STRING KEYWORDS : SOME ARE USED BY THE LAUNCHING
@@ -1359,6 +1379,17 @@
 !     DROGUES FILE
       T2D_FILES(T2DFLO)%NAME=MOTCAR( ADRESS(4,92) )
 !     WATER QUALITY
+!     ========= N E S T O R   FILES ============================
+!     NESTOR STEERING FILE                           
+      T2D_FILES(T2NACT)%NAME=MOTCAR( ADRESS(4,50) )
+!     NESTOR POLYGON FILE                           
+      T2D_FILES(T2NPOL)%NAME=MOTCAR( ADRESS(4,51) )
+!     NESTOR REFERENZE LEVEL FILE                           
+      T2D_FILES(T2NREF)%NAME=MOTCAR( ADRESS(4,52) )
+!     NESTOR RESTART FILE                           
+      T2D_FILES(T2NRST)%NAME=MOTCAR( ADRESS(4,53) )
+!
+!    ===========================================================
 !
 !     NAMES OF PRIVATE VARIABLES
       N_NAMES_PRIV = MIN(4,DIMEN(4,98))

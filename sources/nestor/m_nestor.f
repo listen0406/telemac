@@ -5,8 +5,8 @@
       MODULE      m_Nestor                       !******       SUBROUTINE  ********************
 !**                                               *********************************************
 !**                                               *********************************************
-      USE m_TypeDefs_Nestor             
-!                                        
+      USE m_TypeDefs_Nestor
+!
 !    __________________________________________________________________
 !   /__________________________________________________________________\
 !  //                                                                  \\
@@ -14,29 +14,41 @@
 !  \\__________________________________________________________________//
 !   \__________________________________________________________________/
       LOGICAL       :: ParallelComputing = .FALSE.
-      LOGICAL       :: Restart           = .FALSE. 
+      LOGICAL       :: Restart           = .FALSE.
+      LOGICAL       :: called_by_t2d     = .FALSE.
       INTEGER       :: npoin             = 0
       INTEGER       :: npoinGlobal       = 0
       INTEGER       :: ncsize            = 0
       INTEGER       :: ipid              = 0   ! wird nur fuer Tests benoetigt
       INTEGER       :: nGrainClass       = 0
       INTEGER       :: GraphicOutputPeriod = 999999999
-                                         
+      INTEGER       :: LuActF            = -1
+      INTEGER       :: LuPolF            = -1
+      INTEGER       :: LuRefF            = -1
+      INTEGER       :: LuRstF            = -1
+!
+!
       REAL (KIND=R8):: MorpholFactor  = 0.0D0   ! morphological factor
-                                         
+!
       REAL (KIND=R8), PARAMETER   ::  eps = 0.0000000001D0
-                                         
-      CHARACTER(128)::Path = " "  
-                                         
+!
+      CHARACTER(128)::Path = " "
+!
       TYPE(t_Polygon),ALLOCATABLE,DIMENSION (:) ::  Poly
       INTEGER                                   :: nPolys
       TYPE(t_Action),ALLOCATABLE,DIMENSION  (:) ::  A
       INTEGER                                   :: nActions
       TYPE(t_Field),ALLOCATABLE,DIMENSION   (:) ::  F
       INTEGER                                   :: nFields
-                                         
-      TYPE( t_DateTime ) :: SisStart  
-
+!
+      TYPE( t_DateTime ) :: SisStart
+!
+!
+!
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_1
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_2
+      REAL (KIND=R8),ALLOCATABLE,DIMENSION  (:) :: waterLevel_saved_3
+!
 !***                                              ********************************************
 !***                                              ********************************************
       END MODULE  m_Nestor                       !********************************************
