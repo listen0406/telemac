@@ -72,10 +72,9 @@ subroutine IMPORT_XML(RetourErreur, Identifiant, NomFichier, importModele)
      return
    endif
 
-!RK gibt Probleme mit gfortran-compiler
-!RK   call parse(xparser, &
-!RK              startElement_handler=START_ELEMENT_HANDLER, endElement_handler=END_ELEMENT_HANDLER, &
-!RK              characters_handler=CHARACTERS_HANDLER)
+   call parse(xparser, &
+              startElement_handler=START_ELEMENT_HANDLER, endElement_handler=END_ELEMENT_HANDLER, &
+              characters_handler=CHARACTERS_HANDLER)
 
    call close_xml_t(xparser)
    geometrieModifiee(Identifiant) = .false.
