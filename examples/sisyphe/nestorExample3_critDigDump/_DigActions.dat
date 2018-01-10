@@ -6,7 +6,7 @@ ACTION
    ActionType             =    Dig_by_criterion
 
    FieldDig               =    100_Fairway 
-   ReferezLevel           =    DSRWSP
+   ReferenceLevel         =    SECTIONS            /  key word: NO; GRID; SECTIONS; WATERLVL1; ..; WATERLVL3
 
 
    TimeStart              =   2000.01.01-00:01:00  /  [yyyy.mm.dd-hh:mm:ss]
