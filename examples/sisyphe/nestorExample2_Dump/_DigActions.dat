@@ -28,7 +28,8 @@ ENDACTION
 ACTION
    ActionType             =    Dump_by_time
 
-   ReferezLevel           =    DSRWSP
+   ReferenceLevel         =    SECTIONS             /  key word: NO; GRID; SECTIONS; WATERLVL1; ..; WATERLVL3
+
 
    TimeStart              =  2000.01.01-00:00:02    / [yyyy.mm.dd-hh:mm:ss]
    TimeEnd                =  2000.01.01-00:02:02    / [yyyy.mm.dd-hh:mm:ss]
@@ -36,7 +37,7 @@ ACTION
    FieldDump              =   402_hollow2_1173m**2
    DumpPlanar             =   TRUE 
    
-   DumpVolume             =  586.50                 / [ m**3 ]
+   DumpVolume             =   586.50                 / [ m**3 ]
    GrainClass             =    0.2
    GrainClass             =    0.1
    GrainClass             =    0.0
