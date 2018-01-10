@@ -17,7 +17,7 @@
      & ZCONV,COUPLING,FLBOR,BM1S,BM2S,CV1S,VOLU2D,V2DPAR,UNSV2D,
      & NDGA1,NDGB1,NWEIRS,NPSING,HFROT,FLULIM,YAFLULIM,
      & FLULIMEBE,YAFLULIMEBE,RAIN,PLUIE,
-     & MAXADV,OPTADV_VI)
+     & MAXADV,OPTADV_VI,IKLE,NELMAX)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -157,6 +157,11 @@
 !+        V7P0
 !+   A copy of LIMPRO is done to be sent to cvtrvf (that may change it).
 !
+!history  R.NHEILI (Univerte de Perpignan, DALI)
+!+        24/02/2016
+!+        V7
+!+        Compensated assembly of the interface node
+!
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        15/03/2016
 !+        V7P2
@@ -174,6 +179,12 @@
 !+        V7P2
 !+   Adaptation to splitting of cvtrvf_pos into cvtrvf_nerd and
 !+   cvtrvf_eria.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
@@ -233,6 +244,7 @@
 !|                |   | ICONVF(2) : H (MANDATORY VALUE = 5)
 !|                |   | ICONVF(3) : TRACERS
 !|                |   | ICONVF(4) : K AND EPSILON
+!| IKLE           |-->| CONNECTIVITY TABLE
 !| INFOGR         |-->| IF YES, INFORMATION ON GRADIENT
 !| IORDRH         |-->| ORDER OF INITIAL GUESS OF H
 !| IORDRU         |-->| ORDER OF INITIAL GUESS OF U
@@ -261,6 +273,7 @@
 !| MBOR           |<--| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPSING         |-->| NUMBER OF POINTS FOR EVERY SINGULARITY.
 !| NDGA1          |-->| NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
@@ -341,17 +354,21 @@
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
      &                                   NSP_DIST,OPT_HNEG
+      USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: LT,OPTSUP(4),KDIR,KFROT,ICONVF(4),NWEIRS
+      INTEGER, INTENT(IN) :: NELMAX
       INTEGER, INTENT(IN) :: IORDRH,IORDRU,ISOUSI,OPTBAN,OPTSOU,SOLSYS
       INTEGER, INTENT(IN) :: OPDVIT,NFRLIQ,HFROT,MAXADV,OPTADV_VI
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,3)
       DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOH,AGGLOU
       DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU
       DOUBLE PRECISION, INTENT(IN)    :: TETAZCOMP
