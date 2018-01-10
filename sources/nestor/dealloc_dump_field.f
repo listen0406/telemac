@@ -24,6 +24,7 @@
         n = A%FieldDumpID
         IF( ALLOCATED( F(n)%Z )          ) DEALLOCATE(F(n)%Z)
         IF( ALLOCATED( F(n)%dZ )         ) DEALLOCATE(F(n)%dZ)
+        IF( ALLOCATED( F(n)%km )         ) DEALLOCATE(F(n)%km)
         IF( ALLOCATED( F(n)%NodeToDump ) ) DEALLOCATE(F(n)%NodeToDump)
         IF( ASSOCIATED(F(n)%refZ) ) THEN
           DEALLOCATE(F(n)%refZ)

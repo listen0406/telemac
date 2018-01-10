@@ -69,7 +69,9 @@
         ALLOCATE( F%NodeToDig( F%nNodes ), stat=status)
         IF( A%ReferenceLevel(1:4) /= 'GRID') THEN
           ALLOCATE( F%refZ( F%nNodes ), stat=status)
+          ALLOCATE( F%km( F%nNodes ), stat=status)
           F%refZ = 9999.9D0
+          F%km   = 9999.9D0
         ENDIF
 !
 !
@@ -151,6 +153,7 @@
       IF( TotalNumNodeToDig  <=  0  ) THEN !> backfilling is accomplished
         A%State = 9                   !  9 = for ever inactive
         DEALLOCATE( F%refZ       , stat=status )
+        DEALLOCATE( F%km         , stat=status )
         DEALLOCATE( F%NodeToDig  , stat=status )
 !
         CALL InfoMessage( A, m, time )

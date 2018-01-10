@@ -16,6 +16,7 @@
       LOGICAL       :: ParallelComputing = .FALSE.
       LOGICAL       :: Restart           = .FALSE.
       LOGICAL       :: called_by_t2d     = .FALSE.
+      LOGICAL       :: morphodynamic     = .FALSE.
       INTEGER       :: npoin             = 0
       INTEGER       :: npoinGlobal       = 0
       INTEGER       :: ncsize            = 0

@@ -101,6 +101,7 @@
       LuRstF = LuRst_F
 !
       called_by_t2d = calledby_t2d
+      IF(.NOT. called_by_t2d) morphodynamic = .TRUE. 
 !
       SisStart%year    = SisStartDate(1)   !  copy date values to
       SisStart%month   = SisStartDate(2)   !> the Nestor-modul

@@ -31,7 +31,7 @@
 !
       IF( ParallelComputing .AND. ipid.NE.0 ) RETURN
 !
-859   FORMAT(A6,'|',I4,2('.',I2.2),'-',2(I2.2,':'),I2.2,'|')    ! date
+859   FORMAT(A6,'|',I4,2('.',I2.2),'-',2(I2.2,':'),I2.2'|')     ! date
 861   FORMAT(A6,2('|',G15.8),'|',A12,2('|',G11.4),'|')          ! axis or line
 972   FORMAT(A6,2('|',G15.8),'|',A12,2('|',G11.4),2('|',A6) )   ! circle
 983   FORMAT(A6,2('|',G15.8),'|',A12,'|',G11.4,'|',A,'|')       ! text

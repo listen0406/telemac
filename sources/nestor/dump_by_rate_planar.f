@@ -62,14 +62,13 @@
         ALLOCATE( F(n)%NodeToDump( F(n)%nNodes ), stat=status)
         F(n)%NodeToDump(:) = .FALSE.
 !
-        IF( A%ReferenceLevel(1:4) /= 'GRID') THEN
-          ALLOCATE( F(n)%refZ( F(n)%nNodes ), stat=status)
-          F(n)%refZ(:) = 9999.9D0
-        ENDIF
-!
         IF(      A%ReferenceLevel(1:8) == 'WATERLVL') THEN
           CALL Set_RefLevel_by_Waterlevel( F(n), A, m )   ! the result is F(n)%refZ(:)
         ELSE IF( A%ReferenceLevel(1:8) == 'SECTIONS') THEN
+          ALLOCATE( F(n)%refZ( F(n)%nNodes ), stat=status)
+          ALLOCATE( F(n)%km( F(n)%nNodes )  , stat=status)
+          F(n)%refZ(:) = 9999.9D0
+          F(n)%km(:)   = 9999.9D0
           CALL Set_RefLevel_by_Profiles( F(n) )           ! the result is F(n)%refZ(:)
         ENDIF
 !
