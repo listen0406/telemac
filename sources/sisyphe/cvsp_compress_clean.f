@@ -97,7 +97,7 @@
       MARKERMAX = MARKERCNT
 !
 !--------------------------------------------------------------------------
-! RECREATE THE SORTING PROFILE WITH LESSER NUMBER OF NODES=LAYERS
+! RECREATE THE SORTING PROFILE WITH LESS NUMBER OF NODES=LAYERS
 !-----------------------------------------------------------------------
 !
       DO K = 1, NSICLA

@@ -5,7 +5,7 @@
      &(J,I,DZFCL,EVL)
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   14/03/2013
+! SISYPHE   V7P2                                   16/05/2017
 !***********************************************************************
 !
 !brief   REMOVES (PARTS) OF A FRACTION AFTER EROSION
@@ -21,6 +21,11 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!
+!history  U. MERKEL (UHM), R. KOPMANN (BAW)
+!+        12/06/2016 / 2017
+!+        V6P3 / V7P2
+!+   Update
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION
@@ -49,14 +54,19 @@
       DOUBLE PRECISION EROSTRENGTH,ERODEPTH
       DOUBLE PRECISION PRO_D_LOW,PRO_F_LOW,PROV_TOTAL,F1,F2,D1,D2
 !
-      INTEGER CNTR, CNTRB, II, KK,  LOWPNT, JG
+      INTEGER CNTR, CNTRB, II, KK,  LOWPNT, JG, K 
+      LOGICAL RET
       DOUBLE PRECISION  ST_S, ST_A, ST_M, ST_C
+      CHARACTER(LEN=7) OCSTR
 !
 !-----------------------------------------------------------------------
 !
       JG = J
       IF (NCSIZE > 1) JG = MESH%KNOLG%I(J)
-      IF (DB(JG,0)) CALL CVSP_P('./VSP/','RFT_IN_',JG)
+
+        WRITE(UNIT=OCSTR, FMT='(A,I2)') 'RFTIN',I
+
+      IF (DB(JG,0)) CALL CVSP_P('./',OCSTR,JG)
 !
       EROSUM = - DZFCL    !EROSION SUM POSITIV = EROSION
       CNTR = -1                 !SECTION CNTR BELOW PRO_MAX
@@ -208,7 +218,7 @@
 !       DEBUG
         IF(PRO_MAX(J)-KK+1 > PRO_MAX_MAX-1) THEN
           WRITE(LU,*) 'PRO_MAX_MAX_: ',J,PRO_MAX(J)
-          CALL CVSP_P('./ERR/','MAX_I',JG)
+          CALL CVSP_P('./','MAX_I',JG)
           CALL PLANTE(1)
         ENDIF
 !
@@ -286,9 +296,14 @@
       IF (REST1.LE.ZERO) PRO_F(J,LOWPNT,I) =
      &     1.D0 / NSICLA                       ! IN CASE OF ALMOST TOTAL LOSS
 !
-      IF(DB(JG,0)) CALL CVSP_P('./VSP/','RFT_OU_',JG)
+!RK ADDITIONAL CHECK FOR PRO_F
+      DO K = 1, PRO_MAX(J)
+        RET = CVSP_CHECK_F(J,K,'rm_fraction: ')
+      ENDDO
 !
+      IF(DB(JG,0)) CALL CVSP_P('./','RFTLOW_',JG)
       CALL CVSP_COMPRESS_CLEAN(J)
+      IF(DB(JG,0)) CALL CVSP_P('./','RFTCCL_',JG)
 !
 !-----------------------------------------------------------------------
 !

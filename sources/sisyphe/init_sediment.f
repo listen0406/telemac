@@ -58,6 +58,11 @@
 !+        V7P2
 !+  CONTINUOUS APPROSIMATION CRITICAL SHILEDS CURVE DSTAR > 72 AC(I) = 0.045D0
 !
+!history  U.MERKEL AND R.KOPMANN (BAW)
+!+        07/12/2017
+!+        V7P2
+!+  CALL TO CVSP_INIT 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -97,6 +102,8 @@
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_INIT_SEDIMENT => INIT_SEDIMENT
+      USE DECLARATIONS_SISYPHE, ONLY : VSMTYPE
+     & ,ALT_MODEL, PRO_MAX_MAX, CVSMPPERIOD,NIT
 
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -230,6 +237,33 @@
 !     FOR MIXED SEDIMENTS
 !
       IF(MIXTE) TOCE_SABLE=AC(1)*FDM(1)*GRAV*(XMVS - XMVE)
+!
+!-----------------------------------------------------------------------
+!
+      IF(VSMTYPE.EQ.1) THEN
+        WRITE(LU,*) ' '
+        WRITE(LU,*) '--------------------------------------------------'
+        WRITE(LU,*) 'C-VSM MODEL'
+        WRITE(LU,*) 'CONTINUOUS VERTICAL GRAIN SORTING STRATIGRAPHY'
+        WRITE(LU,*) ' '
+        WRITE(LU,*) 'ACTIVE LAYER THICKNESS MODEL:', ALT_MODEL
+!
+        IF (PRO_MAX_MAX .GT. 250) THEN
+          WRITE(LU,*) 'HIGH NUMBER OF SECTIONS IS EXPENSIVE',PRO_MAX_MAX
+          WRITE(LU,*) 'BETTER < 250 and > 4 + 4 x NUMBER OF FRACTIONS'
+        ENDIF
+!
+        IF ((CVSMPPERIOD / NIT) .GT. 5) THEN
+          WRITE(LU,*) 'HIGH NUMBER OF FULL CVSM PRINTOUTS'
+          WRITE(LU,*) 'ATTENTION: DISK SPACE AND SIMULATION TIME'
+          WRITE(LU,*) 'ADAPT C-VSM FULL PRINTOUT PERIOD'
+        ENDIF
+!
+        WRITE(LU,*) ' '
+        CALL CVSP_INIT()
+        WRITE(LU,*)'CVSM INITIALISED!'
+        WRITE(LU,*) '--------------------------------------------------'
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

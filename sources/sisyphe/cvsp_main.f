@@ -6,7 +6,7 @@
      & ELAY0,VOLTOT,ES,AVAIL,CONST_ALAYER,DTS,ESTRATNEW,NLAYNEW)
 !
 !***********************************************************************
-! SISYPHE   V7P1
+! SISYPHE   V7P2                                            16/05/2017
 !***********************************************************************
 !
 !BRIEF    CONTINOUS VERTICAL SORTING MODEL
@@ -28,12 +28,10 @@
 !+        V7P1
 !+   Dimension of VOLTOT changed from 10 to NSICLA
 !
-!history  J,RIEHME (ADJOINTWARE)
-!+        November 2016
-!+        V7P2
-!+   Replaced EXTERNAL statements to parallel functions / subroutines
-!+   by the INTERFACE_PARALLEL
-!
+!history  Uwe Merkel (UHM) R. Kopmann (BAW)
+!+        23/11/2016, 2017
+!+        V6P3, V7P2
+!+   MANY CHANGES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACLADM         |---| CALCULATED GEOMETRICAL MEAN DIAMETER OF ACT LAY
 !| AVAIL          |<--| SEDIMENT FRACTION FOR EACH LAYER, CLASS, POINT
@@ -61,7 +59,7 @@
      &                                HN,LT,DT,MESH,Z
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_ISUM,P_DSUM
+      USE CVSP_OUTPUTFILES, ONLY: CP
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -84,6 +82,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION P_DSUM
+      EXTERNAL         P_DSUM
+      INTEGER  P_ISUM
+      EXTERNAL P_ISUM
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       LOGICAL CVSP_CHECK_F, DB, RET
       INTEGER I,J,K,ARRET,ARRET2
       DOUBLE PRECISION DZFCL,EVL,AT,DELTA
@@ -93,15 +98,26 @@
 !
       ARRET=0
       AT = DT*LT/PERCOU
+      CP = .FALSE. ! If true: A lot of debug prints!
+!
+!-----------------------------------------------------------------------
+!     INITIAL CHECK FOR DEBUGGING
+!-----------------------------------------------------------------------
+!
+      DO J=1,NPOIN
+         DO K = 1, PRO_MAX(J)
+          !REMOVES NUMERIC INSTABILITIES
+           RET =  CVSP_CHECK_F(J,K,'INIT_CVSP_MAIN:  ')
+         ENDDO
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !     CHECK FOR RIGID BED ERRORS
 !-----------------------------------------------------------------------
-!
       DO J=1,NPOIN
         IF(Z%R(J)-ZF%R(J).LT.0.D0) THEN
-           WRITE(LU,*) 'UHM_Z.LT.ZF_BEF ',AT,Z%R(J),ZF%R(J),HN%R(J),
-     &                 (Z%R(J)-ZF%R(J))-HN%R(J)
+           IF(CP) WRITE(LU,*) 'UHM_Z.LT.ZF_BEF ',AT,Z%R(J),ZF%R(J),
+     &                 HN%R(J),(Z%R(J)-ZF%R(J))-HN%R(J)
            CALL CVSP_P('./','Z_', J)
         ENDIF
       ENDDO
@@ -109,7 +125,6 @@
 !-----------------------------------------------------------------------
 !     FOR ALL POINTS AND FOR ALL CLASSES
 !-----------------------------------------------------------------------
-!
       DO J=1,NPOIN
         JG = J
         IF (NCSIZE.GT.1) JG = MESH%KNOLG%I(J)
@@ -124,33 +139,35 @@
 ! DEBUG INFO
 !
 !-----------------------------------------------------------------------
-! DEPOSITION IN SUM OVER ALL CASES
+! ADD SECTION IF DEPOSITION IN SUM OVER ALL CLASSES
 !-----------------------------------------------------------------------
-!
         IF(EVL.GT.0) THEN
           CALL CVSP_ADD_SECTION(J)
         ENDIF
 !
         DO I=1,NSICLA
           DZFCL = ZFCL_W%ADR(I)%P%R(J)
+          !START DEPOSITION IN SUM OVER ALL CASES
           IF (EVL.GT.0D0) THEN
             IF (DZFCL.GT.0.D0) THEN
               CALL CVSP_ADD_FRACTION(J,I,DZFCL,EVL)
               IAMCASE = 1 + IAMCASE !DEBUG INFO
+              !CHECK
+              DO K = 1, PRO_MAX(J)
+                RET =  CVSP_CHECK_F(J,K,' EVL>0: A     ')
+              ENDDO
             ELSEIF( DZFCL.LT.0.D0) THEN
               CALL CVSP_RM_FRACTION(J,I,DZFCL,EVL)
               IAMCASE = 10 + IAMCASE !DEBUG INFO
+              !CHECK
+              DO K = 1, PRO_MAX(J)
+                RET =  CVSP_CHECK_F(J,K,' EVL>0: B     ')
+              ENDDO
             ENDIF
           ENDIF
-!
 !-----------------------------------------------------------------------
-! END DEPOSITION
+! EROSION IN SUM OVER ALL CLASSES
 !-----------------------------------------------------------------------
-!
-!-----------------------------------------------------------------------
-! START EROSION IN SUM OVER ALL CASES
-!-----------------------------------------------------------------------
-!
           IF(EVL.LT.0.D0) THEN
             IF (DZFCL.GT.0.D0) THEN
               CALL CVSP_ADD_FRACTION(J,I,DZFCL,EVL)
@@ -159,31 +176,32 @@
               CALL CVSP_RM_FRACTION(J,I,DZFCL,EVL)
               IAMCASE = 1000 + IAMCASE !DEBUG INFO
             ENDIF                      ! DZFCL
-          ENDIF                        ! EVL < 0
-!
-!-----------------------------------------------------------------------
-! END EROSION
-!-----------------------------------------------------------------------
-!
+              !CHECK
+              DO K = 1, PRO_MAX(J)
+                IF(CVSP_CHECK_F(J,K,' EVL<0:       ').EQV..FALSE.)THEN
+                   IF(CP) WRITE(LU,*)'--> CVSP CF Case: ',IAMCASE
+                ENDIF
+              ENDDO
+          ENDIF! EVL < 0
         ENDDO
-!
-!-----------------------------------------------------------------------
-! END FOR ALL CLASSES
-!-----------------------------------------------------------------------
-!
 !-----------------------------------------------------------------------
 ! WE ARE RUNNING OUT OF SECTION MEMORY! COMPRESS NOW!
 !-----------------------------------------------------------------------
-!
         IF ((PRO_MAX(J).GT.PRO_MAX_MAX/4*3).OR.
      &       (PRO_MAX_MAX-PRO_MAX(J).LT.8*NSICLA)) THEN
-           CALL CVSP_COMPRESS_DP(J, 1.0D-5)
+              DO K = 1, PRO_MAX(J)
+               !REMOVES NUMERIC INSTABILITIES
+                RET =  CVSP_CHECK_F(J,K,' Before DP:   ')
+              ENDDO
+              CALL CVSP_COMPRESS_DP(J, 1.0D-5)
+              DO K = 1, PRO_MAX(J)
+                !REMOVES NUMERIC INSTABILITIES
+                RET =  CVSP_CHECK_F(J,K,' After DP:   ')
+              ENDDO
         ENDIF
-!
 !-----------------------------------------------------------------------
 ! SYNCHRONICE VSP WITH LAYER (FOR DEBUGGING ...)
 !-----------------------------------------------------------------------
-!
         DELTA = ZF%R(J) - PRO_D(J, PRO_MAX(J), 1)
 !
         IF (DELTA.NE.0.D0) THEN
@@ -193,11 +211,9 @@
             ENDDO
           ENDDO
         ENDIF
-!
 !-----------------------------------------------------------------------
 !FINAL CHECK ON NEW FRACTIONS AND STEADY STADE
 !-----------------------------------------------------------------------
-!
         DO K = 1, PRO_MAX(J)
 !         REMOVES NUMERIC INSTABILITIES
           RET =  CVSP_CHECK_F(J,K,' FINAL:   ')
@@ -234,8 +250,8 @@
 !
       DO J=1,NPOIN
         IF (Z%R(J)-ZF%R(J).LT.0.D0) THEN
-          WRITE(LU,*) 'UHM_Z.LT.ZF ', I,AT,Z%R(J),ZF%R(J),HN%R(J),
-     &         (Z%R(J)-ZF%R(J))-HN%R(J)
+          IF(CP)WRITE(LU,*) 'UHM_Z.LT.ZF ', I,AT,Z%R(J),ZF%R(J),
+     &         HN%R(J),(Z%R(J)-ZF%R(J))-HN%R(J)
           CALL CVSP_P('./','Z_', J)
         END IF
       ENDDO
@@ -247,7 +263,7 @@
       IF((CVSM_OUT).OR.(DB(-1,-1).EQV..TRUE.)) THEN
         DO KK = 1,100
           IF (CVSMOUTPUT(KK).GT.0) THEN
-            CALL LAYERS_P('./VSP_', CVSMOUTPUT(KK))
+           CALL LAYERS_P('./','Pnt_', CVSMOUTPUT(KK))
           ENDIF
         ENDDO
       END IF

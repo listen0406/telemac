@@ -1165,6 +1165,7 @@
 !
 !  ----     PRINTOUTS TO C-VSP !!! UHM
 !
+            IF(CVSMPPERIOD.EQ.0) CVSMPPERIOD = LEOPR
             CVSM_OUT  = .FALSE.
             IF(CVSMPPERIOD*(LT/CVSMPPERIOD).EQ.LT) CVSM_OUT = .TRUE.
 !

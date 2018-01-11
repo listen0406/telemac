@@ -32,6 +32,8 @@
 !
       USE DECLARATIONS_SISYPHE
 !
+      USE CVSP_OUTPUTFILES, ONLY: CP
+
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -214,7 +216,8 @@
 !-----------------------------------------------------------------------
 !
       IF(PRO_MAX(J) > PRO_MAX_MAX-4*NSICLA-4) THEN
-        WRITE(LU,*) 'CVSP_COMPRESS_DP RESIGNS AND CALLS COMPRESS_BRUT:'
+        IF(CP) 
+     & WRITE(LU,*) 'CVSP_COMPRESS_DP RESIGNS AND CALLS COMPRESS_BRUT:'
         CALL CVSP_COMPRESS_BRUT(J)
       ENDIF
 !

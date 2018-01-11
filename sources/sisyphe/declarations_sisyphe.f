@@ -82,6 +82,11 @@
 !+        V7P2
 !+        Integrating liquid boundary file for QS
 !
+!history  R.KOPMANN (BAW)
+!+        07/12/2017
+!+        V7P2
+!+   VSPRES results file for CVSM handled by CAS-file.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

@@ -743,12 +743,16 @@ files: declarations_sisyphe.f
   ks_sisyphe.f
   tobw_sisyphe.f
   tob_sisyphe.f
-  db.f
+  cvsp_db.f
   cvsp_outputfiles.f
+  cvsp_output_init.f
   cvsp_p.f
   cvsp_check_steady.f
+  cvsp_check_anything.f
+  cvsp_init.f
   cvsp_integrate_volume.f
   cvsp_check_f.f
+  cvsp_check_l.f
   cvsp_compress_brut.f
   cvsp_compress_dp.f
   cvsp_add_section.f

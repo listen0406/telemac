@@ -2682,11 +2682,13 @@ RUBRIQUE = 'GRANULOMETRIE';'C-VSM'
 RUBRIQUE1 = 'BED MATERIAL';'C-VSM'
 NIVEAU = 2
 AIDE = '(-)'
-AIDE1 = 'Printout the C-VSM for the whole model as SELAFIN
-         or / and for some nodes as .VSP.CSV file.
+AIDE1 = 'Printout the C-VSM for the whole model as 3D 
+         \telkey{C-VSM RESULTS FILE} 
+         or / and for some nodes as 
+         \telkey{C-VSM NODE FILE}
          Give Up to 100 INTEGER numbers separated by ";"
-         0 = Full model .-> .RES
-         N = 1,2...NPOINT; 2D-ID of a SELFIN MESH POINT ->.CSV'
+         0 = Full model .-> VSPRES
+         N = 1,2...NPOINT; 2D-ID of a SELFIN MESH POINT ->*_VSP.CSV'
 /
 NOM = 'C-VSM DYNAMIC ALT MODEL'
 NOM1 = 'C-VSM DYNAMIC ALT MODEL'
@@ -2708,6 +2710,56 @@ AIDE1 = 'MODEL FOR ACTIVE LAYER THICKNESS
          4 = Wong (2006)
          5 = Malcherek (2003)
          6 = 3*d50 within last time steps ALT'
+/
+NOM = 'FICHIER DES RESULTATS C-VSM'
+NOM1 = 'C-VSM RESULTS FILE'
+TYPE = CARACTERE
+INDEX = 53
+MNEMO = 'SIS\_FILES(VSPRES)\%NAME'
+TAILLE = 0
+SUBMIT = 'VSPRES-READWRITE;VSPRES;OBLIG;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE = 'LISTE IS FICHIER'
+RUBRIQUE = 'RESULTATS'
+RUBRIQUE1 = 'RESULTS'
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats C-VSM du
+calcul avec la periodicite donnee par le mot cle 
+\telkey{C-VSM FULL PRINTOUT PERIOD}.'
+AIDE1 =
+'Name of the file into which the C-VSM results of the computation
+are written, the periodicity being given by the keyword:
+\telkey{C-VSM FULL PRINTOUT PERIOD}.'
+/
+NOM = 'FORMAT DU FICHIER DES C-VSM RESULTATS'
+NOM1 = 'C-VSM RESULTS FILE FORMAT'
+TYPE = CARACTERE
+INDEX = 55
+MNEMO = 'SIS\_FILES(VSPRES)\%FMT'
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
+CHOIX = 'SERAFIN ';'SERAFIND';'MED     '
+CHOIX1 = 'SERAFIN ';'SERAFIND';'MED     '
+RUBRIQUE = 'RESULTATS'
+RUBRIQUE1 = 'RESULTS'
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DES C-VSM}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{C-VSM RESULT FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 10-SUSPENDED SEDIMENT TRANSPORT
@@ -3441,7 +3493,7 @@ NOM1 = 'LIST OF FILES'
 TYPE = CARACTERE
 INDEX = 99
 MNEMO = ''
-TAILLE = 20
+TAILLE = 21
 DEFAUT = 'FICHIER DE GEOMETRIE';
          'FICHIER DES CONDITIONS AUX LIMITES';
          'FICHIER DES RESULTATS';
@@ -3461,7 +3513,8 @@ DEFAUT = 'FICHIER DE GEOMETRIE';
          'SECTIONS INPUT FILE';
          'SECTIONS OUTPUT FILE';
          'FICHIER DES FRONTIERES LIQUIDES';
-         'FICHIER DE FLUXLINE'
+         'FICHIER DE FLUXLINE';
+         'FICHIER DES RESULTATS C-VSM'
 DEFAUT1 ='GEOMETRY FILE';
          'BOUNDARY CONDITIONS FILE';
          'RESULTS FILE';
@@ -3481,7 +3534,8 @@ DEFAUT1 ='GEOMETRY FILE';
          'SECTIONS INPUT FILE';
          'SECTIONS OUTPUT FILE';
          'LIQUID BOUNDARIES FILE';
-         'FLUXLINE INPUT FILE'
+         'FLUXLINE INPUT FILE';
+         'C-VSM RESULTS FILE'
 RUBRIQUE = 'ENTREES-SORTIES, FICHIERS';'NOMS'
 RUBRIQUE1 = 'INPUT-OUTPUT, FILES';'NAMES'
 NIVEAU = 1

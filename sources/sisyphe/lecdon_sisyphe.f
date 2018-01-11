@@ -54,6 +54,11 @@
 !+        V7P2
 !+   Now taking into account names of differentiators given by user.
 !
+!history  R.KOPMANN (BAW)
+!+        07/12/2017
+!+        V7P2
+!+   VSPRES results file for CVSM handled by CAS-file.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
 !| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
@@ -206,6 +211,8 @@
         ELSEIF(SIS_FILES(I)%TELNAME.EQ.'SINRST') THEN
           SINRST=I
 !       ===
+        ELSEIF(SIS_FILES(I)%TELNAME.EQ.'VSPRES') THEN
+          VSPRES=I
 !
         ENDIF
       ENDDO
@@ -348,13 +355,11 @@
       ICR  =   MOTINT(ADRESS(1,46)   )
 !
       IKS  =   MOTINT(ADRESS(1,47)   )
-!// UHM //
+!     CVSM MODEL
       PRO_MAX_MAX =   MAX(NSICLA*4+4,MOTINT(ADRESS(1,49) ))
       CVSMPPERIOD =   MOTINT(ADRESS(1,50)   )
-      IF(CVSMPPERIOD.EQ.0) CVSMPPERIOD = LEOPR
       ALT_MODEL   =   MOTINT(ADRESS(1,52)   )
       VSMTYPE     =   MOTINT(ADRESS(1,53)   )
-!// UHM //
 !
 !     MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES
 !
@@ -745,11 +750,15 @@
       ENDIF
 !##< SEB @ HRW
 !
-!     UHM FOR CVSP, But it's not Beautiful
+!     CVSM, But it's not Beautiful
       TEMPVAR  =   MOTCAR(ADRESS(4,51)   )
       CALL LECDON_SPLIT_OUTPUTPOINTS(TEMPVAR,CVSMOUTPUT,CVSM_OUT_FULL)
 !     FLUXLINEFILE
       SIS_FILES(SISFLX)%NAME=MOTCAR( ADRESS(4,69) )
+!     C-VSM RESULTS FILE
+      SIS_FILES(VSPRES)%NAME=MOTCAR( ADRESS(4,53) )
+      SIS_FILES(VSPRES)%FMT =MOTCAR( ADRESS(4,55) )(1:8)
+      CALL MAJUS(SIS_FILES(VSPRES)%FMT)
 !
       IF(LNG.EQ.1) WRITE(LU,101)
       IF(LNG.EQ.2) WRITE(LU,102)
