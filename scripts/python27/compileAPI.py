@@ -301,10 +301,10 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompile
         output = check_output(cmd, shell=True, stderr=STDOUT)
     except CalledProcessError as execpt:
         print( 'Error during first part of f2py for '+name+ repr(execpt.returncode) )
-        print( repr(execpt.output) )
+        print( execpt.output )
         sys.exit(1)
     if not silent:
-        print( repr(output) )
+        print( output )
     print( "    ~> First part of f2py for %s passed" % name )
 
     pwd = getcwd()
@@ -322,7 +322,7 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, ld_flags, fcompile
         print( execpt.output )
         sys.exit(1)
     if not silent:
-        print( repr(output) )
+        print( output )
     print( "    ~> Second part of f2py of %s passed" % name )
     chdir(pwd)
 
