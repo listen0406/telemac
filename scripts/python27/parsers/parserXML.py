@@ -1,6 +1,6 @@
-"""@author David H. Roscoe and Sebastien E. Bourban
-"""
-"""@note ... this work is based on a collaborative effort between
+r"""@author David H. Roscoe and Sebastien E. Bourban
+
+   @note ... this work is based on a collaborative effort between
   .________.                                                          ,--.
   |        |                                                      .  (  (
   |,-.    /   HR Wallingford                EDF - LNHE           / \_ \_/ .--.
@@ -9,58 +9,58 @@
   /  \   /    OX10 8BA, United Kingdom      Chatou, France        __/ \ \ `.
  /    `-'|    www.hrwallingford.com         innovation.edf.com   |    )  )  )
 !________!                                                        `--'   `--
-"""
-"""@history 15/08/2011 -- Sebastien E. Bourban:
+
+   @history 15/08/2011 -- Sebastien E. Bourban:
          Major re-work of this XML parser
-"""
-"""@history 16/03/2011 -- Sebastien E. Bourban:
+
+   @history 16/03/2011 -- Sebastien E. Bourban:
          Development of new classes to handle ACTIONS and PLOTS
-"""
-"""@history 19/03/2011 -- Sebastien E. Bourban:
+
+   @history 19/03/2011 -- Sebastien E. Bourban:
          Addition of a figure name for the non display option and
          handling of the backend display switch option for Jenkins's
          virtual boxes
-"""
-"""@history 19/05/2012 -- Fabien Decung:
+
+   @history 19/05/2012 -- Fabien Decung:
          For partial compatibility issues with Python 2.6.6, replaced
          iter() by findall()
-"""
-"""@history 18/06/2012 -- Sebastien E. Bourban & Fabien Decung
+
+   @history 18/06/2012 -- Sebastien E. Bourban & Fabien Decung
          Calls to sys.exit() and os.system() have been progressively captured
          into a try/except statement to better manage errors.
          This, however, assumes that all errors are anticipated.
-"""
-"""@history 19/03/2011 -- Sebastien E. Bourban:
+
+   @history 19/03/2011 -- Sebastien E. Bourban:
          Now capable of running/tranlating, etc. coupled simulations
          "links" has been added to the active aciton list.
-"""
-"""@history 08/03/2013 -- Juliette Parisi:
+
+   @history 08/03/2013 -- Juliette Parisi:
          Added the new extract Class in order to run post processing steps
-		       as running executables, other python scripts, reading and writting
-		       csv files ...
-"""
-"""@history 27/04/2013 -- Sebastien E. Bourban:
+         as running executables, other python scripts, reading and writting
+         csv files ...
+
+   @history 27/04/2013 -- Sebastien E. Bourban:
          Now capable of differentiating PRINCI files by comparing with
          original sources.
          Also separated python / executable running as an action rather
          than an extraction
-"""
-"""@history 27/07/2013 -- Sebastien E. Bourban:
+
+   @history 27/07/2013 -- Sebastien E. Bourban:
          Addition of a rank at the level of the XML file, in the top
             "validation" key.
-"""
-"""@history 27/05/2014 -- Sebastien E. Bourban:
+
+   @history 27/05/2014 -- Sebastien E. Bourban:
          Major modification to the looping logic of the XML file.
          Instead of split ACTIONs, GETs, PLOTs, ... it now does these in order
             of appearance in the XML file.
-"""
-"""@brief
-"""
 
+   @brief
+"""
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
+from __future__ import print_function
 from os import path, remove, walk, chdir, mkdir, listdir, system, sep
 from shutil import copy
 from optparse import Values
@@ -103,7 +103,7 @@ from samplers.mycast import Caster
 #
 # Function used in the xml files to do the comparaison between two files
 #
-def mapdiff(a1,a2,notime=False):
+def mapdiff(a1, a2, notime=False):
    """
       @brief Create a new values containing the diff of the values
       of the two arguments
@@ -115,15 +115,15 @@ def mapdiff(a1,a2,notime=False):
       @return A 4-uple (time,nameOfTheVariables,support,values)
    """
    # Cheking they have the same shape should be (ntime,nvar,npoin)
-   diff = np.zeros(a2.values.shape,dtype=a2.values.dtype)
+   diff = np.zeros(a2.values.shape, dtype=a2.values.dtype)
    # With ntime = 1
    if a1.values.shape != a2.values.shape:
-      print( "Error in files the two array do not have the same shape" )
-      print( "a1 shape: "+repr(a1.values.shape) )
-      print( "a2 shape: "+repr(a2.values.shape) )
+      print("Error in files the two array do not have the same shape")
+      print("a1 shape: "+repr(a1.values.shape))
+      print("a2 shape: "+repr(a2.values.shape))
       return None
    # Shape of the values should be (ntime,nvar,npoin)
-   ntime,nvar,npoin = a2.values.shape
+   ntime, nvar, npoin = a2.values.shape
 
    # Checking that it is the same variables in each files
    for ivar in range(nvar):
@@ -148,9 +148,38 @@ def mapdiff(a1,a2,notime=False):
       for i in range(npoin):
          diff[0][ivar][i] = abs(a2.values[0][ivar][i]\
                                  - a1.values[0][ivar][i])
-   return a2.time,a2.names,a2.support,diff
+   return a2.time, a2.names, a2.support, diff
 
-def checkval(a0,eps):
+def norm_l1(diff):
+    """
+    Compute the l1 norm for the difference between v1 and v2
+
+    @param diff Vector containing |x1 - x2|
+    """
+    err = sum(diff)
+    return err
+
+def norm_l2(diff):
+    """
+    Compute the l2 norm for the difference between v1 and v2
+
+    @param diff Vector containing |x1 - x2|
+    """
+    err = math.sqrt.sum(diff*diff)
+    return err
+
+
+def norm_linf(diff):
+    """
+    Compute the linf norm for the difference between v1 and v2
+
+    @param diff Vector containing |x1 - x2|
+    """
+    err = max(diff)
+    return err
+
+
+def checkval(a0, eps, norm='linf'):
    """
       @brief Will loop on all variable and display the max error
 
@@ -160,7 +189,7 @@ def checkval(a0,eps):
       @return True if all the variable max are below EPS
               False otherwise
    """
-   ntime,nvar,npoin = a0.values.shape
+   ntime, nvar, npoin = a0.values.shape
    # Getting eps for each variable
    force_success = False
    if not eps:
@@ -182,7 +211,14 @@ def checkval(a0,eps):
    # Loop on variables
    value=False
    for ivar in range(nvar):
-      err = max(a0.values[0][ivar])
+      if norm == 'l1':
+         err = norm_l1(a0.values[0][ivar])
+      elif norm == 'l2':
+         err = norm_l2(a0.values[0][ivar])
+      elif norm == 'linf':
+         err = norm_linf(a0.values[0][ivar])
+      else:
+         err = norm_linf(a0.values[0][ivar])
       print( " "*10+"- Difference for variable "+a0.names[ivar]+": "+str(err) )
       if err >= EPS[ivar]:
          print( " "*12+"Epsilon reached"+str(EPS[ivar]) )
