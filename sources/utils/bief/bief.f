@@ -4117,12 +4117,12 @@
           TYPE(BIEF_MESH) , INTENT(IN)    :: MESH
         END SUBROUTINE
 !
-        SUBROUTINE OV( OP , X , Y , Z , C , NPOIN )
+        SUBROUTINE OV( OP , X , Y , Z , C , DIM1 )
           USE DECLARATIONS_SPECIAL
           IMPLICIT NONE
-          INTEGER, INTENT(IN)             :: NPOIN
-          DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN),Z(NPOIN),C
-          DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN)
+          INTEGER, INTENT(IN)             :: DIM1
+          DOUBLE PRECISION, OPTIONAL, INTENT(IN) :: Y(DIM1),Z(DIM1),C
+          DOUBLE PRECISION, INTENT(INOUT) :: X(DIM1)
           CHARACTER(LEN=8), INTENT(IN)    :: OP
         END SUBROUTINE
 !

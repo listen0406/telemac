@@ -175,15 +175,15 @@
 ! HAVE THE SAME LENGTH
 !
       IF(MSK) THEN
-        CALL OV( 'X=XY    ',SM1%R,MASKPT%R,Z,C,SM1%DIM1)
-        CALL OV( 'X=XY    ', X1%R,MASKPT%R,Z,C,X1%DIM1)
-        CALL OV( 'X=XY    ', T1%R,MASKPT%R,Z,C,T1%DIM1)
-        CALL OV( 'X=XY    ',SM2%R,MASKPT%R,Z,C,SM2%DIM1)
-        CALL OV( 'X=XY    ', X2%R,MASKPT%R,Z,C,X2%DIM1)
-        CALL OV( 'X=XY    ', T2%R,MASKPT%R,Z,C,T2%DIM1)
-        CALL OV( 'X=XY    ',SM3%R,MASKPT%R,Z,C,SM3%DIM1)
-        CALL OV( 'X=XY    ', X3%R,MASKPT%R,Z,C,X3%DIM1)
-        CALL OV( 'X=XY    ', T3%R,MASKPT%R,Z,C,T3%DIM1)
+        CALL OV('X=XY    ', X=SM1%R, Y=MASKPT%R, DIM1=SM1%DIM1)
+        CALL OV('X=XY    ', X=X1%R, Y=MASKPT%R, DIM1=X1%DIM1)
+        CALL OV('X=XY    ', X=T1%R, Y=MASKPT%R, DIM1=T1%DIM1)
+        CALL OV('X=XY    ', X=SM2%R, Y=MASKPT%R, DIM1=SM2%DIM1)
+        CALL OV('X=XY    ', X=X2%R, Y=MASKPT%R, DIM1=X2%DIM1)
+        CALL OV('X=XY    ', X=T2%R, Y=MASKPT%R, DIM1=T2%DIM1)
+        CALL OV('X=XY    ', X=SM3%R, Y=MASKPT%R, DIM1=SM3%DIM1)
+        CALL OV('X=XY    ', X=X3%R, Y=MASKPT%R, DIM1=X3%DIM1)
+        CALL OV('X=XY    ', X=T3%R, Y=MASKPT%R, DIM1=T3%DIM1)
       ENDIF
 !
 !=======================================================================

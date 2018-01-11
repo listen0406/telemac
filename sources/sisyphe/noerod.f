@@ -71,7 +71,7 @@
 !
 !     DEFAULT VALUE: ZR=ZF-100.D0
 !
-      CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
+      CALL OV('X=Y+C   ', X=ZR, Y=ZF, C=-100.D0, DIM1=NPOIN)
 !
 !------------------
 ! SMOOTHING OPTION

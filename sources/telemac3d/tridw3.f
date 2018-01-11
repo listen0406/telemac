@@ -380,10 +380,8 @@
         DO I=1,NPOIN2
           T2_01%R(I)=T2_01%R(I)+WSCONV%R((NPLAN-1)*NPOIN2+I)
         ENDDO
-!##>JR @ ADJOINTWARE: AVOID I/O OF ACTIVE FUNCTION RESULT WITH ALLOCATBLE
         TMP1 = P_DOTS(T2_01,T2_01,MESH2D)
         WRITE(LU,*) 'WSCONV FREE SURFACE=', TMP1
-!##<JR @ ADJOINTWARE
       ENDIF
 !
 !  LAST LEVEL : WSCONV = 0 (JMH : NOT USEFUL, BECAUSE INITIALISED AT 0,
@@ -391,10 +389,8 @@
 !                           HOWEVER WSCONV IS MODIFIED AFTER BECAUSE WSTAR
 !                           IS COPIED INTO IT, BUT IN FACT SET TO 0. ALSO)
 !
-!     CALL OV ('X=C     ',WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    0.D0, NPOIN2 )
+!     CALL OV('X=C     ',X=WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
+!    &                   C=0.D0, DIM1=NPOIN2)
 !
 !=======================================================================
 !

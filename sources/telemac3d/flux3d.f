@@ -357,8 +357,8 @@
 !    &(TRAV2, '=', 'FLUBOR          ', IELM2H, -1.D0, SVIDE, SVIDE,
 !    & SVIDE, SVIDE, SVIDE, WSBORF, MESH2,MSK,MASKEL)
 !
-!     CALL OV ( 'X=X+Y   ' ,FLUEXT%R(1:NPOIN2),
-!    &                      TRAV2%R, TRAV2%R, 0.D0, NPOIN2)
+!     CALL OV('X=X+Y   ', X=FLUEXT%R(1:NPOIN2),
+!    &                    Y=TRAV2%R, DIM1=NPOIN2)
 !
 !   SURFACE :
 !
@@ -366,8 +366,8 @@
 !    &(TRAV2, '=', 'FLUBOR          ', IELM2H, 1.D0, SVIDE, SVIDE,
 !    & SVIDE, SVIDE, SVIDE, WSBORS, MESH2,MSK,MASKEL)
 !
-!     CALL OV ( 'X=X+Y   ' ,FLUEXT%R((NPOIN3-NPOIN2+1):NPOIN3),
-!    &                      TRAV2%R, TRAV2%R, 0.D0, NPOIN2)
+!     CALL OV('X=X+Y   ', X=FLUEXT%R((NPOIN3-NPOIN2+1):NPOIN3),
+!    &                    Y=TRAV2%R, DIM1=NPOIN2)
 !
 !-----------------------------------------------------------------------
 !

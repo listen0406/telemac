@@ -2,7 +2,7 @@
                         SUBROUTINE DIFFRAC
 !                       ******************
 !
-     &( CX    , CY    , CT    , XK    , CG    , 
+     &( CX    , CY    , CT    , XK    , CG    ,
      &  FREQ  , COSTET, SINTET, NPOIN2, NPLAN , IFF   , NF    , PROINF,
      &  SPHE  , A     , DFREQ , F     , CCG   , DIV   , DELTA , DDX   ,
      &  DDY   , EPS   , NBOR  , NPTFR , XKONPT, RX    , RY    ,
@@ -124,7 +124,7 @@
 !
       INTEGER I, IP, IPOIN
       DOUBLE PRECISION CDELTA,DELTAN
-!      
+!
       INTRINSIC ABS,SQRT
 !
 !***********************************************************************
@@ -375,11 +375,11 @@
         CALL VECTOR(ST1,'=','GRADF          X',IELM2,1.D0,SDELTA,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
-        CALL OV('X=YZ    ',SDDX%R,ST1%R,ST0%R,0.D0,NPOIN2)
+        CALL OV('X=YZ    ', X=SDDX%R, Y=ST1%R, Z=ST0%R, DIM1=NPOIN2)
         CALL VECTOR(ST1,'=','GRADF          Y',IELM2,1.D0,SDELTA,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
-        CALL OV('X=YZ    ',SDDY%R,ST1%R,ST0%R,0.D0,NPOIN2)
+        CALL OV('X=YZ    ', X=SDDY%R, Y=ST1%R, Z=ST0%R, DIM1=NPOIN2)
 !
 !       calculation of CG_n =CG(1+delta)^0.5
 !       and of modified transfer rates Cx,Cy,Ctheta

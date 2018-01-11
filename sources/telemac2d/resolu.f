@@ -348,8 +348,8 @@
 !     INITIALIZE QU AND QV AND FLUX_OLD
 !     ==================================================================
       IF(LT.EQ.1) THEN
-        CALL OV('X=YZ    ',QU,HN,U,1.D0,NPOIN)
-        CALL OV('X=YZ    ',QV,HN,V,1.D0,NPOIN)
+        CALL OV('X=YZ    ', X=QU, Y=HN, Z=U, DIM1=NPOIN)
+        CALL OV('X=YZ    ', X=QV, Y=HN, Z=V, DIM1=NPOIN)
         DO I=1,NPOIN
           FLUX_OLD(I,1) = 0.0D0
           FLUX_OLD(I,2) = 0.0D0
@@ -523,7 +523,7 @@
       ENDIF
 !
 !     END OF GRAPHICAL OUTPUT
-!  
+!
 !-----------------------------------------------------------------------
 !                     HYDRO UPDATING
 !-----------------------------------------------------------------------

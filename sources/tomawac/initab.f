@@ -129,7 +129,7 @@
         CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,MESH%X,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
-        CALL OV('X=1/Y   ',ST0%R,ST0%R,ST0%R,C,NPOIN2)
+        CALL OV('X=1/Y   ', X=ST0%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
 !
 !     NOW PROJECTED GRADIENTS DIVIDED BY INTEGRALS OF TEST FUNCTIONS
@@ -141,8 +141,8 @@
         CALL VECTOR(SDZY,'=','GRADF          Y',IELM2,1.D0,SDEPTH,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
-        CALL OV('X=XY    ',SDZX%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDZY%R,ST0%R,ST0%R,C,NPOIN2)
+        CALL OV('X=XY    ', X=SDZX%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDZY%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
 !
       IF(COURAN.OR.PART.EQ.0) THEN
@@ -154,10 +154,10 @@
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL VECTOR(SDVY,'=','GRADF          Y',IELM2,1.D0,SVC,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
-        CALL OV('X=XY    ',SDUX%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDVX%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDUY%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDVY%R,ST0%R,ST0%R,C,NPOIN2)
+        CALL OV('X=XY    ', X=SDUX%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDVX%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDUY%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDVY%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
 !
 !-----------------------------------------------------------------------

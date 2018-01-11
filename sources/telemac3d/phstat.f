@@ -75,30 +75,32 @@
 ! PH(Z) = G * RHO0 * INTEGRAL  DELTAR DZ
 !                            Z
 !
-      CALL OV('X=Y     ', TRA02, DELTAR, DELTAR, C, NPOIN3)
+      CALL OV('X=Y     ', X=TRA02, Y=DELTAR, DIM1=NPOIN3)
       K1 = (NPLAN-1) * NPOIN2 + 1
-      CALL OV('X=C     ', TRA01(K1), TRA01, TRA01, 0.0D0, NPOIN2)
+      CALL OV('X=C     ', X=TRA01(K1), C=0.0D0, DIM1=NPOIN2)
 !
       DO I=NPLAN-1,1,-1
         K2 = K1-NPOIN2
-        CALL OV('X=Y-Z   ', TRA01,      Z(K1),     Z(K2), C, NPOIN2)
-        CALL OV('X=X+Y   ', TRA02(K1),  TRA02(K2), Z,     C, NPOIN2)
-        CALL OV('X=XY    ', TRA01,      TRA02(K1), Z,     C, NPOIN2)
-        CALL OV('X=Y+Z   ', TRA01(K2),  TRA01, TRA01(K1), C, NPOIN2)
+        CALL OV('X=Y-Z   ', X=TRA01, Y=Z(K1), Z=Z(K2), DIM1=NPOIN2)
+        CALL OV('X=X+Y   ', X=TRA02(K1), Y=TRA02(K2), DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=TRA01,      Y=TRA02(K1), DIM1=NPOIN2)
+        CALL OV('X=Y+Z   ', X=TRA01(K2),  Y=TRA01, Z=TRA01(K1),
+     &          DIM1=NPOIN2)
         K1 = K2
       END DO
-      CALL OV('X=CY    ', PH , TRA01, TRA01, 0.5D0*GRAV*RHO0, NPOIN3)
+      CALL OV('X=CY    ', X=PH, Y=TRA01, C=0.5D0*GRAV*RHO0, DIM1=NPOIN3)
 !
 ! COMPUTES THE CONSTANT DENSITY PART
 ! PH(Z) = PH(Z) + G * RHO0 * (S-Z)
 !
       K1 = (NPLAN-1) * NPOIN2 + 1
-      CALL OV('X=Y-Z   ', TRA01,  Z(K1), Z(1), C, NPOIN2)
+      CALL OV('X=Y-Z   ', X=TRA01, Y=Z(K1), Z=Z(1), DIM1=NPOIN2)
 !
       DO I=1,NPLAN
         K2 = (I-1)*NPOIN2+1
-        CALL OV('X=Y-Z   ', TRA01, Z(K1), Z(K2),  C, NPOIN2)
-        CALL OV('X=Y+CZ  ', PH(K2), PH(K2), TRA01, GRAV*RHO0, NPOIN2)
+        CALL OV('X=Y-Z   ', X=TRA01, Y=Z(K1), Z=Z(K2),  DIM1=NPOIN2)
+        CALL OV('X=Y+CZ  ', X=PH(K2), Y=PH(K2), Z=TRA01, C=GRAV*RHO0,
+     &          DIM1=NPOIN2)
       END DO
 !
 !-----------------------------------------------------------------------

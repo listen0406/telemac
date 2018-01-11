@@ -67,7 +67,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(YAFLODEL) CALL OV('X=C     ',W1%R,W1%R,W1%R,0.D0,3*MESH%NELMAX)
+      IF(YAFLODEL) CALL OV('X=C     ', X=W1%R, C=0.D0,
+     &                     DIM1=3*MESH%NELMAX)
 !
       DO I=1,N
 !

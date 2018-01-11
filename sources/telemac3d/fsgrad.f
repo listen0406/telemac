@@ -98,7 +98,7 @@
 !
         CALL CPSTVC(ZF,T2_01)
 !       THIS COPY IS REPLACED WITH T2_01%R POINTING TO Z
-!       CALL OV('X=Y     ',T2_01%R,Z,T2_01%R,0.D0,NPOIN2)
+!       CALL OV('X=Y     ', X=T2_01%R, Y=Z, DIM1=NPOIN2)
         CALL VECTOR(GRADZS%ADR(1)%P,'=','GRADF          X',IELM2H,
      &              1.D0,T2_01,S,S,S,S,S,MESH2D,MSK,MASKEL)
         CALL VECTOR(GRADZS%ADR(2)%P,'=','GRADF          Y',IELM2H,

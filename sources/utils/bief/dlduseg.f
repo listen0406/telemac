@@ -109,7 +109,7 @@
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
         IF(COPY) THEN
-          CALL OV('X=Y     ' , XB , XA , Z , C , NSEG )
+          CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NSEG)
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -117,7 +117,7 @@
       ELSEIF(TYPEXA(1:1).EQ.'Q') THEN
 !
         IF(COPY) THEN
-          CALL OV('X=Y     ' , XB , XA , Z , C , 2*NSEG )
+          CALL OV('X=Y     ', X=XB , Y=XA, DIM1=2*NSEG)
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -136,7 +136,7 @@
 !  MULTIPLICATIVE ASSEMBLY OF THE DIAGONAL WITH INITIALISATION
 !  OF DB TO 1
 !
-      CALL OV('X=C     ' , DB , DB , DB , 1.D0 , NPOIN )
+      CALL OV('X=C     ' , X=DB, C=1.D0, DIM1=NPOIN)
 !
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
@@ -155,7 +155,7 @@
 !
 !  INVERTS DB (COULD DIVIDE BY 0)
 !
-      CALL OV( 'X=1/Y   ' , DB , DB , Z , C , NPOIN )
+      CALL OV('X=1/Y   ', X=DB, Y=DB, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

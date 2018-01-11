@@ -58,6 +58,7 @@
 !
       USE INTERFACE_SISYPHE, EX_RESCUE_SISYPHE_NOTPERMA
      &           => RESCUE_SISYPHE_NOTPERMA
+      USE BIEF, ONLY: OV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -84,7 +85,7 @@
 !
       IF(TROUVE(4).EQ.0.AND.ALIRE(4).EQ.1) THEN
         IF(TROUVE(3).EQ.1.AND.TROUVE(5).EQ.1) THEN
-          CALL OV( 'X=Y+Z   ' , S , H , ZF , 0.D0 , NPOIN )
+          CALL OV('X=Y+Z   ', X=S, Y=H, Z=ZF, DIM1=NPOIN)
         ELSE
           WRITE(LU,*) 'UNABLE TO BUILD FREE SURFACE'
           CALL PLANTE(1)
@@ -97,7 +98,7 @@
 !
       IF(TROUVE(3).EQ.0.AND.ALIRE(3).EQ.1) THEN
         IF(TROUVE(5).EQ.1) THEN
-          CALL OV( 'X=Y-Z   ' , H , S , ZF , 0.D0 , NPOIN )
+          CALL OV('X=Y-Z   ', X=H, Y=S, Z=ZF, DIM1=NPOIN)
         ELSE
           WRITE(LU,*) 'MISSING BOTTOM OR WATER DEPTH'
           CALL PLANTE(1)
@@ -115,7 +116,7 @@
 150       FORMAT(1X,'DEBIT /X CALCULE AVEC LA VITESSE ET LA HAUTEUR')
 151       FORMAT(1X,'DISCHARGE /X COMPUTED WITH DEPTH AND VELOCITY')
           ENDIF
-          CALL OV( 'X=YZ    ' , QU , U , H  , 0.D0 , NPOIN )
+          CALL OV('X=YZ    ', X=QU, Y=U, Z=H, DIM1=NPOIN)
         ELSE
           IF(ENTET) THEN
           IF (LNG.EQ.1) WRITE(LU,190)
@@ -124,7 +125,7 @@
 191       FORMAT(1X,'PREVIOUS COMPUTATION WITHOUT VELOCITY U: U IS
      &               EQUAL TO ZERO')
           ENDIF
-          CALL OV( 'X=C     ' , QU , U , H, 0.D0 , NPOIN )
+          CALL OV('X=C     ', X=QU, C=0.D0, DIM1=NPOIN)
         ENDIF
       ENDIF
 !
@@ -140,7 +141,7 @@
 160       FORMAT(1X,'DEBIT /Y CALCULE AVEC LA VITESSE ET LA HAUTEUR')
 161       FORMAT(1X,'DISCHARGE /Y COMPUTED WITH DEPTH AND VELOCITY')
           ENDIF
-          CALL OV( 'X=YZ    ' , QV , V , H , 0.D0 , NPOIN )
+          CALL OV('X=YZ    ', X=QV, Y=V, Z=H,DIM1=NPOIN)
         ELSE
           IF(ENTET) THEN
           IF (LNG.EQ.1) WRITE(LU,210)
@@ -149,7 +150,7 @@
 211       FORMAT(1X,'PREVIOUS COMPUTATION WITHOUT VELOCITY V:
      &               FIXED TO ZERO')
           ENDIF
-          CALL OV( 'X=C     ' , QV , V , H , 0.D0, NPOIN )
+          CALL OV('X=C     ', X=QV, C=0.D0, DIM1=NPOIN)
         ENDIF
       ENDIF
 !
@@ -158,7 +159,7 @@
 !  FLOWRATE (M2/S)
 !
       IF ((ALIRE(6).EQ.1).AND.(TROUVE(6).EQ.0))  THEN
-        CALL OV( 'X=N(Y,Z)' , Q  , QU  , QV  , 0.D0 , NPOIN )
+        CALL OV('X=N(Y,Z)', X=Q, Y=QU, Z=QV, DIM1=NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -170,7 +171,7 @@
         IF ((ALIRE(12).EQ.1).AND.(TROUVE(12).EQ.0)) THEN
           IF(LNG.EQ.1) WRITE(LU,900)
           IF(LNG.EQ.2) WRITE(LU,901)
-          CALL OV( 'X=C     ' , HW , U , V , 0.D0 , NPOIN )
+          CALL OV('X=C     ', X=HW, C=0.D0, DIM1=NPOIN)
         ENDIF
 !
 900     FORMAT(1X,'CALCUL PRECEDENT SANS LA HAUTEUR DE HOULE : ON',
@@ -181,7 +182,7 @@
         IF ((ALIRE(13).EQ.1).AND.(TROUVE(13).EQ.0)) THEN
           IF(LNG.EQ.1) WRITE(LU,902)
           IF(LNG.EQ.2) WRITE(LU,903)
-          CALL OV( 'X=C     ' , TW , U , V , 0.D0 , NPOIN )
+          CALL OV('X=C     ', X=TW, C=0.D0, DIM1=NPOIN)
         ENDIF
 902     FORMAT(1X,'CALCUL PRECEDENT SANS LA PERIODE DE HOULE : ON',
      &          ' PREND ZERO')
@@ -191,7 +192,7 @@
         IF ((ALIRE(14).EQ.1).AND.(TROUVE(14).EQ.0)) THEN
           IF(LNG.EQ.1) WRITE(LU,902)
           IF(LNG.EQ.2) WRITE(LU,903)
-          CALL OV( 'X=C     ' , THETAW , U , V , 90.D0  , NPOIN )
+          CALL OV('X=C     ', X=THETAW , C=90.D0, DIM1=NPOIN)
         ENDIF
       ENDIF
 !909     FORMAT(1X,'CALCUL PRECEDENT SANS ANGLE DE HOULE : ON',

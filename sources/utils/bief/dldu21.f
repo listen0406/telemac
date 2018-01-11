@@ -122,7 +122,7 @@
 !
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
-        IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*6 )
+        IF(COPY) CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NELMAX*6)
 !
         DO IELEM=1,NELEM
 !
@@ -183,7 +183,7 @@
 !
       ELSEIF(TYPEXA(1:1).EQ.'Q') THEN
 !
-        IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*12 )
+        IF(COPY) CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NELMAX*12)
 !
         DO IELEM=1,NELEM
 !
@@ -272,7 +272,7 @@
 !
 !  INVERTS DB
 !
-      CALL OV( 'X=1/Y   ' , DB , DB , Z , C , NPOIN )
+      CALL OV('X=1/Y   ', X=DB, Y=DB, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

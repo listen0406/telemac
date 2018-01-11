@@ -69,7 +69,8 @@
 !
 !---------------------------------------------------------------------
 !
-      CALL OV( 'X=Y+CZ  ',SETSTR%R,SETSTR2%R,DESC%R,RO,NPARAM)
+      CALL OV('X=Y+CZ  ', X=SETSTR%R, Y=SETSTR2%R, Z=DESC%R, C=RO,
+     &        DIM1=NPARAM)
 !
 !     TESTS LIMITS
 !     LIMITS (1,100)

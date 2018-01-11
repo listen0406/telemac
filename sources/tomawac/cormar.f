@@ -113,8 +113,8 @@
      &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC,
      &              'COURANT',NVCOU,TEXCOB,TROUVE,UNITCOB,PHASCOB)
         IF(TROUVE(3)) THEN
-          CALL OV('X=Y-Z   ',DZHDT, ZM2, ZM1, 0.D0, NPOIN2)
-          CALL OV('X=CX    ',DZHDT, DZHDT, DZHDT, 1.D0/(TC2-TC1),NPOIN2)
+          CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+          CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
         ENDIF
 !
       ELSEIF (PART.EQ.-1) THEN
@@ -125,8 +125,8 @@
       ENDIF
 !
       IF(PART.EQ.1) THEN
-        CALL OV('X=Y     ',UC, U_TEL%R, U_TEL%R, 0.D0, NPOIN2)
-        CALL OV('X=Y     ',VC, V_TEL%R, V_TEL%R, 0.D0, NPOIN2)
+        CALL OV('X=Y     ', X=UC, Y=U_TEL%R, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC, Y=V_TEL%R, DIM1=NPOIN2)
       ENDIF
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE
@@ -150,8 +150,8 @@
      &              UL,FMTMAR,NBOR,NPTFR,AT,DDC,TM1,TM2,
      &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIM,
      &              'HAUTEUR',NVHMA,TEXMAB,TROUVE,UNITMAB,PHASMAB)
-        CALL OV('X=Y-Z   ',DZHDT, ZM2, ZM1, 0.D0, NPOIN2)
-        CALL OV('X=CX    ',DZHDT,DZHDT,DZHDT,1.D0/(TM2-TM1),NPOIN2)
+        CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+        CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TM2-TM1), DIM1=NPOIN2)
 !
       ELSEIF (PART.EQ.-1) THEN
 !
@@ -171,7 +171,7 @@
           DZHDT(IP)=(H_TEL%R(IP)-DEPTH(IP))/DT
         ENDDO
 !       water depth is updated
-        CALL OV('X=Y     ',DEPTH,H_TEL%R,H_TEL%R,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=DEPTH, Y=H_TEL%R, DIM1=NPOIN2)
       ENDIF
 !
 !     UPDATES THE CURRENT AND WATER DEPTH GRADIENTS AT TIME 'AT'
@@ -198,18 +198,18 @@
       CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST0,
      &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
 !
-      CALL OV('X=1/Y   ',T0 ,T0, T0, 0.D0, NPOIN2)
+      CALL OV('X=1/Y   ', X=T0 ,Y=T0, DIM1=NPOIN2)
 !
 !     DIVISION BY INTEGRAL OF TEST FUNCTIONS TO GET NODAL VALUES
 !
       IF(.NOT.PROINF) THEN
-        CALL OV('X=XY    ',DZX, T0, T0, 0.D0, NPOIN2)
-        CALL OV('X=XY    ',DZY, T0, T0, 0.D0, NPOIN2)
+        CALL OV('X=XY    ', X=DZX, Y=T0, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=DZY, Y=T0, DIM1=NPOIN2)
       ENDIF
-      CALL OV('X=XY    ',DUX, T0, T0, 0.D0, NPOIN2)
-      CALL OV('X=XY    ',DVX, T0, T0, 0.D0, NPOIN2)
-      CALL OV('X=XY    ',DUY, T0, T0, 0.D0, NPOIN2)
-      CALL OV('X=XY    ',DVY, T0, T0, 0.D0, NPOIN2)
+      CALL OV('X=XY    ', X=DUX, Y=T0, DIM1=NPOIN2)
+      CALL OV('X=XY    ', X=DVX, Y=T0, DIM1=NPOIN2)
+      CALL OV('X=XY    ', X=DUY, Y=T0, DIM1=NPOIN2)
+      CALL OV('X=XY    ', X=DVY, Y=T0, DIM1=NPOIN2)
 !
 !-----------------------------------------------------------------------
 !

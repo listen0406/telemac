@@ -286,10 +286,9 @@
         IF(NCSIZE.GT.1) THEN
 !         ASSEMBLED FORM OF FLUXES STORED IN SECOND PART
 !         OF MATRIX WHICH OTHERWISE IS NOT USED
-          CALL OV('X=Y     ',MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
-     &                       MURD_TF%X%R(       1:  NSEG3D),
-     &                       MURD_TF%X%R(       1:  NSEG3D),
-     &                       0.D0,NSEG3D)
+          CALL OV('X=Y     ',X=MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
+     &                       Y=MURD_TF%X%R(       1:  NSEG3D),
+     &                       DIM1=NSEG3D)
           CALL PARCOM2_SEG(MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
      &                     MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
      &                     MURD_TF%X%R(NSEG3D+1:2*NSEG3D),

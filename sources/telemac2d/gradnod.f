@@ -150,9 +150,9 @@
       IF(IVIS.EQ.0.OR.CVIS.EQ.0.) GOTO 10 ! IF THERE IS NO VISCOSITY OR NO VELOCITY DIFFUSISION
 !
 !     INITIALISES CE (WAS NOT DONE BEFORE)
-      CALL OV( 'X=0     ' ,CE(:,1)   ,CE(:,1)  ,CE(:,1),0.D0 ,NS)
-      CALL OV( 'X=0     ' ,CE(:,2)   ,CE(:,2)  ,CE(:,2),0.D0 ,NS)
-      CALL OV( 'X=0     ' ,CE(:,3)   ,CE(:,3)  ,CE(:,3),0.D0 ,NS)
+      CALL OV('X=0     ' ,X=CE(:,1), DIM1=NS)
+      CALL OV('X=0     ' ,X=CE(:,2), DIM1=NS)
+      CALL OV('X=0     ' ,X=CE(:,3), DIM1=NS)
 !
       DO JT=1,NT
 !

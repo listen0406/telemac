@@ -96,7 +96,7 @@
 !
 !       COMPUTES THE DIRECTION OF INITIAL DESCENT
 !
-        CALL OV('X=Y     ',DESC%R,GRADJ%R,GRADJ%R,0.D0,NPARAM)
+        CALL OV('X=Y     ', X=DESC%R, Y=GRADJ%R, DIM1=NPARAM)
 !
 !-----------------------------------------------------------------------
 !
@@ -108,7 +108,8 @@
 !
 !       COMPUTES THE DIRECTION OF DESCENT
 !
-        CALL OV('X=Y+CZ  ',DESC%R,GRADJ%R,DESC%R,R1,NPARAM)
+        CALL OV('X=Y+CZ  ', X=DESC%R, Y=GRADJ%R, Z=DESC%R, C=R1,
+     &          DIM1=NPARAM)
 !
         DENOM=0.D0
         DO I=1,NPARAM

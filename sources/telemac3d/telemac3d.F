@@ -1269,14 +1269,14 @@
 !
         IF(CLDYN) THEN
 !
-          CALL OV('X=Y     ',W%R(NPOIN3-NPOIN2+1:NPOIN3),DSSUDT%R,
-     &                       DSSUDT%R,0.D0,NPOIN2)
-          CALL OV('X=X+YZ  ',W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       GRADZS%ADR(1)%P%R,
-     &                       U%R(NPOIN3-NPOIN2+1:NPOIN3),0.D0,NPOIN2)
-          CALL OV('X=X+YZ  ',W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       GRADZS%ADR(2)%P%R,
-     &                       V%R(NPOIN3-NPOIN2+1:NPOIN3),0.D0,NPOIN2)
+          CALL OV('X=Y     ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3), Y=DSSUDT%R,
+     &                       DIM1=NPOIN2)
+          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=GRADZS%ADR(1)%P%R,
+     &                       Z=U%R(NPOIN3-NPOIN2+1:NPOIN3), DIM1=NPOIN2)
+          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=GRADZS%ADR(2)%P%R,
+     &                       Z=V%R(NPOIN3-NPOIN2+1:NPOIN3), DIM1=NPOIN2)
 !
         ENDIF
 !
@@ -1683,8 +1683,8 @@
       IF(INCLUS(COUPLING,'SISYPHE').OR.SEDI) THEN
 !
 !       COPIES MODIFIED BOTTOM TOPOGRAPHY INTO Z AND ZPROP
-        CALL OV('X=Y     ',      Z(1:NPOIN2),ZF%R,ZF%R,0.D0,NPOIN2)
-        CALL OV('X=Y     ',ZPROP%R(1:NPOIN2),ZF%R,ZF%R,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=Z(1:NPOIN2), Y=ZF%R, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=ZPROP%R(1:NPOIN2), Y=ZF%R, DIM1=NPOIN2)
 !       COMPUTES NEW BOTTOM GRADIENTS AFTER SEDIMENTATION
         CALL GRAD2D(GRADZF%ADR(1)%P,GRADZF%ADR(2)%P,ZPROP,NPLAN,SVIDE,
      &              UNSV2D,T2_02,T2_03,T2_04,

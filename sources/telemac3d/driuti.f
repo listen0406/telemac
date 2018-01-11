@@ -47,6 +47,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE BIEF, ONLY: OV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -61,13 +62,13 @@
 !
 !       DAMPING FUNCTION FOR VELOCITIES
 !
-        CALL OV('X=C     ',FRI,FRI,FRI,1.D0,NPOIN3)
+        CALL OV('X=C     ', X=FRI, C=1.D0, DIM1=NPOIN3)
 !
       ELSEIF(ITYP.EQ.2) THEN
 !
 !       DAMPING FUNCTION FOR TRACERS
 !
-        CALL OV('X=C     ',FRI,FRI,FRI,1.D0,NPOIN3)
+        CALL OV('X=C     ', X=FRI, C=1.D0, DIM1=NPOIN3)
 !
       ELSE
 !

@@ -350,7 +350,8 @@
         DO IPLAN = 1,NPLAN
           I1 = NPOIN2*(IPLAN-1) + 1
           I3 = NPOIN2* IPLAN
-          CALL OV( 'X=Y-Z   ', ZS(I1:I3), Z(I1:I3), Z(I2:I4), C, NPOIN2)
+          CALL OV('X=Y-Z   ', X=ZS(I1:I3), Y=Z(I1:I3), Z=Z(I2:I4),
+     &            DIM1=NPOIN2)
         END DO
 !
         BYELEMENT: DO IELEM3 = 1 , NELEM3
@@ -416,45 +417,45 @@
            BYETAGE: DO IETAGE = NETAGE-1 , 1 , -1
               I2 = NELEM2*IETAGE + 1
               I1 = I2 - NELEM2
-              CALL OV('X=X+Y   ' , W1(I1,1) , W1(I2,1) , Z , C , NELEM2)
-              CALL OV('X=X+Y   ' , W1(I1,2) , W1(I2,2) , Z , C , NELEM2)
-              CALL OV('X=X+Y   ' , W1(I1,3) , W1(I2,3) , Z , C , NELEM2)
-              CALL OV('X=X+Y   ' , W2(I1,1) , W2(I2,1) , Z , C , NELEM2)
-              CALL OV('X=X+Y   ' , W2(I1,2) , W2(I2,2) , Z , C , NELEM2)
-              CALL OV('X=X+Y   ' , W2(I1,3) , W2(I2,3) , Z , C , NELEM2)
+              CALL OV('X=X+Y   ', X=W1(I1,1), Y=W1(I2,1), DIM1=NELEM2)
+              CALL OV('X=X+Y   ', X=W1(I1,2), Y=W1(I2,2), DIM1=NELEM2)
+              CALL OV('X=X+Y   ', X=W1(I1,3), Y=W1(I2,3), DIM1=NELEM2)
+              CALL OV('X=X+Y   ', X=W2(I1,1), Y=W2(I2,1), DIM1=NELEM2)
+              CALL OV('X=X+Y   ', X=W2(I1,2), Y=W2(I2,2), DIM1=NELEM2)
+              CALL OV('X=X+Y   ', X=W2(I1,3), Y=W2(I2,3), DIM1=NELEM2)
            END DO BYETAGE
 !
            I2 = NELEM2 + 1
            I1 = NELEM3 - NELEM2
-           CALL OV('X=Y     ' , W1(1,4) , W1(I2,1) , Z , C , I1)
-           CALL OV('X=Y     ' , W1(1,5) , W1(I2,2) , Z , C , I1)
-           CALL OV('X=Y     ' , W1(1,6) , W1(I2,3) , Z , C , I1)
-           CALL OV('X=Y     ' , W2(1,4) , W2(I2,1) , Z , C , I1)
-           CALL OV('X=Y     ' , W2(1,5) , W2(I2,2) , Z , C , I1)
-           CALL OV('X=Y     ' , W2(1,6) , W2(I2,3) , Z , C , I1)
+           CALL OV('X=Y     ', X=W1(1,4), Y=W1(I2,1), DIM1=I1)
+           CALL OV('X=Y     ', X=W1(1,5), Y=W1(I2,2), DIM1=I1)
+           CALL OV('X=Y     ', X=W1(1,6), Y=W1(I2,3), DIM1=I1)
+           CALL OV('X=Y     ', X=W2(1,4), Y=W2(I2,1), DIM1=I1)
+           CALL OV('X=Y     ', X=W2(1,5), Y=W2(I2,2), DIM1=I1)
+           CALL OV('X=Y     ', X=W2(1,6), Y=W2(I2,3), DIM1=I1)
 !
         ENDIF
 !
         I1 = NELEM3 - NELEM2 + 1
-        CALL OV('X=C     ' , W1(I1,4) , Y , Z , 0.D0 , NELEM2)
-        CALL OV('X=C     ' , W1(I1,5) , Y , Z , 0.D0 , NELEM2)
-        CALL OV('X=C     ' , W1(I1,6) , Y , Z , 0.D0 , NELEM2)
-        CALL OV('X=C     ' , W2(I1,4) , Y , Z , 0.D0 , NELEM2)
-        CALL OV('X=C     ' , W2(I1,5) , Y , Z , 0.D0 , NELEM2)
-        CALL OV('X=C     ' , W2(I1,6) , Y , Z , 0.D0 , NELEM2)
+        CALL OV('X=C     ', X=W1(I1,4), C=0.D0, DIM1=NELEM2)
+        CALL OV('X=C     ', X=W1(I1,5), C=0.D0, DIM1=NELEM2)
+        CALL OV('X=C     ', X=W1(I1,6), C=0.D0, DIM1=NELEM2)
+        CALL OV('X=C     ', X=W2(I1,4), C=0.D0, DIM1=NELEM2)
+        CALL OV('X=C     ', X=W2(I1,5), C=0.D0, DIM1=NELEM2)
+        CALL OV('X=C     ', X=W2(I1,6), C=0.D0, DIM1=NELEM2)
 !
-        CALL OV('X=XY    ' , W1(1,1) , W3 , Z , C , 3*NELEM3)
-        CALL OV('X=XY    ' , W1(1,4) , W3 , Z , C , 3*NELEM3)
-        CALL OV('X=XY    ' , W2(1,1) , W3 , Z , C , 3*NELEM3)
-        CALL OV('X=XY    ' , W2(1,4) , W3 , Z , C , 3*NELEM3)
+        CALL OV('X=XY    ', X=W1(1,1), Y=W3, DIM1=3*NELEM3)
+        CALL OV('X=XY    ', X=W1(1,4), Y=W3, DIM1=3*NELEM3)
+        CALL OV('X=XY    ', X=W2(1,1), Y=W3, DIM1=3*NELEM3)
+        CALL OV('X=XY    ', X=W2(1,4), Y=W3, DIM1=3*NELEM3)
 !
         DO IETAGE = 1 , NETAGE
           I1 = NELEM2*(IETAGE-1) + 1
-          CALL OV('X=XY    ' , W3(I1,1) , SURFAC , Z , C , NELEM2)
-          CALL OV('X=XY    ' , W3(I1,2) , SURFAC , Z , C , NELEM2)
-          CALL OV('X=XY    ' , W3(I1,3) , SURFAC , Z , C , NELEM2)
+          CALL OV('X=XY    ', X=W3(I1,1), Y=SURFAC, DIM1=NELEM2)
+          CALL OV('X=XY    ', X=W3(I1,2), Y=SURFAC, DIM1=NELEM2)
+          CALL OV('X=XY    ', X=W3(I1,3), Y=SURFAC, DIM1=NELEM2)
         ENDDO
-        CALL OV('X=Y     ' , W3(1,4) , W3 , Z , C , 3*NELEM3)
+        CALL OV('X=Y     ', X=W3(1,4), Y=W3, DIM1=3*NELEM3)
 !
         CALL ASSVEC(CV1,IKLE3,NPOIN3,NELEM3,NELEM3,41,W1,.FALSE.,
      &              LV,MSK,MASKEL,6)
@@ -530,8 +531,8 @@
 !
         ELSE
 !
-          CALL OV('X=X+CY   ',CV1,VN3,VN3, FCOR,NPOIN3)
-          CALL OV('X=X+CY   ',CV2,UN3,UN3,-FCOR,NPOIN3)
+          CALL OV('X=X+CY   ', X=CV1, Y=VN3, C=FCOR, DIM1=NPOIN3)
+          CALL OV('X=X+CY   ', X=CV2, Y=UN3, C=-FCOR, DIM1=NPOIN3)
 !
         ENDIF
 !

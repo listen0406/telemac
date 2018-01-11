@@ -89,6 +89,7 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
       USE INTERFACE_TOMAWAC, EX_SPEINI => SPEINI
+      USE BIEF, ONLY: OV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -132,7 +133,7 @@
 !
       IF(INISPE.EQ.0) THEN
 !
-      CALL OV('X=C     ',F,F,F,0.D0,NPOIN4)
+      CALL OV('X=C     ', X=F, C=0.D0, DIM1=NPOIN4)
 !
 !     ==/ INISPE = 1 /===========================================
 !     IF NON ZERO WIND -E(F): JONSWAP FUNCTION OF THE WIND (AL,FP)

@@ -16,7 +16,7 @@
 !code
 !+  IN THIS EXAMPLE THE FRICTION COEFFICIENT IS CONSTANT
 !+
-!+     CALL OV( 'X=C     ' , FW , X , X , FWCOEF , NPOIN )
+!+     CALL OV('X=C     ', X=FW, C=FWCOEF, DIM1=NPOIN)
 !
 !history  J-M HERVOUET (LNH)
 !+
@@ -66,7 +66,7 @@
 !
 !  IN THIS EXAMPLE THE FRICTION COEFFICIENT IS CONSTANT
 !
-      CALL OV( 'X=C     ' , FW , X , X , FWCOEF , NPOIN )
+      CALL OV('X=C     ', X=FW, C=FWCOEF, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

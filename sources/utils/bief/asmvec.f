@@ -65,7 +65,7 @@
 !   INITIALISES VECTOR X TO 1 IF(INIT)
 !-----------------------------------------------------------------------
 !
-      IF(INIT) CALL OV( 'X=C     ' , X , X , X , 1.D0 , NPOIN )
+      IF(INIT) CALL OV('X=C     ', X=X, C=1.D0, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !   ASSEMBLES, CONTRIBUTION OF LOCAL POINTS 1,... TO NDP

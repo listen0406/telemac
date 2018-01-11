@@ -61,6 +61,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : USDPI
+      USE BIEF, ONLY: OV
 !
       USE INTERFACE_TOMAWAC, EX_TRANSF => TRANSF
       IMPLICIT NONE
@@ -97,7 +98,7 @@
       F0=FREQ(1)
       UNSLRF=1.D0/LOG(RAISF)
 !
-      CALL OV('X=C     ',FA,Y,Y,0.D0,NPOIN2*NPLAN*NF)
+      CALL OV('X=C     ', X=FA, C=0.D0, DIM1=NPOIN2*NPLAN*NF)
 !
       DO JF=1,NF
 !

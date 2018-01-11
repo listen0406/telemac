@@ -120,11 +120,11 @@
 !     INITIALISES THE DIAGONAL AND OFF-DIAGONAL TERMS
 !-----------------------------------------------------------------------
 !
-      CALL OV('X=C     ',XAUX(1,1),AD,AD,0.D0,NPOIN)
-      CALL OV('X=CY    ',XAUX(1,2),AD,AD,TETA,NPOIN)
-      CALL OV('X=C     ',XAUX(1,3),AD,AD,0.D0,NPOIN)
+      CALL OV('X=C     ', X=XAUX(1,1), C=0.D0, DIM1=NPOIN)
+      CALL OV('X=CY    ', X=XAUX(1,2), Y=AD, C=TETA, DIM1=NPOIN)
+      CALL OV('X=C     ', X=XAUX(1,3), C=0.D0, DIM1=NPOIN)
 !
-      CALL OV('X=CX    ',AD,AD,AD,1.D0-TETA,NPOIN)
+      CALL OV('X=CX    ',X=AD, C=1.D0-TETA, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !     ADDS TRIDIAGONAL TERMS

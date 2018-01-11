@@ -143,10 +143,10 @@
      &                UNITCOB,PHASCOB)
 !         IF DEPTH READ
           IF(TROUVE(3)) THEN
-            CALL OV('X=Y-Z   ',DZHDT,ZM2,ZM1,0.D0,NPOIN2)
-            CALL OV('X=CX    ',DZHDT,DZHDT,DZHDT,1.D0/(TC2-TC1),NPOIN2)
+            CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+            CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',DZHDT,DZHDT,DZHDT,0.D0,NPOIN2)
+            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
           ENDIF
 !
         ENDIF
@@ -187,8 +187,8 @@
      &                AT, DDC, TM1, TM2, UC1, UC2, VC1, VC2,
      &                ZM1, ZM2, INDIM, 'HAUTEUR', NVHMA, TEXMAB,TROUVE,
      &                UNITMAB,PHASMAB)
-          CALL OV('X=Y-Z   ',DZHDT, ZM2, ZM1, 0.D0, NPOIN2)
-          CALL OV('X=CX    ',DZHDT, DZHDT, DZHDT, 1.D0/(TM2-TM1),NPOIN2)
+          CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+          CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TM2-TM1), DIM1=NPOIN2)
         ENDIF
 !
       ENDIF
@@ -228,13 +228,13 @@
      &                X, Y, NPOIN2, UL, FFORMAT, NBOR, NPTFR,
      &                NPTT, INDIC, 'COURANT', TEXCOB, TROUVE)
         ENDIF
-        CALL OV('X=C     ',DZHDT,DZHDT,DZHDT,0.D0,NPOIN2)
+        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
       ENDIF
 !
       IF(PART.EQ.0) THEN
-        CALL OS('X=Y     ',X=SDEPTH,Y=H_TEL)
-        CALL OV('X=Y     ',UC, U_TEL%R, U_TEL%R, 0.D0, NPOIN2)
-        CALL OV('X=Y     ',VC, V_TEL%R, V_TEL%R, 0.D0, NPOIN2)
+        CALL OS('X=Y     ', X=SDEPTH, Y=H_TEL)
+        CALL OV('X=Y     ', X=UC, Y=U_TEL%R, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC, Y=V_TEL%R, DIM1=NPOIN2)
       ENDIF
 !
 !-----------------------------------------------------------------------

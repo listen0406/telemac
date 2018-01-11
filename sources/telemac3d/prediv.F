@@ -136,8 +136,8 @@
 !         TERME EN D(ZS)/DT (MAIS ATTENTION DSSUDT=(H-HN)/DT)
           CALL VECTOR(T2_01,'=', 'MASVEC          ',IELM2H,-1.D0,DSSUDT,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
-          CALL OV('X=X+Y   ',SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       T2_01%R,T2_01%R,0.D0,NPOIN2)
+          CALL OV('X=X+Y   ', X=SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=T2_01%R, DIM1=NPOIN2)
 !         MANQUE LE TERME EN D(ZF)/DT
         ENDIF
 !

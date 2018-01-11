@@ -111,7 +111,7 @@
       IF(OP(1:8).EQ.'M=M+NF  ') THEN
 !
         IF(TYPDIM.EQ.'Q'.AND.TYPDIN.EQ.'Q') THEN
-          CALL OV( 'X=X+Y   ' , DM , DN , Z , C , SIZDN )
+          CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=SIZDN)
         ELSE
           IF (LNG.EQ.1) WRITE(LU,198) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
           IF (LNG.EQ.2) WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
@@ -178,7 +178,7 @@
 !
       ELSEIF(OP(1:8).EQ.'M=M+TNF ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM , DN , Z , C , SIZDN )
+        CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=SIZDN)
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
@@ -227,7 +227,7 @@
 !
       ELSEIF(OP(1:8).EQ.'M=M+NS  ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM(1,NETAGE+1) , DN , Z , C , SIZDN )
+        CALL OV('X=X+Y   ', X=DM(1,NETAGE+1), Y=DN, DIM1=SIZDN)
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
@@ -280,7 +280,7 @@
 !
       ELSEIF(OP(1:8).EQ.'M=M+TNS ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM(1,NETAGE+1) , DN , Z , C , SIZDN )
+        CALL OV('X=X+Y   ', X=DM(1,NETAGE+1), Y=DN, DIM1=SIZDN)
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !

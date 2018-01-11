@@ -65,6 +65,7 @@
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADZ => GRADZ
       USE DECLARATIONS_SPECIAL
+      USE BIEF, ONLY: OV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -94,10 +95,10 @@
       ILIM = 1
       BETA = 1.D0
 ! INITIALISATION
-      CALL OV( 'X=C     ' ,DXIZ   ,DXIZ  ,DXIZ  ,0.D0,NS)
-      CALL OV( 'X=C     ' ,DYIZ   ,DYIZ  ,DYIZ  ,0.D0,NS)
-      CALL OV( 'X=C     ' ,DSP    ,DSP   ,DSP   ,0.D0,NS)
-      CALL OV( 'X=C     ' ,DSM    ,DSM   ,DSM   ,0.D0,NS)
+      CALL OV('X=C     ', X=DXIZ, C=0.D0, DIM1=NS)
+      CALL OV('X=C     ', X=DYIZ, C=0.D0, DIM1=NS)
+      CALL OV('X=C     ', X=DSP, C=0.D0, DIM1=NS)
+      CALL OV('X=C     ', X=DSM, C=0.D0, DIM1=NS)
       DSZ(1,1:NSEG)=(/(0.D0,I=1,NSEG)/)
       DSZ(2,1:NSEG)=(/(0.D0,I=1,NSEG)/)
 !

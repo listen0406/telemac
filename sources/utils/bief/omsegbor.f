@@ -149,16 +149,22 @@
            IF(IELM1.EQ.13.AND.IELN1.EQ.2) THEN
 !            HERE XN(NELEBX,6) IN SEGMENTS POINT 3 IS THE MIDDLE
 !            STORING IN XN  :  1-2  1-3  2-3  2-1  3-1  2-3
-             CALL OV('X=X+Y   ',XM(         1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(         1,2),XN(1,4),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,1),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,2),XN(1,5),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,1),XN(1,3),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,2),XN(1,6),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,1), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,2), Y=XN(1,4),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,1), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,2), Y=XN(1,5),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,1), Y=XN(1,3),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,2), Y=XN(1,6),
+     &               DIM1=NELEB)
            ELSE
 !            HERE XN(NELEBX,2)
-             CALL OV('X=X+Y   ',XM(1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(1,2),XN(1,2),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,2), DIM1=NELEB)
            ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
@@ -166,16 +172,22 @@
 !          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
            IF(IELM1.EQ.13.AND.IELN1.EQ.2) THEN
 !            HERE XN(NELEBX,3)
-             CALL OV('X=X+Y   ',XM(         1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(         1,2),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,1),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,2),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,1),XN(1,3),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,2),XN(1,3),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,1), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,2), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,1), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,2), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,1), Y=XN(1,3),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,2), Y=XN(1,3),
+     &               DIM1=NELEB)
            ELSE
 !            HERE XN(NPTFR,1)
-             CALL OV('X=X+Y   ',XM(1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(1,2),XN(1,1),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,1), DIM1=NELEB)
            ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
@@ -183,12 +195,15 @@
 !          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
            IF(IELM1.EQ.13.AND.IELN1.EQ.2) THEN
 !            HERE XN(NELEBX,3)
-             CALL OV('X=X+Y   ',XM(         1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,1),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,1),XN(1,3),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,1), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,1), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,1), Y=XN(1,3),
+     &               DIM1=NELEB)
            ELSE
 !            HERE XN(NELEBX,1)
-             CALL OV('X=X+Y   ',XM(1,1),XN(1,1),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEB)
            ENDIF
 !
         ELSE
@@ -230,15 +245,21 @@
 !          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
            IF(IELM1.EQ.13.AND.IELN1.EQ.2) THEN
 !            HERE XN(NELEBX,6)
-             CALL OV('X=X+Y   ',XM(         1,1),XN(1,4),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(         1,2),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,1),XN(1,5),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,2),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,1),XN(1,6),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,2),XN(1,3),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,1), Y=XN(1,4),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,2), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,1), Y=XN(1,5),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,2), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,1), Y=XN(1,6),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,2), Y=XN(1,3),
+     &               DIM1=NELEB)
            ELSE
-             CALL OV('X=X+Y   ',XM(1,1),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(1,2),XN(1,1),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,2), DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,1), DIM1=NELEB)
            ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
@@ -246,15 +267,21 @@
 !          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
            IF(IELM1.EQ.13.AND.IELN1.EQ.2) THEN
 !            HERE XN(NELEBX,3)
-             CALL OV('X=X+Y   ',XM(         1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(         1,2),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,1),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,2),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,1),XN(1,3),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,2),XN(1,3),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,1), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,2), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,1), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,2), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,1), Y=XN(1,3),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,2), Y=XN(1,3),
+     &               DIM1=NELEB)
            ELSE
-             CALL OV('X=X+Y   ',XM(1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(1,2),XN(1,1),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,1), DIM1=NELEB)
            ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
@@ -262,11 +289,14 @@
 !          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
            IF(IELM1.EQ.13.AND.IELN1.EQ.2) THEN
 !            HERE XN(NELEBX,3)
-             CALL OV('X=X+Y   ',XM(         1,1),XN(1,1),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(  NSEG11+1,1),XN(1,2),Z,0.D0,NELEB)
-             CALL OV('X=X+Y   ',XM(2*NSEG11+1,1),XN(1,3),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(         1,1), Y=XN(1,1),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(  NSEG11+1,1), Y=XN(1,2),
+     &               DIM1=NELEB)
+             CALL OV('X=X+Y   ', X=XM(2*NSEG11+1,1), Y=XN(1,3),
+     &               DIM1=NELEB)
            ELSE
-             CALL OV('X=X+Y   ',XM(1,1),XN(1,1),Z,0.D0,NELEB)
+             CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEB)
            ENDIF
 !
         ELSE

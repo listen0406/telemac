@@ -211,10 +211,8 @@
 !                           HOWEVER WSCONV IS MODIFIED AFTER BECAUSE WSTAR
 !                           IS COPIED INTO IT, BUT IN FACT SET TO 0. ALSO)
 !
-!     CALL OV ('X=C     ',WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    0.D0, NPOIN2 )
+!     CALL OV('X=C     ',X=WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
+!    &                   C=0.D0, DIM1=NPOIN2)
 !
 !=======================================================================
 !

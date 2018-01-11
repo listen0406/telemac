@@ -401,8 +401,8 @@
      &                       MESH%YEL%R,1  , 0.D0 , NELMAX , NELEM )
       ENDDO
 !
-      CALL OV('X=C     ', MESH%XEL%R , Z , Z , 0.D0 , NELEM )
-      CALL OV('X=C     ', MESH%YEL%R , Z , Z , 0.D0 , NELEM )
+      CALL OV('X=C     ', X=MESH%XEL%R, C=0.D0, DIM1=NELEM)
+      CALL OV('X=C     ', X=MESH%YEL%R, C=0.D0, DIM1=NELEM)
 !
 !
       IF(SPHERI) THEN
@@ -440,7 +440,7 @@
 !    &                         MESH%ZEL%R,1  ,
 !    &                         MESH%ZEL%R,1  , 0.D0 , NELMAX , NELEM )
 !       ENDDO
-!       CALL OV('X=C     ', MESH%ZEL%R , Z , Z , 0.D0 , NELEM )
+!       CALL OV('X=C     ', X=MESH%ZEL%R, C=0.D0, NELEM )
 !     ENDIF
 !
 !-----------------------------------------------------------------------

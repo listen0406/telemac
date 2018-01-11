@@ -306,8 +306,8 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-        CALL OV( 'X=Y+Z   ',ESOMT,ESOMT,ZF_S,C,NPOIN2)
-        CALL OV( 'X=Y+Z   ', ZF  ,   ZR,HDEP,C,NPOIN2)
+        CALL OV('X=Y+Z   ', X=ESOMT, Y=ESOMT, Z=ZF_S, DIM1=NPOIN2)
+        CALL OV('X=Y+Z   ', X=ZF, Y=ZR, Z=HDEP, DIM1=NPOIN2)
 !
 !***********************************************************
 ! PREVIOUS CASE NON MIXED
@@ -399,14 +399,14 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-        CALL OV( 'X=Y+Z   ',ESOMT,ESOMT,ZF_S,C,NPOIN2)
+        CALL OV('X=Y+Z   ', X=ESOMT, Y=ESOMT, Z=ZF_S, DIM1=NPOIN2)
 !
 !       NOTE JMH: THIS WAY OF WRITING THE NEW ZF ENSURES
 !                 THAT ZF ABOVE ZR EVEN WITH TRUNCATION
 !                 ERRORS, IF HDEP >0, THIS IS IMPORTANT
 !
-!       CALL OV( 'X=Y+Z   ' , ZF   ,   ZF, ZF_S, C, NPOIN2)
-        CALL OV( 'X=Y+Z   ' , ZF   ,   ZR, HDEP, C, NPOIN2)
+!       CALL OV('X=Y+Z   ', X=ZF, Y=ZF, Z=ZF_S, DIM1=NPOIN2)
+        CALL OV('X=Y+Z   ', X=ZF, Y=ZR, Z=HDEP, DIM1=NPOIN2)
 !
       ENDIF
 !

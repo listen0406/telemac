@@ -88,7 +88,7 @@
 !+        V7P3
 !+   Now two options, 1 as before, 2: final volumes changed to get an
 !+   exact mass-conservation of tracer. 2 should not be mixed with other
-!+   advection schemes (they would give mass errors). 
+!+   advection schemes (they would give mass errors).
 !+   The sum of the new volumes is equal to the sum of the old volumes,
 !+   so the mass balance of water is unchanged (and anyway is computed
 !+   with the depths which are unchanged).
@@ -324,11 +324,11 @@
 !
 !     INITIAL VALUE OF TRACER = FN
 !
-      CALL OV ('X=Y     ',FC,FN,FN,C,NPOIN3)
+      CALL OV('X=Y     ', X=FC, Y=FN, DIM1=NPOIN3)
 !
 !     VOLU2 WILL BE THE VOLUME CHANGING PROGRESSIVELY FROM VOLUN TO VOLU
 !
-      CALL OS ('X=Y     ',X=SVOLU2,Y=SVOLUN)
+      CALL OS('X=Y     ', X=SVOLU2, Y=SVOLUN)
 !
 !     VOLU2 ASSEMBLED IN PARALLEL
 !

@@ -114,7 +114,7 @@
             IF(LNG.EQ.1) WRITE(LU,400)
             IF(LNG.EQ.2) WRITE(LU,401)
           ENDIF
-          CALL OV( 'X=Y-Z   ' , H , S , ZF , 0.D0 , NPOIN )
+          CALL OV('X=Y-Z   ', X=H, Y=S, Z=ZF, DIM1=NPOIN)
         ELSE
           IF (LISTI) THEN
             IF(LNG.EQ.1) WRITE(LU,420)
@@ -150,7 +150,7 @@
         IF(ALIRE(12).EQ.1.AND.TROUVE(12).EQ.0) THEN
           IF(LNG.EQ.1) WRITE(LU,900)
           IF(LNG.EQ.2) WRITE(LU,901)
-          CALL OV( 'X=C     ' , HW , U , V , 0.D0 , NPOIN )
+          CALL OV('X=C     ', X=HW, C=0.D0, DIM1=NPOIN)
         ENDIF
 !
 900     FORMAT(1X,'CALCUL PRECEDENT SANS LA HAUTEUR DE HOULE : ON',
@@ -161,7 +161,7 @@
         IF(ALIRE(13).EQ.1.AND.TROUVE(13).EQ.0) THEN
           IF(LNG.EQ.1) WRITE(LU,902)
           IF(LNG.EQ.2) WRITE(LU,903)
-          CALL OV( 'X=C     ' , TW , U , V , 0.D0 , NPOIN )
+          CALL OV('X=C     ', X=TW, C=0.D0, DIM1=NPOIN)
         ENDIF
 902     FORMAT(1X,'CALCUL PRECEDENT SANS LA PERIODE DE HOULE : ON',
      &          ' PREND ZERO')
@@ -171,7 +171,7 @@
         IF(ALIRE(14).EQ.1.AND.TROUVE(14).EQ.0) THEN
           IF(LNG.EQ.1) WRITE(LU,902)
           IF(LNG.EQ.2) WRITE(LU,903)
-          CALL OV( 'X=C     ' , THETAW , U , V , 90.D0  , NPOIN )
+          CALL OV('X=C     ', X=THETAW, C=90.D0, DIM1=NPOIN)
         ENDIF
       ENDIF
 !909   FORMAT(1X,'CALCUL PRECEDENT SANS ANGLE DE HOULE : ON',
@@ -228,9 +228,9 @@
 411       FORMAT(1X,'BATHYMETRY COMPUTED FROM WATER DEPTH',
      &         /,1X,'AND SURFACE ELEVATION')
           ENDIF
-          CALL OV( 'X=Y-Z   ' , ZF , S , H , 0.D0 , NPOIN )
+          CALL OV('X=Y-Z   ', X=ZF, Y=S, Z=H, DIM1=NPOIN)
         ELSE
-          CALL  OV( 'X=C     ' , ZF , ZF, ZF, 0.D0 , NPOIN )
+          CALL OV('X=C     ', X=ZF, C=0.D0, DIM1=NPOIN)
           IF(LNG.EQ.1) WRITE(LU,960)
           IF(LNG.EQ.2) WRITE(LU,961)
         ENDIF

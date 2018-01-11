@@ -182,14 +182,14 @@
 !
         IF(INIT) THEN
           XMAX = HUGE(100.D0)
-          CALL OV('X=C     ',VEC%R,VEC%R,VEC%R,XMAX,
-     &            VEC%MAXDIM1*VEC%DIM2)
+          CALL OV('X=C     ', X=VEC%R, C=XMAX,
+     &            DIM1=VEC%MAXDIM1*VEC%DIM2)
         ENDIF
 !
         IF(MODASS .EQ.3) THEN
           ALLOCATE(VEC%E(VEC%MAXDIM1*VEC%DIM2),STAT=ERR)
-          CALL OV('X=C     ',VEC%E,VEC%E,VEC%E,0.D0,
-     &          VEC%MAXDIM1*VEC%DIM2)
+          CALL OV('X=C     ', X=VEC%E, C=0.D0,
+     &            DIM1=VEC%MAXDIM1*VEC%DIM2)
         ENDIF
 !
 !

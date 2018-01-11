@@ -56,6 +56,7 @@
       USE INTERFACE_TELEMAC2D, EX_GRADNODT => GRADNODT
       USE DECLARATIONS_TELEMAC2D, ONLY: DEBUG
       USE DECLARATIONS_SPECIAL
+      USE BIEF, ONLY: OV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -80,9 +81,9 @@
 !
 !     INITIALISES THE HERMITIAN NODAL GRADIENTS
 !
-      CALL OV( 'X=0     ' ,CE,CE,CE,0.D0 ,NS)
-      CALL OV( 'X=0     ' ,DX,DX,DX,0.D0 ,NS)
-      CALL OV( 'X=0     ' ,DY,DY,DY,0.D0 ,NS)
+      CALL OV('X=0     ',X=CE, DIM1=NS)
+      CALL OV('X=0     ',X=DX, DIM1=NS)
+      CALL OV('X=0     ',X=DY, DIM1=NS)
 !
 !     LOOP ON GLOBAL LIST OF TRIANGLES
 !

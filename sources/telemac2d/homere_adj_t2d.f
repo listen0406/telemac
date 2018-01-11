@@ -190,8 +190,8 @@
       RSTART=.TRUE.
 !
       IF(OPTID.NE.0) THEN
-        CALL OV('X=C     ',GRADJ%R  , GRADJ%R  , GRADJ%R  ,0.D0,NPARAM)
-        CALL OV('X=C     ',GRADJN%R , GRADJN%R , GRADJN%R ,0.D0,NPARAM)
+        CALL OV('X=C     ', X=GRADJ%R, C=0.D0, DIM1=NPARAM)
+        CALL OV('X=C     ', X=GRADJN%R, C=0.D0, DIM1=NPARAM)
       ENDIF
 !
 !======================================================================
@@ -524,7 +524,7 @@
 !       INITIALISES THE GRADIENT WHICH WILL BE COMPUTED
 !       BY PROPAG_ADJ
 !
-        CALL OV('X=C     ',GRADJ%R,GRADJ%R,GRADJ%R,0.D0,NPARAM)
+        CALL OV('X=C     ', X=GRADJ%R, C=0.D0, DIM1=NPARAM)
 !
 !       SERIES OF ADJOINT SYSTEMS
 !
@@ -587,7 +587,7 @@
 !  COST FUNCTION AND GRADIENT AT PREVIOUS ITERATION
 !
       JCOUTN=JCOUT1
-      CALL OV( 'X=Y     ' , GRADJN%R , GRADJ%R, GRADJ%R , C , NPARAM )
+      CALL OV('X=Y     ', X=GRADJN%R, Y=GRADJ%R, DIM1=NPARAM)
 !
       GOTO 95
 !

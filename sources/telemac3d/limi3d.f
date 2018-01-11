@@ -307,7 +307,7 @@
 !
 !     DEFAULT: VALUE GIVEN IN STEERING FILE
 !
-      CALL OV('X=C     ',RUGOL%R,RUGOL%R,RUGOL%R,RUGOL0,NPTFR2*NPLAN)
+      CALL OV('X=C     ', X=RUGOL%R, C=RUGOL0, DIM1=NPTFR2*NPLAN)
 !
 !======================================================================
 ! DEFAULT BOUNDARY CONDITION TYPES AND VALUES FOR THE

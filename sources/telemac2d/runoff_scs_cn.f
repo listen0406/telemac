@@ -88,14 +88,14 @@
 !
 !     INITIALIZATION
       IF(LT.EQ.1)THEN
-        CALL OV('X=C     ',T5%R,T5%R,T5%R,0.D0,NPOIN)
-        CALL OV('X=C     ',T6%R,T6%R,T6%R,0.D0,NPOIN)
-        CALL OV('X=C     ',T7%R,T7%R,T7%R,0.D0,NPOIN)
-        CALL OV('X=C     ',ACCROF_OLD%R,ACCROFF,ACCROFF,0.D0,NPOIN)
+        CALL OV('X=C     ', X=T5%R, C=0.D0, DIM1=NPOIN)
+        CALL OV('X=C     ', X=T6%R, C=0.D0, DIM1=NPOIN)
+        CALL OV('X=C     ', X=T7%R, C=0.D0, DIM1=NPOIN)
+        CALL OV('X=C     ', X=ACCROF_OLD%R, C=0.D0, DIM1=NPOIN)
       ENDIF
-      CALL OV('X=C     ',ACCIA,ACCIA,ACCIA,0.D0,NPOIN)
-      CALL OV('X=C     ',ACCFA,ACCFA,ACCFA,0.D0,NPOIN)
-      CALL OV('X=C     ',ACCROFF,ACCROFF,ACCROFF,0.D0,NPOIN)
+      CALL OV('X=C     ', X=ACCIA, C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', X=ACCFA, C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', X=ACCROFF, C=0.D0, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !
@@ -299,8 +299,8 @@
 !             IN THE EXAMPLE BELOW CN IS READ FROM PRIVE%ADR(1)%P%R:
 !
 !      IF(LT.EQ.1) THEN
-!        CALL OV('X=Y     ',CN%R,PRIVE%ADR(1)%P%R,PRIVE%ADR(1)%P%R,
-!     &                     0.D0,NPOIN)
+!        CALL OV('X=Y     ',X=CN%R,PRIVE%ADR(1)%P%R, Y=PRIVE%ADR(1)%P%R,
+!     &                     DIM1=NPOIN)
 !      ENDIF
 !
 !     CHECK THAT CN IS NOT GREATER THAN 100
@@ -501,7 +501,7 @@
 !
 !     ACCUMULATED RAINFALL AT TIME AT (ACCRF), M (ACCRF STOCKED IN  T7)
 !     ACCRF = ACCRF + RFM
-      CALL OV('X=X+C   ',T7%R,T7%R,T7%R,RFM,NPOIN)
+      CALL OV('X=X+C   ', X=T7%R, C=RFM, DIM1=NPOIN)
 !
 !     ACCUMULATED INITIAL ABSTRACTION AT TIME AT (ACCIA), M
 !
@@ -528,8 +528,8 @@
 !
 !     ACCUMULATED RUNOFF AT TIME AT (ACCROFF), M
 !     ACCROFF = ACCRF (=T7) - ACCIA - ACCFA
-      CALL OV('X=Y-Z   ',ACCROFF,T7%R,ACCIA,0.D0,NPOIN)
-      CALL OV('X=X-Y   ',ACCROFF,ACCFA,ACCFA,0.D0,NPOIN)
+      CALL OV('X=Y-Z   ', X=ACCROFF, Y=T7%R, Z=ACCIA, DIM1=NPOIN)
+      CALL OV('X=X-Y   ', X=ACCROFF, Y=ACCFA, DIM1=NPOIN)
 !
 !     HYETOGRAPH RAIN_MPS_GEO, M/S
       DO I=1,NPOIN
@@ -550,7 +550,7 @@
 !-----------------------------------------------------------------------
 !
 !     KEEP ACCROFF IN ACCROF_OLD
-      CALL OV('X=Y     ',ACCROF_OLD%R,ACCROFF,ACCROFF,0.D0,NPOIN)
+      CALL OV('X=Y     ', X=ACCROF_OLD%R, Y=ACCROFF, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

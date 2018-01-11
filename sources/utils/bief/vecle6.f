@@ -74,7 +74,7 @@
 !
 !  INITIALISES V AT 0
 !
-      CALL OV( 'X=C     ' , V , Y , Z , 0.D0 , NPOIN )
+      CALL OV('X=C     ', X=V, C=0.D0, DIM1=NPOIN)
 !
 !  SCALAR MODE
 !

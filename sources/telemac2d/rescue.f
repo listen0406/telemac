@@ -79,7 +79,7 @@
      &         /,1X,'         SANS LA VITESSE U, ON LA PREND NULLE')
 191     FORMAT(1X,'RESCUE : PREVIOUS COMPUTATION RESULTS FILE',
      &         /,1X,'         WITHOUT VELOCITY U, WE FIX IT TO ZERO')
-        CALL OV( 'X=C     ' , U , U , U , 0.D0 , NPOIN )
+        CALL OV('X=C     ', X=U, C=0.D0, DIM1=NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -93,7 +93,7 @@
      &         /,1X,'         SANS LA VITESSE V, ON LA PREND NULLE')
 201     FORMAT(1X,'RESCUE : PREVIOUS COMPUTATION RESULTS FILE',
      &         /,1X,'         WITHOUT VELOCITY V, WE FIX IT TO ZERO')
-        CALL OV( 'X=C     ' , V , V , V , 0.D0 , NPOIN )
+        CALL OV('X=C     ', X=V, C=0.D0, DIM1=NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -108,7 +108,7 @@
      &         /,1X,'         ET LA SURFACE LIBRE')
 401       FORMAT(1X,'RESCUE : WATER DEPTH COMPUTED WITH BATHYMETRY',
      &         /,1X,'         AND SURFACE ELEVATION')
-          CALL OV( 'X=Y-Z   ' , H , S , ZF , 0.D0 , NPOIN )
+          CALL OV('X=Y-Z   ', X=H, Y=S, Z=ZF, DIM1=NPOIN)
         ELSE
           IF(LNG.EQ.1) WRITE(LU,420)
           IF(LNG.EQ.2) WRITE(LU,421)

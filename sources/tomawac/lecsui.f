@@ -227,14 +227,14 @@
 !        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),F(1,1,I),NPOIN2,
         CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
-        CALL OV('X=Y     ',DEPTH,TRA01(       1:  NPOIN2),Z,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=DEPTH, Y=TRA01(1:NPOIN2), DIM1=NPOIN2)
 
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TM1=AT
         TM2=AT
-        CALL OV( 'X=Y     ' , ZM1 , DEPTH , Z , 0.D0   , NPOIN2)
-        CALL OV( 'X=Y     ' , ZM2 , DEPTH , Z , 0.D0   , NPOIN2)
-        CALL OV( 'X=C     ' , DZHDT , DEPTH , Z , 0.D0 , NPOIN2)
+        CALL OV('X=Y     ', X=ZM1, Y=DEPTH, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=ZM2, Y=DEPTH, DIM1=NPOIN2)
+        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
       ELSE
         CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
@@ -256,29 +256,33 @@
       ENDIF
 !
       IF(COURAN) THEN
-        CALL OV('X=Y     ',UC,TRA01(       1:  NPOIN2),Z,0.D0,NPOIN2)
-        CALL OV('X=Y     ',VC,TRA01(NPOIN2+1:2*NPOIN2),Z,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=UC, Y=TRA01(       1:  NPOIN2),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC, Y=TRA01(NPOIN2+1:2*NPOIN2),
+     &          DIM1=NPOIN2)
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TC1=AT
         TC2=AT
-        CALL OV( 'X=Y     ' , UC1 , UC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , UC2 , UC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VC1 , VC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VC2 , VC , Z , 0.D0 , NPOIN2)
+        CALL OV('X=Y     ', X=UC1, Y=UC, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=UC2, Y=UC, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC1, Y=VC, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC2, Y=VC, DIM1=NPOIN2)
       ENDIF
 !
       IF(VENT) THEN
-        CALL OV('X=Y     ',UV,TRA01(2*NPOIN2+1:3*NPOIN2),Z,0.D0,NPOIN2)
-        CALL OV('X=Y     ',VV,TRA01(3*NPOIN2+1:4*NPOIN2),Z,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=UV, Y=TRA01(2*NPOIN2+1:3*NPOIN2),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VV, Y=TRA01(3*NPOIN2+1:4*NPOIN2),
+     &          DIM1=NPOIN2)
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TV1=AT
         TV2=AT
         IF (WAC_FILES(WACVEB)%NAME.NE.' '.OR.
      &      WAC_FILES(WACVEF)%NAME.NE.' ') THEN
-          CALL OV( 'X=Y     ' , UV1 , UV , Z , 0.D0 , NPOIN2)
-          CALL OV( 'X=Y     ' , UV2 , UV , Z , 0.D0 , NPOIN2)
-          CALL OV( 'X=Y     ' , VV1 , VV , Z , 0.D0 , NPOIN2)
-          CALL OV( 'X=Y     ' , VV2 , VV , Z , 0.D0 , NPOIN2)
+          CALL OV('X=Y     ', X=UV1, Y=UV, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=UV2, Y=UV, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV1, Y=VV, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV2, Y=VV, DIM1=NPOIN2)
         ENDIF
       ENDIF
 !

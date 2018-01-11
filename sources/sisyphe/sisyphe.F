@@ -151,12 +151,12 @@
 !+   by the INTERFACE_PARALLEL
 !
 !
-!history  N. HUYBRECHTS & P. TASSI 
+!history  N. HUYBRECHTS & P. TASSI
 !+        December 2017
 !+        V7P3
 !+   Correction of input argument for the subroutine TASSEMENT_2
 !+   ES replaced by ES_VASE
-!                     
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -794,11 +794,11 @@
 !         OPERATES ONLY ON THE (1:NPOIN) RANGE OF THE TELEMAC FIELDS
 !         IT IS A HIDDEN DISCRETISATION CHANGE
 !
-          CALL OV( 'X=Y     ', U2D%R, U_TEL%R, U_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ', V2D%R, V_TEL%R, V_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ', HN%R , H_TEL%R, H_TEL%R, 0.D0, NPOIN)
+          CALL OV('X=Y     ', X=U2D%R, Y=U_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=V2D%R, Y=V_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=HN%R, Y=H_TEL%R, DIM1=NPOIN)
 !         BOTTOM GIVEN BY CALLING PROGRAMME
-          CALL OS( 'X=Y     ', X=ZF,Y=ZF_TEL)
+          CALL OS('X=Y     ', X=ZF, Y=ZF_TEL)
 !
 !         CLIPS NEGATIVE DEPTHS
 !
@@ -1283,9 +1283,9 @@
 !         OPERATES ONLY ON THE (1:NPOIN) RANGE OF THE TELEMAC FIELDS
 !         IT IS A HIDDEN DISCRETISATION CHANGE
 !
-          CALL OV( 'X=Y     ',U2D%R, U_TEL%R, U_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ',V2D%R, V_TEL%R, V_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ', HN%R, H_TEL%R, H_TEL%R, 0.D0, NPOIN)
+          CALL OV('X=Y     ', X=U2D%R, Y=U_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=V2D%R, Y=V_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=HN%R, Y=H_TEL%R, DIM1=NPOIN)
 !         ADDED BY JMH 01/07/2004 (ZF MAY BE MODIFIED BY CALLING PROGRAM)
           CALL OS('X=Y     ', X=ZF, Y=ZF_TEL)
 !         ELAY MUST BE UPDATED CONSEQUENTLY (ADDED BY JMH 02/05/2014)
@@ -1927,7 +1927,7 @@
 !       SENDS THE NEW ZF TO TELEMAC-2D OR 3D
 !
         IF(CODE(1:7).EQ.'TELEMAC') THEN
-          CALL OV ('X=Y     ', ZF_TEL%R, ZF%R, ZF%R, 0.D0, NPOIN)
+          CALL OV ('X=Y     ', X=ZF_TEL%R, Y=ZF%R, DIM1=NPOIN)
         ENDIF
 !
 !       THE SUBROUTINE VALIDA FROM THE LIBRARY IS STANDARD

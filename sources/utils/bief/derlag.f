@@ -176,8 +176,8 @@
 !
           ENDIF
 !
-          CALL OV( 'X=Y     ' , XLAG(1,ILAG) , X , Z , C , NPOIN )
-          CALL OV( 'X=Y     ' , YLAG(1,ILAG) , Y , Z , C , NPOIN )
+          CALL OV('X=Y     ', X=XLAG(1,ILAG), Y=X, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=YLAG(1,ILAG), Y=Y, DIM1=NPOIN)
 !
         ELSEIF(LT.GT.DEBLAG(ILAG).AND.LT.LE.FINLAG(ILAG)) THEN
 !
@@ -232,8 +232,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL OV( 'X=C     ' , RESUX , Y , Z , 0.D0 , NPOIN )
-      CALL OV( 'X=C     ' , RESUY , Y , Z , 0.D0 , NPOIN )
+      CALL OV('X=C     ', X=RESUX, C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', X=RESUY, C=0.D0, DIM1=NPOIN)
       LTT=0
       JLAG=1
       DO ILAG=1,NLAG
@@ -243,8 +243,8 @@
         ENDIF
       ENDDO
       IF(LTT.NE.0) THEN
-        CALL OV( 'X=Y-Z   ' , RESUX , XLAG(1,JLAG) , X , C , NPOIN )
-        CALL OV( 'X=Y-Z   ' , RESUY , YLAG(1,JLAG) , Y , C , NPOIN )
+        CALL OV('X=Y-Z   ', X=RESUX, Y=XLAG(1,JLAG), Z=X, DIM1=NPOIN)
+        CALL OV('X=Y-Z   ', X=RESUY, Y=YLAG(1,JLAG), Z=Y, DIM1=NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------

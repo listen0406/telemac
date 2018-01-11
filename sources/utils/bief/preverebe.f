@@ -86,17 +86,17 @@
 !
 !     OFF-DIAGONAL
 !
-      CALL OV('X=C     ',XAUX(1,1),AD,AD,0.D0,NPOIN)
-      CALL OV('X=C     ',XAUX(1,3),AD,AD,0.D0,NPOIN)
+      CALL OV('X=C     ', X=XAUX(1,1), C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', XAUX(1,3), C=0.D0, DIM1=NPOIN)
 !
 !     DIAGONAL
 !
       IF(TYPDIA(1:1).EQ.'0') THEN
-        CALL OV('X=C     ',XAUX(1,2),AD,AD,0.D0,NPOIN)
+        CALL OV('X=C     ', X=XAUX(1,2), C=0.D0, DIM1=NPOIN)
       ELSEIF(TYPDIA(1:1).EQ.'I') THEN
-        CALL OV('X=C     ',XAUX(1,2),AD,AD,1.D0,NPOIN)
+        CALL OV('X=C     ', X=XAUX(1,2), C=1.D0, DIM1=NPOIN)
       ELSEIF(TYPDIA(1:1).EQ.'Q') THEN
-        CALL OV('X=Y     ',XAUX(1,2),AD,AD,0.D0,NPOIN)
+        CALL OV('X=Y     ', X=XAUX(1,2), C=0.D0, DIM1=NPOIN)
       ELSE
         WRITE(LU,*) TYPDIA
         IF(LNG.EQ.1) WRITE(LU,*) 'DIAGONALE INCONNUE DANS PREVEREBE'

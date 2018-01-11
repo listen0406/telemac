@@ -471,8 +471,8 @@
           ENDDO
 !         IN 4D, STARTING F OF POINTS (T9=FCONV)
           IF(AYA4D) THEN
-            CALL OV('X=C     ',T9%R,T9%R,T9%R,
-     &              FREQ%R(JF),NPOIN2*NPLAN)
+            CALL OV('X=C     ', X=T9%R, C=FREQ%R(JF),
+     &              DIM1=NPOIN2*NPLAN)
           ENDIF
           CALL GTSH41(SHP%R,SHZ%R,SHF%R,WCONV%R,FRCONV%R,
      &                ELT,ETA,FRE,IKLE2%I,MESH%ELTCAR%I,

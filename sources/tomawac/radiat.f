@@ -73,15 +73,15 @@
 !
       USE BIEF
 !
-! TF:      
-!    TRUC : On indexe par un les variables rentrantes car on les aurait aussi par 
+! TF:
+!    TRUC : On indexe par un les variables rentrantes car on les aurait aussi par
 !    declaration tomawac.  CG1, XK1, CGSUC1, et  FX1,FY1 ne devraient pas venir par l'appel
-!    On peut faire plus propre mais il y a peut être qqchse de caché !!!         
+!    On peut faire plus propre mais il y a peut être qqchse de caché !!!
 !    TRICK: variables CG1, XK1, CGSUC1, and  FX1,FY1 should come from declaration_telemac
 !    without the index 1 and not from the call. we could make it cleaner
 !    but there night be something hidden.
-      
-      USE DECLARATIONS_TOMAWAC  
+
+      USE DECLARATIONS_TOMAWAC
 !
       USE INTERFACE_TOMAWAC, EX_RADIAT => RADIAT
       IMPLICIT NONE
@@ -152,37 +152,37 @@
       CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,
      &            ST0,ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &            ASSPAR=.TRUE.)
-      CALL OS('X=1/Y   ',X=ST0,Y=ST0)
+      CALL OS('X=1/Y   ', X=ST0, Y=ST0)
 !
 !     DERIVATIVE IN X
 !
-      CALL OV('X=Y     ',T4,SXX,T3,C,NPOIN2)
+      CALL OV('X=Y     ', X=T4, Y=SXX, DIM1=NPOIN2)
       CALL VECTOR
      & (ST1,'=','GRADF          X',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=Y     ',T4,SXY,T3,C,NPOIN2)
+      CALL OV('X=Y     ', X=T4, Y=SXY, DIM1=NPOIN2)
       CALL VECTOR
      & (ST2,'=','GRADF          X',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=YZ    ',DSXXDX, T1, T0, C, NPOIN2)
-      CALL OV('X=YZ    ',DSXYDX, T2, T0, C, NPOIN2)
+      CALL OV('X=YZ    ', X=DSXXDX, Y=T1, Z=T0, DIM1=NPOIN2)
+      CALL OV('X=YZ    ', X=DSXYDX, Y=T2, Z=T0, DIM1=NPOIN2)
 !
 !     DERIVATIVE IN Y
 !
-      CALL OV('X=Y     ',T4,SYY,T3,C,NPOIN2)
+      CALL OV('X=Y     ', X=T4, Y=SYY, DIM1=NPOIN2)
       CALL VECTOR
      & (ST1,'=','GRADF          Y',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=Y     ',T4,SXY,T3,C,NPOIN2)
+      CALL OV('X=Y     ', X=T4, Y=SXY, DIM1=NPOIN2)
       CALL VECTOR
      & (ST2,'=','GRADF          Y',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=YZ    ',DSYYDY, T1, T0, C, NPOIN2)
-      CALL OV('X=YZ    ',DSXYDY, T2, T0, C, NPOIN2)
+      CALL OV('X=YZ    ', X=DSYYDY, Y=T1, Z=T0, DIM1=NPOIN2)
+      CALL OV('X=YZ    ', X=DSXYDY, Y=T2, Z=T0, DIM1=NPOIN2)
 !
 !     COMPUTES THE DRIVING FORCES FOR WAVE-INDUCED CURRENTS
 !

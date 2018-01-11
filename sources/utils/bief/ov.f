@@ -2,7 +2,7 @@
                      SUBROUTINE OV
 !                    *************
 !
-     & ( OP , X , Y , Z , C , NPOIN )
+     & ( OP , X , Y , Z , C , DIM1 )
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -81,7 +81,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| A GIVEN CONSTANT
-!| NPOIN          |-->| SIZE OF VECTORS
+!| DIM1          |-->| SIZE OF VECTORS
 !| OP             |-->| STRING INDICATING THE OPERATION TO BE DONE
 !| X              |<--| RESULTING VECTOR
 !| Y              |-->| TO BE USED IN THE OPERATION
@@ -93,9 +93,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN),Z(NPOIN),C
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN)
+      INTEGER, INTENT(IN)             :: DIM1
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN)    :: Y(DIM1),Z(DIM1),C
+      DOUBLE PRECISION, INTENT(INOUT) :: X(DIM1)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -112,7 +112,7 @@
 !
         CASE('C     ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C
         ENDDO
 !
@@ -120,7 +120,7 @@
 !
         CASE('0     ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = 0.D0
         ENDDO
 !
@@ -128,7 +128,7 @@
 !
         CASE('Y     ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I)
         ENDDO
 !
@@ -136,7 +136,7 @@
 !
         CASE('+Y    ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I)
         ENDDO
 !
@@ -144,7 +144,7 @@
 !
         CASE('-Y    ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = - Y(I)
         ENDDO
 !
@@ -152,7 +152,7 @@
 !
         CASE('1/Y   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = 1.D0/Y(I)
         ENDDO
 !
@@ -160,7 +160,7 @@
 !
         CASE('Y+Z   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I) + Z(I)
         ENDDO
 !
@@ -168,7 +168,7 @@
 !
         CASE('Y-Z   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I) - Z(I)
         ENDDO
 !
@@ -176,7 +176,7 @@
 !
         CASE('YZ    ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I) * Z(I)
         ENDDO
 !
@@ -184,7 +184,7 @@
 !
         CASE('-YZ   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = - Y(I) * Z(I)
         ENDDO
 !
@@ -192,7 +192,7 @@
 !
         CASE('XY    ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) * Y(I)
         ENDDO
 !
@@ -200,7 +200,7 @@
 !
         CASE('X+YZ  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) + Y(I) * Z(I)
         ENDDO
 !
@@ -208,7 +208,7 @@
 !
         CASE('X-YZ  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) - Y(I) * Z(I)
         ENDDO
 !
@@ -216,7 +216,7 @@
 !
         CASE('CXY   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
            X(I) = C * X(I) * Y(I)
         ENDDO
 !
@@ -224,7 +224,7 @@
 !
         CASE('CYZ   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C * Y(I) * Z(I)
         ENDDO
 !
@@ -232,7 +232,7 @@
 !
         CASE('CXYZ  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C * X(I) * Y(I) * Z(I)
         ENDDO
 !
@@ -240,7 +240,7 @@
 !
         CASE('X+CYZ ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) + C * Y(I) * Z(I)
         ENDDO
 !
@@ -248,7 +248,7 @@
 !
         CASE('Y/Z   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I) / Z(I)
         ENDDO
 !
@@ -256,7 +256,7 @@
 !
         CASE('CY/Z  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C*Y(I) / Z(I)
         ENDDO
 !
@@ -264,7 +264,7 @@
 !
         CASE('CXY/Z ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C*X(I)*Y(I) / Z(I)
         ENDDO
 !
@@ -272,7 +272,7 @@
 !
         CASE('X+CY/Z')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) + C * Y(I) / Z(I)
         ENDDO
 !
@@ -280,7 +280,7 @@
 !
         CASE('X+Y   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) + Y(I)
         ENDDO
 !
@@ -288,7 +288,7 @@
 !
         CASE('X-Y   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) - Y(I)
         ENDDO
 !
@@ -296,7 +296,7 @@
 !
         CASE('CX    ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C * X(I)
         ENDDO
 !
@@ -304,7 +304,7 @@
 !
         CASE('CY    ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C * Y(I)
         ENDDO
 !
@@ -312,7 +312,7 @@
 !
         CASE('Y+CZ  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I) + C * Z(I)
         ENDDO
 !
@@ -320,7 +320,7 @@
 !
         CASE('X+CY  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) + C * Y(I)
         ENDDO
 !
@@ -328,7 +328,7 @@
 !
         CASE('SQR(Y)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = SQRT(Y(I))
         ENDDO
 !
@@ -336,7 +336,7 @@
 !
         CASE('ABS(Y)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = ABS(Y(I))
         ENDDO
 !
@@ -344,7 +344,7 @@
 !
         CASE('N(Y,Z)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = SQRT( Y(I)**2 + Z(I)**2 )
         ENDDO
 !
@@ -352,7 +352,7 @@
 !
         CASE('Y+C   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = Y(I) + C
         ENDDO
 !
@@ -360,7 +360,7 @@
 !
         CASE('X+C   ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = X(I) + C
         ENDDO
 !
@@ -368,7 +368,7 @@
 !
         CASE('Y**C  ')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           IF(Y(I).GE.0.D0) THEN
             X(I) = Y(I)**C
           ELSE
@@ -385,7 +385,7 @@
 !
         CASE('COS(Y)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = COS(Y(I))
         ENDDO
 !
@@ -393,7 +393,7 @@
 !
         CASE('SIN(Y)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = SIN(Y(I))
         ENDDO
 !
@@ -401,7 +401,7 @@
 !
         CASE('ATN(Y)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = ATAN(Y(I))
         ENDDO
 !
@@ -409,7 +409,7 @@
 !
         CASE('A(Y,Z)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = ATAN2(Y(I),Z(I))
         ENDDO
 !
@@ -417,7 +417,7 @@
 !
         CASE('+(Y,C)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = MAX(Y(I),C)
         ENDDO
 !
@@ -425,7 +425,7 @@
 !
         CASE('-(Y,C)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = MIN(Y(I),C)
         ENDDO
 !
@@ -433,7 +433,7 @@
 !
         CASE('+(Y,Z)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = MAX(Y(I),Z(I))
         ENDDO
 !
@@ -441,7 +441,7 @@
 !
         CASE('-(Y,Z)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = MIN(Y(I),Z(I))
         ENDDO
 !
@@ -449,7 +449,7 @@
 !
         CASE('YIFZ<C')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           IF ( Z(I).LT.C ) X(I) = Y(I)
         ENDDO
 !
@@ -457,7 +457,7 @@
 !
         CASE('C(Y-Z)')
 !
-        DO I=1,NPOIN
+        DO I=1,DIM1
           X(I) = C*(Y(I)-Z(I))
         ENDDO
 !

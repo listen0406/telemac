@@ -111,32 +111,40 @@
       IPOIN2 = NPOIN2*(IPLAN2-IPLAN1)
 !
       IF(NFONC.GE.1) THEN
-      CALL OV('X=Y+Z   ',TRA01,F1(1,IPLAN1+1),F1(1,IPLAN1),0.D0,IPOIN2)
+      CALL OV('X=Y+Z   ', X=TRA01, Y=F1(1,IPLAN1+1), Z=F1(1,IPLAN1),
+     &        DIM1=IPOIN2)
       ENDIF
       IF(NFONC.EQ.2) THEN
-      CALL OV('X=Y+Z   ',TRA02,F2(1,IPLAN1+1),F2(1,IPLAN1),0.D0,IPOIN2)
+      CALL OV('X=Y+Z   ', X=TRA02, Y=F2(1,IPLAN1+1), Z=F2(1,IPLAN1),
+     &        DIM1=IPOIN2)
       ENDIF
-      CALL OV('X=Y-Z   ',TRA03,Z(1,IPLAN1+1),Z(1,IPLAN1),0.D0,IPOIN2)
+      CALL OV('X=Y-Z   ', X=TRA03, Y=Z(1,IPLAN1+1), Z=Z(1,IPLAN1),
+     &        DIM1=IPOIN2)
 !
-      IF(NFONC.GE.1) CALL OV('X=YZ    ',FINT1,TRA01,TRA03,0.D0,NPOIN2)
-      IF(NFONC.EQ.2) CALL OV('X=YZ    ',FINT2,TRA02,TRA03,0.D0,NPOIN2)
+      IF(NFONC.GE.1) CALL OV('X=YZ    ', X=FINT1, Y=TRA01, Z=TRA03,
+     &                       DIM1=NPOIN2)
+      IF(NFONC.EQ.2) CALL OV('X=YZ    ', X=FINT2, Y=TRA02, Z=TRA03,
+     &                       DIM1=NPOIN2)
 !
       IF(IPLAN2-IPLAN1.GE.2) THEN
         IF(NFONC.GE.1) THEN
         DO IP = 2,IPLAN2-IPLAN1
-          CALL OV('X=X+YZ  ',FINT1,TRA01(1,IP),TRA03(1,IP),0.D0,NPOIN2)
+          CALL OV('X=X+YZ  ', X=FINT1, Y=TRA01(1,IP), Z=TRA03(1,IP),
+     &            DIM1=NPOIN2)
         END DO
         ENDIF
         IF(NFONC.EQ.2) THEN
         DO IP = 2,IPLAN2-IPLAN1
-          CALL OV('X=X+YZ  ',FINT2,TRA02(1,IP),TRA03(1,IP),0.D0,NPOIN2)
+          CALL OV('X=X+YZ  ', X=FINT2, Y=TRA02(1,IP), Z=TRA03(1,IP),
+     &            DIM1=NPOIN2)
         END DO
         ENDIF
       ENDIF
 !
 !     COMPUTES THE ELEVATION
 !
-      CALL OV('X=Y-Z   ',TRA03,Z(1,IPLAN2),Z(1,IPLAN1),0.D0,NPOIN2)
+      CALL OV('X=Y-Z   ', X=TRA03, Y=Z(1,IPLAN2), Z=Z(1,IPLAN1),
+     &        DIM1=NPOIN2)
 !
       IF(OPTBAN.EQ.0.OR.OPTBAN.EQ.2) THEN
 !

@@ -102,9 +102,10 @@
         CALL OVDB( 'X=X+Y   ' , DM , DN , Z , C , NBOR, NDIAG )
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-           CALL OV( 'X=X+Y   ' , XM , XN , Z , C , NSEG2 )
+           CALL OV('X=X+Y   ', X=XM, Y=XN, DIM1=NSEG2)
            IF(TYPEXM(1:1).EQ.'Q') THEN
-           CALL OV( 'X=X+Y   ' , XM(DIMX+1:DIMX+NSEG2) , XN ,Z,C,NSEG2)
+           CALL OV('X=X+Y   ' , X=XM(DIMX+1:DIMX+NSEG2) , Y=XN,
+     &             DIM1=NSEG2)
            ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
            IF(TYPEXM(1:1).NE.'Q') THEN
@@ -119,10 +120,9 @@
              CALL PLANTE(1)
              STOP
            ENDIF
-           CALL OV( 'X=X+Y   ' , XM , XN , Z , C , NSEG2 )
-           CALL OV( 'X=X+Y   ' ,
-     &          XM(DIMX+1:DIMX+NSEG2) ,
-     &          XN(DIMY+1:DIMY+NSEG2) ,Z,C,NSEG2)
+           CALL OV('X=X+Y   ' , X=XM, Y=XN, DIM1=NSEG2)
+           CALL OV('X=X+Y   ' , X=XM(DIMX+1:DIMX+NSEG2),
+     &             Y=XN(DIMY+1:DIMY+NSEG2), DIM1=NSEG2)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
            IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
            IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)

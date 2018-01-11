@@ -127,8 +127,8 @@
       LOGICAL IMPRES, DEBRES
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-7
       LOGICAL, PARAMETER :: AVANT = .FALSE.
-!     true limwac before at the beginning of the loop in time 
-      LOGICAL, PARAMETER :: DECALTETA = .FALSE. 
+!     true limwac before at the beginning of the loop in time
+      LOGICAL, PARAMETER :: DECALTETA = .FALSE.
 !     false epsilo =0
       LOGICAL, PARAMETER :: THRESHOLD = .TRUE.
 !     true = 0.9*promin
@@ -136,7 +136,7 @@
 !     DECALTETA = .FALSE.
 !     THRESHOLD = .TRUE.
       LOGICAL, PARAMETER :: ECRET = .FALSE.
-      
+
 !-----------------------------------------------------------------------
 !
 !##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
@@ -388,7 +388,7 @@
 !     CALCUL DE LA PROFONDEUR D'EAU (TABLEAU DEPTH)
 !
       IF(.NOT.PROINF) THEN
-        IF (THRESHOLD) THEN 
+        IF (THRESHOLD) THEN
         DO IP=1,NPOIN2
           DEPTH(IP)=MAX(ZREPOS-ZF(IP),0.9D0*PROMIN)
         ENDDO
@@ -594,7 +594,7 @@
 !
 !.....5.1 INITIALISATION DE LA CONTRAINTE DE HOULE INITIALE.
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""
-      CALL OV('X=C     ',TAUWAV, TRA32, TRA33, 0.D0, NPOIN2)
+      CALL OV('X=C     ', X=TAUWAV, C=0.D0, DIM1=NPOIN2)
 !
 !.....5.2 CALCUL DE U* ET Z0 SELON LA METHODE CONSIDEREE.
 !     """""""""""""""""""""""""""""""""""""""""""""""""""
@@ -925,7 +925,7 @@
      & NPRIV,  SPEC,   FRA,    DEPTH, FRABL,  BOUNDARY_COLOUR%I,
      & WAC_FILES(IMPSPE))
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
-      ENDIF  
+      ENDIF
 !
 !     11.2 MISE A ZERO DU SPECTRE SUR LES POINTS OU PROF < PROMIN
 !     I GUESS I DO NOT HAVE THOSE ANYMORE....SINCE I CHANGED DEPTH
@@ -1112,7 +1112,7 @@
 !
 !     11.8 AFFECTATION DES CONDITIONS AUX LIMITES.
 !
-      IF(.NOT.AVANT) THEN 
+      IF(.NOT.AVANT) THEN
       IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LIMWAC'
         CALL LIMWAC
      &(F,      FBOR,   LIFBOR, NPTFR, NPLAN,  NF,     TETA, FREQ,
@@ -1124,9 +1124,9 @@
      & NPRIV,  SPEC,   FRA,    DEPTH, FRABL,  BOUNDARY_COLOUR%I,
      & WAC_FILES(IMPSPE))
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
-       ENDIF 
+       ENDIF
 !
-!.....11.6 TEST POUR SAVOIR SI ON IMPRIME OU PAS.
+!.....10.6 TEST POUR SAVOIR SI ON IMPRIME OU PAS.
 !     """""""""""""""""""""""""""""""""""""""""""
       IMPRES=.FALSE.
       DEBRES=.FALSE.
@@ -1203,8 +1203,8 @@
 !     &              XK,          CG,    DEPTH,
      &              TSDER, TRA36,    TRA37,    TRA38, TRA39)
         IF(VENT) THEN
-          CALL OV('X=Y     ',UV_WAC%R,SUV%R,SUV%R,0.D0,NPOIN2)
-          CALL OV('X=Y     ',VV_WAC%R,SVV%R,SVV%R,0.D0,NPOIN2)
+          CALL OV('X=Y     ', X=UV_WAC%R, Y=SUV%R, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV_WAC%R, Y=SVV%R, DIM1=NPOIN2)
         ENDIF
         IF(INCLUS(COUPLING,'SISYPHE')) THEN
 !         3 VARIABLES THAT WILL BE TRANSMITTED TO SISYPHE

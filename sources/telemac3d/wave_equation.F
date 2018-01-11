@@ -292,8 +292,8 @@
 !     SURFACE (MASS-LUMPED FORM):
 !
       IF(AUBORS%TYPR.NE.'0') THEN
-        CALL OV('X=X-YZ  ',T3_04%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                     AUBORS%R,VOLU2D%R,C,NPOIN2)
+        CALL OV('X=X-YZ  ', X=T3_04%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                     Y=AUBORS%R, Z=VOLU2D%R, DIM1=NPOIN2)
       ENDIF
 !
       IF(NCSIZE.GT.1) CALL PARCOM(T3_04,2,MESH3D)
@@ -379,8 +379,8 @@
         CALL CPSTVC(UN,T3_04)
         CALL CPSTVC(VN,T3_05)
         CALL CPSTVC(WD,T3_06)
-        CALL OV('X=Y     ',T3_04%R,UAUX,UAUX,0.D0,NPOIN3)
-        CALL OV('X=Y     ',T3_05%R,VAUX,VAUX,0.D0,NPOIN3)
+        CALL OV('X=Y     ', X=T3_04%R, Y=UAUX, DIM1=NPOIN3)
+        CALL OV('X=Y     ', X=T3_05%R, Y=VAUX, DIM1=NPOIN3)
         CALL OS('X=Y     ',X=T3_06,Y=WD)
 !       NON COMPATIBLE PART OF FREE SURFACE GRADIENT
 !      (WHICH IS NOT IN UAUX, SEE ALSO FINAL COMPUTATION OF U AND V)
@@ -726,14 +726,16 @@
       IF(NONHYD.AND.DPWAVEQ) THEN
 !       BOUNDARY CONDITION ON FREE SURFACE STRONGLY ENFORCED
         IF(CLDYN) THEN
-          CALL OV('X=Y     ',W%R(NPOIN3-NPOIN2+1:NPOIN3),DSSUDT%R,
-     &                       DSSUDT%R,0.D0,NPOIN2)
-          CALL OV('X=X+YZ  ',W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       GRADZS%ADR(1)%P%R,
-     &                       U%R(NPOIN3-NPOIN2+1:NPOIN3),0.D0,NPOIN2)
-          CALL OV('X=X+YZ  ',W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       GRADZS%ADR(2)%P%R,
-     &                       V%R(NPOIN3-NPOIN2+1:NPOIN3),0.D0,NPOIN2)
+          CALL OV('X=Y     ', X=W%R(NPOIN3-NPOIN2+1:NPOIN3), Y=DSSUDT%R,
+     &                       DIM1=NPOIN2)
+          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=GRADZS%ADR(1)%P%R,
+     &                       Z=U%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       DIM1=NPOIN2)
+          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=GRADZS%ADR(2)%P%R,
+     &                       Z=V%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       DIM1=NPOIN2)
         ENDIF
 !       BOUNDARY CONDITION ON BOTTOM STRONGLY ENFORCED
         IF(VELPROBOT) THEN

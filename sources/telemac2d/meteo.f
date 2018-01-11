@@ -160,10 +160,10 @@
 !       ATMOSPHERIC PRESSURE AND AIR TEMPERATURE
 !
         IF(ATMOS.OR.WATER_QUALITY) THEN
-          CALL OV( 'X=C     ' , PATMOS,Y,Y,PATMOS_VALUE,NPOIN )
+          CALL OV('X=C     ', X=PATMOS, C=PATMOS_VALUE, DIM1=NPOIN)
         ENDIF
         IF(WATER_QUALITY) THEN
-          CALL OV( 'X=C     ' , TAIR%R,Y,Y,TAIR_VALUE,NPOIN )
+          CALL OV('X=C     ', X=TAIR%R, C=TAIR_VALUE, DIM1=NPOIN)
         ENDIF
 !
 !       WIND :
@@ -171,8 +171,8 @@
         IF(VENT.OR.WATER_QUALITY) THEN
           IF(OPTWIND.EQ.1)THEN
 !           IN THIS CASE THE WIND IS CONSTANT, VALUE GIVEN IN STEERING FILE.
-            CALL OV( 'X=C     ' ,WINDX,WINDX,WINDX, FUAIR , NPOIN )
-            CALL OV( 'X=C     ' ,WINDY,WINDY,WINDY, FVAIR , NPOIN )
+            CALL OV( 'X=C     ' , X=WINDX, C=FUAIR, DIM1=NPOIN)
+            CALL OV( 'X=C     ' , X=WINDY, C=FVAIR, DIM1=NPOIN)
           ELSEIF(OPTWIND.EQ.2) THEN
             IF(FILES(ATMFILEA)%NAME(1:1).NE.' ') THEN
 !             JUMPING TWO LINES OF COMMENTS
@@ -215,10 +215,10 @@
               CALL INTERPMETEO2(NWIND,UAIR,VAIR,TA,PATM,NEBU,RAINFALL,
      &                          PVAP,RAY3,AT,UL)
 !
-              CALL OV('X=C     ',WINDX,WINDX,WINDX,UAIR,NPOIN)
-              CALL OV('X=C     ',WINDY,WINDY,WINDY,VAIR,NPOIN)
-              CALL OV('X=C     ',PATMOS,PATMOS,PATMOS,PATM,NPOIN)
-              CALL OV('X=C     ',TAIR%R,TAIR%R,TAIR%R,TA  ,NPOIN)
+              CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
+              CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
+              CALL OV('X=C     ', X=PATMOS, C=PATM, DIM1=NPOIN)
+              CALL OV('X=C     ', X=TAIR%R, C=TA, DIM1=NPOIN)
               IF(PRESENT(PLUIE))THEN
                 CALL OS('X=C     ',X = PLUIE, C=RAINFALL) ! MM/S
               ENDIF
@@ -227,11 +227,10 @@
             ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
               CALL INTERPMETEO(WW,UAIR,VAIR,TA,PATM,
      &                         HREL,NEBU,RAINFALL,EVAPORATION,AT,UL)
-              CALL OV('X=C     ',WINDX,Y,Y,UAIR,NPOIN)
-              CALL OV('X=C     ',WINDY,Y,Y,VAIR,NPOIN)
-!
-              CALL OV('X=C     ',PATMOS,Y,Y,PATM,NPOIN)
-              CALL OV('X=C     ',TAIR%R,Y,Y,TA  ,NPOIN)
+              CALL OV('X=C     ',X=WINDX, C=UAIR, DIM1=NPOIN)
+              CALL OV('X=C     ',X=WINDY, C=VAIR, DIM1=NPOIN)
+              CALL OV('X=C     ',X=PATMOS, C=PATM, DIM1=NPOIN)
+              CALL OV('X=C     ',X=TAIR%R, C=TA, DIM1=NPOIN)
             ENDIF
 !
           ELSEIF (VENT) THEN
@@ -280,8 +279,8 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
-              CALL OV('X=C     ',WINDX,Y,Y,UAIR,NPOIN)
-              CALL OV('X=C     ',WINDY,Y,Y,VAIR,NPOIN)
+              CALL OV('X=C     ', X=WINDX, C=UAIR, DIM1=NPOIN)
+              CALL OV('X=C     ', X=WINDY, C=VAIR, DIM1=NPOIN)
 !
               FUAIR = UAIR
               FVAIR = VAIR

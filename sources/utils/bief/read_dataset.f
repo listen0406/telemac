@@ -45,6 +45,7 @@
 !
       USE INTERFACE_HERMES
       USE BIEF_DEF
+      USE BIEF, ONLY: OV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -159,9 +160,9 @@
         IF((ALIRE(L).EQ.1)               .AND.
      &     (ASSOCIATED(VARSOR%ADR(L)%P)) .AND.
      &     (VAR_LIST(L)(1:1).NE.' ')    ) THEN
-!  
+!
 !         To avoid cases where dim1=0
-          IF(VARSOR%ADR(L)%P%DIM1.GE.NPOIN_PREV) THEN 
+          IF(VARSOR%ADR(L)%P%DIM1.GE.NPOIN_PREV) THEN
 !           Interpolate the results if necessary
             IF(INTERPOLATE) THEN
               CALL GET_DATA_VALUE(FFORMAT,FID,IREC,VAR_LIST(L)(1:16),
@@ -175,10 +176,11 @@
                 TROUVE(L) = 1
               ENDIF
 !             COPIES BOTTOM AND FREE SURFACE
-             CALL OV('X=Y     ',VARSOR%ADR(L)%P%R,WD,WD,0.D0,NPOIN2)
-             CALL OV('X=Y     ',VARSOR%ADR(L)%P%R(NPOIN-NPOIN2+1:NPOIN),
-     &                          WD(NPOIN_PREV-NPOIN2+1:NPOIN_PREV),
-     &                          WD,0.D0,NPOIN2)
+             CALL OV('X=Y     ', X=VARSOR%ADR(L)%P%R, Y=WD, DIM1=NPOIN2)
+             CALL OV('X=Y     ',
+     &               X=VARSOR%ADR(L)%P%R(NPOIN-NPOIN2+1:NPOIN),
+     &               Y=WD(NPOIN_PREV-NPOIN2+1:NPOIN_PREV),
+     &               DIM1=NPOIN2)
 !             INTERPOLATES OTHER PLANES
               IF(NPLAN.GT.2) THEN
                 DO IPLAN=2,NPLAN-1

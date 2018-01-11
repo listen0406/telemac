@@ -72,7 +72,7 @@
 !history  J-M HERVOUET (LNHE) ; F  LEPEINTRE (LNH)
 !+        09/07/2008
 !+        V5P9
-!+   First version dates back to a long time ago...  
+!+   First version dates back to a long time ago...
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -89,7 +89,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        11/09/2017
 !+        V7P3
-!+   Adding the argument STOX  
+!+   Adding the argument STOX
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
@@ -168,7 +168,7 @@
       IF(OP(3:8).EQ.'N     ') THEN
 !
         IF(TYPDIN(1:1).EQ.'Q') THEN
-          CALL OV( 'X=Y     ' , DM , DN , Z , C , NDIAG )
+          CALL OV('X=Y     ', X=DM, Y=DN, DIM1=NDIAG)
         ELSEIF(TYPDIN(1:1).EQ.'I'.OR.TYPDIN(1:1).EQ.'0') THEN
 !         NOTHING TO DO, ONLY NEEDS TO COPY TYPDIN
         ELSE
@@ -185,20 +185,20 @@
           IF(STOX.EQ.2) THEN
 !           SLICING THE COPY WOULD MAKE TOO MANY LOOPS, THE WHOLE COPIED
 !           EVEN IF NELMAX MAY BE LARGER THAN NELEM
-            CALL OV( 'X=Y     ',XM,XN,Z,C,15*NELMAX)
+            CALL OV('X=Y     ', X=XM, Y=XN, DIM1=15*NELMAX)
           ELSE
             DO I=1,15
-              CALL OV( 'X=Y     ',XM(1,I),XN(1,I),Z,C,NELEM)
+              CALL OV('X=Y     ', X=XM(1,I), Y=XN(1,I), DIM1=NELEM)
             ENDDO
           ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
           IF(STOX.EQ.2) THEN
 !           SLICING THE COPY WOULD MAKE TOO MANY LOOPS, THE WHOLE COPIED
 !           EVEN IF NELMAX MAY BE LARGER THAN NELEM
-            CALL OV( 'X=Y     ' ,XM,XN,Z,C,30*NELMAX)
+            CALL OV('X=Y     ' , X=XM, Y=XN, DIM1=30*NELMAX)
           ELSE
             DO I=1,30
-              CALL OV( 'X=Y     ' ,XM(1,I),XN(1,I),Z,C,NELEM)
+              CALL OV( 'X=Y     ' , X=XM(1,I), Y=XN(1,I), DIM1=NELEM)
             ENDDO
           ENDIF
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
@@ -216,16 +216,16 @@
 !
       ELSEIF(OP(3:8).EQ.'TN    ') THEN
 !
-        CALL OV( 'X=Y     ' , DM       , DN       , Z , C , NDIAG )
+        CALL OV('X=Y     ', X=DM, Y=DN, DIM1=NDIAG)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
           DO I=1,15
-            CALL OV( 'X=Y     ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=Y     ', X=XM(1,I), Y=XN(1,I), DIM1=NELEM)
           ENDDO
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
           DO I=1,15
-            CALL OV( 'X=Y     ' , XM(1,I) , XN(1,I+15) , Z , C , NELEM )
-            CALL OV( 'X=Y     ' , XM(1,I+15) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=Y     ', X=XM(1,I), Y=XN(1,I+15), DIM1=NELEM)
+            CALL OV('X=Y     ', X=XM(1,I+15), Y=XN(1,I), DIM1=NELEM)
           ENDDO
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
@@ -241,15 +241,15 @@
 !
       ELSEIF(OP(3:8).EQ.'CN    ') THEN
 !
-        CALL OV( 'X=CY    ' , DM       , DN       , Z , C , NDIAG )
+        CALL OV('X=CY    ', X=DM, Y=DN, C=C, DIM1=NDIAG)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
           DO I=1,15
-            CALL OV( 'X=CY    ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=CY    ', X=XM(1,I), Y=XN(1,I), C=C, DIM1=NELEM)
           ENDDO ! I
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
           DO I=1,30
-            CALL OV( 'X=CY    ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=CY    ', X=XM(1,I), Y=XN(1,I), C=C, DIM1=NELEM)
           ENDDO ! I
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
@@ -266,18 +266,19 @@
       ELSEIF(OP(3:8).EQ.'M+CN  ') THEN
 !
         IF(TYPDIN(1:1).EQ.'I') THEN
-          CALL OV( 'X=X+C   ' , DM , DN , Z , C , NDIAG )
+          CALL OV('X=X+C   ', X=DM, C=C, DIM1=NDIAG)
         ELSEIF(TYPDIN(1:1).NE.'0') THEN
-          CALL OV( 'X=X+CY  ' , DM , DN , Z , C , NDIAG )
+          CALL OV('X=X+CY  ', X=DM, Y=DN, C=C, DIM1=NDIAG)
         ENDIF
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
           DO I=1,15
-            CALL OV( 'X=X+CY  ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=X+CY  ', X=XM(1,I), Y=XN(1,I), C=C, DIM1=NELEM)
           ENDDO ! I
           IF(TYPEXM(1:1).EQ.'Q') THEN
           DO I=1,15
-            CALL OV( 'X=X+CY  ' , XM(1,I+15) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=X+CY  ', X=XM(1,I+15), Y=XN(1,I),
+     &              C=C, DIM1=NELEM)
           ENDDO ! I
           ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
@@ -292,7 +293,7 @@
             STOP
           ENDIF
           DO I=1,30
-            CALL OV( 'X=X+CY  ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=X+CY  ', X=XM(1,I), Y=XN(1,I), C=C, DIM1=NELEM)
           ENDDO ! I
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
@@ -306,15 +307,15 @@
       ELSEIF(OP(3:8).EQ.'M+N   '.OR.
      &      (OP(3:8).EQ.'M+TN  ').AND.TYPEXN(1:1).NE.'Q') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM       , DN       , Z , C , NDIAG )
+        CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=NDIAG)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
           DO I=1,15
-            CALL OV( 'X=X+Y   ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=X+Y   ', X=XM(1,I), Y=XN(1,I), DIM1=NELEM)
           ENDDO ! I
           IF(TYPEXM(1:1).EQ.'Q') THEN
           DO I=1,15
-           CALL OV( 'X=X+Y   ' , XM(1,I+15) , XN(1,I) , Z , C , NELEM )
+           CALL OV('X=X+Y   ', X=XM(1,I+15), Y=XN(1,I), DIM1=NELEM)
           ENDDO ! I
           ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
@@ -325,7 +326,7 @@
             STOP
           ENDIF
           DO I=1,30
-            CALL OV( 'X=X+Y   ' , XM(1,I) , XN(1,I) , Z , C , NELEM )
+            CALL OV('X=X+Y   ', X=XM(1,I), Y=XN(1,I), DIM1=NELEM)
           ENDDO ! I
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
@@ -341,9 +342,9 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
         ELSEIF(TYPDIM(1:1).EQ.'I') THEN
-          CALL OV( 'X=Y     ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=Y     ', X=DM, Y=D, DIM1=NDIAG)
           TYPDIM(1:1)='Q'
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
@@ -414,9 +415,9 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=XY    ', X=DM, Y=D, DIM1= NDIAG)
         ELSEIF(TYPDIM(1:1).EQ.'I') THEN
-          CALL OV( 'X=Y     ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=Y     ', X=DM, Y=D, DIM1=NDIAG)
           TYPDIM(1:1)='Q'
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
@@ -489,10 +490,10 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-           CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
-           CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
+           CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
+           CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
         ELSEIF(TYPDIM(1:1).EQ.'I') THEN
-           CALL OV( 'X=YZ    ' , DM , D , D , C , NDIAG )
+           CALL OV('X=YZ    ', X=DM, Y=D, Z=D, DIM1=NDIAG)
            TYPDIM(1:1)='Q'
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
            IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
@@ -591,16 +592,15 @@
 !
       ELSEIF(OP(3:8).EQ.'0     ') THEN
 !
-        WRITE(LU,*)'OM4141 M=0'
-        CALL OV( 'X=C     ' , DM , Y , Z , 0.D0 , NDIAG )
+        CALL OV('X=C     ', X=DM, C=0.D0, DIM1=NDIAG)
 !
         IF(TYPEXM(1:1).EQ.'S') THEN
           DO I=1,15
-            CALL OV( 'X=C     ' , XM(1,I) , Y , Z , 0.D0 , NELEM )
+            CALL OV('X=C     ', X=XM(1,I), C=0.D0, DIM1=NELEM)
           ENDDO
         ELSEIF(TYPEXM(1:1).EQ.'Q') THEN
           DO I=1,30
-            CALL OV( 'X=C     ' , XM(1,I) , Y , Z , 0.D0 , NELEM )
+            CALL OV('X=C     ', X=XM(1,I), C=0.D0, DIM1=NELEM)
           ENDDO
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,710) TYPEXM(1:1)
@@ -620,7 +620,7 @@
 !
         IF(TYPEXM(1:1).EQ.'S') THEN
           DO I=1,15
-            CALL OV( 'X=Y     ',XM(1,I+15),XM(1,I),Z,C,NELEM)
+            CALL OV('X=Y     ', X=XM(1,I+15), Y=XM(1,I), DIM1=NELEM)
           ENDDO
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
           IF (LNG.EQ.1) WRITE(LU,810) TYPEXM(1:1)
@@ -653,7 +653,7 @@
 !
       IF(J.GT.0) THEN
         DO I = 1,J
-          CALL OV ( 'X=XY    ' , XM(1,I) , D , Z , C , NELEM )
+          CALL OV('X=XY    ', X=XM(1,I), Y=D, DIM1=NELEM)
         ENDDO
       ENDIF
 !
@@ -661,7 +661,7 @@
 !
       ELSEIF(OP(3:8).EQ.'M+D   ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM , D , Z , C , NDIAG )
+        CALL OV('X=X+Y   ', X=DM, Y=D, DIM1=NDIAG)
 !       HERE THERE IS A DOUBT ABOUT TYPDIM
         TYPDIM(1:1)='Q'
 !

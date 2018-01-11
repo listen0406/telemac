@@ -5,7 +5,7 @@
      &(CN,X,Y,NPOIN,NCN,NBOR,KP1BOR,NPTFR)
 !
 !***********************************************************************
-! BIEF   V7P2                                         
+! BIEF   V7P2
 !***********************************************************************
 !
 !brief    INTERPOLATE CN (CURVE NUMBER, RUNOFF PARAMETER) ON THE MESH
@@ -24,10 +24,10 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| CN             |<--| INTERPOLATED CN VALUES 
+!| CN             |<--| INTERPOLATED CN VALUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, EX_HYDROMAP => HYDROMAP 
+      USE BIEF, EX_HYDROMAP => HYDROMAP
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
@@ -54,7 +54,7 @@
 !                      FROM LOGICAL UNIT NCN
 !-----------------------------------------------------------------------
 !
-      CALL OV('X=C     ',CN,CN,CN,0.D0,NPOIN)
+      CALL OV('X=C     ',X=CN, C=0.D0, DIM1=NPOIN)
 !
 !  ASSESSES THE EXTENT OF DATA
 !
@@ -109,7 +109,7 @@
         NP = NP + 1
         READ(NCN,*) XRELV(NP) , YRELV(NP) , LUCN(NP)
       ENDIF
-      GO TO 23 
+      GO TO 23
 !
 122   CONTINUE
       IF(LNG.EQ.1) WRITE(LU,12) NP
