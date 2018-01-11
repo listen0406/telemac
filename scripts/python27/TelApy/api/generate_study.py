@@ -7,12 +7,13 @@
 
     Copyright EDF 2016
 """
-from os import linesep, path
+from os import linesep, path, getcwd, sep, remove, rename
+import glob
 import types
 from TelApy.tools.polygon import import_poly_from_file
 
 # Template for the Python script of a study
-study_template =\
+STUDY_TEMPLATE =\
 """#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 # Class {module} import
@@ -81,7 +82,10 @@ def study_function({inputs}):
     comm = MPI.COMM_WORLD
     steering_file = path.basename('{steering_file}')
     case_dir = path.dirname('{steering_file}')
-    user_fortran = None if '{user_fortran}' == 'None' else '{user_fortran}'.replace(case_dir+sep,'')
+    if '{user_fortran}' == 'None':
+        user_fortran = None
+    else:
+        user_fortran = '{user_fortran}'.replace(case_dir+sep, '')
     # Creating a temporary folder to run the study
     tmp_dir, random_string = create_tmp_folder('{working_dir}', case_dir)
     # Moving to the study folder
@@ -113,13 +117,13 @@ def study_function({inputs}):
 if __name__ == "__main__":
     study_function()
 """
-NO_POSITION=-1
-RUN_SET_CONFIG_POS=0
-RUN_READ_CASE_POS=1
-RUN_ALLOCATION_POS=2
-RUN_INIT_POS=3
-RUN_TIMESTEP_POS=4
-RUN_FINALIZE_POS=5
+NO_POSITION = -1
+RUN_SET_CONFIG_POS = 0
+RUN_READ_CASE_POS = 1
+RUN_ALLOCATION_POS = 2
+RUN_INIT_POS = 3
+RUN_TIMESTEP_POS = 4
+RUN_FINALIZE_POS = 5
 
 VARINFO = {}
 
@@ -136,9 +140,15 @@ def jdc_to_dict(jdc, command_list):
     return context['parameters']
 
 def _args_to_dict(**kwargs):
+    """
+    Unreferrencing
+    """
     return kwargs
 
 def get_jdc_dict_var_as_tuple(jdc_dict, varname):
+    """
+    Convert jdc to tuple
+    """
     if varname not in jdc_dict:
         return tuple()
     elif not isinstance(jdc_dict[varname], types.TupleType):
@@ -165,18 +175,24 @@ def generate_set(input_variable):
     # Checking what type of zone definition we have
     if 'INDEX' in input_variable['VAR_INFO']['ZONE_DEF']:
         i, j, k = input_variable['VAR_INFO']['ZONE_DEF']['INDEX']
-        string = "my_case.set('%s', %s, i=%i, j=%i, k=%i)"%(var_name, name, i, j, k)
+        string = "my_case.set('%s', %s, i=%i, j=%i, k=%i)"%(var_name,
+                                                            name, i,
+                                                            j, k)
     elif 'RANGE' in input_variable['VAR_INFO']['ZONE_DEF']:
         irange = input_variable['VAR_INFO']['ZONE_DEF']['RANGE']
         string = "my_case.set_on_range('%s', %s, '%s')"%(var_name, name, irange)
     elif 'POLYGON_FILE' in input_variable['VAR_INFO']['ZONE_DEF']:
-        poly_file = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON_FILE']['FILE_NAME']
-        poly_sep = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON_FILE']['SEPARATOR']
+        poly_file = input_variable['VAR_INFO']['ZONE_DEF']\
+                                  ['POLYGON_FILE']['FILE_NAME']
+        poly_sep = input_variable['VAR_INFO']['ZONE_DEF']\
+                                 ['POLYGON_FILE']['SEPARATOR']
         poly = import_poly_from_file(poly_file, poly_sep)
-        string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name, name, str(poly))
+        string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name,
+                                                         name, str(poly))
     elif 'POLYGON' in input_variable['VAR_INFO']['ZONE_DEF']:
         poly = input_variable['VAR_INFO']['ZONE_DEF']['POLYGON']
-        string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name, name, str(poly))
+        string = "my_case.set_on_polygon('%s', %s, %s)"%(var_name,
+                                                         name, str(poly))
     else:
         raise Exception("Missing Zone definition")
 
@@ -201,7 +217,8 @@ def generate_get(output_variable):
     # Checking what type of zone definition we have
     if 'INDEX' in output_variable['VAR_INFO']['ZONE_DEF']:
         i, j, k = output_variable['VAR_INFO']['ZONE_DEF']['INDEX']
-        string = "%s = my_case.get('%s', i=%i, j=%i, k=%i)"%(name, var_name, i, j, k)
+        string = "%s = my_case.get('%s', i=%i, j=%i, k=%i)"%(name,
+                                                             var_name, i, j, k)
     else:
         raise Exception("Missin Zone definition")
 
@@ -235,7 +252,7 @@ def handle_variables(jdc):
         pos = VARINFO[varname]['set_pos']
         vartype = VARINFO[varname]['type']
         if pos == NO_POSITION:
-           raise Exception(["Unknown position for "+var])
+            raise Exception(["Unknown position for "+var])
         getset[pos] += generate_set(var) + linesep + ' '*4
         input_val.append(var['VAR_INFO']['DEFAULT_VALUE'])
         input_types.append(vartype)
@@ -244,11 +261,12 @@ def handle_variables(jdc):
         pos = VARINFO[varname]['get_pos']
         vartype = VARINFO[varname]['type']
         if pos == NO_POSITION:
-           raise Exception(["Unknown position for "+var])
+            raise Exception(["Unknown position for "+var])
         output_types.append(vartype)
         getset[pos] += generate_get(var) + linesep + ' '*4
 
-    return input_names, input_types, input_val, output_names, output_types, getset
+    return input_names, input_types, input_val,\
+           output_names, output_types, getset
 
 def build_var_info(jdc):
     """
@@ -264,7 +282,7 @@ def build_var_info(jdc):
 
     VARINFO.update(t2d.generate_var_info())
 
-    del(t2d)
+    del t2d
 
 def get_result_keyword(module):
     """
@@ -275,7 +293,8 @@ def get_result_keyword(module):
     if module == 'Telemac2d':
         key_name = 'MODEL.RESULTFILE'
     else:
-        raise Exception(["module "+module+" is not handled by generate_study yet!"])
+        raise Exception(["module "+module+" is not handled "\
+                         "by generate_study yet!"])
 
     return key_name
 
@@ -291,8 +310,8 @@ def get_result_file(module):
 
     var = {'NAME':'res_file',
            'VAR_INFO':{'VAR_NAME':key_name,
-                       'ZONE_DEF':{'INDEX':(0,0,0)}
-                       }
+                       'ZONE_DEF':{'INDEX':(0, 0, 0)}
+                      }
           }
     return generate_get(var)
 
@@ -308,10 +327,10 @@ def set_result_file(module, res_file):
 
     var = {'NAME':'tmpname',
            'VAR_INFO':{'VAR_NAME':key_name,
-                       'ZONE_DEF':{'INDEX':(0,0,0)}
-                       }
+                       'ZONE_DEF':{'INDEX':(0, 0, 0)}
+                      }
           }
-    return generate_set(var).replace('tmpname',"'{}'".format(res_file))
+    return generate_set(var).replace('tmpname', "'{}'".format(res_file))
 
 
 def generate_study_script(jdc):
@@ -338,10 +357,13 @@ def generate_study_script(jdc):
     res_folder = jdc.get('RESULT_DIRECTORY', path.dirname(steering_file))
 
     if 'RESULTS_FILE_NAME' in jdc:
-        getset[RUN_READ_CASE_POS] += set_result_file(module, jdc['RESULTS_FILE_NAME']) + linesep + ' '*4
+        getset[RUN_READ_CASE_POS] += set_result_file(\
+                                       module,
+                                       jdc['RESULTS_FILE_NAME'])\
+                                     + linesep + ' '*4
     getset[RUN_READ_CASE_POS] += get_result_file(module) + linesep + ' '*4
 
-    my_study = study_template.format(\
+    my_study = STUDY_TEMPLATE.format(\
             inputs=", ".join(inputs),\
             input_names=", ".join(input_names),\
             outputs=", ".join(output_names),\
@@ -369,38 +391,40 @@ def generate_study_yacs(jdc):
     try:
         import SALOMERuntime
     except:
-        raise Exception(["Missing Salome this function is only available within Salome"])
+        raise Exception(["Missing Salome this function "\
+                         "is only available within Salome"])
 
     # Generating python script for the study
     python_script = generate_study_script(jdc)
 
     # Computing information on inpout/output variables
-    input_names, input_types, input_val, output_names, output_types, _ = handle_variables(jdc)
+    input_names, input_types, input_val, output_names, output_types, _ = \
+            handle_variables(jdc)
 
     SALOMERuntime.RuntimeSALOME.setRuntime()
-    r=SALOMERuntime.getSALOMERuntime()
+    root = SALOMERuntime.getSALOMERuntime()
     # Building first Bloc
-    p=r.createProc("Function_G")
-    p.setProperty("DefaultStudyID", "1")
+    proc = root.createProc("Function_G")
+    proc.setProperty("DefaultStudyID", "1")
     # Adding types
-    td=p.createType("double", "double")
-    ti=p.createType("int", "int")
-    ts=p.createType("string", "string")
-    tb=p.createType("bool", "bool")
+    type_dble = proc.createType("double", "double")
+    type_int = proc.createType("int", "int")
+    type_string = proc.createType("string", "string")
+    type_bool = proc.createType("bool", "bool")
     # Defining container
     # TODO: Are the additional containers useful ?
-    cont = p.createContainer("container0", "Salome")
+    cont = proc.createContainer("container0", "Salome")
     cont.clearProperties()
-    cont1 = p.createContainer("container1", "Salome")
+    cont1 = proc.createContainer("container1", "Salome")
     cont1.clearProperties()
-    cont2 = p.createContainer("container2", "Salome")
+    cont2 = proc.createContainer("container2", "Salome")
     cont2.clearProperties()
 
     # Creating second bloc
-    bloc0 = r.createBloc("Function_G")
-    p.edAddChild(bloc0)
+    bloc0 = root.createBloc("Function_G")
+    proc.edAddChild(bloc0)
     # Creating function node
-    node0 = r.createFuncNode("","STUDY")
+    node0 = root.createFuncNode("", "STUDY")
     bloc0.edAddChild(node0)
     node0.setFname("study_function")
     node0.setScript(python_script)
@@ -411,16 +435,16 @@ def generate_study_yacs(jdc):
     for name, typ, val in zip(input_names, input_types, input_val):
         # Identify yacs type and converting default value
         if typ == "DOUBLE":
-            vartyp = td
+            vartyp = type_dble
             varval = float(val)
         elif typ == "STRING":
-            vartyp = ts
+            vartyp = type_string
             varval = val
         elif typ == "INTEGER":
-            vartyp = ti
+            vartyp = type_int
             varval = int(val)
         elif typ == "BOOLEAN":
-            vartyp = tb
+            vartyp = type_bool
             varval = bool(val)
         else:
             raise Exception("Unknow type %s for %s"%(typ, name))
@@ -431,35 +455,36 @@ def generate_study_yacs(jdc):
     for name, typ in zip(output_names, output_types):
         # Identify yacs type
         if typ == "DOUBLE":
-            vartyp = td
+            vartyp = type_dble
         elif typ == "STRING":
-            vartyp = ts
+            vartyp = type_string
         elif typ == "INTEGER":
-            vartyp = ti
+            vartyp = type_int
         elif typ == "BOOLEAN":
-            vartyp = tb
+            vartyp = type_dble
         else:
             raise Exception("Unknow type %s for %s"%(typ, name))
-        out = node0.edAddOutputPort(name, vartyp)
+        node0.edAddOutputPort(name, vartyp)
 
-    return p
+    return proc
 
 def cat_into(out, filenames):
     """
-    Merge first line of the first file in filenames and second line for all of them
+    Merge first line of the first file in filenames
+    and second line for all of them
 
     @param out Merged file
     @param filenames List of files to be merged
     """
-    with open(out, 'w') as f:
+    with open(out, 'w') as fobj:
         for filename in filenames:
-            fin = open(filename,"r")
+            fin = open(filename, "r")
             var = fin.readlines()
             # Writing first line of the first file
             if filename == filenames[0]:
-                f.write(var[0])
+                fobj.write(var[0])
             # Last line of each file
-            f.write(var[-1]+'\n')
+            fobj.write(var[-1]+'\n')
             fin.close()
 
 def parametric_study_post(file_to_consider):
@@ -469,33 +494,33 @@ def parametric_study_post(file_to_consider):
     @param List of type of files to handle
     """
     for indice, filetype in enumerate(file_to_consider):
-        # Treatment for data files files (ascii file containing parameters value)
+        # Treatment for data files (ascii file containing parameters value)
         if filetype in ['input', 'output']:
-            if os.path.exists(os.getcwd()+os.sep+filetype+'.txt'):
-                os.remove(os.getcwd()+os.sep+filetype+'.txt')
-            fichiers = glob.glob(filetype+'_*')
-            fichiers.sort()
-            cat_into(filetype+'.txt',fichiers)
-            for filename in fichiers:
-                os.remove(filename)
+            if path.exists(getcwd()+sep+filetype+'.txt'):
+                remove(getcwd()+sep+filetype+'.txt')
+            files = glob.glob(filetype+'_*')
+            files.sort()
+            cat_into(filetype+'.txt', files)
+            for filename in files:
+                remove(filename)
         else:
-        # Treatment for results files files (binairy file)
+            # Treatment for results files files (binairy file)
             root, ext = path.splitext(filetype)
-            fichiers = glob.glob(root+'_*'+ext)
-            fichiers.sort()
-            for indice, filename in enumerate(fichiers):
-                os.rename(filename, root+'_'+str(indice)+ext)
+            files = glob.glob(root+'_*'+ext)
+            files.sort()
+            for indice, filename in enumerate(files):
+                rename(filename, root+'_'+str(indice)+ext)
 
 if __name__ == "__main__":
 
     with open('test.comm') as jdcfile:
-        jdc = jdcfile.read()
-    params = jdc_to_dict(jdc, ['TELEMAC2D', '_F'])
+        JDC = jdcfile.read()
+    PARAMS = jdc_to_dict(JDC, ['TELEMAC2D', '_F'])
 
-    my_study = generate_study_script(params)
+    MY_STUDY = generate_study_script(PARAMS)
 
-    with open('my_study.py','w') as fobj:
-        fobj.write(my_study)
+    with open('my_study.py', 'w') as FOBJ:
+        FOBJ.write(MY_STUDY)
 
-    my_yacs = generate_study_yacs(params)
-    my_yacs.saveSchema('my_study.xml')
+    MY_YACS = generate_study_yacs(PARAMS)
+    MY_YACS.saveSchema('my_study.xml')

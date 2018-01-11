@@ -1,4 +1,3 @@
-#! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
     Python wrapper to the Fortran APIs of Telemac-Mascaret
@@ -9,6 +8,7 @@
 """
 from __future__ import print_function
 import sys
+import logging
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
@@ -22,34 +22,12 @@ from TelApy.tools.polygon import is_in_polygon
 from ctypes import cdll
 import os
 from os import path
-from parsers.parserKeywords import scanCAS,readCAS,getKeyWord,setKeyValue,scanDICO,getIOFilesSubmit
+from parsers.parserKeywords import scanCAS, readCAS, getKeyWord,\
+                                   scanDICO, getIOFilesSubmit
 from utils.files import getFileContent
+from TelApy.tools.decode_range import decode_range
 
-def decode_range(string):
-    """
-    Transform a string in format [1,2:8,..,4] into a list
-    """
-    res = []
-    # Checking that beginning and end of the string are [ ]
-    if string[0] != '[' and string[:-1] != "]":
-        raise Exception("Invalid range format for %s"%string)
-
-    # Splitting values that should be separated by commas
-    tmp_list = string[1:-1].split(",")
-
-    for item in tmp_list:
-        # Wide range item
-        if ":" in item:
-            i, j = item.split(":")
-            for val in xrange(int(i), int(j)+1):
-                res.append(val)
-        # Isolated item
-        else:
-            res.append(int(item))
-
-    return res
-
-def get_file_format(key, cas, dico, frgb):
+def get_file_format(key, cas):
     """
     Get the format of the file of keyword key
 
@@ -75,6 +53,8 @@ def get_file_format(key, cas, dico, frgb):
 class ApiModule(object):
     """The Generic Python class for TELEMAC-MASCARET APIs"""
     _api = None
+    logger = logging.getLogger(__name__)
+    _error = 0
 
     def __init__(self, name, casfile,
                  user_fortran,
@@ -106,12 +86,10 @@ class ApiModule(object):
         self.coordy = None
         self.parallel_run = False
 
-        self.user_fortran_lib = None
-        self.user_fortran_lib_path = None
         # User Fortran MUST be loaded before apit2d importation
-        rank = 0
+        self.rank = 0
         if comm is not None:
-            rank = comm.Get_rank()
+            self.rank = comm.Get_rank()
             self.parallel_run = comm.Get_size() > 1
         if recompile:
             # Compiling API with user_fortran
@@ -119,7 +97,8 @@ class ApiModule(object):
                 # compile user fortran
                 cfgs = build_config('', '', '')
                 cfgname = cfgs.keys()[0]
-                if rank == 0:
+                if self.rank == 0:
+                    self.logger.debug(self.rank, ': starting compilation')
                     incs_flags = get_api_incs_flags(cfgs, cfgname)
                     ld_flags = get_api_ld_flags(cfgs, cfgname, False)
                     compile_princi_lib(user_fortran, cfgname, cfgs,
@@ -129,9 +108,10 @@ class ApiModule(object):
                 if comm is not None:
                     comm.barrier()
                         # Load user fortran
-                self.user_fortran_lib_path = path.join(os.getcwd(),'libuser_fortran' + \
-                                             cfgs[cfgname]['sfx_lib'])
-                self.user_fortran_lib = cdll.LoadLibrary(self.user_fortran_lib_path)
+                user_fortran_lib_path = \
+                    path.join(os.getcwd(),\
+                              'libuser_fortran'+cfgs[cfgname]['sfx_lib'])
+                cdll.LoadLibrary(user_fortran_lib_path)
 
         # Load api
         try:
@@ -174,7 +154,8 @@ class ApiModule(object):
         self.api_set_boolean = getattr(self.api_inter, "set_boolean_"+self.name)
         self.get_var_type = getattr(self.api_inter, "get_var_type_"+self.name)
         self.get_var_size = getattr(self.api_inter, "get_var_size_"+self.name)
-        self.mod_handle_var = getattr(ApiModule._api, "api_handle_var_"+self.name)
+        self.mod_handle_var = getattr(ApiModule._api,
+                                      "api_handle_var_"+self.name)
 
         self.api_handle_error = ApiModule._api.api_handle_error
 
@@ -195,52 +176,73 @@ class ApiModule(object):
         self._initstate = 0
 
         # run_set_config
-        self.my_id, self.ierr = self.run_set_config(self.stdout,\
+        self.logger.debug(self.rank, ': starting run_set_config')
+        self.my_id, self._error = self.run_set_config(self.stdout,\
                                                  self.lang, self.fcomm)
-        if self.ierr != 0:
-            raise Exception('Error: unable to initialize Telemac2d.\n\
-                             Try to use get_error_message for more information')
+        self.logger.debug(self.rank, ': ending run_set_config')
         # Running partitionning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
                 self.paritionning_step()
             self.comm.Barrier()
 
+    @property
+    def error(self):
+        """Error property
+        """
+        return self._error
+
+    @error.setter
+    def error(self, value):
+        """Detect errors
+
+        Overwright attribute setter to detect API errors.
+        If :attr:`error` is not set null, an error is raised and the programme
+        is terminated.
+
+        :param int value: value to assign
+        """
+        if value != 0:
+            print(self.get_error_message)
+            raise SystemExit
+        self._error = 0
+
     def paritionning_step(self):
         """
            Partition function
-           It will run partel for the files that needs to be split and copy the others
+           It will run partel for the files that needs to be split
+           and copy the others
 
         """
-        frgb,dico = scanDICO(self.dicofile)
-        iFS,_ = getIOFilesSubmit(frgb, dico)
+        frgb, dico = scanDICO(self.dicofile)
+        ifs, _ = getIOFilesSubmit(frgb, dico)
         cas = readCAS(scanCAS(getFileContent(self.casfile)), dico, frgb)
 
         # Get the name of the boundary conditions file
-        value,defaut = getKeyWord('BOUNDARY CONDITIONS FILE',cas, dico, frgb)
+        value, defaut = getKeyWord('BOUNDARY CONDITIONS FILE', cas, dico, frgb)
         cli_file = value[0].strip("'")
 
         # Check if we have some of the optionnals file for
-        sec_file=' '
+        sec_file = ' '
         weirs_file = ' '
         zone_file = ' '
         type_s = 0
 
         # Getting sections file if there is one
-        value,defaut = getKeyWord('SECTIONS INPUT FILE', cas, dico, frgb)
-        if value!= []:
-            sec_file =value[0].strip("'")
+        value, defaut = getKeyWord('SECTIONS INPUT FILE', cas, dico, frgb)
+        if value != []:
+            sec_file = value[0].strip("'")
 
         # Getting zones file if there is one
-        value,defaut = getKeyWord('ZONES FILE', cas, dico, frgb)
-        if value!= []:
-            zone_file =value[0].strip("'")
+        value, defaut = getKeyWord('ZONES FILE', cas, dico, frgb)
+        if value != []:
+            zone_file = value[0].strip("'")
 
         # Getting weirs data file if there is one and we have weirs type == 2
-        value,defaut = getKeyWord('WEIRS DATA FILE', cas, dico, frgb)
-        if value!= []:
-            weirs_file =value[0].strip("'")
-            value,defaut = getKeyWord('TYPE OF WEIRS', cas, dico, frgb)
+        value, defaut = getKeyWord('WEIRS DATA FILE', cas, dico, frgb)
+        if value != []:
+            weirs_file = value[0].strip("'")
+            value, defaut = getKeyWord('TYPE OF WEIRS', cas, dico, frgb)
             if value != []:
                 type_s = value[0]
             else:
@@ -249,68 +251,81 @@ class ApiModule(object):
                 weirs_file = ' '
 
         # Partionning the geometry file first
-        value,defaut = getKeyWord('GEOMETRY FILE', cas, dico, frgb)
+        value, defaut = getKeyWord('GEOMETRY FILE', cas, dico, frgb)
         geo_file = value[0].strip("'")
-        geo_fmt = get_file_format('GEOMETRY FILE', cas, dico, frgb)
-        ierr = self.api_inter.run_partel(self.my_id, geo_file, cli_file,
-                                         self.ncsize, 1, geo_fmt,
-                                         sec_file, zone_file, weirs_file)
+        geo_fmt = get_file_format('GEOMETRY FILE', cas)
+        self.logger.debug(self.rank, ': starting partel for ', geo_file)
+        self._error = self.api_inter.run_partel(\
+                         self.my_id, geo_file, cli_file,
+                         self.ncsize, 1, geo_fmt,
+                         sec_file, zone_file, weirs_file)
+        self.logger.debug(self.rank, ': starting partel for ', geo_file)
         # Loop on all input files
-        for key in iFS:
+        for key in ifs:
             # Skipping french keyword
             if key in frgb['FR']:
                 continue
-            value,defaut = getKeyWord(key,cas,dico,frgb)
+            value, defaut = getKeyWord(key, cas, dico, frgb)
             if value != []:
-                ffile=value[0].strip("'")
+                ffile = value[0].strip("'")
                 if key == 'GEOMETRY FILE':
                     continue
-                elif iFS[key].split(';')[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, cas, dico, frgb)
-                    ierr = self.api_inter.run_parres(self.my_id, geo_file, ffile,
-                                                     self.ncsize, geo_fmt, file_fmt)
-                elif iFS[key].split(';')[5][0:7] == 'PARAL' or \
+                elif ifs[key].split(';')[5][0:7] == 'SELAFIN':
+                    file_fmt = get_file_format(key, cas)
+                    self.logger.debug(self.rank, ': starting parres for ',
+                                      ffile)
+                    self._error = self.api_inter.run_parres(\
+                            self.my_id, geo_file, ffile,
+                            self.ncsize, geo_fmt, file_fmt)
+                    self.logger.debug(self.rank, ': endding parres for ',
+                                      ffile)
+                elif ifs[key].split(';')[5][0:7] == 'PARAL' or \
                      (key == 'WEIRS DATA FILE' and type_s != 2):
                     for i in range(self.ncsize):
-                        shutil.copyfile(ffile,ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,i))
+                        shutil.copyfile(ffile,\
+                            ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1, i))
 
     def concatenation_step(self):
         """
            Concatenate function
            will run gretel for the file where it is necessary
         """
-        frgb,dico = scanDICO(self.dicofile)
-        _,oFS = getIOFilesSubmit(frgb,dico)
-        cas = readCAS(scanCAS(getFileContent(self.casfile)),dico,frgb)
+        frgb, dico = scanDICO(self.dicofile)
+        _, ofs = getIOFilesSubmit(frgb, dico)
+        cas = readCAS(scanCAS(getFileContent(self.casfile)), dico, frgb)
 
         # Get name of the geometry file
-        value,defaut = getKeyWord('GEOMETRY FILE',cas,dico,frgb)
+        value, _ = getKeyWord('GEOMETRY FILE', cas, dico, frgb)
         geo_file = value[0].strip("'")
-        geo_fmt = get_file_format('GEOMETRY FILE', cas, dico, frgb)
+        geo_fmt = get_file_format('GEOMETRY FILE', cas)
 
         # Get the name of the boundary conditions file
-        value,defaut = getKeyWord('BOUNDARY CONDITIONS FILE',cas,dico,frgb)
+        value, _ = getKeyWord('BOUNDARY CONDITIONS FILE', cas, dico, frgb)
         cli_file = value[0].strip("'")
 
         # Get name of the geometry file
-        value,defaut = getKeyWord('NUMBER OF HORIZONTAL LEVELS',cas,dico,frgb)
+        value, _ = getKeyWord('NUMBER OF HORIZONTAL LEVELS', cas, dico, frgb)
         nplan = value[0] if value != [] else 0
 
         # Loop on all output files
-        for key in oFS:
+        for key in ofs:
             # Skipping french keyword
             if key in frgb['FR']:
                 continue
-            value,defaut = getKeyWord(key,cas,dico,frgb)
+            value, _ = getKeyWord(key, cas, dico, frgb)
             if value != []:
-                ffile=value[0].strip("'")
-                if oFS[key].split(';')[5][0:7] == 'SELAFIN':
-                    file_fmt = get_file_format(key, cas, dico, frgb)
-                    ierr = self.api_inter.run_gretel(self.my_id ,geo_file, geo_fmt,
-                                                     cli_file, ffile, file_fmt,
-                                                     self.ncsize, nplan)
-                if oFS[key].split(';')[5][0:6] == 'DELWAQ':
-                    print("Delwaq is not handled yet merging will have to be done by hand.")
+                ffile = value[0].strip("'")
+                if ofs[key].split(';')[5][0:7] == 'SELAFIN':
+                    file_fmt = get_file_format(key, cas)
+                    self.logger.debug(self.rank, ': starting gretel for ', ffile)
+                    self._error = self.api_inter.run_gretel(\
+                            self.my_id, geo_file, geo_fmt,
+                            cli_file, ffile, file_fmt,
+                            self.ncsize, nplan)
+                    self.logger.debug(self.rank, ': endding gretel for ', ffile)
+                if ofs[key].split(';')[5][0:6] == 'DELWAQ':
+                    print("Delwaq is not handled yet merging"\
+                          "will have to be done by hand.")
 
     def set_case(self):
         """
@@ -318,17 +333,17 @@ class ApiModule(object):
         """
         # run_read_case
         if self.name == "sis":
-            self.ierr = self.run_read_case(self.my_id, self.code, self.casfile,\
+            self._error = self.run_read_case(self.my_id, self.code, self.casfile,\
                                                     self.dicofile)
         else:
-            self.ierr = self.run_read_case(self.my_id, self.casfile, \
+            self._error = self.run_read_case(self.my_id, self.casfile, \
                                                     self.dicofile)
-        if self.ierr != 0:
+        if self._error != 0:
             raise Exception('Error: unable to read_case for Telemac2d.\n\
                            Try to use get_error_message for more information')
         self._initstate = 1
 
-        return self.ierr
+        return self._error
 
     def init_state_default(self):
         """
@@ -339,19 +354,19 @@ class ApiModule(object):
             raise Exception('Error: the object is not a Telemac 2D instance')
         else:
             # run_allocation
-            self.ierr = self.run_allocation(self.my_id)
-            if self.ierr != 0:
+            self._error = self.run_allocation(self.my_id)
+            if self._error != 0:
                 raise Exception('Error: unable to run_allocation for \
                                  Telemac2d.\n\
                                Try to use get_error_message for more \
                                information')
-            self.ierr = self.run_init(self.my_id)
-            if self.ierr == 0:
+            self._error = self.run_init(self.my_id)
+            if self._error == 0:
                 self._initstate = 2
             else:
                 raise Exception('Error: unable to set the initial conditions' \
                         '\nTry to use get_error_message for more information')
-        return self.ierr
+        return self._error
 
     def run_one_time_step(self):
         """
@@ -361,11 +376,11 @@ class ApiModule(object):
             raise Exception('Error: the initial conditions are not set\n\
                        Use init_state_default first')
         else:
-            self.ierr = self.run_timestep(self.my_id)
-            if self.ierr:
+            self._error = self.run_timestep(self.my_id)
+            if self._error:
                 raise Exception('Error: the computation does not perform.\n\
                            Try to use get_error_message for more information')
-        return self.ierr
+        return self._error
 
     def run_all_time_steps(self):
         """
@@ -387,8 +402,8 @@ class ApiModule(object):
             pass
 
         for _ in xrange(ntimesteps):
-            self.ierr = self.run_one_time_step()
-            if self.ierr:
+            self._error = self.run_one_time_step()
+            if self._error:
                 raise Exception('Error: the computation does not perform' \
                         '\nTry to use get_error_message for more information')
         return ntimesteps
@@ -403,8 +418,10 @@ class ApiModule(object):
         self.coordx = np.zeros((self.nbnodes, ))
         self.coordy = np.zeros((self.nbnodes, ))
         for i in xrange(self.nbnodes):
-            self.coordx[i] = self.get('MODEL.X', i=i, global_num=not(self.parallel_run))
-            self.coordy[i] = self.get('MODEL.Y', i=i, global_num=not(self.parallel_run))
+            self.coordx[i] = self.get('MODEL.X', i=i,
+                                      global_num=not self.parallel_run)
+            self.coordy[i] = self.get('MODEL.Y', i=i,
+                                      global_num=not self.parallel_run)
         self.nelem = self.get('MODEL.NELEM')
         self.tri = np.zeros((self.nelem, 3), dtype=np.int)
         for i in xrange(self.nelem):
@@ -541,13 +558,13 @@ class ApiModule(object):
         @retuns variable value
         """
         value = None
-        vartype, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        vartype, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s type"%varname)
-        dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s dimension"%varname)
         # If we have a string the first dimension is the size of the string
         if "STRING" in vartype:
@@ -574,23 +591,24 @@ class ApiModule(object):
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
-            value, self.ierr = \
-                 self.api_get_double(self.my_id, varname, global_num, i+1, j+1, k+1)
+            value, self._error = \
+                 self.api_get_double(self.my_id, varname, global_num,
+                                     i+1, j+1, k+1)
         elif "INTEGER" in vartype:
-            value, self.ierr = self.api_get_integer(self.my_id, varname,
+            value, self._error = self.api_get_integer(self.my_id, varname,
                                                     i+1, j+1, k+1)
         elif "STRING" in vartype:
-            tmp_value, self.ierr = self.api_get_string(self.my_id, varname,
+            tmp_value, self._error = self.api_get_string(self.my_id, varname,
                                                        dim0, i+1, j+1)
             value = tmp_value.tostring().strip()
         elif "BOOLEAN" in vartype:
-            value, self.ierr = self.api_get_boolean(self.my_id, varname,
+            value, self._error = self.api_get_boolean(self.my_id, varname,
                                                     i+1, j+1, k+1)
         else:
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error retrieving data from variable %s"%varname)
 
         return value
@@ -607,14 +625,15 @@ class ApiModule(object):
 
         @retuns variable value
         """
-        vartype, readonly, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        vartype, readonly, ndim, _, _, _, _, _, self._error = \
+                self.get_var_type(varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while setting variable %s type"%varname)
 
-        dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s dimension"%varname)
 
         # Check readonly value
@@ -639,28 +658,28 @@ class ApiModule(object):
 
         # Getting value depending on type
         if "DOUBLE" in vartype:
-            self.ierr = \
+            self._error = \
                self.api_set_double(self.my_id, varname, value, global_num,
                                    i+1, j+1, k+1)
         elif "INTEGER" in vartype:
-            self.ierr = self.api_set_integer(self.my_id, varname, value,
+            self._error = self.api_set_integer(self.my_id, varname, value,
                                              i+1, j+1, k+1)
         elif "STRING" in vartype:
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim1 - len(value))
-            self.ierr = self.api_set_string(self.my_id, varname, tmp_str,
+            self._error = self.api_set_string(self.my_id, varname, tmp_str,
                                             i+1, j+1)
         elif "BOOLEAN" in vartype:
-            self.ierr = self.api_set_boolean(self.my_id, varname, value,
+            self._error = self.api_set_boolean(self.my_id, varname, value,
                                              i+1, j+1, k+1)
         else:
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error retrieving data from variable %s"%varname)
 
-        return self.ierr
+        return self._error
 
     def get_array(self, varname):
         """
@@ -670,13 +689,13 @@ class ApiModule(object):
 
         @returns A numpy array containing the values
         """
-        _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s type"%varname)
-        dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s dimension"%varname)
 
         if ndim == 1:
@@ -713,13 +732,13 @@ class ApiModule(object):
         @param varname Name of the variable
         @param values Value for each index of the array
         """
-        _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s type"%varname)
-        dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s dimension"%varname)
 
         if ndim == 1:
@@ -784,7 +803,8 @@ class ApiModule(object):
                       self.get(varname, i=points_in_poly[0]))
         # Looping on all the points that are within the polygon
         for i, point in enumerate(points_in_poly):
-            res[i] = self.get(varname, i=point, global_num=not(self.parallel_run))
+            res[i] = self.get(varname, i=point,
+                              global_num=not self.parallel_run)
 
         return res
 
@@ -805,7 +825,8 @@ class ApiModule(object):
                                  self.coordx,
                                  self.coordy):
             if is_in_polygon(pt_x, pt_y, poly):
-                self.set(varname, value, i=i, global_num=not(self.parallel_run))
+                self.set(varname, value, i=i,
+                         global_num=not self.parallel_run)
 
 
     def get_on_range(self, varname, irange, jrange="", krange=""):
@@ -819,9 +840,9 @@ class ApiModule(object):
 
         @retruns A numpy array containing the values
         """
-        _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s type"%varname)
 
         if ndim == 1:
@@ -894,9 +915,9 @@ class ApiModule(object):
         @param jrange Range for index j (second dimension)
         @param krange Range for index k (third dimension)
         """
-        _, _, ndim, _, _, _, _, _, self.ierr = self.get_var_type(varname)
-        if self.ierr != 0:
-            print( self.get_error_message() )
+        _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
+        if self._error != 0:
+            print(self.get_error_message())
             raise Exception("Error while getting variable %s type"%varname)
 
         if ndim == 1:
@@ -907,7 +928,7 @@ class ApiModule(object):
             my_irange = decode_range(irange)
 
             # Looping on all indexes
-            for i, val_i in enumerate(my_irange):
+            for val_i in my_irange:
                 self.set(varname, value, i=val_i)
 
         elif ndim == 2:
@@ -921,8 +942,8 @@ class ApiModule(object):
             my_jrange = decode_range(jrange)
 
             # Looping on all indexes
-            for i, val_i in enumerate(my_irange):
-                for j, val_j in enumerate(my_jrange):
+            for val_i in my_irange:
+                for val_j in my_jrange:
                     self.set(varname, value, i=val_i, j=val_j)
 
         elif ndim == 3:
@@ -939,9 +960,9 @@ class ApiModule(object):
             my_krange = decode_range(krange)
 
             # Looping on all indexes
-            for i, val_i in enumerate(my_irange):
-                for j, val_j in enumerate(my_jrange):
-                    for k, val_k in enumerate(my_krange):
+            for val_i in my_irange:
+                for val_j in my_jrange:
+                    for val_k in my_krange:
                         self.set(varname, value, i=val_i,
                                  j=val_j, k=val_k)
         else:
@@ -962,9 +983,9 @@ class ApiModule(object):
 
         @retuns error code
         """
-        ierr = self.run_finalize(self.my_id)
-        if ierr:
-            print( self.get_error_message() )
+        _error = self.run_finalize(self.my_id)
+        if _error:
+            print(self.get_error_message())
             raise Exception('Error: no deletion')
 
         # Running merging step if in parallel
@@ -972,7 +993,7 @@ class ApiModule(object):
             if self.rank == 0:
                 self.concatenation_step()
             self.comm.Barrier()
-        return ierr
+        return _error
 
     def generate_var_info(self):
         """
@@ -986,7 +1007,8 @@ class ApiModule(object):
         vnames, vinfo = self.list_variables()
 
         for varname, varinfo in zip(vnames, vinfo):
-            vartype, _, _, _, _, _, get_pos, set_pos, self.ierr = self.get_var_type(varname)
+            vartype, _, _, _, _, _, get_pos, set_pos, self._error = \
+                    self.get_var_type(varname)
             var_info[varname.rstrip()] = {'get_pos':get_pos,
                                           'set_pos':set_pos,
                                           'info':varinfo.rstrip(),
@@ -1002,28 +1024,29 @@ class ApiModule(object):
 
         vnames, vinfo = self.list_variables()
 
-        for varname, varinfo in zip(vnames, vinfo):
-            print( "For Variable "+varname.strip() )
-            vartype, readonly, ndim, ient, jent, kent, get_pos, set_pos, self.ierr = self.get_var_type(varname)
-            if self.ierr != 0:
-                print( "- Missing in get_var_type" )
-            dim1, dim2, dim3, self.ierr = self.get_var_size(self.my_id, varname)
+        for varname, _ in zip(vnames, vinfo):
+            print("For Variable "+varname.strip())
+            vartype, _, ndim, _, _, _, get_pos, set_pos, self._error = \
+                    self.get_var_type(varname)
+            if self._error != 0:
+                print("- Missing in get_var_type")
+            dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
 
             if get_pos == -1:
-                print( " - Missing get position" )
+                print(" - Missing get position")
             if set_pos == -1:
-                print( " - Missing set position" )
+                print(" - Missing set position")
             if vartype == '':
-                print( " - Missing vartype" )
+                print(" - Missing vartype")
             if ndim != 0:
                 if ndim >= 1:
                     if dim1 == 0:
-                        print( " - Missing dim1" )
+                        print(" - Missing dim1")
                 if ndim >= 2:
                     if dim2 == 0:
-                        print( " - Missing dim2" )
+                        print(" - Missing dim2")
                 if ndim >= 3:
                     if dim3 == 0:
-                        print( " - Missing dim3" )
+                        print(" - Missing dim3")
 
         return var_info

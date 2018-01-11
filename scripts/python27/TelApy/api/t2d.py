@@ -1,4 +1,3 @@
-#! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
     Python wrapper to the Fortran APIs of Telemac 2D

@@ -1,4 +1,3 @@
-#! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
     Python wrapper to the Fortran APIs of Telemac-Mascaret
@@ -11,30 +10,6 @@ import logging
 import ctypes
 import os
 import sys
-
-def decode_range(string):
-    """
-    Transform a string in format [1,2:8,..,4] into a list
-    """
-    res = []
-    # Checking that beginning and end of the string are [ ]
-    if string[0] != '[' and string[:-1] != "]":
-        raise Exception("Invalid range format for %s"%string)
-
-    # Splitting values that should be separated by commas
-    tmp_list = string[1:-1].split(",")
-
-    for item in tmp_list:
-        # Wide range item
-        if ":" in item:
-            i, j = item.split(":")
-            for val in xrange(int(i), int(j)+1):
-                res.append(val)
-        # Isolated item
-        else:
-            res.append(int(item))
-
-    return res
 
 class Mascaret(object):
     """The Python class for MASCARET APIs"""
@@ -199,7 +174,7 @@ class Mascaret(object):
         saved_state_c = ctypes.c_int(saved_state)
         self.logger.debug('Free saved state mascaret...')
         self.error = self.libmascaret.C_FREE_SAVE_ETAT_MASCARET(
-            id_state_c)
+            saved_state_c)
         self.logger.debug('Free save etat mascaret done.')
 
     def get_hydro(self):
@@ -483,7 +458,8 @@ class Mascaret(object):
         Use Mascaret Api :meth:`C_GET_TAILLE_VAR_MASCARET`
 
         @param str var_name: name of the Mascaret variable
-        @param int index: only for cross-sections, graphs, weirs, junctions, storage areas
+        @param int index: only for cross-sections, graphs, weirs,
+                          junctions, storage areas
         :return: sizes
         :rtype: int, int, int
         """
@@ -509,7 +485,8 @@ class Mascaret(object):
 
         @param str var_name: name of the Mascaret variable
         @param int size1, size2, size3: size values to set
-        @param int index: only for cross-sections, graphs, weirs, junctions, storage areas
+        @param int index: only for cross-sections, graphs,
+                          weirs, junctions, storage areas
         """
         var_name_c = ctypes.c_char_p(var_name.encode('utf-8'))
 
@@ -543,7 +520,8 @@ class Mascaret(object):
 
     def compute_bc(self, t_0, t_end, time_step, tab_timebc, nb_timebc,  \
                    nb_bc, tab_cl1, tab_cl2):
-        """Indirect computation of Mascaret with a control on the boundary conditions
+        """Indirect computation of Mascaret with a
+            control on the boundary conditions
 
         Use Mascaret Api :meth:`C_CALCUL_MASCARET_CONDITION_LIMITE`.
 

@@ -1,4 +1,3 @@
-#! /usr/bin/python
 # -*- coding: utf-8 -*-
 """
     Python wrapper to the Fortran APIs of Telemac 2D
@@ -10,9 +9,6 @@
 
 from __future__ import print_function
 import os
-import numpy as np
-import matplotlib.pyplot as plt
-from TelApy.tools.polygon import is_in_polygon
 from TelApy.api.api_module import ApiModule
 
 
@@ -55,7 +51,7 @@ class Artemis(ApiModule):
                 default_dicofile = 'artemis.dico'
             dicofile = default_dicofile
         super(Artemis, self).__init__("art", casfile, user_fortran,
-                                        dicofile, lang, stdout, comm, recompile)
+                                      dicofile, lang, stdout, comm, recompile)
 
     def __del__(self):
         """
