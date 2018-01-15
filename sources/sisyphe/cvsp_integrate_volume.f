@@ -35,6 +35,8 @@
 !| A1...A10       |<--| INTEGRATED VOLUMES PER FRACTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SISYPHE,
+     & EX_CVSP_INTEGRATE_VOLUME => CVSP_INTEGRATE_VOLUME
       USE DECLARATIONS_SISYPHE
       USE CVSP_OUTPUTFILES, ONLY: CP
 !
@@ -55,8 +57,7 @@
       DOUBLE PRECISION TEMP2, TEMP2MAX, SUMUP2,TEMP3, TEMP3MAX, SUMUP3
       DOUBLE PRECISION CORRECT, CHSUM
       INTEGER L_CNT, MYCASE, F_CNT, REVCNT, HELPER, LASTCASE, JG, K
-      LOGICAL RET,CVSP_CHECK_F
-      LOGICAL, EXTERNAL:: DB
+      LOGICAL RET
 !
 !-----------------------------------------------------------------------
 !

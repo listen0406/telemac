@@ -54,6 +54,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE, ONLY: CVSMOUTPUT,CVSM_OUT,CVSM_OUT_FULL,
      &                                PRO_D,PRO_MAX,PRO_MAX_MAX,PERCOU,
      &                                HN,LT,DT,MESH,Z
@@ -89,7 +90,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL CVSP_CHECK_F, DB, RET
+      LOGICAL RET
       INTEGER I,J,K,ARRET,ARRET2
       DOUBLE PRECISION DZFCL,EVL,AT,DELTA
       INTEGER KK
@@ -135,7 +136,7 @@
 !
 ! DEBUG INFO
         IAMCASE = 0
-        IF (DB(JG,0)) CALL CVSP_P('./','V_A',JG)
+        IF (CVSP_DB(JG,0)) CALL CVSP_P('./','V_A',JG)
 ! DEBUG INFO
 !
 !-----------------------------------------------------------------------
@@ -227,7 +228,7 @@
 ! PRINT OUT SORTING PROFILE FOR SELECTED GLOBAL POINT NUMBERS!INSERT
 !-----------------------------------------------------------------------
 !
-      IF((CVSM_OUT).OR.(DB(-1,-1).EQV..TRUE.)) THEN
+      IF((CVSM_OUT).OR.(CVSP_DB(-1,-1).EQV..TRUE.)) THEN
 ! WRITES THE FULL VSP AS SERAFIN
         IF (CVSM_OUT_FULL) CALL CVSP_WRITE_PROFILE()
 ! WRITES THE VSP FOR SINGLE POINTS
@@ -260,7 +261,7 @@
 ! PRINT OUT NEW LAYERS FOR SELECTED GLOBAL POINT NUMBERS
 !-----------------------------------------------------------------------
 !
-      IF((CVSM_OUT).OR.(DB(-1,-1).EQV..TRUE.)) THEN
+      IF((CVSM_OUT).OR.(CVSP_DB(-1,-1).EQV..TRUE.)) THEN
         DO KK = 1,100
           IF (CVSMOUTPUT(KK).GT.0) THEN
            CALL LAYERS_P('./','Pnt_', CVSMOUTPUT(KK))

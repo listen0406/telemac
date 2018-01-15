@@ -15,11 +15,12 @@ files: bief_def.f
 
 [hermes]
 path: <root>|sources|utils|hermes
-files: interface_hermes.f
-  hash_table.f
+files: hash_table.f
   utils_med.F
   utils_cgns.F
   utils_serafin.F
+  get_data_value.f
+  interface_hermes.f
   lib_vtk_io.F
   utils_vtk.F
   set_header.f
@@ -32,14 +33,13 @@ files: interface_hermes.f
   close_bnd.f
   set_bnd.f
   open_bnd.f
-  get_data_value.f
   get_bnd_numbering.f
   get_data_var_list.f
   get_data_ntimestep.f
-  get_bnd_color.f
   get_mesh_coord.f
   get_bnd_ipobo.f
   get_bnd_npoin.f
+  get_bnd_color.f
   get_bnd_connectivity.f
   get_bnd_nelem.f
   get_mesh_nelem.f
@@ -65,12 +65,12 @@ path: <root>|sources|utils|partel
 files: declarations_partel.f
   mod_hash_table.f
   mod_compute_boundary_and_interface.f
-  mod_numbering_open_boundaries.f
-  mod_write_solutions.f
-  mod_init_dataval.f
-  mod_handle_sections.f
-  mod_handle_friction_zones.f
   mod_handle_weirs.f
+  mod_init_dataval.f
+  mod_write_solutions.f
+  mod_handle_sections.f
+  mod_numbering_open_boundaries.f
+  mod_handle_friction_zones.f
   c_binding.F
   partitioner.F
   partel.F
@@ -84,7 +84,7 @@ files: declarations_special.F
   plante.F
   check_allocate.f
   get_free_id.f
-  get_nodes_per_element.f
   write_error.f
   check_call.f
+  get_nodes_per_element.f
   blanc2uscore.f

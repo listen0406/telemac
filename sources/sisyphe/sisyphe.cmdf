@@ -41,10 +41,10 @@ files: bief_def.f
   bief_nbmpts.f
   bief_allvec.f
   bief_nbfel.f
-  bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
+  bief_nbpel.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
@@ -704,16 +704,13 @@ files: declarations_sisyphe.f
   ks_sisyphe.f
   tobw_sisyphe.f
   tob_sisyphe.f
-  cvsp_db.f
   cvsp_outputfiles.f
-  cvsp_output_init.f
+  cvsp_db.f
   cvsp_p.f
+  layers_p.f
   cvsp_check_steady.f
-  cvsp_check_anything.f
-  cvsp_init.f
-  cvsp_integrate_volume.f
   cvsp_check_f.f
-  cvsp_check_l.f
+  cvsp_integrate_volume.f
   cvsp_compress_brut.f
   cvsp_compress_dp.f
   cvsp_add_section.f
@@ -721,7 +718,8 @@ files: declarations_sisyphe.f
   cvsp_compress_clean.f
   cvsp_rm_fraction.f
   cvsp_alt.f
-  layers_p.f
+  cvsp_check_l.f
+  cvsp_check_anything.f
   cvsp_make_actlay.f
   cvsp_add_fraction.f
   cvsp_main.f
@@ -729,6 +727,8 @@ files: declarations_sisyphe.f
   init_avai.f
   init_compo_coh.f
   init_mixte.f
+  cvsp_output_init.f
+  cvsp_init.f
   vitchu_sisyphe.f
   init_sediment.f
   layer.f

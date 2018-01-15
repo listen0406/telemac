@@ -35,6 +35,7 @@
 !| J              |<--| INDEX OF A POINT IN MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE
 !
       USE DECLARATIONS_SPECIAL
@@ -52,9 +53,7 @@
 !
       INTEGER NEWPRO_MAX, K, I, JG
       DOUBLE PRECISION H,L,M
-      LOGICAL DB,RET
-      LOGICAL, EXTERNAL          :: CVSP_CHECK_F
-      DOUBLE PRECISION, EXTERNAL :: CVSP_INTEGRATE_VOLUME
+      LOGICAL RET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -70,7 +69,7 @@
 
       JG = J
       IF(NCSIZE.GT.1) JG = MESH%KNOLG%I(J)
-      IF(DB(JG,0)) CALL CVSP_P('./','BRUA',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','BRUA',JG)
 !
 !-----------------------------------------------------------------------
 ! REMOVES NUMERIC INSTABILITIES
@@ -177,7 +176,7 @@
         STOP
       ENDIF
 !
-      IF(DB(JG,0)) CALL CVSP_P('./','BRUE',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','BRUE',JG)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,5 +1,5 @@
 !                        *******************
-                         LOGICAL FUNCTION DB
+                         LOGICAL FUNCTION CVSP_DB
 !                        *******************
 !
      &(J_GLOBAL, TIMESTAMP)
@@ -30,23 +30,23 @@
       INTEGER J
 
       J = J_GLOBAL
-      DB = .FALSE.
+      CVSP_DB = .FALSE.
 
-!      IF (J.EQ.175712) DB = .TRUE.
+!      IF (J.EQ.175712) CVSP_DB = .TRUE.
 
 !USE THIS TO LIMIT OUTPUT TO CAS FILE DEFINED TIMESTEPS
 !      IF(CVSM_OUT) THEN
-!         IF ( (J.QE.502) ) DB = .TRUE.
+!         IF ( (J.QE.502) ) CVSP_DB = .TRUE.
 !      ENDIF
 !
-!USE THIS TO SET AN OUTPUT FOR A CERTAIN TIMESTEP, 
+!USE THIS TO SET AN OUTPUT FOR A CERTAIN TIMESTEP,
 !INDEPENDENT OF POINT NUMBER AND CAS FILE
-!      IF ( (J.EQ.-1).AND.(T.GE.-1)) DB = .TRUE.
+!      IF ( (J.EQ.-1).AND.(T.GE.-1)) CVSP_DB = .TRUE.
 !
 ! USE THIS TO SET AN OUTPUT FOR A CERTAIN NODE, WITH TIMESTEP RULES
-!      IF( (J.EQ.948).AND.(AT.GE.0.D0)) DB = .TRUE.
+!      IF( (J.EQ.948).AND.(AT.GE.0.D0)) CVSP_DB = .TRUE.
 !
 ! USE THIS TO SET AN OUTPUT FOR A CERTAIN NODE, AT A SPECIFIC TIME STEP
-!      IF( (J.EQ.27).AND.(LT.GE.TimeStamp)) DB = .TRUE.
+!      IF( (J.EQ.27).AND.(LT.GE.TimeStamp)) CVSP_DB = .TRUE.
 !
-        END FUNCTION DB
+        END FUNCTION CVSP_DB

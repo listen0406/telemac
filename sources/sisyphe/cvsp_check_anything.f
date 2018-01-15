@@ -15,6 +15,7 @@ C
 !+        2015
 !+        V6P3
 
+      USE INTERFACE_SISYPHE
       USE BIEF_DEF
       USE BIEF
       USE DECLARATIONS_SISYPHE
@@ -26,7 +27,7 @@ C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL DB, CVSP_CHECK_L, CVSP_CHECK_F, RET
+      LOGICAL RET
       INTEGER  I,J,K
 
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
