@@ -2106,7 +2106,7 @@ This type depends on the machine on which the file was generated.
 The possible values are the same as for the geometry file.'
 /
 ////////////////////////////////////////////////////////////////////////
-/// 6-SISYPHE STAND ALONE 
+/// 6-SISYPHE STAND ALONE
 ////////////////////////////////////////////////////////////////////////
 /
 NOM = 'CAS PERMANENT'
@@ -2682,13 +2682,13 @@ RUBRIQUE = 'GRANULOMETRIE';'C-VSM'
 RUBRIQUE1 = 'BED MATERIAL';'C-VSM'
 NIVEAU = 2
 AIDE = '(-)'
-AIDE1 = 'Printout the C-VSM for the whole model as 3D 
-         \telkey{C-VSM RESULTS FILE} 
-         or / and for some nodes as 
+AIDE1 = 'Printout the C-VSM for the whole model as 3D
+         \telkey{C-VSM RESULTS FILE}
+         or / and for some nodes as
          \telkey{C-VSM NODE FILE}
          Give Up to 100 INTEGER numbers separated by ";"
          0 = Full model .-> VSPRES
-         N = 1,2...NPOINT; 2D-ID of a SELFIN MESH POINT ->*_VSP.CSV'
+         N = 1,2...NPOINT; 2D-ID of a SELFIN MESH POINT ->*\_VSP.CSV'
 /
 NOM = 'C-VSM DYNAMIC ALT MODEL'
 NOM1 = 'C-VSM DYNAMIC ALT MODEL'
@@ -2709,7 +2709,7 @@ AIDE1 = 'MODEL FOR ACTIVE LAYER THICKNESS
          3 = van RIJN (1993)
          4 = Wong (2006)
          5 = Malcherek (2003)
-         6 = 3*d50 within last time steps ALT'
+         6 = $3*d50$ within last time steps ALT'
 /
 NOM = 'FICHIER DES RESULTATS C-VSM'
 NOM1 = 'C-VSM RESULTS FILE'
@@ -2726,7 +2726,7 @@ RUBRIQUE = 'RESULTATS'
 RUBRIQUE1 = 'RESULTS'
 AIDE =
 'Nom du fichier dans lequel seront ecrits les resultats C-VSM du
-calcul avec la periodicite donnee par le mot cle 
+calcul avec la periodicite donnee par le mot cle
 \telkey{C-VSM FULL PRINTOUT PERIOD}.'
 AIDE1 =
 'Name of the file into which the C-VSM results of the computation
@@ -3281,7 +3281,7 @@ NOM = 'FICHIER DE NESTOR ACTION'
 NOM1 = 'NESTOR ACTION FILE'
 TYPE = CARACTERE
 INDEX = 27
-MNEMO = 'SIS\_FILES(SINACT)%NAME'                
+MNEMO = 'SIS\_FILES(SINACT)%NAME'
 SUBMIT = 'SINACT-READ;SINACT;FACUL;ASC;LIT;PARAL'
 DEFAUT = ''
 DEFAUT1 = ''
@@ -3376,7 +3376,7 @@ AIDE = 'Melange sable vase: 2 classes seulement'
 AIDE1 = 'Mixture of cohesive and non cohesive sediment : 2 class only'
 /
 ////////////////////////////////////////////////////////////////////////
-/// 15-ALGORITHMIC DIFFERENTIATION      
+/// 15-ALGORITHMIC DIFFERENTIATION
 ////////////////////////////////////////////////////////////////////////
 NOM = 'AD NOMBRE DE DERIVEES'
 NOM1 = 'AD NUMBER OF DERIVATIVES'
