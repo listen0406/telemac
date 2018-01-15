@@ -38,11 +38,16 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
-!history  J,RIEHME (ADJOINTWARE)
+!history  J.RIEHME (ADJOINTWARE)
 !+        November 2016
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+!
+!!history  R.KOPMANN (BAW)
+!+        Januar 2018 
+!+        V7P3
+!+   Checks for bad layer thicknesses and fractions
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -188,6 +193,24 @@
 !
       NMAXI=0
       DO J=1,NPOIN
+!
+!       CHECKS FOR BAD LAYER THICKNESSES
+        DO K=1,NOMBLAY
+          IF(ES(J,K).LT.0.D0) THEN
+            WRITE(LU,*)'BAD LAYER THICKNESS',J,K ,' :',ES(J,K)
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+!       CHECKS FOR BAD AVAI
+          DO I=1,NSICLA
+            IF(AVAIL(J,K,I).LT.0.D0.OR.AVAIL(J,K,I).GT.1.D0) THEN
+              WRITE(LU,*)'BAD FRACTIONS',J,K,I ,' :',AVAIL(J,K,I)
+              CALL PLANTE(1)
+              STOP
+            ENDIF 
+          END DO
+        END DO
+!
         ELAY%R(J) = ES(J,1)
         IF(NLAYER%I(J).GT.1) THEN
           ESTRAT%R(J) = ES(J,2)
