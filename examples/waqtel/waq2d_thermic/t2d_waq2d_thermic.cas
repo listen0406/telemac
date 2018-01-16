@@ -1,6 +1,6 @@
 /
 /
-/ This case validates ther thermic process
+/ This case validates the thermic process
 /  of newly added WAQ module
 /
 /
@@ -17,10 +17,10 @@ TITLE = 'Water Quality- Thermic process for Channel'
 /  COMPUTER INFORMATIONS
 /----------------------------------------------------
 /
-GEOMETRY FILE             = 't2d_geo_thermic.slf'
-BOUNDARY CONDITIONS FILE  = 't2d_geo_thermic.cli'
-RESULTS FILE              = 'r2d_waq_thermic.slf'
-FORMATTED DATA FILE 1     = 'meteo_thermic_case1.txt'
+GEOMETRY FILE               = 't2d_geo_thermic.slf'
+BOUNDARY CONDITIONS FILE    = 't2d_geo_thermic.cli'
+RESULTS FILE                = 'r2d_waq_thermic.slf'
+ASCII ATMOSPHERIC DATA FILE = 'meteo_thermic_case1.txt'
 /DEBUGGER   : 1
 /
 /----------------------------------------------
@@ -88,4 +88,3 @@ COUPLING WITH          = 'WAQTEL'
 WAQTEL STEERING FILE   = 'waq_thermic_steer.cas'
 WATER QUALITY PROCESS  = 5
 &FIN
-/
