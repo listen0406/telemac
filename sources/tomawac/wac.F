@@ -135,7 +135,7 @@
 !     LA REFERENCE calais_test EST FAITE AVEC AVANT=.FALSE.
 !     DECALTETA = .FALSE.
 !     THRESHOLD = .TRUE.
-      LOGICAL, PARAMETER :: ECRET = .FALSE.
+      LOGICAL, PARAMETER :: ECRET = .TRUE.
 
 !-----------------------------------------------------------------------
 !
