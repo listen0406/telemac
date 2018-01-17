@@ -85,7 +85,7 @@
       <v26 vars=":map" target="2:WACRES" />
       <v27 vars="mapdiff(v25,v26)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v27,[1e-3,1e-2,1e-6,1e-4,1e-3,1e-3,1e-5,1e-5,1e-2])" />
+         fail="checkval(v27,[1e-3,1e-2,1e-6,1e-4,1e-2,1e-2,1e-5,1e-5,1e-2])" />
    </cast>-->
    <cast xref="cas-parall-wac2" config="oneofall" time="[-1]" type="2d:">
       <v28 vars=":map" target="3:WACRES" />
