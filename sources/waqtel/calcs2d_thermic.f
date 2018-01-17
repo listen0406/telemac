@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                        21/09/2014
+! WAQTEL   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
@@ -14,6 +14,12 @@
 !+        21/09/2014
 !+        V7P0
 !+       CREATION
+!
+!history  C.-T. PHAM
+!+        17/01/2018
+!+        V7P3
+!+        The calculation of P_VAP_SAT has been moved before used in
+!+        the calculation of PATMC
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
@@ -90,6 +96,8 @@
 !
       DO I=1,NPOIN
         TEMPER = TN%ADR(IND_T)%P%R(I)
+!       PRESSURE OF EVAPORATION
+        P_VAP_SAT = 6.11D0*EXP(17.27D0*TEMPER /(TEMPER+237.3D0))
 !       AIR DENSITY
         ROA = 100.D0*PATMOS%R(I)/((TAIR%R(I)+273.15D0)*287.D0)
 !       AIR SPECIFIC MOISTURE
@@ -101,8 +109,6 @@
         CV = ROA*CONSTCV*(TEMPER-TAIR%R(I)) ! WIND IS CONSIDERED CONST IN SPACE !
 !       VAPOR LATENT HEAT
         L_VAP = 2500900.D0 - 2365.D0*TEMPER
-!       PRESSURE OF EVAPORATION
-        P_VAP_SAT = 6.11D0*EXP(17.27D0*TEMPER /(TEMPER+237.3D0))
 !       AIR MOISTURE AT SATURATION
         IF(ABS(PATMC).GT.EPS)THEN
           HA_SAT = 0.622D0*P_VAP_SAT/PATMC
