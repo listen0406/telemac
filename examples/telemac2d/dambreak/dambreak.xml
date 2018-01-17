@@ -32,7 +32,12 @@
    <action xref="3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_dambreak_v1p0.cas"
-       title="dambreak scalar mode"
+       title="dambreak FV scalar mode"
+   />
+   <action xref="4"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_dambreak_v1p0.cas"
+       title="dambreak FV parallel mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -47,21 +52,21 @@
       <v5 vars=":map" target="f2d_dambreak_v2p0.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[1e-2,1e-2,1e-2,1e-2,1e-5,1e-5])" />
+         fail="checkval(v6,[1e-2,1e-2,1e-2,1e-2,1e-2,1e-5])" />
    </cast>
-   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
-      <v7 vars=":map" target="1:T2DRES" />
-      <v8 vars=":map" target="2:T2DRES" />
+   <cast xref="FV scal" config="oneofall" time="[-1]" type="2d:">
+      <v7 vars=":map" target="3:T2DRES" />
+      <v8 vars=":map" target="f2d_dambreak_v1p0.slf" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[1e-2,1e-2,1e-2,1e-2,1e-5,1e-5])" />
+         fail="checkval(v9,[1e-2,1e-2,1e-2,1e-2,1,1e-5])" />
    </cast>
-   <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
-      <v10 vars=":map" target="3:T2DRES" />
+   <cast xref="FV parall" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="4:T2DRES" />
       <v11 vars=":map" target="f2d_dambreak_v1p0.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[1e-2,1e-2,1e-2,1e-2,1e-5,1e-5])" />
+         fail="checkval(v12,[1e-2,1e-2,1e-2,1e-2,1,1e-5])" />
    </cast>
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
