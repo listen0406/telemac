@@ -44,7 +44,7 @@ all: dist metis
 		  $(MAKE) install -C sources/$${module};\
 			if [ $$? -ne 0 ] ; then \
 			  echo "Compilation crashed";\
-		    return ;\
+		    return 1;\
 		  fi;\
 		done
 		@echo "Compilation done"

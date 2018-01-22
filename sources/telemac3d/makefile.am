@@ -27,7 +27,8 @@ utimp.f            tvf_imp_3d.f vel_prof_z.f  velres.f   \
 vermoy.f           viscke.f   viscko.f   visclip.f visclm.f \
 viscos.f           vissma.f   vitchu.f   vit3.f \
 wave_equation.f    wchind.f   wcturb.f   wstarw.f   wstar.f \
-user_bord3d.f condi3dh.f condi3duvw.f  condi3dtrac.f  condi3dkep.f  condi3dp.f
+user_bord3d.f condi3dh.f condi3duvw.f  condi3dtrac.f  condi3dkep.f  condi3dp.f \
+telemac3d_init.f deall_telemac3d.f
 
 LIBS=\
 		 $(DEST)/lib/libtelemac2d.a \

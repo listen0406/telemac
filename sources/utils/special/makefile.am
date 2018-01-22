@@ -11,4 +11,5 @@ print_header.f \
 check_allocate.f plante.F \
 sumtwo.f \
 blanc2uscore.f uscore2blanc.f \
-check_call.f write_error.f
+check_call.f write_error.f \
+skip_comment_line.f

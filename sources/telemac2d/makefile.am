@@ -45,7 +45,8 @@ thomps.f tidal_model_t2d.f tr.f trsce.f  utimp_telemac2d.f \
 valro.f  vistur.f vit.f     \
 source_moment.f \
 aksain.f cosasa.f spalallcl.f spalallin.f spalart_allmaras.f vistursa.f walldist.f \
-volfin.f vusce.f vvsce.f wall_friction.f wetdry.f wrihyd.f zeropsi.f zerophi.f  zslope.f
+volfin.f vusce.f vvsce.f wall_friction.f wetdry.f wrihyd.f zeropsi.f zerophi.f  zslope.f \
+deall_telemac2d.f nestor_t2d_interface.f
 
 LIBS=\
 		 $(DEST)/lib/libsisyphe.a \
