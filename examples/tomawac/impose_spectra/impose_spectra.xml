@@ -24,7 +24,7 @@
        code="tomawac" target="tom_oceanic.cas"
        title="Oceanic mesh"
        outrefs="spe_OceanicResults.slf"   />
-   
+
     <action xref="2slf"
        do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_oceanic.cas"
@@ -177,7 +177,7 @@ def compare_diff_mesh(f1,f2,t_read):
          (VarName1[i1],np.mean(diff)))
    return [],VarName1,[],all_diff
 def printheader(t) :
-   print "        ~> Validation for time (in reference file): %.1f" % (t)
+   print("        ~> Validation for time (in reference file): %.1f" % (t))
    return [],[],[],[]
 def check_fail_diff_mesh(v,eps) :
    if len(v)==len(eps) :
@@ -186,16 +186,16 @@ def check_fail_diff_mesh(v,eps) :
          if abs(v[i])>eps[i] :
             fail = True
       if fail :
-         print "        - cast: fail  =  True  ( expression:  check_fail_diff_mesh )"
+         print("        - cast: fail  =  True  ( expression:  check_fail_diff_mesh )")
       else :
-         print "        - cast: fail  =  False  ( expression:  check_fail_diff_mesh )"
+         print("        - cast: fail  =  False  ( expression:  check_fail_diff_mesh )")
    else :
-      print "/!\ The number of acceptable error is not of the right size"
-      print "v:%d" % (len(v))
-      print "eps:%d" % (len(eps))
+      print("/!\ The number of acceptable error is not of the right size")
+      print("v:%d" % (len(v)))
+      print("eps:%d" % (len(eps)))
    return [],[],[],[]
 def printvar(v) :
-   print v
+   print(v)
    return [],[],[],[]
       </python>
       <v13 vars="printvar('        ~> 1slf:r2d-3slf:r2d')" />
@@ -217,15 +217,15 @@ def compare_diff_spe(f1,f2,t_read):
    if ':' in f1 :
       f1 = f1.split(':')
       file1Path = path.join(getcwd(),f1[0],f1[1])
-      print "f1[0]",f1[0]
-      print "f1[1]",f1[1]
+      print("f1[0]",f1[0])
+      print("f1[1]",f1[1])
    else :
       file1Path = path.join(getcwd(),f1)
    if ':' in f2 :
       f2 = f2.split(':')
       file2Path = path.join(getcwd(),f2[0],f2[1])
-      print "f2[0]",f2[0]
-      print "f2[1]",f2[1]
+      print("f2[0]",f2[0])
+      print("f2[1]",f2[1])
    else :
       file2Path = path.join(getcwd(),f2)
    # Open serafin files
@@ -254,28 +254,28 @@ def compare_diff_spe(f1,f2,t_read):
    t_read2 = np.searchsorted(t_series2,t_series2[t_read])
    # check result files
    if NPOIN1 != NPOIN2 :
-      print "/!\ Meshes are not the same"
-      print "    NPOIN of mesh 1 = ",NPOIN1
-      print "    NPOIN of mesh 2 = ",NPOIN2
+      print("/!\ Meshes are not the same")
+      print("    NPOIN of mesh 1 = ",NPOIN1)
+      print("    NPOIN of mesh 2 = ",NPOIN2)
    elif NELEM1 != NELEM2 :
-      print "/!\ Meshes are not the same"
-      print "    NELEM of mesh 1 = ",NELEM1
-      print "    NELEM of mesh 2 = ",NELEM2
+      print("/!\ Meshes are not the same")
+      print("    NELEM of mesh 1 = ",NELEM1)
+      print("    NELEM of mesh 2 = ",NELEM2)
    elif np.sum(X1-X2) != 0. :
-      print "/!\ Meshes are not the same"
-      print "    X1 != X2"
+      print("/!\ Meshes are not the same")
+      print("    X1 != X2")
    elif np.sum(Y1-Y2) != 0. :
-      print "/!\ Meshes are not the same"
-      print "    Y1 != Y2"
+      print("/!\ Meshes are not the same")
+      print("    Y1 != Y2")
    elif (np.sum(IKLE1[:,0]-IKLE2[:,0]) +
          np.sum(IKLE1[:,1]-IKLE2[:,1]) +
          np.sum(IKLE1[:,2]-IKLE2[:,2])) != 0. :
-      print "/!\ Meshes are not the same"
-      print "    IKLE1 != IKLE2"
+      print("/!\ Meshes are not the same")
+      print("    IKLE1 != IKLE2")
    elif np.size(VarName1) != np.size(VarName2) :
-      print "/!\ The number of variables are not the same"
+      print("/!\ The number of variables are not the same")
    elif t_series1[t_read1] != t_series2[t_read2] :
-      print "/!\ The time step read is not the same"
+      print("/!\ The time step read is not the same")
    # compare result files
    all_diff = []
    for i1 in xrange(np.size(VarName1)):
@@ -288,7 +288,7 @@ def compare_diff_spe(f1,f2,t_read):
          (VarName1[i1],np.mean(diff)))
    return [],VarName1,[],all_diff
 def printheader(t) :
-   print "        ~> Validation for time (in reference file): %.1f" % (t)
+   print("        ~> Validation for time (in reference file): %.1f" % (t))
    return [],[],[],[]
 def check_fail_spe(v,eps) :
    if len(v)==len(eps) :
@@ -297,16 +297,16 @@ def check_fail_spe(v,eps) :
          if abs(v[i])>eps[i] :
             fail = True
       if fail :
-         print "        - cast: fail  =  True  ( expression:  check_fail_spe )"
+         print("        - cast: fail  =  True  ( expression:  check_fail_spe )")
       else :
-         print "        - cast: fail  =  False  ( expression:  check_fail_spe )"
+         print("        - cast: fail  =  False  ( expression:  check_fail_spe )")
    else :
-      print "/!\ The number of acceptable error is not of the right size"
-      print "v:%d" % (len(v))
-      print "eps:%d" % (len(eps))
+      print("/!\ The number of acceptable error is not of the right size")
+      print("v:%d" % (len(v)))
+      print("eps:%d" % (len(eps)))
    return [],[],[],[]
 def printvar(v) :
-   print v
+   print(v)
    return [],[],[],[]
       </python>
       <r0 vars="printvar('        ~> ref-1:spe')" />
@@ -368,7 +368,7 @@ def write_table(TabName,HeaderNames,VarList,eps) :
          var_diff.append(var)
    var_diff.append(eps)
    if len(eps) != n_names :
-      print "/!\ eps is not of the correct size"
+      print("/!\ eps is not of the correct size")
    #Fill table array
    TabNames = var_names[0]
    TabArray = np.ones([n_var,n_names])*np.nan
@@ -407,7 +407,7 @@ def write_table(TabName,HeaderNames,VarList,eps) :
    w_file.close()
    return [],[],[],[]
 def printvar(v) :
-   print v
+   print(v)
    return [],[],[],[]
       </python>
       <t0 vars="printvar('        ~> write table:r2d')" />
@@ -475,7 +475,7 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    p_lambda = []
    vp = []
    for i in xrange(len(fnames)) :
-      print "          - Cross section plotted for file: %s" % (fnames[i])
+      print("          - Cross section plotted for file: %s" % (fnames[i]))
       p_elem.append(np.ones(np.size(x_plot),dtype=int)*np.nan)
       p_lambda.append(np.ones([np.size(x_plot),3],dtype=float)*np.nan)
       for ip in xrange(np.size(x_plot)) :
@@ -529,13 +529,13 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
 
    return [],[],[],[]
 def printvar(v) :
-   print v
+   print(v)
    return [],[],[],[]
       </python>
       <p0 vars="printvar('        ~> plot cross sections:r2d')" />
       <p1 vars="plot_cross_sections(['f2d_OceanicResults.slf','f2d_CoastalResults.slf',
                 '1slf:r2d_OceanicResults.slf','3slf:r2d_CoastalResults.slf'],-1,100,
-                 ['WAVE HEIGHT HM0 ','MEAN PERIOD TMOY','WAVE SPREAD     '])" /> 
+                 ['WAVE HEIGHT HM0 ','MEAN PERIOD TMOY','WAVE SPREAD     '])" />
    </cast>
 
 </validation>
