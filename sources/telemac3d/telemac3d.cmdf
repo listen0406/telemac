@@ -794,6 +794,7 @@ files: declarations_special.F
   extens.f
   blanc2uscore.f
   sumtwo.f
+  skip_comment_line.f
 
 [telemac2d]
 path: <root>|sources|telemac2d

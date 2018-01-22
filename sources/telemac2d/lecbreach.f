@@ -54,13 +54,16 @@
      &           (/'0','1','2','3','4','5','6','7','8','9'/)
 !
       INTEGER, ALLOCATABLE :: ITMP(:)
+      CHARACTER(LEN=1) :: COMMENT = "#"
+      INTEGER :: IERR
 !
 !-----------------------------------------------------------------------
 !-----------------------------------------------------------------------
 !
       ALLOCATE(ITMP(NPOIN))
 !
-      READ(IFIC,*,END=900) ! COMMENT LINE
+      CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+      IF(IERR.NE.0) GOTO 900
       READ(IFIC,*,ERR=999) NBRECH
 !
 !     ALLOCATION OF SPECIFIC ARRAYS
@@ -103,27 +106,34 @@
 !
 !
       DO N = 1, NBRECH
-        READ(IFIC,*,END=900) ! COMMENT LINE
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
         READ(IFIC,*,ERR=998) POLWDT%R(N)
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
         READ(IFIC,*,ERR=997) OPTNBR%I(N)
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
         IF(OPTNBR%I(N).EQ.1) THEN
           READ(IFIC,*,ERR=996) TDECBR%R(N)
-          READ(IFIC,*,END=900) ! COMMENT LINE
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
         ELSE
           TDECBR%R(N) = -9999.D0
         ENDIF
         READ(IFIC,*,ERR=995) DURBR%R(N)
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
         READ(IFIC,*,ERR=810) OPTERO%I(N)
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
         READ(IFIC,*,ERR=994) ZFINBR%R(N)
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
         IF(OPTNBR%I(N).EQ.3) THEN
           READ(IFIC,*,ERR=993) NUMPSD%I(N)
-          READ(IFIC,*,END=900) ! COMMENT LINE
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
           IF(NCSIZE.GT.1) THEN
             NUM = NUMPSD%I(N)
             NUMPSD%I(N) = 0
@@ -136,11 +146,13 @@
         ENDIF
         IF(OPTNBR%I(N).NE.1) THEN
           READ(IFIC,*,ERR=992) ZDECBR%R(N)
-          READ(IFIC,*,END=900) ! COMMENT LINE
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
         ENDIF
 !
         READ(IFIC,*,ERR=991) NBL
-        READ(IFIC,*,END=900) ! COMMENT LINE
+        CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+        IF(IERR.NE.0) GOTO 900
 !
 !       ALLOCATION OF LOCAL VARIABLE TO READ BREACH DEFINITION
         ISTAT = 0
@@ -598,4 +610,3 @@
 !
       RETURN
       END
-

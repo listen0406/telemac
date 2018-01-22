@@ -809,6 +809,7 @@ files: declarations_special.F
   extens.f
   gracestop.f
   sumtwo.f
+  skip_comment_line.f
 
 [stbtel]
 path: <root>|sources|stbtel
