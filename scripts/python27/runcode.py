@@ -147,7 +147,6 @@ from utils.files import checkSymLink,symlinkFile,getFileContent,putFileContent,r
 from utils.messages import MESSAGES,filterMessage,banner
 from parsers.parserKeywords import scanCAS,readCAS,scanDICO, getCASLang,getKeyWord,setKeyValue,getIOFilesSubmit
 from parsers.parserSortie import getLatestSortieFiles
-from runSELAFIN import transfSELAFIN
 from mascaret import main as main_mascaret
 
 # _____                   __________________________________________
@@ -550,6 +549,7 @@ def processECR(cas,oFiles,CASDir,TMPDir,sortiefile,ncsize,bypass):
 
 def processARTNIM(cas,CASDir,dico,frgb):
 
+   from runSELAFIN import transfSELAFIN
    xcpt = []                            # try all files for full report
    # ~~> Output to the prost process
    value,defaut = getKeyWord('FICHIER DE SURFACE LIBRE',cas,dico,frgb)
