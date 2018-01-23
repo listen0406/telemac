@@ -1791,11 +1791,11 @@ MNEMO = 'STA\_DIS\_CURVES'
 CHOIX =
 '0="non"';
 '1="Z(Q)"';
-'2="Q(Z) non programme"'
+'2="Q(Z)"'
 CHOIX1 =
 '0="no"';
 '1="Z(Q)"';
-'2="Q(Z) not programmed"'
+'2="Q(Z)"'
 APPARENCE =
 'LIST'
 RUBRIQUE =
@@ -1805,10 +1805,10 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Indique si une courbe de tarage doit etre utilisee pour une frontiere
-0:non 1:Z(Q) 2: Q(Z) (2 non programme)'
+0:non 1:Z(Q) 2: Q(Z)'
 AIDE1 =
 'Says if a discharge-elevation curve must be used for a given boundary
-0:NO 1:Z(Q) 2: Q(Z) (2 not programmed)'
+0:NO 1:Z(Q) 2: Q(Z)'
 /
 NOM = 'FICHIER DES COURBES DE TARAGE'
 NOM1 = 'STAGE-DISCHARGE CURVES FILE'
