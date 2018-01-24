@@ -33,7 +33,7 @@
       <v2 vars=":map" target="f2d_bj78_20per.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the reference file."
-         fail="checkval(v3,[1.e-8])" />
+         fail="checkval(v3,[1.e-8,1.e-8,1.e-8,1.e-8,1.e-6,1.e-8])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="2:ARTRES" />
