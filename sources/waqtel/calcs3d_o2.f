@@ -6,7 +6,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                        21/02/2016
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS FOR 3D CASE
@@ -22,6 +22,13 @@
 !+        Indexing tracer (IND_*) to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
 !+        ice processes. Introduction of the array RANKTR.
+!
+!history  C.-T. PHAM (LNHE)
+!+        17/01/2018
+!+        V7P3
+!+        One source term has to be computed explicitly, the 2 others
+!+        implicitly like in the versions before the new indexing of
+!+        tracers.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEMBEN        |-->| BENTIC DEMAND
@@ -79,10 +86,9 @@
       INTRINSIC MAX
 !
 !     INITIALIZE
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        CALL OS('X=0     ',X=TEXP%ADR(ITRAC)%P)
-      ENDDO
+      CALL OS('X=0     ',X=TEXP%ADR(IND_O2)%P)
+      CALL OS('X=0     ',X=TIMP%ADR(IND_OL)%P)
+      CALL OS('X=0     ',X=TIMP%ADR(IND_NH4)%P)
 !
       PMOINR  = (PHOTO-RESP)*SECTODAY
 !     CONVERT DAYS TO SECONDS
@@ -105,7 +111,7 @@
       ELSE
         DO I=1,NPOIN2
           J=(NPLAN-1)*NPOIN2+I
-          CALL SATUR_O2(T21%R(J),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
+          CALL SATUR_O2(T21%R(I),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
         ENDDO
       ENDIF
 !
@@ -167,10 +173,9 @@
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS (TO CHECK)
 !
 !     ACTIVATE BIEF_OBJ FOR FURTHER CALCULATIONS
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        TEXP%ADR(ITRAC)%P%TYPR='Q'
-      ENDDO
+      TEXP%ADR(IND_O2 )%P%TYPR='Q'
+      TIMP%ADR(IND_OL )%P%TYPR='Q'
+      TIMP%ADR(IND_NH4)%P%TYPR='Q'
 !
 !-----------------------------------------------------------------------
 !
