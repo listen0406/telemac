@@ -48,7 +48,7 @@
       <v22 vars=":map" target="famp_creocean200.slf" />
       <v23 vars="mapdiff(v21,v22)" />
       <return title="Comparison with the reference file (10th period)."
-         fail="checkval(v23,[2.e-7])" />
+         fail="checkval(v23,[3.e-7])" />
    </cast>
    <cast xref="ref-1(amp20)" config="oneofall" time="[19]" type="2d:">
       <v31 vars=":map" target="1:ARTAMP" />
