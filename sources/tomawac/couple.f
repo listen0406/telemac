@@ -24,7 +24,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
 !| GRAVIT         |-->| GRAVITY ACCELERATION
 !| XK1, YK1       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)
 !| XK2, YK2       |-->| COUPLING COEFFICIENT FOR QNL4 (GQM METHOD)

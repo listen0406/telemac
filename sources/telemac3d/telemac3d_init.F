@@ -1,6 +1,7 @@
 !                    *************************
                      SUBROUTINE TELEMAC3D_INIT
 !                    *************************
+     & (NIT_ORI)
 !
 !***********************************************************************
 ! TELEMAC3D
@@ -30,6 +31,10 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX
       IMPLICIT NONE
+!
+!-----------------------------------------------------------------------
+!
+      INTEGER, INTENT(IN) :: NIT_ORI
 !
 !-----------------------------------------------------------------------
 !
@@ -1169,10 +1174,8 @@
         ENDIF
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
-!       CALL WAC(0,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,DT,NIT,
-!                PERCOU_WAC,DIRMOY,HM0,TPR5)
-        CALL WAC(0,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,DT,NIT,
-     &           PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
+        CALL T3D_WAC_CPL_UPDATE(0)
+        CALL WAC(0, CODE1)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !

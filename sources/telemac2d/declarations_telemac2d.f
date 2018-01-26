@@ -1150,7 +1150,7 @@
 !
 !     COUPLING PERIOD FOR TOMAWAC
 !
-      INTEGER PERCOU_WAC
+      INTEGER, TARGET :: PERCOU_WAC
 !
 !     FINITE VOLUME SCHEME
 !
@@ -2491,14 +2491,12 @@
 !     Number of iterations asked in the case file for api
       INTEGER :: TOTAL_ITER
 !
-      SAVE
-!
-!
-!##> BGL @ BAW  coupling Nestor 
       TYPE(BIEF_OBJ), TARGET :: NES_DZ
 !
       DOUBLE PRECISION, ALLOCATABLE :: AVAIL(:,:,:)
-!##< BGL @ BAW
+!
+      SAVE
+!
 !     ============================================
 !
       END MODULE DECLARATIONS_TELEMAC2D

@@ -33,7 +33,6 @@
 /--------------------------------------------------------------------/
 /     FICHIERS
 /--------------------------------------------------------------------/
- STEERING FILE = './exterieur_calais_v6p0.cas'
  GEOMETRY FILE = './exterieur_calais.geo'
  BOUNDARY CONDITIONS FILE = './exterieur_calais.conlim'
 /VALIDATION = OUI

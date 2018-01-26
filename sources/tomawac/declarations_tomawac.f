@@ -139,7 +139,7 @@
 !
 !     MESH STRUCTURES FOR 2D AND 3D
 !
-      TYPE(BIEF_MESH) :: MESH,MESH3D
+      TYPE(BIEF_MESH), TARGET :: MESH,MESH3D
 !
 !     DIFFRACTION
 !
@@ -169,7 +169,7 @@
 !
 !     NUMBER OF TIME STEP
 !
-      INTEGER NIT
+      INTEGER, TARGET :: NIT
 !
 !     TIDE REFRESHING PERIOD
 !
@@ -365,7 +365,7 @@
 !
 !     TIME STEP
 !
-      DOUBLE PRECISION DT
+      DOUBLE PRECISION, TARGET :: DT
 !
 !     MINIMAL FREQUENCY
 !
@@ -883,19 +883,15 @@
 !          MEAN FREQUENCY FM01        FM01      (19)
 !> @brief
 !
-!##>JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       DOUBLE PRECISION :: HIST(1)
       PARAMETER ( HIST = (/ 9999.D0 /) )
-!##<JR @ ADJOINTWARE
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRE(MAXVAR)
 !      DATA ALIRE /
 !     BE ABSOLUTLY SURE THAT ALIRE IS SIZE MAXVAR
       PARAMETER ( ALIRE = (/
      &    0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
      &    0,0,0,0,0,0,0,0 /) )
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES
@@ -1146,7 +1142,7 @@
 !
 !     GEOMETRY FILE
 !
-      INTEGER :: WACGEO
+      INTEGER, TARGET :: WACGEO
 !
 !     STEERING FILE
 !
@@ -1154,7 +1150,7 @@
 !
 !     BOUNDARY CONDITIONS FILE
 !
-      INTEGER :: WACCLI
+      INTEGER, TARGET :: WACCLI
 !
 !     BOTTOM TOPOGRAPHY FILE
 !
@@ -1162,7 +1158,7 @@
 !
 !     2D RESULTS FILE
 !
-      INTEGER :: WACRES
+      INTEGER, TARGET :: WACRES
 !
 !     1D SPECTRA RESULTS FILE
 !
@@ -1234,7 +1230,7 @@
 !
 !     BIEF_FILES STRUCTURES
 !
-      TYPE(BIEF_FILE) :: WAC_FILES(MAXLU_WAC)
+      TYPE(BIEF_FILE), TARGET :: WAC_FILES(MAXLU_WAC)
 !
 !     TOMAWAC CONSTANTS (INITIALISED INTO TOMAWAC_CONSTANTS)
 !
@@ -1292,7 +1288,58 @@
       INTEGER, ALLOCATABLE :: QINDI_WAC(:)
       LOGICAL :: DEJA_WAC = .FALSE.
       DOUBLE PRECISION DTSI
+      ! Time step informations
+      DOUBLE PRECISION, TARGET :: AT
+      INTEGER, TARGET :: LT
+      DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-7
+      LOGICAL, PARAMETER :: AVANT = .FALSE.
+!     true limwac before at the beginning of the loop in time
+      LOGICAL, PARAMETER :: DECALTETA = .FALSE.
+!     false epsilo =0
+      LOGICAL, PARAMETER :: THRESHOLD = .TRUE.
+!     true = 0.9*promin
+!     The reference calais_test is done with:
+!     AVANT=.FALSE.
+!     DECALTETA = .FALSE.
+!     THRESHOLD = .TRUE.
+      LOGICAL, PARAMETER :: ECRET = .TRUE.
 !
+      ! Coupling informations
+      TYPE CPL_WAC_DATA_OBJ
+        ! Number of telemac time steps
+        INTEGER :: NIT_TEL
+        ! Variable currently not used
+        INTEGER :: PERCOU_WAC
+        ! Current velocity along x in telemac model
+        TYPE(BIEF_OBJ), POINTER :: U_TEL
+        ! Current velocity along y in telemac model
+        TYPE(BIEF_OBJ), POINTER :: V_TEL
+        ! Telemac model water depth
+        TYPE(BIEF_OBJ), POINTER :: H_TEL
+
+        ! TODO: Get info
+        TYPE(BIEF_OBJ), POINTER :: DIRMOY_TEL
+        TYPE(BIEF_OBJ), POINTER :: HM0_TEL
+        TYPE(BIEF_OBJ), POINTER :: TPR5_TEL
+
+        ! Orbital velocity
+        TYPE(BIEF_OBJ), POINTER :: ORBVEL_TEL
+        ! Driving force along x passed to telemac
+        TYPE(BIEF_OBJ), POINTER :: FX_WAC
+        ! Driving force along y passed to telemac
+        TYPE(BIEF_OBJ), POINTER :: FY_WAC
+        ! Wind velocity along x in tomawac model
+        TYPE(BIEF_OBJ), POINTER :: UV_WAC
+        ! Wind velocity along y in tomawac model
+        TYPE(BIEF_OBJ), POINTER :: VV_WAC
+        ! Telemac model time step
+        DOUBLE PRECISION :: DT_TEL
+        ! Computation time of telemac model
+        DOUBLE PRECISION :: AT_TEL
+      END TYPE
+
+      TYPE(CPL_WAC_DATA_OBJ) :: CPL_WAC_DATA
+
       SAVE
 !
       END MODULE DECLARATIONS_TOMAWAC

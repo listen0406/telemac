@@ -4,6 +4,7 @@
       USE API_INSTANCE_T2D
       USE API_INSTANCE_T3D
       USE API_INSTANCE_ART
+      USE API_INSTANCE_WAC
       USE API_RUN_CPL
       USE DECLARATIONS_PARTEL, ONLY : CODE
 !
@@ -96,6 +97,8 @@
           CALL RUN_SIS
         ELSE IF (TEL_MODULE(1:7).eq.'ARTEMIS') THEN
           CALL RUN_ART
+        ELSE IF (TEL_MODULE(1:7).eq.'TOMAWAC') THEN
+          CALL RUN_WAC
         ENDIF
 
 #if defined HAVE_MPI
@@ -110,6 +113,7 @@
           CALL TRANSFER_GROUP_INFO(GEO_FILE,I,I,I,I,(/1/),1,1,
      &                              .FALSE.,.FALSE.,I)
           CALL GET_DATA_VAR_LIST2(GEO_FILE,I,1,(/''/),(/''/),I)
+          CALL EXAMPLE_CPL_T2D_SIS()
         ENDIF
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         CONTAINS
@@ -123,6 +127,8 @@
               CODE = 'SIS'
             ELSE IF (TEL_MODULE(1:7).eq.'ARTEMIS') THEN
               CODE = 'ART'
+            ELSE IF (TEL_MODULE(1:7).eq.'TOMAWAC') THEN
+              CODE = 'WAC'
             ENDIF
           END SUBROUTINE
 
@@ -281,5 +287,38 @@
 
             CALL RUN_FINALIZE_ART(ID,IERR)
             CALL CHECK_CALL(IERR,'RUN_FINALIZE_ART')
+          END SUBROUTINE
+
+          SUBROUTINE RUN_WAC
+            CALL RUN_SET_CONFIG_WAC(ID,LU,LNG,COMM,IERR)
+            CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_WAC')
+
+            CALL RUN_READ_CASE_WAC(ID,CAS_FILE,DICO_FILE,IERR)
+            CALL CHECK_CALL(IERR,'RUN_READ_CASE_WAC')
+            ! Get the name of the result file
+            VARNAME = 'MODEL.RESULTFILE'
+            CALL GET_STRING_WAC(ID, VARNAME, RES_FILE,
+     &                           144, 0, 0, IERR)
+            CALL CHECK_CALL(IERR,'GET_STRING_WAC')
+
+            CALL RUN_ALLOCATION_WAC(ID,IERR)
+            CALL CHECK_CALL(IERR,'RUN_ALLOCATION_WAC')
+
+            CALL RUN_INIT_WAC(ID,IERR)
+            CALL CHECK_CALL(IERR,'RUN_INIT_WAC')
+
+            !Get the number of timesteps
+            VARNAME = 'MODEL.NTIMESTEPS'
+            CALL GET_INTEGER_WAC(ID, VARNAME, NTIME_STEPS,
+     &                           0, 0, 0, IERR)
+            CALL CHECK_CALL(IERR,'GET_INTEGER_WAC')
+            ! Time loop
+            DO I=1,NTIME_STEPS
+              CALL RUN_TIMESTEP_WAC(ID,IERR)
+              CALL CHECK_CALL(IERR,'RUN_TIMESTEP_WAC')
+            ENDDO
+
+            CALL RUN_FINALIZE_WAC(ID,IERR)
+            CALL CHECK_CALL(IERR,'RUN_FINALIZE_WAC')
           END SUBROUTINE
         END PROGRAM HOMERE_API

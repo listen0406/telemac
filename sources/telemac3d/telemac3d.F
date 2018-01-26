@@ -373,7 +373,7 @@
         STOP
       ENDIF
 
-      CALL TELEMAC3D_INIT()
+      CALL TELEMAC3D_INIT(NIT_ORI)
 !
 !=======================================================================
 ! THE TIME LOOP BEGINS HERE
@@ -504,10 +504,8 @@
 !
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TOMAWAC'
-!       CALL WAC(1,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,
-!     *           DT,NIT,PERCOU_WAC,DIRMOY,HM0,TPR5)
-        CALL WAC(1,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT-DT,
-     &           DT,NIT_ORI,PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
+        CALL T3D_WAC_CPL_UPDATE(NIT_ORI)
+        CALL WAC(1,CODE1)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !

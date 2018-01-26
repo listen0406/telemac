@@ -57,14 +57,14 @@
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
       CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=144) DUMMY
 !
 !======================================================================
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_MAIN_INIT
 #endif
-!##< SEB @ HRW
+      DUMMY = REPEAT(' ',144)
 !
 !-----------------------------------------------------------------------
 !
@@ -84,15 +84,13 @@
 !
 !     READS THE STEERING FILE
 !
-      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE)
+      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE,DUMMY,DUMMY)
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_MAIN_AFTER_LECDON_TOMAWAC
 #endif
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -105,31 +103,27 @@
 !
 !     ALLOCATES MEMORY
 !
-!      write(*,*) 'POINT_TOMAWAC'
       CALL POINT_TOMAWAC
-!      write(*,*) 'APRES POINT_TOMAWAC'
 !
 !-----------------------------------------------------------------------
 !
 !     CALLS THE REAL MAIN PROGRAM
 !
-!      write(*,*) 'call wac'
-      CALL WAC(-1,STRA01,STRA01,STRA01,STRA01,STRA01,STRA01,STRA01,
-     &         CODE,0.D0,0.D0,0,1,STRA01,STRA01,STRA01,STRA01)
+      CALL WAC(-1, CODE)
 !
 !-----------------------------------------------------------------------
 !
 !     CLOSES THE FILES
 !
       CALL BIEF_CLOSE_FILES(CODE,WAC_FILES,MAXLU_WAC,.TRUE.)
+      CALL DEALL_TOMAWAC()
+      CALL DEALL_BIEF()
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TOMAWAC_MAIN_FINALIZE
 #endif
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

@@ -57,10 +57,7 @@
       ! OPTIONAL ARGUMENTS
       INTEGER NNELEBD, TYP_BND
 !
-!##> JR @ ADJOINTWARE: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED (FOR AD VECTOR MODE)
-      SAVE :: TV1, TV2, TIME1, TIME2
-!##< JR @ ADJOINTWARE
+      SAVE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

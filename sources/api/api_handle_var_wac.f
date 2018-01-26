@@ -1,0 +1,665 @@
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!brief GETTER/SETTER OF tomawac VARIABLES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!history Y AUDOUIN (EDF R&D, LNHE)
+!+       21/08/2013
+!+       V6P3
+!+       Creation of the file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      MODULE API_HANDLE_VAR_WAC
+
+        USE API_HANDLE_ERROR
+        USE API_INSTANCE_WAC
+        IMPLICIT NONE
+        ! Size of the string containing the name of a variable
+        INTEGER, PARAMETER :: WAC_VAR_LEN=40
+        ! Size of the string containing the type of a variable
+        INTEGER, PARAMETER :: WAC_TYPE_LEN=10
+        ! Size of the string containing the information about a variable
+        INTEGER, PARAMETER :: WAC_INFO_LEN=200
+        ! The maximum number of variable
+        INTEGER, PARAMETER :: NB_VAR_WAC=12
+        CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
+        CHARACTER(LEN=WAC_INFO_LEN),ALLOCATABLE :: VINFO_WAC(:)
+!
+      CONTAINS
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DOUBLE VARIABLE FROM tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_DOUBLE_WAC_D
+     &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        TYPE(INSTANCE_WAC),         INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN) :: VARNAME
+        DOUBLE PRECISION,           INTENT(OUT):: VALEUR
+        INTEGER,                    INTENT(IN) :: INDEX1
+        INTEGER,                    INTENT(IN) :: INDEX2
+        INTEGER,                    INTENT(IN) :: INDEX3
+        INTEGER,                    INTENT(OUT):: IERR
+!
+        IERR = 0
+        VALEUR = 0.0
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          VALEUR = INST%MESH%X%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          VALEUR = INST%MESH%Y%R(INDEX1)
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_DOUBLE_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A DOUBLE VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_DOUBLE_WAC_D
+     &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        DOUBLE PRECISION,      INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'xxx') THEN
+          CONTINUE
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_DOUBLE_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET AN INTEGER VARIABLE FROM tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_INTEGER_WAC_D
+     &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        VALEUR = -1
+        IF(TRIM(VARNAME).EQ.'MODEL.NPOIN') THEN
+          VALEUR = INST%MESH%NPOIN
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELEM') THEN
+          VALEUR = INST%MESH%NELEM
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPTFR') THEN
+          VALEUR = INST%MESH%NPTFR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
+          VALEUR = INST%NIT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          VALEUR = INST%MESH%IKLE%I((INDEX2-1)*INST%MESH%IKLE%DIM1
+     &                               + INDEX1)
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_INTEGER_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF AN INTEGER VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_INTEGER_WAC_D
+     &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
+          INST%NIT = VALEUR
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_INTEGER_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A STRING VARIABLE FROM tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM VALUELEN   [IN]    Length of the string
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_STRING_WAC_D
+     &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(OUT) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        INTEGER I,J
+!
+        IERR = 0
+        VALEUR = ""
+        IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
+          I = INST%WACRES
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%WAC_FILES(I)%NAME(J:J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BCFILE') THEN
+          I = INST%WACCLI
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%WAC_FILES(I)%NAME(J:J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
+          I = INST%WACGEO
+          DO J = 1,VALUELEN
+            VALEUR(J:J) = INST%WAC_FILES(I)%NAME(J:J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
+          VALEUR = ""
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_STRING_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A STRING VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM VALUELEN   [IN]    LENGTH OF THE STRING
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_STRING_WAC_D
+     &     (INST, VARNAME, VALEUR, VALUELEN, INDEX1, INDEX2, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALUELEN
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        CHARACTER,             INTENT(IN) :: VALEUR(VALUELEN)
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        INTEGER I,J
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
+          I = INST%WACRES
+          DO J=1,VALUELEN
+            INST%WAC_FILES(I)%NAME(J:J) = VALEUR(J)
+          ENDDO
+        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
+          IERR = 1
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_STRING_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A BOOLEAN VARIABLE FROM tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO READ
+      !PARAM VALEUR    [OUT]    CONTAINIS THE READ VALUE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_BOOLEAN_WAC_D
+     &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        VALEUR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
+          VALEUR = INST%DEBUG
+        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
+          VALEUR = 0
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_BOOLEAN_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF DEFINES THE VALUE OF A BOOLEAN VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE TO WRITE
+      !PARAM VALEUR     [IN]    THE VALUE TO WRITE IN THE VARIABLE
+      !PARAM INDEX1     [IN]    INDEX ON THE FIRST DIMENSION
+      !PARAM INDEX2     [IN]    INDEX ON THE SECOND DIMENSION
+      !PARAM INDEX3     [IN]    INDEX ON THE THIRD DIMENSION
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_BOOLEAN_WAC_D
+     &     (INST, VARNAME, VALEUR, INDEX1, INDEX2, INDEX3, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(INOUT) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(IN) :: VALEUR
+        INTEGER,               INTENT(IN) :: INDEX1
+        INTEGER,               INTENT(IN) :: INDEX2
+        INTEGER,               INTENT(IN) :: INDEX3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
+          INST%DEBUG = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
+          INST%DEBUG = 1
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE SET_BOOLEAN_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET INFORMATIONS ON A VARIABLE OF tomawac
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !+HISTORY C. GOEURY (EDF R&D LNHE)
+      !+        04/09/2016
+      !+        V7P1
+      !++=
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM VARNAME    [IN]    NAME OF THE VARIABLE
+      !PARAM VWACYPE   [OUT]    TYPE OF THE VARIABLE
+      !+                        (INTEGER, DOUBLE, STRING, BOOLEAN)
+      !PARAM READONLY  [OUT]    0 IF THE VARIABLE IS READ ONLY
+      !+                        1 IF IT IS WRITTABLE
+      !PARAM NDIM      [OUT]    NUMBER OF DIMENSION
+      !+                        (0 IF IT IS NOT AN ARRAY)
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_SIZE_WAC_D
+     &         (INST, VARNAME, DIM1, DIM2, DIM3, IERR)
+!
+        TYPE(INSTANCE_WAC),    INTENT(IN) :: INST
+        CHARACTER(LEN=WAC_VAR_LEN), INTENT(IN)  :: VARNAME
+        INTEGER,               INTENT(OUT) :: DIM1
+        INTEGER,               INTENT(OUT) :: DIM2
+        INTEGER,               INTENT(OUT) :: DIM3
+        INTEGER,               INTENT(OUT) :: IERR
+!
+        IERR = 0
+        DIM1 = 0
+        DIM2 = 0
+        DIM3 = 0
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          DIM1 = INST%MESH%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          DIM1 = INST%MESH%Y%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
+          DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
+           DIM1 = 20
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
+          DIM1 = 144
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
+           DIM1 = INST%MESH%IKLE%DIM1
+           DIM2 = INST%MESH%IKLE%DIM2
+        ENDIF
+!
+      END SUBROUTINE GET_VAR_SIZE_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET THE SIZE OF EACH DIMENSION OF A VARAIBLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !HISTORY C GOEURY (EDF R&D, LNHE)
+      !+       01/09/2016
+      !+       V7P1
+      !+       IENT,JENT AND KENT ADDED FOR MPI CONTROL IN GET AND SET
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM INST   [IN,OUT]    THE INSTANCE
+      !PARAM VARNAME    [IN]    NAME OF THE VARAIBLE
+      !PARAM DIM1      [OUT]    SIZE OF THE FIRST DIMENSION
+      !PARAM DIM2      [OUT]    SIZE OF THE SECOND DIMENSION
+      !PARAM DIM3      [OUT]    SIZE OF THE THIRD DIMENSION
+      !PARAM IENT      [OUT]    1 if the numbering is on point
+      !PARAM JENT      [OUT]    1 if the numbering is on point
+      !PARAM KENT      [OUT]    1 if the numbering is on point
+      !PARAM GETPOS    [OUT]    Postion after which the get is posible
+      !+                        on the variable
+      !PARAM SETPOS    [OUT]    Postion after which the Set is posible
+      !+                        on the variable
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE GET_VAR_TYPE_WAC_D
+     &        (VARNAME, VWACYPE, READONLY, NDIM,IENT,JENT,KENT,
+     &         GETPOS,SETPOS,IERR)
+!
+        CHARACTER(LEN=WAC_VAR_LEN),  INTENT(IN)  :: VARNAME
+        CHARACTER(LEN=WAC_TYPE_LEN), INTENT(OUT) :: VWACYPE
+        LOGICAL,                     INTENT(OUT) :: READONLY
+        INTEGER,                     INTENT(OUT) :: NDIM
+        INTEGER,                     INTENT(OUT) :: IERR
+        INTEGER,                     INTENT(OUT) :: IENT
+        INTEGER,                     INTENT(OUT) :: JENT
+        INTEGER,                     INTENT(OUT) :: KENT
+        INTEGER,                     INTENT(OUT) :: GETPOS
+        INTEGER,                     INTENT(OUT) :: SETPOS
+!
+        IERR = 0
+        VWACYPE = ''
+        READONLY = .TRUE.
+        NDIM = 0
+        IENT = 0
+        JENT = 0
+        KENT = 0
+        GETPOS = NO_POSITION
+        SETPOS = NO_POSITION
+!
+        IF(TRIM(VARNAME).EQ.'MODEL.BCFILE') THEN
+          VWACYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_SET_CONFIG_POS
+          SETPOS = RUN_SET_CONFIG_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NUMLIQ') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .TRUE.
+          NDIM = 2
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          VWACYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          IENT = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          VWACYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          IENT = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
+          VWACYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
+          VWACYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.METEOFILE') THEN
+          VWACYPE = 'STRING'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPOIN') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELEM') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NELMAX') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NPTFR') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
+          VWACYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_READ_CASE_POS
+          SETPOS = RUN_READ_CASE_POS
+        ELSE
+          IERR = UNKNOWN_VAR_ERROR
+          ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
+        ENDIF
+!
+      END SUBROUTINE GET_VAR_TYPE_WAC_D
+!
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !BRIEF GET A DESCRIPTION OF EACH VARIABLE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !
+      !HISTORY Y AUDOUIN (EDF R&D, LNHE)
+      !+       21/08/2013
+      !+       V6P3
+      !+       CREATION OF THE FILE
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
+      !+                        ERROR ID OTHERWISE
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE SET_VAR_LIST_WAC_D(IERR)
+!
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: I
+!
+        I=0
+        IERR = 0
+        IF(.NOT.ALLOCATED(VNAME_WAC)) THEN
+          ALLOCATE(VNAME_WAC(NB_VAR_WAC),STAT=IERR)
+          IF(IERR.NE.0) RETURN
+          ALLOCATE(VINFO_WAC(NB_VAR_WAC),STAT=IERR)
+          IF(IERR.NE.0) RETURN
+!
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.BCFILE'
+          VINFO_WAC(I) = 'BOUNDARY CONDITION FILE NAME'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.DEBUG'
+          VINFO_WAC(I) = 'ACTIVATING DEBUG MODE'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.GEOMETRYFILE'
+          VINFO_WAC(I) = 'NAME OF THE GEOMERY FILE'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.IKLE'
+          VINFO_WAC(I) = 'CONNECTIVITY TABLE BETWEEN ELEMENT AND NODES'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NELEM'
+          VINFO_WAC(I) = 'NUMBER OF ELEMENT IN THE MESH'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NELMAX'
+          VINFO_WAC(I) = 'MAXIMUM NUMBER OF ELEMENTS ENVISAGED'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NPOIN'
+          VINFO_WAC(I) = 'NUMBER OF POINT IN THE MESH'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NPTFR'
+          VINFO_WAC(I) = 'NUMBER OF BOUNDARY POINTS'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.NTIMESTEPS'
+          VINFO_WAC(I) = 'NUMBER OF TIME STEPS'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.RESULTFILE'
+          VINFO_WAC(I) = 'NAME OF THE RESULT FILE'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.X'
+          VINFO_WAC(I) = 'X COORDINATES FOR EACH POINT OF THE MESH'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.Y'
+          VINFO_WAC(I) = 'Y COORDINATES FOR EACH POINT OF THE MESH'
+          IF(I.NE.NB_VAR_WAC) THEN
+            IERR = INCREASE_NB_VAR_WAC_ERROR
+            RETURN
+          ENDIF
+        ENDIF
+!
+      END SUBROUTINE SET_VAR_LIST_WAC_D
+!
+      END MODULE API_HANDLE_VAR_WAC

@@ -231,6 +231,7 @@ def generate_api(cfgs, cfgname):
     src_list.append("api_handle_var_t2d.f")
     src_list.append("api_handle_var_sis.f")
     src_list.append("api_handle_var_art.f")
+    src_list.append("api_handle_var_wac.f")
     src_list.append("api_handle_error.f")
     src_list.append("api_interface.f")
     src_dir = path.join(cfgs[cfgname]['root'], 'sources', 'api')
@@ -354,6 +355,10 @@ def compile_api(cfgs, cfgname, silent, fcompiler="gnu95", compiler="gnu95", stat
     skip_source += 'get_integer_art_d get_string_art_d '
     skip_source += 'get_var_size_art_d set_boolean_art_d set_double_art_d '
     skip_source += 'set_integer_art_d set_string_art_d '
+    skip_source += 'get_boolean_wac_d get_double_wac_d '
+    skip_source += 'get_integer_wac_d get_string_wac_d '
+    skip_source += 'get_var_size_wac_d set_boolean_wac_d set_double_wac_d '
+    skip_source += 'set_integer_wac_d set_string_wac_d '
     ld_flags = get_api_ld_flags(cfgs, cfgname, static)
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
     print( "    ~> Compiling Modules api" )

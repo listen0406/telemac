@@ -2,7 +2,7 @@
                      SUBROUTINE LECDON_TOMAWAC
 !                    *************************
 !
-     &(FILE_DESC,PATH,NCAR,CODE)
+     &(FILE_DESC,PATH,NCAR,CODE,CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -75,13 +75,19 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=8)      MNEMO(MAXVAR)
-      INTEGER          K
+      CHARACTER(LEN=24), INTENT(IN)     :: CODE
+      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      INTEGER, INTENT(IN)               :: NCAR
+      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=144), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=144), INTENT(IN)    :: CAS_FILE
 !
 !-----------------------------------------------------------------------
 !
 ! ARRAYS USED IN THE DAMOCLES CALL
 !
+      CHARACTER(LEN=8)      MNEMO(MAXVAR)
+      INTEGER          K
       INTEGER            ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
       DOUBLE PRECISION   MOTREA(MAXKEYWORD)
       INTEGER            MOTINT(MAXKEYWORD)
@@ -93,10 +99,6 @@
       CHARACTER(LEN=250) :: NOM_CAS
       CHARACTER(LEN=250) :: NOM_DIC
 ! ARGUMENTS
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
       INTEGER :: I
       INTEGER :: ID_DICO,ID_CAS
 !
@@ -152,6 +154,10 @@
         NOM_DIC='WACDICO'
         NOM_CAS='WACCAS'
 !
+      ENDIF
+      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+        NOM_DIC=DICO_FILE
+        NOM_CAS=CAS_FILE
       ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)

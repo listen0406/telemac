@@ -1,27 +1,28 @@
 #!/usr/bin/env python
+"""
+   Function for validation of the Python API
+"""
 
 from __future__ import print_function
-import numpy as np
 import os
-import sys
 import glob
 import shutil
 import argparse
 import filecmp
 from os import path, sep, walk, chdir, remove, environ, mkdir, \
-               listdir, getcwd
+               listdir
 from config import parseConfigFile
-from mpi4py import MPI
 # ~~> dependencies towards other pytel/modules
-from utils.messages import MESSAGES, filterMessage, banner
-from parsers.parserKeywords import scanCAS,readCAS,getKeyWord,setKeyValue,scanDICO,getIOFilesSubmit
+from utils.messages import MESSAGES
+from parsers.parserKeywords import scanCAS, readCAS, getKeyWord, \
+                                   scanDICO, getIOFilesSubmit
 from utils.files import getFileContent
-from TelApy.api.t2d import Telemac2d
 
 
-MODULE_HANDLED = ['telemac2d', 'telemac3d', 'artemis']
+MODULE_HANDLED = ['telemac2d', 'telemac3d', 'artemis', 'tomawac']
 KEY_RES = {'telemac2d':'RESULTS FILE', \
            'telemac3d':'3D RESULT FILE',
+           'tomawac':'2D RESULTS FILE',
            'artemis':'RESULTS FILE'}
 
 def run_telemac_api(module, cas, ncsize, user_fortran):
@@ -40,11 +41,12 @@ def run_telemac_api(module, cas, ncsize, user_fortran):
         fortran = ''
 
     print(cmd.format(module=module, cas=cas, ncsize=ncsize, fortran=fortran))
-    os.system(cmd.format(module=module, cas=cas, ncsize=ncsize, fortran=fortran))
+    os.system(cmd.format(module=module, cas=cas, ncsize=ncsize,
+                         fortran=fortran))
 
     passed = False
-    with open('run.log','r') as f:
-        for line in f.readlines():
+    with open('run.log', 'r') as fobj:
+        for line in fobj.readlines():
             if "My work is done" in line:
                 passed = True
 
@@ -62,8 +64,8 @@ def run_telemac_normal(module, cas, ncsize):
     os.system(cmd)
 
     passed = False
-    with open('run.log','r') as f:
-        for line in f.readlines():
+    with open('run.log', 'r') as fobj:
+        for line in fobj.readlines():
             if "My work is done" in line:
                 passed = True
 
@@ -105,16 +107,16 @@ def process_config(config_name, config_file, root_dir):
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
     if not path.isfile(config_file):
-        print( '\nNot able to get to the configuration file: '\
-              + config_file + '\n' )
+        print('\nNot able to get to the configuration file: '\
+              + config_file + '\n')
         dircfg = path.abspath(path.dirname(config_file))
         if path.isdir(dircfg):
-            print( ' ... in directory: ' + dircfg + '\n ... use instead: ' )
+            print(' ... in directory: ' + dircfg + '\n ... use instead: ')
             _, _, filenames = walk(dircfg).next()
             for fle in filenames:
                 _, tail = path.splitext(fle)
                 if tail == '.cfg':
-                    print( '    +> '+ fle )
+                    print('    +> '+ fle)
         raise Exception('Error in configuration file')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -152,33 +154,37 @@ def copy_file_to_tmp(test_dir, tmp_dir, module, root_dir, skip_test):
     chdir(tmp_dir)
 
     # Getting list on input/output files from the dictionary
-    dicoFile = path.join(root_dir,'sources', module, module+'.dico')
-    frgb, dico = scanDICO(dicoFile)
-    iFS, oFS = getIOFilesSubmit(frgb,dico)
+    dico_file = path.join(root_dir, 'sources', module, module+'.dico')
+    frgb, dico = scanDICO(dico_file)
+    ifs, _ = getIOFilesSubmit(frgb, dico)
     # Getting list of steering file
-    casFilesPath = glob.glob(test_dir +sep+'*.cas')
+    cas_files_path = glob.glob(test_dir +sep+'*.cas')
 
     list_file = []
-    for casFile in casFilesPath:
-        if path.basename(casFile) in skip_test:
+    for cas_file in cas_files_path:
+        if path.basename(cas_file) in skip_test:
             continue
-        shutil.copyfile(casFile, path.basename(casFile))
-        cas = readCAS(scanCAS(getFileContent(casFile)), dico, frgb)
+        shutil.copyfile(cas_file, path.basename(cas_file))
+        cas = readCAS(scanCAS(getFileContent(cas_file)), dico, frgb)
         user_fortran = None
         # Looping on input files
-        for key in iFS:
-            value, defaut = getKeyWord(key, cas, dico, frgb)
+        for key in ifs:
+            value, _ = getKeyWord(key, cas, dico, frgb)
             if value != []:
-                ffile=value[0].strip("'")
+                ffile = value[0].strip("'")
                 # if we have a user fortran
                 if 'FORTRAN' in key:
-                    if path.exists(path.join(tmp_dir, ffile)):
+                    if path.exists(path.join(tmp_dir, ffile)) and\
+                        not path.isfile(path.join(tmp_dir, ffile)):
                         shutil.rmtree(path.join(tmp_dir, ffile))
                     user_fortran = ffile
-                    shutil.copytree(test_dir+sep+ffile,ffile)
+                    if path.isfile(test_dir+sep+ffile):
+                        shutil.copyfile(test_dir+sep+ffile, ffile)
+                    else:
+                        shutil.copytree(test_dir+sep+ffile, ffile)
                 else:
-                    shutil.copyfile(test_dir+sep+ffile,ffile)
-        list_file.append((path.basename(casFile),user_fortran))
+                    shutil.copyfile(test_dir+sep+ffile, ffile)
+        list_file.append((path.basename(cas_file), user_fortran))
     return list_file
 
 def get_result_file_name(module, cas_file):
@@ -188,21 +194,23 @@ def get_result_file_name(module, cas_file):
        :param module: name of the telemac module
        :param cas_file: name of the telemac steering file
     """
-    dicoFile = path.join(environ['HOMETEL'],'sources', module, module+'.dico')
-    frgb,dico = scanDICO(dicoFile)
-    _,oFS = getIOFilesSubmit(frgb,dico)
-    cas = readCAS(scanCAS(getFileContent(cas_file)),dico,frgb)
-    value,defaut = getKeyWord(KEY_RES[module],cas,dico,frgb)
+    dico_file = path.join(environ['HOMETEL'], 'sources', module, module+'.dico')
+    frgb, dico = scanDICO(dico_file)
+    cas = readCAS(scanCAS(getFileContent(cas_file)), dico, frgb)
+    value, _ = getKeyWord(KEY_RES[module], cas, dico, frgb)
     res_file = value[0].strip("'")
     return res_file
 
-def main(configName, configFile, modules, example, nncsize, clean):
-# Running main function
-    XCPTS, root_dir = process_config(configName, configFile, '')
+def main(config_name, config_file, modules, example, nncsize, clean):
+    """
+    Main function
+    """
+    # Running main function
+    _, root_dir = process_config(config_name, config_file, '')
 
     if path.exists('ValidationTelApy.log'):
         remove('ValidationTelApy.log')
-    fichier = open('ValidationTelApy.log','a')
+    fichier = open('ValidationTelApy.log', 'a')
     fichier.write("-----Listing Validation TelApy-------\n")
 
     seq_only = {}
@@ -230,6 +238,10 @@ def main(configName, configFile, modules, example, nncsize, clean):
     seq_only['telemac3d'].append('t3d_tide-jmj_real_gen.cas')
 
     seq_only['artemis'].append('none')
+
+    seq_only['tomawac'].append('tom_turning_wind.cas')
+    seq_only['tomawac'].append('tom_manche.cas')
+    seq_only['tomawac'].append('tom_manchelim.cas')
     # Test case that can not work with api
 
     # Using homere_adj not handle by api
@@ -270,6 +282,9 @@ def main(configName, configFile, modules, example, nncsize, clean):
     skip_test['artemis'].append('art_creocean_2.cas')
     skip_test['artemis'].append('art_creocean.cas')
 
+    # Tomawac coupled test cases
+    skip_test['tomawac'].append('3Dcoupling')
+
     for module in modules:
         fichier.write("-- For module " + module + "\n")
         module_dir = path.join(root_dir, 'examples', module)
@@ -280,18 +295,19 @@ def main(configName, configFile, modules, example, nncsize, clean):
             list_test_case = sorted(listdir(module_dir))
 
         # Sequential only test_case
-        for i,test_case in enumerate(list_test_case):
+        for i, test_case in enumerate(list_test_case):
             if test_case in skip_test[module]:
                 continue
-            case_dir = path.join(module_dir,test_case)
-            tmp_dir = path.join(case_dir,'tmp')
-            print( "<"+str(i+1)+"/"+str(len(list_test_case))+'> '+str(test_case))
+            case_dir = path.join(module_dir, test_case)
+            tmp_dir = path.join(case_dir, 'tmp')
+            print("<"+str(i+1)+"/"+str(len(list_test_case))+'> '+str(test_case))
             fichier.write('Running test case '+test_case+'\n')
-            list_file = copy_file_to_tmp(case_dir, tmp_dir, module, root_dir, skip_test[module])
+            list_file = copy_file_to_tmp(case_dir, tmp_dir, module, \
+                                         root_dir, skip_test[module])
 
             chdir(tmp_dir)
 
-            for cas,fortran in list_file:
+            for cas, fortran in list_file:
                 #
                 # Running Telemac based on TelApy
                 #
@@ -301,7 +317,8 @@ def main(configName, configFile, modules, example, nncsize, clean):
                 res_file = get_result_file_name(module, cas)
                 api_res_file = res_file+'_api'
 
-                # Running in sequential mode if the case does not run in parallel
+                # Running in sequential mode
+                # if the case does not run in parallel
                 if cas in seq_only[module]:
                     ncsize = 1
                 else:
@@ -315,7 +332,8 @@ def main(configName, configFile, modules, example, nncsize, clean):
                 passed_normal = run_telemac_normal(module, cas, ncsize)
 
                 #
-                # Result comparison between api and classical Telemac computation
+                # Result comparison between api and
+                #  classical Telemac computation
                 #
                 if not passed_normal:
                     fichier.write('   Normal run crashed\n')
@@ -324,7 +342,6 @@ def main(configName, configFile, modules, example, nncsize, clean):
                 if not passed_api or not passed_normal:
                     fichier.write(str(cas)+'                       FAILED'+'\n')
                     continue
-                # TODO: is test still usefull ?
                 if not path.exists(res_file):
                     fichier.write('   Missing '+res_file+"\n")
                     fichier.write(str(cas)+'                       FAILED'+'\n')
@@ -349,7 +366,7 @@ def main(configName, configFile, modules, example, nncsize, clean):
 if __name__ == "__main__":
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    print( '\n\nLoading Options and Configurations\n'+72*'~'+'\n' )
+    print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
     PARSER = argparse.ArgumentParser(\
         description='Make the validation of Telemac-Mascaret API '\
             'and/or executable using the API')
@@ -374,7 +391,7 @@ if __name__ == "__main__":
         action="store_true",
         dest="clean",
         default=False,
-        help="Remove tmp folders" )
+        help="Remove tmp folders")
     PARSER.add_argument(\
         "-n", "--cnsize",
         dest='ncsize',

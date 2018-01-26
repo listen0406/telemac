@@ -65,7 +65,14 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TOMAWAC
+      USE DECLARATIONS_TOMAWAC, ONLY: WAC_FILES, WACCOB, WACCOF, UC, VC,
+     &             NAMEU, NAMEV, DEPTH, NAMEH, X, Y, DDC,
+     &             UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC, TEXCOB,
+     &             UNITCOB, PHASCOB, DZHDT, NPOIN2, SDZX, SDZY,
+     &             SDUX, SDUY, SDVX, SDVY, ST0, T0, DZX, DZY, DUX, DVX,
+     &             DUY, DVY, WACMAF, WACMAB, UNITMAB, TEXMAB,
+     &             SDEPTH, SVC, SUC, PROINF, PHASMAB, NPTFR, NBOR, MESH,
+     &             INDIM, IELM2, DT
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
       USE DECLARATIONS_SPECIAL
@@ -74,8 +81,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             ::LT
-      INTEGER, INTENT(INOUT)             :: NVHMA
+      INTEGER, INTENT(IN)             :: LT
+      INTEGER, INTENT(INOUT)          :: NVHMA
       INTEGER, INTENT(INOUT)          :: NVCOU
       DOUBLE PRECISION, INTENT(IN)    :: AT
       DOUBLE PRECISION, INTENT(INOUT) :: TC1,TC2,TM1,TM2
@@ -117,7 +124,7 @@
           CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
         ENDIF
 !
-      ELSEIF (PART.EQ.-1) THEN
+      ELSEIF (PART.EQ.-1.OR.PART.GE.2) THEN
 !
         CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
      &              DZHDT, X, Y, NPOIN2, AT, DDC, LT)
@@ -153,7 +160,7 @@
         CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
         CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TM2-TM1), DIM1=NPOIN2)
 !
-      ELSEIF (PART.EQ.-1) THEN
+      ELSEIF (PART.EQ.-1.OR.PART.GE.2) THEN
 !
         IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' '.OR.
      &     WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN

@@ -1,4 +1,19 @@
-      SUBROUTINE TELEMAC2D_INIT(CODE)
+!                    ********************
+                     SUBROUTINE TELEMAC2D_INIT
+!                    ********************
+!
+     &(CODE)
+!
+!***********************************************************************
+! TELEMAC2D
+!***********************************************************************
+!
+!brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!param code      [in] Name of the code that called this function
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
@@ -1041,10 +1056,8 @@
         ENDIF
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
-!       CALL WAC(0,U,V,H,FXWAVE,FYWAVE,WINDX,WINDY,CODE1,AT,DT,NIT,
-!                PERCOU_WAC,DIRMOY,HM0,TPR5)
-        CALL WAC(0,U,V,H,FXWAVE,FYWAVE,T1   ,T2   ,CODE1,AT,DT,NIT,
-     &           PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
+        CALL T2D_WAC_CPL_UPDATE()
+        CALL WAC(0,CODE1)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
         CALL CONFIG_CODE(1)
 !
