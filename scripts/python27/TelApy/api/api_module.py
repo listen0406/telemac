@@ -61,7 +61,7 @@ class ApiModule(object):
                  dicofile,
                  lang, stdout,
                  comm, recompile,
-                 code=None):
+                 code=None, log_lvl='INFO'):
         """
         Constructor for apiModule
 
@@ -86,6 +86,13 @@ class ApiModule(object):
         self.coordy = None
         self.parallel_run = False
 
+        if log_lvl == 'INFO':
+            i_log = logging.INFO
+        elif log_lvl == 'DEBUG':
+            i_log = logging.DEBUG
+        else:
+            i_log = logging.CRITICAL
+        logging.basicConfig(level=i_log)
         # User Fortran MUST be loaded before apit2d importation
         self.rank = 0
         if comm is not None:
@@ -98,7 +105,7 @@ class ApiModule(object):
                 cfgs = build_config('', '', '')
                 cfgname = cfgs.keys()[0]
                 if self.rank == 0:
-                    self.logger.debug(self.rank, ': starting compilation')
+                    self.logger.debug('%d: starting compilation', self.rank)
                     incs_flags = get_api_incs_flags(cfgs, cfgname)
                     ld_flags = get_api_ld_flags(cfgs, cfgname, False)
                     compile_princi_lib(user_fortran, cfgname, cfgs,
@@ -176,10 +183,10 @@ class ApiModule(object):
         self._initstate = 0
 
         # run_set_config
-        self.logger.debug(self.rank, ': starting run_set_config')
+        self.logger.debug('%d: starting run_set_config', self.rank)
         self.my_id, self._error = self.run_set_config(self.stdout,\
                                                  self.lang, self.fcomm)
-        self.logger.debug(self.rank, ': ending run_set_config')
+        self.logger.debug('%d: ending run_set_config', self.rank)
         # Running partitionning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
@@ -203,7 +210,7 @@ class ApiModule(object):
         :param int value: value to assign
         """
         if value != 0:
-            print(self.get_error_message)
+            self.logger.error("API error:\n%s", self.get_error_message)
             raise SystemExit
         self._error = 0
 
@@ -254,12 +261,12 @@ class ApiModule(object):
         value, defaut = getKeyWord('GEOMETRY FILE', cas, dico, frgb)
         geo_file = value[0].strip("'")
         geo_fmt = get_file_format('GEOMETRY FILE', cas)
-        self.logger.debug(self.rank, ': starting partel for ', geo_file)
+        self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         self._error = self.api_inter.run_partel(\
                          self.my_id, geo_file, cli_file,
                          self.ncsize, 1, geo_fmt,
                          sec_file, zone_file, weirs_file)
-        self.logger.debug(self.rank, ': starting partel for ', geo_file)
+        self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         # Loop on all input files
         for key in ifs:
             # Skipping french keyword
@@ -272,13 +279,13 @@ class ApiModule(object):
                     continue
                 elif ifs[key].split(';')[5][0:7] == 'SELAFIN':
                     file_fmt = get_file_format(key, cas)
-                    self.logger.debug(self.rank, ': starting parres for ',
-                                      ffile)
+                    self.logger.debug('%d: starting parres for %s',
+                                      self.rank, ffile)
                     self._error = self.api_inter.run_parres(\
                             self.my_id, geo_file, ffile,
                             self.ncsize, geo_fmt, file_fmt)
-                    self.logger.debug(self.rank, ': endding parres for ',
-                                      ffile)
+                    self.logger.debug('%d: endding parres for %s',
+                                      self.rank, ffile)
                 elif ifs[key].split(';')[5][0:7] == 'PARAL' or \
                      (key == 'WEIRS DATA FILE' and type_s != 2):
                     for i in range(self.ncsize):
@@ -317,12 +324,14 @@ class ApiModule(object):
                 ffile = value[0].strip("'")
                 if ofs[key].split(';')[5][0:7] == 'SELAFIN':
                     file_fmt = get_file_format(key, cas)
-                    self.logger.debug(self.rank, ': starting gretel for ', ffile)
+                    self.logger.debug('%d: starting gretel for %s',
+                                      self.rank, ffile)
                     self._error = self.api_inter.run_gretel(\
                             self.my_id, geo_file, geo_fmt,
                             cli_file, ffile, file_fmt,
                             self.ncsize, nplan)
-                    self.logger.debug(self.rank, ': endding gretel for ', ffile)
+                    self.logger.debug('%d: endding gretel for %s',
+                                      self.rank, ffile)
                 if ofs[key].split(';')[5][0:6] == 'DELWAQ':
                     print("Delwaq is not handled yet merging"\
                           "will have to be done by hand.")
@@ -332,15 +341,14 @@ class ApiModule(object):
            Read the steering file and run allocation
         """
         # run_read_case
+        self.logger.debug('%d: beginning run_read_case', self.rank)
         if self.name == "sis":
-            self._error = self.run_read_case(self.my_id, self.code, self.casfile,\
-                                                    self.dicofile)
+            self._error = self.run_read_case(self.my_id, self.code,
+                                             self.casfile, self.dicofile)
         else:
             self._error = self.run_read_case(self.my_id, self.casfile, \
                                                     self.dicofile)
-        if self._error != 0:
-            raise Exception('Error: unable to read_case for Telemac2d.\n\
-                           Try to use get_error_message for more information')
+        self.logger.debug('%d: ending run_read_case', self.rank)
         self._initstate = 1
 
         return self._error
@@ -354,19 +362,14 @@ class ApiModule(object):
             raise Exception('Error: the object is not a Telemac 2D instance')
         else:
             # run_allocation
+            self.logger.debug('%d: beginning run_allocation', self.rank)
             self._error = self.run_allocation(self.my_id)
-            if self._error != 0:
-                raise Exception('Error: unable to run_allocation for \
-                                 Telemac2d.\n\
-                               Try to use get_error_message for more \
-                               information')
+            self.logger.debug('%d: ending run_allocation', self.rank)
+            self.logger.debug('%d: beginning run_init', self.rank)
             self._error = self.run_init(self.my_id)
+            self.logger.debug('%d: ending run_init', self.rank)
             if self._error == 0:
                 self._initstate = 2
-            else:
-                raise Exception('Error: unable to set the initial conditions' \
-                        '\nTry to use get_error_message for more information')
-        return self._error
 
     def run_one_time_step(self):
         """
@@ -377,10 +380,6 @@ class ApiModule(object):
                        Use init_state_default first')
         else:
             self._error = self.run_timestep(self.my_id)
-            if self._error:
-                raise Exception('Error: the computation does not perform.\n\
-                           Try to use get_error_message for more information')
-        return self._error
 
     def run_all_time_steps(self):
         """
@@ -390,6 +389,7 @@ class ApiModule(object):
         """
 
         ntimesteps = self.get("MODEL.NTIMESTEPS")
+        self.logger.debug('%d: Number of timestep %d', self.rank, ntimesteps)
         # Check if we are in finite volume
         equation = ''
         try:
@@ -401,11 +401,11 @@ class ApiModule(object):
             # TODO: Check that it is true
             pass
 
-        for _ in xrange(ntimesteps):
+        for itime in xrange(ntimesteps):
+            self.logger.debug('%d: beginning run_timestep %d', self.rank, itime)
             self._error = self.run_one_time_step()
-            if self._error:
-                raise Exception('Error: the computation does not perform' \
-                        '\nTry to use get_error_message for more information')
+            self.logger.debug('%d: ending run_timestep %d', self.rank, itime)
+
         return ntimesteps
 
     def get_mesh(self):
@@ -559,13 +559,7 @@ class ApiModule(object):
         """
         value = None
         vartype, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s type"%varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s dimension"%varname)
         # If we have a string the first dimension is the size of the string
         if "STRING" in vartype:
             ndim -= 1
@@ -607,10 +601,6 @@ class ApiModule(object):
         else:
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error retrieving data from variable %s"%varname)
-
         return value
 
     def set(self, varname, value, i=0, j=0, k=0, global_num=True):
@@ -627,14 +617,8 @@ class ApiModule(object):
         """
         vartype, readonly, ndim, _, _, _, _, _, self._error = \
                 self.get_var_type(varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while setting variable %s type"%varname)
 
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s dimension"%varname)
 
         # Check readonly value
         if readonly:
@@ -663,23 +647,18 @@ class ApiModule(object):
                                    i+1, j+1, k+1)
         elif "INTEGER" in vartype:
             self._error = self.api_set_integer(self.my_id, varname, value,
-                                             i+1, j+1, k+1)
+                                               i+1, j+1, k+1)
         elif "STRING" in vartype:
             # Filling value with spaces to reach dim1
             tmp_str = value + ' '*(dim1 - len(value))
             self._error = self.api_set_string(self.my_id, varname, tmp_str,
-                                            i+1, j+1)
+                                              i+1, j+1)
         elif "BOOLEAN" in vartype:
             self._error = self.api_set_boolean(self.my_id, varname, value,
-                                             i+1, j+1, k+1)
+                                               i+1, j+1, k+1)
         else:
             raise Exception("Unknown data type %s for %s"%(vartype, varname))
 
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error retrieving data from variable %s"%varname)
-
-        return self._error
 
     def get_array(self, varname):
         """
@@ -690,13 +669,7 @@ class ApiModule(object):
         @returns A numpy array containing the values
         """
         _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s type"%varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s dimension"%varname)
 
         if ndim == 1:
             # Initialising array
@@ -733,13 +706,7 @@ class ApiModule(object):
         @param values Value for each index of the array
         """
         _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s type"%varname)
         dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s dimension"%varname)
 
         if ndim == 1:
             # Initialising array
@@ -841,9 +808,6 @@ class ApiModule(object):
         @retruns A numpy array containing the values
         """
         _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s type"%varname)
 
         if ndim == 1:
             # Checking range
@@ -916,9 +880,6 @@ class ApiModule(object):
         @param krange Range for index k (third dimension)
         """
         _, _, ndim, _, _, _, _, _, self._error = self.get_var_type(varname)
-        if self._error != 0:
-            print(self.get_error_message())
-            raise Exception("Error while getting variable %s type"%varname)
 
         if ndim == 1:
             # Checking range
@@ -983,17 +944,15 @@ class ApiModule(object):
 
         @retuns error code
         """
-        _error = self.run_finalize(self.my_id)
-        if _error:
-            print(self.get_error_message())
-            raise Exception('Error: no deletion')
+        self.logger.debug('%d: beginning run_finalize', self.rank)
+        self._error = self.run_finalize(self.my_id)
+        self.logger.debug('%d: ending run_finalize', self.rank)
 
         # Running merging step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
                 self.concatenation_step()
             self.comm.Barrier()
-        return _error
 
     def generate_var_info(self):
         """
@@ -1028,9 +987,8 @@ class ApiModule(object):
             print("For Variable "+varname.strip())
             vartype, _, ndim, _, _, _, get_pos, set_pos, self._error = \
                     self.get_var_type(varname)
-            if self._error != 0:
-                print("- Missing in get_var_type")
-            dim1, dim2, dim3, self._error = self.get_var_size(self.my_id, varname)
+            dim1, dim2, dim3, self._error = \
+                    self.get_var_size(self.my_id, varname)
 
             if get_pos == -1:
                 print(" - Missing get position")
