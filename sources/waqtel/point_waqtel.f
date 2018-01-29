@@ -16,6 +16,11 @@
 !+
 !+        Creation of the file
 !
+!history  S.E. BOURBAN (HRW)
+!+        21/09/2017
+!+        V7P3
+!+        WAQPROCESS is now a prime number, so that multiple processes
+!+        can be called by multiplication of the prime numbers.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -41,15 +46,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      IF(WAQPROCESS.EQ.1.OR.WAQPROCESS.EQ.3) THEN
+      IF( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS .OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS ) THEN
         CALL BIEF_ALLVEC(1,K2   ,'K2    ',IELM1,1,1,MESH2D)
       ELSE
         CALL BIEF_ALLVEC(1,K2    ,'K2    ',    0,1,0,MESH2D)
       ENDIF
 !
-!     SUN RAY EFFECTS  CAN BE 2D OR 3D
+!     SUN RAY EFFECTS CAN BE 2D OR 3D
 !
-      IF(WAQPROCESS.EQ.2.OR.WAQPROCESS.EQ.3) THEN
+      IF( 3*INT(WAQPROCESS/3).EQ.WAQPROCESS .OR.
+     &    5*INT(WAQPROCESS/5).EQ.WAQPROCESS ) THEN
         IF(PRESENT(MESH3D))THEN
           CALL BIEF_ALLVEC(1,RAYEFF,'RAYEFF',IELM3,1,1,MESH3D)
         ELSE

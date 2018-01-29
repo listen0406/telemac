@@ -2,11 +2,11 @@
                       SUBROUTINE CALCS3D_O2
 !                    **********************
      & (NPOIN3,NPOIN2,NPLAN,WATTEMP,O2SATU,DEMBEN,FORMK2,K1,K44,K22,
-     &  PHOTO,RESP,TN,TEXP,TIMP,T31,T32,T21,T22,HN,HPROP,ZPROP,UN,VN)
+     &  PHOTO,RESP,TN,TEXP,TIMP,T31,T32,T21,HPROP,ZPROP,UN,VN)
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V7P2                                        21/02/2016
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS FOR 3D CASE
@@ -21,20 +21,18 @@
 !+        V7P3
 !+        Indexing tracer (IND_*) to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANKTR.
+!+        ice processes. Introduction of the array RANK_*.
 !
-!history  C.-T. PHAM (LNHE)
-!+        17/01/2018
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
 !+        V7P3
-!+        One source term has to be computed explicitly, the 2 others
-!+        implicitly like in the versions before the new indexing of
-!+        tracers.
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEMBEN        |-->| BENTIC DEMAND
 !| DT            |-->| TIME STEP
 !| FORMK2        |-->| FORMULA FOR COMPUTINK K2
-!| HN            |-->| DEPTH AT TIME N
 !| HPROP         |-->| PROPAGATION DEPTH
 !| K1            |-->| CONST. OF DEGRADATION KINETIC OF ORGANIC LOAD
 !| K22           |<--| CONST. OF REAERATION
@@ -56,7 +54,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL,ONLY: FORMCS,K2,SECTODAY,
-     &  WAQTR,RANKTR,IND_T,IND_O2,IND_OL,IND_NH4
+     &  IND_T,IND_O2,IND_OL,IND_NH4
       USE INTERFACE_PARALLEL
       USE INTERFACE_WAQTEL, EX_CALCS3D_O2 => CALCS3D_O2
 !
@@ -70,25 +68,19 @@
       DOUBLE PRECISION , INTENT(IN   ) :: DEMBEN,WATTEMP
       DOUBLE PRECISION , INTENT(IN   ) :: PHOTO,RESP,K1,K44
       DOUBLE PRECISION , INTENT(INOUT) :: O2SATU,K22
-      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HN,HPROP,UN,VN,ZPROP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T31,T32,T21,T22
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,UN,VN,ZPROP
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T31,T32,T21
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER                     :: I,J,ITRAC
-!      INTEGER         , PARAMETER :: WAQTR = 3
+      INTEGER                     :: I,J
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION, PARAMETER :: CORR1=1.065D0
       DOUBLE PRECISION, PARAMETER :: CORR2=1.0241D0
       DOUBLE PRECISION            :: BENCORR,PMOINR,CONV_K1,CONV_K44
       DOUBLE PRECISION            :: POWER
       INTRINSIC MAX
-!
-!     INITIALIZE
-      CALL OS('X=0     ',X=TEXP%ADR(IND_O2)%P)
-      CALL OS('X=0     ',X=TIMP%ADR(IND_OL)%P)
-      CALL OS('X=0     ',X=TIMP%ADR(IND_NH4)%P)
 !
       PMOINR  = (PHOTO-RESP)*SECTODAY
 !     CONVERT DAYS TO SECONDS
@@ -111,7 +103,7 @@
       ELSE
         DO I=1,NPOIN2
           J=(NPLAN-1)*NPOIN2+I
-          CALL SATUR_O2(T21%R(I),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
+          CALL SATUR_O2(T21%R(J),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
         ENDDO
       ENDIF
 !
@@ -141,10 +133,10 @@
 !     SURFACE SOURCES
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(IND_O2)%P%R(J)= T31%R(J)*K2%R(I)*
-     &          MAX((T21%R(I)-TN%ADR(IND_O2)%P%R(J)),0.D0)-
-!               O2 DENSITY CAN NOT BE GREATER THAN O2SATU
-     &          T32%R(I)/MAX(EPS,ZPROP%R(J))
+        TEXP%ADR(IND_O2)%P%R(J) = TEXP%ADR(IND_O2)%P%R(J) +
+     &    T31%R(J)*K2%R(I)*MAX((T21%R(I)-TN%ADR(IND_O2)%P%R(J)),0.D0) -
+!                 O2 CONCENTRATION CAN NOT BE GREATER THAN SATURATED
+     &    T32%R(I)/MAX(EPS,ZPROP%R(J))
       ENDDO
 !
 !     ADD PHOTOSYNTHESIS - RESPIRATION
@@ -164,18 +156,16 @@
 !
 !     SECOND TRACER [L] ORGANIC LOAD
 !
-      CALL OS('X=C     ',X=TIMP%ADR(IND_OL)%P,C=CONV_K1)
+!      CALL OS('X=C     ',X=TIMP%ADR(IND_OL)%P,C=CONV_K1)
+      CALL OS('X=X+C   ',X=TIMP%ADR(IND_OL)%P,C=CONV_K1)
 !
 !     THIRD TRACER [NH4]
 !
-      CALL OS('X=C     ',X=TIMP%ADR(IND_NH4)%P,C=CONV_K44)
+!      CALL OS('X=C     ',X=TIMP%ADR(IND_NH4)%P,C=CONV_K44)
+      CALL OS('X=X+C   ',X=TIMP%ADR(IND_NH4)%P,C=CONV_K44)
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS (TO CHECK)
 !
-!     ACTIVATE BIEF_OBJ FOR FURTHER CALCULATIONS
-      TEXP%ADR(IND_O2 )%P%TYPR='Q'
-      TIMP%ADR(IND_OL )%P%TYPR='Q'
-      TIMP%ADR(IND_NH4)%P%TYPR='Q'
 !
 !-----------------------------------------------------------------------
 !

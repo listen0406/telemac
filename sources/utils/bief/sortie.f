@@ -60,6 +60,7 @@
       CHARACTER C(2)
       CHARACTER(LEN=8) MOT(100)
       CHARACTER(LEN=10) :: KS
+      CHARACTER(LEN=26) :: KL
       INTEGER I,J,LONG,I1,I2,NMOT,L,KI
       LOGICAL OK,FOUND
 !
@@ -70,6 +71,7 @@
 !##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
 !      DATA KS /'0123456789'/
       PARAMETER ( KS = '0123456789' )
+      PARAMETER ( KL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' )
 !##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
@@ -136,12 +138,19 @@
         DO J=1,NMOT
           OK=.TRUE.
           DO L=1,8
-!           A JOKER '*' IS ALLOWED BUT ONLY TO REPLACE A NUMBER
             IF( MOT(J)(L:L).NE.MNEMO(I)(L:L) ) THEN
+!           A JOKER '*' IS ALLOWED BUT ONLY TO REPLACE A NUMBER
               IF( MOT(J)(L:L).EQ.'*'.AND.MNEMO(I)(L:L).NE.' ' ) THEN
                 FOUND = .FALSE.
                 DO KI = 1,10
                   IF( MNEMO(I)(L:L).EQ.KS(KI:KI) ) FOUND = .TRUE.
+                ENDDO
+                IF( FOUND ) EXIT
+!           A TILDA '~' IS ALLOWED BUT ONLY TO REPLACE CHARACTERS
+              ELSEIF( MOT(J)(L:L).EQ.'~'.AND.MNEMO(I)(L:L).NE.' ' ) THEN
+                FOUND = .FALSE.
+                DO KI = 1,26
+                  IF( MNEMO(I)(L:L).EQ.KL(KI:KI) ) FOUND = .TRUE.
                 ENDDO
                 IF( FOUND ) EXIT
               ENDIF

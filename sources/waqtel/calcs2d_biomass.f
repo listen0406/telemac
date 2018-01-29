@@ -1,8 +1,7 @@
 !                     **************************
                       SUBROUTINE CALCS2D_BIOMASS
 !                     **************************
-     &  (NPOIN,WATTEMP,TN,TEXP,RAYEFF,HN,HPROP,T1,T2,T3,T4,T5,T6,
-     &   DEBUG,MASSOU,DT,VOLU2D)
+     &  (NPOIN,WATTEMP,TN,TEXP,RAYEFF,HPROP,T1,T2,T3,T4,T5,T6,DEBUG)
 !
 !
 !***********************************************************************
@@ -21,19 +20,22 @@
 !+        V7P3
 !+        Indexing tracer (IND_*) to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANKTR.
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
-!| DT             |-->| TIME STEP
 !| HPROP          |-->| WATER DEPTH
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
 !| RAYEFF         |-->| EFFECT OF SUNSHINE ON ALGAE GROWTH
-!| T1,..,T6       |<--| WORKING STRUCTURES
+!| T1,..,T7       |<--| WORKING STRUCTURES
 !| TN             |-->| TRACER STRUCUTRE
 !| TEXP           |<--| EXPLICIT SOURCE TERMES
-!| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
 !| WATTEMP        |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !-----------------------------------------------------------------------
@@ -43,7 +45,7 @@
       USE DECLARATIONS_WAQTEL,ONLY: CMAX,CTOXIC,IK,ZSD,I0,MEXTINC,KP,KN,
      &  CMORALG,TRESPIR,PROPHOC,DTP,PRONITC,K360,K320,PERNITS,
      &  WPOR,WNOR,SECTODAY,KPE,
-     &  WAQTR,RANKTR,IND_T,IND_PHY,IND_NO3,IND_PO4,IND_NOR,IND_POR
+     &  IND_T,IND_PHY,IND_NO3,IND_PO4,IND_NOR,IND_POR
       USE INTERFACE_WAQTEL, EX_CALCS2D_BIOMASS => CALCS2D_BIOMASS
 !-----------------------------------------------------------------------
 ! .___________.____.____.______________________________________________.
@@ -51,9 +53,9 @@
 ! !___________!____!____!______________________________________________!
 ! !  WPOR     ! R  !    ! VITESSE DE SEDIMENTATION DU PHOSPHORE ORGANIQ!
 ! !  WNOR     ! R  !    ! VITESSE DE SEDIMENTATION DE L AZOTE ORGANIQUE!
-! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20° C  !
-! !  ZSD       ! R  !    ! PROFONDEUR DE SECCHI                         !
- !  KPE     ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
+! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20degC   !
+! !  ZSD      ! R  !    ! PROFONDEUR DE SECCHI                         !
+! !  KPE      ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
 ! !  IK       ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
 ! !  KP       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN PHOSPHATE    !
 ! !  KN       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN AZOTE        !
@@ -65,7 +67,7 @@
 ! !  K320     ! R  !    ! TAUX DE TRANSFORMATION DU POR EN PO4         !
 ! !  PRONITC  ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
 ! !  PERNITS  ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
-! !  K360       ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
+! !  K360     ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
 ! !  M1       ! R  !    ! COEF 1 DE MORTALITE ALGALE A 20° C           !
 ! !  M2       ! R  !    ! COEF 2 DE MORTALITE ALGALE A 20° C           !
 ! !           !    !    !                                              !
@@ -81,30 +83,29 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN   ) :: NPOIN,DEBUG
-      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP,DT
-      DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,HN,VOLU2D
+      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,RAYEFF,T1,T2,T3,T4,T5,T6
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !     LOCAL VARIABLES
-      INTEGER                     :: I,J,ITRAC
-!      INTEGER         , PARAMETER :: WAQTR = 5
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION, PARAMETER :: UNSURVINGT=0.05D0
       DOUBLE PRECISION            :: G1
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 0'
 !
+!-----------------------------------------------------------------------
+!
 !    INITIALISATION
 !
-!     CP IS STOCKED IN T3
+!     CP IS STORED IN T3
       CALL OS( 'X=0     ',X=T3)
-!     DP IS STOCKED IN T4
+!     DP IS STROED IN T4
       CALL OS( 'X=0     ',X=T4)
-!     LNUT IS STOCKED IN T5
+!     LNUT IS STORED IN T5
       CALL OS( 'X=0     ',X=T5)
 !
 !     G1 IS STOCKED IN T6, WE TAKE INTO ACCOUNT VARIABLE TEMPERATURE
@@ -144,15 +145,17 @@
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 5'
 !
+!-----------------------------------------------------------------------
 !
 !     LET'S NOW COMPUTE SOURCE TERMS
 !
 !     FIRST TRACER [PHY] (IND_PHY)
 !
       CALL OS( 'X=Y-Z   ' ,X=T1                 ,Y=T3,Z=T4)
-      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
-     &                     Z=TN%ADR(IND_PHY)%P)
-!
+!      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+!     &                     Z=TN%ADR(IND_PHY)%P)
+      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+     &                     Z=TN%ADR(IND_PHY)%P,C=SECTODAY)
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 6'
 !
@@ -163,7 +166,9 @@
       CALL OS( 'X=CXY   ' ,X=T1,Y=TN%ADR(IND_PHY)%P     ,C=PROPHOC  )
       CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(IND_POR)%P,Z=T6,C=K320     )
 !
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T2          )
+!      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X+Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 7'
 !
@@ -174,8 +179,9 @@
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
       CALL OVD('X=CY/Z  ' ,T2%R,TN%ADR(IND_POR)%P%R,HPROP%R,WPOR,
      &          NPOIN ,2,0.D0,EPS                                   )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T2          )
-!
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_POR)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 8'
 !
@@ -186,42 +192,25 @@
       CALL OS( 'X=XY    ' ,X=T1,Y=TN%ADR(IND_PHY)%P                 )
       CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(IND_NOR)%P  ,Z=T6,C=K360   )
 !
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1,Z=T2          )
-!!
+!      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X+Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1   ,C=SECTODAY )
+!
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 9'
-
+!
 !     FIFTH TRACER [NOR] (IND_NOR)
+!
       G1=PRONITC*(1.D0-PERNITS)
       CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(IND_PHY)%P,C=G1       )
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
       CALL OVD('X=CY/Z  ' ,T2%R,TN%ADR(IND_NOR)%P%R,HPROP%R,WNOR,
      &         NPOIN ,2,0.D0,EPS )
 !
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T2          )
-!
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 10'
-!     CONVERT SECONDS TO DAYS
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        CALL OS('X=CX    ',X=TEXP%ADR(ITRAC)%P,C=SECTODAY)
-      ENDDO
-!
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN BIOMASS, STEP 11'
-!
-!     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
-!                   (IMPLICIT PART IS ADDED IN CVDFTR)
-!
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        MASSOU(ITRAC) = 0.D0
-        DO I = 1,NPOIN
-          MASSOU(ITRAC) = MASSOU(ITRAC)
-     &                  + HN%R(I)*TEXP%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
-        ENDDO
-        MASSOU(ITRAC) = MASSOU(ITRAC)*DT
-        IF(NCSIZE.GT.0) MASSOU(ITRAC) = P_DSUM(MASSOU(ITRAC))
-      ENDDO
 !
 !-----------------------------------------------------------------------
 !

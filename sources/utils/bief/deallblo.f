@@ -15,6 +15,11 @@
 !+        V7P0
 !+
 !
+!history  S.E.BOURBAN (HRW)
+!+        20/01/2017
+!+        V7P4
+!+        DEALLOCATION of a pointer switched to a NULLIFY statement
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BLO            |-->| THE BLOCK TO BE DEALLOCATED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -58,10 +63,11 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
-              DEALLOCATE(BLO%ADR(I)%P)
+!###> SEB @ HRW: DO YOU MEAN NULLIFY ?
+!              DEALLOCATE(BLO%ADR(I)%P)
+!###< SEB @ HRW
             ENDIF
-          ELSE
-            NULLIFY(BLO%ADR(I)%P)
+          NULLIFY(BLO%ADR(I)%P)
           ENDIF
         ENDDO
       ENDIF

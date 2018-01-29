@@ -21,7 +21,13 @@
 !+        V7P3
 !+        Indexing tracer (IND_*) to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANKTR.
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
@@ -45,7 +51,7 @@
       USE DECLARATIONS_WAQTEL,ONLY: CMAX,CTOXIC,IK,ZSD,I0,MEXTINC,KP,KN,
      &  CMORALG,TRESPIR,PROPHOC,DTP,PRONITC,K360,K320,PERNITS,
      &  WPOR,WNOR,SECTODAY,KPE,
-     &  WAQTR,RANKTR,IND_T,IND_PHY,IND_NO3,IND_PO4,IND_NOR,IND_POR
+     &  IND_T,IND_PHY,IND_NO3,IND_PO4,IND_NOR,IND_POR
       USE INTERFACE_WAQTEL, EX_CALCS3D_BIOMASS => CALCS3D_BIOMASS
 !-----------------------------------------------------------------------
 ! .___________.____.____.______________________________________________.
@@ -53,9 +59,9 @@
 ! !___________!____!____!______________________________________________!
 ! !  WPOR     ! R  !    ! VITESSE DE SEDIMENTATION DU PHOSPHORE ORGANIQ!
 ! !  WNOR     ! R  !    ! VITESSE DE SEDIMENTATION DE L AZOTE ORGANIQUE!
-! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20° C  !
-! !  ZSD       ! R  !    ! PROFONDEUR DE SECCHI                         !
- !  KPE     ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
+! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20degC   !
+! !  ZSD      ! R  !    ! PROFONDEUR DE SECCHI                         !
+! !  KPE      ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
 ! !  IK       ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
 ! !  KP       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN PHOSPHATE    !
 ! !  KN       ! R  !    ! CONSTANTE DE DEMI-SATURATION EN AZOTE        !
@@ -67,7 +73,7 @@
 ! !  K320     ! R  !    ! TAUX DE TRANSFORMATION DU POR EN PO4         !
 ! !  PRONITC  ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
 ! !  PERNITS  ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
-! !  K360       ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
+! !  K360     ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
 ! !  M1       ! R  !    ! COEF 1 DE MORTALITE ALGALE A 20° C           !
 ! !  M2       ! R  !    ! COEF 2 DE MORTALITE ALGALE A 20° C           !
 ! !           !    !    !                                              !
@@ -93,8 +99,7 @@
 !
 !
 !     LOCAL VARIABLES
-      INTEGER                     :: I,J,ITRAC
-!      INTEGER         , PARAMETER :: WAQTR = 5
+      INTEGER                     :: I,J
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION, PARAMETER :: UNSURVINGT=0.05D0
       DOUBLE PRECISION            :: G1
@@ -143,8 +148,10 @@
 !     FIRST TRACER [PHY] (IND_PHY)
 !
       CALL OS( 'X=Y-Z   ' ,X=T1                 ,Y=T3,Z=T4)
-      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
-     &                     Z=TN%ADR(IND_PHY)%P)
+!      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+!     &                     Z=TN%ADR(IND_PHY)%P)
+      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+     &                     Z=TN%ADR(IND_PHY)%P,C=SECTODAY)
 !
 !     SECOND TRACER [PO4] (IND_PO4)
 !
@@ -152,18 +159,22 @@
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                )
       CALL OS( 'X=CXY   ' ,X=T1,Y=TN%ADR(IND_PHY)%P     ,C=PROPHOC  )
       CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(IND_POR)%P,Z=T6,C=K320     )
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T2          )
+!      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X+Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1   ,C=SECTODAY )
 !
 !     THIRD TRACER [POR] (IND_POR)
 !
       G1=PROPHOC*(1.D0-DTP)
       CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(IND_PHY)%P,C=G1       )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T2          )
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_POR)%P,Y=T1   ,C=SECTODAY )
 !     SURFACE SOURCES
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(IND_POR)%P%R(J)= TEXP%ADR(IND_POR)%P%R(J)-
-     &          WPOR/MAX(EPS,ZPROP%R(J))
+        TEXP%ADR(IND_POR)%P%R(J) = TEXP%ADR(IND_POR)%P%R(J) -
+     &          SECTODAY * WPOR/MAX(EPS,ZPROP%R(J))
       ENDDO
 !
 !     FOURTH TRACER [NO3] (IND_NO3)
@@ -173,35 +184,25 @@
       CALL OS( 'X=XY    ' ,X=T1,Y=TN%ADR(IND_PHY)%P                 )
       CALL OS( 'X=CYZ   ' ,X=T2,Y=TN%ADR(IND_NOR)%P  ,Z=T6,C=K360   )
 !
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1,Z=T2          )
+!      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X+Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NO3)%P,Y=T1   ,C=SECTODAY )
 !
 !     FIFTH TRACER [NOR] (IND_NOR)
 !
       G1=PRONITC*(1.D0-PERNITS)
       CALL OS( 'X=CYZ   ' ,X=T1,Y=T4,Z=TN%ADR(IND_PHY)%P,C=G1       )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T2          )
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T2          )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T2                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1   ,C=SECTODAY )
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
-        TEXP%ADR(IND_NOR)%P%R(J)= TEXP%ADR(IND_NOR)%P%R(J)-
-     &          WNOR/MAX(EPS,ZPROP%R(J))
-      ENDDO
-!
-!     CONVERT SECONDS TO DAYS
-!
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        CALL OS('X=CX    ',X=TEXP%ADR(ITRAC)%P,C=SECTODAY)
+        TEXP%ADR(IND_NOR)%P%R(J) = TEXP%ADR(IND_NOR)%P%R(J) -
+     &          SECTODAY * WNOR/MAX(EPS,ZPROP%R(J))
       ENDDO
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
 !                   (IMPLICIT PART IS ADDED IN CVDFTR)
-!
-!     ACTIVATE BIEF_OBJ FOR FURTHER CALCULATIONS
-!
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        TEXP%ADR(ITRAC)%P%TYPR='Q'
-      ENDDO
 !
 !-----------------------------------------------------------------------
 !

@@ -24,10 +24,9 @@
 !| PATH           |-->| NAME OF CURRENT DIRECTORY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_RICE2D
+      USE METEO_RICE2D
 !
       IMPLICIT NONE
 !
@@ -40,8 +39,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=8) ::   MNEMO(MAXICEVAR)
+      CHARACTER(LEN=8) ::   MNEMO(MAXVAR)
       INTEGER          ::   K,I
+      DOUBLE PRECISION ::   DTRS4
+      CHARACTER(LEN=2) CHAR2
 !
       CHARACTER(LEN=250) :: NOM_CAS
       CHARACTER(LEN=250) :: NOM_DIC
@@ -60,9 +61,7 @@
       LOGICAL            DOC
       INTEGER :: ID_DICO, ID_CAS
 !
-! END OF DECLARATIONS FOR DAMOCLES CALL
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IF (LNG.EQ.1) WRITE(LU,1)
       IF (LNG.EQ.2) WRITE(LU,2)
@@ -79,10 +78,12 @@
      &            19X, '*            ON STEERING FILE              *',/,
      &            19X, '********************************************',/)
 !
-!-----------------------------------------------------------------------
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
+!     DAMOCLE CALL - PARSING DICO AND CAS FILES
 !
+!     __________________________________________________________________
+!     INITIALISES THE VARIABLES FOR DAMOCLES CALL
       DO K=1,MAXKEYWORD
 !       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
 !       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
@@ -94,12 +95,12 @@
         DIMEN(4,K) = 0
       ENDDO
 !
+!     __________________________________________________________________
 !     WRITES OUT INFO
       DOC = .FALSE.
 !
-!-----------------------------------------------------------------------
+!     __________________________________________________________________
 !     OPENS DICTIONNARY AND STEERING FILES
-!-----------------------------------------------------------------------
 !
       IF(NCAR.GT.0) THEN
 !
@@ -118,26 +119,27 @@
       CALL GET_FREE_ID(ID_CAS)
       OPEN(ID_CAS,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
 !
+!     __________________________________________________________________
+!     CALL DAMOCLE
       CALL DAMOCLE
      &( ADRESS, DIMEN , MAXKEYWORD  , DOC    , LNG   , LU    , MOTINT,
      &  MOTREA, MOTLOG, MOTCAR, MOTCLE , TROUVE, ID_DICO, ID_CAS,
      &  .FALSE.,FILE_DESC)
-!-----------------------------------------------------------------------
-!     CLOSES DICTIONNARY AND STEERING FILES
-!-----------------------------------------------------------------------
 !
+!     __________________________________________________________________
+!     CLOSES DICTIONNARY AND STEERING FILES
       CLOSE(ID_DICO)
       CLOSE(ID_CAS)
 !
-!     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(ICE_FILES,MAXLU_ICE,CODE,FILE_DESC,300)
-!
-!-----------------------------------------------------------------------
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     RETRIEVES FILE NUMBERS FROM RICE2D FORTRAN PARAMETERS
-!     AT THIS LEVEL LOGICAL UNITS ARE EQUAL TO THE FILE NUMBER
 !
+!     DECODES 'SUBMIT' CHAINS
+      CALL READ_SUBMIT(ICE_FILES,MAXLU_ICE,CODE,FILE_DESC,300)
+!
+!     AT THIS LEVEL LOGICAL UNITS ARE EQUAL TO THE FILE NUMBER
       DO I=1,MAXLU_ICE
         IF    (ICE_FILES(I)%TELNAME.EQ.'ICECLI') THEN
           ICECLI=I
@@ -152,46 +154,154 @@
         ENDIF
       ENDDO
 !
-!-----------------------------------------------------------------------
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     ASSIGNS THE STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
+!     ALGORITHMIC DIFFERENTIATION
 !
-!-----------------------------------------------------------------------
-!*******************************
-!     INTEGER KEYWORDS         *
-!*******************************
+      NADVAR    = MOTINT( ADRESS(1,13) )
 !
-!     PRINTOUT RICE2D PERIOD
+!     NAMES OF DIFFERENTIATED VARIABLES
+      N_NAMES_ADVAR = DIMEN(4,13)
+      NADVAR = MAX( NADVAR,N_NAMES_ADVAR ) ! WARNING HERE ?
+      IF(NADVAR.GT.0) THEN
+        DO I=1,NADVAR
+          WRITE(CHAR2,'(I2)') I
+          NAMES_ADVAR(I) =  'DERIVATIVE '//ADJUSTL(CHAR2)//'   '
+     &                   // '??              '
+        ENDDO
+      ENDIF
+      IF(N_NAMES_ADVAR.GT.0) THEN
+        DO K=1,N_NAMES_ADVAR
+          NAMES_ADVAR(K) = MOTCAR(ADRESS(4,13)+K-1)(1:32)
+        ENDDO
+      ENDIF
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     LISTING AND GRAPHICAL OUTPUTS
+!     __________________________________________________________________
+!     TITLE OF THE STUDY
+      TITICECAS = MOTCAR( ADRESS(4, 3) )(1:72)
+!     __________________________________________________________________
+!     GRAPHIC PRINTOUT PERIOD
       LEOPRD    = MOTINT( ADRESS(1,  1) )
+!     __________________________________________________________________
+!     LISTING PRINTOUT PERIOD
+      LISPRD    = MOTINT( ADRESS(1,  2) )
+!     __________________________________________________________________
+!     FILES IN THE STEERING FILE
 !
-!     WEATHER TYPE
-!      IWEATYPE = MOTINT( ADRESS(1, 14) )
+      ICE_FILES(ICECLI)%NAME=MOTCAR( ADRESS(4,4 ) )
+      ICE_FILES(ICEGEO)%NAME=MOTCAR( ADRESS(4,5 ) )
+      ICE_FILES(ICEGEO)%FMT=MOTCAR( ADRESS(4,35) )(1:8)
+      ICE_FILES(ICEREF)%NAME=MOTCAR( ADRESS(4,6) )
+      ICE_FILES(ICEREF)%FMT=MOTCAR( ADRESS(4,36) )(1:8)
+      ICE_FILES(ICERES)%NAME=MOTCAR( ADRESS(4,7 ) )
+      ICE_FILES(ICERES)%FMT=MOTCAR( ADRESS(4,37) )(1:8)
+      ICE_FILES(ICEHYD)%NAME=MOTCAR( ADRESS(4,8) )
+      ICE_FILES(ICEHYD)%FMT=MOTCAR( ADRESS(4,38) )(1:8)
+!     __________________________________________________________________
+!     UPDATE OF MNEMO AND NOMVARS
+      DO I=1,MAXVAR
+        MNEMO(I) = '        '
+      ENDDO
+      CALL NOMVAR_RICE2D( TEXTE,TEXTPR,MNEMO,NADVAR,NAMES_ADVAR )
+!     __________________________________________________________________
+!     GRAPHICAL OUTPUT VARIABLES
+      VARDES = MOTCAR( ADRESS(4, 10) )(1:72)
+      CALL MAJUS( VARDES )
+      CALL SORTIE( VARDES , MNEMO , MAXVAR , SORLEO )
+      VARIMP = MOTCAR( ADRESS(4, 11) )(1:72)
+      CALL MAJUS( VARIMP )
+      CALL SORTIE( VARIMP , MNEMO , MAXVAR , SORIMP )
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     PHYSICAL PRPERTIES AND CONSTANTS RELATED KEYWORDS
+!
+!     __________________________________________________________________
+!     DENSITIES
+      RHO_AIR   = MOTREA( ADRESS(2, 11) )
+      RHO_ICE   = MOTREA( ADRESS(2, 12) )
+!     __________________________________________________________________
+!     SPECIFIC AND LATENT HEATS
+!      CP_EAU    = MOTREA( ADRESS(2, 15) )
+      CP_ICE    = MOTREA( ADRESS(2, 16) )
+      LH_ICE    = MOTREA( ADRESS(2, 17) )
+!     __________________________________________________________________
+!     ICE ALBEDO
+      ALBE = MOTREA( ADRESS(2,34) )
+
+!     __________________________________________________________________
+!     LOGICAL SWITCHES
+!
+!
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_RICE2D)
+!
+!     __________________________________________________________________
+!     VERTICAL DATUM
+      WINDZ     = MOTREA( ADRESS(2,22) )
+      MODELZ    = MOTREA( ADRESS(2,23) )
+!     __________________________________________________________________
+!     SUN RISE AND SUN SET ANGLES
+      ALPHSD    = MOTREA( ADRESS(2,25) )
+      ALPHRD    = MOTREA( ADRESS(2,26) )
+!     __________________________________________________________________
+!     SOLAR CONSTANT
+      SIO       = MOTREA( ADRESS(2,33) )
+!     __________________________________________________________________
+!     HEAT EXCHANGE COEFFICIENTS WITH AIR
+      LIN_WATAIR = MOTREA( ADRESS(2, 18) )
+      CST_WATAIR = MOTREA( ADRESS(2, 20) )
+      LIN_ICEAIR = MOTREA( ADRESS(2, 19) )
+      CST_ICEAIR = MOTREA( ADRESS(2, 21) )
+!     __________________________________________________________________
+!     METEOROLOGY, IN CASE ABSENT FROM METEO FILES
+      CST_TAIR  = MOTREA( ADRESS(2, 41) )
+      CST_TDEW  = MOTREA( ADRESS(2, 42) )
+      CST_CLDC  = MOTREA( ADRESS(2, 43) )
+      CST_VISBI = MOTREA( ADRESS(2, 45) )
+      CST_PLUIE = MOTREA( ADRESS(2, 46) )
+      IF( DIMEN(2,47).EQ.2 ) THEN
+        CST_WINDS = MOTREA( ADRESS(2,47) + 0 )
+        CST_WINDD = MOTREA( ADRESS(2,47) + 1 )
+        DTRS4 = ATAN(1.D0) / 45.D0
+        CST_WINDX = - CST_WINDS * SIN( CST_WINDD*DTRS4 )
+        CST_WINDY = - CST_WINDS * COS( CST_WINDD*DTRS4 )
+      ENDIF
+      IF( DIMEN(2,48).EQ.2 ) THEN
+        CST_WINDX = MOTREA( ADRESS(2,48) + 0 )
+        CST_WINDY = MOTREA( ADRESS(2,48) + 1 )
+      ENDIF
+      CST_PATM  = MOTREA( ADRESS(2, 49) )
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     WATER PROPERTY RELATED KEYWORDS
+!
+!
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!     ICE PROPERTY RELATED KEYWORDS
+!
 !
 !*******************************
 !     REAL KEYWORDS            *
 !*******************************
 !       RHOW = MOTREA( ADRESS(2,1) )
-!       RHOICE = MOTREA( ADRESS(2,2) )
-!       RHOAIR = MOTREA( ADRESS(2,3) )
 !       ROI = MOTREA( ADRESS(2,4) )
-!       XLATEN = MOTREA( ADRESS(2,5) )
-!       CP = MOTREA( ADRESS(2,6) )
-!       CI = MOTREA( ADRESS(2,7) )
 !       XNU = MOTREA( ADRESS(2,8) )
 !       LDISP = MOTREA( ADRESS(2,9) )
 !       TDISP = MOTREA( ADRESS(2,10) )
-!       PHID = MOTREA( ADRESS(2,11) )
-!       Z1 = MOTREA( ADRESS(2,12) )
-!       ZH = MOTREA( ADRESS(2,13) )
-!       ALPHSD = MOTREA( ADRESS(2,14) )
-!       SIO = MOTREA( ADRESS(2,15) )
-!       ALSM = MOTREA( ADRESS(2,16) )
-!       ALLM = MOTREA( ADRESS(2,17) )
-!
-!       ETADIR = MOTREA( ADRESS(2,18) )
-!       HWA = MOTREA( ADRESS(2,19) )
-!       HIA = MOTREA( ADRESS(2,20) )
-!       ALP = MOTREA( ADRESS(2,21) )
+! /!\ TO BE REMOVED
+       ALSM = MOTREA( ADRESS(2,30) )
+       ALLM = MOTREA( ADRESS(2,31) )
+! /!\ TO BE REPLACED BY LONGITUDE OF ORIGIN POINT
+       ETADIR = MOTREA( ADRESS(2,32) )
 !
 !       CWI1 = MOTREA( ADRESS(2,22) )
 !       CIW1 = MOTREA( ADRESS(2,23) )
@@ -234,9 +344,6 @@
 !       UEROS = MOTREA( ADRESS(2,53) )
 !       VCRFRZ = MOTREA( ADRESS(2,54) )
 !       STRENGTH = MOTREA( ADRESS(2,55) )
-!       ALBE = MOTREA( ADRESS(2,56) )
-!       ALPW = MOTREA(ADRESS(2,57))
-!       ALPHRD = MOTREA(ADRESS(2,58))
 !*******************************
 !     LOGICAL KEYWORDS         *
 !*******************************
@@ -248,35 +355,5 @@
 !       IUNDERCOVERTRANSPORTSWITCH = MOTLOG(ADRESS(3,11))
 !       IBREAKUPSWITCH = MOTLOG(ADRESS(3,12))
 !
-!*******************************
-!     STRING KEYWORDS          *
-!*******************************
-!
-      TITICECAS = MOTCAR( ADRESS(4, 3) )(1:72)
-!
-! FILES IN THE STEERING FILE
-!
-      ICE_FILES(ICECLI)%NAME=MOTCAR( ADRESS(4,4 ) )
-      ICE_FILES(ICEGEO)%NAME=MOTCAR( ADRESS(4,5 ) )
-      ICE_FILES(ICEGEO)%FMT=MOTCAR( ADRESS(4,35) )(1:8)
-      ICE_FILES(ICEREF)%NAME=MOTCAR( ADRESS(4,6) )
-      ICE_FILES(ICEREF)%FMT=MOTCAR( ADRESS(4,36) )(1:8)
-      ICE_FILES(ICERES)%NAME=MOTCAR( ADRESS(4,7 ) )
-      ICE_FILES(ICERES)%FMT=MOTCAR( ADRESS(4,37) )(1:8)
-      ICE_FILES(ICEHYD)%NAME=MOTCAR( ADRESS(4,8) )
-      ICE_FILES(ICEHYD)%FMT=MOTCAR( ADRESS(4,38) )(1:8)
-!
-!
-!-----------------------------------------------------------------------
-!  NAME OF THE VARIABLES FOR THE RESULTS AND GEOMETRY FILES:
-!-----------------------------------------------------------------------
-!
-!-----------------------------------------------------------------------
-!
-!      IF(ITHERMOSWITCH) THEN
-!        IND_F = NTRAC
-!        NAMETRAC(IND_F) = 'FRAZIL                          '
-!      ENDIF
-
       RETURN
       END SUBROUTINE

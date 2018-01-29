@@ -81,7 +81,7 @@ COEFFICIENT FOR DIFFUSION OF TRACERS = 0.;0.;0.
 /************************************
 COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'o2_waq_steer.cas'
-WATER QUALITY PROCESS = 1
+WATER QUALITY PROCESS = 2
 /
 &FIN
 /

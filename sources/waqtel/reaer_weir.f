@@ -2,8 +2,7 @@
                      SUBROUTINE REAER_WEIR
 !                    **********************
 !
-     &(FORMRS,H1,H2,ABRS,WATTEMP,EPS,O2SATU,TRUP,TN,
-     & ADDTR,WAQPROCESS,IR,NTRAC)
+     &(FORMRS,H1,H2,ABRS,WATTEMP,EPS,O2SATU,TRUP,TN,IND_O2,IR)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1
@@ -22,7 +21,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADDTR          |-->| NUMBER IF TRACERS ADDED BY WAQPROCESS
 !| ABRS           |-->| COEFFICIENT A AND B USED IN RS FORMUL
 !| EPS            |-->| TO AVOID DIVISION BY 0
 !| FORMRS         |-->| WHICH FROMULA TO COMPUTE RS
@@ -31,7 +29,6 @@
 !| O2SATU         |-->| O2 SATURATION DENSITY OF WATER (CS)
 !| TN             |<--| TRACER AT TIME tn
 !| TRUP           |-->| TRACER VALUE UPSTREAM WEIR
-!| WAQPROCESS     |-->| WAQ PROCESS
 !| WATTEMP        |-->| TEMPERATURE OF WATER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -44,8 +41,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)     :: FORMRS,ADDTR,WAQPROCESS,IR
-      INTEGER         , INTENT(IN)     :: NTRAC
+      INTEGER         , INTENT(IN)     :: FORMRS,IR
       DOUBLE PRECISION, INTENT(IN)     :: EPS,H1,H2,ABRS(2),WATTEMP
       DOUBLE PRECISION, INTENT(IN)     :: TRUP,O2SATU
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TN
@@ -54,7 +50,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER           I
       DOUBLE PRECISION  DZ,RSW,TRDO,AB
 !
 !
@@ -101,22 +96,8 @@
           STOP
         ENDIF
         IF(NCSIZE.GT.1)TRDO = P_DMIN(TRDO)+P_DMAX(TRDO)
-        IF(WAQPROCESS.EQ.1)THEN
-!         O2 PROCESS
-          I=NTRAC-ADDTR+1
-        ELSEIF(WAQPROCESS.EQ.3)THEN
-!         EUTRO PROCESS
-          I=NTRAC
-        ELSE
-          IF(LNG.EQ.1)THEN
-            WRITE(LU,*)'REAER_WEIR: PROCESSUS NON CONCERNE '
-          ELSE
-            WRITE(LU,*)'REAER_WEIR: PROCESS NOT CONCERNED '
-          ENDIF
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        TN%ADR(I)%P%R(IR)=TRDO
+!       O2 PROCESS
+        TN%ADR(IND_O2)%P%R(IR)=TRDO
       ENDIF
 !
       RETURN

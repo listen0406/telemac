@@ -51,6 +51,7 @@
 \definecolor{ZinnwalditeBrown}{RGB}{44, 22, 8}
 \definecolor{Peridot}{RGB}{233, 214, 0}
 \definecolor{T3D}{RGB}{165, 57, 76}
+\definecolor{White}{RGB}{180, 180, 255}
 
 %----------------------------------------------------------------------------------------
 %	DEFINE CLASS OPTIONS
@@ -63,6 +64,7 @@
 \DeclareOption{Artemis}{\colorlet{ColorBase1}{LightOceanGreen}}
 \DeclareOption{Postel3D}{\colorlet{ColorBase1}{BostonUniversityRed}}
 \DeclareOption{Stbtel}{\colorlet{ColorBase1}{LightGreen}}
+\DeclareOption{Khione}{\colorlet{ColorBase1}{White}}
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
 \DeclareOption{Misc}{\colorlet{ColorBase1}{Peridot}}
 \DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
@@ -116,6 +118,7 @@
 \newcommand{\Special}{{\scshape Special}\xspace}
 \newcommand{\mascaret}{{\scshape Mascaret}\xspace}
 \newcommand{\waqtel}{{\scshape Waqtel}\xspace}
+\newcommand{\khione}{{\scshape Khione}\xspace}
 \newcommand{\tel}{{\scshape Telemac}\xspace}
 \newcommand{\estel}{{\scshape Estel-3D}\xspace}
 \newcommand{\damocles}{{\scshape Damocles}\xspace}

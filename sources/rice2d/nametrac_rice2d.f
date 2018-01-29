@@ -18,9 +18,13 @@
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMETRAC       |<--| ARRAY OF NAMES OF TRACERS
-!| NTRAC          |-->| MODIFYING NUMBER OF TRACER IF NECESARY
-!| PROCESS        |-->| ALSO ICEPROCESS, DEFINES THE ICE PROCESSES
+!| NAMETRAC |<--| ARRAY OF NAMES OF TRACERS
+!| NTRAC    |-->| MODIFYING NUMBER OF TRACER IF NECESARY
+!| PROCESS  |-->| ALSO ICEPROCESS, DEFINES THE ICE PROCESSES
+!|          |   | - 2: HEAT EXCHANGE WITH AIR, BASED ONLY ON
+!|          |   |   TEMPERATURE DIFFERENCE
+!|          |   | - 3: HEAT EXCHANGE WITH AIR, BASED ON ALL
+!|          |   |   ATMOSPHERIC HEAT SOURCES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -38,78 +42,78 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: I
 !     TODO: THIS SHOULD BE MOVED TO DECLARATIONS_RICE2D,
 !     EVEN IF SOME ARE DUPLICATED IN TELEMAC
-      INTEGER :: IND_F,IND_T
+!      INTEGER :: IND_FT,IND_FC,IND_T
+!
+      LOGICAL :: FOUND
 !
 !-----------------------------------------------------------------------
 !
-      ICEPROCESS = PROCESS
-      ICETR = 0
+      FOUND = .FALSE.
 !
-!       THERMAL BUDGET WITH FRAZIL PRODUCTION
+!-----------------------------------------------------------------------
 !
-      IF( 2*INT(ICEPROCESS/2) .EQ. ICEPROCESS ) THEN
-!     1. ~~> FRAZIL
-          CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      IND_F,
-     &      'FRASIL          ','FRAZIL          ','  mgIce/l       ')
-!     2. ~~> TEMPERATURE
-          CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      IND_T,
-     &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+!     INITIALISATION
 !
-      ELSEIF( ICETR.EQ.0 .AND. ICEPROCESS.NE.1 ) THEN
+      IF( PROCESS.EQ.1 ) THEN
+        FOUND = .TRUE.
+!
+        ICETR = 0
+!
+      ELSE IF( PROCESS*INT(ICEPROCESS/PROCESS).NE.ICEPROCESS ) THEN
         IF(LNG.EQ.1) THEN
-          WRITE(LU,10) ICEPROCESS
+          WRITE(LU,11) PROCESS,ICEPROCESS
+11    FORMAT(1X,'NAMETRAC_RICE2D: LE PROCESSUS APPELE ',I4,
+     &       ' N EST PAS UNE VALEUR MULTIPLICATIVE DE ICE: ',I4)
         ELSE
-          WRITE(LU,20) ICEPROCESS
+          WRITE(LU,21) PROCESS,ICEPROCESS
+21    FORMAT(1X,'NAMETRAC_RICE2D: PROCESS CALLED ',I4,
+     &       ' IS NOT A MULTIPLYING VALUE OF ICE: ',I4)
         ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     MESSAGES
-10    FORMAT(1X,'NAMETRAC_RICE2D: PROCESSUS DES GLACES INCONNU : ',I4)
-20    FORMAT(1X,'NAMETRAC_RICE2D: UNKNOWN ICE PROCESS: ',I4)
+!
+!       THERMAL BUDGET WITH FRAZIL PRODUCTION
+!
+      IF( ( 2*INT(ICEPROCESS/2) .EQ. ICEPROCESS ).OR.
+     &    ( 3*INT(ICEPROCESS/3) .EQ. ICEPROCESS ) ) THEN
+        FOUND = .TRUE.
+!
+!     1. ~~> FRAZIL
+        CALL ADDTRACER(NAMETRAC,NTRAC,
+     &    IND_FT,
+     &    'FRASIL (TEMP)   ','FRAZIL (TEMP)   ','  mgIce/l       ')
+        CALL ADDTRACER(NAMETRAC,NTRAC,
+     &    IND_FC,
+     &    'FRASIL (CONC)   ','FRAZIL (CONC)   ','  mgIce/l       ')
+!     2. ~~> TEMPERATURE
+        CALL ADDTRACER(NAMETRAC,NTRAC,
+     &    IND_T,
+     &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     UNKNOWN PROCESS
+!
+      IF( .NOT.FOUND ) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,10) PROCESS
+10    FORMAT(1X,'NAMETRAC_RICE2D: MODULE ICE INCONNU : ',I4)
+        ELSE
+          WRITE(LU,20) PROCESS
+20    FORMAT(1X,'NAMETRAC_RICE2D: UNKNOWN ICE MODULE: ',I4)
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN
-      CONTAINS
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        SUBROUTINE ADDTRACER(NAMETRAC,MTRAC,ITRAC,NAME1,NAME2,UNIT0)
-!-----------------------------------------------------------------------
-        INTEGER,           INTENT(INOUT):: MTRAC,ITRAC
-        CHARACTER(LEN=32), INTENT(INOUT):: NAMETRAC(*)
-        CHARACTER(LEN=16) :: NAME1,NAME2,UNIT0
-!-----------------------------------------------------------------------
-        INTEGER :: I
-!-----------------------------------------------------------------------
-        ITRAC = 0
-        DO I = 1,MTRAC
-          IF( NAMETRAC(I)(1:16) .EQ. NAME1 ) THEN
-            ITRAC = I
-          ELSEIF( NAMETRAC(I)(1:16) .EQ. NAME2 ) THEN
-            ITRAC = I
-          ENDIF
-        ENDDO
-        IF( ITRAC.EQ.0 ) THEN
-          MTRAC = MTRAC + 1
-          ITRAC = MTRAC
-          IF(LNG.EQ.1)THEN
-            NAMETRAC(ITRAC) = NAME1 // UNIT0
-          ELSE
-            NAMETRAC(ITRAC) = NAME2 // UNIT0
-          ENDIF
-        ENDIF
-!-----------------------------------------------------------------------
-        RETURN
-        END SUBROUTINE
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
       END SUBROUTINE

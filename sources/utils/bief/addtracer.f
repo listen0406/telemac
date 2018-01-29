@@ -10,17 +10,21 @@
 !***********************************************************************
 !
 !brief    adds tracer to the existing list of tracers
-!
-!        Re-working NAMETRAC to avoid conflicting naming convention
-!        between user defined tracers, water quality processes and
-!        ice processes.
+!+
+!+        Re-working NAMETRAC to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes.
+!+        If NAME1 or NAME2 are already in NAMETRAC, then ITRAC takes
+!+        the index of that tracer. Otherwise, a new tracer is added to
+!+        NAMETRAC and MTRAC is increased by one.
 !
 !history  S.E. BOURBAN (HRW)
 !+        07/06/2017
 !+        V7P3
+!+        First implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ITRAC          |<->| FINAL INDEX OF THE TRACER
+!| ITRAC          |<--| FINAL INDEX OF THE TRACER
 !| MTRAC          |<->| TOTAL NUMBER OF TRACERS, COULD VARY HERE
 !| NAME1,NAME2    |-->| NAMES IN FRENCH AND ENGLISH OF THE TRACER TO ADD
 !| NAMETRAC       |<->| TABLE CONTAINING TRACERS' NAMES

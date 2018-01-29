@@ -708,7 +708,7 @@
 !
       INTERFACE
         SUBROUTINE DIFSOU
-     &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJTR,ISCE,DSCE,TSCE,
+     &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJTR,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
      & DBUS,TBUS,NWEIRS,TYPSEUIL,N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,
      & TWEIRB)
@@ -720,7 +720,6 @@
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
       INTEGER          , INTENT(IN)    :: FAC(*)
-      LOGICAL          , INTENT(INOUT) :: YASMI(*)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
       DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
@@ -1922,7 +1921,7 @@
      &                                  , ZF, HN, T13, T14
      &                                  , MESH, MSK, MASKEL
      &                                  , LT, DT, AT, LEOPRD
-     &                                  , MARDAT, MARTIM 
+     &                                  , MARDAT, MARTIM
      &                                  , NES_DZ, AVAIL, ZRL
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: OPTION

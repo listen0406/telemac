@@ -1,8 +1,8 @@
 !                     ***********************
                       SUBROUTINE CALCS3D_AED2
 !                     ***********************
-     &(NPOIN3,NPOIN2,NPLAN,Z,IND_T,IND_S,TA,TEXP,TIMP,LONGIT,
-     & LATIT,LISTIN,AT,MARDAT,MARTIM,NTRAC,EXTCAED2)
+     &(NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,TIMP,LONGIT,
+     & LATIT,LISTIN,AT,MARDAT,MARTIM,EXTCAED2)
 !
 !
 !***********************************************************************
@@ -20,15 +20,26 @@
 !history  M.-J. JODEAU
 !+        20/09/2017
 !+        V7P3
-!+  Taking into account the extinction coefficient 
+!+  Taking into account the extinction coefficient
 !+  when coupling with T3D for the temperature
+!
+!history  S.E. BOURBAN (HRW)
+!+        21/09/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT            |-->| TIME IN SECONDS
 !| EXTCAED2      |<--| EXTINCTION COEFFICIENT CALCULATED BY AED2
 !| FLUXAED2      |<--| EXPLICIT SOURCE TERM CALCULATED BY AED2
-!| IND_S         |-->| INDEX OF THE SALINITY IN THE TRACER TABLE
-!| IND_T         |-->| INDEX OF THE TEMPERATURE IN THE TRACER TABLE
 !| LATIT         |-->| LATITUDE OF ORIGIN POINT
 !| LISTIN        |-->| LOGICAL FOR LISTING
 !| LONGIT        |-->| LONGITUTE OF ORIGIN POINT
@@ -37,7 +48,6 @@
 !| NPLAN         |-->| NUMBER OF VERTICAL PLANES
 !| NPOIN2        |-->| NUMBER OF NODES IN THE 2D MESH
 !| NPOIN3        |-->| NUMBER OF NODES IN THE 3D MESH
-!| NTRAC         |-->| TOTAL NUMBER OF TRACERS
 !| TEXP          |<--| EXPLICIT SOURCE TERM.
 !| TIMP          |-->| IMPLICIT SOURCE TERM.
 !| Z             |-->| Z COORDINATES FOR NODES
@@ -45,19 +55,18 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:NEBU,ZSD,CP_EAU,RO0
+      USE DECLARATIONS_WAQTEL,ONLY:NEBU,ZSD,CP_EAU,RO0,IND_T,IND_S
       USE EXCHANGE_WITH_ATMOSPHERE
 #if defined HAVE_AED2
       USE T3D_AED2
-      USE DECLARATIONS_WAQTEL,ONLY:FLUXAED2,DEJA_CA
+      USE DECLARATIONS_WAQTEL,ONLY: FLUXAED2,DEJA_CA,NWAQ_AED2,RANK_AED2
 #endif
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NPOIN3,NPOIN2,NPLAN
-      INTEGER, INTENT(IN)           :: IND_T,IND_S,NTRAC
+      INTEGER       , INTENT(IN)    :: NPOIN3,NPOIN2,NPLAN
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
       DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
@@ -67,7 +76,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J,K,IPLAN,IERR
+      INTEGER I,J,K,IPLAN,ITRAC,IERR
       DOUBLE PRECISION TREEL,SAL,RO,LAMB,RAY_SOL
 !
       INTRINSIC EXP,MAX
@@ -76,23 +85,22 @@
 !
 #if defined HAVE_AED2
       IF(.NOT.DEJA_CA) THEN
-        ALLOCATE(FLUXAED2(NPOIN2,NTRAC,NPLAN),STAT=IERR)
+        ALLOCATE(FLUXAED2(NPOIN2,NWAQ_AED2,NPLAN),STAT=IERR)
         DEJA_CA = .TRUE.
       ENDIF
-! INITIALIZATION OF SOURCE TERMS
-      DO J=3,NTRAC
-        CALL OS('X=0     ',X=TEXP%ADR(J)%P)
-      ENDDO
 !
 ! COMPUTATION OF THE SOURCE TERMS BY AED2
 !
       CALL DO_AED2_MODELS(NPOIN3,NPOIN2,FLUXAED2,EXTCAED2,TA)
 !
-      DO J=3,NTRAC
-        TEXP%ADR(J)%P%TYPR='Q'
+      DO J=3,NWAQ_AED2
+        ITRAC = RANK_AED2(J)
+        TEXP%ADR(ITRAC)%P%TYPR='Q'
         DO I=1,NPOIN2
           DO K=1,NPLAN
-            TEXP%ADR(J)%P%R(I+(K-1)*NPOIN2) = FLUXAED2(I,J-2,K)
+            TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) =
+     &        TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) +
+     &        FLUXAED2(I,ITRAC-2,K)
           ENDDO
         ENDDO
       ENDDO

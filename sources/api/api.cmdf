@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief nestor ad rice2d tomawac sisyphe waqtel telemac2d gretel partel artemis telemac3d api
+liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe rice2d telemac2d gretel partel artemis telemac3d api
 name: api
 
 [ad]
@@ -306,6 +306,7 @@ files: bief_def.f
   mt03cc.f
   mt12ab.f
   mt01aa.f
+  mt12aa.f
   mt99bb.f
   mt04pp.f
   mt08bb.f
@@ -320,7 +321,7 @@ files: bief_def.f
   mt06oo.f
   mt06pp.f
   mt06aa.f
-  mt02pp.f
+  mt04bb.f
   mt05pp.f
   mt04tt.f
   mt12bb.f
@@ -334,7 +335,7 @@ files: bief_def.f
   mt05aa.f
   mt11aa.f
   mt11ab.f
-  mt11ac.f
+  mt02pp.f
   mt03aa.f
   mt02bb.f
   mt01bb.f
@@ -342,7 +343,7 @@ files: bief_def.f
   mt06ff.f
   mt12ac.f
   mt99aa.f
-  mt12aa.f
+  mt11ac.f
   mt04cc.f
   mt08ab.f
   mt08pp.f
@@ -355,7 +356,6 @@ files: bief_def.f
   mt13aa.f
   mt06bb.f
   mt15pp.f
-  mt04bb.f
   mt06ft.f
   mt03bb.f
   mt07bb.f
@@ -598,8 +598,8 @@ files: bief_def.f
   crsl12.f
   corrsl.f
   derlag.f
-  inclu2.f
   invmtx.f
+  inclu2.f
   bilant.f
   hydromap.f
   diffcl.f
@@ -775,6 +775,11 @@ files: declarations_partel.f
 path: <root>|sources|rice2d
 files: declarations_rice2d.f
   nametrac_rice2d.f
+  condice.f
+  output_rice2d.f
+  meteo_rice2d.f
+  thermal_rice2d.f
+  source_rice2d.f
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -936,8 +941,8 @@ files: friction_def.f
   prebor.f
   buse.f
   masbas2d.f
-  sta_dis_cur.f
   read_fic_frliq.f
+  sta_dis_cur.f
   nodalf_pugh.f
   nodalupv_pugh.f
   bord_tide.f
@@ -954,12 +959,19 @@ files: friction_def.f
   astro.f
   marast.f
   thomps.f
+  ad_get_telemac2d.F
+  read_sections_telemac2d.f
+  point_telemac2d.f
+  nomvar_telemac2d.f
+  lecdon_telemac2d.f
+  deall_telemac2d.f
   m_coupling_estel3d.f
   rotne0.f
   dragfo.f
   fricti.f
   propag.F
   ad_set_telemac2d.F
+  lagran.f
   lecsng.f
   vistur.f
   complim.f
@@ -983,7 +995,7 @@ files: friction_def.f
   lecsng2.f
   def_zones.f
   t2d_wac_cpl_update.f
-  vistursa.f
+  entete.f
   initstr.f
   rescue.f
   nestor_t2d_interface.f
@@ -993,7 +1005,6 @@ files: friction_def.f
   clsing.f
   coefmat.f
   spectre.f
-  ad_get_telemac2d.F
   preres_telemac2d.f
   assignstr.f
   corpor.f
@@ -1017,15 +1028,14 @@ files: friction_def.f
   propin_telemac2d.f
   cltrac.f
   corfon.f
-  entete.f
   bilan.f
   hpropa.f
   bilant1.f
-  lagran.f
+  mixlength.f
   smagor.f
   lecbreach.f
   breach.f
-  mixlength.f
+  vistursa.f
   telemac2d_init.F
   difsou.f
   vit.f
@@ -1107,11 +1117,6 @@ files: friction_def.f
   prosou.f
   cosasa.f
   telemac2d.F
-  read_sections_telemac2d.f
-  point_telemac2d.f
-  nomvar_telemac2d.f
-  lecdon_telemac2d.f
-  deall_telemac2d.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1156,10 +1161,10 @@ files: declarations_telemac3d.f
   vissma.f
   airwik2.f
   viscos.f
+  q3.f
   read_bin_frliq.f
   vel_prof_z.f
   debimp_3d.f
-  q3.f
   tra_prof_z.f
   sl3.f
   tidal_model_t3d.f
@@ -1209,6 +1214,7 @@ files: declarations_telemac3d.f
   plane_bottom.f
   mesh_prop.f
   drsurr.f
+  visclip.f
   ifab3dt.f
   calcg.f
   wcturb.f
@@ -1227,7 +1233,6 @@ files: declarations_telemac3d.f
   condi3dtrac.f
   condim.f
   numliq_3d.f
-  visclip.f
   mask3d.f
   findksce.f
   massed.f
@@ -1383,8 +1388,9 @@ files: declarations_waqtel.f
   nuteff.f
   algae_growth.f
   calcs3d_eutro.f
-  erosion_fx.f
+  calcs2d_biomass.f
   taub_waqtel.f
+  erosion_fx.f
   depos_fx.f
   calcs2d_micropol.f
   calcs3d_biomass.f
@@ -1392,8 +1398,8 @@ files: declarations_waqtel.f
   calcs3d_o2.f
   calcs2d_thermic.f
   calcs3d_micropol.f
-  calcs2d_biomass.f
   calcs3d_thermicv.f
   calcs2d_eutro.f
   source_waq.F
   yasmi_waq.f
+  deall_waqtel.f

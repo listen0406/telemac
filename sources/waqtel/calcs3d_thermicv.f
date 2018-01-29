@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_THERMICV
 !                     ***************************
 !
-     & (NPOIN3,NPOIN2,NPLAN,Z,IND_T,IND_S,TA,TEXP,TIMP,LONGIT,
+     & (NPOIN3,NPOIN2,NPLAN,Z,TA,TEXP,TIMP,LONGIT,
      &  LATIT,LISTIN,AT,MARDAT,MARTIM)
 !
 !***********************************************************************
@@ -16,10 +16,22 @@
 !+        V7P2
 !+  Creation from an example in old SOURCE_TRAC (V7P0 and V7P1)
 !
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
-!| IND_T          |-->| INDEX OF THE TEMPERATURE IN THE TRACER TABLE
 !| LISTIN         |-->| LOGICAL FOR LISTING
 !| LONGIT         |-->| LONGITUTE OF ORIGIN POINT
 !| LATIT          |-->| LATITUDE OF ORIGIN POINT
@@ -27,7 +39,6 @@
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| NPLAN          |-->| NUMBER OF VERTICAL PLANES
 !| NPOIN          |-->| NUMBER OF NODES IN THE MESH
-!| NTRAC          |-->| NUMBER OF TRACERS
 !| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
 !| TEXP           |-->| EXPLICIT SOURCE TERM.
@@ -44,7 +55,7 @@
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:NEBU,ZSD,CP_EAU,RO0
+      USE DECLARATIONS_WAQTEL,ONLY:NEBU,ZSD,CP_EAU,RO0,IND_T,IND_S
       USE EXCHANGE_WITH_ATMOSPHERE
       USE INTERFACE_WAQTEL, EX_CALCS3D_THERMICV => CALCS3D_THERMICV
       IMPLICIT NONE
@@ -52,7 +63,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
-      INTEGER, INTENT(IN)           :: IND_T,IND_S
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
       DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
@@ -72,10 +82,6 @@
 !
 !       EXAMPLE OF PENETRATION OF THE SOLAR RADIATION
 !
-!       SOURCE IN TEMPERATURE NOT EQUAL TO ZERO
-
-        TEXP%ADR(IND_T)%P%TYPR='Q'
-!
 !       INCIDENT SOLAR RADIATION
 !
         CALL SOLRAD(RAY_SOL,NEBU,MARDAT,MARTIM,AT,LATIT,LONGIT)
@@ -93,13 +99,13 @@
             ENDIF
             RO=RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
             LAMB=RO*CP_EAU
-            TEXP%ADR(IND_T)%P%R(J) =
-     &       KD*EXP(KD*(Z(J)-Z(I+(NPLAN-1)*NPOIN2)))*RAY_SOL/LAMB
+            TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
+     &        KD*EXP(KD*(Z(J)-Z(I+(NPLAN-1)*NPOIN2)))*RAY_SOL/LAMB
 !
 !           EXAMPLE OF FORMULA FOR TURBID WATER
 !           ALL CONSTANTS MAY BE TUNED
 !           0.22D0 = 1.D0-0.78D0
-!           TEXP%ADR(IND_T)%P%R(J) =
+!           TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
 !           ( 0.78D0*0.66D0 *EXP(0.66D0* (Z(J)-Z(I+(NPLAN-1)*NPOIN2)))
 !     &      +0.22D0*0.125D0*EXP(0.125D0*(Z(J)-Z(I+(NPLAN-1)*NPOIN2))))
 !     &     *RAY_SOL/LAMB
@@ -107,7 +113,7 @@
 !           EXAMPLE OF FORMULA FOR CLEAR WATER
 !           ALL CONSTANTS MAY BE TUNED
 !           0.42D0 = 1.D0-0.58D0
-!           TEXP%ADR(IND_T)%P%R(J) =
+!           TEXP%ADR(IND_T)%P%R(J) = TEXP%ADR(IND_T)%P%R(J) +
 !           ( 0.58D0/0.35D0*EXP((Z(J)-Z(I+(NPLAN-1)*NPOIN2))/0.35D0)
 !     &      +0.42D0/23.D0 *EXP((Z(J)-Z(I+(NPLAN-1)*NPOIN2))/23.D0 ))
 !     &     *RAY_SOL/LAMB

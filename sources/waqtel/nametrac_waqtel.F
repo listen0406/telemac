@@ -28,11 +28,19 @@
 !+        Re-working NAMETRAC to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
 !+        ice processes.
-!+
+!
+!history  S.E. BOURBAN (HRW)
+!+        21/09/2017
+!+        V7P3
+!+        WAQPROCESS is now a prime number, so that multiple processes
+!+        can be called by multiplication of the prime numbers.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAMETRAC       |<->| ARRAY OF NAMES OF TRACERS
 !| NTRAC          |-->| MODIFYING NUMBER OF TRACER IF NECESARY
-!| PROCESS        |-->| ALSO WAQPROCESS, DEFINES THE WATER PROCESSES
+!| PROCESS        |-->| USED TO FILTER ACCESS TO WATER QUALITY PROCESSES
+!|                |   | PROCESS CAN BE DIFFERENT FROM WAQPROCESS, AND
+!|                |   | IF 1, THEN ONLY THE INITIAL SETTING IS DONE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -56,180 +64,358 @@
 ! AED2
 #if defined HAVE_AED2
       CHARACTER(LEN=16),ALLOCATABLE :: NAMESAED2(:)
-      INTEGER I
 #endif
+      INTEGER I
+      LOGICAL :: FOUND
 !
 !-----------------------------------------------------------------------
 !
-      WAQPROCESS = PROCESS
-!     FOR THE CASE AED2 (6), WAQTR HAS BEEN CALCULATED BEFORE, WHEN
-!     CALLING INIT_AED2_MODELS IN LECDON_TELEMAC3D
-!     WAQTR = 0
-      RANKTR = 0
+      FOUND = .FALSE.
 !
-      IND_T = 0     ! TEMPERATURE
-      IND_O2 = 0    ! DISSOLVED O2
-      IND_OL = 0    ! ORGANIC LOAD
-      IND_NH4 = 0   ! NH4 LOAD
-      IND_PHY = 0   ! PHYTO BIOMASS
-      IND_PO4 = 0   ! DISSOLVED PO4
-      IND_POR = 0   ! POR NON ASSIM
-      IND_NO3 = 0   ! DISSOLVED NO3
-      IND_NOR = 0   ! NOR NON ASSIM
-      IND_SS = 0    ! SUSPENDED LOAD
-      IND_SF = 0    ! BED SEDIMENTS
-      IND_C = 0     ! MICRO POLLUTANT
-      IND_CSS = 0   ! ABS. SUSP. LOAD.
-      IND_CSF = 0   ! ABSORB. BED SED.
-      IND_AED2 = 0  ! ARRAY FOR AED2 WQ LIBRARY
+!-----------------------------------------------------------------------
+!
+!     INITIALISATION
+!
+      IF( PROCESS.EQ.1 ) THEN
+        FOUND = .TRUE.
+
+        WAQTR = 0
+        RANKTR = 0
+!
+!     SORTING INDICES BY GROUPS
+!
+        RANK_OXYGN = 0 ! GROUP O2 TRACERS
+        RANK_BIOMA = 0 ! GROUP BIOMASS TRACERS
+        RANK_EUTRO = 0 ! GROUP EUTRO TRACERS
+        RANK_MICRO = 0 ! GROUP MICROPOL TRACERS
+        RANK_THERM = 0 ! GROUP THERMIC TRACER
+!
+        NWAQ_AED2 = 0
+        RANK_AED2 = 0  ! GROUP AED2 TRACERS
+!
+        NWAQ_DEGRA = 0
+        RANK_DEGRA = 0 ! GROUP TRACERS WITH A DEGRADATION LAW
+        LOITRAC = 0
+        COEF1TRAC = 0.D0
+!
+!     INDICES OF UNIQUE TRACERS
+!
+        IND_T = 0     ! TEMPERATURE
+        IND_O2 = 0    ! DISSOLVED O2
+        IND_OL = 0    ! ORGANIC LOAD
+        IND_NH4 = 0   ! NH4 LOAD
+        IND_PHY = 0   ! PHYTO BIOMASS
+        IND_PO4 = 0   ! DISSOLVED PO4
+        IND_POR = 0   ! POR NON ASSIM
+        IND_NO3 = 0   ! DISSOLVED NO3
+        IND_NOR = 0   ! NOR NON ASSIM
+        IND_SS = 0    ! SUSPENDED LOAD
+        IND_SF = 0    ! BED SEDIMENTS
+        IND_C = 0     ! MICRO POLLUTANT
+        IND_CSS = 0   ! ABS. SUSP. LOAD.
+        IND_CSF = 0   ! ABSORB. BED SED.
 
 !
-      SELECT CASE(WAQPROCESS)
+      ELSE IF( PROCESS*INT(WAQPROCESS/PROCESS).NE.WAQPROCESS ) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,11) PROCESS,WAQPROCESS
+11    FORMAT(1X,'NAMETRAC_WAQTEL: LE PROCESSUS APPELE ',I4,
+     &       ' N EST PAS UNE VALEUR MULTIPLICATIVE DE WAQ: ',I4)
+        ELSE
+          WRITE(LU,21) PROCESS,WAQPROCESS
+21    FORMAT(1X,'NAMETRAC_WAQTEL: PROCESS CALLED ',I4,
+     &       ' IS NOT A MULTIPLYING VALUE OF WAQ: ',I4)
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
-!       O2 MODULE
-        CASE(1)
-          WAQTR = 3
+!-----------------------------------------------------------------------
+!
+!     O2 MODULE
+!
+      IF( 2*INT(PROCESS/2).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
 !       1. ~~> DISSOLVED O2
+        IF( IND_O2.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_O2,
      &      'O2 DISSOUS      ','DISSOLVED O2    ','   mgO2/l       ')
-          RANKTR(1) = IND_O2
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_O2
+        ENDIF
+        RANK_OXYGN(1) = IND_O2
+!
 !       2. ~~> ORGANIC LOAD
+        IF( IND_OL.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_OL,
      &      'CHARGE ORGANIQUE','ORGANIC LOAD    ','   mgO2/l       ')
-          RANKTR(2) = IND_OL
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_OL
+        ENDIF
+        RANK_OXYGN(2) = IND_OL
+!
 !       3. ~~> NH4 LOAD
+        IF( IND_NH4.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_NH4,
      &      'CHARGE NH4      ','NH4 LOAD        ','   mgNH4/l      ')
-          RANKTR(3) = IND_NH4
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_NH4
+        ENDIF
+        RANK_OXYGN(3) = IND_NH4
 !
-!       BIOMASS MODULE
-        CASE(2)
-          WAQTR = 5
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     BIOMASS MODULE
+!
+      IF( 3*INT(PROCESS/3).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
 !       1. ~~> PHYTO BIOMASS
+        IF( IND_PHY.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC, NTRAC,
      &      IND_PHY,
      &      'BIOMASSE PHYTO  ','PHYTO BIOMASS   ',' micro_g/l      ')
-          RANKTR(1) = IND_PHY
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_PHY
+        ENDIF
+        RANK_BIOMA(1) = IND_PHY
+!
 !       2. ~~> DISSOLVED PO4
+        IF( IND_PO4.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_PO4,
      &      'PO4 DISSOUS     ','DISSOLVED PO4   ','   mg/l         ')
-          RANKTR(2) = IND_PO4
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_PO4
+        ENDIF
+        RANK_BIOMA(2) = IND_PO4
+!
 !       3. ~~> POR NON ASSIM
+        IF( IND_POR.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_POR,
      &      'POR NON ASSIMILE','POR NON ASSIM   ','   mg/l         ')
-          RANKTR(3) = IND_POR
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_POR
+        ENDIF
+        RANK_BIOMA(3) = IND_POR
+!
 !       4. ~~> DISSOLVED NO3
+        IF( IND_NO3.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_NO3,
      &      'NO3 DISSOUS     ','DISSOLVED NO3   ','   mg/l         ')
-          RANKTR(4) = IND_NO3
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_NO3
+        ENDIF
+        RANK_BIOMA(4) = IND_NO3
+!
 !       5. ~~> NOR NON ASSIM
+        IF( IND_NOR.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_NOR,
      &      'NOR NON ASSIMILE','NOR NON ASSIM   ','   mg/l         ')
-          RANKTR(5) = IND_NOR
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_NOR
+        ENDIF
+        RANK_BIOMA(5) = IND_NOR
 !
-!       EUTRO MODULE
+      ENDIF
 !
-        CASE(3)
-          WAQTR = 8
+!-----------------------------------------------------------------------
+!
+!     EUTRO MODULE
+!
+      IF( 5*INT(PROCESS/5).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
 !       1. ~~> PHYTO BIOMASS
+        IF( IND_PHY.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_PHY,
      &      'BIOMASSE PHYTO  ','PHYTO BIOMASS   ',' micro_g/l      ')
-          RANKTR(1) = IND_PHY
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_PHY
+        ENDIF
+        RANK_EUTRO(1) = IND_PHY
+!
 !       2. ~~> DISSOLVED PO4
+        IF( IND_PO4.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_PO4,
      &      'PO4 DISSOUS     ','DISSOLVED PO4   ','   mg/l         ')
-          RANKTR(2) = IND_PO4
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_PO4
+        ENDIF
+        RANK_EUTRO(2) = IND_PO4
+!
 !       3. ~~> POR NON ASSIMIL
+        IF( IND_POR.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_POR,
      &      'POR NON ASSIMILE','POR NON ASSIMIL ','   mg/l         ')
-          RANKTR(3) = IND_POR
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_POR
+        ENDIF
+        RANK_EUTRO(3) = IND_POR
+!
 !       4. ~~> DISSOLVED NO3
+        IF( IND_NO3.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_NO3,
      &      'NO3 DISSOUS     ','DISSOLVED NO3   ','   mg/l         ')
-          RANKTR(4) = IND_NO3
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_NO3
+        ENDIF
+        RANK_EUTRO(4) = IND_NO3
+!
 !       5. ~~> NOR NON ASSIM
+        IF( IND_NOR.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_NOR,
      &      'NOR NON ASSIMILE','NOR NON ASSIM   ','   mg/l         ')
-          RANKTR(5) = IND_NOR
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_NOR
+        ENDIF
+        RANK_EUTRO(5) = IND_NOR
+!
 !       6. ~~> NH4 LOAD
+        IF( IND_NH4.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_NH4,
      &      'CHARGE NH4      ','NH4 LOAD        ','   mgNH4/l      ')
-          RANKTR(6) = IND_NH4
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_NH4
+        ENDIF
+        RANK_EUTRO(6) = IND_NH4
+!
 !       7. ~~> ORGANIC LOAD
+        IF( IND_OL.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_OL,
      &      'CHARGE ORGANIQUE','ORGANIC LOAD    ','   mgO2/l       ')
-          RANKTR(7) = IND_OL
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_OL
+        ENDIF
+        RANK_EUTRO(7) = IND_OL
+!
 !       8. ~~> DISSOLVED O2
+        IF( IND_O2.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_O2,
      &      'O2 DISSOUS      ','DISSOLVED O2    ','   mgO2/l       ')
-          RANKTR(8) = IND_O2
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_O2
+        ENDIF
+        RANK_EUTRO(8) = IND_O2
 !
-!       MICROPOL MODULE
+      ENDIF
 !
-        CASE(4)
-          WAQTR = 5
+!-----------------------------------------------------------------------
+!
+!     MICROPOL MODULE
+!
+      IF( 7*INT(PROCESS/7).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
 !       1. ~~> SUSPENDED LOAD
+        IF( IND_SS.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_SS,
      &      'MAT. EN SUSP.   ','SUSPENDED LOAD  ','   mg/l         ')
-          RANKTR(1) = IND_SS
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_SS
+        ENDIF
+        RANK_MICRO(1) = IND_SS
+!
 !       2. ~~> BED SEDIMENTS
+        IF( IND_SF.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_SF,
      &      'SEDIMENT DU FOND','BED SEDIMENTS   ','   mg/l         ')
-          RANKTR(2) = IND_SF
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_SF
+        ENDIF
+        RANK_MICRO(2) = IND_SF
+!
 !       3. ~~> MICRO POLLUTANT
+        IF( IND_C.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_C,
      &      'MICRO POLLUANT  ','MICRO POLLUTANT ','   mg/l         ')
-          RANKTR(3) = IND_C
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_C
+        ENDIF
+        RANK_MICRO(3) = IND_C
+!
 !       4. ~~> ABS. SUSP. LOAD.
+        IF( IND_CSS.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_CSS,
      &      'MES ABSORBEE    ','ABS. SUSP. LOAD.','   mg/l         ')
-          RANKTR(4) = IND_CSS
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_CSS
+        ENDIF
+        RANK_MICRO(4) = IND_CSS
+!
 !       5. ~~> ABSORB. BED SED.
+        IF( IND_CSF.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_CSF,
      &      'SED. FOND. ABS. ','ABSORB. BED SED.','   mg/l         ')
-          RANKTR(5) = IND_CSF
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_CSF
+        ENDIF
+        RANK_MICRO(5) = IND_CSF
 !
-!      THERMIC MODULE
+      ENDIF
 !
-        CASE(5)
-          WAQTR = 1
+!-----------------------------------------------------------------------
+!
+!     THERMIC MODULE
+!
+      IF( 11*INT(PROCESS/11).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
 !       1. ~~> TEMPERATURE
+        IF( IND_T.EQ.0 ) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_T,
      &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
-          RANKTR(1) = IND_T
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_T
+        ENDIF
+        RANK_THERM(1) = IND_T
 !
-!      AED2 COUPLING
+      ENDIF
 !
-        CASE(6)
+!-----------------------------------------------------------------------
+!
+!     AED2 COUPLING
+!
+      IF( 13*INT(PROCESS/13).EQ.PROCESS ) THEN
 #if defined HAVE_AED2
-          CALL NAMES_VAR_AED2(WAQTR,NAMESAED2)
-          DO I = 1,WAQTR
-            CALL ADDTRACER(NAMETRAC,NTRAC,
-     &        IND_AED2(I),
-     &        NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
-            RANKTR(I) = IND_AED2(I)
-          ENDDO
+        FOUND = .TRUE.
+!
+        CALL NAMES_VAR_AED2(NWQVARS,NAMESAED2)
+!       I. ~~> AED2 VARIABLES
+        NWAQ_AED2 = NWQVARS
+        DO I = 1,NWQVARS
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      RANK_AED2(I),
+     &      NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
+          IF( RANK_AED2(I).EQ.NTRAC ) THEN
+            WAQTR = WAQTR + 1
+            RANKTR(WAQTR) = RANK_AED2(I)
+          ENDIF
+        ENDDO
+!
 #else
           IF(LNG.EQ.1) WRITE(LU,*)
      &      'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
@@ -237,22 +423,48 @@
           CALL PLANTE(1)
           STOP
 #endif
-!
-        CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,10) WAQPROCESS
-          ELSE
-            WRITE(LU,20) WAQPROCESS
-          ENDIF
-          CALL PLANTE(1)
-          STOP
-
-      END SELECT
+      ENDIF
 !
 !-----------------------------------------------------------------------
-!     MESSAGES
+!
+!     DEGRADATION LAW
+!
+      IF( 17*INT(PROCESS/17).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
+        DO I = 1,NTRAC
+          IF( LOITRAC(I).GT.0 ) THEN
+            NWAQ_DEGRA = NWAQ_DEGRA + 1
+            RANK_DEGRA(NWAQ_DEGRA) = I
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     GHOST PROCESS IN WAITING FOR THE MERGE WITH ICE PROCESS
+!
+      IF( 19*INT(PROCESS/19).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     UNKNOWN PROCESS
+!
+      IF( .NOT.FOUND ) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,10) PROCESS
 10    FORMAT(1X,'NAMETRAC_WAQTEL: MODULE WAQ INCONNU : ',I4)
-20    FORMAT(1X,'NAMETRAC_WAQTEL: UNKNOWN WAQ MODULE : ',I4)
+        ELSE
+          WRITE(LU,20) PROCESS
+20    FORMAT(1X,'NAMETRAC_WAQTEL: UNKNOWN WAQ MODULE: ',I4)
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN

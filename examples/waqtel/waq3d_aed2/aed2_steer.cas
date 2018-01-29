@@ -1,4 +1,3 @@
-/DEBUGGER = 1
 /
 / First attempt to generate a steering file
 /  for waq module of the Telemac system
@@ -18,25 +17,23 @@ WAQ CASE TITLE                = 'WAQ AED2: VALIDATION CASE'
 KINEMATIC WATER VISCOSITY     = 1.E-6
 DISPERSION ALONG THE FLOW     = 1.E-2
 DISPERSION ACROSS THE FLOW    = 1.E-2
-/WATER QUALITY PROCESS         = 1
-/   OPTIONS ARE
-/       1- O2 PROCESS
-/       2- BIOMASS PROCESS
-/       3- EUTRO PROCESS
-/       4- MICROPOL PROCESS
-/       5- THERMIC PROCESS
-/       6- COUPLING WITH AED2
+/
+/-----------------------
+/ WATER QUALITY PROCESS         = 13
+/   OPIONS ARE
+/       2- O2 PROCESS
+/       3- BIOMASS PROCESS
+/       5- EUTRO PROCESS
+/       7- MICORPOL PROCESS
+/      11- THERMIC PROCESS
+/      13- AED2 LIBRARY
+/      17- DEGRADATION LAW
+/      19- GHOST PROCESS IN WAITING TO MERGE WITH ICE MODELLING
 /-----------------------
 /
 AED2 STEERING FILE               = 'aed2.nml'
 AED2 PHYTOPLANKTON STEERING FILE = 'aed2_phyto_pars.nml'
 /AED2 ZOOPLANKTON STEERING FILE   = 'aed2_zoop_pars.nml'
 /AED2 PATHOGEN STEERING FILE      = 'aed2_pathogen_pars.nml'
-/
-/----------------------------
-/ EXCHANGE WITH ATMOSPHERE
-/----------------------------
-/
-SECCHI DEPTH =0.9
 /
 &FIN

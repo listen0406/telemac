@@ -17,6 +17,7 @@ GEOMETRY FILE            = 'geo_waq3d_micropol.slf'
 BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol.slf'
+FORTRAN FILE             = 'user_fortran'
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
@@ -49,11 +50,13 @@ PRECONDITIONING FOR DIFFUSION OF VELOCITIES        = 14
 /FRICTION COEFFICIENT FOR THE BOTTOM = 0.0162
 LAW OF BOTTOM FRICTION               = 0
 MASS-LUMPING FOR DEPTH               = 1.
+MASS-LUMPING FOR VELOCITIES          = 1.
 MASS-LUMPING FOR DIFFUSION           = 1.
 /----------------------------
 /          TRACER
 /----------------------------
 INITIAL VALUES OF TRACERS = 50.;3.;0.01;2.9;9.0
+SCHEME FOR DIFFUSION OF TRACERS                       = 1
 /COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS        = 0.
 MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 200
 /************************************
@@ -61,6 +64,6 @@ MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 200
 /************************************
 COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'micropol_steer.cas'
-WATER QUALITY PROCESS = 4
+WATER QUALITY PROCESS = 7
 /
 &FIN

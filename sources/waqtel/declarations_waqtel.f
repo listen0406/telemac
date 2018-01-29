@@ -24,6 +24,12 @@
 !+        between user defined tracers, water quality processes and
 !+        ice processes.
 !
+!history  S.E. BOURBAN (HRW)
+!+        21/09/2017
+!+        V7P3
+!+        WAQPROCESS is now a prime number, so that multiple processes
+!+        can be called by multiplication of the prime numbers.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -73,27 +79,57 @@
 !
 !-----------------------------------------------------------------------
 !
-!     WAQ PROCESS (1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)
+!     WAQ PROCESS, A MULTPLICATIVE COMBINATION OF PRIME NUMBERS:
+!     -  2: O2,
+!     -  3: BIOMASS,
+!     -  5: EUTRO,
+!     -  7: MICROPOL,
+!     - 11: THERMIC
+!     - 13: AED2 LIBRARY
+!     - 17: TRACER DEGRADATION
+!     - 19: GHOST PROCESS IN WAITING FOR THE MERGE WITH ICE PROCESS
 !
       INTEGER WAQPROCESS
 !
-!     NUMBER OF TRACERS ADDED WHEN USING WAQPROCESS
+!     TOTAL NUMBER OF TRACERS RELATED TO WAQPROCESS
+!       AND THEIR ASSOCIATED INDICES
 !
-      INTEGER  WAQTR
+      INTEGER WAQTR
+      INTEGER RANKTR(MAXWQVAR)
 !
-!     INDICES OF TRACERS ADDED WHEN USING WAQPROCESS
+!     TOTAL NUMBER OF TRACERS RELATED TO INDIVIDUAL PROCESSES
+!       AND THEIR ASSOCIATED INDICES
 !
-      INTEGER  RANKTR(MAXWQVAR)
+      INTEGER, PARAMETER :: NWAQ_OXYGN = 3
+      INTEGER RANK_OXYGN(NWAQ_OXYGN)
+!
+      INTEGER, PARAMETER :: NWAQ_BIOMA = 5
+      INTEGER RANK_BIOMA(NWAQ_BIOMA)
+!
+      INTEGER, PARAMETER :: NWAQ_EUTRO = 8
+      INTEGER RANK_EUTRO(NWAQ_EUTRO)
+!
+      INTEGER, PARAMETER :: NWAQ_MICRO = 5
+      INTEGER RANK_MICRO(NWAQ_MICRO)
+!
+      INTEGER, PARAMETER :: NWAQ_THERM = 1
+      INTEGER RANK_THERM(NWAQ_THERM)
+!
+      INTEGER :: NWAQ_AED2
+      INTEGER RANK_AED2(MAXWQVAR)
+!
+      INTEGER :: NWAQ_DEGRA
+      INTEGER RANK_DEGRA(MAXWQVAR)
 !
 !     TO KNOW IF A VARIABLE WILL BE EXITED ON FILE, ON LISTING
 !
       LOGICAL SORLEO(MAXWQVAR),SORIMP(MAXWQVAR)
 !
-!     WAQ result FILE NUMBER
+!     WAQ RESULT FILE NUMBER
 !
       INTEGER WAQRES
 !
-!     WAQ boundary condition FILE NUMBER
+!     WAQ BOUNDARY CONDITION FILE NUMBER
 !
       INTEGER WAQCLI
 !
@@ -148,6 +184,14 @@
 !     FORMULA OF ATMOSPHERIC RADIATION (GLM)
 !
       INTEGER IRAY_ATM
+!
+!     LAW OF TRACERS DEGRADATION
+!
+      INTEGER, ALLOCATABLE :: LOITRAC(:)
+!
+!     COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
+!     (1 IN CASE OF FUTURE LAW WITH MORE COEF.)
+      DOUBLE PRECISION, ALLOCATABLE :: COEF1TRAC(:)
 !
 !     AED2 COUPLING
 !

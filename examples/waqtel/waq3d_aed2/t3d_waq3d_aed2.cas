@@ -57,6 +57,6 @@ SCHEME FOR ADVECTION OF TRACERS = 5
 /--------------------------------------------------
 COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'aed2_steer.cas'
-WATER QUALITY PROCESS = 6
+WATER QUALITY PROCESS = 13
 /
 &FIN

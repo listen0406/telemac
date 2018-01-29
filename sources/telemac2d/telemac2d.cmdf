@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac2d
 module: telemac2d
-liborder: special hermes parallel damocles bief nestor ad sisyphe tomawac rice2d stbtel waqtel telemac2d
+liborder: special hermes parallel damocles bief waqtel nestor ad sisyphe tomawac stbtel rice2d telemac2d
 name: telemac2d
 
 [ad]
@@ -41,13 +41,6 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   declarations_telemac.f
   bief.f
-  read_submit.f
-  sortie.f
-  streamline.f
-  bief_deallvec.f
-  bief_deallmat.f
-  deallblo.f
-  bief_deallobj.f
   cpstvc.f
   twosum.f
   twoprod.f
@@ -58,9 +51,17 @@ files: bief_def.f
   ov.f
   ov_2.f
   os.f
+  inclus.f
   bief_nbpts.f
   bief_nbmpts.f
   bief_allvec.f
+  bief_deallvec.f
+  bief_deallmat.f
+  deallblo.f
+  bief_deallobj.f
+  read_submit.f
+  sortie.f
+  streamline.f
   algae_transp.f
   deall_bief.f
   outbief.f
@@ -96,7 +97,6 @@ files: bief_def.f
   bief_dim1_ext.f
   omsegbor.f
   om1211.f
-  inclus.f
   om5161.f
   om1302.f
   om5111.f
@@ -317,6 +317,7 @@ files: bief_def.f
   mt03cc.f
   mt12ab.f
   mt01aa.f
+  mt12aa.f
   mt99bb.f
   mt04pp.f
   mt08bb.f
@@ -331,7 +332,7 @@ files: bief_def.f
   mt06oo.f
   mt06pp.f
   mt06aa.f
-  mt02pp.f
+  mt04bb.f
   mt05pp.f
   mt04tt.f
   mt12bb.f
@@ -345,7 +346,7 @@ files: bief_def.f
   mt05aa.f
   mt11aa.f
   mt11ab.f
-  mt11ac.f
+  mt02pp.f
   mt03aa.f
   mt02bb.f
   mt01bb.f
@@ -353,7 +354,7 @@ files: bief_def.f
   mt06ff.f
   mt12ac.f
   mt99aa.f
-  mt12aa.f
+  mt11ac.f
   mt04cc.f
   mt08ab.f
   mt08pp.f
@@ -366,7 +367,6 @@ files: bief_def.f
   mt13aa.f
   mt06bb.f
   mt15pp.f
-  mt04bb.f
   mt06ft.f
   mt03bb.f
   mt07bb.f
@@ -480,10 +480,9 @@ files: bief_def.f
   charac.f
   bief_valida.f
   config_code.f
-  dots.f
-  bilant.f
   topogr.f
   read_bin_2d.f
+  dots.f
   cvtrvf_nerd.f
   cvdftr.F
   bief_gammln.f
@@ -509,6 +508,7 @@ files: bief_def.f
   mxptel31.f
   mxptel.f
   almesh.f
+  bilant.f
   anti_dirac.f
   dmo.f
   tsloc.f
@@ -551,14 +551,14 @@ files: hash_table.f
   interface_hermes.f
   utils_cgns.F
   utils_serafin.F
-  get_data_time.f
   get_data_value.f
   get_data_var_list.f
-  get_mesh_nplan.f
-  get_mesh_title.f
+  get_data_time.f
   get_data_ntimestep.f
   get_data_nvar.f
   get_mesh_npoin.f
+  get_mesh_nplan.f
+  get_mesh_title.f
   lib_vtk_io.F
   utils_vtk.F
   add_data.f
@@ -669,8 +669,15 @@ files: declarations_parallel.F
 [rice2d]
 path: <root>|sources|rice2d
 files: declarations_rice2d.f
+  meteo_rice2d.f
+  nomvar_rice2d.f
   lecdon_rice2d.f
+  condice.f
+  output_rice2d.f
+  thermal_rice2d.f
+  source_rice2d.f
   nametrac_rice2d.f
+  ad_get_rice2d.F
   point_rice2d.f
 
 [sisyphe]
@@ -840,6 +847,7 @@ files: friction_def.f
   fricti.f
   propag.F
   ad_set_telemac2d.F
+  lagran.f
   lecsng.f
   masbas2d.f
   vistur.f
@@ -870,7 +878,7 @@ files: friction_def.f
   lecsng2.f
   def_zones.f
   t2d_wac_cpl_update.f
-  vistursa.f
+  entete.f
   rescue.f
   nestor_t2d_interface.f
   loinoy.f
@@ -903,7 +911,6 @@ files: friction_def.f
   cltrac.f
   corfon.f
   cornor.f
-  entete.f
   bilan.f
   hpropa.f
   meteo_set_var_names.f
@@ -912,11 +919,11 @@ files: friction_def.f
   interpmeteo2.f
   meteo.f
   bilant1.f
-  lagran.f
+  mixlength.f
   smagor.f
   lecbreach.f
   breach.f
-  mixlength.f
+  vistursa.f
   telemac2d_init.F
   difsou.f
   read_fic_frliq.f
@@ -1140,7 +1147,7 @@ files: declarations_tomawac.f
 path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
-  yasmi_waq.f
+  exchange_with_atmosphere.f
   reaer.f
   satur_o2.f
   calcs2d_o2.f
@@ -1149,12 +1156,12 @@ files: declarations_waqtel.f
   nuteff.f
   algae_growth.f
   calcs3d_eutro.f
-  erosion_fx.f
+  calcs2d_biomass.f
   taub_waqtel.f
+  erosion_fx.f
   depos_fx.f
   calcs2d_micropol.f
   calcs3d_biomass.f
-  exchange_with_atmosphere.f
   fv_zones.F90
   fv_aed2_csv_reader.F90
   t3d_aed2.F90
@@ -1162,10 +1169,11 @@ files: declarations_waqtel.f
   calcs3d_o2.f
   calcs2d_thermic.f
   calcs3d_micropol.f
-  calcs2d_biomass.f
   calcs3d_thermicv.f
   calcs2d_eutro.f
   source_waq.F
+  yasmi_waq.f
   nametrac_waqtel.F
+  deall_waqtel.f
   lecdon_waqtel.f
   point_waqtel.f

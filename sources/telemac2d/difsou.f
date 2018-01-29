@@ -2,7 +2,7 @@
                      SUBROUTINE DIFSOU
 !                    *****************
 !
-     &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
+     &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
      & DBUS,TBUS,NWEIRS,TYPSEUIL,N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,
      & TWEIRB)
@@ -94,6 +94,12 @@
 !+        V7P2
 !+   Tentative update for weirs type 2 (parallel treatment)
 !
+!history  S.E.BOURBAN (HRW)
+!+        20/01/2018
+!+        V7P4
+!+   Removal of local YASMI setup, now done in POINT_TELEMAC2D, ahead
+!+   of logical YESIMP for the memory allocation of implicit arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DBUS           |-->| DISCHARGE OF TUBES.
@@ -124,21 +130,19 @@
 !| TWEIRA         |-->| VALUES OF TRACERS ON SIDE A OF WEIR
 !| TWEIRB         |-->| VALUES OF TRACERS ON SIDE B OF WEIR
 !| TYPSEUIL       |-->| TYPE OF WEIRS (IF = 2, WEIRS TREATED AS SOURCES POINTS)
-!| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_TELEMAC2D, ONLY: LOITRAC, COEF1TRAC, QWA, QWB,
+      USE DECLARATIONS_WAQTEL, ONLY: WAQTR,RANKTR
+      USE DECLARATIONS_TELEMAC2D, ONLY: QWA, QWB,
      &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &  T11,T12,MESH,MSK,
      &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,IND_T,LT,
      &  ICONVFT,OPTADV_TR,PATMOS,LISTIN,GRAV,ZF,DEBUG,IND_S,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
      &  WNODES_PROC,WNODES
-      USE DECLARATIONS_WAQTEL,ONLY: FORMRS,O2SATU,WAQTR,WAQPROCESS,
-     &  WATTEMP,RSW,ABRS,RAYEFF
       USE INTERFACE_WAQTEL
 !
       USE DECLARATIONS_SPECIAL
@@ -152,7 +156,6 @@
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
       INTEGER          , INTENT(IN)    :: FAC(*)
-      LOGICAL          , INTENT(INOUT) :: YASMI(*)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
       DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
@@ -164,7 +167,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,K,IR,ITRAC,N,INDIC,NTRA
+      INTEGER I,J,K,IR,ITRAC,N,INDIC,NTRA
       LOGICAL DISTRI
 !
       DOUBLE PRECISION DEBIT,TRASCE
@@ -189,39 +192,28 @@
       DO ITRAC=1,NTRA
         CALL OS('X=0     ',X=TSCEXP%ADR(ITRAC)%P)
         CALL OS('X=0     ',X=TEXP%ADR(ITRAC)%P)
+        CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
         MASSOU(ITRAC) = 0.D0
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     INITIALIALIZATION OF YASMI
-      IF(LT.EQ.1)THEN
-        DO ITRAC=1,NTRA
-          IF(LOITRAC(ITRAC).EQ.0) THEN
-            YASMI(ITRAC)=.FALSE.
-          ELSEIF(LOITRAC(ITRAC).EQ.1) THEN
-            YASMI(ITRAC)=.TRUE.
-          ELSE
-            IF(LNG.EQ.1) WRITE(LU,*) 'DIFSOU : LOI NON PROGRAMMEE'
-            IF(LNG.EQ.2) WRITE(LU,*) 'DIFSOU : LAW NOT IMPLEMENTED'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDDO
+!
+!     INITIALIALIZATION OF YASMI IS NOW DONE IN POINT_TELEMAC2D
+!     TO MAKE SURE YESIMP IS TRUE IF NECESARY BEFORE ALLOCATING
+!     IMPLICIT ALGEBRA
+!
+!      IF(LT.EQ.1)THEN
+!
 !       WHEN COUPLING WITH WAQTEL, PREPARE IMPLICIT SOURCE TERMS
 !
-        IF(INCLUS(COUPLING,'WAQTEL')) THEN
-          CALL YASMI_WAQ(YASMI)
-        ENDIF
-      ENDIF
+!        DO ITRAC=1,NTRA
+!          YASMI(ITRAC)  = .FALSE.
+!        ENDDO
+!        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+!          CALL YASMI_WAQ(YASMI)
+!        ENDIF
 !
-!     IMPLICIT SOURCE TERMS (DEPENDING ON THE LAW CHOSEN)
-!
-      DO ITRAC=1,NTRA
-        IF(LOITRAC(ITRAC).EQ.1) THEN
-          CALL OS('X=CY    ',X=TIMP%ADR(ITRAC)%P,Y=HPROP,
-     &            C=-2.3D0/COEF1TRAC(ITRAC)/3600.D0)
-        ENDIF
-      ENDDO
+!      ENDIF
 !
 !                                   N+1
 !     EXAMPLE WHERE WE ADD -0.0001 F      IN THE RIGHT HAND-SIDE
@@ -239,6 +231,8 @@
 !       ENDIF
 !       ENDIF
 !     ENDDO
+!     /!\ THIS CANNOT BE DONE HERE ANYMORE, UNLESS YOU USE AN
+!     IMPLICIT SCHEME FOR TRACER
 !     YASMI(3)=.TRUE.
 !
 !-----------------------------------------------------------------------
@@ -411,15 +405,37 @@
 !     WATER QUALITY CONTRIBUTION TO TRACER SOURCES
 !
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_WAQ'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_WAQ'
         CALL SOURCE_WAQ
-     & (NPOIN,NPOIN,TEXP,TIMP,TN,NTRAC,WAQPROCESS,RAYEFF,IND_T,IND_S,H,
-     &  HPROP,U,V,CF,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,
-     &  PATMOS,LISTIN,GRAV,ZF,DEBUG,MASSOU,DT,2,VOLU2D,1,LAMBD0,PHI0,
-     &  AT,MARDAT,MARTIM,MESH%X)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
+     & (NPOIN,NPOIN,TEXP,TIMP,TN,HPROP,U,V,CF,
+     &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T1,T2,T3,
+     &  PATMOS,LISTIN,GRAV,ZF,DT,2,1,
+     &  LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
       ENDIF
-
+!
+!     ICE CONTRIBUTION TO TRACER SOURCES
+!
+      IF(INCLUS(COUPLING,'RICE2D')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_RICE2D'
+        CALL SOURCE_RICE2D
+     &    ( NPOIN,TEXP,TIMP,TN,HPROP,U,V,
+     &      LAMBD0,PHI0,DT,AT,MARDAT,MARTIM,DEBUG, PHI0,LAMBD0 )
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_RICE2D'
+      ENDIF
+!
+!     TOTAL CONTRIBUTION OF TEXP AND TIMP
+!
+      IF( INCLUS(COUPLING,'WAQTEL').OR.INCLUS(COUPLING,'RICE2D')) THEN
+        DO J = 1,WAQTR
+          ITRAC = RANKTR(J)
+          DO I = 1,NPOIN
+            MASSOU(ITRAC) = MASSOU(ITRAC)
+     &                  + DT*H%R(I)*TEXP%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
+          ENDDO
+          IF(NCSIZE.GT.0) MASSOU(ITRAC) = P_DSUM(MASSOU(ITRAC))
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -445,7 +461,7 @@
 !       INITIALISATIONS
 !
         CALL OS('X=0     ',X=TSCEXP%ADR(NTRAC)%P)
-        YASMI(NTRAC)=.TRUE.
+!        YASMI(NTRAC)=.TRUE.
 !
 !       SOURCE TERMS
 !

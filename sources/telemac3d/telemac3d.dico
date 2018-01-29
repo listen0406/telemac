@@ -8983,28 +8983,43 @@ RUBRIQUE1 =
 'COUPLING';'WAQTEL';''
 NIVEAU = 0
 AIDE =
-'Donne le numero du processus de qualite d''eau
-(de 1 a 6) :
+'Donne le numero du processus de qualite d''eau, defini
+comme une combinaison multiplicative de nombres premiers
+(2,3,5,7,11 et 13) avec les cas particuliers 0 et 1 :
 \begin{itemize}
-\item 0 : rien ;
-\item 1 : O2 ;
-\item 2 : BIOMASS ;
-\item 3 : EUTRO ;
-\item 4 : MICROPOL ;
-\item 5 : THERMIC ;
-\item 6 : AED2.
-\end{itemize}'
+\item 0 : tous ;
+\item 1 : rien ;
+\item 2 : O2 ;
+\item 3 : BIOMASS ;
+\item 5 : EUTRO ;
+\item 7 : MICROPOL ;
+\item 11 : THERMIC ;
+\item 13 : AED2.
+\item 17 : Loi de degradation
+\item 19 : Court-cicuit temporaire pour les glaces
+\end{itemize}
+Example: 110 = 2x5x11 activera O2, EUTRO et THERMIC ensemble.
+On notera que AED2, pour l instant, doit etre utilise toute seule
+sans combinaison possible avec d autre processus de qualite le l eau'
 AIDE1 =
-'Gives the water quality process number (from 1 to 6):
+'Gives the water quality process number, defined as
+a multiplicative combination of prime numbers (2,3,5,7,11
+ et 13) with 0 and 1 having a special role:
 \begin{itemize}
-\item 0: nothing,
-\item 1: O2,
-\item 2: BIOMASS,
-\item 3: EUTRO,
-\item 4: MICROPOL,
-\item 5: THERMIC,
-\item 6: AED2.
-\end{itemize}'
+\item 0: all,
+\item 1: none,
+\item 2: O2,
+\item 3: BIOMASS,
+\item 5: EUTRO,
+\item 7: MICROPOL,
+\item 11: THERMIC,
+\item 13: AED2.
+\item 17: Degradation law
+\item 19: Ghost process for ice modelling
+\end{itemize}
+Example: 110 = 2x5x11 activate O2, EUTRO and THERMIC together.
+It is noted that AED2 should be used on its own, for the time being,
+without possible combination with other processes.'
 /
 NOM = 'FICHIER DES PARAMETRES DE WAQTEL'
 NOM1 = 'WAQTEL STEERING FILE'

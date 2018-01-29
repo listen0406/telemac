@@ -1,7 +1,6 @@
 !                    *************************
                      SUBROUTINE TELEMAC3D_INIT
 !                    *************************
-     & (NIT_ORI)
 !
 !***********************************************************************
 ! TELEMAC3D
@@ -31,10 +30,6 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_IMAX
       IMPLICIT NONE
-!
-!-----------------------------------------------------------------------
-!
-      INTEGER, INTENT(IN) :: NIT_ORI
 !
 !-----------------------------------------------------------------------
 !
@@ -330,7 +325,7 @@
 !     IN THE PREVIOUS RESULTS FILE. ANYWAY THE COPY IS USEFUL HERE
 !     TO AVOID A CRASH IN CONDIM)
 !
-      CALL OV('X=Y     ', X=Z(1:NPOIN2), Y=ZF%R, DIM1=NPOIN2)
+      CALL OV('X=Y     ',Z(1:NPOIN2),ZF%R,ZF%R,0.D0,NPOIN2)
 !
 !     NOW CALLS CONDIM EVEN IF A COMPUTATION IS CONTINUED
 !    (DONE TO RETRIEVE ZSTAR)
@@ -468,8 +463,8 @@
 !
       CALL CALCOT(Z,H%R)
 !     BOTTOM OF ZPROP UPDATED
-      CALL OV('X=Y     ', X=ZPROP%R(1:NPOIN2), Y=Z3%R(1:NPOIN2),
-     &        DIM1=NPOIN2)
+      CALL OV('X=Y     ',ZPROP%R(1:NPOIN2),Z3%R(1:NPOIN2),
+     &        Z3%R(1:NPOIN2),0.D0,NPOIN2)
 !
 !-----------------------------------------------------------------------
 ! MASKING:
@@ -1003,8 +998,8 @@
       IF(.NOT.DEBU.AND.TROUVE(19).EQ.1) THEN
 !       DH AND HN HAVE BEEN RECOVERED
 !       OLD Z TEMPORARILY REDONE IN T3_01
-        CALL OV('X=Y     ', X=T3_01%R(1:NPOIN2), Y=Z(1:NPOIN2),
-     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ',T3_01%R(1:NPOIN2),Z(1:NPOIN2),
+     &          Z(1:NPOIN2),0.D0,NPOIN2)
         CALL CALCOT(T3_01%R,HN%R)
 !       COMPUTING ZFLATS WITH THE OLD Z IN T3_01
         CALL FSGRAD(GRADZS,ZFLATS,T3_01%R(NPOIN3-NPOIN2+1:NPOIN3),
@@ -1174,8 +1169,10 @@
         ENDIF
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'PREMIER APPEL DE TOMAWAC'
-        CALL T3D_WAC_CPL_UPDATE(0)
-        CALL WAC(0, CODE1)
+!       CALL WAC(0,U2D,V2D,H,FXH,FYH,WINDX,WINDY,CODE1,AT,DT,NIT,
+!                PERCOU_WAC,DIRMOY,HM0,TPR5)
+        CALL WAC(0,U2D,V2D,H,FXH,FYH,T2_01,T2_02,CODE1,AT,DT,NIT,
+     &           PERCOU_WAC,DIRMOY,HM0,TPR5,ORBVEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !

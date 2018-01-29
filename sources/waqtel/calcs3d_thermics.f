@@ -2,8 +2,7 @@
                       SUBROUTINE CALCS3D_THERMICS
 !                     ***************************
 !
-     & (NPOIN2,NPOIN3,IND_T,IND_S,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,
-     &  WIND,LISTIN)
+     & (NPOIN2,NPOIN3,TA,ATABOS,BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
 !
 !***********************************************************************
 ! WAQTEL   V7P2
@@ -17,11 +16,23 @@
 !+        V7P2
 !+  Creation from old BORD3D (V7P0 and V7P1)
 !
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
 !| DIMM           |-->| 2D OR 3D
-!| IND_T          |-->| INDEX OF THE TEMPERATURE IN THE TRACER TABLE
 !| LISTIN         |-->| LOGICAL FOR LISTING
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
@@ -43,7 +54,8 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:C_ATMOS,HREL,TAIR,NEBU,CP_EAU,RO0
+      USE DECLARATIONS_WAQTEL,ONLY:C_ATMOS,HREL,TAIR,NEBU,CP_EAU,RO0,
+     &  IND_T,IND_S
       USE EXCHANGE_WITH_ATMOSPHERE
       USE INTERFACE_WAQTEL, EX_CALCS3D_THERMICS => CALCS3D_THERMICS
       IMPLICIT NONE
@@ -51,7 +63,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3
-      INTEGER, INTENT(IN)           :: IND_T,IND_S,ATMOSEXCH
+      INTEGER, INTENT(IN)           :: ATMOSEXCH
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA,WIND
       TYPE(BIEF_OBJ), INTENT(INOUT) :: ATABOS,BTABOS
       TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS
@@ -78,7 +90,7 @@
         FACT=LOG(1.D4)/LOG(5.D4)
         DO IPOIN2=1,NPOIN2
           TREEL=TA%ADR(IND_T)%P%R(NPOIN3-NPOIN2+IPOIN2)
-          IF (IND_S.EQ.0) THEN
+          IF( IND_S.EQ.0 ) THEN
             SAL = 0.D0
           ELSE
             SAL = TA%ADR(IND_S)%P%R(NPOIN3-NPOIN2+IPOIN2)

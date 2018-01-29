@@ -2,8 +2,7 @@
                       SUBROUTINE CALCS2D_O2
 !                    **********************
      & (NPOIN,WATTEMP,O2SATU,DEMBEN,FORMK2,K1,K44,K22,
-     &  PHOTO,RESP,TN,TEXP,TIMP,T1,T2,T3,T4,HN,HPROP,UN,VN,
-     &  MASSOU,DT,VOLU2D,DEBUG)
+     &  PHOTO,RESP,TN,TEXP,TIMP,T2,T3,T4,HPROP,UN,VN,DEBUG)
 !
 !
 !***********************************************************************
@@ -22,29 +21,31 @@
 !+        V7P3
 !+        Indexing tracer (IND_*) to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANKTR.
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBUG         |-->| FOR DEBUGGING
 !| DEMBEN        |-->| BENTIC DEMAND
-!| DT            |-->| TIME STEP
 !| FORMK2        |-->| FORMULA FOR COMPUTINK K2
 !| K1            |-->| CONST. OF DEGRADATION KINETIC OF ORGANIC LOAD
-!| HN            |-->| DEPTH AT TIME N
 !| HPROP         |-->| PROPAGATION DEPTH
 !| K22           |<--| CONST. OF REAERATION
 !| K44           |-->| CONST. OF NITRIFICATION KINETIC
-!| MASSOU        |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| NPOIN         |-->| NUMBER OF NODES IN THE MESH
 !| O2SATU        |<--| O2 SATURATION DENSITY OF WATER (CS)
 !| PHOTO         |-->| PHOTOSYNTHESIS
 !| WATTEMP       |-->| TEMPERATURE OF WATER (DEG CELSIUS)
-!| T1,T2,T3,T4   |-->| WORKING ARRAY
+!| T2,T3,T4      |-->| WORKING ARRAY
 !| TEXP          |<--| EXPLICIT SOURCE TERM.
 !| TIMP          |<--| IMPLICIT SOURCE TERM.
 !| TN            |-->| TRACERS AT TIME N
 !| UN,VN         |-->| VELOCITY COMPONENTS AT TIME N
-!| VOLU2D        |-->| BASES AREA (NON ASSEMBLED)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 
@@ -62,16 +63,15 @@
 !
       INTEGER          , INTENT(IN   ) :: FORMK2,NPOIN,DEBUG
       DOUBLE PRECISION , INTENT(IN   ) :: DEMBEN,WATTEMP
-      DOUBLE PRECISION , INTENT(IN   ) :: PHOTO,RESP,K1,K44,DT
-      DOUBLE PRECISION , INTENT(INOUT) :: O2SATU,K22,MASSOU(*)
-      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HN,HPROP,UN,VN,VOLU2D
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T1,T2,T3,T4
+      DOUBLE PRECISION , INTENT(IN   ) :: PHOTO,RESP,K1,K44
+      DOUBLE PRECISION , INTENT(INOUT) :: O2SATU,K22
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,UN,VN
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T2,T3,T4
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
       INTEGER                     :: I
-!      INTEGER         , PARAMETER :: WAQTR = 3
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION, PARAMETER :: CORR1=1.065D0
       DOUBLE PRECISION, PARAMETER :: CORR2=1.0241D0
@@ -83,11 +83,6 @@
 !
 !
 !     PRELIMINARY COMPUTATIONS
-!
-!     INITIALIZE
-      CALL OS('X=0     ',X=TEXP%ADR(IND_O2)%P)
-      CALL OS('X=0     ',X=TIMP%ADR(IND_OL)%P)
-      CALL OS('X=0     ',X=TIMP%ADR(IND_NH4)%P)
 !
       PMOINR  = (PHOTO-RESP)*SECTODAY
 !     CONVERT DAYS TO SECONDS
@@ -138,9 +133,10 @@
 !
 !     SURFACE SOURCES
       DO I=1,NPOIN
-        TEXP%ADR(IND_O2)%P%R(I)= T3%R(I)*K2%R(I)*
-     &          MAX((T2%R(I)-TN%ADR(IND_O2)%P%R(I)),0.D0)
-!               O2 DENSITY CAN NOT BE GREATER THAN O2SATU
+        TEXP%ADR(IND_O2)%P%R(I) = TEXP%ADR(IND_O2)%P%R(I)
+     &    + T3%R(I)*K2%R(I) * MAX((T2%R(I)-TN%ADR(IND_O2)%P%R(I)),0.D0)
+!                    O2 CONCENTRATION CAN NOT BE GREATER THAN SATURATED
+     &    - T4%R(I)/MAX(EPS,HPROP%R(I))
       ENDDO
 !
 !     ADD PHOTOSYNTHESIS - RESPIRATION
@@ -153,11 +149,6 @@
      &         C=-CONV_K1 )
       CALL OS('X=X+CY  ',X=TEXP%ADR(IND_O2)%P,Y=TN%ADR(IND_NH4)%P,
      &         C=-CONV_K44)
-
-      DO I=1,NPOIN
-        TEXP%ADR(IND_O2)%P%R(I)= TEXP%ADR(IND_O2)%P%R(I)-
-     &                            T4%R(I)/MAX(EPS,HPROP%R(I))
-      ENDDO
       IF(DEBUG.GT.0)WRITE(LU,*)'IN O2, STEP1:',TEXP%ADR(IND_O2)%P%R(1)
 
 !     IMPLICIT PART:
@@ -167,26 +158,17 @@
 !
 !     SECOND TRACER [L] ORGANIC LOAD
 !
-      CALL OS('X=CY    ',X=TIMP%ADR(IND_OL)%P,Y=HPROP,C=-CONV_K1)
+! /!\ contrary to 3D formulation
+      CALL OS('X=X+CY  ',X=TIMP%ADR(IND_OL)%P,Y=HPROP,C=-CONV_K1)
+!      CALL OS('X=X+C   ',X=TIMP%ADR(IND_OL)%P,C=CONV_K1)
       IF(DEBUG.GT.0)WRITE(LU,*)'IN O2, STEP2:',TIMP%ADR(IND_OL)%P%R(1)
 !
 !     THIRD TRACER [NH4]
 !
-      CALL OS('X=CY    ',X=TIMP%ADR(IND_NH4)%P,Y=HPROP,C=-CONV_K44)
+! /!\ contrary to 3D formulation
+      CALL OS('X=X+CY  ',X=TIMP%ADR(IND_NH4)%P,Y=HPROP,C=-CONV_K44)
+!      CALL OS('X=X+C   ',X=TIMP%ADR(IND_NH4)%P,C=CONV_K44)
       IF(DEBUG.GT.0)WRITE(LU,*)'IN O2, STEP3:',TIMP%ADR(IND_NH4)%P%R(1)
-!
-!     CONVERT DAYS TO SECONDS: NOW DONE IN REAER
-!
-!     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
-!                   (IMPLICIT PART IS ADDED IN CVDFTR)
-!
-      MASSOU(IND_O2) = 0.D0
-      DO I=1,NPOIN
-        MASSOU(IND_O2) = MASSOU(IND_O2)
-     &                 + HN%R(I)*TEXP%ADR(IND_O2)%P%R(I)*VOLU2D%R(I)
-      ENDDO
-      MASSOU(IND_O2)=MASSOU(IND_O2)*DT
-      IF(NCSIZE.GT.1) MASSOU(IND_O2)=P_DSUM(MASSOU(IND_O2))
 !
 !-----------------------------------------------------------------------
 !

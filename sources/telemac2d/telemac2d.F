@@ -311,6 +311,12 @@
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
 !
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+  Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+  including the management of separate result files.
+!
 !history B. GLANDER (BAW)
 !+       28/11/2017
 !+       V7P2
@@ -365,8 +371,7 @@
       INTEGER,          INTENT(IN), OPTIONAL :: CONVERGENCE_LEVEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-      ! Both init and time loop
-
+! Both init and time loop
 !
 ! INTEGERS
 !
@@ -484,10 +489,7 @@
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
 !         SEE NOMVAR_TELEMAC2D
-!>##  BGL @ BAW  06.12.2017
-!          ALIRE(34+ITRAC) = 1
           ALIRE(35+ITRAC) = 1
-!<##  BGL @ BAW
         ENDDO
       ENDIF
 !
@@ -497,16 +499,12 @@
       IF(ITURB.NE.3) ALIRE(11) = 0
       IF(ITURB.EQ.1) ALIRE(12) = 0
 !
-!     BO @ HRW: DIFFERENTIATED VARIABLES
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
       IF(NADVAR.GT.0) THEN
         DO IVAR=1,NADVAR
 !         SEE NOMVAR_TELEMAC2D
-!>##  BGL @ BAW  06.12.2017
-!          ALIRE(34+NTRAC+2*NPERIAF+IVAR) = 1
           ALIRE(35+NTRAC+2*NPERIAF+IVAR) = 1
-!<##  BGL @ BAW
         ENDDO
       ENDIF
 !
@@ -1354,7 +1352,7 @@
 !  SOURCE TERMS FOR DIFFUSION - SOURCE TERMS OF THE TRACER
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DIFSOU'
-      CALL DIFSOU(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJET,
+      CALL DIFSOU(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,
      &            ISCE,DSCE2,TSCE2,MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,
      &            MESH%IFAC%I,NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,TBUS,
      &            NWEIRS,TYPSEUIL,N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,
@@ -1738,6 +1736,20 @@
      &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
      &            IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
+          IF(INCLUS(COUPLING,'RICE2D')) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_RICE2D'
+            CALL OUTPUT_RICE2D(
+     &        TITCAS,        ! TITLE
+     &        NPOIN,         ! LOCAL NUMBER OF POINTS
+     &        AT,LT,         ! TIME AND TIME NUMBER
+     &        MESH,
+     &        MARDAT,        ! START DATE
+     &        MARTIM,        ! START TIME
+     &        .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &        .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &        .TRUE.)        ! WHETEHR TO WRITE THE VARIABLES AT AT
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_RICE2D'
+          ENDIF
         ENDIF
 !
 !

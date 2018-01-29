@@ -14,6 +14,11 @@
 !+        V7P0
 !+   Parameter MODASS added.
 !
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+        New modelling component added RICE-2D
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -98,7 +103,7 @@
 !
 ! 4./ NAME OF CURRENT CODE (SEE BIEF_OPEN_FILES AND CONFIG_CODE)
 !
-      CHARACTER(LEN=24) :: NAMECODE,NNAMECODE(4)
+      CHARACTER(LEN=24) :: NAMECODE,NNAMECODE(5)
 !
 ! 5./ DIFFERENT WAYS OF SPLITTING PRISMS :
 !
@@ -347,13 +352,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF YES, WATER QUALITY CONSIDERED
-!
-!      LOGICAL WATQUA
-!
-!     WAQ PROCESS (1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)
-!
-!      INTEGER WAQPROCESS
       INTEGER :: GRACJG_CNT = 0
 
       SAVE

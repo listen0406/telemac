@@ -138,6 +138,13 @@
 !+        V7P2
 !+   add new variable ZRL (reference level for Nestor)
 !
+!history  S.E.BOURBAN (HRW)
+!+        20/01/2018
+!+        V7P4
+!+   YASMI is now done in POINT_TELEMAC2D, ahead of logical YESIMP
+!+   for the memory allocation of implicit arrays.
+!+   This includes water quality processes and secondary currents.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -195,14 +202,17 @@
 !     WILL THERE BE IMPLICIT DISTRIBUTIVE SCHEMES?
 !
       YESIMP=.FALSE.
+!
 !     LOOKING AT VELOCITIES
       IF(ICONVF(1).GE.3.AND.ICONVF(1).LE.5.AND.OPTADV_VI.EQ.4) THEN
         YESIMP=.TRUE.
       ENDIF
+!
 !     LOOKING AT K-EPSILON
       IF(ICONVF(4).GE.3.AND.ICONVF(4).LE.5.AND.OPTADV_KE.EQ.4) THEN
         YESIMP=.TRUE.
       ENDIF
+!
 !     LOOKING AT TRACERS
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
@@ -211,6 +221,28 @@
             YESIMP=.TRUE.
           ENDIF
         ENDDO
+      ENDIF
+!
+!     LOOKING AT WATER QUALITY EXCHANGES
+      IF(NTRAC.GT.0) THEN
+        IF(.NOT.ALLOCATED(YASMI)) ALLOCATE(YASMI(NTRAC))
+        DO ITRAC=1,NTRAC
+          YASMI(ITRAC)  = .FALSE.
+        ENDDO
+        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+          CALL YASMI_WAQ(YASMI)
+        ENDIF
+        DO ITRAC=1,NTRAC
+          YESIMP = YESIMP .OR. YASMI(ITRAC)
+        ENDDO
+      ENDIF
+!
+!     LOOKING AT SECONDARY CURRENTS
+      IF( SECCURRENTS ) THEN
+        YESIMP=.TRUE.
+        IF(NTRAC.GT.0) THEN
+          YASMI(NTRAC)=.TRUE.
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -319,8 +351,7 @@
       IF(.NOT.ALLOCATED(MASTR2)) ALLOCATE(MASTR2(NTRAC))
       IF(.NOT.ALLOCATED(FLUTSOR)) ALLOCATE(FLUTSOR(NTRAC))
       IF(.NOT.ALLOCATED(FLUTENT)) ALLOCATE(FLUTENT(NTRAC))
-!     LOGICAL
-      IF(.NOT.ALLOCATED(YASMI)) ALLOCATE(YASMI(NTRAC))
+!
 !-----------------------------------------------------------------------
 !
 !                       ******************
@@ -409,12 +440,12 @@
 ! BOTTOM ELEVATION ARRAY:
 !
       CALL BIEF_ALLVEC(1,ZF,'ZF    ',IELMH,1,1,MESH)
-      
+
 !##>  BGL @ BAW: REFERENCE LEVEL FOR NESTOR
 !
       CALL BIEF_ALLVEC(1,ZRL,'ZRL   ',IELMH,1,1,MESH)
 !##<  BGL @ BAW
-      
+
 !
 ! BOTTOM ELEVATION ARRAY BY ELEMENT (TIDAL FLATS)
 !
@@ -651,10 +682,8 @@
 !  MAXIMUM USEFUL SIZE
 !
       NTRT=0
-!##>  BGL @ BAW: REFERENCE LEVEL FOR NESTOR
-!      ILAST=34
       ILAST=35
-!##<  BGL @ BAW
+!
       IF(NTRAC.GT.0) THEN
 !       NTRT = 7
 !       BECAUSE OF THE POSITION OF TRACERS IN VARSOR (WILL BE
@@ -1543,15 +1572,10 @@
 ! 34  WALL DISTANCE
       CALL ADDBLO(VARSOR,WDIST)
 !
-!
-!##>  BGL @ BAW: 
-!
 ! 35  REFERENCE LEVEL FOR NESTOR
       CALL ADDBLO(VARSOR,ZRL)
-!      
-!     THE LAST RANK IN VARSOR (SO FAR 35)
 !
-!##<  BGL @ BAW
+!     THE LAST RANK IN VARSOR (SO FAR 35)
 !
       IF(ILAST.NE.VARSOR%N) THEN
         WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
@@ -1563,49 +1587,43 @@
 !
 !     TRACERS
 !
-      J=ILAST+1
+      J=ILAST
       IF(NTRAC.GT.0) THEN
-!       SIZE COUNTER INCREMENTATION
-        J = J+NTRAC
-!
         DO ITRAC=1,NTRAC
           CALL ADDBLO(VARSOR,T%ADR(ITRAC)%P)
         ENDDO
+!       SIZE COUNTER INCREMENTATION
+        J = J+NTRAC
       ENDIF
 !
 !     FOURIER ANALYSIS
 !
       IF(NPERIAF.GT.0) THEN
-!
-!       SIZE COUNTER INCREMENTATION
-        J = J+2*NPERIAF
-!
         DO I=1,NPERIAF
 !         OUTPUT VARIABLES (TO BE CHECKED)
-          SORLEO(ILAST+NTRAC+2*(I-1)+1)=.TRUE.
-          SORLEO(ILAST+NTRAC+2*(I-1)+2)=.TRUE.
+          SORLEO(J+2*(I-1)+1)=.TRUE.
+          SORLEO(J+2*(I-1)+2)=.TRUE.
 !         END OF OUTPUT VARIABLES (TO BE CHECKED)
           CALL ADDBLO(VARSOR,AMPL%ADR(I)%P)
           CALL ADDBLO(VARSOR,PHAS%ADR(I)%P)
         ENDDO
+!       SIZE COUNTER INCREMENTATION
+        J = J+2*NPERIAF
       ENDIF
 !
 !     CLANDESTINE VARIABLES
 !
-      J = ILAST+1+NTRAC+2*NPERIAF
+!      J = ILAST+NTRAC+2*NPERIAF
       IF(VARCL%N.NE.0) THEN
-!       SIZE COUNTER INCREMENTATION
-        J = J+VARCL%N
-!
         DO I=1,VARCL%N
           CALL ADDBLO(VARSOR,VARCL%ADR(I)%P)
-          SORLEO(J+I-1)=.TRUE.
-          TEXTE(J+I-1)=VARCLA(I)
+          SORLEO(J+I)=.TRUE.
+          TEXTE(J+I)=VARCLA(I)
         ENDDO
+!       SIZE COUNTER INCREMENTATION
+        J = J+VARCL%N
       ENDIF
 !
-!
-!     RA: WHY THE FOLLOWING BLOCK IS NOT CONDITIONED BY AN IF ?
 !
 !##> SEB @ HRW: BLOCK OF DIFFERENTIATED VARIABLES
 !     ARRAYS AD1, AD2, ... MUST EXIST BUT WILL
@@ -1617,28 +1635,28 @@
         CALL ALLBLO(ADVAR ,'ADVAR ')
         CALL BIEF_ALLVEC_IN_BLOCK(ADVAR,NADVAR,1,'AD    ',IELMX,
      &                            1,2,MESH)
+!
+        IF( J+NADVAR.GT.MAXVAR ) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'POINT : TROP DE DERIVEES A IMPRIMER'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
         DO I = 1,NADVAR
-!
-           ADVAR%ADR(I)%P%R = 0.D0
-           CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
-!
-          IF( J.GT.MAXVAR ) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'POINT : TROP DE DERIVEES A IMPRIMER'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
-            ENDIF
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-!
-          IF( SORLEO(J).OR.SORIMP(J) ) THEN
+          ADVAR%ADR(I)%P%R = 0.D0
+          CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
+          IF( SORLEO(J+I).OR.SORIMP(J+I) ) THEN
             CALL ADDBLO(VARSOR,ADVAR%ADR(I)%P)
-            J = J + 1
           ENDIF
-!
         ENDDO
+!
+!       SIZE COUNTER INCREMENTATION
+        J = J+NADVAR
       ENDIF
 !
 !##< SEB @ HRW

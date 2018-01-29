@@ -10,7 +10,6 @@
 /  HP Z600 Intel compiler    8 proc : 1min 8s   version 7.0 26/10/2014
 /
 /
-/
 /****************************************************
 TITLE = 'Water Quality- EUTRO  process for Channel'
 /****************************************************
@@ -79,7 +78,7 @@ INITIAL VALUES OF TRACERS = 0.5;3.; 1.1;0.2;4.9;5.5;0.7;1.
 /************************************
 COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'eutro_steer.cas'
-WATER QUALITY PROCESS = 3
+WATER QUALITY PROCESS = 5
 /
 &FIN
 /

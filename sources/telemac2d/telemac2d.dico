@@ -25,13 +25,13 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-19,21-45,47-108,110-111
+/       1-19,21-45,47-79,81-108,110-111
 /  - REAL (REEL):
-/       1-77
+/       1-66, 68-77
 /  - LOGICAL (LOGIQUE):
 /       1-56
 /  - CHARACTER (CARACTERE):
-/       1-3,6-13,15-20,23-29,33-41,54-54,57-88,90-102
+/       1-3,6-13,15-20,23-29,33-41,54,57-88,90-102
 /
 /-------------------------------------------------------------------------------
 /
@@ -2291,7 +2291,7 @@ AIDE1 =
 point number   zone number'
 /
 ////////////////////////////////////////////////////////////////////////
-/////// 2.3.2-ICE
+/////// 2.3.2-ICE PROCESSES
 ////////////////////////////////////////////////////////////////////////
 NOM = 'PROCESSUS LIES AUX GLACES'
 NOM1 = 'ICE PROCESSES'
@@ -2304,22 +2304,26 @@ MNEMO = 'ICEPROCESS'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'GLACES'
 RUBRIQUE1 =
-'HYDRO';'PHYSICAL PARAMETERS HYDRO';'ICE'
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'ICE PROCESSES'
 NIVEAU = 1
 AIDE =
 'Donne le numero du processus des glaces, avec le numero defini
-sur la base multiplicative de nombres premiers (2, 3, 5, 7, 11, 13, ...)
-Par example, 14 (2x7) rend actif les processus 2 et 7. Exception a la re
-si l''entier est 1, il n''y a pas de couplage; si l''entier est 0, tous
-effets suivant sont inclus:
-2- BUDGET THERMIQUE, 3-..'
+sur la base multiplicative de nombres premiers (2, 3, 5, 7, 11, 13,
+...). Par example, 14 (2x7) rend actif les processus 2 et 7.
+Exception a la regle:
+si l''entier est 1, il n''y a pas de couplage;
+si l''entier est 0, tous les effets suivant sont inclus:
+  2- BUDGET THERMIQUE,
+  3-..'
 AIDE1 =
-'provides the ice process number with the number being defined o
-basis of a multiplication of primary numbers (2, 3, 5, 7, 11, 13, ...).
-For instance, 14 (2x7) activate processes 2 and 7. Exception is made for
-if the number is 1, there will be no ice processes included; if the numb
-0, all processes are included, as follows:
-2- THERMIMAL BUDGET, 3-..'
+'provides the ice process number with the number being defined
+on the basis of a multiplication of primary numbers (2, 3, 5,
+7, 11, 13, ...). For instance, 14 (2x7) activate processes 2
+and 7. Exception is made for:
+if the number is 1, there will be no ice processes included;
+if the number is 0, all processes are included, as follows:
+  2- THERMIMAL BUDGET,
+  3-..'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.3-METEOROLOGY
@@ -3094,21 +3098,48 @@ NOM1 = 'WATER QUALITY PROCESS'
 TYPE = INTEGER
 INDEX = 100
 TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'WAQPROCESS'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'QUALITE D EAU'
 RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'WATER QUALITY INFO'
 NIVEAU = 1
-AIDE =
-'donne le numero du processus waq (1 ou 2 ou 3
-ou 4 ou 5)
-0- RIEN, 1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)'
-AIDE1 =
-'gives the waq process number (from 1 to 5)
-0-NOTHING, 1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)'
+AIDE ='Donne le numero du processus de qualite d''eau, defini
+comme une combinaison multiplicative de nombres premiers
+(2,3,5,7,11 et 13) avec les cas particuliers 0 et 1 :
+\begin{itemize}
+\item 0 : tous ;
+\item 1 : rien ;
+\item 2 : O2 ;
+\item 3 : BIOMASS ;
+\item 5 : EUTRO ;
+\item 7 : MICROPOL ;
+\item 11 : THERMIC ;
+\item 13 : AED2.
+\item 17 : Loi de degradation
+\item 19 : Court-cicuit temporaire pour les glaces
+\end{itemize}
+Example: 110 = 2x5x11 activera O2, EUTRO et THERMIC ensemble.
+On notera que AED2, pour l instant, n est pas disponible en 2D'
+AIDE1 ='Gives the water quality process number, defined as
+a multiplicative combination of prime numbers (2,3,5,7,11
+ et 13) with 0 and 1 having a special role:
+\begin{itemize}
+\item 0: all,
+\item 1: none,
+\item 2: O2,
+\item 3: BIOMASS,
+\item 5: EUTRO,
+\item 7: MICROPOL,
+\item 11: THERMIC,
+\item 13: AED2.
+\item 17: Degradation law
+\item 19: Ghost process for ice modelling
+\end{itemize}
+Example: 110 = 2x5x11 activate O2, EUTRO and THERMIC together.
+It is noted that AED2 is not available in 2D, for the time being.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.8-ADVANCED-PHY
@@ -6301,52 +6332,6 @@ AIDE1 =
 'Sets the amount of mass-lumping that is performed on
  the tracer.'
 /
-////////////////////////////////////////////////////////////////////////
-///// 7.8-DEGRADATION
-////////////////////////////////////////////////////////////////////////
-NOM = 'LOI DE DEGRADATION DES TRACEURS'
-NOM1 = 'LAW OF TRACERS DEGRADATION'
-TYPE = INTEGER
-INDEX = 80
-TAILLE = 2
-DEFAUT = 0;0
-DEFAUT1 = 0;0
-MNEMO = 'LOITRAC'
-CHOIX =
-'0="PAS DE DEGRADATION"';
-'1="LOI EN F(T90)"'
-CHOIX1 =
-'0="NO DEGRADATION"';
-'1="F(T90) LAW"'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'TRACEURS';'DEGRADATION';''
-RUBRIQUE1 =
-'TRACERS';'DEGRADATION';''
-NIVEAU = 0
-AIDE =
-'Prise en compte d''une loi de decroissance des traceurs'
-AIDE1 =
-'Take in account a law for tracers decrease'
-/
-NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
-NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'
-TYPE = REAL
-INDEX = 67
-TAILLE = 2
-MNEMO = 'COEF1TRAC'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'TRACEURS';'DEGRADATION';''
-RUBRIQUE1 =
-'TRACERS';'DEGRADATION';''
-NIVEAU = 0
-AIDE =
-'Coefficient 1 de la loi de decroissance des traceurs'
-AIDE1 =
-'Coefficient 1 of law for tracers decrease'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 8-PARTICLE TRANSPORT

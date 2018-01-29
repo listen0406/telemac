@@ -1,8 +1,8 @@
 !                    *************************
                       SUBROUTINE CALCS2D_EUTRO
 !                    *************************
-     &  (NPOIN,WATTEMP,TN,TEXP,TIMP,RAYEFF,HN,HPROP,T1,T2,T3,T4,
-     &   T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,MASSOU,DT,VOLU2D,UN,VN)
+     &  (NPOIN,WATTEMP,TN,TEXP,TIMP,RAYEFF,HPROP,T1,T2,T3,T4,
+     &   T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,UN,VN)
 !
 !
 !***********************************************************************
@@ -31,19 +31,22 @@
 !+        V7P3
 !+        Indexing tracer (IND_*) to avoid conflicting naming convention
 !+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANKTR.
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
-!| DT             |-->| TIME STEP
 !| HPROP          |-->| WATER DEPTH
-!| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
 !| RAYEFF         |-->| EFFECT OF SUNSHINE ON ALGAE GROWTH
 !| T1,..,T12      |<--| WORKING STRUCTURES
 !| TN             |-->| TRACER STRUCUTRE
 !| TEXP           |<--| EXPLICIT SOURCE TERMES
-!| VOLU2D         |-->| BASES AREA (NON ASSEMBLED)
 !| WATTEMP        |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !-----------------------------------------------------------------------
@@ -53,18 +56,17 @@
       USE DECLARATIONS_WAQTEL,ONLY:CMAX,CTOXIC,IK,K520,O2SATU,K2,ZSD,
      &  I0,KPE,KP,KN,CMORALG,FORMCS,TRESPIR,PROPHOC,DTP,PRONITC,K22,
      &  WLOR,K360,K320,PERNITS,WPOR,WNOR,FORMK2,O2PHOTO,K120,O2NITRI,
-     &  DEMBEN,MEXTINC,SECTODAY,RANKTR,WAQTR,RANKTR,IND_T,
+     &  DEMBEN,MEXTINC,SECTODAY,IND_T,
      &  IND_PHY,IND_PO4,IND_POR,IND_NO3,IND_NOR,IND_NH4,IND_OL,IND_O2
       USE INTERFACE_WAQTEL, EX_CALCS2D_EUTRO => CALCS2D_EUTRO
 ! .___________.____.____.______________________________________________.
 ! !    NOM    !TYPE!MODE!                   ROLE                       !
 ! !___________!____!____!______________________________________________!
 ! !  U        ! TR ! D  ! VITESSE DE L'EAU                             !
-! !  J        ! TR ! D  ! PENTE DE LA LIGNE DE CHARGE                  !
 ! !  WPOR     ! R  !    ! VITESSE DE SEDIMENTATION DU PHOSPHORE ORGANIQ!
 ! !  WNOR     ! R  !    ! VITESSE DE SEDIMENTATION DE L AZOTE ORGANIQUE!
 ! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20°C     !
-! !  ZSD       ! R  !    ! PROFONDEUR DE SECCHI                         !
+! !  ZSD      ! R  !    ! PROFONDEUR DE SECCHI                         !
 ! !  KPE      ! R  !    ! COEF D EXTINCTION DU RAY SANS PHYTO          !
 ! !  BETA     ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
 ! !  IK       ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
@@ -73,11 +75,11 @@
 ! !  ALPHA    ! R  !    ! COEF 1 DE TOXICITE DE L EAU POUR LES ALGUES  !
 ! !  ALPHA2   ! R  !    ! COEF 2 DE TOXICITE DE L EAU POUR LES ALGUES  !
 ! !  RP       ! R  !    ! TAUX DE RESP. DE LA BIOMASSE ALGALE A 20°C   !
-! !  PROPHOC       ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
+! !  PROPHOC  ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
 ! !  DTP      ! R  !    ! POURCENT DE PHOSPH DIRECT ASSIM DS PHY MORT  !
 ! !  K320     ! R  !    ! TAUX DE TRANSFORMATION DU POR EN PO4         !
-! !  PRONITC       ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
-! !  PERNITS      ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
+! !  PRONITC  ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
+! !  PERNITS  ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
 ! !  K360     ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
 ! !  M1       ! R  !    ! COEF 1 DE MORTALITE ALGALE A 20°C            !
 ! !  M2       ! R  !    ! COEF 2 DE MORTALITE ALGALE A 20°C            !
@@ -91,7 +93,7 @@
 ! !  FORMK2   ! E  !    ! FORMULE DE CALCUL DE K2                      !
 ! !  CS       ! R  !    ! CONCENTRATION DE SATURATION EN OXYG DE L'EAU !
 ! !  FORMCS   ! E  !    ! FORMULE DE CALCUL DE CS                      !
-! !  RSW       ! R  !    ! COEFFICIENT DE REAERATION AUX SEUILS         !
+! !  RSW      ! R  !    ! COEFFICIENT DE REAERATION AUX SEUILS         !
 ! !  FORMRS   ! E  !    ! FORMULE DE CALCUL DE R                       !
 ! !  ARS      ! R  !    ! COEFFICIENT A DES FORMULES DE CALCUL DE R    !
 ! !  BRS      ! R  !    ! COEFFICIENT B DES FORMULES DE CALCUL DE R    !
@@ -111,9 +113,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN   ) :: NPOIN,DEBUG
-      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP,DT
-      DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,HN,VOLU2D,UN,VN
+      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TIMP,TEXP,RAYEFF
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T8,T9,T10
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T11,T12
@@ -122,9 +123,7 @@
 !
 !     LOCAL VARIABLES
 !
-      INTEGER                     :: I,J,ITRAC
-      INTEGER                     :: ERR
-!      INTEGER         , PARAMETER :: WAQTR = 8
+      INTEGER                     :: I
       DOUBLE PRECISION, PARAMETER :: UNSURVINGT=0.05D0
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-6
       DOUBLE PRECISION, PARAMETER :: CORR1=1.065D0
@@ -235,8 +234,10 @@
 !     FIRST TRACER [PHY] (IND_PHY)
 !
       CALL OS( 'X=Y-Z   ' ,X=T1                 ,Y=T7,Z=T4)
-      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
-     &                     Z=TN%ADR(IND_PHY)%P)
+!      CALL OS( 'X=YZ    ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+!     &                     Z=TN%ADR(IND_PHY)%P)
+      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_PHY)%P,Y=T1,
+     &                     Z=TN%ADR(IND_PHY)%P,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 6'
 !
@@ -246,7 +247,9 @@
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T7                                )
       CALL OS( 'X=CXY   ' ,X=T1,Y=TN%ADR(IND_PHY)%P     ,C=PROPHOC  )
       CALL OS( 'X=CYZ   ' ,X=T3,Y=TN%ADR(IND_POR)%P,Z=T6,C=K320     )
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T3          )
+!      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1,Z=T3          )
+      CALL OS( 'X=X+Y   ' ,X=T1,Y=T3                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_PO4)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 7'
 !
@@ -257,7 +260,9 @@
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                )
       CALL OVD('X=C/Y   ' ,T3%R,HPROP%R,TN%ADR(IND_POR)%P%R,WPOR,
      &          NPOIN ,2,0.D0,EPS                                   )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T3          )
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_POR)%P,Y=T1,Z=T3          )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_POR)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 8'
 !
@@ -266,7 +271,9 @@
       CALL OS( 'X=Y+C   ' ,X=T1,Y=T8                      ,C=-1.D0  )
       CALL OS( 'X=CXYZ  ' ,X=T1,Y=T7,Z=TN%ADR(IND_PHY)%P  ,C=PRONITC)
       CALL OS( 'X=CYZ   ' ,X=T3,Y=TN%ADR(IND_NH4)%P  ,Z=T6,C=K520)
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T3,Z=T1          )
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NO3)%P,Y=T3,Z=T1          )
+      CALL OS( 'X=X-Y   ' ,X=T3,Y=T1                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NO3)%P,Y=T3   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 9'
 !
@@ -278,85 +285,74 @@
       CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                )
       CALL OVD('X=CY/Z  ' ,T3%R,TN%ADR(IND_NOR)%P%R,HPROP%R,WNOR,
      &         NPOIN ,2,0.D0,EPS )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T3          )
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1,Z=T3          )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NOR)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 10'
 !
 !     SIXTH TRACER [NH4] : AMMONIACAL LOAD (IND_NH4)
 !
 !     IMPLICIT PART
-      CALL OS( 'X=CYZ   ' ,X=TIMP%ADR(IND_NH4)%P,Y=T6,Z=HPROP,C=-K520)
+!      CALL OS( 'X=CYZ   ' ,X=TIMP%ADR(IND_NH4)%P,Y=T6,Z=HPROP,C=-K520)
+      CALL OS( 'X=X+CYZ ' ,X=TIMP%ADR(IND_NH4)%P,
+     &                     Y=T6,Z=HPROP,   C=-K520*SECTODAY)
 !     EXPLICIT PART
       CALL OS( 'X=CY    ' ,X=T1,Y=T4                      ,C=PERNITS )
       CALL OS( 'X=YZ    ' ,X=T3,Y=T7,Z=T8                            )
       CALL OS( 'X=C(Y-Z)' ,X=T3,Y=T1,Z=T3                 ,C=PRONITC )
       CALL OS( 'X=XY    ' ,X=T3,Y=TN%ADR(IND_PHY)%P                  )
       CALL OS( 'X=CYZ   ' ,X=T1,Y=TN%ADR(IND_NOR)%P  ,Z=T6,C=K360    )
-      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NH4)%P,Y=T1,Z=T3           )
+!      CALL OS( 'X=Y+Z   ' ,X=TEXP%ADR(IND_NH4)%P,Y=T1,Z=T3           )
+      CALL OS( 'X=X+Y   ' ,X=T1,Y=T3                                )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_NH4)%P,Y=T1   ,C=SECTODAY )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 11'
 !
 !     SEVENTH TRACER [L]: ORGANIC LOAD (IND_OL)
 !
 !     IMPLICIT PART
-      CALL OS( 'X=CYZ   ' ,X=TIMP%ADR(IND_OL)%P,Y=T11,Z=HPROP,C=-K120)
+!      CALL OS( 'X=CYZ   ' ,X=TIMP%ADR(IND_OL)%P,Y=T11,Z=HPROP,C=-K120)
+      CALL OS( 'X=X+CYZ ' ,X=TIMP%ADR(IND_OL)%P,
+     &                     Y=T11,Z=HPROP,C=-K120*SECTODAY )
 !     EXPLICIT PART
       CALL OS( 'X=CYZ   ' ,X=T1,Y=T12,Z=TN%ADR(IND_PHY)%P,C=O2PHOTO  )
       CALL OVD('X=CY/Z  ' ,T3%R,TN%ADR(IND_OL)%P%R,HPROP%R,WLOR,
      &          NPOIN ,2,0.D0,EPS                                    )
-      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_OL)%P,Y=T1,Z=T3            )
+!      CALL OS( 'X=Y-Z   ' ,X=TEXP%ADR(IND_OL)%P,Y=T1,Z=T3            )
+      CALL OS( 'X=X-Y   ' ,X=T1,Y=T3                                 )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_OL)%P,Y=T1   ,C=SECTODAY   )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 12'
 !
 !     EIGHTH TRACER: DISSOLVED O2 (IND_O2)
 !
       CALL OS( 'X=Y+C   ' ,X=T1                 ,Y=T7,C=-TRESPIR     )
-      CALL OS( 'X=CYZ   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1,
+!      CALL OS( 'X=CYZ   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1,
+      CALL OS( 'X=CYZ   ' ,X=T4,Y=T1,
      &                     Z=TN%ADR(IND_PHY)%P,C=O2PHOTO)
 !     -nK520g2[NH4]
       CC=O2NITRI*K520
       CALL OS( 'X=CYZ   ' ,X=T1,Y=T6,Z=TN%ADR(IND_NH4)%P,C=CC        )
-      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                 )
+!      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                 )
+      CALL OS( 'X=X-Y   ' ,X=T4,Y=T1                                 )
 !     K120g3[L]
       CALL OS( 'X=CYZ   ' ,X=T1,Y=T11,Z=TN%ADR(IND_OL)%P,C=K120)
-      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                 )
+!      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                 )
+      CALL OS( 'X=X-Y   ' ,X=T4,Y=T1                                 )
 !     K2g4(Cs-[O2])
       CALL OS( 'X=Y-Z   ' ,X=T1,Y=T2,Z=TN%ADR(IND_O2)%P              )
       CALL OS( 'X=CXYZ  ' ,X=T1,Y=T9,Z=K2,C=1.D0                     )
-      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                 )
+!      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                 )
+      CALL OS( 'X=X+Y   ' ,X=T4,Y=T1                                )
 !     -BEN/h
       CALL OVD('X=1/Y   ' ,T3%R,HPROP%R,HPROP%R,0.D0,
      &          NPOIN ,2,0.D0,EPS )
-      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_O2)%P,Y=T3,C=-DEMBEN       )
-!
+!      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_O2)%P,Y=T3,C=-DEMBEN       )
+      CALL OS( 'X=X+CY  ' ,X=T4,Y=T3                ,C=-DEMBEN       )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_O2)%P,Y=T4,C=SECTODAY      )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 14'
-!     CONVERT SECONDS TO DAYS
-!     warning: this conversions assumes linearity which is not the case here
-!              to check and verify.
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        CALL OS('X=CX    ',X=TEXP%ADR(ITRAC)%P,C=SECTODAY)
-      ENDDO
-!
-      CALL OS('X=CX    ',X=TIMP%ADR(IND_NH4)%P,C=SECTODAY)
-      CALL OS('X=CX    ',X=TIMP%ADR(IND_OL)%P,C=SECTODAY)
-!
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 16'
-!
-!     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
-!                   (IMPLICIT PART IS ADDED IN CVDFTR)
-!
-      DO J = 1,WAQTR
-        ITRAC = RANKTR(J)
-        MASSOU(ITRAC) = 0.D0
-        DO I = 1,NPOIN
-          MASSOU(ITRAC) = MASSOU(ITRAC)
-     &                  + HN%R(I)*TEXP%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
-        ENDDO
-        MASSOU(ITRAC) = MASSOU(ITRAC)*DT
-        IF(NCSIZE.GT.1) MASSOU(ITRAC) = P_DSUM(MASSOU(ITRAC))
-      ENDDO
 !
 !-----------------------------------------------------------------------
 !

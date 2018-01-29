@@ -1,11 +1,11 @@
 !                    ***************************
                       SUBROUTINE CALCS2D_THERMIC
 !                    ***************************
-     & (NPOIN,TN,TEXP,HPROP,PATMOS,IND_T,LISTIN)
+     & (NPOIN,TN,TEXP,HPROP,PATMOS,LISTIN)
 !
 !
 !***********************************************************************
-! WAQTEL   V7P3
+! TELEMAC2D   V7P0                                        21/09/2014
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
@@ -15,18 +15,24 @@
 !+        V7P0
 !+       CREATION
 !
-!history  C.-T. PHAM
-!+        17/01/2018
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
 !+        V7P3
-!+        The calculation of P_VAP_SAT has been moved before used in
-!+        the calculation of PATMC
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
 !| DIMM           |-->| 2D OR 3D
 !| HPROP          |-->| PROPAGATION DEPTH
-!| IND_T          |-->| INDEX OF THE TEMPERATURE IN THE TRACER TABLE
 !| LISTIN         |-->| LOGICAL FOR LISTING
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
@@ -52,7 +58,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL,ONLY:COEF_K,EMA,CFAER,PVAP,RAY3,
      &                             TAIR,NEBU,NWIND,BOLTZ,CP_EAU,CP_AIR,
-     &                             EMI_EAU,EMA,RO0
+     &                             EMI_EAU,EMA,RO0,IND_T
 !      USE EXCHANGE_WITH_ATMOSPHERE
       USE INTERFACE_WAQTEL, EX_CALCS2D_THERMIC => CALCS2D_THERMIC
       IMPLICIT NONE
@@ -64,7 +70,6 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TEXP
       TYPE(BIEF_OBJ), INTENT(IN)      :: HPROP
       TYPE(BIEF_OBJ), INTENT(IN)      :: PATMOS
-      INTEGER,        INTENT(IN)      :: IND_T
       LOGICAL,        INTENT(IN)      :: LISTIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -126,8 +131,8 @@
           RA = CONSTRA
         ENDIF
 !       READY TO INTRODUCE SOURCE TERM
-        TEXP%ADR(IND_T)%P%R(I) = CONSTSS*(RAY3+RA-RE-CV-CE)/
-     &                           MAX(HPROP%R(I),EPS)
+        TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
+     &            CONSTSS*(RAY3+RA-RE-CV-CE) / MAX(HPROP%R(I),EPS)
       ENDDO
 !
 !-----------------------------------------------------------------------

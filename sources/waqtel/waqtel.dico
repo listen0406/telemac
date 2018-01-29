@@ -33,10 +33,20 @@
 /     Sections input file, to be treated in parallel by partel in
 /     a similar way as CONLIM   !jaj ####
 /
-/---SYSTEME-TELEMAC------------------------DeltaCAD-/-Septembre-2003----
+/---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-
-
+/ INDICES IN USE SO FAR:
+/  - INTEGER (ENTIER):
+/       1-111
+/  - REAL (REEL):
+/       1-6, 14-78
+/  - LOGICAL (LOGIQUE):
+/       1-55
+/  - CHARACTER (CARACTERE):
+/       1-3, 6-13, 15-31, 33,34, 36-41, 54, 57-93, 95-102
+/
+/-------------------------------------------------------------------------------
+/
 NOM = 'FICHIER DES PARAMETRES'
 NOM1 = 'STEERING FILE'
 TYPE = CARACTERE
@@ -1228,11 +1238,17 @@ DEFAUT1 = 0
 CHOIX=
 '0="PAS DE MODELE D ECHANGES EAU-ATMOSPHERE"';
 '1="FORMULE LINEARISEE A LA SURFACE"';
-'2="MODELE A BILAN COMPLET"'
+'2="MODELE A BILAN COMPLET"';
+'3="FORMULE LINEARISEE SANS LES GLACES"';
+'4="FORMULE LINEARISEE AVEC LES GLACES"';
+'5="MODELE A BILAN COMPLET AVEC LES GLACES"'
 CHOIX1=
 '0="NO MODEL"';
 '1="LINEARISED FORMULA AT THE FREE SURFACE"';
-'2="MODEL WITH COMPLETE BALANCE"'
+'2="MODEL WITH COMPLETE BALANCE"';
+'3="LINEARISED FORMULA WITHOUT ICE"';
+'4="LINEARISED FORMULA WITH ICE"';
+'5="MODEL WITH COMPLETE BALANCE WITH ICE"'
 RUBRIQUE = 'PARAMETRES PHYSIQUES'
 RUBRIQUE1 = 'PHYSICAL PARAMETERS'
 NIVEAU = 2
@@ -1340,7 +1356,69 @@ Voir GLM.'
 AIDE1 = 'Formula to be chosen to compute the atmospheric radiation.
 See GLM.'
 /
-/ AED2
+/
+/      DEGRADATION
+/
+NOM = 'LOI DE DEGRADATION DES TRACEURS'
+NOM1 = 'LAW OF TRACERS DEGRADATION'
+TYPE = INTEGER
+INDEX = 111
+TAILLE = 2
+DEFAUT = 0;0
+DEFAUT1 = 0;0
+MNEMO = 'LOITRAC'
+CHOIX =
+'0="PAS DE DEGRADATION"';
+'1="LOI EN F(T90)"'
+CHOIX1 =
+'0="NO DEGRADATION"';
+'1="F(T90) LAW"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'TRACEURS';'DEGRADATION';''
+RUBRIQUE1 =
+'TRACERS';'DEGRADATION';''
+NIVEAU = 0
+AIDE =
+'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
+pas de prise en compte, 1 si loi 1, ... Pour chaque valeur entree, un
+nom de traceur correspondant doit etre present dans NOMS DES TRACEURS,
+au quel sera applique la loi.'
+AIDE1 =
+'Take in account a law for tracers decrease. Value 0 if not taken into
+account, 1 if law 1, ... For each value entered, a corresponding name
+should be present in the keyword NAMES OF TRACERS, so that the decrease
+law is applied to the correct tracer(s).'
+/
+NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
+NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'
+TYPE = REAL
+INDEX = 78
+TAILLE = 2
+MNEMO = 'COEF1TRAC'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'TRACEURS';'DEGRADATION';''
+RUBRIQUE1 =
+'TRACERS';'DEGRADATION';''
+NIVEAU = 0
+AIDE =
+'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
+correspondance avec NOMS DES TRACEURS and l aide du mot cle LOI DE
+DEGRADATION DES TRACEURS'
+AIDE1 =
+'Coefficient 1 of law for tracers decrease. Check also the relation
+between the keywords NAMES OF TRACERS and LAW OF TRACERS DEGRADATION'
+/
+/
+/-------------------------------------------------------------------------------
+/
+/  LIBRARY AED2
+/
+/-------------------------------------------------------------------------------
+/
 /
 NOM = 'FICHIER DES PARAMETRES AED2'
 NOM1 = 'AED2 STEERING FILE'
