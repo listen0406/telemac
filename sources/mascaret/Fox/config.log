@@ -425,7 +425,7 @@ configure: failed program was:
 |       END PROGRAM TESTABORT
 | 
 configure:5794: $FC $ac_link_obj_flag""conftest$ac_exeext $FCFLAGS $LDFLAGS $FCFLAGS_SRCEXT conftest.$ac_ext $LIBS >&5
-/tmp/ccuO1jVR.o: In function `main':
+/tmp/cc97UkMq.o: In function `main':
 conftest.f:(.text.startup+0x1d): undefined reference to `abort__'
 collect2: error: ld returned 1 exit status
 configure:5800: $? = 1

@@ -11,6 +11,9 @@ api_run_t3d.f\
 api_instance_art.f\
 api_handle_var_art.f\
 api_run_art.f\
+api_instance_wac.f\
+api_handle_var_wac.f\
+api_run_wac.f\
 api_coupling.f\
 api_run_sis.f\
 api_interface.f\
