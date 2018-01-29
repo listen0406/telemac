@@ -159,7 +159,7 @@
 !
         CALL PRINT_HEADER(CODE3,CODE1)
 !
-      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
+      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3,DUMMY,DUMMY)
 !
 !-----------------------------------------------------------------------
 !
