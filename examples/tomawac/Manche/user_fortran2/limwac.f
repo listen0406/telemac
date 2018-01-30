@@ -258,23 +258,23 @@
           NENR=2
         ENDIF
       ELSE
-        IF (NPCLI.NE.0) THEN
-          IF (AT.GT.AT2) THEN
-          AT1=AT2
-          CALL OV('X=Y     ', CL1 , CL2 , CL1 , C , 300*NPCLI)
-          PRINT*,'NOUVEL ENREGISTREMENT LIMWAC'
-          READ(NFO1,3000) AT2
-          NENR=NENR+1
-          ATT=AT2
-          CALL TEMP(AT2,ATT,DDC)
-          IF (AT2.LT.AT) THEN
-            PRINT*,'LIMWAC : ON SAUTE 2 ENREGISTREMENT',AT,AT2
-            CALL PLANTE(0)
-          ENDIF
-          DO 70 IP=1,NPCLI
-            READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
-70        CONTINUE
-        ENDIF
+         IF (NPCLI.NE.0) THEN
+            IF (AT.GT.AT2) THEN
+            AT1=AT2
+            CALL OV('X=Y     ', CL1 , CL2 , CL1 , C , 300*NPCLI)
+            PRINT*,'NOUVEL ENREGISTREMENT LIMWAC'
+            READ(NFO1,3000) AT2
+            NENR=NENR+1
+            ATT=AT2
+            CALL TEMP(AT2,ATT,DDC)
+            IF (AT2.LT.AT) THEN
+               PRINT*,'LIMWAC : ON SAUTE 2 ENREGISTREMENT',AT,AT2
+               CALL PLANTE(0)
+            ENDIF
+            DO 70 IP=1,NPCLI
+               READ(NFO1,4000) ((CL2(I,IFF,IP),I=1,NPLAN),IFF=1,NF)
+70          CONTINUE
+         ENDIF
       ENDIF
       COEF=(AT-AT1)/(AT2-AT1)
       DO 5 IP=1,NPCLI-1
@@ -289,9 +289,9 @@
               IF (LIFBOR(IPTFR).EQ.KENT) THEN
                 COEF2=REAL(IPTFR-NBM)/REAL(NBP-NBM)
                 FCL1=CL1(IPLAN,IFF,IFRM)+COEF2*
-     &              (CL1(IPLAN,IFF,IFRP)-CL1(IPLAN,IFF,IFRM))
+     *              (CL1(IPLAN,IFF,IFRP)-CL1(IPLAN,IFF,IFRM))
                 FCL2=CL2(IPLAN,IFF,IFRM)+COEF2*
-     &              (CL2(IPLAN,IFF,IFRP)-CL2(IPLAN,IFF,IFRM))
+     *              (CL2(IPLAN,IFF,IFRP)-CL2(IPLAN,IFF,IFRM))
                 FBOR(IPTFR,IPLAN,IFF)=FCL1+(FCL2-FCL1)*COEF
               ENDIF
 30          CONTINUE
@@ -301,7 +301,7 @@
       ENDIF
 1000  FORMAT(I5)
 2000  FORMAT(21I5)
-3000  FORMAT(F9.1)
+3000  FORMAT(f9.1)
 4000  FORMAT(5G16.7)
 !     ===========================================================
 !     END OF USER MODIFICATIONS
@@ -345,7 +345,7 @@
                         SUBROUTINE TEMP
 !                       ***************
 !
-     &(TV ,DAT,DDC)
+     *(TV ,DAT,DDC)
 !
 !***********************************************************************
 !  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
@@ -407,7 +407,7 @@
       MDT =MDT-100*ADT
 !
       TV=((((ADT-ADC)*365+(JDT+NJDM(MDT)-JDC-NJDM(MDC)))*24 +
-     &     HDT-HDC)*60 + MNDT-MNDC)*60
+     *     HDT-HDC)*60 + MNDT-MNDC)*60
 !
       RETURN
       END
