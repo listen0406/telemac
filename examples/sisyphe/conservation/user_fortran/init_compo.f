@@ -57,10 +57,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SISYPHE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,20 +70,22 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J
+      INTEGER I,J,K
       DOUBLE PRECISION EPAI
 !
 !-----------------------------------------------------------------------
 !
       DO J=1,NPOIN
 !
-!       BY DEFAULT : UNIFORM BED COMPOSITION
-!
-        NCOUCHES(J) = 1
-        DO I = 1, NSICLA
-          AVAIL(J,1,I) = AVA0(I)
+        NCOUCHES(J) = NOMBLAY
+        DO K=1,NOMBLAY
+          DO I = 1, NSICLA
+            AVAIL(J,K,I) = AVA0(I)
+          ENDDO
         ENDDO
         ES(J,1) = ZF%R(J)-ZR%R(J)
+!  LAST LAYER IS ZERO IN ORDER TO HAVE ONLY 1 LAYER
+        ES(J,2) = 0.D0
 !
 !  TO BE FILLED BY THE USER
 !      NCOUCHES(J) = 10
@@ -110,7 +112,7 @@
 !     THE FORMULA USED HERE ZR+SED. HEIGHT = ZF CAN BE USED TO GIVE THE
 !     HEIGHT OF THE LAST LAYER.
 !
-      DO J=1,NPOIN
+      DO J=1,MESH%NPOIN
         EPAI=0.D0
         DO I=1,NCOUCHES(J)
           EPAI=EPAI+ES(J,I)
