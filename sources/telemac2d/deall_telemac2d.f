@@ -67,7 +67,9 @@
       DEALLOCATE(FLUTSOR)
       DEALLOCATE(FLUTENT)
 !     LOGICAL
-      DEALLOCATE(YASMI)
+      IF(NTRAC.GT.0) THEN
+         IF(ALLOCATED(YASMI)) DEALLOCATE(YASMI)
+      END IF
 !
 !     Deallocating all the blocks first
 !
