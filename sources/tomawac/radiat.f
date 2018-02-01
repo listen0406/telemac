@@ -2,8 +2,8 @@
                      SUBROUTINE RADIAT
 !                    *****************
 !
-     &     ( FX1    , FY1, XK1   ,FS, CG1   ,
-     &  CGSUC1,DSXXDX, DSXYDX, DSXYDY, DSYYDY )
+     &     ( FX1    , FY1, XK1   ,FS, CG1,
+     &  CGSUC1,DSXXDX, DSXYDX, DSXYDY, DSYYDY)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -53,6 +53,11 @@
 !+        V7P0
 !+   Cancellation of radiation stresses below a given depth hmin.
 !
+!history T. Fouquet (made by C Raoul) 
+!        01/02/2018
+!        V7P3
+!        Forces calculated in spherical coordinates
+!                     
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CG1            |-->| DISCRETIZED GROUP VELOCITY
 !| CGSUC1         |<--| WORK TABLE
@@ -72,15 +77,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-!
-! TF:
-!    TRUC : On indexe par un les variables rentrantes car on les aurait aussi par
-!    declaration tomawac.  CG1, XK1, CGSUC1, et  FX1,FY1 ne devraient pas venir par l'appel
-!    On peut faire plus propre mais il y a peut être qqchse de caché !!!
-!    TRICK: variables CG1, XK1, CGSUC1, and  FX1,FY1 should come from declaration_telemac
-!    without the index 1 and not from the call. we could make it cleaner
-!    but there night be something hidden.
-
       USE DECLARATIONS_TOMAWAC
 !
       USE INTERFACE_TOMAWAC, EX_RADIAT => RADIAT
@@ -134,7 +130,7 @@
         SISI=SINTET(JP)**2
         SICO=SINTET(JP)*COSTET(JP)
         DO JF=1,NF
-          COEF=GRAVIT*DFREQ(JF)*DTETAR
+          COEF=GRAVIT*DFREQ(JF)*DTETAR          
           DO IP=1,NPOIN2
             COEF2=COEF*FS(IP,JP,JF)
             SXX(IP)=SXX(IP)+(CGSUC1(IP,JF)*(1.D0+SISI)-0.5D0)*COEF2
@@ -152,49 +148,81 @@
       CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,
      &            ST0,ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &            ASSPAR=.TRUE.)
-      CALL OS('X=1/Y   ', X=ST0, Y=ST0)
+      CALL OS('X=1/Y   ',X=ST0,Y=ST0)
 !
 !     DERIVATIVE IN X
 !
-      CALL OV('X=Y     ', X=T4, Y=SXX, DIM1=NPOIN2)
+      CALL OV('X=Y     ',T4,SXX,T3,C,NPOIN2)
+
       CALL VECTOR
      & (ST1,'=','GRADF          X',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=Y     ', X=T4, Y=SXY, DIM1=NPOIN2)
+      CALL OV('X=Y     ',T4,SXY,T3,C,NPOIN2)
       CALL VECTOR
      & (ST2,'=','GRADF          X',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=YZ    ', X=DSXXDX, Y=T1, Z=T0, DIM1=NPOIN2)
-      CALL OV('X=YZ    ', X=DSXYDX, Y=T2, Z=T0, DIM1=NPOIN2)
+      CALL OV('X=YZ    ',DSXXDX, T1, T0, C, NPOIN2)
+      CALL OV('X=YZ    ',DSXYDX, T2, T0, C, NPOIN2)
 !
 !     DERIVATIVE IN Y
 !
-      CALL OV('X=Y     ', X=T4, Y=SYY, DIM1=NPOIN2)
+      CALL OV('X=Y     ',T4,SYY,T3,C,NPOIN2)
       CALL VECTOR
      & (ST1,'=','GRADF          Y',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=Y     ', X=T4, Y=SXY, DIM1=NPOIN2)
+      CALL OV('X=Y     ',T4,SXY,T3,C,NPOIN2)
       CALL VECTOR
      & (ST2,'=','GRADF          Y',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=YZ    ', X=DSYYDY, Y=T1, Z=T0, DIM1=NPOIN2)
-      CALL OV('X=YZ    ', X=DSXYDY, Y=T2, Z=T0, DIM1=NPOIN2)
+      CALL OV('X=YZ    ',DSYYDY, T1, T0, C, NPOIN2)
+      CALL OV('X=YZ    ',DSXYDY, T2, T0, C, NPOIN2)
 !
 !     COMPUTES THE DRIVING FORCES FOR WAVE-INDUCED CURRENTS
+
+      IF (.NOT.SPHE) THEN
+!                               +-----------------------------+
+!.............................. ! CARTESIAN COORDINATE SYSTEM !
+!                               +-----------------------------+
+        DO IP=1,NPOIN2
+          IF(DEPTH(IP).GE.HMIN) THEN
+            FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))/DEPTH(IP)
+            FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))/DEPTH(IP)
+          ELSE
+            FX1(IP)=0.D0
+            FY1(IP)=0.D0
+          ENDIF
+        ENDDO
 !
-      DO IP=1,NPOIN2
-        IF(DEPTH(IP).GE.HMIN) THEN
-          FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))/DEPTH(IP)
-          FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))/DEPTH(IP)
-        ELSE
-          FX1(IP)=0.D0
-          FY1(IP)=0.D0
-        ENDIF
-      ENDDO
+      ELSE
+!                               +-----------------------------+
+!.............................. ! SPHERICAL COORDINATE SYSTEM !
+!                               +-----------------------------+
+        DO IP=1,NPOIN2
+           TRA31(IP)=1.0D0/COSF(IP)
+        ENDDO   
+        CALL OV('X=CYZ    ',DSXXDX, DSXXDX, TRA31, SR, NPOIN2)
+        CALL OV('X=CYZ    ',DSXYDX, DSXYDX, TRA31, SR, NPOIN2)
+        CALL OV('X=CY     ',DSYYDY, DSYYDY, DSYYDY, SR, NPOIN2)
+        CALL OV('X=CY     ',DSXYDY, DSXYDY, DSXYDY, SR, NPOIN2)
+
+        DO IP=1,NPOIN2
+          IF(DEPTH(IP).GE.HMIN) THEN
+            FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))*GRADEG/DEPTH(IP)
+            FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))*GRADEG/DEPTH(IP)
+          ELSE
+            FX1(IP)=0.D0
+            FY1(IP)=0.D0
+          ENDIF
+        ENDDO
+      ENDIF
+
+
+!
+
 !
 !-----------------------------------------------------------------------
 !
