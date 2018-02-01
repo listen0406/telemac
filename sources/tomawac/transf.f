@@ -80,8 +80,8 @@
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
-      INTEGER          IP    , JP    , JF    , NEWM  , NEWM1 , KH
-      DOUBLE PRECISION F0    , UK    , AUXI , Y(1) , Z
+      INTEGER          IP    , JP    , JF   , NEWM  , NEWM1 , KH
+      DOUBLE PRECISION F0    , UK    , AUXI , Z
       DOUBLE PRECISION FNEW  , UNSLRF
       LOGICAL          IMP
 !

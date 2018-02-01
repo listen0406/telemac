@@ -109,7 +109,10 @@
 
 !-----------------------------------------------------------------------
 !
-      IF(PART.LE.2) THEN
+      IF(PART.EQ.WAC_FULL_RUN.OR.
+     &   PART.EQ.WAC_CPL_INIT.OR.
+     &   PART.EQ.WAC_CPL_RUN.OR.
+     &   PART.EQ.WAC_API_INIT) THEN
 #if defined COMPAD
       CALL AD_TOMAWAC_BEGIN
       CALL AD_TOMAWAC_INITIALISATION_BEGIN
@@ -141,7 +144,7 @@
      &      'NIT_TEL',CPL_WAC_DATA%NIT_TEL,'DONTEL',DONTEL
         ENDIF
       ENDIF
-      IF(PART.EQ.0.OR.PART.EQ.1) THEN
+      IF(PART.EQ.WAC_CPL_INIT.OR.PART.EQ.WAC_CPL_RUN) THEN
         IF(MAREE.OR.COUSTA.OR.DONTEL) THEN
            IF(LNG.EQ.1) THEN
              WRITE(LU,*) ''
@@ -210,7 +213,8 @@
 !         SPECTRA WILL NEED TO BE READ
 !
       IF((WAC_FILES(LEOWXY)%NAME(1:1).NE.' ').AND.
-     &   ((PART.LE.0).OR.(PART.GE.2)))THEN
+     &   (PART.EQ.WAC_FULL_RUN.OR.PART.EQ.WAC_CPL_INIT.OR.
+     &     PART.EQ.WAC_API_INIT.OR.PART.EQ.WAC_API_RUN))THEN
         IF(DEBUG.GT.0)
      &  WRITE(LU,*)'CALLING READ_SPECTRA_COORDS FOR PRINTOUT'
         CALL READ_SPECTRA_COORDS(WAC_FILES(LEOWXY)%LU,
@@ -225,7 +229,8 @@
 !         SPECTRA WILL NEED TO BE READ
 !
       IF((WAC_FILES(LEOIXY)%NAME(1:1).NE.' ').AND.
-     &   ((PART.LE.0).OR.(PART.GE.2)))THEN
+     &   (PART.EQ.WAC_FULL_RUN.OR.PART.EQ.WAC_CPL_INIT.OR.
+     &     PART.EQ.WAC_API_INIT.OR.PART.EQ.WAC_API_RUN))THEN
         IF(DEBUG.GT.0)
      &  WRITE(LU,*)'CALLING READ_SPECTRA_COORDS FOR IMPOSED SPECTRA'
         CALL READ_SPECTRA_COORDS(WAC_FILES(LEOIXY)%LU,
@@ -240,14 +245,16 @@
 !
 !COUPLAGE TELEMAC-TOMAWAC : initialisation
 !
-      IF(PART.LE.0.OR.PART.EQ.2) THEN
+      IF(PART.EQ.WAC_FULL_RUN.OR.PART.EQ.WAC_CPL_INIT.OR.
+     &   PART.EQ.WAC_API_INIT) THEN
         CALL WAC_INIT (
      &    PART,TV1,TV2,TC1,TC2,TM1,TM2,NVHMA,
      &    NVCOU,NVWIN,NBD,IMPRES,DEBRES,DATE,TIME)
       ENDIF
+      ENDIF ! PART.LE.2
 !
 !COUPLAGE TELEMAC-TOMAWAC
-      IF(PART.NE.0) THEN
+      IF(PART.NE.WAC_CPL_INIT) THEN
 !
 !Preparation au couplage : on calcule le nombre de cycle
 ! de la boucle en temps, selon la duree du pas de temps dans
@@ -255,7 +262,7 @@
 ! On assigne a DUMMY la valeur originaire du nombre de pas
 ! de temps specifie dans le fichier .cas de Tomawac.
 !
-      IF(PART.EQ.1) THEN
+      IF(PART.EQ.WAC_CPL_RUN) THEN
         AT=CPL_WAC_DATA%AT_TEL
         DUMMY=NIT
 !       IF(DT.GE.CPL_WAC_DATA%DT_TEL) NIT=1
@@ -291,7 +298,6 @@
 !         de temps effectifs de TOMAWAC. La variable LT_WAC
 !         compte les pas de temps de chaque boucle, meme
 !         quand TOMAWAC est appele par TELEMAC
-      ENDIF ! PART.LE.2
 !
 !=====C
 !  11 C BOUCLE EN TEMPS PRINCIPALE.
@@ -360,13 +366,13 @@
 !     THEY ARE UPDATED HERE.
 !
       IF(MAREE.AND.LT.EQ.LT1.OR.
-     &   (PART.EQ.1.AND.LT_WAC.EQ.1)) THEN
+     &   (PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.1)) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CORMAR'
         CALL CORMAR(AT,LT,TC1,TC2,TM1,TM2,
      &              NVHMA,NVCOU,PART,CPL_WAC_DATA%U_TEL,
      &              CPL_WAC_DATA%V_TEL,CPL_WAC_DATA%H_TEL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CORMAR'
-          IF(THRESHOLD) THEN
+        IF(THRESHOLD) THEN
           DO IP=1,NPOIN2
             IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
           ENDDO
@@ -374,7 +380,7 @@
           DO IP=1,NPOIN2
             IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=PROMIN
           ENDDO
-          ENDIF
+        ENDIF
 !
 !......11.3.1 PREPARING PROPAGATION (METHOD OF CHARACTERISTICS).
 !
@@ -396,14 +402,15 @@
      &   SSHZ,   SSHF,   ELT,    ETA,   FRE,  DEPTH, DZHDT,
      &   DZX,    DZY,    UC,     VC,    DUX,  DUY,   DVX,
      &   DVY,    XK,     CG,     COSF,  TGF,  ITR01, NPOIN3,
-     &   NPOIN2, NELEM2, NPLAN,  NF,    COURAN.OR.PART.EQ.1,
+     &   NPOIN2, NELEM2, NPLAN,  NF,    COURAN.OR.PART.EQ.WAC_CPL_RUN,
      &   SPHE,   PROINF, PROMIN, MESH,  MESH3D, MESH%IKLE,
      &   TB,     IELM3,  ISUB )
 !Fin COUPLAGE
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 2'
         ENDIF
       ENDIF
-!Fin cycle IF((MAREE.AND.LT.EQ.LT1).OR.(PART.EQ.1.AND.LT_WAC.EQ.1))
+!Fin cycle IF((MAREE.AND.LT.EQ.LT1).OR.
+!             (PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.1))
 !------------------------------------------------------------------
 !V6P2 Diffraction : diffraction term calculation
       IF(DIFFRA.GT.0) THEN
@@ -419,7 +426,8 @@
      & ( STSDER, STSTOT, SCT,    DT,    STETA, COSTET, SINTET,
      &   FREQ,   IKLE2,  IBOR,   TRA01, SSHP1, SSHZ,   ELT,
      &   ETA,    DEPTH,  DZX,    DZY,   XK,    CG,     ITR01,
-     &   NPOIN3, NPOIN2, NELEM2, NPLAN, NF,    COURAN.OR.PART.EQ.1,
+     &   NPOIN3, NPOIN2, NELEM2, NPLAN, NF,
+     &   COURAN.OR.PART.EQ.WAC_CPL_RUN,
      &   SPHE,   PROINF, A,      DFREQ, F,     CCG,    DIV, DELTA,
      &   DDX,    DDY,    F2DIFM, NBOR,  NPTFR, XKONPT, RX,
      &   RY,     RXX,    RYY,    NEIGB, NB_CLOSE,DIFFRA,MAXNSP,
@@ -436,7 +444,8 @@
         CALL IMPR(LISPRD,LT,AT,LT,5)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PROPA',LT
         CALL PROPA(F, B,      SSHP1, SSHZ, SSHF, ELT, ETA, FRE,
-     &      IKLE_EXT, NPOIN3, NPOIN2,NPLAN,NF,   COURAN.OR.PART.EQ.1,
+     &      IKLE_EXT, NPOIN3, NPOIN2,NPLAN,NF,
+     &      COURAN.OR.PART.EQ.WAC_CPL_RUN,
 !                                               WORK ARRAYS HERE
      &      TSDER,    STSTOT, ITR01, T3_01,T3_02,ISUB, MESH3D)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PROPA'
@@ -546,7 +555,7 @@
 !.....11.7 PASSAGE EN FREQUENCE ABSOLUE.
 !     """""""""""""""""""""""""""""""""""""""""""""
 !
-        IF(COURAN.OR.PART.EQ.1) THEN
+        IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
           CALL TRANSF
 !         WORK ARRAY UNTIL CALL ECRSPE BELOW
@@ -559,7 +568,7 @@
 !.....11.9 IMPRESSION (EVENTUELLE) DES VARIABLES SUR LE MAILLAGE 2D.
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE DUMP2D'
-        IF(COURAN.OR.PART.EQ.1) THEN
+        IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
           CALL DUMP2D(TSTOT, NPOIN3*NF)
         ELSE
           CALL DUMP2D(F, NPOIN3*NF)
@@ -579,7 +588,7 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE ECRSPE'
         IREC = (LT - GRADEB)/GRAPRD
-        IF(COURAN.OR.PART.EQ.1) THEN
+        IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
           CALL ECRSPE(TSTOT, TETA,  NPLAN, FREQ, NF, NF, NPOIN2, AT,
      &                IREC,  TSDER, NOLEO, NPLEO,
      &                WAC_FILES(WACLEO)%LU, WAC_FILES(WACLEO)%FMT,
@@ -601,7 +610,7 @@
 !     RADIATION STRESSES COMPUTED HERE FOR TELEMAC INDEPENDENTLY
 !     OF THE PRINTS TO RESULT FILE, WHICH IS NOT MANDATORY
 !
-      IF(PART.EQ.1.AND.LT_WAC.EQ.NIT) THEN
+      IF(PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.NIT) THEN
 !       STSTOT WORK ARRAY (ABSOLUTE FREQUENCY) IN ALL THIS IF BLOCK
         CALL TRANSF(TSTOT, F,     FREQ, DFREQ, COSTET, SINTET, UC, VC,
      &              XK,    ITR11, ITR12,ITR13, TRA31,  TRA32,  NPOIN2,
@@ -671,7 +680,7 @@
 !
 !COUPLAGE TELEMAC-TOMAWAC : reset de la variable NIT (nombre
 !         de pas de temps de TOMAWAC indique dans la fichier .cas)
-      IF(PART.EQ.1) NIT=DUMMY
+      IF(PART.EQ.WAC_CPL_RUN) NIT=DUMMY
       IF(PRESENT(NIT_ORI)) THEN
         TOTAL_ITER = NIT_ORI
       ELSE
@@ -685,8 +694,9 @@
           CALL IMPR(LISPRD,NIT,AT,NIT,6)
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SOR3D'
           CALL SOR3D(F,  NPLAN, NF, NPOIN2, AT, UC, VC,
-     &               UV, VV, DEPTH, VENT, COURAN.OR.PART.EQ.1,
-     &               MAREE.OR.PART.EQ.1,  TITCAS, WAC_FILES(WACRBI)%LU,
+     &               UV, VV, DEPTH, VENT, COURAN.OR.PART.EQ.WAC_CPL_RUN,
+     &               MAREE.OR.PART.EQ.WAC_CPL_RUN,
+     &               TITCAS, WAC_FILES(WACRBI)%LU,
      &               WAC_FILES(WACRBI)%FMT, TSDER, MESH3D)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOR3D'
         ENDIF
