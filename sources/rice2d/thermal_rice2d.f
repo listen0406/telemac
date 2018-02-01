@@ -358,6 +358,8 @@
       DOUBLE PRECISION :: AA, ALPHA,ALPHR,ALPHS,ALHA
       DOUBLE PRECISION R,BB,AMO,AM,CR,DELTA,EO,ET,HRIS,HSS,
      &  PAPO,PHISO,PHRR,PHS,RHS1,RHS2,SIA,ALR,HS1,HS2,HSET
+
+      INTRINSIC AMAX1
 !
 !-----------------------------------------------------------------------
 !
@@ -462,7 +464,7 @@
         IF (PHCL.EQ.0.) THEN
          PHRR=0.
         ELSE  ! ESTIMATE REFLECTIVITY OF OPEN WATER SURFACE
-         CR = AMAX1(1. - PHRI / PHCL,0.0)  ! (4.25) - CLOUDINESS RATIO
+         CR = AMAX1(REAL(1. - PHRI / PHCL),0.0)  ! (4.25) - CLOUDINESS RATIO
          AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
          BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
          ALR = AA * ALPHA ** BB ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
