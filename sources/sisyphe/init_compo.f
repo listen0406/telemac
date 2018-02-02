@@ -5,7 +5,7 @@
      &(NCOUCHES)
 !
 !***********************************************************************
-! SISYPHE   V7P2
+! SISYPHE   V7P3
 !***********************************************************************
 !
 !brief    INITIAL FRACTION DISTRIBUTION, STRATIFICATION,
@@ -52,6 +52,10 @@
 !+        V7P2
 !+   Checking coherence of data: ZR+sediment height=ZF
 !
+!history  R.KOPMANN (BAW)
+!+        30/01/2018
+!+        V7P2 
+!+   Correct initialisation of all layers and consistency with cas-file by default
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NCOUCHES       |-->| NUMBER OF LAYER FOR EACH POINT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -70,8 +74,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J
-      DOUBLE PRECISION EPAI
+      INTEGER I,J,K
+      DOUBLE PRECISION EPAI,HEIGHT
 !
 !-----------------------------------------------------------------------
 !
@@ -79,12 +83,20 @@
 !
 !       BY DEFAULT : UNIFORM BED COMPOSITION
 !
-        NCOUCHES(J) = 1
-        DO I = 1, NSICLA
-          AVAIL(J,1,I) = AVA0(I)
-        ENDDO
-        DO I=1,NCOUCHES(J)
-          ES(J,I)=(ZF%R(J)-ZR%R(J))/NCOUCHES(J)
+        NCOUCHES(J) = NOMBLAY
+        DO K = 1, NOMBLAY
+          DO I = 1, NSICLA
+            AVAIL(J,K,I) = AVA0(I)
+          ENDDO
+        END DO
+        ES(J,1) = MIN(ELAY0,(ZF%R(J)-ZR%R(J)))
+        DO K = 2, NOMBLAY
+          HEIGHT = (ZF%R(J)-ZR%R(J)-ELAY0)
+          IF(HEIGHT.GT.0.D0) THEN
+            ES(J,K)=HEIGHT/(NOMBLAY-1)
+          ELSE
+            ES(J,K) = 0.D0
+          ENDIF
         ENDDO
 !
 !  TO BE FILLED BY THE USER
