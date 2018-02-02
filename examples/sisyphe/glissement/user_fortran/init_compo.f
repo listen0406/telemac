@@ -65,7 +65,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I , J
+      INTEGER I , J, K
+      DOUBLE PRECISION HEIGHT, EPAI
 !
 !-----------------------------------------------------------------------
 !
@@ -73,37 +74,60 @@
 !
 !       BY DEFAULT : UNIFORM BED COMPOSITION
 !
-        NCOUCHES(J) = 1
-        DO I = 1, NSICLA
-          AVAIL(J,1,I) = AVA0(I)
-        ENDDO
+        NCOUCHES(J) = NOMBLAY
+        DO K=1,NOMBLAY
+          DO I = 1, NSICLA
+            AVAIL(J,K,I) = AVA0(I)
+          ENDDO
+        END DO
 
         AVAIL(J,1,1)=       0.2D0*MESH%X%R(J) /16.D0
         AVAIL(J,1,2)=       0.6D0*MESH%X%R(J) /16.D0
         AVAIL(J,1,3)=(16.D0-0.8D0*MESH%X%R(J))/16.D0
 
-!
-!  TO BE FILLED BY THE USER
-!      NCOUCHES(J) = 10
-!      ES(J,1) = 1.D0
-!      ES(J,2) = 1.D0
-!      ES(J,3) = 1.D0
-!      ES(J,4) = 1.D0
-!      ES(J,5) = 1.D0
-!      ES(J,6) = 1.D0
-!      ES(J,7) = 1.D0
-!      ES(J,8) = 1.D0
-!      ES(J,9) = 1.D0
-!        DO I = 1, NSICLA
-!          DO K = 1, NCOUCHES(J)
-!          AVAIL(J,K,I) = AVA0(I)
-!          ENDDO
-!        ENDDO
-!
+        ES(J,1) = MIN(ELAY0,ZF%R(J)-ZR%R(J))
+        DO K = 2, NOMBLAY
+          HEIGHT = (ZF%R(J)-ZR%R(J)-ELAY0)
+          IF(HEIGHT.GT.0.D0) THEN
+            ES(J,K)=HEIGHT/(NOMBLAY-1)
+          ELSE
+            ES(J,K) = 0.D0
+          ENDIF
+        ENDDO
+
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
+
+!     CHECKING THE CONSISTENCY OF DATA                                                                                     
+!     THE FORMULA USED HERE ZR+SED. HEIGHT = ZF CAN BE USED TO GIVE THE                                                    
+!     HEIGHT OF THE LAST LAYER.                                                                                            
+!                                                                                                                          
+      DO J=1,MESH%NPOIN
+        EPAI=0.D0
+        DO I=1,NCOUCHES(J)
+          EPAI=EPAI+ES(J,I)
+        ENDDO
+        IF(ABS(ZR%R(J)+EPAI-ZF%R(J)).GT.1.D-6) THEN
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'INIT_COMPO, ERREUR :'
+            WRITE(LU,*) 'ZR+EPAISSEUR=',ZR%R(J)+EPAI
+            WRITE(LU,*) 'ZF=',ZF%R(J),' ZR=',ZR%R(J),' EPAISSEUR=',EPAI
+            WRITE(LU,*) 'AU POINT ',J
+          ELSE
+            WRITE(LU,*) 'INIT_COMPO, ERROR:'
+            WRITE(LU,*) 'ZR+SEDIMENT HEIGHT=',ZR%R(J)+EPAI
+            WRITE(LU,*) 'ZF=',ZF%R(J),' ZR=',ZR%R(J),
+     &                  ' SEDIMENT HEIGHT=',EPAI
+            WRITE(LU,*) 'AT POINT ',J
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDDO
+
+
       RETURN
       END
 
