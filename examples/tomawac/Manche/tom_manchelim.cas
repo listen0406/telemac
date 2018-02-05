@@ -5,7 +5,7 @@
 /--------------------------------------------------------------------
 /     FICHIERS
 /--------------------------------------------------------------------
- FORTRAN FILE = 'limwac.f'
+ FORTRAN FILE = 'user_fortran2'
  GEOMETRY FILE = 'geo_spherique.slf'
  BOUNDARY CONDITIONS FILE = 'manche.cl'
  BINARY WINDS FILE = 'vents.slf'
