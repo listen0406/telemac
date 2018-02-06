@@ -58,6 +58,9 @@ INITIAL ELEVATION        =2.
 /---------------------------------------------------------------------
 /
 NUMBER OF TRACERS =2
+COUPLING WITH         = 'WAQTEL'
+WAQTEL STEERING FILE  = 'waq_trdec.cas'
+WATER QUALITY PROCESS = 17
 /
 /---------------------------------------------------------------------
 / PARAMETRES NUMERIQUES

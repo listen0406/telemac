@@ -25,9 +25,9 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-19,21-45,47-79,81-108,110-111
+/       1-19,21-45,47-108,110-111
 /  - REAL (REEL):
-/       1-66, 68-77
+/       1-77
 /  - LOGICAL (LOGIQUE):
 /       1-56
 /  - CHARACTER (CARACTERE):
@@ -6332,6 +6332,62 @@ AIDE1 =
 'Sets the amount of mass-lumping that is performed on
  the tracer.'
 /
+////////////////////////////////////////////////////////////////////////
+///// 7.8-DEGRADATION
+////////////////////////////////////////////////////////////////////////
+/
+NOM = 'LOI DE DEGRADATION DES TRACEURS'
+NOM1 = 'LAW OF TRACERS DEGRADATION'
+TYPE = INTEGER
+INDEX = 80
+TAILLE = 2
+DEFAUT = 0;0
+DEFAUT1 = 0;0
+MNEMO = 'LOITRAC'
+CHOIX =
+'0="PAS DE DEGRADATION"';
+'1="LOI EN F(T90)"'
+CHOIX1 =
+'0="NO DEGRADATION"';
+'1="F(T90) LAW"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'TRACEURS';'DEGRADATION';''
+RUBRIQUE1 =
+'TRACERS';'DEGRADATION';''
+NIVEAU = 0
+AIDE =
+'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
+pas de prise en compte, 1 si loi 1, ... Pour chaque valeur entree, un
+nom de traceur correspondant doit etre present dans NOMS DES TRACEURS,
+au quel sera applique la loi.'
+AIDE1 =
+'Take in account a law for tracers decrease. Value 0 if not taken into
+account, 1 if law 1, ... For each value entered, a corresponding name
+should be present in the keyword NAMES OF TRACERS, so that the decrease
+law is applied to the correct tracer(s).'
+/
+NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
+NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'
+TYPE = REAL
+INDEX = 67
+TAILLE = 2
+MNEMO = 'COEF1TRAC'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'TRACEURS';'DEGRADATION';''
+RUBRIQUE1 =
+'TRACERS';'DEGRADATION';''
+NIVEAU = 0
+AIDE =
+'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
+correspondance avec NOMS DES TRACEURS and l aide du mot cle LOI DE
+DEGRADATION DES TRACEURS'
+AIDE1 =
+'Coefficient 1 of law for tracers decrease. Check also the relation
+between the keywords NAMES OF TRACERS and LAW OF TRACERS DEGRADATION'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 8-PARTICLE TRANSPORT

@@ -109,7 +109,7 @@
 !
 !     CALLS THE REAL MAIN PROGRAM
 !
-      CALL WAC(-1, CODE)
+      CALL WAC(PART=-1,CODE=CODE)
 !
 !-----------------------------------------------------------------------
 !

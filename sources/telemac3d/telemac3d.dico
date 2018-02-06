@@ -25,9 +25,9 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-49,51-77,81-82,84-87,89-92,95-127     OUT OF 119
+/       1-49,51-78,81-82,84-87,89-92,95-127     OUT OF 120
 /  - REAL (REEL):
-/       1-6,8-36,51-67,71-72,77-107,119     OUT OF 86
+/       1-6,8-36,51-68,71-72,77-107,119     OUT OF 87
 /  - LOGICAL (LOGIQUE):
 /       1-2,5-22,31-34,51-51,61-61,70-72,75-87,90-93,118     OUT OF 47
 /  - CHARACTER (CARACTERE):
@@ -775,7 +775,7 @@ NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES 3D'
 NOM1 = 'VARIABLES FOR 3D GRAPHIC PRINTOUTS'
 TYPE = STRING
 INDEX = 2
-TAILLE = 4
+TAILLE = 1
 DEFAUT = 'Z;U;V;W'
 DEFAUT1 = 'Z;U;V;W'
 MNEMO = 'SORT3D'
@@ -914,7 +914,7 @@ NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES 2D'
 NOM1 = 'VARIABLES FOR 2D GRAPHIC PRINTOUTS'
 TYPE = STRING
 INDEX = 3
-TAILLE = 4
+TAILLE = 1
 DEFAUT = 'U;V;H;B'
 DEFAUT1 = 'U;V;H;B'
 MNEMO = 'SORT2D'
@@ -2829,7 +2829,7 @@ NOM = 'COEFFICIENT D''INFLUENCE DU VENT DEPENDANT DE LA VITESSE DU VENT'
 NOM1 = 'COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED'
 TYPE = LOGICAL
 INDEX = 22
-TAILLE = 0
+TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'FAIRACCU'
@@ -7296,7 +7296,7 @@ NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF TRACERS'
 TYPE = INTEGER
 INDEX = 66
-TAILLE = 2
+TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'OPTADV\_TR'
@@ -9042,6 +9042,60 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).'
 AIDE1 =
 'File for physical parameters of water quality processes
 (local ones of \telemac-TRACER not those of DELWAQ).'
+/
+NOM = 'LOI DE DEGRADATION DES TRACEURS'
+NOM1 = 'LAW OF TRACERS DEGRADATION'
+TYPE = INTEGER
+INDEX = 78
+TAILLE = 2
+DEFAUT = 0;0
+DEFAUT1 = 0;0
+MNEMO = 'LOITRAC'
+CHOIX =
+'0="PAS DE DEGRADATION"';
+'1="LOI EN F(T90)"'
+CHOIX1 =
+'0="NO DEGRADATION"';
+'1="F(T90) LAW"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'TRACEURS';'DEGRADATION';''
+RUBRIQUE1 =
+'TRACERS';'DEGRADATION';''
+NIVEAU = 0
+AIDE =
+'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
+pas de prise en compte, 1 si loi 1, ... Pour chaque valeur entree, un
+nom de traceur correspondant doit etre present dans NOMS DES TRACEURS,
+au quel sera applique la loi.'
+AIDE1 =
+'Take in account a law for tracers decrease. Value 0 if not taken into
+account, 1 if law 1, ... For each value entered, a corresponding name
+should be present in the keyword NAMES OF TRACERS, so that the decrease
+law is applied to the correct tracer(s).'
+/
+NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
+NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'
+TYPE = REAL
+INDEX = 68
+TAILLE = 2
+MNEMO = 'COEF1TRAC'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'TRACEURS';'DEGRADATION';''
+RUBRIQUE1 =
+'TRACERS';'DEGRADATION';''
+NIVEAU = 0
+AIDE =
+'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
+correspondance avec NOMS DES TRACEURS and l aide du mot cle LOI DE
+DEGRADATION DES TRACEURS'
+AIDE1 =
+'Coefficient 1 of law for tracers decrease. Check also the relation
+between the keywords NAMES OF TRACERS and LAW OF TRACERS DEGRADATION'
+/
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 9.4-DELWAQ
