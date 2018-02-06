@@ -64,4 +64,4 @@ MASS-LUMPING FOR DIFFUSION : 1.
 /************************************
 COUPLING WITH          = 'WAQTEL'
 WAQTEL STEERING FILE   = 'waq_steer.cas'
-WATER QUALITY PROCESS  = 5
+WATER QUALITY PROCESS  = 11
