@@ -10,8 +10,8 @@ nametrac_rice2d.f \
 nomvar_rice2d.f \
 point_rice2d.f \
 output_rice2d.f \
-source_rice2d.f \
 thermal_rice2d.f \
+source_rice2d.f \
 ad_get_rice2d.F \
 ad_set_rice2d.F \
 condice.f \
