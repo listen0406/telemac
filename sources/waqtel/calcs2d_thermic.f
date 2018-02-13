@@ -5,7 +5,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                        21/09/2014
+! WAQTEL   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
@@ -27,6 +27,12 @@
 !+        V7P3
 !+        TEXP and TIMP are now additive to account for a variety of
 !+        of sources / sinks on a given TRACER
+!
+!history  C.-T. PHAM
+!+        17/01/2018
+!+        V7P3
+!+        The calculation of P_VAP_SAT has been moved before used in
+!+        the calculation of PATMC
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
