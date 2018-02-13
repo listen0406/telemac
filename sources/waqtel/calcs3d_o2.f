@@ -6,7 +6,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                        21/02/2016
+! WAQTEL   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR O2 WAQ PROCESS FOR 3D CASE
@@ -103,7 +103,7 @@
       ELSE
         DO I=1,NPOIN2
           J=(NPLAN-1)*NPOIN2+I
-          CALL SATUR_O2(T21%R(J),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
+          CALL SATUR_O2(T21%R(I),FORMCS,TN%ADR(IND_T)%P%R(J),EPS)
         ENDDO
       ENDIF
 !
