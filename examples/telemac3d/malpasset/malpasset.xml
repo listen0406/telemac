@@ -83,21 +83,21 @@
       <v14 vars=":map" target="f3d_malpasset_charac_p2.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[3.E-1,1.E0,1.4E0,2.E-1,6.E-1])" />
+         fail="checkval(v15,[3.E-1,1.1E0,1.5E0,2.E-1,6.E-1])" />
    </cast>
    <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="5:T3DRES" />
       <v17 vars=":map" target="f3d_malpasset_charac_p2.slf" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v18,[3.E-1,1.E0,1.1E0,2.E-1,6.E-1])" />
+         fail="checkval(v18,[3.E-1,1.1E0,1.5E0,2.E-1,6.E-1])" />
    </cast>
    <cast xref="ref-cas-parall45" config="oneofall" time="[-1]" type="2d:">
       <v19 vars=":map" target="4:T3DRES" />
       <v20 vars=":map" target="5:T3DRES" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v21,[3.E-1,1.E0,1.1E0,2.E-1,4.E-1])" />
+         fail="checkval(v21,[3.E-1,1.1E0,1.5E0,2.E-1,4.E-1])" />
    </cast>
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="6:T3DRES" />
