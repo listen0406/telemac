@@ -707,13 +707,15 @@
 !
 !     standard du fichier de geometrie
 !
-      INTEGER STDGEO
+!     INTEGER STDGEO
 !
-      INTEGER LOGDES ,LOGPRE ,OPTBAN ,LVMAC
+!     INTEGER LOGDES ,LOGPRE
+!
+      INTEGER OPTBAN ,LVMAC
 !
 !     HYDRODYNAMIC CODE
 !
-      INTEGER HYDRO
+!     INTEGER HYDRO
 !
 !     MATRIX STORAGE
 !
