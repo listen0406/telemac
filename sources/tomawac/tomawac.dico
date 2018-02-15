@@ -5835,3 +5835,35 @@ frontieres imposees.'
 AIDE1 = 'Indicates whether source terms are taken into account on
 imposed boundaries.'
 
+
+NOM = 'CONDITION LIMITE AVANT LE PAS DE TEMPS'
+NOM1 = 'BOUNDARY CONDITION BEFORE TIME STEP'
+TYPE = LOGIQUE
+INDEX = 20
+MNEMO = 'AVANT'
+TAILLE= 0
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+NIVEAU = 1
+RUBRIQUE = 'INTERNAL'
+RUBRIQUE1 = 'INTERNAL'
+AIDE = 'Indique si on prend tient compte de la condition à la limite
+avant ou apres le pas de temps'
+AIDE1 = 'Indicates whether boundary condition is taken into account
+before or after time step'
+
+NOM = 'ECRETAGE POUR HAUTEUR PETITE'
+NOM1 = 'ECRET FOR SMALL HEIGHT'
+TYPE = LOGIQUE
+INDEX = 21
+MNEMO = 'ECRET'
+TAILLE= 0
+DEFAUT = .TRUE.
+DEFAUT1 = .TRUE.
+NIVEAU = 1
+RUBRIQUE = 'INTERNAL'
+RUBRIQUE1 = 'INTERNAL'
+AIDE = 'Indique si on ecrete la hauteur de vague pour les
+hauteurs d eau quasi nulle'
+AIDE1 = 'Indicates whether wave height is null for very
+small heigth of water'

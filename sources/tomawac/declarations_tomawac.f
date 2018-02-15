@@ -1292,7 +1292,7 @@
       DOUBLE PRECISION, TARGET :: AT
       INTEGER, TARGET :: LT
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-7
-      LOGICAL, PARAMETER :: AVANT = .FALSE.
+      LOGICAL AVANT 
 !     true limwac before at the beginning of the loop in time
       LOGICAL, PARAMETER :: DECALTETA = .FALSE.
 !     false epsilo =0
@@ -1302,7 +1302,7 @@
 !     AVANT=.FALSE.
 !     DECALTETA = .FALSE.
 !     THRESHOLD = .TRUE.
-      LOGICAL, PARAMETER :: ECRET = .TRUE.
+      LOGICAL ECRET
 !
       ! Coupling informations
       TYPE CPL_WAC_DATA_OBJ

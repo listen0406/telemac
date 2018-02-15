@@ -5,7 +5,7 @@
      &( F     , TETA  , NPLAN , FREQ  , NF    , NK    ,
      &  NPOIN2, AT    , LT    , AUXIL , NOLEO , NLEO  , NSCO,
      &  FMTSCO, NAMSCO, DEBRES, TITCAS, DATE  , TIME  , KNOLG , MESH,
-     &  NSPE  , TISPEF)
+     &  NSPE  , NAMSPE)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   15/06/2011
@@ -103,7 +103,7 @@
 !| TETA           |-->| DISRETIZED DIRECTION
 !| TIME           |-->| START TIME
 !| TITCAS         |-->| TITLE
-!| TISPEF         |-->| NAME OF THE 1D SPECTRA RESULTS FILE
+!| NAMSPE         |-->| NAME OF THE 1D SPECTRA RESULTS FILE
 !| NSPE           |-->| LOGICAL UNIT NUMBER FOR THE 1D SPECTRA FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -131,7 +131,7 @@
       CHARACTER(LEN=72), INTENT(IN)   :: TITCAS
       CHARACTER(LEN=8) , INTENT(IN)   :: FMTSCO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=144), INTENT(IN)  :: TISPEF,NAMSCO
+      CHARACTER(LEN=144), INTENT(IN)  :: NAMSPE,NAMSCO
       INTEGER, INTENT(IN)             :: NSPE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -276,7 +276,7 @@
      &           STRA31,STRA32) !
           ENDIF
 !
-          IF(TISPEF(1:1).NE.' ') THEN
+          IF(NAMSPE(1:1).NE.' ') THEN
             WRITE(NSPE,'(A1,A72)') '/', TITCAS
             WRITE(NSPE,'(I3)') NLEO
             DO ILEO=1,NLEO
@@ -290,7 +290,7 @@
 !
 !     RECORDS THE CURRENT TIME STEP
 !
-      IF (TISPEF(1:1).NE.' ') THEN
+      IF (NAMSPE(1:1).NE.' ') THEN
         IF(IPID.EQ.0) THEN
           IF(LNG.EQ.1) WRITE(NSPE,1007) AT
           IF(LNG.EQ.2) WRITE(NSPE,1008) AT
@@ -348,7 +348,7 @@
               CLOSE(ID,STATUS='DELETE')
             ENDDO
           ENDIF
-          IF (TISPEF(1:1).NE.' ') THEN
+          IF (NAMSPE(1:1).NE.' ') THEN
             DO JF=1,NF
               WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &             (F_INTF(ILEO,JF),ILEO=1,NLEO)
@@ -372,7 +372,7 @@
             CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
           ENDDO
         ENDIF
-        IF (TISPEF(1:1).NE.' ') THEN
+        IF (NAMSPE(1:1).NE.' ') THEN
           DO JF=1,NF
             WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &            (F_INTF(ILEO,JF),ILEO=1,NLEO)

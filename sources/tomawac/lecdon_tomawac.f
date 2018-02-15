@@ -461,6 +461,8 @@
       VEGETATION = MOTLOG( ADRESS(3, 17) )
       CHECK_MESH = MOTLOG( ADRESS(3, 18) )
       SOURCE_ON_BND = MOTLOG( ADRESS(3, 19) )
+      AVANT = MOTLOG( ADRESS(3, 20) )
+      ECRET = MOTLOG( ADRESS(3, 21) )
 !
 ! STRING KEYWORDS
 !
@@ -610,6 +612,45 @@
         CMOUT2=0.4D0
         ALPHA=0.0095D0
       ENDIF
+! 
+      IF ((NPLEO.EQ.0.AND.WAC_FILES(LEOWXY)%NAME(1:1).EQ.' ' ).AND.
+     &     (WAC_FILES(WACLEO)%NAME(1:1).NE.' '
+     &     .OR.WAC_FILES(WACSPE)%NAME(1:1).NE.' ')) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) ''
+          WRITE(LU,*) '********************************************'
+          WRITE(LU,*) ' J AI UN FICHIER DE SORTIE PONCTUEL         '
+          WRITE(LU,*) ' MAIS AUCUN POINT N A ETE DEFINI            '
+          WRITE(LU,*) ' DEFINIR DES COORDONNEES                    '
+          WRITE(LU,*) '********************************************'
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,*) ''
+          WRITE(LU,*) '********************************************'
+          WRITE(LU,*) ' A PUNCTUAL NAME FILE HAS BEEN DEFINED      '
+          WRITE(LU,*) ' BUT NO COORDINATE HAS BEEN DEFINED         '
+          WRITE(LU,*) '********************************************'
+        ENDIF
+        CALL PLANTE(1)
+      ENDIF
+      IF ((NPLEO.GT.0.OR.WAC_FILES(LEOWXY)%NAME(1:1).NE.' ' ) .AND.
+     &     WAC_FILES(WACLEO)%NAME(1:1).EQ.' '
+     &     .AND.WAC_FILES(WACSPE)%NAME(1:1).EQ.' ') THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) ''
+          WRITE(LU,*) '********************************************'
+          WRITE(LU,*) ' AU MOINS UN POINT DE SORTIE DEFINI         '
+          WRITE(LU,*) ' MAIS AUCUN FICHIER DE SORTIE PONCTUEL      '
+          WRITE(LU,*) '********************************************'
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,*) ''
+          WRITE(LU,*) '********************************************'
+          WRITE(LU,*) ' SOME COORDINATES HAVE  BEEN DEFINED        '
+          WRITE(LU,*) ' BUT NO  PUNCTUAL NAME FILE HAS BEEN DEFINED'
+          WRITE(LU,*) '********************************************'
+        ENDIF
+        CALL PLANTE(1)
+      ENDIF
+      
 !
 !
 !-----------------------------------------------------------------------
