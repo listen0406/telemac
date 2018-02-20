@@ -627,8 +627,6 @@
       DEALLOCATE(LOITRAC)
       DEALLOCATE(COEF1TRAC)
 !
-      IF( WAQPROCESS.NE.1 ) CALL DEALL_WAQTEL
-!
       ! Resetting initial values of variables
       DEJA_MT = .FALSE.
       DEJA_RFS = .FALSE.
