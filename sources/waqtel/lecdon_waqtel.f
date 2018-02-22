@@ -293,6 +293,44 @@
       WAQ_FILES(WAQCLI)%NAME=MOTCAR( ADRESS(4,10 ) )
 !
 !
+!*******************************
+!     COMBINED KEYWORDS        *
+!*******************************
+!
+! TRACERS DEGRADATION LAW (WAQPROCESS = 17)
+!
+      IF( (TROUVE(1,111).EQ.2).OR.(TROUVE(2,78).EQ.2) ) THEN
+        IF( (DIMEN(1,111).LE.WAQTR).AND.(DIMEN(2,78).LE.WAQTR) ) THEN
+!
+          ALLOCATE(LOITRAC(WAQTR))
+          LOITRAC = 0
+          ALLOCATE(COEF1TRAC(WAQTR))
+          COEF1TRAC = 0.D0
+!
+          DO I=1,DIMEN(1,111)
+            LOITRAC(I) = MOTINT(ADRESS(1,111)+I-1)
+          ENDDO
+          DO I=1,DIMEN(2,78)
+            COEF1TRAC(I) = MOTREA(ADRESS(2,78)+I-1)
+          ENDDO
+!
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'LE NOMBRE DE TRACEURS DEFINIS PAR UNE LOI'
+            WRITE(LU,*) ' DE DEGRADATION DES TRACEURS DOIT ETRE AU'
+            WRITE(LU,*) ' PLUS EGAL AU NOMBRE DE TRACEURS NOMMES ',
+     &                  WAQTR
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) 'THE NUMBER OF TRACERS DEFINED BY THE LAW OF'
+            WRITE(LU,*) ' TRACERS DEGRADATION SHOULD BE AT LEAST EQUAL'
+            WRITE(LU,*) ' TO THE NUMBER OF TRACERS NAMED ',WAQTR
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !  NAME OF THE VARIABLES FOR THE RESULTS AND GEOMETRY FILES:
 !-----------------------------------------------------------------------

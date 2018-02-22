@@ -1210,7 +1210,8 @@
 !
 !=======================================================================
 !
-      IF((INCLUS(COUPLING,'WAQTEL')).AND.(WAQPROCESS.EQ.6)) THEN
+      IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &    (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
 #if defined HAVE_AED2
         CALL T3D_CONSTRUCT_AED2(DT,TA,RHO0,VOLU2D,NPLAN,
      &                          IND_S,IND_T,NPOIN2,NPOIN3,Z)

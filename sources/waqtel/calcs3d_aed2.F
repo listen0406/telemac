@@ -93,14 +93,14 @@
 !
       CALL DO_AED2_MODELS(NPOIN3,NPOIN2,FLUXAED2,EXTCAED2,TA)
 !
-      DO J=3,NWAQ_AED2
+      DO J=1,NWAQ_AED2
         ITRAC = RANK_AED2(J)
         TEXP%ADR(ITRAC)%P%TYPR='Q'
         DO I=1,NPOIN2
           DO K=1,NPLAN
             TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) =
      &        TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) +
-     &        FLUXAED2(I,ITRAC-2,K)
+     &        FLUXAED2(I,J,K)
           ENDDO
         ENDDO
       ENDDO

@@ -25,9 +25,9 @@
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
-/       1-49,51-78,81-82,84-87,89-92,95-127     OUT OF 120
+/       1-49,51-77,81-82,84-87,89-92,95-127     OUT OF 119
 /  - REAL (REEL):
-/       1-6,8-36,51-68,71-72,77-107,119     OUT OF 87
+/       1-6,8-36,51-67,71-72,77-107,119     OUT OF 86
 /  - LOGICAL (LOGIQUE):
 /       1-2,5-22,31-34,51-51,61-61,70-72,75-87,90-93,118     OUT OF 47
 /  - CHARACTER (CARACTERE):
@@ -9042,61 +9042,6 @@ processus de qualite d''eau (internes, pas ceux de DELWAQ).'
 AIDE1 =
 'File for physical parameters of water quality processes
 (local ones of \telemac-TRACER not those of DELWAQ).'
-/
-NOM = 'LOI DE DEGRADATION DES TRACEURS'
-NOM1 = 'LAW OF TRACERS DEGRADATION'
-TYPE = INTEGER
-INDEX = 78
-TAILLE = 2
-DEFAUT = 0;0
-DEFAUT1 = 0;0
-MNEMO = 'LOITRAC'
-CHOIX =
-'0="PAS DE DEGRADATION"';
-'1="LOI EN F(T90)"'
-CHOIX1 =
-'0="NO DEGRADATION"';
-'1="F(T90) LAW"'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'COUPLAGE';'WAQTEL';'DEGRADATION'
-RUBRIQUE1 =
-'COUPLING';'WAQTEL';'DEGRADATION'
-NIVEAU = 0
-AIDE =
-'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
-pas de prise en compte, 1 si loi 1, ... Pour chaque valeur entree, un
-nom de traceur correspondant doit etre present dans
-\telkey{NOMS DES TRACEURS}, auquel sera appliquee la loi.'
-AIDE1 =
-'Take in account a law for tracers decrease. Value 0 if not taken into
-account, 1 if law 1, ... For each value entered, a corresponding name
-should be present in the keyword \telkey{NAMES OF TRACERS}, so that the
-decrease law is applied to the correct tracer(s).'
-/
-NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
-NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'
-TYPE = REAL
-INDEX = 68
-TAILLE = 2
-MNEMO = 'COEF1TRAC'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'COUPLAGE';'WAQTEL';'DEGRADATION'
-RUBRIQUE1 =
-'COUPLING';'WAQTEL';'DEGRADATION'
-NIVEAU = 0
-AIDE =
-'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
-correspondance avec \telkey{NOMS DES TRACEURS} and l''aide du mot cle
-\telkey{LOI DE DEGRADATION DES TRACEURS}.'
-AIDE1 =
-'Coefficient 1 of law for tracers decrease. Check also the relation
-between the keywords \telkey{NAMES OF TRACERS} and
-\telkey{LAW OF TRACERS DEGRADATION}.'
-/
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 9.4-DELWAQ

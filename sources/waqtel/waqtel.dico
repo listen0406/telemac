@@ -1376,20 +1376,20 @@ CHOIX1 =
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
-'TRACEURS';'DEGRADATION';''
+'COUPLAGE';'WAQTEL';'DEGRADATION'
 RUBRIQUE1 =
-'TRACERS';'DEGRADATION';''
+'COUPLING';'WAQTEL';'DEGRADATION'
 NIVEAU = 0
 AIDE =
 'Prise en compte d''une loi de decroissance des traceurs. Valeur 0 si
 pas de prise en compte, 1 si loi 1, ... Pour chaque valeur entree, un
-nom de traceur correspondant doit etre present dans NOMS DES TRACEURS,
-au quel sera applique la loi.'
+nom de traceur correspondant doit etre present dans
+\telkey{NOMS DES TRACEURS}, auquel sera appliquee la loi.'
 AIDE1 =
 'Take in account a law for tracers decrease. Value 0 if not taken into
 account, 1 if law 1, ... For each value entered, a corresponding name
-should be present in the keyword NAMES OF TRACERS, so that the decrease
-law is applied to the correct tracer(s).'
+should be present in the keyword \telkey{NAMES OF TRACERS}, so that the
+decrease law is applied to the correct tracer(s).'
 /
 NOM = 'COEFFICIENT 1 DE LA LOI DE DEGRADATION DES TRACEURS'
 NOM1 = 'COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION'
@@ -1400,18 +1400,18 @@ MNEMO = 'COEF1TRAC'
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
-'TRACEURS';'DEGRADATION';''
+'COUPLAGE';'WAQTEL';'DEGRADATION'
 RUBRIQUE1 =
-'TRACERS';'DEGRADATION';''
+'COUPLING';'WAQTEL';'DEGRADATION'
 NIVEAU = 0
 AIDE =
 'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
-correspondance avec NOMS DES TRACEURS and l aide du mot cle LOI DE
-DEGRADATION DES TRACEURS'
+correspondance avec \telkey{NOMS DES TRACEURS} and l''aide du mot cle
+\telkey{LOI DE DEGRADATION DES TRACEURS}.'
 AIDE1 =
 'Coefficient 1 of law for tracers decrease. Check also the relation
-between the keywords NAMES OF TRACERS and LAW OF TRACERS DEGRADATION'
-/
+between the keywords \telkey{NAMES OF TRACERS} and
+\telkey{LAW OF TRACERS DEGRADATION}.'
 /
 /-------------------------------------------------------------------------------
 /

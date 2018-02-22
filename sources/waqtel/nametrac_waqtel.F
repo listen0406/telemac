@@ -95,8 +95,6 @@
 !
         NWAQ_DEGRA = 0
         RANK_DEGRA = 0 ! GROUP TRACERS WITH A DEGRADATION LAW
-        LOITRAC = 0
-        COEF1TRAC = 0.D0
 !
 !     INDICES OF UNIQUE TRACERS
 !
@@ -128,6 +126,65 @@
         ENDIF
         CALL PLANTE(1)
         STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     THERMIC MODULE
+!
+      IF( 11*INT(PROCESS/11).EQ.PROCESS ) THEN
+        FOUND = .TRUE.
+!
+!       1. ~~> TEMPERATURE
+        IF( IND_T.EQ.0 ) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_T,
+     &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_T
+        ENDIF
+        RANK_THERM(1) = IND_T
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     AED2 COUPLING
+!
+      IF( 13*INT(PROCESS/13).EQ.PROCESS ) THEN
+#if defined HAVE_AED2
+        FOUND = .TRUE.
+!
+!       1. ~~> TEMPERATURE
+!       2. ~~> SALINITY
+        IF( IND_S.EQ.0 ) THEN
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      IND_S,
+     &      'SALINITE        ','SALINITY        ','   g/l          ')
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = IND_S
+        ENDIF
+!
+        CALL NAMES_VAR_AED2(NWQVARS,NAMESAED2)
+!       I. ~~> AED2 VARIABLES
+        NWAQ_AED2 = NWQVARS
+        DO I = 1,NWQVARS
+          CALL ADDTRACER(NAMETRAC,NTRAC,
+     &      RANK_AED2(I),
+     &      NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
+          IF( RANK_AED2(I).EQ.NTRAC ) THEN
+            WAQTR = WAQTR + 1
+            RANKTR(WAQTR) = RANK_AED2(I)
+          ENDIF
+        ENDDO
+!
+#else
+          IF(LNG.EQ.1) WRITE(LU,*)
+     &      'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
+          IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+          CALL PLANTE(1)
+          STOP
+#endif
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -378,65 +435,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!     THERMIC MODULE
-!
-      IF( 11*INT(PROCESS/11).EQ.PROCESS ) THEN
-        FOUND = .TRUE.
-!
-!       1. ~~> TEMPERATURE
-        IF( IND_T.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      IND_T,
-     &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
-          WAQTR = WAQTR + 1
-          RANKTR(WAQTR) = IND_T
-        ENDIF
-        RANK_THERM(1) = IND_T
-!
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     AED2 COUPLING
-!
-      IF( 13*INT(PROCESS/13).EQ.PROCESS ) THEN
-#if defined HAVE_AED2
-        FOUND = .TRUE.
-!
-        CALL NAMES_VAR_AED2(NWQVARS,NAMESAED2)
-!       I. ~~> AED2 VARIABLES
-        NWAQ_AED2 = NWQVARS
-        DO I = 1,NWQVARS
-          CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      RANK_AED2(I),
-     &      NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
-          IF( RANK_AED2(I).EQ.NTRAC ) THEN
-            WAQTR = WAQTR + 1
-            RANKTR(WAQTR) = RANK_AED2(I)
-          ENDIF
-        ENDDO
-!
-#else
-          IF(LNG.EQ.1) WRITE(LU,*)
-     &      'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
-          IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
-          CALL PLANTE(1)
-          STOP
-#endif
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
 !     DEGRADATION LAW
 !
       IF( 17*INT(PROCESS/17).EQ.PROCESS ) THEN
         FOUND = .TRUE.
 !
         DO I = 1,NTRAC
-          IF( LOITRAC(I).GT.0 ) THEN
-            NWAQ_DEGRA = NWAQ_DEGRA + 1
-            RANK_DEGRA(NWAQ_DEGRA) = I
-          ENDIF
+          WAQTR = WAQTR + 1
+          RANKTR(WAQTR) = WAQTR
+          NWAQ_DEGRA = NWAQ_DEGRA + 1
+          RANK_DEGRA(NWAQ_DEGRA) = I
         ENDDO
 !
       ENDIF
