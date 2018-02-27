@@ -70,7 +70,7 @@
       <v17 vars=":map" target="2:T2DRES" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v18,[1.e-4])" />
+         fail="checkval(v18,[1.e-1])" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
