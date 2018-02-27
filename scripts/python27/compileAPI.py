@@ -200,6 +200,7 @@ def generate_api(cfgs, cfgname):
     """
     api_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'wrap_api')
     lib_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'lib')
+    obj_dir = path.join(cfgs[cfgname]['root'], 'builds', cfgname, 'obj')
     if not path.exists(api_dir):
         mkdir(api_dir)
         mkdir(api_dir+sep+'lib')
@@ -212,14 +213,14 @@ def generate_api(cfgs, cfgname):
         lib_name_tel = lib_name+'4api'+dyn_ext
         if lib == 'api':
             lib_name_tel = 'api'+dyn_ext
-        mycopy(path.join(lib_dir, lib.replace('|',sep), lib_name_tel), \
+        mycopy(path.join(lib_dir, lib_name_tel), \
                          path.join(api_dir, 'lib', 'lib'+lib_name+dyn_ext))
     # Copying mascaret library
-    mycopy(path.join(lib_dir, 'mascaret', 'mascaret'+dyn_ext), \
+    mycopy(path.join(lib_dir, 'mascaret'+dyn_ext), \
                      path.join(api_dir, 'lib', 'libmascaret'+dyn_ext))
 
     # Copying Modules
-    for root, _, files in walk(lib_dir):
+    for root, _, files in walk(obj_dir):
         for ffile in files:
             if ffile.endswith("mod"):
                 mycopy(path.join(root, ffile),

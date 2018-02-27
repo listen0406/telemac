@@ -227,7 +227,7 @@ def compileMascaretDependencies(cfg,cfgName):
       objName = srcName.split('|')[-1].replace('.c','.o')
 
       srcPath = path.join(cfg['root'],'sources','mascaret',*srcName.split('|'))
-      objPath = path.join(cfg['root'],'builds',cfgName,'lib','mascaret',objName)
+      objPath = path.join(cfg['root'],'builds',cfgName,'obj','mascaret',objName)
 
       cmd = cfg['cmd_obj_c'].replace('<srcName>',srcPath)
       cmd = cmd.replace('<objName>',objPath)
@@ -268,7 +268,7 @@ def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
    if HOMERES[oprog]['lib'] != '': libName = HOMERES[oprog]['lib']
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   ObjDir = odict['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'lib')
+   ObjDir = odict['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'obj')
    createDirectories(ObjDir)
    chdir(ObjDir)
 
@@ -288,11 +288,11 @@ def createObjFiles(cfg,oname,oprog,odict,ocfg,mes,tasks,bypass):
    if HOMERES[oprog]['lib'] != '':
       for ones in HOMERES[oprog]['deps']:
          mod = ones.split('.')[0]
-         mods = mods + cfg['MODULES'][libName]['mods'].replace('<config>',path.join(cfg['MODULES'][mod]['path'],'.'+HOMERES[oprog]['lib'])).replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'lib') + ' '
+         mods = mods + cfg['MODULES'][libName]['mods'].replace('<config>',path.join(cfg['MODULES'][mod]['path'],'.'+HOMERES[oprog]['lib'])).replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'obj') + ' '
    else:
       for ones in HOMERES[oprog]['deps']:
          mod = ones.split('.')[0]
-         mods = mods + cfg['MODULES'][libName]['mods'].replace('<config>',cfg['MODULES'][mod]['path']).replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'lib') + ' '
+         mods = mods + cfg['MODULES'][libName]['mods'].replace('<config>',cfg['MODULES'][mod]['path']).replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ocfg+sep+'obj') + ' '
    cmd = cmd.replace('<mods>',mods)
    cmd = cmd.replace('<f95name>',path.join(odict['path'],oname))
    cmd = cmd.replace('<config>',ObjDir).replace('<root>',cfg['root'])
@@ -323,28 +323,29 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
    if cmd == '': return True
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   LibDir = cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib')
-   chdir(LibDir)
+   ObjDir = cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'obj')
+   chdir(ObjDir)
+   LibDir = cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'
+   createDirectories(LibDir)
 
    # ~~ Lists all dependent libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibFiles = ''
    for lib in HOMERES[lprog]['deps'][:HOMERES[lprog]['deps'].index(lname)]:
-      l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
-      #print( '     -> '+lib+' '+l )
+      l = path.join(cfg['root']+sep+'builds'+sep+lcfg+sep+'lib',lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
       if not path.exists(l): raise Exception([{'name':'createLibFiles','msg':'Library missing:\n      '+l}])
       LibFiles = l + ' ' + LibFiles
 
    # LibFile is now created directly within prg[0]'s directory - /!\ hopefuly, the directory exists
-   if lmdul == libName: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),mprog + cfg['SYSTEM']['sfx_lib'])
-   else: LibFile = path.join(cfg['MODULES'][libName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib'),libName+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
+   if lmdul == libName: LibFile = path.join(cfg['root']+sep+'builds'+sep+lcfg+sep+'lib',mprog + cfg['SYSTEM']['sfx_lib'])
+   else: LibFile = path.join(cfg['root']+sep+'builds'+sep+lcfg+sep+'lib',libName+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
 
    # ~~ Lists all objects ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ObjFiles = ''
    for pth,obj,lib in HOMERES[item]['add']:
-      obj = path.splitext(path.join(pth,obj))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
+      obj = path.splitext(path.join(pth,obj))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'obj').replace(ObjDir,'.')+cfg['SYSTEM']['sfx_obj']
       if lib == lname: ObjFiles = ObjFiles + (obj+' ')
    for pth,obj,lib in HOMERES[item]['tag']:
-      obj = path.splitext(path.join(pth,obj))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'lib').replace(LibDir,'.')+cfg['SYSTEM']['sfx_obj']
+      obj = path.splitext(path.join(pth,obj))[0].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+lcfg+sep+'obj').replace(ObjDir,'.')+cfg['SYSTEM']['sfx_obj']
       if lib == lname: ObjFiles = ObjFiles + (obj+' ')
 
    # ~~ is linkage necessary ? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -362,7 +363,7 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
       cmd = cmd.replace('<objs>','*.o')
    else:
       cmd = cmd.replace('<objs>',ObjFiles)
-   cmd = cmd.replace('<libname>',path.basename(LibFile))
+   cmd = cmd.replace('<libname>',LibFile)
 
    if debug : print( cmd )
    mes.startCmd( tasks,(cmd,bypass,Array('c',' '*10000),Value('i',0)),LibFile.replace(path.dirname(cfg['root']),'...') )
@@ -371,8 +372,9 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
 def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   LibDir = cfg['MODULES'][emdul]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib')
-   chdir(LibDir)   # this is because of the aggregation of the local objects within the executable project
+   LibDir = cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'
+   ObjDir = cfg['MODULES'][emdul]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'obj')
+   chdir(ObjDir)   # this is because of the aggregation of the local objects within the executable project
    ExeDir = cfg['root']+sep+'builds'+sep+ecfg+sep+'bin'
    createDirectories(ExeDir)
 
@@ -382,14 +384,14 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
    # ~~ Executables ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    ExeFile = path.join(ExeDir,eprog + cfg['SYSTEM']['sfx_exe'])
    if '<exename>' in cfg['MODULES'][emdul]['xexe']: cmd = cmd.replace('<exename>',ExeFile).replace('<config>',LibDir).replace('<root>',cfg['root'])
-   ObjCmd = path.join(LibDir,eprog + '.cmdo')
+   ObjCmd = path.join(ObjDir,eprog + '.cmdo')
    ExeCmd = path.join(LibDir,eprog + '.cmdx')
    #if cfg['COMPILER']['REBUILD'] > 0 and path.exists(ExeFile): remove(ExeFile)
 
    # ~~ Lists all system libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibFiles = ''
    for lib in HOMERES[ename]['deps'][:len(HOMERES[ename]['deps'])-1]:   # /!\ [1:] to create the exe from local objs.
-      l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
+      l = path.join(cfg['root']+sep+'builds'+sep+ecfg+sep+'lib',lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
       if not path.exists(l): raise Exception([{'name':'createExeFiles','msg':'Library missing:\n      '+l}])
       LibFiles = l + ' ' + LibFiles
    for lib in cfg['ADDONES']:
@@ -397,15 +399,15 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
          ones = lib+'.'+path.splitext(fli)[0]
          if not ones in HOMERES: raise Exception([{'name':'createExeFiles','msg':'You may have forgotten to rescan for: '+ones+' not in HOMERES ('+repr(HOMERES.keys())}])
          for one in HOMERES[ones]['deps'][:len(HOMERES[ones]['deps'])-1]:
-            l = path.join(cfg['MODULES'][one]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
+            l = path.join(cfg['root']+sep+'builds'+sep+ecfg+sep+'lib',one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l): raise Exception([{'name':'createExeFiles','msg':'Added library missing:\n      '+l}])
             LibFiles = l + ' ' + LibFiles
-         l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),ones+cfg['SYSTEM']['sfx_lib'])
+         l = path.join(cfg['root']+sep+'builds'+sep+ecfg+sep+'lib',ones+cfg['SYSTEM']['sfx_lib'])
          if not path.exists(l): raise Exception([{'name':'createExeFiles','msg':'Library missing:\n      '+l}])
          LibFiles = l + ' ' + LibFiles
    lib = HOMERES[ename]['deps'][len(HOMERES[ename]['deps'])-1]
-   if lib == emdul: LibFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),eprog+cfg['SYSTEM']['sfx_lib'])
-   else: LibFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib'),lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
+   if lib == emdul: LibFile = path.join(cfg['root']+sep+'builds'+sep+ecfg+sep+'lib',eprog+cfg['SYSTEM']['sfx_lib'])
+   else: LibFile = path.join(cfg['root']+sep+'builds'+sep+ecfg+sep+'lib',lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
    if not path.exists(LibFile): raise Exception([{'name':'createExeFiles','msg':'Library missing:\n      '+LibFile}])
 
    # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -453,7 +455,7 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
    xocmd = xocmd.replace('<incs>',cfg['MODULES'][emdul]['incs'])
    mods = ''
    for mod in HOMERES[ename]['deps']:
-      mods = mods + cfg['MODULES'][emdul]['mods'].replace('<config>',cfg['MODULES'][mod]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'lib')) + ' '
+      mods = mods + cfg['MODULES'][emdul]['mods'].replace('<config>',cfg['MODULES'][mod]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ecfg+sep+'obj')) + ' '
    xocmd = xocmd.replace('<mods>',mods)
    # <f95name> ... still to be replaced
    xocmd = xocmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
@@ -494,7 +496,8 @@ def createExeFiles(cfg,ename,emdul,ecfg,eprog,mes,bypass):
 def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
 
    # ~~ Directories ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   LibDir = cfg['MODULES'][ymdul]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib')
+   ObjDir = cfg['MODULES'][ymdul]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'obj')
+   LibDir = cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'
    PydDir = cfg['root']+sep+'builds'+sep+ycfg+sep+'bin'
    createDirectories(PydDir)
    chdir(PydDir)
@@ -523,7 +526,7 @@ def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
    # ~~ Lists all system libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    LibFiles = ''
    for lib in HOMERES[yname]['deps'][:len(HOMERES[yname]['deps'])-1]:   # /!\ [1:] to create the exe from local objs.
-      l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),lib+'4'+yprog+cfg['SYSTEM']['sfx_lib'])
+      l = path.join(cfg['root']+sep+'builds'+sep+ycfg+sep+'lib',lib+'4'+yprog+cfg['SYSTEM']['sfx_lib'])
       if not path.exists(l): raise Exception([{'name':'createPydFiles','msg':'Library missing:\n      '+l}])
       LibFiles = l + ' ' + LibFiles
    for lib in cfg['ADDONES']:
@@ -531,14 +534,14 @@ def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
          ones = lib+'.'+path.splitext(fli)[0]
          if not ones in HOMERES: raise Exception([{'name':'createPydFiles','msg':'You may have forgotten to rescan for: '+ones+' not in HOMERES ('+repr(HOMERES.keys())}])
          for one in HOMERES[ones]['deps'][:len(HOMERES[ones]['deps'])-1]:
-            l = path.join(cfg['MODULES'][one]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
+            l = path.join(cfg['root']+sep+'builds'+sep+ycfg+sep+'lib',one+'4'+ones+cfg['SYSTEM']['sfx_lib'])
             if not path.exists(l): raise Exception([{'name':'createPydFiles','msg':'Added library missing:\n      '+l}])
             LibFiles = l + ' ' + LibFiles
-         l = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),ones+cfg['SYSTEM']['sfx_lib'])
+         l = path.join(cfg['root']+sep+'builds'+sep+ycfg+sep+'lib',ones+cfg['SYSTEM']['sfx_lib'])
          if not path.exists(l): raise Exception([{'name':'createPydFiles','msg':'Library missing:\n      '+l}])
          LibFiles = l + ' ' + LibFiles
    lib = HOMERES[yname]['deps'][len(HOMERES[yname]['deps'])-1].split('.')[0]
-   libFile = path.join(cfg['MODULES'][lib]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib'),yprog+cfg['SYSTEM']['sfx_lib'])
+   libFile = path.join(cfg['root']+sep+'builds'+sep+ycfg+sep+'lib',yprog+cfg['SYSTEM']['sfx_lib'])
    if not path.exists(libFile): raise Exception([{'name':'createPydFiles','msg':'Library missing:\n      '+libFile}])
 
    # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -584,7 +587,7 @@ def createPydFiles(cfg,yname,yfile,ymdul,ycfg,yprog,mes,bypass):
    cmd = cmd.replace('<incs>',cfg['MODULES'][ymdul]['incs'].strip())
    mods = ''
    for mod in HOMERES[yname]['deps'][:-1]:
-      mods = cfg['MODULES'][ymdul]['mods'].replace('<config>',cfg['MODULES'][mod.split('.')[0]]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'lib')) + ' ' + mods
+      mods = cfg['MODULES'][ymdul]['mods'].replace('<config>',cfg['MODULES'][mod.split('.')[0]]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+ycfg+sep+'obj')) + ' ' + mods
    cmd = cmd.replace('<mods>',mods.strip())
    #xocmd = xocmd.replace('<mods>',mods)
    #xocmd = xocmd.replace('<config>',LibDir).replace('<root>',cfg['root'])
@@ -898,7 +901,7 @@ Work with all active configurations.
                   #In case the file is in a subfolder of the module replace the | that defines the separator by the os separator
                   fle = fli.replace('|',sep)
                   srcName = cmdfFiles[mod][item][lib]['path']+sep+fle           # /!\ original file
-                  p = ForDir.replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgname+sep+'lib')
+                  p = ForDir.replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgname+sep+'obj')
                   createDirectories(p)
                   objName = p + sep + path.splitext(path.basename(fle))[0] + cfg['SYSTEM']['sfx_obj']
                   try:
