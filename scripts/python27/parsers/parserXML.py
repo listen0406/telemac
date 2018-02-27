@@ -896,9 +896,10 @@ class actionRUN(ACTION):
       active = self.dids[xref][cfgname]
       try:
          pbin = cfg['root']+sep+'builds'+sep+cfgname+sep+'bin'
-         plib = cfg['MODULES'][active["code"]]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgname+sep+'lib')
+         pobj = cfg['MODULES'][active["code"]]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgname+sep+'obj')
+         plib = cfg['root']+sep+'builds'+sep+cfgname+sep+'lib'
          exeFile,updated = \
-            processExecutable(active,pbin,plib,cfg['SYSTEM'], \
+            processExecutable(active,pbin,plib,pobj,cfg['SYSTEM'], \
             DICOS[active['dico']]['dico'], \
             DICOS[active['dico']]['frgb'],cfg['TRACE'],self.bypass)
       except Exception as e:

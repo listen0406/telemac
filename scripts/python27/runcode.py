@@ -638,7 +638,7 @@ def getHPCDepend(cfgHPC):
    if 'DEPEND' in cfgHPC: return cfgHPC['DEPEND']
    else: return ''
 
-def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
+def processExecutable(cas,pbin,plib,pobj,system,dico,frgb,trace,bypass):
    """
    @brief Process the excecutable including:
       - checking the presence and the validity of the current executable
@@ -648,7 +648,8 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
 
    @param cas:  Everything that touches the CAS file.
    @param pbin: Location of the default executables
-   @param plib: location of the associated libs (and cmdo and cmdx files)
+   @param plib: location of the associated libs (and cmdx files)
+   @param pobj: location of the associated objs (and cmdo files)
    @param update: whether to force the source copying / re-compilation
    @param dico:
    @param frgb:
@@ -799,7 +800,7 @@ def processExecutable(cas,pbin,plib,system,dico,frgb,trace,bypass):
    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # ~~> ... and compiling fortran file(s)
       # ~~ default command line for compilation of obects
-      cmdoFile = path.join(plib,codeName+'.cmdo')
+      cmdoFile = path.join(pobj,codeName+'.cmdo')
       if not path.exists(cmdoFile): raise Exception([{'name':'processExecutable','msg': \
          '\nNot able to find your OBJECT command line: ' + cmdoFile + '\n' + \
          '\n ... you have to compile this module at least: '+codeName}])
@@ -1130,7 +1131,8 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
    MODFiles = { codeName:{ 'frgb':frgb,'iFS':iFS,'oFS':oFS,'dico':dico } }
    # ~~> structural assumptions
    pbin = cfg['root']+sep+'builds'+sep+cfgName+sep+'bin'
-   plib = cfg['MODULES'][codeName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgName+sep+'lib')
+   pobj = cfg['MODULES'][codeName]['path'].replace(cfg['root']+sep+'sources',cfg['root']+sep+'builds'+sep+cfgName+sep+'obj')
+   plib = cfg['root']+sep+'builds'+sep+cfgName+sep+'lib'
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~~~ Acquiring all CAS file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1326,7 +1328,7 @@ def runCAS(cfgName,cfg,codeName,casNames,options):
          # >>> Placing yourself where the CAS is
          chdir(CASFiles[name]['dir'])
          try:
-            CASFiles[name]['exe'],_ = processExecutable(CASFiles[name],pbin,plib,cfg['SYSTEM'],
+            CASFiles[name]['exe'],_ = processExecutable(CASFiles[name],pbin,plib,pobj,cfg['SYSTEM'],
                      MODFiles[CASFiles[name]['code']]['dico'],
                      MODFiles[CASFiles[name]['code']]['frgb'],cfg['TRACE'],options.bypass)
          except Exception as e:
