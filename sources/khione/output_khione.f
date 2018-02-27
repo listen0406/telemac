@@ -1,11 +1,11 @@
 !                     ************************
-                      SUBROUTINE OUTPUT_RICE2D
+                      SUBROUTINE OUTPUT_KHIONE
 !                     ************************
 !
      &(TITLE,NPOIN,AT,LT,MESH,DATE,TIME,ISHEAD,ISMESH,ISVARS)
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    "WRAPPER" FOR WRITE_HEADER, WRITE_MESH AND DESIMP SO THAT
@@ -16,7 +16,7 @@
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        11/11/2016
 !+        V7P3
-!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,7 +29,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_RICE2D
+      USE DECLARATIONS_KHIONE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -46,7 +46,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     PREPARES THE RESULTS FILE FOR RICE2D
+!     PREPARES THE RESULTS FILE FOR KHIONE
 !
 !     ______________________________________________________________
 !     HEADER
@@ -79,7 +79,7 @@
 !
 !     ______________________________________________________________
 !     TIME VARIABLES
-! /!\ TODO: CALL PRERES_RICE2D( IMP,LEO )
+! /!\ TODO: CALL PRERES_KHIONE( IMP,LEO )
       IF( ISVARS ) THEN
 !
         CALL BIEF_DESIMP(

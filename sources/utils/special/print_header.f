@@ -19,7 +19,7 @@
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        11/11/2016
 !+        V7P3
-!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !
 !reference  www.chris.com/ascii/
 !+  SOME OF THE DRAWINGS WERE INSPIRED BY DISPLAYS ON THE ABOVE WEBSITE.
@@ -203,16 +203,16 @@
      &15X,"       ',  ,' ',  ,' ',  ,' ',  ,'         ",/,
      &15X,"         `'     `'     `'     `'           ",/,
      &15X,/////)
-      ELSE IF(CODE(1:6).EQ."RICE2D") THEN
+      ELSE IF(CODE(1:6).EQ."KHIONE") THEN
       WRITE(LU,13) VERSION
       WRITE(LU,14)
 13     FORMAT(/////,
-     &16X,'   RRRR   III   CCC  EEEE    22   DDD   ',/,
-     &16X,'   R   R   I   C     E      2  2  D  D  ',/,
-     &16X,'   RRRR    I   C     EEE      2   D  D  ',/,
-     &16X,'   R  R    I   C     E       2    D  D  ',/,
-     &16X,'   R   R  III   CCC  EEEE   2222  DDD   ',/,
-     &16X,'                                          ',/,
+     &16X,'   K  K  H  H  III   OOO   N   N  EEEE   ',/,
+     &16X,'   K K   H  H   I   O   O  NN  N  E      ',/,
+     &16X,'   KK    HHHH   I   O   O  N N N  EEE    ',/,
+     &16X,'   K K   H  H   I   O   O  N  NN  E      ',/,
+     &16X,'   K  K  H  H  III   OOO   N   N  EEEE   ',/,
+     &16X,'                                         ',/,
      &16X,'       VERSION ',A,' FORTRAN 2003  ',/,
      &16X,/////)
 14    FORMAT(/,

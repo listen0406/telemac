@@ -1,11 +1,11 @@
 !                    ***********************
-                     SUBROUTINE POINT_RICE2D
+                     SUBROUTINE POINT_KHIONE
 !                    ***********************
 !
      &( MESH,IELMX )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -13,7 +13,7 @@
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        11/11/2016
 !+        V7P3
-!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -21,7 +21,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_RICE2D
+      USE DECLARATIONS_KHIONE
 !      USE DECLARATIONS_WAQTEL, ONLY: TDEW,VISBI
 !
       IMPLICIT NONE
@@ -37,7 +37,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     RICE-2D DEPENDENCIES:
+!     KHIONE DEPENDENCIES:
 !     - WATER TEMPERATURE TAKEN FROM TELEMAC-2D
 !     - AIR TEMPERATURE TAKEN FROM WAQTEL
 !     - WIND TAKEN FROM TELEMAC-2D
@@ -183,7 +183,7 @@
         CALL BIEF_ALLVEC_IN_BLOCK(ADVAR,NADVAR,1,'AD    ',IELMX,
      &                            1,2,MESH)
         DO I = 1,NADVAR
-          CALL AD_GET_RICE2D(I,ADVAR%ADR(I)%P)
+          CALL AD_GET_KHIONE(I,ADVAR%ADR(I)%P)
 !
           IF( J.GT.MAXVAR ) THEN
             IF(LNG.EQ.1) THEN
@@ -208,7 +208,7 @@
 !
 !     WORKING ARRAYS
 !
-!     ONLY 2 REQUIRED FOR THE CALL TO WRITE_MESH WITHIN OUTPUT_RICE2D
+!     ONLY 2 REQUIRED FOR THE CALL TO WRITE_MESH WITHIN OUTPUT_KHIONE
       NTR = 2
 !
 !     ALLOCATES NTR WORKING ARRAYS

@@ -1,9 +1,9 @@
 !                       *******************
-                        MODULE METEO_RICE2D
+                        MODULE METEO_KHIONE
 !                       *******************
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with atmospheric
@@ -243,7 +243,7 @@
      &( FILES,ATMFILEA,ATMFILEB, MESH,IELMT )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -391,7 +391,7 @@
 !                    **********************
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Memory de-allocation of structures, aliases, blocks...
@@ -456,7 +456,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Synchronise the ASCII and the BINARY file for spatial and
@@ -574,7 +574,7 @@
      &( WHEN,WHAT,VALEURS,NPOIN )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Spatial and temporal interpolation of variables from either
@@ -747,7 +747,7 @@
      &( NAME,CHOIX,MAXVALUE )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Search for NAME in a list of CHOIX (variables found in the
@@ -796,7 +796,7 @@
      &( FILES,ATMFILEB )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
@@ -924,7 +924,7 @@
      &( FILES,ATMFILEA )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
@@ -1257,7 +1257,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Synchronise the BINARY file for spatial and temporal
@@ -1356,7 +1356,7 @@
      &( WHEN )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Synchronise the ASCII file for spatial and temporal
@@ -1445,4 +1445,4 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      END MODULE METEO_RICE2D
+      END MODULE METEO_KHIONE

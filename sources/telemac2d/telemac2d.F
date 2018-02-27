@@ -314,7 +314,7 @@
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        19/11/2016
 !+        V7P3
-!+  Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+  Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+  including the management of separate result files.
 !
 !history B. GLANDER (BAW)
@@ -1736,9 +1736,9 @@
      &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
      &            IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
-          IF(INCLUS(COUPLING,'RICE2D')) THEN
-            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_RICE2D'
-            CALL OUTPUT_RICE2D(
+          IF(INCLUS(COUPLING,'KHIONE')) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+            CALL OUTPUT_KHIONE(
      &        TITCAS,        ! TITLE
      &        NPOIN,         ! LOCAL NUMBER OF POINTS
      &        AT,LT,         ! TIME AND TIME NUMBER
@@ -1748,7 +1748,7 @@
      &        .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
      &        .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
      &        .TRUE.)        ! WHETEHR TO WRITE THE VARIABLES AT AT
-            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_RICE2D'
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
           ENDIF
         ENDIF
 !

@@ -1,12 +1,12 @@
 !                      **************************
-                       SUBROUTINE NAMETRAC_RICE2D
+                       SUBROUTINE NAMETRAC_KHIONE
 !                      **************************
 !
      &  (NAMETRAC,NTRAC,PROCESS)
 !
 !
 !***********************************************************************
-! RICE2D      V7P3
+! KHIONE      V7P3
 !***********************************************************************
 !
 !brief    Gives names to tracers added by the ice modelling component
@@ -14,7 +14,7 @@
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        11/11/2016
 !+        V7P3
-!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -28,8 +28,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_RICE2D
-!      USE INTERFACE_RICE2D, EX_NAMETRAC_RICE2D => NAMETRAC_RICE2D
+      USE DECLARATIONS_KHIONE
+!      USE INTERFACE_KHIONE, EX_NAMETRAC_KHIONE => NAMETRAC_KHIONE
 !
       IMPLICIT NONE
 !
@@ -42,7 +42,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     TODO: THIS SHOULD BE MOVED TO DECLARATIONS_RICE2D,
+!     TODO: THIS SHOULD BE MOVED TO DECLARATIONS_KHIONE,
 !     EVEN IF SOME ARE DUPLICATED IN TELEMAC
 !      INTEGER :: IND_FT,IND_FC,IND_T
 !
@@ -64,12 +64,12 @@
       ELSE IF( PROCESS*INT(ICEPROCESS/PROCESS).NE.ICEPROCESS ) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,11) PROCESS,ICEPROCESS
-11    FORMAT(1X,'NAMETRAC_RICE2D: LE PROCESSUS APPELE ',I4,
-     &       ' N EST PAS UNE VALEUR MULTIPLICATIVE DE ICE: ',I4)
+11    FORMAT(1X,'NAMETRAC_KHIONE: LE PROCESSUS APPELE ',I4,
+     &       ' N EST PAS UNE VALEUR MULTIPLICATIVE DE : ',I4)
         ELSE
           WRITE(LU,21) PROCESS,ICEPROCESS
-21    FORMAT(1X,'NAMETRAC_RICE2D: PROCESS CALLED ',I4,
-     &       ' IS NOT A MULTIPLYING VALUE OF ICE: ',I4)
+21    FORMAT(1X,'NAMETRAC_KHIONE: PROCESS CALLED ',I4,
+     &       ' IS NOT A MULTIPLYING VALUE OF: ',I4)
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -104,10 +104,10 @@
       IF( .NOT.FOUND ) THEN
         IF(LNG.EQ.1) THEN
           WRITE(LU,10) PROCESS
-10    FORMAT(1X,'NAMETRAC_RICE2D: MODULE ICE INCONNU : ',I4)
+10    FORMAT(1X,'NAMETRAC_KHIONE: MODULE ICE INCONNU : ',I4)
         ELSE
           WRITE(LU,20) PROCESS
-20    FORMAT(1X,'NAMETRAC_RICE2D: UNKNOWN ICE MODULE: ',I4)
+20    FORMAT(1X,'NAMETRAC_KHIONE: UNKNOWN ICE MODULE: ',I4)
         ENDIF
         CALL PLANTE(1)
         STOP

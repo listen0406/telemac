@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe rice2d telemac2d gretel partel artemis telemac3d api
+liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe khione telemac2d gretel partel artemis telemac3d api
 name: api
 
 [ad]
@@ -676,6 +676,16 @@ files: interface_hermes.f
   set_bnd.f
   get_data_var_list2.f
 
+[khione]
+path: <root>|sources|khione
+files: declarations_khione.f
+  nametrac_khione.f
+  condice.f
+  output_khione.f
+  meteo_khione.f
+  thermal_khione.f
+  source_khione.f
+
 [nestor]
 path: <root>|sources|nestor
 files: m_typedefs_interface.f
@@ -770,16 +780,6 @@ files: declarations_partel.f
   c_binding.F
   partitioner.F
   partel.F
-
-[rice2d]
-path: <root>|sources|rice2d
-files: declarations_rice2d.f
-  nametrac_rice2d.f
-  condice.f
-  output_rice2d.f
-  meteo_rice2d.f
-  thermal_rice2d.f
-  source_rice2d.f
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -1402,4 +1402,3 @@ files: declarations_waqtel.f
   calcs2d_eutro.f
   source_waq.F
   yasmi_waq.f
-  deall_waqtel.f

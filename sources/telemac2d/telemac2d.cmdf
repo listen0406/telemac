@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac2d
 module: telemac2d
-liborder: special hermes parallel damocles bief waqtel nestor ad sisyphe tomawac stbtel rice2d telemac2d
+liborder: special hermes parallel damocles bief waqtel nestor ad sisyphe tomawac stbtel khione telemac2d
 name: telemac2d
 
 [ad]
@@ -61,6 +61,9 @@ files: bief_def.f
   bief_deallobj.f
   read_submit.f
   sortie.f
+  allblo.f
+  addblo.f
+  bief_allvec_in_block.f
   streamline.f
   algae_transp.f
   deall_bief.f
@@ -199,7 +202,6 @@ files: bief_def.f
   cvtrvf_nerd_2.f
   lump.f
   matrbl.f
-  addblo.f
   solaux.f
   asmve1.f
   asmvec.f
@@ -263,7 +265,6 @@ files: bief_def.f
   precd4.f
   precd9.f
   precdt.f
-  allblo.f
   preverebe.f
   gsebe.f
   rescjg.f
@@ -422,7 +423,6 @@ files: bief_def.f
   corrxy.f
   write_mesh.f
   front2.f
-  bief_allvec_in_block.f
   ludcmp.f
   lubksb.f
   invmtx.f
@@ -480,9 +480,10 @@ files: bief_def.f
   charac.f
   bief_valida.f
   config_code.f
+  dots.f
+  bilant.f
   topogr.f
   read_bin_2d.f
-  dots.f
   cvtrvf_nerd.f
   cvdftr.F
   bief_gammln.f
@@ -508,7 +509,6 @@ files: bief_def.f
   mxptel31.f
   mxptel.f
   almesh.f
-  bilant.f
   anti_dirac.f
   dmo.f
   tsloc.f
@@ -586,6 +586,20 @@ files: hash_table.f
   close_mesh.f
   open_mesh.f
   open_bnd.f
+
+[khione]
+path: <root>|sources|khione
+files: declarations_khione.f
+  meteo_khione.f
+  ad_get_khione.F
+  point_khione.f
+  condice.f
+  output_khione.f
+  thermal_khione.f
+  source_khione.f
+  nametrac_khione.f
+  nomvar_khione.f
+  lecdon_khione.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -665,20 +679,6 @@ files: declarations_parallel.F
   p_iwriti.F
   p_exit.F
   p_init.F
-
-[rice2d]
-path: <root>|sources|rice2d
-files: declarations_rice2d.f
-  meteo_rice2d.f
-  nomvar_rice2d.f
-  lecdon_rice2d.f
-  condice.f
-  output_rice2d.f
-  thermal_rice2d.f
-  source_rice2d.f
-  nametrac_rice2d.f
-  ad_get_rice2d.F
-  point_rice2d.f
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -1147,7 +1147,6 @@ files: declarations_tomawac.f
 path: <root>|sources|waqtel
 files: declarations_waqtel.f
   interface_waqtel.f
-  exchange_with_atmosphere.f
   reaer.f
   satur_o2.f
   calcs2d_o2.f
@@ -1162,6 +1161,7 @@ files: declarations_waqtel.f
   depos_fx.f
   calcs2d_micropol.f
   calcs3d_biomass.f
+  exchange_with_atmosphere.f
   fv_zones.F90
   fv_aed2_csv_reader.F90
   t3d_aed2.F90
@@ -1174,6 +1174,5 @@ files: declarations_waqtel.f
   source_waq.F
   yasmi_waq.f
   nametrac_waqtel.F
-  deall_waqtel.f
   lecdon_waqtel.f
   point_waqtel.f

@@ -1,17 +1,17 @@
 !                  **************************
-                   MODULE DECLARATIONS_RICE2D
+                   MODULE DECLARATIONS_KHIONE
 !                  **************************
 !
 !***********************************************************************
-! RICE-2D   V7P2                                             02/11/2016
+! KHIONE   V7P2                                             02/11/2016
 !***********************************************************************
 !
-!brief    DECLARATION OF PRINCIPAL RICE-2D VARIABLES
+!brief    DECLARATION OF PRINCIPAL KHIONE VARIABLES
 !
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        11/11/2016
 !+        V7P3
-!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -51,11 +51,11 @@
 !
       CHARACTER(LEN=72) VARDES,VARIMP
 !
-!     GRAPHIC PRINTOUT PERIOD RICE2D
+!     GRAPHIC PRINTOUT PERIOD KHIONE
 !
       INTEGER LEOPRD
 !
-!     LISTING PRINTOUT PERIOD RICE2D
+!     LISTING PRINTOUT PERIOD KHIONE
 !
       INTEGER LISPRD
 !
@@ -95,27 +95,27 @@
 !
       TYPE(BIEF_FILE) :: ICE_FILES(MAXLU_ICE)
 !
-!     RICE2D RESULT FILE NUMBER
+!     KHIONE RESULT FILE NUMBER
 !
       INTEGER ICERES
 !
-!     RICE2D BOUNDARY CONDIITON FILE NUMBER
+!     KHIONE BOUNDARY CONDIITON FILE NUMBER
 !
       INTEGER ICECLI
 !
-!     RICE2D GEOMETRY FILE NUMBER
+!     KHIONE GEOMETRY FILE NUMBER
 !
       INTEGER ICEGEO
 !
-!     RICE2D HYDRODYNAMICS FILE NUMBER
+!     KHIONE HYDRODYNAMICS FILE NUMBER
 !
       INTEGER ICEHYD
 !
-!     RICE2D STEERING FILE NUMBER
+!     KHIONE STEERING FILE NUMBER
 !
       INTEGER ICECAS
 !
-!     RICE2D REFERENCE FILE NUMBER
+!     KHIONE REFERENCE FILE NUMBER
 !
       INTEGER ICEREF
 !
@@ -1013,12 +1013,12 @@
 !-----------------------------------------------------------------------
 !
 !     DECLARATION OF POINTERS FOR ALIASES TO WORKING VECTORS IN TB
-!     TARGETS ARE DEFINED IN POINT_RICE2D.
+!     TARGETS ARE DEFINED IN POINT_KHIONE.
 !
       TYPE(BIEF_OBJ),POINTER :: T1,T2
 !
 !=======================================================================
 !
-      END MODULE DECLARATIONS_RICE2D
+      END MODULE DECLARATIONS_KHIONE
 
 

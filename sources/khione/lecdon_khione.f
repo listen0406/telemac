@@ -1,11 +1,11 @@
 !                    ************************
-                     SUBROUTINE LECDON_RICE2D
+                     SUBROUTINE LECDON_KHIONE
 !                    ************************
 !
      & (FILE_DESC,PATH,NCAR,CODE)
 !
 !***********************************************************************
-! RICE-2D   V7P2                                             02/11/2016
+! KHIONE   V7P2                                              02/11/2016
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -13,7 +13,7 @@
 !history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
 !+        11/11/2016
 !+        V7P3
-!+        Coupling TELEMAC-2D with RICE-2D (ice modelling component)
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
 !+        Initial developments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -25,8 +25,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_RICE2D
-      USE METEO_RICE2D
+      USE DECLARATIONS_KHIONE
+      USE METEO_KHIONE
 !
       IMPLICIT NONE
 !
@@ -66,13 +66,13 @@
       IF (LNG.EQ.1) WRITE(LU,1)
       IF (LNG.EQ.2) WRITE(LU,2)
 1     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*     SOUS-PROGRAMME LECDON_RICE2D         *',/,
+     &            19X, '*     SOUS-PROGRAMME LECDON_KHIONE         *',/,
      &            19X, '*           APPEL DE DAMOCLES              *',/,
      &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
      &            19X, '*           SUR LE FICHIER CAS             *',/,
      &            19X, '********************************************',/)
 2     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*        SUBROUTINE LECDON_RICE2D          *',/,
+     &            19X, '*        SUBROUTINE LECDON_KHIONE          *',/,
      &            19X, '*           CALL OF DAMOCLES               *',/,
      &            19X, '*        VERIFICATION OF READ DATA         *',/,
      &            19X, '*            ON STEERING FILE              *',/,
@@ -134,7 +134,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     RETRIEVES FILE NUMBERS FROM RICE2D FORTRAN PARAMETERS
+!     RETRIEVES FILE NUMBERS FROM KHIONE FORTRAN PARAMETERS
 !
 !     DECODES 'SUBMIT' CHAINS
       CALL READ_SUBMIT(ICE_FILES,MAXLU_ICE,CODE,FILE_DESC,300)
@@ -205,7 +205,7 @@
       DO I=1,MAXVAR
         MNEMO(I) = '        '
       ENDDO
-      CALL NOMVAR_RICE2D( TEXTE,TEXTPR,MNEMO,NADVAR,NAMES_ADVAR )
+      CALL NOMVAR_KHIONE( TEXTE,TEXTPR,MNEMO,NADVAR,NAMES_ADVAR )
 !     __________________________________________________________________
 !     GRAPHICAL OUTPUT VARIABLES
       VARDES = MOTCAR( ADRESS(4, 10) )(1:72)
@@ -239,7 +239,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_RICE2D)
+!     ATMOSPHERIC PROPERTY RELATED KEYWORDS (IN METEO_KHIONE)
 !
 !     __________________________________________________________________
 !     VERTICAL DATUM

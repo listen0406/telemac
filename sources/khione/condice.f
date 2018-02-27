@@ -3,7 +3,7 @@
 !                    ******************
 !
 !***********************************************************************
-! RICE-2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS FOR ICE.
@@ -18,7 +18,7 @@
 !
       USE BIEF
 !      USE DECLARATIONS_TELEMAC2D,ONLY : MESH,H
-      USE DECLARATIONS_RICE2D
+      USE DECLARATIONS_KHIONE
 !      USE DECLARATIONS_WAQTEL, ONLY :TDEW,VISBI
 !
       USE DECLARATIONS_SPECIAL

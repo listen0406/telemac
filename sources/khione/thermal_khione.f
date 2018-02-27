@@ -1,9 +1,9 @@
 !                      *********************
-                       MODULE THERMAL_RICE2D
+                       MODULE THERMAL_KHIONE
 !                      *********************
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Module containing all subroutines to deal with the physics
@@ -72,10 +72,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_WAQTEL,      ONLY: BOLTZ,CP_EAU,ATMOSEXCH
-      USE DECLARATIONS_RICE2D,      ONLY: LH_ICE,CP_ICE,
+      USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR
       USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
-      USE METEO_RICE2D,             ONLY: WINDZ
+      USE METEO_KHIONE,             ONLY: WINDZ
 !
       IMPLICIT NONE
 !
@@ -143,7 +143,7 @@
       PHIH = 0.0
       PHIP = 0.0
 
-!      MSEC = NDAYS * 86400 + IHOUR * 3600 + IMIN * 60 + ISEC
+!     MSEC = NDAYS * 86400 + IHOUR * 3600 + IMIN * 60 + ISEC
 !
 !     T10 = FRACTION # OF HOURS FROM 0:00 @ CURRENT TIME (TSUM1)
 !     T20 = FRACTION # OF HOURS FROM 0:00 AFTER DTHR
@@ -157,13 +157,13 @@
         DO I = 1,NDLT
           T2 = T1 + 1.
           IF (T2.GT.T20) THEN
-            CALL SOLAR1(DN,T1,T20,CC,PCL,PRI,PPS,IW,LAMBD0) !FH
+            CALL SOLAR1(DN,T1,T20,CC,PCL,PRI,PPS,IW,LAMBD0)
             PHCL = PHCL + PCL  ! ADD FRACTION OF HOUR LEFT
             PHRI = PHRI + PRI
             PHPS = PHPS + PPS
             EXIT
           ELSE
-            CALL SOLAR1(DN,T1,T2,CC,PCL,PRI,PPS,IW,LAMBD0) !FH
+            CALL SOLAR1(DN,T1,T2,CC,PCL,PRI,PPS,IW,LAMBD0)
             PHCL = PHCL + PCL  ! ADD HOUR INCREMENTS
             PHRI = PHRI + PRI
             PHPS = PHPS + PPS
@@ -171,7 +171,7 @@
           T1 = T2
         ENDDO
       ELSE
-        CALL SOLAR1(DN,T10,T20,CC,PCL,PRI,PPS,IW,LAMBD0) !FH
+        CALL SOLAR1(DN,T10,T20,CC,PCL,PRI,PPS,IW,LAMBD0)
         PHCL = PHCL + PCL  ! IF TIME INTERVAL A FRACTION OF AN HOUR
         PHRI = PHRI + PRI
         PHPS = PHPS + PPS
@@ -223,19 +223,25 @@
 !
 !  EMISSIVITY OF ATMOSPHERE = PHBA (INCL. EFFECTS OF CLOUDS)
         IF (TAIR.LT.0) THEN
-          EPINA = 1.08 * (1. - EXP(-EA1 ** (TAK / 2016.))) ! (4.31) SATTERLUND (1979)
+          ! (4.31) SATTERLUND (1979)
+          EPINA = 1.08 * (1. - EXP(-EA1 ** (TAK / 2016.)))
         ELSE
-          EPINA = 1-0.261*EXP(-0.000777*(273.16-TAK)**2.)  ! TK 03-2010 IDSO-JACKSON(1969)
+          ! TK 03-2010 IDSO-JACKSON(1969)
+          EPINA = 1-0.261*EXP(-0.000777*(273.16-TAK)**2.)
         ENDIF
-        PHBC = EPINA * BOLTZ * TAK ** 4  ! (4.30)
-        PHBA = PHBC * (1. + 0.0017 * CC **2)  ! = ATMOSPHERIC RADIATION UNDER CLOUDY SKY (TELEMAC 2D)
+        ! (4.30)
+        PHBC = EPINA * BOLTZ * TAK ** 4
+        ! = ATMOSPHERIC RADIATION UNDER CLOUDY SKY (TELEMAC 2D)
+        PHBA = PHBC * (1. + 0.0017 * CC **2)
 !  EMISSIVITY OF RIVER SURFACE = PHBW
-        PHBW = 0.97 * BOLTZ * TSK ** 4  ! (4.29), TSK = WATER TEMP (ALWAYS)
+        ! (4.29), TSK = WATER TEMP (ALWAYS)
+        PHBW = 0.97 * BOLTZ * TSK ** 4
 
 !  REFLECTED LONG WAVE RADIATION = PHBR
-        PHBR = 0.03 * PHBA  ! (4.36)
-
-        PHIB = PHBR + PHBW - PHBA  ! EFFECTIVE BACK RADIATION
+        ! (4.36)
+        PHBR = 0.03 * PHBA
+! EFFECTIVE BACK RADIATION
+        PHIB = PHBR + PHBW - PHBA
 
 !  EVAPORATIVE HEAT FLUX AND CONVECTIVE HEAT FLUX
         AKN = 8.0 + 0.35 * (TWAT - TAIR)
@@ -244,9 +250,10 @@
 
 !   EVAPORATIVE AND CONDUCTIVE HEAT TRANSFER ONLY OCCURS OVER WATER
 !   HEAT TRANSFER BETWEEN ICE AND WATER IS CALCULATED USING HIW (FROM FHC)
-
-        PHIE = (1.56*AKN + 6.08 * VA) * (ES1-EA1)*4.1855/8.64  !   EVAPORATION
-        PHIH = (AKN + 3.9*VA) * (TSK-TAK)*4.1855/8.64  !  CONDUCTIVE HEAT TRANSFER
+        !   EVAPORATION
+        PHIE = (1.56*AKN + 6.08 * VA) * (ES1-EA1)*4.1855/8.64
+        !  CONDUCTIVE HEAT TRANSFER
+        PHIH = (AKN + 3.9*VA) * (TSK-TAK)*4.1855/8.64
 
 !  HEAT TRANSFER DUE TO PRECIPITATION
 
@@ -316,7 +323,7 @@
      &( DN,T1,T2,CC,PHCL,PHRI,PHPS,IW,LAMBD0 )
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    Same as SOLRAD within EXCHANGE_WITH_ATMOSPHERE (WAQTEL)
@@ -339,8 +346,8 @@
 !| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (NORTH +, SOUTH -, DEGREES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_RICE2D, ONLY: ALSM,ALLM,ETADIR,SIO,ALBE
-      USE METEO_RICE2D,        ONLY: MODELZ,ALPHSD,ALPHRD
+      USE DECLARATIONS_KHIONE, ONLY: ALSM,ALLM,ETADIR,SIO,ALBE
+      USE METEO_KHIONE,        ONLY: MODELZ,ALPHSD,ALPHRD
 !
       IMPLICIT NONE
 !
@@ -394,9 +401,11 @@
       DELTA = 23.45 * PI / 180. * SIN(360.*(284.+DN) / 365. * PI / 180.)
 
 !  DIFFERENCE BETWEEN TRUE SOLAR TIME AND MEAN SOLAR TIME
-      R = 2. * PI * (DN - 1.) / 365.   ! (4.3)
+      ! (4.3)
+      R = 2. * PI * (DN - 1.) / 365.
 !  DUFFIE AND BECKMAN 1959, ECCENTRICITY CORRECTION FACTION OF THE EARTH ORBIT
-      EO = 1. + 0.033 * COS(2. * PI / 365. * DN)  ! (4.5)
+      ! (4.5)
+      EO = 1. + 0.033 * COS(2. * PI / 365. * DN)
 !  EQUATION OF TIME, IN HRS  (4.2)
       ET = 3.8197 * (0.000075 + 0.001868 * COS(R) - 0.032077 * SIN(R)
      &     -0.014615 * COS(2. * R) - 0.04089 * SIN(2. * R))
@@ -425,19 +434,19 @@
 
 !  NO SUN, BEFORE SUNRISE OR AFTER SUNSET
       IF (HS1.GT.HSET.AND.HS2.GT.HSET) THEN
-         RETURN
+        RETURN
       ENDIF
       IF (HS1.LT.HRIS.AND.HS2.LT.HRIS) THEN
-         RETURN
+        RETURN
       ENDIF
 
       IF (HS1.LT.HRIS .AND. HS2.GT.HRIS) THEN
-         RHS1=(12.-HRIS)*PI/12.
-         HS1=HRIS
+        RHS1=(12.-HRIS)*PI/12.
+        HS1=HRIS
       ENDIF
       IF (HS2.GT.HSET.AND.HS1.LT.HSET) THEN
-         RHS2=(12.0-HSET)*PI/12.
-         HS2=HSET
+        RHS2=(12.0-HSET)*PI/12.
+        HS2=HSET
       ENDIF
 
 !  AVERAGE SOLAR TIME ANGLE
@@ -449,39 +458,48 @@
       SIA = SIN(DELTA) * SIN(PHS) + COS(DELTA) * COS(PHS) * COS(ALHA)
 !     LINE ABOVE -- (4.7)
       ALPHA = ASIN( SIA ) * 180. / PI  ! CONVERT TO DEGREES
-
-      AMO = 1. / (SIA + 0.15 * (ALPHA + 3.885) ** (-1.253))  ! (4.17)
-      PAPO = EXP(-0.0001184 * MODELZ)  ! (4.18)
-      AM = AMO * PAPO  ! (4.16)
-      AM = 0.99 - 0.17 * AM  ! (4.15)
-      PHCL = AM * PHISO  ! ENERGY FLUX, REACHING GROUND UNDER CLEAR SKY
+      ! (4.17)
+      AMO = 1. / (SIA + 0.15 * (ALPHA + 3.885) ** (-1.253))
+      ! (4.18)
+      PAPO = EXP(-0.0001184 * MODELZ)
+      ! (4.16)
+      AM = AMO * PAPO
+      ! (4.15)
+      AM = 0.99 - 0.17 * AM
+      ! ENERGY FLUX, REACHING GROUND UNDER CLEAR SKY
+      PHCL = AM * PHISO
 
       IF (PHCL.LT.0.0) PHCL=0.0
-      PHRI = PHCL * ( 1. - 0.0065 * CC **2. )  ! (4.19)
+      ! (4.19)
+      PHRI = PHCL * ( 1. - 0.0065 * CC **2. )
 !  SOLAR RADIATION REACHING THE EARTH UNDER CLOUDY SKIES (ABOVE)
 
       IF (IW.EQ.0) THEN  ! IF ALBE = 0, "OPEN WATER" CONDITIONS
         IF (PHCL.EQ.0.) THEN
          PHRR=0.
         ELSE  ! ESTIMATE REFLECTIVITY OF OPEN WATER SURFACE
-         CR = AMAX1(REAL(1. - PHRI / PHCL),0.0)  ! (4.25) - CLOUDINESS RATIO
-         AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
-         BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
-         ALR = AA * ALPHA ** BB ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
-         PHRR = ALR * PHRI  ! AMOUNT OF SOLAR RADIATION REFLECTED
+          ! (4.25) - CLOUDINESS RATIO
+          CR = AMAX1(REAL(1. - PHRI / PHCL),0.0)
+          AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
+          BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
+          ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
+          ALR = AA * ALPHA ** BB
+          ! AMOUNT OF SOLAR RADIATION REFLECTED
+          PHRR = ALR * PHRI
         ENDIF
 
 !  USE THE ALBEDO SPECIFIED TO INCLUDE REFLECTIVE EFFECTS OF ICE PRESENT
       ELSE
-         PHRR = ALBE * PHRI  ! (4.20)
-         IF (PHCL.EQ.0.) PHRR=0.
+        ! (4.20)
+        PHRR = ALBE * PHRI
+        IF (PHCL.EQ.0.) PHRR=0.
       ENDIF
-
-      PHPS = PHRI - PHRR  ! NET SOLAR RADIATION BETWEEN T1-T2, (4.20)
+      ! NET SOLAR RADIATION BETWEEN T1-T2, (4.20)
+      PHPS = PHRI - PHRR
 
       RETURN
       END SUBROUTINE SOLAR1
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      END MODULE THERMAL_RICE2D
+      END MODULE THERMAL_KHIONE

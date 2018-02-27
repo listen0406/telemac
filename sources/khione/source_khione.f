@@ -1,12 +1,12 @@
 !                    ************************
-                     SUBROUTINE SOURCE_RICE2D
+                     SUBROUTINE SOURCE_KHIONE
 !                    ************************
 !
      &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,
      &  LATIT,LONGIT,DT,AT,MARDAT,MARTIM,DEBUG, PHI0,LAMBD0 )
 !
 !***********************************************************************
-! RICE-2D   V7P2                                             02/11/2016
+! KHIONE   V7P2                                             02/11/2016
 !***********************************************************************
 !
 !brief    COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
@@ -39,11 +39,11 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_WAQTEL, ONLY : RO0,CP_EAU
-      USE DECLARATIONS_RICE2D, ONLY : PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,
+      USE DECLARATIONS_KHIONE, ONLY : PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,
      &  PHIP,PHIWI,ANFEM,TMELT,ICEPROCESS,IND_FC,IND_T
-      USE METEO_RICE2D,        ONLY : SYNC_METEO,
+      USE METEO_KHIONE,        ONLY : SYNC_METEO,
      &  WINDX,WINDY,TAIR,TDEW,CLDC,VISBI,PLUIE
-      USE THERMAL_RICE2D,      ONLY : THERMAL_FLUXES
+      USE THERMAL_KHIONE,      ONLY : THERMAL_FLUXES
 !
       IMPLICIT NONE
 !
@@ -137,10 +137,10 @@
          VELMAG = SQRT(U%R(I)**2 + V%R(I)**2)
          IF (ANFEM%R(I).GT.0.5) THEN   ! consider ice effects
              DH = 2.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
-!!             CALL FHC_RICE2D(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
+!!             CALL FHC_KHIONE(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
          ELSE   ! no ice effects
              DH = 4.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
-!!             CALL FHC_RICE2D(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
+!!             CALL FHC_KHIONE(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
          ENDIF
 
          PHIWI%R(I) = -HWIN*(TN%ADR(IND_T)%P%R(I)-TMELT)

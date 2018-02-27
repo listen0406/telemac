@@ -1,11 +1,11 @@
 !                     ************************
-                      SUBROUTINE AD_GET_RICE2D
+                      SUBROUTINE AD_GET_KHIONE
 !                     ************************
 !
      &(IVAR,ADOBJ)
 !
 !***********************************************************************
-! RICE2D   V7P3
+! KHIONE   V7P3
 !***********************************************************************
 !
 !brief    ASSOCIATE THE ARRAY ADOBJ%R TO THE APPROPRIATE
@@ -23,7 +23,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_RICE2D
+      USE DECLARATIONS_KHIONE
 !
       IMPLICIT NONE
 !
@@ -64,13 +64,13 @@
       CASE DEFAULT
         IF(LNG.EQ.1) THEN
           WRITE(LU,*) 'ATTENTION : IDENTIFIANT DERIVEE INCONNU ',IVAR
-          WRITE(LU,*) '  LA ROUTINE AD_GET_RICE2D OU LE NOMBRE DE'
+          WRITE(LU,*) '  LA ROUTINE AD_GET_KHIONE OU LE NOMBRE DE'
           WRITE(LU,*) '  VARIABLES DERIVEES SONT A METTRE A JOUR'
           WRITE(LU,*) '  -- OU BIEN LA CONFIGURATION NE S''APPLIQUE PAS'
           WRITE(LU,*) '  A LA DIFFERENTIATION ALGORITHMIQUE.'
         ELSEIF(LNG.EQ.2) THEN
           WRITE(LU,*) 'WARNING: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
-          WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_GET_RICE2D'
+          WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_GET_KHIONE'
           WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
           WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
           WRITE(LU,*) '  CONFIGURED.'
@@ -80,4 +80,4 @@
 !-----------------------------------------------------------------------
 !
       RETURN
-      END SUBROUTINE AD_GET_RICE2D
+      END SUBROUTINE AD_GET_KHIONE

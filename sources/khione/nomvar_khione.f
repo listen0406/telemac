@@ -1,11 +1,11 @@
 !                     ************************
-                      SUBROUTINE NOMVAR_RICE2D
+                      SUBROUTINE NOMVAR_KHIONE
 !                     ************************
 !
      &(TEXTE,TEXTPR,MNEMO,NADVAR,NAMES_ADVAR)
 !
 !***********************************************************************
-! RICE2D
+! KHIONE
 !***********************************************************************
 !
 !brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY

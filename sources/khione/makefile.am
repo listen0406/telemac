@@ -1,0 +1,25 @@
+#
+#------- Sources Fortran
+
+SRCS= \
+declarations_khione.f \
+meteo_khione.f \
+fhc_khione.f \
+lecdon_khione.f \
+nametrac_khione.f \
+nomvar_khione.f \
+point_khione.f \
+output_khione.f \
+thermal_khione.f \
+source_khione.f \
+ad_get_khione.F \
+ad_set_khione.F \
+condice.f \
+
+
+LIBS= \
+			$(DEST)/lib/libbief.a \
+			$(DEST)/lib/libhermes.a \
+			$(DEST)/lib/libdamocles.a \
+			$(DEST)/lib/libparallel.a \
+			$(DEST)/lib/libspecial.a \

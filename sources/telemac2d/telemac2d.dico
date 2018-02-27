@@ -7812,20 +7812,20 @@ AIDE1 =
 Telemac-tracer not those of DELWAQ)'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.5-RICE2D
+///// 11.5-KHIONE
 ////////////////////////////////////////////////////////////////////////
-NOM = 'FICHIER DES PARAMETRES DE RICE2D'
-NOM1 = 'RICE2D STEERING FILE'
+NOM = 'FICHIER DES PARAMETRES DE KHIONE'
+NOM1 = 'KHIONE STEERING FILE'
 TYPE = STRING
 INDEX = 94
 TAILLE = 1
 DEFAUT = ''
 DEFAUT1 = ''
-MNEMO = 'T2D\_FILES(RICE2D)'
+MNEMO = 'T2D\_FILES(KHIONE)'
 RUBRIQUE =
-'COUPLAGE';'RICE2D';''
+'COUPLAGE';'KHIONE';''
 RUBRIQUE1 =
-'COUPLING';'RICE2D';''
+'COUPLING';'KHIONE';''
 NIVEAU = 1
 AIDE =
 'Fichier des parametres physiques pour les processus liees aux glaces'
