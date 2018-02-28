@@ -83,6 +83,9 @@
    'version' is not mandatroy anymore.
    It has been removed from having to be in the configuration file.
 """
+"""@history 16/01/2018 -- Judicael Grasset
+   Improve rescan speed
+"""
 """@brief
 """
 
@@ -163,10 +166,10 @@ def getTree(name,lname,lst,level,lrank,rebuild):
    #if debug: print( '===> use '+name+' '+lname+' '+repr(lst[lname][name]['uses']) )
    for use in lst[lname][name]['uses']:
       libname = lname
-      if lst[lname].get(use) == None:
+      if use not in lst[lname]:
          for lib in lst:
-            if lib != lname and lst[lib].get(use) != None: libname = lib
-      if lst[libname].get(use) != None:
+            if use in lst[lib] and lib != lname: libname = lib
+      if use in lst[libname]:
          if libname not in lrank[lname]['dw'] and libname != lname: lrank[lname]['dw'].append(libname)
          tTree = getTree(use,libname,lst,level,lrank,rebuild)
          level.pop()
@@ -174,11 +177,11 @@ def getTree(name,lname,lst,level,lrank,rebuild):
    #if debug: print( '===> call '+name+' '+lname+' '+repr(lst[lname][name]['calls']) )
    for call in lst[lname][name]['calls']:
       libname = lname
-      if lst[lname].get(call) == None:
+      if call not in lst[lname]:
          for lib in lst:
-            if lib != lname and lst[lib].get(call) != None:
+            if call in lst[lib] and lib != lname:
                libname = lib
-      if lst[libname].get(call) != None:
+      if call in lst[libname]:
          if libname not in lrank[lname]['dw'] and libname != lname: lrank[lname]['dw'].append(libname)
          tTree = getTree(call.strip(),libname,lst,level,lrank,rebuild)
          level.pop()
@@ -186,11 +189,11 @@ def getTree(name,lname,lst,level,lrank,rebuild):
    #if debug and lst[lname][name]['functions'] != []: print( '===> fcts '+name+' '+lname+' '+repr(lst[lname][name]['functions']) )
    for function in lst[lname][name]['functions']:
       libname = lname
-      if lst[lname].get(function) == None:
+      if function not in lst[lname]:
          for lib in lst:
-            if lib != lname and lst[lib].get(function) != None:
+            if function in lst[lib] and lib != lname:
                libname = lib
-      if lst[libname].get(function) != None:
+      if function in lst[libname]:
          if libname not in lrank[lname]['dw'] and libname != lname: lrank[lname]['dw'].append(libname)
          tTree = getTree(function.strip(),libname,lst,level,lrank,rebuild)
          level.pop()
