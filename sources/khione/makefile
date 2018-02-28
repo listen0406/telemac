@@ -5,7 +5,7 @@ include $(HOMETEL)/makefile.in
 # Get SRCS and LIBS
 include makefile.am
 #
-LIBRARY=librice2d.a
+LIBRARY=libkhione.a
 EXE=
 
 # Get list of files
