@@ -52,7 +52,7 @@ LIBS=\
 		 $(DEST)/lib/libsisyphe.a \
 		 $(DEST)/lib/libnestor.a \
 		 $(DEST)/lib/libtomawac.a \
-		 $(DEST)/lib/librice2d.a \
+		 $(DEST)/lib/libkhione.a \
 		 $(DEST)/lib/libwaqtel.a \
 		 $(DEST)/lib/libstbtel.a \
 		 $(DEST)/lib/libbief.a \
