@@ -1023,6 +1023,39 @@
 !     param filename Name of the Catalog file
 !     param code_name Name of Code for which the catalogue is written
 !
+      CHARACTER(LEN=10) FUNCTION LCODE_NAME(CODE_NAME)
+!
+!-----------------------------------------------------------------------
+        IMPLICIT NONE
+!
+        CHARACTER(LEN=10), INTENT(IN) :: CODE_NAME
+
+        IF(CODE_NAME(1:9).EQ.'TELEMAC2D') THEN
+          LCODE_NAME = 'Telemac2d '
+        ELSE IF(CODE_NAME(1:9).EQ.'TELEMAC3D') THEN
+          LCODE_NAME = 'Telemac2d '
+        ELSE IF(CODE_NAME(1:9).EQ.'TOMAWAC  ') THEN
+          LCODE_NAME = 'Tomawac   '
+        ELSE IF(CODE_NAME(1:9).EQ.'ARTEMIS  ') THEN
+          LCODE_NAME = 'Artemis   '
+        ELSE IF(CODE_NAME(1:9).EQ.'SISYPHE  ') THEN
+          LCODE_NAME = 'Sisyphe   '
+        ELSE IF(CODE_NAME(1:9).EQ.'WAQTEL   ') THEN
+          LCODE_NAME = 'Waqtel    '
+        ELSE IF(CODE_NAME(1:9).EQ.'STBTEL   ') THEN
+          LCODE_NAME = 'Stbtel    '
+        ELSE
+          LCODE_NAME = 'xxxxxxxxxx'
+        ENDIF
+        END FUNCTION
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+! Write an Eficas Catalog from the dictionary
+!
+!     param filename Name of the Catalog file
+!     param code_name Name of Code for which the catalogue is written
+!
       SUBROUTINE WRITE2CATA(FILENAME, CODE_NAME)
 !
 !-----------------------------------------------------------------------
@@ -1152,13 +1185,18 @@
           CALL WRITE_END_RUBRIQUE(NFIC,IRUB1,1)
         ENDDO ! LEVEL 1
 
-        WRITE(NFIC,'(A)') 'Ordre_Des_Commandes = ('
-        DO IRUB1 =1,NRUB(LNG,1)-1
-          WRITE(NFIC,'(A)')
-     &       "'"//TRIM(CATA_NAME(RUBRIQUE(LNG,IRUB1,1)))//"',"
+        ! Writing list of rubrique displayed when creating a new file
+        WRITE(NFIC,'(A)') 'TEXTE_NEW_JDC = "\'
+        DO IRUB1 =1,NRUB(LNG,1)
+          ! Only writing rubrique if it is mandatory
+          IF(RUBRIQUE_INFO(IRUB1,1) == 'o') THEN
+            WRITE(NFIC,'(A)')
+     &         ""//TRIM(CATA_NAME(RUBRIQUE(LNG,IRUB1,1)))//"();\"
+          ENDIF
         ENDDO
-        WRITE(NFIC,'(A)')
-     &       "'"//TRIM(CATA_NAME(RUBRIQUE(LNG,NRUB(LNG,1),1)))//"')"
+        WRITE(NFIC,'(A)') '"'
+        ! Writing order of the rubrique in the tree of eficas (same as
+        ! order of rubrique in dictionary)
         WRITE(NFIC,'(A)') 'Classement_Commandes_Ds_Arbre = ('
         DO IRUB1 =1,NRUB(LNG,1)-1
           WRITE(NFIC,'(A)')
@@ -1166,6 +1204,9 @@
         ENDDO
         WRITE(NFIC,'(A)')
      &       "'"//TRIM(CATA_NAME(RUBRIQUE(LNG,NRUB(LNG,1),1)))//"')"
+        WRITE(NFIC,'(A)') "enum = 'Telemac.enum_"//
+     &                    TRIM(LCODE_NAME(CODE_NAME))//
+     &                    "_auto'"
         CLOSE(NFIC)
         DEALLOCATE(KEY_WRITTEN)
 !
