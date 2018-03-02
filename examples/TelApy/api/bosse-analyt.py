@@ -2,6 +2,15 @@
 """
 Example of a TelApy sisyphe run (test case bosse-analyt)
 """
+from __future__ import print_function
+import sys
+from os import path, environ
+if(not path.exists(path.join(environ.get('HOMETEL', ''),
+                             'builds',
+                             environ.get('USETELCFG', ''),
+                             'wrap_api'))):
+    print("  -> TelApy not available doing nothing")
+    sys.exit(0)
 from TelApy.api.sis import Sisyphe
 from mpi4py import MPI
 from os import path, chdir, environ, getcwd
@@ -24,8 +33,8 @@ def main():
 
     varnames, varinfo = sis.list_variables()
     for name, info in zip(varnames, varinfo):
-        print name
-        print info
+        print(name)
+        print(info)
 
     sis.init_state_default()
 

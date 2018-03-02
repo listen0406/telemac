@@ -2,7 +2,16 @@
 """
 Example of a TelApy telemac2d run (test case gouttedo)
 """
-# Class Telemac2d import
+from __future__ import print_function
+import sys
+from os import path, environ
+if(not path.exists(path.join(environ.get('HOMETEL', ''),
+                             'builds',
+                             environ.get('USETELCFG', ''),
+                             'wrap_api'))):
+    print("  -> TelApy not available doing nothing")
+    sys.exit(0)
+
 from TelApy.api.t2d import Telemac2d
 from mpi4py import MPI
 from os import path, chdir, environ, getcwd
@@ -25,8 +34,8 @@ def main():
     # Initalization
     varnames, varinfo = t2d.list_variables()
     for name, info in zip(varnames, varinfo):
-        print name
-        print info
+        print(name)
+        print(info)
 
     t2d.init_state_default()
     # Run all time steps
@@ -38,4 +47,5 @@ def main():
     chdir(pwd)
 
 if __name__ == "__main__":
+    main()
     main()
