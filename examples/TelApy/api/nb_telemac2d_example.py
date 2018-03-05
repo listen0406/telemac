@@ -30,6 +30,7 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
 # In[3]:
 
 # Changing of directory : 'examples' directory of the Telemac sources
+import os
 HOMETEL = os.environ.get('HOMETEL')
 os.chdir(HOMETEL + '/examples/telemac2d/breach')
 
