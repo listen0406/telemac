@@ -4,7 +4,6 @@
 SRCS= \
 declarations_khione.f \
 meteo_khione.f \
-fhc_khione.f \
 lecdon_khione.f \
 nametrac_khione.f \
 nomvar_khione.f \
