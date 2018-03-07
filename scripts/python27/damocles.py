@@ -13,7 +13,7 @@
 from __future__ import print_function
 # ~~> dependencies towards standard python
 import sys
-from os import remove, walk, environ, path, mkdir
+from os import remove, walk, environ, path, mkdir, system
 from argparse import ArgumentParser
 import re
 # ~~> dependencies towards the root of pytel
@@ -146,6 +146,8 @@ def eficas_translation(ts_file, new_ts_file, lang):
             fobj.write(text)
         fobj.write(end)
 
+    system("lrelease %s"%new_ts_file)
+
 
 def run_damocles(exe_path, parame_file, log_file=''):
     """
@@ -207,6 +209,7 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
        param ts_path Path for where the ts file will be generated
     """
     param_file = path.join(path.dirname(input_dict), 'damo.par')
+    fancy_module = code_name.lower()
     with open(param_file, 'w') as fobj:
         fobj.write('CATA'+'\n')
         fobj.write(code_name+'\n')
@@ -215,24 +218,28 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
         fobj.write(cata_name+'\n')
         fobj.write(enum_name+'\n')
         fobj.write(ts_path)
+    ts_ori_en = fancy_module+"_cata_name2eng_name.ts"
+    ts_ori_fr = fancy_module+"_cata_name2fra_name.ts"
+    ts_en = fancy_module+"_labelCataToIhm_en.ts"
+    ts_fr = fancy_module+"_labelCataToIhm_fr.ts"
     # Removing files if they exist
     if path.exists(cata_name):
         remove(cata_name)
     if path.exists(enum_name):
         remove(enum_name)
-    if path.exists(ts_path+path.sep+"labelCataToIhm_en.ts"):
-        remove(ts_path+path.sep+"labelCataToIhm_en.ts")
-    if path.exists(ts_path+path.sep+"labelCataToIhm_fr.ts"):
-        remove(ts_path+path.sep+"labelCataToIhm_fr.ts")
+    if path.exists(ts_path+path.sep+ts_en):
+        remove(ts_path+path.sep+ts_en)
+    if path.exists(ts_path+path.sep+ts_fr):
+        remove(ts_path+path.sep+ts_fr)
 
     run_damocles(exe_path, param_file)
     # Running modification on the ts files
-    eficas_translation(path.join(ts_path, "cata_name2eng_name.ts"),
-                       path.join(ts_path, "labelCataToIhm_en.ts"), "en")
-    eficas_translation(path.join(ts_path, "cata_name2fra_name.ts"),
-                       path.join(ts_path, "labelCataToIhm_fr.ts"), "fr")
-    remove(path.join(ts_path, "cata_name2eng_name.ts"))
-    remove(path.join(ts_path, "cata_name2fra_name.ts"))
+    eficas_translation(path.join(ts_path, ts_ori_en),
+                       path.join(ts_path, ts_en), "en")
+    eficas_translation(path.join(ts_path, ts_ori_fr),
+                       path.join(ts_path, ts_fr), "fr")
+    remove(path.join(ts_path, ts_ori_en))
+    remove(path.join(ts_path, ts_ori_fr))
     remove(param_file)
 
 def gen_latex(exe_path, input_dict, latex_name, lng):
@@ -370,22 +377,25 @@ def main():
             gen_dump(exe_path, input_dict, output_dict)
 
         if args.eficas:
-            eficas_path = path.join(module_path, 'eficas')
+
+            # Creating eficas folder and __init__ if it does not exists
+            eficas_path = path.join(root, 'scripts', 'python27', 'eficas')
             if not path.exists(eficas_path):
                 mkdir(eficas_path)
+                with open(path.join(eficas_path, '__init__.py'), 'w') as fobj:
+                    fobj.write("#! /usr/bin/env python")
+                    fobj.write("# -*- coding: utf-8 -*")
+
             input_dict = path.join(module_path,
                                    module+".dico")
             input_dep = path.join(module_path,
                                   module+".dico.dep")
-            fancy_module = module[0].upper()+module[1:]
-            cata_name = path.join(module_path,
-                                  'eficas',
+            fancy_module = module
+            cata_name = path.join(eficas_path,
                                   fancy_module+"_cata_auto.py")
-            enum_name = path.join(module_path,
-                                  'eficas',
-                                  'enum_'+fancy_module+"_auto.py")
-            ts_path = path.join(module_path,
-                                'eficas')
+            enum_name = path.join(eficas_path,
+                                  fancy_module+"_enum_auto.py")
+            ts_path = eficas_path
             gen_cata(module.upper(), exe_path, input_dict, input_dep,
                      cata_name, enum_name, ts_path+path.sep)
 

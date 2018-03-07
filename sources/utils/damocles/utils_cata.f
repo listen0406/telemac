@@ -538,13 +538,16 @@
 !
 ! brief Write the translation files
 !
-      SUBROUTINE WRITE_TS(PATH)
+      SUBROUTINE WRITE_TS(CODE_NAME, PATH)
 !
 !-----------------------------------------------------------------------
         IMPLICIT NONE
 !
         CHARACTER(LEN=144),INTENT(IN) :: PATH
+        CHARACTER(LEN=10),INTENT(IN) :: CODE_NAME
+!
         INTEGER NFIC, IERR, IKEY, I
+        INTEGER LEVEL, IRUB1
         CHARACTER(LEN=144) :: FILENAME
         INTEGER :: MYLEN(2),POS_WORD(2),IDX(2)
         CHARACTER(LEN=CHOIX_LEN) :: CHOIX(2)
@@ -552,7 +555,8 @@
 !-----------------------------------------------------------------------
         NFIC = 666
         FILENAME = REPEAT(' ',144)
-        FILENAME = TRIM(PATH)//'cata_name2eng_name.ts'
+        FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
+     &             '_cata_name2eng_name.ts'
 
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
@@ -572,6 +576,19 @@
           WRITE(NFIC,'(4X,A)') '</message>'
         ENDDO
         !
+        ! Writting rubriques translations
+        DO LEVEL=1,3
+          DO IRUB1 =1,NRUB(EN,LEVEL)
+            WRITE(NFIC,'(4X,A)') '<message>'
+            WRITE(NFIC,'(8X,A)') '<source>'//
+     &             TRIM(CATA_NAME(RUBRIQUE(EN,IRUB1,LEVEL)))//
+     &             '</source>'
+            WRITE(NFIC,'(8X,A)') '<translation>'//
+     &             TRIM(RUBRIQUE(EN,IRUB1,LEVEL))//
+     &             '</translation>'
+            WRITE(NFIC,'(4X,A)') '</message>'
+          ENDDO
+        ENDDO
         WRITE(NFIC,'(A)') '</context>'
         WRITE(NFIC,'(A)') '</TS>'
         CLOSE(NFIC)
@@ -580,7 +597,8 @@
         ! French
         !
         FILENAME = REPEAT(' ',144)
-        FILENAME = TRIM(PATH)//'cata_name2fra_name.ts'
+        FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
+     &             '_cata_name2fra_name.ts'
 
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
@@ -646,6 +664,19 @@
             ENDDO
           ENDIF
         ENDDO
+        ! Writting rubriques translations
+        DO LEVEL=1,3
+          DO IRUB1 =1,NRUB(EN,LEVEL)
+            WRITE(NFIC,'(4X,A)') '<message>'
+            WRITE(NFIC,'(8X,A)') '<source>'//
+     &             TRIM(CATA_NAME(RUBRIQUE(EN,IRUB1,LEVEL)))//
+     &             '</source>'
+            WRITE(NFIC,'(8X,A)') '<translation>'//
+     &             TRIM(RUBRIQUE(FR,IRUB1,LEVEL))//
+     &             '</translation>'
+            WRITE(NFIC,'(4X,A)') '</message>'
+          ENDDO
+        ENDDO
         !
         WRITE(NFIC,'(A)') '</context>'
         WRITE(NFIC,'(A)') '</TS>'
@@ -654,7 +685,8 @@
         ! English
         !
         FILENAME = REPEAT(' ',144)
-        FILENAME = TRIM(PATH)//'dicoCasEnToCata.py'
+        FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
+     &             '_dicoCasEnToCata.py'
 
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
@@ -684,7 +716,8 @@
         ! French
         !
         FILENAME = REPEAT(' ',144)
-        FILENAME = TRIM(PATH)//'dicoCasFrToCata.py'
+        FILENAME = TRIM(PATH)//TRIM(LCODE_NAME(CODE_NAME))//
+     &             '_dicoCasFrToCata.py'
 
         OPEN(NFIC,FILE=TRIM(FILENAME),IOSTAT=IERR)
         CALL CHECK_CALL(IERR,'CATA_DICTIONARY')
@@ -1031,19 +1064,21 @@
         CHARACTER(LEN=10), INTENT(IN) :: CODE_NAME
 
         IF(CODE_NAME(1:9).EQ.'TELEMAC2D') THEN
-          LCODE_NAME = 'Telemac2d '
+          LCODE_NAME = 'telemac2d '
         ELSE IF(CODE_NAME(1:9).EQ.'TELEMAC3D') THEN
-          LCODE_NAME = 'Telemac2d '
+          LCODE_NAME = 'telemac3d '
         ELSE IF(CODE_NAME(1:9).EQ.'TOMAWAC  ') THEN
-          LCODE_NAME = 'Tomawac   '
+          LCODE_NAME = 'tomawac   '
         ELSE IF(CODE_NAME(1:9).EQ.'ARTEMIS  ') THEN
-          LCODE_NAME = 'Artemis   '
+          LCODE_NAME = 'artemis   '
         ELSE IF(CODE_NAME(1:9).EQ.'SISYPHE  ') THEN
-          LCODE_NAME = 'Sisyphe   '
+          LCODE_NAME = 'sisyphe   '
         ELSE IF(CODE_NAME(1:9).EQ.'WAQTEL   ') THEN
-          LCODE_NAME = 'Waqtel    '
+          LCODE_NAME = 'waqtel    '
         ELSE IF(CODE_NAME(1:9).EQ.'STBTEL   ') THEN
-          LCODE_NAME = 'Stbtel    '
+          LCODE_NAME = 'stbtel    '
+        ELSE IF(CODE_NAME(1:9).EQ.'POSTEL3D ') THEN
+          LCODE_NAME = 'postel3d  '
         ELSE
           LCODE_NAME = 'xxxxxxxxxx'
         ENDIF
@@ -1059,6 +1094,7 @@
       SUBROUTINE WRITE2CATA(FILENAME, CODE_NAME)
 !
 !-----------------------------------------------------------------------
+        USE DECLARATIONS_SPECIAL, ONLY : VERSION
         IMPLICIT NONE
 !
         CHARACTER(LEN=144), INTENT(IN) :: FILENAME
@@ -1070,6 +1106,9 @@
         INTEGER :: IRUB3
         INTEGER :: IKEY
         INTEGER LEVEL,LNG
+        CHARACTER(LEN=8) :: DATE
+        CHARACTER(LEN=16) :: CATA_VERSION
+        !
         NFIC = 666
         LNG = EN
         ALLOCATE(KEY_WRITTEN(NKEY),STAT=IERR)
@@ -1132,13 +1171,15 @@
         WRITE(NFIC,'(a)') '# '//REPEAT("=",71)
         WRITE(NFIC,'(a)') ''
 
-        DO IKEY=1,NKEY
-          IF(MYDICO(IKEY)%KNOM(EN)(1:8).EQ.'RELEASE') THEN
-            WRITE(NFIC,'(a)') 'VERSION_CATALOGUE="'//
-     &                     TRIM(MYDICO(IKEY)%DEFAUT(EN))//'"'
-          ENDIF
-        ENDDO
-! Loop on rubriques
+        ! Writing version
+        IF(VERSION.EQ.'TRUNK ') THEN
+          CALL DATE_AND_TIME(DATE)
+          CATA_VERSION = 'TRUNK_'//DATE
+        ELSE
+          CATA_VERSION = VERSION
+        ENDIF
+        WRITE(NFIC,'(a)') 'VERSION_CATALOGUE="'//TRIM(CATA_VERSION)//'"'
+!       Loop on rubriques
         DO IRUB1=1,NRUB(LNG,1)
           CALL WRITE_BEGIN_RUBRIQUE(NFIC,IRUB1,1)
           DO IKEY=1,NKEY
@@ -1148,28 +1189,28 @@
               CALL WRITE_KEYWORD2CATA(NFIC,IKEY,1,LNG)
             ENDIF
           ENDDO
-! LEVEL 2
-! LOOP ON RUBRIQUES
+!         LEVEL 2
+!         LOOP ON RUBRIQUES
           DO IRUB2=1,NRUB(LNG,2)
             LEVEL = 2
             IF(RUB1_DEP(IRUB1,IRUB2)) THEN
               CALL WRITE_BEGIN_RUBRIQUE(NFIC,IRUB2,2)
               DO IKEY=1,NKEY
-! IDENTIFYING KEYWWORDS THAT ARE 2 1
+!               IDENTIFYING KEYWWORDS THAT ARE 2 1
                 IF(HAS_RUBRIQUE(IKEY,IRUB1,1,LNG).AND.
      &             HAS_RUBRIQUE(IKEY,IRUB2,2,LNG).AND.
      &             (MYDICO(IKEY)%RUBRIQUE(LNG,3)(1:1).EQ.' ')) THEN
                   CALL WRITE_KEYWORD2CATA(NFIC,IKEY,2,LNG)
                 ENDIF
               ENDDO
-! LEVEL 3
-! LOOP ON RUBRIQUES
+!             LEVEL 3
+!             LOOP ON RUBRIQUES
               DO IRUB3=1,NRUB(LNG,3)
                 LEVEL = 3
                 IF(RUB2_DEP(IRUB1,IRUB2,IRUB3)) THEN
                   CALL WRITE_BEGIN_RUBRIQUE(NFIC,IRUB3,3)
                   DO IKEY=1,NKEY
-! IDENTIFYING KEYWWORDS THAT ARE 3 1
+!                   IDENTIFYING KEYWWORDS THAT ARE 3 1
                     IF(HAS_RUBRIQUE(IKEY,IRUB1,1,LNG).AND.
      &                 HAS_RUBRIQUE(IKEY,IRUB2,2,LNG).AND.
      &                 HAS_RUBRIQUE(IKEY,IRUB3,3,LNG)) THEN
@@ -1197,16 +1238,29 @@
         WRITE(NFIC,'(A)') '"'
         ! Writing order of the rubrique in the tree of eficas (same as
         ! order of rubrique in dictionary)
-        WRITE(NFIC,'(A)') 'Classement_Commandes_Ds_Arbre = ('
+        WRITE(NFIC,'(A)') 'Ordre_Des_Commandes = ('
         DO IRUB1 =1,NRUB(LNG,1)-1
           WRITE(NFIC,'(A)')
      &       "'"//TRIM(CATA_NAME(RUBRIQUE(LNG,IRUB1,1)))//"',"
         ENDDO
         WRITE(NFIC,'(A)')
      &       "'"//TRIM(CATA_NAME(RUBRIQUE(LNG,NRUB(LNG,1),1)))//"')"
-        WRITE(NFIC,'(A)') "enum = 'Telemac.enum_"//
+        ! Name of the enum
+        WRITE(NFIC,'(A)') 'try:'
+        WRITE(NFIC,'(A)') '    import TelApy'
+        WRITE(NFIC,'(A)') '    source = "eficas"'
+        WRITE(NFIC,'(A)') 'except Exception as excpt:'
+        WRITE(NFIC,'(A)') '    source = "Telemac"'
+        WRITE(NFIC,'(A)') "enum = source+'."//
      &                    TRIM(LCODE_NAME(CODE_NAME))//
-     &                    "_auto'"
+     &                    "_enum_auto'"
+        ! Name of the dicoCas
+        WRITE(NFIC,'(A)') "dicoCasEn = source+'."//
+     &                    TRIM(LCODE_NAME(CODE_NAME))//
+     &                    "_dicoCasEnToCata'"
+        WRITE(NFIC,'(A)') "dicoCasFr = source+'."//
+     &                    TRIM(LCODE_NAME(CODE_NAME))//
+     &                    "_dicoCasFrToCata'"
         CLOSE(NFIC)
         DEALLOCATE(KEY_WRITTEN)
 !

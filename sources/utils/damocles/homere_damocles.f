@@ -79,7 +79,7 @@
         ! WRITING Enumerate for CHOIX and keywords
         CALL WRITE_ENUM(ENUM_FILE)
         ! WRITING TS
-        CALL WRITE_TS(TS_PATH)
+        CALL WRITE_TS(CODE_NAME, TS_PATH)
       ELSE IF(TODO(1:5).EQ.'DUMP2') THEN
         WRITE(6,*) 'ENTER DICTIONARY FILE: '
         READ(5,'(A)') DICTIONARY
