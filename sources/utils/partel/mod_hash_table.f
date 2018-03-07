@@ -220,7 +220,7 @@
 !         bit slower.
 !         Hash computed by the multiplication method from the book
 !         Introduction to algorithms, 2nd edition, Cormen, Leiserson,
-!         Rivest, Stein, 2001
+!         Rivest, Stein, 2003
 !
 !history  Judicaël Grasset (Daresbury Lab & EDF)
 !+        27/02/2018
@@ -236,7 +236,11 @@
         !THIS CONSTANT COMES FROM KNUTH,
         !THE ART OF COMPUTER PROGRAMMING,
         !VOL.3, SORTING AND SEARCHING, 1973
+#ifdef NAGFOR        
+        DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
+#else
         DOUBLE PRECISION, PARAMETER :: A=(SQRT(5D0)-1D0)/2D0
+#endif
 !
         H=FLOOR(DBLE(S) * DMOD(DBLE(K)*A,1D0))
         H=ABS(H)
@@ -440,7 +444,13 @@
           END IF
         END DO
 !
+#ifdef NAGFOR
+        ALLOCATE(HT%TABLE(SIZE(NEW_HT%TABLE)))
+        HT%TABLE = NEW_HT%TABLE
+        DEALLOCATE(NEW_HT%TABLE)
+#else
         CALL MOVE_ALLOC(NEW_HT%TABLE, HT%TABLE)
+#endif
         HT%LONGUEST_PROBE = NEW_HT%LONGUEST_PROBE
         CALL HASH_TABLE_DESTROY(NEW_HT)
       END SUBROUTINE HASH_TABLE_GROW
