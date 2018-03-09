@@ -105,15 +105,9 @@
 ! (7) strings
 !-----------------------------------------------------------------------
 !
-! previous mitcar
-! changes: nomsui -> nompre ; nomr3d -> nomres ; nomr2d -> nomrbi
-!     (see module for Telemac definitions)
-! consequently binr3d -> binres ;  binsui -> binpre ; binr2d -> binrbi
 !
-!th  on laisse tout en attendant
 !
       CHARACTER(LEN=72) TITCAS, SORT3D, SORT2D, VARIMP
-      CHARACTER(LEN=3)  BINGEO, BINRES, BINPRE, BINRBI , BINR3D , BINCOU
 !
       CHARACTER(LEN=20) EQUA
       CHARACTER(LEN=32) VARCLA(10), TEXTE(MAXVAR), TEXTPR(MAXVAR)

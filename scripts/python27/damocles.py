@@ -184,7 +184,22 @@ def run_damocles(exe_path, parame_file, log_file=''):
 
 def gen_dump(exe_path, input_dict, output_dict):
     """
-       Run damocles to generate a reordered dictionary
+       Run damocles to generate a reordered dictionary by rubrique
+       param exe_path Path to the damocles executable
+       param input_dict Input Telemac dictionary
+       param output_dict Resorted dictionary
+    """
+    param_file = path.join(path.dirname(input_dict), 'damo.par')
+    with open(param_file, 'w') as fobj:
+        fobj.write('DUMP'+'\n')
+        fobj.write(input_dict+'\n')
+        fobj.write(output_dict)
+    run_damocles(exe_path, param_file)
+    remove(param_file)
+
+def gen_dump2(exe_path, input_dict, output_dict):
+    """
+       Run damocles to generate a reordered dictionary by index/type
        param exe_path Path to the damocles executable
        param input_dict Input Telemac dictionary
        param output_dict Resorted dictionary
@@ -196,6 +211,7 @@ def gen_dump(exe_path, input_dict, output_dict):
         fobj.write(output_dict)
     run_damocles(exe_path, param_file)
     remove(param_file)
+
 
 def gen_cata(code_name, exe_path, input_dict, intput_dep,
              cata_name, enum_name, ts_path):
@@ -295,7 +311,13 @@ def main():
                   action="store_true",
                   dest="dump",
                   default=False,
-                  help="Will dump a reformated dictionary")
+                  help="Will dump a reordered dictionary by rubrique")
+    parser.add_argument(\
+                  "--dump2",
+                  action="store_true",
+                  dest="dump2",
+                  default=False,
+                  help="Will dump a reordered dictionary by index")
     parser.add_argument(\
                   "--eficas",
                   action="store_true",
@@ -375,6 +397,11 @@ def main():
             input_dict = path.join(module_path, module+".dico")
             output_dict = path.join(module_path, module+"2.dico")
             gen_dump(exe_path, input_dict, output_dict)
+
+        if args.dump2:
+            input_dict = path.join(module_path, module+".dico")
+            output_dict = path.join(module_path, module+"2.dico")
+            gen_dump2(exe_path, input_dict, output_dict)
 
         if args.eficas:
 

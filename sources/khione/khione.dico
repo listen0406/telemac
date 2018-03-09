@@ -40,30 +40,6 @@
 /   FILES
 /...................................................................../
 
-NOM = 'LISTE DES FICHIERS'
-NOM1 = 'LIST OF FILES'
-TYPE = CARACTERE
-INDEX = 99
-MNEMO = ''
-TAILLE = 6
-DEFAUT = 'FICHIER DES PARAMETRES';
-         'FICHIER DES RESULTATS';
-         'FICHIER DE GEOMETRIE';
-         'FICHIER DES CONDITIONS AUX LIMITES';
-         'FICHIER DE REFERENCE';
-         'DICTIONNAIRE'
-DEFAUT1 ='STEERING FILE';
-         'RESULTS FILE';
-         'GEOMETRY FILE';
-         'BOUNDARY CONDITIONS FILE';
-         'REFERENCE FILE';
-         'DICTIONARY'
-RUBRIQUE  = 'FICHIERS'
-RUBRIQUE1 = 'FILES'
-NIVEAU = 1
-AIDE = 'Noms des fichiers exploites par le code'
-AIDE1= 'File names of the used files'
-
 NOM = 'FICHIER DES PARAMETRES'
 NOM1 = 'STEERING FILE'
 TYPE = CARACTERE
@@ -485,8 +461,8 @@ NOM = 'NUMERO DE VERSION'
 NOM1 = 'RELEASE'
 TYPE = CARACTERE
 INDEX = 9
-DEFAUT = 'V7P3'
-DEFAUT1 = 'V7P3'
+DEFAUT = 'TRUNK'
+DEFAUT1 = 'TRUNK'
 RUBRIQUE = 'ENTREES-SORTIES, GENERALITES';'CALCUL'
 RUBRIQUE1 = 'INPUT-OUTPUT, INFORMATION';'COMPUTATIONAL INFORMATION'
 NIVEAU = 3
@@ -1071,5 +1047,3 @@ AIDE = 'Noms des derivees utilisateurs en 32 caracteres,
          16 pour le nom, 16 pour l''unite'
 AIDE1 = 'Name of user derivatives in 32 characters,
          16 for the name, 16 for the unit.'
-
-/---SYSTEME-TELEMAC-V7P3-----------------------KHIONE------------------

@@ -48,7 +48,6 @@
 ! !   NC2DH        ! -->! NOMBRE DE COUPES HORIZONTALES                !
 ! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
 ! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   BINCOU       ! -->! FORMAT DU FCIHIER POUR LES COUPES            !
 ! !   NPLAN        ! -->! NOMBRE DE PLANS                              !
 ! !   NTRAC        ! -->! NOMBRE DE TRACEURS ACTIFS                    !
 ! !   NTRPA        ! -->! NOMBRE DE TRACEURS PASSIFS                   !

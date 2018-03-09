@@ -27,7 +27,6 @@
 ! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
 ! !   TITCAS       ! -->! TITRE A PORTER SUR CHAQUE COUPE              !
 ! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !   BINCOU       ! -->! STANDARD DE BINAIRE POUR LES COUPES          !
 ! !________________!____!______________________________________________!
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------

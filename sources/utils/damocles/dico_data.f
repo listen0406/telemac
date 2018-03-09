@@ -113,8 +113,10 @@
       !
       ! brief Fill the array rubrique that contains the list of the rtubriques
       !
-      SUBROUTINE CHECK_INDEX()
+      SUBROUTINE CHECK_INDEX(NFIC)
       IMPLICIT NONE
+      !
+      INTEGER, INTENT(IN) :: NFIC
       !
       INTEGER IKEY,ITYP,I,IERR,J
       INTEGER NTYP(4),OLD_NTYP(4)
@@ -135,12 +137,14 @@
         NTYP(ITYP) = NTYP(ITYP) + 1
         MAX_IDX(ITYP) = MAX(MAX_IDX(ITYP),MYDICO(IKEY)%KINDEX)
       ENDDO
-      WRITE(*,*) '---- INDEX INFORMATIONS ----'
-      WRITE(*,*) 'NUMBER OF KEY WORD BY TYPE AND MAX INDEX:'
-      WRITE(*,*) 'FOR INTEGER: ',NTYP(1),MAX_IDX(1)
-      WRITE(*,*) 'FOR REAL   : ',NTYP(2),MAX_IDX(2)
-      WRITE(*,*) 'FOR LOGICAL: ',NTYP(3),MAX_IDX(3)
-      WRITE(*,*) 'FOR STRING : ',NTYP(4),MAX_IDX(4)
+      IF(NFIC.EQ.6) THEN
+        WRITE(*,*) '---- INDEX INFORMATIONS ----'
+        WRITE(*,*) 'NUMBER OF KEY WORD BY TYPE AND MAX INDEX:'
+        WRITE(*,*) 'FOR INTEGER: ',NTYP(1),MAX_IDX(1)
+        WRITE(*,*) 'FOR REAL   : ',NTYP(2),MAX_IDX(2)
+        WRITE(*,*) 'FOR LOGICAL: ',NTYP(3),MAX_IDX(3)
+        WRITE(*,*) 'FOR STRING : ',NTYP(4),MAX_IDX(4)
+      ENDIF
       ALLOCATE(ITYP2KEY(MAXVAL(NTYP),4),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'ITYP2KEY')
       OLD_NTYP = NTYP
@@ -201,16 +205,18 @@
           USED_IDX(ITYP) = TRIM(USED_IDX(ITYP)) // '-' // I2S(I:3)
         ENDIF
       ENDDO
-      WRITE(*,*) ''
-      WRITE(*,*) 'INTEGER INDEX USED: ',TRIM(USED_IDX(1)),
+      WRITE(NFIC,'(A)') '/'
+      WRITE(NFIC,'(3A,I3)') '/ INTEGER INDEX USED: ',TRIM(USED_IDX(1)),
      &           ' OUT OF ',NTYP(1)
-      WRITE(*,*) 'REAL INDEX USED: ',TRIM(USED_IDX(2)),
+      WRITE(NFIC,'(3A,I3)') '/ REAL INDEX USED: ',TRIM(USED_IDX(2)),
      &           ' OUT OF ',NTYP(2)
-      WRITE(*,*) 'LOGICAL INDEX USED: ',TRIM(USED_IDX(3)),
+      WRITE(NFIC,'(3A,I3)') '/ LOGICAL INDEX USED: ',TRIM(USED_IDX(3)),
      &           ' OUT OF ',NTYP(3)
-      WRITE(*,*) 'STRING INDEX USED: ',TRIM(USED_IDX(4)),
+      WRITE(NFIC,'(3A,I3)') '/ STRING INDEX USED: ',TRIM(USED_IDX(4)),
      &           ' OUT OF ',NTYP(4)
-      WRITE(*,*) ''
+      WRITE(NFIC,'(A)') '/'
+      DEALLOCATE(IDX_USED)
+      DEALLOCATE(ITYP2KEY)
       !
       END SUBROUTINE
       !
@@ -714,6 +720,7 @@
       DOUBLE PRECISION, EXTERNAL  :: REALU
       INTEGER, EXTERNAL :: NEXT,PREV,PREVAL,LONGLU
       LOGICAL FAIL
+      INTEGER ERR_LEVEL, ERR_LNG
       !
 !
       NFIC = 666
@@ -1174,6 +1181,12 @@
         IF(NRUB(1,J).NE.NRUB(2,J)) THEN
           WRITE(*,*) 'WARNING: NOT THE SAME NUMBER OF RUBRIQUES ',
      &               'IN FRENCH AND ENGLISH'
+          ERR_LEVEL = J
+          IF(NRUB(1,ERR_LEVEL).GT.NRUB(2,ERR_LEVEL)) THEN
+            ERR_LNG = 1
+          ELSE
+            ERR_LNG = 2
+          ENDIF
           FAIL = .TRUE.
         ENDIF
         DO I=1,MINVAL(NRUB(:,J))
@@ -1182,11 +1195,15 @@
         ENDDO
       ENDDO
       IF(FAIL) THEN
+        WRITE(*,*) 'ERROR IN RUBRIQUE LEVEL: ',ERR_LEVEL
+        DO I=1,NRUB(ERR_LNG, ERR_LEVEL)
+          WRITE(*,*) TRIM(RUBRIQUE(ERR_LNG, I, ERR_LEVEL))
+        ENDDO
         CALL PLANTE(1)
         STOP
       ENDIF
       WRITE(*,*) ''
-      CALL CHECK_INDEX()
+      CALL CHECK_INDEX(6)
       CALL IDENTIFY_RUBRIQUE_DEPENDS()
 !
       RETURN
@@ -1419,6 +1436,7 @@
      &                  "(Level 0 is a mandatory keyword)"
       WRITE(NFIC,'(A)') "/ AIDE : Help in French (LaTeX syntax)"
       WRITE(NFIC,'(A)') "/ AIDE1 : Help in English (LaTeX syntax)"
+      CALL CHECK_INDEX(NFIC)
       ! Loop on rubriques
       DO IRUB1=1,NRUB(LNG,1)
         IDX_RUB2 = 0

@@ -89,10 +89,8 @@
 !
       NBAT      = MOTINT  (ADRES(1,1))
       LGVEC     = MOTINT  (ADRES(1,2))
-!>>>>
       NSOM      = MIN(MOTINT  (ADRES(1,3)),9)
       NSOM2     = MIN(MOTINT  (ADRES(1,4)),9)
-!<<<<
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE REEL
@@ -101,7 +99,7 @@
       EPSI      = MOTREA  (ADRES(2,1))
       DM        = MOTREA  (ADRES(2,2))
       CORTRI    = MOTREA  (ADRES(2,3))
-!>>>>
+!
       IF (NSOM.GE.3) THEN
         DO I=1,NSOM
           SOM(I,1) = MOTREA  (ADRES(2,4)+I-1)
@@ -119,7 +117,7 @@
         SOM2(NSOM2+1,1) = SOM2(1,1)
         SOM2(NSOM2+1,2) = SOM2(1,2)
       ENDIF
-!<<<<
+!
       SEUSEC =  MOTREA  (ADRES(2,8))
       DX =  MOTREA  (ADRES(2,9))
       DY =  MOTREA  (ADRES(2,10))
@@ -153,27 +151,32 @@
 !-----------------------------------------------------------------------
 !
       NBFOND=0
-      DO I=1,DIMENS(4,8)
-        IF (MOTCAR ( ADRES(4,8) + I-1).NE.' ') THEN
-          NBFOND = NBFOND + 1
-          IF(I.EQ.1) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMFON = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMFO2 = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMIMP = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMSOU = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMFRC = MOTCAR ( ADRES(4,8) + I-1)
-          ENDIF
-        ENDIF
-      ENDDO
+
+      IF (MOTCAR(ADRES(4,8)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,8))
+        NOMFON = MOTCAR(ADRES(4,8))
+      ENDIF
+      IF (MOTCAR(ADRES(4,9)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,9))
+        NOMFO2 = MOTCAR(ADRES(4,9))
+      ENDIF
+      IF (MOTCAR(ADRES(4,10)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,10))
+        NOMIMP = MOTCAR(ADRES(4,10))
+      ENDIF
+      IF (MOTCAR(ADRES(4,17)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,17))
+        NOMFRC = MOTCAR(ADRES(4,17))
+      ENDIF
+      IF (MOTCAR(ADRES(4,18)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,18))
+        NOMSOU = MOTCAR(ADRES(4,18))
+      ENDIF
 !
       NOMGEO = MOTCAR( ADRES(4, 5) )
       NOMFOR = MOTCAR( ADRES(4, 3) )

@@ -44,7 +44,6 @@
 ! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
 ! !   NELEM2       ! -->! NOMBRE D'ELEMENTS DU MAILLAGE 2D             !
 ! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   BINCOU       ! -->! STANDARD DE BINAIRE POUR LES COUPES          !
 ! !   IM (LU)      ! -->! NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE !
 ! !   JM (=NPLAN)  ! -->! NOMBRE DE PTS DE COUPE SUIVANT LA VERTICALE  !
 ! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
