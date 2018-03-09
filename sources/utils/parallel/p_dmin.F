@@ -56,7 +56,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ ADJOINTWARE:
 #  ifdef COMPAD
       P_DMIN=0.D0
       CALL AMPI_ALLREDUCE(MYPART,P_DMIN,1,AMPI_TYPE,AMPI_OP_MIN,
@@ -65,7 +64,6 @@
       CALL MPI_ALLREDUCE(MYPART,P_DMIN,1,MPI_DOUBLE_PRECISION,MPI_MIN,
      &                   COMM,IER)
 #  endif
-!##< JR @ ADJOINTWARE
 !
       IF(IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_DMIN: ERREUR DANS MPI_ALLREDUCE'

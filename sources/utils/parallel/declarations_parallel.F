@@ -38,7 +38,6 @@
 !
 #if defined HAVE_MPI
 !
-!##> JR @ ADJOINTWARE: ALLOW THE USE OF THE MPI MODULE
 #  if defined HAVE_MPI_MOD
         USE MPI
         IMPLICIT NONE
@@ -46,35 +45,28 @@
 #  else
         IMPLICIT NONE
         INCLUDE 'mpif.h'
-!##> JR @ ADJOINTWARE: DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
-!        INTEGER, PARAMETER :: MY_ADDRESS_KIND = MPI_ADDRESS_KIND
+!       DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
         INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
 #  endif
-!##< JR @ ADJOINTWARE
 !
         INTEGER WAIT_REQ_PARACO(MPI_STATUS_SIZE,100)
         INTEGER :: COMM = MPI_COMM_WORLD
 #else
         IMPLICIT NONE
-!##> SEB @ HRW: DECALRING MY_ADDRESS_KIND IS REQUIRED FOR SCALAR MODE
         INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
-!##< SEB @ HRW
         INTEGER, PARAMETER :: MPI_INTEGER = 0
         INTEGER, PARAMETER :: MPI_DOUBLE_PRECISION = 0
         INTEGER, PARAMETER :: MPI_UB = 0
         INTEGER, PARAMETER :: MPI_COMM_WORLD = -1
         INTEGER, PARAMETER :: MPI_SUCCESS =0
         INTEGER :: COMM=0
-!!
-!! COMPAD-DCO  BEGIN  JR2017
-!!  Define AMPI_TYPE parameter for non-MPI compilation,
-!!    only required for oil_org_charac_type.F (there is
-!!      a  #ifdef HAVE_MPI missing ...)
+!
+!   Define AMPI_TYPE parameter for non-MPI compilation,
+!     only required for oil_org_charac_type.F (there is
+!       a  #ifdef HAVE_MPI missing ...)
 #  ifdef COMPAD
         INTEGER, PARAMETER :: AMPI_TYPE = -333
 #  endif
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2017
 #endif
 !
 !------------------------------------------------------------------------

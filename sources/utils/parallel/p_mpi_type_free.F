@@ -38,10 +38,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ ADJOINTWARE: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER, INTENT(INOUT)  :: DATATYPE
-!      INTEGER, INTENT(IN)  :: DATATYPE
-!##< JR @ ADJOINTWARE
       INTEGER, INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

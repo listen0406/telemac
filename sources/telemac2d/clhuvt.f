@@ -89,7 +89,8 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,
+     &                               P_DMAX_ARRAY,P_DMIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -110,6 +111,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,I0,I1,I2,K,N,N0,N1,N2,ITRAC
+      DOUBLE PRECISION :: VALUES(8), MAXVALUES(8), MINVALUES(8)
 !
       DOUBLE PRECISION DL,NX,NY,PENTE,CZ,HH,TX,TY,UTAN,XX
       DOUBLE PRECISION H0,H2,ZF0,ZF2,X0,X2,Y0,Y2,UNORM1,T1,T2
@@ -190,14 +192,26 @@
           ENDIF
 !
           IF(NCSIZE.GT.1) THEN
-            H0 =P_DMAX(H0)+P_DMIN(H0)
-            H2 =P_DMAX(H2)+P_DMIN(H2)
-            X0 =P_DMAX(X0)+P_DMIN(X0)
-            X2 =P_DMAX(X2)+P_DMIN(X2)
-            Y0 =P_DMAX(Y0)+P_DMIN(Y0)
-            Y2 =P_DMAX(Y2)+P_DMIN(Y2)
-            ZF0=P_DMAX(ZF0)+P_DMIN(ZF0)
-            ZF2=P_DMAX(ZF2)+P_DMIN(ZF2)
+            VALUES(1) = H0
+            VALUES(2) = H2
+            VALUES(3) = X0
+            VALUES(4) = X2
+            VALUES(5) = Y0
+            VALUES(6) = Y2
+            VALUES(7) = ZF0
+            VALUES(8) = ZF2
+
+            CALL P_DMAX_ARRAY(VALUES, 8, MAXVALUES)
+            CALL P_DMIN_ARRAY(VALUES, 8, MINVALUES)
+
+            H0 =MAXVALUES(1)+MINVALUES(1)
+            H2 =MAXVALUES(2)+MINVALUES(2)
+            X0 =MAXVALUES(3)+MINVALUES(3)
+            X2 =MAXVALUES(4)+MINVALUES(4)
+            Y0 =MAXVALUES(5)+MINVALUES(5)
+            Y2 =MAXVALUES(6)+MINVALUES(6)
+            ZF0=MAXVALUES(7)+MINVALUES(7)
+            ZF2=MAXVALUES(8)+MINVALUES(8)
           ENDIF
 !
 !         CALCULATES THE NORMAL VECTOR, OUTGOING CREST 1, ENTERING CREST 2

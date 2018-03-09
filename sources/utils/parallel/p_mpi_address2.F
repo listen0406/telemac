@@ -43,13 +43,12 @@
 !
       DOUBLE PRECISION, INTENT(IN)            :: LOCATION
       INTEGER, INTENT(OUT)                    :: IER
-!      INTEGER (KIND=MPI_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
       INTEGER (KIND=MY_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 #if defined HAVE_MPI
-!##> JR @ ADJOINTWARE: TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
+!     TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
 #  if defined COMPAD
       WRITE(LU,*) 'P_MPI_ADDRESS2: COMPAD MAYBE CRITICAL',
      &     'MPI OPERATION'
@@ -57,7 +56,6 @@
       CALL PLANTE(1)
       STOP
 #  endif
-!##< JR @ ADJOINTWARE
       CALL MPI_GET_ADDRESS(LOCATION,ADDRESS,IER)
 !
       IF(IER.NE.0) THEN

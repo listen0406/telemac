@@ -90,7 +90,8 @@
       USE INTERFACE_TELEMAC2D, EX_CLSING => CLSING
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,
+     &                               P_DMAX_ARRAY,P_DMIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -112,6 +113,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,N,IA,IB,NA,NB
+      DOUBLE PRECISION :: VALUES(4), MAXVALUES(4), MINVALUES(4)
 !
       DOUBLE PRECISION HMIN,PHI,QAB,YAA,YBB,YDEN,YS,HA,HB,ZFA,ZFB
 !
@@ -145,10 +147,18 @@
         ENDIF
 !
         IF(NCSIZE.GT.1) THEN
-          HB =P_DMAX(HB)+P_DMIN(HB)
-          HA =P_DMAX(HA)+P_DMIN(HA)
-          ZFA=P_DMAX(ZFA)+P_DMIN(ZFA)
-          ZFB=P_DMAX(ZFB)+P_DMIN(ZFB)
+          VALUES(1) = HB
+          VALUES(2) = HA
+          VALUES(3) = ZFA
+          VALUES(4) = ZFB
+
+          CALL P_DMAX_ARRAY(VALUES, 4, MAXVALUES)
+          CALL P_DMIN_ARRAY(VALUES, 4, MINVALUES)
+
+          HB =MAXVALUES(1)+MINVALUES(1)
+          HA =MAXVALUES(2)+MINVALUES(2)
+          ZFA=MAXVALUES(3)+MINVALUES(3)
+          ZFB=MAXVALUES(4)+MINVALUES(4)
         ENDIF
 !
         YAA=HA+ZFA

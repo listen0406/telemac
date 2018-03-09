@@ -2,9 +2,7 @@
                      SUBROUTINE P_WRIT
 !                    *****************
 !
-!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
      &(BUFFER,N,BYTES,DEST,DATATYPE)
-!##< JR @ ADJOINTWARE
 !
 !***********************************************************************
 ! PARALLEL   V6P1                                   21/08/2010
@@ -75,15 +73,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!     DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
       INTEGER, INTENT(IN)          :: N,BYTES,DEST,DATATYPE
-!##< JR @ ADJOINTWARE
-
-!##> JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: BUFFER(*)
-!      DOUBLE PRECISION, INTENT(OUT) :: BUFFER(*)
-!##< JR @ ADJOINTWARE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -92,15 +85,13 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ ADJOINTWARE: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-!      NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
+!     DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+!     NBYTES = N * MPI_SIZEOF_COMPAD_TYPE( ier )
 #  ifdef COMPAD
-!      WRITE(LU,*) 'COMPAD  ::  p_writ.F (IN) :: DATATYPE', DATATYPE
       CALL AMPI_SEND(BUFFER,N,AMPI_TYPE,DEST,4711,COMM,IER)
 #  else
       CALL MPI_SEND(BUFFER,N*BYTES,MPI_BYTE,DEST,4711,COMM,IER)
 #  endif
-!##< JR @ ADJOINTWARE
 !
       IF (IER.NE.0) THEN
         IF(LNG.EQ.1) WRITE(LU,*) 'P_WRITE: ERREUR IN MPI_SEND'

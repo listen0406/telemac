@@ -28,9 +28,9 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DATATYPE             |-->|  DATATYPE
-!| LOWER_BOUND             |<--|  LOWER BOUND OF THE DATATYPE
-!| EXTENT             |<--|  EXTENT OF THE DATATYPE
+!| DATATYPE       |-->|  DATATYPE
+!| LOWER_BOUND    |<--|  LOWER BOUND OF THE DATATYPE
+!| EXTENT         |<--|  EXTENT OF THE DATATYPE
 !| IERR           |<--|  ERROR VALUE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -40,7 +40,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!      INTEGER(KIND=MPI_ADDRESS_KIND), INTENT(INOUT)
       INTEGER(KIND=MY_ADDRESS_KIND), INTENT(INOUT) :: LOWER_BOUND,EXTENT
       INTEGER, INTENT(IN)                          :: DATATYPE
       INTEGER, INTENT(OUT)                         :: IERR
