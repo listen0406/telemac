@@ -253,6 +253,22 @@
             ENDIF
           ENDDO
         ENDDO
+        DO ISEC=1,NUMBEROFLINES_FLUSECT2D
+!       CASE WHERE NO SEGEMENT WAS ADDED
+          IF(FLUXLINEDATA_FLUSECT2D(ISEC)%NOFSECTIONS.LE.2)THEN
+            IF(LNG.EQ.1)THEN
+              WRITE(LU,*)'FLUSEC_T2D: ATTENTION, LA SECTION (FLUXLINE)'
+              WRITE(LU,*)'          ',ISEC,' CONTIENT PEU DE SEGMENTS.'
+              WRITE(LU,*)'           CAUSE POSSIBLE: BOX QUI CONTIENT'
+              WRITE(LU,*)'           LE FLUXLINE EST TROP PETIT'
+            ELSEIF(LNG.EQ.2)THEN
+              WRITE(LU,*)'FLUSEC_T2D: WARNING, SECTION (FLUXLINE)',ISEC
+              WRITE(LU,*)'            CONTAINS LESS THAN 2 SEGMENTS.'
+              WRITE(LU,*)'            POSSIBLE CAUSE: BOX CONTAINING'
+              WRITE(LU,*)'            THE FLUXLINE IS TOO SMALL'
+            ENDIF
+          ENDIF
+        ENDDO
       ENDIF
 !     END SEARCH SEGEMENT (DEJA_FLUSECT2D)
       DEJA_FLUSECT2D = .TRUE.
@@ -289,25 +305,33 @@
 !----------------------------------------------------------------------
 !
       IF(DOPLOT) THEN
+        WRITE(LU,*)''
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*) '  SECTIONS DE CONTROLE (OPTION 2):'
+        ELSEIF(LNG.EQ.2) THEN
+          WRITE(LU,*) '   CONTROL SECTIONS (OPTION 2):'
+        ENDIF
 !       PARALLEL CASE
         IF(NCSIZE.GT.1) THEN
 !         PREPARE SINGLE DATA FOR SENDING
           DO I=1,NUMBEROFLINES_FLUSECT2D
             SUMFLX = P_DSUM(FLX_FLUSECT2D(I,1))
             SUMVOLFLUX = P_DSUM(VOLFLUX_FLUSECT2D(I,1))
-            WRITE(LU,FMT=1000) 'SECTION ',I,' WATER ',
-     &      SUMFLX,SUMVOLFLUX,TIME_FLUSECT2D,DT
+            WRITE(LU,'(3X,A9,I3,A1)') 'SECTION ',I,':'
+            WRITE(LU,1000) 'TIME FLUX WATER :',
+     &      TIME_FLUSECT2D,SUMFLX,SUMVOLFLUX
           ENDDO
 !       SERIAL CASE
         ELSE
           DO I=1,NUMBEROFLINES_FLUSECT2D
-            WRITE(LU,FMT=1000) 'SECTION ',I,' WATER ',
-     &      FLX_FLUSECT2D(I,1),VOLFLUX_FLUSECT2D(I,1),TIME_FLUSECT2D,DT
+            WRITE(LU,'(3X,A9,I3,A1)') 'SECTION ',I,':'
+            WRITE(LU,1000) 'TIME FLUX WATER :',
+     &      TIME_FLUSECT2D, FLX_FLUSECT2D(I,1),VOLFLUX_FLUSECT2D(I,1)
           ENDDO
         ENDIF
       ENDIF
 !
-1000  FORMAT (A9,I2,A7,ES22.14,ES22.14,ES22.14,ES22.14)
+1000  FORMAT (5X,A17,G16.7,G16.7,G16.7)
 !
 !----------------------------------------------------------------------
 !

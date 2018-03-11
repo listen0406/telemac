@@ -60,6 +60,12 @@
 !+   Call to positive_depths changed (FLULIMEBE, etc.). Now, depending
 !+   on OPT_HNEG, either FLULIM or FLULIMEBE will be produced.
 !
+!history  R. ATA (LNHE)
+!+        10/03/2018
+!+        V7P3
+!+   fixing a bug with fluxline. flodel was not computed in some cases
+!+   even though DOFLUX is YES
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
@@ -124,7 +130,7 @@
 !
 !     CASES OF COMPUTATION OF FLODEL
 !
-      IF(  INCLUS(COUPLING,'DELWAQ')  .OR.
+      IF(  INCLUS(COUPLING,'DELWAQ')  .OR.DOFLUX.OR.
      &   ((OPTBAN.EQ.1.OR.OPTBAN.EQ.3).AND.OPT_HNEG.GE.2) ) THEN
         FORMUL='HUGRADP         '
         IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
@@ -214,8 +220,9 @@
 !     RECEDING PROCEDURE, TO PREVENT SPURIOUS OVERWHELMING OF DYKES
 !     WHEN MESH TOO COARSE...
 !
-      IF(HREC.GT.0.D0.AND.OPT_HNEG.GE.2.AND.
-     &    (OPTBAN.EQ.1.OR.OPTBAN.EQ.3)) THEN
+      IF((HREC.GT.0.D0.AND.DOFLUX).OR.
+     &    (HREC.GT.0.D0.AND.OPT_HNEG.GE.2.AND.
+     &    (OPTBAN.EQ.1.OR.OPTBAN.EQ.3))) THEN
 !       HERE FLODEL HAS ALREADY BEEN BUILT, IT WILL BE MODIFIED
         CALL CPSTVC(H,T1)
         CALL CPSTVC(H,T2)
