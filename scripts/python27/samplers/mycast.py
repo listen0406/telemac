@@ -352,7 +352,7 @@ class Caster:
       # ~~> unexplored teritory
       if 'sortie' in typl.lower():
          self.object.update({ what['file']:Sortie(what['file']) })
-      elif 'csv' in typl.lower():
+      elif 'csv' in typl.lower() or 'prn' in typl.lower():
          self.object.update({ what['file']:CSV(what['file']) })
       elif 'tif' in typl.lower() or 'jpg' in typl.lower()  \
         or 'gif' in typl.lower() or 'png' in typl.lower()   \
@@ -398,7 +398,7 @@ class Caster:
          self.obdata[what["xref"]] = Values({'type':what['type'],
                'unit':time[0], 'support':time[1],
                'function':values[0][0:-1], 'values':values[0][-1] })
-      elif 'csv' in typl.lower():
+      elif 'csv' in typl.lower() or 'prn' in typl.lower():
          # what['vars']: list of pairs variables:support delimited by ';'
          dist,values = obj.getColumns(what["vars"])
          self.obdata[what["xref"]] = Values({'type':what['type'],

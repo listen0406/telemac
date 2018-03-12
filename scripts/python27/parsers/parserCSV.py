@@ -21,6 +21,9 @@
 """@history 17/05/2013 -- Sebastien E. Bourban, Juliette Parisi
          Addition of the CSV class with its read/write methods
 """
+"""@history 07/03/2018 -- Sebastien E. Bourban
+         Additional support for PRN files (space-delimited)
+"""
 
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
@@ -42,7 +45,11 @@ csv_header = re.compile(r'#')
 #
 
 def cleanSpaces(istr): # same as in parserFortran
-   return istr.strip().replace('  ',' ').replace('  ',' ')
+   istr = istr.strip()
+   while '  ' in istr: istr = istr.replace('  ',' ')
+   while ' ,' in istr: istr = istr.replace(' ,',',')
+   while ', ' in istr: istr = istr.replace(', ',',')
+   return istr
 
 # _____                  ___________________________________________
 # ____/ Primary Classes /__________________________________________/
@@ -147,7 +154,7 @@ class CSV:
 
    def getFileContent(self,fileName):
       if not path.exists(fileName):
-         print( '... could not find your CSV file: '+fileName )
+         print( '... could not find your ASCII file: '+fileName )
          sys.exit(1)
       SrcF = open(fileName,'r')
       # ~~> parse header
@@ -156,21 +163,27 @@ class CSV:
          line = SrcF.readline()
          if line[0] == '#': self.rowheader.append(line.rstrip())
          else: isHead = False
-      # ~~> parse variables / units
-      if ',' not in line.rstrip():
-         print( '... could not find more than one column in your CSV file: '+fileName )
-         print( 'you need at one support column, either T(time), L(length), X and Y (coordinates), but found only '+line )
-         sys.exit(1)
-      vars = line.rstrip().split(',')
+      # ~~> parsing character
+      self.char = ','
+      if self.char not in line.rstrip():
+         self.char = ' '
+
+      # ~~> column header - variables
+      vars = cleanSpaces(line).split(self.char)
       self.colvars = vars[0]
       self.rowvars = vars[1:]
+      # ~~> column header - unit
       line = SrcF.readline()
-      units = line.rstrip().split(',')
+      units = cleanSpaces(line).split(self.char)
       self.colunits = units[0]
       self.rowunits = units[1:]
+      if len(self.rowvars) != len(self.rowunits):
+         print( '... variables and units are incorrectly numbered in '+fileName )
+         sys.exit(1)
       # ~~> parse main values
-      SrcF.seek(0)
-      data = np.loadtxt(SrcF, comments='#', skiprows=4, delimiter=',')
+      #SrcF.seek(0)
+      #data = np.loadtxt(SrcF, comments='#', skiprows=4, delimiter=self.char)
+      data = np.loadtxt(SrcF, comments='#')
       self.colcore = data.T
       # ~~> closure
       SrcF.close()
