@@ -8,6 +8,8 @@ SRCS	      = declarations_parallel.F \
 		org_charac_type_alg.F \
 		p_dmax.F \
 		p_dmin.F \
+		p_dmax_array.F \
+		p_dmin_array.F \
 		p_dsum.F \
 		p_dsumerr.F \
 		p_exit.F \
