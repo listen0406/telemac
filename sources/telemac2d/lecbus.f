@@ -161,36 +161,12 @@
         SORBUS(N)=GLOBAL_TO_LOCAL_POINT(SORBUS(N),MESH)
 !
 !       DIRECTION OF FLOW SET BASED ON THE MESH
-        IF (AABUS(N).EQ.1) THEN
-          IF(ENTBUS(N).GT.0) THEN
-            XENT=MESH%X%R(ENTBUS(N))
-            YENT=MESH%Y%R(ENTBUS(N))
-          ELSE
-            XENT=0.D0
-            YENT=0.D0
-          ENDIF
-          IF(SORBUS(N).GT.0) THEN
-            XSOR=MESH%X%R(SORBUS(N))
-            YSOR=MESH%Y%R(SORBUS(N))
-          ELSE
-            XSOR=0.D0
-            YSOR=0.D0
-          ENDIF
-          IF(NCSIZE.GT.1) THEN
-            XENT=P_DMAX(XENT)+P_DMIN(XENT)
-            YENT=P_DMAX(YENT)+P_DMIN(YENT)
-            XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
-            YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
-          ENDIF
-          DX  = XSOR-XENT
-          DY  = YSOR-YENT
-          ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
-          ANGBUS(N,1) = ANG
-          ANGBUS(N,2) = ANG
-!       DIRECTION OF FLOW SET BASED ON THE DATA FILE
+        IF(ENTBUS(N).GT.0) THEN
+          XENT=MESH%X%R(ENTBUS(N))
+          YENT=MESH%Y%R(ENTBUS(N))
         ELSE
-          ANGBUS(N,1) = ANG1*PI/180.D0
-          ANGBUS(N,2) = ANG2*PI/180.D0
+          XENT=0.D0
+          YENT=0.D0
         ENDIF
         IF(SORBUS(N).GT.0) THEN
           XSOR=MESH%X%R(SORBUS(N))
@@ -205,15 +181,17 @@
           XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
           YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
         ENDIF
-        DX  = XSOR-XENT
-        DY  = YSOR-YENT
-        ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
-        ANGBUS(N,1) = ANG
-        ANGBUS(N,2) = ANG
-! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW
-! FROM THE DATA FILE
-        ANGBUS(N,1) = ANG1*PI/180.D0
-        ANGBUS(N,2) = ANG2*PI/180.D0
+        IF (AABUS(N).EQ.1) THEN
+          DX  = XSOR-XENT
+          DY  = YSOR-YENT
+          ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
+          ANGBUS(N,1) = ANG
+          ANGBUS(N,2) = ANG
+!       DIRECTION OF FLOW SET BASED ON THE DATA FILE
+        ELSE
+          ANGBUS(N,1) = ANG1*PI/180.D0
+          ANGBUS(N,2) = ANG2*PI/180.D0
+        ENDIF
       ENDDO !  N
 !
       GO TO 1000
