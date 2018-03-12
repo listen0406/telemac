@@ -24,9 +24,10 @@
 #
 # ~~> dependencies towards standard python
 import sys
-from os import path
-from datetime import datetime
+from os import path,listdir
+from datetime import datetime,timedelta
 import time
+import math
 import numpy as np
 from scipy.io import netcdf
 import urllib
@@ -39,6 +40,79 @@ sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) )
 # ~~> dependencies towards other modules
 from parsers.parserSELAFIN import SELAFIN
 from utils.progressbar import ProgressBar
+
+# ~~> matplotlib and pyplot
+import matplotlib as mpl
+#try: hide_default = not sys.stderr.isatty()
+#except AttributeError: hide_default = True # output does not support isatty()
+#mpl.use('Agg') # Use of Agg must be done before importing matplotlib.pyplot
+import matplotlib.pyplot as plt
+import matplotlib.cm as cm                                  # used for colour maps
+#from matplotlib.colors import LinearSegmentedColormap
+import matplotlib.collections as collections                # used for collections
+
+#npts = 200
+#x = np.random.uniform(-2,2,npts)
+#y = np.random.uniform(-2,2,npts)
+#z = x * np.exp( -x**2 -y**2 )
+#plt.subplot(111)
+#plt.plot(x,y,'ko',ms=3)
+#plt.xlim(-2,2)
+#plt.ylim(-2,2)
+#plt.show()
+#sys.exit()
+
+def drawColouredQuadMaps(npoin,nelem,x,y,z):
+
+   fig = plt.subplot(111)
+   
+   # ~~> Focus on current subplot / axes instance
+   crax = plt.gca()
+   # ~~> Plot data
+   colourmap = cm.jet
+   #im = plt.imshow( z, cmap=cm.jet, interpolation="nearest" )
+   #plt.colorbar( im )
+   #if 'cmapPlot' in geometry:
+   #   colourmap = LinearSegmentedColormap('User', getColourMap(geometry['cmapPlot']))
+   #zmin = np.min(z); zmax = np.max(z)
+
+   nx = npoin-nelem
+   ny = int(npoin/nx)
+   #plt.plot(y,x,'ko',ms=3)
+   #mesh = np.column_stack((x,y))
+   msh = collections.QuadMesh(nx-1,ny-1,np.column_stack((x,y)),True,shading='gouraud')
+   
+   #msh.set_array(np.zeros(self.x_cells*self.y_cells))
+   #msh.set_array(np.array(self.FD.GetTimestepData(0)))
+   #msh.set_clim(0.0, 1.0)
+   #axis.axis([0, self.x_max, 0, self.y_top])
+   #plt.colorbar(self.cax)
+   ###!!! I have tried cax and msh, and various combos
+   #toolbar.show()
+   #canvas.draw()
+   msh.set_array(z.ravel())
+   crax.add_collection(msh)
+
+   #cs = plt.tricontour(x,y,ikle, z, linewidths=0.5, colors='k')
+   #ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
+   #plt.tricontourf(x,y,ikle, z, cmap=colourmap)
+   # adds numbers along the iso-contours
+   #plt.clabel(cs,fontsize=9,inline=1)
+   xmin = min(x)
+   xmax = max(x)
+   ymin = min(y)
+   ymax = max(y)
+   crax.set_xlim(xmin-0.05,xmax+0.05)   # sets x axis limits, default 0-1
+   crax.set_ylim(ymin-0.05,ymax+0.05)   # sets y axis limits, default 0-1
+   crax.axis('equal')         # sets both axis scale to be equal
+
+
+   #mp.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v]))     # sets up title
+   #if 'cmapPlot' in geometry: fig.colorbar(colection)     # sets up colourbar
+   #if 'cmapPlot' in geometry: fig.colorbar(colormap)     # sets up colourbar
+   plt.show()
+
+   return
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -99,6 +173,12 @@ try:
    import json
 except:
    import simplejson as json
+
+try:
+   import pygrib
+   importgrib = True
+except:
+   importgrib = False
 
 class RetryError(Exception):
    def __init__(self, code, text):
@@ -308,25 +388,27 @@ class Connection(object):
 
 class ECMWF():
 
-   def __init__(self,dataset,dates,request):
-
-      # ~~> inheritence
-      self.slf2d = SELAFIN('')     # surface
-      self.slf2d.DATETIME = dates[0]
-      self.typ = request['stream']
+   def __init__(self,dates,request):
 
       # ~> Initialisation
-      self.moddates = [ datetime(*dates[0]),datetime(*dates[1]) ]
-      status = ''
+      self.moddates = dates
       self.request = request
+      # ~~> inheritence
+      self.slf2d = SELAFIN('')
+      self.slf2d.TITLE = ''
+      self.slf2d.fole = {}
+      
 
+   def connectToECMWF(self,dataset):
+
+      status = ''
       # ~> Establish connection
       self.connection = Connection(config['email'], config['key'], quiet = True, verbose = False)
       # ~> Verify connection
       user = self.connection.call("%s/%s" % (config['url'], "who-am-i"))
       print( '   ~> access through username: %s\n' % (user["full_name"] or "user '%s'" % user["uid"],) )
       # ~> Request dataset
-      self.connection.submit("%s/%s/requests" % (config['url'], dataset), request)
+      self.connection.submit("%s/%s/requests" % (config['url'], dataset), self.request)
       status = self.connection.status
       print( '   ~> request has been ' + status )
       # ~> Wait for remote processing
@@ -369,18 +451,213 @@ class ECMWF():
          print( "    ... trying to download the data once more ..." )
          tries += 1
 
-   def appendHeaderECMWF(self,ecmwfdata):
+   def openECMWF(self):
+      
+      self.ecmwfdata = netcdf.netcdf_file(self.request.get("target"), 'r')
 
-      # ~~> variables
-      self.slf2d.TITLE = ''
-      self.slf2d.NBV1 = len(ecmwfdata.variables) - 3 # less longitude, latitude and time
+      # ~~~~ Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ATs = self.ecmwfdata.variables['time'][:]-70*365.25*24
+      AT0 = datetime.fromtimestamp(ATs[0]*3600.)
+      self.slf2d.DATETIME = [ d for d in AT0.timetuple()[0:6] ]
+      self.slf2d.tags = { 'times': 3600 * ( ATs-ATs[0] ) } # time record in hours
+      
+   def closeECMWF(self): self.slf2d.fole['hook'].close()
+
+   def setGeometry(self):
+
+      # ~~> 2D grid
+      print '   +> set the mesh and connectivity'
+      x = self.ecmwfdata.variables['longitude'][:]
+      self.NX1D = len(x)
+      y = self.ecmwfdata.variables['latitude'][:]
+      self.NY1D = len(y)
+      # ~~> TODO: a more complicated check should be done here with a mix of entries
+      x1,y1,x2,y2 = self.request['area'].split('/')
+      if float(x1) < 0.: x1 = float(x1) + 360.0
+      if float(x2) < 0.: x2 = float(x2) + 360.0
+      self.MASKX = np.logical_and( float(x1)<=x[0],x[0]<=float(x2) )
+      if not np.any(self.MASKX):
+         print( '... your spatial range seems out of bound:\n       you asked for [ '+x1+' - '+x2+' ], while x is:\n       '+repr(x)+'\n\n' )
+         sys.exit(1)
+      self.MASKY = np.logical_and( float(y1)<=y.T[0],y.T[0]<=float(y2) )
+      if not np.any(self.MASKY):
+         print( '... your spatial range seems out of bound:\n       you asked for [ '+y1+' - '+y2+' ], while y is:\n       '+repr(y)+'\n\n' )
+         sys.exit(1)
+         
+      self.slf2d.MESHX = np.tile(x,self.NY1D).reshape(self.NY1D,self.NX1D).T.ravel()
+      self.slf2d.MESHY = np.tile(y,self.NX1D)
+      
+      self.slf2d.NPLAN = 1
+      self.slf2d.NDP2 = 3
+      self.slf2d.NDP3 = self.slf2d.NDP2
+      self.slf2d.NPOIN2 = self.NX1D * self.NY1D
+      self.slf2d.NPOIN3 = self.slf2d.NPOIN2
+      self.slf2d.NELEM2 = 2*( self.NX1D-1 )*( self.NY1D-1 )
+      self.slf2d.NELEM3 = self.slf2d.NELEM2
+      # ~~> lat,lon correction
+      for i in range(self.slf2d.NPOIN2):
+         if( self.slf2d.MESHX[i] > 180 ): self.slf2d.MESHX[i] = self.slf2d.MESHX[i] - 360.0
+      #for i in range(2172,self.NY1D):
+      #   self.slf2d.MESHY[i] = 47.0 + ( i-2172 )/18.0
+
+      # ~~> Connectivity
+      ielem = 0; pbar = ProgressBar(maxval=self.slf2d.NELEM3).start()
+      self.slf2d.IKLE3 = np.zeros((self.slf2d.NELEM3,self.slf2d.NDP3),dtype=np.int)
+      for i in range(1,self.NX1D):
+         for j in range(1,self.NY1D):
+            ipoin = (i-1)*self.NY1D + j - 1
+            # ~~> first triangle
+            self.slf2d.IKLE3[ielem][0] = ipoin
+            self.slf2d.IKLE3[ielem][1] = ipoin + self.NY1D
+            self.slf2d.IKLE3[ielem][2] = ipoin + 1
+            ielem = ielem + 1
+            pbar.update(ielem)
+            # ~~> second triangle
+            self.slf2d.IKLE3[ielem][0] = ipoin + self.NY1D
+            self.slf2d.IKLE3[ielem][1] = ipoin + self.NY1D + 1
+            self.slf2d.IKLE3[ielem][2] = ipoin + 1
+            ielem = ielem + 1
+            pbar.update(ielem)
+      pbar.finish()
+
+      # ~~> Boundaries
+      pbar = ProgressBar(maxval=self.NX1D+self.NY1D).start()
+      self.slf2d.IPOB3 = np.zeros(self.slf2d.NPOIN3,dtype=np.int)
+      # ~~> along the x-axis (lon)
+      for i in range(self.NX1D):
+         ipoin = i*self.NY1D
+         self.slf2d.IPOB3[ipoin] = i + 1
+         ipoin = i*self.NY1D -1
+         self.slf2d.IPOB3[ipoin] = 2*self.NX1D+(self.NY1D-2) - i
+         pbar.update(i)
+      # ~~> along the y-axis (alt)
+      for i in range(1,self.NY1D):
+         ipoin = i
+         self.slf2d.IPOB3[ipoin] = 2*self.NX1D + 2*(self.NY1D-2) -i + 1
+         ipoin = self.NY1D*(self.NX1D-1) + i
+         self.slf2d.IPOB3[ipoin] = self.NX1D + i
+         pbar.update(i+self.NX1D)
+      pbar.finish()
+
+      # ~~> Boundary points             NPLAN,              NPTFR,   DATE
+      self.slf2d.IPARAM = [ 0,0,0,0,0,0,    0,  2*self.NX1D+2*(self.NY1D-2),0,    1 ]
+
+
+   def putGeometry(self,fileName):
+            
+      print '   +> writing up the geometry file'
+
+      self.slf2d.fole = {}
+      self.slf2d.fole.update({ 'hook': open(fileName,'wb') })
+      self.slf2d.fole.update({ 'name': fileName })
+      self.slf2d.fole.update({ 'endian': ">" })     # big endian
+      self.slf2d.fole.update({ 'float': ('f',4) })  # single precision
+
+      self.slf2d.VARNAMES = ['RANGE          ']
+      self.slf2d.VARUNITS = ['UI             ']
+      self.slf2d.NBV1 = len(self.slf2d.VARNAMES)
       self.slf2d.NVAR = self.slf2d.NBV1
       self.slf2d.VARINDEX = range(self.slf2d.NVAR)
+         
+      print( '       - Write SELAFIN geometry' )
+      self.slf2d.appendHeaderSLF()
+      
+      print( '       - Write SELAFIN core' )
+      varof = self.ecmwfdata.variables['d2fd'].add_offset
+      varsf = self.ecmwfdata.variables['d2fd'].scale_factor
+      var2d = np.zeros((self.NX1D,self.NY1D),dtype=np.float)
+      ibar = 0
+      pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
+      for t in range(len(self.slf2d.tags['times'])):
+         self.slf2d.appendCoreTimeSLF(t)
+         z = 10 ** ( varsf * np.swapaxes(np.swapaxes(self.ecmwfdata.variables['d2fd'][t],1,3),0,2) + varof )
+         for j in range( self.NY1D ):
+            for i in range( self.NX1D ):
+               var2d[i,j] = max(z[j][i].ravel())
+         self.slf2d.appendCoreVarsSLF([var2d.ravel()])
+         ibar += 1
+         pbar.update(ibar)
+      pbar.finish()
+
+      self.slf2d.fole['hook'].close()
+
+
+   def setSpectral(self):
+      
+      print '   +> reseting the header of the spectral file'
+
+      print '      - read the spectra definition'
+      self.numberOfFrequencies = len( self.ecmwfdata.variables['frequency'][:] )
+      self.numberOfDirections = len( self.ecmwfdata.variables['direction'][:] )
+      self.freq = [ 0.035, 0.038, 0.042, 0.046, 0.051, 0.056, 0.061, 0.067, 0.074, 0.081, 
+                    0.09,  0.098, 0.108, 0.119, 0.131, 0.144, 0.159, 0.174, 0.192, 0.211,
+                    0.232, 0.255, 0.281, 0.309, 0.34,  0.374, 0.411, 0.453, 0.498, 0.548 ]
+      self.dirc = 7.5 + 15.*np.arange(self.numberOfDirections) - 7.5    #  /!? only for TOMAWC to work
+      
+      # ~~> sizes (spectral numbers)
+      self.slf2d.NPLAN = 1
+      self.slf2d.NDP2 = 4
+      self.slf2d.NDP3 = self.slf2d.NDP2
+      self.slf2d.NPOIN2 = self.numberOfDirections * self.numberOfFrequencies
+      self.slf2d.NPOIN3 = self.slf2d.NPOIN2
+      self.slf2d.NELEM2 = self.numberOfDirections * ( self.numberOfFrequencies-1 )
+      self.slf2d.NELEM3 = self.slf2d.NELEM2
+      self.slf2d.NPTFR  = 2*self.numberOfDirections
+      self.slf2d.IPARAM = [ 0,0,0,0,0,0,    0,   2*self.numberOfDirections,0,1 ]
+
+      # ~~> 2D grid (spectral grid) - TODO: use numpy here !
+      self.slf2d.MESHX = np.zeros(self.slf2d.NPOIN2,dtype=np.float)
+      self.slf2d.MESHY = np.zeros(self.slf2d.NPOIN2,dtype=np.float)
+      print '      - set the mesh'
+      ipoin = 0; pbar = ProgressBar(maxval=self.slf2d.NPOIN2).start()
+      for jf in range(self.numberOfFrequencies):
+         for ii in range(self.numberOfDirections):
+            self.slf2d.MESHX[ii+self.numberOfDirections*jf] = self.freq[jf]*math.sin(math.pi*self.dirc[ii]/180.)
+            self.slf2d.MESHY[ii+self.numberOfDirections*jf] = self.freq[jf]*math.cos(math.pi*self.dirc[ii]/180.)
+            ipoin += 1
+            pbar.update(ipoin)
+      pbar.finish()
+
+      # ~~> Connectivity - TODO: use numpy here !
+      print '      - set the connectivity'
+      ielem = 0; pbar = ProgressBar(maxval=self.slf2d.NELEM3).start()
+      self.slf2d.IKLE3 = np.zeros((self.slf2d.NELEM3,self.slf2d.NDP3),dtype=np.int)
+      for jf in range(self.numberOfFrequencies-1):
+         for ii in range(self.numberOfDirections):
+            self.slf2d.IKLE3[ielem][0] = (ii+1) % self.numberOfDirections + jf*self.numberOfDirections
+            ielem += 1
+      for ielem in range(self.slf2d.NELEM3):
+         self.slf2d.IKLE3[ielem][1] = ielem
+         self.slf2d.IKLE3[ielem][2] = ielem + self.numberOfDirections
+         self.slf2d.IKLE3[ielem][3] = self.slf2d.IKLE3[ielem][0] + self.numberOfDirections
+         pbar.update(ielem)
+      pbar.finish()
+
+      # ~~> Boundaries - TODO: use numpy here !
+      self.slf2d.IPOB3 = np.zeros(self.slf2d.NPOIN3,dtype=np.int)
+      # ~~> along the ?-axis 
+      for ii in range(self.numberOfDirections):
+         self.slf2d.IPOB3[ii] = ii
+      for ii in range(self.numberOfDirections,2*self.numberOfDirections):
+         self.slf2d.IPOB3[ii] = self.numberOfDirections + self.numberOfDirections * self.numberOfFrequencies - ii
+
+
+   def appendHeaderECMWF(self):
+
+      self.slf2d.VARNAMES = []
+      self.slf2d.VARUNITS = []      
+      # ~~> variables
+      self.slf2d.TITLE = ''
       if self.typ == 'wave':
          self.slf2d.VARNAMES = ['WAVE HEIGHT     ', \
             'WAVE PERIOD     ','WAVE DIRECTION  ']
          self.slf2d.VARUNITS = ['M               ', \
             'S               ','DEGREES         ']
+      elif self.typ == 'spec':
+         for i in range( self.NX1D * self.NY1D ):
+            self.slf2d.VARNAMES.append(('F PT '+str(i+1)+'                ')[:16])
+            self.slf2d.VARUNITS.append('UI              ')
+         print '    - from ',self.slf2d.VARNAMES[0],' to ',self.slf2d.VARNAMES[-1]
       else:
          self.slf2d.VARNAMES = ['SURFACE PRESSURE', \
             'WIND VELOCITY U ','WIND VELOCITY V ', \
@@ -388,76 +665,15 @@ class ECMWF():
          self.slf2d.VARUNITS = ['UI              ', \
             'M/S             ','M/S             ', \
             'DEGREES         ']
+      self.slf2d.NBV1 = len(self.slf2d.VARNAMES)
+      self.slf2d.NVAR = self.slf2d.NBV1
+      self.slf2d.VARINDEX = range(self.slf2d.NVAR)
 
-      # ~~> 2D grid
-      x = ecmwfdata.variables['longitude'][:]
-      NX1D = len(x)
-      y = ecmwfdata.variables['latitude'][:]
-      NY1D = len(y)
-      self.slf2d.MESHX = np.tile(x,NY1D).reshape(NY1D,NX1D).T.ravel()
-      self.slf2d.MESHY = np.tile(y,NX1D)
-      # ~~> lat,lon correction
-      for i in range(NX1D):
-         if( self.slf2d.MESHX[i] > 180 ): self.slf2d.MESHX[i] = self.slf2d.MESHX[i] - 360.0
-      #for i in range(2172,NY1D):
-      #   self.slf2d.MESHY[i] = 47.0 + ( i-2172 )/18.0
-      self.slf2d.NPLAN = 1
-      self.slf2d.NDP2 = 3
-      self.slf2d.NDP3 = self.slf2d.NDP2
-      self.slf2d.NPOIN2 = NX1D * NY1D
-      self.slf2d.NPOIN3 = self.slf2d.NPOIN2
-      self.slf2d.NELEM2 = 2*( NX1D-1 )*( NY1D-1 )
-      self.slf2d.NELEM3 = self.slf2d.NELEM2
-      self.slf2d.IPARAM = [ 0,0,0,0,0,0,            1,     0,0,0 ]
-
-      # ~~> Connectivity
-      ielem = 0; pbar = ProgressBar(maxval=self.slf2d.NELEM3).start()
-      self.slf2d.IKLE3 = np.zeros((self.slf2d.NELEM3,self.slf2d.NDP3),dtype=np.int)
-      for i in range(1,NX1D):
-         for j in range(1,NY1D):
-            ipoin = (i-1)*NY1D + j - 1
-            # ~~> first triangle
-            self.slf2d.IKLE3[ielem][0] = ipoin
-            self.slf2d.IKLE3[ielem][1] = ipoin + NY1D
-            self.slf2d.IKLE3[ielem][2] = ipoin + 1
-            ielem = ielem + 1
-            pbar.update(ielem)
-            # ~~> second triangle
-            self.slf2d.IKLE3[ielem][0] = ipoin + NY1D
-            self.slf2d.IKLE3[ielem][1] = ipoin + NY1D + 1
-            self.slf2d.IKLE3[ielem][2] = ipoin + 1
-            ielem = ielem + 1
-            pbar.update(ielem)
-      pbar.finish()
-
-      # ~~> Boundaries
-      pbar = ProgressBar(maxval=NX1D+NY1D).start()
-      self.slf2d.IPOB3 = np.zeros(self.slf2d.NPOIN3,dtype=np.int)
-      # ~~> along the x-axis (lon)
-      for i in range(NX1D):
-         ipoin = i*NY1D
-         self.slf2d.IPOB3[ipoin] = i + 1
-         ipoin = i*NY1D -1
-         self.slf2d.IPOB3[ipoin] = 2*NX1D+(NY1D-2) - i
-         pbar.update(i)
-      # ~~> along the y-axis (alt)
-      for i in range(1,NY1D):
-         ipoin = i
-         self.slf2d.IPOB3[ipoin] = 2*NX1D + 2*(NY1D-2) -i + 1
-         ipoin = NY1D*(NX1D-1) + i
-         self.slf2d.IPOB3[ipoin] = NX1D + i
-         pbar.update(i+NX1D)
-      pbar.finish()
-
-      # ~~~~ Time records ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      ATs = ecmwfdata.variables['time'][:]
-      self.slf2d.tags = { 'times': 3600 * ( ATs-ATs[0] ) } # time record in hours
-      # self.slf2d.DATETIME = period[0] ... already set
       self.slf2d.appendHeaderSLF()
 
    def appendCoreTimeECMWF(self,t): self.slf2d.appendCoreTimeSLF(t)
 
-   def appendCoreVarsECMWF(self,ecmwfdata,itime):
+   def appendCoreVarsECMWF(self,itime):
       # Note: this is how you get to the attributes ...
       # ecmwfdata.variables['sp'].ncattrs()
       # in particular ...
@@ -466,77 +682,567 @@ class ECMWF():
 
       if self.typ == 'wave':
          # ~~> WAVE HEIGHT == 'swh'
-         var2d = np.swapaxes( ecmwfdata.variables['swh'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['swh'].add_offset
-         varsf = ecmwfdata.variables['swh'].scale_factor
+         var2d = np.swapaxes( self.ecmwfdata.variables['swh'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['swh'].add_offset
+         varsf = self.ecmwfdata.variables['swh'].scale_factor
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> SIGNIFICANT WAVE PERIOD == 'mwp'
-         var2d = np.swapaxes( ecmwfdata.variables['mwp'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['mwp'].add_offset
-         varsf = ecmwfdata.variables['mwp'].scale_factor
+         var2d = np.swapaxes( self.ecmwfdata.variables['mwp'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['mwp'].add_offset
+         varsf = self.ecmwfdata.variables['mwp'].scale_factor
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> MEAN WAVE DIRECTION == 'mwd'
-         var2d = np.swapaxes( ecmwfdata.variables['mwd'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['mwd'].add_offset
-         varsf = ecmwfdata.variables['mwd'].scale_factor
+         var2d = np.swapaxes( self.ecmwfdata.variables['mwd'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['mwd'].add_offset
+         varsf = self.ecmwfdata.variables['mwd'].scale_factor
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
+
+      elif self.typ == 'spec':
+         varof = self.ecmwfdata.variables['d2fd'].add_offset
+         varsf = self.ecmwfdata.variables['d2fd'].scale_factor
+         z = 10 ** ( varsf * np.swapaxes(np.swapaxes(self.ecmwfdata.variables['d2fd'][itime],1,3),0,2) + varof )
+         for j in range( self.NY1D ):
+            for i in range( self.NX1D ):
+               self.slf2d.appendCoreVarsSLF([z[j][i].ravel()])
 
       else:
          # ~~> SURFACE PRESSURE == 'sp'
-         var2d = np.swapaxes( ecmwfdata.variables['sp'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['sp'].add_offset
-         varsf = ecmwfdata.variables['sp'].scale_factor
-         #print( ecmwfdata.variables['sp'].units )
+         var2d = np.swapaxes( self.ecmwfdata.variables['sp'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['sp'].add_offset
+         varsf = self.ecmwfdata.variables['sp'].scale_factor
+         #print( self.ecmwfdata.variables['sp'].units )
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> WIND VELOCITY U == 'u10'
-         var2d = np.swapaxes( ecmwfdata.variables['u10'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['u10'].add_offset
-         varsf = ecmwfdata.variables['u10'].scale_factor
-         #print( ecmwfdata.variables['u10'].units )
+         var2d = np.swapaxes( self.ecmwfdata.variables['u10'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['u10'].add_offset
+         varsf = self.ecmwfdata.variables['u10'].scale_factor
+         #print( self.ecmwfdata.variables['u10'].units )
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> WIND VELOCITY V == 'v10'
-         var2d = np.swapaxes( ecmwfdata.variables['v10'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['v10'].add_offset
-         varsf = ecmwfdata.variables['v10'].scale_factor
-         #print( ecmwfdata.variables['v10'].units )
+         var2d = np.swapaxes( self.ecmwfdata.variables['v10'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['v10'].add_offset
+         varsf = self.ecmwfdata.variables['v10'].scale_factor
+         #print( self.ecmwfdata.variables['v10'].units )
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof])
 
          # ~~> AIR TEMPERATURE == 't2m'
-         var2d = np.swapaxes( ecmwfdata.variables['t2m'][itime][:], 0,1).ravel()
-         varof = ecmwfdata.variables['t2m'].add_offset
-         varsf = ecmwfdata.variables['t2m'].scale_factor
+         var2d = np.swapaxes( self.ecmwfdata.variables['t2m'][itime][:], 0,1).ravel()
+         varof = self.ecmwfdata.variables['t2m'].add_offset
+         varsf = self.ecmwfdata.variables['t2m'].scale_factor
          self.slf2d.appendCoreVarsSLF([varsf*var2d+varof-273.15])  # Kelvin to Celsius
 
-   def putContent(self,fileName,showbar=True):
+
+   def putContent(self,fileName,stream,showbar=True):
 
       # ~~> netcdf reader
-      ecmwfdata = netcdf.netcdf_file(self.request.get("target"), 'r')
+      self.typ = stream
+      
+      if self.typ == 'spec':
+         # ~~> new SELAFIN writer
+         self.slf2d.fole = {}
+         self.slf2d.fole.update({ 'hook': open(fileName,'wb') })
+         self.slf2d.fole.update({ 'name': fileName })
+         self.slf2d.fole.update({ 'endian': ">" })     # big endian
+         self.slf2d.fole.update({ 'float': ('f',4) })  # single precision
 
-      # ~~> new SELAFIN writer
+         print( '     +> Write SELAFIN header' )
+         self.appendHeaderECMWF()
+
+         print( '     +> Write SELAFIN core' )
+         ibar = 0
+         if showbar: pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
+         for t in range(len(self.slf2d.tags['times'])):
+            self.appendCoreTimeECMWF(t)
+            self.appendCoreVarsECMWF(ibar)
+            ibar += 1
+            if showbar: pbar.update(ibar)
+         self.slf2d.fole['hook'].close()
+         if showbar: pbar.finish()
+      
+      else:
+         # ~~> inheritence
+         #self.slf2d = SELAFIN('')     # surface
+         #self.slf2d.DATETIME = self.moddates[0]
+
+         # ~~> new SELAFIN writer
+         self.slf2d.fole = {}
+         self.slf2d.fole.update({ 'hook': open(fileName,'wb') })
+         self.slf2d.fole.update({ 'name': fileName })
+         self.slf2d.fole.update({ 'endian': ">" })     # big endian
+         self.slf2d.fole.update({ 'float': ('f',4) })  # single precision
+
+         print( '     +> Write SELAFIN header' )
+         self.appendHeaderECMWF()
+
+         print( '     +> Write SELAFIN core' )
+         ibar = 0
+         if showbar: pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
+         for t in range(len(self.slf2d.tags['times'])):
+            self.appendCoreTimeECMWF(t)
+            self.appendCoreVarsECMWF(ibar)
+            ibar += 1
+            if showbar: pbar.update(ibar)
+         self.slf2d.fole['hook'].close()
+         if showbar: pbar.finish()
+
+
+# _____                  ___________________________________________
+# ____/ Primary Classes /__________________________________________/
+#
+
+class GRIB():
+
+   def __init__(self,dataset,request,stream):
+
+      self.request = request
+      # ~~> inheritence
+      self.slf2d = SELAFIN('')
+      self.slf2d.TITLE = ''
+      self.slf2d.fole = {}
+      self.dataset = []
+      self.variables = []
+
+      print '   +> identifying relevant files, by variables'
+      # ~~> filter requested variables
+      self.variables = []
+      foundDataset = []
+      ibar = 0; pbar = ProgressBar(maxval=len(dataset)).start()
+      for d in dataset:
+         grbs = pygrib.open(d)
+         for grb in grbs:
+            if str(grb.indicatorOfParameter) in request['param'].split('/'):
+               if d not in foundDataset: foundDataset.append(d)
+               if grb.indicatorOfParameter not in self.variables: self.variables.append(grb.indicatorOfParameter)
+               else: break
+         grbs.close()
+         ibar += 1
+         pbar.update(ibar)
+      pbar.finish()
+      if self.variables == []:
+         print( '... could not find the requested valiables.\n\n' )
+         sys.exit(1)
+
+      print '   +> sorting out timeline'
+      # ~~>  checking consistency of origin of date and time
+      for d in foundDataset:
+         grbs = pygrib.open(d)
+         for grb in grbs:
+            AT0 = pygrib.julian_to_datetime(grb.julianDay)
+            break
+         break
+      print '      - start date and time',AT0
+      self.slf2d.DATETIME = [ d for d in AT0.timetuple()[0:6] ]
+      # ~~>  recording times from origin of date and time
+      ATs = []
+      DTs = []
+      ibar = 0; pbar = ProgressBar(maxval=len(foundDataset)).start()
+      for d in foundDataset:
+         grbs = pygrib.open(d)
+         for grb in grbs:
+            c = str(grb.validityDate)
+            ATs.append( datetime( int(c[:4]),int(c[4:6]),int(c[6:]) ) + timedelta( seconds=int(grb.validityTime*36) ) )
+            DTs.append( (ATs[-1]-AT0).total_seconds())
+            break
+         ibar += 1
+         pbar.update(ibar)
+      pbar.finish()
+      print '      - finish date and time',ATs[-1]
+      # ~~>  checking if the list is sorted
+      if not all( ATs[i] < ATs[i+1] for i in range(len(ATs)-1) ):
+         print( '... your dataset is not sorted. Here is the time profile in seconds:\n'+repr(DTs)+'\n\n' )
+         sys.exit(1)
+      # ~~> filter requested times
+      udates = [ datetime(*[int(a) for a in d.split('-')]) for d in request['date'].split('/to/') ]
+      self.slf2d.tags = { 'times': [] }
+      udates[1] = udates[1]+timedelta(hours=24.)
+      for i in range(len(ATs)):
+         if udates[0] <= ATs[i] and ATs[i] <= udates[1]:
+            self.slf2d.tags['times'].append(DTs[i])
+            self.dataset.append(foundDataset[i])
+      print '   +> actual timeline'
+      print '      - start date and time  ',AT0+timedelta(seconds=self.slf2d.tags['times'][0])
+      print '      - finish date and time ',AT0+timedelta(seconds=self.slf2d.tags['times'][-1])
+      
+      # ~> Other initialisations
+      self.typ = stream
+
+      # ~~> spatial sizes
+      print '   +> checking out sizes'
+      grbs = pygrib.open(self.dataset[0])
+      for grb in grbs:
+         self.missingValue = grb.missingValue
+         self.scaleValuesBy = grb.scaleValuesBy  # TODO: use it
+         self.offset = grb.offset                # TODO: use it
+         #self.NX1D = grb.Nj
+         #self.NY1D = grb.Ni
+         break
+      grbs.close()
+
+
+   def openGRIB(self,fileName):
+      
+      self.slf2d.fole.update({ 'hook': open(fileName,'wb') })
+      self.slf2d.fole.update({ 'name': fileName })
+      self.slf2d.fole.update({ 'endian': ">" })     # big endian
+      self.slf2d.fole.update({ 'float': ('f',4) })  # single precision
+
+   def closeGRIB(self): self.slf2d.fole['hook'].close()
+
+   def setGeometry(self):
+
+      # ~~> header
+      self.byrowdown = False
+
+      # ~~> 2D grid
+      print '   +> set the mesh and connectivity'
+      x1,y1,x2,y2 = self.request['area'].split('/')
+      grbs = pygrib.open(self.dataset[0])
+      for grb in grbs:
+         y,x = grb.latlons()
+         self.MASKX = np.logical_and( float(x1)<=x[0],x[0]<=float(x2) )
+         lx = x[0][self.MASKX]
+         if not np.any(self.MASKX):
+            self.MASKX = np.logical_and( float(x1)<=x[0]-360.,x[0]-360.<=float(x2) )
+            lx = x[0][self.MASKX]-360.
+         if not np.any(self.MASKX):
+            print( '... your spatial range seems out of bound:\n       you asked for [ '+x1+' - '+x2+' ], while x is:\n       '+repr(x)+'\n\n' )
+            sys.exit(1)
+         self.NX1D = len(lx)
+         self.MASKY = np.logical_and( float(y1)<=y.T[0],y.T[0]<=float(y2) )
+         ly = y.T[0][self.MASKY]
+         if not np.any(self.MASKY):
+            print( '... your spatial range seems out of bound:\n       you asked for [ '+y1+' - '+y2+' ], while y is:\n       '+repr(y)+'\n\n' )
+            sys.exit(1)
+         self.NY1D = len(ly)
+         if self.byrowdown:
+            self.slf2d.MESHX = np.ravel(np.tile(lx,self.NY1D).reshape(self.NY1D,self.NX1D))
+            self.slf2d.MESHY = np.ravel(np.tile(ly,self.NX1D).reshape(self.NX1D,self.NY1D).T)
+         else:
+            self.slf2d.MESHX = np.ravel(np.tile(lx,self.NY1D).reshape(self.NY1D,self.NX1D).T)
+            self.slf2d.MESHY = np.ravel(np.tile(ly,self.NX1D).reshape(self.NX1D,self.NY1D))
+         break
+      grbs.close()
+
+      self.slf2d.NPLAN = 1
+      self.slf2d.NDP2 = 3
+      self.slf2d.NDP3 = self.slf2d.NDP2
+      self.slf2d.NPOIN2 = self.NX1D * self.NY1D
+      self.slf2d.NPOIN3 = self.slf2d.NPOIN2
+      self.slf2d.NELEM2 = 2*( self.NX1D-1 )*( self.NY1D-1 )
+      self.slf2d.NELEM3 = self.slf2d.NELEM2
+
+      # ~~> Connectivity - numbered by rows
+      ielem = 0; pbar = ProgressBar(maxval=self.slf2d.NELEM3).start()
+      self.slf2d.IKLE3 = np.zeros((self.slf2d.NELEM3,self.slf2d.NDP3),dtype=np.int)
+      if self.byrowdown:
+         for j in range(1,self.NY1D):
+            for i in range(1,self.NX1D):
+               ipoin = (j-1)*self.NX1D + i - 1
+               # ~~> first triangle
+               self.slf2d.IKLE3[ielem][0] = ipoin
+               self.slf2d.IKLE3[ielem][1] = ipoin + self.NX1D
+               self.slf2d.IKLE3[ielem][2] = ipoin + 1
+               ielem = ielem + 1
+               pbar.update(ielem)
+               # ~~> second triangle
+               self.slf2d.IKLE3[ielem][0] = ipoin + self.NX1D
+               self.slf2d.IKLE3[ielem][1] = ipoin + self.NX1D + 1
+               self.slf2d.IKLE3[ielem][2] = ipoin + 1
+               ielem = ielem + 1
+               pbar.update(ielem)
+      else:
+         for j in range(1,self.NY1D):
+            for i in range(1,self.NX1D):
+               ipoin = j - 1 + (i- 1)*self.NY1D
+               # ~~> first triangle
+               self.slf2d.IKLE3[ielem][0] = ipoin
+               self.slf2d.IKLE3[ielem][1] = ipoin + 1
+               self.slf2d.IKLE3[ielem][2] = ipoin + self.NY1D
+               ielem = ielem + 1
+               pbar.update(ielem)
+               # ~~> second triangle
+               self.slf2d.IKLE3[ielem][0] = ipoin + self.NY1D
+               self.slf2d.IKLE3[ielem][1] = ipoin + 1
+               self.slf2d.IKLE3[ielem][2] = ipoin + self.NY1D + 1
+               ielem = ielem + 1
+               pbar.update(ielem)
+      pbar.finish()
+
+      # ~~> Boundaries
+      self.slf2d.IPOB3 = np.zeros(self.slf2d.NPOIN3,dtype=np.int)
+
+      if self.byrowdown:
+         # ~~> around the box
+         for i in range(self.NX1D):
+            ipoin = i
+            self.slf2d.IPOB3[i] = ipoin
+         for i in range(self.NX1D):
+            ipoin = self.NX1D + self.NY1D - 2 + i
+            self.slf2d.IPOB3[self.NX1D*self.NY1D-i-1] = ipoin
+         for j in range(1,self.NY1D-1):
+            ipoin = j + self.NX1D - 1
+            self.slf2d.IPOB3[(j+1)*self.NX1D-1] = ipoin
+         for j in range(1,self.NY1D-1):
+            ipoin = self.NY1D + 2 * self.NX1D + j - 3
+            self.slf2d.IPOB3[self.NX1D*self.NY1D-j*self.NX1D-self.NX1D] = ipoin
+      else:
+         # ~~> around the box
+         for j in range(self.NY1D):
+            ipoin = j
+            self.slf2d.IPOB3[j] = ipoin
+         for j in range(self.NY1D):
+            ipoin = self.NY1D + self.NX1D - 2 + j
+            self.slf2d.IPOB3[self.NY1D*self.NX1D-j-1] = ipoin
+         for i in range(1,self.NX1D-1):
+            ipoin = i + self.NY1D - 1
+            self.slf2d.IPOB3[(i+1)*self.NY1D-1] = ipoin
+         for i in range(1,self.NX1D-1):
+            ipoin = self.NX1D + 2 * self.NY1D + i - 3
+            self.slf2d.IPOB3[self.NY1D*self.NX1D-i*self.NY1D-self.NY1D] = ipoin
+
+      # ~~> Boundary points             NPLAN,              NPTFR,   DATE
+      self.slf2d.IPARAM = [ 0,0,0,0,0,0,    0,  2*self.NX1D+2*(self.NY1D-2),0,    1 ]
+
+   def putGeometry(self,fileName):
+            
+      print '   +> writing up the geometry file'
+
       self.slf2d.fole = {}
       self.slf2d.fole.update({ 'hook': open(fileName,'wb') })
       self.slf2d.fole.update({ 'name': fileName })
       self.slf2d.fole.update({ 'endian': ">" })     # big endian
       self.slf2d.fole.update({ 'float': ('f',4) })  # single precision
 
+      self.slf2d.VARNAMES = ['RANGE          ']
+      self.slf2d.VARUNITS = ['UI             ']
+      self.slf2d.NBV1 = len(self.slf2d.VARNAMES)
+      self.slf2d.NVAR = self.slf2d.NBV1
+      self.slf2d.VARINDEX = range(self.slf2d.NVAR)
+         
+      print( '       - Write SELAFIN header' )
+      self.slf2d.appendHeaderSLF()
+      
+      # ~~> A few more number and a spectral template for input/output
+      grbs = pygrib.open(self.dataset[0])
+      for grb in grbs:
+         numberOfDirections = grb.numberOfDirections
+         numberOfFrequencies = grb.numberOfFrequencies
+         break
+      grbs.close()
+      spec = np.zeros((numberOfDirections,numberOfFrequencies,self.NX1D,self.NY1D),dtype=np.float)
+      var = np.zeros((self.NX1D,self.NY1D),dtype=np.float)
+
+      print( '       - Write SELAFIN core' )
+      ibar = 0; pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
+      for itime in range(len(self.slf2d.tags['times'])):
+      
+         self.slf2d.appendCoreTimeSLF(self.slf2d.tags['times'][itime])
+         grbs = pygrib.open(self.dataset[itime])
+         for grb in grbs:
+            ii = 0
+            data = grb.values.data
+            data[np.where( np.absolute(data) <= 0.001 )] = np.nan
+            data[np.where( data == self.missingValue )] = np.nan
+            data = 10. ** data
+            data[np.isnan( data )] = 0.
+            for iy in range(len(self.MASKY)):
+               if self.MASKY[iy]:
+                  spec[grb.directionNumber-1,grb.frequencyNumber-1,:,ii] = data[iy][self.MASKX]
+                  ii += 1
+         grbs.close()
+
+         ibar += 1
+         pbar.update(ibar)
+         for ix in range(self.NX1D):
+            for iy in range(self.NY1D):
+               var[ix,iy] = max(spec[:,:,ix,iy].ravel())-min(spec[:,:,ix,iy].ravel())
+         self.slf2d.appendCoreVarsSLF([var.ravel()])
+         
+      pbar.finish()
+      self.slf2d.fole['hook'].close()
+
+
+   def setSpectral(self):
+      
+      print '   +> reseting the header of the spectral file'
+
+      print '      - read the spectra definition'
+      grbs = pygrib.open(self.dataset[0])
+      for grb in grbs:
+         self.numberOfDirections = grb.numberOfDirections
+         self.numberOfFrequencies = grb.numberOfFrequencies
+         self.freq = np.asarray( grb.scaledFrequencies, dtype=np.float ) / grb.frequencyScalingFactor
+         self.dirc = np.asarray( grb.scaledDirections, dtype=np.float ) / grb.directionScalingFactor - 7.5    #  /!? only so that TOMAWAC works
+         break
+      grbs.close()
+
+      # ~~> sizes (spectral numbers)
+      self.slf2d.NPLAN = 1
+      self.slf2d.NDP2 = 4
+      self.slf2d.NDP3 = self.slf2d.NDP2
+      self.slf2d.NPOIN2 = self.numberOfDirections * self.numberOfFrequencies
+      self.slf2d.NPOIN3 = self.slf2d.NPOIN2
+      self.slf2d.NELEM2 = self.numberOfDirections * ( self.numberOfFrequencies-1 )
+      self.slf2d.NELEM3 = self.slf2d.NELEM2
+      self.slf2d.NPTFR  = 2*self.numberOfDirections
+      self.slf2d.IPARAM = [ 0,0,0,0,0,0,    0,   2*self.numberOfDirections,0,1 ]
+
+      # ~~> 2D grid (spectral grid) - TODO: use numpy here !
+      self.slf2d.MESHX = np.zeros(self.slf2d.NPOIN2,dtype=np.float)
+      self.slf2d.MESHY = np.zeros(self.slf2d.NPOIN2,dtype=np.float)
+      print '      - set the mesh'
+      ipoin = 0; pbar = ProgressBar(maxval=self.slf2d.NPOIN2).start()
+      for jf in range(self.numberOfFrequencies):
+         for ii in range(self.numberOfDirections):
+            self.slf2d.MESHX[ii+self.numberOfDirections*jf] = self.freq[jf]*math.sin(math.pi*self.dirc[ii]/180.)
+            self.slf2d.MESHY[ii+self.numberOfDirections*jf] = self.freq[jf]*math.cos(math.pi*self.dirc[ii]/180.)
+            ipoin += 1
+            pbar.update(ipoin)
+      pbar.finish()
+
+      # ~~> Connectivity - TODO: use numpy here !
+      print '      - set the connectivity'
+      ielem = 0; pbar = ProgressBar(maxval=self.slf2d.NELEM3).start()
+      self.slf2d.IKLE3 = np.zeros((self.slf2d.NELEM3,self.slf2d.NDP3),dtype=np.int)
+      for jf in range(self.numberOfFrequencies-1):
+         for ii in range(self.numberOfDirections):
+            self.slf2d.IKLE3[ielem][0] = (ii+1) % self.numberOfDirections + jf*self.numberOfDirections
+            ielem += 1
+      for ielem in range(self.slf2d.NELEM3):
+         self.slf2d.IKLE3[ielem][1] = ielem
+         self.slf2d.IKLE3[ielem][2] = ielem + self.numberOfDirections
+         self.slf2d.IKLE3[ielem][3] = self.slf2d.IKLE3[ielem][0] + self.numberOfDirections
+         pbar.update(ielem)
+      pbar.finish()
+
+      # ~~> Boundaries - TODO: use numpy here !
+      pbar = ProgressBar(maxval=self.NX1D+self.NY1D).start()
+      self.slf2d.IPOB3 = np.zeros(self.slf2d.NPOIN3,dtype=np.int)
+      # ~~> along the ?-axis 
+      for ii in range(self.numberOfDirections):
+         self.slf2d.IPOB3[ii] = ii
+      for ii in range(self.numberOfDirections,2*self.numberOfDirections):
+         self.slf2d.IPOB3[ii] = self.numberOfDirections + self.numberOfDirections * self.numberOfFrequencies - ii
+      pbar.finish()
+
+
+   def appendHeaderGRIB(self):
+      
+      self.slf2d.VARNAMES = []
+      self.slf2d.VARUNITS = []
+      if self.typ == 'wave':
+         # TODO: codes for waves
+         print '... waves, not coded yet'
+         sys.exit(1)
+         self.slf2d.VARNAMES = ['WAVE HEIGHT     ', \
+            'WAVE PERIOD     ','WAVE DIRECTION  ']
+         self.slf2d.VARUNITS = ['M               ', \
+            'S               ','DEGREES         ']
+         for var in self.slf2d.VARNAMES: print '    - ',var
+      elif self.typ == 'oper':
+         for i in self.variables:
+            if 151 == i:
+               self.slf2d.VARNAMES.append('SURFACE PRESSURE')
+               self.slf2d.VARUNITS.append('UI              ')
+            if 165 == i:
+               self.slf2d.VARNAMES.append('WIND VELOCITY U ')
+               self.slf2d.VARUNITS.append('M/S             ')
+            if 166 == i:
+               self.slf2d.VARNAMES.append('WIND VELOCITY V ')
+               self.slf2d.VARUNITS.append('M/S             ')
+            if 167 == i:
+               self.slf2d.VARNAMES.append('AIR TEMPERATURE ')
+               self.slf2d.VARUNITS.append('DEGREES         ')
+         for var in self.slf2d.VARNAMES: print '    - ',var
+      elif self.typ == 'spec':
+         if 251 in self.variables:
+            #self.slf2d.VARNAMES.append('WAVE SPECTRUM   ')
+            #self.slf2d.VARUNITS.append('UI              ')
+            for i in range( self.NX1D * self.NY1D ):
+               self.slf2d.VARNAMES.append(('F PT '+str(i+1)+'                ')[:16])
+               self.slf2d.VARUNITS.append('UI              ')
+         print '    - from ',self.slf2d.VARNAMES[0],' to ',self.slf2d.VARNAMES[-1]
+      if self.slf2d.VARNAMES == []:
+         print( '... could not match requested valiable with type of file.\n\n' )
+         sys.exit(1)
+      self.slf2d.NBV1 = len(self.slf2d.VARNAMES)
+      self.slf2d.NVAR = self.slf2d.NBV1
+      self.slf2d.VARINDEX = range(self.slf2d.NVAR)
+
+      self.slf2d.appendHeaderSLF()
+      
+   def appendCoreTimeGRIB(self,itime):
+      
+      self.slf2d.appendCoreTimeSLF(self.slf2d.tags['times'][itime])
+   
+   def appendCoreVarsGRIB(self,itime):
+      
+      if self.typ == 'wave':
+         pass
+         # ~~> WAVE HEIGHT == 'swh'
+         # ~~> SIGNIFICANT WAVE PERIOD == 'mwp'
+         # ~~> MEAN WAVE DIRECTION == 'mwd'
+
+      elif self.typ == 'oper':
+         var2d = np.zeros((self.slf2d.NVAR,self.slf2d.NPOIN2),dtype=np.float)
+         grbs = pygrib.open(self.dataset[itime])
+         for grb in grbs:
+            if grb.indicatorOfParameter in self.variables:
+               jvar = self.variables.index(grb.indicatorOfParameter)
+               var2d[jvar,:] = np.ravel(grb.values.T)
+         grbs.close()
+         for jvar in range(self.slf2d.NVAR):
+            self.slf2d.appendCoreVarsSLF([var2d[jvar,:]])
+
+      elif self.typ == 'spec':
+
+         spec = np.zeros((self.numberOfDirections,self.numberOfFrequencies,self.NX1D,self.NY1D),dtype=np.float)
+         grbs = pygrib.open(self.dataset[itime])
+         ibar = 0; pbar = ProgressBar(maxval=self.numberOfDirections*self.numberOfFrequencies).start()
+         for grb in grbs:
+            ii = 0
+            data = grb.values.data
+            data[np.where( np.absolute(data) <= 0.001 )] = np.nan
+            data[np.where( data == self.missingValue )] = np.nan
+            data = 10. ** data
+            data[np.isnan( data )] = 0.
+            for iy in range(len(self.MASKY)):
+               if self.MASKY[iy]:
+                  spec[grb.directionNumber-1,grb.frequencyNumber-1,:,ii] = data[iy][self.MASKX]
+                  ii += 1
+            ibar += 1
+            pbar.update(ibar)
+         pbar.finish()
+         grbs.close()
+         
+         #drawColouredQuadMaps(self.slf2d.NPOIN2,self.slf2d.NELEM2,self.slf2d.MESHX,self.slf2d.MESHY,np.ravel(a))
+         for ix in range(self.NX1D):
+            for iy in range(self.NY1D):
+               #print len(np.ravel(spec[:,:,ix,iy])),np.ravel(spec[:,:,ix,iy])
+               self.slf2d.appendCoreVarsSLF([np.ravel(spec[:,:,ix,iy].T)])
+
+   def putContent(self,fileName,showbar=True):
+
+      grb2slf.openGRIB(rootName)
+      
       print( '     +> Write SELAFIN header' )
-      self.appendHeaderECMWF(ecmwfdata)
+      grb2slf.appendHeaderGRIB()
 
       print( '     +> Write SELAFIN core' )
-      ibar = 0
-      if showbar: pbar = ProgressBar(maxval=len(self.slf2d.tags['times'])).start()
-      for t in range(len(self.slf2d.tags['times'])):
-         self.appendCoreTimeECMWF(t)
-         self.appendCoreVarsECMWF(ecmwfdata,ibar)
-         ibar += 1
-         if showbar: pbar.update(ibar)
-      self.slf2d.fole['hook'].close()
-      if showbar: pbar.finish()
+      #if showbar: pbar = ProgressBar(maxval=len(self.dataset)).start()
+      for itime in range(len(self.dataset)):
+         AT = ( datetime( *self.slf2d.DATETIME ) + timedelta( seconds=int(self.slf2d.tags['times'][itime]) ) ).timetuple()[0:6]
+         print( "        - "+ str(AT[2])+"-"+str(AT[1])+"-"+str(AT[0])+" "+ str(AT[3])+":"+str(AT[4])+":"+str(AT[5]) )
+         self.appendCoreTimeGRIB(itime)
+         self.appendCoreVarsGRIB(itime)
+         #if showbar: pbar.update(itime)
+      #if showbar: pbar.finish()
 
+      grb2slf.closeGRIB()
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -554,35 +1260,37 @@ if __name__ == "__main__":
    parser = ArgumentParser(\
       formatter_class=RawDescriptionHelpFormatter,
       description=('''\n
-Download ECMWF data into a SELAFIN file
+Either download netCDF files from 'http://api.ecmwf.int/' or load up locally
+   stored GRIB files and convert them into a SELAFIN file.
       '''),
       usage=' (--help for help)\n---------\n      =>  %(prog)s [options] rootname\n---------',
       epilog=('''\nexamples:\n---------
-1:    => convertECMWF.py --from 2011-02-15 --stop 2011-02-20 --bl 34,140 --tr 41,147 --dataset interm --stream wave ecmwf-erai-atm-5d.slf
-2:    => convertECMWF.py --from 2011-02-15 --stop 2011-02-20 --bl 34,140 --tr 41,147 --dataset interm --stream oper ecmwf-erai-wav-5d.slf
-3:    => convertECMWF.py --from 2011-02-15 --stop 2011-02-20 --bl 34,140 --tr 41,147 --dataset era5 --stream wave ecmwf-era5-wav-5d.slf
+1:    => convertECMWF.py --from "2011-02-15" --stop "2011-02-20" --bl "(34,140)" --tr "(41,147)" --dataset interm --stream wave ecmwf-erai-atm-5d.slf
+2:    => convertECMWF.py --from "2011-02-15" --stop "2011-02-20" --bl "(34,140)" --tr "(41,147)" --dataset interm --stream oper ecmwf-erai-wav-5d.slf
+3:    => convertECMWF.py --from "2011-02-15" --stop "2011-02-20" --bl "(34,140)" --tr "(41,147)" --dataset era5 --stream wave ecmwf-era5-wav-5d.slf
+3:    => convertECMWF.py --from "2011-02-15" --stop "2011-02-20" --bl "(34,140)" --tr "(41,147)" --dataset ./grib --stream spec ecmwf-grib-spec-5d.slf
 ---------'''))
    parser.add_argument(\
       "rootName",default='',
       help="specify the root name of the resulting SELAFIN file." )
    parser.add_argument(\
-      "-f", "--from",dest="tfrom",default=None,required=True,
-      help="specify the first date included (1972-13-07)" )
+      "-f", "--from",dest="tfrom",default=None, #required=True,
+      help='specify the first date included. Example: "1972-13-07"' )
    parser.add_argument(\
-      "-s", "--stop",dest="tstop",default=None,required=True,
-      help="specify the last date included (1980-12-31)" )
+      "-s", "--stop",dest="tstop",default=None, #required=True,
+      help='specify the last date included "1980-12-31"' )
    parser.add_argument(\
-      "--bl",dest="blcorner",default=None,required=True,
-      help="specify the bottom left corner (25,-117)" )
+      "--bl",dest="blcorner",default=None, #required=True,
+      help='specify the bottom left corner. Example: "(25,-117)"' )
    parser.add_argument(\
-      "--tr",dest="trcorner",default=None,required=True,
-      help="specify the top right corner (27,-110)" )
+      "--tr",dest="trcorner",default=None, #required=True,
+      help='specify the top right corner. Example: "(27,-110)"' )
    parser.add_argument(\
       "--dataset",dest="dataset",default='interim',
-      choices=set(("interim", "era5")),
-      help="type of dataset requested either 'interim' or 'era5', depending on periods and resolution, etc.")
+      help="type of dataset requested either 'interim', 'era5' or the name of a grib or netcdf file or dirctory contaiing grib or netcdf files, depending on periods and resolution, etc.")
    parser.add_argument(\
       "--stream",dest="stream",default='oper',
+      choices=set(("oper", "wave", "spec")),
       help="type of stream requested either 'oper' (atmospheric) or 'wave' (waves), etc.")
    options = parser.parse_args()
 
@@ -602,12 +1310,12 @@ Download ECMWF data into a SELAFIN file
    # arbitrary box (small pieve of the atlantic side of Mexico)
    modelbox = [[],[]]
    if options.blcorner != None:
-      for i in options.blcorner.split(','): modelbox[0].append(int(i))
+      for i in options.blcorner.replace('(','').replace(')','').split(','): modelbox[0].append(float(i))
    else:
       print( '... could not find your bounding box bottom left corner. Please use --bl option (, delimited, no spaces).\n\n' )
       sys.exit(1)
    if options.trcorner != None:
-      for i in options.trcorner.split(','): modelbox[1].append(int(i))
+      for i in options.trcorner.replace('(','').replace(')','').split(','): modelbox[1].append(float(i))
    else:
       print( '... could not find your bounding box top right corner. Please use --tr option (, delimited, no spaces).\n\n' )
       sys.exit(1)
@@ -622,6 +1330,7 @@ Download ECMWF data into a SELAFIN file
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Making a request ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    if options.dataset == 'interim':
+      download = True
       req = {
          'dataset' : "interim",
          'step'    : "0",
@@ -639,7 +1348,11 @@ Download ECMWF data into a SELAFIN file
          'class'   : "ei",
          'stream'  : options.stream
       }
+      if options.stream == 'wave': req['param'] = "swh/mwp/mwd"
+      # only supported file type
+      fileType = 'netcdf'
    elif options.dataset == 'era5':
+      download = True
       req = {
          'dataset' : "era5",
          'step'    : "0",
@@ -657,36 +1370,123 @@ Download ECMWF data into a SELAFIN file
          'class'   : "ea",
          'stream'  : options.stream
       }
+      if options.stream == 'wave': req['param'] = "swh/mwp/mwd"
+      if options.stream == 'spec':
+         req['param'] = "2dfd"
+         req['stream'] = 'wave'
+      # only supported file type
+      fileType = 'netcdf'
+   else:
+      download = False
+      # ~~> GRIB files within a directory
+      if path.isdir(options.dataset):
+         # only supported file type
+         fileType = 'grib'
+         options.dataset = [ path.join(options.dataset,d) for d in listdir(options.dataset) ]
+      # ~~> actual file
+      elif path.exists(options.dataset):
+         if path.splitext(options.dataset)[1] =='.nc': fileType = 'netcdf'
+         else: fileType = 'grib'
+         options.dataset = [ options.dataset ]
+      else:
+         print( '... could not find your local files.\n\n' )
+         sys.exit(1)
+      # ~~> In case of GRIB files
+      if fileType == 'grib':
+         if not importgrib:
+            print( '... could not import pygrib on this platform.\n\n' )
+            sys.exit(1)
+      # ~~> In case of GRIB files
+      req = {
+         'date'    : "2011-02-15/to/2011-06-15",
+         'time'    : "00/01/02/03/04/05/06/07/08/09/10/11/12/13/14/15/16/17/18/19/20/21/22/23",
+         'param'   : "151/165/166", # because these are ambigous: "ap/u10/v10"
+         'area'    : "41/140/34/147",
+         'grid'    : "0.125/0.125",
+         'target'  : options.dataset[0]
+      }
+      if options.stream == 'spec': req['param'] = "251"
+
 
    req['date'] = options.tfrom + '/to/' + options.tstop
-   req['area'] = options.blcorner.replace(',','/') + '/' + options.trcorner.replace(',','/')
-   if options.stream == 'wave': req['param'] = "swh/mwp/mwd"
-   else: req['param'] = "134.128/165.128/166.128/167.128"
-
-   print( '\n\n'+72*'~'+'\n' )
-   print( '\nMaking an ECMWF request\n' )
-   ecmwf2slf = ECMWF("datasets/%s" % (req['dataset']),period,req)
+   req['area'] = options.blcorner.replace('(','').replace(')','').replace(',','/') + '/' + options.trcorner.replace('(','').replace(')','').replace(',','/')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Downloading the NetCDF ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~ Loading up the GRIB file~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#
+   if fileType == 'grib':
+      
+      if download:
+         print( '... I am not programmed to download grib files directly.\n\n' )
+         sys.exit(1)
+      print( '\n\n'+72*'~'+'\n' )
+      print( '\nLoading essentials from the GRIB\n' )
+      grb2slf = GRIB(options.dataset,req,options.stream)
+      
+      grb2slf.setGeometry()
+
+      if options.stream == 'spec':
+         print( '\n\n'+72*'~'+'\n' )
+         print( '\nSpecial case for spectral file\n' )
+         grb2slf.putGeometry('geo_'+head+'.slf')
+         grb2slf.setSpectral()
+
+      print( '\n\n'+72*'~'+'\n' )
+      print( '\nConverting grib file(s) into SELAFIN\n' )
+      grb2slf.putContent(rootName)
+   
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Downloading the NetCDF file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #
 # Unfortunately, I did not manage to access the NetCDF file remotely
+   elif fileType == 'netcdf':
 
-   print( '\n\n'+72*'~'+'\n' )
-   print( '\nHaving to download the ECMWF file first\n' )
+      ecmwf2slf = ECMWF(period,req)
+      if download:
+         print( '\n\n'+72*'~'+'\n' )
+         print( '\nMaking an ECMWF request\n' )
+         ecmwf2slf.connectToECMWF("datasets/%s" % (req['dataset']))
 
-   ecmwf2slf.downloadECMWF()
-   print( "   ~> download completed." )
+         print( '\n\n'+72*'~'+'\n' )
+         print( '\nHaving to download the ECMWF file first\n' )
+         ecmwf2slf.downloadECMWF()
+         print( "   ~> download completed." )
 
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ Convert to SELAFIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ecmwf2slf.openECMWF()
+      ecmwf2slf.setGeometry()
+      
+      if options.stream == 'spec':
+         print( '\n\n'+72*'~'+'\n' )
+         print( '\nSpecial case for spectral file\n' )
+         ecmwf2slf.putGeometry('geo_'+head+'.slf')
+         ecmwf2slf.setSpectral()
 
-   print( '\n\n'+72*'~'+'\n' )
-   print( '\nConverting netcdf file into SELAFIN\n' )
-   ecmwf2slf.putContent(rootName)
+      print( '\n\n'+72*'~'+'\n' )
+      print( '\nConverting netcdf file into SELAFIN\n' )
+      ecmwf2slf.putContent(rootName,options.stream)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    print( '\n\nMy work is done\n\n' )
 
    sys.exit(0)
+
+
+#print grb.keys()
+#print grb.count,grb.countTotal,grb.section0Length,grb.section1Length,grb.totalLength
+#print grb.numberOfDirections,grb.numberOfFrequencies
+#print grb.numberOfCodedValues,grb.numberOfValues,grb.Nj,grb.Ni
+#sys.exit()
+#print grb.name,grb.dataDate,grb.dataTime,grb.indicatorOfParameter,len(grb.latitudes),len(grb.longitudes)
+#print grb.shortName
+#print grb.numberOfDataPoints
+#print grb.numberOfValues
+#y = grb.latitudes
+#x = grb.longitudes
+#x,y = grb.latlons()
+#print x.shape,x
+#print y.shape,y
+
+"""
+
+"""

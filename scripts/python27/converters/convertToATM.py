@@ -29,6 +29,7 @@ import numpy as np
 # ~~> dependencies towards other pytel scripts
 sys.path.append( path.join( path.dirname(sys.argv[0]), '..' ) )
 from utils.progressbar import ProgressBar
+from converters import convertUTM as utm
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -54,6 +55,9 @@ A script to map weather type data (varying in space and time) contained into
     a SELAFIN, onto a SELAFIN file of your choosing (your MESH).
       '''),
       usage=' (--help for help)\n---------\n       =>  %(prog)s  geo-mesh.slf in-weather.slf out-weather.slf \n---------')
+   parser.add_argument(\
+      "--ll2utm",dest="ll2utm",default=None,
+      help="assume outer file is in lat-long and open-bound file in UTM" )
    parser.add_argument( "args", default='', nargs=3 )
    options = parser.parse_args()
 
@@ -67,7 +71,13 @@ A script to map weather type data (varying in space and time) contained into
 # Find corresponding (x,y) in corresponding new mesh
    print( '   +> getting hold of the GEO file' )
    geo = SELAFIN(geoFile)
-   xys = np.vstack( (geo.MESHX,geo.MESHY) ).T
+   if options.ll2utm != None:
+      zone = int(options.ll2utm)
+      x,y = utm.toLatLong(geo.MESHX,geo.MESHY,zone)
+   else:
+      x = geo.MESHX
+      y = geo.MESHY
+   xys = np.vstack( (x,y) ).T
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ slf existing res ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -104,13 +114,21 @@ A script to map weather type data (varying in space and time) contained into
 
    # Meta data and variable names
    atm.TITLE = ''
-   atm.NBV1 = 4
-   atm.VARNAMES = ['SURFACE PRESSURE', \
-      'WIND VELOCITY U ','WIND VELOCITY V ', \
-      'AIR TEMPERATURE ']
-   atm.VARUNITS = ['UI              ', \
-      'M/S             ','M/S             ', \
-      'DEGREES         ']
+   atm.VARNAMES = []
+   atm.VARUNITS = []
+   if 'WIND VELOCITY U ' in slf.VARNAMES:
+      atm.VARNAMES.append('WIND VELOCITY U ')
+      atm.VARUNITS.append('M/S             ')
+   if 'WIND VELOCITY V ' in slf.VARNAMES:
+      atm.VARNAMES.append('WIND VELOCITY V ')
+      atm.VARUNITS.append('M/S             ')
+   if 'SURFACE PRESSURE' in slf.VARNAMES:
+      atm.VARNAMES.append('SURFACE PRESSURE')
+      atm.VARUNITS.append('UI              ')
+   if 'AIR TEMPERATURE ' in slf.VARNAMES:
+      atm.VARNAMES.append('AIR TEMPERATURE ')
+      atm.VARUNITS.append('DEGREES         ')
+   atm.NBV1 = len(atm.VARNAMES)
    atm.NVAR = atm.NBV1
    atm.VARINDEX = range(atm.NVAR)
 
@@ -137,7 +155,7 @@ A script to map weather type data (varying in space and time) contained into
       atm.IKLE3 = geo.IKLE3
       atm.IPOB2 = geo.IPOB2
       atm.IPOB3 = geo.IPOB3
-   atm.IPARAM = [0,0,0,0,0,0,atm.NPLAN,0,0,0]
+   atm.IPARAM = [0,0,0,0,0,0,0,np.count_nonzero(atm.IPOB2),0,1]
 
    # Mesh coordinates
    atm.MESHX = geo.MESHX
@@ -152,11 +170,10 @@ A script to map weather type data (varying in space and time) contained into
 
    print( '   +> setting variables' )
    # TIME and DATE extraction
-   atmDATES = slf.DATETIME
-   atmTIMES = slf.tags['times']
+   atm.DATETIME = slf.DATETIME
    atm.tags['times'] = slf.tags['times']
    # VARIABLE extraction
-   vars = subsetVariablesSLF("SURFACE PRESSURE: ;WIND VELOCITY U: ;WIND VELOCITY V: ;AIR TEMPERATURE: ",slf.VARNAMES)
+   vars = subsetVariablesSLF(';'.join([ var+': ' for var in atm.VARNAMES ]),slf.VARNAMES)
 
    # Read / Write data, one time step at a time to support large files
    pbar = ProgressBar(maxval=len(slf.tags['times'])).start()

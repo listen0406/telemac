@@ -142,7 +142,7 @@ A script to map 2D or 3D outter model results, stored as SELAFIN files, onto the
    bnd.NDP3 = 4
    bnd.NPOIN2 = len(BOR)
    bnd.NPOIN3 = bnd.NPOIN2*slf.NPLAN
-   bnd.IPARAM = [0,0,0,0,0,0,bnd.NPLAN,0,0,0]
+   bnd.IPARAM = [0,0,0,0,0,0,bnd.NPLAN,0,0,1]
    bnd.IPOB2 = BOR   # /!\ Note that IPOBO keeps the original numbering
    print( '   +> masking and setting connectivity' )
    # Set the array that only includes elements of geo.IKLE2 with at least two nodes in BOR
@@ -180,8 +180,7 @@ A script to map 2D or 3D outter model results, stored as SELAFIN files, onto the
 
    print( '   +> setting variables' )
    # TIME and DATE extraction
-   bndDATES = slf.DATETIME
-   bndTIMES = slf.tags['times']
+   bnd.DATETIME = slf.DATETIME
    bnd.tags['times'] = slf.tags['times']
    # VARIABLE extraction
    vars = subsetVariablesSLF("ELEVATION Z: ;VELOCITY U: ;VELOCITY V: ;SALINITY: ;TEMPERATURE: ",slf.VARNAMES)
