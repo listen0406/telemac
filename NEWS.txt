@@ -3,6 +3,13 @@ Release V7P3R1 (  /  /18)
 Bug fixes
 ---------------------
 
+- Fix in HERMES: Error in check of argument of get_mesh_coord
+- Fix in converter: When converting a 3D file in VTK ouput had Z set to 0.0 now it is given the proper value
+- Fix in rescan: Optimization of rescan (done by Judicael)
+- Fix in hermes: Error in get_data_values when reading less data than what is in the field
+- Defaut endian output is big_endian but can be now define to little edian by adding -DLITTLE_ENDIAN
+- Fix for TELEMAC2D: bug in the convergence feature with ditributive schemes
+- Fix in SISYPHE: Coefficient for the Engelund and Hansen formula(s) assigned to the standard value
 - Fix in WAQTEL: Wrong index for work arrays T2_1 (in calcs3d_o2 and calcs3d_eutro)
 - Fix in waq2d_thermic example: 1 wrong keyword (ASCII ATMOSPHERIC DATA FILE instead of FORMATTED DATA FILE 1)
 and 1 wrong value for 1 keyword (2 instead of the default one) since 2016!
