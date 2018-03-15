@@ -183,7 +183,7 @@ class CSV:
       # ~~> parse main values
       #SrcF.seek(0)
       #data = np.loadtxt(SrcF, comments='#', skiprows=4, delimiter=self.char)
-      data = np.loadtxt(SrcF, comments='#')
+      data = np.loadtxt(SrcF, comments='#', delimiter=self.char)
       self.colcore = data.T
       # ~~> closure
       SrcF.close()
