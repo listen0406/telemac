@@ -110,15 +110,13 @@
 !     SHARING AND PASSING ON THE ENDIAN AND THE PRECISION FORMATS
 !
       CHARACTER(LEN=8) :: SELAFMT = 'SERAFIN?'
-#if defined COMPAD
+#if defined COMPAD || defined LITTLE_ENDIAN
       CHARACTER(LEN=13) :: ENDIAN = 'LITTLE_ENDIAN'
 #else
       CHARACTER(LEN=13) :: ENDIAN = 'BIG_ENDIAN   '
 #endif
 !
 !-----------------------------------------------------------------------
-!
-!##> JR @ ADJOINTWARE
 !
 !    SPECIAL FLAGS THAT ALTER BEHAVIOUT OF DIFFERENTIATED MODELS
 !
@@ -133,7 +131,6 @@
 !     USE DERIVATIVES FOR CONVERGENCE TEST IN LINEAR SOLVER FOR AD
 !
       LOGICAL AD_LINSOLV_DERIVATIVE_CONVERGENCE
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
