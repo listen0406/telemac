@@ -1090,7 +1090,7 @@
         DBL_TYP = SRF_OBJ_TAB(SRF_ID)%RS
         !
         ! Move to the position of the coordinates in the mesh file
-        IF ((JDIM.GE.0).AND.(JDIM.LE.2)) THEN
+        IF ((JDIM.GT.0).AND.(JDIM.LE.2)) THEN
           MY_POS = SRF_OBJ_TAB(SRF_ID)%POS_COORD
      &             + INT((JDIM-1)*(4 + ARRAY_SIZE*DBL_TYP + 4),K8)
      &             + 4
