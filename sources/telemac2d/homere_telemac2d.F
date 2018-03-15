@@ -33,7 +33,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+      USE DECLARATIONS_TELEMAC, ONLY : COUPLING,DEJA_PDEPT,INDIC_PDEPT,
+     &                                 DEJA_CPOS,INDIC_CPOS,
+     &                                 DEJA_CPOS2,INDIC_CPOS2
       USE DECLARATIONS_TELEMAC2D
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
@@ -289,6 +291,18 @@
      &                     H=H,TEXP=TEXP,TTILD=TTILD,TN=TN)
 !         NEW SIZES OF ARRAYS
           CALL POINT_TELEMAC2D
+          IF(DEJA_PDEPT) THEN
+            DEALLOCATE(INDIC_PDEPT)
+            DEJA_PDEPT=.FALSE.
+          ENDIF
+          IF(DEJA_CPOS) THEN
+            DEALLOCATE(INDIC_CPOS)
+            DEJA_CPOS=.FALSE.
+          ENDIF
+          IF(DEJA_CPOS2) THEN
+            DEALLOCATE(INDIC_CPOS2)
+            DEJA_CPOS2=.FALSE.
+          ENDIF
 !
         ENDDO
 !
