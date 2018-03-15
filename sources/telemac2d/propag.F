@@ -17,7 +17,7 @@
      & ZCONV,COUPLING,FLBOR,BM1S,BM2S,CV1S,VOLU2D,V2DPAR,UNSV2D,
      & NDGA1,NDGB1,NWEIRS,NPSING,HFROT,FLULIM,YAFLULIM,
      & FLULIMEBE,YAFLULIMEBE,RAIN,PLUIE,
-     & MAXADV,OPTADV_VI)
+     & MAXADV,OPTADV_VI,IKLE,NELMAX)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -244,6 +244,7 @@
 !|                |   | ICONVF(2) : H (MANDATORY VALUE = 5)
 !|                |   | ICONVF(3) : TRACERS
 !|                |   | ICONVF(4) : K AND EPSILON
+!| IKLE           |-->| CONNECTIVITY TABLE
 !| INFOGR         |-->| IF YES, INFORMATION ON GRADIENT
 !| IORDRH         |-->| ORDER OF INITIAL GUESS OF H
 !| IORDRU         |-->| ORDER OF INITIAL GUESS OF U
@@ -272,6 +273,7 @@
 !| MBOR           |<--| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPSING         |-->| NUMBER OF POINTS FOR EVERY SINGULARITY.
 !| NDGA1          |-->| NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
@@ -363,8 +365,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: LT,OPTSUP(4),KDIR,KFROT,ICONVF(4),NWEIRS
+      INTEGER, INTENT(IN) :: NELMAX
       INTEGER, INTENT(IN) :: IORDRH,IORDRU,ISOUSI,OPTBAN,OPTSOU,SOLSYS
       INTEGER, INTENT(IN) :: OPDVIT,NFRLIQ,HFROT,MAXADV,OPTADV_VI
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,3)
       DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOH,AGGLOU
       DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU
       DOUBLE PRECISION, INTENT(IN)    :: TETAZCOMP
@@ -1654,9 +1658,9 @@
 !
         NELEM=MESH%NELEM
         DO IELEM=1,NELEM
-          ZCONV%R(IELEM        )=DH%R(MESH%IKLE%I(IELEM        ))
-          ZCONV%R(IELEM+  NELEM)=DH%R(MESH%IKLE%I(IELEM+  NELEM))
-          ZCONV%R(IELEM+2*NELEM)=DH%R(MESH%IKLE%I(IELEM+2*NELEM))
+          ZCONV%R(IELEM        )=DH%R(IKLE(IELEM,1))
+          ZCONV%R(IELEM+  NELEM)=DH%R(IKLE(IELEM,2))
+          ZCONV%R(IELEM+2*NELEM)=DH%R(IKLE(IELEM,3))
         ENDDO
         IF(ABS(1.D0-TETAZCOMP).GT.1.D-6) THEN
           C=(1.D0-TETAZCOMP)/TETAH
@@ -1666,9 +1670,9 @@
           ELSE
 !           FREE SURFACE LINEAR
             DO IELEM=1,NELEM
-              I1=MESH%IKLE%I(IELEM        )
-              I2=MESH%IKLE%I(IELEM+  NELEM)
-              I3=MESH%IKLE%I(IELEM+2*NELEM)
+              I1=IKLE(IELEM,1)
+              I2=IKLE(IELEM,2)
+              I3=IKLE(IELEM,3)
               ZCONV%R(IELEM        )=ZCONV%R(IELEM        )+
      &        C*(T8%R(I1))
               ZCONV%R(IELEM+  NELEM)=ZCONV%R(IELEM+  NELEM)+
