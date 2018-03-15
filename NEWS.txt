@@ -1,3 +1,18 @@
+Release V7P3R1 (  /  /18)
+===========================
+Bug fixes
+---------------------
+
+- Fix in WAQTEL: Wrong index for work arrays T2_1 (in calcs3d_o2 and calcs3d_eutro)
+- Fix in waq2d_thermic example: 1 wrong keyword (ASCII ATMOSPHERIC DATA FILE instead of FORMATTED DATA FILE 1)
+and 1 wrong value for 1 keyword (2 instead of the default one) since 2016!
+- Fix in WAQTEL: Variable computed too late in the CALCS2D_THERMIC.
+The computation of P_VAP_SAT is moved before its use for the computation of PATMC
+- Fix in TELEMAC-3D: Wrong MESH for one operation on structures (MESH3D rather than MESH2D)
+when modelling drogues in spherical coordinates
+- Fix in WAQTEL: Wrong definition of source terms (explicit/implicit) in CALCS3D_O2 changed in r10016
+
+
 Release V7P3R0 (22/12/17)
 ===========================
 
