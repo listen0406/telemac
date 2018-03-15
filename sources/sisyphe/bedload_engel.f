@@ -5,7 +5,7 @@
      &(TOB,CF,DENS,GRAV,DM,XMVE,TETA,QSC)
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   21/07/2011
+! SISYPHE   V7P3                                   10/01/2018
 !***********************************************************************
 !
 !brief    ENGELUND-HANSEN BEDLOAD TRANSPORT FORMULATION.
@@ -37,6 +37,11 @@
 !+        V6P1
 !+  Name of variables
 !+
+!history  P.TASSI (EDF-LNHE)
+!+        10/01/2018
+!+        V7P3
+!+  Correction of the coefficient of the Engelund and Hansen formula
+!+ (thanks to Alexander Breugem)                         
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |-->| QUADRATIC FRICTION COEFFICIENT
@@ -71,7 +76,7 @@
 !======================================================================!
 !
       C1 = 1.D0/(DENS*XMVE*GRAV*DM)
-      CENGEL = 0.1D0*SQRT(DENS*GRAV*DM**3)
+      CENGEL = 0.05D0*SQRT(DENS*GRAV*DM**3)
 !     CALL OS('X=CY    ', X=TETA, Y=TOB , C=C1)
 !     CALL OS('X=Y**C  ', X=TETA, Y=TETA, C=5.D0/2.D0)
 !
