@@ -173,11 +173,11 @@ public:
 	
 	// Renvoie 1 si le fichier est un fichier serafin 3D
 	
-	int Is3D = NULL;
+	int Is3D = 0;
         
 	int Is3Dfile ()
 	{
-            if (this->Is3D == NULL) {
+            if (this->Is3D == 0) {
                 int id;
                 char name[VAR_DESC_SIZE];
                 this->Is3D = 0;

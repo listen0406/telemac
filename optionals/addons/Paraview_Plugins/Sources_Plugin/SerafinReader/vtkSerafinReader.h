@@ -69,7 +69,7 @@ public:
         
         void SetTimeUnit(int);
 
-        int IsValidFile();
+        //int IsValidFile();
 
 protected:
 	
