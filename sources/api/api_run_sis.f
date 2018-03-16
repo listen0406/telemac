@@ -140,11 +140,7 @@
         TYPE(INSTANCE_SIS), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
         INTEGER :: I
-!
-        DO I=1,SIZE(INST%SIS_FILES)
-          INST%SIS_FILES(I)%LU=12 + I
-        END DO
-!
+        
         IERR = 0
         IFLOT = 0
         CALL BIEF_OPEN_FILES(CODE,INST%SIS_FILES,INST%MAXLU_SIS,
