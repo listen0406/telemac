@@ -388,7 +388,7 @@
             IF(LNG.EQ.1) WRITE(LU,11)
             IF(LNG.EQ.2) WRITE(LU,12)
           ENDIF
-11        FORMAT(1X,'PROSOU : EN COORDONNEES SHERIQUES, LE',/,
+11        FORMAT(1X,'PROSOU : EN COORDONNEES SPHERIQUES, LE',/,
      &           1X,'         COEFFICIENT DE CORIOLIS EST',/,
      &           1X,'         CALCULE EN FONCTION DE LA LATITUDE.',/,
      &           1X,'         LE MOT-CLE ''COEFFICIENT DE CORIOLIS''',/,
