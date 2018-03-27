@@ -48,6 +48,12 @@
 !+  Changing the constant 12.D0 into 11.036D0 because in the rest of the
 !+  code the Karman constant has been changed from 0.41 to 0.40.
 !
+!history  RIADH ATA
+!+        12/03/2018
+!+        V8P0
+!+  Change the call of OS by a call of OV since, when coupling, this 
+!+  subroutine can be called by vectors and not structures (arguments) 
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
 !| CF             |-->| QUADRATIC FRICTION COEFFICIENT
@@ -142,7 +148,8 @@
      &                  GRAV,XMVE,XMVS,VCE,
      &                  HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN)
         CALL COEFRO_SISYPHE(CF,HN,KFROT,KS,GRAV,NPOIN,HMIN,KARMAN)
-        IF(CODE(1:7).EQ.'TELEMAC') CALL OS('X=Y     ', X=KS_TEL, Y=KS)
+        IF(CODE(1:7).EQ.'TELEMAC') 
+     &   CALL OV( 'X=Y     ', KS_TEL%R, KS%R, KS%R, 0.D0, NPOIN)
 !
       ELSE
 !
