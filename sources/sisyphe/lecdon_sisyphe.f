@@ -416,7 +416,7 @@
 !     THE SAME VALUE
       IF(DIMENS(2,6).LT.NSICLA) THEN
         DO K=DIMENS(2,6)+1,NSICLA
-          AC(K) = MOTREA( ADRESS(2, 6)+DIMENS(2,6)-1 )
+          AC(K) = MOTREA( ADRESS(2, 6)+MAX(DIMENS(2,6),1)-1 )
         ENDDO
       ENDIF
       SFON        = MOTREA( ADRESS(2,  7) )

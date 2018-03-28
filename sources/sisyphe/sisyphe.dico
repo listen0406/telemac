@@ -4188,6 +4188,24 @@ AIDE =
 AIDE1 =
 'b value for the Bijker formula'
 /
+NOM = 'MPM COEFFICIENT'
+NOM1 = 'MPM COEFFICIENT'
+TYPE = REAL
+INDEX = 260
+TAILLE = 1
+DEFAUT = 8.0E-00
+DEFAUT1 = 8.0E-00
+MNEMO = 'MPM'
+RUBRIQUE =
+'CHARRIAGE';'';''
+RUBRIQUE1 =
+'BED-LOAD';'';''
+NIVEAU = 1
+AIDE =
+'(-)'
+AIDE1 =
+'Meyer-Peter Mueller Coefficient(-)'
+/
 ////////////////////////////////////////////////////////////////////////
 /// 24-EQUATIONS, ADVECTION
 ////////////////////////////////////////////////////////////////////////
