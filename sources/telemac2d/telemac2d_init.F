@@ -1,6 +1,6 @@
-!                    ********************
+!                    **************************
                      SUBROUTINE TELEMAC2D_INIT
-!                    ********************
+!                    **************************
 !
      &(CODE)
 !
@@ -8,7 +8,7 @@
 ! TELEMAC2D
 !***********************************************************************
 !
-!brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
+!brief    INITIALIZATION OF THE SUBROUTINE TELEMAC2D.F
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !param code      [in] Name of the code that called this function
@@ -26,7 +26,7 @@
       USE ALGAE_TRANSP
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM,P_DSUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -37,8 +37,8 @@
 !
       LOGICAL CORBOT
 !
-      INTEGER I,ITRAC,IVAR,II,IELMX,NFRLIQ0
-      DOUBLE PRECISION C
+      INTEGER I,ITRAC,IVAR,II,IELMX,NFRLIQ0,IREG,SUM_TNP
+      DOUBLE PRECISION C,MODVIT
 !     FRICTION DATA
       INTEGER :: KFROT_TP
 !
@@ -835,11 +835,10 @@
       IF(NLAG.NE.0) CALL LAGRAN(NLAG,DEBLAG%I,FINLAG%I)
 !
 !-----------------------------------------------------------------------
-!  LOCATION OF THE OUTLETS
+!  LOCATION OF THE SOURCES
 !
-!     ONLY CALLED FOR SOURCES GIVEN BY THEIR COODINATES
-      IF(NREJETI.NE.0.OR.NREJET.NE.0.OR.NREJTR.NE.0)THEN
-        IF(NREJETI.NE.0)THEN
+      IF(NREJETI.NE.0.OR.NREJET.NE.0.OR.NREJTR.NE.0.OR.NREG.NE.0) THEN
+        IF(NREJETI.NE.0) THEN
 !       AUTOMATICALLY ASSIGNS COORDINATES OF SOURCES
           DO I=1,NREJETI
             II     = GLOBAL_TO_LOCAL_POINT(ISCE(I),MESH)
@@ -847,15 +846,72 @@
             IF(II.NE.0)THEN
               XSCE(I)=X(II)
               YSCE(I)=Y(II)
+             ENDIF
+           ENDDO
+        ELSEIF(T2D_FILES(T2DSDN)%NAME(1:1).NE.' ') THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING READ_SOURCE_DATA'
+          CALL READ_SOURCE_DATA(T2D_FILES(T2DSDN)%LU,NREG)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM READ_SOURCE_DATA'
+          DO IREG=1, NREG
+            SUM_TNP = 0
+            TNP(IREG) = 0
+            AREA_P(IREG) = 0.D0
+            DO I=1, NPOIN
+              IF(INPOLY(X(I),Y(I),XCOO(1:PTS_REG(IREG),IREG),
+     &           YCOO(1:PTS_REG(IREG),IREG),PTS_REG(IREG))) THEN
+!               WRITING SOURCE POINTS IN THE LISTING
+                IF(NCSIZE.GT.1) II=MESH%KNOLG%I(I)
+                IF(LNG.EQ.1) WRITE(LU,25)IREG,II
+                IF(LNG.EQ.2) WRITE(LU,26)IREG,II
+!
+                TNP(IREG)=TNP(IREG)+1
+                PT_IN_POLY(IREG,TNP(IREG))=I
+                AREA_P(IREG)=AREA_P(IREG)+V2DPAR%R(I)
+              ENDIF
+            ENDDO
+!           ERROR MESSAGES FOR REGIONS OUTSIDE THE DOMAINS
+!           OR FOR REGIONS WITHOUT MESH POINTS INSIDE
+            IF(NCSIZE.LE.1) THEN
+              IF(TNP(IREG).EQ.0) THEN
+                IF(LNG.EQ.1)WRITE(LU,27)IREG
+                IF(LNG.EQ.2)WRITE(LU,28)IREG 
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+            ELSE
+              SUM_TNP=P_ISUM(TNP(IREG))
+              IF(SUM_TNP.EQ.0) THEN
+                IF(LNG.EQ.1) WRITE(LU,27)IREG
+                IF(LNG.EQ.2) WRITE(LU,28)IREG
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+            ENDIF
+!
+!           COMPUTING FLOWRATE FROM VELOCITIES WHEN IT IS NOT GIVEN BY USER
+!
+            IF(NREJEU.NE.0.AND.NREJET.EQ.0) THEN
+              MODVIT=SQRT(USCE(IREG)**2+VSCE(IREG)**2)
+              DSCE(IREG)=MODVIT*AREA_P(IREG)
             ENDIF
           ENDDO
-        ELSEIF(NREJET.NE.0) THEN
+!
+        ELSEIF(NREJET.NE.0.AND.NREG.EQ.0) THEN
           CALL PROXIM(ISCE,XSCE,YSCE,
-     &               MESH%X%R,MESH%Y%R,
-     &               NREJET,NPOIN,
-     &               MESH%IKLE%I,NELEM,NELMAX)
+     &                MESH%X%R,MESH%Y%R,
+     &                NREJET,NPOIN,
+     &                MESH%IKLE%I,NELEM,NELMAX)
         ENDIF
       ENDIF
+!
+25    FORMAT(1X,'LA REGION DES SOURCE:S',1I5,' CONTIENT LE POINT :',1I8)
+26    FORMAT(1X,'SOURCE REGION:',1I5,' CONTAINS THE NODE:',1I8)
+27    FORMAT(/,5X,'LA REGION: ',1I5,' N''APPARTIENT PAS AU     ',
+     &       /,5X,'DOMAINE OU AUCUN NOEUD DU MAILLAGE LUI      ',
+     &       /,5X,'APPARTIENT                                  ')
+28    FORMAT(/,5X,'THE REGION ',1I5,'IS OUTSIDE THE DOMAIN     ',
+     &       /,5X,'OR IT DOES NOT CONTAIN ANY NODE OF THE MESH ')
+!
 !
 !-----------------------------------------------------------------------
 !  INITIALISING THE ALGAE VARIABLES

@@ -11,10 +11,11 @@
      & FXWAVE,FYWAVE,RAIN,RAIN_MMPD,PLUIE,
      & T2D_FILES,T2DBI1,BANDEC,OPTBAN,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
-     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,NDGA1,NDGB1,NBOR)
+     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,NDGA1,NDGB1,NBOR,
+     & NREG,PT_IN_POLY,TNP,AREA_P,MAXSCE)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V8P0
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCE TERMS IN THE CONTINUITY EQUATION
@@ -73,7 +74,7 @@
 !history RIADH ATA (EDF R&D - LNHE)
 !+       25/01/2017
 !+       V7P3
-!+       Adaptatiopn from existing subroutine prosou
+!+       Adaptation from existing subroutine prosou
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
@@ -200,10 +201,15 @@
 !
       INTEGER          , INTENT(IN)    :: TYPSEUIL,NWEIRS,N_NGHB_W_NODES
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NDGA1,NDGB1
+      INTEGER          , INTENT(IN)    :: NREG,MAXSCE
+      INTEGER          , INTENT(IN)    :: TNP(NREG)
+      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,MESH%NPOIN)
+      DOUBLE PRECISION , INTENT(IN)    :: AREA_P(NREG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N,I,IELMH,IELM1,NPOIN,IR,ERR,NP,K
+      INTEGER TTL,IREG,II
 !
       DOUBLE PRECISION PI,WROT,WD,ATH,RAIN_MPS,SURDT,XX
 !
@@ -412,42 +418,81 @@
 !       SOURCE TERMS IN THE CONTINUITY EQUATION
 !       BEWARE, SMH IS ALSO USED FOR TRACER
 !
-        DO I = 1 , NREJET
-          IR = ISCE(I)
-!         THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
-!         IS NOT IN THE SUB-DOMAIN
-          IF(IR.GT.0) THEN
-            IF(OPTSOU.EQ.1) THEN
-!            LINEAR VERSION NOT COMPATIBLE WITH FV
-!             SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
-              IF(LNG.EQ.1) WRITE(LU,322)
-              IF(LNG.EQ.2) WRITE(LU,323)
-              CALL PLANTE(1)
-              STOP
-            ELSE
-!             "DIRAC" VERSION
-              SMH%R(IR)=SMH%R(IR)+DSCE(I)
-            ENDIF
-          ENDIF
-        ENDDO
-!
-!       SOURCE TERMS IN THE MOMENTUM EQUATIONS
-!       EXPLICIT TREATMENT OF MOMENTUM CONTRIBUTIONS TO THE SOURCES
-!
-        IF(NREJEU.GT.0) THEN
-          DO I = 1 , NREJEU
+        IF(NREG.EQ.0) THEN
+          DO I = 1 , NREJET
             IR = ISCE(I)
 !           THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
 !           IS NOT IN THE SUB-DOMAIN
             IF(IR.GT.0) THEN
-!             MOMENTUM ADDED BY THE SOURCE
-!      -      MOMENTUM TAKEN BY THE SOURCE
-              FU%R(IR)=FU%R(IR) + VUSCE(AT,I)*DSCE(I)
-              FV%R(IR)=FV%R(IR) + VVSCE(AT,I)*DSCE(I)
+              IF(OPTSOU.EQ.1) THEN
+!               LINEAR VERSION NOT COMPATIBLE WITH FV
+!               SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
+                IF(LNG.EQ.1) WRITE(LU,322)
+                IF(LNG.EQ.2) WRITE(LU,323)
+                CALL PLANTE(1)
+                STOP
+              ELSE
+!               "DIRAC" VERSION
+                SMH%R(IR)=SMH%R(IR)+DSCE(I)
+              ENDIF
             ENDIF
           ENDDO
-        ENDIF
 !
+!         SOURCE TERMS IN THE MOMENTUM EQUATIONS
+!         EXPLICIT TREATMENT OF MOMENTUM CONTRIBUTIONS TO THE SOURCES
+!
+          IF(NREJEU.GT.0) THEN
+            DO I = 1 , NREJEU
+              IR = ISCE(I)
+!             THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
+!             IS NOT IN THE SUB-DOMAIN
+              IF(IR.GT.0) THEN
+!               MOMENTUM ADDED BY THE SOURCE
+!      -        MOMENTUM TAKEN BY THE SOURCE
+                FU%R(IR)=FU%R(IR) + VUSCE(AT,I)*DSCE(I)
+                FV%R(IR)=FV%R(IR) + VVSCE(AT,I)*DSCE(I)
+              ENDIF
+            ENDDO
+          ENDIF
+!
+        ELSE
+!
+          DO IREG=1, NREG
+            TTL=TNP(IREG)
+!           TEST USEFUL FOR PARALLEL MODE
+            IF(TTL.NE.0) THEN
+              DO I=1,TTL
+                II=PT_IN_POLY(IREG,I)
+                IF(OPTSOU.EQ.1) THEN
+!                LINEAR VERSION NOT COMPATIBLE WITH FV
+!                 SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
+                  IF(LNG.EQ.1) WRITE(LU,322)
+                  IF(LNG.EQ.2) WRITE(LU,323)
+                  CALL PLANTE(1)
+                  STOP
+                ELSE
+!                 "DIRAC" VERSION
+                  SMH%R(II)=SMH%R(II)+DSCE(IREG)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+!
+          IF(NREJEU.GT.0) THEN
+            DO IREG=1, NREG
+              TTL=TNP(IREG)
+              IF(TTL.NE.0) THEN
+                DO I=1,TTL
+                  II=PT_IN_POLY(IREG,I)
+!                 MOMENTUM ADDED BY THE SOURCE
+!               - MOMENTUM TAKEN BY THE SOURCE
+                  FU%R(II)=FU%R(II) + VUSCE(AT,IREG)*DSCE(IREG)
+                  FV%R(II)=FV%R(II) + VVSCE(AT,IREG)*DSCE(IREG)
+                ENDDO
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDIF
       ENDIF
 !
 !     CULVERTS OR SIPHONS

@@ -5,10 +5,10 @@
      &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
      & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
      & DBUS,TBUS,NWEIRS,TYPSEUIL,N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,
-     & TWEIRB)
+     & TWEIRB,NREG,PT_IN_POLY,TNP,NPOIN)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D   V8P0
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -139,7 +139,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: QWA, QWB,
      &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &  T11,T12,MESH,MSK,
-     &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,IND_T,LT,
+     &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,IND_T,LT,
      &  ICONVFT,OPTADV_TR,PATMOS,LISTIN,GRAV,ZF,DEBUG,IND_S,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
      &  WNODES_PROC,WNODES
@@ -156,6 +156,9 @@
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
       INTEGER          , INTENT(IN)    :: FAC(*)
+      INTEGER          , INTENT(IN)    :: NPOIN,NREG
+      INTEGER          , INTENT(IN)    :: TNP(NREG)
+      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,NPOIN)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
       DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
@@ -168,6 +171,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,J,K,IR,ITRAC,N,INDIC,NTRA
+      INTEGER TTL,IREG,II
       LOGICAL DISTRI
 !
       DOUBLE PRECISION DEBIT,TRASCE
@@ -243,7 +247,7 @@
 !
       DO ITRAC=1,NTRA
 !
-        IF(NREJET.GT.0) THEN
+        IF(NREJET.GT.0.AND.NREG.EQ.0) THEN
 !
           DO I = 1 , NREJET
 !
@@ -287,7 +291,55 @@
 !
           ENDDO
 !
-        ENDIF
+        ELSEIF(NREG.NE.0) THEN
+!
+          DO IREG = 1 , NREG
+!
+            TTL = TNP(IREG)
+!           TEST USEFUL FOR PARALLEL MODE
+            IF(TTL.NE.0) THEN
+              DO I=1,TTL
+                II=PT_IN_POLY(IREG,I)
+                DEBIT=DSCE(IREG)
+                IF(DEBIT.GT.0.D0) THEN
+                  TRASCE = TSCE(IREG,ITRAC)
+                ELSE
+!                 THE VALUE AT THE SOURCE IS TN IF THE FLOW IS OUTGOING
+!                 IT WILL BE WRONG BUT NOT CONSIDERED FOR LOCALLY IMPLICIT
+!                 SCHEMES
+                  TRASCE = TN%ADR(ITRAC)%P%R(II)
+                ENDIF
+!
+!               SCHEME SENSITIVE, HERE NOT FOR LOCALLY IMPLICIT SCHEMES
+!               BECAUSE THEY WILL DO THE JOB THEMSELVES
+!
+                DISTRI=.FALSE.
+                IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE.
+                IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE.
+!
+                IF(.NOT.DISTRI) THEN
+!                 SOURCE TERM ADDED TO THE MASS OF TRACER
+                  IF(NCSIZE.GT.1) THEN
+!                   FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!                   (SEE CALL TO P_DSUM BELOW)
+                    MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(II)
+                  ELSE
+                    MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
+                  ENDIF
+                  TRASCE = TRASCE -(1.D0-TETAT) * TN%ADR(ITRAC)%P%R(II)
+                ENDIF
+                TSCEXP%ADR(ITRAC)%P%R(II) = TSCEXP%ADR(ITRAC)%P%R(II)
+     &                                    + TRASCE
+!
+!               THE IMPLICIT PART OF THE TERM - T * SCE
+!               IS DEALT WITH IN CVDFTR.
+              ENDDO
+!
+            ENDIF
+!
+          ENDDO
+!
+        ENDIF !NREJET ET NREG
 !
         IF(NBUSE.GT.0) THEN
           DO I = 1 , NBUSE

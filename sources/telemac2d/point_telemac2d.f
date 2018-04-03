@@ -1387,6 +1387,35 @@
 !
 !_______________________________________________________________________
 !
+!  ARRAYS FOR SOURCES REGIONS
+!_______________________________________________________________________
+!
+      IF(ALLOCATED(XCOO)) THEN
+        DEALLOCATE(XCOO)
+        DEALLOCATE(YCOO)
+        DEALLOCATE(PTS_REG)
+        DEALLOCATE(AREA_P)
+        DEALLOCATE(TNP)
+        DEALLOCATE(PT_IN_POLY)
+      ENDIF
+      IF(T2D_FILES(T2DSDN)%NAME(1:1).NE.' ') THEN
+        ALLOCATE(XCOO(MAXPTSCE,MAXSCE))
+        ALLOCATE(YCOO(MAXPTSCE,MAXSCE))
+        ALLOCATE(PTS_REG(MAXPTSCE))
+        ALLOCATE(AREA_P(MAXSCE))
+        ALLOCATE(TNP(MAXSCE))
+        ALLOCATE(PT_IN_POLY(MAXSCE,NPOIN))
+      ELSE
+        ALLOCATE(XCOO(1,1))
+        ALLOCATE(YCOO(1,1))
+        ALLOCATE(PTS_REG(1))
+        ALLOCATE(AREA_P(1))
+        ALLOCATE(TNP(1))
+        ALLOCATE(PT_IN_POLY(1,1))
+      ENDIF
+!
+!_______________________________________________________________________
+!
 !  ARRAYS NOT COMMON TO ALL TYPES OF SOLVED EQUATIONS
 !_______________________________________________________________________
 !

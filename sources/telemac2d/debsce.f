@@ -45,7 +45,7 @@
 !| DISCE          |-->| ARRAY OF DISCHARGES OF SOURCES.
 !|                |   | READ IN THE PARAMETER FILE.
 !|                |   | NAME OF DISCE IS DSCE IN TELEMAC-2D.
-!| I              |-->| NUMBER OF THE SOURCE
+!| I              |-->| NUMBER OF THE SOURCE OR OF THE SOURCE REGION
 !| TIME           |-->| TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

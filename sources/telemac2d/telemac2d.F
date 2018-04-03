@@ -383,7 +383,7 @@
       DOUBLE PRECISION KMAX
       DOUBLE PRECISION CFLMAX,RELAX
       DOUBLE PRECISION EMAX,SIGMAE,SIGMAK,C1
-      DOUBLE PRECISION C
+      DOUBLE PRECISION C,MODVIT
 !
 ! LOGICALS
 !
@@ -901,10 +901,22 @@
 !            IF NO VARIATION IN TIME DSCE2=DSCE AND TSCE2=TSCE
 !=======================================================================
 !
-      IF(NREJET.GT.0) THEN
-        DO I=1,NREJET
-          DSCE2(I)=DEBSCE(AT,I,DSCE)
-        ENDDO
+      IF(NREJET.GT.0)THEN
+!       CASE IF SOURCE DISCHARGE IS GIVEN
+        IF(OKREJET) THEN
+          DO I=1,NREJET
+            DSCE2(I)=DEBSCE(AT,I,DSCE)
+          ENDDO 
+!       CASE IF SOURCESS ARE GIVEN BY REGIONS AND 
+!                                           VELOCITIES (NO DISCHARGES)
+        ELSE  ! NOT OKREJETO
+          DO I=1, NREG
+            MODVIT  = SQRT(VUSCE(AT,I)**2+VVSCE(AT,I)**2)
+            DSCE2(I)= MODVIT*AREA_P(I)
+          ENDDO
+!         TO NOT BREAK ALL THE CYCLES WHICH ARE BUILT ON NREJET
+          NREJET=NREJEU
+        ENDIF
         IF(NTRAC.GT.0) THEN
           DO I=1,NREJET
             DO ITRAC=1,NTRAC
@@ -1143,7 +1155,8 @@
      &              BANDEC,OPTBAN,
      &              NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
      &              TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     &              NDGA1,NDGB1,MESH%NBOR)
+     &              NDGA1,NDGB1,MESH%NBOR,MAXSCE,NREG,PT_IN_POLY,
+     &              TNP,AREA_P)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU'
       ELSE
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PROSOU_FV'
@@ -1158,7 +1171,8 @@
      &              BANDEC,OPTBAN,
      &              NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
      &              TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     &              NDGA1,NDGB1,MESH%NBOR)
+     &              NDGA1,NDGB1,MESH%NBOR,
+     &              NREG,PT_IN_POLY,TNP,AREA_P,MAXSCE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU_FV'
       ENDIF
 !
@@ -1242,7 +1256,8 @@
      &       LT2,FLUXTEMP,FLUHBTEMP,HC%R,SMTR,MESH%AIRST%R,
      &       TMAX,DTT,GAMMA,FLUX_OLD,MXPTVS,NEISEG%I,V2DPAR,
      &       UDEL,VDEL,HROPT,RAIN,PLUIE,MASS_RAIN,BILMAS,
-     &       FU,FV,YASMO,CORIOL,FCOR,SPHERI,MESH%COSLAT,MESH%SINLAT,LEO)
+     &       FU,FV,YASMO,CORIOL,FCOR,SPHERI,MESH%COSLAT,MESH%SINLAT,LEO,
+     &       NREG,TNP,PT_IN_POLY)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
         AT = AT + DT
@@ -1356,7 +1371,7 @@
      &            ISCE,DSCE2,TSCE2,MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,
      &            MESH%IFAC%I,NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,TBUS,
      &            NWEIRS,TYPSEUIL,N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,
-     &            TWEIRB)
+     &            TWEIRB,NREG,PT_IN_POLY,TNP,MESH%NPOIN)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DIFSOU'
 !
 !=======================================================================

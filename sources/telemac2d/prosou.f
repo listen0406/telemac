@@ -11,7 +11,8 @@
      & FXWAVE,FYWAVE,RAIN,RAIN_MMPD,PLUIE,
      & T2D_FILES,T2DBI1,BANDEC,OPTBAN,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
-     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,NDGA1,NDGB1,NBOR)
+     & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,NDGA1,NDGB1,NBOR,
+     & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0
@@ -244,10 +245,14 @@
 !
       INTEGER          , INTENT(IN)    :: TYPSEUIL,NWEIRS,N_NGHB_W_NODES
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NDGA1,NDGB1
+      INTEGER          , INTENT(IN)    :: NREG,MAXSCE
+      INTEGER          , INTENT(IN)    :: TNP(NREG)
+      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,MESH%NPOIN)
+      DOUBLE PRECISION , INTENT(IN)    :: AREA_P(NREG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N,I,IELMH,IELM1,NPOIN,IR,ERR,NP,K
+      INTEGER N,I,IELMH,IELM1,NPOIN,IR,ERR,NP,K,II,IREG,TTL
 !
       DOUBLE PRECISION PI,WROT,WD,ATH,RAIN_MPS,SURDT,XX
 !
@@ -502,40 +507,81 @@
 !       SOURCE TERMS IN THE CONTINUITY EQUATION
 !       BEWARE, SMH IS ALSO USED FOR TRACER
 !
-        DO I = 1 , NREJET
-          IR = ISCE(I)
-!         THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
-!         IS NOT IN THE SUB-DOMAIN
-          IF(IR.GT.0) THEN
-            IF(OPTSOU.EQ.1) THEN
-!             "NORMAL" VERSION
-              SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
-            ELSE
-!             "DIRAC" VERSION
-              SMH%R(IR)=SMH%R(IR)+DSCE(I)
-            ENDIF
-          ENDIF
-        ENDDO
+!       CASE OF SOURCES GIVEN BY POINTS (NOT BY REGIONS)
+        IF(NREG.EQ.0) THEN
 !
-!       SOURCE TERMS IN THE MOMENTUM EQUATIONS
-!       EXPLICIT TREATMENT OF MOMENTUM CONTRIBUTIONS TO THE SOURCES
-!
-        IF(NREJEU.GT.0) THEN
-          DO I = 1 , NREJEU
+          DO I = 1 , NREJET
             IR = ISCE(I)
 !           THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
 !           IS NOT IN THE SUB-DOMAIN
             IF(IR.GT.0) THEN
-!             MOMENTUM ADDED BY THE SOURCE
-!      -      MOMENTUM TAKEN BY THE SOURCE
-              FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
-     &        DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
-              FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
-     &        DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+              IF(OPTSOU.EQ.1) THEN
+!               "NORMAL" VERSION
+                SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
+              ELSE
+!               "DIRAC" VERSION
+                SMH%R(IR)=SMH%R(IR)+DSCE(I)
+              ENDIF
             ENDIF
           ENDDO
-        ENDIF
 !
+!         SOURCE TERMS IN THE MOMENTUM EQUATIONS
+!         EXPLICIT TREATMENT OF MOMENTUM CONTRIBUTIONS TO THE SOURCES
+!
+          IF(NREJEU.GT.0) THEN
+            DO I = 1 , NREJEU
+              IR = ISCE(I)
+!             THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
+!             IS NOT IN THE SUB-DOMAIN
+              IF(IR.GT.0) THEN
+!               MOMENTUM ADDED BY THE SOURCE
+!      -        MOMENTUM TAKEN BY THE SOURCE
+                FU%R(IR)=FU%R(IR) + (VUSCE(AT,I)-UN%R(IR))*
+     &          DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+                FV%R(IR)=FV%R(IR) + (VVSCE(AT,I)-VN%R(IR))*
+     &          DSCE(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
+              ENDIF
+            ENDDO
+          ENDIF
+!
+        ELSE !NREG.NE.0
+!
+          DO IREG=1, NREG
+            TTL=TNP(IREG)
+!           TEST USEFUL FOR PARALLEL MODE
+            IF(TTL.NE.0) THEN
+              DO I=1,TTL
+                II=PT_IN_POLY(IREG,I)
+                IF(OPTSOU.EQ.1) THEN
+!                 "NORMAL" VERSION
+                  SMH%R(II)=SMH%R(II)+DSCE(IREG)/AREA_P(IREG)
+                ELSE
+!                 "DIRAC" VERSION
+                  SMH%R(II)=SMH%R(II)+DSCE(IREG)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+!
+!         SOURCE TERMS IN THE MOMENTUM EQUATIONS
+!         EXPLICIT TREATMENT OF MOMENTUM CONTRIBUTIONS TO THE SOURCES
+!
+          IF(NREJEU.GT.0) THEN
+            DO IREG=1, NREG
+              TTL=TNP(IREG)
+              IF(TTL.NE.0) THEN
+                DO I=1,TTL
+                  II=PT_IN_POLY(IREG,I)
+                  FU%R(II)=FU%R(II) + (VUSCE(AT,IREG)-UN%R(II))*
+     &            DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
+                  FV%R(II)=FV%R(II) + (VVSCE(AT,IREG)-VN%R(II))*
+     &            DSCE(IREG)/AREA_P(IREG)/MAX(HN%R(II),0.1D0)
+                ENDDO
+              ENDIF
+            ENDDO
+          ENDIF
+!
+        ENDIF
       ENDIF
 !
 !     CULVERTS OR SIPHONS

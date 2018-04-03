@@ -6,7 +6,7 @@
      & CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D   V8P0
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -350,6 +350,8 @@
           T2DMAB = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DVEF') THEN
           T2DVEF = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSDN') THEN
+          T2DSDN = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSEC') THEN
           T2DSEC = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DSEO') THEN
@@ -400,9 +402,10 @@
 !     READING FIRST 3 KEYWORDS THAT WILL BE DIMENSIONS TO ARRAYS THAT
 !     WILL STORE OTHER KEYWORDS, THEN ALLOCATING THESE ARRAYS
 !
-      MAXFRO = MOTINT(ADRESS(1,95))
-      MAXSCE = MOTINT(ADRESS(1,96))
-      MAXTRA = MOTINT(ADRESS(1,97))
+      MAXFRO   = MOTINT(ADRESS(1,95))
+      MAXSCE   = MOTINT(ADRESS(1,96))
+      MAXTRA   = MOTINT(ADRESS(1,97))
+      MAXPTSCE = MOTINT(ADRESS(1,112))
 !
 !     ALLOCATING
 !
@@ -969,8 +972,17 @@
           DSCE(K) = MOTREA( ADRESS(2,38) + K-1 )
         ENDDO
       ENDIF
+      IF(NREJET.EQ.0) THEN
+        OKREJET=.FALSE.
+      ELSE
+        OKREJET=.TRUE.
+      ENDIF
+      NREG = 0
+      NREJEX = DIMEN(2,36)
+      NREJTR = DIMEN(2,39)
       NREJETI=DIMEN(1,111)
       IF(NREJETI.NE.0)THEN
+!       FIRST OPTION
 !       SOURCES WILL BE GIVEN BY NODES NUMBER AND NOT BY COORDINATES
         IF(NREJETI.NE.NREJET)THEN
           IF(LNG.EQ.1) THEN
@@ -1006,7 +1018,7 @@
           IF(LNG.EQ.1) THEN
             WRITE(LU,*) NREJETI*NTRAC,
      &     '  VALEURS DES TRACEURS DES SOURCES ATTENDUES'
-            WRITE(LU,*) NREJTR,' TROUVE_KEYES'
+            WRITE(LU,*) NREJTR,' TROUVEES'
           ENDIF
           IF(LNG.EQ.2) THEN
             WRITE(LU,*) NREJETI*NTRAC,
@@ -1016,9 +1028,9 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-      ELSE
-!     OTHERWISE SOURCES ARE GIVEN BY COORDINATES
-        NREJEX = DIMEN(2,36)
+      ELSEIF(NREJEX.NE.0) THEN
+!     SECOND OPTION
+!     SOURCES ARE GIVEN BY COORDINATES
         IF(NREJEX.EQ.NREJET) THEN
           DO K=1,NREJEX
             XSCE(K) = MOTREA( ADRESS(2,36) + K-1 )
@@ -1075,13 +1087,131 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+!
+      ELSEIF(MOTCAR(ADRESS(4,103))(1:1).NE.' ') THEN
+!     THIRD OPTION
+!     SOURCES ARE GIVEN BY COORDS OF REGIONS CONTAINING THEM
+!       NREG INSIDE ELSEIF! IF NOT, NREG.NE.0 EVEN IF IT SHOULD BE 0
+        IF(NREJET.NE.0) THEN
+!         FLOWRATE IS GIVEN
+          NREG=NREJET
+        ELSEIF(DIMEN(2,43).NE.0) THEN
+!         VELOCITY IS GIVEN
+          NREG=DIMEN(2,43)
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) 'DONNER UN DEBIT OU UNE VITESSE'
+            WRITE(LU,*) ' POUR CHAQUE REGION'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*)'GIVE A FLOWRATE OR A VELOCITY'
+            WRITE(LU,*)' FOR EVERY REGION'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(NREJTR.EQ.NTRAC*NREG) THEN
+          IF(NTRAC.GT.0) THEN
+            DO ITRAC=1,NTRAC
+              DO K=1,NREG
+               TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*NTRAC+ITRAC-1)
+              ENDDO
+            ENDDO
+          ENDIF
+        ELSE
+          IF(LNG.EQ.1) THEN
+            WRITE(LU,*) NREG*NTRAC,
+     &     '  VALEURS DES TRACEURS DES SOURCES ATTENDUES'
+            WRITE(LU,*) NREJTR,' TROUVEES'
+          ENDIF
+          IF(LNG.EQ.2) THEN
+            WRITE(LU,*) NREG*NTRAC,
+     &      ' VALUES OF THE TRACERS AT THE SOURCES EXPECTED'
+            WRITE(LU,*) NREJTR,' FOUND'
+          ENDIF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
-        NCOSUP = DIMEN(2,40)
-        IF(NCOSUP.NE.0) THEN
-          DO K=1,NCOSUP
-            COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
-          ENDDO
+!     ERRORS FOR BAD CONFIGURATIONS OF SOURCES
+      IF(MOTCAR(ADRESS(4,103))(1:1).NE.' '.AND.NREJEX.GT.0) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*)'ERREUR DANS LA LOCALISATION DES SOURCES'
+          WRITE(LU,*)'CHOISIR ENTRE COORDONNEES DES SOURCES OU REGION '
+          WRITE(LU,*)' (FICHIER ASCII DES SOURCES)'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*)'ERROR IN SOURCE LOCALIZATION'
+          WRITE(LU,*)'CHOOSE BETWEEN COORDINATES OR REGIONS'
+          WRITE(LU,*)'(ASCII SOURCE DATA FILE)'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+      IF(NREJETI.GT.0.AND.NREJEX.GT.0) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*)'ERREUR DANS LA LOCALISATION DES SOURCES'
+          WRITE(LU,*)'CHOISIR ENTRE COORDONNEES DES SOURCES'
+          WRITE(LU,*)' OU NUMERO DES NOEUDS'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*)'ERROR IN SOURCE LOCALIZATION'
+          WRITE(LU,*)'CHOOSE BETWEEN COORDINATES OR NODES NUMBER'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+      IF(MOTCAR(ADRESS(4,103))(1:1).NE.' '.AND.NREJETI.GT.0) THEN
+        IF(LNG.EQ.1) THEN
+          WRITE(LU,*)'ERREUR DANS LA LOCALISATION DES SOURCES'
+          WRITE(LU,*)'CHOISIR ENTRE NUMERO DES NOEUDS OU REGION'
+          WRITE(LU,*)' (FICHIER ASCII DES SOURCES)'
+        ENDIF
+        IF(LNG.EQ.2) THEN
+          WRITE(LU,*)'ERROR IN SOURCE LOCALIZATION'
+          WRITE(LU,*)'CHOOSE BETWEEN NODES NUMBER OR REGION'
+          WRITE(LU,*)'(ASCII SOURCE DATA FILE)'
+        ENDIF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+      NCOSUP = DIMEN(2,40)
+      IF(NCOSUP.NE.0) THEN
+        DO K=1,NCOSUP
+          COSUPG(K) = MOTREA( ADRESS(2,40) + K-1 )
+        ENDDO
+      ENDIF
+      NCRITE = DIMEN(2,41)
+      IF(NCRITE.NE.0) THEN
+        DO K=1,NCRITE
+          CRIPER(K) = MOTREA( ADRESS(2,41) + K-1 )
+        ENDDO
+      ENDIF
+      TMOY = MOTREA( ADRESS(2,42) )
+      NREJEU = DIMEN(2,43)
+      IF(NREJEU.NE.0) THEN
+        DO K=1,NREJEU
+          USCE(K) = MOTREA( ADRESS(2,43) + K-1 )
+        ENDDO
+        IF(NREJET.NE.0) THEN
+          IF(NREJEU.NE.NREJET) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'LE NOMBRE DES DEBITS DES SOURCES :',NREJET,
+     &          ' DOIT ETRE EGAL AU NOMBRE DES VITESSES DES SOURCES :'
+              WRITE(LU,*) NREJEU
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*)'THE NUMBER OF WATER DISCHARGE OF SOURCES:'
+              WRITE(LU,*) NREJET
+              WRITE(LU,*)'MUST BE EQUAL TO THE NUMBER OF VELOCITIES OF
+     &                     THE SOURCES:'
+              WRITE(LU,*) NREJEU
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ENDIF
         NCRITE = DIMEN(2,41)
         IF(NCRITE.NE.0) THEN
@@ -1102,6 +1232,25 @@
           VSCE(K) = MOTREA( ADRESS(2,44) + K-1 )
           ENDDO
         ENDIF
+        IF(NREJET.NE.0) THEN
+          IF(NREJEV.NE.NREJET) THEN
+            IF(LNG.EQ.1) THEN
+              WRITE(LU,*) 'LE NOMBRE DES DEBITS DES SOURCES :',NREJET,
+     &            ' DOIT ETRE EGAL AU NOMBRE DES VITESSES DES SOURCES :'
+              WRITE(LU,*) NREJEV
+            ENDIF
+            IF(LNG.EQ.2) THEN
+              WRITE(LU,*)'THE NUMBER OF WATER DISCHARGE OF SOURCES:'
+              WRITE(LU,*) NREJET
+              WRITE(LU,*)'MUST BE EQUAL TO THE NUMBER OF VELOCITIES OF
+     &                    THE SOURCES:'
+              WRITE(LU,*) NREJEV
+            ENDIF
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
+      ENDIF
       DUREE = MOTREA( ADRESS(2,45) )
       NORD  = MOTREA( ADRESS(2,46) )
       ELDER(1) = MOTREA( ADRESS(2,47)     )
@@ -1412,6 +1561,8 @@
       T2D_FILES(T2DBRC)%NAME=MOTCAR( ADRESS(4,91) )
 !     DROGUES FILE
       T2D_FILES(T2DFLO)%NAME=MOTCAR( ADRESS(4,92) )
+!     ASCII SOURCE DATA FILE
+      T2D_FILES(T2DSDN)%NAME=MOTCAR( ADRESS(4,103) )
 !     WATER QUALITY
 !     ========= N E S T O R   FILES ============================
 !     NESTOR STEERING FILE

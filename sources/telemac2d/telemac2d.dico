@@ -3090,6 +3090,47 @@ AIDE1 =
 ' Global numbers of nodes in the mesh that correspond to source point
 locations'
 /
+NOM = 'FICHIER DES REGIONS DES SOURCES'
+NOM1 = 'SOURCE REGIONS DATA FILE'
+TYPE = STRING
+INDEX = 103
+TAILLE = 1
+SUBMIT = 'T2DSDN-READ;T2DSDN;FACUL;ASC;LIT;PARAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2SDN)%NAME'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'SOURCES'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'SOURCES'
+NIVEAU = 1
+AIDE =
+'Fichier de donnees en ascii contenant les coordonnees des polygones 
+qui contiennent les sources'
+AIDE1 =
+'Ascii data file containing sources informations: coordinates of the
+polygons containing sources '
+/
+NOM = 'NOMBRE MAXIMUM DE POINTS POUR DEFINIR DES SOURCES'
+NOM1 = 'MAXIMUM NUMBER OF POINTS FOR SOURCES REGIONS'
+TYPE = INTEGER
+INDEX = 112
+TAILLE = 1
+DEFAUT = 10
+DEFAUT1 = 10
+MNEMO = 'MAXPTSCE'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'SOURCES'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'SOURCES'
+NIVEAU = 1
+AIDE =
+'Nombre maximal de points pour définir les regions contenant les sources.
+Sert au dimensionnement de la memoire, a augmenter si necessaire'
+AIDE1 =
+'Maximal number of points to define regions containing sources.
+Used for dimensioning arrays. It can be increased if needed'
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.7-WATER QUALITY INFO
 ////////////////////////////////////////////////////////////////////////
