@@ -3,7 +3,8 @@
 \telemac{2D} offers the possibility of placing water sources (with or without
 tracer discharge) at any point of the domain.
 
-The user has two options to place the various sources:
+The user has three options to place the various sources at differents points
+of the domain:
 \begin{enumerate}
 \item with the keywords \telkey{ABSCISSAE OF SOURCES} and
 \telkey{ORDINATES OF SOURCES}.
@@ -19,8 +20,54 @@ array of integers which contains the global numbers of nodes that correspond
 The program itself will determine the number of sources as a function of the
 number of values given to these keywords.
 
-At each source, the user must indicate the discharge (and the values of the
-tracers, if there are tracers). The discharge is specified in m${}^{3}$/s using
+Another option consists in associating the source(s) to a spatial area(s) of the
+domain and not to a single point.
+To use this option the user must create an external file which contains the coordinates
+of every source region (polygons).
+In this case the source will be placed at every point contained in the
+region (the region must contain at least one node). The advantage of this option
+is that the user can control the surface of the source. However, it is worth to
+notice that the surface computed by the program will not correspond exactly to the
+surface of the polygon indicated by the user. Indeed, the surface will be computed as
+the sum of the surfaces of every point (integral of basis functions).
+An example of file is given here: it indicates three source regions, defined
+through 4 pair of coordinates.
+\begin{lstlisting}[language=TelemacCas]
+#
+# COORDINATES AT SOURCE REGION 1
+#
+X(1)   Y(1)
+198.7  25.85
+198.7  24.06
+201.5  24.06
+201.5  25.85
+#
+# COORDINATES AT SOURCE REGION 2
+#
+X(2)   Y(2)
+248.7  27.85
+248.7  22.06
+251.5  22.06
+251.5  27.85
+#
+# COORDINATES AT SOURCE REGION 3
+#
+X(3)  Y(3)
+372.0 8.0
+372.0 2.0
+376.0 2.0
+376.0 8.0
+\end{lstlisting}
+The program itself will determine the number of points contained in each region.
+The keyword to read the file is \telkey{ASCII SOURCE DATA FILE}.
+The maximum number of regions is limited by the keyword
+\telkey{MAXIMUM NUMBER OF SOURCES}, which is 20 by default, while the number
+of coordinates for every polygons is limited by the keyword
+\telkey{MAXIMUM NUMBER OF POINTS FOR SOURCES REGIONS}, which is 10 by default.
+
+At each source (single point or region), the user must indicate the discharge
+(and the values of the tracers, if there are tracers).
+The discharge is specified in m${}^{3}$/s using
 the keyword \telkey{WATER DISCHARGE OF SOURCES} (and the value of the tracer by
 the keyword \telkey{VALUES OF THE TRACERS AT THE SOURCES}). However, if these
 two variables are time-dependent, the user can then program the two functions
@@ -62,6 +109,15 @@ may be given with the keywords \telkey{VELOCITIES OF THE SOURCES ALONG X} and
 two functions \telfile{VUSCE} (for the velocity along X) and \telfile{VVSCE}
 (for the velocity along Y). In both functions, the time, source number and
 depth of water are available to the user.
+
+When the sources are located through the keywords \telkey{ABSCISSAE OF SOURCES}
+or \telkey{GLOBAL NUMBERS OF SOURCE NODES}, the \telkey{WATER DISCHARGE OF SOURCES}
+is mandatory to take into account the velocity of the source.
+On the contrary, if the source is located in a region (through
+\telkey{ASCII SOURCE DATA FILE}), the user can choose
+to only impose the velocity of the source.
+The program will automatically compute the water discharge, using the surface
+of the region.
 
 Although it is possible, in a practical point of view, it is not recommended
 to use source point at the boundaries of the domain. In these cases, the
