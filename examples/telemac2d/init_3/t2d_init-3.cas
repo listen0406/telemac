@@ -1,4 +1,5 @@
 /
+/DEBUGGER = 1
 / HP C3700                         : 102 s   5.5 22/11/2004
 / HP C3700 compilateur HP          :  79 s   5.7 18/04/2007
 / HP C3700 compilateur Nag         : 192 s   5.7 18/04/2007
@@ -45,7 +46,7 @@ TIME STEP                                      : 2.5
 /DUREE DU CALCUL                                   : 10800.
 NUMBER OF TIME STEPS : 4320
 GRAPHIC PRINTOUT PERIOD               : 1080
-LISTING PRINTOUT PERIOD                         : 108
+LISTING PRINTOUT PERIOD                         : 1080
 COMPUTATION CONTINUED                                   : YES
 INITIAL TIME SET TO ZERO                            : YES
 /
@@ -84,6 +85,7 @@ NUMBER OF TRACERS : 1
 NAMES OF TRACERS : 'TRACER 1        NO UNIT         '
 ABSCISSAE OF SOURCES              : 247.360992431641
 ORDINATES OF SOURCES              : 559.887023925781
+/GLOBAL NUMBERS OF SOURCE NODES = 454
 VALUES OF THE TRACERS AT THE SOURCES   : 100.
 WATER DISCHARGE OF SOURCES                 : 10.
 MASS-LUMPING ON TRACERS      : 1.

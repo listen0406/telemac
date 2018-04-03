@@ -29,6 +29,16 @@
        code="telemac2d" target="t2d_init-3.cas"
        title="init_3 parallel mode"
    />
+   <action xref="3"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_init-3_source_by_reg.cas"
+       title="init_3 scalar mode with source file"
+   />
+   <action xref="4"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_init-3_source_by_reg.cas"
+       title="init_3 parallel mode with source file"
+   />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T2DRES" />
@@ -50,6 +60,27 @@
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1e-2,1e-2,1e-2,1e-2,1e-2,1e-3,1e-5])" />
+   </cast>
+   <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="3:T2DRES" />
+      <v11 vars=":map" target="1:T2DRES" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v12,[1e-10,1e-10,1e-10,1e-10,1e-10,1e-10,1e-10])" />
+   </cast>
+   <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
+      <v13 vars=":map" target="4:T2DRES" />
+      <v14 vars=":map" target="2:T2DRES" />
+      <v15 vars="mapdiff(v13,v14)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v15,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
+   </cast>
+   <cast xref="cas-parall-reg" config="oneofall" time="[-1]" type="2d:">
+      <v16 vars=":map" target="4:T2DRES" />
+      <v17 vars=":map" target="3:T2DRES" />
+      <v18 vars="mapdiff(v16,v17)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v18,[1e-7,1e-7,1e-7,1e-7,1e-7,1e-7,1e-7])" />
    </cast>
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->

@@ -21,7 +21,7 @@ MASS-BALANCE                    =YES
 /----------------------------------------------
 /
 TITLE                           = 'CONICAL ISLAND'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H,N'
 GRAPHIC PRINTOUT PERIOD         = 20
 LISTING PRINTOUT PERIOD         = 100
 TIME STEP                       = 0.05
@@ -69,7 +69,7 @@ ADVECTION                       = NO
 INFORMATION ABOUT SOLVER        = YES
 SOLVER                          = 7
 SOLVER OPTION                   = 2
-SOLVER ACCURACY                         = 1.E-6
+SOLVER ACCURACY                 = 1.E-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
 INITIAL GUESS FOR H             = 1
 MATRIX STORAGE                  = 3
