@@ -350,7 +350,7 @@ use the options --validation/reference/user/release/theory to compile only one
       else:
          # all docs
          miscList = ['developer_guide','software_quality_plan',
-	             'TelemacDocTemplate']
+	             'TelemacDocTemplate','git_guide']
 	 # If a module was specified  or a specific documentation for modules
 	 # not compiling Misc documentation
          if options.modules != '' or not doall:
