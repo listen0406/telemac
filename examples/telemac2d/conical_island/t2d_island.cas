@@ -21,7 +21,7 @@ MASS-BALANCE                    =YES
 /----------------------------------------------
 /
 TITLE                           = 'CONICAL ISLAND'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H,N'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H'
 GRAPHIC PRINTOUT PERIOD         = 20
 LISTING PRINTOUT PERIOD         = 100
 TIME STEP                       = 0.05
