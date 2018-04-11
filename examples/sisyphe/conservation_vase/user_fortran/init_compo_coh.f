@@ -54,6 +54,9 @@
 !
 !     HERE A CONSTANT
 !
+      EPAI_VASE(1) = 0.D0
+      EPAI_VASE(2) = 0.D0
+      EPAI_VASE(3) = 1.D0
 !!      DO J= 1,NOMBLAY
 !!        EPAI_VASE(J) = 0.1D0
 !        IF(NSICLA.GT.1) THEN
