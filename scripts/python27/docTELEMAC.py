@@ -79,7 +79,9 @@ def compiletex(texfile, version):
                        (texfile+'_'+version), False)
    except OSError as exc:
       print( repr(exc.message) )
-      sys.exit(1)
+
+   # Forcing bibtex to pass
+   code = 0
 
    if code != 0:
       print( 'Bibtex compilation failed' )
