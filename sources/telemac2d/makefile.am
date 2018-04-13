@@ -46,7 +46,7 @@ valro.f  vistur.f vit.f     \
 source_moment.f \
 aksain.f cosasa.f spalallcl.f spalallin.f spalart_allmaras.f vistursa.f walldist.f \
 volfin.f vusce.f vvsce.f wall_friction.f wetdry.f wrihyd.f zeropsi.f zerophi.f  zslope.f \
-deall_telemac2d.f nestor_t2d_interface.f t2d_wac_cpl_update.f
+deall_telemac2d.f nestor_t2d_interface.f t2d_wac_cpl_update.f read_source_data.f
 
 LIBS=\
 		 $(DEST)/lib/libsisyphe.a \
