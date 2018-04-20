@@ -4,23 +4,23 @@
 \section{Description}
 %
 \bigskip
-This test, a rectangular channel submitted to a wind, 
-demonstrates the availability of \telemac{3d} to represent the currents 
+This test, a rectangular channel submitted to a wind,
+demonstrates the availability of \telemac{3d} to represent the currents
 induced by wind blowing at the surface of a closed channel.
-More precisely, this case allows verifying that a linear decrease of the mixing 
+More precisely, this case allows verifying that a linear decrease of the mixing
 length model at the bottom and at the surface is able to reproduce such circulation.
-Moreover, this test allows verifying the proper implementation of the sources terms 
+Moreover, this test allows verifying the proper implementation of the sources terms
 and external forces as the wind.
 
 \bigskip
 The geometry dimensions of rectangular channel is 500~m long and 100~m wide,
- with horizontal bed at depth -10~m. At the initial state, the channel is submitted 
+ with horizontal bed at depth -10~m. At the initial state, the channel is submitted
  to a constant 10~$\text{m}\cdot\text{s}^{-1}$ wind. \\
 The wind generates a slope of the free surface and a vertical two-dimensional circulation.
-Tsanis [1] has made an inventory of existing laboratory or in-situ 
+Tsanis [1] has made an inventory of existing laboratory or in-situ
 measurements and has plotted these values on a non-dimensional graph.
-He deduced a characteristic vertical velocity profile 
-(Figure \ref{t3d:vent:fig:lenghtmixing}), which will be compared to 
+He deduced a characteristic vertical velocity profile
+(Figure \ref{t3d:vent:fig:lenghtmixing}), which will be compared to
 the numerical results of this test case.
 Tsanis mixing length turbulence model is so used for the vertical turbulence model.
 
@@ -30,19 +30,19 @@ The turbulent viscosity has the following expression:
  + \frac{\partial u_j}{\partial x_i} \right]^2}
 \end{equation*}
 where $l$ is mixing length and $h$ the water depth.\\
-On the other hand, the horizontal viscosity for velocity is constant and equal 
+On the other hand, the horizontal viscosity for velocity is constant and equal
 to 0.1~$\text{m}^2\cdot\text{s}^{-1}$.
 
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=0.5\textwidth]}{img/sheme_lenghtmixing.png}
- \caption{Characteristic vertical velocity profile, 
+ \caption{Characteristic vertical velocity profile,
  where $K$ is Karman constant equal to 0.40.}
  \label{t3d:vent:fig:lenghtmixing}
 \end{figure}
 
 \bigskip
-Wind induces a wind stress ($\vec{\tau}$) at the free surface of channel. 
+Wind induces a wind stress ($\vec{\tau}$) at the free surface of channel.
 The wind stress is written as follows:
 \begin{equation*}
 \vec{\tau}=\rho_{air}K_{\rm{F}} \vec w |\vec w|
@@ -71,16 +71,16 @@ For the wind, the conditions are :
 \begin{itemize}
 \item A wind velocity equal to 10 $\text{m}\cdot\text{s}^{-1}$,
 \item The coefficient of wind influence is $a_{wind} \frac{\rho_{air}}
-{\rho_{water}} = 1.625 \cdot 10^{-6}$ with $\rho_{air}$, $\rho_{water}$ 
-which are respectively the air density and the water density and 
+{\rho_{water}} = 1.625 \cdot 10^{-6}$ with $\rho_{air}$, $\rho_{water}$
+which are respectively the air density and the water density and
 with $a_{wind}$ an addimentional coefficient,
 \item Shear stress wind is taken account on the surface water.
 \end{itemize}
 
 \section{Mesh and numerical parameters}
 \bigskip
-The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and 
-\ref{t3d:vent:fig:meshV_Zoom})  is composed of 543 triangular elements 
+The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and
+\ref{t3d:vent:fig:meshV_Zoom})  is composed of 543 triangular elements
 (315 nodes) with 15 planes  irregularly spaced on the vertical, to form prism elements.
 
 \begin{figure}[!htbp]
@@ -105,14 +105,14 @@ The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and
   \end{figure}
 
 \bigskip
-The time step is 10~s for a simulated period of 20,000~s (5~h 33~min 20~s). 
+The time step is 10~s for a simulated period of 20,000~s (5~h 33~min 20~s).
 
 \bigskip
-This case is computed with the hydrostatic pressure hypothesis. To solve advection, 
-the PSI-type MURD scheme is used for the velocities (scheme 5) 
+This case is computed with the hydrostatic pressure hypothesis. To solve advection,
+the PSI-type MURD scheme is used for the velocities (scheme 5)
 and Diagonal preconditioning is used for propagation (default option).
-The resolution accuracy is $10^{-7}$ for the diffusivity velocity 
-and $10^{-8}$ for the propagation. The implicitation coefficients 
+The resolution accuracy is $10^{-7}$ for the diffusivity velocity
+and $10^{-8}$ for the propagation. The implicitation coefficients
 for depth and velocities are equal to 0.6.
 
 
