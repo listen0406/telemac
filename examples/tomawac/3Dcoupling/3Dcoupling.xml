@@ -3,7 +3,7 @@
 -->
 <validation xref="case" rank="3" >
 
-<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    /!\ This section is being ignored at the moment
    <deco xref="default">
       <look format="png" colourbar="jet.xml" />
@@ -14,7 +14,7 @@
    </deco>
    <deco xref="line">
       <look colour="k" />
-   </deco>-->
+   </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment

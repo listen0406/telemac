@@ -69,9 +69,9 @@ VELOCITY DIFFUSIVITY                         = 0.
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-TYPE OF ADVECTION                            = 1;5
-SOLVER ACCURACY                              = 1.E-8
-DISCRETIZATIONS IN SPACE                     = 11 ; 11
+TYPE OF ADVECTION                            = 1;5                                                
+SOLVER ACCURACY                              = 1.E-3
+DISCRETIZATIONS IN SPACE                     = 11 ; 11                                 
 IMPLICITATION FOR DEPTH                      = 0.5
 IMPLICITATION FOR VELOCITY                   = 0.5
 INITIAL GUESS FOR H                          = 0

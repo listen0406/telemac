@@ -63,7 +63,7 @@ The boundary conditions are:
 \item  At the channel entrance, the flow rate is $Q = 2~\text{m}^3\text{s}^{-1}$.
 \item  At the channel outlet, the free surface elevation is 
 $z_{s} = 0.4~\text{m}$. Therefore, the depth
-$\displaystyle{h = z_{s}-z_{f} = 0.6~\text{m}}$.
+$\displaystyle{h = z_{s}-z_{f} = 0.6~\text{m}}$, with the free surface elevation $z_{s}$.
 \item On the bottom Strickler formula with friction coefficient 
 equal to 40~$\text{m}^{1/3}.\text{s}^{-1}$ is imposed.
 \item No friction on lateral walls.
@@ -89,7 +89,7 @@ is used for solving the propagation step (option 7). To solve advection,
 the characteristics scheme is used on velocities (scheme 1) and 
 the conservative PSI scheme is used for the depth (scheme 5). 
 In addition, the treatment of linear system is done with a wave equation.
-To finish, the implicitation coefficient for depth and velocities is equal at 0.6.
+To finish, the implicitation coefficients for depth and velocities are equal to 0.6.
 
 \section{Results}
 \bigskip
@@ -105,7 +105,8 @@ are conjugate, i.e. they are related by the hydraulic jump equation:
  \begin{equation*}
  \frac{h_1}{h_2}=\frac{1}{2}\left(\sqrt{1+8 F_{r1}^2}-1\right)
  \end{equation*}
-where index $1$ relates to the position upstream the jump and index $2$ 
+where $h_i$ and $Fr_i$ are respectively  the depth and the Froude number with $i$ index.  
+The index $i=1$ relates to the position upstream the jump and the index $i=2$ 
 relates to the position downstream the jump. Let us notice that 
 it is necessary to have bottom friction to have a well-posed problem in 
 this test case. In the contrary, the water lines issuing from the foot of 

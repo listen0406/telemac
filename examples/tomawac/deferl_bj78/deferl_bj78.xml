@@ -28,19 +28,19 @@
        do="translate;run;cas;princi" ncsize="4"
        code="tomawac" target="tom_bj15.cas"
        title="deferl_bj78 parallel mode"
-   />   
+   />
    <!-- 2 cas artificiels pour etendre la couverture
 	DEPTH-INDUCED BREAKING DISSIPATION = 3 et 4
    -->
       <action xref="3"
-       do="translate;run;cas;princi" 
-       code="tomawac" target="tom_deferl3.cas" 
-       title="deferl3 scalar mode" 
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_deferl3.cas"
+       title="deferl3 scalar mode"
    />
    <action xref="4"
-       do="translate;run;cas;princi" 
-       code="tomawac" target="tom_deferl4.cas" 
-       title="deferl4 scalar mode" 
+       do="translate;run;cas;princi"
+       code="tomawac" target="tom_deferl4.cas"
+       title="deferl4 scalar mode"
    />
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -80,16 +80,16 @@
      <look cmap="Pastel1.xml" levels="np.arange(0.025,0.225,0.025)" extend="'max'"/>
 
    </deco>
-   <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" > 
+   <plot2d xref="img/mesh" config="oneofall" time="[-1]" size="(12;7)" >
       <layer vars="FOND            :mesh" target="1:WACGEO" />
    </plot2d>
-   <plot2d xref="img/results" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Wave Heigth for Battjes and Janssen breaking-induced dissipation')" >
+   <plot2d xref="img/results" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Heigth for Battjes and Janssen breaking-induced dissipation')" >
       <layer vars="WAVE HEIGHT HM0 :map" target="1:WACRES" deco="pastel"/>
    </plot2d>
-   <plot2d xref="img/results3" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Wave Heigth for Roelvink breaking-induced dissipation')">
+   <plot2d xref="img/results3" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Heigth for Roelvink breaking-induced dissipation')">
       <layer vars="WAVE HEIGHT HM0 :map" target="3:WACRES" deco="pastel" />
    </plot2d>
-   <plot2d xref="img/results4" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Wave Heigth for Izumiya and Horikawa breaking-induced dissipation')">
+   <plot2d xref="img/results4" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave Heigth for Izumiya and Horikawa breaking-induced dissipation')">
       <layer vars="WAVE HEIGHT HM0 :map" target="4:WACRES" deco="pastel"/>
    </plot2d>
 

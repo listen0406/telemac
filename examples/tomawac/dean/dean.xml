@@ -73,7 +73,7 @@
       <layer vars="BOTTOM :map" target="1:WACRES" />
 <!--      <layer vars="BOTTOM :mesh" target="1:WACRES" />   -->
    </plot2d>
-   <plot2d xref="img/kmoyen" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Average Wave number')" >
+   <plot2d xref="img/kmoyen" config="oneofall" time="[-1]" size="(12;7)" set="title('Average Wave number')" >
       <layer vars="PRIVATE 1  :map" target="1:WACRES" deco="noyau"/>
 <!--      <layer vars="BOTTOM :mesh" target="1:WACRES" />   -->
    </plot2d>

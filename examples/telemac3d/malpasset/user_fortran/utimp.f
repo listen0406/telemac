@@ -58,7 +58,7 @@
 !
       INTEGER IVAR,J,NRFO,INUM(14),IH
 !
-      DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3)
+      DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3),FON(14)
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
       EXTERNAL P_DMAX,P_DMIN
@@ -69,7 +69,7 @@
 !
       INTRINSIC MOD
 !
-      SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP
+      SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP,FON
 !
 !***********************************************************************
 ! USER OUTPUT ACCORDING TO THE VALUES: TO BE IMPLEMENTED
@@ -109,6 +109,7 @@
         DO J=1,14
           INUM(J) = 0
           HAUT(J) = 0.D0
+          FON(J)  = 0.0D0
         ENDDO
 !
         CALL PROXIM(INUM,XMES,YMES,X2%R,Y2%R,14,NPOIN2,IKLE2%I,NELEM2,
@@ -130,8 +131,10 @@
       DO J=1,14
         IF(INUM(J).NE.0) THEN
           HAUT(J) = MAX(H%R(INUM(J)),HAUT(J))
+          FON(J)  = ZF%R(INUM(J))
         ELSE
           HAUT(J) = 0.D0
+          FON(J)  = 0.D0
         ENDIF
       ENDDO
 !
@@ -150,25 +153,29 @@
       IF(NCSIZE.GT.1) THEN
         DO J=1,14
           HAUT(J) = P_DMAX(HAUT(J))+P_DMIN(HAUT(J))
+          FON(J)  = P_DMAX(FON(J))+P_DMIN(FON(J))
         ENDDO
         DO J=1,3
           ARR_TIME(J) = P_DMAX(ARR_TIME(J))+P_DMIN(ARR_TIME(J))
         ENDDO
       ENDIF
 !
-      IF(LT.EQ.NIT) THEN
-        NRFO = T3D_FILES(T3DRFO)%LU
-        WRITE(NRFO,*) 'MAXIMUM WATER DEPTHS'
-        DO J=6,14
-          WRITE(NRFO,1001) 'MEASUREMENT POINT',J,' = ',HAUT(J),' M'
-        ENDDO
+      IF(IPID.EQ.0) THEN
+        IF(LT.EQ.NIT) THEN
+          NRFO = T3D_FILES(T3DRFO)%LU
+          WRITE(NRFO,*) 'MAXIMUM WATER LEVEL'
+          DO J=6,14
+            WRITE(NRFO,1001) 'MEASUREMENT POINT',J,' = ',HAUT(J)+FON(J),
+     &                       ' M'
+          ENDDO
 !
-        WRITE(NRFO,*)
-        WRITE(NRFO,1002)'ARRIVAL TIME AT A :',ARR_TIME(1),' S'
-        WRITE(NRFO,1002)'TIME FROM A TO B  :',ARR_TIME(2)-ARR_TIME(1),
-     &                  ' S'
-        WRITE(NRFO,1002)'TIME FROM A TO C  :',ARR_TIME(3)-ARR_TIME(1),
-     &                  ' S'
+          WRITE(NRFO,*)
+          WRITE(NRFO,1002)'ARRIVAL TIME AT A :',ARR_TIME(1),' S'
+          WRITE(NRFO,1002)'TIME FROM A TO B  :',ARR_TIME(2)-ARR_TIME(1),
+     &                    ' S'
+          WRITE(NRFO,1002)'TIME FROM A TO C  :',ARR_TIME(3)-ARR_TIME(1),
+     &                    ' S'
+        ENDIF
       ENDIF
 !
  1001 FORMAT((A,I3,A,F6.2,A))
@@ -178,4 +185,3 @@
 !
       RETURN
       END SUBROUTINE UTIMP
-

@@ -21,11 +21,12 @@ the bottom $z_f$ describes by the following equation :
 \begin{equation*}
 z_f = \left\{
 \begin{array}{rl}
-  -0.05(x-10)^2 & \text{ if 8 m < x < 12 m} \\
--0.20 & \text{ elsewhere}
+  -0.05(x-10)^2~\text{m}& \text{ if 8 m < x < 12 m} \\
+-0.20~\text{m}& \text{ elsewhere}
 \end{array}
 \right.
 \end{equation*}
+where $x$ is the longitudinal position.
 Note that the horizontal viscosity turbulent is constant and equal to zero. 
 However instead of prescribing a zero viscosity, no diffusion step could 
 have been used (keyword DIFFUSION OF VELOCITY prescribed to NO).
@@ -51,11 +52,14 @@ The initial conditions are a null velocity and an analytical solution
 The boundary conditions are:
 \begin{itemize}
 \item At the channel entrance, the flow rate is $Q =  8.858893836~\text{m}^3\text{s}^{-1}$  
-(note that  $\displaystyle{q=\frac{Q}{B}}$, $B$ being the channel width). 
-The flow rate is taken so that the $q$ value is equal at $\sqrt{gh}$ in entrance.
+(note that the discharge per unit length $\displaystyle{q=\frac{Q}{B}}$, 
+$B$ being the channel width). 
+The flow rate $Q$ is taken so that the $q$ value is equal to the value 
+$\sqrt{gh}$ in entrance.  This choice allows to facilitate the analytic solution resolve. 
+Note that $g$ is the gravitational acceleration.
 \item At the channel outlet, the free surface elevation is $ z_{s} = 1.8~\text{m}$. 
 Therefore, the depth
-$\displaystyle{h =  z_{s}-z_{f} = 2~\text{m}}$.
+$\displaystyle{h = z_{s}-z_{f} = 2~\text{m}}$ with the free surface elevation $z_{s}$.
 \item No friction is taken into account on the bottom and on the lateral walls.
 \end{itemize}
 
@@ -79,17 +83,21 @@ of linear system is done with a wave equation. To solve advection,
 the conservative PSI scheme is used for the depth (scheme 5) and 
 the conservative N scheme is used for the velocities (scheme 4). 
 In addition, the treatment of linear system is done with a wave equation. 
-To finish, the implicitation coefficient for depth and velocities is equal at 0.6. 
+To finish, the implicitation coefficients for depth and velocities are equal to 0.6. 
 
 \section{Results}
 \bigskip
-From an analytical point of view, no friction on the bottom allows to write the Bernoulli 
-equation between the entrance of the channel E (where $q_E = 4.43~\text{m}^2\text{s}^{-1}$ 
-and $h_E = 2~\text{m}$) and point A of abscissa $x_A$:
+From an analytical point of view, no friction on the bottom allows 
+to write the Bernoulli equation between the entrance of the channel E 
+(where the discharge per unit length $q_E = 4.43~\text{m}^2\text{s}^{-1}$ 
+and the depth  $h_E = 2~\text{m}$ and the bottom elevation $z_{fE}=-0.20~\text{m}$) 
+and point A of abscissa $x_A$:
 \begin{equation*}
   z_{fA}+h_{A}+ \frac{q_{A}^{2}}{2gh_{A}^{2}}=z_{fE}+h_{E}+ 
   \frac{q_{E}^{2}}{2gh_{E}^{2}}
 \end{equation*}
+where $z_{fA}$, $h_{A}$, and $q_{A}$ are receptively the bottom elevation,
+the depth and the discharge per unit length at the point A.\\
 Replacing by the values, the equation can be written as following:
 \begin{equation*}
   z_{fA}+h_{A}+ \frac{q_{A}^{2}}{2gh_{A}^{2}}=2.25
@@ -102,10 +110,11 @@ h_{A}^{3}+(z_{fA}-2.05)h_{A}^{2}+\frac{q_{A}^{2}}{2g}=0
 In this test case, the numerical results are compared with the 
 analytical solution, when the state flow is steady 
 (Figure \ref{t2d:bumpflu:fig:velo}). Furthermore, the computed 
-Froude number is also compared with the analytical solution 
-$\displaystyle F_{r}=\frac{q}{h\sqrt{gh}}$.
+Froude number ($Fr$) is also 
+compared with the analytical solution $\displaystyle F_{r}=\frac{q}{h\sqrt{gh}}$.
 The solution produced by \telemac{2d} is in close agreement with 
-the analytical solution as shown on the Figures \ref{t2d:bumpflu:fig:h} and \ref{t2d:bumpflu:fig:fr}. 
+the analytical solution as shown on the Figures \ref{t2d:bumpflu:fig:h} 
+and \ref{t2d:bumpflu:fig:fr}. 
 
 \begin{figure}[!htbp]
  \centering

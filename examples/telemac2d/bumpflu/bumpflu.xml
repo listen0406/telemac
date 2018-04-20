@@ -11,10 +11,11 @@
    </deco>
    <deco xref="free_surface">
       <look 
-         title="Free surface level profil along (0.0;1.0),(20.0;1.0) at $t=10.0 s$" 
-         xlabel='Profil abcissa ($m$)' 
-         ylabel='Free surface level ($m$)'
-         ylim='(1.70, 1.82)'
+         aspect='auto'
+         graph_title="Free surface level profil along (0.0;1.0),(20.0;1.0) at $t=10.0$ s" 
+         label_x='Profil abcissa (m)' 
+         label_y='Free surface level (m)'
+         lim_y='(1.70, 1.82)'
          axes.grid="True"
          legend="True"
          legend.ncol="2"
@@ -35,10 +36,11 @@
    </deco>
    <deco xref="Froude_number">
       <look 
-         title="Froude number profil along (0.0;1.0),(20.0;1.0) at $t=10.0 s$"
-         xlabel='Profil abcissa $[m]$'
-         ylabel='Froude number $[m]$' 
-         ylim='(0.48, 0.64)'
+         aspect='auto'
+         graph_title="Froude number profil along (0.0;1.0),(20.0;1.0) at $t=10.0$ s"
+         label_x='Profil abcissa [m]'
+         label_y='Froude number [m]' 
+         lim_y='(0.48, 0.64)'
          axes.grid="True"
          legend="True"
          legend.ncol="2"
@@ -49,10 +51,11 @@
    </deco>
    <deco xref="Bottom">
       <look 
-         title="Bottom level profil along (0.0;1.0),(20.0;1.0) at $t=10.0 s$" 
-         xlabel='Profil abcissa $[m]$'
-         ylabel='Bottom $[m]$' 
-         ylim='(-0.2, 0.0)'
+         aspect='auto'
+         graph_title="Bottom level profil along (0.0;1.0),(20.0;1.0) at $t=10.0$ s" 
+         label_x='Profil abcissa [m]'
+         label_y='Bottom [m]' 
+         lim_y='(-0.2, 0.0)'
          axes.grid="True"
          author="A.REBAI" 
       />
@@ -61,7 +64,7 @@
       <look 
          fill_between='True'
          facecolor='grey'
-         color='black'
+         color='grey'
       />
    </deco>  
    <deco xref="M_Bottom">
@@ -69,7 +72,7 @@
          cmap="jet" 
          levels="np.linspace(-0.2,0.0,8)"
          colorbar="True"
-         title_colorbar="Bottom level $[m]$"
+         colorbar_title="Bottom level [m]"
          shrink="0.7"
          orientation="horizontal"
          pad="0.2"
@@ -77,8 +80,8 @@
    </deco>   
    <deco xref="Velocity_contour">
       <look 
-         title="Velocity vectors at $t=10.0s$" 
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         title="Velocity vectors at $t=10.0$ s" 
+         set="xlabel('X [m]');ylabel('Y [m]')"
          author="A.REBAI" 
       />
    </deco>
@@ -87,7 +90,7 @@
          cmap="jet" 
          levels="np.linspace(2.2,2.6,11)"
          colorbar="True"
-         title_colorbar="Velocity $[m/s]$"
+         colorbar_title="Velocity [m/s]"
          shrink="0.7"
          orientation="horizontal"
          pad="0.2"
@@ -104,7 +107,7 @@
          key_x='0.1' 
          key_y='-0.1' 
          key_length='1' 
-         key_label="1 $m.s^{-1}$"
+         key_label="1 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
          coordinates="axes"
@@ -115,7 +118,7 @@
          cmap="jet"
          levels="np.linspace(-0.3,0.1,11)"
          colorbar="True"
-         title_colorbar="Bottom $[m]$"
+         colorbar_title="Bottom [m]"
          shrink="0.7"
          orientation="horizontal"
          pad="0.2"
@@ -123,8 +126,9 @@
    </deco>  
    <deco xref="Bottom_contour">
       <look 
-         title="Bottom level at $t=0.0s$" 
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         title="Bottom level at $t=0.0$ s" 
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI" 
       />
    </deco>

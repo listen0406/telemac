@@ -26,11 +26,12 @@ import numpy as np
 # ~~> matplotlib and pyplot
 import matplotlib as mpl
 import matplotlib.tri as tri
+from mpl_toolkits.mplot3d import Axes3D
 
 try:
-    hide_default = not sys.stderr.isatty()
+   hide_default = not sys.stderr.isatty()
 except AttributeError:
-    hide_default = True  # output does not support isatty()
+   hide_default = True  # output does not support isatty()
 if hide_default: mpl.use('Agg')  # Use of Agg must be done before importing matplotlib.pyplot
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm  # used for colour maps
@@ -42,108 +43,110 @@ from plotTELEMAC import getColourMap
 from samplers.mycast import Caster, whatVarsSLF
 from parsers.parserSELAFIN import SELAFIN, SELAFINS
 from parsers.parserStrings import parseArrayFrame, parseArrayPaires
+from param_Axe import Title, ColorBar, Quiver, Axes
 
 # _____               ______________________________________________
 # ____/ Default DECO /_____________________________________________/
 #
 
 decoDefault = {
-   "size":'(10;10)', "aspect":'1', "dpi":'', "ratio2d": '', "title": '', "roi": '', "type":'', "set":'',
-   "background":'(1.0,0.90196,0.6)',
+   "size": '(10;10)', "aspect": '1', "dpi": '', "ratio2d": '', "title": '', "roi": '', "type": '', "set": '',
+   "background": '(1.0,0.90196,0.6)',
    ### LINES
    # See http://matplotlib.org/api/artist_api.html#module-matplotlib.lines for more
    # information on line properties.
-   'lines.linewidth'          : 0.5,            # line width in points
-   'lines.linestyle'          : '-',            # solid line
-   'lines.color'              : 'blue',         # has no affect on plot(); see axes.color_cycle
-   'lines.marker'             : None,           # the default marker
-   'lines.markeredgewidth'    : 0.5,            # the line width around the marker symbol
-   'lines.markersize'         : 6,              # markersize, in points
-   'lines.dash_joinstyle'     : 'miter',        # miter|round|bevel
-   'lines.dash_capstyle'      : 'butt',         # butt|round|projecting
-   'lines.solid_joinstyle'    : 'miter',        # miter|round|bevel
-   'lines.solid_capstyle'     : 'projecting',   # butt|round|projecting
-   'lines.antialiased'        : True,           # render lines in antialised (no jaggies)
+   'lines.linewidth': 0.5,  # line width in points
+   'lines.linestyle': '-',  # solid line
+   'lines.color': 'blue',  # has no affect on plot(); see axes.color_cycle
+   'lines.marker': None,  # the default marker
+   'lines.markeredgewidth': 0.5,  # the line width around the marker symbol
+   'lines.markersize': 6,  # markersize, in points
+   'lines.dash_joinstyle': 'miter',  # miter|round|bevel
+   'lines.dash_capstyle': 'butt',  # butt|round|projecting
+   'lines.solid_joinstyle': 'miter',  # miter|round|bevel
+   'lines.solid_capstyle': 'projecting',  # butt|round|projecting
+   'lines.antialiased': True,  # render lines in antialised (no jaggies)
    ### AXES
    # default face and edge color, default tick sizes,
    # default fontsizes for ticklabels, and so on.  See
    # http://matplotlib.org/api/axes_api.html#module-matplotlib.axes
-   #'axes.hold'               : True,           # whether to clear the axes by default on
-   'axes.facecolor'          : 'white',        # axes background color
-   'axes.edgecolor'          : 'black',        # axes edge color
-   'axes.linewidth'          : 1.0,            # edge linewidth
-   'axes.grid'               : False,          # display grid or not
-   'axes.titlesize'          : 'large',        # fontsize of the axes title
-   'axes.labelsize'          : 'medium',       # fontsize of the x any y labels
-   'axes.labelweight'        : 'normal',       # weight of the x and y labels
-   'axes.labelcolor'         : 'black',
-   'axes.axisbelow'          : False,          # whether axis gridlines and ticks are below
-                                               # the axes elements (lines, text, etc)
-   'axes.formatter.limits'   : [-7, 7],        # use scientific notation if log10
-                                               # of the axis range is smaller than the
-                                               # first or larger than the second
-   'axes.formatter.use_locale' : False,        # When True, format tick labels
-                                               # according to the user's locale.
-                                               # For example, use ',' as a decimal
-                                               # separator in the fr_FR locale.
-   'axes.formatter.use_mathtext' : False,      # When True, use mathtext for scientific
-                                               # notation.
-   'axes.unicode_minus'      : True,           # use unicode for the minus symbol
-                                               # rather than hyphen.  See
-                                               # http://en.wikipedia.org/wiki/Plus_and_minus_signs#Character_codes
-   'axes.color_cycle'        : [ 'b', 'g', 'r', 'c', 'm', 'y', 'k' ],
-                                               # color cycle for plot lines
-                                               # as list of string colorspecs:
-                                               # single letter, long name, or
-                                               # web-style hex
-   'axes.xmargin'            : 0,              # x margin.  See `axes.Axes.margins`
-   'axes.ymargin'            : 0,              # y margin See `axes.Axes.margins`
-   'polaraxes.grid'          : True,           # display grid on polar axes
-   'axes3d.grid'             : True,           # display grid on 3d axes
+   # 'axes.hold'               : True,           # whether to clear the axes by default on
+   'axes.facecolor': 'white',  # axes background color
+   'axes.edgecolor': 'black',  # axes edge color
+   'axes.linewidth': 1.0,  # edge linewidth
+   'axes.grid': False,  # display grid or not
+   'axes.titlesize': 16,  # fontsize of the axes title
+   'axes.labelsize': 12,  # fontsize of the x any y labels
+   'axes.labelweight': 10,  # weight of the x and y labels
+   'axes.labelcolor': 'black',
+   'axes.axisbelow': False,  # whether axis gridlines and ticks are below
+   # the axes elements (lines, text, etc)
+   'axes.formatter.limits': [-7, 7],  # use scientific notation if log10
+   # of the axis range is smaller than the
+   # first or larger than the second
+   'axes.formatter.use_locale': False,  # When True, format tick labels
+   # according to the user's locale.
+   # For example, use ',' as a decimal
+   # separator in the fr_FR locale.
+   'axes.formatter.use_mathtext': False,  # When True, use mathtext for scientific
+   # notation.
+   'axes.unicode_minus': True,  # use unicode for the minus symbol
+   # rather than hyphen.  See
+   # http://en.wikipedia.org/wiki/Plus_and_minus_signs#Character_codes
+   'axes.color_cycle': ['b', 'g', 'r', 'c', 'm', 'y', 'k'],
+   # color cycle for plot lines
+   # as list of string colorspecs:
+   # single letter, long name, or
+   # web-style hex
+   'axes.xmargin': 0,  # x margin.  See `axes.Axes.margins`
+   'axes.ymargin': 0,  # y margin See `axes.Axes.margins`
+   'polaraxes.grid': True,  # display grid on polar axes
+   'axes3d.grid': True,  # display grid on 3d axes
    ### TICKS
    # see http://matplotlib.org/api/axis_api.html#matplotlib.axis.Tick
-   'xtick.major.size'         : 4,             # major tick size in points
-   'xtick.minor.size'         : 2,             # minor tick size in points
-   'xtick.major.width'        : 0.5,           # major tick width in points
-   'xtick.minor.width'        : 0.5,           # minor tick width in points
-   'xtick.major.pad'          : 4,             # distance to major tick label in points
-   'xtick.minor.pad'          : 4,             # distance to the minor tick label in points
-   'xtick.color'              : 'k',           # color of the tick labels
-   'xtick.labelsize'          : 'medium',      # fontsize of the tick labels
-   'xtick.direction'          : 'in',          # direction: in, out, or inout
-   'ytick.major.size'         : 4,             # major tick size in points
-   'ytick.minor.size'         : 2,             # minor tick size in points
-   'ytick.major.width'        : 0.5,           # major tick width in points
-   'ytick.minor.width'        : 0.5,           # minor tick width in points
-   'ytick.major.pad'          : 4,             # distance to major tick label in points
-   'ytick.minor.pad'          : 4,             # distance to the minor tick label in points
-   'ytick.color'              : 'k',           # color of the tick labels
-   'ytick.labelsize'          : 'medium',      # fontsize of the tick labels
-   'ytick.direction'          : 'in',          # direction: in, out, or inout
+   'xtick.major.size': 4,  # major tick size in points
+   'xtick.minor.size': 2,  # minor tick size in points
+   'xtick.major.width': 0.5,  # major tick width in points
+   'xtick.minor.width': 0.5,  # minor tick width in points
+   'xtick.major.pad': 4,  # distance to major tick label in points
+   'xtick.minor.pad': 4,  # distance to the minor tick label in points
+   'xtick.color': 'k',  # color of the tick labels
+   'xtick.labelsize': 12,  # fontsize of the tick labels
+   'xtick.direction': 'in',  # direction: in, out, or inout
+   'ytick.major.size': 4,  # major tick size in points
+   'ytick.minor.size': 2,  # minor tick size in points
+   'ytick.major.width': 0.5,  # major tick width in points
+   'ytick.minor.width': 0.5,  # minor tick width in points
+   'ytick.major.pad': 4,  # distance to major tick label in points
+   'ytick.minor.pad': 4,  # distance to the minor tick label in points
+   'ytick.color': 'k',  # color of the tick labels
+   'ytick.labelsize': 12,  # fontsize of the tick labels
+   'ytick.direction': 'in',  # direction: in, out, or inout
    ### GRIDS
-   'grid.color'               : 'black',       # grid color
-   'grid.linestyle'           : ':',           # dotted
-   'grid.linewidth'           : 0.5,           # in points
-   'grid.alpha'               : 1.0,           # transparency, between 0.0 and 1.0
+   'grid.color': 'black',  # grid color
+   'grid.linestyle': ':',  # dotted
+   'grid.linewidth': 0.5,  # in points
+   'grid.alpha': 1.0,  # transparency, between 0.0 and 1.0
    ### LEGEND
-   'legend.fancybox'           : False,        # if True, use a rounded box for the
-                                               # legend, else a rectangle
-   'legend.isaxes'             : True,
-   'legend.numpoints'          : 2,            # the number of points in the legend line
-   'legend.fontsize'           : 'large',
-   'legend.borderpad'          : 0.5,          # border whitespace in fontsize units
-   'legend.markerscale'        : 1.0,          # the relative size of legend markers vs. original
-                                               # the following dimensions are in axes coords
-   'legend.labelspacing'       : 0.5,          # the vertical space between the legend entries in fraction of fontsize
-   'legend.handlelength'       : 2.,           # the length of the legend lines in fraction of fontsize
-   'legend.handleheight'       : 0.7,          # the height of the legend handle in fraction of fontsize
-   'legend.handletextpad'      : 0.8,          # the space between the legend line and legend text in fraction of fontsize
-   'legend.borderaxespad'      : 0.5,          # the border between the axes and legend edge in fraction of fontsize
-   'legend.columnspacing'      : 2.,           # the border between the axes and legend edge in fraction of fontsize
-   'legend.shadow'             : False,
-   'legend.frameon'            : True,         # whether or not to draw a frame around legend
-   'legend.scatterpoints'      : 3             # number of scatter points
+   'legend.fancybox': False,  # if True, use a rounded box for the
+   # legend, else a rectangle
+   'legend.isaxes': True,
+   'legend.numpoints': 2,  # the number of points in the legend line
+   'legend.fontsize': 14,
+   'legend.borderpad': 0.5,  # border whitespace in fontsize units
+   'legend.markerscale': 1.0,  # the relative size of legend markers vs. original
+   # the following dimensions are in axes coords
+   'legend.labelspacing': 0.5,  # the vertical space between the legend entries in fraction of fontsize
+   'legend.handlelength': 2.,  # the length of the legend lines in fraction of fontsize
+   'legend.handleheight': 0.7,  # the height of the legend handle in fraction of fontsize
+   'legend.handletextpad': 0.8,  # the space between the legend line and legend text in fraction of fontsize
+   'legend.borderaxespad': 0.5,  # the border between the axes and legend edge in fraction of fontsize
+   'legend.columnspacing': 2.,  # the border between the axes and legend edge in fraction of fontsize
+   'legend.shadow': False,
+   'legend.frameon': True,  # whether or not to draw a frame around legend
+   'legend.scatterpoints': 3  # number of scatter points
 }
+
 
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
@@ -154,9 +157,11 @@ def mapDecoDefault(decoUser, default):
    mpar = {}  # mpar, contains the matplotlib parameters (defaults)
    upar = deepcopy(default)  # upar, contains the user parameters (from the XML)
    for name in decoUser:
-      if name not in ['look', 'data']: upar.update({name: decoUser[name]})
+      if name not in ['look', 'data']:
+         upar.update({name: decoUser[name]})
    for name in decoUser:
-      if name in ['look', 'data']: upar.update(decoUser[name][0])
+      if name in ['look', 'data']:
+         upar.update(decoUser[name][0])
 
    # ~~~ special conversions ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    # Replaces the relevat mpar by the upar values
@@ -166,39 +171,41 @@ def mapDecoDefault(decoUser, default):
             mpar[key] = deepcopy(upar[key])
             del upar[key]
          else:
-            if type(mpl.rcParams[key]) == type([]):
-               if type(mpl.rcParams[key][0]) == type(1) or type(mpl.rcParams[key][0]) == type(1.0):
+            if isinstance(mpl.rcParams[key], list):
+               if isinstance(mpl.rcParams[key][0], int) or isinstance(mpl.rcParams[key][0], float):
                   mpar[key] = parseArrayFrame(upar[key])
                   del upar[key]
-               elif type(mpl.rcParams[key][0]) == type("") or type(mpl.rcParams[key][0]) == type(unicode('')):
+               elif isinstance(mpl.rcParams[key][0], str) or isinstance(mpl.rcParams[key][0], unicode):
                   print(upar[key].strip('[]'))
                   mpar[key] = [s.strip() for s in upar[key].strip('[]').replace(';', ',').split(',')]
                   del upar[key]
                else:
-                  print('... I did not know ' + type(
-                     mpl.rcParams[key]) + ' for key: ' + key + '. Could be an acceptable type')
+                  err = '... I did not know {} for key: {}. Could be an acceptable type'.format(
+                     str(type(mpl.rcParams[key])))
+                  print(err)
                   sys.exit(1)
-            elif type(mpl.rcParams[key]) == type(True):
+            elif isinstance(mpl.rcParams[key], bool):
                mpar[key] = (upar[key].lower() == 'true')
                del upar[key]
-            elif type(mpl.rcParams[key]) == type(1):
+            elif isinstance(mpl.rcParams[key], int):
                mpar[key] = int(upar[key])
                del upar[key]
-            elif type(mpl.rcParams[key]) == type(1.0):
+            elif isinstance(mpl.rcParams[key], float):
                mpar[key] = float(upar[key])
                del upar[key]
-            elif type(mpl.rcParams[key]) == type(""):
+            elif isinstance(mpl.rcParams[key], str):
                mpar[key] = upar[key]
                del upar[key]
-            elif mpl.rcParams[key] == None:
+            elif mpl.rcParams[key] is None:
                mpar[key] = upar[key]
                del upar[key]
-            elif type(mpl.rcParams[key][0]) == type(unicode('')):
+            elif isinstance(mpl.rcParams[key][0], unicode):
                mpar[key] = upar[key]
                del upar[key]
             else:
-               print('... I did not know ' + type(
-                  mpl.rcParams[key]) + ' for key: ' + key + '. Could be an acceptable type')
+               err = '... I did not know {} for key: {}. Could be an acceptable type'.format(
+                  str(type(mpl.rcParams[key])))
+               print(err)
                sys.exit(1)
       elif key == "dpi":
          if upar[key] != '':
@@ -258,7 +265,7 @@ def drawImage(myplt, decoUser, fname):
    return
 
 
-def drawMesh2DElements(myplt, decoUser, elements):
+def drawMesh2DElements(myplt, ax, fig, decoUser, elements):
    """
 
    @param myplt: plot variable of matplotlib
@@ -266,25 +273,42 @@ def drawMesh2DElements(myplt, decoUser, elements):
    @param elements: all elements of the mesh
    @return:
    """
-   #  *2DElements: draw individual elements polygons  (triangle or quads)
+
+   # Create the cariable for the title
+   titre = Title(decoUser, decoDefault)
+   # create the variable for the axes
+   axe = Axes(decoUser)
+
+   # Position of the graph in the subplot
+   index = 0
+   if 'index' in decoUser and decoUser['index'] is not None:
+      index = int(decoUser['index']) - 1
+      decoUser.pop('index', None)
+
+   # *2DElements: draw individual elements polygons  (triangle or quads)
    # ~~> Focus on current subplot / axes instance
-   crax = myplt.gca()
+   # crax = myplt.gca()
    # ~~>  Collections
    #   colection = collections.PolyCollection(
-   #     elements, cmap=cm.jet, antialiaseds=0, # norm=myplt.Normalize()
-   #     edgecolors = 'k', linewidth=1, facecolors = 'none')
+   #      elements, cmap=cm.jet, antialiaseds=0, # norm=myplt.Normalize()
+   #      edgecolors = 'k', linewidth=1, facecolors = 'none')
 
    colection = collections.PolyCollection(elements, facecolors='none', linewidth=0.1)
 
-   # colection.set_array(val)      # each triangle colour dependent on its value from its verticies
+   # colection.set_array(val)       # each triangle colour dependent on its value from its verticies
    # ~~> Plot data
    # ex: fig = myplt.figure(1,figsize=(3.0,4.0),dpi=100), where figsize is in inches
-   crax.add_collection(colection)  # adds, or plots our collection
+   ax[index].add_collection(colection)  # adds, or plots our collection
+
+   # Add the title in the graph
+   titre.set_title(ax[index])
+   # change the label of the axe
+   axe.set_param(ax[index])
 
    return
 
 
-def drawColouredTriMaps(myplt, decoUser, (x, y, ikle, z)):
+def drawColouredTriMaps(myplt, ax, fig, decoUser, (x, y, ikle, z)):
    """
    This function add a filled contour of a triangular mesh.
    It's possible to add a colorbar by adding the keyword "colorbar=True" in the xml file.
@@ -298,6 +322,12 @@ def drawColouredTriMaps(myplt, decoUser, (x, y, ikle, z)):
    @return:
    """
 
+   # Position of the graph in the subplot
+   index = 0
+   if 'index' in decoUser and decoUser['index'] is not None:
+      index = int(decoUser['index']) - 1
+      decoUser.pop('index', None)
+
    # ~~> Colour maps
    if 'cmap' in decoUser and decoUser['cmap'].split('.')[-1] == 'xml':
       cmap = mpl.colors.LinearSegmentedColormap('user', getColourMap(decoUser['cmap']))
@@ -310,48 +340,42 @@ def drawColouredTriMaps(myplt, decoUser, (x, y, ikle, z)):
       except:
          pass
 
-   # add variables and option for colorbar
-   colorBar = False
-   title = None
-   if 'colorbar' in decoUser.keys() and decoUser['colorbar']:
-      colorBar = True
-      decoColorbar = {}
-      decoUser.pop('colorbar', None)
-      paramColorbar = ['orientation', 'fraction', 'pad', 'shrink', 'aspect', 'anchor', 'panchor', 'format']
-      for key in decoUser.keys():
-         if key in paramColorbar:
-            decoColorbar[key] = decoUser[key]
-            decoUser.pop(key, None)
-         elif key == 'title_colorbar':
-            title = decoUser[key]
-            decoUser.pop(key, None)
+   # Titre
+   titre = Title(decoUser, decoDefault)
+   # color bar
+   colorbar = ColorBar(decoUser, decoDefault)
+   # add paramater for the axes
+   axe = Axes(decoUser)
 
    if 'levels' in decoUser:
       decoUser['levels'] = sorted(decoUser['levels'])
 
    triang = tri.Triangulation(x, y, triangles=ikle)
-   cs = myplt.tricontourf(triang, z, **decoUser)
+   cs = ax[index].tricontourf(triang, z, **decoUser)
 
-   cbar = None
-   if colorBar:
-      cbar = myplt.colorbar(**decoColorbar)
-      if title is not None:
-         cbar.ax.set_title(title)
+   # Add the title in the graph
+   titre.set_title(ax[index])
+
+   ## Add the colorbar in the axe
+   colorbar.set_colorbar(ax, fig, myplt, cs)
+
+   # add the label parameter in the axe
+   axe.set_param(ax[index])
 
    #   if ('colourbar' in decoUser):
-   #     if (decoUser['colourbar'] == "yes"):
-   #       # make a colour bar
-   #       cb = eval("myplt."+"colorbar"+"()")
+   #      if (decoUser['colourbar'] == "yes"):
+   #         # make a colour bar
+   #         cb = eval("myplt."+"colorbar"+"()")
 
    # ~~> Iso-contours and Labels
    #   zmin = np.min(z); zmax = np.max(z)
    #   if zmin < zmax:
-   #     cs = myplt.tricontour(x,y,ikle, z, linewidths=linewidths, colors=colors)
-   #     myplt.clabel(cs,fmt=fmt,fontsize=fontsize,inline=inline)
-   #     myplt.clabel(cs,fontsize=fontsize,inline=inline)
+   #      cs = myplt.tricontour(x,y,ikle, z, linewidths=linewidths, colors=colors)
+   #      myplt.clabel(cs,fmt=fmt,fontsize=fontsize,inline=inline)
+   #      myplt.clabel(cs,fontsize=fontsize,inline=inline)
    # ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
 
-   return cbar
+   return
 
 
 def drawLabeledTriContours(myplt, decoUser, (x, y, ikle, z)):
@@ -375,25 +399,25 @@ def drawLabeledTriContours(myplt, decoUser, (x, y, ikle, z)):
    levels = np.arange(zmin, zmax, (zmax - zmin) / 8)
 
    # + the value (or array) after the z are the levels
-   #   ... there are 6 levels by default
+   #    ... there are 6 levels by default
    # + colors takes the z-values by default.
-   #   colors='k' set the contours to black
+   #    colors='k' set the contours to black
    # TODO:   colors=('r','green','blue',(1,1,0),'#afeeee','0.5')
    # + linewidths defines the width of the contour lines
-   #   linewidths=0.5, sets all contours' width to 0.5
-   #   linewidths=np.arange(.5,4,.5), sets a variation in the width
+   #    linewidths=0.5, sets all contours' width to 0.5
+   #    linewidths=np.arange(.5,4,.5), sets a variation in the width
    # ex: self.plt.tricontour(x,y,ikle, z, linewidths=0.5, colors='k')
-   # ex:                , linewidths=np.arange(.5, 4, .5),
+   # ex:                     , linewidths=np.arange(.5, 4, .5),
    # ex: colors=('r', 'green', 'blue', (1,1,0), '#afeeee', '0.5')
    #   try:
-   #     cs = myplt.tricontour( x,y,ikle, z , levels, linewidths=np.arange(.5,4,.5))
+   #      cs = myplt.tricontour( x,y,ikle, z , levels, linewidths=np.arange(.5,4,.5))
    #   except:
-   #     print( '\ntricontour not available on your system' )
-   #     print( ' ... unable to plot 2D figures' )
+   #      print( '\ntricontour not available on your system' )
+   #      print( ' ... unable to plot 2D figures' )
 
    # + inline of clabel() can be either:
-   #   0 (the label is written on top of the contour)
-   #   1 (the label makes a whole in the contour)
+   #    0 (the label is written on top of the contour)
+   #    1 (the label makes a whole in the contour)
    # + colour is the same as cs by default, but it can be reset
    # + levels[1::2], one every two labels shown
    # + fmt='%1.1f',
@@ -424,7 +448,7 @@ def drawLabeledTriContours(myplt, decoUser, (x, y, ikle, z)):
 
    # Extras: Images
    # im = self.plt.imshow(Z, interpolation='bilinear', origin='lower',
-   #            cmap=cm.gray, extent=(-3,3,-2,2))
+   #                cmap=cm.gray, extent=(-3,3,-2,2))
    # levels = np.arange(-1.2, 1.6, 0.2)
    # CS = self.plt.contour(Z, levels,origin='lower',linewidths=2,extent=(-3,3,-2,2))
    # CB = self.plt.colorbar(CS, shrink=0.8, extend='both')
@@ -436,7 +460,7 @@ def drawLabeledTriContours(myplt, decoUser, (x, y, ikle, z)):
    return
 
 
-def drawColouredTriVects(myplt, decoUser, (x, y, uv, normalised, ikle)):
+def drawColouredTriVects(myplt, ax, fig, decoUser, (x, y, uv, normalised, ikle)):
    """
    This function add vectors on the figure. All parameter known by matplotlib can be used
    It's also possible to create a regular grid and put vector on it instead of the mesh node.
@@ -452,6 +476,13 @@ def drawColouredTriVects(myplt, decoUser, (x, y, uv, normalised, ikle)):
    @param ikle: connectivity of the mesh
    @return:
    """
+
+   # Position of the graph in the subplot
+   index = 0
+   if 'index' in decoUser and decoUser['index'] is not None:
+      index = int(decoUser['index']) - 1
+      decoUser.pop('index', None)
+
    # ~~> Colour maps
    if 'cmap' in decoUser and decoUser['cmap'].split('.')[-1] == 'xml':
       cmap = mpl.colors.LinearSegmentedColormap('user', getColourMap(decoUser['cmap']))
@@ -467,50 +498,21 @@ def drawColouredTriVects(myplt, decoUser, (x, y, uv, normalised, ikle)):
          except:
             pass
 
-   vector_dict = ['units', 'angles', 'scale', 'scale_units', 'width',
-               'headwidth', 'headlength', 'headaxislength', 'minshaft', 'minlength',
-               'pivot', 'color', 'cmap']
-   key_dict = ['key_x', 'key_y', 'key_length', 'key_label', 'labelpos',
-            'coordinates', 'key_color']
-   decoVector = {}
-   decoKey = {}
-   val_Key = {'X': 0.8, 'Y':0.05, 'U':1.0, 'label':''}
+   # Create the cariable for the title
+   titre = Title(decoUser, decoDefault)
+   # Create the variable for the colorbar
+   colorbar = ColorBar(decoUser, decoDefault)
+   # create the variable for the quiver
+   quiver = Quiver(decoUser)
+
    grid_deltaX = None
    grid_deltaY = None
 
    for key in decoUser:
-      if (key in vector_dict):
-         if key == ('scale' or 'width' or
-                     'headwidth' or 'headlength' or
-                     'headaxislength' or 'minshaft' or 'minlength' or
-                     'linewidths'):
-            decoVector[key] = float(decoUser[key])
-         elif key == 'grid_delta':
-            liste = decoUser[key].replace("(",'').replace(')','').split(';')
-            grid_deltaX = float(liste[0])
-            grid_deltaY = float(liste[1])
-         else:
-            decoVector[key] = decoUser[key]
-      elif key == 'grid_delta':
-         liste = decoUser[key].replace("(",'').replace(')','').split(';')
+      if key == 'grid_delta':
+         liste = decoUser[key].replace("(", '').replace(')', '').split(';')
          grid_deltaX = float(liste[0])
          grid_deltaY = float(liste[1])
-      elif (key in key_dict):
-         if key == 'key_x':
-            val_Key['X'] = float(decoUser[key])
-         elif key == 'key_y':
-            val_Key['Y'] = float(decoUser[key])
-         elif key == 'key_length':
-            val_Key['U'] = float(decoUser[key])
-         elif key == 'key_label':
-            val_Key['label'] = decoUser[key]
-         elif key == 'key_color':
-            decoKey['color'] = decoUser[key]
-         else:
-            try:
-               decoKey[key] = eval(decoUser[key])
-            except:
-               decoKey[key] = decoUser[key]
 
    z = np.sqrt(np.sum(np.power(np.dstack(uv[0:2])[0], 2), axis=1))
    zmin = np.min(z)
@@ -530,29 +532,103 @@ def drawColouredTriVects(myplt, decoUser, (x, y, uv, normalised, ikle)):
       uv[1] = np.array(interp_v(x, y))
 
    if not normalised:
-      cs = myplt.quiver(x, y, uv[0], uv[1], **decoVector)
+      u = uv[0]
+      v = uv[1]
    else:
-      norm = (uv[0]**2. + uv[1]**2.)**.5
-      cs = myplt.quiver(x, y, uv[0]/norm, uv[1]/norm, **decoVector)
+      norm = (uv[0] ** 2. + uv[1] ** 2.) ** .5
+      u = uv[0] / norm
+      v = uv[1] / norm
+   cs = quiver.set_quiver(ax[index], x, y, u, v)
 
+   # Add the title in the graph
+   titre.set_title(ax[index])
+   ## Add the colorbar in the axe
+   colorbar.set_colorbar(ax, fig, myplt, cs)
    # ARI - ADLANE REBAI - ARTELIAGROUP
-   # USing set_array will color the arrows
+   # L'utilisation de set_array va colorer les fleches.
    # cs.set_array(z)
 
    #   if ('colourbar' in decoUser):
-   #     if (decoUser['colourbar'] == "yes"):
-   #     # make a colour bar
-   #       cb = myplt.colorbar(cs, shrink=1.0, extend='both')
-
-
-   if 'key' in decoUser and decoUser['key'] == "yes":
-      myplt.quiverkey(cs, val_Key['X'], val_Key['Y'], val_Key['U'], val_Key['label'],
-                  **decoKey)
+   #      if (decoUser['colourbar'] == "yes"):
+   #      # make a colour bar
+   #         cb = myplt.colorbar(cs, shrink=1.0, extend='both')
 
    # ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
    # adds numbers along the iso-contours
 
    return
+
+
+def draw3DSurface(myplt, ax, fig, decoUser, (x, y, ikle, z)):
+   """
+   We can use this function to draw a 3D surface of a plane.
+   @param myplt:
+   @param decouser:
+   @return:
+   """
+
+   # Position of the graph in the subplot
+   index = 0
+   if 'index' in decoUser and decoUser['index'] is not None:
+      index = int(decoUser['index']) - 1
+      decoUser.pop('index', None)
+
+   # ~~> Colour maps
+   if 'cmap' in decoUser and decoUser['cmap'].split('.')[-1] == 'xml':
+      cmap = mpl.colors.LinearSegmentedColormap('user', getColourMap(decoUser['cmap']))
+      decoUser['cmap'] = cmap
+
+   # ~~> Colour maps
+   for key in decoUser:
+      try:
+         decoUser[key] = eval(decoUser[key])
+      except:
+         pass
+
+   # Create the cariable for the title
+   titre = Title(decoUser, decoDefault)
+   # Create the variable for the colorbar
+   colorbar = ColorBar(decoUser, decoDefault)
+   # create the variable for the axes
+   axe = Axes(decoUser)
+
+   if 'levels' in decoUser.keys():
+      decoUser['vmin'] = decoUser['levels'][0]
+      decoUser['vmax'] = decoUser['levels'][-1]
+      decoUser.pop('levels', None)
+
+   if 'zlim' in decoUser.keys():
+      ax[index].set_zlim(decoUser['zlim'])
+      decoUser.pop('zlim', None)
+
+   project = None
+   if 'project' in decoUser.keys():
+      project = decoUser['project']
+      decoUser.pop('project', None)
+
+   triang = tri.Triangulation(x, y, triangles=ikle)
+   cs = ax[index].plot_trisurf(x, y, z, triangles=triang.triangles,
+                               linewidth=0, **decoUser)
+   if project is not None:
+      if isinstance(project, list):
+         for p in project:
+            if p == 'z':
+               zmin, zmax = ax[index].get_zlim()
+            ax[index].tricontourf(x, y, z, triangles=triang.triangles, zdir=p, offset=-zmin, cmap=decoUser['cmap'])
+      else:
+         if project == 'z':
+            zmin, zmax = ax[index].get_zlim()
+         ax[index].tricontourf(x, y, z, triangles=triang.triangles, zdir=project, offset=-zmin, cmap=decoUser['cmap'])
+
+   # Add the title in the graph
+   titre.set_title(ax[index])
+   ## Add the colorbar in the axe
+   colorbar.set_colorbar(ax, fig, myplt, cs)
+   # change the label of the axe
+   axe.set_param(ax[index])
+
+   return
+
 
 # _____                         ____________________________________
 # ____/ Primary Casts:SELAFINS /___________________________________/
@@ -575,7 +651,7 @@ class dumpSELAFIN(SELAFINS):
 
 def deco(myplt, upar, dpar):
    # ~~ Ratio ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   # crax.axis('equal')       # sets both axis scale to be equal
+   # crax.axis('equal')         # sets both axis scale to be equal
    # crax = myplt.gca()
    # crax.set_aspect('equal')
 
@@ -608,12 +684,13 @@ def deco(myplt, upar, dpar):
       ymax += nmar * ygap
       myplt.axis([xmin, xmax, ymin, ymax])
 
-   # curax.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v]))    # sets up title
+   # curax.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v]))     # sets up title
 
-   # if 'cmapPlot' in geometry: fig.colorbar(colection)    # sets up colourbar
-   # if 'cmapPlot' in geometry: fig.colorbar(colormap)    # sets up colourbar
+   # if 'cmapPlot' in geometry: fig.colorbar(colection)     # sets up colourbar
+   # if 'cmapPlot' in geometry: fig.colorbar(colormap)     # sets up colourbar
 
    return
+
 
 # _____                         ____________________________________
 # ____/ Primary Classes:Dumper /___________________________________/
@@ -709,6 +786,7 @@ class Dumper2D(Caster):
          print('... do not know how to write to this format: ' + self.obtype)
          sys.exit(1)
 
+
 # _____                          ___________________________________
 # ____/ Primary Classes: Figure /__________________________________/
 #
@@ -744,12 +822,49 @@ class Figure2D(Caster):
       # ~~> by default, there is no grid in 1D
       # self.mpar.update({ 'grid.alpha':1.0 })
 
+      # ~~> type of plot
+      if self.upar['type'] != '':
+         if self.upar['type'][1] == 'line' or self.upar['type'][1] == 'rose':
+            self.upar['adjustable'] = 'datalim'
+
+      # Create the cariable for the title
+      titre = Title(self.upar, decoDefault)
+      # create the variable for the axes
+      axe = Axes(self.upar)
+
+      # Check if there is a 3d projection
+      deco_axe = {}
+      if 'projection' in self.upar:
+         deco_axe['projection'] = self.upar['projection']
+         self.upar.pop('projection', None)
+
       # ~~~ create figure ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       fig = plt.figure(figsize=self.mpar['figure.figsize'])  # TODO: do this when you draw
-      # ~~> add_subplot, or ax definition
 
-      fig.add_subplot(111)  # deprecated : ,axisbg=background)
-      ax1, = fig.get_axes()
+      # ~~> add_subplot, or ax definition
+      nrows = 1
+      ncols = 1
+      index = 1
+      if 'nrows' in self.upar:
+         nrows = int(self.upar['nrows'])
+         self.upar.pop('nrows', None)
+      if 'ncols' in self.upar:
+         ncols = int(self.upar['ncols'])
+         self.upar.pop('ncols', None)
+      if 'index' in self.upar:
+         index = index(self.upar['index'])
+         self.upar.pop('index', None)
+      self.ax = []
+      for n in range(nrows):
+         for c in range(ncols):
+            self.ax.append(fig.add_subplot(nrows, ncols, (ncols * n + 1) + c, **deco_axe))
+         # Add the title in the graph
+         titre.set_title(self.ax[-1])
+         # change the label of the axe
+         axe.set_param(self.ax[-1])
+
+      # fig.add_subplot(nrows, ncols, index, **deco_axe)  # deprecated : ,axisbg=background)
+      # ax1, = fig.get_axes()
       # fig.add_subplot(111) returns an Axes instance, where we can plot and this is
       #   also the reason why we call the variable referring to that instance ax.
       #   This is a common way to add an Axes to a Figure, but add_subplot() does a
@@ -757,36 +872,28 @@ class Figure2D(Caster):
       #   instance, so only one area where we can draw, but Matplotlib allows more than one
 
       # ~~~ figure decoration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      #     mpl.rcdefaults()
+      #      mpl.rcdefaults()
 
-      # ~~> user params
-      decotitle = {}
-      if 'title_fontsize' in self.upar and self.upar['title_fontsize'] is not None:
-         decotitle['fontsize'] = self.upar['title_fontsize']
-         self.upar.pop('title_fontsize', None)
-      if self.upar['title'] != '':
-         plt.title(self.upar['title'], **decotitle)
-      # ~~> type of plot
-      if self.upar['type'] != '':
-         if self.upar['type'][1] == 'line' or self.upar['type'][1] == 'rose':
-            ax1.set_adjustable('datalim')
-         else:
-            ax1.set_aspect(self.upar['aspect'])
-      else:
-         ax1.set_aspect(self.upar['aspect'])
-      if 'xticks_fontsize' in self.upar and self.upar['xticks_fontsize'] is not None:
-         for tick in ax1.xaxis.get_major_ticks():
-            tick.label.set_fontsize(self.upar['xticks_fontsize'])
-         for tick in ax1.yaxis.get_major_ticks():
-            tick.label.set_fontsize(self.upar['xticks_fontsize'])
-         self.upar.pop('xticks_fontsize', None)
-      # ~~> region of interes and defaault margins
-      self.dpar.update({"roi": [[], [0.02, 0.02, 0.02, 0.02]]})
+
+      self.x_ratio = None
+      if 'x_ratio' in self.upar and self.upar['x_ratio'] is not None:
+         self.x_ratio = float(self.upar['x_ratio'])
+      self.y_ratio = None
+      if 'y_ratio' in self.upar and self.upar['y_ratio'] is not None:
+         self.y_ratio = float(self.upar['y_ratio'])
+      # ~~> region of interes and default margins
+      self.dpar.update({"roi": [[],
+                                [axe.paramLim['axe.emarge']['val'],
+                                 axe.paramLim['axe.nmarge']['val'],
+                                 axe.paramLim['axe.wmarge']['val'],
+                                 axe.paramLim['axe.smarge']['val'],
+                                 ]
+                                ]
+                        }
+                       )
 
       self.plt = plt
       self.fig = fig
-      self.cbar = None
-      self.ax = ax1
 
    def add(self, typl, what):
       Caster.add(self, typl, what)
@@ -815,20 +922,35 @@ class Figure2D(Caster):
          VARSORS = cast.values
          vtype = what['vars'].split(':')[1]
 
+         if self.x_ratio is not None:
+            if isinstance(elements, tuple):
+               elements = list(elements)
+               elements[0] *= self.x_ratio
+               elements = tuple(elements)
+            else:
+               elements.T[0] *= self.x_ratio
+         if self.y_ratio is not None:
+            if isinstance(elements, tuple):
+               elements = list(elements)
+               elements[1] *= self.y_ratio
+               elements = tuple(elements)
+            else:
+               elements.T[1] *= self.y_ratio
+
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
             # ~~> Draw/Dump (works with triangles and quads)
-            drawMesh2DElements(self.plt, what['deco'], elements)
+            drawMesh2DElements(self.plt, self.ax, self.fig, what['deco'], elements)
             x0 = np.ravel(elements.T[0])
             y0 = np.ravel(elements.T[1])
             if self.dpar["roi"][0] == []:
                self.dpar["roi"][0] = [np.min(x0), np.min(y0), np.max(x0), np.max(y0)]
             else:
                self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                 min(self.dpar["roi"][0][1], np.min(y0)),
-                                 max(self.dpar["roi"][0][2], np.max(x0)),
-                                 max(self.dpar["roi"][0][3], np.max(y0))]
-            # TODO: colour the mesh according to cast.values
+                                      min(self.dpar["roi"][0][1], np.min(y0)),
+                                      max(self.dpar["roi"][0][2], np.max(x0)),
+                                      max(self.dpar["roi"][0][3], np.max(y0))]
+               # TODO: colour the mesh according to cast.values
 
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          else:
@@ -839,26 +961,26 @@ class Figure2D(Caster):
                   VARSORS = [np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:3:2])[0], 2), axis=1))]
             # ~~> Draw/Dump (multiple options possible)
             if "map" in vtype:
-               self.cbar = drawColouredTriMaps(self.plt, what['deco'],
-                                       (MESHX, MESHZ, IKLE3, VARSORS[0]))
+               drawColouredTriMaps(self.plt, self.ax, self.fig, what['deco'],
+                                   (MESHX, MESHZ, IKLE3, VARSORS[0]))
             if "label" in vtype:
                drawLabeledTriContours(self.plt, what['deco'],
-                                 (MESHX, MESHZ, IKLE3, VARSORS[0]))
+                                      (MESHX, MESHZ, IKLE3, VARSORS[0]))
             if "arrow" in vtype or "vector" in vtype:
-               drawColouredTriVects(self.plt, what['deco'],
-                               (MESHX, MESHZ, VARSORS, False, IKLE3))
+               drawColouredTriVects(self.plt, self.ax, self.fig, what['deco'],
+                                    (MESHX, MESHZ, VARSORS, False, IKLE3))
             if "angle" in vtype:
-               drawColouredTriVects(self.plt, what['deco'],
-                               (MESHX, MESHZ, VARSORS, True, IKLE3))
+               drawColouredTriVects(self.plt, self.ax, self.fig, what['deco'],
+                                    (MESHX, MESHZ, VARSORS, True, IKLE3))
             x0 = np.ravel(MESHX[IKLE3])
             y0 = np.ravel(MESHZ[IKLE3])
             if self.dpar["roi"][0] == []:
                self.dpar["roi"][0] = [np.min(x0), np.min(y0), np.max(x0), np.max(y0)]
             else:
                self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                 min(self.dpar["roi"][0][1], np.min(y0)),
-                                 max(self.dpar["roi"][0][2], np.max(x0)),
-                                 max(self.dpar["roi"][0][3], np.max(y0))]
+                                      min(self.dpar["roi"][0][1], np.min(y0)),
+                                      max(self.dpar["roi"][0][2], np.max(x0)),
+                                      max(self.dpar["roi"][0][3], np.max(y0))]
 
 
       elif what['type'].split(':')[1] == 'p-section':
@@ -868,21 +990,36 @@ class Figure2D(Caster):
          VARSORS = cast.values
          vtype = what['vars'].split(':')[1]
 
+         if self.x_ratio is not None:
+            if isinstance(elements, tuple):
+               elements = list(elements)
+               elements[0] *= self.x_ratio
+               elements = tuple(elements)
+            else:
+               elements.T[0] *= self.x_ratio
+         if self.y_ratio is not None:
+            if isinstance(elements, tuple):
+               elements = list(elements)
+               elements[1] *= self.y_ratio
+               elements = tuple(elements)
+            else:
+               elements.T[1] *= self.y_ratio
+
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          # ~~> Draw triangles and quads
          if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
             # ~~> Draw/Dump (works with triangles and quads)
-            drawMesh2DElements(self.plt, what['deco'], elements)
-            x0 = np.ravel(elements.T[0]);
+            drawMesh2DElements(self.plt, self.ax, self.fig, what['deco'], elements)
+            x0 = np.ravel(elements.T[0])
             y0 = np.ravel(elements.T[1])
             if self.dpar["roi"][0] == []:
                self.dpar["roi"][0] = [np.min(x0), np.min(y0), np.max(x0), np.max(y0)]
             else:
                self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                 min(self.dpar["roi"][0][1], np.min(y0)),
-                                 max(self.dpar["roi"][0][2], np.max(x0)),
-                                 max(self.dpar["roi"][0][3], np.max(y0))]
-            # TODO: colour the mesh according to cast.values
+                                      min(self.dpar["roi"][0][1], np.min(y0)),
+                                      max(self.dpar["roi"][0][2], np.max(x0)),
+                                      max(self.dpar["roi"][0][3], np.max(y0))]
+               # TODO: colour the mesh according to cast.values
 
          # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
          # ~~> Extract variable data for only one time frame and one plane
@@ -893,14 +1030,21 @@ class Figure2D(Caster):
                if "map" in vtype:
                   VARSORS = [np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:2])[0], 2), axis=1))]
             # ~~> Draw/Dump (multiple options possible)
-            if "map" in vtype:
-               self.cbar = drawColouredTriMaps(self.plt, what['deco'], (MESHX, MESHY, IKLE3, VARSORS[0]))
+            if "map3d" in vtype:
+               draw3DSurface(self.plt, self.ax, self.fig, what['deco'],
+                             (MESHX, MESHY, IKLE3, VARSORS[0]))
+            elif "map" in vtype:
+               drawColouredTriMaps(self.plt, self.ax, self.fig, what['deco'],
+                                   (MESHX, MESHY, IKLE3, VARSORS[0]))
             elif "label" in vtype:
-               drawLabeledTriContours(self.plt, what['deco'], (MESHX, MESHY, IKLE3, VARSORS[0]))
+               drawLabeledTriContours(self.plt, self.ax, self.fig, what['deco'],
+                                      (MESHX, MESHY, IKLE3, VARSORS[0]))
             elif "arrow" in vtype or "vector" in vtype:
-               drawColouredTriVects(self.plt, what['deco'], (MESHX, MESHY, VARSORS, False, IKLE3))
+               drawColouredTriVects(self.plt, self.ax, self.fig, what['deco'],
+                                    (MESHX, MESHY, VARSORS, False, IKLE3))
             elif "angle" in vtype:
-               drawColouredTriVects(self.plt, what['deco'], (MESHX, MESHY, VARSORS, True, IKLE3))
+               drawColouredTriVects(self.plt, self.ax, self.fig, what['deco'],
+                                    (MESHX, MESHY, VARSORS, True, IKLE3))
             else:
                print('... do not know how to draw this SELAFIN type: ' + vtype)
             x0 = np.ravel(MESHX[IKLE3])
@@ -909,16 +1053,16 @@ class Figure2D(Caster):
                self.dpar["roi"][0] = [np.min(x0), np.min(y0), np.max(x0), np.max(y0)]
             else:
                self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                 min(self.dpar["roi"][0][1], np.min(y0)),
-                                 max(self.dpar["roi"][0][2], np.max(x0)),
-                                 max(self.dpar["roi"][0][3], np.max(y0))]
+                                      min(self.dpar["roi"][0][1], np.min(y0)),
+                                      max(self.dpar["roi"][0][2], np.max(x0)),
+                                      max(self.dpar["roi"][0][3], np.max(y0))]
 
          """# /!\ WACLEO: Temporary fix because TOMAWAC's IOs names are not yet standard TELEMAC
-     if 'WACLEO' in typl.upper() or \
-       'SELAFIN' in typl.upper() or \
-       'slf' in typl.lower():
+   if 'WACLEO' in typl.upper() or \
+      'SELAFIN' in typl.upper() or \
+      'slf' in typl.lower():
 
-       if what['type'].split(':')[1] == 'v-section':
+      if what['type'].split(':')[1] == 'v-section':
 
          # ~~> Loop on variables
          for vtype in what['vars'].split(';'):
@@ -926,31 +1070,31 @@ class Figure2D(Caster):
 
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
-              cast = self.get(typl,what)
-              elements = cast.support
-              # ~~> Draw/Dump (works with triangles and quads)
-              drawMesh2DElements(self.plt,what['deco'],elements)
-              x0 = np.ravel(elements.T[0]); y0 = np.ravel(elements.T[1])
-              if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-              else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
+               cast = self.get(typl,what)
+               elements = cast.support
+               # ~~> Draw/Dump (works with triangles and quads)
+               drawMesh2DElements(self.plt,what['deco'],elements)
+               x0 = np.ravel(elements.T[0]); y0 = np.ravel(elements.T[1])
+               if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
+               else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             else:
-              cast = self.get(typl,what)
-              MESHX,MESHZ,IKLE3 = cast.support
-              VARSORS = cast.values
-              # ~~> Multi-variables calculations
-              if len(VARSORS) > 1:
-                if "map" in vtype: VARSORS = [ np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:3:2])[0],2),axis=1)) ]
-              # ~~> Draw/Dump (multiple options possible)
-              if "map" in vtype: drawColouredTriMaps(self.plt,what['deco'],(MESHX,MESHZ,IKLE3,VARSORS[0]))
-              if "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHZ,IKLE3,VARSORS[0]))
-              if "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHZ,VARSORS,False))
-              if "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHZ,VARSORS,True))
-              x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHZ[IKLE3])
-              if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-              else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
+               cast = self.get(typl,what)
+               MESHX,MESHZ,IKLE3 = cast.support
+               VARSORS = cast.values
+               # ~~> Multi-variables calculations
+               if len(VARSORS) > 1:
+                  if "map" in vtype: VARSORS = [ np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:3:2])[0],2),axis=1)) ]
+               # ~~> Draw/Dump (multiple options possible)
+               if "map" in vtype: drawColouredTriMaps(self.plt,what['deco'],(MESHX,MESHZ,IKLE3,VARSORS[0]))
+               if "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHZ,IKLE3,VARSORS[0]))
+               if "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHZ,VARSORS,False))
+               if "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHZ,VARSORS,True))
+               x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHZ[IKLE3])
+               if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
+               else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
 
-       elif what['type'].split(':')[1] == 'p-section':
+      elif what['type'].split(':')[1] == 'p-section':
 
          # ~~> Loop on variables
          for vtype in what['vars'].split(';'):
@@ -959,33 +1103,33 @@ class Figure2D(Caster):
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             # ~~> Draw triangles and quads
             if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
-              cast = self.get(typl,what)
-              elements = cast.support
-              # ~~> Draw/Dump (works with triangles and quads)
-              drawMesh2DElements(self.plt,what['deco'],elements)
-              x0 = np.ravel(elements.T[0]); y0 = np.ravel(elements.T[1])
-              if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-              else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
+               cast = self.get(typl,what)
+               elements = cast.support
+               # ~~> Draw/Dump (works with triangles and quads)
+               drawMesh2DElements(self.plt,what['deco'],elements)
+               x0 = np.ravel(elements.T[0]); y0 = np.ravel(elements.T[1])
+               if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
+               else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
 
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             # ~~> Extract variable data for only one time frame and one plane
             else:
-              cast = self.get(typl,what)
-              MESHX,MESHY,IKLE3 = cast.support
-              VARSORS = cast.values
-              # ~~> Multi-variables calculations
-              if len(VARSORS) > 1:
-                if "map" in vtype: VARSORS = [ np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:2])[0],2),axis=1)) ]
-              # ~~> Draw/Dump (multiple options possible)
-              if "map" in vtype: drawColouredTriMaps(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
-              elif "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
-              elif "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,False))
-              elif "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,True))
-              else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
-              x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHY[IKLE3])
-              if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-              else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
-       """
+               cast = self.get(typl,what)
+               MESHX,MESHY,IKLE3 = cast.support
+               VARSORS = cast.values
+               # ~~> Multi-variables calculations
+               if len(VARSORS) > 1:
+                  if "map" in vtype: VARSORS = [ np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:2])[0],2),axis=1)) ]
+               # ~~> Draw/Dump (multiple options possible)
+               if "map" in vtype: drawColouredTriMaps(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
+               elif "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
+               elif "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,False))
+               elif "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,True))
+               else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
+               x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHY[IKLE3])
+               if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
+               else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
+      """
 
       # ~~> unkonwn
       else:  # TODO: raise exception
@@ -1010,13 +1154,24 @@ class Figure2D(Caster):
       except:
          mkdir(path.split(fileName)[0])
       # if 'cb_separate' in self.upar and self.upar['cb_separate']:
-      #    self.cbar.remove()
-      #    self.plt.savefig(fileName)
+      #     self.cbar.remove()
+      #     self.plt.savefig(fileName)
+
+      # Before saving the image, check if the user want to apply a ratio for the axes.
+      for ax in self.ax:
+         if self.x_ratio is not None:
+            locs = ax.get_xticks()
+            label = [u'{}'.format(l / self.x_ratio) for l in locs]
+            ax.set_xticklabels(label)
+         if self.y_ratio is not None:
+            locs = ax.get_yticks()
+            label = [u'{}'.format(l / self.y_ratio) for l in locs]
+            ax.set_yticklabels(label)
 
       self.plt.savefig(fileName, bbox_inches='tight')
       self.plt.close()
 
-   # _____            ______________________________________________
+   # _____               ______________________________________________
    # ____/ Mesh Toolbox /_____________________________________________/
    #
    # drawMesh* applies to mesh of triangles / quads
@@ -1063,10 +1218,11 @@ def drawGridContours(plt, decoUser, (x, y, z)):
    inlineLabelSize = int(hrwd['inline.label.size'])
    CS4 = plt.clabel(CS2, CS2.levels[1::2],
                     inline=1,
-                    fmt='%'+hrwd['inline.label.fmt'],
+                    fmt='%' + hrwd['inline.label.fmt'],
                     fontsize=inlineLabelSize)
 
    return
+
 
 # _____               ______________________________________________
 # ____/ Mesh Toolbox /_____________________________________________/
@@ -1083,7 +1239,7 @@ def drawMeshLines(myplt, edges):
       edges, antialiaseds=0,  # cmap=cm.jet ,norm=self.plt.Normalize(),
       linewidth=1)  # colors = 'k',
    # colection.set_zorder(deco['zorder'])
-   # colection.set_array(val)      # each element colour dependent on its value from its verticies
+   # colection.set_array(val)       # each element colour dependent on its value from its verticies
    # ~~> Plot data
    # ex: fig = self.plt.figure(1,figsize=(3.0,4.0),dpi=100), where figsize is in inches
    crax.add_collection(colection, autolim=True)  # adds, or plots our collection
@@ -1129,9 +1285,9 @@ def drawColouredQuadMaps(plt, decoUser, (nelem, npoin, ndp, nplan), (x, y, ikle,
    crax.set_ylim(ymin - 0.5, ymax + 0.5)  # sets y axis limits, default 0-1
    crax.axis('equal')  # sets both axis scale to be equal
 
-   # mp.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v]))    # sets up title
-   # if 'cmapPlot' in geometry: fig.colorbar(colection)    # sets up colourbar
-   # if 'cmapPlot' in geometry: fig.colorbar(colormap)    # sets up colourbar
+   # mp.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v]))     # sets up title
+   # if 'cmapPlot' in geometry: fig.colorbar(colection)     # sets up colourbar
+   # if 'cmapPlot' in geometry: fig.colorbar(colormap)     # sets up colourbar
 
    return
 

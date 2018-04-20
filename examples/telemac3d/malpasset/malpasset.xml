@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="7" >
+<validation xref="case" rank="11" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -9,13 +9,196 @@
       <look format="png" colourbar="jet.xml" />
       <data title="malpasset" author="C-T.Pham" contact="www.opentelemac.org" />
    </deco>
-   <deco xref="vect">
-      <look colour="jet.xml" />
+   <deco xref="Mesh">
+      <look 
+         aspect="equal" 
+         label_x='X [m]'
+         label_y='Y [m]'
+         author="A.REBAI" 
+      />
    </deco>
-   <deco xref="line">
-      <look colour="k" />
+   <deco xref="M_Bottom_contour">
+      <look 
+         cmap="jet"
+         levels="np.linspace(-20,100,13)"
+         colorbar="True"
+         colorbar_title="Bottom [m]"
+         shrink="0.3"
+         orientation="horizontal"
+         pad="0.2"
+      />
+   </deco>  
+   <deco xref="Bottom_contour">
+      <look 
+         graph_title="Bottom level" 
+         label_x='X [m]'
+         label_y='Y [m]'
+         author="A.REBAI" 
+      />
+   </deco>
+   <deco xref="Depth">
+      <look 
+         aspect="equal" 
+         figure.subplot.hspace='0.4'
+         size="(12,12)"
+         nrows = '4'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='14'  
+         axe.nmarge='0.0'
+         axe.smarge='0.0'
+         axe.emarge='0.0'
+         axe.wmarge='0.0'
+         />
+   </deco>
+   <deco xref="M_Depth0">
+      <look 
+         cmap="jet"
+         index = "1"
+         graph_title="$t = 0$ s"
+         fontsize_title='14'
+         loc_title='left'
+         lim_x='(3000, 9000)'
+         lim_y='(2500, 5500)'
+         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
+      />
+   </deco>
+   <deco xref="M_Depth200">
+      <look 
+         cmap="jet"
+         index = "2"
+         graph_title="$t = 200$ s"
+         fontsize_title='14'
+         loc_title='left'
+         lim_x='(3000, 9000)'
+         lim_y='(2500, 5500)'
+         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
+      />
+   </deco>
+   <deco xref="M_Depth400">
+      <look 
+         cmap="jet"
+         index = "3"
+         graph_title="$t = 400$ s"
+         fontsize_title='14'
+         loc_title='left'
+         lim_x='(3000, 9000)'
+         lim_y='(2500, 5500)'
+         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
+      />
+   </deco>
+   <deco xref="M_Depth600">
+      <look 
+         cmap="jet"
+         index = "4"
+         graph_title="$t = 600$ s"
+         fontsize_title='14'
+         loc_title='left'
+         colorbar="True"
+         common_colorbar = "True"
+         colorbar_title="Water depth [m]"
+         colorbar_title_x='1.3'
+         colorbar_title_fontsize="14"
+         orientation="vertical"
+         shrink="0.6"
+         lim_x='(3000, 9000)'
+         lim_y='(2500, 5500)'
+         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
+      />
    </deco>
 
+   <deco xref="Mesh1">
+      <look 
+         index = "1"
+      />
+   </deco>
+   <deco xref="Mesh2">
+      <look 
+         index = "2"
+      />
+   </deco>
+   <deco xref="Mesh3">
+      <look 
+         index = "3"
+      />
+   </deco>
+   <deco xref="Mesh4">
+      <look 
+         index = "4"
+      />
+   </deco>
+   <deco xref="Conf">
+      <look 
+         aspect="equal" 
+         size="(12,12)"
+         nrows = '2'
+         ncols = '2'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='14'  
+         />
+   </deco>
+   <deco xref="M_Conf_pos2">
+      <look 
+         aspect="equal" 
+         cmap="jet"
+         index = "1"
+         graph_title="2 planes"
+         fontsize_title='14'
+         loc_title='left'
+         lim_x='(4000, 6500)'
+         lim_y='(2500, 5500)'
+         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
+      />
+   </deco>
+   <deco xref="M_Conf_pos6">
+      <look 
+         aspect="equal" 
+         cmap="jet"
+         index = "2"
+         graph_title="6 planes"
+         fontsize_title='14'
+         loc_title='left'
+         lim_x='(4000, 6500)'
+         lim_y='(2500, 5500)'
+         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
+      />
+   </deco>
+   <deco xref="M_Conf_pos">
+      <look 
+         aspect="equal" 
+         cmap="jet"
+         index = "3"
+         graph_title="p2_charac"
+         fontsize_title='14'
+         loc_title='left'
+         lim_x='(4000, 6500)'
+         lim_y='(2500, 5500)'
+         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
+      />
+   </deco>
+   <deco xref="M_Conf_pos2_large">
+      <look 
+         aspect="equal" 
+         cmap="jet"
+         index = "4"
+         graph_title="p2_large"
+         fontsize_title='14'
+         loc_title='left'
+         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
+         colorbar="True"
+         common_colorbar = "True"
+         colorbar_title="Water depth [m]"
+         colorbar_title_fontsize="14"
+         orientation="horizontal"
+         shrink="0.5"
+         pad="0.1"
+         lim_x='(4000, 6500)'
+         lim_y='(2500, 5500)'
+      />
+   </deco>
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
@@ -44,67 +227,119 @@
        code="telemac3d" target="t3d_malpasset_charac_p2.cas"
        title="malpasset parallel mode"
    />
+
    <action xref="6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_malpasset_large.cas"
        title="malpasset parallel mode"
    />
+
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T3DRES" />
       <v2 vars=":map" target="f3d_malpasset_pos_p2.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v3,[2.E-1,4.E0,4.E0,1.E0,5.E-1])" />
+         fail="checkval(v3,[])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="2:T3DRES" />
       <v5 vars=":map" target="f3d_malpasset_pos_p2.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v6,[2.E-1,4.E0,4.E0,1.E0,5.E-1])" />
+         fail="checkval(v6,[])" />
    </cast>
    <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="1:T3DRES" />
       <v8 vars=":map" target="2:T3DRES" />
       <v9 vars="mapdiff(v7,v8)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v9,[2.E-1,4.E0,4.E0,1.E0,5.E-1])" />
+         fail="checkval(v9,[])" />
    </cast>
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="3:T3DRES" />
       <v11 vars=":map" target="f3d_malpasset_pos_p6.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v12,[2.E-1,5.E0,3.E0,1.E0,1.5E0])" />
+         fail="checkval(v12,[])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="4:T3DRES" />
       <v14 vars=":map" target="f3d_malpasset_charac_p2.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[3.E-1,1.1E0,1.5E0,2.E-1,6.E-1])" />
+         fail="checkval(v15,[])" />
    </cast>
    <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
       <v16 vars=":map" target="5:T3DRES" />
       <v17 vars=":map" target="f3d_malpasset_charac_p2.slf" />
       <v18 vars="mapdiff(v16,v17)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v18,[3.E-1,1.1E0,1.5E0,2.E-1,6.E-1])" />
+         fail="checkval(v18,[])" />
    </cast>
    <cast xref="ref-cas-parall45" config="oneofall" time="[-1]" type="2d:">
       <v19 vars=":map" target="4:T3DRES" />
       <v20 vars=":map" target="5:T3DRES" />
       <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v21,[3.E-1,1.1E0,1.5E0,2.E-1,4.E-1])" />
+         fail="checkval(v21,[])" />
    </cast>
+
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="6:T3DRES" />
       <v23 vars=":map" target="f3d_malpasset-large_p2.slf" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v24,[1.E-1,3.E0,3.E0,5.E-1,3.E-1])" />
+         fail="checkval(v24,[])" />
+   </cast>
+
+   <cast xref="table" config="oneofall" type="1d:" time="[-1]" >
+     <python>
+def read_fic(name_fic, num_fic, paral=False):
+    import os
+    measurement = []
+    arrival = []
+    if (paral):
+        path, name_tempo = os.path.split(name_fic)
+        list_dir = os.listdir(path)
+        for name in list_dir:
+            if name_tempo[:-4] in name and '0.txt' in name:
+                name_tempo = name
+        name_fic = os.path.join(path, name_tempo)
+    with open(name_fic, 'r') as filein:
+        for num_lg, ligne in enumerate(filein):
+            ligne = ligne.replace("\n","")
+            liste = ligne.split()
+            if 'MEASUREMENT POINT' in ligne.upper():
+                measurement.append(float(liste[-2]))
+            if ' S' in ligne.upper():
+                arrival.append(float(liste[-2]))
+
+    if not os.path.exists('img'):
+        os.mkdir('img')
+    with open(os.path.join('img', 'measurement{}.txt'.format(num_fic)), 'w') as fileout:
+        ligne = ''
+        for elem in measurement:
+            ligne += r'{}\\ '.format(elem)
+        ligne = ligne[:-3]
+        fileout.write(ligne)
+    with open(os.path.join('img', 'arrival{}.txt'.format(num_fic)), 'w') as fileout:
+        ligne = ''
+        for elem in arrival:
+            ligne += "{}  {}".format(elem, unichr(38))
+        ligne = ligne[:-1]
+        ligne += r'\\'
+        fileout.write(ligne)
+    return[],[],[],[] 
+     </python>
+     <r2_ref1 target="1:T3DRFO" />
+     <r3_ref3 target="3:T3DRFO" />
+     <r4_ref4 target="4:T3DRFO" />
+     <r6_ref6 target="6:T3DRFO" />
+     <r2 vars="read_fic(r2_ref1,'_pos_2')" />
+     <r3 vars="read_fic(r3_ref3,'_pos_6', paral=True)" />
+     <r4 vars="read_fic(r4_ref4,'_p2_charac')" />
+     <r6 vars="read_fic(r6_ref6,'_p2_large', paral=True)" />
    </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,10 +349,81 @@
    -->
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
+   <deco xref="free_surface">
+      <look 
+         aspect='auto'
+         label_x='Profil abscissa [m]'
+         label_y='Water depth [m]' 
+         axes.grid="True"
+         legend="True"
+         legend.ncol="4"
+         legend.position="lower center"
+         legend.borderaxespad="-5"
+         author="A.REBAI" 
+      />
+   </deco>
+   <deco xref="C_p2">
+      <look 
+         label='p2_pos'
+      />
+   </deco>
+   <deco xref="C_p6">
+      <look 
+         label='p6_pos'
+      />
+   </deco>
+   <deco xref="C_p2_large">
+      <look 
+         label='p2_large'
+      />
+   </deco>
+   <deco xref="C_pos">
+      <look 
+         label='p2_charac'
+      />
+   </deco>
+   <plot1d xref="img/profil_depth" type="history" time="[0:-1]" config="together" size="(12;7)" deco='free_surface'>
+      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="1:T3DHYD" deco='C_p2'/>
+      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="3:T3DHYD" deco='C_p6'/>
+      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="4:T3DHYD" deco='C_pos'/>
+      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="6:T3DHYD" deco='C_p2_large'/>
+   </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
+   <plot2d xref="img/bathy" config="oneofall" size="(12;5)" time="[0]" deco="Bottom_contour" >
+      <layer vars="BOTTOM:map" target="1:T3DHYD" deco="M_Bottom_contour"/>
+   </plot2d>
+   <plot2d xref="img/mesh" config="oneofall" size="(12;5)" time="[0]" deco="Mesh" >
+      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
+   </plot2d>
+
+   <plot2d xref="img/meshL" config="oneofall" size="(12;5)" time="[0]" deco="Mesh" >
+      <layer vars="BOTTOM:mesh" target="6:T3DHYD"/>
+   </plot2d>
+
+   <plot2d xref="img/figure_depth" config="oneofall" deco="Depth" roi="(3000;2500)(9000;5500)">
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh1"/>
+      <layer vars="water depth:map" target="1:T3DHYD" time="[0]" deco="M_Depth0"/>
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh2"/>
+      <layer vars="water depth:map" target="1:T3DHYD" time="[1]" deco="M_Depth200"/>
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh3"/>
+      <layer vars="water depth:map" target="1:T3DHYD" time="[2]" deco="M_Depth400"/>
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh4"/>
+      <layer vars="water depth:map" target="1:T3DHYD" time="[3]" deco="M_Depth600"/>
+   </plot2d>
+
+   <plot2d xref="img/conf" config="oneofall" deco="Conf" roi="(4000;2500)(6500;5500)">
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh1"/>
+      <layer vars="water depth:map" target="1:T3DHYD" time="[2]" deco="M_Conf_pos2"/>
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh2"/>
+      <layer vars="water depth:map" target="3:T3DHYD" time="[2]" deco="M_Conf_pos6"/>
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh3"/>
+      <layer vars="water depth:map" target="4:T3DHYD" time="[2]" deco="M_Conf_pos"/>
+      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh4"/>
+      <layer vars="water depth:map" target="6:T3DHYD" time="[2]" deco="M_Conf_pos2_large"/>
+   </plot2d>
 
 </validation>

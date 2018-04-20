@@ -14,7 +14,7 @@
          cmap="jet"
          levels="np.linspace(0,100,11)"
          colorbar="True"
-         title_colorbar="Bottom $[m]$"
+         colorbar_title="Bottom [m]"
          shrink="0.3"
          orientation="horizontal"
          pad="0.2"
@@ -22,42 +22,52 @@
    </deco>
    <deco xref="Bottom_contour">
       <look
-         title="Bottom level"
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         graph_title="Bottom level"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI"
       />
    </deco>
    <deco xref="Mesh">
       <look
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI"
       />
    </deco>
    <deco xref="contour0s">
       <look
-         title="$t=0.0s$"
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         aspect='equal'
+         graph_title="$t=0.0$ s"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI"
       />
    </deco>
    <deco xref="contour200s">
       <look
-         title="$t=200.0s$"
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         aspect='equal'
+         graph_title="$t=200.0$ s"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI"
       />
    </deco>
    <deco xref="contour400s">
       <look
-         title="$t=400.0s$"
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         aspect='equal'
+         graph_title="$t=400.0$ s"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI"
       />
    </deco>
    <deco xref="contour600s">
       <look
-         title="$t=600.0s$"
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         aspect='equal'
+         graph_title="$t=600.0$ s"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI"
       />
    </deco>
@@ -66,7 +76,7 @@
          cmap="jet"
          levels="[1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
          colorbar="True"
-         title_colorbar="Water depth $[m]$"
+         colorbar_title="Water depth [m]"
          shrink="0.3"
          orientation="horizontal"
          pad="0.2"
@@ -78,7 +88,7 @@
          cmap="jet"
          levels="[.1, 3, 6, 9, 12, 15, 18, 21, 24, 27]"
          colorbar="True"
-         title_colorbar="Velocity $[m]$"
+         colorbar_title="Velocity [m/s]"
          shrink="0.45"
          orientation="horizontal"
          pad="0.2"
@@ -106,7 +116,7 @@
        code="telemac2d" target="t2d_malpasset-small_pos.cas"
        title="malpasset parallel mode"
    />
-   <action xref="3"
+<!--   <action xref="3"
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-small_ERIA.cas"
        title="malpasset scalar mode"
@@ -156,6 +166,7 @@
        code="telemac2d" target="t2d_malpasset-small_cin.cas"
        title="malpasset parallel mode"
    />
+-->
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T2DRES" />
@@ -171,7 +182,7 @@
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[])" />
    </cast>
-   <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
+<!--   <cast xref="cas-parall12" config="oneofall" time="[-1]" type="2d:">
       <v7 vars=":map" target="1:T2DRES" />
       <v8 vars=":map" target="2:T2DRES" />
       <v9 vars="mapdiff(v7,v8)" />
@@ -283,6 +294,50 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v54,[])" />
    </cast>
+-->
+   <cast xref="table" config="oneofall" type="1d:" time="[-1]" >
+     <python>
+def read_fic(name_fic, num_fic, paral=False):
+    import os
+    measurement = []
+    arrival = []
+    if (paral):
+        path, name_tempo = os.path.split(name_fic)
+        list_dir = os.listdir(path)
+        for name in list_dir:
+            if name_tempo[:-4] in name and '0.txt' in name:
+                name_tempo = name
+        name_fic = os.path.join(path, name_tempo)
+    with open(name_fic, 'r') as filein:
+        for num_lg, ligne in enumerate(filein):
+            ligne = ligne.replace("\n","")
+            liste = ligne.split()
+            if 'MEASUREMENT POINT' in ligne.upper():
+                measurement.append(float(liste[-2]))
+            if ' S' in ligne.upper():
+                arrival.append(float(liste[-2]))
+
+    if not os.path.exists('img'):
+        os.mkdir('img')
+    with open(os.path.join('img', 'measurement{}.txt'.format(num_fic)), 'w') as fileout:
+        ligne = ''
+        for elem in measurement:
+            ligne += r'{}\\ '.format(elem)
+        ligne = ligne[:-3]
+        fileout.write(ligne)
+    with open(os.path.join('img', 'arrival{}.txt'.format(num_fic)), 'w') as fileout:
+        ligne = ''
+        for elem in arrival:
+            ligne += "{}  {}".format(elem, unichr(38))
+        ligne = ligne[:-1]
+        ligne += r'\\'
+        fileout.write(ligne)
+    return[],[],[],[]
+     </python>
+     <r2_ref1 target="1:T2DRFO" />
+     <r2 vars="read_fic(r2_ref1, '')" />
+   </cast>
+
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 

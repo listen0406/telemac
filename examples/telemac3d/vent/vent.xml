@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="3" >
+<validation xref="case" rank="5" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -14,6 +14,97 @@
    </deco>
    <deco xref="line">
       <look colour="k" />
+   </deco>
+   <deco xref="Surface">
+      <look 
+         aspect='auto'
+         lim_y='(9.9997, 10.0006)'
+         label_x='Profil abscissa [m]'
+         fontsize_x='14'
+         label_y='Water height [m]' 
+         fontsize_y='14'
+         axes.grid="True"
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         author="A.REBAI" 
+      />
+   </deco>  
+   <deco xref="C_Surface">
+      <look 
+         label='Water height [m]'
+      />
+   </deco>  
+
+   <deco xref="Mesh_H">
+      <look 
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         author="A.REBAI" 
+      />
+   </deco>
+   <deco xref="Mesh_V">
+      <look 
+         author="A.REBAI" 
+         aspect="equal" 
+         size="(12,12)"
+         graph_title="Mesh and Bottom level"
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Z [m]'
+         fontsize_y='12'
+         y_ratio = '20'
+      />
+   </deco>
+   <deco xref="Mesh_V_zoom">
+      <look 
+         author="A.REBAI" 
+         aspect="equal" 
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Z [m]'
+         fontsize_y='12'
+         y_ratio = '20'
+      />
+   </deco>
+
+   <deco xref="Velocity_V">
+      <look 
+         aspect="equal" 
+         size="(12,12)"
+         label_x='X [m]'
+         fontsize_x='14'
+         label_y='Z [m]'
+         fontsize_y='14'
+         xticks_fontsize='12'
+         y_ratio = '20'
+      />
+   </deco>
+   <deco xref="Velocity_arrow_V">
+      <look 
+         color='gray' 
+         key="True" 
+         key_x='0.1' 
+         key_y='-0.05' 
+         key_length='0.1' 
+         key_label="0.1 m.s$^{-1}$"
+         key_color="black"
+         labelpos="S"
+         coordinates="axes"
+      />
+   </deco>
+   <deco xref="M_Velocity_contour">
+      <look 
+         cmap="jet"
+         colorbar="True"
+         levels="np.linspace(0,0.18,19)"
+         colorbar_title="Velocity [m/s]"
+         colorbar_title_fontsize="14"
+         shrink="0.65"
+         orientation="horizontal"
+         pad="0.08"
+      />
    </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,31 +148,27 @@
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
-   <plot1d xref="timeseries" type="history" config="together" time="[0:-1]" size="(12;7)" >
-      <layer vars="Z:line" extract="(250;50)" target="1:T3DRES" />
-   </plot1d>
-   <plot1d xref="timeseries_p1" type="history" config="together" time="[0:-1]" size="(12;7)" >
-      <layer vars="Z:line" extract="(250;50)#[-1]" target="1:T3DRES" />
+   <plot1d xref="img/freeSurface" type="v-section" config="oneofall" time="[0:-1]" size="(12;7)" deco='Surface'>
+      <layer vars="water depth:line" extract="(0;50)(500;50)" time="[-1]" target="1:T3DHYD"  deco='C_Surface'/>
    </plot1d>
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="mesh" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="elevation z:mesh" target="1:T3DRES" />
+   <plot2d xref="img/Mesh" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="Mesh_H">
+      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
    </plot2d>
-   <plot2d xref="mesh_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="Z:mesh" extract="(0;50)(500;50)" target="1:T3DRES"  />
+   <plot2d xref="img/MeshV" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Mesh_V">
+      <layer vars="ELEVATION:mesh" target="1:T3DRES" extract="(0;50)(500;50)"/>
    </plot2d>
-   <plot2d xref="z_map" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="Z:map" extract="[]#[-1]" target="1:T3DRES"  />
+   <plot2d xref="img/MeshV_zoom" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Mesh_V_zoom" roi="(200;-30)(300;0)">
+      <layer vars="ELEVATION:mesh" target="1:T3DRES" extract="(0;50)(500;50)"/>
    </plot2d>
-   <plot2d xref="z_map_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="Z:map" extract="(0;50)(500;50)" target="1:T3DRES"  />
+
+   <plot2d xref="img/vecVelo" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Velocity_V">
+      <layer vars="VELOCITY:vector" target="1:T3DRES" extract="(0;50)(500;50)" deco="Velocity_arrow_V"/>
    </plot2d>
-   <plot2d xref="velocityU_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="velocity U:map" extract="(450;0)(450;100)" target="1:T3DRES"  />
+   <plot2d xref="img/fieldVelo" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Velocity_V" roi="(200;-30)(300;0)">
+      <layer vars="VELOCITY:map" target="1:T3DRES" extract="(0;50)(500;50)" deco="M_Velocity_contour"/>
    </plot2d>
-   <plot2d xref="velocityV_section" type="v-section" config="oneofall" time="[-1]" size="(12;7)" >
-      <layer vars="velocity V:map" extract="(450;0)(450;100)" target="1:T3DRES"  />
-   </plot2d>
+
 </validation>

@@ -11,11 +11,12 @@
    </deco>
    <deco xref="free_surface">
       <look 
-         title="Free surface level profil along (0.0;50.0),(500.0;50.0) at $t=600.0 s$" 
-         xlabel='Profil abcissa ($m$)' 
-         ylabel='Altitude ($m$)'
-         ylim='(0., 2.6)'
-         xlim='(0., 500.)'
+         aspect='auto'
+         graph_title="Free surface level profil along (0.0;50.0),(500.0;50.0) at $t=600.0$ s" 
+         label_x='Profil abcissa (m)' 
+         label_y='Altitude (m)'
+         lim_y='(0., 2.6)'
+         lim_x='(0., 500.)'
          axes.grid="True"
          legend="False"
          legend.ncol="2"
@@ -35,16 +36,18 @@
 
    <deco xref="Bottom_contour">
       <look 
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI" 
       />
    </deco>
    
    <deco xref="contourSL">
       <look 
-         title="$t=600.0s$" 
-         title_fontsize='18'
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         graph_title="$t=600.0s$" 
+         fontsize_title='18'
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI" 
       />
    </deco>
@@ -53,7 +56,7 @@
          cmap="jet" 
          levels="np.linspace(-0.6, 0.6, 9)"
          colorbar="True"
-         title_colorbar="Free surface level $[m]$"
+         colorbar_title="Free surface level [m]"
          shrink="0.6"
          orientation="horizontal"
          pad="0.2"
@@ -62,9 +65,10 @@
 
    <deco xref="Velocity_contour">
       <look 
-         title="$t=600.0s$" 
-         title_fontsize='18'
-         set="xlabel('X $[m]$');ylabel('Y $[m]$')"
+         graph_title="$t=600.0s$" 
+         fontsize_title='18'
+         label_x='X [m]'
+         label_y='Y [m]'
          author="A.REBAI" 
       />
    </deco>
@@ -73,7 +77,7 @@
          cmap="jet" 
          levels="np.linspace(4.5, 5.5, 11)"
          colorbar="True"
-         title_colorbar="Wind intensity $[m/s]$"
+         colorbar_title="Wind intensity [m/s]"
          shrink="0.6"
          orientation="horizontal"
          pad="0.2"
@@ -90,7 +94,7 @@
          key_x='0.1' 
          key_y='-0.1' 
          key_length='5' 
-         key_label="5 $m.s^{-1}$"
+         key_label="5 m.s$^{-1}$"
          key_color="black"
          labelpos="S"
          coordinates="axes"

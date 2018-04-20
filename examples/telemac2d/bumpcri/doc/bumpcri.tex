@@ -31,6 +31,7 @@ z_f = \left\{
 \end{array}
 \right.
 \end{equation*}
+where $x$ is the longitudinal position.
 Note that the horizontal viscosity turbulent is constant and equal to zero. 
 However instead of prescribing a zero viscosity, no diffusion step could 
 have been used (keyword DIFFUSION OF VELOCITY prescribed to NO).
@@ -57,7 +58,7 @@ The initial conditions are a null velocity and an analytical solution
 The boundary conditions are:
 \begin{itemize}
 \item At the channel entrance, the flow rate is $Q = 0.6~\text{m}^3\text{s}^{-1}$ 
-(note that  $\displaystyle{q=\frac{Q}{B}}$, $B$ being the channel 
+(note that the discharge per unit length $\displaystyle{q=\frac{Q}{B}}$, $B$ being the channel 
 width and the depth is  $\displaystyle{h = z_{s}-z_{f} = 0.5~\text{m}}$, 
 with the free surface elevation $z_{s}$).
 \item At the channel outlet, the free velocity and free water level are 
@@ -84,28 +85,32 @@ equation is used for solving the propagation step (option 1).
 Furthermore the treatment of linear system is done with a wave equation. 
 To solve advection, the characteristics scheme is used for the velocities 
 (scheme 1) and the conservative PSI scheme is used for the depth (scheme 5, mandatory). 
-To finish, the implicitation coefficient for depth and velocities is equal at 1.
+To finish, the implicitation coefficients for depth and velocities are equal to 1.
 
 \section{Results}
 
 \bigskip
-From an analytical point of view, the critical depth is :
+From an analytical point of view, the critical depth ($h_c$) is :
 \begin{equation*}
 h_c=\left(\frac{q_{c}^2}{g}\right)^{1/3}
 \end{equation*}
+with $q_{c}$ the discharge per unit length at critical position 
+and $g$ is the gravitational acceleration.
 This value is obtained above the bump.
 No friction on the bottom thus allows to write the Bernoulli 
 equation between the bump and any point A of abscissa $x_A$:
 \begin{equation*}
   z_{fA}+h_{A}+ \frac{q_{A}^{2}}{2gh_{A}^{2}}=z_{fc}+E_{c}
 \end{equation*}
-where the corresponding specific water depth energy $E_c$ is:
+where $z_{fA}$, $h_{A}$, and $q_{A}$ are receptively the bottom elevation,
+the depth and the discharge per unit length at the point A.
+The corresponding specific water depth energy $E_c$ is:
 \begin{equation*}
 E_c=h_c+\frac{q_{c}^2}{2gh_c^2}=\frac{3}{2}h_c
 \end{equation*}
 Therefore, water depth $h_A$ is given analytically by:	
 \begin{equation}
-h_A^3+(z_A-z_c-E_c)h_A^2+\frac{q_{A}^2}{2g}=0
+h_A^3+(z_{fA}-z_{fc}-E_c)h_A^2+\frac{q_{A}^2}{2g}=0
 \label{t2d:bumpcri:eq:ha}
 \end{equation} 
 
@@ -126,7 +131,7 @@ and $z_{s~downstream} = - 0.094~\text{m}$.
 \bigskip
 Numerical results are compared with the analytical solution, when the 
 state flow is steady (Figure \ref{t2d:bumpflu:fig:velo}). 
-Furthermore, the computed Froude number is also compared with the 
+Furthermore, the computed Froude number ($Fr$) is also compared with the 
 analytical solution $\displaystyle F_{r}=\frac{q}{h\sqrt{gh}}$.
 The solution produced by \telemac{2d} is in close agreement with 
 the analytical solution as shown on the Figures \ref{t2d:bumpcri:fig:h} 

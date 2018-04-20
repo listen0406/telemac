@@ -223,40 +223,40 @@ def gauss_cone(a0):
 -->
 <!--plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 -->
-   <plot2d xref="img/figure_EX" config="oneofall" size="(10;10)"  set="colorbar;title('EXACT SOLUTION')" >
+   <plot2d xref="img/figure_EX" config="oneofall" size="(10;10)"  set="title('EXACT SOLUTION')" >
       <layer vars="CHARACT_STRONG:map" target="1:T2DRES" time="[0]" deco="EXACT" />
    </plot2d>
-   <plot2d xref="img/figure_SC" config="oneofall" size="(10;10)" set="colorbar;title('STRONG CHARACTERISTICS')">
+   <plot2d xref="img/figure_SC" config="oneofall" size="(10;10)" set="title('STRONG CHARACTERISTICS')">
       <layer vars="CHARACT_STRONG:map" target="1:T2DRES" time="[-1]" deco="STRCHAR"/>
    </plot2d>
-   <plot2d xref="img/figure_WC" config="oneofall" size="(10;10)" set="colorbar;title('WEAK CHARACTERISTICS')">
+   <plot2d xref="img/figure_WC" config="oneofall" size="(10;10)" set="title('WEAK CHARACTERISTICS')">
       <layer vars="CHARACT_WEAK:map" target="1:T2DRES" time="[-1]" deco="WEAKCHAR"/>
    </plot2d>
-   <plot2d xref="img/figure_ERIA" config="oneofall" size="(10;10)" set="colorbar;title('ERIA')">
+   <plot2d xref="img/figure_ERIA" config="oneofall" size="(10;10)" set="title('ERIA')">
       <layer vars="ERIA SCHEME     :map" target="1:T2DRES" time="[-1]" deco="ERIA"/>
    </plot2d>
-   <plot2d xref="img/figure_N" config="oneofall" size="(10;10)" set="colorbar;title('N')">
+   <plot2d xref="img/figure_N" config="oneofall" size="(10;10)" set="title('N')">
       <layer vars="N_SCHEME        :map" target="1:T2DRES" time="[-1]" deco="N"/>
    </plot2d>
-   <plot2d xref="img/figure_LIN" config="oneofall" size="(10;10)" set="colorbar;title('N LIPS')">
+   <plot2d xref="img/figure_LIN" config="oneofall" size="(10;10)" set="title('N LIPS')">
       <layer vars="LIMP N_SCHEME   :map" target="1:T2DRES" time="[-1]" deco="LIN"/>
    </plot2d>
-   <plot2d xref="img/figure_PSI" config="oneofall" size="(10;10)" set="colorbar;title('PSI')">
+   <plot2d xref="img/figure_PSI" config="oneofall" size="(10;10)" set="title('PSI')">
       <layer vars="PSI_SCHEME      :map" target="1:T2DRES" time="[-1]" deco="PSI" />
    </plot2d>
-   <plot2d xref="img/figure_PC_PSI1" config="oneofall" size="(10;10)" set="colorbar;title('PSI PC1')">
+   <plot2d xref="img/figure_PC_PSI1" config="oneofall" size="(10;10)" set="title('PSI PC1')">
       <layer vars="PSI_SCHEME COR1 :map" target="1:T2DRES" time="[-1]" deco="PC_PSI1"/>
    </plot2d>
-   <plot2d xref="img/figure_PC_PSI2" config="oneofall" size="(10;10)" set="colorbar;title('PSI PC2')">
+   <plot2d xref="img/figure_PC_PSI2" config="oneofall" size="(10;10)" set="title('PSI PC2')">
       <layer vars="PSI_SCHEME COR2 :map" target="1:T2DRES" time="[-1]" deco="PC_PSI2"/>
    </plot2d>
-   <plot2d xref="img/figure_PC_N1" config="oneofall" size="(10;10)" set="colorbar;title('N PC1')">
+   <plot2d xref="img/figure_PC_N1" config="oneofall" size="(10;10)" set="title('N PC1')">
       <layer vars="N_SCHEME   COR1 :map" target="1:T2DRES" time="[-1]" deco="PC_N1" />
    </plot2d>
-   <plot2d xref="img/figure_PC_N2" config="oneofall" size="(10;10)" set="colorbar;title('N PC2')">
+   <plot2d xref="img/figure_PC_N2" config="oneofall" size="(10;10)" set="title('N PC2')">
       <layer vars="N_SCHEME   COR2 :map" target="1:T2DRES" time="[-1]" deco="PC_N2" />
    </plot2d>
-   <plot2d xref="img/figure_LIPS" config="oneofall" size="(10;10)" set="colorbar;title('PSI LIPS')">
+   <plot2d xref="img/figure_LIPS" config="oneofall" size="(10;10)" set="title('PSI LIPS')">
       <layer vars="LIPS_SCHEME     :map" target="1:T2DRES" time="[-1]" deco="LIPS"/>
    </plot2d>
 </validation>

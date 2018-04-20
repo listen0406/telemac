@@ -75,7 +75,7 @@
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison between sequential TRIA 1  and sequential TRIA2 ."
          fail="checkval(v15,[1])" />
-      <!-- Just to see the difference between the two methods  --> 
+      <!-- Just to see the difference between the two methods  -->
 	  </cast>
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  -->
@@ -84,10 +84,10 @@
 
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
-   <plot2d xref="img/results" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Wave height with Non linear LTA triads transfer')" >
+   <plot2d xref="img/results" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave height with Non linear LTA triads transfer')" >
       <layer vars="WAVE HEIGHT HM0 :map" target="1:WACRES" />
    </plot2d>
-   <plot2d xref="img/results2" config="oneofall" time="[-1]" size="(12;7)" set="colorbar;title('Wave height with Non linear SPB triads transfer')" >
+   <plot2d xref="img/results2" config="oneofall" time="[-1]" size="(12;7)" set="title('Wave height with Non linear SPB triads transfer')" >
       <layer vars="WAVE HEIGHT HM0 :map" target="3:WACRES" />
    </plot2d>
 </validation>
