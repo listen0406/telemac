@@ -77,7 +77,7 @@ IMPLICITATION FOR DEPTH = 1.
 /IMPLICITATION FOR VELOCITIES = 0.6
 /IMPLICITATION FOR VELOCITIES = 1.
 /----------------------------
-/          SEDIMENT
+/          TRACER
 /----------------------------
 NUMBER OF TRACERS : 1
 NAMES OF TRACERS : 'SALINITY                        '
