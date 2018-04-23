@@ -81,6 +81,7 @@
       INTEGER JP,IFF,IP
       DOUBLE PRECISION P0O,P0N,W,SURDEUPIFREQ,B,DTETAR
       DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,KD,SURCMOUT4
+      DOUBLE PRECISION AA,BB,CC
 !
       INTRINSIC SQRT,TANH,DBLE,SINH
 !
@@ -118,11 +119,19 @@
             CG1=0.5D0*GRAVIT*SURDEUPIFREQ
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
+c$$$            DO JP=1,NPLAN
+c$$$              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
+c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+c$$$              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
+c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+c$$$            ENDDO
+! OPTIM T.Benson 
+            aa=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            bb=-CDSCUR*SQBSCMOUT4**(P0N/2)
             DO JP=1,NPLAN
-              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              cc=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=aa*cc
+              BETOTN(IP,JP)=bb*cc
             ENDDO
 !
           ENDDO
@@ -139,11 +148,19 @@
             CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
+c$$$            DO JP=1,NPLAN
+c$$$              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
+c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+c$$$              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
+c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+c$$$            ENDDO
+! OPTIM T.Benson 
+            aa=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            bb=-CDSCUR*SQBSCMOUT4**(P0N/2)
             DO JP=1,NPLAN
-              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              cc=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=aa*cc
+              BETOTN(IP,JP)=bb*cc
             ENDDO
 !
           ENDDO
