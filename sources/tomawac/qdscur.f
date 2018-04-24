@@ -119,19 +119,19 @@
             CG1=0.5D0*GRAVIT*SURDEUPIFREQ
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-c$$$            DO JP=1,NPLAN
-c$$$              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-c$$$              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-c$$$            ENDDO
+!            DO JP=1,NPLAN
+!              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
+!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+!              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
+!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+!            ENDDO
 ! OPTIM T.Benson 
-            aa=-CDSCUR*SQBSCMOUT4**(P0O/2)
-            bb=-CDSCUR*SQBSCMOUT4**(P0N/2)
+            AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
             DO JP=1,NPLAN
-              cc=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTO(IP,JP)=aa*cc
-              BETOTN(IP,JP)=bb*cc
+              CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=AA*CC
+              BETOTN(IP,JP)=BB*CC
             ENDDO
 !
           ENDDO
@@ -148,19 +148,19 @@ c$$$            ENDDO
             CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-c$$$            DO JP=1,NPLAN
-c$$$              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-c$$$              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-c$$$     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-c$$$            ENDDO
+!            DO JP=1,NPLAN
+!              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
+!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+!              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
+!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+!            ENDDO
 ! OPTIM T.Benson 
-            aa=-CDSCUR*SQBSCMOUT4**(P0O/2)
-            bb=-CDSCUR*SQBSCMOUT4**(P0N/2)
+            AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
             DO JP=1,NPLAN
-              cc=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTO(IP,JP)=aa*cc
-              BETOTN(IP,JP)=bb*cc
+              CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=AA*CC
+              BETOTN(IP,JP)=BB*CC
             ENDDO
 !
           ENDDO
