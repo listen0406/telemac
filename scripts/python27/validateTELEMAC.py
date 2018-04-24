@@ -264,7 +264,11 @@ class REPORT:
             for caseName in sorted(self.reports[repName]['core']):  # case name (could bumpflu.xml)
                for cast in self.reports[repName]['core'][caseName]['casts']:
                   line = deepcopy(emptyline)
-                  for key in cast: line[self.hkeys.index(key)] = '"' + str(cast[key]) + '"'
+                  for key in cast:
+                     if key == "graph_title":
+                        line[self.hkeys.index("title")] = '"' + str(cast[key]) + '"'
+                     else:
+                        line[self.hkeys.index(key)] = '"' + str(cast[key]) + '"'
                   line[self.hkeys.index('file')] = caseName
                   line[self.hkeys.index('path')] = path.dirname(self.reports[repName]['core'][caseName]['file'])
                   line[self.hkeys.index('duration')] = str(self.reports[repName]['core'][caseName]['duration'])
@@ -479,9 +483,11 @@ which means that, for instance:
       import matplotlib.pyplot as plt
 
       plt.switch_backend('agg')
-      from mayavi import mlab
-
-      mlab.options.offscreen = True
+      try:
+         from mayavi import mlab
+         mlab.options.offscreen = True
+      except ImportError:
+         pass
 
    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
    # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
