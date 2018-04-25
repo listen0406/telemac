@@ -28,7 +28,7 @@ try:
     from MEDLoader import *
     ML_AVAIL = True
 except ImportError:
-    print( "MEDLaoder unavailable boundary elements will "\
+    print( "MEDLoader unavailable boundary elements will "\
           + "not be added when converting to MED" )
     print( "Install MEDLoader or run inside a salome shell" )
     ML_AVAIL = False
