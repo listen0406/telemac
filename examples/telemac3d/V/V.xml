@@ -107,19 +107,7 @@
          pad="0.07"
       />
    </deco>  
-   <deco xref="M_Vel_p_contour">
-      <look 
-         cmap="jet"
-         extend="both"
-         colorbar="True"
-         colorbar_title="Velocity W [m/s]"
-         colorbar_fontsize_title="14"
-         shrink="0.6"
-         orientation="horizontal"
-         pad="0.07"
-      />
-   </deco>  
-   <deco xref="M_Vel_t_contour">
+   <deco xref="M_Vel_contour">
       <look 
          cmap="jet"
          extend="both"
@@ -137,18 +125,23 @@
 -->
    <action xref="1"
        do="translate;run;cas;princi"
-       code="telemac3d" target="t3d_V_prism.cas"
+       code="telemac3d" target="t3d_V_tetra.cas"
        title="V scalar mode"
    />
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
-       code="telemac3d" target="t3d_V_prism.cas"
+       code="telemac3d" target="t3d_V_tetra.cas"
        title="V parallel mode"
    />
    <action xref="3"
        do="translate;run;cas;princi"
-       code="telemac3d" target="t3d_V_tetra.cas"
+       code="telemac3d" target="t3d_V_prism.cas"
        title="V scalar mode"
+   />
+   <action xref="4"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac3d" target="t3d_V_prism.cas"
+       title="V parallel mode"
    />
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -173,6 +166,27 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[1.E-15])" />
    </cast>
+   <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
+      <v10 vars=":map" target="3:T3DRES" />
+      <v11 vars=":map" target="f3d_V_prism.slf" />
+      <v12 vars="mapdiff(v10,v11)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v12,[1.E-15])" />
+   </cast>
+   <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
+      <v13 vars=":map" target="4:T3DRES" />
+      <v14 vars=":map" target="f3d_V_prism.slf" />
+      <v15 vars="mapdiff(v13,v14)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v15,[1.E-15])" />
+   </cast>
+   <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
+      <v16 vars=":map" target="3:T3DRES" />
+      <v17 vars=":map" target="4:T3DRES" />
+      <v18 vars="mapdiff(v16,v17)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v18,[1.E-15])" />
+   </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
@@ -193,32 +207,32 @@
       <layer vars="elevation Z:mesh" target="1:T3DRES" extract="(250;0)(250;100)"/>
    </plot2d>
 
-   <plot2d xref="img/init_T_prism" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="temperature:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
-   </plot2d>
-   <plot2d xref="img/end_T_prism" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="temperature:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
-   </plot2d>
-
    <plot2d xref="img/init_T_tetra" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="temperature:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
+      <layer vars="temperature:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
    <plot2d xref="img/end_T_tetra" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="temperature:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
+      <layer vars="temperature:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
 
-   <plot2d xref="img/init_V_prism" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="VELOCITY W:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_p_contour"/>
+   <plot2d xref="img/init_T_prism" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
+      <layer vars="temperature:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
-   <plot2d xref="img/end_V_prism" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="VELOCITY W:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_p_contour"/>
+   <plot2d xref="img/end_T_prism" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
+      <layer vars="temperature:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Temperature_contour"/>
    </plot2d>
 
    <plot2d xref="img/init_V_tetra" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
-      <layer vars="VELOCITY W:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_t_contour"/>
+      <layer vars="VELOCITY W:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
    </plot2d>
    <plot2d xref="img/end_V_tetra" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
-      <layer vars="VELOCITY W:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_t_contour"/>
+      <layer vars="VELOCITY W:map" target="1:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
+   </plot2d>
+
+   <plot2d xref="img/init_V_prism" config="oneofall" size="(10;15)" type="v-section" time="[0]" deco="Temperature_contour_init" >
+      <layer vars="VELOCITY W:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
+   </plot2d>
+   <plot2d xref="img/end_V_prism" config="oneofall" size="(10;15)" type="v-section" time="[-1]" deco="Temperature_contour_end" >
+      <layer vars="VELOCITY W:map" target="3:T3DRES" extract="(250;0)(250;100)" deco="M_Vel_contour"/>
    </plot2d>
 
 </validation>
