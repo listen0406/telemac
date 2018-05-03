@@ -340,17 +340,15 @@
      &                      AUXIL,NPSPE,ISTAT)
               CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
               CLOSE(ID,STATUS='DELETE')
-            ENDDO
-          ENDIF
-          IF (NAMSPE(1:1).NE.' ') THEN
-            DO ILEO=1,NLEO
               DO JF=1,NF
                 F_INTF(ILEO,JF)=0.D0
                 DO K=1,NPLAN
                   F_INTF(ILEO,JF)=F_INTF(ILEO,JF)+AUXIL(K,JF)*DTETAR
                 ENDDO
               ENDDO
-            ENDDO 
+            ENDDO
+          ENDIF
+          IF (NAMSPE(1:1).NE.' ') THEN
             DO JF=1,NF
               WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
      &             (F_INTF(ILEO,JF),ILEO=1,NLEO)
@@ -373,6 +371,7 @@
         ENDIF
         IF (NAMSPE(1:1).NE.' ') THEN
           DO ILEO=1,NLEO
+            II=NOLEO(ILEO)
             DO JF=1,NF
               F_INTF(ILEO,JF)=0.D0
               DO K=1,NPLAN
