@@ -190,7 +190,7 @@ class ApiModule(object):
         # Running partitionning step if in parallel
         if self.ncsize > 1:
             if self.rank == 0:
-                self.paritionning_step()
+                self.partitionning_step()
             self.comm.Barrier()
 
     @property
@@ -214,7 +214,7 @@ class ApiModule(object):
             raise SystemExit
         self._error = 0
 
-    def paritionning_step(self):
+    def partitionning_step(self):
         """
            Partition function
            It will run partel for the files that needs to be split
