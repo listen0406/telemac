@@ -21,6 +21,8 @@
 # ======================================================================
 
 """
+Script to test reading and writting a test case with eficas
+then comparing the two runs
 """
 # Modules Python
 from __future__ import absolute_import
@@ -34,31 +36,27 @@ import re
 
 # Modules Eficas
 try:
-  import Telemac.prefs
-except:
-  print("Add the path to eficas to PYTHONPATH")
-if hasattr(Telemac.prefs,'encoding'):
-   # Hack pour changer le codage par defaut des strings
-   import sys
-   reload(sys)
-   sys.setdefaultencoding(prefs.encoding)
-   del sys.setdefaultencoding
-   # Fin hack
-
-
-from InterfaceQT4 import eficas_go
+    import Telemac.prefs
+except ImportError as excp:
+    print("Add the path to eficas to PYTHONPATH")
+if hasattr(Telemac.prefs, 'encoding'):
+    # Hack pour changer le codage par defaut des strings
+    import sys
+    reload(sys)
+    sys.setdefaultencoding(prefs.encoding)
+    del sys.setdefaultencoding
+    # Fin hack
 
 from PyQt5.QtWidgets import QApplication
 
-class bcolors:
-        HEADER = '\033[95m'
-        OKBLUE = '\033[94m'
-        OKGREEN = '\033[92m'
-        WARNING = '\033[93m'
-        FAIL = '\033[91m'
-        ENDC = '\033[0m'
-        BOLD = '\033[1m'
-        UNDERLINE = '\033[4m'
+HEADER = '\033[95m'
+OKBLUE = '\033[94m'
+OKGREEN = '\033[92m'
+WARNING = '\033[93m'
+FAIL = '\033[91m'
+ENDC = '\033[0m'
+BOLD = '\033[1m'
+UNDERLINE = '\033[4m'
 
 PREFIX = {'telemac2d':'t2d',
           'telemac3d':'t3d',
@@ -72,31 +70,57 @@ def clean_up_diff(cas_file, eficas_cas_file, tmp_diff):
     Remove obsolete lines from diff
     """
     new_diff = []
-    with open(tmp_diff,'r') as fle:
+    with open(tmp_diff, 'r') as fle:
         for line in fle:
             if cas_file in line or \
                eficas_cas_file in line or\
                'mpirun' in line or \
                '---' in line or \
-               re.match('[0-9]+(,[0-9]*)?[ca][0-9]+(,[0-9]*)?',line):
+               re.match('[0-9]+(,[0-9]*)?[ca][0-9]+(,[0-9]*)?', line):
                 continue
             new_diff.append(line)
 
     return new_diff
 
+def read_write_eficas(module, steering_file, eficas_steering):
+    """
+    Import a steergin file in Eficas and save it back
 
-def validate_catalog(module, val_folder, rootDir, leger, lng=''):
-    sys.argv = ['reecrit_cas_en_comm.py']
-    app = QApplication(sys.argv)
-    print(" "*2,"~> For module",val_folder)
-    examples_dir = path.join(rootDir,'examples',val_folder)
-    output_dir = path.join(rootDir,'examples','eficas')
+    @param module Name of the telemac-mascaret module
+    @param steering_file Name of the steering file
+    @param eficas_file Name of the steering file written by Eficas
+    """
+    from InterfaceQT4.eficas_go import getEficasSsIhm
+    code = 'TELEMAC'
+    my_eficas = getEficasSsIhm(code=code, versionCode=module)
+
+    handler = my_eficas.fileOpen(steering_file)
+    if not handler:
+        raise Exception(steering_file, "Eficas crashed")
+    if not handler.isJdcValid():
+        report = handler.getJdcRapport()
+        raise Exception(steering_file, report)
+
+    handler.fileSaveAs(eficas_steering)
+
+def validate_catalog(module, val_folder, root_dir, light, lng=''):
+    """
+    Validate a given Catalog for a given module
+
+    @param module Name of the module
+    @param val_folder Path for the folder containing the examples (Telemac tree)
+    @param root_dir Telemac root path
+    @param light Specify eficas output if true light output
+    """
+    print(" "*2, "~> For module", val_folder)
+    examples_dir = path.join(root_dir, 'examples', val_folder)
+    output_dir = path.join(root_dir, 'examples', 'eficas')
 
     crashed = []
     different = []
     for example in sorted(listdir(examples_dir)):
     #for example in ['Negretti2D']:
-        example_dir = path.join(examples_dir,example)
+        example_dir = path.join(examples_dir, example)
         chdir(example_dir)
         for case in sorted(listdir(example_dir)):
             if case.endswith('.cas') and \
@@ -107,9 +131,9 @@ def validate_catalog(module, val_folder, rootDir, leger, lng=''):
                 # Adding lang extension (.fr for translated french case)
                 ext_lang = '.fr' if lng == 'fr' else ''
                 mycase = case + ext_lang
-                print(" "*6,"~> For test case ",mycase)
+                print(" "*6, "~> For test case ", mycase)
 
-                root, ext = path.splitext(case)
+                root, _ = path.splitext(case)
                 if lng == 'fr':
                     lang = 'fr'
                     ori = "_ori_fr"
@@ -117,41 +141,44 @@ def validate_catalog(module, val_folder, rootDir, leger, lng=''):
                     lang = ''
                     ori = "_ori"
                 ori_case = root + ori + ".cas"
-                if leger:
+                if light:
                     eficas_case = root + ori +"_reecrit.Lcas"
                 else:
                     eficas_case = root + ori +"_reecrit.cas"
 
                 run_log = ori_case+".log"
                 run_eficas_log = eficas_case+".log"
-                tmp_diff_file = path.join(output_dir,"tmp_"+root+'.log')
+                tmp_diff_file = path.join(output_dir, "tmp_"+root+'.log')
 
                 # Creating a temporary case file with &ETA at the end
                 shutil.copyfile(mycase, ori_case)
-                with open(ori_case,'a') as fle:
+                with open(ori_case, 'a') as fle:
                     fle.write('\n&ETA\n')
 
                 # Import and export in eficas
                 try:
-                    eficas_go.lance_eficas_ssIhm_reecrit(code='TELEMAC',
-                        fichier = ori_case,
-                        ou = '.',
-                        cr=False,
-                        leger=leger,
-                        langue=lang)
+                    read_write_eficas(module, ori_case, eficas_case)
                 except Exception as e:
                     print(e)
                     crashed.append(mycase)
-                    print(" "*8+bcolors.FAIL+"FAILED"+bcolors.ENDC)
+                    print(" "*8+FAIL+"FAILED"+ENDC)
                     print(" "*8+"Crashed in eficas")
                     continue
 
                 # Running original case
-                cmd = "%s.py %s --use-link -w %s > %s"%(module, ori_case, ori_case+"_dir", run_log)
+                cmd = "%s.py %s --use-link -w %s > %s"%(module,
+                                                        ori_case,
+                                                        ori_case+"_dir",
+                                                        run_log)
+                print(cmd)
                 system(cmd)
 
                 # Running eficas case
-                cmd = "%s.py %s --use-link -w %s > %s"%(module, eficas_case, eficas_case+"_dir", run_eficas_log)
+                cmd = "%s.py %s --use-link -w %s > %s"%(module,
+                                                        eficas_case,
+                                                        eficas_case+"_dir",
+                                                        run_eficas_log)
+                print(cmd)
                 system(cmd)
 
                 # Creating diff file
@@ -162,7 +189,7 @@ def validate_catalog(module, val_folder, rootDir, leger, lng=''):
                 new_diff = clean_up_diff(ori_case, eficas_case, tmp_diff_file)
                 if new_diff != []:
                     different.append(case)
-                    print(" "*8+bcolors.FAIL+"FAILED"+bcolors.ENDC)
+                    print(" "*8+FAIL+"FAILED"+ENDC)
                     print(" "*8+"Diff in steering case")
                     continue
 
@@ -178,14 +205,19 @@ def validate_catalog(module, val_folder, rootDir, leger, lng=''):
                 shutil.rmtree(eficas_case+"_dir")
 
                 # Passed the test case
-                print(" "*8+bcolors.OKGREEN+"PASSED"+bcolors.ENDC)
+                print(" "*8+OKGREEN+"PASSED"+ENDC)
 
     if crashed != []:
-        print("The following test in",val_folder," crashed in eficas:",crashed)
+        print("The following test in", val_folder,
+              " crashed in eficas:", crashed)
     if different != []:
-        print("The following test in",val_folder," have a difference with normal run:",different)
+        print("The following test in", val_folder,
+              " have a difference with normal run:", different)
 
-if __name__ == "__main__":
+def main():
+    """
+    main function
+    """
     parser = ArgumentParser()
     parser.add_argument(\
        "-m", "--module",
@@ -195,21 +227,21 @@ if __name__ == "__main__":
        "-f", "--folder",
        dest="folder",
        default='',
-       help="specify in which example folder to run the eficas validation (Default the module one)")
+       help="specify in which example folder to run the eficas \
+             validation (Default the module one)")
     parser.add_argument(\
        "-l", "--light",
-       action='store_true',
+       action='store_false',
        dest="light",
        help="Have eficas export steering file in light format")
     parser.add_argument(\
-       "-r", "--root_dir",dest="root_dir",default='',
-       help="specify the root, default is taken from config file" )
+       "-r", "--root_dir", dest="root_dir", default='',
+       help="specify the root, default is taken from config file")
     parser.add_argument(\
-       "--lng",dest="lng",default='ang',
-       help="specify the language in which the test cases are" )
+       "--lng", dest="lng", default='ang',
+       help="specify the language in which the test cases are")
 
     args = parser.parse_args()
-    # Testing Telemac2d english test cases
     if args.root_dir == '':
         root_dir = environ['HOMETEL']
     else:
@@ -217,5 +249,11 @@ if __name__ == "__main__":
     if args.folder == '':
         args.folder = args.module
 
+    validate_catalog(args.module,
+                     args.folder,
+                     root_dir,
+                     light=args.light,
+                     lng=args.lng)
 
-    validate_catalog(args.module, args.folder, root_dir, leger=args.light, lng=args.lng)
+if __name__ == "__main__":
+    main()
