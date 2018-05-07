@@ -225,7 +225,7 @@ def checkval(a0, eps, norm='linf'):
       if err >= EPS[ivar]:
          print(" " * 12 + "Epsilon reached" + str(EPS[ivar]))
          value = True
-   return value
+   return value and (not force_success)
 
 
 # _____                           __________________________________
