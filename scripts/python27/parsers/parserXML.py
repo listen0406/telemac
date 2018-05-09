@@ -1910,6 +1910,12 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
                if var in ['fail', 'warn', 'value']:
                   r = eval(cast.tasks['return'][var])
                   report.update({var: r})
+                  print( '        - cast: '+var+' = '+repr(r)+' ( expression: '+cast.tasks['return'][var]+' )' )
+                  # if epsilon was reached then we crash
+                  if var in ['fail'] and r:
+                     raise Exception([{'name':'runXML',
+                                       'msg':'Epsilon was reached for the test case with "'\
+                                             + cast.tasks['return'][var] + '"'}])  # only one item here
                   print('        - cast: ' + var + ' = ' + repr(r) + ' ( expression: ' + cast.tasks['return'][
                      var] + ' )')
                else:
@@ -2098,6 +2104,8 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
                   if typeSave[4:6] == '2d':
                      save.tasks['deco'] = decoDefault2D
                   if typeSave[4:6] == '3d':
+                     if not MAYAVI_AVAIL:
+                        return
                      save.tasks['deco'] = decoDefault3D
             # > at the layer level
             if type(save.tasks[namex][index]['deco']) == type(''):
@@ -2185,6 +2193,8 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
             if typeSave[4:6] == "2d":
                figure = Dumper2D(caster, task)
             if typeSave[4:6] == "3d":
+               if not MAYAVI_AVAIL:
+                  return
                figure = Dumper3D(caster, task)
 
             for layer, cfgs in zip(task["layers"], cfglist.split(';')):
@@ -2385,9 +2395,14 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
                elif plot.tasks['xref'] in dc.dids['deco']:
                   plot.tasks['deco'] = dc.dids['deco'][plot.tasks['xref']]
                else:
-                  if typePlot[4:6] == '1d': plot.tasks['deco'] = {}  # {'look':[decoDefault1D]}
-                  if typePlot[4:6] == '2d': plot.tasks['deco'] = decoDefault2D
-                  if typePlot[4:6] == '3d': plot.tasks['deco'] = decoDefault3D
+                  if typePlot[4:6] == '1d':
+                     plot.tasks['deco'] = {}  # {'look':[decoDefault1D]}
+                  if typePlot[4:6] == '2d':
+                     plot.tasks['deco'] = decoDefault2D
+                  if typePlot[4:6] == '3d':
+                     if not MAYAVI_AVAIL:
+                        return
+                     plot.tasks['deco'] = decoDefault3D
             # > at the layer level
             if type(plot.tasks[namex][index]['deco']) == type(''):
                if plot.tasks[namex][index]['deco'] != '':
@@ -2408,6 +2423,8 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
                   if typePlot[4:6] == '2d':
                      plot.tasks[namex][index]['deco'] = decoDefault2D
                   if typePlot[4:6] == '3d':
+                     if not MAYAVI_AVAIL:
+                        return
                      plot.tasks[namex][index]['deco'] = decoDefault3D
 
          plot.update(plot.tasks)
@@ -2473,6 +2490,8 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
             elif typePlot[4:6] == "2d":
                figure = Figure2D(caster, draw)
             elif typePlot[4:6] == "3d":
+               if not MAYAVI_AVAIL:
+                  return
                figure = Figure3D(caster, draw)
 
             display = False
