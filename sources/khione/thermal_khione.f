@@ -413,7 +413,7 @@
 !  HOUR ANGLE AT SUNRISE, RADIANS  (4.9)
       HSS = ACOS( -TAN(PHS) * TAN(DELTA) )
       IF (HSS.LT.0.0) THEN
-         HSS=-HSS
+        HSS=-HSS
       ENDIF
 !  SUN SET, HRS  (4.11)
       HSET = 12. + HSS * 12. / PI - (PI - ALPHS) / PI * 12.0
@@ -476,7 +476,7 @@
 
       IF (IW.EQ.0) THEN  ! IF ALBE = 0, "OPEN WATER" CONDITIONS
         IF (PHCL.EQ.0.) THEN
-         PHRR=0.
+          PHRR=0.
         ELSE  ! ESTIMATE REFLECTIVITY OF OPEN WATER SURFACE
           ! (4.25) - CLOUDINESS RATIO
           CR = AMAX1(REAL(1. - PHRI / PHCL),0.0)

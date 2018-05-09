@@ -10,11 +10,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-         IMPLICIT NONE
-         CONTAINS
-!      ***********************
-       SUBROUTINE HANDLE_WEIRS
-!      ***********************
+        IMPLICIT NONE
+        CONTAINS
+!     ***********************
+      SUBROUTINE HANDLE_WEIRS
+!     ***********************
 !
      &        (NAMESEU, NPARTS, KNOGL, NPOIN2)
 !

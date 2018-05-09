@@ -106,10 +106,10 @@
 !-----------------------------------------------------------------------
 !
       DO J=1,NPOIN
-         DO K = 1, PRO_MAX(J)
+        DO K = 1, PRO_MAX(J)
           !REMOVES NUMERIC INSTABILITIES
-           RET =  CVSP_CHECK_F(J,K,'INIT_CVSP_MAIN:  ')
-         ENDDO
+          RET = CVSP_CHECK_F(J,K,'INIT_CVSP_MAIN:  ')
+        ENDDO
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -191,7 +191,7 @@
         IF ((PRO_MAX(J).GT.PRO_MAX_MAX/4*3).OR.
      &       (PRO_MAX_MAX-PRO_MAX(J).LT.8*NSICLA)) THEN
               DO K = 1, PRO_MAX(J)
-               !REMOVES NUMERIC INSTABILITIES
+                !REMOVES NUMERIC INSTABILITIES
                 RET =  CVSP_CHECK_F(J,K,' Before DP:   ')
               ENDDO
               CALL CVSP_COMPRESS_DP(J, 1.0D-5)

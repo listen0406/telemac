@@ -56,32 +56,32 @@
 !-----------------------------------------------------------------------
 !
       DO I=1,NSICLA
-         ASUM = AVAIL(J,K,I) + ASUM
-         IF ((AVAIL(J,K,I)>1.D0+ZERO)) THEN
-            IF(CP) WRITE(LU,*) 
-     &        'CVSP CL: AVAIL>1: WARN,LT,Pnt_J;Lay_K;F_I;%: '
-     &        ,SOMETEXT,LT,JG,K,I,PRO_F(J,K,I)
-         ENDIF
+        ASUM = AVAIL(J,K,I) + ASUM
+        IF ((AVAIL(J,K,I)>1.D0+ZERO)) THEN
+          IF(CP) WRITE(LU,*)
+     &      'CVSP CL: AVAIL>1: WARN,LT,Pnt_J;Lay_K;F_I;%: '
+     &      ,SOMETEXT,LT,JG,K,I,PRO_F(J,K,I)
+        ENDIF
 !
-         IF ((AVAIL(J,K,I)<0.D0-ZERO)) THEN
-            IF(CP) WRITE(LU,*) 
-     &        'CVSP CL: AVAIL<0: WARN,LT,Pnt_J;Lay_K;F_I;%: '
-     &        ,SOMETEXT,LT,JG,K,I,PRO_F(J,K,I)
-         ENDIF
+        IF ((AVAIL(J,K,I)<0.D0-ZERO)) THEN
+          IF(CP) WRITE(LU,*)
+     &      'CVSP CL: AVAIL<0: WARN,LT,Pnt_J;Lay_K;F_I;%: '
+     &      ,SOMETEXT,LT,JG,K,I,PRO_F(J,K,I)
+        ENDIF
       ENDDO
 !
       IF (ABS(ASUM-1.0D0)>ZERO) THEN
-         IF ((ABS(ASUM-1.0D0)>1.D-6).AND.(ASUM.GT.0.D0)) THEN
-            DO I=1,NSICLA
-               AVAIL(J,K,I) = AVAIL(J,K,I) / ASUM
-            END DO
-            IF (LT.GT.0) THEN
-               IF(CP) WRITE(LU,*) 
-     &            'CVSP CL: |SUM_ERR|: WARN,LT,J;K;SUM: '
-     &            ,SOMETEXT,LT,JG,K,ASUM
-           RET = .FALSE.
-            ENDIF
-         ENDIF
+        IF ((ABS(ASUM-1.0D0)>1.D-6).AND.(ASUM.GT.0.D0)) THEN
+          DO I=1,NSICLA
+            AVAIL(J,K,I) = AVAIL(J,K,I) / ASUM
+          END DO
+          IF (LT.GT.0) THEN
+             IF(CP) WRITE(LU,*)
+     &          'CVSP CL: |SUM_ERR|: WARN,LT,J;K;SUM: '
+     &          ,SOMETEXT,LT,JG,K,ASUM
+          RET = .FALSE.
+          ENDIF
+        ENDIF
       END IF
 
 
@@ -97,10 +97,9 @@
 !-----------------------------------------------------------------------
 !
         IF (RET.EQV..FALSE.) THEN
-           RET = CVSP_CHECK_L(J,K,'ReCheck   ')
+          RET = CVSP_CHECK_L(J,K,'ReCheck   ')
         ENDIF
 !
 !-----------------------------------------------------------------------
       RETURN
       END FUNCTION CVSP_CHECK_L
-

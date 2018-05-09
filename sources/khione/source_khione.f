@@ -134,20 +134,19 @@
 !
         DO I=1,NPOIN
 
-         VELMAG = SQRT(U%R(I)**2 + V%R(I)**2)
-         IF (ANFEM%R(I).GT.0.5) THEN   ! consider ice effects
-             DH = 2.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
-!!             CALL FHC_KHIONE(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
-         ELSE   ! no ice effects
-             DH = 4.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
-!!             CALL FHC_KHIONE(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
-         ENDIF
+          VELMAG = SQRT(U%R(I)**2 + V%R(I)**2)
+          IF (ANFEM%R(I).GT.0.5) THEN   ! consider ice effects
+            DH = 2.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
+!!          CALL FHC_KHIONE(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
+          ELSE   ! no ice effects
+            DH = 4.0*HPROP%R(I)  ! subject to htmin, used to calc hwin
+!!          CALL FHC_KHIONE(HWIN,DH,VELMAG,TN%ADR(IND_T)%P%R(I))
+          ENDIF
 
-         PHIWI%R(I) = -HWIN*(TN%ADR(IND_T)%P%R(I)-TMELT)
+          PHIWI%R(I) = -HWIN*(TN%ADR(IND_T)%P%R(I)-TMELT)
 
 !         TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
 !     &  CONSTSS*PHIWI%R(I)*(ANFEM%R(I))/ MAX(HPROP%R(I),EPS)
-
 
 !   COEF FOR IMPLICITE
 !         TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I) +
@@ -158,7 +157,6 @@
 !         TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) -
 !     &   CONSTSS*ANFEM%R(I)*HWIN*TMELT/
 !     &   MAX(HPROP%R(I),EPS)
-
         ENDDO
 !
       ENDIF

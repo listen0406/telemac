@@ -61,7 +61,7 @@
 !
 !     INITIALISATION
 !
-      calledby_t2d = .FALSE.
+      CALLEDBY_T2D = .FALSE.
 
 !      _____________________________________________________________________
 !     /________ calculation of Node-areas for all nodes of grid ___________/

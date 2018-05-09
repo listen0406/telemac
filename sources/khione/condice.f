@@ -153,15 +153,15 @@
 !      CASENAME2 = 'OUT'
 !      KN2 = 0
 !      DO 11 I = LEN(CASENAME2), 1, -1
-!	      IF ( CASENAME2(I:I) .NE. ' ' ) THEN
-!	         GOTO 21
-!	      ELSE
-!	         KN2 = KN2 + 1
-!	      END IF
-!  11	CONTINUE
-!  21	CONTINUE
+!       IF ( CASENAME2(I:I) .NE. ' ' ) THEN
+!          GOTO 21
+!       ELSE
+!          KN2 = KN2 + 1
+!       END IF
+!  11 CONTINUE
+!  21 CONTINUE
 !
-! 	   INQUIRE ( FILE = CASENAME2(1:KN2), EXIST = LG )
+!      INQUIRE ( FILE = CASENAME2(1:KN2), EXIST = LG )
 !
 !      IF ( .NOT. LG ) THEN
 !        WRITE(*,*) '"OUT" FOLDER DOES NOT EXIST UNDER CASE NAME'
@@ -171,27 +171,27 @@
 !      FNAME = 'R'
 !      DO I = LEN(FNAME),1,-1
 !       IF(FNAME(I:I).NE.'') THEN
-!	       DO J=2,1000
+!        DO J=2,1000
 !          K=J-1
 !          IF (K.LT.10) THEN
 !             J1=48
-!	            J2=48
+!             J2=48
 !             J3=K+48
 !          ELSEIF (K.LT.100) THEN
-!	            J1=48
-!	            J2=K/10+48
+!             J1=48
+!             J2=K/10+48
 !             J3=K-K/10*10+48
 !          ELSE
-!	            J1=K/100+48
-!	            J2=(K-K/100*100)/10+48
-!	            J3=MOD(K,10)+48
+!             J1=K/100+48
+!             J2=(K-K/100*100)/10+48
+!             J3=MOD(K,10)+48
 !          END IF
 !          NSERIAL = CHAR(J1)//CHAR(J2)//CHAR(J3)
 !!         HDWFILE(J)='\OUT\'//FNAME(1:I)//NSERIAL//'.HDW'
 !          PLTFILE(J)='OUT\'//FNAME(1:I)//NSERIAL//'.PLT'
 !!         HOTFILE(J)='\OUT\'//FNAME(1:I)//NSERIAL//'.HOT'
 !!         STRFILE(J)='\OUT\'//FNAME(1:I)//NSERIAL//'.STR'
-!!	        PROFILE(J)='\OUT\'//FNAME(1:I)//NSERIAL//'.DAT'
+!!         PROFILE(J)='\OUT\'//FNAME(1:I)//NSERIAL//'.DAT'
 !         ENDDO
 !       ENDIF
 !      ENDDO

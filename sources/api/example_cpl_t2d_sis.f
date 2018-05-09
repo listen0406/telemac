@@ -1,4 +1,4 @@
-      SUBROUTINE example_cpl_t2d_sis()
+      SUBROUTINE EXAMPLE_CPL_T2D_SIS()
       USE API_INTERFACE
       USE API_INSTANCE_SIS
       USE API_INSTANCE_T2D
@@ -217,5 +217,4 @@
 #endif
         ENDIF
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        END SUBROUTINE example_cpl_t2d_sis
-
+        END SUBROUTINE EXAMPLE_CPL_T2D_SIS

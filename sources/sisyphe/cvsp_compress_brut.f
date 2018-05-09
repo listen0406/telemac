@@ -97,64 +97,64 @@
       SECHIGHT = M / (NEWPRO_MAX - 1)
       SECHIGHT = MAX(SECHIGHT,FDM(1))
       NEWPRO_MAX=INT(M/SECHIGHT+1)
-      NEWPRO_MAX=max(2,NEWPRO_MAX)
+      NEWPRO_MAX=MAX(2,NEWPRO_MAX)
       SECHIGHT = M / (NEWPRO_MAX - 1)
 !
 !VERY THIN SECTION
       IF (M.LE.SECHIGHT) THEN
-         NEWPRO_MAX = 3
-         Z_LOW  = L
-         Z_HIGH = H
-            DO I = 1, NSICLA
-              PRO_DNEW(1,I) = L
-              PRO_DNEW(2,I) = L
-              PRO_DNEW(3,I) = H
-            ENDDO
-         IF (M.GT.0.D0) THEN
-            DUMMY=CVSP_INTEGRATE_VOLUME(J,1,Z_HIGH,Z_LOW,T1%R)/
-     &            (Z_HIGH-Z_LOW)
-            DO I = 1, NSICLA
-               PRO_FNEW(1,I) = T1%R(I) / SECHIGHT
-               PRO_FNEW(2,I) = T1%R(I) / SECHIGHT
-               PRO_FNEW(3,I) = T1%R(I) / SECHIGHT
-            ENDDO
-         ELSE
-            DO I = 1, NSICLA
-               PRO_FNEW(1,I) = 1.D0 / NSICLA
-               PRO_FNEW(2,I) = 1.D0 / NSICLA
-               PRO_FNEW(3,I) = 1.D0 / NSICLA
-            ENDDO
-         ENDIF
+        NEWPRO_MAX = 3
+        Z_LOW  = L
+        Z_HIGH = H
+        DO I = 1, NSICLA
+          PRO_DNEW(1,I) = L
+          PRO_DNEW(2,I) = L
+          PRO_DNEW(3,I) = H
+        ENDDO
+        IF (M.GT.0.D0) THEN
+          DUMMY=CVSP_INTEGRATE_VOLUME(J,1,Z_HIGH,Z_LOW,T1%R)/
+     &          (Z_HIGH-Z_LOW)
+          DO I = 1, NSICLA
+            PRO_FNEW(1,I) = T1%R(I) / SECHIGHT
+            PRO_FNEW(2,I) = T1%R(I) / SECHIGHT
+            PRO_FNEW(3,I) = T1%R(I) / SECHIGHT
+          ENDDO
+        ELSE
+          DO I = 1, NSICLA
+            PRO_FNEW(1,I) = 1.D0 / NSICLA
+            PRO_FNEW(2,I) = 1.D0 / NSICLA
+            PRO_FNEW(3,I) = 1.D0 / NSICLA
+          ENDDO
+        ENDIF
 !
-!LESS THIN SECTIONS
+!     LESS THIN SECTIONS
       ELSE
-         DO K = 1, NEWPRO_MAX
-            PRO_DNEW(K,1) = (K-1)*SECHIGHT + PRO_D(J,1,1)
-            Z_LOW  = PRO_DNEW(K,1) - 0.5D0*SECHIGHT
-            Z_HIGH = PRO_DNEW(K,1) + 0.5D0*SECHIGHT
-            IF(K.EQ.1)  Z_LOW = L
-            IF(K.EQ.NEWPRO_MAX) Z_HIGH = H
-            DUMMY=CVSP_INTEGRATE_VOLUME(J,1,Z_HIGH,Z_LOW,T1%R)/
-     &            SECHIGHT
-            DO I = 1, NSICLA
-               PRO_DNEW(K,I) = (K-1)*SECHIGHT + PRO_D(J,1,1)
-               IF (Z_HIGH-Z_LOW.LE.ZERO) THEN
-                  PRO_FNEW(K,I) = 1.D0 / NSICLA
-               ELSE
-                  PRO_FNEW(K,I) = T1%R(I) / SECHIGHT
-               ENDIF
+        DO K = 1, NEWPRO_MAX
+          PRO_DNEW(K,1) = (K-1)*SECHIGHT + PRO_D(J,1,1)
+          Z_LOW  = PRO_DNEW(K,1) - 0.5D0*SECHIGHT
+          Z_HIGH = PRO_DNEW(K,1) + 0.5D0*SECHIGHT
+          IF(K.EQ.1)  Z_LOW = L
+          IF(K.EQ.NEWPRO_MAX) Z_HIGH = H
+          DUMMY=CVSP_INTEGRATE_VOLUME(J,1,Z_HIGH,Z_LOW,T1%R)/
+     &          SECHIGHT
+          DO I = 1, NSICLA
+            PRO_DNEW(K,I) = (K-1)*SECHIGHT + PRO_D(J,1,1)
+            IF (Z_HIGH-Z_LOW.LE.ZERO) THEN
+              PRO_FNEW(K,I) = 1.D0 / NSICLA
+            ELSE
+              PRO_FNEW(K,I) = T1%R(I) / SECHIGHT
+            ENDIF
 !
-!UPPER AND LOWER SECTIONS ARE ONLY HALF STRENGTH
-               IF(K.EQ.1) PRO_FNEW(K,I) = PRO_FNEW(K,I)*2
-               IF(K.EQ.NEWPRO_MAX) PRO_FNEW(K,I) = PRO_FNEW(K,I)*2
-               IF (PRO_FNEW(K,I).GE.1.0D0) THEN
-                  IF(CP) PRINT*,'JKI,F,SECHIGHT,M,NEWPMAX',
-     &            J,K,I,PRO_FNEW(K,I),SECHIGHT,M,NEWPRO_MAX
-                  IF(CP) PRINT*,'L,H,Z_LOW,Z_HIGH',
-     &            L,H,Z_LOW,Z_HIGH,T1%R(1),T1%R(2)
-               ENDIF
-            ENDDO
-         ENDDO
+!           UPPER AND LOWER SECTIONS ARE ONLY HALF STRENGTH
+            IF(K.EQ.1) PRO_FNEW(K,I) = PRO_FNEW(K,I)*2
+            IF(K.EQ.NEWPRO_MAX) PRO_FNEW(K,I) = PRO_FNEW(K,I)*2
+            IF (PRO_FNEW(K,I).GE.1.0D0) THEN
+              IF(CP) PRINT*,'JKI,F,SECHIGHT,M,NEWPMAX',
+     &        J,K,I,PRO_FNEW(K,I),SECHIGHT,M,NEWPRO_MAX
+              IF(CP) PRINT*,'L,H,Z_LOW,Z_HIGH',
+     &        L,H,Z_LOW,Z_HIGH,T1%R(1),T1%R(2)
+            ENDIF
+          ENDDO
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -20,7 +20,7 @@
 !+   Cleaning, cosmetic
 !
 !history U. MERKEL, R.KOPMANN (BAW)
-!+        21/07/2016 
+!+        21/07/2016
 !+        V6P3, V7P2
 !+   Integrating init_from_layers in this subroutine
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,9 +42,9 @@
       IF(CP) WRITE(LU,*) 'CVSP_INIT'
 
       DO J=1,NPOIN
-         DO K=1,NOMBLAY
-           RET =  CVSP_CHECK_L(J,K,' CVSP_INIT:  ')
-         ENDDO
+        DO K=1,NOMBLAY
+          RET =  CVSP_CHECK_L(J,K,' CVSP_INIT:  ')
+        ENDDO
       ENDDO
 !
       ALLOCATE(PRO_D(NPOIN,PRO_MAX_MAX,NSICLA))
@@ -75,7 +75,7 @@
                 PRO_D(J,L,I) = ZF%R(J) - DEPTH
                 IF(M==NLAYER%I(J)) THEN
                   PRO_F(J,L,I) = AVAIL(J,M,I)
-                ELSE                  
+                ELSE
                   PRO_F(J,L,I) = AVAIL(J,M+1,I)
                 ENDIF
              ENDDO
@@ -95,16 +95,16 @@
 !-----------------------------------------------------------------------
 ! FINAL CHECKS
 !-----------------------------------------------------------------------
-        IF (ABS(ZF%R(J) - ZR%R(J) - DEPTH).gt.10.D-6) THEN
-           WRITE(LU,*)'Depth Synchro Error for Point J: ',J
-           WRITE(LU,*)ZF%R(J),ZR%R(J),DEPTH,ABS(ZF%R(J)-ZR%R(J)-DEPTH)
+        IF (ABS(ZF%R(J) - ZR%R(J) - DEPTH).GT.10.D-6) THEN
+          WRITE(LU,*)'Depth Synchro Error for Point J: ',J
+          WRITE(LU,*)ZF%R(J),ZR%R(J),DEPTH,ABS(ZF%R(J)-ZR%R(J)-DEPTH)
         ENDIF
 !
       ENDDO !J=1,NPOIN
-!----------------------------------------------------------------------- 
+!-----------------------------------------------------------------------
       DO J=1,NPOIN
         DO L=1,PRO_MAX(J)
-           RET =  CVSP_CHECK_F(J,L,'AfterLAY:  ')
+          RET =  CVSP_CHECK_F(J,L,'AfterLAY:  ')
         END DO
         CALL CVSP_CHECK_STEADY(J)
       END DO
@@ -113,11 +113,8 @@
       CALL CVSP_CHECK_ANYTHING()
 
 !INITIALISIATION OUTPUT TO SERAFIN FILE
-      IF (CVSM_OUT_FULL) call CVSP_OUTPUT_INIT()
-      IF (CVSM_OUT_FULL) call CVSP_WRITE_PROFILE()
-
-
+      IF (CVSM_OUT_FULL) CALL CVSP_OUTPUT_INIT()
+      IF (CVSM_OUT_FULL) CALL CVSP_WRITE_PROFILE()
 !
       RETURN
       END SUBROUTINE CVSP_INIT
-

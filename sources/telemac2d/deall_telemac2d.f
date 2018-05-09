@@ -48,7 +48,7 @@
       CALL BIEF_DEALLOBJ(PRIVE)
       CALL BIEF_DEALLOBJ(TB)
 !     Deallocate the mesh structure
-      if(FULL_DEALL) THEN
+      IF(FULL_DEALL) THEN
         CALL DEALMESH(MESH)
       ENDIF
       NULLIFY(IKLE)
@@ -76,7 +76,7 @@
       DEALLOCATE(FLUTENT)
 !     LOGICAL
       IF(NTRAC.GT.0) THEN
-         IF(ALLOCATED(YASMI)) DEALLOCATE(YASMI)
+        IF(ALLOCATED(YASMI)) DEALLOCATE(YASMI)
       END IF
 !
 !     Deallocating all the blocks first

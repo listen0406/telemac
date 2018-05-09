@@ -96,26 +96,26 @@
       SUMME = AVAIL(J,1,1)
       DMAX = 0.D0
       IF (SUMME.GE.FMAX) THEN
-         DMAX = FDM(1)
+        DMAX = FDM(1)
       ELSE
-         DO I=2,NSICLA
-            IF(AVAIL(J,1,I).GT.0.D0) THEN
-               SUMME = AVAIL(J,1,I) + SUMME
-               IF(SUMME.GE.FMAX.AND.DMAX.EQ.0.D0) THEN
-                  DMAX = FDM(I-1) + ( (FDM(I)-FDM(I-1)) / 
-     &            AVAIL(J,1,I)) * (FMAX-(SUMME-AVAIL(J,1,I)))
-               ENDIF
+        DO I=2,NSICLA
+          IF(AVAIL(J,1,I).GT.0.D0) THEN
+            SUMME = AVAIL(J,1,I) + SUMME
+            IF(SUMME.GE.FMAX.AND.DMAX.EQ.0.D0) THEN
+              DMAX = FDM(I-1) + ( (FDM(I)-FDM(I-1)) /
+     &        AVAIL(J,1,I)) * (FMAX-(SUMME-AVAIL(J,1,I)))
             ENDIF
-      ENDDO
+          ENDIF
+        ENDDO
       ENDIF
 !DMAX = MAX(FDM(1), DMAX)
       IF (DMAX.LE.0.D0.AND.SUMME.GT.ZERO) THEN
-          WRITE(LU,*)'UHM DMAXERROR'
-      DO I=1,NSICLA
-            WRITE(LU,*)'DMAXERROR',J,I,FDM(I),AVAIL(J,1,I),SUMME
-            WRITE(LU,*)ZF%R(J)-ZR%R(J)
-      ENDDO
-          STOP
+        WRITE(LU,*)'UHM DMAXERROR'
+        DO I=1,NSICLA
+          WRITE(LU,*)'DMAXERROR',J,I,FDM(I),AVAIL(J,1,I),SUMME
+          WRITE(LU,*)ZF%R(J)-ZR%R(J)
+        ENDDO
+        STOP
       ENDIF
 !-----------------------------------------------------------------------
 ! D90 - ONLY FIRST APPROXIMATION!
@@ -124,25 +124,25 @@
       SUMME = AVAIL(J,1,1)
       D90 = 0.D0
       IF (SUMME.GE.FMAX) THEN
-         D90 = FDM(1)
+        D90 = FDM(1)
       ELSE
         DO I=2,NSICLA
-           IF(AVAIL(J,1,I).GT.0.D0) THEN
-          SUMME = AVAIL(J,1,I) + SUMME
-              IF(SUMME.GE.FMAX.AND.D90.EQ.0.D0) THEN
-  	             D90 = FDM(I-1) + ( (FDM(I)-FDM(I-1)) / 
-     &               AVAIL(J,1,I)) * (FMAX-(SUMME-AVAIL(J,1,I)))
-              ENDIF
+          IF(AVAIL(J,1,I).GT.0.D0) THEN
+            SUMME = AVAIL(J,1,I) + SUMME
+            IF(SUMME.GE.FMAX.AND.D90.EQ.0.D0) THEN
+              D90 = FDM(I-1) + ( (FDM(I)-FDM(I-1)) /
+     &              AVAIL(J,1,I)) * (FMAX-(SUMME-AVAIL(J,1,I)))
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
 !D90 = MAX(FDM(1), D90)
       IF (D90.LE.0.D0.AND.SUMME.GT.ZERO) THEN
-         WRITE(LU,*)'UHM D90ERROR', D90, FMAX, SUMME
-         DO I=1,NSICLA
-            WRITE(LU,*)'D90ERROR',J,I,FDM(I),AVAIL(J,1,I),SUMME
-         ENDDO
-         WRITE(LU,*)'D90ERROR'
+        WRITE(LU,*)'UHM D90ERROR', D90, FMAX, SUMME
+        DO I=1,NSICLA
+          WRITE(LU,*)'D90ERROR',J,I,FDM(I),AVAIL(J,1,I),SUMME
+        ENDDO
+        WRITE(LU,*)'D90ERROR'
       ENDIF
 !-----------------------------------------------------------------------
 ! SHEAR PARAMETERS
@@ -163,14 +163,14 @@
 !-----------------------------------------------------------------------
 !
       CASE (1)
-         CVSP_ALT = 5.D0 * DMAX
+        CVSP_ALT = 5.D0 * DMAX
 !
 !-----------------------------------------------------------------------
 ! FREDSOE & DEIGAARD 1992
 !-----------------------------------------------------------------------
 !
       CASE (2)
-      CVSP_ALT = 2.D0 * TAUB / (G*(RHO_S-RHO))
+        CVSP_ALT = 2.D0 * TAUB / (G*(RHO_S-RHO))
      &     / TAN(PHISED/180.0D0*PI) / (1.D0-PON)
 !
 !-----------------------------------------------------------------------
@@ -179,46 +179,46 @@
 !
       CASE (3)
         CVSP_ALT = 0.D0
-         IF(TAUC.gt.0.D0) THEN
-           IF(TAUB.GT.TAUC) THEN
-              CVSP_ALT = 0.3D0*(DSTAR**0.7D0)*
-     &           ((TAUB-TAUC)/TAUC)**0.5*D50
-      ENDIF
-         ENDIF
+        IF(TAUC.GT.0.D0) THEN
+          IF(TAUB.GT.TAUC) THEN
+            CVSP_ALT = 0.3D0*(DSTAR**0.7D0)*
+     &         ((TAUB-TAUC)/TAUC)**0.5*D50
+          ENDIF
+        ENDIF
 !-----------------------------------------------------------------------
 ! WONG 2006
 !-----------------------------------------------------------------------
       CASE (4)
-      IF((TAUB/(RHO_S-RHO)/G/D50).LT.0.0549D0) THEN
-        CVSP_ALT = 0.D0
-      ELSE
-        CVSP_ALT=5.0D0*D50*((TAUB/(RHO_S-RHO)/G/D50)
-     &        -0.0549D0)**0.56D0
-      ENDIF
+        IF((TAUB/(RHO_S-RHO)/G/D50).LT.0.0549D0) THEN
+          CVSP_ALT = 0.D0
+        ELSE
+          CVSP_ALT=5.0D0*D50*((TAUB/(RHO_S-RHO)/G/D50)
+     &          -0.0549D0)**0.56D0
+        ENDIF
 !-----------------------------------------------------------------------
 ! MALCHEREK 2003
 !-----------------------------------------------------------------------
       CASE (5)
-         CVSP_ALT = 0.D0
-         IF (TAUC.GT.0) THEN
-            CVSP_ALT = D90 / (1.D0-PON) * TAUB/TAUC 
-         ENDIF
-!          print*,'malch',j,cvsp_alt,d90,pon,taub,tauc
+        CVSP_ALT = 0.D0
+        IF (TAUC.GT.0) THEN
+           CVSP_ALT = D90 / (1.D0-PON) * TAUB/TAUC
+        ENDIF
+!       print*,'malch',j,cvsp_alt,d90,pon,taub,tauc
 !-----------------------------------------------------------------------
 ! SISYPHE
 !-----------------------------------------------------------------------
       CASE (6)
-      CVSP_ALT = 3.D0 * D50
+        CVSP_ALT = 3.D0 * D50
 !-----------------------------------------------------------------------
 ! CONSTANT FROM CAS FILE
 !-----------------------------------------------------------------------
       CASE (0)
-      CVSP_ALT = ELAY0
+        CVSP_ALT = ELAY0
 !-----------------------------------------------------------------------
       CASE DEFAULT
-         WRITE(LU,*)'NO VALID CHOICE FOR "C-VSM DYNAMIC ALT MODEL"'
-         WRITE(LU,*)'MUST BE BETWEEN 0 AND 6'
-         CALL PLANTE(1)
+        WRITE(LU,*)'NO VALID CHOICE FOR "C-VSM DYNAMIC ALT MODEL"'
+        WRITE(LU,*)'MUST BE BETWEEN 0 AND 6'
+        CALL PLANTE(1)
 !
       END SELECT
 !-----------------------------------------------------------------------

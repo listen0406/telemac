@@ -1109,7 +1109,7 @@
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
               DO K=1,NREG
-               TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*NTRAC+ITRAC-1)
+                TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*NTRAC+ITRAC-1)
               ENDDO
             ENDDO
           ENDIF

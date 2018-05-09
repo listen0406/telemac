@@ -33,9 +33,9 @@
         INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE,COMM
         COMM = 0
         DUMMY = REPEAT(' ',250)
-        GEo_FILE = REPEAT(' ',250)
-        cli_file = REPEAT(' ',250)
-        res_file = REPEAT(' ',250)
+        GEO_FILE = REPEAT(' ',250)
+        CLI_FILE = REPEAT(' ',250)
+        RES_FILE = REPEAT(' ',250)
         NPLAN = 0
 
 !     OUTPUT FOR WRITING
@@ -72,13 +72,13 @@
            ! Getting the number of process
            CALL MPI_COMM_SIZE(MPI_COMM_WORLD,NCSIZE,IERR)
            COMM = MPI_COMM_WORLD
-           IF(NCSIZE.ne.parallel) then
-             write(lu,*) 'Error in number of process '
-             write(lu,*) 'In file:',parallel
-             write(lu,*) 'From MPI:',ncsize
-             call plante(1)
-             stop
-           endif
+           IF(NCSIZE.NE.PARALLEL) THEN
+             WRITE(LU,*) 'Error in number of process '
+             WRITE(LU,*) 'In file:',PARALLEL
+             WRITE(LU,*) 'From MPI:',NCSIZE
+             CALL PLANTE(1)
+             STOP
+           ENDIF
            CALL MPI_BARRIER(COMM,IERR)
            CALL GET_SHORT
            CALL SPLIT_GEO
@@ -91,14 +91,14 @@
 
         IF(TEL_MODULE(1:9).EQ.'TELEMAC2D') THEN
           CALL RUN_T2D
-        ELSE IF (TEL_MODULE(1:9).eq.'TELEMAC3D') THEN
+        ELSE IF (TEL_MODULE(1:9).EQ.'TELEMAC3D') THEN
           CALL RUN_T3D
           CALL RUN_T3D
-        ELSE IF (TEL_MODULE(1:7).eq.'SISYPHE') THEN
+        ELSE IF (TEL_MODULE(1:7).EQ.'SISYPHE') THEN
           CALL RUN_SIS
-        ELSE IF (TEL_MODULE(1:7).eq.'ARTEMIS') THEN
+        ELSE IF (TEL_MODULE(1:7).EQ.'ARTEMIS') THEN
           CALL RUN_ART
-        ELSE IF (TEL_MODULE(1:7).eq.'TOMAWAC') THEN
+        ELSE IF (TEL_MODULE(1:7).EQ.'TOMAWAC') THEN
           CALL RUN_WAC
         ENDIF
 
@@ -122,13 +122,13 @@
           SUBROUTINE GET_SHORT()
             IF(TEL_MODULE(1:9).EQ.'TELEMAC2D') THEN
               CODE = 'T2D'
-            ELSE IF (TEL_MODULE(1:9).eq.'TELEMAC3D') THEN
+            ELSE IF (TEL_MODULE(1:9).EQ.'TELEMAC3D') THEN
               CODE = 'T3D'
-            ELSE IF (TEL_MODULE(1:7).eq.'SISYPHE') THEN
+            ELSE IF (TEL_MODULE(1:7).EQ.'SISYPHE') THEN
               CODE = 'SIS'
-            ELSE IF (TEL_MODULE(1:7).eq.'ARTEMIS') THEN
+            ELSE IF (TEL_MODULE(1:7).EQ.'ARTEMIS') THEN
               CODE = 'ART'
-            ELSE IF (TEL_MODULE(1:7).eq.'TOMAWAC') THEN
+            ELSE IF (TEL_MODULE(1:7).EQ.'TOMAWAC') THEN
               CODE = 'WAC'
             ENDIF
           END SUBROUTINE
@@ -137,11 +137,11 @@
           SUBROUTINE SPLIT_GEO
             ! The partitioning is done sequentially
             IF(RANK.EQ.0) THEN
-             ! PARITIONING THE GEOMETRY FILE
-               CALL PARTEL(GEO_FILE,CLI_FILE,NCSIZE,PMETHOD,
+              ! PARITIONING THE GEOMETRY FILE
+              CALL PARTEL(GEO_FILE,CLI_FILE,NCSIZE,PMETHOD,
      &                     FFORMAT,DUMMY,DUMMY,DUMMY)
 
-               ! Additional serafin/med files
+              ! Additional serafin/med files
 !              CALL PARRES(GEO_FILE,PRE_FILE,
 !    &                     NCSIZE,'SERAFIN ','SERAFIN ')
             ENDIF

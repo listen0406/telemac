@@ -74,8 +74,8 @@
       DO F_CNT = 1, NSICLA
         A(F_CNT) = 1.D0 / NSICLA * (Z_HIGH-Z_LOW)
       END DO
-      CVSP_INTEGRATE_VOLUME = a(i)
-      IF ((Z_HIGH-Z_LOW).lt.ZERO) THEN
+      CVSP_INTEGRATE_VOLUME = A(I)
+      IF ((Z_HIGH-Z_LOW).LT.ZERO) THEN
         RETURN
       ENDIF
 !-----------------------------------------------------------------------
@@ -227,20 +227,20 @@
         SUMUP3 = TEMP3 + SUMUP3
         A(F_CNT) = TEMP
       ENDDO                    !FRACTION
-!CORRECTS TRUNCATION ERRORS FOR A(I)
+!     CORRECTS TRUNCATION ERRORS FOR A(I)
       IF(SUMUP.GT.0.D0) THEN
-         CORRECT = (SUMUP / (Z_HIGH-Z_LOW))
-         DO F_CNT = 1, NSICLA
-            A(F_CNT) = A(F_CNT) / CORRECT
-         ENDDO
+        CORRECT = (SUMUP / (Z_HIGH-Z_LOW))
+        DO F_CNT = 1, NSICLA
+          A(F_CNT) = A(F_CNT) / CORRECT
+        ENDDO
       ELSE
-         DO F_CNT = 1, NSICLA
-            A(F_CNT) = 1.D0 / NSICLA * (Z_HIGH-Z_LOW)
-         ENDDO
+        DO F_CNT = 1, NSICLA
+          A(F_CNT) = 1.D0 / NSICLA * (Z_HIGH-Z_LOW)
+        ENDDO
       ENDIF
       CVSP_INTEGRATE_VOLUME = A(I)
 !
-!DEBUG
+!     DEBUG
       IF (CVSP_INTEGRATE_VOLUME < 0.D0) THEN
         CALL CVSP_P('./','IVK0',JG)
         WRITE(*,FMT='(A,2(I11),14(G20.10))')'INTEGRATE_VOL_ER:<0:'
@@ -260,14 +260,14 @@
 ! LEADS AGAIN TO FLOATING POINT TRUNCATION ERRORS ...
 !-----------------------------------------------------------------------
       IF (ABS(SUMUP).GT.1.D-5) THEN
-         IF(CP) CALL CVSP_P('./','IV_E',JG)
-         IF(CP)WRITE(LU,*) 'INTEGRATE VOLUME ACCURRACY!!!',SUMUP,JG
-         DO K = 1, PRO_MAX(J)
+        IF(CP) CALL CVSP_P('./','IV_E',JG)
+        IF(CP)WRITE(LU,*) 'INTEGRATE VOLUME ACCURRACY!!!',SUMUP,JG
+        DO K = 1, PRO_MAX(J)
 !-----------------------------------------------------------------------
 ! REMOVES NUMERIC INSTABILITIES
 !-----------------------------------------------------------------------
-            RET =  CVSP_CHECK_F(J,K,' IV_FIX:   ')
-         ENDDO
+          RET =  CVSP_CHECK_F(J,K,' IV_FIX:   ')
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------

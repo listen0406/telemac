@@ -375,9 +375,9 @@
         DEJA_WAC = .FALSE.
       ENDIF
       ! lecdon_tomawac
-      deallocate(noleo)
-      deallocate(xleo)
-      deallocate(yleo)
+      DEALLOCATE(NOLEO)
+      DEALLOCATE(XLEO)
+      DEALLOCATE(YLEO)
 !
 !***********************************************************************
 !

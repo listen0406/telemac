@@ -63,7 +63,7 @@
 ! TIME
 !-----------------------------------------------------------------------
       AT = DT*LT/PERCOU
-      Call CVSP_CHECK_ANYTHING()
+      CALL CVSP_CHECK_ANYTHING()
 !
 !-----------------------------------------------------------------------
 ! NODES LOOP
@@ -84,7 +84,7 @@
         ES(J,1) = NEW_ALT
         SUMES = ES(J,1)
         DO K=2,NOMBLAY-1
-           IF ((ZSPACE-SUMES).ge.ELAY0) then
+           IF ((ZSPACE-SUMES).GE.ELAY0) THEN
               ES(J,K) = ELAY0
            ELSE
               ES(J,K) = ZSPACE-SUMES
@@ -98,7 +98,7 @@
         IF(ABS(ZSPACE-SUMES).GT.ZERO) THEN
           WRITE(LU,*)'ERR in MAKE_ACTLAY',(ES(J,K),K=1,NOMBLAY),
      &                SUMES,ZSPACE,ZF%R(J),ZR%R(J)
-          STOP        
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -147,58 +147,58 @@
 ! CHECKS, EXPENSIVE! One might try to remove this one day!
 !-----------------------------------------------------------------------
       DO J=1,NPOIN
-         ZSPACE = ZF%R(J)-ZR%R(J) ! Available Space
-         SUMES = 0.D0             ! Sum of layer thicknesses
-         JG = J
-         IF (NCSIZE > 1) JG = MESH%KNOLG%I(J)
-! LOOP ALL LAYERS
-         DO K=1,NLAYER%I(J) ! = NOMBLAY-NUMBER OF EMPTY LAYERS
-            IF (ES(J,K).LT.0.D0) then
-               IF (ES(J,K).GT.0.D0 - ZERO) then
-                  ES(J,K) = ZERO
-               ELSE
-                  WRITE(LU,*) 'Lethal_ERROR ES',J,K,I,AVAIL(J,K,I)
-                  CALL CVSP_P('./ERR/','ERR_ES_VSP_',  JG)
-                  CALL LAYERS_P('./ERR/','ERR_ES_LAY_', JG)
-                  CALL PLANTE(1)
-               ENDIF
-            END IF
-            IF (K.EQ.1) ELAY%R(j) = ES(J,K)
-            IF (K.EQ.2) ESTRAT%R(j) = ES(J,K)
-            SUMES = SUMES+ES(J,K)
-!LOOP ALL FRACTIONS
-            SUMAV = 0.D0
-            DO I=1,NSICLA
-               !STOP DUE TO WRONG FRACTION CALCULATION
-               IF((AVAIL(J,K,I) .GT. 1.D0 + ZERO)  .OR.
-     &            (AVAIL(J,K,I) .LT. 0.D0 - ZERO)) THEN
-                  WRITE(LU,*) 'Lethal_ERROR AVAIL',J,K,I,AVAIL(J,K,I)
-                  CALL CVSP_P('./','ERR_AVAIL_VSP_',  JG)
-                  CALL LAYERS_P('./','ERR_AVAIL_LAY_', JG)
-                  CALL PLANTE(1)
-               ENDIF
-!ONLY TRUNCATION ERROR
-               IF (AVAIL(J,K,I) .LT. 0.D0) AVAIL(J,K,I) = 0.0D0
-               IF (AVAIL(J,K,I) .GT. 1.D0) AVAIL(J,K,I) = 1.0D0
-               SUMAV=AVAIL(J,K,I)+SUMAV
-            ENDDO !I = Fractions
-!
-!ELIMINTATION OF TRUNCATION ERRORS
-            IF(ABS(SUMAV-1.D0).GT.ZERO) THEN
-                IF(CP) WRITE(LU,*) 'ERR SUMAV:J,K,SUMAV<>1:',J,K,SUMAV
-                DO II=1,NSICLA
-                   AVAIL(J,K,II) = AVAIL(J,K,II) / SUMAV
-                ENDDO
+        ZSPACE = ZF%R(J)-ZR%R(J) ! Available Space
+        SUMES = 0.D0             ! Sum of layer thicknesses
+        JG = J
+        IF (NCSIZE > 1) JG = MESH%KNOLG%I(J)
+!       LOOP ALL LAYERS
+        DO K=1,NLAYER%I(J) ! = NOMBLAY-NUMBER OF EMPTY LAYERS
+          IF (ES(J,K).LT.0.D0) THEN
+            IF (ES(J,K).GT.0.D0 - ZERO) THEN
+              ES(J,K) = ZERO
+            ELSE
+              WRITE(LU,*) 'Lethal_ERROR ES',J,K,I,AVAIL(J,K,I)
+              CALL CVSP_P('./ERR/','ERR_ES_VSP_',  JG)
+              CALL LAYERS_P('./ERR/','ERR_ES_LAY_', JG)
+              CALL PLANTE(1)
             ENDIF
-         ENDDO !K = LAYERS
+          END IF
+          IF (K.EQ.1) ELAY%R(J) = ES(J,K)
+          IF (K.EQ.2) ESTRAT%R(J) = ES(J,K)
+          SUMES = SUMES+ES(J,K)
+!         LOOP ALL FRACTIONS
+          SUMAV = 0.D0
+          DO I=1,NSICLA
+            !STOP DUE TO WRONG FRACTION CALCULATION
+            IF((AVAIL(J,K,I) .GT. 1.D0 + ZERO)  .OR.
+     &         (AVAIL(J,K,I) .LT. 0.D0 - ZERO)) THEN
+              WRITE(LU,*) 'Lethal_ERROR AVAIL',J,K,I,AVAIL(J,K,I)
+              CALL CVSP_P('./','ERR_AVAIL_VSP_',  JG)
+              CALL LAYERS_P('./','ERR_AVAIL_LAY_', JG)
+              CALL PLANTE(1)
+            ENDIF
+!           ONLY TRUNCATION ERROR
+            IF (AVAIL(J,K,I) .LT. 0.D0) AVAIL(J,K,I) = 0.0D0
+            IF (AVAIL(J,K,I) .GT. 1.D0) AVAIL(J,K,I) = 1.0D0
+            SUMAV=AVAIL(J,K,I)+SUMAV
+          ENDDO !I = Fractions
+!
+!         ELIMINTATION OF TRUNCATION ERRORS
+          IF(ABS(SUMAV-1.D0).GT.ZERO) THEN
+            IF(CP) WRITE(LU,*) 'ERR SUMAV:J,K,SUMAV<>1:',J,K,SUMAV
+            DO II=1,NSICLA
+              AVAIL(J,K,II) = AVAIL(J,K,II) / SUMAV
+            ENDDO
+          ENDIF
+        ENDDO !K = LAYERS
 
-!FINAL DEPTH CHECK
-         IF( ABS(SUMES-ZSPACE).GT.ZERO) THEN
-            WRITE(LU,*) 'ERROR SUM ES',J,SUMES,ZSPACE,NLAYER%I(J)
-            CALL CVSP_P('./ERR/','ERR_SUM_ES_VSP_', JG)
-            CALL LAYERS_P('./ERR/','ERR_SUM_ES_LAY_', JG)
-            CALL PLANTE(1)
-         ENDIF
+!       FINAL DEPTH CHECK
+        IF( ABS(SUMES-ZSPACE).GT.ZERO) THEN
+          WRITE(LU,*) 'ERROR SUM ES',J,SUMES,ZSPACE,NLAYER%I(J)
+          CALL CVSP_P('./ERR/','ERR_SUM_ES_VSP_', JG)
+          CALL LAYERS_P('./ERR/','ERR_SUM_ES_LAY_', JG)
+          CALL PLANTE(1)
+        ENDIF
       ENDDO ! J  = NODES
 !-----------------------------------------------------------------------
 !

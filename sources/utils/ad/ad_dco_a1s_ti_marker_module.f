@@ -52,7 +52,7 @@
           TYPE(DCO_A1S_TI_MARKER_LIST_TYPE),INTENT(IN)  :: TIM
           INTEGER                                  :: I
           PRINT *,'TIMDATA  : ',SIZE(TIM%DATA,1),' elements'
-          DO i = 0, SIZE(TIM%DATA)-1
+          DO I = 0, SIZE(TIM%DATA)-1
              PRINT *,'TIMDATA ',i,' : ', TIM%DATA(i)%FRST,
      &            ' -> ',TIM%DATA(i)%FRST+TIM%DATA(i)%SIZE,
      &            '  ( ',TIM%DATA(i)%SIZE,' )'

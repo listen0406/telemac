@@ -540,7 +540,7 @@
      & NPRIV,  SPEC,   FRA,    DEPTH, FRABL,  BOUNDARY_COLOUR%I,
      & WAC_FILES(IMPSPE))
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMWAC'
-       ENDIF
+      ENDIF
 !
 !.....10.6 TEST POUR SAVOIR SI ON IMPRIME OU PAS.
 !     """""""""""""""""""""""""""""""""""""""""""

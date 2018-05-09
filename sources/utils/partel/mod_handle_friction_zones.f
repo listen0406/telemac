@@ -10,11 +10,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-         IMPLICIT NONE
-         CONTAINS
-!      ********************************
-       SUBROUTINE HANDLE_FRICTION_ZONES
-!      ********************************
+        IMPLICIT NONE
+        CONTAINS
+!     ********************************
+      SUBROUTINE HANDLE_FRICTION_ZONES
+!     ********************************
 !
      &        (NAMEZFI, NPARTS, NPOIN, NPOIN_P, MAX_NPOIN_P, KNOLG)
 !

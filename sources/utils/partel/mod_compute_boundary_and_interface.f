@@ -9,11 +9,11 @@
 !BRIEF    Computing boundary and interface for partel
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         IMPLICIT NONE
-         CONTAINS
-!      *****************************************
-       SUBROUTINE COMPUTE_BOUNDARY_AND_INTERFACE
-!      *****************************************
+        IMPLICIT NONE
+        CONTAINS
+!     *****************************************
+      SUBROUTINE COMPUTE_BOUNDARY_AND_INTERFACE
+!     *****************************************
      &        (NPARTS, NDP_2D, NPOIN_P,
      &         NPTFR_P, ELELG, NELEM_P, IKLES, KNOGL,
      &         CUT_P, EF_I, EF_II, NPTIR_P, NBRE_EF_I, KNOLG, IRAND,

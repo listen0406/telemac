@@ -8,11 +8,11 @@
 !
 !BRIEF    Writing field informations for partel
 !
-              IMPLICIT NONE
-              CONTAINS
-!      **************************
-       SUBROUTINE WRITE_SOLUTIONS
-!      **************************
+        IMPLICIT NONE
+        CONTAINS
+!     **************************
+      SUBROUTINE WRITE_SOLUTIONS
+!     **************************
      &   (FFORMAT, NBOR, KNOGL, NDP_BND,
      &    NELEBD, NINP, NPLAN, IKLES, TIMES, KNOLG, DATE,
      &    NELEM_P, NPOIN_P, NPTFR_P, UBOR, HBOR, CHBORD, TBOR,

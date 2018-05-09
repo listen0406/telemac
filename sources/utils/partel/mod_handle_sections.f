@@ -10,11 +10,11 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-         IMPLICIT NONE
-         CONTAINS
-!      **************************
-       SUBROUTINE HANDLE_SECTIONS
-!      **************************
+        IMPLICIT NONE
+        CONTAINS
+!     **************************
+      SUBROUTINE HANDLE_SECTIONS
+!     **************************
 !
      &        (NAMESEC, NPARTS, NELEM, NDP, IKLE, NPOIN, F, KNOGL)
 !

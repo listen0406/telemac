@@ -32,7 +32,7 @@
 !history  R.KOPMANN (BAW)
 !+        05/12/2017
 !+        V7P2
-!+        File opening via cas-file for VSPRES, no VSPHYD by default  
+!+        File opening via cas-file for VSPRES, no VSPHYD by default
 !+        anymore, but could be reactiveted
 !+
 !
@@ -156,16 +156,16 @@
 ! WRITE TIME STEP TO    !VSPRES
 !-----------------------------------------------------------------------
 !
-       USERTIME = AT
-       LEOPR_LOCAL = CVSMPPERIOD
-       IF(LT==0) LEOPR_LOCAL = LEOPR
-       CALL BIEF_DESIMP(SIS_FILES(VSPRES)%FMT,URBLOC3D,
-     &                   VSP_FRA(1)%DIM1,
-     &                   SIS_FILES(VSPRES)%LU,'STD',
-     &                   USERTIME,LT/PERCOU,LISPR,LEOPR_LOCAL,
-     &                   UR3D_FILES_OUTVAR,
-     &                   SORIMP,NUMVARUR3D2RES,
-     &                   UR3D_FILES_LABELS,0,0)
+      USERTIME = AT
+      LEOPR_LOCAL = CVSMPPERIOD
+      IF(LT==0) LEOPR_LOCAL = LEOPR
+      CALL BIEF_DESIMP(SIS_FILES(VSPRES)%FMT,URBLOC3D,
+     &                  VSP_FRA(1)%DIM1,
+     &                  SIS_FILES(VSPRES)%LU,'STD',
+     &                  USERTIME,LT/PERCOU,LISPR,LEOPR_LOCAL,
+     &                  UR3D_FILES_OUTVAR,
+     &                  SORIMP,NUMVARUR3D2RES,
+     &                  UR3D_FILES_LABELS,0,0)
 
 
 !
