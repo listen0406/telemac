@@ -65,7 +65,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NELEM,NELMAX,NBOR(NELMAX,3)
+      INTEGER, INTENT(IN) :: NELEM,NELMAX,NBOR(NELMAX,*)
       INTEGER, INTENT(IN) :: IKLE1(*),IKLE2(*),IKLE3(*)
 !
       DOUBLE PRECISION, INTENT(IN) :: XMUL

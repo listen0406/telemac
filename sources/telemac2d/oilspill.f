@@ -1606,7 +1606,7 @@
       INTEGER, INTENT(IN)          :: NFLOT,NPOIN
       DOUBLE PRECISION, INTENT(IN) :: DT,TAMB
       INTEGER         , INTENT(IN) :: IKLE(NELMAX,NDP)
-      DOUBLE PRECISION, INTENT(IN) :: WINDX(NPOIN),WINDY(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: WINDX(*),WINDY(*)
       DOUBLE PRECISION, INTENT(IN) :: UCONV(NPOIN),VCONV(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

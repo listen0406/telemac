@@ -100,6 +100,7 @@
 !***********************************************************************
 !
       USE BIEF_DEF
+      USE BIEF, ONLY : VOISIN
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
       USE DECLARATIONS_SPECIAL
@@ -124,10 +125,7 @@
       INTEGER NVAR , NVARCL
       INTEGER NPINIT , NEINIT
       INTEGER NUMPB(100), NBPB, I
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA IPARAM/0,0,0,0,0,0,0,0,0,0/
       INTEGER :: IPARAM(10) = (/ 0,0,0,0,0,0,0,0,0,0 /)
-!##< SEB @ HRW
 !
       REAL, DIMENSION(:), ALLOCATABLE :: W
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: WORK,X,Y,ZF
@@ -244,6 +242,9 @@
 !=======================================================================
 !
       NVARIN = 0
+      NPTFR = 1
+      NPINIT = NPOIN
+      NEINIT = NELEM
 !
       ALLOCATE(IPOBO(NPOIN)     ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'IPOBO')

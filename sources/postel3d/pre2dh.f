@@ -60,7 +60,7 @@
       CHARACTER(LEN=72), INTENT(IN) :: TITCAS
       INTEGER , INTENT(INOUT) :: IKLES(3,NELEM2),IPOBO(NPOIN2)
       CHARACTER(LEN=32), INTENT(IN) :: TEXTLU(100)
-      CHARACTER(LEN=8),INTENT(IN) :: FFORMAT
+      CHARACTER(LEN=8),INTENT(INOUT) :: FFORMAT
       INTEGER,INTENT(IN) :: NVA3
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -52,6 +52,7 @@
                   NULLIFY(BLO%ADR(I)%P%ADR(J)%P)
                 ENDDO
                 DEALLOCATE(BLO%ADR(I)%P%ADR)
+                NULLIFY(BLO%ADR(I)%P%ADR)
               ELSE IF(BLO%ADR(I)%P%TYPE.EQ.2) THEN
                 CALL BIEF_DEALLVEC(BLO%ADR(I)%P)
               ELSE IF(BLO%ADR(I)%P%TYPE.EQ.3) THEN
@@ -63,15 +64,15 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
-!###> SEB @ HRW: DO YOU MEAN NULLIFY ?
-!              DEALLOCATE(BLO%ADR(I)%P)
-!###< SEB @ HRW
+              DEALLOCATE(BLO%ADR(I)%P)
+              NULLIFY(BLO%ADR(I)%P)
             ENDIF
           NULLIFY(BLO%ADR(I)%P)
           ENDIF
         ENDDO
       ENDIF
       DEALLOCATE(BLO%ADR)
+      NULLIFY(BLO%ADR)
 !
 !-----------------------------------------------------------------------
 !

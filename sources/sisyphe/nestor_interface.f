@@ -41,15 +41,14 @@
      &                                ,SIS_FILES,SINACT,SINPOL
      &                                ,          SINREF,SINRST
 !
-!      USE DECLARATIONS_TELEMAC2D, ONLY : LEOPRD
-!      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: OPTION
       DOUBLE PRECISION    :: DTS
-      LOGICAL             :: calledby_t2d
+      LOGICAL             :: CALLEDBY_T2D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -88,7 +87,8 @@
      &                         , SIS_FILES(SINPOL)%LU     ! logical unit to NESTOR POLYGON FILE
      &                         , SIS_FILES(SINREF)%LU     ! logical unit to NESTOR SURFACE REFERENCE FILE
      &                         , SIS_FILES(SINRST)%LU     ! logical unit to NESTOR RESTART FILE
-     &                         , calledby_t2d
+     &                         , CALLEDBY_T2D
+     &                         , ZR%R
      &                        )
 
 
@@ -151,4 +151,3 @@
 !
       RETURN
       END
-                                               

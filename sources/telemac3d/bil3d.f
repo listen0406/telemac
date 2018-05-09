@@ -83,7 +83,7 @@
 !
       INTEGER, INTENT(IN) :: LT,NIT
       INTEGER, INTENT(IN) :: NPTFR,NETAG,NELEM
-      INTEGER, INTENT(IN) :: IKLBORL(NELEBX,4)
+      INTEGER, INTENT(IN) :: IKLBORL(NELEBX,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

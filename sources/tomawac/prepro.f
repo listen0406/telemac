@@ -2,14 +2,14 @@
                      SUBROUTINE PREPRO
 !                    *****************
 !
-     &( CX    , CY    , CT    , CF    , DT    , 
+     &( CX    , CY    , CT    , CF    , DT    ,
      &  TETA  , COSTET, SINTET, FREQ  , IKLE2 , IFABOR, TRA01 ,
      &  SHP   , SHZ   , SHF   , ELT   , ETA   , FRE   ,
      &  DEPTH , DZHDT , DZX   , DZY   , U     , V     , DUX   , DUY   ,
      &  DVX   , DVY   , XK    , CG    , COSF  , TGF   , ITR01 , NPOIN3,
      &  NPOIN2, NELEM2, NPLAN , NF    , COURAN, SPHE  ,
      &  PROINF, PROMIN, MESH  , MESH3D, SIKLE2, TB,IELM3,
-     &  ISUB)
+     &  SISUB)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -108,6 +108,7 @@
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PREPRO => PREPRO
+      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -121,15 +122,15 @@
       DOUBLE PRECISION, INTENT(IN) :: DZHDT(NPOIN2)
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN) :: SINTET(NPLAN),COSTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN) :: COSF(NPOIN2),TGF(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: COSF(*),TGF(*)
       DOUBLE PRECISION, INTENT(IN) :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: DZX(NPOIN2),DZY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2),DUX(NPOIN2),DUY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: V(NPOIN2),DVX(NPOIN2),DVY(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: DZX(*),DZY(*)
+      DOUBLE PRECISION, INTENT(IN) :: U(*),DUX(*),DUY(*)
+      DOUBLE PRECISION, INTENT(IN) :: V(*),DVX(*),DVY(*)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: ISUB(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: FRE(NPOIN3,NF)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: SISUB
+      INTEGER, INTENT(INOUT) :: FRE(*)
       INTEGER, INTENT(IN)    :: IKLE2(NELEM2,3)
       INTEGER, INTENT(INOUT) :: ITR01(NPOIN3,3),IFABOR(NELEM2,7)
       LOGICAL, INTENT(IN)    :: COURAN,SPHE,PROINF
@@ -142,6 +143,7 @@
       INTEGER JF,IEL,I1,I2,I3
       TYPE(BIEF_OBJ) :: BID
       TYPE(SLVCFG) :: SLVBID
+      INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
 !
 !----------------------------------------------------------------------
 !
@@ -179,12 +181,21 @@
 !
           WRITE(LU,*) 'FREQUENCE :',JF
 !
+          IF(NCSIZE.GT.1) THEN
+            SIZ_ISUB = NPOIN3
+            JF_ISUB = JF
+          ELSE
+            SIZ_ISUB = 1
+            JF_ISUB = 1
+          ENDIF
           CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
      &            CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
      &            NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(JF)%P,
      &            SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,TB,
-     &            ELT(1,JF),ETA(1,JF),ETA(1,JF),ITR01,
-     &            ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
+     &            ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
+     &            ITR01(1:NPOIN3,1),
+     &            SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
+     &            ITR01(1:NPOIN3,2),MESH3D,NELEM2,NELEM2,
      &            SIKLE2,
      &            MESH%SURDET,
      &            BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
@@ -213,12 +224,29 @@
 !
         DO JF=1,NF
 !
+          IF(NCSIZE.GT.1) THEN
+            SIZ_ISUB = NPOIN3
+            JF_ISUB = JF
+          ELSE
+            SIZ_ISUB = 1
+            JF_ISUB = 1
+          ENDIF
+          IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
+            SIZ_FRE = NPOIN3
+            JF_FRE = JF
+          ELSE
+            SIZ_FRE = 1
+            JF_FRE = 1
+          ENDIF
           CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
      &                CX,CY,CT,CF,TETA,FREQ,DT,MESH3D%IFABOR,IELM3,
      &                NPOIN2,NPLAN,JF,NF,.FALSE.,BID,SHP%ADR(JF)%P,
      &                SHZ%ADR(JF)%P,SHF%ADR(JF)%P,TB,
-     &                ELT(1,JF),ETA(1,JF),FRE(1,JF),ITR01,
-     &                ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
+     &                ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
+     &                FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),
+     &                ITR01(1:NPOIN3,1),
+     &                SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
+     &                ITR01(1:NPOIN3,2),MESH3D,NELEM2,NELEM2,
      &                SIKLE2,MESH%SURDET,
      &                BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                     A POSTERIORI INTERPOLATION

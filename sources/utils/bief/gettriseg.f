@@ -66,7 +66,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: XAUX(NPOIN,*),AX(NSEG3D)
       DOUBLE PRECISION, INTENT(INOUT) :: AD(NPOIN)
 !
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

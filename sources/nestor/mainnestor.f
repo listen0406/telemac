@@ -21,7 +21,7 @@
 !
 !
 #ifndef NESTOR_INTERFACES
-      USE m_Interfaces_Nestor, ONLY :  Dump_by_Time 
+      USE m_Interfaces_Nestor, ONLY :  Dump_by_Time
      &                               , Dump_by_Time_Planar
      &                               , Dig_by_Time
      &                               , Dig_by_Criterion
@@ -39,7 +39,7 @@
       REAL (KIND=R8),INTENT(IN)    :: ELAY0         !  activLayerThickness [ m ]
       REAL (KIND=R8),INTENT(IN)    :: z_sis(:)      !  bottom [ m+NN ]  (assumed-shape array)
       REAL (KIND=R8),INTENT(IN)    :: AVAIL(:,:,:)  !  assumed-shape array
-      INTEGER       ,INTENT(IN)    :: KNOLG(:)      ! index list: Local to Global node index
+      INTEGER       ,INTENT(IN)    :: KNOLG(*)      ! index list: Local to Global node index
       TYPE( t_PointerToArrayOfReals )
      &              ,INTENT(INOUT) :: dzCL_Sis(:)   !  bedload evolution per Class  [ m ]
       REAL (KIND=R8),INTENT(IN)

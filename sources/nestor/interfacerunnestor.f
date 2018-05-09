@@ -33,7 +33,7 @@
      &              ,DIMENSION (NPOIN,1,NSICLA) :: AVAIL
 !
       INTEGER       ,INTENT(IN)
-     &              ,DIMENSION (NPOIN)          :: KNOLG ! index list: Local to Global node index
+     &                                      :: KNOLG(*) ! index list: Local to Global node index
 !
       REAL (KIND=R8),INTENT(IN)
      &          ,DIMENSION (NPOIN) ::   HN        ! water depth (at time AT0)   ! Itera

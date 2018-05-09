@@ -21,6 +21,7 @@
 !+
 !+      OP = 'M=N     '  : COPIES N IN M
 !+      OP = 'M=CN    '  : MULTIPLIES N BY C
+!+      OP = 'M=CM    '  : MULTIPLIES M BY C
 !+      OP = 'M=M+CN  '  : ADDS CN TO M
 !+      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
 !+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
@@ -195,6 +196,30 @@
 !
         TYPDIM(1:1)=TYPDIN(1:1)
         TYPEXM(1:1)=TYPEXN(1:1)
+!
+!-----------------------------------------------------------------------
+!
+      ELSEIF(OP(3:8).EQ.'CM    ') THEN
+!
+        CALL OV('X=CX    ', X=DM, C=C, DIM1=NDIAG)
+!
+        IF(TYPEXM(1:1).EQ.'S') THEN
+           CALL OV('X=CX    ', X=XM(1,1), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,2), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,3), C=C, DIM1=NELEM)
+        ELSEIF(TYPEXM(1:1).EQ.'Q') THEN
+           CALL OV('X=CX    ', X=XM(1,1), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,2), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,3), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,4), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,5), C=C, DIM1=NELEM)
+           CALL OV('X=CX    ', X=XM(1,6), C=C, DIM1=NELEM)
+        ELSEIF(TYPEXM(1:1).NE.'0') THEN
+           IF (LNG.EQ.1) WRITE(LU,10) TYPEXM(1:1)
+           IF (LNG.EQ.2) WRITE(LU,11) TYPEXM(1:1)
+           CALL PLANTE(1)
+           STOP
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !

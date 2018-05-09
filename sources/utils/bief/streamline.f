@@ -1503,14 +1503,9 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -2257,14 +2252,9 @@
 !     FOR STOCHASTIC DIFFUSION
       DOUBLE PRECISION RAND1,RAND2,A,B,C,D,E,DIFF_X,DIFF_Y,DEUXPI
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ  = 1.D-4
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3012,7 +3002,7 @@
 ! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
 ! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NUMBER OF ELEMENTS IN THE 2D MESH  
+! |    NELEM2      | -->| NUMBER OF ELEMENTS IN THE 2D MESH
 ! |    NELMAX2     | -->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH
 ! |    NPLAN       | -->| NOMBRE DE PLANS.                             |
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
@@ -3060,14 +3050,9 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3671,7 +3656,7 @@
 ! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
 ! |    DT          | -->| PAS DE TEMPS.                                |
 ! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          
+! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.
 ! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
 ! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
 ! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
@@ -3735,14 +3720,9 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ ADJOINTWARE
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -4481,12 +4461,8 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ ADJOINTWARE
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -5181,13 +5157,13 @@
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
       INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,3),IFABOR(NELMAX,3)
-      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN),SURDET(NELEM)
-      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),SURDET(NELEM)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
 !
@@ -5199,14 +5175,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -5589,13 +5560,13 @@
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM,IELM,STOCHA
       INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,*),IFABOR(NELMAX,3)
-      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN),SURDET(NELEM)
-      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),VISC(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
 !
@@ -5613,14 +5584,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT,ACOS
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6096,15 +6062,15 @@
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
       INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE(NELMAX,6),IFABOR(NELMAX,3)
-      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN+NELEM),V(NPOIN+NELEM)
+      INTEGER         , INTENT(IN)    :: IKLE(NELMAX,4),IFABOR(NELMAX,3)
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*)
       DOUBLE PRECISION, INTENT(IN)    :: SURDET(NELEM)
-      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
 !
@@ -6119,14 +6085,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6575,7 +6536,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
@@ -6589,14 +6550,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI =  (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -7034,28 +6990,28 @@
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: U
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: UTILD
       DOUBLE PRECISION, INTENT(INOUT) :: XCONV(*),YCONV(*),FCONV(*)
-      DOUBLE PRECISION, INTENT(IN)    :: UCONV(NPOIN),VCONV(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: WCONV(NPOIN),FRCONV(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: UCONV(*),VCONV(*)
+      DOUBLE PRECISION, INTENT(IN)    :: WCONV(*),FRCONV(*)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
+      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,*),ZSTAR(*)
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZCONV(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT),DF(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT),SHZ(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHF(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHPBUF(NDP,SIZEBUF)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZBUF(SIZEBUF)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHFBUF(SIZEBUF)
+      DOUBLE PRECISION, INTENT(INOUT) :: ZCONV(NPOIN2,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DZ(*),DF(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT),SHZ(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHF(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHPBUF(NDP,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHZBUF(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHFBUF(*)
       DOUBLE PRECISION, INTENT(IN)    :: SURDET(NELEM)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      INTEGER, INTENT(IN)             :: IKLE(NELMAX,NDP)
-      INTEGER, INTENT(IN)             :: IFABOR(NELMAX,*)
-      INTEGER, INTENT(INOUT)          :: ELT(NPLOT),ETA(NPLOT)
-      INTEGER, INTENT(INOUT)          :: FRE(NPLOT)
-      INTEGER, INTENT(INOUT)          :: ELTBUF(NPLOT),FREBUF(NPLOT)
-      INTEGER, TARGET,  INTENT(INOUT) :: ISUB(NPLOT)
+      INTEGER, INTENT(IN)             :: IKLE(*)
+      INTEGER, INTENT(IN)             :: IFABOR(*)
+      INTEGER, INTENT(INOUT)          :: ELT(*),ETA(*)
+      INTEGER, INTENT(INOUT)          :: FRE(*)
+      INTEGER, INTENT(INOUT)          :: ELTBUF(*),FREBUF(*)
+      INTEGER, TARGET,  INTENT(INOUT) :: ISUB(*)
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
       LOGICAL, INTENT(IN), OPTIONAL   :: APOST,APERIO,AYA4D,ASIGMA,AALG
       INTEGER, INTENT(IN), OPTIONAL   :: ASTOCHA
@@ -7067,11 +7023,9 @@
       INTEGER, POINTER, DIMENSION(:)  :: ETABUF
 !
       LOGICAL POST,PERIO,YA4D,SIGMA,ALG
-! DAJ
-! A NEW VARIABLE HAS BEEN ADDED TO ALLOW ALGAE PARTICLES TO BE FOLLOWED
-! AFTER ITS TRANSPORT
+!     A NEW VARIABLE HAS BEEN ADDED TO ALLOW ALGAE PARTICLES TO BE FOLLOWED
+!     AFTER ITS TRANSPORT
       LOGICAL :: ADD=.FALSE.
-! FAJ
 !
       TYPE(BIEF_OBJ), POINTER :: VISC
 !
@@ -7083,7 +7037,7 @@
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,IGEN,NSEND,NLOSTAGAIN,MAXNPLOT
 !
-      ETABUF => ISUB
+      ETABUF => ISUB(1:NPLOT)
 !
 !-----------------------------------------------------------------------
 !  OPTIONAL OPTIONS
@@ -7498,28 +7452,28 @@
 !
                 IF(IELMU.EQ.11) THEN
 !
-                CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
-     &                       XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                       NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
-     &                       MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                       .TRUE.)
+                  CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                         NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                         MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                         .TRUE.)
 !
                 ELSEIF(IELMU.EQ.12) THEN
 !
-                CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
-     &                       XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                       NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
-     &                       MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                       .TRUE.)
+                  CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                         NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                         MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                         .TRUE.)
 !
 !
                 ELSEIF(IELMU.EQ.13) THEN
 !
-                CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
-     &                       XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                       NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
-     &                       MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                       .TRUE.)
+                  CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                         NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                         MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                         .TRUE.)
 !
                 ELSE
                   WRITE(LU,*) 'WRONG DISCRETISATION OF VELOCITY:',IELMU
@@ -7564,7 +7518,8 @@
      &                                ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
      &                                ELTBUF,ETABUF,NARRV,NPOIN2,
      &                                NELEM,NELMAX,NPLAN,SURDET,SENS,
-     &                                MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
+     &                                MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                                .TRUE.)
                   ELSE
                     CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
@@ -7797,10 +7752,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NP,NELMAX,NPLAN,NPOIN2,NDP,IELM
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),ELT(NP),ETA(NP),FRE(NP)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),ELT(NP),ETA(*),FRE(*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN,*)
-      DOUBLE PRECISION, INTENT(IN)    :: SHP(NDP,NP),SHZ(NP),SHF(NP)
+      DOUBLE PRECISION, INTENT(IN)    :: SHP(NDP,NP),SHZ(*),SHF(*)
       DOUBLE PRECISION, INTENT(INOUT) :: UTILD(NP)
       LOGICAL, INTENT(IN)             :: PERIO,YA4D
 !
@@ -7812,10 +7767,7 @@
       DOUBLE PRECISION SHP33,SHP31,SHP34,UMSHZ,UMSHF
 !
 !     SHOULD BE SAME EPSILO THAN SCHAR11
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSILO / 1.D-6 /
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -8095,10 +8047,10 @@
       INTEGER, INTENT(IN)             :: IELM,IELMU,DIM1U,NPOIN2,SIZEBUF
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,NDP)
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT),ETA(NPLOT)
-      INTEGER, INTENT(INOUT)          :: FRE(NPLOT)
+      INTEGER, INTENT(INOUT)          :: FRE(*)
       INTEGER, INTENT(IN)             :: ISUB(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT),SHZ(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHF(NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHF(*)
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: U
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: UTILD
       DOUBLE PRECISION, INTENT(INOUT) :: WSHP(3,SIZEBUF),WSHZ(SIZEBUF)
@@ -8792,10 +8744,7 @@
 !
       DOUBLE PRECISION DET1,DET2,DET3,ZF,ZS,X1,X2,X3,Y1,Y2,Y3,SURDET
 !
-!##> JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSILO/1.D-10/
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-10
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

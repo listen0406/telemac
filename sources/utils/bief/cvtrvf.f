@@ -7,7 +7,8 @@
      & AGGLOH,TE1,DT,ENTET,BILAN,OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
      & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
      & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
-     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,SLVTRA)
+     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
+     & SLVTRA)
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -159,7 +160,7 @@
 !| SMI            |-->| IMPLICIT SOURCE TERM
 !| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
 !| TB             |<->| BLOCK OF WORK STRUCTURES
-!| TB2            |<->| SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES.
+!| TB2            |<->| SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES
 !| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
 !| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
@@ -206,7 +207,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)      :: FSCEXP,S,MASKTR
       TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE
       TYPE(BIEF_MESH)                 :: MESH
-      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(MESH%NELMAX,3)
+      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
       TYPE(SLVCFG), INTENT(IN)        :: SLVTRA
 !
@@ -752,7 +753,8 @@
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FN FOR FSTAR
-     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,T4)
+     &                        YAFLULIM,FLULIM,YAFLULIMEBE,
+     &                        FLULIMEBE,T4)
           ELSE
 !           FSTAR REALLY GIVEN
             CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,MESH%NELMAX,

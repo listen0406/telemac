@@ -146,7 +146,7 @@
 !     INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !
       CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,
-     &            ST0,ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &            ST1,ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,
      &            ASSPAR=.TRUE.)
       CALL OS('X=1/Y   ',X=ST0,Y=ST0)
 !

@@ -59,6 +59,7 @@
         INTEGER, ALLOCATABLE ::IT1(:),IT2(:),IT3(:),DEJAVU(:),ISEGF(:)
         INTEGER :: NFRLIQ, I, J, K, IERR, ID
         INTEGER, PARAMETER :: MAXFRO = 30
+        INTEGER :: NELEBD
 !
         !THESE ARRAYS WILL LIVE OUTSIDE THIS SUBROUTINE
         ALLOCATE (KP1BOR(NPTFR,2),STAT=IERR)
@@ -111,8 +112,7 @@
      &                     NELEM2, IKLBOR, NELEM2, NELEM2,
      &                     NPOIN2, NPTFR, 11, LIHBOR, 2, IFANUM,
      &                     1, ISEGF, IT1, IT2, IT3 ,
-     &                     NPTFR ,NPTFR)
-!                          NELEBX,NELEB (EQUAL NPTFR HERE)
+     &                     NPTFR ,NELEBD)
 !
         IF (NAMEINP(1:3)== 'ART') THEN
           CALL GET_FREE_ID(ID)

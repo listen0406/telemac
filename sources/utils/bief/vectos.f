@@ -155,7 +155,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: XPT(*),YPT(*),ZPT(*)
       DOUBLE PRECISION, INTENT(IN)    :: XNOR(*),YNOR(*),ZNOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: T(DIM1T,*),VEC(*)
-      DOUBLE PRECISION, INTENT(IN)    :: XMUL,MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: XMUL,MASKEL(*)
 !
 !     STRUCTURES OF FUNCTIONS F, G, H, U, V, W AND REAL DATA
 !
@@ -174,6 +174,7 @@
 !
       INTEGER ICOORD,IDP,NDP,I
       LOGICAL INIT,SPECAD
+      INTEGER NELEM2
 !
       INTEGER(KIND=K8), POINTER :: PWI8(:)
 !
@@ -543,12 +544,14 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XEL,YEL,ZPT,
+          NELEM2 = BIEF_NBPTS(10,MESH)
+          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H(1:NELEM2*2),
+     &                XEL,YEL,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),T(1,5),T(1,6),SPECAD,FORMUL,
 !                     THIS IS TO RETRIEVE THE NUMBER OF TRIANGLES
-     &                BIEF_NBPTS(10,MESH))
+     &                NELEM2)
 !
 !-----------------------------------------------------------------------
 !
@@ -1044,7 +1047,7 @@
         IF(IELM1.EQ.11) THEN
 !
              CALL VC13AA(XMUL,SF,F,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,1),
      &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),ICOORD)
 !
 !-----------------------------------------------------------------------

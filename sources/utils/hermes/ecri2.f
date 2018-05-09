@@ -37,8 +37,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NVAL,CANAL
-      DOUBLE PRECISION, INTENT(IN) :: X(NVAL)
-      INTEGER, INTENT(IN) :: I(NVAL)
+      DOUBLE PRECISION, INTENT(IN) :: X(*)
+      INTEGER, INTENT(IN) :: I(*)
       CHARACTER(LEN=*), INTENT(IN) :: TYPE,STD,C
       INTEGER, INTENT(OUT) :: ISTAT
 !

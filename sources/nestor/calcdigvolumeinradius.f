@@ -15,7 +15,7 @@
       TYPE(t_Action),INTENT(INOUT) :: A
       TYPE(t_Field) ,INTENT(INOUT) :: F
       REAL (KIND=R8),INTENT(IN)    :: z_sis(:)  ! z-coordinate [ m ]  (assumed-shape array)
-      INTEGER       ,INTENT(IN)    :: KNOLG(:)  ! index list: Local to Global node index
+      INTEGER       ,INTENT(IN)    :: KNOLG(*)  ! index list: Local to Global node index
 !
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------

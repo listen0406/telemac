@@ -253,7 +253,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D,IT1,TRAV3,MTRA1,MTRA2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MSUPG,MDIFF
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: MATR2H
-      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(NPOIN2),TRAIN
+      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(*),TRAIN
 !
 !-----------------------------------------------------------------------
 !
@@ -293,7 +293,7 @@
 !               THIS MAY CAUSE PROBLEMS IN LINEAR SYSTEMS
         IF(MSK) CALL OS('X=+(Y,C)',X=T3_01,Y=T3_01,C=1.D-3)
 !       CALL LUMP(T3_01,MTRA2,MESH3D,AGGLO)
-        CALL OM('M=CN    ', M=MTRA2, N=MTRA2, C=1.D0-AGGLO, MESH=MESH3D)
+        CALL OM('M=CM    ', M=MTRA2, C=1.D0-AGGLO, MESH=MESH3D)
         CALL OM('M=M+D   ', M=MTRA2, D=T3_01, MESH=MESH3D)
       ENDIF
 !

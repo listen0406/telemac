@@ -94,7 +94,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: DIM1
-      DOUBLE PRECISION, OPTIONAL, INTENT(IN)    :: Y(DIM1),Z(DIM1),C
+      DOUBLE PRECISION, OPTIONAL, INTENT(IN)    :: Y(*),Z(*),C
       DOUBLE PRECISION, INTENT(INOUT) :: X(DIM1)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
 !

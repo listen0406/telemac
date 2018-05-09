@@ -4,6 +4,7 @@
 /**********************************************************************/
 /
 UNIVERSAL FILE                          : 'msh_hydro.slf'
+BOUNDARY UNIVERSAL FILE                 : 'msh_hydro.cli'
 GEOMETRY FILE FOR TELEMAC               : 'geo_hydro.slf'
 BOUNDARY CONDITIONS FILE                : 'geo_hydro.cli'
 /

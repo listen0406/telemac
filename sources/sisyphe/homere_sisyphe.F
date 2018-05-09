@@ -46,7 +46,7 @@
       IMPLICIT NONE
 !
       INTEGER TDEB,TFIN,IFLOT,NCAR,DUMINT
-      LOGICAL DUMLOG
+      LOGICAL DUMLOG, DUMLOG2, DUMLOG3, DUMLOG4
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='SISYPHE                 '
 !
@@ -112,10 +112,13 @@
 !     INOUT VARIABLES IN SISYPHE CANNOT BE HARD-CODED
       DUMINT=1
       DUMLOG=.FALSE.
+      DUMLOG2=.FALSE.
+      DUMLOG3=.FALSE.
+      DUMLOG4=.FALSE.
 !
       CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,T1,
-     &             DUMLOG,DUMINT,DUMLOG,CODE,1,
-     &             T1,T1,0.D0,T1,0.D0,DUMLOG,DUMLOG,
+     &             DUMLOG,DUMINT,DUMLOG4,CODE,1,
+     &             T1,T1,0.D0,T1,0.D0,DUMLOG3,DUMLOG2,
      &             T1,1,T1,T1,T1,T1,T1,T1,T1,T1,.TRUE.)
 !
 !-----------------------------------------------------------------------

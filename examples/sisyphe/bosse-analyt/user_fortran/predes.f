@@ -2,7 +2,7 @@
                         SUBROUTINE PREDES
 !                       *****************
 !
-     &(LLT,AAT)
+     &(LLT,AAT,YAGOUT,CODE)
 !
 !***********************************************************************
 ! SISYPHE VERSION 6.0                             E. PELTIER    11/09/95
@@ -43,6 +43,8 @@
 !
       INTEGER, INTENT(IN)          :: LLT
       DOUBLE PRECISION, INTENT(IN) :: AAT
+      CHARACTER(LEN=24), INTENT(IN) :: CODE
+      LOGICAL          , INTENT(IN) :: YAGOUT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

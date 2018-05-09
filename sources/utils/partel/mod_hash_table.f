@@ -162,10 +162,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER, INTENT(IN) :: X,Y
-        INTEGER :: PAIRING
-!
+        INTEGER(KIND=K8) :: PAIRING
+
         IF (X >= Y) THEN
-          PAIRING = X * X + X + Y
+          PAIRING = INT(X, KIND=K8) * X + X + Y
         ELSE
           PAIRING = Y * Y + X
         END IF
@@ -192,7 +192,7 @@
 !| H          |<--| Computed hash
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        INTEGER, INTENT(IN) :: K
+        INTEGER(KIND=K8), INTENT(IN) :: K
         INTEGER, INTENT(IN) :: TABLE_SIZE
         INTEGER :: H
 !
@@ -231,12 +231,13 @@
 !| H   |<--| Computed hash
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        INTEGER, INTENT(IN) :: K,S
+        INTEGER(KIND=K8), INTENT(IN) :: K
+        INTEGER, INTENT(IN) :: S
         INTEGER :: H
         !THIS CONSTANT COMES FROM KNUTH,
         !THE ART OF COMPUTER PROGRAMMING,
         !VOL.3, SORTING AND SEARCHING, 1973
-#ifdef NAGFOR        
+#ifdef NAGFOR
         DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
 #else
         DOUBLE PRECISION, PARAMETER :: A=(SQRT(5D0)-1D0)/2D0
@@ -269,7 +270,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER, PARAMETER :: K16  = SELECTED_INT_KIND(32)
-        INTEGER, INTENT(IN) :: S, K
+        INTEGER(KIND=K8), INTENT(IN) :: K
+        INTEGER, INTENT(IN) :: S
         INTEGER(KIND=K16),PARAMETER::KMUL=11376068507788127593_K16
         INTEGER(KIND=K16) :: B, KK16, SK16
         INTEGER :: H
@@ -324,8 +326,9 @@
 !
         TYPE(HASH_TABLE), INTENT(INOUT) :: HT
         INTEGER, INTENT(IN) :: X,Y,V
-        INTEGER :: K, I, PROBE_SIZE
-!
+        INTEGER :: I, PROBE_SIZE
+        INTEGER(KIND=K8) :: K
+
         IF(X < 0 .OR. Y < 0) THEN
           WRITE(LU,*)'X AND Y MUST BE POSITIVE'
           CALL PLANTE(1,'MOD_HASH_TABLE')
@@ -391,8 +394,9 @@
 !
         TYPE(HASH_TABLE), INTENT(IN) :: HT
         INTEGER, INTENT(IN) :: X, Y
-        INTEGER :: K, I, V
-!
+        INTEGER :: I, V
+        INTEGER(KIND=K8) :: K
+
         IF(X < 0 .OR. Y < 0) THEN
           WRITE(LU,*)'X AND Y MUST BE POSITIVE'
           CALL PLANTE(1,'MOD_HASH_TABLE')

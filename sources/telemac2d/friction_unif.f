@@ -121,7 +121,7 @@
 ! MAXIMUM BETWEEN WATER DEPTH AND MINH
 !
         CALL CPSTVC(H,T1)
-        CALL OS('X=Y     ', T1, H, S, C)
+        CALL OS('X=Y     ', X=T1, Y=H)
         IF(IELMC.NE.IELMH) CALL CHGDIS( T1 , IELMH , IELMC , MESH )
 !       NIKURADSE LAW WILL DO ITS OWN CLIPPING
         IF(KFROT.NE.5) CALL OS('X=+(Y,C)',T1,T1,S,MINH)
@@ -132,8 +132,8 @@
       IF(KFROT .EQ.1.OR.KFROT .EQ.6.OR.KFROT .EQ.7.OR.
      &   KFROTL.EQ.1.OR.KFROTL.EQ.6.OR.KFROTL.EQ.7 ) THEN
         CALL CPSTVC(CF,T2)
-        CALL OS('X=N(Y,Z)', T2,  U, V, C)
-        CALL OS('X=+(Y,C)', T2, T2, S, 1.D-6)
+        CALL OS('X=N(Y,Z)', X=T2, Y=U, Z=V)
+        CALL OS('X=+(Y,C)', X=T2, Y=T2, C=1.D-6)
       ENDIF
 !
 ! ===============
@@ -163,8 +163,8 @@
 !
       IF(FRICOU)THEN
         CALL CPSTVC(CF,T2)
-        CALL OS('X=N(Y,Z)', T2,  U, V, C)
-        CALL OS('X=+(Y,C)', T2, T2, S, 1.D-6)
+        CALL OS('X=N(Y,Z)', X=T2,  Y=U, Z=V)
+        CALL OS('X=+(Y,C)', X=T2, Y=T2, C=1.D-6)
         DO I=1,NPOIN
           CF%R(I)=CF%R(I)*(1.D0 + 0.72D0*ORBVEL%R(I)/T2%R(I))
         ENDDO

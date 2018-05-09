@@ -77,7 +77,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN2,NELEM2,NELMAX,NPLAN,IELM
-      INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(NPOIN2)
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(*)
       INTEGER, INTENT(INOUT)          :: ELTCAR(*),IFAC(*)
       INTEGER, INTENT(INOUT)          :: ISCORE(*)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH

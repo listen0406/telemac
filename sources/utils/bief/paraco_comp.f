@@ -74,6 +74,7 @@
 !
       INTRINSIC ABS
 !
+      DOUBLE PRECISION TMP
       DOUBLE PRECISION ERROR ,ERROR2
       INTEGER SEND_REQ(100),RECV_REQ(100)
 !
@@ -225,9 +226,11 @@
             DO J=1,NPLAN
               DO I=1,IKA
                 II=NH_COM(I,IL)
-                CALL TWOSUM(V1(II,J),BUF_RECV(K,IL)
+                TMP = V1(II,J)
+                CALL TWOSUM(TMP,BUF_RECV(K,IL)
      &          ,V1(II,J),ERROR)
-                CALL TWOSUM(ERRX(II),BUF_RECV_ERR(K,IL)
+                TMP = ERRX(II)
+                CALL TWOSUM(TMP,BUF_RECV_ERR(K,IL)
      &          ,ERRX(II),ERROR2)
                 ERROR=ERROR+ERROR2
                 ERRX(II)=ERRX(II)+ERROR

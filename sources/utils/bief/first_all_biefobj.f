@@ -8,7 +8,7 @@
 ! BIEF   V7P3
 !***********************************************************************
 !
-!brief    Allocates a BIEF_OBJ object which is itself a component of a 
+!brief    Allocates a BIEF_OBJ object which is itself a component of a
 !+        BIEF_OBJ. Nullifies all pointers in this BIEF_OBJ structure.
 !+        This is not done by compilers.
 !
@@ -38,11 +38,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTRINSIC ASSOCIATED
-!
 !-----------------------------------------------------------------------
 !
-      IF(.NOT.ASSOCIATED(OBJ)) THEN
         ALLOCATE(OBJ)
 !       NULLIFYING ALL POINTERS OF BIEF_OBJ STRUCTURE
         NULLIFY(OBJ%R)
@@ -51,7 +48,6 @@
         NULLIFY(OBJ%X)
         NULLIFY(OBJ%I)
         NULLIFY(OBJ%ADR)
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !

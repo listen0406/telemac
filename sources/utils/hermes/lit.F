@@ -41,9 +41,9 @@
       INTEGER, INTENT(IN)             :: NVAL,CANAL
       INTEGER, INTENT(INOUT)          :: ISTAT
       CHARACTER(LEN=*), INTENT(IN)       :: TYPE,STD2
-      INTEGER, INTENT(INOUT)          :: I(NVAL)
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NVAL)
-      REAL, INTENT(INOUT)             :: W(NVAL)
+      INTEGER, INTENT(INOUT)          :: I(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: X(*)
+      REAL, INTENT(INOUT)             :: W(*)
       CHARACTER(LEN=*), INTENT(INOUT)    :: C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

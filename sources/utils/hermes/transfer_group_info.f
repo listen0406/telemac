@@ -39,7 +39,7 @@
       INTEGER,          INTENT(IN)  :: FID, FID2
       INTEGER,          INTENT(IN)  :: NELEBD
       INTEGER,          INTENT(IN)  :: NDP
-      INTEGER,          INTENT(IN)  :: IKLE_BND(NELEBD*NDP)
+      INTEGER,          INTENT(IN)  :: IKLE_BND(*)
       INTEGER,          INTENT(IN)  :: TYPE_ELT
       INTEGER,          INTENT(IN)  :: TYPE_BND_ELT
       LOGICAL,          INTENT(IN)  :: TRANS_ELEM

@@ -72,7 +72,7 @@
      &             SDUX, SDUY, SDVX, SDVY, ST0, T0, DZX, DZY, DUX, DVX,
      &             DUY, DVY, WACMAF, WACMAB, UNITMAB, TEXMAB,
      &             SDEPTH, SVC, SUC, PROINF, PHASMAB, NPTFR, NBOR, MESH,
-     &             INDIM, IELM2, DT
+     &             INDIM, IELM2, DT, ST1
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
       USE DECLARATIONS_SPECIAL
@@ -185,25 +185,25 @@
 !
       IF(.NOT.PROINF) THEN
         CALL VECTOR(SDZX,'=','GRADF          X',IELM2,1.D0,SDEPTH,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
         CALL VECTOR(SDZY,'=','GRADF          Y',IELM2,1.D0,SDEPTH,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       ENDIF
 !
       CALL VECTOR(SDUX,'=','GRADF          X',IELM2,1.D0,SUC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       CALL VECTOR(SDUY,'=','GRADF          Y',IELM2,1.D0,SUC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
 !
       CALL VECTOR(SDVX,'=','GRADF          X',IELM2,1.D0,SVC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       CALL VECTOR(SDVY,'=','GRADF          Y',IELM2,1.D0,SVC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
 !
 !     INTEGRAL OF TEST FUNCTIONS
 !
-      CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST0,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+      CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST1,
+     &            ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
 !
       CALL OV('X=1/Y   ', X=T0 ,Y=T0, DIM1=NPOIN2)
 !

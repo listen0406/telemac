@@ -165,7 +165,7 @@
 !      AGGLOSA = 1.D0
 !      IF(AGGLOSA.GT.0.001D0) THEN
 !        CALL LUMP(T1,MAS,MESH,AGGLOSA)
-!        CALL OM('M=CN    ', M=MAS, N=MAS, C=1.D0-AGGLOSA, MESH=MESH)
+!        CALL OM('M=CM    ', M=MAS, C=1.D0-AGGLOSA, MESH=MESH)
 !        CALL OM('M=M+D   ', M=MAS, D=T1, MESH=MESH)
 !      ENDIF
 !
@@ -274,8 +274,8 @@
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_SA,TB,12,AM2,TB2,
-     &              NCO_DIST,NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVNU)
+     &              NCO_DIST,NSP_DIST, YAFLULIM,FLULIM%R,
+     &              YAFLULIMEBE,FLULIMEBE%R,SLVNU)
 !
         CALL MATVEC('X=AY    ',SM,MAS,NUTILD,C,MESH)
       IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-33'

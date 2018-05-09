@@ -48,7 +48,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X(*)
       INTEGER         , INTENT(IN)    :: NELEM,NELMAX,LV
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX)
-      DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX),MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX),MASKEL(*)
       LOGICAL         , INTENT(IN)    :: MSK
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

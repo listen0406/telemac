@@ -3,7 +3,7 @@
 !                    *****************
 !
      &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH,
-     & KP1BOR)
+     & KP1BOR,EQUA)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   19/03/2014
@@ -79,6 +79,7 @@
 !
       INTEGER, INTENT(IN)             :: NPTFR,IFRLIQ
       INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),KP1BOR(NPTFR,2)
+      CHARACTER(LEN=20), INTENT(IN)   :: EQUA
       DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFR),VBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: MASK(*),Q
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH

@@ -119,7 +119,7 @@
       x2 = max_tEnd   + 0.30*(max_tEnd - min_tStart)     !                           about +5% (x-axis range max value)
       !x2 = max_tEnd   + 1.10*(max_tEnd - min_tStart)     !                           about +5% (x-axis range max value)
       y1 = -1.0D0                                        !  set    -1                          (y-axis range min value)
-      y2 = real(nActions+1,8)                            !  extent number of actions about +1  (y-axis range max value)
+      y2 = real(nActions+1,kind=selected_real_kind( 10, 60 ))                            !  extent number of actions about +1  (y-axis range max value)
 !
       !offset = (max_tEnd - min_tStart) / 300.0D0    !> offset of text in the graphic
       offset = (max_tEnd - min_tStart) / 100.0D0    !> offset of text in the graphic
@@ -131,7 +131,7 @@
 !
 !
       DO m=1, nActions   !==================================================
-       y       = REAL(m,8)
+       y       = REAL(m,kind=selected_real_kind( 10, 60 ))
        tStart  = A(m)%TimeStart
        tEnd    = A(m)%TimeEnd
        tRepeat = A(m)%TimeRepeat

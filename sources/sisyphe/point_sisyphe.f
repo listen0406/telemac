@@ -574,16 +574,13 @@
       IF(VARCL%N.GT.0) THEN
         DO I=1,VARCL%N
           CALL ADDBLO(VARSOR,VARCL%ADR(I)%P)
-! CV 2010 +1
-! CV   V6P2   ??
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
+!         added 1 to include wave orbital velocities
 !         SORLEO(27+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+NOMBLAY+I)=.TRUE.
           SORLEO(28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+I)=.TRUE.
-! JWI END
         ENDDO
       ENDIF
 !
-!##> SEB @ HRW: BLOCK OF DIFFERENTIATED VARIABLES
+!     BLOCK OF DIFFERENTIATED VARIABLES
 !     ARRAYS AD1, AD2, ... MUST EXIST BUT WILL
 !     ONLY BE INTIALISED BY THE AD USER SUBROUTINES AD_GET_TELEMAC2D
 !
@@ -606,7 +603,6 @@
         ENDDO
       ENDIF
 !
-!##< SEB @ HRW
 !-----------------------------------------------------------------------
 ! !JAJ #### IF REQUIRED, HERE WE CAN READ THE INPUT SECTIONS FILE
 !      AND MODIFY NCP AND CTRLSC(1:NCP) ACCORDINGLY IN READ_SECTIONS

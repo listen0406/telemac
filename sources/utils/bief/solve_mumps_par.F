@@ -45,7 +45,7 @@
       LOGICAL, INTENT(IN)             :: INFOGR
       DOUBLE PRECISION, INTENT(INOUT) :: XA(*),RHS(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: XINC(NPOIN),DA(NPOIN)
-      CHARACTER(LEN=1), INTENT(INOUT) :: TYPEXT
+      CHARACTER(LEN=1), INTENT(IN)    :: TYPEXT
       INTEGER, INTENT(IN)             :: KNOLG(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

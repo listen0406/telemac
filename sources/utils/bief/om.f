@@ -20,6 +20,7 @@
 !+
 !+      OP = 'M=N     '  : COPIES N IN M
 !+      OP = 'M=CN    '  : MULTIPLIES N BY C
+!+      OP = 'M=CM    '  : MULTIPLIES M BY C
 !+      OP = 'M=M+CN  '  : ADDS CN TO M
 !+      OP = 'M=MD    '  : M X D
 !+      OP = 'M=DM    '  : D X M

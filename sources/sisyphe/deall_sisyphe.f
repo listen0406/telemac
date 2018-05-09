@@ -44,6 +44,7 @@
       NULLIFY(NPMAX)
       NULLIFY(MXPTVS)
       NULLIFY(LV)
+      CALL BIEF_DEALLOBJ(VARSOR)
 !
 !     Deallocating all the blocks first
       CALL BIEF_DEALLOBJ(S     )
@@ -220,7 +221,6 @@
       CALL BIEF_DEALLOBJ(PRIVE)
       CALL BIEF_DEALLOBJ(TB   )
       CALL BIEF_DEALLOBJ(TB2  )
-      CALL BIEF_DEALLOBJ(VARSOR)
 
       IF(NADVAR.GT.0) THEN
         CALL BIEF_DEALLOBJ(ADVAR )

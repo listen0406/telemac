@@ -28,12 +28,22 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER :: I
 !     Old saved variables
 !
       ! solve
       IF(.NOT.FIRST_SOLVE) THEN
         CALL BIEF_DEALLOBJ(TBB)
+        ! BB contains link to array that are deallocated by the module
+        ! using solve
+        DO I=1,BB%N
+          NULLIFY(BB%ADR(I)%P)
+        ENDDO
         CALL BIEF_DEALLOBJ(BB)
+        ! Same with BX
+        DO I=1,BX%N
+          NULLIFY(BX%ADR(I)%P)
+        ENDDO
         CALL BIEF_DEALLOBJ(BX)
         FIRST_SOLVE = .TRUE.
       ENDIF

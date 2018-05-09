@@ -201,7 +201,9 @@
         IF(TBB%N.NE.0) THEN
           DO I=1,TBB%N
             DEALLOCATE(TBB%ADR(I)%P%ADR)
+            NULLIFY(TBB%ADR(I)%P%ADR)
             DEALLOCATE(TBB%ADR(I)%P)
+            NULLIFY(TBB%ADR(I)%P)
           ENDDO
         ENDIF
         TBB%N=0

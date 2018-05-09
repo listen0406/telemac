@@ -163,6 +163,7 @@
       DOUBLE PRECISION TETA(NPTFR)   , ANGDIR(NPTFR)
 !
       INTEGER ITERKN
+      INTEGER TMP
 !
 !-----------------------------------------------------------------------
 !
@@ -731,7 +732,7 @@
 !
 !     MASLU = 1.D0
 !     CALL LUMP(T1,BM1,MESH,XMESH,MASLU,MSK,MASKEL)
-!     CALL OM('M=CN    ', M=BM1, N=BM1, C=1.D0-MASLU, MESH=MESH)
+!     CALL OM('M=CM    ', M=BM1, C=1.D0-MASLU, MESH=MESH)
 !     CALL OM('M=M+D   ', M=BM1, D=T1, MESH=MESH)
 !
 !     ----------
@@ -769,7 +770,8 @@
 !     ===============================================================
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CALLING CNTPRE'
-      CALL CNTPRE(AM1%D%R,NPOIN,SLVART%PRECON,SLVART%PRECON)
+      TMP = SLVART%PRECON
+      CALL CNTPRE(AM1%D%R,NPOIN,TMP,SLVART%PRECON)
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CNTPRE CALLED'
 !      IF (LNG.EQ.1) WRITE(LU,230) SLVART%PRECON
 !      IF (LNG.EQ.2) WRITE(LU,231) SLVART%PRECON

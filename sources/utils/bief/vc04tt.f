@@ -103,7 +103,7 @@
 !
       TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW,SF,SG,SH
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*),G(*)
-      DOUBLE PRECISION, INTENT(IN) :: H(NELEM2,2)
+      DOUBLE PRECISION, INTENT(IN) :: H(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -288,14 +288,14 @@
 !
 !             SPECIFIC ADVECTION FIELD
 !
-              U1 = U(I1)+F(I1)*H(IELEM2,1)
-              U2 = U(I2)+F(I2)*H(IELEM2,1)
-              U3 = U(I3)+F(I3)*H(IELEM2,1)
-              U4 = U(I4)+F(I4)*H(IELEM2,1)
-              V1 = V(I1)+F(I1)*H(IELEM2,2)
-              V2 = V(I2)+F(I2)*H(IELEM2,2)
-              V3 = V(I3)+F(I3)*H(IELEM2,2)
-              V4 = V(I4)+F(I4)*H(IELEM2,2)
+              U1 = U(I1)+F(I1)*H(IELEM2+(1-1)*NELEM2)
+              U2 = U(I2)+F(I2)*H(IELEM2+(1-1)*NELEM2)
+              U3 = U(I3)+F(I3)*H(IELEM2+(1-1)*NELEM2)
+              U4 = U(I4)+F(I4)*H(IELEM2+(1-1)*NELEM2)
+              V1 = V(I1)+F(I1)*H(IELEM2+(2-1)*NELEM2)
+              V2 = V(I2)+F(I2)*H(IELEM2+(2-1)*NELEM2)
+              V3 = V(I3)+F(I3)*H(IELEM2+(2-1)*NELEM2)
+              V4 = V(I4)+F(I4)*H(IELEM2+(2-1)*NELEM2)
 !
 !             RETRIEVING THE 2D POINTS NUMBERS ON THE SAME VERTICAL
 !

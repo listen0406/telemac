@@ -39,7 +39,7 @@
 !history  R. ATA
 !+        25/12/2016
 !+        V7P2
-!+    include rain and evaporation 
+!+    include rain and evaporation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|  AIRS          |-->|  CELL AREAS
@@ -83,7 +83,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: AIRS(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN),FU(NPOIN),FV(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: HN(NPOIN),QU(NPOIN),QV(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: G,PLUIE(*)
       DOUBLE PRECISION, INTENT(INOUT) :: SMH(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -134,7 +134,7 @@
           FACT=DT/AIRS(I)
           W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I))
           IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
-          W(2,I) = QU(I) + FACT*FLUX(I,2) 
+          W(2,I) = QU(I) + FACT*FLUX(I,2)
           W(3,I) = QV(I) + FACT*FLUX(I,3)
         ENDDO
 !
@@ -156,16 +156,16 @@
           IF(LT.EQ.1)THEN
             W(1,I) = HN(I) + FACT*(FLUX(I,1)+SMH(I) )
             IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
-            W(2,I) = QU(I) + FACT* FLUX(I,2) 
+            W(2,I) = QU(I) + FACT* FLUX(I,2)
             W(3,I) = QV(I) + FACT* FLUX(I,3)
           ELSE
             W(1,I) = HN(I) + FACT*(UNMGAMMA*FLUX_OLD(I,1) +
      &                             GAMMA*FLUX(I,1)+SMH(I))
             IF(RAIN)W(1,I)=W(1,I)+DT*PLUIE(I)
             W(2,I) = QU(I) + FACT*(UNMGAMMA*FLUX_OLD(I,2) +
-     &                       GAMMA*FLUX(I,2)) 
+     &                       GAMMA*FLUX(I,2))
             W(3,I) = QV(I) + FACT*(UNMGAMMA*FLUX_OLD(I,3) +
-     &                       GAMMA*FLUX(I,3)) 
+     &                       GAMMA*FLUX(I,3))
           ENDIF
         ENDDO
 !

@@ -95,7 +95,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN),Z(NPOIN),C
+      DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN),Z(*),C
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN)
       DOUBLE PRECISION,OPTIONAL,INTENT(IN):: Y_ERR(NPOIN),Z_ERR(NPOIN)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: X_ERR(NPOIN)
@@ -105,6 +105,7 @@
 !
       INTEGER I
       DOUBLE PRECISION ERROR,ERROR1,TEMP(NPOIN),TEST
+      DOUBLE PRECISION TMP
 !
       INTRINSIC SQRT,ABS,COS,SIN,ATAN,MAX,MIN
 !
@@ -251,7 +252,8 @@
 !
         DO I=1,NPOIN
           CALL TWOPROD(Y(I),Z(I),TEMP(I),ERROR1)
-          CALL TWOSUM(X(I),TEMP(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,TEMP(I),X(I),ERROR)
           IF (PRESENT (X_ERR).AND. PRESENT (Y_ERR)
      &       .AND. PRESENT (Z_ERR))THEN
             X_ERR(I)=X_ERR(I)+(Y(I) * Z_ERR(I))
@@ -268,7 +270,8 @@
 !
         DO I=1,NPOIN
           CALL TWOPROD(Y(I),Z(I),TEMP(I),ERROR1)
-          CALL TWOSUM(X(I),-TEMP(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,-TEMP(I),X(I),ERROR)
           IF (PRESENT (X_ERR).AND. PRESENT (Y_ERR)
      &       .AND. PRESENT (Z_ERR))THEN
             TEMP(I)=(Y(I) * Z_ERR(I))
@@ -355,7 +358,8 @@
         CASE('X+Y   ')
 !
         DO I=1,NPOIN
-          CALL TWOSUM(X(I),Y(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,Y(I),X(I),ERROR)
           IF (PRESENT (X_ERR) .AND. PRESENT (Y_ERR))THEN
             X_ERR(I)=(X_ERR(I)+Y_ERR(I))+ERROR
           ENDIF
@@ -366,7 +370,8 @@
 !
         CASE('X-Y   ')
         DO I=1,NPOIN
-          CALL TWOSUM(X(I),-Y(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,-Y(I),X(I),ERROR)
           IF (PRESENT (X_ERR))THEN
             X_ERR(I)=(X_ERR(I)-Y_ERR(I))+ERROR
           ENDIF
@@ -408,7 +413,8 @@
 !
         DO I=1,NPOIN
           CALL TWOPROD(C,Y(I),TEMP(I),ERROR1)
-          CALL TWOSUM(X(I),TEMP(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,TEMP(I),X(I),ERROR)
           IF (PRESENT (X_ERR).AND. PRESENT (Y_ERR))THEN
             X_ERR(I)=X_ERR(I)+(C* Y_ERR(I))
             ERROR=ERROR + ERROR1

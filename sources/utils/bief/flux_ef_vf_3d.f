@@ -94,7 +94,7 @@
 !                                                    6 IF IELM3=41
 !                                                    4 IF IELM3=51
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLOW(NSEG3D)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLOW(*)
 !                                                   6 IF IELM3=41
 !                                                   4 IF IELM3=51
       DOUBLE PRECISION, INTENT(IN)    :: W3D(NELMAX,*)

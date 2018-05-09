@@ -65,11 +65,9 @@
 !
 !======================================================================
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_INIT
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -97,11 +95,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TELEMAC2D
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -131,11 +127,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_SISYPHE
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -164,11 +158,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_AFTER_LECDON_TOMAWAC
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -293,6 +285,7 @@
      &                     TBOR=TBOR,ATBOR=ATBOR,BTBOR=BTBOR,ZF=ZF,
      &                     H=H,TEXP=TEXP,TTILD=TTILD,TN=TN)
 !         NEW SIZES OF ARRAYS
+          !CALL DEALL_TELEMAC2D(DEALL_LECDON=.FALSE.)
           CALL POINT_TELEMAC2D
           IF(DEJA_PDEPT) THEN
             DEALLOCATE(INDIC_PDEPT)
@@ -347,16 +340,14 @@
         CALL BIEF_CLOSE_FILES(CODE5,ICE_FILES,MAXLU_ICE,.FALSE.)
       ENDIF
 
-      CALL DEALL_TELEMAC2D
+      CALL DEALL_TELEMAC2D(.TRUE.)
       CALL DEALL_BIEF
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_TELEMAC2D_MAIN_FINALIZE
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

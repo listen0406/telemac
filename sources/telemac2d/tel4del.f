@@ -234,7 +234,7 @@
       INTEGER, INTENT(IN)            :: ELTSEG(NELEM2,3)
       INTEGER, INTENT(IN)            :: ORISEG(NELEM2,3)
       INTEGER, INTENT(IN)            :: GLOSEG(MAXSEG,2)
-      INTEGER, INTENT(IN)            :: NBOR(*),KNOLG(NPOIN2)
+      INTEGER, INTENT(IN)            :: NBOR(*),KNOLG(*)
       INTEGER, INTENT(IN)            :: NNSOU,NNMAB,NNCOU,NNINI,NNVEL
       INTEGER, INTENT(IN)            :: NNVIS
       INTEGER, INTENT(IN)            :: NNVEB,NNMAF,NNCOB,NNSAL,NNTEM
@@ -577,7 +577,7 @@
 !
         ISTEPA=0
 !
-        IF(NCSIZE.GT.0) THEN
+        IF(NCSIZE.GT.1) THEN
 !
           WRITE(NSOU) NPOIN ! VOLUMES
           WRITE(NSOU) NOLAY

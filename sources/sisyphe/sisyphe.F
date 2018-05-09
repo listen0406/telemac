@@ -267,29 +267,16 @@
 !     1 : READ  (SEE SUBROUTINE NOMVAR)
 !
 !     HYDRO + EVOLUTION
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
+!     NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRE(MAXVAR) =
      &         (/ (1,I=1,9),(0,I=10,MAXVAR) /)
-!      DATA ALIRE /1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
 !   WAVES ONLY
       INTEGER :: ALIRH(MAXVAR) =
      &         (/ (0,I=1,11),(1,I=12,14),(0,I=15,MAXVAR) /)
-!      DATA ALIRH /0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
-!##< SEB @ HRW
 !
 !    FOR VALIDATION, EACH VARIABLE IN THE FILE IS COMPARED
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRV(MAXVAR) = (/ (1,I=1,MAXVAR) /)
-!      DATA ALIRV /500*1/
-!##< SEB @ HRW
-
 !
 !======================================================================!
 !======================================================================!
@@ -297,12 +284,10 @@
 !======================================================================!
 !======================================================================!
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_BEGIN
       CALL AD_SISYPHE_INITIALISATION_BEGIN
 #endif
-!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !     PART 1 : INITIALISATION
@@ -368,7 +353,7 @@
           MASDEPT(I)=0.D0
         ENDDO
 !
-!##> SEB @ HRW: DIFFERENTIATED VARIABLES
+!     DIFFERENTIATED VARIABLES
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
         K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
@@ -379,7 +364,6 @@
           ENDDO
         ENDIF
 !
-!##< SEB @ HRW
 ! --------  INITIALISES (SETS TO 0) THE ARRAYS
 !
         CALL INIT_ZERO
@@ -1032,11 +1016,9 @@
 !
 !------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_INITIALISATION_END
 #endif
-!##<JR @ ADJOINTWARE
 !
 !=======================================================================
 !
@@ -1092,14 +1074,15 @@
 !
         DO MN = 1, NCALCU
 !
-          IF(PART.EQ.3.AND.API_ITER.GT.1) GOTO 111
+          IF(PART.EQ.3) THEN
+            ! API_ITER optional argument is only present when ipart.eq.3
+            IF(API_ITER.GT.1) GOTO 111
+          ENDIF
 !------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_TIMESTEP_BEGIN
 #endif
-!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1779,11 +1762,9 @@
 !
 !------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SISYPHE_SUBITERATION_END
 #endif
-!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1936,11 +1917,9 @@
 !
 !------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SISYPHE_LOOPRECORDS_END
 #endif
-!##<JR @ ADJOINTWARE
 !
 !------------------------------------------------------------------
 !
@@ -1959,11 +1938,9 @@
 !
 !------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SISYPHE_TIMESTEP_END
 #endif
-!##<JR @ ADJOINTWARE
 !
 !=======================================================================
 !
@@ -1978,11 +1955,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_END
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

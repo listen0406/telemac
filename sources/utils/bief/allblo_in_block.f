@@ -67,7 +67,7 @@
 !
       DO I = 1 , N
 !
-!  NAME OF THE BLOCK
+!       NAME OF THE BLOCK
 !
         NOM=NOMGEN
         IF(I.LT.10) THEN
@@ -92,10 +92,8 @@
 !
 !       ALLOCATES THE BLOCK IF NOT ALREADY DONE
 !
-        IF(.NOT.ASSOCIATED(BLO%ADR(I)%P)) THEN
-          CALL FIRST_ALL_BIEFOBJ(BLO%ADR(I)%P)
-          CALL ALLBLO(BLO%ADR(I)%P,NOM)
-        ENDIF
+        CALL FIRST_ALL_BIEFOBJ(BLO%ADR(I)%P)
+        CALL ALLBLO(BLO%ADR(I)%P,NOM)
         BLO%N=BLO%N+1
         BLO%ADR(I)%P%FATHER = BLO%NAME
 !

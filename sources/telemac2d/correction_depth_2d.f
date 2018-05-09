@@ -163,18 +163,30 @@
         IF(OPT_HNEG.EQ.2) YAFLULIM=.TRUE.
         IF(OPT_HNEG.EQ.3) YAFLULIMEBE=.TRUE.
 !
-        CALL POSITIVE_DEPTHS(T1,T2,T3,T4,H,HN,MESH,FLODEL,.FALSE.,
-     &                       FLBOR,DT,UNSV2D,
-     &                       NPOIN,GLOSEG(1:DIMGLO,1),
-     &                       GLOSEG(1:DIMGLO,2),
-     &                       MESH%NBOR%I,MESH%NPTFR,
-     &                       SMH,YASMH,PLUIE,RAIN,
-     &                       OPTSOU,FLULIM%R,LIMPRO%I,HBOR%R,KDIR,ENTET,
-     &                       MESH%W%R,NAMECODE,OPTPOS,MAXADV,
-     &                       DOFLULIM=YAFLULIM,FLULIMEBE=FLULIMEBE%R,
-     &                       DOFLULIMEBE=YAFLULIMEBE)
-!                                              OPTION
-!                                              FOR POSITIVE DEPTH ALGORITHM
+        IF(YAFLULIMEBE) THEN
+          CALL POSITIVE_DEPTHS(T1,T2,T3,T4,H,HN,MESH,FLODEL,.FALSE.,
+     &                         FLBOR,DT,UNSV2D,
+     &                         NPOIN,GLOSEG(1:DIMGLO,1),
+     &                         GLOSEG(1:DIMGLO,2),
+     &                         MESH%NBOR%I,MESH%NPTFR,
+     &                         SMH,YASMH,PLUIE,RAIN,
+     &                         OPTSOU,FLULIM%R,LIMPRO%I,HBOR%R,KDIR,
+     &                         ENTET,
+     &                         MESH%W%R,NAMECODE,OPTPOS,MAXADV,
+     &                         DOFLULIM=YAFLULIM,FLULIMEBE=FLULIMEBE%R,
+     &                         DOFLULIMEBE=YAFLULIMEBE)
+        ELSE
+          CALL POSITIVE_DEPTHS(T1,T2,T3,T4,H,HN,MESH,FLODEL,.FALSE.,
+     &                         FLBOR,DT,UNSV2D,
+     &                         NPOIN,GLOSEG(1:DIMGLO,1),
+     &                         GLOSEG(1:DIMGLO,2),
+     &                         MESH%NBOR%I,MESH%NPTFR,
+     &                         SMH,YASMH,PLUIE,RAIN,
+     &                         OPTSOU,FLULIM%R,LIMPRO%I,HBOR%R,KDIR,
+     &                         ENTET,
+     &                         MESH%W%R,NAMECODE,OPTPOS,MAXADV,
+     &                         DOFLULIM=YAFLULIM)
+        ENDIF
 !
       ELSEIF(OPT_HNEG.EQ.1) THEN
 !

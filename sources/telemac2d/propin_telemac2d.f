@@ -125,7 +125,7 @@
       LOGICAL, INTENT(IN) :: MSK,THOMFR,ENTET
       DOUBLE PRECISION, INTENT(IN)   :: XNEBOR(NPTFR),YNEBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)   :: U(NPOIN),V(NPOIN),H(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)   :: GRAV,MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)   :: GRAV,MASKEL(*)
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: MASK
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

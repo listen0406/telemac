@@ -588,7 +588,7 @@
      &   XK,     CG,     COSF,TGF,   ITR01,NPOIN3  , NPOIN2  , NELEM2,
      &   NPLAN,  NF,     COURAN.OR.PART.EQ.WAC_CPL_INIT,
      &   SPHE,   PROINF, PROMIN,     MESH, MESH3D,   MESH%IKLE,TB,
-     &   IELM3,  ISUB)
+     &   IELM3,  SISUB)
 !Fin COUPLAGE
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 1'
 !

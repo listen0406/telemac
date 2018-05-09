@@ -72,6 +72,7 @@
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PROPA => PROPA
       USE STREAMLINE, ONLY : POST_INTERP
+      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -84,8 +85,8 @@
       DOUBLE PRECISION, INTENT(IN)    :: B(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: FRE(NPOIN3,NF)
-      INTEGER, INTENT(IN)    :: ISUB(NPOIN3,NF)
+      INTEGER, INTENT(INOUT) :: FRE(*)
+      INTEGER, INTENT(IN)    :: ISUB(*)
       INTEGER, INTENT(INOUT) :: ITR01(NPOIN3*3)
       LOGICAL, INTENT(IN)            :: COURAN
 !                                       TRA02(NPOIN2,NPLAN,NF)
@@ -97,6 +98,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IFF,I,I3,IPLAN
+      INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
 !
       INTRINSIC MAX
 !
@@ -120,7 +122,7 @@
 !
       DO IFF=1,NF
 !
-!       COPY OF F*B INTO T3_01=TRA02 ? 
+!       COPY OF F*B INTO T3_01=TRA02 ?
 !
         IF(.NOT.COURAN) THEN
           DO IPLAN=1,NPLAN
@@ -131,11 +133,27 @@
           ENDDO
         ENDIF
 !
+        IF(NCSIZE.GT.1) THEN
+          SIZ_ISUB = NPOIN3
+          JF_ISUB = IFF
+        ELSE
+          SIZ_ISUB = 1
+          JF_ISUB = 1
+        ENDIF
+        IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
+          SIZ_FRE = NPOIN3
+          JF_FRE = IFF
+        ELSE
+          SIZ_FRE = 1
+          JF_FRE = 1
+        ENDIF
         CALL POST_INTERP(TRA02,T3_02,SHP%ADR(IFF)%P%R,
      &                   SHZ%ADR(IFF)%P%R,SHF%ADR(IFF)%P%R,
      &                   IKLE_EXT%I,IKLE_EXT%DIM1,1,
-     &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),FRE(1,IFF),
-     &                   ISUB(1,IFF),3,NPLAN,41,41,NPOIN3,
+     &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),
+     &                   FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),
+     &                   ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
+     &                   3,NPLAN,41,41,NPOIN3,
      &                   NPOIN2,TRA01,TRA01(1,4),
      &                   T3_01%R,ITR01(1:NPOIN3),
      &                   ITR01(NPOIN3+1:2*NPOIN3),
@@ -144,7 +162,7 @@
      &                   .TRUE.,
 !                      PERIODICITY
      &                   COURAN)
-!                          4D
+!                        4D
 !
         IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)
 !

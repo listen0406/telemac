@@ -32,8 +32,10 @@
 !
       CALL BIEF_DEALLVEC(MAT%D)
       DEALLOCATE(MAT%D)
+      NULLIFY(MAT%D)
       CALL BIEF_DEALLVEC(MAT%X)
       DEALLOCATE(MAT%X)
+      NULLIFY(MAT%X)
 !
 !-----------------------------------------------------------------------
 !

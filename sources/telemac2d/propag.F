@@ -694,7 +694,7 @@
 !     MASS-LUMPING OF AM2 :
       IF(AGGLOU.GT.0.001D0) THEN
         CALL LUMP(T2,AM2,MESH,AGGLOU)
-        CALL OM('M=CN    ', M=AM2, N=AM2, C=1.D0-AGGLOU, MESH=MESH)
+        CALL OM('M=CM    ', M=AM2, C=1.D0-AGGLOU, MESH=MESH)
         CALL OM('M=M+D   ', M=AM2, D=T2, MESH=MESH)
       ENDIF
 !
@@ -715,7 +715,7 @@
 !
       IF(AGGLOH.GT.0.001D0) THEN
         CALL LUMP(T1,AM1,MESH,AGGLOH)
-        CALL OM('M=CN    ', M=AM1, N=AM1, C=1.D0-AGGLOH, MESH=MESH)
+        CALL OM('M=CM    ', M=AM1, C=1.D0-AGGLOH, MESH=MESH)
         CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
       ENDIF
 !
@@ -890,7 +890,8 @@
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,TB%ADR(12)%P,MASKPT,
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVPRO)
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVPRO)
         CALL CVTRVF(T2,VN,S,.FALSE.,.TRUE.,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
      &              1,S,S,FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
@@ -900,7 +901,8 @@
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,TB%ADR(12)%P,MASKPT,
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVPRO)
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVPRO)
         IF(IELMU.NE.11) THEN
           CALL CHGDIS(T1,DISCLIN,IELMU,MESH)
           CALL CHGDIS(T2,DISCLIN,IELMU,MESH)
@@ -1160,7 +1162,7 @@
 !       MASS-LUMPING :
         IF(AGGLOH.GT.0.001D0) THEN
           CALL LUMP(T1,TM1,MESH,AGGLOH)
-          CALL OM('M=CN    ', M=TM1, N=TM1, C=1.D0-AGGLOH, MESH=MESH)
+          CALL OM('M=CM    ', M=TM1, C=1.D0-AGGLOH, MESH=MESH)
           CALL OM('M=M+D   ', M=TM1, D=T1, MESH=MESH)
         ENDIF
         CALL MATVEC('X=X+AY  ',CV1,TM1,HN,C,MESH)

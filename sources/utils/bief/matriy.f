@@ -3043,7 +3043,7 @@
 !         P1 PRISM COLUMN ELEMENT
 !
           IF(IELM2.EQ.51) THEN
-            CALL MT14TT(T,XM,PPQ(1,1,S),LEGO,
+            CALL MT14TT(T,XM,PPQ(:,:,S),LEGO,
      &                  XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
      &                  XPT,YPT,ZPT,SURFAC,IKLE,NELEM,NELMAX,SIGMAG,
      &                  SPECAD,NPLAN,BIEF_NBPTS(11,MESH))
@@ -3097,7 +3097,7 @@
 !.......................................................................
 !         P1 PRISM COLUMN ELEMENT
           IF(IELM2.EQ.41) THEN
-            CALL MT15PP(T,XM,PPQ(1,1,S),
+            CALL MT15PP(T,XM,PPQ(:,:,S),
      &                  XMUL,SF,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
 !
             TYPDIA='Q'

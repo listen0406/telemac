@@ -26,12 +26,13 @@
       IMPLICIT NONE
 !
 !
-      DOUBLE PRECISION F,DIR,F1,F2,D1,D2,DIR1,DIR2,EPS
+      DOUBLE PRECISION, INTENT(IN) :: F
+      DOUBLE PRECISION, INTENT(INOUT) :: DIR
+!
+      DOUBLE PRECISION F1,F2,D1,D2,EPS
       DOUBLE PRECISION SPT1F1,SPT1F2,SPT2F1,SPT2F2,SPTF1,SPTF2
 
       INTEGER          IFF,INDF,INDD,ID,IFF1,ID1
-!
-      INTRINSIC EXP
 !
 !-----------------------------------------------------------------------
 ! TOMAWAC SPECTRUM is known at frequencies (f1<f2) and directions (t1<t2)

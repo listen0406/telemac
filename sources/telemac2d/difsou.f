@@ -158,7 +158,7 @@
       INTEGER          , INTENT(IN)    :: FAC(*)
       INTEGER          , INTENT(IN)    :: NPOIN,NREG
       INTEGER          , INTENT(IN)    :: TNP(NREG)
-      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,NPOIN)
+      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
       DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)

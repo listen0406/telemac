@@ -153,7 +153,8 @@
 !
       INTEGER, INTENT(IN)             :: N,NSP,PATH
       INTEGER, INTENT(INOUT)          :: FLAG
-      INTEGER, INTENT(INOUT)          :: IA(N),JA(*),P(N),IP(N),ISP(NSP)
+      INTEGER, INTENT(INOUT)          :: IA(N+1),JA(*),P(N)
+      INTEGER, INTENT(INOUT)          :: IP(N),ISP(NSP)
       DOUBLE PRECISION, INTENT(INOUT) :: A(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

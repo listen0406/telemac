@@ -128,7 +128,7 @@
       LOGICAL, INTENT(IN)             :: ATMOS,VENT,LISTIN
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),HN(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: WINDX(NPOIN),WINDY(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: PATMOS(*)
       DOUBLE PRECISION, INTENT(IN)    :: AT,GRAV,ROEAU,PATMOS_VALUE
       DOUBLE PRECISION, INTENT(INOUT) :: FUAIR,FVAIR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: PRIVE
@@ -166,7 +166,7 @@
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: WIND, POINTS
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: INPSTA_S
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: INPSTA_D
-      
+
 !     ADDED ON 2016.05.26
 !     THIS IS THE X AND Y COMPONENT OF THE WIND READ FROM FILE
       DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: INPSTA_WINDX
@@ -411,46 +411,46 @@
                   INPSTA_S(B,1) = XX(B)
                   INPSTA_S(B,2) = YY(B)
                   INPSTA_S(B,3) = WIND(A,B*2)
-                  
+
                   ! ADDED ON 2016.06.15
                   ! CHECK IF WIND SPEED IS +VE, AND IF WIND DIRECTION
-                  ! IS BETWEEN 0 AND 360 DEG; 
+                  ! IS BETWEEN 0 AND 360 DEG;
                   IF (INPSTA_S(B,3) < 1.0E-6) THEN
                     INPSTA_S(B,3) = 1.0E-6
                   END IF
-                  
+
                   IF (INPSTA_D(B,3) .LT. 1.0E-6) THEN
                     INPSTA_D(B,3) = 1.0E-6
                   END IF
-                  
+
                   IF (INPSTA_D(B,3) .GT. 360.0) THEN
                     INPSTA_D(B,3) = 360.0
-                  END IF                  
-                
+                  END IF
+
                   ! ADDED ON 2016.05.26
                   ! RATHER THAN INTERPOLATING THE DIRECTION VARIABLE
                   ! CONVERT INPSTA_D TO ITS X AND Y COMPONENTS,
                   ! INTERPOLATE BOTH
-                  
-                  ! THIS IS NEEDED BECAUSE INTERPOLATING A DIRECTION 
-                  ! VARIABLE THAT TAKES ON VALUES BETWEEN 0 AND 360 HAS 
-                  ! PROBLEMS WHEN INTERPOLATING NODES LOCATED CLOSE TO 
+
+                  ! THIS IS NEEDED BECAUSE INTERPOLATING A DIRECTION
+                  ! VARIABLE THAT TAKES ON VALUES BETWEEN 0 AND 360 HAS
+                  ! PROBLEMS WHEN INTERPOLATING NODES LOCATED CLOSE TO
                   ! STATIONS WITH  DIR~0'S AND DIR~350'S
-                  
+
                   ! ASSIGN X AND Y COORDINATES
-                  INPSTA_WINDX(B,1) = XX(B) 
+                  INPSTA_WINDX(B,1) = XX(B)
                   INPSTA_WINDX(B,2) = YY(B)
-                  
-                  INPSTA_WINDY(B,1) = XX(B) 
-                  INPSTA_WINDY(B,2) = YY(B) 
+
+                  INPSTA_WINDY(B,1) = XX(B)
+                  INPSTA_WINDY(B,2) = YY(B)
 
                   ! THIS IS JUST TO KEEP VARIABLE NAMES SHORT
                   TMPSPD = INPSTA_S(B,3)
                   TMPDIR = INPSTA_D(B,3)
-                  
+
                   ! CONVERT INP_STA_D TO INPSTA_WINDX AND INPSTA_WINDY
                   ! THESE ARE CARTESIAN VECTORS OF THE WIND
-                  IF (TMPDIR >= 0 .AND. TMPSPD >= 0.0) THEN             
+                  IF (TMPDIR >= 0 .AND. TMPSPD >= 0.0) THEN
                     IF ((TMPDIR >= 0) .AND. (TMPDIR <= 90)) THEN
                       THETA_RAD = TMPDIR * 3.141592654 / 180.0
                       INPSTA_WINDX(B,3) = -1.0 * SIN(THETA_RAD) * TMPSPD
@@ -481,10 +481,10 @@
                 ENDDO ! B
               ENDIF !IF(AT_WIND(A).EQ.AT)
             ENDDO ! A
-            
+
             CALL IDWM_T2D(INPSTA_WINDX,POINTS,OUT_WDIRX,NPOIN,NUMSTA)
             CALL IDWM_T2D(INPSTA_WINDY,POINTS,OUT_WDIRY,NPOIN,NUMSTA)
-            
+
 
 !       FINAL WINDX AND WINDY OUTPUT
             DO K = 1,NPOIN
@@ -525,5 +525,5 @@
 !
       RETURN
       END
-      
+
 

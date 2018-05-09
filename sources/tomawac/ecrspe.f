@@ -120,7 +120,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN2,NLEO,NSCO,NF,NK,NPLAN
-      INTEGER, INTENT(IN)             :: KNOLG(NPOIN2), LT
+      INTEGER, INTENT(IN)             :: KNOLG(*), LT
       INTEGER, INTENT(IN)             :: NOLEO(NLEO)
       INTEGER, INTENT(IN)             :: DATE(3),TIME(3)
       DOUBLE PRECISION, INTENT(IN)    :: AT

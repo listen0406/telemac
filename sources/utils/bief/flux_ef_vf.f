@@ -79,8 +79,8 @@
       DOUBLE PRECISION, INTENT(IN)           :: PHIEL(NELMAX,3)
       LOGICAL, INTENT(IN)                    :: INIFLO
       TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL   :: FN
-      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIMEBE(NELMAX,3)
-      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIM(NSEG)
+      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIMEBE(*)
+      DOUBLE PRECISION, INTENT(IN), OPTIONAL :: FLULIM(*)
       LOGICAL, INTENT(IN), OPTIONAL          :: YAFLULIM,YAFLULIMEBE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -159,23 +159,29 @@
 !         SEGMENT 1
           ISEG  = ELTSEG(IELEM,1)
           IF(ORISEG(IELEM,1).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + PHIEL(IELEM,1)*FLULIMEBE(IELEM,1)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &            PHIEL(IELEM,1)*FLULIMEBE((1-1)*NELMAX+IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) - PHIEL(IELEM,1)*FLULIMEBE(IELEM,1)
+            FLOW(ISEG) = FLOW(ISEG) -
+     &            PHIEL(IELEM,1)*FLULIMEBE((1-1)*NELMAX+IELEM)
           ENDIF
 !         SEGMENT 2
           ISEG  = ELTSEG(IELEM,2)
           IF(ORISEG(IELEM,2).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + PHIEL(IELEM,2)*FLULIMEBE(IELEM,2)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &            PHIEL(IELEM,2)*FLULIMEBE((2-1)*NELMAX+IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) - PHIEL(IELEM,2)*FLULIMEBE(IELEM,2)
+            FLOW(ISEG) = FLOW(ISEG) -
+     &            PHIEL(IELEM,2)*FLULIMEBE((2-1)*NELMAX+IELEM)
           ENDIF
 !         SEGMENT 3
           ISEG  = ELTSEG(IELEM,3)
           IF(ORISEG(IELEM,3).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + PHIEL(IELEM,3)*FLULIMEBE(IELEM,3)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &            PHIEL(IELEM,3)*FLULIMEBE((3-1)*NELMAX+IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) - PHIEL(IELEM,3)*FLULIMEBE(IELEM,3)
+            FLOW(ISEG) = FLOW(ISEG) -
+     &            PHIEL(IELEM,3)*FLULIMEBE((3-1)*NELMAX+IELEM)
           ENDIF
         ENDDO
       ELSE
@@ -222,23 +228,29 @@
 !         SEGMENT 1
           ISEG  = ELTSEG(IELEM,1)
           IF(ORISEG(IELEM,1).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + THIRD*(F1-F2)*FLULIMEBE(IELEM,1)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           THIRD*(F1-F2)*FLULIMEBE((1-1)*NELMAX + IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) - THIRD*(F1-F2)*FLULIMEBE(IELEM,1)
+            FLOW(ISEG) = FLOW(ISEG) -
+     &           THIRD*(F1-F2)*FLULIMEBE((1-1)*NELMAX + IELEM)
           ENDIF
 !         SEGMENT 2
           ISEG  = ELTSEG(IELEM,2)
           IF(ORISEG(IELEM,2).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + THIRD*(F2-F3)*FLULIMEBE(IELEM,2)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           THIRD*(F2-F3)*FLULIMEBE((2-1)*NELMAX + IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) - THIRD*(F2-F3)*FLULIMEBE(IELEM,2)
+            FLOW(ISEG) = FLOW(ISEG) -
+     &           THIRD*(F2-F3)*FLULIMEBE((2-1)*NELMAX + IELEM)
           ENDIF
 !         SEGMENT 3
           ISEG  = ELTSEG(IELEM,3)
           IF(ORISEG(IELEM,3).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + THIRD*(F3-F1)*FLULIMEBE(IELEM,3)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           THIRD*(F3-F1)*FLULIMEBE((3-1)*NELMAX + IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) - THIRD*(F3-F1)*FLULIMEBE(IELEM,3)
+            FLOW(ISEG) = FLOW(ISEG) -
+     &           THIRD*(F3-F1)*FLULIMEBE((3-1)*NELMAX + IELEM)
           ENDIF
         ENDDO
       ELSE
@@ -291,43 +303,55 @@
 !           ALL FLOW TO AND FROM NODE 1
             ISEG  = ELTSEG(IELEM,1)
             IF(ORISEG(IELEM,1).EQ.1) THEN
-              FLOW(ISEG) = FLOW(ISEG) - F2*FLULIMEBE(IELEM,1)
+              FLOW(ISEG) = FLOW(ISEG) -
+     &             F2*FLULIMEBE((1-1)*NELMAX + IELEM)
             ELSE
-              FLOW(ISEG) = FLOW(ISEG) + F2*FLULIMEBE(IELEM,1)
+              FLOW(ISEG) = FLOW(ISEG) +
+     &             F2*FLULIMEBE((1-1)*NELMAX + IELEM)
             ENDIF
             ISEG = ELTSEG(IELEM,3)
             IF(ORISEG(IELEM,3).EQ.2) THEN
-              FLOW(ISEG) = FLOW(ISEG) - F3*FLULIMEBE(IELEM,3)
+              FLOW(ISEG) = FLOW(ISEG) -
+     &             F3*FLULIMEBE((3-1)*NELMAX + IELEM)
             ELSE
-              FLOW(ISEG) = FLOW(ISEG) + F3*FLULIMEBE(IELEM,3)
+              FLOW(ISEG) = FLOW(ISEG) +
+     &             F3*FLULIMEBE((3-1)*NELMAX + IELEM)
             ENDIF
           ELSEIF(A2.GE.A1.AND.A2.GE.A3) THEN
 !           ALL FLOW TO AND FROM NODE 2
             ISEG = ELTSEG(IELEM,1)
             IF(ORISEG(IELEM,1).EQ.2) THEN
-              FLOW(ISEG) = FLOW(ISEG) - F1*FLULIMEBE(IELEM,1)
+              FLOW(ISEG) = FLOW(ISEG) -
+     &             F1*FLULIMEBE((1-1)*NELMAX + IELEM)
             ELSE
-              FLOW(ISEG) = FLOW(ISEG) + F1*FLULIMEBE(IELEM,1)
+              FLOW(ISEG) = FLOW(ISEG) +
+     &             F1*FLULIMEBE((1-1)*NELMAX + IELEM)
             ENDIF
             ISEG = ELTSEG(IELEM,2)
             IF(ORISEG(IELEM,2).EQ.1) THEN
-              FLOW(ISEG) = FLOW(ISEG) - F3*FLULIMEBE(IELEM,2)
+              FLOW(ISEG) = FLOW(ISEG) -
+     &             F3*FLULIMEBE((2-1)*NELMAX + IELEM)
             ELSE
-              FLOW(ISEG) = FLOW(ISEG) + F3*FLULIMEBE(IELEM,2)
+              FLOW(ISEG) = FLOW(ISEG) +
+     &             F3*FLULIMEBE((2-1)*NELMAX + IELEM)
             ENDIF
           ELSE
 !           ALL FLOW TO AND FROM NODE 3
             ISEG = ELTSEG(IELEM,2)
             IF(ORISEG(IELEM,2).EQ.2) THEN
-              FLOW(ISEG) = FLOW(ISEG) - F2*FLULIMEBE(IELEM,2)
+              FLOW(ISEG) = FLOW(ISEG) -
+     &             F2*FLULIMEBE((2-1)*NELMAX + IELEM)
             ELSE
-              FLOW(ISEG) = FLOW(ISEG) + F2*FLULIMEBE(IELEM,2)
+              FLOW(ISEG) = FLOW(ISEG) +
+     &             F2*FLULIMEBE((2-1)*NELMAX + IELEM)
             ENDIF
             ISEG = ELTSEG(IELEM,3)
             IF(ORISEG(IELEM,3).EQ.1) THEN
-              FLOW(ISEG) = FLOW(ISEG) - F1*FLULIMEBE(IELEM,3)
+              FLOW(ISEG) = FLOW(ISEG) -
+     &             F1*FLULIMEBE((3-1)*NELMAX + IELEM)
             ELSE
-              FLOW(ISEG) = FLOW(ISEG) + F1*FLULIMEBE(IELEM,3)
+              FLOW(ISEG) = FLOW(ISEG) +
+     &             F1*FLULIMEBE((3-1)*NELMAX + IELEM)
             ENDIF
           ENDIF
         ENDDO
@@ -489,23 +513,29 @@
 !         SEGMENT 1
           ISEG  = ELTSEG(IELEM,1)
           IF(ORISEG(IELEM,1).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + (+ F21 - F12)*FLULIMEBE(IELEM,1)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           (+ F21 - F12)*FLULIMEBE((1-1)*NELMAX + IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) + (- F21 + F12)*FLULIMEBE(IELEM,1)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           (- F21 + F12)*FLULIMEBE((1-1)*NELMAX + IELEM)
           ENDIF
 !         SEGMENT 2
           ISEG  = ELTSEG(IELEM,2)
           IF(ORISEG(IELEM,2).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + (+ F32 - F23)*FLULIMEBE(IELEM,2)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           (+ F32 - F23)*FLULIMEBE((2-1)*NELMAX + IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) + (- F32 + F23)*FLULIMEBE(IELEM,2)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           (- F32 + F23)*FLULIMEBE((2-1)*NELMAX + IELEM)
           ENDIF
 !         SEGMENT 3
           ISEG  = ELTSEG(IELEM,3)
           IF(ORISEG(IELEM,3).EQ.1) THEN
-            FLOW(ISEG) = FLOW(ISEG) + (+ F13 - F31)*FLULIMEBE(IELEM,3)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           (+ F13 - F31)*FLULIMEBE((3-1)*NELMAX + IELEM)
           ELSE
-            FLOW(ISEG) = FLOW(ISEG) + (- F13 + F31)*FLULIMEBE(IELEM,3)
+            FLOW(ISEG) = FLOW(ISEG) +
+     &           (- F13 + F31)*FLULIMEBE((3-1)*NELMAX + IELEM)
           ENDIF
         ENDDO
       ELSE

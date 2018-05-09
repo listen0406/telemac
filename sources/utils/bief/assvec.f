@@ -64,7 +64,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X(*)
       INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPOIN,IELM,LV,NDP
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,NDP)
-      DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX,NDP),MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX,NDP),MASKEL(*)
       LOGICAL         , INTENT(IN)    :: INIT,MSK
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: ERRX(*)
 !
@@ -72,6 +72,7 @@
 !
       INTEGER IDP,IELEM
       DOUBLE PRECISION ERREUR
+      DOUBLE PRECISION TMP
 !
 !-----------------------------------------------------------------------
 !   INITIALISES VECTOR X TO 0 IF(INIT)
@@ -99,7 +100,8 @@
               DO IDP = 1 , NDP
                 DO IELEM = 1 , NELEM
                   ERREUR=0.D0
-                  CALL TWOSUM(X(IKLE(IELEM,IDP)),
+                  TMP = X(IKLE(IELEM,IDP))
+                  CALL TWOSUM(TMP,
      &                W(IELEM,IDP)* MASKEL(IELEM),
      &                X(IKLE(IELEM,IDP)),ERREUR)
 !                  CALL TWOSUM(ERRX(IKLE(IELEM,IDP)),ERREUR,
@@ -122,7 +124,8 @@
               DO IDP = 1 , NDP
                 DO IELEM = 1 , NELEM
                   ERREUR=0.D0
-                  CALL TWOSUM(X(IKLE(IELEM,IDP)),W(IELEM,IDP),
+                  TMP = X(IKLE(IELEM,IDP))
+                  CALL TWOSUM(TMP,W(IELEM,IDP),
      &                X(IKLE(IELEM,IDP)),ERREUR)
 !                  CALL TWOSUM(ERRX(IKLE(IELEM,IDP)),ERREUR,
 !     &                ERRX(IKLE(IELEM,IDP)),ERREUR)

@@ -21,6 +21,7 @@
 !+
 !+      OP = 'M=N     '  : COPIES N IN M
 !+      OP = 'M=CN    '  : MULTIPLIES N BY C
+!+      OP = 'M=CM    '  : MULTIPLIES M BY C
 !+      OP = 'M=M+CN  '  : ADDS CN TO M
 !+      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
 !+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
@@ -96,10 +97,8 @@
       INTEGER, INTENT(IN) :: GLOSEG(SIZGLO,2)
       CHARACTER(LEN=8), INTENT(IN)    :: OP
       DOUBLE PRECISION, INTENT(IN)    :: DN(*),D(*)
-!     XM AND XN MAY ONLY BE OF SIZE NSEG1 IF THE MATRIX IS SYMMETRICAL
-!     SIZE GIVEN HERE ONLY TO CHECK BOUNDS
-      DOUBLE PRECISION, INTENT(INOUT) :: XM(NSEG1+NSEG2)
-      DOUBLE PRECISION, INTENT(IN)    :: XN(NSEG1+NSEG2)
+      DOUBLE PRECISION, INTENT(INOUT) :: XM(*)
+      DOUBLE PRECISION, INTENT(IN)    :: XN(*)
       CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIM,TYPEXM,TYPDIN,TYPEXN
       DOUBLE PRECISION, INTENT(INOUT) :: DM(*)
       DOUBLE PRECISION, INTENT(IN)    :: C
@@ -169,6 +168,23 @@
 !
         TYPDIM(1:1)=TYPDIN(1:1)
         TYPEXM(1:1)=TYPEXN(1:1)
+!
+!-----------------------------------------------------------------------
+!
+      ELSEIF(OP(3:8).EQ.'CM    ') THEN
+!
+        CALL OV('X=CX    ', X=DM, C=C, DIM1=NDIAG)
+!
+        IF(TYPEXM(1:1).EQ.'S') THEN
+          CALL OV('X=CX    ', X=XM, C=C, DIM1=NSEG1)
+        ELSEIF(TYPEXM(1:1).EQ.'Q') THEN
+          CALL OV('X=CX    ', X=XM, C=C, DIM1=NSEG1+NSEG2)
+        ELSEIF(TYPEXM(1:1).NE.'0') THEN
+          IF (LNG.EQ.1) WRITE(LU,10) TYPEXM(1:1)
+          IF (LNG.EQ.2) WRITE(LU,11) TYPEXM(1:1)
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !

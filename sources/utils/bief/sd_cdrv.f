@@ -243,8 +243,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: N,NSP,PATH,R(N),C(N)
-      INTEGER, INTENT(INOUT) :: FLAG,IA(*),JA(*),ISP(*),ESP,IC(*)
+      INTEGER, INTENT(IN) :: N,NSP,PATH,C(N)
+      INTEGER, INTENT(INOUT) :: R(N),FLAG,IA(*),JA(*),ISP(*),ESP,IC(*)
       DOUBLE PRECISION, INTENT(IN)    :: B(N)
       DOUBLE PRECISION, INTENT(INOUT) :: A(*),Z(N),RSP(NSP)
 !

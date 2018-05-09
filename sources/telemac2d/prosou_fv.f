@@ -203,7 +203,7 @@
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: NBOR,NDGA1,NDGB1
       INTEGER          , INTENT(IN)    :: NREG,MAXSCE
       INTEGER          , INTENT(IN)    :: TNP(NREG)
-      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,MESH%NPOIN)
+      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
       DOUBLE PRECISION , INTENT(IN)    :: AREA_P(NREG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

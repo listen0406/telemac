@@ -75,7 +75,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!     POINTS IN THE BOTTOM (LIKE GTSH11)
+!     POINTS IN THE BOTTOM (LIKE GTSH41)
 !
       DO I=1,NPOIN2
         IELEM=ELTCAR(I)

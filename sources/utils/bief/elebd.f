@@ -110,7 +110,7 @@
       INTEGER, INTENT(IN)    :: LIHBOR(NPTFR)
       INTEGER, INTENT(INOUT) :: IKLBOR(NELEBX,2)
       INTEGER, INTENT(INOUT) :: IFANUM(NELMAX,*)
-      INTEGER, INTENT(IN)    :: ISEG(NPTFR)
+      INTEGER, INTENT(IN)    :: ISEG(*)
       INTEGER, INTENT(INOUT) :: T1(NPOIN),T2(NPOIN),T3(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

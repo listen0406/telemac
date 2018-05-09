@@ -38,7 +38,7 @@
       REAL (KIND=R8),INTENT(IN)      :: AVAIL(:,:,:) ! debug test!  assumed-shape array
       REAL (KIND=R8),INTENT(IN)      :: ELAY0        !  activLayerThickness  [ m ]
       REAL (KIND=R8),INTENT(IN)      :: time         !  time [s]
-      INTEGER       ,INTENT(IN)      :: KNOLG(:)     ! index list: Local to Global node index
+      INTEGER       ,INTENT(IN)      :: KNOLG(*)     ! index list: Local to Global node index
       INTEGER       ,INTENT(IN)      :: m            ! number of Action
 !
 !

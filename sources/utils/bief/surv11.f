@@ -44,7 +44,7 @@
       INTEGER, INTENT(IN) :: NELEM,NELMAX
 !
       DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,*),YEL(NELMAX,*)
-      DOUBLE PRECISION, INTENT(INOUT) :: SURFAC(NELMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: SURFAC(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

@@ -25,6 +25,7 @@
 !+
 !+      OP = 'M=N     '  : COPIES N IN M
 !+      OP = 'M=CN    '  : MULTIPLIES N BY C
+!+      OP = 'M=CM    '  : MULTIPLIES M BY C
 !+      OP = 'M=M+CN  '  : ADDS CN TO M
 !+      OP = 'M=M+N   '  : ADDS N TO M
 !+      OP = 'M=MD    '  : M X D
@@ -173,6 +174,23 @@
 !
         TYPDIM(1:1)=TYPDIN(1:1)
         TYPEXM(1:1)=TYPEXN(1:1)
+!
+!-----------------------------------------------------------------------
+!
+      ELSEIF(OP(1:8).EQ.'M=CM    ') THEN
+!
+        CALL OV('X=CX    ', X=DM, C=C, DIM1=NDIAG)
+!
+        IF(TYPEXM(1:1).EQ.'Q') THEN
+          DO I=1,15
+            CALL OV('X=CX    ', X=XM(1,I), C=C, DIM1=NELEM)
+          ENDDO ! I
+        ELSEIF(TYPEXM(1:1).NE.'0') THEN
+          IF (LNG.EQ.1) WRITE(LU,10) TYPEXM(1:1)
+          IF (LNG.EQ.2) WRITE(LU,11) TYPEXM(1:1)
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !

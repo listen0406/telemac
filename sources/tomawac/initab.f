@@ -127,7 +127,7 @@
 !
       IF(.NOT.PROINF.OR.COURAN.OR.PART.EQ.0) THEN
         CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,MESH%X,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,
      &              ASSPAR=.TRUE.)
         CALL OV('X=1/Y   ', X=ST0%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF

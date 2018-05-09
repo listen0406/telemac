@@ -170,12 +170,12 @@
       AGGLOE = 1.D0
       IF(AGGLOK.GT.0.001D0) THEN
         CALL LUMP(T1,MAK,MESH,AGGLOK)
-        CALL OM('M=CN    ', M=MAK, N=MAK, C=1.D0-AGGLOK, MESH=MESH)
+        CALL OM('M=CM    ', M=MAK, C=1.D0-AGGLOK, MESH=MESH)
         CALL OM('M=M+D   ', M=MAK, D=T1, MESH=MESH)
       ENDIF
       IF(AGGLOE.GT.0.001D0) THEN
         CALL LUMP(T1,MAE,MESH,AGGLOE)
-        CALL OM('M=CN    ', M=MAE, N=MAE, C=1.D0-AGGLOE, MESH=MESH)
+        CALL OM('M=CM    ', M=MAE, C=1.D0-AGGLOE, MESH=MESH)
         CALL OM('M=M+D   ', M=MAE, D=T1, MESH=MESH)
       ENDIF
 !
@@ -306,7 +306,8 @@
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVK)
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVK)
         CALL CVTRVF(EPTILD,EPN,SME  ,.FALSE.,.TRUE.,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
 !                                            SMI YASMI
@@ -321,7 +322,8 @@
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVEP)
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVEP)
         CALL MATVEC('X=AY    ',SMK,MAK,AKTILD,C,MESH)
         CALL MATVEC('X=AY    ',SME,MAE,EPTILD,C,MESH)
 !

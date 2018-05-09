@@ -37,6 +37,16 @@
       CALL DEALMESH(MESH)
 !
 !
+! BUILDS THE BLOCK THAT CONNECTS A VARIABLE NAME
+! TO ITS ARRAY
+!
+      CALL BIEF_DEALLOBJ(VARSOR)
+!
+! BUILDS THE BLOCK THAT CONNECTS A VARIABLE NAME
+! TO ITS ARRAY
+!
+      CALL BIEF_DEALLOBJ(VARNIM)
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -289,16 +299,6 @@
       CALL BIEF_DEALLOBJ(IT3   )
 !
       CALL BIEF_DEALLOBJ(LIDIR )
-!
-! BUILDS THE BLOCK THAT CONNECTS A VARIABLE NAME
-! TO ITS ARRAY
-!
-      CALL BIEF_DEALLOBJ(VARSOR)
-!
-! BUILDS THE BLOCK THAT CONNECTS A VARIABLE NAME
-! TO ITS ARRAY
-!
-      CALL BIEF_DEALLOBJ(VARNIM)
 !
 !***********************************************************************
 !

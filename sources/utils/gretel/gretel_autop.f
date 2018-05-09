@@ -183,9 +183,6 @@
       CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_COORD:X:GEO')
       CALL GET_MESH_COORD(GEOFORMAT,NGEO,2,2,NPOIN_GEO,Y,IERR)
       CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_COORD:Y:GEO')
-
-
-
       !
       ! Update coordiantes with coordinates from the partitionned files
       ! as they could have been modified by corrxy
@@ -285,7 +282,6 @@
      &                    IKLE_GEO((J-1)*3+3) + (I)*NPOIN_GEO
           ENDDO
         ENDDO
-        ! TODO: BOUNDARY TO HANDLE FOR MED ?
         ! DEFAULT IPOBO
         DO I=1,NPOIN3D
           IPOBO3D(I) = 0
@@ -329,7 +325,7 @@
         CALL CHECK_CALL(IERR,'GRETEL:GET_BND_CONNECTIVITY:GEO')
 
         CALL TRANSFER_GROUP_INFO(GEOFORMAT, NGEO, NRES, TYP_ELEM,
-     &   TYP_BND_ELEM,IKLE_BND,NELEBD,NDP,.TRUE.,.TRUE.,IERR)
+     &   TYP_BND_ELEM,IKLE_BND,NELEBD,2,.TRUE.,.TRUE.,IERR)
         CALL CHECK_CALL(IERR,'GRETEL:TRANSFER_GROUP_INFO:GEO')
         DEALLOCATE(IKLE_BND)
       ENDIF

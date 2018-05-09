@@ -141,10 +141,10 @@
       INTEGER         , INTENT(IN)           :: NPOIN2,NELMAX2
       INTEGER         , INTENT(INOUT)        :: IELM,FRE(*)
 !     NEXT 4 DIMENSIONS ARE A MINIMUM IT IS MORE WITH WEAK FORM
-      INTEGER         , INTENT(INOUT),TARGET :: ELT(NPOIN2*NPLAN)
-      INTEGER         , INTENT(INOUT),TARGET :: ETA(NPOIN2*NPLAN)
-      INTEGER         , INTENT(INOUT),TARGET :: IT3(NPOIN2*NPLAN)
-      INTEGER         , INTENT(INOUT),TARGET :: ISUB(NPOIN2*NPLAN)
+      INTEGER         , INTENT(INOUT)        :: ELT(*)
+      INTEGER         , INTENT(INOUT)        :: ETA(*)
+      INTEGER         , INTENT(INOUT)        :: IT3(*)
+      INTEGER         , INTENT(INOUT)        :: ISUB(*)
       INTEGER         , INTENT(INOUT)        :: FREBUF(*)
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: FN,UCONV,VCONV,WCONV
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: FRCONV

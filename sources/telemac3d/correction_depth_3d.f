@@ -66,7 +66,7 @@
 !
       INTEGER, INTENT(IN)             :: DIMGLO
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2)
-      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3),W3D(NELEM3,6)
+      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3),W3D(NELEM3,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
