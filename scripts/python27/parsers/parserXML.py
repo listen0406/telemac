@@ -2300,7 +2300,7 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
                continue  # bypass the rest of the for loop
 
             # ~~> round up targets and their configurations looking in exes and does
-            xref = target;
+            xref = target
             src = ''
             if len(target.split(':')) > 1: xref, src = target.split(':')
 

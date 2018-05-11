@@ -338,6 +338,9 @@ def createLibFiles(cfg,lname,lmdul,lcfg,lprog,mprog,mes,tasks,bypass):
       if not path.exists(l): raise Exception([{'name':'createLibFiles','msg':'Library missing:\n      '+l}])
       LibFiles = l + ' ' + LibFiles
 
+   # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   if 'libs' in cfg['MODULES'][lmdul]: LibFiles = LibFiles + cfg['MODULES'][lmdul]['libs']
+
    # LibFile is now created directly within prg[0]'s directory - /!\ hopefuly, the directory exists
    if lmdul == libName: LibFile = path.join(cfg['root']+sep+'builds'+sep+lcfg+sep+'lib',mprog + cfg['SYSTEM']['sfx_lib'])
    else: LibFile = path.join(cfg['root']+sep+'builds'+sep+lcfg+sep+'lib',libName+'4'+mprog + cfg['SYSTEM']['sfx_lib'])
