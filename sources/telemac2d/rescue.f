@@ -37,6 +37,12 @@
 !+        V5P8
 !+   English message corrected.
 !
+!history  R. ATA (EDF LAB, LNHE)
+!+        18/05/2018
+!+        V3P3
+!+   remove shiting of tracer since secondary current is
+!+   already considered in the index 34
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AKEP           |-->| IF YES, K AND EPSILON TO BE INITIALISED
 !| H              |<--| WATER DEPTH
@@ -125,7 +131,7 @@
 !
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-          IF(TROUVE(34+1+ITRAC).EQ.0) THEN
+          IF(TROUVE(34+ITRAC).EQ.0) THEN
             IF(LNG.EQ.1) WRITE(LU,900)
             IF(LNG.EQ.2) WRITE(LU,901)
 900         FORMAT(1X,'RESCUE : CALCUL PRECEDENT SANS TRACEUR,',
