@@ -197,56 +197,15 @@
         INTEGER :: H
 !
         !ADD ONE TO BE IN THE RANGE OF FORTRAN ARRAY (1:N)
-#ifdef HAVE_NOT_I16
-        H=HASH_FOR_NAG(K,TABLE_SIZE)+1
-#else
+#ifdef HAVE_I16
         H=FINGERPRINT(K,TABLE_SIZE)+1
+#else
+        H=SIMPLE_HASH(K,TABLE_SIZE)+1
 #endif
       END FUNCTION HASH
 !
-#ifdef HAVE_NOT_I16
+#ifdef HAVE_I16
 !***********************************************************************
-      PURE FUNCTION HASH_FOR_NAG
-!***********************************************************************
-!
-     &(K, S) RESULT(H)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    This hash function can be compiled by the nag compiler,
-!         contrary to fingerprint, but this function might be a little
-!         bit slower.
-!         Hash computed by the multiplication method from the book
-!         Introduction to algorithms, 2nd edition, Cormen, Leiserson,
-!         Rivest, Stein, 2003
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K   |-->| Key to hash
-!| S   |-->| Size of the hash table
-!| H   |<--| Computed hash
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        INTEGER(KIND=K8), INTENT(IN) :: K
-        INTEGER, INTENT(IN) :: S
-        INTEGER :: H
-        !THIS CONSTANT COMES FROM KNUTH,
-        !THE ART OF COMPUTER PROGRAMMING,
-        !VOL.3, SORTING AND SEARCHING, 1973
-#ifdef NAGFOR
-        DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
-#else
-        DOUBLE PRECISION, PARAMETER :: A=(SQRT(5D0)-1D0)/2D0
-#endif
-!
-        H=FLOOR(DBLE(S) * DMOD(DBLE(K)*A,1D0))
-        H=ABS(H)
-      END FUNCTION HASH_FOR_NAG
-#else
       PURE FUNCTION FINGERPRINT
 !***********************************************************************
 !
@@ -300,6 +259,48 @@
         !ALWAYS CONTAINED INTO AN INT
         H = INT(B)
       END FUNCTION
+#else
+!***********************************************************************
+      PURE FUNCTION SIMPLE_HASH
+!***********************************************************************
+!
+     &(K, S) RESULT(H)
+!
+!***********************************************************************
+! PARTEL                                                      27/02/2018
+!***********************************************************************
+!
+!brief    This hash function doesn't need extremely large integer,
+!         contrary to fingerprint, but this function might be a little
+!         bit slower.
+!         Hash computed by the multiplication method from the book
+!         Introduction to algorithms, 2nd edition, Cormen, Leiserson,
+!         Rivest, Stein, 2003
+!
+!history  Judicaël Grasset (Daresbury Lab & EDF)
+!+        27/02/2018
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| K   |-->| Key to hash
+!| S   |-->| Size of the hash table
+!| H   |<--| Computed hash
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        INTEGER(KIND=K8), INTENT(IN) :: K
+        INTEGER, INTENT(IN) :: S
+        INTEGER :: H
+        !THIS CONSTANT COMES FROM KNUTH,
+        !THE ART OF COMPUTER PROGRAMMING,
+        !VOL.3, SORTING AND SEARCHING, 1973
+#ifdef NAGFOR
+        DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
+#else
+        DOUBLE PRECISION, PARAMETER :: A=(SQRT(5D0)-1D0)/2D0
+#endif
+!
+        H=FLOOR(DBLE(S) * DMOD(DBLE(K)*A,1D0))
+        H=ABS(H)
+      END FUNCTION SIMPLE_HASH
 #endif
 !***********************************************************************
       RECURSIVE SUBROUTINE HASH_TABLE_INSERT
