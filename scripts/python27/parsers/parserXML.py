@@ -1,6 +1,6 @@
-"""@author David H. Roscoe and Sebastien E. Bourban
+r"""@author David H. Roscoe and Sebastien E. Bourban
 """
-"""@note ... this work is based on a collaborative effort between
+r"""@note ... this work is based on a collaborative effort between
   .________.                                                          ,--.
   |        |                                                      .  (  (
   |,-.    /   HR Wallingford                EDF - LNHE           / \_ \_/ .--.
@@ -61,6 +61,7 @@
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
+from __future__ import print_function
 from os import path, remove, walk, chdir, mkdir, listdir, system, sep
 from shutil import copy
 from optparse import Values
@@ -77,8 +78,9 @@ except ImportError:
 import numpy as np
 import math
 # ~~> dependencies from within pytel/parsers
-from parserKeywords import scanDICO, scanCAS, readCAS, rewriteCAS, translateCAS, getCASLang, getKeyWord, setKeyValue, \
-   getIOFilesSubmit
+from parserKeywords import scanDICO, scanCAS, readCAS, rewriteCAS, \
+                           translateCAS, getCASLang, getKeyWord, \
+                           setKeyValue, getIOFilesSubmit
 from parserSortie import getLatestSortieFiles
 from parserMASCARET import scan_xcas
 # from parserCSV import getVariableCSV,putDataCSV,addColumnCSV
@@ -125,7 +127,7 @@ def mapdiff(a1, a2, notime=False):
       print("a2 shape: " + repr(a2.values.shape))
       return None
    # Shape of the values should be (ntime,nvar,npoin)
-   ntime, nvar, npoin = a2.values.shape
+   _, nvar, npoin = a2.values.shape
 
    # Checking that it is the same variables in each files
    for ivar in range(nvar):
@@ -1910,14 +1912,13 @@ def runXML(xmlFile, xmlConfig, reports, bypass, runOnly):
                if var in ['fail', 'warn', 'value']:
                   r = eval(cast.tasks['return'][var])
                   report.update({var: r})
-                  print( '        - cast: '+var+' = '+repr(r)+' ( expression: '+cast.tasks['return'][var]+' )' )
+                  print('        - cast: ' + var + ' = ' + repr(r) + ' ( expression: ' + cast.tasks['return'][
+                     var] + ' )')
                   # if epsilon was reached then we crash
                   if var in ['fail'] and r:
                      raise Exception([{'name':'runXML',
                                        'msg':'Epsilon was reached for the test case with "'\
                                              + cast.tasks['return'][var] + '"'}])  # only one item here
-                  print('        - cast: ' + var + ' = ' + repr(r) + ' ( expression: ' + cast.tasks['return'][
-                     var] + ' )')
                else:
                   report.update({var: cast.tasks['return'][var]})
             report.update({'title': cast.tasks['return']['fail']})
