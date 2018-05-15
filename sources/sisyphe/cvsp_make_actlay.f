@@ -158,8 +158,8 @@
               ES(J,K) = ZERO
             ELSE
               WRITE(LU,*) 'Lethal_ERROR ES',J,K,I,AVAIL(J,K,I)
-              CALL CVSP_P('./ERR/','ERR_ES_VSP_',  JG)
-              CALL LAYERS_P('./ERR/','ERR_ES_LAY_', JG)
+              CALL CVSP_P('./','ERR_ES_VSP_',  JG)
+              CALL LAYERS_P('./','ERR_ES_LAY_', JG)
               CALL PLANTE(1)
             ENDIF
           END IF
