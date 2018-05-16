@@ -1,6 +1,6 @@
 r"""@author David H. Roscoe and Sebastien E. Bourban
-"""
-r"""@note ... this work is based on a collaborative effort between
+
+    @note ... this work is based on a collaborative effort between
   .________.                                                          ,--.
   |        |                                                      .  (  (
   |,-.    /   HR Wallingford                EDF - LNHE           / \_ \_/ .--.
@@ -9,59 +9,59 @@ r"""@note ... this work is based on a collaborative effort between
   /  \   /    OX10 8BA, United Kingdom      Chatou, France        __/ \ \ `.
  /    `-'|    www.hrwallingford.com         innovation.edf.com   |    )  )  )
 !________!                                                        `--'   `--
-"""
-"""@history 15/08/2011 -- Sebastien E. Bourban:
+
+   @history 15/08/2011 -- Sebastien E. Bourban:
        Major re-work of this XML parser
-"""
-"""@history 16/03/2011 -- Sebastien E. Bourban:
+
+   @history 16/03/2011 -- Sebastien E. Bourban:
        Development of new classes to handle ACTIONS and PLOTS
-"""
-"""@history 19/03/2011 -- Sebastien E. Bourban:
+
+   @history 19/03/2011 -- Sebastien E. Bourban:
        Addition of a figure name for the non display option and
        handling of the backend display switch option for Jenkins's
        virtual boxes
-"""
-"""@history 19/05/2012 -- Fabien Decung:
+
+   @history 19/05/2012 -- Fabien Decung:
        For partial compatibility issues with Python 2.6.6, replaced
        iter() by findall()
-"""
-"""@history 18/06/2012 -- Sebastien E. Bourban & Fabien Decung
+
+   @history 18/06/2012 -- Sebastien E. Bourban & Fabien Decung
        Calls to sys.exit() and os.system() have been progressively captured
        into a try/except statement to better manage errors.
        This, however, assumes that all errors are anticipated.
-"""
-"""@history 19/03/2011 -- Sebastien E. Bourban:
+
+   @history 19/03/2011 -- Sebastien E. Bourban:
        Now capable of running/tranlating, etc. coupled simulations
        "links" has been added to the active aciton list.
-"""
-"""@history 08/03/2013 -- Juliette Parisi:
+
+   @history 08/03/2013 -- Juliette Parisi:
        Added the new extract Class in order to run post processing steps
-		       as running executables, other python scripts, reading and writting
-		       csv files ...
-"""
-"""@history 27/04/2013 -- Sebastien E. Bourban:
+       as running executables, other python scripts, reading and writting
+       csv files ...
+
+   @history 27/04/2013 -- Sebastien E. Bourban:
        Now capable of differentiating PRINCI files by comparing with
        original sources.
        Also separated python / executable running as an action rather
        than an extraction
-"""
-"""@history 27/07/2013 -- Sebastien E. Bourban:
+
+   @history 27/07/2013 -- Sebastien E. Bourban:
        Addition of a rank at the level of the XML file, in the top
          "validation" key.
-"""
-"""@history 27/05/2014 -- Sebastien E. Bourban:
+
+   @history 27/05/2014 -- Sebastien E. Bourban:
        Major modification to the looping logic of the XML file.
        Instead of split ACTIONs, GETs, PLOTs, ... it now does these in order
          of appearance in the XML file.
+
+   @brief
 """
-"""@brief
-"""
+from __future__ import print_function
 
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-from __future__ import print_function
 from os import path, remove, walk, chdir, mkdir, listdir, system, sep
 from shutil import copy
 from optparse import Values
