@@ -48,6 +48,7 @@
         INTEGER, POINTER :: WACCLI
 !
         INTEGER, POINTER :: DEBUG
+        ! <new_var>
 !
       END TYPE ! MODEL_WAC
 !
@@ -149,6 +150,7 @@
         INSTANCE_LIST_WAC(ID)%WACGEO => WACGEO
         INSTANCE_LIST_WAC(ID)%WACCLI => WACCLI
         INSTANCE_LIST_WAC(ID)%MAXKEYWORD = MAXKEYWORD
+        ! <new_link>
 !
       END SUBROUTINE UPDATE_INSTANCE_WAC
 !

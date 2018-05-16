@@ -20,7 +20,6 @@
         ! Size of the string containing the information about a variable
         INTEGER, PARAMETER :: SIS_INFO_LEN=200
         ! The maximum number of variable
-!TODO: Update nb_var_t2d to real value + update all fonctions
         INTEGER, PARAMETER :: NB_VAR_SIS=32
         CHARACTER(LEN=SIS_VAR_LEN),ALLOCATABLE :: VNAME_SIS(:)
         CHARACTER(LEN=SIS_INFO_LEN),ALLOCATABLE :: VINFO_SIS(:)
@@ -108,6 +107,7 @@
           VALEUR = INST%BETA2
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
           VALEUR = INST%ALPHA
+        ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -199,6 +199,7 @@
           INST%BETA2 = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
           INST%ALPHA = VALEUR
+        ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -266,6 +267,7 @@
           VALEUR = INST%LT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.CPL_PERIOD') THEN
           VALEUR = INST%TEL%PERICOU
+        ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -317,6 +319,7 @@
           INST%LIEBOR%I(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           INST%NIT = VALEUR
+        ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -373,8 +376,7 @@
           DO J = 1,144
             VALEUR(J:J) = INST%SIS_FILES(I)%NAME(J:J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          VALEUR = ""
+        ! <get_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -420,8 +422,7 @@
           DO J=1,VALUELEN
             INST%SIS_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          IERR = 1
+        ! <set_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -464,6 +465,7 @@
         VALEUR = 0
         IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
           VALEUR = 0
+        ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -506,6 +508,7 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
           DEBUG = 1
+        ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -591,6 +594,7 @@
           DIM1 = 144
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           DIM1 = 0
+        ! <get_var_size>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -742,6 +746,7 @@
           VARTYPE = 'STRING'
           READONLY = .FALSE.
           NDIM = 1
+        ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -872,6 +877,11 @@
           I = I + 1
           VNAME_SIS(I) = 'MODEL.GEOMETRYFILE'
           VINFO_SIS(I) = 'GEOMETRY FILE OF THE CASE'
+          ! <set_var_list>
+          IF(I.NE.NB_VAR_SIS) THEN
+            IERR = INCREASE_NB_VAR_SIS_ERROR
+            RETURN
+          ENDIF
         ENDIF
 !
       END SUBROUTINE SET_VAR_LIST_SIS_D

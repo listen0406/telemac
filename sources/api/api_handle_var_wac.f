@@ -63,6 +63,7 @@
           VALEUR = INST%MESH%X%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VALEUR = INST%MESH%Y%R(INDEX1)
+        ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -103,6 +104,7 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'xxx') THEN
           CONTINUE
+        ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -153,6 +155,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR = INST%MESH%IKLE%I((INDEX2-1)*INST%MESH%IKLE%DIM1
      &                               + INDEX1)
+        ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -193,6 +196,7 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           INST%NIT = VALEUR
+        ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -249,8 +253,7 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%WAC_FILES(I)%NAME(J:J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          VALEUR = ""
+        ! <get_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -296,8 +299,7 @@
           DO J=1,VALUELEN
             INST%WAC_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          IERR = 1
+        ! <set_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -339,8 +341,7 @@
         VALEUR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           VALEUR = INST%DEBUG
-        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-          VALEUR = 0
+        ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -381,8 +382,7 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           INST%DEBUG = VALEUR
-        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-          INST%DEBUG = 1
+        ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -443,6 +443,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
            DIM1 = INST%MESH%IKLE%DIM1
            DIM2 = INST%MESH%IKLE%DIM2
+        ! <get_var_size>
         ENDIF
 !
       END SUBROUTINE GET_VAR_SIZE_WAC_D
@@ -584,6 +585,7 @@
           NDIM = 0
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -654,6 +656,7 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.Y'
           VINFO_WAC(I) = 'Y COORDINATES FOR EACH POINT OF THE MESH'
+          ! <get_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR
             RETURN

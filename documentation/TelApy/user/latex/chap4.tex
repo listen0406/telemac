@@ -2,19 +2,21 @@
 \label{ch:hydrod:sim}
 
 This section will described firstly how the API is implemented in \fortran.
-The first section will describe the instance type used in the API. This
-structure shows all variables accessible by the \fortran API. Then, a
+The first section will describe the instance type used in the API\@. This
+structure shows all variables accessible by the \fortran API\@. Then, a
 section is dedicated to guidelines and advices to allow a user to add access to
-a new variable from \telemac{2D} to the API.
-Then the second part is focused on the Python guidelines and convention 
+a new variable from \telemac{2D} to the API\@.
+Then the second part is focused on the Python guidelines and convention
 of the TelApy module.
 %
 \section{Instance}
 %
-As already explained in section \ref{ch:TelApy_description}, in order to
-control the data used by \telemac{2D} a \fortran Structure called "instance" containing all global variables of \telemac{2D} is used. A part of this strucrure is presented below.
-In addition, some functions, described below, are available in order to handle
-that structure. All the instance functions can be found in the module
+As already explained in section~\ref{ch:TelApy_description}, in order to
+control the data used by \telemac{2D} a \fortran Structure called "instance"
+containing all global variables of \telemac{2D} is used. A part of this
+strucrure is presented below.  In addition, some functions, described below,
+are available in order to handle that structure. All the instance functions can
+be found in the module
 \verb!m_instance_t2d!.
 
 \begin{lstlisting}[language=Fortran]
@@ -94,7 +96,7 @@ be done:
 
 \begin{enumerate}
 \item Get the name of the variable in \verb!declarations_telemac2d! and add ",
-  target" in its declaration.
+  TARGET" in its declaration.
 \item Add that variable in the instance structure (file
   \verb!m_instance_t2d.f!).
 \item Add the initialisation in \verb!create_instance_t2d!.
@@ -104,6 +106,19 @@ be done:
 \item Add the variable in \verb!GET_VAR_LIST_T2D_D!.
 \item Increase the value of \verb!t2d_nb_var! in \verb!m_handle_var.f!.
 \end{enumerate}
+
+Or you can use the new script \verb!scripts/add_api_variable.sh!. That take in
+input a file describing the variables to add. You can see and example in
+\verb!scripts/desc_file.csv!
+
+Then to run the script just do:
+\begin{lstlisting}
+./add_api_variable.sh desc_file.csv
+\end{lstlisting}
+
+
+The last thing to do is to add ", TARGET" in the
+declarations\_\textit{module}.f file.
 
 %
 %--------------------------------------------------------------------------------

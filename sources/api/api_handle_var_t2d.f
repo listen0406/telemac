@@ -105,6 +105,7 @@
           VALEUR = INST%MSL
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
           VALEUR = INST%FAIR
+        ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -179,6 +180,7 @@
           INST%MSL = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FAIR') THEN
           INST%FAIR = VALEUR
+        ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -259,6 +261,7 @@
           VALEUR = INST%SIS%PERCOU
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           VALEUR = INST%BND_TIDE(INDEX1)
+        ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -321,6 +324,7 @@
           INST%NPTIR = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(INDEX1)=VALEUR
+        ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -396,8 +400,7 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%EQUA(J:J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          VALEUR = ""
+        ! <get_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -463,8 +466,7 @@
           DO J = 1,VALUELEN
             INST%T2D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          IERR = 1
+        ! <set_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -506,8 +508,7 @@
         VALEUR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           VALEUR = INST%DEBUG
-        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-          VALEUR = 0
+        ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -548,8 +549,7 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           INST%DEBUG = VALEUR
-        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-          INST%DEBUG = 1
+        ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -664,6 +664,7 @@
           DIM1 = INST%MESH%NACHB%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.KNOLG') THEN
           DIM1 = INST%MESH%KNOLG%DIM1
+        ! <get_var_size>
         ENDIF
 !
       END SUBROUTINE GET_VAR_SIZE_T2D_D
@@ -1054,6 +1055,7 @@
           NDIM = 1
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -1243,6 +1245,7 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.EQUATION'
           VINFO_T2D(I) = 'NAME OF THE EQUATION USED'
+          ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR
             RETURN

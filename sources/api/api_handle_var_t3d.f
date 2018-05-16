@@ -22,8 +22,6 @@
         ! The maximum number of variable
         INTEGER, PARAMETER :: NB_VAR_T3D=57
 !
-!
-!
         CHARACTER(LEN=T3D_VAR_LEN),ALLOCATABLE :: VNAME_T3D(:)
         CHARACTER(LEN=T3D_INFO_LEN),ALLOCATABLE :: VINFO_T3D(:)
 !
@@ -124,6 +122,7 @@
           VALEUR = INST%CTIDEV
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           VALEUR = INST%MSL
+        ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -214,6 +213,7 @@
           INST%CTIDEV = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEALEVEL') THEN
           INST%MSL = VALEUR
+        ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -294,6 +294,7 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR = INST%MESH2D%IKLE%I((INDEX2-1)*INST%MESH2D%IKLE%DIM1
      &                               + INDEX1)
+        ! <get_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -358,6 +359,7 @@
           INST%LT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE') THEN
           INST%BND_TIDE(INDEX1)=VALEUR
+        ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -418,8 +420,7 @@
           DO J = 1,VALUELEN
             VALEUR(J:J) = INST%EQUA(J:J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          VALEUR = ""
+        ! <get_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -465,8 +466,7 @@
           DO J=1,VALUELEN
             INST%T3D_FILES(I)%NAME(J:J) = VALEUR(J)
           ENDDO
-        ELSE IF(TRIM(VARNAME).EQ.'XXX') THEN
-          IERR = 1
+        ! <set_string>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -508,8 +508,7 @@
         VALEUR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           VALEUR = INST%DEBUG
-        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-          VALEUR = 0
+        ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -550,8 +549,7 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
           INST%DEBUG = VALEUR
-        ELSE IF(TRIM(VARNAME).EQ.'XXXXXX') THEN
-          INST%DEBUG = 1
+        ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -686,8 +684,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BND_TIDE')THEN
           DIM1 = SIZE(INST%BND_TIDE)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
-           DIM1 = INST%MESH2D%IKLE%DIM1
-           DIM2 = INST%MESH2D%IKLE%DIM2
+          DIM1 = INST%MESH2D%IKLE%DIM1
+          DIM2 = INST%MESH2D%IKLE%DIM2
+        ! <get_var_size>
         ENDIF
 !
       END SUBROUTINE GET_VAR_SIZE_T3D_D
@@ -1121,6 +1120,7 @@
           NDIM = 1
           GETPOS = RUN_READ_CASE_POS
           SETPOS = RUN_READ_CASE_POS
+        ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
           ERR_MESS = 'UNKNOWN VARIABLE NAME : '//TRIM(VARNAME)
@@ -1327,6 +1327,7 @@
           I = I + 1
           VNAME_T3D(I) = 'MODEL.EQUATION'
           VINFO_T3D(I) = 'NAME OF THE EQUATION USED'
+          ! <get_var_list>
           IF(I.NE.NB_VAR_T3D) THEN
             IERR = INCREASE_NB_VAR_T3D_ERROR
             RETURN
