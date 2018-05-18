@@ -6,7 +6,7 @@
      & ZFCL_MS,AVAIL,NOMBLAY,NSICLA)
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   14/11/2016
+! SISYPHE   V6P3                                   21/07/2011
 !***********************************************************************
 !
 !brief    COLLAPSE OF SAND WITH A SLOPE GREATER THAN A
@@ -35,12 +35,10 @@
 !+        V6P3
 !+   Now possible with several classes of sediment.
 !
-!history  MICHIEL KNAAPEN (HRW)
-!+        08/12/2016
-!+        V7P2
-!+        Improvements of the implementation of the morphological factor
-!+        in the subroutine. Solution of stability issues. For futher
-!+        details see the documentation.
+!history R KOPMANN (BAW)
+!+        18/05/2018
+!+        V7P3
+!+   Angle will reduced to avoid changes below active layer
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EVOL           |<->| WORK ARRAY, THEN EVOLUTION DUE TO SLIDE
@@ -57,10 +55,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY : MOFAC
 !
       USE INTERFACE_SISYPHE, EX_MAXSLOPE => MAXSLOPE
 !
+      USE DECLARATIONS_SISYPHE, ONLY : ES
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -84,9 +82,7 @@
       INTEGER IELEM,I1,I2,I3,I,IG1,IG2,IR1,IR2,J
       DOUBLE PRECISION X2,X3,Y2,Y3,Z2,Z3,A,B,L,ZC,DEUXSURF,TANSL
       DOUBLE PRECISION Q(3),QG1,QG2,QR1,QR2
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      DOUBLE PRECISION PI
-!##< SEB @ HRW
+      DOUBLE PRECISION EZ1,EZ2,EZ3
 !
       LOGICAL CASE2
 !
@@ -94,11 +90,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-      TANSL = TAN( PI*SLOPE/180.D0 )
-!      TANSL=TAN(3.141592653589D0*SLOPE/180.D0)
-!##< SEB @ HRW
+      TANSL=TAN(3.141592653589D0*SLOPE/180.D0)
 !
 !     INITIALISES THE RIGHT-HAND SIDE EVOL TO ZERO
 !
@@ -141,11 +133,19 @@
 !
           L=MIN(1.D0,TANSL/MAX(SQRT(A**2+B**2),1.D-8))
 !
-!         L LIMITED DUE TO NON-ERODABLE BEDS : ZF MUST NOT GO BELOW ZR
+!         L LIMITED DUE TO NON-ERODABLE BEDS AND ACTIVE LAYER THICKNESS:
+!         ZF MUST NOT GO BELOW ZR OR ACTIVE LAYER 
 !
-          IF(ZF(I1).GT.ZC) L=MAX(L,(ZR(I1)-ZC)/MAX(ZF(I1)-ZC,1.D-8))
-          IF(ZF(I2).GT.ZC) L=MAX(L,(ZR(I2)-ZC)/MAX(ZF(I2)-ZC,1.D-8))
-          IF(ZF(I3).GT.ZC) L=MAX(L,(ZR(I3)-ZC)/MAX(ZF(I3)-ZC,1.D-8))
+!          IF(ZF(I1).GT.ZC) L=MAX(L,(ZR(I1)-ZC)/MAX(ZF(I1)-ZC,1.D-8))
+!          IF(ZF(I2).GT.ZC) L=MAX(L,(ZR(I2)-ZC)/MAX(ZF(I2)-ZC,1.D-8))
+!          IF(ZF(I3).GT.ZC) L=MAX(L,(ZR(I3)-ZC)/MAX(ZF(I3)-ZC,1.D-8))
+          EZ1 = MAX(ZR(I1),ZF(I1)-ES(I1,1))
+          EZ2 = MAX(ZR(I2),ZF(I2)-ES(I2,1))
+          EZ3 = MAX(ZR(I3),ZF(I3)-ES(I3,1))
+          IF(ZF(I1).GT.ZC) L=MAX(L,(EZ1-ZC)/MAX(ZF(I1)-ZC,1.D-8))
+          IF(ZF(I2).GT.ZC) L=MAX(L,(EZ2-ZC)/MAX(ZF(I2)-ZC,1.D-8))
+          IF(ZF(I3).GT.ZC) L=MAX(L,(EZ3-ZC)/MAX(ZF(I3)-ZC,1.D-8))
+
 !
 !         BUILDS THE RIGHT-HAND SIDE
 !
@@ -201,11 +201,18 @@
 !
           L=MIN(1.D0,TANSL/MAX(SQRT(A**2+B**2),1.D-8))
 !
-!         L LIMITED DUE TO NON-ERODABLE BEDS : ZF MUST NOT GO BELOW ZR
+!         L LIMITED DUE TO NON-ERODABLE BEDS AND ACTIVE LAYER THICKNESS:
+!         ZF MUST NOT GO BELOW ZR OR ACTIVE LAYER 
 !
-          IF(ZF(I1).GT.ZC) L=MAX(L,(ZR(I1)-ZC)/MAX(ZF(I1)-ZC,1.D-8))
-          IF(ZF(I2).GT.ZC) L=MAX(L,(ZR(I2)-ZC)/MAX(ZF(I2)-ZC,1.D-8))
-          IF(ZF(I3).GT.ZC) L=MAX(L,(ZR(I3)-ZC)/MAX(ZF(I3)-ZC,1.D-8))
+!          IF(ZF(I1).GT.ZC) L=MAX(L,(ZR(I1)-ZC)/MAX(ZF(I1)-ZC,1.D-8))
+!          IF(ZF(I2).GT.ZC) L=MAX(L,(ZR(I2)-ZC)/MAX(ZF(I2)-ZC,1.D-8))
+!          IF(ZF(I3).GT.ZC) L=MAX(L,(ZR(I3)-ZC)/MAX(ZF(I3)-ZC,1.D-8))
+          EZ1 = MAX(ZR(I1),ZF(I1)-ES(I1,1))
+          EZ2 = MAX(ZR(I2),ZF(I2)-ES(I2,1))
+          EZ3 = MAX(ZR(I3),ZF(I3)-ES(I3,1))
+          IF(ZF(I1).GT.ZC) L=MAX(L,(EZ1-ZC)/MAX(ZF(I1)-ZC,1.D-8))
+          IF(ZF(I2).GT.ZC) L=MAX(L,(EZ2-ZC)/MAX(ZF(I2)-ZC,1.D-8))
+          IF(ZF(I3).GT.ZC) L=MAX(L,(EZ3-ZC)/MAX(ZF(I3)-ZC,1.D-8))
 !
 !         BUILDS THE RIGHT-HAND SIDE
 !
@@ -339,8 +346,7 @@
 !
         DO I=1,NSICLA
           DO J=1,NPOIN
-            ZFCL_MS%ADR(I)%P%R(J)=ZFCL_MS%ADR(I)%P%R(J)*
-     &                UNSV2D%R(J)/MOFAC/10.D0
+            ZFCL_MS%ADR(I)%P%R(J)=ZFCL_MS%ADR(I)%P%R(J)*UNSV2D%R(J)
           ENDDO
         ENDDO
 !
@@ -358,7 +364,7 @@
 !     ELEVATIONS
 !
       DO I=1,NPOIN
-        EVOL%R(I)=EVOL%R(I)*UNSV2D%R(I)/MOFAC/10.D0
+        EVOL%R(I)=EVOL%R(I)*UNSV2D%R(I)
       ENDDO
 !
 !-----------------------------------------------------------------------
