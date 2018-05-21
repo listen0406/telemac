@@ -152,7 +152,7 @@ The logical keyword  \telkey{WIND} is used first of all for determining whether 
 
 \item [\nonumber]1: wind is constant in time and space, wind speed in directions X and Y are supplied with the keywords \telkey{WIND VELOCITY ALONG X} and \telkey{WIND VELOCITY ALONG Y}, or through keyword\telkey{ SPEED AND DIRECTION OF WIND }(default 0.;0.) which gives the speed (in m/s) and the direction (in degrees from 0 to 360) of wind,
 
-\item [\nonumber] 2: wind variable in time, constant is space, it is given through the formatted file (\telkey{FORMATTED DATA FILE 1},
+\item [\nonumber] 2: wind variable in time, constant is space, it is given through the formatted file (\telkey{ASCII ATMOSPHERIC DATA FILE},
 
 \item [\nonumber] 3: wind is variable in time and space, this option is not implemented while there are multiple choices of implementation. In this case, user must program himself the subroutine METEO.f. An example of implementation is given in validation test case ``wind\_txy'' (in folder examples/telemac2d/wind\_txy).
 \end{itemize}
