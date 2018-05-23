@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # -*- coding: iso-8859-1 -*-
 # Reads a tecplot particle .dat file and convert it into a paraview file
 #
@@ -10,25 +11,14 @@
 # package utilises
 import os # pour suivre des chemins dans un repertoire
 import numpy as np # pour faire des maths
-import matplotlib.pyplot as plt # pour tracer des courbes
-import matplotlib as mpl
-import matplotlib.animation as ani # pour faire des animations
-#ani.rcParams['animation.writer'] = 'mencoder' # pour definir le writer (si ffmpeg ne marche pas)
-#import matplotlib.image as mpimg # pour lire des images
-#from scipy import misc # pour avoir plus d'option de traitements d'images
-plt.rc('text',usetex=True) # pour utiliser des symbols LaTeX dans les figures
-from mpl_toolkits.mplot3d import Axes3D # pour pouvoir faire des plots en 3D
-import re # pour lire des chaines de characteres
 
 #%reset
-plt.close('all')
 
 ######################################################
 ### Nom des fichiers
 ######################################################
 
 tecplotFile = "alg_pos.dat"
-
 
 ######################################################
 ### Print header
