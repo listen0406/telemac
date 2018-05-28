@@ -217,12 +217,12 @@
           IS=CEILING(AT/GPRDTIME)
           RESTE=IS*GPRDTIME-AT
 !
-          IF(RESTE.GT.1.E-13.AND.LT.GT.PTINIG)THEN
+          IF((RESTE.GT.1.E-13.OR.RESTE.LT.1.E-16).AND.LT.GT.PTINIG)THEN
             IF(RESTE.LE.DT.OR.THEEND)THEN  ! HERE THERE IS GRAPHICAL OUTPUT
               LEO = .TRUE.
               COMPLEO=COMPLEO+1
             ENDIF
-            DT=MIN(RESTE,DT)
+            IF(RESTE.GT.1.E-16)DT=MIN(RESTE,DT)
           ENDIF
         ENDIF
 !
