@@ -5635,16 +5635,20 @@ RUBRIQUE1 =
 'HYDRODYNAMICS';'TIDES';''
 NIVEAU = 0
 AIDE =
-'Numero global du point par rapport auquel
-les ondes de maree sont dephasees
+'Numero global du point
+(entre 1 et le nombre de points frontieres du maillage 2D)
+par rapport auquel les ondes de maree sont dephasees
 pour debuter le calcul par une pleine mer
 (en marees schematiques seulement).
+Ce point doit etre un point de frontiere maritime.
 Ne concerne que les bases de constantes harmoniques de type TPXO.'
 AIDE1 =
-'Global number of the point with respect to which
-the tidal constituents have their phase shifted
+'Global number of the point
+(between 1 and the number of boundary nodes in the 2D mesh)
+with respect to which the tidal constituents have their phase shifted
 to start the calculation with a high water
 (for schematic tides only).
+This point has to be a maritime boundary node.
 Only harmonic constants databases like TPXO are concerned.'
 /
 NOM = 'INTERPOLATION DE COMPOSANTES MINEURES'
