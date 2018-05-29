@@ -496,19 +496,20 @@
           CALL READ_BIN_FRLIQ
      &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &     INFOGR,READ_BIN_TR)
-           IF(.NOT.READ_BIN_TR) THEN
-             IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
-     &                    "VALEUR DU TRACEUR ",ITRAC,
-     &                    "MANQUANTE DANS LE FICHIER T3DBND.",
-     &                    "SA VALEUR EST PRISE DANS LE FICHIER ASCII"
-             IF(LNG.EQ.2) WRITE(LU,*) "BORD3D: ",
-     &                    "THE TRACER ", ITRAC, " IS MISSING",
-     &                    "IN THE FILE T3DBND. ITS VALUE IS TAKEN",
-     &                    "IN THE ASCII FILE."
-           ENDIF
-        ELSE
-          READ_BIN_TR = .FALSE.
+     &    INFOGR,READ_BIN_TR)
+          IF(.NOT.READ_BIN_TR) THEN
+            IF(LNG.EQ.1) WRITE(LU,910) ITRAC
+910         FORMAT(1X,'BORD3D : LE TRACEUR ',1I6,' N EST PAS TROUVE',/,
+     &           1X,'            DANS LE FICHIER DE CONDITIONS AUX',/,
+     &           1X,'            LIMITES. SA VALEUR EST PRISE DANS ',/,
+     &           1X,'            LE FICHIER ASCII.')
+            IF(LNG.EQ.2) WRITE(LU,911) ITRAC
+911         FORMAT(1X,'BORD3D : THE TRACER ',1I6,' IS MISSING ',/,
+     &           1X,'            IN THE BOUNDARY CONDITION FILE.',/,
+     &           1X,'            ITS VALUE IS TAKEN IN THE ASCII FILE')
+          ELSE
+            READ_BIN_TR = .FALSE.
+          ENDIF
         ENDIF
 !
         DO K=1,NPTFR2
