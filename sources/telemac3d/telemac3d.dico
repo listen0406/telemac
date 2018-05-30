@@ -6220,14 +6220,14 @@ MNEMO = 'ITURBH'
 CHOIX =
 '1="VISCOSITE CONSTANTE"';
 '3="MODELE K-EPSILON"';
-'4= "SMAGORINSKI"';
-'6= "SPALART-ALLMARAS"';
+'4="SMAGORINSKI"';
+'6="SPALART-ALLMARAS"';
 '7="MODELE K-OMEGA"'
 CHOIX1 =
 '1="CONSTANT VISCOSITY"';
 '3="K-EPSILON MODEL"';
 '4="SMAGORINSKI"';
-'6= "SPALART-ALLMARAS"';
+'6="SPALART-ALLMARAS"';
 '7="K-OMEGA MODEL"'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES PHYSIQUES';''
@@ -6257,9 +6257,9 @@ AIDE1 =
 The available choices are:
 \begin{itemize}
 \item 1: constant viscosity,
-\item 3: $k$-$\epsilon$ model;
-\item 4: Smagorinski;
-\item 6 : Spalart-Allmaras ;
+\item 3: $k$-$\epsilon$ model,
+\item 4: Smagorinski,
+\item 6: Spalart-Allmaras,
 \item 7: $k$-$\omega$ model.
 \end{itemize}
 Caution: if option 1 is chosen, give the right
