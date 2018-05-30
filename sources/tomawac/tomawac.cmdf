@@ -648,3 +648,4 @@ files: declarations_tomawac.f
   lecdon_tomawac.f
   deall_tomawac.f
   homere_tomawac.F
+  qporos.f

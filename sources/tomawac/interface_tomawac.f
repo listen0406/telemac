@@ -1250,6 +1250,23 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NB_NOD,NT,NF)
         END SUBROUTINE
       END INTERFACE
+      INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+        SUBROUTINE QPOROS
+     &( TSTOT , TSDER , F , CG, LT, 
+     &  NF    , NPLAN  , NPOIN2   , AMORP  )
+!
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2,LT
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: CG(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: AMORP(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+        END SUBROUTINE
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !

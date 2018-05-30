@@ -4990,13 +4990,13 @@ DEFAUT = 'VITESSE U       M/S             ';
           'VITESSE V       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
-          'HAUTEUR D EAU   M               '
+          'HAUTEUR D''EAU   M               '
 / FRENCH IS HERE INTENTIONAL, NOT A MISTAKE
 DEFAUT1 = 'VITESSE U       M/S             ';
           'VITESSE V       M/S             ';
           'VENT X          M/S             ';
           'VENT Y          M/S             ';
-          'HAUTEUR D EAU   M               '
+          'HAUTEUR D''EAU   M               '
 NIVEAU = 2
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'ENTREE'
@@ -5594,6 +5594,22 @@ AIDE = 'Si oui, on appelle le sous-programme QVEG, dans lequel des
 donnees sur la vegetation doivent etre renseignees'
 AIDE1 = 'If YES, subroutine QVEG will be called, it contains data
 on vegetation that are case-specific and must thus be modified'
+
+NOM = 'MILIEU POREUX'
+NOM1 = 'POROUS MEDIA'
+TYPE = LOGIQUE
+INDEX = 22
+MNEMO = 'POROUS'
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'TERMES SOURCES';'POROUS'
+RUBRIQUE1 = 'SOURCE TERMS';'POROUS'
+NIVEAU = 0
+AIDE = 'Si oui, on appelle le sous-programme QPOROS, dans lequel des
+donnees sur le milieu poreux doivent etre renseignees'
+AIDE1 = 'If YES, subroutine QPOROS will be called, it contains data
+on POROUS MEDIA that are case-specific and must thus be modified'
 
 NOM = 'VERIFICATION DU MAILLAGE'
 NOM1 = 'CHECKING THE MESH'

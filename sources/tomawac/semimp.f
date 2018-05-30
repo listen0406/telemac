@@ -281,7 +281,9 @@
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,
      &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
-     &                                 SOURCE_ON_BND,DEBUG
+     &                                 SOURCE_ON_BND,DEBUG,CG,POROUS,
+     &                                 AMORP,LT
+      
       USE INTERFACE_TOMAWAC, EX_SEMIMP => SEMIMP
 !
       USE DECLARATIONS_TELEMAC
@@ -550,36 +552,36 @@
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
-             CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
+           CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYEN'
-             CALL KMOYEN (XKMOY, XK , F, FREQ, DFREQ , TAILF, NF,
-     &            NPLAN, NPOIN2, TAUX1 , TAUX2 , TAUX3 )
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYEN'
-          ELSEIF (CBAJ.EQ.1) THEN
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYEN'
+           CALL KMOYEN (XKMOY, XK , F, FREQ, DFREQ , TAILF, NF,
+     &          NPLAN, NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYEN'
+        ELSEIF (CBAJ.EQ.1) THEN
 !
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
-             CALL FREM01 (FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
+           CALL FREM01 (FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYE2'
-             CALL KMOYE2(XKMOY, XK, F, FREQ, DFREQ, TAILF, NF, NPLAN ,
-     &            NPOIN2, TAUX1 , TAUX2 , TAUX3 )
-             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYE2'
-          ELSE
-            WRITE(LU,*) 'UNKNOWN VALUE OF BAJ:',CBAJ
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYE2'
+           CALL KMOYE2(XKMOY, XK, F, FREQ, DFREQ, TAILF, NF, NPLAN ,
+     &          NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYE2'
+         ELSE
+           WRITE(LU,*) 'UNKNOWN VALUE OF BAJ:',CBAJ
+           CALL PLANTE(1)
+           STOP
+         ENDIF
 !
 !       4. COMPUTES THE CONTRIBUTIONS OF THE SOURCE TERMS FOR GENERATION,
 !          WHITECAPPING AND INTERACTIONS BETWEEN QUADRUPLETS
@@ -913,7 +915,7 @@
 !
 !        IF((SBREK.GT.0.OR.STRIA.GT.0).AND..NOT.PROINF) THEN
 !VB mofid
-        IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION).AND.
+        IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION.OR.POROUS).AND.
      &     .NOT.PROINF).OR.SDSCU.EQ.2) THEN
 !VB fin modif
 !
@@ -1003,10 +1005,10 @@
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =
-          SOMME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
-          DTN=DTSI/SOMME
+        SOMME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
+        DTN=DTSI/SOMME
 !
-          DO 782 IDT=1,NDTBRK
+        DO 782 IDT=1,NDTBRK
 !         7.2 INITIALISES THE ARRAYS FOR THE SOURCE-TERMS
 !         ----------------------------------------------------
           DO IFF=1,NF
@@ -1131,12 +1133,24 @@
      &                 XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
+!======================================================================
+!         4.6 POROUS MEDIA
+!TF PRISE EN COMPTE POROSITE
+!======================================================================
+!
+          IF(POROUS) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QPOROS'
+            CALL QPOROS( TSTOT , TSDER , F , CG, LT,
+     &                   NF    , NPLAN  , NPOIN2, AMORP)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QPOROS'
+          ENDIF
 !
 !======================================================================
 !VBA PRISE EN COMPTE VEGETATION
 !======================================================================
 !
-!         7.8 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
+!
+!         7.9 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
 !             INTO ACCOUNT (EXPLICIT EULER SCHEME)
 !         ---------------------------------------------------------
 !
