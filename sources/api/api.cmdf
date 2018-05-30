@@ -1326,6 +1326,7 @@ files: declarations_tomawac.f
   anaven.f
   condiw.f
   wac_init.F
+  qporos.f
   noudon.f
   stress.f
   kmoye2.f

@@ -55,9 +55,9 @@ files: bief_def.f
   bief_nbpts.f
   bief_allvec.f
   bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   bief_allmat.f
   addblo.f
   ielbor.f
@@ -191,10 +191,10 @@ files: bief_def.f
   om1101.f
   om1311.f
   om.f
-  dot_comp.f
   p_dot.f
-  dot.f
   p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   as3_1113.f
   as3_1112.f
@@ -1043,6 +1043,7 @@ files: declarations_tomawac.f
   anaven.f
   condiw.f
   wac_init.F
+  qporos.f
   noudon.f
   stress.f
   kmoye2.f

@@ -250,10 +250,10 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
-  dot.f
   p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -1100,6 +1100,7 @@ files: declarations_tomawac.f
   anaven.f
   condiw.f
   wac_init.F
+  qporos.f
   noudon.f
   stress.f
   kmoye2.f
