@@ -1,23 +1,25 @@
-!                    ***************
+!                    *****************
                      SUBROUTINE QPOROS
+!                    *****************
 
-     &( TSTOT , TSDER , F , CG,  LT, 
+     &( TSTOT , TSDER , F , CG,  LT,
      &  NF    , NPLAN  , NPOIN2   , AMORP )
 
 !***********************************************************************
 ! TOMAWAC   V7P3
 !***********************************************************************
 !
-!brief    Takes into account the friction due to porous media 
+!brief    Takes into account the friction due to porous media
 !
 !history  THIERRY FOUQUET (EDF - LNHE)
 !+        27/03/2018
 !+        V7P3
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| WORK TABLE OU ALPHA (NPOIN2)
-!| F              |-->| DIRECTIONAL SPECTRUM
+!| AMORP          |<->| DUMPING DUE TO POROUS MEDIA
 !| CG             |<--| DISCRETIZED GROUP VELOCITY
+!| F              |-->| DIRECTIONAL SPECTRUM
+!| LT             |-->| TIME STEP
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
@@ -40,60 +42,61 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       
       INTEGER N
-! THe complexe dispersive function and its derivative.       
-      COMPLEX FONC, DERFONC, SECONDFONC, DERTROIS
+! THe complexe dispersive function and its derivative
+      COMPLEX(KIND(1.D0)) FONC, DERFONC, SECONDFONC, DERTROIS
       EXTERNAL FONC, DERFONC, SECONDFONC, DERTROIS
-! ALPHA MIGHT BE READ IN A FILE OR SET BY POLYNOME      
+! ALPHA MIGHT BE READ IN A FILE OR SET BY POLYNOME
       DOUBLE PRECISION GAMMA, ALPHA, INIT, AMOR
-      COMPLEX X0,X1,X2,X3, PHI, PHI1
-      COMPLEX LPRIM,INVLPRIM,LSECOND,LTIERCE
-      COMPLEX TEMP
-      COMPLEX FPRIM,FSECOND
+      COMPLEX(KIND(1.D0)) X0,X1,X2,X3, PHI, PHI1
+      COMPLEX(KIND(1.D0)) LPRIM,INVLPRIM,LSECOND,LTIERCE
+      COMPLEX(KIND(1.D0)) TEMP
+      COMPLEX(KIND(1.D0)) FPRIM,FSECOND
       DOUBLE PRECISION TAU,COEFF,CA,S
       INTEGER IP,JF,JP
-      IF (LT.EQ.1) THEN 
-!     TAUX DE POROSITE 
-        TAU=0.8
-!     COEFFICIENT DE MASSE AJOUTEE      
-        CA=2.5
-!     COEFFICIENT D'AMORTISSEMENT 
-        COEFF=1
-!     AUTRE COEFF POROSITE 
-        S=1+CA*(1-TAU)/TAU
-        TEMP=CMPLX(S,1)
+      IF (LT.EQ.1) THEN
+!     TAUX DE POROSITE
+        TAU=0.8D0
+!     COEFFICIENT DE MASSE AJOUTEE
+        CA=2.5D0
+!     COEFFICIENT D'AMORTISSEMENT
+        COEFF=1.D0
+!     AUTRE COEFF POROSITE
+        S=1+CA*(1.D0-TAU)/TAU
+        TEMP=CMPLX(S,1.D0)
 !     COEFFICIENT DE POROSITE
         PHI=TAU*TEMP/(S**2+COEFF**2)
-        ALPHA=0.8
-        phi1=cmplx(1,0)
+        ALPHA=0.8D0
+        PHI1=CMPLX(1.D0,0.D0)
         DO IP=1,NPOIN2
-          IF(X(IP).GE.40.AND.X(IP).LE.50.AND.Y(IP).GE.4.AND.Y(IP).LE.5)
+          IF(     X(IP).GE.40.D0.AND.X(IP).LE.50.D0
+     &       .AND.Y(IP).GE.4.D0 .AND.Y(IP).LE.5.D0)
      &          THEN
-            ALPHA=0.8
+            ALPHA=0.8D0
             DO JF=1,NF
               GAMMA=(DEUPI*FREQ(JF))**2*DEPTH(IP)/GRAVIT
-              INIT=1
+              INIT=1.D0
               DO N=1,10
-                 INIT=GAMMA/TANH(INIT)
+                INIT=GAMMA/TANH(INIT)
               ENDDO
-              X0=CMPLX(INIT,0)
-!      CALCULATION OF COMPLEXE WAVE NUMBER ACCORDING TO Liou 2006 
+              X0=CMPLX(INIT,0.D0)
+!      CALCULATION OF COMPLEXE WAVE NUMBER ACCORDING TO Liou 2006
               LPRIM=DERFONC(X0,GAMMA,PHI1,ALPHA)
-              INVLPRIM=1./LPRIM
+              INVLPRIM=1.D0/LPRIM
               FPRIM=DERFONC(X0,GAMMA,PHI,ALPHA)
               FSECOND=SECONDFONC(X0,GAMMA,PHI,ALPHA)
               LSECOND=SECONDFONC(X0,GAMMA,PHI1,ALPHA)
               LTIERCE=DERTROIS(X0, GAMMA, PHI1,ALPHA)
               X1=-FONC(X0,GAMMA,PHI,ALPHA)*INVLPRIM
-              X2=-INVLPRIM*(0.5*LSECOND*X1**2+(FPRIM-LPRIM)*X1)
+              X2=-INVLPRIM*(0.5D0*LSECOND*X1**2+(FPRIM-LPRIM)*X1)
               X3=-INVLPRIM*(LSECOND*X1*X2+(FPRIM-LPRIM)*X2
-     &             +0.5*(FSECOND-LSECOND)*X1**2+1./6.*X1**3*LTIERCE)
+     &           +0.5D0*(FSECOND-LSECOND)*X1**2+1.D0/6.D0*X1**3*LTIERCE)
               
-              AMORP(IP,JF)=2*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
+              AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
             ENDDO
           ELSE
             DO JF=1,NF
-              AMORP(IP,JF)=0.
-            ENDDO  
+              AMORP(IP,JF)=0.D0
+            ENDDO
           ENDIF
         ENDDO
       ENDIF                     !LT.LT.1
@@ -103,60 +106,65 @@
             TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+AMORP(IP,JF)*F(IP,JP,JF)
             TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+AMORP(IP,JF)
           ENDDO
-        ENDDO  
+        ENDDO
       ENDDO
-      END 
+      END
 
 !-----------------------------------------------------------------------      
       FUNCTION FONC(X, GAMMA, PHI, ALPHA)
 !
       IMPLICIT NONE
-      COMPLEX FONC
+      COMPLEX(KIND(1.D0)) FONC
       DOUBLE PRECISION, INTENT(IN) :: GAMMA, ALPHA
-      COMPLEX, INTENT(IN) :: X, PHI
-      INTRINSIC TANH
+      COMPLEX(KIND(1.D0)), INTENT(IN) :: X, PHI
+      COMPLEX(KIND(1.D0)) TANHCPLX
+      EXTERNAL TANHCPLX
 
       DOUBLE PRECISION BETA
-      BETA=1-ALPHA
-      FONC=GAMMA-X*TANH(BETA*X)-PHI*TANH(ALPHA*X)*(X-GAMMA*TANH(BETA*X))
+      BETA=1.D0-ALPHA
+      FONC=GAMMA-X*TANHCPLX(BETA*X)
+     &          -PHI*TANHCPLX(ALPHA*X)*(X-GAMMA*TANHCPLX(BETA*X))
       RETURN
       END
 !-----------------------------------------------------------------------      
       FUNCTION DERFONC(X, GAMMA, PHI, ALPHA)
 !
       IMPLICIT NONE
-      COMPLEX DERFONC
+      COMPLEX(KIND(1.D0)) DERFONC
       DOUBLE PRECISION, INTENT(IN) :: GAMMA, ALPHA
-      COMPLEX, INTENT(IN) :: X, PHI
-      INTRINSIC TANH,COSH
+      COMPLEX(KIND(1.D0)), INTENT(IN) :: X, PHI
+      COMPLEX(KIND(1.D0)) TANHCPLX,COSHCPLX
+      EXTERNAL TANHCPLX,COSHCPLX
 
       DOUBLE PRECISION BETA
-      BETA=1-ALPHA
-      DERFONC=-PHI*TANH(ALPHA*X)*(1-GAMMA*BETA/(COSH(BETA*X)**2))
-     &        -PHI*ALPHA*(X-GAMMA*TANH(BETA*X))/COSH(ALPHA*X)**2
-     &     -BETA*X/COSH(BETA*X)**2-TANH(BETA*X)
+      BETA=1.D0-ALPHA
+      DERFONC=-PHI*TANHCPLX(ALPHA*X)
+     &            *(1.D0-GAMMA*BETA/COSHCPLX(BETA*X)**2)
+     &        -PHI*ALPHA*(X-GAMMA*TANHCPLX(BETA*X))/COSHCPLX(ALPHA*X)**2
+     &     -BETA*X/COSHCPLX(BETA*X)**2-TANHCPLX(BETA*X)
       RETURN
       END
 !-----------------------------------------------------------------------      
       FUNCTION SECONDFONC(X, GAMMA, PHI,  ALPHA)
 !
       IMPLICIT NONE
-      COMPLEX SECONDFONC
+      COMPLEX(KIND(1.D0)) SECONDFONC
       DOUBLE PRECISION, INTENT(IN) :: GAMMA, ALPHA
-      COMPLEX, INTENT(IN) :: X, PHI
-      INTRINSIC TANH,COSH
+      COMPLEX(KIND(1.D0)), INTENT(IN) :: X, PHI
+      COMPLEX(KIND(1.D0)) TANHCPLX,COSHCPLX
+      EXTERNAL TANHCPLX,COSHCPLX
 
       DOUBLE PRECISION BETA
       BETA=1-ALPHA
 
       SECONDFONC=
-     & -2*PHI*ALPHA*(1-BETA*GAMMA/COSH(BETA*X)**2)
-     &                          /COSH(ALPHA*X)**2
-     &           -2*PHI*GAMMA*BETA**2*TANH(ALPHA*X)*TANH(BETA*X)
-     &                          /COSH(BETA*X)**2
-     &     +2 * ALPHA**2 *PHI*(X-GAMMA*TANH(BETA*X))*TANH(ALPHA*X)
-     &     /COSH(ALPHA*X)**2
-     &           +(2*X*BETA**2*TANH(BETA*X)-2*BETA)/COSH(BETA*X)**2
+     & -2.D0*PHI*ALPHA*(1.D0-BETA*GAMMA/COSHCPLX(BETA*X)**2)
+     &                          /COSHCPLX(ALPHA*X)**2
+     &        -2.D0*PHI*GAMMA*BETA**2*TANHCPLX(ALPHA*X)*TANHCPLX(BETA*X)
+     &                          /COSHCPLX(BETA*X)**2
+     &   +2.D0*ALPHA**2*PHI*(X-GAMMA*TANHCPLX(BETA*X))*TANHCPLX(ALPHA*X)
+     &     /COSHCPLX(ALPHA*X)**2
+     &  +(2.D0*X*BETA**2*TANHCPLX(BETA*X)-2.D0*BETA)/COSHCPLX(BETA*X)**2
       
       RETURN
       END
@@ -164,31 +172,56 @@
       FUNCTION DERTROIS(X, GAMMA, PHI,  ALPHA)
 !
       IMPLICIT NONE
-      COMPLEX DERTROIS
+      COMPLEX(KIND(1.D0)) DERTROIS
       DOUBLE PRECISION, INTENT(IN) :: GAMMA, ALPHA
-      COMPLEX, INTENT(IN) :: X, PHI
-      INTRINSIC TANH,COSH
+      COMPLEX(KIND(1.D0)), INTENT(IN) :: X, PHI
+      COMPLEX(KIND(1.D0)) TANHCPLX,COSHCPLX
+      EXTERNAL TANHCPLX,COSHCPLX
 
       DOUBLE PRECISION BETA
       BETA=1.D0-ALPHA
 
       DERTROIS=
-     & -4.D0*PHI*ALPHA*BETA*GAMMA*(BETA*TANH(BETA*X)
-     &                              +ALPHA*TANH(ALPHA*X))
-     &                          /(COSH(ALPHA*X)**2*COSH(BETA*X)**2)
-     &           +4.D0*PHI*ALPHA**2*TANH(ALPHA*X)/(COSH(ALPHA*X)**2)
-     &           -2.D0*PHI*GAMMA*BETA**2/(COSH(BETA*X)**2)*
-     &              ( ALPHA*TANH(BETA*X)/(COSH(ALPHA*X)**2)
-     &                +BETA*TANH(ALPHA*X)/(COSH(BETA*X)**2)
-     &                -2.D0*BETA*TANH(ALPHA*X)*TANH(BETA*X)**2 )   
-     &           +2.D0*PHI*ALPHA**2/(COSH(ALPHA*X)**2)*
-     &              ( (1.D0-GAMMA*BETA/(COSH(BETA*X)**2))*TANH(ALPHA*X)
-     &                +(X-GAMMA*TANH(BETA*X))*
-     &                 (ALPHA/(COSH(ALPHA*X)**2)
-     &                  -2*ALPHA*TANH(ALPHA*X)**2) )
-     &            +(2.D0*X*BETA**3/(COSH(BETA*X)**2)
-     &               +6.D0*BETA**2*TANH(BETA*X)
-     &               -4*X*BETA**3*TANH(BETA*X)**2
-     &              )/(COSH(BETA*X)**2)
+     & -4.D0*PHI*ALPHA*BETA*GAMMA*(BETA*TANHCPLX(BETA*X)
+     &                              +ALPHA*TANHCPLX(ALPHA*X))
+     &                       /(COSHCPLX(ALPHA*X)**2*COSHCPLX(BETA*X)**2)
+     &       +4.D0*PHI*ALPHA**2*TANHCPLX(ALPHA*X)/(COSHCPLX(ALPHA*X)**2)
+     &           -2.D0*PHI*GAMMA*BETA**2/(COSHCPLX(BETA*X)**2)*
+     &              ( ALPHA*TANHCPLX(BETA*X)/(COSHCPLX(ALPHA*X)**2)
+     &                +BETA*TANHCPLX(ALPHA*X)/(COSHCPLX(BETA*X)**2)
+     &                -2.D0*BETA*TANHCPLX(ALPHA*X)*TANHCPLX(BETA*X)**2 )
+     &           +2.D0*PHI*ALPHA**2/(COSHCPLX(ALPHA*X)**2)*
+     &       ( (1.D0-GAMMA*BETA/(COSHCPLX(BETA*X)**2))*TANHCPLX(ALPHA*X)
+     &                +(X-GAMMA*TANHCPLX(BETA*X))*
+     &                 (ALPHA/(COSHCPLX(ALPHA*X)**2)
+     &                  -2.D0*ALPHA*TANHCPLX(ALPHA*X)**2) )
+     &            +(2.D0*X*BETA**3/(COSHCPLX(BETA*X)**2)
+     &               +6.D0*BETA**2*TANHCPLX(BETA*X)
+     &               -4.D0*X*BETA**3*TANHCPLX(BETA*X)**2
+     &              )/(COSHCPLX(BETA*X)**2)
+      RETURN
+      END
+!-----------------------------------------------------------------------      
+      FUNCTION TANHCPLX(Z)
+!
+      IMPLICIT NONE
+      COMPLEX(KIND(1.D0)) TANHCPLX,III
+      COMPLEX(KIND(1.D0)), INTENT(IN) :: Z
+
+      III = CMPLX(0.D0,1.D0)
+
+      TANHCPLX= (EXP(III*Z)+EXP(-III*Z))/(EXP(III*Z)-EXP(-III*Z))
+      RETURN
+      END
+!-----------------------------------------------------------------------      
+      FUNCTION COSHCPLX(Z)
+!
+      IMPLICIT NONE
+      COMPLEX(KIND(1.D0)) COSHCPLX,III
+      COMPLEX(KIND(1.D0)), INTENT(IN) :: Z
+
+      III = CMPLX(0.D0,1.D0)
+
+      COSHCPLX= (EXP(III*Z)+EXP(-III*Z))*0.5D0
       RETURN
       END
