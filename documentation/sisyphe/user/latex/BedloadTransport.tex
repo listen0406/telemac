@@ -168,13 +168,13 @@ Above, the terms $\partial z_b/\partial x$ and $\partial z_b/\partial y$ represe
 \begin{itemize}
 \item Koch and Flokstra~\cite{KochFlokstra80}:
 \begin{equation*}
-f(\theta) = \frac{4}{6\theta}
+f(\theta) = \frac{3}{2\theta}
 \end{equation*}
 \item Talmon \textit{et al.}~\cite{Talmon95}:
 \begin{equation*}
-f(\theta) = \frac{1}{\beta_2\sqrt{\theta}}
+f(\theta) = \beta_2\sqrt{\theta}
 \end{equation*}
-where $\beta_2$ is an empirical coefficient. The default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
+where $\beta_2$ is an empirical coefficient. In \sisyphe{} the default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 \end{itemize}
 
 %-------------------------------------------------------------------------------
@@ -187,7 +187,7 @@ due to the effect of the secondary flows:
 \end{equation}
 with $h$ the water depth, $(u,v)$ the components of the depth-averaged velocity field, $r_s$ the local radius of curvature and $A$ the spiral flow coefficient. Above, the term highlighted in red accounts for the effect of the spiral motion on the sediment flux. The angles $\delta^*$ and $\Delta\delta$ indicate respectively the direction of the bed shear stress (which coincides with the direction of the depth-averaged velocity) and the direction due to the effect of secondary currents.
 
-In sisyphe{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
+In \sisyphe{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 
 %-------------------------------------------------------------------------------
 \subsection{Correction of the magnitude of the sediment transport}
