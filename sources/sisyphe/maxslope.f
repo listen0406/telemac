@@ -6,7 +6,7 @@
      & ZFCL_MS,AVAIL,NOMBLAY,NSICLA)
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   21/07/2011
+! SISYPHE   V7P2                                   14/11/2016
 !***********************************************************************
 !
 !brief    COLLAPSE OF SAND WITH A SLOPE GREATER THAN A
@@ -35,6 +35,13 @@
 !+        V6P3
 !+   Now possible with several classes of sediment.
 !
+!history  MICHIEL KNAAPEN (HRW)
+!+        08/12/2016
+!+        V7P2
+!+        Improvements of the implementation of the morphological factor
+!+        in the subroutine. Solution of stability issues. For futher
+!+        details see the documentation.
+!+
 !history R KOPMANN (BAW)
 !+        18/05/2018
 !+        V7P3
@@ -55,6 +62,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_SISYPHE, ONLY : MOFAC
 !
       USE INTERFACE_SISYPHE, EX_MAXSLOPE => MAXSLOPE
 !
@@ -82,6 +90,9 @@
       INTEGER IELEM,I1,I2,I3,I,IG1,IG2,IR1,IR2,J
       DOUBLE PRECISION X2,X3,Y2,Y3,Z2,Z3,A,B,L,ZC,DEUXSURF,TANSL
       DOUBLE PRECISION Q(3),QG1,QG2,QR1,QR2
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+      DOUBLE PRECISION PI
+!##< SEB @ HRW
       DOUBLE PRECISION EZ1,EZ2,EZ3
 !
       LOGICAL CASE2
@@ -90,7 +101,11 @@
 !
 !-----------------------------------------------------------------------
 !
-      TANSL=TAN(3.141592653589D0*SLOPE/180.D0)
+!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
+      PI = 4.D0 * ATAN( 1.D0 )
+      TANSL = TAN( PI*SLOPE/180.D0 )
+!      TANSL=TAN(3.141592653589D0*SLOPE/180.D0)
+!##< SEB @ HRW
 !
 !     INITIALISES THE RIGHT-HAND SIDE EVOL TO ZERO
 !
@@ -346,7 +361,8 @@
 !
         DO I=1,NSICLA
           DO J=1,NPOIN
-            ZFCL_MS%ADR(I)%P%R(J)=ZFCL_MS%ADR(I)%P%R(J)*UNSV2D%R(J)
+            ZFCL_MS%ADR(I)%P%R(J)=ZFCL_MS%ADR(I)%P%R(J)*
+     &                UNSV2D%R(J)/MOFAC/10.D0
           ENDDO
         ENDDO
 !
@@ -364,7 +380,7 @@
 !     ELEVATIONS
 !
       DO I=1,NPOIN
-        EVOL%R(I)=EVOL%R(I)*UNSV2D%R(I)
+        EVOL%R(I)=EVOL%R(I)*UNSV2D%R(I)/MOFAC/10.D0
       ENDDO
 !
 !-----------------------------------------------------------------------
