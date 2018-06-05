@@ -21,7 +21,7 @@
 !+   Specific boundary conditions for H, U, V and P for lateral
 !+   boundaries for NonLinearWave case
 !+   Specific boundary conditions for U, V, temp, epsilon for Viollet
-!+   
+!+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -176,7 +176,7 @@
 !          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            STEP PROFILE
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
 !            DZ=2.D0*H_MF/DBLE(NPLAN-1.D0)
 !
 !            IF(NP.GT.(NPLAN+1)/2) THEN
@@ -214,7 +214,7 @@
 !!
 !!          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
 !!            UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
 !!            VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
 !!         U AND V INITIALISED WITH PRESCRIBED VALUES (FOR DEBIMP3D)

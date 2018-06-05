@@ -214,7 +214,7 @@
 !!
 !!          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
 !!            UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
 !!            VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
 !!         U AND V INITIALISED WITH PRESCRIBED VALUES (FOR DEBIMP3D)
