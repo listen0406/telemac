@@ -1,0 +1,127 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="thompson" rank="3" >
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="thompson" author="R.Ata" contact="www.opentelemac.org" />
+   </deco>
+
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ do="cas;princi" are being ignored at the moment
+-->
+   <action xref="1"
+       do="translate;run;cas;princi"
+       code="telemac2d" target="t2d_thompson.cas"
+       title="thompson scalar mode"
+   />
+   <action xref="2"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac2d" target="t2d_thompson.cas"
+       title="thompson parallel mode"
+   />
+
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
+      <v1 vars=":map" target="1:T2DRES" />
+      <v2 vars=":map" target="f2d_thompson.slf" />
+      <v3 vars="mapdiff(v1,v2)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v3,[])" />
+   </cast>
+   <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
+      <v4 vars=":map" target="2:T2DRES" />
+      <v5 vars=":map" target="f2d_thompson.slf" />
+      <v6 vars="mapdiff(v4,v5)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v6,[])" />
+   </cast>
+   <cast xref="cas-parall" config="oneofall" time="[-1]" type="2d:">
+      <v7 vars=":map" target="1:T2DRES" />
+      <v8 vars=":map" target="2:T2DRES" />
+      <v9 vars="mapdiff(v7,v8)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v9,[])" />
+   </cast>
+
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -->
+   <plot1d xref="img/WaterDepth_Y10" type="v-section" size="(12;5)" config="together">
+      <layer vars="water depth:line" extract="(0;10)(20;10)" target="1:T2DRES" time="[0:-1]"/>
+   </plot1d>
+   <plot1d xref="img/WaterDepth1d_0" type="v-section" size="(12;5)" config="together">
+      <layer vars="water depth:line" extract="(0;10)(20;10)" target="1:T2DRES" time="[0]"/>
+   </plot1d>
+
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  -->
+   <deco xref="BAR" >
+      <look cmap="gist_ncar" levels="np.arange(2.1,5.0,0.1)" extend="'max'"/>
+   </deco>
+   <plot2d xref="img/Mesh" size="(10;10)">
+      <layer vars="hauteur d'eau:mesh" target="1:T2DGEO" config="oneofall" />
+   </plot2d>
+
+   <plot2d xref="img/WaterDepth_t0" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[0]" deco="BAR" />
+    </plot2d> <!-- 0.0 s -->
+
+   <plot2d xref="img/WaterDepth_t1" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[1]" deco="BAR" />
+    </plot2d> <!-- 0.4 s -->
+
+   <plot2d xref="img/WaterDepth_t3" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[3]" deco="BAR" />
+    </plot2d> <!-- 1.2 s -->
+
+   <plot2d xref="img/WaterDepth_t4" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[4]" deco="BAR" />
+   </plot2d> <!-- 1.6 s -->
+   <plot2d xref="img/WaterDepth_t5" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[5]" deco="BAR" />
+   </plot2d> <!-- 2.0 s -->
+   <plot2d xref="img/WaterDepth_t6" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[6]" deco="BAR" />
+   </plot2d> <!-- 2.4 s -->
+   <plot2d xref="img/WaterDepth_t7" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[7]" deco="BAR" />
+   </plot2d> <!-- 2.8 s -->
+   <plot2d xref="img/WaterDepth_t9" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[9]" deco="BAR" />
+   </plot2d> <!-- 3.6 s -->
+   <plot2d xref="img/WaterDepth_tf" size="(10;10)" >
+      <layer vars="water depth:map" target="1:T2DRES" config="oneofall" time="[-1]" deco="BAR" />
+   </plot2d> <!-- 4.0 s -->
+
+
+
+<!-- plot3d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-->
+<!-- Store variables for error computation
+-->
+   <cast xref="myPlot" config="oneofall" type="2d:" time="[0:-1]" >
+       <a1 vars="d:map" target="1:T2DRES" />
+       <python>
+def plot( data ) :
+    from os import getcwd
+    import mtlplots.myPlot2dPerspective3d
+    from mtlplots.myPlot2dPerspective3d import myPlot2dPerspective3d
+    zlimits=[0.0, 4.5]
+    labels = ["X [m]","Y [m]", "Water depth [m]"]
+    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[0],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
+    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[1],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
+    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[3],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
+    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[4],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
+    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[6],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
+    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[8],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
+    return [],[],[],[]
+       </python>
+       <myInfo vars="plot( a1 )" />
+   </cast>
+
+
+</validation>
