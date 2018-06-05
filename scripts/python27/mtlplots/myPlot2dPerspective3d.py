@@ -19,7 +19,7 @@ def showNpArray(name, ar ):
 def showVal(name, ar ) :
    print( "%s=%s" %(name,repr(ar)) )
 
-def myPlot2dPerspective3d( data, trvPath, caseName, timeIndexs=[0], nameIndex=0,  colorMapFileName='jet', ext=".png", zlimits=None  ) :
+def myPlot2dPerspective3d( data, trvPath, caseName, timeIndexs=[0], nameIndex=0,  colorMapFileName='jet', ext=".png", labels = ["","",""], zlimits=None  ) :
    """\
 exeaple :
    codeName="telemac2d"
@@ -65,9 +65,9 @@ exeaple :
       nameValues = timeValues[ nameIndex ]
       z = nameValues
       ax.autoscale(enable=True, axis='both', tight=True)
-      #ax.set_xlabel('x',fontsize=10)
-      #ax.set_ylabel('y',fontsize=10)
-      #ax.set_zlabel('z',fontsize=10)
+      ax.set_xlabel(labels[0],fontsize=10)
+      ax.set_ylabel(labels[1],fontsize=10)
+      ax.set_zlabel(labels[2],fontsize=10)
       if zlimits != None :
          ax.set_zlim( zlimits[0], zlimits[1])
       ax.plot_trisurf(triang, z, cmap=cmap, linewidth=0.0, antialiased=True, edgecolor='none')
