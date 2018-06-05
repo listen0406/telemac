@@ -1,0 +1,46 @@
+\chapter{Wave}
+
+\section{Purpose}
+To assess the properties of TELEMAC-2D for the propagation of a long wave in a rectilinear channel without resistance effects.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Description of the problem}
+A 16 metres long and 0.3 metres wide channel with constant depth of 10 m is fed by a constant flow. At the channel entrance, a sinusoïdal water surface elevation is imposed. No bed resistance occurs and the advection step of TELEMAC-2D is skipped in order to examine pure propagation effects.
+\subsection{Geometry}
+The domain is a channel with a size of 16 m x 0.3 m. The bottom is horizontal and the water depth at rest equals 10 m.
+\subsection{Mesh}
+The domain is meshed with 3840 triangular elements and 2247 nodes. Triangles are obtained by dividing rectagular elements on their diagonals. The mean size of obntained triangles is about 0.07 m.
+\subsection{Initial conditions}
+\subsection{Boundary conditions}
+An incident water wave is imposed on the channel's entrance as follows :
+\begin{equation}
+  H = 10 + 0.05 sin\left( \dfrac{2\pi t}{0.25} \right)
+\end{equation}
+Where t is time (sec.) and H is the water depth at the channel entrance (m). A free surface elevation is imposed on channel's outlet.Thompson scheme is applied for open boundaries.
+The lateral boundaries are considered as solid walls with slip condition.
+\subsection{Physical parameters}
+The physical parameters used for this case are:
+\begin{enumerate}
+\item No friction (LAW OF BOTTOM FRICTION set to 0)
+\item Turbulence: Constant viscosity equal to $10^{-6} m^{2}.s^{-1}$ (default value)
+\end{enumerate}
+\subsection{Numerical parameters}
+\begin{enumerate}
+\item Simulation type : propagation without advection
+\item Type of element: Linear triangle (P1) for velocities and h
+\item Solver : GMRES (solver 7) with an accuracy of 10${}^{-6}$
+\item Implicitation for depth and for velocity : 0.5
+\item Time Step : 0.0025 sec.
+\item Simulation duration:  5 sec.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results}
+The solution produced by TELEMAC-2D shows very good agreement with the exact solution (see Figure 3.7.2). The incident water wave is properly propagated in the channel.
+
+The celerity of the wave is exactly $c = \sqrt{g.H_0}$ . The phase of the wave is correct. The amplitude of the wave is nearly the same at the channel entrance and at the outlet. A very small difference between the surface elevation computed by TELEMAC-2D and the exact solution is observed. The maximum error is lower than 3\% on the amplitude of the wave.
+
+There is no reflection of the wave on the open boundary at the outlet of the channel thanks to the Thompson scheme.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusions}
+TELEMAC reproduces accurately the propagation of surface long waves in terms of celerity, phase and amplitude.
+\cite{Hervouet2007} %Temporary to avoid problems with bibtex when bibtex on one Case
