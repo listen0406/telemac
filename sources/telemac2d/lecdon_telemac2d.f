@@ -1000,7 +1000,6 @@
             ISCE(K)=MOTINT(ADRESS(1,111)+K-1)
           ENDDO
         ENDIF
-        NREJTR = DIMEN(2,39)
         IF(NREJTR.EQ.NTRAC*NREJETI) THEN
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
@@ -1059,7 +1058,6 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-        NREJTR = DIMEN(2,39)
         IF(NREJTR.EQ.NTRAC*NREJET) THEN
           IF(NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
@@ -1208,25 +1206,12 @@
             STOP
           ENDIF
         ENDIF
-        NCRITE = DIMEN(2,41)
-        IF(NCRITE.NE.0) THEN
-          DO K=1,NCRITE
-            CRIPER(K) = MOTREA( ADRESS(2,41) + K-1 )
-          ENDDO
-        ENDIF
-        TMOY = MOTREA( ADRESS(2,42) )
-        NREJEU = DIMEN(2,43)
-        IF(NREJEU.NE.0) THEN
-          DO K=1,NREJEU
-            USCE(K) = MOTREA( ADRESS(2,43) + K-1 )
-          ENDDO
-        ENDIF
-        NREJEV = DIMEN(2,44)
-        IF(NREJEV.NE.0) THEN
-          DO K=1,NREJEV
-          VSCE(K) = MOTREA( ADRESS(2,44) + K-1 )
-          ENDDO
-        ENDIF
+      ENDIF  
+      NREJEV = DIMEN(2,44)
+      IF(NREJEV.NE.0) THEN
+        DO K=1,NREJEV
+        VSCE(K) = MOTREA( ADRESS(2,44) + K-1 )
+        ENDDO
         IF(NREJET.NE.0) THEN
           IF(NREJEV.NE.NREJET) THEN
             IF(LNG.EQ.1) THEN
