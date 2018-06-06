@@ -88,7 +88,9 @@ def plotProfile(VAR3D, Z3D, X, Y, nplan, figName) :
 	 plt.ylabel(r"U $[m.s^{-1}]$",fontsize = 18)
 	 plt.xticks(fontsize = 18)
 	 plt.yticks(fontsize = 18)
-	 fig.tight_layout()
+         fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 	 #########################################################
