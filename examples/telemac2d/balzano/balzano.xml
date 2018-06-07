@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="balzano" rank="3" >
+<validation xref="balzano" rank="5" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -38,7 +38,7 @@
       <v5 vars=":map" target="2:T2DRES" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v6,[0.8,0.8,0.04,0.04,1e-8,142,2,1,1e-8])" />
+         fail="checkval(v6,[1.5,1.5,0.05,0.05,1e-8,160,4,2,1e-8])" />
    </cast>
 
 </validation>

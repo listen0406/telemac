@@ -773,23 +773,25 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
 
 	 ###########################PLOT###########################
 	 if(EnergyType == "Kinetic"):
-	     figTitle = r"$E_c [J]$"
+	     figTitle = ""
 	 elif(EnergyType == "Potential"):
-	     figTitle = r"$E_p [J]$"
+	     figTitle = ""
 	 elif(EnergyType == "Mechanical"):
-	     figTitle = r"$E_m [J]$"
+	     figTitle = ""
 
 	 clr = ['blue', 'orange', 'Aqua', 'magenta', 'seaGreen', 'red']
 	 fig = plt.figure()
 	 for s in range(nschemes):
   	     plt.plot(t[s],Energy[s],clr[s])
 
-	 plt.legend(legend,loc=0, ncol=3,fontsize = 36, fancybox=True, framealpha=0.5) #loc=2 ncol=2
-	 plt.xlabel("t [s]",fontsize = 36)
-	 plt.ylabel(figTitle,fontsize = 36)
-	 plt.xticks(fontsize = 30)
-	 plt.yticks(fontsize = 30)
+	 plt.legend(legend,loc=0, ncol=3,fontsize = 14, fancybox=True, framealpha=0.5) #loc=2 ncol=2
+	 plt.xlabel("t [s]",fontsize = 16)
+	 plt.ylabel(figTitle,fontsize = 16)
+	 plt.xticks(fontsize = 14)
+	 plt.yticks(fontsize = 14)
 	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 	 ##########################################################
