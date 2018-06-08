@@ -4,6 +4,8 @@ GEOMETRY FILE                   : './geo_tracerwetdry.slf'
 LIQUID BOUNDARIES FILE          : './liq_tracerwetdry.txt'
 3D RESULT FILE                  : './r3d_tracerwetdry.slf'
 2D RESULT FILE                  : './r2d_tracerwetdry.slf'
+FORTRAN FILE                    : './user_fortran'
+FORMATTED RESULTS FILE          : './rfo_tracerwetdry.txt'
 /----------------------------------------------------------------------/
 TITLE = '1. Wetting and drying test with source of buoyant tracer.'
 VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,B,S'
