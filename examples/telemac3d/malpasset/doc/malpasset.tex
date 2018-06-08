@@ -8,131 +8,153 @@ This test illustrates that \telemac{3d} is able to simulate a real dam
 break flow on an initially dry domain.
 It also shows the propagation of the wave front and the evolution in
 time of the water surface and velocities in the valley downstream.
+%
+\section{Description}
+%
+This case is the simulation of the propagation of the wave following the break of the Malpasset dam (South-East of France). This accident occurred in December 1959. The model represents the reservoir upstream from the dam and the valley and flood plain downstream. \\
 
-\bigskip
-This case is the simulation of the propagation of the wave following
-the break of the Malpasset dam (South-East of France).
-Such accident really occurred in December 1959.
-The model represents the reservoir upstream from the dam and the valley
-and flood plain downstream. 
-The entire valley is approximately 18~km long and between 200~m (valley)
-and 7~km wide (flood plain).
-The complete study is described in details in [1].
+The entire valley is approximately 18~km long and between 200~m (valley) and 7~km wide (flood plain). The complete study is described in details in \cite{Hervouet2007}. \\
 
+The simulation is performed using 2 or 6 vertical planes (cases MURD P2 and MURD P6) using the treatment of negative depths introduced since \telemac{3d} 7.0. The historical simulation using 2 vertical planes and the method of characteristics (named CHAR P2) has been kept. Nevertheless, the recommended advection scheme for velocities for such applications is now the N-type MURD scheme (14). A simulation using 2 vertical planes with a large mesh (FINE P2) is also performed.\\
 
-\bigskip
-The geometry dimensions of the model are around 17~km long and 9~km wide. 
-The real bathymetry is shown in Figure \ref{t3d:malpasset:fig:bathy}.
-Note that the turbulent viscosity is constant in all the directions 
-and equal to 0.1~m$^2$.s$^{-1}$.
-The simulation is performed using 2 or 6 vertical planes 
-(\sloppy "t3d\_malpasset\_pos\_p2" and \sloppy "t3d\_malpasset\_pos\_p6", 
-subsequently named respectively "p2\_pos" and "p6\_pos") 
-using the treatment of negative depths introduced since \telemac{3d} version 7.0.
-The historical simulation using 2 vertical planes and the method of
-characteristics (named \sloppy "t3d\_malpasset\_charac\_p2", subsequently named "p2\_charac") 
-has been kept (scheme 1).
-Nevertheless, the recommended advection scheme for velocities for such
-applications is now the N-type MURD scheme (scheme 14).
-A simulation using 2 vertical planes with a large mesh, i.e. finer mesh, (named
-\sloppy "t3d\_malpasset\_large",  subsequently named "p2\_large") is also performed.\\
-\begin{figure}[!htbp]
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/bathy.png}
- \caption{Bathymetry of Malpasset domain.}
- \label{t3d:malpasset:fig:bathy}
+The characteristics of the case are the following :
+\begin{enumerate}
+  \itemsep0em
+\item Observed mean wave velocity $U_0 = 27~km.h^{-1} = 7.5~m.s^{-1}$;
+\item Initial water depth upstream of the dam $H_0 = 55~m$;
+\item Total duration of the event $T = 4000~s$;
+\item Valley length $L = 18~km$;
+\item Maximum valley width $l_M = 7~km$;
+\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  4.12 \times 10^8$} where $\nu$ is the kinematic viscosity of water;
+\item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.32$} where $g$ is the gravity acceleration.
+\end{enumerate}.
+
+\section{Geometry and Mesh}
+The size of the model is approximately  17~km $\times$ 9~km. The mesh is refined in the river valley (downstream from the dam) and on the banks.\\
+
+Two 2D triangular meshes are tested : \\
+\textbf{Regular mesh (Figure \ref{fig:malpasset:Mesh} - a):}
+\begin{enumerate}
+\itemsep0em
+\item 26000 triangular elements;
+\item 13541 nodes;
+\item Maximum size range is from 17 to 313~m.
+\end{enumerate}
+\textbf{Fine mesh (Figure \ref{fig:malpasset:Mesh} - b):}
+\begin{enumerate}
+\itemsep0em
+\item 104000 triangular elements;
+\item 53081 nodes;
+\item Maximum size range is from 8.5 to 156.5~m.
+\end{enumerate}
+\begin{figure}[H]
+  \centering
+  \textbf{a - Regular mesh}\par\medskip
+  \includegraphicsmaybe{[width=0.7\textwidth]}{img/Mesh_small.png} \\
+  \textbf{b - Fine mesh}\par\medskip
+  \includegraphicsmaybe{[width=0.7\textwidth]}{img/Mesh_large.png}
+  \caption{Malpasset case meshes}\label{fig:malpasset:Mesh}
+\end{figure}
+In this 2D mesh, the dam is modelled by a straight line between the points of coordinates (4701.18 m, 4143.10 m) and (4655.50 m, 4392.10 m). Its location is shown in Figure \ref{fig:malpasset:mesh_dam}.
+\begin{figure}[H] %Example
+  \centering
+  \includegraphicsmaybe{[width=0.7\textwidth]}{img/Mesh_small_dam.png}
+  \caption{Dam location}\label{fig:malpasset:mesh_dam}
 \end{figure}
 
-\section{Initial and boundary conditions}
-\bigskip
-At initial time, the velocity is null. The reservoir is 
-full and the downstream valley is dry.
+For the construction of 3D mesh, discretization with 2 or 6 layers regularly spaced on the vertical are tested.
 
-\bigskip
-The boundary conditions are:
+\subsection{Bathymetry}
+Old maps have been used to deduce the topography of the domain (Figure \ref{fig:malpasset:bathy}). In fact, the topography after the accident couldn't be used because of the dramatic changes that occured. Therefore, the IGN map of Saint-Tropez, Number 3, of year 1931, was used.
+
+\begin{figure}[H]
+  \centering
+  \includegraphicsmaybe{[width=1.0\textwidth]}{img/bathymetry.png}
+  \caption{Bottom levels in the domain}\label{fig:malpasset:bathy}
+\end{figure}
+
+\section{Numerical parameters}
+
+\subsection{Initial conditions}
+Undamaged dam is assumed at initial time. Conditions are therefore as follows :
+\begin{enumerate}
+\itemsep0em
+\item Full reservoir at initial time
+\item No water in the downstream valley
+\item No velocity
+\end{enumerate}
+\subsection{Boundary conditions}
+\begin{enumerate}
+\itemsep0em
+\item Channel banks: solid walls without roughness (slip conditions)
+\item Bottom: solid boundary with roughness.
+\item Strickler formula with friction coefficient = 30~m$^{1/3}$/s
+\item Solid boundary everywhere
+\end{enumerate}
+
+\subsection{Cases}
+Four cases are launched and compared. The following characteristics are common to all cases :\\
 \begin{itemize}
-\item Solid boundaries are without roughness (slip conditions) everywhere,
- i.e., no entrance and no outlet in the domain,
-\item On the bottom, Strickler formula with friction coefficient equal 
-to 30~$\text{m}^{1/3}.\text{s}^{-1}$ is imposed.
+\itemsep0em
+\item Type of computation : Non-hydrostatic
+\item Duration : $4000~s$
 \end{itemize}
 
+Specifications of every case are summed up in table \ref{tab:malpasset:cases}.
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|c|c|}
+      \hline Case & Name & Mesh & Number of vertical planes & Advection scheme for velocities & Time-step \\
+      \hline 1 & MURD P2 & Regular & 2 & N-type MURD & 4.0~s \\
+      \hline 2 & CHAR P2 & Regular & 2 & Characteristics & 4.0~s \\
+      \hline 3 & MURD P6 & Regular & 6 &  N-type MURD  & 4.0~s \\
+      \hline 4 & FINE P2 & Fine & 2 & N-type MURD & 1.0~s \\
+      \hline
+    \end{tabular}
+  }
+  \caption{Description of cases}
+  \label{tab:malpasset:cases}
+\end{table}
 
-
-\section{Mesh and numerical parameters}
-%
-\begin{figure}[!htbp]
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/mesh.png}
- \caption{Mesh of Malpasset domain.}
- \label{t3d:malpasset:fig:mesh}
-\end{figure}
-
-\bigskip
-The regular mesh (the cases "p2\_pos", "p6\_pos", "p2\_chara")  is refined 
-in the river valley (downstream from the dam) and on the banks 
-(seen Figure \ref{t3d:malpasset:fig:mesh}). It is composed 
-of 26,000 triangular elements (13,541 nodes), with 2 or 6 planes  
-regularly spaced on the vertical to form prism elements.
-The size of triangles ranges between 
-17~m and 313~m.\\
-Then, the large mesh or finer mesh (seen Figure \ref{t3d:malpasset:fig:meshL}, 
-the case "p2\_large") is composed of 104,000 triangular elements 
-(53,081 nodes), with 2 planes  regularly spaced on 
-the vertical to form prism elements. It is also refined in the river valley 
-(downstream from the dam) and on the banks. The size of triangles ranges from
-8.5 to 156.5~m . 
-\begin{figure}[!htbp]
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/meshL.png}
- \caption{Large mesh of Malpasset domain.}
- \label{t3d:malpasset:fig:meshL}
-\end{figure}
-
-%
-\bigskip
-The time step is 4~s for the regular mesh and 1~s for the large mesh case.
-The simulated period is 4,000~s (= 1 h 6 min 40 s).
-
-\bigskip
-This case is computed with the non hydrostatic version. 
-For the historical case, the method of characteristics is used 
-for the velocities (scheme 1) to solve advection.
-For others cases, the N-type MURD scheme for tidal flats
-with the treatment of negative depths is used for the velocities (scheme 14).
-
+\section{Physical parameters}
+\begin{itemize}
+\itemsep0em
+\item Constant viscosity equal to 0.1~m$^2$/s on vertical and horizontal directions\\
+\item No Coriolis force\\
+\item No wind effect
+\end{itemize}
 
 \section{Results}
 
 \bigskip
-Figure \ref{t3d:malpasset:fig:depth} illustrates the progression of 
-the flood wave after the dam break 
-(simulation using the treatment of negative depths 
+Figure \ref{t3d:malpasset:fig:depth} illustrates the progression of
+the flood wave after the dam break
+(simulation using the treatment of negative depths
 that smoothes the results on tidal flats).
 The propagation of the wave front is very fast.
-The water depths increase then rapidly in 
-the valley downstream from the dam location. 
+The water depths increase then rapidly in
+the valley downstream from the dam location.
 The wave spreads in the plain when arriving to the sea.\\
-Moreover, the table \ref{t3d:malpasset:tab:onde} shows 
+Moreover, the table \ref{t3d:malpasset:tab:onde} shows
 the propagation times of the dam break wave between several points.
-Generally, the propagation times are lower than those measured 
-except for "p2\_charac" case. 
+Generally, the propagation times are lower than those measured
+except for "p2\_charac" case.
 However, the time at the A position is neglected because its value is uncertain.
 
 \bigskip
 During the simulation, no negative water depths are observed.
-Figure \ref{t3d:malpasset:fig:depth_comp} presents the water depth at time = 400~s 
-obtained with 2 planes ("p2\_pos"), 
-6 planes ("p6\_pos") and the treatment of negative depths, 2 planes using 
+Figure \ref{t3d:malpasset:fig:depth_comp} presents the water depth at time = 400~s
+obtained with 2 planes ("p2\_pos"),
+6 planes ("p6\_pos") and the treatment of negative depths, 2 planes using
 the method of characteristics ("p2\_charac")
 and 2 planes using the fine mesh ("p2\_large") calculations.
 The results are similar.\\
-However, the time profiles (Figure \ref{t3d:malpasset:fig:profiles}) 
+However, the time profiles (Figure \ref{t3d:malpasset:fig:profiles})
 concerning the point located at x$=5479.03125$~m and y$=4442.33984375$~m,
 % ref mesh: 4382, large mesh: 52185
-show that the "p2\_pos" planes simulation slightly 
+show that the "p2\_pos" planes simulation slightly
 underestimate the maximum water elevation.
-Finally the table \ref{t3d:malpasset:tab:zmax} shows the comparison of 
+Finally the table \ref{t3d:malpasset:tab:zmax} shows the comparison of
 maximum water level between the \telemac{3d} solution and the data measured.
 Generally, the results are greater than the measured data,
 although the \telemac{3d} solutions are close to these measurements.
@@ -149,8 +171,8 @@ although the \telemac{3d} solutions are close to these measurements.
 %
 \begin{table}[!htbp]
 \centering
-\caption{Propagation time of a dam break wave to point A  (5550~m, 4400~m), 
-B (11900~m, 3250~m) and C (13000~m, 2700~m). Note that the arrival time 
+\caption{Propagation time of a dam break wave to point A  (5550~m, 4400~m),
+B (11900~m, 3250~m) and C (13000~m, 2700~m). Note that the arrival time
 at A for the nature case is approximate due to the break time of the dam.}
 \begin{tabular}{l|}
 \\    \hline Nature \\ "p2\_pos" case\\"p6\_pos" case\\"p2\_charac" case\\"p2\_large" case
@@ -183,12 +205,12 @@ at A for the nature case is approximate due to the break time of the dam.}
 
 \begin{table}[!htbp]
 \centering
-\caption{Maximum water level (Z$_{\text{s Max}}$) on physical model and 2D numerical 
+\caption{Maximum water level (Z$_{\text{s Max}}$) on physical model and 2D numerical
 results with Strickler coefficient of 30~$\text{m}^{1/3}.\text{s}^{-1}$}
 \hspace{-1cm}
 \begin{tabular}{c|}
 \\  Measurement  Points \\ \\\hline 6 (4947~m, 4289~m )\\ 7 (5717~m, 4407~m)\\
-   8 (6775~m, 3869~m)\\ 9 (7128~m, 3162~m)\\ 10 (8585~m, 3443~m)\\ 
+   8 (6775~m, 3869~m)\\ 9 (7128~m, 3162~m)\\ 10 (8585~m, 3443~m)\\
    11 (9674~m, 3085~m)\\ 12 (10939~m, 3044~m)\\ 13 (11724~m,2810~m)\\ 14 (12723~m, 2485~m)
 \end{tabular}%
 \begin{tabular}{p{1.7cm}|}

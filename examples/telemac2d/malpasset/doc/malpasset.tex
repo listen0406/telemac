@@ -1,200 +1,440 @@
 % case name
-\chapter{Malpasset}
+\chapter{malpasset}
+\section{Purpose}
 %
+This test illustrates that \telemac{2d} is able to simulate a real dam break flow
+on an initially dry domain. It also shows the propagation of the wave front
+and the evolution of the water surface and velocities in the valley downstream.
+It was used as a test case in the program ESPRIT for the europeen projet project
+PCECOWATER (Parallel Computing of Environment COastal and lake shallow WATER dynamics).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 \section{Description}
-\bigskip
-This test illustrates that \telemac{2d} is able to simulate a real 
-dam break flow on an initially dry domain.
-It also shows the propagation of the wave front and the evolution 
-in time of the water surface and velocities in the valley downstream.
-
-\bigskip
-This case is the simulation of the propagation of the wave following 
-the break of the Malpasset dam (South-East of France). Such accident really 
-occurred in December 1959. The model represents the reservoir upstream 
-from the dam and the valley and flood plain downstream. The entire valley 
-is approximately 18~km long and between 200~m (valley) and 7~km wide (flood plain).
-The complete study is described in details in [1].
-
-\bigskip
-Note that the simulation is performed using the treatment of negative depths 
-introduced since \telemac{2d} 7.0. The historical simulation using the method 
-of characteristics (named \sloppy "t2d\_malpasset-small\_charac.cas") has been kept. 
-Nevertheless, the recommended advection scheme for velocities for such applications 
-is now the NERD scheme (scheme 14) which is the presented cas here
-(named "t2d\_malpasset-small\_pos.cas"). 
-A simulation using a finer mesh (named "t2d\_malpasset-large") is also performed, 
-but the results are not presented. 
-
-\bigskip
-The geometry dimensions of the model are around 17~km long and 9~km wide. 
-The real bathymetry is shown in the Figure \ref{t2d:malpasset:fig:bathy}.\\
-Note also that the horizontal turbulent viscosity is constant 
-and equal to 1~$\text{m}^2\cdot\text{s}^{-1}$.
 %
-\begin{figure}[!htbp]
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/bathy.png}
- \caption{Bathymetry of Malpasset domain.}
- \label{t2d:malpasset:fig:bathy}
-\end{figure}
-%
-\section{Initial and boundary conditions}
-\bigskip
-At initial time, the velocity is null. The reservoir is 
-full and  the downstream valley is dry.
+This case is the simulation of the propagation of the wave following the break of the Malpasset dam (South-East of France). The accident occurred in December 1959. The model represents the reservoir upstream from the dam and the valley and flood plain downstream. \\
 
-\bigskip
-The boundary conditions are:
+The entire valley is approximately 18~km long and between 200~m (valley) and 7~km wide (flood plain). The complete study is described in details in \cite{Hervouet2007}. \\
+
+The simulation is performed using the treatment of negative depths introduced since \telemac{2d} 7.0. The historical simulation using the method of characteristics (named CHAR) has been kept. Nevertheless, the recommended advection scheme for velocities for such applications is now the NERD scheme (14). A simulation using a finer mesh (named FINE) is also performed. \\
+
+
+The characteristics of the case are the following:
 \begin{itemize}
-\item All lateral boundaries are solid, i.e., no entrance and no outlet in the domain.
-\item At the bottom, Strickler formula with friction coefficient equal 
-to 30~$\text{m}^{1/3}.\text{s}^{-1}$ is imposed.
-\item No friction on the lateral boundaries.
+  \itemsep0em
+\item Observed mean wave velocity $U_0 = 27~km.h^{-1} = 7.5~m.s^{-1}$;
+\item Initial water depth upstream of the dam $H_0 = 55~m$;
+\item Total duration of the event $T = 4000~s$;
+\item Valley length $L = 18~km$;
+\item Maximum valley width $l_M = 7~km$;
+\item Reynolds Number \textbf{$R_e = \dfrac{U_0 \times H_0}{\nu} =  4.12 \times 10^8$} where $\nu$ is the kinematic viscosity of water;
+\item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.32$} where $g$ is the gravity acceleration.
 \end{itemize}
-%
-\section{Mesh and numerical parameters}
-\bigskip
-The mesh is regular (see Figure \ref{t2d:malpasset:fig:mesh}). It is refined 
-in the river valley (downstream from the dam) and on the banks. It is composed 
-of 26,000 triangular elements (13,541 nodes) and the size of triangles ranges between 
-17~m and 313~m. The triangular elements types are linear triangles (P1, 3 values 
-per element, the corners) for water depth and for velocities.
-%
-\begin{figure}[!htbp]
- \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/mesh.png}
- \caption{Mesh of Malpasset domain.}
- \label{t2d:malpasset:fig:mesh}
-\end{figure}
-%
-\bigskip
-The time step is 4~s  for a simulate period of 4,000~s. The resolution accuracy for 
-the velocity is fixed at $10^{-4}$.
 
-\bigskip
-Note that for numerical resolution, the conjugate gradient is used for solving 
-the propagation step (option 1). To solve advection, the NERD scheme is used 
-for the velocities (scheme 14) with the treatment of negative
-depths for tidal flats and the conservative scheme is used for the depth (scheme 5). 
-In addition, the treatment of linear system is done with a wave equation. 
-To finish, the implicitation coefficients for depth and velocities are
-equal to 1.
 
-\bigskip
-Note that the finer mesh is also regular and it is composed of 104,000 triangular 
-elements (53,081 nodes) and the size of triangles 
-ranges between 8.5~m and 156.5~m. The triangular elements types are linear triangles 
-(P1, 3 values per element, the corners) for water depth and for velocities.
-The time step is 1 s due to the mesh. The free surface gradient compatibility is equal 
-to 0.9 and the implication for velocity is equal to 1. The other parameters 
-are similar to those of the previous test.
+\section{Geometry and mesh}
+The size of the model is approximately  17~km $\times$ 9~km. A triangular mesh is constructed on this domain. It is refined in the river valley (downstream from the dam) and on the banks. \\
 
-\bigskip
-Other advection schemes for the velocities are also tested but the results are not 
-presented here. These other schemes are:
+Two meshes are tested: \\
+\textbf{Regular mesh (Figure \ref{fig:malpasset:Mesh} - a):}
 \begin{itemize}
-\item the ERIA scheme ("t2d\_malpasset-small\_ERIA.cas", scheme 15),
-\item the historical method of characteristics 
-("t2d\_malpasset-small\_charac.cas", scheme 1),
-\item the 1$^{\rm{st}}$ Order Kinetic scheme 
-("t2d\_malpasset-small\_cin.cas", finite volume method with the scheme 5),
-\item the coupled primitive equations 
-("t2d\_malpasset-small\_prim.cas", scheme 1 with option 1 for the treatment of linear system).
+\itemsep0em
+\item 26000 triangular elements;
+\item 13541 nodes;
+\item Maximum size range is from 17 to 313~m.
 \end{itemize}
-The time step is normally 4 s for these advection test cases except for 
-the tests with the 1$^{\rm{st}}$ Order Kinetic (1 s) and for the using of the 
-primitive equations (0.5 s). Some other parameters may vary between these tests. 
-%
+\textbf{Fine mesh (Figure \ref{fig:malpasset:Mesh} - b):}
+\begin{itemize}
+\itemsep0em
+\item 104000 triangular elements;
+\item 53081 nodes;
+\item Maximum size range is from 8.5 to 156.5~m.
+\end{itemize}
+\begin{figure}[H]
+  \centering
+  \textbf{a - Regular mesh}\par\medskip
+  \includegraphicsmaybe{[width=0.7\textwidth]}{img/Mesh_small.png} \\
+  \textbf{b - Fine mesh}\par\medskip
+  \includegraphicsmaybe{[width=0.7\textwidth]}{img/Mesh_large.png}
+  \caption{Malpasset case meshes}\label{fig:malpasset:Mesh}
+\end{figure}
+The dam is modelled by a straight line between the points of coordinates (4701.18 m, 4143.10 m) and (4655.50 m, 4392.10 m). Its location is shown in the Figure \ref{fig:malpasset:mesh_dam}.
+\begin{figure}[H] %Example
+  \centering
+  \includegraphicsmaybe{[width=0.7\textwidth]}{img/Mesh_small_dam.png}
+  \caption{Dam location on the Malpasset case}\label{fig:malpasset:mesh_dam}
+\end{figure}
+
+\subsection{Bathymetry}
+Old maps have been used to deduce the topography of the domain (Figure \ref{fig:malpasset:bathy}). In fact, the topography after the accident couldn't be used because of the dramatic changes that occured. Therefore, the IGN map of Saint-Tropez, Number 3, of year 1931, was used.
+
+\begin{figure}[H] %Example
+  \centering
+  \includegraphicsmaybe{[width=1.0\textwidth]}{img/bathymetry.png}
+  \caption{Bottom levels in the domain for the Malpasset case}\label{fig:malpasset:bathy}
+\end{figure}
+
+\section{Numerical parameters}
+Several schemes and meshes are tested. The use of coupled primitive equations is compered to the wave equation as well. A total of 6 cases are simulated. Initial and boundary conditions remain the same for all the cases, and are described in the first two sections. Other numerical choices for the 6 cases are described in Section \ref{subsection:malpasset:cases}.
+
+\subsection{Initial conditions}
+At the beginning of the simulation, the dam is assumed undamaged and the reservoir is full. There is no water in the downstream valley, and no velocity in all the domain.
+\subsection{Boundary conditions}
+The boundaries are solid everywhere and the channel banks considered as solid walls. There is no friction on the solid walls. The bottom is considered as a solid boundary with roughness. The Strickler formula with friction coefficient = 30~m$^{1/3}$/s is used.
+
+\subsection{Cases}
+\label{subsection:malpasset:cases}
+For this test case, six different simulations are run. The following characteristics are common to all cases:\\
+\begin{itemize}
+\itemsep0em
+\item Solver: GMRES
+\item Solver option: $7$
+\item Accuracy: $10^{-4}$, with maximum number of iterations $200$;
+\item Type of Element for Finite-Element cases: Linear P1 for velocities and water depth.
+\item Duration: $4000~s$
+\end{itemize}
+
+The simulation parameters specific to each case are summed up in Table \ref{tab:malpasset:cases}.
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|c|c|}
+      \hline Case & Name & Mesh & System & Equations & Advection scheme for velocities & Time-step / Desired CFL \\
+      \hline 1 & NERD & Regular & Wave Eq. &  FE & Edge-based n-scheme & 4.0~s / - \\
+      \hline 2 & ERIA & Regular & Wave Eq. &  FE & ERIA scheme & 4.0~s / - \\
+      \hline 3 & CHAR & Regular & Wave Eq. &  FE & Characteristics  & 4.0~s / - \\
+      \hline 4 & FINE & Fine & Wave Eq. & FE & Edge-based n-scheme & - /1.0 \\
+      \hline 5 & PRIM & Regular & Primitive Eq. &  FE & Edge-based n-scheme & - /0.5~s \\
+      \hline 6 & KIN1 & Regular & Wave Eq. &  FV & Kinetic order 1 & 1.0~s /0.9 \\
+      \hline
+    \end{tabular}
+  }
+  \caption{List of the simulation parameters used for the six cases tested in the Malpasset example}
+  \label{tab:malpasset:cases}
+\end{table}
+
+\section{Physical parameters}
+In the simulations, the Coriolis force and the wind effect are not taken into account. Besides, the viscosity is set as constant and equal to 1~m$^2$/s on horizontal directions.
+
 \section{Results}
 %
-Figure \ref{t2d:malpasset:fig:depth} illustrates the progression of the flood 
-wave after the dam break (the simulation using the treatment of negative depths smooths
-the results on tidal flats). The propagation of the wave front is very fast. 
-The water depths increase rapidly in the valley downstream from the dam location. 
-The wave spreads in the plain before the sea. During the simulation, 
-no negative water depths are observed.
+\subsection{First observations}
+The Figure \ref{fig:malpasset:WD_nerd} illustrates the progression of the flood wave after the dam break (simulation using the treatment of negative depths that smoothes the results on tidal flats, with the NERD scheme on regular mesh). \\
 
-\bigskip
-Figure \ref{t2d:malpasset:fig:velo} represents the velocity patterns at successive 
-times as given by the computation. Maximum velocities are close to 14 $\text{m}\cdot\text{s}^{-1}$ 
-in sharp and narrow meanders of the river valley in which the dam break wave propagates. 
-Water mass balance shows that the mass conservation is very good: the relative error cumulated 
-on volume is $0.308\cdot 10^{-14}$. % 0.3080188E-14
-A complete comparison between simulation results produced by \telemac{2d} and in-situ data available 
-collected immediately after the catastrophe has been reported by Hervouet in [1].
-The tables \ref{t2d:malpasset:tab:zmax} and \ref{t2d:malpasset:tab:onde} show the comparison between 
-the numerical model and the physical model for maximum water level and for the propagation 
-time of a dam break wave. The \telemac{2d} results are close to these measured.
+The propagation of the wave front is very fast. The water depths increase rapidly in the valley downstream from the dam location. The wave spreads in the plain when arriving to the sea.
 
-\bigskip
-\telemac{2d} is so capable to simulate the propagation of a dam break wave 
-in a river valley initially dry.
-%
 \begin{figure}[H]
- \begin{center}
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_depth0s.png}\\
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_depth200s.png}\\
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_depth400s.png}\\
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_depth600s.png}
-  \end{center}
- \caption{Evolution of the water depth in time.}
- \label{t2d:malpasset:fig:depth}
-\end{figure}
-\begin{figure}[H]
- \begin{center}
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_velocity0s.png}\\
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_velocity200s.png}\\
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_velocity400s.png}\\
- \includegraphicsmaybe{[width=0.73\textwidth]}{../img/figure_velocity600s.png}
- \end{center}
- \caption{Evolution of the velocity field in time.}
- \label{t2d:malpasset:fig:velo}
+  \centering
+  \textbf{Water depth at t=0.0s}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD0_nerd.png}\\
+  \textbf{Water depth at t=200.0s}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD200_nerd.png}\\
+  \textbf{Water depth at t=400.0s}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD400_nerd.png}\\
+  \textbf{Water depth at t=600.0s}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD600_nerd.png}
+  \caption{Evolution of the water depth for the Malpasset case - NERD}\label{fig:malpasset:WD_nerd}
 \end{figure}
 
-\begin{table}[H]
+Similar interpretation can be deduced from the other schemes, but the wave propagation speed can be different (see Figure \ref{fig:malpasset:WD_all}).
 
-\centering
-\caption{Maximum water level (Z$_{\text{s Max}}$) on physical model and 2D numerical 
-results with Strickler coefficient of 30~$\text{m}^{1/3}.\text{s}^{-1}$}
-\begin{tabular}{l|}
-  Measurement Points \\ \hline 6 (4947~m, 4289~m )\\ 7 (5717~m, 4407~m)\\
-   8 (6775~m, 3869~m)\\ 9 (7128~m, 3162~m)\\ 10 (8585~m, 3443~m)\\
-    11 (9674~m, 3085~m)\\ 12 (10939~m, 3044~m)\\ 13 (11724~m,2810~m)\\ 14 (12723~m, 2485~m)
-\end{tabular}%
-\begin{tabular}{c|}
- Z$_{\text{s Max}}$ of physical model (m)  \\\hline 84.2\\ 49.1\\ 54.0\\ 40.2\\
- 34.9\\ 27.4\\ 21.5\\ 16.1\\ 12.9
-\end{tabular}%
-\begin{tabular}{c}
-    Z$_{\text{s Max}}$ of \telemac{2d} (m)\\
-\hline
-\InputIfFileExists{../img/measurement.txt}{}{}
-\end{tabular}
-\label{t2d:malpasset:tab:zmax}
-\end{table}
+\begin{figure}[H]
+  \centering
+  \textbf{NERD}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD400_nerd.png}\\
+  \textbf{CHAR}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD400_char.png}\\
+  \textbf{KIN1}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD400_KIN1.png}\\
+  \textbf{PRIM}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/WD400_prim.png}
+  \caption{Water depth at $t=400~s$ for different cases of the Malpasset example}\label{fig:malpasset:WD_all}
+\end{figure}
+
+
+Figures \ref{fig:malpasset:velocities} shows the velocity field after 100~s in the vicinity of the dam for cases CHAR and KIN1.
+
+\begin{figure}[H]
+  \centering
+  \hspace{-1.5cm}\textbf{CHAR}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/Velocity100_char.png}\\
+  \hspace{-1.5cm}\textbf{KIN1}\par\medskip
+  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/Velocity100_KIN1.png}\\
+  \caption{Velocities after 100 s on the Malpasset case}\label{fig:malpasset:velocities}
+\end{figure}
+
+The effect of the bend is noticeable even in this early stage of the simulation. In fact, a recirculation can be observed on the right bank.
+
+\subsection{Comparison of schemes}
+\subsubsection*{Performance}
+Several tests are conducted on the schemes. The studied variable here is the water depth.\\
+
+First, a non-regression test is done comparing the results (water depth) of the schemes with references (older results using older version of TELEMAC2D). The relative error norms (Table \ref{tab:malpasset:NonReg}) can be compared to the machine precision.
 
 \begin{table}[H]
 \centering
-\caption{Propagation time of a dam break wave to point A  (5550~m, 4400~m), 
-B (11900~m, 3250~m) and C (13000~m, 2700~m). Note that the arrival time 
-at A for the nature case is approximate due to the break time of the dam.}
-\begin{tabular}{l|}
-   \hline Nature \\ \telemac{2d} 
+\begin{tabular}{|l|}
+  \hline \\
+  \hline NERD \\
+  ERIA \\
+  CHAR \\
+  FINE \\
+  PRIM \\
+  KIN1 \\
+  \hline
 \end{tabular}%
-\begin{tabular}{c|c|c}
- Arrival time at A (s)  & Time from A to B (s) & Time from A to C (s) \\
-\hline
-100  & 1140 & 1320 \\
-\InputIfFileExists{../img/arrival.txt}{}{}
-
+\begin{tabular}{|c|c|c|}
+  \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
+  \hline
+  \InputIfFileExists{../NonReg.txt}{}{}
+  \hline
 \end{tabular}
-\label{t2d:malpasset:tab:onde}
+  \caption{Non-regression test of water depth values on the Malpasset case - relative error norms}
+  \label{tab:malpasset:NonReg}
 \end{table}
-\section{Reference}
-%
-[1] Hydrodynamics of Free Surface Flows modelling with the finite
-element method. Jean-Michel Hervouet (Wiley, 2007) pp. 281-288.
-%
-%
+
+Second, times of simulation for each  of these cases with sequential and parallel runs (using 4 processors) are shown in Table \ref{tab:malpasset:SeqParTimes} \footnote{Keep in mind that these times are specific to the validation run and the type of the processors that were used for this purpose.}.
+
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \centering
+    \begin{tabular}{|l}
+      \hline  CPU Time \\
+      \hline Sequential \\
+      Parallel \\
+      \hline
+    \end{tabular}
+    \begin{tabular}{|c|c|c|c|c|c|}
+      \hline  NERD & ERIA & CHAR & FINE & PRIM & KIN1\\
+      \hline
+      \InputIfFileExists{../TimesSeqPar_schemes.txt}{}{} \\
+      \hline
+  \end{tabular}}
+  \caption{Times of simulation for different schemes on the Malpasset case}
+  \label{tab:malpasset:SeqParTimes}
+\end{table}
+
+The fastest simulation is recorded with the NERD scheme using regular mesh (case 1), closely followed by the ERIA scheme. The slowest one is recorded with the Kinetic scheme, even slower than a resolution with coarse mesh. The NERD simulation is more than 30 times faster than the KIN1 simulation. \\
+
+Further more, parallel runs using 4 processors considerably decrease simulation times. \\
+
+Finally, sequential and parallel simulations results are compared for each case (Table \ref{tab:malpasset:SeqPar}). That allows to quantify the loss of information that goes along with the partitioning of the mesh, using relative error norms.
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|l|}
+  \hline \\
+  \hline NERD \\
+  ERIA \\
+  CHAR \\
+  FINE \\
+  PRIM \\
+  KIN1 \\
+  \hline
+  \end{tabular}%
+  \begin{tabular}{|c|c|c|}
+    \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
+    \hline
+    \InputIfFileExists{../SeqPar.txt}{}{}
+    \hline
+  \end{tabular}
+  \caption{Sequentiel VS Parallel - relative errors on water depth values for the Malpasset case}
+    \label{tab:malpasset:SeqPar}
+\end{table}
+
+The gap between the sequential and parallel runs remains reasonable.
+
+\subsubsection*{Accuracy}
+In order to evaluate the precision of the tested schemes, the results are compared to data obtained from:
+\begin{itemize}
+\itemsep0em
+\item  A physical model (see \cite{Hervouet2007}) (Non-distorted, 1/400 scale) that was built in LNHE (EDF) in 1964, from which measures of the free surface were taken using gauges put in different locations
+\item Reality. In fact, three electric transformers were destroyed by the wave and the the times of electric shotdown were precisely recorded.
+\end{itemize}
+
+The locations of these observation points are shown in the Figure \ref{fig:malpasset:MeasurePoints}.
+\begin{figure}[H]
+  \centering
+  \includegraphicsmaybe{[width=1.0\textwidth]}{img/MeasurePoints.png}
+  \caption{location of gauges (physical model) and transformers (field) represented on the mesh of the Malpasset case}\label{fig:malpasset:MeasurePoints}
+\end{figure}
+
+The measured data used in this document are the following:
+\begin{itemize}
+\itemsep0em
+\item Recorded time from A $(5550~m,4400~m)$ to B $(11900~m,3250~m)$: $1140.0~s$
+\item Recorded time from A to C $(13000~m,2700~m)$: $1320.0~s$
+\item Maximum free surface elevations obtained from gauges. The values are converted to water depths (by deducing the bathymetry values) and summed up in Table \ref{tab:malpasset:MaxMeasures}.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline Point Name & X-Coordiante & Y-Coordinate & Distance to dam & Measured Max water depth \\
+    \hline P6 & 4947 & 4289 & 336 & 40.3\\
+    P7 & 5717 & 4407 & 1320 & 14.6\\
+    P8 & 6775 & 3869 & 2160 & 24.0\\
+    P9 & 7128 & 3162 & 3420 & 12.8\\
+    P10 & 8585 & 3443 & 4840 & 11.8 \\
+    P11 & 9674 & 3085 & 6000 & 8.3\\
+    P12 & 10939 & 3044 & 7220 & 10.1\\
+    P13 & 11724 & 2810 & 7980 & 6.8 \\
+    P14 & 12723 & 2485 & 8960 & 5.4\\
+    \hline
+  \end{tabular}
+  \caption{Maximum values of water depth on measurement points for the Malpasset case}
+  \label{tab:malpasset:MaxMeasures}
+\end{table}
+
+These data are used to calculate the relative gap percentage between the physical model results and numerical model results. This error percentage is calculated as a $L^{1}$-type relative error given by $100 * \dfrac{H_{telemac2d} - H_{gauge}}{H_{gauge}}$. The maximum values of water depth are extracted for each gauge for all the schemes and summed up in Table \ref{tab:malpasset:MaxTab}. Negative values of error percentage are colored in red and correspond to a numerical estimation lower than the observed one.
+
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \centering
+    \begin{tabular}{|l}
+      \hline Point \\
+      \hline P6 \\
+      P7 \\
+      P8 \\
+      P9 \\
+      P10 \\
+      P11 \\
+      P12 \\
+      P13 \\
+      P14 \\
+      \hline
+    \end{tabular}
+    \begin{tabular}{|c|c|c||c||c|c|}
+      \hline  NERD & ERIA & CHAR & FINE & PRIM & KIN1\\
+      \hline
+      \InputIfFileExists{../MaxLevels_schemes.txt}{}{} \\
+      \hline
+  \end{tabular}}
+  \caption{Maximum values of water depth on measurement points for different schemes on the Malpasset case- relative errors}
+      \label{tab:malpasset:MaxTab}
+\end{table}
+
+Here, cases KIN1 and PRIM errors are globally minimized. The CHAR case appears to be the most disadvantageous. \\
+
+The NERD and ERIA schemes have very close performances. Further more, the use of a finer mesh with the NERD scheme (case FINE) gives slightly better results but doesn't seem to improve the error magnitudes much, compared to the kinetic scheme with regular mesh for example. \\
+
+In general, for all the schemes, some points (eg. P14) seem to result with very high discrepancies in comparison with observed results. The following interpretation can be found in reference \cite{Hervouet2007}. \\
+
+\textit{
+« The discrepancies on the free surface elevation at the nine gauges, between 1-D and 2-D solutions, and the physical model, remain large and are questionable. However, the results are good as soon as the wave reaches the floodplain, the difference at gauge 14 being 14 cm with a total depth of 5.4 m. It is clear from the sensitivity study done with TELEMAC-2D that the differences are not entirely due to an inaccurate solution of the Shallow water equations. As a matter of fact, numerical and physical parameters have little influence on the maximum free surface elevation, but not in a range that would allow a possible perfect match. Several other factors could be responsible for the error such as:
+\begin{itemize}
+\itemsep0em
+\item the physical model itself, because a 1/400 scale gives a 4m difference for a 1cm error on measurments;
+\item the Shallow Water equations are an approximation and their assumptions, such as the hydrostatics pressure, cannot be fully verified in this case - a test with Boussinesq or Serre equations would be of the utmost interest to clarify this point;
+\item the dam failure scenario, which was probably not absolutely instantaneous;
+\item the debris flow and sediment transport, which was not taken into account in this study»
+\end{itemize}
+}
+
+Next, the propagation time of the wave recorded in TELEMAC-2D is compared to reality in Table \ref{tab:malpasset:waveTimes}. Negative values of error percentage are colored in red and correspond to a numerical estimation lower than the observed one.
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \centering
+    \begin{tabular}{|l}
+      \hline  Distance \\
+      \hline A to B \\
+      A to C \\
+      \hline
+    \end{tabular}
+    \begin{tabular}{|c|c|c||c||c|c|}
+      \hline  NERD & ERIA & CHAR & FINE & PRIM & KIN1\\
+      \hline
+      \InputIfFileExists{../waveTimes_schemes.txt}{}{} \\
+      \hline
+  \end{tabular}}
+  \caption{Propagation time of the wave for different schemes of the Malpasset case- relative error}
+  \label{tab:malpasset:waveTimes}
+\end{table}
+
+Globally, the estimated propagation time is lower than the observed one, except for the KIN1 case. Further more, be it for the A-C or the A-B transit, the differences remain low. \\
+The most satisfiying results are the ones observed for the PRIM and KIN1 cases.
+
+\subsubsection*{Comparison on profiles}
+Here, the schemes are compared on profiles upstream (Figure \ref{fig:malpasset:upstreamProfile}) and downstream (Figure \ref{fig:malpasset:downstreamProfile}) of the dam. The locations of these profiles are the following:
+\begin{itemize}
+\itemsep0em
+\item Upstream of the dam: (4634.0;4132.84)(4589.81;4393.22);
+\item Downstream of the dam: (4884.95;4161.82)(4846.39;4362.44).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_Dam_amont.png}
+  \caption{Profiles of water depth upstream of the dam at last iteration of the Malpasset case}\label{fig:malpasset:upstreamProfile}
+\end{figure}
+These figures show the following:
+\begin{itemize}
+\itemsep0em
+\item The NERD and ERIA schemes give equivalent results;
+\item The primitive (PRIM) and the wave equations (NERD) using the same scheme are comparable, they give results in the same order of magnitude;
+\item The regular mesh (NERD) gives higher values of the water depth as compared to the finer mesh (FINE);
+\item The kinetic scheme (KIN1) have the highest values of the water depth upstream of the dam and joins the values of the resolution with characteristics downstream of the dam.
+\end{itemize}
+\begin{figure}[H]
+  \centering
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/WaterDepth_Dam_aval.png}
+  \caption{Profiles of water depth downstream of the dam at last iteration of the Malpasset case}\label{fig:malpasset:downstreamProfile}
+\end{figure}
+
+\subsubsection*{Positivity}
+
+Further more, the positivity of the used schemes can be checked for all cases. In order to achieve this, the minimum value of the water depth during the whole simulation, and on all the points of the mesh, is transcribed in Table \ref{tab:malpasset:NegCheck}.
+
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \centering
+    \begin{tabular}{|l}
+      \hline Schemes \\
+      \hline Minimim H [m] \\
+      \hline
+    \end{tabular}
+    \begin{tabular}{|c|c|c|c|c|c|}
+      \hline   NERD & ERIA & CHAR & Fine NERD & Prim & Kin\\
+      \hline \InputIfFileExists{../hmins.txt}{}{}
+      \hline
+  \end{tabular}}
+    \caption{Minimum value of water depth through the simulatio for each scheme of the Malpasset case}
+  \label{tab:malpasset:NegCheck}
+\end{table}
+
+\subsubsection*{Mass conservation}
+Mass conservation can be checked by calculating the volume in the domain during time (as the density is constant in time and space). The lost volume is calculated as $V_{initial} - V_{final}$.
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \centering
+    \begin{tabular}{|l|c}
+      \hline   & \\
+      \hline \textbf{Sequential} & Lost volume [$m^3$] \\
+      & Relative error \\
+      \hline \textbf{Parallel} & Lost volume [$m^3$] \\
+      & Relative error \\
+      \hline
+    \end{tabular}
+    \begin{tabular}{|c|c|c||c||c|c|}
+      \hline  NERD & ERIA & CHAR & FINE & PRIM & KIN1\\
+      \hline
+      \InputIfFileExists{../volErrors_schemes.txt}{}{} \\
+      \hline
+      \InputIfFileExists{../volErrors_schemes_Parallel.txt}{}{} \\
+      \hline
+  \end{tabular}}
+  \caption{Volume loss and relative errors for different schemes on the Malpasset case}
+  \label{tab:malpasset:volumeTimes}
+\end{table}
+
+Table \ref{tab:malpasset:volumeTimes} shows that all used schemes are mass conservative. Mass is conserved for sequential runs as well as parallel ones. The evolution of volume for each of the schemes is shown in the Figure \ref{fig:malpasset:VoLTime} and vizually confirms the previous conclusion.
+
+\begin{figure}[H]
+\centering
+  \includegraphicsmaybe{[width=0.7\textwidth]}{../img/VolTime.png}
+  \caption{Evolution of water volume for the tested schemes on the Malpasset case}
+\label{fig:malpasset:VoLTime}
+\end{figure}
+
+\section{Conclusion}
+\telemac{2d} is capable of simulating the propagation of a dam break wave in a river valley initially dry.
+The recommanded scheme with the most accurate results for this type of applications is the kinetic scheme,
+as it appears to give the lowest error percentages. Unfortunately, the simulation time with this scheme
+can be very high, depending on the studied case. One can therefore choose the NERD or ERIA schemes for better time performance.

@@ -232,6 +232,58 @@
        code="telemac3d" target="t3d_malpasset_large.cas"
        title="malpasset parallel mode"
    />
+<!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- USEFUL FOR ERROR NORS CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- non-structured copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="copyFILE" config="oneofall" type="3d:" time="[1]" >
+       <python>
+def copyFILE(oldName,newName) :
+         from os import environ, path
+	 from os import sep
+         from shutil import copyfile
+	 targetFile = oldName.split(':')
+	 targetPath = path.join(environ['HOMETEL'],'examples','telemac3d',
+	 'malpasset',targetFile[0],environ['USETELCFG'],targetFile[1])
+         copyfile(targetPath,newName)
+	 return [], [], [], []
+
+       </python>
+
+       <copyFILE1 vars="copyFILE('1:mass.txt','mass-small.txt')" />
+       <copyFILE2 vars="copyFILE('7:mass.txt','mass-large.txt')" />
+
+   </cast>
+
+<!-- SPECIFIC TO TELEMAC3D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- rename T3DRFO for parallel cases ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- non-destive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="copyRFO" config="oneofall" type="3d:" time="[1]" >
+       <python>
+def copyRFO(oldName,newName) :
+         from os import environ, path
+	 from os import sep
+         from shutil import copyfile
+	 oldFile = oldName.split(':')
+	 newFile = newName.split(':')
+
+	 oldPath = path.join(environ['HOMETEL'],'examples','telemac3d',
+	 'malpasset',oldFile[0],environ['USETELCFG'],oldFile[1])
+
+	 newPath = path.join(environ['HOMETEL'],'examples','telemac3d',
+	 'malpasset',newFile[0],environ['USETELCFG'],newFile[1])
+
+	 copyfile(oldPath,newPath)
+	 return [], [], [], []
+
+       </python>
+
+       <copyRFO1 vars="copyRFO('2:rfo_malpasset-murd_p200003-00000.txt','2:rfo_malpasset-murd_p2.txt')" />
+       <copyRFO2 vars="copyRFO('4:rfo_malpasset-char_p200003-00000.txt','4:rfo_malpasset-char_p2.txt')" />
+       <copyRFO3 vars="copyRFO('6:rfo_malpasset-murd_p600003-00000.txt','6:rfo_malpasset-murd_p6.txt')" />
+       <copyRFO4 vars="copyRFO('8:rfo_malpasset-fine_p200003-00000.txt','8:rfo_malpasset-fine_p2.txt')" />
+
+   </cast>
+
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T3DRES" />
