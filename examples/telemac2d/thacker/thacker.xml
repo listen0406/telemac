@@ -258,9 +258,10 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
 	 plt.ylabel(figTitle,fontsize = 26)
 	 plt.xticks(fontsize = 26)
 	 plt.yticks(fontsize = 26)
-
 	 fig.tight_layout()
-	 plt.savefig(figName,format='png',dpi=400)
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
+         plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 
 	 return [], [], [], []
@@ -359,6 +360,8 @@ def plotSL(SLs,bottom,legend,nt,figName) :
 	 plt.xticks(fontsize = 26)
 	 plt.yticks(fontsize = 26)
 	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 
@@ -477,8 +480,9 @@ def plotPosition(Hs,legend, clr, figName):
 	 plt.ylabel("Y/a",fontsize = 26)
 	 plt.xticks(fontsize = 26)
 	 plt.yticks(fontsize = 26)
-
 	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 
@@ -681,6 +685,8 @@ def plotError(ErrFileName, legend, figName) :
 	 plt.xlabel("t/T",fontsize = 26)
 	 plt.ylabel("Relative error",fontsize = 26)
 	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 
@@ -1002,8 +1008,9 @@ def VolTime(RFOs,legend,figName) :
 	 plt.ylabel("Volume / Initial Volume",fontsize = 26)
 	 plt.xticks(fontsize = 26)
 	 plt.yticks(fontsize = 26)
-
 	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 
@@ -1102,6 +1109,8 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
 	 plt.xticks(fontsize = 26)
 	 plt.yticks(fontsize = 26)
 	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
 	 plt.savefig(figName,format='png',dpi=400)
 	 plt.clf()
 	 ##########################################################
