@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="5" >
+<validation xref="tracer_wet_dry" rank="5" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -16,6 +16,7 @@
       <look colour="k" />
    </deco>
 
+   <!-- ~~~~~~~ GLOBAL DECO OF FIGURES ~~~~~~~~~~~~~ -->
    <deco xref="PlaneXY">
       <look set="xlabel('X [m]', fontsize=24); ylabel('Y [m]', fontsize=24)" colorbar="True"/>
    </deco>
@@ -111,6 +112,7 @@
    <deco xref="deco3">
       <look color="Aqua" label="MURD" linewidth="1.5"/>
    </deco>
+
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
