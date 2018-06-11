@@ -16,9 +16,9 @@ TITLE = 'TELEMAC 3D : MALPASSET EN 3D NON-HYDROSTATIQUE'
 FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_malpasset.cli
 GEOMETRY FILE            : geo_malpasset.slf
-3D RESULT FILE           : r3d_malpasset_pos_p6.slf
-2D RESULT FILE           : r2d_malpasset_pos_p6.slf
-FORMATTED RESULTS FILE   : rfo_malpasset_pos_p6.txt
+3D RESULT FILE           : r3d_malpasset-murd_p6.slf
+2D RESULT FILE           : r2d_malpasset-murd_p6.slf
+FORMATTED RESULTS FILE   : rfo_malpasset-murd_p6.txt
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
@@ -70,3 +70,5 @@ NON-HYDROSTATIC VERSION : YES
 SOLVER FOR PPE = 2
 MAXIMUM NUMBER OF ITERATIONS FOR PPE = 250
 ACCURACY FOR PPE = 1.E-5
+/
+&FIN

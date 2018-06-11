@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!-- Validation and verification of test cases, given a list of CAS files
 -->
-<validation xref="case" rank="7" >
+<validation xref="malpasset" rank="11" >
 
 <!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
@@ -9,231 +9,115 @@
       <look format="png" colourbar="jet.xml" />
       <data title="malpasset" author="C-T.Pham" contact="www.opentelemac.org" />
    </deco>
-   <deco xref="Mesh">
-      <look 
-         aspect="equal" 
-         label_x='X [m]'
-         label_y='Y [m]'
-         author="A.REBAI" 
-      />
+   <deco xref="vect">
+      <look colour="jet.xml" />
    </deco>
-   <deco xref="M_Bottom_contour">
-      <look 
-         cmap="jet"
-         levels="np.linspace(-20,100,13)"
-         colorbar="True"
-         colorbar_title="Bottom [m]"
-         shrink="0.3"
-         orientation="horizontal"
-         pad="0.2"
-      />
-   </deco>  
-   <deco xref="Bottom_contour">
-      <look 
-         graph_title="Bottom level" 
-         label_x='X [m]'
-         label_y='Y [m]'
-         author="A.REBAI" 
-      />
-   </deco>
-   <deco xref="Depth">
-      <look 
-         aspect="equal" 
-         figure.subplot.hspace='0.4'
-         size="(12,12)"
-         nrows = '4'
-         label_x='X [m]'
-         fontsize_x='12'
-         label_y='Y [m]'
-         fontsize_y='14'  
-         axe.nmarge='0.0'
-         axe.smarge='0.0'
-         axe.emarge='0.0'
-         axe.wmarge='0.0'
-         />
-   </deco>
-   <deco xref="M_Depth0">
-      <look 
-         cmap="jet"
-         index = "1"
-         graph_title="$t = 0$ s"
-         fontsize_title='14'
-         loc_title='left'
-         lim_x='(3000, 9000)'
-         lim_y='(2500, 5500)'
-         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
-      />
-   </deco>
-   <deco xref="M_Depth200">
-      <look 
-         cmap="jet"
-         index = "2"
-         graph_title="$t = 200$ s"
-         fontsize_title='14'
-         loc_title='left'
-         lim_x='(3000, 9000)'
-         lim_y='(2500, 5500)'
-         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
-      />
-   </deco>
-   <deco xref="M_Depth400">
-      <look 
-         cmap="jet"
-         index = "3"
-         graph_title="$t = 400$ s"
-         fontsize_title='14'
-         loc_title='left'
-         lim_x='(3000, 9000)'
-         lim_y='(2500, 5500)'
-         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
-      />
-   </deco>
-   <deco xref="M_Depth600">
-      <look 
-         cmap="jet"
-         index = "4"
-         graph_title="$t = 600$ s"
-         fontsize_title='14'
-         loc_title='left'
-         colorbar="True"
-         common_colorbar = "True"
-         colorbar_title="Water depth [m]"
-         colorbar_title_x='1.3'
-         colorbar_title_fontsize="14"
-         orientation="vertical"
-         shrink="0.6"
-         lim_x='(3000, 9000)'
-         lim_y='(2500, 5500)'
-         levels="[0.1, 5, 10, 15, 17.5, 22.5, 27.5, 32.5, 35, 40, 45, 50]"
-      />
+   <deco xref="line">
+      <look colour="k" />
    </deco>
 
-   <deco xref="Mesh1">
-      <look 
-         index = "1"
-      />
+   <!-- ~~~~~~~ GLOBAL DECO OF FIGURES ~~~~~~~~~~~~~ -->
+   <!-- 1D -->
+   <deco xref="figure1d">
+     <look
+        size="(6,5)"
+        aspect="auto"
+        title=""
+        label_x='Distance [m]'
+        label_y='Water depth [m]'
+        fontsize_x="16"
+        fontsize_y="16"
+        fontsize_xticks="14"
+        fontsize_yticks="14"
+        axes.grid="False"
+        legend.fontsize="14"
+       />
    </deco>
-   <deco xref="Mesh2">
-      <look 
-         index = "2"
-      />
+   <!-- 2D -->
+   <deco xref="Mesh">
+      <look set="xlabel('X [m]', fontsize=24); ylabel('Y [m]', fontsize=24)"/>
    </deco>
-   <deco xref="Mesh3">
-      <look 
-         index = "3"
-      />
+   <deco xref="BAR_B" >
+      <look cmap="jet" levels="np.arange(0.0,100.0,10.0)" extend="'max'" colorbar="True"/>
    </deco>
-   <deco xref="Mesh4">
-      <look 
-         index = "4"
-      />
+   <deco xref="BAR_WD" >
+      <look cmap="jet" levels="np.arange(1.0,55.0,5.0)" extend="'max'" colorbar="True"/>
    </deco>
-   <deco xref="Conf">
-      <look 
-         aspect="equal" 
-         size="(12,12)"
-         nrows = '2'
-         ncols = '2'
-         label_x='X [m]'
-         fontsize_x='12'
-         label_y='Y [m]'
-         fontsize_y='14'  
-         />
+   <deco xref="BAR_NEGATIVE" >
+      <look cmap="RdBu" levels="np.arange(-0.1,0.1,0.0999)" extend="'max'" colorbar="True"/>
    </deco>
-   <deco xref="M_Conf_pos2">
-      <look 
-         aspect="equal" 
-         cmap="jet"
-         index = "1"
-         graph_title="2 planes"
-         fontsize_title='14'
-         loc_title='left'
-         lim_x='(4000, 6500)'
-         lim_y='(2500, 5500)'
-         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
-      />
+   <!-- Domain background -->
+   <deco xref="BAR_GREY" >
+      <look cmap="Greys" levels="np.arange(0.0,1000.0,500.)" extend="'max'" colorbar="True"/>
    </deco>
-   <deco xref="M_Conf_pos6">
-      <look 
-         aspect="equal" 
-         cmap="jet"
-         index = "2"
-         graph_title="6 planes"
-         fontsize_title='14'
-         loc_title='left'
-         lim_x='(4000, 6500)'
-         lim_y='(2500, 5500)'
-         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
-      />
+   <!-- arrow Field  -->
+   <deco xref="BAR_V" >
+      <look cmap="jet" levels="np.arange(0.0,30.0,5.0)" extend="'max'" colorbar="True"/>
    </deco>
-   <deco xref="M_Conf_pos">
-      <look 
-         aspect="equal" 
-         cmap="jet"
-         index = "3"
-         graph_title="p2_charac"
-         fontsize_title='14'
-         loc_title='left'
-         lim_x='(4000, 6500)'
-         lim_y='(2500, 5500)'
-         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
-      />
+
+   <!-- ~~~~~~~ SPECIFIC FOR 1D PLOTS COLOURS  ~~~~~~~~~~~~~ -->
+   <!-- k; Aqua; Magenta; SeaGreen; LightBlue; Gold; red; DarkViolet; LightPink; Green; OrangeRed; MediumBlue-->
+
+   <!-- SCHEMES  -->
+   <deco xref="deco1">
+      <look color="Magenta" label="MURD P2" linewidth="1.5"/>
    </deco>
-   <deco xref="M_Conf_pos2_large">
-      <look 
-         aspect="equal" 
-         cmap="jet"
-         index = "4"
-         graph_title="p2_large"
-         fontsize_title='14'
-         loc_title='left'
-         levels="[5, 10, 15, 20, 25, 30, 35, 40, 45, 50]"
-         colorbar="True"
-         common_colorbar = "True"
-         colorbar_title="Water depth [m]"
-         colorbar_title_fontsize="14"
-         orientation="horizontal"
-         shrink="0.5"
-         pad="0.1"
-         lim_x='(4000, 6500)'
-         lim_y='(2500, 5500)'
-      />
+   <deco xref="deco2">
+      <look color="SeaGreen" label="CHAR P2" linewidth="1.5"/>
    </deco>
+   <deco xref="deco3">
+      <look color="LightBlue" label="MURD P6" linewidth="1.5"/>
+   </deco>
+   <deco xref="deco4">
+      <look color="black" label="FINE P6" linewidth="1.5"/>
+   </deco>
+
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
    <action xref="1"
        do="translate;run;cas;princi"
-       code="telemac3d" target="t3d_malpasset_pos_p2.cas"
+       code="telemac3d" target="t3d_malpasset-murd_p2.cas"
        title="malpasset scalar mode"
    />
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
-       code="telemac3d" target="t3d_malpasset_pos_p2.cas"
+       code="telemac3d" target="t3d_malpasset-murd_p2.cas"
        title="malpasset parallel mode"
    />
    <action xref="3"
-       do="translate;run;cas;princi" ncsize="4"
-       code="telemac3d" target="t3d_malpasset_pos_p6.cas"
-       title="malpasset parallel mode"
-   />
-   <action xref="4"
        do="translate;run;cas;princi"
-       code="telemac3d" target="t3d_malpasset_charac_p2.cas"
+       code="telemac3d" target="t3d_malpasset-char_p2.cas"
        title="malpasset scalar mode"
    />
-   <action xref="5"
+   <action xref="4"
        do="translate;run;cas;princi" ncsize="4"
-       code="telemac3d" target="t3d_malpasset_charac_p2.cas"
+       code="telemac3d" target="t3d_malpasset-char_p2.cas"
        title="malpasset parallel mode"
+   />
+   <action xref="5"
+       do="translate;run;cas;princi"
+       code="telemac3d" target="t3d_malpasset-murd_p6.cas"
+       title="malpasset scalar mode"
    />
    <action xref="6"
        do="translate;run;cas;princi" ncsize="4"
-       code="telemac3d" target="t3d_malpasset_large.cas"
+       code="telemac3d" target="t3d_malpasset-murd_p6.cas"
        title="malpasset parallel mode"
    />
+   <action xref="7"
+       do="translate;run;cas;princi"
+       code="telemac3d" target="t3d_malpasset-fine_p2.cas"
+       title="malpasset scalar mode"
+   />
+   <action xref="8"
+       do="translate;run;cas;princi" ncsize="4"
+       code="telemac3d" target="t3d_malpasset-fine_p2.cas"
+       title="malpasset parallel mode"
+   />
+
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!-- USEFUL FOR ERROR NORS CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- non-structured copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="copyFILE" config="oneofall" type="3d:" time="[1]" >
        <python>
@@ -287,14 +171,14 @@ def copyRFO(oldName,newName) :
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T3DRES" />
-      <v2 vars=":map" target="f3d_malpasset_pos_p2.slf" />
+      <v2 vars=":map" target="f3d_malpasset-murd_p2.slf" />
       <v3 vars="mapdiff(v1,v2)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v3,[2.E-1,4.E0,4.E0,1.E0,5.E-1])" />
    </cast>
    <cast xref="ref-2" config="oneofall" time="[-1]" type="2d:">
       <v4 vars=":map" target="2:T3DRES" />
-      <v5 vars=":map" target="f3d_malpasset_pos_p2.slf" />
+      <v5 vars=":map" target="f3d_malpasset-murd_p2.slf" />
       <v6 vars="mapdiff(v4,v5)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v6,[2.E-1,4.E0,4.E0,1.E0,5.E-1])" />
@@ -306,173 +190,690 @@ def copyRFO(oldName,newName) :
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v9,[2.E-1,4.E0,4.E0,1.E0,5.E-1])" />
    </cast>
+
    <cast xref="ref-3" config="oneofall" time="[-1]" type="2d:">
       <v10 vars=":map" target="3:T3DRES" />
-      <v11 vars=":map" target="f3d_malpasset_pos_p6.slf" />
+      <v11 vars=":map" target="f3d_malpasset-char_p2.slf" />
       <v12 vars="mapdiff(v10,v11)" />
       <return title="Comparison with the last time frame of the reference file."
          fail="checkval(v12,[2.E-1,5.E0,3.E0,1.E0,1.5E0])" />
    </cast>
    <cast xref="ref-4" config="oneofall" time="[-1]" type="2d:">
       <v13 vars=":map" target="4:T3DRES" />
-      <v14 vars=":map" target="f3d_malpasset_charac_p2.slf" />
+      <v14 vars=":map" target="f3d_malpasset-char_p2.slf" />
       <v15 vars="mapdiff(v13,v14)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v15,[3.E-1,1.1E0,1.5E0,2.E-1,6.E-1])" />
+         fail="checkval(v15,[1.0E0,1.1E0,2.0E0,1.E0,1.E0])" />
    </cast>
-   <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
-      <v16 vars=":map" target="5:T3DRES" />
-      <v17 vars=":map" target="f3d_malpasset_charac_p2.slf" />
+   <cast xref="cas-parall34" config="oneofall" time="[-1]" type="2d:">
+      <v16 vars=":map" target="3:T3DRES" />
+      <v17 vars=":map" target="4:T3DRES" />
       <v18 vars="mapdiff(v16,v17)" />
-      <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v18,[3.E-1,1.1E0,1.5E0,2.E-1,6.E-1])" />
-   </cast>
-   <cast xref="ref-cas-parall45" config="oneofall" time="[-1]" type="2d:">
-      <v19 vars=":map" target="4:T3DRES" />
-      <v20 vars=":map" target="5:T3DRES" />
-      <v21 vars="mapdiff(v19,v20)" />
       <return title="Comparison between sequential and parallel run."
-         fail="checkval(v21,[3.E-1,1.1E0,1.5E0,2.E-1,4.E-1])" />
+         fail="checkval(v18,[])" />
+   </cast>
+
+   <cast xref="ref-5" config="oneofall" time="[-1]" type="2d:">
+      <v19 vars=":map" target="5:T3DRES" />
+      <v20 vars=":map" target="f3d_malpasset-murd_p6.slf" />
+      <v21 vars="mapdiff(v19,v20)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v21,[])" />
    </cast>
    <cast xref="ref-6" config="oneofall" time="[-1]" type="2d:">
       <v22 vars=":map" target="6:T3DRES" />
-      <v23 vars=":map" target="f3d_malpasset-large_p2.slf" />
+      <v23 vars=":map" target="f3d_malpasset-murd_p6.slf" />
       <v24 vars="mapdiff(v22,v23)" />
       <return title="Comparison with the last time frame of the reference file."
-         fail="checkval(v24,[1.E-1,3.E0,3.E0,5.E-1,3.E-1])" />
+         fail="checkval(v24,[])" />
+   </cast>
+   <cast xref="cas-parall56" config="oneofall" time="[-1]" type="2d:">
+      <v25 vars=":map" target="5:T3DRES" />
+      <v26 vars=":map" target="6:T3DRES" />
+      <v27 vars="mapdiff(v25,v26)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v27,[])" />
    </cast>
 
-   <cast xref="table" config="oneofall" type="1d:" time="[-1]" >
-     <python>
-def read_fic(name_fic, num_fic, paral=False):
-    import os
-    measurement = []
-    arrival = []
-    if (paral):
-        path, name_tempo = os.path.split(name_fic)
-        list_dir = os.listdir(path)
-        for name in list_dir:
-            if name_tempo[:-4] in name and '0.txt' in name:
-                name_tempo = name
-        name_fic = os.path.join(path, name_tempo)
-    with open(name_fic, 'r') as filein:
-        for num_lg, ligne in enumerate(filein):
-            ligne = ligne.replace("\n","")
-            liste = ligne.split()
-            if 'MEASUREMENT POINT' in ligne.upper():
-                measurement.append(float(liste[-2]))
-            if ' S' in ligne.upper():
-                arrival.append(float(liste[-2]))
-
-    if not os.path.exists('img'):
-        os.mkdir('img')
-    with open(os.path.join('img', 'measurement{}.txt'.format(num_fic)), 'w') as fileout:
-        ligne = ''
-        for elem in measurement:
-            ligne += r'{}\\ '.format(elem)
-        ligne = ligne[:-3]
-        fileout.write(ligne)
-    with open(os.path.join('img', 'arrival{}.txt'.format(num_fic)), 'w') as fileout:
-        ligne = ''
-        for elem in arrival:
-            ligne += "{}  {}".format(elem, unichr(38))
-        ligne = ligne[:-1]
-        ligne += r'\\'
-        fileout.write(ligne)
-    return[],[],[],[] 
-     </python>
-     <r2_ref1 target="1:T3DRFO" />
-     <r3_ref3 target="3:T3DRFO" />
-     <r4_ref4 target="4:T3DRFO" />
-     <r6_ref6 target="6:T3DRFO" />
-     <r2 vars="read_fic(r2_ref1,'_pos_2')" />
-     <r3 vars="read_fic(r3_ref3,'_pos_6', paral=True)" />
-     <r4 vars="read_fic(r4_ref4,'_p2_charac')" />
-     <r6 vars="read_fic(r6_ref6,'_p2_large', paral=True)" />
+   <cast xref="ref-7" config="oneofall" time="[-1]" type="2d:">
+      <v28 vars=":map" target="7:T3DRES" />
+      <v29 vars=":map" target="f3d_malpasset-fine_p2.slf" />
+      <v30 vars="mapdiff(v28,v29)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v30,[])" />
    </cast>
+   <cast xref="ref-8" config="oneofall" time="[-1]" type="2d:">
+      <v31 vars=":map" target="8:T3DRES" />
+      <v32 vars=":map" target="f3d_malpasset-fine_p2.slf" />
+      <v33 vars="mapdiff(v31,v32)" />
+      <return title="Comparison with the last time frame of the reference file."
+         fail="checkval(v33,[])" />
+   </cast>
+   <cast xref="cas-parall78" config="oneofall" time="[-1]" type="2d:">
+      <v34 vars=":map" target="7:T3DRES" />
+      <v35 vars=":map" target="8:T3DRES" />
+      <v36 vars="mapdiff(v34,v35)" />
+      <return title="Comparison between sequential and parallel run."
+         fail="checkval(v36,[])" />
+   </cast>
+
 
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
+
+<!-- save outfile ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-->
+
+   <cast xref="MaxObs" config="oneofall" type="3d:" time="[1]" >
+       <python>
+
+def TreatObs(RFOs,outFile) :
+         import numpy as np
+
+         Nobs = 9
+	 Nschemes = len(RFOs)
+         MaxObs = [84.2-43.9, 49.1-34.5, 54.0-30.0, 40.2-27.4, 34.9-23.1, 27.4-19.1, 21.5-11.4, 16.1-9.3, 12.9-7.5]
+         MaxNum = np.zeros((Nobs,Nschemes))
+	 RelativeErr = np.zeros((Nobs,Nschemes))
+	 fIn = []
+	 for ff in range(Nschemes):
+	     fIn.append(open(RFOs[ff],"r"))
+
+	 for ff in range(Nschemes):
+	     startSave = 0
+	     while(startSave == 0):
+	         line=fIn[ff].readline()
+                 if(line.startswith(" MAXIMUM WATER DEPTHS")):
+	             startSave = 1
+    	     for i in range(Nobs):
+	         dataString = ((fIn[ff].readline()).split("=")[-1]).split("M")[0]
+		 MaxNum[i,ff] = float(dataString)
+		 RelativeErr[i,ff] = (MaxNum[i,ff] - MaxObs[i])/MaxObs[i]*100
+	     fIn[ff].close()
+
+
+	 #Write in Out file
+	 f = file(outFile,"w")
+	 for i in range(Nobs):
+	     #WRITE RELATIVE ERRORS COLORED
+	     if(RelativeErr[i,0]&#60;0):
+	         charColor = '%.2f {\color{red} (%.2f\%%)}'
+	     else:
+	         charColor = '%.2f {\color{blue} (%.2f\%%)}'
+
+	     f.write(charColor % (MaxNum[i,0],RelativeErr[i,0]))
+
+             for n in range(1,Nschemes-1):
+	         #WRITE RELATIVE ERRORS COLORED
+		 if(RelativeErr[i,n]&#60;0):
+	             charColor = '&amp; %.2f {\color{red} (%.2f\%%)}'
+	         else:
+	             charColor = '&amp; %.2f {\color{blue} (%.2f\%%)}'
+
+		 f.write(charColor % (MaxNum[i,n],RelativeErr[i,n]))
+
+
+             #WRITE RELATIVE ERRORS COLORED
+	     charEnd = '\\\\ \n'
+	     if(i==Nobs-1):
+	         charEnd = '\n'
+	     if(RelativeErr[i,Nschemes-1]&#60;0):
+	         charColor = '&amp; %.2f  {\color{red} (%.2f\%%)} ' + charEnd
+	     else:
+	         charColor = '&amp; %.2f  {\color{blue} (%.2f\%%)} ' + charEnd
+
+             f.write(charColor % (MaxNum[i,Nschemes-1],RelativeErr[i,Nschemes-1]))
+
+	 f.close
+	 return [], [], [], []
+
+
+       </python>
+
+       <RFO1 target="1:T3DRFO" />
+       <RFO2 target="3:T3DRFO" />
+       <RFO3 target="5:T3DRFO" />
+       <RFO4 target="7:T3DRFO" />
+       <TreatObs1 vars="TreatObs([RFO1,RFO2,RFO3,RFO4],'MaxLevels_schemes.txt')" />
+   </cast>
+
+
+   <cast xref="TimeObs" config="oneofall" type="3d:" time="[1]" >
+       <python>
+
+def TreatTimeObs(RFOs,outFile) :
+         import numpy as np
+
+	 Nschemes = len(RFOs)
+	 nTimeObs = 2
+         TimeObs = [1140.0, 1320.0]
+         TimeT2D = np.zeros((Nschemes,2))
+	 RelativeErr = np.zeros((Nschemes,2))
+	 fIn = []
+	 for ff in range(Nschemes):
+	     fIn.append(open(RFOs[ff],"r"))
+
+	 for ff in range(Nschemes):
+	     for line in fIn[ff]:
+	         if(line.startswith("TIME FROM A TO B")):
+	             dataString = (line.split(":")[-1]).split("S")[0]
+     		     TimeT2D[ff,0] = float(dataString)
+		     RelativeErr[ff,0] = (TimeT2D[ff,0] - TimeObs[0])/(TimeObs[0])*100
+	         if(line.startswith("TIME FROM A TO C")):
+	             dataString = (line.split(":")[-1]).split("S")[0]
+     		     TimeT2D[ff,1] = float(dataString)
+		     RelativeErr[ff,1] = (TimeT2D[ff,1] - TimeObs[1])/(TimeObs[1])*100
+	     fIn[ff].close()
+	 #Write in Out file
+	 f = file(outFile,"w")
+
+	 for i in range(nTimeObs):
+	 #WRITE RELATIVE ERRORS COLORED
+	     if(RelativeErr[0,i]&#60;0):
+	         charColor = '%.1f {\color{red} (%.1f\%%)}'
+	     else:
+	         charColor = '%.1f {\color{blue} (%.1f\%%)}'
+	     f.write(charColor % (TimeT2D[0,i],RelativeErr[0,i]))
+	     for n in range(1,Nschemes-1):
+	         #WRITE RELATIVE ERRORS COLORED
+	         if(RelativeErr[n,i]&#60;0):
+	             charColor = '&amp; %.1f {\color{red} (%.1f\%%)}'
+	         else:
+	             charColor = '&amp; %.1f {\color{blue} (%.1f\%%)}'
+                 f.write(charColor % (TimeT2D[n,i],RelativeErr[n,i]))
+
+	     #WRITE RELATIVE ERRORS COLORED
+	     charEnd = '\\\\ \n'
+	     if(i==nTimeObs-1):
+	         charEnd = '\n'
+	     if(RelativeErr[Nschemes-1,i]&#60;0):
+	         charColor = '&amp; %.1f  {\color{red} (%.1f\%%)} ' + charEnd
+	     else:
+	         charColor = '&amp; %.1f  {\color{blue} (%.1f\%%)} ' + charEnd
+
+	     f.write(charColor % (TimeT2D[Nschemes-1,i],RelativeErr[Nschemes-1,i]))
+
+
+	 f.close
+	 return [], [], [], []
+
+
+       </python>
+
+       <RFO1 target="1:T3DRFO" />
+       <RFO2 target="3:T3DRFO" />
+       <RFO3 target="5:T3DRFO" />
+       <RFO4 target="7:T3DRFO" />
+       <TreatTimeObs1 vars="TreatTimeObs([RFO1,RFO2,RFO3,RFO4], 'waveTimes_schemes.txt')" />
+   </cast>
+
+   <!--Non regression ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+<!-- Store variables for error computation-->
+
+    <cast xref="save:v" config="oneofall" time="[-1]" type="3d:">
+      <new1 vars="water depth:map" target="1:T3DHYD" />
+      <new2 vars="water depth:map" target="3:T3DHYD" />
+      <new3 vars="water depth:map" target="5:T3DHYD" />
+      <new4 vars="water depth:map" target="7:T3DHYD" />
+      <old1 vars="water depth:map" target="f3d_malpasset-murd_p2.slf" />
+      <old2 vars="water depth:map" target="f3d_malpasset-char_p2.slf" />
+      <old3 vars="water depth:map" target="f3d_malpasset-murd_p6.slf" />
+      <old4 vars="water depth:map" target="f3d_malpasset-fine_p2.slf" />
+      <Pnew1 vars="water depth:map" target="2:T3DHYD" />
+      <Pnew2 vars="water depth:map" target="4:T3DHYD" />
+      <Pnew3 vars="water depth:map" target="6:T3DHYD" />
+      <Pnew4 vars="water depth:map" target="8:T3DHYD" />
+   </cast>
+
+   <cast xref="myPlot" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
+         import numpy as np
+         import matplotlib.pyplot as plt
+	 import math
+	 masses = np.genfromtxt(massFile)
+	 npoin = len(newVar.values[0][0])
+	 errL1 = 0.
+	 errL2 = 0.
+	 errLinf = -100.
+
+	 #Denominateurs
+	 errL1Denom = 0.
+	 errL2Denom = 0.
+	 errLinfDenom = 0.
+
+	 #Masse
+	 masseSum = 0.
+
+	 for i in range(npoin):
+	     errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
+	     errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
+	     errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
+
+	     #Denominateurs
+	     errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
+	     errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
+	     errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
+
+	     #MASSE
+	     masseSum+= masses[i]
+
+	 errL1 = errL1/masseSum
+	 errL2 = np.sqrt(errL2/masseSum)
+
+	 errL1Denom = errL1Denom/masseSum
+	 errL2Denom = np.sqrt(errL2Denom/masseSum)
+
+	 errL1Relative = errL1/errL1Denom
+	 errL2Relative = errL2/errL2Denom
+	 errLinfRelative = errLinf/errLinfDenom
+
+	 ErrFile = file(ErrFileName, fileStatus)
+	 ErrFile.write('%10.3e' % errL1Relative)
+	 ErrFile.write('&amp; %10.3e' % errL2Relative)
+	 ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
+	 return [], [], [], []
+
+
+       </python>
+       <!-- Old VS New -->
+       <!--<myInfo1 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'w', old1, new1 )" /> -->
+       <!--<myInfo2 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'a', old2, new2 )" /> -->
+       <!--<myInfo3 vars="nonRegression('NonReg.txt', 'mass-small.txt', 'a', old3, new3 )" /> -->
+       <!--<myInfo4 vars="nonRegression('NonReg.txt', 'mass-large.txt', 'a', old4, new4 )" /> -->
+       <!-- Sequential VS Parallel -->
+       <myInfo11 vars="nonRegression('SeqPar.txt', 'mass-small.txt', 'w', new1, Pnew1 )" />
+       <myInfo12 vars="nonRegression('SeqPar.txt', 'mass-small.txt', 'a', new2, Pnew2 )" />
+       <myInfo13 vars="nonRegression('SeqPar.txt', 'mass-small.txt', 'a', new3, Pnew3 )" />
+       <myInfo14 vars="nonRegression('SeqPar.txt', 'mass-large.txt', 'a', new4, Pnew4 )" />
+   </cast>
+
+
+
+   <cast xref="simuTime" config="oneofall" type="3d:" time="[1]" >
+       <python>
+
+def simuTime(RFOs,P_RFOs,outFile) :
+         import numpy as np
+	 import matplotlib.pyplot as plt
+
+	 Nschemes =  len(RFOs)
+         SeqTime = []
+	 ParTime = []
+	 fSeq = []
+	 fPar = []
+	 for ff in range(Nschemes):
+	     if(RFOs[ff]==''):
+	         fSeq.append('')
+	     else:
+	         fSeq.append(open(RFOs[ff],"r"))
+	     if(P_RFOs[ff]==''):
+	         fPar.append('')
+	     else:
+	         fPar.append(open(P_RFOs[ff],"r"))
+
+	 for ff in range(Nschemes):
+	     if(fSeq[ff]==''):
+	         SeqTime.append('-')
+	     else:
+	         for line in fSeq[ff]:
+	             if(line.startswith(" ELAPSE")):
+                         SeqTime.append(line.split(":")[-1])
+                 fSeq[ff].close()
+
+  	     if(fPar[ff]==''):
+	         ParTime.append('-')
+	     else:
+	         for line in fPar[ff]:
+	             if(line.startswith(" ELAPSE")):
+                         ParTime.append(line.split(":")[-1])
+
+	         fPar[ff].close()
+
+
+	 #Write in Out file
+	 f = file(outFile,"w")
+
+         f.write(SeqTime[0].split("H")[-1])
+         for n in range(1,Nschemes-1):
+	     f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
+         f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+
+
+	 f.write(ParTime[0].split("H")[-1])
+         for n in range(1,Nschemes-1):
+	     f.write('&amp; ' + (ParTime[n].split("H")[-1]))
+         f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+
+	 f.close
+	 return [], [], [], []
+
+
+       </python>
+
+       <RFO1 target="1:T3DRFO" />
+       <RFO2 target="3:T3DRFO" />
+       <RFO3 target="5:T3DRFO" />
+       <RFO4 target="7:T3DRFO" />
+
+       <P_RFO1 target="2:T3DRFO" />
+       <P_RFO2 target="4:T3DRFO" />
+       <P_RFO3 target="6:T3DRFO" />
+       <P_RFO4 target="8:T3DRFO" />
+       <simuTime1 vars="simuTime([RFO1,RFO2,RFO3,RFO4],[P_RFO1,P_RFO2,P_RFO3,P_RFO4],'TimesSeqPar_schemes.txt')" />
+   </cast>
+
+
+   <cast xref="VolumeCons" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def volumeCons(RFOs,outFile) :
+         import numpy as np
+	 import matplotlib.pyplot as plt
+
+	 Nschemes = len(RFOs)
+	 Ntimes = 21
+         Times = []
+         Volumes = []
+	 RelativeErr = np.zeros((Nschemes))
+	 VolumeLost = np.zeros((Nschemes))
+	 fIn = []
+	 for ff in range(Nschemes):
+	     fIn.append(open(RFOs[ff],"r"))
+
+	 for ff in range(Nschemes):
+	     startSave = 0
+	     while(startSave == 0):
+	         line=fIn[ff].readline()
+                 if(line.startswith(" VOLUMES")):
+	             startSave = 1
+
+             line = fIn[ff].readline()
+	     Volumes.append([])
+	     while(line.startswith("TIME")):
+	         dataString = line.split()
+	         volumeString = dataString[-2]
+		 Volumes[ff].append(float(volumeString))
+		 line = fIn[ff].readline()
+
+	     VolumeLost[ff] = float(line.split()[-1])
+
+	     line = fIn[ff].readline()
+             RelativeErr[ff] = float(line.split()[-1])
+
+	     fIn[ff].close()
+
+	 #Write in Out file
+	 f = file(outFile,"w")
+
+	 f.write('%.2E ' % (VolumeLost[0]))
+         for n in range(1,Nschemes-1):
+	     f.write('&amp; %.2E ' % (VolumeLost[n]))
+	 f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
+
+	 #WRITE RELATIVE ERRORS COLORED
+	 if(RelativeErr[0]&#60;0):
+	     charColor = '{\color{red} %.2E}'
+	 else:
+	     charColor = '{\color{blue} %.2E}'
+	 f.write(charColor % RelativeErr[0])
+
+         for n in range(1,Nschemes-1):
+	     if(RelativeErr[n]&#60;0):
+	         charColor = '&amp; {\color{red} %.2E}'
+	     else:
+	         charColor = '&amp; {\color{blue} %.2E}'
+	     f.write(charColor % RelativeErr[n])
+
+	 if(RelativeErr[Nschemes-1]&#60;0):
+	     charColor = '&amp; {\color{red} %.2E} \n'
+	 else:
+	     charColor = '&amp; {\color{blue} %.2E} \n'
+	 f.write(charColor % RelativeErr[Nschemes-1])
+
+	 f.close
+	 return [], [], [], []
+
+
+
+       </python>
+
+       <RFO1 target="1:T3DRFO" />
+       <RFO2 target="3:T3DRFO" />
+       <RFO3 target="5:T3DRFO" />
+       <RFO4 target="7:T3DRFO" />
+       <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3,RFO4],'volErrors_schemes.txt')" />
+
+       <P_RFO1 target="2:T3DRFO" />
+       <P_RFO2 target="4:T3DRFO" />
+       <P_RFO3 target="6:T3DRFO" />
+       <P_RFO4 target="8:T3DRFO" />
+       <volumeCons2 vars="volumeCons([P_RFO1,P_RFO2,P_RFO3,P_RFO4],'volErrors_schemes_Parallel.txt')" />
+   </cast>
+
+
+   <cast xref="VolTime" config="oneofall" type="2d:" time="[1]" >
+       <python>
+
+def VolTime(RFOs,legend,figName) :
+         import numpy as np
+         import matplotlib.pyplot as plt
+
+	 nschemes = len(RFOs)
+
+	 #PARAM
+	 ntimes = 21
+	 t = np.zeros((ntimes))
+	 t[0] = 0.
+	 dtGraph = 200.
+	 for i in range(1,ntimes):
+	     t[i] = t[i-1] + dtGraph
+
+	 Volumes = np.zeros((ntimes,nschemes))
+	 fIn = []
+	 for ff in range(nschemes):
+	     fIn.append(open(RFOs[ff],"r"))
+
+	 for ff in range(nschemes):
+	     startSave = 0
+	     while(startSave == 0):
+	         line=fIn[ff].readline()
+                 if(line.startswith(" VOLUMES")):
+	             startSave = 1
+
+             for i in range(ntimes):
+                 line = fIn[ff].readline()
+	         dataString = line.split()
+	         volumeString = dataString[-2]
+		 Volumes[i,ff] = float(volumeString)
+
+	     fIn[ff].close()
+
+	 ##########################ADIM#################################
+	 H0 = 55.  #Initial water dam
+	 L = 18000  #domain length
+	 T = 4000 #Duration
+
+	 t[:] = t[:]/T
+         for ff in range(nschemes):
+	     Volumes[:,ff] = Volumes[:,ff]/Volumes[0,ff]
+	 ###############################################################
+
+         clr = ['r','g','y','m','orange','b']
+	 fig = plt.figure()
+
+	 for s in range(nschemes):
+	     plt.plot(t,Volumes[:,s],clr[s])
+
+	 plt.legend(legend, fontsize=24, ncol=2, loc=0, fancybox=True, framealpha=0.5)
+	 plt.xlabel("t/T",fontsize = 26)
+	 plt.ylim(0.99,1.01)
+	 plt.ylabel("Volume / Initial Volume",fontsize = 26)
+	 plt.xticks(fontsize = 26)
+	 plt.yticks(fontsize = 26)
+
+	 fig.tight_layout()
+         if not path.exists(path.split(figName)[0]):
+             mkdir(path.split(figName)[0])
+	 plt.savefig(figName,format='png',dpi=400)
+	 plt.clf()
+
+	 return [], [], [], []
+
+       </python>
+
+       <RFO1 target="1:T3DRFO" />
+       <RFO2 target="3:T3DRFO" />
+       <RFO3 target="5:T3DRFO" />
+       <RFO4 target="7:T3DRFO" />
+       <VolTime1 vars="VolTime([RFO1,RFO2,RFO3,RFO4],['MURD P2', 'CHAR P2','MURD P6','FINE P2'],'img/VolTime.png')" />
+
+   </cast>
+
+
+   <cast xref="save:var2D" config="oneofall" time="[-1]" >
+      <H1 vars="water depth:map" type="2d:" target="1:T3DHYD" />
+      <H2 vars="water depth:map" type="2d:" target="3:T3DHYD" />
+      <H3 vars="water depth:map" type="2d:" target="5:T3DHYD" />
+      <H4 vars="water depth:map" type="2d:" target="7:T3DHYD" />
+   </cast>
+
+   <cast xref="negCheck" config="oneofall" type="2d:" >
+       <python>
+def negCheck(Hs,outFile) :
+         import numpy as np
+         import matplotlib.pyplot as plt
+
+	 nschemes=len(Hs)
+	 ntimes=len(Hs[0].time)
+	 mins = np.zeros((nschemes))
+	 tempMins= np.zeros((nschemes,ntimes))
+
+	 for t in range(ntimes):
+	     for s in range(nschemes):
+	         tempMins[s,t] = min(Hs[s].values[t][0])
+
+         for s in range(nschemes):
+	     mins[s] = min(tempMins[s,:])
+
+	 #Write in Out file
+	 f = file(outFile,"w")
+	 f.write('%.2E ' % (mins[0]))
+         for s in range(1,nschemes-1):
+	     f.write('&amp; %.2E ' % (mins[s]))
+	 f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
+
+	 return [], [], [], []
+
+       </python>
+
+       <negCheck1 vars="negCheck([H1,H2,H3,H4],'hmins.txt')" />
+   </cast>
 
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
-   <deco xref="free_surface">
-      <look 
-         aspect='auto'
-         label_x='Profil abscissa [m]'
-         label_y='Water depth [m]' 
-         axes.grid="True"
-         legend="True"
-         legend.ncol="4"
-         legend.position="lower center"
-         legend.borderaxespad="-5"
-         author="A.REBAI" 
-      />
-   </deco>
-   <deco xref="C_p2">
-      <look 
-         label='p2_pos'
-      />
-   </deco>
-   <deco xref="C_p6">
-      <look 
-         label='p6_pos'
-      />
-   </deco>
-   <deco xref="C_p2_large">
-      <look 
-         label='p2_large'
-      />
-   </deco>
-   <deco xref="C_pos">
-      <look 
-         label='p2_charac'
-      />
-   </deco>
-   <plot1d xref="img/profil_depth" type="history" time="[0:-1]" config="together" size="(12;7)" deco='free_surface'>
-      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="1:T3DHYD" deco='C_p2'/>
-      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="3:T3DHYD" deco='C_p6'/>
-      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="4:T3DHYD" deco='C_pos'/>
-      <layer vars="water depth:line" extract="(5479.03125;4442.33984375)" target="6:T3DHYD" deco='C_p2_large'/>
+   <!-- UPSTREAM -->
+   <plot1d xref="img/WaterDepth_Dam_amont" type="v-section" size="(10;10)" config="together" extract="(4634.0;4132.84)(4589.81;4393.22)" time="[-1]"  deco="figure1d" >
+     <layer vars="water depth:line" target="1:T3DHYD" deco="deco1"/>
+     <layer vars="water depth:line" target="3:T3DHYD" deco="deco2"/>
+     <layer vars="water depth:line" target="7:T3DHYD" deco="deco4"/>
+     <layer vars="water depth:line" target="5:T3DHYD" deco="deco3"/>
    </plot1d>
-
+   <!-- DOWNSTREAM -->
+   <plot1d xref="img/WaterDepth_Dam_aval" type="v-section" size="(10;10)" config="together" extract="(4884.95;4161.82)(4846.39;4362.44)" time="[-1]"  deco="figure1d" >
+     <layer vars="water depth:line" target="1:T3DHYD" deco="deco1"/>
+     <layer vars="water depth:line" target="3:T3DHYD" deco="deco2"/>
+     <layer vars="water depth:line" target="7:T3DHYD" deco="deco4"/>
+     <layer vars="water depth:line" target="5:T3DHYD" deco="deco3"/>
+   </plot1d>
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   -->
 <!-- /!\ Being ignored at the moment. Cf. <telemac2d>/.../011_bumpflu/bumpflu.xml
 -->
-   <plot2d xref="img/bathy" config="oneofall" size="(12;5)" time="[0]" deco="Bottom_contour" >
-      <layer vars="BOTTOM:map" target="1:T3DHYD" deco="M_Bottom_contour"/>
-   </plot2d>
-   <plot2d xref="img/mesh" config="oneofall" size="(12;5)" time="[0]" deco="Mesh" >
-      <layer vars="BOTTOM:mesh" target="1:T3DHYD"/>
+
+   <!--WD ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <!--N-type MURD ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <plot2d xref="img/WD0_MURD_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh">
+       <layer vars="bottom:map" target="1:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="1:T3DHYD" config="oneofall" time="[0]" deco="BAR_WD"  />
+   </plot2d> <!-- 0.0 s -->
+
+   <plot2d xref="img/WD200_MURD_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"   deco="Mesh">
+       <layer vars="bottom:map" target="1:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="1:T3DHYD" config="oneofall" time="[1]"  deco="BAR_WD"  />
+   </plot2d> <!-- 200.0 s -->
+
+   <plot2d xref="img/WD400_MURD_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh" >
+       <layer vars="bottom:map" target="1:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="1:T3DHYD"    config="oneofall" time="[2]" deco="BAR_WD"  />
+   </plot2d> <!-- 400.0 s -->
+
+   <plot2d xref="img/WD600_MURD_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh" >
+       <layer vars="bottom:map" target="1:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="1:T3DHYD"    config="oneofall" time="[3]" deco="BAR_WD"  />
+   </plot2d> <!-- 600.0 s -->
+
+   <plot2d xref="img/WD2400_MURD_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;1000)(17000;7000)"  deco="Mesh" >
+       <layer vars="bottom:map" target="1:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="1:T3DHYD"    config="oneofall" time="[12]" deco="BAR_WD"  />
+   </plot2d> <!-- 1200.0 s -->
+
+   <!--WD 400.0s  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+
+   <plot2d xref="img/WD400_CHAR_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh" >
+       <layer vars="bottom:map" target="3:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="3:T3DHYD"    config="oneofall" time="[2]" deco="BAR_WD"  />
+     </plot2d> <!--CHAR P2 -->
+
+
+   <plot2d xref="img/WD400_MURD_P6" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh" >
+       <layer vars="bottom:map" target="5:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="5:T3DHYD"    config="oneofall" time="[2]" deco="BAR_WD"  />
+     </plot2d> <!-- MURD P6 -->
+
+   <plot2d xref="img/WD400_FINE_P2" size="(20;5)" set="title('Water Depth [m]', fontsize=24)" roi="(3000;2000)(12500;5500)"  deco="Mesh" >
+       <layer vars="bottom:map" target="7:T3DHYD" config="oneofall" time="[0]"  deco="BAR_GREY"/>
+       <layer vars="water depth:map" target="7:T3DHYD"    config="oneofall" time="[2]" deco="BAR_WD"  />
+   </plot2d> <!-- FINE P2 -->
+
+   <!--VELOCITY~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+   <plot2d xref="img/Velocity100_MURD_P6_plane1" type="p-section" extract="[]#[0]" config="oneofall" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=22)" roi="(4500;3900)(5400;4550)" deco="Mesh">
+     <layer vars="elevation z:map" target="5:T3DRES" time="[0]" deco="BAR_GREY" />
+       <layer vars="velocity:arrow" target="5:T3DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d>
 
-   <plot2d xref="img/meshL" config="oneofall" size="(12;5)" time="[0]" deco="Mesh" >
-      <layer vars="BOTTOM:mesh" target="6:T3DHYD"/>
+   <plot2d xref="img/Velocity100_MURD_P6_plane3" type="p-section" extract="[]#[2]" config="oneofall" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=22)" roi="(4500;3900)(5400;4550)" deco="Mesh">
+     <layer vars="elevation z:map" target="5:T3DRES" time="[0]" deco="BAR_GREY" />
+       <layer vars="velocity:arrow" target="5:T3DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d>
 
-   <plot2d xref="img/figure_depth" config="oneofall" deco="Depth" roi="(3000;2500)(9000;5500)">
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh1"/>
-      <layer vars="water depth:map" target="1:T3DHYD" time="[0]" deco="M_Depth0"/>
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh2"/>
-      <layer vars="water depth:map" target="1:T3DHYD" time="[1]" deco="M_Depth200"/>
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh3"/>
-      <layer vars="water depth:map" target="1:T3DHYD" time="[2]" deco="M_Depth400"/>
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh4"/>
-      <layer vars="water depth:map" target="1:T3DHYD" time="[3]" deco="M_Depth600"/>
+   <plot2d xref="img/Velocity100_MURD_P6_plane6" type="p-section" extract="[]#[5]" config="oneofall" size="(20;5)" set="title('Velocity Magnitude [m/s]', fontsize=22)" roi="(4500;3900)(5400;4550)" deco="Mesh">
+     <layer vars="elevation z:map" target="5:T3DRES" time="[0]" deco="BAR_GREY" />
+       <layer vars="velocity:arrow" target="5:T3DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d>
 
-   <plot2d xref="img/conf" config="oneofall" deco="Conf" roi="(4000;2500)(6500;5500)">
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh1"/>
-      <layer vars="water depth:map" target="1:T3DHYD" time="[2]" deco="M_Conf_pos2"/>
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh2"/>
-      <layer vars="water depth:map" target="3:T3DHYD" time="[2]" deco="M_Conf_pos6"/>
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh3"/>
-      <layer vars="water depth:map" target="4:T3DHYD" time="[2]" deco="M_Conf_pos"/>
-      <layer vars="bottom:mesh" target="1:T3DHYD" time="[0]" deco="Mesh4"/>
-      <layer vars="water depth:map" target="6:T3DHYD" time="[2]" deco="M_Conf_pos2_large"/>
+   <!--VELOCITY MAP~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <plot2d xref="img/VelocityMap100_MURD_P6_plane1" type="p-section" extract="[]#[0]" config="oneofall" set="title('Velocity Magnitude [m/s]', fontsize=22)" size="(20;5)" roi="(4500;3900)(5400;4550)" deco="Mesh">
+     <layer vars="elevation z:map" target="5:T3DRES" time="[0]" deco="BAR_GREY" />
+       <layer vars="velocity:map" target="5:T3DRES" config="oneofall" time="[1]" deco="BAR_V"  />
    </plot2d>
+
+   <plot2d xref="img/VelocityMap100_MURD_P6_plane3" type="p-section" extract="[]#[2]" config="oneofall" set="title('Velocity Magnitude [m/s]', fontsize=22)" size="(20;5)" roi="(4500;3900)(5400;4550)" deco="Mesh">
+     <layer vars="elevation z:map" target="5:T3DRES" time="[0]" deco="BAR_GREY" />
+       <layer vars="velocity:map" target="5:T3DRES" config="oneofall" time="[1]" deco="BAR_V"  />
+   </plot2d>
+
+   <plot2d xref="img/VelocityMap100_MURD_P6_plane6" type="p-section" extract="[]#[5]" config="oneofall" set="title('Velocity Magnitude [m/s]', fontsize=22)" size="(20;5)" roi="(4500;3900)(5400;4550)" deco="Mesh">
+     <layer vars="elevation z:map" target="5:T3DRES" time="[0]" deco="BAR_GREY" />
+       <layer vars="velocity:map" target="5:T3DRES" config="oneofall" time="[1]" deco="BAR_V"  />
+   </plot2d>
+
 
 </validation>

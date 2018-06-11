@@ -55,12 +55,25 @@
       INTEGER, INTENT(IN) :: GRADEBL,GRAPRDL,LISDEBL,LISPRDL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION P_DSUM
+      EXTERNAL         P_DSUM
+      DOUBLE PRECISION EpTOT
+      DOUBLE PRECISION EcTOT,ETOT
+      TYPE(BIEF_OBJ) EpLOC, ETA
+      TYPE(BIEF_OBJ) EcLOC,UM,UM1,U_2,V_2,W_2,UVW
+      DOUBLE PRECISION PI
+      PARAMETER (PI = ACOS(1.D0))
+
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IVAR,J,NRFO,INUM(14),IH
 !
       DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3),FON(14)
 !
       DOUBLE PRECISION P_DMAX,P_DMIN
+      DOUBLE PRECISION LOST,RELATI
       EXTERNAL P_DMAX,P_DMIN
       LOGICAL FIND_ARR_TIME(3)
       LOGICAL DEJA_UTIMP
@@ -71,6 +84,9 @@
 !
       SAVE INUM,IH,HAUT,ARR_TIME,FIND_ARR_TIME,DEJA_UTIMP,FON
 !
+      INTEGER I,IELEM,I1,I2,I3
+      DOUBLE PRECISION X1_2D,Y1_2D,X2_2D,Y2_2D,X3_2D,Y3_2D
+      DOUBLE PRECISION DETM
 !***********************************************************************
 ! USER OUTPUT ACCORDING TO THE VALUES: TO BE IMPLEMENTED
 !
@@ -160,26 +176,75 @@
         ENDDO
       ENDIF
 !
-      IF(IPID.EQ.0) THEN
-        IF(LT.EQ.NIT) THEN
-          NRFO = T3D_FILES(T3DRFO)%LU
-          WRITE(NRFO,*) 'MAXIMUM WATER LEVEL'
-          DO J=6,14
-            WRITE(NRFO,1001) 'MEASUREMENT POINT',J,' = ',HAUT(J)+FON(J),
-     &                       ' M'
-          ENDDO
+      IF(LT.EQ.1) THEN
+         NRFO = T3D_FILES(T3DRFO)%LU
+         WRITE(NRFO,*) "VOLUMES"
+         WRITE(NRFO,1003) 'TIME',INT(0),' S = ',MASINI_WATER,' M3'
+      ENDIF
+      IF(mod(LT,GRAPRD).EQ.0) THEN
+         NRFO = T3D_FILES(T3DRFO)%LU
+         IF(LT.NE.0) THEN
+            WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE_WATER,' M3'
+         ENDIF
+      ENDIF
+      IF(LT.EQ.NIT) THEN
+         NRFO = T3D_FILES(T3DRFO)%LU
+         LOST = MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
+         WRITE(NRFO,*) "VOLUME LOST = ", LOST
+         RELATI = LOST/(MASINI_WATER)
+         WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
+      ENDIF
+
+      IF(LT.EQ.NIT) THEN
+        NRFO = T3D_FILES(T3DRFO)%LU
+        WRITE(NRFO,*)
+        WRITE(NRFO,*) 'MAXIMUM WATER DEPTHS'
+        DO J=6,14
+          WRITE(NRFO,1001) 'MEASUREMENT POINT',J,' = ',HAUT(J),' M'
+        ENDDO
 !
-          WRITE(NRFO,*)
-          WRITE(NRFO,1002)'ARRIVAL TIME AT A :',ARR_TIME(1),' S'
-          WRITE(NRFO,1002)'TIME FROM A TO B  :',ARR_TIME(2)-ARR_TIME(1),
-     &                    ' S'
-          WRITE(NRFO,1002)'TIME FROM A TO C  :',ARR_TIME(3)-ARR_TIME(1),
-     &                    ' S'
-        ENDIF
+        WRITE(NRFO,*)
+        WRITE(NRFO,1002)'ARRIVAL TIME AT A :',ARR_TIME(1),' S'
+        WRITE(NRFO,1002)'TIME FROM A TO B  :',ARR_TIME(2)-ARR_TIME(1),
+     &                  ' S'
+        WRITE(NRFO,1002)'TIME FROM A TO C  :',ARR_TIME(3)-ARR_TIME(1),
+     &                  ' S'
+      ENDIF
+
+      IF(LT.EQ.NIT) THEN
+!     MASS FILE
+         OPEN(UNIT=561456,FILE="../mass.txt")
+         !MASS MATRIX CALCULATION
+         DO I=1,MESH2D%NPOIN
+            MESH2D%M%D%R(I)=0.D0
+         ENDDO
+         DO IELEM=1,MESH2D%NELEM
+            I1 = MESH2D%IKLE%I(              IELEM)
+            I2 = MESH2D%IKLE%I(  MESH2D%NELMAX+IELEM)
+            I3 = MESH2D%IKLE%I(2*MESH2D%NELMAX+IELEM)
+!     GET THE COORDINATES OF EACH POINT OF THE COARSE ELEMENT
+            X1_2D = MESH2D%X%R(I1)
+            X2_2D = MESH2D%X%R(I2)
+            X3_2D = MESH2D%X%R(I3)
+            Y1_2D = MESH2D%Y%R(I1)
+            Y2_2D = MESH2D%Y%R(I2)
+            Y3_2D = MESH2D%Y%R(I3)
+            DETM  = ((X2_2D-X1_2D)*(Y3_2D-Y1_2D)-
+     &           (X3_2D-X1_2D)*(Y2_2D -Y1_2D))/3.D0
+            MESH2D%M%D%R(I1)=MESH2D%M%D%R(I1)+DETM
+            MESH2D%M%D%R(I2)=MESH2D%M%D%R(I2)+DETM
+            MESH2D%M%D%R(I3)=MESH2D%M%D%R(I3)+DETM
+         ENDDO
+         DO I=1,MESH2D%NPOIN
+            WRITE(561456,*) MESH2D%M%D%R(I)
+         ENDDO
+         CLOSE(561456)
+
       ENDIF
 !
  1001 FORMAT((A,I3,A,F6.2,A))
  1002 FORMAT((A,F7.1,A))
+ 1003 FORMAT((A,I5,A,E25.17,A))
 !
 !-----------------------------------------------------------------------
 !
