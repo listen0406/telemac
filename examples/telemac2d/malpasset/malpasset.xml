@@ -95,6 +95,7 @@
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-nerd.cas"
        title="malpasset scalar mode"
+       outrefs="mass.txt"
    />
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
@@ -125,6 +126,7 @@
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_malpasset-fine.cas"
        title="malpasset scalar mode"
+       outrefs="mass.txt"
    />
    <action xref="8"
        do="translate;run;cas;princi" ncsize="4"
@@ -155,24 +157,25 @@
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- USEFUL FOR ERROR NORS CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- non-destructive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <cast xref="copyFILE" config="oneofall" type="3d:" time="[1]" >
-       <python>
-def copyFILE(oldName,newName) :
-         from os import environ, path
-	 from os import sep
-         from shutil import copyfile
-	 targetFile = oldName.split(':')
-	 targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
-	 'malpasset',targetFile[0],environ['USETELCFG'],targetFile[1])
-         copyfile(targetPath,newName)
-	 return [], [], [], []
 
-       </python>
-
-       <copyFILE1 vars="copyFILE('1:mass.txt','mass-small.txt')" />
-       <copyFILE2 vars="copyFILE('7:mass.txt','mass-large.txt')" />
-
+   <cast xref="copy-1" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'1','mass.txt') ):
+   copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
+      </python>
    </cast>
+
+   <cast xref="copy-2" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'7','mass.txt') ):
+   copyfile(path.join(getcwd(),'7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
+      </python>
+   </cast>
+
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T2DRES" />
