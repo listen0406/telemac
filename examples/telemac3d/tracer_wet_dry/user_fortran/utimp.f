@@ -58,6 +58,14 @@
 !
       INTRINSIC MOD
 !
+      INTEGER NRFO
+      DOUBLE PRECISION PERDUE,RELATI,PERDUE_T,MASS_T_0
+!
+      INTEGER I,IELEM,I1,I2,I3
+!      
+      DOUBLE PRECISION X1_2D,Y1_2D,X2_2D,Y2_2D,X3_2D,Y3_2D
+      DOUBLE PRECISION DETM
+!
 !***********************************************************************
 ! USER OUTPUT ACCORDING TO THE VALUES: TO BE IMPLEMENTED
 !
