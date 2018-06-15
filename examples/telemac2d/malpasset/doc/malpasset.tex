@@ -184,7 +184,7 @@ First, a non-regression test is done comparing the results (water depth) of the 
 \begin{tabular}{|c|c|c|}
   \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
   \hline
-  \InputIfFileExists{../NonReg.txt}{}{}
+  \InputIfFileExists{../NonReg.txt}{}{} \\
   \hline
 \end{tabular}
   \caption{Non-regression test of water depth values on the Malpasset case - relative error norms}
@@ -232,7 +232,7 @@ Finally, sequential and parallel simulations results are compared for each case 
   \begin{tabular}{|c|c|c|}
     \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
     \hline
-    \InputIfFileExists{../SeqPar.txt}{}{}
+    \InputIfFileExists{../SeqPar.txt}{}{0}\\
     \hline
   \end{tabular}
   \caption{Sequentiel VS Parallel - relative errors on water depth values for the Malpasset case}
@@ -392,7 +392,7 @@ Further more, the positivity of the used schemes can be checked for all cases. I
     \end{tabular}
     \begin{tabular}{|c|c|c|c|c|c|}
       \hline   NERD & ERIA & CHAR & Fine NERD & Prim & Kin\\
-      \hline \InputIfFileExists{../hmins.txt}{}{}
+      \hline \InputIfFileExists{../hmins.txt}{}{}\\
       \hline
   \end{tabular}}
     \caption{Minimum value of water depth through the simulatio for each scheme of the Malpasset case}

@@ -235,7 +235,7 @@ That makes it possible to quantify the impact of a different order of operations
   \begin{tabular}{|c|c|c|}
     \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
     \hline
-    \InputIfFileExists{../SeqPar.txt}{}{}
+    \InputIfFileExists{../SeqPar.txt}{}{}\\
     \hline
   \end{tabular}
   \caption{Sequentiel VS Parallel - relative errors on water depth values on the Thacker case.}
@@ -285,7 +285,7 @@ calculated for each scheme on the whole domain and summed up in the Table \ref{t
     \end{tabular}
     \begin{tabular}{|c|c|c|c|c|c|}
       \hline   CHAR & NERD & ERIA & KIN1 & HLLC & WAF\\
-      \hline \InputIfFileExists{../hmaxs.txt}{}{}
+      \hline \InputIfFileExists{../hmaxs.txt}{}{}\\
       \hline
   \end{tabular}%}
     \caption{Maximum value of water depth through the simulation for each scheme on the Thacker case.}
@@ -314,7 +314,7 @@ calculated for each scheme on the whole domain and summed up in the Table \ref{t
     \begin{tabular}{|c|c|c|c|c|c|}
       \hline   CHAR & NERD & ERIA & KIN1 & HLLC & WAF\\
       \hline
-      \InputIfFileExists{../ErrNumH.txt}{}{}
+      \InputIfFileExists{../ErrNumH.txt}{}{}\\
       \hline
   \end{tabular}%}
   \caption{Relative $L^2$ error norms of the water depth estimation for all schemes during one period on the Thacker case.}
@@ -474,7 +474,7 @@ All the schemes provide a satisfying volume conservation.
     \begin{tabular}{|c|c|c|c|c|c|}
       \hline   CHAR & NERD & ERIA & KIN1 & HLLC & WAF\\
       \hline
-      \InputIfFileExists{../volErrors_schemes.txt}{}{} \\
+      \InputIfFileExists{../volErrors_schemes.txt}{}{}\\
       \hline
   \end{tabular}}
   \caption{Volume loss and relative error for advection schemes on the Thacker case.}
@@ -546,7 +546,7 @@ is transcribed in the Table \ref{tab:thacker:NegCheck}. No negative values are r
     \end{tabular}
     \begin{tabular}{|c|c|c|c|c|c|}
       \hline   CHAR & NERD & ERIA & KIN1 & HLLC & WAF\\
-      \hline \InputIfFileExists{../hmins.txt}{}{}
+      \hline \InputIfFileExists{../hmins.txt}{}{}\\
       \hline
   \end{tabular}%}
     \caption{Minimum value of water depth through the simulation for each scheme on the Thacker case}
