@@ -120,12 +120,16 @@
    <action xref="1"
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_tracerwetdry.cas"
-       title="tracer wetting and drying scalar mode" />
+       title="tracer wetting and drying scalar mode"
+       outrefs="mass.txt"
+    />
 
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_tracerwetdry.cas"
-       title="tracer wetting and drying parallel mode" />
+       title="tracer wetting and drying parallel mode"
+       outrefs="rfo_tracerwetdry00003-00000.txt"
+   />
 
    <action xref="3"
        do="translate;run;cas;princi"
@@ -135,7 +139,9 @@
    <action xref="4"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_tracerwetdry-char.cas"
-       title="tracer wetting and drying parallel mode" />
+       title="tracer wetting and drying parallel mode"
+       outrefs="rfo_tracerwetdry-char00003-00000.txt"
+   />
 
    <action xref="5"
        do="translate;run;cas;princi"
@@ -145,7 +151,9 @@
    <action xref="6"
        do="translate;run;cas;princi" ncsize="4"
        code="telemac3d" target="t3d_tracerwetdry-murd.cas"
-       title="tracer wetting and drying parallel mode" />
+       title="tracer wetting and drying parallel mode"
+       outrefs="rfo_tracerwetdry-murd00003-00000.txt"
+   />
 
 <!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
@@ -222,50 +230,51 @@
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- USEFUL FOR ERROR NORS CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- non-structured copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <cast xref="copyFILE" config="oneofall" type="3d:" time="[1]" >
-       <python>
-def copyFILE(oldName,newName) :
-         from os import environ, path
-	 from os import sep
-         from shutil import copyfile
-	 targetFile = oldName.split(':')
-	 targetPath = path.join(environ['HOMETEL'],'examples','telemac3d',
-	 'tracer_wet_dry',targetFile[0],environ['USETELCFG'],targetFile[1])
-         copyfile(targetPath,newName)
-	 return [], [], [], []
-
-       </python>
-
-       <copyFILE1 vars="copyFILE('1:mass.txt','mass.txt')" />
-
+   <cast xref="copy-mass-1" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'1','mass.txt') ):
+    copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass.txt'))
+      </python>
    </cast>
+
 
 <!-- SPECIFIC TO TELEMAC3D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- rename T3DRFO for parallel cases ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- non-destive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <cast xref="copyRFO" config="oneofall" type="3d:" time="[1]" >
+   <cast xref="copyRFO-2" config="oneofall" type="3d:" time="[1]" >
        <python>
-def copyRFO(oldName,newName) :
-         from os import environ, path
-	 from os import sep
-         from shutil import copyfile
-	 oldFile = oldName.split(':')
-	 newFile = newName.split(':')
-
-	 oldPath = path.join(environ['HOMETEL'],'examples','telemac3d',
-	 'tracer_wet_dry',oldFile[0],environ['USETELCFG'],oldFile[1])
-
-	 newPath = path.join(environ['HOMETEL'],'examples','telemac3d',
-	 'tracer_wet_dry',newFile[0],environ['USETELCFG'],newFile[1])
-
-	 copyfile(oldPath,newPath)
-	 return [], [], [], []
-
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt') ):
+    oldFile = path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt')
+    print(oldFile)
+    oldPath = path.dirname(oldFile)
+    newFile = path.join(oldPath, 'rfo_tracerwetdry.txt')
+    copyfile(oldFile, newFile)
        </python>
-
-       <copyRFO1 vars="copyRFO('2:rfo_tracerwetdry00003-00000.txt','2:rfo_tracerwetdry.txt')" />
-       <copyRFO2 vars="copyRFO('4:rfo_tracerwetdry-char00003-00000.txt','4:rfo_tracerwetdry-char.txt')" />
-       <copyRFO3 vars="copyRFO('6:rfo_tracerwetdry-murd00003-00000.txt','6:rfo_tracerwetdry-murd.txt')" />
+   </cast>
+   <cast xref="copyRFO-4" config="oneofall" type="3d:" time="[1]" >
+       <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt') ):
+    oldFile = path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt')
+    print(oldFile)
+    oldPath = path.dirname(oldFile)
+    newFile = path.join(oldPath, 'rfo_tracerwetdry-char.txt')
+    copyfile(oldFile, newFile)
+       </python>
+   </cast>
+   <cast xref="copyRFO-6" config="oneofall" type="3d:" time="[1]" >
+       <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'6','rfo_tracerwetdry-murd00003-00000.txt') ):
+    copyfile(path.join(getcwd(),'6','rfo_tracerwetdry-murd00003-00000.txt'),
+             path.join(getcwd(),'6','rfo_tracerwetdry-murd.txt'))
+       </python>
    </cast>
 
    <cast xref="simuTime" config="oneofall" type="3d:" time="[1]" >

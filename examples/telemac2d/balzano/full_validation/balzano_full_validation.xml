@@ -113,6 +113,7 @@
        do="translate;run;cas;princi"
        code="telemac2d" target="t2d_balzano-charac.cas"
        title="balzano scalar mode"
+       outrefs="mass.txt"
    />
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
@@ -168,28 +169,18 @@
    -->
 
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!-- USEFUL FOR ERROR NORS CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!-- non-structured copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <cast xref="copyFILE" config="oneofall" type="3d:" time="[1]" >
+<!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- non-structured copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+   <cast xref="copy-mass">
        <python>
-def copyFILE(oldName,newName) :
-         from os import environ, path
-	 from os import sep
-         from shutil import copyfile
-	 targetFile = oldName.split(':')
-	 targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
-	 'balzano','full_validation',targetFile[0],environ['USETELCFG'],targetFile[1])
-         copyfile(targetPath,newName)
-	 return [], [], [], []
-
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'1','mass.txt') ):
+   copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
        </python>
-
-       <copyFILE1 vars="copyFILE('1:mass.txt','mass.txt')" />
-
    </cast>
 
-<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
--->
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
    <!-- Plot schemes comparison at Last iteration -->
 

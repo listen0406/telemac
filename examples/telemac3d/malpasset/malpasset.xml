@@ -79,6 +79,7 @@
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_malpasset-murd_p2.cas"
        title="malpasset scalar mode"
+       outrefs="mass.txt"
    />
    <action xref="2"
        do="translate;run;cas;princi" ncsize="4"
@@ -109,6 +110,7 @@
        do="translate;run;cas;princi"
        code="telemac3d" target="t3d_malpasset-fine_p2.cas"
        title="malpasset scalar mode"
+       outrefs="mass.txt"
    />
    <action xref="8"
        do="translate;run;cas;princi" ncsize="4"
@@ -117,25 +119,25 @@
    />
 
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-<!-- non-structured copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <cast xref="copyFILE" config="oneofall" type="3d:" time="[1]" >
-       <python>
-def copyFILE(oldName,newName) :
-         from os import environ, path
-	 from os import sep
-         from shutil import copyfile
-	 targetFile = oldName.split(':')
-	 targetPath = path.join(environ['HOMETEL'],'examples','telemac3d',
-	 'malpasset',targetFile[0],environ['USETELCFG'],targetFile[1])
-         copyfile(targetPath,newName)
-	 return [], [], [], []
+<!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- non-destructive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-       </python>
+   <cast xref="copy-1" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'1','mass.txt') ):
+   copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
+      </python>
+   </cast>
 
-       <copyFILE1 vars="copyFILE('1:mass.txt','mass-small.txt')" />
-       <copyFILE2 vars="copyFILE('7:mass.txt','mass-large.txt')" />
-
+   <cast xref="copy-2" >
+      <python>
+from os import path, getcwd
+from shutil import copyfile
+if path.exists( path.join(getcwd(),'7','mass.txt') ):
+   copyfile(path.join(getcwd(),'7','mass.txt'), path.join(getcwd(),'mass-large.txt'))
+      </python>
    </cast>
 
 <!-- SPECIFIC TO TELEMAC3D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
