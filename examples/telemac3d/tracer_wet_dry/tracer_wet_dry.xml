@@ -243,31 +243,30 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
 <!-- SPECIFIC TO TELEMAC3D ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- rename T3DRFO for parallel cases ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- non-destive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-   <cast xref="copyRFO-2" config="oneofall" type="3d:" time="[1]" >
+   <cast xref="copyRFO-2" >
        <python>
 from os import path, getcwd
 from shutil import copyfile
+
 if path.exists( path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt') ):
     oldFile = path.join(getcwd(),'2','rfo_tracerwetdry00003-00000.txt')
-    print(oldFile)
     oldPath = path.dirname(oldFile)
     newFile = path.join(oldPath, 'rfo_tracerwetdry.txt')
     copyfile(oldFile, newFile)
        </python>
    </cast>
-   <cast xref="copyRFO-4" config="oneofall" type="3d:" time="[1]" >
+   <cast xref="copyRFO-4" >
        <python>
 from os import path, getcwd
 from shutil import copyfile
 if path.exists( path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt') ):
     oldFile = path.join(getcwd(),'4','rfo_tracerwetdry-char00003-00000.txt')
-    print(oldFile)
     oldPath = path.dirname(oldFile)
     newFile = path.join(oldPath, 'rfo_tracerwetdry-char.txt')
     copyfile(oldFile, newFile)
        </python>
    </cast>
-   <cast xref="copyRFO-6" config="oneofall" type="3d:" time="[1]" >
+   <cast xref="copyRFO-6" >
        <python>
 from os import path, getcwd
 from shutil import copyfile
@@ -291,7 +290,7 @@ def simuTime(RFOs,P_RFOs,outFile) :
 	 fPar = []
 	 for ff in range(Nschemes):
 	     fSeq.append(open(RFOs[ff],"r"))
-	     fPar.append(open(P_RFOs[ff],"r"))
+	     fPar.append(open(P_RFOs[ff].values[0],"r"))
 
 	 for ff in range(Nschemes):
 	     for line in fSeq[ff]:
@@ -329,9 +328,9 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <RFO2 target="3:T3DRFO" />
        <RFO3 target="5:T3DRFO" />
 
-       <P_RFO1 target="2:T3DRFO" />
-       <P_RFO2 target="4:T3DRFO" />
-       <P_RFO3 target="6:T3DRFO" />
+       <P_RFO1 vars="[], [], [], ['2/rfo_tracerwetdry.txt']" />
+       <P_RFO2 vars="[], [], [], ['4/rfo_tracerwetdry-char.txt']" />
+       <P_RFO3 vars="[], [], [], ['6/rfo_tracerwetdry-murd.txt']" />
 
        <simuTime1 vars="simuTime([RFO1,RFO2,RFO3], [P_RFO1,P_RFO2,P_RFO3] ,'TimesSeqPar_schemes.txt')" />
 
@@ -506,10 +505,7 @@ def volumeCons(RFOs,outFile) :
        <RFO3 target="5:T3DRFO" />
        <volumeCons1 vars="volumeCons([RFO1,RFO2,RFO3],'volErrors_schemes.txt')" />
 
-       <P_RFO1 target="2:T3DRFO" />
-       <P_RFO2 target="4:T3DRFO" />
-       <P_RFO3 target="6:T3DRFO" />
-       <volumeCons2 vars="volumeCons([P_RFO1,P_RFO2,P_RFO3],'volErrors_schemes_Parallel.txt')" />
+       <volumeCons2 vars="volumeCons([P_RFO1.values[0],P_RFO2.values[0],P_RFO3.values[0]],'volErrors_schemes_Parallel.txt')" />
 
    </cast>
 

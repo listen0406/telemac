@@ -118,6 +118,7 @@ from os import path, getcwd
 from shutil import copyfile
 if path.exists( path.join(getcwd(),'1','mass.txt') ):
    copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass-small.txt'))
+   copyfile(path.join(getcwd(),'1','mass.txt'), path.join(getcwd(),'mass.txt'))
       </python>
    </cast>
 
