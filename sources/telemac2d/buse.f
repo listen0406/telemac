@@ -575,8 +575,13 @@
           UBUS(2,N) = (COS(D2)*DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,2))
           VBUS(2,N) = (COS(D2)*DBUS(N)/SECBUS(N)) * SIN(ANGBUS(N,2))
           IF(I1.GT.0) THEN
-            UBUS(1,N) = U(I1)
-            VBUS(1,N) = V(I1)
+            IF (PRESENT(KSCE)) THEN
+              VOFFSET = (KSCE(NPTSCE+N)-1)*NPOIN2
+            ELSE
+              VOFFSET = 0
+            ENDIF
+            UBUS(1,N) = U(I1+VOFFSET)
+            VBUS(1,N) = V(I1+VOFFSET)
           ELSE
             UBUS(1,N) = 0.D0
             VBUS(1,N) = 0.D0
@@ -589,8 +594,13 @@
           UBUS(1,N) = (COS(D1)*DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,1))
           VBUS(1,N) = (COS(D1)*DBUS(N)/SECBUS(N)) * SIN(ANGBUS(N,1))
           IF(I2.GT.0) THEN
-            UBUS(2,N) = U(I2)
-            VBUS(2,N) = V(I2)
+            IF (PRESENT(KSCE)) THEN
+              VOFFSET = (KSCE(NPTSCE+NBUSE+N)-1)*NPOIN2
+            ELSE
+              VOFFSET = 0
+            ENDIF
+            UBUS(2,N) = U(I2+VOFFSET)
+            VBUS(2,N) = V(I2+VOFFSET)
           ELSE
             UBUS(2,N) = 0.D0
             VBUS(2,N) = 0.D0
@@ -639,7 +649,7 @@
               IF(I2.GT.0) THEN
                 IF (PRESENT(KSCE)) THEN
                   VOFFSET = (KSCE(NPTSCE+NBUSE+N)-1)*NPOIN2
-              ELSE
+                ELSE
                   VOFFSET = 0
                 ENDIF
                 TBUS%ADR(ITRAC)%P%R(N)       = T%ADR(ITRAC)%P%R(I2
