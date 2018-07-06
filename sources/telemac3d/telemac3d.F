@@ -459,42 +459,6 @@
       ENDIF
 !
 !=======================================================================
-! INTERNAL COUPLING WITH SISYPHE
-!=======================================================================
-!
-      IF( INCLUS(COUPLING,'SISYPHE')   .AND.
-     &   (PERCOU_SIS*(LT/PERCOU_SIS).EQ.LT.OR.LT.EQ.1) ) THEN
-!
-!       U AND V WITH 2D STRUCTURE : BOTTOM VELOCITY AS A 2D VARIABLE
-        CALL CPSTVC(U2D,U)
-        CALL CPSTVC(V2D,V)
-!
-!       NOW RUNS ONE TURN OF SISYPHE'S TIME LOOP AND RETURNS
-        CALL CONFIG_CODE(2)
-        IBID=1
-        LBID=.FALSE.
-        LBID2=.FALSE.
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SISYPHE'
-        CALL SISYPHE(1,LT,GRAPRD,LISPRD,NIT_ORI,U2D,V2D,H,HN,HPROP,ZF,
-     &               UETCAR,CF,RUGOF,LBID,IBID,LBID2,CODE1,PERCOU_SIS,
-     &               U,V,AT,VISCVI,DT*PERCOU_SIS,CHARR,SUSP,
-!                          1 PRECLUDES THE USE OF THE 4 FOLLOWING ARGUMENTS
-     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,
-!                    VARIABLES TRANSMITTED FROM TOMAWAC
-     &               DIRMOY,HM0,TPR5,ORBVEL,.TRUE.)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SISYPHE'
-        CALL CONFIG_CODE(1)
-!
-!       HDEP MUST BE UPDATED BECAUSE SISYPHE CHANGED ZF
-        IF(SEDI) CALL OS('X=Y-Z   ',X=HDEP,Y=ZF,Z=ZR)
-!
-!       RETRIEVES ORIGINAL U AND V STRUCTURE
-        CALL CPSTVC(UN,U)
-        CALL CPSTVC(VN,V)
-!
-      ENDIF
-!
-!=======================================================================
 ! END OF CAMILLE LEQUETTE'S MODIFICATIONS
 !=======================================================================
 !
@@ -1311,6 +1275,42 @@
      &               MESH2D%KP1BOR%I,VELPROLAT)
 !
       ENDIF ! IF NONHYD
+!
+!=======================================================================
+! INTERNAL COUPLING WITH SISYPHE
+!=======================================================================
+!
+      IF( INCLUS(COUPLING,'SISYPHE')   .AND.
+     &   (PERCOU_SIS*(LT/PERCOU_SIS).EQ.LT.OR.LT.EQ.1) ) THEN
+!
+!       U AND V WITH 2D STRUCTURE : BOTTOM VELOCITY AS A 2D VARIABLE
+        CALL CPSTVC(U2D,U)
+        CALL CPSTVC(V2D,V)
+!
+!       NOW RUNS ONE TURN OF SISYPHE'S TIME LOOP AND RETURNS
+        CALL CONFIG_CODE(2)
+        IBID=1
+        LBID=.FALSE.
+        LBID2=.FALSE.
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SISYPHE'
+        CALL SISYPHE(1,LT,GRAPRD,LISPRD,NIT_ORI,U2D,V2D,H,HN,HPROP,ZF,
+     &               UETCAR,CF,RUGOF,LBID,IBID,LBID2,CODE1,PERCOU_SIS,
+     &               U,V,AT,VISCVI,DT*PERCOU_SIS,CHARR,SUSP,
+!                          1 PRECLUDES THE USE OF THE 4 FOLLOWING ARGUMENTS
+     &               FLBOR,1,DM1,UCONV,VCONV,ZCONV,
+!                    VARIABLES TRANSMITTED FROM TOMAWAC
+     &               DIRMOY,HM0,TPR5,ORBVEL,.TRUE.)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SISYPHE'
+        CALL CONFIG_CODE(1)
+!
+!       HDEP MUST BE UPDATED BECAUSE SISYPHE CHANGED ZF
+        IF(SEDI) CALL OS('X=Y-Z   ',X=HDEP,Y=ZF,Z=ZR)
+!
+!       RETRIEVES ORIGINAL U AND V STRUCTURE
+        CALL CPSTVC(UN,U)
+        CALL CPSTVC(VN,V)
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !     PREPARING SOURCE TERMS FOR ADVECTION-DIFFUSION STEP
