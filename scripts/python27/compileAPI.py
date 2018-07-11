@@ -247,6 +247,7 @@ def generate_api(cfgs, cfgname):
     src_list.append("get_bnd_npoin.f")
     src_list.append("get_bnd_numbering.f")
     src_list.append("get_bnd_value.f")
+    src_list.append("get_bnd_color.f")
     src_list.append("get_data_ntimestep.f")
     src_list.append("get_data_nvar.f")
     src_list.append("get_data_time.f")

@@ -7,14 +7,14 @@ name: damocles
 [damocles]
 path: <root>|sources|utils|damocles
 files: declarations_damocles.f
-  precar.f
-  next.f
-  myaidelu.f
   preval.f
+  prev.f
+  next.f
   intlu.f
+  precar.f
+  myaidelu.f
   longlu.f
   mycarlu.f
-  prev.f
   dico_data.f
   shell_string.f
   utils_latex.f
@@ -23,9 +23,9 @@ files: declarations_damocles.f
 
 [special]
 path: <root>|sources|utils|special
-files: declarations_special.F
-  i2str.f
+files: i2str.f
+  declarations_special.F
   plante.F
-  check_allocate.f
   write_error.f
   check_call.f
+  check_allocate.f

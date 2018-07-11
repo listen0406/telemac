@@ -106,15 +106,18 @@
       <python>
 def compare_diff_mesh(f1,f2,t_read):
    from os import path, remove, environ, getcwd
-   from parsers import parserSELAFIN
+   try:
+       from formats.SELAFIN import SELAFIN
+   except ImportError:
+       from parsers.parserSELAFIN import SELAFIN
    # read file names
    f1 = f1.split(':')
    file1Path = path.join(getcwd(),f1[0],f1[1])
    f2 = f2.split(':')
    file2Path = path.join(getcwd(),f2[0],f2[1])
    # Open serafin files
-   SerafinFile1 = parserSELAFIN.SELAFIN(file1Path)
-   SerafinFile2 = parserSELAFIN.SELAFIN(file2Path)
+   SerafinFile1 = SELAFIN(file1Path)
+   SerafinFile2 = SELAFIN(file2Path)
    #Read mesh data 1
    NPOIN1 = SerafinFile1.NPOIN2
    X1 = SerafinFile1.MESHX
@@ -139,8 +142,8 @@ def compare_diff_mesh(f1,f2,t_read):
    # Map Mesh 2 on Mesh 1 (we assume Mesh 2 is completely inside Mesh 1)
    elem21 = np.ones(NPOIN2,dtype=int)*np.nan
    lambda21 = np.ones([NPOIN2,3],dtype=float)*np.nan
-   for ip in xrange(NPOIN2) :
-      for i1 in xrange(NELEM1) :
+   for ip in range(NPOIN2) :
+      for i1 in range(NELEM1) :
          n1 = IKLE1[i1,0]
          n2 = IKLE1[i1,1]
          n3 = IKLE1[i1,2]
@@ -158,12 +161,12 @@ def compare_diff_mesh(f1,f2,t_read):
             break
    # compare result files
    all_diff = []
-   for i1 in xrange(np.size(VarName1)):
+   for i1 in range(np.size(VarName1)):
       i2 = SerafinFile2.VARNAMES.index(VarName2[i1])
       var1 = SerafinFile1.getVALUES(t_read1)[i1,:]
       var2 = SerafinFile2.getVALUES(t_read2)[i2,:]
       diff = np.ones(NPOIN2,dtype=int)*np.nan
-      for ip in xrange(NPOIN2) :
+      for ip in range(NPOIN2) :
          if not(np.isnan(elem21[ip])) :
             n1 = IKLE1[elem21[ip],0]
             n2 = IKLE1[elem21[ip],1]
@@ -182,7 +185,7 @@ def printheader(t) :
 def check_fail_diff_mesh(v,eps) :
    if len(v)==len(eps) :
       fail = False
-      for i in xrange(len(v)) :
+      for i in range(len(v)) :
          if abs(v[i])>eps[i] :
             fail = True
       if fail :
@@ -212,7 +215,10 @@ def printvar(v) :
       <python>
 def compare_diff_spe(f1,f2,t_read):
    from os import path, remove, environ, getcwd
-   from parsers import parserSELAFIN
+   try:
+       from formats.SELAFIN import SELAFIN
+   except ImportError:
+       from parsers.parserSELAFIN import SELAFIN
    # read file names
    if ':' in f1 :
       f1 = f1.split(':')
@@ -229,8 +235,8 @@ def compare_diff_spe(f1,f2,t_read):
    else :
       file2Path = path.join(getcwd(),f2)
    # Open serafin files
-   SerafinFile1 = parserSELAFIN.SELAFIN(file1Path)
-   SerafinFile2 = parserSELAFIN.SELAFIN(file2Path)
+   SerafinFile1 = SELAFIN(file1Path)
+   SerafinFile2 = SELAFIN(file2Path)
    #Read mesh data 1
    NPOIN1 = SerafinFile1.NPOIN2
    X1 = SerafinFile1.MESHX
@@ -278,7 +284,7 @@ def compare_diff_spe(f1,f2,t_read):
       print("/!\ The time step read is not the same")
    # compare result files
    all_diff = []
-   for i1 in xrange(np.size(VarName1)):
+   for i1 in range(np.size(VarName1)):
       i2 = i1
       var1 = SerafinFile1.getVALUES(t_read1)[i1,:]
       var2 = SerafinFile2.getVALUES(t_read2)[i2,:]
@@ -293,7 +299,7 @@ def printheader(t) :
 def check_fail_spe(v,eps) :
    if len(v)==len(eps) :
       fail = False
-      for i in xrange(len(v)) :
+      for i in range(len(v)) :
          if abs(v[i])>eps[i] :
             fail = True
       if fail :
@@ -356,7 +362,7 @@ def write_table(TabName,HeaderNames,VarList,eps) :
    var_names = []
    var_diff = []
    n_names = 0
-   for i_var in xrange(n_var) :
+   for i_var in range(n_var) :
       var_names.append(VarList[i_var].names)
       if np.size(var_names[i_var]) <![CDATA[>]]> n_names :
          n_names = np.size(var_names[i_var])
@@ -373,7 +379,7 @@ def write_table(TabName,HeaderNames,VarList,eps) :
    TabNames = var_names[0]
    TabArray = np.ones([n_var,n_names])*np.nan
    TabCol = 'c'
-   for i_var in xrange(n_var) :
+   for i_var in range(n_var) :
       TabArray[i_var,:] = var_diff[i_var]
       TabCol += 'c'
    TabCol += 'c'
@@ -382,18 +388,18 @@ def write_table(TabName,HeaderNames,VarList,eps) :
    w_file.write('\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s}\n' % (TabCol))
    w_file.write('\\toprule\n')
    w_file.write('\\toprule\n')
-   for i_h in xrange(len(HeaderNames)) :
+   for i_h in range(len(HeaderNames)) :
       w_file.write(' <![CDATA[&]]> \\multicolumn{2}{c}{\\textbf{ %s }}' % (HeaderNames[i_h]))
    w_file.write(' <![CDATA[&]]> \\multirow{2}{*}{\\textbf{ eps }}')
    w_file.write(' \\\\\n')
-   for i_h in xrange(len(HeaderNames)) :
+   for i_h in range(len(HeaderNames)) :
       w_file.write(' <![CDATA[&]]> \\textbf{scalar} <![CDATA[&]]> \\textbf{2 proc}')
    w_file.write(' <![CDATA[&]]> \\\\\n')
    w_file.write('\\midrule\n')
    # Write data
-   for i_name in xrange(n_names) :
+   for i_name in range(n_names) :
       w_file.write(TabNames[i_name])
-      for i_var in xrange(n_var) :
+      for i_var in range(n_var) :
          if abs(TabArray[i_var,i_name]) <![CDATA[>]]> eps[i_name] :
             w_file.write(' <![CDATA[&]]> {\\color{PantoneRed} %.3g}' % (TabArray[i_var,i_name]))
          else :
@@ -426,7 +432,10 @@ def printvar(v) :
       <python>
 def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    from os import path, environ, stat, mkdir, getcwd
-   from parsers import parserSELAFIN
+   try:
+       from formats.SELAFIN import SELAFIN
+   except ImportError:
+       from parsers.parserSELAFIN import SELAFIN
    import matplotlib.pyplot as plt
    # read file names
    fserafin = []
@@ -436,7 +445,7 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
          FilePath = path.join(getcwd(),file[0],file[1])
       else :
          FilePath = path.join(getcwd(),file)
-      fserafin.append(parserSELAFIN.SELAFIN(FilePath))
+      fserafin.append(SELAFIN(FilePath))
    # Read mesh componenents
    NPOIN = []
    X = []
@@ -446,7 +455,7 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    VarName = []
    VarUnits = []
    t_series = []
-   for i in xrange(len(fnames)) :
+   for i in range(len(fnames)) :
       NPOIN.append(fserafin[i].NPOIN2)
       X.append(fserafin[i].MESHX)
       Y.append(fserafin[i].MESHY)
@@ -459,7 +468,7 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    min_x = np.inf
    max_x = -np.inf
    it_plot=[]
-   for i in xrange(len(fnames)) :
+   for i in range(len(fnames)) :
       if min_x > np.min(X[i]) :
          min_x = np.min(X[i])
       if max_x <![CDATA[<]]> np.max(X[i]) :
@@ -474,12 +483,12 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    p_elem = []
    p_lambda = []
    vp = []
-   for i in xrange(len(fnames)) :
+   for i in range(len(fnames)) :
       print("          - Cross section plotted for file: %s" % (fnames[i]))
       p_elem.append(np.ones(np.size(x_plot),dtype=int)*np.nan)
       p_lambda.append(np.ones([np.size(x_plot),3],dtype=float)*np.nan)
-      for ip in xrange(np.size(x_plot)) :
-         for ie in xrange(NELEM[i]) :
+      for ip in range(np.size(x_plot)) :
+         for ie in range(NELEM[i]) :
             n1 = IKLE[i][ie,0]
             n2 = IKLE[i][ie,1]
             n3 = IKLE[i][ie,2]
@@ -494,10 +503,10 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
                p_lambda[i][ip,2] = det3/detJ
                break
       vp.append(np.ones([np.size(x_plot),len(pvar)],dtype=float)*np.nan)
-      for ivar in xrange(len(pvar)) :
+      for ivar in range(len(pvar)) :
          iv = VarName[i].index(pvar[ivar])
          var = fserafin[i].getVALUES(it_plot[i])[iv,:]
-         for ip in xrange(np.size(x_plot)) :
+         for ip in range(np.size(x_plot)) :
             if not(np.isnan(p_elem[i][ip])) :
                n1 = IKLE[i][p_elem[i][ip],0]
                n2 = IKLE[i][p_elem[i][ip],1]
@@ -510,12 +519,12 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
       stat(path.join(getcwd(),'img'))
    except:
       mkdir(path.join(getcwd(),'img'))
-   for ivar in xrange(len(pvar)) :
+   for ivar in range(len(pvar)) :
       iv = VarName[0].index(pvar[ivar])
       fig = plt.figure(pvar[ivar])
       plt.ylabel('%s (%s)' % (VarName[0][iv].strip(),VarUnits[0][iv].strip()))
       plt.xlabel('X (m)')
-      for i in xrange(len(fnames)) :
+      for i in range(len(fnames)) :
          if 'ref' in fnames[i] :
             #plt.plot(x_plot,vp[i][:,ivar],'o',markerfacecolor='none')
             plt.plot(x_plot,vp[i][:,ivar],'+', mew=2, ms=8)

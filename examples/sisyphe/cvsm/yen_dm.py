@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """Provides a function to plot the validation example for YEN from Telemac csv-files
 
-We use the python built in csv-reader. There is no CSV standard we asume that there 
+We use the python built in csv-reader. There is no CSV standard we asume that there
 is a Telemac standard
 
-Please notice: 
-    - The following lines are needed on a server without graphical screen  
+Please notice:
+    - The following lines are needed on a server without graphical screen
         import matplotlib as mpl
         mpl.use('Agg')
 
@@ -16,7 +16,7 @@ from os import getcwd,path,sep
 import sys
 import csv
 import numpy as np
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 
 ################################################################################
@@ -32,7 +32,7 @@ for i in range(len(pathsplit)):
         break
     if len(pathsplit[i]) > 0:
         pytelpath = path.join(pytelpath,pathsplit[i])
- 
+
 pytelpath = path.join(pytelpath,'scripts','python27')
 sys.path.append(pytelpath)
 
@@ -43,7 +43,10 @@ sys.path.append("/lustre/sw/apps/telemac/arrowana/scripts/python27")
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-import parsers.parserSELAFIN as parserSlf
+try:
+    from formats.SELAFIN import SELAFIN
+except ImportError:
+    from parsers.parserSELAFIN import SELAFIN
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"
@@ -74,9 +77,9 @@ if __name__ == "__main__":
    # factor is used for scaling (evolution/h0_factor = evolutionCut)
    # See the paper of Yen et al. 1995
    #########################################################################
-    
+
    selafinfile = sys.argv[1]
-   slf = parserSlf.SELAFIN(selafinfile) 
+   slf = SELAFIN(selafinfile)
    mesh = np.array(slf.IKLE3)
    triang = tri.Triangulation(slf.MESHX,slf.MESHY,mesh)
    timePos = len(slf.tags["times"]) -1
@@ -91,8 +94,8 @@ if __name__ == "__main__":
    # Read the reference file
    #
    #########################################################################
-    
-   #load profile 90 
+
+   #load profile 90
    # simulation must be multiplied by 1000 for mm
    data_profile_90 =  np.genfromtxt("yen_90profilexy-dm.dat",names=["x","y","z"])
    profileRef90X = data_profile_90["x"]

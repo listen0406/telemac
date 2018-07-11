@@ -57,7 +57,7 @@ COUPLING WITH : 'SISYPHE'
 COUPLING PERIOD FOR SISYPHE= 1
 /
 COMPUTATION CONTINUED : YES
-/ pour avoir les mêmes pas de temps que pour les sorties Sisyphe
+/ pour avoir les memes pas de temps que pour les sorties Sisyphe
 /  -- >REMISE A ZERO DU TEMPS = YES
 /
 / ENTREE - SORTIES

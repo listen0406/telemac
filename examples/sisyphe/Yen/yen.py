@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 """Provides a function to plot the validation example for YEN from Telemac csv-files
 
-We use the python built in csv-reader. There is no CSV standard we asume that there 
+We use the python built in csv-reader. There is no CSV standard we asume that there
 is a Telemac standard
 
-Please notice: 
+Please notice:
     - The evolution must be devided by 0.0544
-    - The following lines are needed on a server without graphical screen  
+    - The following lines are needed on a server without graphical screen
         import matplotlib as mpl
         mpl.use('Agg')
 
@@ -17,7 +17,7 @@ from os import getcwd,path,sep
 import sys
 import csv
 import numpy as np
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 
 ################################################################################
@@ -33,7 +33,7 @@ for i in range(len(pathsplit)):
         break
     if len(pathsplit[i]) > 0:
         pytelpath = path.join(pytelpath,pathsplit[i])
- 
+
 pytelpath = path.join(pytelpath,'scripts','python27')
 sys.path.append(pytelpath)
 
@@ -44,7 +44,10 @@ sys.path.append(pytelpath)
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-import parsers.parserSELAFIN as parserSlf
+try:
+    from formats.SELAFIN import SELAFIN
+except ImportError:
+    from parsers.parserSELAFIN import SELAFIN
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"
@@ -75,9 +78,9 @@ if __name__ == "__main__":
    # factor is used for scaling (evolution/h0_factor = evolutionCut)
    # See the paper of Yen et al. 1995
    #########################################################################
-    
+
    selafinfile = sys.argv[1]
-   slf = parserSlf.SELAFIN(selafinfile) 
+   slf = SELAFIN(selafinfile)
    mesh = np.array(slf.IKLE3)
    triang = tri.Triangulation(slf.MESHX,slf.MESHY,mesh)
    timePos = len(slf.tags["times"]) -1
@@ -93,8 +96,8 @@ if __name__ == "__main__":
    #
    #########################################################################
    h0_factor = 0.0544
-    
-   #load profile 90 
+
+   #load profile 90
    data_profile_90 =  np.genfromtxt("yen_90profilexy-koor.dat",names=["x","y","z"])
    profileRef90X = data_profile_90["x"]
    profileRef90Y = data_profile_90["y"]
@@ -103,7 +106,7 @@ if __name__ == "__main__":
 
    distance_profile_90 = profileRef90Y - 46.1371
 
-   #load profile 180 
+   #load profile 180
    data_profile_180 =  np.genfromtxt("yen_180profilexy-koor.dat",names=["x","y","z"])
    profileRef180X = data_profile_180["x"]
    profileRef180Y = data_profile_180["y"]

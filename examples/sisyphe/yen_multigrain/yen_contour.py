@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Provides a function to plot a contour plot for the validation example YEN from Telemac 
+"""Provides a function to plot a contour plot for the validation example YEN from Telemac
 
 We use a png file that includes the solution from the original paper.
 
-Please notice: 
+Please notice:
     - The evolution must be devided by 0.0544
-    - The following lines are needed on a server without graphical screen  
+    - The following lines are needed on a server without graphical screen
         import matplotlib as mpl
         mpl.use('Agg')
 
@@ -16,7 +16,7 @@ from os import getcwd,path,sep
 import sys
 import csv
 import numpy as np
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 import matplotlib.image as image
 import matplotlib.patches as patches
@@ -34,7 +34,7 @@ for i in range(len(pathsplit)):
         break
     if len(pathsplit[i]) > 0:
         pytelpath = path.join(pytelpath,pathsplit[i])
- 
+
 pytelpath = path.join(pytelpath,'scripts','python27')
 sys.path.append(pytelpath)
 
@@ -45,7 +45,10 @@ sys.path.append(pytelpath)
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-import parsers.parserSELAFIN as parserSlf
+try:
+    from formats.SELAFIN import SELAFIN
+except ImportError:
+    from parsers.parserSELAFIN import SELAFIN
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"
@@ -74,9 +77,9 @@ if __name__ == "__main__":
    # factor is used for scaling (evolution/h0_factor = evolutionCut)
    # See the paper of Yen et al. 1995
    #########################################################################
-    
+
    selafinfile = sys.argv[1]
-   slf = parserSlf.SELAFIN(selafinfile) 
+   slf = SELAFIN(selafinfile)
    mesh = np.array(slf.IKLE3)
    triang = tri.Triangulation(slf.MESHX,slf.MESHY,mesh)
    timePos = len(slf.tags["times"]) -1
@@ -84,18 +87,18 @@ if __name__ == "__main__":
    values = slf.getVALUES(timePos)
    varPos = getPositionOfVariable(slf.VARNAMES,'EVOLUTION')
    evolution = values[varPos]
-   
+
    #scale evolution
    h0_factor = 0.0544
    evolution = evolution/h0_factor
-   
+
    fig = plt.figure()
    ax=fig.add_subplot(111)
    ax.axis('off')
 
    levels = np.asarray([-0.5,-0.25,0,0.25,0.5])
    triplotcontourf = plt.tricontourf(slf.MESHX,slf.MESHY,mesh,evolution,levels,extend='both',alpha=0.6)
-   
+
    cbar = plt.colorbar()
    cbar.set_label('EVOLUTION')
    #plt.legend()
@@ -103,17 +106,17 @@ if __name__ == "__main__":
    data_xmin =  96.6819 -0.12
    data_xmax =  105.6819 + 0.4
    data_ymin =  42.6371 +1
-   data_ymax =  42.6371 + 1.0    
+   data_ymax =  42.6371 + 1.0
    plt.xlim([data_xmin,data_xmax])
    plt.ylim([data_ymin,data_ymax])
 
 
    title = "EvolutionR05"
    im = image.imread('PaperDataRun5.png')
-   
+
    xmin = data_xmin -0.2
    xmax = data_xmax -0.055
-   
+
    ymin = data_ymin -3.3
    ymax = data_ymax + 3.83
 
@@ -127,5 +130,5 @@ if __name__ == "__main__":
    #plt.close()
    plt.clf()
 
-   
+
 

@@ -74,7 +74,7 @@
 !
 !  EXAMPLE
 !
-!      NOMTAC(1)='TEMPERATURE     ³C              '
+!      NOMTAC(1)='TEMPERATURE     C               '
 !      NOMTAC(2)='SALINITY        G/L             '
 !
 !-----------------------------------------
@@ -91,7 +91,7 @@
 !
 !  EXEMPLE
 !
-!      NOMTAC(1)='TEMPERATURE     ³C              '
+!      NOMTAC(1)='TEMPERATURE     C               '
 !      NOMTAC(2)='SALINITE        G/L             '
 !
 !

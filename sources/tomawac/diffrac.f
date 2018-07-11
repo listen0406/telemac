@@ -269,7 +269,7 @@
           DO IPOIN = 1,NPOIN2
 !           calculate first and second derivative of A ( FFD=A)
 !           note JMH: pour first il y a .FALSE.  !!!
-!                     et seul SCDA(IPOIN,3) est utilisé
+!                     et seul SCDA(IPOIN,3) est utilise
             CALL RPI_INTR(NEIGB,NB_CLOSE,
      &                    RX(1,IPOIN),RY(1,IPOIN),
      &                    RXX(1,IPOIN),RYY(1,IPOIN),

@@ -2,8 +2,8 @@
 """Calculates the spread angle computed with the bottom 0.1 m isolines of near-the-end and last time step
 
 
-Please notice: 
-    - The following lines are needed on a server without graphical screen  
+Please notice:
+    - The following lines are needed on a server without graphical screen
         import matplotlib as mpl
         mpl.use('Agg')
 
@@ -14,7 +14,7 @@ from os import getcwd,path,sep
 import sys
 import csv
 import numpy as np
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 import matplotlib.image as image
 import matplotlib.patches as patches
@@ -33,7 +33,7 @@ for i in range(len(pathsplit)):
         break
     if len(pathsplit[i]) > 0:
         pytelpath = path.join(pytelpath,pathsplit[i])
- 
+
 pytelpath = path.join(pytelpath,'scripts','python27')
 sys.path.append(pytelpath)
 
@@ -42,7 +42,10 @@ sys.path.append(pytelpath)
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-import parsers.parserSELAFIN as parserSlf
+try:
+    from formats.SELAFIN import SELAFIN
+except ImportError:
+    from parsers.parserSELAFIN import SELAFIN
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
 __maintainer__ = "Rebekka Kopmann"
@@ -71,9 +74,9 @@ if __name__ == "__main__":
    # factor is used for scaling (evolution/h0_factor = evolutionCut)
    # See the paper of Yen et al. 1995
    #########################################################################
-    
+
    selafinfile = sys.argv[1]
-   slf = parserSlf.SELAFIN(selafinfile) 
+   slf = SELAFIN(selafinfile)
    mesh = np.array(slf.IKLE3)
    triang = tri.Triangulation(slf.MESHX,slf.MESHY,mesh)
 
@@ -84,8 +87,8 @@ if __name__ == "__main__":
    varPos = getPositionOfVariable(slf.VARNAMES,'BOTTOM')
    bottomEnd = values[varPos]
    t_end =  slf.tags["times"][timePos]
-   t_end = "t = %1.2f h" %(t_end/3600) 
-      
+   t_end = "t = %1.2f h" %(t_end/3600)
+
    #near the end
    near_last_index = 3
    timePos = len(slf.tags["times"]) - near_last_index
@@ -93,14 +96,14 @@ if __name__ == "__main__":
    varPos = getPositionOfVariable(slf.VARNAMES,'BOTTOM')
    bottom = values[varPos]
    t_near_end =  slf.tags["times"][timePos]
-   t_near_end = "t = %1.2f h" %(t_near_end/3600) 
-   
+   t_near_end = "t = %1.2f h" %(t_near_end/3600)
+
 
    fig = plt.figure()
    ax=fig.add_subplot(111)
    #ax.axis('off')
    levels = np.asarray([-0.3,-0.2,-0.1,0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9])
-   
+
 
    #first we extract contour at the end
    triplotcontour = plt.tricontour(slf.MESHX,slf.MESHY,mesh,bottomEnd,levels,extend='both',alpha=0.0)
@@ -123,11 +126,11 @@ if __name__ == "__main__":
       if (xy[1]<minXYEnd[1]):
          minXYEnd[0] = xy[0]
          minXYEnd[1] = xy[1]
- 
-    
 
 
-   #second we extract contour near the end 
+
+
+   #second we extract contour near the end
    triplotcontour = plt.tricontour(slf.MESHX,slf.MESHY,mesh,bottom,levels,extend='both',alpha=0.0)
    print triplotcontour.levels
    level = 4
@@ -147,7 +150,7 @@ if __name__ == "__main__":
    plt.plot(minXYEnd[0],minXYEnd[1],"ko")
    plt.plot([0.0,1000.0],[0.0,0.0],"k-")
    plt.plot([minXY[0],minXYEnd[0]],[minXY[1],minXYEnd[1]],"g-")
-   
+
 
    #line through bottom (a) and bottom end (b)
    a0 = minXY[0]
@@ -184,5 +187,5 @@ if __name__ == "__main__":
    #plt.close()
    plt.clf()
 
-   
+
 

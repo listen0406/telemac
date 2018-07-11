@@ -108,7 +108,7 @@
         A%State = 9                        !> 9 = Action for ever inactive
         CALL InfoMessage( A, m, time )
 !
-        A%TimeStart = A%TimeStart + (24.0D0 * 3600.0D0)    ! ACHTUNG  mor Faktor berücksichtigen
+        A%TimeStart = A%TimeStart + (24.0D0 * 3600.0D0)    ! ACHTUNG  mor Faktor berucksichtigen
         A%TimeEnd   = A%TimeEnd   + (24.0D0 * 3600.0D0)    ! ACHTUNG
         A%State     = 0     !> Status of Action:  0 = not yet active ! ACHTUNG
         A%FirstTimeActive = .TRUE.                         ! ACHTUNG

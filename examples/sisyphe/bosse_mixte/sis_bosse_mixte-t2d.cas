@@ -60,7 +60,7 @@ ZERO = 1e-12
 TETA = 0.5
 /
 /
-/FROTTEMENT calculé par Télémac 2d
+/FROTTEMENT calcule par Telemac 2d
 /------------------------------
 /LOI DE FROTTEMENT SUR LE FOND = 5
 /COEFFICIENT DE FROTTEMENT = 0.00015

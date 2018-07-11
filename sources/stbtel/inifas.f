@@ -31,7 +31,7 @@
 ! !    NRES        ! -->! NUMERO DU CANAL DU FICHIER DE SERAFIN
 ! !    NGEO       ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
 ! !    NLIM      ! -->! NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! ¸    NFO1      ¸ -->! NUMERO DU CANAL DU FICHIER TRIANGLE DE TRIGRID
+! !    NFO1      ! -->! NUMERO DU CANAL DU FICHIER TRIANGLE DE TRIGRID
 ! !                !    !
 ! !  INFO:         !    !
 ! !    LNG         !--> ! LANGUE UTILISEE

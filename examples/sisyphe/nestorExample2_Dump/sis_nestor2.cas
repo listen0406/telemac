@@ -108,13 +108,13 @@ TREATMENT OF FLUXES AT THE BOUNDARIES = 1
  SEDIMENT DENSITY                                  = 2650.
  OPTION FOR THE TREATMENT OF NON ERODABLE BEDS     = 3 / 4  fuer FINITE VOLUME
 /     NONEQUILIBRIUM BED LOAD                           = NO
-/ slope effect: Hangabwärtstriebs (gravitationeller Transport)
+/ slope effect: Hangabwartstriebs (gravitationeller Transport)
  SLOPE EFFECT                                      = YES
 / 1 : Formel von Koch et Flokstra
 / 2 : Formel nach Soulsby
  FORMULA FOR SLOPE EFFECT                       = 2
  FRICTION ANGLE OF THE SEDIMENT                 = 35 /default 40
-/ deviation: Änderung der Richtung des Geschiebetransports 
+/ deviation: Anderung der Richtung des Geschiebetransports 
 / 1: Koch and Flokstra   
 / 2: Talmon et al. 1995
 FORMULA FOR DEVIATION         = 2

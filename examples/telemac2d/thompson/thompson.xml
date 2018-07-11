@@ -10,7 +10,172 @@
       <data title="thompson" author="R.Ata" contact="www.opentelemac.org" />
    </deco>
 
-
+   <deco xref="M_H_contour_3d">
+      <look 
+         cmap="jet"
+         colorbar="True"
+         colorbar_title="Water depth [m]"
+         colorbar_title_fontsize="14"
+         shrink="0.7"
+         orientation="horizontal"
+         pad="0.03"
+         zlim='(0., 5.)'
+         project = "['z']"
+      />
+   </deco>
+   <deco xref="H_contour_3d_0">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 0$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+   <deco xref="H_contour_3d_1">
+     <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 0.4 s"
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+	 />
+   </deco>
+   <deco xref="H_contour_3d_3">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 1.2$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+   <deco xref="H_contour_3d_4">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 1.6$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+   <deco xref="H_contour_3d_5">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 2$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+   <deco xref="H_contour_3d_6">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 2.4$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+   <deco xref="H_contour_3d_7">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 2.8$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+   <deco xref="H_contour_3d_9">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 3.2$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
+      <deco xref="H_contour_3d_-1">
+      <look 
+         aspect="equal" 
+         graph_title="Surface level at $t = 4.0$ s" 
+         fontsize_title='16'
+         label_x='X [m]'
+         fontsize_x='12'
+         label_y='Y [m]'
+         fontsize_y='12'
+         label_z='Z [m]'
+         fontsize_z='12'
+         fontsize_xticks='12'
+         fontsize_yticks='12'
+         fontsize_zticks='12'
+         projection="3d"
+      />
+   </deco>
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment
 -->
@@ -103,25 +268,40 @@
 -->
 <!-- Store variables for error computation
 -->
-   <cast xref="myPlot" config="oneofall" type="2d:" time="[0:-1]" >
-       <a1 vars="d:map" target="1:T2DRES" />
-       <python>
-def plot( data ) :
-    from os import getcwd
-    import mtlplots.myPlot2dPerspective3d
-    from mtlplots.myPlot2dPerspective3d import myPlot2dPerspective3d
-    zlimits=[0.0, 4.5]
-    labels = ["X [m]","Y [m]", "Water depth [m]"]
-    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[0],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
-    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[1],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
-    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[3],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
-    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[4],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
-    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[6],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
-    myPlot2dPerspective3d( data,".", "waterDepth3D" , timeIndexs=[8],nameIndex=0, colorMapFileName='jet', labels=labels, zlimits=zlimits )
-    return [],[],[],[]
-       </python>
-       <myInfo vars="plot( a1 )" />
-   </cast>
+   <plot2d xref="img/WaterDepth_t0_3d" config="oneofall" size="(10;15)" type="p-section" time="[0]" deco="H_contour_3d_0">
+       <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
 
+   <plot2d xref="img/WaterDepth_t1_3d" config="oneofall" size="(10;15)" type="p-section" time="[1]" deco="H_contour_3d_1">
+       <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+
+   <plot2d xref="img/WaterDepth_t3_3d" config="oneofall" size="(10;15)" type="p-section" time="[3]" deco="H_contour_3d_3">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+   
+   <plot2d xref="img/WaterDepth_t4_3d" config="oneofall" size="(10;15)" type="p-section" time="[4]" deco="H_contour_3d_4">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+   
+   <plot2d xref="img/WaterDepth_t5_3d" config="oneofall" size="(10;15)" type="p-section" time="[5]" deco="H_contour_3d_5">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+
+   <plot2d xref="img/WaterDepth_t6_3d" config="oneofall" size="(10;15)" type="p-section" time="[6]" deco="H_contour_3d_6">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+   
+   <plot2d xref="img/WaterDepth_t7_3d" config="oneofall" size="(10;15)" type="p-section" time="[7]" deco="H_contour_3d_7">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+   
+   <plot2d xref="img/WaterDepth_t8_3d" config="oneofall" size="(10;15)" type="p-section" time="[9]" deco="H_contour_3d_9">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>
+
+   <plot2d xref="img/WaterDepth_tf_3d" config="oneofall" size="(10;15)" type="p-section" time="[-1]" deco="H_contour_3d_-1">
+     <layer vars="water depth:map3d" target="1:T2DRES" deco="M_H_contour_3d"/>
+   </plot2d>   
 
 </validation>

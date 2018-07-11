@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+r"""@author TELEMAC-MASCARET Consortium
+
+    @brief Run a converions of mesh files using stbtel
+"""
+# _____          ___________________________________________________
+# ____/ Imports /__________________________________________________/
+#
+# ~~> dependencies towards standard python
+import sys
+from argparse import ArgumentParser
+from formats.convertECMWF import ecmwf2srf, ecmwf2srf_parser
+from formats.convertGEBCO import gebco2srf, gebco2srf_parser
+from formats.convertHYCOM import hycom2srf, hycom2srf_parser
+from formats.convertKenue import kenue2shp, kenue2shp_parser
+from formats.convertToATM import generateATM, generateATM_parser
+from formats.convertToBND import generateBND, generateBND_parser
+from formats.stbtel_converter import run_converter, stbtel_converter_parser
+
+# _____             ________________________________________________
+# ____/ MAIN CALL  /_______________________________________________/
+#
+
+__author__ = "Yoann Audouin"
+__date__ = "$21-Sep-2012 16:51:09$"
+
+def print_actions_help():
+    """ Print help for the list of actions """
+    print(\
+'''\n
+Tools for handling SELAFIN files and TELEMAC binary related in python\n
+Possible actions:\n
+    srf2med    Conversion from serafin (single or double precision) to MED
+    srf2vtk    Conversion from serafin (single or double precision) to VTK
+    med2srf    Conversion from MED to serafin single precision
+    med2srfd    Conversion from MED to serafin double precision
+    ecmwf2srf  Extracting ECMWF data into a serafin-format file
+    gebco2srf  Extracting GEBCO data into a serafin-format file
+    jcope22srf  ???
+    kenue2shp  Convert a Kenue file into a shapefile
+    generateATM  Map weather type data (varying in space and time) contained
+                 into a SELAFIN, onto a SELAFIN file of your choosing
+                 (your MESH).
+    generateBND  A script to map 2D or 3D outter model results, stored as
+                 SELAFIN files, onto the spatially and time varying boundary of
+                 a spatially contained SELAFIN file of your choosing (your
+                 MESH).
+    convertToINI    ???
+    convertToSPE    ???
+    convertToSPG    ???
+    runKenue    ???
+    ''')
+
+def main():
+    """
+    Main function of the converter
+    """
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Reads config file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print('\n\nInterpreting command line options\n'+'~'*72+'\n')
+    action = sys.argv[1]
+
+    parser = ArgumentParser()
+    parser.add_argument("code", default=None, \
+            choices=['srf2med',
+                     'srf2vtk',
+                     'med2srf',
+                     'med2srfd',
+                     'ecmwf2srf',
+                     'gebco2srf',
+                     'hycom2srf',
+                     'jcope22srf',
+                     'kenue2shp',
+                     'generateATM',
+                     'generateBND',
+                    ])
+
+    if action == "ecmwf2srf":
+        parser = ecmwf2srf_parser(parser)
+    elif action == "gebco2srf":
+        parser = gebco2srf_parser(parser)
+    elif action == "hycom2srf":
+        parser = hycom2srf_parser(parser)
+    elif action == "kenue2shp":
+        parser = kenue2shp_parser(parser)
+    elif action == "generateATM":
+        parser = generateATM_parser(parser)
+    elif action == "generateBND":
+        parser = generateBND_parser(parser)
+    elif action in ['srf2med', 'srf2vtk', 'med2srf', 'med2srfd']:
+        parser = stbtel_converter_parser(parser)
+    else:
+        print_actions_help()
+        sys.exit(1)
+
+    options = parser.parse_args()
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    code_name = options.code
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    if code_name == 'ecmwf2srf':
+        ecmwf2srf(options.tfrom, options.tstop, options.blcorner,
+                  options.trcorner, options.dataset, options.stream,
+                  options.root_name)
+    elif code_name == 'gebco2srf':
+        gebco2srf(options.rootName, options.abval, options.beval,
+                  options.axp, options.sph2ll, options.ll2sph,
+                  options.ll2utm, options.utm2ll)
+    elif code_name == 'hycom2srf':
+        hycom2srf(options.tfrom, options.tstop, options.blcorner,
+                  options.trcorner, options.rootName, options.t2d)
+    elif code_name == 'kenue2shp':
+        kenue2shp(options.args)
+    elif code_name == 'generateATM':
+        generateATM(options.geoFile, options.slfFile, options.atmFile,
+                    options.ll2utm)
+    elif code_name == 'generateBND':
+        generateBND(options.cliFile, options.geoFile, options.slfFile,
+                    options.bndFile)
+    elif code_name in ['srf2med', 'srf2vtk', 'med2srf', 'med2srfd']:
+        run_converter(code_name, options.input_file, options.output_file,
+                      options.root_dir, options.bnd_file, options.log_file,
+                      options.ndomains, options.srf_bnd, options.debug)
+    else:
+        print_actions_help()
+
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    print('\n\nMy work is done\n\n')
+
+    sys.exit(0)
+
+if __name__ == "__main__":
+    main()

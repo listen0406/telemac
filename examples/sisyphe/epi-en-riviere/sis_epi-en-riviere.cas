@@ -23,8 +23,8 @@ RESULTS FILE = sis_epi-en-riviere.slf
 / DUREE DU CALCUL
 / --------------
 / le pas de temps sisyphe = pas de temps telemac * periode de couplage
-/ la durée du calcul et le pas de temps des sorties graphiques sont
-/ gouvernés par le fichier cas de télémac
+/ la duree du calcul et le pas de temps des sorties graphiques sont
+/ gouvernes par le fichier cas de telemac
 TIME STEP = 2.5
 /
 / ENTREE-SORTIE

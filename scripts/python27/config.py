@@ -823,11 +823,12 @@ def parseConfig_ValidateTELEMAC(cfg):
    _, examples, _ = walk(val_root).next()
    get,tbr = parseUserModules(cfg,cfgTELEMAC['MODULES'])
    cfgTELEMAC.update({'REBUILD':tbr})
+   # Removing python3 examples folder
+   if 'python3' in examples:
+      examples.remove('python3')
    # Removing python27 from examples if "system" or "python27" are not in cfg
    if not ("system" in cfg['modules'] or "python27" in cfg['modules']):
        examples.remove("python27")
-   if not ("system" in cfg['modules'] or "TelApy" in cfg['modules']):
-       examples.remove("TelApy")
    for mod in list(examples):
       if mod not in get and mod in cfgTELEMAC['MODULES']: examples.remove(mod)
    # Exception for mascaret as it is not in cfgTELEMAC['MODULES']

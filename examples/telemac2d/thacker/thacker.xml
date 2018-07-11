@@ -151,114 +151,115 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
       <TV6 vars="velocity v:line" extract="(0.;1.5)(4.;1.5)" type="1d:v-section" target="11:T2DRES" />
     </cast>
 
+
    <cast xref="plotHistory" config="oneofall" type="2d:" time="[0:-1]" >
        <python>
 def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+   import numpy as np
+   import matplotlib.pyplot as plt
 
-	 nschemes = len(SLs)
-	 t = SLs[0].function[2]
-	 ntimes = len(t)
-	 x = SLs[0].support[:]
-	 npoin = len(x)
+   nschemes = len(SLs)
+   t = SLs[0].function[2]
+   ntimes = len(t)
+   x = SLs[0].support[:]
+   npoin = len(x)
 
-	 #######################NearestPoint######################
-	 xNear = 1000
-	 iNear =  -1
+   #######################NearestPoint######################
+   xNear = 1000
+   iNear =  -1
 
-         for i in range(npoin):
-	     if(np.abs(x[i]-Xs)&#60;np.abs(xNear-Xs)):
-	         xNear = x[i]
-	         iNear = i
+   for i in range(npoin):
+       if(np.abs(x[i]-Xs)&#60;np.abs(xNear-Xs)):
+           xNear = x[i]
+           iNear = i
 
-         #########################################################
+   #########################################################
 
-	 ################## ANALYTICAL SOLUTION###################
-	 def AnalyticalSUV(t,x,y):
-             H0 = 0.1
-             a  = 1.0
-             L  = 4.0
-             GR = 9.81
-             OMEGA = math.sqrt(2*GR*H0)/a
-             ETA = 0.5
-             R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
-             Z = -H0*(1- (R**2)/(a**2))
+   ################## ANALYTICAL SOLUTION###################
+   def AnalyticalSUV(t,x,y):
+      H0 = 0.1
+      a  = 1.0
+      L  = 4.0
+      GR = 9.81
+      OMEGA = math.sqrt(2*GR*H0)/a
+      ETA = 0.5
+      R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+      Z = -H0*(1- (R**2)/(a**2))
 
-             SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
-	     SL = max(SL,Z)
-	     H = max(SL-Z, 0)
-             U = -ETA*OMEGA*math.sin(OMEGA*t)
-             V = ETA*OMEGA*math.cos(OMEGA*t)
-             return SL,H,U,V
-	 #########################################################
+      SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+      SL = max(SL,Z)
+      H = max(SL-Z, 0)
+      U = -ETA*OMEGA*math.sin(OMEGA*t)
+      V = ETA*OMEGA*math.cos(OMEGA*t)
+      return SL,H,U,V
+   #########################################################
 
-	 analytical = np.zeros((ntimes))
-	 for i in range(ntimes):
-	     SL,H,U,V = AnalyticalSUV(t[i],Xs,Ys)
-	     if(Var=="SL"):
-                 analytical[i] = SL
-	     if(Var=="H"):
-                 analytical[i] = H
-	     if(Var=="U"):
-                 analytical[i] = U
-	     if(Var=="V"):
-                 analytical[i] = V
+   analytical = np.zeros((ntimes))
+   for i in range(ntimes):
+       SL,H,U,V = AnalyticalSUV(t[i],Xs,Ys)
+       if(Var=="SL"):
+          analytical[i] = SL
+       if(Var=="H"):
+          analytical[i] = H
+       if(Var=="U"):
+          analytical[i] = U
+       if(Var=="V"):
+          analytical[i] = V
 
-         numerical = np.zeros((nschemes,ntimes))
-	 for s in range(nschemes):
-	     for nt in range(ntimes):
-	         numerical[s,nt]=SLs[s].values[0][nt][0][iNear]
+   numerical = np.zeros((nschemes,ntimes))
+   for s in range(nschemes):
+       for nt in range(ntimes):
+           numerical[s,nt]=SLs[s].values[0][nt][0][iNear]
 
 
-	 ##########################ADIM#################################
-	 H0 = 0.1  #Water elevation
-	 a = 1.  #Diameter of wet circle
-	 L = 4.  #domain length
-	 #Reference velocity
-         GR = 9.81
-         OMEGA = math.sqrt(2*GR*H0)/a
-         ETA = 0.5
-	 U0 = ETA*OMEGA
+   ##########################ADIM#################################
+   H0 = 0.1  #Water elevation
+   a = 1.  #Diameter of wet circle
+   L = 4.  #domain length
+   #Reference velocity
+   GR = 9.81
+   OMEGA = math.sqrt(2*GR*H0)/a
+   ETA = 0.5
+   U0 = ETA*OMEGA
 
-	 T = 4.5 #Period
-	 t[:] = t[:]/T
+   T = 4.5 #Period
+   t[:] = t[:]/T
 
-	 if(Var=="SL" or Var=="H"):
-	     figTitle = Var+"/H0"
-	     analytical[:] = analytical[:]/H0
-	     for s in range(nschemes):
-	         numerical[s,:] = numerical[s,:]/H0
+   if(Var=="SL" or Var=="H"):
+       figTitle = Var+"/H0"
+       analytical[:] = analytical[:]/H0
+       for s in range(nschemes):
+           numerical[s,:] = numerical[s,:]/H0
 
-	 elif(Var=="U" or Var=="V"):
-	     figTitle = Var+"/U0"
-	     analytical[:] = analytical[:]/U0
-	     for s in range(nschemes):
-	         numerical[s,:] = numerical[s,:]/U0
+   elif(Var=="U" or Var=="V"):
+       figTitle = Var+"/U0"
+       analytical[:] = analytical[:]/U0
+       for s in range(nschemes):
+           numerical[s,:] = numerical[s,:]/U0
 
          ###############################################################
 
 
-         clr = ['r','g','y','m','orange','b']
-	 fig = plt.figure()
+   clr = ['r','g','y','m','orange','b']
+   fig = plt.figure()
 
-	 for s in range(nschemes):
-	     plt.plot(t,numerical[s,:],clr[s])
+   for s in range(nschemes):
+       plt.plot(t,numerical[s,:],clr[s])
 
-	 plt.plot(t,analytical,'k--')
-	 plt.legend(legend,fontsize = 18, ncol=3, loc=0, fancybox=True, framealpha=0.5)
+   plt.plot(t,analytical,'k--')
+   plt.legend(legend,fontsize = 18, ncol=3, loc=0, fancybox=True, framealpha=0.5)
 
-	 plt.xlabel("t/T",fontsize = 26)
-	 plt.ylabel(figTitle,fontsize = 26)
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-         plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
+   plt.xlabel("t/T",fontsize = 26)
+   plt.ylabel(figTitle,fontsize = 26)
+   plt.xticks(fontsize = 26)
+   plt.yticks(fontsize = 26)
+   fig.tight_layout()
+   if not path.exists(path.split(figName)[0]):
+      mkdir(path.split(figName)[0])
+   plt.savefig(figName,format='png',dpi=400)
+   plt.clf()
 
-	 return [], [], [], []
+   return [], [], [], []
 
        </python>
 
@@ -282,84 +283,84 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
    <cast xref="plotSL" config="oneofall" type="2d:" time="[-1]" >
        <python>
 def plotSL(SLs,bottom,legend,nt,figName) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(SLs)
-         t  =  SLs[0].function[2][nt]
-	 npoin1d = len(SLs[0].support)
-	 x = np.zeros(npoin1d)
-	 z = np.zeros(npoin1d)
-         yi= 2.0
+    nschemes = len(SLs)
+    t = SLs[0].function[2][nt]
+    npoin1d = len(SLs[0].support)
+    x = np.zeros(npoin1d)
+    z = np.zeros(npoin1d)
+    yi= 2.0
 ######################### ANALYTICAL SOLUTION###########################
-	 def AnalyticalSUV(t,x,y):
-             H0 = 0.1
-             a  = 1.0
-             L  = 4.0
-             GR = 9.81
-             OMEGA = math.sqrt(2*GR*H0)/a
-             ETA = 0.5
-             R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+    def AnalyticalSUV(t,x,y):
+        H0 = 0.1
+        a  = 1.0
+        L  = 4.0
+        GR = 9.81
+        OMEGA = math.sqrt(2*GR*H0)/a
+        ETA = 0.5
+        R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
 
-             SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
-             U = -ETA*OMEGA*math.sin(OMEGA*t)
-             V = ETA*OMEGA*math.cos(OMEGA*t)
-             return SL,U,V
+        SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+        U = -ETA*OMEGA*math.sin(OMEGA*t)
+        V = ETA*OMEGA*math.cos(OMEGA*t)
+        return SL,U,V
 ########################################################################
 
-	 SL = np.zeros((nschemes,npoin1d))
-	 SLanalytical = np.zeros((npoin1d))
+    SL = np.zeros((nschemes,npoin1d))
+    SLanalytical = np.zeros((npoin1d))
 
-	 for s in range(nschemes):
-	     for i in range(npoin1d):
-	         SL[s,i]=SLs[s].values[0][nt][0][i]
+    for s in range(nschemes):
+        for i in range(npoin1d):
+            SL[s,i]=SLs[s].values[0][nt][0][i]
 
-         for i in range(npoin1d):
-	     x[i] = SLs[0].support[i]
-	     z[i] = bottom.values[0][0][0][i]
-             T1,T2,T3 = AnalyticalSUV(t,x[i],yi)
-      	     SLanalytical[i] = max(T1,z[i])
+    for i in range(npoin1d):
+        x[i] = SLs[0].support[i]
+        z[i] = bottom.values[0][0][0][i]
+        T1,T2,T3 = AnalyticalSUV(t,x[i],yi)
+        SLanalytical[i] = max(T1,z[i])
 
-	 ##########################ADIM#################################
-	 H0 = 0.1  #Water elevation
-	 a = 1.  #Diameter of wet circle
-	 L = 4.  #domain length
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
 
-	 z[:] = z[:]/H0
-	 x[:] = x[:]/a
-	 SLanalytical[:] = SLanalytical[:]/H0
-	 for s in range(nschemes):
-	     SL[s,:] = SL[s,:]/H0
+    z[:] = z[:]/H0
+    x[:] = x[:]/a
+    SLanalytical[:] = SLanalytical[:]/H0
+    for s in range(nschemes):
+        SL[s,:] = SL[s,:]/H0
 
-	 ###############################################################
-         clr = ['r','g','y','m','orange','b']
-	 fig = plt.figure()
+    ###############################################################
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
 
-	 for s in range(nschemes):
-	     plt.plot(x,SL[s,:],clr[s])
+    for s in range(nschemes):
+        plt.plot(x,SL[s,:],clr[s])
 
-	 plt.plot(x,z,'k')
-	 plt.legend(legend,fontsize = 20, ncol=3, bbox_to_anchor=(1.01, 1.1)) #loc=2 ncol=2
+    plt.plot(x,z,'k')
+    plt.legend(legend,fontsize = 20, ncol=3, bbox_to_anchor=(1.01, 1.1)) #loc=2 ncol=2
 
-	 #FILLING --------------------------------------------------------
-	 plt.fill_between(x,z,SLanalytical, color="blue", alpha=0.2)
-	 zz = np.zeros((len(z)))
-	 zz[:] = min(z)
-	 plt.fill_between(x,zz,z, color="grey", alpha=0.3)
-	 #END OF FILLING-------------------------------------------------
+    #FILLING
+    plt.fill_between(x,z,SLanalytical, color="blue", alpha=0.2)
+    zz = np.zeros((len(z)))
+    zz[:] = min(z)
+    plt.fill_between(x,zz,z, color="grey", alpha=0.3)
+    #END OF FILLING
 
-	 fig.tight_layout()
-	 plt.ylabel("Elevation/H0",fontsize = 26)
-	 plt.xlabel("X/a",fontsize = 26)
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-	 plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
+    fig.tight_layout()
+    plt.ylabel("Elevation/H0",fontsize = 26)
+    plt.xlabel("X/a",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -395,92 +396,91 @@ def plotSL(SLs,bottom,legend,nt,figName) :
       <bottomMap vars="bottom:map" target="11:T2DRES" type="2d:" />
     </cast>
 
-
     <cast xref="plotPosition" config="oneofall" type="2d:" time="[-1]" >
        <python>
 def plotPosition(Hs,legend, clr, figName):
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(Hs)
-         t  = Hs[0].time
-	 ntimes = len(t)
-	 npoin = len(Hs[0].values[0][0])
-	 x = Hs[0].support[0]
-	 y = Hs[0].support[1]
+    nschemes = len(Hs)
+    t  = Hs[0].time
+    ntimes = len(t)
+    npoin = len(Hs[0].values[0][0])
+    x = Hs[0].support[0]
+    y = Hs[0].support[1]
 
 ######################### ANALYTICAL SOLUTION###########################
-	 def AnalyticalHUV(t,x,y):
-             H0 = 0.1
-             a  = 1.0
-             L  = 4.0
-             GR = 9.81
-             OMEGA = math.sqrt(2*GR*H0)/a
-             ETA = 0.5
-             R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
-             Z = -H0*(1- (R**2)/(a**2))
+    def AnalyticalHUV(t,x,y):
+        H0 = 0.1
+        a  = 1.0
+        L  = 4.0
+        GR = 9.81
+        OMEGA = math.sqrt(2*GR*H0)/a
+        ETA = 0.5
+        R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+        Z = -H0*(1- (R**2)/(a**2))
 
-             SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
-	     SL = max(SL,Z)
-	     H = max(SL-Z, 0)
-             U = -ETA*OMEGA*math.sin(OMEGA*t)
-             V = ETA*OMEGA*math.cos(OMEGA*t)
-             return H,U,V
+        SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+        SL = max(SL,Z)
+        H = max(SL-Z, 0)
+        U = -ETA*OMEGA*math.sin(OMEGA*t)
+        V = ETA*OMEGA*math.cos(OMEGA*t)
+        return H,U,V
 ########################################################################
 
-         numericalPositions = np.zeros((nschemes,ntimes, 2))
-	 analyticalPositions = np.zeros((ntimes, 2))
+    numericalPositions = np.zeros((nschemes,ntimes, 2))
+    analyticalPositions = np.zeros((ntimes, 2))
 
 
-         a  = 1.0
-	 for nt in range(ntimes):
-	     analyticalPositions[nt, 0] = x[0]/a
-	     analyticalPositions[nt, 1] = y[0]/a
-	     T1, T2, T3 = AnalyticalHUV(t[nt],x[0], y[0])
-	     Hmax = T1
-	     for i in range(npoin):
-	         T1, T2, T3 = AnalyticalHUV(t[nt],x[i], y[i])
-	         if(Hmax&#60;T1):
-		     Hmax = T1
-		     analyticalPositions[nt, 0] = x[i]/a
-		     analyticalPositions[nt, 1] = y[i]/a
-             Hmax = -10000
-   	     for s in range(nschemes):
-	         numericalPositions[s,nt, 0] = x[0]/a
-	         numericalPositions[s,nt, 1] = y[0]/a
-		 Hmax = Hs[s].values[nt][0][0]
-	         for i in range(npoin):
-		     if(Hmax&#60;Hs[s].values[nt][0][i]):
-		         Hmax = Hs[s].values[nt][0][i]
-			 numericalPositions[s,nt, 0] = x[i]/a
-			 numericalPositions[s,nt, 1] = y[i]/a
+    a  = 1.0
+    for nt in range(ntimes):
+        analyticalPositions[nt, 0] = x[0]/a
+        analyticalPositions[nt, 1] = y[0]/a
+        T1, T2, T3 = AnalyticalHUV(t[nt],x[0], y[0])
+        Hmax = T1
+        for i in range(npoin):
+            T1, T2, T3 = AnalyticalHUV(t[nt],x[i], y[i])
+            if(Hmax&#60;T1):
+                Hmax = T1
+                analyticalPositions[nt, 0] = x[i]/a
+                analyticalPositions[nt, 1] = y[i]/a
+        Hmax = -10000
+        for s in range(nschemes):
+            numericalPositions[s,nt, 0] = x[0]/a
+            numericalPositions[s,nt, 1] = y[0]/a
+            Hmax = Hs[s].values[nt][0][0]
+            for i in range(npoin):
+                if(Hmax&#60;Hs[s].values[nt][0][i]):
+                    Hmax = Hs[s].values[nt][0][i]
+                    numericalPositions[s,nt, 0] = x[i]/a
+                    numericalPositions[s,nt, 1] = y[i]/a
 
 
-	 #clr = ['r','g','y','m','orange','b']
-	 markers = ['s','*','o','v','s','*']
+    #clr = ['r','g','y','m','orange','b']
+    markers = ['s','*','o','v','s','*']
 
-	 fig = plt.figure()
+    fig = plt.figure()
 
-	 for s in range(nschemes):
-	     plt.plot(numericalPositions[s,:,0],numericalPositions[s,:,1],clr[s])
+    for s in range(nschemes):
+        plt.plot(numericalPositions[s,:,0],numericalPositions[s,:,1],clr[s])
 
 
-	 plt.plot(analyticalPositions[:,0],analyticalPositions[:,1],'k--')
-	 plt.plot(analyticalPositions[0,0],analyticalPositions[0,1],'ko')
+    plt.plot(analyticalPositions[:,0],analyticalPositions[:,1],'k:')
+    plt.plot(analyticalPositions[0,0],analyticalPositions[0,1],'ko')
 
-	 plt.legend(legend,fontsize = 18, ncol=2, loc=0, fancybox=True, framealpha=0.5)
+    plt.legend(legend,fontsize = 18, ncol=2, loc=0, fancybox=True, framealpha=0.5)
 
-	 plt.xlabel("X/a",fontsize = 26)
-	 plt.ylabel("Y/a",fontsize = 26)
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-	 plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
+    plt.xlabel("X/a",fontsize = 26)
+    plt.ylabel("Y/a",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -502,107 +502,106 @@ def plotPosition(Hs,legend, clr, figName):
    <cast xref="errorHUV" config="oneofall" type="2d:" time="[-1]" >
        <python>
 def errorHUV(Hs,Var,nt,ErrFileName,fileStatus) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(Hs)
-         t  = Hs[0].time[nt]
-	 npoin = len(Hs[0].values[0][0])
-	 x = np.zeros(npoin)
-	 y = np.zeros(npoin)
+    nschemes = len(Hs)
+    t  = Hs[0].time[nt]
+    npoin = len(Hs[0].values[0][0])
+    x = np.zeros(npoin)
+    y = np.zeros(npoin)
 
 ######################### ANALYTICAL SOLUTION###########################
-	 def AnalyticalHUV(t,x,y):
-             H0 = 0.1
-             a  = 1.0
-             L  = 4.0
-             GR = 9.81
-             OMEGA = math.sqrt(2*GR*H0)/a
-             ETA = 0.5
-             R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
-             Z = -H0*(1- (R**2)/(a**2))
+    def AnalyticalHUV(t,x,y):
+        H0 = 0.1
+        a  = 1.0
+        L  = 4.0
+        GR = 9.81
+        OMEGA = math.sqrt(2*GR*H0)/a
+        ETA = 0.5
+        R=math.sqrt((x-L/2.)**2 + (y-L/2.)**2)
+        Z = -H0*(1- (R**2)/(a**2))
 
-             SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
-	     SL = max(SL,Z)
-	     H = max(SL-Z, 0)
-             U = -ETA*OMEGA*math.sin(OMEGA*t)
-             V = ETA*OMEGA*math.cos(OMEGA*t)
-             return H,U,V
+        SL = (ETA*H0/a**2)*( 2*(x-L/2.)*math.cos(OMEGA*t) + 2*(y-L/2.)*math.sin(OMEGA*t) -ETA)
+        SL = max(SL,Z)
+        H = max(SL-Z, 0)
+        U = -ETA*OMEGA*math.sin(OMEGA*t)
+        V = ETA*OMEGA*math.cos(OMEGA*t)
+        return H,U,V
 ########################################################################
 
-         H = np.zeros((nschemes,npoin))
-	 Hanalytical = np.zeros((npoin))
+    H = np.zeros((nschemes,npoin))
+    Hanalytical = np.zeros((npoin))
 
-	 for s in range(nschemes):
-	     for i in range(npoin):
-	         H[s,i]=Hs[s].values[nt][0][i]
+    for s in range(nschemes):
+        for i in range(npoin):
+            H[s,i]=Hs[s].values[nt][0][i]
 
-	 for i in range(npoin):
-	     x[i] = Hs[0].support[0][i]
-	     y[i] = Hs[0].support[1][i]
-             T1,T2,T3 = AnalyticalHUV(t,x[i],y[i])
-	     if(Var=="H"):
-                 Hanalytical[i] = T1
-	     if(Var=="U"):
-                 Hanalytical[i] = T2
-	     if(Var=="V"):
-                 Hanalytical[i] = T3
+    for i in range(npoin):
+        x[i] = Hs[0].support[0][i]
+        y[i] = Hs[0].support[1][i]
+        T1,T2,T3 = AnalyticalHUV(t,x[i],y[i])
+        if(Var=="H"):
+            Hanalytical[i] = T1
+        if(Var=="U"):
+            Hanalytical[i] = T2
+        if(Var=="V"):
+            Hanalytical[i] = T3
 
-	 errL1 = np.zeros((nschemes))
-	 errL2 = np.zeros((nschemes))
-	 errLinf = np.zeros((nschemes))
+    errL1 = np.zeros((nschemes))
+    errL2 = np.zeros((nschemes))
+    errLinf = np.zeros((nschemes))
 
-	 #Denominateurs
-	 errL1Denom = np.zeros((nschemes))
-	 errL2Denom = np.zeros((nschemes))
-	 errLinfDenom = np.zeros((nschemes))
+    #Denominateurs
+    errL1Denom = np.zeros((nschemes))
+    errL2Denom = np.zeros((nschemes))
+    errLinfDenom = np.zeros((nschemes))
 
-	 #Erreur relative
-	 errL1Relative = np.zeros((nschemes))
-	 errL2Relative = np.zeros((nschemes))
-	 errLinfRelative = np.zeros((nschemes))
+    #Erreur relative
+    errL1Relative = np.zeros((nschemes))
+    errL2Relative = np.zeros((nschemes))
+    errLinfRelative = np.zeros((nschemes))
 
-	 for s in range(nschemes):
-	     compteur = 0
-	     errL1[s] = 0.
-	     errL2[s] = 0.
-	     errLinf[s] = -100.
-	     errL1Denom[s] = 0.
-	     errL2Denom[s] = 0.
-	     errLinfDenom[s] = -100.
-	     for i in range(npoin):
-	         errL1[s] += np.abs(Hanalytical[i] - H[s,i])
-		 errL2[s] += np.abs(Hanalytical[i] - H[s,i])**2
-		 errLinf[s] = max(errLinf[s],np.abs(Hanalytical[i] - H[s,i]))
+    for s in range(nschemes):
+        compteur = 0
+        errL1[s] = 0.
+        errL2[s] = 0.
+        errLinf[s] = -100.
+        errL1Denom[s] = 0.
+        errL2Denom[s] = 0.
+        errLinfDenom[s] = -100.
+        for i in range(npoin):
+            errL1[s] += np.abs(Hanalytical[i] - H[s,i])
+            errL2[s] += np.abs(Hanalytical[i] - H[s,i])**2
+            errLinf[s] = max(errLinf[s],np.abs(Hanalytical[i] - H[s,i]))
 
-	         #Denominateurs
-		 errL1Denom[s] += np.abs(Hanalytical[i])
-		 errL2Denom[s] += np.abs(Hanalytical[i])**2
-		 errLinfDenom[s] = max(errLinfDenom[s], np.abs(Hanalytical[i]))
+            #Denominateurs
+            errL1Denom[s] += np.abs(Hanalytical[i])
+            errL2Denom[s] += np.abs(Hanalytical[i])**2
+            errLinfDenom[s] = max(errLinfDenom[s], np.abs(Hanalytical[i]))
 
-	     errL1[s] = errL1[s]/npoin
-	     errL2[s] = np.sqrt(errL2[s]/npoin)
+        errL1[s] = errL1[s]/npoin
+        errL2[s] = np.sqrt(errL2[s]/npoin)
 
-	     errL1Denom[s] = errL1Denom[s]/npoin
-	     errL2Denom[s] = np.sqrt(errL2Denom[s]/npoin)
+        errL1Denom[s] = errL1Denom[s]/npoin
+        errL2Denom[s] = np.sqrt(errL2Denom[s]/npoin)
 
-	     errL1Relative[s] = errL1[s]/errL1Denom[s]
-	     errL2Relative[s] = errL2[s]/errL2Denom[s]
-	     errLinfRelative[s] = errLinf[s]/errLinfDenom[s]
+        errL1Relative[s] = errL1[s]/errL1Denom[s]
+        errL2Relative[s] = errL2[s]/errL2Denom[s]
+        errLinfRelative[s] = errLinf[s]/errLinfDenom[s]
 
 
-	 ErrFile = file(ErrFileName, fileStatus)
-	 ErrFile.write('%10.3e' % errL2Relative[0])
-	 for s in range(1,nschemes-1):
-	     ErrFile.write('&amp; %10.3e' % errL2Relative[s])
-	 ErrFile.write('&amp; %10.3e \\\\ \n' % errL2Relative[nschemes-1])
-	 return [], [], [], []
+    ErrFile = open(ErrFileName, fileStatus)
+    ErrFile.write('%10.3e' % errL2Relative[0])
+    for s in range(1,nschemes-1):
+        ErrFile.write('&amp; %10.3e' % errL2Relative[s])
+    ErrFile.write('&amp; %10.3e \\\\ \n' % errL2Relative[nschemes-1])
+    return [], [], [], []
 
 
        </python>
 
-       <errorH0 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 0,'ErrNumH.txt','w')" />
-       <errorH1 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 1,'ErrNumH.txt','a')" />
+       <errorH1 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 1,'ErrNumH.txt','w')" />
        <errorH2 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 2,'ErrNumH.txt','a')" />
        <errorH3 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 3,'ErrNumH.txt','a')" />
        <errorH4 vars="errorHUV([H1,H2,H3,H4,H5,H6],'H', 4,'ErrNumH.txt','a')" />
@@ -639,52 +638,54 @@ def errorHUV(Hs,Var,nt,ErrFileName,fileStatus) :
    <cast xref="plotError" config="oneofall" type="2d:" time="[-1]" >
        <python>
 def plotError(ErrFileName, legend, figName) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import codecs
 
-	 nschemes = 6
-	 ntimes = 11 -1 #half minus first
-	 t = np.zeros((ntimes))
-	 t[0] = 0.5
-	 dtGraph = 0.5
-	 for i in range(1,ntimes):
-	     t[i] = t[i-1] + dtGraph
+    nschemes = 6
+    ntimes = 10
 
-	 stringERR = np.loadtxt(ErrFileName,dtype='string')
+    t = np.zeros((ntimes))
+    t[0] = 0.5
+    dtGraph = 0.5
+    for i in range(1,ntimes):
+        t[i] = t[i-1] + dtGraph
 
-	 ERR = np.zeros((ntimes,nschemes))
-	 for i in range(ntimes):
-     	     for j in range(nschemes):
-	         ERR[i,j] = float(stringERR[i][j].replace('&#38;',''))
+    with codecs.open(ErrFileName, 'r', encoding="utf-8") as stringERR:
+        ERR = np.zeros((ntimes,nschemes))
+        for i, line in enumerate(stringERR.readlines()):
+            for j, col in enumerate(line.split()[:-1]):
+                error = float(col.strip("&#38;"))
+                ERR[i,j] = error
 
-	 ##########################ADIM#################################
-	 H0 = 0.1  #Water elevation
-	 a = 1.  #Diameter of wet circle
-	 L = 4.  #domain length
-	 T = 4.5 #Period
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+    T = 4.5 #Period
 
-	 t[:] = t[:]/T
+    t[:] = t[:]/T
 
-	 ###############################################################
-         clr = ['r','g','y','m','orange','b']
-	 fig = plt.figure()
+    ###############################################################
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
 
-	 for s in range(nschemes):
-	     plt.plot(t,ERR[:,s],clr[s])
+    for s in range(nschemes):
+        plt.plot(t,ERR[:,s],clr[s])
 
-	 plt.legend(legend,ncol=3,bbox_to_anchor=(1., 1.), fontsize = 20, fancybox=True, framealpha=0.5)
+    plt.legend(legend,ncol=3,bbox_to_anchor=(1., 1.), fontsize = 20, fancybox=True, framealpha=0.5)
 
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
-	 plt.xlabel("t/T",fontsize = 26)
-	 plt.ylabel("Relative error",fontsize = 26)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-	 plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylabel("Relative error",fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
 
-	 return [], [], [], []
+    return [], [], [], []
        </python>
        <plotErrorH1 vars="plotError('ErrNumH.txt',['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/ErrHTime.png')" />
        <plotErrorU1 vars="plotError('ErrNumU.txt',['CHAR','NERD','ERIA','KIN1','HLLC','WAF'],'img/ErrUTime.png')" />
@@ -699,59 +700,59 @@ def plotError(ErrFileName, legend, figName) :
        <python>
 
 def simuTime(RFOs,P_RFOs,outFile) :
-         import numpy as np
-	 import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 Nschemes =  len(RFOs)
-         SeqTime = []
-	 ParTime = []
-	 fSeq = []
-	 fPar = []
-	 for ff in range(Nschemes):
-	     if(RFOs[ff]==''):
-	         fSeq.append('')
-	     else:
-	         fSeq.append(open(RFOs[ff],"r"))
-	     if(P_RFOs[ff]==''):
-	         fPar.append('')
-	     else:
-	         fPar.append(open(P_RFOs[ff],"r"))
+    Nschemes =  len(RFOs)
+    SeqTime = []
+    ParTime = []
+    fSeq = []
+    fPar = []
+    for ff in range(Nschemes):
+        if(RFOs[ff]==''):
+            fSeq.append('')
+        else:
+            fSeq.append(open(RFOs[ff],"r"))
+        if(P_RFOs[ff]==''):
+            fPar.append('')
+        else:
+            fPar.append(open(P_RFOs[ff],"r"))
 
-	 for ff in range(Nschemes):
-	     if(fSeq[ff]==''):
-	         SeqTime.append('-')
-	     else:
-	         for line in fSeq[ff]:
-	             if(line.startswith(" ELAPSE")):
-                         SeqTime.append(line.split(":")[-1])
-                 fSeq[ff].close()
+    for ff in range(Nschemes):
+        if(fSeq[ff]==''):
+            SeqTime.append('-')
+        else:
+            for line in fSeq[ff]:
+                if(line.startswith(" ELAPSE")):
+                    SeqTime.append(line.split(":")[-1])
+            fSeq[ff].close()
 
-  	     if(fPar[ff]==''):
-	         ParTime.append('-')
-	     else:
-	         for line in fPar[ff]:
-	             if(line.startswith(" ELAPSE")):
-                         ParTime.append(line.split(":")[-1])
+        if(fPar[ff]==''):
+            ParTime.append('-')
+        else:
+            for line in fPar[ff]:
+                if(line.startswith(" ELAPSE")):
+                    ParTime.append(line.split(":")[-1])
 
-	         fPar[ff].close()
-
-
-	 #Write in Out file
-	 f = file(outFile,"w")
-
-         f.write(SeqTime[0].split("H")[-1])
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
-         f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+            fPar[ff].close()
 
 
-	 f.write(ParTime[0].split("H")[-1])
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; ' + (ParTime[n].split("H")[-1]))
-         f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+    #Write in Out file
+    f = open(outFile,"w")
 
-	 f.close
-	 return [], [], [], []
+    f.write(SeqTime[0].split("H")[-1])
+    for n in range(1,Nschemes-1):
+        f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
+    f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+
+
+    f.write(ParTime[0].split("H")[-1])
+    for n in range(1,Nschemes-1):
+        f.write('&amp; ' + (ParTime[n].split("H")[-1]))
+    f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+
+    f.close
+    return [], [], [], []
 
 
        </python>
@@ -791,51 +792,51 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <python>
 
 def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
-         import numpy as np
-         import matplotlib.pyplot as plt
-	 import math
-	 masses = np.genfromtxt(massFile)
-	 npoin = len(newVar.values[0][0])
-	 errL1 = 0.
-	 errL2 = 0.
-	 errLinf = -100.
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import math
+    masses = np.genfromtxt(massFile)
+    npoin = len(newVar.values[0][0])
+    errL1 = 0.
+    errL2 = 0.
+    errLinf = -100.
 
-	 #Denominateurs
-	 errL1Denom = 0.
-	 errL2Denom = 0.
-	 errLinfDenom = 0.
+    #Denominateurs
+    errL1Denom = 0.
+    errL2Denom = 0.
+    errLinfDenom = 0.
 
-	 #Masse
-	 masseSum = 0.
+    #Masse
+    masseSum = 0.
 
-	 for i in range(npoin):
-	     errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
-	     errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
-	     errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
+    for i in range(npoin):
+        errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
+        errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
+        errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
 
-	     #Denominateurs
-	     errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
-	     errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
-	     errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
+        #Denominateurs
+        errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
+        errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
+        errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
 
-	     #MASSE
-	     masseSum+= masses[i]
+        #MASSE
+        masseSum+= masses[i]
 
-	 errL1 = errL1/masseSum
-	 errL2 = np.sqrt(errL2/masseSum)
+    errL1 = errL1/masseSum
+    errL2 = np.sqrt(errL2/masseSum)
 
-	 errL1Denom = errL1Denom/masseSum
-	 errL2Denom = np.sqrt(errL2Denom/masseSum)
+    errL1Denom = errL1Denom/masseSum
+    errL2Denom = np.sqrt(errL2Denom/masseSum)
 
-	 errL1Relative = errL1/errL1Denom
-	 errL2Relative = errL2/errL2Denom
-	 errLinfRelative = errLinf/errLinfDenom
+    errL1Relative = errL1/errL1Denom
+    errL2Relative = errL2/errL2Denom
+    errLinfRelative = errLinf/errLinfDenom
 
-	 ErrFile = file(ErrFileName, fileStatus)
-	 ErrFile.write('%10.3e' % errL1Relative)
-	 ErrFile.write('&amp; %10.3e' % errL2Relative)
-	 ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
-	 return [], [], [], []
+    ErrFile = open(ErrFileName, fileStatus)
+    ErrFile.write('%10.3e' % errL1Relative)
+    ErrFile.write('&amp; %10.3e' % errL2Relative)
+    ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
+    return [], [], [], []
 
 
        </python>
@@ -863,71 +864,71 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
        <python>
 
 def volumeCons(RFOs,outFile) :
-         import numpy as np
-	 import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 Nschemes = len(RFOs)
-	 Ntimes = 21
-         Times = []
-         Volumes = []
-	 RelativeErr = np.zeros((Nschemes))
-	 VolumeLost = np.zeros((Nschemes))
-	 fIn = []
-	 for ff in range(Nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+    Nschemes = len(RFOs)
+    Ntimes = 21
+    Times = []
+    Volumes = []
+    RelativeErr = np.zeros((Nschemes))
+    VolumeLost = np.zeros((Nschemes))
+    fIn = []
+    for ff in range(Nschemes):
+        fIn.append(open(RFOs[ff],"r"))
 
-	 for ff in range(Nschemes):
-	     startSave = 0
-	     while(startSave == 0):
-	         line=fIn[ff].readline()
-                 if(line.startswith(" VOLUMES")):
-	             startSave = 1
+    for ff in range(Nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" VOLUMES")):
+                startSave = 1
 
-             line = fIn[ff].readline()
-	     Volumes.append([])
-	     while(line.startswith("TIME")):
-	         dataString = line.split()
-	         volumeString = dataString[-2]
-		 Volumes[ff].append(float(volumeString))
-		 line = fIn[ff].readline()
+        line = fIn[ff].readline()
+        Volumes.append([])
+        while(line.startswith("TIME")):
+            dataString = line.split()
+            volumeString = dataString[-2]
+            Volumes[ff].append(float(volumeString))
+            line = fIn[ff].readline()
 
-	     VolumeLost[ff] = float(line.split()[-1])
+        VolumeLost[ff] = float(line.split()[-1])
 
-	     line = fIn[ff].readline()
-             RelativeErr[ff] = float(line.split()[-1])
+        line = fIn[ff].readline()
+        RelativeErr[ff] = float(line.split()[-1])
 
-	     fIn[ff].close()
+        fIn[ff].close()
 
-	 #Write in Out file
-	 f = file(outFile,"w")
+    #Write in Out file
+    f = open(outFile,"w")
 
-	 f.write('%.2E ' % (VolumeLost[0]))
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; %.2E ' % (VolumeLost[n]))
-	 f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
+    f.write('%.2E ' % (VolumeLost[0]))
+    for n in range(1,Nschemes-1):
+        f.write('&amp; %.2E ' % (VolumeLost[n]))
+    f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
 
-	 #WRITE RELATIVE ERRORS COLORED
-	 if(RelativeErr[0]&#60;0):
-	     charColor = '{\color{red} %.2E}'
-	 else:
-	     charColor = '{\color{blue} %.2E}'
-	 f.write(charColor % RelativeErr[0])
+    #WRITE RELATIVE ERRORS COLORED
+    if(RelativeErr[0]&#60;0):
+        charColor = '{\color{red} %.2E}'
+    else:
+        charColor = '{\color{blue} %.2E}'
+    f.write(charColor % RelativeErr[0])
 
-         for n in range(1,Nschemes-1):
-	     if(RelativeErr[n]&#60;0):
-	         charColor = '&amp; {\color{red} %.2E}'
-	     else:
-	         charColor = '&amp; {\color{blue} %.2E}'
-	     f.write(charColor % RelativeErr[n])
+    for n in range(1,Nschemes-1):
+        if(RelativeErr[n]&#60;0):
+            charColor = '&amp; {\color{red} %.2E}'
+        else:
+            charColor = '&amp; {\color{blue} %.2E}'
+        f.write(charColor % RelativeErr[n])
 
-	 if(RelativeErr[Nschemes-1]&#60;0):
-	     charColor = '&amp; {\color{red} %.2E} \n'
-	 else:
-	     charColor = '&amp; {\color{blue} %.2E} \n'
-	 f.write(charColor % RelativeErr[Nschemes-1])
+    if(RelativeErr[Nschemes-1]&#60;0):
+        charColor = '&amp; {\color{red} %.2E} \n'
+    else:
+        charColor = '&amp; {\color{blue} %.2E} \n'
+    f.write(charColor % RelativeErr[Nschemes-1])
 
-	 f.close
-	 return [], [], [], []
+    f.close
+    return [], [], [], []
 
 
        </python>
@@ -946,69 +947,69 @@ def volumeCons(RFOs,outFile) :
        <python>
 
 def VolTime(RFOs,legend,figName) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(RFOs)
+    nschemes = len(RFOs)
 
-	 #PARAM
-	 ntimes = 20
-	 t = np.zeros((ntimes))
-	 t[0] = 0.
-	 dtGraph = 0.5
-	 for i in range(1,ntimes):
-	     t[i] = t[i-1] + dtGraph
+    #PARAM
+    ntimes = 20
+    t = np.zeros((ntimes))
+    t[0] = 0.
+    dtGraph = 0.5
+    for i in range(1,ntimes):
+        t[i] = t[i-1] + dtGraph
 
-	 Volumes = np.zeros((ntimes,nschemes))
-	 fIn = []
-	 for ff in range(nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+    Volumes = np.zeros((ntimes,nschemes))
+    fIn = []
+    for ff in range(nschemes):
+        fIn.append(open(RFOs[ff],"r"))
 
-	 for ff in range(nschemes):
-	     startSave = 0
-	     while(startSave == 0):
-	         line=fIn[ff].readline()
-                 if(line.startswith(" VOLUMES")):
-	             startSave = 1
+    for ff in range(nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" VOLUMES")):
+                startSave = 1
 
-             for i in range(ntimes):
-                 line = fIn[ff].readline()
-	         dataString = line.split()
-	         volumeString = dataString[-2]
-		 Volumes[i,ff] = float(volumeString)
+        for i in range(ntimes):
+            line = fIn[ff].readline()
+            dataString = line.split()
+            volumeString = dataString[-2]
+            Volumes[i,ff] = float(volumeString)
 
-	     fIn[ff].close()
+        fIn[ff].close()
 
-	 ##########################ADIM#################################
-	 H0 = 0.1  #Water elevation
-	 a = 1.  #Diameter of wet circle
-	 L = 4.  #domain length
-	 T = 4.5 #Period
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+    T = 4.5 #Period
 
-	 t[:] = t[:]/T
-         for ff in range(nschemes):
-	     Volumes[:,ff] = Volumes[:,ff]/Volumes[0,ff]
-	 ###############################################################
+    t[:] = t[:]/T
+    for ff in range(nschemes):
+        Volumes[:,ff] = Volumes[:,ff]/Volumes[0,ff]
+    ###############################################################
 
-         clr = ['r','g','y','m','orange','b']
-	 fig = plt.figure()
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
 
-	 for s in range(nschemes):
-	     plt.plot(t,Volumes[:,s],clr[s])
+    for s in range(nschemes):
+        plt.plot(t,Volumes[:,s],clr[s])
 
-	 plt.legend(legend, fontsize=26, ncol=2, loc=0, fancybox=True, framealpha=0.5)
-	 plt.xlabel("t/T",fontsize = 26)
-	 plt.ylim(0.99,1.01)
-	 plt.ylabel("Volume / Initial Volume",fontsize = 26)
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-	 plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
+    plt.legend(legend, fontsize=26, ncol=2, loc=0, fancybox=True, framealpha=0.5)
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylim(0.99,1.01)
+    plt.ylabel("Volume / Initial Volume",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -1026,90 +1027,90 @@ def VolTime(RFOs,legend,figName) :
        <python>
 
 def EnergyTime(filesNames, legend, figName, EnergyType) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 ##########################################################
-	 ###                      FILE PATH                     ###
-	 ##########################################################
-	 def givePath(fileName):
-             from os import environ, path
-	     from os import sep
+    ##########################################################
+    ###                      FILE PATH                     ###
+    ##########################################################
+    def givePath(fileName):
+        from os import environ, path
+        from os import sep
 
-	     targetFile = fileName.split(':')
-	     targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
-	     'thacker',targetFile[0],environ['USETELCFG'],targetFile[1])
+        targetFile = fileName.split(':')
+        targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
+                               'thacker',targetFile[0],environ['USETELCFG'],
+                               targetFile[1])
 
-	     return targetPath
-	 ##########################################################
-	 nschemes = len(filesNames)
+        return targetPath
+    ##########################################################
+    nschemes = len(filesNames)
 
-	 Energy = []
-	 t = []
-	 RHO = 1000
+    Energy = []
+    t = []
+    RHO = 1000
 
-	 for ff in range(nschemes):
-	     t.append(np.genfromtxt(givePath(filesNames[ff]))[:,0])
-	     ntimes = len(t[ff])
-	     Energy.append(np.zeros((ntimes)))
-	     temp = np.genfromtxt(givePath(filesNames[ff]))
-	     for i in range(ntimes):
-	         if(EnergyType == "Kinetic"):
-	             Energy[ff][i] = temp[i,1]*RHO
-		 elif(EnergyType == "Potential"):
-   	             Energy[ff][i] = temp[i,2]*RHO
-		 elif(EnergyType == "Mechanical"):
-   	             Energy[ff][i] = temp[i,3]*RHO
+    for ff in range(nschemes):
+        t.append(np.genfromtxt(givePath(filesNames[ff]))[:,0])
+        ntimes = len(t[ff])
+        Energy.append(np.zeros((ntimes)))
+        temp = np.genfromtxt(givePath(filesNames[ff]))
+        for i in range(ntimes):
+            if(EnergyType == "Kinetic"):
+                Energy[ff][i] = temp[i,1]*RHO
+            elif(EnergyType == "Potential"):
+                Energy[ff][i] = temp[i,2]*RHO
+            elif(EnergyType == "Mechanical"):
+                Energy[ff][i] = temp[i,3]*RHO
 
 
-	 ##########################ADIM#################################
-	 H0 = 0.1  #Water elevation
-	 a = 1.  #Diameter of wet circle
-	 L = 4.  #domain length
-	 T = 4.5 #Period
+    ##########################ADIM#################################
+    H0 = 0.1  #Water elevation
+    a = 1.  #Diameter of wet circle
+    L = 4.  #domain length
+    T = 4.5 #Period
 
-	 #Reference velocity
-         GR = 9.81
-         OMEGA = math.sqrt(2*GR*H0)/a
-         ETA = 0.5
-	 U0 = ETA*OMEGA
-         rho = 1000
-	 denomAdimEnergy = rho*(H0**3)*(U0**2)
+    #Reference velocity
+    GR = 9.81
+    OMEGA = math.sqrt(2*GR*H0)/a
+    ETA = 0.5
+    U0 = ETA*OMEGA
+    rho = 1000
+    denomAdimEnergy = rho*(H0**3)*(U0**2)
 
-	 for ff in range(nschemes):
-	     t[ff] = t[ff]/T
-         for ff in range(nschemes):
-	     Energy[ff] = Energy[ff]/denomAdimEnergy
-	 ###############################################################
+    for ff in range(nschemes):
+        t[ff] = t[ff]/T
+        Energy[ff] = Energy[ff]/denomAdimEnergy
+    ###############################################################
 
-	 ###########################PLOT###########################
-	 if(EnergyType == "Kinetic"):
-	     figTitle = r"$E_c/(\rho_{water} \times U_0^2 \times H_0^3)$"
-	 elif(EnergyType == "Potential"):
-	     figTitle = r"$E_p/(\rho_{water} \times U_0^2 \times H_0^3)$"
-	 elif(EnergyType == "Mechanical"):
-	     figTitle = r"$E_m/(\rho_{water} \times U_0^2 \times H_0^3)$"
+    ###########################PLOT###########################
+    if(EnergyType == "Kinetic"):
+        figTitle = r"$E_c/(\rho_{water} \times U_0^2 \times H_0^3)$"
+    elif(EnergyType == "Potential"):
+        figTitle = r"$E_p/(\rho_{water} \times U_0^2 \times H_0^3)$"
+    elif(EnergyType == "Mechanical"):
+        figTitle = r"$E_m/(\rho_{water} \times U_0^2 \times H_0^3)$"
 
-         clr = ['r','g','y','m','orange','b']
-	 fig = plt.figure()
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
 
-	 fig = plt.figure()
-	 for s in range(nschemes):
-  	     plt.plot(t[s],Energy[s],clr[s])
+    fig = plt.figure()
+    for s in range(nschemes):
+        plt.plot(t[s],Energy[s],clr[s])
 
-	 plt.legend(legend,loc=0, ncol=2,fontsize = 26, fancybox=True, framealpha=0.5) #loc=2 ncol=2
-	 plt.xlabel("t/T",fontsize = 26)
-	 plt.ylabel(figTitle,fontsize = 26)
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-	 plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
-	 ##########################################################
+    plt.legend(legend,loc=0, ncol=2,fontsize = 26, fancybox=True, framealpha=0.5) #loc=2 ncol=2
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylabel(figTitle,fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+    ##########################################################
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -1122,29 +1123,29 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
    <cast xref="negCheck" config="oneofall" type="2d:" >
        <python>
 def negCheck(Hs,outFile) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes=len(Hs)
-	 ntimes=len(Hs[0].time)
-	 mins = np.zeros((nschemes))
-	 tempMins= np.zeros((nschemes,ntimes))
+    nschemes=len(Hs)
+    ntimes=len(Hs[0].time)
+    mins = np.zeros((nschemes))
+    tempMins= np.zeros((nschemes,ntimes))
 
-	 for t in range(ntimes):
-	     for s in range(nschemes):
-	         tempMins[s,t] = min(Hs[s].values[t][0])
+    for t in range(ntimes):
+        for s in range(nschemes):
+            tempMins[s,t] = min(Hs[s].values[t][0])
 
-         for s in range(nschemes):
-	     mins[s] = min(tempMins[s,:])
+    for s in range(nschemes):
+        mins[s] = min(tempMins[s,:])
 
-	 #Write in Out file
-	 f = file(outFile,"w")
-	 f.write('%.2E ' % (mins[0]))
-         for s in range(1,nschemes-1):
-	     f.write('&amp; %.2E ' % (mins[s]))
-	 f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
+    #Write in Out file
+    f = open(outFile,"w")
+    f.write('%.2E ' % (mins[0]))
+    for s in range(1,nschemes-1):
+        f.write('&amp; %.2E ' % (mins[s]))
+    f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -1154,29 +1155,29 @@ def negCheck(Hs,outFile) :
    <cast xref="maxCheck" config="oneofall" type="2d:" >
        <python>
 def maxCheck(Hs,outFile) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes=len(Hs)
-	 ntimes=len(Hs[0].time)
-	 maxs = np.zeros((nschemes))
-	 tempMaxs= np.zeros((nschemes,ntimes))
+    nschemes=len(Hs)
+    ntimes=len(Hs[0].time)
+    maxs = np.zeros((nschemes))
+    tempMaxs= np.zeros((nschemes,ntimes))
 
-	 for t in range(ntimes):
-	     for s in range(nschemes):
-	         tempMaxs[s,t] = max(Hs[s].values[t][0])
+    for t in range(ntimes):
+        for s in range(nschemes):
+            tempMaxs[s,t] = max(Hs[s].values[t][0])
 
-         for s in range(nschemes):
-	     maxs[s] = max(tempMaxs[s,:])
+    for s in range(nschemes):
+        maxs[s] = max(tempMaxs[s,:])
 
-	 #Write in Out file
-	 f = file(outFile,"w")
-	 f.write('%.2E ' % (maxs[0]))
-         for s in range(1,nschemes-1):
-	     f.write('&amp; %.2E ' % (maxs[s]))
-	 f.write('&amp; %.2E \\\\ \n' % (maxs[nschemes-1]))
+    #Write in Out file
+    f = open(outFile,"w")
+    f.write('%.2E ' % (maxs[0]))
+    for s in range(1,nschemes-1):
+        f.write('&amp; %.2E ' % (maxs[s]))
+    f.write('&amp; %.2E \\\\ \n' % (maxs[nschemes-1]))
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
        <maxCheck1 vars="maxCheck([H1,H2,H3,H4,H5,H6],'hmaxs.txt')" />

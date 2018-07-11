@@ -408,69 +408,69 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
    <cast xref="errAnaly" config="oneofall" type="2d:" time="[-1]" >
        <python>
 def errAnaly(SLs,analyFile, ErrFileName, status) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(SLs)
-	 npoin1d = len(SLs[0].support)
-	 x = SLs[0].support
+    nschemes = len(SLs)
+    npoin1d = len(SLs[0].support)
+    x = SLs[0].support
 
-	 SL = []
-	 for s in range(nschemes):
-	     SL.append([])
-	     for i in range(npoin1d):
-	         SL[s].append(SLs[s].values[0][0][0][i])
+    SL = []
+    for s in range(nschemes):
+        SL.append([])
+        for i in range(npoin1d):
+            SL[s].append(SLs[s].values[0][0][0][i])
 
-	 xAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,0]
-      	 sAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,1]
+    xAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,0]
+    sAnalytical = np.genfromtxt(analyFile, delimiter=',')[1:,1]
 
-	 errL1 = np.zeros((nschemes))
-	 errL2 = np.zeros((nschemes))
-	 errLinf = np.zeros((nschemes))
+    errL1 = np.zeros((nschemes))
+    errL2 = np.zeros((nschemes))
+    errLinf = np.zeros((nschemes))
 
-	 #Denominateurs
-	 errL1Denom = np.zeros((nschemes))
-	 errL2Denom = np.zeros((nschemes))
-	 errLinfDenom = np.zeros((nschemes))
+    #Denominateurs
+    errL1Denom = np.zeros((nschemes))
+    errL2Denom = np.zeros((nschemes))
+    errLinfDenom = np.zeros((nschemes))
 
-	 #Erreur relative
-	 errL1Relative = np.zeros((nschemes))
-	 errL2Relative = np.zeros((nschemes))
-	 errLinfRelative = np.zeros((nschemes))
+    #Erreur relative
+    errL1Relative = np.zeros((nschemes))
+    errL2Relative = np.zeros((nschemes))
+    errLinfRelative = np.zeros((nschemes))
 
-	 for s in range(nschemes):
-	     errL1[s] = 0.
-	     errL2[s] = 0.
-	     errLinf[s] = -100.
-	     errL1Denom[s] = 0.
-	     errL2Denom[s] = 0.
-	     errLinfDenom[s] = -100.
-	     for i in range(npoin1d):
-	         errL1[s] += np.abs(sAnalytical[i] - SL[s][i])
-		 errL2[s] += np.abs(sAnalytical[i] - SL[s][i])**2
-		 errLinf[s] = max(errLinf[s],np.abs(sAnalytical[i] - SL[s][i]))
+    for s in range(nschemes):
+        errL1[s] = 0.
+        errL2[s] = 0.
+        errLinf[s] = -100.
+        errL1Denom[s] = 0.
+        errL2Denom[s] = 0.
+        errLinfDenom[s] = -100.
+        for i in range(npoin1d):
+            errL1[s] += np.abs(sAnalytical[i] - SL[s][i])
+            errL2[s] += np.abs(sAnalytical[i] - SL[s][i])**2
+            errLinf[s] = max(errLinf[s],np.abs(sAnalytical[i] - SL[s][i]))
 
-	         #Denominateurs
-		 errL1Denom[s] += np.abs(sAnalytical[i])
-		 errL2Denom[s] += np.abs(sAnalytical[i])**2
-		 errLinfDenom[s] = max(errLinfDenom[s], np.abs(sAnalytical[i]))
+        #Denominateurs
+        errL1Denom[s] += np.abs(sAnalytical[i])
+        errL2Denom[s] += np.abs(sAnalytical[i])**2
+        errLinfDenom[s] = max(errLinfDenom[s], np.abs(sAnalytical[i]))
 
-	     errL1[s] = errL1[s]/npoin1d
-	     errL2[s] = np.sqrt(errL2[s]/npoin1d)
+        errL1[s] = errL1[s]/npoin1d
+        errL2[s] = np.sqrt(errL2[s]/npoin1d)
 
-	     errL1Denom[s] = errL1Denom[s]/npoin1d
-	     errL2Denom[s] = np.sqrt(errL2Denom[s]/npoin1d)
+        errL1Denom[s] = errL1Denom[s]/npoin1d
+        errL2Denom[s] = np.sqrt(errL2Denom[s]/npoin1d)
 
-	     errL1Relative[s] = errL1[s]/errL1Denom[s]
-	     errL2Relative[s] = errL2[s]/errL2Denom[s]
-	     errLinfRelative[s] = errLinf[s]/errLinfDenom[s]
+        errL1Relative[s] = errL1[s]/errL1Denom[s]
+        errL2Relative[s] = errL2[s]/errL2Denom[s]
+        errLinfRelative[s] = errLinf[s]/errLinfDenom[s]
 
-	 ErrFile = file(ErrFileName, status)
-	 ErrFile.write('%10.3e' % errL2Relative[0])
-	 for s in range(1,nschemes-1):
-	     ErrFile.write('&amp; %10.3e' % errL2Relative[s])
-	 ErrFile.write('&amp; %10.3e \\\\ \n' % errL2Relative[nschemes-1])
-	 return [], [], [], []
+    ErrFile = open(ErrFileName, status)
+    ErrFile.write('%10.3e' % errL2Relative[0])
+    for s in range(1,nschemes-1):
+        ErrFile.write('&amp; %10.3e' % errL2Relative[s])
+    ErrFile.write('&amp; %10.3e \\\\ \n' % errL2Relative[nschemes-1])
+    return [], [], [], []
 
        </python>
 
@@ -482,87 +482,87 @@ def errAnaly(SLs,analyFile, ErrFileName, status) :
    <cast xref="errAnalyP" config="oneofall" type="2d:" time="[-1]" >
        <python>
 def errAnalyP(SLs,analyFile, disc, ErrFileName) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(SLs)
-	 npoin1d = len(SLs[0].support)
+    nschemes = len(SLs)
+    npoin1d = len(SLs[0].support)
 
-	 x = []
-	 selectedNpoin1d = 0
-	 for i in range(0,npoin1d,disc):
-	     selectedNpoin1d +=  1
-	     x.append(SLs[0].support[i])
+    x = []
+    selectedNpoin1d = 0
+    for i in range(0,npoin1d,disc):
+        selectedNpoin1d +=  1
+        x.append(SLs[0].support[i])
 
-	 SL = []
-	 for s in range(nschemes):
-	     SL.append([])
-	     for i in range(1,npoin1d,disc):
-	         SL[s].append(SLs[s].values[0][0][0][i])
+    SL = []
+    for s in range(nschemes):
+        SL.append([])
+        for i in range(1,npoin1d,disc):
+            SL[s].append(SLs[s].values[0][0][0][i])
 
-         tempX = np.genfromtxt(analyFile, delimiter=',')[1:,0]
-         tempSL = np.genfromtxt(analyFile, delimiter=',')[1:,1]
+    tempX = np.genfromtxt(analyFile, delimiter=',')[1:,0]
+    tempSL = np.genfromtxt(analyFile, delimiter=',')[1:,1]
 
-	 xAnalytical = []
-      	 sAnalytical = []
-	 for i in range(1,npoin1d,disc):
-	     xAnalytical.append(tempX[i])
-	     sAnalytical.append(tempSL[i])
-
-
-	 errRelat = []
-
-	 for s in range(nschemes):
-	     errRelat.append([])
-	     for i in range(selectedNpoin1d):
-		 errRelat[s].append(100*(sAnalytical[i] - SL[s][i])/sAnalytical[i])
+    xAnalytical = []
+    sAnalytical = []
+    for i in range(1,npoin1d,disc):
+        xAnalytical.append(tempX[i])
+        sAnalytical.append(tempSL[i])
 
 
-         ErrFile = file(ErrFileName, 'w')
-	 location = '1'
-	 locationOld = '2'
-	 for i in range(selectedNpoin1d):
-	     #COLOR
-	     if(xAnalytical[i]&#60;2400):
-	         location = "\\textbf{First slope}"
-	     elif(xAnalytical[i]&#60;4800):
-	         location = "\\textbf{reservoir}"
-	     elif(xAnalytical[i]&#60;6000):
-	         location = "\\textbf{second slope}"
-	     else:
-	         location = "\\textbf{third slope}"
+    errRelat = []
 
-             if(location==locationOld):
-                 ErrFile.write(" ")
-	     else:
-                 if(i&#33;=0):
-	             ErrFile.write('\\hline \n')
-	         ErrFile.write(location)
-	         locationOld = location
-
-	     charColor = '&amp; {%.2f}'
-             ErrFile.write(charColor % xAnalytical[i])
-
-	     for s in range(nschemes-1):
-	         #COLOR
-		 charColor = '&amp; {\color{blue} %.2f\%%}'
-		 if(errRelat[s][i]&#60;0):
-	             charColor = '&amp; {\color{red} %.2f\%%}'
-	         ErrFile.write(charColor % errRelat[s][i])
-
-	     charColor = '&amp; {\color{blue} %.2f\%%} \\\\ \n'
-	     if(errRelat[nschemes-1][i]&#60;0):
-	         charColor = '&amp; {\color{red} %.2f\%%} \\\\ \n'
-             ErrFile.write(charColor % errRelat[nschemes-1][i])
-
-	 return [], [], [], []
+    for s in range(nschemes):
+        errRelat.append([])
+        for i in range(selectedNpoin1d):
+            errRelat[s].append(100*(sAnalytical[i] - SL[s][i])/sAnalytical[i])
 
 
-	 if(RelativeErr[Nschemes-1]&#60;0):
-	     charColor = '&amp; {\color{red} %.2E} \n'
-	 else:
-	     charColor = '&amp; {\color{blue} %.2E} \n'
-	 f.write(charColor % RelativeErr[Nschemes-1])
+    ErrFile = open(ErrFileName, 'w')
+    location = '1'
+    locationOld = '2'
+    for i in range(selectedNpoin1d):
+        #COLOR
+        if(xAnalytical[i]&#60;2400):
+            location = "\\textbf{First slope}"
+        elif(xAnalytical[i]&#60;4800):
+            location = "\\textbf{reservoir}"
+        elif(xAnalytical[i]&#60;6000):
+            location = "\\textbf{second slope}"
+        else:
+            location = "\\textbf{third slope}"
+
+        if(location==locationOld):
+            ErrFile.write(" ")
+        else:
+            if(i&#33;=0):
+                ErrFile.write('\\hline \n')
+                ErrFile.write(location)
+                locationOld = location
+
+        charColor = '&amp; {%.2f}'
+        ErrFile.write(charColor % xAnalytical[i])
+
+        for s in range(nschemes-1):
+            #COLOR
+            charColor = '&amp; {\color{blue} %.2f\%%}'
+            if(errRelat[s][i]&#60;0):
+                charColor = '&amp; {\color{red} %.2f\%%}'
+            ErrFile.write(charColor % errRelat[s][i])
+
+            charColor = '&amp; {\color{blue} %.2f\%%} \\\\ \n'
+            if(errRelat[nschemes-1][i]&#60;0):
+                charColor = '&amp; {\color{red} %.2f\%%} \\\\ \n'
+            ErrFile.write(charColor % errRelat[nschemes-1][i])
+
+    return [], [], [], []
+
+
+    if(RelativeErr[Nschemes-1]&#60;0):
+        charColor = '&amp; {\color{red} %.2E} \n'
+    else:
+        charColor = '&amp; {\color{blue} %.2E} \n'
+    f.write(charColor % RelativeErr[Nschemes-1])
        </python>
 
        <errAnalyP1 vars="errAnalyP([SL1,SL2,SL3,SL4,SL5], 'DATA/analytical.csv', 10, 'errorsPSL.dat')" />
@@ -573,46 +573,46 @@ def errAnalyP(SLs,analyFile, disc, ErrFileName) :
        <python>
 
 def simuTime(RFOs,P_RFOs,outFile) :
-         import numpy as np
-	 import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 Nschemes =  len(RFOs)
-         SeqTime = []
-	 ParTime = []
-	 fSeq = []
-	 fPar = []
-	 for ff in range(Nschemes):
-	     fSeq.append(open(RFOs[ff],"r"))
-	     fPar.append(open(P_RFOs[ff],"r"))
+    Nschemes =  len(RFOs)
+    SeqTime = []
+    ParTime = []
+    fSeq = []
+    fPar = []
+    for ff in range(Nschemes):
+        fSeq.append(open(RFOs[ff],"r"))
+        fPar.append(open(P_RFOs[ff],"r"))
 
-	 for ff in range(Nschemes):
-	     for line in fSeq[ff]:
-	         if(line.startswith(" ELAPSE")):
-                     SeqTime.append(line.split(":")[-1])
-	     for line in fPar[ff]:
-	         if(line.startswith(" ELAPSE")):
-                     ParTime.append(line.split(":")[-1])
+    for ff in range(Nschemes):
+        for line in fSeq[ff]:
+            if(line.startswith(" ELAPSE")):
+                SeqTime.append(line.split(":")[-1])
+        for line in fPar[ff]:
+            if(line.startswith(" ELAPSE")):
+                ParTime.append(line.split(":")[-1])
 
-             fSeq[ff].close()
-	     fPar[ff].close()
-
-
-	 #Write in Out file
-	 f = file(outFile,"w")
-
-         f.write(SeqTime[0].split("H")[-1])
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
-         f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+        fSeq[ff].close()
+        fPar[ff].close()
 
 
-	 f.write(ParTime[0].split("H")[-1])
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; ' + (ParTime[n].split("H")[-1]))
-         f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+    #Write in Out file
+    f = open(outFile,"w")
 
-	 f.close
-	 return [], [], [], []
+    f.write(SeqTime[0].split("H")[-1])
+    for n in range(1,Nschemes-1):
+        f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
+    f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+
+
+    f.write(ParTime[0].split("H")[-1])
+    for n in range(1,Nschemes-1):
+        f.write('&amp; ' + (ParTime[n].split("H")[-1]))
+    f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+
+    f.close
+    return [], [], [], []
 
 
        </python>
@@ -637,71 +637,71 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <python>
 
 def volumeCons(RFOs,outFile) :
-         import numpy as np
-	 import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 Nschemes = len(RFOs)
-	 Ntimes = 21
-         Times = []
-         Volumes = []
-	 RelativeErr = np.zeros((Nschemes))
-	 VolumeLost = np.zeros((Nschemes))
-	 fIn = []
-	 for ff in range(Nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+    Nschemes = len(RFOs)
+    Ntimes = 21
+    Times = []
+    Volumes = []
+    RelativeErr = np.zeros((Nschemes))
+    VolumeLost = np.zeros((Nschemes))
+    fIn = []
+    for ff in range(Nschemes):
+        fIn.append(open(RFOs[ff],"r"))
 
-	 for ff in range(Nschemes):
-	     startSave = 0
-	     while(startSave == 0):
-	         line=fIn[ff].readline()
-                 if(line.startswith(" VOLUMES")):
-	             startSave = 1
+    for ff in range(Nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" VOLUMES")):
+                startSave = 1
 
-             line = fIn[ff].readline()
-	     Volumes.append([])
-	     while(line.startswith("TIME")):
-	         dataString = line.split()
-	         volumeString = dataString[-2]
-		 Volumes[ff].append(float(volumeString))
-		 line = fIn[ff].readline()
+        line = fIn[ff].readline()
+        Volumes.append([])
+        while(line.startswith("TIME")):
+            dataString = line.split()
+            volumeString = dataString[-2]
+            Volumes[ff].append(float(volumeString))
+            line = fIn[ff].readline()
 
-	     VolumeLost[ff] = float(line.split()[-1])
+        VolumeLost[ff] = float(line.split()[-1])
 
-	     line = fIn[ff].readline()
-             RelativeErr[ff] = float(line.split()[-1])
+        line = fIn[ff].readline()
+        RelativeErr[ff] = float(line.split()[-1])
 
-	     fIn[ff].close()
+        fIn[ff].close()
 
-	 #Write in Out file
-	 f = file(outFile,"w")
+    #Write in Out file
+    f = open(outFile,"w")
 
-	 f.write('%.2E ' % (VolumeLost[0]))
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; %.2E ' % (VolumeLost[n]))
-	 f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
+    f.write('%.2E ' % (VolumeLost[0]))
+    for n in range(1,Nschemes-1):
+        f.write('&amp; %.2E ' % (VolumeLost[n]))
+    f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
 
-	 #WRITE RELATIVE ERRORS COLORED
-	 if(RelativeErr[0]&#60;0):
-	     charColor = '{\color{red} %.2E}'
-	 else:
-	     charColor = '{\color{blue} %.2E}'
-	 f.write(charColor % RelativeErr[0])
+    #WRITE RELATIVE ERRORS COLORED
+    if(RelativeErr[0]&#60;0):
+        charColor = '{\color{red} %.2E}'
+    else:
+        charColor = '{\color{blue} %.2E}'
+    f.write(charColor % RelativeErr[0])
 
-         for n in range(1,Nschemes-1):
-	     if(RelativeErr[n]&#60;0):
-	         charColor = '&amp; {\color{red} %.2E}'
-	     else:
-	         charColor = '&amp; {\color{blue} %.2E}'
-	     f.write(charColor % RelativeErr[n])
+    for n in range(1,Nschemes-1):
+        if(RelativeErr[n]&#60;0):
+            charColor = '&amp; {\color{red} %.2E}'
+        else:
+            charColor = '&amp; {\color{blue} %.2E}'
+        f.write(charColor % RelativeErr[n])
 
-	 if(RelativeErr[Nschemes-1]&#60;0):
-	     charColor = '&amp; {\color{red} %.2E} \n'
-	 else:
-	     charColor = '&amp; {\color{blue} %.2E} \n'
-	 f.write(charColor % RelativeErr[Nschemes-1])
+    if(RelativeErr[Nschemes-1]&#60;0):
+        charColor = '&amp; {\color{red} %.2E} \n'
+    else:
+        charColor = '&amp; {\color{blue} %.2E} \n'
+    f.write(charColor % RelativeErr[Nschemes-1])
 
-	 f.close
-	 return [], [], [], []
+    f.close
+    return [], [], [], []
 
 
        </python>
@@ -727,67 +727,67 @@ def volumeCons(RFOs,outFile) :
        <python>
 
 def EnergyTime(filesNames, legend, figName, EnergyType) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 ##########################################################
-	 ###                      FILE PATH                     ###
-	 ##########################################################
-	 def givePath(fileName):
-             from os import environ, path
-	     from os import sep
+    ##########################################################
+    ###                      FILE PATH                     ###
+    ##########################################################
+    def givePath(fileName):
+        from os import environ, path
+        from os import sep
 
-	     targetFile = fileName.split(':')
-	     targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
-	     'balzano','full_validation',targetFile[0],environ['USETELCFG'],targetFile[1])
+        targetFile = fileName.split(':')
+        targetPath = path.join(environ['HOMETEL'],'examples','telemac2d',
+        'balzano','full_validation',targetFile[0],environ['USETELCFG'],targetFile[1])
 
-	     return targetPath
-	 ##########################################################
-	 nschemes = len(filesNames)
+        return targetPath
+    ##########################################################
+    nschemes = len(filesNames)
 
-	 Energy = []
-	 t = []
-	 RHO = 1000
+    Energy = []
+    t = []
+    RHO = 1000
 
-	 for ff in range(nschemes):
-	     t.append(np.genfromtxt(givePath(filesNames[ff]))[:,0])
-	     ntimes = len(t[ff])
-	     Energy.append(np.zeros((ntimes)))
-	     temp = np.genfromtxt(givePath(filesNames[ff]))
-	     for i in range(ntimes):
-	         if(EnergyType == "Kinetic"):
-	             Energy[ff][i] = temp[i,1]*RHO
-		 elif(EnergyType == "Potential"):
-   	             Energy[ff][i] = temp[i,2]*RHO
-		 elif(EnergyType == "Mechanical"):
-   	             Energy[ff][i] = temp[i,3]*RHO
+    for ff in range(nschemes):
+        t.append(np.genfromtxt(givePath(filesNames[ff]))[:,0])
+        ntimes = len(t[ff])
+        Energy.append(np.zeros((ntimes)))
+        temp = np.genfromtxt(givePath(filesNames[ff]))
+        for i in range(ntimes):
+            if(EnergyType == "Kinetic"):
+                Energy[ff][i] = temp[i,1]*RHO
+        elif(EnergyType == "Potential"):
+            Energy[ff][i] = temp[i,2]*RHO
+        elif(EnergyType == "Mechanical"):
+            Energy[ff][i] = temp[i,3]*RHO
 
-	 ###########################PLOT###########################
-	 if(EnergyType == "Kinetic"):
-	     figTitle = ""
-	 elif(EnergyType == "Potential"):
-	     figTitle = ""
-	 elif(EnergyType == "Mechanical"):
-	     figTitle = ""
+    ###########################PLOT###########################
+    if(EnergyType == "Kinetic"):
+        figTitle = ""
+    elif(EnergyType == "Potential"):
+        figTitle = ""
+    elif(EnergyType == "Mechanical"):
+        figTitle = ""
 
-	 clr = ['blue', 'orange', 'Aqua', 'magenta', 'seaGreen', 'red']
-	 fig = plt.figure()
-	 for s in range(nschemes):
-  	     plt.plot(t[s],Energy[s],clr[s])
+    clr = ['blue', 'orange', 'Aqua', 'magenta', 'seaGreen', 'red']
+    fig = plt.figure()
+    for s in range(nschemes):
+        plt.plot(t[s],Energy[s],clr[s])
 
-	 plt.legend(legend,loc=0, ncol=3,fontsize = 14, fancybox=True, framealpha=0.5) #loc=2 ncol=2
-	 plt.xlabel("t [s]",fontsize = 16)
-	 plt.ylabel(figTitle,fontsize = 16)
-	 plt.xticks(fontsize = 14)
-	 plt.yticks(fontsize = 14)
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-	 plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
-	 ##########################################################
+    plt.legend(legend,loc=0, ncol=3,fontsize = 14, fancybox=True, framealpha=0.5) #loc=2 ncol=2
+    plt.xlabel("t [s]",fontsize = 16)
+    plt.ylabel(figTitle,fontsize = 16)
+    plt.xticks(fontsize = 14)
+    plt.yticks(fontsize = 14)
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
+    ##########################################################
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -816,51 +816,51 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
        <python>
 
 def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
-         import numpy as np
-         import matplotlib.pyplot as plt
-	 import math
-	 masses = np.genfromtxt(massFile)
-	 npoin = len(newVar.values[0][0])
-	 errL1 = 0.
-	 errL2 = 0.
-	 errLinf = -100.
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import math
+    masses = np.genfromtxt(massFile)
+    npoin = len(newVar.values[0][0])
+    errL1 = 0.
+    errL2 = 0.
+    errLinf = -100.
 
-	 #Denominateurs
-	 errL1Denom = 0.
-	 errL2Denom = 0.
-	 errLinfDenom = 0.
+    #Denominateurs
+    errL1Denom = 0.
+    errL2Denom = 0.
+    errLinfDenom = 0.
 
-	 #Masse
-	 masseSum = 0.
+    #Masse
+    masseSum = 0.
 
-	 for i in range(npoin):
-	     errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
-	     errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
-	     errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
+    for i in range(npoin):
+        errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
+        errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
+        errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
 
-	     #Denominateurs
-	     errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
-	     errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
-	     errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
+        #Denominateurs
+        errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
+        errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
+        errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
 
-	     #MASSE
-	     masseSum+= masses[i]
+        #MASSE
+        masseSum+= masses[i]
 
-	 errL1 = errL1/masseSum
-	 errL2 = np.sqrt(errL2/masseSum)
+    errL1 = errL1/masseSum
+    errL2 = np.sqrt(errL2/masseSum)
 
-	 errL1Denom = errL1Denom/masseSum
-	 errL2Denom = np.sqrt(errL2Denom/masseSum)
+    errL1Denom = errL1Denom/masseSum
+    errL2Denom = np.sqrt(errL2Denom/masseSum)
 
-	 errL1Relative = errL1/errL1Denom
-	 errL2Relative = errL2/errL2Denom
-	 errLinfRelative = errLinf/errLinfDenom
+    errL1Relative = errL1/errL1Denom
+    errL2Relative = errL2/errL2Denom
+    errLinfRelative = errLinf/errLinfDenom
 
-	 ErrFile = file(ErrFileName, fileStatus)
-	 ErrFile.write('%10.3e' % errL1Relative)
-	 ErrFile.write('&amp; %10.3e' % errL2Relative)
-	 ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
-	 return [], [], [], []
+    ErrFile = open(ErrFileName, fileStatus)
+    ErrFile.write('%10.3e' % errL1Relative)
+    ErrFile.write('&amp; %10.3e' % errL2Relative)
+    ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
+    return [], [], [], []
 
 
        </python>
@@ -895,29 +895,29 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
    <cast xref="negCheck" config="oneofall" type="2d:" >
        <python>
 def negCheck(Hs,outFile) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes=len(Hs)
-	 ntimes=len(Hs[0].time)
-	 mins = np.zeros((nschemes))
-	 tempMins= np.zeros((nschemes,ntimes))
+    nschemes=len(Hs)
+    ntimes=len(Hs[0].time)
+    mins = np.zeros((nschemes))
+    tempMins= np.zeros((nschemes,ntimes))
 
-	 for t in range(ntimes):
-	     for s in range(nschemes):
-	         tempMins[s,t] = min(Hs[s].values[t][0])
+    for t in range(ntimes):
+        for s in range(nschemes):
+            tempMins[s,t] = min(Hs[s].values[t][0])
 
-         for s in range(nschemes):
-	     mins[s] = min(tempMins[s,:])
+    for s in range(nschemes):
+        mins[s] = min(tempMins[s,:])
 
-	 #Write in Out file
-	 f = file(outFile,"w")
-	 f.write('%.2E ' % (mins[0]))
-         for s in range(1,nschemes-1):
-	     f.write('&amp; %.2E ' % (mins[s]))
-	 f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
+    #Write in Out file
+    f = open(outFile,"w")
+    f.write('%.2E ' % (mins[0]))
+    for s in range(1,nschemes-1):
+        f.write('&amp; %.2E ' % (mins[s]))
+    f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 
@@ -927,29 +927,29 @@ def negCheck(Hs,outFile) :
    <cast xref="maxCheck" config="oneofall" type="2d:" >
        <python>
 def maxCheck(Hs,outFile) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes=len(Hs)
-	 ntimes=len(Hs[0].time)
-	 maxs = np.zeros((nschemes))
-	 tempMaxs= np.zeros((nschemes,ntimes))
+    nschemes=len(Hs)
+    ntimes=len(Hs[0].time)
+    maxs = np.zeros((nschemes))
+    tempMaxs= np.zeros((nschemes,ntimes))
 
-	 for t in range(ntimes):
-	     for s in range(nschemes):
-	         tempMaxs[s,t] = max(Hs[s].values[t][0])
+    for t in range(ntimes):
+        for s in range(nschemes):
+            tempMaxs[s,t] = max(Hs[s].values[t][0])
 
-         for s in range(nschemes):
-	     maxs[s] = max(tempMaxs[s,:])
+    for s in range(nschemes):
+        maxs[s] = max(tempMaxs[s,:])
 
-	 #Write in Out file
-	 f = file(outFile,"w")
-	 f.write('%.2E ' % (maxs[0]))
-         for s in range(1,nschemes-1):
-	     f.write('&amp; %.2E ' % (maxs[s]))
-	 f.write('&amp; %.2E \\\\ \n' % (maxs[nschemes-1]))
+    #Write in Out file
+    f = open(outFile,"w")
+    f.write('%.2E ' % (maxs[0]))
+    for s in range(1,nschemes-1):
+        f.write('&amp; %.2E ' % (maxs[s]))
+    f.write('&amp; %.2E \\\\ \n' % (maxs[nschemes-1]))
 
-	 return [], [], [], []
+    return [], [], [], []
 
        </python>
 

@@ -84,7 +84,7 @@ IMPLICITATION FOR VELOCITY         = 0.6
 /----------------------------------------------------------------------
 / EQUATIONS
 /----------------------------------------------------------------------/
-/ attention ! Quel modèle de turbulence ?
+/ attention ! Quel modele de turbulence ?
 /
 TURBULENCE MODEL = 2
 PROPAGATION                           = YES

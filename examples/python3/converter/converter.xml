@@ -1,0 +1,141 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="gouttedo" rank="2" author="Y.audouin">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="gouttedo" author="telemac2d" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ do="cas;princi" are being ignored at the moment
+-->
+   <action xref="srf2med_geo"
+     do="converter.py srf2med mesh.slf -b mesh.cli mesh.med" code="exec"
+     target="mesh.slf" deprefs="mesh.cli"
+     title="Convertion from Serafin to Med geometry + boundary"
+   />
+   <action xref="srf2med_r2d"
+     do="converter.py srf2med r2d.slf r2d.slf.med" code="exec"
+     target="r2d.slf"
+     title="Convertion from Serafin to Med 2d result file only"
+   />
+   <action xref="srf2med_r3d"
+     do="converter.py srf2med r3d.slf r3d.slf.med" code="exec"
+     target="r3d.slf"
+     title="Convertion from Serafin to Med 2d result file only"
+   />
+   <action xref="srf2vtk_r2d"
+     do="converter.py srf2vtk r2d.slf r2d.vtk" code="exec"
+     target="r2d.slf"
+     title="Convertion from Serafin to VTK 2d result file only"
+   />
+   <action xref="srf2vtk_r3d"
+     do="converter.py srf2vtk r3d.slf r3d.vtk" code="exec"
+     target="r3d.slf"
+     title="Convertion from Serafin to VTK 2d result file only"
+   />
+   <action xref="med2srf_geo"
+     do="converter.py med2srf mesh.med -b mesh.bnd mesh.slf" code="exec"
+     target="mesh.med" deprefs="mesh.bnd"
+     title="Convertion from MED to Serafin geometry + boundary"
+   />
+   <action xref="med2srf_r2d"
+     do="converter.py med2srf r2d.med r2d.slf" code="exec"
+     target="r2d.med"
+     title="Convertion from MED to Serafin 2d result file only"
+   />
+   <action xref="med2srf_r3d"
+     do="converter.py med2srf r3d.med r3d.slf" code="exec"
+     target="r3d.med"
+     title="Convertion from MED to Serafin 2d result file only"
+   />
+ <!--
+   <action xref="srf2cgns_geo"
+     do="converter.py srf2cgns mesh.slf -b mesh.cli mesh.cgns" code="exec"
+     target="mesh.slf" deprefs="mesh.cli"
+     title="Convertion from Serafin to CGNS geometry + boundary"
+   />
+   <action xref="srf2cgns_r2d"
+     do="converter.py srf2cgns r2d.slf r2d.cgns" code="exec"
+     target="r2d.slf"
+     title="Convertion from Serafin to CGNS 2d result file only"
+   />
+   <action xref="srf2cgns_r3d"
+     do="converter.py srf2cgns r3d.slf r3d.cgns" code="exec"
+     target="r3d.slf"
+     title="Convertion from Serafin to CGNS 2d result file only"
+   />
+-->
+   <action xref="generateBND"
+     do="converter.py generateBND geometry_bnd.cli geometry_bnd.slf
+t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf out_BND.slf" code="exec"
+     target="geometry_bnd.cli" deprefs="geometry_bnd.slf;t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf"
+     title="Converting kenue polygon file into a Serafin file"
+   />
+   <action xref="generateATM"
+     do="converter.py generateATM geometry.slf ecmwf_20170801_20170802_20-119_21-118.slf out_ATM.slf" code="exec"
+     target="geometry.slf" deprefs="ecmwf_20170801_20170802_20-119_21-118.slf"
+     title="Converting kenue polygon file into a Serafin file"
+   />
+   <action xref="kenue2shp-1"
+     do="converter.py kenue2shp polygon.i2s" code="exec"
+     target="polygon.i2s"
+     title="Converting kenue polygon file into a Serafin file"
+   />
+   <action xref="kenue2shp-2"
+     do="converter.py kenue2shp polylines.i2s" code="exec"
+     target="polylines.i2s"
+     title="Converting kenue polygon file into a Serafin file"
+   />
+   <action xref="ecmwf2srf"
+     do="converter.py ecmwf2srf --from '2017-08-01'
+--stop '2017-08-02' --bl '(20, -119)' --tr '(21,-118)'
+--dataset ecmwf_20170801_20170802_20-119_21-118.nc
+--stream oper ecmwf_20170801_20170802_20-119_21-118.slf"
+     code="exec"
+     target="ecmwf_20170801_20170802_20-119_21-118.nc"
+     title="Extracting ecmwf data into a Serafin file"
+   />
+   <action xref="gebco2srf"
+     do="converter.py gebco2srf GEBCO2014_0.0_0.0_10.0_10.0_30Sec_ESRIASCII.asc" code="exec"
+     target="GEBCO2014_0.0_0.0_10.0_10.0_30Sec_ESRIASCII.asc"
+     title="Extracting gebco data into a Serafin file"
+   />
+   <action xref="hycom2srf-2d"
+     do="converter.py hycom2srf --from 2017-08-01 --stop 2017-08-02
+--bl 20,-119 --tr 21,-118
+-r t2d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf --2d"
+     code="exec"
+     target="dummy.txt"
+     title="Extracting hycom data into a Serafin file"
+   />
+   <action xref="hycom2srf-3d"
+     do="converter.py hycom2srf --from 2017-08-01 --stop 2017-08-02
+--bl 20,-119 --tr 21,-118
+-r t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf"
+     code="exec"
+     target="dummy.txt"
+     title="Extracting hycom data into a Serafin file"
+   />
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+<!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+
+<!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -->
+
+
+<!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  -->
+
+</validation>

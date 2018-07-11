@@ -62,6 +62,7 @@
       <python>
 def interp(x1,y1,x2):
     from scipy.interpolate import interp1d
+    import numpy as np
     f = interp1d (x1,y1,kind=3)
     ExpInterp = f(x2[10:])
     return [],[],x2[10:], ExpInterp

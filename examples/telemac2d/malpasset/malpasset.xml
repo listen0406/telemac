@@ -157,7 +157,6 @@
 <!-- Copy mass Matrix file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- USEFUL FOR ERROR CALCULATION~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 <!-- non-destructive copy ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-
    <cast xref="copy-1" >
       <python>
 from os import path, getcwd
@@ -317,64 +316,65 @@ if path.exists( path.join(getcwd(),'7','mass.txt') ):
        <python>
 
 def TreatObs(RFOs,outFile) :
-         import numpy as np
+    import numpy as np
+    import codecs
 
-         Nobs = 9
-	 Nschemes = len(RFOs)
-         MaxObs = [84.2-43.9, 49.1-34.5, 54.0-30.0, 40.2-27.4, 34.9-23.1, 27.4-19.1, 21.5-11.4, 16.1-9.3, 12.9-7.5]
-         MaxNum = np.zeros((Nobs,Nschemes))
-	 RelativeErr = np.zeros((Nobs,Nschemes))
-	 fIn = []
-	 for ff in range(Nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+    Nobs = 9
+    Nschemes = len(RFOs)
+    MaxObs = [84.2-43.9, 49.1-34.5, 54.0-30.0, 40.2-27.4, 34.9-23.1, 27.4-19.1, 21.5-11.4, 16.1-9.3, 12.9-7.5]
+    MaxNum = np.zeros((Nobs,Nschemes))
+    RelativeErr = np.zeros((Nobs,Nschemes))
+    fIn = []
+    for ff in range(Nschemes):
+        fIn.append(open(RFOs[ff],"r"))
 
-	 for ff in range(Nschemes):
-	     startSave = 0
-	     while(startSave == 0):
-	         line=fIn[ff].readline()
-                 if(line.startswith(" MAXIMUM WATER DEPTHS")):
-	             startSave = 1
-    	     for i in range(Nobs):
-	         dataString = ((fIn[ff].readline()).split("=")[-1]).split("M")[0]
-		 MaxNum[i,ff] = float(dataString)
-		 RelativeErr[i,ff] = (MaxNum[i,ff] - MaxObs[i])/MaxObs[i]*100
-	     fIn[ff].close()
-
-
-	 #Write in Out file
-	 f = file(outFile,"w")
-	 for i in range(Nobs):
-	     #WRITE RELATIVE ERRORS COLORED
-	     if(RelativeErr[i,0]&#60;0):
-	         charColor = '%.2f {\color{red} (%.2f\%%)}'
-	     else:
-	         charColor = '%.2f {\color{blue} (%.2f\%%)}'
-
-	     f.write(charColor % (MaxNum[i,0],RelativeErr[i,0]))
-
-             for n in range(1,Nschemes-1):
-	         #WRITE RELATIVE ERRORS COLORED
-		 if(RelativeErr[i,n]&#60;0):
-	             charColor = '&amp; %.2f {\color{red} (%.2f\%%)}'
-	         else:
-	             charColor = '&amp; %.2f {\color{blue} (%.2f\%%)}'
-
-		 f.write(charColor % (MaxNum[i,n],RelativeErr[i,n]))
+    for ff in range(Nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" MAXIMUM WATER DEPTHS")):
+                startSave = 1
+        for i in range(Nobs):
+            dataString = ((fIn[ff].readline()).split("=")[-1]).split("M")[0]
+            MaxNum[i,ff] = float(dataString)
+            RelativeErr[i,ff] = (MaxNum[i,ff] - MaxObs[i])/MaxObs[i]*100
+        fIn[ff].close()
 
 
-             #WRITE RELATIVE ERRORS COLORED
-	     charEnd = '\\\\ \n'
-	     if(i==Nobs-1):
-	         charEnd = '\n'
-	     if(RelativeErr[i,Nschemes-1]&#60;0):
-	         charColor = '&amp; %.2f  {\color{red} (%.2f\%%)} ' + charEnd
-	     else:
-	         charColor = '&amp; %.2f  {\color{blue} (%.2f\%%)} ' + charEnd
+    #Write in Out file
+    f = codecs.open(outFile,"w",encoding='utf-8')
+    for i in range(Nobs):
+        #WRITE RELATIVE ERRORS COLORED
+        if(RelativeErr[i,0]&#60;0):
+            charColor = '%.2f {\color{red} (%.2f\%%)}'
+        else:
+            charColor = '%.2f {\color{blue} (%.2f\%%)}'
 
-             f.write(charColor % (MaxNum[i,Nschemes-1],RelativeErr[i,Nschemes-1]))
+        f.write(charColor % (MaxNum[i,0],RelativeErr[i,0]))
 
-	 f.close
-	 return [], [], [], []
+        for n in range(1,Nschemes-1):
+            #WRITE RELATIVE ERRORS COLORED
+            if(RelativeErr[i,n]&#60;0):
+                charColor = '&amp; %.2f {\color{red} (%.2f\%%)}'
+            else:
+                charColor = '&amp; %.2f {\color{blue} (%.2f\%%)}'
+
+            f.write(charColor % (MaxNum[i,n],RelativeErr[i,n]))
+
+
+        #WRITE RELATIVE ERRORS COLORED
+        charEnd = '\\\\ \n'
+        if(i==Nobs-1):
+            charEnd = '\n'
+        if(RelativeErr[i,Nschemes-1]&#60;0):
+            charColor = '&amp; %.2f  {\color{red} (%.2f\%%)} ' + charEnd
+        else:
+            charColor = '&amp; %.2f  {\color{blue} (%.2f\%%)} ' + charEnd
+
+        f.write(charColor % (MaxNum[i,Nschemes-1],RelativeErr[i,Nschemes-1]))
+
+    f.close
+    return [], [], [], []
 
 
        </python>
@@ -393,62 +393,61 @@ def TreatObs(RFOs,outFile) :
        <python>
 
 def TreatTimeObs(RFOs,outFile) :
-         import numpy as np
+    import numpy as np
+    import codecs
 
-	 Nschemes = len(RFOs)
-	 nTimeObs = 2
-         TimeObs = [1140.0, 1320.0]
-         TimeT2D = np.zeros((Nschemes,2))
-	 RelativeErr = np.zeros((Nschemes,2))
-	 fIn = []
-	 for ff in range(Nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+    Nschemes = len(RFOs)
+    nTimeObs = 2
+    TimeObs = [1140.0, 1320.0]
+    TimeT2D = np.zeros((Nschemes,2))
+    RelativeErr = np.zeros((Nschemes,2))
+    fIn = []
+    for ff in range(Nschemes):
+        fIn.append(open(RFOs[ff],"r"))
 
-	 for ff in range(Nschemes):
-	     for line in fIn[ff]:
-	         if(line.startswith("TIME FROM A TO B")):
-	             dataString = (line.split(":")[-1]).split("S")[0]
-     		     TimeT2D[ff,0] = float(dataString)
-		     RelativeErr[ff,0] = (TimeT2D[ff,0] - TimeObs[0])/(TimeObs[0])*100
-	         if(line.startswith("TIME FROM A TO C")):
-	             dataString = (line.split(":")[-1]).split("S")[0]
-     		     TimeT2D[ff,1] = float(dataString)
-		     RelativeErr[ff,1] = (TimeT2D[ff,1] - TimeObs[1])/(TimeObs[1])*100
-	     fIn[ff].close()
-	 #Write in Out file
-	 f = file(outFile,"w")
+    for ff in range(Nschemes):
+        for line in fIn[ff]:
+            if line.startswith("TIME FROM A TO B"):
+                dataString = (line.split(":")[-1]).split("S")[0]
+                TimeT2D[ff,0] = float(dataString)
+                RelativeErr[ff,0] = (TimeT2D[ff,0] - TimeObs[0])/(TimeObs[0])*100
+            if(line.startswith("TIME FROM A TO C")):
+                dataString = (line.split(":")[-1]).split("S")[0]
+                TimeT2D[ff,1] = float(dataString)
+                RelativeErr[ff,1] = (TimeT2D[ff,1] - TimeObs[1])/(TimeObs[1])*100
+        fIn[ff].close()
+    #Write in Out file
+    f = codecs.open(outFile,"w",encoding='utf-8')
 
-	 for i in range(nTimeObs):
-	 #WRITE RELATIVE ERRORS COLORED
-	     if(RelativeErr[0,i]&#60;0):
-	         charColor = '%.1f {\color{red} (%.1f\%%)}'
-	     else:
-	         charColor = '%.1f {\color{blue} (%.1f\%%)}'
-	     f.write(charColor % (TimeT2D[0,i],RelativeErr[0,i]))
-	     for n in range(1,Nschemes-1):
-	         #WRITE RELATIVE ERRORS COLORED
-	         if(RelativeErr[n,i]&#60;0):
-	             charColor = '&amp; %.1f {\color{red} (%.1f\%%)}'
-	         else:
-	             charColor = '&amp; %.1f {\color{blue} (%.1f\%%)}'
-                 f.write(charColor % (TimeT2D[n,i],RelativeErr[n,i]))
+    for i in range(nTimeObs):
+        #WRITE RELATIVE ERRORS COLORED
+        if(RelativeErr[0,i]&#60;0):
+            charColor = '%.1f {\color{red} (%.1f\%%)}'
+        else:
+            charColor = '%.1f {\color{blue} (%.1f\%%)}'
+        f.write(charColor % (TimeT2D[0,i],RelativeErr[0,i]))
+        for n in range(1,Nschemes-1):
+            #WRITE RELATIVE ERRORS COLORED
+            if(RelativeErr[n,i]&#60;0):
+                charColor = '&amp; %.1f {\color{red} (%.1f\%%)}'
+            else:
+                charColor = '&amp; %.1f {\color{blue} (%.1f\%%)}'
+            f.write(charColor % (TimeT2D[n,i],RelativeErr[n,i]))
 
-	     #WRITE RELATIVE ERRORS COLORED
-	     charEnd = '\\\\ \n'
-	     if(i==nTimeObs-1):
-	         charEnd = '\n'
-	     if(RelativeErr[Nschemes-1,i]&#60;0):
-	         charColor = '&amp; %.1f  {\color{red} (%.1f\%%)} ' + charEnd
-	     else:
-	         charColor = '&amp; %.1f  {\color{blue} (%.1f\%%)} ' + charEnd
+        #WRITE RELATIVE ERRORS COLORED
+        charEnd = '\\\\ \n'
+        if(i==nTimeObs-1):
+            charEnd = '\n'
+        if(RelativeErr[Nschemes-1,i]&#60;0):
+            charColor = '&amp; %.1f  {\color{red} (%.1f\%%)} ' + charEnd
+        else:
+            charColor = '&amp; %.1f  {\color{blue} (%.1f\%%)} ' + charEnd
 
-	     f.write(charColor % (TimeT2D[Nschemes-1,i],RelativeErr[Nschemes-1,i]))
-
-
-	 f.close
-	 return [], [], [], []
+        f.write(charColor % (TimeT2D[Nschemes-1,i],RelativeErr[Nschemes-1,i]))
 
 
+    f.close
+    return [], [], [], []
        </python>
 
        <RFO1 target="1:T2DRFO" />
@@ -465,73 +464,72 @@ def TreatTimeObs(RFOs,outFile) :
        <python>
 
 def volumeCons(RFOs,outFile) :
-         import numpy as np
-	 import matplotlib.pyplot as plt
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import codecs
 
-	 Nschemes = len(RFOs)
-	 Ntimes = 21
-         Times = []
-         Volumes = []
-	 RelativeErr = np.zeros((Nschemes))
-	 VolumeLost = np.zeros((Nschemes))
-	 fIn = []
-	 for ff in range(Nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+   Nschemes = len(RFOs)
+   Ntimes = 21
+   Times = []
+   Volumes = []
+   RelativeErr = np.zeros((Nschemes))
+   VolumeLost = np.zeros((Nschemes))
+   fIn = []
+   for ff in range(Nschemes):
+       fIn.append(codecs.open(RFOs[ff],"r",encoding="utf-8"))
 
-	 for ff in range(Nschemes):
-	     startSave = 0
-	     while(startSave == 0):
-	         line=fIn[ff].readline()
-                 if(line.startswith(" VOLUMES")):
-	             startSave = 1
+   for ff in range(Nschemes):
+       startSave = 0
+       while(startSave == 0):
+           line=fIn[ff].readline()
+           if(line.startswith(" VOLUMES")):
+               startSave = 1
 
-             line = fIn[ff].readline()
-	     Volumes.append([])
-	     while(line.startswith("TIME")):
-	         dataString = line.split()
-	         volumeString = dataString[-2]
-		 Volumes[ff].append(float(volumeString))
-		 line = fIn[ff].readline()
+       line = fIn[ff].readline()
+       Volumes.append([])
+       while(line.startswith("TIME")):
+           dataString = line.split()
+           volumeString = dataString[-2]
+           Volumes[ff].append(float(volumeString))
+           line = fIn[ff].readline()
 
-	     VolumeLost[ff] = float(line.split()[-1])
+       VolumeLost[ff] = float(line.split()[-1])
 
-	     line = fIn[ff].readline()
-             RelativeErr[ff] = float(line.split()[-1])
+       line = fIn[ff].readline()
+       RelativeErr[ff] = float(line.split()[-1])
 
-	     fIn[ff].close()
+       fIn[ff].close()
 
-	 #Write in Out file
-	 f = file(outFile,"w")
+   #Write in Out file
+   f = codecs.open(outFile,"w",encoding='utf-8')
 
-	 f.write('%.2E ' % (VolumeLost[0]))
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; %.2E ' % (VolumeLost[n]))
-	 f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
+   f.write('%.2E ' % (VolumeLost[0]))
+   for n in range(1,Nschemes-1):
+       f.write('&amp; %.2E ' % (VolumeLost[n]))
+   f.write('&amp; %.2E \\\\ \n' % (VolumeLost[Nschemes-1]))
 
-	 #WRITE RELATIVE ERRORS COLORED
-	 if(RelativeErr[0]&#60;0):
-	     charColor = '{\color{red} %.2E}'
-	 else:
-	     charColor = '{\color{blue} %.2E}'
-	 f.write(charColor % RelativeErr[0])
+   #WRITE RELATIVE ERRORS COLORED
+   if(RelativeErr[0]&#60;0):
+       charColor = '{\color{red} %.2E}'
+   else:
+       charColor = '{\color{blue} %.2E}'
+   f.write(charColor % RelativeErr[0])
 
-         for n in range(1,Nschemes-1):
-	     if(RelativeErr[n]&#60;0):
-	         charColor = '&amp; {\color{red} %.2E}'
-	     else:
-	         charColor = '&amp; {\color{blue} %.2E}'
-	     f.write(charColor % RelativeErr[n])
+   for n in range(1,Nschemes-1):
+       if(RelativeErr[n]&#60;0):
+           charColor = '&amp; {\color{red} %.2E}'
+       else:
+           charColor = '&amp; {\color{blue} %.2E}'
+       f.write(charColor % RelativeErr[n])
 
-	 if(RelativeErr[Nschemes-1]&#60;0):
-	     charColor = '&amp; {\color{red} %.2E} \n'
-	 else:
-	     charColor = '&amp; {\color{blue} %.2E} \n'
-	 f.write(charColor % RelativeErr[Nschemes-1])
+   if(RelativeErr[Nschemes-1]&#60;0):
+       charColor = '&amp; {\color{red} %.2E} \n'
+   else:
+       charColor = '&amp; {\color{blue} %.2E} \n'
+   f.write(charColor % RelativeErr[Nschemes-1])
 
-	 f.close
-	 return [], [], [], []
-
-
+   f.close
+   return [], [], [], []
        </python>
 
        <RFO1 target="1:T2DRFO" />
@@ -556,70 +554,70 @@ def volumeCons(RFOs,outFile) :
        <python>
 
 def VolTime(RFOs,legend,figName) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-	 nschemes = len(RFOs)
+    nschemes = len(RFOs)
 
-	 #PARAM
-	 ntimes = 21
-	 t = np.zeros((ntimes))
-	 t[0] = 0.
-	 dtGraph = 200.
-	 for i in range(1,ntimes):
-	     t[i] = t[i-1] + dtGraph
+    #PARAM
+    ntimes = 21
+    t = np.zeros((ntimes))
+    t[0] = 0.
+    dtGraph = 200.
+    for i in range(1,ntimes):
+        t[i] = t[i-1] + dtGraph
 
-	 Volumes = np.zeros((ntimes,nschemes))
-	 fIn = []
-	 for ff in range(nschemes):
-	     fIn.append(open(RFOs[ff],"r"))
+    Volumes = np.zeros((ntimes,nschemes))
+    fIn = []
+    for ff in range(nschemes):
+        fIn.append(open(RFOs[ff],"r"))
 
-	 for ff in range(nschemes):
-	     startSave = 0
-	     while(startSave == 0):
-	         line=fIn[ff].readline()
-                 if(line.startswith(" VOLUMES")):
-	             startSave = 1
+    for ff in range(nschemes):
+        startSave = 0
+        while(startSave == 0):
+            line=fIn[ff].readline()
+            if(line.startswith(" VOLUMES")):
+                startSave = 1
 
-             for i in range(ntimes):
-                 line = fIn[ff].readline()
-	         dataString = line.split()
-	         volumeString = dataString[-2]
-		 Volumes[i,ff] = float(volumeString)
+        for i in range(ntimes):
+            line = fIn[ff].readline()
+            dataString = line.split()
+            volumeString = dataString[-2]
+            Volumes[i,ff] = float(volumeString)
 
-	     fIn[ff].close()
+        fIn[ff].close()
 
-	 ##########################ADIM#################################
-	 H0 = 55.  #Initial water dam
-	 L = 18000  #domain length
-	 T = 4000 #Duration
+    ##########################ADIM#################################
+    H0 = 55.  #Initial water dam
+    L = 18000  #domain length
+    T = 4000 #Duration
 
-	 t[:] = t[:]/T
-         for ff in range(nschemes):
-	     Volumes[:,ff] = Volumes[:,ff]/Volumes[0,ff]
-	 ###############################################################
+    t[:] = t[:]/T
+    for ff in range(nschemes):
+        Volumes[:,ff] = Volumes[:,ff]/Volumes[0,ff]
+    ###############################################################
 
-         clr = ['r','g','y','m','orange','b']
-	 fig = plt.figure()
+    clr = ['r','g','y','m','orange','b']
+    fig = plt.figure()
 
-	 for s in range(nschemes):
-	     plt.plot(t,Volumes[:,s],clr[s])
+    for s in range(nschemes):
+        plt.plot(t,Volumes[:,s],clr[s])
 
-	 plt.legend(legend, fontsize=26, ncol=2, loc=0)
-	 plt.xlabel("t/T",fontsize = 26)
-	 plt.ylim(0.99,1.01)
-	 plt.ylabel("Volume / Initial Volume",fontsize = 26)
-	 plt.xticks(fontsize = 26)
-	 plt.yticks(fontsize = 26)
+    plt.legend(legend, fontsize=26, ncol=2, loc=0)
+    plt.xlabel("t/T",fontsize = 26)
+    plt.ylim(0.99,1.01)
+    plt.ylabel("Volume / Initial Volume",fontsize = 26)
+    plt.xticks(fontsize = 26)
+    plt.yticks(fontsize = 26)
 
-	 fig.tight_layout()
-         if not path.exists(path.split(figName)[0]):
-             mkdir(path.split(figName)[0])
-         plt.savefig(figName,format='png',dpi=400)
-	 plt.clf()
+    fig.tight_layout()
+    if not path.exists(path.split(figName)[0]):
+        mkdir(path.split(figName)[0])
 
-	 return [], [], [], []
+    plt.savefig(figName,format='png',dpi=400)
+    plt.clf()
 
+    return [], [], [], []
        </python>
 
        <RFO1 target="1:T2DRFO" />
@@ -636,61 +634,60 @@ def VolTime(RFOs,legend,figName) :
        <python>
 
 def simuTime(RFOs,P_RFOs,outFile) :
-         import numpy as np
-	 import matplotlib.pyplot as plt
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import codecs
 
-	 Nschemes =  len(RFOs)
-         SeqTime = []
-	 ParTime = []
-	 fSeq = []
-	 fPar = []
-	 for ff in range(Nschemes):
-	     if(RFOs[ff]==''):
-	         fSeq.append('')
-	     else:
-	         fSeq.append(open(RFOs[ff],"r"))
-	     if(P_RFOs[ff]==''):
-	         fPar.append('')
-	     else:
-	         fPar.append(open(P_RFOs[ff],"r"))
+   Nschemes =  len(RFOs)
+   SeqTime = []
+   ParTime = []
+   fSeq = []
+   fPar = []
+   for ff in range(Nschemes):
+       if(RFOs[ff]==''):
+           fSeq.append('')
+       else:
+           fSeq.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
+       if(P_RFOs[ff]==''):
+           fPar.append('')
+       else:
+           fPar.append(codecs.open(P_RFOs[ff],"r", encoding='utf-8'))
 
-	 for ff in range(Nschemes):
-	     if(fSeq[ff]==''):
-	         SeqTime.append('-')
-	     else:
-	         for line in fSeq[ff]:
-	             if(line.startswith(" ELAPSE")):
-                         SeqTime.append(line.split(":")[-1])
-                 fSeq[ff].close()
+   for ff in range(Nschemes):
+       if(fSeq[ff]==''):
+           SeqTime.append('-')
+       else:
+           for line in fSeq[ff]:
+               if(line.startswith(" ELAPSE")):
+                   SeqTime.append(line.split(":")[-1])
+           fSeq[ff].close()
 
-  	     if(fPar[ff]==''):
-	         ParTime.append('-')
-	     else:
-	         for line in fPar[ff]:
-	             if(line.startswith(" ELAPSE")):
-                         ParTime.append(line.split(":")[-1])
+       if(fPar[ff]==''):
+           ParTime.append('-')
+       else:
+           for line in fPar[ff]:
+               if(line.startswith(" ELAPSE")):
+                   ParTime.append(line.split(":")[-1])
 
-	         fPar[ff].close()
-
-
-	 #Write in Out file
-	 f = file(outFile,"w")
-
-         f.write(SeqTime[0].split("H")[-1])
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
-         f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+       fPar[ff].close()
 
 
-	 f.write(ParTime[0].split("H")[-1])
-         for n in range(1,Nschemes-1):
-	     f.write('&amp; ' + (ParTime[n].split("H")[-1]))
-         f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+   #Write in Out file
+   f = codecs.open(outFile,"w",encoding='utf-8')
 
-	 f.close
-	 return [], [], [], []
+   f.write(SeqTime[0].split("H")[-1])
+   for n in range(1,Nschemes-1):
+       f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
+   f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
 
 
+   f.write(ParTime[0].split("H")[-1])
+   for n in range(1,Nschemes-1):
+       f.write('&amp; ' + (ParTime[n].split("H")[-1]))
+   f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+
+   f.close
+   return [], [], [], []
        </python>
 
        <RFO1 target="1:T2DRFO" />
@@ -740,53 +737,53 @@ def simuTime(RFOs,P_RFOs,outFile) :
        <python>
 
 def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
-         import numpy as np
-         import matplotlib.pyplot as plt
-	 import math
-	 masses = np.genfromtxt(massFile)
-	 npoin = len(newVar.values[0][0])
-	 errL1 = 0.
-	 errL2 = 0.
-	 errLinf = -100.
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import math
+   import codecs
 
-	 #Denominateurs
-	 errL1Denom = 0.
-	 errL2Denom = 0.
-	 errLinfDenom = 0.
+   masses = np.genfromtxt(massFile)
+   npoin = len(newVar.values[0][0])
+   errL1 = 0.
+   errL2 = 0.
+   errLinf = -100.
 
-	 #Masse
-	 masseSum = 0.
+   #Denominateurs
+   errL1Denom = 0.
+   errL2Denom = 0.
+   errLinfDenom = 0.
 
-	 for i in range(npoin):
-	     errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
-	     errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
-	     errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
+   #Masse
+   masseSum = 0.
 
-	     #Denominateurs
-	     errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
-	     errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
-	     errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
+   for i in range(npoin):
+       errL1 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])*masses[i]
+       errL2 += np.abs(oldVar.values[0][0][i] - newVar.values[0][0][i])**2*masses[i]
+       errLinf = max(errLinf, abs(oldVar.values[0][0][i] - newVar.values[0][0][i]))
 
-	     #MASSE
-	     masseSum+= masses[i]
+       #Denominateurs
+       errL1Denom += np.abs(oldVar.values[0][0][i])*masses[i]
+       errL2Denom += np.abs(oldVar.values[0][0][i])**2*masses[i]
+       errLinfDenom = max(errLinfDenom, abs(oldVar.values[0][0][i]))
 
-	 errL1 = errL1/masseSum
-	 errL2 = np.sqrt(errL2/masseSum)
+       #MASSE
+       masseSum+= masses[i]
 
-	 errL1Denom = errL1Denom/masseSum
-	 errL2Denom = np.sqrt(errL2Denom/masseSum)
+   errL1 = errL1/masseSum
+   errL2 = np.sqrt(errL2/masseSum)
 
-	 errL1Relative = errL1/errL1Denom
-	 errL2Relative = errL2/errL2Denom
-	 errLinfRelative = errLinf/errLinfDenom
+   errL1Denom = errL1Denom/masseSum
+   errL2Denom = np.sqrt(errL2Denom/masseSum)
 
-	 ErrFile = file(ErrFileName, fileStatus)
-	 ErrFile.write('%10.3e' % errL1Relative)
-	 ErrFile.write('&amp; %10.3e' % errL2Relative)
-	 ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
-	 return [], [], [], []
+   errL1Relative = errL1/errL1Denom
+   errL2Relative = errL2/errL2Denom
+   errLinfRelative = errLinf/errLinfDenom
 
-
+   ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
+   ErrFile.write('%10.3e' % errL1Relative)
+   ErrFile.write('&amp; %10.3e' % errL2Relative)
+   ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
+   return [], [], [], []
        </python>
 
        <!-- Old VS New -->
@@ -809,30 +806,30 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
    <cast xref="negCheck" config="oneofall" type="2d:" >
        <python>
 def negCheck(Hs,outFile) :
-         import numpy as np
-         import matplotlib.pyplot as plt
+   import numpy as np
+   import matplotlib.pyplot as plt
+   import codecs
 
-	 nschemes=len(Hs)
-	 ntimes=len(Hs[0].time)
-	 mins = np.zeros((nschemes))
-	 tempMins= np.zeros((nschemes,ntimes))
+   nschemes=len(Hs)
+   ntimes=len(Hs[0].time)
+   mins = np.zeros((nschemes))
+   tempMins= np.zeros((nschemes,ntimes))
 
-	 for t in range(ntimes):
-	     for s in range(nschemes):
-	         tempMins[s,t] = min(Hs[s].values[t][0])
+   for t in range(ntimes):
+       for s in range(nschemes):
+           tempMins[s,t] = min(Hs[s].values[t][0])
 
-         for s in range(nschemes):
-	     mins[s] = min(tempMins[s,:])
+   for s in range(nschemes):
+       mins[s] = min(tempMins[s,:])
 
-	 #Write in Out file
-	 f = file(outFile,"w")
-	 f.write('%.2E ' % (mins[0]))
-         for s in range(1,nschemes-1):
-	     f.write('&amp; %.2E ' % (mins[s]))
-	 f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
+   #Write in Out file
+   f = codecs.open(outFile,"w",encoding='utf-8')
+   f.write('%.2E ' % (mins[0]))
+   for s in range(1,nschemes-1):
+       f.write('&amp; %.2E ' % (mins[s]))
+   f.write('&amp; %.2E \\\\ \n' % (mins[nschemes-1]))
 
-	 return [], [], [], []
-
+   return [], [], [], []
        </python>
 
        <negCheck1 vars="negCheck([H1,H2,H3,H4,H5,H6],'hmins.txt')" />
