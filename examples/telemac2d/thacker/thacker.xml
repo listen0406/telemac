@@ -504,6 +504,7 @@ def plotPosition(Hs,legend, clr, figName):
 def errorHUV(Hs,Var,nt,ErrFileName,fileStatus) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import codecs
 
     nschemes = len(Hs)
     t  = Hs[0].time[nt]
@@ -591,7 +592,7 @@ def errorHUV(Hs,Var,nt,ErrFileName,fileStatus) :
         errLinfRelative[s] = errLinf[s]/errLinfDenom[s]
 
 
-    ErrFile = open(ErrFileName, fileStatus)
+    ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
     ErrFile.write('%10.3e' % errL2Relative[0])
     for s in range(1,nschemes-1):
         ErrFile.write('&amp; %10.3e' % errL2Relative[s])
@@ -702,6 +703,7 @@ def plotError(ErrFileName, legend, figName) :
 def simuTime(RFOs,P_RFOs,outFile) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import codecs
 
     Nschemes =  len(RFOs)
     SeqTime = []
@@ -712,11 +714,11 @@ def simuTime(RFOs,P_RFOs,outFile) :
         if(RFOs[ff]==''):
             fSeq.append('')
         else:
-            fSeq.append(open(RFOs[ff],"r"))
+            fSeq.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
         if(P_RFOs[ff]==''):
             fPar.append('')
         else:
-            fPar.append(open(P_RFOs[ff],"r"))
+            fPar.append(codecs.open(P_RFOs[ff],"r",encoding='utf-8'))
 
     for ff in range(Nschemes):
         if(fSeq[ff]==''):
@@ -738,7 +740,7 @@ def simuTime(RFOs,P_RFOs,outFile) :
 
 
     #Write in Out file
-    f = open(outFile,"w")
+    f = codecs.open(outFile,"w",encoding='utf-8')
 
     f.write(SeqTime[0].split("H")[-1])
     for n in range(1,Nschemes-1):
@@ -795,6 +797,8 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
     import numpy as np
     import matplotlib.pyplot as plt
     import math
+    import codecs
+
     masses = np.genfromtxt(massFile)
     npoin = len(newVar.values[0][0])
     errL1 = 0.
@@ -832,7 +836,7 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
     errL2Relative = errL2/errL2Denom
     errLinfRelative = errLinf/errLinfDenom
 
-    ErrFile = open(ErrFileName, fileStatus)
+    ErrFile = codecs.open(ErrFileName, fileStatus, encoding='utf-8')
     ErrFile.write('%10.3e' % errL1Relative)
     ErrFile.write('&amp; %10.3e' % errL2Relative)
     ErrFile.write('&amp; %10.3e \\\\ \n' % errLinfRelative)
@@ -866,6 +870,7 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
 def volumeCons(RFOs,outFile) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import codecs
 
     Nschemes = len(RFOs)
     Ntimes = 21
@@ -875,7 +880,7 @@ def volumeCons(RFOs,outFile) :
     VolumeLost = np.zeros((Nschemes))
     fIn = []
     for ff in range(Nschemes):
-        fIn.append(open(RFOs[ff],"r"))
+        fIn.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
 
     for ff in range(Nschemes):
         startSave = 0
@@ -900,7 +905,7 @@ def volumeCons(RFOs,outFile) :
         fIn[ff].close()
 
     #Write in Out file
-    f = open(outFile,"w")
+    f = codecs.open(outFile,"w",encoding='utf-8')
 
     f.write('%.2E ' % (VolumeLost[0]))
     for n in range(1,Nschemes-1):
@@ -949,6 +954,7 @@ def volumeCons(RFOs,outFile) :
 def VolTime(RFOs,legend,figName) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import codecs
 
     nschemes = len(RFOs)
 
@@ -963,7 +969,7 @@ def VolTime(RFOs,legend,figName) :
     Volumes = np.zeros((ntimes,nschemes))
     fIn = []
     for ff in range(nschemes):
-        fIn.append(open(RFOs[ff],"r"))
+        fIn.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
 
     for ff in range(nschemes):
         startSave = 0
@@ -1124,6 +1130,7 @@ def EnergyTime(filesNames, legend, figName, EnergyType) :
        <python>
 def negCheck(Hs,outFile) :
     import numpy as np
+    import codecs
     import matplotlib.pyplot as plt
 
     nschemes=len(Hs)
@@ -1139,7 +1146,7 @@ def negCheck(Hs,outFile) :
         mins[s] = min(tempMins[s,:])
 
     #Write in Out file
-    f = open(outFile,"w")
+    f = codecs.open(outFile,"w",encoding='utf-8')
     f.write('%.2E ' % (mins[0]))
     for s in range(1,nschemes-1):
         f.write('&amp; %.2E ' % (mins[s]))
@@ -1157,6 +1164,7 @@ def negCheck(Hs,outFile) :
 def maxCheck(Hs,outFile) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import codecs
 
     nschemes=len(Hs)
     ntimes=len(Hs[0].time)
@@ -1171,7 +1179,7 @@ def maxCheck(Hs,outFile) :
         maxs[s] = max(tempMaxs[s,:])
 
     #Write in Out file
-    f = open(outFile,"w")
+    f = codecs.open(outFile,"w",encoding='utf-8')
     f.write('%.2E ' % (maxs[0]))
     for s in range(1,nschemes-1):
         f.write('&amp; %.2E ' % (maxs[s]))

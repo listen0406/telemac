@@ -289,8 +289,9 @@ def simuTime(RFOs,P_RFOs,outFile) :
    fSeq = []
    fPar = []
    for ff in range(Nschemes):
+       print("P_RFO: ", P_RFOs[ff])
        fSeq.append(codecs.open(RFOs[ff],"r",encoding='utf-8'))
-       fPar.append(codecs.open(P_RFOs[ff],"r",encoding='utf-8'))
+       fPar.append(codecs.open(P_RFOs[ff].values[0],"r",encoding='utf-8'))
 
    for ff in range(Nschemes):
        for line in fSeq[ff]:
@@ -310,13 +311,13 @@ def simuTime(RFOs,P_RFOs,outFile) :
    f.write(SeqTime[0].split("H")[-1])
    for n in range(1,Nschemes-1):
        f.write('&amp; ' + (SeqTime[n].split("H")[-1]))
-       f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
+   f.write('&amp; ' + (SeqTime[Nschemes-1].split("H")[-1]) + ' \\\\ \n')
 
 
    f.write(ParTime[0].split("H")[-1])
    for n in range(1,Nschemes-1):
        f.write('&amp; ' + (ParTime[n].split("H")[-1]))
-       f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
+   f.write('&amp; ' + (ParTime[Nschemes-1].split("H")[-1]) + '\n')
 
    f.close
    return [], [], [], []
@@ -514,6 +515,7 @@ def volumeCons(RFOs,outFile) :
 def VolTime(RFOs,legend,figName, Type) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import codecs
 
     nschemes = len(RFOs)
 
@@ -689,6 +691,7 @@ def nonRegression(ErrFileName, massFile, fileStatus, oldVar, newVar) :
 def negCheck(Hs,outFile) :
    import numpy as np
    import matplotlib.pyplot as plt
+   import codecs
 
    nschemes=len(Hs)
    ntimes=111
@@ -703,7 +706,7 @@ def negCheck(Hs,outFile) :
        mins[s] = min(tempMins[s,:])
 
    #Write in Out file
-   f = open(outFile,"w",encoding='utf-8')
+   f = codecs.open(outFile,"w",encoding='utf-8')
    f.write('%.2E ' % (mins[0]))
    for s in range(1,nschemes-1):
        f.write('&amp; %.2E ' % (mins[s]))
@@ -723,6 +726,7 @@ def negCheck(Hs,outFile) :
 def maxCheck(Hs,outFile) :
    import numpy as np
    import matplotlib.pyplot as plt
+   import codecs
 
    nschemes=len(Hs)
    ntimes=111
@@ -737,7 +741,7 @@ def maxCheck(Hs,outFile) :
        maxs[s] = max(tempMaxs[s,:])
 
    #Write in Out file
-   f = open(outFile,"w",encoding='utf-8')
+   f = codecs.open(outFile,"w",encoding='utf-8')
    f.write('%.2E ' % (maxs[0]))
    for s in range(1,nschemes-1):
        f.write('&amp; %.2E ' % (maxs[s]))
