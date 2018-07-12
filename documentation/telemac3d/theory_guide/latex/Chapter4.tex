@@ -8,7 +8,6 @@ two-dimensional mesh. It only requires to mesh the two-dimensional domain
 $\Omega_{2D}$ with triangles, then to duplicate this mesh vertically as
 sketched in the figure \ref{maillage 3D 1}.
 Calculation in two and three dimensions with the same mesh is thus possible.
-
 In this chapter, we drop the time superscripts in the notation of the
 conservative velocity field $\vec{u}^C$ for the sake of simplicity in the notations.
 It is always $\vec{u}^{Cn}$ when involved in the advection of the velocity,
@@ -199,811 +198,9 @@ piecewise constant vertically.
 \end{itemize}
 
 
-\section{\label{equations de transport}Solving transport equations in 3D
-\index{advection}%
-}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{WarningBlock}{Section under construction}
-This section directly comes from the last TELEMAC-3D release notes and has not been
-reshaped yet. It contains some explanations regarding the advection schemes but
-no general description of the schemes themselves. The notations used in this
-section are also the ones from the last release notes.
-\end{WarningBlock}
-
-Here we assume that the general problem of advection schemes is known, and we
-shall not fully explain the principle of the different techniques. We just
-give details on the 3D theory and implementation in specific cases, namely the
-method of characteristics, distributive schemes, and the treatment of the
-settling velocity.
-
-\subsection{\label{methode des caracteristiques}Method of characteristics%
-\index{characteristic curves}%
-}
-
-A lot of litterature can be found on the method of characteristics, but in the
-case of advection it merely consists in computing pathlines of the flow,
-called characteristics (actually trajectories or streamlines if the velocity
-is considered constant in time). In the absence of terms other than advection,
-the advected variables are constant on the characteristics, and are thus taken
-at the previous time step at what is called the foot of the characteristic,
-namely the place where was a particule of water that is now on a given point
-of the mesh, at the previous time step. \ Basically the method of
-characteristics is thus a computation of trajectory followed by an
-interpolation. We shall not here describe the navigation in the mesh and how
-it works in parallel, but just deal with the specific 3D aspects, the fact
-that the advection in TELEMAC-3D is done in a transformed mesh to account for
-relocalisation. The theory behind the vertical displacements in the method of
-characteristics in 3D is as a matter of fact very tricky and we give hereafter
-some explanations. The first thing to understand is that the advection
-equation is solved in a transformed mesh with horizontal planes. The sigma
-transformation is used to take into account the movement of the mesh.\ As a
-matter of fact the physical values at a point in the mesh will change due to
-advection terms (velocity of flow) but also due to the movement of the mesh.
-It is shown in reference \cite{hervouet007}\ page 21, equation 2.90\ that this can
-be simply taken into account by an advection in the transformed mesh. One
-would thus expect that the vertical displacements when computing the
-characteristics pathlines are of the form:%
-\begin{equation}
-\Delta z^{\ast}=w^{\ast}\delta t
-\end{equation}
-using the transformed coordinates and the transformed velocities, but we find
-in the implementation the following form:
-\begin{equation}
-\Delta z^{\ast}=w~\dfrac{ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}~\delta t
-\end{equation}
-where $\Delta z$ is the local real width of the given layer between two planes
-and $ZSTAR$ is the transformed elevation of planes (here $IET+1$ and $IET$) in
-the transformed mesh.
-
-The second thing to understand is then that the velocity $w$ provided by
-TELEMAC-3D to the subroutine CHARAC is in fact $w^{\ast}\Delta z$. This
-quantity is provided by the subroutine TRIDW2 and has the dimension of a
-velocity, it is linked to the real vertical velocity by the formula:%
-\begin{equation}
-w=\dfrac{\partial z}{\partial t}+u\dfrac{\partial z}{\partial x}+v\dfrac{\partial
-z}{\partial y}+w^{\ast}\dfrac{\partial z}{\partial z^{\ast}}%
-\end{equation}
-where $\partial z/\partial z^{\ast}$ is $\Delta z$ when we apply a
-sigma transformation that changes a layer of width $\Delta z$ into a layer of
-width 1. Our vertical displacements are thus in reality:%
-\begin{equation}
-\Delta z^{\ast}=w^{\ast}\dfrac{\partial z}{\partial z^{\ast}}~\dfrac
-{ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}~\delta t
-\end{equation}
-and $(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$ is here to give the value
-$\partial z^{\ast}/\partial z$ that retrieves the wanted formula
-$\Delta z^{\ast}=w^{\ast}\delta t$. At this level we understand that the
-values of ZSTAR must correspond to a sigma transformation that changes a layer
-$\Delta z$ into a layer of width 1. A solution would be for example that we
-have ZSTAR(IET)=IET. This would be simple but this is not exactly what is done.
-
-The third thing to understand:
-
-Actually we are free to apply any correction factor in the vertical
-displacements if they are taken into account also in the values of ZSTAR. In
-other words we can multiply the coordinates in a layer by any constant without
-changing the result. The interest is then that the correction factor
-$(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$ could be a constant independent of
-the layer.\ Then the displacements would keep their meaning all over the mesh.
-Otherwise we would have to stop at every plane, and recompute a new
-displacement compatible with the new metrics (this is done with the
-generalised sigma transformation). The denominator being the real width, our
-correction factor will be constant if the values of ZSTAR are proportional to
-the real z coordinates, for example if they are the values of the array ZSTAR
-used for building the mesh, i.e. a sigma transformation giving the whole 3D
-mesh a width of 1. For a classical sigma transformation, we have then:%
-\begin{equation}
-ZSTAR(IET)=\dfrac{IET-1}{NPLAN-1}%
-\end{equation}
-where NPLAN is the number of planes. The final formula thus mixes two
-different sigma transformations, one for computing $w^{\ast}$, one for the
-local metrics while navigating in the transformed mesh, and this is not a mistake.
-
-\subsection{\label{schema murd en dimension 3}MURD scheme in three dimensions%
-\index{MURD scheme}%
-}
-
-The MURD scheme of Janin \cite{janin95}, which signifies \textquotedblleft
-Multidimensional Upwind Residual Distribution\textquotedblright, is an
-adaptation to prisms of the N and PSI schemes that we have just described for
-the triangular meshes. We shall look successively at the two variants: N and PSI.
-
-\subsubsection{N-type MURD scheme}
-
-We work with the transformed fixed mesh and we want to guarantee the global
-conservation of the function $f$ by showing that one has:%
-
-\begin{equation}
-\int\nolimits_{\Omega^{\ast}}\,\Delta z^{n+1}\dfrac{(f^{n+1}-f^{n})}{\delta t}~
-d\Omega^{\ast}+\int\nolimits_{\Omega^{\ast}}\Delta z\vec{u}^{\ast}
-\cdot\Grad f^{n}~d\Omega^{\ast}=0
-\end{equation}
-based on our local equations. We recall that $\vec{u}^{\ast}$ is
-made up of the components ($u,v,w^{\ast}$).
-
-The first term is initially written as:%
-
-\begin{equation}
-\int\nolimits_{\Omega^{\ast}}\Delta z^{n+1}\dfrac{(f^{n+1}-f^{n})}{\delta
-t}~d\Omega^{\ast}=\sum\limits_{ip=1}^{np}\dfrac{(f_{ip}^{n+1}-f_{ip}^{n}%
-)}{\delta t}\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\Delta
-z^{n+1}~d\Omega^{\ast}
-\end{equation}
-We later denote:
-\begin{equation}
-\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\,\Delta z^{n+1}~d\Omega^{\ast
-}=S_{ip}%
-\end{equation}
-to obtain
-$\sum\nolimits_{ip=1}^{np}(f_{ip}^{n+1}-f_{ip}^{n})S_{ip}/\delta t$,
-the first term of the equation of a point $ip$.
-For the second term, $\int\nolimits_{\Omega^{\ast}}\Delta z\vec{u}
-\cdot\Grad f^{n}~d\Omega^{\ast}$, we
-shall calculate it element by element, and for each element share the
-contributions over the points it is made up of. The sum of all our equations
-will again give us the global equation desired.
-
-By limiting ourselves to a prism $P^{\ast}$ of the transformed mesh, we shall
-thus try to calculate:%
-
-\begin{equation}
-\Phi_{P}=\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad(f)~dP^{\ast}
-\end{equation}
-by trying to put it into the form:
-\begin{equation}
-\Phi_{P}=\sum\limits_{i=1}^{6}\sum\limits_{j=1}^{6}\lambda_{ij}(f_{i}^{n}-f_{j}^{n})
-\end{equation}
-with the coefficients $\lambda_{ij}$ positive or zero, as we did for the N
-scheme. By decomposing $f$, we already know that:
-
-\begin{equation}
-\Phi_{P}=\sum\limits_{i=1}^{6}f_{i}^{n}\int\nolimits_{P^{\ast}}\Delta
-z\vec{u}\cdot\Grad\Psi_{i}~dP^{\ast}%
-\end{equation}
-
-Now the terms:%
-\begin{equation}
-\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad\Psi_{i}~dP^{\ast}%
-\end{equation}
-can be decomposed in horizontal or vertical gradients in the form $a_{i}%
-+b_{i}$ with:
-\begin{equation}
-a_{i}=\int\nolimits_{P^{\ast}}\Delta z u\dfrac{\partial\Psi_{i}}{\partial
-x}~dP^{\ast}+\int\nolimits_{P^{\ast}}\Delta z v\dfrac{\partial\Psi_{i}%
-}{\partial y}~dP^{\ast}%
-\end{equation}
-and:%
-\begin{equation}
-b_{i}=\int\nolimits_{P^{\ast}}\Delta zw^{\ast}\dfrac{\partial\Psi_{i}}{\partial
-z^{\ast}}\,dP^{\ast}%
-\end{equation}
-
-As we did in Section \ref{wstarmoyen}, we now decompose the bases $\Psi
-_{i}(x,y,z^{\ast})$ of the prism into the product $\Psi_{i}^{h}(x,y)\Psi
-_{i}^{v}(z^{\ast})$, which gives:%
-
-\begin{equation}
-a_{i}=\dfrac{\partial\Psi_{i}^{h}}{\partial x}\int\nolimits_{P^{\ast}}\Delta
-z u\Psi_{i}^{v}\,dP^{\ast}+\dfrac{\partial\Psi_{i}^{h}}{\partial y}%
-\int\nolimits_{P^{\ast}}\Delta z v\Psi_{i}^{v}\,dP^{\ast}%
-\end{equation}
-and:%
-
-\begin{equation}
-b_{i}=\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}\int\nolimits_{P^{\ast}%
-}\Delta zw^{\ast}\Psi_{i}^{h}\,dP^{\ast}%
-\end{equation}
-
-The properties of the bases $\Psi_{i}^{h}(x,y)$ and $\Psi_{i}^{v}(z^{\ast})$
-then give us a group of properties for coefficients $a_{i}$ and $b_{i}$:
-
-\begin{itemize}
-\item $a_{1}+a_{2}+a_{3}=0$ inferred by $\Psi_{1}^{h}+\Psi_{2}^{h}+\Psi
-_{3}^{h}=1$
-
-\item $a_{4}+a_{5}+a_{6}=0$ inferred by $\Psi_{4}^{h}+\Psi_{5}^{h}+\Psi
-_{5}^{h}=1$
-
-\item $b_{1}+b_{4}=0$ inferred by $\Psi_{1}^{v}+\Psi_{4}^{v}=1$
-
-\item $b_{2}+b_{5}=0$ inferred by $\Psi_{2}^{v}+\Psi_{5}^{v}=1$
-
-\item $b_{3}+b_{6}=0$ inferred by $\Psi_{3}^{v}+\Psi_{6}^{v}=1$
-\end{itemize}
-
-Here, we have again used the local numbering of the points in a prism.
-
-Based on the N scheme, which is built on triangles, a first set of
-coefficients $\lambda_{ij}$ could be the following:
-
-\begin{itemize}
-\item $\lambda_{ij}=\max(\min(a_{i},-a_{j}),0)$ for the points $i$ and $j$ of
-the lower triangle of the prism, or for those of the upper triangle.
-
-\item $\lambda_{i\,i+3}=\max(b_{i},0)$ for the points $i$ of the lower triangle.
-
-\item $\lambda_{i+3\,i}=\max(b_{i+3},0)$ for the points $i$ of the upper triangle.
-
-\item $\lambda_{ij}=0$ for the other terms (which are \textquotedblleft
-crossed\textquotedblright\ terms, linking the points which are neither at the
-same level, nor on the same vertical line).
-\end{itemize}
-
-We already possess all the good properties to construct an N-type scheme (all
-the coefficients are positive or zero). However, one could obtain a less
-diffusive scheme by transforming the sums of horizontal and vertical fluxes
-into crossed fluxes, which can be done by noticing that for a set of three
-coefficients $\lambda_{ij}$, $\lambda_{jk}$ and $\lambda_{ik}$, one does not
-change the value of $\Phi_{P}$ by carrying out the following series of operations:
-
-\begin{itemize}
-\item $\lambda_{ik}=\lambda_{ik}+\min(\lambda_{ij},\lambda_{jk})$
-
-\item $\lambda_{ij}=\lambda_{ij}-\min(\lambda_{ij},\lambda_{jk})$
-
-\item $\lambda_{jk}=\lambda_{jk}-\min(\lambda_{ij},\lambda_{jk})$
-\end{itemize}
-
-One in fact observes that the coefficients of $f_{i}^{n}$, $f_{j}^{n}$ and
-$f_{k}^{n}$ remain unchanged. We now have a supplementary property, which is
-that if a coefficient $\lambda_{ij}$ is strictly positive, then all the
-coefficients $\lambda_{jk}$ are zero.
-
-We shall choose, as in two dimensions, the distribution coefficients
-$\beta_{i}$ as:%
-
-\begin{equation}
-\beta_{i}\Phi_{P}=\sum\limits_{j=1}^{6}\lambda_{ij}(f_{i}^{n}-f_{j}^{n})
-\end{equation}
-in order to obtain an N-type scheme. Here again, we find a stability criterion
-in order to ensure the monotonicity of the scheme:%
-
-\begin{equation}
-\delta t\leq\dfrac{S_{i}}{\sum\limits_{\text{neighbouring\thinspace\thinspace
-prisms}}\lambda_{ij}}%
-\end{equation}
-
-
-\subsubsection{PSI-type MURD scheme}
-
-Based on our newly found N-type scheme, we need to construct the PSI-type
-scheme that will also guarantee that the distribution coefficients fall
-between 0 and 1. To do this, in the calculation of $\Phi_{P}$ we need to
-separate the positive and negative contributions:%
-
-\begin{equation}
-\Phi_{P}=\Phi_{P}^{+}-\Phi_{P}^{-}=\sum\limits_{j=1}^{6}\lambda_{ij}\max
-(f_{i}^{n}-f_{j}^{n},0)-\sum\limits_{j=1}^{6}\lambda_{ij}\max(f_{j}^{n}%
--f_{i}^{n},0)
-\end{equation}
-
-
-By comparing $\Phi_{P}^{+}$ and $\Phi_{P}^{-}$, one can modify the scheme N coefficients:
-
-If $\Phi_{P}^{+}\geq\Phi_{P}^{-}$:
-
-\qquad If $f_{j}^{n}\geq f_{i}^{n}$, then $\lambda_{ij}$ is cancelled,
-
-\qquad otherwise $\lambda_{ij}$ is replaced by $\lambda_{ij}\Phi_{P}/\Phi_{P}^{+}$.
-
-If $\Phi_{P}^{+}\leq\Phi_{P}^{-}$:
-
-\qquad If $f_{j}^{n}\geq f_{i}^{n}$, then $\lambda_{ij}$ is replaced by
-$-\lambda_{ij}\Phi_{P}/\Phi_{P}^{-}$,
-
-\qquad otherwise $\lambda_{ij}$ is cancelled.
-
-The following is an explanation of these manipulations. In the case where the
-positive contributions are the most important, we multiply them by $\Phi_{P}/\Phi_{P}^{+}$
-and we cancel the negative contributions. What was $\Phi_{P}^{-}$ is thus cancelled,
-what was $\Phi_{P}^{+}$ becomes $\Phi _{P}^{+}\Phi_{P}/\Phi_{P}^{+}=\Phi_{P}$. The final expression for
-$\Phi_{P}$ remains unchanged. The case $\Phi_{P}^{+}\leq\Phi_{P}^{-}$ can
-easily be deduced.
-
-Following this modification of the coefficients $\lambda_{ij}$, all the terms
-$\lambda_{ij}(f_{i}^{n}-f_{j}^{n})$ are positive and all the terms $\beta_{i}$
-fall between 0 and 1. Actually:%
-
-\begin{equation}
-\beta_{i}=\dfrac{\sum\limits_{j=1}^{6}\lambda_{ij}(f_{i}^{n}-f_{j}^{n})}%
-{\Phi_{P}}=\dfrac{\sum\limits_{j=1}^{6}\lambda_{ij}(f_{i}^{n}-f_{j}^{n})}%
-{\sum\limits_{l=1}^{6}\sum\limits_{j=1}^{6}\lambda_{ij}(f_{l}^{n}-f_{j}^{n})}%
-\end{equation}
-
-
-All the terms of the summations are positive and the numerator is smaller than
-the denominator.
-
-\paragraph{\label{murdconservation}Remarks on mass conservation with the
-MURD scheme}
-
-The MURD scheme is perfectly compatible with the proof of scalar mass
-conservation set out in Section \ref{masse traceur} and with the continuity
-step described in Section \ref{wstarmoyen}. We have in fact said in this
-section that:%
-
-\begin{equation}
-\Delta zw^{\ast}=\sum\limits_{j=1}^{npoin2}\left[  \Delta zw^{\ast}(z^{\ast
-})\right]  _{j}\Psi_{i}^{h}(x,y)
-\end{equation}
-and $\Delta zw^{\ast}$ is necessary here to calculate the coefficients:%
-
-\begin{equation}
-b_{i}=\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}\int\nolimits_{P^{\ast}%
-}\Delta zw^{\ast}\Psi_{i}^{h}\,dP^{\ast}%
-\end{equation}
-
-
-We thus find that:%
-
-\begin{equation}
-b_{i}=\sum\limits_{j=1}^{npoin2}\int\nolimits_{\Omega_{2D}}\Psi_{i}^{h}%
-\Psi_{j}^{h}\,d\Omega_{2D}\,\,\left\{  \dfrac{\partial\Psi_{i}^{v}}{\partial
-z^{\ast}}\int\nolimits_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}\left[  \Delta
-zw^{\ast}\right]  _{j}\,dz^{\ast}\right\}
-\end{equation}
-
-
-We see that the term in brackets is (ignoring the sign):%
-
-\begin{equation}
-\dfrac{1}{(z_{ip}^{\ast}-z_{ip+1}^{\ast})}\int\nolimits_{z_{ip}^{\ast}%
-}^{z_{ip+1}^{\ast}}\left[  \Delta zw^{\ast}(z^{\ast})\right]  _{j}~dz^{\ast}%
-\end{equation}
-which we have denoted $\overline{\left(  \Delta zw^{\ast}\right)}_{ip+1/2}^{j}$.
-These terms are produced to resolve the continuity equation.
-If mass lumping has been used when computing $\overline{\left(\Delta zw^{\ast}\right)}_{ip+1/2}^{j}$
-(see the note at the end of the section \ref{wstarmoyen}), then the coefficients $b_{i}$ must be computed in a
-compatible way, which is:%
-
-\begin{equation}
-b_{i}=\int\nolimits_{\Omega_{2D}}\Psi_{i}^{h}\,d\Omega_{2D}\,\,\left\{
-\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}\int\nolimits_{z_{ip}^{\ast}%
-}^{z_{ip+1}^{\ast}}\left[  \Delta zw^{\ast}\right]  _{i}\,dz^{\ast}\right\}
-\end{equation}
-
-
-%\subsection{A finite volume advection solver}
-%
-%The main idea is to design an advection solver close to what is done with the
-%distributive scheme, i.e. with a splitting of time to ensure the CFL
-%condition, with the only modification that the fluxes taken into account are
-%not the finite element fluxes, but rather the finite volume point to point
-%fluxes which are currently built for the Delwaq interface and for the
-%treatment of negative depths in 3D. In 3D and with distributive schemes (full
-%explanations on distributive schemes are given in reference \cite{hervouet007}\ from
-%page 183 on) we just recall here that we end up in a discretization of
-%advection equation in the form:%
-%
-%\begin{equation}
-%S_{i}(\dfrac{C_{i}^{n+1}-C_{i}^{n}}{\delta t})=-\beta_{i}\Phi_{T}%
-%\end{equation}
-%
-%
-%Where $S_{i}$ is the integral of the test function of point $i$, $\beta_{i}$
-%is a distribution coefficient, $\delta t$ the time step, $C_{i}^{n+1}$the
-%value of function $C$ at point $i$ after advection, $C_{i}^{n}$ the value of
-%function $C$ at point $i$ before advection. $\Phi_{T}$ actually represents
-%$S_{i}(\vec{u}.\Grad(C))$ where $\vec{u}
-%$ is the advecting field. The only thing to know here is that $\beta_{i}%
-%\Phi_{T}$ is eventually put in the form:%
-%
-%\begin{equation}
-%\beta_{i}\Phi_{T}=\sum\limits_{j}\lambda_{ij}(C_{i}-C_{j})
-%\end{equation}
-%where the coefficients $\lambda_{ii}$ are zero and all coefficients
-%$\lambda_{ij}$ are positive or zero. The sum is done on all the neighbouring
-%points of point $i$, i.e. all the points that belong to an element containing
-%$i$.
-%
-%The final value of function $C$ at point $i$ is thus:%
-%
-%\begin{equation}
-%C_{i}^{n+1}=C_{i}^{n}\left(  1-\sum\limits_{j}\lambda_{ij}\dfrac{\delta
-%t}{S_{i}}\right)  +\sum\limits_{j}\dfrac{\delta t}{S_{i}}\lambda_{ij}C_{j}^{n}
-%\label{finalvalue}%
-%\end{equation}
-%
-%
-%Classically, it is said then that the monotonicity criterion consists in
-%ensuring that all the coefficients of $f_{i}^{n}$ and $f_{j}^{n}$ be positive,
-%which yields, given the fact that all $\lambda_{ij}$ are positive or zero:%
-%
-%\begin{equation}
-%\delta t\leq\dfrac{S_{i}}{\sum\limits_{j}\lambda_{ij}}%
-%\end{equation}
-%
-%
-%In finite volumes with fluxes between points, the corresponding equation would be:%
-%
-%\begin{equation}
-%C_{i}^{n+1}=\left(  1-\dfrac{\delta t}{S_{i}}\sum\limits_{j}\max(\Phi
-%_{ij},0)\right)  C_{i}^{n}+\sum\limits_{j\text{ }}\dfrac{\delta t}{S_{i}}%
-%\max(\Phi_{ij},0)C_{j}^{n}%
-%\end{equation}
-%
-%
-%assuming that we start from element by element fluxes in the form:%
-%
-%\begin{equation}
-%\Phi_{i}^{el}=\int\nolimits_{\Omega}\vec{u}.\Grad%
-%(\Psi_{i})~d\Omega
-%\end{equation}
-%
-%
-%this explains the difference of signs with what was done in 2D where we start
-%from fluxes in the form:%
-%
-%\begin{equation}
-%\Phi_{i}^{el}=-\int\nolimits_{\Omega2d}h\vec{u}%
-%.\Grad(\Psi_{i})~d(\Omega2d)
-%\end{equation}
-%
-%
-%which are fluxes leaving points. This leads us to the following CFL\ condition:%
-%
-%\begin{equation}
-%\delta t\leq\dfrac{S_{i}}{\sum\limits_{j}\max(\Phi_{ij},0)}%
-%\end{equation}
-%
-%
-%Implementation should be the same provided that we change everywhere
-%$\lambda_{ij}$ by max$(\Phi_{ij},0)$.
-%
-%In fact, the distributive scheme implementation in subroutine murd3d.f in
-%Telemac only uses $\sum\limits_{j}\lambda_{ij}(C_{j}^{n}-C_{i}^{n})$ which is
-%array $TRA02$ and $-\sum\limits_{j}\lambda_{ij}$ which is put in array $DB$. A
-%finite volume upwind scheme can then be easily implemented if we take:%
-%
-%\begin{equation}
-%DB=-\sum\limits_{j}\max(\Phi_{ij},0)
-%\end{equation}
-%
-%
-%and%
-%
-%\begin{equation}
-%TRA02=\sum\limits_{j}\max(\Phi_{ij},0)(C_{j}^{n}-C_{i}^{n})
-%\end{equation}
-%
-%
-%Starting from the coefficients $\Phi_{i}^{el}$ (six per element), the point to
-%point coefficients $\Phi_{ij}$ are obtained as is done in the interface to
-%Delwaq, i.e.:
-%
-%1) assembling element by element fluxes on points: horizontal fluxes will be a
-%sum of two contributions (from the upper and lower layer, except on the bed
-%and the free surface).
-%
-%2) changing the horizontal fluxes of points 1, 2, and 3 in the prism into
-%point to point fluxes.\
-%
-%Points 1 and 2 are done in a subroutine called fluxvfleo\_3d, which calls the
-%2D subroutine fluxvfleo.f
-%
-%3) cancelling all crossed fluxes (between points 1 and 5, 1 and 6, 2 and 4, 2
-%and 6, 3 and 4, 3 and 5)
-%
-%4) finding the vertical fluxes that solve the continuity equation. Comparing
-%what is done in subroutine tridw2.f and in subroutine tel4del.f, we find that
-%the vertical fluxes are such that:%
-%
-%\begin{equation}
-%\Phi_{ij}=-\Delta z~w^{\ast}%
-%%TCIMACRO{\dint \nolimits_{\Omega2d}}%
-%%BeginExpansion
-%{\displaystyle\int\nolimits_{\Omega2d}}
-%%EndExpansion
-%\Psi_{k}d(\Omega2d)
-%\end{equation}
-%
-%
-%where $\Phi_{ij}$ is the vertical flux between to points $i$ and $j$ located
-%in the same prism, on the vertical of the 2D point $k$. On a total of 15
-%possible fluxes in the prism, we thus retain 9 non-zero terms, which is
-%exactly what is done also with the N-scheme, with the same vertical fluxes.
-%Both schemes are actually very close, though different, and it was very easy
-%to add the new finite volume scheme as a variant of distributive scheme, in
-%subroutine murd3d.f.
-
-\subsection{The case of settling velocity}
-
-We explain here how is done the new advection matrix for the treatment of the
-settling velocity $w_{c}$. The treatment described here corresponds to the
-keyword ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY = 0, i.e. the
-settling velocity is taken into account in a fully implicit way in the
-diffusion step. The former treatment consisted of computing first a centered
-advection term (call to MATRIX with formula 'MATFGR \ \ \ \ \ \ \ \ \ Z'), and
-then upwinding (subroutine upwind, which merely adds a diffusion with a
-coefficient $\Delta z~w_{c}/2$, where $\Delta z$\ is the local mesh
-size on the vertical). Though this technique would give a perfectly implicit
-upwind scheme in a regular one-dimensional mesh, it is more difficult to prove
-stability and monotonicity in our 3-dimensional context, with $\Delta z $
-depending on the layer and on the position in the underlying 2D mesh.
-
-Our starting equation is in the continuum:%
-
-\begin{equation}
-\dfrac{\partial C}{\partial t}+\operatorname{div}(-\vec{w_{c}}C)=0
-\end{equation}
-
-
-As $w_{c}$ is considered positive (version 7.0 on...), we have added the sign
-minus to recall that $\vec{w_{c}}$ is a vector pointing downwards.
-The equation is solved in the fixed mesh taken at the end of the time step
-(since this is also done with diffusion). It is important to start from an
-equation written in a conservative form, because $\vec{w_{c}}$ may
-be variable in space, and has no reason to be divergence free. Moreover it has
-nothing to see with the ambient flow, which would have to be used to simplify
-into a non conservative equation.
-
-After discretising the derivative in time and variational formulation, our
-equation gives for every point $i$:%
-
-\begin{equation}%
-%TCIMACRO{\dint \nolimits_{\Omega}}%
-%BeginExpansion
-{\displaystyle\int\nolimits_{\Omega}}
-%EndExpansion
-\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}~d\Omega+%
-%TCIMACRO{\dint \nolimits_{\Omega}}%
-%BeginExpansion
-{\displaystyle\int\nolimits_{\Omega}}
-%EndExpansion
-\Psi_{i}\operatorname{div}(-\vec{w_{c}}C)~d\Omega=0
-\end{equation}
-
-
-Then we integrate by parts the divergence term:%
-
-\begin{equation}%
-%TCIMACRO{\dint \nolimits_{\Omega}}%
-%BeginExpansion
-{\displaystyle\int\nolimits_{\Omega}}
-%EndExpansion
-\Psi_{i}\dfrac{(C^{n+1}-C^{n})}{\delta t}~d\Omega-%
-%TCIMACRO{\dint \nolimits_{\Gamma}}%
-%BeginExpansion
-{\displaystyle\int\nolimits_{\Gamma}}
-%EndExpansion
-\Psi_{i}C\vec{w_{c}}~.\vec{n}~d\Gamma+%
-%TCIMACRO{\dint \nolimits_{\Omega}}%
-%BeginExpansion
-{\displaystyle\int\nolimits_{\Omega}}
-%EndExpansion
-\vec{w_{c}}C\Grad(\Psi_{i}%
-)~d\Omega=0
-\end{equation}
-
-
-The boundary term is treated in the boundary conditions, it is on one side the
-flux coming from the free surface (i.e. zero) and on the other side the
-deposition on the bed. The deposition is discretised with an implicit
-concentration, and with mass-lumping, i.e. with the approximation
-${\displaystyle\int\nolimits_{\Gamma}}
-\Psi_{i}C\vec{w_{c}}~.\vec{n}~d\Gamma\simeq C_{i}^{n+1}%
-{\displaystyle\int\nolimits_{\Gamma}}
-\Psi_{i}\vec{w_{c}}~.\vec{n}~d\Gamma$. If $w_{c}$ is
-constant we see clearly that this term is $-w_{c}C_{i}^{n+1}
-{\displaystyle\int\nolimits_{\Omega_{2d}}}
-\Psi_{i}~d\Omega_{2d}$. $\Omega_{2d}$ refers to the 2D mesh and is horizontal.
-${\displaystyle\int\nolimits_{\Omega_{2d}}}\Psi_{i}~d\Omega_{2d}$
-is the area around point $i$ (equivalent to the finite
-volume). This term is negative (seen from the suspension it is a loss of
-sediment), this is why it is treated implicitly.
-
-Now the matrix corresponding to the term ${\displaystyle\int\nolimits_{\Omega}}
-\Psi_{i}\operatorname{div}(-\vec{w_{c}}C)~d\Omega=0$:
-
-This term represents the internal fluxes that change the concentration of a
-point (think that ${\int_{\Omega}}\Psi_{i}(C^{n+1}-C^{n})/\delta t~d\Omega$ is the variation of mass).
-The matrix will be built element by element, so we restrict to a single prism.
-The area associated to points is $SURFAC/3$, where $SURFAC$\ is the area of
-the triangle formed by a projection on the horizontal of upper and lower sides
-of the prism, or the corresponding triangle in the 2D mesh. Assembling all
-$SURFAC/3$ of elements around a point gives ${\displaystyle\int
-\nolimits_{\Omega_{2d}}}\Psi_{i}~d\Omega_{2d}$,
-the integral of the 2D basis of this point.%
-
-\begin{figure}[h]%
-\centering
-\includegraphics[scale=0.5]{graphics/prism_numbering.pdf}
-\caption{Sketch of the prismatic element used in TELEMAC-3D and of the local numbering convention for the nodes.}
-\label{schema prisme}%
-\end{figure}
-
-To have an upwind treatment of advection we decide that:
-\begin{itemize}
-\item point 4 looses a flux of $C^{n+1}(4)w_{c}(4)SURFAC/3$
-\item point 5 looses a flux of $C^{n+1}(5)w_{c}(5)SURFAC/3$
-\item point 6 looses a flux of $C^{n+1}(6)w_{c}(6)SURFAC/3$
-\item point 1 receives from point 4 a flux of $C^{n+1}(4)w_{c}(4)SURFAC/3$
-\item point 2 receives from point 5 a flux of $C^{n+1}(5)w_{c}(5)SURFAC/3$
-\item point 3 receives from point 6 a flux of $C^{n+1}(6)w_{c}(6)SURFAC/3$
-\end{itemize}
-If we restrict to fluxes into the prism this is all what we see. Of course the
-upper points also receive from the upper prism and the lower points give to a
-lower prism, but if we restrict here to what we see in the prism there will be
-no duplication, and only what receive the points at the free surface and what
-give the points at the bed will be forgotten, and it is actually the
-boundary terms which are treated elsewhere.
-
-The six fluxes mentionned above result in 6 non zero terms of the element by
-element matrix, namely:
-
-$-w_{c}(4)SURFAC/3\qquad$(coefficient of point 4 in equation of point 1, which
-is XM(ielem,3))
-
-$-w_{c}(5)SURFAC/3\qquad$(coefficient of point 5 of equation of point 2, which
-is XM(ielem,8))
-
-$-w_{c}(6)SURFAC/3\qquad$(coefficient of point 6 of equation of point 3, which
-is XM(ielem,12))
-
-$w_{c}(4)SURFAC/3\qquad$(diagonal of 4, which is T(ielem,4))
-
-$w_{c}(5)SURFAC/3\qquad$(diagonal of 5, which is T(ielem,5))
-
-$w_{c}(6)SURFAC/3\qquad$(diagonal of 6, which is T(ielem,6))
-
-This is what is done in subroutine mt15pp.f, then these terms may be assembled
-to give the final matrix.
-
-The process of points giving a quantity that is received by others is a proof
-of mass-conservation. Note that the diagonals receive positive numbers and the
-off-diagonal terms receive negative numbers. The matrix thus built is then a
-M-matrix and this ensures the positivity. The matrix will remain always positive-definite.
-
-It would be better to consider that the settling velocities are piece-wise
-constant on the vertical, so that we do not consider the settling velocity of
-upper points, but an average velocity on the way between upper points and
-lower points.
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\subsection{\label{convection 3D}Other considerations about the advection step}
-\index{advection}%
-
-The resolution of the advection equations is described in the chapter
-\ref{equations de transport}. This step is executed in the fixed transformed
-mesh.
-Use of the method of characteristics on the fixed mesh arising from the sigma
-transform is not a problem but it may be with other techniques. In order to
-show the complications arising from the sigma transform, here is an example of
-advection with the SUPG%
-\index{SUPG (Streamline Upwind Petrov Galerkin)}
-method (described in Chapter \ref{equations de transport}). This method
-consists of upwinding the basis functions in the direction of the flow:%
-
-\begin{equation}
-\Psi_{i}^{^{\prime}}=\Psi_{i}+\dfrac{\delta t}{2}\vec{u}.\Grad%
-(\Psi_{i})
-\end{equation}
-
-So, the new basis functions $\Psi_{i}^{^{\prime}}$ remain linear but become
-discontinuous. The variational formulation is applied to the following equation:%
-
-\begin{equation}
-\dfrac{f^{C}-f^{n}}{\delta t}+\vec{u}^{\ast}.\,\Grad%
-^{\ast}\left(  \theta f^{C}+(1-\theta)f^{n}\right)  =0
-\end{equation}
-where $\theta$ is the relaxation coefficient, $\vec{u}^{\ast}$ the
-velocity in the fixed mesh and $\Grad^{\ast}$ the gradient
-operator in the same mesh. The earlier equation is multiplied by the deformed
-basis function:%
-
-\begin{equation}
-\Psi_{i}^{^{\prime}\ast}=\Psi_{i}^{\ast}+\dfrac{\delta t}{2}\vec{u}%
-^{\ast}.\Grad(\Psi_{i}^{\ast}) \label{baseupwind}%
-\end{equation}
-and by using the Einstein notation $f^{C}=f_{j}^{C}\Psi_{j}^{\ast}$, we get:%
-\begin{equation}
-\dfrac{f_{j}^{C}\Psi_{j}^{\ast}\Psi_{i}^{\prime\ast}}{\delta t}+\theta\Psi
-_{i}^{^{\prime}\ast}\vec{u}^{\ast}.\Grad^{\ast
-}\left(  f_{j}^{C}\Psi_{j}^{\ast}\right)
-\end{equation}
-
-\begin{equation}
-=\dfrac{f_{j}^{n}\Psi_{j}^{\ast}\Psi_{i}^{^{\prime}\ast}}{\delta t}+\left(
-\theta-1\right)  \;\Psi_{i}^{^{\prime}\ast}\vec{u}^{\ast
-}.\Grad^{\ast}\left(  f_{j}^{n}\Psi_{j}^{\ast}\right)
-\end{equation}
-
-Strictly speaking, the deformed basis function should be used for all the
-terms in the equation. In practice, only the advection term is transformed,
-which does not alter the conservation property. After dividing by $\theta$, we get:%
-
-\begin{equation}
-f_{j}^{C}\left(  \dfrac{\Psi_{j}^{\ast}\Psi_{i}^{\ast}}{\theta\delta t}%
-+\Psi_{i}^{\ast}\vec{u}^{\ast}.\,\Grad^{\ast
-}\left(  \Psi_{j}^{\ast}\right)  \right)
-\end{equation}
-%
-
-\begin{equation}
-+f_{j}^{C}\left(  \dfrac{\delta t}{2}\vec{u}^{\ast}.\,\Grad%
-^{\ast}\left(  \Psi_{i}^{\ast}\right)  \vec{u}^{\ast}%
-.\,\Grad^{\ast}\left(  \Psi_{j}^{\ast}\right)  \right)
-=f_{j}^{n}\left(  \dfrac{\Psi_{j}^{\ast}\Psi_{i}^{\ast}}{\theta\delta
-t}\right)
-\end{equation}
-%
-
-\begin{equation}
-+f_{j}^{n}\left(  \dfrac{\theta-1}{\theta}\left(  \Psi_{i}^{\ast}%
-\vec{u}^{\ast}.\,\Grad^{\ast}\left(  \Psi_{j}%
-^{\ast}\right)  +\dfrac{\delta t}{2}\vec{u}^{\ast}.\,\Grad%
-^{\ast}\left(  \Psi_{i}^{\ast}\right)  \vec{u}^{\ast}%
-.\,\Grad^{\ast}\left(  \Psi_{j}^{\ast}\right)  \right)
-\right)
-\end{equation}
-
-By multiplying by $h$ and by integrating on the total fixed domain we finally get:%
-
-\begin{equation}
-f_{j}^{C}\left(  \dfrac{m_{ij}}{\theta\delta t}+\;vgr_{ij}+ugug_{ij}\right)
-=f_{j}^{n}\left(  \dfrac{m_{ij}}{\theta\delta t}+\;\dfrac{\theta-1}{\theta
-}\left(  vgr_{ij}+ugug_{ij}\right)  \right)
-\end{equation}
-with:%
-
-\begin{equation}
-m_{ij}=
-{\displaystyle\int\nolimits_{\Omega^{\ast}}}
-h\Psi_{i}^{\ast}\Psi_{j}^{\ast}~d\Omega^{\ast}=%
-{\displaystyle\int\nolimits_{\Omega}}
-\Psi_{i}\Psi_{j\,}~d\Omega
-\end{equation}
-
-$M$, whose general term is $m_{ij}$, is the mass matrix. It may be estimated
-either in the real mesh or in the fixed mesh.%
-
-\begin{equation}
-vgr_{ij}=%
-{\displaystyle\int\nolimits_{\Omega^{\ast}}}
-h\varphi_{i}^{\ast}\vec{u}^{\ast}\cdot\,\Grad^{\ast}\left(
-\varphi_{j}^{\ast}\right)  ~d\Omega^{\ast}%
-\end{equation}
-
-
-$VGR$, whose general term is $vgr_{ij}$, is the matrix obtained for classic
-advection by finite elements expressed in fixed mesh.%
-
-\begin{equation}
-ugug_{ij}=\dfrac{\delta t}{2}%
-{\displaystyle\int\nolimits_{\Omega^{\ast}}}
-h\vec{u}^{\ast}.\,\Grad^{\ast}\left(  \Psi_{i}^{\ast}\right)
-\,\vec{u}^{\ast}.\,\Grad^{\ast}\left(  \Psi
-_{j}^{\ast}\right)  ~d\Omega^{\ast}%
-\end{equation}
-
-$UGUG$, whose general term is $ugug_{ij}$, is the additional matrix from SUPG.
-We show \cite{moulin93} that $ugug_{ij}$ is equivalent to an artificial
-diffusion which, in a dimension greater than one, is only produced in the
-direction of the current. In 2D, the calculation of the earlier matrices is
-relatively short for triangular elements. For prisms with a triangular base,
-the number of operations necessary to form the matrices then clearly
-increases. In order to simplify the calculation of their coefficients and
-observing that, in theory, it does not harm the conservation property, we can
-limit $\vec{u}^{\ast}$ in formula \ref{baseupwind}\ to the horizontal
-components of velocity. In the case of essentially horizontal flow, this
-approximation is not a problem. Only the generic coefficient of the $UGUG$
-matrix is modified in this way. It becomes:
-\begin{equation}
-ugug_{ij}=\dfrac{\delta t}{2}%
-{\displaystyle\int\nolimits_{\Omega^{\ast}}}
-h\vec{u}_{h}^{\ast}.\,\Grad^{\ast}\left(  \Psi
-_{i}^{\ast}\right)  \,\vec{u}^{\ast}.\,\Grad^{\ast
-}\left(  \Psi_{j}^{\ast}\right)  ~d\Omega^{\ast}%
-\end{equation}
-with $\vec{u}_{h}^{\ast}=(u,v,0)$. When this approximation is made
-the matrix $UGUG$ is no longer symmetric.
-
-When advection of a variable is done with the help of this method, the steps
-of advection and diffusion are in fact treated at the same time.
 
 \section{\label{diffusion 3D}Space discretisation of the diffusion step}
 
@@ -2533,7 +1730,7 @@ recalled below:
 T - \Div\left(K_E\Grad(T)\right)+Q=0
 \end{equation}
 The advection takes place in the fixed transformed mesh
-with the methods presented in the section \ref{equations de transport}.
+with the methods presented in the section \ref{sec:advection_schemes}.
 It is either coupled with the diffusion (the case of the SUPG scheme) or
 solved before the diffusion (the case of the characteristics
 and distributive schemes). The advection equation is written as:%
@@ -3087,6 +2284,969 @@ a~\,priori\,~added\,~mass+a~\,posteriori\,~added\,~mass+observed\,flux
 =-T_{i}^{imposed}\,\delta t\,FLUEXT(i)
 \end{equation}
 which is the wanted flux.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Solving transport equations in 3D}\label{sec:advection_schemes}
+
+This section is focused on the resolution of the advection problem:
+\begin{equation}\label{eq:advection_equation}
+\dfrac{\partial c}{\partial t} + \vec{u}\cdot\Grad c = 0
+\end{equation}
+with $c$ a given field (which can be the velocity, a tracer, a turbulent quantity, etc.)
+and $\vec{u}$ the advecting velocity field.
+In TELEMAC-3D, there are three types of advection schemes available: the method of characteristics, the Streamline Upwind Petrov Galerkin scheme (SUPG) and the
+residual distribution schemes. There are actually 13 possible choices for the advection schemes, for each advected variable:
+\begin{itemize}
+\item the method of characteristics, with two variants: the strong and weak forms
+\item the SUPG scheme (with options for the upwinding);
+\item the MURD scheme N and the MURD scheme PSI, with three variants each: explicit, first-order predictor-corrector or second-order predictor-corrector
+\item a scheme by Leo Postma, with or without tidal flats treatment;
+\item the N scheme with tidal flats treatment, in its explicit (also known as NERD) or predictor-corrector (also known as LIPS) forms.
+\end{itemize}
+These schemes are described in more details in the subsections below, but before this, the Table
+\ref{tab:advection_schemes} summarises their main properties:
+\begin{itemize}
+\item \textbf{conservation}: ability of the scheme to conserve the total quantity of the advected quantity during the transport;
+\item respect of the \textbf{maximum principle}: the ability of the scheme to respect the
+physical bounds of the quantity (\textit{e.g.} always positive for a concentration or a water depth, etc.);
+\item \textbf{ability to handle tidal flats} or not;
+\item \textbf{order} of the scheme: rate of the error decrease with respect to the mesh refinement, for unsteady cases (the PSI scheme is actually a 2nd order scheme on steady cases);
+\item \textbf{numerical diffusion}: spurious diffusion introduced by the scheme, that tends to make fields more homogeneous than they should be.
+\end{itemize}
+The overall accuracy of a scheme depends on its order and on the numerical diffusion it introduces: the order itself is not sufficient to
+conclude on the accuracy. For example, the method of characteristics, which is a first-order scheme, usually proves more accurate than the classical N or PSI schemes,
+which are also first-order schemes. The predictor-corrector versions of the N and PSI schemes introduce much less numerical diffusion
+than any other advection scheme implemented in TELEMAC-3D (except maybe the characteristics, but this method does not conserve the quantity of tracer).
+The predictor-corrector version of the N and PSI schemes was made able to deal with tidal flats by using a locally implicit treatment on dry zones. Anywhere else
+in the flow it comes down to the first-order predictor-corrector scheme.
+Comparisons between the schemes are available in the validation document associated with the latest version of TELEMAC (see for example the cone and lock-exchange examples).
+In general, a good recommandation would be to use either the method of characteristics or the first-order predictor-corrector PSI scheme for the
+advection of velocities and the first-order predictor-corrector PSI scheme for the advection of tracers.
+Nonetheless, each scheme has advantages and drawbacks that may result in different choices depending on the simulated case: we always seek a balance
+between the physical properties (conservation, respect of the maximum principle, tidal flats treatment), the accuracy and the computational time.
+Note that the respect of the maximum principle is important for the tracers advection to avoid unphysical values.
+The Table \ref{tab:advection_schemes} is meant to help in the choice of the advection scheme.
+
+\begin{table}[ptbh]
+\caption{Main properties of the advection schemes available in TELEMAC-3D. The order column refers to the space and time order of
+the scheme and the indications about numerical diffusion are qualitative ($++$ designating the schemes with most numerical diffusion
+and $--$ the schemes with least numerical diffusion).}%
+\label{tab:advection_schemes}%
+\centering
+\begin{tabular}[c]{|c|c|c|c|c|c|}\hline
+Scheme & Conservation & Max. principle & Tidal flats & Order & Num. diffusion  \\\hline 
+Characteristics & No & Yes & Yes & 1 & $-$ \\
+Weak characteristics & No & No & Yes & 1 & $--$ \\
+SUPG & No & No & No & 1 & $+$ \\
+Classical N or PSI & Yes & Yes & No & 1 & $++$ \\
+1st order pred/corr N or PSI & Yes & Yes & No & 1 & $--$ \\
+2nd order pred/corr N or PSI & Yes & Yes & No & 2 & $--$ \\
+Leo Postma wo/ tidal flats & Yes & Yes & No & 1 & $++$ \\
+Leo Postma w/ tidal flats & Yes & Yes & Yes & 1 & $++$ \\
+NERD & Yes & Yes & Yes & 1 & $++$  \\
+LIPS N or PSI & Yes & Yes & Yes & 1 & $--$ \\\hline 
+\end{tabular}
+\end{table}
+
+\subsection{Method of characteristics}
+
+A lot of litterature can be found on the method of characteristics, but in the
+case of advection it merely consists in computing pathlines of the flow,
+called characteristics (actually trajectories or streamlines if the velocity
+is considered constant in time). Its simplicity makes it very popular, together with the
+fact that it is unconditionnaly stable and fullfils the monotonicity criterion. Besides,
+it can be very accurate in spite of being a first-order scheme. However, it suffers
+from several drawbacks:
+\begin{itemize}
+\item it is quite complex to come up with an effective implementation in parallel computations (this
+has been overcome in the TELEMAC system);
+\item it does not ensure conservation of the advected quantity:
+as a consequence, its use is not recommanded for the advection of tracers.\\
+\end{itemize}
+In the absence of terms other than advection,
+the advected variables are constant on the characteristics, and are thus taken
+at the previous time step at what is called the foot of the characteristic,
+namely the place where a particle of water, that is now on a given point
+of the mesh, was at the previous time step. Basically the method of
+characteristics is thus a computation of trajectory followed by an
+interpolation. 
+We shall not here describe the navigation in the mesh and how
+it works in parallel, but just deal with the specific 3D aspects, the fact
+that the advection in TELEMAC-3D is done in a transformed mesh to account for
+relocalisation. The theory behind the vertical displacements in the method of
+characteristics in 3D is not straightforward and we give hereafter
+some explanations.\\
+
+The advection equation is solved in a transformed mesh with horizontal planes. The sigma
+transformation is used to take the mesh displacement into account. 
+The physical values at any point of the mesh change due to
+advection terms (velocity of the flow) but also due to the mesh's displacement.
+It is shown in the reference \cite{hervouet007}\ page 21, equation 2.90\ that this can
+be simply taken into account by an advection in the transformed mesh. One
+would thus expect that, when computing the characteristics pathlines,
+the vertical displacements are of the form:%
+\begin{equation}
+\Delta z^{\ast}=w^{\ast}\delta t
+\end{equation}
+using the transformed coordinates and the transformed velocities, but we find
+in the implementation the following form:
+\begin{equation}
+\Delta z^{\ast}=w~\dfrac{ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}~\delta t
+\end{equation}
+where $\Delta z$ is the local real width of the given layer between two planes
+and $ZSTAR$ is the transformed elevation of planes (here $IET+1$ and $IET$) in
+the transformed mesh.
+The velocity $w$ provided by TELEMAC-3D to the subroutine CHARAC is in
+fact $w^{\ast}\Delta z$. This quantity is provided by the subroutine
+TRIDW2 and has the dimension of a velocity, it is linked to the real vertical
+velocity by the formula:%
+\begin{equation}
+w=\dfrac{\partial z}{\partial t}+u\dfrac{\partial z}{\partial x}+v\dfrac{\partial
+z}{\partial y}+w^{\ast}\dfrac{\partial z}{\partial z^{\ast}}%
+\end{equation}
+where $\partial z/\partial z^{\ast}$ is $\Delta z$ when we apply a
+sigma transformation that changes a layer of width $\Delta z$ into a layer of
+width 1. Our vertical displacements are thus in reality:%
+\begin{equation}
+\Delta z^{\ast}=w^{\ast}\dfrac{\partial z}{\partial z^{\ast}}~\dfrac
+{ZSTAR(IET+1)-ZSTAR(IET)}{\Delta z}~\delta t
+\end{equation}
+and $(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$ is here to give the value
+$\partial z^{\ast}/\partial z$ that retrieves the wanted formula
+$\Delta z^{\ast}=w^{\ast}\delta t$. At this level we understand that the
+values of ZSTAR must correspond to a sigma transformation that changes a layer
+$\Delta z$ into a layer of width 1. This is linked to the choice done for the
+mesh displacement (classical sigma transformation or generalised sigma transformation).
+In case the classical sigma transformation is used, $(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$
+can be determined on the whole mesh at once:
+\begin{equation}
+ZSTAR(IET)=\dfrac{IET-1}{NPLAN-1}%
+\end{equation}
+where NPLAN is the number of planes. In $(ZSTAR(IET+1)-ZSTAR(IET))/\Delta z$, the denominator is the real width
+of a layer, so the correction factor is actually a constant over the mesh if the values of ZSTAR are proportional to
+the real z coordinates. For example, this is the case if they are the values of the array ZSTAR
+used for building the mesh, i.e. a sigma transformation giving the whole 3D
+mesh a width of 1.
+On the other hand, in case the
+generalised sigma transformation is used, it is necessary to stop at every plane, and recompute a new
+displacement compatible with the new metrics.
+
+%The final formula thus mixes two
+%different sigma transformations, one for computing $w^{\ast}$, one for the
+%local metrics while navigating in the transformed mesh, and this is not a mistake.
+
+\subsection{\label{schema murd en dimension 3}MURD schemes in three dimensions%
+\index{MURD scheme}%
+}
+
+The MURD scheme of Janin \cite{janin95}, which signifies \textquotedblleft
+Multidimensional Upwind Residual Distribution\textquotedblright, is an
+adaptation to prisms of the N and PSI schemes that are described for triangular meshes in \cite{hervouet007} and \cite{Pavan2016}.
+We shall first recall some elements on the N and PSI schemes on triangular meshes (based on Sara Pavan's PhD thesis \cite{Pavan2016}),
+then look successively at the two variants in 3D: N and PSI. These schemes belong to the family of residual distribution schemes (RD).
+
+\subsubsection{Residual distribution schemes (from \cite{Pavan2016})}
+The residual distribution (RD) technique is less popular and less developed than the FV and FE methods, but it has been an important research topic in TELEMAC, especially
+for the advection of tracers, to achieve the conservation and respect of the maximum principle with the highest possible accuracy.
+%
+The overview given in this section focuses on the principle of RD schemes and on the technique of predictor-corrector schemes to achieve second (or higher) order
+in space and in time, for a general conservation law.
+%
+In the framework of the RD method, the solution is approximated in the piecewise linear finite-element space
+over an arbitrary unstructured grid: $c_h(x,y,t)=\sum \limits_i^{npoin} c(x_i,y_i,t)\psi_i(x,y)$ where
+$npoin$ is the total number of nodes in the mesh, $c(x_i,y_i,t)$ is the time dependent nodal value of the
+solution at node $i$ and $\psi_i(x,y)$ is the piecewise linear shape function that benefits from the
+classical properties of linear $P^1$ FE basis functions. \\
+The integration of the scalar advection equation \eqref{eq:advection_equation} (without sources) over a single time step, using an explicit time integration, leads to the following form:
+\begin{equation}
+ c_i^{n+1}=c_i^n-\frac{\delta t}{S_i}\sum \limits_{T \ni i} \phi_i^E
+\label{prot:steady:trans}
+\end{equation}
+where $c_i^n$ is the nodal value at time $n$ and $c_i^{n+1}$ is the nodal value at time $n+1$, $S_i$ represents the area of the cell around the point $i$, equal to $\sum \limits_{T \ni i}\frac{T}{3}$
+and $\phi_i^E$ is the splitting residual at node $i$, computed for every element that contains the node $i$ and then summed up. \\
+The quantity $\phi^E$, called the residual, is computed as:
+\begin{equation}
+ \phi^E=\int_E \vec{u} \cdot \nabla c_h ~dxdy
+\end{equation}
+By construction, the consistency relation:
+\begin{equation}
+ \sum \limits_{i \in T} \phi_i^E = \phi^T
+\end{equation}
+is satisfied. Another fundamental relation is $\phi_i^T=\beta_i\phi^T$,
+where $\beta_i$ represents the distribution coefficient.
+The way to distribute the residual to the nodes (i.e. through the distribution coefficients) influences a series of properties of the scheme like
+the positivity, the linearity preservation and the multidimensional character.
+Hence different schemes with different properties can be created with a different residual distribution. \\
+Every property characterizes the solution in a certain way and they are briefly recalled here below \cite{stein_residual_2007}:
+\begin{itemize}
+ \item Positivity. A scheme of the form:
+\begin{equation}
+ \phi_i^E=\sum \limits_{j \in T} \lambda_{ij}^E(c_i^n-c_j^n) \qquad \text{with} ~\lambda_{ij}^E\ge 0
+\end{equation}
+and able to respect the maximum principle, under the time step condition:
+\begin{equation}
+ S_i -\delta t \sum \limits_{T \ni i} \sum \limits_{j \in T} \lambda_{ij}^E \ge 0 \quad \forall i \in ~\mathcal{T}_h
+\end{equation}
+is said to be positive. This property is thus related to the non-oscillatory character of the solutions.
+\item Linearity Preserving. A scheme is linearity preserving if its distribution coefficients $\beta_i$ are uniformly \textit{bounded}
+with respect to the solution and the data of the problem:
+\begin{equation}
+ \max\limits_{T \in \mathcal{T}_h} \max\limits_{j \in T} |\beta_j|<C<\infty \quad \forall \phi^E, c_h,c_h^0
+\end{equation}
+where $C$ is a constant.
+Linearity preserving schemes satisfy by construction the necessary condition for second order accuracy,
+hence this property is related to the accuracy of the scheme.
+\item Genuinely Multidimensional Upwind procedure: multidimensional upwind schemes only send portions of $\phi^E$ to
+downstream nodes. This property corresponds to the generalization of the 1D upwind idea. It is related to the stability of the scheme.
+\end{itemize}
+The origin of these schemes traces back to \citet{ni_multiple_1981} and \citet{roe_linear_1987}, who, in 1987, proposed the name of fluctuation splitting schemes.
+In \cite{roe_linear_1987}, the upwind treatment of the scalar convection equation was generalized in two space dimensions,
+defining the multidimensional upwind character of these schemes.
+In the same work, also the most successful first order scheme was introduced. It is the N (narrow) scheme, also known as
+the optimum first order scheme, since among the first order schemes it is the least diffusive.
+The scheme is positive, multidimensional upwind and linear because of the Godunov theorem, it is limited
+to be only of first order accuracy.\\
+However, due to its properties, the scheme plays an important role in the construction of second order schemes. \\
+
+%\textbf{Second order scheme through a predictor-corrector approach}:\\
+There are several ways to increase the order of a RD scheme. For more details, please consult Sara Pavan's PhD thesis \cite{Pavan2016}. Here
+we first focus on the PSI scheme, then on the predictor-corrector technique, which are the ones implemented in TELEMAC-3D.
+In the RD scheme, the truncation error is defined following a variational approach, see for example \cite{abgrall_toward_2001,abgrall_high_2003,stein_residual_2007}.
+From the consistency analysis it is possible to show that, in two spaces, a RD scheme verifies the truncation error
+estimate:
+\begin{equation}
+ TE(w_h):=\sum\limits_{i \in \mathcal{T}_h} \varphi_i \sum \limits_{T \ni i} \phi_i(w_h)= \mathcal{O}(\Delta x^k)
+\end{equation}
+provided that the following condition is met:
+\begin{equation}
+ \phi_i(w_h)=\mathcal{O}(\Delta x^{k+1}) \quad \forall i \in T ~\text{and} ~T \in \mathcal{T}_h
+\end{equation}
+with $\varphi$ a smooth compact function $\varphi \in C_0^k(\Omega)$, $w_h$ the $k-th$ order accurate
+continuous piecewise polynomial of degree $k-1$ interpolant of $w$, a smooth exact solution of the PDE.
+This condition guarantees formally that the scheme has an $\mathcal{O}(\Delta x^k)$ error \cite{stein_residual_2007}. \\
+
+The N scheme only preserves $\mathcal{O}(\Delta x^1)$ and does not guarantee the LP property since the distribution coefficients are unbounded,
+but it can be the basis for a second order scheme. 
+Indeed, in order to obtain bounded distribution coefficients and thus meet the condition $\phi_i=\mathcal{O}(\Delta x^{3})$,
+the non linear limiter PSI is introduced. The original PSI scheme was presented in 1994 by Struijs
+\citet{struijs} in his PhD, and it met a large success (see \cite{roe_linear_1987,roe_optimum_1992,paillere_multidimensional_1995}) due to its good performance,
+which is better than FV schemes, especially on irregular grids \cite{stein_residual_2007} for steady scalar problems.
+The scheme is related to the N scheme since the limiter is applied on the distribution coefficients of the N scheme. \\
+
+Later, a more general framework to construct non linear \textit{limited} second order
+schemes was presented in \cite{paillere_multidimensional_1995,abgrall_high_2003,abgrall_construction_2004}.
+In the RD method, the limiter is used in a completely different manner than in the FV method.
+In this case, the role of the limiter is to bound the coefficients and to preserve the positivity
+of the first order scheme coefficients, while in the FV context the limiter is
+used to limit the slopes and so to avoid oscillations in the solution. 
+This technique, which is the one commonly used in practice, has been known
+for a very long time (1995), and improved constructions have not been published since then \cite{stein_residual_2007}. 
+In the RD framework the first order scheme is critically important in the construction
+of the second order one. Beyond the N scheme, the Lax–Friedrichs scheme is often used as a basis
+for the construction of a limited non linear variant
+\cite{abgrall_essentially_2006,ricchiuto_stabilized_2009,ricchiuto_explicit_2010,ricchiuto_explicit_2015}. 
+% To further increase the order of accuracy in steady problems, some higher order schemes have been presented in
+% \cite{} .. \\
+However, all these formulations, which are based on the prototype \eqref{prot:steady:trans} are only first order
+accurate in time dependent problems.
+This is due to an \textit{inconsistency} in the spatial discretization \cite{stein_residual_2007}, which is independent
+of the order of the time discretization. Essentially, whatever the choice of the discretization of the time
+derivative, the scheme has a discretization error bounded by $\mathcal{O}(\Delta x)$ \cite{ricchiuto_contributions_2011}.
+This can be demonstrated by performing a time continuous consistency analysis (see \cite{stein_residual_2007,ricchiuto_application_2007}).\\
+To overcome this issue, several solutions have been tested based on a new concept of residual.
+The difference consists of including the time derivative in the computation of the residual, which thus becomes
+a space-time residual. This operation is necessary to recover second order accuracy in space
+and it leads to the formation of a mass-matrix of the time derivative, exactly
+like in the FE context, except that in this case the problem has \textit{not} been formulated using a variational approach.
+The various approaches proposed to solve time dependent problems can be classified in three families of schemes:
+\begin{itemize}
+ \item space-time schemes,
+ \item implicit in space schemes,
+ \item explicit predictor-corrector schemes.
+\end{itemize}
+Here we focus on the last one: the predictor-corrector schemes. It is a very attractive alternative since
+it does not lead to the resolution of a non-linear system, while the other two do. Instead, it is replaced by two explicit resolutions.
+It follows that the final scheme is cheaper and efficient. 
+This method is the most recent with respect to the other schemes for time dependent problems:
+it was initially published in 2010 by \citet{ricchiuto_explicit_2010}, then applied to the
+SW system in \cite{ricchiuto_explicit_2015} and finally combined with an ALE formulation \cite{arpaia_ale_2015}.
+A discontinuous RD based version of the predictor-corrector scheme is also presented in \cite{warzynski_rungekutta_2015}. 
+The genuinely explicit RD approach consists of the two steps:
+\begin{equation}
+ \left\{
+ \begin{array}{lcl}
+  |S_i|\dfrac{c_i^*-c_i^n}{\delta t}& = & -\sum\limits_{T \ni i} \beta_i \displaystyle\int_T \vec{u}\cdot \nabla c_h^n \\
+  |S_i|\dfrac{c_i^{n+1}-c_i^*}{\delta t} & = & -\sum\limits_{T \ni i} \beta_i \displaystyle\int_T \left(\dfrac{c_h^*-c_h^n}{\delta t}+\dfrac{1}{2}\vec{u}\cdot \nabla c_h^n+ \dfrac{1}{2}\vec{u}\cdot \nabla c_h^*\right)
+ \end{array}\right .
+\label{RK_RA2010}
+\end{equation}
+The unknown is initially approximated with a classical scheme for steady problem and then it is corrected in the second step.
+This formulation stems from a complex construction, detailed in \cite{ricchiuto_explicit_2010}, which is briefly
+recalled here:
+\begin{enumerate}
+ \item formulation of a bubble stabilized Galerkin scheme;
+ \item construction of a modified semi-discrete residual guaranteeing that the overall accuracy is not reduced.
+ In particular, the authors show that for a second order scheme a first order semi-discrete operator is sufficient;
+ \item RK time step formulation, consistent with the semi-discrete residual;
+ \item mass lumping to avoid the inversion of a mass-matrix.
+\end{enumerate}
+Obviously, as for the other families of time dependent schemes, the distribution coefficient of expression
+\eqref{RK_RA2010} must be uniformly bounded. Thus they can be generated by the limitation of positive first order schemes, like
+the Lax Friedrichs or the N scheme, in order to have a positive second order scheme. Otherwise, other non positive first order schemes can
+be used if the goal is simply to have a second order scheme (not monotone). 
+Concerning the stability of the scheme, the authors affirm that a Fourier analysis on structured triangulation is
+under way to have better estimates of the computational time step and the stability (or positivity) of the various RD formulations
+is currently being investigated.
+However, for the scalar homogeneous case, the theory of positive coefficients \cite{spekreijse_multigrid_1987,stein_residual_2007}
+can be applied and precise conditions can be found to bound the numerical solution \cite{ricchiuto_explicit_2015}. 
+To conclude, the conservation issue for RD schemes is briefly addressed.
+Conservative formulations of RD schemes for systems of (or scalar) non linear conservation laws, are linked to the computation
+(and the existence) of conservative linearization of the multidimensional flux jacobian over
+the mesh cells. This problem was investigated in a series of papers \cite{csik_conservative_2002,abgrall_residual_2003,ricchiuto_residual_2005,ricchiuto_application_2007}.
+The classical solution is to compute the residual through \textit{exact} mean values Jacobians.
+In \cite{csik_conservative_2002}, this procedure is called linearization-based RD.
+Unfortunately such a procedure can be too difficult or impossible to implement. This is the case for the shallow water system.
+Thus, a first solution is presented in \cite{abgrall_residual_2003}, where the exact mean
+values Jacobians are replaced by approximated values obtained from adaptive quadrature of
+the quasi-linear form. With this approach, it is also possible to find a corresponding
+Lax Wendroff  theorem for RDS and to show that these schemes converge to the correct weak solutions
+with some assumptions and for a certain (large) number of Gauss points. 
+Another solution, which became the most popular, is to use a contour integration based RD \cite{csik_conservative_2002,ricchiuto_residual_2005,ricchiuto_application_2007}.
+Such a procedure is easier and less expensive than the previous one. It consists of
+approximating directly the contour integral of the convective fluxes over the boundaries of an element.
+This technique is in general the one used for SW discretization. The theoretical aspects regarding the 3D predictor-corrector RD schemes
+are based on the ones of the context of shallow water equations: for more details, please consult the Chapter 5 of Sara Pavan's PhD
+thesis \cite{Pavan2016}.
+
+\subsubsection{N-type MURD scheme}
+
+We work with the transformed fixed mesh and we want to guarantee the global
+conservation of the quantity $c$ by showing that one has:%
+
+\begin{equation}
+\int\nolimits_{\Omega^{\ast}}\,\Delta z^{n+1}\dfrac{c^{n+1}-c^{n}}{\delta t}~
+d\Omega^{\ast}+\int\nolimits_{\Omega^{\ast}}\Delta z\vec{u}^{\ast}
+\cdot\Grad c^{n}~d\Omega^{\ast}=0
+\end{equation}
+based on our local equations. We recall that $\vec{u}^{\ast}$ is
+made up of the components ($u,v,w^{\ast}$).
+
+The first term is initially written as:%
+
+\begin{equation}
+\int\nolimits_{\Omega^{\ast}}\Delta z^{n+1}\dfrac{c^{n+1}-c^{n}}{\delta
+t}~d\Omega^{\ast}=\sum\limits_{ip=1}^{np}\dfrac{c_{ip}^{n+1}-c_{ip}^{n}%
+}{\delta t}\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\Delta
+z^{n+1}~d\Omega^{\ast}
+\end{equation}
+We later denote:
+\begin{equation}
+\int\nolimits_{\Omega^{\ast}}\Psi_{ip}^{\ast}\,\Delta z^{n+1}~d\Omega^{\ast
+}=S_{ip}%
+\end{equation}
+to obtain
+$\sum\nolimits_{ip=1}^{np}(c_{ip}^{n+1}-c_{ip}^{n})S_{ip}/\delta t$,
+the first term of the equation of a point $ip$.
+For the second term, $\int\nolimits_{\Omega^{\ast}}\Delta z\vec{u}
+\cdot\Grad c^{n}~d\Omega^{\ast}$, we
+shall calculate it element by element, and for each element share the
+contributions over the points it is made up of. The sum of all our equations
+will again give us the global equation desired.
+By limiting ourselves to a prism $P^{\ast}$ of the transformed mesh, we shall
+thus try to calculate:%
+
+\begin{equation}
+\Phi_{P}=\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad c~dP^{\ast}
+\end{equation}
+by trying to put it into the form:
+\begin{equation}
+\Phi_{P}=\sum\limits_{i=1}^{6}\sum\limits_{j=1}^{6}\lambda_{ij}(c_{i}^{n}-c_{j}^{n})
+\end{equation}
+with the coefficients $\lambda_{ij}$ positive or zero, as we did for the N
+scheme. By decomposing $c$, we already know that:
+
+\begin{equation}
+\Phi_{P}=\sum\limits_{i=1}^{6}c_{i}^{n}\int\nolimits_{P^{\ast}}\Delta
+z\vec{u}\cdot\Grad\Psi_{i}~dP^{\ast}%
+\end{equation}
+
+Now the terms:%
+\begin{equation}
+\int\nolimits_{P^{\ast}}\Delta z\vec{u}\cdot\Grad\Psi_{i}~dP^{\ast}%
+\end{equation}
+can be decomposed in horizontal or vertical gradients in the form $a_{i}%
++b_{i}$ with:
+\begin{equation}
+a_{i}=\int\nolimits_{P^{\ast}}\Delta z u\dfrac{\partial\Psi_{i}}{\partial
+x}~dP^{\ast}+\int\nolimits_{P^{\ast}}\Delta z v\dfrac{\partial\Psi_{i}%
+}{\partial y}~dP^{\ast}%
+\end{equation}
+and:%
+\begin{equation}
+b_{i}=\int\nolimits_{P^{\ast}}\Delta zw^{\ast}\dfrac{\partial\Psi_{i}}{\partial
+z^{\ast}}\,dP^{\ast}%
+\end{equation}
+
+As we did in Section \ref{wstarmoyen}, we now decompose the bases $\Psi
+_{i}(x,y,z^{\ast})$ of the prism into the product $\Psi_{i}^{h}(x,y)\Psi
+_{i}^{v}(z^{\ast})$, which gives:%
+\begin{equation}
+a_{i}=\dfrac{\partial\Psi_{i}^{h}}{\partial x}\int\nolimits_{P^{\ast}}\Delta
+z u\Psi_{i}^{v}\,dP^{\ast}+\dfrac{\partial\Psi_{i}^{h}}{\partial y}%
+\int\nolimits_{P^{\ast}}\Delta z v\Psi_{i}^{v}\,dP^{\ast}%
+\end{equation}
+and:%
+
+\begin{equation}
+b_{i}=\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}\int\nolimits_{P^{\ast}%
+}\Delta zw^{\ast}\Psi_{i}^{h}\,dP^{\ast}%
+\end{equation}
+
+The properties of the bases $\Psi_{i}^{h}(x,y)$ and $\Psi_{i}^{v}(z^{\ast})$
+then give us a group of properties for coefficients $a_{i}$ and $b_{i}$:
+
+\begin{itemize}
+\item $a_{1}+a_{2}+a_{3}=0$ inferred by $\Psi_{1}^{h}+\Psi_{2}^{h}+\Psi
+_{3}^{h}=1$
+
+\item $a_{4}+a_{5}+a_{6}=0$ inferred by $\Psi_{4}^{h}+\Psi_{5}^{h}+\Psi
+_{5}^{h}=1$
+
+\item $b_{1}+b_{4}=0$ inferred by $\Psi_{1}^{v}+\Psi_{4}^{v}=1$
+
+\item $b_{2}+b_{5}=0$ inferred by $\Psi_{2}^{v}+\Psi_{5}^{v}=1$
+
+\item $b_{3}+b_{6}=0$ inferred by $\Psi_{3}^{v}+\Psi_{6}^{v}=1$
+\end{itemize}
+
+Here, we have again used the local numbering of the points in a prism.
+Based on the N scheme, which is built on triangles, a first set of
+coefficients $\lambda_{ij}$ could be the following:
+
+\begin{itemize}
+\item $\lambda_{ij}=\max(\min(a_{i},-a_{j}),0)$ for the points $i$ and $j$ of
+the lower triangle of the prism, or for those of the upper triangle.
+
+\item $\lambda_{i\,i+3}=\max(b_{i},0)$ for the points $i$ of the lower triangle.
+
+\item $\lambda_{i+3\,i}=\max(b_{i+3},0)$ for the points $i$ of the upper triangle.
+
+\item $\lambda_{ij}=0$ for the other terms (which are \textquotedblleft
+crossed\textquotedblright\ terms, linking the points which are neither at the
+same level, nor on the same vertical line).
+\end{itemize}
+
+We already possess all the good properties to construct an N-type scheme (all
+the coefficients are positive or zero). However, one could obtain a less
+diffusive scheme by transforming the sums of horizontal and vertical fluxes
+into crossed fluxes, which can be done by noticing that for a set of three
+coefficients $\lambda_{ij}$, $\lambda_{jk}$ and $\lambda_{ik}$, one does not
+change the value of $\Phi_{P}$ by carrying out the following series of operations:
+
+\begin{itemize}
+\item $\lambda_{ik}=\lambda_{ik}+\min(\lambda_{ij},\lambda_{jk})$
+
+\item $\lambda_{ij}=\lambda_{ij}-\min(\lambda_{ij},\lambda_{jk})$
+
+\item $\lambda_{jk}=\lambda_{jk}-\min(\lambda_{ij},\lambda_{jk})$
+\end{itemize}
+
+One in fact observes that the coefficients of $c_{i}^{n}$, $c_{j}^{n}$ and
+$c_{k}^{n}$ remain unchanged. We now have a supplementary property, which is
+that if a coefficient $\lambda_{ij}$ is strictly positive, then all the
+coefficients $\lambda_{jk}$ are zero.
+We shall choose, as in two dimensions, the distribution coefficients
+$\beta_{i}$ as:%
+
+\begin{equation}
+\beta_{i}\Phi_{P}=\sum\limits_{j=1}^{6}\lambda_{ij}(c_{i}^{n}-c_{j}^{n})
+\end{equation}
+in order to obtain an N-type scheme. Here again, we find a stability criterion
+in order to ensure the respect of the maximum principle:%
+\begin{equation}
+\delta t\leq\dfrac{S_{i}}{\sum\limits_{\text{neighbouring\thinspace\thinspace
+prisms}}\lambda_{ij}}%
+\end{equation}
+
+
+\subsubsection{PSI-type MURD scheme}
+
+Based on our newly found N-type scheme, we need to construct the PSI-type
+scheme that will also guarantee that the distribution coefficients fall
+between 0 and 1. To do this, in the calculation of $\Phi_{P}$ we need to
+separate the positive and negative contributions:%
+
+\begin{equation}
+\Phi_{P}=\Phi_{P}^{+}-\Phi_{P}^{-}=\sum\limits_{j=1}^{6}\lambda_{ij}\max
+(f_{i}^{n}-f_{j}^{n},0)-\sum\limits_{j=1}^{6}\lambda_{ij}\max(f_{j}^{n}%
+-f_{i}^{n},0)
+\end{equation}
+
+
+By comparing $\Phi_{P}^{+}$ and $\Phi_{P}^{-}$, one can modify the scheme N coefficients:
+
+If $\Phi_{P}^{+}\geq\Phi_{P}^{-}$:
+
+\qquad If $f_{j}^{n}\geq f_{i}^{n}$, then $\lambda_{ij}$ is cancelled,
+
+\qquad otherwise $\lambda_{ij}$ is replaced by $\lambda_{ij}\Phi_{P}/\Phi_{P}^{+}$.
+
+If $\Phi_{P}^{+}\leq\Phi_{P}^{-}$:
+
+\qquad If $f_{j}^{n}\geq f_{i}^{n}$, then $\lambda_{ij}$ is replaced by
+$-\lambda_{ij}\Phi_{P}/\Phi_{P}^{-}$,
+
+\qquad otherwise $\lambda_{ij}$ is cancelled.
+
+The following is an explanation of these manipulations. In the case where the
+positive contributions are the most important, we multiply them by $\Phi_{P}/\Phi_{P}^{+}$
+and we cancel the negative contributions. What was $\Phi_{P}^{-}$ is thus cancelled,
+what was $\Phi_{P}^{+}$ becomes $\Phi _{P}^{+}\Phi_{P}/\Phi_{P}^{+}=\Phi_{P}$. The final expression for
+$\Phi_{P}$ remains unchanged. The case $\Phi_{P}^{+}\leq\Phi_{P}^{-}$ can
+easily be deduced.
+
+Following this modification of the coefficients $\lambda_{ij}$, all the terms
+$\lambda_{ij}(f_{i}^{n}-f_{j}^{n})$ are positive and all the terms $\beta_{i}$
+fall between 0 and 1. Actually:%
+
+\begin{equation}
+\beta_{i}=\dfrac{\sum\limits_{j=1}^{6}\lambda_{ij}(f_{i}^{n}-f_{j}^{n})}%
+{\Phi_{P}}=\dfrac{\sum\limits_{j=1}^{6}\lambda_{ij}(f_{i}^{n}-f_{j}^{n})}%
+{\sum\limits_{l=1}^{6}\sum\limits_{j=1}^{6}\lambda_{ij}(f_{l}^{n}-f_{j}^{n})}%
+\end{equation}
+
+
+All the terms of the summations are positive and the numerator is smaller than
+the denominator.
+
+\paragraph{\label{murdconservation}Remarks on mass conservation with the
+MURD scheme at the discrete level}
+
+The MURD scheme is perfectly compatible with the proof of scalar mass
+conservation that was set out in the Section \ref{masse traceur} and with the continuity
+step described in the Section \ref{wstarmoyen}. In fact, we saw in this
+section that:%
+\begin{equation}
+\Delta zw^{\ast}=\sum\limits_{j=1}^{npoin2}\left[  \Delta zw^{\ast}(z^{\ast
+})\right]  _{j}\Psi_{i}^{h}(x,y)
+\end{equation}
+and $\Delta zw^{\ast}$ is necessary here to calculate the coefficients:%
+\begin{equation}
+b_{i}=\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}\int\nolimits_{P^{\ast}%
+}\Delta zw^{\ast}\Psi_{i}^{h}\,dP^{\ast}%
+\end{equation}
+We thus find that:%
+\begin{equation}
+b_{i}=\sum\limits_{j=1}^{npoin2}\int\nolimits_{\Omega_{2D}}\Psi_{i}^{h}%
+\Psi_{j}^{h}\,d\Omega_{2D}\,\,\left\{  \dfrac{\partial\Psi_{i}^{v}}{\partial
+z^{\ast}}\int\nolimits_{z_{ip}^{\ast}}^{z_{ip+1}^{\ast}}\left[  \Delta
+zw^{\ast}\right]  _{j}\,dz^{\ast}\right\}
+\end{equation}
+We see that the term in brackets is (ignoring the sign):%
+\begin{equation}
+\dfrac{1}{(z_{ip}^{\ast}-z_{ip+1}^{\ast})}\int\nolimits_{z_{ip}^{\ast}%
+}^{z_{ip+1}^{\ast}}\left[  \Delta zw^{\ast}(z^{\ast})\right]  _{j}~dz^{\ast}%
+\end{equation}
+which we have denoted $\overline{\left(  \Delta zw^{\ast}\right)}_{ip+1/2}^{j}$.
+These terms are produced to resolve the continuity equation.
+If mass lumping has been used when computing $\overline{\left(\Delta zw^{\ast}\right)}_{ip+1/2}^{j}$
+(see the note at the end of the section \ref{wstarmoyen}), then the coefficients $b_{i}$ must be computed in a
+compatible way, which is:%
+
+\begin{equation}
+b_{i}=\int\nolimits_{\Omega_{2D}}\Psi_{i}^{h}\,d\Omega_{2D}\,\,\left\{
+\dfrac{\partial\Psi_{i}^{v}}{\partial z^{\ast}}\int\nolimits_{z_{ip}^{\ast}%
+}^{z_{ip+1}^{\ast}}\left[  \Delta zw^{\ast}\right]  _{i}\,dz^{\ast}\right\}
+\end{equation}
+
+
+%\subsection{A finite volume advection solver}
+%
+%The main idea is to design an advection solver close to what is done with the
+%distributive scheme, i.e. with a splitting of time to ensure the CFL
+%condition, with the only modification that the fluxes taken into account are
+%not the finite element fluxes, but rather the finite volume point to point
+%fluxes which are currently built for the Delwaq interface and for the
+%treatment of negative depths in 3D. In 3D and with distributive schemes (full
+%explanations on distributive schemes are given in reference \cite{hervouet007}\ from
+%page 183 on) we just recall here that we end up in a discretization of
+%advection equation in the form:%
+%
+%\begin{equation}
+%S_{i}(\dfrac{C_{i}^{n+1}-C_{i}^{n}}{\delta t})=-\beta_{i}\Phi_{T}%
+%\end{equation}
+%
+%
+%Where $S_{i}$ is the integral of the test function of point $i$, $\beta_{i}$
+%is a distribution coefficient, $\delta t$ the time step, $C_{i}^{n+1}$the
+%value of function $C$ at point $i$ after advection, $C_{i}^{n}$ the value of
+%function $C$ at point $i$ before advection. $\Phi_{T}$ actually represents
+%$S_{i}(\vec{u}.\Grad(C))$ where $\vec{u}
+%$ is the advecting field. The only thing to know here is that $\beta_{i}%
+%\Phi_{T}$ is eventually put in the form:%
+%
+%\begin{equation}
+%\beta_{i}\Phi_{T}=\sum\limits_{j}\lambda_{ij}(C_{i}-C_{j})
+%\end{equation}
+%where the coefficients $\lambda_{ii}$ are zero and all coefficients
+%$\lambda_{ij}$ are positive or zero. The sum is done on all the neighbouring
+%points of point $i$, i.e. all the points that belong to an element containing
+%$i$.
+%
+%The final value of function $C$ at point $i$ is thus:%
+%
+%\begin{equation}
+%C_{i}^{n+1}=C_{i}^{n}\left(  1-\sum\limits_{j}\lambda_{ij}\dfrac{\delta
+%t}{S_{i}}\right)  +\sum\limits_{j}\dfrac{\delta t}{S_{i}}\lambda_{ij}C_{j}^{n}
+%\label{finalvalue}%
+%\end{equation}
+%
+%
+%Classically, it is said then that the monotonicity criterion consists in
+%ensuring that all the coefficients of $f_{i}^{n}$ and $f_{j}^{n}$ be positive,
+%which yields, given the fact that all $\lambda_{ij}$ are positive or zero:%
+%
+%\begin{equation}
+%\delta t\leq\dfrac{S_{i}}{\sum\limits_{j}\lambda_{ij}}%
+%\end{equation}
+%
+%
+%In finite volumes with fluxes between points, the corresponding equation would be:%
+%
+%\begin{equation}
+%C_{i}^{n+1}=\left(  1-\dfrac{\delta t}{S_{i}}\sum\limits_{j}\max(\Phi
+%_{ij},0)\right)  C_{i}^{n}+\sum\limits_{j\text{ }}\dfrac{\delta t}{S_{i}}%
+%\max(\Phi_{ij},0)C_{j}^{n}%
+%\end{equation}
+%
+%
+%assuming that we start from element by element fluxes in the form:%
+%
+%\begin{equation}
+%\Phi_{i}^{el}=\int\nolimits_{\Omega}\vec{u}.\Grad%
+%(\Psi_{i})~d\Omega
+%\end{equation}
+%
+%
+%this explains the difference of signs with what was done in 2D where we start
+%from fluxes in the form:%
+%
+%\begin{equation}
+%\Phi_{i}^{el}=-\int\nolimits_{\Omega2d}h\vec{u}%
+%.\Grad(\Psi_{i})~d(\Omega2d)
+%\end{equation}
+%
+%
+%which are fluxes leaving points. This leads us to the following CFL\ condition:%
+%
+%\begin{equation}
+%\delta t\leq\dfrac{S_{i}}{\sum\limits_{j}\max(\Phi_{ij},0)}%
+%\end{equation}
+%
+%
+%Implementation should be the same provided that we change everywhere
+%$\lambda_{ij}$ by max$(\Phi_{ij},0)$.
+%
+%In fact, the distributive scheme implementation in subroutine murd3d.f in
+%Telemac only uses $\sum\limits_{j}\lambda_{ij}(C_{j}^{n}-C_{i}^{n})$ which is
+%array $TRA02$ and $-\sum\limits_{j}\lambda_{ij}$ which is put in array $DB$. A
+%finite volume upwind scheme can then be easily implemented if we take:%
+%
+%\begin{equation}
+%DB=-\sum\limits_{j}\max(\Phi_{ij},0)
+%\end{equation}
+%
+%
+%and%
+%
+%\begin{equation}
+%TRA02=\sum\limits_{j}\max(\Phi_{ij},0)(C_{j}^{n}-C_{i}^{n})
+%\end{equation}
+%
+%
+%Starting from the coefficients $\Phi_{i}^{el}$ (six per element), the point to
+%point coefficients $\Phi_{ij}$ are obtained as is done in the interface to
+%Delwaq, i.e.:
+%
+%1) assembling element by element fluxes on points: horizontal fluxes will be a
+%sum of two contributions (from the upper and lower layer, except on the bed
+%and the free surface).
+%
+%2) changing the horizontal fluxes of points 1, 2, and 3 in the prism into
+%point to point fluxes.\
+%
+%Points 1 and 2 are done in a subroutine called fluxvfleo\_3d, which calls the
+%2D subroutine fluxvfleo.f
+%
+%3) cancelling all crossed fluxes (between points 1 and 5, 1 and 6, 2 and 4, 2
+%and 6, 3 and 4, 3 and 5)
+%
+%4) finding the vertical fluxes that solve the continuity equation. Comparing
+%what is done in subroutine tridw2.f and in subroutine tel4del.f, we find that
+%the vertical fluxes are such that:%
+%
+%\begin{equation}
+%\Phi_{ij}=-\Delta z~w^{\ast}%
+%%TCIMACRO{\dint \nolimits_{\Omega2d}}%
+%%BeginExpansion
+%{\displaystyle\int\nolimits_{\Omega2d}}
+%%EndExpansion
+%\Psi_{k}d(\Omega2d)
+%\end{equation}
+%
+%
+%where $\Phi_{ij}$ is the vertical flux between to points $i$ and $j$ located
+%in the same prism, on the vertical of the 2D point $k$. On a total of 15
+%possible fluxes in the prism, we thus retain 9 non-zero terms, which is
+%exactly what is done also with the N-scheme, with the same vertical fluxes.
+%Both schemes are actually very close, though different, and it was very easy
+%to add the new finite volume scheme as a variant of distributive scheme, in
+%subroutine murd3d.f.
+
+
+\subsection{\label{sec:SUPG}Streamline Upwind Petrov Galerkin (SUPG) scheme}
+
+The use of the method of characteristics on the fixed mesh arising from the sigma
+transform is not a problem but it may be with other techniques. In order to
+show the complications arising from the sigma transform, here is an example of
+advection with the SUPG method. This method
+consists of upwinding the basis functions in the direction of the flow:%
+\begin{equation}
+\Psi_{i}^{^{\prime}}=\Psi_{i}+\dfrac{\delta t}{2}\vec{u}\cdot\Grad \Psi_{i}
+\end{equation}
+
+So, the new basis functions $\Psi_{i}^{^{\prime}}$ remain linear but become
+discontinuous. The variational formulation is applied to the following equation:%
+\begin{equation}
+\dfrac{c^{A}-c^{n}}{\delta t}+\vec{u}^{\ast}\cdot\Grad^{\ast}\left(\theta c^{A}+(1-\theta)c^{n}\right)=0
+\end{equation}
+where $\theta$ is the relaxation coefficient (TETASUPG, which cannot be chosen by the user),
+$\vec{u}^{\ast}$ the velocity in the fixed mesh and $\Grad^{\ast}$ the gradient
+operator in the same mesh. The earlier equation is multiplied by the deformed
+basis function:%
+\begin{equation}
+\Psi_{i}^{^{\prime}\ast}=\Psi_{i}^{\ast}+\dfrac{\delta t}{2}\vec{u}%
+^{\ast}\cdot\Grad \Psi_{i}^{\ast} \label{baseupwind}%
+\end{equation}
+and by using the Einstein notation $c^{A}=c_{j}^{A}\Psi_{j}^{\ast}$, we get:%
+\begin{equation}
+\dfrac{c_{j}^{A}\Psi_{j}^{\ast}\Psi_{i}^{\prime\ast}}{\delta t}+\theta\Psi_{i}^{^{\prime}\ast}
+\vec{u}^{\ast}\cdot\Grad^{\ast}\left( c_{j}^{A}\Psi_{j}^{\ast}\right) = 
+\dfrac{c_{j}^{n}\Psi_{j}^{\ast}\Psi_{i}^{^{\prime}\ast}}{\delta t}+\left(\theta-1\right)
+\Psi_{i}^{^{\prime}\ast}\vec{u}^{\ast}\cdot\Grad^{\ast}\left(c_{j}^{n}\Psi_{j}^{\ast}\right)
+\end{equation}
+
+Strictly speaking, the deformed basis function should be used for all the
+terms in the equation. In practice, only the advection term is transformed,
+which does not alter the conservation property. After dividing by $\theta$, we get:%
+
+\begin{equation}
+\begin{array}{l}
+c_{j}^{A}\left(\dfrac{\Psi_{j}^{\ast}\Psi_{i}^{\ast}}{\theta\delta t}+\Psi_{i}^{\ast}\vec{u}^{\ast}\cdot
+\Grad^{\ast}\left(\Psi_{j}^{\ast}\right)  \right)
++c_{j}^{A}\left(\dfrac{\delta t}{2}\vec{u}^{\ast} \cdot\Grad^{\ast}\left(  \Psi_{i}^{\ast}\right)
+\vec{u}^{\ast}\cdot\Grad^{\ast}\left(\Psi_{j}^{\ast}\right)  \right) = \medskip\\
+c_{j}^{n}\left(\dfrac{\Psi_{j}^{\ast}\Psi_{i}^{\ast}}{\theta\delta t}\right)
++c_{j}^{n}\left(  \dfrac{\theta-1}{\theta}\left(  \Psi_{i}^{\ast}\vec{u}^{\ast}\cdot
+\Grad^{\ast}\left(  \Psi_{j}^{\ast}\right)  +\dfrac{\delta t}{2}\vec{u}^{\ast}\cdot\Grad^{\ast}
+\left(  \Psi_{i}^{\ast}\right)  \vec{u}^{\ast}\cdot\Grad^{\ast}\left(  \Psi_{j}^{\ast}\right)  \right)
+\right)\\
+\end{array}
+\end{equation}
+%
+
+By multiplying by $h$ and by integrating on the total fixed domain we finally get:%
+
+\begin{equation}
+c_{j}^{A}\left(  \dfrac{M_{ij}}{\theta\delta t}+ VGR_{ij}+UGUG_{ij}\right)
+=c_{j}^{n}\left(  \dfrac{M_{ij}}{\theta\delta t}+ \dfrac{\theta-1}{\theta
+}\left(  VGR_{ij}+UGUG_{ij}\right)  \right)
+\end{equation}
+with:%
+\begin{equation}
+M_{ij}=
+{\displaystyle\int\nolimits_{\Omega^{\ast}}}
+h\Psi_{i}^{\ast}\Psi_{j}^{\ast}~d\Omega^{\ast}=%
+{\displaystyle\int\nolimits_{\Omega}}
+\Psi_{i}\Psi_{j\,}~d\Omega
+\end{equation}
+$M$, whose general term is $M_{ij}$, is the mass matrix. It may be estimated
+either in the real mesh or in the fixed mesh.%
+\begin{equation}
+VGR_{ij}=%
+{\displaystyle\int\nolimits_{\Omega^{\ast}}}
+h\varphi_{i}^{\ast}\vec{u}^{\ast}\cdot\,\Grad^{\ast}\left(
+\varphi_{j}^{\ast}\right)  ~d\Omega^{\ast}%
+\end{equation}
+$VGR$, whose general term is $VGR_{ij}$, is the matrix obtained for classic
+advection by finite elements expressed in fixed mesh.%
+\begin{equation}
+UGUG_{ij}=\dfrac{\delta t}{2}%
+{\displaystyle\int\nolimits_{\Omega^{\ast}}}
+h\vec{u}^{\ast}\cdot\Grad^{\ast}  \Psi_{i}^{\ast}
+\,\vec{u}^{\ast}\cdot\Grad^{\ast} \Psi_{j}^{\ast} ~d\Omega^{\ast}%
+\end{equation}
+
+$UGUG$, whose general term is $UGUG_{ij}$, is the additional matrix from SUPG.
+We show \cite{moulin93} that $UGUG_{ij}$ is equivalent to an artificial
+diffusion which, in a dimension greater than one, is only produced in the
+direction of the current. In 2D, the calculation of the earlier matrices is
+relatively short for triangular elements. For prisms with a triangular base,
+the number of operations necessary to form the matrices then clearly
+increases. In order to simplify the calculation of their coefficients and
+observing that, in theory, it does not harm the conservation property, we can
+limit $\vec{u}^{\ast}$ in formula \ref{baseupwind}\ to the horizontal
+components of velocity. In the case of essentially horizontal flow, this
+approximation is not a problem. Only the generic coefficient of the $UGUG$
+matrix is modified in this way. It becomes:
+\begin{equation}
+UGUG_{ij}=\dfrac{\delta t}{2}{\displaystyle\int\nolimits_{\Omega^{\ast}}}
+h\vec{u}_{h}^{\ast}\cdot\Grad^{\ast}\Psi_{i}^{\ast} \cdot\vec{u}^{\ast}\cdot
+\Grad^{\ast} \Psi_{j}^{\ast} ~d\Omega^{\ast}%
+\end{equation}
+with $\vec{u}_{h}^{\ast}=(u,v,0)$. When this approximation is made
+the matrix $UGUG$ is no longer symmetric.
+
+When advection of a variable is done with the help of this method, the steps
+of advection and diffusion are in fact treated at the same time.
+
+\subsection{The case of settling velocity}
+
+We explain here how is done the new advection matrix for the treatment of the
+settling velocity $w_{c}$. The treatment described here corresponds to the
+keyword ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY = 0, i.e. the
+settling velocity is taken into account in a fully implicit way in the
+diffusion step. The former treatment consisted of computing first a centered
+advection term (call to MATRIX with formula 'MATFGR \ \ \ \ \ \ \ \ \ Z'), and
+then upwinding (subroutine upwind, which merely adds a diffusion with a
+coefficient $\Delta z~w_{c}/2$, where $\Delta z$\ is the local mesh
+size on the vertical). Though this technique would give a perfectly implicit
+upwind scheme in a regular one-dimensional mesh, it is more difficult to prove
+stability and monotonicity in our 3-dimensional context, with $\Delta z $
+depending on the layer and on the position in the underlying 2D mesh.
+
+Our starting equation is in the continuum:%
+\begin{equation}
+\dfrac{\partial c}{\partial t}+\operatorname{div}(-\vec{w_{c}}c)=0
+\end{equation}
+
+
+As $w_{c}$ is considered positive (version 7.0 on...), we have added the sign
+minus to recall that $\vec{w_{c}}$ is a vector pointing downwards.
+The equation is solved in the fixed mesh taken at the end of the time step
+(since this is also done with diffusion). It is important to start from an
+equation written in a conservative form, because $\vec{w_{c}}$ may
+be variable in space, and has no reason to be divergence free. Moreover it has
+nothing to see with the ambient flow, which would have to be used to simplify
+into a non conservative equation.
+After discretising the derivative in time and variational formulation, our
+equation gives for every point $i$:%
+
+\begin{equation}%
+{\displaystyle\int\nolimits_{\Omega}}
+\Psi_{i}\dfrac{c^{n+1}-c^{n}}{\delta t}~d\Omega+%
+{\displaystyle\int\nolimits_{\Omega}}
+\Psi_{i}\operatorname{div}(-\vec{w_{c}}c)~d\Omega=0
+\end{equation}
+Then we integrate by parts the divergence term:%
+\begin{equation}%
+{\displaystyle\int\nolimits_{\Omega}}
+\Psi_{i}\dfrac{c^{n+1}-c^{n}}{\delta t}~d\Omega-%
+{\displaystyle\int\nolimits_{\Gamma}}
+\Psi_{i}C\vec{w_{c}}\cdot\vec{n}~d\Gamma+%
+{\displaystyle\int\nolimits_{\Omega}}
+\vec{w_{c}}c\Grad(\Psi_{i}%
+)~d\Omega=0
+\end{equation}
+The boundary term is treated in the boundary conditions, it is on one side the
+flux coming from the free surface (i.e. zero) and on the other side the
+deposition on the bed. The deposition is discretised with an implicit
+concentration, and with mass-lumping, i.e. with the approximation
+${\displaystyle\int\nolimits_{\Gamma}}
+\Psi_{i}c\vec{w_{c}}\cdot\vec{n}~d\Gamma\simeq c_{i}^{n+1}%
+{\displaystyle\int\nolimits_{\Gamma}}
+\Psi_{i}\vec{w_{c}}\cdot\vec{n}~d\Gamma$.
+If $w_{c}$ is constant we see clearly that this term is
+$-w_{c}c_{i}^{n+1}{\displaystyle\int\nolimits_{\Omega_{2D}}}\Psi_{i}~d\Omega_{2D}$.
+$\Omega_{2D}$ refers to the 2D mesh and is horizontal.
+${\displaystyle\int\nolimits_{\Omega_{2D}}}\Psi_{i}~d\Omega_{2D}$
+is the area around point $i$ (equivalent to the finite
+volume). This term is negative (seen from the suspension it is a loss of
+sediment), this is why it is treated implicitly.
+Now let us consider the matrix corresponding to the term
+${\displaystyle\int\nolimits_{\Omega}}\Psi_{i}\operatorname{div}(-\vec{w_{c}}c)~d\Omega=0$:
+this term represents the internal fluxes that change the concentration of a
+point (think that ${\int_{\Omega}}\Psi_{i}(c^{n+1}-c^{n})/\delta t~d\Omega$ is the variation of mass).
+The matrix will be built element by element, so we restrict our considerations to a single prism.
+The area associated to points is $SURFAC/3$, where $SURFAC$\ is the area of
+the triangle formed by a projection on the horizontal of upper and lower sides
+of the prism, or the corresponding triangle in the 2D mesh. Assembling all
+$SURFAC/3$ of elements around a point gives ${\displaystyle\int\nolimits_{\Omega_{2D}}}\Psi_{i}~d\Omega_{2D}$,
+the integral of the 2D basis of this point.%
+
+\begin{figure}[h]%
+\centering
+\includegraphics[scale=0.5]{graphics/prism_numbering.pdf}
+\caption{Sketch of the prismatic element used in TELEMAC-3D and of the local numbering convention for the nodes.}
+\label{schema prisme}%
+\end{figure}
+
+To have an upwind treatment of advection we decide that:
+\begin{itemize}
+\item point 4 looses a flux of $c^{n+1}(4)w_{c}(4)SURFAC/3$
+\item point 5 looses a flux of $c^{n+1}(5)w_{c}(5)SURFAC/3$
+\item point 6 looses a flux of $c^{n+1}(6)w_{c}(6)SURFAC/3$
+\item point 1 receives from point 4 a flux of $c^{n+1}(4)w_{c}(4)SURFAC/3$
+\item point 2 receives from point 5 a flux of $c^{n+1}(5)w_{c}(5)SURFAC/3$
+\item point 3 receives from point 6 a flux of $c^{n+1}(6)w_{c}(6)SURFAC/3$
+\end{itemize}
+If we restrict to fluxes into the prism this is all what we see. Of course the
+upper points also receive from the upper prism and the lower points give to a
+lower prism, but if we restrict here to what we see in the prism there will be
+no duplication, and only what receive the points at the free surface and what
+give the points at the bed will be forgotten, and it is actually the
+boundary terms which are treated elsewhere.
+
+The six fluxes mentionned above result in 6 non zero terms of the element by
+element matrix, namely:
+
+$-w_{c}(4)SURFAC/3\qquad$(coefficient of point 4 in equation of point 1, which
+is XM(ielem,3))
+
+$-w_{c}(5)SURFAC/3\qquad$(coefficient of point 5 of equation of point 2, which
+is XM(ielem,8))
+
+$-w_{c}(6)SURFAC/3\qquad$(coefficient of point 6 of equation of point 3, which
+is XM(ielem,12))
+
+$w_{c}(4)SURFAC/3\qquad$(diagonal of 4, which is T(ielem,4))
+
+$w_{c}(5)SURFAC/3\qquad$(diagonal of 5, which is T(ielem,5))
+
+$w_{c}(6)SURFAC/3\qquad$(diagonal of 6, which is T(ielem,6))
+
+This is what is done in subroutine mt15pp.f, then these terms may be assembled
+to give the final matrix.
+
+The process of points giving a quantity that is received by others is a proof
+of mass-conservation. Note that the diagonals receive positive numbers and the
+off-diagonal terms receive negative numbers. The matrix thus built is then a
+M-matrix and this ensures the positivity. The matrix will remain always positive-definite.
+
+It would be better to consider that the settling velocities are piece-wise
+constant on the vertical, so that we do not consider the settling velocity of
+upper points, but an average velocity on the way between upper points and
+lower points.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Prescription of the boundary conditions}
 
