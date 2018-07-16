@@ -3,12 +3,12 @@
 Example of a read and write of a file
 """
 import sys
-if(not path.exists(path.join(environ.get('HOMETEL', ''),
-                             'builds',
-                             environ.get('USETELCFG', ''),
-                             'wrap_api'))):
-    print("  -> Hermes Api not available doing nothing")
+try:
+    import _hermes
+except ImportError:
+    print("Hermes api not available doing nothing")
     sys.exit(0)
+from TelApy.api.hermes import TelemacFile
 import filecmp
 
 def read_write(fformat, mesh_file, bnd_file=None, compare=True):

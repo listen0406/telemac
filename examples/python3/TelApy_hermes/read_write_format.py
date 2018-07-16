@@ -5,10 +5,11 @@ Example of a read-write using hermes api with different formats
 
 import sys
 try:
-    from TelApy.api.hermes import TelemacFile
+    import _hermes
 except ImportError:
     print("Hermes api not available doing nothing")
     sys.exit(0)
+from TelApy.api.hermes import TelemacFile
 from os import path
 
 def read_write(mesh_file, fformat, outformat, compare=True):

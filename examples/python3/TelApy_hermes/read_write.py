@@ -4,10 +4,11 @@ Example of a read and write of a file
 """
 import sys
 try:
-    from TelApy.api.hermes import TelemacFile
+    import _hermes
 except ImportError:
     print("Hermes api not available doing nothing")
     sys.exit(0)
+from TelApy.api.hermes import TelemacFile
 import filecmp
 
 def read_write(fformat, mesh_file, bnd_file=None, compare=True):

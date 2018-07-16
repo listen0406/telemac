@@ -4,13 +4,13 @@ Example of a read-write using hermes api with different formats
 """
 
 import sys
-if(not path.exists(path.join(environ.get('HOMETEL', ''),
-                             'builds',
-                             environ.get('USETELCFG', ''),
-                             'wrap_api'))):
-    print("  -> Hermes Api not available doing nothing")
-    sys.exit(0)
 from os import path
+try:
+    import _hermes
+except ImportError:
+    print("Hermes api not available doing nothing")
+    sys.exit(0)
+from TelApy.api.hermes import TelemacFile
 
 def read_write(mesh_file, fformat, outformat, compare=True):
     """
