@@ -2,9 +2,9 @@
                      SUBROUTINE MASSED
 !                    *****************
 !
-     &(MASBED,EPAI,CONC,HDEP,TRA02,NPOIN2,
-     & NPFMAX,NCOUCH,NPF,TASSE,GIBSON,RHOS,VOLU2D,
-     & CFDEP,EPAICO,EPAINCO,MIXTE)
+     &(S3D_MASBED,S3D_EPAI,S3D_CONC,S3D_HDEP,TRA02,NPOIN2,
+     & S3D_NPFMAX,S3D_NCOUCH,NPF,S3D_TASSE,S3D_GIBSON,S3D_RHOS,VOLU2D,
+     & S3D_CFDEP,S3D_EPAICO,S3D_EPAINCO,S3D_MIXTE)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                   21/08/2010
@@ -57,25 +57,25 @@
 !+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFDEP          |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
-!| CONC           |-->| CONCENTRATION OF MUD BED LAYER
-!|                |   | (MULTILAYER MODEL)
-!| EPAI           |-->| THICKNESS OF SOLID BED LAYER
-!|                |   | (EPAI=DZ/(1+IVIDE), DZ TOTAL BED THICKNESS)
-!| EPAICO         |-->| THICKNESS OF COHESIVE SUB-LAYER
-!| EPAINCO        |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| GIBSON         |-->| LOGICAL FOR GIBSON MODEL
-!| HDEP           |-->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| MASBED         |<->| MASS OF SEDIMENT BED
-!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
-!|                |   | (GIBSON MODEL)
 !| NPF            |-->| NUMBER OF POINTS OF THE BOTTOM ON ONE VERTICAL
-!| NPFMAX         |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES THAT
-!|                |   | DISCRETISE MUD BED
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| RHOS           |-->| DENSITY OF SEDIMENT
-!| TASSE          |-->| MULTILAYER SETTLING MODEL LOGICAL
+!| S3D_CFDEP      |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
+!| S3D_CONC       |-->| CONCENTRATION OF MUD BED LAYER
+!|                |   | (MULTILAYER MODEL)
+!| S3D_EPAI       |-->| THICKNESS OF SOLID BED LAYER
+!|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ TOTAL BED THICKNESS)
+!| S3D_EPAICO     |-->| THICKNESS OF COHESIVE SUB-LAYER
+!| S3D_EPAINCO    |-->| THICKNESS OF NON-COHESIVE SUB-LAYER
+!| S3D_GIBSON     |-->| LOGICAL FOR S3D_GIBSONMODEL
+!| S3D_HDEP       |-->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!| S3D_MASBED     |<->| MASS OF SEDIMENT BED
+!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
+!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
+!|                |   | (S3D_GIBSONMODEL)
+!| S3D_NPFMAX     |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES THAT
+!|                |   | DISCRETISE MUD BED
+!| S3D_RHOS       |-->| DENSITY OF SEDIMENT
+!| S3D_TASSE      |-->| MULTILAYER SETTLING MODEL LOGICAL
 !| TRA02          |<->| WORK ARRAY
 !| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS IN 2D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -88,18 +88,19 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPFMAX,NPOIN2,NCOUCH
-      DOUBLE PRECISION, INTENT(IN)    :: CFDEP
+      INTEGER, INTENT(IN)             :: S3D_NPFMAX,NPOIN2,S3D_NCOUCH
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_CFDEP
       INTEGER, INTENT(IN)             :: NPF(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: MASBED
-      DOUBLE PRECISION, INTENT(IN)    :: EPAI(NPOIN2,NCOUCH)
-      DOUBLE PRECISION, INTENT(IN)    :: EPAICO(*), EPAINCO(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_MASBED
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_EPAICO(*), S3D_EPAINCO(*)
       DOUBLE PRECISION, INTENT(IN)    :: VOLU2D(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: HDEP(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_HDEP(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_CONC(NPOIN2,S3D_NCOUCH)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: RHOS
-      LOGICAL, INTENT(IN)             :: TASSE, GIBSON, MIXTE
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_RHOS
+      LOGICAL, INTENT(IN)             :: S3D_TASSE, S3D_GIBSON
+      LOGICAL, INTENT(IN)             :: S3D_MIXTE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -112,20 +113,21 @@
 !
 !=======================================================================
 !
-      IF(MIXTE) THEN
+      IF(S3D_MIXTE) THEN
 
         DO IPOIN=1,NPOIN2
           TRA02(IPOIN)=0.D0
-          TRA02(IPOIN)=TRA02(IPOIN) + CONC(IPOIN,1)*EPAICO(IPOIN)
-     &      + CFDEP*EPAINCO(IPOIN)
+          TRA02(IPOIN)=TRA02(IPOIN)+S3D_CONC(IPOIN,1)*S3D_EPAICO(IPOIN)
+     &      + S3D_CFDEP*S3D_EPAINCO(IPOIN)
         ENDDO
 
       ELSE
 
         DO IPOIN=1,NPOIN2
           TRA02(IPOIN)=0.D0
-          DO IPF=1,NCOUCH
-            TRA02(IPOIN)=TRA02(IPOIN)+CONC(IPOIN,IPF)*EPAI(IPOIN,IPF)
+          DO IPF=1,S3D_NCOUCH
+            TRA02(IPOIN)=TRA02(IPOIN)+
+     &                   S3D_CONC(IPOIN,IPF)*S3D_EPAI(IPOIN,IPF)
           ENDDO
         ENDDO
 !
@@ -136,7 +138,7 @@
         MASSE6=MASSE6+VOLU2D(IPOIN)*TRA02(IPOIN)
       ENDDO
       IF(NCSIZE.GT.1) MASSE6=P_DSUM(MASSE6)
-      MASBED = MASSE6
+      S3D_MASBED= MASSE6
 !
 !-----------------------------------------------------------------------
 !

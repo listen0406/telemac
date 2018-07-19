@@ -42,8 +42,8 @@
 !| TEXTPR         |<->| SEE ABOVE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: NCOUCH, NLAYMAX, MIXTE,
-     &                                  MAXVAR,MAXVA3
+      USE DECLARATIONS_TELEMAC3D, ONLY: S3D_NCOUCH, S3D_NLAYMAX,
+     &                                  S3D_MIXTE,MAXVAR,MAXVA3
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -60,8 +60,8 @@
 !
 
       CHARACTER(LEN=2)  CHAR2
-      CHARACTER(LEN=32) TEXTE_ES(NLAYMAX)
-      CHARACTER(LEN=8)  MNEMO_ES(NLAYMAX)
+      CHARACTER(LEN=32) TEXTE_ES(S3D_NLAYMAX)
+      CHARACTER(LEN=8)  MNEMO_ES(S3D_NLAYMAX)
       CHARACTER(LEN=2)  LAY
 !
       INTEGER I,NEXT,K
@@ -361,7 +361,7 @@
 !
 ! CV LAYER THICKNESS PRINTOUT
 !
-      DO K=1,NCOUCH
+      DO K=1,S3D_NCOUCH
         IF(K.LT.10) THEN
           WRITE(LAY,'(I1)') K
           MNEMO_ES(K) = TRIM(LAY)//'ES     '
@@ -369,7 +369,7 @@
           WRITE(LAY,'(I2)') K
           MNEMO_ES(K) = TRIM(LAY)//'ES    '
         ELSE
-          WRITE (LU,*) 'NOMVAR_2D: NOT IMPLEMENTED FOR ',NCOUCH
+          WRITE (LU,*) 'NOMVAR_2D: NOT IMPLEMENTED FOR ',S3D_NCOUCH
           WRITE (LU,*) '                LAYERS'
           CALL PLANTE(1)
           STOP
@@ -381,16 +381,16 @@
       NEXT=NEXT+NTRAC
 !
 !
-      DO I=1,NCOUCH
+      DO I=1,S3D_NCOUCH
 !
         TEXTE(NEXT+I-1) = TEXTE_ES(I)
         MNEMO(NEXT+I-1) = MNEMO_ES(I)
 !
       ENDDO
 !
-      NEXT = NEXT + NCOUCH
+      NEXT = NEXT + S3D_NCOUCH
 !
-      IF(MIXTE) THEN
+      IF(S3D_MIXTE) THEN
 !       PERCENTAGE OF MUD IN THE BED
         IF(LNG.EQ.1) THEN
           TEXTE(NEXT) = 'POURCENTAGE VASE                '

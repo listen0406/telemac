@@ -367,7 +367,7 @@
           FLUCUM%R(IVBIL) = FLUCUM%R(IVBIL) + FLUTOT
 !
           IF(INFOGR) THEN
-            IF(SEDI.AND.(IVBIL.EQ.NTRAC+5)) THEN
+            IF(S3D_SEDI.AND.(IVBIL.EQ.NTRAC+5)) THEN
               IF(LNG.EQ.1) WRITE(LU,611) FLUX%R(IVBIL),
      &        -FLUDI(IVBIL),MASSEN%R(IVBIL),MASSE%R(IVBIL),DT*FLUTOT,
      &                      MASSEN%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUTOT
@@ -471,7 +471,7 @@
 !
           DO IVBIL=6,5+NTRAC
 !
-            IF(SEDI.AND.(IVBIL.EQ.NTRAC+5)) THEN
+            IF(S3D_SEDI.AND.(IVBIL.EQ.NTRAC+5)) THEN
               IF(LNG.EQ.1) WRITE(LU,711)
      &              MASINI%R(IVBIL),MASSE%R(IVBIL),DT*FLUCUM%R(IVBIL),
      &              MASINI%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUCUM%R(IVBIL)

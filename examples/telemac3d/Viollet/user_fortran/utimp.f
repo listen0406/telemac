@@ -127,8 +127,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IVAR,I,IPOIN2,IPLAN,INUM(3),I0,IT,IU
-      DOUBLE PRECISION EPS,Z_RED,TEMP(NPLAN),U0(NPLAN),T_MIN,T_MAX,U1,
-     &                 DTEMP
+      DOUBLE PRECISION EPS,Z_RED,S3D_TEMP(NPLAN),U0(NPLAN),T_MIN,T_MAX
+      DOUBLE PRECISION U1,DTEMP
       DOUBLE PRECISION VITU1(NPLAN),VITU2(NPLAN),VITU3(NPLAN),
      &                 TEMP1(NPLAN),TEMP2(NPLAN),TEMP3(NPLAN)
 !
@@ -148,7 +148,7 @@
 !
       DO IPLAN=1,NPLAN
         U0(IPLAN)   = 0.D0
-        TEMP(IPLAN) = 0.D0
+        S3D_TEMP(IPLAN) = 0.D0
         VITU1(IPLAN) = 0.D0
         VITU2(IPLAN) = 0.D0
         VITU3(IPLAN) = 0.D0
@@ -177,11 +177,11 @@
       IF(I0.NE.0) THEN
         DO IPLAN=1,NPLAN
           U0(IPLAN)   = VARSOR%ADR(IU)%P%R(I0+(IPLAN-1)*NPOIN2)
-          TEMP(IPLAN) = VARSOR%ADR(IT)%P%R(I0+(IPLAN-1)*NPOIN2)
+          S3D_TEMP(IPLAN) = VARSOR%ADR(IT)%P%R(I0+(IPLAN-1)*NPOIN2)
         ENDDO
       ENDIF
-      T_MIN = MINVAL(TEMP)
-      T_MAX = MAXVAL(TEMP)
+      T_MIN = MINVAL(S3D_TEMP)
+      T_MAX = MAXVAL(S3D_TEMP)
 !
       IF(NCSIZE.GT.1) THEN
         T_MIN = P_DMAX(T_MIN) + P_DMIN(T_MIN)

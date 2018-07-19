@@ -2,8 +2,8 @@
                      SUBROUTINE DRSURR
 !                    *****************
 !
-     & (DELTAR, TA, BETAC,T0AC,RHO,RHO0,RHOS,DENLAW,SEDI,NTRAC,
-     &  IND_T,IND_S, MIXTE)
+     & (DELTAR, TA, BETAC,T0AC,RHO,RHO0,S3D_RHOS,DENLAW,S3D_SEDI,NTRAC,
+     &  IND_T,IND_S, S3D_MIXTE)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P3                                   21/08/2010
@@ -11,7 +11,7 @@
 !
 !brief    COMPUTES DELTAR = (RHO-RHO0)/RHO0.
 !
-!note     DENLAW =0,1,2,3 (NOTHING, DEPENDS ON TEMP., SALINITY, OR BOTH).
+!note     DENLAW =0,1,2,3 (NOTHING, DEPENDS ON S3D_TEMP., SALINITY, OR BOTH).
 !
 !warning  ASSUMES THAT RHO0 IS GIVEN AT T=15degC AND S=0 MG/L
 !+            AND THAT BETA(S)=-1E-3 (L/MG) AT T=15degC
@@ -55,12 +55,12 @@
 !| DENLAW         |-->| CHOICE OF DENSITY LAW (SEE ABOVE)
 !| IND_S          |-->| INDEX FOR SALINITY
 !| IND_T          |-->| INDEX FOR TEMPERATURE
-!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
 !| RHO            |<->| WATER DENSITY
 !| RHO0           |-->| AVERAGE WATER DENSITY IN THE DOMAIN
-!| RHOS           |-->| SEDIMENT DENSITY
-!| SEDI           |-->| IF YES, THERE IS SEDIMENT
+!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
+!| S3D_RHOS       |-->| SEDIMENT DENSITY
+!| S3D_SEDI       |-->| IF YES, THERE IS SEDIMENT
 !| T0AC           |-->| REFERENCE CONCENTRATION OF TRACERS
 !| TA             |-->| TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -73,12 +73,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NTRAC, DENLAW,IND_T,IND_S
-      DOUBLE PRECISION, INTENT(IN)  :: RHO0,RHOS
+      DOUBLE PRECISION, INTENT(IN)  :: RHO0,S3D_RHOS
       DOUBLE PRECISION, INTENT(IN)  :: BETAC(NTRAC), T0AC(NTRAC)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: DELTAR
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       TYPE(BIEF_OBJ), INTENT(INOUT) :: RHO
-      LOGICAL, INTENT(IN)           :: SEDI, MIXTE
+      LOGICAL, INTENT(IN)           :: S3D_SEDI, S3D_MIXTE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -151,8 +151,8 @@
 !
         CALL OS( 'X=0     ' , X=DELTAR )
 !
-        IF(SEDI) THEN
-          IF(MIXTE) THEN
+        IF(S3D_SEDI) THEN
+          IF(S3D_MIXTE) THEN
             NTRACM1=NTRAC-2
           ELSE
             NTRACM1=NTRAC-1
@@ -194,15 +194,15 @@
 !     SEDIMENT (SEDIMENT MUST BE THE LAST TRACER, HENCE NUMBER NTRAC)
 !     ADDS UP THE SEDIMENT EFFECT
 !
-      IF(SEDI) THEN
-        IF(MIXTE) THEN
+      IF(S3D_SEDI) THEN
+        IF(S3D_MIXTE) THEN
           CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(NTRAC-1)%P,
-     &                       C=(RHOS-RHO0)/(RHO0*RHOS))
+     &                       C=(S3D_RHOS-RHO0)/(RHO0*S3D_RHOS))
           CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(NTRAC)%P,
-     &                       C=(RHOS-RHO0)/(RHO0*RHOS))
+     &                       C=(S3D_RHOS-RHO0)/(RHO0*S3D_RHOS))
         ELSE
           CALL OS('X=X+CY  ',X=DELTAR,Y=TA%ADR(NTRAC)%P,
-     &                       C=(RHOS-RHO0)/(RHO0*RHOS))
+     &                       C=(S3D_RHOS-RHO0)/(RHO0*S3D_RHOS))
         ENDIF
       ENDIF
 !

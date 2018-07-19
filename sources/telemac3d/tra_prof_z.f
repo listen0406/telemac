@@ -79,7 +79,7 @@
 !
 !       NOT SEDIMENT : SO FAR PROFILE = 1.D0
 !
-        IF(ITRAC.NE.NTRAC.OR..NOT.SEDI) THEN
+        IF(ITRAC.NE.NTRAC.OR..NOT.S3D_SEDI) THEN
           TRA_PROF_Z=1.D0
         ELSE
 !
@@ -90,8 +90,8 @@
           ELSE
             IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
             USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
-            ROUSE= WCHU0*PRANDTL/KARMAN/USTAR
-!           ZREFE=KSPRATIO*DMOY%R(IPOIN2)
+            ROUSE= S3D_WCHU0*PRANDTL/KARMAN/USTAR
+!           ZREFE=S3D_KSPRATIO*S3D_DMOY%R(IPOIN2)
             ZREFE=ZREF%R(IPOIN2)
             HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
      &             -MESH3D%Z%R(IPOIN2)  , 1.D-4)
@@ -99,7 +99,7 @@
 !           bug correction CV
             TRA_PROF_Z=(ZREFE/(HH-ZREFE)*(HH-DELTAZ)/DELTAZ)**ROUSE
           ENDIF
-          TRA_PROF_Z=CREF%R(IPOIN2)*TRA_PROF_Z
+          TRA_PROF_Z=S3D_CREF%R(IPOIN2)*TRA_PROF_Z
 !
         ENDIF
 !
@@ -108,14 +108,14 @@
 !       Normalised Rouse concentration profile
 !       CV 14/01/2014
 !
-        IF(ITRAC.NE.NTRAC.OR..NOT.SEDI) THEN
+        IF(ITRAC.NE.NTRAC.OR..NOT.S3D_SEDI) THEN
           TRA_PROF_Z=1.D0
         ELSE
 !         HERE VALID ONLY FOR SEDIMENT : ROUSE PROFILE
           HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
      &           -MESH3D%Z%R(IPOIN2)  , 1.D-4)
           USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
-          ROUSE= WCHU0*PRANDTL/KARMAN/USTAR
+          ROUSE= S3D_WCHU0*PRANDTL/KARMAN/USTAR
           ZREFE=ZREF%R(IPOIN2)
           B=ZREFE/HH
 !         CMEAN : Mean value (cf Sisyphe User Manual,
@@ -139,21 +139,21 @@
 !
 !       Modified Rouse profile with eddy viscosity accounted for
 !
-        IF(ITRAC.NE.NTRAC.OR..NOT.SEDI) THEN
+        IF(ITRAC.NE.NTRAC.OR..NOT.S3D_SEDI) THEN
           TRA_PROF_Z=1.D0
         ELSE
 !         HERE VALID ONLY FOR SEDIMENT :
 !         MODIFIED ROUSE PROFILE FOR LAMINAR VISCOSITY
           IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
           USTAR=MAX(SQRT(UETCAR%R(IPOIN2)),1.D-6)
-!          ROUSE=-WCHU%R(IPOIN2)/KARMAN/USTAR
-          ROUSE= WCHU%R(IPOIN2)/KARMAN/USTAR
+!          ROUSE=-S3D_WCHU%R(IPOIN2)/KARMAN/USTAR
+          ROUSE= S3D_WCHU%R(IPOIN2)/KARMAN/USTAR
           HH=MAX( MESH3D%Z%R(IPOIN2+(NPLAN-1)*NPOIN2)
      &           -MESH3D%Z%R(IPOIN2)                  , 1.D-4)
           DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
           TRA_PROF_Z=((HH-DELTAZ)/(DELTAZ+DNUTAV(ITRAC)/
      &                                         KARMAN/USTAR))**ROUSE
-          TRA_PROF_Z= CREF%R(IPOIN2)*TRA_PROF_Z
+          TRA_PROF_Z= S3D_CREF%R(IPOIN2)*TRA_PROF_Z
      &     *(DNUTAV(ITRAC)/KARMAN/USTAR/HH)**ROUSE
         ENDIF
 !

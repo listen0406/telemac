@@ -12,7 +12,7 @@
      & MDIFF,MATR2H,MASKBR,SVIDE,MSK,MASKEL,H,
      & NPLAN,OPTBAN,TETADI,YAWCC,WCC,AGGLOD,VOLU,
      & YASCE,NSCE,FSCE,SOURCES,TETASUPG,VELOCITY,RAIN,PLUIE,TRAIN,
-     & SIGMAG,IPBOT,SETDEP,OPTSOU)
+     & SIGMAG,IPBOT,S3D_SETDEP,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -76,7 +76,7 @@
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        29/04/2014
 !+        V7P0
-!+   Argument SETDEP added. New option SETDEP = 2 corresponds to a
+!+   Argument S3D_SETDEPadded. New option S3D_SETDEP= 2 corresponds to a
 !+   vertical advection of sediment done by SED_FALL (based on the
 !+   forward method of characteristics in weak form).
 !
@@ -175,13 +175,13 @@
 !| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
 !| S0F            |<->| EXPLICIT SOURCE TERM (DIM=F/T)
 !| S1F            |<->| IMPLICIT SOURCE TERM (DIM=1/T)
+!| S3D_SETDEP     |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
+!|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
+!|                |   | 1 : EXPLICIT TREATED IN ADVECTION
 !| SCHCF          |-->| ADVECTION SCHEME OF F
 !| SCHDF          |-->| DIFFUSION SCHEME OF F
 !| SEM3D          |<->| SECOND MEMBERS (RIGHT HAND SIDE)
 !|                |   | FOR THE LINEAR EQUATIONS 3D
-!| SETDEP         |-->| ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY
-!|                |   | 0 : IMPLICIT TREATED IN DIFFUSION
-!|                |   | 1 : EXPLICIT TREATED IN ADVECTION
 !| SIGMAF         |-->| COEFFICIENT OF VISCOSITY REDUCTION
 !|                |   | ONLY USED FOR K AND EPSILON
 !| SIGMAG         |-->| LOGICAL FOR GENERALISED SIGMA TRANSFORMATION
@@ -227,7 +227,7 @@
 !-----------------------------------------------------------------------
 !
       INTEGER, INTENT(IN)             :: SCHCF,SCHDF,TRBAF,NSCE
-      INTEGER, INTENT(IN)             :: NPOIN2,SETDEP,OPTSOU
+      INTEGER, INTENT(IN)             :: NPOIN2,S3D_SETDEP,OPTSOU
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FD,FC,FN,S0F,S1F,VISCF
       TYPE(BIEF_OBJ), INTENT(IN)      :: LIFBOL,LIFBOF,LIFBOS
       TYPE(BIEF_OBJ), INTENT(IN)      :: FBORL,FBORF,FBORS
@@ -303,7 +303,7 @@
 !   VELOCITY, THEN THE EFFECT OF SETTLING VELOCITY IS ADDED
 !=======================================================================
 !
-      IF(SETDEP.EQ.2) THEN
+      IF(S3D_SETDEP.EQ.2) THEN
         CALL OS('X=Y     ',X=T3_02,Y=FC)
         CALL SED_FALL(FC,T3_02,WCC,MESH2D,MESH3D,DT,VOLU,
      &                IPBOT,NPOIN2,NPOIN3,NPLAN,T3_01)
@@ -618,7 +618,7 @@
 !   NOTE: IT IS DONE IF AND ONLY IF SED. DIFFUSION IS REQUIRED !
 !=======================================================================
 !
-        IF(YAWCC.AND.SETDEP.EQ.0) THEN
+        IF(YAWCC.AND.S3D_SETDEP.EQ.0) THEN
 !         FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
 !         NOTE: MATWC IS NOT PROGRAMMED WITH TETRAHEDRA...
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',

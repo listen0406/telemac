@@ -214,9 +214,11 @@
 ! FIRST TIMESTEP : SETS HERE TO 0 IF LT=0
 !=======================================================================
 !
-!      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
-      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUER)
-      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUDP)
+!      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=S3D_EPAI)
+      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0)
+     &  CALL OS( 'X=0     ' , X=S3D_FLUER)
+      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0)
+     &  CALL OS( 'X=0     ' , X=S3D_FLUDP)
 !
 !=======================================================================
 ! FRICTION VELOCITY
@@ -257,8 +259,8 @@
           ENDDO
         ENDDO
 !       SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
-        CALL OS('X=CX    ',X=T2_12,C=1.D0/RHOS)
-        CALL OS('X=CX    ',X=T2_13,C=1.D0/RHOS)
+        CALL OS('X=CX    ',X=T2_12,C=1.D0/S3D_RHOS)
+        CALL OS('X=CX    ',X=T2_13,C=1.D0/S3D_RHOS)
 !       QS AS NORM OF QSX AND QSY
         IF(SORG2D(32)) THEN
           CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )

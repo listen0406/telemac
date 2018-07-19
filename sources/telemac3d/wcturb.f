@@ -2,9 +2,9 @@
                      SUBROUTINE WCTURB
 !                    *****************
 !
-     &(WC, WCHU0, U, V, W, HN, RUGOF, LISRUF, TRAV1, TRAV2, TRAV3,
-     & S, MESH3, IELM3, NPOIN2, NPLAN, TURBA, TURBB, MSK, MASKEL,
-     & UETCAR)
+     &(WC, S3D_WCHU0, U, V, W, HN, RUGOF, LISRUF, TRAV1, TRAV2, TRAV3,
+     & S, MESH3, IELM3, NPOIN2, NPLAN, S3D_TURBA, S3D_TURBB, MSK,
+     & MASKEL, UETCAR)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -60,14 +60,14 @@
 !| TRAV1          |<->| WORK ARRAY
 !| TRAV2          |<->| WORK ARRAY
 !| TRAV3          |<->| WORK ARRAY
-!| TURBA          |-->| FLOCULATION COEFFICIENT
-!| TURBB          |-->| COEFFICIENT RELATIVE TO FLOC DESTRUCTION
+!| S3D_TURBA      |-->| FLOCULATION COEFFICIENT
+!| S3D_TURBB      |-->| COEFFICIENT RELATIVE TO S3D_FLOCDESTRUCTION
+!| S3D_WCHU0      |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
 !| U              |-->| COMPONENT OF VELOCITY
 !| UETCAR         |-->| USTAR**2 FOR BOTTOM
 !| V              |-->| COMPONENT OF VELOCITY
 !| W              |-->| COMPONENT OF VELOCITY
 !| WC             |<->| SEDIMENT SETTLING VELOCITY
-!| WCHU0          |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -78,7 +78,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NPOIN2,NPLAN,IELM3,LISRUF
-      DOUBLE PRECISION, INTENT(IN)  :: WCHU0,TURBA,TURBB
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_WCHU0,S3D_TURBA,S3D_TURBB
       LOGICAL, INTENT(IN)           :: MSK
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH3
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WC,TRAV1,TRAV2,TRAV3
@@ -128,19 +128,19 @@
 !
 !     COMPUTES 1 + A G  : TRAV1
 !
-      CALL OS('X=CY    ',X=TRAV1,Y=TRAV3,C=TURBA)
+      CALL OS('X=CY    ',X=TRAV1,Y=TRAV3,C=S3D_TURBA)
       CALL OS('X=C     ',X=TRAV2,C=1.D0)
       CALL OS('X=X+Y   ',X=TRAV1,Y=TRAV2)
 !
 !     COMPUTES 1 + B G G  : TRAV2
 !
       CALL OS('X=XY    ',X=TRAV3,Y=TRAV3)
-      CALL OS('X=X+CY  ',X=TRAV2,Y=TRAV3,C=TURBB)
+      CALL OS('X=X+CY  ',X=TRAV2,Y=TRAV3,C=S3D_TURBB)
 !
-!     COMPUTES WC (...WITH WCHU0-BASE...)
+!     COMPUTES WC (...WITH S3D_WCHU0-BASE...)
 !
       CALL OS('X=Y/Z   ',TRAV1,TRAV1,TRAV2,C,2,0.D0,1.D-10)
-      CALL OS('X=CY    ',X=WC,Y=TRAV1,C=WCHU0)
+      CALL OS('X=CY    ',X=WC,Y=TRAV1,C=S3D_WCHU0)
 !
 !=======================================================================
 !

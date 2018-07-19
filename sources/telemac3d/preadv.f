@@ -134,7 +134,8 @@
      &                                   NELEM2,MSUPG,UNSV2D,NSCE,
      &                                   SOURCES,SEM2D,UNSV3D,GRADZF,
      &                                   SEM3D,DSSUDT,OPTBAN,INFOGR,
-     &                                   SLVPRO,AGGLOW,NGAUSS,OPTCHA,
+     &                                   SLVPRO,S3D_AGGLOW,NGAUSS,
+     &                                   OPTCHA,
      &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU,
      &                                   ITURBH
 !
@@ -475,7 +476,7 @@
      &              MSK,MASKEL,MTRA2%X,MTRA2%D,MTRA2%D,TRAV3,
      &              IT1%I,IT2%I,IT2%I,IT3%I,IT4%I,IT2%I,
      &              MESH3D,NELEM2,MESH2D%NELMAX,IKLE2,MESH2D%SURDET,
-     &              MTRA1,SEM3D,SLVPRO,AGGLOW,INFOGR,NGAUSS,UNSV3D,
+     &              MTRA1,SEM3D,SLVPRO,S3D_AGGLOW,INFOGR,NGAUSS,UNSV3D,
      &              OPTCHA,SIGMA=.TRUE.)
 !
       ENDIF
