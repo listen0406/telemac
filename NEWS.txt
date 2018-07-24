@@ -2,6 +2,7 @@ Trunk (Unreleased)
 ===========================
 
 - TelApy: Adding API for TELEMAC-3D
+- TELEMAC-3D: New Spalart-Allmaras turbulence model. Together with a DES option which uses also Spalart-Allmaras model.
 
 
 Release V7P3R0 (Unreleased)
