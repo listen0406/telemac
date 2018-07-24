@@ -16,6 +16,6 @@ files: gredelhyd_autop.f
 [special]
 path: <root>|sources|utils|special
 files: declarations_special.F
-  extens.f
   plante.F
   check_allocate.f
+  extens.f

@@ -369,7 +369,9 @@
       ENDIF
 !
 !     COMPUTE WALL DISTANCE IF S-A TURBULENCE MODEL IS USED
-      IF (ITURB.EQ.6) CALL WALLDIST(WDIST)
+      IF (ITURB.EQ.6) CALL WALLDIST
+     &    (WDIST,T11,T12,T13,T14,T15,FLBOR,TB,AM1,AM2,S,
+     &     LIUBOR,IELMNU,NPTFR,MESH)
 !
 !=======================================================================
 !

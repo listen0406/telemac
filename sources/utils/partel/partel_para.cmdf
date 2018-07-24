@@ -9,20 +9,20 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   front2.f
-  elebd.f
   voisin.f
+  elebd.f
 
 [parallel]
 path: <root>|sources|utils|parallel
 files: declarations_parallel.F
   interface_parallel.f
-  p_init.F
+  p_time.F
   p_exit.F
   p_allgatherv_i.F
   p_sync.F
-  p_time.F
   p_isum_array.F
   p_imax_array.F
+  p_init.F
 
 [partel]
 path: <root>|sources|utils|partel
@@ -34,5 +34,5 @@ path: <root>|sources|utils|special
 files: declarations_special.F
   plante.F
   check_allocate.f
-  get_free_id.f
   extens.f
+  get_free_id.f

@@ -6241,8 +6241,9 @@ Les choix possibles sont :
 \item 1 : viscosite constante ;
 \item 3 : modele $k$-$\epsilon$ ;
 \item 4 : Smagorinski ;
-\item 6 : Spalart-Allmaras ;
-\item 7 : $k$-$\omega$ model.
+\item 5 : Spalart-Allmaras ;
+\item 7 : $k$-$\omega$ model ;
+\item 9 : DES model.
 \end{itemize}
 Attention : si on choisit l''option 1, il ne faut pas oublier d''ajuster
 la valeur du mot cle \telkey{COEFFICIENT DE DIFFUSION}\ldots
@@ -6259,8 +6260,9 @@ The available choices are:
 \item 1: constant viscosity,
 \item 3: $k$-$\epsilon$ model,
 \item 4: Smagorinski,
-\item 6: Spalart-Allmaras,
-\item 7: $k$-$\omega$ model.
+\item 5: Spalart-Allmaras,
+\item 7: $k$-$\omega$ model,
+\item 9: DES model.
 \end{itemize}
 Caution: if option 1 is chosen, give the right
 \telkey{COEFFICIENT FOR\ldots\ DIFFUSION OF VELOCITIES}\ldots\
@@ -6281,13 +6283,17 @@ CHOIX =
 '2="LONGUEUR DE MELANGE"';
 '3="MODELE K-EPSILON"';
 '4="SMAGORINSKI"';
-'7="MODELE K-OMEGA"'
+'5="SPALART-ALLMARAS"';
+'7="MODELE K-OMEGA"';
+'9="MODELE DES (DETACHED EDDY SIMULATION)"'
 CHOIX1 =
 '1="CONSTANT VISCOSITY"';
 '2="MIXING LENGTH"';
 '3="K-EPSILON MODEL"';
 '4="SMAGORINSKI"';
-'7="K-OMEGA MODEL"'
+'5="SPALART-ALLMARAS"';
+'7="K-OMEGA MODEL"';
+'9="DES (DETACHED EDDY SIMULATION) MODEL"'
 RUBRIQUE =
 'TURBULENCE';'PARAMETRES PHYSIQUES';''
 RUBRIQUE1 =
@@ -6301,7 +6307,9 @@ Les choix possibles sont :
 \item 2 : longueur de melange ;
 \item 3 : modele $k$-$\epsilon$ ;
 \item 4 : Smagorinski ;
-\item 7 : $k$-$\omega$ model.
+\item 5 : Spalart-Allmaras ;
+\item 7 : $k$-$\omega$ model;
+\item 9 : Modele DES (detached eddy simulation) 
 \end{itemize}
 Attention : si on choisit l''option 1, il ne faut pas oublier d''ajuster
 la valeur du mot cle \telkey{COEFFICIENT DE DIFFUSION}\ldots
@@ -6319,7 +6327,9 @@ The available choices are:
 \item 2: mixing length,
 \item 3: $k$-$\epsilon$ model,
 \item 4: Smagorinski,
-\item 7: $k$-$\omega$ model.
+\item 5: Spalart-Allmaras,
+\item 7: $k$-$\omega$ model,
+\item 9: DES (DETACHED EDDY SIMULATION) model.
 \end{itemize}
 Caution: if option 1 is chosen, give the right
 \telkey{COEFFICIENT FOR\ldots\ DIFFUSION OF VELOCITIES}\ldots\

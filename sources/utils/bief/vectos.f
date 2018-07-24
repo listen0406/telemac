@@ -1240,6 +1240,14 @@
      &                 IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
      &                 T(1,1),T(1,2),T(1,3))
 !
+!
+!       ELEMENT P1 PRISM
+!
+        ELSEIF(IELM1.EQ.41) THEN
+           CALL VC17PP(XMUL,SURFAC,SU,SV,SW,U,V,W,XEL,YEL,ZPT,
+     &                 IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                 IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                 T(1,3),T(1,4),T(1,5),T(1,6))
 
 !-----------------------------------------------------------------------
 !       ERROR ON THE ELEMENT TYPE
@@ -1267,9 +1275,44 @@
 !       ELEMENT P1 TRIANGLE
 !
         IF(IELM1.EQ.11) THEN
-          CALL VC18AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
+          CALL VC21AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
      &                T(1,1),T(1,2),T(1,3))
+        ELSEIF(IELM1.EQ.41) THEN
+          CALL VC21PP(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,IKLE(1,1),IKLE(1,2),
+     &                IKLE(1,3),IKLE(1,4),IKLE(1,5),IKLE(1,6),NELEM,
+     &                NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+
+!-----------------------------------------------------------------------
+!       ERROR ON THE ELEMENT TYPE
+!-----------------------------------------------------------------------
+!
+        ELSE
+!
+          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
+          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
+          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+!
+        ENDIF
+
+      ELSEIF(FORMUL(1:16).EQ.'STRAIN          ') THEN
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 TRIANGLE
+!
+        IF(IELM1.EQ.11) THEN
+          CALL VC20AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3))
+        ELSEIF(IELM1.EQ.41) THEN
+           CALL VC20PP(XMUL,SURFAC,SU,SV,SW,U,V,W,XEL,YEL,ZPT,
+     &                 IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                 IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                 T(1,3),T(1,4),T(1,5),T(1,6))
 
 !-----------------------------------------------------------------------
 !       ERROR ON THE ELEMENT TYPE

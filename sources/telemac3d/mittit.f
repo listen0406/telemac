@@ -47,7 +47,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=50) :: FR(17), GB(17)
+      CHARACTER(LEN=50) :: FR(18), GB(18)
       CHARACTER(LEN=50) :: FRNH(5), GBNH(5)
 !
       DOUBLE PRECISION S
@@ -74,7 +74,8 @@
      &     'CONVECTION PAR SCHEMA SUPG                        ',
      &     'CONVECTION PAR SCHEMA N, PSI OU VOLUMES FINIS     ',
      &     '                DIFFUSION                         ',
-     &     '            ETAPE DE CONVECTION                   ' /) )
+     &     '            ETAPE DE CONVECTION                   ',
+     &     '     RESOLUTION DU MODELE DE SPALART-ALLMARAS     '/) )
 !
 !      DATA FRNH/
       PARAMETER ( FRNH = (/
@@ -104,7 +105,8 @@
      &     '       ADVECTION BY SUPG METHOD                   ',
      &     '   ADVECTION BY N, PSI OR FINITE VOLUME SCHEME    ',
      &     '             DIFFUSION                            ',
-     &     '             ADVECTION STEP                       ' /) )
+     &     '             ADVECTION STEP                       ',
+     &     '   ADVECTION-DIFFUSION OF SPALART ALLMARAS MODEL  ' /) )
 !
 !      DATA GBNH/
       PARAMETER ( GBNH = (/
@@ -139,6 +141,7 @@
         ENDIF
         IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) FR(IETAPE)
         IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) FRNH(IETAPE-17)
+        IF(IETAPE.EQ.33)WRITE(LU,200)FR(18)
       ELSEIF(LNG.EQ.2) THEN
         IF(IETAPE.EQ. 1) THEN
           WRITE(LU,11) 'ITERATION ',LT,' TIME ',J,H,M,S,AT
@@ -148,6 +151,7 @@
         ENDIF
         IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) GB(IETAPE)
         IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) GBNH(IETAPE-17)
+        IF(IETAPE.EQ.33)WRITE(LU,200)GB(18)
       ENDIF
 !
 !-----------------------------------------------------------------------

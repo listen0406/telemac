@@ -27,7 +27,7 @@
 !
 !warning  THE JACOBIAN MUST BE POSITIVE
 !
-!history  A. BOURGOIN
+!history  A. BOURGOIN & R. ATA
 !+        21/08/2016
 !+        V7P2
 !+   Creation 
@@ -51,7 +51,7 @@
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF!, EX_VC20AA => VC20AA
+      USE BIEF, EX_VC20AA => VC20AA
       USE DECLARATIONS_SPECIAL
 !
 !

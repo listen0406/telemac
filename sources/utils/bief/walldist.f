@@ -1,42 +1,48 @@
-
 !                    *******************
                      SUBROUTINE WALLDIST
 !                    *******************
-     &(W_DIST)
+     &(W_DIST,T11,T12,T13,T14,T15,FLBOR,TB,AM1,AM2,S,
+     & LIUBOR,IELMNU,NPTFR,MESH)
 
 !***********************************************************************
 ! TELEMAC2D   V7P3                                             11/2016
 !***********************************************************************
 !
 !brief    COMPUTES THE DISTANCE TO THE CLOSEST WALL FOR
-!                      SPALART ALLMARAS MODEL.
+!              SPALART ALLMARAS MODEL-2D COMPUTATION.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AM1,AM2        |<--| WORKING MATRICES
+!| LIUBOR         |-->| BOUNDARY CONDITION ON VELOCITIES
+!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
+!| S              |<--| VOID STRUCTURE
+!| T12..FLBOR     |<--| WORKING ARRAYS
 !| WDIST          |<--| DISTANCE FROM THE CLOSEST WALL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !***********************************************************************
-      USE BIEF
+      USE BIEF, EX_WALLDIST => WALLDIST
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARALLEL
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY: KADH,KLOG,KNEU,KDIR
-      USE DECLARATIONS_TELEMAC2D, ONLY: T11,T12,T13,T14,T15,TB,S,NPTFR,
-     &                                  AM1,AM2,LIUBOR,T2D_FILES,T2DRES,
-     &                                  NUBOR,IELMNU,DEBUG,MESH
-      USE INTERFACE_TELEMAC2D, EX_WALLDIST => WALLDIST
 !
       IMPLICIT NONE
       INTRINSIC SQRT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER        , INTENT(IN   ) :: IELMNU,NPTFR
+      TYPE(BIEF_OBJ) , INTENT(IN   ) :: LIUBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: W_DIST
+      TYPE(BIEF_OBJ) , INTENT(INOUT) :: T11,T12,T13,T14,T15,FLBOR,TB
+      TYPE(BIEF_OBJ) , INTENT(INOUT) :: AM1,AM2,S
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL :: SOLVER_INFO
-      INTEGER :: IPTFR,IP,IELWD,IERR
+      INTEGER :: IPTFR,IP,IELWD,IERR,DEBUG
       DOUBLE PRECISION  :: GRAD_D
       INTEGER, ALLOCATABLE :: LIMDIST(:)
       TYPE(SLVCFG) :: SLVDIST
@@ -44,6 +50,7 @@
 !-----------------------------------------------------------------------
       ALLOCATE(LIMDIST(NPTFR))
       IERR = 0
+      DEBUG= 0
 !     SETUP LINEAR SOLVER CONFIGURATION STRUCTURE
       SLVDIST%SLV = 1
       SLVDIST%PRECON = 2
@@ -57,6 +64,7 @@
       ENDIF
 !
       IELWD = IELMNU ! ELEMENTS USED FOR S-A
+            WRITE(LU,*) 'TELEMAC2D: 31 '
 !
       DO IP=1,W_DIST%DIM1
         T11%R(IP) = 1.D0 ! VISC
@@ -70,7 +78,7 @@
 !
         IF(LIUBOR%I(IPTFR).EQ.KLOG.OR.LIUBOR%I(IPTFR).EQ.KADH) THEN
           LIMDIST(IPTFR) = KDIR
-          NUBOR%R(IPTFR) = 0.D0 ! NUBOR IS USED AS WORK ARRAY...
+          FLBOR%R(IPTFR)   = 0.D0 
         ELSE
           LIMDIST(IPTFR) = KNEU
         ENDIF
@@ -94,7 +102,7 @@
 !
 !     BE AWARE: T1 AND T2 ARE ERASED BY DIRICH VIA TB
       IF(NPTFR.GT.0) THEN
-        CALL DIRICH(T14,AM2,T13,NUBOR,LIMDIST,
+        CALL DIRICH(T14,AM2,T13,FLBOR,LIMDIST,
      &              TB,MESH,KDIR,.FALSE.,S)
       ENDIF
 !
@@ -133,12 +141,12 @@
 !
       IF(IERR.NE.0)THEN
         IF(LNG.EQ.1)THEN
-          WRITE(LU,*) 'TELEMAC2D: ATTENTION AVEC LE CALCUL DE  '
+          WRITE(LU,*) 'WALLDIST (BIEF): ATTENTION AVEC LE CALCUL DE  '
           WRITE(LU,*) '           LA DISTANCE A LA PAROI. DETERMINANT '
           WRITE(LU,*) '           NEGATIF SUR ', IERR, 'NOEUDS'
           WRITE(LU,*) '           (PROBABLEMENT NOEUDS SURCONTRAINTS)'
         ELSEIF(LNG.EQ.2)THEN
-          WRITE(LU,*) 'TELEMAC2D: WARNING WITH THE WALL DISTANCE '
+          WRITE(LU,*) 'WALLDIST (BIEF): WARNING WITH THE WALL DISTANCE '
           WRITE(LU,*) '           COMPUTATION. NEGATIVE DETERMINANT '
           WRITE(LU,*) '           ON ', IERR, 'NODES'
           WRITE(LU,*) '           (PROBABLY OVER CONSTRAINT NODES)'

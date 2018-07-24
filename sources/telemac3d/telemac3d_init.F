@@ -284,6 +284,7 @@
 !
 !     SETS TURBULENCE CONSTANTS (ALL MODELS)
 !
+      CALL CSTSA
       CALL CSTKEP
 !
 !-----------------------------------------------------------------------
@@ -292,6 +293,7 @@
 !
       AKEP = .TRUE.
       AKOM = .TRUE.
+      AKSA = .TRUE.
 !
 !     STARTS FROM A 2D FILE (U,V AND H ARE READ TO BE USED IN CONDIM)
 !                            AT IS ALSO INITIALISED
@@ -379,9 +381,11 @@
         IF(TROUVE(8).EQ.1.AND.TROUVE(9).EQ.1) THEN
           AKEP=.FALSE.
           AKOM=.FALSE.
+          AKSA=.FALSE.
 !         WILL BE USED BY FIRST CALL TO PREADV
           CALL OS('X=Y     ',X=AKN,Y=AK)
           CALL OS('X=Y     ',X=EPN,Y=EP)
+          CALL OS('X=Y     ',X=NUN,Y=NU)
         ENDIF
 !
         IF(TROUVE(19).EQ.1) THEN
@@ -645,6 +649,17 @@
      &           LISRUF,DNUVIV,Z,NPOIN2,KFROT,RUGOF%R,UETCAR%R,
      &           NONHYD,OPTBAN,HN%R,GRAV,IPBOT%I,NPLAN)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TFOND'
+
+!-----------------------------------------------------------------------
+! INITIALISES NU FOR S-A MODEL
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SAINI'
+      IF((ITURBV.EQ.5.OR.ITURBV.EQ.9).AND.AKSA) THEN
+       CALL SAINI(NU%R,U,V,W,Z,NPOIN2,NPLAN,KARMAN,NUMIN,UETCAR%R,
+     &            H%R,KFROT,ITURBV,STRAIN,MSK,MASKEL,SVIDE,MESH3D)
+        CALL OS('X=Y     ',X=NUN,Y=NU)
+      ENDIF
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SAINI'
 !
 !-----------------------------------------------------------------------
 !
@@ -705,15 +720,33 @@
 !
       ENDIF
 !
+      IF(ITURBV.EQ.5.OR.ITURBH.EQ.5.OR.ITURBV.EQ.9.OR.ITURBH.EQ.9) THEN
+
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCSA'
+        CALL VISCSA(VISCVI,VISCNU,VISCTA,NU,NTRAC,CMU,
+     & DNUVIH,DNUVIV,DNUTAH,DNUTAV,ITURBH,ITURBV,PRANDTL,AK,EP,STRAIN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCSA'
+      ENDIF
+
       IF(OPTBAN.EQ.1) THEN
 !
         CALL VISCLIP(VISCVI,VISCTA,H,NPLAN,NPOIN3,NPOIN2,NTRAC,HLIM)
 !
       ENDIF
-!
-!------------------------------------
-! PREPARES THE 3D OUTPUT FILE :
-!------------------------------------
+
+!     ----------------------------------------
+!      COMPUTES WALL DISTANCES-2D COMPUTATION
+!     ---------------------------------------
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WALLDIST'
+      CALL WALLDIST
+     &    (WDIST,T2_11,T2_12,T2_13,T2_14,T2_15,FLBOR,TRAV2,
+     &    MAT2D%ADR(1)%P,MAT2D%ADR(2)%P,SVIDE,
+     &    LIUBOL,IELM2H,NPTFR2,MESH2D)
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WALLDIST'!
+
+!     ------------------------------------
+!     PREPARES THE 3D OUTPUT FILE :
+!     ------------------------------------
 !
 !     OUTPUT FOR THE INITIAL CONDITIONS
 !
@@ -809,6 +842,10 @@
       IF(SORG3D(22)) CALL OS('X=0     ',X=UD)
       IF(SORG3D(23)) CALL OS('X=0     ',X=VD)
       IF(SORG3D(24)) CALL OS('X=0     ',X=WD)
+      IF(SORG3D(25)) CALL OS('X=0     ',X=PRIVE%ADR(1)%P)
+      IF(SORG3D(26)) CALL OS('X=0     ',X=PRIVE%ADR(2)%P)
+      IF(SORG3D(27)) CALL OS('X=0     ',X=PRIVE%ADR(3)%P)
+      IF(SORG3D(28)) CALL OS('X=0     ',X=PRIVE%ADR(4)%P)
 !
 !     INITIAL CONDITIONS OF 3D RESULTS FILE
 !

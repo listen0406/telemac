@@ -51,7 +51,7 @@
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF!, EX_VC21AA => VC21AA
+      USE BIEF, EX_VC21AA => VC21AA
       USE DECLARATIONS_SPECIAL
 !
 !

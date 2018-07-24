@@ -19,7 +19,7 @@
 !warning  THE RESULT IS IN W IN NOT ASSEMBLED FORM - REAL MESH
 !
 !
-!history  A. BOURGOIN (EDF R&D LNHE)
+!history  A. BOURGOIN (EDF R&D LNHE) & R. ATA
 !+        07/01/2018
 !+        
 !+   creation.
@@ -53,7 +53,7 @@
 !| Z              |-->| ELEVATIONS OF POINTS ,PER POINT !!!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF!, EX_VC08PP => VC08PP
+      USE BIEF, EX_VC20PP => VC20PP
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V8P0
 !***********************************************************************
 !
 !brief    INITIALISES TYPES OF 3D BOUNDARY CONDITIONS.
@@ -299,6 +299,26 @@
            BEBORS%R(IPOIN2) = 0.D0
         ENDDO
 !
+      ELSEIF(ITURBV.EQ.5.OR.ITURBV.EQ.9) THEN
+
+!     BOTTOM
+!     ======
+
+        DO IPOIN2=1,NPOIN2
+          ANUBORF%R(IPOIN2) = 0.D0
+          BNUBORF%R(IPOIN2) = 0.D0
+        ENDDO
+        ANUBORF%TYPR = '0'
+        BNUBORF%TYPR = '0'
+
+        DO IPTFR3 = 1,NPTFR3
+          ANUBORL%R(IPTFR3) = 0.D0
+          BNUBORL%R(IPTFR3) = 0.D0
+        ENDDO
+        DO IPOIN2 = 1,NPOIN2
+           ANUBORS%R(IPOIN2) = 0.D0
+           BNUBORS%R(IPOIN2) = 0.D0
+        ENDDO
       ENDIF
 !
 !

@@ -3049,17 +3049,6 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE WALLDIST
-     &(W_DIST)
-      USE BIEF_DEF
-      IMPLICIT NONE
-      TYPE(BIEF_OBJ) , INTENT(INOUT) :: W_DIST
-        END SUBROUTINE
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
         SUBROUTINE WRIHYD
      &(TITRE , ITSTRT , ITSTOP , ITSTEP , NPOIN2 , MBND   ,
      & NSEG  , NOLAY  , NOMGEO , NOMLIM ,
@@ -3148,6 +3137,10 @@
       LOGICAL, INTENT(IN) :: DEALL_LECDON
         END SUBROUTINE
       END INTERFACE
-
+!
+!
+!-----------------------------------------------------------------------
+!
+!
       END MODULE INTERFACE_TELEMAC2D
 

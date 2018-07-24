@@ -39,9 +39,14 @@
 !
 !history  R. ATA (EDF LAB, LNHE)
 !+        18/05/2018
-!+        V3P3
-!+   remove shiting of tracer since secondary current is
+!+        V7P3
+!+   remove shifting of tracer since secondary current is
 !+   already considered in the index 34
+!
+!history  R. ATA (EDF LAB, LNHE)
+!+        18/06/2018
+!+        V8P0
+!+   Add a clipping of water depth
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AKEP           |-->| IF YES, K AND EPSILON TO BE INITIALISED
@@ -115,6 +120,11 @@
 401       FORMAT(1X,'RESCUE : WATER DEPTH COMPUTED WITH BATHYMETRY',
      &         /,1X,'         AND SURFACE ELEVATION')
           CALL OV('X=Y-Z   ', X=H, Y=S, Z=ZF, DIM1=NPOIN)
+!  
+!         CLIP WATER DEPTH IN CASE OF NEGATIVE VALUES
+!
+           CALL OV('X=+(Y,C)', X=H, Y=H, C=0.D0,DIM1=NPOIN)
+!
         ELSE
           IF(LNG.EQ.1) WRITE(LU,420)
           IF(LNG.EQ.2) WRITE(LU,421)

@@ -8,8 +8,8 @@ name: gredelmet_autop
 path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
-  voisin.f
   stoseg.f
+  voisin.f
   elebd.f
 
 [gretel]
@@ -21,5 +21,5 @@ files: gredel_fdnrst.f
 path: <root>|sources|utils|special
 files: declarations_special.F
   plante.F
-  extens.f
   check_allocate.f
+  extens.f
