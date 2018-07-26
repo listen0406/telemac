@@ -32,6 +32,10 @@ DAMPING FUNCTION : 3        /Munk and Anderson
 LAW OF BOTTOM FRICTION : 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.001
 /----------------------------------------------------------------------/
+/ DEFAULT VALUE FOR NON-HYDROSTATIC VERSION : NO UNTIL V7P3
+/ KEPT FOR NON REGRESSION
+NON-HYDROSTATIC VERSION : NO
+/----------------------------------------------------------------------/
 MASS-BALANCE : YES
 /----------------------------------------------------------------------/
 TIDAL FLATS : YES

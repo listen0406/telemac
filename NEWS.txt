@@ -3,7 +3,11 @@ Trunk (Unreleased)
 
 - TelApy: Adding API for TELEMAC-3D
 - TELEMAC-3D: New Spalart-Allmaras turbulence model. Together with a DES option which uses also Spalart-Allmaras model.
-
+- TELEMAC-3D: new default values for 4 keywords:
+  - NON-HYDROSTATIC VERSION = YES,
+  - LAW OF BOTTOM FRICTION = 0 (rather than 2, Chezy law),
+  - ACCURACY FOR DIFFUSION OF TRACERS = 1.E-8 (rather than 1.E-6),
+  - COEFFICIENT OF WIND INFLUENCE = 1.55E-6 (rather than 0.).
 
 Release V7P3R0 (Unreleased)
 ===========================

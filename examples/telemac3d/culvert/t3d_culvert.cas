@@ -75,7 +75,14 @@ NUMBER OF TRACERS  =1
 NAMES OF TRACERS   ='TRACER'
 INITIAL VALUES OF TRACERS =2.
 PRESCRIBED TRACERS VALUES  =1000.
+/ DEFAULT VALUE FOR ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6 UNTIL V7P3
+/ KEPT FOR NON REGRESSION
+ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
 /----------------------------------------------------------------------/
 /                       TIDAL FLATS                                    /
 /----------------------------------------------------------------------/
 TIDAL FLATS                                     =YES
+/
+/ DEFAULT VALUE FOR NON-HYDROSTATIC VERSION : NO UNTIL V7P3
+/ KEPT FOR NON REGRESSION
+NON-HYDROSTATIC VERSION : NO

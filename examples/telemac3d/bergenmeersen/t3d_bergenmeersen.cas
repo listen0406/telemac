@@ -95,6 +95,10 @@ SOLVER FOR PROPAGATION                          =7       /keuze uit 1-8
 FREE SURFACE GRADIENT COMPATIBILITY             =0.9     /only used with wave equation
 OPTION OF SOLVER FOR PROPAGATION                =7       /only used if solver=7 GMRES
 
+/ DEFAULT VALUE FOR NON-HYDROSTATIC VERSION : NO UNTIL V7P3
+/ KEPT FOR NON REGRESSION
+NON-HYDROSTATIC VERSION : NO
+
 /----------------------------------------------------------------------/
 /                           TRACERS                                    /
 /----------------------------------------------------------------------/
@@ -104,6 +108,10 @@ NAMES OF TRACERS                                ='TRACER'
 INITIAL VALUES OF TRACERS                       =0.
 PRESCRIBED TRACERS VALUES                       =0.;100.
 DENSITY LAW                                     =0
+/ DEFAULT VALUE FOR ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6 UNTIL V7P3
+/ KEPT FOR NON REGRESSION
+ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
+/
 /----------------------------------------------------------------------/
 /                       TIDAL FLATS                                    /
 /----------------------------------------------------------------------/
