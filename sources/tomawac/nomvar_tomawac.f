@@ -58,7 +58,7 @@
 !
 !  ENGLISH
 !
-      IF (LNG.EQ.2) THEN
+      IF (LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'VARIANCE M0     M2              '
       TEXTE (2 ) = 'WAVE HEIGHT HM0 M               '

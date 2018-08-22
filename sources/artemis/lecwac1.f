@@ -39,11 +39,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
       DEGRAD = PI / 180.D0
-!      PARAMETER(PI = 3.1415926535897932384626433D0 , DEGRAD=PI/180.D0)
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -100,10 +97,8 @@
 !
       ! There should be only one variable in the tomawac file
       IF(NBCL.NE.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'TROP DE VARIABLES DANS ',
-     &               ART_FILES(ARTTC1)%NAME
-        IF(LNG.EQ.2) WRITE(LU,*) 'TOO MANY VARIABLES IN ',
-     &               ART_FILES(ARTTC1)%NAME
+        WRITE(LU,*) 'TOO MANY VARIABLES IN ',
+     &              ART_FILES(ARTTC1)%NAME
         CALL PLANTE(1)
         STOP
       ENDIF

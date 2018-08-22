@@ -195,8 +195,7 @@
       IF(TESTL.LT.RMIN) THEN
         CALL OS('X=0     ',X=X)
         IF(INFOGR) THEN
-          IF(LNG.EQ.1) WRITE(LU,105) TESTL
-          IF(LNG.EQ.2) WRITE(LU,106) TESTL
+          WRITE(LU,106) TESTL
         ENDIF
         GOTO 1000
       ENDIF
@@ -414,11 +413,9 @@
 !     IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,103) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,104) M,TESTL
+           WRITE(LU,104) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,203) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,204) M,TESTL
+           WRITE(LU,204) M,TESTL
         ENDIF
 !     ENDIF
       GO TO 1000
@@ -430,11 +427,9 @@
       IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,101) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,102) M,TESTL
+           WRITE(LU,102) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,201) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,202) M,TESTL
+           WRITE(LU,202) M,TESTL
         ENDIF
       ENDIF
 !
@@ -442,16 +437,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-!      IF (LNG.EQ.1) WRITE(LU,*) '  CG_FIN CONVTEST',
-!     &  CNT,M,FINISH,RMRM,' :: ',
-!     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
-!      IF (LNG.EQ.2) WRITE(LU,*) '  CG_END CONVTEST',
+!      WRITE(LU,*) '  CG_END CONVTEST',
 !     &  CNT,M,FINISH,RMRM,' :: ',
 !     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
 #endif
-!< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

@@ -98,32 +98,15 @@
 !-----------------------------------------------------------------------
 !
       IF( MARDAT(1) .EQ. 1900 ) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ' Avertissement grave :'
-          WRITE(LU,*) ' VOUS UTILISEZ L ANNEE DE REFERENCE PAR DEFAUT'
-          WRITE(LU,*) ' DE 1900 !!!'
-          WRITE(LU,*) ' PUISQUE LES TEMPS DE DELWAQ SONT COMPTES A'
-          WRITE(LU,*) ' PARTIR DE CETTE ANNEE ET S ETALENT SUR PLUS DE'
-          WRITE(LU,*) ' 68 ANS, VOUS NE POURREZ PAS EXECUTER'
-          WRITE(LU,*) ' APRES 1968 !!!'
-          WRITE(LU,*) ' SOLUTION :'
-          WRITE(LU,*) ' EDITEZ MANUELLEMENT LE FICHIER ~~~.hyd POUR'
-          WRITE(LU,*) ' MODIFIER TOUTES LES ANNEES MENTIONNEES DE'
-          WRITE(LU,*) ' 50 OU 100 ANS PLUS TARD !!!'
-          WRITE(LU,*) ' VOUS N AVEZ PAS BESOIN DE REFAIRE TOURNER'
-          WRITE(LU,*) ' L HYDRODYNAMIQUE !!!'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) ' Severe warning:'
-          WRITE(LU,*) ' YOU USE THE DEFAULT REFERENCE YEAR OF 1900!!!'
-          WRITE(LU,*) ' SINCE DELWAQ TIMES ARE COUNTED FROM THIS YEAR,'
-          WRITE(LU,*) ' AND SPAN AT MOST SOME 68 YEARS, YOU MAY NOT BE'
-          WRITE(LU,*) ' ABLE TO RUN BEYOND 1968!!!'
-          WRITE(LU,*) ' Remedy:'
-          WRITE(LU,*) ' MANUALLY EDIT THE ~~~.hyd FILE TO ADJUST ALL'
-          WRITE(LU,*) ' MENTIONED YEARS TO 50 OR 100 YEARS LATER!!!'
-          WRITE(LU,*) ' YOU NEED not RERUN THE HYDRODYNAMICS!!!'
-        ENDIF
+        WRITE(LU,*) ' Severe warning:'
+        WRITE(LU,*) ' YOU USE THE DEFAULT REFERENCE YEAR OF 1900!!!'
+        WRITE(LU,*) ' SINCE DELWAQ TIMES ARE COUNTED FROM THIS YEAR,'
+        WRITE(LU,*) ' AND SPAN AT MOST SOME 68 YEARS, YOU MAY NOT BE'
+        WRITE(LU,*) ' ABLE TO RUN BEYOND 1968!!!'
+        WRITE(LU,*) ' Remedy:'
+        WRITE(LU,*) ' MANUALLY EDIT THE ~~~.hyd FILE TO ADJUST ALL'
+        WRITE(LU,*) ' MENTIONED YEARS TO 50 OR 100 YEARS LATER!!!'
+        WRITE(LU,*) ' YOU NEED not RERUN THE HYDRODYNAMICS!!!'
       ENDIF
 !
       WRITE ( NHYD, '(A)' )

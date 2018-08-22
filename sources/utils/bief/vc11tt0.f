@@ -137,10 +137,7 @@
           PX => X
           PY => Y
         CASE DEFAULT
-          IF (LNG.EQ.1) WRITE(LU,202) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,203) ICOORD
- 202      FORMAT(1X,'VC11TT0 (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &         1I6,' VERIFIER ICOORD')
+          WRITE(LU,203) ICOORD
  203      FORMAT(1X,'VC11TT0 (BIEF) : IMPOSSIBLE COMPONENT ',
      &         1I6,' CHECK ICOORD')
           CALL PLANTE(1)
@@ -188,20 +185,11 @@
       ELSE
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,1100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,1200) IELMG,SG%NAME
-        IF (LNG.EQ.1) WRITE(LU,1300)
-        IF (LNG.EQ.2) WRITE(LU,1101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,1201) IELMG,SG%NAME
-        IF (LNG.EQ.2) WRITE(LU,1301)
+        WRITE(LU,1101) IELMF,SF%NAME
+        WRITE(LU,1201) IELMG,SG%NAME
+        WRITE(LU,1301)
         CALL PLANTE(1)
         STOP
- 1100   FORMAT(1X,'VC11TT0 (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
- 1200   FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &         1X,'NOM REEL : ',A6)
- 1300   FORMAT(1X,'CAS NON PREVU')
  1101   FORMAT(1X,'VC11TT0 (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)

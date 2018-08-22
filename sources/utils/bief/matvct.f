@@ -268,8 +268,7 @@
      &                IKLE(1,1),IKLE(1,2),
      &                NPT,NELEM,W(1,1),W(1,2))
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -370,8 +369,7 @@
      &                W(1,4),W(1,5),W(1,6))
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -430,16 +428,9 @@
      &                    IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                    NPT,NELEM,W(1,1),W(1,2),W(1,3),W(1,4),DIM1XA)
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'MATVCT, STOCKAGE INCONNU POUR LES'
-              WRITE(LU,*) 'TERMES EXTRA-DIAGONAUX :',STOX
-              WRITE(LU,*) 'APPEL DE MV0404_2'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MATVCT, UNKNOWN STORAGE FOR'
-              WRITE(LU,*) 'OFF-DIAGONAL TERMS:',STOX
-              WRITE(LU,*) 'WHEN CALLING MV0404_2'
-            ENDIF
+            WRITE(LU,*) 'MATVCT, UNKNOWN STORAGE FOR'
+            WRITE(LU,*) 'OFF-DIAGONAL TERMS:',STOX
+            WRITE(LU,*) 'WHEN CALLING MV0404_2'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -459,8 +450,7 @@
      &                NPT,NELEM,
      &                W(1,1),W(1,2),W(1,3),W(1,4))
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -491,14 +481,8 @@
      &                    W(1,1),W(1,2),W(1,3),W(1,4),W(1,5),W(1,6),
      &                    DIM1XA)
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'MATVCT, STOCKAGE INCONNU POUR LES'
-              WRITE(LU,*) 'TERMES EXTRA-DIAGONAUX :',STOX
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MATVCT, UNKNOWN STORAGE FOR'
-              WRITE(LU,*) 'OFF-DIAGONAL TERMS:',STOX
-            ENDIF
+            WRITE(LU,*) 'MATVCT, UNKNOWN STORAGE FOR'
+            WRITE(LU,*) 'OFF-DIAGONAL TERMS:',STOX
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -524,8 +508,7 @@
      &                W(1,4),W(1,5),W(1,6))
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -534,10 +517,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-        IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
-100     FORMAT(1X,'MATVCT (BIEF) : ELEMENTS ',1I2,' ET ',1I2,/,1X,
-     &            'ET STOCKAGE ',1I2,'   CAS NON PREVU')
+        WRITE(LU,101) IELM1,IELM2,S
 101     FORMAT(1X,'MATVCT (BIEF) : ELEMENTS ',1I2,' AND ',1I2,/,1X,
      &            'AND STORAGE ',1I2,'   CASE NOT IMPLEMENTED')
         CALL PLANTE(1)
@@ -576,8 +556,7 @@
 !    *                NPT,NELEM,
 !    *                W(1,1),W(1,2))
 !       ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -600,8 +579,7 @@
 !    *                NPT,NELEM,
 !    *                W(1,1),W(1,2),W(1,3),W(1,4))
 !       ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -627,8 +605,7 @@
 !    *                NPT,NELEM,
 !    *                W(1,1),W(1,2),W(1,3),W(1,4))
 !       ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -643,8 +620,7 @@
 !    *                NPT,NELEM,NELMAX,
 !    *                W(1,1),W(1,2),W(1,3),W(1,4),W(1,5),W(1,6))
 !       ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-          IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+          WRITE(LU,101) IELM1,IELM2,S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -653,8 +629,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELM1,IELM2,S
-        IF (LNG.EQ.2) WRITE(LU,101) IELM1,IELM2,S
+        WRITE(LU,101) IELM1,IELM2,S
         CALL PLANTE(1)
         STOP
 !
@@ -698,10 +673,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,102) S,P
-        IF (LNG.EQ.2) WRITE(LU,103) S,P
-102     FORMAT(1X,'MATVCT (BIEF) : ',1I2,' ET ',1I2,/,1X,
-     &            'STOCKAGE ET PRODUIT MATRICE-VECTEUR INCOMPATIBLES')
+        WRITE(LU,103) S,P
 103     FORMAT(1X,'MATVCT (BIEF) : ',1I2,' AND ',1I2,/,1X,
      &            'STORAGE AND MATRIX-VECTOR PRODUCT INCOMPATIBLE')
         CALL PLANTE(1)

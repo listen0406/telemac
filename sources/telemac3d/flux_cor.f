@@ -83,10 +83,7 @@
 !
       INTEGER IELEM,IPOIN,I1,I2,I3,I4,I5,I6
 !
-!##>JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSPHI/1.D-30/
       DOUBLE PRECISION, PARAMETER :: EPSPHI = 1.D-30
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

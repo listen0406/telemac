@@ -89,8 +89,7 @@
           N1  = NBOR(IPTFR)
           IF (N1.NE.IKLE2(IEL,1).AND.N1.NE.IKLE2(IEL,2).AND.
      &        N1.NE.IKLE2(IEL,3)) THEN
-            IF (LNG.EQ.1) WRITE(LU,11) IEL,IPTFR
-            IF (LNG.EQ.2) WRITE(LU,12) IEL,IPTFR
+            WRITE(LU,12) IEL,IPTFR
             IERR = IERR + 1
           ENDIF
         ENDDO
@@ -108,8 +107,7 @@
               N1=NBOR3(IKLBOR(IELEB,ILOC))
               N2=IKLE3(NELBO3(IELEB),NULONE(IELEB,ILOC))
               IF (N1.NE.N2) THEN
-                IF (LNG.EQ.1) WRITE(LU,51) IELEB,ILOC,N1,N2
-                IF (LNG.EQ.2) WRITE(LU,52) IELEB,ILOC,N1,N2
+                WRITE(LU,52) IELEB,ILOC,N1,N2
                 IERR = IERR + 1
               ENDIF
           ENDDO
@@ -122,35 +120,25 @@
 ! PRINTS OUT THE RESULTS
 !
       IF(IERR.EQ.0) THEN
-        IF(LNG.EQ.1 .AND. INFO) WRITE(LU,111)
-        IF(LNG.EQ.2 .AND. INFO) WRITE(LU,112)
+        IF(INFO) WRITE(LU,112)
       ELSEIF(IERR.EQ.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,121)
-        IF(LNG.EQ.2) WRITE(LU,122)
+        WRITE(LU,122)
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,131) IERR
-        IF(LNG.EQ.2) WRITE(LU,132) IERR
+        WRITE(LU,132) IERR
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-11    FORMAT(' CHECK: L''ELEMENT',
-     &   I6,' N''EST PAS ADJACENT AU POINT DE BORD',I5)
 12    FORMAT(' CHECK: ELEMENT',
      &   I6,' IS NOT ADJACENT TO BOUNDARY NODE',I5)
-51    FORMAT(' CHECK: ERREUR SUR LA STRUCTURE DE DONNEES',/,
-     &       'IELEB,ILOC,N1,N2 :',4I5)
 52    FORMAT(' CHECK: ERROR ON DATA STRUCTURE',/,
      &       'IELEB,ILOC,N1,N2 :',4I5)
-111   FORMAT(' CHECK: AUCUNE ERREUR N''A ETE DETECTEE',////)
 112   FORMAT(' CHECK: NO ERROR HAS BEEN DETECTED',////)
-121   FORMAT(' CHECK: 1 ERREUR FATALE . ARRET DU PROGRAMME',////)
 122   FORMAT(' CHECK: 1 FATALE ERROR . BREAK IN THE PROGRAM',////)
-131   FORMAT(' CHECK: ',I4,' ERREURS FATALES . ARRET DU PROGRAMME',////)
 132   FORMAT(' CHECK: ',I4,' FATALE ERRORS . BREAK IN THE PROGRAM',////)
 !
 !-----------------------------------------------------------------------

@@ -69,10 +69,10 @@
       INTEGER M, ICST, ICST2, NCST, IP_S, ILP, L(2)
       DOUBLE PRECISION AC,QUO,RAD1
 !
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
-! 
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
       IF(.NOT.DEJA_FRMSET)THEN
-        CLMAX=0  
+        CLMAX=0
         DO IPOIN =1, NPOIN2
           ICLM=0
           DO  IELEM=1,NELEM2
@@ -118,15 +118,11 @@
         ENDDO
         CLM(IPOIN)=ICLM
         IF(CLM(IPOIN).GT.CLMAX) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE POINT',IPOIN,'A TROP DE VOISIN:',CLM(IPOIN)
-          ELSE
-            WRITE(LU,*)  'POINT',IPOIN,'HAS TOO MANY NEIGHBOUR: '
-     &            ,CLM(IPOIN)
-          ENDIF
+          WRITE(LU,*)  'POINT',IPOIN,'HAS TOO MANY NEIGHBOUR: '
+     &          ,CLM(IPOIN)
           CALL PLANTE(1)
           STOP
-        ENDIF  
+        ENDIF
       ENDDO
 !
 ! searching for the points which are around the point IPOIN

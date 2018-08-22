@@ -91,14 +91,8 @@
 !         READS THE CHANNEL AFTER THE - SIGN
           CANAL = CANAL + 1
           IF(CANAL.GT.NFILES) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'READ_SUBMIT : NFILES TROP PETIT : ',NFILES
-              WRITE(LU,*) '              IL FAUT AU MOINS ',CANAL
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'READ_SUBMIT: NFILES TOO SMALL : ',NFILES
-              WRITE(LU,*) '             IT SHOULD BE AT LEAST ',CANAL
-            ENDIF
+            WRITE(LU,*) 'READ_SUBMIT: NFILES TOO SMALL : ',NFILES
+            WRITE(LU,*) '             IT SHOULD BE AT LEAST ',CANAL
             CALL PLANTE(1)
             STOP
           ENDIF

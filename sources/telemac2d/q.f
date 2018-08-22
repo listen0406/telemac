@@ -103,12 +103,7 @@
         IF(NDEBIT.GE.I) THEN
           Q = DEBIT(I)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,400) I
-400       FORMAT(1X,/,1X,'Q : DEBITS IMPOSES',/,
-     &                1X,'    EN NOMBRE INSUFFISANT',/,
-     &                1X,'    DANS LE FICHIER DES PARAMETRES',/,
-     &                1X,'    IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) I
+          WRITE(LU,401) I
 401       FORMAT(1X,/,1X,'Q : MORE PRESCRIBED FLOWRATES',/,
      &                1X,'    ARE REQUIRED IN THE PARAMETER FILE',/,
      &                1X,'    AT LEAST ',1I6,' MUST BE GIVEN')

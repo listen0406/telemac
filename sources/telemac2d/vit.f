@@ -69,10 +69,8 @@
           WRITE(FCT(5:6),FMT='(I2)') I
           FCT(7:7)=')'
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,*) 'VIT NE PEUT PAS GERER PLUS
-     &                               DE 99 FRONTIERES'
-          IF (LNG.EQ.2) WRITE(LU,*) 'VIT NOT PROGRAMMED FOR MORE
-     &                               THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'VIT NOT PROGRAMMED FOR MORE
+     &                 THAN 99 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -89,11 +87,7 @@
         IF(NVITES.GE.I) THEN
           VIT = VITES(I)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,200) I
-200       FORMAT(1X,/,1X,'VIT : VITESSES IMPOSEES EN NOMBRE INSUFFISANT'
-     &             ,/,1X,'      DANS LE FICHIER DES PARAMETRES'
-     &             ,/,1X,'      IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,201) I
+          WRITE(LU,201) I
 201       FORMAT(1X,/,1X,'VIT : MORE PRESCRIBED VELOCITIES ARE REQUIRED'
      &             ,/,1X,'      IN THE PARAMETER FILE'
      &             ,/,1X,'      AT LEAST ',1I6,' MUST BE GIVEN')

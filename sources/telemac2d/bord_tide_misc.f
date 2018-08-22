@@ -129,18 +129,10 @@
 !
       IF(.NOT.DEJA_BTM) THEN
         IF(TIDALTYPE.LT.1.OR.TIDALTYPE.GT.6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAISE VALEUR POUR TIDALTYPE =',TIDALTYPE
-            WRITE(LU,*) 'ELLE DOIT ETRE COMPRISE ENTRE 1 ET 6'
-            WRITE(LU,*) 'ACTUELLEMENT'
-            WRITE(LU,*) 'AVEC LES BASES DE DONNEES DE MAREE MISC'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
-            WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
-            WRITE(LU,*) 'CURRENTLY'
-            WRITE(LU,*) 'WITH MISC TIDAL DATA BASES'
-          ENDIF
+          WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
+          WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
+          WRITE(LU,*) 'CURRENTLY'
+          WRITE(LU,*) 'WITH MISC TIDAL DATA BASES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -164,19 +156,10 @@
         READ(NFOT,*,END=2) NPTFRL_BTM,NWAVES_BTM,TEXT
 !
         IF(NWAVES_BTM.GT.MISC_NCMX_BTM) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'NOMBRE D ONDES PRESENTES DANS LE FICHIER DE'
-            WRITE(LU,*) 'CONSTANTES HARMONIQUES SUPERIEUR A',
-     &                   MISC_NCMX_BTM
-            WRITE(LU,*) 'CERTAINES ONDES NE SONT PAS PREVUES.'
-            WRITE(LU,*) 'LE FICHIER EST A AJUSTER'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'NUMBER OF WAVES IN THE HARMONIC CONSTITUENTS'
-            WRITE(LU,*) 'FILE GREATER THAN',MISC_NCMX_BTM
-            WRITE(LU,*) 'SOME WAVES ARE NOT EXPECTED. THE FILE IS TO'
-            WRITE(LU,*) 'BE ADJUSTED'
-          ENDIF
+          WRITE(LU,*) 'NUMBER OF WAVES IN THE HARMONIC CONSTITUENTS'
+          WRITE(LU,*) 'FILE GREATER THAN',MISC_NCMX_BTM
+          WRITE(LU,*) 'SOME WAVES ARE NOT EXPECTED. THE FILE IS TO'
+          WRITE(LU,*) 'BE ADJUSTED'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -224,7 +207,7 @@
         SHIFTTIDE_BTM(1) = 0
 !
         DO I=2,NTIDE_BTM
-          SHIFTTIDE_BTM(I) = LASTTIDE_BTM(I-1) - FIRSTTIDE_BTM(I-1) + 1 
+          SHIFTTIDE_BTM(I) = LASTTIDE_BTM(I-1) - FIRSTTIDE_BTM(I-1) + 1
      &                 + SHIFTTIDE_BTM(I-1)
         ENDDO
 !
@@ -252,14 +235,8 @@
               ENDIF
             ENDDO
             IF(INDW_BTM(K).EQ.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'MISC : ATTENTION :' //
-     &           'COMPOSANTE ID ',NAMEWAVE_BTM(K),' N''EST PAS PERMISE'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'MISC : WARNING:' //
-     &           'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
-              ENDIF
+              WRITE(LU,*) 'MISC : WARNING:' //
+     &         'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -276,14 +253,8 @@
               ENDIF
             ENDDO
             IF(INDW_BTM(K).EQ.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'MISC : ATTENTION :' //
-     &           'COMPOSANTE ID ',NAMEWAVE_BTM(K),' N''EST PAS PERMISE'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'MISC : WARNING:' //
-     &           'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
-              ENDIF
+              WRITE(LU,*) 'MISC : WARNING:' //
+     &         'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -292,12 +263,7 @@
 !  TREATMENTS FOR SCHEMATIC TIDES
 !
           I = 0
-          IF(LNG.EQ.1) THEN
-             WRITE(LU,*) 'ONDES DISPONIBLES POUR MAREES SCHEMATIQUES :'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-             WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
-          ENDIF
+          WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
 !
           IF(TIDALTYPE.EQ.2.OR.TIDALTYPE.EQ.6) THEN
             DO K = 1,NWAVES_BTM
@@ -334,11 +300,8 @@
             ENDDO
           ENDIF
           NWAVES2_BTM = I
-          IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE ONDES DISPONIBLES ' //
-     &                             'POUR MAREES SCHEMATIQUES :',
-     &                              NWAVES2_BTM
-          IF(LNG.EQ.2) WRITE(LU,*) 'AVAILABLE CONSTITUENTS ' //
-     &                             'FOR SCHEMATIC TIDES:',NWAVES2_BTM
+          WRITE(LU,*) 'AVAILABLE CONSTITUENTS ' //
+     &                'FOR SCHEMATIC TIDES:',NWAVES2_BTM
 !  INDW2_BTM: INDICES IN MISC_CONSTID_BTM NUMBER (POSSIBLE CONSTITUENTS)
 !  INDW3_BTM: INDICES IN THE HARMONIC CONSTANTS FILE NUMBER
           ALLOCATE(INDW2_BTM(NWAVES2_BTM))

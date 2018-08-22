@@ -58,8 +58,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA FR /
       PARAMETER ( FR = (/
      &     '                                ' ,
      &     '                                ' ,
@@ -75,7 +73,6 @@
      &     '     DERIVE DE FLOTTEUR(S)      ' ,
      &     '   DERIVE(S) LAGRANGIENNE(S)    ' ,
      &     '   MODELE DE SPALART-ALLMARAS   '  /) )
-!      DATA GB /
       PARAMETER ( GB = (/
      &     '                                ' ,
      &     '                                ' ,
@@ -92,7 +89,6 @@
      &     '      LAGRANGIAN DRIFT(S)       ' ,
      &     '  SPALART-ALLMARAS TURB. MODEL  '  /) )
 !
-!      DATA SCHEMEFR /
       PARAMETER ( SCHEMEFR = (/
      &     '*                              *' ,
      &     '*                              *' ,
@@ -103,7 +99,6 @@
      &     '*        SCHEMA HLLC           *' ,
      &     '*        SCHEMA WAF            *' ,
      &     '********************************'  /) )
-!      DATA SCHEMEGB /
       PARAMETER ( SCHEMEGB = (/
      &     '*                              *' ,
      &     '*                              *' ,
@@ -114,7 +109,6 @@
      &     '*        HLLC SCHEME           *' ,
      &     '*         WAF SCHEME           *' ,
      &     '********************************'  /) )
-!      DATA ORDERFR /
       PARAMETER ( ORDERFR = (/
      &     '*                              *' ,
      &     '*                              *' ,
@@ -122,7 +116,6 @@
      &     '*   DEUXIEME ORRE EN ESPACE    *' ,
      &     '*   TROISIEME ORDRE EN ESPACE  *' ,
      &     '********************************'  /) )
-!      DATA ORDERGB /
       PARAMETER ( ORDERGB = (/
      &     '*                              *' ,
      &     '*                              *' ,
@@ -130,7 +123,6 @@
      &     '*     SECOND ORDRE IN SPACE    *' ,
      &     '*     THIRD PRDRE IN SPACE     *' ,
      &     '********************************'  /) )
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -153,32 +145,32 @@
         IF (IETAPE.EQ.1.OR.IETAPE.EQ.2) THEN
 !
           IF(J.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,10) FR(11),LT,FR(9),J,H,M,S,AT
-            IF(LNG.EQ.2) WRITE(LU,11) GB(11),LT,GB(9),J,H,M,S,AT
+            IF(LNG.EQ.LNG_FR) WRITE(LU,10) FR(11),LT,FR(9),J,H,M,S,AT
+            IF(LNG.EQ.LNG_EN) WRITE(LU,11) GB(11),LT,GB(9),J,H,M,S,AT
           ELSEIF(H.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,20) FR(11),LT,FR(9),H,M,S,AT
-            IF(LNG.EQ.2) WRITE(LU,20) GB(11),LT,GB(9),H,M,S,AT
+            IF(LNG.EQ.LNG_FR) WRITE(LU,20) FR(11),LT,FR(9),H,M,S,AT
+            IF(LNG.EQ.LNG_EN) WRITE(LU,20) GB(11),LT,GB(9),H,M,S,AT
           ELSEIF(M.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,30) FR(11),LT,FR(9),M,S,AT
-            IF(LNG.EQ.2) WRITE(LU,30) GB(11),LT,GB(9),M,S,AT
+            IF(LNG.EQ.LNG_FR) WRITE(LU,30) FR(11),LT,FR(9),M,S,AT
+            IF(LNG.EQ.LNG_EN) WRITE(LU,30) GB(11),LT,GB(9),M,S,AT
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,40) FR(11),LT,FR(9),S
-            IF(LNG.EQ.2) WRITE(LU,40) GB(11),LT,GB(9),S
+            IF(LNG.EQ.LNG_FR) WRITE(LU,40) FR(11),LT,FR(9),S
+            IF(LNG.EQ.LNG_EN) WRITE(LU,40) GB(11),LT,GB(9),S
           ENDIF
 !
 !       PRINTS TITLES FOR EACH STAGES
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,200) FR(IETAPE)
-          IF(LNG.EQ.2) WRITE(LU,200) GB(IETAPE)
+          IF(LNG.EQ.LNG_FR) WRITE(LU,200) FR(IETAPE)
+          IF(LNG.EQ.LNG_EN) WRITE(LU,200) GB(IETAPE)
 !
         ENDIF
 !
       ELSE
-        IF(LNG.EQ.1)WRITE(LU,400)SCHEMEFR(1),SCHEMEFR(SCHEME+3),
+        IF(LNG.EQ.LNG_FR)WRITE(LU,400)SCHEMEFR(1),SCHEMEFR(SCHEME+3),
      &                           ORDERFR (ORDRE +2),SCHEMEFR(1)
-        IF(LNG.EQ.2)WRITE(LU,400)SCHEMEGB(1),SCHEMEGB(SCHEME+3),
+        IF(LNG.EQ.LNG_EN)WRITE(LU,400)SCHEMEGB(1),SCHEMEGB(SCHEME+3),
      &                           ORDERGB(ORDRE+2),SCHEMEGB(1)
       ENDIF
 !

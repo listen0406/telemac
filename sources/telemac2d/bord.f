@@ -244,17 +244,10 @@
           UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
           VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FRONTIERE ',IFR
-            WRITE(LU,*) 'PROFIL ',PROVEL(IFR),'N''EST PAS IMPLEMENTE'
-            WRITE(LU,*) 'DONNER UNE VALEUR ENTRE 1 ET 5'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'BOUNDARY ',IFR
-            WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
-     &                  ' NOT IMPLEMENTED YET'
-            WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
-          ENDIF
+          WRITE(LU,*) 'BOUNDARY ',IFR
+          WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
+     &                ' NOT IMPLEMENTED YET'
+          WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -289,21 +282,13 @@
             UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
             VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FRONTIERE ',IFR
-              WRITE(LU,*) 'PROFIL ',PROVEL(IFR),
-     &                    ' DEMANDE AVEC VITESSES IMPOSEES'
-              WRITE(LU,*) 'COMBINAISON ILLOGIQUE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'BOUNDARY ',IFR
-              WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
-     &                    ' ASKED'
-              WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
-            ENDIF
-            CALL PLANTE(1)
-            STOP
+            WRITE(LU,*) 'BOUNDARY ',IFR
+            WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
+     &                  ' ASKED'
+            WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
           ENDIF
+          CALL PLANTE(1)
+          STOP
 !         U AND V INITIALISED WITH THE IMPOSED VALUES
 !         IF NOT IN THOMPSON MODE
           IF(FRTYPE(IFR).NE.2) THEN

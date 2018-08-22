@@ -79,7 +79,7 @@
 !
 !     ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXT3(1 ) = 'ELEVATION Z     M               '
       TEXT3(2 ) = 'VELOCITY U      M/S             '
@@ -239,9 +239,7 @@
       ENDIF
 !
       IF(NEXT+4*NTRAC-1.GT.MIN(MAXVAR,MAXVA3)) THEN
-        IF(LNG.EQ.1) WRITE(LU,98)
-98      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR OU MAXVA3 TROP PETIT')
-        IF(LNG.EQ.1) WRITE(LU,99)
+        WRITE(LU,99)
 99      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR OR MAXVA3 TOO SMALL')
       ENDIF
 !

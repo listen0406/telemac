@@ -373,11 +373,7 @@
 !
 !-----------------------------------------------------------------------
 !
-          IF (LNG.EQ.1) WRITE(LU,101) IELMU,SU%NAME
-          IF (LNG.EQ.2) WRITE(LU,102) IELMU,SU%NAME
-101       FORMAT(1X,'VC04TT (BIEF) :',/,
-     &        1X,'DISCRETISATION DE U ET V : ',1I6,' CAS NON PREVU',/,
-     &        1X,'NOM REEL DE U : ',A6)
+          WRITE(LU,102) IELMU,SU%NAME
 102       FORMAT(1X,'VC04TT (BIEF) :',/,
      &        1X,'DISCRETISATION OF U ET V : ',1I6,' NOT IMPLEMENTED',/,
      &        1X,'REAL NAME OF U : ',A6)
@@ -391,10 +387,7 @@
       ELSEIF(FORMUL(14:16).EQ.'TOT') THEN
 !
         IF(IELMW.NE.31.AND.IELMW.NE.51) THEN
-          IF (LNG.EQ.1) WRITE(LU,301)
-          IF (LNG.EQ.2) WRITE(LU,302)
-301       FORMAT(1X,'VC04TT (BIEF) :',/,
-     &           1X,'CAS NON PREVU (IELMW.NE.31 ET .NE.51)')
+          WRITE(LU,302)
 302       FORMAT(1X,'VC04TT (BIEF) :',/,
      &           1X,'UNEXPECTED CASE (IELMW.NE.31 AND .NE.51)')
           CALL PLANTE(1)
@@ -492,10 +485,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,201) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,202) FORMUL
-201     FORMAT(1X,'VC04TT (BIEF) :',/,
-     &         1X,'IL MANQUE HOR OU VER EN FIN DE FORMULE : ',A16)
+        WRITE(LU,202) FORMUL
 202     FORMAT(1X,'VC04TT (BIEF):',/,
      &         1X,'HOR OR VER LACKING AT THE END OF THE FORMULA : ',A16)
         CALL PLANTE(1)

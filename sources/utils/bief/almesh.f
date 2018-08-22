@@ -690,9 +690,7 @@
      &                   3*BIEF_NBMPTS(IELM0,MESH)
      &                   + BIEF_NBMPTS(01   ,MESH) ,1,0 ,MESH)
       ELSEIF(CFG(1).NE.1.AND.CFG(1).NE.3) THEN
-        IF(LNG.EQ.1) WRITE(LU,98) CFG(1)
-        IF(LNG.EQ.2) WRITE(LU,99) CFG(1)
-98      FORMAT(1X,'ALMESH : STOCKAGE INCONNU :',1I6)
+        WRITE(LU,99) CFG(1)
 99      FORMAT(1X,'ALMESH : UNKNOWN STORAGE:',1I6)
         CALL PLANTE(1)
         STOP
@@ -714,9 +712,7 @@
 !       11 IS HERE THE MAXIMUM MXPTVS PROGRAMMED IN OPASS
         CALL BIEF_ALLVEC(2,MESH%LIMVOI,'LIMVOI',11,2,0,MESH)
       ELSEIF(CFG(2).NE.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,96) CFG(2)
-        IF(LNG.EQ.2) WRITE(LU,97) CFG(2)
-96      FORMAT(1X,'ALMESH : PRODUIT MATRICE-VECTEUR INCONNU :',1I6)
+        WRITE(LU,97) CFG(2)
 97      FORMAT(1X,'ALMESH: UNKNOWN MATRIX-VECTOR PRODUCT:',1I6)
         CALL PLANTE(1)
         STOP
@@ -899,8 +895,7 @@
 !
 ! OTHER ELEMENT TYPES
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'ALMESH : ELEMENT INCONNU :',IELM
-        IF(LNG.EQ.2) WRITE(LU,*) 'ALMESH: UNKNOWN ELEMENT:',IELM
+        WRITE(LU,*) 'ALMESH: UNKNOWN ELEMENT:',IELM
         CALL PLANTE(1)
         STOP
 !
@@ -960,8 +955,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,*) 'MAILLAGE : ',NOM,' ALLOUE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'MESH: ',NOM,' ALLOCATED'
+      WRITE(LU,*) 'MESH: ',NOM,' ALLOCATED'
 !
 !-----------------------------------------------------------------------
 !

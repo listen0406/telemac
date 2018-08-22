@@ -107,14 +107,7 @@
 !
 !***********************************************************************
 !
-      IF (LNG.EQ.1) WRITE(LU,1)
-      IF (LNG.EQ.2) WRITE(LU,2)
-1     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*     SOUS-PROGRAMME LECDON_TOMAWAC        *',/,
-     &            19X, '*           APPEL DE DAMOCLES              *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*           SUR LE FICHIER CAS             *',/,
-     &            19X, '********************************************',/)
+      WRITE(LU,2)
 2     FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*        SUBROUTINE LECDON_TOMAWAC         *',/,
      &            19X, '*           CALL OF DAMOCLES               *',/,
@@ -322,18 +315,10 @@
       F1     = MOTREA( ADRESS(2,  2) )
       RAISF  = MOTREA( ADRESS(2,  3) )
       IF(DIMEN(2,4).NE.DIMEN(2,5)) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ABSCISSES ET ORDONNEES DES POINTS DE SORTIE'
-          WRITE(LU,*) 'DU SPECTRE DOIVENT ETRE DONNEES EN NOMBRE'
-          WRITE(LU,*) 'EGAL, OR IL Y A ',DIMEN(2,4),' ABSCISSES ET '
-          WRITE(LU,*) DIMEN(2,5),' ORDONNEES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ABSCISSAE AND ORDINATES OF SPECTRUM PRINTOUT'
-          WRITE(LU,*) 'POINTS MUST BE GIVEN IN EQUAL NUMBERS'
-          WRITE(LU,*) 'THERE ARE HERE',DIMEN(2,4),' ABCISSAE AND '
-          WRITE(LU,*) DIMEN(2,5),' ORDINATES'
-        ENDIF
+        WRITE(LU,*) 'ABSCISSAE AND ORDINATES OF SPECTRUM PRINTOUT'
+        WRITE(LU,*) 'POINTS MUST BE GIVEN IN EQUAL NUMBERS'
+        WRITE(LU,*) 'THERE ARE HERE',DIMEN(2,4),' ABCISSAE AND '
+        WRITE(LU,*) DIMEN(2,5),' ORDINATES'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -560,11 +545,7 @@
         COURAN=.FALSE.
       ENDIF
       IF(.NOT.VENT.AND.SVENT.NE.0) THEN
-        IF(LNG.EQ.1)
-     &        WRITE(LU,*)
-     &     'INCOHERENCE DES MOTS CLES DU VENT => PAS DE VENT'
-        IF(LNG.EQ.2)
-     &        WRITE(LU,*)
+         WRITE(LU,*)
      &     'INCOMPATIBILITY OF KEY-WORDS CONCERNING WIND => NO
      &      WIND'
         SVENT=0
@@ -578,32 +559,18 @@
         BDSSPB = PISUR2-BDSSPB
       ENDIF
       IF(CIMPLI.LT.0.OR.CIMPLI.GT.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INCOHERENCE DU COEFFICIENT D IMPLICITATION'
-          WRITE(LU,*) 'VALEUR LUE = ',CIMPLI
-          WRITE(LU,*) 'ON PREND LA VALEUR PAR DEFAUT CIMPLI=0.5'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCOMPATIBILITY OF IMPLICITATION COEFFICIENT'
-          WRITE(LU,*) 'VALUE READ = ',CIMPLI
-          WRITE(LU,*) 'WE TAKE THE DEFAULT VALUE CIMPLI=0.5'
-        ENDIF
+        WRITE(LU,*) 'INCOMPATIBILITY OF IMPLICITATION COEFFICIENT'
+        WRITE(LU,*) 'VALUE READ = ',CIMPLI
+        WRITE(LU,*) 'WE TAKE THE DEFAULT VALUE CIMPLI=0.5'
         CIMPLI=0.5D0
       ENDIF
-!GM V6P1 - NEW SOURCE TERMS
+!     NEW SOURCE TERMS
       IF(.NOT.PROINF.AND.STRIF.EQ.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INCOHERENCE DE LA PROFONDEUR ET DU'
-          WRITE(LU,*) 'TERME DE TRANSFERT NON LINEAIRE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCOMPATIBILITY OF DEPTH AND'
-          WRITE(LU,*) 'NON-LINEAR TRANSFER TERM'
-        ENDIF
+        WRITE(LU,*) 'INCOMPATIBILITY OF DEPTH AND'
+        WRITE(LU,*) 'NON-LINEAR TRANSFER TERM'
         CALL PLANTE(1)
         STOP
       ENDIF
-!GM Fin
       IF(CBAJ.EQ.1) THEN
         LIMIT=3
         STRIF=1
@@ -613,45 +580,29 @@
         CMOUT2=0.4D0
         ALPHA=0.0095D0
       ENDIF
-! 
+!
       IF ((NPLEO.EQ.0.AND.WAC_FILES(LEOWXY)%NAME(1:1).EQ.' ' ).AND.
      &     (WAC_FILES(WACLEO)%NAME(1:1).NE.' '
      &     .OR.WAC_FILES(WACSPE)%NAME(1:1).NE.' ')) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '********************************************'
-          WRITE(LU,*) ' J AI UN FICHIER DE SORTIE PONCTUEL         '
-          WRITE(LU,*) ' MAIS AUCUN POINT N A ETE DEFINI            '
-          WRITE(LU,*) ' DEFINIR DES COORDONNEES                    '
-          WRITE(LU,*) '********************************************'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '********************************************'
-          WRITE(LU,*) ' A PUNCTUAL NAME FILE HAS BEEN DEFINED      '
-          WRITE(LU,*) ' BUT NO COORDINATE HAS BEEN DEFINED         '
-          WRITE(LU,*) '********************************************'
-        ENDIF
+
+        WRITE(LU,*) ''
+        WRITE(LU,*) '********************************************'
+        WRITE(LU,*) ' A PUNCTUAL NAME FILE HAS BEEN DEFINED      '
+        WRITE(LU,*) ' BUT NO COORDINATE HAS BEEN DEFINED         '
+        WRITE(LU,*) '********************************************'
         CALL PLANTE(1)
       ENDIF
       IF ((NPLEO.GT.0.OR.WAC_FILES(LEOWXY)%NAME(1:1).NE.' ' ) .AND.
      &     WAC_FILES(WACLEO)%NAME(1:1).EQ.' '
      &     .AND.WAC_FILES(WACSPE)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '********************************************'
-          WRITE(LU,*) ' AU MOINS UN POINT DE SORTIE DEFINI         '
-          WRITE(LU,*) ' MAIS AUCUN FICHIER DE SORTIE PONCTUEL      '
-          WRITE(LU,*) '********************************************'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '********************************************'
-          WRITE(LU,*) ' SOME COORDINATES HAVE  BEEN DEFINED        '
-          WRITE(LU,*) ' BUT NO  PUNCTUAL NAME FILE HAS BEEN DEFINED'
-          WRITE(LU,*) '********************************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '********************************************'
+        WRITE(LU,*) ' SOME COORDINATES HAVE  BEEN DEFINED        '
+        WRITE(LU,*) ' BUT NO  PUNCTUAL NAME FILE HAS BEEN DEFINED'
+        WRITE(LU,*) '********************************************'
         CALL PLANTE(1)
       ENDIF
-      
+
 !
 !
 !-----------------------------------------------------------------------
@@ -677,15 +628,9 @@
         SORLEO(8)=.FALSE.
         IF (SDSCU.NE.0) THEN
 ! AND NO DISSIPATION COEFFICIENT FOR STRONG CURRENT
-           IF (LNG.EQ.1) THEN
-              WRITE(LU,*) '******************************************'
-              WRITE(LU,*) ' PAS DE DISSIPATION PAR COURANT FORT'
-              WRITE(LU,*) '******************************************'
-           ELSE
-              WRITE(LU,*) '*****************************************'
-              WRITE(LU,*) ' NO DISSIPATION FOR STRONG CURRENT'
-              WRITE(LU,*) '*****************************************'
-           ENDIF
+           WRITE(LU,*) '*****************************************'
+           WRITE(LU,*) ' NO DISSIPATION FOR STRONG CURRENT'
+           WRITE(LU,*) '*****************************************'
            SDSCU = 0
         ENDIF
       ENDIF
@@ -694,18 +639,10 @@
       IF (PROINF) THEN
         IF (SORLEO(11) .OR. SORLEO(12) .OR. SORLEO(13) .OR.
      &      SORLEO(14) .OR. SORLEO(15) ) THEN
-           IF (LNG.EQ.1) THEN
-             WRITE(LU,*) '******************************************'
-             WRITE(LU,*) ' LE CALCUL DES CONTRAINTES DE RADIATION ET'
-             WRITE(LU,*) '  DES FORCES MOTRICES NE S''EFFECTUE PAS'
-             WRITE(LU,*) '      PAS EN PROFONDEUR INFINIE          '
-             WRITE(LU,*) '******************************************'
-           ELSE
-             WRITE(LU,*) '*****************************************'
-             WRITE(LU,*) '   RADIATION STRESSES ARE NOT COMPUTED  '
-             WRITE(LU,*) '       OVER INFINITE WATER DEPTHS       '
-             WRITE(LU,*) '******************************************'
-           ENDIF
+           WRITE(LU,*) '*****************************************'
+           WRITE(LU,*) '   RADIATION STRESSES ARE NOT COMPUTED  '
+           WRITE(LU,*) '       OVER INFINITE WATER DEPTHS       '
+           WRITE(LU,*) '******************************************'
            DO K=11,15
              SORLEO(K) = .FALSE.
            ENDDO

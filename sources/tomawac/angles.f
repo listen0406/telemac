@@ -74,11 +74,7 @@
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""
 !
       IF(XLAMD.LT.0.D0.OR.XLAMD.GT.0.5D0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1001) XLAMD
-        ELSE
-          WRITE(LU,1002) XLAMD
-        ENDIF
+        WRITE(LU,1002) XLAMD
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -89,16 +85,6 @@
       DTPLUS=ACOS( (1.D0+AUX)/(1.D0+XLAMD)**2 )*GRADEG
       DTMOIN=ACOS( (1.D0-AUX)/(1.D0-XLAMD)**2 )*GRADEG
 !
-!
- 1001 FORMAT('/!/-----------------------------------------------/!/'/
-     &       '/!/  ARRET DU PROGRAMME DANS SUBROUTINE ANGLES    /!/'/
-     &       '/!/-----------------------------------------------/!/'/
-     &       '/!/  LA VALEUR CHOISIE POUR LE PARAMETRE LAMBDA   /!/'/
-     &       '/!/  INTERVENANT DANS LA METHODE DISCRETE INTER-  /!/'/
-     &       '/!/  ACTION APPROXIMATION DOIT ETRE INCLUSE DANS  /!/'/
-     &       '/!/  L INTERVALLE [ 0. ; 0.5 ].                   /!/'/
-     &       '/!/  OR LA VALEUR UTILISEE EST : ', G10.4,'       /!/'/
-     &       '/!/-----------------------------------------------/!/')
 !
  1002 FORMAT('/!/-----------------------------------------------/!/'/
      &       '/!/        PROGRAM STOP IN SUBROUTINE ANGLES      /!/'/

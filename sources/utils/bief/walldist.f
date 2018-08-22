@@ -78,7 +78,7 @@
 !
         IF(LIUBOR%I(IPTFR).EQ.KLOG.OR.LIUBOR%I(IPTFR).EQ.KADH) THEN
           LIMDIST(IPTFR) = KDIR
-          FLBOR%R(IPTFR)   = 0.D0 
+          FLBOR%R(IPTFR)   = 0.D0
         ELSE
           LIMDIST(IPTFR) = KNEU
         ENDIF
@@ -140,17 +140,10 @@
       ENDIF
 !
       IF(IERR.NE.0)THEN
-        IF(LNG.EQ.1)THEN
-          WRITE(LU,*) 'WALLDIST (BIEF): ATTENTION AVEC LE CALCUL DE  '
-          WRITE(LU,*) '           LA DISTANCE A LA PAROI. DETERMINANT '
-          WRITE(LU,*) '           NEGATIF SUR ', IERR, 'NOEUDS'
-          WRITE(LU,*) '           (PROBABLEMENT NOEUDS SURCONTRAINTS)'
-        ELSEIF(LNG.EQ.2)THEN
-          WRITE(LU,*) 'WALLDIST (BIEF): WARNING WITH THE WALL DISTANCE '
-          WRITE(LU,*) '           COMPUTATION. NEGATIVE DETERMINANT '
-          WRITE(LU,*) '           ON ', IERR, 'NODES'
-          WRITE(LU,*) '           (PROBABLY OVER CONSTRAINT NODES)'
-        ENDIF
+        WRITE(LU,*) 'WALLDIST (BIEF): WARNING WITH THE WALL DISTANCE '
+        WRITE(LU,*) '           COMPUTATION. NEGATIVE DETERMINANT '
+        WRITE(LU,*) '           ON ', IERR, 'NODES'
+        WRITE(LU,*) '           (PROBABLY OVER CONSTRAINT NODES)'
       ENDIF
       DEALLOCATE(LIMDIST)
 !

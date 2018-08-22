@@ -45,11 +45,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NODALCORR,MARDAT(3),MARTIM(3)
-!>JR @ ADJOINTWARE: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: FWAVE(*)
-!      DOUBLE PRECISION, INTENT(OUT) :: FWAVE(*)
-!<JR @ ADJOINTWARE
       DOUBLE PRECISION, INTENT(IN)  :: TEMPS
       LOGICAL, INTENT(IN)           :: DEJA
 !

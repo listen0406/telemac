@@ -51,12 +51,7 @@
 !          CALL UPDATE_DATA_MESH_MED (FILE_ID,TIME,RECORD,NB_DIM_MESH,
 !     &                               NPOIN,COORD,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ADD_DATA : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

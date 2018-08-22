@@ -117,17 +117,11 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,97) MXELVS,MXPTVS
-        IF(LNG.EQ.2) WRITE(LU,98) MXELVS,MXPTVS
+        WRITE(LU,98) MXELVS,MXPTVS
         IF(NCSIZE.GT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) '(MAILLAGE GLOBAL)'
-          IF(LNG.EQ.2) WRITE(LU,*) '(GLOBAL MESH)'
+          WRITE(LU,*) '(GLOBAL MESH)'
         ENDIF
       ENDIF
-97    FORMAT(1X,'MXPTEL (BIEF) : NOMBRE MAXIMUM D''ELEMENTS VOISINS D''
-     &UN POINT : ',1I3,/,1X,
-     &          '                NOMBRE MAXIMUM DE POINTS VOISINS D''UN
-     &POINT : ',1I3)
 98    FORMAT(1X,'MXPTEL (BIEF) : MAXIMUM NUMBER OF ELEMENTS AROUND A POI
      &NT: ',1I3,/,1X,
      &          '                MAXIMUM NUMBER OF POINTS AROUND A POINT

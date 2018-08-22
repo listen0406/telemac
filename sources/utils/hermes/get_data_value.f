@@ -58,12 +58,7 @@
           CALL GET_DATA_VALUE_CGNS(FID,RECORD,VAR_NAME,
      &      RES_VALUE,N,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_DATA_VALUE : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_DATA_VALUE: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_DATA_VALUE: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

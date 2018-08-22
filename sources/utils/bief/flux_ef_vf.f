@@ -100,14 +100,8 @@
       IF(PRESENT(YAFLULIM)) THEN
         TFLULIM=YAFLULIM
         IF(TFLULIM.AND..NOT.PRESENT(FLULIM)) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FLUX_EF_VF :'
-            WRITE(LU,*) 'ARGUMENT FLULIM MANQUANT'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'FLUX_EF_VF:'
-            WRITE(LU,*) 'VARIABLE FLULIM MISSING'
-          ENDIF
+          WRITE(LU,*) 'FLUX_EF_VF:'
+          WRITE(LU,*) 'VARIABLE FLULIM MISSING'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -117,14 +111,8 @@
       IF(PRESENT(YAFLULIMEBE)) THEN
         TFLULIMEBE=YAFLULIMEBE
         IF(TFLULIMEBE.AND..NOT.PRESENT(FLULIMEBE)) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FLUX_EF_VF :'
-            WRITE(LU,*) 'ARGUMENT FLULIMEBE MANQUANT'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'FLUX_EF_VF:'
-            WRITE(LU,*) 'VARIABLE FLULIMEBE MISSING'
-          ENDIF
+          WRITE(LU,*) 'FLUX_EF_VF:'
+          WRITE(LU,*) 'VARIABLE FLULIMEBE MISSING'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -659,21 +647,11 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FLUX_EF_VF :'
-          WRITE(LU,*) 'OPTION INCONNUE : ',IOPT
-!         IF(IOPT.EQ.3.AND..NOT.PRESENT(FN)) THEN
-          IF(IOPT.EQ.3) THEN
-            WRITE(LU,*) 'OPTION 3 : FONCTION CONVECTEE REQUISE'
-          ENDIF
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FLUX_EF_VF:'
-          WRITE(LU,*) 'UNKNOWN OPTION: ',IOPT
-!         IF(IOPT.EQ.3.AND..NOT.PRESENT(FN)) THEN
-          IF(IOPT.EQ.3) THEN
-            WRITE(LU,*) 'OPTION 3: ADVECTED FUNCTION REQUIRED'
-          ENDIF
+        WRITE(LU,*) 'FLUX_EF_VF:'
+        WRITE(LU,*) 'UNKNOWN OPTION: ',IOPT
+!       IF(IOPT.EQ.3.AND..NOT.PRESENT(FN)) THEN
+        IF(IOPT.EQ.3) THEN
+          WRITE(LU,*) 'OPTION 3: ADVECTED FUNCTION REQUIRED'
         ENDIF
         CALL PLANTE(1)
         STOP

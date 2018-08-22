@@ -250,12 +250,7 @@
 !     &                     MESH3D%NELEB)
 !          ENDIF
 !        ELSE
-!          IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-!400       FORMAT(1X,'USER_BORD3D : DEBITS IMPOSES',/,
-!     &           1X,'              EN NOMBRE INSUFFISANT',/,
-!     &           1X,'              DANS LE FICHIER DES PARAMETRES',/,
-!     &           1X,'              IL EN FAUT AU MOINS : ',1I6)
-!          IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
+!          WRITE(LU,401) IFRLIQ
 !401       FORMAT(1X,'USER_BORD3D: MORE PRESCRIBED FLOWRATES',/,
 !     &           1X,'             ARE REQUIRED IN THE STEERING FILE',/,
 !     &           1X,'             AT LEAST ',1I6,' MUST BE GIVEN')

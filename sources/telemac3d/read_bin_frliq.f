@@ -92,13 +92,7 @@
       CALL FIND_VARIABLE(FFORMAT,NFIC,VARNAME,VARVALUE,NPOINBND,IERR,
      &                   TIME=AT,EPS_TIME=1.D-6)
       IF(IERR.EQ.HERMES_VAR_UNKNOWN_ERR) THEN
-        IF(LNG.EQ.1) WRITE(LU,102) VARNAME
-102     FORMAT(1X,'WARNING :',/,
-     &    1X,'   READ_BIN_FRLIQ : LA VARIABLE ',A16,/,
-     &    1X,'   EST MANQUANTE DANS ',/,
-     &    1X,'   LE FICHIER BINAIRE DES DONNEES DE FRONTIERE.',/,
-     &    1X,'   SA VALEUR EST PRISE DANS LE FICHIER ASCII')
-        IF(LNG.EQ.2) WRITE(LU,103) VARNAME
+        WRITE(LU,103) VARNAME
 103     FORMAT(1X,'WARNING:',/,
      &    1X,'   READ_BIN_FRLIQ: THE VARIABLE ',A16,/,
      &    1X,'   IS MISSING IN THE BINARY BOUNDARY DATA FILE.',/,
@@ -170,10 +164,7 @@
       ENDDO
 
       IF( IZ.EQ.0 ) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) "READ_BIN_FRILQ : ",
-     &               "COTE Z MANQUANTE DANS LE FICHIER"
-        IF(LNG.EQ.2) WRITE(LU,*) "READ_BIN_FRILQ : ",
-     &               "ELEVATION Z IS MISSING"
+        WRITE(LU,*) "READ_BIN_FRILQ : "//ZNAME//" Z IS MISSING"
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -202,11 +193,7 @@
             ENDIF
           ENDDO
           IF( IPOB.EQ.0 ) THEN
-            IF(LNG.EQ.1) WRITE(LU,104) IPOIN2
-104         FORMAT(1X,'READ_BIN_FRLIQ : NOEUD ',I8,/,
-     &      1X,'   MANQUANT DANS ',/,
-     &      1X,'   LE FICHIER BINAIRE DES DONNEES DE FRONTIERE')
-            IF(LNG.EQ.2) WRITE(LU,105) IPOIN2
+            WRITE(LU,105) IPOIN2
 105         FORMAT(1X,'READ_BIN_FRLIQ: NODE',I8,/,
      &      1X,'   MISSING IN',/,
      &      1X,'   THE BINARY BOUNDARY DATA FILE')
@@ -237,11 +224,7 @@
             ENDIF
           ENDDO
           IF( IPOB.EQ.0 ) THEN
-            IF(LNG.EQ.1) WRITE(LU,106) IPOIN2
-106         FORMAT(1X,'READ_BIN_FRLIQ : NOEUD ',I8,/,
-     &      1X,'   MANQUANTE DANS ',/,
-     &      1X,'   LE FICHIER BINAIRE DES DONNEES DE FRONTIERE')
-            IF(LNG.EQ.2) WRITE(LU,107) IPOIN2
+            WRITE(LU,107) IPOIN2
 107         FORMAT(1X,'READ_BIN_FRLIQ: NODE',I8,/,
      &      1X,'   MISSING IN',/,
      &      1X,'   THE BINARY BOUNDARY DATA FILE')

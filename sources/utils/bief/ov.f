@@ -372,9 +372,7 @@
           IF(Y(I).GE.0.D0) THEN
             X(I) = Y(I)**C
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,100)
-            IF (LNG.EQ.2) WRITE(LU,101)
-100         FORMAT(1X,'OV (BIEF) : Y**C INTERDIT SI Y < 0')
+            WRITE(LU,101)
 101         FORMAT(1X,'OV (BIEF): Y**C FORBIDDEN IF Y < 0')
             CALL PLANTE(1)
             STOP
@@ -465,9 +463,7 @@
 !
         CASE DEFAULT
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) OP
-          IF (LNG.EQ.2) WRITE(LU,1001) OP
-1000      FORMAT(1X,'OV (BIEF) : OPERATION INCONNUE: ',A8)
+          WRITE(LU,1001) OP
 1001      FORMAT(1X,'OV (BIEF) : UNKNOWN OPERATION: ',A8)
           CALL PLANTE(1)
           STOP

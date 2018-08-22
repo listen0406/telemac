@@ -135,12 +135,7 @@
             ENDDO ! J
 !
 !
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'ATTENTION COUCHES VIDES: NOEUD I=',I
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'BEWARE, ALL LAYERS EMPTY, NODE I=',I
-            ENDIF
+            WRITE(LU,*) 'BEWARE, ALL LAYERS EMPTY, NODE I=',I
             CALL PLANTE(1)
             STOP
 ! END EROSION

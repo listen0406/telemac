@@ -120,12 +120,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'AS3_8181_Q : STOCKAGE DE XMT INCONNU : ',STOXMT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'AS3_8181_Q: UNKNOWN STORAGE OF XMT : ',STOXMT
-        ENDIF
+        WRITE(LU,*) 'AS3_8181_Q: UNKNOWN STORAGE OF XMT : ',STOXMT
         CALL PLANTE(1)
         STOP
       ENDIF

@@ -196,13 +196,8 @@
                 HIJ   = MIN(SL1-ZINT,H1)
                 HJI   = MIN(SL2-ZINT,H2)
               ELSE
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'HYD_HLLC: OPTION DE RECONSTRUCTION'
-                  WRITE(LU,*) '          HYDROSTATIQUE NON IMPLEMENTEE'
-                ELSE
-                  WRITE(LU,*) 'HYD_HLLC: OPTION OF HYDROSTATIC RECONS-'
-                  WRITE(LU,*) '          TRUCTION NOT IMPLEMENTED YET'
-                ENDIF
+                WRITE(LU,*) 'HYD_HLLC: OPTION OF HYDROSTATIC RECONS-'
+                WRITE(LU,*) '          TRUCTION NOT IMPLEMENTED YET'
                 CALL PLANTE(1)
                 STOP
               ENDIF

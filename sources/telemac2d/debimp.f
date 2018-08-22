@@ -125,18 +125,7 @@
 !       ZERO FLUX: WARNING MESSAGE
 !
         IF(ABS(Q).GT.1.D-10) THEN
-          IF(LNG.EQ.1) WRITE(LU,30) IFRLIQ
-          IF(LNG.EQ.2) WRITE(LU,31) IFRLIQ
-30        FORMAT(1X,'DEBIMP : PROBLEME SUR LA FRONTIERE ',1I6     ,/,1X,
-     &              '         DONNER UN PROFIL DE VITESSES       ',/,1X,
-     &              '         DANS LE :                          ',/,1X,
-     &              '         FICHIER DES CONDITIONS AUX LIMITES ',/,1X,
-     &              '         OU VERIFIER LES HAUTEURS D''EAU.   ',/,1X,
-     &              '         AUTRE CAUSE POSSIBLE :             ',/,1X,
-     &              '         ENTREE TORRENTIELLE A HAUTEUR LIBRE',/,1X,
-     &              '         METTRE UNE HAUTEUR NON NULLE       ',/,1X,
-     &              '         DANS LES CONDITIONS INITIALES      ',/,1X,
-     &              '         OU IMPOSER LA HAUTEUR D''EAU EN ENTREE.')
+          WRITE(LU,31) IFRLIQ
 31        FORMAT(1X,'DEBIMP: PROBLEM ON BOUNDARY NUMBER ',1I6     ,/,1X,
      &              '        GIVE A VELOCITY PROFILE             ',/,1X,
      &              '        IN THE BOUNDARY CONDITIONS FILE     ',/,1X,

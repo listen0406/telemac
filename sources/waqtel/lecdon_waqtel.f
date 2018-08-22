@@ -65,14 +65,7 @@
 !
 !***********************************************************************
 !
-      IF (LNG.EQ.1) WRITE(LU,1)
-      IF (LNG.EQ.2) WRITE(LU,2)
-1     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*     SOUS-PROGRAMME LECDON_WAQTEL         *',/,
-     &            19X, '*           APPEL DE DAMOCLES              *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*           SUR LE FICHIER CAS             *',/,
-     &            19X, '********************************************',/)
+      WRITE(LU,2)
 2     FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*        SUBROUTINE LECDON_WAQTEL          *',/,
      &            19X, '*           CALL OF DAMOCLES               *',/,
@@ -216,13 +209,8 @@
 !     CONVERSION OF DTP (FROM PERCENTAGE TO [])
       DTP    = DTP/100.D0
       IF(DTP.GT.1.D0)THEN
-        IF(LNG.EQ.1)THEN
-          WRITE(LU,*)'POURCENTAGE DE PHOSPHORE ASSIMILABLE '
-          WRITE(LU,*)'DANS LE PHYTOPLANCTON MORT SUPERIEUR A 100 %'
-        ELSEIF(LNG.EQ.2)THEN
-          WRITE(LU,*)'PERCENTAGE OF PHYSPHORUS ASSIMILABLE '
-          WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
-        ENDIF
+        WRITE(LU,*)'PERCENTAGE OF PHYSPHORUS ASSIMILABLE '
+        WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -232,13 +220,8 @@
 !     CONVERSION OF PERNITS (FROM PERCENTAGE TO [])
       PERNITS=PERNITS/100.D0
       IF(PERNITS.GT.1.D0)THEN
-        IF(LNG.EQ.1)THEN
-          WRITE(LU,*)'POURCENTAGE D''AZOTE '
-          WRITE(LU,*)'ASSIMILABLE DANS LE PHYTO MORT SUPERIEUR A 100 %'
-        ELSEIF(LNG.EQ.2)THEN
-          WRITE(LU,*)'PERCENTAGE OF ASSIMILABLE NITROGEN '
-          WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
-        ENDIF
+        WRITE(LU,*)'PERCENTAGE OF ASSIMILABLE NITROGEN '
+        WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -315,17 +298,9 @@
           ENDDO
 !
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE NOMBRE DE TRACEURS DEFINIS PAR UNE LOI'
-            WRITE(LU,*) ' DE DEGRADATION DES TRACEURS DOIT ETRE AU'
-            WRITE(LU,*) ' PLUS EGAL AU NOMBRE DE TRACEURS NOMMES ',
-     &                  WAQTR
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'THE NUMBER OF TRACERS DEFINED BY THE LAW OF'
-            WRITE(LU,*) ' TRACERS DEGRADATION SHOULD BE AT LEAST EQUAL'
-            WRITE(LU,*) ' TO THE NUMBER OF TRACERS NAMED ',WAQTR
-          ENDIF
+          WRITE(LU,*) 'THE NUMBER OF TRACERS DEFINED BY THE LAW OF'
+          WRITE(LU,*) ' TRACERS DEGRADATION SHOULD BE AT LEAST EQUAL'
+          WRITE(LU,*) ' TO THE NUMBER OF TRACERS NAMED ',WAQTR
           CALL PLANTE(1)
           STOP
         ENDIF

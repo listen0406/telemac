@@ -53,12 +53,7 @@
         CASE ('CGNS   ')
           CALL SET_HEADER_CGNS(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SET_HEADER : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SET_HEADER: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'SET_HEADER: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

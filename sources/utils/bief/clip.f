@@ -72,8 +72,7 @@
         IF(CLPMIN) CALL OV('X=+(Y,C)', X=F%R, Y=F%R, C=XMIN, DIM1=NP)
         IF(CLPMAX) CALL OV('X=-(Y,C)', X=F%R, Y=F%R, C=XMAX, DIM1=NP)
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) F%NAME,' N''EST PAS UN VECTEUR'
-        IF(LNG.EQ.2) WRITE(LU,*) F%NAME,' IS NOT A VECTOR'
+        WRITE(LU,*) F%NAME,' IS NOT A VECTOR'
         CALL PLANTE(1)
         STOP
       ENDIF

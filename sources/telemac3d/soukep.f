@@ -294,14 +294,8 @@
           PROD%R(N) = S2%R(N) * VISC
         ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'SOUKEP : VALEUR DE OPTPROD : ',OPTPROD
-          WRITE(LU,*) '         NON PROGRAMMEE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SOUKEP : VALEUR DE OPTPROD : ',OPTPROD
-          WRITE(LU,*) '         NON PROGRAMMEE'
-        ENDIF
+        WRITE(LU,*) 'SOUKEP : VALEUR DE OPTPROD : ',OPTPROD
+        WRITE(LU,*) '         NON PROGRAMMEE'
       ENDIF
 !
 !-----------------------------------------------------------------------

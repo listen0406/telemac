@@ -56,12 +56,7 @@
         CASE ('CGNS   ')
           CALL GET_BND_IPOBO_CGNS(FID, TYP_BND_ELEM,NPOIN,IPOBO, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_BND_IPOBO : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_BND_IPOBO: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_BND_IPOBO: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

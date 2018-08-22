@@ -176,12 +176,7 @@
             F(I) = FC(I)
           ENDDO
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TVF_IMP : OPTION INCONNUE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TVF_IMP: UNKNOWN OPTION'
-          ENDIF
+          WRITE(LU,*) 'TVF_IMP: UNKNOWN OPTION'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -358,13 +353,11 @@
         ENDDO
       ELSE
         IF(SLVPSI%SLV.EQ.7.OR.SLVPSI%SLV.EQ.8) THEN
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
 #else
           CALL SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
 #endif
-!##< SEB @ HRW
         ELSE
 !         IF NOT GMRES OR DIRECT, JACOBI SOLUTION
           N=0
@@ -428,30 +421,20 @@
           IF(INFOGT) THEN
             IF(NORMR.GT.SLVPSI%EPS*NORMB) THEN
               IF(NORMB.GT.1.D0) THEN
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
-     &            ' PRECISION RELATIVE = ',NORMR/NORMB
-                IF(LNG.EQ.2) WRITE(LU,*)
+                WRITE(LU,*)
      &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
      &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
-     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
-                IF(LNG.EQ.2) WRITE(LU,*)
+                WRITE(LU,*)
      &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
      &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
               ENDIF
             ELSE
               IF(NORMB.GT.1.D0) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
-     &            ' ITERATIONS, PRECISION RELATIVE = ',NORMR/NORMB
-                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+                WRITE(LU,*) 'JACOBI:',N,
      &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
-     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
-                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+                WRITE(LU,*) 'JACOBI:',N,
      &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
               ENDIF
             ENDIF

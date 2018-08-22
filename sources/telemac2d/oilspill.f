@@ -253,14 +253,8 @@
         GOTO 2
 !
 3       CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: ERREUR A LA LECTURE ',
-     &          'DU FICHIER DE COMMANDES HYDROCARBURES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
-     &          'THE INPUT OIL SPILL STEERING FILE'
-        ENDIF
+        WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
+     &        'THE INPUT OIL SPILL STEERING FILE'
         CALL PLANTE(1)
         STOP
 
@@ -669,14 +663,8 @@
         GOTO 2
 !
 3       CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: ERREUR A LA LECTURE ',
-     &          'DU FICHIER DE COMMANDES HYDROCARBURES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
-     &          'THE INPUT OIL SPILL STEERING FILE'
-        ENDIF
+        WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
+     &        'THE INPUT OIL SPILL STEERING FILE'
         CALL PLANTE(1)
         STOP
 
@@ -978,9 +966,7 @@
       SENS=1
 !
       IF(IELM.NE.11.AND.IELM.NE.41) THEN
-        IF(LNG.EQ.1) WRITE(LU,123) IELM
-        IF(LNG.EQ.2) WRITE(LU,124) IELM
-123     FORMAT(1X,'DERIVE : TYPE D''ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,124) IELM
 124     FORMAT(1X,'DERIVE : UNEXPECTED TYPE OF ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP
@@ -997,12 +983,12 @@
         IF(IPID.EQ.0) THEN
           TEXTE(1)='X                               '
           TEXTE(2)='Y                               '
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             TEXTE(3)='COTE Z          M               '
           ELSE
             TEXTE(3)='ELEVATION Z     M               '
           ENDIF
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(UL,100) 'TITLE = "FICHIER DES FLOTTEURS"'
           ELSE
             WRITE(UL,100) 'TITLE = "DROGUES FILE"'
@@ -1503,10 +1489,7 @@
 !
       IF(NFLOT.GT.0) THEN
         RHO_EAU=1000.D0
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PI  = ACOS (-1.D0)
-!##< SEB @ HRW
+        PI = 4.D0 * ATAN( 1.D0 )
 !       HARDCODED WATER MOLECULAR VISCOSITY
         NU=1.D-6
         NU2=NU**2
@@ -2555,9 +2538,8 @@
       DOUBLE PRECISION MASSE_PART,MASSE_INACT,MASSE_INI,MASSE_EVAP
       DOUBLE PRECISION MASSE_DISS,BILAN_OIL
 !
-!##> CG @ EDF: ALGORITHMIC DIFFERENTIATION
+!     ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION :: DTMP1,DTMP2
-!##< CG @ EDF
 !
 !-----------------------------------------------------------------------
 !--------------------------INITIALIZATION-------------------------------
@@ -2620,7 +2602,6 @@
      &                '----------------------------------------'
           WRITE(LU,*) '      BALANCE OF OIL SPILL             ',
      &               '                                        '
-!##> CG @ EDF: ALGORITHMIC DIFFERENTIATION
           DTMP1 = P_DSUM(MASSE_PART)
           DTMP2 = P_DSUM(MASSE_INI)
           WRITE(LU,*) '    MASS OF SPILL    ',DTMP1,
@@ -2641,7 +2622,6 @@
           WRITE(LU,*) '      BALANCE SURFACE SPILL         ',DTMP1
           WRITE(LU,*) '---------------------------------------',
      &                '---------------------------------------'
-!##< CG @ EDF
         ELSE
 !
 !--------------------------------------------------------------------------

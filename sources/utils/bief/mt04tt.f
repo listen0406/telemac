@@ -392,10 +392,7 @@
 !---------------------------------------------------------------
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) SU%ELM,SV%ELM,SW%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SU%ELM,SV%ELM,SW%ELM
-1000    FORMAT(1X,'MT04TT (BIEF) : MAUVAIS TYPE DE U,V OU W : ',
-     &  I6,1X,I6,1X,I6)
+        WRITE(LU,1001) SU%ELM,SV%ELM,SW%ELM
 1001    FORMAT(1X,'MT04TT (BIEF) : WRONG TYPE OF U,V OR W: ',
      &  I6,1X,I6,1X,I6)
         CALL PLANTE(1)
@@ -408,9 +405,7 @@
 !
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,4000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,4001) FORMUL
-4000    FORMAT(1X,'MT04TT (BIEF) : FORMULE NON PREVUE : ',A16)
+        WRITE(LU,4001) FORMUL
 4001    FORMAT(1X,'MT04TT (BIEF) : UNEXPECTED FORMULA: ',A16)
         CALL PLANTE(1)
         STOP

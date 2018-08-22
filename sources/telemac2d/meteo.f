@@ -183,10 +183,7 @@
               IF(AT.LT.AT1_METEO) THEN
                 WRITE(LU,*) ' '
                 WRITE(LU,*) 'METEO'
-                IF(LNG.EQ.1) WRITE(LU,*) 'DEBUT TARDIF DU FICHIER DE
-     &                                    VENT'
-                IF(LNG.EQ.2) WRITE(LU,*) 'LATE BEGINNING OF THE WIND
-     &                                    FILE'
+                WRITE(LU,*) 'LATE BEGINNING OF THE WIND FILE'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -247,10 +244,8 @@
                 UAIR=FUAIR1_METEO+COEF*(FUAIR2_METEO-FUAIR1_METEO)
                 VAIR=FVAIR1_METEO+COEF*(FVAIR2_METEO-FVAIR1_METEO)
                 IF(LISTIN) THEN
-                  IF(LNG.EQ.1) WRITE(LU,*) 'VENT A T=',AT,' UAIR=',UAIR,
-     &                                     ' VAIR=',VAIR
-                  IF(LNG.EQ.2) WRITE(LU,*) 'WIND AT T=',AT,' UAIR=',
-     &                                      UAIR,' VAIR=',VAIR
+                  WRITE(LU,*) 'WIND AT T=',AT,' UAIR=',
+     &                                     UAIR,' VAIR=',VAIR
                 ENDIF
               ELSE
                 AT1_METEO=AT2_METEO
@@ -265,17 +260,13 @@
 100             CONTINUE
                 WRITE(LU,*) ' '
                 WRITE(LU,*) 'METEO'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ERREUR DANS LE FICHIER DE
-     &                                    VENT'
-                IF(LNG.EQ.2) WRITE(LU,*) 'ERROR IN THE WIND FILE'
+                WRITE(LU,*) 'ERROR IN THE WIND FILE'
                 CALL PLANTE(1)
                 STOP
 200             CONTINUE
                 WRITE(LU,*) ' '
                 WRITE(LU,*) 'METEO'
-                IF(LNG.EQ.1)WRITE(LU,*)'FIN PREMATUREE DU FICHIER DE
-     &                                  VENT'
-                IF(LNG.EQ.2)WRITE(LU,*) 'WIND FILE TOO SHORT'
+                WRITE(LU,*) 'WIND FILE TOO SHORT'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -288,15 +279,9 @@
 !             WIND VARYING IN TIME AND SPACE
 !
             ELSEIF(OPTWIND.EQ.3)THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'CETTE OPTION N EST PAS ENCORE PROGRAMMEE'
-                WRITE(LU,*) 'VOIR CAS DE VALIDATION WIND_TXY '
-                WRITE(LU,*) 'DANS LE DOSSIER EXAMPLES/TELEMAC2D'
-              ELSE
-                WRITE(LU,*) 'THIS OPTION IS NOT IMPLEMENTED YET'
-                WRITE(LU,*) 'SEE VALIDATION CASE WIND_TXY '
-                WRITE(LU,*) 'LOCATED AT THE FOLDER EXAMPLES/TELEMAC2D'
-              ENDIF
+              WRITE(LU,*) 'THIS OPTION IS NOT IMPLEMENTED YET'
+              WRITE(LU,*) 'SEE VALIDATION CASE WIND_TXY '
+              WRITE(LU,*) 'LOCATED AT THE FOLDER EXAMPLES/TELEMAC2D'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -308,16 +293,9 @@
 !
         IF(FILES(ATMFILEB)%NAME(1:1).NE.' ') THEN
           IF(FILES(ATMFILEA)%NAME(1:1).NE.' ')THEN
-            IF(LNG.EQ.1.AND.LISTIN) THEN
-              WRITE(LU,*) 'METEO : LES DONNEES DU FICHIER'
-              WRITE(LU,*) 'DE METEO ASCII PRESENTES DANS LE'
-              WRITE(LU,*) 'FICHIER METEO BINAIRE VONT ETRE ECRASEES'
-            ENDIF
-            IF(LNG.EQ.2.AND.LISTIN) THEN
-              WRITE(LU,*) 'METEO: THE DATA FROM THE ASCII METEO'
-              WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
-              WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
-            ENDIF
+            WRITE(LU,*) 'METEO: THE DATA FROM THE ASCII METEO'
+            WRITE(LU,*) 'FILE WILL BE OVERWRITTEN BY THE'
+            WRITE(LU,*) 'CORRESPONDING BINARY FILE DATA'
           ENDIF
           CALL METEO_FROM_BINARY_FILE(PATMOS,WINDX,WINDY,AT,NPOIN,VENT,
      &                                ATMOS,ATMFILEB,FILES,LISTIN,

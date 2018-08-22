@@ -70,7 +70,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'VELOCITY U      M/S             '
       TEXTE (2 ) = 'VELOCITY V      M/S             '
@@ -353,9 +353,7 @@
       ENDIF
 !
       IF(NEXT+NTRAC-1.GT.MIN(MAXVAR,MAXVA3)) THEN
-        IF(LNG.EQ.1) WRITE(LU,98)
-98      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR OU MAXVA3 TROP PETIT')
-        IF(LNG.EQ.2) WRITE(LU,99)
+        WRITE(LU,99)
 99      FORMAT(1X,'NOMVAR_2D_IN_3D : MAXVAR OR MAXVA3 TOO SMALL')
       ENDIF
 !
@@ -392,18 +390,18 @@
 !
       IF(S3D_MIXTE) THEN
 !       PERCENTAGE OF MUD IN THE BED
-        IF(LNG.EQ.1) THEN
+        IF(LNG.EQ.LNG_FR) THEN
           TEXTE(NEXT) = 'POURCENTAGE VASE                '
         ENDIF
-        IF(LNG.EQ.2) THEN
+        IF(LNG.EQ.LNG_EN) THEN
           TEXTE(NEXT) = 'MUD PERCENTAGE                  '
         ENDIF
         MNEMO(NEXT) = 'PVSCO   '
 !       PERCENTAGE OF SAND IN THE BED
-        IF(LNG.EQ.1) THEN
+        IF(LNG.EQ.LNG_FR) THEN
           TEXTE(NEXT+1) = 'POURCENT. SABLE                 '
         ENDIF
-        IF(LNG.EQ.2) THEN
+        IF(LNG.EQ.LNG_EN) THEN
           TEXTE(NEXT+1) = 'SAND PERCENTAGE                 '
         ENDIF
         MNEMO(NEXT+1) = 'PVSNCO  '

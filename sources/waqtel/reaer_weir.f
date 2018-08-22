@@ -74,15 +74,9 @@
           RSW = 1.D0+0.38D0*AB*DZ*(1.D0-0.11D0*DZ)
      &       * (1.D0+0.046D0*WATTEMP )
         ELSE
-          IF(LNG.EQ.1)THEN
-            WRITE(LU,*)'FORMULE DE RS (REAERATION AU SEUIL)'
-            WRITE(LU,*)'INCONNUE  :',FORMRS
-            WRITE(LU,*)'LES CHOIX POSSIBLES SONT DE 1 A 4'
-          ELSE
-            WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
-            WRITE(LU,*)' NOT VALID  :',FORMRS
-            WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
-          ENDIF
+          WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
+          WRITE(LU,*)' NOT VALID  :',FORMRS
+          WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
           CALL PLANTE(1)
           STOP
         ENDIF

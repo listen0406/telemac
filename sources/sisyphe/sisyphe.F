@@ -267,7 +267,6 @@
 !     1 : READ  (SEE SUBROUTINE NOMVAR)
 !
 !     HYDRO + EVOLUTION
-!     NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRE(MAXVAR) =
      &         (/ (1,I=1,9),(0,I=10,MAXVAR) /)
 !   WAVES ONLY
@@ -353,8 +352,8 @@
           MASDEPT(I)=0.D0
         ENDDO
 !
-!     DIFFERENTIATED VARIABLES
-!     FOR READING GRADIENTS IN SELAFIN FILES
+!       DIFFERENTIATED VARIABLES
+!       FOR READING GRADIENTS IN SELAFIN FILES
 !
         K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
         IF(NADVAR.GT.0) THEN
@@ -423,20 +422,12 @@
           ENDDO
           NFRLIQ=P_IMAX(NFRLIQ)
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) WRITE(LU,*) 'FRONTIERES LIQUIDES :',NFRLIQ
-          IF(LNG.EQ.2) WRITE(LU,*) 'LIQUID BOUNDARIES:',NFRLIQ
+          WRITE(LU,*) 'LIQUID BOUNDARIES:',NFRLIQ
 !         NFRLIQ CHECKED (NFRSOL NOT USED IN PARALLEL)
           IF(NFRLIQ.GT.MAXFRO) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'AUGMENTER LE NOMBRE MAXIMUM DE FRONTIERES'
-              WRITE(LU,*) 'QUI EST ACTUELLEMENT DE ',MAXFRO
-              WRITE(LU,*) 'A LA VALEUR ',NFRLIQ
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'INCREASE THE MAXIMUM NUMBER OF BOUNDARIES'
-              WRITE(LU,*) 'CURRENTLY AT ',MAXFRO
-              WRITE(LU,*) 'TO THE VALUE ',NFRLIQ
-            ENDIF
+            WRITE(LU,*) 'INCREASE THE MAXIMUM NUMBER OF BOUNDARIES'
+            WRITE(LU,*) 'CURRENTLY AT ',MAXFRO
+            WRITE(LU,*) 'TO THE VALUE ',NFRLIQ
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -449,22 +440,12 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
         ENDIF
         IF(NFRLIQ.GT.MAXFRO) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-            WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
-            WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
-            WRITE(LU,*) '         DANS LE CODE APPELANT'
-            WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
-            WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-            WRITE(LU,*) '        INCREASE THE KEYWORD'
-            WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
-            WRITE(LU,*) '        IN THE CALLING PROGRAM'
-            WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
-            WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
-          ENDIF
+          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+          WRITE(LU,*) '        INCREASE THE KEYWORD'
+          WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+          WRITE(LU,*) '        IN THE CALLING PROGRAM'
+          WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+          WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -618,8 +599,7 @@
             DT = AT - AT2
             NIDT =  NINT ( PMAREE / DT + 0.1D0 )
             IF(ABS(NIDT*DT-PMAREE) > 1.D-3) THEN
-              IF (LNG == 1) WRITE(LU,101) NIDT*DT
-              IF (LNG == 2) WRITE(LU,102) NIDT*DT
+              WRITE(LU,102) NIDT*DT
             ENDIF
             NIT  = NCALCU * NIDT
           ENDIF
@@ -629,9 +609,6 @@
 !
         VALNIT = NIT
 !
-101     FORMAT(/,'ATTENTION : LA PERIODE DE CALCUL NE CORRESPOND PAS A',
-     &       /,'UN MULTIPLE DE LA PERIODE DE SORTIE HYDRODYNAMIQUE.',
-     &       /,'LE CALCUL S''EFFECTUERA DONC SUR ',G16.7,'SECONDES')
 102     FORMAT(/,
      &         'CAUTION : THE PERIOD OF COMPUTATION IS NOT A MULTIPLE',
      &         /,'OF THE HYDRODYNAMIC FILE PRINTOUT PERIOD.',/,
@@ -854,14 +831,13 @@
      &      THETAW%TYPR.NE.'Q') THEN
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'DONNEES DE HOULE MANQUANTES'
+            WRITE(LU,*) 'MISSING WAVE DATA'
+            IF(LNG.EQ.LNG_FR) THEN
               IF(HW%TYPR.NE.'Q') WRITE(LU,*) 'HAUTEUR HM0'
               IF(TW%TYPR.NE.'Q') WRITE(LU,*) 'PERIODE PIC TPR5'
               IF(THETAW%TYPR.NE.'Q') WRITE(LU,*) 'DIRECTION MOY'
             ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MISSING WAVE DATA'
+            IF(LNG.EQ.LNG_EN) THEN
               IF(HW%TYPR.NE.'Q') WRITE(LU,*) 'WAVE HEIGHT HM0'
               IF(TW%TYPR.NE.'Q') WRITE(LU,*) 'PEAK PERIOD TPR5'
               IF(THETAW%TYPR.NE.'Q') WRITE(LU,*) 'MEAN DIRECTION'
@@ -987,13 +963,11 @@
         IF(NESTOR) THEN
           LEOPR = GRAFCOUNT
           CALL NESTOR_INTERFACE(1)
-          IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC NESTOR'
-          IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH NESTOR'
+          WRITE(LU,*) 'SISYPHE COUPLED WITH NESTOR'
         ENDIF
 !
         IF(CODE(1:7).NE.'SISYPHE') THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC : ',CODE
-          IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH: ',CODE
+          WRITE(LU,*) 'SISYPHE COUPLED WITH: ',CODE
         ENDIF
 !
 !      COUPLING WITH TELEMAC-2D OR 3D
@@ -1040,10 +1014,7 @@
 !----   STOPS THE COMPUTATION WHEN THE REQUIRED NUMBER OF ITERATIONS IS 0
 !
         IF(NIT == 0) THEN
-          IF (LNG == 1) WRITE(LU,200)
-          IF (LNG == 2) WRITE(LU,201)
-200       FORMAT(' ARRET DANS SISYPHE, NOMBRE D''ITERATIONS',/,
-     &         ' DEMANDE NUL')
+          WRITE(LU,201)
 201       FORMAT(' STOP IN SISYPHE, NUMBER OF ITERATIONS EQ.0')
           CALL PLANTE(1)
           STOP
@@ -1092,9 +1063,7 @@
 !           FILE
             NUMDEB=NUMEN0
             IF(NUMDEB+NIDT > NUMEN) THEN
-              IF (LNG == 1) WRITE(LU,202)
-              IF (LNG == 2) WRITE(LU,203)
-202           FORMAT(1X,'FICHIER HYDRODYNAMIQUE PAS ASSEZ LONG')
+              WRITE(LU,203)
 203           FORMAT(1X,'THE HYDRODYNAMIC FILE IS NOT LONG ENOUGH')
               CALL PLANTE(1)
             ENDIF
@@ -1791,9 +1760,7 @@
             IMA=IMAX
             XMA=XMAX
           ENDIF
-          IF(LNG.EQ.1) WRITE(LU,371) XMA,IMA
-          IF(LNG.EQ.2) WRITE(LU,372) XMA,IMA
-371       FORMAT(' EVOLUTION MAXIMUM        : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,372) XMA,IMA
 372       FORMAT(' MAXIMAL EVOLUTION        : ',G16.7,' NODE  : ',I6)
           CALL MINI(XMIN,IMIN,E%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
@@ -1808,34 +1775,26 @@
             IMI=IMIN
             XMI=XMIN
           ENDIF
-          IF(LNG.EQ.1) WRITE(LU,373) XMI,IMI
-          IF(LNG.EQ.2) WRITE(LU,374) XMI,IMI
-373       FORMAT(' EVOLUTION MINIMUM        : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,374) XMI,IMI
 374       FORMAT(' MINIMAL EVOLUTION        : ',G16.7,' NODE  : ',I6)
 !
           IF(CONST_ALAYER) THEN
             IF(NSICLA.GT.1.AND.XMI.LT.-0.5D0*ELAY0) THEN
-              IF(LNG.EQ.1) WRITE(LU,885)
-              IF(LNG.EQ.2) WRITE(LU,886)
-885           FORMAT(' EROSION SUPERIEURE A EPAISSEUR DE COUCHE !')
+              WRITE(LU,886)
 886           FORMAT(' EROSION GREATER THAN ONE LAYER THICKNESS !')
             ENDIF
             IF(NSICLA.GT.1.AND.XMA.GT.ELAY0) THEN
-              IF(LNG.EQ.1) WRITE(LU,887)
-              IF(LNG.EQ.2) WRITE(LU,888)
-887           FORMAT(' DEPOT SUPERIEUR A EPAISSEUR DE COUCHE !')
+              WRITE(LU,888)
 888           FORMAT(' DEPOSITION MORE THAN ONE LAYER THICKNESS !')
             ENDIF
           ELSE
             DO J=1,NPOIN
               ELAY0 = 3.D0*ACLADM%R(J)
               IF(NSICLA.GT.1.AND.E%R(J).LT.-0.5D0*ELAY0) THEN
-                IF(LNG.EQ.1) WRITE(LU,885)
-                IF(LNG.EQ.2) WRITE(LU,886)
+                WRITE(LU,886)
               ENDIF
               IF(NSICLA.GT.1.AND.E%R(J).GT.ELAY0) THEN
-                IF(LNG.EQ.1) WRITE(LU,887)
-                IF(LNG.EQ.2) WRITE(LU,888)
+                WRITE(LU,888)
               ENDIF
             ENDDO
           ENDIF
@@ -1854,9 +1813,7 @@
             IMA=IMAX
             XMA=XMAX
           ENDIF
-          IF (LNG.EQ.1) WRITE(LU,881) XMA,IMA
-          IF (LNG.EQ.2) WRITE(LU,882) XMA,IMA
-881       FORMAT(' EVOLUTION MAXIMUM TOTALE : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,882) XMA,IMA
 882       FORMAT(' TOTAL MAXIMAL EVOLUTION  : ',G16.7,' NODE  : ',I6)
           CALL MINI(XMIN,IMIN,ESOMT%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
@@ -1871,9 +1828,7 @@
             IMI=IMIN
             XMI=XMIN
           ENDIF
-          IF (LNG.EQ.1) WRITE(LU,883) XMI,IMI
-          IF (LNG.EQ.2) WRITE(LU,884) XMI,IMI
-883       FORMAT(' EVOLUTION MINIMUM TOTALE : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,884) XMI,IMI
 884       FORMAT(' TOTAL MINIMAL EVOLUTION  : ',G16.7,' NODE  : ',I6)
         ENDIF
 !
@@ -1963,4 +1918,3 @@
 !
       RETURN
       END
-

@@ -320,8 +320,7 @@
         ICIN = 5
         NORDRE = 1
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'SCHEMA INCONNU : ',OPTVF
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN SCHEME: ',OPTVF
+        WRITE(LU,*) 'UNKNOWN SCHEME: ',OPTVF
         CALL PLANTE(1)
         STOP
       ENDIF

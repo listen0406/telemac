@@ -66,14 +66,8 @@
 !
 !     COMMENTS HERE MAY BE CHANGED
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'STRCHE (BIEF) : PAS DE MODIFICATION DU FROTTEMENT'
-        WRITE(LU,*)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'STRCHE (BIEF): NO MODIFICATION OF FRICTION'
-        WRITE(LU,*)
-      ENDIF
+      WRITE(LU,*) 'STRCHE (BIEF): NO MODIFICATION OF FRICTION'
+      WRITE(LU,*)
 !
 !-----------------------------------------------------------------------
 !

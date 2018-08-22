@@ -68,12 +68,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CORLAT : PAS DE MODIFICATION DE LA LATITUDE'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'CORLAT :NO MODIFICATION OF LATITUDE'
-      ENDIF
+      WRITE(LU,*) 'CORLAT :NO MODIFICATION OF LATITUDE'
 !
 !-----------------------------------------------------------------------
 !

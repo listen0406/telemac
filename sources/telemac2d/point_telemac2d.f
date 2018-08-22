@@ -176,12 +176,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,20)
-        IF(LNG.EQ.2) WRITE(LU,21)
+        WRITE(LU,21)
       ENDIF
-20    FORMAT(1X,///,26X,'*****************************',/,
-     &26X,              '* ALLOCATION DE LA MEMOIRE  *',/,
-     &26X,              '*****************************',/)
 21    FORMAT(1X,///,26X,'*****************************',/,
      &26X,              '*    MEMORY ORGANIZATION    *',/,
      &26X,              '*****************************',/)
@@ -326,19 +322,7 @@
 !       W ALREADY ALLOCATED WITH THE RIGHT SIZE
         ERR=0
       ENDIF
-!
-      IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POINT_TELEMAC2D : MAUVAISE ALLOCATION DE W'
-          WRITE(LU,*) '                  ERREUR NUMERO ',ERR
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'POINT_TELEMAC2D: WRONG ALLOCATION OF W'
-          WRITE(LU,*) '                 ERROR NUMBER ',ERR
-        ENDIF
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(ERR, "W")
 !
 !     FOR TRACERS
 !
@@ -441,10 +425,9 @@
 !
       CALL BIEF_ALLVEC(1,ZF,'ZF    ',IELMH,1,1,MESH)
 
-!##>  BGL @ BAW: REFERENCE LEVEL FOR NESTOR
+!     REFERENCE LEVEL FOR NESTOR
 !
       CALL BIEF_ALLVEC(1,ZRL,'ZRL   ',IELMH,1,1,MESH)
-!##<  BGL @ BAW
 
 !
 ! BOTTOM ELEVATION ARRAY BY ELEMENT (TIDAL FLATS)
@@ -1072,14 +1055,8 @@
             CALL ADDBLO(FNCAR2,UN   )
             CALL ADDBLO(FNCAR2,VN   )
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_VI
-              WRITE(LU,*) 'OPTION OPTADV_VI INCONNUE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_VI
-              WRITE(LU,*) 'UNKNOWN OPTION OPTADV_VI'
-            ENDIF
+            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_VI
+            WRITE(LU,*) 'UNKNOWN OPTION OPTADV_VI'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1094,16 +1071,9 @@
                 CALL ADDBLO(FTILD2,TTILD%ADR(ITRAC)%P)
                 CALL ADDBLO(FNCAR2,TN%ADR(ITRAC)%P)
               ELSE
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_TR(ITRAC)
-                  WRITE(LU,*) 'OPTION OPTADV_TR INCONNUE'
-                  WRITE(LU,*) 'POUR LE TRACEUR ',ITRAC
-                ENDIF
-                IF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'POINT_TELEMAC2D: ',OPTADV_TR(ITRAC)
-                  WRITE(LU,*) 'UNKNOWN OPTION OPTADV_TR'
-                  WRITE(LU,*) 'FOR TRACER ',ITRAC
-                ENDIF
+                WRITE(LU,*) 'POINT_TELEMAC2D: ',OPTADV_TR(ITRAC)
+                WRITE(LU,*) 'UNKNOWN OPTION OPTADV_TR'
+                WRITE(LU,*) 'FOR TRACER ',ITRAC
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -1124,14 +1094,8 @@
           CALL ADDBLO(FNCAR2,AKN   )
           CALL ADDBLO(FNCAR2,EPN   )
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
-            WRITE(LU,*) 'OPTION OPTADV_KE INCONNUE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
-            WRITE(LU,*) 'UNKNOWN OPTION OPTADV_KE'
-          ENDIF
+          WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_KE
+          WRITE(LU,*) 'UNKNOWN OPTION OPTADV_KE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1147,14 +1111,8 @@
           CALL ADDBLO(FTILD2, NUTILD)
           CALL ADDBLO(FNCAR2, NUN   )
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_SA
-            WRITE(LU,*) 'OPTION OPTADV_SA INCONNUE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_SA
-            WRITE(LU,*) 'UNKNOWN OPTION OPTADV_SA'
-          ENDIF
+          WRITE(LU,*) 'POINT_TELEMAC2D : ',OPTADV_SA
+          WRITE(LU,*) 'UNKNOWN OPTION OPTADV_SA'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1652,7 +1610,7 @@
       ENDIF
 !
 !
-!##> SEB @ HRW: BLOCK OF DIFFERENTIATED VARIABLES
+!     BLOCK OF DIFFERENTIATED VARIABLES
 !     ARRAYS AD1, AD2, ... MUST EXIST BUT WILL
 !     ONLY BE INTIALISED BY THE AD USER SUBROUTINES AD_GET_TELEMAC2D
 !
@@ -1664,12 +1622,7 @@
      &                            1,2,MESH)
 !
         IF( J+NADVAR.GT.MAXVAR ) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT : TROP DE DERIVEES A IMPRIMER'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
-          ENDIF
+          WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1686,19 +1639,14 @@
         J = J+NADVAR
       ENDIF
 !
-!##< SEB @ HRW
 !
 !=======================================================================
 !
 ! WRITES OUT TO LISTING :
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,22)
-        IF(LNG.EQ.2) WRITE(LU,23)
+        WRITE(LU,23)
       ENDIF
-22    FORMAT(1X,///,21X,'****************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
-     &21X,              '****************************************',/)
 23    FORMAT(1X,///,21X,'*************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
      &21X,              '*************************************',/)

@@ -46,7 +46,7 @@
 !history  B.GLANDER (BAW)
 !+        06/12/2017
 !+        V7P2
-!+   initialise ZRL variableReferenz Level for Nestor 
+!+   initialise ZRL variableReferenz Level for Nestor
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -114,10 +114,7 @@
 !
 !  TO BE MODIFIED BY USER IF SPECIAL INITIAL CONDITIONS
 !
-        IF(LNG.EQ.1) WRITE(LU,10)
-        IF(LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,'CONDIN : AVEC DES CONDITIONS INITIALES PARTICULIERES'
-     &         ,/,'         VOUS DEVEZ MODIFIER CONDIN')
+        WRITE(LU,11)
 11      FORMAT(1X,'CONDIN : WITH SPECIAL INITIAL CONDITIONS'
      &         ,/,'         YOU HAVE TO MODIFY CONDIN')
         CALL PLANTE(1)
@@ -126,12 +123,7 @@
 !  END OF CODE TO BE MODIFIED BY USER
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CONDIN : CONDITION INITIALE NON PREVUE : ',CDTINI
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'CONDIN: INITIAL CONDITION UNKNOWN: ',CDTINI
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF

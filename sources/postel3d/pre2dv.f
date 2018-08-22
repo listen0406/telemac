@@ -131,16 +131,13 @@
         ENDDO !N
 !
         IF (FLAG) THEN
-          IF (LNG.EQ.1) WRITE(LU,101) IC
-          IF (LNG.EQ.2) WRITE(LU,102) IC
+          WRITE(LU,102) IC
         ENDIF
 !
       ENDDO !IC
 !
 !-----------------------------------------------------------------------
 !
-101   FORMAT('ATTENTION, VOTRE COUPE VERTICALE NUMERO',I2,/,
-     &       'N''A PAS D''INTERSECTION AVEC LE DOMAINE DE CALCUL')
 102   FORMAT('ATTENTION, YOUR VERTICAL CROSS SECTION NUMBER',I2,/,
      &       'HAS NO INTERSECTION WITH THE COMPUTATIONAL DOMAIN')
 !

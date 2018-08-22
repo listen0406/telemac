@@ -220,8 +220,7 @@
                     UG = 0.D0 !THIS IS LAKE AT REST (HYPOTHESIS)
                     VG = 0.D0
                     IF(.NOT.DEJA.AND.ENTET)THEN
-                      IF(LNG.EQ.1) WRITE(LU,30) NUMLIQ%I(K)
-                      IF(LNG.EQ.2) WRITE(LU,31) NUMLIQ%I(K)
+                      WRITE(LU,31) NUMLIQ%I(K)
                       DEJA=.TRUE.
                     ENDIF
                   ENDIF
@@ -229,10 +228,7 @@
               ENDIF
             ELSE !THIS IS A SUPERCRITICAL OUTFLOW (NO NEED FOR GIVEN H)
               IF(.NOT.DEJA.AND.ENTET)THEN
-                IF(LNG.EQ.1) WRITE(LU,60) NUMLIQ%I(K),ABS(UNN)/
-     &                                    MAX(EPS,C1)
-                IF(LNG.EQ.2) WRITE(LU,61) NUMLIQ%I(K),ABS(UNN)/
-     &                                    MAX(EPS,C1)
+                WRITE(LU,61) NUMLIQ%I(K),ABS(UNN)/MAX(EPS,C1)
                 DEJA=.TRUE.
 !               NO CONTRIBUTION
               ENDIF
@@ -322,17 +318,10 @@
 !
       ENDIF ! PARALLEL CASES
 !
-30    FORMAT(1X,'CDL_HLLC: ATTENTION SUR LA FRONTIERE ',1I6,/,1X,
-     & '          ENTREE TORRENTIELLE        ',/,1X,
-     & '          ET DEBIT NON FOURNI',/,1X)
 31    FORMAT(1X,'CDL_HLLC: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
      & '          SUPERCRITICAL INLET        ',/,1X,
      & '          AND NO DISCHARGE PROVIDED',/,1X)
 !
-60    FORMAT(1X,'CDL_HLLC: ATTENTION SUR LA FRONTIERE ',1I6,/,1X,
-     & '          SORTIE TORRENTIELLE ET DONC       ',/,1X,
-     & '          CONDITION AUX LIMITES (PEUT-ETRE) NON VERIFIEE',/,1X,
-     & '          NOMBRE DE FROUDE A LA FRONTIERE: ',G16.7)
 61    FORMAT(1X,'CDL_HLLC: WARNING, LIQUID BOUNDARY ',1I6,/,1X,
      & '          SUPERCRITICAL OUTLET        ',/,1X,
      & '          DESIRED BOUNDARY CONDITION MAY BE UNSATISFIED',/,1X,

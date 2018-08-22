@@ -106,21 +106,11 @@
 !       ALLOCATE THE FLUXLINES
         IF(.NOT.ALLOCATED(FLUXLINES)) THEN
           ALLOCATE (FLUXLINES(NUMBEROFLINES_FLUSECT2D,9), STAT=IERR)
-          IF(IERR.NE.0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*)'FLUXLINE : ERREUR D''ALLOCATION',IERR
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*)'FLUXLINE: ERROR REALLOCATING FLUXLINES:',IERR
-            ENDIF
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+          CALL CHECK_ALLOCATE(IERR, 'FLUXLINE:FLUXLINES')
         ENDIF
 !       READ NODES INTO FLUXLINE
         DO I = 1,NUMBEROFLINES_FLUSECT2D
-!##>JR @ ADJOINTWARE: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
           READ(INP,*) ( FLUXLINES(I,ISEC), ISEC=1, 9 )
-!##<JR @ ADJOINTWARE
         ENDDO
 !
         WRITE(LU,*) 'FLUXLINES FOUND ',NUMBEROFLINES_FLUSECT2D
@@ -137,15 +127,7 @@
           ALLOCATE(FLUXLINEDATA_FLUSECT2D(I)%DIRECTION(MAXEDGES),
      &           STAT=IERR)
         ENDDO
-!
-        IF(IERR.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,100) IERR
-          IF(LNG.EQ.2) WRITE(LU,200) IERR
-100       FORMAT(1X,'FLUSEC_T2D : ERREUR A L''ALLOCATION DE MEMOIRE',/,
-     &               1X,'CODE D''ERREUR : ',1I6)
-200       FORMAT(1X,'FLUSEC_T2D: ERROR DURING ALLOCATION OF MEMORY',/,
-     &               1X,'ERROR CODE: ',1I6)
-        ENDIF
+        CALL CHECK_ALLOCATE(IERR,"FLUXLINE:DATA")
 !
 !------ CLEANUP
 !
@@ -222,15 +204,9 @@
 !
                 MYPOS = FLUXLINEDATA_FLUSECT2D(ISEC)%NOFSECTIONS + 1
                 IF(MYPOS.EQ.MAXEDGES) THEN
-                  IF(LNG.EQ.1) THEN
-                    WRITE(LU,*) 'FLUSEC_T2D :'
-                    WRITE(LU,*) 'TROP DE SEGMENTS DANS UNE SECTION'
-                    WRITE(LU,*) 'AUGMENTER MAXEDGES'
-                  ELSEIF(LNG.EQ.2) THEN
-                    WRITE(LU,*) 'FLUSEC_T2D:'
-                    WRITE(LU,*) 'TOO MANY SEGMENTS IN A SECTION'
-                    WRITE(LU,*) 'INCREASE MAXEDGES'
-                  ENDIF
+                  WRITE(LU,*) 'FLUSEC_T2D:'
+                  WRITE(LU,*) 'TOO MANY SEGMENTS IN A SECTION'
+                  WRITE(LU,*) 'INCREASE MAXEDGES'
                   CALL PLANTE(1)
                   STOP
                 ENDIF
@@ -256,17 +232,10 @@
         DO ISEC=1,NUMBEROFLINES_FLUSECT2D
 !       CASE WHERE NO SEGEMENT WAS ADDED
           IF(FLUXLINEDATA_FLUSECT2D(ISEC)%NOFSECTIONS.LE.2)THEN
-            IF(LNG.EQ.1)THEN
-              WRITE(LU,*)'FLUSEC_T2D: ATTENTION, LA SECTION (FLUXLINE)'
-              WRITE(LU,*)'          ',ISEC,' CONTIENT PEU DE SEGMENTS.'
-              WRITE(LU,*)'           CAUSE POSSIBLE: BOX QUI CONTIENT'
-              WRITE(LU,*)'           LE FLUXLINE EST TROP PETIT'
-            ELSEIF(LNG.EQ.2)THEN
-              WRITE(LU,*)'FLUSEC_T2D: WARNING, SECTION (FLUXLINE)',ISEC
-              WRITE(LU,*)'            CONTAINS LESS THAN 2 SEGMENTS.'
-              WRITE(LU,*)'            POSSIBLE CAUSE: BOX CONTAINING'
-              WRITE(LU,*)'            THE FLUXLINE IS TOO SMALL'
-            ENDIF
+            WRITE(LU,*)'FLUSEC_T2D: WARNING, SECTION (FLUXLINE)',ISEC
+            WRITE(LU,*)'            CONTAINS LESS THAN 2 SEGMENTS.'
+            WRITE(LU,*)'            POSSIBLE CAUSE: BOX CONTAINING'
+            WRITE(LU,*)'            THE FLUXLINE IS TOO SMALL'
           ENDIF
         ENDDO
       ENDIF
@@ -306,11 +275,7 @@
 !
       IF(DOPLOT) THEN
         WRITE(LU,*)''
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) '  SECTIONS DE CONTROLE (OPTION 2):'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) '   CONTROL SECTIONS (OPTION 2):'
-        ENDIF
+        WRITE(LU,*) '   CONTROL SECTIONS (OPTION 2):'
 !       PARALLEL CASE
         IF(NCSIZE.GT.1) THEN
 !         PREPARE SINGLE DATA FOR SENDING

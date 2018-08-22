@@ -147,10 +147,7 @@
         ENDDO
 !
         IF(IERR.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,100) IERR
-          IF(LNG.EQ.2) WRITE(LU,200) IERR
-100       FORMAT(1X,'FLUSEC_SIS : ERREUR A L''ALLOCATION
-     &               DE MEMOIRE : ',/,1X,'CODE D''ERREUR : ',1I6)
+          WRITE(LU,200) IERR
 200       FORMAT(1X,'FLUSEC_SIS: ERROR DURING ALLOCATION
      &              OF MEMORY: ',/,1X,'ERROR CODE: ',1I6)
         ENDIF
@@ -230,10 +227,7 @@
 !
                     MYPOS = FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS + 1
                     IF(MYPOS.EQ.MAXEDGES) THEN
-                      IF(LNG.EQ.1) WRITE(LU,52)
-                      IF(LNG.EQ.2) WRITE(LU,53)
-52                    FORMAT(/,1X,' STOP :',/
-     &                ,1X,' LIMITE MAXIMUM ATTEINT DES BORDS')
+                      WRITE(LU,53)
 53                    FORMAT(/,1X,'SISYPHE IS STOPPED : ',/
      &                ,1X,' REACHED MAXIMUM LIMIT OF EDGES')
                       CALL PLANTE(1)
@@ -247,15 +241,6 @@
                       FLUXLINEDATA_FLUSEC2(ISEC)%DIRECTION(MYPOS) = -1
                     ENDIF
                     FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS = MYPOS
-!
-!                   FOR DEBUGGING
-!
-!                   WRITE(LU,*) 'ADDED SEGMENTS ',
-!    &                          I,GLOSEG(I,1),GLOSEG(I,2)
-!                   WRITE(LU,*) 'AT COORDINATES ',
-!    &                          SEG1(1),SEG1(2),SEG2(1),SEG2(2)
-!                   WRITE(LU,*) 'SECTIONS FOUND ',
-!    &                          FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS
                 ENDIF
             ENDIF
           ENDDO

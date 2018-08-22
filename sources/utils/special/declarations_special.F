@@ -35,7 +35,9 @@
       IMPLICIT NONE
 !----------------------------------------------------------------------
 !
-      INTEGER :: LNG ! Language for listing outputs
+      INTEGER, PARAMETER :: LNG_FR=1
+      INTEGER, PARAMETER :: LNG_EN=2
+      INTEGER :: LNG=LNG_EN ! Language for listing outputs
       INTEGER :: LU=6 ! Output id
       INTEGER :: LI=5 ! Input id
       ! VERSION THAT IS DISPLAYED everywhere in the system

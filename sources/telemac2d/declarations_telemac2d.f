@@ -578,10 +578,9 @@
 !
       TYPE(BIEF_OBJ),TARGET :: WDIST
 !
-!##> BGL @ BAW: REFERENCE LEVEL FOR NESTOR
+!     REFERENCE LEVEL FOR NESTOR
 !
       TYPE(BIEF_OBJ),TARGET :: ZRL
-!##< BGL @ BAW
 
 !-----------------------------------------------------------------------
 !
@@ -1126,11 +1125,9 @@
 !
       INTEGER NADVAR,N_NAMES_ADVAR
 !
-!##> RK @ BAW
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATING in VECTOR MODES
 !
       INTEGER AD_NUMOFDIR
-!##< RK @ BAW
 !
 !     DELWAQ PRINTOUT PERIOD
 !
@@ -1571,16 +1568,6 @@
 !
       LOGICAL DOFLUX
 !
-!##> RK @ BAW
-!     USE OF SYMBOLIC LINEAR SOLVER FOR AD
-!
-!      LOGICAL AD_SYMBLINSOLV    !! JR  moved to declarations_special !!
-!
-!     RESET DERIVATIVES FOR ITERATIVE LINEAR SOLVER FOR AD
-!
-!      LOGICAL AD_LINSOLV_RESETDERIV      !! JR  moved to declarations_special !!
-!##< RK @ BAW
-!
 !     OPTION FOR CONVERGENCE STUDIES
 !
       LOGICAL CONVERGENCE
@@ -1588,11 +1575,10 @@
 !     IF YES KEEP LONG LAT IN RESULT FILE
 !
       LOGICAL KEEP_LONLAT
-!##> BGL @ BAW
+!
 !     IF YES, USE NESTOR
 !
       LOGICAL NESTOR
-!##< BGL @ BAW
 !
 !-----------------------------------------------------------------------
 !

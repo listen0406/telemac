@@ -127,10 +127,7 @@
             ENDDO
           ENDIF
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,198) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-          IF(LNG.EQ.2) WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-198       FORMAT(1X,'OMSEGBOR (BIEF) : TYPDIM = ',A1,' NON PROGRAMME',
-     &      /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPDIN = ',A1)
+          WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
 199       FORMAT(1X,'OMSEGBOR (BIEF) : TYPDIM = ',A1,' NOT IMPLEMENTED',
      &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPDIN = ',A1)
           CALL PLANTE(1)
@@ -208,11 +205,7 @@
 !
         ELSE
 !
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-98         FORMAT(1X,'OMSEGBOR (BIEF) : TYPEXM = ',A1,
-     &      ' NE CONVIENT PAS',
-     &       /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPEXN = ',A1)
+           WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
 99         FORMAT(1X,'OMSEGBOR (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
      &       /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
            CALL PLANTE(1)
@@ -234,8 +227,7 @@
             ENDDO
           ENDIF
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,198) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-          IF (LNG.EQ.2) WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
+          WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -301,8 +293,7 @@
 !
         ELSE
 !
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+           WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
            CALL PLANTE(1)
            STOP
 !
@@ -312,9 +303,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,70) OP
-        IF (LNG.EQ.2) WRITE(LU,71) OP
-70      FORMAT(1X,'OMSEGBOR (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,71) OP
 71      FORMAT(1X,'OMSEGBOR (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

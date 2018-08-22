@@ -81,7 +81,7 @@ subroutine ZBRENT( &
    integer ITER
    real(DOUBLE) A,B,C,D,E
    real(DOUBLE) FA,FB,FC
-   real(DOUBLE) EPS2,XM,S,P,Q,R,EPS6 
+   real(DOUBLE) EPS2,XM,S,P,Q,R,EPS6
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
    !============================= Instructions ===========================

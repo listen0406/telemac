@@ -87,19 +87,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '  VOUS FAITES APPEL A LA PROCEDURE MARUTI    '
-        WRITE(LU,*) '    (FORMAT DU FICHIER DES MAREES = 4)       '
-        WRITE(LU,*) '     MAIS VOUS NE L''AVEZ PAS MODIFIEE       '
-        WRITE(LU,*) '*********************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '      YOU ARE CALLING SUBROUTINE MARUTI      '
-        WRITE(LU,*) '            (TIDE FILE FORMAT = 4)           '
-        WRITE(LU,*) '           BUT YOU DID NOT MODIFY IT         '
-        WRITE(LU,*) '*********************************************'
-      ENDIF
+      WRITE(LU,*) '*********************************************'
+      WRITE(LU,*) '      YOU ARE CALLING SUBROUTINE MARUTI      '
+      WRITE(LU,*) '            (TIDE FILE FORMAT = 4)           '
+      WRITE(LU,*) '           BUT YOU DID NOT MODIFY IT         '
+      WRITE(LU,*) '*********************************************'
       CALL PLANTE(1)
       STOP
 !

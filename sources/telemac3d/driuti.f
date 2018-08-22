@@ -72,8 +72,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,11) ITYP
-        IF (LNG.EQ.2) WRITE(LU,12) ITYP
+        WRITE(LU,12) ITYP
         CALL PLANTE(1)
         STOP
 !
@@ -81,7 +80,6 @@
 !
 !-----------------------------------------------------------------------
 !
-11    FORMAT('DRIUTI: VARIABLE NON PREVUE ITYP: ',I2)
 12    FORMAT('DRIUTI: UNEXPECTED PARAMETER ITYP: ',I2)
 !
 !-----------------------------------------------------------------------

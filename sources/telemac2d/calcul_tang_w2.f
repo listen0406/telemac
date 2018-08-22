@@ -56,13 +56,8 @@
      &          /KARMAN)
         UTAN = CZ*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
       ELSE
-        IF (LNG.EQ.1) THEN
-           WRITE(LU,*)'CALCUL_TANG_W2 : OPTION INCONNUE :',NKFROT(IP)
-           WRITE(LU,*)'                 POUR LA LOI DE FROTTEMENT'
-        ELSEIF(LNG.EQ.2) THEN
-           WRITE(LU,*)'CALCUL_TANG_W2 : UNKNOWN OPTION:',NKFROT(IP)
-           WRITE(LU,*)'                 FOR THE FRICTION LAW'
-        ENDIF
+        WRITE(LU,*)'CALCUL_TANG_W2 : UNKNOWN OPTION:',NKFROT(IP)
+        WRITE(LU,*)'                 FOR THE FRICTION LAW'
         CALL PLANTE(1)
         STOP
       ENDIF

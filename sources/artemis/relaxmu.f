@@ -83,12 +83,9 @@
         ECRHMU = P_DMAX(ECRHMU)
         MODHMU = P_DMAX(MODHMU)
       END IF
-      IF (LNG.EQ.1) WRITE(LU,*) 'ECART ENTRE DEUX
-     &        SOUS-ITERATIONS (%)',
-     &        100*ECRHMU/MODHMU
-      IF (LNG.EQ.2) WRITE(LU,*) 'DIFF. BETWEEN TWO
-     &        SUB-ITERATIONS (%) ',
-     &        100*ECRHMU/MODHMU
+      WRITE(LU,*) 'DIFF. BETWEEN TWO
+     &             SUB-ITERATIONS (%) ',
+     &             100*ECRHMU/MODHMU
       ITERMU = ITERMU + 1
 !
 !
@@ -99,10 +96,7 @@
 !     -----------------------------------------------------------
 !
       IF(ITERMU.GE.NITDIS) THEN
-        IF (LNG.EQ.1) WRITE(LU,100) ITERMU
-        IF (LNG.EQ.2) WRITE(LU,101) ITERMU
- 100    FORMAT(/,1X,'BERKHO (ARTEMIS): NOMBRE DE SOUS-ITERATIONS',
-     & 1X,'MAXIMUM ATTEINT :',1X,I3)
+        WRITE(LU,101) ITERMU
  101    FORMAT(/,1X,'BERKHO (ARTEMIS): YOU REACHED THE MAXIMUM',
      & 1X,'NUMBER OF SUB-ITERATIONS :)',1X,I3)
             ECRHMU = EPSDIS*MODHMU/10.D0

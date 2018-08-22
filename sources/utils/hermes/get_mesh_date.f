@@ -45,12 +45,7 @@
           ! Functionality not available in cgns
           DATE = (/0,0,0,0,0,0/)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_DATE : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_DATE: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_MESH_DATE: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

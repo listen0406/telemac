@@ -80,12 +80,7 @@
      &                     LIVBOR,HBOR,UBOR,VBOR,CHBORD,
      &                     LITBOR,TBOR,ATBOR,BTBOR,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_SET_BND : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_SET_BND: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_SET_BND: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

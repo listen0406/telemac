@@ -69,15 +69,13 @@
 #  endif
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRIT: ERREUR IN MPI_ISEND'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_IWRIT: ERROR IN MPI_ISEND'
+        WRITE(LU,*) 'P_IWRIT: ERROR IN MPI_ISEND'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IWRIT VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_IWRIT IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_IWRIT IN ITS VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

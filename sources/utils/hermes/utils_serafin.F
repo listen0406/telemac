@@ -226,11 +226,7 @@
           ENDIF
 #endif
         ENDIF
-!
-        IF(LNG.EQ.1)
-     &    WRITE(LU,*) ' - FICHIER ',TRIM(FILE_NAME),' DE TYPE ',ENDIAN
-        IF(LNG.EQ.2)
-     &    WRITE(LU,*) ' - FILE    ',TRIM(FILE_NAME),' OF TYPE ',ENDIAN
+        WRITE(LU,*) ' - FILE    ',TRIM(FILE_NAME),' OF TYPE ',ENDIAN
 !
       END SUBROUTINE
 
@@ -397,16 +393,12 @@
           IF(TAG.EQ.SRF_OBJ_TAB(SRF_ID)%NPOIN*8) THEN
             FFORMAT = 'SERAFIND'
             SRF_OBJ_TAB(SRF_ID)%RS = 8
-            IF(LNG.EQ.1) WRITE(LU,*)
-     &        ' - FICHIER ',TRIM(FILE_NAME),' EST DOUBLE PRECISION'
-            IF(LNG.EQ.2) WRITE(LU,*)
+            WRITE(LU,*)
      &        ' - FILE    ',TRIM(FILE_NAME),' IS DOUBLE PRECISION '
           ELSEIF(TAG.EQ.SRF_OBJ_TAB(SRF_ID)%NPOIN*4) THEN
             FFORMAT = 'SERAFIN '
             SRF_OBJ_TAB(SRF_ID)%RS = 4
-            IF(LNG.EQ.1) WRITE(LU,*)
-     &        ' - FICHIER ',TRIM(FILE_NAME),' EST SIMPLE PRECISION'
-            IF(LNG.EQ.2) WRITE(LU,*)
+            WRITE(LU,*)
      &        ' - FILE    ',TRIM(FILE_NAME),' IS SINGLE PRECISION '
           ELSE
             IERR = HERMES_INVALID_SERAFIN_FILE

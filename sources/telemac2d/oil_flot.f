@@ -154,12 +154,7 @@
               ELSEIF(ETAL.EQ.3)THEN
                 PARTICULES(NUM_LOC)%SURFACE = AREA
               ELSE
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'ETAL=',ETAL,' INCONNU DANS OIL_FLOT'
-                ENDIF
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'ETAL=',ETAL,' UNKNOWN IN OIL_FLOT'
-                ENDIF
+                WRITE(LU,*) 'ETAL=',ETAL,' UNKNOWN IN OIL_FLOT'
                 CALL PLANTE(1)
                 STOP
               END IF

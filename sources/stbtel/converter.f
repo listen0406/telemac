@@ -83,26 +83,13 @@
 !     READING MESH FILE AND FILLING MESH_OBJ
 !=======================================================================
 !
-      IF(LNG.EQ.1) THEN
-        IF(DEBUG) WRITE(LU,*) '---INFORMATION SUR LES FICHIERS---'
-        IF(DEBUG) WRITE(LU,*) 'FICHIER D ENTREE        : ',INFILE
-        IF(DEBUG) WRITE(LU,*) 'FORMAT DU FICHIER D ENTREEE  : ',INFMT
-        IF(DEBUG) WRITE(LU,*) 'FICHIER DES CONDITIONS LIMITES: ',
-     &                         BOUNDFILE
-        IF(DEBUG) WRITE(LU,*) 'FICHIER DE SORTIE   : ',OUTFILE
-        IF(DEBUG) WRITE(LU,*) 'FORMAT DU FICHIER DE SORTIE : ',OUTFMT
-        IF(DEBUG) WRITE(LU,*)
-     &      'FICHIER DES CONDITIONS LIMITES EN SORTIE : ',OUTBNDFILE
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        IF(DEBUG) WRITE(LU,*) '---FILES INFORMATION---'
-        IF(DEBUG) WRITE(LU,*) 'INPUT FILE        : ',INFILE
-        IF(DEBUG) WRITE(LU,*) 'INPUT FORMAT      : ',INFMT
-        IF(DEBUG) WRITE(LU,*) 'BOUNDARY FILE     : ',BOUNDFILE
-        IF(DEBUG) WRITE(LU,*) 'OUTPUT FILE       : ',OUTFILE
-        IF(DEBUG) WRITE(LU,*) 'OUTPUT FORMAT     : ',OUTFMT
-        IF(DEBUG) WRITE(LU,*) 'OUT BOUNDARY FILE : ',OUTBNDFILE
-      ENDIF
+      IF(DEBUG) WRITE(LU,*) '---FILES INFORMATION---'
+      IF(DEBUG) WRITE(LU,*) 'INPUT FILE        : ',INFILE
+      IF(DEBUG) WRITE(LU,*) 'INPUT FORMAT      : ',INFMT
+      IF(DEBUG) WRITE(LU,*) 'BOUNDARY FILE     : ',BOUNDFILE
+      IF(DEBUG) WRITE(LU,*) 'OUTPUT FILE       : ',OUTFILE
+      IF(DEBUG) WRITE(LU,*) 'OUTPUT FORMAT     : ',OUTFMT
+      IF(DEBUG) WRITE(LU,*) 'OUT BOUNDARY FILE : ',OUTBNDFILE
 !
 !-----------------------------------------------------------------------
 !

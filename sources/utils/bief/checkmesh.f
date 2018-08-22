@@ -74,25 +74,14 @@
         IDISTMIN=P_IMAX(IDISTMIN)
         JDISTMIN=P_IMAX(JDISTMIN)
       ENDIF
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)
-        WRITE(LU,*) 'VERIFICATION DU MAILLAGE'
-        WRITE(LU,*)
-        WRITE(LU,*) 'PLUS PETITE DISTANCE ENTRE DEUX POINTS : ',
-     &              SQRT(DIST2MIN)
-        WRITE(LU,*) 'ENTRE LES POINTS : ',IDISTMIN,' ET ',JDISTMIN
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*)
-        WRITE(LU,*) 'CHECKING THE MESH'
-        WRITE(LU,*)
-        WRITE(LU,*) 'SMALLEST DISTANCE BETWEEN TWO POINTS:',
-     &              SQRT(DIST2MIN)
-        WRITE(LU,*) 'BETWEEN POINTS: ',IDISTMIN,' AND ',JDISTMIN
-      ENDIF
+      WRITE(LU,*)
+      WRITE(LU,*) 'CHECKING THE MESH'
+      WRITE(LU,*)
+      WRITE(LU,*) 'SMALLEST DISTANCE BETWEEN TWO POINTS:',
+     &            SQRT(DIST2MIN)
+      WRITE(LU,*) 'BETWEEN POINTS: ',IDISTMIN,' AND ',JDISTMIN
       IF(DIST2MIN.LT.1.D-3) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR TROP PETITE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'VALUE TOO SMALL'
+        WRITE(LU,*) 'VALUE TOO SMALL'
         STOP_ERROR=.TRUE.
       ENDIF
 !
@@ -123,13 +112,8 @@
           ELSE
             J=I
           ENDIF
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE POINT ',J,' A SEULEMENT ',
-     &                  NINT(MESH%T%R(I)),' VOISINS'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'POINT ',J,' HAS ONLY ',
-     &                  NINT(MESH%T%R(I)),' NEIGHBOURS'
-          ENDIF
+          WRITE(LU,*) 'POINT ',J,' HAS ONLY ',
+     &                NINT(MESH%T%R(I)),' NEIGHBOURS'
           IF(MESH%T%R(I).LT.1.D0) THEN
             STOP_ERROR=.TRUE.
           ELSE
@@ -143,13 +127,8 @@
       IF(NCSIZE.GT.1) OVER=P_ISUM(OVER)
 !
       IF(OVER.GT.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) OVER,' TRIANGLES SURCONTRAINTS'
-          WRITE(LU,*) 'POSSIBLE MAIS PAS RECOMMANDE'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) OVER,' OVERCONSTRAINED TRIANGLES'
-          WRITE(LU,*) 'POSSIBLE BUT NOT RECOMMENDED'
-        ENDIF
+        WRITE(LU,*) OVER,' OVERCONSTRAINED TRIANGLES'
+        WRITE(LU,*) 'POSSIBLE BUT NOT RECOMMENDED'
       ENDIF
 !
 !-----------------------------------------------------------------------

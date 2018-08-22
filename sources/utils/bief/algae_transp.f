@@ -605,12 +605,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
       E = EXP( 1.D0 )
-!      DOUBLE PRECISION,PARAMETER     :: PI=3.141592654
-!      DOUBLE PRECISION,PARAMETER     :: E=EXP(1.D0)
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

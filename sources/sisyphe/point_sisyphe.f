@@ -97,8 +97,7 @@
 !
 !-----------------------------------------------------------------------
 
-      IF (LNG == 1) WRITE(LU,11)
-      IF (LNG == 2) WRITE(LU,12)
+      WRITE(LU,12)
 
       ! ************************************** !
       ! I - DISCRETISATION AND TYPE OF STORAGE !
@@ -236,8 +235,7 @@
 !     FOR MIXED SEDIMENTS
 !
       IF(SEDCO(1).OR.SEDCO(2)) THEN
-!      IF(MIXTE.OR.TASS) THEN
-! CV V6.2: replacement of NCOUCH_TASS in NOMBLAY
+!       replacement of NCOUCH_TASS in NOMBLAY
 !
         CALL BIEF_ALLVEC(1,FLUER_VASE,'FRMIXT',IELMT,1,2,MESH)
         CALL BIEF_ALLVEC(1,TOCE_MIXTE ,'TCMIXT',
@@ -252,7 +250,6 @@
         CALL BIEF_ALLVEC(1,MS_SABLE   ,'MSSABL',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,MS_VASE    ,'MSVASE',0,1,0,MESH)
       ENDIF
-!... END MODIF cv
       ! *********************** !
       ! IV - INTEGER ARRAYS     ! (_IMP_)
       ! *********************** !
@@ -274,7 +271,7 @@
       CALL BIEF_ALLVEC(2, IT2   , 'IT2   ', IELM1          , 1, 2,MESH)
       CALL BIEF_ALLVEC(2, IT3   , 'IT3   ', IELM1          , 1, 2,MESH)
       CALL BIEF_ALLVEC(2, IT4   , 'IT4   ', IELM1          , 1, 2,MESH)
-! NUMBER OF LAYERS
+!     NUMBER OF LAYERS
       CALL BIEF_ALLVEC(2, NLAYER, 'NLAYE ', IELMT          , 1, 2,MESH)
 
       IF(VF) THEN
@@ -295,10 +292,8 @@
       ! ******************* !
       ALLOCATE(AVAIL(NPOIN,NOMBLAY,NSICLA)) ! FRACTION OF EACH CLASS FOR EACH LAYER
       ALLOCATE(ES(NPOIN,NOMBLAY))           ! THICKNESS OF EACH CLASS
-! CV
       ALLOCATE(ES_SABLE(NPOIN,NOMBLAY))           ! THICKNESS OF EACH CLASS
       ALLOCATE(ES_VASE(NPOIN,NOMBLAY))            ! THICKNESS OF EACH CLASS
-! CV V6P2 ...new variables for consolidation model
       ALLOCATE(CONC(NPOIN,NOMBLAY))           ! THICKNESS OF EACH CLASS
 !
       ALLOCATE(IVIDE(NPOIN,NOMBLAY+1)) ! FRACTION OF EACH CLASS FOR EACH LAYER
@@ -310,7 +305,6 @@
       CALL ALLBLO(QBOR  , 'QBOR  ') ! BOUNDARY CONDITIONS
       CALL ALLBLO(AVAI  , 'AVAI  ') ! FRACTION OF EACH CLASS FOR THE TWO FIRST LAYERS
       CALL ALLBLO(LAYTHI, 'LAYTHI') ! LAYER THICKNESSES
-!     V6P2 : concentration per layer for printout (CV)
       CALL ALLBLO(LAYCONC, 'LAYCONC') ! LAYER THICKNESSES
 !
       CALL ALLBLO(QSCL  , 'QSCL  ') ! TRANSPORT RATE FOR EACH CLASS
@@ -333,7 +327,6 @@
       CALL ALLBLO(CTILD , 'CTILD ') ! CONCENTRATION AT TIME N+1/2 (=> ADVECTION STEP)
       CALL ALLBLO(CST   , 'CST   ') ! CONCENTRATION AT TIME N+1   (=> RESULT)
 !
-!     V6p2 (CV)
       CALL ALLBLO(ZFCL_MS, 'ZFCL_MS') ! EVOLUTION FOR EACH CLASS DUE TO SLOPING BED EFFECTS
       CALL ALLBLO(CALFA_CL, 'CALFA ') ! CALFA FOR EACH CLASS
       CALL ALLBLO(SALFA_CL, 'SALFA ') ! SALFA FOR EACH CLASS
@@ -342,13 +335,13 @@
       CALL BIEF_ALLVEC_IN_BLOCK(EBOR  ,NSICLA,1,'EBOR  ',IELBT,1,2,MESH)
       CALL BIEF_ALLVEC_IN_BLOCK(QBOR  ,NSICLA,1,'QBOR  ',IELBT,1,2,MESH)
 !
-!     V6P2 (JMH) FLUXES AT BOUNDARY FOR EVERY CLASS
+!     FLUXES AT BOUNDARY FOR EVERY CLASS
 !
       CALL ALLBLO(FLBCLA,'FLBCLA')
       CALL BIEF_ALLVEC_IN_BLOCK(FLBCLA,NSICLA,1,'FLBC  ',IELBT,1,2,MESH)
 !
-!     JMH 18/09/09 AVAI ALLOCATED WITH SIZE 0 AND POINTING TO
-!                  RELEVANT SECTIONS OF AVAIL
+!     AVAI ALLOCATED WITH SIZE 0 AND POINTING TO
+!     RELEVANT SECTIONS OF AVAIL
 !
       CALL BIEF_ALLVEC_IN_BLOCK(AVAI,NOMBLAY*NSICLA,
      &                          1,'AVAI  ',0,1,0,MESH)
@@ -429,8 +422,6 @@
 !     NTR SHOULD AT LEAST BE THE NUMBER OF VARIABLES IN VARSOR THAT WILL BE READ IN
 !     VALIDA. HERE UP TO THE LAYER THICKNESSES
 !
-!     CV V6P2
-!     NTR   = 27+(NOMBLAY+4)*NSICLA+NOMBLAY+NPRIV
       NTR   = 27+(NOMBLAY+4)*NSICLA+2*NOMBLAY+NPRIV
       IF(SLVSED%SLV == 7) NTR = MAX(NTR,2+2*SLVSED%KRYLOV)
       IF(SLVTRA%SLV == 7) NTR = MAX(NTR,2+2*SLVTRA%KRYLOV)
@@ -509,18 +500,13 @@
       CALL ADDBLO(VARSOR, ESOMT )             ! 18
       CALL ADDBLO(VARSOR, KS)                 ! 19
       CALL ADDBLO(VARSOR, MU)                 ! 20
-!     CV 2010
       CALL ADDBLO(VARSOR, ACLADM)             ! 21
-! CV +1
-! JWI 31/05/2012 - added line to include wave orbital velocities
       CALL ADDBLO(VARSOR, UW  )               ! 22
-! JWI END
 !     AVAI: FROM 23 TO 22+NOMBLAY*NSICLA
 !
       DO I = 1,NOMBLAY*NSICLA
         CALL ADDBLO(VARSOR, AVAI%ADR(I)%P)
       ENDDO
-! CV +1
 !     QSCL: FROM 23+NOMBLAY*NSICLA TO 22+(NOMBLAY+1)*NSICLA
 !
       DO I = 1, NSICLA
@@ -532,7 +518,6 @@
       DO I=1,NSICLA
         CALL ADDBLO(VARSOR, CS%ADR(I)%P)
       ENDDO
-!     CV 2010 ! +1
       CALL ADDBLO(VARSOR,QS_C)               ! 23+(NOMBLAY+2)*NSICLA
       CALL ADDBLO(VARSOR,QSXC)               ! 24+(NOMBLAY+2)*NSICLA
       CALL ADDBLO(VARSOR,QSYC)               ! 25+(NOMBLAY+2)*NSICLA
@@ -558,7 +543,7 @@
         CALL ADDBLO(VARSOR,LAYTHI%ADR(I)%P)
       ENDDO
 !
-!CV   V6P2: CONC FROM  29+(NOMBLAY+4)*NSICLA+NOMBLAY TO 28+(NOMBLAY+4)*NSICLA+2*NOMBLAY
+!     CONC FROM  29+(NOMBLAY+4)*NSICLA+NOMBLAY TO 28+(NOMBLAY+4)*NSICLA+2*NOMBLAY
 !
       DO I=1,NOMBLAY
         CALL ADDBLO(VARSOR,LAYCONC%ADR(I)%P)
@@ -604,43 +589,26 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-! !JAJ #### IF REQUIRED, HERE WE CAN READ THE INPUT SECTIONS FILE
-!      AND MODIFY NCP AND CTRLSC(1:NCP) ACCORDINGLY IN READ_SECTIONS
+!     IF REQUIRED, HERE WE CAN READ THE INPUT SECTIONS FILE
+!     AND MODIFY NCP AND CTRLSC(1:NCP) ACCORDINGLY IN READ_SECTIONS
 !
       IF(TRIM(SIS_FILES(SISSEC)%NAME).NE.'') THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-     &   'POINT_SISYPHE: SECTIONS DEFINIES PAR FICHIER'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)
+        WRITE(LU,*)
      &   'POINT_SISYPHE: SECTIONS DEFINED IN THE SECTIONS INPUT FILE'
-        ENDIF
         CALL READ_SECTIONS_SISYPHE
       ELSE ! THE PREVIOUS WAY OF DOING THINGS
         IF(NCP.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
+          IF(NCP.NE.0) WRITE(LU,*)
      &      'POINT_SISYPHE: SECTIONS DEFINED IN THE PARAMETER FILE'
-          ELSEIF(LNG.EQ.2) THEN
-            IF(NCP.NE.0) WRITE(LU,*)
-     &      'POINT_SISYPHE: SECTIONS DEFINED IN THE PARAMETER FILE'
-          ENDIF
         ENDIF
       ENDIF
 !
-      IF(LNG == 1) WRITE(LU,21)
-      IF(LNG == 2) WRITE(LU,22)
+      WRITE(LU,22)
 !
-11    FORMAT(1X,///,21X,'*******************************',/,
-     &21X,              '* ALLOCATION DE LA MEMOIRE    *',/,
-     &21X,              '*******************************',/)
-21    FORMAT(1X,///,21X,'****************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
-     &21X,              '****************************************',/)
-
 12    FORMAT(1X,///,21X,'*******************************',/,
      &21X,              '*     MEMORY ORGANISATION     *',/,
      &21X,              '*******************************',/)
+
 22    FORMAT(1X,///,21X,'*************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
      &21X,              '*************************************',/)

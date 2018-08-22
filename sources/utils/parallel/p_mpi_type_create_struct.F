@@ -65,9 +65,7 @@
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_TYPE_CREATE_STRUCT '//
-     &                         'VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_TYPE_CREATE_STRUCT IN '//
+      WRITE(LU,*) 'CALL OF P_MPI_TYPE_CREATE_STRUCT IN '//
      &                         'ITS VOID VERSION'
 #endif
 !

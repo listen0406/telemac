@@ -139,8 +139,8 @@
         DO I = 1,NPOIN2
           VAR(I) = MIN(SHZ(I),1.D0-SHZ(I)) + 1.D-6
         ENDDO
-        IF (LNG.EQ.1) VAR_NAME = 'INDICATEUR DOM.                 '
-        IF (LNG.EQ.2) VAR_NAME = 'DOMAIN INDICATOR                '
+        IF (LNG.EQ.LNG_FR) VAR_NAME = 'INDICATEUR DOM.                 '
+        IF (LNG.EQ.LNG_EN) VAR_NAME = 'DOMAIN INDICATOR                '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.TRUE.,VAR,
      &                NPOIN2,IERR)
         CALL CHECK_CALL(IERR,'COUPEH:ADD_DATA:DOM')

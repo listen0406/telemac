@@ -67,10 +67,8 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_ALLTOALLV_OIL '//
-     &                         'VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_ALLTOALLV_OIL IN '//
-     &                         'ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_ALLTOALLV_OIL IN '//
+     &            'ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

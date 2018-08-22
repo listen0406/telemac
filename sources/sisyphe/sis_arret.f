@@ -111,29 +111,16 @@
       IF (XMIN < 0.D0) THEN
         ! IV.1 - PRINTS THE VALUES
         ! --------------------------
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,400) MN
-          WRITE(LU,*) ' '
-          WRITE(LU,402) IMIN
-          WRITE(LU,404) HN%R(IMIN)
-          WRITE(LU,406) RC
-          WRITE(LU,408) EMAX%R(IMIN)
-          WRITE(LU,410) ESM%R(IMIN)
-          WRITE(LU,412) AT0
-          WRITE(LU,*) ' '
-          WRITE(LU,*) 'DERNIER RESULTAT SAUVEGARDE'
-        ELSE IF(LNG.EQ.2) THEN
-          WRITE(LU,401) MN
-          WRITE(LU,*) ' '
-          WRITE(LU,403) IMIN
-          WRITE(LU,405) HN%R(IMIN)
-          WRITE(LU,407) RC
-          WRITE(LU,409) EMAX%R(IMIN)
-          WRITE(LU,411) ESM%R(IMIN)
-          WRITE(LU,413) AT0
-          WRITE(LU,*) ' '
-          WRITE(LU,*) 'LAST RESULT SAVED'
-        ENDIF
+        WRITE(LU,401) MN
+        WRITE(LU,*) ' '
+        WRITE(LU,403) IMIN
+        WRITE(LU,405) HN%R(IMIN)
+        WRITE(LU,407) RC
+        WRITE(LU,409) EMAX%R(IMIN)
+        WRITE(LU,411) ESM%R(IMIN)
+        WRITE(LU,413) AT0
+        WRITE(LU,*) ' '
+        WRITE(LU,*) 'LAST RESULT SAVED'
 !
         ! IV.2 - SAVES THE LAST RESULT
         ! -----------------------------
@@ -144,14 +131,6 @@
         STOP
       ENDIF
 !
-      !----------------------------------------------------------------!
-400   FORMAT(1X,/,' EVOLUTION TROP FORTE AU CALCUL  : ',1I6)
-402   FORMAT(' NOEUD NUMERO                    : ',1I6)
-404   FORMAT(' HAUTEUR D''EAU                  : ',G16.7)
-406   FORMAT(' RAPPORT D''EVOLUTION CRITIQUE   : ',G16.7)
-408   FORMAT(' EVOLUTION MAXIMALE ADMISSIBLE   : ',G16.7)
-410   FORMAT(' EVOLUTION CUMULEE CALCULEE      : ',G16.7)
-412   FORMAT(' TEMPS                           : ',G16.7)
       !----------------------------------------------------------------!
 401   FORMAT(1X,/,' TOO MUCH EVOLUTION AT COMPUTATION: ',1I6)
 403   FORMAT(' NODE NUMBER                     : ',1I6)

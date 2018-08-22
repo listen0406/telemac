@@ -89,12 +89,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'COST_FUNCTION : OPTION NON PREVUE : ',MODE
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED OPTION : ',MODE
-          ENDIF
+          WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED OPTION : ',MODE
           CALL PLANTE(1)
           STOP
 !
@@ -130,12 +125,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'COST_FUNCTION : FROTTEMENT NON TRAITE : ',KFROT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED FRICTION LAW: ',KFROT
-        ENDIF
+        WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED FRICTION LAW: ',KFROT
         CALL PLANTE(1)
         STOP
 !
@@ -143,16 +133,9 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'COST_FUNCTION : PARAMETRE NON PREVU :'
-          WRITE(LU,*) ESTIME
-          WRITE(LU,*) 'VERIFIER LE MOT CLEF : ESTIMATION DE PARAMETRES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED PARAMETER :'
-          WRITE(LU,*) ESTIME
-          WRITE(LU,*) 'CHECK THE KEY-WORD: PARAMETER ESTIMATION'
-        ENDIF
+        WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED PARAMETER :'
+        WRITE(LU,*) ESTIME
+        WRITE(LU,*) 'CHECK THE KEY-WORD: PARAMETER ESTIMATION'
         CALL PLANTE(1)
         STOP
 !
@@ -215,10 +198,7 @@
 !
 !=======================================================================
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'COST_FUNCTION : MODE NON PREVU : ',
-     &                           MODE
-        IF(LNG.EQ.2) WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED MODE : ',
-     &                           MODE
+        WRITE(LU,*) 'COST_FUNCTION: UNEXPECTED MODE : ', MODE
         CALL PLANTE(1)
         STOP
 !

@@ -523,12 +523,7 @@
           ENDIF
 !       WRONG CHOICE OF OPTBUSE VALUE
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAISE VALEUR DE LA VARIABLE OPTBUSE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WRONG CHOICE OF OPTBUSE VALUE'
-          ENDIF
+          WRITE(LU,*) 'WRONG CHOICE OF OPTBUSE VALUE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -560,12 +555,7 @@
 !
 !       PRINT FLOW RATES VALUES FOR EACH ACTIVE CULVERT
         IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'BUSE ',N,' DEBIT DE ',DBUS(N),' M3/S'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
-          ENDIF
+          WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
         ENDIF
 !
 !  TREATS THE VELOCITIES AT THE SOURCES

@@ -118,21 +118,14 @@
 !-----------------------------------------------------------------------
 !
       IF(SENS.NE.1.AND.SENS.NE.2) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'FLUX_EF_VF_3D : SENS INCONNU = ',SENS
-        IF(LNG.EQ.2) WRITE(LU,*) 'FLUX_EF_VF_3D: UNKNOWN SENS = ',SENS
+        WRITE(LU,*) 'FLUX_EF_VF_3D: UNKNOWN SENS = ',SENS
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(SENS.EQ.2.AND..NOT.INIFLO) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_3D : SENS = 2 ET INIFLO = .FALSE.'
-          WRITE(LU,*) '                OPTIONS INCOMPATIBLES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_3D: SENS = 2 AND INIFLO = .FALSE.'
-          WRITE(LU,*) '               INCOMPATIBLE OPTIONS'
-        ENDIF
+        WRITE(LU,*) 'FLUX_EF_VF_3D: SENS = 2 AND INIFLO = .FALSE.'
+        WRITE(LU,*) '               INCOMPATIBLE OPTIONS'
         CALL PLANTE(1)
         STOP
       ENDIF

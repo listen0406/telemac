@@ -75,8 +75,10 @@
       IF (NBFOND.GT.0.AND.NSFOND.EQ.0.AND.NVAROU.LT.26) THEN
         NVAROU = NVAROU + 1
         SORLEO(NVAROU) = .TRUE.
-        IF (LNG.EQ.1) TEXTE(NVAROU)='FOND                            '
-        IF (LNG.EQ.2) TEXTE(NVAROU)='BOTTOM                          '
+        IF (LNG.EQ.LNG_FR)
+     &    TEXTE(NVAROU)='FOND                            '
+        IF (LNG.EQ.LNG_EN)
+     &    TEXTE(NVAROU)='BOTTOM                          '
         NSFOND = NVAROU
       ELSEIF (NBFOND.EQ.0) THEN
         NSFOND = 0
@@ -97,8 +99,8 @@
         IF(MAILLE.NE.'ADCIRC') THEN
           TEXTE(1) = 'MAILLAGE                        '
         ELSE
-          IF (LNG.EQ.1) TEXTE(1)='FOND                            '
-          IF (LNG.EQ.2) TEXTE(1)='BOTTOM                          '
+          IF (LNG.EQ.LNG_FR) TEXTE(1)='FOND                            '
+          IF (LNG.EQ.LNG_EN) TEXTE(1)='BOTTOM                          '
         ENDIF
       ENDIF
 !

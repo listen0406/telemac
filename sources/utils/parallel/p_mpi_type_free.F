@@ -54,8 +54,7 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE  P_MPI_TYPE_FREE  VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_TYPE_FREE VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_TYPE_FREE VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

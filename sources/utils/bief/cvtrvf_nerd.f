@@ -170,22 +170,12 @@
       IOPT2=IOPT/10
       IOPT1=IOPT-10*IOPT2
       IF(IOPT1.LT.0.OR.IOPT1.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_NERD : OPTION IOPT1 INCONNUE : ',IOPT1
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT1 UNKNOWN: ',IOPT1
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT1 UNKNOWN: ',IOPT1
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(IOPT2.NE.0.AND.IOPT2.NE.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_NERD : OPTION IOPT2 INCONNUE : ',IOPT2
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT2 UNKNOWN: ',IOPT2
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT2 UNKNOWN: ',IOPT2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -686,11 +676,9 @@
 !-----------------------------------------------------------------------
 !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,201) NITER
-        IF(LNG.EQ.2) WRITE(LU,202) NITER
+        WRITE(LU,202) NITER
       ENDIF
 !
-201   FORMAT('CVTRVF_NERD (SCHEMA NERD, 13 OU 14) : ',1I3,' ITERATIONS')
 202   FORMAT('CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS')
 !
 !-----------------------------------------------------------------------

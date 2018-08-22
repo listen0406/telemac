@@ -125,29 +125,17 @@
      &                    NELEM,NPTFR,NPTIR2,NDP,NPL)
 !
       IF(NPL.NE.NPLAN) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECSUI : MAUVAIS NOMBRE DE PLANS DANS LE FICHIER'
-          WRITE(LU,*) '         DU CALCUL PRECEDENT : ',NPL,' TROUVE'
-          WRITE(LU,*) '                               ',NPLAN,' ATTENDU'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECSUI: BAD NUMBER OF PLANES IN THE PREVIOUS'
-          WRITE(LU,*) '        COMPUTATION FILE : ',NPL,' FOUND'
-          WRITE(LU,*) '                           ',NPLAN,' EXPECTED'
-        ENDIF
+        WRITE(LU,*) 'LECSUI: BAD NUMBER OF PLANES IN THE PREVIOUS'
+        WRITE(LU,*) '        COMPUTATION FILE : ',NPL,' FOUND'
+        WRITE(LU,*) '                           ',NPLAN,' EXPECTED'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(NPOIN.NE.NPLAN*NPOIN2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'LECSUI : MAUVAIS NOMBRE DE POINTS DANS LE FICHIER'
-          WRITE(LU,*)'         DU CALCUL PRECEDENT : ',NPOIN,' TROUVE'
-          WRITE(LU,*)'                               ',NPOIN2,' ATTENDU'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'LECSUI: BAD NUMBER OF POINTS IN THE PREVIOUS'
-          WRITE(LU,*)'        COMPUTATION FILE : ',NPOIN,' FOUND'
-          WRITE(LU,*)'                           ',NPOIN2,' EXPECTED'
-        ENDIF
+        WRITE(LU,*)'LECSUI: BAD NUMBER OF POINTS IN THE PREVIOUS'
+        WRITE(LU,*)'        COMPUTATION FILE : ',NPOIN,' FOUND'
+        WRITE(LU,*)'                           ',NPOIN2,' EXPECTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -159,17 +147,10 @@
       ENDIF
 !
       IF(I.NE.NF) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECSUI : MAUVAIS NOMBRE DE FREQUENCES'
-          WRITE(LU,*) '         DANS LE FICHIER'
-          WRITE(LU,*) '         DU CALCUL PRECEDENT : ',I,' TROUVE'
-          WRITE(LU,*) '                               ',NF,' ATTENDU'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECSUI : BAD NUMBER OF FREQUENCIES'
-          WRITE(LU,*) '         IN THE PREVIOUS'
-          WRITE(LU,*) '         COMPUTATION FILE : ',I,' FOUND'
-          WRITE(LU,*) '                            ',NF,' EXPECTED'
-        ENDIF
+        WRITE(LU,*) 'LECSUI : BAD NUMBER OF FREQUENCIES'
+        WRITE(LU,*) '         IN THE PREVIOUS'
+        WRITE(LU,*) '         COMPUTATION FILE : ',I,' FOUND'
+        WRITE(LU,*) '                            ',NF,' EXPECTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -177,15 +158,9 @@
 !     PRINTS TITLE
 !
       WRITE(LU,*) ' '
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '**** SUITE DE CALCUL ****'
-        WRITE(LU,*) ' '
-        WRITE(LU,*) 'TITRE DU CALCUL PRECEDENT : ',CAR
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '**** FOLLOWING COMPUTATION ****'
-        WRITE(LU,*) ' '
-        WRITE(LU,*) 'TITLE OF THE PREVIOUS COMPUTATION :',CAR
-      ENDIF
+      WRITE(LU,*) '**** FOLLOWING COMPUTATION ****'
+      WRITE(LU,*) ' '
+      WRITE(LU,*) 'TITLE OF THE PREVIOUS COMPUTATION :',CAR
 !
 !     READS TIME
 !
@@ -194,11 +169,7 @@
       CALL GET_DATA_TIME(FFORMAT,NPRE,NTIMESTEP-1,AT,ISTAT)
       CALL CHECK_CALL(ISTAT,'LECSUI:GET_DATA_TIME')
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '- REPRISE DE CALCUL AU TEMPS  ',AT
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '- COMPUTATIONAL RESUMPTION AT TIME ',AT
-      ENDIF
+      WRITE(LU,*) '- COMPUTATIONAL RESUMPTION AT TIME ',AT
 !
 !
 ! Get the number of variables

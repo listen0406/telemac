@@ -81,9 +81,7 @@
      &                                    GRADIJ_FC,GRADJI_FC,DEJA_FC
 !
       USE DECLARATIONS_SPECIAL
-!##>JR @ ADJOINTWARE: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
-!##<JR @ ADJOINTWARE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -149,10 +147,7 @@
         IF(ERR.NE.0) GO TO 1001
         GO TO 1002
 1001    CONTINUE
-        IF(LNG.EQ.1) WRITE(LU,1000) ERR
-        IF(LNG.EQ.2) WRITE(LU,2000) ERR
-1000    FORMAT(1X,'FLUCIN : ERREUR A L''ALLOCATION DE MEMOIRE : ',/,1X,
-     &         'CODE D''ERREUR : ',1I6)
+        WRITE(LU,2000) ERR
 2000    FORMAT(1X,'FLUCIN: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &        'ERROR CODE: ',1I6)
         CALL PLANTE(1)
@@ -169,8 +164,7 @@
       ALP = 0.5D0/RA3
       ALLOCATE(YESNO(NSEG),STAT=ERR)
       IF(ERR.NE.0)THEN
-        IF(LNG.EQ.1) WRITE(LU,1000) ERR
-        IF(LNG.EQ.2) WRITE(LU,2000) ERR
+        WRITE(LU,2000) ERR
         CALL PLANTE(1)
         STOP
       ENDIF

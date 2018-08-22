@@ -264,25 +264,16 @@
         MASVT=MASV0
         IF(MIXTE) MASST=MASS0
         IF (.NOT.MIXTE) THEN
-          IF(LNG.EQ.1) WRITE(LU,1) MASV0
-          IF(LNG.EQ.2) WRITE(LU,2) MASV0
+          WRITE(LU,2) MASV0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,10) MASV0, MASS0
-          IF(LNG.EQ.2) WRITE(LU,20) MASV0, MASS0
+          WRITE(LU,20) MASV0, MASS0
         ENDIF
       ENDIF
 !
-001   FORMAT(1X,'MASSE INITIALE DU LIT DE VASE  : ', G20.11, ' KG')
 002   FORMAT(1X,'INITIAL MASS OF THE MUD BED: ', G20.11, ' KG')
-010   FORMAT(1X,'MASSE INITIALE DU LIT DE VASE  : ', G20.11, ' KG',
-     &     /,1X,'MASSE INITIALE DU LIT DE SABLE : ', G20.11, ' KG')
 020   FORMAT(1X,'INITIAL MASS OF THE MUD BED: ', G20.11, ' KG',
      &     /,1X,'INITIAL MASS OF THE SAND BED: ', G20.11, ' KG')
-!
-!-----------------------------------------------------------------------
-!
-!1800  FORMAT(1X,'IL Y A PLUS DE ',1I6,' COUCHES DANS LA STRATIFICATION')
-!1815  FORMAT(1X,'THERE ARE MORE THAN ',1I6,' LAYERS IN STRATIFICATION')
+
 !
 !-----------------------------------------------------------------------
 !

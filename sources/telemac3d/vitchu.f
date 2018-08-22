@@ -125,13 +125,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FORMULE POUR FLOCULATION INCONNUE : ',
-     &                  S3D_FLOC_TYPE
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNKNOWN FLOCCULATION FORMULA: ',S3D_FLOC_TYPE
-          ENDIF
+          WRITE(LU,*) 'UNKNOWN FLOCCULATION FORMULA: ',S3D_FLOC_TYPE
           CALL PLANTE(1)
           STOP
 !
@@ -144,9 +138,8 @@
 !                                  It only gets limited for the floc model)
 !
       IF(S3D_HINDER) THEN
-!##>TBE - we don't limit the concentration here, otherwise hindering won't happen
-        !CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(NTRAC)%P,C=S3D_CINI)
-!##<TBE
+!       we don't limit the concentration here, otherwise hindering won't happen
+        !CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(NTRAC)%P,C=CINI)
         ! this copy of concentration is a bit unecessary.
         ! Would be better to pass
         ! a pointer and use double array in WCHIND

@@ -90,14 +90,8 @@
 !
 !     THIS SHOULD BE CHANGED IF MODIFICATIONS ARE DONE
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'CORRXY (BIEF) : PAS DE MODIFICATION DES COORDONNEES'
-        WRITE(LU,*)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*)'CORRXY (BIEF):NO MODIFICATION OF COORDINATES'
-        WRITE(LU,*)
-      ENDIF
+      WRITE(LU,*)'CORRXY (BIEF):NO MODIFICATION OF COORDINATES'
+      WRITE(LU,*)
 !
 !-----------------------------------------------------------------------
 !

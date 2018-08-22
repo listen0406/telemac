@@ -251,11 +251,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) IELMU,SU%NAME
-100     FORMAT(1X,'VC05FF (BIEF) :',/,
-     &         1X,'DISCRETISATION DE U NON PREVUE : ',1I6,
-     &         1X,'NOM REEL : ',A6)
+        WRITE(LU,101) IELMU,SU%NAME
 101     FORMAT(1X,'VC05FF (BIEF) :',/,
      &         1X,'DISCRETIZATION OF U NOT AVAILABLE:',1I6,
      &         1X,'REAL NAME: ',A6)

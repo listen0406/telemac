@@ -170,15 +170,9 @@
         TV1=(TIME1-PHASSPE)*UNITSPE
         IF(TV1.GT.AT) THEN
           WRITE(LU,*)'*********************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'LE PREMIER ENREGISTREMENT DU FICHIER'
-            WRITE(LU,*)'  ',TV1,' EST POSTERIEUR AU TEMPS '
-            WRITE(LU,*)'  DU DEBUT DU CALCUL',AT
-          ELSE
-            WRITE(LU,*)'THE FIRST RECORDING OF THE FILE'
-            WRITE(LU,*)'  ',TV1,' IS OLDER THAN THE BEGINNING'
-            WRITE(LU,*)'  OF THE COMPUTATION',AT
-          ENDIF
+          WRITE(LU,*)'THE FIRST RECORDING OF THE FILE'
+          WRITE(LU,*)'  ',TV1,' IS OLDER THAN THE BEGINNING'
+          WRITE(LU,*)'  OF THE COMPUTATION',AT
           WRITE(LU,*)'*********************************************'
           CALL PLANTE(1)
           STOP
@@ -220,73 +214,43 @@
         BC_NPLAN=BC_NPOIN/BC_NF
         IF(ABS(BC_F1-F1).GT.1.D-6) THEN
           WRITE(LU,*)'*********************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'LA FREQUENCE MINIMALE DES SPECTRES LUS'
-            WRITE(LU,*)'N''EST PAS EGALE CELLE DE LA SIMULATION.'
-            WRITE(LU,*)'- FREQUENCE DE LA SIMULATION:',F1
-            WRITE(LU,*)'- FREQUENCE LUE:',BC_F1
-          ELSE
-            WRITE(LU,*)'THE MINIMAL FREQUENCY OF THE SPECTRA READ'
-            WRITE(LU,*)'IS NOT EQUAL TO THE FREQUENCY OF THE'
-            WRITE(LU,*)'SIMULATION.'
-            WRITE(LU,*)'- FREQUENCY OF THE SIMULATION:',F1
-            WRITE(LU,*)'- FREQUENCY READ:',BC_F1
-          ENDIF
+          WRITE(LU,*)'THE MINIMAL FREQUENCY OF THE SPECTRA READ'
+          WRITE(LU,*)'IS NOT EQUAL TO THE FREQUENCY OF THE'
+          WRITE(LU,*)'SIMULATION.'
+          WRITE(LU,*)'- FREQUENCY OF THE SIMULATION:',F1
+          WRITE(LU,*)'- FREQUENCY READ:',BC_F1
           WRITE(LU,*)'*********************************************'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(ABS(BC_RAISF-RAISF).GT.1.D-6) THEN
           WRITE(LU,*)'*********************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'LA RAISON FREQUENTIELLE DES SPECTRES LUS'
-            WRITE(LU,*)'N''EST PAS EGALE CELLE DE LA SIMULATION.'
-            WRITE(LU,*)'- RAISON FREQUENTIELLE DE LA SIMULATION:',RAISF
-            WRITE(LU,*)'- RAISON FREQUENTIELLE LUE:',BC_RAISF
-          ELSE
-            WRITE(LU,*)'THE FREQUENTIAL RATIO OF THE SPECTRA READ'
-            WRITE(LU,*)'IS NOT EQUAL TO THE RATIO OF THE SIMULATION.'
-            WRITE(LU,*)'- FREQUENTIAL RATIO OF THE SIMULATION:',RAISF
-            WRITE(LU,*)'- FREQUENTIAL RATIO READ:',BC_RAISF
-          ENDIF
+          WRITE(LU,*)'THE FREQUENTIAL RATIO OF THE SPECTRA READ'
+          WRITE(LU,*)'IS NOT EQUAL TO THE RATIO OF THE SIMULATION.'
+          WRITE(LU,*)'- FREQUENTIAL RATIO OF THE SIMULATION:',RAISF
+          WRITE(LU,*)'- FREQUENTIAL RATIO READ:',BC_RAISF
           WRITE(LU,*)'*********************************************'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(BC_NF.NE.NF) THEN
           WRITE(LU,*)'*********************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'LE NOMBRE DE FREQUENCES DES SPECTRES LUS N''EST'
-            WRITE(LU,*)'PAS EGAL AU NOMBRE DE FREQUENCE DE LA'
-            WRITE(LU,*)'SIMULATION.'
-            WRITE(LU,*)'- NOMBRE DE FREQUENCES DE LA SIMULATION:',NF
-            WRITE(LU,*)'- NOMBRE DE FREQUENCES LUES:',BC_NF
-          ELSE
-            WRITE(LU,*)'THE NUMBER OF FREQUENCY OF THE SPECTRA READ'
-            WRITE(LU,*)'IS NOT EQUAL TO THE NUMBER OF FREQUENCY OF THE'
-            WRITE(LU,*)'SIMULATION.'
-            WRITE(LU,*)'- NUMBER OF FREQUENCY OF THE SIMULATION:',NF
-            WRITE(LU,*)'- NUMBER OF FREQUENCY READ:',BC_NF
-          ENDIF
+          WRITE(LU,*)'THE NUMBER OF FREQUENCY OF THE SPECTRA READ'
+          WRITE(LU,*)'IS NOT EQUAL TO THE NUMBER OF FREQUENCY OF THE'
+          WRITE(LU,*)'SIMULATION.'
+          WRITE(LU,*)'- NUMBER OF FREQUENCY OF THE SIMULATION:',NF
+          WRITE(LU,*)'- NUMBER OF FREQUENCY READ:',BC_NF
           WRITE(LU,*)'*********************************************'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(BC_NPLAN.NE.NPLAN) THEN
           WRITE(LU,*)'*********************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'LE NOMBRE DE DIRECTIONS DES SPECTRES LUS N''EST'
-            WRITE(LU,*)'PAS EGAL AU NOMBRE DE DIRECTIONS DE LA'
-            WRITE(LU,*)'SIMULATION.'
-            WRITE(LU,*)'- NOMBRE DE DIRECTIONS DE LA SIMULATION:',NPLAN
-            WRITE(LU,*)'- NOMBRE DE DIRECTIONS LUES:',BC_NPLAN
-          ELSE
-            WRITE(LU,*)'THE NUMBER OF DIRECTIONS OF THE SPECTRA READ'
-            WRITE(LU,*)'IS NOT EQUAL TO THE NUMBER OF DIRECTIONS OF THE'
-            WRITE(LU,*)'SIMULATION.'
-            WRITE(LU,*)'- NUMBER OF DIRECTIONS OF THE SIMULATION:',NPLAN
-            WRITE(LU,*)'- NUMBER OF DIRECTIONS READ:',BC_NPLAN
-          ENDIF
+          WRITE(LU,*)'THE NUMBER OF DIRECTIONS OF THE SPECTRA READ'
+          WRITE(LU,*)'IS NOT EQUAL TO THE NUMBER OF DIRECTIONS OF THE'
+          WRITE(LU,*)'SIMULATION.'
+          WRITE(LU,*)'- NUMBER OF DIRECTIONS OF THE SIMULATION:',NPLAN
+          WRITE(LU,*)'- NUMBER OF DIRECTIONS READ:',BC_NPLAN
           WRITE(LU,*)'*********************************************'
           CALL PLANTE(1)
           STOP
@@ -322,13 +286,8 @@
           TV1 = TV2
           IF (RECORD2.GT.BC_NT) THEN
             WRITE(LU,*)'*****************************************'
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*)'LA FIN DU FICHIER DE CONDITION LIMITE'
-              WRITE(LU,*)'EST ATTEINTE AU TEMPS : ',AT
-            ELSE
-              WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
-              WRITE(LU,*)'IS REACHED AT TIME: ',AT
-            ENDIF
+            WRITE(LU,*)'THE END OF THE BOUNDARY CONDITION FILE'
+            WRITE(LU,*)'IS REACHED AT TIME: ',AT
             WRITE(LU,*)'*****************************************'
             CALL PLANTE(1)
             STOP

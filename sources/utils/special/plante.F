@@ -60,7 +60,6 @@
 #endif /* NO_STD_FLUSH || NAGFOR */
 !
 #if defined HAVE_MPI
-!##> JR @ ADJOINTWARE: ALLOW THE USE OF THE MPI MODULE
 #  if defined HAVE_MPI_MOD
       USE MPI
       IMPLICIT NONE
@@ -68,7 +67,6 @@
       IMPLICIT NONE
       INCLUDE 'mpif.h'
 #  endif
-!##< JR @ ADJOINTWARE
 #endif
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -78,15 +76,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ICODE, IERR
-!##> JR @ ADJOINTWARE: WRONG DATA TYPE
       LOGICAL MPI_IS_INIT
-!##< JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,10)
-      IF(LNG.EQ.2) WRITE(LU,20)
-10    FORMAT(1X,///,1X,'PLANTE : ARRET DU PROGRAMME APRES ERREUR')
+      WRITE(LU,20)
 20    FORMAT(1X,///,1X,'PLANTE: PROGRAM STOPPED AFTER AN ERROR')
 !
 !-----------------------------------------------------------------------
@@ -118,9 +112,7 @@
       WRITE(LU,*) 'RETURNING EXIT CODE: ', ICODE
 !
 #if defined HAVE_MPI
-!##> JR @ ADJOINTWARE: WRONG DATA TYPE
       IF(MPI_IS_INIT) CALL MPI_ABORT(MPI_COMM_WORLD,ICODE,IERR)
-!##< JR @ ADJOINTWARE
 #endif
       STOP 1   ! WHICH IS USUALLY EQUIVALENT TO CALL EXIT(1)
 !

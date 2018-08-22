@@ -147,7 +147,7 @@
       ! First Chapter the list of all keywords with informations
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
+      IF(LNG.EQ.LNG_FR) THEN
         WRITE(NFIC,'(A)') '\chapter{Liste detaille des mots clefs}'
       ELSE
         WRITE(NFIC,'(A)') '\chapter{Detail list of keywords}'
@@ -192,32 +192,32 @@
         ! Type
         SELECT CASE(MYDICO(IKEY)%KTYPE)
         CASE(1) ! INTEGER
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Entier\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & Integer\\"
           ENDIF
         CASE(2) ! REAL
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Réel\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & Real\\"
           ENDIF
         CASE(3) ! LOGICAL
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Logique\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & Logical\\"
           ENDIF
         CASE(4) ! CHARACTER
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Caractère\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & String\\"
           ENDIF
         END SELECT
         ! Size
-        IF(LNG.EQ.1) THEN
+        IF(LNG.EQ.LNG_FR) THEN
           WRITE(NFIC,'(A,I2,A)') "Taille : & ",MYDICO(IKEY)%TAILLE,"\\"
         ELSE
           WRITE(NFIC,'(A,I2,A)')
@@ -228,7 +228,7 @@
         ! Default values
         CALL WRITE_DEFAULT(NFIC,IKEY,LNG)
         ! And the name of the keyword in the other language
-        IF(LNG.EQ.1) THEN
+        IF(LNG.EQ.LNG_FR) THEN
           WRITE(NFIC,'(3A)') "Mot cles anglais : & ",
      &                         TRIM(MYDICO(IKEY)%KNOM(2)),"\\"
         ELSE
@@ -251,7 +251,7 @@
       ! Keywsords by rubriques
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
+      IF(LNG.EQ.LNG_FR) THEN
         WRITE(NFIC,'(A)') '\chapter{Liste des mots clefs par rubrique}'
       ELSE
         WRITE(NFIC,'(A)')
@@ -263,7 +263,7 @@
 
 !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
+      IF(LNG.EQ.LNG_FR) THEN
         WRITE(NFIC,'(A)') '\chapter{glossaire}'
       ELSE
         WRITE(NFIC,'(A)') '\chapter{glossary}'
@@ -274,7 +274,7 @@
       ! Section list of keywords lng -> 3-lng
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
+      IF(LNG.EQ.LNG_FR) THEN
         WRITE(NFIC,'(A)') '\section{glossaire francais/anglais}'
       ELSE
         WRITE(NFIC,'(A)') '\section{english/french glossary}'
@@ -298,7 +298,7 @@
       ! Section list of keywords 3-lng -> lng
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
+      IF(LNG.EQ.LNG_FR) THEN
         WRITE(NFIC,'(A)') '\section{Glossaire Anglais/Francais}'
       ELSE
         WRITE(NFIC,'(A)') '\section{French/English glossary}'

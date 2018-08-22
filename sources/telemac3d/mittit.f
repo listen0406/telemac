@@ -55,8 +55,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA FR /
       PARAMETER ( FR = (/
      &     'TEMPS :                                           ',
      &     ' SECONDES                                         ',
@@ -77,7 +75,6 @@
      &     '            ETAPE DE CONVECTION                   ',
      &     '     RESOLUTION DU MODELE DE SPALART-ALLMARAS     '/) )
 !
-!      DATA FRNH/
       PARAMETER ( FRNH = (/
      &     '        ETAPE DE CONVECTION - DIFFUSION           ',
      &     '         ETAPE DE PRESSION DYNAMIQUE              ',
@@ -87,7 +84,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!      DATA GB /
       PARAMETER ( GB = (/
      &     ' TIME :                                           ',
      &     ' SECONDS                                          ',
@@ -108,7 +104,6 @@
      &     '             ADVECTION STEP                       ',
      &     '   ADVECTION-DIFFUSION OF SPALART ALLMARAS MODEL  ' /) )
 !
-!      DATA GBNH/
       PARAMETER ( GBNH = (/
      &     '     ADVECTION AND DIFFUSION-FORCING STEP         ',
      &     '         DYNAMIC PRESSURE STAGE                   ',
@@ -132,37 +127,26 @@
 !
 !  PRINTS OUT
 !
-      IF(LNG.EQ.1) THEN
-        IF(IETAPE.EQ.1) THEN
-          WRITE(LU,10) 'ITERATION ',LT,' TEMPS ',J,H,M,S,AT
-        ENDIF
-        IF(IETAPE.GE.4.AND.IETAPE.LE.12.OR.IETAPE.EQ.17) THEN
-          WRITE(LU,200) FR(IETAPE)
-        ENDIF
-        IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) FR(IETAPE)
-        IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) FRNH(IETAPE-17)
-        IF(IETAPE.EQ.33)WRITE(LU,200)FR(18)
-      ELSEIF(LNG.EQ.2) THEN
-        IF(IETAPE.EQ. 1) THEN
-          WRITE(LU,11) 'ITERATION ',LT,' TIME ',J,H,M,S,AT
-        ENDIF
-        IF(IETAPE.GE.4.AND.IETAPE.LE.12.OR.IETAPE.EQ.17) THEN
-          WRITE(LU,200) GB(IETAPE)
-        ENDIF
-        IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) GB(IETAPE)
-        IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) GBNH(IETAPE-17)
-        IF(IETAPE.EQ.33)WRITE(LU,200)GB(18)
+      IF(IETAPE.EQ. 1) THEN
+        WRITE(LU,11) 'ITERATION ',LT,' TIME ',J,H,M,S,AT
       ENDIF
+      IF(IETAPE.GE.4.AND.IETAPE.LE.12.OR.IETAPE.EQ.17) THEN
+        WRITE(LU,200) GB(IETAPE)
+      ENDIF
+      IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) GB(IETAPE)
+      IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) GBNH(IETAPE-17)
+      IF(IETAPE.EQ.33)WRITE(LU,200)GB(18)
+      IF(IETAPE.GE.4.AND.IETAPE.LE.12.OR.IETAPE.EQ.17) THEN
+        WRITE(LU,200) GB(IETAPE)
+      ENDIF
+      IF(IETAPE.GE.13.AND.IETAPE.LE.16) WRITE(LU,300) GB(IETAPE)
+      IF(IETAPE.GE.18.AND.IETAPE.LE.22) WRITE(LU,200) GBNH(IETAPE-17)
 !
 !-----------------------------------------------------------------------
 !
-10    FORMAT(/,80('='),/,A10,I8,A7,
-     &     1I4,' J ',1I2,' H ',1I2,' MIN ',F8.4,' S',3X,'(',F16.4,' S)',
-     &       /,80('='))
 11    FORMAT(/,80('='),/,A10,I8,A6,
      &     1I4,' D ',1I2,' H ',1I2,' MN ',F8.4,' S',3X,'(',F16.4,' S)',
      &       /,80('='))
-!100   FORMAT(/,80('='),/,7X,A8,F12.4,A9,24X,I5,A15)
 200   FORMAT(80('-'),/,7X,A50)
 300   FORMAT(7X,A50)
 !

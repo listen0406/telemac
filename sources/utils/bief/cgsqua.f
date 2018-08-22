@@ -173,11 +173,9 @@
         TESTL = SQRT(RL/XL)
         IF (INFOGR) THEN
           IF(RELAT) THEN
-            IF (LNG.EQ.1) WRITE(LU,100) M,TESTL
-            IF (LNG.EQ.2) WRITE(LU,101) M,TESTL
+            WRITE(LU,101) M,TESTL
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,200) M,TESTL
-            IF (LNG.EQ.2) WRITE(LU,201) M,TESTL
+            WRITE(LU,201) M,TESTL
           ENDIF
         ENDIF
         GOTO 1000
@@ -228,11 +226,9 @@
         IF (M.GE.CFG%NITMAX) THEN
             TESTL=SQRT(RL/XL)
             IF(RELAT) THEN
-              IF (LNG.EQ.1) WRITE(LU,102) M,TESTL
-              IF (LNG.EQ.2) WRITE(LU,103) M,TESTL
+              WRITE(LU,103) M,TESTL
             ELSE
-              IF (LNG.EQ.1) WRITE(LU,202) M,TESTL
-              IF (LNG.EQ.2) WRITE(LU,203) M,TESTL
+              WRITE(LU,203) M,TESTL
             ENDIF
           GOTO 1000
         ELSE
@@ -242,11 +238,9 @@
         IF(INFOGR) THEN
           TESTL=SQRT(RL/XL)
           IF(RELAT) THEN
-            IF (LNG.EQ.1) WRITE(LU,100) M,TESTL
-            IF (LNG.EQ.2) WRITE(LU,101) M,TESTL
+            WRITE(LU,101) M,TESTL
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,200) M,TESTL
-            IF (LNG.EQ.2) WRITE(LU,201) M,TESTL
+            WRITE(LU,201) M,TESTL
           ENDIF
         ENDIF
         GOTO 1000
@@ -287,20 +281,12 @@
 !
 !   FORMATS
 !
-100   FORMAT(1X,'CGSQUA (BIEF) : ',1I8,' ITERATIONS',
-     &          ' PRECISION RELATIVE: ',G16.7)
 101   FORMAT(1X,'CGSQUA (BIEF) : ',1I8,' ITERATIONS',
      &          ' RELATIVE PRECISION: ',G16.7)
-200   FORMAT(1X,'CGSQUA (BIEF) : ',1I8,' ITERATIONS',
-     &          ' PRECISION ABSOLUE: ',G16.7)
 201   FORMAT(1X,'CGSQUA (BIEF) : ',1I8,' ITERATIONS',
      &          ' ABSOLUTE PRECISION: ',G16.7)
-102   FORMAT(1X,'CGSQUA (BIEF) : MAX D''ITERATIONS ATTEINT ',1I8,
-     &          ' PRECISION RELATIVE: ',G16.7)
 103   FORMAT(1X,'CGSQUA (BIEF) : EXCEEDING MAXIMUM ITERATIONS ',1I8,
      &          ' RELATIVE PRECISION: ',G16.7)
-202   FORMAT(1X,'CGSQUA (BIEF) : MAX D''ITERATIONS ATTEINT ',1I8,
-     &          ' PRECISION ABSOLUE: ',G16.7)
 203   FORMAT(1X,'CGSQUA (BIEF) : EXCEEDING MAXIMUM ITERATIONS ',1I8,
      &          ' ABSOLUTE PRECISION:',G16.7)
 !

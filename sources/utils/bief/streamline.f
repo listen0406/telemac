@@ -2784,13 +2784,8 @@
                 YP = YP - A1*DY(IPLOT)
                 ZP = ZSTAR(IET+IFA)
               ELSE
-                IF(LNG.EQ.1)THEN
-                  WRITE(LU,*) 'SORTIE EN VERTICALE PAR FRONTIERE '
-                  WRITE(LU,*) 'LIQUIDE -  CAS NON PROGRAMME'
-                ELSEIF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'VERTICAL GETTING OUT FROM LIQUID '
-                  WRITE(LU,*) 'BOUNDARY - NON IMPLEMENTED CASE'
-                ENDIF
+                WRITE(LU,*) 'VERTICAL GETTING OUT FROM LIQUID '
+                WRITE(LU,*) 'BOUNDARY - NON IMPLEMENTED CASE'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -4321,11 +4316,7 @@
 !
       IF(.NOT.ADD) THEN
         IF(NCSIZE.GT.1) NSPMAX=P_IMAX(NSPMAX)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMBRE MAX DE SOUS PAS :',NSPMAX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
-        ENDIF
+        WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
       ENDIF
 !
 !     RESTORING ORIGINAL ETA1
@@ -4988,11 +4979,7 @@
               GO TO 50
 !
             ELSE
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'PROBLEME DANS SCHAR41_PER_4D',IEL,IPLOT
-              ELSE
-                WRITE(LU,*) 'PROBLEM IN SCHAR41_PER_4D',IEL,IPLOT
-              ENDIF
+              WRITE(LU,*) 'PROBLEM IN SCHAR41_PER_4D',IEL,IPLOT
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -5055,11 +5042,7 @@
 !
       IF(.NOT.ADD) THEN
         IF(NCSIZE.GT.1) NSPMAX=P_IMAX(NSPMAX)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMBRE MAX DE SOUS PAS :',NSPMAX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
-        ENDIF
+        WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
       ENDIF
 !
 !     RESTORING ORIGINAL ETA1
@@ -7284,8 +7267,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,11) IELM
-        IF(LNG.EQ.2) WRITE(LU,12) IELM
+        WRITE(LU,12) IELM
         CALL PLANTE(1)
         STOP
 !
@@ -7328,8 +7310,7 @@
 !     U ET UTILD BLOCS DE VECTEURS
 !
           IF(U%N.LT.NOMB.OR.UTILD%N.LT.NOMB) THEN
-            IF(LNG.EQ.1) WRITE(LU,15) U%N,UTILD%N
-            IF(LNG.EQ.2) WRITE(LU,16) U%N,UTILD%N
+            WRITE(LU,16) U%N,UTILD%N
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -7355,8 +7336,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,17) U%TYPE,UTILD%TYPE
-          IF(LNG.EQ.2) WRITE(LU,18) U%TYPE,UTILD%TYPE
+          WRITE(LU,18) U%TYPE,UTILD%TYPE
           CALL PLANTE(1)
           STOP
 !
@@ -7585,8 +7565,7 @@
                 STOP
               ENDIF
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,17) U%TYPE,UTILD%TYPE
-              IF(LNG.EQ.2) WRITE(LU,18) U%TYPE,UTILD%TYPE
+              WRITE(LU,18) U%TYPE,UTILD%TYPE
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -7955,9 +7934,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,11) IELM
-        IF(LNG.EQ.2) WRITE(LU,12) IELM
-11      FORMAT(1X,'BIEF_INTERP : TYPE D''ELEMENT INCONNU : ',I6)
+        WRITE(LU,12) IELM
 12      FORMAT(1X,'BIEF_INTERP : UNKNOWN TYPE OF ELEMENT : ',I6)
         CALL PLANTE(1)
         STOP
@@ -8140,8 +8117,7 @@
 !     U ET UTILD BLOCS DE VECTEURS
 !
         IF(U%N.LT.NOMB.OR.UTILD%N.LT.NOMB) THEN
-          IF(LNG.EQ.1) WRITE(LU,15) U%N,UTILD%N
-          IF(LNG.EQ.2) WRITE(LU,16) U%N,UTILD%N
+          WRITE(LU,16) U%N,UTILD%N
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -8164,8 +8140,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,17) U%TYPE,UTILD%TYPE
-        IF(LNG.EQ.2) WRITE(LU,18) U%TYPE,UTILD%TYPE
+        WRITE(LU,18) U%TYPE,UTILD%TYPE
         CALL PLANTE(1)
         STOP
 !
@@ -8766,8 +8741,7 @@
 !
         NFLOT=NFLOT+1
         IF(NFLOT.GT.NFLOT_MAX) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE PARTICULES SUPERIEUR A :'
-          IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
+          WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
           WRITE(LU,*) NFLOT_MAX
           CALL PLANTE(1)
           STOP
@@ -8861,10 +8835,7 @@
         ENDIF
 !
         IF(NCSIZE.LE.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,33) TAG,X,Y
-          IF(LNG.EQ.2) WRITE(LU,34) TAG,X,Y
-33        FORMAT(1X,'LARGAGE DU FLOTTEUR',I6,/,G16.7,1X,G16.7,/,
-     &           1X,'EN DEHORS DU DOMAINE DE CALCUL')
+          WRITE(LU,34) TAG,X,Y
 34        FORMAT(1X,'DROP POINT OF FLOAT',I6,/,G16.7,1X,G16.7,/,
      &           1X,'OUT OF THE DOMAIN')
           CALL PLANTE(1)
@@ -8879,8 +8850,7 @@
 !
         NFLOT=NFLOT+1
         IF(NFLOT.GT.NFLOT_MAX) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE PARTICULES SUPERIEUR A :'
-          IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
+          WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
           WRITE(LU,*) NFLOT_MAX
           CALL PLANTE(1)
           STOP
@@ -8901,10 +8871,7 @@
      &      +MESH%Z%R(N2)*SHPFLO(2,NFLOT)
      &      +MESH%Z%R(N3)*SHPFLO(3,NFLOT)
           IF(Z.LT.ZF) THEN
-            IF(LNG.EQ.1) WRITE(LU,35) TAG,Z,ZF
-            IF(LNG.EQ.2) WRITE(LU,36) TAG,Z,ZF
-35          FORMAT('LARGAGE DU FLOTTEUR',I6,' A Z=',G16.7,/,1X,
-     &             'EN DESSOUS DU FOND ZF=',G16.7)
+            WRITE(LU,36) TAG,Z,ZF
 36          FORMAT('DROP POINT OF FLOAT',I6,' AT Z=',G16.7,/,1X,
      &             'BELOW THE BOTTOM ZF=',G16.7)
             CALL PLANTE(1)
@@ -8925,11 +8892,7 @@
             ENDIF
           ENDDO
           IF(ETAFLO(NFLOT).EQ.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,37) TAG
-            IF(LNG.EQ.2) WRITE(LU,38) TAG
-37          FORMAT('LARGAGE DU FLOTTEUR',I6,
-     &      ' AU DESSUS DE LA SURFACE',/,
-     &      'IL EST REMIS A LA SURFACE.')
+            WRITE(LU,38) TAG
 38          FORMAT('DROP POINT OF FLOAT',I6,
      &      ' ABOVE FREE SURFACE',/,
      &      'IT IS PUT BACK ON THE FREE SURFACE.')
@@ -9072,8 +9035,7 @@
                 ENDDO
               ELSE
                 WRITE(LU,*) 'DEL_PARTICLE'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -9485,8 +9447,7 @@
                 ENDDO
               ELSE
                 WRITE(LU,*) 'DEL_INFO_ALG'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -10117,8 +10078,7 @@
                 ENDDO
               ELSE
                 WRITE(LU,*) 'DEL_PARTICLE'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
                 CALL PLANTE(1)
                 STOP
               ENDIF

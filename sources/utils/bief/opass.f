@@ -67,10 +67,7 @@
 !-----------------------------------------------------------------------
 !
       IF(MXPTVS.GT.11) THEN
-        IF(LNG.EQ.1) WRITE(LU,777)
-        IF(LNG.EQ.2) WRITE(LU,778)
-777   FORMAT(1X,'OPASS (BIEF) : PROGRAMME JUSQU''A 11 VOISINS',/,
-     &       1X,'CHOISIR STOCKAGE DES MATRICES : 1')
+        WRITE(LU,778)
 778   FORMAT(1X,'OPASS (BIEF): IMPLEMENTED UP TO 11 NEIGHBOURS ONLY',/,
      &       1X,'CHOOSE STORAGE OF MATRICES : 1')
         CALL PLANTE(1)
@@ -176,9 +173,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,3000) OP
-        IF (LNG.EQ.2) WRITE(LU,3001) OP
-3000    FORMAT(1X,'OPASS (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,3001) OP
 3001    FORMAT(1X,'OPASS (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

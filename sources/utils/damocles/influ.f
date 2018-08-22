@@ -169,13 +169,8 @@
 !
       IF (DEFLU .LT. ITAI) THEN
         ERREUR = .TRUE.
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-          WRITE(LU,*)'PAS ASSEZ DE VALEURS DEFINIES POUR SUBMIT...'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-          WRITE(LU,*)'NOT ENOUGH DATAS DEFINED FOR SUBMIT...'
-        ENDIF
+        WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+        WRITE(LU,*)'NOT ENOUGH DATAS DEFINED FOR SUBMIT...'
         WRITE(LU,*)' '
         GO TO 1300
       ENDIF
@@ -201,15 +196,9 @@
           ENDIF
         ENDIF
         IF (LCAR.LE.0) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'PAS DE PREMIER CHAMP !!'
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'NO FIRST FIELD !!'
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
+          WRITE(LU,*)'NO FIRST FIELD !!'
           ERREUR = .TRUE.
           GO TO 1300
         ENDIF
@@ -249,15 +238,9 @@
           ENDIF
         ENDIF
         IF (LCAR.LE.0) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'PAS DE DEUXIEME CHAMP !!'
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'NO SECOND FIELD !! '
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
+          WRITE(LU,*)'NO SECOND FIELD !! '
           ERREUR = .TRUE.
           GO TO 1300
         ENDIF
@@ -274,28 +257,14 @@
           CHAMP(2) = 1
         ELSEIF (FIELD(1:3).EQ.'REQ') THEN
           CHAMP(2) = 2
-!       ELSEIF (FIELD(1:3).EQ.'FOR') THEN
         ELSE
           CHAMP(2) = 3
-!       ELSE
-!         ERREUR = .TRUE.
-!         IF (LNG.EQ.1) THEN
-!           WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-!           WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-!           WRITE(LU,*)'DEUXIEME CHAMP INCONNU : ',FIELD0(1:LCAR)
-!         ELSEIF (LNG.EQ.2) THEN
-!           WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-!           WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-!           WRITE(LU,*)'SECOND FIELD UNKNOWN : ',FIELD0(1:LCAR)
-!         ENDIF
-!         GO TO 1300
         ENDIF
 !
 ! ASSIGNS THE INITIAL VALUE TO TROUVE ACCORDING TO CHAMP(1)
         IF (ITAI.LE.1.AND.I.LE.MAX(ITAI,1)) THEN
           IF (CHAMP(2) .EQ. 1) TROUVE(NTYP,INDX)=3
           IF (CHAMP(2) .EQ. 3) TROUVE(NTYP,INDX)=6
-!         IF (CHAMP(1) .EQ. 3) TROUVE(NTYP,INDX)=10
           IF (CHAMP(1) .EQ. 4) TROUVE(NTYP,INDX)=9
         ENDIF
 !
@@ -307,15 +276,9 @@
 !
         ICOLA = JCOLA
         IF (JCOLA.GE.LONGLI) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'PAS DE TROISIEME CHAMP !!'
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'NO THIRD FIELD !! '
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
+          WRITE(LU,*)'NO THIRD FIELD !! '
           ERREUR = .TRUE.
           GO TO 1300
         ENDIF
@@ -333,13 +296,8 @@
            LCAR = LONGLU(ANALYS(ICOLA+1:JCOLA-1))
         ENDIF
         IF (LCAR.LE.0) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
           ERREUR = .TRUE.
 !
 ! WRITES THE CORRESPONDING ERROR MESSAGE

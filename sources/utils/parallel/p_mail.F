@@ -62,15 +62,13 @@
       CALL MPI_BCAST(CHAINE,NCAR,MPI_CHARACTER,0,COMM,IER)
 !
       IF (IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_MAIL: PROBLEME DANS MPI_BCAST'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_MAIL: PROBLEM IN MPI_BCAST'
+        WRITE(LU,*) 'P_MAIL: PROBLEM IN MPI_BCAST'
         WRITE (LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MAIL VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MAIL IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MAIL IN ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

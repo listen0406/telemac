@@ -58,7 +58,7 @@
 !history  B.GLANDER (BAW)
 !+        06/12/2017
 !+        V7P2
-!+   add variable 35 with Referenz Level (ZRL) for Nestor 
+!+   add variable 35 with Referenz Level (ZRL) for Nestor
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
@@ -95,7 +95,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'VELOCITY U      M/S             '
       TEXTE (2 ) = 'VELOCITY V      M/S             '
@@ -362,7 +362,7 @@
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
           WRITE(CHAR2,'(I2)') I
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             TEXTE(INEXT+NTRAC+2*(I-1))    =  'AMPLI PERIODE '
      &                         //ADJUSTL(CHAR2)
      &                         //'M               '

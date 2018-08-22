@@ -56,8 +56,7 @@
       RETURN
 #else
       IERR = 0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_TYPE_COMMIT VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_TYPE_COMMIT VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_TYPE_COMMIT VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

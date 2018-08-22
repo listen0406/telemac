@@ -284,11 +284,9 @@
 !     IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,103) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,104) M,TESTL
+           WRITE(LU,104) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,203) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,204) M,TESTL
+           WRITE(LU,204) M,TESTL
         ENDIF
 !     ENDIF
       GO TO 1000
@@ -300,11 +298,9 @@
       IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,101) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,102) M,TESTL
+           WRITE(LU,102) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,201) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,202) M,TESTL
+           WRITE(LU,202) M,TESTL
         ENDIF
       ENDIF
 !
@@ -314,20 +310,12 @@
 !
 !   FORMATS
 !
-101   FORMAT(1X,'EQUNOR (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION RELATIVE:',G16.7)
 102   FORMAT(1X,'EQUNOR (BIEF) : ',
      &                     1I8,' ITERATIONS, RELATIVE PRECISION:',G16.7)
-201   FORMAT(1X,'EQUNOR (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION ABSOLUE :',G16.7)
 202   FORMAT(1X,'EQUNOR (BIEF) : ',
      &                     1I8,' ITERATIONS, ABSOLUTE PRECISION:',G16.7)
-103   FORMAT(1X,'EQUNOR (BIEF) : MAX D'' ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION RELATIVE:',G16.7)
 104   FORMAT(1X,'EQUNOR (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' RELATIVE PRECISION:',G16.7)
-203   FORMAT(1X,'EQUNOR (BIEF) : MAX D'' ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION ABSOLUE :',G16.7)
 204   FORMAT(1X,'EQUNOR (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' ABSOLUTE PRECISON:',G16.7)
 !

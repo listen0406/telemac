@@ -9,7 +9,7 @@
 ! BIEF   V8P0                                          21/08/2018
 !***********************************************************************
 !
-!brief    COMPUTES STRAIN RATE TENSOR NORM FOR SPALART 
+!brief    COMPUTES STRAIN RATE TENSOR NORM FOR SPALART
 !+               ALLMARAS TURBULENCE MODEL
 !code
 !+                   /
@@ -30,7 +30,7 @@
 !history  A. BOURGOIN & R. ATA
 !+        21/08/2016
 !+        V7P2
-!+   Creation 
+!+   Creation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE1          |-->| FIRST POINT OF TRIANGLES
@@ -111,7 +111,7 @@
         W2(IELEM) = FACT
         W3(IELEM) = FACT
 !
-      ENDDO ! IELEM 
+      ENDDO ! IELEM
 !
 !-----------------------------------------------------------------------
 !
@@ -119,18 +119,9 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMV,SV%NAME
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,201) IELMV,SV%NAME
-        IF (LNG.EQ.2) WRITE(LU,301)
-100     FORMAT(1X,'VC20AA (BIEF) :',/,
-     &         1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-200     FORMAT(1X,'DISCRETISATION DE V : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,101) IELMU,SU%NAME
+        WRITE(LU,201) IELMV,SV%NAME
+        WRITE(LU,301)
 101     FORMAT(1X,'VC20AA (BIEF) :',/,
      &         1X,'DISCRETIZATION OF U:',1I6,
      &         1X,'REAL NAME: ',A6)

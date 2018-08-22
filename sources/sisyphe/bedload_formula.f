@@ -319,9 +319,7 @@
       ! IV(ELSE) - ERROR  !
       ! ================= !
       ELSE
-        IF(LNG == 1) WRITE(LU,200) ICF
-        IF(LNG == 2) WRITE(LU,201) ICF
-200     FORMAT(1X,'TRANSP : FORMULE DE TRANSPORT INCONNUE :',1I6)
+        WRITE(LU,201) ICF
 201     FORMAT(1X,'TRANSP : TRANSPORT FORMULA UNKNOWN:',1I6)
         CALL PLANTE(1)
         STOP

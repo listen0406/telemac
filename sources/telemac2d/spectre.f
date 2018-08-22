@@ -66,16 +66,9 @@
         AFBGN=INT((TAFBGN-AT)/DT +1.D-6)
         AFEND=INT((TAFEND-AT)/DT +1.D-6)
         IF(AFEND.LE.AFBGN) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
-            WRITE(LU,*) 'BORNES EN TEMPS POUR L''ANALYSE DE FOURIER'
-            WRITE(LU,*) 'VERIFIER OU RENSEIGNER CE MOT-CLE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)
-            WRITE(LU,*) 'TIME RANGE FOR FOURIER ANALYSIS'
-            WRITE(LU,*) 'CHECK OR USE THIS KEY-WORD'
-          ENDIF
+          WRITE(LU,*)
+          WRITE(LU,*) 'TIME RANGE FOR FOURIER ANALYSIS'
+          WRITE(LU,*) 'CHECK OR USE THIS KEY-WORD'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -158,10 +151,7 @@
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
-            IF(LNG.EQ.1) WRITE(LU,*) 'ANALYSE DE LA PERIODE ',
-     &                                PERIAF(I), ' S :'
-            IF(LNG.EQ.2) WRITE(LU,*) 'ANALYSE OF PERIOD ',
-     &                                PERIAF(I), ' S :'
+            WRITE(LU,*) 'ANALYSE OF PERIOD ', PERIAF(I), ' S :'
             WRITE(LU,*) ' '
             WRITE(LU,90) 'NOM DE POINT', 'AMPLITUDE', 'PHASE'
             WRITE(LU,*) ' '
@@ -174,11 +164,10 @@
                   A=AMPL%ADR(I)%P%R(LIST_PTS(J))
                   B=PHAS%ADR(I)%P%R(LIST_PTS(J))
                 ENDIF
-!##>JR @ ADJOINTWARE: AVOID I/O OF ACTIVE FUNCTION RESULTS
+!               AD: AVOID I/O OF ACTIVE FUNCTION RESULTS
                 TMP1 = P_DMIN(A)+P_DMAX(A)
                 TMP2 = P_DMIN(B)+P_DMAX(B)
                 WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
-!##<JR @ ADJOINTWARE
               ELSE
                 WRITE(LU,100) NAME_PTS(J),
      &                        AMPL%ADR(I)%P%R(LIST_PTS(J)),

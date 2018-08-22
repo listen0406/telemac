@@ -100,12 +100,7 @@
       PSI1 = 0.0D0
       PSI2 = 0.0D0
       ALLOCATE(YESNO(NSEG),STAT=IER)
-      IF(IER.NE.0)THEN
-        IF(LNG.EQ.1)WRITE(LU,*)'FLUX_TCH: ERREUR D''ALLOCATION'
-        IF(LNG.EQ.2)WRITE(LU,*)'FLUX_TCH: ALLOCATION ERROR '
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(IER, "HYD_WAF:YESNO")
 !**************************************************************
 ! INITIALIZATION OF CE
       DO I=1,3
@@ -178,13 +173,8 @@
               HIJ = MIN(SL1-ZINT,H1)
               HJI = MIN(SL2-ZINT,H2)
             ELSE
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'HYD_HLLC: OPTION DE RECONSTRUCTION'
-                WRITE(LU,*) '          HYDROSTATIQUE NON IMPLEMENTEE'
-              ELSE
-                WRITE(LU,*) 'HYD_HLLC: OPTION OF HYDROSTATIC RECONS-'
-                WRITE(LU,*) '          TRUCTION NOT IMPLEMENTED YET'
-              ENDIF
+              WRITE(LU,*) 'HYD_HLLC: OPTION OF HYDROSTATIC RECONS-'
+              WRITE(LU,*) '          TRUCTION NOT IMPLEMENTED YET'
               CALL PLANTE(1)
               STOP
             ENDIF

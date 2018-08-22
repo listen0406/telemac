@@ -50,16 +50,14 @@
      &               COMM,IREQ,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_IREADI: ERREUR IN MPI_IRECV'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_IREADI: ERROR IN MPI_IRECV'
+        WRITE(LU,*) 'P_IREADI: ERROR IN MPI_IRECV'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
 #else
       BUFFER(1) = 0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IREADI VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_IREADI IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_IREADI IN ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

@@ -76,16 +76,9 @@
           IF(TRANSF_PLANE%I(IPLAN).EQ.3) ITRA=3
         ENDDO
         IF(ITRA.NE.TRANSF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TRANSF_ZCHAR :'
-            WRITE(LU,*) 'LE MOT-CLE TRANSFORMATION DU MAILLAGE'
-            WRITE(LU,*) 'DEVRAIT ETRE EGAL A ',ITRA,TRANSF
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TRANSF_ZCHAR:'
-            WRITE(LU,*) 'THE KEYWORD MESH TRANSFORMATION'
-            WRITE(LU,*) 'SHOULD BE EQUAL TO ',ITRA,TRANSF
-          ENDIF
+          WRITE(LU,*) 'TRANSF_ZCHAR:'
+          WRITE(LU,*) 'THE KEYWORD MESH TRANSFORMATION'
+          WRITE(LU,*) 'SHOULD BE EQUAL TO ',ITRA,TRANSF
           CALL PLANTE(1)
           STOP
         ENDIF

@@ -196,14 +196,8 @@
       ENDIF
 !
       IF(MAKEFLULIMEBE.AND..NOT.PRESENT(FLULIMEBE)) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POSITIVE_DEPTHS : '
-          WRITE(LU,*) 'ARGUMENT FLULIMEBE MANQUANT'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'POSITIVE_DEPTHS: '
-          WRITE(LU,*) 'MISSING ARGUMENT FLULIMEBE'
-        ENDIF
+        WRITE(LU,*) 'POSITIVE_DEPTHS: '
+        WRITE(LU,*) 'MISSING ARGUMENT FLULIMEBE'
         CALL PLANTE(1)
         STOP
       ELSEIF(PRESENT(FLULIMEBE)) THEN
@@ -227,16 +221,11 @@
      &                            NBOR,NPTFR,SMH,YASMH,PLUIE,RAIN,
      &                            OPTSOU,FLULIM,LIMPRO,HBOR,KDIR,INFO,
      &                            FLOPOINT,NAMECODE,NITMAX,MAKEFLULIM)
-        ELSE
-            IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OPTION INCONNUE DANS POSITIVE_DEPTHS : ',OPTION
-            ENDIF
-            IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN OPTION IN POSITIVE_DEPTHS: ',OPTION
-            ENDIF
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+      ELSE
+        WRITE(LU,*) 'UNKNOWN OPTION IN POSITIVE_DEPTHS: ',OPTION
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

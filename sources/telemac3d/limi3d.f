@@ -87,14 +87,8 @@
         ENDDO
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LIMI3D : FAUSSE CONDITION A LA LIMTE AU FOND'
-          WRITE(LU,*) '         VALEUR ',BC_BOTTOM,' INCONNUE'
-        ENDIF
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LIMI3D : BAD BOUNDARY CONDITION ON THE BOTTOM'
-          WRITE(LU,*) '         VALUE ',BC_BOTTOM,' UNKNOWN'
-        ENDIF
+        WRITE(LU,*) 'LIMI3D : BAD BOUNDARY CONDITION ON THE BOTTOM'
+        WRITE(LU,*) '         VALUE ',BC_BOTTOM,' UNKNOWN'
         CALL PLANTE(1)
         STOP
       ENDIF

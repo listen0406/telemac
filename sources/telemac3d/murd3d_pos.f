@@ -226,20 +226,11 @@
 !-----------------------------------------------------------------------
 !
       IF(OPTION.NE.1.AND.OPTION.NE.2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OPTION INCONNUE DANS MURD3D_POS : ',OPTION
-          WRITE(LU,*) 'OPTION 1 CHOISIE A LA PLACE'
-          WRITE(LU,*) 'POUR LE MOT-CLE :'
-          WRITE(LU,*) 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
-          WRITE(LU,*) 'OPTIONS POSSIBLES : 1 ET 2'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN OPTION IN MURD3D_POS: ',OPTION
-          WRITE(LU,*) 'OPTION 1 TAKEN INSTEAD'
-          WRITE(LU,*) 'FOR THE KEYWORD:'
-          WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF TRACERS'
-          WRITE(LU,*) 'AVAILABLE OPTIONS: 1 AND 2'
-        ENDIF
+        WRITE(LU,*) 'UNKNOWN OPTION IN MURD3D_POS: ',OPTION
+        WRITE(LU,*) 'OPTION 1 TAKEN INSTEAD'
+        WRITE(LU,*) 'FOR THE KEYWORD:'
+        WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF TRACERS'
+        WRITE(LU,*) 'AVAILABLE OPTIONS: 1 AND 2'
 !       CALL PLANTE(1)
 !       STOP
       ENDIF
@@ -914,11 +905,9 @@
 !-----------------------------------------------------------------------
 !
       IF(INFOR) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) SCHCF,NITER
-        IF(LNG.EQ.2) WRITE(LU,102) SCHCF,NITER
+        WRITE(LU,102) SCHCF,NITER
       ENDIF
 !
-101   FORMAT(1X,'MURD3D_POS SCHEMA : ',1I4,'  ',1I4,' ITERATIONS')
 102   FORMAT(1X,'MURD3D_POS SCHEME: ',1I4,'  ',1I4,' ITERATIONS')
 !
 !-----------------------------------------------------------------------

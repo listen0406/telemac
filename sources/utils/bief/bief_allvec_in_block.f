@@ -106,10 +106,8 @@
               NOM(IDEB+1:IDEB+1) = CHIFFRE(II/10)
               NOM(IDEB+2:IDEB+2) = CHIFFRE(II-10*(II/10))
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,*) 'PLUS DE 999 VECTEURS DEMANDES
-     &                                  DANS ALLVEC_IN_BLOCK'
-              IF(LNG.EQ.2) WRITE(LU,*) 'MORE THAN 999 VECTORS ASKED
-     &                                  IN ALLVEC_IN_BLOCK'
+              WRITE(LU,*) 'MORE THAN 999 VECTORS ASKED
+     &                     IN ALLVEC_IN_BLOCK'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -132,17 +130,10 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'BIEF_ALLVEC_IN_BLOCK :'
-          WRITE(LU,*) 'PLUS DE ',BLO%MAXBLOCK,' (',N,')'
-          WRITE(LU,*) 'VECTEURS DEMANDES, CHANGER MAXBLOCK DANS ALLBLO.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'BIEF_ALLVEC_IN_BLOCK:'
-          WRITE(LU,*) 'MORE THAN ',BLO%MAXBLOCK,'(',N,')'
-          WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
-          WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
-        ENDIF
+        WRITE(LU,*) 'BIEF_ALLVEC_IN_BLOCK:'
+        WRITE(LU,*) 'MORE THAN ',BLO%MAXBLOCK,'(',N,')'
+        WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
+        WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
         CALL PLANTE(1)
         STOP
 !

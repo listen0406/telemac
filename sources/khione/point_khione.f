@@ -59,7 +59,6 @@
 !      CALL BIEF_ALLVEC(1,TDEW,  'TDEW  ',IELMX,1,1,MESH)
 !      CALL BIEF_ALLVEC(1,VISBI,  'VISBI ',IELMX,1,1,MESH)
 !
-!###>  NOW CV_F REPLACED BY TR%ADR(IND_FC)
 !      CALL BIEF_ALLVEC(1,CV_F,  'CV_F  ',IELMX,1,1,MESH)
 !      CALL BIEF_ALLVEC(1,TW,  'TW    ',IELMX,1,1,MESH)
 !      CALL BIEF_ALLVEC(1,HTW,  'HTW   ',IELMX,1,1,MESH)
@@ -186,12 +185,7 @@
           CALL AD_GET_KHIONE(I,ADVAR%ADR(I)%P)
 !
           IF( J.GT.MAXVAR ) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'POINT : TROP DE DERIVEES A IMPRIMER'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
-            ENDIF
+            WRITE(LU,*) 'POINT : TOO MANY DERIVATIVES TO PRINT OUT'
             CALL PLANTE(1)
             STOP
           ENDIF

@@ -116,12 +116,7 @@
 !-----------------------------------------------------------------------
 !
       IF(NCSIZE.GT.1) THEN
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'DERIVES LAGRANGIENNES NON PROGRAMMEES EN PARALLELE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'LAGRANGIAN DRIFTS NOT PROGRAMMED IN PARALLEL'
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -165,12 +160,7 @@
 !
           ELSE
 !
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) IELM,' : ELEMENT NON PREVU DANS DERLAG'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) IELM,': ELEMENT NOT IMPLEMENTED IN DERLAG'
-            ENDIF
+            WRITE(LU,*) IELM,': ELEMENT NOT IMPLEMENTED IN DERLAG'
             CALL PLANTE(1)
             STOP
 !

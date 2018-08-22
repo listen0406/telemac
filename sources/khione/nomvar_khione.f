@@ -45,7 +45,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
         TEXTE (1 ) = 'SOLRAD CLEAR SKY[SI]            '
         TEXTE (2 ) = 'SOLRAD CLOUDY   [SI]            '

@@ -255,12 +255,7 @@
             ENDIF
           ENDIF
         ENDDO
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ATTENTION TOUTES LES COUCHES SONT VIDES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'BEWARE, ALL LAYERS ARE EMPTY'
-        ENDIF
+        WRITE(LU,*) 'BEWARE, ALL LAYERS ARE EMPTY'
         CALL PLANTE(1)
 !       STOP
 10      CONTINUE

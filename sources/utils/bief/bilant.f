@@ -207,46 +207,32 @@
 !     PRINTOUTS FOR THE TRACER
 !
         WRITE(LU,*)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) '                      BILAN DE QUANTITE DE ',
-     &    TRIM(NAMETRAC(1:16)),
-     &                       ' (UNITE : ',TRIM(NAMETRAC(17:32)),' * M3)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) '                           BALANCE OF ',
+        WRITE(LU,*) '                           BALANCE OF ',
      &    TRIM(NAMETRAC(1:16)),' (UNIT: ',TRIM(NAMETRAC(17:32)),' * M3)'
-        ENDIF
 !
         IF(LT.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,1090) MASTR0
-          IF(LNG.EQ.2) WRITE(LU,2090) MASTR0
+          WRITE(LU,2090) MASTR0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,1160) MASTR1,MASTR2
-          IF(LNG.EQ.2) WRITE(LU,2160) MASTR1,MASTR2
+          WRITE(LU,2160) MASTR1,MASTR2
           IF(NFRLIQ.GT.0) THEN
             DO IFRLIQ=1,NFRLIQ
-              IF(LNG.EQ.1) WRITE(LU,1110) IFRLIQ,-FLT_BOUND(IFRLIQ)
-              IF(LNG.EQ.2) WRITE(LU,2110) IFRLIQ,-FLT_BOUND(IFRLIQ)
+              WRITE(LU,2110) IFRLIQ,-FLT_BOUND(IFRLIQ)
             ENDDO
           ENDIF
           IF(ABS(MASSOU).GT.1.D-8) THEN
-            IF(LNG.EQ.1) WRITE(LU,1113) MASSOU
-            IF(LNG.EQ.2) WRITE(LU,2113) MASSOU
+            WRITE(LU,2113) MASSOU
           ENDIF
           IF(ABS(MASRAI).GT.1.D-8) THEN
-            IF(LNG.EQ.1) WRITE(LU,1166) MASRAI
-            IF(LNG.EQ.2) WRITE(LU,2166) MASRAI
+            WRITE(LU,2166) MASRAI
           ENDIF
-          IF(LNG.EQ.1) WRITE(LU,1165) ERREUT
-          IF(LNG.EQ.2) WRITE(LU,2165) ERREUT
+          WRITE(LU,2165) ERREUT
 !         ABS BECAUSE THE MASS OF A TRACER CAN BE NEGATIVE
 !         EXAMPLE : VORTICITY
           DENOM = MAX(ABS(MASTR1),ABS(MASTR2),ABS(FLUXT*DT),
      &                ABS(MASRAI),ABS(MASSOU))
           IF(DENOM.GT.1.D-8) THEN
             ERREUT = ERREUT / DENOM
-            IF(LNG.EQ.1) WRITE(LU,1120) ERREUT
-            IF(LNG.EQ.2) WRITE(LU,2120) ERREUT
+            WRITE(LU,2120) ERREUT
           ENDIF
         ENDIF
 !
@@ -259,37 +245,20 @@
       IF(LT.EQ.NIT) THEN
 !
         WRITE(LU,*)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) '                BILAN FINAL DE QUANTITE DE ',
-     &    TRIM(NAMETRAC(1:16)),
-     &                       ' (UNITE : ',TRIM(NAMETRAC(17:32)),' * M3)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) '                     FINAL BALANCE OF ',
+        WRITE(LU,*) '                     FINAL BALANCE OF ',
      &    TRIM(NAMETRAC(1:16)),' (UNIT: ',TRIM(NAMETRAC(17:32)),' * M3)'
-        ENDIF
 !
         PERDUE = MASTR0+MASTEN+MASBOR+MASTOU+MASTRAIN-MASTR2
         DENOM = MAX(ABS(MASTR0),ABS(MASTR2),ABS(MASTEN),
      &              ABS(MASTOU),ABS(MASTRAIN))
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1160) MASTR0,MASTR2
-          IF(ABS(MASTEN).GT.1.D-8) WRITE(LU,1161) MASTEN
-          IF(ABS(MASTOU).GT.1.D-8) WRITE(LU,1164) MASTOU
-          IF(ABS(MASTRAIN).GT.1.D-8) WRITE(LU,1166) MASTRAIN
-          WRITE(LU,1165) PERDUE
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,2160) MASTR0,MASTR2
-          IF(ABS(MASTEN).GT.1.D-8) WRITE(LU,2161) MASTEN
-          IF(ABS(MASTOU).GT.1.D-8) WRITE(LU,2164) MASTOU
-          IF(ABS(MASTRAIN).GT.1.D-8) WRITE(LU,2166) MASTRAIN
-          WRITE(LU,2165) PERDUE
-        ENDIF
+        WRITE(LU,2160) MASTR0,MASTR2
+        IF(ABS(MASTEN).GT.1.D-8) WRITE(LU,2161) MASTEN
+        IF(ABS(MASTOU).GT.1.D-8) WRITE(LU,2164) MASTOU
+        IF(ABS(MASTRAIN).GT.1.D-8) WRITE(LU,2166) MASTRAIN
+        WRITE(LU,2165) PERDUE
         IF(DENOM.GT.1.D-8) THEN
           RELATI = PERDUE / DENOM
-          IF(LNG.EQ.1) WRITE(LU,1120) RELATI
-          IF(LNG.EQ.2) WRITE(LU,2120) RELATI
+          WRITE(LU,2120) RELATI
         ENDIF
         WRITE(LU,*)
 !
@@ -301,23 +270,11 @@
 !
 !  FORMATS :
 !
-1090  FORMAT(  5X,'QUANTITE INITIALE DE TRACEUR :',G16.7)
 2090  FORMAT(  5X,'INITIAL QUANTITY OF TRACER   :',G16.7)
-1110  FORMAT(  5X,'FRONTIERE ',1I3,' FLUX :           ',G16.7,
-     &          ' ( >0 : ENTRANT  <0 : SORTANT )')
-1113  FORMAT(  5X,'QUANTITE CREEE PAR TERME SOURCE   :  ' , G16.7 )
 2110  FORMAT(  5X,'BOUNDARY ',1I3,' FLUX:         ',G16.7,
      &          ' ( >0 : ENTERING  <0 : EXITING )')
 2113  FORMAT(  5X,'QUANTITY CREATED BY SOURCE TERM   :   ' , G16.7 )
-1120  FORMAT(  5X,'ERREUR RELATIVE                   : ',G16.7)
 2120  FORMAT(  5X,'RELATIVE ERROR                    : ',G16.7)
-1160  FORMAT(/,5X,'QUANTITE INITIALE                 : ',G16.7,
-     &       /,5X,'QUANTITE FINALE                   : ',G16.7)
-1161  FORMAT(  5X,'QUANTITE ENTREE AUX FRONT. LIQUID.: ',G16.7,
-     &            '  ( SI <0 QUANTITE SORTIE )')
-1164  FORMAT(  5X,'QUANTITE CREEE PAR TERME SOURCE   : ',G16.7)
-1166  FORMAT(  5X,'QUANTITE APPORTEE PAR LA PLUIE    : ',G16.7)
-1165  FORMAT(  5X,'QUANTITE TOTALE PERDUE            : ',G16.7)
 2160  FORMAT(/,5X,'INITIAL QUANTITY                  : ',G16.7,
      &       /,5X,'FINAL QUANTITY                    : ',G16.7)
 2161  FORMAT(  5X,'QUANTITY ENTERED THROUGH LIQ. BND.: ',G16.7,

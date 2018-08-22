@@ -2,12 +2,12 @@
                         SUBROUTINE PREDIF
 !                       *****************
 !
-     &(CX    , CY    , CT    , DT    , TETA  , COSTET, SINTET, 
+     &(CX    , CY    , CT    , DT    , TETA  , COSTET, SINTET,
      & FREQ  , IKLE2 , IFABOR, TRA01 , SHP   , SHZ   , ELT   ,
      & ETA   , DEPTH , DZX   , DZY   , XK    , CG    , ITR01 ,
      & NPOIN3, NPOIN2, NELEM2, NPLAN , NF    , COURAN,
      & SPHE  , PROINF, A     , DFREQ , F     , CCG   , DIV   ,
-     & DELTA , DDX   , DDY   , EPS   , NBOR  , NPTFR , XKONPT, 
+     & DELTA , DDX   , DDY   , EPS   , NBOR  , NPTFR , XKONPT,
      & RX    , RY    , RXX   , RYY   , NEIGB , NB_CLOSE,DIFFRA,MAXNSP,
      & FLTDIF, MESH3D, MESH  , IELM3 , TB    , ISUB  , SIKLE2)
 !
@@ -202,26 +202,14 @@
 !
 !   IN A RELATIVE REFERENCE SYSTEM => ADVECTION IN 4D
 !   IT IS NO LONGER POSSIBLE TO SEPARATE THE FREQUENCIES OUT
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : LA DIFFRACTION N''EST PAS '
-          WRITE(LU,*) ' PRISE EN COMPTE EN PRESENCE D''UN     '
-          WRITE(LU,*) ' COURANT OU D''UNE HAUTEUR D''EAU      '
-          WRITE(LU,*) ' VARIABLE                              '
-          WRITE(LU,*) ' IL FAUT CHOISIR ENTRE LE COURANT      '
-          WRITE(LU,*) ' ET LA DIFFRACTION                     '
-          WRITE(LU,*) '***************************************'
-        ELSE
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
-          WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OR VARYING   '
-          WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
-          WRITE(LU,*) ' ONE HAS TO CHOOSE BETWEEN CURRENT AND '
-          WRITE(LU,*) ' DIFFRACTION                           '
-          WRITE(LU,*) '***************************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '***************************************'
+        WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
+        WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OR VARYING   '
+        WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
+        WRITE(LU,*) ' ONE HAS TO CHOOSE BETWEEN CURRENT AND '
+        WRITE(LU,*) ' DIFFRACTION                           '
+        WRITE(LU,*) '***************************************'
         CALL PLANTE(1)
         STOP
 !

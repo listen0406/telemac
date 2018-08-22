@@ -59,7 +59,7 @@
       IF( ITRAC.EQ.0 ) THEN
         MTRAC = MTRAC + 1
         ITRAC = MTRAC
-        IF(LNG.EQ.1)THEN
+        IF(LNG.EQ.LNG_FR)THEN
           NAMETRAC(ITRAC) = NAME1 // UNIT0
         ELSE
           NAMETRAC(ITRAC) = NAME2 // UNIT0

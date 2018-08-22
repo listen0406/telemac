@@ -217,10 +217,7 @@
       CHARACTER(LEN=8) :: FFORMAT
       INTEGER :: FILE_ID, IREC
       LOGICAL OKX,OKY,OKC
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA DEJALU /.FALSE./
       LOGICAL :: DEJALU = .FALSE.
-!##< SEB @ HRW
 !
       INTRINSIC SQRT,MAX,ACOS
 !
@@ -374,12 +371,7 @@
      &                         CN,ZF,ZFSLOP,RAIN_HDUR,T2D_FILES,T2DFO2,
      &                         NPOIN,MASKEL,MSK,IELM1,MESH)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,221)
-            IF(LNG.EQ.2) WRITE(LU,222)
-221         FORMAT(1X,'PROSOU_FV : MODELE PLUIE-DEBIT NON IMPLEMENTE',/,
-     &             1X,'         LES OPTIONS DISPONIBLES SONT :',/,
-     &             1X,'         0 : PAS D''INFILTRATION',/,
-     &             1X,'         1 : MODELE SCS CN')
+            WRITE(LU,222)
 222         FORMAT(1X,'PROSOU_FV : RUNOFF MODEL NOT IMPLEMENTED YET',/,
      &             1X,'         AVAILABLE OPTIONS ARE:',/,
      &             1X,'         0 : NO INFILTRATION',/,
@@ -390,11 +382,7 @@
           ENDIF
         ELSE
           IF(RUNOFFOPT.EQ.1) THEN
-            IF(LNG.EQ.1) WRITE(LU,223)
-            IF(LNG.EQ.2) WRITE(LU,224)
-223         FORMAT(1X,'PROSOU_FV : LE MODELE PLUIE-DEBIT SCS CN',/,
-     &             1X,'          NECESSITE D''ACTIVER L''OPTION',/,
-     &             1X,'          BANCS DECOUVRANTS')
+            WRITE(LU,224)
 224         FORMAT(1X,'PROSOU_FV: TIDAL FLATS  MUST BE ACTIVATED',/,
      &             1X,'            WITH SCS CN RUNOFF MODEL')
 !
@@ -427,8 +415,7 @@
               IF(OPTSOU.EQ.1) THEN
 !               LINEAR VERSION NOT COMPATIBLE WITH FV
 !               SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
-                IF(LNG.EQ.1) WRITE(LU,322)
-                IF(LNG.EQ.2) WRITE(LU,323)
+                WRITE(LU,323)
                 CALL PLANTE(1)
                 STOP
               ELSE
@@ -466,8 +453,7 @@
                 IF(OPTSOU.EQ.1) THEN
 !                LINEAR VERSION NOT COMPATIBLE WITH FV
 !                 SMH%R(IR)=SMH%R(IR)+DSCE(I)*UNSV2D%R(IR)
-                  IF(LNG.EQ.1) WRITE(LU,322)
-                  IF(LNG.EQ.2) WRITE(LU,323)
+                  WRITE(LU,323)
                   CALL PLANTE(1)
                   STOP
                 ELSE
@@ -512,8 +498,7 @@
             IF(OPTSOU.EQ.1) THEN
 !             LINEAR VERSION NOT COMAPTIBLE WITH FV
 !             SMH%R(IR)=SMH%R(IR)-DBUS(I)*UNSV2D%R(IR)
-              IF(LNG.EQ.1) WRITE(LU,322)
-              IF(LNG.EQ.2) WRITE(LU,323)
+              WRITE(LU,323)
               CALL PLANTE(1)
               STOP
             ELSE
@@ -528,8 +513,7 @@
             IF(OPTSOU.EQ.1) THEN
 !             LINEAR VERSION NOT COMAPTIBLE WITH FV
 !             SMH%R(IR)=SMH%R(IR)-DBUS(I)*UNSV2D%R(IR)
-              IF(LNG.EQ.1) WRITE(LU,322)
-              IF(LNG.EQ.2) WRITE(LU,323)
+              WRITE(LU,323)
               CALL PLANTE(1)
               STOP
             ELSE
@@ -638,11 +622,7 @@
      &                         VARCLA(I)(1:16),VARCL%ADR(I)%P%R, NPOIN,
      &                          ERR,RECORD=IREC,TIME_RECORD=ATH)
                 IF(ERR.NE.0) THEN
-                  IF(LNG.EQ.1) WRITE(LU,7) VARCLA(I)(1:16)
-                  IF(LNG.EQ.2) WRITE(LU,8) VARCLA(I)(1:16)
-7               FORMAT(1X,'PROSOU : VARIABLE CLANDESTINE :',/,1X,A16,/,
-     &                 1X,'         NON TROUVEE',/,1X,
-     &                    '         DANS LE FICHIER DE HOULE')
+                  WRITE(LU,8) VARCLA(I)(1:16)
 8               FORMAT(1X,'PROSOU : CLANDESTINE VARIABLE:',/,1X,A16,/,
      &                 1X,'         NOT FOUND',/,1X,
      &                    '         IN THE WAVE RESULTS FILE')
@@ -653,21 +633,14 @@
             ENDIF
 !
           IF(.NOT.OKX.OR..NOT.OKY) THEN
-            IF(LNG.EQ.1) WRITE(LU,5)
-            IF(LNG.EQ.2) WRITE(LU,6)
-5           FORMAT(1X,'PROSOU : FORCE FX OU FY NON TROUVES',/,1X,
-     &                '         DANS LE FICHIER DE HOULE')
+            WRITE(LU,6)
 6           FORMAT(1X,'PROSOU: FORCE FX OR FY NOT FOUND',/,1X,
      &                '         IN THE WAVE RESULTS FILE')
             CALL PLANTE(1)
             STOP
           ENDIF
           IF(NP.NE.NPOIN) THEN
-            IF(LNG.EQ.1) WRITE(LU,95)
-            IF(LNG.EQ.2) WRITE(LU,96)
- 95         FORMAT(1X,'PROSOU : SIMULATION DES COURANTS DE HOULE.',/,
-     &             1X,'LES MAILLAGES HOULE ET COURANTS SONT ',/,
-     &             1X,'DIFFERENTS : PAS POSSIBLE POUR LE MOMENT.')
+            WRITE(LU,96)
  96         FORMAT(1X,'PROSOU: WAVE DRIVEN CURRENTS MODELLING.',/,
      &             1X,'WAVE AND CURRENT MODELS MESHES ARE ',/,
      &             1X,'DIFFERENT : NOT POSSIBLE AT THE MOMENT.')
@@ -676,10 +649,7 @@
             STOP
           ENDIF
 !         WRITES OUT TO THE LISTING
-          IF(LNG.EQ.1) WRITE(LU,115) ATH
-          IF(LNG.EQ.2) WRITE(LU,116) ATH
-115       FORMAT(1X,/,1X,'PROSOU : COURANTS DE HOULE',/,
-     &                1X,'         LECTURE AU TEMPS ',F10.3,/)
+          WRITE(LU,116) ATH
 116       FORMAT(1X,/,1X,'PROSOU: WAVE DRIVEN CURRENTS MODELLING',/,
      &                1X,'         READING FILE AT TIME ',F10.3,/)
           IF(IELMU.NE.IELM1) THEN

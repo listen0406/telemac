@@ -387,12 +387,9 @@
 !         ERROR ON THE COLUMN ELEMENT
 !.......................................................................
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -424,12 +421,9 @@
 !         ERROR ON THE COLUMN ELEMENT
 !.......................................................................
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -472,12 +466,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -506,12 +497,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -539,12 +527,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -572,12 +557,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -593,10 +575,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -656,12 +636,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -695,12 +672,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -742,12 +716,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -798,12 +769,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -834,12 +802,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -855,10 +820,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -897,12 +860,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -936,12 +896,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -983,12 +940,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1004,10 +958,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1045,12 +997,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1084,12 +1033,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1128,12 +1074,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1166,12 +1109,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1204,12 +1144,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1225,10 +1162,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1271,12 +1206,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1311,12 +1243,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1359,12 +1288,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1394,12 +1320,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1428,12 +1351,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1443,10 +1363,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1485,12 +1403,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1541,12 +1456,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1581,12 +1493,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1625,12 +1534,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1668,16 +1574,12 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
-!<<<<
 !-----------------------------------------------------------------------
 !       P1 SEGMENT ROW ELEMENT
         ELSEIF(IELM1.EQ.1) THEN
@@ -1702,18 +1604,13 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
 !
-!-----------------------------------------------------------------------
-!<<<<
 !-----------------------------------------------------------------------
 !       P2 SEGMENT ROW ELEMENT
         ELSEIF(IELM1.EQ.2) THEN
@@ -1740,12 +1637,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1773,12 +1667,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1815,12 +1706,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1835,10 +1723,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1883,12 +1769,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1927,12 +1810,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1975,12 +1855,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1996,10 +1873,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2083,12 +1958,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2136,12 +2008,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2169,12 +2038,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2201,12 +2067,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2220,10 +2083,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2277,12 +2138,9 @@
 !-----------------------------------------------------------------------
 !
 !         ELSE
-!           IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-!           IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-!           IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-!           IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-!           IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-!           IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+!           WRITE(LU,1001) FORMUL
+!           WRITE(LU,2001) IELM1
+!           WRITE(LU,3001) IELM2
 !           CALL PLANTE(1)
 !           STOP
 !         ENDIF
@@ -2298,10 +2156,8 @@
 !-----------------------------------------------------------------------
 !
 !       ELSE
-!         IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-!         IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-!         IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-!         IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+!         WRITE(LU,1001) FORMUL
+!         WRITE(LU,2001) IELM1
 !         CALL PLANTE(1)
 !         STOP
 !       ENDIF
@@ -2355,12 +2211,9 @@
 !-----------------------------------------------------------------------
 !
 !         ELSE
-!           IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-!           IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-!           IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-!           IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-!           IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-!           IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+!           WRITE(LU,1001) FORMUL
+!           WRITE(LU,2001) IELM1
+!           WRITE(LU,3001) IELM2
 !           CALL PLANTE(1)
 !           STOP
 !         ENDIF
@@ -2376,10 +2229,8 @@
 !-----------------------------------------------------------------------
 !
 !       ELSE
-!         IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-!         IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-!         IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-!         IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+!         WRITE(LU,1001) FORMUL
+!         WRITE(LU,2001) IELM1
 !         CALL PLANTE(1)
 !         STOP
 !       ENDIF
@@ -2414,12 +2265,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2434,10 +2282,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2524,12 +2370,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2577,12 +2420,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2598,10 +2438,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2692,12 +2530,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2746,12 +2581,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2767,10 +2599,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2834,12 +2664,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2885,12 +2712,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2945,12 +2769,9 @@
 !-----------------------------------------------------------------------
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2966,10 +2787,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -3023,12 +2842,9 @@
 !.......................................................................
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -3060,12 +2876,9 @@
 !.......................................................................
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -3075,10 +2888,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -3113,12 +2924,9 @@
 !.......................................................................
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -3128,10 +2936,8 @@
 !-----------------------------------------------------------------------
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -3169,12 +2975,9 @@
 !         ERROR ON THE COLUMN ELEMENT
 !.......................................................................
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -3214,12 +3017,9 @@
 !.......................................................................
 !
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-            IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-            IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-            IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-            IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+            WRITE(LU,1001) FORMUL
+            WRITE(LU,2001) IELM1
+            WRITE(LU,3001) IELM2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -3230,10 +3030,8 @@
 !
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -3244,19 +3042,15 @@
 !     ERROR: TYPE OF MATRIX NOT IMPLEMENTED
 !=======================================================================
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+        WRITE(LU,1001) FORMUL
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-1000  FORMAT(1X,'MATRIY (BIEF) : MATRICE NON PREVUE : ',A16)
 1001  FORMAT(1X,'MATRIY (BIEF) : MATRIX NOT IMPLEMENTED:',A16)
-2000  FORMAT(1X,'                POUR IELM1 = ',1I6)
 2001  FORMAT(1X,'                FOR IELM1 = ',1I6)
-3000  FORMAT(1X,'                ET IELM2 = ',1I6)
 3001  FORMAT(1X,'                AND IELM2 = ',1I6)
 !
 !-----------------------------------------------------------------------

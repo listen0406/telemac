@@ -83,8 +83,7 @@
       RETURN
 #else
       RECV_BUFFER(1)%MYPID=0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE  P_MPI_ALLTOALLV  VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_ALLTOALLV VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_ALLTOALLV VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

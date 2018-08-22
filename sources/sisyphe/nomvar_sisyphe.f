@@ -117,14 +117,8 @@
       ADD=27+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY
 !
       IF(ADD.GT.MAXVAR) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMVAR_SISYPHE : MAXVAR DOIT VALOIR AU MOINS ',
-     &                ADD
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'NOMVAR_SISYPHE: MAXVAR SHOULD BE AT LEAST ',
-     &                ADD
-        ENDIF
+        WRITE(LU,*) 'NOMVAR_SISYPHE: MAXVAR SHOULD BE AT LEAST ',
+     &              ADD
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -225,7 +219,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
 !       ENGLISH VERSION
 !

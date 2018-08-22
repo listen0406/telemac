@@ -37,8 +37,7 @@
 !-----------------------------------------------------------------------
 !
 #  ifdef COMPAD
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_DSUMERR : PAS ENCORE IMPLEMENTEE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_DSUMERR: NOT YET IMPLEMENTED'
+        WRITE(LU,*) 'P_DSUMERR: NOT YET IMPLEMENTED'
         CALL PLANTE(1)
         STOP
 #  else
@@ -53,16 +52,14 @@
       DEALLOCATE(ALL_PARTIAL_SUM)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_DSUMERR: ERREUR DANS MPI_ALLGATHER'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_DSUMERR: ERROR IN MPI_ALLGATHER'
+        WRITE(LU,*) 'P_DSUMERR: ERROR IN MPI_ALLGATHER'
         WRITE(LU,*) 'MPI ERROR: ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_DSUM VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_DSUM IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_DSUM IN ITS VOID VERSION'
 !
       P_DSUMERR=PARTIAL(1)
 #endif

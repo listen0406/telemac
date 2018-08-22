@@ -49,7 +49,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'WAVE HEIGHT     M               '
       TEXTE (2 ) = 'WAVE PHASE      RAD             '

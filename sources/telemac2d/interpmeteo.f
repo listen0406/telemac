@@ -79,16 +79,9 @@
 !
       IF (.NOT.DEJA_IPM) THEN
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'====================================='
-          WRITE(LU,*)'DEBUT DE LECTURE DU FICHIER D''ENTREE'
-          WRITE(LU,*)'====================================='
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)'=================================='
-          WRITE(LU,*)'BEGINNING OF READING OF INPUT FILE'
-          WRITE(LU,*)'=================================='
-        ENDIF
+        WRITE(LU,*)'=================================='
+        WRITE(LU,*)'BEGINNING OF READING OF INPUT FILE'
+        WRITE(LU,*)'=================================='
 !
         REWIND NFO
 !
@@ -104,10 +97,8 @@
 !
 !  READS VARIABLES AND FILLS IN TABENT_IPM ARRAY
 !
-!##>JR @ ADJOINTWARE: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
+!       AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
  100    READ(NFO,*,END=20) ( DUMMY_IPM(J), J=1, NINPUTVAR )
-! 100    READ(NFO,*,END=20) DUMMY_IPM(1:NINPUTVAR)
-!##<JR @ ADJOINTWARE
         NBENR_IPM = NBENR_IPM + 1
         GO TO 100
 !
@@ -130,28 +121,16 @@
 !  READS VARIABLES AND FILLS IN TABENT_IPM ARRAY
 !
         DO I=1,NBENR_IPM
-!##>JR @ ADJOINTWARE: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
+!         AD: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
           READ(NFO,*) ( TABENT_IPM(I,J),  J=1, NINPUTVAR )
-!          READ(NFO,*)TABENT_IPM(I,1:NINPUTVAR)
-!##<JR @ ADJOINTWARE
         ENDDO
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'======================================='
-          WRITE(LU,*)'  FIN DE LECTURE DU FICHIER D''ENTREE  '
-          WRITE(LU,*)'     IL Y A ',NBENR_IPM,' ENREGISTREMENTS  '
-          WRITE(LU,*)'  DE T = ',TABENT_IPM(1,1), ' A  = ',
-     &               TABENT_IPM(NBENR_IPM,1),' SECONDES '
-          WRITE(LU,*)'======================================='
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)'======================================='
-          WRITE(LU,*)'  END OF READING OF INPUT DATA         '
-          WRITE(LU,*)'  THERE ARE ',NBENR_IPM,' RECORDS          '
-          WRITE(LU,*)'  FROM T = ',TABENT_IPM(1,1), ' TO = ',
-     &               TABENT_IPM(NBENR_IPM,1),' SECONDS '
-          WRITE(LU,*)'======================================='
-        ENDIF
+        WRITE(LU,*)'======================================='
+        WRITE(LU,*)'  END OF READING OF INPUT DATA         '
+        WRITE(LU,*)'  THERE ARE ',NBENR_IPM,' RECORDS          '
+        WRITE(LU,*)'  FROM T = ',TABENT_IPM(1,1), ' TO = ',
+     &             TABENT_IPM(NBENR_IPM,1),' SECONDS '
+        WRITE(LU,*)'======================================='
 !
 !  FILLS IN WITH X AND Y COMPONENTS OF WIND VELOCITY
 !
@@ -180,37 +159,18 @@
         IF(AT.LT.TABENT_IPM(POSTAB_IPM,1))   POSTAB_IPM = POSTAB_IPM - 1
         IF(AT.GE.TABENT_IPM(POSTAB_IPM+1,1)) POSTAB_IPM = POSTAB_IPM + 1
         IF(POSTAB_IPM.GT.NBENR_IPM) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'ATTENTION : LE TEMPS DU CALCUL AT = ', AT
-            WRITE(LU,*)'EST SUPERIEUR AU TEMPS MAXIMUM DE VOTRE FICHIER'
-            WRITE(LU,*)'DE DONNEES D''ENTREE T = ',
-     &                  TABENT_IPM(NBENR_IPM,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
-            WRITE(LU,*)'IS BIGGER THAN MAXIMUM TIME IN YOUR INPUT DATA '
-            WRITE(LU,*)'FILE T = ', TABENT_IPM(NBENR_IPM,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
+          WRITE(LU,*)'==============================================='
+          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
+          WRITE(LU,*)'IS BIGGER THAN MAXIMUM TIME IN YOUR INPUT DATA '
+          WRITE(LU,*)'FILE T = ', TABENT_IPM(NBENR_IPM,1)
+          WRITE(LU,*)'==============================================='
           CALL PLANTE(1)
         ELSEIF(POSTAB_IPM.LT.1) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'ATTENTION : LE TEMPS DU CALCUL AT = ', AT
-            WRITE(LU,*)'EST INFERIEUR AU TEMPS MINIMUM DE VOTRE FICHIER'
-            WRITE(LU,*)'DE DONNEES D''ENTREE T = ', TABENT_IPM(1,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
-            WRITE(LU,*)'IS LOWER THAN MINIMUM TIME IN YOUR INPUT DATA '
-            WRITE(LU,*)'FILE T = ', TABENT_IPM(1,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
+          WRITE(LU,*)'==============================================='
+          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
+          WRITE(LU,*)'IS LOWER THAN MINIMUM TIME IN YOUR INPUT DATA '
+          WRITE(LU,*)'FILE T = ', TABENT_IPM(1,1)
+          WRITE(LU,*)'==============================================='
           CALL PLANTE(1)
         ENDIF
         GO TO 120

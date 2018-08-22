@@ -58,9 +58,7 @@
      &                    NPOINATM,IERR)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: GET_MESH_NPOIN")
       IF(NPOINATM.NE.NPOIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) "READ_BIN_2D : ",
-     &              "LE FICHIER NE CONTIENT PAS LE BON NOMBRE DE POINTS"
-        IF(LNG.EQ.2) WRITE(LU,*) "READ_BIN_2D: ",
+        WRITE(LU,*) "READ_BIN_2D: ",
      &              "INCORRECT NUMBER OF POINTS IN THE FILE"
         CALL PLANTE(1)
         STOP

@@ -39,14 +39,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LISTING DE ',trim(CODE),
-     &                         REPEAT('-',78)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LISTING OF ',trim(CODE),
-     &                         REPEAT('-',78)
-      ENDIF
+      WRITE(LU,*) 'LISTING OF ',TRIM(CODE), REPEAT('-',78)
 !
       IF(CODE(1:7).EQ."ARTEMIS") THEN
         WRITE(LU,1) VERSION

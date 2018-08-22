@@ -170,13 +170,8 @@
         ENDDO
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-           WRITE(LU,*) 'MAJZZ: ERREUR: COEFFICIENT DE NEWMARK DOIT ...'
-           WRITE(LU,*) '... ETRE ENTRE 0 ET 1: ',GAMMA
-        ELSEIF(LNG.EQ.2) THEN
-           WRITE(LU,*) 'MAJZZ: ERROR:NEWMARK COEFFICIENT MUST...'
-           WRITE(LU,*) '... BE BETWEEN 0 AND 1: ',GAMMA
-        ENDIF
+         WRITE(LU,*) 'MAJZZ: ERROR:NEWMARK COEFFICIENT MUST...'
+         WRITE(LU,*) '... BE BETWEEN 0 AND 1: ',GAMMA
         CALL PLANTE(1)
         STOP
       ENDIF

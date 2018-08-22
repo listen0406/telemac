@@ -172,26 +172,10 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,400) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,500) IELMV,SV%NAME
-        IF (LNG.EQ.1) WRITE(LU,600)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,401) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,501) IELMV,SV%NAME
-        IF (LNG.EQ.2) WRITE(LU,601)
-100     FORMAT(1X,'VC19AA (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-200     FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'DISCRETISATION DE H : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-400     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-500     FORMAT(1X,'DISCRETISATION DE V : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-600     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,101) IELMF,SF%NAME
+        WRITE(LU,401) IELMU,SU%NAME
+        WRITE(LU,501) IELMV,SV%NAME
+        WRITE(LU,601)
 101     FORMAT(1X,'VC19AA (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)
@@ -323,18 +307,12 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMG,SG%NAME
-        IF (LNG.EQ.1) WRITE(LU,300) IELMH,SH%NAME
-        IF (LNG.EQ.1) WRITE(LU,400) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,500) IELMV,SV%NAME
-        IF (LNG.EQ.1) WRITE(LU,600)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,201) IELMG,SG%NAME
-        IF (LNG.EQ.2) WRITE(LU,301) IELMH,SH%NAME
-        IF (LNG.EQ.2) WRITE(LU,401) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,401) IELMV,SV%NAME
-        IF (LNG.EQ.2) WRITE(LU,601)
+        WRITE(LU,101) IELMF,SF%NAME
+        WRITE(LU,201) IELMG,SG%NAME
+        WRITE(LU,301) IELMH,SH%NAME
+        WRITE(LU,401) IELMU,SU%NAME
+        WRITE(LU,401) IELMV,SV%NAME
+        WRITE(LU,601)
         CALL PLANTE(1)
         STOP
 !
@@ -442,14 +420,10 @@
         ENDDO
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMG,SG%NAME
-        IF (LNG.EQ.1) WRITE(LU,300) IELMH,SH%NAME
-        IF (LNG.EQ.1) WRITE(LU,600)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,201) IELMG,SG%NAME
-        IF (LNG.EQ.2) WRITE(LU,301) IELMH,SH%NAME
-        IF (LNG.EQ.2) WRITE(LU,601)
+        WRITE(LU,101) IELMF,SF%NAME
+        WRITE(LU,201) IELMG,SG%NAME
+        WRITE(LU,301) IELMH,SH%NAME
+        WRITE(LU,601)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -458,10 +432,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,2000) FORMUL
-1000    FORMAT(1X,'VC19AA (BIEF) :',/,
-     &         1X,'FORMULE : ',A16,' NON PREVUE')
+        WRITE(LU,2000) FORMUL
 2000    FORMAT(1X,'VC19AA (BIEF):',/,
      &         1X,'FORMULA: ',A16,' UNEXPECTED')
         CALL PLANTE(1)

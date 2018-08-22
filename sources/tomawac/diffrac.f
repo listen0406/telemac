@@ -147,21 +147,12 @@
 !
       IF(PROINF) THEN
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : LA DIFFRACTION N''EST PAS '
-          WRITE(LU,*) ' PRISE EN COMPTE DANS LE CAS D''UNE    '
-          WRITE(LU,*) ' PROFONDEUR INFINIE                    '
-          WRITE(LU,*) '***************************************'
-        ELSE
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
-          WRITE(LU,*) ' INTO ACCOUNT IN THE CASE OF INFINITE  '
-          WRITE(LU,*) ' WATER DEPTH                           '
-          WRITE(LU,*) '***************************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '***************************************'
+        WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
+        WRITE(LU,*) ' INTO ACCOUNT IN THE CASE OF INFINITE  '
+        WRITE(LU,*) ' WATER DEPTH                           '
+        WRITE(LU,*) '***************************************'
         CALL PLANTE(1)
         STOP
 !
@@ -402,22 +393,12 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : LA VERSION ACTUELLE DE    '
-          WRITE(LU,*) ' TOMAWAC NE PEUT PAS SIMULER LA        '
-          WRITE(LU,*) ' DIFFRACTION AVEC LES COORDONNES       '
-          WRITE(LU,*) ' SPHERIQUES                            '
-          WRITE(LU,*) '***************************************'
-        ELSE
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : THE PRESENT VERSION OF    '
-          WRITE(LU,*) ' TOMAWAC CANNOT SIMULATE DIFFRACTION   '
-          WRITE(LU,*) ' WHEN SPHERICAL COORDINATES ARE SET    '
-          WRITE(LU,*) '***************************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '***************************************'
+        WRITE(LU,*) ' ATTENTION : THE PRESENT VERSION OF    '
+        WRITE(LU,*) ' TOMAWAC CANNOT SIMULATE DIFFRACTION   '
+        WRITE(LU,*) ' WHEN SPHERICAL COORDINATES ARE SET    '
+        WRITE(LU,*) '***************************************'
         CALL PLANTE(1)
         STOP
 !

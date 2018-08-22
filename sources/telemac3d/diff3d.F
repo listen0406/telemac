@@ -485,13 +485,10 @@
 !
         IF(INFO) THEN
           IF(SCHCF.EQ.ADV_SUP) THEN
-            IF(LNG.EQ.1) WRITE(LU,*) 'DIFFUSION DE ',FN%NAME,
-     &                               ' AVEC CONVECTION PAR SUPG'
-            IF(LNG.EQ.2) WRITE(LU,*) 'DIFFUSION OF ',FN%NAME,
+            WRITE(LU,*) 'DIFFUSION OF ',FN%NAME,
      &                               ' WITH SUPG ADVECTION'
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,*) 'DIFFUSION DE ',FN%NAME
-            IF(LNG.EQ.2) WRITE(LU,*) 'DIFFUSION OF ',FN%NAME
+            WRITE(LU,*) 'DIFFUSION OF ',FN%NAME
           ENDIF
         ENDIF
 !
@@ -763,7 +760,6 @@
 !   SOLVES THE LINEAR SYSTEM:
 !
       IF(TETADI.GT.0.001D0.OR.SCHCF.EQ.ADV_SUP) THEN
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
      &              INFO, MESH3D, MTRA1)
@@ -771,7 +767,6 @@
         CALL SOLVE (FD, MTRA2, SEM3D, TRAV3, SLVDIF,
      &              INFO, MESH3D, MTRA1)
 #endif
-!##< SEB @ HRW
       ELSE
         IF(NCSIZE.GT.1) CALL PARCOM(MTRA2%D,2,MESH3D)
         CALL OS('X=Y/Z   ',FD,SEM3D,MTRA2%D,0.D0,2,0.D0,1.D-10)

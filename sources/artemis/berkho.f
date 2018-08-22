@@ -171,13 +171,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
       DEGRAD = PI / 180.D0
-!      PARAMETER( PI = 3.1415926535897932384626433D0 , DEGRAD=PI/180.D0 )
       RADDEG = 180.D0 / PI
-!      PARAMETER( RADDEG = 180.D0 / PI )
-!##< SEB @ HRW
 !
 !--------------------------
 !      LANGAUTO=.FALSE.
@@ -751,11 +747,9 @@
 !
       IF ((.NOT.ALEMON).AND.(.NOT.ALEMUL)) THEN
         IF (DEFERL .OR. FROTTE) THEN
-          IF (LNG.EQ.1) WRITE(LU,220) ITERMU+1
-          IF (LNG.EQ.2) WRITE(LU,221) ITERMU+1
+          WRITE(LU,221) ITERMU+1
         ENDIF
       ENDIF
- 220  FORMAT(/,1X,'SOUS-ITERATION NUMERO :',1X,I3,/)
  221  FORMAT(/,1X,'SUB-ITERATION NUMBER :',1X,I3,/)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CALLING DIRICH'
@@ -773,9 +767,7 @@
       TMP = SLVART%PRECON
       CALL CNTPRE(AM1%D%R,NPOIN,TMP,SLVART%PRECON)
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CNTPRE CALLED'
-!      IF (LNG.EQ.1) WRITE(LU,230) SLVART%PRECON
-!      IF (LNG.EQ.2) WRITE(LU,231) SLVART%PRECON
-! 230  FORMAT(/,1X,'PRECONDITIONNEMENT APRES CONTROLE :',1X,I3)
+!      WRITE(LU,231) SLVART%PRECON
 ! 231  FORMAT(/,1X,'PRECONDITIONNING AFTER CONTROL :',1X,I3)
 !
 !     ==========================================================
@@ -807,9 +799,7 @@
         CALL OS( 'X=Y/Z   ' , PHII , CV2 , T1 , CBID )
       ENDIF
 !
-      IF (LNG.EQ.1) WRITE(LU,240)
-      IF (LNG.EQ.2) WRITE(LU,241)
- 240  FORMAT(/,1X,'RESOLUTION DU SYSTEME LINEAIRE (SOLVE)',/)
+      WRITE(LU,241)
  241  FORMAT(/,1X,'LINEAR SYSTEM SOLVING (SOLVE)',/)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - SOVING THE LINEAR SYSTEM'
@@ -928,12 +918,10 @@
           IF (ITERKN.LE.NITTP) THEN
             GOTO 98
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,100) ITERKN
-            IF (LNG.EQ.2) WRITE(LU,101) ITERKN
+            WRITE(LU,101) ITERKN
           ENDIF
         ENDIF
-        IF (LNG.EQ.1) WRITE(LU,202) ITERKN
-        IF (LNG.EQ.2) WRITE(LU,203) ITERKN
+        WRITE(LU,203) ITERKN
 !       REMISE A 1 DU NOMBRE d'ITERATION SUR LE COURRANT ET LA DIRECTION
         ITERKN=1
 !       =================================================
@@ -942,13 +930,9 @@
       ENDIF
 !    ----------------------------------------------------
 !
- 100  FORMAT(/,1X,'BERKHO (ARTEMIS): NOMBRE DE SOUS-ITERATIONS',
-     & 1X,'MAXIMUM ATTEINT POUR LE COURANT OU TETAP:',1X,I3)
  101  FORMAT(/,1X,'BERKHO (ARTEMIS): YOU REACHED THE MAXIMUM',
      & 1X,'NUMBER OF SUB-ITERATIONS FOR CURRENT OR TETAP :)',1X,I3)
 
- 202  FORMAT(/,1X,'NOMBRE DE SOUS-ITERATIONS DIRECTION / COURANT :',
-     &   1X,I3)
  203  FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS DIRECTION / CURRENT :',
      &   1X,I3)
 
@@ -987,10 +971,7 @@
 !         ----------
           CALL OS( 'X=Y     ', QB,T3,SBID,CBID)
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ITERMU
-          IF (LNG.EQ.2) WRITE(LU,201) ITERMU
- 200      FORMAT(/,1X,'NOMBRE DE SOUS-ITERATIONS POUR LA DISSIPATION:',
-     &    1X,I3)
+          WRITE(LU,201) ITERMU
  201      FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS FOR DISSIPATION:',
      &    1X,I3)
 !

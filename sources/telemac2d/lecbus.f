@@ -110,10 +110,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER(PI=3.14159265358979323846D0)
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -122,15 +119,9 @@
       READ(IFIC,*,END=900)
 !
       IF (NUMBUSE.NE.NBUSE) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECBUS : NOMBRE DE BUSES : ',NUMBUSE
-          WRITE(LU,*) '         DIFFERENT DE LA VALEUR DONNEE DANS LE'
-          WRITE(LU,*) '         FICHIER DES PARAMETRES :',NBUSE
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECBUS: NUMBER OF CULVERTS:',NUMBUSE
-          WRITE(LU,*) '        DIFFERENT FROM THE ONE GIVEN IN THE'
-          WRITE(LU,*) '        STEERING FILE: ',NBUSE
-        ENDIF
+        WRITE(LU,*) 'LECBUS: NUMBER OF CULVERTS:',NUMBUSE
+        WRITE(LU,*) '        DIFFERENT FROM THE ONE GIVEN IN THE'
+        WRITE(LU,*) '        STEERING FILE: ',NBUSE
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -201,43 +192,24 @@
 !-----------------------------------------------------------------------
 !
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBUS : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BUSES'
-        WRITE(LU,*) '         2EME LIGNE DU FICHIER NON CONFORME.'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
-        WRITE(LU,*) '        CULVERTS DATA FILE'
-        WRITE(LU,*) '        AT LINE 2'
-      ENDIF
+      WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
+      WRITE(LU,*) '        CULVERTS DATA FILE'
+      WRITE(LU,*) '        AT LINE 2'
       CALL PLANTE(1)
       STOP
 !
 997   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBUS : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BUSES'
-        WRITE(LU,*) '         POUR LA BUSE ',N
-        WRITE(LU,*) '         DONNEES ILLISIBLES'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
-        WRITE(LU,*) '        CULVERTS DATA FILE'
-        WRITE(LU,*) '        FOR CULVERT NUMBER ',N
-        WRITE(LU,*) '        THE DATA CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
+      WRITE(LU,*) '        CULVERTS DATA FILE'
+      WRITE(LU,*) '        FOR CULVERT NUMBER ',N
+      WRITE(LU,*) '        THE DATA CANNOT BE READ'
       CALL PLANTE(1)
       STOP
 !
 900   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBUS : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BUSES'
-        WRITE(LU,*) '         FIN DE FICHIER PREMATUREE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
-        WRITE(LU,*) '        CULVERTS DATA FILE'
-        WRITE(LU,*) '        UNEXPECTED END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
+      WRITE(LU,*) '        CULVERTS DATA FILE'
+      WRITE(LU,*) '        UNEXPECTED END OF FILE'
       CALL PLANTE(1)
       STOP
 !

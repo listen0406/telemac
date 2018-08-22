@@ -59,15 +59,11 @@
       INTEGER I , J , K
       INTEGER :: IP(3) , KP , ISUI(3)
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI / 2 , 3 , 1 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
-!##< SEB @ HRW
 !
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,1050)
-      IF (LNG.EQ.2) WRITE(LU,4050)
+      WRITE(LU,4050)
 !
       NPOIN2 = NPOIN
       NELEM2 = NELEM
@@ -92,15 +88,12 @@
 !
           ITEST  = ITEST + 1
           IF (ITEST.GT.INT(0.1*NELMAX)) THEN
-            IF (LNG.EQ.1) WRITE(LU,1000) INT(0.1*NELMAX)
-            IF (LNG.EQ.2) WRITE(LU,4000) INT(0.1*NELMAX)
+            WRITE(LU,4000) INT(0.1*NELMAX)
             CALL PLANTE(1)
             STOP
           ENDIF
 !
-          IF (LNG.EQ.1) WRITE(LU,1070) X(IKLE(K,1)),Y(IKLE(K,1)),
-     &       X(IKLE(K,2)),Y(IKLE(K,2)),X(IKLE(K,3)),Y(IKLE(K,3))
-          IF (LNG.EQ.2) WRITE(LU,4070) X(IKLE(K,1)),Y(IKLE(K,1)),
+          WRITE(LU,4070) X(IKLE(K,1)),Y(IKLE(K,1)),
      &       X(IKLE(K,2)),Y(IKLE(K,2)),X(IKLE(K,3)),Y(IKLE(K,3))
 !
           CALL DECOUP (K,X,Y,IKLE,NCOLOR,IFABOR,
@@ -153,10 +146,8 @@
               IKLE(IELEM,I) = KP
               IKLE(KELEM,ISUI(K)) = IP(ISUI(J))
 !
-              IF (LNG.EQ.1) WRITE(LU,1080) X(IP(I)),Y(IP(I)),
-     &                                     X(IP(J)),Y(IP(J))
-              IF (LNG.EQ.2) WRITE(LU,4080) X(IP(I)),Y(IP(I)),
-     &                                     X(IP(J)),Y(IP(J))
+              WRITE(LU,4080) X(IP(I)),Y(IP(I)),
+     &                       X(IP(J)),Y(IP(J))
 !
             ELSE
 !
@@ -169,35 +160,16 @@
 !
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,1100) ITEST,NPOIN,NELEM,ISWAP
-      IF (LNG.EQ.2) WRITE(LU,4100) ITEST,NPOIN,NELEM,ISWAP
+      WRITE(LU,4100) ITEST,NPOIN,NELEM,ISWAP
 !
       IF (KSWAP.NE.0) THEN
-        IF (LNG.EQ.1) WRITE(LU,1200) KSWAP
-        IF (LNG.EQ.2) WRITE(LU,4200) KSWAP
+        WRITE(LU,4200) KSWAP
       ENDIF
 !
- 1000 FORMAT(//,1X,'**************************************************',
-     &        /,1X,'LE NOMBRE MAXIMUM DE TRIANGLES SURCONTRAINTS PREVU',
-     &        /,1X,'EST DE',I5,' : IL EST PLUS GRAND DANS VOTRE CAS ||',
-     &        /,1X,'**************************************************')
  4000 FORMAT(//,1X,'**************************************************',
      &        /,1X,'THE MAXIMUM NUMBER OF OVERSTRESSED TRIANGLES   ',
      &        /,1X,'IS',I5,' : IT IS GREATER IN YOUR CASE ||',
      &        /,1X,'**************************************************')
- 1050 FORMAT(//,1X,'ELIMINATION DES TRIANGLES SURCONTRAINTS',/,
-     &          1X,'---------------------------------------',/)
- 1070 FORMAT   (1X,'RAJOUT D''UN NOEUD AU CENTRE DU TRIANGLE :',/,
-     &          1X,'(',D9.3,',',D9.3,'),(',D9.3,',',D9.3,'),',
-     &             '(',D9.3,',',D9.3,')')
- 1080 FORMAT   (1X,'SWAP DE L''ARETE :',/,
-     &          1X,'(',D9.3,',',D9.3,'),(',D9.3,',',D9.3,')')
- 1100 FORMAT (/,1X,'NOMBRE D''ELEMENTS SURCONTRAINTS : ',I5,/,
-     &          1X,'APRES LEUR ELIMINATION :',/,
-     &          1X,'          NOMBRE DE POINTS      : ',I5,/,
-     &          1X,'          NOMBRE DE D''ELEMENTS  : ',I5,//,
-     &          1X,'DE PLUS,',I4,' TRIANGLES ONT ETE SWAPES',//)
- 1200 FORMAT   (1X,'    MAIS',I4,' N''ONT PU L''ETRE',//)
  4050 FORMAT(//,1X,'OVERSTRESSED ELEMENTS ARE CANCELLED',/,
      &          1X,'-----------------------------------',/)
  4070 FORMAT   (1X,'ADDITIONAL NODE AT CENTRE OF TRIANGLE :',/,

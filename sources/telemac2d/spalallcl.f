@@ -17,10 +17,10 @@
 ! warning: to be improved: here we consider no friction on the walls
 !          while the friction has non negligeable effects on the
 !          production and destruction terms
-! 
+!
 !history  A BOURGOIN
 !+        26/07/2017
-!+        V7P2 
+!+        V7P2
 !+        first improvements: consider bottom friction effects
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -85,10 +85,7 @@
 !
              NUBOR(K)=NUMIN
           ELSE
-            IF(LNG.EQ.1) WRITE(LU, 500) K, LIUBOR(K)
-            IF(LNG.EQ.2) WRITE(LU, 501) K, LIUBOR(K)
-500         FORMAT(1X,'SPALALLCL: POINT DE BORD ',1I6,
-     &                'CAS NON PREVU POUR NUBOR',1X,'LIUBOR=',1I6)
+            WRITE(LU, 501) K, LIUBOR(K)
 501         FORMAT(1X,'SPALALLCL: BOUNDARY POINT ',1I6,
      &                'UNKNOWN CASE FOR NUBOR',1X,'LIUBOR=',1I6)
             CALL PLANTE(1)

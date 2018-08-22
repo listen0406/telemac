@@ -58,26 +58,14 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) THEN
-        IF(LISFON.EQ.0) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'TOM_CORFON : PAS DE MODIFICATION DU FOND'
-          WRITE(LU,*)
-        ELSE
-          WRITE(LU,*)
-          WRITE(LU,*) 'TOM_CORFON : ',LISFON,' LISSAGES DU FOND'
-          WRITE(LU,*)
-        ENDIF
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'TOM_CORFON : NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
       ELSE
-        IF(LISFON.EQ.0) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'TOM_CORFON : NO MODIFICATION OF BOTTOM'
-          WRITE(LU,*)
-        ELSE
-          WRITE(LU,*)
-          WRITE(LU,*) 'TOM_CORFON : ',LISFON,' BOTTOM SMOOTHINGS'
-          WRITE(LU,*)
-        ENDIF
+        WRITE(LU,*)
+        WRITE(LU,*) 'TOM_CORFON : ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
       ENDIF
 !
 !-----------------------------------------------------------------------

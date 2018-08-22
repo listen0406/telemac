@@ -59,22 +59,19 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA TEXTFR /
+!     NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       PARAMETER ( TEXTFR = (/
      &    'PERIODE                         ' ,
      &    ' SECONDES                       ' ,
      &    'DIRECTION                       ' ,
      &    ' DEGRES                         ' ,
      &    '                                ' /) )
-!      DATA TEXTGB /
       PARAMETER ( TEXTGB = (/
      &    'PERIOD                          ' ,
      &    ' SECONDS                        ' ,
      &    'DIRECTION                       ' ,
      &    ' DEGREES                        ' ,
      &    '                                ' /) )
-!##< SEB @ HRW
 !
 ! REGULAR WAVES
 !
@@ -88,8 +85,8 @@
 !
 !
       IF (ITITRE.EQ.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,100) TEXTFR(1),NBR,NBRTOT,X,TEXTFR(2)
-        IF(LNG.EQ.2) WRITE(LU,100) TEXTGB(1),NBR,NBRTOT,X,TEXTGB(2)
+        IF(LNG.EQ.LNG_FR) WRITE(LU,100) TEXTFR(1),NBR,NBRTOT,X,TEXTFR(2)
+        IF(LNG.EQ.LNG_EN) WRITE(LU,100) TEXTGB(1),NBR,NBRTOT,X,TEXTGB(2)
       ENDIF
 !
 100   FORMAT(/,80('='),/,7X,A8,I2,'/',I2,' : ',F12.4,A10,/)
@@ -101,8 +98,8 @@
 !
 !
       IF (ITITRE.EQ.2) THEN
-        IF(LNG.EQ.1) WRITE(LU,110) TEXTFR(3),NBR,NBRTOT,X,TEXTFR(4)
-        IF(LNG.EQ.2) WRITE(LU,110) TEXTGB(3),NBR,NBRTOT,X,TEXTGB(4)
+        IF(LNG.EQ.LNG_FR) WRITE(LU,110) TEXTFR(3),NBR,NBRTOT,X,TEXTFR(4)
+        IF(LNG.EQ.LNG_EN) WRITE(LU,110) TEXTGB(3),NBR,NBRTOT,X,TEXTGB(4)
       ENDIF
 !
 110   FORMAT(/,7X,A10,I2,'/',I2,' : ',F12.4,A10,/)

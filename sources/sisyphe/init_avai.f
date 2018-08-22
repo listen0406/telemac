@@ -45,7 +45,7 @@
 !+   by the INTERFACE_PARALLEL
 !
 !!history  R.KOPMANN (BAW)
-!+        Januar 2018 
+!+        Januar 2018
 !+        V7P3
 !+   Checks for bad layer thicknesses and fractions
 !
@@ -112,8 +112,7 @@
 !
         NLAYER%I(J) = IT1%I(J)
         IF(NLAYER%I(J).GT.NOMBLAY) THEN
-          IF(LNG.EQ.1) WRITE(LU,1800) NOMBLAY
-          IF(LNG.EQ.2) WRITE(LU,1815) NOMBLAY
+          WRITE(LU,1815) NOMBLAY
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -151,12 +150,7 @@
 !         IT IS ASSUMED THAT ELAY0 IS SMALLER THAN THE FIRST STRATUM
 !         NEED TO ADD THE CASE WHERE ELAY0 IS LARGER
           IF(ELAY0.GT.ES(J,1)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'COUCHE ACTIVE TROP GROSSE/STRATIFICATION'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) ' ACTIVE LAYER TOO BIG/STRATIFICATION'
-            ENDIF
+            WRITE(LU,*) ' ACTIVE LAYER TOO BIG/STRATIFICATION'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -167,8 +161,7 @@
         IF(ELAY0.LT.ES(J,1)) THEN
           NLAYER%I(J) = NLAYER%I(J) + 1
           IF(NLAYER%I(J).GT.NOMBLAY) THEN
-            IF(LNG.EQ.1) WRITE(LU,1800) NOMBLAY
-            IF(LNG.EQ.2) WRITE(LU,1815) NOMBLAY
+            WRITE(LU,1815) NOMBLAY
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -207,7 +200,7 @@
               WRITE(LU,*)'BAD FRACTIONS',J,K,I ,' :',AVAIL(J,K,I)
               CALL PLANTE(1)
               STOP
-            ENDIF 
+            ENDIF
           END DO
         END DO
 !
@@ -247,17 +240,11 @@
 !
       WRITE(LU,*) 'MAXIMUM INITIAL NUMBER OF LAYERS :',NMAXI
       DO I=1,NSICLA
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'VOLUME TOTAL DE LA CLASSE ',I ,' :',VOLTOT(I)
-        ENDIF
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'TOTAL VOLUME OF CLASS ',I ,' :',VOLTOT(I)
-        ENDIF
+        WRITE(LU,*)'TOTAL VOLUME OF CLASS ',I ,' :',VOLTOT(I)
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
-1800  FORMAT(1X,'IL Y A PLUS DE ',1I3,' COUCHES DANS LA STRATIFICATION')
 1815  FORMAT(1X,'THERE ARE MORE THAN ',1I3,' LAYERS IN STRATIFICATION')
 !
 !-----------------------------------------------------------------------

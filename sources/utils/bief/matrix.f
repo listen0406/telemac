@@ -198,12 +198,9 @@
       NPT = BIEF_NBPTS(MIN(IELM1,IELM2),MESH)
 !
       IF(NPT.GT.MESH%M%D%MAXDIM1) THEN
-        IF (LNG.EQ.1) WRITE(LU,500) MESH%M%NAME
-        IF (LNG.EQ.2) WRITE(LU,501) MESH%M%NAME
-        IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-        IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-        IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-        IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+        WRITE(LU,501) MESH%M%NAME
+        WRITE(LU,2001) IELM1
+        WRITE(LU,3001) IELM2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -275,14 +272,8 @@
      &                  MESH%M%STOX,
      &                  MESH,NELMAX,ELTSEG,ORISEG)
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'MATRIX : STOCKAGE INCONNU :'
-              WRITE(LU,*) 'MESH%M%STOX= : ',MESH%M%STOX
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MATRIX: UNKNOWN STORAGE:'
-              WRITE(LU,*) 'MESH%M%STOX= : ',MESH%M%STOX
-            ENDIF
+            WRITE(LU,*) 'MATRIX: UNKNOWN STORAGE:'
+            WRITE(LU,*) 'MESH%M%STOX= : ',MESH%M%STOX
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -318,8 +309,7 @@
         ELSEIF(M%STO.EQ.3) THEN
           CALL OM(OP, M, MESH%MSEG, F, C, MESH)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,*) 'MATRIX : STOCKAGE INCONNU : ',M%STO
-          IF(LNG.EQ.2) WRITE(LU,*) 'MATRIX: UNKNOWN STORAGE : ',M%STO
+          WRITE(LU,*) 'MATRIX: UNKNOWN STORAGE : ',M%STO
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -328,11 +318,8 @@
 !
 !-----------------------------------------------------------------------
 !
-500   FORMAT(1X,'MATRIX (BIEF) : MATRICE ',A6,' TROP PETITE')
 501   FORMAT(1X,'MATRIX (BIEF) : MATRIX ',A6,' TOO SMALL')
-2000  FORMAT(1X,'                POUR IELM1 = ',1I6)
 2001  FORMAT(1X,'                FOR IELM1 = ',1I6)
-3000  FORMAT(1X,'                ET IELM2 = ',1I6)
 3001  FORMAT(1X,'                AND IELM2 = ',1I6)
 !
 !-----------------------------------------------------------------------

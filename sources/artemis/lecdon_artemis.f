@@ -361,15 +361,8 @@
       ENDIF
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,101)
-        IF(LNG.EQ.2) WRITE(LU,102)
+        WRITE(LU,102)
       ENDIF
-101   FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*               LECDON:                    *',/,
-     &            19X, '*        APRES APPEL DE DAMOCLES           *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*     SUR LE FICHIER DES PARAMETRES        *',/,
-     &            19X, '********************************************',/)
 102   FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*               LECDON:                    *',/,
      &            19X, '*        AFTER CALLING DAMOCLES            *',/,
@@ -490,8 +483,7 @@
       LSTOP = .FALSE.
       DO I=1,4
         IF ((SORLEO(12+I).OR.SORIMP(12+I)).AND.(NPRIV.LT.I)) THEN
-          IF (LNG.EQ.1) WRITE(LU,16) I,NPRIV
-          IF (LNG.EQ.2) WRITE(LU,17) I,NPRIV
+          WRITE(LU,17) I,NPRIV
           LSTOP = .TRUE.
         ENDIF
       ENDDO
@@ -499,9 +491,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
- 16   FORMAT(1X,'LA VARIABLE PRIVEE ',1I1,' NE PEUT ETRE UTILISEE '
-     &      ,1X,'CAR ELLE N''EST PAS ALLOUEE.',/
-     &      ,1X,'AUGMENTER ''NPRIV'' (ACTUELLEMENT ',1I1,' ).',/)
  17   FORMAT(1X,'PRIVATE ARRAY ',1I1,' CANNOT BE USED '
      &      ,1X,'BECAUSE IT WAS NOT ALLOCATED.',/
      &      ,1X,'CHECK ''NPRIV''  (AT THE TIME BEING ',1I1,' ).',/)
@@ -511,9 +500,7 @@
 !  WRITES OUT THE TITLE
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,3000) TITCAS
-        IF(LNG.EQ.2) WRITE(LU,3001) TITCAS
-3000    FORMAT(/1X,'TITRE DE L''ETUDE :',1X,A72,/)
+        WRITE(LU,3001) TITCAS
 3001    FORMAT(/1X,'NAME OF THE STUDY :',1X,A72,/)
       ENDIF
 !
@@ -528,11 +515,8 @@
 ! COMPULSORY CHOICE OF KEYWORD FOR THE DIRECT SOLVEUR
 !
       IF( (SLVART%SLV.EQ.8).AND.(OPTASS.NE.3) ) THEN
-        IF(LNG.EQ.1) WRITE(LU,3002)
-        IF(LNG.EQ.2) WRITE(LU,3003)
+        WRITE(LU,3003)
 !
-3002    FORMAT(1X,'AVEC SOLVEUR DIRECT, STOCKAGE PAR SEGMENT',/,1X,
-     &             'OBLIGATOIRE',///)
 3003    FORMAT(1X,'WITH DIRECT SYSTEM SOLVER, EDGE-BASED STORAGE',/,1X,
      &             'IS MANDATORY',///)
         CALL PLANTE(1)
@@ -543,10 +527,7 @@
 !
       IF(NCSIZE.GT.1) THEN
         IF(SLVART%SLV.EQ.8) THEN
-           IF(LNG.EQ.1) WRITE(LU,3004)
-           IF(LNG.EQ.2) WRITE(LU,3005)
-3004       FORMAT(1X,'AVEC PARALLELISME,',/,1X,
-     &             'PAS DE SOLVEUR DIRECT',///)
+           WRITE(LU,3005)
 3005       FORMAT(1X,'WITH PARALLELISM,',/,1X,
      &             'NO DIRECT SYSTEM SOLVER',///)
            CALL PLANTE(1)

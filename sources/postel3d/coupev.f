@@ -271,23 +271,23 @@
           ENDDO
         ENDDO !I
 !
-        IF (LNG.EQ.1) VAR_NAME =
+        IF (LNG.EQ.LNG_FR) VAR_NAME =
      &                        'VITESSE UT      M/S             '
-        IF (LNG.EQ.2) VAR_NAME =
+        IF (LNG.EQ.LNG_EN) VAR_NAME =
      &                        'VELOCITY UT     M/S             '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.TRUE.,TAB1,
      &                IM*JM,IERR)
         CALL CHECK_CALL(IERR,'COUPEV:ADD_DATA:UT')
-        IF (LNG.EQ.1) VAR_NAME =
+        IF (LNG.EQ.LNG_FR) VAR_NAME =
      &                        'VITESSE W       M/S             '
-        IF (LNG.EQ.2) VAR_NAME =
+        IF (LNG.EQ.LNG_EN) VAR_NAME =
      &                        'VELOCITY W      M/S             '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,TAB2,
      &                IM*JM,IERR)
         CALL CHECK_CALL(IERR,'COUPEV:ADD_DATA:W')
-        IF (LNG.EQ.1) VAR_NAME =
+        IF (LNG.EQ.LNG_FR) VAR_NAME =
      &                        'VITESSE UN      M/S             '
-        IF (LNG.EQ.2) VAR_NAME =
+        IF (LNG.EQ.LNG_EN) VAR_NAME =
      &                        'VELOCITY UN     M/S             '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,TAB3,
      &                IM*JM,IERR)

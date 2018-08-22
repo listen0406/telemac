@@ -140,7 +140,7 @@
         TYPE(INSTANCE_SIS), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
         INTEGER :: I
-        
+
         IERR = 0
         IFLOT = 0
         CALL BIEF_OPEN_FILES(CODE,INST%SIS_FILES,INST%MAXLU_SIS,
@@ -271,20 +271,13 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF(LNG.EQ.1) WRITE(LU,10)
-        IF(LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+        WRITE(LU,11)
 11      FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------
 !
         TFIN = TIME_IN_SECONDS()
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'DUREE DU CALCUL : ',TFIN-TDEB,' SECONDES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
-        ENDIF
+        WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
 !
 !-----------------------------------------------------------------------
 !

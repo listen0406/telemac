@@ -72,12 +72,7 @@
       EPS=1.E-3
       DEMI = 0.5D0
       ALLOCATE(YESNO(NSEG),STAT=IER)
-      IF(IER.NE.0)THEN
-        IF(LNG.EQ.1)WRITE(LU,*)'FLUXZZ: ERREUR D''ALLOCATION'
-        IF(LNG.EQ.2)WRITE(LU,*)'FLUXZZ: ALLOCATION ERROR '
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(IER, "FLUXZZ:YESNO")
 !**************************************************************
 ! INITIALIZATION OF CE
       DO I=1,3

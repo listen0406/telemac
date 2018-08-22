@@ -125,26 +125,20 @@
 !**********************************************************************
 !
       IF(SU%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SU%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SU%ELM
-1000    FORMAT(1X,'MT05PP (BIEF) : TYPE DE U NON PREVU : ',I6)
+        WRITE(LU,1001) SU%ELM
 1001    FORMAT(1X,'MT05PP (BIEF) : TYPE OF U NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SV%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,2000) SV%ELM
-        IF (LNG.EQ.2) WRITE(LU,2001) SV%ELM
-2000    FORMAT(1X,'MT05PP (BIEF) : TYPE DE V NON PREVU : ',I6)
+        WRITE(LU,2001) SV%ELM
 2001    FORMAT(1X,'MT05PP (BIEF) : TYPE OF V NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
 !     IN FACT W DEFINED PER LAYER BUT DECLARED 41
       IF(SW%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,3000) SW%ELM
-        IF (LNG.EQ.2) WRITE(LU,3001) SW%ELM
-3000    FORMAT(1X,'MT05PP (BIEF) : TYPE DE W NON PREVU : ',I6)
+        WRITE(LU,3001) SW%ELM
 3001    FORMAT(1X,'MT05PP (BIEF) : TYPE OF W NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -545,11 +539,7 @@
       ELSE
 !
       IF(SPECAD) THEN
-        IF (LNG.EQ.1) WRITE(LU,201)
-        IF (LNG.EQ.2) WRITE(LU,202)
-201     FORMAT(1X,'MT05PP (BIEF) :',/,
-     &         1X,'SIGMAG=T ET SPECAD=T : ',1I6,' CAS NON PREVU',/,
-     &         1X,'NOM REEL DE U : ',A6)
+        WRITE(LU,202)
 202     FORMAT(1X,'MT05PP (BIEF) :',/,
      &         1X,'SIGMAG=T AND SPECAD=T : ',1I6,' NOT IMPLEMENTED',/,
      &         1X,'REAL NAME OF U : ',A6)

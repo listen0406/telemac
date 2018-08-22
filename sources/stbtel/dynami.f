@@ -202,19 +202,10 @@
 !
       ENDDO
 !
-      IF (LNG.EQ.1.AND.MAILLE(1:8).NE.'SUPERTAB'.AND.
-     &                 MAILLE(1:7).NE.'TRIGRID') WRITE(LU,40) MAILLE
-      IF (LNG.EQ.2.AND.MAILLE(1:8).NE.'SUPERTAB'.AND.
-     &                 MAILLE(1:7).NE.'TRIGRID') WRITE(LU,3040) MAILLE
+      IF (MAILLE(1:8).NE.'SUPERTAB'.AND.
+     &    MAILLE(1:7).NE.'TRIGRID') WRITE(LU,3040) MAILLE
 !
 !-----------------------------------------------------------------------
-!
- 40   FORMAT(/,
-     & ' *********************************************************',/,
-     & ' ATTENTION : LE FICHIER UNIVERSEL EST AU FORMAT ',A8,/,
-     & '             IL FAUDRA VERIFIER LES CONDITIONS AUX LIMITES',/,
-     & '             DANS LE FICHIER DES CONDITIONS AUX LIMITES',/,
-     & ' *********************************************************',/)
 !
  3040 FORMAT(/,
      & ' **************************************************',/,

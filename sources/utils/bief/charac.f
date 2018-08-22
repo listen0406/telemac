@@ -271,14 +271,8 @@
         AVISC => VISC
       ELSE
         IF(ASTOCHA.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CHARAC : AVEC DIFFUSION STOCHASTIQUE'
-            WRITE(LU,*) '         UN ARGUMENT VISC DOIT ETRE DONNE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CHARAC: WITH STOCHASTIC DIFFUSION'
-            WRITE(LU,*) '        AN ARGUMENT VISC MUST BE GIVEN'
-          ENDIF
+          WRITE(LU,*) 'CHARAC: WITH STOCHASTIC DIFFUSION'
+          WRITE(LU,*) '        AN ARGUMENT VISC MUST BE GIVEN'
           CALL PLANTE(1)
           STOP
         ELSE
@@ -322,16 +316,9 @@
           PT_FTILD=>FTILD
         ENDIF
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TAILLE DU BLOC TB:',TB%N
-          WRITE(LU,*) 'TROP PETITE DANS CHARAC'
-          WRITE(LU,*) '10 REQUIS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SIZE OF BLOCK TB:',TB%N
-          WRITE(LU,*) 'TOO SMALL IN CHARAC'
-          WRITE(LU,*) '10 REQUESTED'
-        ENDIF
+        WRITE(LU,*) 'SIZE OF BLOCK TB:',TB%N
+        WRITE(LU,*) 'TOO SMALL IN CHARAC'
+        WRITE(LU,*) '10 REQUESTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -388,31 +375,17 @@
 !-----------------------------------------------------------------------
 !
       IF(3*NPT.GT.SHP%MAXDIM1*SHP%MAXDIM2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TAILLE DE SHP:',SHP%MAXDIM1*SHP%MAXDIM2
-          WRITE(LU,*) 'TROP PETITE DANS CHARAC, ',3*NPT
-          WRITE(LU,*) 'REQUISE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SIZE OF SHP:',SHP%MAXDIM1*SHP%MAXDIM2
-          WRITE(LU,*) 'TOO SMALL IN CHARAC, ',3*NPT
-          WRITE(LU,*) 'REQUESTED'
-        ENDIF
+        WRITE(LU,*) 'SIZE OF SHP:',SHP%MAXDIM1*SHP%MAXDIM2
+        WRITE(LU,*) 'TOO SMALL IN CHARAC, ',3*NPT
+        WRITE(LU,*) 'REQUESTED'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(MAX(NPOIN2,NPT).GT.T2%MAXDIM1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TAILLE DE T2:',T2%MAXDIM1
-          WRITE(LU,*) 'TROP PETITE DANS CHARAC, ',MAX(NPOIN2,NPT)
-          WRITE(LU,*) 'REQUISE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SIZE OF T2:',T2%MAXDIM1
-          WRITE(LU,*) 'TOO SMALL IN CHARAC, ',MAX(NPOIN2,NPT)
-          WRITE(LU,*) 'REQUESTED'
-        ENDIF
+        WRITE(LU,*) 'SIZE OF T2:',T2%MAXDIM1
+        WRITE(LU,*) 'TOO SMALL IN CHARAC, ',MAX(NPOIN2,NPT)
+        WRITE(LU,*) 'REQUESTED'
         CALL PLANTE(1)
         STOP
       ENDIF

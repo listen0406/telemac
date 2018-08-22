@@ -104,14 +104,10 @@
 !
         IF((TIME1.GT.TIME.AND.ABS(TIME1-TIME).GT.EPS)
      & .OR.(TIME2.LT.TIME.AND.ABS(TIME2-TIME).GT.EPS)) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'LE TEMPS : ',
-     &                              TIME,'N EST PAS INCLUS ',
-     &                             'DANS LE FICHIER I.E.[',
-     &                             TIME1,'-',TIME2,']'
-          IF(LNG.EQ.2) WRITE(LU,*) 'TIME: ',TIME,
-     &                             'IS NOT WITHIN THE RANGE',
-     &                             ' OF THE FILE I.E.[',
-     &                             TIME1,'-',TIME2,']'
+          WRITE(LU,*) 'TIME: ',TIME,
+     &                'IS NOT WITHIN THE RANGE',
+     &                ' OF THE FILE I.E.[',
+     &                TIME1,'-',TIME2,']'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -200,11 +196,8 @@
         IF(PRESENT(TIME_RECORD)) THEN
           CALL GET_DATA_TIME(FFORMAT,FID,RRECORD,TIME_RECORD,IERR)
           IF(IERR.NE.0) THEN
-            IF (LNG.EQ.1) WRITE(LU,*) 'ERREUR LORS DE LA LECTURE DE LA',
-     &                                ' VALEUR DU PAS DE TEMPS POUR ',
-     &                                'L''ITERATION :', RRECORD
-            IF (LNG.EQ.2) WRITE(LU,*) 'ERROR WHILE READING TIME VALUE ',
-     &                                'FOR RECORD:',RRECORD
+            WRITE(LU,*) 'ERROR WHILE READING TIME VALUE ',
+     &                  'FOR RECORD:',RRECORD
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -212,13 +205,9 @@
         CALL GET_DATA_VALUE(FFORMAT,FID,RRECORD,VAR_NAME,RES,
      &                      N,IERR)
         IF(IERR.NE.0) THEN
-          IF (LNG.EQ.1) WRITE(LU,*) 'ERREUR LORS DE LA LECTURE DES ',
-     &                              'RESULTATS POUR LA VARIABLE',
-     &                               VAR_NAME,
-     &                              'A L ITERATION :', RRECORD
-          IF (LNG.EQ.2) WRITE(LU,*) 'ERROR WHILE READING VALUE ',
-     &                              'FOR VARIABLE:',VAR_NAME,
-     &                              'FOR RECORD:',RRECORD
+          WRITE(LU,*) 'ERROR WHILE READING VALUE ',
+     &                'FOR VARIABLE:',VAR_NAME,
+     &                'FOR RECORD:',RRECORD
           CALL PLANTE(1)
           STOP
         ENDIF

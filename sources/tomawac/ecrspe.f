@@ -292,11 +292,9 @@
 !
       IF (NAMSPE(1:1).NE.' ') THEN
         IF(IPID.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(NSPE,1007) AT
-          IF(LNG.EQ.2) WRITE(NSPE,1008) AT
+          WRITE(NSPE,1008) AT
         ENDIF
       ENDIF
-1007  FORMAT('TEMPS = ',F13.5)
 1008  FORMAT('TIME  = ',F13.5)
 !
       IF(NCSIZE.GT.1) THEN

@@ -46,14 +46,12 @@
      &               COMM,IREQ,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRITI8: ERREUR IN MPI_ISEND'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_IWRITI8: ERROR IN MPI_ISEND'
+        WRITE(LU,*) 'P_IWRITI8: ERROR IN MPI_ISEND'
         WRITE(LU,*) 'MPI ERROR ',IER
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IWRITI8 VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_IWRITI8 IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_IWRITI8 IN ITS VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

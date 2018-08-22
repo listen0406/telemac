@@ -30,6 +30,8 @@
      &                                  , MARDAT, MARTIM
      &                                  , NES_DZ, AVAIL
      &                                  , ZRL
+
+      USE DECLARATIONS_SPECIAL
 !
 !
       IMPLICIT NONE
@@ -56,15 +58,15 @@
 
 !       NO QUASI BUBBLE SUPPORTED
         IF(IELMH.NE.11) THEN
-          WRITE(*,*)'ONLY LINEAR 2D ELEMENTS ARE SUPPORTED'
-          WRITE(*,*)'NESTOR -STOP, PLEASE START WITHOUT'
-          WRITE(*,*)'NESTOR OR USE ANOTHER ELEMENT TYPE'
-          WRITE(*,*)'ACTUAL ELEMENT TYPE OF ZF: ',IELMH
+          WRITE(LU,*)'ONLY LINEAR 2D ELEMENTS ARE SUPPORTED'
+          WRITE(LU,*)'NESTOR -STOP, PLEASE START WITHOUT'
+          WRITE(LU,*)'NESTOR OR USE ANOTHER ELEMENT TYPE'
+          WRITE(LU,*)'ACTUAL ELEMENT TYPE OF ZF: ',IELMH
           CALL PLANTE(1)
           STOP
         ENDIF
 
-        WRITE(6,*)' -------- initialisation of Nestor ----------'
+        WRITE(LU,*)' -------- initialisation of Nestor ----------'
 
         !  generate the bief objekt NES_DZ which contains the
         !  bottom modification (per time step) caused by NESTOR
@@ -134,8 +136,7 @@
       ELSE
 !
 !       ------ ERROR: the subroutine is called with a bad value for the parameter "OPTION"
-        IF(LNG.EQ.1) WRITE(LU,*) 'MAUVAISE OPTION POUR NESTOR'
-        IF(LNG.EQ.2) WRITE(LU,*) 'BAD OPTION FOR NESTOR'
+        WRITE(LU,*) 'BAD OPTION FOR NESTOR'
         CALL PLANTE(1)
         STOP
 !

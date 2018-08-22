@@ -61,16 +61,14 @@
      &                   COMM,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_IMAX: ERREUR DANS MPI_ALLREDUCE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_IMAX: ERROR IN MPI_ALLREDUCE'
+        WRITE(LU,*) 'P_IMAX: ERROR IN MPI_ALLREDUCE'
         WRITE(LU,*) 'MPI ERROR ', IER
         CALL PLANTE(1)
         STOP
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IMAX VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_IMAX IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_IMAX IN ITS VOID VERSION'
 !
 !----------------------------------------------------------------------
 !

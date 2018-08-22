@@ -93,19 +93,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '  VOUS FAITES APPEL A LA PROCEDURE COUUTI    '
-        WRITE(LU,*) '    (FORMAT DU FICHIER DES COURANTS = 3)     '
-        WRITE(LU,*) '     MAIS VOUS NE L''AVEZ PAS MODIFIEE       '
-        WRITE(LU,*) '*********************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '       YOU CALL THE SUBROUTINE COUUTI        '
-        WRITE(LU,*) '        (CURRENTS FILE FORMAT = 3)           '
-        WRITE(LU,*) '       BUT YOU DID NOT MODIFIED IT           '
-        WRITE(LU,*) '*********************************************'
-      ENDIF
+      WRITE(LU,*) '*********************************************'
+      WRITE(LU,*) '       YOU CALL THE SUBROUTINE COUUTI        '
+      WRITE(LU,*) '        (CURRENTS FILE FORMAT = 3)           '
+      WRITE(LU,*) '       BUT YOU DID NOT MODIFIED IT           '
+      WRITE(LU,*) '*********************************************'
       CALL PLANTE(1)
       STOP
 !

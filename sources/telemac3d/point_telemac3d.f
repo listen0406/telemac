@@ -102,10 +102,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,20)
-        IF(LNG.EQ.2) WRITE(LU,21)
+        WRITE(LU,21)
       ENDIF
- 20   FORMAT(1X,/,1X,'POINT_TELEMAC3D: ALLOCATION DE LA MEMOIRE',/)
  21   FORMAT(1X,/,1X,'POINT_TELEMAC3D: MEMORY ALLOCATION',/)
 !
 !-----------------------------------------------------------------------
@@ -270,31 +268,10 @@
       NVBIL  = 5 + NTRAC
 !
       IF (LISTIN) THEN
-        IF (LNG.EQ.1) WRITE(LU,31)
-     &             TYPELM2,NPOIN2,NELEM2,NPTFR2,TYPELM3,NPOIN3,NELEM3,
-     &             NPLAN,NELEB,NPTFR3+2*NPOIN2,NPTFR3,NPOIN2,NPOIN2
-        IF (LNG.EQ.2) WRITE(LU,32)
+        WRITE(LU,32)
      &             TYPELM2,NPOIN2,NELEM2,NPTFR2,TYPELM3,NPOIN3,NELEM3,
      &             NPLAN,NELEB,NPTFR3+2*NPOIN2,NPTFR3,NPOIN2,NPOIN2
       ENDIF
-!
- 31   FORMAT(/,' MAILLAGE 2D',/,
-     &         ' -----------',//,
-     &         ' 2D ELEMENT TYPE                : ',I8,/,
-     &         ' NOMBRE DE POINTS 2D            : ',I8,/,
-     &         ' NOMBRE D''ELEMENTS 2D           : ',I8,/,
-     &         ' NOMBRE DE POINTS DE BORD 2D    : ',I8,///,
-     &         ' MAILLAGE 3D',/,
-     &         ' -----------',//,
-     &         ' 3D ELEMENT TYPE                : ',I8,/,
-     &         ' NOMBRE DE POINTS 3D            : ',I8,/,
-     &         ' NOMBRE D''ELEMENTS 3D           : ',I8,/,
-     &         ' NOMBRE DE PLANS                : ',I8,/,
-     &         ' NOMBRE D''ELEMENTS DE BORD      : ',I8,/,
-     &         ' NOMBRE TOTAL DE POINTS DE BORD : ',I8,/,
-     &         ' DONT            COTES LATERAUX : ',I8,/,
-     &         '                        SURFACE : ',I8,/,
-     &         '                           FOND : ',I8,/)
 !
  32   FORMAT(/,' 2D MESH',/,
      &         ' -------',//,
@@ -1741,14 +1718,8 @@
 !
       IF(VARSO3%N.NE.ADR_TRAC-1) THEN
         WRITE(LU,*) 'POINT_TELEMAC3D:'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ADR_TRAC DOIT VALOIR ',VARSO3%N+1
-          WRITE(LU,*) 'DANS DECLARATIONS_TELEMAC3D'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ADR_TRAC MUST EQUAL ',VARSO3%N+1
-          WRITE(LU,*) 'IN DECLARATIONS_TELEMAC3D'
-        ENDIF
+        WRITE(LU,*) 'ADR_TRAC MUST EQUAL ',VARSO3%N+1
+        WRITE(LU,*) 'IN DECLARATIONS_TELEMAC3D'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1774,10 +1745,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,41)
-        IF(LNG.EQ.2) WRITE(LU,42)
+        WRITE(LU,42)
       ENDIF
- 41   FORMAT(1X,/,' FIN DE L''ALLOCATION DE LA MEMOIRE ',/)
  42   FORMAT(1X,/,' END OF MEMORY ALLOCATION  ',/)
 !
 !-----------------------------------------------------------------------

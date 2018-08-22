@@ -85,8 +85,7 @@
 !
 !     MESSAGE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) 'OUVERTURE DES FICHIERS POUR ',CODE
-      IF(LNG.EQ.2) WRITE(LU,*) 'OPENING FILES FOR ',CODE
+      WRITE(LU,*) 'OPENING FILES FOR ',CODE
 !
 !
 !     DECODES THE SUBMIT STRING FOR THE FILES IN THE STEERING FILE
@@ -129,12 +128,7 @@
                 ENDIF
               ENDDO
               IF(ICLI.EQ.0) THEN
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'PAS DE FICHIER DE CONDITIONS LIMITES'
-                ENDIF
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'NO BOUNDARY CONDITIONS FILE'
-                ENDIF
+                WRITE(LU,*) 'NO BOUNDARY CONDITIONS FILE'
               ENDIF
             ENDIF
             ! Rename file_name and cli_name
@@ -192,22 +186,11 @@
               ENDIF
             ENDIF
             IF(IERR.NE.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'ERREUR LORS DE L OUVERTURE DE : ',
-     &                      TRIM(FILE_NAME)
-                WRITE(LU,*) 'ET DE : ',
-     &                      TRIM(CLI_NAME)
-                WRITE(LU,*) 'AU FORMAT ',FILES(I)%FMT
-                WRITE(LU,*) 'EN MODE ',FILES(I)%ACTION
-                WRITE(LU,*) 'ERREUR ',IERR
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'ERROR WHILE OPENING: ', TRIM(FILE_NAME)
-                WRITE(LU,*) 'AND: ', TRIM(CLI_NAME)
-                WRITE(LU,*) 'IN ',FILES(I)%FMT,' FORMAT '
-                WRITE(LU,*) 'IN ',FILES(I)%ACTION,' MODE'
-                WRITE(LU,*) 'ERROR ',IERR
-              ENDIF
+              WRITE(LU,*) 'ERROR WHILE OPENING: ', TRIM(FILE_NAME)
+              WRITE(LU,*) 'AND: ', TRIM(CLI_NAME)
+              WRITE(LU,*) 'IN ',FILES(I)%FMT,' FORMAT '
+              WRITE(LU,*) 'IN ',FILES(I)%ACTION,' MODE'
+              WRITE(LU,*) 'ERROR ',IERR
               CALL PLANTE(1)
               STOP
             ENDIF

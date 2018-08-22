@@ -48,14 +48,8 @@
         CASE ('CGNS   ')
           CALL GET_MESH_NPOIN_PER_ELEMENT_CGNS(FID, TYP_ELEM, NDP, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_NPOIN_PER_ELEMENT : ',
-     &                  'MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_NPOIN_PER_ELEMENT: ',
-     &                  'BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_MESH_NPOIN_PER_ELEMENT: ',
+     &                'BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

@@ -157,31 +157,11 @@
 !       ALLOCATION OF LOCAL VARIABLE TO READ BREACH DEFINITION
         ISTAT = 0
         ALLOCATE(XL(NBL), STAT=ISTAT)
-        IF(ISTAT.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,10) NOM,ISTAT
-          IF(LNG.EQ.2) WRITE(LU,20) NOM,ISTAT
-          CALL PLANTE(1)
-          STOP
-        ENDIF
+        CALL CHECK_ALLOCATE(ISTAT, "XL")
         ALLOCATE(YL(NBL), STAT=ISTAT)
-        IF(ISTAT.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,10) NOM,ISTAT
-          IF(LNG.EQ.2) WRITE(LU,20) NOM,ISTAT
-          CALL PLANTE(1)
-          STOP
-        ENDIF
+        CALL CHECK_ALLOCATE(ISTAT, "YL")
         ALLOCATE(DS(NBL-1), STAT=ISTAT)
-        IF(ISTAT.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,10) NOM,ISTAT
-          IF(LNG.EQ.2) WRITE(LU,20) NOM,ISTAT
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-!
-10      FORMAT(1X,'ERREUR A L''ALLOCATION DU VECTEUR : ',A6,/,1X,
-     &            'CODE D''ERREUR : ',1I6)
-20      FORMAT(1X,'ERROR DURING ALLOCATION OF VECTOR: ',A6,/,1X,
-     &            'ERROR CODE: ',1I6)
+        CALL CHECK_ALLOCATE(ISTAT, "DS")
 !
         DO M = 1, NBL
            READ(IFIC,*,ERR=990) XL(M), YL(M)
@@ -189,19 +169,9 @@
 !       SEARCH MESH POINTS INSIDE THE BREACH DOMAIN
         ISTAT = 0
         ALLOCATE(XP(2*NBL), STAT=ISTAT)
-        IF(ISTAT.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,10) NOM,ISTAT
-          IF(LNG.EQ.2) WRITE(LU,20) NOM,ISTAT
-          CALL PLANTE(1)
-          STOP
-        ENDIF
+        CALL CHECK_ALLOCATE(ISTAT, "XP")
         ALLOCATE(YP(2*NBL), STAT=ISTAT)
-        IF(ISTAT.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,10) NOM,ISTAT
-          IF(LNG.EQ.2) WRITE(LU,20) NOM,ISTAT
-          CALL PLANTE(1)
-          STOP
-        ENDIF
+        CALL CHECK_ALLOCATE(ISTAT, "YP")
 !
         X1 = XL(1)
         Y1 = YL(1)
@@ -214,10 +184,7 @@
           U1 = DX/DELS
           U2 = DY/DELS
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,*)
-     &      'PROBLEME DANS LA DEFINITION DE LA BRECHE :',N
-          IF(LNG.EQ.2) WRITE(LU,*)
-     &      'PROBLEM IN DEFINITION OF BREACH :',N
+          WRITE(LU,*) 'PROBLEM IN DEFINITION OF BREACH :',N
           CALL PLANTE(1)
         ENDIF
         V1 = -U2
@@ -237,11 +204,7 @@
              U1 = DX/DS(M-1)
              U2 = DY/DS(M-1)
            ELSE
-             IF(LNG.EQ.1) WRITE(LU,*)
-     &         'PROBLEME DANS LA DEFINITION DE LA BRECHE :',
-     &                     N
-             IF(LNG.EQ.2) WRITE(LU,*)
-     &         'PROBLEM IN DEFINITION OF BREACH :',N
+             WRITE(LU,*) 'PROBLEM IN DEFINITION OF BREACH :',N
              CALL PLANTE(1)
            ENDIF
            V1 = -U2
@@ -274,12 +237,7 @@
             NOM(5:5) = CHIFFRE((N-100*(N/100))/10)
             NOM(6:6) = CHIFFRE((N-100*(N/100))-10*((N-100*(N/100))/10))
           ELSE
-            IF(LNG.EQ.1)
-     &        WRITE(LU,*)
-     &          'PLUS DE 999 BRECHES DEMANDEES DANS LECBREACH'
-            IF(LNG.EQ.2)
-     &        WRITE(LU,*)
-     &          'MORE THAN 999 BREACHS ASKED IN LECBREACH'
+            WRITE(LU,*) 'MORE THAN 999 BREACHS ASKED IN LECBREACH'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -287,18 +245,10 @@
           CALL BIEF_ALLVEC(2,INDBR%ADR(N)%P,NOM,NBNDBR%I(N),1,0,MESH)
           INDBR%ADR(N)%P%FATHER = INDBR%NAME
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LECBREACH :'
-            WRITE(LU,*) 'PLUS DE ',INDBR%MAXBLOCK,' (',N,')'
-            WRITE(LU,*) 'VECTEURS DEMANDES,'
-            WRITE(LU,*) 'CHANGER MAXBLOCK DANS ALLBLO.'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'LECBREACH:'
-            WRITE(LU,*) 'MORE THAN ',INDBR%MAXBLOCK,'(',N,')'
-            WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
-            WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
-          ENDIF
+          WRITE(LU,*) 'LECBREACH:'
+          WRITE(LU,*) 'MORE THAN ',INDBR%MAXBLOCK,'(',N,')'
+          WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
+          WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -337,12 +287,7 @@
               NOMDS(6:6) =
      &          CHIFFRE((N-100*(N/100))-10*((N-100*(N/100))/10))
             ELSE
-              IF(LNG.EQ.1)
-     &          WRITE(LU,*)
-     &            'PLUS DE 999 BRECHES DEMANDEES DANS LECBREACH'
-              IF(LNG.EQ.2)
-     &          WRITE(LU,*)
-     &            'MORE THAN 999 BREACHS ASKED IN LECBREACH'
+                WRITE(LU,*) 'MORE THAN 999 BREACHS ASKED IN LECBREACH'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -356,18 +301,10 @@
             DKAYCR%ADR(N)%P%FATHER = DKAYCR%NAME
             PONDSB%ADR(N)%P%FATHER = PONDSB%NAME
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'LECBREACH :'
-              WRITE(LU,*) 'PLUS DE ',DKAXCR%MAXBLOCK,' (',N,')'
-              WRITE(LU,*) 'VECTEURS DEMANDES,'
-              WRITE(LU,*) 'CHANGER MAXBLOCK DANS ALLBLO.'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'LECBREACH:'
-              WRITE(LU,*) 'MORE THAN ',DKAXCR%MAXBLOCK,'(',N,')'
-              WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
-              WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
-            ENDIF
+            WRITE(LU,*) 'LECBREACH:'
+            WRITE(LU,*) 'MORE THAN ',DKAXCR%MAXBLOCK,'(',N,')'
+            WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
+            WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -391,10 +328,7 @@
                 INIBRW%R(N)=MAX(DS(M-1)+DS(M),INIBRW%R(N))
                 CURBRW%R(N)=INIBRW%R(N)
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'AUGMENTATION DES POINTS DE LA BRECHE :',N
-                IF(LNG.EQ.2) WRITE(LU,*)
-     &            'INCREASE NUMBER OF POINTS OF BREACH :',N
+                WRITE(LU,*) 'INCREASE NUMBER OF POINTS OF BREACH :',N
                 GO TO 2000
               ENDIF
               EXIT FINDMIDNODE
@@ -423,177 +357,89 @@
 !-----------------------------------------------------------------------
 !
 810   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBREACH : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '            FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '            POUR LA BRECHE ',N
-        WRITE(LU,*) '            OPTION DE EROSION ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
-        WRITE(LU,*) '            BREACHES DATA FILE'
-        WRITE(LU,*) '            FOR THE BREACH ',N
-        WRITE(LU,*) '            EROSION OPTION CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
+      WRITE(LU,*) '            BREACHES DATA FILE'
+      WRITE(LU,*) '            FOR THE BREACH ',N
+      WRITE(LU,*) '            EROSION OPTION CANNOT BE READ'
       GO TO 2000
 !
 800   CONTINUE
-      IF (LNG.EQ.1) THEN
-        WRITE (LU,*) 'LECBREACH : INDISPONIBLE EROSION OPTION'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBREACH: UNAVAILABLE EROSION OPTION'
-      ENDIF
+      WRITE(LU,*) 'LECBREACH: UNAVAILABLE EROSION OPTION'
       GO TO 2000
 !
 999   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBREACH : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '            FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '            2EME LIGNE DU FICHIER NON CONFORME.'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBREACH: READ ERROR ON THE BREACHES DATA FILE'
-        WRITE(LU,*) '           AT LINE 2'
-      ENDIF
+      WRITE(LU,*) 'LECBREACH: READ ERROR ON THE BREACHES DATA FILE'
+      WRITE(LU,*) '           AT LINE 2'
       GO TO 2000
 !
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '       VIOLATION POLYGONE LARGEUR NE PEUT PAS LIRE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         BREACH POLYGON WIDTH CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         BREACH POLYGON WIDTH CANNOT BE READ'
       GO TO 2000
 !
 997   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '         OPTION ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         OPTION CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         OPTION CANNOT BE READ'
       GO TO 2000
 !
 996   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR  LA BRECHE ',N
-        WRITE(LU,*) '         LE TEMPS DE DECLENCHEMENT EST ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE STARTING TIME CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE STARTING TIME CANNOT BE READ'
       GO TO 2000
 !
 995   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR  LA BRECHE ',N
-        WRITE(LU,*) '         LA DUREE DE FORMATION EST ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE OPENNING DURATION CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE OPENNING DURATION CANNOT BE READ'
       GO TO 2000
 !
 994   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '         LA COTE FINALE EST ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE FINAL LEVEL CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE FINAL LEVEL CANNOT BE READ'
       GO TO 2000
 !
 993   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '         LE NUMERO DU POINT DE SONDE EST ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE NUMBER OF TEST POINT CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE NUMBER OF TEST POINT CANNOT BE READ'
       GO TO 2000
 !
 992   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '         LE NIVEAU DE DECLENCHEMENT EST ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE STARTING LEVEL CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE STARTING LEVEL CANNOT BE READ'
       GO TO 2000
 !
 991   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '         LE NOMBRE DE POINTS DE LA LIGNE EST'
-        WRITE(LU,*) '         ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE POINT NUMBER OF LINE CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE POINT NUMBER OF LINE CANNOT BE READ'
       GO TO 2000
 !
 990   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         POUR LA BRECHE ',N
-        WRITE(LU,*) '         LES COORDONNEES DU POINT ',M
-        WRITE(LU,*) '         SONT ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         FOR THE BREACH ',N
-        WRITE(LU,*) '         THE COORDINATE OF POINT ',M
-        WRITE(LU,*) '         CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         FOR THE BREACH ',N
+      WRITE(LU,*) '         THE COORDINATE OF POINT ',M
+      WRITE(LU,*) '         CANNOT BE READ'
       GO TO 2000
 !
 900   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BRECHE : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BRECHES'
-        WRITE(LU,*) '         FIN DE FICHIER PREMATUREE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-        WRITE(LU,*) '         BREACHES DATA FILE'
-        WRITE(LU,*) '         UNEXPECTED END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
+      WRITE(LU,*) '         BREACHES DATA FILE'
+      WRITE(LU,*) '         UNEXPECTED END OF FILE'
 !
 2000  CONTINUE
 !

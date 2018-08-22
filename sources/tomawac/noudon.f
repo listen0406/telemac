@@ -145,11 +145,7 @@
       IF(AT.GT.TV2) THEN
 !
         IF(DEBUG.GT.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) '   NOUDON : LECTURE D''UN NOUVEL ENREGISTREMENT'
-        ELSEIF(LNG.EQ.2) THEN
           WRITE(LU,*) '   NOUDON : READING A NEW RECORD'
-        ENDIF
         ENDIF
 !
         IF(INDIC.EQ.3) THEN
@@ -202,11 +198,7 @@
           TV2=(TIME2-PHASTIME)*UNITIME
           IF(TV2.LT.AT) THEN
             IF(DEBUG.GT.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) ' NOUDON : ON SAUTE 1 ENREGISTREMENT'
-              ELSEIF(LNG.EQ.2) THEN
-                WRITE(LU,*) ' NOUDON: JUMP OF 1 DATA RECORD'
-              ENDIF
+              WRITE(LU,*) ' NOUDON: JUMP OF 1 DATA RECORD'
             ENDIF
             RECORD1 = RECORD2
             RECORD2 = RECORD2 + 1
@@ -218,28 +210,16 @@
 !       Check if all the variables are found for record1
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'NOUDON : VARIABLE ',J,' NON TROUVEE'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OU ',
-     &                    TRIM(NAMEGB(J)(1:16))
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
-     &                    TRIM(NAMEGB(J)(1:16))
-            ENDIF
+            WRITE(LU,*) 'NOUDON: VARIABLE ',NAME1GB,' NOT FOUND'
+            WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
+     &                  TRIM(NAMEGB(J)(1:16))
             CALL PLANTE(1)
             STOP
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             IF(DEBUG.GT.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'VARIABLE ',J,' LUE (',
-     &          TRIM(NAMEFR(J)(1:16)),' OU ',
-     &          TRIM(NAMEGB(J)(1:16)),') AU TEMPS ',TV1
-              ELSEIF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &          TRIM(NAMEFR(J)(1:16)),' OR ',
-     &          TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV1
-              ENDIF
+              WRITE(LU,*) 'VARIABLE ',J,' READ (',
+     &        TRIM(NAMEFR(J)(1:16)),' OR ',
+     &        TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV1
             ENDIF
 !           Read the data for varialbe j on record1
             IF(J.EQ.1) THEN
@@ -259,26 +239,15 @@
 !       Check if all the variables are found for record2
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'LECDON : VARIABLE ',J,' NON TROUVEE'
-              WRITE(LU,*) NAMEFR(J),' OU ',NAMEGB(J)
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
-            ENDIF
+            WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
+            WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
             CALL PLANTE(1)
             STOP
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
             IF(DEBUG.GT.0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' LUE (',
-     &          TRIM(NAMEFR(J)(1:16)),' OU ',
-     &          TRIM(NAMEGB(J)(1:16)),') AU TEMPS ',TV2
-            ELSEIF(LNG.EQ.2) THEN
               WRITE(LU,*) 'VARIABLE ',J,' READ (',
      &          TRIM(NAMEFR(J)(1:16)),' OR ',
      &          TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV2
-            ENDIF
             ENDIF
 !           Read the data for varialbe j on record2
             IF(J.EQ.1) THEN
@@ -322,11 +291,7 @@
         ELSE
 !
           WRITE(LU,*) '************************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'NOUDON : INDICATEUR DE FORMAT INCONNU : ',INDIC
-          ELSE
-            WRITE(LU,*)'NOUDON : UNKNOWN INDICATOR OF FORMAT : ',INDIC
-          ENDIF
+          WRITE(LU,*)'NOUDON : UNKNOWN INDICATOR OF FORMAT : ',INDIC
           WRITE(LU,*) '************************************************'
           CALL PLANTE(1)
         ENDIF
@@ -383,13 +348,8 @@
 !     IF FAILED TO READ THE FILE ...
 !
       WRITE(LU,*)'*********************************************'
-      IF (LNG.EQ.1) THEN
-        WRITE(LU,*)'  ERREUR A LA LECTURE DU FICHIER DE DONNEES  '
-        WRITE(LU,*)'      OU FIN DE FICHIER PREMATUREE           '
-      ELSE
-        WRITE(LU,*)'  ERROR WHILE READING DATA FILE '
-        WRITE(LU,*)'    OR UNEXPECTED END OF FILE           '
-      ENDIF
+      WRITE(LU,*)'  ERROR WHILE READING DATA FILE '
+      WRITE(LU,*)'    OR UNEXPECTED END OF FILE           '
       WRITE(LU,*)'*********************************************'
       CALL PLANTE(1)
       STOP
@@ -398,4 +358,3 @@
 !
       RETURN
       END
-

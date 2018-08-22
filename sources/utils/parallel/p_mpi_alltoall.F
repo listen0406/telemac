@@ -67,8 +67,7 @@
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_ALLTOALL VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_ALLTOALL VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_ALLTOALL VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

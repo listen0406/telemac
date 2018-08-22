@@ -97,19 +97,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '  VOUS FAITES APPEL A LA PROCEDURE VENUTI    '
-        WRITE(LU,*) '    (FORMAT DU FICHIER DES VENTS = 4)        '
-        WRITE(LU,*) '     MAIS VOUS NE L''AVEZ PAS MODIFIEE       '
-        WRITE(LU,*) '*********************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '      YOU ARE CALLING SUBROUTINE VENUTI      '
-        WRITE(LU,*) '            (WINDS FILE FORMAT = 4)          '
-        WRITE(LU,*) '           BUT YOU DID NOT MODIFY IT         '
-        WRITE(LU,*) '*********************************************'
-      ENDIF
+      WRITE(LU,*) '*********************************************'
+      WRITE(LU,*) '      YOU ARE CALLING SUBROUTINE VENUTI      '
+      WRITE(LU,*) '            (WINDS FILE FORMAT = 4)          '
+      WRITE(LU,*) '           BUT YOU DID NOT MODIFY IT         '
+      WRITE(LU,*) '*********************************************'
       CALL PLANTE(1)
       STOP
 !

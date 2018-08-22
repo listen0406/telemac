@@ -388,8 +388,7 @@
             MASTEN(I) = 0.D0
             MASTOU(I) = 0.D0
             MASTCP(I) = 0.D0
-            IF(LNG.EQ.1) WRITE(LU,1) I, MASED0(I)
-            IF(LNG.EQ.2) WRITE(LU,2) I, MASED0(I)
+            WRITE(LU,2) I, MASED0(I)
           ENDDO
         ENDIF
 !

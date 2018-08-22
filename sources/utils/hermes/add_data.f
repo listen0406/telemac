@@ -65,12 +65,7 @@
           CALL ADD_DATA_CGNS(FILE_ID,VAR_NAME,TIME,RECORD,
      &                    FIRST_VAR,VAR_VALUE,N,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ADD_DATA : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

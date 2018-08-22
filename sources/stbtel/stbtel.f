@@ -298,8 +298,7 @@
      & (NPTFR,NPMAX,0,LIHBOR,LIUBOR,LIVBOR,DUMMY,
      &  HBOR,UBOR,VBOR,CHBORD,DUMMY,DUMMY,DUMMY)
       ELSE
-        IF(DIV4.AND.LNG.EQ.1) WRITE(LU,901)
-        IF(DIV4.AND.LNG.EQ.2) WRITE(LU,3901)
+        IF(DIV4) WRITE(LU,3901)
       ENDIF
 !
 !=======================================================================
@@ -308,8 +307,7 @@
 !
       IF(ELISEC) THEN
         IF(MESH.EQ.3) THEN
-          IF(LNG.EQ.1) WRITE(LU,3006)
-          IF(LNG.EQ.2) WRITE(LU,3007)
+          WRITE(LU,3007)
           CALL ELMSEC ( ELPSEC, SEUSEC, TPSFIN, X, Y, IKLE,
      &    NCOLOR, ISDRY, IHAUT, NVARIN, VAR, W , TRAV2, STD ,NGEO)
 !
@@ -323,17 +321,14 @@
           CALL VERIFS (IFABOR,IKLE,TRAV1,NPTFR,NUMPB,NBPB)
           IF (NBPB.GT.0) THEN
             DO I=1,NBPB
-              IF (LNG.EQ.1) WRITE(LU,3000) NUMPB(I)
-              IF (LNG.EQ.2) WRITE(LU,3001) NUMPB(I)
+              WRITE(LU,3001) NUMPB(I)
             ENDDO
             CALL ELMPB (NBPB, NUMPB, X,Y,IKLE,NCOLOR,ISDRY,TRAV2)
            ELSE
-            IF (LNG.EQ.1) WRITE(LU,3008)
-            IF (LNG.EQ.2) WRITE(LU,3009)
+            WRITE(LU,3009)
           ENDIF
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2002)
-          IF (LNG.EQ.2) WRITE(LU,4002)
+          WRITE(LU,4002)
         ENDIF
       ENDIF
 !
@@ -374,8 +369,7 @@
         CALL SURCON (X,Y,IKLE,TRAV1,NBOR,NPTFR,NCOLOR,IFABOR,COLOR)
 !
       ELSE
-        IF (DECTRI.AND.LNG.EQ.1) WRITE(LU,900)
-        IF (DECTRI.AND.LNG.EQ.2) WRITE(LU,3900)
+        IF (DECTRI) WRITE(LU,3900)
       ENDIF
 !
 !=======================================================================
@@ -393,8 +387,7 @@
 !
       IF (ELIDEP) THEN
 !
-        IF (LNG.EQ.1) WRITE(LU,3010)
-        IF (LNG.EQ.2) WRITE(LU,3011)
+        WRITE(LU,3011)
         CALL SHUFLE (IKLE,X)
 !
         NITER = 0
@@ -411,16 +404,14 @@
         IF(NDEPAR.NE.0) THEN
            NITER = NITER + 1
            IF (NITER.GT.50) THEN
-              IF (LNG.EQ.1) WRITE(LU,1000)
-              IF (LNG.EQ.2) WRITE(LU,4000)
+              WRITE(LU,4000)
               CALL PLANTE(1)
               STOP
            ENDIF
            GOTO 10
         ENDIF
 !
-        IF (LNG.EQ.1) WRITE(LU,1100) NITER
-        IF (LNG.EQ.2) WRITE(LU,4100) NITER
+        WRITE(LU,4100) NITER
 !
       ENDIF
 !
@@ -437,8 +428,7 @@
 ! CONSTRUCTION DU FICHIER DE GEOMETRIE AU FORMAT SELAFIN :
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,3002)
-      IF (LNG.EQ.2) WRITE(LU,3003)
+      WRITE(LU,3003)
       STAND = 3
       NVARCL= 0
       DEBU  = .FALSE.
@@ -491,8 +481,7 @@
 ! CONSTRUCTION DU FICHIER DYNAM DE TELEMAC
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,3004)
-      IF (LNG.EQ.2) WRITE(LU,3005)
+      WRITE(LU,3005)
       IF(DIV4 .AND. NOMBND2(1:1).NE.' ') THEN
         CALL WRITESELLIM
      &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR(:,1),VBOR(:,1),
@@ -502,64 +491,35 @@
      &              NCOLFR,MAILLE,NLIM)
       ENDIF
 !
-  900 FORMAT(//,'********************************************',/,
-     &          'L''ELIMINATION DES ELEMENTS SURCONTRAINTS EST',/,
-     &          'PREVU UNIQUEMENT DANS LE CAS DES TRIANGLES',/,
-     &          '********************************************',/)
  3900 FORMAT(//,'********************************************',/,
      &          'OVERSTRESSED ELEMENTS ARE CANCELLED ONLY IN',/,
      &          'THE CASE OF TRIANGLES                     ',/,
-     &          '********************************************',/)
-  901 FORMAT(//,'********************************************',/,
-     &          'LA DIVISION PAR 4 DE TOUTES LES MAILLES EST',/,
-     &          'PREVU UNIQUEMENT DANS LE CAS DES TRIANGLES',/,
      &          '********************************************',/)
  3901 FORMAT(//,'********************************************',/,
      &          'ELEMENTS CAN BE CUT IN FOUR ONLY IN',/,
      &          'THE CASE OF TRIANGLES                     ',/,
      &          '********************************************',/)
- 1000 FORMAT(//,'***********************************************',/,
-     &          'ECHEC DANS L''ELIMINATION DES DEPENDANCES     ',/,
-     &          'ARRIERES (NOMBRE DE TENTATIVES : 50)           ',/,
-     &          'IL DOIT Y AVOIR TROP PEU DE NOEUDS DE MAILLAGE ',/,
-     &          '***********************************************')
  4000 FORMAT(//,'***********************************************',/,
      &          'FAILURE IN CANCELLING BACKWARD DEPENDENCIES    ',/,
      &          '         (NUMBER OF ATTEMPTS : 50)             ',/,
      &          'THERE MUST BE TOO FEW NODES IN THE MESH        ',/,
      &          '***********************************************')
- 1100 FORMAT(1X,'ELIMINATION DES DEPENDANCES ARRIERES APRES ',I2,
-     &          ' TENTATIVE(S)')
  4100 FORMAT(1X,'BACKWARD DEPENDENCIES ARE CANCELLED AFTER ',I2,
      &          ' ATTEMPTS')
 !
- 2002 FORMAT(//,'***********************************************',/,
-     &          'ELIMINATION DES ELEMENTS SECS DU MAILLAGE ',/,
-     &          'NON IMPLANTEE SUR MAILLAGE NON TRIANGULAIRE. ',/,
-     &          '***********************************************')
  4002 FORMAT(//,'***********************************************',/,
      &          'MESH DRY ELEMENT SUPPRESION NOT AVAILABLE FOR ',
      &          'NON TRIANGULAR MESH.',/,
      &          '***********************************************')
 !
- 3000 FORMAT(1X,'LE POINT NUMERO ',I6,' EST A ELIMINER')
  3001 FORMAT(1X,'THE POINT NUMBER ',I6,' HAS TO BE REMOVED')
- 3002 FORMAT(//,1X,'GENERATION DU FICHIER DE GEOMETRIE',/,
-     &         1X,'----------------------------------')
  3003 FORMAT(//,1X,'GENERATING GEOMETRY FILE',/,
      &         1X,'------------------------')
- 3004 FORMAT(//,1X,'TRAITEMENT DES CONDITIONS AUX LIMITES',/,
-     &         1X,'-------------------------------------')
  3005 FORMAT(//,1X,'TREATMENT OF BOUNDARY CONDITIONS',/,
      &         1X,'--------------------------------')
- 3006 FORMAT(//,1X,'ELIMINATION DES ELEMENTS SECS DU MAILLAGE',
-     &        /,1X,'-----------------------------------------',/)
  3007 FORMAT(//,1X,'MESH DRY ELEMENT SUPPRESSION',
      &        /,1X,'----------------------------',/)
- 3008 FORMAT(/,1X,'AUCUNE ILE CONNECTEE')
  3009 FORMAT(/,1X,'NO CONNECTED ISLAND')
- 3010 FORMAT(//,1X,'ELIMINATION DES DEPENDANCES ARRIERES',
-     &        /,1X,'------------------------------------',/)
  3011 FORMAT(//,1X,'ELIMINATION OK BACKWARDS DEPENDENCIES',
      &        /,1X,'------------------------------------',/)
 !

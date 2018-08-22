@@ -110,12 +110,7 @@
      &        NPTIR,NELEM,NPOIN,IKLE,IPOBO,KNOLG,X,Y,NPLAN,IERR)
           ENDIF
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SET_MESH : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SET_MESH: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'SET_MESH: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

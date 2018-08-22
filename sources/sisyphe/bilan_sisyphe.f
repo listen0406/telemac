@@ -298,59 +298,32 @@
 !       GLOBAL BALANCE
 !
         WRITE(LU,*)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1000)
-          WRITE(LU,1010) RMASSE
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,1110) IFRLIQ,-FLT_BOUND(IFRLIQ)/CSF_SABLE
-            ENDDO
-            WRITE(LU,1111) -FLUXT/CSF_SABLE
-            IF(SUSP) WRITE(LU,1112) VOLDEPC
-          ENDIF
-          WRITE(LU,1033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,2000)
-          WRITE(LU,2010) RMASSE
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,2110) IFRLIQ,-FLT_BOUND(IFRLIQ)/CSF_SABLE
-            ENDDO
-            WRITE(LU,2111) -FLUXT/CSF_SABLE
-            IF(SUSP) WRITE(LU,2112) VOLDEPC
-          ENDIF
-          WRITE(LU,2033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC
+        WRITE(LU,2000)
+        WRITE(LU,2010) RMASSE
+        IF(NFRLIQ.GT.0) THEN
+          DO IFRLIQ=1,NFRLIQ
+            WRITE(LU,2110) IFRLIQ,-FLT_BOUND(IFRLIQ)/CSF_SABLE
+          ENDDO
+          WRITE(LU,2111) -FLUXT/CSF_SABLE
+          IF(SUSP) WRITE(LU,2112) VOLDEPC
         ENDIF
+        WRITE(LU,2033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC
 !
 !       BALANCE PER CLASS
 !
         IF(NSICLA.GT.1) THEN
           DO I=1,NSICLA
             WRITE(LU,*)
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'BILAN POUR LA CLASSE DE SEDIMENT :',I
-              WRITE(LU,*) 'VOLUME TOTAL DE LA CLASSE :',VOLTOT(I)
-              WRITE(LU,3011) RMASCLA(I)
-              WRITE(LU,3032) VCUMUCLA(I)
-              IF(SUSP) THEN
-                WRITE(LU,3033) MASDEPT(I)/CSF_SABLE
-                WRITE(LU,1033) RMASCLA(I)-VCUMUCLA(I)
-     &                                   -MASDEPT(I)/CSF_SABLE
-              ELSE
-                WRITE(LU,1033) RMASCLA(I)-VCUMUCLA(I)
-              ENDIF
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MASS BALANCE FOR SEDIMENT CLASS :',I
-              WRITE(LU,*) 'TOTAL VOLUME:',VOLTOT(I)
-              WRITE(LU,3010) RMASCLA(I)
-              WRITE(LU,3031) VCUMUCLA(I)
-              IF(SUSP) THEN
-                WRITE(LU,3034) MASDEPT(I)/CSF_SABLE
-                WRITE(LU,1033) RMASCLA(I)-VCUMUCLA(I)
-     &                                   -MASDEPT(I)/CSF_SABLE
-              ELSE
-                WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
-              ENDIF
+            WRITE(LU,*) 'MASS BALANCE FOR SEDIMENT CLASS :',I
+            WRITE(LU,*) 'TOTAL VOLUME:',VOLTOT(I)
+            WRITE(LU,3010) RMASCLA(I)
+            WRITE(LU,3031) VCUMUCLA(I)
+            IF(SUSP) THEN
+              WRITE(LU,3034) MASDEPT(I)/CSF_SABLE
+              WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
+     &                                 -MASDEPT(I)/CSF_SABLE
+            ELSE
+              WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
             ENDIF
           ENDDO
         ENDIF
@@ -364,57 +337,21 @@
           ENDDO
           VOLDEP=VOLDEP/CSF_SABLE
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,1030) RCUMU
-            WRITE(LU,1031) VCUMU
-            IF(SUSP) WRITE(LU,1032) VOLDEP
-            WRITE(LU,1033) RCUMU-VCUMU-VOLDEP
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,2030) RCUMU
-            WRITE(LU,2031) VCUMU
-            IF(SUSP) WRITE(LU,2032) VOLDEP
-            WRITE(LU,2033) RCUMU-VCUMU-VOLDEP
-          ENDIF
+          WRITE(LU,2030) RCUMU
+          WRITE(LU,2031) VCUMU
+          IF(SUSP) WRITE(LU,2032) VOLDEP
+          WRITE(LU,2033) RCUMU-VCUMU-VOLDEP
         ENDIF
 !
 !       IF(LGRAFED) THEN
-!         IF(LNG.EQ.1) THEN
-!           WRITE(LU, 4000) MASST
-!           WRITE(LU, 4010) MASS_GF
-!         ENDIF
-!         IF(LNG.EQ.2) THEN
-!           WRITE(LU, 4001) MASST
-!           WRITE(LU, 4011) MASS_GF
-!         ENDIF
+!         WRITE(LU, 4001) MASST
+!         WRITE(LU, 4011) MASS_GF
 !       ENDIF
 !
       ENDIF
 !
-1000  FORMAT(1X,'BILAN DE MASSE (EN VOLUME, VIDES INCLUS) : ')
-1010  FORMAT(1X,'SOMME DES EVOLUTIONS : ',G16.7,' M3')
-!1020  FORMAT(1X,'FLUX IMPOSE          : ', G16.7,' M3/S'
-!     &         ,'  ( M3/S  >0 = ENTRANT )')
-!1021  FORMAT(1X,'FLUX LIBRE           : ', G16.7,' M3/S'
-!     &         ,'  ( M3/S  >0 = ENTRANT )')
-1030  FORMAT(1X,'SOMME DES EVOLUTIONS CUMULEES : ',G16.7)
-1031  FORMAT(1X,'VOLUME ENTRE AUX FRONTIERES   : ',G16.7,' M3'
-     &         ,'  ( SI <0 VOLUME SORTI )')
-1032  FORMAT(1X,'VOLUME DEPOSE SUR LE FOND     : ',G16.7,' M3'
-     &         ,'  ( SI <0 VOLUME ERODE )')
-1033  FORMAT(1X,'VOLUME PERDU                  : ',G16.7,' M3'
-     &         ,'  ( SI <0 VOLUME SORTI )')
-1110  FORMAT(1X,'FRONTIERE ',1I3,' FLUX EN CHARRIAGE = ',G16.7,
-     &          ' M3/S >0=ENTRANT, AVEC VIDES')
-1111  FORMAT(1X,'TOTAL         FLUX EN CHARRIAGE = ',G16.7,
-     &          ' M3/S >0=ENTRANT, AVEC VIDES')
-1112  FORMAT(1X,'DEPOT DE SUSPENSION SUR LE FOND = ',G16.7,
-     &          ' ( M3/S )')
 2000  FORMAT(1X,'MASS-BALANCE (IN VOLUME, INCLUDING VOID): ')
 2010  FORMAT(1X,'SUM OF THE EVOLUTIONS : ',G16.7,' M3')
-!2020  FORMAT(1X,'PRESCRIBED FLOW       : ',G16.7,' M3/S'
-!     &         ,'  M3/S >0=ENTERING, WITH VOIDS')
-!2021  FORMAT(1X,'FREE FLOW             : ',G16.7,' M3/S'
-!     &         ,'  M3/S >0=ENTERING, WITH VOIDS')
 2030  FORMAT(1X,'SUM OF THE CUMULATED EVOLUTIONS : ',G16.7)
 2031  FORMAT(1X,'VOLUME THAT ENTERED THE DOMAIN  : ',G16.7,' M3'
      &         ,'  ( IF <0 EXIT )')
@@ -433,15 +370,6 @@
      &       ,G16.7,' M3')
 3034  FORMAT(1X,'VOLUME DEPOSITED ON BOTTOM FOR THIS CLASS:     '
      &       ,G16.7,' M3')
-3011  FORMAT(1X,'SOMME DES EVOLUTIONS POUR CETTE CLASSE : ',G16.7)
-3032  FORMAT(1X,'VOLUME ENTRE DANS LE DOMAINE POUR CETTE CLASSE : '
-     &       ,G16.7,' M3')
-3033  FORMAT(1X,'VOLUME DEPOSE SUR LE FOND POUR CETTE CLASSE    : '
-     &       ,G16.7,' M3')
-!4000  FORMAT(1X,'GRAIN-FEEDING A CET INSTANT       : ',G16.7)
-!4010  FORMAT(1X,'GRAIN-FEEDING JUSQU''A MAINTENANT : ',G16.7)
-!4001  FORMAT(1X,'GRAIN-FEEDING THIS MOMENT : ',G16.7)
-!4011  FORMAT(1X,'GRAIN-FEEDING UNTIL NOW   : ',G16.7)
 !
 !-----------------------------------------------------------------------
 !

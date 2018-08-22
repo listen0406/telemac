@@ -12,7 +12,7 @@
 !
 !brief    COMPUTES THE FOLLOWING VECTOR IN FINITE ELEMENTS:
 !code
-!          STRAIN RATE TENSOR NORM 
+!          STRAIN RATE TENSOR NORM
 !+    PSI(I) IS A BASE OF TYPE P1 PRISM
 !
 !warning  THE JACOBIAN MUST BE POSITIVE
@@ -21,7 +21,7 @@
 !
 !history  A. BOURGOIN (EDF R&D LNHE) & R. ATA
 !+        07/01/2018
-!+        
+!+
 !+   creation.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -295,7 +295,7 @@
      &          +(3*Z6+Z5+3*Z3-Z2)*(V4*Y2-U4*X2)
      &          +(-Z6-3*Z5+Z3-3*Z2)*(V4*Y3-U4*X3)
      &          +(Z6-Z4+2*Z3)*((V5-V2)*Y2-(U5-U2)*X2))*XS144)**2
-!  
+!
 
       W2(IELEM)=W2(IELEM)+
      &          (((Z6+4*Z5+3*Z4-4*Z3-4*Z2)*(V1*Y2-U1*X2)
@@ -533,14 +533,9 @@
 !-----------------------------------------------------------------------
 !
 
-        IF (LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,201) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,301)
+        WRITE(LU,201) IELMU,SU%NAME
+        WRITE(LU,301)
 
-200     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'CAS NON PREVU')
 201     FORMAT(1X,'DISCRETIZATION OF U:',1I6,
      &         1X,'REAL NAME: ',A6)
 301     FORMAT(1X,'CASE NOT IMPLEMENTED')

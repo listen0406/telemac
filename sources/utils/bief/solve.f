@@ -249,10 +249,7 @@
       IF(CFG%SLV.EQ.8) THEN
 !
         IF(NCSIZE.GT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,2018)
-          IF(LNG.EQ.2) WRITE(LU,2019)
-2018      FORMAT(1X,'UTILISER LE SOLVEUR DIRECT PARALLEL MUMPS,',/,1X,
-     &              'SOLVEUR = 9',///)
+          WRITE(LU,2019)
 2019      FORMAT(1X,'USE THE PARALLEL DIRECT SOLVER MUMPS,',/,1X,
      &              'SOLVER = 9',///)
           CALL PLANTE(1)
@@ -261,16 +258,9 @@
 !
         IF(S.EQ.0) THEN
           IF(A%TYPEXT.NE.'S'.AND.A%TYPEXT.NE.'Q') THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'SOLVE (BIEF) : TERMES EXTRA-DIAGONAUX'
-              WRITE(LU,*) '               DE TYPE ',A%TYPEXT
-              WRITE(LU,*) '               NON TRAITE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'SOLVE (BIEF): OFF-DIAGONAL TERMS'
-              WRITE(LU,*) '              OF TYPE ',A%TYPEXT
-              WRITE(LU,*) '              NOT IMPLEMENTED'
-            ENDIF
+            WRITE(LU,*) 'SOLVE (BIEF): OFF-DIAGONAL TERMS'
+            WRITE(LU,*) '              OF TYPE ',A%TYPEXT
+            WRITE(LU,*) '              NOT IMPLEMENTED'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -279,14 +269,8 @@
      &                    A%D%R,A%X%R,X%R,B%R,INFOGR,A%TYPEXT)
         ELSEIF(S.EQ.1) THEN
           IF(A%ADR(1)%P%TYPEXT.NE.'S'.AND.A%ADR(1)%P%TYPEXT.NE.'Q') THEN
-            IF(LNG.EQ.1) THEN
-             WRITE(LU,*) 'SOLVE (BIEF) : SOLVEUR DIRECT POUR LES'
-             WRITE(LU,*) '               SYSTEMES SYMETRIQUES SEULEMENT'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-             WRITE(LU,*) 'SOLVE (BIEF): DIRECT SOLVER FOR SYMMETRIC'
-             WRITE(LU,*) '              SYSTEMS ONLY'
-            ENDIF
+            WRITE(LU,*) 'SOLVE (BIEF): DIRECT SOLVER FOR SYMMETRIC'
+            WRITE(LU,*) '              SYSTEMS ONLY'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -306,9 +290,7 @@
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT)
 !       ELSEIF(S.EQ.3) THEN
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,301) S
-          IF(LNG.EQ.2) WRITE(LU,401) S
-301       FORMAT(1X,'SOLVE (BIEF) : S=',1I6,' CAS NON PREVU')
+          WRITE(LU,401) S
 401       FORMAT(1X,'SOLVE (BIEF): S=',1I6,' CASE NOT IMPLEMENTED')
           CALL PLANTE(1)
           STOP
@@ -323,10 +305,7 @@
 !----------------
 !
         IF(NCSIZE.LT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,3018)
-          IF(LNG.EQ.2) WRITE(LU,3019)
-3018      FORMAT(1X,'MUMPS NON DISPONIBLE POUR DES TESTS SEQUENTIELS',
-     &         /,1X,'UTILISER LE SOLVEUR SEQUENTIEL (SOLVEUR =8)',///)
+          WRITE(LU,3019)
 3019      FORMAT(1X,'MUMPS ARE NOT AVAILABLE FOR SEQUENTIAL RUNS,',/,1X,
      &         'USE SEQUENITAL DIRECT SOLVER (SOLVER = 8) ',///)
           CALL PLANTE(1)
@@ -346,19 +325,13 @@
         ENDIF
 !
         IF(S.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,302) S
-          IF(LNG.EQ.2) WRITE(LU,402) S
-302       FORMAT(1X,'SOLVE (BIEF) : S=',1I6,1X,
-     &              'CAS NON ENCORE PREVU POUR MUMPS')
+          WRITE(LU,402) S
 402       FORMAT(1X,'SOLVE (BIEF): S=',1I6,1X,
      &              'CASE NOT YET MPLEMENTED FOR MUMPS')
           CALL PLANTE(1)
           STOP
         ELSEIF(S.EQ.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,3011) S
-          IF(LNG.EQ.2) WRITE(LU,4011) S
- 3011     FORMAT(1X,'SOLVE (BIEF) : S=',1I6,' CAS NON ENCORE PREVU
-     &           POUR MUMPS')
+          WRITE(LU,4011) S
  4011     FORMAT(1X,'SOLVE (BIEF): S=',1I6,' CASE NOT YET
      &           IMPLEMENTED FOR MUMPS')
           CALL PLANTE(1)
@@ -375,8 +348,7 @@
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT,
      &                    MESH%KNOLG%I,NPOIN_TOT)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,301) S
-          IF(LNG.EQ.2) WRITE(LU,401) S
+          WRITE(LU,401) S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -621,8 +593,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,300) CFG%SLV
-        IF (LNG.EQ.2) WRITE(LU,400) CFG%SLV
+        WRITE(LU,400) CFG%SLV
 300     FORMAT(1X,'SOLVE (BIEF) :',1I6,' METHODE NON PREVUE :')
 400     FORMAT(1X,'SOLVE (BIEF) :',1I6,' METHOD NOT AVAILABLE :')
         CALL PLANTE(1)

@@ -74,9 +74,7 @@
 !
       INTEGER ISEC,II,ERR
       CHARACTER(LEN=16), PARAMETER :: FMTZON='(4(1X,1PG21.14))'
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION :: DTMP1,DTMP2,DTMP3,DTMP4
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -91,37 +89,21 @@
       DO ISEC = 1,NSEC
 !
       IF(CUMFLO) THEN
-      IF(LNG.EQ.1) WRITE(LU,130) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1)),
-     &                                FLX(ISEC),
-     &                                VOLNEG(ISEC),
-     &                                VOLPOS(ISEC)
-      IF(LNG.EQ.2) WRITE(LU,131) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1)),
-     &                                FLX(ISEC),
-     &                                VOLNEG(ISEC),
-     &                                VOLPOS(ISEC)
+      WRITE(LU,131) ISEC,CTRLSC(1+2*(ISEC-1)),
+     &              CTRLSC(2+2*(ISEC-1)),
+     &              FLX(ISEC),
+     &              VOLNEG(ISEC),
+     &              VOLPOS(ISEC)
       ELSE
-      IF(LNG.EQ.1) WRITE(LU,136) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1)),
-     &                                FLX(ISEC)
-      IF(LNG.EQ.2) WRITE(LU,137) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1)),
-     &                                FLX(ISEC)
+      WRITE(LU,137) ISEC,CTRLSC(1+2*(ISEC-1)),
+     &              CTRLSC(2+2*(ISEC-1)),
+     &              FLX(ISEC)
       ENDIF
-130   FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (ENTRE LES POINTS ',1I5,' ET ',1I5,')',//,5X,
-     &               'DEBIT : '                    ,G16.7,/,5X,
-     &               'CUMUL DES DEBITS NEGATIFS : ',G16.7,/,5X,
-     &               'CUMUL DES DEBITS POSITIFS : ',G16.7)
 131   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7,/,5X,
      &               'NEGATIVE VOLUME THROUGH THE SECTION: ',G16.7,/,5X,
      &               'POSITIVE VOLUME THROUGH THE SECTION: ',G16.7)
-136   FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (ENTRE LES POINTS ',1I5,' ET ',1I5,')',//,5X,
-     &               'DEBIT : '                    ,G16.7)
 137   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7)
@@ -137,25 +119,15 @@
 !
       IF(II.GE.0) THEN
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
-            DTMP1 = P_DMIN(FLX(ISEC))
-            DTMP2 = P_DMAX(FLX(ISEC))
-            DTMP3 = P_DMIN(VOLNEG(ISEC))
-            DTMP4 = P_DMAX(VOLPOS(ISEC))
-!##<JR @ ADJOINTWARE
+        DTMP1 = P_DMIN(FLX(ISEC))
+        DTMP2 = P_DMAX(FLX(ISEC))
+        DTMP3 = P_DMIN(VOLNEG(ISEC))
+        DTMP4 = P_DMAX(VOLPOS(ISEC))
 !
-      IF(LNG.EQ.1) WRITE(LU,132) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1)),
-     &                                DTMP1+DTMP2,DTMP3,DTMP4
-      IF(LNG.EQ.2) WRITE(LU,133) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1)),
-     &                                DTMP1+DTMP2,DTMP3,DTMP4
-132   FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (ENTRE LES POINTS ',1I5,' ET ',1I5,')',//,5X,
-     &               'DEBIT : '                    ,G16.7,/,5X,
-     &               'CUMUL DES DEBITS NEGATIFS : ',G16.7,/,5X,
-     &               'CUMUL DES DEBITS POSITIFS : ',G16.7)
-133   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+        WRITE(LU,133) ISEC,CTRLSC(1+2*(ISEC-1)),
+     &                CTRLSC(2+2*(ISEC-1)),
+     &                DTMP1+DTMP2,DTMP3,DTMP4
+133     FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7,/,5X,
      &               'NEGATIVE VOLUME THROUGH THE SECTION: ',G16.7,/,5X,
@@ -163,14 +135,9 @@
 !
       ELSE
 !
-      IF(LNG.EQ.1) WRITE(LU,134) ISEC,CTRLSC(1+2*(ISEC-1)),
+        WRITE(LU,135) ISEC,CTRLSC(1+2*(ISEC-1)),
      &                                CTRLSC(2+2*(ISEC-1))
-      IF(LNG.EQ.2) WRITE(LU,135) ISEC,CTRLSC(1+2*(ISEC-1)),
-     &                                CTRLSC(2+2*(ISEC-1))
-134   FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (ENTRE LES POINTS ',1I5,' ET ',1I5,')',//,5X,
-     &               'A CHEVAL SUR DEUX SOUS-DOMAINES, PAS DE CALCUL')
-135   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
+135     FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (BETWEEN POINTS ',1I5,' AND ',1I5,')',//,5X,
      &               'ACROSS TWO SUB-DOMAINS, NO COMPUTATION')
       ENDIF
@@ -187,29 +154,17 @@
         IF(NCSIZE.LE.1) THEN ! SERIAL
           DO ISEC = 1,NSEC
             IF(CUMFLO) THEN
-              IF(LNG.EQ.1) WRITE(LU,230) ISEC,TRIM(CHAIN(ISEC)%DESCR),
-     &                           FLX(ISEC),VOLNEG(ISEC),VOLPOS(ISEC)
-              IF(LNG.EQ.2) WRITE(LU,231) ISEC,TRIM(CHAIN(ISEC)%DESCR),
-     &                           FLX(ISEC),VOLNEG(ISEC),VOLPOS(ISEC)
+              WRITE(LU,231) ISEC,TRIM(CHAIN(ISEC)%DESCR),
+     &                      FLX(ISEC),VOLNEG(ISEC),VOLPOS(ISEC)
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,236) ISEC,TRIM(CHAIN(ISEC)%DESCR),
-     &                           FLX(ISEC)
-              IF(LNG.EQ.2) WRITE(LU,237) ISEC,TRIM(CHAIN(ISEC)%DESCR),
-     &                           FLX(ISEC)
+              WRITE(LU,237) ISEC,TRIM(CHAIN(ISEC)%DESCR),
+     &                      FLX(ISEC)
             ENDIF
-230   FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (NOM ',A,')',//,5X,
-     &               'DEBIT : '                    ,G16.7,/,5X,
-     &               'CUMUL DES DEBITS NEGATIFS : ',G16.7,/,5X,
-     &               'CUMUL DES DEBITS POSITIFS : ',G16.7)
 231   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (NAME ',A,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7,/,5X,
      &               'NEGATIVE VOLUME THROUGH THE SECTION: ',G16.7,/,5X,
      &               'POSITIVE VOLUME THROUGH THE SECTION: ',G16.7)
-236   FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (NOM ',A,')',//,5X,
-     &               'DEBIT : '                    ,G16.7)
 237   FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (NAME ',A,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7)
@@ -219,21 +174,12 @@
 !
           DO ISEC = 1,NSEC
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
             DTMP1 = P_DSUM(FLX(ISEC))
             DTMP2 = P_DSUM(VOLNEG(ISEC))
             DTMP3 = P_DSUM(VOLPOS(ISEC))
-!##<JR @ ADJOINTWARE
 !
-            IF(LNG.EQ.1) WRITE(LU,232) ISEC,TRIM(CHAIN(ISEC)%DESCR),
-     &                                 DTMP1,DTMP2,DTMP3
-            IF(LNG.EQ.2) WRITE(LU,233) ISEC,TRIM(CHAIN(ISEC)%DESCR),
-     &                                 DTMP1,DTMP2,DTMP3
-232         FORMAT(1X,/,1X,'SECTION DE CONTROLE ',1I2,
-     &               ' (NOM ',A,')',//,5X,
-     &               'DEBIT : '                    ,G16.7,/,5X,
-     &               'CUMUL DES DEBITS NEGATIFS : ',G16.7,/,5X,
-     &               'CUMUL DES DEBITS POSITIFS : ',G16.7)
+            WRITE(LU,233) ISEC,TRIM(CHAIN(ISEC)%DESCR),
+     &                    DTMP1,DTMP2,DTMP3
 233         FORMAT(1X,/,1X,'CONTROL SECTION NUMBER ',1I2,
      &               ' (NAME ',A,')',//,5X,
      &               'DISCHARGE: '                 ,G16.7,/,5X,
@@ -255,9 +201,9 @@
           INIT_FPR=.FALSE.
           IF ((NCSIZE.GT.1 .AND. IPID.EQ.0).OR.(NCSIZE.LE.1)) THEN
             NSEO_FPR=T2D_FILES(T2DSEO)%LU
-            IF(LNG.EQ.1) THEN
+            IF(LNG.EQ.LNG_FR) THEN
               WRITE(NSEO_FPR,*) 'TITRE = "FLUX POUR ',TRIM(TITCAS),'"'
-            ELSEIF(LNG.EQ.2) THEN
+            ELSEIF(LNG.EQ.LNG_EN) THEN
               WRITE(NSEO_FPR,*) 'TITLE = "FLUXES FOR ',TRIM(TITCAS),'"'
             ENDIF
             WRITE(NSEO_FPR,*) 'VARIABLES = TIME',

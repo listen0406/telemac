@@ -75,10 +75,7 @@
 !
       INTRINSIC MIN,MAX,ABS
 !
-!##>JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSPHI/1.D-12/
       DOUBLE PRECISION, PARAMETER :: EPSPHI = 1.D-12
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -167,14 +164,8 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_2 :'
-          WRITE(LU,*) 'OPTION INCONNUE : ',IOPT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_2:'
-          WRITE(LU,*) 'UNKNOWN OPTION: ',IOPT
-        ENDIF
+        WRITE(LU,*) 'FLUX_EF_VF_2:'
+        WRITE(LU,*) 'UNKNOWN OPTION: ',IOPT
         CALL PLANTE(1)
         STOP
 !

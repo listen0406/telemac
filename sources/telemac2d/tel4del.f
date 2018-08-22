@@ -954,13 +954,8 @@
           ENDIF
         ENDDO
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'TEL4DEL : ERREUR DE MASSE MAXIMUM:',SSUM
-        WRITE(LU,*) '          SOMME SUR LES POINTS INTERIEURS:',ERRTOT
-        ELSE
         WRITE(LU,*) 'TEL4DEL: MAXIMUM MASS ERROR:',SSUM
         WRITE(LU,*) '         SUM OF ERRORS ON INTERNAL POINTS:',ERRTOT
-        ENDIF
         WRITE(LU,*) ' '
       ENDIF
 !

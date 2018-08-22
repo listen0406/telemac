@@ -170,8 +170,7 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE ORG_CHARAC_TYPE1 VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF ORG_CHARAC_TYPE1, VOID VERSION'
+      WRITE(LU,*) 'CALL OF ORG_CHARAC_TYPE1, VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

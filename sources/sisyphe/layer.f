@@ -69,7 +69,7 @@
 !history  R.KOPMANN (BAW)
 !+        Dezember 2017
 !+        V7P2
-!+   Zeroed the layer thicknesses if a layer was destroyed and setting 
+!+   Zeroed the layer thicknesses if a layer was destroyed and setting
 !+   the first class to 1 and all others to zero
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,10 +125,7 @@
 !     DATA             ZERO/1.D-10/
 !     IN CASE OF RESTART, THE FIRST TIME STEP IS A BIT HARD BECAUSE OF
 !     SINGLE PRECISION, WITHOUT RESTART 1.D-10 IS OK
-!##>JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA             ZERO/1.D-7/
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-7
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -341,14 +338,8 @@
 !           STOPS IF EROSION IS GREATER THAN
 !           THICKNESS OF THE ACTIVE LAYER!
 !
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'EROSION TROP FORTE AU NOEUD J=',J
-              WRITE(LU,*) 'DIMINUER DT OU AUGMENTER ELAY0'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'TOO MUCH EROSION AT POINT J=',J
-              WRITE(LU,*) 'DECREASE DT OR INCREASE ELAY0'
-            ENDIF
+            WRITE(LU,*) 'TOO MUCH EROSION AT POINT J=',J
+            WRITE(LU,*) 'DECREASE DT OR INCREASE ELAY0'
             WRITE(LU,*) 'EVOL=', EVOL, 'ELAY0=',ELAY0
             CALL PLANTE(1)
             STOP
@@ -521,11 +512,9 @@
       ARRET2=ARRET
       IF(NCSIZE.GT.1) ARRET2=P_ISUM(ARRET)
       IF(ARRET2.GT.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'ARRET APRES ERREUR DANS LAYER'
-        IF(LNG.EQ.2) WRITE(LU,*) 'STOP AFTER AN ERROR IN LAYER'
+        WRITE(LU,*) 'STOP AFTER AN ERROR IN LAYER'
         IF(ARRET.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'DANS ',ARRET2,' PROCESSEUR(S)'
-          IF(LNG.EQ.2) WRITE(LU,*) 'IN ',ARRET2,' PROCESSOR(S)'
+          WRITE(LU,*) 'IN ',ARRET2,' PROCESSOR(S)'
         ENDIF
         CALL PLANTE(1)
         STOP

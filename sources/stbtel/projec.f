@@ -84,12 +84,10 @@
      &             FONTRI,CORTRI,MAILLE,NGEO)
 !
       IF (.NOT.FONTRI) THEN
-        IF (NBFOND.NE.0.AND.LNG.EQ.1) WRITE(LU,1000)
-        IF (NBFOND.NE.0.AND.LNG.EQ.2) WRITE(LU,4000)
+        IF (NBFOND.NE.0) WRITE(LU,4000)
 !
         DO I = 1,NBFOND
-           IF (LNG.EQ.1) WRITE(LU,1100) I,FOND(I),I,NP(I)
-           IF (LNG.EQ.2) WRITE(LU,4100) I,FOND(I),I,NP(I)
+           WRITE(LU,4100) I,FOND(I),I,NP(I)
         ENDDO
       ENDIF
 !
@@ -117,25 +115,17 @@
                  ZF(I) = ZF(IVOIS)
               ENDIF
            ENDDO
-           IF (LNG.EQ.1) WRITE(LU,1200) I,X(I),Y(I),ZF(I)
-           IF (LNG.EQ.2) WRITE(LU,4200) I,X(I),Y(I),ZF(I)
+           WRITE(LU,4200) I,X(I),Y(I),ZF(I)
         ENDIF
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
- 1000 FORMAT(//,1X,'INTERPOLATION DES FONDS A PARTIR DE :',/,
-     &          1X,'-------------------------------------',/)
  4000 FORMAT(//,1X,'INTERPOLATION OF BOTTOM TOPOGRAPHY FROM :',/,
      &          1X,'-----------------------------------------',/)
- 1100 FORMAT(1X,'FOND ',I1,' : ',A72,/,
-     &       1X,'NOMBRE DE POINTS LUS SUR LE FICHIER FOND ',I1,' : ',
-     &       I6,/)
  4100 FORMAT(1X,'BOTTOM ',I1,' : ',A72,/,
      &       1X,'NUMBER OF POINTS READ IN THE BOTTOM TOPOGRAPHY FILE ',
      &       I1,' : ',I6,/)
- 1200 FORMAT('POINT : ',I5,' X = ',F10.1,' Y = ',F10.1,
-     &       '  PAS DE DONNEES , ZF : ',F8.2)
  4200 FORMAT('POINT : ',I5,' X = ',F10.1,' Y = ',F10.1,
      &       '  NO DATA , ZF : ',F8.2)
 !

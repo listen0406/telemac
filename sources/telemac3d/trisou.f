@@ -495,10 +495,7 @@
 !
         IF(SPHERI) THEN
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
           PI = 4.D0 * ATAN( 1.D0 )
-!          PI  = ACOS (-1.D0)
-!##< SEB @ HRW
           OMEGA=2.D0*PI/86164.D0
 !
           DO IPLAN=1,NPLAN
@@ -567,20 +564,14 @@
           OKY = IERR.EQ.0
 !
           IF(.NOT.OKX.OR..NOT.OKY) THEN
-            IF(LNG.EQ.1) WRITE(LU,5)
-            IF(LNG.EQ.2) WRITE(LU,6)
- 5          FORMAT(1X,'TRISOU : FORCE FX OU FY NON TROUVES',/,1X,
-     &                '         DANS LE FICHIER DE HOULE')
+            WRITE(LU,6)
  6          FORMAT(1X,'TRISOU: FORCE FX OR FY NOT FOUND',/,1X,
      &                '        IN THE WAVE RESULTS FILE')
             CALL PLANTE(1)
             STOP
           ENDIF
 !         WRITES OUT TO LISTING
-          IF(LNG.EQ.1) WRITE(LU,115) ATH
-          IF(LNG.EQ.2) WRITE(LU,116) ATH
-115       FORMAT(1X,/,1X,'TRISOU : COURANTS DE HOULE',/,
-     &                1X,'         LECTURE AU TEMPS ',F10.3,/)
+          WRITE(LU,116) ATH
 116       FORMAT(1X,/,1X,'TRISOU: WAVE DRIVEN CURRENTS MODELLING',/,
      &                1X,'         READING FILE AT TIME ',F10.3,/)
           DEJALU_TRISOU = .TRUE.

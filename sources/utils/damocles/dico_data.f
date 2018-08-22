@@ -1,9 +1,8 @@
       ! brief set of function to read/write a dictionary
       MODULE DICO_DATA
       USE DECLARATIONS_DAMOCLES
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER, PARAMETER :: FR=1
-      INTEGER, PARAMETER :: EN=2
       ! brief Max size of aide
       INTEGER, PARAMETER :: AIDE_LEN = 2400
       ! brief Size for the CHOIX string
@@ -73,8 +72,6 @@
       INTEGER, PARAMETER :: NMAX=121
       ! brief Max number of rubrique
       INTEGER, PARAMETER :: RMAX=50
-      ! brief Listing canal
-      INTEGER, PARAMETER :: LU=6
 !
       ! brief array of keyword contains the dictionary info once read
       TYPE(KEYWORD) :: MYDICO(NMAX*4)
@@ -367,8 +364,8 @@
       IDX = -1
       LEVEL = -1
       DO ILEVEL=1,3
-        DO I=1,NRUB(EN,ILEVEL)
-          IF(RUBRIQUE(EN,I,ILEVEL).EQ.RUB) THEN
+        DO I=1,NRUB(LNG_EN,ILEVEL)
+          IF(RUBRIQUE(LNG_EN,I,ILEVEL).EQ.RUB) THEN
             IDX = I
             LEVEL = ILEVEL
             RETURN
@@ -557,13 +554,10 @@
       INTEGER, INTENT(INOUT) :: LNG
       !
       CHARACTER*9 :: MOTPRO(15)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA MOTPRO /
       PARAMETER ( MOTPRO = (/
      & 'NOM      ','TYPE     ','INDEX    ','TAILLE   ','DEFAUT   ',
      & 'AIDE     ','CHOIX    ','RUBRIQUE ','NIVEAU   ','MNEMO    ',
      & 'COMPOSE  ','COMPORT  ','CONTROLE ','APPARENCE','SUBMIT   ' /) )
-!##< SEB @ HRW
 !     LENGTH OF THE PROTECTED WORDS
       INTEGER :: LONPRO(15),I
       PARAMETER ( LONPRO = (/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6 /) )
@@ -651,9 +645,9 @@
         IF(ICOND.LT.0) THEN
           READ(NFIC,'(A)') CONSIGNE
           MYDICO(IKEY)%COND(-ICOND) = COND
-          MYDICO(IKEY)%CONSIGNE(-ICOND,FR) = CONSIGNE
+          MYDICO(IKEY)%CONSIGNE(-ICOND,LNG_FR) = CONSIGNE
           READ(NFIC,'(A)') CONSIGNE
-          MYDICO(IKEY)%CONSIGNE(-ICOND,EN) = CONSIGNE
+          MYDICO(IKEY)%CONSIGNE(-ICOND,LNG_EN) = CONSIGNE
           MYDICO(IKEY)%DEPEN(-ICOND,1) = -1
         ! If it is positive its a dependencies
         ELSE IF(ICOND.NE.0) THEN
@@ -790,7 +784,7 @@
         STOP
       ENDIF
 !     New keyword
-      IF((NUMERO.EQ.1).AND.(LNG.EQ.1)) THEN
+      IF((NUMERO.EQ.1).AND.(LNG.EQ.LNG_FR)) THEN
         IKEY = IKEY + 1
         ! Initialising the keyword structure
         MYDICO(IKEY)%KNOM(1) = REPEAT(' ',KEYWORD_LEN)
@@ -903,9 +897,7 @@
               NTYP = 4
             ELSE
 !           ERROR: UNKNOWN TYPE
-              IF(LNG.EQ.1) WRITE (LU,1002) LIGNE
-              IF(LNG.EQ.2) WRITE (LU,1003) LIGNE
-1002          FORMAT(1X,A72,/,1X,'TYPE INCONNU SUR CETTE LIGNE')
+              WRITE (LU,1003) LIGNE
 1003          FORMAT(1X,A72,/,1X,'UNKNOWN TYPE ON THIS LINE')
               CALL PLANTE(1)
               STOP
@@ -926,13 +918,8 @@
             IF (INDX.EQ.-1) THEN
               NIGN = NIGN + 1
               IF (NIGN.GT.100) THEN
-                IF (LNG.EQ.1) THEN
-                  WRITE(LU,*) 'TROP DE MOTS RESERVES POUR EDAMOX',
-     &                        ' (100 AU MAXIMUM)'
-                ELSEIF (LNG.EQ.2) THEN
-                  WRITE(LU,*) 'TOO MANY WORDS FOR EDAMOX',
-     &                        ' (MAX=100)'
-                ENDIF
+                WRITE(LU,*) 'TOO MANY WORDS FOR EDAMOX',
+     &                      ' (MAX=100)'
                 ERREUR = .TRUE.
                 GO TO 900
               ENDIF
@@ -1151,12 +1138,7 @@
       IF(ERREUR) THEN
         WRITE(LU,*)' '
         WRITE(LU,*)'-------------------------------'
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'- ERREUR DANS LE DICTIONNAIRE -'
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*)'- ERROR IN THE DICTIONARY     -'
-        ENDIF
         WRITE(LU,*)'-------------------------------'
         CALL PLANTE(1)
         STOP
@@ -1212,16 +1194,9 @@
 !
 1500  ERREUR=.TRUE.
       WRITE(LU,'(/,1X,A72,/)') LIGNE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'A LA LIGNE ',NLIGN,
-     &               ', ORDRE DE DEFINITION OBLIGATOIRE NON RESPECTE'
-        WRITE(LU,*)
-        WRITE(LU,*) 'L''ORDRE ATTENDU EST LE SUIVANT :'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'AT LINE ',NLIGN,', PRIORITY ORDER NOT RESPECTED'
-        WRITE(LU,*)
-        WRITE(LU,*) 'EXPECTED ORDER IS :'
-      ENDIF
+      WRITE(LU,*) 'AT LINE ',NLIGN,', PRIORITY ORDER NOT RESPECTED'
+      WRITE(LU,*)
+      WRITE(LU,*) 'EXPECTED ORDER IS :'
       WRITE(LU,*) 'NOM, TYPE, INDEX, (TAILLE), (SUBMIT), (DEFAUT)'
       CALL PLANTE(1)
       STOP

@@ -64,7 +64,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       DO I=1,NTRAC
         TEXTE = 'ACTIVE TRACER '
@@ -105,7 +105,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       DO I=1,NTRPA
         TEXTE = 'PASSIVE TRACER '

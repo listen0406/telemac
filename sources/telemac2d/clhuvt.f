@@ -256,28 +256,18 @@
               CZ = MAX(1.D-9,LOG(11.D0*HH/MAX(CHESTR(N1),1.D-9))/KARMAN)
                 UTAN = CZ*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
              ELSE
-                IF (LNG.EQ.1) THEN
-                   WRITE(LU,*)'CLHUVT : OPTION INCONNUE :',NKFROT(N1)
-                   WRITE(LU,*)'         POUR LA LOI DE FROTTEMENT'
-                ELSEIF(LNG.EQ.2) THEN
-                   WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',NKFROT(N1)
-                   WRITE(LU,*)'         FOR THE FRICTION LAW'
-                ENDIF
-                CALL PLANTE(1)
-                STOP
+               WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',NKFROT(N1)
+               WRITE(LU,*)'         FOR THE FRICTION LAW'
+               CALL PLANTE(1)
+               STOP
              ENDIF
 !            TO GET ZERO TANGENTIAL VELOCITIES IN THE CORNERS
              UTAN = XX*UTAN
           ELSE
-             IF (LNG.EQ.1) THEN
-                WRITE(LU,*)'CLHUVT : OPTION INCONNUE :',IOPTAN
-                WRITE(LU,*)'         POUR LES VITESSES TANGENTIELLES'
-             ELSEIF(LNG.EQ.2) THEN
-                WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',IOPTAN
-                WRITE(LU,*)'         FOR THE TANGENTIAL VELOCITY'
-             ENDIF
-             CALL PLANTE(1)
-             STOP
+            WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',IOPTAN
+            WRITE(LU,*)'         FOR THE TANGENTIAL VELOCITY'
+            CALL PLANTE(1)
+            STOP
           ENDIF
 !
 !         ONE CALCULATES VELOCITY COMPONENTS U AND V

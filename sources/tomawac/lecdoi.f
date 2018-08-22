@@ -203,25 +203,14 @@
         CALL GET_MESH_NPOIN(FFORMAT,NDON,POINT_BND_ELT_TYPE,NP,IERR)
         CALL CHECK_CALL(IERR,'LECDOI:GET_MESH_NPOIN')
         WRITE(LU,*) '--------------------------------------------'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDOI : LECTURE DU FICHIER TELEMAC'
-          WRITE(LU,*) '         TITRE DU CAS LU : ',TITCAS
-          WRITE(LU,*) '         NOMBRE DE POINTS   : ',NP
-        ELSE
-          WRITE(LU,*) 'LECDOI : READING OF TELEMAC DATA FILE '
-          WRITE(LU,*) '         FILE TITLE : ',TITCAS
-          WRITE(LU,*) '         NUMBER OF POINTS   : ',NP
-        ENDIF
+        WRITE(LU,*) 'LECDOI : READING OF TELEMAC DATA FILE '
+        WRITE(LU,*) '         FILE TITLE : ',TITCAS
+        WRITE(LU,*) '         NUMBER OF POINTS   : ',NP
         WRITE(LU,*) '--------------------------------------------'
         IF(NP.NE.NPOIN2) THEN
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE MAILLAGE DU FICHIER DES COURANTS EST'
-            WRITE(LU,*) 'DIFFERENT DE CELUI DU FICHIER DE GEOMETRIE'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'THE MESH OF THE CURRENTS FILE'
-            WRITE(LU,*) 'IS DIFFERENT FROM THE GEOMETRY FILE'
-          ENDIF
+          WRITE(LU,*) 'THE MESH OF THE CURRENTS FILE'
+          WRITE(LU,*) 'IS DIFFERENT FROM THE GEOMETRY FILE'
           WRITE(LU,*) ' '
           CALL PLANTE(1)
           STOP
@@ -235,15 +224,9 @@
         !
         IF(TV1.GT.AT) THEN
           WRITE(LU,*) '************************************************'
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE PREMIER ENREGISTREMENT DU FICHIER DE ',CHDON
-            WRITE(LU,*) '  ',TV1,' EST POSTERIEUR AU TEMPS '
-            WRITE(LU,*) '  DU DEBUT DU CALCUL',AT
-          ELSE
-            WRITE(LU,*) 'THE FIRST RECORDING OF THE ',CHDON,' FILE '
-            WRITE(LU,*) '  ',TV1,' IS OLDER THAN THE BEGINNING '
-            WRITE(LU,*) '  OF THE COMPUTATION',AT
-          ENDIF
+          WRITE(LU,*) 'THE FIRST RECORDING OF THE ',CHDON,' FILE '
+          WRITE(LU,*) '  ',TV1,' IS OLDER THAN THE BEGINNING '
+          WRITE(LU,*) '  OF THE COMPUTATION',AT
           WRITE(LU,*) '************************************************'
           CALL PLANTE(1)
           STOP
@@ -265,27 +248,15 @@
         ! Check if all the variables are found for record1
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'LECDOI : VARIABLE ',J,' NON TROUVEE'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OU ',
-     &                    TRIM(NAMEGB(J)(1:16))
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'LECDOI: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
-     &                    TRIM(NAMEGB(J)(1:16))
-            ENDIF
+            WRITE(LU,*) 'LECDOI: VARIABLE ',NAME1GB,' NOT FOUND'
+            WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
+     &                  TRIM(NAMEGB(J)(1:16))
             CALL PLANTE(1)
             STOP
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' LUE (',
-     &        TRIM(NAMEFR(J)(1:16)),' OU ',
-     &        TRIM(NAMEGB(J)(1:16)),') AU TEMPS ',TV1
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &        TRIM(NAMEFR(J)(1:16)),' OR ',
-     &        TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV1
-            ENDIF
+            WRITE(LU,*) 'VARIABLE ',J,' READ (',
+     &      TRIM(NAMEFR(J)(1:16)),' OR ',
+     &      TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV1
             ! Read the data for varialbe j on record1
             IF(J.EQ.1) THEN
               CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD1,
@@ -304,25 +275,14 @@
         ! Check if all the variables are found for record2
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'LECDON : VARIABLE ',J,' NON TROUVEE'
-              WRITE(LU,*) NAMEFR(J),' OU ',NAMEGB(J)
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
-            ENDIF
+            WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
+            WRITE(LU,*) NAMEFR(J),' OR ',NAMEGB(J)
             CALL PLANTE(1)
             STOP
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' LUE (',
-     &        TRIM(NAMEFR(J)(1:16)),' OU ',
-     &        TRIM(NAMEGB(J)(1:16)),') AU TEMPS ',TV2
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &        TRIM(NAMEFR(J)(1:16)),' OR ',
-     &        TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV2
-            ENDIF
+            WRITE(LU,*) 'VARIABLE ',J,' READ (',
+     &      TRIM(NAMEFR(J)(1:16)),' OR ',
+     &      TRIM(NAMEGB(J)(1:16)),') AT TIME ',TV2
             ! Read the data for varialbe j on record1
             IF(J.EQ.1) THEN
               CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD2,
@@ -359,24 +319,15 @@
           CALL MARUTI(X,Y,NPOIN2,NDON,FFORMAT,NBOR,NPTFR,AT,DDC,TV1,TV2,
      &                F31,F32)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE TYPE DE DONNEES A LIRE EST INCONNU'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNKNOWN DATA TYPE'
-          ENDIF
+          WRITE(LU,*) 'UNKNOWN DATA TYPE'
           CALL PLANTE(1)
           STOP
         ENDIF
 !
       ELSE
         WRITE(LU,*) '************************************************'
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECDOI : INDICATEUR DE FORMAT INCONNU : ',INDIC
-        WRITE(LU,*) '         POUR LE FICHIER DE ',CHDON
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'LECDOI : UNKNOWN INDICATOR OF FORMAT : ',INDIC
-          WRITE(LU,*)'         FOR THE ',CHDON,' DATA FILE '
-        ENDIF
+        WRITE(LU,*)'LECDOI : UNKNOWN INDICATOR OF FORMAT : ',INDIC
+        WRITE(LU,*)'         FOR THE ',CHDON,' DATA FILE '
         WRITE(LU,*) '************************************************'
         CALL PLANTE(1)
         STOP

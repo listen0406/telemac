@@ -154,12 +154,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TRACVF : OPTION INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TRACVF: UNKNOWN OPTION'
-        ENDIF
+        WRITE(LU,*) 'TRACVF: UNKNOWN OPTION'
         CALL PLANTE(1)
         STOP
       ENDIF

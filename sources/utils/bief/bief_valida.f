@@ -107,30 +107,25 @@
 !
 !  CALLS SUITE TO READ THE REFERENCE FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,10) NAMECODE
-      IF(LNG.EQ.2) WRITE(LU,11) NAMECODE
+      WRITE(LU,11) NAMECODE
       CALL READ_DATASET(REFFORMAT,UREF,VARREF,NP,IREF,TIMEREF,
      &                  TEXTREF,FINDREF,ACOMPARER,.TRUE.,.TRUE.,MAXTAB)
 !
 !  CALLS SUITE TO READ THE RESULTS FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,12)
-      IF(LNG.EQ.2) WRITE(LU,13)
+      WRITE(LU,13)
       CALL READ_DATASET(RESFORMAT,URES,VARRES,NP,IRES,TIMERES,
      &                  TEXTRES,FINDRES,ACOMPARER,.TRUE.,.TRUE.,MAXTAB)
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,14)
-      IF(LNG.EQ.2) WRITE(LU,15)
+      WRITE(LU,15)
 !
       IF(ABS(TIMERES-TIMEREF)/MAX(TIMEREF,1.D-4).GT.1.D-2) THEN
-        IF(LNG.EQ.1) WRITE(LU,16)
-        IF(LNG.EQ.2) WRITE(LU,17)
+        WRITE(LU,17)
       ENDIF
       IF(IRES.NE.IREF) THEN
-        IF(LNG.EQ.1) WRITE(LU,18)
-        IF(LNG.EQ.2) WRITE(LU,19)
+        WRITE(LU,19)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -156,13 +151,11 @@
             ENDDO
 !
             IF(NCSIZE.GT.1) ERMAX=P_DMAX(ERMAX)
-            IF(LNG.EQ.1) WRITE(LU,60) TEXTRES(IVAR)(1:16),ERMAX
-            IF(LNG.EQ.2) WRITE(LU,61) TEXTRES(IVAR)(1:16),ERMAX
+            WRITE(LU,61) TEXTRES(IVAR)(1:16),ERMAX
 !
           ELSEIF(FINDREF(IVAR).EQ.1) THEN
 !
-            IF(LNG.EQ.1) WRITE(LU,70) TEXTRES(IVAR)(1:16)
-            IF(LNG.EQ.2) WRITE(LU,71) TEXTRES(IVAR)(1:16)
+            WRITE(LU,71) TEXTRES(IVAR)(1:16)
 !
           ENDIF
 !
@@ -170,57 +163,35 @@
 !
       ENDDO
 !
-      IF(LNG.EQ.1) WRITE(LU,50)
-      IF(LNG.EQ.2) WRITE(LU,51)
+      WRITE(LU,51)
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-10    FORMAT(1X,////,1X,80('='),/,
-     &       25X,' PROCEDURE DE VALIDATION DE ',A24,/,
-     &       1X,80('-'),//,
-     &       1X,' 1) RELECTURE DU FICHIER DE REFERENCE :',/,
-     &       1X,' --------------------------------------',/)
 11    FORMAT(1X,////,1X,80('='),/,
      &       25X,' VALIDATION PROCEDURE OF ',A24,/,
      &       1X,80('-'),//,
      &       1X,' 1) READING THE REFERENCE FILE :',/,
      &       1X,' ------------------------------',/)
-12    FORMAT(1X,///,
-     &       1X,' 2) RELECTURE DU FICHIER DE RESULTATS :',/,
-     &       1X,' --------------------------------------',/)
 13    FORMAT(1X,///,
      &       1X,' 2) READING THE RESULTS FILE :',/,
      &       1X,' --------------------------------',/)
-14    FORMAT(1X,///,
-     &       1X,' 3) COMPARAISON :',/,
-     &       1X,' ----------------',/)
 15    FORMAT(1X,///,
      &       1X,' 3) COMPARISON:',/,
      &       1X,' --------------',/)
-16    FORMAT(1X,///,
-     &       1X,' ATTENTION : TEMPS DIFFERENTS',/,
-     &       1X,' ----------------------------',/)
 17    FORMAT(1X,///,
      &       1X,' BEWARE: TIMES ARE DIFFERENT',/,
      &       1X,' ---------------------------',/)
-18    FORMAT(1X,///,
-     &       1X,' ATTENTION : NUMEROS D''ENREGISTREMENT DIFFERENTS',/,
-     &       1X,' ------------------------------------------------',/)
 19    FORMAT(1X,///,
      &       1X,' BEWARE: RECORD NUMBERS ARE DIFFERENT',/,
      &       1X,' ------------------------------------',/)
 !
-50    FORMAT(1X,80('-'),/,23X,'FIN DU COMPTE-RENDU DE VALIDATION',/,
-     &       1X,80('='),////)
 51    FORMAT(1X,80('-'),/,23X,'END OF VALIDATION REPORT',/,
      &       1X,80('='),////)
 !
-60    FORMAT(1X,'VARIABLE : ',A16,'  DIFFERENCE : ',G16.7,/)
 61    FORMAT(1X,'VARIABLE: ' ,A16,'  DIFFERENCE: ',G16.7,/)
 !
-70    FORMAT(1X,'VARIABLE : ',A16,'  NON TROUVEE',/)
 71    FORMAT(1X,'VARIABLE: ' ,A16,'  NOT FOUND'  ,/)
 !
 !-----------------------------------------------------------------------

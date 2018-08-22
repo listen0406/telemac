@@ -366,10 +366,7 @@
      &     SVIDE,UCONV,VCONV,WSCONV,MESH3D,MSK,MASKEL)
 !         MSUPG IS NOT SYMMETRICAL
         ELSEIF(OPTSUP(1).NE.0) THEN
-          IF (LNG.EQ.1) WRITE(LU,*) 'VALEUR NON PREVU DE OPTSUP
-     &                               AND PREADV'
-          IF (LNG.EQ.2) WRITE(LU,*) 'UNEXPECTED VALUE OF OPTSUP
-     &                               ET PREADV'
+          WRITE(LU,*) 'UNEXPECTED VALUE OF OPTSUP AND PREADV'
           CALL PLANTE(1)
           STOP
         ENDIF

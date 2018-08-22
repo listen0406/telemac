@@ -69,8 +69,7 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_WAIT_PARACO VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_WAIT_PARACO IN VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_WAIT_PARACO IN VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

@@ -155,10 +155,7 @@
           ELSE
 !         ****
 !
-            IF(LNG.EQ.1) WRITE(LU,500) K,LIUBOR(K)
-            IF(LNG.EQ.2) WRITE(LU,501) K,LIUBOR(K)
-500         FORMAT(1X,'KEPSCL: POINT DE BORD ',1I6,
-     &                'CAS NON PREVU POUR KBOR',1X,'LIUBOR=',1I6)
+            WRITE(LU,501) K,LIUBOR(K)
 501         FORMAT(1X,'KEPSCL: BOUNDARY POINT ',1I6,
      &                'UNKNOWN CASE FOR KBOR',1X,'LIUBOR=',1I6)
             CALL PLANTE(1)
@@ -206,10 +203,7 @@
 !
 !           OTHER
 !
-            IF(LNG.EQ.1) WRITE(LU,600) K,LIUBOR(K)
-            IF(LNG.EQ.2) WRITE(LU,601) K,LIUBOR(K)
-600         FORMAT(1X,'KEPSCL: POINT DE BORD ',1I6,
-     &                'CAS NON PREVU POUR EBOR',1X,'LIUBOR=',1I6)
+            WRITE(LU,601) K,LIUBOR(K)
 601         FORMAT(1X,'KEPSCL: BOUNDARY POINT ',1I6,
      &                'UNKNOWN CASE FOR EBOR',1X,'LIUBOR=',1I6)
             CALL PLANTE(1)

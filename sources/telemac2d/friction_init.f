@@ -89,8 +89,7 @@
           ELSE
             K = I
           ENDIF
-          IF(LNG == 1) WRITE(LU,10) K
-          IF(LNG == 2) WRITE(LU,11) K
+          WRITE(LU,11) K
 !
         ! LOCAL NUMBERING OF THE ZONE
         ! ---------------------------
@@ -107,20 +106,15 @@
               ELSE
                 K=I
               ENDIF
-              IF (LNG==1) WRITE(LU,20) K,KFROPT%I(I)
-              IF (LNG==2) WRITE(LU,21) K,KFROPT%I(I)
+              WRITE(LU,21) K,KFROPT%I(I)
             ENDIF
           ENDDO
         ENDIF
 !
       ENDDO
 !
-10    FORMAT('AUCUNE ZONE DE FROTTEMENT DEFINI POUR LE NOEUD : ',I5)
 11    FORMAT('NO FRICTION ZONE DEFINED FOR THE NODE : ',I5)
 !
-20    FORMAT('MAUVAISE INITIALISATION DE LA ZONE DE FROTTEMENT DU ',
-     &       'NOEUD :',I5
-     &     ,/' ZONE : ',I9,' INCONNUE')
 21    FORMAT('WRONG INITIALIZATION OF THE FRICTION ZONE FOR THE NODE :'
      &     ,  I5
      &     ,/' ZONE : ',I9,' UNKNOWN')

@@ -245,12 +245,7 @@
         ENDDO
         ERROR= S3D_HDEP(J)-(ZF(J)-ZR(J))
         IF(ABS(ERROR).GT.1.D-6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CONDIS : ERREUR D''INITIALISATION : ',S3D_ITASS
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CONDIS: INITIALISATION ERROR ',S3D_ITASS
-          ENDIF
+          WRITE(LU,*) 'CONDIS: INITIALISATION ERROR ',S3D_ITASS
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -294,13 +289,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CONDIS : MODELE DE TASSEMENT INCONNU : ',
-     &                  S3D_ITASS
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CONDIS: UNKNOWN SETTLING MODEL: ',S3D_ITASS
-          ENDIF
+          WRITE(LU,*) 'CONDIS: UNKNOWN SETTLING MODEL: ',S3D_ITASS
           CALL PLANTE(1)
           STOP
 !
@@ -312,4 +301,3 @@
 !
       RETURN
       END
-

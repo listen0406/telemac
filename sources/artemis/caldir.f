@@ -37,11 +37,7 @@
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER (PI = 3.1415926535897932384626433D0)
-!      PARAMETER (RADDEG = 57.29577951D0)
-!##< SEB @ HRW
 !
 !=======================================================================
 ! SPEEDS AT THE SURFACE (AT T=0 AND T=OMEGA/4)

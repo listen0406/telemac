@@ -111,11 +111,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,200) IKS
-        IF(LNG.EQ.2) WRITE(LU,201) IKS
-200     FORMAT(1X,'KS_SISYPHE :',/,1X,
-     &            'OPTION DU PREDICTEUR DE RUGOSITE',/,1X,
-     &            'VALEUR NON PREVUE : ',1I6)
+        WRITE(LU,201) IKS
 201     FORMAT(1X,'KS_SISYPHE:',/,1X,
      &            'BED ROUGHNESS PREDICTOR OPTION',/,1X,
      &            'UNEXPECTED VALUE:',1I6)

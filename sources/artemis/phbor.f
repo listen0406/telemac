@@ -93,10 +93,7 @@
 !     DOUBLE PRECSION AUXI2
       INTRINSIC COS,SIN
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       DOUBLE PRECISION, PARAMETER :: CHOUIA = 1.D-9
-!      DATA CHOUIA /1.D-9/
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -208,20 +205,11 @@
 !
         IF (LIHBOR%I(I0).EQ.KINC) THEN
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,111) N,MESH%NBOR%I(I0),
-     &        X(MESH%NBOR%I(I0)),Y(MESH%NBOR%I(I0))
- 111        FORMAT(/,1X,'PHBOR: FRONTIERE ',I3,
-     &        ' EST INCIDENTE - PREMIER NOEUD D''ATTAQUE ',I6,
-     &        '[',F12.4,',',F12.4,']')
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,112) N,MESH%NBOR%I(I0),
-     &        X(MESH%NBOR%I(I0)),Y(MESH%NBOR%I(I0))
- 112        FORMAT(/,1X,'PHBOR: BOUNDARY ',I3,
-     &        ' IS INCIDENT - FIRST IMPACT NODE ',I6,
-     &        '[',F12.4,',',F12.4,']')
-          ENDIF
+          WRITE(LU,112) N,MESH%NBOR%I(I0),
+     &      X(MESH%NBOR%I(I0)),Y(MESH%NBOR%I(I0))
+ 112      FORMAT(/,1X,'PHBOR: BOUNDARY ',I3,
+     &      ' IS INCIDENT - FIRST IMPACT NODE ',I6,
+     &      '[',F12.4,',',F12.4,']')
 !
 !     1.  FOLLOWING THE BOUNDARY NODES GOING ONE WAY (INCL. I0)
           I  = I0

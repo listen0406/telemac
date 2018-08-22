@@ -136,45 +136,23 @@
         YS  = 12655612.050D0
 !  DEFAULT VALUE
       ELSEIF(NUMZONE.EQ.-1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'VALEUR PAR DEFAUT INCORRECTE POUR LA PROJECTION'
-          WRITE(LU,*) 'LAMBERT. CHOISIR PARMI LES CHOIX POSSIBLES :'
-          WRITE(LU,*) '  -1  : LAMBERT 1 NORD ;'
-          WRITE(LU,*) '  -2  : LAMBERT 2 CENTRE ;'
-          WRITE(LU,*) '  -3  : LAMBERT 3 SUD ;'
-          WRITE(LU,*) '  -4  : LAMBERT 4 CORSE ;'
-          WRITE(LU,*) '  -22 : LAMBERT 2 ETENDU.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR LAMBERT PROJECTION.'
-          WRITE(LU,*) 'TO BE CHOSEN AMONG THE POSSIBLE CHOICES:'
-          WRITE(LU,*) '  -1 : LAMBERT 1 NORTH ;'
-          WRITE(LU,*) '  -2 : LAMBERT 2 CENTER ;'
-          WRITE(LU,*) '  -3 : LAMBERT 3 SOUTH ;'
-          WRITE(LU,*) '  -4 : LAMBERT 4 CORSICA ;'
-          WRITE(LU,*) '  -22: LAMBERT 2 EXTENDED.'
-        ENDIF
+        WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR LAMBERT PROJECTION.'
+        WRITE(LU,*) 'TO BE CHOSEN AMONG THE POSSIBLE CHOICES:'
+        WRITE(LU,*) '  -1 : LAMBERT 1 NORTH ;'
+        WRITE(LU,*) '  -2 : LAMBERT 2 CENTER ;'
+        WRITE(LU,*) '  -3 : LAMBERT 3 SOUTH ;'
+        WRITE(LU,*) '  -4 : LAMBERT 4 CORSICA ;'
+        WRITE(LU,*) '  -22: LAMBERT 2 EXTENDED.'
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NUMERO DE PROJECTION LAMBERT',NUMZONE,'INCONNUE.'
-          WRITE(LU,*) 'CHOISIR PARMI LES CHOIX POSSIBLES :'
-          WRITE(LU,*) '  -1  : LAMBERT 1 NORD ;'
-          WRITE(LU,*) '  -2  : LAMBERT 2 CENTRE ;'
-          WRITE(LU,*) '  -3  : LAMBERT 3 SUD ;'
-          WRITE(LU,*) '  -4  : LAMBERT 4 CORSE ;'
-          WRITE(LU,*) '  -22 : LAMBERT 2 ETENDU.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN NUMBER OF LAMBERT PROJECTION',NUMZONE
-          WRITE(LU,*) 'TO BE CHOSEN AMONG THE POSSIBLE CHOICES:'
-          WRITE(LU,*) '  -1 : LAMBERT 1 NORTH ;'
-          WRITE(LU,*) '  -2 : LAMBERT 2 CENTER ;'
-          WRITE(LU,*) '  -3 : LAMBERT 3 SOUTH ;'
-          WRITE(LU,*) '  -4 : LAMBERT 4 CORSICA ;'
-          WRITE(LU,*) '  -22: LAMBERT 2 EXTENDED.'
-        ENDIF
+        WRITE(LU,*) 'UNKNOWN NUMBER OF LAMBERT PROJECTION',NUMZONE
+        WRITE(LU,*) 'TO BE CHOSEN AMONG THE POSSIBLE CHOICES:'
+        WRITE(LU,*) '  -1 : LAMBERT 1 NORTH ;'
+        WRITE(LU,*) '  -2 : LAMBERT 2 CENTER ;'
+        WRITE(LU,*) '  -3 : LAMBERT 3 SOUTH ;'
+        WRITE(LU,*) '  -4 : LAMBERT 4 CORSICA ;'
+        WRITE(LU,*) '  -22: LAMBERT 2 EXTENDED.'
         CALL PLANTE(1)
         STOP
       ENDIF

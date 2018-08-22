@@ -179,28 +179,15 @@
 !
       ERROR = S3D_MASBED-(S3D_MASBED0+ S3D_MASDEP)
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BILAN MASSE DE SEDIMENTS (SED3D)  TEMPS : ',AT
-        WRITE(LU,*) 'MASSE DU LIT                         : ',S3D_MASBED
-        IF(S3D_MASDEP.GT.0) THEN
-          WRITE(LU,*) 'MASSE TOTALE  DEPOSEE               :',S3D_MASDEP
-        ELSE
-          WRITE(LU,*) 'MASSE TOTALE ERODEE                 : ',
-     &                S3D_MASDEP
-        ENDIF
-        WRITE(LU,*) 'BILAN MASSE DU LIT (GAIN>0-  PERTE <0)  :', ERROR
+      WRITE(LU,*) 'SEDIMENT BED MASS BALANCE AT TIME=',AT
+      WRITE(LU,*) 'MASS OF BED                        : ',S3D_MASBED
+      IF(S3D_MASDEP.GT.0) THEN
+        WRITE(LU,*) 'TOTAL DEPOSITED MASS               :', S3D_MASDEP
+      ELSE
+        WRITE(LU,*) 'TOTAL ERODED MASS                : ',-S3D_MASDEP
       ENDIF
-!
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'SEDIMENT BED MASS BALANCE AT TIME=',AT
-        WRITE(LU,*) 'MASS OF BED                        : ',S3D_MASBED
-        IF(S3D_MASDEP.GT.0) THEN
-          WRITE(LU,*) 'TOTAL DEPOSITED MASS               :', S3D_MASDEP
-        ELSE
-          WRITE(LU,*) 'TOTAL ERODED MASS                : ',-S3D_MASDEP
-        ENDIF
-        WRITE(LU,*) 'SEDIMENT BED MASS BALANCE  (GAIN>0 LOSS<0):', ERROR
-      ENDIF
+      WRITE(LU,*) 'SEDIMENT BED MASS BALANCE  (GAIN>0 LOSS<0):', ERROR
+      WRITE(LU,*) 'SEDIMENT BED MASS BALANCE  (GAIN>0 LOSS<0):', ERROR
 !
 !-----------------------------------------------------------------------
 !

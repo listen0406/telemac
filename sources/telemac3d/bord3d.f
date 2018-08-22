@@ -291,9 +291,7 @@
           IF(READ_BIN_Z) THEN
             ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
-              IF(LNG.EQ.1) WRITE(LU,*) 'COTES AUX FRONTIERES LUES DANS
-     &                     LE FICHIER BINAIRE'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
+              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
      &                     IN THE BINARY FILE'
               DEJA = .TRUE.
             ENDIF
@@ -301,9 +299,7 @@
           ELSE
             ! GET THE ELEVATION Z FROM THE ASCII FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
-              IF(LNG.EQ.1) WRITE(LU,*) 'COTES AUX FRONTIERES LUES DANS
-     &                     LE FICHIER ASCII'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
+              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
      &                     IN THE ASCII FILE'
               DEJA = .TRUE.
             ENDIF
@@ -311,13 +307,7 @@
           ENDIF
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,100) NUMLIQ%I(K)
-100       FORMAT(1X,'BORD3D : COTES IMPOSEES EN NOMBRE INSUFFISANT',/,
-     &           1X,'         DANS LE FICHIER DES PARAMETRES',/,
-     &           1X,'         IL EN FAUT AU MOINS : ',1I6,/,
-     &           1X,'         AUTRE POSSIBILITE :',/,
-     &           1X,'         FICHIER DES COURBES DE TARAGE MANQUANT')
-          IF(LNG.EQ.2) WRITE(LU,101) NUMLIQ%I(K)
+          WRITE(LU,101) NUMLIQ%I(K)
 101       FORMAT(1X,'BORD3D: MORE PRESCRIBED ELEVATIONS ARE REQUIRED',/,
      &           1X,'        IN THE PARAMETER FILE',/,
      &           1X,'        AT LEAST ',1I6,' MUST BE GIVEN',/,
@@ -409,10 +399,7 @@
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &    INFOGR,READ_BIN_V)
         IF(.NOT.READ_BIN_U.OR..NOT.READ_BIN_V) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
-     &                 "VITESSE U OU V MANQUANTE DANS LE",
-     &                 "FICHIER T3DBND"
-          IF(LNG.EQ.2) WRITE(LU,*) "BORD3D: ",
+          WRITE(LU,*) "BORD3D: ",
      &                 "VELOCITY U OR V IS MISSING",
      &                 "IN THE FILE T3DBND"
           CALL PLANTE(1)
@@ -443,9 +430,7 @@
             IF(READ_BIN_U.AND.READ_BIN_V) THEN
               ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
               IF(INFOGR.AND..NOT.DEJA) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'U,V AUX FRONTIERES LUES DANS
-     &                       LE FICHIER BINAIRE'
-                IF(LNG.EQ.2) WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
+                WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
      &                       IN THE BINARY FILE'
                 DEJA = .TRUE.
               ENDIF
@@ -456,9 +441,7 @@
               ! THE NORM OF THE VELOCITY IS SET
               ! VELOCITY ORIENTED ALONG THE NORMAL TO THE BOUNDARY
               IF(INFOGR.AND..NOT.DEJA) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'U,V AUX FRONTIERES LUES DANS
-     &                       LE FICHIER ASCII'
-                IF(LNG.EQ.2) WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
+                WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
      &                       IN THE ASCII FILE'
                 DEJA = .TRUE.
               ENDIF
@@ -468,11 +451,7 @@
             ENDIF
           ENDDO
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,200) NUMLIQ%I(K)
-200       FORMAT(1X,'BORD3D : VITESSES IMPOSEES EN NOMBRE INSUFFISANT',
-     &           /,1X,'       DANS LE FICHIER DES PARAMETRES',
-     &           /,1X,'       IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,201) NUMLIQ%I(K)
+          WRITE(LU,201) NUMLIQ%I(K)
 201       FORMAT(1X,'BORD3D : MORE PRESCRIBED VELOCITIES ARE REQUIRED',
      &           /,1X,'       IN THE PARAMETER FILE',
      &           /,1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
@@ -498,13 +477,7 @@
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
      &     INFOGR,READ_BIN_TR)
           IF(.NOT.READ_BIN_TR) THEN
-            IF(LNG.EQ.1) WRITE(LU,910) ITRAC
-910         FORMAT(1X,'BORD3D : LE TRACEUR ',1I6,' N EST PAS TROUVE',/,
-     &             1X,'         DANS LE FICHIER BINAIRE DE DONNEES',/,
-     &             1X,'         DE FRONTIERE.',/,
-     &             1X,'         SA VALEUR EST PRISE DANS LE FICHIER',/,
-     &             1X,'         ASCII.')
-            IF(LNG.EQ.2) WRITE(LU,911) ITRAC
+            WRITE(LU,911) ITRAC
 911         FORMAT(1X,'BORD3D: THE TRACER ',1I6,' IS MISSING ',/,
      &             1X,'        IN THE BINARY BOUNDARY DATA FILE.',/,
      &             1X,'        ITS VALUE IS TAKEN IN THE ASCII FILE')
@@ -519,11 +492,7 @@
           IF(LITABL%ADR(ITRAC)%P%I(IBORD).EQ.KENT) THEN
             IFRLIQ=NUMLIQ%I(K)
             IF(IFRLIQ.EQ.0) THEN
-              IF(LNG.EQ.1) WRITE(LU,298) IBORD
-298           FORMAT(1X,'BORD3D : VALEURS IMPOSEES DU TRACEUR',/,
-     &               1X,'         SUR PAROI SOLIDE',/,
-     &               1X,'         AU POINT DE BORD ',1I6)
-              IF(LNG.EQ.2) WRITE(LU,299) IBORD
+              WRITE(LU,299) IBORD
 299           FORMAT(1X,'BORD3D: PRESCRIBED TRACER VALUE',/,
      &               1X,'        ON A SOLID BOUNDARY',/,
      &               1X,'        AT BOUNDARY POINT ',1I6)
@@ -539,10 +508,7 @@
               IF (READ_BIN_TR) THEN
                 ! GET ITRAC VALUES FROM THE BINARY BOUNDARY DATA FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
-                  IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR DU TRACEUR', ITRAC,
-     &                         'AUX FRONTIERES LUES DANS LE FICHIER
-     &                          BINAIRE'
-                  IF(LNG.EQ.2) WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
+                  WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
      &                         'AT THE BOUNDARIES READ IN THE
      &                          BINARY FILE'
                   DEJA = .TRUE.
@@ -551,10 +517,7 @@
               ELSE
                 ! GET ITRAC VALUES FROM THE STEERING FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
-                  IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR DU TRACEUR', ITRAC,
-     &                         'AUX FRONTIERES LUES DANS LE FICHIER
-     &                          ASCII'
-                  IF(LNG.EQ.2) WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
+                  WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
      &                         'AT THE BOUNDARIES READ IN THE
      &                          ASCII FILE'
                   WRITE(LU,*) INFOGR
@@ -564,12 +527,7 @@
      &                                            N,AT,INFOGR)
               ENDIF
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,300) NUMLIQ%I(K)*NTRAC
-300           FORMAT(1X,'BORD3D : VALEURS IMPOSEES DU TRACEUR',/,
-     &               1X,'         EN NOMBRE INSUFFISANT',/,
-     &               1X,'         DANS LE FICHIER DES PARAMETRES',/,
-     &               1X,'         IL EN FAUT AU MOINS : ',1I6)
-              IF(LNG.EQ.2) WRITE(LU,301) NUMLIQ%I(K)
+              WRITE(LU,301) NUMLIQ%I(K)
 301           FORMAT(1X,'BORD3D: MORE PRESCRIBED TRACER VALUES',/,
      &               1X,'        ARE REQUIRED IN THE PARAMETER FILE',/,
      &               1X,'        AT LEAST ',1I6,' MUST BE GIVEN')
@@ -590,14 +548,8 @@
      &          TABORL%ADR(ITRAC)%P%R(IBORD)*PROFZ
               ELSE
                 WRITE(LU,*) 'BORD3D : IPROF=',IPROF
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'OPTION INCONNUE POUR LES'
-                  WRITE(LU,*) 'PROFILS DES TRACEURS SUR LA VERTICALE'
-                ENDIF
-                IF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'UNKNOWN OPTION FOR THE'
-                  WRITE(LU,*) 'TRACERS VERTICAL PROFILES'
-                ENDIF
+                WRITE(LU,*) 'UNKNOWN OPTION FOR THE'
+                WRITE(LU,*) 'TRACERS VERTICAL PROFILES'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -640,16 +592,9 @@
 !
         DO IFRLIQ = 1 , NBEDFLO
           IF(BEDQAREA(IFRLIQ).LE.0.D0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'BORD3D : FRONTIERE DU FOND ',IFRLIQ
-              WRITE(LU,*) '         AVEC SURFACE EGALE A : ',
-     &                              BEDQAREA(IFRLIQ)
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'BORD3D: BOUNDARY ON THE BOTTOM: ',IFRLIQ
-              WRITE(LU,*) '        WITH AREA EQUAL TO : ',
-     &                             BEDQAREA(IFRLIQ)
-            ENDIF
+            WRITE(LU,*) 'BORD3D: BOUNDARY ON THE BOTTOM: ',IFRLIQ
+            WRITE(LU,*) '        WITH AREA EQUAL TO : ',
+     &                           BEDQAREA(IFRLIQ)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -687,12 +632,7 @@
      &                    MESH3D%NELEB)
            ENDIF
           ELSE
-          IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-400       FORMAT(1X,'BORD3D : DEBITS IMPOSES',/,
-     &           1X,'       EN NOMBRE INSUFFISANT',/,
-     &           1X,'       DANS LE FICHIER DES PARAMETRES',/,
-     &           1X,'       IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
+          WRITE(LU,401) IFRLIQ
 401       FORMAT(1X,'BORD3D : MORE PRESCRIBED FLOWRATES',/,
      &           1X,'       ARE REQUIRED IN THE PARAMETER FILE',/,
      &           1X,'       AT LEAST ',1I6,' MUST BE GIVEN')

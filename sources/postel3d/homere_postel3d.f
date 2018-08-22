@@ -54,10 +54,8 @@
       CALL BIEF_CLOSE_FILES(CODE,POS_FILES,100,.TRUE.)
 !
 !
-      IF (LNG.EQ.1) WRITE(LU,11)
-      IF (LNG.EQ.2) WRITE(LU,12)
+      WRITE(LU,12)
 !
-11    FORMAT(////,' FIN NORMALE DU PROGRAMME',/////)
 12    FORMAT(////,' CORRECT END OF RUN',/////)
 !
 !-----------------------------------------------------------------------

@@ -173,25 +173,14 @@
         CALL GET_MESH_NPOIN(FFORMAT,NDON,POINT_BND_ELT_TYPE,NP,IERR)
         CALL CHECK_CALL(IERR,'LECDON:GET_MESH_NPOIN')
         WRITE(LU,*) '--------------------------------------------'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON : LECTURE DU FICHIER TELEMAC'
-          WRITE(LU,*) '         TITRE DU CAS LU : ',TITCAS
-          WRITE(LU,*) '         NOMBRE DE POINTS   : ',NP
-        ELSE
-          WRITE(LU,*) 'LECDON : READING OF TELEMAC DATA FILE '
-          WRITE(LU,*) '         FILE TITLE : ',TITCAS
-          WRITE(LU,*) '         NUMBER OF POINTS   : ',NP
-        ENDIF
+        WRITE(LU,*) 'LECDON : READING OF TELEMAC DATA FILE '
+        WRITE(LU,*) '         FILE TITLE : ',TITCAS
+        WRITE(LU,*) '         NUMBER OF POINTS   : ',NP
         WRITE(LU,*) '--------------------------------------------'
         IF(NP.NE.NPOIN2) THEN
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE MAILLAGE DU FICHIER DES COURANTS EST'
-            WRITE(LU,*) 'DIFFERENT DE CELUI DU FICHIER DE GEOMETRIE'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'THE MESH OF THE CURRENTS FILE'
-            WRITE(LU,*) 'IS DIFFERENT FROM THE GEOMETRY FILE'
-          ENDIF
+          WRITE(LU,*) 'THE MESH OF THE CURRENTS FILE'
+          WRITE(LU,*) 'IS DIFFERENT FROM THE GEOMETRY FILE'
           WRITE(LU,*) ' '
           CALL PLANTE(1)
           STOP
@@ -203,27 +192,15 @@
         ! Check if all the variables are found for record1
         DO J=1,3
           IF(MODE(J).EQ.2.AND..NOT.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'LECDON : VARIABLE ',J,' NON TROUVEE'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OU ',
-     &                    TRIM(NAMEGB(J)(1:16))
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
-              WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
-     &                    TRIM(NAMEGB(J)(1:16))
-            ENDIF
+            WRITE(LU,*) 'LECDON: VARIABLE ',NAME1GB,' NOT FOUND'
+            WRITE(LU,*) TRIM(NAMEFR(J)(1:16)),' OR ',
+     &                  TRIM(NAMEGB(J)(1:16))
             CALL PLANTE(1)
             STOP
           ELSEIF(MODE(J).GT.0.AND.TROUVE(J)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' LUE (',
-     &        TRIM(NAMEFR(J)(1:16)),' OU ',
-     &        TRIM(NAMEGB(J)(1:16)),') AU TEMPS ',TIME
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'VARIABLE ',J,' READ (',
-     &        TRIM(NAMEFR(J)(1:16)),' OR ',
-     &        TRIM(NAMEGB(J)(1:16)),') AT TIME ',TIME
-            ENDIF
+            WRITE(LU,*) 'VARIABLE ',J,' READ (',
+     &      TRIM(NAMEFR(J)(1:16)),' OR ',
+     &      TRIM(NAMEGB(J)(1:16)),') AT TIME ',TIME
             ! Read the data for varialbe j on record1
             IF(J.EQ.1) THEN
               CALL GET_DATA_VALUE(FFORMAT,NDON,RECORD,
@@ -253,24 +230,15 @@
           CALL VENUTI(X,Y,NPOIN2,NDON,FFORMAT,NBOR,NPTFR,
      &                0.D0,0.D0,T1VOID,T2VOID,F1,F2,F1,F2)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE TYPE DE DONNEES A LIRE EST INCONNU'
-          ELSE
-            WRITE(LU,*) 'UNKNOWN DATA'
-          ENDIF
+          WRITE(LU,*) 'UNKNOWN DATA TYPE'
           CALL PLANTE(1)
           STOP
         ENDIF
 !
       ELSE
         WRITE(LU,*)'***********************************************'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'LECDON : INDICATEUR DE FORMAT INCONNU   '
-          WRITE(LU,*)'         POUR LE FICHIER DES DONNEES :',INDIC
-        ELSE
-          WRITE(LU,*)'LECDON : INDICATOR OF FORMAT FOR THE   '
-          WRITE(LU,*)'         DATA FILE UNKNOWN :',INDIC
-        ENDIF
+        WRITE(LU,*)'LECDON : INDICATOR OF FORMAT FOR THE   '
+        WRITE(LU,*)'         DATA FILE UNKNOWN :',INDIC
         WRITE(LU,*)'***********************************************'
         CALL PLANTE(1)
         STOP
@@ -283,13 +251,8 @@
 !     IF FAILED TO READ THE FILE ...
 !
       WRITE(LU,*)'*********************************************'
-      IF (LNG.EQ.1) THEN
-        WRITE(LU,*)'  ERREUR A LA LECTURE DU FICHIER DE DONNEES  '
-        WRITE(LU,*)'      OU FIN DE FICHIER PREMATUREE           '
-      ELSE
-        WRITE(LU,*)'  ERROR WHILE READING DATA FILE '
-        WRITE(LU,*)'    OR UNEXPECTED END OF FILE           '
-      ENDIF
+      WRITE(LU,*)'  ERROR WHILE READING DATA FILE '
+      WRITE(LU,*)'    OR UNEXPECTED END OF FILE           '
       WRITE(LU,*)'*********************************************'
       CALL PLANTE(1)
 !

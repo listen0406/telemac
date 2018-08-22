@@ -140,16 +140,9 @@
             IF(ASSOCIATED(VARSOR%ADR(K)%P%R)) THEN
               CALL IMPVEC(VARSOR%ADR(K)%P%R,TEXTE(K),N)
             ELSE
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'DESIMP: VARIABLE NUMERO: ',K
-                WRITE(LU,*) '        PAS OU MAL ALLOUEE'
-                WRITE(LU,*) '        OU POINTEUR NON ASSOCIE'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'DESIMP: VARIABLE NUMBER: ',K
-                WRITE(LU,*) '        NOT OR NOT WELL ALLOCATED'
-                WRITE(LU,*) '        OR POINTER NOT ASSOCIATED '
-              ENDIF
+              WRITE(LU,*) 'DESIMP: VARIABLE NUMBER: ',K
+              WRITE(LU,*) '        NOT OR NOT WELL ALLOCATED'
+              WRITE(LU,*) '        OR POINTER NOT ASSOCIATED '
 !             CALL PLANTE(1)
 !             STOP
             ENDIF

@@ -107,7 +107,7 @@
 !-----------------------------------------------------------------------
 !
 !     VARIANTS
-!     
+!
 !     OPTPRE MUST BE EQUAL TO ITS VALUE IN CVTRVF_ERIA !!!!!!!!!!
       OPTPRE=1
 !
@@ -560,14 +560,8 @@
         ENDIF
         IF(LIMPRO(IPTFR).EQ.KDIR) THEN
           IF(HBOR(IPTFR).LT.0.D0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'HAUTEUR NEGATIVE IMPOSEE A UNE FRONTIERE'
-              WRITE(LU,*) 'VERIFIER VOTRE SOUS-PROGRAMME :'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
-              WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
-            ENDIF
+            WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
+            WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
             IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
               WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
             ELSEIF(NAMECODE(1:9).EQ.'TELEMAC2D') THEN
@@ -670,17 +664,13 @@
 !
       IF(INFO) THEN
         IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
-          IF(LNG.EQ.1) WRITE(LU,101) NITER
-          IF(LNG.EQ.2) WRITE(LU,102) NITER
+          WRITE(LU,102) NITER
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,201) NITER
-          IF(LNG.EQ.2) WRITE(LU,202) NITER
+          WRITE(LU,202) NITER
         ENDIF
       ENDIF
 !
-101   FORMAT(' EQUATION DE CHARRIAGE RESOLUE EN ',1I5,' ITERATIONS')
 102   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS')
-201   FORMAT(' HAUTEURS POSITIVES OBTENUES EN ',1I5,' ITERATIONS')
 202   FORMAT(' POSITIVE DEPTHS OBTAINED IN ',1I5,' ITERATIONS')
 !
 !-----------------------------------------------------------------------

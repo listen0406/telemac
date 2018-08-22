@@ -89,32 +89,20 @@
 !
       DOUBLE PRECISION BID,ECRHMU,MODHMU,PONDER
 !
-!##>JR @ ADJOINTWARE: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA HIST /9999.D0/
       PARAMETER ( HIST = (/ 9999.D0 /) )
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
 !  VARIABLES TO READ IF COMPUTATION IS CONTINUED :
 !  0 : DISCARD    1 : READ  (SEE SUBROUTINE NOMVAR)
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ALIRE /1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
       INTEGER :: ALIRE(MAXVAR) = (/ 1,(0,I=2,MAXVAR) /)
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION PI
       PI = 4.D0 * ATAN( 1.D0 )
       RADDEG = 180.D0 / PI
-!      RADDEG = 180.D0/3.141592654D0
-!##< SEB @ HRW
 !
 !=======================================================================
 !
@@ -270,9 +258,7 @@
         ENDDO
         NFRLIQ=P_IMAX(NFRLIQ)
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE FRONTIERES LIQUIDES :',
-     &        NFRLIQ
-        IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
+        WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
       ELSE
         CALL FRONT2(NFRLIQ,
      &        LIHBOR%I,LIUBOR%I,
@@ -280,22 +266,12 @@
      &        IT1%I,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
       ENDIF
       IF(NFRLIQ.GT.MAXFRO) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-          WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
-          WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
-          WRITE(LU,*) '         DANS LE CODE APPELANT'
-          WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
-          WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-          WRITE(LU,*) '        INCREASE THE KEYWORD'
-          WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
-          WRITE(LU,*) '        IN THE CALLING PROGRAM'
-          WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
-          WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
-        ENDIF
+        WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+        WRITE(LU,*) '        INCREASE THE KEYWORD'
+        WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+        WRITE(LU,*) '        IN THE CALLING PROGRAM'
+        WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+        WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -485,16 +461,12 @@
       IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING BORH'
       CALL BORH
       IF(DEBUG.GT.0) WRITE(LU,*) '< BORH CALLED'
-!##> SEB @ HRW
 !     REASSIGNS TETAP TO THE IMPOSED USER VALUE
-!      IF ((LANGAUTO).AND.(LT.GT.0)) THEN
       IF( LANGAUTO ) THEN
         DO I=1,NPTFR
           TETAP%R(I)=TETAPS%R(I)
-!          TETAP%R(I)=TETAPM%R(I)
         ENDDO
       ENDIF
-!##< SEB @ HRW
 !
 ! ===================================================================================
 !
@@ -703,8 +675,7 @@
 !
         IF (LT.LT.NPALE*NDALE) THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,220) ITERMUR+1
-          IF (LNG.EQ.2) WRITE(LU,221) ITERMUR+1
+          WRITE(LU,221) ITERMUR+1
 !
 !         REACTUALISES THE ENERGY OF THE RANDOM SEA
           CALL OS('X=X+CYZ ',HALE,HHO,HHO,1.D0)
@@ -792,15 +763,11 @@
               GOTO 300
             ENDIF
 !
-            IF (LNG.EQ.1) WRITE(LU,700) ITERMUR
-            IF (LNG.EQ.2) WRITE(LU,701) ITERMUR
+            WRITE(LU,701) ITERMUR
 !
           ENDIF
- 700      FORMAT(/,1X,'NB DE SOUS-ITERATIONS POUR LA DISSIPATION:',
-     &       1X,I3)
  701      FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS FOR DISSIPATION:',
      &       1X,I3)
- 220      FORMAT(/,1X,'SOUS-ITERATION NUMERO :',1X,I3,/)
  221      FORMAT(/,1X,'SUB-ITERATION NUMBER :',1X,I3,/)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) '###< END OF COMPUTATION'

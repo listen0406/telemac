@@ -70,14 +70,8 @@
       IF(NCSIZE.GT.1) MASSE_WATER = P_DSUM(MASSE_WATER)
 !
       IF(INFO.AND.LT.EQ.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'MASSE D''EAU INITIALE DANS LE DOMAINE :',
-     &                MASSE_WATER
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INITIAL MASS OF WATER IN THE DOMAIN :',
-     &                MASSE_WATER
-        ENDIF
+        WRITE(LU,*) 'INITIAL MASS OF WATER IN THE DOMAIN :',
+     &              MASSE_WATER
       ENDIF
 !
 !   TRACERS MASS

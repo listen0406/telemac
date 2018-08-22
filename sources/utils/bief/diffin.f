@@ -168,9 +168,7 @@
         ELSEIF(CLT(K1).EQ.KENT.OR.CLT(K2).EQ.KENT) THEN
           MASKTR%ADR(DIR)%P%R(IELEB)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,100)
-          IF(LNG.EQ.2) WRITE(LU,101)
-100       FORMAT(1X,'DIFFIN : CAS NON PREVU')
+          WRITE(LU,101)
 101       FORMAT(1X,'DIFFIN : UNEXPECTED CASE')
           CALL PLANTE(1)
           STOP
@@ -236,9 +234,7 @@
 !
 !         ERROR, UNKNOWN VALUE OF LITBOR
 !
-          IF(LNG.EQ.1) WRITE(LU,10) K,LITBOR(K)
-          IF(LNG.EQ.2) WRITE(LU,12) K,LITBOR(K)
-10        FORMAT(1X,'DIFFIN: POINT ',1I6,' LITBOR= ',1I6,' ?????')
+          WRITE(LU,12) K,LITBOR(K)
 12        FORMAT(1X,'DIFFIN: POINT ',1I6,' LITBOR= ',1I6,' ?????')
           CALL PLANTE(1)
           STOP

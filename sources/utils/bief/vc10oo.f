@@ -357,24 +357,11 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100)
-        IF (LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,102) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,103) IELMV,SV%NAME
-        IF (LNG.EQ.1) WRITE(LU,104)
-        IF (LNG.EQ.2) WRITE(LU,110)
-        IF (LNG.EQ.2) WRITE(LU,111) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,112) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,113) IELMV,SV%NAME
-        IF (LNG.EQ.2) WRITE(LU,114)
-100     FORMAT(1X,'VC10OO (BIEF) :')
-101     FORMAT(1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-102     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-103     FORMAT(1X,'DISCRETISATION DE V : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-104     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,110)
+        WRITE(LU,111) IELMF,SF%NAME
+        WRITE(LU,112) IELMU,SU%NAME
+        WRITE(LU,113) IELMV,SV%NAME
+        WRITE(LU,114)
 110     FORMAT(1X,'VC10OO (BIEF):')
 111     FORMAT(1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)

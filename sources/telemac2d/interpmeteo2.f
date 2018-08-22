@@ -80,18 +80,10 @@
 !
       IF (.NOT.DEJA_IPM2) THEN
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'====================================='
-          WRITE(LU,*)'INTERPMETEO2.f :                     '
-          WRITE(LU,*)'DEBUT DE LECTURE DU FICHIER D''ENTREE'
-          WRITE(LU,*)'====================================='
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)'=================================='
-          WRITE(LU,*)'INTERPMETEO2.f :                  '
-          WRITE(LU,*)'BEGINNING OF READING OF INPUT FILE'
-          WRITE(LU,*)'=================================='
-        ENDIF
+        WRITE(LU,*)'=================================='
+        WRITE(LU,*)'INTERPMETEO2.f :                  '
+        WRITE(LU,*)'BEGINNING OF READING OF INPUT FILE'
+        WRITE(LU,*)'=================================='
 !
         REWIND NFO
 !
@@ -112,16 +104,9 @@
  20     CONTINUE
 !
         IF(NBENR_IPM2.EQ.0)THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'====================================='
-            WRITE(LU,*)'FICHIER METEO VIDE  !                '
-            WRITE(LU,*)'====================================='
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'=================================='
-            WRITE(LU,*)' METEO FILE EMPTY   !             '
-            WRITE(LU,*)'=================================='
-          ENDIF
+        WRITE(LU,*)'=================================='
+          WRITE(LU,*)' METEO FILE EMPTY   !             '
+          WRITE(LU,*)'=================================='
           CALL PLANTE(1)
           STOP
         ELSE
@@ -146,22 +131,12 @@
           READ(NFO,*) (TABENT_IPM2(I,J),J=1,NINPUTVAR)
         ENDDO
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'======================================='
-          WRITE(LU,*)'  FIN DE LECTURE DU FICHIER D''ENTREE  '
-          WRITE(LU,*)'     IL Y A ',NBENR_IPM2,' ENREGISTREMENTS  '
-          WRITE(LU,*)'  DE T = ',TABENT_IPM2(1,1), ' A  = ',
-     &               TABENT_IPM2(NBENR_IPM2,1),' SECONDES '            
-          WRITE(LU,*)'======================================='
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)'======================================='
-          WRITE(LU,*)'  END OF READING OF INPUT DATA         '
-          WRITE(LU,*)'  THERE ARE ',NBENR_IPM2,' RECORDS          '
-          WRITE(LU,*)'  FROM T = ',TABENT_IPM2(1,1), ' TO = ',
-     &               TABENT_IPM2(NBENR_IPM2,1),' SECONDS '            
-          WRITE(LU,*)'======================================='
-        ENDIF
+        WRITE(LU,*)'======================================='
+        WRITE(LU,*)'  END OF READING OF INPUT DATA         '
+        WRITE(LU,*)'  THERE ARE ',NBENR_IPM2,' RECORDS          '
+        WRITE(LU,*)'  FROM T = ',TABENT_IPM2(1,1), ' TO = ',
+     &             TABENT_IPM2(NBENR_IPM2,1),' SECONDS '
+        WRITE(LU,*)'======================================='
 !
 !  FILLS IN WITH X AND Y COMPONENTS OF WIND VELOCITY
 !
@@ -193,37 +168,18 @@
           POSTAB_IPM2 = POSTAB_IPM2 + 1
         ENDIF
         IF(POSTAB_IPM2.GT.NBENR_IPM2) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'ATTENTION : LE TEMPS DU CALCUL AT = ', AT
-            WRITE(LU,*)'EST SUPERIEUR AU TEMPS MAXIMUM DE VOTRE FICHIER'
-            WRITE(LU,*)'DE DONNEES D''ENTREE T = ', 
-     &                  TABENT_IPM2(NBENR_IPM2,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
-            WRITE(LU,*)'IS BIGGER THAN MAXIMUM TIME IN YOUR INPUT DATA '
-            WRITE(LU,*)'FILE T = ', TABENT_IPM2(NBENR_IPM2,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
+          WRITE(LU,*)'==============================================='
+          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
+          WRITE(LU,*)'IS BIGGER THAN MAXIMUM TIME IN YOUR INPUT DATA '
+          WRITE(LU,*)'FILE T = ', TABENT_IPM2(NBENR_IPM2,1)
+          WRITE(LU,*)'==============================================='
           CALL PLANTE(1)
         ELSEIF(POSTAB_IPM2.LT.1) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'ATTENTION : LE TEMPS DU CALCUL AT = ', AT
-            WRITE(LU,*)'EST INFERIEUR AU TEMPS MINIMUM DE VOTRE FICHIER'
-            WRITE(LU,*)'DE DONNEES D''ENTREE T = ', TABENT_IPM2(1,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'==============================================='
-            WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
-            WRITE(LU,*)'IS LOWER THAN MINIMUM TIME IN YOUR INPUT DATA '
-            WRITE(LU,*)'FILE T = ', TABENT_IPM2(1,1)
-            WRITE(LU,*)'==============================================='
-          ENDIF
+          WRITE(LU,*)'==============================================='
+          WRITE(LU,*)'WARNING: TIME OF CALCULATION AT = ', AT
+          WRITE(LU,*)'IS LOWER THAN MINIMUM TIME IN YOUR INPUT DATA '
+          WRITE(LU,*)'FILE T = ', TABENT_IPM2(1,1)
+          WRITE(LU,*)'==============================================='
           CALL PLANTE(1)
         ENDIF
         GO TO 120

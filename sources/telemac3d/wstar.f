@@ -53,10 +53,7 @@
 !
       INTEGER I,IAD,IPLAN
       DOUBLE PRECISION :: HH
-!##>JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSH/1.D-2/
       DOUBLE PRECISION, PARAMETER :: EPSH = 1.D-2
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !

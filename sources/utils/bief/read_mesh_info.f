@@ -177,50 +177,28 @@
 !
 !  PRINTOUT FORMATS:
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,300) TITLE(1:72)
-        WRITE(LU,500) NELEM,NPOIN
-        IF(TITLE(73:80).EQ.'SERAFIN ') THEN
-          WRITE(LU,*) '           FORMAT SIMPLE PRECISION (R4)'
-        ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
-          WRITE(LU,*) '           FORMAT DOUBLE PRECISION (R8)'
-        ELSE
-          WRITE(LU,*) '           FORMAT NON PRECISE DANS LE TITRE'
-        ENDIF
-        WRITE(LU,*) ' '
+      WRITE(LU,301) TITLE(1:72)
+      WRITE(LU,501) NELEM,NPOIN
+      IF(TITLE(73:80).EQ.'SERAFIN ') THEN
+        WRITE(LU,*) '           SINGLE PRECISION FORMAT (R4)'
+      ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
+        WRITE(LU,*) '           DOUBLE PRECISION FORMAT (R8)'
+      ELSE
+        WRITE(LU,*) '           FORMAT NOT INDICATED IN TITLE'
       ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,301) TITLE(1:72)
-        WRITE(LU,501) NELEM,NPOIN
-        IF(TITLE(73:80).EQ.'SERAFIN ') THEN
-          WRITE(LU,*) '           SINGLE PRECISION FORMAT (R4)'
-        ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
-          WRITE(LU,*) '           DOUBLE PRECISION FORMAT (R8)'
-        ELSE
-          WRITE(LU,*) '           FORMAT NOT INDICATED IN TITLE'
-        ENDIF
-        WRITE(LU,*) ' '
-      ENDIF
+      WRITE(LU,*) ' '
 !
       IF(NPOIN.LT.3) THEN
-        IF(LNG.EQ.1) WRITE(LU,23) NPOIN
-        IF(LNG.EQ.2) WRITE(LU,24) NPOIN
+        WRITE(LU,24) NPOIN
         CALL PLANTE(1)
         STOP
       ENDIF
 !
-23    FORMAT(1X,'READ_MESH_INFO : NOMBRE DE POINTS DU MAILLAGE : ',
-     &       1I9,/,1X,
-     &          '           NOMBRE DE POINTS DE FRONTIERE: ',1I8,/,1X,
-     &          '           DONNEES ERRONEES, ARRET DU PROGRAMME')
 24    FORMAT(1X,'READ_MESH_INFO : NUMBER OF POINTS IN THE MESH: ',
      &       1I9,/,1X,
      &          '           NUMBER OF BOUNDARY POINTS: ',1I8,/,1X,
      &          '           WRONG DATA, PROGRAMME STOPPED')
-300   FORMAT(1X,//,1X,'READ_MESH_INFO : TITRE= ',A72)
 301   FORMAT(1X,//,1X,'READ_MESH_INFO: TITLE= ',A72)
-500   FORMAT(12X,'NOMBRE D''ELEMENTS:',1I9,/,
-     &       12X,'NOMBRE REEL DE POINTS:',1I9,/)
 501   FORMAT(12X,'NUMBER OF ELEMENTS:',1I9,/,
      &       12X,'NUMBER OF POINTS:',1I9,/)
 !

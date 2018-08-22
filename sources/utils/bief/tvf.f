@@ -132,12 +132,7 @@
           F(I) = FC(I)*MAX(H(I),1.D-8)/MAX(HLIN(I),1.D-8)
         ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TVF : OPTION INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TVF: UNKNOWN OPTION'
-        ENDIF
+        WRITE(LU,*) 'TVF: UNKNOWN OPTION'
         CALL PLANTE(1)
         STOP
       ENDIF

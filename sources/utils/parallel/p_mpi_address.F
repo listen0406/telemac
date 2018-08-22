@@ -58,8 +58,7 @@
 #else
       IER=0
       ADDRESS=0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_ADDRESS VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_ADDRESS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_ADDRESS VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

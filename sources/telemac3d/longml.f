@@ -137,8 +137,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,11) MIXING
-        IF (LNG.EQ.2) WRITE(LU,12) MIXING
+        WRITE(LU,12) MIXING
         CALL PLANTE(1)
         STOP
 !
@@ -146,7 +145,6 @@
 !
 !-----------------------------------------------------------------------
 !
-11    FORMAT('LONGML: VARIABLE NON PREVUE MIXING: ',I2)
 12    FORMAT('LONGML: UNEXPECTED PARAMETER MIXING: ',I2)
 !
 !-----------------------------------------------------------------------

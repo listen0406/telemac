@@ -356,19 +356,12 @@
 !=======================================================================
 !
       IF(PASS.EQ.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INITIALISATION DE TELEMAC3D POUR ',CODE1
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INITIALISING TELEMAC3D FOR ',CODE1
-        ENDIF
-        IF(LNG.EQ.1) WRITE(LU,*) 'INITIALISATION TELEMAC3D'
-        IF(LNG.EQ.2) WRITE(LU,*) 'INITIALISING TELEMAC3D'
+        WRITE(LU,*) 'INITIALISING TELEMAC3D FOR ',CODE1
+        WRITE(LU,*) 'INITIALISING TELEMAC3D'
       ELSEIF(PASS.EQ.1) THEN
         GO TO 700
       ELSEIF(PASS.NE.-1) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'MAUVAIS ARGUMENT PASS : ',PASS
-        IF(LNG.EQ.2) WRITE(LU,*) 'WRONG ARGUMENT PASS: ',PASS
+        WRITE(LU,*) 'WRONG ARGUMENT PASS: ',PASS
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -380,8 +373,7 @@
 !=======================================================================
 !
       IF(PASS.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'FIN D''INITIALISATION DE TELEMAC3D'
-        IF(LNG.EQ.2) WRITE(LU,*) 'TELEMAC3D INITIALISED'
+        WRITE(LU,*) 'TELEMAC3D INITIALISED'
         RETURN
       ENDIF
 !
@@ -582,10 +574,8 @@
         CALL VITCHU(S3D_WCHU,S3D_WCHU0,S3D_TURBWC,U,V,W,H,RUGOF,LISRUF,
      &  S3D_TURBA,S3D_TURBB,T3_01,T3_02,T3_03,SVIDE,MESH3D,IELM3,
      &  NPOIN2,NPOIN3,
-!##>TBE: REPLACED HMIN WITH S3D_HSED
      &  NPLAN,NTRAC,MSK,MASKEL,UETCAR,TA,HN,S3D_HSED,S3D_FLOC,
      &  S3D_FLOC_TYPE,
-!##<TBE
      &  S3D_HINDER,S3D_HIND_TYPE,S3D_CGEL,S3D_CINI)
 !
 !       BOUNDARY CONDITIONS FOR THE SEDIMENTOLOGY
@@ -648,13 +638,8 @@
 
         ELSE
 !
-            WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SEDI3D : ERREUR DE MOT CLE SEDIMENT'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SEDI3D : ERROR ON SEDIMENT KEY WORD'
-          ENDIF
+           WRITE(LU,*) ' '
+           WRITE(LU,*) 'SEDI3D : ERROR ON SEDIMENT KEY WORD'
            CALL PLANTE(1)
            STOP
 !
@@ -1399,7 +1384,7 @@
         S0NU%TYPR='Q'
         S1NU%TYPR='Q'
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE SOUSA'
-       
+
         CALL SOUSA(S0NU%R,S1NU%R,U,V,W,RI%R,ROTAN,STRAIN,T3_01,
      &              NU,NPOIN3,MSK,MASKEL,MESH3D,
      &              IELM3,SVIDE,DT,WDIST,NUBORS,NPOIN2,NUMIN,DNUVIH,
@@ -1759,13 +1744,8 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FONVAS '
         ELSE
 !
-            WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SEDI3D : ERREUR DE MOT CLE SEDIMENT'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SEDI3D : ERROR ON SEDIMENT KEY WORD'
-          ENDIF
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'SEDI3D : ERROR ON SEDIMENT KEY WORD'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1979,10 +1959,8 @@
      &       LT.EQ.NIT_ORI) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) WRITE(LU,*) 'PAS DE VALIDATION SANS'
-        IF(LNG.EQ.1) WRITE(LU,*) 'FICHIER DE RESULTATS 3D !!!'
-        IF(LNG.EQ.2) WRITE(LU,*) 'NO VALIDATION IF NO'
-        IF(LNG.EQ.2) WRITE(LU,*) '3D RESULT FILE!!!'
+        WRITE(LU,*) 'NO VALIDATION IF NO'
+        WRITE(LU,*) '3D RESULT FILE!!!'
       ENDIF
 !
 !
@@ -2010,9 +1988,7 @@
 !=======================================================================
 !
       IF(PASS.NE.1) THEN
-        IF(LNG.EQ.1.AND.LISTIN) WRITE(LU,18)
-        IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
-18      FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
+        IF(LISTIN) WRITE(LU,19)
 19      FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF
 !

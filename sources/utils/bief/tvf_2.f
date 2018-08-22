@@ -97,12 +97,7 @@
 !-----------------------------------------------------------------------
 !
       IF(IOPT2.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TVF_2 : OPTION IOPT2 INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TVF_2: UNKNOWN IOPT2 OPTION'
-        ENDIF
+        WRITE(LU,*) 'TVF_2: UNKNOWN IOPT2 OPTION'
         CALL PLANTE(1)
         STOP
       ENDIF

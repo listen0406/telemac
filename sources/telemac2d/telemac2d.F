@@ -520,15 +520,9 @@
 !-----------------------------------------------------------------------
 !
       IF(PASS.LE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INITIALISATION DE TELEMAC2D POUR ',CODE
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INITIALIZING TELEMAC2D FOR ',CODE
-        ENDIF
+        WRITE(LU,*) 'INITIALIZING TELEMAC2D FOR ',CODE
         CALL TELEMAC2D_INIT(CODE)
-        IF(LNG.EQ.1) WRITE(LU,*) 'FIN D''INITIALISATION DE TELEMAC2D'
-        IF(LNG.EQ.2) WRITE(LU,*) 'TELEMAC2D INITIALIZED'
+        WRITE(LU,*) 'TELEMAC2D INITIALIZED'
         IF(PASS.EQ.0) THEN
           RETURN
         ENDIF
@@ -557,13 +551,7 @@
           IF(PRESENT(DTDEP)) THEN
             DT = DTDEP
             DTCAS = DTDEP
-          ! TO DO: CHECK WHAT HAPPENS WITH ADAPTIVE TIME STEP
           ENDIF
-        ELSE
-!         IF(LNG.EQ.1) WRITE(LU,*) 'PROGRAM APPELANT INCONNU'
-!         IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN CALLING PROGRAM'
-!         CALL PLANTE(1)
-!         STOP
         ENDIF
       ENDIF
 !
@@ -587,10 +575,7 @@
         IF(DUREE+AT0.GT.AT)DT= MIN(DT,DUREE+AT0-AT)
         IF(NCSIZE.GT.1) DT=P_DMIN(DT)
         IF(ENTET) THEN
-          IF (LNG.EQ.1) WRITE(LU,78) CFLMAX,DT
-          IF (LNG.EQ.2) WRITE(LU,79) CFLMAX,DT
-78        FORMAT(1X,'    NOMBRE DE COURANT MAXIMUM :',G16.7,/,1X,
-     &              '    PAS DE TEMPS              :',G16.7)
+          WRITE(LU,79) CFLMAX,DT
 79        FORMAT(1X,'    MAXIMUM COURANT NUMBER: ',G16.7,/,1X,
      &              '    TIME-STEP                 :',G16.7)
         ENDIF
@@ -760,11 +745,7 @@
           CALL CALCUL_Q_WEIR(IOPTAN_T2D)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCUL_Q_WEIR'
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'LECSNG : TYPE DE SEUIL NON PROGRAMME '
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
-          ENDIF
+          WRITE(LU,*)'LECSNG : TYPE OF WEIRS NOT IMPLEMENTED'
         ENDIF
 !
       ENDIF
@@ -873,9 +854,7 @@
       ELSE
 !
         IF(LISTIN) THEN
-          IF(LNG.EQ.1) WRITE(LU,15) ITURB
-          IF(LNG.EQ.2) WRITE(LU,16) ITURB
-15        FORMAT(1X,'ITURB=',1I6,'MODELE DE TURBULENCE NON PREVU')
+          WRITE(LU,16) ITURB
 16        FORMAT(1X,'ITURB=',1I6,'UNKNOWN TURBULENCE MODEL')
         ENDIF
         CALL PLANTE(1)
@@ -906,8 +885,8 @@
         IF(OKREJET) THEN
           DO I=1,NREJET
             DSCE2(I)=DEBSCE(AT,I,DSCE)
-          ENDDO 
-!       CASE IF SOURCESS ARE GIVEN BY REGIONS AND 
+          ENDDO
+!       CASE IF SOURCESS ARE GIVEN BY REGIONS AND
 !                                           VELOCITIES (NO DISCHARGES)
         ELSE  ! NOT OKREJETO
           DO I=1, NREG
@@ -1272,8 +1251,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'EQUATIONS INCONNUES : ',EQUA
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN EQUATIONS: ',EQUA
+        WRITE(LU,*) 'UNKNOWN EQUATIONS: ',EQUA
         CALL PLANTE(1)
         STOP
 !
@@ -1857,46 +1835,23 @@
 !  NEAT (PROGRAMMED) STOP OF THE MODEL:
 !
       IF(ARRET1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'VALEURS LIMITES DEPASSEES, ARRET DE TELEMAC-2D'
-          WRITE(LU,*)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'LIMIT VALUES TRESPASSED, TELEMAC-2D IS STOPPED'
-          WRITE(LU,*)
-        ENDIF
+        WRITE(LU,*)
+        WRITE(LU,*) 'LIMIT VALUES TRESPASSED, TELEMAC-2D IS STOPPED'
+        WRITE(LU,*)
         RETURN
       ENDIF
       IF(ARRET2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'ETAT PERMANENT ATTEINT, ARRET DE TELEMAC-2D'
-          WRITE(LU,*)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'STEADY STATE REACHED, TELEMAC-2D IS STOPPED'
-          WRITE(LU,*)
-        ENDIF
+        WRITE(LU,*)
+        WRITE(LU,*) 'STEADY STATE REACHED, TELEMAC-2D IS STOPPED'
+        WRITE(LU,*)
         RETURN
       ENDIF
       IF(ARRET3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-          CALL ENTETE(1,AT,LT)
-          WRITE(LU,*) 'TELEMAC-2D ARRETE PAR L''UTILISATEUR'
-          WRITE(LU,*) 'AVEC SIGNAL ',SIGUSR1
-          WRITE(LU,*)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          CALL ENTETE(1,AT,LT)
-          WRITE(LU,*)
-          WRITE(LU,*) 'TELEMAC-2D CHECKPOINTED BY THE USER'
-          WRITE(LU,*) 'USING SIGNAL ',SIGUSR1
-          WRITE(LU,*)
-        ENDIF
+        CALL ENTETE(1,AT,LT)
+        WRITE(LU,*)
+        WRITE(LU,*) 'TELEMAC-2D CHECKPOINTED BY THE USER'
+        WRITE(LU,*) 'USING SIGNAL ',SIGUSR1
+        WRITE(LU,*)
         RETURN
       ENDIF
 !
@@ -1923,9 +1878,7 @@
 !=======================================================================
 !
       IF(PASS.NE.1) THEN
-        IF(LNG.EQ.1.AND.LISTIN) WRITE(LU,18)
-        IF(LNG.EQ.2.AND.LISTIN) WRITE(LU,19)
-18      FORMAT(/,1X,'FIN DE LA BOUCLE EN TEMPS',////)
+        IF(LISTIN) WRITE(LU,19)
 19      FORMAT(/,1X,'END OF TIME LOOP',////)
       ENDIF
 !

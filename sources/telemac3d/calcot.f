@@ -82,9 +82,7 @@
 !
       IF(TRANSF.EQ.0) THEN
 !
-        IF(LNG.EQ.1) WRITE(LU,81)
-        IF(LNG.EQ.2) WRITE(LU,82)
-81      FORMAT('CALCOT: TRANSFORMATION A PROGRAMMER PAR L''UTILISATEUR')
+        WRITE(LU,82)
 82      FORMAT('CALCOT: TRANSFORMATION TO BE PROGRAMMED BY USER')
         CALL PLANTE(1)
         STOP
@@ -167,24 +165,13 @@
           DO IPLAN=2,NPLAN-1
             DO IPOIN = 1,NPOIN2
               IF(ZZ(IPOIN,IPLAN).LT.ZZ(IPOIN,IPLAN-1)) THEN
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'CALCOT : LES PLANS ',IPLAN-1,' ET ',IPLAN
-                  WRITE(LU,*) '         SE CROISENT AU POINT ',IPOIN
-                  WRITE(LU,*) '         COTE BASSE : ',ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '         COTE HAUTE : ',ZZ(IPOIN,IPLAN)
-                  WRITE(LU,*) '         DIFFERENCE : ',ZZ(IPOIN,IPLAN)-
-     &                                                 ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '         HAUTEUR    : ',HH(IPOIN)
-                ENDIF
-                 IF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'CALCOT: PLANES ',IPLAN-1,' AND ',IPLAN
-                  WRITE(LU,*) '        INTERCROSS AT POINT ',IPOIN
-                  WRITE(LU,*) '        LOWER POINT : ',ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '        HIGHER POINT: ',ZZ(IPOIN,IPLAN)
-                  WRITE(LU,*) '        DIFFERENCE  : ',ZZ(IPOIN,IPLAN)-
-     &                                                 ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '        DEPTH       : ',HH(IPOIN)
-                ENDIF
+                WRITE(LU,*) 'CALCOT: PLANES ',IPLAN-1,' AND ',IPLAN
+                WRITE(LU,*) '        INTERCROSS AT POINT ',IPOIN
+                WRITE(LU,*) '        LOWER POINT : ',ZZ(IPOIN,IPLAN-1)
+                WRITE(LU,*) '        HIGHER POINT: ',ZZ(IPOIN,IPLAN)
+                WRITE(LU,*) '        DIFFERENCE  : ',ZZ(IPOIN,IPLAN)-
+     &                                               ZZ(IPOIN,IPLAN-1)
+                WRITE(LU,*) '        DEPTH       : ',HH(IPOIN)
                 CALL PLANTE(1)
                 STOP
               ENDIF

@@ -79,8 +79,7 @@
       IF( IPLAN2.LE.IPLAN1 .OR.
      &    IPLAN1.LT.1      .OR. IPLAN1.GT.NPLAN .OR.
      &    IPLAN2.LT.1      .OR. IPLAN2.GT.NPLAN     ) THEN
-        IF (LNG.EQ.1) WRITE(LU,11) IPLAN1,IPLAN2
-        IF (LNG.EQ.2) WRITE(LU,12) IPLAN1,IPLAN2
+        WRITE(LU,12) IPLAN1,IPLAN2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -88,8 +87,7 @@
 ! CHECKS NFONC
 !
       IF(NFONC.NE.1.AND.NFONC.NE.2) THEN
-        IF (LNG.EQ.1) WRITE(LU,13) NFONC
-        IF (LNG.EQ.2) WRITE(LU,14) NFONC
+        WRITE(LU,14) NFONC
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -97,8 +95,7 @@
 ! CHECKS OPTBAN
 !
       IF(OPTBAN.NE.0.AND.OPTBAN.NE.1.AND.OPTBAN.NE.2) THEN
-        IF (LNG.EQ.1) WRITE(LU,15) OPTBAN
-        IF (LNG.EQ.2) WRITE(LU,16) OPTBAN
+        WRITE(LU,16) OPTBAN
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -195,11 +192,8 @@
 !
 !-----------------------------------------------------------------------
 !
-11    FORMAT('VERMOY: ERREUR SUR LES ARGUMENTS IPLAN1 ET IPLAN2',2I3)
 12    FORMAT('VERMOY: ERROR ON THE DATA IPLAN1 AND IPLAN2',2I3)
-13    FORMAT('VERMOY: ERREUR SUR L'' ARGUMENT NFONC',1I6)
 14    FORMAT('VERMOY: ERROR ON ARGUMENT NFONC',1I6)
-15    FORMAT('VERMOY: ERREUR SUR L'' ARGUMENT OPTBAN : ',1I6)
 16    FORMAT('VERMOY: ERROR ON ARGUMENT OPTBAN: ',1I6)
 !
 !-----------------------------------------------------------------------

@@ -59,11 +59,9 @@
 !
 !======================================================================
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_MAIN_INIT
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -85,11 +83,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_MAIN_AFTER_LECDON_SISYPHE
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
@@ -130,28 +126,19 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_MAIN_FINALIZE
 #endif
-!##<JR @ ADJOINTWARE
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,10)
-      IF(LNG.EQ.2) WRITE(LU,11)
-10    FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+      WRITE(LU,11)
 11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------
 !
       TFIN = TIME_IN_SECONDS()
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'DUREE DU CALCUL : ',TFIN-TDEB,' SECONDES'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
-      ENDIF
+      WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
 !
 !-----------------------------------------------------------------------
 !

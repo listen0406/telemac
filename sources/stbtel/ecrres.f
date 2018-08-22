@@ -121,8 +121,7 @@
       ENDIF
       IF (STOTOT.OR.A(1).EQ.TPSFIN(1)) THEN
 !
-        IF (LNG.EQ.1) WRITE (LU,9000) A(1)
-        IF (LNG.EQ.2) WRITE (LU,9001) A(1)
+        WRITE (LU,9001) A(1)
         IF (STD(1:3).EQ.'IBM') THEN
           A(2) = 0.D0
           CALL ECRI2(A,IBID,CBID,2,'R4',NRES,STD,ISTAT)
@@ -172,10 +171,6 @@
 !
 !=======================================================================
 !
- 9000 FORMAT (1X,'************************************************',/,
-     &        1X,'  ROUTINE ECRRES - TEMPS ECRIT DANS LE FICHIER ',/,
-     &        1X,'  DE SORTIE : ',F8.1,' SEC.',/,
-     &        1X,'************************************************')
  9001 FORMAT (1X,'************************************************',/,
      &        1X,'  ROUTINE ECRRES - TIME STORED IN THE OUTPUT ',/,
      &        1X,'  FILE : ',F8.1,' SEC.',/,

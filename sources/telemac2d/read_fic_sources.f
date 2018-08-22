@@ -143,29 +143,17 @@
         NVALUE_RFS = NVALUE_RFS + 1
         IF(NVALUE_RFS.EQ.0) THEN
           IF(LIGNE(IDEB:IFIN-1).NE.'T') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LA PREMIERE VARIABLE DOIT ETRE LE TEMPS T'
-            WRITE(LU,*) 'DANS LE FICHIER DES SOURCES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'FIRST VALUE MUST BE TIME_RFS, DENOTED T'
             WRITE(LU,*) 'IN SOURCES FILE'
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+            CALL PLANTE(1)
+            STOP
           ENDIF
         ELSEIF(NVALUE_RFS.LE.MAXVALUE_RFS) THEN
           CHOIX_RFS(NVALUE_RFS)='         '
           CHOIX_RFS(NVALUE_RFS)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
-     &        'AUGMENTER MAXVALUE_RFS DANS DECLARATIONS_TELEMAC2D'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)
+          WRITE(LU,*)
      &        'INCREASE MAXVALUE_RFS IN DECLARATIONS_TELEMAC2D'
-          ENDIF
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -181,16 +169,9 @@
         IF(LIGNE(1:1).NE.'#') NLIG_RFS=NLIG_RFS+1
         GO TO 998
 999     CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR DE LECTURE SUR LE FICHIER DES SOURCES'
-          WRITE(LU,*) 'LIQUIDES A LA LIGNE DE DONNEES : ',NLIG_RFS
-          WRITE(LU,*) '(COMMENTAIRES NON COMPTES)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'READING ERROR ON THE SOURCES FILE'
-          WRITE(LU,*) 'AT LINE OF DATA : ',NLIG_RFS
-          WRITE(LU,*) '(COMMENTS EXCLUDED)'
-        ENDIF
+        WRITE(LU,*) 'READING ERROR ON THE SOURCES FILE'
+        WRITE(LU,*) 'AT LINE OF DATA : ',NLIG_RFS
+        WRITE(LU,*) '(COMMENTS EXCLUDED)'
         CALL PLANTE(1)
         STOP
 1000    CONTINUE
@@ -270,14 +251,8 @@
         IL1_RFS=IL2_RFS
         IL2_RFS=IL2_RFS+1
         IF(IL2_RFS.GT.NLIG_RFS) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'T=',AT,' HORS LIMITES'
-            WRITE(LU,*) 'DU FICHIER DES SOURCES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
-            WRITE(LU,*) 'OF THE SOURCES FILE'
-          ENDIF
+          WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
+          WRITE(LU,*) 'OF THE SOURCES FILE'
           CALL PLANTE(1)
           STOP
         ENDIF

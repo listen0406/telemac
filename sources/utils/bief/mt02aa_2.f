@@ -152,9 +152,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,10)
-        IF (LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,'MT02AA_2 (BIEF) : TYPES NON PREVUS')
+        WRITE(LU,11)
 11      FORMAT(1X,'MT02AA_2 (BIEF) : TYPES NOT AVAILABLE')
         CALL PLANTE(1)
         STOP

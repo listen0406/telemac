@@ -54,7 +54,7 @@
 !
 !history  R.KOPMANN (BAW)
 !+        30/01/2018
-!+        V7P2 
+!+        V7P2
 !+   Correct initialisation of all layers and consistency with cas-file by default
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NCOUCHES       |-->| NUMBER OF LAYER FOR EACH POINT
@@ -130,18 +130,11 @@
           EPAI=EPAI+ES(J,I)
         ENDDO
         IF(ABS(ZR%R(J)+EPAI-ZF%R(J)).GT.1.D-6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'INIT_COMPO, ERREUR :'
-            WRITE(LU,*) 'ZR+EPAISSEUR=',ZR%R(J)+EPAI
-            WRITE(LU,*) 'ZF=',ZF%R(J),' ZR=',ZR%R(J),' EPAISSEUR=',EPAI
-            WRITE(LU,*) 'AU POINT ',J
-          ELSE
-            WRITE(LU,*) 'INIT_COMPO, ERROR:'
-            WRITE(LU,*) 'ZR+SEDIMENT HEIGHT=',ZR%R(J)+EPAI
-            WRITE(LU,*) 'ZF=',ZF%R(J),' ZR=',ZR%R(J),
-     &                  ' SEDIMENT HEIGHT=',EPAI
-            WRITE(LU,*) 'AT POINT ',J
-          ENDIF
+          WRITE(LU,*) 'INIT_COMPO, ERROR:'
+          WRITE(LU,*) 'ZR+SEDIMENT HEIGHT=',ZR%R(J)+EPAI
+          WRITE(LU,*) 'ZF=',ZF%R(J),' ZR=',ZR%R(J),
+     &                ' SEDIMENT HEIGHT=',EPAI
+          WRITE(LU,*) 'AT POINT ',J
           CALL PLANTE(1)
           STOP
         ENDIF

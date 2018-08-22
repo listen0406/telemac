@@ -291,8 +291,7 @@
             ELSE
 !           ****
 !
-              IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -338,18 +337,17 @@
             ELSEIF(LIUBOL(IPTFR,IPLAN).EQ.KADH) THEN
 !           ****************************************
 !
-!HOL OMEGA = USTAR**2*SR/NUE ...
+!             OMEGA = USTAR**2*SR/NUE ...
 !
               EBORL(IPTFR,IPLAN) = 2500.D0
-!HOL
+!
 !           ****
             ELSE
 !           ****
 !
 !             OTHER
 !
-              IF (LNG.EQ.1) WRITE(LU,121) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -365,8 +363,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!101   FORMAT(' KOMCL3 : REGIME DE TURBULENCE INCONNU : ',I6)
-!102   FORMAT(' KOMCL3 : UNKNOWN TURBULENCE MODEL : ',I6)
 111   FORMAT(' KOMCL3 : POINT DE BORD',I6,
      &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' KOMCL3 : BOUNDARY NODE',I6,

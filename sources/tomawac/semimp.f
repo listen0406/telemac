@@ -761,14 +761,8 @@
      &  NPLAN , NPOIN2, TAUX1 )
            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
         ELSEIF(SFROT.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'OPTION POUR LA DISSIPATION PAR FROTTEMENT'
-            WRITE(LU,*) 'INCONNUE : SFROT=',SFROT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'OPTION FOR BOTTOM FRICTION DISSIPATION'
-            WRITE(LU,*) 'UNKNOWN: SFROT=',SFROT
-          ENDIF
+          WRITE(LU,*) 'OPTION FOR BOTTOM FRICTION DISSIPATION'
+          WRITE(LU,*) 'UNKNOWN: SFROT=',SFROT
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -897,14 +891,8 @@
              ENDDO
           ENDIF
         ELSEIF(DIAGHF.GE.2) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'OPTION POUR LA QUEUE DIAGNOSTIQUE'
-            WRITE(LU,*) 'INCONNUE : DIAGHF=',DIAGHF
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'OPTION FOR DIAGNOSTIC TAIL'
-            WRITE(LU,*) 'UNKNOWN: DIAGHF=',DIAGHF
-          ENDIF
+          WRITE(LU,*) 'OPTION FOR DIAGNOSTIC TAIL'
+          WRITE(LU,*) 'UNKNOWN: DIAGHF=',DIAGHF
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -928,13 +916,8 @@
             IF (SBREK.GE.4) IFCAR = IFRIH
 !
             GOTO (751,752,753,754,755,756), IFCAR
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FREQUENCE DE HOULE NON PREVUE......IFCAR=',
+            WRITE(LU,*) 'WAVE FREQUENCY NOT EXPECTED......IFCAR=',
      &                     IFCAR
-            ELSE
-              WRITE(LU,*) 'WAVE FREQUENCY NOT EXPECTED......IFCAR=',
-     &                     IFCAR
-            ENDIF
             GOTO 759
 !
 !           MEAN FREQUENCY FMOY
@@ -1078,12 +1061,8 @@
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF(SBREK.NE.0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'TYPE DE DEFERLEMENT NON IMPLANTE : ',SBREK
-            ELSE
-              WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
+            WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
      &                     SBREK
-            ENDIF
             CALL PLANTE(1)
             STOP
           ENDIF

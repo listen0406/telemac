@@ -57,8 +57,7 @@
         CALL LECBREACH(T2D_FILES(T2DBRC)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECBREACH'
         DEJALU_BREACH=.TRUE.
-        IF(LNG.EQ.1) WRITE (LU,*) 'LECTURE DONNEES BRECHE = OK'
-        IF(LNG.EQ.2) WRITE (LU,*) 'READING BREACH DATA = OK'
+        WRITE (LU,*) 'READING BREACH DATA = OK'
 !
         DO I = 1, NBRECH
           ZCRBR%R(I) = -HUGE(100.D0)
@@ -93,8 +92,7 @@
             ENDIF
             IF(N.GT.1) ZC = ZC/N
             IF(ZC.GT.ZDECBR%R(I)) THEN
-              IF(LNG.EQ.1) WRITE(LU,10) I, AT
-              IF(LNG.EQ.2) WRITE(LU,20) I, AT
+              WRITE(LU,20) I, AT
               TDECBR%R(I) = AT
             ENDIF
           ENDIF
@@ -109,8 +107,7 @@
               ZW = P_DMAX(ZW)+P_DMIN(ZW)
             ENDIF
             IF(ZW.GT.ZDECBR%R(I)) THEN
-              IF(LNG.EQ.1) WRITE(LU,10) I, AT
-              IF(LNG.EQ.2) WRITE(LU,20) I, AT
+              WRITE(LU,20) I, AT
               TDECBR%R(I) = AT
             ENDIF
           ENDIF
@@ -157,8 +154,7 @@
                 END1Y = DKAYCR%ADR(I)%P%R(1)- U2*
      &          (PONDSB%ADR(I)%P%R(1)/10.D0)
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,300)
-                IF(LNG.EQ.2) WRITE(LU,400)
+                WRITE(LU,400)
                 STOP
               ENDIF
               DIS=DS1
@@ -180,19 +176,16 @@
                     END2Y = DKAYCR%ADR(I)%P%R(NPONBR%I(I))+ U2*
      &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)/10.D0)
                   ELSE
-                    IF(LNG.EQ.1) WRITE(LU,300) I
-                    IF(LNG.EQ.2) WRITE(LU,400) I
+                    WRITE(LU,400) I
                     STOP
                   ENDIF
-                 EXIT SECONDEND
+                  EXIT SECONDEND
                 ENDIF
               END DO SECONDEND
 !
               EXIT FIRSTEND
             ENDIF
           ENDDO FIRSTEND
-300       FORMAT(1X, 'BRECHE: BRECHE LARGEUR NE PEUT ETRE SUPERIEURE ',
-     &           'A LARGEUR FINALE BRECHE: ', 1I6)
 400       FORMAT(1X, 'BREACH: BREACH WIDTH CANNOT BE GREATER ',
      &           'THAN FINAL WIDTH FOR BREACH: ', 1I6)
 !         ALLOCATION OF LOCAL VARIABLE FOR BREACH DEFINITION
@@ -200,19 +193,15 @@
           VECZ=END2-END1+3
           ALLOCATE(XL(VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,100) ISTAT
-            IF(LNG.EQ.2) WRITE(LU,200) ISTAT
+            WRITE(LU,200) ISTAT
             STOP
           ENDIF
           ALLOCATE(YL(VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,100) ISTAT
-            IF(LNG.EQ.2) WRITE(LU,200) ISTAT
+            WRITE(LU,200) ISTAT
             STOP
           ENDIF
 !
-100       FORMAT(1X,'ERREUR A L''ALLOCATION DU VECTEUR : ',
-     &           'CODE D''ERREUR : ',1I6)
 200       FORMAT(1X,'ERROR DURING ALLOCATION OF VECTOR: ',
      &           'ERROR CODE: ',1I6)
 !
@@ -228,14 +217,12 @@
           ISTAT = 0
           ALLOCATE(XP(2*VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,100) ISTAT
-            IF(LNG.EQ.2) WRITE(LU,200) ISTAT
+            WRITE(LU,200) ISTAT
             STOP
           ENDIF
           ALLOCATE(YP(2*VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,100) ISTAT
-            IF(LNG.EQ.2) WRITE(LU,200) ISTAT
+            WRITE(LU,200) ISTAT
             STOP
           ENDIF
 !
@@ -250,12 +237,9 @@
             U1 = DX/DELS
             U2 = DY/DELS
           ELSE
-            IF(LNG.EQ.1)
-     &        WRITE(LU,*) 'PROBLEME DANS LA DEFINITION DE LA BRECHE :',I
-            IF(LNG.EQ.2)
-     &        WRITE(LU,*) 'PROBLEM IN DEFINITION OF BREACH :',I
-              CALL PLANTE(1)
-              STOP
+            WRITE(LU,*) 'PROBLEM IN DEFINITION OF BREACH :',I
+            CALL PLANTE(1)
+            STOP
           ENDIF
           V1 = -U2
           V2 = U1
@@ -274,51 +258,47 @@
               U1 = DX/DELS
               U2 = DY/DELS
             ELSE
-            IF(LNG.EQ.1)
-     &       WRITE(LU,*) 'PROBLEME DANS LA DEFINITION DE LA BRECHE :',I
-            IF(LNG.EQ.2)
-     &        WRITE(LU,*) 'PROBLEM IN DEFINITION OF BREACH :',I
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          V1 = -U2
-          V2 = U1
-          XP(M)         = X2 + V1*POLWDT%R(I)/2.D0
-          YP(M)         = Y2 + V2*POLWDT%R(I)/2.D0
-          XP(2*VECZ-M+1) = X2 - V1*POLWDT%R(I)/2.D0
-          YP(2*VECZ-M+1) = Y2 - V2*POLWDT%R(I)/2.D0
-          X1=X2
-          Y1=Y2
-        ENDDO
-        CURNBR = 0
-        DO M = 1, NPOIN
-          IF(INPOLY(MESH%X%R(M), MESH%Y%R(M), XP, YP, 2*VECZ)) THEN
-            CURNBR = CURNBR +1
-            TEMPND(CURNBR) = M
-          ENDIF
-        ENDDO
-!
-        IF((OPTNBR%I(I).EQ.2).AND.(TDECBR%R(I).LT.0.D0)) THEN
-          ZC = 0.D0
-          N = 0
-          DO J = 1, CURNBR
-            K = TEMPND(J)
-            IF(H%R(K).GT.0.D0) THEN
-              ZW = ZF%R(K)+H%R(K)
-              ZC = ZC + ZW
-              N = N + 1
+              WRITE(LU,*) 'PROBLEM IN DEFINITION OF BREACH :',I
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+            V1 = -U2
+            V2 = U1
+            XP(M)         = X2 + V1*POLWDT%R(I)/2.D0
+            YP(M)         = Y2 + V2*POLWDT%R(I)/2.D0
+            XP(2*VECZ-M+1) = X2 - V1*POLWDT%R(I)/2.D0
+            YP(2*VECZ-M+1) = Y2 - V2*POLWDT%R(I)/2.D0
+            X1=X2
+            Y1=Y2
+          ENDDO
+          CURNBR = 0
+          DO M = 1, NPOIN
+            IF(INPOLY(MESH%X%R(M), MESH%Y%R(M), XP, YP, 2*VECZ)) THEN
+              CURNBR = CURNBR +1
+              TEMPND(CURNBR) = M
             ENDIF
           ENDDO
-          IF(NCSIZE.GT.1) THEN
-            N = P_ISUM(N)
-            ZC = P_DSUM(ZC)
-          ENDIF
-          IF(N.GT.1) ZC = ZC/N
-          IF(ZC.GT.ZDECBR%R(I)) THEN
-            IF(LNG.EQ.1) WRITE(LU,10) I, AT
-            IF(LNG.EQ.2) WRITE(LU,20) I, AT
-            TDECBR%R(I) = AT
-          ENDIF
+!
+          IF((OPTNBR%I(I).EQ.2).AND.(TDECBR%R(I).LT.0.D0)) THEN
+            ZC = 0.D0
+            N = 0
+            DO J = 1, CURNBR
+              K = TEMPND(J)
+              IF(H%R(K).GT.0.D0) THEN
+                ZW = ZF%R(K)+H%R(K)
+                ZC = ZC + ZW
+                N = N + 1
+              ENDIF
+            ENDDO
+            IF(NCSIZE.GT.1) THEN
+              N = P_ISUM(N)
+              ZC = P_DSUM(ZC)
+            ENDIF
+            IF(N.GT.1) ZC = ZC/N
+            IF(ZC.GT.ZDECBR%R(I)) THEN
+              WRITE(LU,20) I, AT
+              TDECBR%R(I) = AT
+            ENDIF
           ENDIF
           IF((OPTNBR%I(I).EQ.3).AND.(TDECBR%R(I).LT.0.D0)) THEN
             IF(NUMPSD%I(I).GT.0) THEN
@@ -331,8 +311,7 @@
               ZW = P_DMAX(ZW)+P_DMIN(ZW)
             ENDIF
             IF(ZW.GT.ZDECBR%R(I)) THEN
-              IF(LNG.EQ.1) WRITE(LU,10) I, AT
-              IF(LNG.EQ.2) WRITE(LU,20) I, AT
+              WRITE(LU,20) I, AT
               TDECBR%R(I) = AT
             ENDIF
           ENDIF
@@ -371,8 +350,6 @@
 !
 !-----------------------------------------------------------------------
 !     MESSAGES
-10    FORMAT(1X,'CREATION DE LA BRECHE : ',I4,/,1X,
-     &          'AU TEMPS : ',G16.7)
 20    FORMAT(1X,'CREATION OF BREACH : ',I4,/,1X,
      &          'AT TIME : ',G16.7)
 !-----------------------------------------------------------------------

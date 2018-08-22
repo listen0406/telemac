@@ -63,34 +63,19 @@
       ISTOP=0
       DO I=1,T1%DIM1
         IF(T1%R(I).NE.F%R(I)) THEN
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHECK_DIGITS : DIFFERENCE DANS ',F%NAME
-          WRITE(LU,*) '               AU POINT LOCAL ',I
-          WRITE(LU,*) '               =  POINT GLOBAL ',MESH%KNOLG%I(I)
-          WRITE(LU,*) '               VALEUR ',F%R(I)
-          WRITE(LU,*) '               MINIMUM ',T1%R(I)
-          WRITE(LU,*) '            DIFFERENCE ',F%R(I)-T1%R(I)
-          ENDIF
-          IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'CHECK_DIGITS : DIFFERENCE IN ',F%NAME
           WRITE(LU,*) '               AT LOCAL POINT ',I
           WRITE(LU,*) '               =  GLOBAL POINT ',MESH%KNOLG%I(I)
           WRITE(LU,*) '               VALUE ',F%R(I)
           WRITE(LU,*) '               MINIMUM ',T1%R(I)
           WRITE(LU,*) '            DIFFERENCE ',F%R(I)-T1%R(I)
-          ENDIF
           ISTOP=I
         ENDIF
       ENDDO
 !
       IF(NCSIZE.GT.1) ISTOP=P_IMAX(ISTOP)
       IF(ISTOP.GT.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHECK_DIGITS : ERREUR SUR VECTEUR ',F%NAME
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHECK_DIGITS : ERROR ON VECTOR ',F%NAME
-        ENDIF
+        WRITE(LU,*) 'CHECK_DIGITS : ERROR ON VECTOR ',F%NAME
         CALL PLANTE(1)
         STOP
       ENDIF

@@ -77,14 +77,8 @@
           WROT = 2.D0*PI/86164.D0
           A    = 2.D0*WROT*DT
           IF(LT.EQ.1) THEN
-            IF(LNG.EQ.1) WRITE(LU,11)
-            IF(LNG.EQ.2) WRITE(LU,12)
+            WRITE(LU,12)
           ENDIF
-11        FORMAT(1X,'SOURCE_MOMENT : EN COORDONNEES SHERIQUES, LE',/,
-     &           1X,'    COEFFICIENT DE CORIOLIS EST',/,
-     &           1X,'    CALCULE EN FONCTION DE LA LATITUDE.',/,
-     &           1X,'    LE MOT-CLE ''COEFFICIENT DE CORIOLIS''',/,
-     &           1X,'    N''EST DONC PAS PRIS EN COMPTE.')
 12        FORMAT(1X,'SOURCE_MOMENT : IN SPHERICAL COORDINATES, THE ',/,
      &           1X,'    CORIOLIS  PARAMETER DEPENDS ON THE LATITUDE',/,
      &           1X,'    THE KEY WORD ''CORIOLIS COEFFICIENT''',/,

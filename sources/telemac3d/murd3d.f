@@ -272,11 +272,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##>JR @ ADJOINTWARE:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: EPS
-!      DATA EPS /1.D-6/
       DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
-!##<JR @ ADJOINTWARE
 !
       INTRINSIC MIN,MAX
 !
@@ -285,13 +281,8 @@
 !     CONTROL OF OPTION OPTADV
 !
       IF(OPTADV.LT.1.OR.OPTADV.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'MURD3D : OPTION DU SCHEMA ',OPTADV,
-     &                ' NON TRAITEE ICI'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'MURD3D: SCHEME OPTION FOR ADVECTION ',OPTADV,
-     &                ' NOT TREATED HERE'
-        ENDIF
+        WRITE(LU,*) 'MURD3D: SCHEME OPTION FOR ADVECTION ',OPTADV,
+     &              ' NOT TREATED HERE'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1741,11 +1732,9 @@
 !-----------------------------------------------------------------------
 !
       IF(INFOR) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) SCHCF,NITER
-        IF(LNG.EQ.2) WRITE(LU,102) SCHCF,NITER
+        WRITE(LU,102) SCHCF,NITER
       ENDIF
 !
-101   FORMAT(' MURD3D OPTION : ',1I2,'    ',1I4,' ITERATIONS')
 102   FORMAT(' MURD3D OPTION: ',1I2,'    ',1I4,' ITERATIONS')
 !
 !-----------------------------------------------------------------------

@@ -232,9 +232,7 @@
 !RA
 !
       IF(IELM.NE.11.AND.IELM.NE.41) THEN
-        IF(LNG.EQ.1) WRITE(LU,123) IELM
-        IF(LNG.EQ.2) WRITE(LU,124) IELM
-123     FORMAT(1X,'DERIVE : TYPE D''ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,124) IELM
 124     FORMAT(1X,'DERIVE : UNEXPECTED TYPE OF ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP
@@ -258,12 +256,12 @@
         IF(IPID.EQ.0) THEN
           TEXTE(1)='X                               '
           TEXTE(2)='Y                               '
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             TEXTE(3)='COTE Z          M               '
           ELSE
             TEXTE(3)='ELEVATION Z     M               '
           ENDIF
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(UL,100) 'TITLE = "FICHIER DES FLOTTEURS"'
           ELSE
             WRITE(UL,100) 'TITLE = "DROGUES FILE"'

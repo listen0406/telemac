@@ -141,35 +141,19 @@
               KZ%R(K)=VISC_TEL%R(K+2*DIMVISC)
             ENDDO
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'MAUVAISE DIMENSION DE VISC_TEL:',
-     &                     VISC_TEL%DIM2
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'UNEXPECTED DIMENSION OF VISC_TEL:',
-     &                     VISC_TEL%DIM2
-            ENDIF
+            WRITE(LU,*) 'SUSPENSION_DISPERSION:'
+            WRITE(LU,*) ' '
+            WRITE(LU,*) 'UNEXPECTED DIMENSION OF VISC_TEL:',
+     &                   VISC_TEL%DIM2
             CALL PLANTE(1)
             STOP
           ENDIF
         ELSE
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-            WRITE(LU,*) ' '
-            WRITE(LU,*) 'OPTION 3 : DIFFUSION DONNEE PAR TELEMAC'
-            WRITE(LU,*) 'NON PROGRAMMEE OU IMPOSSIBLE AVEC ',CODE
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-            WRITE(LU,*) ' '
-            WRITE(LU,*) 'OPTION 3: DIFFUSIVITY GIVEN BY TELEMAC'
-            WRITE(LU,*) 'NOT IMPLEMENTED OR IMPOSSIBLE WITH ',CODE
-          ENDIF
+          WRITE(LU,*) 'SUSPENSION_DISPERSION:'
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'OPTION 3: DIFFUSIVITY GIVEN BY TELEMAC'
+          WRITE(LU,*) 'NOT IMPLEMENTED OR IMPOSSIBLE WITH ',CODE
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -178,8 +162,7 @@
       ! IC - OPTION FOR DISPERSION NOT CODED UP   ! (_IMP_)
       ! ***************************************** !
       ELSE
-        IF (LNG == 1) WRITE(LU,30) OPTDIF
-        IF (LNG == 2) WRITE(LU,31) OPTDIF
+        WRITE(LU,31) OPTDIF
         CALL PLANTE(1)
         STOP
       ENDIF

@@ -124,9 +124,7 @@
           NN=>N
         ELSE
           WRITE(LU,*) "---------------------------------"
-          IF (LNG.EQ.1) WRITE(LU,1) OP
-          IF (LNG.EQ.2) WRITE(LU,2) OP
-1         FORMAT(1X,'OM (BIEF) : N ABSENT ET OPERATION ',A8,' DEMANDEE')
+          WRITE(LU,2) OP
 2         FORMAT(1X,'OM (BIEF) : N MISSING AND OPERATION ',A8,' ASKED')
           CALL PLANTE(1)
           STOP
@@ -140,9 +138,7 @@
           DD=>D
         ELSE
           WRITE(LU,*) "---------------------------------"
-          IF (LNG.EQ.1) WRITE(LU,3) OP
-          IF (LNG.EQ.2) WRITE(LU,4) OP
-3         FORMAT(1X,'OM (BIEF) : D ABSENT ET OPERATION ',A8,' DEMANDEE')
+          WRITE(LU,4) OP
 4         FORMAT(1X,'OM (BIEF) : D MISSING AND OPERATION ',A8,' ASKED')
           CALL PLANTE(1)
           STOP
@@ -156,9 +152,7 @@
       ELSE
         IF(YAC) THEN
           WRITE(LU,*) "---------------------------------"
-          IF (LNG.EQ.1) WRITE(LU,5) OP
-          IF (LNG.EQ.2) WRITE(LU,6) OP
-5         FORMAT(1X,'OM (BIEF) : C ABSENT ET OPERATION ',A8,' DEMANDEE')
+          WRITE(LU,6) OP
 6         FORMAT(1X,'OM (BIEF) : C MISSING AND OPERATION ',A8,' ASKED')
           CALL PLANTE(1)
           STOP
@@ -187,13 +181,9 @@
 !
       IF(OP(3:8).EQ.'X(M)  ') THEN
         IF(M%ELMLIN.NE.M%ELMCOL) THEN
-          IF(LNG.EQ.1) WRITE(LU,900) M%NAME
-          IF(LNG.EQ.2) WRITE(LU,901) M%NAME
-900       FORMAT(1X,'OM (BIEF) : M (NOM REEL : ',A6,') NON CARREE')
+          WRITE(LU,901) M%NAME
 901       FORMAT(1X,'OM (BIEF) : M (REAL NAME: ',A6,') NOT SQUARE')
-          IF(LNG.EQ.1) WRITE(LU,700)
-          IF(LNG.EQ.2) WRITE(LU,701)
-700       FORMAT(1X,'            EST DEJA NON SYMETRIQUE')
+          WRITE(LU,701)
 701       FORMAT(1X,'            IS ALREADY NON SYMMETRICAL')
           CALL PLANTE(1)
           STOP
@@ -201,11 +191,8 @@
         IF(M%X%MAXDIM2*M%X%MAXDIM1.LT.
      &      BIEF_DIM1_EXT(IELM1,IELM2,STOM,'Q',MESH)*
      &      BIEF_DIM2_EXT(IELM1,IELM2,STOM,'Q',MESH)    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,400) M%NAME
-            IF(LNG.EQ.2) WRITE(LU,401) M%NAME
-            IF(LNG.EQ.1) WRITE(LU,800)
-            IF(LNG.EQ.2) WRITE(LU,801)
-800         FORMAT(1X,'            POUR DEVENIR NON SYMETRIQUE')
+            WRITE(LU,401) M%NAME
+            WRITE(LU,801)
 801         FORMAT(1X,'            TO BECOME NON SYMMETRICAL')
             CALL PLANTE(1)
             STOP
@@ -238,9 +225,7 @@
         IELN1 = NN%ELMLIN
         IELN2 = NN%ELMCOL
         IF(NDIAGN.GT.MDIAGX) THEN
-          IF(LNG.EQ.1) WRITE(LU,400) M%NAME
-          IF(LNG.EQ.2) WRITE(LU,401) M%NAME
-400       FORMAT(1X,'OM (BIEF) : M (NOM REEL : ',A6,') TROP PETITE')
+          WRITE(LU,401) M%NAME
 401       FORMAT(1X,'OM (BIEF) : M (REAL NAME: ',A6,') TOO SMALL')
           CALL PLANTE(1)
           STOP
@@ -318,16 +303,11 @@
      &                     MESH%NELEB)
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -386,16 +366,11 @@
      &                NDIAGN,NDIAGX,SIZXN,SZMXN,NETAGE,NELMAX)
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -410,16 +385,11 @@
      &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                     IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -434,16 +404,11 @@
      &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -484,16 +449,11 @@
      &                     MESH%NELEB)
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -508,16 +468,11 @@
      &                     NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                     IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -532,16 +487,11 @@
      &                NN%D%R,TYPDIN,NN%X%R,TYPEXN,DD%R,CC,
      &                IKLE,NELEM,NELMAX,NDIAGM)
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-          IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-          IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-          IF (LNG.EQ.1) WRITE(LU,150) NN%NAME
-          IF (LNG.EQ.2) WRITE(LU,151) NN%NAME
-          IF (LNG.EQ.1) WRITE(LU,250) IELN1,IELN2
-          IF (LNG.EQ.2) WRITE(LU,251) IELN1,IELN2
-          IF (LNG.EQ.1) WRITE(LU,300)
-          IF (LNG.EQ.2) WRITE(LU,301)
+          WRITE(LU,101) M%NAME
+          WRITE(LU,201) IELM1,IELM2
+          WRITE(LU,151) NN%NAME
+          WRITE(LU,251) IELN1,IELN2
+          WRITE(LU,301)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -549,14 +499,10 @@
 !  COMBINATION OF IELM1 AND IELM2 NOT IMPLEMENTED: ERROR
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-        IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-        IF (LNG.EQ.1) WRITE(LU,410) STOM,STON
-        IF (LNG.EQ.2) WRITE(LU,411) STOM,STON
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,301)
+        WRITE(LU,101) M%NAME
+        WRITE(LU,201) IELM1,IELM2
+        WRITE(LU,411) STOM,STON
+        WRITE(LU,301)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -650,14 +596,10 @@
 !  COMBINATION OF IELM1 AND IELM2 NOT IMPLEMENTED: ERROR
 !
 !     ELSE
-!        IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-!        IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-!        IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-!        IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-!        IF (LNG.EQ.1) WRITE(LU,410) STOM,STON
-!        IF (LNG.EQ.2) WRITE(LU,411) STOM,STON
-!        IF (LNG.EQ.1) WRITE(LU,300)
-!        IF (LNG.EQ.2) WRITE(LU,301)
+!        WRITE(LU,101) M%NAME
+!        WRITE(LU,201) IELM1,IELM2
+!        WRITE(LU,411) STOM,STON
+!        WRITE(LU,301)
 !        CALL PLANTE(1)
 !        STOP
 !     ENDIF
@@ -666,12 +608,9 @@
 !
 !  STORAGE COMBINATION NOT IMPLEMENTED
 !
-        IF (LNG.EQ.1) WRITE(LU,100) M%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) M%NAME
-        IF (LNG.EQ.1) WRITE(LU,410) STOM,STON
-        IF (LNG.EQ.2) WRITE(LU,411) STOM,STON
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,301)
+        WRITE(LU,101) M%NAME
+        WRITE(LU,411) STOM,STON
+        WRITE(LU,301)
         CALL PLANTE(1)
         STOP
 !
@@ -689,13 +628,6 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!
-100   FORMAT(1X,'OM (BIEF) : MATRICE M (NOM REEL : ',A6,')')
-150   FORMAT(1X,'OM (BIEF) : MATRICE N (NOM REEL : ',A6,')')
-200   FORMAT(1X,'            IELM1 = ',1I6,' IELM2 = ',1I6)
-250   FORMAT(1X,'            IELN1 = ',1I6,' IELN2 = ',1I6)
-300   FORMAT(1X,'            CAS NON PREVU')
-410   FORMAT(1X,'ET STOCKAGES   M  : ',1I6,'    N  : ',1I6)
 !
 101   FORMAT(1X,'OM (BIEF) : MATRIX  M (REAL NAME:',A6,')')
 151   FORMAT(1X,'OM (BIEF) : MATRIX  N (REAL NAME:',A6,')')

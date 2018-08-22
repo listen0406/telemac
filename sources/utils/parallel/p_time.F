@@ -50,8 +50,7 @@
 #if defined HAVE_MPI
       P_TIME=MPI_WTIME()
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_TIME VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_TIME IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_TIME IN ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

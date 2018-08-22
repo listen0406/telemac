@@ -57,12 +57,7 @@
      &                                 TYPE_BND_ELT,IKLE_BND,NELEBD,NDP,
      &                                 TRANS_ELEM,TRANS_POINT,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'TRANSFER_GROUP_INFO : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

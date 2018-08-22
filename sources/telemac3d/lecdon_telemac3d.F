@@ -198,13 +198,8 @@
         MNEMO(I) = REPEAT(' ',8)
         MNEM3(I) = REPEAT(' ',8)
       ENDDO
-      IF (LNG.EQ.1) WRITE(LU,101)
-      IF (LNG.EQ.2) WRITE(LU,102)
+      WRITE(LU,102)
 !
-101   FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*               LECDON:                    *',/,
-     &            19X, '*        AVANT APPEL DE DAMOCLES           *',/,
-     &            19X, '********************************************',/)
 102   FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*               LECDON:                    *',/,
      &            19X, '*        BEFORE CALLING DAMOCLES           *',/,
@@ -483,10 +478,10 @@
       IF( NTRAC.GT.0 ) THEN
         DO I=1,NTRAC
           WRITE(CHAR2,'(I2)') I
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             NAMETRAC(I) =  'TRACEUR '//ADJUSTL(CHAR2)//'      '
      &                   // '??              '
-          ELSEIF(LNG.EQ.2) THEN
+          ELSEIF(LNG.EQ.LNG_EN) THEN
             NAMETRAC(I) =  'TRACER '//ADJUSTL(CHAR2)//'       '
      &                   // '??              '
           ENDIF
@@ -510,16 +505,9 @@
 !     AED2 SHOULD BE USED TOGETHER WITH THERMAL PROCESSES AT LEAST
       IF( 13*INT(WAQPROCESS/13).EQ.WAQPROCESS ) THEN
         IF( 11*INT(WAQPROCESS/11).NE.WAQPROCESS ) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CORRECTION EFFECTUEE :'
-            WRITE(LU,*) '   AED2 (PROCESSUS 13) DOIT ETRE UTILISEE AVEC'
-            WRITE(LU,*) '   LES ECHANGES THERMIQUES (PROCESSUS 11)'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CORRECTION MADE:'
-            WRITE(LU,*) '   AED2 (PROCESS 13) SHOULD BE USED TOGETHER'
-            WRITE(LU,*) '   WITH THERMAL EXCHANGES (PROCESS 11)'
-          ENDIF
+          WRITE(LU,*) 'CORRECTION MADE:'
+          WRITE(LU,*) '   AED2 (PROCESS 13) SHOULD BE USED TOGETHER'
+          WRITE(LU,*) '   WITH THERMAL EXCHANGES (PROCESS 11)'
           WAQPROCESS = WAQPROCESS * 11
         ENDIF
         IF( INCLUS(COUPLING,'WAQTEL') ) THEN
@@ -528,10 +516,7 @@
           CALL GET_FREE_ID(I)
           CALL INIT_AED2_MODELS(I,PATH,NWQVARS,NWQBEN,NWQDIAGS)
 #else
-          IF(LNG.EQ.1)
-     &      WRITE(LU,*) 'ERREUR : BIBLIOTHEQUE AED2 NON COMPILEE'
-          IF(LNG.EQ.2)
-     &      WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
+          WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
           CALL PLANTE(1)
           STOP
 #endif
@@ -544,15 +529,8 @@
         IF( WAQPROCESS.NE.1 ) THEN
           CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,WAQPROCESS )
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE COUPLAGE AVEC WAQTEL EST ACTIF ET'
-            WRITE(LU,*) ' POURTANT LE NUMERO DU PROCESSUS QUALITE'
-            WRITE(LU,*) ' DE L EAU N A PAS ETE DEFINI'
-          ENDIF
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'COUPLING WITH WAQTEL IS ACTIVE AND YET'
-            WRITE(LU,*) ' THE PROCESS NUMBER IS NOT DEFINED'
-          ENDIF
+          WRITE(LU,*) 'COUPLING WITH WAQTEL IS ACTIVE AND YET'
+          WRITE(LU,*) ' THE PROCESS NUMBER IS NOT DEFINED'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -661,18 +639,10 @@
 !     NUMBER OF PROCESSORS (ALREADY IN INIT_FILES2; MUST BE THE
 !     SAME, BUT IT CAN (ERRONEOUSLY) BE DIFFERENT WHEN COUPLING).
       IF(NCSIZE.NE.MOTINT(ADRESS(1,45))) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMBRE DE PROCESSEURS PARALLELES DIFFERENT :'
-          WRITE(LU,*) 'DEJA DECLARE (CAS DE COUPLAGE ?) :',NCSIZE
-          WRITE(LU,*) 'TELEMAC-2D :',MOTINT(ADRESS(1,45))
-          WRITE(LU,*) 'LA VALEUR ',NCSIZE,' EST GARDEE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'DIFFERENT NUMBER OF PARALLEL PROCESSORS:'
-          WRITE(LU,*) 'DECLARED BEFORE (CASE OF COUPLING ?):',NCSIZE
-          WRITE(LU,*) 'TELEMAC-2D :',MOTINT(ADRESS(1,45))
-          WRITE(LU,*) 'VALUE ',NCSIZE,' IS KEPT'
-        ENDIF
+        WRITE(LU,*) 'DIFFERENT NUMBER OF PARALLEL PROCESSORS:'
+        WRITE(LU,*) 'DECLARED BEFORE (CASE OF COUPLING ?):',NCSIZE
+        WRITE(LU,*) 'TELEMAC-2D :',MOTINT(ADRESS(1,45))
+        WRITE(LU,*) 'VALUE ',NCSIZE,' IS KEPT'
       ENDIF
 !
       TRBAVI    =     MOTINT(ADRESS(1,46))
@@ -690,9 +660,8 @@
 ! CV 2013
       S3D_NCOUCH=         MOTINT(ADRESS(1,65))
 !
-!##> RK @ BAW   NUMBER OF DIRECTIONS FOR DIFFERENTIATED VARIABLES
+!     NUMBER OF DIRECTIONS FOR DIFFERENTIATED VARIABLES
       AD_NUMOFDIR  = MOTINT( ADRESS(1,69) )
-!##< RK @ BAW
 !
 ! NON-HYDROSTATIC
 !
@@ -797,9 +766,7 @@
 !
       S3D_ICQ=  MOTINT( ADRESS(1,108) )
       IF(S3D_ICQ.NE.1.AND.S3D_ICQ.NE.3) THEN
-        IF(LNG.EQ.1) WRITE(LU,1401) S3D_ICQ
-        IF(LNG.EQ.2) WRITE(LU,1402) S3D_ICQ
-1401    FORMAT('ERREUR SUR LA CONCENTRATION DE REFERENCE : ',1I3)
+        WRITE(LU,1402) S3D_ICQ
 1402    FORMAT('ERROR ON THE REFERENCE CONCENTRATION: ',1I3)
         CALL PLANTE(1)
         STOP
@@ -944,17 +911,9 @@
             BETAC(I)  = MOTREA(ADRESS(2, 8)+I-1)
           ENDDO
         ELSEIF(DENLAW.EQ.4) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AVEC LOI DE DENSITE = 4 DONNER LE MOT-CLE'
-            WRITE(LU,*)
-     &      'COEFFICIENT DE DILATATION BETA POUR LES TRACEURS'
-            WRITE(LU,*) 'POUR TOUS LES TRACEURS'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEY-WORD'
-            WRITE(LU,*) 'BETA EXPANSION COEFFICIENT FOR TRACERS'
-            WRITE(LU,*) 'FOR ALL TRACERS'
-          ENDIF
+          WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEY-WORD'
+          WRITE(LU,*) 'BETA EXPANSION COEFFICIENT FOR TRACERS'
+          WRITE(LU,*) 'FOR ALL TRACERS'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -963,16 +922,9 @@
             T0AC(I)  = MOTREA(ADRESS(2, 9)+I-1)
           ENDDO
         ELSEIF(DENLAW.EQ.4) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LOI DE DENSITE = 4 : DONNER LE MOT-CLE'
-            WRITE(LU,*) 'VALEUR DE REFERENCE DES TRACEURS'
-            WRITE(LU,*) 'POUR TOUS LES TRACEURS'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEY-WORD'
-            WRITE(LU,*) 'STANDARD VALUE FOR TRACERS'
-            WRITE(LU,*) 'FOR ALL TRACERS'
-          ENDIF
+          WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEY-WORD'
+          WRITE(LU,*) 'STANDARD VALUE FOR TRACERS'
+          WRITE(LU,*) 'FOR ALL TRACERS'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1043,16 +995,9 @@
             TRAC0(I) = MOTREA(ADRESS(2,20)+I-1)
           ENDDO
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'DONNER LE MOT-CLE'
-            WRITE(LU,*) 'VALEURS INITIALES DES TRACEURS'
-            WRITE(LU,*) 'POUR TOUS LES TRACEURS'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GIVE THE KEY-WORD'
-            WRITE(LU,*) 'INITIAL VALUES OF TRACERS'
-            WRITE(LU,*) 'FOR ALL TRACERS'
-          ENDIF
+          WRITE(LU,*) 'GIVE THE KEY-WORD'
+          WRITE(LU,*) 'INITIAL VALUES OF TRACERS'
+          WRITE(LU,*) 'FOR ALL TRACERS'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1125,20 +1070,11 @@
 !
       IF(TROUVE(1,97).EQ.2.AND.
      &    DIMEN(1,97).LT.MAX(NDEBIT,NCOTE,NVIT)) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE MOT-CLEF'
-          WRITE(LU,*) 'TRAITEMENT DES FLUX AUX FRONTIERES'
-          WRITE(LU,*) 'DOIT ETRE UNE LISTE DE ',
-     &                 MAX(NDEBIT,NCOTE,NVIT),
-     &                ' VALEURS AU MOINS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE KEY-WORD'
-          WRITE(LU,*) 'TREATMENT OF FLUXES AT THE BOUNDARIES'
-          WRITE(LU,*) 'MUST BE A LIST OF ',
-     &                 MAX(NDEBIT,NCOTE,NVIT),
-     &                ' VALUES AT LEAST'
-        ENDIF
+        WRITE(LU,*) 'THE KEY-WORD'
+        WRITE(LU,*) 'TREATMENT OF FLUXES AT THE BOUNDARIES'
+        WRITE(LU,*) 'MUST BE A LIST OF ',
+     &               MAX(NDEBIT,NCOTE,NVIT),
+     &              ' VALUES AT LEAST'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1173,10 +1109,7 @@
           QSCE(I) = MOTREA(ADRESS(2,83)+I-1)
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE DE DEBITS DES SOURCES'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF DISCHARGES OF SOURCES'
+        WRITE(LU,*) 'WRONG NUMBER OF DISCHARGES OF SOURCES'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1185,18 +1118,10 @@
       IF(NREJETI.GT.0) THEN
 !     SOURCES GIVEN BY GLOBAL NODE NUMBERS
         IF(NREJETI.NE.NPTSCE) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,193)
-            WRITE(LU,*) DIMEN(2,83),' DEBITS DE SOURCES DONNES'
-            WRITE(LU,*) NREJETI,' NUMEROS DE NOEUDS DE SOURCES TROUVES'
-            WRITE(LU,195)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,194)
-            WRITE(LU,*) DIMEN(2,83),' DISCHARGE OF SOURCES GIVEN'
-            WRITE(LU,*) NREJETI,' NODE NUMBERS FOR SOURCES FOUND '
-            WRITE(LU,195)
-          ENDIF
+          WRITE(LU,194)
+          WRITE(LU,*) DIMEN(2,83),' DISCHARGE OF SOURCES GIVEN'
+          WRITE(LU,*) NREJETI,' NODE NUMBERS FOR SOURCES FOUND '
+          WRITE(LU,195)
           CALL PLANTE(1)
           STOP
         ELSE
@@ -1215,10 +1140,7 @@
             YSCE(I) = MOTREA(ADRESS(2,81)+I-1)
           ENDDO
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE D''ORDONNEES DES SOURCES'
-          IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF ORDINATES OF SOURCES'
+          WRITE(LU,*) 'WRONG NUMBER OF ORDINATES OF SOURCES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1229,10 +1151,7 @@
           ZSCE(I) = MOTREA(ADRESS(2,82)+I-1)
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE DE COTES DES SOURCES'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF ELEVATIONS OF SOURCES'
+        WRITE(LU,*) 'WRONG NUMBER OF ELEVATIONS OF SOURCES'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1240,18 +1159,10 @@
 !
       IF(NTRAC.GT.0.AND.NPTSCE.GT.0) THEN
         IF(DIMEN(2,84).NE.NTRAC*NPTSCE) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAIS NOMBRE DE'
-            WRITE(LU,*) 'VALEURS DES TRACEURS DES SOURCES'
-            WRITE(LU,*) DIMEN(2,84),' DONNEES'
-            WRITE(LU,*) NTRAC*NPTSCE,' ATTENDUES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WRONG NUMBER OF'
-            WRITE(LU,*) 'VALUE OF THE TRACERS AT THE SOURCES'
-            WRITE(LU,*) DIMEN(2,84),' GIVEN'
-            WRITE(LU,*) NTRAC*NPTSCE,' EXPECTED'
-          ENDIF
+          WRITE(LU,*) 'WRONG NUMBER OF'
+          WRITE(LU,*) 'VALUE OF THE TRACERS AT THE SOURCES'
+          WRITE(LU,*) DIMEN(2,84),' GIVEN'
+          WRITE(LU,*) NTRAC*NPTSCE,' EXPECTED'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1281,10 +1192,7 @@
           USCE(I) = 0.D0
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE DE VITESSES DES SOURCES SELON X'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF VELOCITIES OF SOURCES ALONG X'
+        WRITE(LU,*) 'WRONG NUMBER OF VELOCITIES OF SOURCES ALONG X'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1298,10 +1206,7 @@
           VSCE(I) = 0.D0
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE DE VITESSES DES SOURCES SELON Y'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF VELOCITIES OF SOURCES ALONG Y'
+        WRITE(LU,*) 'WRONG NUMBER OF VELOCITIES OF SOURCES ALONG Y'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1315,10 +1220,7 @@
           WSCE(I) = 0.D0
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &    'MAUVAIS NOMBRE DE VITESSES DES SOURCES SELON Z'
-        IF(LNG.EQ.2) WRITE(LU,*)
-     &    'WRONG NUMBER OF VELOCITIES OF SOURCES ALONG Z'
+        WRITE(LU,*) 'WRONG NUMBER OF VELOCITIES OF SOURCES ALONG Z'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1375,16 +1277,9 @@
       RAZTIM    = MOTLOG(ADRESS(3, 8))
       S3D_SEDI  = MOTLOG(ADRESS(3, 9))
       IF(S3D_SEDI.AND.NTRAC.EQ.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'AVEC SEDIMENT IL FAUT AU MOINS UN TRACEUR'
-          WRITE(LU,*)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'WITH SEDIMENT AT LEAST ONE TRACER NEEDED'
-          WRITE(LU,*)
-        ENDIF
+        WRITE(LU,*)
+        WRITE(LU,*) 'WITH SEDIMENT AT LEAST ONE TRACER NEEDED'
+        WRITE(LU,*)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1409,15 +1304,13 @@
 !      S3D_TURBWC   = MOTLOG(ADRESS(3,53))
       LISTIN       = MOTLOG(ADRESS(3,61))
 
-!##> RK @ BAW   SYMBOLIC LINEAR SOLVER FOR AD
+!     SYMBOLIC LINEAR SOLVER FOR AD
       AD_SYMBLINSOLV  = MOTLOG( ADRESS(3,32) )
 !     RESET DERIVATIVES FOR AD
       AD_LINSOLV_RESETDERIV  = MOTLOG( ADRESS(3,33) )
-!##< RK @ BAW
 !
-!##> JR @ ADJOINTWARE     SYMBOLIC LINEAR SOLVER FOR AD
+!     SYMBOLIC LINEAR SOLVER FOR AD
       AD_LINSOLV_DERIVATIVE_CONVERGENCE  = MOTLOG( ADRESS(3,34) )
-!##< JR @ ADJOINTWARE
 !
 ! NON-HYDROSTATIC
 !
@@ -1557,8 +1450,7 @@
         IELM2H = 11     ! TRIANGULAR BOTTOM AND SURFACE
         IELM2V = 61     ! TRIANGULAR LATERAL BOUNDARIES
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU : ',ELEMENT
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT: ',ELEMENT
+        WRITE(LU,*) 'UNKNOWN ELEMENT: ',ELEMENT
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1640,12 +1532,7 @@
       S3D_TURBB = MOTREA(ADRESS(2,60))
       S3D_WCHU0 = MOTREA(ADRESS(2,61))
       IF(S3D_SEDI.AND.S3D_WCHU0.LT.0.D0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'VITESSE DE CHUTE NEGATIVE'
-        ENDIF
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'NEGATIVE SETLING VELOCITY'
-        ENDIF
+        WRITE(LU,*)'NEGATIVE SETLING VELOCITY'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1659,39 +1546,20 @@
 !
       IF(S3D_SEDI.AND.(S3D_SEDCO.OR.S3D_MIXTE).AND.S3D_NCOUCH.GT.0) THEN
         IF(DIMEN(2,53).NE.S3D_NCOUCH) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CONCENTRATIONS DES COUCHES DE VASE'
-            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'MUD CONCENTRATIONS PER LAYER'
-            WRITE(LU,*)'GIVE A VALUE PER LAYER'
-          ENDIF
+          WRITE(LU,*)'MUD CONCENTRATIONS PER LAYER'
+          WRITE(LU,*)'GIVE A VALUE PER LAYER'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(DIMEN(2,58).NE.S3D_NCOUCH) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
-     &              'CONTRAINTE CRITIQUE D''EROSION DES COUCHES DE VASE'
-            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'CRITICAL EROSION SHEAR STRESS OF THE MUD LAYERS'
-            WRITE(LU,*)'GIVE A VALUE PER LAYER'
-          ENDIF
+          WRITE(LU,*)'CRITICAL EROSION SHEAR STRESS OF THE MUD LAYERS'
+          WRITE(LU,*)'GIVE A VALUE PER LAYER'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(DIMEN(2,64).NE.S3D_NCOUCH) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'EPAISSEURS INITIALES DES COUCHES'
-            WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)'INITIAL THICKNESS OF SEDIMENT LAYERS'
-            WRITE(LU,*)'GIVE A VALUE PER LAYER'
-          ENDIF
+          WRITE(LU,*)'INITIAL THICKNESS OF SEDIMENT LAYERS'
+          WRITE(LU,*)'GIVE A VALUE PER LAYER'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1700,19 +1568,11 @@
           S3D_TOCE_LAYER(K)=MOTREA( ADRESS(2,58) + K-1 )
           S3D_ES_LAYER(K)  =MOTREA( ADRESS(2,64) + K-1 )
         ENDDO
-        PRINT*,'NCOUCH=',S3D_NCOUCH
-        PRINT*,'CONC_LAYER(1)=',S3D_CONC_LAYER(1)
 !       multilayer consolidation
         IF(S3D_TASSE) THEN
           IF(DIMEN(2,62).NE.S3D_NCOUCH) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'TEMPS DE SEJOUR DE LA VASE'
-              WRITE(LU,*) 'DONNER UNE VALEUR PAR COUCHE'
-            ENDIF
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*)'RESIDENCE TIME FOR MUD'
-              WRITE(LU,*)'GIVE A VALUE PER LAYER'
-            ENDIF
+            WRITE(LU,*)'RESIDENCE TIME FOR MUD'
+            WRITE(LU,*)'GIVE A VALUE PER LAYER'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1745,18 +1605,10 @@
 ! INFORMS THE USER THAT NO LISTING WILL APPEAR
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,103)
-        IF(LNG.EQ.2) WRITE(LU,104)
+        WRITE(LU,104)
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) '*** PAS DE LISTING DEMANDE ***'
-        IF(LNG.EQ.2) WRITE(LU,*) '*** NO LISTING REQUIRED ***'
+        WRITE(LU,*) '*** NO LISTING REQUIRED ***'
       ENDIF
-103   FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*               LECDON:                    *',/,
-     &            19X, '*        APRES APPEL DE DAMOCLES           *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*     SUR LE FICHIER DES PARAMETRES        *',/,
-     &            19X, '********************************************',/)
 104   FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*               LECDON:                    *',/,
      &            19X, '*        AFTER CALLING DAMOCLES            *',/,
@@ -1773,12 +1625,9 @@
 ! TA(1,NTRAC) --> SEDIMENT CONCENTRATION IF SEDIMENTOLOGY
 !
       IF (S3D_SEDI) THEN
-        IF (LNG.EQ.1) WRITE(LU,111)
-        IF (LNG.EQ.2) WRITE(LU,112)
-111   FORMAT(/,'ATTENTION: LA CONCENTRATION EN SEDIMENT EST LE DERNIER',
-     &       /,'=========  TRACEUR DU TABLEAU DES TRACEURS ACTIFS')
-112   FORMAT(/,'ATTENTION: THE SEDIMENT CONCENTRATION IS THE LAST',
-     &       /,'=========  TRACER OF THE ARRAY OF ACTIVE TRACERS')
+        WRITE(LU,112)
+112   FORMAT(/,'WARNING: THE SEDIMENT CONCENTRATION IS THE LAST',
+     &       /,'=======  TRACER OF THE ARRAY OF ACTIVE TRACERS')
 !
       ENDIF
 !
@@ -1787,12 +1636,7 @@
 !
       IF(NCSIZE.GT.1.AND.BANDEC.AND.OPTBAN.EQ.2) THEN
         OPTBAN=1
-        IF (LNG.EQ.1) WRITE(LU,121)
-        IF (LNG.EQ.2) WRITE(LU,122)
-121     FORMAT(/,'ATTENTION: VOUS AVEZ CHOISI LE MODE PARALLELE,',
-     &         /,'=========  L''OPTION DE TRAITEMENT DES BANCS',
-     &         /,'           DECOUVRANTS EST MISE A 1')
-!
+        WRITE(LU,122)
 122     FORMAT(/,'ATTENTION: YOU HAVE CHOSEN PARALLEL MODE,',
      &         /,'=========  THE TIDAL FLATS TREATMENT IS SET TO 1')
 !
@@ -1801,14 +1645,8 @@
 !-----------------------------------------------------------------------
 !
       IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
-        ENDIF
+        WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1817,14 +1655,8 @@
 !
       IF(OPTBAN.EQ.1.AND.OPT_HNEG.GE.2) THEN
         IF(ABS(AGGLOH-1.D0).GT.0.01D0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES=2'
-            WRITE(LU,*) 'MASS-LUMPING POUR LA HAUTEUR DOIT VALOIR 1.'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2'
-            WRITE(LU,*) 'MASS-LUMPING FOR DEPTH MUST BE EQUAL TO 1.'
-          ENDIF
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2'
+          WRITE(LU,*) 'MASS-LUMPING FOR DEPTH MUST BE EQUAL TO 1.'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -1836,36 +1668,20 @@
       IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.2) THEN
         IF(SCHCVI.EQ.ADV_NSC_TF.OR.SCHCKE.EQ.ADV_NSC_TF
      & .OR.SCHCVI.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_LPO_TF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
-            WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-            WRITE(LU,*) 'DOIT ETRE EGAL A 2'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-            WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-            WRITE(LU,*) 'MUST BE EQUAL TO 2'
-          ENDIF
+          WRITE(LU,*) 'WITH ADVECTION SCHEMES'
+          WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+          WRITE(LU,*) 'MUST BE EQUAL TO 2'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(NTRAC.GT.0) THEN
           DO K=1,NTRAC
             IF(SCHCTA(K).EQ.ADV_NSC_TF.OR.SCHCTA(K).EQ.ADV_LPO_TF) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'AVEC LES SCHEMAS POUR LA CONVECTION'
-                WRITE(LU,*) ADV_LPO_TF,' OU ',ADV_NSC_TF
-                WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-                WRITE(LU,*) 'DOIT ETRE EGAL A 2'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-                WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
-                WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-                WRITE(LU,*) 'MUST BE EQUAL TO 2'
-              ENDIF
+              WRITE(LU,*) 'WITH ADVECTION SCHEMES'
+              WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
+              WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+              WRITE(LU,*) 'MUST BE EQUAL TO 2'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -1878,36 +1694,20 @@
 !
       IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.3) THEN
         IF(SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AVEC LE SCHEMA POUR LA CONVECTION'
-            WRITE(LU,*) ADV_PSI_TF
-            WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-            WRITE(LU,*) 'DOIT ETRE EGAL A 3'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH ADVECTION SCHEME'
-            WRITE(LU,*) ADV_PSI_TF
-            WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-            WRITE(LU,*) 'MUST BE EQUAL TO 3'
-          ENDIF
+          WRITE(LU,*) 'WITH ADVECTION SCHEME'
+          WRITE(LU,*) ADV_PSI_TF
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+          WRITE(LU,*) 'MUST BE EQUAL TO 3'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(NTRAC.GT.0) THEN
           DO K=1,NTRAC
             IF(SCHCTA(K).EQ.ADV_PSI_TF) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'AVEC LE SCHEMA POUR LA CONVECTION'
-                WRITE(LU,*) ADV_PSI_TF
-                WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-                WRITE(LU,*) 'DOIT ETRE EGAL A 3'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'WITH ADVECTION SCHEME'
-                WRITE(LU,*) ADV_PSI_TF
-                WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-                WRITE(LU,*) 'MUST BE EQUAL TO 3'
-              ENDIF
+              WRITE(LU,*) 'WITH ADVECTION SCHEME'
+              WRITE(LU,*) ADV_PSI_TF
+              WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+              WRITE(LU,*) 'MUST BE EQUAL TO 3'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -1919,53 +1719,26 @@
 !
       IF(IELM3.EQ.51) THEN
         IF(SCHCVI.EQ.ADV_LPO.OR.SCHCVI.EQ.ADV_LPO_TF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AVEC TETRAEDRES'
-            WRITE(LU,*) 'LE SCHEMA POUR LA CONVECTION DES VITESSES'
-            WRITE(LU,*) ADV_LPO,' OU ',ADV_LPO_TF
-            WRITE(LU,*) 'EST REMPLACE PAR'
-            WRITE(LU,*) ADV_NSC,' OU ',ADV_NSC_TF
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH TETRAHEDRA ADVECTION SCHEME'
-            WRITE(LU,*) ADV_LPO,' OR ',ADV_LPO_TF
-            WRITE(LU,*) 'IS REPLACED BY'
-            WRITE(LU,*) ADV_NSC,' OR ',ADV_NSC_TF
-          ENDIF
+          WRITE(LU,*) 'WITH TETRAHEDRA ADVECTION SCHEME'
+          WRITE(LU,*) ADV_LPO,' OR ',ADV_LPO_TF
+          WRITE(LU,*) 'IS REPLACED BY'
+          WRITE(LU,*) ADV_NSC,' OR ',ADV_NSC_TF
           SCHCVI=SCHCVI+1
         ENDIF
         IF(SCHCKE.EQ.ADV_LPO.OR.SCHCKE.EQ.ADV_LPO_TF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AVEC TETRAEDRES'
-            WRITE(LU,*) 'LE SCHEMA POUR LA CONVECTION DU K-EPSILON'
-            WRITE(LU,*) ADV_LPO,' OU ',ADV_LPO_TF
-            WRITE(LU,*) 'EST REMPLACE PAR'
-            WRITE(LU,*) ADV_NSC,' OU ',ADV_NSC_TF
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WITH TETRAHEDRA ADVECTION SCHEME'
-            WRITE(LU,*) ADV_LPO,' OR ',ADV_LPO_TF
-            WRITE(LU,*) 'IS REPLACED BY'
-            WRITE(LU,*) ADV_NSC,' OR ',ADV_NSC_TF
-          ENDIF
+          WRITE(LU,*) 'WITH TETRAHEDRA ADVECTION SCHEME'
+          WRITE(LU,*) ADV_LPO,' OR ',ADV_LPO_TF
+          WRITE(LU,*) 'IS REPLACED BY'
+          WRITE(LU,*) ADV_NSC,' OR ',ADV_NSC_TF
           SCHCKE=SCHCKE+1
         ENDIF
         IF(NTRAC.GT.0) THEN
           DO K=1,NTRAC
             IF(SCHCTA(K).EQ.ADV_LPO.OR.SCHCTA(K).EQ.ADV_LPO_TF) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'AVEC TETRAEDRES'
-                WRITE(LU,*) 'LE SCHEMA POUR LA CONVECTION DES TRACEURS'
-                WRITE(LU,*) ADV_LPO,' OU ',ADV_LPO_TF
-                WRITE(LU,*) 'EST REMPLACE PAR'
-                WRITE(LU,*) ADV_NSC,' OU ',ADV_NSC_TF
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'WITH TETRAHEDRA ADVECTION SCHEME'
-                WRITE(LU,*) ADV_LPO,' OR ',ADV_LPO_TF
-                WRITE(LU,*) 'IS REPLACED BY'
-                WRITE(LU,*) ADV_NSC,' OR ',ADV_NSC_TF
-              ENDIF
+              WRITE(LU,*) 'WITH TETRAHEDRA ADVECTION SCHEME'
+              WRITE(LU,*) ADV_LPO,' OR ',ADV_LPO_TF
+              WRITE(LU,*) 'IS REPLACED BY'
+              WRITE(LU,*) ADV_NSC,' OR ',ADV_NSC_TF
               SCHCTA(K)=SCHCTA(K)+1
             ENDIF
           ENDDO
@@ -2012,14 +1785,8 @@
       IF(SCHCH.EQ.5) THEN
         OPTSUP(2) = 0
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'SCHEMA POUR LA CONVECTION DE LA HAUTEUR'
-          WRITE(LU,*) 'EST MAINTENANT OBLIGATOIREMENT 5'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SCHEME FOR ADVECTION OF DEPTH'
-          WRITE(LU,*) 'MUST NOW ALWAYS BE EQUAL TO 5'
-        ENDIF
+        WRITE(LU,*) 'SCHEME FOR ADVECTION OF DEPTH'
+        WRITE(LU,*) 'MUST NOW ALWAYS BE EQUAL TO 5'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2050,22 +1817,12 @@
 !
       IF(    (ITURBV.EQ.3.AND.ITURBH.EQ.7)
      &   .OR.(ITURBV.EQ.7.AND.ITURBH.EQ.3)) THEN
-        IF (LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON :'
-          WRITE(LU,*) 'MODELES DE TURBULENCE HORIZONTAL ET VERTICAL'
-          WRITE(LU,*) 'NE PEUVENT PAS ETRE K-EPSILON DANS UNE DIRECTION'
-          WRITE(LU,*) 'ET K-OMEGA DANS L AUTRE DIRECTION'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        IF (LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECDON:'
-          WRITE(LU,*) 'HORIZONTAL AND VERTICAL TURBULENCE MODELS '
-          WRITE(LU,*) 'CANNOT BE K-EPSILON IN ONE DIRECTION'
-          WRITE(LU,*) 'AND K-OMEGA IN THE OTHER ONE'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
+        WRITE(LU,*) 'LECDON:'
+        WRITE(LU,*) 'HORIZONTAL AND VERTICAL TURBULENCE MODELS '
+        WRITE(LU,*) 'CANNOT BE K-EPSILON IN ONE DIRECTION'
+        WRITE(LU,*) 'AND K-OMEGA IN THE OTHER ONE'
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -2088,18 +1845,13 @@
 !
       IF(ITURBV.EQ.4.AND.ITURBH.NE.4) THEN
         ITURBH = 4
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &   'LECDON: MODELE DE TURBULENCE HORIZONTAL FORCE A 4'
-        IF (LNG.EQ.2) WRITE(LU,*)
-     &   'LECDON: HORIZONTAL TURBULENCE MODEL SET TO 4'
+        WRITE(LU,*) 'LECDON: HORIZONTAL TURBULENCE MODEL SET TO 4'
       ENDIF
 !
       IF(ITURBH.NE.1.AND.ITURBH.NE.3.AND.
      &   ITURBH.NE.4.AND.ITURBH.NE.7.AND.
      &   ITURBH.NE.5.AND.ITURBH.NE.9)THEN
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &  'LECDON: MODELE DE TURBULENCE HORIZONTAL INCONNU : ',ITURBH
-        IF (LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &  'LECDON: UNKNOWN HORIZONTAL TURBULENCE MODEL: ',ITURBH
         CALL PLANTE(1)
         STOP
@@ -2108,9 +1860,7 @@
       IF(ITURBV.NE.1.AND.ITURBV.NE.2.AND.ITURBV.NE.3.AND.
      &   ITURBV.NE.4.AND.ITURBV.NE.5.AND.ITURBV.NE.7.AND.
      &   ITURBV.NE.9) THEN
-        IF (LNG.EQ.1) WRITE(LU,*)
-     &  'LECDON: MODELE DE TURBULENCE VERTICAL INCONNU : ',ITURBV
-        IF (LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &  'LECDON: UNKNOWN VERTICAL TURBULENCE MODEL: ',ITURBV
         CALL PLANTE(1)
         STOP
@@ -2127,7 +1877,7 @@
       ENDIF
 998   FORMAT(1X,'LECDON: LE MODELE DE SPALART-ALLMARAS DOIT ETRE',
      &       /,1X,'UTILISE POUR L''HORIZONTAL ET LA VERTICALE',
-     &       /,1X,'VOS CHOIX ACTUELS SONT:',I4,'ET ',I4) 
+     &       /,1X,'VOS CHOIX ACTUELS SONT:',I4,'ET ',I4)
 999   FORMAT(1X,'LECDON: SPALART-ALLMARAS MODEL SHOULD BE USED',
      &       /,1X,'FOR BOTH HORIZONTAL VERTICAL DIRECTIONS',
      &       /,1X,'YOUR ACTUAL CHOICES ARE:',I4,'AND ',I4)
@@ -2162,10 +1912,7 @@
       IF(  SCHCVI.NE.0      .AND.SCHCVI.NE.ADV_CAR.AND.SCHCVI.NE.ADV_SUP
      &.AND.SCHCVI.NE.ADV_LPO.AND.SCHCVI.NE.ADV_NSC.AND.SCHCVI.NE.ADV_PSI
      &.AND.SCHCVI.NE.ADV_LPO_TF.AND.SCHCVI.NE.ADV_NSC_TF) THEN
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &  'LECDON: SCHEMA POUR LA CONVECTION DES VITESSES INCONNU : ',
-     &                                                            SCHCVI
-        IF (LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &  'LECDON: SCHEME FOR ADVECTION OF VELOCITIES UNKNOWN: ',   SCHCVI
         CALL PLANTE(1)
         STOP
@@ -2176,10 +1923,7 @@
      &  .AND.SCHCTA(K).NE.ADV_SUP   .AND.SCHCTA(K).NE.ADV_LPO
      &  .AND.SCHCTA(K).NE.ADV_NSC   .AND.SCHCTA(K).NE.ADV_PSI
      &  .AND.SCHCTA(K).NE.ADV_LPO_TF.AND.SCHCTA(K).NE.ADV_NSC_TF) THEN
-           IF(LNG.EQ.1) WRITE(LU,*)
-     &    'LECDON: SCHEMA POUR LA CONVECTION DES TRACEURS INCONNU : ',
-     &                                                        SCHCTA(K)
-          IF (LNG.EQ.2) WRITE(LU,*)
+          WRITE(LU,*)
      &    'LECDON: SCHEME FOR ADVECTION OF TRACERS UNKNOWN: ', SCHCTA(K)
           CALL PLANTE(1)
           STOP
@@ -2189,9 +1933,7 @@
       IF(  SCHCKE.NE.0      .AND.SCHCKE.NE.ADV_CAR.AND.SCHCKE.NE.ADV_SUP
      &.AND.SCHCKE.NE.ADV_LPO.AND.SCHCKE.NE.ADV_NSC.AND.SCHCKE.NE.ADV_PSI
      &.AND.SCHCKE.NE.ADV_LPO_TF.AND.SCHCKE.NE.ADV_NSC_TF) THEN
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &  'LECDON: SCHEMA DE CONVECTION DU K-EPSILON INCONNU : ',SCHCKE
-        IF (LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &  'LECDON: SCHEME FOR ADVECTION OF K-EPSILON UNKNOWN: ', SCHCKE
         CALL PLANTE(1)
         STOP
@@ -2200,16 +1942,9 @@
         IF(SCHCVI.NE.0.AND.(SCHCVI.EQ.ADV_LPO.OR.
      &                      SCHCVI.EQ.ADV_LPO_TF.OR.
      &                      SCHCVI.EQ.ADV_NSC_TF)) THEN
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON :'
-          WRITE(LU,*) 'SCHEMA POUR LA CONVECTION DES VITESSES : ',SCHCVI
-          WRITE(LU,*) 'STOCKAGE DES MATRICES = 3 OBLIGATOIRE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'LECDON:'
           WRITE(LU,*) 'SCHEME FOR ADVECTION OF VELOCITIES: ',SCHCVI
           WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
-          ENDIF
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2218,17 +1953,9 @@
           IF(SCHCTA(K).NE.0.AND.(SCHCTA(K).EQ.ADV_LPO.OR.
      &                           SCHCTA(K).EQ.ADV_LPO_TF.OR.
      &                           SCHCTA(K).EQ.ADV_NSC_TF)) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'LECDON :'
-              WRITE(LU,*) 'SCHEMA POUR LA CONVECTION DES TRACEURS : ',
-     &                    SCHCTA(K)
-              WRITE(LU,*) 'STOCKAGE DES MATRICES = 3 OBLIGATOIRE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'LECDON:'
-              WRITE(LU,*) 'SCHEME FOR ADVECTION OF TRACERS: ',SCHCTA(K)
-              WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
-            ENDIF
+            WRITE(LU,*) 'LECDON:'
+            WRITE(LU,*) 'SCHEME FOR ADVECTION OF TRACERS: ',SCHCTA(K)
+            WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2237,16 +1964,9 @@
         IF(SCHCKE.NE.0.AND.(SCHCKE.EQ.ADV_LPO.OR.
      &                      SCHCKE.EQ.ADV_LPO_TF.OR.
      &                      SCHCKE.EQ.ADV_NSC_TF)) THEN
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON :'
-          WRITE(LU,*) 'SCHEMA POUR LA CONVECTION DU K-EPSILON : ',SCHCKE
-          WRITE(LU,*) 'STOCKAGE DES MATRICES = 3 OBLIGATOIRE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'LECDON:'
           WRITE(LU,*) 'SCHEME FOR ADVECTION OF K-EPSILON: ',SCHCKE
           WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
-          ENDIF
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2281,7 +2001,7 @@
         N_ADV(0     )=N_ADV(0     )+1
         LIST_ADV(N_ADV(SCHCKE),SCHCKE)=5   ! EP
         LIST_ADV(N_ADV(0     ),0     )=5   ! EP
-! 
+!
 !     FOR SPALART AND DES MODELS
 !
       ELSEIF(SCHCKE.GT.0.AND.(ITURBH.EQ.5.OR.ITURBV.EQ.5.OR.
@@ -2340,16 +2060,9 @@
       IF(SCHDVI.LT.0.OR.SCHDVI.GT.2.OR.
      &   SCHDTA.LT.0.OR.SCHDTA.GT.2.OR.
      &   SCHDKE.LT.0.OR.SCHDKE.GT.2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LES MOTS-CLES SCHEMA POUR LA DIFFUSION...'
-          WRITE(LU,*) 'DOIVENT ETRE COMPRIS ENTRE 0 ET 2'
-          WRITE(LU,*) 'OR ILS VALENT ICI ',SCHDVI,SCHDTA,SCHDKE
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'KEYWORDS SCHEME FOR DIFFUSION OF...'
-          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 2'
-          WRITE(LU,*) 'HERE THEY ARE ',SCHDVI,SCHDTA,SCHDKE
-        ENDIF
+        WRITE(LU,*) 'KEYWORDS SCHEME FOR DIFFUSION OF...'
+        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 2'
+        WRITE(LU,*) 'HERE THEY ARE ',SCHDVI,SCHDTA,SCHDKE
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2475,12 +2188,7 @@
 !
       IF(RESTART_MODE) THEN
         IF(T3D_FILES(T3DRST)%NAME.EQ.' ') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE FICHIER POUR SUITE MANQUE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'THE RESTART FILE IS MISSING'
-          ENDIF
+          WRITE(LU,*) 'THE RESTART FILE IS MISSING'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2493,7 +2201,7 @@
       IF(ITURBV.NE.3.AND.ITURBH.NE.3.AND.
      &   ITURBV.NE.7.AND.ITURBH.NE.7.AND.
      &   ITURBV.NE.5.AND.ITURBH.NE.5.AND.
-     &   ITURBV.NE.9.AND.ITURBH.NE.9)THEN 
+     &   ITURBV.NE.9.AND.ITURBH.NE.9)THEN
         SORG3D(8)=.FALSE.
         SORG3D(9)=.FALSE.
       ENDIF
@@ -2525,14 +2233,8 @@
 !
       IF(VALID.AND.T3D_FILES(T3DREF)%NAME(1:1).EQ.' ') THEN
         IF(LISTIN) THEN
-          IF(LNG.EQ.1) WRITE(LU,1004)
-          IF(LNG.EQ.2) WRITE(LU,1005)
+          WRITE(LU,1005)
         ENDIF
-1004    FORMAT(1X,'LECDON : UNE VALIDATION EST DEMANDEE',/,10X,
-     &  'IL FAUT DONNER UN FICHIER DE REFERENCE',/,10X,
-     &  '(MOT-CLE : FICHIER DE REFERENCE)',/,10X,
-     &  'QUI SERVIRA POUR LA COMPARAISON. ARRET DU PROGRAMME',
-     &  ////)
 1005    FORMAT(1X,'LECDON: A VALIDATION IS ASKED, SO A',/,
      &         9X,'REFERENCE FILE IS NECESSARY',/,
      &         9X,'(KEY-WORD: REFERENCE FILE)',/,
@@ -2547,14 +2249,8 @@
 !  CHECKS THE TRACERS USED IN THE DENSITY LAW
 !
       IF(DENLAW.NE.0.AND.NTRAC.EQ.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON: AVEC LOI DE DENSITE # 0'
-          WRITE(LU,*) '        IL FAUT AU MOINS UN TRACEUR'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECDON: WITH DENSITY LAW # 0'
-          WRITE(LU,*) '        AT LEAST 1 TRACER IS REQUIRED'
-        ENDIF
+        WRITE(LU,*) 'LECDON: WITH DENSITY LAW # 0'
+        WRITE(LU,*) '        AT LEAST 1 TRACER IS REQUIRED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2562,16 +2258,9 @@
 !  CHECKS THE MAX TRACER NUMBER
 !
       IF(NTRAC.GT.MAXTRA) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON: DEPASSEMENT NOMBRE TRACEURS MAXI'
-          WRITE(LU,*) '        MODIFIER LA VALEUR DU MOT CLE:  '
-          WRITE(LU,*) '        NOMBRE MAXIMUM DE TRACEURS      '
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECDON: TRACERS NUMBER BIGGER THAN MAX NUMBER'
-          WRITE(LU,*) '        MODIFIY THE VALUE OF THE KEYWORD:'
-          WRITE(LU,*) '        MAXIMUM NUMBER OF TRACERS'
-        ENDIF
+        WRITE(LU,*) 'LECDON: TRACERS NUMBER BIGGER THAN MAX NUMBER'
+        WRITE(LU,*) '        MODIFIY THE VALUE OF THE KEYWORD:'
+        WRITE(LU,*) '        MAXIMUM NUMBER OF TRACERS'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2579,22 +2268,12 @@
 !  CHECKS THE EXISTENCE OF RELEVANT TRACERS FOR DELWAQ
 !
       IF(IND_T.EQ.0.AND.TEMP_DEL) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POUR DELWAQ IL MANQUE LA TEMPERATURE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TEMPERATURE MISSING FOR DELWAQ'
-        ENDIF
+        WRITE(LU,*) 'TEMPERATURE MISSING FOR DELWAQ'
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(IND_S.EQ.0.AND.SALI_DEL) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POUR DELWAQ IL MANQUE LA SALINITE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SALINITY MISSING FOR DELWAQ'
-        ENDIF
+        WRITE(LU,*) 'SALINITY MISSING FOR DELWAQ'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2605,27 +2284,12 @@
      &    (DENLAW.EQ.2.AND.               IND_S.EQ.0  ) .OR.
      &    (DENLAW.EQ.3.AND.(IND_T.EQ.0.OR.IND_S.EQ.0) )      ) THEN
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECDON: AVEC LOI DE DENSITE = ',DENLAW
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECDON: WITH DENSITY LAW = ',DENLAW
-        ENDIF
+        WRITE(LU,*) 'LECDON: WITH DENSITY LAW = ',DENLAW
         IF(IND_T.EQ.0.AND.(DENLAW.EQ.1.OR.DENLAW.EQ.3)) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) '        UN TRACEUR DOIT ETRE LA TEMPERATURE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) '        ONE TRACER MUST BE THE TEMPERATURE'
-          ENDIF
+          WRITE(LU,*) '        ONE TRACER MUST BE THE TEMPERATURE'
         ENDIF
         IF(IND_S.EQ.0.AND.(DENLAW.EQ.2.OR.DENLAW.EQ.3)) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) '        UN TRACEUR DOIT ETRE LA SALINITE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) '        ONE TRACER MUST BE THE SALINITY'
-          ENDIF
+          WRITE(LU,*) '        ONE TRACER MUST BE THE SALINITY'
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -2635,9 +2299,6 @@
 !
 !  CROUT TYPE PRECONDITIONING WITH GMRES: NOT ON VECTOR MACHINES
 !
-161     FORMAT(1X,'LECDON: MOT-CLES SOLVEURS ET PRECONDITIONNEMENTS :',
-     &            /,1X,'SUR MACHINE VECTORIELLE,',/,1X,
-     &            'NE PAS UTILISER GMRES + CROUT',///)
 162     FORMAT(1X,'LECDON: KEY-WORDS SOLVERS AND PRECONDITONING:',/,1X,
      &            'ON VECTOR MACHINES,',/,1X,
      &            'DO NOT USE GMRES + CROUT',///)
@@ -2647,8 +2308,7 @@
           IF(MOD(SLVDVI%PRECON, 7).EQ.0.OR.
      &       MOD(SLVDVI%PRECON,11).EQ.0.OR.
      &       MOD(SLVDVI%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,161)
-            IF(LNG.EQ.2) WRITE(LU,162)
+            WRITE(LU,162)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2657,8 +2317,7 @@
           IF(MOD(SLVPRO%PRECON, 7).EQ.0.OR.
      &       MOD(SLVPRO%PRECON,11).EQ.0.OR.
      &       MOD(SLVPRO%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,161)
-            IF(LNG.EQ.2) WRITE(LU,162)
+            WRITE(LU,162)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2669,8 +2328,7 @@
           IF(MOD(SLVDTA(K)%PRECON, 7).EQ.0.OR.
      &       MOD(SLVDTA(K)%PRECON,11).EQ.0.OR.
      &       MOD(SLVDTA(K)%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,161)
-            IF(LNG.EQ.2) WRITE(LU,162)
+            WRITE(LU,162)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2681,8 +2339,7 @@
           IF(MOD(SLVDKE%PRECON, 7).EQ.0.OR.
      &       MOD(SLVDKE%PRECON,11).EQ.0.OR.
      &       MOD(SLVDKE%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,161)
-            IF(LNG.EQ.2) WRITE(LU,162)
+            WRITE(LU,162)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2691,8 +2348,7 @@
           IF(MOD(SLVW%PRECON, 7).EQ.0.OR.
      &       MOD(SLVW%PRECON,11).EQ.0.OR.
      &       MOD(SLVW%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,161)
-            IF(LNG.EQ.2) WRITE(LU,162)
+            WRITE(LU,162)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -2702,8 +2358,6 @@
 !
 !  CROUT-TYPE PRECONDITIONING AND PARALLELISM :
 !
-171   FORMAT(1X,'AVEC PARALLELISME',/,1X,
-     &          'PRECONDITIONNEMENT DE TYPE CROUT DEGRADE',///)
 172   FORMAT(1X,'WITH PARALLELISM = 2',/,1X,
      &          'CROUT-TYPE PRECONDITIONNING DOWNGRADED',///)
       IF(NCSIZE.GT.1) THEN
@@ -2711,16 +2365,14 @@
           IF(MOD(SLVDVI%PRECON, 7).EQ.0.OR.
      &       MOD(SLVDVI%PRECON,11).EQ.0.OR.
      &       MOD(SLVDVI%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,171)
-            IF(LNG.EQ.2) WRITE(LU,172)
+            WRITE(LU,172)
           ENDIF
         ENDIF
         IF(SLVPRO%PRECON.NE.0) THEN
           IF(MOD(SLVPRO%PRECON, 7).EQ.0.OR.
      &       MOD(SLVPRO%PRECON,11).EQ.0.OR.
      &       MOD(SLVPRO%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,171)
-            IF(LNG.EQ.2) WRITE(LU,172)
+            WRITE(LU,172)
           ENDIF
         ENDIF
         IF(NTRAC.GT.0) THEN
@@ -2729,8 +2381,7 @@
           IF(MOD(SLVDTA(K)%PRECON, 7).EQ.0.OR.
      &       MOD(SLVDTA(K)%PRECON,11).EQ.0.OR.
      &       MOD(SLVDTA(K)%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,171)
-            IF(LNG.EQ.2) WRITE(LU,172)
+            WRITE(LU,172)
           ENDIF
         ENDIF
         ENDDO
@@ -2739,16 +2390,14 @@
           IF(MOD(SLVDKE%PRECON, 7).EQ.0.OR.
      &       MOD(SLVDKE%PRECON,11).EQ.0.OR.
      &       MOD(SLVDKE%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,171)
-            IF(LNG.EQ.2) WRITE(LU,172)
+            WRITE(LU,172)
           ENDIF
         ENDIF
         IF(SLVW%PRECON.NE.0) THEN
           IF(MOD(SLVW%PRECON, 7).EQ.0.OR.
      &       MOD(SLVW%PRECON,11).EQ.0.OR.
      &       MOD(SLVW%PRECON,13).EQ.0    ) THEN
-            IF(LNG.EQ.1) WRITE(LU,171)
-            IF(LNG.EQ.2) WRITE(LU,172)
+            WRITE(LU,172)
           ENDIF
         ENDIF
       ENDIF
@@ -2756,9 +2405,7 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,200) TITCAS
-        IF(LNG.EQ.2) WRITE(LU,201) TITCAS
- 200    FORMAT(/1X,'SORTIE DE LECDON. TITRE DE L''ETUDE :',/,1X,A72,/)
+        WRITE(LU,201) TITCAS
  201    FORMAT(/1X,'EXITING LECDON. NAME OF THE STUDY:',/,1X,A72,/)
       ENDIF
 !
@@ -2767,10 +2414,7 @@
 ! EDGE-BASED STORAGE MANDATORY FOR DELWAQ
 !
       IF(INCLUS(COUPLING,'DELWAQ').AND.OPTASS.NE.3) THEN
-        IF(LNG.EQ.1) WRITE(LU,2024)
-        IF(LNG.EQ.2) WRITE(LU,2025)
-2024    FORMAT(1X,'AVEC COUPLAGE DELWAQ, STOCKAGE PAR SEGMENT',/,1X,
-     &            'OBLIGATOIRE',///)
+        WRITE(LU,2025)
 2025    FORMAT(1X,'WITH COUPLING WITH DELWAQ, EDGE-BASED STORAGE',/,1X,
      &            'IS MANDATORY',///)
         CALL PLANTE(1)
@@ -2783,13 +2427,7 @@
 !
       IF(SCHCVI.EQ.ADV_SUP.AND.(SLVDVI%SLV.EQ.1.OR.
      &                          SLVDVI%SLV.EQ.2    ) ) THEN
-        IF(LNG.EQ.1) WRITE(LU,2026)
-        IF(LNG.EQ.2) WRITE(LU,2027)
-2026    FORMAT(1X,'GRADIENT CONJUGUE ET RESIDU CONJUGUE',/,1X,
-     &            'POUR MATRICES SYMETRIQUES SEULEMENT',/,1X,
-     &            'AVEC SUPG, LA MATRICE DE DIFFUSION DES',/,1X,
-     &            'VITESSES EST NON SYMETRIQUE',/,1X,
-     &            'CHOISIR SOLVEUR GMRES PAR EXEMPLE : 7')
+        WRITE(LU,2027)
 2027    FORMAT(1X,'CONJUGATE GRADIENT AND CONJUGATE RESIDUAL',/,1X,
      &            'ONLY FOR SYMMETRIC MATRICES',/,1X,
      &            'WITH SUPG, THE DIFFUSION MATRIX',/,1X,
@@ -2801,13 +2439,7 @@
 !
       IF(SCHCKE.EQ.ADV_SUP.AND.(SLVDKE%SLV.EQ.1.OR.
      &                          SLVDKE%SLV.EQ.2    ) ) THEN
-        IF(LNG.EQ.1) WRITE(LU,2028)
-        IF(LNG.EQ.2) WRITE(LU,2029)
-2028    FORMAT(1X,'GRADIENT CONJUGUE ET RESIDU CONJUGUE',/,1X,
-     &            'POUR MATRICES SYMETRIQUES SEULEMENT',/,1X,
-     &            'AVEC SUPG, LA MATRICE DE DIFFUSION DE',/,1X,
-     &            'K ET EPSILON EST NON SYMETRIQUE.',/,1X,
-     &            'CHOISIR SOLVEUR GMRES PAR EXEMPLE : 7')
+        WRITE(LU,2029)
 2029    FORMAT(1X,'CONJUGATE GRADIENT AND CONJUGATE RESIDUAL',/,1X,
      &            'ONLY FOR SYMMETRIC MATRICES',/,1X,
      &            'WITH SUPG, THE DIFFUSION MATRIX',/,1X,
@@ -2821,13 +2453,7 @@
         DO K=1,NTRAC
           IF(SCHCTA(K).EQ.ADV_SUP.AND.(SLVDTA(K)%SLV.EQ.1.OR.
      &                                 SLVDTA(K)%SLV.EQ.2 )   ) THEN
-          IF(LNG.EQ.1) WRITE(LU,2030)
-          IF(LNG.EQ.2) WRITE(LU,2031)
-2030      FORMAT(1X,'GRADIENT CONJUGUE ET RESIDU CONJUGUE',/,1X,
-     &              'POUR MATRICES SYMETRIQUES SEULEMENT',/,1X,
-     &              'AVEC SUPG, LA MATRICE DE DIFFUSION DES',/,1X,
-     &              'TRACEURS EST NON SYMETRIQUE',/,1X,
-     &              'CHOISIR SOLVEUR GMRES PAR EXEMPLE : 7')
+          WRITE(LU,2031)
 2031      FORMAT(1X,'CONJUGATE GRADIENT AND CONJUGATE RESIDUAL',/,1X,
      &              'ONLY FOR SYMMETRIC MATRICES',/,1X,
      &              'WITH SUPG, THE DIFFUSION MATRIX OF TRACERS',/,1X,
@@ -2844,20 +2470,11 @@
 !  CHOICE FOR TIDAL DATA BASE TO DO BY THE USER
 !
       IF(TIDALTYPE.NE.0.AND.TIDALDB.EQ.-1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHOISIR LA BASE DE DONNEES DE MAREE'
-          WRITE(LU,*) 'PARMI LES CHOIX POSSIBLES :'
-          WRITE(LU,*) '  -1 : JMJ ;'
-          WRITE(LU,*) '  -2 : TPXO ;'
-          WRITE(LU,*) '  -3 : LEGOS-NEA.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHOOSE THE TIDAL DATA BASE'
-          WRITE(LU,*) 'AMONG THE POSSIBLE CHOICES:'
-          WRITE(LU,*) '  -1: JMJ,'
-          WRITE(LU,*) '  -2: TPXO,'
-          WRITE(LU,*) '  -3: LEGOS-NEA.'
-        ENDIF
+        WRITE(LU,*) 'CHOOSE THE TIDAL DATA BASE'
+        WRITE(LU,*) 'AMONG THE POSSIBLE CHOICES:'
+        WRITE(LU,*) '  -1: JMJ,'
+        WRITE(LU,*) '  -2: TPXO,'
+        WRITE(LU,*) '  -3: LEGOS-NEA.'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2868,28 +2485,14 @@
 !
       IF(TIDALTYPE.NE.0.AND.TIDALDB.EQ.2
      &   .AND.T3D_FILES(T3DBB1)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POUR UTILISER LA BASE DE DONNEES DE MAREE TPXO'
-          WRITE(LU,*) 'DONNER LE FICHIER'
-          WRITE(LU,*) 'BASE BINAIRE 1 DE DONNEES DE MAREE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TO USE TPXO TIDAL DATA BASE'
-          WRITE(LU,*) 'PLEASE GIVE A BINARY DATABASE 1 FOR TIDE FILE'
-        ENDIF
+        WRITE(LU,*) 'TO USE TPXO TIDAL DATA BASE'
+        WRITE(LU,*) 'PLEASE GIVE A BINARY DATABASE 1 FOR TIDE FILE'
         CALL PLANTE(1)
         STOP
       ELSEIF(TIDALTYPE.NE.0.AND.TIDALDB.EQ.2
      &       .AND.T3D_FILES(T3DBB2)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POUR UTILISER LA BASE DE DONNEES DE MAREE TPXO'
-          WRITE(LU,*) 'DONNER LE FICHIER'
-          WRITE(LU,*) 'BASE BINAIRE 2 DE DONNEES DE MAREE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TO USE TPXO TIDAL DATA BASE'
-          WRITE(LU,*) 'PLEASE GIVE A BINARY DATABASE 2 FOR TIDE FILE'
-        ENDIF
+        WRITE(LU,*) 'TO USE TPXO TIDAL DATA BASE'
+        WRITE(LU,*) 'PLEASE GIVE A BINARY DATABASE 2 FOR TIDE FILE'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2901,16 +2504,9 @@
 !
       IF(TIDALTYPE.NE.0.AND.TIDALDB.EQ.2.AND.GEOSYST.EQ.4
      &   .AND.NUMZONE.EQ.93.AND.T3D_FILES(T3DL93)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POUR UTILISER LA BASE DE DONNEES DE MAREE TPXO'
-          WRITE(LU,*) 'ET LA PROJECTION LAMBERT 93'
-          WRITE(LU,*) 'DONNER LE FICHIER DE CONVERSION LAMBERT 93'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TO USE TPXO TIDAL DATA BASE'
-          WRITE(LU,*) 'AND LAMBERT 93 PROJECTION'
-          WRITE(LU,*) 'PLEASE GIVE THE LAMBERT 93 CONVERSION FILE'
-        ENDIF
+        WRITE(LU,*) 'TO USE TPXO TIDAL DATA BASE'
+        WRITE(LU,*) 'AND LAMBERT 93 PROJECTION'
+        WRITE(LU,*) 'PLEASE GIVE THE LAMBERT 93 CONVERSION FILE'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2920,14 +2516,8 @@
 !  POSITIVE COEFFICIENT TO CALIBRATE TIDAL RANGE EXPECTED
 !
       IF(CTIDE.LT.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE COEFFICIENT DE CALAGE DU MARNAGE'
-          WRITE(LU,*) 'DOIT ETRE POSITIF OU NUL'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'COEFFICIENT TO CALIBRATE TIDAL RANGE'
-          WRITE(LU,*) 'HAVE TO BE GREATER OR EQUAL 0'
-        ENDIF
+        WRITE(LU,*) 'COEFFICIENT TO CALIBRATE TIDAL RANGE'
+        WRITE(LU,*) 'HAVE TO BE GREATER OR EQUAL 0'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2937,14 +2527,8 @@
 !  POSITIVE COEFFICIENT TO CALIBRATE TIDAL VELOCITIES EXPECTED
 !
       IF(CTIDEV.LT.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE COEFFICIENT DE CALAGE DES VITESSES DE COURANT'
-          WRITE(LU,*) 'DOIT ETRE POSITIF OU NUL'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'COEFFICIENT TO CALIBRATE TIDAL VELOCITIES'
-          WRITE(LU,*) 'HAVE TO BE GREATER OR EQUAL 0'
-        ENDIF
+        WRITE(LU,*) 'COEFFICIENT TO CALIBRATE TIDAL VELOCITIES'
+        WRITE(LU,*) 'HAVE TO BE GREATER OR EQUAL 0'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2955,14 +2539,8 @@
 !
       IF(SPHERI) THEN
         IF(PROTYP.NE.2.AND.PROTYP.NE.3) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TYPE DE PROJECTION SPATIALE : ',PROTYP
-            WRITE(LU,*) 'IMPOSSIBLE AVEC DES COORDONNEES SPHERIQUES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SPATIAL PROJECTION TYPE: ',PROTYP
-            WRITE(LU,*) 'IMPOSSIBLE WITH SPHERICAL COORDINATES'
-          ENDIF
+          WRITE(LU,*) 'SPATIAL PROJECTION TYPE: ',PROTYP
+          WRITE(LU,*) 'IMPOSSIBLE WITH SPHERICAL COORDINATES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2974,27 +2552,15 @@
 !
       IF(SUIT2) THEN
         IF(T3D_FILES(T3DS2D)%NAME(1:1).EQ.' ') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SUITE 2D :'
-            WRITE(LU,*) 'DONNER UN : FICHIER POUR SUITE 2D'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) '2D CONTINUATION:'
-            WRITE(LU,*) 'GIVE A: FILE FOR 2D CONTINUATION'
-          ENDIF
+          WRITE(LU,*) '2D CONTINUATION:'
+          WRITE(LU,*) 'GIVE A: FILE FOR 2D CONTINUATION'
           CALL PLANTE(1)
           STOP
         ENDIF
 !       BOTH TYPES OF CONTINUATIONS ARE FORBIDDEN
         IF(.NOT.DEBU) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SUITE 2D & SUITE DE CALCUL'
-            WRITE(LU,*) 'NE PEUVENT ETRE SIMULTANEMENT A OUI'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) '2D CONTINUATION & CONTINUATION CONTINUED:'
-            WRITE(LU,*) 'CANNOT BE BOTH SET TO TRUE'
-          ENDIF
+          WRITE(LU,*) '2D CONTINUATION & CONTINUATION CONTINUED:'
+          WRITE(LU,*) 'CANNOT BE BOTH SET TO TRUE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -3006,33 +2572,13 @@
 !
       IF(.NOT.DEBU.AND.T3D_FILES(T3DPRE)%NAME(1:1).EQ.' ') THEN
         IF(LISTIN) THEN
-          IF(LNG.EQ.1) WRITE(LU,151)
-          IF(LNG.EQ.2) WRITE(LU,152)
+          WRITE(LU,152)
         ENDIF
-151     FORMAT(1X,'LECDON : UNE SUITE DE CALCUL EST DEMANDEE',/,10X,
-     &  'IL FAUT DONNER UN FICHIER DU CALCUL PRECEDENT',/)
 152     FORMAT(1X,'LECDON : A CONTINUED COMPUTATION REQUIRED, ',/,
      &         1X,' A PREVIOUS COMPUTATION FILE IS NECESSARY',/)
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-!-----------------------------------------------------------------------
-! This may not be useful anymore ..
-!      IF(S3D_SEDI.AND.S3D_SETDEP.EQ.1) THEN
-!        IF((SCHCTA(1).NE.ADV_LPO_TF).AND.(SCHCTA(1).NE.ADV_NSC_TF)) THEN
-! error message
-!          IF(LNG.EQ.1) WRITE(LU,153) ADV_NSC_TF
-!          IF(LNG.EQ.2) WRITE(LU,154) ADV_NSC_TF
-! change value
-!          SCHCTA(1)=ADV_NSC_TF
-!        ENDIF
-!      ENDIF
-!
-!153      FORMAT(1X,'LECDON : FOR EXPLICIT SETTLING SCHEME',/,10X,
-!     &  'USE CONVECTION SCHEME ',I2/)
-!154      FORMAT(1X,'LECDON : POUR SCHEMA EXPLICITE',/,10X,
-!     &  'UTILISER CONVECTION SCHEME ',I2/)
 !
 !-----------------------------------------------------------------------
 !
@@ -3041,13 +2587,7 @@
         IF( ( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ).AND.
      &      ( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) )THEN
 !
-        IF(LNG.EQ.1) WRITE(LU,181)
-        IF(LNG.EQ.2) WRITE(LU,182)
- 181    FORMAT(///,1X,'ATTENTION ! MODULE D''ECHANGES EAU-',/,1X,
-     &                  'ATMOSPHERE ACTIVE MAIS PAS LE VENT.',/,1X,
-     &                  'LES COMPOSANTES HORIZONTALES DE VENT',/,1X,
-     &                  'NE SONT PAS PRISES EN COMPTE',/,1X,
-     &                  'HORS DE CE MODULE',///)
+        WRITE(LU,182)
  182    FORMAT(///,1X,'BEWARE! ATMOSPHERE-WATER EXCHANGE',/,1X,
      &                  'MODEL ACTIVATED, BUT NOT THE WIND.',/,1X,
      &                  'THE HORIZONTAL COMPONENTS OF WIND',/,1X,
@@ -3063,12 +2603,7 @@
         IF( ( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ).AND.
      &      ( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) )THEN
 !
-        IF(LNG.EQ.1) WRITE(LU,183)
-        IF(LNG.EQ.2) WRITE(LU,184)
- 183    FORMAT(///,1X,'ATTENTION ! MODULE D''ECHANGES EAU-',/,1X,
-     &                  'ATMOSPHERE ACTIVE MAIS PAS LA PRESSION,',/,1X,
-     &                  'QUI N''EST PAS PRISE EN COMPTE HORS DE',/,1X,
-     &                  'CE MODULE',///)
+        WRITE(LU,184)
  184    FORMAT(///,1X,'BEWARE! ATMOSPHERE-WATER EXCHANGE',/,1X,
      &                  'MODEL ACTIVATED, BUT NOT THE PRESSURE,',/,1X,
      &                  'WHICH IS NOT TAKEN INTO ACCOUNT',/,1X,
@@ -3082,11 +2617,7 @@
 !
       IF(COUROU.AND..NOT.INCLUS(COUPLING,'TOMAWAC').AND.
      &   T3D_FILES(T3DBI1)%NAME.EQ.' ') THEN
-        IF(LNG.EQ.1) WRITE(LU,185)
-        IF(LNG.EQ.2) WRITE(LU,186)
-185     FORMAT(1X,'LECDON : LES COURANTS DE HOULE SONT DEMANDES',/,10X,
-     &  'IL FAUT LES DONNER DANS UN FICHIER',/,10X,
-     &  'OU FAIRE DU COUPLAGE AVEC TOMAWAC' )
+        WRITE(LU,186)
 186     FORMAT(1X,'LECDON: WAVE DRIVEN CURRENTS ARE REQUESTED, ',/,8X,
      &  ' EITHER IN A FILE OR BY COUPLING WITH TOMAWAC',/)
         CALL PLANTE(1)
@@ -3100,11 +2631,7 @@
         IF( ( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ).AND.
      &      ( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) )THEN
 !
-        IF(LNG.EQ.1) WRITE(LU,187)
-        IF(LNG.EQ.2) WRITE(LU,188)
- 187    FORMAT(///,1X,'ATTENTION ! MODULE D''ECHANGES EAU-',/,1X,
-     &                  'ATMOSPHERE ACTIVE MAIS LE TRACEUR',/,1X,
-     &                  'TEMPERATURE N EXISTE PAS !',///)
+        WRITE(LU,188)
  188    FORMAT(///,1X,'WARNING! ATMOSPHERE-WATER EXCHANGE',/,1X,
      &                  'MODEL ACTIVATED, BUT THERE IS NO',/,1X,
      &                  'TEMPERATURE IN THE FLOW',///)
@@ -3113,7 +2640,6 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-193   FORMAT(/,80('+'),/,'ERREUR SUIVANTE DETECTEE :',/)
 194   FORMAT(/,80('+'),/,'FOLLOWING ERROR DETECTED: ',/)
 195   FORMAT(/,80('+'))
 

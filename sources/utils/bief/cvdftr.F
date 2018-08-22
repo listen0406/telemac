@@ -412,12 +412,7 @@
           CALL MATRIX(AM2,'M=M+N   ','MAUGUG          ',IELMF,IELMF,
      &                0.5D0*DT,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
         ELSEIF(OPTADV.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CVDFTR : OPTION POUR SUPG INCONNUE =',OPTADV
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
-          ENDIF
+          WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -526,12 +521,7 @@
           CALL MATRIX(AM1,'M=M+TN    ','MATVGR          ',IELMF,IELMF,
      &                0.5D0,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
         ELSEIF(OPTADV.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CVDFTR : OPTION POUR SUPG INCONNUE =',OPTADV
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
-          ENDIF
+          WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -652,12 +642,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVDFTR : OPTION DE CONVECTION INCONNUE : ',ICONVF
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVDFTR: UNKNOWN ADVECTION OPTION : ',ICONVF
-        ENDIF
+        WRITE(LU,*) 'CVDFTR: UNKNOWN ADVECTION OPTION : ',ICONVF
         CALL PLANTE(1)
         STOP
 !
@@ -869,7 +854,6 @@
 !
 !   SOLVES THE LINEAR SYSTEM:
 !
-!##> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
 !!                                               NOT USED HERE
@@ -877,7 +861,6 @@
       CALL SOLVE(F,AM1,SM,TB,SLVTRA,INFOGT,MESH,AM2)
 !!                                               NOT USED HERE
 #endif
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

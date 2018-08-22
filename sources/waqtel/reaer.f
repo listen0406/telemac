@@ -95,11 +95,7 @@
      &                MAX(H%R(I),EPS)**1.5D0
             ENDIF
           ELSE
-            IF(LNG.EQ.1)THEN
-              WRITE(LU,110)FORMK2
-            ELSE
-              WRITE(LU,111)FORMK2
-            ENDIF
+            WRITE(LU,111)FORMK2
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -113,7 +109,6 @@
 !     ERROR MESSAGES
 !
 !
-110   FORMAT(1X,'REAR.F: FORMULE DE K2:',I3,/,1X, 'NON PROGRAMMEE')
 111   FORMAT(1X,'REAR.F: K2 FORMULA :',I3,/,1X, 'NOT AVAILABLE')
 !
       RETURN

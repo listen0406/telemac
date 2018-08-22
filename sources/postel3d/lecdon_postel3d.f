@@ -65,8 +65,7 @@
 !
 ! LECTURE DU FICHIER CAS
 !
-      IF (LNG.EQ.1) WRITE(LU,21)
-      IF (LNG.EQ.2) WRITE(LU,22)
+      WRITE(LU,22)
 !
       DO K=1,MAXKEYWORD
 !
@@ -223,8 +222,7 @@
         DO K=1,NC2DV
           NSEG(K) = MIN(DIMENS(2,2*K),DIMENS(2,2*K+1)) - 1
           IF (NSEG(K).LT.1) THEN
-            IF (LNG.EQ.1) WRITE(LU,91) K
-            IF (LNG.EQ.2) WRITE(LU,92) K
+            WRITE(LU,92) K
             CALL PLANTE(0)
           ENDIF
           DO J=0,NSEG(K)
@@ -240,20 +238,13 @@
 ! ARRET EN CAS DE DEMANDE DE COUPES NULLE
 !
       IF (NC2DH+NC2DV.EQ.0) THEN
-        IF (LNG.EQ.1) WRITE(LU,101)
-        IF (LNG.EQ.2) WRITE(LU,102)
+        WRITE(LU,102)
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-21    FORMAT(/,19X,'********************************************',/,
-     &         19X,'*         LECTURE DES PARAMETRES           *',/,
-     &         19X,'*           APPEL DE DAMOCLES              *',/,
-     &         19X,'*     VERIFICATION DES DONNEES LUES        *',/,
-     &         19X,'*           SUR LE FICHIER CAS             *',/,
-     &         19X,'********************************************',/)
 22    FORMAT(/,19X,'********************************************',/,
      &         19X,'*       READING OF THE PARAMETERS          *',/,
      &         19X,'*           CALLING DAMOCLES               *',/,
@@ -263,39 +254,11 @@
 !
 !-----------------------------------------------------------------------
 !
-91    FORMAT('LA COUPE VERTICALE',I2,' EST MAL DEFINIE :',/,
-     &       'IL FAUT AU MOINS 2 ABSCISSES ET 2 ORDONNEES')
 92    FORMAT('VERTICAL CROSS SECTION',I2,' IS NOT WELL DEFINED :',/,
      &       'YOU NEED AT LEAST 2 ABSCISSAE AND 2 ORDONATES')
 !
-101   FORMAT('VOUS N''AVEZ DEMANDE AUCUNE COUPE HORIZONTALE',/,
-     &       'NI AUCUNE COUPE VERTICALE, POSTEL3D N''A RIEN A FAIRE')
 102   FORMAT('YOU HAVE ASKED NO HORIZONTAL CROSS SECTION AND',/,
      &       'NO VERTICAL CROSS SECTION, POSTEL3D HAS NOTHING TO DO')
-!
-!111   FORMAT(' NOMBRE D''ENREGISTREMENTS    : ',I8,///,
-!     &       ' MAILLAGE 2D',/,
-!     &       ' -----------',//,
-!     &       ' NOMBRE DE POINTS 2D         : ',I8,/,
-!     &       ' NOMBRE D''ELEMENTS 2D        : ',I8,/,
-!     &       ' NOMBRE DE POINTS DE BORD 2D : ',I8,///,
-!     &       ' MAILLAGE 3D',/,
-!     &       ' -----------',//,
-!     &       ' NOMBRE DE POINTS 3D         : ',I8,/,
-!     &       ' NOMBRE D''ELEMENTS 3D        : ',I8,/,
-!     &       ' NOMBRE DE PLANS             : ',I8,//)
-!112   FORMAT(' NUMBER OF RECORDS           : ',I8,///,
-!     &       ' 2D MESH',/,
-!     &       ' -------',//,
-!     &       ' NUMBER OF 2D NODES          : ',I8,/,
-!     &       ' NUMBER OF 2D ELEMENTS       : ',I8,/,
-!     &       ' NUMBER OF 2D BOUNDARY NODES : ',I8,///,
-!     &       ' 3D MESH',/,
-!     &       ' -------',//,
-!     &       ' NUMBER OF 3D NODES          : ',I8,/,
-!     &       ' NUMBER OF 3D ELEMENTS       : ',I8,/,
-!     &       ' NUMBER OF LEVELS            : ',I8,//)
-!
 !
       RETURN
       END SUBROUTINE

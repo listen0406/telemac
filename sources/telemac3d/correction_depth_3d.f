@@ -77,16 +77,9 @@
 !-----------------------------------------------------------------------
 !
       IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CORRECTION_DEPTH_3D :'
-          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CORRECTION_DEPTH_3D:'
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
-        ENDIF
+        WRITE(LU,*) 'CORRECTION_DEPTH_3D:'
+        WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
         CALL PLANTE(1)
         STOP
       ENDIF

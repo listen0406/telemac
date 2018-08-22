@@ -107,11 +107,7 @@
       CALL CHECK_CALL(IERR,'LECLIM:GET_BND_NPOIN')
       ! Test difference between nptfr and nptfr_bnd
       IF(NPTFR.NE.NPTFR_BND) THEN
-        IF(LNG.EQ.1) WRITE(LU,23) NPTFR_BND,NPTFR
-        IF(LNG.EQ.2) WRITE(LU,24) NPTFR_BND,NPTFR
-23      FORMAT(1X,'LECLIM : ERREUR DANS LE FICHIER DES',
-     &       /,1X,'         CONDITIONS AUX LIMITES, ',1I5,' LIGNES',
-     &       /,1X,'         AU LIEU DE ',I5)
+        WRITE(LU,24) NPTFR_BND,NPTFR
 24      FORMAT(1X,'LECLIM: ERROR IN THE BOUNDARY CONDITIONS FILE,',
      &       /,9X,1I5,' LINES INSTEAD OF ',I5,' REQUESTED')
         CALL PLANTE(1)
@@ -160,10 +156,7 @@
 !
         IF(LIHBOR(K).EQ.KADH) THEN
           LIHBOR(K)=KLOG
-          IF(LNG.EQ.1) WRITE(LU,51) K
-          IF(LNG.EQ.2) WRITE(LU,52) K
-51        FORMAT(1X,'LECLIM : ADHERENCE SUR LA HAUTEUR AU POINT ',1I6,
-     &              '         CHANGEE EN CONDITION DE PAROI')
+          WRITE(LU,52) K
 52        FORMAT(1X,'LECLIM : ADHERENCE SUR LA HAUTEUR AU POINT ',1I6,
      &              '         CHANGEE EN CONDITION DE PAROI')
         ENDIF

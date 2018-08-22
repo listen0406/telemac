@@ -56,14 +56,8 @@
           CALL GET_MESH_CONNECTIVITY_CGNS(FID, TYP_ELEM, IKLE, NELEM,
      &                                   NDP, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_CONNECTIVITY : MAUVAIS FORMAT : ',
-     &                   FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_CONNECTIVITY: BAD FILE FORMAT: ',
-     &                   FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_MESH_CONNECTIVITY: BAD FILE FORMAT: ',
+     &                 FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

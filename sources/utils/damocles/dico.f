@@ -219,17 +219,10 @@
  910  CONTINUE
       ERREUR = .TRUE.
       ITYP = 0
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'*************************************************'
-        WRITE(LU,*)'A LA LIGNE ',NLIGN,' LE MOT CLE SUIVANT : ',
-     &              CHAINE(1:ILONG),' EST INCONNU ...'
-        WRITE(LU,*)'*************************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*)'*************************************************'
-        WRITE(LU,*)'AT LINE    ',NLIGN,' THE KEY-WORD       : ',
-     &              CHAINE(1:ILONG),' IS UNKNOWN...'
-        WRITE(LU,*)'*************************************************'
-      ENDIF
+      WRITE(LU,*)'*************************************************'
+      WRITE(LU,*)'AT LINE    ',NLIGN,' THE KEY-WORD       : ',
+     &            CHAINE(1:ILONG),' IS UNKNOWN...'
+      WRITE(LU,*)'*************************************************'
 !
 1000  CONTINUE
 !

@@ -67,10 +67,7 @@
       INTEGER :: ISEG,NO(3),NP(3),NEXT(3),I
       DOUBLE PRECISION DX,DY
       LOGICAL FOUND
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA NEXT/2,3,1/
       PARAMETER ( NEXT = (/ 2,3,1 /) )
-!##< SEB @ HRW
 !
       INTEGER, ALLOCATABLE :: TAB(:,:,:)
 !
@@ -315,12 +312,7 @@
 !  SORTIE LISTING
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,40) NPOIN,NELEM
-      IF (LNG.EQ.2) WRITE(LU,50) NPOIN,NELEM
-40    FORMAT(//,1X,'DIVISION PAR 4 DES ELEMENTS',
-     &        /,1X,'---------------------------',/,
-     &        /,1X,'NOUVEAU NOMBRE DE POINTS   :',I9,
-     &        /,1X,'NOUVEAU NOMBRE D''ELEMENTS  :',I9)
+      WRITE(LU,50) NPOIN,NELEM
 50    FORMAT(//,1X,'CUTTING ELEMENTS BY 4',
      &        /,1X,'---------------------',/,
      &        /,1X,'NEW NUMBER OF POINTS   : ',I9,

@@ -84,8 +84,7 @@
           NOM(IDEB+1:IDEB+1) = CHIFFRE(II/10)
           NOM(IDEB+2:IDEB+2) = CHIFFRE(II-10*(II/10))
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,*) 'TROP DE BLOCK DANS ALLBLO_IN_BLOCK'
-          IF(LNG.EQ.2) WRITE(LU,*) 'TOO MANY BLOCKS IN ALLBLO_IN_BLOCK'
+          WRITE(LU,*) 'TOO MANY BLOCKS IN ALLBLO_IN_BLOCK'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -101,19 +100,12 @@
 !
       ELSE
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'ALLBLO_IN_BLOCK : PLUS DE ',BLO%MAXBLOCK,' (',N,')'
-        WRITE(LU,*) '                  BLOCS DEMANDES'
-        WRITE(LU,*) '                  CHANGER MAXBLOCK DANS ALLBLO'
-      ENDIF
-      IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'ALLBLO_IN_BLOCK : MORE THAN '
         WRITE(LU,*) '                 ',BLO%MAXBLOCK,' (',N,')'
         WRITE(LU,*) '                  BLOCKS TO BE ALLOCATED'
         WRITE(LU,*) '                  CHANGE MAXBLOCK IN ALLBLO'
-      ENDIF
-      CALL PLANTE(1)
-      STOP
+        CALL PLANTE(1)
+        STOP
 !
       ENDIF
 !

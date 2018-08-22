@@ -281,8 +281,7 @@
                 KBORL(IPTFR,IPLAN) = UETCAR(IPOIN2)
      &                              *(1.D0-DISTFOND/HAUT)/SQRT(CMU)
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,131) OPTBCKE
-                IF(LNG.EQ.2) WRITE(LU,132) OPTBCKE
+                WRITE(LU,132) OPTBCKE
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -301,8 +300,7 @@
             ELSE
 !           ****
 !
-              IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -344,8 +342,7 @@
      &                              *(1.D0-DISTFOND/HAUT)
      &                              /KARMAN/MAX(DISTFOND,Z0)
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,131) OPTBCKE
-                IF(LNG.EQ.2) WRITE(LU,132) OPTBCKE
+                WRITE(LU,132) OPTBCKE
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -368,8 +365,7 @@
 !
 !             OTHER
 !
-              IF (LNG.EQ.1) WRITE(LU,121) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -385,16 +381,10 @@
 !
 !-----------------------------------------------------------------------
 !
-111   FORMAT(' KEPCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' KEPCL3 : BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR KBOR : LIUBOR =',I6)
-121   FORMAT(' KEPCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR EBOR : LIUBOR =',I6)
 122   FORMAT(' KEPCL3: BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR EBOR : LIUBOR =',I6)
-131   FORMAT(' OPTION ',I1, 'NON PREVUE POUR LE CALCUL DES CONDITIONS',
-     &       /,1X,'AUX LIMITES DE K ET EPSILON')
 132   FORMAT(' OPTION ',I1, 'UNEXPECTED FOR THE COMPUTATION OF THE',/,
      &       1X,'BOUNDARY CONDITIONS OF K AND EPSILON')
 !

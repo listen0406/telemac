@@ -139,12 +139,7 @@
         IF(I.EQ.0) THEN
 !         THE POINT IS NOT IN THE DOMAIN
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT SOURCE OU SPECTRE ',K,' HORS DOMAINE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SPECTRUM OR SOURCE POINT ',K,' OUTSIDE DOMAIN'
-          ENDIF
+          WRITE(LU,*) 'SPECTRUM OR SOURCE POINT ',K,' OUTSIDE DOMAIN'
           CALL PLANTE(1)
           STOP
         ELSE
@@ -168,19 +163,10 @@
             ENDDO
           ENDIF
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT SOURCE ',K
-            WRITE(LU,*) 'ASSIMILE AU POINT DE COORDONNEES'
-            WRITE(LU,*) X1,' ET ',Y1
-            D2 = SQRT(P_DMIN(DIST2))
-            WRITE(LU,*) 'SITUE A ',D2,' METRES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SOURCE POINT ',K,'PUT ON POINT'
-            WRITE(LU,*) X1,' AND ',Y1
-            D2 = SQRT(P_DMIN(DIST2))
-            WRITE(LU,*) 'LOCATED AT ',D2,' METRES'
-          ENDIF
+          WRITE(LU,*) 'SOURCE POINT ',K,'PUT ON POINT'
+          WRITE(LU,*) X1,' AND ',Y1
+          D2 = SQRT(P_DMIN(DIST2))
+          WRITE(LU,*) 'LOCATED AT ',D2,' METRES'
 !         LINE FEED FOR THE LISTING
           IF(K.EQ.NP) WRITE(LU,*)
         ENDIF

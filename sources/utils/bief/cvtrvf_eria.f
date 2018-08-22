@@ -194,7 +194,7 @@
 !
 !     VARIANTS (1 OR 2, DIFFERENT IMPLEMENTATION FOR SHARING VOLUMES
 !               AT PREDICTOR LEVEL).
-!     
+!
 !     OPTPRE MUST BE EQUAL TO ITS VALUE IN POSITIVE_DEPTHS_ERIA !!!!!!!!
       OPTPRE=1
 !
@@ -204,12 +204,7 @@
 !
       IOPT2=IOPT/10
       IF(IOPT2.NE.0.AND.IOPT2.NE.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_ERIA : OPTION IOPT2 INCONNUE : ',IOPT2
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_ERIA: OPTION IOPT2 UNKNOWN: ',IOPT2
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_ERIA: OPTION IOPT2 UNKNOWN: ',IOPT2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1039,7 +1034,7 @@
               FS2=MAX(FS2     ,F%R(I2)+A2*(F%R(I2)-T7%R(I2)))
               FS3=MIN(T3%R(I3),F%R(I3)+A3*(F%R(I3)-T1%R(I3)))
               FS3=MAX(FS3     ,F%R(I3)+A3*(F%R(I3)-T7%R(I3)))
-! 
+!
               FIP1=0.5D0*(-MIN(FP1,0.D0)*(FS2-F%R(I1)+F%R(I2)-F%R(I1))
      &                    +MAX(FP3,0.D0)*(FS3-F%R(I1)+F%R(I3)-F%R(I1))
      &                    -MAX(FP1,0.D0)*(FS1-F%R(I1))
@@ -1119,12 +1114,7 @@
             ENDDO
 !
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'OPTION INCONNUE DANS CVTRVF_ERIA: ',OPTADV
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'UNKNOWN OPTION IN CVTRVF_ERIA: ',OPTADV
-            ENDIF
+            WRITE(LU,*) 'UNKNOWN OPTION IN CVTRVF_ERIA: ',OPTADV
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1307,11 +1297,9 @@
 !-----------------------------------------------------------------------
 !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) NITER
-        IF(LNG.EQ.2) WRITE(LU,102) NITER
+        WRITE(LU,102) NITER
       ENDIF
 !
-101   FORMAT(' CVTRVF_ERIA (SCHEMA ERIA, 15) : ',1I3,' ITERATIONS')
 102   FORMAT(' CVTRVF_ERIA (SCHEME ERIA, 15): ',1I3,' ITERATIONS')
 !
 !-----------------------------------------------------------------------

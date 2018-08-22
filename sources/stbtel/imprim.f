@@ -40,30 +40,16 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF (LNG.EQ.1) WRITE(LU,10) MAILLE
-      IF (LNG.EQ.2) WRITE(LU,3010) MAILLE
+      WRITE(LU,3010) MAILLE
 !
- 10   FORMAT(/,1X,'MAILLEUR : ',A9,/,
-     &         1X,'--------')
  3010 FORMAT(/,1X,'MESH GENERATOR : ',A9,/,
      &         1X,'--------------')
 !
-      IF (LNG.EQ.1.AND.MAILLE(1:8).EQ.'SUPERTAB') WRITE(LU,  20) PRECIS
-      IF (LNG.EQ.2.AND.MAILLE(1:8).EQ.'SUPERTAB') WRITE(LU,3020) PRECIS
+      IF (MAILLE(1:8).EQ.'SUPERTAB') WRITE(LU,3020) PRECIS
 !
- 20   FORMAT(1X,'(COORDONNEES DES NOEUDS LUES EN ',A6,' PRECISION)',/)
  3020 FORMAT(1X,'(COORDINATES OF NODES ARE READ IN ',A6,' PRECISION)',/)
 !
-      IF (LNG.EQ.1) WRITE(LU,30) TITRE,NPOIN1,NPOIN,NELEM,TYPELE
-      IF (LNG.EQ.2) WRITE(LU,3030) TITRE,NPOIN1,NPOIN,NELEM,TYPELE
-!
- 30   FORMAT(//,1X,'DONNEES LUES SUR LE FICHIER UNIVERSEL',
-     &        /,1X,'-------------------------------------',/
-     &        /,1X,'TITRE DU MAILLAGE                 : ',A72,
-     &        /,1X,'NOMBRE REEL DE POINTS             : ',I11,
-     &        /,1X,'NUMERO MAXI DONNE PAR LE MAILLEUR : ',I11,
-     &        /,1X,'NOMBRE TOTAL D''ELEMENTS           : ',I11,
-     &        /,1X,'TYPE D''ELEMENTS                   :      ',A11)
+      WRITE(LU,3030) TITRE,NPOIN1,NPOIN,NELEM,TYPELE
 !
  3030 FORMAT(//,1X,'DATAS READ IN THE UNIVERSAL FILE',
      &        /,1X,'---------------------------------',/

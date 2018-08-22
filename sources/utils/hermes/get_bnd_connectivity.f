@@ -53,14 +53,8 @@
           CALL GET_BND_CONNECTIVITY_CGNS(FID, TYP_BND_ELEM,NELEBD,NDP,
      &                          IKLE_BND,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_BND_CONNECTIVITY : MAUVAIS FORMAT : ',
-     &                   FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_BND_CONNECTIVITY: BAD FILE FORMAT: ',
-     &                   FFORMAT
-          ENDIF
+          WRITE(LU,*) 'GET_BND_CONNECTIVITY: BAD FILE FORMAT: ',
+     &                 FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

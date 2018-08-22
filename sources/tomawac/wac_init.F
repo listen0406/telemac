@@ -86,21 +86,12 @@
 !
       IF(DIFFRA.GT.0) THEN
         IF(NCSIZE.GT.1.AND.OPTDER.EQ.1) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) ''
-            WRITE(LU,*) '***************************************'
-            WRITE(LU,*) ' ATTENTION : DIFFRACTION               '
-            WRITE(LU,*) ' OPTION POUR LES DERIVEES SECONDES   '
-            WRITE(LU,*) ' PASSE A 2 EN PARALLELE              '
-            WRITE(LU,*) '***************************************'
-          ELSE
-            WRITE(LU,*) ''
-            WRITE(LU,*) '***************************************'
-            WRITE(LU,*) ' ATTENTION : DIFFRACTION               '
-            WRITE(LU,*) ' OPTION FOR THE SECOND DERIVATIVES     '
-            WRITE(LU,*) ' SET TO 2 IN PARALLEL MODE             '
-            WRITE(LU,*) '***************************************'
-          ENDIF
+          WRITE(LU,*) ''
+          WRITE(LU,*) '***************************************'
+          WRITE(LU,*) ' ATTENTION : DIFFRACTION               '
+          WRITE(LU,*) ' OPTION FOR THE SECOND DERIVATIVES     '
+          WRITE(LU,*) ' SET TO 2 IN PARALLEL MODE             '
+          WRITE(LU,*) '***************************************'
         ENDIF
         WRITE(LU,*) '****************************************'
         WRITE(LU,*) 'DIFFRACTION IS TAKEN INTO ACCOUNT      '
@@ -286,20 +277,11 @@
       IF(.NOT.PROINF) THEN
         DO IP=1,NPOIN2
           IF(DEPTH(IP).LE.0.D0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) ''
-              WRITE(LU,*) '*************************'
-              WRITE(LU,*) ' ! PROFONDEUR NEGATIVE ! '
-              WRITE(LU,*) '   ARRET DU PROGRAMME    '
-              WRITE(LU,*) '*************************'
-              CALL PLANTE(1)
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) ''
-              WRITE(LU,*) '**************************'
-              WRITE(LU,*) ' ! NEGATIVE WATER DEPTH ! '
-              WRITE(LU,*) '   END OF THE COMPUTATION '
-              WRITE(LU,*) '**************************'
-            ENDIF
+            WRITE(LU,*) ''
+            WRITE(LU,*) '**************************'
+            WRITE(LU,*) ' ! NEGATIVE WATER DEPTH ! '
+            WRITE(LU,*) '   END OF THE COMPUTATION '
+            WRITE(LU,*) '**************************'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -386,13 +368,7 @@
           CALL USTAR2(USOLD, UV, VV, NPOIN2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE USTAR2'
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
-     &      'PB DANS WAC : VENT PRESENT, MAIS SVENT NON CORRECT'
-          ELSE
-            WRITE(LU,*)
-     &      'PB IN WAC : WIND PRESENT, BUT SVENT NOT CORRECT'
-          ENDIF
+          WRITE(LU,*) 'PB IN WAC : WIND PRESENT, BUT SVENT NOT CORRECT'
           CALL PLANTE(1)
           STOP
         ENDIF

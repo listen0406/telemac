@@ -63,14 +63,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      IF (LNG.EQ.1) WRITE(LU,1)
-      IF (LNG.EQ.2) WRITE(LU,2)
-1     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*     SOUS-PROGRAMME LECDON_KHIONE         *',/,
-     &            19X, '*           APPEL DE DAMOCLES              *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*           SUR LE FICHIER CAS             *',/,
-     &            19X, '********************************************',/)
+      WRITE(LU,2)
 2     FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*        SUBROUTINE LECDON_KHIONE          *',/,
      &            19X, '*           CALL OF DAMOCLES               *',/,
@@ -298,10 +291,10 @@
 !       LDISP = MOTREA( ADRESS(2,9) )
 !       TDISP = MOTREA( ADRESS(2,10) )
 ! /!\ TO BE REMOVED
-      ALSM = MOTREA( ADRESS(2,30) )
-      ALLM = MOTREA( ADRESS(2,31) )
+       ALSM = MOTREA( ADRESS(2,30) )
+       ALLM = MOTREA( ADRESS(2,31) )
 ! /!\ TO BE REPLACED BY LONGITUDE OF ORIGIN POINT
-      ETADIR = MOTREA( ADRESS(2,32) )
+       ETADIR = MOTREA( ADRESS(2,32) )
 !
 !       CWI1 = MOTREA( ADRESS(2,22) )
 !       CIW1 = MOTREA( ADRESS(2,23) )

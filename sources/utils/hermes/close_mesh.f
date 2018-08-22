@@ -46,12 +46,7 @@
         CASE ('CGNS   ')
           CALL CLOSE_MESH_CGNS(FILE_ID,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CLOSE_MESH : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CLOSE_MESH: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
+          WRITE(LU,*) 'CLOSE_MESH: BAD FILE FORMAT: ',FFORMAT
           CALL PLANTE(1)
           STOP
       END SELECT

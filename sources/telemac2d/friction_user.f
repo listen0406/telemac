@@ -72,14 +72,8 @@
         IF(K.EQ.I) THEN
           KFROPT%I(I) = IVAL2
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ERREUR DANS LE FICHIER DES ZONES : ',NOMFILE
-            WRITE(LU,*) 'POINT ',K,' ATTENDU, POINT ',I,' TROUVE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ERROR IN THE ZONES FILE: ',NOMFILE
-            WRITE(LU,*) 'POINT ',K,' EXPECTED, POINT ',I,' FOUND'
-          ENDIF
+        WRITE(LU,*) 'ERROR IN THE ZONES FILE: ',NOMFILE
+          WRITE(LU,*) 'POINT ',K,' EXPECTED, POINT ',I,' FOUND'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -91,26 +85,14 @@
 !---------------------------------------------------------------------
 !
 999   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'FICHIER DE DONNEES FORMATE : ',NOMFILE
-        WRITE(LU,*) 'FIN DE FICHIER ANORMALE'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'FORMATTED DATA FILE : ',NOMFILE
-        WRITE(LU,*) 'ABNORMAL END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'FORMATTED DATA FILE : ',NOMFILE
+      WRITE(LU,*) 'ABNORMAL END OF FILE'
       CALL PLANTE(1)
       STOP
 
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'FICHIER DE DONNEES FORMATE : ',NOMFILE
-        WRITE(LU,*) 'ERREUR DE LECTURE'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'FORMATTED DATA FILE : ',NOMFILE
-        WRITE(LU,*) 'READ ERROR'
-      ENDIF
+      WRITE(LU,*) 'FORMATTED DATA FILE : ',NOMFILE
+      WRITE(LU,*) 'READ ERROR'
       CALL PLANTE(1)
       STOP
 !

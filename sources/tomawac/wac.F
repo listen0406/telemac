@@ -134,63 +134,34 @@
 !           TELEMAC-TOMAWAC
 !
       IF(DEBUG.GT.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ENTREE DANS TOMAWAC, AVEC AT_TEL=',
-     &      CPL_WAC_DATA%AT_TEL,
-     &      'NIT_TEL',CPL_WAC_DATA%NIT_TEL,'DONTEL',DONTEL
-        ELSE
-          WRITE(LU,*) 'ENTERING TOMAWAC, WITH T_TEL=',
-     &      CPL_WAC_DATA%AT_TEL,
-     &      'NIT_TEL',CPL_WAC_DATA%NIT_TEL,'DONTEL',DONTEL
-        ENDIF
+        WRITE(LU,*) 'ENTERING TOMAWAC, WITH T_TEL=',
+     &    CPL_WAC_DATA%AT_TEL,
+     &    'NIT_TEL',CPL_WAC_DATA%NIT_TEL,'DONTEL',DONTEL
       ENDIF
       IF(PART.EQ.WAC_CPL_INIT.OR.PART.EQ.WAC_CPL_RUN) THEN
         IF(MAREE.OR.COUSTA.OR.DONTEL) THEN
-           IF(LNG.EQ.1) THEN
-             WRITE(LU,*) ''
-             WRITE(LU,*) '***************************************'
-             WRITE(LU,*) ' ATTENTION : COUPLAGE TELEMAC-TOMAWAC :'
-             WRITE(LU,*) ' AUCUN FICHIER DE COURANT/MAREE NE DOIT'
-             WRITE(LU,*) ' ETRE UTILISE EN ENTREE.               '
-             WRITE(LU,*) '           ARRET DU PROGRAMME          '
-             WRITE(LU,*) '***************************************'
-           ELSE
-             WRITE(LU,*) ''
-             WRITE(LU,*) '***************************************'
-             WRITE(LU,*) ' ATTENTION : COUPLING TELEMAC-TOMAWAC :'
-             WRITE(LU,*) ' CURRENT/WATER LEVEL FILE CANNOT BE    '
-             WRITE(LU,*) ' USED AS INPUT FILE.                   '
-             WRITE(LU,*) '         END OF THE COMPUTATION        '
-             WRITE(LU,*) '***************************************'
-           ENDIF
+           WRITE(LU,*) ''
+           WRITE(LU,*) '***************************************'
+           WRITE(LU,*) ' ATTENTION : COUPLING TELEMAC-TOMAWAC :'
+           WRITE(LU,*) ' CURRENT/WATER LEVEL FILE CANNOT BE    '
+           WRITE(LU,*) ' USED AS INPUT FILE.                   '
+           WRITE(LU,*) '         END OF THE COMPUTATION        '
+           WRITE(LU,*) '***************************************'
            CALL PLANTE(1)
            STOP
         ENDIF
-! CV (taken by JMH on 15/09/2014)
-!       DT_MAX=MAX(DT,CPL_WAC_DATA%DT_TEL)
-!       DT_MIN=MIN(DT,CPL_WAC_DATA%DT_TEL)
-!       Changed to
+!
         DT_MAX=MAX(DT,CPL_WAC_DATA%DT_TEL*CPL_WAC_DATA%PERCOU_WAC)
         DT_MIN=MIN(DT,CPL_WAC_DATA%DT_TEL*CPL_WAC_DATA%PERCOU_WAC)
-! CV
+!
         IF(ABS(NINT(DT_MAX/DT_MIN)-DT_MAX/DT_MIN).GT.1.D-6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) ''
-            WRITE(LU,*) '***************************************'
-            WRITE(LU,*) ' ATTENTION : COUPLAGE TELEMAC-TOMAWAC :'
-            WRITE(LU,*) ' LES DEUX PAS DE TEMPS UTILISES NE SONT'
-            WRITE(LU,*) ' PAS UN MULTIPLE DE L''AUTRE.          '
-            WRITE(LU,*) '           ARRET DU PROGRAMME          '
-            WRITE(LU,*) '***************************************'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) ''
-            WRITE(LU,*) '***************************************'
-            WRITE(LU,*) ' ATTENTION : COUPLING TELEMAC-TOMAWAC :'
-            WRITE(LU,*) ' THE CHOSEN TIME STEPS ARE NOT MULTIPLE'
-            WRITE(LU,*) ' OF EACH OTHER.                        '
-            WRITE(LU,*) '         END OF THE COMPUTATION        '
-            WRITE(LU,*) '***************************************'
-          ENDIF
+          WRITE(LU,*) ''
+          WRITE(LU,*) '***************************************'
+          WRITE(LU,*) ' ATTENTION : COUPLING TELEMAC-TOMAWAC :'
+          WRITE(LU,*) ' THE CHOSEN TIME STEPS ARE NOT MULTIPLE'
+          WRITE(LU,*) ' OF EACH OTHER.                        '
+          WRITE(LU,*) '         END OF THE COMPUTATION        '
+          WRITE(LU,*) '***************************************'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -268,23 +239,13 @@
 !       IF(DT.GE.CPL_WAC_DATA%DT_TEL) NIT=1
 !       IF(DT.LT.CPL_WAC_DATA%DT_TEL) NIT=NINT(CPL_WAC_DATA%DT_TEL/DT)
         IF(DT.GT.CPL_WAC_DATA%DT_TEL*CPL_WAC_DATA%PERCOU_WAC) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) ''
-            WRITE(LU,*) '***************************************'
-            WRITE(LU,*) ' ATTENTION : COUPLAGE TELEMAC-TOMAWAC :'
-            WRITE(LU,*) '                                       '
-            WRITE(LU,*) '                                       '
-            WRITE(LU,*) '           ARRET DU PROGRAMME          '
-            WRITE(LU,*) '***************************************'
-          ELSE
-            WRITE(LU,*) ''
-            WRITE(LU,*) '***************************************'
-            WRITE(LU,*) ' ATTENTION : COUPLING TELEMAC-TOMAWAC :'
-            WRITE(LU,*) ' TOMAWAC TIME STEP CAN NOT BE GREATER  '
-            WRITE(LU,*) ' THAN TELEMAC TIME STEP                '
-            WRITE(LU,*) '         END OF THE COMPUTATION        '
-            WRITE(LU,*) '***************************************'
-          ENDIF
+          WRITE(LU,*) ''
+          WRITE(LU,*) '***************************************'
+          WRITE(LU,*) ' ATTENTION : COUPLING TELEMAC-TOMAWAC :'
+          WRITE(LU,*) ' TOMAWAC TIME STEP CAN NOT BE GREATER  '
+          WRITE(LU,*) ' THAN TELEMAC TIME STEP                '
+          WRITE(LU,*) '         END OF THE COMPUTATION        '
+          WRITE(LU,*) '***************************************'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -457,39 +418,21 @@ c$$$      ENDIF
         CALL LIMITE(F, FREQ, NPOIN2, NPLAN, NF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LIMITE'
       ELSEIF(SDSCU.GT.2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '*************************'
-          WRITE(LU,*) '  OPTION POUR LES FORTS  '
-          WRITE(LU,*) '    COURANTS INCONNUE    '
-          WRITE(LU,*) '*************************'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '**************************'
-          WRITE(LU,*) '   UNKNOWN OPTION FOR     '
-          WRITE(LU,*) '    STRONG CURRENTS       '
-          WRITE(LU,*) '**************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '**************************'
+        WRITE(LU,*) '   UNKNOWN OPTION FOR     '
+        WRITE(LU,*) '    STRONG CURRENTS       '
+        WRITE(LU,*) '**************************'
         CALL PLANTE(1)
         STOP
       ELSEIF(SDSCU.EQ.2.AND..NOT.TSOU) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '****************************'
-          WRITE(LU,*) ' PRISE EN COMPTE DES TERMES '
-          WRITE(LU,*) '  SOURCES OBLIGATOIRE POUR  '
-          WRITE(LU,*) '   OPTION 2 POUR LES FORTS  '
-          WRITE(LU,*) '         COURANTS           '
-          WRITE(LU,*) '****************************'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '****************************'
-          WRITE(LU,*) '  CONSIDERATION OF SOURCE   '
-          WRITE(LU,*) '   TERMS MANDATORY FOR      '
-          WRITE(LU,*) '    OPTION 2 FOR STRONG     '
-          WRITE(LU,*) '         CURRENTS           '
-          WRITE(LU,*) '****************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '****************************'
+        WRITE(LU,*) '  CONSIDERATION OF SOURCE   '
+        WRITE(LU,*) '   TERMS MANDATORY FOR      '
+        WRITE(LU,*) '    OPTION 2 FOR STRONG     '
+        WRITE(LU,*) '         CURRENTS           '
+        WRITE(LU,*) '****************************'
         CALL PLANTE(1)
         STOP
       ENDIF

@@ -145,9 +145,7 @@
       IF(IELM.EQ.31.OR.IELM.EQ.51) THEN
         NFACE = 4
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,98) IELM
-        IF(LNG.EQ.2) WRITE(LU,99) IELM
-98    FORMAT(1X,'VOISIN31: IELM=',1I6,' TYPE D''ELEMENT NON PREVU')
+        WRITE(LU,99) IELM
 99    FORMAT(1X,'VOISIN31: IELM=',1I6,' TYPE OF ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)
         STOP
@@ -358,10 +356,7 @@
                    IELEM2 = VOIS_TRI(ITRI,1)
                    IFACE2 = VOIS_TRI(ITRI,2)
                    IF ( IELEM2 .EQ. IELEM ) THEN
-                     IF(LNG.EQ.1) WRITE(LU,908) IELM
-                     IF(LNG.EQ.2) WRITE(LU,909) IELM
-908                  FORMAT(1X,'VOISIN: IELM=',1I6,',
-     &               PROBLEME DE VOISIN')
+                     WRITE(LU,909) IELM
 909                  FORMAT(1X,'VOISIN: IELM=',1I6,',
      &               NEIGHBOUR PROBLEM')
                      CALL PLANTE(1)
@@ -370,10 +365,7 @@
                    ! TO BE SURE :
                    IF ( IELEM2 .EQ. 0 .OR.
      &                  IFACE2 .EQ. 0 ) THEN
-                     IF(LNG.EQ.1) WRITE(LU,918) IELEM2,IFACE2
-                     IF(LNG.EQ.2) WRITE(LU,919) IELEM2,IFACE2
-918                  FORMAT(1X,'VOISIN31:TRIANGLE NON DEFINI,
-     &               IELEM=',1I6,'IFACE=',1I6)
+                     WRITE(LU,919) IELEM2,IFACE2
 919                  FORMAT(1X,'VOISIN31:UNDEFINED TRIANGLE,
      &               IELEM=',1I6,'IFACE=',1I6)
                      CALL PLANTE(1)
@@ -572,10 +564,7 @@
 !
 !-----------------------------------------------------------------------
 !
-999   IF(LNG.EQ.1) WRITE(LU,3000) ERR
-      IF(LNG.EQ.2) WRITE(LU,2000) ERR
-3000  FORMAT(1X,'VOISIN31 : ERREUR A L''ALLOCATION DE MEMOIRE :',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
+999   WRITE(LU,2000) ERR
 2000  FORMAT(1X,'VOISIN31: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &            'ERROR CODE: ',1I6)
       CALL PLANTE(1)

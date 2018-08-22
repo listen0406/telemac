@@ -337,22 +337,14 @@
       FLUXTOTCUM = FLUXTOTCUM + FLUXTOTAL
 !
       IF(INFOGR) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,601) MASSEN_WATER,MASSE_WATER,DT*FLUXTOTAL,
-     &                  MASSEN_WATER-MASSE_WATER-DT*FLUXTOTAL
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,602) MASSEN_WATER,MASSE_WATER,DT*FLUXTOTAL,
-     &                  MASSEN_WATER-MASSE_WATER-DT*FLUXTOTAL
-        ENDIF
+        WRITE(LU,602) MASSEN_WATER,MASSE_WATER,DT*FLUXTOTAL,
+     &                MASSEN_WATER-MASSE_WATER-DT*FLUXTOTAL
         IF(RAIN) THEN
-          IF(LNG.EQ.1) WRITE(LU,603) DT*FLURAIN
-          IF(LNG.EQ.2) WRITE(LU,604) DT*FLURAIN
+          WRITE(LU,604) DT*FLURAIN
         ENDIF
         IF(NFRLIQ.GT.0) THEN
           DO I=1,NFRLIQ
-            IF(LNG.EQ.1) WRITE(LU,3020) I,-FLUX_BOUNDARIES(I)
-            IF(LNG.EQ.2) WRITE(LU,4020) I,-FLUX_BOUNDARIES(I)
+            WRITE(LU,4020) I,-FLUX_BOUNDARIES(I)
           ENDDO
         ENDIF
       ENDIF
@@ -368,25 +360,14 @@
 !
           IF(INFOGR) THEN
             IF(S3D_SEDI.AND.(IVBIL.EQ.NTRAC+5)) THEN
-              IF(LNG.EQ.1) WRITE(LU,611) FLUX%R(IVBIL),
-     &        -FLUDI(IVBIL),MASSEN%R(IVBIL),MASSE%R(IVBIL),DT*FLUTOT,
-     &                      MASSEN%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUTOT
-              IF(LNG.EQ.2) WRITE(LU,612) FLUX%R(IVBIL),
+              WRITE(LU,612) FLUX%R(IVBIL),
      &        -FLUDI(IVBIL),MASSEN%R(IVBIL),MASSE%R(IVBIL),DT*FLUTOT,
      &                      MASSEN%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUTOT
             ELSE
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,621) IVBIL-5,NAMETRAC(IVBIL-5)(1:16),
+              WRITE(LU,622) IVBIL-5,NAMETRAC(IVBIL-5)(1:16),
      &           NAMETRAC(IVBIL-5)(17:32), FLUX%R(IVBIL),
      &          -FLUDI(IVBIL),MASSEN%R(IVBIL),MASSE%R(IVBIL),DT*FLUTOT,
      &                        MASSEN%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUTOT
-              ENDIF
-              IF(LNG.EQ.2) THEN
-             WRITE(LU,622) IVBIL-5,NAMETRAC(IVBIL-5)(1:16),
-     &           NAMETRAC(IVBIL-5)(17:32), FLUX%R(IVBIL),
-     &          -FLUDI(IVBIL),MASSEN%R(IVBIL),MASSE%R(IVBIL),DT*FLUTOT,
-     &                        MASSEN%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUTOT
-              ENDIF
             ENDIF
           ENDIF
 !
@@ -396,28 +377,14 @@
 !
 !-----------------------------------------------------------------------
 !
-601   FORMAT(/,'  EAU',
-     &       /,'MASSE AU PAS DE TEMPS PRECEDENT               : ',G16.7,
-     &       /,'MASSE AU PAS DE TEMPS EN COURS                : ',G16.7,
-     &       /,'MASSE SORTIE PAR LES LIMITES PENDANT CE TEMPS : ',G16.7,
-     &       /,'ERREUR SUR LA MASSE AU COURS DU PAS DE TEMPS  : ',G16.7)
-!
 602   FORMAT(/,'  WATER',
      &       /,'MASS AT THE PREVIOUS TIME STEP                : ',G16.7,
      &       /,'MASS AT THE PRESENT TIME STEP                 : ',G16.7,
      &       /,'MASS LEAVING THE DOMAIN DURING THIS TIME STEP : ',G16.7,
      &       /,'ERROR ON THE MASS DURING THIS TIME STEP       : ',G16.7)
 !
-603   FORMAT(  'BILAN PLUIE-EVAPORATION                       : ',G16.7)
 604   FORMAT(  'BALANCE RAIN-EVAPORATION                      : ',G16.7)
 !
-611   FORMAT(/,'  SEDIMENT EN SUSPENSION ',
-     &       /,'FLUX CONVECTIF A TRAVERS LES BORDS            : ',G16.7,
-     &       /,'FLUX DIFFUSIF + DEPOT                         : ',G16.7,
-     &       /,'MASSE AU PAS DE TEMPS PRECEDENT               : ',G16.7,
-     &       /,'MASSE AU PAS DE TEMPS EN COURS                : ',G16.7,
-     &       /,'MASSE SORTIE PAR LES LIMITES PENDANT CE TEMPS : ',G16.7,
-     &       /,'ERREUR SUR LA MASSE AU COURS DU PAS DE TEMPS  : ',G16.7)
 !
 612   FORMAT(/,'  SEDIMENT IN SUSPENSION ',
      &       /,'ADVECTIVE FLUX THROUGH THE BOUNDARIES         : ',G16.7,
@@ -427,14 +394,6 @@
      &       /,'MASS LEAVING THE DOMAIN DURING THIS TIME STEP : ',G16.7,
      &       /,'ERROR ON THE MASS DURING THIS TIME STEP       : ',G16.7)
 !
-621   FORMAT(/,'  TRACEUR  ',I2,': ',A16,', UNITE : ',A16,'* M3)',
-     &       /,'FLUX CONVECTIF A TRAVERS BORDS OU SOURCES     : ',G16.7,
-     &       /,'FLUX DIFFUSIF A TRAVERS LES BORDS             : ',G16.7,
-     &       /,'MASSE AU PAS DE TEMPS PRECEDENT               : ',G16.7,
-     &       /,'MASSE AU PAS DE TEMPS EN COURS                : ',G16.7,
-     &       /,'MASSE SORTIE (FRONTIERES OU SOURCE)           : ',G16.7,
-     &       /,'ERREUR SUR LA MASSE AU COURS DU PAS DE TEMPS  : ',G16.7)
-!
 622   FORMAT(/,'  TRACER ',I2,': ',A16,', UNIT : ',A16,'* M3)',
      &       /,' '
      &       /,'ADVECTIVE FLUX THROUGH BOUNDARIES OR SOURCES  : ',G16.7,
@@ -443,8 +402,6 @@
      &       /,'MASS AT THE PRESENT TIME STEP                 : ',G16.7,
      &       /,'MASS EXITING (BOUNDARIES OR SOURCE)           : ',G16.7,
      &       /,'ERROR ON THE MASS DURING THIS TIME STEP       : ',G16.7)
-3020  FORMAT('FLUX FRONTIERE ',I4,' : ', G16.7 ,' M3/S',
-     &          '  ( >0 : ENTRANT  <0 : SORTANT )')
 4020  FORMAT('FLUX BOUNDARY ',I4,': ', G16.7 ,' M3/S',
      &          '  ( >0 : ENTERING  <0 : EXITING )')
 !
@@ -460,9 +417,7 @@
         CALL MITTIT(11,AT,LT)
         WRITE (LU,'(A4,F16.4)') 'T = ',AT
 !
-        IF(LNG.EQ.1) WRITE(LU,701) MASINI_WATER,MASSE_WATER,
-     &     DT*FLUXTOTCUM, MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
-        IF(LNG.EQ.2) WRITE(LU,702) MASINI_WATER,MASSE_WATER,
+        WRITE(LU,702) MASINI_WATER,MASSE_WATER,
      &     DT*FLUXTOTCUM, MASINI_WATER-MASSE_WATER-DT*FLUXTOTCUM
 !
 !-----------------------------------------------------------------------
@@ -472,18 +427,11 @@
           DO IVBIL=6,5+NTRAC
 !
             IF(S3D_SEDI.AND.(IVBIL.EQ.NTRAC+5)) THEN
-              IF(LNG.EQ.1) WRITE(LU,711)
-     &              MASINI%R(IVBIL),MASSE%R(IVBIL),DT*FLUCUM%R(IVBIL),
-     &              MASINI%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUCUM%R(IVBIL)
-              IF(LNG.EQ.2) WRITE(LU,712)
+              WRITE(LU,712)
      &              MASINI%R(IVBIL),MASSE%R(IVBIL),DT*FLUCUM%R(IVBIL),
      &              MASINI%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUCUM%R(IVBIL)
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,721) IVBIL-5,
-     &              NAMETRAC(IVBIL-5)(1:16),NAMETRAC(IVBIL-5)(17:32),
-     &              MASINI%R(IVBIL),MASSE%R(IVBIL),DT*FLUCUM%R(IVBIL),
-     &              MASINI%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUCUM%R(IVBIL)
-              IF(LNG.EQ.2) WRITE(LU,722) IVBIL-5,
+              WRITE(LU,722) IVBIL-5,
      &              NAMETRAC(IVBIL-5)(1:16),NAMETRAC(IVBIL-5)(17:32),
      &              MASINI%R(IVBIL),MASSE%R(IVBIL),DT*FLUCUM%R(IVBIL),
      &              MASINI%R(IVBIL)-MASSE%R(IVBIL)-DT*FLUCUM%R(IVBIL)
@@ -497,35 +445,17 @@
 !
 !-----------------------------------------------------------------------
 !
-701   FORMAT(//,'--- EAU ---',
-     &       /,'MASSE INITIALE (DEBUT DE CE CALCUL) : ',G16.7,
-     &       /,'MASSE FINALE                        : ',G16.7,
-     &       /,'MASSE SORTIE DU DOMAINE (OU SOURCE) : ',G16.7,
-     &       /,'MASSE PERDUE                        : ',G16.7)
-!
 702   FORMAT(//,'--- WATER ---',
      &       /,'INITIAL MASS                        : ',G16.7,
      &       /,'FINAL MASS                          : ',G16.7,
      &       /,'MASS LEAVING THE DOMAIN (OR SOURCE) : ',G16.7,
      &       /,'MASS LOSS                           : ',G16.7)
 !
-711   FORMAT(//,'--- SEDIMENT ---',
-     &       /,'MASSE INITIALE (DEBUT DE CE CALCUL) : ',G16.7,
-     &       /,'MASSE FINALE                        : ',G16.7,
-     &       /,'MASSE SORTIE                        : ',G16.7,
-     &       /,'MASSE PERDUE                        : ',G16.7)
-!
 712   FORMAT(//,'--- SEDIMENT ---',
      &       /,'INITIAL MASS                        : ',G16.7,
      &       /,'FINAL MASS                          : ',G16.7,
      &       /,'MASS LEAVING THE DOMAIN             : ',G16.7,
      &       /,'MASS LOSS                           : ',G16.7)
-!
-721   FORMAT(//,'--- TRACEUR ',I2,': ',A16,', UNITE: ',A16,'* M3)',
-     &       /,'MASSE INITIALE (DEBUT DE CE CALCUL) : ',G16.7,
-     &       /,'MASSE FINALE                        : ',G16.7,
-     &       /,'MASSE SORTIE (FRONTIERES OU SOURCE) : ',G16.7,
-     &       /,'MASSE PERDUE                        : ',G16.7)
 !
 722   FORMAT(//,'--- TRACER',I2,': ',A16,', UNIT : ',A16,'* M3)',
      &       /,'INITIAL MASS                        : ',G16.7,
