@@ -10,7 +10,7 @@
      & NUMIN,NUMAX,KENT,KENTU,KSORT,KADH,KLOG,FICTIF)
 
 !***********************************************************************
-! TELEMAC3D   V7P8                                   21/08/2018
+! TELEMAC3D   V8P0                                   21/08/2018
 !***********************************************************************
 !
 !brief    COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
