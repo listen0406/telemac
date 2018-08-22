@@ -49,7 +49,7 @@
 \definecolor{BostonUniversityRed}{RGB}{204, 0, 0}
 \definecolor{LightGreen}{RGB}{87, 151, 47}
 \definecolor{ZinnwalditeBrown}{RGB}{44, 22, 8}
-\definecolor{Peridot}{RGB}{233, 214, 0}
+\definecolor{Salmon}{RGB}{250, 128, 114}
 \definecolor{T3D}{RGB}{165, 57, 76}
 \definecolor{White}{RGB}{180, 180, 255}
 
@@ -66,7 +66,7 @@
 \DeclareOption{Stbtel}{\colorlet{ColorBase1}{LightGreen}}
 \DeclareOption{Khione}{\colorlet{ColorBase1}{White}}
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
-\DeclareOption{Misc}{\colorlet{ColorBase1}{Peridot}}
+\DeclareOption{Misc}{\colorlet{ColorBase1}{Salmon}}
 \DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
 \newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
@@ -198,6 +198,12 @@
 % For Bibliography
 \usepackage{bibentry} %full citation
 \nobibliography* %tells bibentry to (re)use the bibliographic data from the standard BibTeX setup
+
+% For todo lists
+\usepackage{enumitem,amssymb}
+\newlist{todolist}{enumerate}{2}
+\setlist[todolist]{label={\arabic* $\square$}}
+\usepackage{adjustbox}
 
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
