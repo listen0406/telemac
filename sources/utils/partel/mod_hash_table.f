@@ -197,14 +197,9 @@
         INTEGER :: H
 !
         !ADD ONE TO BE IN THE RANGE OF FORTRAN ARRAY (1:N)
-#ifdef HAVE_I16
         H=FINGERPRINT(K,TABLE_SIZE)+1
-#else
-        H=SIMPLE_HASH(K,TABLE_SIZE)+1
-#endif
       END FUNCTION HASH
 !
-#ifdef HAVE_I16
 !***********************************************************************
       PURE FUNCTION FINGERPRINT
 !***********************************************************************
@@ -228,16 +223,14 @@
 !| H   |<--| Computed hash
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        INTEGER, PARAMETER :: K16  = SELECTED_INT_KIND(32)
         INTEGER(KIND=K8), INTENT(IN) :: K
         INTEGER, INTENT(IN) :: S
-        INTEGER(KIND=K16),PARAMETER::KMUL=11376068507788127593_K16
-        INTEGER(KIND=K16) :: B, KK16, SK16
+        !MAGIC NUMBER FROM MURMURHASH 3
+        INTEGER(KIND=K8),PARAMETER::KMUL=Z'CC9E2D51'
+        INTEGER(KIND=K8) :: B
         INTEGER :: H
 !
-        KK16 = INT(K, KIND=K16)
-        SK16 = INT(S, KIND=K16)
-        B = KK16*KMUL
+        B = K*KMUL
         B = IEOR(B, ISHFT(B,44))
         B = B*KMUL
         B = IEOR(B, ISHFT(B,41))
@@ -252,56 +245,13 @@
         !IS A POWER OF TWO. DOING THIS WAY SHOULD BE REALLY FASTER
         !THAN USING THE MODULO
         !B = MOD(B,SK16)
-        B = IAND(B, SK16-1)
+        B = IAND(B, S-1)
 !
         !B CAN BE CASTED TO A SMALLER INTEGER SINCE IT HAVE
         !BEEN REDUCED BY A MODULO OF THE HASHTABLE SIZE, WHICH IS
         !ALWAYS CONTAINED INTO AN INT
         H = INT(B)
       END FUNCTION
-#else
-!***********************************************************************
-      PURE FUNCTION SIMPLE_HASH
-!***********************************************************************
-!
-     &(K, S) RESULT(H)
-!
-!***********************************************************************
-! PARTEL                                                      27/02/2018
-!***********************************************************************
-!
-!brief    This hash function doesn't need extremely large integer,
-!         contrary to fingerprint, but this function might be a little
-!         bit slower.
-!         Hash computed by the multiplication method from the book
-!         Introduction to algorithms, 2nd edition, Cormen, Leiserson,
-!         Rivest, Stein, 2003
-!
-!history  Judicaël Grasset (Daresbury Lab & EDF)
-!+        27/02/2018
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| K   |-->| Key to hash
-!| S   |-->| Size of the hash table
-!| H   |<--| Computed hash
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-        INTEGER(KIND=K8), INTENT(IN) :: K
-        INTEGER, INTENT(IN) :: S
-        INTEGER :: H
-        !THIS CONSTANT COMES FROM KNUTH,
-        !THE ART OF COMPUTER PROGRAMMING,
-        !VOL.3, SORTING AND SEARCHING, 1973
-#ifdef NAGFOR
-        DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
-#else
-        DOUBLE PRECISION, PARAMETER :: A=(SQRT(5D0)-1D0)/2D0
-#endif
-!
-        H=FLOOR(DBLE(S) * DMOD(DBLE(K)*A,1D0))
-        H=ABS(H)
-      END FUNCTION SIMPLE_HASH
-#endif
 !***********************************************************************
       RECURSIVE SUBROUTINE HASH_TABLE_INSERT
 !***********************************************************************
