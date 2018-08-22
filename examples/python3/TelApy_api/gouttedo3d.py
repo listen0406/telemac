@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Example of a TelApy telemac3d run (test case gouttedo)
+Example of a telapy telemac3d run (test case gouttedo)
 """
 import sys
 from os import path, environ
@@ -8,9 +8,9 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
                              'wrap_api'))):
-    print("  -> TelApy not available doing nothing")
+    print("  -> telapy not available doing nothing")
     sys.exit(0)
-from TelApy.api.t3d import Telemac3d
+from telapy.api.t3d import Telemac3d
 from mpi4py import MPI
 from os import path, chdir, environ, getcwd
 # Creation of the instance Telemac3d

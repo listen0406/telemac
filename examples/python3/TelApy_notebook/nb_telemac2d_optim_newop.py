@@ -11,18 +11,18 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
                              'wrap_api'))):
-    print("  -> TelApy not available doing nothing")
+    print("  -> telapy not available doing nothing")
     sys.exit(0)
 # This tutorial is intended for people who want an example showing how to optimize a Telemac 2D case with the deterministic algorithm based on the SciPy package.
 
-## Import Optimizer from TelApy
+## Import Optimizer from telapy
 
 # In[ ]:
 
-from TelApy.tools import newop
+from telapy.tools import newop
 
 
-# The module 'newop' is located in the '$HOMETEL/scripts/python27/TelApy/tools' directory. If an error occurs while attempting to import, check the value of the environment variable PYTHONPATH.
+# The module 'newop' is located in the '$HOMETEL/scripts/python27/telapy/tools' directory. If an error occurs while attempting to import, check the value of the environment variable PYTHONPATH.
 #
 
 # 'newop' uses the SciPy optimizer named 'minimizer' based on the quasi-Newton deterministic algorithm L-BFGS-B.
@@ -42,7 +42,7 @@ from TelApy.tools import newop
 
 # In[ ]:
 
-from TelApy.tools.studyT2d import StudyTelemac2D
+from telapy.tools.studyT2d import StudyTelemac2D
 import numpy as np
 import os
 

@@ -13,7 +13,7 @@
 
 # Genop can be imported as a Python v2 package. It is located with the Telemac distribution in the sub-folder:
 #
-# $HOMETEL/scripts/python27/TelApy/tools
+# $HOMETEL/scripts/python27/telapy/tools
 
 # In[6]:
 
@@ -23,13 +23,13 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
                              'wrap_api'))):
-    print("  -> TelApy not available doing nothing")
+    print("  -> telapy not available doing nothing")
     sys.exit(0)
 # Changing of directory
 import os
 HOMETEL = os.environ.get('HOMETEL')
 if HOMETEL:
-    os.chdir(HOMETEL + '/scripts/python27/TelApy/tools')
+    os.chdir(HOMETEL + '/scripts/python3/telapy/tools')
 else:
     raise Exception('Unable to change of directory:     please check the HOMETEL value.')
 
@@ -40,7 +40,7 @@ else:
 
 # In[7]:
 
-from TelApy.tools.genop import genop
+from telapy.tools.genop import genop
 
 
 # Some basic information on Genop package can be obtained with:
@@ -65,7 +65,7 @@ dir(genop)
 
 # In[10]:
 
-import TelApy.tools.simul as simul
+import telapy.tools.simul as simul
 
 
 # In[11]:

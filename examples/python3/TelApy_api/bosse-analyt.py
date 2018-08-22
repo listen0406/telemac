@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Example of a TelApy sisyphe run (test case bosse-analyt)
+Example of a telapy sisyphe run (test case bosse-analyt)
 """
 import sys
 from os import path, environ
@@ -8,9 +8,9 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
                              'wrap_api'))):
-    print("  -> TelApy not available doing nothing")
+    print("  -> telapy not available doing nothing")
     sys.exit(0)
-from TelApy.api.sis import Sisyphe
+from telapy.api.sis import Sisyphe
 from mpi4py import MPI
 from os import path, chdir, environ, getcwd
 def main():

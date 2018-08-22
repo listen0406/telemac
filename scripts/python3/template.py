@@ -4,10 +4,10 @@ r"""
     @brief Function to run a steering file using the api
 """
 # Class Telemac2d import
-from TelApy.api.t2d import Telemac2d
-from TelApy.api.t3d import Telemac3d
-from TelApy.api.art import Artemis
-from TelApy.api.wac import Tomawac
+from telapy.api.t2d import Telemac2d
+from telapy.api.t3d import Telemac3d
+from telapy.api.art import Artemis
+from telapy.api.wac import Tomawac
 from mpi4py import MPI
 from argparse import ArgumentParser
 import string
@@ -17,7 +17,7 @@ SCRIPT_TEMPLATE = """\
 #!/usr/bin/env python3
 # Class {module} import
 from __future__ import print_function
-from TelApy.api.{short} import {module}
+from telapy.api.{short} import {module}
 from mpi4py import MPI
 # Creation of the instance Telemac2d
 STEERING_FILE = "{steering_file}"

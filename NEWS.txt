@@ -1,6 +1,13 @@
 Trunk (Unreleased)
 ===========================
 
+- Python: Work in progress new folder for scripts (scripts/python3) contains
+  Python3 compatible scripts. All the scripts have been reorganised and renames
+  to follow PEP8 convention. A new set of examples in examples/python3 show how
+  to use them. Also a notebook exist showing how to use the postel module
+  (Post-Treatment module).
+  The folder scripts/python27 is kept for backward compatibility.
+  All new development will be in the python3 folder.
 - TelApy: Adding API for TELEMAC-3D
 - TELEMAC-3D: New Spalart-Allmaras turbulence model. Together with a DES option which uses also Spalart-Allmaras model.
 - TELEMAC-3D: new default values for 4 keywords:
@@ -57,7 +64,7 @@ the BOUNDARY CONDITION FILE instead).
 - TELEMAC-2D: new framework for automatic convergence studies
 - TELEMAC-3D: coupling with the water quality library AED2.
 - TOMAWAC: Automatic imposed spectrum on nested mesh.
-- TOMAWAC: In order to better take into account boundary conditions Limwac is called at the end of the loop in time instead of beginning.  
+- TOMAWAC: In order to better take into account boundary conditions Limwac is called at the end of the loop in time instead of beginning.
 - TELEMAC-2D: I/O criteria of result file now homogenous with FE or FV (steered by time-step and
 period for graphic output)
 - TELEMAC-2D: Activation of source terms for FV (Mass and Momentum): so far only partially

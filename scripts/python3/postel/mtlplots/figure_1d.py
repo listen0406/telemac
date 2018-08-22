@@ -3,7 +3,6 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
 from __future__ import print_function
-import sys
 from copy import deepcopy
 from os import path, stat, mkdir
 from postel.caster import Caster
@@ -11,7 +10,7 @@ from postel.mtlplots.title import Title
 from postel.mtlplots.axes import Axes
 from postel.mtlplots.myplot1d import map_deco_default, DECO_DEFAULT
 from postel.mtlplots.myplot1d import draw_history_lines, deco
-from postel.mtlplots.myplot1d import drawPolylineLines
+from postel.mtlplots.myplot1d import draw_polyline_lines
 import numpy as np
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -77,7 +76,6 @@ class Figure1D(Caster):
         # ~~> add_subplot, or ax definition
         nrows = 1
         ncols = 1
-        index = 1
         if 'nrows' in self.upar:
             nrows = int(self.upar['nrows'])
             self.upar.pop('nrows', None)
@@ -86,15 +84,16 @@ class Figure1D(Caster):
             self.upar.pop('ncols', None)
         if 'index' in self.upar:
             self.upar.pop('index', None)
-        self.ax = []
+        self.axes = []
         for n in range(nrows):
-            for c in range(ncols):
-                self.ax.append(fig.add_subplot(nrows, ncols, (ncols * n + 1) + c,
-                                               **deco_axe))
+            for col in range(ncols):
+                self.axes.append(fig.add_subplot(nrows, ncols,
+                                                 (ncols * n + 1) + col,
+                                                 **deco_axe))
             # Add the title in the graph
-            titre.set_title(self.ax[-1])
+            titre.set_title(self.axes[-1])
             # change the label of the axe
-            self.axe.set_param(self.ax[-1], plegend=False)
+            self.axe.set_param(self.axes[-1], plegend=False)
 
         self.lines = []
 
@@ -107,10 +106,10 @@ class Figure1D(Caster):
             self.y_ratio = float(self.upar['y_ratio'])
         # ~~> region of interes and default margins
         self.dpar.update({"roi": [[],
-                                  [self.axe.paramLim['axe.emarge']['val'],
-                                   self.axe.paramLim['axe.nmarge']['val'],
-                                   self.axe.paramLim['axe.wmarge']['val'],
-                                   self.axe.paramLim['axe.smarge']['val'],
+                                  [self.axe.param_lim['axe.emarge']['val'],
+                                   self.axe.param_lim['axe.nmarge']['val'],
+                                   self.axe.param_lim['axe.wmarge']['val'],
+                                   self.axe.param_lim['axe.smarge']['val'],
                                   ]
                                  ]
                          }
@@ -129,21 +128,20 @@ class Figure1D(Caster):
         """
         Caster.add(self, typl, what)
 
-        if len(what['vars'].split(';')) > 1:  # TODO: raise exception
-            print('... do not know support multiple variables anymore: ' + \
+        if len(what['vars'].split(';')) > 1:
+            raise Exception(\
+                    '... do not know support multiple variables anymore: ' + \
                     what['vars'])
-            sys.exit(1)
 
         # ~~> 1D time history from 2D or 3D results
         if what['type'].split(':')[1] == 'history' or 'sortie' in typl.lower():
             cast = self.get(typl, what)
             elements = cast.support
-            VARSORS = cast.values
-            VARNAMES = cast.function
-            vtype = what['vars'].split(':')[1]
+            varsors = cast.values
+            varnames = cast.function
 
-            valout = draw_history_lines(self.plt, self.ax, what['deco'],
-                                        elements, VARNAMES, VARSORS)
+            valout = draw_history_lines(self.plt, self.axes, what['deco'],
+                                        elements, varnames, varsors)
             x_0, y_0, line_tempo = valout
             if isinstance(line_tempo, list):
                 for elem in line_tempo:
@@ -165,10 +163,10 @@ class Figure1D(Caster):
         elif what['type'].split(':')[1] == 'v-section' or 'csv' in typl.lower():
             cast = self.get(typl, what)
             try:  # if instance unit exist
-                valout = drawPolylineLines(self.plt, self.ax,
-                                           what['deco'],
-                                           (cast.unit, cast.support),
-                                           (cast.function, cast.values))
+                valout = draw_polyline_lines(self.plt, self.axes,
+                                             what['deco'],
+                                             (cast.unit, cast.support),
+                                             (cast.function, cast.values))
                 x_0, y_0, line_tempo = valout
                 if isinstance(line_tempo, list):
                     for elem in line_tempo:
@@ -188,7 +186,7 @@ class Figure1D(Caster):
                                                np.max(x_0)),
                                            max(self.dpar["roi"][0][3],
                                                np.max(y_0))]
-            except:
+            except Exception:
                 dim = len(cast.values.shape)
                 fct = ['v-section']
                 if dim > 1:
@@ -200,10 +198,10 @@ class Figure1D(Caster):
                 if dim > 3:
                     fct.append(
                         [str(ilay) for ilay in range(cast.values.shape[2])])
-                valout = drawPolylineLines(self.plt, self.ax,
-                                           what['deco'],
-                                           ('unit', cast.support),
-                                           (fct, cast.values))
+                valout = draw_polyline_lines(self.plt, self.axes,
+                                             what['deco'],
+                                             ('unit', cast.support),
+                                             (fct, cast.values))
                 x_0, y_0, line_tempo = valout
                 if isinstance(line_tempo, list):
                     for elem in line_tempo:
@@ -225,13 +223,13 @@ class Figure1D(Caster):
                                                np.max(y_0))]
 
         # ~~> unkonwn
-        else:  # TODO: raise exception
+        else:
             raise Exception('... do not know how to draw to this format: '
                             '{}'.format(typl))
 
         if self.lines is not None:
-            self.axe.paramLegend['legend']['val'] = self.lines
-        self.axe.set_param(self.ax[0])
+            self.axe.param_legend['legend']['val'] = self.lines
+        self.axe.set_param(self.axes[0])
 
     def show(self):
         """
@@ -245,27 +243,27 @@ class Figure1D(Caster):
     def save(self, file_name):
         """
         Export a graphic in a image
-        @param fileName:
+        @param file_name:
         @return:
         """
 
         deco(self.plt, self.upar, self.dpar)
         try:
             stat(path.split(file_name)[0])
-        except:
+        except OSError:
             mkdir(path.split(file_name)[0])
 
         # Before saving the image, check if the user want to apply a ratio for
         # the axes.
-        for ax in self.ax:
+        for axe in self.axes:
             if self.x_ratio is not None:
-                locs = ax.get_xticks()
+                locs = axe.get_xticks()
                 label = [u'{}'.format(l / self.x_ratio) for l in locs]
-                ax.set_xticklabels(label)
+                axe.set_xticklabels(label)
             if self.y_ratio is not None:
-                locs = ax.get_yticks()
+                locs = axe.get_yticks()
                 label = [u'{}'.format(l / self.y_ratio) for l in locs]
-                ax.set_yticklabels(label)
+                axe.set_yticklabels(label)
 
-        self.plt.savefig(file_name, bbox_inches='tight') 
+        self.plt.savefig(file_name, bbox_inches='tight')
         self.plt.close()

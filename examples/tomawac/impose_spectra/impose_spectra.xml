@@ -107,9 +107,11 @@
 def compare_diff_mesh(f1,f2,t_read):
    from os import path, remove, environ, getcwd
    try:
-       from formats.SELAFIN import SELAFIN
+       from formats.selafin import Selafin as SELAFIN
+       py3 = True
    except ImportError:
        from parsers.parserSELAFIN import SELAFIN
+       py3 = False
    # read file names
    f1 = f1.split(':')
    file1Path = path.join(getcwd(),f1[0],f1[1])
@@ -119,22 +121,40 @@ def compare_diff_mesh(f1,f2,t_read):
    SerafinFile1 = SELAFIN(file1Path)
    SerafinFile2 = SELAFIN(file2Path)
    #Read mesh data 1
-   NPOIN1 = SerafinFile1.NPOIN2
-   X1 = SerafinFile1.MESHX
-   Y1 = SerafinFile1.MESHY
-   NELEM1 = SerafinFile1.NELEM2
-   IKLE1 = SerafinFile1.IKLE2
-   VarName1 = SerafinFile1.VARNAMES
-   VarUnits1 = SerafinFile1.VARUNITS
+   if py3:
+     NPOIN1 = SerafinFile1.npoin2
+     X1 = SerafinFile1.meshx
+     Y1 = SerafinFile1.meshy
+     NELEM1 = SerafinFile1.nelem2
+     IKLE1 = SerafinFile1.ikle2
+     VarName1 = SerafinFile1.varnames
+     VarUnits1 = SerafinFile1.varunits
+   else:
+     NPOIN1 = SerafinFile1.NPOIN2
+     X1 = SerafinFile1.MESHX
+     Y1 = SerafinFile1.MESHY
+     NELEM1 = SerafinFile1.NELEM2
+     IKLE1 = SerafinFile1.IKLE2
+     VarName1 = SerafinFile1.VARNAMES
+     VarUnits1 = SerafinFile1.VARUNITS
    t_series1 = SerafinFile1.tags['times']
    #Read mesh data 2
-   NPOIN2 = SerafinFile2.NPOIN2
-   X2 = SerafinFile2.MESHX
-   Y2 = SerafinFile2.MESHY
-   NELEM2 = SerafinFile2.NELEM2
-   IKLE2 = SerafinFile2.IKLE2
-   VarName2 = SerafinFile2.VARNAMES
-   VarUnits2 = SerafinFile2.VARUNITS
+   if py3:
+     NPOIN2 = SerafinFile2.npoin2
+     X2 = SerafinFile2.meshx
+     Y2 = SerafinFile2.meshy
+     NELEM2 = SerafinFile2.nelem2
+     IKLE2 = SerafinFile2.ikle2
+     VarName2 = SerafinFile2.varnames
+     VarUnits2 = SerafinFile2.varunits
+   else:
+     NPOIN2 = SerafinFile2.NPOIN2
+     X2 = SerafinFile2.MESHX
+     Y2 = SerafinFile2.MESHY
+     NELEM2 = SerafinFile2.NELEM2
+     IKLE2 = SerafinFile2.IKLE2
+     VarName2 = SerafinFile2.VARNAMES
+     VarUnits2 = SerafinFile2.VARUNITS
    t_series2 = SerafinFile2.tags['times']
    # Get time
    t_read1 = np.searchsorted(t_series1,t_series1[t_read])
@@ -162,9 +182,14 @@ def compare_diff_mesh(f1,f2,t_read):
    # compare result files
    all_diff = []
    for i1 in range(np.size(VarName1)):
-      i2 = SerafinFile2.VARNAMES.index(VarName2[i1])
-      var1 = SerafinFile1.getVALUES(t_read1)[i1,:]
-      var2 = SerafinFile2.getVALUES(t_read2)[i2,:]
+      if py3:
+        i2 = SerafinFile2.varnames.index(VarName2[i1])
+        var1 = SerafinFile1.get_values(t_read1)[i1,:]
+        var2 = SerafinFile2.get_values(t_read2)[i2,:]
+      else:
+        i2 = SerafinFile2.VARNAMES.index(VarName2[i1])
+        var1 = SerafinFile1.getVALUES(t_read1)[i1,:]
+        var2 = SerafinFile2.getVALUES(t_read2)[i2,:]
       diff = np.ones(NPOIN2,dtype=int)*np.nan
       for ip in range(NPOIN2) :
          if not(np.isnan(elem21[ip])) :
@@ -216,9 +241,11 @@ def printvar(v) :
 def compare_diff_spe(f1,f2,t_read):
    from os import path, remove, environ, getcwd
    try:
-       from formats.SELAFIN import SELAFIN
+       from formats.selafin import Selafin as SELAFIN
+       py3 = True
    except ImportError:
        from parsers.parserSELAFIN import SELAFIN
+       py3 = False
    # read file names
    if ':' in f1 :
       f1 = f1.split(':')
@@ -237,24 +264,44 @@ def compare_diff_spe(f1,f2,t_read):
    # Open serafin files
    SerafinFile1 = SELAFIN(file1Path)
    SerafinFile2 = SELAFIN(file2Path)
-   #Read mesh data 1
-   NPOIN1 = SerafinFile1.NPOIN2
-   X1 = SerafinFile1.MESHX
-   Y1 = SerafinFile1.MESHY
-   NELEM1 = SerafinFile1.NELEM2
-   IKLE1 = SerafinFile1.IKLE2
-   VarName1 = SerafinFile1.VARNAMES
-   VarUnits1 = SerafinFile1.VARUNITS
-   t_series1 = SerafinFile1.tags['times']
-   #Read mesh data 2
-   NPOIN2 = SerafinFile2.NPOIN2
-   X2 = SerafinFile2.MESHX
-   Y2 = SerafinFile2.MESHY
-   NELEM2 = SerafinFile2.NELEM2
-   IKLE2 = SerafinFile2.IKLE2
-   VarName2 = SerafinFile2.VARNAMES
-   VarUnits2 = SerafinFile2.VARUNITS
-   t_series2 = SerafinFile2.tags['times']
+   if py3:
+     #Read mesh data 1
+     NPOIN1 = SerafinFile1.npoin2
+     X1 = SerafinFile1.meshx
+     Y1 = SerafinFile1.meshy
+     NELEM1 = SerafinFile1.nelem2
+     IKLE1 = SerafinFile1.ikle2
+     VarName1 = SerafinFile1.varnames
+     VarUnits1 = SerafinFile1.varunits
+     t_series1 = SerafinFile1.tags['times']
+     #Read mesh data 2
+     NPOIN2 = SerafinFile2.npoin2
+     X2 = SerafinFile2.meshx
+     Y2 = SerafinFile2.meshy
+     NELEM2 = SerafinFile2.nelem2
+     IKLE2 = SerafinFile2.ikle2
+     VarName2 = SerafinFile2.varnames
+     VarUnits2 = SerafinFile2.varunits
+     t_series2 = SerafinFile2.tags['times']
+   else:
+     #Read mesh data 1
+     NPOIN1 = SerafinFile1.NPOIN2
+     X1 = SerafinFile1.MESHX
+     Y1 = SerafinFile1.MESHY
+     NELEM1 = SerafinFile1.NELEM2
+     IKLE1 = SerafinFile1.IKLE2
+     VarName1 = SerafinFile1.VARNAMES
+     VarUnits1 = SerafinFile1.VARUNITS
+     t_series1 = SerafinFile1.tags['times']
+     #Read mesh data 2
+     NPOIN2 = SerafinFile2.NPOIN2
+     X2 = SerafinFile2.MESHX
+     Y2 = SerafinFile2.MESHY
+     NELEM2 = SerafinFile2.NELEM2
+     IKLE2 = SerafinFile2.IKLE2
+     VarName2 = SerafinFile2.VARNAMES
+     VarUnits2 = SerafinFile2.VARUNITS
+     t_series2 = SerafinFile2.tags['times']
    # Get time
    t_read1 = np.searchsorted(t_series1,t_series1[t_read])
    t_read2 = np.searchsorted(t_series2,t_series2[t_read])
@@ -286,8 +333,12 @@ def compare_diff_spe(f1,f2,t_read):
    all_diff = []
    for i1 in range(np.size(VarName1)):
       i2 = i1
-      var1 = SerafinFile1.getVALUES(t_read1)[i1,:]
-      var2 = SerafinFile2.getVALUES(t_read2)[i2,:]
+      if py3:
+        var1 = SerafinFile1.get_values(t_read1)[i1,:]
+        var2 = SerafinFile2.get_values(t_read2)[i2,:]
+      else:
+        var1 = SerafinFile1.getVALUES(t_read1)[i1,:]
+        var2 = SerafinFile2.getVALUES(t_read2)[i2,:]
       diff = var1-var2
       all_diff.append(np.mean(diff))
       print("          - Difference for variable  %s :  %g" %
@@ -433,9 +484,11 @@ def printvar(v) :
 def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    from os import path, environ, stat, mkdir, getcwd
    try:
-       from formats.SELAFIN import SELAFIN
+       from formats.selafin import Selafin as SELAFIN
+       py3 = True
    except ImportError:
        from parsers.parserSELAFIN import SELAFIN
+       py3 = False
    import matplotlib.pyplot as plt
    # read file names
    fserafin = []
@@ -455,15 +508,26 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
    VarName = []
    VarUnits = []
    t_series = []
-   for i in range(len(fnames)) :
-      NPOIN.append(fserafin[i].NPOIN2)
-      X.append(fserafin[i].MESHX)
-      Y.append(fserafin[i].MESHY)
-      NELEM.append(fserafin[i].NELEM2)
-      IKLE.append(fserafin[i].IKLE2)
-      VarName.append(fserafin[i].VARNAMES)
-      VarUnits.append(fserafin[i].VARUNITS)
-      t_series.append(fserafin[i].tags['times'])
+   if py3:
+     for i in range(len(fnames)) :
+        NPOIN.append(fserafin[i].npoin2)
+        X.append(fserafin[i].meshx)
+        Y.append(fserafin[i].meshy)
+        NELEM.append(fserafin[i].nelem2)
+        IKLE.append(fserafin[i].ikle2)
+        VarName.append(fserafin[i].varnames)
+        VarUnits.append(fserafin[i].varunits)
+        t_series.append(fserafin[i].tags['times'])
+   else:
+     for i in range(len(fnames)) :
+        NPOIN.append(fserafin[i].NPOIN2)
+        X.append(fserafin[i].MESHX)
+        Y.append(fserafin[i].MESHY)
+        NELEM.append(fserafin[i].NELEM2)
+        IKLE.append(fserafin[i].IKLE2)
+        VarName.append(fserafin[i].VARNAMES)
+        VarUnits.append(fserafin[i].VARUNITS)
+        t_series.append(fserafin[i].tags['times'])
    # extract cross sections
    min_x = np.inf
    max_x = -np.inf
@@ -505,7 +569,10 @@ def plot_cross_sections(fnames,t_plot,y_plot,pvar):
       vp.append(np.ones([np.size(x_plot),len(pvar)],dtype=float)*np.nan)
       for ivar in range(len(pvar)) :
          iv = VarName[i].index(pvar[ivar])
-         var = fserafin[i].getVALUES(it_plot[i])[iv,:]
+         if py3:
+           var = fserafin[i].get_values(it_plot[i])[iv,:]
+         else:
+           var = fserafin[i].getVALUES(it_plot[i])[iv,:]
          for ip in range(np.size(x_plot)) :
             if not(np.isnan(p_elem[i][ip])) :
                n1 = IKLE[i][p_elem[i][ip],0]

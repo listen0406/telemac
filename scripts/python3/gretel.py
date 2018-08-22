@@ -6,14 +6,13 @@ r"""@author TELEMAC-MASCARET Consortium
 # ____/ Imports /__________________________________________________/
 #
 import sys
-from os import path, walk, environ
+from os import path
 import argparse
 # ~~> dependencies towards the root of pytel
-from config.parseConfigFile import parseConfigFile
-from config.parseConfig_RunningTELEMAC import parseConfig_RunningTELEMAC
 # ~~> dependencies towards other pytel/modules
-from execution.run import runGRETEL
-from execution.get import getGretelCmd
+from execution.run import run_gretel
+from execution.get import get_gretel_cmd
+from config import add_config_argument, update_config, CFGS
 
 
 def main():
@@ -23,25 +22,10 @@ def main():
     print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(\
             description='Run the merging step (gretel)')
-    parser.add_argument(\
-              "-c", "--configname",
-              dest='configName',
-              default="",
-              help="specify configuration name, default is randomly found in "\
-                     "the configuration file")
-    parser.add_argument(\
-              "-f", "--configfile",
-              dest='configFile',
-              default="",
-              help="specify configuration file, default is systel.cfg")
-    parser.add_argument(\
-              "-r", "--rootdir",
-              dest='rootDir',
-              default="",
-              help="specify the root, default is taken from config file")
+    parser = add_config_argument(parser)
     parser.add_argument(\
               "--input-file",
-              dest="inputFile",
+              dest="input_file",
               default='',
               help="Name of gretel parameter file (GRETEL.PAR). "\
                      "This option will surcharge all the others")
@@ -70,7 +54,7 @@ def main():
                      "default is SERAFIN")
     parser.add_argument(\
               "--bnd-file",
-              dest="bndFile",
+              dest="bnd_file",
               default='T2DCLI',
               help="Name of the boundary file")
     parser.add_argument(\
@@ -88,57 +72,20 @@ def main():
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # path to the root
-    hometel = ''
-    if 'HOMETEL' in environ:
-        hometel = environ['HOMETEL']
-    if args.rootDir == '':
-        args.rootDir = hometel
-    # user configuration name
-    usetelcfg = ''
-    if 'USETELCFG' in environ:
-        usetelcfg = environ['USETELCFG']
-    if args.configName == '':
-        args.configName = usetelcfg
-    # user configuration file
-    systelcfg = path.join(hometel, 'configs')
-    if 'SYSTELCFG' in environ:
-        systelcfg = environ['SYSTELCFG']
-    if args.configFile != '':
-        systelcfg = args.configFile
-    if path.isdir(systelcfg):
-        systelcfg = path.join(systelcfg, 'systel.cfg')
-    args.configFile = systelcfg
+    update_config(args)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-    if not path.isfile(args.configFile):
-        print('\nNot able to get to the configuration file: ' + \
-                args.configFile + '\n')
-        dircfg = path.abspath(path.dirname(args.configFile))
-        if path.isdir(dircfg):
-            print(' ... in directory: ' + dircfg + '\n ... use instead: ')
-            _, _, filenames = next(walk(dircfg))
-            for fle in filenames:
-                _, tail = path.splitext(fle)
-                if tail == '.cfg':
-                    print('    +> '+fle)
-        raise Exception('Error in configuration file')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-    cfgs = parseConfigFile(args.configFile, args.configName)
-    if 'root' not in cfgs[args.configName]:
-        cfgs[args.configName]['root'] = hometel
-    if args.rootDir != '':
-        cfgs[args.configName]['root'] = path.abspath(args.rootDir)
-    cfg = parseConfig_RunningTELEMAC(cfgs[args.configName])
+    CFGS.compute_execution_info()
 
-    if args.inputFile != "":
-        with open(args.inputFile, 'r') as f:
+    if args.input_file != "":
+        with open(args.input_file, 'r') as f:
             geo_file = f.readline().strip('\n')
             geo_file_fmt = f.readline().strip('\n')
             bnd = f.readline().strip('\n')
@@ -149,19 +96,19 @@ def main():
     else:
         geo_file = args.geo_file
         geo_file_fmt = args.geo_file_fmt
-        bnd = args.bndFile
+        bnd = args.bnd_file
         res_file = args.res_file
         res_file_fmt = args.res_file_fmt
         ncsize = args.ncsize
         nplan = args.nplan
 
     # Getting partel command from configuration
-    pbin = path.join(args.rootDir, 'builds', args.configName, 'bin')
-    grecmd = getGretelCmd(pbin, cfg)
+    pbin = path.join(args.root_dir, 'builds', args.config_name, 'bin')
+    grecmd = get_gretel_cmd(pbin, CFGS.configs[CFGS.cfgname])
     # Running paritionning
 
-    runGRETEL(grecmd, res_file, res_file_fmt, geo_file, geo_file_fmt, bnd,
-              ncsize, nplan, False)
+    run_gretel(grecmd, res_file, res_file_fmt, geo_file, geo_file_fmt, bnd,
+               ncsize, nplan, False)
 
     print('\n\nMy work is done\n\n')
     sys.exit(0)

@@ -13,23 +13,23 @@
 <!-- Actions based on python scripts ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    -->
    <action xref="1"
-      do="runSELAFIN.py scan r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf --core" code="exec"
-	   target="runSELAFIN.py" deprefs="r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf"
+      do="run_selafin.py scan r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf --core" code="exec"
+	   target="run_selafin.py" deprefs="r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf"
       title="Scanning double precision big-endian file"
    />
    <action xref="2"
-      do="runSELAFIN.py scan r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf --core" code="exec"
-	   target="runSELAFIN.py" deprefs="r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf"
+      do="run_selafin.py scan r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf --core" code="exec"
+	   target="run_selafin.py" deprefs="r2d_bowl_vf_gb_DoublePrecision_LittleEndian.slf"
       title="Scanning double precision little endian file"
    />
    <action xref="3"
-      do="runSELAFIN.py scan r2d_bowl_vf_gb_SinglePrecision_BigEndian.slf --core" code="exec"
-	   target="runSELAFIN.py" deprefs="r2d_bowl_vf_gb_SinglePrecision_BigEndian.slf"
+      do="run_selafin.py scan r2d_bowl_vf_gb_SinglePrecision_BigEndian.slf --core" code="exec"
+	   target="run_selafin.py" deprefs="r2d_bowl_vf_gb_SinglePrecision_BigEndian.slf"
       title="Scanning single precision big endian file"
    />
    <action xref="4"
-      do="runSELAFIN.py scan r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf --core" code="exec"
-	   target="runSELAFIN.py" deprefs="r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf"
+      do="run_selafin.py scan r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf --core" code="exec"
+	   target="run_selafin.py" deprefs="r2d_bowl_vf_gb_SinglePrecision_LittleEndian.slf"
       title="Scanning single precision little endian file"
    />
 

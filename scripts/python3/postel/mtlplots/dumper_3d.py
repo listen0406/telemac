@@ -3,8 +3,7 @@ r"""@author TELEMAC-MASCARET Consortium
       @brief
 """
 from __future__ import print_function
-import sys
-from formats.SELAFIN import SELAFIN
+from formats.selafin import Selafin
 from postel.caster import Caster
 
 class Dumper3D(Caster):
@@ -29,9 +28,9 @@ class Dumper3D(Caster):
         if self.obtype == 'slf':
             if not self.oudata:
                 # TODO: Missing file name in SELAFIN
-                self.oudata = SELAFIN()
+                self.oudata = Selafin('')
         # ~~> unkonwn
-        else: 
+        else:
             raise Exception('... do not know how to write to this format: '
                             '{}'.format(self.obtype))
 
@@ -40,4 +39,4 @@ class Dumper3D(Caster):
         @brief
         @param file_name:
         """
-        self.oudata.putContent(file_name)
+        self.oudata.put_content(file_name)

@@ -8,7 +8,6 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 from struct import unpack
 import numpy as np
 # ~~> dependencies towards other pytel/modules
@@ -23,7 +22,7 @@ def lit_header_opt(resultfile):
 
     try:
         line = resultfile.readline()
-    except:
+    except OSError:
         print("\n\nlit_header_opt: Wrong file format\n\n")
         return
 
@@ -84,8 +83,9 @@ def get_endian_from_char(input_file, nchar):
         l, _, chk = \
         unpack(endian+'i'+str(nchar)+'si', input_file.read(4+nchar+4))
     if l != chk:
-        raise Exception('... Cannot read characters from your binary file'
-                        '     +> Maybe it is the wrong file format ?'.format(str(nchar)))
+        raise Exception(\
+           '... Cannot read characters from your binary file'
+           '     +> Maybe it is the wrong file format ? {}'.format(str(nchar)))
     input_file.seek(pointer)
     return endian
 
@@ -157,7 +157,7 @@ def lit_res_rub(fle):
                                         res_file.read(nsto1 * 4)))
                 res_file.seek(4, 1)
                 valvar_dep.append(varlu)
-        except:
+        except OSError:
             break
 
     res_file.close()

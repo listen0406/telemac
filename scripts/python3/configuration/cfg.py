@@ -3,15 +3,13 @@ Contains the class for configuration
 """
 
 import re
-from os import environ, walk, path
-import sys
+from os import environ, walk, path, remove
 import configparser
-from utils.messages import  filterMessage
-from os import path, remove
-from configuration.config_tools import getFolders_ModulesTELEMAC, \
-    getTAGs, addEXTERNALs, getEXTERNALs, parseUserModules, \
-    getFiles_ValidationTELEMAC, parseValidationRanks
-from utils.files import removeDirectories
+from utils.messages import  filter_message
+from configuration.config_tools import get_folders_modules_telemac, \
+    get_tags, add_externals, get_externals, parse_user_modules, \
+    get_files_validation_telemac
+from utils.files import remove_directories
 from socket import gethostname
 
 class Config(object):
@@ -36,8 +34,8 @@ class Config(object):
         try:
             cfgfile.read(self.cfg_file, encoding='utf-8')
         except configparser.Error as xcpt:
-            raise Exception([filterMessage(
-                {'cfg_name': 'getConfigs',
+            raise Exception([filter_message(
+                {'name': 'read_cfg',
                  'msg': ' Error while reading {}'.format(self.cfg_file)},
                 xcpt, bypass)])
         # ~~ Read Config Names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,20 +135,23 @@ class Config(object):
                            cfg[cfgkey]\
                            .replace(k, environ[key])
                     else:
-                        print('... Could not find your special key '+k+' in key '
+                        print('... Could not find your special key '+k+
+                              ' in key '
                               + cfgkey + ' of configuration ' + cfgname)
             # Setting root key if not defined
             if 'root' not in cfg:
-                cfg['root'] = root_dir
+                cfg['root'] = path.normpath(root_dir)
             if cfg['root'] == '':
-                cfg['root'] = root_dir
+                cfg['root'] = path.normpath(root_dir)
+            else:
+                cfg['root'] = path.normpath(cfg['root'])
             # Setting root key if not defined
             if 'pytel' not in cfg:
                 cfg['pytel'] = python_dir
             if cfg['pytel'] == '':
                 cfg['pytel'] = python_dir
 
-    def getConfigKey(self, key, there=False, empty=False):
+    def get_config_key(self, key, there=False, empty=False):
         """
         Get the value of a key from the config cfg. Further, test if
         the key is there and if it is empty -- Return the value
@@ -164,11 +165,13 @@ class Config(object):
         cfg = self.configs[self.cfgname]
         # ~~ Get the root of the System ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if there and key not in cfg:
-            raise Exception('\nKey {} required in configuration '
-                            '(or on the command line as an option) \n'.format(key))
+            raise Exception(\
+                    '\nKey {} required in configuration '
+                    '(or on the command line as an option) \n'.format(key))
         if empty and cfg[key] == '':
-            raise Exception('\nKey {} required non empty field '
-                            '(or on the command line as an option) \n'.format(key))
+            raise Exception(\
+                    '\nKey {} required non empty field '
+                    '(or on the command line as an option) \n'.format(key))
         return cfg.get(key, '')
 
     def get_root(self):
@@ -198,7 +201,7 @@ class Config(object):
         @param cfgname (string) Name of the configuration
         """
         self.configs[self.cfgname]['ZIPPER'] = \
-                self.getConfigKey('sfx_zip', there=True)[1:]
+                self.get_config_key('sfx_zip', there=True)[1:]
 
 
     def compute_modules_info(self, rescan=False, bypass=False, add_odd=False):
@@ -223,7 +226,8 @@ class Config(object):
         #
         cfg = self.configs[self.cfgname]
 
-        modules, to_del = getFolders_ModulesTELEMAC(cfg['root'], rescan, bypass)
+        modules, to_del = get_folders_modules_telemac(cfg['root'], rescan,
+                                                      bypass)
         cfg['MODULES'] = modules
         #  ... at this stage, you may not have found any or all cmdf files, and
         #  thus not know yet about the tags.
@@ -236,7 +240,7 @@ class Config(object):
             #  the main would be incomplete and dependent on the compilation of
             #  the add ones.
             #
-            tags, modules = getTAGs('tag', cfg, cfg['MODULES'])
+            tags, modules = get_tags('tag', cfg, cfg['MODULES'])
             cfg['ODDONES'] = tags
             cfg['MODULES'].update(modules)
             #
@@ -245,12 +249,12 @@ class Config(object):
             #  options. The main program requires this additional tree to be
             #  complete, and therefore linked here as external.
             #
-            adds, modules = getTAGs('add', cfg, cfg['MODULES'])
+            adds, modules = get_tags('add', cfg, cfg['MODULES'])
             cfg['ADDONES'] = adds
             cfg['MODULES'].update(modules)
             #  ... at this stage, you still do not know where are the files
-            #  referred to in the tags even thouh getFolders_ModulesTELEMAC()
-            #  has listed all on the system. Later on parserFortran() will be
+            #  referred to in the tags even thouh get_folders_modules_telemac()
+            #  has listed all on the system. Later on parser_fortran() will be
             #  going through that.
         return to_del
 
@@ -264,7 +268,7 @@ class Config(object):
         cfg['TRACE'] = {}
         for k in cfg:
             if k[0:4] in ['root', 'libs']:
-                get = self.getConfigKey(k)
+                get = self.get_config_key(k)
                 if get != '':
                     cfg['TRACE'][k] = get
 
@@ -277,12 +281,12 @@ class Config(object):
 
         cfg['SYSTEM'] = {}
         system = cfg['SYSTEM']
-        system['sfx_obj'] = self.getConfigKey('sfx_obj', there=True).lower()
-        system['sfx_exe'] = self.getConfigKey('sfx_exe', there=True).lower()
-        system['sfx_lib'] = self.getConfigKey('sfx_lib', there=True).lower()
-        system['sfx_mod'] = self.getConfigKey('sfx_mod', there=True).lower()
-        system['sfx_pyf'] = self.getConfigKey('sfx_pyf').lower()
-        system['sfx_pyd'] = self.getConfigKey('sfx_pyd').lower()
+        system['sfx_obj'] = self.get_config_key('sfx_obj', there=True).lower()
+        system['sfx_exe'] = self.get_config_key('sfx_exe', there=True).lower()
+        system['sfx_lib'] = self.get_config_key('sfx_lib', there=True).lower()
+        system['sfx_mod'] = self.get_config_key('sfx_mod', there=True).lower()
+        system['sfx_pyf'] = self.get_config_key('sfx_pyf').lower()
+        system['sfx_pyd'] = self.get_config_key('sfx_pyd').lower()
 
     def compute_compilation_info(self, rescan=False, bypass=False):
         """
@@ -308,14 +312,14 @@ class Config(object):
         #  specific external includes for all or each module
         for mod in cfg['MODULES']:
             for ext in ['mods', 'incs', 'libs']:
-                externals = addEXTERNALs(cfg, ext, mod)\
+                externals = add_externals(cfg, ext, mod)\
                             .replace('<root>', cfg['root'])
                 cfg['MODULES'][mod][ext] = externals
         # Get cmd_obj: ... cmd_lib: ... cmd_exe: ...
         # the compiler dependent command lines to create obj, lib and exe
         for mod in cfg['MODULES']:
             for ext in ['obj', 'lib', 'exe', 'pyf', 'pyd']:
-                externals = getEXTERNALs(cfg, ext, mod)\
+                externals = get_externals(cfg, ext, mod)\
                          .replace('<root>', cfg['root'])
                 cfg['MODULES'][mod]['x'+ext] = externals
 
@@ -326,7 +330,7 @@ class Config(object):
         #  and in which 'clean' means a rebuild of the obj, lib and exe
         #  and Get options: for the switches such as parallel, openmi, mumps,
         #  etc.
-        get, tbr = parseUserModules(cfg, cfg['MODULES'])
+        get, tbr = parse_user_modules(cfg, cfg['MODULES'])
         get = get.split()
         #  Add extra modules for special effects as priority items (insert(0,))
         #  where can be passive, for instance
@@ -434,14 +438,14 @@ class Config(object):
         """
         cfg_dir = path.join(self.configs[cfgname]['root'], 'builds', cfgname)
         if path.exists(cfg_dir):
-            removeDirectories(cfg_dir)
+            remove_directories(cfg_dir)
             print('\n    +> build deleted!')
         else:
             print('\n ... Found no build to delete!')
 
     def compute_compact_info(self):
         """
-        Extract information for compactTelemac
+        Extract information for compactTELEMAC
         """
         self.compute_modules_info()
 
@@ -467,27 +471,16 @@ class Config(object):
         # specific external includes for all or each module
         for mod in cfg['MODULES']:
             cfg['MODULES'][mod].update(\
-                {'mods': addEXTERNALs(cfg, 'mods', mod)\
+                {'mods': add_externals(cfg, 'mods', mod)\
                          .replace('<root>', cfg['root'])})
             cfg['MODULES'][mod].update(\
-                {'incs': addEXTERNALs(cfg, 'incs', mod)\
+                {'incs': add_externals(cfg, 'incs', mod)\
                          .replace('<root>', cfg['root'])})
             cfg['MODULES'][mod].update(\
-                {'libs': addEXTERNALs(cfg, 'libs', mod)\
+                {'libs': add_externals(cfg, 'libs', mod)\
                          .replace('<root>', cfg['root'])})
 
         cfg['VALIDATION'] = {}
-        # Get ranks: user list of ranks to filter the list of validation cases
-        # in which 'all' means all possible ranks,
-        # in which '<n' means all ranks less than n,
-        # in which 'n' means all ranks equal to n,
-        # in which '>n' means all ranks greater than n,
-        # where 'n', '>n', and '<n' can be combined if necessary
-        # TODO: val_ranks not used
-        if 'val_rank' not in cfg:
-            val_ranks = range(10)
-        else:
-            val_ranks = parseValidationRanks(cfg['val_rank'])
         # Get validation: user list of module and there associated directories
         # in which 'system' means all existing modules,
         # and in which 'update' means a continuation,
@@ -504,7 +497,7 @@ class Config(object):
             val_root = cfg['val_root'].replace('<root>', cfg['root'])
 
         _, examples, _ = next(walk(val_root))
-        get, tbr = parseUserModules(cfg, cfg['MODULES'])
+        get, tbr = parse_user_modules(cfg, cfg['MODULES'])
         cfg['REBUILD'] = tbr
         # Removing specials module if we are not in system or if they are
         # not explicitly given
@@ -528,7 +521,7 @@ class Config(object):
                 examples.remove('mascaret')
         for mod in examples:
             val_dir = path.join(val_root, mod)
-            val_mod = getFiles_ValidationTELEMAC(val_dir)
+            val_mod = get_files_validation_telemac(val_dir)
             if val_mod != {}:
                 cfg['VALIDATION'].update(\
                      {mod: {'path': path.realpath(val_dir)}})
@@ -553,19 +546,21 @@ class Config(object):
         """
         cfg = self.configs[self.cfgname]
         # Get destination doxydocs: ...
-        self.getConfigKey('doxydocs', there=True, empty=True)
+        self.get_config_key('doxydocs', there=True, empty=True)
         # Get doxygen command: ...
-        self.getConfigKey('cmd_doxygen', there=True, empty=True)
+        self.get_config_key('cmd_doxygen', there=True, empty=True)
 
         self.compute_modules_info()
 
         cfg['COMPILER'] = {}
         # Get modules: user list of module
         # in which 'system' means all existing modules,
-        # and in which 'update' means an update only of the source files and tags
+        # and in which 'update' means an update only of the source files and
+        # tags
         # and in which 'clean' means a rebuild of all source files and tags
-        # and Get options: for the switches such as parallel, openmi, mumps, etc.
-        get, tbr = parseUserModules(cfg, cfg['MODULES'])
+        # and Get options: for the switches such as parallel, openmi, mumps,
+        # etc.
+        get, tbr = parse_user_modules(cfg, cfg['MODULES'])
         cfg['COMPILER'].update({'MODULES': get.split()})
         cfg['COMPILER'].update({'REBUILD': tbr})
         for mod in get.split():

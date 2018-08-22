@@ -10,6 +10,7 @@ Please notice:
         mpl.use('Agg')
 
 """
+from __future__ import print_function
 import matplotlib as mpl
 mpl.use('Agg')
 from os import getcwd,path,sep
@@ -33,19 +34,21 @@ for i in range(len(pathsplit)):
     if len(pathsplit[i]) > 0:
         pytelpath = path.join(pytelpath,pathsplit[i])
 
-pytelpath = path.join(pytelpath,'scripts','python27')
-sys.path.append(pytelpath)
-
-#hardcoded workarround for paths
-sys.path.append("/lustre/sw/apps/telemac/arrowana/scripts/python27")
+PY3 = sys.version_info[0] == 3
+if PY3:
+    pytelpath = path.join(pytelpath,'scripts','python3')
+    sys.path.append(pytelpath)
+else:
+    pytelpath = path.join(pytelpath,'scripts','python27')
+    sys.path.insert(0, pytelpath)
 
 ################################################################################
 #####    Dependencies towards other pytel/modules                     ##########
 ################################################################################
 
-try:
-    from formats.SELAFIN import SELAFIN
-except ImportError:
+if PY3:
+    from formats.selafin import Selafin as SELAFIN
+else:
     from parsers.parserSELAFIN import SELAFIN
 
 __authors__="Rebekka Kopmann, Leopold Stadler"
@@ -56,73 +59,82 @@ __version__ = "1.0"
 
 def getPositionOfVariable(varnames,searchName):
 
-   for i,name in enumerate(varnames):
+    for i,name in enumerate(varnames):
       if name.strip() == searchName:
          return i
 
-   print "Exit Variable %s not found in varnames" %(searchName)
-   sys.exit()
+    print("Exit Variable %s not found in varnames" %(searchName))
+    sys.exit()
 
-   return
+    return
 
 if __name__ == "__main__":
 
-   print "debug",getcwd()
-
-   if len(sys.argv) < 2:
+    if len(sys.argv) < 2:
       sys.exit("No arguments please give an input file and outputname")
 
-   #########################################################################
-   #
-   # factor is used for scaling (evolution/h0_factor = evolutionCut)
-   # See the paper of Yen et al. 1995
-   #########################################################################
+    #########################################################################
+    #
+    # factor is used for scaling (evolution/h0_factor = evolutionCut)
+    # See the paper of Yen et al. 1995
+    #########################################################################
 
-   selafinfile = sys.argv[1]
-   slf = SELAFIN(selafinfile)
-   mesh = np.array(slf.IKLE3)
-   triang = tri.Triangulation(slf.MESHX,slf.MESHY,mesh)
-   timePos = len(slf.tags["times"]) -1
+    selafinfile = sys.argv[1]
+    slf = SELAFIN(selafinfile)
+    if PY3:
+        mesh = np.array(slf.ikle3)
+        meshx = slf.meshx
+        meshy = slf.meshy
+    else:
+        mesh = np.array(slf.IKLE3)
+        meshx = slf.MESHX
+        meshy = slf.MESHY
+    triang = tri.Triangulation(meshx,meshy,mesh)
+    timePos = len(slf.tags["times"]) -1
 
-   values = slf.getVALUES(timePos)
-   varPos = getPositionOfVariable(slf.VARNAMES,'MEAN DIAMETER M')
-   evolution = values[varPos]
-   evolution_interpolator = tri.LinearTriInterpolator(triang,evolution)
+    if PY3:
+        values = slf.get_values(timePos)
+        varPos = getPositionOfVariable(slf.varnames,'MEAN DIAMETER M')
+    else:
+        values = slf.getVALUES(timePos)
+        varPos = getPositionOfVariable(slf.VARNAMES,'MEAN DIAMETER M')
+    evolution = values[varPos]
+    evolution_interpolator = tri.LinearTriInterpolator(triang,evolution)
 
-   #########################################################################
-   #
-   # Read the reference file
-   #
-   #########################################################################
+    #########################################################################
+    #
+    # Read the reference file
+    #
+    #########################################################################
 
-   #load profile 90
-   # simulation must be multiplied by 1000 for mm
-   data_profile_90 =  np.genfromtxt("yen_90profilexy-dm.dat",names=["x","y","z"])
-   profileRef90X = data_profile_90["x"]
-   profileRef90Y = data_profile_90["y"]
-   profileRef90Z = data_profile_90["z"]
-   evolutionCut_90 = evolution_interpolator.__call__(profileRef90X,profileRef90Y)*1000
+    #load profile 90
+    # simulation must be multiplied by 1000 for mm
+    data_profile_90 =  np.genfromtxt("yen_90profilexy-dm.dat",names=["x","y","z"])
+    profileRef90X = data_profile_90["x"]
+    profileRef90Y = data_profile_90["y"]
+    profileRef90Z = data_profile_90["z"]
+    evolutionCut_90 = evolution_interpolator.__call__(profileRef90X,profileRef90Y)*1000
 
-   distance_profile_90 = profileRef90Y - 46.1371
+    distance_profile_90 = profileRef90Y - 46.1371
 
-   #########################################################################
-   #
-   # Plot with matplotlib
-   #
-   #########################################################################
+    #########################################################################
+    #
+    # Plot with matplotlib
+    #
+    #########################################################################
 
-   #plot 90
-   plt.plot(distance_profile_90, profileRef90Z, "o-",color="darkorange", label = "Reference")
-   plt.plot(distance_profile_90, evolutionCut_90,"<--",color="green", label = "Simulation")
-   plt.xlabel("Distance [m]")
-   plt.ylabel("Mean diameter [mm]")
-   plt.grid()
-   plt.xlim([0.0,1.0])
-   plt.legend()
-   title = sys.argv[2] +"_90"
-   plt.title(title)
-   plt.savefig(title + ".pdf")
-   plt.savefig(title + ".png")
-   plt.clf()
+    #plot 90
+    plt.plot(distance_profile_90, profileRef90Z, "o-",color="darkorange", label = "Reference")
+    plt.plot(distance_profile_90, evolutionCut_90,"<--",color="green", label = "Simulation")
+    plt.xlabel("Distance [m]")
+    plt.ylabel("Mean diameter [mm]")
+    plt.grid()
+    plt.xlim([0.0,1.0])
+    plt.legend()
+    title = sys.argv[2] +"_90"
+    plt.title(title)
+    plt.savefig(title + ".pdf")
+    plt.savefig(title + ".png")
+    plt.clf()
 
 

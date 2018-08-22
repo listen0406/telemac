@@ -55,12 +55,12 @@ except AttributeError:  # output does not support isatty()
 
 class UnknownLength(object):
     """
-        This is an element of ProgressBar formatting.
-        The ProgressBar object will call it's update value when an update
-            is needed. It's size may change between call, but the results will
-            not be good if the size changes drastically and repeatedly.
-            @param nothing
-            @retrun nothing
+    This is an element of ProgressBar formatting.
+    The ProgressBar object will call it's update value when an update
+        is needed. It's size may change between call, but the results will
+        not be good if the size changes drastically and repeatedly.
+        @param nothing
+        @retrun nothing
     """
 
     pass
@@ -181,17 +181,12 @@ class FileTransferSpeed(ProgressBarWidget):
             spd /= 1000
 
         return self.fmt % (spd, u+'/s')
-        # return self.format % (scaled, self.prefixes[power], self.unit)
-
-
 
 
 class RotatingMarker(ProgressBarWidget):
     """
         A rotating marker for filling the bar of progress.
     """
-    # class RotatingMarker(Widget):
-    #   __slots__ = ('markers', 'curmark')
 
     def __init__(self, markers='|/-\\'):
         """
@@ -231,12 +226,12 @@ class Percentage(ProgressBarWidget):
 
 class Bar(ProgressBarWidgetHFill):
     """
-        The bar of progress. It will strech to fill the line.
-            marker - string or updatable object to use as a marker
-            left - string or updatable object to use as a left border
-            right - string or updatable object to use as a right border
-            fill - character to use for the empty part of the progress bar
-            fill_left - whether to fill from the left or the right
+    The bar of progress. It will strech to fill the line.
+        marker - string or updatable object to use as a marker
+        left - string or updatable object to use as a left border
+        right - string or updatable object to use as a right border
+        fill - character to use for the empty part of the progress bar
+        fill_left - whether to fill from the left or the right
     """
 
     def __init__(self, marker='#', left='|', right='|'):
@@ -256,11 +251,7 @@ class Bar(ProgressBarWidgetHFill):
         @param pbar(object) ProgressBar object
         @return marker( basestring or string)
         """
-        found = False
-        try:
-            found = isinstance(self.marker, basestring)
-        except Exception:
-            found = isinstance(self.marker, str)
+        found = isinstance(self.marker, str)
         if found:
             return self.marker
         else:
@@ -277,8 +268,8 @@ class Bar(ProgressBarWidgetHFill):
         cwidth = width - len(self.left) - len(self.right)
         marked_width = int(percent * cwidth / 100)
         m = self._format_marker(pbar)
-        bar = (self.left + (m*marked_width).ljust(cwidth) + self.right)
-        return bar
+        ibar = (self.left + (m*marked_width).ljust(cwidth) + self.right)
+        return ibar
 
 class ReverseBar(Bar):
     """
@@ -295,14 +286,14 @@ class ReverseBar(Bar):
         cwidth = width - len(self.left) - len(self.right)
         marked_width = int(percent * cwidth / 100)
         m = self._format_marker(pbar)
-        bar = (self.left + (m*marked_width).rjust(cwidth) + self.right)
-        return bar
+        ibar = (self.left + (m*marked_width).rjust(cwidth) + self.right)
+        return ibar
 
 
-default_widgets = [Bar(marker='\\', left='[', right=']'), ' ', Percentage(),
+DEFAULT_WIDGETS = [Bar(marker='\\', left='[', right=']'), ' ', Percentage(),
                    ' ', ETA()]
 
-default_subwidgets = [Bar(marker='.', left='[', right=']')]
+DEFAULT_SUBWIDGETS = [Bar(marker='.', left='[', right=']')]
 
 
 class ProgressBar(object):
@@ -342,12 +333,12 @@ class ProgressBar(object):
              - percentage(): progress in percent [0..100]
     """
 
-    def __init__(self, maxval=100, widgets=default_widgets, term_width=None,
-                 fd=sys.stderr):
+    def __init__(self, maxval=100, widgets=DEFAULT_WIDGETS, term_width=None,
+                 f_d=sys.stderr):
         assert maxval > 0
         self.maxval = maxval
         self.widgets = widgets
-        self.fd = fd
+        self.f_d = f_d
         self.signal_set = False
         self.term_width = 79
         if term_width is None:
@@ -376,7 +367,7 @@ class ProgressBar(object):
         return self.currval*100.0 / self.maxval
 
     def _format_widgets(self):
-        r = []
+        res = []
         hfill_inds = []
         num_hfill = 0
         currwidth = 0
@@ -387,20 +378,20 @@ class ProgressBar(object):
             except Exception:
                 found = isinstance(w, str)
             if isinstance(w, ProgressBarWidgetHFill):
-                r.append(w)
+                res.append(w)
                 hfill_inds.append(i)
                 num_hfill += 1
             elif found:
-                r.append(w)
+                res.append(w)
                 currwidth += len(w)
             else:
                 weval = w.update(self)
                 currwidth += len(weval)
-                r.append(weval)
-        for iw in hfill_inds:
-            r[iw] = r[iw].update(self,
-                    int((self.term_width-currwidth)/num_hfill))
-        return r
+                res.append(weval)
+        for i_w in hfill_inds:
+            res[i_w] = res[i_w].update(\
+                    self, int((self.term_width-currwidth)/num_hfill))
+        return res
 
     def _format_line(self):
         return ''.join(self._format_widgets()).ljust(self.term_width)
@@ -420,25 +411,25 @@ class ProgressBar(object):
         self.prev_percentage = self.percentage()
         if not HIDE_DEFAULT:
             if value != self.maxval:
-                self.fd.write(self._format_line() + carriage)
+                self.f_d.write(self._format_line() + carriage)
             else:
                 self.finished = True
                 # /!\ remove the progress bar from display
-                self.fd.write(' '*79+'\r')
+                self.f_d.write(' '*79+'\r')
 
-    def write(self, str, value):
+    def write(self, string, value):
         "Move the progress bar along."
-        self.fd.write(' '*79+'\r')
-        self.fd.write(str+'\n')
+        self.f_d.write(' '*79+'\r')
+        self.f_d.write(string+'\n')
         if not self.start_time:
             self.start_time = time.time()
         self.seconds_elapsed = time.time() - self.start_time
         self.prev_percentage = self.percentage()
         if value != self.maxval:
-            self.fd.write(self._format_line() + '\r')
+            self.f_d.write(self._format_line() + '\r')
         else:
             self.finished = True
-            self.fd.write(' '*79+'\r')
+            self.f_d.write(' '*79+'\r')
             # /!\ remove the progress bar from display
 
     def trace(self):
@@ -447,7 +438,7 @@ class ProgressBar(object):
             to the next line.
         """
         if self.currval > 0:
-            self.fd.write(self._format_line() + '\n')
+            self.f_d.write(self._format_line() + '\n')
 
     def start(self):
         # ~~> Start measuring time, and prints the bar at 0%.
@@ -464,7 +455,7 @@ class ProgressBar(object):
 class SubProgressBar(ProgressBar):
 
     def __init__(self, maxval=100):
-        ProgressBar.__init__(self, maxval=maxval, widgets=default_subwidgets)
+        ProgressBar.__init__(self, maxval=maxval, widgets=DEFAULT_SUBWIDGETS)
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/

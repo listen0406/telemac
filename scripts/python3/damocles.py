@@ -15,8 +15,8 @@ from os import remove, path, mkdir, system
 from argparse import ArgumentParser
 import re
 # ~~> dependencies towards other pytel/modules
-from utils.messages import MESSAGES
-from utils.files import getFileContent
+from utils.messages import Messages
+from utils.files import get_file_content
 from config import add_config_argument, update_config, CFGS
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -154,17 +154,17 @@ def run_damocles(exe_path, parame_file, log_file=''):
     if not path.exists(exe_path):
         raise Exception("You need to compile damocles to use it...")
     # Run Fortran program
-    mes = MESSAGES(size=10)
+    mes = Messages(size=10)
     try:
         if log_file == '':
             print("%s < %s " % (exe_path, parame_file))
-            _, code = mes.runCmd("%s < %s" % (exe_path, parame_file), False)
+            _, code = mes.run_cmd("%s < %s" % (exe_path, parame_file), False)
         else:
             print("%s < %s > %s" % (exe_path, parame_file, log_file))
-            _, code = mes.runCmd("%s < %s > %s" % (exe_path,
-                                                   parame_file,
-                                                   log_file),
-                                 False)
+            _, code = mes.run_cmd("%s < %s > %s" % (exe_path,
+                                                    parame_file,
+                                                    log_file),
+                                  False)
     except OSError as exc:
         raise Exception(exc.strerror)
     if code != 0:
@@ -172,7 +172,7 @@ def run_damocles(exe_path, parame_file, log_file=''):
               {'name':'damocles',
                'msg':'Could not execute damocles'\
                      +'\n\nHere is the log:\n'
-                     +'\n'.join(getFileContent(log_file))
+                     +'\n'.join(get_file_content(log_file))
               }])
 
 def gen_dump(exe_path, input_dict, output_dict):

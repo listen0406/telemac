@@ -7,12 +7,12 @@ r"""@author Sebastien E. Bourban and Noemie Durand
 #
 import configparser
 from os import sep
-from utils.messages import filterMessage
-from utils.files import putFileContent
+from utils.messages import filter_message
+from utils.files import put_file_content
 # _____                  ___________________________________________
 # ____/ General Toolbox /__________________________________________/
 #
-def getScanContent(fle, root, bypass):
+def get_scan_content(fle, root, bypass):
     """
      Title: Parser of the cmdf file.
      brief :File names and path are neutrally separated with the | separator.
@@ -44,8 +44,8 @@ def getScanContent(fle, root, bypass):
          bief.f
          ...
          the list of files included in the tree fo calls that are in the path,
-         noting the indent with one file per line, and that file names could also
-         include subdirectory path, relative to the common path location
+         noting the indent with one file per line, and that file names could
+         also include subdirectory path, relative to the common path location
     @param fle(string) name of the cmdf file (with its path) to be parsed
     @param root(string) root of the system to replace reference to <root>
     @param bypass(boolean) whether exception raised should be bypassed or not
@@ -61,18 +61,18 @@ def getScanContent(fle, root, bypass):
     # ~~ Parse CMDF file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     try:
         cfgfile.read(fle)
-    except configparser.Error as e:
-        raise Exception([filterMessage(
-            {'name': 'getScanContent',
+    except configparser.Error as excpt:
+        raise Exception([filter_message(
+            {'name': 'get_scan_content',
              'msg': 'Could not read the required parameters in the'
                     ' cmdf-scan file: ' + fle +
                     '\n     ... you may have to use the --rescan option'},
-            e, bypass)])
+            excpt, bypass)])
 
     # ~~ Interpret [general] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'general' not in cfgfile:
         raise Exception(
-            {'name': 'getScanContent',
+            {'name': 'get_scan_content',
              'msg': 'Could not find the general section in the '
                     'cmdf-scan file: ' + fle})
     else:
@@ -80,27 +80,27 @@ def getScanContent(fle, root, bypass):
 
     # ~~> mandatory keys
     if 'liborder' not in general:
-        raise Exception([{'name': 'getScanContent',
+        raise Exception([{'name': 'get_scan_content',
                           'msg': 'Could not find the key liborder in the '
                                  'general section of the cmdf-scan file:' + \
                                  fle}])
     general['liborder'] = general['liborder'].split()
 
     if 'path' not in general:
-        raise Exception([{'name': 'getScanContent',
+        raise Exception([{'name': 'get_scan_content',
                           'msg': 'Could not find the key path in the '
                                  'general section of the cmdf-scan file:' +
                                  fle}])
     general['path'] = general['path'].replace('<root>', root).replace('|', sep)
 
     if 'module' not in general:
-        raise Exception([{'name': 'getScanContent',
+        raise Exception([{'name': 'get_scan_content',
                           'msg': 'Could not find the key module in the '
                                  'general section of the cmdf-scan file:' +
                                  fle}])
 
     if 'name' not in general:
-        raise Exception([{'name': 'getScanContent',
+        raise Exception([{'name': 'get_scan_content',
                           'msg': 'Could not find the key name in the '
                                  'general section of the cmdf-scan file:' +
                                  fle}])
@@ -115,7 +115,7 @@ def getScanContent(fle, root, bypass):
             continue
         # ~~> lib has to be in liborder
         if lib not in content['general']['liborder']:
-            raise Exception([{'name': 'getScanContent',
+            raise Exception([{'name': 'get_scan_content',
                               'msg': 'Found a section not in the [general] '
                                      'liborder key ' + lib +
                                      ' of the cmdf-scan file:' + fle}])
@@ -124,7 +124,7 @@ def getScanContent(fle, root, bypass):
         # ~~> ... of which path (may include <root> and | separators)
         if 'path' not in content[lib]:
             raise Exception([{\
-                'name': 'getScanContent',
+                'name': 'get_scan_content',
                 'msg': 'Could not find the key path in the section '
                        + lib + ' of the cmdf-scan file:' + fle}])
         content[lib]['path'] = content[lib]['path'].replace('<root>', root) \
@@ -132,7 +132,7 @@ def getScanContent(fle, root, bypass):
         # ~~> ... and files
         if 'files' not in content[lib]:
             raise Exception([{\
-                 'name': 'getScanContent',
+                 'name': 'get_scan_content',
                  'msg': 'Could not find the key files in the section '
                         + lib + ' of the cmdf-scan file:' + fle}])
         content[lib]['files'] = content[lib]['files'].replace('\n', ' ') \
@@ -140,7 +140,7 @@ def getScanContent(fle, root, bypass):
     # ~~> last check on possibly missing libs
     for lib in content['general']['liborder']:
         if lib not in content:
-            raise Exception([{'name': 'getScanContent',
+            raise Exception([{'name': 'get_scan_content',
                               'msg': 'The reference ' + lib +
                                      ' in the [general] liborder key is not '
                                      'defined in your cmdf-scan file:' + fle}])
@@ -149,10 +149,10 @@ def getScanContent(fle, root, bypass):
     return content
 
 
-def putScanContent(fle, root, content):
+def put_scan_content(fle, root, content):
     """
          title: Writer of the cmdf file.
-         brief:See format description at getScanContent()
+         brief:See format description at get_scan_content()
          @param
          @param fle(string) name of the cmdf file (with its path) to be saved as
          @param root(sting)  root of the system to replace reference to <root>
@@ -185,6 +185,6 @@ def putScanContent(fle, root, content):
                      'files: ' + '\n  '.join(content[lib]['files']))
 
     # ~~ Store to cmdf file ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    putFileContent(fle, lines)
+    put_file_content(fle, lines)
 
     return

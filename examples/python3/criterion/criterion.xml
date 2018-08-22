@@ -103,6 +103,7 @@ def diff(a1,a2):
    <cast xref="analytical" config="oneofall" type="1d:v-section" time="[-1]" >
       <python>
 def analytics(a0):
+   import math
    x0 = a0.support
    attime = a0.function[-2]
    nbtime = len( a0.values[0] )

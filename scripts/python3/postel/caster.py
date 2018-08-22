@@ -2,32 +2,23 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
 from __future__ import print_function
-import sys
 import numpy as np
-from formats.parserCSV import CSV
+from formats.parser_csv import CSV
 from postel.parser_output import OutputFileData
-from pretel.meshes import xysLocateMesh
+from pretel.meshes import xys_locate_mesh
 from postel.mycast import get_kdtree, get_mpl_tri, split_quad_to_triangle
 from postel.mycast import what_vars_slf, what_time_slf, what_sample
 from postel.cast_selafin import CastSelafin
 from optparse import Values
-from formats.parserSELAFIN import getValuePolylineSLF
+from formats.parser_selafin import get_value_polyline_slf
 
-class Caster:
-    """
-    @brief
-    """
+class Caster():
 
     def __init__(self, caster={'object':{}, 'obdata':{}}):
         self.object = caster['object']  # refered to by file names
         self.obdata = caster['obdata']  # refered to data extracted in layers
 
     def add(self, typl, what):
-        """
-        @brief
-        @param typl:
-        @param what:
-        """
         # ~~> cast already prepared becasue .add is always called
         if typl == '':
             return
@@ -55,30 +46,21 @@ class Caster:
         # ~~> SELAFIN file
         elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower():
             slf = CastSelafin(what['file'])
-            slf.setKDTree()
-            slf.setMPLTri()
+            slf.set_kd_tree()
+            slf.set_mpl_tri()
             self.object.update({what['file']:slf})
         elif 'outrefs' in typl.lower():
             self.object.update({what['file']:what['files']})
-        else: # TODO: raise exception
-            raise Exception('... do not know how to extract from this format: {}'.format(typl))
+        else:
+            raise Exception(\
+             '... do not know how to extract from this format: {}'.format(typl))
 
     def set(self, vref, cast):
-        """
-        @brief
-        @param vref:
-        @param cast:
-        """
         if vref in self.obdata.keys():
-            raise('... cast reference already used: {}'.format(vref))
+            raise Exception('... cast reference already used: {}'.format(vref))
         self.obdata.update({vref:cast})
 
     def get(self, typl, what):
-        """
-        @brief
-        @param typl:
-        @param what:
-        """
         if typl == '':
             if what['file'] in self.obdata.keys():
                 return self.obdata[what['file']]
@@ -98,16 +80,10 @@ class Caster:
                             'from this key: {}'.format(what['type'][0:2]))
 
     def get_1d(self, typl, what):
-        """
-        @brief
-        @param typl:
-        @param what:
-        """
         obj = self.object[what['file']]
         if 'sortie' in typl.lower():
             # what['vars']: list of pairs variables:support delimited by ';'
-            #title = obj.parseNameOfStudy()
-            time, values = obj.getValueHistorySortie(what["vars"])
+            time, values = obj.get_value_history_sortie(what["vars"])
             self.obdata[what["xref"]] =\
                       Values({'type':what['type'],
                               'unit':time[0],
@@ -116,7 +92,7 @@ class Caster:
                               'values':values[0][-1]})
         elif 'csv' in typl.lower() or 'prn' in typl.lower():
             # what['vars']: list of pairs variables:support delimited by ';'
-            dist, values = obj.getColumns(what["vars"])
+            dist, values = obj.get_columns(what["vars"])
             self.obdata[what["xref"]] = \
                       Values({'type':what['type'],
                               'unit':dist[0],
@@ -127,9 +103,9 @@ class Caster:
         elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower():
             # ~~> 1D time history from 2D or 3D results
             if what['type'].split(':')[1] == 'history':
-                time, values = obj.castHistoryAtPoints(what["vars"],
-                                                       what["time"],
-                                                       what["extract"])
+                time, values = obj.cast_history_at_points(what["vars"],
+                                                          what["time"],
+                                                          what["extract"])
                 self.obdata[what["xref"]] = \
                           Values({'type':what['type'],
                                   'unit':time[0],
@@ -138,9 +114,9 @@ class Caster:
                                   'values':values[0][-1]})
             # ~~> 1D spatial profiles from 2D or 3D results
             elif what['type'].split(':')[1] == 'v-section':
-                dist, values = obj.castProfileAtPolyline(what["vars"],
-                                                         what["time"],
-                                                         what["extract"])
+                dist, values = obj.cast_profile_at_polyline(what["vars"],
+                                                            what["time"],
+                                                            what["extract"])
                 self.obdata[what["xref"]] = \
                           Values({'type':what['type'],
                                   'unit':dist[0],
@@ -162,11 +138,7 @@ class Caster:
         return self.obdata[what["xref"]]
 
     def get_2d(self, typl, what):
-        """
-        @brief
-        @param typl:
-        @param what:
-        """
+
         obj = self.object[what['file']]
 
         # /!\ WACLEO: Temporary fix because TOMAWAC's IOs names are not yet
@@ -174,21 +146,22 @@ class Caster:
         if 'WACLEO' in typl.upper() or \
            'SELAFIN' in typl.upper() or \
            'slf' in typl.lower():
-            ftype, fsize = obj.file['float']
+            _, fsize = obj.file['float']
 
             if what['type'].split(':')[1] == 'v-section':
 
                 # ~~> Extract data
-                ikle4, mesh_x, mesh_z, support3d = obj.castVMeshAtPolyline(\
+                ikle4, mesh_x, mesh_z, support3d = obj.cast_vmesh_at_polyline(\
                     what["time"], what["extract"])
                 # split each quad into triangles
                 ikle3 = split_quad_to_triangle(ikle4)
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 time = what_time_slf(what['time'], obj.tags['cores'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
-                data = getValuePolylineSLF(obj.file, obj.tags, time, support3d,
-                                           obj.NVAR, obj.NPOIN3, obj.NPLAN, myvars)
+                data = get_value_polyline_slf(obj.file, obj.tags, time,
+                                              support3d, obj.nvar, obj.npoin3,
+                                              obj.nplan, myvars)
 
                 # ~~> Possible sampling of the data
                 if what["sample"] != '':
@@ -198,16 +171,19 @@ class Caster:
                     mesh_z = []
                     ikle4 = []
                     support2d = []
-                    grids, n = what_sample(what["sample"],
+                    grids, _ = what_sample(what["sample"],
                                            [(min(supmesh_x), min(supmesh_z)),
                                             (max(supmesh_x), max(supmesh_z))])
                     for dimx, dimy, x, y in grids:
                         for xyi in np.dstack((x, y))[0]:
-                            support2d.append(xysLocateMesh(xyi, ikle3, supmesh_x,
-                                                           supmesh_z, tree, tria))
+                            support2d.append(xys_locate_mesh(\
+                                    xyi, ikle3,
+                                    supmesh_x, supmesh_z,
+                                    tree, tria))
                         ikle4.extend(([i+j*dimx, i+1+j*dimx, i+1+(j+1)*dimx,
                                        i+(j+1)*dimx] \
-                                               for j in range(dimy-1) for i in range(dimx-1)))
+                                             for j in range(dimy-1) \
+                                           for i in range(dimx-1)))
                         mesh_x.extend(x)
                         mesh_z.extend(y)
                     ikle4 = np.asarray(ikle4)
@@ -216,11 +192,11 @@ class Caster:
                     mesh_z = np.asarray(mesh_z)
 
                 # ~~> Loop on variables
-                for v, vtype in zip(myvars, vtypes):
+                for _, vtype in zip(myvars, vtypes):
 
-                    VARSORS = []
+                    varsors = []
                     for ivar in range(len(myvars[0])):
-                        VARSORS.append(np.ravel(data[ivar][0].T))
+                        varsors.append(np.ravel(data[ivar][0].T))
 
                     # ~~> Re-sampling
                     if what["sample"] != '':
@@ -232,14 +208,14 @@ class Caster:
                                             dtype=np.float64)
                         for ivar in range(len(myvars[0])):
                             for ipt in range(len(support2d)):
-                                ln, bn = support2d[ipt]
+                                l_n, b_n = support2d[ipt]
                                 data[ivar][ipt] = 0.0
                                 # /!\ node could be outside domain
-                                for inod in range(len(bn)):
-                                    if ln[inod] >= 0:
+                                for inod in range(len(b_n)):
+                                    if l_n[inod] >= 0:
                                         data[ivar][ipt] += \
-                                                 bn[inod]*VARSORS[ivar][ln[inod]]
-                        VARSORS = data
+                                             b_n[inod]*varsors[ivar][l_n[inod]]
+                        varsors = data
 
                     # ~~> Draw/Dump (multiple options possible)
                     if "wire" in vtype or "grid" in vtype:
@@ -266,25 +242,27 @@ class Caster:
                                           'unit':'map',
                                           'support':(mesh_x, mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
-                    if "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    if "arrow" in vtype or "vector" in vtype or \
+                       "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
                                           'support':(mesh_x, mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
 
             elif what['type'].split(':')[1] == 'p-section':
 
                 # ~~> Extract data
-                ikle3, mesh_x, mesh_y, zpo = obj.castHMeshAtLevels(what['extract'])
-                if obj.NDP2 == 4:
+                ikle3, mesh_x, mesh_y, _ = \
+                        obj.cast_hmesh_at_levels(what['extract'])
+                if obj.ndp2 == 4:
                     ikle3 = split_quad_to_triangle(ikle3)
                 ikle4 = ikle3
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 tree = obj.tree
                 tria = obj.neighbours
 
@@ -297,16 +275,19 @@ class Caster:
                     mesh_y = []
                     ikle4 = []
                     support2d = []
-                    grids, n = what_sample(what["sample"],
+                    grids, _ = what_sample(what["sample"],
                                            [(min(supmesh_x), min(supmesh_y)),
                                             (max(supmesh_x), max(supmesh_y))])
                     for dimx, dimy, x, y in grids:
                         for xyi in np.dstack((x, y))[0]:
-                            support2d.append(xysLocateMesh(xyi, ikle3, supmesh_x,
-                                                           supmesh_y, tree, tria))
+                            support2d.append(xys_locate_mesh(\
+                                    xyi, ikle3,
+                                    supmesh_x, supmesh_y,
+                                    tree, tria))
                         ikle4.extend(([i+j*dimx, i+1+j*dimx, i+1+(j+1)*dimx,
                                        i+(j+1)*dimx] \
-                                          for j in range(dimy-1) for i in range(dimx-1)))
+                                          for j in range(dimy-1) \
+                                         for i in range(dimx-1)))
                         mesh_x.extend(x)
                         mesh_y.extend(y)
                     ikle4 = np.asarray(ikle4)
@@ -316,12 +297,13 @@ class Caster:
 
                 # ~~> Loop on variables
                 for var in what["vars"].split(';'):
-                    v, vtype = var.split(':')
+                    vvar, vtype = var.split(':')
 
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                    # ~~> Extract variable data for only one time frame and one plane
-                    VARSORS = obj.castHValueAtLevels(v, what['time'],
-                                                     what['extract'])
+                    # ~~> Extract variable data for only one time frame and one
+                    # plane
+                    varsors = obj.cast_hvalue_at_levels(vvar, what['time'],
+                                                        what['extract'])
                     # ~~> Re-sampling
                     if support2d != []:
                         if fsize == 4:
@@ -332,14 +314,14 @@ class Caster:
                                             dtype=np.float64)
                         for ivar in range(len(myvars[0])):
                             for ipt in range(len(support2d)):
-                                ln, bn = support2d[ipt]
+                                l_n, b_n = support2d[ipt]
                                 data[ivar][ipt] = 0.0
                                 # /!\ node could be outside domain
-                                for inod in range(len(bn)):
-                                    if ln[inod] >= 0:
+                                for inod in range(len(b_n)):
+                                    if l_n[inod] >= 0:
                                         data[ivar][ipt] += \
-                                                  bn[inod]*VARSORS[ivar][ln[inod]]
-                        VARSORS = data
+                                             b_n[inod]*varsors[ivar][l_n[inod]]
+                        varsors = data
                     # ~~> Draw/Dump (multiple options possible)
                     if "wire" in vtype or "grid" in vtype:
                         self.obdata[what["xref"]] = \
@@ -365,30 +347,31 @@ class Caster:
                                           'unit':'map',
                                           'support':(mesh_x, mesh_y, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
-                    elif "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    elif "arrow" in vtype or "vector" in vtype or \
+                         "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
                                           'support':(mesh_x, mesh_y, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
                     else:
-                        print('... do not know how to draw this SELAFIN type: ' + \
-                                vtype)
+                        print('... do not know how to draw this SELAFIN type: '\
+                              + vtype)
 
             elif what['type'].split(':')[1] == '':
 
                 # ~~> Extract data
-                ikle3 = obj.IKLE3
-                mesh_x = obj.MESHX
-                mesh_y = obj.MESHY
-                if obj.NDP2 == 4:
+                ikle3 = obj.ikle3
+                mesh_x = obj.meshx
+                mesh_y = obj.meshy
+                if obj.ndp2 == 4:
                     ikle3 = split_quad_to_triangle(ikle3)
                 ikle4 = ikle3
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 tree = obj.tree
                 tria = obj.neighbours
 
@@ -401,16 +384,19 @@ class Caster:
                     mesh_y = []
                     ikle4 = []
                     support2d = []
-                    grids, n = what_sample(what["sample"],
+                    grids, _ = what_sample(what["sample"],
                                            [(min(supmesh_x), min(supmesh_y)),
                                             (max(supmesh_x), max(supmesh_y))])
                     for dimx, dimy, x, y in grids:
                         for xyi in np.dstack((x, y))[0]:
-                            support2d.append(xysLocateMesh(xyi, ikle3, supmesh_x,
-                                                           supmesh_y, tree, tria))
+                            support2d.append(xys_locate_mesh(\
+                                    xyi, ikle3,
+                                    supmesh_x, supmesh_y,
+                                    tree, tria))
                         ikle4.extend(([i+j*dimx, i+1+j*dimx, i+1+(j+1)*dimx,
                                        i+(j+1)*dimx] \
-                                       for j in range(dimy-1) for i in range(dimx-1)))
+                                        for j in range(dimy-1) \
+                                       for i in range(dimx-1)))
                         mesh_x.extend(x)
                         mesh_y.extend(y)
                     ikle4 = np.asarray(ikle4)
@@ -419,35 +405,36 @@ class Caster:
                     mesh_y = np.asarray(mesh_y)
 
                 # ~~> Loop on variables
-                varNames = []
+                var_names = []
                 for var in what["vars"].split(';'):
-                    v, vtype = var.split(':')
+                    vvar, vtype = var.split(':')
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                     # ~~> Extract variable data for only one plane
-                    VARSORS = obj.castValues(v, what['time'])
+                    varsors = obj.cast_values(vvar, what['time'])
                     # Get value of the timestep
                     time = obj.tags['times'][what_time_slf(what['time'],
                                                            obj.tags['cores'])]
-                    if v == '':
-                        varNames = obj.VARNAMES
+                    if vvar == '':
+                        var_names = obj.varnames
                     else:
-                        varNames.append(v)
+                        var_names.append(vvar)
                     # ~~> Re-sampling
                     if support2d != []:
                         if fsize == 4:
-                            data = np.zeros(VARSORS.shape, dtype=np.float32)
+                            data = np.zeros(varsors.shape, dtype=np.float32)
                         else:
-                            data = np.zeros(VARSORS.shape, dtype=np.float64)
-                        for itime in range(len(VARSORS)):
+                            data = np.zeros(varsors.shape, dtype=np.float64)
+                        for itime in range(len(varsors)):
                             for ivar in range(len(myvars[0])):
                                 for ipt in range(len(support2d)):
-                                    ln, bn = support2d[ipt]
+                                    l_n, b_n = support2d[ipt]
                                     # /!\ node could be outside domain
-                                    for inod in range(len(bn)):
-                                        if ln[inod] >= 0:
+                                    for inod in range(len(b_n)):
+                                        if l_n[inod] >= 0:
                                             data[itime][ivar][ipt] += \
-                                                      bn[inod]*VARSORS[itime][ivar][ln[inod]]
-                        VARSORS = data
+                                               b_n[inod]*\
+                                               varsors[itime][ivar][l_n[inod]]
+                        varsors = data
                     # ~~> Draw/Dump (multiple options possible)
                     if "wire" in vtype or "grid" in vtype:
                         self.obdata[what["xref"]] = \
@@ -474,55 +461,51 @@ class Caster:
                                           'unit':'map',
                                           'support':(mesh_x, mesh_y, ikle3),
                                           'function':'none',
-                                          'values':VARSORS,
+                                          'values':varsors,
                                           'names':myvars[1],
                                           'time':time})
                         return self.obdata[what["xref"]]
-                    elif "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    elif "arrow" in vtype or "vector" in vtype or \
+                         "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
                                           'support':(mesh_x, mesh_y, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
                     else:
-                        print('... do not know how to draw this SELAFIN type: ' + \
-                                vtype)
+                        print('... do not know how to draw this SELAFIN type: '\
+                              + vtype)
 
 
             # ~~> unkonwn
-            else: # TODO: raise exception
+            else:
                 print('... do not know how to do this type of extraction: ' + \
                         what['type'].split(':')[1])
 
         # ~~> unkonwn
-        else: # TODO: raise exception
+        else:
             print('... do not know how to extract from this format3: ' + typl)
 
     def get_3d(self, typl, what):
-        """
-        @brief
-        @param typl:
-        @param what:
-        """
         obj = self.object[what['file']]
 
         if 'SELAFIN' in typl.upper() or \
             'slf' in typl.lower():
-            ftype, fsize = obj.file['float']
+            _, fsize = obj.file['float']
 
             # TODO: range of plans and resample within a 2d and a 3d box.
             if what['type'].split(':')[1] == 'i-surface':
 
                 # ~~> Extract data
-                IKLE2 = obj.IKLE2
-                ikle3 = obj.IKLE3
-                mesh_x = np.tile(obj.MESHX, obj.NPLAN)
-                mesh_y = np.tile(obj.MESHY, obj.NPLAN)
+                ikle2 = obj.ikle2
+                ikle3 = obj.ikle3
+                mesh_x = np.tile(obj.meshx, obj.nplan)
+                mesh_y = np.tile(obj.meshy, obj.nplan)
                 ikle4 = ikle3
-                mesh_z = obj.castVMeshAtLevels(what["time"],
-                                               what["extract"])[3].ravel()
+                mesh_z = obj.cast_vmesh_at_levels(what["time"],
+                                                  what["extract"])[3].ravel()
                 tree = obj.tree
                 tria = obj.neighbours
 
@@ -531,28 +514,36 @@ class Caster:
                     support2d = []
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                     # ~~> Spatial 2D
-                    supmesh_x = mesh_x[0:obj.NPOIN2]
-                    supmesh_y = mesh_y[0:obj.NPOIN2]
+                    supmesh_x = mesh_x[0:obj.npoin2]
+                    supmesh_y = mesh_y[0:obj.npoin2]
                     mesh_x = []
                     mesh_y = []
                     ikle4 = []
                     support2d = []
-                    grids, plans = what_sample(what["sample"],
-                                               [(min(supmesh_x), min(supmesh_y)),
-                                                (max(supmesh_x), max(supmesh_y)),
-                                                [0, obj.NPLAN]])
+                    grids, plans = what_sample(\
+                            what["sample"],
+                            [(min(supmesh_x), min(supmesh_y)),
+                             (max(supmesh_x), max(supmesh_y)),
+                             [0, obj.nplan]])
                     if len(plans) < 2:
-                        raise Exception('... you have to have more than one plan in {}'
-                                ' for the smapling of a 3d volume'.format(what["sample"]))
+                        raise Exception(\
+                           '... you have to have more than one plan in {}'
+                           ' for the smapling of a 3d volume'\
+                           .format(what["sample"]))
 
                     for dimx, dimy, x, y in grids:
                         for xyi in np.dstack((x, y))[0]:
-                            support2d.append(xysLocateMesh(xyi, IKLE2, supmesh_x,
-                                                           supmesh_y, tree, tria))
+                            support2d.append(xys_locate_mesh(\
+                                    xyi, ikle2,
+                                    supmesh_x, supmesh_y,
+                                    tree, tria))
                         ikle4.extend((\
-                            [i+j*dimx+k*dimx*dimy, i+1+j*dimx+k*dimx*dimy,
-                             i+1+(j+1)*dimx+k*dimx*dimy, i+(j+1)*dimx+k*dimx*dimy,
-                             i+j*dimx+(k+1)*dimx*dimy, i+1+j*dimx+(k+1)*dimx*dimy,
+                            [i+j*dimx+k*dimx*dimy,
+                             i+1+j*dimx+k*dimx*dimy,
+                             i+1+(j+1)*dimx+k*dimx*dimy,
+                             i+(j+1)*dimx+k*dimx*dimy,
+                             i+j*dimx+(k+1)*dimx*dimy,
+                             i+1+j*dimx+(k+1)*dimx*dimy,
                              i+1+(j+1)*dimx+(k+1)*dimx*dimy,
                              i+(j+1)*dimx+(k+1)*dimx*dimy] \
                                 for k in range(len(plans)-1) \
@@ -572,20 +563,23 @@ class Caster:
                         data = np.zeros((len(plans), len(support2d)),
                                         dtype=np.float64)
                     for ipt in range(len(support2d)):
-                        ln, bn = support2d[ipt]
-                        for inod in range(len(bn)): # /!\ node could be outside domain
+                        l_n, b_n = support2d[ipt]
+                        # /!\ node could be outside domain
+                        for inod in range(len(b_n)):
                             for iplan in range(len(plans)):
-                                if ln[inod] >= 0:
-                                    data[iplan][ipt] += bn[inod]*mesh_z[iplan][ln[inod]]
+                                if l_n[inod] >= 0:
+                                    data[iplan][ipt] += \
+                                            b_n[inod]*mesh_z[iplan][l_n[inod]]
                     mesh_z = data.ravel()
 
                 # ~~> Loop on variables
                 for var in what["vars"].split(';'):
-                    v, vtype = var.split(':')
+                    vvar, vtype = var.split(':')
 
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                    # ~~> Extract variable data for only one time frame and one plane
-                    VARSORS = obj.castValues(v, what['time'])
+                    # ~~> Extract variable data for only one time frame and one
+                    # plane
+                    varsors = obj.cast_values(vvar, what['time'])
                     # ~~> Draw/Dump (multiple options possible)
                     if "wire" in vtype or "grid" in vtype:
                         self.obdata[what["xref"]] = \
@@ -611,47 +605,52 @@ class Caster:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'map',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle4),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle4),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
                     elif "arrow" in vtype or "vector" in vtype or \
                           "angle" in vtype or "streamline" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle4),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle4),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
                     else:
-                        print('... do not know how to draw this SELAFIN type: ' + \
-                                vtype)
+                        print('... do not know how to draw this SELAFIN type: '\
+                              + vtype)
 
             elif what['type'].split(':')[1] == '3d-view':
 
                 # ~~> Extract data
                 ikle4, mesh_x, mesh_y, mesh_z, support3d = \
-                          obj.castVMeshAtPolyline_Plane(what["time"], what["extract"])
+                          obj.cast_vmesh_at_polyline_plane(what["time"],
+                                                           what["extract"])
 
                 # split each quad into triangles
                 ikle3 = split_quad_to_triangle(ikle4)
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 time = what_time_slf(what['time'], obj.tags['cores'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
-                data = getValuePolylineSLF(obj.file, obj.tags, time, support3d,
-                                           obj.NVAR, obj.NPOIN3, obj.NPLAN, myvars)
+                data = get_value_polyline_slf(obj.file, obj.tags, time,
+                                              support3d,
+                                              obj.nvar, obj.npoin3,
+                                              obj.nplan, myvars)
 
                 # ~~> Possible sampling of the data
                 # No resampling yet
 
                 # ~~> Loop on variables
-                for v, vtype in zip(myvars, vtypes):
+                for _, vtype in zip(myvars, vtypes):
 
-                    VARSORS = []
+                    varsors = []
                     for ivar in range(len(myvars[0])):
-                        VARSORS.append(np.ravel(data[ivar][0].T))
+                        varsors.append(np.ravel(data[ivar][0].T))
 
                     # ~~> Re-sampling
                     # No resampling yet
@@ -661,32 +660,36 @@ class Caster:
                         self.obdata[what["xref"]] =\
                                   Values({'type':what['type'],
                                           'unit':'map',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle3),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
-                    if "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    if "arrow" in vtype or "vector" in vtype or \
+                       "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle3),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
 
             elif what['type'].split(':')[1] == 'p-section':
 
                 # ~~> Extract data
-                ikle3, mesh_x, mesh_y, zpo = obj.castHMeshAtLevels(what['extract'])
-                if obj.NDP2 == 4:
+                ikle3, mesh_x, mesh_y, _ = \
+                        obj.cast_hmesh_at_levels(what['extract'])
+                if obj.ndp2 == 4:
                     ikle3 = split_quad_to_triangle(ikle3)
                 ikle4 = ikle3
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 tree = obj.tree
                 tria = obj.neighbours
 
-                mesh_z = obj.castVMeshAtLevels(what["time"],
-                                               what["extract"])[3].ravel()
+                mesh_z = obj.cast_vmesh_at_levels(what["time"],
+                                                  what["extract"])[3].ravel()
 
                 # ~~> Possible re-sampling
                 support2d = []
@@ -696,16 +699,17 @@ class Caster:
                     mesh_x = []
                     mesh_y = []
                     ikle4 = []
-                    grids, n = what_sample(what["sample"],
+                    grids, _ = what_sample(what["sample"],
                                            [(min(supmesh_x), min(supmesh_y)),
                                             (max(supmesh_x), max(supmesh_y))])
                     for dimx, dimy, x, y in grids:
                         for xyi in np.dstack((x, y))[0]:
-                            support2d.append(xysLocateMesh(xyi, ikle3, supmesh_x,
-                                                           supmesh_y, tree, tria))
+                            support2d.append(xys_locate_mesh(xyi, ikle3,\
+                                supmesh_x, supmesh_y, tree, tria))
                         ikle4.extend(([i+j*dimx, i+1+j*dimx,
                                        i+1+(j+1)*dimx, i+(j+1)*dimx] \
-                                       for j in range(dimy-1) for i in range(dimx-1)))
+                                       for j in range(dimy-1) \
+                                       for i in range(dimx-1)))
                         mesh_x.extend(x)
                         mesh_y.extend(y)
                     ikle4 = np.asarray(ikle4)
@@ -715,12 +719,13 @@ class Caster:
 
                 # ~~> Loop on variables
                 for var in what["vars"].split(';'):
-                    v, vtype = var.split(':')
+                    vvar, vtype = var.split(':')
 
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                    # ~~> Extract variable data for only one time frame and one plane
-                    VARSORS = obj.castHValueAtLevels(v, what['time'],
-                                                     what['extract'])
+                    # ~~> Extract variable data for only one time frame and one
+                    # plane
+                    varsors = obj.cast_hvalue_at_levels(vvar, what['time'],
+                                                        what['extract'])
                     # ~~> Re-sampling
                     if support2d != []:
                         if fsize == 4:
@@ -731,71 +736,76 @@ class Caster:
                                             dtype=np.float64)
                         for ivar in range(len(myvars[0])):
                             for ipt in range(len(support2d)):
-                                ln, bn = support2d[ipt]
+                                l_n, b_n = support2d[ipt]
                                 data[ivar][ipt] = 0.0
                                 # /!\ node could be outside domain
-                                for inod in range(len(bn)):
-                                    if ln[inod] >= 0:
+                                for inod in range(len(b_n)):
+                                    if l_n[inod] >= 0:
                                         data[ivar][ipt] += \
-                                              bn[inod]*VARSORS[ivar][ln[inod]]
-                        VARSORS = data
+                                              b_n[inod]*varsors[ivar][l_n[inod]]
+                        varsors = data
                         supmesh_z = mesh_z
                         if fsize == 4:
                             mesh_z = np.zeros(len(support2d), dtype=np.float32)
                         else:
                             mesh_z = np.zeros(len(support2d), dtype=np.float64)
                         for ipt in range(len(support2d)):
-                            ln, bn = support2d[ipt]
+                            l_n, b_n = support2d[ipt]
                             mesh_z[ipt] = 0.0
                             # /!\ node could be outside domain
-                            for inod in range(len(bn)):
-                                if ln[inod] >= 0:
-                                    mesh_z[ipt] += bn[inod]*supmesh_z[ln[inod]]
+                            for inod in range(len(b_n)):
+                                if l_n[inod] >= 0:
+                                    mesh_z[ipt] += \
+                                            b_n[inod]*supmesh_z[l_n[inod]]
                     # ~~> Draw/Dump (multiple options possible)
                     if "map" in vtype or "label" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'map',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle3),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
-                    elif "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    elif "arrow" in vtype or "vector" in vtype or \
+                         "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle3),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
                     else:
-                        print('... do not know how to draw this SELAFIN type: ' + \
-                                vtype)
+                        print('... do not know how to draw this SELAFIN type: '\
+                              + vtype)
 
             elif what['type'].split(':')[1] == 'v-section':
 
                 # ~~> Extract data
                 ikle4, mesh_x, mesh_y, mesh_z, support3d = \
-                          obj.castVMeshAtPolyline_Plane(what["time"], what["extract"])
+                          obj.cast_vmesh_at_polyline_plane(what["time"],
+                                                           what["extract"])
 
                 # split each quad into triangles
                 ikle3 = split_quad_to_triangle(ikle4)
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 time = what_time_slf(what['time'], obj.tags['cores'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
-                data = getValuePolylineSLF(obj.file, obj.tags, time, support3d,
-                                           obj.NVAR, obj.NPOIN3, obj.NPLAN, myvars)
+                data = get_value_polyline_slf(obj.file, obj.tags, time,\
+                        support3d, obj.nvar, obj.npoin3, obj.nplan, myvars)
 
                 # ~~> Possible sampling of the data
                 # No resampling yet
 
                 # ~~> Loop on variables
-                for v, vtype in zip(myvars, vtypes):
+                for _, vtype in zip(myvars, vtypes):
 
-                    VARSORS = []
+                    varsors = []
                     for ivar in range(len(myvars[0])):
-                        VARSORS.append(np.ravel(data[ivar][0].T))
+                        varsors.append(np.ravel(data[ivar][0].T))
 
                     # ~~> Re-sampling
                     # No resampling yet
@@ -805,29 +815,32 @@ class Caster:
                         self.obdata[what["xref"]] =\
                                   Values({'type':what['type'],
                                           'unit':'map',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle3),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
-                    if "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    if "arrow" in vtype or "vector" in vtype or \
+                       "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
-                                          'support':(mesh_x, mesh_y, mesh_z, ikle3),
+                                          'support':(mesh_x, mesh_y,
+                                                     mesh_z, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
 
             elif what['type'].split(':')[1] == '':
 
                 # ~~> Extract data
-                ikle3 = obj.IKLE3
-                mesh_x = obj.MESHX
-                mesh_y = obj.MESHY
-                if obj.NDP2 == 4:
+                ikle3 = obj.ikle3
+                mesh_x = obj.meshx
+                mesh_y = obj.meshy
+                if obj.ndp2 == 4:
                     ikle3 = split_quad_to_triangle(ikle3)
                 ikle4 = ikle3
-                myvars, vtypes = what_vars_slf(what['vars'], obj.VARNAMES)
+                myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
                 tree = obj.tree
                 tria = obj.neighbours
 
@@ -836,25 +849,28 @@ class Caster:
 
                 # ~~> Loop on variables
                 for var in what["vars"].split(';'):
-                    v, vtype = var.split(':')
+                    vvar, vtype = var.split(':')
 
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                     # ~~> Extract variable data for only one plane
-                    VARSORS = obj.castValues(v, what['time'])
+                    varsors = obj.cast_values(vvar, what['time'])
                     # ~~> Re-sampling
                     if support2d != []:
-                        if fsize == 4: data = np.zeros(VARSORS.shape, dtype=np.float32)
-                        else: data = np.zeros(VARSORS.shape, dtype=np.float64)
-                        for itime in range(len(VARSORS)):
+                        if fsize == 4:
+                            data = np.zeros(varsors.shape, dtype=np.float32)
+                        else:
+                            data = np.zeros(varsors.shape, dtype=np.float64)
+                        for itime in range(len(varsors)):
                             for ivar in range(len(myvars[0])):
                                 for ipt in range(len(support2d)):
-                                    ln, bn = support2d[ipt]
+                                    l_n, b_n = support2d[ipt]
                                     # /!\ node could be outside domain
-                                    for inod in range(len(bn)):
-                                        if ln[inod] >= 0:
+                                    for inod in range(len(b_n)):
+                                        if l_n[inod] >= 0:
                                             data[itime][ivar][ipt] += \
-                                                      bn[inod]*VARSORS[itime][ivar][ln[inod]]
-                        VARSORS = data
+                                                b_n[inod]*\
+                                                varsors[itime][ivar][l_n[inod]]
+                        varsors = data
                     # ~~> Draw/Dump (multiple options possible)
                     if "wire" in vtype or "grid" in vtype:
                         self.obdata[what["xref"]] = \
@@ -881,25 +897,26 @@ class Caster:
                                           'unit':'map',
                                           'support':(mesh_x, mesh_y, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
-                    elif "arrow" in vtype or "vector" in vtype or "angle" in vtype:
+                    elif "arrow" in vtype or "vector" in vtype or \
+                         "angle" in vtype:
                         self.obdata[what["xref"]] = \
                                   Values({'type':what['type'],
                                           'unit':'vector',
                                           'support':(mesh_x, mesh_y, ikle3),
                                           'function':'none',
-                                          'values':VARSORS})
+                                          'values':varsors})
                         return self.obdata[what["xref"]]
                     else:
-                        print('... do not know how to draw this SELAFIN type: ' + \
-                                vtype)
+                        print('... do not know how to draw this SELAFIN type: '\
+                              + vtype)
 
             # ~~> unknown
-            else: # TODO: raise exception
+            else:
                 print('... do not know how to do this type of extraction: ' + \
                         what['type'].split(':')[1])
 
         # ~~> unknown
-        else: # TODO: raise exception
+        else:
             print('... do not know how to extract from this format4: ' + typl)

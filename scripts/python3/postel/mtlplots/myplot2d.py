@@ -2,15 +2,14 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
 from __future__ import print_function
-import sys
 from copy import deepcopy
 # ~~> dependencies towards other mtlplots
-from postel.mtlplots.get_colour_map import get_colour_map, hrwd
+from postel.mtlplots.get_colour_map import get_colour_map, HRWD
 from postel.mtlplots.quiver import Quiver
 from postel.mtlplots.title import Title
 from postel.mtlplots.axes import Axes
 from postel.mtlplots.color_bar import ColorBar
-from utils.parserStrings import parseArrayFrame, parseArrayPaires
+from utils.parser_strings import parse_array_frame, parse_array_paires
 import numpy as np
 import matplotlib as mpl
 import matplotlib.tri as tri
@@ -147,7 +146,8 @@ def map_deco_default(deco_user, default):
     """
     # ~~~ melting the pot ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     mpar = {}  # mpar, contains the matplotlib parameters (defaults)
-    upar = deepcopy(default)  # upar, contains the user parameters (from the XML)
+    # upar, contains the user parameters (from the XML)
+    upar = deepcopy(default)
     for name in deco_user:
         if name not in ['look', 'data']:
             upar.update({name: deco_user[name]})
@@ -159,19 +159,20 @@ def map_deco_default(deco_user, default):
     # Replaces the relevat mpar by the upar values
     for key in list(upar):  # /!\ the .keys() is necessary
         if key in mpl.rcParams.keys():
-            if type(mpl.rcParams[key])==type(upar[key]):
+            if type(mpl.rcParams[key]) == type(upar[key]):
                 mpar[key] = deepcopy(upar[key])
                 del upar[key]
             else:
                 if isinstance(mpl.rcParams[key], list):
                     if isinstance(mpl.rcParams[key][0], int) or \
                         isinstance(mpl.rcParams[key][0], float):
-                        mpar[key] = parseArrayFrame(upar[key])
+                        mpar[key] = parse_array_frame(upar[key])
                         del upar[key]
                     elif isinstance(mpl.rcParams[key][0], str) or \
                           isinstance(mpl.rcParams[key][0], unicode):
                         print(upar[key].strip('[]'))
-                        values = upar[key].strip('[]').replace(';', ',').split(',')
+                        values = upar[key].strip('[]').replace(';', ',')\
+                                                      .split(',')
                         mpar[key] = [s.strip() for s in values]
                         del upar[key]
                     else:
@@ -209,11 +210,12 @@ def map_deco_default(deco_user, default):
             del upar[key]
         elif key == "size":
             if upar[key] != '':
-                mpar.update({'figure.figsize': parseArrayPaires(upar[key])[0]})
+                mpar.update({'figure.figsize': \
+                             parse_array_paires(upar[key])[0]})
             del upar[key]
         elif key == "roi":
             if upar[key] != '':
-                pairs = parseArrayPaires(upar[key])
+                pairs = parse_array_paires(upar[key])
                 if len(pairs) == 2:
                     pairs.extend([(0., 0.), (0., 0.)])
                 elif len(pairs) != 4:
@@ -241,13 +243,13 @@ def draw_geo(myplt, fname):
     cols = dataset.RasterXSize
     rows = dataset.RasterYSize
     geotransform = dataset.GetGeoTransform()
-    x1 = geotransform[0]
-    y2 = geotransform[3]
-    dx = geotransform[1]
-    dy = geotransform[5]
-    x2 = x1 + dx * cols
-    y1 = y2 + dy * rows
-    myplt.imshow(image1.transpose(1), extent=[x1, x2, y1, y2])
+    x_1 = geotransform[0]
+    y_2 = geotransform[3]
+    d_x = geotransform[1]
+    d_y = geotransform[5]
+    x_2 = x_1 + d_x * cols
+    y_1 = y_2 + d_y * rows
+    myplt.imshow(image1.transpose(1), extent=[x_1, x_2, y_1, y_2])
 
     return
 
@@ -271,7 +273,7 @@ def draw_image(myplt, deco_user, fname):
     return
 
 
-def draw_mesh_2d_elements(myplt, ax, fig, deco_user, elements):
+def draw_mesh_2d_elements(myplt, a_x, fig, deco_user, elements):
     """
     @param myplt: plot variable of matplotlib
     @param deco_user: all user parameter for the optionnal keyword of the plot
@@ -280,7 +282,7 @@ def draw_mesh_2d_elements(myplt, ax, fig, deco_user, elements):
 
     # Create the cariable for the title
     titre = Title(deco_user, DECO_DEFAULT)
-    # create the variable for the axes
+    # create the variable for the a_x
     axe = Axes(deco_user)
 
     # Position of the graph in the subplot
@@ -290,7 +292,7 @@ def draw_mesh_2d_elements(myplt, ax, fig, deco_user, elements):
         deco_user.pop('index', None)
 
     # *2DElements: draw individual elements polygons  (triangle or quads)
-    # ~~> Focus on current subplot / axes instance
+    # ~~> Focus on current subplot / a_x instance
     # crax = myplt.gca()
     # ~~>  Collections
     #   colection = collections.PolyCollection(
@@ -305,17 +307,17 @@ def draw_mesh_2d_elements(myplt, ax, fig, deco_user, elements):
     # ~~> Plot data
     # ex: fig = myplt.figure(1,figsize=(3.0,4.0),dpi=100), where figsize is in
     # inches
-    ax[index].add_collection(colection)  # adds, or plots our collection
+    a_x[index].add_collection(colection)  # adds, or plots our collection
 
     # Add the title in the graph
-    titre.set_title(ax[index])
+    titre.set_title(a_x[index])
     # change the label of the axe
-    axe.set_param(ax[index])
+    axe.set_param(a_x[index])
 
     return
 
 
-def draw_coloured_tri_maps(myplt, ax, fig, deco_user, t1):
+def draw_coloured_tri_maps(myplt, a_x, fig, deco_user, t1):
     """
     This function adds a filled contour of a triangular mesh.
     It's possible to add a colorbar by adding the keyword "colorbar=True" in the
@@ -346,44 +348,30 @@ def draw_coloured_tri_maps(myplt, ax, fig, deco_user, t1):
     for key in deco_user:
         try:
             deco_user[key] = eval(deco_user[key])
-        except:
+        except Exception:
             pass
 
     # Title
     titre = Title(deco_user, DECO_DEFAULT)
     # color bar
-    colorbar = ColorBar(deco_user, DECO_DEFAULT)
-    # add paramater for the axes
+    colorbar = ColorBar(deco_user)
+    # add paramater for the a_x
     axe = Axes(deco_user)
 
     if 'levels' in deco_user:
         deco_user['levels'] = sorted(deco_user['levels'])
 
     triang = tri.Triangulation(x, y, triangles=ikle)
-    cs = ax[index].tricontourf(triang, z, **deco_user)
+    c_s = a_x[index].tricontourf(triang, z, **deco_user)
 
     # Add the title in the graph
-    titre.set_title(ax[index])
+    titre.set_title(a_x[index])
 
     ## Add the colorbar in the axe
-    colorbar.set_colorbar(ax, fig, myplt, cs)
+    colorbar.set_colorbar(a_x, fig, myplt, c_s)
 
     # add the label parameter in the axe
-    axe.set_param(ax[index])
-
-    #   if ('colourbar' in deco_user):
-    #      if (deco_user['colourbar'] == "yes"):
-    #         # make a colour bar
-    #         cb = eval("myplt."+"colorbar"+"()")
-
-    # ~~> Iso-contours and Labels
-    #   zmin = np.min(z); zmax = np.max(z)
-    #   if zmin < zmax:
-    #      cs = myplt.tricontour(x, y, ikle, z, linewidths=linewidths,
-    #                            colors=colors)
-    #      myplt.clabel(cs,fmt=fmt,fontsize=fontsize,inline=inline)
-    #      myplt.clabel(cs,fontsize=fontsize,inline=inline)
-    # ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
+    axe.set_param(a_x[index])
 
     return
 
@@ -407,80 +395,16 @@ def draw_labeled_tri_contours(myplt, deco_user, t1):
     for key in deco_user:
         try:
             deco_user[key] = eval(deco_user[key])
-        except:
+        except Exception:
             pass
 
     if zmin < zmax:
-        cs = myplt.tricontour(x, y, ikle, z, **deco_user)
-        myplt.clabel(cs, **deco_user)
-
-    # levels = np.arange(zmin, zmax, (zmax - zmin) / 8)
-
-    # + the value (or array) after the z are the levels
-    #    ... there are 6 levels by default
-    # + colors takes the z-values by default.
-    #    colors='k' set the contours to black
-    # TODO:   colors=('r','green','blue',(1,1,0),'#afeeee','0.5')
-    # + linewidths defines the width of the contour lines
-    #    linewidths=0.5, sets all contours' width to 0.5
-    #    linewidths=np.arange(.5, 4, .5), sets a variation in the width
-    # ex: self.plt.tricontour(x, y, ikle, z, linewidths=0.5, colors='k')
-    # ex:                     , linewidths=np.arange(.5, 4, .5),
-    # ex: colors=('r', 'green', 'blue', (1, 1, 0), '#afeeee', '0.5')
-    #   try:
-    #      cs = myplt.tricontour(x, y, ikle, z , levels,
-    #                            linewidths=np.arange(.5, 4, .5))
-    #   except:
-    #      print('\ntricontour not available on your system')
-    #      print(' ... unable to plot 2D figures')
-
-    # + inline of clabel() can be either:
-    #    0 (the label is written on top of the contour)
-    #    1 (the label makes a whole in the contour)
-    # + colour is the same as cs by default, but it can be reset
-    # + levels[1::2], one every two labels shown
-    # + fmt='%1.1f',
-    # ex: self.plt.clabel(cs, inline=1, fontsize=6, colors='k')
-    # ex: self.plt.clabel(cs, levels[1::2], fmt='%1.1f', inline=1, fontsize=9)
-    #   np.arange(-1.2, 1.6, 0.2)
-    # levels = np.asarray([-0.175, -0.15, -0.125, -0.1, -0.075, -0.05, -0.025])
-    #   myplt.clabel(cs, levels[1::2], fmt='%1.3f', inline=1, fontsize=9,
-    #                colors='k')
-
-    # Extras: thicken the zero contour.
-    #   myplt.setp(cs.collections[6], linewidth=4)
-    # TODO: investigate use of extent (extent=(-3,3,-2,2))
-
-    # make a colorbar for the contour lines
-    #   cb = myplt.colorbar(cs, shrink=0.8, extend='both')
-    # self.plt.hot() # Now change the colormap for the contour lines and colorbar
-    # self.plt.flag()
-
-    # We can still add a colorbar for the image, too.
-    # cbi = self.plt.colorbar(im, orientation='horizontal', shrink=0.8)
-
-    # This makes the original colorbar look a bit out of place,
-    # so let's improve its position.
-
-    # l,b,w,h = self.plt.gca().get_position().bounds
-    # ll,bb,ww,hh = CB.ax.get_position().bounds
-    # CB.ax.set_position([ll, b+0.1*h, ww, h*0.8])
-
-    # Extras: Images
-    # im = self.plt.imshow(Z, interpolation='bilinear', origin='lower',
-    #                cmap=cm.gray, extent=(-3,3,-2,2))
-    # levels = np.arange(-1.2, 1.6, 0.2)
-    # CS = self.plt.contour(Z, levels, origin='lower', linewidths=2,
-    #                       extent=(-3, 3, -2, 2))
-    # CB = self.plt.colorbar(CS, shrink=0.8, extend='both')
-    # CBI = self.plt.colorbar(im, orientation='horizontal', shrink=0.8)
-    # l, b, w, h = self.plt.gca().get_position().bounds
-    # ll, bb, ww, hh = CB.ax.get_position().bounds
-    # CB.ax.set_position([ll, b+0.1*h, ww, h*0.8])
+        c_s = myplt.tricontour(x, y, ikle, z, **deco_user)
+        myplt.clabel(c_s, **deco_user)
 
     return
 
-def draw_coloured_tri_vects(myplt, ax, fig, deco_user, t1):
+def draw_coloured_tri_vects(myplt, a_x, fig, deco_user, t1):
     """
     This function add vectors on the figure. All parameter known by matplotlib
     can be used It's also possible to create a regular grid and put vector on it
@@ -493,13 +417,13 @@ def draw_coloured_tri_vects(myplt, ax, fig, deco_user, t1):
     @param deco_user: all user parameter for the optionnal keyword of the plot
     @param x: x coordinate of the mesh
     @param y: y coordinate of the mesh
-    @param uv: array with dimension (2, nb val x, nb val y)
+    @param u_v: array with dimension (2, nb val x, nb val y)
     @param normalised: logical if vector are normalised or not
     @param ikle: connectivity of the mesh
     @return:
     """
 
-    (x, y, uv, normalised, ikle) = t1
+    (x, y, u_v, normalised, ikle) = t1
     # Position of the graph in the subplot
     index = 0
     if 'index' in deco_user and deco_user['index'] is not None:
@@ -508,8 +432,8 @@ def draw_coloured_tri_vects(myplt, ax, fig, deco_user, t1):
 
     # ~~> Colour maps
     if 'cmap' in deco_user and deco_user['cmap'].split('.')[-1] == 'xml':
-        cmap = mpl.colors.LinearSegmentedColormap('user',\
-                                                 get_colour_map(deco_user['cmap']))
+        cmap = mpl.colors.LinearSegmentedColormap(\
+                'user', get_colour_map(deco_user['cmap']))
         deco_user['cmap'] = cmap
 
     # ~~> Plot data
@@ -519,69 +443,58 @@ def draw_coloured_tri_vects(myplt, ax, fig, deco_user, t1):
         else:
             try:
                 deco_user[key] = eval(deco_user[key])
-            except:
+            except Exception:
                 pass
 
     # Create the cariable for the title
     titre = Title(deco_user, DECO_DEFAULT)
     # Create the variable for the colorbar
-    colorbar = ColorBar(deco_user, DECO_DEFAULT)
+    colorbar = ColorBar(deco_user)
     # create the variable for the quiver
     quiver = Quiver(deco_user)
 
-    grid_deltaX = None
-    grid_deltaY = None
+    grid_delta_x = None
+    grid_delta_y = None
 
     for key in deco_user:
         if key == 'grid_delta':
             liste = deco_user[key].replace("(", '').replace(')', '').split(';')
-            grid_deltaX = float(liste[0])
-            grid_deltaY = float(liste[1])
+            grid_delta_x = float(liste[0])
+            grid_delta_y = float(liste[1])
 
-    #z = np.sqrt(np.sum(np.power(np.dstack(uv[0:2])[0], 2), axis=1))
+    #z = np.sqrt(np.sum(np.power(np.dstack(u_v[0:2])[0], 2), axis=1))
 
     # Create grid to place quiver on it
-    if grid_deltaY is not None:
+    if grid_delta_y is not None:
         triangul = tri.Triangulation(x, y, ikle)
         xmin = np.amin(x)
         ymin = np.amin(y)
-        xmax = np.amax(x) + grid_deltaX
-        ymax = np.amax(y) + grid_deltaY
-        (x, y) = np.mgrid[xmin:xmax:grid_deltaX, ymin:ymax:grid_deltaY]
-        interp_u = tri.LinearTriInterpolator(triangul, uv[0])
-        interp_v = tri.LinearTriInterpolator(triangul, uv[1])
-        uv[0] = np.array(interp_u(x, y))
-        uv[1] = np.array(interp_v(x, y))
+        xmax = np.amax(x) + grid_delta_x
+        ymax = np.amax(y) + grid_delta_y
+        (x, y) = np.mgrid[xmin:xmax:grid_delta_x, ymin:ymax:grid_delta_y]
+        interp_u = tri.LinearTriInterpolator(triangul, u_v[0])
+        interp_v = tri.LinearTriInterpolator(triangul, u_v[1])
+        u_v[0] = np.array(interp_u(x, y))
+        u_v[1] = np.array(interp_v(x, y))
 
     if not normalised:
-        u = uv[0]
-        v = uv[1]
+        u = u_v[0]
+        v = u_v[1]
     else:
-        norm = (uv[0] ** 2. + uv[1] ** 2.) ** .5
-        u = uv[0] / norm
-        v = uv[1] / norm
-    cs = quiver.set_quiver(ax[index], x, y, u, v)
+        norm = (u_v[0] ** 2. + u_v[1] ** 2.) ** .5
+        u = u_v[0] / norm
+        v = u_v[1] / norm
+    c_s = quiver.set_quiver(a_x[index], x, y, u, v)
 
     # Add the title in the graph
-    titre.set_title(ax[index])
+    titre.set_title(a_x[index])
     ## Add the colorbar in the axe
-    colorbar.set_colorbar(ax, fig, myplt, cs)
-    # ARI - ADLANE REBAI - ARTELIAGROUP
-    # L'utilisation de set_array va colorer les fleches.
-    # cs.set_array(z)
-
-    #   if ('colourbar' in deco_user):
-    #      if (deco_user['colourbar'] == "yes"):
-    #      # make a colour bar
-    #         cb = myplt.colorbar(cs, shrink=1.0, extend='both')
-
-    # ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
-    # adds numbers along the iso-contours
+    colorbar.set_colorbar(a_x, fig, myplt, c_s)
 
     return
 
 
-def draw_3d_surface(myplt, ax, fig, deco_user, t1):
+def draw_3d_surface(myplt, a_x, fig, deco_user, t1):
     """
     We can use this function to draw a 3D surface of a plane.
     @param myplt: plot variable of matplotlib
@@ -597,22 +510,22 @@ def draw_3d_surface(myplt, ax, fig, deco_user, t1):
 
     # ~~> Colour maps
     if 'cmap' in deco_user and deco_user['cmap'].split('.')[-1] == 'xml':
-        cmap = mpl.colors.LinearSegmentedColormap('user',\
-                                                 get_colour_map(deco_user['cmap']))
+        cmap = mpl.colors.LinearSegmentedColormap(\
+                'user', get_colour_map(deco_user['cmap']))
         deco_user['cmap'] = cmap
 
     # ~~> Colour maps
     for key in deco_user:
         try:
             deco_user[key] = eval(deco_user[key])
-        except:
+        except Exception:
             pass
 
     # Create the cariable for the title
     titre = Title(deco_user, DECO_DEFAULT)
     # Create the variable for the colorbar
-    colorbar = ColorBar(deco_user, DECO_DEFAULT)
-    # create the variable for the axes
+    colorbar = ColorBar(deco_user)
+    # create the variable for the a_x
     axe = Axes(deco_user)
 
     if 'levels' in deco_user.keys():
@@ -621,7 +534,7 @@ def draw_3d_surface(myplt, ax, fig, deco_user, t1):
         deco_user.pop('levels', None)
 
     if 'zlim' in deco_user.keys():
-        ax[index].set_zlim(deco_user['zlim'])
+        a_x[index].set_zlim(deco_user['zlim'])
         deco_user.pop('zlim', None)
 
     project = None
@@ -630,28 +543,29 @@ def draw_3d_surface(myplt, ax, fig, deco_user, t1):
         deco_user.pop('project', None)
 
     triang = tri.Triangulation(x, y, triangles=ikle)
-    cs = ax[index].plot_trisurf(x, y, z, triangles=triang.triangles,
-                                linewidth=0, **deco_user)
+    c_s = a_x[index].plot_trisurf(x, y, z, triangles=triang.triangles,
+                                  linewidth=0, **deco_user)
     if project is not None:
         if isinstance(project, list):
-            for p in project:
-                if p == 'z':
-                    zmin, zmax = ax[index].get_zlim()
-                ax[index].tricontourf(x, y, z, triangles=triang.triangles, zdir=p,
-                                      offset=-zmin, cmap=deco_user['cmap'])
+            for proj in project:
+                if proj == 'z':
+                    zmin, _ = a_x[index].get_zlim()
+                a_x[index].tricontourf(\
+                        x, y, z, triangles=triang.triangles, zdir=proj,
+                        offset=-zmin, cmap=deco_user['cmap'])
         else:
             if project == 'z':
-                zmin, zmax = ax[index].get_zlim()
-            ax[index].tricontourf(x, y, z, triangles=triang.triangles,
-                                  zdir=project, offset=-zmin,
-                                  cmap=deco_user['cmap'])
+                zmin, _ = a_x[index].get_zlim()
+            a_x[index].tricontourf(x, y, z, triangles=triang.triangles,
+                                   zdir=project, offset=-zmin,
+                                   cmap=deco_user['cmap'])
 
     # Add the title in the graph
-    titre.set_title(ax[index])
+    titre.set_title(a_x[index])
     ## Add the colorbar in the axe
-    colorbar.set_colorbar(ax, fig, myplt, cs)
+    colorbar.set_colorbar(a_x, fig, myplt, c_s)
     # change the label of the axe
-    axe.set_param(ax[index])
+    axe.set_param(a_x[index])
 
     return
 # _____                      _______________________________________
@@ -659,12 +573,6 @@ def draw_3d_surface(myplt, ax, fig, deco_user, t1):
 #
 
 def deco(myplt, upar, dpar):
-    """
-    @brief
-    @param myplt: plot variable of matplotlib
-    @param upar:
-    @param dpar:
-    """
     # ~~ Ratio ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # crax.axis('equal')         # sets both axis scale to be equal
     # crax = myplt.gca()
@@ -699,12 +607,6 @@ def deco(myplt, upar, dpar):
         ymax += nmar * ygap
         myplt.axis([xmin, xmax, ymin, ymax])
 
-    # curax.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s'\
-    #                %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v])) # sets up title
-
-    # if 'cmapPlot' in geometry: fig.colorbar(colection)     # sets up colourbar
-    # if 'cmapPlot' in geometry: fig.colorbar(colormap)     # sets up colourbar
-
     return
 # _____               ______________________________________________
 # ____/ Grid Toolbox /_____________________________________________/
@@ -721,43 +623,39 @@ def deco(myplt, upar, dpar):
 #   *Contours: draw iso-value contours
 
 def draw_grid_contours(plot, deco_user, t1):
-    """
-    @brief Not working
-    @param plot:
-    @param deco_user:
-    @param x:
-    @param y:
-    @param z:
-    """
 
     (x, y, z) = t1
 
-    # TODO: Function not working missing variables
-    # ~~> Focus on current subplot / axes instance
+    # ~~> Focus on current subplot / a_x instance
     # crax = plot.gca()
+    # TODO: Function not working missing variables
+    # The one below are added from other routines
+    # To be tested
+    levels = deco_user['levels']
+    zorder = deco_user['zorder']
 
     # ~~ Split contours in major/minor classes ~~~~~~~~~~~~~~~~~~~~~~
 
     # ~~> Draw major contours
     cs1 = plot.contour(x, y, z, levels[::2],
                        colors=deco_user['contour.major.color'], hold='on')
-    for c in cs1.collections:
-        c.set_linestyle(deco_user['contour.major.style'])
-        c.set_zorder(zorder)
+    for coll in cs1.collections:
+        coll.set_linestyle(deco_user['contour.major.style'])
+        coll.set_zorder(zorder)
 
     # ~~> Draw minor contours
     cs2 = plot.contour(x, y, z, levels[1::2],
                        colors=deco_user['contour.minor.color'], hold='on')
-    for c in cs2.collections:
-        c.set_linestyle(deco_user['contour.minor.style'])
-        c.set_zorder(zorder)
+    for coll in cs2.collections:
+        coll.set_linestyle(deco_user['contour.minor.style'])
+        coll.set_zorder(zorder)
 
         # label every 4th level
-    inlineLabelSize = int(hrwd['inline.label.size'])
-    cs4 = plot.clabel(cs2, cs2.levels[1::2],
-                      inline=1,
-                      fmt='%' + hrwd['inline.label.fmt'],
-                      fontsize=inlineLabelSize)
+    inline_label_size = int(HRWD['inline.label.size'])
+    _ = plot.clabel(cs2, cs2.levels[1::2],
+                    inline=1,
+                    fmt='%' + HRWD['inline.label.fmt'],
+                    fontsize=inline_label_size)
 
     return
 
@@ -774,7 +672,7 @@ def draw_mesh_lines(myplt, edges):
     #  *Lines: draw individual edges
     # TODO: Find a way to do colours properly -- and complete
     #       drawColouredMeshLines
-    # ~~> Focus on current subplot / axes instance
+    # ~~> Focus on current subplot / a_x instance
     crax = myplt.gca()
     # ~~>  Collections
     colection = collections.LineCollection(\
@@ -786,49 +684,31 @@ def draw_mesh_lines(myplt, edges):
     # ~~> Plot data
     # ex: fig = self.plt.figure(1,figsize=(3.0,4.0),dpi=100), where figsize is
     # in inches
-    crax.add_collection(colection, autolim=True)  # adds, or plots our collection
+    # adds, or plots our collection
+    crax.add_collection(colection, autolim=True)
 
     return
 
 
-def draw_coloured_quad_maps(plt, deco_user, t1, t2):
-    """
-    @brief
-    """
+def draw_coloured_quad_maps(plt, deco_user, t0, t1):
 
-    (nelem, npoin, ndp, nplan) = t1
-    (x, y, ikle, z) = t2
+    (nelem, npoin, _, _) = t0
+    (x, y, _, z) = t1
 
-    # ~~> Focus on current subplot / axes instance
+    # ~~> Focus on current subplot / a_x instance
     crax = plt.gca()
     # ~~> Plot data
-    #colourmap = cm.jet
-    # if 'cmapPlot' in geometry:
-    #   colourmap = LinearSegmentedColormap('User',
-    #                                       get_colour_map(geometry['cmapPlot']))
-    #zmin = np.min(z);
-    #zmax = np.max(z)
 
-    nx = npoin - nelem
-    ny = int(npoin / nx)
+    n_x = npoin - nelem
+    n_y = int(npoin / n_x)
     mesh = np.column_stack((x, y))
-    msh = collections.QuadMesh(nx - 1, ny - 1, mesh, True, shading='gouraud')
-    # msh.set_array(np.zeros(self.x_cells*self.y_cells))
-    # msh.set_array(np.array(self.FD.GetTimestepData(0)))
-    # msh.set_clim(0.0, 1.0)
-    # axis.axis([0, self.x_max, 0, self.y_top])
-    # plt.colorbar(self.cax)
+    msh = collections.QuadMesh(n_x - 1, n_y - 1, mesh, True, shading='gouraud')
     ###!!! I have tried cax and msh, and various combos
     # toolbar.show()
     # canvas.draw()
     msh.set_array(z)
     crax.add_collection(msh)
 
-    # cs = plt.tricontour(x,y,ikle, z, linewidths=0.5, colors='k')
-    # ex: colors='k' or colors=('r', 'g', 'b', (1,1,0), '#afeeee', '1')
-    # plt.tricontourf(x,y,ikle, z, cmap=colourmap)
-    # adds numbers along the iso-contours
-    # plt.clabel(cs,fontsize=9,inline=1)
     xmin = min(deco_user['roi'][0][0], deco_user['roi'][1][0])
     xmax = max(deco_user['roi'][0][0], deco_user['roi'][1][0])
     ymin = min(deco_user['roi'][0][1], deco_user['roi'][1][1])
@@ -837,9 +717,5 @@ def draw_coloured_quad_maps(plt, deco_user, t1, t2):
     crax.set_ylim(ymin - 0.5, ymax + 0.5)  # sets y axis limits, default 0-1
     crax.axis('auto')  # sets both axis scale to be auto
 
-    # mp.set_title('%s\n2D mesh with %d elements, timestep %d, Variable - %s' \
-    #       %(d['NAME'],d['NELEM3'],t,d['VARNAMES'][v])) # sets up title
-    # if 'cmapPlot' in geometry: fig.colorbar(colection) # sets up colourbar
-    # if 'cmapPlot' in geometry: fig.colorbar(colormap) # sets up colourbar
 
     return

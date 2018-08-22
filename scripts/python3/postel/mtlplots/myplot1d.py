@@ -5,7 +5,7 @@ r"""@author TELEMAC-MASCARET Consortium
 from __future__ import print_function
 import sys
 from copy import deepcopy
-from utils.parserStrings import parseArrayFrame, parseArrayPaires
+from utils.parser_strings import parse_array_frame, parse_array_paires
 from postel.mtlplots.title import Title
 from postel.mtlplots.axes import Axes
 import matplotlib as mpl
@@ -153,7 +153,7 @@ def map_deco_default(deco_user, default):
                 if isinstance(mpl.rcParams[key], list):
                     if isinstance(mpl.rcParams[key][0], int) or \
                         isinstance(mpl.rcParams[key][0], float):
-                        mpar[key] = parseArrayFrame(upar[key])
+                        mpar[key] = parse_array_frame(upar[key])
                         del upar[key]
                     elif isinstance(mpl.rcParams[key][0], str) or \
                           isinstance(mpl.rcParams[key][0], unicode):
@@ -197,21 +197,21 @@ def map_deco_default(deco_user, default):
             del upar[key]
         elif key == "size":
             if upar[key] != '':
-                mpar.update({'figure.figsize': parseArrayPaires(upar[key])[0]})
+                mpar.update({'figure.figsize': parse_array_paires(upar[key])[0]})
             del upar[key]
         elif key == "roi":
             if upar[key] != '':
-                pairs = parseArrayPaires(upar[key])
+                pairs = parse_array_paires(upar[key])
                 if len(pairs) == 2:
                     pairs.extend([(0., 0.), (0., 0.)])
                 elif len(pairs) != 4:
                     raise Exception(' could not interprete roi ({}): '
-                                    '{}'.format(upar[key],pairs))
+                                    '{}'.format(upar[key], pairs))
 
                 upar[key] = pairs
     return mpar, upar
 
-def draw_history_lines(myplt, ax, deco_user, x0, ynames, y0):
+def draw_history_lines(myplt, axes, deco_user, x_0, ynames, y_0):
 
     # Create the cariable for the title
     titre = Title(deco_user, DECO_DEFAULT)
@@ -228,60 +228,61 @@ def draw_history_lines(myplt, ax, deco_user, x0, ynames, y0):
     dim = len(ynames) - 1
     # ynames[0] is an extra meta data
     if dim == 1:
-        n0 = ynames[1]
-        for i0 in range(len(n0)):  # each variables
-            ax[index].set_ylabel(n0[i0])
-            l = ax[index].plot(x0, y0[i0], **deco_user)
+        n_0 = ynames[1]
+        for i_0 in range(len(n_0)):  # each variables
+            axes[index].set_ylabel(n_0[i_0])
+            l = axes[index].plot(x_0, y_0[i_0], **deco_user)
             if isinstance(l, list):
                 line_tempo.append(l[0])
             else:
                 line_tempo.append(l)
     elif dim == 2:
         # ~~> This is called for 1d:history, for instance
-        n0, n1 = ynames[1:]
-        for i1 in range(len(n1)):  # each location
-            for i0 in range(len(n0)):  # each variables
-                # myplt.ylabel(str(n1[])) you could label each curve in
+        n_0, n_1 = ynames[1:]
+        for i_1 in range(len(n_1)):  # each location
+            for i_0 in range(len(n_0)):  # each variables
+                # myplt.ylabel(str(n_1[])) you could label each curve in
                 # time and plan
-                l = ax[index].plot(x0, y0[i0][i1], **deco_user)
+                l = axes[index].plot(x_0, y_0[i_0][i_1], **deco_user)
                 if isinstance(l, list):
                     line_tempo.append(l[0])
                 else:
                     line_tempo.append(l)
     elif dim == 3:
         # ~~> This is called for 1d:v-section, for instance
-        n0, n1, n2 = ynames[1:]
-        for i2 in range(len(n2)):  # each plan
-            for i1 in range(len(n1)):  # each time
-                for i0 in range(len(n0)):  # each variables
-                    # myplt.ylabel(str(n1[])) you could label each curve
+        n_0, n_1, n_2 = ynames[1:]
+        for i_2 in range(len(n_2)):  # each plan
+            for i_1 in range(len(n_1)):  # each time
+                for i_0 in range(len(n_0)):  # each variables
+                    # myplt.ylabel(str(n_1[])) you could label each curve
                     # in time and plan
-                    l = ax[index].plot(x0, y0[i0][i1][i2], **deco_user)
+                    l = axes[index].plot(x_0, y_0[i_0][i_1][i_2], **deco_user)
                     if isinstance(l, list):
                         line_tempo.append(l[0])
                     else:
                         line_tempo.append(l)
     elif dim == 4:
-        n0, n1, n2, n3 = ynames[1:]
-        for i3 in range(len(n3)):
-            for i2 in range(len(n2)):
-                for i1 in range(len(n1)):
-                    for i0 in range(len(n0)):
-                        # myplt.ylabel(str(n1[]))
-                        l = ax[index].plot(x0, y0[i0][i1][i2][i3], **deco_user)
+        n_0, n_1, n_2, n_3 = ynames[1:]
+        for i_3 in range(len(n_3)):
+            for i_2 in range(len(n_2)):
+                for i_1 in range(len(n_1)):
+                    for i_0 in range(len(n_0)):
+                        # myplt.ylabel(str(n_1[]))
+                        l = axes[index].plot(x_0, y_0[i_0][i_1][i_2][i_3],
+                                             **deco_user)
                         if type(l) is list:
                             line_tempo.append(l[0])
                         else:
                             line_tempo.append(l)
 
     # Add the title in the graph
-    titre.set_title(ax[index])
+    titre.set_title(axes[index])
     # change the label of the axe
-    axe.set_param(ax[index])
-    return x0, y0, line_tempo
+    axe.set_param(axes[index])
+    return x_0, y_0, line_tempo
 
 
-def drawPolylineLines(myplt, ax, deco_user, x, ys):
+def draw_polyline_lines(myplt, axes, deco_user, x, y_s):
 
     # Create the cariable for the title
     titre = Title(deco_user, DECO_DEFAULT)
@@ -296,8 +297,8 @@ def drawPolylineLines(myplt, ax, deco_user, x, ys):
 
     line_tempo = []
     # ~~ Data draw ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    _, x0 = x
-    ynames, y0 = ys
+    _, x_0 = x
+    ynames, y_0 = y_s
     dim = len(ynames) - 1
     time_in_label = False
     label = None
@@ -316,39 +317,42 @@ def drawPolylineLines(myplt, ax, deco_user, x, ys):
 
     # ynames[0] is an extra meta data
     if dim == 1:
-        n0 = ynames[1]
-        for i0 in range(len(n0)):  # each variables
-            myplt.ylabel(n0[i0])
+        n_0 = ynames[1]
+        for i_0 in range(len(n_0)):  # each variables
+            myplt.ylabel(n_0[i_0])
             if 'fill_between' in deco_user\
                and deco_user['fill_between'] is not None:
                 deco_user.pop('fill_between', None)
                 if fill_min is not None:
-                    ax[index].fill_between(x0, y0[i0], fill_min, **deco_user)
+                    axes[index].fill_between(x_0, y_0[i_0], fill_min,
+                                             **deco_user)
                 else:
-                    ax[index].fill_between(x0, y0[i0], min(y0[i0]), **deco_user)
+                    axes[index].fill_between(x_0, y_0[i_0], min(y_0[i_0]),
+                                             **deco_user)
             else:
-                ax[index].plot(x0, y0[i0], **deco_user)
+                axes[index].plot(x_0, y_0[i_0], **deco_user)
     elif dim == 2:
-        n0, n1 = ynames[1:]
-        for i1 in range(len(n1)):  # each time
-            for i0 in range(len(n0)):  # each variables
-                # myplt.ylabel(n0[i])
+        n_0, n_1 = ynames[1:]
+        for i_1 in range(len(n_1)):  # each time
+            for i_0 in range(len(n_0)):  # each variables
+                # myplt.ylabel(n_0[i])
                 if label is not None:
                     if time_in_label:
-                        label = label_ref.format(n1[i1])
+                        label = label_ref.format(n_1[i_1])
                 if 'fill_between' in deco_user and \
                     deco_user['fill_between'] is not None and \
                     deco_user['fill_between']:
 
                     deco_user.pop('fill_between', None)
                     if fill_min is not None:
-                        l = ax[index].fill_between(x0, y0[i0][i1], fill_min,\
-                                            **deco_user)
+                        l = axes[index].fill_between(x_0, y_0[i_0][i_1],
+                                                     fill_min, **deco_user)
                     else:
-                        l = ax[index].fill_between(x0, y0[i0][i1], min(y0[i0][i1]),\
-                                            **deco_user)
+                        l = axes[index].fill_between(\
+                                x_0, y_0[i_0][i_1], min(y_0[i_0][i_1]),
+                                **deco_user)
                 else:
-                    l = ax[index].plot(x0, y0[i0][i1], **deco_user)
+                    l = axes[index].plot(x_0, y_0[i_0][i_1], **deco_user)
                 if type(l) is list:
                     line_tempo.append(l[0])
                 else:
@@ -356,75 +360,75 @@ def drawPolylineLines(myplt, ax, deco_user, x, ys):
                     # myplot.plot[i].updte()
     elif dim == 3:
         # ~~> This is called for 1d:v-section, for instance
-        n0, n1, n2 = ynames[1:]
-        for i2 in range(len(n2)):  # each plan
-            for i1 in range(len(n1)):  # each time
-                for i0 in range(len(n0)):  # each variables
-                    # myplt.ylabel(str(n1[])) you could label each
+        n_0, n_1, n_2 = ynames[1:]
+        for i_2 in range(len(n_2)):  # each plan
+            for i_1 in range(len(n_1)):  # each time
+                for i_0 in range(len(n_0)):  # each variables
+                    # myplt.ylabel(str(n_1[])) you could label each
                     # curve in time and plan
                     if label is not None:
                         if time_in_label:
-                            label = label_ref.format(n1[i1])
+                            label = label_ref.format(n_1[i_1])
                     if 'fill_between' in deco_user and \
                         deco_user['fill_between'] is not None and \
                         deco_user['fill_between']:
 
                         deco_user.pop('fill_between', None)
                         if fill_min is not None:
-                            l = ax[index].fill_between(x0, y0[i0][i1][i2], fill_min,\
-                                                **deco_user)
+                            l = axes[index].fill_between(\
+                                    x_0, y_0[i_0][i_1][i_2], fill_min,
+                                    **deco_user)
                         else:
-                            l = ax[index].fill_between(x0, y0[i0][i1][i2],
-                                                min(y0[i0][i1][i2]),
-                                                **deco_user)
+                            l = axes[index].fill_between(\
+                                    x_0, y_0[i_0][i_1][i_2],
+                                    min(y_0[i_0][i_1][i_2]),
+                                    **deco_user)
                     else:
-                        l = ax[index].plot(x0, y0[i0][i1][i2], **deco_user)
+                        l = axes[index].plot(x_0, y_0[i_0][i_1][i_2],
+                                             **deco_user)
                     if type(l) is list:
                         line_tempo.append(l[0])
                     else:
                         line_tempo.append(l)
     elif dim == 4:
-        n0, n1, n2, n3 = ynames[1:]
-        for i3 in range(len(n3)):
-            for i2 in range(len(n2)):
-                for i1 in range(len(n1)):
-                    for i0 in range(len(n0)):
-                        # myplt.ylabel(str(n1[]))
+        n_0, n_1, n_2, n_3 = ynames[1:]
+        for i_3 in range(len(n_3)):
+            for i_2 in range(len(n_2)):
+                for i_1 in range(len(n_1)):
+                    for i_0 in range(len(n_0)):
+                        # myplt.ylabel(str(n_1[]))
                         if label is not None:
                             if time_in_label:
-                                label = label_ref.format(n1[i1])
+                                label = label_ref.format(n_1[i_1])
                         if 'fill_between' in deco_user and \
                             deco_user['fill_between'] is not None and \
                             deco_user['fill_between']:
 
                             deco_user.pop('fill_between', None)
                             if fill_min is not None:
-                                l = ax[index].fill_between(x0, y0[i0][i1][i2][i3],
-                                                    fill_min, **deco_user)
+                                l = axes[index].fill_between(\
+                                        x_0, y_0[i_0][i_1][i_2][i_3],
+                                        fill_min, **deco_user)
                             else:
-                                l = ax[index].fill_between(x0, y0[i0][i1][i2][i3],
-                                                    min(y0[i0][i1][i2][i3]),
-                                                    **deco_user)
+                                l = axes[index].fill_between(\
+                                        x_0, y_0[i_0][i_1][i_2][i_3],
+                                        min(y_0[i_0][i_1][i_2][i_3]),
+                                        **deco_user)
                         else:
-                            l = ax[index].plot(x0, y0[i0][i1][i2][i3], **deco_user)
+                            l = axes[index].plot(x_0, y_0[i_0][i_1][i_2][i_3],
+                                                 **deco_user)
                         if type(l) is list:
                             line_tempo.append(l[0])
                         else:
                             line_tempo.append(l)
 
     # Add the title in the graph
-    titre.set_title(ax[index])
+    titre.set_title(axes[index])
     # change the label of the axe
-    axe.set_param(ax[index])
-    return x0, y0, line_tempo
+    axe.set_param(axes[index])
+    return x_0, y_0, line_tempo
 
 def deco(myplt, upar, dpar):
-    """
-    @brief
-    @param myplt: plot variable of matplotlib
-    @param upar:
-    @param dpar:
-    """
     # ~~ Ratio ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # crax.axis('equal')         # sets both axis scale to be equal
     # crax = myplt.gca()
@@ -460,5 +464,3 @@ def deco(myplt, upar, dpar):
         myplt.axis([xmin, xmax, ymin, ymax])
 
     return
-
-

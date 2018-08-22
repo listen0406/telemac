@@ -8,17 +8,18 @@ r"""
 
     @history 07/12/2011 -- Sebastien E. Bourban
         Addition of 3 new geometrical tools:
-        + getSegmentLineIntersection (different from getSegmentIntersection)
-        + getPlaneEquation (of the form Z = a*X + b*Y + c)
-        + getTriangleArea
+        + get_segment_line_intersection (different from
+          get_segment_intersection)
+        + get_plane_equation (of the form Z = a*X + b*Y + c)
+        + get_triangle_area
 
     @history 07/01/2012 -- Sebastien E. Bourban
         Addition of a few geometrical tools, working on angles:
-        + getConeAngle ( based on arctan2 )
-        + getConeSinAngle ( S = ac.sin(B)/2 = det / 2 )
+        + get_cone_angle ( based on arctan2 )
+        + get_cone_sin_angle ( S = ac.sin(B)/2 = det / 2 )
 
     @history 14/02/2012 -- Sebastien E. Bourban, Laure C. Grignon
-        Addition of the isIsidePoly method to define whether a point is
+        Addition of the is_inside_poly method to define whether a point is
         inside of a polygon based on the ray casting method
 
     @brief
@@ -41,242 +42,237 @@ import math
 #
 
 
-def isCCW(t1, t2, t3):
+def is_ccw(t_1, t_2, t_3):
     """@brief Checks if the element is conterclockwise oriented or not
 
-       @param t1 (tuple): coordinates of node 1
-       @param t2 (tuple): coordinates of node 2
-       @param t3 (tuple): coordinates of node 3
+       @param t_1 (tuple): coordinates of node 1
+       @param t_2 (tuple): coordinates of node 2
+       @param t_3 (tuple): coordinates of node 3
 
        @return True if it is oriented counterclockwise, False otherwise
     """
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
 
-    return (y3-y1)*(x2-x1) > (y2-y1)*(x3-x1)
+    return (y_3-y_1)*(x_2-x_1) > (y_2-y_1)*(x_3-x_1)
 
 
-def getSegmentIntersection(t1, t2, t3, t4):
+def get_segment_intersection(t_1, t_2, t_3, t_4):
     """@brief
         Returns the coordinate of the point at the intersection
-            of two segments, defined by (p1,p2) and (p3,p4)
+            of two segments, defined by (p_1,p_2) and (p_3,p_4)
     """
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
-    (x4, y4) = t4
-    det = (x1-x2)*(y3-y4) - (y1-y2)*(x3-x4)
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
+    (x_4, y_4) = t_4
+    det = (x_1-x_2)*(y_3-y_4) - (y_1-y_2)*(x_3-x_4)
     if det == 0:
         return []
 
     # ~~> Using the mlab tools
-    # if mlab.segments_intersect( ((x1,y1),(x2,y2)),((x3,y3),(x4,y4)) ):
-    #   x0 = ((x3-x4)*(x1*y2-y1*x2)-(x1-x2)*(x3*y4-y3*x4))/det
-    #   y0 = ((y3-y4)*(x1*y2-y1*x2)-(y1-y2)*(x3*y4-y3*x4))/det
-    #   return [[x0,y0],getNorm2((x0,y0),(x4,y4))/getNorm2((x3,y3),(x4,y4))]
-    # return []
+   #if mlab.segments_intersect(((x_1, y_1), (x_2, y_2)),
+   #                           ((x_3, y_3), (x_4, y_4))):
+   #  x_0 = ((x_3-x_4)*(x_1*y_2-y_1*x_2)-(x_1-x_2)*(x_3*y_4-y_3*x_4))/det
+   #  y_0 = ((y_3-y_4)*(x_1*y_2-y_1*x_2)-(y_1-y_2)*(x_3*y_4-y_3*x_4))/det
+   #  return [[x_0, y_0], get_norm2((x_0, y_0), (x_4, y_4))/\
+   #                      get_norm2((x_3, y_3), (x_4, y_4))]
+   #return []
 
     # ~~> Using the clock-wise argument
-    # if isCCW((x1,y1),(x3,y3),(x4,y4)) != isCCW((x2,y2),(x3,y3),(x4,y4)) \
-    #   and isCCW((x1,y1),(x2,y2),(x3,y3)) != isCCW((x1,y1),(x2,y2),(x4,y4)):
-    #   x0 = ((x3-x4)*(x1*y2-y1*x2)-(x1-x2)*(x3*y4-y3*x4))/det
-    #   y0 = ((y3-y4)*(x1*y2-y1*x2)-(y1-y2)*(x3*y4-y3*x4))/det
-    #   return [[x0,y0],getNorm2((x0,y0),(x4,y4))/getNorm2((x3,y3),(x4,y4))]
-    # return []
+   #if is_ccw((x_1, y_1), (x_3, y_3), (x_4, y_4)) != \
+   #   is_ccw((x_2, y_2), (x_3, y_3), (x_4, y_4)) \
+   #  and is_ccw((x_1, y_1), (x_2, y_2), (x_3, y_3)) != \
+   #      is_ccw((x_1, y_1), (x_2, y_2), (x_4, y_4)):
+   #    x_0 = ((x_3-x_4)*(x_1*y_2-y_1*x_2)-(x_1-x_2)*(x_3*y_4-y_3*x_4))/det
+   #    y_0 = ((y_3-y_4)*(x_1*y_2-y_1*x_2)-(y_1-y_2)*(x_3*y_4-y_3*x_4))/det
+   #    return [[x_0, y_0], get_norm2((x_0, y_0), (x_4, y_4))/\
+   #                        get_norm2((x_3, y_3), (x_4, y_4))]
+   #return []
 
     # ~~> Using the bounding box method
-    x0 = ((x3-x4)*(x1*y2-y1*x2)-(x1-x2)*(x3*y4-y3*x4))/det
-    y0 = ((y3-y4)*(x1*y2-y1*x2)-(y1-y2)*(x3*y4-y3*x4))/det
+    x_0 = ((x_3-x_4)*(x_1*y_2-y_1*x_2)-(x_1-x_2)*(x_3*y_4-y_3*x_4))/det
+    y_0 = ((y_3-y_4)*(x_1*y_2-y_1*x_2)-(y_1-y_2)*(x_3*y_4-y_3*x_4))/det
     accuracy = 0
-#   accuracy = np.power(10.0, -5  +np.floor(np.log10(abs(x1+x2+x3+x4))))
-    if (min(x1, x2)-x0) > accuracy or (x0-max(x1, x2)) > accuracy:
+#   accuracy = np.power(10.0, -5  +np.floor(np.log10(abs(x_1+x_2+x_3+x_4))))
+    if (min(x_1, x_2)-x_0) > accuracy or (x_0-max(x_1, x_2)) > accuracy:
         return []
-    if (min(x3, x4)-x0) > accuracy or (x0-max(x3, x4)) > accuracy:
+    if (min(x_3, x_4)-x_0) > accuracy or (x_0-max(x_3, x_4)) > accuracy:
         return []
-#   accuracy = np.power(10.0, -5  +np.floor(np.log10(abs(y1+y2+y3+y4))))
-    if (min(y1, y2)-y0) > accuracy or (y0-max(y1, y2)) > accuracy:
+#   accuracy = np.power(10.0, -5  +np.floor(np.log10(abs(y_1+y_2+y_3+y_4))))
+    if (min(y_1, y_2)-y_0) > accuracy or (y_0-max(y_1, y_2)) > accuracy:
         return []
-    if (min(y3, y4)-y0) > accuracy or (y0-max(y3, y4)) > accuracy:
+    if (min(y_3, y_4)-y_0) > accuracy or (y_0-max(y_3, y_4)) > accuracy:
         return []
-    return [[x0, y0], getNorm2((x0, y0), (x2, y2))
-            / getNorm2((x1, y1), (x2, y2))]
+    return [[x_0, y_0], get_norm2((x_0, y_0), (x_2, y_2))
+            / get_norm2((x_1, y_1), (x_2, y_2))]
 
 
-def getSegmentLineIntersection(t1, t2, t3, t4):
+def get_segment_line_intersection(t_1, t_2, t_3, t_4):
     """@brief
         Returns the coordinate of the point at the intersection
-            of one segments defined by (p1,p2) and one line (p3,p4)
+            of one segments defined by (p_1,p_2) and one line (p_3,p_4)
     """
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
-    (x4, y4) = t4
-    det = (x1-x2)*(y3-y4) - (y1-y2)*(x3-x4)
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
+    (x_4, y_4) = t_4
+    det = (x_1-x_2)*(y_3-y_4) - (y_1-y_2)*(x_3-x_4)
     if det == 0:
         return []
-    x0 = ((x3-x4)*(x1*y2-y1*x2)-(x1-x2)*(x3*y4-y3*x4))/det
-    y0 = ((y3-y4)*(x1*y2-y1*x2)-(y1-y2)*(x3*y4-y3*x4))/det
-    accuracy = np.power(10.0, -5+np.floor(np.log10(abs(x1+x2+x3+x4))))
-    if (min(x1, x2)-x0) > accuracy or (x0-max(x1, x2)) > accuracy:
+    x_0 = ((x_3-x_4)*(x_1*y_2-y_1*x_2)-(x_1-x_2)*(x_3*y_4-y_3*x_4))/det
+    y_0 = ((y_3-y_4)*(x_1*y_2-y_1*x_2)-(y_1-y_2)*(x_3*y_4-y_3*x_4))/det
+    accuracy = np.power(10.0, -5+np.floor(np.log10(abs(x_1+x_2+x_3+x_4))))
+    if (min(x_1, x_2)-x_0) > accuracy or (x_0-max(x_1, x_2)) > accuracy:
         return []
-    accuracy = np.power(10.0, -5+np.floor(np.log10(abs(y1+y2+y3+y4))))
-    if (min(y1, y2)-y0) > accuracy or (y0-max(y1, y2)) > accuracy:
+    accuracy = np.power(10.0, -5+np.floor(np.log10(abs(y_1+y_2+y_3+y_4))))
+    if (min(y_1, y_2)-y_0) > accuracy or (y_0-max(y_1, y_2)) > accuracy:
         return []
 
-    return [[x0, y0]]
+    return [[x_0, y_0]]
 
 
-def getNorm2(t1, t2):
+def get_norm2(t_1, t_2):
     """
         Find the equation of the plane defined by 3 points.
         The form of the equation is: Z = a*X + b*Y + c
     """
-    (x1, y1) = t1
-    (x2, y2) = t2
-    return np.sqrt(np.power(x1-x2, 2) + np.power(y1-y2, 2))
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    return np.sqrt(np.power(x_1-x_2, 2) + np.power(y_1-y_2, 2))
 
 
-def getPlaneEquation(t1, t2, t3):
+def get_plane_equation(t_1, t_2, t_3):
 
-    (x1, y1, z1) = t1
-    (x2, y2, z2) = t2
-    (x3, y3, z3) = t3
-    det = x1*(y2-y3) + y1*(x3-x2) + (x2*y3 - y2*x3)
-    a = (z1*(y2-y3) + z2*(y3-y1) + z3*(y1-y2))/det
-    b = (z1*(x3-x2) + z2*(x1-x3) + z3*(x2-x1))/det
-    c = (z1*(x2*y3 - y2*x3) + z2*(y1*x3-x1*y3) + z3*(x1*y2-y1*x2))/det
+    (x_1, y_1, z_1) = t_1
+    (x_2, y_2, z_2) = t_2
+    (x_3, y_3, z_3) = t_3
+    det = x_1*(y_2-y_3) + y_1*(x_3-x_2) + (x_2*y_3 - y_2*x_3)
+    p_a = (z_1*(y_2-y_3) + z_2*(y_3-y_1) + z_3*(y_1-y_2))/det
+    p_b = (z_1*(x_3-x_2) + z_2*(x_1-x_3) + z_3*(x_2-x_1))/det
+    p_c = (z_1*(x_2*y_3 - y_2*x_3) + z_2*(y_1*x_3-x_1*y_3) + \
+           z_3*(x_1*y_2-y_1*x_2))/det
 
-    return a, b, c
+    return p_a, p_b, p_c
 
 
-def getBarycentricWeights(to, t1, t2, t3):
+def get_barycentric_weights(t_o, t_1, t_2, t_3):
 
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
-    (xo, yo) = to
-    det = (y2-y3) * (x1-x3) - (y1-y3) * (x2-x3)
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
+    (x_o, y_o) = t_o
+    det = (y_2-y_3) * (x_1-x_3) - (y_1-y_3) * (x_2-x_3)
     if det == 0.0:
         return 0.0, 0.0, 1.0
-    l1 = ((y2-y3) * (xo-x3) + (yo-y3) * (x3-x2))/det
-    l2 = ((y3-y1) * (xo-x3) + (yo-y3) * (x1-x3))/det
+    l_1 = ((y_2-y_3) * (x_o-x_3) + (y_o-y_3) * (x_3-x_2))/det
+    l_2 = ((y_3-y_1) * (x_o-x_3) + (y_o-y_3) * (x_1-x_3))/det
 
-    return l1, l2, 1.0 - l2 - l1
-
-
-def getDistancePointToLine(to, t1, t2):
-
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (xo, yo) = to
-
-    c2 = ((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1))
-    det = (x2-x1)*(y1-yo) - (x1-xo)*(y2-y1)
-
-    return abs(det) / math.sqrt(c2)
+    return l_1, l_2, 1.0 - l_2 - l_1
 
 
-def getTriangleArea(t1, t2, t3):
+def get_distance_point_to_line(t_o, t_1, t_2):
+
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_o, y_o) = t_o
+
+    c_2 = ((x_2-x_1)*(x_2-x_1) + (y_2-y_1)*(y_2-y_1))
+    det = (x_2-x_1)*(y_1-y_o) - (x_1-x_o)*(y_2-y_1)
+
+    return abs(det) / math.sqrt(c_2)
+
+
+def get_triangle_area(t_1, t_2, t_3):
     # half the vector product
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
-    return 0.5 * abs((x2-x1)*(y3-y1) - (x3-x1)*(y2-y1))
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
+    return 0.5 * abs((x_2-x_1)*(y_3-y_1) - (x_3-x_1)*(y_2-y_1))
 
 
-def getConeSinAngle(t1, t2, t3):
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
+def get_cone_sin_angle(t_1, t_2, t_3):
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
     # S = ac.sin(B)/2 = det / 2
-    a2 = ((x2-x3)*(x2-x3) + (y2-y3)*(y2-y3))
-    c2 = ((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1))
-    ac = np.sqrt(a2*c2)
-    det = (x1-x2)*(y3-y2) - (x3-x2)*(y1-y2)  # A to C
-    return det / ac
+    a_2 = ((x_2-x_3)*(x_2-x_3) + (y_2-y_3)*(y_2-y_3))
+    c_2 = ((x_2-x_1)*(x_2-x_1) + (y_2-y_1)*(y_2-y_1))
+    a_c = np.sqrt(a_2*c_2)
+    det = (x_1-x_2)*(y_3-y_2) - (x_3-x_2)*(y_1-y_2)  # A to C
+    return det / a_c
 
 
-def getConeAngle(t1, t2, t3):
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
-    return np.arctan2(y2-y3, x2-x3) - np.arctan2(y2-y1, x2-x1)
-    """
-    # S = ac.sin(B)/2 = det / 2
-    # b2 = a2 + c2 - 2ac.cos(B)
-    a2 = ( (x2-x3)*(x2-x3) + (y2-y3)*(y2-y3) )
-    b2 = ( (x1-x3)*(x1-x3) + (y1-y3)*(y1-y3) )
-    c2 = ( (x2-x1)*(x2-x1) + (y2-y1)*(y2-y1) )
-    ac = np.sqrt( a2*c2 )
-    det = ( x1-x2 )*( y3-y2 ) - ( x3-x2 )*( y1-y2 ) # A to C
-    cosB = 0.5*( a2+c2-b2 ) / ac
-    if det > 0: return np.arccos( cosB )
-    if det < 0: return  2*np.pi - np.arccos( cosB )
-    if cosB < 0: return np.pi
-    return 0
-    """
+def get_cone_angle(t_1, t_2, t_3):
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
+    return np.arctan2(y_2-y_3, x_2-x_3) - np.arctan2(y_2-y_1, x_2-x_1)
 
 
-def isInsideTriangle(to, t1, t2, t3,
-                     size=5, nomatter=False):
-    (x1, y1) = t1
-    (x2, y2) = t2
-    (x3, y3) = t3
-    (xo, yo) = to
+def is_inside_triangle(t_o, t_1, t_2, t_3,
+                       size=5, nomatter=False):
+    (x_1, y_1) = t_1
+    (x_2, y_2) = t_2
+    (x_3, y_3) = t_3
+    (x_o, y_o) = t_o
     # ~~> Taking sides
-    l1 = (xo-x2)*(y1-y2)-(x1-x2)*(yo-y2) < 0.0
-    l2 = (xo-x3)*(y2-y3)-(x2-x3)*(yo-y3) < 0.0
-    l3 = (xo-x1)*(y3-y1)-(x3-x1)*(yo-y1) < 0.0
-    if l1 == l2 == l3:
-        return getBarycentricWeights((xo, yo), (x1, y1), (x2, y2), (x3, y3))
+    l_1 = (x_o-x_2)*(y_1-y_2)-(x_1-x_2)*(y_o-y_2) < 0.0
+    l_2 = (x_o-x_3)*(y_2-y_3)-(x_2-x_3)*(y_o-y_3) < 0.0
+    l_3 = (x_o-x_1)*(y_3-y_1)-(x_3-x_1)*(y_o-y_1) < 0.0
+    if l_1 == l_2 == l_3:
+        return get_barycentric_weights((x_o, y_o), (x_1, y_1), (x_2, y_2),
+                                       (x_3, y_3))
     if nomatter:
-        return getBarycentricWeights((xo, yo), (x1, y1), (x2, y2), (x3, y3))
+        return get_barycentric_weights((x_o, y_o), (x_1, y_1), (x_2, y_2),
+                                       (x_3, y_3))
     return []
 
     # ~~> Using barycentric weight
-    # l1 ,l2, l3 = getBarycentricWeights((xo, yo), (x1, y1), (x2, y2),
-    #        (x3, y3))
-    # accuracy = np.power(10.0, -size+np.floor(np.log10(abs(l1+l2+l3))))
-    # if l1 >= -accuracy and l1 <= 1.0+accuracy and \
-    #   l2 >= -accuracy and l2 <= 1.0+accuracy and \
-    #   l3 >= -accuracy and l3 <= 1.0+accuracy:
-    #      return [l1, l2, l3]
-    # if nomatter:
-    #   return [l1, l2, l3]
-    # return []
+   #l_1 ,l_2, l_3 = get_barycentric_weights((x_o, y_o), (x_1, y_1),
+   #                                        (x_2, y_2), (x_3, y_3))
+   #accuracy = np.power(10.0, -size+np.floor(np.log10(abs(l_1+l_2+l_3))))
+   #if l_1 >= -accuracy and l_1 <= 1.0+accuracy and \
+   #  l_2 >= -accuracy and l_2 <= 1.0+accuracy and \
+   #  l_3 >= -accuracy and l_3 <= 1.0+accuracy:
+   #     return [l_1, l_2, l_3]
+   #if nomatter:
+   #  return [l_1, l_2, l_3]
+   #return []
 
 
-def isInsidePoly(to, poly, close=True):
+def is_inside_poly(t_o, poly, close=True):
     # by the "Ray Casting Method"
-    (xo, yo) = to
+    (x_o, y_o) = t_o
     inside = False
-    p1 = poly[0]
+    p_1 = poly[0]
     for j in range(len(poly)+1):
-        p2 = poly[j % len(poly)]
-        if yo >= min(p1[1], p2[1]):
-            if yo <= max(p1[1], p2[1]):
-                if xo <= max(p1[0], p2[0]):
-                    if p1[1] != p2[1]:
-                        xints = (yo-p1[1])*(p2[0]-p1[0])/(p2[1]-p1[1])+p1[0]
-                    if p1[0] == p2[0] or xo <= xints:
+        p_2 = poly[j % len(poly)]
+        if y_o >= min(p_1[1], p_2[1]):
+            if y_o <= max(p_1[1], p_2[1]):
+                if x_o <= max(p_1[0], p_2[0]):
+                    if p_1[1] != p_2[1]:
+                        xints = (y_o-p_1[1])*(p_2[0]-p_1[0])/(p_2[1]-p_1[1])+\
+                                p_1[0]
+                    if p_1[0] == p_2[0] or x_o <= xints:
                         inside = not inside
-        p1 = p2
+        p_1 = p_2
     if close:
-        for p1 in poly:
-            if isClose([xo, yo], p1, size=10):
+        for p_1 in poly:
+            if is_close([x_o, y_o], p_1, size=10):
                 inside = True
     return inside
 
 
-def isClose(p1, p2, size=5):
+def is_close(p_1, p_2, size=5):
 
-    if p2 == [] or p1 == []:
+    if p_2 == [] or p_1 == []:
         return False
-    s = 1.e-5 + abs(max(p1)+max(p2))
-    accuracy = np.power(10.0, -size+np.floor(np.log10(s)))
+    tmp = 1.e-5 + abs(max(p_1)+max(p_2))
+    accuracy = np.power(10.0, -size+np.floor(np.log10(tmp)))
 
-    return getNorm2(p1[0:2], p2[0:2]) < accuracy
+    return get_norm2(p_1[0:2], p_2[0:2]) < accuracy
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/

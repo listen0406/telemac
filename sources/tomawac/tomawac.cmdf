@@ -363,9 +363,9 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
   p_dotpair.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F

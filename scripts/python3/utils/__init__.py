@@ -1,1 +1,1 @@
-#__all__ = ["files", "geometry", "progressbar", "partitioning", "hpc"]
+""" Generic scripts used in Telemac-Mascaret """

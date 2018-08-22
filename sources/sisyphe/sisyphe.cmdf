@@ -25,8 +25,8 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
-  read_submit.f
   sortie.f
+  read_submit.f
   read_config.f
   bief_init.f
   bief_deallvec.f
@@ -41,10 +41,10 @@ files: bief_def.f
   bief_nbmpts.f
   bief_allvec.f
   bief_nbfel.f
-  bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
+  bief_nbpel.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   first_all_biefobj.f
   bief_allmat.f
   addblo.f
@@ -242,9 +242,9 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
   p_dotpair.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -750,11 +750,11 @@ path: <root>|sources|utils|special
 files: declarations_special.F
   print_header.f
   plante.F
+  check_allocate.f
   get_free_id.f
   extens.f
   write_error.f
   check_call.f
   get_nodes_per_element.f
-  check_allocate.f
   blanc2uscore.f
   sumtwo.f

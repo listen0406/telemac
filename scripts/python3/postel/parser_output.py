@@ -5,10 +5,9 @@ r"""@author TELEMAC-MASCARET Consortium
 """
 from __future__ import print_function
 import re
-import sys
 from os import path, walk
 from fnmatch import fnmatch
-from utils.files import getFileContent
+from utils.files import get_file_content
 
 def get_latest_output_files(input_file):
     """
@@ -52,7 +51,7 @@ class OutputFileData(object):
         if not path.exists(file_name):
             raise Exception('... could not find your CSV file: '
                             '{}'.format(file_name))
-        self.output = getFileContent(file_name)
+        self.output = get_file_content(file_name)
 
     def get_time_profile(self):
         """
@@ -183,7 +182,8 @@ class OutputFileData(object):
                 while not proc:
                     iline = iline + 1
                     if iline >= len(self.output):
-                        raise Exception('... Could not parse RELATIVE ERROR IN VOLUME ')
+                        raise Exception(\
+                                '... Could not parse RELATIVE ERROR IN VOLUME ')
                 errors_prof.append(float(proc.group('value')))
 
             iline = iline + 1

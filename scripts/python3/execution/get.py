@@ -3,9 +3,9 @@ r""" @brief collection of get methods for runcode.py
 
 from __future__ import print_function
 from os import path
-from execution.parserKeywords import getKeyWord
+from execution.parser_keywords import get_key_word
 
-def getGretelCmd(pbin, cfg):
+def get_gretel_cmd(pbin, cfg):
     """
     @brief Returns the command to execute GRETEL and its arguments
 
@@ -15,33 +15,33 @@ def getGretelCmd(pbin, cfg):
     @return execmd (string): the text string that will be executed on the system
     """
     # ~~> Temporary variable to keep pbin unchanged
-    PARDir = pbin
+    par_dir = pbin
     if cfg['PARTEL'] != {}:
         if 'PATH' in cfg['PARTEL']:
-            PARDir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
+            par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
                                                     .replace('<config>', pbin)
     # ~~> GRETEL Executable
-    execmd = path.join(PARDir, 'gretel'+cfg['SYSTEM']['sfx_exe'])
+    execmd = path.join(par_dir, 'gretel'+cfg['SYSTEM']['sfx_exe'])
 
     return execmd
 
 
-def getPartelCmd(pbin, cfg, CASFile):
+def get_partel_cmd(pbin, cfg, cas_file):
     """
     @brief Returns the command to execute PARTEL and its arguments
 
     @param pbin (string): path to to partel executable from root
     @param cfg (string): configuration file information
-    @param CASFile (string): steering file information
+    @param cas_file (string): steering file information
 
     @return execmd (string): the text string that will be executed
         on the system
     """
     # ~~> Temporary variable to keep pbin unchanged
-    PARDir = pbin
+    par_dir = pbin
     if cfg['PARTEL'] != {}:
         if 'PATH' in cfg['PARTEL']:
-            PARDir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
+            par_dir = cfg['PARTEL']['PATH'].replace('<root>', cfg['root'])\
                                                     .replace('<config>', pbin)
     # ~~> Default call to PARTEL
     execmd = path.join(pbin, 'partel'+cfg['SYSTEM']['sfx_exe']+\
@@ -53,15 +53,15 @@ def getPartelCmd(pbin, cfg, CASFile):
     # ~~> Replacement of known keys
     # <mpi_cmdexec> and <exename> should be known by now
     if cfg['MPI'] != {}:
-        execmd = execmd.replace('<mpi_cmdexec>', CASFile['mpi'])\
+        execmd = execmd.replace('<mpi_cmdexec>', cas_file['mpi'])\
                             .replace('<exename>', '')
     # <root> and <config> are part of the arguments
-    execmd = execmd.replace('<root>', cfg['root']).replace('<config>', PARDir)
+    execmd = execmd.replace('<root>', cfg['root']).replace('<config>', par_dir)
 
     return execmd
 
 
-def getNCSIZE(cas, dico, frgb):
+def get_ncsize(cas, dico, frgb):
     """
     @brief Get the number of processors for the case
 
@@ -73,7 +73,7 @@ def getNCSIZE(cas, dico, frgb):
     """
 
     # ~~ check keyword ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    value, defaut = getKeyWord('PROCESSEURS PARALLELES', cas, dico, frgb)
+    value, defaut = get_key_word('PROCESSEURS PARALLELES', cas, dico, frgb)
     ncsize = 0
     if value != []:
         ncsize = value[0]
@@ -82,116 +82,116 @@ def getNCSIZE(cas, dico, frgb):
 
     return ncsize
 
-def getMPICommand(cfgMPI):
+def get_mpi_cmd(cfg_mpi):
     """
     @brief Gets the MPI command to be executed from the config file
 
-    @param cfgMPI (string): MPI EXEC command in the config file
+    @param cfg_mpi (string): MPI EXEC command in the config file
 
-    @return mpiCmd (string): MPI command to be executed
+    @return mpi_cmd (string): MPI command to be executed
     """
     # ~~> Executable
-    mpiCmd = cfgMPI['EXEC']
+    mpi_cmd = cfg_mpi['EXEC']
     # ~~> host file
     hostfile = ''
-    if 'HOSTFILE' in cfgMPI:
-        hostfile = cfgMPI['HOSTFILE']
-    mpiCmd = mpiCmd.replace('<hostfile>', hostfile)
+    if 'HOSTFILE' in cfg_mpi:
+        hostfile = cfg_mpi['HOSTFILE']
+    mpi_cmd = mpi_cmd.replace('<hostfile>', hostfile)
     # ~~> stdin file
     infile = ''
-    if 'INFILE' in cfgMPI:
-        infile = cfgMPI['INFILE']
-    mpiCmd = mpiCmd.replace('<mpi_infile>', infile)
+    if 'INFILE' in cfg_mpi:
+        infile = cfg_mpi['INFILE']
+    mpi_cmd = mpi_cmd.replace('<mpi_infile>', infile)
 
-    return mpiCmd
+    return mpi_cmd
 
-def getHPCCommand(cfgHPC):
+def get_hpc_cmd(cfg_hpc):
     """
     @brief Gets the HPC command to be executed from the config file
 
-    @param cfgHPC (string): HPC configuration in the CONFIG file,
+    @param cfg_hpc (string): HPC configuration in the CONFIG file,
            either from EXCODE or PYCODE
 
-    @return hpcCmd (string): HPC command to be executed
+    @return hpc_cmd (string): HPC command to be executed
     """
     # ~~> Executable
-    if 'EXCODE' in cfgHPC:
-        hpcCmd = cfgHPC['EXCODE']
-    elif 'PYCODE' in cfgHPC:
-        hpcCmd = cfgHPC['PYCODE']
+    if 'EXCODE' in cfg_hpc:
+        hpc_cmd = cfg_hpc['EXCODE']
+    elif 'PYCODE' in cfg_hpc:
+        hpc_cmd = cfg_hpc['PYCODE']
     # ~~> script
-    if 'STDIN' in cfgHPC:
-        hpc_stdin = cfgHPC['STDIN'][0]
-        hpcCmd = hpcCmd.replace('<hpc_stdin>', hpc_stdin)
+    if 'STDIN' in cfg_hpc:
+        hpc_stdin = cfg_hpc['STDIN'][0]
+        hpc_cmd = hpc_cmd.replace('<hpc_stdin>', hpc_stdin)
 
-    return hpcCmd
+    return hpc_cmd
 
-def getHPCDepend(cfgHPC):
+def get_hpc_depend(cfg_hpc):
     """
     @brief Gets the HPC jobs dependency (for example, only launch a job
         when the previous one has successfully terminated, see
         systel.cis-hydra.cfg)
 
-    @param cfgHPC (string): HPC configuration in the CONFIG file
+    @param cfg_hpc (string): HPC configuration in the CONFIG file
 
-    @return cfgHPC['DEPEND'] (string): hpc_depend configuration in the CONFIG
+    @return cfg_hpc['DEPEND'] (string): hpc_depend configuration in the CONFIG
         file
     """
     # ~~> Executable
-    if 'DEPEND' in cfgHPC:
-        return cfgHPC['DEPEND']
+    if 'DEPEND' in cfg_hpc:
+        return cfg_hpc['DEPEND']
     else:
         return ''
 
-def getCONLIM(cas, iFiles):
+def get_conlim(cas, in_files):
     """
-    @brief Gets the CONLIM file for boundary conditions out of the
+    @brief Gets the conlim file for boundary conditions out of the
         list of input files
 
     @param cas (string):  name of the CAS file
-    @param iFiles (list): list of the input files for the CAS
+    @param in_files (list): list of the input files for the CAS
 
-    @return CONLIM: name of the CONLIM file (.cli)
+    @return conlim: name of the conlim file (.cli)
     """
 
-    # ~~ look for CONLIM ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    CONLIM = ''
+    # ~~ look for conlim ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    conlim = ''
     for k in cas[1][0]:
-        if k in iFiles:
-            if iFiles[k].split(';')[5] == 'CONLIM':
-                CONLIM = iFiles[k].split(';')[1]
-    return CONLIM
+        if k in in_files:
+            if in_files[k].split(';')[5] == 'CONLIM':
+                conlim = in_files[k].split(';')[1]
+    return conlim
 
-def getGLOGEO(cas, iFiles):
+def get_glogeo(cas, in_files):
     """
     @brief Gets the GEO file for the whole domain out of the
         list of input files
 
     @param cas (string):  name of the CAS file
-    @param iFiles (list): list of the input files for the CAS
+    @param in_files (list): list of the input files for the CAS
 
-    @return GLOGEO: name of the GLOGEO file (.geo)
-    @return FMTGEO: format of the GLOGEO file (serafin or med)
-    @return GLOBND: name of the CONLIM file (.cli) associated to the
-        GEO file. Warning; CONLIM and GLOBND are maybe the same file,
+    @return glogeo: name of the glogeo file (.geo)
+    @return fmtgeo: format of the glogeo file (serafin or med)
+    @return globnd: name of the CONLIM file (.cli) associated to the
+        GEO file. Warning; CONLIM and globnd are maybe the same file,
         actually.
     """
 
     # ~~ look for GLOBAL GEO ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GLOGEO = ''
-    FMTGEO = ''
-    GLOBND = ''
+    glogeo = ''
+    fmtgeo = ''
+    globnd = ''
     for k in cas[1][0]:
-        if k in iFiles:
-            if iFiles[k].split(';')[5][-4:] == 'GEOM':
-                GLOGEO = iFiles[k].split(';')[1]
-                FMTGEO = getFileFormat(cas, k)
-            if iFiles[k].split(';')[5] == 'CONLIM':
-                GLOBND = iFiles[k].split(';')[1]
+        if k in in_files:
+            if in_files[k].split(';')[5][-4:] == 'GEOM':
+                glogeo = in_files[k].split(';')[1]
+                fmtgeo = get_file_format(cas, k)
+            if in_files[k].split(';')[5] == 'CONLIM':
+                globnd = in_files[k].split(';')[1]
 
-    return GLOGEO, FMTGEO, GLOBND
+    return glogeo, fmtgeo, globnd
 
-def getFileFormat(cas, keyword):
+def get_file_format(cas, keyword):
     """
     Search in a cas object for the format key word
     associated with the keyword in argument

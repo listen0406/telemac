@@ -2,10 +2,9 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
 from __future__ import print_function
-import sys
 from postel.caster import Caster
 from postel.mycast import what_vars_slf
-from formats.SELAFIN import SELAFIN
+from formats.selafin import Selafin
 import numpy as np
 
 class Dumper2D(Caster):
@@ -13,10 +12,10 @@ class Dumper2D(Caster):
     @brief
     """
     def __init__(self, caster, dump):
-        Caster.__init__(self, {'object': caster.object, 'obdata': caster.obdata})
+        Caster.__init__(self, {'object': caster.object,
+                               'obdata': caster.obdata})
         self.obtype = dump['saveas']  # the type of file, 'slf' most probably
-        self.oudata = None  # the loaded SELAFIN object itself, most probably
-        # self.obdump = dumpSELAFIN()
+        self.oudata = None  # the loaded Selafin object itself, most probably
 
     def add(self, typl, what):
         Caster.add(self, typl, what)
@@ -28,58 +27,61 @@ class Dumper2D(Caster):
             support = cast.support
             values = cast.values
             if len(support) != 3:
-                raise Exception('... not enough information to save as 2d variable')
+                raise Exception(\
+                        '... not enough information to save as 2d variable')
             obj = self.object[what['file']]
-            # ~~ SELAFIN header ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            # ~~ Selafin header ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if not self.oudata:
-                self.oudata = SELAFIN('')
+                self.oudata = Selafin('')
                 # create the out header
-                self.oudata.TITLE = ''  # TODO: pass it on from what and deco
-                self.oudata.NBV1 = 0
-                self.oudata.VARNAMES = []
-                self.oudata.VARUNITS = []
-                self.oudata.IPARAM = obj.IPARAM
-                self.oudata.IPARAM[6] = 1  # 3D being forced to 2D
-                self.oudata.NDP2 = len(support[2][0])
-                if np.all([obj.IKLE2, support[2]]):
-                    self.oudata.IKLE2 = support[3]
-                    self.oudata.IPOB2 = np.zeros(len(support[0]), dtype=np.int)
-                    self.oudata.MESHX = support[0]
-                    self.oudata.MESHY = support[1]
+                # TODO: pass it on from what and deco
+                self.oudata.title = ''
+                self.oudata.nbv1 = 0
+                self.oudata.varnames = []
+                self.oudata.varunits = []
+                self.oudata.iparam = obj.iparam
+                self.oudata.iparam[6] = 1  # 3d being forced to 2d
+                self.oudata.ndp2 = len(support[2][0])
+                if np.all([obj.ikle2, support[2]]):
+                    self.oudata.ikle2 = support[3]
+                    self.oudata.ipob2 = np.zeros(len(support[0]), dtype=np.int)
+                    self.oudata.meshx = support[0]
+                    self.oudata.meshy = support[1]
                 else:
-                    self.oudata.IKLE2 = obj.IKLE2
-                    self.oudata.IPOB2 = obj.IPOB2  # IPOBO missing from support
-                    self.oudata.MESHX = obj.MESHX
-                    self.oudata.MESHY = obj.MESHY
-                self.oudata.NELEM2 = len(self.oudata.IKLE2)
-                self.oudata.NPOIN2 = len(self.oudata.MESHX)
-                self.oudata.NELEM3 = self.oudata.NELEM2
-                self.oudata.NPOIN3 = self.oudata.NPOIN2
-                self.oudata.NDP3 = self.oudata.NDP2
-                self.oudata.NPLAN = 1
-            vrs, _ = what_vars_slf(what['vars'], obj.VARNAMES)
-            self.oudata.NBV1 = self.oudata.NBV1 + len(vrs[0])
-            self.oudata.NBV2 = 0
-            self.oudata.NVAR = self.oudata.NBV1 + self.oudata.NBV2
-            self.oudata.CLDNAMES = []
-            self.oudata.CLDUNITS = []
-            self.oudata.VARINDEX = range(self.oudata.NVAR)
+                    self.oudata.ikle2 = obj.ikle2
+                    self.oudata.ipob2 = obj.ipob2  # ipobo missing from support
+                    self.oudata.meshx = obj.meshx
+                    self.oudata.meshy = obj.meshy
+                self.oudata.nelem2 = len(self.oudata.ikle2)
+                self.oudata.npoin2 = len(self.oudata.meshx)
+                self.oudata.nelem3 = self.oudata.nelem2
+                self.oudata.npoin3 = self.oudata.npoin2
+                self.oudata.ndp3 = self.oudata.ndp2
+                self.oudata.nplan = 1
+            vrs, _ = what_vars_slf(what['vars'], obj.varnames)
+            self.oudata.nbv1 = self.oudata.nbv1 + len(vrs[0])
+            self.oudata.nbv2 = 0
+            self.oudata.nvar = self.oudata.nbv1 + self.oudata.nbv2
+            self.oudata.cldnames = []
+            self.oudata.cldunits = []
+            self.oudata.varindex = range(self.oudata.nvar)
             for ivar, ival in zip(vrs[0], range(len(vrs[0]))):
-                self.oudata.VARNAMES.append(obj.VARNAMES[ivar])
-                self.oudata.VARUNITS.append(obj.VARUNITS[ivar])
-                self.obdata.update({obj.VARNAMES[ivar]: [values[ival]]})
-            if max(self.oudata.IPARAM[9], obj.IPARAM[9]) > 0:
-                if self.oudata.DATETIME != obj.DATETIME:
-                    self.oudata.IPARAM[9] = 0
-            if self.oudata.NELEM2 != obj.NELEM2 or \
-                self.oudata.NPOIN2 != obj.NPOIN2:
-                raise Exception('... mismatch between the 2D sizes of layers of a '
-                                'same save2d object ')
-            self.oudata.IKLE3 = self.oudata.IKLE2
-            self.oudata.IPOB3 = self.oudata.IPOB2
+                self.oudata.varnames.append(obj.varnames[ivar])
+                self.oudata.varunits.append(obj.varunits[ivar])
+                self.obdata.update({obj.varnames[ivar]: [values[ival]]})
+            if max(self.oudata.iparam[9], obj.iparam[9]) > 0:
+                if self.oudata.datetime != obj.datetime:
+                    self.oudata.iparam[9] = 0
+            if self.oudata.nelem2 != obj.nelem2 or \
+                self.oudata.npoin2 != obj.npoin2:
+                raise Exception(\
+                        '... mismatch between the 2D sizes of layers of a '
+                        'same save2d object ')
+            self.oudata.ikle3 = self.oudata.ikle2
+            self.oudata.ipob3 = self.oudata.ipob2
 
         # ~~> unkonwn
-        else:  
+        else:
             raise Exception('... do not know how to write to this format: '
                             '{}'.format(self.obtype))
 
@@ -94,15 +96,16 @@ class Dumper2D(Caster):
             self.oudata.fole.update({'name':file_name})
             # "<" means little-endian, ">" means big-endian
             self.oudata.fole.update({'endian':">"})
-            self.oudata.fole.update({'float':('f', 4)})  # 'f' size 4, 'd' = size 8
+            self.oudata.fole.update({'float':('f', 4)})
             self.oudata.fole.update({'hook': open(file_name, 'wb')})
-            self.oudata.appendHeaderSLF()
-            self.oudata.appendCoreTimeSLF(0.0)  # TODO: recover track of time
-            for ivar in self.oudata.VARNAMES:
-                self.oudata.appendCoreVarsSLF(self.obdata[ivar])
+            self.oudata.append_header_slf()
+            # TODO: recover track of time
+            self.oudata.append_core_time_slf(0.0)
+            for ivar in self.oudata.varnames:
+                self.oudata.append_core_vars_slf(self.obdata[ivar])
             self.oudata.fole['hook'].close()
 
         # ~~> unkonwn
-        else:  # TODO: raise exception
+        else:
             raise Exception('... do not know how to write to this format: '
                             '{}'.format(self.obtype))

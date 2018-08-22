@@ -7,14 +7,12 @@ r"""@author TELEMAC-MASCARET Consortium
 # ____/ Imports /__________________________________________________/
 #
 import sys
-from os import path, walk, environ
+from os import path
 import argparse
-# ~~> dependencies towards the root of pytel
-from config.parseConfigFile import parseConfigFile
-from config.parseConfig_RunningTELEMAC import parseConfig_RunningTELEMAC
 # ~~> dependencies towards other pytel/modules
-from execution.run import runPARTEL
-from execution.get import getPartelCmd
+from execution.run import run_partel
+from execution.get import get_partel_cmd
+from config import add_config_argument, update_config, CFGS
 
 
 def main():
@@ -24,42 +22,27 @@ def main():
     print('\n\nLoading Options and Configurations\n'+72*'~'+'\n')
     parser = argparse.ArgumentParser(
         description='Run the partitionning step (partel)')
-    parser.add_argument(
-        "-c", "--configname",
-        dest='configName',
-        default="",
-        help="specify configuration name, default is randomly "
-             "found in the configuration file")
-    parser.add_argument(
-        "-f", "--configfile",
-        dest='configFile',
-        default="",
-        help="specify configuration file, default is systel.cfg")
-    parser.add_argument(
-        "-r", "--rootdir",
-        dest='rootDir',
-        default="",
-        help="specify the root, default is taken from config file")
+    parser = add_config_argument(parser)
     parser.add_argument(
         "--input-file",
-        dest="inputFile",
+        dest="input_file",
         default='',
         help="Name of partel parameter file (PARTEL.PAR)."
              " This option will surcharge all the others")
     parser.add_argument(
         "--file",
-        dest="geoFile",
+        dest="geo_file",
         default='T2DGEO',
         help="Name of the file to be partitionned")
     parser.add_argument(
         "--file-format",
-        dest="geoFileFmt",
+        dest="geo_file_fmt",
         default='SERAFIN',
         help="Format of the geometry file(SERAFIN,SERAFIND or MED), "
              "default is SERAFIN")
     parser.add_argument(
         "--bnd-file",
-        dest="bndFile",
+        dest="bnd_file",
         default='T2DCLI',
         help="Name of the boundary file associated to the mesh file, "
              "default is T2DCLI")
@@ -71,78 +54,41 @@ def main():
              "parallel processors), default is 8")
     parser.add_argument(
         "--section-name",
-        dest="sectionFile",
+        dest="section_file",
         default='',
         help="Name of the section file, default no section file")
     parser.add_argument(
         "--zone-name",
-        dest="zoneFile",
+        dest="zone_file",
         default='',
         help="Name of the zone file, default no zone file")
     parser.add_argument(
         "--weir-name",
-        dest="weirFile",
+        dest="weir_file",
         default='',
         help="Name of the weir file, default no weir file")
     parser.add_argument(
         "--partitioning-method",
-        dest="partitionningMethod",
+        dest="part_method",
         default=1,
         help="Method used for the partitionning (1:metis, 2:scotch)")
     args = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Environment ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # path to the root
-    hometel = ''
-    if 'HOMETEL' in environ:
-        hometel = environ['HOMETEL']
-    if args.rootDir == '':
-        args.rootDir = hometel
-    # user configuration name
-    usetelcfg = ''
-    if 'USETELCFG' in environ:
-        usetelcfg = environ['USETELCFG']
-    if args.configName == '':
-        args.configName = usetelcfg
-    # user configuration file
-    systelcfg = path.join(hometel, 'configs')
-    if 'SYSTELCFG' in environ:
-        systelcfg = environ['SYSTELCFG']
-    if args.configFile != '':
-        systelcfg = args.configFile
-    if path.isdir(systelcfg):
-        systelcfg = path.join(systelcfg, 'systel.cfg')
-    args.configFile = systelcfg
+    update_config(args)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-    if not path.isfile(args.configFile):
-        print('\nNot able to get to the configuration file: '
-              + args.configFile + '\n')
-        dircfg = path.abspath(path.dirname(args.configFile))
-        if path.isdir(dircfg):
-            print(' ... in directory: ' + dircfg + '\n ... use instead: ')
-            _, _, filenames = next(walk(dircfg))
-            for fle in filenames:
-                _, tail = path.splitext(fle)
-                if tail == '.cfg':
-                    print('    +> '+fle)
-        raise Exception('Error in configuration file')
-
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~
-    cfgs = parseConfigFile(args.configFile, args.configName)
-    if 'root' not in cfgs[args.configName]:
-        cfgs[args.configName]['root'] = hometel
-    if args.rootDir != '':
-        cfgs[args.configName]['root'] = path.abspath(args.rootDir)
-    cfg = parseConfig_RunningTELEMAC(cfgs[args.configName])
-    if args.inputFile != "":
-        with open(args.inputFile, 'r') as f:
+    CFGS.compute_execution_info()
+
+    if args.input_file != "":
+        with open(args.input_file, 'r') as f:
             geo_file = f.readline().strip('\n')
             geo_file_fmt = f.readline().strip('\n')
             bnd_file = f.readline().strip('\n')
@@ -152,23 +98,23 @@ def main():
             zone_file = f.readline().strip('\n')
             weir_file = f.readline().strip('\n')
     else:
-        geo_file = args.geoFile
-        geo_file_fmt = args.geoFileFmt
-        bnd_file = args.bndFile
+        geo_file = args.geo_file
+        geo_file_fmt = args.geo_file_fmt
+        bnd_file = args.bnd_file
         ncsize = args.ncsize
-        section_file = args.sectionFile
-        zone_file = args.zoneFile
-        weir_file = args.weirFile
-        part_method = args.partitionningMethod
+        section_file = args.section_file
+        zone_file = args.zone_file
+        weir_file = args.weir_file
+        part_method = args.part_method
 
     # Getting partel command from configuration
-    pbin = path.join(args.rootDir, 'builds', args.configName, 'bin')
-    parcmd = getPartelCmd(pbin, cfg, {'mpi': ''})
+    pbin = path.join(args.root_dir, 'builds', args.config_name, 'bin')
+    parcmd = get_partel_cmd(pbin, CFGS.configs[CFGS.cfgname], {'mpi': ''})
     # Running paritionning
 
-    runPARTEL(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,
-              section_file, zone_file, weir_file,
-              geo_file, geo_file_fmt, part_method)
+    run_partel(parcmd, geo_file, geo_file_fmt, bnd_file, ncsize, False,
+               section_file, zone_file, weir_file,
+               geo_file, geo_file_fmt, part_method)
 
     print('\n\nMy work is done\n\n')
     sys.exit(0)

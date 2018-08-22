@@ -342,6 +342,7 @@ def TracerMass(filesNames, legend, figName, Type) :
    import numpy as np
    import matplotlib.pyplot as plt
    import codecs
+   from os import mkdir
 
    ##########################################################
    ###                      FILE PATH                     ###
@@ -516,6 +517,7 @@ def VolTime(RFOs,legend,figName, Type) :
     import numpy as np
     import matplotlib.pyplot as plt
     import codecs
+    from os import mkdir
 
     nschemes = len(RFOs)
 

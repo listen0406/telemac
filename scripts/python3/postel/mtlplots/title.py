@@ -19,7 +19,7 @@ class Title(object):
              'loc_title': {'name': 'loc', 'val': None},
              'x_title': {'name': 'x', 'val': None},
              'y_title': {'name': 'y', 'val': None},
-            }
+                           }
         self.get_param(deco_user)
 
     def get_param(self, deco_user):
@@ -29,10 +29,5 @@ class Title(object):
           """
         get_param_unique(deco_user, self.param_title)
 
-    def set_title(self, ax):
-        """
-          Add the title in the axe
-          @param ax:
-          @return:
-          """
-        set_param_unique(ax, self.param_title, 'graph_title', '_title')
+    def set_title(self, axe):
+        set_param_unique(axe, self.param_title, 'graph_title', '_title')

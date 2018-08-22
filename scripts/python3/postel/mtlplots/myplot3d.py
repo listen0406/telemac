@@ -3,20 +3,13 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
 from __future__ import print_function
-import sys
 from copy import deepcopy
 # ~~> dependencies towards other mtlplots
-from postel.mtlplots.get_colour_map import get_colour_map, hrwd
-from postel.mtlplots.quiver import Quiver
-from postel.mtlplots.title import Title
-from postel.mtlplots.axes import Axes
-from postel.mtlplots.color_bar import ColorBar
-from utils.parserStrings import parseArrayFrame, parseArrayPaires
+from utils.parser_strings import parse_array_paires
 import numpy as np
+import mayavi
 from mayavi import mlab
 from tvtk.api import tvtk
-from mayavi.scripts import mayavi2
-from mayavi.sources.vtk_data_source import VTKDataSource
 
 # ~~> mayavi
 try:
@@ -30,15 +23,15 @@ except ImportError:
 #
 def type_unstructured_grid(xyz, ikle):
 
-    cellUG = tvtk.CellArray()
-    cellUG.set_cells(len(ikle), np.insert(ikle, 0, 6, axis=1).ravel())
-    typeUG = tvtk.UnstructuredGrid(points=xyz)
+    cell_ug = tvtk.CellArray()
+    cell_ug.set_cells(len(ikle), np.insert(ikle, 0, 6, axis=1).ravel())
+    type_ug = tvtk.UnstructuredGrid(points=xyz)
     wedge_type = 13
     cell_type = np.ones(len(ikle))*wedge_type
     offset = 7*np.arange(len(ikle))
-    typeUG.set_cells(cell_type, offset, cellUG)
+    type_ug.set_cells(cell_type, offset, cell_ug)
 
-    return typeUG
+    return type_ug
 
 # _____                                _____________________________
 # ____/ Primary Mayavi Object (Plane) /____________________________/
@@ -46,12 +39,12 @@ def type_unstructured_grid(xyz, ikle):
 
 def type_unstructured_grid_plane(xyz, ikle):
 
-    cellUG = tvtk.CellArray()
-    cellUG.set_cells(len(ikle), np.insert(ikle, 0, 3, axis=1).ravel())
-    typeUG = tvtk.UnstructuredGrid(points=xyz)
-    typeUG.set_cells(5*np.ones(len(ikle)), 7*np.arange(len(ikle)), cellUG)
+    cell_ug = tvtk.CellArray()
+    cell_ug.set_cells(len(ikle), np.insert(ikle, 0, 3, axis=1).ravel())
+    type_ug = tvtk.UnstructuredGrid(points=xyz)
+    type_ug.set_cells(5*np.ones(len(ikle)), 7*np.arange(len(ikle)), cell_ug)
 
-    return typeUG
+    return type_ug
 
 # _____               ______________________________________________
 # ____/ Default DECO /_____________________________________________/
@@ -191,14 +184,14 @@ def map_deco_default(deco_user, default):
     """
     # ~~~ melting the pot ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     mpar = {}  # mpar, contains the matplotlib parameters (defaults)
-    upar = deepcopy(default)  # upar, contains the user parameters (from the XML)
+    # upar, contains the user parameters (from the XML)
+    upar = deepcopy(default)
     for name in deco_user:
         if name not in ['look', 'data']:
             upar.update({name: deco_user[name]})
-    for name in deco_user:
-        if name in ['look', 'data']:
-            upar.update(deco_user[name][0])
-
+    for key in deco_user:
+        if key in ['look', 'data']:
+            upar.update(deco_user[key][0])
         elif key == "dpi":
             if upar[key] != '':
                 mpar.update({'savefig.dpi': int(upar[key])})
@@ -206,16 +199,17 @@ def map_deco_default(deco_user, default):
             del upar[key]
         elif key == "size":
             if upar[key] != '':
-                mpar.update({'figure.figsize': parseArrayPaires(upar[key])[0]})
+                mpar.update(\
+                        {'figure.figsize': parse_array_paires(upar[key])[0]})
             del upar[key]
         elif key == "roi":
             if upar[key] != '':
-                pairs = parseArrayPaires(upar[key])
+                pairs = parse_array_paires(upar[key])
                 if len(pairs) == 2:
                     pairs.extend([(0., 0.), (0., 0.)])
                 elif len(pairs) != 4:
                     raise Exception('... could not interprete roi ({}): '
-                                    '{}'.format(upar[key],pairs))
+                                    '{}'.format(upar[key], pairs))
                 upar[key] = pairs
 
     return mpar, upar
@@ -278,63 +272,17 @@ def draw_coloured_tri_maps(myplt, fig, deco_user, vtype, (x, y, z, ikle, v)):
     struct.point_data.scalars = z.ravel()
     struct.point_data.scalars.name = 'z'
 
-    #mlab.mesh(x, y, z)
-    #mlab.mesh(points, representation='wireframe', color=(0, 0, 0))
-    #mlab.surf(struct.point_data.scalars, warp_scale='auto')
-    #help(struct)
-    #surf = mlab.plot3d(x, y, z, v, colormap='Spectral', opacity=.5)
-    #surf = mlab.contour3d(struct, colormap='Spectral', opacity=.5)
-    #surf = myplt.pipeline.surf(x,y,v.ravel())
-    #out = myplt.outline(color=(0, 0, 0))
-    #edges = myplt.pipeline.surface(myplt.pipeline.extract_edges(surf),
-    #                               color=(0.5, 0.5, 0.5),opacity=0.1 )
-
-    fig1 = mlab.figure('z',bgcolor=(1, 1, 1))
+    fig1 = mlab.figure('z', bgcolor=(1, 1, 1))
     mayavi.engine.current_scene.scene.off_screen_rendering = True
     mlab.options.offscreen = True
     surf = myplt.pipeline.surface(struct, opacity=opacity)
     fig1.scene.isometric_view()
     mlab.savefig('figure3d.png')
-    #surf = mlab.plot3d(struct, opacity=opacity)
-    #surf.actor.mapper.interpolate_scalars_before_mapping = True
-    #surf.actor.property.lighting = False
-
-    #colours = surf.parent
-
-    # Add the colorbar in the axe
-    #colorbar.set_colorbar(myplt, fig, myplt, cs)
-
-    # add the label parameter in the axe
-    #axe.set_param(myplt)
-    #if 'colour_range' in deco_user:
-    #    if deco_user['colour_range'] != '':
-    #        colour_range = parseArrayPaires(deco_user['colour_range'])[0][:]
-    #        colours.scalar_lut_manager.data_range = colour_range
-
-    #if 'number_colours' in deco_user:
-    #    if deco_user['number_colours'] != '':
-    #        number_colours = int(deco_user['number_colours'])
-    #        colours.scalar_lut_manager.number_of_colors = number_colours
-    #        colours.scalar_lut_manager.number_of_labels = number_colours + 1
-
-    #if 'z_scale' in deco_user:
-    #    if deco_user['z_scale'] != '':
-    #        z_scale = float(deco_user['z_scale'])
-    #        surf.actor.actor.scale = np.array([1.0, 1.0, z_scale])
-
-    #_ = myplt.outline(color=(0, 0, 0))
-
-    #if "contour" in vtype:
-    #    surf.enable_contours = True
-    #    if 'number_colours' in deco_user:
-    #        if deco_user['number_colours'] != '':
-    #            number_colours = int(deco_user['number_colours'])
-    #            surf.contour.number_of_contours = number_colours
 
     return
 
 def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
-                                 (x, y, z, ikle, uvw, normalised)):
+                            (x, y, z, ikle, uvw, normalised)):
     """
     This function add vectors on the figure. All parameter known by matplotlib
     can be used It's also possible to create a regular grid and put vector on it
@@ -371,7 +319,7 @@ def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
 
     if 'colour_range' in deco_user:
         if deco_user['colour_range'] != '':
-            colour_range = parseArrayPaires(deco_user['colour_range'])[0][:]
+            colour_range = parse_array_paires(deco_user['colour_range'])[0][:]
             colours.scalar_lut_manager.data_range = colour_range
 
     if 'number_colours' in deco_user:
@@ -403,7 +351,7 @@ def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
 
         if 'colour_range' in deco_user:
             if deco_user['colour_range'] != '':
-                colour_range = parseArrayPaires(deco_user['colour_range'])[0][:]
+                colour_range = parse_array_paires(deco_user['colour_range'])[0][:]
                 colours.scalar_lut_manager.data_range = colour_range
 
         if 'number_colours' in deco_user:
@@ -415,13 +363,13 @@ def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
     for key in deco_user:
         try:
             exec(str(key)+' = '+str(deco_user[key]))
-        except:
+        except Exception:
             pass
 
     return
 
 def draw_coloured_tri_maps_plane(myplt, deco_user, vtype,
-                                        (x, y, z, ikle, v)):
+                                 (x, y, z, ikle, v)):
 
     opacity = 0.5
     if 'opacity' in deco_user:
@@ -450,7 +398,7 @@ def draw_coloured_tri_maps_plane(myplt, deco_user, vtype,
 
     if 'colour_range' in deco_user:
         if deco_user['colour_range'] != '':
-            colour_range = parseArrayPaires(deco_user['colour_range'])[0][:]
+            colour_range = parse_array_paires(deco_user['colour_range'])[0][:]
             colours.scalar_lut_manager.data_range = colour_range
 
     if 'number_colours' in deco_user:
@@ -462,7 +410,7 @@ def draw_coloured_tri_maps_plane(myplt, deco_user, vtype,
     for key in deco_user:
         try:
             exec(str(key)+' = '+str(deco_user[key]))
-        except:
+        except Exception:
             pass
 
     return

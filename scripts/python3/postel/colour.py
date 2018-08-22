@@ -139,38 +139,3 @@ def band_colormap(cmap, nband=10):
     tmp = cmap(np.linspace(hband, 1 - hband, nband))
     name = "%s-band-%d" % (cmap.name, nband)
     return array_cmap(tmp, name, n=nband)
-
-
-
-#...............................................................................
-def main():
-    """
-    @brief :
-    """
-    import sys
-
-    # left half, flipped
-    cmap_brown = truncate_colormap(pl.cm.PuOr, minval=.5, maxval=0)
-    cmap_bluebrown = stack_colormap("Blues_r", cmap_brown)
-    cmap_bluebrown10 = band_colormap(cmap_bluebrown, 10)
-    # Tufte, Envisioning info p. 91: bathymetric
-    cmap = cmap_bluebrown10
-#    bw_cmap = array_cmap([[0., 0, 0], [1, 1, 1]], name="bw", n=2)
-    plot = 1
-
-    # run this.py a=1 b=None c=[3] 'd = expr' ...  in sh or ipython
-    exec("\n".join(sys.argv[1:]))
-    np.set_printoptions(2, threshold=100, edgeitems=10, linewidth=100,\
-                        suppress=True)
-    save_cmap(cmap.name + ".tmp", cmap)
-
-    if plot:
-        array = np.arange(8**2).reshape((8, 8))
-        # nearest: big squares
-        img = pl.imshow(array, cmap=cmap, interpolation="nearest")
-        # imshow_mouse_z
-        pl.colorbar(img)
-        pl.show()
-
-if __name__ == "__main__":
-    main()

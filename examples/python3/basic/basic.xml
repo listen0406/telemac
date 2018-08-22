@@ -47,11 +47,12 @@
 def plotProfile(VAR3D, Z3D, X, Y, nplan, figName) :
     import numpy as np
     import matplotlib.pyplot as plt
- 
+    from os import mkdir
+
     xMesh=VAR3D.support[0]
     yMesh=VAR3D.support[1]
     npoin = len(xMesh)
- 
+
     #FIND NEAREST POINT IN MESH TO X;Y
     #######################NearestPoint######################
     xNear = 1000
@@ -60,24 +61,24 @@ def plotProfile(VAR3D, Z3D, X, Y, nplan, figName) :
     for i in range(npoin):
         if(np.abs(xMesh[i]-X)&#60;np.abs(xNear-X)):
             xNear = xMesh[i]
- 
+
     for i in range(npoin):
         if(xMesh[i]==xNear):
             if(np.abs(yMesh[i]-Y)&#60;np.abs(yNear-Y)):
                 yNear = yMesh[i]
                 iNear = i
     #########################################################
- 
+
     #######################Extract Data######################
     V = np.zeros((nplan))
     Z = np.zeros((nplan))
- 
+
     for iplan in range(nplan):
         k=iplan*npoin+iNear
         V[iplan] = VAR3D.values[0][0][k]
         Z[iplan] = Z3D.values[0][0][k]
     #########################################################
- 
+
     ########################Plot Data########################
     fig = plt.figure()
     plt.plot(Z,V,'b')
@@ -91,7 +92,7 @@ def plotProfile(VAR3D, Z3D, X, Y, nplan, figName) :
     plt.savefig(figName,format='png',dpi=400)
     plt.clf()
     #########################################################
- 
+
     return [], [], [], []
 
        </python>

@@ -30,16 +30,16 @@ def add_config_argument(parser):
 
     parser.add_argument(
         "-c", "--configname", metavar="config name",
-        dest="configName", default='',
+        dest="config_name", default='',
         help="specify configuration name, default is randomly "
              "found in the configuration file")
     parser.add_argument(
         "-f", "--configfile", metavar="config file",
-        dest="configFile", default='',
+        dest="config_file", default='',
         help="specify configuration file, default is systel.cfg")
     parser.add_argument(
         "-r", "--rootdir", metavar="TELEMAC root",
-        dest="rootDir", default='',
+        dest="root_dir", default='',
         help="specify the root, default is taken from config file")
 
     return parser
@@ -57,17 +57,17 @@ def update_config(options):
     python_dir = path.dirname(path.realpath(__file__))
 
     # Defining root_dir
-    root_dir = environ.get('HOMETEL', options.rootDir)
+    root_dir = environ.get('HOMETEL', options.root_dir)
     if root_dir == '':
         # If root dir is in neither HOMETEL or options
         # It is computed from the path of the script
         root_dir = path.dirname(path.dirname(python_dir))
 
     # Defining user configuration name
-    cfg_name = environ.get('USETELCFG', options.configName)
+    cfg_name = environ.get('USETELCFG', options.config_name)
 
     # Defining user configuration file
-    cfg_file = environ.get('SYSTELCFG', options.configFile)
+    cfg_file = environ.get('SYSTELCFG', options.config_file)
     if cfg_file == '':
         # Computing position from root_dir
         cfg_file = path.join(root_dir, 'configs', 'systel.cfg')
@@ -94,7 +94,7 @@ List active configurations:\n
 
     parser.add_argument(
         "--clean", action="store_true",
-        dest="configDelete", default=False,
+        dest="config_delete", default=False,
         help="remove the directories in relation to the"
              "named configuration(s)")
     options = parser.parse_args()
@@ -114,7 +114,7 @@ List active configurations:\n
 
         CFGS.light_dump()
 
-        if options.configDelete:
+        if options.config_delete:
             CFGS.clean_install(cfgname)
 
     print('\n\n' + '~' * 72 + '\n')

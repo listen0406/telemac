@@ -157,6 +157,8 @@ if path.exists( path.join(getcwd(),'1','mass.txt') ):
 def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
    import numpy as np
    import matplotlib.pyplot as plt
+   import math
+   from os import mkdir
 
    nschemes = len(SLs)
    t = SLs[0].function[2]
@@ -177,6 +179,7 @@ def plotHistory(SLs,Var,Xs,Ys,legend,figName) :
 
    ################## ANALYTICAL SOLUTION###################
    def AnalyticalSUV(t,x,y):
+      import math
       H0 = 0.1
       a  = 1.0
       L  = 4.0
@@ -294,6 +297,7 @@ def plotSL(SLs,bottom,legend,nt,figName) :
     yi= 2.0
 ######################### ANALYTICAL SOLUTION###########################
     def AnalyticalSUV(t,x,y):
+        import math
         H0 = 0.1
         a  = 1.0
         L  = 4.0
@@ -411,6 +415,7 @@ def plotPosition(Hs,legend, clr, figName):
 
 ######################### ANALYTICAL SOLUTION###########################
     def AnalyticalHUV(t,x,y):
+        import math
         H0 = 0.1
         a  = 1.0
         L  = 4.0
@@ -514,6 +519,7 @@ def errorHUV(Hs,Var,nt,ErrFileName,fileStatus) :
 
 ######################### ANALYTICAL SOLUTION###########################
     def AnalyticalHUV(t,x,y):
+        import math
         H0 = 0.1
         a  = 1.0
         L  = 4.0
@@ -1035,6 +1041,7 @@ def VolTime(RFOs,legend,figName) :
 def EnergyTime(filesNames, legend, figName, EnergyType) :
     import numpy as np
     import matplotlib.pyplot as plt
+    import math
 
     ##########################################################
     ###                      FILE PATH                     ###

@@ -15,15 +15,15 @@ def get_param_unique(deco_user, param):
         if key in deco_user and deco_user[key] is not None:
             try:
                 param[key]['val'] = eval(deco_user[key])
-            except:
+            except Exception:
                 param[key]['val'] = deco_user[key]
             deco_user.pop(key, None)
 
-def set_param_unique(ax, param, label, elem, index=None):
+def set_param_unique(axe, param, label, elem, index=None):
     """
-    apply to the object "ax" the method stored in param[label]['name'] and apply
-    the corresponding parameter in label and elem
-    @param ax:
+    apply to the object "axe" the method stored in param[label]['name'] and
+    apply the corresponding parameter in label and elem
+    @param axe:
     @param param:
     @param label:
     @param elem:
@@ -46,10 +46,11 @@ def set_param_unique(ax, param, label, elem, index=None):
                     else:
                         deco[item['name']] = item['val']
         if index is not None:
-            res = getattr(ax, param[label]['name'])(param[label]['val'][index],
-                                                    **deco)
+            res = getattr(axe, param[label]['name'])(param[label]['val'][index],
+                                                     **deco)
         else:
-            res = getattr(ax, param[label]['name'])(param[label]['val'], **deco)
+            res = getattr(axe, param[label]['name'])(param[label]['val'],
+                                                     **deco)
 
     return res
 
@@ -65,7 +66,7 @@ def put_in_list(param, nb_val):
     if not isinstance(param['val'], list):
         val = param['val']
         res = []
-        for i in range(nb_val):
+        for _ in range(nb_val):
             res.append(val)
     return res
 

@@ -6,28 +6,27 @@ from __future__ import print_function
 # ____/ Imports /__________________________________________________/
 #
 # ~~> dependencies towards standard python
-import sys
 from os import path
 import numpy as np
 # ~~> dependencies towards other modules
 
-from compilation.parserFortran import cleanQuotes
-from formats.parserLQD import LQD
-from formats.parserKenue import InS
-from utils.files import moveFile
-from pretel.meshes import tessellatePoly
-from formats import convertUTM as utm
+from compilation.parser_fortran import clean_quotes
+from formats.parser_lqd import LQD
+from formats.parser_kenue import InS
+from utils.files import move_file
+from pretel.meshes import tessellate_poly
+from formats import convert_utm as utm
 
-from formats.SELAFINS import SELAFINS
-from formats.SELAFIN import SELAFIN
-from pretel.scanSELAFIN import scanSELAFIN
-from pretel.alterSELAFIN import alterSELAFIN
-from pretel.chopSELAFIN import chopSELAFIN
-from pretel.crunchSELAFIN import crunchSELAFIN
-from pretel.scanSPECTRAL import scanSPECTRAL
-from pretel.subSELAFIN import subSELAFIN
-from pretel.calcsSELAFIN import calcsSELAFIN
-from pretel.transfSELAFIN import transfSELAFIN
+from formats.selafins import Selafins
+from formats.selafin import Selafin
+from pretel.scan_selafin import ScanSelafin
+from pretel.alter_selafin import AlterSelafin
+from pretel.chop_selafin import ChopSelafin
+from pretel.crunch_selafin import CrunchSelafin
+from pretel.scan_spectral import ScanSpectral
+from pretel.sub_selafin import SubSelafin
+from pretel.calcs_selafin import CalcsSelafin
+from pretel.transf_selafin import TransfSelafin
 
 def scan(options):
     """
@@ -35,8 +34,6 @@ def scan(options):
     """
     slf_files = options.args
     for slf_file in slf_files:
-        #/!\ TODO: possible use of os.path.relpath() and
-        #      comparison with os.getcwd()
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
             raise Exception('\nCould not find '
@@ -45,14 +42,14 @@ def scan(options):
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
         vrs = options.xvars
         if options.xvars != None:
-            vrs = cleanQuotes(options.xvars.replace('_', ' '))
+            vrs = clean_quotes(options.xvars.replace('_', ' '))
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = scanSELAFIN(slf_file, times=times, vrs=vrs)
-        slf.printHeader()
+        slf = ScanSelafin(slf_file, times=times, vrs=vrs)
+        slf.print_header()
         if options.core:
-            slf.printCore()
+            slf.print_core()
         else:
-            slf.printTimeSummary()
+            slf.print_time_summary()
 
 
 def spec(options):
@@ -62,8 +59,6 @@ def spec(options):
     slf_files = options.args
     for slf_file in slf_files:
 
-        #/!\ TODO: possible use of os.path.relpath() and
-        #    comparison with os.getcwd()
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
             raise Exception('\nCould not find '
@@ -72,14 +67,14 @@ def spec(options):
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
         vrs = options.xvars
         if options.xvars != None:
-            vrs = cleanQuotes(options.xvars.replace('_', ' '))
+            vrs = clean_quotes(options.xvars.replace('_', ' '))
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = scanSPECTRAL(slf_file, times=times, vrs=vrs)
-        slf.printHeader()
+        slf = ScanSpectral(slf_file, times=times, vrs=vrs)
+        slf.print_header()
         if options.core:
-            slf.printCore(int(options.accuracy))
+            slf.print_core(int(options.accuracy))
         else:
-            slf.printTimeSummary()
+            slf.print_time_summary()
 
 
 def chop(options):
@@ -108,27 +103,26 @@ def chop(options):
 
     for slf_file in slf_files:
 
-        #/!\ TODO: possible use of os.path.relpath()
-        #      and comparison with os.getcwd()
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception('\nCould not find the file named: {}'.format(slf_file))
+            raise Exception(\
+               '\nCould not find the file named: {}'.format(slf_file))
         print('\n\nChoping ' + path.basename(slf_file) + ' within ' + \
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
         vrs = options.xvars
         if options.xvars != None:
-            vrs = cleanQuotes(options.xvars.replace('_', ' '))
+            vrs = clean_quotes(options.xvars.replace('_', ' '))
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = chopSELAFIN(slf_file, times=times, vrs=vrs, root=root_file)
+        slf = ChopSelafin(slf_file, times=times, vrs=vrs, root=root_file)
         if options.eswitch:
-            slf.alterEndian()
+            slf.alter_endian()
         if options.fswitch:
-            slf.alterFloat()
+            slf.alter_float()
 
-        slf.putContent(out_file)
+        slf.put_content(out_file)
 
         if options.freplace:
-            moveFile(out_file, slf_file)
+            move_file(out_file, slf_file)
 
 
 def alter(options):
@@ -145,9 +139,9 @@ def alter(options):
             out_file = options.args[1]
         else:
             if len(options.args) != 3:
-                raise Exception ('\nThe code "alter" (without --replace) '
-                                 'here requires 2 file names and '
-                                 '1 file root name for the partition\n')
+                raise Exception('\nThe code "alter" (without --replace) '
+                                'here requires 2 file names and '
+                                '1 file root name for the partition\n')
             slf_files = [options.args[0]]
             root_file = options.args[1]
             out_file = options.args[2]
@@ -156,71 +150,70 @@ def alter(options):
         out_file = "chop-tmp.slf"
 
     for slf_file in slf_files:
-        #/!\ TODO: possible use of os.path.relpath() #
-        # and comparison with os.getcwd()
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
-            raise Exception ('\nCould not find the file named: {}'.format(slf_file))
+            raise Exception(\
+                '\nCould not find the file named: {}'.format(slf_file))
         print('\n\nAltering ' + path.basename(slf_file) + ' within ' + \
                 path.dirname(slf_file) + '\n'+'~'*72+'\n')
         vrs = options.xvars
         if options.xvars != None:
-            vrs = cleanQuotes(options.xvars.replace('_', ' '))
+            vrs = clean_quotes(options.xvars.replace('_', ' '))
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = alterSELAFIN(slf_file, times=times, vrs=vrs, root=root_file)
+        slf = AlterSelafin(slf_file, times=times, vrs=vrs, root=root_file)
         if options.atitle != None:
-            slf.alterTITLE(options.atitle)
+            slf.alter_title(options.atitle)
         if options.areset:
-            slf.alterTIMES(pT=-slf.slf.tags['times'][0])
+            slf.alter_times(p_t=-slf.slf.tags['times'][0])
         if options.adate != None:
-            slf.alterDATETIME(date=options.adate.split('-'))
+            slf.alter_datetime(date=options.adate.split('-'))
         if options.atime != None:
-            slf.alterDATETIME(time=options.atime.split(':'))
+            slf.alter_datetime(time=options.atime.split(':'))
         if options.aswitch:
-            slf.switchVARS()
+            slf.switch_vars()
         if options.eswitch:
-            slf.alterEndian()
+            slf.alter_endian()
         if options.fswitch:
-            slf.alterFloat()
+            slf.alter_float()
         if options.aname != None:
-            slf.alterVARS(options.aname)
-        slf.alterTIMES(mT=float(options.atm), pT=float(options.atp))
-        slf.alterMESH(mX=float(options.axm), pX=float(options.axp),
-                      mY=float(options.aym), pY=float(options.ayp))
+            slf.alter_vars(options.aname)
+        slf.alter_times(m_t=float(options.atm), p_t=float(options.atp))
+        slf.alter_mesh(m_x=float(options.axm), p_x=float(options.axp),
+                       m_y=float(options.aym), p_y=float(options.ayp))
         if options.azname != None:
-            slf.alterVALUES(options.azname,
-                            mZ=float(options.azm), pZ=float(options.azp))
+            slf.alter_values(options.azname,
+                             m_z=float(options.azm), p_z=float(options.azp))
         if options.sph2ll != None:
             radius = 6371000.
             long0, lat0 = options.sph2ll.split(":")
             long0 = np.deg2rad(float(long0))
             lat0 = np.deg2rad(float(lat0))
             const = np.tan(lat0/2. + np.pi/4.)
-            slf.slf.MESHX = np.rad2deg(slf.slf.MESHX/radius + long0)
-            expo = np.exp(slf.slf.MESHY/radius)
-            slf.slf.MESHY = np.rad2deg(2.*np.arctan(const*expo) - np.pi/2.)
+            slf.slf.meshx = np.rad2deg(slf.slf.meshx/radius + long0)
+            expo = np.exp(slf.slf.meshy/radius)
+            slf.slf.meshy = np.rad2deg(2.*np.arctan(const*expo) - np.pi/2.)
         if options.ll2sph != None:
             radius = 6371000.
             long0, lat0 = options.ll2sph.split(":")
             long0 = np.deg2rad(float(long0))
             lat0 = np.deg2rad(float(lat0))
-            slf.slf.MESHX = radius * (np.deg2rad(slf.slf.MESHX) - long0)
-            slf.slf.MESHY = radius * \
-                      (np.log(np.tan(np.deg2rad(slf.slf.MESHY)/2. + np.pi/4.)) \
+            slf.slf.meshx = radius * (np.deg2rad(slf.slf.meshx) - long0)
+            slf.slf.meshy = radius * \
+                      (np.log(np.tan(np.deg2rad(slf.slf.meshy)/2. + np.pi/4.)) \
                               - np.log(np.tan(lat0/2. + np.pi/4.)))
         if options.ll2utm != None:
             zone = int(options.ll2utm)
-            slf.slf.MESHX, slf.slf.MESHY, zone = \
-                      utm.fromLatLong(slf.slf.MESHX, slf.slf.MESHY, zone)
+            slf.slf.meshx, slf.slf.meshy, zone = \
+                      utm.from_lat_long(slf.slf.meshx, slf.slf.meshy, zone)
         if options.utm2ll != None:
             zone = int(options.utm2ll)
-            slf.slf.MESHX, slf.slf.MESHY = \
-                      utm.toLatLong(slf.slf.MESHX, slf.slf.MESHY, zone)
+            slf.slf.meshx, slf.slf.meshy = \
+                      utm.to_lat_long(slf.slf.meshx, slf.slf.meshy, zone)
 
-        slf.putContent(out_file)
+        slf.put_content(out_file)
 
         if options.freplace:
-            moveFile(out_file, slf_file)
+            move_file(out_file, slf_file)
 
 
 def merge(options):
@@ -236,19 +229,17 @@ def merge(options):
         slf_files = options.args[0:len(options.args)-1]
         out_file = options.args[len(options.args)-1]
 
-        slfs = SELAFINS()
+        slfs = Selafins()
         print('\n\nMerging into ' + path.basename(out_file) + ' within ' + \
                 path.dirname(out_file) + '\n'+'~'*72+'\n')
         for slf_file in slf_files:
-             #/!\ TODO: possible use of os.path.relpath()
-             #   and comparison with os.getcwd()
             slf_file = path.realpath(slf_file)
             if not path.exists(slf_file):
                 raise Exception('\nCould not find '
                                 'the file named: {}'.format(slf_file))
             slfs.add(slf_file)
 
-        slfs.putContent(out_file)
+        slfs.put_content(out_file)
 
     else:
         if len(options.args) != 3:
@@ -261,8 +252,6 @@ def merge(options):
 
         print('\n\nMerging into ' + path.basename(out_file) + ' within ' \
                 + path.dirname(out_file) + '\n'+'~'*72+'\n')
-        #/!\ TODO: possible use of os.path.relpath()
-        #     and comparison with os.getcwd()
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
             raise Exception('\nCould not find '
@@ -270,33 +259,33 @@ def merge(options):
 
         vrs = options.xvars
         if options.xvars != None:
-            vrs = cleanQuotes(options.xvars.replace('_', ' '))
+            vrs = clean_quotes(options.xvars.replace('_', ' '))
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = alterSELAFIN(slf_file, times=times, vrs=vrs, root=root_file)
+        slf = AlterSelafin(slf_file, times=times, vrs=vrs, root=root_file)
         if options.atitle != None:
-            slf.alterTITLE(options.atitle)
+            slf.alter_title(options.atitle)
         if options.areset:
-            slf.alterTIMES(pT=-slf.slf.tags['times'][0])
+            slf.alter_times(p_t=-slf.slf.tags['times'][0])
         if options.adate != None:
-            slf.alterDATETIME(date=options.adate.split('-'))
+            slf.alter_datetime(date=options.adate.split('-'))
         if options.atime != None:
-            slf.alterDATETIME(time=options.atime.split(':'))
+            slf.alter_datetime(time=options.atime.split(':'))
         if options.aswitch:
-            slf.switchVARS()
+            slf.switch_vars()
         if options.eswitch:
-            slf.alterEndian()
+            slf.alter_endian()
         if options.fswitch:
-            slf.alterFloat()
+            slf.alter_float()
         if options.aname != None:
-            slf.alterVARS(options.aname)
-        slf.alterTIMES(mT=float(options.atm), pT=float(options.atp))
-        slf.alterMESH(mX=float(options.axm), pX=float(options.axp),
-                      mY=float(options.aym), pY=float(options.ayp))
+            slf.alter_vars(options.aname)
+        slf.alter_times(m_t=float(options.atm), p_t=float(options.atp))
+        slf.alter_mesh(m_x=float(options.axm), p_x=float(options.axp),
+                       m_y=float(options.aym), p_y=float(options.ayp))
         if options.azname != None:
-            slf.alterVALUES(options.azname,
-                            mZ=float(options.azm), pZ=float(options.azp))
+            slf.alter_values(options.azname,
+                             m_z=float(options.azm), p_z=float(options.azp))
 
-        slf.putContent(out_file)
+        slf.put_content(out_file)
 
 def diff(options):
     """
@@ -308,17 +297,16 @@ def diff(options):
     slf_files = options.args[0:len(options.args)-1]
     out_file = options.args[len(options.args)-1]
 
-    slfs = SELAFINS()
-    print('\n\nDifferences into {}\n{}\n'.format(path.basename(out_file),'~'*72))
+    slfs = Selafins()
+    print('\n\nDifferences into {}\n{}\n'.format(path.basename(out_file),
+                                                 '~'*72))
     for slf_file in slf_files:
-        #/!\ TODO: possible use of os.path.relpath()
-        #    and comparison with os.getcwd()
         slf_file = path.realpath(slf_file)
         if not path.exists(slf_file):
             raise Exception('\nCould not find '
                             'the file named: {}'.format(slf_file))
         slfs.add(slf_file)
-    slfs.putContent(out_file)
+    slfs.put_content(out_file)
 
 
 def sample(options):
@@ -349,8 +337,6 @@ def sample(options):
         for nod in options.args[3].split(" "):
             nod_list.append(int(nod))
 
-    #/!\ TODO: possible use of os.path.relpath()
-    # and comparison with os.getcwd()
     slf_file = path.realpath(slf_file)
     if not path.exists(slf_file):
         raise Exception('\nCould not find the file named: '
@@ -359,14 +345,14 @@ def sample(options):
             path.dirname(slf_file) + '\n'+'~'*72+'\n')
     vrs = options.xvars
     if options.xvars != None:
-        vrs = cleanQuotes(options.xvars.replace('_', ' '))
+        vrs = clean_quotes(options.xvars.replace('_', ' '))
     times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-    slf = chopSELAFIN(slf_file, times=times, vrs=vrs, root=root_file)
+    slf = ChopSelafin(slf_file, times=times, vrs=vrs, root=root_file)
 
-    lqd = LQD(vars=[zip(slf.slf.VARNAMES, slf.slf.VARUNITS), nod_list],
-              date=slf.slf.DATETIME, times=slf.slf.tags['times'],
-              series=slf.getSERIES(nod_list))
-    lqd.putContent(out_file)
+    lqd = LQD(vrs=[zip(slf.slf.varnames, slf.slf.varunits), nod_list],
+              date=slf.slf.datetime, times=slf.slf.tags['times'],
+              series=slf.get_series(nod_list))
+    lqd.put_content(out_file)
 
 def subdivide(options):
     """
@@ -389,14 +375,14 @@ def subdivide(options):
     slf_file = path.realpath(slf_file)
     if not path.exists(slf_file):
         raise Exception('\nCould not find'
-                        ' the file named: '.format(slf_file))
+                        ' the file named: {}'.format(slf_file))
     print('\n\nSubdividing ' + path.basename(slf_file) + ' within ' + \
             path.dirname(slf_file) + '\n'+'~'*72+'\n')
-    slf = subSELAFIN(slf_file)
-    slf.putContent(out_file)
+    slf = SubSelafin(slf_file)
+    slf.put_content(out_file)
 
     if options.freplace:
-        moveFile(out_file, slf_file)
+        move_file(out_file, slf_file)
 
 
 def tesselate(options):
@@ -426,31 +412,31 @@ def tesselate(options):
     print('\n\nTessellating ' + path.basename(i3s_file) + ' within ' + \
             path.dirname(i3s_file) + '\n'+'~'*72+'\n')
     i2s = InS(i3s_file)
-    ikle2, ipob2, meshx, meshy = tessellatePoly(i2s, debug=True)
+    ikle2, ipob2, meshx, meshy = tessellate_poly(i2s, debug=True)
 
-    print('\n\nWriting down the SELAFIN file ' + \
+    print('\n\nWriting down the Selafin file ' + \
             path.basename(out_file) + '\n'+'~'*72+'\n')
-    slf = SELAFIN('')
-    slf.TITLE = ''
-    slf.NPLAN = 1
-    slf.NDP2 = 3
-    slf.NDP3 = 3
-    slf.NBV1 = 1
-    slf.NVAR = 1
-    slf.VARINDEX = 1
-    slf.VARNAMES = ['BOTTOM          ']
-    slf.VARUNITS = ['M               ']
-    slf.IKLE2 = ikle2
-    slf.IKLE3 = slf.IKLE2
-    slf.MESHX = meshx
-    slf.MESHY = meshy
-    slf.NPOIN2 = i2s.npoin
-    slf.NPOIN3 = slf.NPOIN2
-    slf.NELEM2 = len(slf.IKLE2)/slf.NDP3
-    slf.NELEM3 = slf.NELEM2
-    slf.IPARAM = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
-    slf.IPOB2 = ipob2
-    slf.IPOB3 = slf.IPOB2
+    slf = Selafin('')
+    slf.title = ''
+    slf.nplan = 1
+    slf.ndp2 = 3
+    slf.ndp3 = 3
+    slf.nbv1 = 1
+    slf.nvar = 1
+    slf.varindex = 1
+    slf.varnames = ['BOTTOM          ']
+    slf.varunits = ['M               ']
+    slf.ikle2 = ikle2
+    slf.ikle3 = slf.ikle2
+    slf.meshx = meshx
+    slf.meshy = meshy
+    slf.npoin2 = i2s.npoin
+    slf.npoin3 = slf.npoin2
+    slf.nelem2 = len(slf.ikle2)/slf.ndp3
+    slf.nelem3 = slf.nelem2
+    slf.iparam = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+    slf.ipob2 = ipob2
+    slf.ipob3 = slf.ipob2
     slf.fole = {'hook':open(out_file, 'wb'), 'endian':">",
                 'float':('f', 4), 'name':out_file}
     slf.tags['times'] = [1]
@@ -460,28 +446,28 @@ def tesselate(options):
         long0 = np.deg2rad(float(long0))
         lat0 = np.deg2rad(float(lat0))
         const = np.tan(lat0/2. + np.pi/4.)
-        slf.MESHX = np.rad2deg(slf.MESHX/radius + long0)
-        slf.MESHY = np.rad2deg(2.*np.arctan(const*np.exp(slf.MESHY/radius)) \
+        slf.meshx = np.rad2deg(slf.meshx/radius + long0)
+        slf.meshy = np.rad2deg(2.*np.arctan(const*np.exp(slf.meshy/radius)) \
                                       - np.pi/2.)
     if options.ll2sph != None:
         radius = 6371000.
         long0, lat0 = options.ll2sph.split(":")
         long0 = np.deg2rad(float(long0))
         lat0 = np.deg2rad(float(lat0))
-        slf.MESHX = radius * (np.deg2rad(slf.MESHX) - long0)
-        slf.MESHY = radius * \
-                  (np.log(np.tan(np.deg2rad(slf.MESHY)/2. + np.pi/4.)) \
+        slf.meshx = radius * (np.deg2rad(slf.meshx) - long0)
+        slf.meshy = radius * \
+                  (np.log(np.tan(np.deg2rad(slf.meshy)/2. + np.pi/4.)) \
                                       - np.log(np.tan(lat0/2. + np.pi/4.)))
     if options.ll2utm != None:
         zone = int(options.ll2utm)
-        slf.MESHX, slf.MESHY, zone = utm.fromLatLong(slf.MESHX, slf.MESHY,
-                                                     zone)
+        slf.meshx, slf.meshy, zone = utm.from_lat_long(slf.meshx, slf.meshy,
+                                                       zone)
     if options.utm2ll != None:
         zone = int(options.utm2ll)
-        slf.MESHX, slf.MESHY = utm.toLatLong(slf.MESHX, slf.MESHY, zone)
-    slf.appendHeaderSLF()
-    slf.appendCoreTimeSLF(0)
-    slf.appendCoreVarsSLF([np.zeros(slf.NPOIN2)])
+        slf.meshx, slf.meshy = utm.to_lat_long(slf.meshx, slf.meshy, zone)
+    slf.append_header_slf()
+    slf.append_core_time_slf(0)
+    slf.append_core_vars_slf([np.zeros(slf.npoin2)])
     slf.fole['hook'].close()
 
 def calcs(options, code_name):
@@ -503,8 +489,6 @@ def calcs(options, code_name):
         root_file = options.args[1]
         out_file = options.args[2]
 
-    #/!\ TODO: possible use of os.path.relpath()
-    # and comparison with os.getcwd()
     slf_file = path.realpath(slf_file)
     if not path.exists(slf_file):
         raise Exception('\nCould not find the file named: {}'.format(slf_file))
@@ -513,61 +497,56 @@ def calcs(options, code_name):
     vrs = options.xvars
     calc_list = []
     if options.xvars != None:
-        vrs = cleanQuotes(options.xvars.replace('_', ' '))
+        vrs = clean_quotes(options.xvars.replace('_', ' '))
         calc_list = vrs.split(':')
     if code_name == 'calcs':
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = calcsSELAFIN(slf_file, times=times, root=root_file)
+        slf = CalcsSelafin(slf_file, times=times, root=root_file)
         print('   ~> Assembling the following variables together '\
                 'into the file:')
         for calc in calc_list:
             if calc.upper() in "WATER DEPTH":
                 print('      +> WATER DEPTH')
-                slf.calcWaterDepth()
+                slf.calc_water_depth()
             if calc.upper() in "KINETIC ENERGY":
                 print('      +> KINETIC ENERGY')
-                slf.calcKineticEnergy()
+                slf.calc_kinetic_energy()
     elif code_name == 'transf':
-        # TODO: See why here tfrom... are float int everywhere else ?
         times = (float(options.tfrom), float(options.tstep),
                  float(options.tstop))
-        slf = transfSELAFIN(slf_file, times=times, root=root_file)
+        slf = TransfSelafin(slf_file, times=times, root=root_file)
         print('   ~> Computing an animation for the following variable(s):')
         for calc in calc_list:
             if calc.upper() in "WAVE SURFACE":
                 print('      +> WAVE SURFACE')
-                #if options.points != None:
-                slf.calcFreeSurfaceFromARTEMIS()
-            #if calc.upper() in "TIDE SURFACE":
-            #   print( '      +> TIDE SURFACE and CURRENTS' )
-            #   slf.calcFreeSurfaceFromTPXO()
+                slf.calc_free_surface_from_artemis()
     elif code_name == 'crunch':
         times = (int(options.tfrom), int(options.tstep), int(options.tstop))
-        slf = crunchSELAFIN(slf_file, times=times, root=root_file)
+        slf = CrunchSelafin(slf_file, times=times, root=root_file)
         print('   ~> Assembling the following variables into the file:')
         for calc in calc_list:
             if calc.upper() in "SURFACE RANGE":
                 print('      +> SURFACE RANGE')
-                slf.calcSurfaceRange()
+                slf.calc_surface_range()
             if calc.upper() in "MAXIMUM SPEED":
                 print('      +> MAXIMUM SPEED')
-                slf.calcMaximumSpeed()
+                slf.calc_maximum_speed()
             if calc.upper() in "TIME OF PEAK":
                 print('      +> TIME OF PEAK')
-                slf.calcPeakTimeModuloM2()
+                slf.calc_peak_time_modulo_m2()
             if calc.upper() in "RESIDUAL U":
                 print('      +> RESIDUAL U')
-                slf.calcResidualVelocity()
+                slf.calc_residual_velocity()
 
-    slf.alterTIMES(mT=float(options.atm), pT=float(options.atp))
-    slf.alterMESH(mX=float(options.axm), pX=float(options.axp),
-                  mY=float(options.aym), pY=float(options.ayp))
+    slf.alter_times(m_t=float(options.atm), p_t=float(options.atp))
+    slf.alter_mesh(m_x=float(options.axm), p_x=float(options.axp),
+                   m_y=float(options.aym), p_y=float(options.ayp))
     if options.azname != None:
-        slf.alterVALUES(options.azname,
-                        mZ=float(options.azm), pZ=float(options.azp))
+        slf.alter_values(options.azname,
+                         m_z=float(options.azm), p_z=float(options.azp))
     if options.eswitch:
-        slf.alterEndian()
+        slf.alter_endian()
     if options.fswitch:
-        slf.alterFloat()
+        slf.alter_float()
 
-    slf.putContent(out_file)
+    slf.put_content(out_file)

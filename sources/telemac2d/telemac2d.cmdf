@@ -59,8 +59,8 @@ files: bief_def.f
   bief_deallmat.f
   deallblo.f
   bief_deallobj.f
-  read_submit.f
   sortie.f
+  read_submit.f
   allblo.f
   addblo.f
   bief_allvec_in_block.f
@@ -254,10 +254,10 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  dot_comp.f
   p_dot.f
-  dot.f
   p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -674,10 +674,10 @@ files: declarations_parallel.F
   p_iwrit.F
   p_iread.F
   p_dsum.F
-  p_dmax.F
+  p_dmin.F
   p_ireadi8.F
   p_iwriti8.F
-  p_dmin.F
+  p_dmax.F
   p_dsumerr.F
   p_imin.F
   p_dmin_array.F

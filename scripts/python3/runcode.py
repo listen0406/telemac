@@ -2,6 +2,7 @@
 """@author TELEMAC-MASCARET Consortium
     @brief runcode is the execution launcher for all TELEMAC modules
 """
+from __future__ import print_function
 # _____             ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
@@ -10,10 +11,10 @@ import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
 # ~~> dependencies towards other pytel/modules
-from utils.files import checkSymLink
-from utils.messages import MESSAGES, filterMessage, svn_banner
+from utils.files import check_sym_link
+from utils.messages import Messages, filter_message, svn_banner
 from execution.run_mascaret import run_mascaret
-from execution.run import runCAS
+from execution.run import run_cas
 from config import add_config_argument, update_config, CFGS
 
 def add_mpi_argument(parser):
@@ -90,7 +91,7 @@ def add_runcode_argument(parser, module=None):
     parser = add_config_argument(parser)
     parser.add_argument(
         "-s", "--sortiefile", action="store_true",
-        dest="sortieFile", default=False,
+        dest="sortie_file", default=False,
         help="specify whether there is a sortie file, default is no")
     parser.add_argument(
         "-t", "--tmpdirectory", action="store_false",
@@ -99,7 +100,7 @@ def add_runcode_argument(parser, module=None):
              "default is yes")
     parser.add_argument(
         "-w", "--workdirectory",
-        dest="wDir", default='',
+        dest="w_dir", default='',
         help="specify whether to re-run within a defined subdirectory")
     parser.add_argument(
         "--nozip", action="store_true",
@@ -223,22 +224,22 @@ where module can be:\n
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # Checking if symlink is available
-    if options.use_link and not checkSymLink(options.use_link):
+    if options.use_link and not check_sym_link(options.use_link):
         raise Exception('\nThe symlink option is only '
                         'available on Linux systems. '
                         'Remove the option and try again')
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads command line arguments ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    codeName = options.module
-    casFiles = options.args
+    code_name = options.module
+    cas_files = options.args
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # bypass errors and carries on
     options.bypass = False
     if options.split or options.merge or options.run:
-        if options.wDir == '':
+        if options.w_dir == '':
             raise Exception('\nPlease use option -w (--workdirectory)'
                             ' with either of the options '
                             '--split, --run or --merge\n')
@@ -249,37 +250,37 @@ where module can be:\n
 
     print('\n\nRunning your CAS file for:\n'+'~'*72+'\n')
     CFGS.light_dump()
-    if options.wDir != '':
-        print('     +> directory        ' + options.wDir)
+    if options.w_dir != '':
+        print('     +> directory        ' + options.w_dir)
         options.tmpdirectory = False
     print('\n\n'+'~'*72+'\n')
 
 # >>> Check wether the config has been compiled for the runcode
     if options.compileonly:
         cfg['REBUILD'] = 1
-    if codeName not in cfg['MODULES']:
+    if code_name not in cfg['MODULES']:
         raise Exception('\nThe code requested is not installed '
-                        'on this system : {}\n'.format(codeName))
+                        'on this system : {}\n'.format(code_name))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    xcpts = MESSAGES()
+    xcpts = Messages()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Run the Code from the CAS ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     try:
-        runCAS(cfgname, cfg, codeName, casFiles, options)
-    except Exception as e:
-        xcpts.addMessages(filterMessage(
+        run_cas(cfgname, cfg, code_name, cas_files, options)
+    except Exception as excpt:
+        xcpts.add_messages(filter_message(\
                   {'name': '_____________\nruncode::main:\n'},
-                  e, options.bypass))
+                  excpt, options.bypass))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if xcpts.notEmpty():
+    if xcpts.not_empty():
         raise Exception('\n\nHummm ... I could not complete '
                         'my work.\n{}{}'.format('~'*72,
-                                                xcpts.exceptMessages()))
+                                                xcpts.except_messages()))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Jenkins' success message ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

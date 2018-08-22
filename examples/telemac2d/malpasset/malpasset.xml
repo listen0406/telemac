@@ -556,6 +556,7 @@ def volumeCons(RFOs,outFile) :
 def VolTime(RFOs,legend,figName) :
     import numpy as np
     import matplotlib.pyplot as plt
+    from os import mkdir
 
     nschemes = len(RFOs)
 

@@ -3,24 +3,25 @@ r"""
     of the Telemac-Mascaret consortium
 
     @history 15/11/2011 -- Sebastien E. Bourban
-            Addition of diffTextFiles, a differential tool, which is
+            Addition of diff_text_files, a differential tool, which is
             called in the main.
 
     @history 15/11/2011 -- Sebastien E. Bourban
-            Addition of moveFile.
+            Addition of move_file.
 
     @history 15/11/2011 -- Sebastien E. Bourban
-            Addition of a progress bar to the putFileContent and addFileContent
-            methods -- had to write by line, instead of just one.
+            Addition of a progress bar to the put_file_content and
+            add_file_content methods -- had to write by line, instead of just
+            one.
 
     @history 04/06/2012 -- Fabien Decung
-            Extension of getTheseFiles to include subdirectories of source/.
+            Extension of get_these_files to include subdirectories of source/.
 
     @history 31/05/2012 -- Sebastien E. Bourban
             Addition of a simple unzipping method (unzip)
 
     @history 15/04/20124-- Sebastien E. Bourban
-            function isNewer now processes files within a directory also.
+            function is_newer now processes files within a directory also.
 
     @brief
 """
@@ -47,20 +48,20 @@ from fnmatch import fnmatch
 import zipfile
 from distutils.archive_util import make_archive
 from distutils.dep_util import newer
-from urllib.request import urlopen, Request
+from urllib.request import urlopen
 from urllib.error import HTTPError
 
 # ~~> dependencies towards other modules
 sys.path.append(path.join(path.dirname(sys.argv[0]), '..'))  # clever you !
 from utils.progressbar import ProgressBar
-from utils.messages import filterMessage
+from utils.messages import filter_message
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
 #
 
 
-def checkSymLink(use_link):
+def check_sym_link(use_link):
     """
     Checking if symlink is available
     @param use_link(boolean) option link instead of copy in the temporary folder
@@ -73,12 +74,14 @@ def checkSymLink(use_link):
 # ____/ General Toolbox /__________________________________________/
 #
 
-def addToList(lst, name, value):
+def add_to_list(lst, name, value):
     """
     Add item to dictionary
+
     @param lst(dictionnary) list
     @param name(???) key
     @param value(???) adding value
+
     @return (dictionary) updating lst
     """
     if lst.get(name) is not None:
@@ -89,12 +92,14 @@ def addToList(lst, name, value):
     return lst
 
 
-def getTheseFiles(root, exts):
+def get_these_files(root, exts):
     """@brief Make a list of all files in root that have
         the extension in [ext]
         -- Return the list
+
         @param (string) path root
         @param (string) extension file
+
         @return (list) files list
     """
     root = root.strip()
@@ -102,8 +107,7 @@ def getTheseFiles(root, exts):
     if path.exists(root):
         # @note FD@EDF : allow scan of subdirectories...
         # @note SEB@HRW : there must be aother way -- walk is too long
-        for dirpath, _, filenames in walk(root):
-            break
+        dirpath, _, filenames = next(walk(root))
         for fle in filenames:
             for ext in exts:
                 _, tail = path.splitext(fle)
@@ -112,14 +116,16 @@ def getTheseFiles(root, exts):
     return files
 
 
-def isNewer(nfile, ofile):
+def is_newer(nfile, ofile):
     """
         Evaluate whether one file is more recent than the other
         Return 1 is ofile exists and is more recent than nfile, 0 otherwise
         > newer(ofile,nfile) is True if ofile exists and is more recent than
         nfile
+
         @param nfile(string) new file
         @param ofile(string) old file or directory
+
         @return (integer) Return 1 is ofile exists and
         is more recent than nfile, 0 otherwise
     """
@@ -136,95 +142,106 @@ def isNewer(nfile, ofile):
     return 1 - min(i, 1)
 
 
-def getFileContent(fle):
+def get_file_content(fle):
     """
     Read fle file
+
     @param fle(string) file
+
     @return ilines(list) content line file
     """
     ilines = []
-    SrcF = codecs.open(fle, 'r', encoding='utf-8')
-    for line in SrcF:
+    src_file = codecs.open(fle, 'r', encoding='utf-8')
+    for line in src_file:
         ilines.append(line)
-    SrcF.close()
+    src_file.close()
     return ilines
 
 
-def putFileContent(fle, lines):
+def put_file_content(fle, lines):
     """
     put line to file
+
     @param fle(string) file
     @param lines(string) adding line
+
     @return nothing
     """
     if path.exists(fle):
         remove(fle)
-    SrcF = open(fle, 'wb')
+    src_file = open(fle, 'wb')
     if len(lines) > 0:
         ibar = 0
         pbar = ProgressBar(maxval=len(lines)).start()
         if sys.version_info[0] == 3:
-            SrcF.write(bytes((lines[0].rstrip()).replace('\r', '').replace('\n\n',
-                       '\n'), 'utf-8'))
+            src_file.write(bytes((lines[0].rstrip()).replace('\r', '')\
+                                                    .replace('\n\n', '\n'),
+                                 'utf-8'))
         else:
-            SrcF.write((lines[0].rstrip()).replace('\r', '').replace('\n\n',
-                       '\n'))
+            src_file.write((lines[0].rstrip()).replace('\r', '')\
+                                              .replace('\n\n', '\n'))
         for line in lines[1:]:
             pbar.update(ibar)
             ibar += 1
             if sys.version_info[0] == 3:
-                SrcF.write(bytes('\n'+(line.rstrip()).replace('\r', '')
-                                 .replace('\n\n', '\n'), 'utf-8'))
+                src_file.write(bytes('\n'+(line.rstrip()).replace('\r', '')\
+                                                         .replace('\n\n', '\n'),
+                                     'utf-8'))
             else:
-                SrcF.write('\n'+(line.rstrip()).replace('\r', '')
-                           .replace('\n\n', '\n'))
+                src_file.write('\n'+(line.rstrip()).replace('\r', '')\
+                                                   .replace('\n\n', '\n'))
         pbar.finish()
-    SrcF.close()
+    src_file.close()
     return
 
 
-def addFileContent(fle, lines):
+def add_file_content(fle, lines):
     """
     Add line to file
+
     @param fle(string) file
     @param lines(string) adding line
+
     @return nothing
     """
-    SrcF = open(fle, 'ab')
+    src_file = open(fle, 'ab')
     ibar = 0
     pbar = ProgressBar(maxval=len(lines)).start()
     for line in lines[0:]:
         ibar += 1
         pbar.update(ibar)
         if sys.version_info[0] == 3:
-            SrcF.write(bytes('\n'+(line.rstrip()).replace('\r', '')
-                             .replace('\n\n', '\n'), 'utf-8'))
+            src_file.write(bytes('\n'+(line.rstrip()).replace('\r', '')\
+                                                     .replace('\n\n', '\n'),
+                                 'utf-8'))
         else:
-            SrcF.write('\n'+(line.rstrip()).replace('\r', '')
-                       .replace('\n\n', '\n'), 'utf-8')
+            src_file.write('\n'+(line.rstrip()).replace('\r', '')\
+                                               .replace('\n\n', '\n'), 'utf-8')
     pbar.finish()
-    SrcF.close()
+    src_file.close()
     return
 
 
-def createDirectories(po):
+def create_directories(p_o):
     """
     create  directories tree
-    @param po(string) directory
+
+    @param p_o(string) directory
+
     @return nothing
     """
-    pr = po
-    pd = []
-    while not path.isdir(pr):
-        pd.append(path.basename(pr))
-        pr = path.dirname(pr)
-    while pd != []:
-        pr = path.join(pr, pd.pop())
-        mkdir(pr)
+    p_r = p_o
+    p_d = []
+    while not path.isdir(p_r):
+        p_d.append(path.basename(p_r))
+        p_r = path.dirname(p_r)
+    while p_d != []:
+        p_r = path.join(p_r, p_d.pop())
+        mkdir(p_r)
     return
 
 
-def symlinkFile(src, dest):
+def symlink_file(src, dest):
     """ Copy a file to its destination
         @param src(string) source file
         @param dest(string) target file
@@ -232,145 +249,147 @@ def symlinkFile(src, dest):
     # If link already exist overwrite it
     try:
         symlink(src, dest)
-    except OSError as e:
-        if e.errno == errno.EEXIST:
+    except OSError as excpt:
+        if excpt.errno == errno.EEXIST:
             remove(dest)
             symlink(src, dest)
 
 
-def copyFiles(pi, po):
+def copy_files(src, dest):
     """
-    Copy files
-    @param pi(string) source directory
-    @param po(string) target directory
+    Copy all the files within src
+    @param src(string) source directory
+    @param dest(string) target directory
     @return:
     """
-    ld = listdir(pi)
+    l_d = listdir(src)
     ibar = 0
-    pbar = ProgressBar(maxval=len(ld)).start()
-    for f in ld:
-        if path.isfile(path.join(pi, f)):
-            shutil.copy(path.join(pi, f), po)
+    pbar = ProgressBar(maxval=len(l_d)).start()
+    for f in l_d:
+        if path.isfile(path.join(src, f)):
+            shutil.copy(path.join(src, f), dest)
         pbar.update(ibar)
         ibar += 1
     pbar.finish()
     return
 
 
-def copyFile(fi, po):
+def copy_file(src, dest):
     """
     Copy one file to directory
-    @param fi(string) source file
-    @param po(string) target directory
+    @param src(string) source file
+    @param dest(string) target directory
     @return nothing
     """
-    if path.exists(path.join(po, path.basename(fi))):
-        remove(path.join(po, path.basename(fi)))
-    if path.isfile(fi):
-        shutil.copy(fi, po)
+    if path.exists(path.join(dest, path.basename(src))):
+        remove(path.join(dest, path.basename(src)))
+    if path.isfile(src):
+        shutil.copy(src, dest)
     return
 
 
-def copyFile2File(fi, fo):
+def copy_file2file(src, dest):
     """
     Copy one file to file
-    @param fi(string) source file
-    @param fo(string) target file
+    @param src(string) source file
+    @param dest(string) target file
     @return nothing
     """
-    if path.exists(path.join(path.dirname(fo), path.basename(fi))):
-        remove(path.join(path.dirname(fo), path.basename(fi)))
-    if path.isfile(fi):
-        shutil.copy(fi, fo)
+    if path.exists(path.join(path.dirname(dest), path.basename(src))):
+        remove(path.join(path.dirname(dest), path.basename(src)))
+    if path.isfile(src):
+        shutil.copy(src, dest)
     return
 
 
-def moveFile(fi, po):
+def move_file(src, dest):
     """
     Move file to directory
-    @param fi(string) source file
-    @param po(string) target directory
+    @param src(string) source file
+    @param dest(string) target directory
     @return nothing
     """
-    if path.exists(path.join(po, path.basename(fi))):
+    if path.exists(path.join(dest, path.basename(src))):
         try:
-            remove(path.join(po, path.basename(fi)))
+            remove(path.join(dest, path.basename(src)))
         except BaseException:
             time.sleep(5)  # /!\ addition for windows operating system
             try:
-                remove(path.join(po, path.basename(fi)))
-            except Exception as e:
-                raise Exception([filterMessage({
-                    'name': 'moveFile::remove',
-                    'msg': 'I could not remove your existing file: '+fi},
-                    e, True)])
-    if path.exists(fi):
+                remove(path.join(dest, path.basename(src)))
+            except BaseException as excpt:
+                raise Exception([filter_message({
+                    'name': 'move_file::remove',
+                    'msg': 'I could not remove your existing file: '+src},
+                                                excpt, True)])
+    if path.exists(src):
         try:
-            shutil.move(fi, po)
+            shutil.move(src, dest)
         except BaseException:
             time.sleep(5)  # /!\ addition for windows operating system
             try:
-                shutil.move(fi, po)
-            except Exception as e:
-                raise Exception([filterMessage({
-                        'name': 'moveFile::shutil.move',
-                    'msg': 'I could not move your file: ' + fi
-                           + '\n   ... maybe the detination exists?'}, e, True)])
+                shutil.move(src, dest)
+            except BaseException as excpt:
+                raise Exception([filter_message({\
+                   'name': 'move_file::shutil.move',
+                   'msg': 'I could not move your file: ' + src
+                          + '\n   ... maybe the detination exists?'},
+                                                excpt, True)])
     return
 
 
-def moveFile2File(fi, fo):
+def move_file2file(src, dest):
     """
     Move file to file
-    @param fi(string) source file
-    @param fo(string) target file
+    @param src(string) source file
+    @param dest(string) target file
     @return nothing
     """
-    if fo == fi:
+    if dest == src:
         return
-    if path.exists(fo):
+    if path.exists(dest):
         try:
-            remove(fo)
+            remove(dest)
         except BaseException:
             time.sleep(5)  # /!\ addition for windows operating system
             try:
-                remove(fo)
-            except Exception as e:
-                raise Exception([filterMessage({
-                    'name': 'moveFile2File::remove',
-                    'msg': 'I could not remove your existing file: '+fo},
-                    e, True)])
-    if path.exists(fi):
+                remove(dest)
+            except BaseException as excpt:
+                raise Exception([filter_message({
+                    'name': 'move_file2file::remove',
+                    'msg': 'I could not remove your existing file: '+dest},
+                                                excpt, True)])
+    if path.exists(src):
         try:
-            shutil.move(fi, fo)
+            shutil.move(src, dest)
         except BaseException:
             time.sleep(5)  # /!\ addition for windows operating system
             try:
-                shutil.move(fi, fo)
-            except Exception as e:
-                raise Exception([filterMessage({
-                    'name': 'moveFile2File::shutil.move',
-                    'msg': 'I could not move your file: ' + fi
-                           + '\n   ... maybe the detination exists?'}, e, True)])
+                shutil.move(src, dest)
+            except BaseException as excpt:
+                raise Exception([filter_message({
+                    'name': 'move_file2file::shutil.move',
+                    'msg': 'I could not move your file: ' + src
+                           + '\n   ... maybe the detination exists?'},
+                                                excpt, True)])
     return
 
 
-def removeDirectories(root):
+def remove_directories(root):
     """
         Walk through the directory structure available from the root
         and removes everything in it, including the root
         @param root(string) directory structure to remove
         @retrun nothing
     """
-    for p, pdirs, pfiles in walk(root, topdown=False):
-        for f in pfiles:
-            remove(path.join(p, f))
-        for d in pdirs:
+    for path_dir, pdirs, pfiles in walk(root, topdown=False):
+        for fle in pfiles:
+            remove(path.join(path_dir, fle))
+        for idir in pdirs:
             try:
-                rmdir(path.join(p, d))
+                rmdir(path.join(path_dir, idir))
             except BaseException:
                 time.sleep(5)  # /!\ addition for windows operating system
-                rmdir(path.join(p, d))
+                rmdir(path.join(path_dir, idir))
     try:
         rmdir(root)
     except BaseException:
@@ -379,67 +398,66 @@ def removeDirectories(root):
     return
 
 
-def checkSafe(fi, safe, ck):
+def check_safe(src, safe, c_k):
     """
     Check
-    @param fi(string) file to check
+    @param src(string) file to check
     @param safe(string) directory to check
-    @param ck(integer) ???? todo
+    @param c_k(integer) ???? todo
     @return (boolean) True if file exists
     """
-    fo = path.join(safe, path.basename(fi))
-    if not path.exists(fo):
+    dest = path.join(safe, path.basename(src))
+    if not path.exists(dest):
         return True
-    if isNewer(fi, fo) == 1 and ck < 2:
+    if is_newer(src, dest) == 1 and c_k < 2:
         return False
-    remove(fo)
+    remove(dest)
     return True
 
 
-def matchSafe(fi, ex, safe, ck):
+def match_safe(src, ex, safe, c_k):
     """
     ???????? todo
-    @param fi(string) file to check
+    @param src(string) file to check
     @param ex(string) pattern file to check
     @param safe(string) directory to check
-    @param ck(integer) ???? todo
+    @param c_k(integer) ???? todo
     @return (boolean) True if file exists
     """
     # ~~> list all entries
-    for dp, _, filenames in walk(safe):
-        break
+    dir_p, _, filenames = next(walk(safe))
     if filenames == []:
         return True
     # ~~> match expression
     exnames = []
-    for fo in filenames:
-        if fnmatch(fo, ex):
-            if ck > 1:  # TODO: try except if file access not granted
+    for dest in filenames:
+        if fnmatch(dest, ex):
+            if c_k > 1:  # TODO: try except if file access not granted
                 try:
-                    remove(path.join(dp, fo))
+                    remove(path.join(dir_p, dest))
                 except BaseException:
                     time.sleep(5)  # /!\ addition for windows operating system
                     try:
-                        remove(path.join(dp, fo))
-                    except Exception as e:
-                        raise Exception([filterMessage({
-                            'name': 'matchSafe::remove',
+                        remove(path.join(dir_p, dest))
+                    except Exception as excpt:
+                        raise Exception([filter_message({
+                            'name': 'match_safe::remove',
                             'msg': 'I could not remove your existing file: '
-                                   + path.join(dp, fo)}, e, True)])
+                                   + path.join(dir_p, dest)}, excpt, True)])
                 continue
-            exnames.append(path.join(dp, fo))
+            exnames.append(path.join(dir_p, dest))
     if exnames == []:
         return True
     # ~~> check if newer files
     found = False
-    for fo in exnames:
-        if isNewer(fi, fo) == 0:
+    for dest in exnames:
+        if is_newer(src, dest) == 0:
             found = True
     if not found:
         return False
     # ~~> remove all if one older
-    for fo in exnames:
-        remove(fo)
+    for dest in exnames:
+        remove(dest)
     return True
 
 # _____                  ___________________________________________
@@ -517,38 +535,38 @@ def unzip(zip_name, bname):
 #
 
 
-def diffTextFiles(fFile, tFile, options):
+def diff_text_files(f_file, t_file, options):
     """ Command line interface to provide diffs in four formats:
 
     * ndiff:    lists every line and highlights interline changes.
     * context:  highlights clusters of changes in a before/after format.
     * unified:  highlights clusters of changes in an inline format.
     * html:     generates side by side comparison with change highlights.
-    @param fFile(string)
-    @param tFile(string)
+    @param f_file(string)
+    @param t_file(string)
     @param options(string)
     @return Nothing
     """
     # we're passing these as arguments to the diff function
-    fDate = time.ctime(stat(fFile).st_mtime)
-    tDate = time.ctime(stat(tFile).st_mtime)
-    fLines = getFileContent(fFile)
-    tLines = getFileContent(tFile)
+    f_date = time.ctime(stat(f_file).st_mtime)
+    t_date = time.ctime(stat(t_file).st_mtime)
+    f_lines = get_file_content(f_file)
+    t_lines = get_file_content(t_file)
 
     if options.unified:
-        return difflib.unified_diff(fLines, tLines,
-                                    fFile, tFile, fDate, tDate,
+        return difflib.unified_diff(f_lines, t_lines,
+                                    f_file, t_file, f_date, t_date,
                                     n=options.ablines)
     elif options.ndiff:
-        return difflib.ndiff(fLines, tLines)
+        return difflib.ndiff(f_lines, t_lines)
     elif options.html:
-        return difflib.HtmlDiff().make_file(fLines, tLines,
-                                            fFile, tFile,
+        return difflib.HtmlDiff().make_file(f_lines, t_lines,
+                                            f_file, t_file,
                                             context=options.context,
                                             numlines=options.ablines)
     else:
-        return difflib.context_diff(fLines, tLines,
-                                    fFile, tFile, fDate, tDate,
+        return difflib.context_diff(f_lines, t_lines,
+                                    f_file, t_file, f_date, t_date,
                                     n=options.ablines)
 
     return
@@ -558,7 +576,7 @@ def diffTextFiles(fFile, tFile, options):
 #
 
 
-def isOnline(url='http://www.opentelemac.org/', timeout=5):
+def is_online(url='http://www.opentelemac.org/', timeout=5):
     """
     Check url
     @param url(string) url
@@ -568,7 +586,7 @@ def isOnline(url='http://www.opentelemac.org/', timeout=5):
     try:
         urlopen(url, timeout=timeout)
         return True
-    except URLError:
+    except HTTPError:
         print("... could not connect through to the internet.")
     return False
 

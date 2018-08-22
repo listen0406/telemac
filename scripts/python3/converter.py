@@ -9,13 +9,14 @@ r"""@author TELEMAC-MASCARET Consortium
 # ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
-from formats.convertECMWF import ecmwf2srf, ecmwf2srf_parser
-from formats.convertGEBCO import gebco2srf, gebco2srf_parser
-from formats.convertHYCOM import hycom2srf, hycom2srf_parser
-from formats.convertKenue import kenue2shp, kenue2shp_parser
-from formats.convertToATM import generateATM, generateATM_parser
-from formats.convertToBND import generateBND, generateBND_parser
+from formats.convert_ecmwf import ecmwf2srf, ecmwf2srf_parser
+from formats.convert_gebco import gebco2srf, gebco2srf_parser
+from formats.convert_hycom import hycom2srf, hycom2srf_parser
+from formats.convert_kenue import kenue2shp, kenue2shp_parser
+from formats.generate_atm import generate_atm, generate_atm_parser
+from formats.convert_to_bnd import generate_bnd, generate_bnd_parser
 from formats.stbtel_converter import run_converter, stbtel_converter_parser
+from formats.stbtel_refine import run_refine, stbtel_refine_parser
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -30,6 +31,7 @@ def print_actions_help():
 '''\n
 Tools for handling SELAFIN files and TELEMAC binary related in python\n
 Possible actions:\n
+    refine     Refinment of the mesh using stbtel
     srf2med    Conversion from serafin (single or double precision) to MED
     srf2vtk    Conversion from serafin (single or double precision) to VTK
     med2srf    Conversion from MED to serafin single precision
@@ -38,10 +40,10 @@ Possible actions:\n
     gebco2srf  Extracting GEBCO data into a serafin-format file
     jcope22srf  ???
     kenue2shp  Convert a Kenue file into a shapefile
-    generateATM  Map weather type data (varying in space and time) contained
+    generate_atm  Map weather type data (varying in space and time) contained
                  into a SELAFIN, onto a SELAFIN file of your choosing
                  (your MESH).
-    generateBND  A script to map 2D or 3D outter model results, stored as
+    generate_bnd  A script to map 2D or 3D outter model results, stored as
                  SELAFIN files, onto the spatially and time varying boundary of
                  a spatially contained SELAFIN file of your choosing (your
                  MESH).
@@ -63,7 +65,8 @@ def main():
 
     parser = ArgumentParser()
     parser.add_argument("code", default=None, \
-            choices=['srf2med',
+            choices=['refine',
+                     'srf2med',
                      'srf2vtk',
                      'med2srf',
                      'med2srfd',
@@ -72,8 +75,8 @@ def main():
                      'hycom2srf',
                      'jcope22srf',
                      'kenue2shp',
-                     'generateATM',
-                     'generateBND',
+                     'generate_atm',
+                     'generate_bnd',
                     ])
 
     if action == "ecmwf2srf":
@@ -84,12 +87,14 @@ def main():
         parser = hycom2srf_parser(parser)
     elif action == "kenue2shp":
         parser = kenue2shp_parser(parser)
-    elif action == "generateATM":
-        parser = generateATM_parser(parser)
-    elif action == "generateBND":
-        parser = generateBND_parser(parser)
+    elif action == "generate_atm":
+        parser = generate_atm_parser(parser)
+    elif action == "generate_bnd":
+        parser = generate_bnd_parser(parser)
     elif action in ['srf2med', 'srf2vtk', 'med2srf', 'med2srfd']:
         parser = stbtel_converter_parser(parser)
+    elif action == "refine":
+        parser = stbtel_refine_parser(parser)
     else:
         print_actions_help()
         sys.exit(1)
@@ -106,24 +111,27 @@ def main():
                   options.trcorner, options.dataset, options.stream,
                   options.root_name)
     elif code_name == 'gebco2srf':
-        gebco2srf(options.rootName, options.abval, options.beval,
+        gebco2srf(options.root_name, options.abval, options.beval,
                   options.axp, options.sph2ll, options.ll2sph,
                   options.ll2utm, options.utm2ll)
     elif code_name == 'hycom2srf':
         hycom2srf(options.tfrom, options.tstop, options.blcorner,
-                  options.trcorner, options.rootName, options.t2d)
+                  options.trcorner, options.root_name, options.t2d)
     elif code_name == 'kenue2shp':
         kenue2shp(options.args)
-    elif code_name == 'generateATM':
-        generateATM(options.geoFile, options.slfFile, options.atmFile,
-                    options.ll2utm)
-    elif code_name == 'generateBND':
-        generateBND(options.cliFile, options.geoFile, options.slfFile,
-                    options.bndFile)
+    elif code_name == 'generate_atm':
+        generate_atm(options.geo_file, options.slf_file, options.atm_file,
+                     options.ll2utm)
+    elif code_name == 'generate_bnd':
+        generate_bnd(options.cli_file, options.geo_file, options.slf_file,
+                     options.bnd_file)
     elif code_name in ['srf2med', 'srf2vtk', 'med2srf', 'med2srfd']:
         run_converter(code_name, options.input_file, options.output_file,
                       options.root_dir, options.bnd_file, options.log_file,
                       options.ndomains, options.srf_bnd, options.debug)
+    elif code_name == "refine":
+        run_refine(options.input_file, options.output_file, options.root_dir,
+                   options.bnd_file)
     else:
         print_actions_help()
 

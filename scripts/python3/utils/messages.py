@@ -13,12 +13,11 @@ r"""
 
     @history 05/12/2012 -- Sebastien E. Bourban
     Addition of a better capture of errors, particularly when the error is
-        not thrown through runCmd.
+        not thrown through run_cmd.
 
     @brief
         Catching and reporting on sys.exit / os.system errors
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
@@ -36,65 +35,62 @@ from multiprocessing.sharedctypes import Value, Array
 #
 
 
-def filterMessage(d, e=None, bypass=True):
+def filter_message(dic, excpt=None, bypass=True):
     """
     Add error in message dict.
-    @param d(dictionary) information to filter
-    @param e(object) exception object
+    @param dic(dictionary) information to filter
+    @param excpt(object) exception object
     @param bypass(boolean) continue with raise exception
     @return (dictionary) information for display
     """
     # ~~> case with an exception
-    if e is not None:
-        cd = d.copy()   # assumes d is a dict and e is an Exception
-        if isinstance(e.args, type(())):
+    if excpt is not None:
+        c_d = dic.copy()   # assumes dic is a dict and excpt is an Exception
+        if isinstance(excpt.args, type(())):
             message = []
-            if isinstance(e.args[0], type([])):
-                for i in e.args:
+            if isinstance(excpt.args[0], type([])):
+                for i in excpt.args:
                     message.extend(i)
-                cd.update({'tree': message})
-            elif isinstance(e.args[0], type({})):
-                for i in e.args:
+                c_d.update({'tree': message})
+            elif isinstance(excpt.args[0], type({})):
+                for i in excpt.args:
                     message.append(i)
-                cd.update({'tree': message})
+                c_d.update({'tree': message})
             else:
-                cd = {'name': 'uncontroled error from python:',
-                      'msg': repr(e) + '\n' + '~' * 18 + '\n'
-                             + ''.join(traceback.format_exception(*sys.exc_info()))
-                             + '~' * 18}
-                if 'name' in d:
-                    cd['name'] = d['name']+':\n      '+cd['name']
-                if 'msg' in d:
-                    cd['msg'] = d['msg']+':\n      '+cd['msg']
+                c_d = {'name': 'uncontroled error from python:',
+                       'msg': repr(excpt) + '\n' + '~' * 18 + '\n'\
+                     + ''.join(traceback.format_exception(*sys.exc_info()))\
+                     + '~' * 18}
+                if 'name' in dic:
+                    c_d['name'] = dic['name']+':\n      '+c_d['name']
+                if 'msg' in dic:
+                    c_d['msg'] = dic['msg']+':\n      '+c_d['msg']
             if bypass:
-                return cd
-            raise Exception(reprMessage([cd]))
+                return c_d
+            raise Exception(repr_message([c_d]))
 
-        elif isinstance(e.args, type([])):
+        elif isinstance(excpt.args, type([])):
             message = []
-            for i in e.args:
+            for i in excpt.args:
                 message.append(i)
-            cd.update({'tree': message})
-            raise Exception(cd)  # > This should never happend
-            return cd    # /
+            c_d.update({'tree': message})
+            raise Exception(c_d)  # > This should never happend
         else:
-            cd.update({'tree': [repr(e.args)]})
-            raise Exception(cd)  # > This should never happend
-            return cd    # /
+            c_d.update({'tree': [repr(excpt.args)]})
+            raise Exception(c_d)  # > This should never happend
     # ~~> case without
     else:
-        if isinstance(d, type({})):
+        if isinstance(dic, type({})):
             if bypass:
-                return d.copy()
-            raise Exception(reprMessage([d]))
+                return dic.copy()
+            raise Exception(repr_message([dic]))
         else:
-            cd = {'name': 'uncontroled error from python:',
-                  'msg': repr(d)}
-            raise Exception(cd)# > This should never happend or maybe ?
-            return cd
+            c_d = {'name': 'uncontroled error from python:',
+                   'msg': repr(dic)}
+            raise Exception(c_d)# > This should never happend or maybe ?
 
 
-def reprMessage(items):
+def repr_message(items):
     """
     Dict to string for message
     @param items(dictionary) items dict to add to the message
@@ -103,13 +99,13 @@ def reprMessage(items):
     message = []
     for item in items:
         if isinstance(item, type({})):
-            mi = item['name'] + ':'
+            m_i = item['name'] + ':'
             if 'msg' in item:
-                mi = mi + ' ' + item['msg']
+                m_i = m_i + ' ' + item['msg']
             if 'tree' in item:
-                me = reprMessage(item['tree'])
-                mi = mi + '\n   |' + '\n   |'.join(me.split('\n'))
-            message.append(mi)
+                m_e = repr_message(item['tree'])
+                m_i = m_i + '\n   |' + '\n   |'.join(m_e.split('\n'))
+            message.append(m_i)
         else:
             raise Exception(items) # > This should not happend
     return '\n'.join(message)
@@ -119,7 +115,7 @@ def reprMessage(items):
 #
 
 
-class MESSAGES(object):
+class Messages(object):
     """
     Managment messages class
     """
@@ -137,30 +133,30 @@ class MESSAGES(object):
         if ncsize == 0:
             self.ncsize = cpu_count()
 
-    def addMessages(self, ms):
+    def add_messages(self, m_s):
         """
         Add item in message
-        @param ms(dictionary) item
+        @param m_s(dictionary) item
         @return None
         """
-        for item in ms:
+        for item in m_s:
             self.messages.append(item)  # because of tuple to array
 
-    def exceptMessages(self):
+    def except_messages(self):
         """
         Display the message dictionary
         @return (string) message
         """
-        return reprMessage(self.messages)
+        return repr_message(self.messages)
 
-    def notEmpty(self):
+    def not_empty(self):
         """
         Check if messages is no null
         @return (boolean)
         """
         return self.messages != []
 
-    def startCmd(self, tasks, args, memo):
+    def start_cmd(self, tasks, args, memo):
         """
         Start task
         @param tasks (list) task list
@@ -172,7 +168,7 @@ class MESSAGES(object):
         while len(active_children()) >= self.ncsize:
             continue
         # ~~> subcontract the task out
-        task = paraProcess(self.runCmd, args)
+        task = ParaProcess(self.run_cmd, args)
         # ~~> update the log pile
         tasks.append([task, args, memo])
         # ~~> order the work
@@ -180,7 +176,7 @@ class MESSAGES(object):
         # ~~> return to high grounds
         return task
 
-    def flushCmd(self, tasks):
+    def flush_cmd(self, tasks):
         """
         TODO ???????
         @param tasks(list) task list
@@ -188,15 +184,15 @@ class MESSAGES(object):
         """
         messages = []
         while tasks != []:
-            task, (exe, bp, tail, code), memo = tasks.pop(-1)
+            task, (exe, _, tail, code), memo = tasks.pop(-1)
             task.join()
             if tail.value.strip() != b'':
-                self.clearCmd(tasks)
+                self.clear_cmd(tasks)
             messages.append([exe, '', tail.value.strip().decode('utf-8'),
                              code.value, memo])
         return messages
 
-    def cleanCmd(self, tasks):
+    def clean_cmd(self, tasks):
         """
         Clean the tasks
         @param tasks(list) task list
@@ -205,32 +201,33 @@ class MESSAGES(object):
         i = len(tasks)
         messages = []
         while 0 < i:
-            task, (exe, bp, tail, code), memo = tasks[i-1]
+            task, (exe, _, tail, code), memo = tasks[i-1]
             if not task.is_alive():
                 tasks.pop(i-1)
                 task.join()
                 if tail.value.strip() != b'':
-                    messages.append([exe, '', tail.value.strip().decode('utf-8'),
+                    messages.append([exe, '',
+                                     tail.value.strip().decode('utf-8'),
                                      code.value, memo])
-                    self.clearCmd(tasks)
+                    self.clear_cmd(tasks)
                     break
                 else:
                     messages.append([exe, '', '', code.value, memo])
             i -= 1
         return messages
 
-    def clearCmd(self, tasks):
+    def clear_cmd(self, tasks):
         """
         Terminate all task
         @param tasks(list)
         @return nothing
         """
         while tasks != []:
-            task, (exe, bp, tail, code), memo = tasks.pop()
+            task, _, _ = tasks.pop()
             task.terminate()
 
-    def runCmd(self, exe, bypass,
-               tail=Array('c', b' '*10000), code=Value('i', 0)):
+    def run_cmd(self, exe, bypass,
+                tail=Array('c', b' '*10000), code=Value('i', 0)):
         """
         Run executable
         @param exe(string) executable
@@ -243,7 +240,7 @@ class MESSAGES(object):
         if bypass:
             proc = sp.Popen(exe, bufsize=1024, stdout=sp.PIPE,
                             stderr=sp.PIPE, shell=True)
-            t1 = threading.Thread(target=self.bufferScreen,
+            t1 = threading.Thread(target=self.buffer_screen,
                                   args=(proc.stdout,))
             t1.start()
             t1.join()
@@ -255,19 +252,20 @@ class MESSAGES(object):
                     'error while executing the following:\n{}'\
                     '\n... you may wish to re-run without bypass option.'\
                     '\n{}\n{}\n{}'.format(exe, '~'*18,
-                                           proc.stderr.read().strip(),
-                                           '~' * 18).encode('utf-8')
+                                          proc.stderr.read().strip(),
+                                          '~' * 18).encode('utf-8')
                 self.tail += '\n{}'.format(tail.value)
         else:
             code.value = sp.call(exe, shell=True)
             if code.value != 0:
                 tail.value = \
                     '... The following command failed for the reason '\
-                    'above (or below)\n{}\n'.format(exe).encode('utf-8')
+                    'above (or below)\n{}\n'\
+                    .format(exe).encode('utf-8')
                 self.tail += '\n{}'.format(tail.value.decode('utf-8'))
         return self.tail, code.value
 
-    def bufferScreen(self, pipe):
+    def buffer_screen(self, pipe):
         """
         Add messsage tail
         @param pipe(????) todo
@@ -291,14 +289,14 @@ class MESSAGES(object):
 #
 
 
-class paraProcess(Process):
+class ParaProcess(Process):
     """
         Equivalent to eval function
     """
 
     def __init__(self, fct, args):
         """
-        Initialization paraProcess Class
+        Initialization ParaProcess Class
         @param fct(string) function
         @param args(tuple) arguments function
         @return nothing
@@ -322,13 +320,13 @@ class paraProcess(Process):
 
 def banner(text, size=1):
     """
-    Use LETTERS class
+    Use Letters class
     @param text (string)
     @param size(integer) one size supported for now
     @return (list) list of characters set inspired from Glenn Chappell
     """
 
-    litterature = LETTERS(size)
+    litterature = Letters(size)
     return litterature.render(text)
 
 
@@ -336,12 +334,12 @@ def svn_banner(root_dir):
     """
     Print a banner with the svn revision number
     """
-    mes = MESSAGES()  # runcode takes its version number from the CAS file
+    mes = Messages()  # runcode takes its version number from the CAS file
     svnrev = ''
     svnurl = ''
     try:
         key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)', re.I)
-        tail, _ = mes.runCmd('svn info ' + root_dir, True)
+        tail, _ = mes.run_cmd('svn info ' + root_dir, True)
         for line in tail.split('\n'):
             proc = re.match(key_equals, line)
             if proc:
@@ -360,14 +358,14 @@ def svn_banner(root_dir):
             print('\n'.join(banner('rev. #' + svnrev)))
 
 
-class LETTERS(object):
+class Letters(object):
     """
        Translate text to characters set inspired from Glenn Chappell
     """
 
     def __init__(self, size=1):
         """
-        Initialization function fo LETTERS Class
+        Initialization function fo Letters Class
         @param size(integer) one size supported for now
         """
 
@@ -1147,8 +1145,8 @@ class LETTERS(object):
         @return lines(list) list of characters set inspired from Glenn Chappell
         """
         lines = [' ' for i in self.ascii[32][self.size]]
-        for c in range(len(text)):
-            i = ord(text[c])
+        for char in range(len(text)):
+            i = ord(text[char])
             for j in range(len(self.ascii[i][self.size])):
                 lines[j] += self.ascii[i][self.size][j][1:]
         return lines

@@ -3,8 +3,8 @@ r"""@author TELEMAC-MASCARET Consortium
     @brief
 """
 from __future__ import print_function
-from utils.parserStrings import parseArrayFrame, parseArrayGrid
-from formats.parserSELAFIN import subsetVariablesSLF
+from utils.parser_strings import parse_array_frame, parse_array_grid
+from formats.parser_selafin import subset_variables_slf
 import numpy as np
 
 def get_kdtree(meshx, meshy, ikle):
@@ -39,7 +39,7 @@ def what_time_slf(instr, ctimes):
     @param ctimes: list of time
     @return:
     """
-    return parseArrayFrame(instr, len(ctimes))
+    return parse_array_frame(instr, len(ctimes))
 
 def what_vars_slf(instr, vnames):
     """
@@ -54,34 +54,28 @@ def what_vars_slf(instr, vnames):
         tmp, vtype = var.split(':')
         variables.append(tmp)
         vtypes.append(vtype)
-    return subsetVariablesSLF(';'.join(variables), vnames), vtypes
+    return subset_variables_slf(';'.join(variables), vnames), vtypes
 
 def what_sample(inspl, box):
-    """
-    @brief
-    @param inspl:
-    @param box:
-    @return:
-    """
     grids = []
     plans = []
-    for grid in parseArrayGrid(inspl, box):
+    for grid in parse_array_grid(inspl, box):
         if grid[0][0] == grid[1][0]:
-            print('... same min(x)='+str(grid[0][0])+' and max(x)='+\
+            raise Exception(\
+                  '... same min(x)='+str(grid[0][0])+' and max(x)='+\
                   str(grid[1][0])+' values in: '+repr(inspl)+\
                   '. I cannot create a box.')
-            continue # TODO: add exception
         if grid[0][1] == grid[1][1]:
-            print('... same min(y)='+str(grid[0][1])+' and max(y)='+\
+            raise Exception(\
+                  '... same min(y)='+str(grid[0][1])+' and max(y)='+\
                   str(grid[1][1])+' values in: '+repr(inspl)+\
                   '. I cannot create a box.')
-            continue # TODO: add exception
         if len(grid[0]) > 2:
             if grid[0][2] == grid[1][2]:
-                print('... same min(z)='+str(grid[0][2])+' and max(z)='+\
+                raise Exception(\
+                      '... same min(z)='+str(grid[0][2])+' and max(z)='+\
                       str(grid[1][2])+' values in: '+repr(inspl)+\
                       '. I cannot create a box.')
-                continue # TODO: add exception
             m_x, m_y, m_z = np.meshgrid(np.linspace(grid[0][0],
                                                     grid[1][0],
                                                     grid[-1][0]+1),
@@ -113,11 +107,6 @@ def what_sample(inspl, box):
     return grids, plans
 
 def set_quad(grids):
-    """
-    @brief
-    @param grids:
-    @return:
-    """
     meshx = []
     meshy = []
     ikle = []

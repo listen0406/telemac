@@ -37,7 +37,7 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'builds',
                              environ.get('USETELCFG', ''),
                              'wrap_api'))):
-    print("  -> TelApy not available doing nothing")
+    print("  -> telapy not available doing nothing")
     sys.exit(0)
 # The previous command requires all the static librairies to be linked with the Fortran user file in an executable. When using the API with Python, it is the dynamic libraries of the Telemac system that are used.
 
@@ -51,10 +51,10 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
 
 # In[ ]:
 
-import TelApy.api.t2d
+import telapy.api.t2d
 
 
-# The module 'TelApy.api.t2d' is located in the '$HOMETEL/scripts/python27/TelApy/api' directory. If an error occurs while attempting to import, check the value of the environment variable PYTHONPATH. Alternatively you can also work with the file 'apiT2d.py' listed in your working directory.
+# The module 'telapy.api.t2d' is located in the '$HOMETEL/scripts/python27/telapy/api' directory. If an error occurs while attempting to import, check the value of the environment variable PYTHONPATH. Alternatively you can also work with the file 'apiT2d.py' listed in your working directory.
 #
 
 # In[ ]:
@@ -62,7 +62,7 @@ import TelApy.api.t2d
 #get_ipython().run_cell_magic(u'bash', u'', u'echo $PYTHONPATH')
 
 
-# The module 'TelApy.api.t2d' defines a class named 'Telemac2d'. The user will have to instantiate an object from this class in order to run Telemac with all the facilities offered by the API.
+# The module 'telapy.api.t2d' defines a class named 'Telemac2d'. The user will have to instantiate an object from this class in order to run Telemac with all the facilities offered by the API.
 
 # In[ ]:
 
@@ -74,7 +74,7 @@ os.chdir(HOMETEL + '/examples/telemac2d/breach')
 # Instantiation of a Telemac2d object from the test case named 'breach'
 # - steering file : 't2d_breach.cas'
 # - language : french (1) or english (2: default)
-from TelApy.api.t2d import Telemac2d
+from telapy.api.t2d import Telemac2d
 from mpi4py import MPI
 my_case = Telemac2d('t2d_breach.cas', lang=1, comm=MPI.COMM_WORLD)
 my_case

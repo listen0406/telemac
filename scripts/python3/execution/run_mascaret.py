@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 """
-
 # ~~> dependencies towards standard python
-import re
 import sys
 import shutil
-from os import path, walk, environ
+from os import path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
-from utils.messages import MESSAGES, filterMessage, svn_banner
+from utils.messages import Messages, filter_message, svn_banner
 from config import add_config_argument, update_config, CFGS
 
-def createMascaretFiles(cfg, cas):
+def create_mascaret_files(cfg, cas):
     """
         Creates if not there the following files in the current folder:
         FichierCas.txt That contains the name of the steering file
@@ -33,7 +31,7 @@ def createMascaretFiles(cfg, cas):
         with open("FichierCas.txt", 'r') as fobj:
             cas_file = fobj.readline()
         if cas_file.strip("'\n") != cas:
-            raise Exception([{'name': 'createMascaretFiles',
+            raise Exception([{'name': 'create_mascaret_files',
                               'msg': 'Incorrect CAS file \nIn FichierCas.txt: '
                                      + cas_file.strip("'\n")
                                      + '\nIn argument      : '+cas}])
@@ -69,7 +67,7 @@ Run the mascaret executable in the current folder, given a CAS file.
     # ~~> Environment
     parser = add_config_argument(parser)
     parser.add_argument(
-        "-s", "--sortiefile", action="store_true", dest="sortieFile",
+        "-s", "--sortiefile", action="store_true", dest="sortie_file",
         default=False,
         help="specify whether there is a sortie file, default is no")
     options = parser.parse_args()
@@ -95,7 +93,7 @@ Run the mascaret executable in the current folder, given a CAS file.
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one configuration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    xcpts = MESSAGES()
+    xcpts = Messages()
 
     # still in lower case
     # parsing for proper naming
@@ -103,28 +101,28 @@ Run the mascaret executable in the current folder, given a CAS file.
     cfg = CFGS.configs[CFGS.cfgname]
 
     try:
-        createMascaretFiles(cfg, cas)
-    except Exception as e:
-        xcpts.addMessages(filterMessage(
+        create_mascaret_files(cfg, cas)
+    except Exception as excpt:
+        xcpts.add_messages(filter_message(
             {'name': '_____________\nruncode::main:\n'},
-            e, options.bypass))
+            excpt, options.bypass))
 
     mascaret_exe = path.join(cfg['root'], 'builds', CFGS.cfgname, 'bin',
                              'mascaret' + cfg['sfx_exe'])
     try:
-        _, code = xcpts.runCmd(mascaret_exe, options.bypass)
-    except Exception as e:
-        xcpts.addMessages(filterMessage(
-            {'name': 'processExecutable',
+        _, code = xcpts.run_cmd(mascaret_exe, options.bypass)
+    except Exception as excpt:
+        xcpts.add_messages(filter_message(
+            {'name': 'process_executable',
              'msg': 'something went wrong for no reason. '
                     'Please verify your compiler installation.'
-            }, e, options.bypass))
+            }, excpt, options.bypass))
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reporting errors ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    if xcpts.notEmpty() or code != 0:
+    if xcpts.not_empty() or code != 0:
         print('\n\nHummm ... I could not complete my work.\n'+'~'*72
-              + xcpts.exceptMessages())
+              + xcpts.except_messages())
         sys.exit(1)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

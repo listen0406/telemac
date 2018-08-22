@@ -7,23 +7,22 @@ from __future__ import print_function
 import sys
 from os import path
 sys.path.append(path.join(path.dirname(sys.argv[0]), '..')) # clever you !
-from utils.parserStrings import parseArrayFrame, parseArrayPoint
 
-decoFigure = {'data':{'title':'openTELEMAC'},
-              'look':{'savefig.dpi':100, 'savefig.format':"png",
-                      'grid': True, 'crax.xlim': 0.02,
-                      'crax.ylim': 0.02}
+DECO_FIGURE = {'data':{'title':'openTELEMAC'},
+               'look':{'savefig.dpi':100, 'savefig.format':"png",
+                       'grid': True, 'crax.xlim': 0.02,
+                       'crax.ylim': 0.02}
+              }
+DECO_LAYER = {'data':{},
+              'look':{'1d-line-colours':[],
+                      '1d-line-symbols':[],
+                      'contour.levels' : '12',
+                      'contour.major.style' : 'solid',
+                      'contour.minor.style' : 'dashed',
+                      'contour.major.color' : 'black',
+                      'contour.minor.color' : 'gray'}
              }
-decoLayer = {'data':{},
-             'look':{'1d-line-colours':[],
-                     '1d-line-symbols':[],
-                     'contour.levels' : '12',
-                     'contour.major.style' : 'solid',
-                     'contour.minor.style' : 'dashed',
-                     'contour.major.color' : 'black',
-                     'contour.minor.color' : 'gray'}
-            }
-hrwd = {'plot_config_version' : 'R1r13',
+HRWD = {'plot_config_version' : 'R1r13',
         'hrw_logo' : 'hr_wallingford.png',
         'x_margin' : '0.02',
         'y_margin' : '0.02',
@@ -75,7 +74,8 @@ hrwd = {'plot_config_version' : 'R1r13',
         'anno.label1.enabled' : 'True',
         'anno.label1.font.family' : 'helvetica',
         'anno.label1.rotation' : '0',
-        'anno.label1.rect' : '0.000000,0.900000,1.000000,0.100000,center,bottom',
+        'anno.label1.rect' : \
+                '0.000000,0.900000,1.000000,0.100000,center,bottom',
         'anno.label1.font.style' : 'normal',
         'anno.label1.option' : 'headlineString ',
         'anno.label1.font.weight' : 'bold',
@@ -84,7 +84,9 @@ hrwd = {'plot_config_version' : 'R1r13',
 
 def get_colour_map(file_name):
 
-    red = []; green = []; blue = []
+    red = []
+    green = []
+    blue = []
     if path.exists(file_name):
         f = open(file_name, 'r')
     else:
@@ -92,17 +94,23 @@ def get_colour_map(file_name):
                         "map file content: {} " .format(file_name))
     try:
         import xml.etree.ElementTree as XML
-        xmlTree = XML.parse(f)
-        xmlRoot = xmlTree.getroot()
+        xml_tree = XML.parse(f)
+        xml_root = xml_tree.getroot()
         f.close()
     except:
         f.close()
         raise Exception("... Could not access/read expected colour "
                         "map file content: {} " .format(file_name))
 
-    for entry in xmlRoot.findall("Point"):
-        red.append((float(entry.attrib["x"]), float(entry.attrib["r"]), float(entry.attrib["r"])))
-        blue.append((float(entry.attrib["x"]), float(entry.attrib["b"]), float(entry.attrib["b"])))
-        green.append((float(entry.attrib["x"]), float(entry.attrib["g"]), float(entry.attrib["g"])))
+    for entry in xml_root.findall("Point"):
+        red.append((float(entry.attrib["x"]),
+                    float(entry.attrib["r"]),
+                    float(entry.attrib["r"])))
+        blue.append((float(entry.attrib["x"]),
+                     float(entry.attrib["b"]),
+                     float(entry.attrib["b"])))
+        green.append((float(entry.attrib["x"]),
+                      float(entry.attrib["g"]),
+                      float(entry.attrib["g"])))
 
     return {'blue': blue, 'red': red, 'green': green}

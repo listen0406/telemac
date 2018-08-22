@@ -88,10 +88,9 @@ class Figure2D(Caster):
         # TODO: do this when you draw
         fig = plt.figure(figsize=self.mpar['figure.figsize'])
 
-        # ~~> add_subplot, or ax definition
+        # ~~> add_subplot, or axes definition
         nrows = 1
         ncols = 1
-        index = 1
         if 'nrows' in self.upar:
             nrows = int(self.upar['nrows'])
             self.upar.pop('nrows', None)
@@ -99,30 +98,26 @@ class Figure2D(Caster):
             ncols = int(self.upar['ncols'])
             self.upar.pop('ncols', None)
         if 'index' in self.upar:
-            index = self.upar.index(self.upar['index'])
             self.upar.pop('index', None)
-        self.ax = []
+        self.axes = []
         for n in range(nrows):
-            for c in range(ncols):
-                self.ax.append(fig.add_subplot(nrows, ncols, (ncols * n + 1) + c,
-                                               **deco_axe))
+            for col in range(ncols):
+                self.axes.append(fig.add_subplot(\
+                        nrows, ncols, (ncols * n + 1) + col,
+                        **deco_axe))
             # Add the title in the graph
-            titre.set_title(self.ax[-1])
+            titre.set_title(self.axes[-1])
             # change the label of the axe
-            axe.set_param(self.ax[-1])
+            axe.set_param(self.axes[-1])
 
-        # fig.add_subplot(nrows, ncols, index, **deco_axe)
-        # ax1, = fig.get_axes()
         # fig.add_subplot(111) returns an Axes instance, where we can plot and
         # this is also the reason why we call the variable referring to that
-        # instance ax.  This is a common way to add an Axes to a Figure, but
+        # instance axes.  This is a common way to add an Axes to a Figure, but
         # add_subplot() does a bit more: it adds a subplot. So far we have only
         # seen a Figure with one Axes instance, so only one area where we can
         # draw, but Matplotlib allows more than one
 
         # ~~~ figure decoration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        #      mpl.rcdefaults()
-
 
         self.x_ratio = None
         if 'x_ratio' in self.upar and self.upar['x_ratio'] is not None:
@@ -132,10 +127,10 @@ class Figure2D(Caster):
             self.y_ratio = float(self.upar['y_ratio'])
         # ~~> region of interes and default margins
         self.dpar.update({"roi": [[],
-                                  [axe.paramLim['axe.emarge']['val'],
-                                   axe.paramLim['axe.nmarge']['val'],
-                                   axe.paramLim['axe.wmarge']['val'],
-                                   axe.paramLim['axe.smarge']['val'],
+                                  [axe.param_lim['axe.emarge']['val'],
+                                   axe.param_lim['axe.nmarge']['val'],
+                                   axe.param_lim['axe.wmarge']['val'],
+                                   axe.param_lim['axe.smarge']['val'],
                                   ]
                                  ]
                          }
@@ -153,10 +148,11 @@ class Figure2D(Caster):
         """
         Caster.add(self, typl, what)
 
-        if len(what['vars'].split(';')) > 1:  # TODO: raise exception
-            raise Exception('... do not know support multiple variables anymore: '
-                            '{}'.format(what['vars']))
-            
+        if len(what['vars'].split(';')) > 1:
+            raise Exception(\
+                    '... do not know support multiple variables anymore: '
+                    '{}'.format(what['vars']))
+
 
         if 'tif' in typl.lower():
             vtype = what['vars'].split(':')[1]
@@ -175,7 +171,7 @@ class Figure2D(Caster):
 
             cast = self.get(typl, what)
             elements = cast.support
-            VARSORS = cast.values
+            varsors = cast.values
             vtype = what['vars'].split(':')[1]
 
             if self.x_ratio is not None:
@@ -196,60 +192,64 @@ class Figure2D(Caster):
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
                 # ~~> Draw/Dump (works with triangles and quads)
-                draw_mesh_2d_elements(self.plt, self.ax, self.fig, what['deco'],
-                                      elements)
-                x0 = np.ravel(elements.T[0])
-                y0 = np.ravel(elements.T[1])
+                draw_mesh_2d_elements(\
+                        self.plt, self.axes, self.fig, what['deco'], elements)
+                x_0 = np.ravel(elements.T[0])
+                y_0 = np.ravel(elements.T[1])
                 if self.dpar["roi"][0] == []:
-                    self.dpar["roi"][0] = [np.min(x0), np.min(y0), np.max(x0),
-                                           np.max(y0)]
+                    self.dpar["roi"][0] = [\
+                            np.min(x_0), np.min(y_0), np.max(x_0), np.max(y_0)]
                 else:
-                    self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                           min(self.dpar["roi"][0][1], np.min(y0)),
-                                           max(self.dpar["roi"][0][2], np.max(x0)),
-                                           max(self.dpar["roi"][0][3], np.max(y0))]
+                    self.dpar["roi"][0] = [\
+                            min(self.dpar["roi"][0][0], np.min(x_0)),
+                            min(self.dpar["roi"][0][1], np.min(y_0)),
+                            max(self.dpar["roi"][0][2], np.max(x_0)),
+                            max(self.dpar["roi"][0][3], np.max(y_0))]
                     # TODO: colour the mesh according to cast.values
 
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             else:
-                MESHX, MESHZ, IKLE3 = elements
+                meshx, meshz, ikle3 = elements
                 # ~~> Multi-variables calculations
-                if len(VARSORS) > 1:
+                if len(varsors) > 1:
                     if "map" in vtype:
-                        VARSORS = [np.sqrt(np.sum(np.power(np.dstack(\
-                                  VARSORS[0:3:2])[0], 2), axis=1))]
+                        varsors = [np.sqrt(np.sum(np.power(np.dstack(\
+                                  varsors[0:3:2])[0], 2), axis=1))]
                 # ~~> Draw/Dump (multiple options possible)
                 if "map" in vtype:
-                    draw_coloured_tri_maps(self.plt, self.ax, self.fig, what['deco'],
-                                           (MESHX, MESHZ, IKLE3, VARSORS[0]))
+                    draw_coloured_tri_maps(\
+                            self.plt, self.axes, self.fig, what['deco'],
+                            (meshx, meshz, ikle3, varsors[0]))
                 if "label" in vtype:
                     draw_labeled_tri_contours(self.plt, what['deco'],
-                                              (MESHX, MESHZ, IKLE3, VARSORS[0]))
+                                              (meshx, meshz, ikle3, varsors[0]))
                 if "arrow" in vtype or "vector" in vtype:
-                    draw_coloured_tri_vects(self.plt, self.ax, self.fig, what['deco'],
-                                            (MESHX, MESHZ, VARSORS, False, IKLE3))
+                    draw_coloured_tri_vects(\
+                            self.plt, self.axes, self.fig, what['deco'],
+                            (meshx, meshz, varsors, False, ikle3))
                 if "angle" in vtype:
-                    draw_coloured_tri_vects(self.plt, self.ax, self.fig,
+                    draw_coloured_tri_vects(self.plt, self.axes, self.fig,
                                             what['deco'],
-                                            (MESHX, MESHZ, VARSORS, True,
-                                             IKLE3))
-                x0 = np.ravel(MESHX[IKLE3])
-                y0 = np.ravel(MESHZ[IKLE3])
+                                            (meshx, meshz, varsors, True,
+                                             ikle3))
+                x_0 = np.ravel(meshx[ikle3])
+                y_0 = np.ravel(meshz[ikle3])
                 if self.dpar["roi"][0] == []:
-                    self.dpar["roi"][0] = [np.min(x0), np.min(y0),
-                                           np.max(x0), np.max(y0)]
+                    self.dpar["roi"][0] = [np.min(x_0), np.min(y_0),
+                                           np.max(x_0), np.max(y_0)]
                 else:
-                    self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                           min(self.dpar["roi"][0][1], np.min(y0)),
-                                           max(self.dpar["roi"][0][2], np.max(x0)),
-                                           max(self.dpar["roi"][0][3], np.max(y0))]
+                    self.dpar["roi"][0] = [\
+                            min(self.dpar["roi"][0][0], np.min(x_0)),
+                            min(self.dpar["roi"][0][1], np.min(y_0)),
+                            max(self.dpar["roi"][0][2], np.max(x_0)),
+                            max(self.dpar["roi"][0][3], np.max(y_0))]
 
 
         elif what['type'].split(':')[1] == 'p-section':
 
             cast = self.get(typl, what)
             elements = cast.support
-            VARSORS = cast.values
+            varsors = cast.values
             vtype = what['vars'].split(':')[1]
 
             if self.x_ratio is not None:
@@ -271,149 +271,71 @@ class Figure2D(Caster):
             # ~~> Draw triangles and quads
             if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
                 # ~~> Draw/Dump (works with triangles and quads)
-                draw_mesh_2d_elements(self.plt, self.ax, self.fig, what['deco'],
-                                      elements)
-                x0 = np.ravel(elements.T[0])
-                y0 = np.ravel(elements.T[1])
+                draw_mesh_2d_elements(\
+                        self.plt, self.axes, self.fig, what['deco'], elements)
+                x_0 = np.ravel(elements.T[0])
+                y_0 = np.ravel(elements.T[1])
                 if self.dpar["roi"][0] == []:
-                    self.dpar["roi"][0] = [np.min(x0), np.min(y0),
-                                           np.max(x0), np.max(y0)]
+                    self.dpar["roi"][0] = [np.min(x_0), np.min(y_0),
+                                           np.max(x_0), np.max(y_0)]
                 else:
-                    self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                           min(self.dpar["roi"][0][1], np.min(y0)),
-                                           max(self.dpar["roi"][0][2], np.max(x0)),
-                                           max(self.dpar["roi"][0][3], np.max(y0))]
+                    self.dpar["roi"][0] = [\
+                            min(self.dpar["roi"][0][0], np.min(x_0)),
+                            min(self.dpar["roi"][0][1], np.min(y_0)),
+                            max(self.dpar["roi"][0][2], np.max(x_0)),
+                            max(self.dpar["roi"][0][3], np.max(y_0))]
                     # TODO: colour the mesh according to cast.values
 
             # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             # ~~> Extract variable data for only one time frame and one plane
             else:
-                MESHX, MESHY, IKLE3 = elements
+                meshx, meshy, ikle3 = elements
                 # ~~> Multi-variables calculations
-                if len(VARSORS) > 1:
+                if len(varsors) > 1:
                     if "map" in vtype:
-                        VARSORS = [np.sqrt(np.sum(np.power(np.dstack(\
-                                                  VARSORS[0:2])[0], 2), axis=1))]
+                        varsors = [np.sqrt(np.sum(np.power(np.dstack(\
+                                                varsors[0:2])[0], 2), axis=1))]
                 # ~~> Draw/Dump (multiple options possible)
                 if "map3d" in vtype:
-                    draw_3d_surface(self.plt, self.ax, self.fig, what['deco'],
-                                    (MESHX, MESHY, IKLE3, VARSORS[0]))
+                    draw_3d_surface(self.plt, self.axes, self.fig, what['deco'],
+                                    (meshx, meshy, ikle3, varsors[0]))
                 elif "map" in vtype:
-                    draw_coloured_tri_maps(self.plt, self.ax, self.fig,
+                    draw_coloured_tri_maps(self.plt, self.axes, self.fig,
                                            what['deco'],
-                                           (MESHX, MESHY, IKLE3, VARSORS[0]))
+                                           (meshx, meshy, ikle3, varsors[0]))
                 elif "label" in vtype:
                     draw_labeled_tri_contours(self.plt, what['deco'],
-                                              (MESHX, MESHY, IKLE3, VARSORS[0]))
+                                              (meshx, meshy, ikle3, varsors[0]))
                 elif "arrow" in vtype or "vector" in vtype:
-                    draw_coloured_tri_vects(self.plt, self.ax, self.fig,
+                    draw_coloured_tri_vects(self.plt, self.axes, self.fig,
                                             what['deco'],
-                                            (MESHX, MESHY, VARSORS, False,
-                                             IKLE3))
+                                            (meshx, meshy, varsors, False,
+                                             ikle3))
                 elif "angle" in vtype:
-                    draw_coloured_tri_vects(self.plt, self.ax, self.fig,
+                    draw_coloured_tri_vects(self.plt, self.axes, self.fig,
                                             what['deco'],
-                                            (MESHX, MESHY, VARSORS, True,
-                                             IKLE3))
+                                            (meshx, meshy, varsors, True,
+                                             ikle3))
                 else:
-                    print('... do not know how to draw this SELAFIN type: ' + vtype)
-                x0 = np.ravel(MESHX[IKLE3])
-                y0 = np.ravel(MESHY[IKLE3])
+                    raise Exception(\
+                      '... do not know how to draw this SELAFIN type: ' + vtype)
+                x_0 = np.ravel(meshx[ikle3])
+                y_0 = np.ravel(meshy[ikle3])
                 if self.dpar["roi"][0] == []:
-                    self.dpar["roi"][0] = [np.min(x0), np.min(y0),
-                                           np.max(x0), np.max(y0)]
+                    self.dpar["roi"][0] = [np.min(x_0), np.min(y_0),
+                                           np.max(x_0), np.max(y_0)]
                 else:
-                    self.dpar["roi"][0] = [min(self.dpar["roi"][0][0], np.min(x0)),
-                                           min(self.dpar["roi"][0][1], np.min(y0)),
-                                           max(self.dpar["roi"][0][2], np.max(x0)),
-                                           max(self.dpar["roi"][0][3], np.max(y0))]
+                    self.dpar["roi"][0] = [\
+                            min(self.dpar["roi"][0][0], np.min(x_0)),
+                            min(self.dpar["roi"][0][1], np.min(y_0)),
+                            max(self.dpar["roi"][0][2], np.max(x_0)),
+                            max(self.dpar["roi"][0][3], np.max(y_0))]
 
-#TODO: Make it work
-#            # /!\ WACLEO: Temporary fix because TOMAWAC's IOs names are not yet standard TELEMAC
-#    if 'WACLEO' in typl.upper() or \
-#        'SELAFIN' in typl.upper() or \
-#        'slf' in typl.lower():
-#
-#        if what['type'].split(':')[1] == 'v-section':
-#
-#            # ~~> Loop on variables
-#            for vtype in what['vars'].split(';'):
-#                vtype = vtype.split(':')[1]
-#
-#                # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#                if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
-#                    cast = self.get(typl,what)
-#                    elements = cast.support
-#                    # ~~> Draw/Dump (works with triangles and quads)
-#                    draw_mesh_2d_elements(self.plt,what['deco'],elements)
-#                    x0 = np.ravel(elements.T[0]); y0 = np.ravel(elements.T[1])
-#                    if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-#                    else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
-#                # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#                else:
-#                    cast = self.get(typl,what)
-#                    MESHX,MESHZ,IKLE3 = cast.support
-#                    VARSORS = cast.values
-#                    # ~~> Multi-variables calculations
-#                    if len(VARSORS) > 1:
-#                        if "map" in vtype: VARSORS = [ np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:3:2])[0],2),axis=1)) ]
-#                    # ~~> Draw/Dump (multiple options possible)
-#                    if "map" in vtype: draw_coloured_tri_maps(self.plt,what['deco'],(MESHX,MESHZ,IKLE3,VARSORS[0]))
-#                    if "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHZ,IKLE3,VARSORS[0]))
-#                    if "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHZ,VARSORS,False))
-#                    if "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHZ,VARSORS,True))
-#                    x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHZ[IKLE3])
-#                    if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-#                    else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
-#
-#        elif what['type'].split(':')[1] == 'p-section':
-#
-#            # ~~> Loop on variables
-#            for vtype in what['vars'].split(';'):
-#                vtype = vtype.split(':')[1]
-#
-#                # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#                # ~~> Draw triangles and quads
-#                if "mesh" in vtype or "wire" in vtype or "grid" in vtype:
-#                    cast = self.get(typl,what)
-#                    elements = cast.support
-#                    # ~~> Draw/Dump (works with triangles and quads)
-#                    draw_mesh_2d_elements(self.plt,what['deco'],elements)
-#                    x0 = np.ravel(elements.T[0]); y0 = np.ravel(elements.T[1])
-#                    if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-#                    else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
-#
-#                # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#                # ~~> Extract variable data for only one time frame and one plane
-#                else:
-#                    cast = self.get(typl,what)
-#                    MESHX,MESHY,IKLE3 = cast.support
-#                    VARSORS = cast.values
-#                    # ~~> Multi-variables calculations
-#                    if len(VARSORS) > 1:
-#                        if "map" in vtype: VARSORS = [ np.sqrt(np.sum(np.power(np.dstack(VARSORS[0:2])[0],2),axis=1)) ]
-#                    # ~~> Draw/Dump (multiple options possible)
-#                    if "map" in vtype: draw_coloured_tri_maps(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
-#                    elif "label" in vtype: drawLabeledTriContours(self.plt,what['deco'],(MESHX,MESHY,IKLE3,VARSORS[0]))
-#                    elif "arrow" in vtype or "vector" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,False))
-#                    elif "angle" in vtype: drawColouredTriVects(self.plt,what['deco'],(MESHX,MESHY,VARSORS,True))
-#                    else: print( '... do not know how to draw this SELAFIN type: ' + vtype )
-#                    x0 = np.ravel(MESHX[IKLE3]); y0 = np.ravel(MESHY[IKLE3])
-#                    if self.dpar["roi"][0] == []: self.dpar["roi"][0] = [ np.min(x0),np.min(y0),np.max(x0),np.max(y0) ]
-#                    else: self.dpar["roi"][0] = [ min(self.dpar["roi"][0][0],np.min(x0)),min(self.dpar["roi"][0][1],np.min(y0)),max(self.dpar["roi"][0][2],np.max(x0)),max(self.dpar["roi"][0][3],np.max(y0)) ]
-#
-
-        # ~~> unkonwn
-        else:  # TODO: raise exception
-            print('... do not know how to do this type of extraction: ' + \
+        # ~~> unknown
+        else:
+            raise Exception(\
+                    '... do not know how to do this type of extraction: ' + \
                     what['type'].split(':')[1])
-
-            # ~~> unkonwn
-            # else: # TODO: raise exception
-            #   print( '... do not know how to draw from this format: ' + typl )
-
-            # if ('set' in what['deco']):
-            #   cb = eval("self.plt."+what['deco']['set']+"()")
 
     def show(self):
         """
@@ -431,23 +353,20 @@ class Figure2D(Caster):
         deco(self.plt, self.upar, self.dpar)
         try:
             stat(path.split(file_name)[0])
-        except:
+        except OSError:
             mkdir(path.split(file_name)[0])
-        # if 'cb_separate' in self.upar and self.upar['cb_separate']:
-        #     self.cbar.remove()
-        #     self.plt.savefig(fileName)
 
         # Before saving the image, check if the user want to apply a ratio for
         # the axes.
-        for ax in self.ax:
+        for axe in self.axes:
             if self.x_ratio is not None:
-                locs = ax.get_xticks()
+                locs = axe.get_xticks()
                 label = [u'{}'.format(l / self.x_ratio) for l in locs]
-                ax.set_xticklabels(label)
+                axe.set_xticklabels(label)
             if self.y_ratio is not None:
-                locs = ax.get_yticks()
+                locs = axe.get_yticks()
                 label = [u'{}'.format(l / self.y_ratio) for l in locs]
-                ax.set_yticklabels(label)
+                axe.set_yticklabels(label)
 
         self.plt.savefig(file_name, bbox_inches='tight')
         self.plt.close()
@@ -461,9 +380,4 @@ class Figure2D(Caster):
     # Note: triplot could be used but would not be valid for quads
 
     def draw_coloured_mesh_lines(self, edges, deco_user):
-        """
-        @brief do Nothing
-        @param edges: unused
-        @param deco_user: unused
-        """
         pass

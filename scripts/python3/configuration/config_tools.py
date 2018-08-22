@@ -10,13 +10,13 @@
 # ~~> dependencies towards standard python
 import re
 from os import path, walk, listdir
-from compilation.scan_tools import getScanContent
+from compilation.scan_tools import get_scan_content
 
 # _____                  ___________________________________________
 # ____/ TELEMAC Toolbox /__________________________________________/
 #
 
-def getFiles_ValidationTELEMAC(root):
+def get_files_validation_telemac(root):
     r"""
     Get the root of the validation directory and walk from there
     through the directory structure to identify modules with the template
@@ -40,7 +40,7 @@ def getFiles_ValidationTELEMAC(root):
     return validation
 
 
-def getFolders_ModulesTELEMAC(root, rescan, bypass):
+def get_folders_modules_telemac(root, rescan, bypass):
     """
     Walk through the directory structure available from the root
     and identifies modules with the template:
@@ -62,7 +62,7 @@ def getFolders_ModulesTELEMAC(root, rescan, bypass):
     tobedel = {}
     sources = path.join(root, 'sources')
     if not path.exists(sources):
-        raise Exception([{'name': 'getFolders_ModulesTELEMAC',
+        raise Exception([{'name': 'get_folders_modules_telemac',
                           'msg': '... I could not locate the source code in '
                                  + sources +
                                  '\n     ... you may not have told me where '
@@ -100,10 +100,11 @@ def getFolders_ModulesTELEMAC(root, rescan, bypass):
                     else:
                         tobedel[moddir].append(path.join(dirpath, fle))
                 else:
-                    cmdf = getScanContent(path.join(dirpath, fle), root, bypass)
+                    cmdf = get_scan_content(path.join(dirpath, fle),
+                                            root, bypass)
                     genmod = cmdf['general']['module']
                     if dirpath != cmdf['general']['path']:
-                        raise Exception([{'name': 'getFolders_ModulesTELEMAC',
+                        raise Exception([{'name': 'get_folders_modules_telemac',
                                           'msg': '... this cmdf file ' + fle +
                                                  ' is out of place\n     ... '
                                                  'check its internal path.'}])
@@ -168,12 +169,12 @@ def getFolders_ModulesTELEMAC(root, rescan, bypass):
                                     tobedel[subdir].append(path.join(subpath,
                                                                      fle))
                             else:
-                                cmdf = getScanContent(path.join(subpath, fle),
-                                                      root, bypass)
+                                cmdf = get_scan_content(path.join(subpath, fle),
+                                                        root, bypass)
                                 genmod = cmdf['general']['module']
                                 if subpath != cmdf['general']['path']:
                                     raise Exception([
-                                        {'name': 'getFolders_ModulesTELEMAC',
+                                        {'name': 'get_folders_modules_telemac',
                                          'msg': '... this cmdf file ' + fle +
                                                 ' is out of place\n     ... '
                                                 'check its internal path.'}])
@@ -198,18 +199,18 @@ def getFolders_ModulesTELEMAC(root, rescan, bypass):
     return modules, tobedel
 
 
-def addEXTERNALs(cfg_dict, ext, mod):
+def add_externals(cfg_dict, ext, mod):
     """
-         Etract links to user defined external dependencies
-         whether a lib, a mod or an include following the template
-         key ext_all and ext_..., with ext = mods, incs, libs, cmd_*
+    Etract links to user defined external dependencies
+    whether a lib, a mod or an include following the template
+    key ext_all and ext_..., with ext = mods, incs, libs, cmd_*
 
-         @param cfg_dict(dictionary)
-         @param ext(string) ext = mods, incs, libs, cmd_*
-         @param mod(string) module in the list of modules
-                            to account for specific external
+    @param cfg_dict(dictionary)
+    @param ext(string) ext = mods, incs, libs, cmd_*
+    @param mod(string) module in the list of modules
+                       to account for specific external
 
-         @return ext_list(string) links to user defined external dependencies
+    @return ext_list(string) links to user defined external dependencies
     """
     # ~~ Loads External Dependencies ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ext_list = ''
@@ -224,7 +225,7 @@ def addEXTERNALs(cfg_dict, ext, mod):
     return ext_list
 
 
-def getEXTERNALs(cfg_dict, ext, mod):
+def get_externals(cfg_dict, ext, mod):
     """
     Etract links to user defined external dependencies
     whether a lib, a mod or an include following the template
@@ -250,7 +251,7 @@ def getEXTERNALs(cfg_dict, ext, mod):
     return ext_list
 
 
-def getTAGs(key, cfg_dict, sources):
+def get_tags(key, cfg_dict, sources):
     """
     Extract full user defined command line for the treatment of the tags, where
     tag_(name) produce a special effect on (name)
@@ -284,7 +285,7 @@ def getTAGs(key, cfg_dict, sources):
     return tags, modules
 
 
-def parseUserModules(cfg_dict, modules):
+def parse_user_modules(cfg_dict, modules):
     """
     Read the list of user defined modules for action -- Certain
     keyword such as clean, update, system will trigger additonal
@@ -300,8 +301,8 @@ def parseUserModules(cfg_dict, modules):
     @param cfg_dict(dictionary) Globals configuration
     @param modules(dictionary) modules information
 
-    @return userList(string)  modules list
-    @return typeBuild(integer) options for the switches
+    @return user_list(string)  modules list
+    @return type_build(integer) options for the switches
                                such as parallel, openmi, mumps, etc.
     """
     # ~~ Loads To-Be Compiled ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -343,7 +344,7 @@ def parseUserModules(cfg_dict, modules):
     return user_list, type_build
 
 
-def parseValidationRanks(user_list):
+def parse_validation_ranks(user_list):
     """
          Read the list of user defined ranks used as a filter of the
          validation test case directory names in the form rnn_*,
@@ -369,7 +370,7 @@ def parseValidationRanks(user_list):
     ranks = []
     # ~~ '<' and '>' in key ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     word = \
-        r'(?P<before>.*?)\s*(?P<symbol>([><]|))(?P<this>\d\b)\s*(?P<after>.*)\s*\Z'
+     r'(?P<before>.*?)\s*(?P<symbol>([><]|))(?P<this>\d\b)\s*(?P<after>.*)\s*\Z'
     while 1:
         tmp_ul = user_list
         proc = re.match(re.compile(word, re.I), user_list)

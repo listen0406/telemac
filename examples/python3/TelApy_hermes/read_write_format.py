@@ -9,7 +9,7 @@ try:
 except ImportError:
     print("Hermes api not available doing nothing")
     sys.exit(0)
-from TelApy.api.hermes import TelemacFile
+from telapy.api.hermes import TelemacFile
 from os import path
 
 def read_write(mesh_file, fformat, outformat, compare=True):

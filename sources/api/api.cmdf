@@ -118,23 +118,23 @@ files: bief_def.f
   jultim.f
   gregtim.f
   streamline.f
-  cpstvc.f
   bief_nbpts.f
   paraco.f
   parcom2.f
   parcom2_seg.f
   parcom.f
-  ov.f
-  bief_nbmpts.f
-  bief_allvec.f
+  cpstvc.f
   twosum.f
   twoprod.f
   ov_comp.f
   ovd.f
   cmpobj.f
   ovd_2.f
+  ov.f
   ov_2.f
   os.f
+  bief_nbmpts.f
+  bief_allvec.f
   bief_deallvec.f
   bief_deallmat.f
   deallblo.f
@@ -149,9 +149,9 @@ files: bief_def.f
   allblo.f
   first_all_biefobj.f
   bief_nbpel.f
-  bief_dim2_ext.f
   bief_nbseg.f
   bief_dim1_ext.f
+  bief_dim2_ext.f
   bief_allmat.f
   addblo.f
   ielbor.f
@@ -269,10 +269,10 @@ files: bief_def.f
   om1101.f
   om1311.f
   om.f
-  dot_comp.f
   p_dot.f
-  dot.f
   p_dotpair.f
+  dot.f
+  dot_comp.f
   p_dots.f
   as3_1113.f
   as3_1112.f
