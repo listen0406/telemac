@@ -25,13 +25,24 @@ from utils.progressbar import ProgressBar
 #
 
 def subset_variables_slf(vrs, all_vars):
+    """
+    Take a string in the format "var1:object;var2:object;var3;var4" and returns
+    two list one of index and one of values of all the variables in all_vars
+    that match var.
+
+    @param vrs (string) String contain ; separated var:object values
+    @param all_vars (list) List of the variables to match with
+
+    @return (list) list of index of the matching variables
+    @return (list) list of names of the matching variables
+    """
     ids = []
     names = []
     # vrs has the form "var1:object;var2:object;var3;var4"
     # /!\ the ; separator might be a problem for command line action
     variable = vrs.replace(',', ';').split(';')
-    for ivar in range(len(variable)):
-        var_name = variable[ivar].split(':')[0]
+    for var in variable:
+        var_name = var.split(':')[0]
         for jvar in range(len(all_vars)):
             if var_name.lower() in str(all_vars[jvar].lower()):  #.strip()
                 ids.append(jvar)
@@ -42,6 +53,53 @@ def subset_variables_slf(vrs, all_vars):
                         "underscores in your command ?"
                         "".format(str(variable), str(all_vars)))
     return ids, names
+
+
+def get_value_history(slf, times, support, vrs):
+    """
+    Extraction of time series at points.
+    A point could be:
+    (a) A point could be a node 2D associated with one or more plan number
+    (b) A pair (x,y) associated with one or more plan number
+    Warning: Vertical interpolation has not been implemented yet.
+    @param times (list) the discrete list of time frame to extract from the time
+                       history
+    @param support (list) the list of points
+    @param vars_indexes (list) the index in the nvar-list to the variable to
+                               extract
+    """
+    (vars_indexes, var_names) = vrs
+    # ~~ Total size of support ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lens = 0
+    for _, zep in support:
+        lens += len(zep)
+    # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    z = np.zeros((len(vars_indexes), lens, len(times)), dtype=np.float64)
+    for itime, time in enumerate(times): # it is from 0 to len(time)-1
+        for jvar, var_name in enumerate(var_names): # ivar is from 0 to nvar-1
+            varsor = slf.get_data_value(var_name, time)
+            # ipt is from 0 to lens-1
+            # (= all points extracted and all plans extracted)
+            ipt = 0
+            for x_y, zep in support:
+                # xp is a pair (x,y) and you need interpolation
+                if x_y.isinstance(tuple):
+                    # /!\ only list of plans is allowed for now
+                    for plan in zep:
+                        z[jvar][ipt][itime] = 0.
+                        l_n, b_n = x_y
+                        for inod in range(len(b_n)):
+                            ipoin = l_n[inod]+plan*slf.npoin3//slf.nplan
+                            z[jvar][ipt][itime] += b_n[inod]*varsor[ipoin]
+                        ipt += 1 # ipt advances to keep on track
+                else:
+                    # /!\ only list of plans is allowed for now
+                    for plan in zep:
+                        z[jvar][ipt][itime] = \
+                            varsor[x_y+plan*slf.npoin3//slf.nplan]
+                        ipt += 1 # ipt advances to keep on track
+
+    return z
 
 def get_value_history_slf(hook, tags, time, support, nvar, npoin3, nplan,
                           t1):
@@ -182,6 +240,46 @@ def get_neighbours_slf(ikle, meshx, meshy, showbar=True):
 
     return neighbours
 
+def get_value_polyline(slf, times, support, vrs):
+    """
+    Extraction of longitudinal profiles along lines.
+    A line is made of points extracted from slice_mesh:
+    A point is a pair (x,y) associated with one or more plan number
+    Warning: Vertical interpolation has not been implemented yet.
+
+    @param times (list) the discrete list of time frame to extract from the time
+    history
+    @param support (list): the list of points intersecting th mesh
+    @param (vars_indexes, varnames) (tuple of list): the index, names in the
+    nvar-list to the variable to extract
+    """
+    (vars_indexes, var_names) = vrs
+    # ~~ Total size of support ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lens = len(support[0][1])
+
+    # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    z = np.zeros((len(vars_indexes), len(times), lens, len(support)),
+                 dtype=np.float64)
+    # ~~ Extract data along line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    for itime, time in enumerate(times): # it is from 0 to len(time)-1
+        # time[itime] is the frame to be extracted
+        for jvar, var_name in enumerate(var_names): # ivar is from 0 to nvar-1
+            # the file pointer advances through all records to keep on track
+            varsor = slf.get_data_value(var_name, time)
+            # ipt is from 0 to lens-1
+            # (= all points extracted and all plans extracted)
+            for ipt in range(len(support)):
+                x_y, zep = support[ipt]
+                # /!\ only list of plans is allowed for now
+                for ipl in range(len(zep)):
+                    z[jvar][itime][ipl][ipt] = 0.
+                    l_n, b_n = x_y
+                    for inod in range(len(b_n)):
+                        ipoin = l_n[inod]+zep[ipl]*slf.npoin3//slf.nplan
+                        z[jvar][itime][ipl][ipt] += b_n[inod]*varsor[ipoin]
+
+    return z
+
 def get_value_polyline_slf(hook, tags, time, support, nvar, npoin3, nplan,
                            t1):
     r"""
@@ -234,6 +332,36 @@ def get_value_polyline_slf(hook, tags, time, support, nvar, npoin3, nplan,
                 # the file pointer advances through all records to keep on track
                 f.read(fsize*npoin3)
             f.read(4)
+
+    return z
+
+def get_value_polyplan(slf, times, support, vrs):
+    """
+    Extraction of variables at a list of times on a list of planes.
+    A plane is an integer
+    Warning: Vertical interpolation has not been implemented yet.
+    Arguments:
+    - time: the discrete list of time frame to extract from the time history
+    - support: the list of planes
+    - vars_indexes: the index in the nvar-list to the variable to extract
+    """
+    (vars_indexes, var_names) = vrs
+    # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    z = np.zeros((len(vars_indexes), len(times), len(support),
+                  slf.npoin3//slf.nplan),
+                 dtype=np.float64)
+    # ~~ Extract data along line ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    for itime, time in enumerate(times): # it is from 0 to len(time)-1
+        # time[itime] is the frame to be extracted
+        for jvar, var_name in enumerate(var_names): # ivar is from 0 to nvar-1
+            # the file pointer advances through all records to keep on track
+            varsor = slf.get_data_value(var_name, time)
+            # ipt is from 0 to lens-1
+            # (= all points extracted and all plans extracted)
+            for ipl in range(len(support)):
+                z[jvar][itime][ipl] = \
+                  varsor[support[ipl]*slf.npoin3//slf.nplan:\
+                         (support[ipl]+1)*slf.npoin3//slf.nplan]
 
     return z
 

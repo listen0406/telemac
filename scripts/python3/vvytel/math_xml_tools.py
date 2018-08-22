@@ -30,15 +30,20 @@ def mapdiff(a_1, a_2, notime=False):
     # Shape of the values should be (ntime,nvar,npoin)
     _, nvar, npoin = a_2.values.shape
     # Checking that it is the same variables in each files
+    corresp = [-1]*nvar
     for ivar in range(nvar):
-        if a_1.names[ivar][0:15] != a_2.names[ivar][0:15]:
+        # Identifying variable in other file
+        for jjvar in range(nvar):
+            if a_1.names[ivar] == a_2.names[jjvar]:
+                corresp[ivar] = jjvar
+                break
+
+        if corresp[ivar] == -1:
             raise Exception([{\
                 'name': 'mapdiff',
-                'msg': 'The name of the two variable are different \n' + \
-                        a_1.names[ivar][0:15] + ' for a_1\n' + \
-                        a_2.names[ivar][0:15] + ' for a_2'}])
+                'msg': 'Could not found {} form a_1 in a_2:\n{}'.format( \
+                        a_1.names[ivar][0:15], a_2.names)}])
     # Checking if we have the same time step
-#    if notime == False:
     if not notime:
         if abs(a_1.time[0] - a_2.time[0]) > 1e-6:
             raise Exception([{\
@@ -49,8 +54,9 @@ def mapdiff(a_1, a_2, notime=False):
     # Making a_1-a_2 for each variable and each point
     for ivar in range(nvar):
         for i in range(npoin):
-            diff[0][ivar][i] = abs(a_2.values[0][ivar][i] \
-                                    - a_1.values[0][ivar][i])
+            jvar = corresp[ivar]
+            diff[0][ivar][i] = abs(a_2.values[0][jvar][i] \
+                                   - a_1.values[0][ivar][i])
     return a_2.time, a_2.names, a_2.support, diff
 ###############################################################################
 def norm_l1(diff):

@@ -18,6 +18,7 @@ from postel.mtlplots.myplot2d import draw_labeled_tri_contours
 import numpy as np
 import matplotlib as mpl
 # Warning the line belows active 3d projection
+# Do not remove it even if it is not used
 from mpl_toolkits.mplot3d import Axes3D
 
 try:
@@ -297,8 +298,10 @@ class Figure2D(Caster):
                                                 varsors[0:2])[0], 2), axis=1))]
                 # ~~> Draw/Dump (multiple options possible)
                 if "map3d" in vtype:
+                    # Converting to float32 needed by draw_3d_surface
+                    tmp = varsors[0].astype(np.float32)
                     draw_3d_surface(self.plt, self.axes, self.fig, what['deco'],
-                                    (meshx, meshy, ikle3, varsors[0]))
+                                    (meshx, meshy, ikle3, tmp))
                 elif "map" in vtype:
                     draw_coloured_tri_maps(self.plt, self.axes, self.fig,
                                            what['deco'],

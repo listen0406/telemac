@@ -170,7 +170,6 @@ def map_deco_default(deco_user, default):
                         del upar[key]
                     elif isinstance(mpl.rcParams[key][0], str) or \
                           isinstance(mpl.rcParams[key][0], unicode):
-                        print(upar[key].strip('[]'))
                         values = upar[key].strip('[]').replace(';', ',')\
                                                       .split(',')
                         mpar[key] = [s.strip() for s in values]

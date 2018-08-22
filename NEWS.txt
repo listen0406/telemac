@@ -1,6 +1,8 @@
 Trunk (Unreleased)
 ===========================
 
+- Python3: Adding handling of MED format in vvytel now xml can handle both
+  serafin and MED format
 - Python: Work in progress new folder for scripts (scripts/python3) contains
   Python3 compatible scripts. All the scripts have been reorganised and renames
   to follow PEP8 convention. A new set of examples in examples/python3 show how

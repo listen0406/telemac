@@ -16,7 +16,7 @@
       <look colour="k" />
    </deco>
    <deco xref="M_H_contour_3d">
-      <look 
+      <look
          cmap="jet"
          colorbar="True"
          colorbar_title="Water depth [m]"
@@ -29,9 +29,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_0">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 0$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 0$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -46,8 +46,8 @@
       />
    </deco>
    <deco xref="H_contour_3d_3">
-     <look 
-         aspect="equal" 
+     <look
+         aspect="equal"
          graph_title="Surface level at $t = 0.6 s"
          fontsize_title='16'
          label_x='X [m]'
@@ -63,9 +63,9 @@
 	 />
    </deco>
    <deco xref="H_contour_3d_6">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 1.2$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 1.2$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -80,9 +80,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_9">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 1.8$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 1.8$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -97,9 +97,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_12">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 2.4$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 2.4$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -114,9 +114,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_15">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 3.0$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 3.0$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -131,9 +131,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_18">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 3.6$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 3.6$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -148,9 +148,9 @@
       />
    </deco>
    <deco xref="H_contour_3d_20">
-      <look 
-         aspect="equal" 
-         graph_title="Surface level at $t = 4.0$ s" 
+      <look
+         aspect="equal"
+         graph_title="Surface level at $t = 4.0$ s"
          fontsize_title='16'
          label_x='X [m]'
          fontsize_x='12'
@@ -163,7 +163,7 @@
          fontsize_zticks='12'
          projection="3d"
       />
-   </deco>   
+   </deco>
 
 <!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ do="cas;princi" are being ignored at the moment TODO true ? AT
@@ -351,6 +351,6 @@
 
    <plot2d xref="img/t2d_gouttedo_qua_time20_3d" config="oneofall" size="(10;15)" type="p-section" time="[20]" deco="H_contour_3d_20">
        <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
-   </plot2d>   
+   </plot2d>
 
 </validation>

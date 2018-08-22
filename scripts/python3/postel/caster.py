@@ -8,7 +8,7 @@ from postel.parser_output import OutputFileData
 from pretel.meshes import xys_locate_mesh
 from postel.mycast import get_kdtree, get_mpl_tri, split_quad_to_triangle
 from postel.mycast import what_vars_slf, what_time_slf, what_sample
-from postel.cast_selafin import CastSelafin
+from postel.cast_telemac_file import CastTelemacFile
 from optparse import Values
 from formats.parser_selafin import get_value_polyline_slf
 
@@ -44,8 +44,9 @@ class Caster():
           or 'bmp' in typl.lower():
             self.object.update({what['file']:'image'})
         # ~~> SELAFIN file
-        elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower():
-            slf = CastSelafin(what['file'])
+        elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower() \
+             or 'med' in typl.lower():
+            slf = CastTelemacFile(what['file'])
             slf.set_kd_tree()
             slf.set_mpl_tri()
             self.object.update({what['file']:slf})
@@ -100,7 +101,8 @@ class Caster():
                               'function':values[0][0:-1],
                               'values':values[0][-1]})
         # ~~> SELAFIN file
-        elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower():
+        elif 'SELAFIN' in typl.upper() or 'slf' in typl.lower() \
+             or 'med' in typl.lower():
             # ~~> 1D time history from 2D or 3D results
             if what['type'].split(':')[1] == 'history':
                 time, values = obj.cast_history_at_points(what["vars"],
@@ -145,8 +147,8 @@ class Caster():
         # standard TELEMAC
         if 'WACLEO' in typl.upper() or \
            'SELAFIN' in typl.upper() or \
-           'slf' in typl.lower():
-            _, fsize = obj.file['float']
+           'slf' in typl.lower() or\
+           'med' in typl.lower():
 
             if what['type'].split(':')[1] == 'v-section':
 
@@ -156,7 +158,7 @@ class Caster():
                 # split each quad into triangles
                 ikle3 = split_quad_to_triangle(ikle4)
                 myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
-                time = what_time_slf(what['time'], obj.tags['cores'])
+                time = what_time_slf(what['time'], obj.tags['times'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
                 data = get_value_polyline_slf(obj.file, obj.tags, time,
@@ -200,12 +202,8 @@ class Caster():
 
                     # ~~> Re-sampling
                     if what["sample"] != '':
-                        if fsize == 4:
-                            data = np.zeros((len(myvars[0]), len(support2d)),
-                                            dtype=np.float32)
-                        else:
-                            data = np.zeros((len(myvars[0]), len(support2d)),
-                                            dtype=np.float64)
+                        data = np.zeros((len(myvars[0]), len(support2d)),
+                                        dtype=np.float64)
                         for ivar in range(len(myvars[0])):
                             for ipt in range(len(support2d)):
                                 l_n, b_n = support2d[ipt]
@@ -306,12 +304,8 @@ class Caster():
                                                         what['extract'])
                     # ~~> Re-sampling
                     if support2d != []:
-                        if fsize == 4:
-                            data = np.zeros((len(myvars[0]), len(support2d)),
-                                            dtype=np.float32)
-                        else:
-                            data = np.zeros((len(myvars[0]), len(support2d)),
-                                            dtype=np.float64)
+                        data = np.zeros((len(myvars[0]), len(support2d)),
+                                        dtype=np.float64)
                         for ivar in range(len(myvars[0])):
                             for ipt in range(len(support2d)):
                                 l_n, b_n = support2d[ipt]
@@ -412,18 +406,14 @@ class Caster():
                     # ~~> Extract variable data for only one plane
                     varsors = obj.cast_values(vvar, what['time'])
                     # Get value of the timestep
-                    time = obj.tags['times'][what_time_slf(what['time'],
-                                                           obj.tags['cores'])]
+                    time = obj.tags['times'][what_time_slf(what['time'], obj.tags['times'])]
                     if vvar == '':
                         var_names = obj.varnames
                     else:
                         var_names.append(vvar)
                     # ~~> Re-sampling
                     if support2d != []:
-                        if fsize == 4:
-                            data = np.zeros(varsors.shape, dtype=np.float32)
-                        else:
-                            data = np.zeros(varsors.shape, dtype=np.float64)
+                        data = np.zeros(varsors.shape, dtype=np.float64)
                         for itime in range(len(varsors)):
                             for ivar in range(len(myvars[0])):
                                 for ipt in range(len(support2d)):
@@ -493,7 +483,6 @@ class Caster():
 
         if 'SELAFIN' in typl.upper() or \
             'slf' in typl.lower():
-            _, fsize = obj.file['float']
 
             # TODO: range of plans and resample within a 2d and a 3d box.
             if what['type'].split(':')[1] == 'i-surface':
@@ -556,12 +545,8 @@ class Caster():
                     mesh_y = np.asarray(mesh_y)
                     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                     # ~~> Vertical component
-                    if fsize == 4:
-                        data = np.zeros((len(plans), len(support2d)),
-                                        dtype=np.float32)
-                    else:
-                        data = np.zeros((len(plans), len(support2d)),
-                                        dtype=np.float64)
+                    data = np.zeros((len(plans), len(support2d)),
+                                    dtype=np.float64)
                     for ipt in range(len(support2d)):
                         l_n, b_n = support2d[ipt]
                         # /!\ node could be outside domain
@@ -634,7 +619,7 @@ class Caster():
                 # split each quad into triangles
                 ikle3 = split_quad_to_triangle(ikle4)
                 myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
-                time = what_time_slf(what['time'], obj.tags['cores'])
+                time = what_time_slf(what['time'], obj.tags['times'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
                 data = get_value_polyline_slf(obj.file, obj.tags, time,
@@ -728,12 +713,8 @@ class Caster():
                                                         what['extract'])
                     # ~~> Re-sampling
                     if support2d != []:
-                        if fsize == 4:
-                            data = np.zeros((len(myvars[0]), len(support2d)),
-                                            dtype=np.float32)
-                        else:
-                            data = np.zeros((len(myvars[0]), len(support2d)),
-                                            dtype=np.float64)
+                        data = np.zeros((len(myvars[0]), len(support2d)),
+                                        dtype=np.float64)
                         for ivar in range(len(myvars[0])):
                             for ipt in range(len(support2d)):
                                 l_n, b_n = support2d[ipt]
@@ -745,10 +726,7 @@ class Caster():
                                               b_n[inod]*varsors[ivar][l_n[inod]]
                         varsors = data
                         supmesh_z = mesh_z
-                        if fsize == 4:
-                            mesh_z = np.zeros(len(support2d), dtype=np.float32)
-                        else:
-                            mesh_z = np.zeros(len(support2d), dtype=np.float64)
+                        mesh_z = np.zeros(len(support2d), dtype=np.float64)
                         for ipt in range(len(support2d)):
                             l_n, b_n = support2d[ipt]
                             mesh_z[ipt] = 0.0
@@ -791,7 +769,7 @@ class Caster():
                 # split each quad into triangles
                 ikle3 = split_quad_to_triangle(ikle4)
                 myvars, vtypes = what_vars_slf(what['vars'], obj.varnames)
-                time = what_time_slf(what['time'], obj.tags['cores'])
+                time = what_time_slf(what['time'], obj.tags['times'])
                 tree = get_kdtree(mesh_x, mesh_z, ikle3)
                 tria = get_mpl_tri(mesh_x, mesh_z, ikle3)[0]
                 data = get_value_polyline_slf(obj.file, obj.tags, time,\
@@ -856,10 +834,7 @@ class Caster():
                     varsors = obj.cast_values(vvar, what['time'])
                     # ~~> Re-sampling
                     if support2d != []:
-                        if fsize == 4:
-                            data = np.zeros(varsors.shape, dtype=np.float32)
-                        else:
-                            data = np.zeros(varsors.shape, dtype=np.float64)
+                        data = np.zeros(varsors.shape, dtype=np.float64)
                         for itime in range(len(varsors)):
                             for ivar in range(len(myvars[0])):
                                 for ipt in range(len(support2d)):
