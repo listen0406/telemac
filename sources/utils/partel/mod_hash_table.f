@@ -197,7 +197,7 @@
         INTEGER :: H
 !
         !ADD ONE TO BE IN THE RANGE OF FORTRAN ARRAY (1:N)
-        H=FINGERPRINT(K,TABLE_SIZE)+1
+        H=FINGERPRINT(K,INT(TABLE_SIZE, K8))+1
       END FUNCTION HASH
 !
 !***********************************************************************
@@ -224,7 +224,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         INTEGER(KIND=K8), INTENT(IN) :: K
-        INTEGER, INTENT(IN) :: S
+        INTEGER(KIND=K8), INTENT(IN) :: S
         !MAGIC NUMBER FROM MURMURHASH 3
         INTEGER(KIND=K8),PARAMETER::KMUL=Z'CC9E2D51'
         INTEGER(KIND=K8) :: B
