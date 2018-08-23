@@ -187,7 +187,8 @@
        code="telemac2d" target="t2d_gouttedo.cas"
        title="gouttedo med parallel mode"
    />
-<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+ <!-- Only works with Python 3 -->
+<!-- Check on Reference File ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    <cast xref="ref-1" config="oneofall" time="[-1]" type="2d:">
       <v1 vars=":map" target="1:T2DRES" />
       <v2 vars=":map" target="f2d_gouttedo.slf" />
@@ -230,18 +231,20 @@
       <return title="Comparison between sequential and parallel run."
          fail="checkval(v18,[])" />
    </cast>
+-->
 <!-- Actions on output files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
    /!\ This section is being ignored at the moment -->
 
+ <!-- Only works with Python 3 -->
 <!-- plot1d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-   -->
 
    <plot1d xref="img/InitialElevation" type="v-section" size="(12;5)" config="together">
        <layer vars="water depth:line" extract="(0;10)(20;10)" target="1:T2DRES" time="[0:0]" />
    </plot1d>
 
+   -->
+ <!-- Only works with Python 3 -->
 <!-- plot2d ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  -->
    <plot2d xref="img/Mesh" size="(7;7)" >
       <layer vars="maillage:mesh" target="3:T2DGEO" config="oneofall" />
    </plot2d>
@@ -310,5 +313,6 @@
        <layer vars="water depth:map3d" target="3:T2DRES" deco="M_H_contour_3d"/>
    </plot2d>
 
+  -->
 
 </validation>
