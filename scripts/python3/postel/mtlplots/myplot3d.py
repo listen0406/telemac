@@ -243,7 +243,7 @@ def deco(myplt, upar, dpar):
 # ____/ Primary Method:Draw /______________________________________/
 #
 
-def draw_coloured_tri_maps(myplt, fig, deco_user, vtype, (x, y, z, ikle, v)):
+def draw_coloured_tri_maps(myplt, fig, deco_user, vtype, data):
     """
     This function adds a filled contour of a triangular mesh.
     It's possible to add a colorbar by adding the keyword "colorbar=True" in the
@@ -251,15 +251,16 @@ def draw_coloured_tri_maps(myplt, fig, deco_user, vtype, (x, y, z, ikle, v)):
 
     @param myplt: plot variable of matplotlib
     @param deco_user: all user parameter for the optionnal keyword of the plot
-    @param x: x coordinate of the mesh
-    @param y: y coordinate of the mesh
-    @param ikle: connectivity of the mesh
-    @param z: value for x and y
-    @return:
+    @param data (tuple): (x, y, z, ikle, v) where:
+                         x: x coordinate of the mesh
+                         y: y coordinate of the mesh
+                         ikle: connectivity of the mesh
+                         z: value for x and y
+                         v: data value
     """
 
     print("I am starting the plot")
-
+    x, y, z, ikle, _ = data
     opacity = 0.5
     if 'opacity' in deco_user:
         if deco_user['opacity'] != '':
@@ -282,7 +283,7 @@ def draw_coloured_tri_maps(myplt, fig, deco_user, vtype, (x, y, z, ikle, v)):
     return
 
 def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
-                            (x, y, z, ikle, uvw, normalised)):
+                            data):
     """
     This function add vectors on the figure. All parameter known by matplotlib
     can be used It's also possible to create a regular grid and put vector on it
@@ -291,15 +292,17 @@ def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
     "key=yes" in the xml and after use the keyword "key_x", "key_y",
     "key_length", "key_label", "labelpos" and "coordinates" to place the
     quiverkey
+
     @param myplt: plot variable of matplotlib
     @param deco_user: all user parameter for the optionnal keyword of the plot
-    @param x: x coordinate of the mesh
-    @param y: y coordinate of the mesh
-    @param uv: array with dimension (2, nb val x, nb val y)
-    @param normalised: logical if vector are normalised or not
-    @param ikle: connectivity of the mesh
-    @return:
+    @param data (tuple): (x, y, z, ikle, uvw, normalised) where:
+                         x: x coordinate of the mesh
+                         y: y coordinate of the mesh
+                         uvw: array with dimension (2, nb val x, nb val y)
+                         normalised: logical if vector are normalised or not
+                         ikle: connectivity of the mesh
     """
+    x, y, z, ikle, uvw, _ = data
     # ~~> Unstructured 3D Mesh
     # points as the shape of [ [x1,y1,z1],...[xn,yn,zn] ]
     points = np.dstack((x, y, z))[0]
@@ -369,8 +372,9 @@ def draw_coloured_tri_vects(myplt, fig, deco_user, vtype,
     return
 
 def draw_coloured_tri_maps_plane(myplt, deco_user, vtype,
-                                 (x, y, z, ikle, v)):
+                                 data):
 
+    x, y, z, ikle, v = data
     opacity = 0.5
     if 'opacity' in deco_user:
         if deco_user['opacity'] != '':

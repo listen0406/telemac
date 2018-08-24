@@ -83,7 +83,7 @@ def get_value_history(slf, times, support, vrs):
             ipt = 0
             for x_y, zep in support:
                 # xp is a pair (x,y) and you need interpolation
-                if x_y.isinstance(tuple):
+                if isinstance(x_y, tuple):
                     # /!\ only list of plans is allowed for now
                     for plan in zep:
                         z[jvar][ipt][itime] = 0.

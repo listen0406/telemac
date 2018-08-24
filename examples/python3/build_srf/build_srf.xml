@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!-- Validation and verification of test cases, given a list of CAS files
+-->
+<validation xref="gouttedo" rank="2" author="Y.audouin">
+
+<!-- Extras and Meta Data ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ This section is being ignored at the moment -->
+   <deco xref="default">
+      <look format="png" colourbar="jet.xml" />
+      <data title="gouttedo" author="telemac2d" contact="www.opentelemac.org" />
+   </deco>
+   <deco xref="vect">
+      <look colour="jet.xml" />
+   </deco>
+   <deco xref="line">
+      <look colour="k" />
+   </deco>
+
+<!-- Actions on CAS files ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   /!\ do="cas;princi" are being ignored at the moment
+-->
+   <action xref="generate_bnd"
+     do="converter.py generate_bnd geometry_bnd.cli geometry_bnd.slf
+t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf out_BND.slf" code="exec"
+     target="geometry_bnd.cli" deprefs="geometry_bnd.slf;t3d_hycom-2m_2017-08-01_2017-08-02_20_21_-119-118.slf"
+     title="Converting kenue polygon file into a Serafin file"
+   />
+   <action xref="generate_atm"
+     do="converter.py generate_atm geometry.slf ecmwf_20170801_20170802_20-119_21-118.slf out_ATM.slf" code="exec"
+     target="geometry.slf" deprefs="ecmwf_20170801_20170802_20-119_21-118.slf"
+     title="Converting kenue polygon file into a Serafin file"
+   />
+
+</validation>
