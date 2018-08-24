@@ -286,9 +286,9 @@
             WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
      &                  ' ASKED'
             WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
+            CALL PLANTE(1)
+            STOP
           ENDIF
-          CALL PLANTE(1)
-          STOP
 !         U AND V INITIALISED WITH THE IMPOSED VALUES
 !         IF NOT IN THOMPSON MODE
           IF(FRTYPE(IFR).NE.2) THEN
