@@ -6309,7 +6309,7 @@ Les choix possibles sont :
 \item 4 : Smagorinski ;
 \item 5 : Spalart-Allmaras ;
 \item 7 : $k$-$\omega$ model;
-\item 9 : Modele DES (detached eddy simulation) 
+\item 9 : Modele DES (detached eddy simulation)
 \end{itemize}
 Attention : si on choisit l''option 1, il ne faut pas oublier d''ajuster
 la valeur du mot cle \telkey{COEFFICIENT DE DIFFUSION}\ldots
@@ -7872,7 +7872,7 @@ TAILLE = 1
 SUBMIT = 'T3DSED-WRITE;T3DSED;FACUL;BIN;ECR;SELAFIN'
 DEFAUT = ''
 DEFAUT1 = ''
-MNEMO = 'T3D\_FILES(S3D_T3DSED)\%NAME'
+MNEMO = 'T3D\_FILES(S3D\_T3DSED)\%NAME'
 RUBRIQUE =
 'SEDIMENT INFO';'SORTIE';'RESULTATS'
 RUBRIQUE1 =
@@ -8023,7 +8023,8 @@ AIDE =
 \item 0 : pas de correction (TAUP = TOB) voir aussi
 \telkey{RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER} :
 \telfile{S3D\_KSPRATIO} ;
-\item 1 : fond plat (KSP = \telfile{S3D\_KSPRATIO} $\times$ \telfile{S3D\_D50}) ;
+\item 1 : fond plat (KSP = \telfile{S3D\_KSPRATIO} $\times$
+\telfile{S3D\_D50}) ;
 \item 2 : prise en compte des rides (non programme).
 \end{itemize}'
 AIDE1 =
@@ -8032,7 +8033,8 @@ AIDE1 =
 \item 0: No correction (TAUP = TOB) see also
 \telkey{RATIO ENTRE LA RUGOSITE DE PEAU ET LE DIAMETRE MOYEN}
 \telfile{S3D\_KSPRATIO},
-\item 1: Flat bed (KSP = \telfile{S3D\_KSPRATIO} $\times$ \telfile{S3D\_D50}),
+\item 1: Flat bed (KSP = \telfile{S3D\_KSPRATIO} $\times$
+\telfile{S3D\_D50}),
 \item 2: Ripple correction factor (not yet implemented).
 \end{itemize}'
 /
@@ -8382,12 +8384,13 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'La concentration massique du lit \telfile{S3D\_CFDEP} est definie par
-\telfile{S3D\_CFDEP} = (1-\telfile{S3D\_XKV}) $\times$ \telfile{S3D\_RHOS}.
-Ce parametre est utilise pour les sediments non-cohesifs.'
+\telfile{S3D\_CFDEP} = (1-\telfile{S3D\_XKV}) $\times$
+\telfile{S3D\_RHOS}.  Ce parametre est utilise pour les sediments
+non-cohesifs.'
 AIDE1 =
-'The bed volume concentration
-\telfile{S3D\_CFDEP} = (1-\telfile{S3D\_XKV}) $\times$ \telfile{S3D\_RHOS}
-is used to calculate the bed evolution of non-cohesive sand transport.'
+'The bed volume concentration \telfile{S3D\_CFDEP} =
+(1-\telfile{S3D\_XKV}) $\times$ \telfile{S3D\_RHOS} is used to calculate
+the bed evolution of non-cohesive sand transport.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 8.9-EROSION
