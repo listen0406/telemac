@@ -140,7 +140,7 @@ class Selafins(object):
                         ibar += 1
                         time = slf.tags['times'][itime]
                         slf.append_core_time_slf(itime)
-                        slf.append_core_vars_slf(slf.getVALUES(itime))
+                        slf.append_core_vars_slf(slf.get_values(itime))
                         if showbar:
                             pbar.update(ibar)
                 if showbar:

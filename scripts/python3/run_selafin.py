@@ -20,7 +20,7 @@ def print_actions_help():
     print(\
 '''\n
 Tools for handling SELAFIN files and TELEMAC binary related in python\n
-Possible actions:\n
+P   ossible actions:\n
     scan        will print information about the SELAFIN, such as variables,
                 their vales etc.
     spec        will print information about a spectral file (also SELAFIN),
@@ -53,17 +53,17 @@ def add_arg(parser, name):
         parser.add_argument(\
             "-c", "--core", action="store_true",
             dest="core", default=False,
-            help="scan: specify whether to print statistics on the core "
+            help="specify whether to print statistics on the core "
                  "variables")
     elif name == 'time':
         parser.add_argument(\
             "-f", "--from",
             dest="tfrom", default="1",
-            help="chop: specify the first frame included")
+            help="specify the first frame included")
         parser.add_argument(\
             "-s", "--stop",
             dest="tstop", default="-1",
-            help="chop: specify the last frame included "
+            help="specify the last frame included "
                  "(negative from the end)")
         parser.add_argument(\
             "-d", "--step",
@@ -193,7 +193,8 @@ def add_arg(parser, name):
                   "recollected, in which case you also need one example "\
                   "of the global file")
     else:
-        print("Fuck  missed that one: {}".format(name))
+        print("Unknow options to add to parser: {}".format(name))
+        print("Blame is on the developer")
         sys.exit(1)
 
     return parser
@@ -244,7 +245,7 @@ def alter_parser(parser):
     parser = add_arg(parser, 'modif_time')
     parser = add_arg(parser, 'modif_coord')
     parser = add_arg(parser, 'modif_var')
-    parser = add_arg(parser, 'converter')
+    parser = add_arg(parser, 'convert')
 
     return parser
 

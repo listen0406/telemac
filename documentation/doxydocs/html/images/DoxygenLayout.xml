@@ -2,7 +2,6 @@
   <!-- Navigation index tabs for HTML output -->
   <navindex>
     <tab type="mainpage" visible="yes" title=""/>
-    <tab type="dirs" visible="yes" title=""/>
     <tab type="files" visible="yes" title="">
       <tab type="files" visible="yes" title=""/>
       <tab type="globals" visible="yes" title=""/>
