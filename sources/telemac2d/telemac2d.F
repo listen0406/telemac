@@ -339,6 +339,8 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_ICE2D, ONLY : IFCLOGSWITCH
+      USE DECLARATIONS_KHIONE, ONLY : IND_F
       USE INTERFACE_TELEMAC2D, EX_TELEMAC2D => TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_TOMAWAC, ONLY: WAC
@@ -929,6 +931,27 @@
      &          NDEBIT,NCOTE,NVITES,NTRAC,NTRACE,NFRLIQ,NUMLIQ%I,
      &          KENT,KENTU,PROVEL,MASK,MESH,EQUA,T2D_FILES(T2DIMP)%NAME)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORD'
+!
+! COMPUTES ICE RELATED PROCESSES THROUGH BOUNDARIES (CLOGGING, ETC.)
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORICE'
+        CALL BORICE( H,U,V,TN, ZF%R, AT,LT,DT, W1DEB,T8,
+     &    LIHBOR%I,LIUBOR%I, NPOIN,NPTFR,NFRLIQ,NUMLIQ%I,KENT,KLOG,
+     &    MASK,MESH )
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
+!###> SEB @ HRW /!\ THE FOLLOWING CODE SHOULD BE REMOVED
+!     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
+!     BETWEEN THE WHAT IS LEFT IN ICE2D AND WHAT HAS COME INTO KHIONE
+!***********************************************************************
+!
+!        CALL BORD_ICE2D(HBOR%R,HN%R,ZF%R,MESH%NBOR%I,LIHBOR%I,
+!     &                  KENT,NPTFR,NPOIN)
+!        CALL DELTATI_ICE2D(AT,NPOIN)
+!
+!***********************************************************************
+!###< SEB @ HRW
+      ENDIF
 !
 ! COMPUTES LIMPRO, CLU,CLV, CLH AND MASK
 !
@@ -1586,6 +1609,25 @@
       ENDIF
 !
 !=======================================================================
+!                        ICEDYNAMICS
+!=======================================================================
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORDER_ICOVER'
+        CALL BORDER_ICOVER(U,V,CHESTR,
+     &    T%ADR(IND_T)%P,T%ADR(IND_F)%P, ROEAU, DT, MESH )
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORDER_ICOVER'
+!        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DYNAMIC_ICE2D'
+!        FBH 2017-10
+!        CALL DYNAMICE(UCONV%R,VCONV%R,H%R,AT,MESH%X%R,MESH%Y%R,
+!     &                LT,IELM,UCONV%ELM,NPOIN,NELEM,NELMAX,
+!     &                MESH,ZF%R,CHESTR%R,WINDX%R,WINDY%R,T,
+!     &                IND_T,MARDAT,MARTIM,
+!     &                PLUIE%R)
+!        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DYNAMIC_ICE2D'
+      ENDIF
+!
+!=======================================================================
 !                     CREDIBILITY CHECKS
 !                   LOOKS FOR A STEADY STATE
 !=======================================================================
@@ -1736,6 +1778,7 @@
      &        NPOIN,         ! LOCAL NUMBER OF POINTS
      &        AT,LT,         ! TIME AND TIME NUMBER
      &        MESH,
+     &        VARSOR,        ! POINTERS TO TELEMAC VARIABLES
      &        MARDAT,        ! START DATE
      &        MARTIM,        ! START TIME
      &        .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER

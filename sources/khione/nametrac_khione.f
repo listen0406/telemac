@@ -21,10 +21,10 @@
 !| NAMETRAC |<--| ARRAY OF NAMES OF TRACERS
 !| NTRAC    |-->| MODIFYING NUMBER OF TRACER IF NECESARY
 !| PROCESS  |-->| ALSO ICEPROCESS, DEFINES THE ICE PROCESSES
-!|          |   | - 2: HEAT EXCHANGE WITH AIR, BASED ONLY ON
-!|          |   |   TEMPERATURE DIFFERENCE
-!|          |   | - 3: HEAT EXCHANGE WITH AIR, BASED ON ALL
-!|          |   |   ATMOSPHERIC HEAT SOURCES
+!|          |   | - 2: HEAT EXCHANGE WITH THE ATMOSPHER
+!|          |   | - 3: IMPACT OF THE ICE COVER ON THE HYDRODYNAMICS
+!|          |   | - 5: CLOGGING ON RACKS
+!|          |   | - 7: STATIC BORDER ICE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -44,7 +44,7 @@
 !
 !     TODO: THIS SHOULD BE MOVED TO DECLARATIONS_KHIONE,
 !     EVEN IF SOME ARE DUPLICATED IN TELEMAC
-!      INTEGER :: IND_FT,IND_FC,IND_T
+!      INTEGER :: IND_F,IND_T
 !
       LOGICAL :: FOUND
 !
@@ -63,31 +63,32 @@
 !
       ELSE IF( PROCESS*INT(ICEPROCESS/PROCESS).NE.ICEPROCESS ) THEN
         WRITE(LU,21) PROCESS,ICEPROCESS
-21      FORMAT(1X,'NAMETRAC_KHIONE: PROCESS CALLED ',I4,
-     &         ' IS NOT A MULTIPLYING VALUE OF: ',I4)
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!       THERMAL BUDGET WITH FRAZIL PRODUCTION
+!     ADDING RELEVANT TRACERS WHEN RELEVANT
 !
+!     2.: THERMAL BUDGET WITH FRAZIL PRODUCTION
       IF( ( 2*INT(ICEPROCESS/2) .EQ. ICEPROCESS ).OR.
-     &    ( 3*INT(ICEPROCESS/3) .EQ. ICEPROCESS ) ) THEN
+!     5.:
+     &    ( 5*INT(ICEPROCESS/5) .EQ. ICEPROCESS ) ) THEN
         FOUND = .TRUE.
 !
 !     1. ~~> FRAZIL
         CALL ADDTRACER(NAMETRAC,NTRAC,
-     &    IND_FT,
-     &    'FRASIL (TEMP)   ','FRAZIL (TEMP)   ','  mgIce/l       ')
-        CALL ADDTRACER(NAMETRAC,NTRAC,
-     &    IND_FC,
+     &    IND_F,
      &    'FRASIL (CONC)   ','FRAZIL (CONC)   ','  mgIce/l       ')
 !     2. ~~> TEMPERATURE
         CALL ADDTRACER(NAMETRAC,NTRAC,
      &    IND_T,
      &    'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
+!
+!     3.: STATIC ICE COVER
+      ELSEIF( 3*INT(ICEPROCESS/3) .EQ. ICEPROCESS ) THEN
+        FOUND = .TRUE.
 !
       ENDIF
 !
@@ -95,12 +96,16 @@
 !
 !     UNKNOWN PROCESS
 !
-      IF( .NOT.FOUND ) THEN
+      IF(.NOT.FOUND ) THEN 
         WRITE(LU,20) PROCESS
-20      FORMAT(1X,'NAMETRAC_KHIONE: UNKNOWN ICE MODULE: ',I4)
         CALL PLANTE(1)
         STOP
       ENDIF
+!
+20    FORMAT(1X,'NAMETRAC_KHIONE: UNKNOWN ICE PROCESS: ',I4)
+!
+21    FORMAT(1X,'NAMETRAC_KHIONE: PROCESS CALLED ',I4,
+     &       ' IS NOT A MULTIPLYING VALUE OF: ',I4)
 !
 !-----------------------------------------------------------------------
 !

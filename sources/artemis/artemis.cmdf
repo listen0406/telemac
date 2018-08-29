@@ -340,10 +340,10 @@ files: bief_def.f
   remseg.f
   dwnup1.f
   downup.f
-  p_dot.f
-  p_dotpair.f
-  dot.f
   dot_comp.f
+  p_dot.f
+  dot.f
+  p_dotpair.f
   p_dots.f
   trid3d.f
   gracjg.F
@@ -537,8 +537,8 @@ files: declarations_parallel.F
   p_iwriti8.F
   p_iwrit.F
   p_iread.F
-  p_dmin.F
   p_dmax.F
+  p_dmin.F
   p_imax.F
   p_imin.F
   p_dsumerr.F

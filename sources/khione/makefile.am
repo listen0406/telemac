@@ -10,10 +10,24 @@ nomvar_khione.f \
 point_khione.f \
 output_khione.f \
 thermal_khione.f \
-source_khione.f \
+source_frazil.f \
+source_icover.f \
 ad_get_khione.F \
 ad_set_khione.F \
 condice.f \
+clog_ice2d.f \           
+settr_ice2d.f \
+dynamice.f  \        
+border_icover.f \   
+freezeup_khione.f \  
+crandu_ice2d.f \        
+friction_khione.f \  
+preborderice_ice2d.f \  
+borice.f \         
+initialibd_ice2d.f \ 
+preres_khione.f \
+characterice.f \    
+seticebdflx_ice2d.f
 
 
 LIBS= \

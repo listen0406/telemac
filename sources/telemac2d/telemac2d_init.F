@@ -275,6 +275,7 @@
      &    NPOIN,         ! LOCAL NUMBER OF POINTS
      &    AT,LT,         ! TIME AND TIME NUMBER
      &    MESH,
+     &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
      &    MARDAT,        ! START DATE
      &    MARTIM,        ! START TIME
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE HEADER
@@ -446,13 +447,6 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CONDIN'
         CALL CONDIN
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDIN'
-!
-        IF(INCLUS(COUPLING,'KHIONE')) THEN
-          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CONDICE'
-          CALL CONDICE
-          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDICE'
-        ENDIF
-!
       ENDIF
 !
 !     STARTING TIME (AT MAY BE INITIALISED BY USER IN CONDIN)
@@ -483,10 +477,11 @@
         IF(NESTOR)  ALIRE(35)=1
 !<##  BGL @ BAW
 !
-!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING READ_DATASET (TELEMAC-2D)'
         CALL READ_DATASET(T2D_FILES(T2DPRE)%FMT,T2D_FILES(T2DPRE)%LU,
      &                    VARSOR,NPOIN,START_RECORD,AT,TEXTPR,TROUVE,
      &                    ALIRE,LISTIN,START_RECORD.EQ.0,MAXVAR)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM READ_DATASET (TELEMAC-2D)'
         ALIRE(19)=0
         IF(INCLUS(COUPLING,'SISYPHE').AND.TROUVE(6).NE.1) THEN
           WRITE(LU,*) 'COMPUTATION CONTINUED, COUPLING WITH SISYPHE :'
@@ -522,6 +517,13 @@
           CALL CLIP(H,0.D0,.TRUE.,1.D6,.FALSE.,-NPOIN)
         ENDIF
       ENDIF
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CONDICE'
+        CALL CONDICE(NPOIN,H,START_RECORD,AT,LISTIN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDICE'
+      ENDIF
+!
 !
 !-----------------------------------------------------------------------
 !
@@ -928,6 +930,7 @@
      &      NPOIN,         ! LOCAL NUMBER OF POINTS
      &      AT,LT,         ! TIME AND TIME NUMBER
      &      MESH,
+     &      VARSOR,        ! POINTERS TO TELEMAC VARIABLES
      &      MARDAT,        ! START DATE
      &      MARTIM,        ! START TIME
      &      .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER

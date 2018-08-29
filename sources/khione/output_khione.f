@@ -2,7 +2,7 @@
                       SUBROUTINE OUTPUT_KHIONE
 !                     ************************
 !
-     &(TITLE,NPOIN,AT,LT,MESH,DATE,TIME,ISHEAD,ISMESH,ISVARS)
+     &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,TIME,ISHEAD,ISMESH,ISVARS)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -38,6 +38,7 @@
 !
       CHARACTER(LEN=72),     INTENT(IN) :: TITLE
       TYPE(BIEF_MESH),       INTENT(IN) :: MESH
+      TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR
       INTEGER, DIMENSION(3), INTENT(IN) :: DATE
       INTEGER, DIMENSION(3), INTENT(IN) :: TIME
       DOUBLE PRECISION,      INTENT(IN) :: AT
@@ -48,6 +49,7 @@
 !
 !     PREPARES THE RESULTS FILE FOR KHIONE
 !
+      IF( ICE_FILES(ICERES)%NAME(1:1).EQ.' ' ) RETURN
 !     ______________________________________________________________
 !     HEADER
       IF( ISHEAD ) THEN
@@ -79,9 +81,12 @@
 !
 !     ______________________________________________________________
 !     TIME VARIABLES
-! /!\ TODO: CALL PRERES_KHIONE( IMP,LEO )
       IF( ISVARS ) THEN
 !
+!       PREPARES THE RESULTS
+        CALL PRERES_KHIONE(NPOIN,AT,LT,TELSOR)
+!
+!       OUTPUTS A STANDARD TIME STEP
         CALL BIEF_DESIMP(
      &    ICE_FILES(ICERES)%FMT,  ! RESULTS FILE FORMAT
      &    VARSOR,                 ! POINTERS TO CORE VARIABLES
@@ -92,7 +97,7 @@
      &    LISPRD,LEOPRD,
      &    SORLEO,SORIMP,
      &    MAXVAR,TEXTE,0,0 ) !,
-!     &               IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
+!     &          MESH=MESH,IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
 !
       ENDIF
 !

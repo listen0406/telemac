@@ -23,7 +23,7 @@
       IMPLICIT NONE
 !
       PRIVATE
-      PUBLIC :: THERMAL_FLUXES
+      PUBLIC :: THERMAL_FLUXES,FRAZIL_HEAT_COEF,ICOVER_GROWTH
 !
 !=======================================================================
 !
@@ -37,9 +37,9 @@
                      SUBROUTINE THERMAL_FLUXES
 !                    *************************
 !
-     &  ( TAIR,TWAT,TDEW,CC,VISB,WIND,PLUIE,
-     &    PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,
-     &    PHIP,IW,TINTVL,AT,MARDAT,MARTIM,SUMPH, PHI0,LAMBD0 )
+     &  ( TAIR,TWAT,SRCT,TDEW,CC,VISB,WIND,PLUIE,
+     &    SUMPH, PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
+     &    CONSTSS,ANFEM,DT,AT,DEPTH, MARDAT,MARTIM, PHI0,LAMBD0 )
 !
 !***********************************************************************
 ! RICE-2D    V7P2                                          11/11/2016
@@ -72,7 +72,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_WAQTEL,      ONLY: BOLTZ,CP_EAU,ATMOSEXCH
-      USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,
+      USE DECLARATIONS_KHIONE,      ONLY: LH_ICE,CP_ICE,TMELT,
      &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR
       USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
       USE METEO_KHIONE,             ONLY: WINDZ
@@ -82,13 +82,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: MARDAT(3),MARTIM(3)
-      INTEGER, INTENT(IN)             :: IW
 !
-      DOUBLE PRECISION, INTENT(IN)    :: CC
-      DOUBLE PRECISION, INTENT(IN)    :: TAIR,TWAT,TDEW,VISB,WIND,PLUIE
-      DOUBLE PRECISION, INTENT(IN)    :: TINTVL,AT
-      DOUBLE PRECISION, INTENT(INOUT) :: PHCL,PHRI
-      DOUBLE PRECISION, INTENT(INOUT) :: PHPS,PHIB,PHIE,PHIH,PHIP,SUMPH
+      DOUBLE PRECISION, INTENT(IN)    :: TWAT,CONSTSS,ANFEM
+      DOUBLE PRECISION, INTENT(IN)    :: TAIR,TDEW,CC,VISB,WIND,PLUIE
+      DOUBLE PRECISION, INTENT(IN)    :: DT,AT,DEPTH
+      DOUBLE PRECISION, INTENT(INOUT) :: SUMPH, SRCT, PHCL,PHRI
+      DOUBLE PRECISION, INTENT(INOUT) :: PHPS,PHIB,PHIE,PHIH,PHIP
       DOUBLE PRECISION, INTENT(IN)    :: PHI0,LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -97,7 +96,7 @@
 !
 !     DAY NUMBER, ORBITAL CORRECTION
       INTEGER IYEAR,IMONTH,IDAY,IHOUR,IMIN,ISEC
-      INTEGER NDLT
+      INTEGER NDLT, CICE
 !
       DOUBLE PRECISION DN, DAY,DAYREEL,NDAYS,DTHR
 !
@@ -114,6 +113,11 @@
       IMIN   = MARTIM(2)
       ISEC   = MARTIM(3)
 !
+! ~~> OPEN WATER CONDITIONS
+      CICE = 0
+! ~~> ICE COVER CONDITIONS
+      IF( ANFEM.GT.0.5D0 ) CICE = 1
+!
 !-----------------------------------------------------------------------
 !
 !     PHCL: SOLAR RAD (FLUX) REACHING SURFACE, UNDER CLEAR SKY
@@ -122,6 +126,7 @@
 !     PHIE: EVAPORATIVE HEAT TRANSFER
 !     PHIH: CONVECTIVE HEAT TRANSFER
 !     PHIP: HEAT TRANSFER DUE TO PRECIPITATION
+      SUMPH = 0.D0
 !
 !-----------------------------------------------------------------------
 !
@@ -132,7 +137,7 @@
       DAYREEL = MODULO(DAY, NDAYS)        ! DAY NUMBER IN DATE
 !
       DN = DAY       ! INT # OF DAYS FROM JAN 1 = DAYREEL
-      DTHR = TINTVL / 3600.0
+      DTHR = DT / 3600.0
 
       PHCL = 0.0
       PHRI = 0.0
@@ -157,13 +162,13 @@
         DO I = 1,NDLT
           T2 = T1 + 1.
           IF (T2.GT.T20) THEN
-            CALL SOLAR1(DN,T1,T20,CC,PCL,PRI,PPS,IW,LAMBD0)
+            CALL SOLAR(DN,T1,T20,CC,PCL,PRI,PPS,CICE,LAMBD0)
             PHCL = PHCL + PCL  ! ADD FRACTION OF HOUR LEFT
             PHRI = PHRI + PRI
             PHPS = PHPS + PPS
             EXIT
           ELSE
-            CALL SOLAR1(DN,T1,T2,CC,PCL,PRI,PPS,IW,LAMBD0)
+            CALL SOLAR(DN,T1,T2,CC,PCL,PRI,PPS,CICE,LAMBD0)
             PHCL = PHCL + PCL  ! ADD HOUR INCREMENTS
             PHRI = PHRI + PRI
             PHPS = PHPS + PPS
@@ -171,7 +176,7 @@
           T1 = T2
         ENDDO
       ELSE
-        CALL SOLAR1(DN,T10,T20,CC,PCL,PRI,PPS,IW,LAMBD0)
+        CALL SOLAR(DN,T10,T20,CC,PCL,PRI,PPS,CICE,LAMBD0)
         PHCL = PHCL + PCL  ! IF TIME INTERVAL A FRACTION OF AN HOUR
         PHRI = PHRI + PRI
         PHPS = PHPS + PPS
@@ -184,14 +189,13 @@
 !     LINEAR HEAT TRANSFER FOR AIR-WATER INTERFACE ONLY, + = HEAT LOSS
 !
       IF( ATMOSEXCH.EQ.3 ) THEN
-        SUMPH = ( TAIR-TWAT )*LIN_WATAIR
-      ELSEIF( ATMOSEXCH.EQ.4 ) THEN
-        IF(IW.EQ.1) THEN  ! ICE
-          SUMPH = PHPS + CST_ICEAIR -(TAIR-0.0)*LIN_ICEAIR
+        IF(CICE.EQ.1) THEN  ! ICE
+          PHIH = - CST_ICEAIR - ( TAIR-TMELT )*LIN_ICEAIR
         ELSE              ! OPEN WATER
-          SUMPH = PHPS + CST_WATAIR -(TAIR-TWAT)*LIN_WATAIR
+          PHIH = - CST_WATAIR - ( TAIR-TWAT )*LIN_WATAIR
         ENDIF
-      ELSEIF( ATMOSEXCH.EQ.5 ) THEN
+        SUMPH = PHPS - PHIH
+      ELSEIF( ATMOSEXCH.EQ.4 ) THEN
 !
 !-----------------------------------------------------------------------
 !
@@ -200,7 +204,7 @@
         TSK = TWAT + 273.16  ! TSK = WATER TEMP
         TDK = TDEW + 273.16  ! TDK = DEW POINT
 !
-        IF (IW.EQ.0) THEN  ! OPEN WATER ONLY, NO ICE EFFECTS
+        IF (CICE.EQ.0) THEN  ! OPEN WATER ONLY, NO ICE EFFECTS
 !
 !  FOR WATER SURFACE, ES1 FOUND USING WATER TEMP (TSK), (4.32)
           ES1 = 7.95357242E+10*EXP((-18.1972839*373.16/TSK)+
@@ -270,7 +274,7 @@
            ASV = 0.0
         ENDIF
 ! ~~>   SNOW FALL
-        IF(IW.EQ.0) THEN
+        IF(CICE.EQ.0) THEN
           PHIP = ASV * (LH_ICE + CP_ICE * (TWAT - TAIR))
         ELSE
           PHIP = 0.0
@@ -279,7 +283,7 @@
 ! ~~> RAIN FALL
         IF(PLUIE.GT.0) THEN
           ASV = PLUIE/3600.0
-          IF(IW.EQ.0) THEN   ! WATER
+          IF(CICE.EQ.0) THEN   ! WATER
             IF(TAIR.LT.0) THEN
               PHIP = - ASV*CP_EAU*(TWAT-0.0)  ! HEAT LOSS
             ELSE
@@ -295,8 +299,7 @@
         ENDIF
 !
 !    SUMMATION AND OUTPUT /!\ this is now done outside in SOURCE_RICED2D
-        SUMPH = - PHPS + PHIB + PHIE + PHIH + PHIP
-        SUMPH = - SUMPH
+        SUMPH = PHPS - PHIB - PHIE - PHIH - PHIP
 !
 !  OUTPUT, DETAILED THERMAL BUDGET AT RIVER SURFACE, + = HEAT LOSS
 !  NET SOLAR RAD (PHPS) ASSUMED TO BE ABSORBED BY WATER COLUMN (HEAT GAIN)
@@ -310,6 +313,10 @@
 !
       ENDIF
 !
+!     EXPLICITE SOURCE TERM - HOW ABOUT IMPLICITE ?
+!
+      SRCT = CONSTSS*SUMPH*( 1.D0-ANFEM ) / DEPTH
+!
 !-----------------------------------------------------------------------
 !
       RETURN
@@ -317,10 +324,161 @@
 !
 !=======================================================================
 !
-!                     *****************
-                      SUBROUTINE SOLAR1
-!                     *****************
-     &( DN,T1,T2,CC,PHCL,PHRI,PHPS,IW,LAMBD0 )
+!                    ************************
+                     SUBROUTINE ICOVER_GROWTH
+!                    ************************
+!
+     &  ( TAIR,TWAT, SUMPH, ANFEM,THIFEMS,THIFEMF,
+     &    EPK,HS1, HIN,FHC, DT,AT )
+!
+!***********************************************************************
+! RICE-2D    V7P3                                          11/11/2016
+!***********************************************************************
+!
+!brief
+!
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+   20/06/2018
+!+   V7P2
+!+   Initial implementation
+!
+!reference
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!! EPK     !-->| SURFACE OR PARCEL ICE POROSITY
+!| AT      |-->| CURRENT TIME
+!| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_WAQTEL,      ONLY: BOLTZ,CP_EAU,ATMOSEXCH
+      USE DECLARATIONS_KHIONE,      ONLY: TMELT,RHO_ICE,
+     &  LH_ICE,CP_ICE, SURF_EF, TC_S,TC_BI,
+     &  LIN_WATAIR,CST_WATAIR,LIN_ICEAIR,CST_ICEAIR
+      USE EXCHANGE_WITH_ATMOSPHERE, ONLY: LEAP,DAYNUM
+      USE METEO_KHIONE,             ONLY: WINDZ
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION, INTENT(IN)    :: EPK,FHC,HS1
+      DOUBLE PRECISION, INTENT(IN)    :: TAIR,TWAT, SUMPH
+      DOUBLE PRECISION, INTENT(IN)    :: DT,AT
+      DOUBLE PRECISION, INTENT(INOUT) :: ANFEM,HIN,THIFEMS,THIFEMF
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER          :: I
+!
+      DOUBLE PRECISION B1,B2,B3, DH
+      DOUBLE PRECISION ES1,EA1,EPINA,AKN,VA,ASV
+      DOUBLE PRECISION PCL,PRI,PPS,TAK,TSK,TDK
+!
+!-----------------------------------------------------------------------
+!
+!     PHIH = - CST_ICEAIR - ( TAIR-TMELT )*LIN_ICEAIR
+!     PHIH = - CST_WATAIR - ( TAIR-TWAT )*LIN_WATAIR
+!     SUMPH = PHPS + CST_ICEAIR + ( TAIR-TMELT )*LIN_ICEAIR
+!     GROWTH OF ICE COVER DUE TO COLD SURFACE AIR TEMPERATURE
+!
+      IF( TAIR.LT.TMELT ) THEN
+!
+        DH = MAX( 0.D0, - SUMPH * ( DT/RHO_ICE/LH_ICE ) /
+     &    ( THIFEMS*LIN_ICEAIR/TC_BI + 1.D0 + HS1*LIN_ICEAIR/TC_S ) )
+        B1 = HIN*EPK
+        B2 = B1 + THIFEMF*SURF_EF
+        IF( DH.LT.B1 ) THEN
+          DH = DH / EPK
+          THIFEMS = THIFEMS + DH
+          HIN = HIN - DH
+        ELSEIF( DH.LT.B2 ) THEN
+          DH = DH - HIN * EPK
+          DH = DH / SURF_EF
+          THIFEMS = THIFEMS + HIN + DH
+          HIN = 0.D0
+          THIFEMF = THIFEMF - DH
+        ELSE
+          DH = DH - HIN * EPK - THIFEMF * SURF_EF
+          THIFEMS = THIFEMS + HIN + THIFEMF + DH
+          HIN = 0.D0
+          THIFEMF = 0.D0
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     MELTING OF ICE COVER DUE TO WARM SURFACE AIR TEMPERATURE
+!
+      IF( TAIR.GT.TMELT ) THEN
+        DH = MIN( 0.D0, - SUMPH * DT /( RHO_ICE*LH_ICE ) )
+        B1 = THIFEMS
+        B2 = B1 + HIN*( 1.D0-EPK )
+        B3 = B2 + THIFEMF*( 1.D0-SURF_EF )
+        IF( B1.GT.ABS(DH) ) THEN
+          THIFEMS = THIFEMS + DH
+        ELSEIF( B2.GT.ABS(DH) ) THEN
+          DH = DH + THIFEMS
+          HIN = HIN + DH / ( 1.D0-EPK )
+          THIFEMS = 0.D0
+        ELSEIF( B3.GT.ABS(DH) ) THEN
+          DH = DH + THIFEMS + HIN * ( 1.D0-EPK )
+          THIFEMF = THIFEMF + DH / ( 1.D0-SURF_EF )
+          THIFEMS = 0.D0
+          HIN = 0.D0
+        ELSE
+          THIFEMF = 0.D0
+          THIFEMS = 0.D0
+          HIN = 0.D0
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     MELTING OF ICE COVER DUE TO WARM UNDER WATER TEMPERATURE
+!
+      IF( TWAT.GT.TMELT ) THEN
+        DH = FHC * ( TWAT-TMELT ) * DT / ( RHO_ICE * LH_ICE )
+        B1 = THIFEMF*( 1.D0-SURF_EF )
+        B2 = B1 + HIN*( 1.D0-EPK )
+        B3 = B2 + THIFEMS
+        IF( DH.LT.B1 ) THEN
+          THIFEMF = THIFEMF - DH / ( 1.D0-SURF_EF )
+        ELSEIF( DH.LT.B2 ) THEN
+          DH = DH - THIFEMF * ( 1.D0-SURF_EF )
+          HIN = HIN - DH / ( 1.D0-EPK )
+          THIFEMF = 0.0
+        ELSEIF( DH.LT.B3 ) THEN
+          DH = DH - HIN*( 1.D0-EPK ) - THIFEMF*( 1.D0-SURF_EF )
+          THIFEMF = 0.0
+          THIFEMS = THIFEMS - DH
+          HIN = 0.0
+        ELSE
+          THIFEMF = 0.0
+          THIFEMS = 0.0
+          HIN = 0.0
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     NOT ALLOWING NEGATIVE ICE COVER THICKNESS
+!
+      IF( THIFEMS.LE.0.D0 ) THIFEMS = 0.D0
+      IF( THIFEMF.LE.0.D0 ) THIFEMF = 0.D0
+      IF( (THIFEMS+THIFEMF).LE.0.D0 ) ANFEM = 0.D0
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE ICOVER_GROWTH
+!
+!=======================================================================
+!
+!                      ****************
+                       SUBROUTINE SOLAR
+!                      ****************
+     &( DN,T1,T2,CC,PHCL,PHRI,PHPS,CICE,LAMBD0 )
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -341,7 +499,7 @@
 !| PHCL    |-->|
 !| PHRI    |-->|
 !| PHPS    |-->|
-!| IW      |-->|
+!| CICE    |-->|
 !| CC      |-->| CLOUD COVER, IN THENTHS, 0-10 (/!\ NOT IN OCTAS)
 !| LAMBD0  |-->| LATITUDE OF ORIGIN POINT (NORTH +, SOUTH -, DEGREES)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -353,7 +511,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: IW
+      INTEGER         , INTENT(IN)    :: CICE
       DOUBLE PRECISION, INTENT(IN)    :: CC
       DOUBLE PRECISION, INTENT(IN)    :: DN,T1,T2
       DOUBLE PRECISION, INTENT(INOUT) :: PHCL,PHRI,PHPS
@@ -389,7 +547,7 @@
       PHCL = 0.D0
       PHRI = 0.D0
       PHPS = 0.D0
-!      write(111,'(10f15.6)') DN,T1,T2,PHCL,PHRI,PHPS,CC
+!
       PI  = 4.D0*ATAN(1.D0)
 
 !  LOCAL GEOGRAPHIC LATITUDE, CONVERT TO RADIANS
@@ -413,7 +571,7 @@
 !  HOUR ANGLE AT SUNRISE, RADIANS  (4.9)
       HSS = ACOS( -TAN(PHS) * TAN(DELTA) )
       IF (HSS.LT.0.0) THEN
-        HSS=-HSS
+         HSS=-HSS
       ENDIF
 !  SUN SET, HRS  (4.11)
       HSET = 12. + HSS * 12. / PI - (PI - ALPHS) / PI * 12.0
@@ -474,12 +632,12 @@
       PHRI = PHCL * ( 1. - 0.0065 * CC **2. )
 !  SOLAR RADIATION REACHING THE EARTH UNDER CLOUDY SKIES (ABOVE)
 
-      IF (IW.EQ.0) THEN  ! IF ALBE = 0, "OPEN WATER" CONDITIONS
+      IF (CICE.EQ.0) THEN  ! IF ALBE = 0, "OPEN WATER" CONDITIONS
         IF (PHCL.EQ.0.) THEN
-          PHRR=0.
+         PHRR=0.
         ELSE  ! ESTIMATE REFLECTIVITY OF OPEN WATER SURFACE
           ! (4.25) - CLOUDINESS RATIO
-          CR = AMAX1(REAL(1. - PHRI / PHCL),0.0)
+          CR = MAX((1. - PHRI / PHCL),0.0)
           AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
           BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
           ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
@@ -498,7 +656,76 @@
       PHPS = PHRI - PHRR
 
       RETURN
-      END SUBROUTINE SOLAR1
+      END SUBROUTINE SOLAR
+!
+!=======================================================================
+!
+!               ******************************************
+                DOUBLE PRECISION FUNCTION FRAZIL_HEAT_COEF
+!               ******************************************
+     &(DH,U,TWW)
+!
+!***********************************************************************
+! KHIONE   V7P3
+!***********************************************************************
+!
+!brief    Computes the heat exchange coefficient with the ice cover
+!
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+        INITIAL DEVELOPMENTS
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| DH      |-->|
+!| U       |-->|
+!| TWW     |-->|
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE DECLARATIONS_KHIONE, ONLY: TC_WT
+!###> SEB @ HRW /!\ THE FOLLOWING USE SHOULD BE REMOVED
+!     IT IS INCLUDED ONLY TO CHECK THAT THERE IS NO DUPLICATION
+!     BETWEEN THE MODULE DECLARATIONS_ICE2D AND DECLARATIONS_KHIONE
+      USE DECLARATIONS_ICE2D, ONLY: XNU,CWI1,CIW1,ATA
+!###< SEB @ HRW
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION DH,U,TWW
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION RE
+!
+!-----------------------------------------------------------------------
+!
+!     REYNOLDS NUMBER
+      RE = U * DH / XNU
+!
+!     DRY BANKS
+      IF(DH.LE.0.001.AND.DH.GT.0.0) THEN
+        FRAZIL_HEAT_COEF = 1394.0
+        RETURN
+      ENDIF
+!
+!     LAMINAR FLOW
+      IF(RE.LT.2200.0) THEN
+        FRAZIL_HEAT_COEF = ATA*TC_WT/DH
+!
+!     TURBULENT FLOW
+      ELSEIF(TWW.GT.0.0) THEN ! WATER TEMP.>0.0
+        FRAZIL_HEAT_COEF = CWI1*U**0.8/DH**0.2 ! CWI1 = 1448
+      ELSE ! WATER TEMP.<0.0
+        FRAZIL_HEAT_COEF = CIW1*U**0.8/DH**0.2 ! CIW1 = 1118
+      ENDIF
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END FUNCTION FRAZIL_HEAT_COEF
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
