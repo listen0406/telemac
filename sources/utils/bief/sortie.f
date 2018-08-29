@@ -5,7 +5,7 @@
      &( CHAINE , MNEMO , NBRE , SORLEO )
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P3                                   29/08/2018
 !***********************************************************************
 !
 !brief    SETS VARIABLES SORLEO AND SORIMP.
@@ -82,7 +82,9 @@
       C(2) = ';'
       LONG = LEN(CHAINE)
       IF (LONG.EQ.0) THEN
-        WRITE(LU,1003)
+        IF(LNG.EQ.1) WRITE(LU,1002)
+        IF(LNG.EQ.2) WRITE(LU,1003)
+1002    FORMAT(1X,'SORTIE (BIEF) : CHAINE VIDE')
 1003    FORMAT(1X,'SORTIE (BIEF): EMPTY STRING')
         CALL PLANTE(1)
         STOP
@@ -112,7 +114,10 @@
 !
       NMOT=NMOT+1
       IF (I2.GT.8) THEN
-        WRITE(LU,1005) CHAINE
+        IF(LNG.EQ.1) WRITE(LU,1004) CHAINE
+        IF(LNG.EQ.2) WRITE(LU,1005) CHAINE
+1004    FORMAT(1X,'SORTIE (BIEF) : PLUS DE 8 CARACTERES PAR MOT',/,1X,
+     &            '                 DANS LA CHAINE :',A)
 1005    FORMAT(1X,'SORTIE (BIEF): MORE THAN 8 LETTERS PER WORD',/,1X,
      &            '                 IN THE CHAIN: ',A)
         CALL PLANTE(1)
@@ -135,7 +140,14 @@
               IF( MOT(J)(L:L).EQ.'*'.AND.MNEMO(I)(L:L).NE.' ' ) THEN
                 FOUND = .FALSE.
                 DO KI = 1,10
-                  IF( MNEMO(I)(L:L).EQ.KS(KI:KI) ) FOUND = .TRUE.
+                  IF( MNEMO(I)(L:L).EQ.KS(KI:KI) ) THEN
+!                   CHECK ON THE NEXT CHARACTER TO AVOID
+!                   SORLEO.EQ.TRUE FOR ALL VARIABLES STARTING WITH '*'
+                    IF(MNEMO(I)(L+1:L+1).EQ.MOT(J)(L+1:L+1).OR.
+     &                 MNEMO(I)(L+2:L+2).EQ.MOT(J)(L+1:L+1)) THEN
+                      FOUND = .TRUE.
+                    ENDIF
+                  ENDIF
                 ENDDO
                 IF( FOUND ) EXIT
 !           A TILDA '~' IS ALLOWED BUT ONLY TO REPLACE CHARACTERS
