@@ -92,17 +92,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: I
-!
 !     DAY NUMBER, ORBITAL CORRECTION
       INTEGER IYEAR,IMONTH,IDAY,IHOUR,IMIN,ISEC
-      INTEGER NDLT, CICE
+      INTEGER NDLT, CICE,I
 !
       DOUBLE PRECISION DN, DAY,DAYREEL,NDAYS,DTHR
 !
       DOUBLE PRECISION PHBA,PHBC,PHBR,PHBW
       DOUBLE PRECISION ES1,EA1,EPINA,AKN,VA,ASV
-      DOUBLE PRECISION T1,T2,T10,T20,PCL,PRI,PPS,TAK,TSK,TDK
+      DOUBLE PRECISION PCL,PRI,PPS,TAK,TSK,TDK
+      DOUBLE PRECISION T1,T2,T10,T20
 !
 !-----------------------------------------------------------------------
 !
@@ -137,16 +136,16 @@
       DAYREEL = MODULO(DAY, NDAYS)        ! DAY NUMBER IN DATE
 !
       DN = DAY       ! INT # OF DAYS FROM JAN 1 = DAYREEL
-      DTHR = DT / 3600.0
+      DTHR = DT / 3600.D0
 
-      PHCL = 0.0
-      PHRI = 0.0
-      PHPS = 0.0
+      PHCL = 0.D0
+      PHRI = 0.D0
+      PHPS = 0.D0
 
-      PHIB = 0.0
-      PHIE = 0.0
-      PHIH = 0.0
-      PHIP = 0.0
+      PHIB = 0.D0
+      PHIE = 0.D0
+      PHIH = 0.D0
+      PHIP = 0.D0
 
 !     MSEC = NDAYS * 86400 + IHOUR * 3600 + IMIN * 60 + ISEC
 !
@@ -155,12 +154,12 @@
 !
       T10 = IHOUR + MODULO(AT,86400.D0)/3600.D0
       T20 = T10 + DTHR
-      T1 = T10
+      T1  = T10
 !
-      IF (DTHR.GE.1.0) THEN  ! IF TIME INTERVAL > 1.0 HR (RARE)
-        NDLT = INT(DTHR + 0.001)
+      IF (DTHR.GE.1.D0) THEN  ! IF TIME INTERVAL > 1.0 HR (RARE)
+        NDLT = INT(DTHR + 0.001D0)
         DO I = 1,NDLT
-          T2 = T1 + 1.
+          T2 = T1 + 1.D0
           IF (T2.GT.T20) THEN
             CALL SOLAR(DN,T1,T20,CC,PCL,PRI,PPS,CICE,LAMBD0)
             PHCL = PHCL + PCL  ! ADD FRACTION OF HOUR LEFT
@@ -226,74 +225,74 @@
         ENDIF
 !
 !  EMISSIVITY OF ATMOSPHERE = PHBA (INCL. EFFECTS OF CLOUDS)
-        IF (TAIR.LT.0) THEN
+        IF (TAIR.LT.0.D0) THEN
           ! (4.31) SATTERLUND (1979)
-          EPINA = 1.08 * (1. - EXP(-EA1 ** (TAK / 2016.)))
+          EPINA = 1.08D0 * (1.D0 - EXP(-EA1 ** (TAK / 2016.D0)))
         ELSE
           ! TK 03-2010 IDSO-JACKSON(1969)
-          EPINA = 1-0.261*EXP(-0.000777*(273.16-TAK)**2.)
+          EPINA = 1-0.261D0*EXP(-0.000777*(273.16-TAK)**2)
         ENDIF
         ! (4.30)
         PHBC = EPINA * BOLTZ * TAK ** 4
         ! = ATMOSPHERIC RADIATION UNDER CLOUDY SKY (TELEMAC 2D)
-        PHBA = PHBC * (1. + 0.0017 * CC **2)
+        PHBA = PHBC * (1.D0 + 0.0017D0 * CC **2)
 !  EMISSIVITY OF RIVER SURFACE = PHBW
         ! (4.29), TSK = WATER TEMP (ALWAYS)
-        PHBW = 0.97 * BOLTZ * TSK ** 4
+        PHBW = 0.97D0 * BOLTZ * TSK ** 4
 
 !  REFLECTED LONG WAVE RADIATION = PHBR
         ! (4.36)
-        PHBR = 0.03 * PHBA
+        PHBR = 0.03D0 * PHBA
 ! EFFECTIVE BACK RADIATION
         PHIB = PHBR + PHBW - PHBA
 
 !  EVAPORATIVE HEAT FLUX AND CONVECTIVE HEAT FLUX
-        AKN = 8.0 + 0.35 * (TWAT - TAIR)
-        VA = (2./WINDZ) ** 0.15 * WIND  !
+        AKN = 8.D0 + 0.35D0 * (TWAT - TAIR)
+        VA = (2.D0/WINDZ) ** 0.15 * WIND  !
 !     WINDZ = HEIGHT WIND VELOCITY IS MEASURED (*.PAR)
 
 !   EVAPORATIVE AND CONDUCTIVE HEAT TRANSFER ONLY OCCURS OVER WATER
 !   HEAT TRANSFER BETWEEN ICE AND WATER IS CALCULATED USING HIW (FROM FHC)
         !   EVAPORATION
-        PHIE = (1.56*AKN + 6.08 * VA) * (ES1-EA1)*4.1855/8.64
+        PHIE = (1.56D0*AKN + 6.08D0 * VA) * (ES1-EA1)*4.1855D0/8.64D0
         !  CONDUCTIVE HEAT TRANSFER
-        PHIH = (AKN + 3.9*VA) * (TSK-TAK)*4.1855/8.64
+        PHIH = (AKN + 3.9D0*VA) * (TSK-TAK)*4.1855D0/8.64D0
 
 !  HEAT TRANSFER DUE TO PRECIPITATION
 
-        IF (VISB.GT.0.0.AND.VISB.LT.1.0) THEN
+        IF (VISB.GT.0.D0.AND.VISB.LT.1.D0) THEN
 !         MIN VALUE = 1.0 KM, PHIP = 380.28 W/M^2
-          ASV = 78.5 / 86400.
+          ASV = 78.5D0 / 86400.D0
         ELSE
 !         AT VISB = 10 KM, PHIP = 1.604 W/M^2
-          ASV = 78.5 / 86400. * VISB ** (-2.375)
+          ASV = 78.5D0 / 86400.D0 * VISB ** (-2.375)
         ENDIF
 !
 ! ~~>   NO SNOW
         IF(VISB.LT.1E-5) THEN ! NO SNOW
-           ASV = 0.0
+           ASV = 0.D0
         ENDIF
 ! ~~>   SNOW FALL
         IF(CICE.EQ.0) THEN
           PHIP = ASV * (LH_ICE + CP_ICE * (TWAT - TAIR))
         ELSE
-          PHIP = 0.0
+          PHIP = 0.D0
         ENDIF
 !
 ! ~~> RAIN FALL
-        IF(PLUIE.GT.0) THEN
-          ASV = PLUIE/3600.0
+        IF(PLUIE.GT.0.D0) THEN
+          ASV = PLUIE/3600.D0
           IF(CICE.EQ.0) THEN   ! WATER
-            IF(TAIR.LT.0) THEN
+            IF(TAIR.LT.0.D0) THEN
               PHIP = - ASV*CP_EAU*(TWAT-0.0)  ! HEAT LOSS
             ELSE
               PHIP = - ASV*CP_EAU*(TWAT - TAIR) ! HEAT GAIN
             ENDIF
           ELSE              ! ICE
             IF(TAIR.GT.0) THEN
-              PHIP = - ASV*CP_EAU*(0.0 - TAIR) ! HEAT GAIN
+              PHIP = - ASV*CP_EAU*(0.D0 - TAIR) ! HEAT GAIN
             ELSE
-              PHIP = 0.0
+              PHIP = 0.D0
             ENDIF
           ENDIF
         ENDIF
@@ -369,11 +368,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: I
 !
       DOUBLE PRECISION B1,B2,B3, DH
-      DOUBLE PRECISION ES1,EA1,EPINA,AKN,VA,ASV
-      DOUBLE PRECISION PCL,PRI,PPS,TAK,TSK,TDK
 !
 !-----------------------------------------------------------------------
 !
@@ -523,8 +519,6 @@
       DOUBLE PRECISION :: AA, ALPHA,ALPHR,ALPHS,ALHA
       DOUBLE PRECISION R,BB,AMO,AM,CR,DELTA,EO,ET,HRIS,HSS,
      &  PAPO,PHISO,PHRR,PHS,RHS1,RHS2,SIA,ALR,HS1,HS2,HSET
-
-      INTRINSIC AMAX1
 !
 !-----------------------------------------------------------------------
 !
@@ -586,9 +580,9 @@
 
 ! =========NET SOLAR RADIATION, PHPS
 
-      PHCL = 0.0  ! CLEAR SKY SOLAR RADIATION
-      PHRI = 0.0  ! INCL. CLOUD EFFECTS, IF ANY
-      PHPS = 0.0  ! NET SOLAR, AFTER REFLECTION AT EARTH SURFACE
+      PHCL = 0.0D0  ! CLEAR SKY SOLAR RADIATION
+      PHRI = 0.0D0  ! INCL. CLOUD EFFECTS, IF ANY
+      PHPS = 0.0D0  ! NET SOLAR, AFTER REFLECTION AT EARTH SURFACE
 
 !  NO SUN, BEFORE SUNRISE OR AFTER SUNSET
       IF (HS1.GT.HSET.AND.HS2.GT.HSET) THEN
@@ -599,47 +593,47 @@
       ENDIF
 
       IF (HS1.LT.HRIS .AND. HS2.GT.HRIS) THEN
-        RHS1=(12.-HRIS)*PI/12.
+        RHS1=(12.D0-HRIS)*PI/12.D0
         HS1=HRIS
       ENDIF
       IF (HS2.GT.HSET.AND.HS1.LT.HSET) THEN
-        RHS2=(12.0-HSET)*PI/12.
+        RHS2=(12.0-HSET)*PI/12.D0
         HS2=HSET
       ENDIF
 
 !  AVERAGE SOLAR TIME ANGLE
-      ALHA = (RHS1 + RHS2) / 2.  ! RADIANS
+      ALHA = (RHS1 + RHS2) / 2.D0  ! RADIANS
 !  TOTAL SOLAR RADIATION T1 TO T2, PER UNIT AREA, (4.13)-RADIANS, (4.14)-HOURS
-      PHISO = 12./PI*SIO*EO*((RHS1-RHS2)*SIN(DELTA)*SIN(PHS)+
+      PHISO = 12.D0/PI*SIO*EO*((RHS1-RHS2)*SIN(DELTA)*SIN(PHS)+
      &        (SIN(RHS1)-SIN(RHS2))*COS(DELTA)*COS(PHS))
 
       SIA = SIN(DELTA) * SIN(PHS) + COS(DELTA) * COS(PHS) * COS(ALHA)
 !     LINE ABOVE -- (4.7)
-      ALPHA = ASIN( SIA ) * 180. / PI  ! CONVERT TO DEGREES
+      ALPHA = ASIN( SIA ) * 180.D0 / PI  ! CONVERT TO DEGREES
       ! (4.17)
-      AMO = 1. / (SIA + 0.15 * (ALPHA + 3.885) ** (-1.253))
+      AMO = 1.D0 / (SIA + 0.15D0 * (ALPHA + 3.885D0) ** (-1.253D0))
       ! (4.18)
-      PAPO = EXP(-0.0001184 * MODELZ)
+      PAPO = EXP(-0.0001184D0 * MODELZ)
       ! (4.16)
       AM = AMO * PAPO
       ! (4.15)
-      AM = 0.99 - 0.17 * AM
+      AM = 0.99D0 - 0.17D0 * AM
       ! ENERGY FLUX, REACHING GROUND UNDER CLEAR SKY
       PHCL = AM * PHISO
 
-      IF (PHCL.LT.0.0) PHCL=0.0
+      IF (PHCL.LT.0.D0) PHCL=0.D0
       ! (4.19)
-      PHRI = PHCL * ( 1. - 0.0065 * CC **2. )
+      PHRI = PHCL * ( 1.D0 - 0.0065D0 * CC **2 )
 !  SOLAR RADIATION REACHING THE EARTH UNDER CLOUDY SKIES (ABOVE)
 
       IF (CICE.EQ.0) THEN  ! IF ALBE = 0, "OPEN WATER" CONDITIONS
-        IF (PHCL.EQ.0.) THEN
-         PHRR=0.
+        IF (PHCL.EQ.0.D0) THEN
+         PHRR=0.D0
         ELSE  ! ESTIMATE REFLECTIVITY OF OPEN WATER SURFACE
           ! (4.25) - CLOUDINESS RATIO
-          CR = MAX((1. - PHRI / PHCL),0.0)
-          AA = 2.2 + CR ** 0.7 / 4.0 - (CR ** 0.7 - 0.4) ** 2 / 0.16
-          BB = -1.02 + CR ** 0.7 / 16. + (CR ** 0.7 - 0.4) ** 2 / 0.64
+          CR = MAX((1.D0 - PHRI / PHCL),0.D0)
+          AA =  2.2D0 +CR ** 0.7/4.D0 -  (CR ** 0.7 - 0.4D0)**2 / 0.16D0
+          BB = -1.02D0+CR ** 0.7/16.D0 + (CR ** 0.7 - 0.4D0)**2 / 0.64D0
           ! ESTIMATE OPEN WATER ALBEDO (4.22-4.24)
           ALR = AA * ALPHA ** BB
           ! AMOUNT OF SOLAR RADIATION REFLECTED
@@ -650,7 +644,7 @@
       ELSE
         ! (4.20)
         PHRR = ALBE * PHRI
-        IF (PHCL.EQ.0.) PHRR=0.
+        IF (PHCL.EQ.0.) PHRR=0.D0
       ENDIF
       ! NET SOLAR RADIATION BETWEEN T1-T2, (4.20)
       PHPS = PHRI - PHRR
@@ -705,17 +699,17 @@
       RE = U * DH / XNU
 !
 !     DRY BANKS
-      IF(DH.LE.0.001.AND.DH.GT.0.0) THEN
-        FRAZIL_HEAT_COEF = 1394.0
+      IF(DH.LE.0.001D0.AND.DH.GT.0.D0) THEN
+        FRAZIL_HEAT_COEF = 1394.D0
         RETURN
       ENDIF
 !
 !     LAMINAR FLOW
-      IF(RE.LT.2200.0) THEN
+      IF(RE.LT.2200.D0) THEN
         FRAZIL_HEAT_COEF = ATA*TC_WT/DH
 !
 !     TURBULENT FLOW
-      ELSEIF(TWW.GT.0.0) THEN ! WATER TEMP.>0.0
+      ELSEIF(TWW.GT.0.D0) THEN ! WATER TEMP.>0.0
         FRAZIL_HEAT_COEF = CWI1*U**0.8/DH**0.2 ! CWI1 = 1448
       ELSE ! WATER TEMP.<0.0
         FRAZIL_HEAT_COEF = CIW1*U**0.8/DH**0.2 ! CIW1 = 1118
