@@ -21,7 +21,7 @@ def main():
               'type':'SELAFIN',
               'deco':{}}
     file_name = 'r2d_gouttedo_v1p0.slf'
-    figure_name = './figure1d.png'
+    figure_name = './figure1d_history.png'
 
     figure1d = Figure1D(caster, draw1d)
     figure1d.add(draw1d['type'],

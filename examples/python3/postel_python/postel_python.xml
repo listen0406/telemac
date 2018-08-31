@@ -24,10 +24,15 @@
      target="extract_profil2d_from_3d.py" deprefs="r3d_gouttedo.slf"
      title="Extracting a 2d profile from a 3d result file"
    />
-   <action xref="figure1d"
-     do="python3 figure1d.py" code="exec"
-     target="figure1d.py" deprefs="r2d_gouttedo_v1p0.slf"
-     title="Simple 1d figure"
+   <action xref="figure1d_history"
+     do="python3 figure1d_history.py" code="exec"
+     target="figure1d_history.py" deprefs="r2d_gouttedo_v1p0.slf"
+     title="Simple 1d history figure"
+   />
+   <action xref="figure1d_polyline"
+     do="python3 figure1d_polyline.py" code="exec"
+     target="figure1d_polyline.py" deprefs="r2d_gouttedo_v1p0.slf"
+     title="Simple 1d polyline figure"
    />
    <action xref="figure2d_plan_3d"
      do="python3 figure2d_plan_3d.py" code="exec"
