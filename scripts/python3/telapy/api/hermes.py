@@ -619,7 +619,7 @@ class HermesFile(object):
 
         self.typ_elem = typ_elem
 
-        tmp_ikle = ikles.T.reshape((nelem*ndp))
+        tmp_ikle = ikles.T.reshape((nelem*ndp)) + 1
 
         ierr = HermesFile._hermes.set_mesh(self.fformat, self.my_id,
                                            mesh_dim, typ_elem, ndp, nptfr,
