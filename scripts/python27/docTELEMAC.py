@@ -272,9 +272,6 @@ use the options --validation/reference/user/release/theory to compile only one
       "--user",action="store_true",dest="user",default=False,
       help="Will generate the user documentation" )
    parser.add_argument(\
-      "--release",action="store_true",dest="release_note",default=False,
-      help="Will generate the release note" )
-   parser.add_argument(\
       "--theory",action="store_true",dest="theory_guide",default=False,
       help="Will generate the theory guide" )
    parser.add_argument(\
@@ -328,7 +325,7 @@ use the options --validation/reference/user/release/theory to compile only one
    cfgname = cfgs.iterkeys().next()
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Compile the valiation documentation
-   doall = not (options.validation or options.user or options.reference or options.release_note or options.theory_guide)
+   doall = not (options.validation or options.user or options.reference or options.theory_guide)
    for cfgname in cfgs:
       # still in lower case
       if 'root' not in cfgs[cfgname]: cfgs[cfgname]['root'] = PWD
@@ -345,7 +342,8 @@ use the options --validation/reference/user/release/theory to compile only one
       else:
          # all modules
          moduleList = ['artemis','postel3d','stbtel','sisyphe',
-                       'telemac2d','telemac3d','tomawac','waqtel','TelApy']
+                       'telemac2d','telemac3d','tomawac','waqtel','telapy',
+                       'khione']
       if options.misc != '':
          miscList = options.misc.split(',')
          moduleList = []
@@ -373,7 +371,7 @@ use the options --validation/reference/user/release/theory to compile only one
 	 # list of what to do for the module
          todo = []
          if (options.validation or doall):
-            if code_name != 'TelApy':
+            if code_name != 'telapy':
                 # Building Validation LaTeX file
                 doc_dir = path.join(root,'documentation',\
                          code_name,'validation')
@@ -391,7 +389,7 @@ use the options --validation/reference/user/release/theory to compile only one
                    output_mess += '   - /!\ Missing LaTeX file for '+case+'\n'
                 todo.append('validation')
          if (options.reference or doall):
-            if code_name != 'TelApy':
+            if code_name != 'telapy':
                 # Path to the dictionary
                 dictionary = path.join(root,'sources',code_name,\
                              code_name+'.dico')
@@ -411,9 +409,6 @@ use the options --validation/reference/user/release/theory to compile only one
          if (options.user or doall):
             # Normal Compilation of a LaTeX file
             todo.append('user')
-         if (options.release_note or doall):
-            if code_name != 'TelApy':
-                todo.append('release_note')
          if (options.theory_guide or doall):
             # theory guide only available for telemac3d
             if code_name == 'telemac3d':
@@ -430,7 +425,7 @@ use the options --validation/reference/user/release/theory to compile only one
                            options.cleanup, options.fullcleanup)
             else:
                print( "   - Error for %s %s, %s.tex not found " % \
-                    (path.basename(doc_dir), code_name+"_"+doc_type) )
+                   (code_name, path.basename(doc_dir), code_name+"_"+doc_type) )
                sys.exit(1)
             if not (options.cleanup or options.fullcleanup):
                output_mess += '   - Created %s_%s_%s.pdf\n' % \

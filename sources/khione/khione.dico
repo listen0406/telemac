@@ -1,27 +1,28 @@
 &DYN
 /
-/---SYSTEME-TELEMAC-V7P3-----------------------KHIONE------------------
-/
-/     _ \      '    '      '         '         '    .-~~'\       ::::::
-/     _\/_/        '             '        '        /      \_     |::::|
-/    / /\_      '      _ \      '       '     '    ~X   .-~__)   !~~~~!
-/      \     '         _\/_/          '              \x/.-~__/~-. \  /
-/                     / /\_      '           '    _  `-/         \ ||
-/     \__    __/        \     '          '        ||  ( o  o      )||
-/     /_/ /\ \_\                   _ .    '     =#:l  |   <       )(3
-/    __ \ \/ / __        '         ) }             \\  \  ._/    / ||
-/    \_\_\/\/_/_/            \ /   ~V~       '      \\,/"-,___.-'r/||
-/__/\___\_\/_/___/\__        ~V~    )         '     }^-\.(o).__.-//||
-/  \/ __/_/\_\__ \/           ) >-~-<     '        /     \X/    // ||\
-/    /_/ /\/\ \_\        >-~-<  \  /\             /      |\ \   X  || \
-/     __/ /\ \__    ,,,,,\, /~,,,,,,/,,,,,,,,,,,  |      ||\ \     || |
-/     \_\ \/ /_/                                  |      \| |/     || |
-/     /        \                                  \                || ¦
-/                                                  \               ||/
-/                                             .--.--\              ||--.
-/                                                    `-._________,~`'
-/
-/---SYSTEME-TELEMAC-V7P3-----------------------KHIONE------------------
+/ Description of a keyword
+/ NOM : French name
+/ NOM1 : English name
+/ TYPE : STRING, INTEGER, REAL, LOGICAL
+/ INDEX : Index of the keyword
+/ TAILLE : Number of values (0 means between 1 and n)
+/ (opt) SUBMIT : Chain for files
+/ DEFAUT : Defaut value in French
+/ DEFAUT1 : Defaut value in English
+/ MNEMO : Name of the variable in the code
+/ (opt) CONTROLE : min;max for the keyword value
+/ (opt) CHOIX : List of possible values
+/ (opt) CHOIX1 : CHOIX in french
+/ (opt) APPARENCE : Defined how the keyword is filled
+/   LIST, DYNLIST, TUPLE
+/ RUBRIQUE : Classification of the keyword 3 level max
+/ RUBRIQUE1 : RUBRIQUE but in English
+/ (opt) COMPOSE : Used for fudaa
+/ (opt) COMPORT : Used for fudaa
+/ NIVEAU : Level of the keyword (Level 0 is a mandatory keyword)
+/ AIDE : Help in French (LaTeX syntax)
+/ AIDE1 : Help in English (LaTeX syntax)
+/---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
 /  - INTEGER (ENTIER):
@@ -33,7 +34,6 @@
 /  - CHARACTER (CARACTERE):
 /       1-16, 25,26, 35-37, 99
 /
-/---SYSTEME-TELEMAC-V7P3-----------------------KHIONE------------------
 
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -610,13 +610,13 @@ CHOIX1 =
 NIVEAU = 0
 AIDE =
 ' selectionne le type de formulation utilisee pour le calcul du
-frottement sous le couvert de glace. Les lois possibles sont les suivantes
-(cf. Note de principe) : - 0 : pas de frottement sur le fond; 1 : formule de
-Haaland 2 : formule de Chezy 3 : formule de STRICKLER 4 : formule de
-MANNING 5 : formule de NIKURADSE'
+frottement sous le couvert de glace. Les lois possibles sont les
+suivantes (cf. Note de principe) : - 0 : pas de frottement sur le fond;
+1 : formule de Haaland 2 : formule de Chezy 3 : formule de STRICKLER 4 :
+formule de MANNING 5 : formule de NIKURADSE'
 AIDE1 =
-' Selects the type of formulation used for the under ice cover friction. The
-possible laws are as follows (refer to the Principle note): 0: no
+' Selects the type of formulation used for the under ice cover friction.
+The possible laws are as follows (refer to the Principle note): 0: no
 friction against bottom, 1: Haaland''s formula 2: CHEZY''s formula 3:
 STRICKLER''s formula 4: MANNING''s formula 5: NIKURADSE''s formula'
 /
@@ -957,7 +957,7 @@ NIVEAU = 2
 NOM = 'RUGOSITE MINIMALE DU COUVERT DE GLACE'
 NOM1 = 'MINIMUM ICE COVER ROUGHNESS'
 TYPE = REEL
-MNEMO = 'CNI_MIN'
+MNEMO = 'CNI\_MIN'
 INDEX = 99
 TAILLE = 0
 DEFAUT = 0.02
@@ -981,7 +981,7 @@ NIVEAU = 2
 NOM = 'RUGOSITE MAXIMALE DU COUVERT DE GLACE'
 NOM1 = 'MAXIMUM ICE COVER ROUGHNESS'
 TYPE = REEL
-MNEMO = 'CNI_MAX'
+MNEMO = 'CNI\_MAX'
 INDEX = 52
 TAILLE = 0
 DEFAUT = 0.06
@@ -1104,7 +1104,8 @@ AIDE =
 Un diametre de zero pour un certain group de barres entrainera la
  supression des barres de ce group.'
 AIDE1 =
-'Characteristics of vertical and transverse bars, in order of appearance:
+'Characteristics of vertical and transverse bars, in order of
+appearance:
  1. distance between the centre of the transverse bars
  2. diameter of the transverse bars
  3. length of the transverse bars
@@ -1261,20 +1262,20 @@ RUBRIQUE = ''
 RUBRIQUE1 = ''
 NIVEAU = 2
 AIDE = 'FIXE LA CONSTANTE SOLAIRE'
-AIDE1 = 'SETS THE SOLAR CONSTANT'
-/ The solar constant, a measure of flux density, is the mean solar
-/  electromagnetic radiation (the solar irradiance) per unit area that
-/  would be incident on a plane perpendicular to the rays, at a distance
-/  of one astronomical unit (AU) from the Sun (roughly the mean distance
-/  from the Sun to the Earth). The solar constant includes all types of
-/  solar radiation, not just the visible light. It is measured by
-/  satellite as being 1.361 kilowatts per square meter (kW/m2) at solar
-/  minimum and approximately 0.1% greater (roughly 1.362 kW/m2) at solar
-/  maximum. The solar "constant" is not a physical constant in scientific
-/  sense; that is, it is not like the Planck constant or the speed of
-/  light, which are absolutely constant in physics. The solar constant is
-/  merely an average of the actually varying value. It has been shown to
-/  vary in the past 400 years over a range of less than 0.2 percent.
+AIDE1 = 'SETS THE SOLAR CONSTANT
+The solar constant, a measure of flux density, is the mean solar
+electromagnetic radiation (the solar irradiance) per unit area that
+would be incident on a plane perpendicular to the rays, at a distance
+of one astronomical unit (AU) from the Sun (roughly the mean distance
+from the Sun to the Earth). The solar constant includes all types of
+solar radiation, not just the visible light. It is measured by
+satellite as being 1.361 kilowatts per square meter (kW/m2) at solar
+minimum and approximately 0.1% greater (roughly 1.362 kW/m2) at solar
+maximum. The solar "constant" is not a physical constant in scientific
+sense; that is, it is not like the Planck constant or the speed of
+light, which are absolutely constant in physics. The solar constant is
+merely an average of the actually varying value. It has been shown to
+vary in the past 400 years over a range of less than 0.2 percent.'
 
 /......
 
@@ -1298,7 +1299,7 @@ NOM = 'TEMPERATURE DE L''AIR'
 NOM1 = 'AIR TEMPERATURE'
 TYPE = REEL
 INDEX = 41
-MNEMO = 'CST_TAIR'
+MNEMO = 'CST\_TAIR'
 TAILLE = 0
 DEFAUT = 20.
 DEFAUT1 = 20.
@@ -1316,7 +1317,7 @@ NOM = 'TEMPERATURE DE ROSEE'
 NOM1 = 'DEWPOINT TEMPERATURE'
 TYPE = REEL
 INDEX = 42
-MNEMO = 'CST_TDEW'
+MNEMO = 'CST\_TDEW'
 TAILLE = 0
 DEFAUT = 0.
 DEFAUT1 = 0.
@@ -1334,7 +1335,7 @@ NOM = 'COUVERTURE NUAGEUSE'
 NOM1 = 'CLOUD COVER'
 TYPE = REEL
 INDEX = 43
-MNEMO = 'CST_CLDC'
+MNEMO = 'CST\_CLDC'
 TAILLE = 0
 DEFAUT = 0.
 DEFAUT1 = 0.
@@ -1352,7 +1353,7 @@ NOM = 'VISIBILITE'
 NOM1 = 'VISIBILITY'
 TYPE = REEL
 INDEX = 45
-MNEMO = 'CST_VISBI'
+MNEMO = 'CST\_VISBI'
 TAILLE = 0
 DEFAUT = 1.E13
 DEFAUT1 = 1.E13
@@ -1370,7 +1371,7 @@ NOM = 'PLUIE'
 NOM1 = 'RAIN'
 TYPE = REEL
 INDEX = 46
-MNEMO = 'CST_PLUIE'
+MNEMO = 'CST\_PLUIE'
 TAILLE = 0
 DEFAUT = 0.
 DEFAUT1 = 0.
@@ -1388,7 +1389,7 @@ NOM = 'INTENSITE ET DIRECTION DU VENT'
 NOM1 = 'WIND SPEED AND DIRECTION'
 TYPE = REEL
 INDEX = 47
-MNEMO = 'CST_WINDS,CST_WINDD'
+MNEMO = 'CST\_WINDS,CST\_WINDD'
 TAILLE = 2
 DEFAUT = 0.;0.
 DEFAUT1 = 0.;0.
@@ -1407,7 +1408,7 @@ NOM = 'COMPOSANTES X ET Y DU VENT'
 NOM1 = 'WIND XY-COMPONENTS'
 TYPE = REEL
 INDEX = 48
-MNEMO = 'CST_WINDX,CST_WINDY'
+MNEMO = 'CST\_WINDX,CST\_WINDY'
 TAILLE = 2
 DEFAUT = 0.;0.
 DEFAUT1 = 0.;0.
@@ -1425,7 +1426,7 @@ NOM = 'PRESSION ATMOSPHERIQUE'
 NOM1 = 'ATMOSPHERIC PRESSURE'
 TYPE = REEL
 INDEX = 49
-MNEMO = 'CST_PATM'
+MNEMO = 'CST\_PATM'
 TAILLE = 0
 DEFAUT = 0.
 DEFAUT1 = 0.
@@ -1554,25 +1555,6 @@ AIDE1 = 'Name of user derivatives in 32 characters,
 
 /
 /---SYSTEME-TELEMAC-V7P3-----------------------RICE2D------------------
-/
-/     _ \      '    '      '         '         '    .-~~'\       ::::::
-/     _\/_/        '             '        '        /      \_     |::::|
-/    / /\_      '      _ \      '       '     '    ~X   .-~__)   !~~~~!
-/      \     '         _\/_/          '              \x/.-~__/~-. \  /
-/                     / /\_      '           '    _  `-/         \ ||
-/     \__    __/        \     '          '        ||  ( o  o      )||
-/     /_/ /\ \_\                   _ .    '     =#:l  |   <       )(3
-/    __ \ \/ / __        '         ) }             \\  \  ._/    / ||
-/    \_\_\/\/_/_/            \ /   ~V~       '      \\,/"-,___.-'r/||
-/__/\___\_\/_/___/\__        ~V~    )         '     }^-\.(o).__.-//||
-/  \/ __/_/\_\__ \/           ) >-~-<     '        /     \X/    // ||\
-/    /_/ /\/\ \_\        >-~-<  \  /\             /      |\ \   X  || \
-/     __/ /\ \__    ,,,,,\, /~,,,,,,/,,,,,,,,,,,  |      ||\ \     || |
-/     \_\ \/ /_/                                  |      \| |/     || |
-/     /        \                                  \                || ¦
-/                                                  \               ||/
-/                                             .--.--\              ||--.
-/                                                    `-._________,~`'
 /
 
 /###> SEB @ HRW /!\ THE FOLLOWING USE SHOULD BE REMOVED
@@ -1831,7 +1813,7 @@ IS BRUT (YELLOW)'
 AIDE = 'FIXE LA VALEUR DE LA MASSE VOLUMIQUE DE L''EAU.'
 AIDE1 = 'SETS THE VALUE OF WATER DENSITY.'
 
-/*************************************************************   PUT IN ICE PARAMETERS
+/**********************************************   PUT IN ICE PARAMETERS
 
 NOM = 'MASSE VOLUMIQUE DE L''EAU'
 NOM1 = 'WATER DENSITY'

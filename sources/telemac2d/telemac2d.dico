@@ -3105,7 +3105,7 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'SOURCES'
 NIVEAU = 1
 AIDE =
-'Fichier de donnees en ascii contenant les coordonnees des polygones 
+'Fichier de donnees en ascii contenant les coordonnees des polygones
 qui contiennent les sources'
 AIDE1 =
 'Ascii data file containing sources informations: coordinates of the
