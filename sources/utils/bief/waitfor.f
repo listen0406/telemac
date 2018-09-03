@@ -102,7 +102,8 @@
       WRITE(LU,*) '         ',TRIM(DOSSIER)//'YA'//FICHIER
       WRITE(LU,*) '          ERROR NUMBER : ',ERR1
       CALL PLANTE(1)
-      STOP
+      STOP 
+85    CONTINUE
       WRITE(LU,*) 'WAITFOR : ERROR ',ERR1
       WRITE(LU,*) 'WHEN OPENING THE FILE ',NOMFIC
       CALL PLANTE(1)

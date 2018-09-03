@@ -3,33 +3,36 @@
 
 SRCS= \
 declarations_khione.f \
+declarations_ice2d.f \
 meteo_khione.f \
+thermal_khione.f \
+freezeup_khione.f \
+ad_get_khione.F \
+border_icover.f \
+borice.f \
+condice.f \
 lecdon_khione.f \
 nametrac_khione.f \
 nomvar_khione.f \
-point_khione.f \
 output_khione.f \
-thermal_khione.f \
-source_frazil.f \
-source_icover.f \
-ad_get_khione.F \
-ad_set_khione.F \
-condice.f \
-clog_ice2d.f \           
-settr_ice2d.f \
-dynamice.f  \        
-border_icover.f \   
-freezeup_khione.f \  
-crandu_ice2d.f \        
-friction_khione.f \  
-preborderice_ice2d.f \  
-borice.f \         
-initialibd_ice2d.f \ 
+point_khione.f \
 preres_khione.f \
-characterice.f \    
-seticebdflx_ice2d.f
+source_frazil.f
 
-
+# File not compiling and not called
+# clog_ice2d.f \
+# ad_set_khione.F \
+# borderice_ice2d.f \
+# characterice.f \
+# crandu_ice2d.f \
+# frazil_mass_on_bar.f \
+# friction_khione.f \
+# initialibd_ice2d.f \
+# preborderice_ice2d.f \
+# seticebdflx_ice2d.f \
+# settr_ice2d.f \
+# source_icover.f \
+# source_khione.f \
 LIBS= \
 			$(DEST)/lib/libbief.a \
 			$(DEST)/lib/libhermes.a \
