@@ -112,7 +112,7 @@
 !
         ELSEIF(S3D_FLOC_TYPE.EQ.2) THEN
 !
-!         SOULSBY S3D_FLOCMODEL
+!         SOULSBY FLOC MODEL
 !
           IF(S3D_HINDER) THEN
             CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(NTRAC)%P,C=S3D_CINI)
