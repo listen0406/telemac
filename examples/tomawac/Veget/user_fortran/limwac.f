@@ -6,11 +6,12 @@
      & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
      & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
      & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     & BINBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT, DEUPI ,
-     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR)
+     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
+     & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
+     & IMP_FILE)
 !
 !***********************************************************************
-! TOMAWAC   V6P3                                   21/06/2011
+! TOMAWAC   V7P3                                   23/02/2017
 !***********************************************************************
 !
 !brief    BOUNDARY CONDITIONS.
@@ -45,14 +46,19 @@
 !+        V6P3
 !+   A line IF(LIMSPE.EQ.0...) RETURN removed.
 !
+!history  A. JOLY (EDF R&D, LNHE)
+!+        23/02/2017
+!+        V7P3
+!+   SPECTRA READ FROM AN EXTERNAL MESH CAN NOW BE IMPOSED ON THE
+!+   OPEN BOUNDARIES.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
 !| AT             |-->| COMPUTATION TIME
-!| BINBI1         |-->| BINARY FILE 1 BINARY
+!| FMTBI1         |-->| BINARY FILE 1 FORMAT
 !| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| DEPTH          |-->| WATER DEPTH
-!| DEUPI          |-->| 2.PI
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FBOR           |<->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
 !| FETCHL         |-->| BOUNDARY MEAN FETCH VALUE
@@ -64,6 +70,7 @@
 !| GAMMAL         |-->| BOUNDARY PEAK FACTOR
 !| GRAVIT         |-->| GRAVITY ACCELERATION
 !| HM0L           |-->| BOUNDARY SIGNIFICANT WAVE HEIGHT
+!| IMP_FILE       |-->| MESH FILE WITH THE IMPOSED SPECTRA
 !| KENT           |-->| B.C.: A SPECTRUM IS PRESCRIBED AT THE BOUNDARY
 !| KSORT          |-->| B.C.: FREE BOUNDARY: NO ENERGY ENTERING THE DOMAIN
 !| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
@@ -97,36 +104,40 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_LIMWAC => LIMWAC
+      USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB
       USE DECLARATIONS_SPECIAL
+      USE BND_SPECTRA
+      USE BIEF_DEF, ONLY : BIEF_FILE
       IMPLICIT NONE
 !
 !
-      INTEGER NPLAN,NF,NPOIN2,NPTFR,LT,NPRIV
-      INTEGER, INTENT(IN) :: BOUNDARY_COLOUR(NPTFR)
+      INTEGER, INTENT(IN)            :: NPTFR,NPLAN,NF,NPOIN2,LT,NPRIV
+      INTEGER, INTENT(IN)            :: LIMSPE,KENT,KSORT,FRABL
+      INTEGER, INTENT(IN)            :: NFO1,NBI1
+      INTEGER, INTENT(IN)            :: LIFBOR(NPTFR),NBOR(NPTFR)
+      INTEGER, INTENT(IN)            :: BOUNDARY_COLOUR(NPTFR)
+      DOUBLE PRECISION, INTENT(IN)   :: TETA(NPLAN),FREQ(NF)
+      DOUBLE PRECISION, INTENT(IN)   :: X(NPOIN2),Y(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: UV(*),VV(*)
+      DOUBLE PRECISION, INTENT(INOUT):: SPEC(NF)
+      DOUBLE PRECISION, INTENT(IN)   ::PRIVE(NPOIN2,NPRIV),DEPTH(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: AT,DDC,FPMAXL,FETCHL,SIGMAL
+      DOUBLE PRECISION, INTENT(IN)   :: GAMMAL,FPICL, SIGMBL
+      DOUBLE PRECISION, INTENT(IN)   :: HM0L  , APHILL,TETA1L,SPRE1L
+      DOUBLE PRECISION, INTENT(IN)   :: SPRE2L,XLAMDL,TETA2L
+      DOUBLE PRECISION, INTENT(IN)   :: GRAVIT
+      LOGICAL,          INTENT(IN)   :: SPEULI, VENT, VENSTA
+      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
+      TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
+      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF), FRA(NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
 !
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF),X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION FBOR(NPTFR,NPLAN,NF),TETA(NPLAN),FREQ(NF)
-      DOUBLE PRECISION UV(NPOIN2),VV(NPOIN2), SPEC(NF), FRA(NPLAN)
-      DOUBLE PRECISION PRIVE(NPOIN2,NPRIV),DDC, DEPTH(NPOIN2)
-      DOUBLE PRECISION HM0L,FPICL,GAMMAL,SIGMAL,SIGMBL,APHILL,FETCHL
-      DOUBLE PRECISION FPMAXL,TETA1L,SPRE1L,TETA2L,SPRE2L,XLAMDL
-      DOUBLE PRECISION GRAVIT,DEUPI,E2FMIN
-!
-      DOUBLE PRECISION AT, DTETAR, DF3, AUX
-!
-      LOGICAL SPEULI, VENT, VENSTA
-!
-      INTEGER NBOR(NPTFR),LIFBOR(NPTFR),NFO1,NBI1,NPB
-      INTEGER KENT,KSORT,IFF,IPLAN,IPTFR,LIMSPE,FRABL
+      INTEGER IFF,IPLAN,IPTFR
 !
 !     DOUBLE PRECISION, ALLOCATABLE :: TRAV(:)
-      DOUBLE PRECISION, ALLOCATABLE :: UV2D(:),VV2D(:),PROF(:)
-      DOUBLE PRECISION, ALLOCATABLE :: FB_CTE(:,:)
+      DOUBLE PRECISION E2FMIN
       LOGICAL FLAG
 !
-      CHARACTER(LEN=3) BINBI1
-!
-      SAVE NPB,UV2D,VV2D,PROF,FB_CTE
 !
 !***********************************************************************
 !
@@ -150,11 +161,11 @@
           NPB=NPTFR
         ENDIF
         IF(LIMSPE.EQ.7 .OR. SPEULI) THEN
-          ALLOCATE(PROF(1:NPTFR))
+          IF (.NOT.ALLOCATED(PROF)) ALLOCATE(PROF(1:NPTFR))
           NPB=NPTFR
         ENDIF
         IF(NPB.EQ.1) THEN
-          ALLOCATE(FB_CTE(1:NPLAN,1:NF))
+          IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NPLAN,1:NF))
         ENDIF
       ENDIF
       IF (.NOT.ALLOCATED(UV2D)) ALLOCATE(UV2D(NPTFR))
@@ -166,7 +177,8 @@
 !     STATIONARY AND IF THE BOUNDARY SPECTRUM DEPENDS ON IT),
 !     COMPUTES THE BOUNDARY SPECTRUM
 !
-      IF(LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI) THEN
+      IF(LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI .OR.
+     &   (IMP_FILE%NAME(1:1).NE.' ')) THEN
         IF(FLAG) THEN
           DO IPTFR=1,NPTFR
             UV2D(IPTFR)=UV(NBOR(IPTFR))
@@ -199,11 +211,47 @@
      &    NPB   ,NPLAN ,NF    ,LIMSPE,E2FMIN,PROF  ,FRABL )
         ENDIF
 !
+!       IF THERE IS A MESHED FILE WITH THE BOUNDARY SPECTRA
+!       THEY NEED TO BE IMPOSED
+!
+        IF(IMP_FILE%NAME(1:1).NE.' ')THEN
+          CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NPLAN,NF)
+        ENDIF
+!
 !     ===========================================================
 !     TO BE MODIFIED BY USER - RESU CAN BE CHANGED
 !     ===========================================================
 !
         IF(SPEULI) THEN
+!
+!        EXEMPLE DE MODIFICATION DE FRA - A MODIFIER SUIVANT VOTRE CAS
+!        EXAMPLE OF MODIFICATION OF FRA - TO BE MODIFIED DEPENDING
+!        ON YOUR CASE
+!
+!        ALLOCATE(TRAV(1:NF))
+!
+!        DO IFREQ=1,NF
+!          IF(FREQ(IFF).LT.FPIC) THEN
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(-2.03D0)
+!          ELSE
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(1.04D0)
+!          ENDIF
+!        ENDDO
+!
+!        DO IPLAN=1,NPLAN
+!           DTETA=TETA(IPLAN)-TETA1
+!           IF((TETA(IPLAN)-TETA1).GT.DEUPI/2.D0) THEN
+!              DTETA=DEUPI-DTETA
+!           ENDIF
+!           DO IFF=1,NF
+!              FRA(IPLAN)=1.D0/SQRT(DEUPI)*TRAV(IFF)*
+!     *                       EXP(-DTETA**2/(2.D0*TRAV(IFF)**2))
+!              DO IPTFR=1,NPTFR
+!                FBOR(IPTFR,IPLAN,IFF)= SPEC(IFF)*FRA(IPLAN)
+!              ENDDO
+!           ENDDO
+!        ENDDO
+!        DEALLOCATE(TRAV)
 !
 !======================================================================
 !MJTS MODIF POUR CAS MONOCHROMATIQUE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -226,69 +274,22 @@
 !     ===========================================================
 !     END OF USER MODIFICATIONS
 !     ===========================================================
-      ENDIF
 !
+      ENDIF
 !
 !     -----------------------------------------------------------------
 !     DUPLICATES THE BOUNDARY CONDITION FROM DYNAM ON ALL THE
 !     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
 !     -----------------------------------------------------------------
-!       IF (FLAG .OR. LIMSPE.EQ.7 .OR. SPEULI) THEN
-!         DO IPTFR=1,NPTFR
-!           IF (LIFBOR(IPTFR).EQ.KENT) THEN
-!             DO IFF=1,NF
-!               DO IPLAN=1,NPLAN
-!                 F(NBOR(IPTFR),IPLAN,IFF)=FBOR(IPTFR,IPLAN,IFF)
-!               ENDDO
-!             ENDDO
-!           ENDIF
-!         ENDDO
-!       ELSE
-          DO IPTFR=1,NPTFR
-            IF (LIFBOR(IPTFR).EQ.KENT) THEN
-              DO IFF=1,NF
-                DO IPLAN=1,NPLAN
-                  F(NBOR(IPTFR),IPLAN,IFF)=FB_CTE(IPLAN,IFF)
-                ENDDO
-              ENDDO
-            ENDIF
+      DO IPTFR=1,NPTFR
+        IF (LIFBOR(IPTFR).EQ.KENT) THEN
+          DO IFF=1,NF
+            DO IPLAN=1,NPLAN
+              F(NBOR(IPTFR),IPLAN,IFF)=FB_CTE(IPLAN,IFF)
+            ENDDO
           ENDDO
-!       ENDIF
+        ENDIF
+      ENDDO
 !
       RETURN
       END
-
-!======================================================================
-!MJTS - sous-programme ajoute pour mettre a zero toutes les valeurs du
-!       spectre, sauf celle du bin (IFREQ, JDIR)
-!======================================================================
-      SUBROUTINE MONOCRO
-     &(F, NPOIN2, NF, NPLAN, IFREQ, JDIR)
-!
-      USE DECLARATIONS_SPECIAL
-      IMPLICIT NONE
-!
-!.....Variables transmises
-!     """"""""""""""""""""
-      INTEGER NPOIN2, NF, NPLAN, IFREQ, JDIR
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
-!
-!.....Variables locales
-!     """"""""""""""""""""
-      INTEGER IP, JF, JD
-      DOUBLE PRECISION AUX
-!
-!
-      DO IP=1,NPOIN2
-        AUX=F(IP,JDIR,IFREQ)
-        DO JF=1,NF
-          DO JD=1,NPLAN
-             F(IP,JD,JF)=0.0D0
-          END DO
-        END DO
-        F(IP,JDIR,IFREQ)=AUX
-      END DO
-!
-      RETURN
-      END
-

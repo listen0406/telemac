@@ -104,11 +104,11 @@
 !     DO IELEM = 1 , NELEM
 !
 !       XX1 = (  X(IKLE%I(IELEM)          )+
-!    *           X(IKLE%I(IELEM+NELMAX)   )+
-!    *           X(IKLE%I(IELEM+2*NELMAX) ))/3.D0
-!       YY1 = (  Y(IKLE%I(IELEM)          )+
-!    *           Y(IKLE%I(IELEM+NELMAX)   )+
-!    *           Y(IKLE%I(IELEM+2*NELMAX) ))/3.D0
+!    &           X(IKLE%I(IELEM+NELMAX)   )+
+!    &           X(IKLE%I(IELEM+2*NELMAX) ))/3.D0
+!    &  YY1 = (  Y(IKLE%I(IELEM)          )+
+!    &           Y(IKLE%I(IELEM+NELMAX)   )+
+!    &           Y(IKLE%I(IELEM+2*NELMAX) ))/3.D0
 !
 !       IF(INPOLY(XX1,YY1,XSOM,YSOM,NSOM)) THEN
 !         POROS%R(IELEM) = 0.5D0

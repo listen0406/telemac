@@ -64,10 +64,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER( PI = 3.1415926535897932384626433D0 )
-!< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -96,19 +93,14 @@
       ELSEIF(INCLUS(CDTINI,'PARTICULIERES').OR.
      &       INCLUS(CDTINI,'SPECIAL')        ) THEN
 !  TO BE MODIFIED BY USER
-        IF(LNG.EQ.1) WRITE(LU,10)
-        IF(LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,'CONDIH : AVEC DES CONDITIONS INITIALES PARTICULIERES'
-     &         ,/,'         VOUS DEVEZ MODIFIER CONDIH')
+        WRITE(LU,11)
 11      FORMAT(1X,'CONDIH : WITH SPECIAL INITIAL CONDITIONS'
      &         ,/,'         YOU HAVE TO MODIFY CONDIH')
         CALL PLANTE(0)
         STOP
 !  END OF CODE TO BE MODIFIED BY USER
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,20) CDTINI
-        IF(LNG.EQ.2) WRITE(LU,21) CDTINI
-20      FORMAT(1X,'CONDIH : CONDITION INITIALE INCONNUE :',/,A72)
+        WRITE(LU,21) CDTINI
 21      FORMAT(1X,'CONDIH : UNKNOWN INITIAL CONDITION :',/,A72)
         CALL PLANTE(0)
         STOP
@@ -155,18 +147,7 @@
       IF (LPHASEAUTO) THEN
 !       CHECKS THE REFERENCE DEPTH HAS BEEN GIVEN
         IF (DEPREF.LT.0D0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,220)
-          ENDIF
-          IF(LNG.EQ.2) THEN
             WRITE(LU,221)
-          ENDIF
-220       FORMAT(1X,'CONDIH : ERREUR. SI VOUS UTILISEZ LE CALCUL      '
-     &           ,/,'         AUTOMATIQUE DES PHASES, IL FAUT         '
-     &           ,/,'         RENSEIGNER UNE PROFONDEUR DE REFERENCE  '
-     &           ,/,'         MOT CLEF : PROFONDEUR DE REFERENCE POUR '
-     &           ,/,'         LA PHASE AUTOMATIQUE                    ')
-
 221       FORMAT(1X,'CONDIH : ERROR. IF YOU USE AUTOMATIC PHASE       '
      &           ,/,'         CALCULATION, YOU HAVE TO GIVE A         '
      &           ,/,'         REFERENCE WATER DEPTH                   '
@@ -187,11 +168,7 @@
 !   CHECKS WHETHER H HAS BEEN CLIPPED OR NOT
 !
       IF (DHTEST.LE.1.01D-2) THEN
-        IF(LNG.EQ.1) WRITE(LU,120)
-        IF(LNG.EQ.2) WRITE(LU,121)
-120     FORMAT(1X,'CONDIH : ATTENTION !! VOUS AVEZ ATTEINT LE SEUIL '
-     &         ,/,'         MINI DE HAUTEUR D''EAU (1 CM).'
-     &         ,/,'         VERIFIEZ BATHY OU CONDITIONS INITIALES')
+        WRITE(LU,121)
 121     FORMAT(1X,'CONDIH : WARNING !! YOU REACHED MINIMUM THRESHOLD'
      &         ,/,'         FOR WATER DEPTH (1 CM). CHECK THE'
      &         ,/,'         BATHYMETRY OR INITIAL CONDITIONS')
@@ -227,24 +204,42 @@
         RR0=900.D0
 !
         DO I=1,NPOIN
-           UC%R(I)=AMPLC
-           VC%R(I)=AMPLC
-           RR(I)=0.D0
-           RR(I)=SQRT((X(I)-X0)**2+(Y(I)-Y0)**2)
+          UC%R(I)=AMPLC
+          VC%R(I)=AMPLC
+          RR(I)=SQRT((X(I)-X0)**2+(Y(I)-Y0)**2)
 !
-           IF(RR(I).LT.RR0)THEN
-              UC%R(I)=  (0.9D0*(RR(I)/RR0)**2)*((Y(I)-Y0)/RR(I))
-              VC%R(I)= -(0.9D0*(RR(I)/RR0)**2)*((X(I)-X0)/RR(I))
-           ELSE
-              UC%R(I)=  (1.D0*EXP(-((1000.D0-RR(I))/300.D0)**2))*
-     &                  ((Y(I)-Y0)/RR(I))
-              VC%R(I)= -(1.D0*EXP(-((1000.D0-RR(I))/300.D0)**2))*
-     &                  ((X(I)-X0)/RR(I))
-           ENDIF
+          IF(RR(I).LT.RR0)THEN
+            UC%R(I)=  (0.9D0*(RR(I)/RR0)**2)*((Y(I)-Y0)/RR(I))
+            VC%R(I)= -(0.9D0*(RR(I)/RR0)**2)*((X(I)-X0)/RR(I))
+          ELSE
+            UC%R(I)=  (1.D0*EXP(-((1000.D0-RR(I))/300.D0)**2))*
+     &                ((Y(I)-Y0)/RR(I))
+            VC%R(I)= -(1.D0*EXP(-((1000.D0-RR(I))/300.D0)**2))*
+     &                ((X(I)-X0)/RR(I))
+          ENDIF
 !
         ENDDO
       ENDIF
 !
+!=====================================
+! === EXAMPLE OF X,Y DEPENDENT CURRENT
+!=====================================
+!      IF(COURANT) THEN
+!
+!       AMPLC=1.D0
+!       DO I=1,NPOIN
+!        UC%R(I)=0.D0
+!        VC%R(I)=0.D0
+!        IF(X(I).GE.5.D0.AND.X(I).LT.13.D0)THEN
+!          UC%R(I)=AMPLC*((X(I)-5.D0)/8.D0)
+!         ELSEIF(X(I).GE.13.D0)THEN
+!          UC%R(I)=AMPLC
+!        ENDIF
+!       ENDDO
+!
+!      ENDIF
+
+
 !-----------------------------------------------------------------------
 !
       RETURN

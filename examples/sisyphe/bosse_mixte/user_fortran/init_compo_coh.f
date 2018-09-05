@@ -1,4 +1,3 @@
-!
 !                    *************************
                      SUBROUTINE INIT_COMPO_COH
 !                    *************************
@@ -13,7 +12,15 @@
 !+                VARIATION IN SPACE.
 !
 !warning  USER SUBROUTINE; MUST BE CODED BY THE USER
-!
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AVA0           |-->| VOLUME PERCENT
+!| AVAIL          |<->| VOLUME PERCENT OF EACH CLASS
+!| CONC           |<->| CONC OF EACH BED LAYER (KG/M3)
+!| CONC_VASE      |<->| MUD CONCENTRATION FOR EACH LAYER
+!| ES             |<->| LAYER THICKNESSES AS DOUBLE PRECISION
+!| NOMBLAY        |-->| NUMBER OF LAYERS FOR CONSOLIDATION
+!| NPOIN          |-->| NUMBER OF POINTS
+!| NSICLA         |-->| NUMBER OF SIZE CLASSES FOR BED MATERIALS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -37,8 +44,20 @@
       DOUBLE PRECISION  EPAI_VASE(NLAYMAX),EPAI_SABLE(NLAYMAX)
 
       INTEGER I,J
-
+!
 !-----------------------------------------------------------------------
+!    EXAMPLE FOR NOMBLAY = 10
+!
+!     EPAI_VASE(1)=0.0525D0
+!     EPAI_VASE(2)=0.0385D0
+!     EPAI_VASE(3)=0.03995D0
+!     EPAI_VASE(4)=0.0437D0
+!     EPAI_VASE(5)=0.0517D0
+!     EPAI_VASE(6)=0.1259D0
+!     EPAI_VASE(7)=0.4889D0
+!     EPAI_VASE(8)=1.5071D0
+!     EPAI_VASE(9)=0.86410D0
+!     EPAI_VASE(9)=0.80D0
 
       EPAI_VASE(1)=0.01D0
       EPAI_VASE(2)=0.02D0
@@ -50,11 +69,9 @@
       EPAI_VASE(8)=1.5071D0
       EPAI_VASE(9)=0.86410D0
 !
-!-----------------------------------------------------------------------
 !
-!     INITIALISING THE NUMBER OF LAYERS
+!     HERE A CONSTANT
 !
-
       DO J= 1,NOMBLAY
         EPAI_VASE(J) = 0.1D0
         IF(NSICLA.GT.1) THEN
@@ -96,4 +113,3 @@
 !
       RETURN
       END
-

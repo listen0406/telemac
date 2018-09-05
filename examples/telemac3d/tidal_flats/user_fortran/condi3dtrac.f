@@ -33,7 +33,7 @@
 !
 !     INITIALISES TRACERS
 !
-!###>TBE modification for tidal test case, apply susp sediment
+!    modification for tidal test case, apply susp sediment
 !    in the right hand side of the model (where the intertidals are)
       DO I = 1,NPOIN2
         DO IPLAN = 1,NPLAN
@@ -45,7 +45,6 @@
           ENDIF
         ENDDO
       ENDDO
-!###<TBE end of modification
 !
 !-----------------------------------------------------------------------
 !

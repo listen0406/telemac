@@ -54,7 +54,6 @@
         ENDDO
       ELSE
 !     BEGINNING OF SPECIFIC TO THIS CASE
-!       CALL OS( 'X=0     ' , X=U )
         DO IPLAN=1,NPLAN
           DO I=1,NPOIN2
             IF(IPLAN.EQ.1) THEN
@@ -68,10 +67,10 @@
           ENDDO
         ENDDO
 !     END OF SPECIFIC TO THIS CASE
-        CALL OS( 'X=0     ' , X=V )
+        CALL OS('X=0     ' , X=V)
       ENDIF
 !
-      CALL OS( 'X=0     ' , X=W )
+      CALL OS('X=0     ' , X=W)
 !
 !-----------------------------------------------------------------------
 !

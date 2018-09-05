@@ -1,81 +1,119 @@
-!                       ***************
-                        SUBROUTINE BORD
-!                       ***************
+!                    ***************
+                     SUBROUTINE BORD
+!                    ***************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,
      & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
-     & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,
-     & NDEBIT,NCOTE,NVITES,
+     & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,NDEBIT,NCOTE,NVITES,
      & NTRAC,NTRACE,NFRLIQ,NUMLIQ,KENT,KENTU,PROVEL,MASK,MESH,EQUA,
      & NOMIMP)
 !
 !***********************************************************************
-!  TELEMAC 2D VERSION 5.0    24/04/97    J-M HERVOUET (LNH) 30 87 80 18
-!
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
-!      FONCTION:    MODIFIE LES TABLEAUX DE CONDITIONS AUX LIMITES
-!                   DANS LE CAS OU ELLES SONT VARIABLES EN TEMPS.
+!brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS
+!+                WHEN THEY VARY IN TIME.
+!+
 !
-!      CE SOUS-PROGRAMME PEUT ETRE COMPLETE PAR L'UTILISATEUR
-!      SOIT DIRECTEMENT, SOIT PAR L'INTERMEDIAIRE DES FONCTIONS :
+!note     THIS SUBROUTINE CAN BE COMPLETED BY THE USER DIRECTLY,
+!+         OR THROUGH THE FUNCTIONS: Q , SL , TR , VIT
 !
-!             Q , SL , TR , VIT
+!history  J-M HERVOUET (LNHE)
+!+        27/03/2008
+!+        V5P9
+!+
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   HBOR         |<-- |  HAUTEUR IMPOSEE.                            |
-! |   UBOR         |<-- |  VITESSE U IMPOSEE.                          |
-! |   VBOR         |<-- |  VITESSE V IMPOSEE.                          |
-! |   TBOR         |<-- |  TRACEUR IMPOSE AU BORD                      |
-! |    U,V         | -->|  COMPOSANTES DE LA VITESSE AU TEMPS N        |
-! |    H           | -->|  HAUTEUR AU TEMPS N                          |
-! |    ZF          | -->|  FOND                                        |
-! |    NBOR        | -->|  ADRESSES DES POINTS DE BORD                 |
-! |  TRA05,TRA06   | -->|  TABLEAUX DE TRAVAIL                         |
-! |   LIHBOR       | -->|  CONDITIONS AUX LIMITES SUR H                |
-! |   LIUBOR       | -->|  CONDITIONS AUX LIMITES SUR U                |
-! |   LITBOR       | -->|  CONDITIONS AUX LIMITES SUR LE TRACEUR       |
-! |   NPOIN        | -->|  NOMBRE DE POINTS DU MAILLAGE.               |
-! |   NPTFR        | -->|  NOMBRE DE POINTS FRONTIERE.                 |
-! |   TEMPS        | -->|  TEMPS                                       |
-! |   DEBIT        |<-->|  TABLEAU DE DEBITS IMPOSES                   |
-! |   NDEBIT       | -->|  NOMBRE DE FRONTIERES A DEBIT IMPOSE         |
-! |   COTE         |<-->|  TABLEAU DE COTES DE LA SURFACE LIBRE IMPOSEES
-! |   COTINI       | -->|  COTE INITIALE
-! |   NCOTE        | -->|  NOMBRE DE FRONTIERES A COTE IMPOSEE         |
-! |   VITES        |<-->|  TABLEAU DE COMPOSANTES NORMALES DE LA VITESSE
-! |                |    |  IMPOSEES                                    |
-! |   NVITES       | -->|  NOMBRE DE FRONTIERES A VITESSE IMPOSEE      |
-! |   TRAC         | -->|  LOGIQUE INDIQUANT LA PRESENCE D'UN TRACEUR  |
-! |   TRACER       |<-->|  TABLEAU DE VALEURS DU TRACEUR IMPOSEES      |
-! |   NTRACE       | -->|  NOMBRE DE FRONTIERES A TRACEUR IMPOSE       |
-! |   NFRLIQ       | -->|  NOMBRE DE FRONTIERES LIQUIDES
-! |   KENT,KENTU,  | -->|  CONVENTION POUR LES TYPES DE CONDITIONS AUX |
-! |                |    |  KENTU:U ET V IMPOSES                        |
-! |   PROVEL       | -->|  OPTION POUR LES PROFILS DE VITESSE          |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-! APPELE PAR : TELMAC
+!history  J-M HERVOUET (LNHE)
+!+        06/04/2012
+!+        V6P2
+!+   Original point numbers sent to functions SL, VIT and TR
 !
-! SOUS-PROGRAMME APPELE : DEBIMP
+!history  J-M HERVOUET (LNHE)
+!+        25/04/2013
+!+        V6P3
+!+   A new test to see if NUMLIQ(K)>0 (it may happen with weirs that
+!+   LIHBOR(K)=KENT and NUMLIQ(K)=0.
 !
-! FONCTIONS APPELEES : Q , SL , TR , VIT
+!history  J-M HERVOUET (LNHE)
+!+        24/12/2013
+!+        V7P0
+!+   Stage-discharge curves Q(Z) now programmed.
 !
-!***********************************************************************
+!history  J-M HERVOUET (LNHE)
+!+        18/07/2014
+!+        V7P0
+!+   When velocities imposed, values not initialised in the case of
+!+   Thompson. Correction proposed by HRW (the values of U and V
+!+   are in this case taken as the values at the previous time step).
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
+!| H              |-->| DEPTH AT TIME N
+!| HBOR           |<->| PRESCRIBED DEPTH
+!| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
+!| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
+!| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
+!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
+!| MESH           |-->| MESH STRUCTURE
+!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
+!| NCOTE          |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
+!|                |   | AS GIVEN IN THE PARAMETER FILE
+!| NDEBIT         |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED DISCHARGE
+!|                |   | AS GIVEN IN THE PARAMETER FILE
+!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
+!| NOMIMP         |-->| NAME OF LIQUID BOUNDARIES FILE
+!| NPOIN          |-->| NUMBER OF POINTS
+!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
+!| NPTFR2         |-->| NUMBER OF QUADRATIC BOUNDARY POINTS
+!| NTRAC          |-->| NUMBER OF TRACERS
+!| NTRACE         |-->| NUMBER OF BOUNDARIES WITH TRACER PRESCRIBED
+!|                |   | AS GIVEN IN THE PARAMETER FILE
+!| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
+!| NVITES         |-->| NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
+!|                |   | AS GIVEN IN THE PARAMETER FILE
+!| PROVEL         |-->| OPTION FOR VELOCITY PROFILES
+!| TBOR           |<--| BLOCK WITH PRESCRIBED VALUES OF TRACERS
+!| TEMPS          |-->| TIME IN SECONDS
+!| TRA05          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!| TRA06          |-->| WORK ARRAY IN A BIEF_OBJ STRUCTURE
+!| U              |-->| X-COMPONENT OF VELOCITY AT TIME N
+!| V              |-->| Y-COMPONENT OF VELOCITY AT TIME N
+!| UBOR           |<->| X-COMPONENT OF PRESCRIBED VELOCITY
+!| VBOR           |<->| Y-COMPONENT OF PRESCRIBED VELOCITY
+!| XNEBOR         |-->| X-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
+!| YNEBOR         |-->| Y-COMPONENT OF NORMAL VECTOR AT BOUNDARY NODES
+!| ZF             |-->| BOTTOM TOPOGRAPHY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES,T2DFO1
+      USE INTERFACE_TELEMAC2D, EX_BORD => BORD
+      USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
+     &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
+     &                                  TIDALTYPE,BOUNDARY_COLOUR,
+     &                                  T2D_FILES,T2DFO1
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -97,17 +135,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,MSK1
-      INTEGER IFRLIQ
+      INTEGER K,MSK8,IFRLIQ,YADEB(MAXFRO),IERR,ITRAC,IFR,N,IELEB,KP1
 !
-      INTEGER YADEB(100)
+      DOUBLE PRECISION Z,QIMP,ZMIN(MAXFRO)
 !
-      DOUBLE PRECISION Z(1),COEF
+      LOGICAL YAZMIN
 !
-      INTEGER P_IMAX
-      DOUBLE PRECISION Q,SL,VIT,TR
-      EXTERNAL          Q,SL,VIT,TR ,P_IMAX
-!      INTRINSIC MAX
+      INTRINSIC MAX
+!
+!     PROVISOIRE
+!
+      DOUBLE PRECISION DIS_STA_CUR
+      EXTERNAL         DIS_STA_CUR
+!
+!-----------------------------------------------------------------------
+!
 !
 !
 !GB*****************************************************************
@@ -152,9 +194,31 @@
 !
 
       NFO1=T2D_FILES(T2DFO1)%LU
-      MSK1 = 1
+!     IF VELOCITY PROFILE OPTION 5 OR STAGE-DISCHARGE CURVE Q(Z):
+!     THE MINIMUM ELEVATION OF EVERY BOUNDARY IS NEEDED
 !
-!  INITIALISATION DE YADEB
+      YAZMIN=.FALSE.
+      DO IFR=1,NFRLIQ
+        ZMIN(IFR)=1.D99
+        IF(PROVEL(IFR).EQ.5.OR.STA_DIS_CURVES(IFR).EQ.2) YAZMIN=.TRUE.
+      ENDDO
+      IF(YAZMIN) THEN
+        DO K=1,NPTFR
+          IFR=NUMLIQ(K)
+          IF(IFR.GT.0) ZMIN(IFR)=MIN(ZMIN(IFR),ZF(NBOR(K))+H%R(NBOR(K)))
+        ENDDO
+        IF(NCSIZE.GT.1) THEN
+          DO IFR=1,NFRLIQ
+            ZMIN(IFR)=P_DMIN(ZMIN(IFR))
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      MSK8 = 8
+!
+!  INITIALISATION OF YADEB
 !
       IF(NFRLIQ.GE.1) THEN
         DO K=1,NFRLIQ
@@ -403,6 +467,10 @@
 ! CALCUL DE LA MAREE: amplitude
 !======================================================
 !
+!
+!-----------------------------------------------------------------------
+!
+!  LOOP ON ALL BOUNDARY POINTS
       IPTFRL = 1
       DO K=1,NPTFR
 !
@@ -456,111 +524,189 @@
 !      IPTFRL=IPTFRL+1
 !      ENDIF
 !
-!=====================================================
+!  DISCHARGE IMPOSED: VARIOUS OPTIONS ACCORDING TO PROVEL
+!                 ONE USES THE VALUES PROVIDED BY THE USER
+!                 AS VELOCITY PROFILE.
+!                 UBOR(K,2) AND VBOR(K,2) ARE THE VALUES OF
+!                 THE CONLIM FILE, AND ARE CONSERVED.
 !
-!  DEBIT IMPOSE : DIFFERENTES OPTIONS SUIVANT PROVEL
-!                 ON UTILISE LES VALEURS DONNEES PAR L'UTILISATEUR
-!                 COMME PROFIL DE VITESSE.
-!                 UBOR(K,2) ET VBOR(K,2) SONT LES VALEURS DU
-!                 FICHIER CONLIM CONSERVEES.
+      IF(LIUBOR(K).EQ.KENT.AND.
+     &  (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
+        IFR=NUMLIQ(K)
+        IF(PROVEL(IFR).EQ.1) THEN
+!         CONSTANT NORMAL PROFILE
+          UBOR(K,1) = -XNEBOR(K)
+          VBOR(K,1) = -YNEBOR(K)
+        ELSEIF(PROVEL(IFR).EQ.2) THEN
+!         PROFILE PROVIDED BY THE USER
+          UBOR(K,1) = UBOR(K,2)
+          VBOR(K,1) = VBOR(K,2)
+        ELSEIF(PROVEL(IFR).EQ.3) THEN
+!         NORMAL VELOCITY PROVIDED IN UBOR
+          UBOR(K,1) = -XNEBOR(K)*UBOR(K,2)
+          VBOR(K,1) = -YNEBOR(K)*UBOR(K,2)
+        ELSEIF(PROVEL(IFR).EQ.4) THEN
+!         NORMAL PROFILE IN SQUARE ROOT OF H
+          UBOR(K,1) = -XNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
+          VBOR(K,1) = -YNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
+        ELSEIF(PROVEL(IFR).EQ.5) THEN
+!         NORMAL PROFILE IN SQUARE ROOT OF H, BUT VIRTUAL H
+!         DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
+          UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
+          VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
+        ELSE
+          WRITE(LU,*) 'BOUNDARY ',IFR
+          WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
+     &                ' NOT IMPLEMENTED YET'
+          WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!       ONE DOES NOT SET VELOCITY IF THERE IS NO WATER.
+        IF(H%R(NBOR(K)).LT.1.D-3) THEN
+          UBOR(K,1) = 0.D0
+          VBOR(K,1) = 0.D0
+        ENDIF
+!       U AND V INITIALISED WITH THE IMPOSED VALUES
+        U%R(NBOR(K)) = UBOR(K,1)
+        V%R(NBOR(K)) = VBOR(K,1)
+        YADEB(NUMLIQ(K))=1
+      ENDIF
 !
-!                 ON NE MET PAS DE VITESSE SI IL N'Y A PAS D'EAU.
+!  VELOCITY IMPOSED: ONE USES THE OUTGOING DIRECTION
+!                    PROVIDED BY THE USER.
 !
-!
-        IF(LIUBOR(K).EQ.KENT.AND.NDEBIT.NE.0) THEN
-          IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
-!           PROFIL NORMAL CONSTANT
-            UBOR(K,1) = -XNEBOR(K)
-            VBOR(K,1) = -YNEBOR(K)
-          ELSEIF(PROVEL(NUMLIQ(K)).EQ.2) THEN
-!           PROFIL DONNE PAR L'UTILISATEUR
+      IF(LIUBOR(K).EQ.KENTU.AND.
+     &  (NVITES.NE.0.OR.NOMIMP(1:1).NE.' ')) THEN
+!       POINTS ON WEIRS HAVE NUMLIQ(K)=0
+        IF(NUMLIQ(K).GT.0) THEN
+          IFR=NUMLIQ(K)
+          IF(PROVEL(IFR).EQ.1) THEN
+            N=NBOR(K)
+            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+            UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
+            VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+          ELSEIF(PROVEL(IFR).EQ.2) THEN
             UBOR(K,1) = UBOR(K,2)
             VBOR(K,1) = VBOR(K,2)
-          ELSEIF(PROVEL(NUMLIQ(K)).EQ.3) THEN
-!           VITESSE NORMALE DONNEE DANS UBOR
-            UBOR(K,1) = -XNEBOR(K)*UBOR(K,2)
-            VBOR(K,1) = -YNEBOR(K)*UBOR(K,2)
-          ELSEIF(PROVEL(NUMLIQ(K)).EQ.4) THEN
-!           PROFIL NORMAL EN RACINE DE H
-            UBOR(K,1) = -XNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
-            VBOR(K,1) = -YNEBOR(K) * SQRT(MAX(H%R(NBOR(K)),0.D0))
+          ELSEIF(PROVEL(IFR).EQ.3) THEN
+            UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
+            VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
+          ELSE
+            WRITE(LU,*) 'BOUNDARY ',IFR
+            WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
+     &                  ' ASKED'
+            WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
+            CALL PLANTE(1)
+            STOP
           ENDIF
-          IF(H%R(NBOR(K)).LT.1.D-3) THEN
-            UBOR(K,1) = 0.D0
-            VBOR(K,1) = 0.D0
+!         U AND V INITIALISED WITH THE IMPOSED VALUES
+!         IF NOT IN THOMPSON MODE
+          IF(FRTYPE(IFR).NE.2) THEN
+            U%R(NBOR(K)) = UBOR(K,1)
+            V%R(NBOR(K)) = VBOR(K,1)
           ENDIF
-!         U ET V INITIALISES AVEC LES BONNES VALEURS
-          U%R(NBOR(K)) = UBOR(K,1)
-          V%R(NBOR(K)) = VBOR(K,1)
-          YADEB(NUMLIQ(K))=1
-!         PRINT*,'K=',K,' UBOR=',UBOR(K,1),' VBOR=',VBOR(K,1)
-!         PRINT*,'H%R(NBOR(K))=',H%R(NBOR(K))
         ENDIF
+      ENDIF
 !
-      ENDDO
+!  IMPOSED TRACER
 !
-!!
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+        IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.
+     &    (NTRACE.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
+!         THE CASE NUMLIQ(K)=0 CORRESPONDS TO A SINGULARITY INITIALLY
+!         DECLARED AS A SOLID BOUNDARY AND FOR WHICH
+!         TBOR IS FILLED IN CLHUVT
+          IF(NUMLIQ(K).GT.0) THEN
+            N=NBOR(K)
+            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+            Z = TR(NUMLIQ(K),ITRAC,N,IERR)
+            IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
+          ENDIF
+        ENDIF
+        ENDDO
+      ENDIF
+!
+      ENDDO ! K
+!
 !-----------------------------------------------------------------------
 !
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
+!
+      IF(TIDALTYPE.GE.1) CALL TIDAL_MODEL_T2D()
 !
 !-----------------------------------------------------------------------
 !
 !  QUADRATIC VELOCITIES
 !
       IF(U%ELM .EQ.13)THEN
-        DO K=1,NPTFR
+        DO IELEB=1,MESH%NELEB
+          K  =MESH%IKLBOR%I(IELEB)
+          KP1=MESH%IKLBOR%I(IELEB+MESH%NELEBX)
           IF(LIUBOR(K+NPTFR).EQ.KENT.AND.
-     &  (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
-        U%R(NBOR(K+NPTFR)) = (UBOR(K,1)+UBOR(MESH%KP1BOR%I(K),1))/2.D0
-        V%R(NBOR(K+NPTFR)) = (VBOR(K,1)+VBOR(MESH%KP1BOR%I(K),1))/2.D0
+     &      (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
+            U%R(NBOR(K+NPTFR)) = (UBOR(K,1)+UBOR(KP1,1))*0.5D0
+            V%R(NBOR(K+NPTFR)) = (VBOR(K,1)+VBOR(KP1,1))*0.5D0
           ENDIF
         ENDDO
       ENDIF
-!  CAS DES DEBITS IMPOSES :
 !
-!  BOUCLE SUR LES FRONTIERES LIQUIDES
+!-----------------------------------------------------------------------
+!
+!  CASE OF DISCHARGE IMPOSED:
+!
+!  LOOP ON LIQUID BOUNDARIES
 !
       IF(NFRLIQ.NE.0) THEN
 !
         DO IFRLIQ = 1 , NFRLIQ
 !
-          IF(NDEBIT.NE.0) THEN
-            IF(NDEBIT.GE.IFRLIQ) THEN
-              IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
-              IF(YADEB(IFRLIQ).EQ.1) THEN
-                CALL DEBIMP(Q(IFRLIQ),UBOR,VBOR,U,V,H,NUMLIQ,
-     &                      IFRLIQ,TRA05,TRA06,
-     &                      NPTFR,MASK%ADR(MSK1)%P%R,MESH,MESH%KP1BOR%I,
-     &                      EQUA)
+          IF(NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
+!
+!           ONE TAKES THE MASK OF LIQUID BOUNDARIES MSK8, WHICH IS
+!           EQUAL TO THE MASK OF THE DISCHARGE IMPOSED ON A DISCHARGE
+!           IMPOSED BOUNDARY. THIS MAKES IT POSSIBLE TO CHANGE A FREE
+!           VELOCITY BOUNDARY TO A DISCHARGE IMPOSED TO A LEVEL IMPOSED
+!           BOUNDARY, IN SPITE OF THE FACT THAT THE MASKS ARE MADE IN
+!           PROPIN BEFORE THE CALL TO BORD
+!
+            IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+            IF(YADEB(IFRLIQ).EQ.1) THEN
+              IF(STA_DIS_CURVES(IFRLIQ).EQ.2) THEN
+                QIMP=DIS_STA_CUR(IFRLIQ,PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
+     &                           ZMIN(IFRLIQ))
+              ELSE
+                QIMP=Q(IFRLIQ)
               ENDIF
-            ELSE
-              IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-400           FORMAT(1X,'BORD : DEBITS IMPOSES',/,
-     &               1X,'       EN NOMBRE INSUFFISANT',/,
-     &               1X,'       DANS LE FICHIER DES PARAMETRES',/,
-     &               1X,'       IL EN FAUT AU MOINS : ',1I6)
-              IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
-401           FORMAT(1X,'BORD : MORE PRESCRIBED FLOWRATES',/,
-     &               1X,'       ARE REQUIRED IN THE PARAMETER FILE',/,
-     &               1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
-              CALL PLANTE(1)
-              STOP
+              CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
+     &                    IFRLIQ,TRA05,TRA06,
+     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH,MESH%KP1BOR%I,
+     &                    EQUA)
             ENDIF
 !
           ENDIF
 !
+        ENDDO
+!
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
-        ENDDO
+!  QUADRATIC VELOCITIES
 !
+      IF(U%ELM.EQ.13) THEN
+        DO IELEB=1,MESH%NELEB
+          K  =MESH%IKLBOR%I(IELEB)
+          KP1=MESH%IKLBOR%I(IELEB+MESH%NELEBX)
+          UBOR(K+NPTFR,1) =(UBOR(K,1)+UBOR(KP1,1))*0.5D0
+          VBOR(K+NPTFR,1) =(VBOR(K,1)+VBOR(KP1,1))*0.5D0
+        ENDDO
       ENDIF
 
       IF(NCSIZE.GT.1) CALL PARCOM_BORD(HBOR,1,MESH)
 !
-!MB===============================================================
+!-----------------------------------------------------------------------
 !
       RETURN
       END
-

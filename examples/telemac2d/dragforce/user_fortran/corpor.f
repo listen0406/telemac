@@ -1,32 +1,70 @@
-!                       *****************
-                        SUBROUTINE CORPOR
-!                       *****************
+!                    *****************
+                     SUBROUTINE CORPOR
+!                    *****************
 !
      &(POROS)
 !
 !***********************************************************************
-! PROGICIEL : TELEMAC-2D 5.1          01/03/90    J-M HERVOUET
+! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!  USER SUBROUTINE CORPOR
+!brief    MODIFIES THE POROSITY OF ELEMENTS.
 !
-!  FUNCTION  : MODIFICATION OF THE POROSITY OF ELEMENTS
+!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
+!code
+!+     EXAMPLE : POROSITY IS SET TO 0.5 IN A QUADRILATERAL
+!+
+!+     NSOM = 4
+!+     XSOM(1) = 8020.88D0
+!+     XSOM(2) = 7761.81D0
+!+     XSOM(3) = 8679.17D0
+!+     XSOM(4) = 8988.75D0
+!+     YSOM(1) =-1547.11D0
+!+     YSOM(2) =-2415.26D0
+!+     YSOM(3) =-2604.16D0
+!+     YSOM(4) =-1543.75D0
+!+
+!+-----------------------------------------------------------------------
+!+
+!+     CALL OS( 'X=C     ' , POROS , POROS , POROS , 1.D0 )
+!+
+!+--------------------------------------------------------------
+!+
+!+     DO IELEM = 1 , NELEM
+!+
+!+       XX1 = (  X(IKLE%I(IELEM)          )+
+!+    *           X(IKLE%I(IELEM+NELMAX)   )+
+!+    *           X(IKLE%I(IELEM+2*NELMAX) ))/3.D0
+!+       YY1 = (  Y(IKLE%I(IELEM)          )+
+!+    *           Y(IKLE%I(IELEM+NELMAX)   )+
+!+    *           Y(IKLE%I(IELEM+2*NELMAX) ))/3.D0
+!+
+!+       IF(INPOLY(XX1,YY1,XSOM,YSOM,NSOM)) THEN
+!+         POROS%R(IELEM) = 0.5D0
+!+       ENDIF
+!+
+!+      ENDDO ! IELEM
 !
+!history  J-M HERVOUET (LNHE)
+!+        01/03/1990
+!+        V5P2
+!+
 !
-!-----------------------------------------------------------------------
-!  ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |      POROS     |<-->| POROSITY TO BE MODIFIED.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| POROS          |<->| POROSITY TO BE MODIFIED.
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
@@ -47,6 +85,15 @@
 !
 !     EXAMPLE : POROSITY IS SET TO 0.5 IN A QUADRILATERAL
 !
+!     NSOM = 4
+!     XSOM(1) = 8020.88D0
+!     XSOM(2) = 7761.81D0
+!     XSOM(3) = 8679.17D0
+!     XSOM(4) = 8988.75D0
+!     YSOM(1) =-1547.11D0
+!     YSOM(2) =-2415.26D0
+!     YSOM(3) =-2604.16D0
+!     YSOM(4) =-1543.75D0
 !     Surface de 20 x 40 centree sur (0,0)
 !
       NSOM = 4
@@ -65,6 +112,20 @@
 !
 !--------------------------------------------------------------
 !
+!     DO IELEM = 1 , NELEM
+!
+!       XX1 = (  X(IKLE%I(IELEM)          )+
+!    &           X(IKLE%I(IELEM+NELMAX)   )+
+!    &           X(IKLE%I(IELEM+2*NELMAX) ))/3.D0
+!    &  YY1 = (  Y(IKLE%I(IELEM)          )+
+!    &           Y(IKLE%I(IELEM+NELMAX)   )+
+!    &           Y(IKLE%I(IELEM+2*NELMAX) ))/3.D0
+!
+!       IF(INPOLY(XX1,YY1,XSOM,YSOM,NSOM)) THEN
+!         POROS%R(IELEM) = 0.5D0
+!       ENDIF
+!
+!      ENDDO ! IELEM
       POR=19.D0/20.D0
 !
       DO IELEM = 1 , NELEM
@@ -86,10 +147,9 @@
           ENDIF
         ENDIF
 !
-      ENDDO
+      ENDDO ! IELEM
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

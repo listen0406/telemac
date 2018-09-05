@@ -5,7 +5,7 @@
      &(I)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0
+! TELEMAC2D   V6P2                                   08/11/2011
 !***********************************************************************
 !
 !brief    PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
@@ -45,11 +45,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
       USE INTERFACE_TELEMAC2D, EX_Q => Q
 !
-      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -61,9 +61,11 @@
       CHARACTER(LEN=9) FCT
       DOUBLE PRECISION Q1,Q2
 !
+!-----------------------------------------------------------------------
+!
 !     IF LIQUID BOUNDARY FILE EXISTS, ATTEMPTS TO FIND
-!     THE VALUE IN IT. IF YES, OK REMAINS TO .TRUE. FOR NEXT CALLS
-!                      IF  NO, OK IS SET  TO .FALSE.
+!     THE VALUE IN IT. IF YES, OKQ REMAINS TO .TRUE. FOR NEXT CALLS
+!                      IF  NO, OKQ IS SET  TO .FALSE.
 !
       IF(OKQ(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
@@ -101,12 +103,7 @@
         IF(NDEBIT.GE.I) THEN
           Q = DEBIT(I) * MIN( AT/10.D0 , 1.D0 )
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,400) I
-400       FORMAT(1X,/,1X,'Q : DEBITS IMPOSES',/,
-     &                1X,'    EN NOMBRE INSUFFISANT',/,
-     &                1X,'    DANS LE FICHIER DES PARAMETRES',/,
-     &                1X,'    IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) I
+          WRITE(LU,401) I
 401       FORMAT(1X,/,1X,'Q : MORE PRESCRIBED FLOWRATES',/,
      &                1X,'    ARE REQUIRED IN THE PARAMETER FILE',/,
      &                1X,'    AT LEAST ',1I6,' MUST BE GIVEN')
@@ -120,4 +117,3 @@
 !
       RETURN
       END
-

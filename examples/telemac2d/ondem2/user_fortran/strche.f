@@ -1,46 +1,52 @@
-!                       *****************
-                        SUBROUTINE STRCHE
-!                       *****************
+!                    *****************
+                     SUBROUTINE STRCHE
+!                    *****************
 !
-!    COEFFICIENTS DE ELISABETH BARROS
 !
 !***********************************************************************
-!  BIEF VERSION 5.0           01/10/96    J-M HERVOUET (LNH) 30 87 80 18
-!
+! BIEF   V6P1                                   21/08/2010
 !***********************************************************************
 !
+!brief    COMPUTES THE BOTTOM FRICTION COEFFICIENT
+!+                IF VARIABLE IN SPACE.
 !
-!      FONCTION: CALCUL DU COEFFICIENT DE FROTTEMENT SUR LE FOND
-!                SI IL EST VARIABLE EN ESPACE.
+!note     IN PARAMETER ESTIMATION WITH A LIST OF TESTS,
+!+         THESE VALUES ARE DISCARDED.
 !
-!      CE SOUS-PROGRAMME EST SIMPLEMENT UN MODELE
-!      IL DOIT ETRE REMPLI PAR L'UTILISATEUR
+!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
+!code
+!+  COMMENTS CEX MUST BE REMOVED TO IMPLEMENT THE EXAMPLE.
+!+  HERE A CONSTANT FRICTION VALUE IS GIVEN:
+!+
+!+CEX   DO I=1,NPOIN
+!+CEX     CHESTR%R(I) = 60.D0
+!+CEX   ENDDO
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |    CHESTR      |<-- |  COEFFICIENT DE FROTTEMENT                   |
-! |    X,Y         | -->|  COORDONNEE DU MAILLAGE .                    |
-! |    NPOIN       | -->|  NOMBRE DE POINTS DU MAILLAGE                |
-! |    PRIVE       | -->|  TABLEAU DE TRAVAIL DEFINI DANS PRINCI       |
-! |    ZF          | -->|  COTE DU FOND                                |
-! |    KFROT       | -->|  LOI DE FROTTEMENT (LINEAIRE,CHEZY,STRICKLER)|
-! |    FFON        | -->|  COEFFICIENT DE FROTTEMENT ASSOCIE A LA LOI  |
-! |    MESH        | -->|  BLOC DES ENTIERS DU MAILLAGE.
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!history  J-M HERVOUET (LNH)
+!+        01/10/96
+!+        V5P2
+!+
 !
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!  APPELE PAR : PREDAT
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!  SOUS-PROGRAMME APPELE : OV
-!
-!**********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+!
+!     DECLARATIONS MUST BE ADAPTED TO EVERY CODE
+!     THIS EXAMPLE APPLIES TO TELEMAC2D
+!
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
@@ -52,7 +58,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  ICI ON MET UN COEFFICIENT DE STRICKLER CONSTANT (EXEMPLE)
+!     HERE A CONSTANT FRICTION VALUE IS GIVEN
 !
 !EX   DO I=1,NPOIN
 !EX     CHESTR%R(I) = 60.D0
@@ -134,4 +140,3 @@
 !
       RETURN
       END
-

@@ -6,19 +6,10 @@
      & TAGFLO,SHPFLO,ELTFLO,MESH,LT,NIT,AT)
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V7P0
 !***********************************************************************
 !
-!brief    THE USER MUST GIVE :
-!+
-!+
-!+   1) THE TIMESTEP WHEN THE FLOATING BODY IS RELEASED.
-!+
-!+
-!+   2) THE TIME WHEN THE COMPUTATION IS STOPPED FOR THIS FLOATING BODY.
-!+
-!+
-!+   3) THE INITIAL POSITION OF THE FLOATING BODY AT THE TIME OF RELEASE.
+!brief    releasing and removing particles in the mesh.
 !
 !history  J-M JANIN (LNH)
 !+        17/08/1994
@@ -37,6 +28,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        22/02/2013
+!+        V6P3
+!+   New version called at every time step, compatible with //.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
@@ -54,6 +50,7 @@
 !
       USE BIEF
       USE STREAMLINE, ONLY : ADD_PARTICLE,DEL_PARTICLE
+      USE ALGAE_TRANSP
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -80,6 +77,20 @@
      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
      &                    0.D0,0.D0,0.D0,0.D0,0,0)
       ENDIF
+!     EXAMPLE : AT ITERATION 1 AND EVERY 10 ITERATIONS AFTER 600
+!               A PARTICLE IS RELEASED WITH COORDINATES
+!               X=-220.
+!               Y=400.D0+LT/3.D0
+!               AND TAG NUMBER LT (LT IS THE TIME STEP NUMBER)
+!
+!     IF(LT.LE.600.AND.(10*(LT/10).EQ.LT.OR.LT.EQ.1)) THEN
+!       CALL ADD_PARTICLE(-220.D0,400.D0+LT/3.D0,0.D0,LT,NFLOT,
+!    &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,
+!    &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
+!    &                    0.D0,0.D0,0.D0,0.D0,0,0)
+!     ENDIF
+!
+!     EXAMPLE : PARTICLE WITH TAG 20 REMOVED AT ITERATION 600
 !
 !     IF(LT.EQ.600) THEN
 !        CALL DEL_PARTICLE(20,NFLOT,NFLOT_MAX,
@@ -87,8 +98,23 @@
 !    &                     ELTFLO,ELTFLO,MESH%TYPELM)
 !     ENDIF
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!     EXAMPLE : FOR ALGAE PARTICLE TRANSPORT
+!               => ALGAE_START NEEDS TO BE DEFINED
+!
+!       ALGAE_START=2
+!
+!       IF(LT.EQ.MAX(1,ALGAE_START)) THEN
+!         DO I=1,NFLOT_MAX
+!           CALL ADD_PARTICLE(0.175D0,0.45D0,0.D0,I,NFLOT,
+!      &                    NFLOT_MAX,XFLOT,YFLOT,YFLOT,TAGFLO,
+!      &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
+!      &                    0.D0,0.D0,0.D0,0.D0,0,0)
+!         END DO
+!       ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

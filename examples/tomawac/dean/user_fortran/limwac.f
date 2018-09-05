@@ -227,6 +227,34 @@
 !
         IF(SPEULI) THEN
 !
+!        EXEMPLE DE MODIFICATION DE FRA - A MODIFIER SUIVANT VOTRE CAS
+!        EXAMPLE OF MODIFICATION OF FRA - TO BE MODIFIED DEPENDING
+!        ON YOUR CASE
+!
+!        ALLOCATE(TRAV(1:NF))
+!
+!        DO IFREQ=1,NF
+!          IF(FREQ(IFF).LT.FPIC) THEN
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(-2.03D0)
+!          ELSE
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(1.04D0)
+!          ENDIF
+!        ENDDO
+!
+!        DO IPLAN=1,NPLAN
+!           DTETA=TETA(IPLAN)-TETA1
+!           IF((TETA(IPLAN)-TETA1).GT.DEUPI/2.D0) THEN
+!              DTETA=DEUPI-DTETA
+!           ENDIF
+!           DO IFF=1,NF
+!              FRA(IPLAN)=1.D0/SQRT(DEUPI)*TRAV(IFF)*
+!     *                       EXP(-DTETA**2/(2.D0*TRAV(IFF)**2))
+!              DO IPTFR=1,NPTFR
+!                FBOR(IPTFR,IPLAN,IFF)= SPEC(IFF)*FRA(IPLAN)
+!              ENDDO
+!           ENDDO
+!        ENDDO
+!        DEALLOCATE(TRAV)
 !======================================================================
 !MJTS MODIF POUR CAS MONOCHROMATIQUE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !======================================================================
@@ -254,6 +282,7 @@
 !     ===========================================================
 !     END OF USER MODIFICATIONS
 !     ===========================================================
+!
       ENDIF
 !
 !     -----------------------------------------------------------------

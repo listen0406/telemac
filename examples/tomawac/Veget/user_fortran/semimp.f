@@ -2,7 +2,7 @@
                      SUBROUTINE SEMIMP
 !                    *****************
 !
-     &(F     ,XK    ,FREQ  ,DFREQ ,DEPTH ,VENTX ,VENTY ,X     ,Y     ,
+     &(F ,CF ,XK    ,FREQ  ,DFREQ ,DEPTH ,VENTX ,VENTY ,X     ,Y     ,
      & NVEB  ,NVEF  ,NBOR  ,NPTFR ,DDC   ,TV1   ,TV2   ,
      & U1    ,V1    ,U2    ,V2    ,TETA  ,SINTET,COSTET,INDIC ,
      & TAILF ,RAISF ,GRAVIT,CFROT1,CMOUT1,CMOUT2,CMOUT3,CMOUT4,CMOUT5,
@@ -13,17 +13,19 @@
      & IWHTG ,IFRTG ,ALFARO,GAMARO,GAM2RO,IDISRO,IEXPRO,IFRRO ,BETAIH,
      & EM2SIH,IFRIH ,COEFHS,XDTBRK,NDTBRK,STRIA ,ALFLTA,RFMLTA,KSPB  ,
      & BDISPB,BDSSPB,PROINF,DF_LIM,LIMIT ,CIMPLI,COEFWD,COEFWE,COEFWF,
-     & COEFWH,NOMVEB,NOMVEF,BINVEN,NBD   ,QINDI ,TAUWAV,USOLD ,TWOLD ,
+     & COEFWH,NOMVEB,FMTVEB,NOMVEF,FMTVEF,NBD   ,QINDI ,TAUWAV,
+     & USOLD ,TWOLD ,
      & Z0OLD ,TSTOT ,TSDER ,TOLD  ,TNEW  ,VARIAN,FMOY  ,XKMOY ,USNEW ,
      & Z0NEW ,TWNEW ,TAUX1 ,TAUX2 ,TAUX3 ,TAUX4 ,TAUX5 ,TAUX6 ,TAUX7 ,
-     & BETA  ,NQ_TE1,NQ_OM2,NF1   ,NF2   ,NT1   ,NCONF ,NCONFM,
+     & BETA  ,NQ_OM2,NF1   ,NF2   ,NT1   ,NCONF ,NCONFM,
      & SEUIL ,LBUF  ,DIMBUF,F_POIN,T_POIN,F_COEF,F_PROJ,TB_SCA,K_IF1 ,
      & K_1P  ,K_1M  ,K_IF2 ,K_IF3 ,K_1P2P,K_1P2M,K_1P3P,K_1P3M,K_1M2P,
      & K_1M2M,K_1M3P,K_1M3M,IDCONF,TB_V14,TB_V24,TB_V34,TB_TPM,TB_TMP,
-     & TB_FAC,MDIA  ,IANMDI,COEMDI,NVWIN ,DIAGHF)
+     & TB_FAC,MDIA,IANMDI,COEMDI,NVWIN ,DIAGHF,VEGETATION,SDSCU,CDSCUR,
+     & CBAJ,LIFBOR,FBOR)
 !
 !***********************************************************************
-! TOMAWAC   V6P2                                   27/06/2011
+! TOMAWAC   V7P3
 !***********************************************************************
 !
 !brief    SOLVES THE INTEGRATION STEP OF THE SOURCE TERMS USING
@@ -81,12 +83,28 @@
 !history  U.H.MERKEL
 !+        27/06/2012
 !+        V6P2
-!+   Renamed SUM to SUME, due to NAG compiler
+!+   Renamed SUM to SOMME, due to NAG compiler
 !
 !history  E. GAGNAIRE-RENOU (EDF - LNHE)
 !+        12/03/2013
 !+        V6P3
 !+   HF diagnostic tail is not necessarily imposed
+!
+!history  VITO BACCHI (EDF - LNHE)
+!+        12/09/2014
+!+        V7P0
+!+   Friction due to vegetation added.
+!
+!history THIERRY FOUQUET (EDF-LNHE)
+!+       19/11/2014
+!+       V7P0
+!+   BAJ MODELING
+!
+!history A JOLY (EDF-LNHE)
+!+       18/05/2017
+!+       V7P3
+!+   New condition to stop source terms being added to open
+!+   boundaries.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALFABJ         |-->| COEFFICIENT ALPHA OF BJ WAVE BREAKING MODEL
@@ -98,9 +116,13 @@
 !| BETA           |<--| BREAKING WAVES COEFFICIENT
 !| BETAIH         |-->| BETA0 CONSTANT OF BREAKING WAVES IH MODEL
 !| BETAM          |-->| WIND GENERATION COEFFICIENT
-!| BINVEN         |-->| WIND FILE BINARY
+!| FMTVEB         |-->| WIND FILE BINARY FORMAT
+!| FMTVEF         |-->| WIND FILE FORMATTED FORMAT ???
 !| BORETG         |-->| COEFFICIENT B OF BREAKING WAVE TG MODEL
+!| CBAJ           |-->| CHOICE OF THE CENTRAL FREQUENCY CALCULUS
 !| CDRAG          |-->| WIND DRAG COEFFICIENT
+!| CDSCUR         |-->| COEFFICIENT OF DISSIPATION BY STRONG CURRENT
+!| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
 !| CFROT1         |-->| BOTTOM FRICTION COEFFICIENT
 !| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !| CMOUT1         |-->| WHITE CAPPING DISSIPATION COEFFICIENT
@@ -130,6 +152,7 @@
 !| F_COEF         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
 !| F_POIN         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
 !| F_PROJ         |-->| WORK TABLE FOR SPECTRUM INTERPOLATION
+!| FBOR           |-->| SPECTRAL VARIANCE DENSITY AT THE BOUNDARIES
 !| FMOY           |<--| MEAN FREQUENCIES F-10
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| GAM2RO         |-->| GAMMA2 CONSTANT OF WAVE BREAKING RO MODEL
@@ -166,6 +189,7 @@
 !| K_1M3P         |-->| WORK TABLE FOR GQM QNL4 METHOD
 !| K_1M3M         |-->| WORK TABLE FOR GQM QNL4 METHOD
 !| KSPB           |-->| COEFFICIENT K OF SPB TRIAD INTERACTION MODEL
+!| LIFBOR         |-->| TYPE OF BOUNDARY CONDITION ON F
 !| LIMIT          |-->| TYPE OF WAVE GROWTH LIMITER MODEL SELECTED
 !| LBUF           |-->| VARIABLE FOR SPECTRUM INTERPOLATION
 !| LVENT          |-->| LINEAR WAVE GROWTH MODEL SELECTION
@@ -184,7 +208,6 @@
 !| NPLAN          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NQ_TE1         |-->| SETTING FOR INTEGRATION ON THETA1 (GQM)
 !| NQ_OM2         |-->| NUMBER OF INTEGRATION POINT ON OMEGA2
 !| NSITS          |-->| NUMBER OF ITERATIONS FOR THE SOURCE TERMS
 !| NT1            |-->| NUMBER OF INTEGRATION POINT ON TETA1
@@ -198,6 +221,7 @@
 !| ROAIR          |-->| AIR DENSITY
 !| ROEAU          |-->| WATER DENSITY
 !| SBREK          |-->| DEPTH-INDUCED BREAKING DISSIPATION MODEL
+!| SDSCU          |-->| DISSIPATION BY STRONG CURRENT
 !| SEUIL          |-->| THRESHOLD0 FOR CONFIGURATIONS ELIMINATION (GQM)
 !| SFROT          |-->| SELECTION OF THE BOTTOM FRICTION DISSIPATION
 !| SINTET         |-->| SINE OF TETA ANGLE
@@ -238,6 +262,7 @@
 !| USNEW          |<->| FRICTION VELOCITY AT TIME N+1
 !| USOLD          |<->| FRICTION VELOCITY AT TIME N
 !| VARIAN         |-->| SPECTRUM VARIANCE
+!| VEGETATION     |-->|IF YES, VEGETATION TAKEN INTO ACCOUNT
 !| VENSTA         |-->| INDICATES IF THE WIND IS STATIONARY
 !| VENT           |-->| INDICATES IF WIND IS TAKEN INTO ACC
 !| VENTX,VENTY    |<->| WIND DATA INTERPOLATED OVER 2D MESH
@@ -254,102 +279,118 @@
 !| ZVENT          |-->| WIND MEASUREMENT LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!  APPELS :    - PROGRAMME(S) APPELANT  :  WAC
-!  ********    - PROGRAMME(S) APPELE(S) :  USTAR1, TOTNRJ, ANAVEN,
-!                                          FREMOY, KMOYEN, OV    ,
-!                                          QWIND1, STRESS, QNLIN1,
-!                                          QMOUT1, QFROT1, NOUDON,
-!                                          QWIND2, USTAR2, QBREK1,
-!                                          QBREK2, QBREK3, QBREK4,
-!                                          FPREAD, FREM01, FREM02,
-!                                          FPEPIC, QWINDL, QWIND3,
-!                                          QMOUT2, QNLIN2, QNLIN3
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,MESH,
-     &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,T3_01,T3_02,TEXVEB,
+     &                                 NAMEWX,NAMEWY,UNITVEB,PHASVEB,
+     &                                 SOURCE_ON_BND,DEBUG,CG,POROUS,
+     &                                 AMORP,LT
+
       USE INTERFACE_TOMAWAC, EX_SEMIMP => SEMIMP
 !
+      USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NPOIN2,NPLAN,NF,NSITS,NPTFR,NVEB,NVEF,LIMIT,NVWIN
-      INTEGER SMOUT , SFROT , SVENT , STRIF , SBREK , INDIC
-      INTEGER IQBBJ , IHMBJ , IFRBJ , IWHTG , IFRTG , IFRRO
-      INTEGER IEXPRO, IFRIH , NDTBRK, IDISRO, STRIA
-      INTEGER NBOR(NPTFR)   , IANGNL(NPLAN,8)
-      INTEGER NBD   , QINDI(NBD) , DIAGHF
-      DOUBLE PRECISION TAILF , CFROT1, GRAVIT, RAISF , DTSI  , TPROP
-      DOUBLE PRECISION CMOUT1, CMOUT2, DDC   , TV1   , TV2   , ZVENT
-      DOUBLE PRECISION ROAIR , ROEAU , XKAPPA, BETAM , DECAL , CDRAG
-      DOUBLE PRECISION ALPHA , GAMBJ1, GAMBJ2, ALFABJ, BORETG, GAMATG
-      DOUBLE PRECISION COEFHS, VX_CTE, VY_CTE, CIMPLI
-      DOUBLE PRECISION GAMARO, ALFARO, GAM2RO, EM2SIH, BETAIH, XDTBRK
-      DOUBLE PRECISION ALFLTA, RFMLTA, KSPB  , BDISPB, BDSSPB, F1
-      DOUBLE PRECISION DEPTH(NPOIN2), USNEW(NPOIN2) , USOLD(NPOIN2)
-      DOUBLE PRECISION VARIAN(NPOIN2),  FMOY(NPOIN2) , XKMOY(NPOIN2)
-      DOUBLE PRECISION TWOLD(NPOIN2), TWNEW(NPOIN2) , Z0OLD(NPOIN2)
-      DOUBLE PRECISION Z0NEW(NPOIN2), VENTX(NPOIN2) , VENTY(NPOIN2)
-      DOUBLE PRECISION U1(NPOIN2),    U2(NPOIN2) ,    V1(NPOIN2)
-      DOUBLE PRECISION V2(NPOIN2),     X(NPOIN2) ,     Y(NPOIN2)
-      DOUBLE PRECISION TAUWAV(NPOIN2), TAUX1(NPOIN2) , TAUX2(NPOIN2)
-      DOUBLE PRECISION TAUX3(NPOIN2), TAUX4(NPOIN2) , TAUX5(NPOIN2)
-      DOUBLE PRECISION TAUX6(NPOIN2), TAUX7(NPOIN2) , COEFNL(16)
-      DOUBLE PRECISION TETA(NPLAN), SINTET(NPLAN) , COSTET(NPLAN)
-      DOUBLE PRECISION F(NPOIN2,NPLAN,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION DF_LIM(NPOIN2)
-      DOUBLE PRECISION TSDER(NPOIN2,NPLAN,NF),TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION FREQ(NF), DFREQ(NF)
-      DOUBLE PRECISION TOLD(NPOIN2,NPLAN), TNEW(NPOIN2,NPLAN)
-      DOUBLE PRECISION BETA(NPOIN2)
-      CHARACTER(LEN=144) NOMVEB, NOMVEF
-      CHARACTER(LEN=3) BINVEN
-      LOGICAL  PROINF, VENT , VENSTA
+      INTEGER, INTENT(IN) :: NPOIN2,NPLAN,NF,NSITS,NPTFR,NVEB
+      INTEGER, INTENT(INOUT) :: NVWIN,NVEF
+      INTEGER, INTENT(IN) :: SMOUT , SFROT , SVENT , STRIF ,
+     &                   SBREK , INDIC
+      INTEGER, INTENT(IN) :: IQBBJ, IHMBJ, IFRBJ, IWHTG , IFRTG , IFRRO
+      INTEGER, INTENT(IN) :: IEXPRO, IFRIH, NDTBRK, IDISRO, STRIA
+      INTEGER, INTENT(IN) :: NBOR(NPTFR)   , IANGNL(*)
+      INTEGER, INTENT(IN) :: NBD   , QINDI(NPLAN), DIAGHF,SDSCU
+      DOUBLE PRECISION, INTENT(IN) :: TAILF, CFROT1, GRAVIT, RAISF,DTSI,
+     &                  CMOUT1, CMOUT2, DDC   , ZVENT , TPROP ,
+     &                  ROAIR , ROEAU , XKAPPA, BETAM , DECAL , CDRAG ,
+     &                  ALPHA , GAMBJ1, GAMBJ2, ALFABJ,BORETG, GAMATG,
+     &                  COEFHS, VX_CTE, VY_CTE, CIMPLI,
+     &                  GAMARO, ALFARO, GAM2RO, EM2SIH, BETAIH, XDTBRK,
+     &                  ALFLTA, RFMLTA, KSPB  , BDISPB, BDSSPB, F1
+      DOUBLE PRECISION, INTENT(INOUT) :: TV1   ,TV2
+      DOUBLE PRECISION, INTENT(IN) ::  DEPTH(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: USNEW(NPOIN2) , USOLD(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: VARIAN(NPOIN2),  FMOY(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: XKMOY(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TWOLD(NPOIN2), TWNEW(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: Z0OLD(NPOIN2), Z0NEW(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: VENTX(*), VENTY(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: U1(*),    U2(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: V1(*), V2(*)
+      DOUBLE PRECISION, INTENT(IN) ::    X(NPOIN2)   ,   Y(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUWAV(NPOIN2), TAUX1(NPOIN2),
+     &                                   TAUX2(NPOIN2),TAUX3(NPOIN2),
+     &                                   TAUX4(NPOIN2),TAUX5(NPOIN2),
+     &                                   TAUX6(NPOIN2),TAUX7(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) ::  COEFNL(*)
+      DOUBLE PRECISION, INTENT(IN) :: TETA(NPLAN), SINTET(NPLAN)
+      DOUBLE PRECISION, INTENT(IN) :: COSTET(NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF), FREQ(NF), DFREQ(NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: DF_LIM(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TOLD(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT) :: TNEW(NPOIN2,NPLAN)
+      DOUBLE PRECISION, INTENT(INOUT) :: BETA(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN) :: CF(*)
+     &                   ,CDSCUR
+      INTEGER, INTENT(IN) :: CBAJ
+      INTEGER, INTENT(INOUT) :: LIMIT
+      CHARACTER(LEN=144), INTENT(IN) :: NOMVEB, NOMVEF
+      CHARACTER(LEN=8), INTENT(IN) :: FMTVEB,FMTVEF
+      LOGICAL, INTENT(IN) ::  PROINF, VENT , VENSTA,VEGETATION
 !....Linear wind growth declaration
-      INTEGER           LVENT
+      INTEGER, INTENT(IN) :: LVENT
 !....Yan expression declarations
-      DOUBLE PRECISION  CMOUT3, CMOUT4, CMOUT5, CMOUT6
+      DOUBLE PRECISION, INTENT(IN) :: CMOUT3, CMOUT4, CMOUT5, CMOUT6
 !....Westhuysen expression decalaration
-      DOUBLE PRECISION  COEFWD, COEFWE, COEFWF, COEFWH
+      DOUBLE PRECISION, INTENT(IN) :: COEFWD, COEFWE, COEFWF, COEFWH
 !....MDIA method declarations
-      INTEGER           MDIA
-      INTEGER           IANMDI(NPLAN,16,MDIA)
-      DOUBLE PRECISION  COEMDI(32,MDIA)
+      INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
+      DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
 !....GQM method declarations
-      INTEGER  NQ_TE1, NQ_OM2, NF1, NF2 , NT1
-      INTEGER  NCONF , NCONFM
-      DOUBLE PRECISION SEUIL
-      INTEGER  LBUF  , DIMBUF
-      INTEGER           F_POIN(DIMBUF), T_POIN(DIMBUF)
-      DOUBLE PRECISION  F_COEF(DIMBUF), F_PROJ(DIMBUF), TB_SCA(DIMBUF)
-      INTEGER K_IF1 (1:NF1)
-      INTEGER K_1P  (1:NT1,1:NF1), K_1M(1:NT1,1:NF1)
-      INTEGER K_IF2 (1:NF2,1:NT1,1:NF1), K_IF3 (1:NF2,1:NT1,1:NF1)
-      INTEGER K_1P2P(1:NF2,1:NT1,1:NF1), K_1P2M(1:NF2,1:NT1,1:NF1)
-      INTEGER K_1P3P(1:NF2,1:NT1,1:NF1), K_1P3M(1:NF2,1:NT1,1:NF1)
-      INTEGER K_1M2P(1:NF2,1:NT1,1:NF1), K_1M2M(1:NF2,1:NT1,1:NF1)
-      INTEGER K_1M3P(1:NF2,1:NT1,1:NF1), K_1M3M(1:NF2,1:NT1,1:NF1)
-      INTEGER IDCONF(1:NCONFM,1:3)
-      DOUBLE PRECISION TB_V14(1:NF1)
-      DOUBLE PRECISION TB_V24(1:NF2,1:NT1,1:NF1)
-      DOUBLE PRECISION TB_V34(1:NF2,1:NT1,1:NF1)
-      DOUBLE PRECISION TB_TPM(1:NF2,1:NT1,1:NF1)
-      DOUBLE PRECISION TB_TMP(1:NF2,1:NT1,1:NF1)
-      DOUBLE PRECISION TB_FAC(1:NF2,1:NT1,1:NF1)
+      INTEGER, INTENT(IN) :: NQ_OM2, NF1, NF2 , NT1
+      INTEGER, INTENT(IN) :: NCONF , NCONFM
+      DOUBLE PRECISION, INTENT(IN) ::  SEUIL
+      INTEGER, INTENT(IN) :: LBUF  , DIMBUF
+      INTEGER, INTENT(IN) :: F_POIN(DIMBUF), T_POIN(DIMBUF)
+      DOUBLE PRECISION, INTENT(IN) ::  F_COEF(DIMBUF), F_PROJ(DIMBUF),
+     &                                TB_SCA(DIMBUF)
+      INTEGER, INTENT(IN) :: K_IF1 (NF1)
+      INTEGER, INTENT(IN) :: K_1P  (NT1,NF1), K_1M(NT1,NF1)
+      INTEGER, INTENT(IN) :: K_IF2 (NF2,NT1,NF1),
+     &                       K_IF3 (NF2,NT1,NF1),
+     &        K_1P2P(NF2,NT1,NF1), K_1P2M(NF2,NT1,NF1),
+     &        K_1P3P(NF2,NT1,NF1), K_1P3M(NF2,NT1,NF1),
+     &        K_1M2P(NF2,NT1,NF1), K_1M2M(NF2,NT1,NF1),
+     &        K_1M3P(NF2,NT1,NF1), K_1M3M(NF2,NT1,NF1)
+      INTEGER, INTENT(IN) :: IDCONF(NCONFM,3)
+      DOUBLE PRECISION, INTENT(IN) :: TB_V14(NF1)
+      DOUBLE PRECISION, INTENT(IN) :: TB_V24(NF2,NT1,NF1),
+     &                                TB_V34(NF2,NT1,NF1),
+     &                                TB_TPM(NF2,NT1,NF1),
+     &                                TB_TMP(NF2,NT1,NF1),
+     &                                TB_FAC(NF2,NT1,NF1)
+      INTEGER, INTENT(IN)            :: LIFBOR(NPTFR)
+      DOUBLE PRECISION, INTENT(IN)   :: FBOR(NPTFR,NPLAN,NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ISITS,IFF,IP,JP,K,NVENT,IFCAR,MF1,MF2,MFMAX,IDT
+      INTEGER IPTFR
       DOUBLE PRECISION AUX1,AUX2,AUX3,AUX4,COEF
       DOUBLE PRECISION FM1,FM2,TDEB,TFIN,VITVEN
-      DOUBLE PRECISION VITMIN,HM0,HM0MAX,DTN,SUME,AUXI,USMIN
+      DOUBLE PRECISION VITMIN,HM0,HM0MAX,DTN,SOMME,AUXI,USMIN
 !                              MDIA, HERE HARDCODED
       DOUBLE PRECISION  XCCMDI(4)
 !
       LOGICAL TROUVE(3)
+!
+      DOUBLE PRECISION  CPHAS , SEUILF
+!
+      CHARACTER(LEN=8) FMTVEN
 !
 !-----------------------------------------------------------------------
 !
@@ -364,8 +405,10 @@
 !       0.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !       -----------------------------------------------
 !
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
         CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
-        WRITE(6,*)'VALEUR DE F = ',F(10,2,1)
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
+        WRITE(LU,*) 'VALUE OF F = ',F(10,2,1)
 !
 !       0.2 COMPUTES THE CORRECTION COEFFICIENT ON THE SPECTRUM
 !       -------------------------------------------------------
@@ -394,6 +437,11 @@
 !     CONDITIONS AT THE START OF THE TIME STEP TO THE END OF THE TIME
 !     STEP. (THIS IS BECAUSE ARRAYS TWNEW, USNEW AND Z0NEW ARE WORKING
 !     ARRAYS USED IN DUMP2D BETWEEN 2 CALLS TO SEMIMP).
+!
+!     QUESTION JMH 16/09/2014 : WHAT IF VENT=.FALSE. AND USNEW USED
+!     IN BETWEEN ???? IT WOULD BE SAFER TO HAVE USOLD AND USNEW
+!     WITH THIS NAME AND ONLY USED FOR THIS...
+!
 !     ----------------------------------------------------------------
 !
       IF(VENT.AND.VENSTA) THEN
@@ -435,21 +483,27 @@
           IF(NOMVEB(1:1).NE.' '.OR.NOMVEF(1:1).NE.' ') THEN
             IF(NOMVEF(1:1).NE.' ') THEN
               NVENT=NVEF
+              FMTVEN=FMTVEF
             ELSE
               NVENT=NVEB
+              FMTVEN=FMTVEB
             ENDIF
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE NOUDON'
             CALL NOUDON(VENTX,NAMEWX,
      &                        'WIND ALONG X    M/S             ',2,
      &                  VENTY,NAMEWY,
      &                        'WIND ALONG Y    M/S             ',2,
      &                  VENTY,'????????????????????????????????',
      &                        '????????????????????????????????',0,
-     &                  MESH%X%R,MESH%Y%R,NPOIN2,
-     &                  NVENT,BINVEN,NBOR,NPTFR,TFIN,DDC,TV1,TV2,
+     &                  X, Y, NPOIN2,
+     &                  NVENT,FMTVEN,NBOR,NPTFR,TFIN,DDC,TV1,TV2,
      &                  U1,U2,V1,V2,V1,V2,INDIC,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
           ELSE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN(VENTX,VENTY,X,Y,NPOIN2,TFIN,DDC,VX_CTE,VY_CTE)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE ANAVEN'
           ENDIF
 !
 !         2.2 COMPUTES THE WIND DIRECTION
@@ -467,14 +521,20 @@
 !         2.3 COMPUTES THE FRICTION VELOCITIES AND ROUGHNESS LENGTHS
 !         ------------------------------------------------------------
 !
-          IF (SVENT.GE.2.OR.(LVENT.EQ.1.AND.SVENT.NE.1).OR.
-     &                                    (SMOUT.EQ.2.AND.SVENT.NE.1))
-     &                    CALL USTAR2( USNEW , VENTX , VENTY , NPOIN2)
+          IF(SVENT.GE.2.OR.(LVENT.EQ.1.AND.SVENT.NE.1).OR.
+     &        (SMOUT.EQ.2.AND.SVENT.NE.1)) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE USTAR2'
+            CALL USTAR2( USNEW , VENTX , VENTY , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE USTAR2'
+          ENDIF
+!
         ENDIF
 !
         IF(VENT.AND.SVENT.EQ.1) THEN
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE USTAR1'
           CALL USTAR1(USNEW,Z0NEW,TAUWAV,VENTX,VENTY,
      &                CDRAG,ALPHA,XKAPPA,ZVENT,GRAVIT,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE USTAR1'
         ENDIF
 !
 !
@@ -484,20 +544,45 @@
 !       3.1 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !       -----------------------------------------------
 !
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
         CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+        IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
+!
+        IF (CBAJ.EQ.0) THEN
 !
 !       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       -----------------------------------------------
 !
-        CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2,
-     &              TAUX1,TAUX2)
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
+           CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
 !
 !       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
 !       -------------------------------------------------
-        CALL KMOYEN
-     &( XKMOY , XK    , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN ,
-     &  NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYEN'
+           CALL KMOYEN (XKMOY, XK , F, FREQ, DFREQ , TAILF, NF,
+     &          NPLAN, NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYEN'
+        ELSEIF (CBAJ.EQ.1) THEN
 !
+!       3.2 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
+!       -----------------------------------------------
+!
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
+           CALL FREM01 (FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
+!
+!       3.3 COMPUTES THE MEAN WAVE NUMBER OF THE SPECTRUM
+!       -------------------------------------------------
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE KMOYE2'
+           CALL KMOYE2(XKMOY, XK, F, FREQ, DFREQ, TAILF, NF, NPLAN ,
+     &          NPOIN2, TAUX1 , TAUX2 , TAUX3 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE KMOYE2'
+         ELSE
+           WRITE(LU,*) 'UNKNOWN VALUE OF BAJ:',CBAJ
+           CALL PLANTE(1)
+           STOP
+         ENDIF
 !
 !       4. COMPUTES THE CONTRIBUTIONS OF THE SOURCE TERMS FOR GENERATION,
 !          WHITECAPPING AND INTERACTIONS BETWEEN QUADRUPLETS
@@ -519,25 +604,33 @@
 !
         IF(VENT) THEN
           IF(SVENT.EQ.1) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1'
             CALL QWIND1
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
      &  TWNEW , Z0OLD , Z0NEW , TETA  , ROAIR , ROEAU , BETAM , XKAPPA,
      &  DECAL , GRAVIT, NF    , NPLAN , NPOIN2, CIMPLI, TOLD  , TNEW  ,
      &  TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
             CALL STRESS
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW , FREQ  , DFREQ ,
      &  TETA  , SINTET, COSTET, ROAIR , ROEAU , XKAPPA, BETAM , DECAL ,
      &  GRAVIT, NPOIN2, NPLAN , NF    , TAUX1 , TAUX2 , TAUX3 )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS'
           ELSEIF(SVENT.EQ.2) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND2'
             CALL QWIND2
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
      &  TWNEW , TETA  , ROAIR , ROEAU , NF    , NPLAN , NPOIN2,
      &  CIMPLI, T3_01%R,T3_02%R )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND2'
           ELSEIF(SVENT.EQ.3) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND3'
             CALL QWIND3
      &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , TETA  , GRAVIT, NF    , NPLAN , NPOIN2, CIMPLI, COEFWD,
+     &  TWNEW , TETA  , NF    , NPLAN , NPOIN2, CIMPLI, COEFWD,
      &  COEFWE, COEFWF, COEFWH, TAUX1 , TAUX2 , TAUX3 , TAUX4 )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND3'
 !
           ENDIF
 !
@@ -545,9 +638,11 @@
 !       """""""""""""""""""""""""""""""""""""""
 !
           IF(LVENT.EQ.1) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWINDL'
             CALL QWINDL(TSTOT,FREQ,USOLD,USNEW,TWOLD,TWNEW,TETA,
      &                  NF,NPLAN,NPOIN2,CIMPLI,T3_01%R,T3_02%R,
      &                  TAUX5,TAUX6)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWINDL'
           ENDIF
 !
         ELSE
@@ -557,19 +652,54 @@
           ENDDO
 !
         ENDIF
+
+        IF (CBAJ.EQ.1) THEN
+! Calculation pf mean frequency fmean_WS put in the  tabular TAUX7
+           SEUILF = 1.D-20
+           DO IP=1,NPOIN2
+              TAUX1(IP) = 0.0D0
+              TAUX2(IP) = 0.0D0
+           ENDDO
 !
+           DO IFF=1,NF
+              AUX3=DEUPI/DBLE(NPLAN)*DFREQ(IFF)
+              AUX4=AUX3/FREQ(IFF)
+              DO JP=1,NPLAN
+                 DO IP=1,NPOIN2
+                    CPHAS=DEUPI*FREQ(IFF)/XK(IP,IFF)
+                    AUXI=28.0D0/CPHAS*USNEW(IP)*COS(TETA(JP)-TWNEW(IP))
+                    IF ((TSTOT(IP,JP,IFF).GT.0).OR.(AUXI.GE.1.0D0)) THEN
+                       TAUX1(IP) = TAUX1(IP) + F(IP,JP,IFF)*AUX3
+                       TAUX2(IP) = TAUX2(IP) + F(IP,JP,IFF)*AUX4
+                    ENDIF
+                 ENDDO
+              ENDDO
+           ENDDO
+!
+           DO IP=1,NPOIN2
+              IF (TAUX1(IP).LT.SEUILF) THEN
+                 TAUX7(IP) = SEUILF
+              ELSE
+                 TAUX7(IP) = TAUX1(IP)/TAUX2(IP)
+              ENDIF
+           ENDDO
+        ENDIF
+
 !       4.3 NON-LINEAR INTERACTIONS BETWEEN QUADRUPLETS
 !       -----------------------------------------------
 !
         IF(STRIF.EQ.1) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN1'
           CALL QNLIN1(TSTOT,TSDER,IANGNL,COEFNL,NF,NPLAN,F1,RAISF,
      &                TAILF,PROINF,NPOIN2,F,DEPTH,XKMOY,TAUX1,TAUX2,
      &                TAUX3,TAUX4,TAUX5,TAUX6)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN1'
 !
         ELSEIF (STRIF.EQ.2) THEN
 !
 !         sets XCCMDI values for MDIA method
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN2'
           XCCMDI(1)=8.360D7
           XCCMDI(2)=7.280D7
           XCCMDI(3)=3.340D7
@@ -580,19 +710,23 @@
 !         alls MDIA method
           DO K=1,MDIA
             CALL QNLIN2
-     &( TSTOT , TSDER , IANMDI(1,1,K) , COEMDI(1,K) , NF    , NPLAN,
+     &( TSTOT , TSDER , IANMDI((K-1)*NPLAN*16+1:K*NPLAN*16) ,
+     &  COEMDI((K-1)*32+1:K*32) , NF    , NPLAN,
      &  F1    , RAISF , TAILF , PROINF, NPOIN2, F   , DEPTH , XKMOY ,
      &  TAUX1 , TAUX2 , XCCMDI(K))
           ENDDO
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN2'
 !....calls GQM method
         ELSEIF (STRIF.EQ.3) THEN
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN3'
           CALL QNLIN3
-     &( TSTOT , TSDER , F     , NPOIN2, FREQ  , TETA  , NPLAN , NF    ,
-     &  RAISF , TAILF , SEUIL , TAUX1 , LBUF  , DIMBUF, F_POIN, F_COEF,
-     &  F_PROJ, T_POIN, TB_SCA, NQ_TE1, NQ_OM2, NF1   , NT1   , DFREQ ,
+     &( TSTOT , TSDER , F     , NPOIN2, NPLAN , NF    ,
+     &  RAISF , SEUIL , TAUX1 , LBUF  , DIMBUF, F_POIN, F_COEF,
+     &  F_PROJ, T_POIN, TB_SCA, NQ_OM2, NF1   , NT1   ,
      &  K_IF1 , K_IF2 , K_IF3 , TB_V14, TB_V24, TB_V34, K_1P  , K_1M  ,
      &  K_1P2P, K_1P3M, K_1P2M, K_1P3P, K_1M2P, K_1M3M, K_1M2M, K_1M3P,
      &  TB_TPM, TB_TMP, TB_FAC, NCONF , NCONFM, IDCONF)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN3'
 !GM Fin
         ENDIF
 !
@@ -601,25 +735,38 @@
 !
         IF(SMOUT.EQ.1) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT1'
           CALL QMOUT1
      &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
      &  PROINF, CMOUT1, CMOUT2, NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT1'
 !
         ELSEIF(SMOUT.EQ.2) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QMOUT2'
           CALL QMOUT2
      &( TSTOT , TSDER , F     , XK    , VARIAN, FREQ  , FMOY  , XKMOY ,
      &  USOLD , USNEW , DEPTH , PROINF, CMOUT3, CMOUT4, CMOUT5, CMOUT6,
      &  NF    , NPLAN , NPOIN2, CIMPLI, TAUX1 , TAUX2 , TAUX5 , TAUX6 )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QMOUT2'
 !
         ENDIF
 !
 !       4.5 BOTTOM FRICTION DISSIPATION
 !       -------------------------------
 !
-        IF(SFROT.EQ.1.AND..NOT.PROINF) CALL QFROT1
+        IF(SFROT.EQ.1.AND..NOT.PROINF) THEN
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QFROT1'
+           CALL QFROT1
      &( TSTOT , TSDER , F     , XK    , DEPTH , CFROT1, GRAVIT, NF    ,
      &  NPLAN , NPOIN2, TAUX1 )
+           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QFROT1'
+        ELSEIF(SFROT.NE.0) THEN
+          WRITE(LU,*) 'OPTION FOR BOTTOM FRICTION DISSIPATION'
+          WRITE(LU,*) 'UNKNOWN: SFROT=',SFROT
+          CALL PLANTE(1)
+          STOP
+        ENDIF
 !
 !       5. UPDATES THE SPECTRUM - TAKES THE SOURCE TERMS INTO ACCOUNT
 !         (GENERATION, WHITECAPPING AND QUADRUPLET INTERACTIONS)
@@ -630,7 +777,7 @@
 !                       IN THE LOOP TO HAVE DF_LIM(NPOIN2) INSTEAD
 !                       OF DF_LIM(NPOIN2,NF)
 !
-!
+! if nf is growing, inverse if limit and loop on nf
         DO IFF=1,NF
 !         LIMITING FACTOR TAKEN FROM WAM-CYCLE 4
           IF(LIMIT.EQ.1) THEN
@@ -647,6 +794,17 @@
             DO IP=1,NPOIN2
               DF_LIM(IP)=AUXI*MAX(USNEW(IP),USMIN)
             ENDDO
+!
+!           LIMITING FACTOR FROM LAUGEL ou BAJ
+!
+          ELSEIF (LIMIT.EQ.3) THEN
+            COEF=3.0D-7*GRAVIT*DTSI
+            AUXI=COEF/FREQ(IFF)**4
+            USMIN=GRAVIT*5.6D-3/FREQ(IFF)
+            DO IP=1,NPOIN2
+              DF_LIM(IP)=AUXI*MAX(USNEW(IP),USMIN)*TAUX7(IP)
+            ENDDO
+!
           ELSEIF(LIMIT.NE.0) THEN
             WRITE(LU,*) 'UNKNOWN LIMITING FACTOR:',LIMIT
             CALL PLANTE(1)
@@ -681,70 +839,74 @@
 !       6.1 COMPUTES THE MEAN FREQUENCY OF THE SPECTRUM
 !       ----------------------------------------------
 !
-          CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2,
-     &              TAUX1,TAUX2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
+          CALL FREMOY(FMOY,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
 !
           AUX1=GRAVIT/(7.D0*DEUPI*FREQ(1))
           AUX2=2.5D0/FREQ(1)
           AUX3=1.D0/LOG10(RAISF)
 !
-          DO IP=1,NPOIN2
+!     IF CBAJ and loop inversed 6.2 and 6.3 written twice with a different formula for FM2
+          IF(CBAJ.EQ.0) THEN
+             DO IP=1,NPOIN2
 !
 !       6.2 COMPUTES THE LAST FREQUENCY OF THE DISCRETISED SPECTRUM.
 !           THIS FREQUENCY IS THE MAXIMUM OF (FM1=4.*FPM ; FM2=2.5*FMOY).
 !           ITS INDEX IS MFMAX.
 !       -------------------------------------------------------------
 !
-            FM1 =AUX1/MAX(USNEW(IP),1.D-90)
-            FM2 =AUX2*FMOY(IP)
-            MF1=INT(AUX3*LOG10(FM1)+1.D0)
-            MF2=INT(AUX3*LOG10(FM2)+1.D0)
-            MFMAX=MIN(MAX(MF1,MF2),NF)
+                FM1 =AUX1/MAX(USNEW(IP),1.D-90)
+                FM2 =AUX2*FMOY(IP)
+                MF1=INT(AUX3*LOG10(FM1)+1.D0)
+                MF2=INT(AUX3*LOG10(FM2)+1.D0)
+                MFMAX=MAX(MIN(MAX(MF1,MF2),NF),1)
 !
 !       6.3 MODIFIES THE HIGH FREQUENCY PART OF THE SPECTRUM
 !           A DECREASE IN F**(-TAILF) IS IMPOSED BEYOND
 !           FREQ(MFMAX).  (TAILF=5 IN WAM-CYCLE 4)
 !       -------------------------------------------------------------
 !
-            DO IFF=MFMAX+1,NF
-              AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
-              DO JP=1,NPLAN
-                F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
-              ENDDO
-            ENDDO
+                DO IFF=MFMAX+1,NF
+                   AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
+                   DO JP=1,NPLAN
+                      F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
+                   ENDDO
+                ENDDO
+             ENDDO
+
+          ELSE
+             DO IP=1,NPOIN2
+                FM1 =AUX1/MAX(USNEW(IP),1.D-90)
+                FM2 =AUX2*TAUX7(IP)
+                MF1=INT(AUX3*LOG10(FM1)+1.D0)
+                MF2=INT(AUX3*LOG10(FM2)+1.D0)
+                MFMAX=MIN(MAX(MF1,MF2),NF)
+                DO IFF=MFMAX+1,NF
+                   AUX4=(FREQ(MFMAX)/FREQ(IFF))**TAILF
+                   DO JP=1,NPLAN
+                      F(IP,JP,IFF)=AUX4*F(IP,JP,MFMAX)
+                   ENDDO
+                ENDDO
 !
-          ENDDO
+             ENDDO
+          ENDIF
         ELSEIF(DIAGHF.GE.2) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'OPTION POUR LA QUEUE DIAGNOSTIQUE'
-            WRITE(LU,*) 'INCONNUE : DIAGHF=',DIAGHF
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'OPTION FOR DIAGNOSTIC TAIL'
-            WRITE(LU,*) 'UNKNOWN: DIAGHF=',DIAGHF
-          ENDIF
+          WRITE(LU,*) 'OPTION FOR DIAGNOSTIC TAIL'
+          WRITE(LU,*) 'UNKNOWN: DIAGHF=',DIAGHF
           CALL PLANTE(1)
           STOP
         ENDIF
 !
 !
-!======================================================================
-!VBA PRIS EN COMPTE VEGETATION
-!======================================================================
-        CALL QVEG1
-     &( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
-     &  XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
-!       WRITE(6,*)'LA VALEUR DE TSDER EN SORTIE = ', TSDER(10,2,1)
-!
-!
-!======================================================================
-!VBA FIN PRISE EN COMTPE DE VEGETATION
-!======================================================================
-!
 !       7. TAKES THE BREAKING SOURCE TERM INTO ACCOUNT
 !       =================================================
 !
-        IF((SBREK.GT.0.OR.STRIA.GT.0).AND..NOT.PROINF) THEN
+!        IF((SBREK.GT.0.OR.STRIA.GT.0).AND..NOT.PROINF) THEN
+!VB mofid
+        IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION.OR.POROUS).AND.
+     &     .NOT.PROINF).OR.SDSCU.EQ.2) THEN
+!VB fin modif
 !
 !         7.1 COMPUTES A REPRESENTATIVE FREQUENCY
 !         ------------------------------------------
@@ -755,61 +917,71 @@
             IF (SBREK.GE.4) IFCAR = IFRIH
 !
             GOTO (751,752,753,754,755,756), IFCAR
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FREQUENCE DE HOULE NON PREVUE......IFCAR=',
+            WRITE(LU,*) 'WAVE FREQUENCY NOT EXPECTED......IFCAR=',
      &                     IFCAR
-            ELSE
-              WRITE(LU,*) 'WAVE FREQUENCY NOT EXPECTED......IFCAR=',
-     &                     IFCAR
-            ENDIF
             GOTO 759
 !
 !           MEAN FREQUENCY FMOY
 !           - - - - - - - - - - - -
 !
   751       CONTINUE
-            DO IP=1,NPOIN2
-              TAUX3(IP)=FMOY(IP)
-            ENDDO
+            IF (CBAJ.EQ.1) THEN
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
+              CALL FREMOY(TAUX3, F, FREQ, DFREQ, TAILF, NF, NPLAN,
+     &              NPOIN2 )
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+            ELSE
+              DO IP=1,NPOIN2
+                TAUX3(IP)=FMOY(IP)
+              ENDDO
+            ENDIF
             GOTO 759
 !
 !           MEAN FREQUENCY F01
 !           - - - - - - - - - - -
   752       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM01'
             CALL FREM01
-     &( TAUX3 , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2,
-     &  TAUX1 , TAUX2 )
+     &( TAUX3 , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM01'
             GOTO 759
 !
 !           MEAN FREQUENCY F02
 !           - - - - - - - - - - -
   753       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREM02'
             CALL FREM02
-     &( TAUX3 , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2,
-     &  TAUX1 , TAUX2 )
+     &( TAUX3 , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREM02'
             GOTO 759
 !
 !           PEAK FREQUENCY (DISCRETE FREQUENCY WITH MAX VARIANCE)
 !           - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   754       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREPIC'
             CALL FREPIC
-     &( TAUX3 , F     , FREQ  , NF    , NPLAN , NPOIN2, TAUX1 , TAUX2 )
+     &( TAUX3 , F     , FREQ  , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREPIC'
             GOTO 759
 !
 !           PEAK FREQUENCY (READ WITH EXPONENT 5)
 !           - - - - - - - - - - - - - - - - - - - - - - - - - -
   755       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FPREAD'
             CALL FPREAD
      &( TAUX3 , F     , FREQ  , DFREQ , NF    , NPLAN , NPOIN2, 5.D0  ,
-     &  TAILF , TAUX1 , TAUX2 )
+     &  TAILF )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FPREAD'
             GOTO 759
 !
 !           PEAK FREQUENCY (READ WITH EXPONENT 8)
 !           - - - - - - - - - - - - - - - - - - - - - - - - - -
   756       CONTINUE
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FPREAD'
             CALL FPREAD
      &( TAUX3 , F     , FREQ  , DFREQ , NF    , NPLAN , NPOIN2, 8.D0  ,
-     &  TAILF , TAUX1 , TAUX2 )
+     &  TAILF)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FPREAD'
 !
   759       CONTINUE
 !
@@ -817,10 +989,10 @@
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =
-          SUME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
-          DTN=DTSI/SUME
+        SOMME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
+        DTN=DTSI/SOMME
 !
-          DO 782 IDT=1,NDTBRK
+        DO 782 IDT=1,NDTBRK
 !         7.2 INITIALISES THE ARRAYS FOR THE SOURCE-TERMS
 !         ----------------------------------------------------
           DO IFF=1,NF
@@ -834,7 +1006,9 @@
 !         7.3 COMPUTES THE TOTAL VARIANCE OF THE SPECTRUM
 !         --------------------------------------------
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE TOTNRJ'
           CALL TOTNRJ(VARIAN,F,FREQ,DFREQ,TAILF,NF,NPLAN,NPOIN2)
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE TOTNRJ'
 !
 !
 !         7.4 COMPUTES THE WAVE BREAKING CONTRIBUTION
@@ -848,10 +1022,7 @@
           CALL QVEG1
      &( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
      &  XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
-!          CALL QBREK1
-!     &( TSTOT , TSDER , F     , TAUX3 , VARIAN, DEPTH , ALFABJ, GAMBJ1,
-!     &  GAMBJ2, IQBBJ , IHMBJ , NF    , NPLAN , NPOIN2, BETA )
-        WRITE(6,*) 'XKMOT en sortie=',XKMOY(10)
+        WRITE(LU,*) 'XKMOT in outputs=',XKMOY(10)
 !
 !
 !         7.4.2 BREAKING ACCORDING TO THORNTON AND GUZA (1983)
@@ -859,9 +1030,11 @@
 !
           ELSEIF(SBREK.EQ.2) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK2'
           CALL QBREK2
-     &( TSTOT , TSDER , F     , TAUX3 , VARIAN, DEPTH , BORETG, GAMATG,
+     &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , BORETG, GAMATG,
      &  IWHTG , NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK2'
 !
 !
 !         7.4.3 BREAKING ACCORDING TO ROELVINK (1993)
@@ -869,9 +1042,11 @@
 !
           ELSEIF(SBREK.EQ.3) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK3'
           CALL QBREK3
-     &( TSTOT , TSDER , F     , TAUX3 , VARIAN, DEPTH , ALFARO, GAMARO,
+     &( TSTOT , F     , TAUX3 , VARIAN, DEPTH , ALFARO, GAMARO,
      &  GAM2RO, IEXPRO, IDISRO, NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK3'
 !
 !
 !         7.4.4 BREAKING ACCORDING TO IZUMIYA AND HORIKAWA (1984)
@@ -879,17 +1054,15 @@
 !
           ELSEIF(SBREK.EQ.4) THEN
 !
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QBREK4'
           CALL QBREK4
-     &( TSTOT , TSDER , F     ,TAUX3,VARIAN,DEPTH,BETAIH,EM2SIH,
+     &( TSTOT , F     ,TAUX3,VARIAN,DEPTH,BETAIH,EM2SIH,
      &  GRAVIT, NF    , NPLAN , NPOIN2, BETA )
+          IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QBREK4'
 !
           ELSEIF(SBREK.NE.0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'TYPE DE DEFERLEMENT NON IMPLANTE : ',SBREK
-            ELSE
-              WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
+            WRITE(LU,*) 'BREAKING FORMULATION NOT PROGRAMMED: ',
      &                     SBREK
-            ENDIF
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -897,21 +1070,63 @@
 !       7.5 NON-LINEAR INTERACTIONS BETWEEN FREQUENCY TRIPLETS
 !       -----------------------------------------------------------
           IF(STRIA.EQ.1) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
             CALL FREMOY
-     &( FMOY  , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2,
-     &  TAUX1 , TAUX2 )
+     &( FMOY  , F     , FREQ  , DFREQ , TAILF , NF    , NPLAN , NPOIN2)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
             CALL QTRIA1
      &( F     , XK    , FREQ  , DEPTH , RAISF , ALFLTA, RFMLTA,
-     &  NF    , NPLAN , NPOIN2, TSTOT , TSDER , VARIAN, FMOY  )
+     &  NF    , NPLAN , NPOIN2, TSTOT , VARIAN, FMOY  )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
 !
-        ELSEIF(STRIA.EQ.2) THEN
+          ELSEIF(STRIA.EQ.2) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA2'
             CALL QTRIA2
      &( F     , XK    , FREQ  , DFREQ , DEPTH , TETA  , SINTET, COSTET ,
      &  KSPB  , BDISPB, BDSSPB, RAISF , NF    , NPLAN , NPOIN2 ,
-     &  NBD   , QINDI , TSTOT , TSDER )
-        ENDIF
+     &  NBD   , QINDI , TSTOT )
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA2'
+          ENDIF
 !
-!         7.5 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
+!
+!         7.6 WAVE BLOCKING DISSIPATION
+!         -----------------------------
+          IF(SDSCU.EQ.2) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QDSCUR'
+            CALL QDSCUR
+     &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
+     &  DEPTH , PROINF, CDSCUR, CMOUT4, NF    , NPLAN , NPOIN2, CIMPLI,
+     &  TAUX2 ,T3_01%R,T3_02%R)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QDSCUR'
+          ENDIF
+!
+!======================================================================
+!         7.7 VEGETATION
+!VBA PRISE EN COMPTE VEGETATION
+!======================================================================
+!
+        CALL QVEG1
+     &( TSTOT , TSDER , F , VARIAN , DEPTH, FMOY ,
+     &  XKMOY , NF    , NPLAN  , NPOIN2   , BETA  )
+!======================================================================
+!         4.6 POROUS MEDIA
+!TF PRISE EN COMPTE POROSITE
+!======================================================================
+!
+          IF(POROUS) THEN
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QPOROS'
+            CALL QPOROS( TSTOT , TSDER , F , CG, LT,
+     &                   NF    , NPLAN  , NPOIN2, AMORP)
+            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QPOROS'
+          ENDIF
+!
+!======================================================================
+!VBA PRISE EN COMPTE VEGETATION
+!======================================================================
+!
+!
+!         7.9 UPDATES THE SPECTRUM - TAKES THE BREAKING SOURCE TERM
 !             INTO ACCOUNT (EXPLICIT EULER SCHEME)
 !         ---------------------------------------------------------
 !
@@ -940,6 +1155,23 @@
           ENDDO
         ENDIF
 !
+!======================================================================
+!        9 IGNORE BOUNDARY CONDITIONS ON IMPOSED BOUNDARIES
+!======================================================================
+! ALONG THE IMPOSED BOUNDARIES, REWRITE THE CORRECT SPECTRUM
+! IF THE SOURCE TERMS SHOULD NOT BE TAKEN INTO ACCOUNT
+!
+        IF(.NOT.SOURCE_ON_BND) THEN
+          DO IPTFR=1,NPTFR
+            IF(LIFBOR(IPTFR).EQ.KENT) THEN
+              DO IFF=1,NF
+                DO IP=1,NPLAN
+                  F(NBOR(IPTFR),IP,IFF)=FBOR(IPTFR,IP,IFF)
+                ENDDO
+              ENDDO
+            ENDIF
+          ENDDO
+        ENDIF
 !
   100 CONTINUE
 !

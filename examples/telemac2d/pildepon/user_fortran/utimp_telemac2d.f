@@ -346,6 +346,7 @@
 !
       ENDIF !SAINT-VENANT VF
 !
+!-----------------------------------------------------------------------
+!
       RETURN
       END SUBROUTINE UTIMP_TELEMAC2D
-

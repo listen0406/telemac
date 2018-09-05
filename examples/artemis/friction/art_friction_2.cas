@@ -12,7 +12,7 @@ RESULTS FILE                ='r2d_friction_2.slf'
 /
 BOUNDARY CONDITIONS FILE    ='geo_friction.cli'
 /
-FORTRAN FILE                = f90_2
+FORTRAN FILE                = f90
 /
 GEOMETRY FILE               ='geo_friction.slf'
 /

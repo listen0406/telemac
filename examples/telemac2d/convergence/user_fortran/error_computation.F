@@ -66,6 +66,8 @@
 !
 !-----------------------------------------------------------------------
 !
+!     See the telemac2d examples convergence for an examples of
+!     error_computation
 !     ALLOCATE ARRAYS TO STORE THE ANALYTICAL SOLUTION VALUES
 !     AND THE NUMERICAL SOLUTION VALUES
 !
@@ -91,7 +93,7 @@
 !       FIND THE ELEMENT OF THE COARSE MESH TO WHICH THE FINE
 !       ELEMENT BELONGS
         JELEM = IELEM
-        DO K=RLEVELS,NLEVEL,-1  
+        DO K=RLEVELS,NLEVEL,-1
           JELEM = CORRESP(JELEM,K)
         ENDDO
 !       GET THE INDEX OF EACH POINT OF THE COARSE ELEMENT
@@ -151,12 +153,12 @@
 !
 !     L IS USER DEFINED FOR THE ERROR COMPUTATION
 !
-      L = 200.D0
-!
-      DO I=1,FINEMESH%NPOIN
-        ANALYTICAL(I) = SIN(2.D0*PI/L*(FINEMESH%X%R(I)-10.D0))
-     &                * SIN(2.D0*PI/L*(FINEMESH%Y%R(I)-10.D0))
-      ENDDO
+      ! Remove the call plante and replace by definition of analytical
+      ! solution
+      WRITE(LU,*) 'ANALYTICAL SOLUTION IS TO BE DEFINED BY THE USER'
+      WRITE(LU,*) 'BY ADDING ERROR_COMPUTATION AS USER_FORTRAN'
+      CALL PLANTE(1)
+      STOP
 !
 !=======================================================================
 ! COMPUTES THE ERROR COMPARED TO AN ANALYTICAL SOLUTION

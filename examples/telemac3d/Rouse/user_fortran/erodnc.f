@@ -74,7 +74,6 @@
 !| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
 !| Z              |-->| NODE COORDINATES
 !| ZREF           |<->| REFERENCE ELEVATION
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -137,8 +136,8 @@
       ELSEIF(S3D_ICQ.EQ.3) THEN
         CALL OS('X=CY    ', X=ZREF, Y=RUGOF, C=0.5D0)
         CALL SUSPENSION_VANRIJN(S3D_DMOY%R(1),TOB,NPOIN2,
-     &                 GRAV,RHO0,S3D_RHOS,1.D-06,1.D-06,
-     &                 S3D_AC,S3D_CREF,ZREF)
+     &                          GRAV,RHO0,S3D_RHOS,1.D-06,1.D-06,
+     &                          S3D_AC,S3D_CREF,ZREF)
       ENDIF
 !
 !     UNITS FOR S3D_CREFG/L, NOT LIKE IN SISYPHE
@@ -213,4 +212,3 @@
 !
       RETURN
       END
-

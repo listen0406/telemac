@@ -52,13 +52,12 @@
           ENDDO
         ENDDO
       ELSE
-! CV: INITIALISATION OF VELOCITIES LIKE IN TELEMAC-2D
-!       CALL OS( 'X=0     ' , X=U )
-        CALL OS( 'X=C     ' , U , U , U , 0.25D0/0.66D0)
-        CALL OS( 'X=0     ' , X=V )
+!       INITIALISATION OF VELOCITIES LIKE IN TELEMAC-2D
+        CALL OS('X=C     ' , X=U, C=0.25D0/0.66D0)
+        CALL OS('X=0     ' , X=V )
       ENDIF
 !
-      CALL OS( 'X=0     ' , X=W )
+      CALL OS('X=0     ' , X=W)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,42 +1,40 @@
-!                       *****************
-                        SUBROUTINE CORFON
-!                       *****************
+!                    *****************
+                     SUBROUTINE CORFON
+!                    *****************
+!
 !
 !***********************************************************************
-! PROGICIEL : TELEMAC-2D 5.0          01/03/90    J-M HERVOUET
+! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!  USER SUBROUTINE CORFON
+!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!  FUNCTION  : MODIFICATION OF THE BOTTOM TOPOGRAPHY
+!warning  USER SUBROUTINE
 !
+!history  J-M HERVOUET (LNHE)
+!+        01/03/1990
+!+        V5P2
+!+
 !
-!-----------------------------------------------------------------------
-!  ARGUMENTS USED IN THE EXAMPLE
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |      ZF        |<-->| FOND A MODIFIER.
-! |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
-! |      A         |<-- | MATRICE
-! |      T1,2      | -->| TABLEAUX DE TRAVAIL (DIMENSION NPOIN)
-! |      W1        | -->| TABLEAU DE TRAVAIL (DIMENSION 3 * NELEM)
-! |      NPOIN     | -->| NOMBRE DE POINTS DU MAILLAGE.
-! |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
-! |      LISFON    | -->| NOMBRE DE LISSAGES DU FOND.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_SPECIAL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -91,9 +89,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  MODIFICATION DU FOND DE CERTAINS POINTS DE LA FRONTIERE
-!
-!  LISSAGES EVENTUELS DU FOND
+!  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
       IF(LISFON.GT.0) THEN
 !
@@ -105,33 +101,17 @@
 !
 !-----------------------------------------------------------------------
 !
-!      IF(LNG.EQ.1) THEN
-!        IF(LISFON.EQ.0) THEN
-!          WRITE(LU,*)
-!          WRITE(LU,*) 'CORFON (TELEMAC2D) : PAS DE MODIFICATION DU FOND'
-!          WRITE(LU,*)
-!        ELSE
-!          WRITE(LU,*)
-!          WRITE(LU,*) 'CORFON (TELEMAC2D) : ',LISFON,' LISSAGES DU FOND'
-!          WRITE(LU,*)
-!        ENDIF
-!      ENDIF
-!      IF(LNG.EQ.2) THEN
-!        IF(LISFON.EQ.0) THEN
-!          WRITE(LU,*)
-!          WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
-!          WRITE(LU,*)
-!        ELSE
-!          WRITE(LU,*)
-!          WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
-!          WRITE(LU,*)
-!        ENDIF
-!      ENDIF
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
+      ENDIF
 !
 !-----------------------------------------------------------------------
-!
-! Debut CR
-!
 !
       IF ((AT.GE.30000.D0) .AND. (AT.LE.31315.D0)) THEN
         DO BOUCLECR6=1,NBATHYCR6
@@ -156,8 +136,5 @@
      &                                               FONDCR7(BOUCLECR7)
         ENDDO
       ENDIF
-!
-! Fin CR
       RETURN
       END
-

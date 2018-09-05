@@ -69,14 +69,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL LEO,DEJA
+      LOGICAL LEO
 !
       INTEGER LTT,I,IPLAN,I3
       INTEGER NODE,N
       DOUBLE PRECISION DELTAZ,U_0,U_1,V_0,V_1,C_0,C_1,XMAX
       DOUBLE PRECISION ULOG,AUX
 !
-      DATA DEJA/.FALSE./
+      LOGICAL :: DEJA = .FALSE.
 !
       INTRINSIC SQRT,MAX
 !
@@ -119,7 +119,6 @@
         IF(SORG2D(35)) CALL OS('X=Y     ',X=MAXZ ,Y=ZF)
         IF(SORG2D(36)) CALL OS('X=C     ',X=TMAXZ,C=AT)
 !
-!     ENDIF FOR : IF(LT.GE.GRADEB) THEN
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -132,7 +131,8 @@
 !
       LEO=.FALSE.
       LTT=(LT/GRAPRD)*GRAPRD
-      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.(LT.GE.GRADEB.OR.LT.EQ.0)) THEN
+      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.
+     &   (LT.GE.GRADEB.OR.LT.EQ.0)) THEN
         LEO=.TRUE.
       ENDIF
 !
@@ -277,11 +277,15 @@
 ! FIRST TIMESTEP : SETS HERE TO 0 IF LT=0
 !=======================================================================
 !
-!      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=S3D_EPAI)
-      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0)
-     &   CALL OS( 'X=0     ' , X=S3D_FLUER)
-      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0)
-     &   CALL OS( 'X=0     ' , X=S3D_FLUDP)
+!     IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) THEN
+!       CALL OS( 'X=0     ' , X=S3D_EPAI)
+!     ENDIF
+      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) THEN
+        CALL OS( 'X=0     ' , X=S3D_FLUER)
+      ENDIF
+      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) THEN
+        CALL OS( 'X=0     ' , X=S3D_FLUDP)
+      ENDIF
 !
 !=======================================================================
 ! FRICTION VELOCITY
@@ -382,6 +386,9 @@
 !=======================================================================
 !
 1000  CONTINUE
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
 

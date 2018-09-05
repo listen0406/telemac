@@ -1,48 +1,50 @@
-!                       *******************************
-                        DOUBLE PRECISION FUNCTION TRSCE
-!                       *******************************
+!                    *******************************
+                     DOUBLE PRECISION FUNCTION TRSCE
+!                    *******************************
 !
      &( TIME , I , ITRAC )
 !
 !***********************************************************************
-!  TELEMAC 2D VERSION 5.8   30/08/07   J-M HERVOUET (LNH) 01 30 87 80 18
-!
+! TELEMAC2D   V6P2                                   07/10/2011
 !***********************************************************************
 !
-! FONCTION  : DONNE LA VALEUR DU TRACEUR POUR TOUTES LES SOURCES
+!brief    PRESCRIBES THE TRACER VALUES AT THE SOURCES.
+!+                THIS VALUE MAY VARY IN TIME.
 !
-!             PERMET DE FAIRE VARIER LA VALEUR AUX SOURCES EN FONCTION
-!             DU TEMPS.
+!history  J-M HERVOUET (LNHE)
+!+        08/04/2008
+!+        V6P0
+!+
 !
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-! FUNCTION  : GIVES THE PRESCRIBED VALUE OF TRACERS AT THE SOURCES
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!             THIS VALUE MAY VARY IN TIME.
+!history  C. COULET (ARTELIA GROUP)
+!+        07/10/2011
+!+        V6P2
+!+   Modification size FCT and OK due to modification of TRACER
+!+    numbering TRACER is now identified by 2 values (Isource, Itracer)
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   TIME         | -->| TIME
-! |   I            | -->| SOURCE RANK
-! |   TSCE         | -->| ARRAY OF PRESCRIBED VALUES OF THE TRACER
-! |                |    | (READ IN THE PARAMETER FILE)
-! |   ITRAC        | -->| TRACER RANK
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-!  APPELE PAR : BORD
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I              |-->| SOURCE RANK
+!| ITRAC          |-->| TRACER RANK
+!| TIME           |-->| TIME
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D
-!
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: AT,ENTET,NTRAC,TSCE,NREJET,
+     &                                  T2D_FILES,T2DVEF,OKTRSCE
+!
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -52,16 +54,65 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(TIME.GE.1800.D0.AND.TIME.LE.3600.D0) THEN
-        TRSCE = TSCE(I,ITRAC)
-      ELSEIF(TIME.GE.4800.D0.AND.TIME.LE.7200.D0) THEN
-        TRSCE = TSCE(I,ITRAC)
-      ELSE
-        TRSCE = 0.D0
+      CHARACTER(LEN=9) FCT
+      INTEGER IRANK
+!
+!     IF A SOURCE FILE EXISTS, ATTEMPTS TO FIND
+!     THE VALUE IN IT. IF YES, OKTRSCE REMAINS TO .TRUE. FOR NEXT CALLS
+!                      IF  NO, OKTRSCE SET     TO .FALSE.
+!
+      IF(OKTRSCE(I,ITRAC).AND.T2D_FILES(T2DVEF)%NAME(1:1).NE.' ') THEN
+!
+!       FCT WILL BE TR(I,ITRAC) DEPENDING ON I AND ITRAC
+        FCT='TR(      '
+        IRANK=4
+        IF(I.LT.10) THEN
+          WRITE(FCT(IRANK:IRANK),FMT='(I1)') I
+          IRANK=IRANK+1
+          FCT(IRANK:IRANK)=','
+        ELSEIF(I.LT.100) THEN
+          WRITE(FCT(IRANK:IRANK+1),FMT='(I2)') I
+          IRANK=IRANK+2
+          FCT(IRANK:IRANK)=','
+        ELSE
+          WRITE(LU,*) 'TRSCE NOT PROGRAMMED FOR MORE THAN 99 SOURCES'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IRANK=IRANK+1
+        IF(ITRAC.LT.10) THEN
+          WRITE(FCT(IRANK:IRANK),FMT='(I1)') ITRAC
+          IRANK=IRANK+1
+          FCT(IRANK:IRANK)=')'
+        ELSEIF(ITRAC.LT.100) THEN
+          WRITE(FCT(IRANK:IRANK+1),FMT='(I2)') ITRAC
+          IRANK=IRANK+2
+          FCT(IRANK:IRANK)=')'
+        ELSE
+          WRITE(LU,*) 'TRSCE NOT PROGRAMMED FOR MORE THAN 99 TRACERS'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        CALL READ_FIC_SOURCES(TRSCE,FCT,AT,T2D_FILES(T2DVEF)%LU,
+     &                        ENTET,OKTRSCE(I,ITRAC))
+!
+      ENDIF
+!
+!     BEWARE, AN ERROR IN THE SOURCE FILE MAY REMAIN UNNOTICED
+!     BECAUSE WE RESORT HERE TO THE STEERING FILE
+!
+      IF(.NOT.OKTRSCE(I,ITRAC).OR.
+     &   T2D_FILES(T2DVEF)%NAME(1:1).EQ.' ') THEN
+        IF(TIME.GE.1800.D0.AND.TIME.LE.3600.D0) THEN
+          TRSCE = TSCE(I,ITRAC)
+        ELSEIF(TIME.GE.4800.D0.AND.TIME.LE.7200.D0) THEN
+          TRSCE = TSCE(I,ITRAC)
+        ELSE
+          TRSCE = 0.D0
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

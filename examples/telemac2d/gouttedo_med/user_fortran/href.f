@@ -1,45 +1,38 @@
-!                       ***************
-                        SUBROUTINE HREF
-!                       ***************
+!                    ***************
+                     SUBROUTINE HREF
+!                    ***************
+!
 !
 !***********************************************************************
-! PROGICIEL : BIEF 5.0         01/03/90    J-M HERVOUET
+! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!  FONCTION  : CALCUL DE LA HAUTEUR DE REFERENCE POUR LES EQUATIONS
-!              DE BOUSSINESQ
+!brief    COMPUTES THE REFERENCE DEPTH FOR THE BOUSSINESQ
+!+                EQUATIONS. BY DEFAULT THIS IS THE INITIAL DEPTH.
 !
-!              PAR DEFAUT ON PREND LA HAUTEUR INITIALE
+!note     THIS SUBROUTINE CAN BE USER-MODIFIED.
+!+            FOR EXAMPLE IT CAN BE A LINEARISED DEPTH.
+!+            TO GET BACK TO SAINT-VENANT, CAN HAVE H0 = 0.
 !
-!              CE SOUS-PROGRAMME PEUT ETRE MODIFIE
+!history  J-M HERVOUET (LNHE)
+!+        01/03/1990
+!+        V5P2
+!+
 !
-!              ON PEUT METTRE PAR EXEMPLE LA HAUTEUR DE LINEARISATION
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!              SI ON VEUT RETOMBER SUR SAINT-VENANT, ON PEUT METTRE
-!              H0 = 0
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |      H0        |<-- | HAUTEUR DE REFERENCE
-! |      H         | -->| HAUTEUR INITIALE
-! |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
-! |      ZF        | -->| FOND A MODIFIER.
-! |      HAULIN    | -->| PROFONDEUR DE LINEARISATION
-! |      COTINI    | -->| COTE INITIALE
-! |      MESH      | -->| MAILLAGE
-! |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
@@ -57,4 +50,3 @@
 !
       RETURN
       END
-

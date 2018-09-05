@@ -1,61 +1,71 @@
-!                       *****************
-                        SUBROUTINE PREDES
-!                       *****************
+!                    *****************
+                     SUBROUTINE PREDES
+!                    *****************
 !
      &(LLT,AAT,YAGOUT,CODE)
 !
 !***********************************************************************
-! SISYPHE VERSION 6.0                             E. PELTIER    11/09/95
-!                                                 C. LENORMANT
-!                                                 J.-M. HERVOUET
-!
-!
-! JMH 07/12/2009: KS SET TO 0 IF LLT=0
-!
-! COPYRIGHT EDF-DTMPL-SOGREAH-LHF-GRADIENT
+! SISYPHE   V6P2                                   01/07/2012
 !***********************************************************************
 !
-!     FONCTION  : PREPARATION DE VARIABLES QUI SERONT ECRITES SUR
-!                 LE FICHIER DE RESULTATS OU SUR LE LISTING.
+!brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
+!+                THE RESULTS FILE OR TO THE LISTING.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |      LLT       |--> | LOCAL LT (MAY BE LT-1+PERCOU)
-! |      AAT       |--> | CURRENT TIME (FOR BUILDING SOLUTIONS)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  E. PELTIER; C. LENORMANT; J.-M. HERVOUET
+!+        11/09/1995
+!+
+!+
 !
-!     - PROGRAMME APPELANT : SISYPH
-!     - SOUS-PROGRAMMES APPELES : OVD,OV
+!history  JMH
+!+        07/12/2009
+!+        V6P0
+!+   KS SET TO 0 IF LLT=0
 !
-!***********************************************************************
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!history  P. TASSI (EDF)
+!+        01/07/2012
+!+        V6P2
+!+   Bug correction discharge along y
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AAT            |-->| CURRENT TIME (FOR BUILDING SOLUTIONS)
+!| CODE           |-->| NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
+!| LLT            |-->| LOCAL LT (MAY BE LT-1+PERCOU)
+!| YAGOUT         |-->| LOGICAL: IF YES GRAPHIC OUTPUT ANYWAY
+!|                |   | (STEERED BY T2D)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SISYPHE
-      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: LLT
-      DOUBLE PRECISION, INTENT(IN) :: AAT
+      INTEGER          , INTENT(IN) :: LLT
+      DOUBLE PRECISION , INTENT(IN) :: AAT
       CHARACTER(LEN=24), INTENT(IN) :: CODE
       LOGICAL          , INTENT(IN) :: YAGOUT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION BID
-      INTEGER LTT,IN
+      INTEGER LTT,I,J
       LOGICAL IMP,LEO
 !
 !-----------------------------------------------------------------------
 !
 !     THE OUTPUT VARIABLES ARE BUILT ONLY IF NECESSARY, HENCE THE
-!     FOLLOWING TESTS, WHICH MUST BE THE SAME THAN IN DESIMP (BIEF LIBRARY)
+!     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN DESIMP (BIEF LIBRARY)
 !
       IMP=.FALSE.
       LEO=.FALSE.
@@ -63,54 +73,40 @@
       IF(LLT.EQ.LTT.AND.LLT.GE.PTINIL) IMP=.TRUE.
       LTT=(LLT/LEOPR)*LEOPR
       IF(LLT.EQ.LTT.AND.LLT.GE.PTINIG) LEO=.TRUE.
+!     IF CODE =TELEMAC2D OUTOUT IS MANAGED BY T2D
+      IF(CODE(8:9).EQ.'2D')LEO=YAGOUT
 !
-!     PAS D'IMPRESSION, PAS DE SORTIE SUR FICHIER, ON RESSORT
+!     NO PRINTOUTS REUIRED: LEAVING
       IF (.NOT.(LEO.OR.IMP)) GO TO 1000
 !
 !=======================================================================
-! ECRITURE DES VARIABLES CALCULEES
+!     COMPUTES SECONDARY VARIABLES
 !=======================================================================
 !
-!     VITESSE U:    U=QU/H
+!     FREE SURFACE: H+ZF
 !
-      IF ((LEO.AND.SORLEO(1)).OR.(IMP.AND.SORIMP(1))) THEN
-        CALL OS( 'X=Y/Z   ' , T1 , QU , HN , 0.D0 , 2 , 0.D0 , HMIN )
+      IF((LEO.AND.SORLEO(4)).OR.(IMP.AND.SORIMP(4))) THEN
+        CALL OS('X=Y+Z   ',X=Z,Y=HN,Z=ZF)
       ENDIF
 !
-!     VITESSE V:    V=QV/H
+!     DISCHARGE
 !
-      IF ((LEO.AND.SORLEO(2)).OR.(IMP.AND.SORIMP(2))) THEN
-        CALL OS( 'X=Y/Z   ' , T2 , QV , HN , 0.D0 , 2 , 0.D0 , HMIN )
-      ENDIF
-!
-!     CELERITE C:   (GRAV*H)**0.5
-!
-      IF ((LEO.AND.SORLEO(3)).OR.(IMP.AND.SORIMP(3))) THEN
-        CALL CPSTVC(HN,T3)
-        DO IN=1, NPOIN
-          T3%R(IN)= SQRT (GRAV*HN%R(IN))
+      IF((LEO.AND.SORLEO(6)).OR.(IMP.AND.SORIMP(6))) THEN
+        DO I=1,NPOIN
+          Q%R(I)=HN%R(I)*SQRT(U2D%R(I)**2+V2D%R(I)**2)
         ENDDO
       ENDIF
 !
-!     SURFACE LIBRE Z: H+ZF
+!     DISCHARGE ALONG X
 !
-      IF ((LEO.AND.SORLEO(5)).OR.(IMP.AND.SORIMP(5))) THEN
-        CALL OS('X=Y+Z   ',Z,HN,ZF, BID )
+      IF((LEO.AND.SORLEO(7)).OR.(IMP.AND.SORIMP(7))) THEN
+        CALL OS('X=YZ    ',X=QU,Y=U2D,Z=HN)
       ENDIF
 !
-!     FROUDE F: ((QU**2+QV**2)/(GRAV*H**3))**0.5
+!     DISCHARGE ALONG Y
 !
-      IF ((LEO.AND.SORLEO(7)).OR.(IMP.AND.SORIMP(7))) THEN
-        CALL OS( 'X=Y/Z   ' , T1 , QU , HN , 0.D0 , 2 , 0.D0 , HMIN )
-        CALL OS( 'X=Y/Z   ' , T2 , QV , HN , 0.D0 , 2 , 0.D0 , HMIN )
-        CALL CPSTVC(QU,T4)
-        DO IN=1,NPOIN
-           T4%R(IN)= T1%R(IN)**2+T2%R(IN)**2
-        ENDDO
-        CALL OS( 'X=Y/Z   ' , T4 , T4 , HN , 0.D0 , 2 , 0.D0 , HMIN )
-        DO IN=1,NPOIN
-          T4%R(IN)=SQRT(T4%R(IN)/GRAV)
-        ENDDO
+      IF((LEO.AND.SORLEO(8)).OR.(IMP.AND.SORIMP(8))) THEN
+        CALL OS('X=YZ    ',X=QV,Y=V2D,Z=HN)
       ENDIF
 !
 !=======================================================================
@@ -125,6 +121,18 @@
       ENDIF
 !
 !=======================================================================
+! UPDATE THE POINTERS TO THE DIFFERENTIATED VARIABLES
+!=======================================================================
+!
+!     TODO: TRY NOT USING THE HARDCODED NUMBER 28
+!
+      J = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
+      DO I = 1,NADVAR
+        IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
+          CALL AD_GET_SISYPHE(I,ADVAR%ADR(I)%P)
+          J = J + 1
+        ENDIF
+      ENDDO
 !
 !  SOLUTION ANALYTIQUE POUR LE FOND (PREMIER TABLEAU PRIVE)
 !
@@ -143,4 +151,3 @@
 !
       RETURN
       END
-

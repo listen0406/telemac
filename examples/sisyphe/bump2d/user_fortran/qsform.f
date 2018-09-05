@@ -55,8 +55,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I
-      DOUBLE PRECISION :: C1, C2, T
-      DOUBLE PRECISION, PARAMETER :: ACOEFF = 0.004D0 ! Sediment transport param (m^2s^-1)
+      DOUBLE PRECISION :: C1, C2, T, UNORM
+      DOUBLE PRECISION, PARAMETER :: ACOEFF = 0.00167D0 ! Sediment transport param (m^2s^-1)
 !
 !======================================================================!
 !======================================================================!
@@ -65,12 +65,16 @@
 !======================================================================!
 !
 !     GRASS (1981) TYPE
+!     later u/sqrt(u**2 + v**2)
+!     later v/sqrt(u**2 + v**2)
+!     qsc_u = QSC *  u/sqrt(u**2 + v**2)
+!     qsc_v = QSC *  v/sqrt(u**2 + v**2)
 !
       DO I = 1, NPOIN
-
-        QSC%R(I) = ACOEFF * SQRT(U2D%R(I)**2 + V2D%R(I)**2) *
-     &         (U2D%R(I)**2+V2D%R(I)**2)   ! Grass (1981) type bedload 
-        QSS%R(I) = 0.D0                    ! Zero suspended load
+        UNORM = SQRT(U2D%R(I)**2+V2D%R(I)**2)
+        QSC%R(I) = ACOEFF * (U2D%R(I)**2+V2D%R(I)**2) * UNORM   ! Grass (1981) type bedload (total load)
+!   QSC%R(I) += ACOEFF * V2D%R(I) * (U2D%R(I)**2+V2D%R(I)**2)
+        QSS%R(I) = 0.D0                                            ! Zero suspended load
 
       END DO
 !
@@ -79,4 +83,3 @@
 !
       RETURN
       END
-

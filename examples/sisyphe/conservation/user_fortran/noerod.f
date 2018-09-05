@@ -48,8 +48,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_SPECIAL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -69,7 +69,9 @@
 ! RIGID BEDS POSITION
 !---------------------
 !
-      CALL OV('X=Y+C   ',ZR,ZF,ZF,-0.1D0,NPOIN)
+!     DEFAULT VALUE: ZR=ZF-100.D0
+!
+      CALL OV('X=Y+C   ', X=ZR, Y=ZF, C=-0.1D0, DIM1=NPOIN)
 !
 !------------------
 ! SMOOTHING OPTION
@@ -96,4 +98,3 @@
 !
       RETURN
       END
-

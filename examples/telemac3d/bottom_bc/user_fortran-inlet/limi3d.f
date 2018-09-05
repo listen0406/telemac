@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V8P0
 !***********************************************************************
 !
 !brief    INITIALISES TYPES OF 3D BOUNDARY CONDITIONS.
@@ -33,14 +33,19 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/03/2017
+!+        V7P2
+!+   Allowing k-epsilon model on a direction and not on the other.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC3D
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -93,14 +98,8 @@
         ENDDO
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LIMI3D : FAUSSE CONDITION A LA LIMTE AU FOND'
-          WRITE(LU,*) '         VALEUR ',BC_BOTTOM,' INCONNUE'
-        ENDIF
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LIMI3D : BAD BOUNDARY CONDITION ON THE BOTTOM'
-          WRITE(LU,*) '         VALUE ',BC_BOTTOM,' UNKNOWN'
-        ENDIF
+        WRITE(LU,*) 'LIMI3D : BAD BOUNDARY CONDITION ON THE BOTTOM'
+        WRITE(LU,*) '         VALUE ',BC_BOTTOM,' UNKNOWN'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -263,7 +262,7 @@
 !     SOLID BOUNDARIES FOR K AND EPSILON
 !     **********************************
 !
-      IF(ITURBV.EQ.3.OR.ITURBV.EQ.7) THEN
+      IF(ITURBV.EQ.3.OR.ITURBV.EQ.7.OR.ITURBH.EQ.3.OR.ITURBH.EQ.7) THEN
 !
 !     BOTTOM
 !     ======
@@ -305,6 +304,26 @@
            BEBORS%R(IPOIN2) = 0.D0
         ENDDO
 !
+      ELSEIF(ITURBV.EQ.5.OR.ITURBV.EQ.9) THEN
+
+!     BOTTOM
+!     ======
+
+        DO IPOIN2=1,NPOIN2
+          ANUBORF%R(IPOIN2) = 0.D0
+          BNUBORF%R(IPOIN2) = 0.D0
+        ENDDO
+        ANUBORF%TYPR = '0'
+        BNUBORF%TYPR = '0'
+
+        DO IPTFR3 = 1,NPTFR3
+          ANUBORL%R(IPTFR3) = 0.D0
+          BNUBORL%R(IPTFR3) = 0.D0
+        ENDDO
+        DO IPOIN2 = 1,NPOIN2
+           ANUBORS%R(IPOIN2) = 0.D0
+           BNUBORS%R(IPOIN2) = 0.D0
+        ENDDO
       ENDIF
 !
 !
@@ -313,7 +332,7 @@
 !
 !     DEFAULT: VALUE GIVEN IN STEERING FILE
 !
-      CALL OV('X=C     ',RUGOL%R,RUGOL%R,RUGOL%R,RUGOL0,NPTFR2*NPLAN)
+      CALL OV('X=C     ', X=RUGOL%R, C=RUGOL0, DIM1=NPTFR2*NPLAN)
 !
 !======================================================================
 ! DEFAULT BOUNDARY CONDITION TYPES AND VALUES FOR THE
@@ -366,4 +385,3 @@
 !
       RETURN
       END
-

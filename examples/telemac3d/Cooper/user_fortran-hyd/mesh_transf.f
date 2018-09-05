@@ -102,8 +102,6 @@
 !     ZSTAR%R(3)=0.8D0
 !     ZSTAR%R(5)=0.1D0
 !     ZSTAR%R(6)=0.9D0
-!
-! BEGIN OF PART SPECIFIC TO THIS CASE
       DO IPLAN = 1,NPLAN
         TRANSF_PLANE%I(IPLAN)=3
       ENDDO
@@ -118,7 +116,6 @@
       ZSTAR%R(9)=-2.D0
       ZSTAR%R(10)=-1.D0
       ZSTAR%R(11)=0.D0
-! END OF PART SPECIFIC TO THIS CASE
 !
 !-----------------------------------------------------------------------
 !

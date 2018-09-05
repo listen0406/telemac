@@ -104,7 +104,7 @@
 !     ZSTAR%R(5)=0.1D0
 !     ZSTAR%R(6)=0.9D0
 !
-!     BEGIN CV: 3/08/2009: MESH WITH VARIABLE STEP
+!     MESH WITH VARIABLE STEP
       DO IPLAN = 1,NPLAN
         TRANSF_PLANE%I(IPLAN)=2
       ENDDO
@@ -113,7 +113,6 @@
       DO IPLAN = 1,NPLAN
         ZSTAR%R(IPLAN) = (1.D0-AL**(IPLAN-1))/(1.D0-AL**(NPLAN-1))
       ENDDO
-!     END CV: MESH WITH VARIABLE STEP
 !
 !-----------------------------------------------------------------------
 !

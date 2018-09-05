@@ -53,13 +53,13 @@
         ENDDO
       ELSE
 ! BEGIN OF PART SPECIFIC TO THIS CASE
-!       CALL OS( 'X=0     ' , X=U )
-        CALL OS( 'X=C     ' , X=U, C=1.D0 )
+!       CALL OS('X=0     ' , X=U)
+        CALL OS('X=C     ' , X=U, C=1.D0)
 ! END OF PART SPECIFIC TO THIS CASE
-        CALL OS( 'X=0     ' , X=V )
+        CALL OS('X=0     ' , X=V)
       ENDIF
 !
-      CALL OS( 'X=0     ' , X=W )
+      CALL OS('X=0     ' , X=W)
 !
 !-----------------------------------------------------------------------
 !

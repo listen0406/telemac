@@ -105,22 +105,6 @@
       TT=TT-60.D0*MINUTES
 !
 !---------------------------------------------------------------------
-         
-      IF(LNG.EQ.1) THEN
-!
-      WRITE(LU,*)   'DUREE DU CALCUL : '
-      IF(NDAY.GT.0) THEN
-        WRITE(LU,*) '                  ',NDAY,' JOURS'
-      ENDIF
-      IF(HOURS.GT.0) THEN
-        WRITE(LU,*) '                  ',HOURS,' HEURES'
-      ENDIF
-      IF(MINUTES.GT.0) THEN
-        WRITE(LU,*) '                  ',MINUTES,' MINUTES'
-      ENDIF
-      WRITE(LU,*)   '                  ',INT(TT),' SECONDES'
-!
-      ELSE
 !
       WRITE(LU,*)   'ELAPSE TIME : '
       IF(NDAY.GT.0) THEN
@@ -134,21 +118,17 @@
       ENDIF
       WRITE(LU,*)   '                  ',INT(TT),' SECONDS'
 !
-      ENDIF
-      
-
-!
       !WRITE IN  RFO FILE
       NRFO = T3D_FILES(T3DRFO)%LU
       IF(NCSIZE.GT.1) THEN
-         WRITE(RFONAME_1,*) NCSIZE+100000-1  
+         WRITE(RFONAME_1,*) NCSIZE+100000-1
          RFONAME_1 =  trim(RFONAME_1)
          RFONAME_1 =  adjustl(RFONAME_1)
-         
+
          WRITE(RFONAME_2,*) IPID+100000
          RFONAME_2 =  trim(RFONAME_2)
          RFONAME_2 =  adjustl(RFONAME_2)
-         
+
          RFONAME = T3D_FILES(T3DRFO)%TELNAME//RFONAME_1(2:6)//
      &        "-"//RFONAME_2(2:6)
       ELSE

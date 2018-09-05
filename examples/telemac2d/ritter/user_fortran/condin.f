@@ -1,59 +1,93 @@
-!                       *****************
-                        SUBROUTINE CONDIN
-!                       *****************
+!                    *****************
+                     SUBROUTINE CONDIN
+!                    *****************
+!
 !
 !***********************************************************************
-! TELEMAC-2D VERSION 5.0         19/08/98  J-M HERVOUET TEL: 30 87 80 18
-!
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
-!     FONCTION  : INITIALISATION DES GRANDEURS PHYSIQUES H, U, V ETC
+!brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |                | -- |
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!***********************************************************************
+!history  J-M HERVOUET (LNHE)
+!+        30/08/2007
+!+        V6P0
+!+
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!history  M.S.TURNBULL (HRW), N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        06/12/2011
+!+        V6P2
+!+   Addition of the Tsunami displacement (based on Okada's model)
+!+   by calling CONDI_OKADA and of the TPXO tidal model by calling
+!+   CONDI_TPXO (the TPXO model being coded in module TPXO)
+!
+!history  C.-T. PHAM (LNHE)
+!+        03/09/2015
+!+        V7P1
+!+   Change in the number of arguments when calling CONDI_TPXO
+!
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/08/2017
+!+        V7P3
+!+   Change in the number of arguments when calling CONDI_TPXO
+!
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   initialise ZRL variableReferenz Level for Nestor
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE TPXO
+      USE OKADA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER ITRAC,I
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
 !
 !-----------------------------------------------------------------------
 !
-!   INITIALISATION DU TEMPS
+!   INITIALISES THE TIME
 !
       AT = 0.D0
 !
 !-----------------------------------------------------------------------
 !
-!   INITIALISATION DES VITESSES : VITESSES NULLES
+!   INITIALISES THE VELOCITIES: ZERO VELOCITIES
 !
-      CALL OS( 'X=0     ' , X=U )
-      CALL OS( 'X=0     ' , X=V )
+      CALL OS('X=0     ',X=U)
+      CALL OS('X=0     ',X=V)
 !
 !-----------------------------------------------------------------------
 !
-!   INITIALISATION DE H , LA HAUTEUR D'EAU
+!   INITIALISES THE WATER DEPTH H
 !
       IF(CDTINI(1:10).EQ.'COTE NULLE'.OR.
      &   CDTINI(1:14).EQ.'ZERO ELEVATION') THEN
-        CALL OS( 'X=C     ' , H , H  , H , 0.D0 )
-        CALL OS( 'X=X-Y   ' , H , ZF , H , 0.D0 )
+        CALL OS( 'X=0     ' , X=H )
+        CALL OS( 'X=X-Y   ' , X=H , Y=ZF )
       ELSEIF(CDTINI(1:14).EQ.'COTE CONSTANTE'.OR.
      &       CDTINI(1:18).EQ.'CONSTANT ELEVATION') THEN
         CALL OS( 'X=C     ' , H , H  , H , COTINI )
@@ -64,6 +98,16 @@
       ELSEIF(CDTINI(1:17).EQ.'HAUTEUR CONSTANTE'.OR.
      &       CDTINI(1:14).EQ.'CONSTANT DEPTH') THEN
         CALL OS( 'X=C     ' , H , H  , H , HAUTIN )
+      ELSEIF(CDTINI(1:25).EQ.'ALTIMETRIE SATELLITE TPXO'.OR.
+     &       CDTINI(1:24).EQ.'TPXO SATELLITE ALTIMETRY') THEN
+        CALL OS('X=-Y    ',X=H,Y=ZF)
+        CALL CONDI_TPXO(NPOIN,MESH%NPTFR,MESH%NBOR%I,
+     &                  X,Y,H%R,U%R,V%R,
+     &                  LIHBOR%I,LIUBOR%I,KENT,KENTU,
+     &                  GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
+     &                  T2D_FILES,T2DBB1,T2DBB2,
+     &                  MARDAT,MARTIM,INTMICON,MSL,
+     &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG)
       ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &       CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &       CDTINI(1:07).EQ.'SPECIAL') THEN
@@ -82,33 +126,41 @@
 !
       ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CONDIN : CONDITION INITIALE NON PREVUE : ',CDTINI
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'CONDIN: INITIAL CONDITION UNKNOWN: ',CDTINI
-        ENDIF
+        CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!   INITIALISATION DU TRACEUR
+!   INITIALISES TSUNAMI DISPLACEMENT
+!
+      IF(OPTTSUNAMI.EQ.1) THEN
+        CALL CONDI_OKADA(NPOIN,X,Y,H%R,COETSUNAMI,LAMBD0,PHI0)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!   INITIALISES THE TRACERS
 !
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-          CALL OS( 'X=C     ' , X=T%ADR(ITRAC)%P , C=TRAC0(ITRAC) )
+          CALL OS('X=C     ',X=T%ADR(ITRAC)%P,C=TRAC0(ITRAC))
         ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-! INITIALISATION DE LA VISCOSITE
+!   INITIALISES THE VISCOSITY
 !
-      CALL OS( 'X=C     ' , VISC , VISC , VISC , PROPNU )
+      CALL OS('X=C     ',X=VISC,C=PROPNU)
 !
+!-----------------------------------------------------------------------
+!
+!   INITIALISES THE REFERENCE LEVEL FOR NESTOR
+!
+!      CALL OS('X=0     ',X=ZRL)
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

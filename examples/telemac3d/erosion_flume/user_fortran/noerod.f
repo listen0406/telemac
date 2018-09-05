@@ -48,8 +48,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_SPECIAL
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -71,10 +71,7 @@
 !
 !     DEFAULT VALUE: ZR=ZF-100.D0
 !
-! BEGIN OF PART SPECIFIC TO THIS CASE
-!     CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
-      CALL OV('X=Y     ',ZR,ZF,ZF,-100.D0,NPOIN)
-! END OF PART SPECIFIC TO THIS CASE
+      CALL OV('X=Y     ', X=ZR, Y=ZF, DIM1=NPOIN)
 !
 !------------------
 ! SMOOTHING OPTION
@@ -101,4 +98,3 @@
 !
       RETURN
       END
-

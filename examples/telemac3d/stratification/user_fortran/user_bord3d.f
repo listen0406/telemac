@@ -63,6 +63,27 @@
 !
 !     BEGIN OF PART SPECIFIC TO TETRA OR STRATIFICATION CASE
 !
+!      DO K=1,NPTFR2
+!        DO NP=1,NPLAN
+!          IBORD = (NP-1)*NPTFR2+K
+!          IF(LITABL%ADR(1)%P%I(IBORD).EQ.KENT) THEN
+!! BEGINNING OF SPECIFIC TO TETRA CASE
+!!            IF(NP.LE.4) THEN
+!!              TABORL%ADR(1)%P%R(IBORD) = 40.D0
+!!            ELSE
+!!              TABORL%ADR(1)%P%R(IBORD) = 30.D0
+!!            ENDIF
+!! END OF SPECIFIC TO TETRA CASE
+!!
+!! BEGINNING OF SPECIFIC TO STRATIFICATION CASE
+!!           STRATIFICATION PUT AT THE ENTRANCE
+!!            IF(NP.GT.18) THEN
+!!              TABORL%ADR(1)%P%R(IBORD) = 28.D0
+!!            ENDIF
+!! END OF SPECIFIC TO STRATIFICATION CASE
+!          ENDIF
+!        ENDDO
+!      ENDDO
       DO K=1,NPTFR2
         DO NP=1,NPLAN
           IBORD = (NP-1)*NPTFR2+K
@@ -250,12 +271,7 @@
 !     &                     MESH3D%NELEB)
 !          ENDIF
 !        ELSE
-!          IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-!400       FORMAT(1X,'USER_BORD3D : DEBITS IMPOSES',/,
-!     &           1X,'              EN NOMBRE INSUFFISANT',/,
-!     &           1X,'              DANS LE FICHIER DES PARAMETRES',/,
-!     &           1X,'              IL EN FAUT AU MOINS : ',1I6)
-!          IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
+!          WRITE(LU,401) IFRLIQ
 !401       FORMAT(1X,'USER_BORD3D: MORE PRESCRIBED FLOWRATES',/,
 !     &           1X,'             ARE REQUIRED IN THE STEERING FILE',/,
 !     &           1X,'             AT LEAST ',1I6,' MUST BE GIVEN')

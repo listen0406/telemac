@@ -62,8 +62,30 @@
 !
 !-----------------------------------------------------------------------
 !
-!  EXAMPLE : MULTIPLIES BY A CONSTANT (SCALES THE MESH)
-!            CHANGES THE ORIGIN
+!      EXAMPLE 1: MULTIPLIES BY A CONSTANT (SCALES THE MESH)
+!                 AND CHANGES THE ORIGIN
+!
+!      INTEGER I
+!
+!      DO I = 1 , NPOIN
+!        X(I) = 3.D0 * X(I) + 100.D0
+!        Y(I) = 5.D0 * Y(I) - 50.D0
+!      ENDDO
+!
+!
+!-----------------------------------------------------------------------
+!
+!      EXAMPLE 2: CHANGING LATITUDE-LONGITUDE IN DEGREES TO RADIANS
+!
+!      INTEGER I
+!      DOUBLE PRECISION DEGTORAD
+!      INTRINSIC ACOS
+!
+!      DEGTORAD=ACOS(-1.D0)/180.D0
+!      DO I = 1 , NPOIN
+!        X(I) = X(I) * DEGTORAD
+!        Y(I) = Y(I) * DEGTORAD
+!      ENDDO
 !
       DO I = 1 , NPOIN
         X(I)=X(I)*400.D0
@@ -72,14 +94,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'CORRXY (BIEF) : MODIFICATION DES COORDONNEES'
-        WRITE(LU,*)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*)'CORRXY (BIEF): MODIFICATION OF COORDINATES'
-        WRITE(LU,*)
-      ENDIF
+      WRITE(LU,*)'CORRXY (BIEF): MODIFICATION OF COORDINATES'
+      WRITE(LU,*)
 !
 !-----------------------------------------------------------------------
 !

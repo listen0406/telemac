@@ -12,7 +12,15 @@
 !+                VARIATION IN SPACE.
 !
 !warning  USER SUBROUTINE; MUST BE CODED BY THE USER
-!
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AVA0           |-->| VOLUME PERCENT
+!| AVAIL          |<->| VOLUME PERCENT OF EACH CLASS
+!| CONC           |<->| CONC OF EACH BED LAYER (KG/M3)
+!| CONC_VASE      |<->| MUD CONCENTRATION FOR EACH LAYER
+!| ES             |<->| LAYER THICKNESSES AS DOUBLE PRECISION
+!| NOMBLAY        |-->| NUMBER OF LAYERS FOR CONSOLIDATION
+!| NPOIN          |-->| NUMBER OF POINTS
+!| NSICLA         |-->| NUMBER OF SIZE CLASSES FOR BED MATERIALS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -40,16 +48,16 @@
 !-----------------------------------------------------------------------
 !    EXAMPLE FOR NOMBLAY = 10
 !
-!      EPAI_VASE(1)=0.0525D0
-!      EPAI_VASE(2)=0.0385D0
-!      EPAI_VASE(3)=0.03995D0
-!      EPAI_VASE(4)=0.0437D0
-!      EPAI_VASE(5)=0.0517D0
-!      EPAI_VASE(6)=0.1259D0
-!      EPAI_VASE(7)=0.4889D0
-!      EPAI_VASE(8)=1.5071D0
-!      EPAI_VASE(9)=0.86410D0
-!      EPAI_VASE(9)=0.80D0
+!     EPAI_VASE(1)=0.0525D0
+!     EPAI_VASE(2)=0.0385D0
+!     EPAI_VASE(3)=0.03995D0
+!     EPAI_VASE(4)=0.0437D0
+!     EPAI_VASE(5)=0.0517D0
+!     EPAI_VASE(6)=0.1259D0
+!     EPAI_VASE(7)=0.4889D0
+!     EPAI_VASE(8)=1.5071D0
+!     EPAI_VASE(9)=0.86410D0
+!     EPAI_VASE(9)=0.80D0
 !
 !
 !     HERE A CONSTANT
@@ -75,12 +83,11 @@
 !
           CONC(I,J) = CONC_VASE(J)
           ES(I,J)   = EPAI_VASE(J)
-!          print*, I, J, CONC(I,J), ES(I,J)
 !
           IF(NSICLA.GT.1) THEN
             ES(I,J)= ES(I,J) + EPAI_SABLE(J)
             IF(ES(I,J).GE.1.D-6) THEN
-!! Class 1 is for sand, class 2 is mud
+! Class 1 is for sand, class 2 is mud
               AVAIL(I,J,1)= EPAI_SABLE(J)/ES(I,J)
               AVAIL(I,J,2)= EPAI_VASE(J)/ES(I,J)
             ELSE
@@ -88,7 +95,7 @@
               AVAIL(I,J,2)= 0.D0
             ENDIF
           ENDIF
-!!
+!
         ENDDO
       ENDDO
 !
@@ -96,4 +103,3 @@
 !
       RETURN
       END
-

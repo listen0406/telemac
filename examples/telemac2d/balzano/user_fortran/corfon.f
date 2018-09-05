@@ -45,21 +45,33 @@
       LOGICAL MAS
       INTEGER I
 !
-!!-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
-!!  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
-!!
-!      IF(LISFON.GT.0) THEN
-!!
-!        MAS=.TRUE.
-!        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
-!     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
-!!
-!      ENDIF
-!!
-!!-----------------------------------------------------------------------
+!  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
-      DO I=1,NPOIN    
+      IF(LISFON.GT.0) THEN
+!
+        MAS=.TRUE.
+        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
+     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      DO I=1,NPOIN
          IF(X(I).LE.3600.0D0.OR.X(I).GE.6000.0D0)THEN
             ZF%R(I)=-X(I)/2760.0D0
          ENDIF
@@ -70,7 +82,7 @@
 	    ZF%R(I)=-X(I)/920.0D0+100.0D0/23.0D0
          ENDIF
       ENDDO
-      
+
 !
 !-----------------------------------------------------------------------
 !

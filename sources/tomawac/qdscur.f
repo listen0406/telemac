@@ -119,13 +119,6 @@
             CG1=0.5D0*GRAVIT*SURDEUPIFREQ
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-!            DO JP=1,NPLAN
-!              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-!              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-!            ENDDO
-! OPTIM T.Benson 
             AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
             BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
             DO JP=1,NPLAN
@@ -148,13 +141,6 @@
             CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-!            DO JP=1,NPLAN
-!              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-!              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-!     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-!            ENDDO
-! OPTIM T.Benson 
             AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
             BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
             DO JP=1,NPLAN

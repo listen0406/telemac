@@ -14,7 +14,7 @@
 !history  J-M HERVOUET (LNH)
 !+        12/12/00
 !+        V5P9
-!+
+!+   Original version.
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -33,6 +33,11 @@
 !+        V6P2
 !+   Modification size FCT due to modification of TRACER numbering
 !
+!history  J-M HERVOUET (LNHE)
+!+        28/09/2015
+!+        V7P1
+!+   Removing hardcoded array OK.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
 !| I              |-->| NUMBER OF LIQUID BOUNDARY
@@ -41,10 +46,10 @@
 !| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
 !
@@ -64,8 +69,8 @@
 !-----------------------------------------------------------------------
 !
 !     IF LIQUID BOUNDARY FILE EXISTS, ATTEMPTS TO FIND
-!     THE VALUE IN IT. IF YES, OK REMAINS TO .TRUE. FOR NEXT CALLS
-!                      IF  NO, OK IS SET  TO .FALSE.
+!     THE VALUE IN IT. IF YES, OKSL3 REMAINS TO .TRUE. FOR NEXT CALLS
+!                      IF  NO, OKSL3 IS SET  TO .FALSE.
 !
       IF(OKSL3(I).AND.T3D_FILES(T3DIMP)%NAME(1:1).NE.' ') THEN
 !
@@ -78,10 +83,8 @@
           WRITE(FCT(4:5),FMT='(I2)') I
           FCT(6:6)=')'
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,*) 'SL3 NE PEUT PAS GERER PLUS
-     &                               DE 99 FRONTIERES'
-          IF (LNG.EQ.2) WRITE(LU,*) 'SL3 NOT PROGRAMMED FOR MORE
-     &                               THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'SL3 NOT PROGRAMMED FOR MORE
+     &                 THAN 99 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -108,4 +111,3 @@
 !
       RETURN
       END
-

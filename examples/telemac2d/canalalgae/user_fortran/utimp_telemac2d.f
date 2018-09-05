@@ -49,12 +49,11 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
-! DAJ
 ! OPEN VARIABLES RELATED TO ALGAE TRANSPORT
       USE ALGAE_TRANSP
-! FAJ
 !
       USE DECLARATIONS_SPECIAL
+      USE MESURES_POSITIONS
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -68,7 +67,6 @@
 !***********************************************************************
 ! USER OUTPUT
 
-! DAJ
 ! RECORD FLUID VELOCITIES AT EVERY GRAPHIC PRINTOUT PERIOD
       IF(MOD(LT,LEOPRD).EQ.0)THEN
         CALL ENR_FLU(MESH%IKLE%I,3)
@@ -83,23 +81,6 @@
 ! RECORD PARTICLE POSITION
       CALL MESURES_ALG(NFLOT_MAX,NFLOT,XFLOT%R,YFLOT%R,TAGFLO%I,LT,
      &       DT,DT,NCSIZE,IPID)
-
-
-!       IF(MOD(LT,FLOPRD).EQ.0)THEN
-! ! RECORD VELOCITY PROFILES
-!         CALL MESURES_PROF_VIT(NCSIZE,IPID,NFLOT_MAX,NFLOT,XFLOT%R,
-!      &                YFLOT%R,DX_A%R,DY_A%R,V_X%R,V_Y%R,V_X_0%R,
-!      &                V_Y_0%R,U_X%R,U_Y%R,U_X_0%R,U_Y_0%R)
-! 
-! ! RECORD PARTICLE POSITION
-!         CALL MESURES_ALG(NFLOT_MAX,NFLOT,XFLOT%R,YFLOT%R,TAGFLO%I,LT,
-!      &       DT*REAL(FLOPRD),DT,NCSIZE,IPID)
-!       END IF
-
-
-
-! FAJ
-
 
 !
 !

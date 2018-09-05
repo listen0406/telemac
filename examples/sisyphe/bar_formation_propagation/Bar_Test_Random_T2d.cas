@@ -18,7 +18,7 @@ GEOMETRY FILE                     : Bar_Test_Random.slf
 BOUNDARY CONDITIONS FILE          : Bar_Test_Random.cli
 RESULTS FILE                      : Bar_Test_Random_r2d_T2d.slf
 SISYPHE STEERING FILE             : Bar_Test_Random_Sis.cas
-FORTRAN FILE                      : corfon.f
+FORTRAN FILE                      : 'user_fortran'
 /
 /---------------------------------------------------------------------/
 /       GENERAL INFORMATIONS                                          /

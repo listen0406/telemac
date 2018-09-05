@@ -174,8 +174,8 @@
           ENDDO
         ELSE
           DO I=1,NPOIN2
-            S3D_FLUDPT(I) = WC(I)*MAX(1.D0-(TOB(I)/
-     &                      MAX(S3D_TOCD,1.D-6)),0.D0)
+            S3D_FLUDPT(I) = WC(I)*MAX(1.D0-(TOB(I)/MAX(S3D_TOCD,1.D-6)),
+     &                                      0.D0)
           ENDDO
         ENDIF
 !
@@ -217,7 +217,7 @@
 !             DEPOSITION ON THE FIRST FREE PLANE WITH LOCAL VELOCITY
               I3D = I+IPBOT%I(I)*NPOIN2
               S3D_FLUDPTC(I) = WC(I3D)*MAX(1.D0-TOB(I)/
-     &                         MAX(S3D_TOCD,1.D-6),0.D0)
+     &                                     MAX(S3D_TOCD,1.D-6),0.D0)
               S3D_FLUDPTNC(I)= S3D_WCS(I)
               S3D_FLUDPT(I)  = S3D_FLUDPTC(I)+S3D_FLUDPTNC(I)
             ELSE
@@ -230,7 +230,7 @@
         ELSE
           DO I=1,NPOIN2
             S3D_FLUDPTC(I)  = WC(I)*MAX(1.D0-(TOB(I)/
-     &                        MAX(S3D_TOCD,1.D-6)),0.D0)
+     &                                  MAX(S3D_TOCD,1.D-6)),0.D0)
             S3D_FLUDPTNC(I) = S3D_WCS(I)
             S3D_FLUDPT(I)   = S3D_FLUDPTC(I)+S3D_FLUDPTNC(I)
           ENDDO

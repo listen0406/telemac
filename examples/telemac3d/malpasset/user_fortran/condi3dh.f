@@ -44,21 +44,21 @@
 !
       IF(CDTINI(1:10).EQ.'COTE NULLE'.OR.
      &   CDTINI(1:14).EQ.'ZERO ELEVATION') THEN
-        CALL OS( 'X=C     ' ,X=H,C=0.D0)
-        CALL OV( 'X=X-Y   ' , H%R , Z , Z , 0.D0 , NPOIN2 )
+        CALL OS('X=C     ', X=H, C=0.D0)
+        CALL OV('X=X-Y   ', X=H%R, Y=Z, DIM1=NPOIN2)
       ELSEIF(CDTINI(1:14).EQ.'COTE CONSTANTE'.OR.
      &       CDTINI(1:18).EQ.'CONSTANT ELEVATION') THEN
-        CALL OS( 'X=C     ' ,X=H,C=COTINI)
-        CALL OV( 'X=X-Y   ' , H%R , Z , Z , 0.D0 , NPOIN2 )
+        CALL OS('X=C     ', X=H, C=COTINI)
+        CALL OV('X=X-Y   ', X=H%R, Y=Z, DIM1=NPOIN2)
       ELSEIF(CDTINI(1:13).EQ.'HAUTEUR NULLE'.OR.
      &       CDTINI(1:10).EQ.'ZERO DEPTH') THEN
-        CALL OS( 'X=C     ' ,X=H,C=0.D0)
+        CALL OS('X=C     ', X=H, C=0.D0)
       ELSEIF(CDTINI(1:17).EQ.'HAUTEUR CONSTANTE'.OR.
      &       CDTINI(1:14).EQ.'CONSTANT DEPTH') THEN
-        CALL OS( 'X=C     ' ,X=H,C=HAUTIN)
+        CALL OS('X=C     ', X=H, C=HAUTIN)
       ELSEIF(CDTINI(1:25).EQ.'ALTIMETRIE SATELLITE TPXO'.OR.
      &       CDTINI(1:24).EQ.'TPXO SATELLITE ALTIMETRY') THEN
-        CALL OS('X=-Y    ',X=H,Y=ZF)
+        CALL OS('X=-Y    ', X=H, Y=ZF)
         CALL CONDI_TPXO(NPOIN2,MESH2D%NPTFR,MESH2D%NBOR%I,
      &                  X2%R,Y2%R,H%R,U2D%R,V2D%R,
      &                  LIHBOR%I,LIUBOL%I,KENT,KENTU,
@@ -71,10 +71,7 @@
      &       CDTINI(1:07).EQ.'SPECIAL') THEN
 !     USER INPUT :
 !     PROGRAM HERE SPECIAL INITIAL CONDITIONS ON DEPTH
-        IF(LNG.EQ.1) WRITE(LU,10)
-        IF(LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,'CONDIM : AVEC DES CONDITIONS INITIALES PARTICULIERES'
-     &      ,/,1X,'         VOUS DEVEZ MODIFIER CONDI3DH')
+        WRITE(LU,11)
 11      FORMAT(1X,'CONDI3DH: WITH SPECIAL INITIAL CONDITIONS'
      &      ,/,1X,'          YOU HAVE TO MODIFY CONDI3DH')
         CALL PLANTE(1)
@@ -82,18 +79,12 @@
 !     END OF SPECIAL INITIAL CONDITIONS
 !     END OF USER INPUT
       ELSE
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CONDI3DH : CONDITION INITIALE NON PREVUE : ',CDTINI
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'CONDI3DH: INITIAL CONDITION UNKNOWN: ',CDTINI
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'HAUTEUR LUE DANS LE FICHIER BINAIRE 1'
-        IF(LNG.EQ.2) WRITE(LU,*) 'DEPTH IS READ IN THE BINARY FILE 1'
+        WRITE(LU,*) 'DEPTH IS READ IN THE BINARY FILE 1'
       ENDIF
 ! BEGIN OF PART SPECIFIC TO THIS CASE
       CALL CORSUI(H%R,Z,X,Y,NPOIN2)
@@ -105,7 +96,7 @@
         H%R(I)=MAX(H%R(I),0.D0)
       ENDDO
 !
-      CALL OS ('X=Y     ',X=HN,Y=H)
+      CALL OS('X=Y     ', X=HN, Y=H)
 !
 !-----------------------------------------------------------------------
 !

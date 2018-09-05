@@ -84,7 +84,7 @@
 !       BY DEFAULT : UNIFORM BED COMPOSITION
 !
         NCOUCHES(J) = NOMBLAY
-        DO K = 1, NOMBLAY
+        DO K=1,NOMBLAY
           DO I = 1, NSICLA
             AVAIL(J,K,I) = AVA0(I)
           ENDDO

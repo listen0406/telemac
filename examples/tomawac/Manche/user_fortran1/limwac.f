@@ -1,123 +1,3 @@
-!                       *****************
-                        SUBROUTINE TOM_CORFON
-!                       *****************
-!
-!***********************************************************************
-! PROGICIEL : TOMAWAC                          F. MARCOS
-! FUSION TOMAWAC/COWADIS       12/01/01        OPTIMER (02 98 44 24 51)
-!***********************************************************************
-!
-!  USER SUBROUTINE CORFON
-!
-!  FONCTION  : MODIFICATION DE LA TOPOGRAPHIE
-!  FUNCTION  : MODIFICATION OF THE BOTTOM TOPOGRAPHY
-!
-!-----------------------------------------------------------------------
-!  ARGUMENTS TO USE
-! .________________.____._______________________________________________
-! |      NAME      |MODE|                 FUNCTION
-! |________________|____|_______________________________________________
-! |      ZF        |<-->| BOTTOM
-! |      X,Y       |<-->| MESH COORDINATES
-! |      NPOIN2    | -->| NUMBER OF POINTS IN THE MESH
-! |      LISFON    | -->| NUMBER OF BOTTOM SMOOTHINGS
-! |      T1,2      |<-->| WORKING TABLES
-! |      W1        |<-->| WORKING TABLE
-! |________________|____|_______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
-!
-!***********************************************************************
-!
-      USE BIEF
-      USE DECLARATIONS_TOMAWAC
-!
-      IMPLICIT NONE
-!
-!      INTEGER LNG,LU
-!      COMMON/INFO/LNG,LU
-!
-      INTEGER K
-!
-      DO K=1,NPOIN2
-        IF (ZF(K).LT.-10.D0) THEN
-          ZF(K)=ZF(K)
-        ELSE
-          ZF(K)=-10.D0
-       ENDIF
-      ENDDO
-!
-      RETURN
-      END
-!                       *****************
-                        SUBROUTINE CORRXY(X,Y,NPOIN)
-!                       *****************
-!
-!***********************************************************************
-! PROGICIEL : BIEF 5.0          01/03/90    J-M HERVOUET
-!***********************************************************************
-!
-!  USER SUBROUTINE CORRXY
-!
-!  FUNCTION  : MODIFICATION OF THE COORDINATES OF THE POINTS IN THE MESH
-!
-!              LINES WITH AN INITIAL CEX ARE AN EXAMPLE
-!              WITH TELEMAC-2D
-!
-!              THIS SUBROUTINE MUST BE MODIFIED ACCORDING TO
-!              THE CALLING PROGRAM AND THE NEEDED MODIFICATION
-!              BY ADDING USE DECLARATIONS_"NAME OF CALLING CODE"
-!              ALL THE DATA STRUCTURE OF THIS CODE IS
-!              AVAILABLE
-!
-!-----------------------------------------------------------------------
-!  ARGUMENTS USED IN THE EXAMPLE
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |    X,Y         | -->|  COORDONNEES DU MAILLAGE .                   |
-! |    NPOIN2       | -->|  NOMBRE DE POINTS DU MAILLAGE                |
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-!
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
-!
-!***********************************************************************
-!
-! APPELE PAR : INBIEF
-!
-! SOUS-PROGRAMME APPELE : NEANT
-!
-!***********************************************************************
-!
-      USE BIEF, EX_CORRXY => CORRXY
-!
-      USE DECLARATIONS_SPECIAL
-!
-      IMPLICIT NONE
-      INTEGER, INTENT(IN) :: NPOIN
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN),Y(NPOIN)
-!      INTEGER LNG,LU
-!      COMMON/INFO/LNG,LU
-      INTEGER I
-      DOUBLE PRECISION R,TG23P,PI
-!
-!
-      PI=3.1415926D0
-      R=6400.D3
-      TG23P=TAN(23.D0*PI/60.D0)
-      DO I=1,NPOIN
-        X(I)=X(I)*180.D0/R/PI
-        Y(I)=360.D0/PI*ATAN(EXP(Y(I)/R)*TG23P)-90.D0
-      ENDDO
-!
-      RETURN
-      END
 !                    *****************
                      SUBROUTINE LIMWAC
 !                    *****************
@@ -238,7 +118,7 @@
       INTEGER, INTENT(IN)            :: BOUNDARY_COLOUR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)   :: TETA(NPLAN),FREQ(NF)
       DOUBLE PRECISION, INTENT(IN)   :: X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)   :: UV(NPOIN2),VV(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)   :: UV(*),VV(*)
       DOUBLE PRECISION, INTENT(INOUT):: SPEC(NF)
       DOUBLE PRECISION, INTENT(IN)   ::PRIVE(NPOIN2,NPRIV),DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: AT,DDC,FPMAXL,FETCHL,SIGMAL
@@ -349,7 +229,36 @@
 !     TO BE MODIFIED BY USER - RESU CAN BE CHANGED
 !     ===========================================================
 !
-        IF (SPEULI) THEN
+        IF(SPEULI) THEN
+!
+!        EXEMPLE DE MODIFICATION DE FRA - A MODIFIER SUIVANT VOTRE CAS
+!        EXAMPLE OF MODIFICATION OF FRA - TO BE MODIFIED DEPENDING
+!        ON YOUR CASE
+!
+!        ALLOCATE(TRAV(1:NF))
+!
+!        DO IFREQ=1,NF
+!          IF(FREQ(IFF).LT.FPIC) THEN
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(-2.03D0)
+!          ELSE
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(1.04D0)
+!          ENDIF
+!        ENDDO
+!
+!        DO IPLAN=1,NPLAN
+!           DTETA=TETA(IPLAN)-TETA1
+!           IF((TETA(IPLAN)-TETA1).GT.DEUPI/2.D0) THEN
+!              DTETA=DEUPI-DTETA
+!           ENDIF
+!           DO IFF=1,NF
+!              FRA(IPLAN)=1.D0/SQRT(DEUPI)*TRAV(IFF)*
+!     *                       EXP(-DTETA**2/(2.D0*TRAV(IFF)**2))
+!              DO IPTFR=1,NPTFR
+!                FBOR(IPTFR,IPLAN,IFF)= SPEC(IFF)*FRA(IPLAN)
+!              ENDDO
+!           ENDDO
+!        ENDDO
+!        DEALLOCATE(TRAV)
           IF (LT.EQ.0) THEN
             REWIND NFO1
             READ(NFO1,1000) NPCLI
@@ -429,7 +338,7 @@
 !     END OF USER MODIFICATIONS
 !     ===========================================================
 !
-      ENDIF !SPEULI.OR.LT.LT.1.OR....
+      ENDIF
 !
 !     -----------------------------------------------------------------
 !     DUPLICATES THE BOUNDARY CONDITION FROM DYNAM ON ALL THE
@@ -460,76 +369,6 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!
-      RETURN
-      END
-!                       ***************
-                        SUBROUTINE TEMP
-!                       ***************
-!
-     *(TV ,DAT,DDC)
-!
-!***********************************************************************
-!  TOMAWAC VERSION 1.0    01/02/95        F.MARCOS     (LNH) 30 87 72 66
-!***********************************************************************
-!
-!   FONCTION : CE SOUS-PROGRAMME CALCULE LE TEMPS EN SECONDE
-!              ENTRE LES DATES DAT ET DDC
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! !      NOM       !MODE!                   ROLE                       !
-! !________________!____!______________________________________________!
-! !    TV          !<-- !  ECART DE TEMPS EN SECONDES                  !
-! !    DAT         ! -->!  DATE D'UN ENREGISTREMENT DES VENTS          !
-! !    DDC         ! -->!  DATE DU DEBUT DU CALCUL                     !
-! !________________!____!______________________________________________!
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : LECVEN
-!
-! SOUS-PROGRAMME APPELE : AUCUN
-!
-!***********************************************************************
-!
-      IMPLICIT NONE
-!
-      INTEGER ADC,MDC,JDC,HDC,MNDC,ADT,MDT,JDT,HDT,MNDT
-      INTEGER NJDM(0:12)
-      DOUBLE PRECISION TV,DDC,DAT
-!
-!-----------------------------------------------------------------------
-!
-      DATA NJDM /0,0,31,59,90,120,151,181,212,243,273,304,334/
-!       ON NE TRAITE PAS LES ANNEES BISSEXTILES !!
-!
-!  DECODAGE DE LA DATE DU DEBUT DU CALCUL
-!
-      ADC=INT(DDC*1.D-8)
-      MDC=INT(DDC*1.D-6)
-      JDC=INT(DDC*1.D-4)
-      HDC=INT(DDC*1.D-2)
-      MNDC=INT(DDC-100.D0*HDC)
-      HDC =HDC-100*JDC
-      JDC =JDC-100*MDC
-      MDC =MDC-100*ADC
-!
-!  DECODAGE DE LA DATE DE L'ENREGISTREMENT DU VENT
-!
-      ADT=INT(DAT*1.D-8)
-      MDT=INT(DAT*1.D-6)
-      JDT=INT(DAT*1.D-4)
-      HDT=INT(DAT*1.D-2)
-      MNDT=INT(DAT-100.D0*HDT)
-      HDT =HDT-100*JDT
-      JDT =JDT-100*MDT
-      MDT =MDT-100*ADT
-!
-      TV=((((ADT-ADC)*365+(JDT+NJDM(MDT)-JDC-NJDM(MDC)))*24 +
-     *     HDT-HDC)*60 + MNDT-MNDC)*60
 !
       RETURN
       END

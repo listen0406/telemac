@@ -9,7 +9,7 @@
      & NOMIMP)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   21/08/2010
+! TELEMAC2D   V7P0                                   21/08/2010
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS
@@ -40,6 +40,30 @@
 !+        06/04/2012
 !+        V6P2
 !+   Original point numbers sent to functions SL, VIT and TR
+!
+!history  J-M HERVOUET (LNHE)
+!+        25/04/2013
+!+        V6P3
+!+   A new test to see if NUMLIQ(K)>0 (it may happen with weirs that
+!+   LIHBOR(K)=KENT and NUMLIQ(K)=0.
+!
+!history  J-M HERVOUET (LNHE)
+!+        24/12/2013
+!+        V7P0
+!+   Stage-discharge curves Q(Z) now programmed.
+!
+!history  J-M HERVOUET (LNHE)
+!+        18/07/2014
+!+        V7P0
+!+   When velocities imposed, values not initialised in the case of
+!+   Thompson. Correction proposed by HRW (the values of U and V
+!+   are in this case taken as the values at the previous time step).
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
@@ -83,19 +107,19 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
-     &                                  FLUX_BOUNDARIES,MAXFRO,TIDALTYPE
+     &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
+     &                                  TIDALTYPE,BOUNDARY_COLOUR
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,NDEBIT,NCOTE,NVITES,NTRACE
       INTEGER, INTENT(IN) :: KENT,KENTU,NFRLIQ,NTRAC,NPTFR2
-      INTEGER, INTENT(IN) :: PROVEL(NFRLIQ)
-!##> RK @ BAW: INOUT PROPERTY REQUIRED
+      INTEGER, INTENT(IN) :: PROVEL(*)
       INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LIUBOR(NPTFR2)
-!##< RK @ BAW
       INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NBOR(NPTFR2)
       DOUBLE PRECISION, INTENT(IN) :: TEMPS
       DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN)
@@ -110,31 +134,33 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,MSK8,IFRLIQ,YADEB(MAXFRO),IERR,ITRAC,IFR,N
+      INTEGER K,MSK8,IFRLIQ,YADEB(MAXFRO),IERR,ITRAC,IFR,N,IELEB,KP1
 !
-      DOUBLE PRECISION Z,ZMIN(MAXFRO)
+      DOUBLE PRECISION Z,QIMP,ZMIN(MAXFRO)
 !
       LOGICAL YAZMIN
 !
-      DOUBLE PRECISION P_DMIN
-      INTEGER  P_IMAX
-      EXTERNAL P_IMAX,P_DMIN
-!
       INTRINSIC MAX
+!
+!     PROVISOIRE
+!
+      DOUBLE PRECISION DIS_STA_CUR
+      EXTERNAL         DIS_STA_CUR
 !
 !-----------------------------------------------------------------------
 !
-!     IF VELOCITY PROFILE OPTION 5: MINIMUM ELEVATION OF EVERY BOUNDARY
+!     IF VELOCITY PROFILE OPTION 5 OR STAGE-DISCHARGE CURVE Q(Z):
+!     THE MINIMUM ELEVATION OF EVERY BOUNDARY IS NEEDED
 !
       YAZMIN=.FALSE.
       DO IFR=1,NFRLIQ
         ZMIN(IFR)=1.D99
-        IF(PROVEL(IFR).EQ.5) YAZMIN=.TRUE.
+        IF(PROVEL(IFR).EQ.5.OR.STA_DIS_CURVES(IFR).EQ.2) YAZMIN=.TRUE.
       ENDDO
       IF(YAZMIN) THEN
         DO K=1,NPTFR
           IFR=NUMLIQ(K)
-          ZMIN(IFR)=MIN(ZMIN(IFR),ZF(NBOR(K))+H%R(NBOR(K)))
+          IF(IFR.GT.0) ZMIN(IFR)=MIN(ZMIN(IFR),ZF(NBOR(K))+H%R(NBOR(K)))
         ENDDO
         IF(NCSIZE.GT.1) THEN
           DO IFR=1,NFRLIQ
@@ -167,19 +193,22 @@
 !
         IFRLIQ=NUMLIQ(K)
 !
-        IF(STA_DIS_CURVES(IFRLIQ).EQ.1) THEN
-          Z = STA_DIS_CUR(IFRLIQ,FLUX_BOUNDARIES(IFRLIQ),
-     &                    PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
-     &                    ZF(NBOR(K))+H%R(NBOR(K)))
-          HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
-          H%R(NBOR(K))=HBOR(K)
-        ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
-          N=NBOR(K)
-          IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-          Z = SL(IFRLIQ,N)
-          HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
-          H%R(NBOR(K))=HBOR(K)
-!       ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
+!          IFRLIQ.EQ.0 MAY HAPPEN WITH WEIRS
+        IF(IFRLIQ.GT.0) THEN
+          IF(STA_DIS_CURVES(IFRLIQ).EQ.1) THEN
+            Z = STA_DIS_CUR(IFRLIQ,FLUX_BOUNDARIES(IFRLIQ),
+     &                      PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
+     &                      ZF(NBOR(K))+H%R(NBOR(K)))
+            HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+            H%R(NBOR(K))=HBOR(K)
+          ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
+            N=NBOR(K)
+            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+            Z = SL(IFRLIQ,N)
+            HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
+            H%R(NBOR(K))=HBOR(K)
+!         ELSE HBOR TAKEN IN BOUNDARY CONDITIONS FILE
+          ENDIF
         ENDIF
 !
       ENDIF
@@ -214,6 +243,13 @@
 !         DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
           UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
           VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
+        ELSE
+          WRITE(LU,*) 'BOUNDARY ',IFR
+          WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
+     &                ' NOT IMPLEMENTED YET'
+          WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !       ONE DOES NOT SET VELOCITY IF THERE IS NO WATER.
         IF(H%R(NBOR(K)).LT.1.D-3) THEN
@@ -233,36 +269,32 @@
      &  (NVITES.NE.0.OR.NOMIMP(1:1).NE.' ')) THEN
 !       POINTS ON WEIRS HAVE NUMLIQ(K)=0
         IF(NUMLIQ(K).GT.0) THEN
-          IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
+          IFR=NUMLIQ(K)
+          IF(PROVEL(IFR).EQ.1) THEN
             N=NBOR(K)
             IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
             UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
             VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
-          ELSEIF(PROVEL(NUMLIQ(K)).EQ.2) THEN
+          ELSEIF(PROVEL(IFR).EQ.2) THEN
             UBOR(K,1) = UBOR(K,2)
             VBOR(K,1) = VBOR(K,2)
-          ELSEIF(PROVEL(NUMLIQ(K)).EQ.3) THEN
+          ELSEIF(PROVEL(IFR).EQ.3) THEN
             UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
             VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FRONTIERE ',NUMLIQ(K)
-              WRITE(LU,*) 'PROFIL ',PROVEL(NUMLIQ(K)),
-     &                    ' DEMANDE AVEC VITESSES IMPOSEES'
-              WRITE(LU,*) 'COMBINAISON ILLOGIQUE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'BOUNDARY ',NUMLIQ(K)
-              WRITE(LU,*) 'PROFILE ',PROVEL(NUMLIQ(K)),
-     &                    ' ASKED'
-              WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
-            ENDIF
+            WRITE(LU,*) 'BOUNDARY ',IFR
+            WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
+     &                  ' ASKED'
+            WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
             CALL PLANTE(1)
             STOP
           ENDIF
 !         U AND V INITIALISED WITH THE IMPOSED VALUES
-          U%R(NBOR(K)) = UBOR(K,1)
-          V%R(NBOR(K)) = VBOR(K,1)
+!         IF NOT IN THOMPSON MODE
+          IF(FRTYPE(IFR).NE.2) THEN
+            U%R(NBOR(K)) = UBOR(K,1)
+            V%R(NBOR(K)) = VBOR(K,1)
+          ENDIF
         ENDIF
       ENDIF
 !
@@ -280,28 +312,27 @@
 
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-
-          IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.
-     &      (NTRACE.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
-!           THE CASE NUMLIQ(K)=0 CORRESPONDS TO A SINGULARITY INITIALLY
-!           DECLARED AS A SOLID BOUNDARY AND FOR WHICH
-!           TBOR IS FILLED IN CLHUVT
-            IF(NUMLIQ(K).GT.0) THEN
-              N=NBOR(K)
-              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-              Z = TR(NUMLIQ(K),ITRAC,N,IERR)
-              IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
-              IF (TEMPS.LE.2.13D4) THEN
-                TBOR%ADR(ITRAC)%P%R(K) = 3.D1
-              ELSE
-                TBOR%ADR(ITRAC)%P%R(K) = 0
-              ENDIF
+        IF(LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT.AND.
+     &    (NTRACE.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
+!         THE CASE NUMLIQ(K)=0 CORRESPONDS TO A SINGULARITY INITIALLY
+!         DECLARED AS A SOLID BOUNDARY AND FOR WHICH
+!         TBOR IS FILLED IN CLHUVT
+          IF(NUMLIQ(K).GT.0) THEN
+            N=NBOR(K)
+            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+            Z = TR(NUMLIQ(K),ITRAC,N,IERR)
+            IF(IERR.EQ.0) TBOR%ADR(ITRAC)%P%R(K) = Z
+            IF (TEMPS.LE.2.13D4) THEN
+              TBOR%ADR(ITRAC)%P%R(K) = 3.D1
+            ELSE
+              TBOR%ADR(ITRAC)%P%R(K) = 0
             ENDIF
           ENDIF
+        ENDIF
         ENDDO
       ENDIF
-
-      ENDDO
+!
+      ENDDO ! K
 !
 !-----------------------------------------------------------------------
 !
@@ -314,14 +345,18 @@
 !  QUADRATIC VELOCITIES
 !
       IF(U%ELM .EQ.13)THEN
-        DO K=1,NPTFR
+        DO IELEB=1,MESH%NELEB
+          K  =MESH%IKLBOR%I(IELEB)
+          KP1=MESH%IKLBOR%I(IELEB+MESH%NELEBX)
           IF(LIUBOR(K+NPTFR).EQ.KENT.AND.
-     &  (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
-        U%R(NBOR(K+NPTFR)) = (UBOR(K,1)+UBOR(MESH%KP1BOR%I(K),1))/2.D0
-        V%R(NBOR(K+NPTFR)) = (VBOR(K,1)+VBOR(MESH%KP1BOR%I(K),1))/2.D0
+     &      (NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ')) THEN
+            U%R(NBOR(K+NPTFR)) = (UBOR(K,1)+UBOR(KP1,1))*0.5D0
+            V%R(NBOR(K+NPTFR)) = (VBOR(K,1)+VBOR(KP1,1))*0.5D0
           ENDIF
         ENDDO
       ENDIF
+!
+!-----------------------------------------------------------------------
 !
 !  CASE OF DISCHARGE IMPOSED:
 !
@@ -329,39 +364,47 @@
 !
       IF(NFRLIQ.NE.0) THEN
 !
-      DO IFRLIQ = 1 , NFRLIQ
+        DO IFRLIQ = 1 , NFRLIQ
 !
-      IF(NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
+          IF(NDEBIT.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
 !
-!       ONE TAKES THE MASK OF LIQUID BOUNDARIES MSK8, WHICH IS
-!       EQUAL TO THE MASK OF THE DISCHARGE IMPOSED ON A DISCHARGE
-!       IMPOSED BOUNDARY. THIS MAKES IT POSSIBLE TO CHANGE A FREE
-!       VELOCITY BOUNDARY TO A DISCHARGE IMPOSED TO A LEVEL IMPOSED
-!       BOUNDARY, IN SPITE OF THE FACT THAT THE MASKS ARE MADE IN
-!       PROPIN BEFORE THE CALL TO BORD
+!           ONE TAKES THE MASK OF LIQUID BOUNDARIES MSK8, WHICH IS
+!           EQUAL TO THE MASK OF THE DISCHARGE IMPOSED ON A DISCHARGE
+!           IMPOSED BOUNDARY. THIS MAKES IT POSSIBLE TO CHANGE A FREE
+!           VELOCITY BOUNDARY TO A DISCHARGE IMPOSED TO A LEVEL IMPOSED
+!           BOUNDARY, IN SPITE OF THE FACT THAT THE MASKS ARE MADE IN
+!           PROPIN BEFORE THE CALL TO BORD
 !
-        IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
-        IF(YADEB(IFRLIQ).EQ.1) THEN
-          CALL DEBIMP(Q(IFRLIQ),UBOR,VBOR,U,V,H,NUMLIQ,
-     &                IFRLIQ,TRA05,TRA06,
-     &                NPTFR,MASK%ADR(MSK8)%P%R,MESH,MESH%KP1BOR%I,
-     &                EQUA)
-        ENDIF
+            IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+            IF(YADEB(IFRLIQ).EQ.1) THEN
+              IF(STA_DIS_CURVES(IFRLIQ).EQ.2) THEN
+                QIMP=DIS_STA_CUR(IFRLIQ,PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
+     &                           ZMIN(IFRLIQ))
+              ELSE
+                QIMP=Q(IFRLIQ)
+              ENDIF
+              CALL DEBIMP(QIMP,UBOR,VBOR,U,V,H,NUMLIQ,
+     &                    IFRLIQ,TRA05,TRA06,
+     &                    NPTFR,MASK%ADR(MSK8)%P%R,MESH,MESH%KP1BOR%I,
+     &                    EQUA)
+            ENDIF
+!
+          ENDIF
+!
+        ENDDO
 !
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-      ENDDO
-!
-      ENDIF
-!
-! QUADRATIC VELOCITIES
+!  QUADRATIC VELOCITIES
 !
       IF(U%ELM.EQ.13) THEN
-        DO K=1,NPTFR
-          UBOR(K+NPTFR,1) =(UBOR(K,1)+UBOR(MESH%KP1BOR%I(K),1))*0.5D0
-          VBOR(K+NPTFR,1) =(VBOR(K,1)+VBOR(MESH%KP1BOR%I(K),1))*0.5D0
+        DO IELEB=1,MESH%NELEB
+          K  =MESH%IKLBOR%I(IELEB)
+          KP1=MESH%IKLBOR%I(IELEB+MESH%NELEBX)
+          UBOR(K+NPTFR,1) =(UBOR(K,1)+UBOR(KP1,1))*0.5D0
+          VBOR(K+NPTFR,1) =(VBOR(K,1)+VBOR(KP1,1))*0.5D0
         ENDDO
       ENDIF
 !
@@ -369,4 +412,3 @@
 !
       RETURN
       END
-

@@ -69,31 +69,17 @@
       ENDDO
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) THEN
-        IF(LISFON.EQ.0) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D) : PAS DE MODIFICATION DU FOND'
-          WRITE(LU,*)
-        ELSE
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D) : ',LISFON,' LISSAGES DU FOND'
-          WRITE(LU,*)
-        ENDIF
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        IF(LISFON.EQ.0) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
-          WRITE(LU,*)
-        ELSE
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
-          WRITE(LU,*)
-        ENDIF
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

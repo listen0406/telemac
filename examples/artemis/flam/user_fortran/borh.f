@@ -1,73 +1,54 @@
-!                       ***************
-                        SUBROUTINE BORH
-!                       ***************
+!                    ***************
+                     SUBROUTINE BORH
+!                    ***************
+!
 !
 !***********************************************************************
-!
-!  ARTEMIS    VERSION 5.1 22/08/00   D. AELBRECHT (LNH) 01 30 87 74 12
-!
-!  LINKED TO BIEF VERS. 5.0          J-M HERVOUET (LNH) 01 30 87 80 18
-!
+! ARTEMIS   V7P2                                     Nov 2016
 !***********************************************************************
 !
-!      FUNCTION :  SPECIFIES THE CONDITIONS AT EACH NODE OF THE BOUNDARY
+!brief    TAKES INTO ACCOUNT USER-SPECIFIED BOUNDARY CONDITIONS.
+!+              THEY ARE GIVEN BY SEGMENT.
 !
-!      IN VERSION 5.1, COUPLING WITH COWADIS IS POSSIBLE.
-!      INFORMATION FROM A COWADIS RESULT FILE CAN BE INPUT TO DEFINE
-!      INCIDENT WAVE BOUNDARY CONDITIONS WITH NON UNIFORM DIRECTION
+!history  J-M HERVOUET (LNH)
+!+
+!+
+!+   LINKED TO BIEF 5.0
 !
-!      THIS SUBROUTINE CAN BE EXTENDED BY THE USER
+!history  D. AELBRECHT (LNH)
+!+        21/08/2000
+!+        V5P1
+!+
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   RP           |<-- |  COEFFICIENTS DE REFLEXION DES PAROIS        |
-! |   TETAP        |<-- |  ANGLE D'ATTAQUE DE LA HOULE SUR LES LIMITES |
-! |                |    |  PAS SEULEMENT LES PAROIS, MAIS AUSSI LES    |
-! |                |    |  LES FRONTIERES LIQUIDES                     |
-! |                |    |  (COMPTE PAR RAPPORT A LA NORMALE EXTERIEURE |
-! |                |    |   DANS LE SENS DIRECT)                       |
-! |   ALFAP        |<-- |  DEPHASAGE INDUIT PAR LA PAROI ENTRE L'ONDE  |
-! |                |    |  REFLECHIE ET L'ONDE INCIDENTE (SI ALFAP EST |
-! |                |    |  POSITIF, L'ONDE REFLECHIE EST EN RETARD)    |
-! |   HB           |<-- |  HAUTEUR DE LA HOULE AUX FRONTIERES OUVERTES |
-! |   TETAB        |<-- |  ANGLE D'ATTAQUE DE LA HOULE (FRONT. OUV.)   |
-! |                |    |  (COMPTE PAR RAPPORT A L'AXE DES X DANS LE   |
-! |                |    |   SENS DIRECT)                               |
-! |    H           | -->|  HAUTEUR D'EAU                               |
-! |    K           | -->|  NOMBRE D'ONDE                               |
-! |    C,CG        | -->|  VITESSES DE PHASE ET DE GROUPE              |
-! |    C           | -->|  CELERITE AU TEMPS N                         |
-! |    ZF          | -->|  FOND                                        |
-! |    X,Y         | -->|  COORDONNEES DES POINTS DU MAILLAGE          |
-! |  TRA01,...,3   |<-->|  TABLEAUX DE TRAVAIL                         |
-! | XSGBOR,YSGBOR  | -->|  NORMALES EXTERIEURES AUX SEGMENTS DE BORD   |
-! |   LIHBOR       | -->|  CONDITIONS AUX LIMITES SUR H                |
-! |    NBOR        | -->|  ADRESSES DES POINTS DE BORD                 |
-! |   KP1BOR       | -->|  NUMERO DU POINT FRONTIERE SUIVANT           |
-! |   OMEGA        | -->|  PULSATION DE LA HOULE                       |
-! |   PER          | -->|  PERIODE DE LA HOULE                         |
-! |   TETAH        | -->|  ANGLE DE PROPAGATION DE LA HOULE            |
-! |   GRAV         | -->|  GRAVITE                                     |
-! |   NPOIN        | -->|  NOMBRE DE POINTS DU MAILLAGE.               |
-! |   NPTFR        | -->|  NOMBRE DE POINTS FRONTIERE.                 |
-! |   KENT,KLOG    | -->|  CONVENTION POUR LES TYPES DE CONDITIONS AUX |
-! |   KSORT,KINC   |    |  LIMITES                                     |
-! |                |    |  KENT  : ENTREE (VALEUR IMPOSEE)             |
-! |                |    |  KLOG  : PAROI                               |
-! |                |    |  KSORT : SORTIE                              |
-! |                |    |  KINC  : ONDE INCIDENTE                      |
-! |   PRIVE        | -->|  TABLEAU DE TRAVAIL (DIMENSION DANS PRINCI)  |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!history  C. DENIS (SINETICS)
+!+        18/03/2010
+!+        V6P0
+!+
 !
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-! APPELE PAR : ARTEMIS
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!***********************************************************************
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   BORH void for general use now that wave / boundary parameters
+!+   can be read from cli file, and that TETAB is assigned before
+!+   call to BORH for all cases (uni or multidirectional waves)
+!+   The subroutine can still be used for advanced definition of
+!+   boundaries or if the user chooses not to use the cli file, but
+!+   does nothing by default
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -79,11 +60,9 @@
 !
       INTEGER I
 !
-!CP
       INTEGER IG0  , IG
       DOUBLE PRECISION PHASOI,AUXIC,AUXIS,DEGRAD,X0,Y0,KK
-!CP
-
+!
       DOUBLE PRECISION PI
       PARAMETER( PI = 3.1415926535897932384626433D0)
 !

@@ -2,7 +2,7 @@
                      SUBROUTINE DUMP2D
 !                    *****************
 !
-     &( XF1 , NP1 )
+     &(  XF1 , NP1 )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   15/06/2011
@@ -97,7 +97,7 @@
 !
       IF(SORLEO(4)) THEN
         CALL DIR_SPREAD
-     &( STRA31%R,XF1,COSTET,SINTET,NPLAN ,
+     &( TRA31,XF1,COSTET,SINTET,NPLAN ,
      &        FREQ,DFREQ,NF,NPOIN2,TAILF)
       ENDIF
 !
@@ -105,7 +105,7 @@
 !
       IF(SORLEO(3)) THEN
         CALL TETMOY
-     &( STRA32%R, XF1 , COSTET, SINTET, NPLAN , FREQ ,
+     &( TRA32, XF1 , COSTET, SINTET, NPLAN , FREQ ,
      &  DFREQ  , NF  , NPOIN2  , TAILF)
         IF(TRIGO) THEN
           DO IP=1,NPOIN2
@@ -122,7 +122,7 @@
 !
       IF(SORLEO(18).OR.SORLEO(28)) THEN
         CALL FREMOY
-     &( STRA33%R, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
+     &( TRA33, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
      &  NPLAN      , NPOIN2)
         IF(SORLEO(28)) THEN
           DO IP=1,NPOIN2
@@ -135,7 +135,7 @@
 !
       IF(SORLEO(19).OR.SORLEO(29)) THEN
         CALL FREM01
-     &( STRA34%R, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
+     &( TRA34, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
      &  NPLAN      , NPOIN2)
         IF (SORLEO(29)) THEN
           DO IP=1,NPOIN2
@@ -148,7 +148,7 @@
 !
       IF (SORLEO(20).OR.SORLEO(30)) THEN
         CALL FREM02
-     &( STRA35%R, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
+     &( TRA35, XF1   , FREQ   , DFREQ  , TAILF , NF  ,
      &  NPLAN      , NPOIN2)
         IF (SORLEO(30)) THEN
           DO IP=1,NPOIN2
@@ -161,7 +161,7 @@
 !
       IF (SORLEO(21).OR.SORLEO(31)) THEN
         CALL FREPIC
-     &( STRA36%R, XF1   , FREQ , NF   , NPLAN , NPOIN2  )
+     &( TRA36, XF1   , FREQ , NF   , NPLAN , NPOIN2)
         IF (SORLEO(31)) THEN
           DO IP=1,NPOIN2
             PPTPD(IP)=1.D0/MIN(MAX(TRA36(IP),FMIN),FMAX)
@@ -174,7 +174,7 @@
       IF (SORLEO(22).OR.SORLEO(32)) THEN
         CALL FPREAD
      &( FREA5, XF1   , FREQ, DFREQ  , NF   , NPLAN ,
-     &  NPOIN2     , 5.D0  , TAILF  )
+     &  NPOIN2     , 5.D0  , TAILF    )
         IF (SORLEO(32)) THEN
           DO IP=1,NPOIN2
             PREA5(IP)=1.D0/MIN(MAX(FREA5(IP),FMIN),FMAX)
@@ -187,7 +187,7 @@
       IF (SORLEO(23).OR.SORLEO(33)) THEN
         CALL FPREAD
      &( FREA8, XF1   , FREQ , DFREQ  , NF   , NPLAN ,
-     &  NPOIN2     , 8.D0  , TAILF    )
+     &  NPOIN2     , 8.D0  , TAILF  )
         IF (SORLEO(33)) THEN
           DO IP=1,NPOIN2
             PREA8(IP)=1.D0/MIN(MAX(FREA8(IP),FMIN),FMAX)
@@ -224,7 +224,7 @@
 !
       IF(SORLEO(1).OR.SORLEO(2)) THEN
         CALL TOTNRJ
-     &( STRA37%R , XF1   , FREQ  , DFREQ , TAILF ,
+     &( TRA37, XF1   , FREQ  , DFREQ , TAILF ,
      &  NF  , NPLAN , NPOIN2)
 !
 !     ------------------------------- SIGNIFICANT WAVE HEIGHT
@@ -235,7 +235,7 @@
               TRA38(IP)=4.D0*SQRT(TRA37(IP))
             ELSE
               TRA38(IP)=0
-              ENDIF
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -251,9 +251,6 @@
       IF(SORLEO(17)) THEN
         CALL KMOYEN(SPRIVE%R,SXK%R,SF%R,SFR%R,SDFR%R,TAILF,NF,NPLAN,
      &              NPOIN2,AUX1,AUX2,AUX3)
-!        CALL QMOUT1(SPRIVE2%R,TSDER,SF%R,SXK%R,STRA37%R,SFR%R,
-!     &              STRA33%R,SPRIVE1%R,PROINF,CMOUT1,CMOUT2,NF,NPLAN,
-!     &              NPOIN2,TAUX1,BETA,SDEPTH%R)
       ENDIF
 
 !
@@ -261,4 +258,3 @@
 !
       RETURN
       END
-

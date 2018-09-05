@@ -1,37 +1,78 @@
-!                       *****************
-                        SUBROUTINE TOM_CORFON
-!                       *****************
+!                    *****************
+                     SUBROUTINE TOM_CORFON
+!                    *****************
+!
 !
 !***********************************************************************
-! PROGICIEL : COWADIS           26/07/99           F.MARCOS
+! TOMAWAC   V6P1                                   14/06/2011
 !***********************************************************************
 !
-!  USER SUBROUTINE TOM_CORFON
+!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!  FONCTION  : MODIFICATION DE LA TOPOGRAPHIE
-!  FUNCTION  : MODIFICATION OF THE BOTTOM TOPOGRAPHY
+!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
 !
-!-----------------------------------------------------------------------
+!history  F. MARCOS
+!+
+!+
+!+
 !
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
+!history  OPTIMER (    )
+!+        12/01/2001
+!+
+!+   TOMAWAC/COWADIS MERGE
 !
-!***********************************************************************
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_TOM_CORFON => TOM_CORFON
       IMPLICIT NONE
 !
-!MB---------------------------------MODIF debut
       INTEGER IP
+!
+!-----------------------------------------------------------------------
+!
+!  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
+!
+      IF(LISFON.GT.0) THEN
+!
+        CALL FILTER(SZF,.TRUE.,ST1,ST2,AM1,'MATMAS          ',
+     &          1.D0,ST1,ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,LISFON)
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'TOM_CORFON : NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'TOM_CORFON : ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !
       DO IP=1,NPOIN2
         ZF(IP) = -5.0D0
       ENDDO
-!MB---------------------------------MODIF fin
 !
       RETURN
       END
-

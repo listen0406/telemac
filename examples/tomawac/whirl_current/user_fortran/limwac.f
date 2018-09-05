@@ -1,12 +1,12 @@
-!                       *****************
-                        SUBROUTINE LIMWAC
-!                       *****************
+!                    *****************
+                     SUBROUTINE LIMWAC
+!                    *****************
 !
      &(F     , FBOR  , LIFBOR, NPTFR , NPLAN , NF    ,  TETA , FREQ  ,
      & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
      & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
      & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     & BINBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
+     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
      & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
      & IMP_FILE)
 !
@@ -55,7 +55,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
 !| AT             |-->| COMPUTATION TIME
-!| BINBI1         |-->| BINARY FILE 1 BINARY
+!| FMTBI1         |-->| BINARY FILE 1 FORMAT
 !| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| DEPTH          |-->| WATER DEPTH
@@ -128,7 +128,7 @@
       DOUBLE PRECISION, INTENT(IN)   :: SPRE2L,XLAMDL,TETA2L
       DOUBLE PRECISION, INTENT(IN)   :: GRAVIT
       LOGICAL,          INTENT(IN)   :: SPEULI, VENT, VENSTA
-      CHARACTER(LEN=8), INTENT(IN)   :: BINBI1
+      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF), FRA(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
@@ -232,6 +232,31 @@
 !        EXEMPLE DE MODIFICATION DE FRA - A MODIFIER SUIVANT VOTRE CAS
 !        EXAMPLE OF MODIFICATION OF FRA - TO BE MODIFIED DEPENDING
 !        ON YOUR CASE
+!
+!        ALLOCATE(TRAV(1:NF))
+!
+!        DO IFREQ=1,NF
+!          IF(FREQ(IFF).LT.FPIC) THEN
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(-2.03D0)
+!          ELSE
+!            TRAV(IFF)=0.4538D0*(FREQ(IFF)/FPIC)**(1.04D0)
+!          ENDIF
+!        ENDDO
+!
+!        DO IPLAN=1,NPLAN
+!           DTETA=TETA(IPLAN)-TETA1
+!           IF((TETA(IPLAN)-TETA1).GT.DEUPI/2.D0) THEN
+!              DTETA=DEUPI-DTETA
+!           ENDIF
+!           DO IFF=1,NF
+!              FRA(IPLAN)=1.D0/SQRT(DEUPI)*TRAV(IFF)*
+!     *                       EXP(-DTETA**2/(2.D0*TRAV(IFF)**2))
+!              DO IPTFR=1,NPTFR
+!                FBOR(IPTFR,IPLAN,IFF)= SPEC(IFF)*FRA(IPLAN)
+!              ENDDO
+!           ENDDO
+!        ENDDO
+!        DEALLOCATE(TRAV)
           ALLOCATE(TRAV(1:NF))
           S00=0.4538D0
           DO IFREQ=1,NF

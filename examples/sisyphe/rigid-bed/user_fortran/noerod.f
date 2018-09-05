@@ -1,41 +1,54 @@
-!                       *****************
-                        SUBROUTINE NOEROD
-!                       *****************
+!                    *****************
+                     SUBROUTINE NOEROD
+!                    *****************
 !
      & (H , ZF , ZR , Z , X , Y , NPOIN , CHOIX , NLISS )
 !
 !***********************************************************************
-! TSEF VERSION 3.2                                          C. LENORMANT
-!
+! SISYPHE   V6P3                                  21/07/2011
 !***********************************************************************
 !
-!     FONCTION  : IMPOSE LA VALEUR DE LA COTE DU FOND NON ERODABLE  ZR
+!brief    FIXES THE NON-ERODABLE BED ELEVATION ZR.
 !
+!note     METHODS OF TREATMENT OF NON-ERODABLE BEDS CAN LEAD TO ZF.
+!note  CHOOSE TO SMOOTH THE SOLUTION WITH NLISS > 0.
 !
-!     LES METHODES DE TRAITEMENT DES FONDS NON ERODABLES PEUVENT CONDUIRE
-!     A ZF < ZR A CERTAINS PAS DE TEMPS, POUR PALLIER A CELA ON PEUT CHOISIR
-!     CHOISIR DE LISSER LA SOLUTION OBTENUE I.E NLISS > 0.
+!history  C. LENORMANT
+!+
+!+        V5P1
+!+
 !
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   H            | -->| HAUTEUR D'EAU
-! |   ZF           | -->| COTE DU FOND
-! |   ZR           |<-- | COTE DU FOND NON ERODABLE
-! |   Z            | -->| COTE DE SURFACE LIBRE
-! |   X,Y          | -->| COORDONNEES DU MAILLAGE
-! |   NPOIN        | -->| NOMBRE DE POINTS DU MAILLAGE
-! |   CHOIX        | -->| METHODE CHOISIE POUR LE TRAITEMENT DES FONDS
-! |                | -->| NON ERODABLES
-! |   NLISS        |<-->| NOMBRE DE LISSAGES
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!history  J-M HERVOUET (EDF R&D, LNHE)
+!+        21/06/2013
+!+        V6P3
+!+   Now ZR=ZF-100.D0 by default
+!+   previous versions was erronneously ZR=-100.D0
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CHOIX          |-->| SELECTED METHOD FOR THE TREATMENT OF RIGID BEDS
+!| H              |-->| WATER DEPTH
+!| NLISS          |<->| NUMBER OF SMOOTHINGS
+!| NPOIN          |-->| NUMBER OF 2D POINTS
+!| X,Y            |-->| 2D COORDINATES
+!| Z              |-->| FREE SURFACE
+!| ZF             |-->| BED LEVEL
+!| ZR             |<--| RIGID BED LEVEL
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+!
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -43,9 +56,10 @@
 !
       INTEGER, INTENT(IN):: NPOIN , CHOIX
       INTEGER, INTENT(INOUT):: NLISS
+!
       DOUBLE PRECISION, INTENT(IN)::  Z(NPOIN) , ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)::  X(NPOIN) , Y(NPOIN), H(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT)::  ZR(NPOIN)
+      DOUBLE PRECISION , INTENT(IN)::  X(NPOIN) , Y(NPOIN), H(NPOIN)
+      DOUBLE PRECISION , INTENT(INOUT)::  ZR(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -53,32 +67,46 @@
 !
       DOUBLE PRECISION   PI,XMAX,ZEMAX
 !
-!-----------------------------------------------------------------------
+!---------------------
+! RIGID BEDS POSITION
+!---------------------
 !
-!-----------------------------------
-! TRAITEMENT DES FONDS NON ERODABLES
-!------------------------------------
+!     DEFAULT VALUE: ZR=ZF-100.D0
 !
-!       PAR DEFAUT, ZR=ZF-100 !
-!    ZEMAX: EPAISSEUR MAX DU LIT
-        ZEMAX=0.10D0
-        CALL OV( 'X=Y+C     ',ZR,ZF,ZF,-ZEMAX,NPOIN)
-!    XMAX: LONGUEUR DU PLATIER
-        XMAX=6.D0
-        DO I=1,NPOIN
-           IF(X(I).LE.XMAX.OR.X(I).GE.10.5D0) THEN
-             ZR(I)=ZF(I)
-           ENDIF
-        ENDDO
+!     ZEMAX: EPAISSEUR MAX DU LIT
+      ZEMAX=0.10D0
+      CALL OV( 'X=Y+C     ',ZR,ZF,ZF,-ZEMAX,NPOIN)
+!     XMAX: LONGUEUR DU PLATIER
+      XMAX=6.D0
+      DO I=1,NPOIN
+         IF(X(I).LE.XMAX.OR.X(I).GE.10.5D0) THEN
+           ZR(I)=ZF(I)
+         ENDIF
+      ENDDO
 !
-!       NLISS CORRESPOND AU NOMBRE DE LISSAGES EFFECTUEES SUR
-!       LES VALEURS NEGATIVES DE LA VARIABLE (ZF-ZR)
-!       PAR DEFAUT NLISS = 0
 !
-        NLISS = 0
+!------------------
+! SMOOTHING OPTION
+!------------------
+!
+!     NLISS : NUMBER OF SMOOTHING IF  (ZF - ZR ) NEGATIVE
+!             DEFAULT VALUE : NLISS = 0 (NO SMOOTHING)
+!
+      NLISS = 0
+!
+!--------------------------------------------------
+! CONTROL (CAN BE ACTIVATED IF ZR USER DEFINED...)
+!--------------------------------------------------
+!
+!     DO I=1,NPOIN
+!       IF(ZR(I).GT.ZF(I)) THEN
+!         WRITE(LU,*) 'POINT ',I,' NON ERODABLE BED HIGHER THAN BED'
+!         CALL PLANTE(1)
+!         STOP
+!       ENDIF
+!     ENDDO
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

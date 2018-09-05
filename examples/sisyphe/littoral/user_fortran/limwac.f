@@ -6,7 +6,7 @@
      & NPOIN2, NBOR  , AT    , LT    , DDC   , LIMSPE, FPMAXL, FETCHL,
      & SIGMAL, SIGMBL, GAMMAL, FPICL , HM0L  , APHILL, TETA1L, SPRE1L,
      & TETA2L, SPRE2L, XLAMDL, X ,Y  , KENT  , KSORT , NFO1  , NBI1  ,
-     & BINBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
+     & FMTBI1, UV    , VV    , SPEULI, VENT  , VENSTA, GRAVIT,
      & PRIVE , NPRIV , SPEC  , FRA   , DEPTH , FRABL ,BOUNDARY_COLOUR,
      & IMP_FILE)
 !
@@ -55,7 +55,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| APHILL         |-->| BOUNDARY PHILLIPS CONSTANT
 !| AT             |-->| COMPUTATION TIME
-!| BINBI1         |-->| BINARY FILE 1 BINARY
+!| FMTBI1         |-->| BINARY FILE 1 FORMAT
 !| BOUNDARY_COLOUR|-->| COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| DEPTH          |-->| WATER DEPTH
@@ -104,7 +104,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_LIMWAC => LIMWAC
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,UV2D,VV2D,PROF,FB_CTE,NPB
+      USE DECLARATIONS_TOMAWAC, ONLY : UV2D,VV2D,PROF,FB_CTE,NPB
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
       USE BIEF_DEF, ONLY : BIEF_FILE
@@ -127,7 +127,7 @@
       DOUBLE PRECISION, INTENT(IN)   :: SPRE2L,XLAMDL,TETA2L
       DOUBLE PRECISION, INTENT(IN)   :: GRAVIT
       LOGICAL,          INTENT(IN)   :: SPEULI, VENT, VENSTA
-      CHARACTER(LEN=8), INTENT(IN)   :: BINBI1
+      CHARACTER(LEN=8), INTENT(IN)   :: FMTBI1
       TYPE(BIEF_FILE), INTENT(IN)    :: IMP_FILE
       DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NPLAN,NF), FRA(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NPLAN,NF)
@@ -138,9 +138,7 @@
       DOUBLE PRECISION E2FMIN
       LOGICAL FLAG
 !
-!GM
       INTEGER IP,IMIL(40),IDRO(40),IGAU(40)
-!GM Fin
 !
 !***********************************************************************
 !
@@ -259,17 +257,10 @@
 !        PARTIE A SUPPRIMER SI ON FAIT DES MODIFICATIONS
 !        DELETE THESE LINES IF MODIFICATIONS HAVE BEEN IMPLEMENTED
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) '*****  ERREUR LIMWAC  ******'
-          WRITE(LU,*)
-     &      ' VOUS NE MODIFIEZ PAS LE SPECTRE AUX LIMITES ALORS QUE'
-          WRITE(LU,*) ' VOUS EN DEMANDEZ LA POSSIBILITE'
-        ELSE
-          WRITE(LU,*) '*****  ERROR LIMWAC  ******'
-          WRITE(LU,*)
-     &      ' YOU DID NOT MODIFY THE BOUNDARY SPECTRUM WHEREAS '
-          WRITE(LU,*) ' YOU ASK FOR THAT '
-        ENDIF
+        WRITE(LU,*) '*****  ERROR LIMWAC  ******'
+        WRITE(LU,*)
+     &    ' YOU DID NOT MODIFY THE BOUNDARY SPECTRUM WHEREAS '
+        WRITE(LU,*) ' YOU ASK FOR THAT '
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -343,4 +334,3 @@
 !
       RETURN
       END
-

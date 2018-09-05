@@ -60,23 +60,24 @@
 !
 !  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
-!!      IF(LISFON.GT.0) THEN
+      IF(LISFON.GT.0) THEN
 !
-!!        MAS=.TRUE.
-!!        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
-!!     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
+        MAS=.TRUE.
+        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
+     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
 !
-!!      ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
-! RAYON DU CYLINDRE
-!      R0 = 1.D50
-!      DO I=1,NPOIN
-!         IF ( R0.GT.SQRT( X(I)**2 + Y(I)**2 ) ) THEN
-!            R0 = SQRT( X(I)**2 + Y(I)**2 )
-!         ENDIF
-!       ENDDO
+!  EXAMPLE :
+!
+!      DO I = 1,NPOIN
+!        ZF%R(I) = -1.D0 -0.02D0*Y(I)
+!        IF (Y(I).GE.700.D0) THEN
+!           ZF%R(I) = -15.D0
+!        ENDIF
+!      ENDDO
 !
 !     RAYON DE L'ETENDUE DU FOND PARABOLIQUE
       R0 = 39850.D0
@@ -94,5 +95,3 @@
 !
       RETURN
       END
-
-

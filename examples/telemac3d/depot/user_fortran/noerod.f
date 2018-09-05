@@ -48,6 +48,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+!
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -56,9 +57,9 @@
       INTEGER, INTENT(IN):: NPOIN , CHOIX
       INTEGER, INTENT(INOUT):: NLISS
 !
-      DOUBLE PRECISION, INTENT(IN)   :: Z(NPOIN) , ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)   :: X(NPOIN) , Y(NPOIN), H(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT):: ZR(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)::  Z(NPOIN) , ZF(NPOIN)
+      DOUBLE PRECISION , INTENT(IN)::  X(NPOIN) , Y(NPOIN), H(NPOIN)
+      DOUBLE PRECISION , INTENT(INOUT)::  ZR(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -68,13 +69,11 @@
 ! RIGID BEDS POSITION
 !---------------------
 !
-! BEGIN OF PART SPECIFIC TO THIS CASE
+!     DEFAULT VALUE: ZR=ZF-100.D0
 !
 !     HERE ZR=ZF
 !
-      CALL OV('X=Y     ',ZR,ZF,ZF,0.D0,NPOIN)
-!
-! END OF PART SPECIFIC TO THIS CASE
+      CALL OV('X=Y     ', X=ZR, Y=ZF, DIM1=NPOIN)
 !
 !------------------
 ! SMOOTHING OPTION
@@ -101,4 +100,3 @@
 !
       RETURN
       END
-

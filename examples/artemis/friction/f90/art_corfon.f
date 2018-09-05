@@ -70,6 +70,14 @@
 !
 !-----------------------------------------------------------------------
 !
+!  EXAMPLE :
+!
+!      DO I = 1,NPOIN
+!        ZF%R(I) = -1.D0 -0.02D0*Y(I)
+!        IF (Y(I).GE.700.D0) THEN
+!           ZF%R(I) = -15.D0
+!        ENDIF
+!      ENDDO
       DO I = 1,NPOIN
         ZF%R(I) = -0.5D0
       ENDDO
@@ -78,5 +86,3 @@
 !
       RETURN
       END
-
-

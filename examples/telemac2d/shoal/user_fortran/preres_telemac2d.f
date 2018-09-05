@@ -2,18 +2,12 @@
                      SUBROUTINE PRERES_TELEMAC2D
 !                    ***************************
 !
-!
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
 !+                THE RESULTS FILE OR TO THE LISTING.
-!
-!history  J-M HERVOUET (LNHE)
-!+        24/11/2009
-!+        V6P0
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -55,6 +49,26 @@
 !+   Now preres gives instruction to bief_desimp to write graphical
 !+   results (through leo and imp)
 !
+!history J-M HERVOUET (EDF LAB, LNHE)
+!+        20/07/2016
+!+        V7P2
+!+   When Elder model of turbulence is asked, the longitudinal
+!+   dispersion is retrieved from NUXX and NUYY, and KL+PROPNU put in
+!+   T10.
+!
+!history S.E.BOURBAN (HRW)
+!+        11/11/2016
+!+        V7P2
+!+   Adding the DIFFERENTIATORS to the list of updated variables for
+!+   for printing purposes.
+!+   Updating function calls within WRITE statements for NAG compliancy.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -63,20 +77,18 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER LTT,N,IMAX,I,II,JJ
+      INTEGER LTT,N,IMAX,I,J
 !
-      DOUBLE PRECISION HHH,XMAX
+      DOUBLE PRECISION HHH,HIH,HAH,XMAX
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
       DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
 !
       INTRINSIC MAX,SQRT,CEILING
-!
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL         P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
@@ -84,7 +96,7 @@
 !     FOLLOWING TESTS, WHICH MUST BE THE SAME AS IN BIEF_DESIMP (BIEF LIBRARY)
 !
       IMP=.FALSE.
-      LEO=.FALSE.
+!      LEO=.FALSE.
 !     THIS WILL TRIGGER THE OUTPUT OF LAST TIMESTEP
 !     BUT NOT WITH PARAMETER ESTIMATION (LISPRD WOULD STAY AT 1
 !     FOR FURTHER COMPUTATIONS)
@@ -97,6 +109,7 @@
         IMP=.TRUE.
         LEO=.TRUE.
         COMPLEO=0
+        COMPLIS=0
       ELSE
         IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !         FEM
@@ -104,36 +117,21 @@
           IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
           LTT=(LT/LEOPRD)*LEOPRD
           IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+          IF(ABS(AT-(DUREE+AT0)).LT.1.E-14)LEO=.TRUE.
 !         FOR GRAPHICAL OUTPUTS
           IF(LEO)COMPLEO=COMPLEO+1
         ELSE
 !         FVM
-          GPRDTIME=LEOPRD*DTINI
-          LPRDTIME=LISPRD*DTINI
-          IF(GPRDTIME.LT.EPSS.OR.LPRDTIME.LT.EPSS)THEN
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          IF(LT.GE.PTINIG)THEN
-!           GRAPHIC OUTPUT
-            LTT=CEILING(AT/GPRDTIME)
-            RESTE=(LTT*GPRDTIME-AT)/GPRDTIME
-            IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
-!                                   CASE WHERE RESTE=1
-     &        LT.EQ.NIT)THEN
-              LEO=.TRUE.
-              COMPLEO=COMPLEO+1
-            ENDIF
-
-          ENDIF
           IF(LT.GT.PTINIL)THEN
 !           LISTING OUTPUT
+            LPRDTIME=LISPRD*DTINI
             LTT=CEILING(AT/LPRDTIME)
             RESTE=(LTT*LPRDTIME-AT)/LPRDTIME
             IF(RESTE.LT.EPSS.OR.ABS(RESTE-1.D0).LT.EPSS.OR.
 !                                   CASE WHERE RESTE=1
      &        LT.EQ.NIT)THEN
               IMP=.TRUE.
+              COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
         ENDIF
@@ -193,34 +191,6 @@
             ENDIF
           ENDDO
         ENDIF
-      ENDIF
-!
-!=======================================================================
-! PRINTOUTS FOR THE REMARKABLE POINTS
-!=======================================================================
-!
-      IF(LT.EQ.NIT.AND.NPTS.GT.0) THEN
-        DO I=27,30
-!         BEWARE : HERE SORLEO IS USED INSTEAD OF SORIMP
-          IF(SORLEO(I)) THEN
-            WRITE(LU,*) ' '
-            WRITE(LU,*) ' '
-            WRITE(LU,*) ' '
-            WRITE(LU,*) TEXTE(I)(1:16)
-            WRITE(LU,*) ' '
-            DO N=1,NPTS
-!             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
-              IF(NCSIZE.GT.0) THEN
-                WRITE(LU,*) NAME_PTS(N),' : ',
-     &                    P_DMIN(VARSOR%ADR(I)%P%R(LIST_PTS(N)))+
-     &                    P_DMAX(VARSOR%ADR(I)%P%R(LIST_PTS(N)))
-              ELSE
-                WRITE(LU,*) NAME_PTS(N),' : ',
-     &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
-              ENDIF
-            ENDDO
-          ENDIF
-        ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -293,6 +263,19 @@
       ENDIF
 !
 !=======================================================================
+! RETRIEVING LONGITUDINAL DISPERSION
+!=======================================================================
+!
+      IF(((LEO.AND.SORLEO(12)).OR.(IMP.AND.SORIMP(12)))
+     &   .AND.ITURB.EQ.2) THEN
+        DO N=1,NPOIN
+!         RETRIEVING KL (SEE SUBROUTINE DISPER) AND ADDING PROPNU.
+          T10%R(N) = (VISC%R(N)+VISC%R(N+NPOIN)-2*PROPNU)*ELDER(1)/
+     &              (ELDER(1)+ELDER(2)) + PROPNU
+        ENDDO
+      ENDIF
+!
+!=======================================================================
 ! COMPUTES FLOWRATE ALONG X
 !=======================================================================
 !
@@ -323,6 +306,17 @@
       ENDIF
 !
 !=======================================================================
+! LAGRANGIAN DRIFTS
+!=======================================================================
+!
+      IF((LEO.AND.SORLEO(20)).OR.(IMP.AND.SORIMP(20))) THEN
+        IF(LT.EQ.0) CALL OS('X=0     ',X=T7)
+      ENDIF
+      IF((LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21))) THEN
+        IF(LT.EQ.0) CALL OS('X=0     ',X=T8)
+      ENDIF
+!
+!=======================================================================
 ! COMPUTES COURANT NUMBER
 !=======================================================================
 !
@@ -330,14 +324,8 @@
 !                             IELM
         CALL CFLPSI(T9,U,V,DT,11,MESH,MSK,MASKEL)
         CALL MAXI(XMAX,IMAX,T9%R,NPOIN)
-        IF(NCSIZE.GT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,78) P_DMAX(XMAX)
-          IF(LNG.EQ.2) WRITE(LU,79) P_DMAX(XMAX)
-        ELSE
-          IF(LNG.EQ.1) WRITE(LU,78) XMAX
-          IF(LNG.EQ.2) WRITE(LU,79) XMAX
-        ENDIF
-78      FORMAT(1X,'PRERES : NOMBRE DE COURANT MAXIMUM :',G16.7)
+        IF(NCSIZE.GT.1) XMAX = P_DMAX(XMAX)
+        WRITE(LU,79) XMAX
 79      FORMAT(1X,'PRERES: MAXIMUM COURANT NUMBER: ',G16.7)
       ENDIF
 !
@@ -353,6 +341,37 @@
       ENDIF
 !
 !=======================================================================
+! COMPUTES THE SUM OF SOLUBLE COMPONENT DURING THE OIL SPILL
+!=======================================================================
+!
+      IF((SORLEO(23).OR.SORIMP(23)).AND.SPILL_MODEL.AND.NTRAC.GT.0) THEN
+        DO N=1,NPOIN
+          PRIVE1(N) = T%ADR(1)%P%R(N)
+        ENDDO
+        IF(NTRAC.GT.1) THEN
+          DO I=2,NTRAC
+            DO N=1,NPOIN
+              PRIVE1(N) = PRIVE1(N) + T%ADR(I)%P%R(N)
+            ENDDO
+          ENDDO
+        ENDIF
+      ENDIF
+!
+!=======================================================================
+! UPDATE THE POINTERS TO THE DIFFERENTIATED VARIABLES
+!=======================================================================
+!
+!     TODO: TRY NOT USING THE HARDCODED NUMBER 34
+!
+      J = 34+1+NTRAC+2*NPERIAF+VARCL%N
+      DO I = 1,NADVAR
+        IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
+          CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
+          J = J + 1
+        ENDIF
+      ENDDO
+!
+!=======================================================================
 !
 1000  CONTINUE
 !
@@ -363,7 +382,38 @@
       IF(NPERIAF.GT.0) CALL SPECTRE
 !
 !=======================================================================
+! PRINTOUTS FOR THE REMARKABLE POINTS
+!=======================================================================
+!
+      IF(LT.EQ.NIT.AND.NPTS.GT.0) THEN
+        DO I=1,MAXVAR
+!         BEWARE : HERE SORLEO IS USED INSTEAD OF SORIMP
+          IF(SORLEO(I)) THEN
+            WRITE(LU,*) ' '
+            WRITE(LU,*) ' '
+            WRITE(LU,*) ' '
+            WRITE(LU,*) TEXTE(I)(1:16)
+            WRITE(LU,*) ' '
+            DO N=1,NPTS
+!             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
+              IF(NCSIZE.GT.1) THEN
+                HHH = 0.D0
+                IF(LIST_PTS(N).GT.0) HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                HIH = HHH
+                HIH = P_DMIN(HIH)
+                HAH = HHH
+                HAH = P_DMAX(HAH)
+                WRITE(LU,*) NAME_PTS(N),' : ',HIH+HAH
+              ELSE
+                WRITE(LU,*) NAME_PTS(N),' : ',
+     &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!=======================================================================
 !
       RETURN
       END
-

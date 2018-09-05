@@ -5,7 +5,7 @@
      &(I)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V6P2                                   08/11/2011
 !***********************************************************************
 !
 !brief    PRESCRIBES THE DISCHARGE FOR FLOW IMPOSED
@@ -62,6 +62,8 @@
       INTEGER N
       DOUBLE PRECISION Q1,Q2
 !
+!-----------------------------------------------------------------------
+!
 !     IF LIQUID BOUNDARY FILE EXISTS, ATTEMPTS TO FIND
 !     THE VALUE IN IT. IF YES, OKQ REMAINS TO .TRUE. FOR NEXT CALLS
 !                      IF  NO, OKQ IS SET  TO .FALSE.
@@ -88,7 +90,7 @@
      &                        T2D_FILES(T2DIMP)%LU,ENTET,OKQ(I))
           Q=(Q1+Q2)*0.5D0
         ELSE
-          CALL READ_FIC_FRLIQ(Q,FCT,AT,
+          CALL READ_FIC_FRLIQ(Q,FCT,AT   ,
      &                        T2D_FILES(T2DIMP)%LU,ENTET,OKQ(I))
         ENDIF
 !
@@ -111,19 +113,12 @@
           ENDIF
 !
         ELSE
-!
-          IF(LNG.EQ.1) WRITE(LU,400) I
-400       FORMAT(1X,/,1X,'Q : DEBITS IMPOSES',/,
-     &                1X,'    EN NOMBRE INSUFFISANT',/,
-     &                1X,'    DANS LE FICHIER DES PARAMETRES',/,
-     &                1X,'    IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) I
+          WRITE(LU,401) I
 401       FORMAT(1X,/,1X,'Q : MORE PRESCRIBED FLOWRATES',/,
      &                1X,'    ARE REQUIRED IN THE PARAMETER FILE',/,
      &                1X,'    AT LEAST ',1I6,' MUST BE GIVEN')
           CALL PLANTE(1)
           STOP
-!
         ENDIF
 !
       ENDIF
@@ -132,4 +127,3 @@
 !
       RETURN
       END
-

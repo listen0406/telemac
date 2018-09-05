@@ -6,7 +6,7 @@
      & NAMES_PRIVE,SECCURRENTS,NADVAR,NAMES_ADVAR)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D
 !***********************************************************************
 !
 !brief    GIVES THE VARIABLE NAMES FOR THE RESULTS AND GEOMETRY
@@ -44,6 +44,22 @@
 !+        V7P1
 !+   Now taking into account names of private arrays given by user.
 !
+!history  S.E. BOURBAN (HRW)
+!+        20/06/2016
+!+        V7P2
+!+   Now taking into account names of differentiators given by user.
+!
+!history J-M HERVOUET (EDF LAB, LNHE)
+!+        20/07/2016
+!+        V7P2
+!+   Elder model of turbulence is asked, the name of viscosity is
+!+   replaced by longitudinal dispersion.
+!
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   add variable 35 with Referenz Level (ZRL) for Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
@@ -57,6 +73,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -71,18 +88,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=2) I_IN_2_LETTERS(34)
-      DATA I_IN_2_LETTERS /'1 ','2 ','3 ','4 ','5 ','6 ','7 ','8 ','9 ',
-     &                     '10','11','12','13','14','15','16','17','18',
-     &                     '19','20','21','22','23','24','25','26','27',
-     &                     '28','29','30','31','32','33','34'/
-      INTEGER I
+      CHARACTER(LEN=2) CHAR2
+      INTEGER I,ILAST,INEXT
 !
 !-----------------------------------------------------------------------
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'VELOCITY U      M/S             '
       TEXTE (2 ) = 'VELOCITY V      M/S             '
@@ -92,10 +105,14 @@
       TEXTE (6 ) = 'BOTTOM          M               '
       TEXTE (7 ) = 'FROUDE NUMBER                   '
       TEXTE (8 ) = 'SCALAR FLOWRATE M2/S            '
-      TEXTE (9 ) = 'TRACER                          '
+      TEXTE (9 ) = 'EX TRACER                       '
       TEXTE (10) = 'TURBULENT ENERG.JOULE/KG        '
       TEXTE (11) = 'DISSIPATION     WATT/KG         '
-      TEXTE (12) = 'VISCOSITY       M2/S            '
+      IF(ITURB.EQ.2) THEN
+        TEXTE (12) = 'LONG. DISPERSIONM2/S            '
+      ELSE
+        TEXTE (12) = 'VISCOSITY       M2/S            '
+      ENDIF
       TEXTE (13) = 'FLOWRATE ALONG XM2/S            '
       TEXTE (14) = 'FLOWRATE ALONG YM2/S            '
       TEXTE (15) = 'SCALAR VELOCITY M/S             '
@@ -114,11 +131,16 @@
       TEXTE (28) = 'HIGH WATER TIME S               '
       TEXTE (29) = 'HIGHEST VELOCITYM/S             '
       TEXTE (30) = 'TIME OF HIGH VELS               '
+      TEXTE (31) = 'FRICTION VEL.   M/S             '
+      TEXTE (32) = 'TAU_S           NA              '
+      TEXTE (33) = '1/R             1/M             '
+      TEXTE (34) = 'WALLDIST        M               '
+      TEXTE (35) = 'REFERENCE LEVEL M               '
 !
-! TEXTPR IS USED FOR READING PREVIOUS COMPUTATION FILES.
+! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
-! FROM ANOTHER CODE WITH DIFFERENT NAMES THAT YOU HAVE TO
-! WRITE HERE.
+! FROM ANOTHER CODE WITH DIFFERENT VARIABLE NAMES, WHICH MUST
+! BE GIVEN HERE:
 !
       TEXTPR (1 ) = 'VELOCITY U      M/S             '
       TEXTPR (2 ) = 'VELOCITY V      M/S             '
@@ -128,10 +150,14 @@
       TEXTPR (6 ) = 'BOTTOM          M               '
       TEXTPR (7 ) = 'FROUDE NUMBER                   '
       TEXTPR (8 ) = 'SCALAR FLOWRATE M2/S            '
-      TEXTPR (9 ) = 'TRACER                          '
+      TEXTPR (9 ) = 'EX TRACER                       '
       TEXTPR (10) = 'TURBULENT ENERG.JOULE/KG        '
       TEXTPR (11) = 'DISSIPATION     WATT/KG         '
-      TEXTPR (12) = 'VISCOSITY       M2/S            '
+      IF(ITURB.EQ.2) THEN
+        TEXTPR(12) = 'LONG. DISPERSIONM2/S            '
+      ELSE
+        TEXTPR(12) = 'VISCOSITY       M2/S            '
+      ENDIF
       TEXTPR (13) = 'FLOWRATE ALONG XM2/S            '
       TEXTPR (14) = 'FLOWRATE ALONG YM2/S            '
       TEXTPR (15) = 'SCALAR VELOCITY M/S             '
@@ -150,6 +176,11 @@
       TEXTPR (28) = 'HIGH WATER TIME S               '
       TEXTPR (29) = 'HIGHEST VELOCITYM/S             '
       TEXTPR (30) = 'TIME OF HIGH VELS               '
+      TEXTPR (31) = 'FRICTION VEL.   M/S             '
+      TEXTPR (32) = 'TAU_S           NA              '
+      TEXTPR (33) = '1/R             1/M             '
+      TEXTPR (34) = 'WALLDIST        M               '
+      TEXTPR (35) = 'REFERENCE LEVEL M               '
 !
 !-----------------------------------------------------------------------
 !
@@ -165,10 +196,14 @@
       TEXTE (6 ) = 'FOND            M               '
       TEXTE (7 ) = 'FROUDE                          '
       TEXTE (8 ) = 'DEBIT SCALAIRE  M2/S            '
-      TEXTE (9 ) = 'TRACEUR                         '
+      TEXTE (9 ) = 'EX TRACEUR                      '
       TEXTE (10) = 'ENERGIE TURBUL. JOULE/KG        '
       TEXTE (11) = 'DISSIPATION     WATT/KG         '
-      TEXTE (12) = 'VISCOSITE TURB. M2/S            '
+      IF(ITURB.EQ.2) THEN
+        TEXTE (12) = 'DISPERSION LONG.M2/S            '
+      ELSE
+        TEXTE (12) = 'VISCOSITE TURB. M2/S            '
+      ENDIF
       TEXTE (13) = 'DEBIT SUIVANT X M2/S            '
       TEXTE (14) = 'DEBIT SUIVANT Y M2/S            '
       TEXTE (15) = 'VITESSE SCALAIREM/S             '
@@ -187,6 +222,11 @@
       TEXTE (28) = 'TEMPS COTE MAXI S               '
       TEXTE (29) = 'VITESSE MAXIMUM M/S             '
       TEXTE (30) = 'T VITESSE MAXI  S               '
+      TEXTE (31) = 'VITESSE DE FROT.M/S             '
+      TEXTE (32) = 'TAU_S           NA              '
+      TEXTE (33) = '1/R             1/M             '
+      TEXTE (34) = 'DIST PAROI      M               '
+      TEXTE (35) = 'REFERENCE LEVEL M               '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -200,10 +240,14 @@
       TEXTPR (6 ) = 'FOND            M               '
       TEXTPR (7 ) = 'FROUDE                          '
       TEXTPR (8 ) = 'DEBIT SCALAIRE  M2/S            '
-      TEXTPR (9 ) = 'TRACEUR                         '
+      TEXTPR (9 ) = 'EX TRACEUR                      '
       TEXTPR (10) = 'ENERGIE TURBUL. JOULE/KG        '
       TEXTPR (11) = 'DISSIPATION     WATT/KG         '
-      TEXTPR (12) = 'VISCOSITE TURB. M2/S            '
+      IF(ITURB.EQ.2) THEN
+        TEXTPR(12) = 'DISPERSION LONG.M2/S            '
+      ELSE
+        TEXTPR(12) = 'VISCOSITE TURB. M2/S            '
+      ENDIF
       TEXTPR (13) = 'DEBIT SUIVANT X M2/S            '
       TEXTPR (14) = 'DEBIT SUIVANT Y M2/S            '
       TEXTPR (15) = 'VITESSE SCALAIREM/S             '
@@ -222,7 +266,11 @@
       TEXTPR (28) = 'TEMPS COTE MAXI S               '
       TEXTPR (29) = 'VITESSE MAXIMUM M/S             '
       TEXTPR (30) = 'T VITESSE MAXI  S               '
-!
+      TEXTPR (31) = 'VITESSE DE FROT.M/S             '
+      TEXTPR (32) = 'TAU_S           NA              '
+      TEXTPR (33) = '1/R             1/M             '
+      TEXTPR (34) = 'DIST PAROI      M               '
+      TEXTPR (35) = 'REFERENCE LEVEL M               '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -296,6 +344,16 @@
       MNEMO(32)   = 'TAU_S   '
 !
       MNEMO(33)   = '1/R     '
+!     WALL DISTANCE
+      MNEMO(34)   = 'WDIST   '
+!
+!     REFERENVE LEVEL FOR NESTOR
+      MNEMO(35)   = 'ZRL     '
+!
+!     THE LAST RANK 35
+!
+      ILAST = 35
+      INEXT = ILAST+1
 !
 !-----------------------------------------------------------------------
 !
@@ -303,35 +361,36 @@
 !
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
-          IF(LNG.EQ.1) THEN
-            TEXTE(34+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
-     &                         //I_IN_2_LETTERS(I)
+          WRITE(CHAR2,'(I2)') I
+          IF(LNG.EQ.LNG_FR) THEN
+            TEXTE(INEXT+NTRAC+2*(I-1))    =  'AMPLI PERIODE '
+     &                         //ADJUSTL(CHAR2)
      &                         //'M               '
-            TEXTE(35+NTRAC+2*(I-1)) =  'PHASE PERIODE '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTE(INEXT+1+NTRAC+2*(I-1))  =  'PHASE PERIODE '
+     &                         //ADJUSTL(CHAR2)
      &                         //'DEGRES          '
-            TEXTPR(34+NTRAC+2*(I-1)) =  'AMPLI PERIODE '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTPR(INEXT+NTRAC+2*(I-1))   =  'AMPLI PERIODE '
+     &                         //ADJUSTL(CHAR2)
      &                         //'M               '
-            TEXTPR(35+NTRAC+2*(I-1)) =  'PHASE PERIODE '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTPR(INEXT+1+NTRAC+2*(I-1)) =  'PHASE PERIODE '
+     &                         //ADJUSTL(CHAR2)
      &                         //'DEGRES          '
           ELSE
-            TEXTE(34+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTE(INEXT+NTRAC+2*(I-1))    =  'AMPLI PERIOD  '
+     &                         //ADJUSTL(CHAR2)
      &                         //'M               '
-            TEXTE(35+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTE(INEXT+1+NTRAC+2*(I-1))  =  'PHASE PERIOD  '
+     &                         //ADJUSTL(CHAR2)
      &                         //'DEGRES          '
-            TEXTPR(34+NTRAC+2*(I-1)) =  'AMPLI PERIOD  '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTPR(INEXT+NTRAC+2*(I-1))   =  'AMPLI PERIOD  '
+     &                         //ADJUSTL(CHAR2)
      &                         //'M               '
-            TEXTPR(35+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
-     &                         //I_IN_2_LETTERS(I)
+            TEXTPR(INEXT+1+NTRAC+2*(I-1)) =  'PHASE PERIOD  '
+     &                         //ADJUSTL(CHAR2)
      &                         //'DEGRES          '
           ENDIF
-          MNEMO(34+NTRAC+2*(I-1)) = 'AMPL'//I_IN_2_LETTERS(I)//'  '
-          MNEMO(35+NTRAC+2*(I-1)) = 'PHAS'//I_IN_2_LETTERS(I)//'  '
+          MNEMO(INEXT+NTRAC+2*(I-1))   = 'AMPL'//ADJUSTL(CHAR2)//'  '
+          MNEMO(INEXT+1+NTRAC+2*(I-1)) = 'PHAS'//ADJUSTL(CHAR2)//'  '
         ENDDO
       ENDIF
 !
@@ -341,15 +400,16 @@
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
-          TEXTE(33+I)  = NAMETRAC(I)
-          TEXTPR(33+I) = NAMETRAC(I)
-          MNEMO(33+I)  = 'T'//I_IN_2_LETTERS(I)//'   '
+          TEXTE(ILAST+I)  = NAMETRAC(I)
+          TEXTPR(ILAST+I) = NAMETRAC(I)
+          WRITE(CHAR2,'(I2)') I
+          MNEMO(ILAST+I)  = 'T'//ADJUSTL(CHAR2)//'   '
         ENDDO
 !       OMEGA FOR SECONDARY CURRENTS
         IF(SECCURRENTS) THEN
-          TEXTE(33+NTRAC) = NAMETRAC(NTRAC)
-          TEXTPR(33+NTRAC)= NAMETRAC(NTRAC)
-          MNEMO(33+NTRAC) = 'OMEGA   '
+          TEXTE(ILAST+IND_SEC) = NAMETRAC(IND_SEC)
+          TEXTPR(ILAST+IND_SEC)= NAMETRAC(IND_SEC)
+          MNEMO(ILAST+IND_SEC) = 'OMEGA   '
         ENDIF
       ENDIF
       IF(N_NAMES_PRIV.GT.0) THEN
@@ -361,6 +421,18 @@
 !
 !-----------------------------------------------------------------------
 !
+!     DIFFERENTIATORS
+!
+      IF(NADVAR.GT.0) THEN
+        DO I=1,NADVAR
+          TEXTE(ILAST+NTRAC+2*NPERIAF+I)  = NAMES_ADVAR(I)
+          TEXTPR(ILAST+NTRAC+2*NPERIAF+I) = NAMES_ADVAR(I)
+          WRITE(CHAR2,'(I2)') I
+          MNEMO(ILAST+NTRAC+2*NPERIAF+I) = 'AD'//ADJUSTL(CHAR2)//'    '
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-

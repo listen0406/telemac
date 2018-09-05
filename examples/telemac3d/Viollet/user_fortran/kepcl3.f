@@ -11,7 +11,7 @@
      & UETCAR,UETCAL,FICTIF)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
+! TELEMAC3D   V7P1
 !***********************************************************************
 !
 !brief    COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
@@ -21,11 +21,6 @@
 !+        **/03/1999
 !+
 !+   FORTRAN95 VERSION
-!
-!history  J-M HERVOUET (LNHE)     ; V. BOYER UMIST
-!+        04/01/2010
-!+        V6P0
-!+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
@@ -43,6 +38,11 @@
 !+        27/02/2014
 !+        V7P0
 !+   New developments in sediment merged on 25/02/2014.
+!
+!history  C.T. PHAM (LNHE)
+!+        02/12/2015
+!+        V7P1
+!+   Adding an option for the boundary conditions of k and epsilon
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |-->| TURBULENT ENERGY
@@ -93,10 +93,12 @@
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,RUGOF
-      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,
+     &                                  RUGOF,OPTBCKE
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
+!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -228,6 +230,15 @@
 !
         ENDIF
 !
+!       DIRICHLET ON K
+!       --------------
+!       NOTE: THIS IS NOT THE DEFAULT BC, HOMOGENEOUS DIRICHLET
+!       FOR K AT FREE SURFACE IS PROBABLY WRONG
+!
+        IF(LIKBOS(IPOIN2).EQ.KENT) THEN
+          KBORS(IPOIN2) = MAX(0.D0,KMIN)
+        ENDIF
+!
       ENDDO
 !
 !=======================================================================
@@ -312,8 +323,7 @@
             ELSE
 !           ****
 !
-              IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -369,8 +379,7 @@
 !
 !             OTHER
 !
-              IF (LNG.EQ.1) WRITE(LU,121) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -386,17 +395,14 @@
 !
 !-----------------------------------------------------------------------
 !
-111   FORMAT(' KEPCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' KEPCL3 : BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR KBOR : LIUBOR =',I6)
-121   FORMAT(' KEPCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR EBOR : LIUBOR =',I6)
-122   FORMAT(' KEPCL3 : BOUNDARY NODE',I6,
+122   FORMAT(' KEPCL3: BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR EBOR : LIUBOR =',I6)
+132   FORMAT(' OPTION ',I1, 'UNEXPECTED FOR THE COMPUTATION OF THE',/,
+     &       1X,'BOUNDARY CONDITIONS OF K AND EPSILON')
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

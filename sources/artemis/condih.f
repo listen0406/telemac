@@ -197,10 +197,10 @@
 !----------------------------------------------------------------------
 !   => DEFINE YOUR CURRENT VALUES IN THE FOLLOWING LOOP
       IF(COURANT) THEN
-        AMPLC=0D0
+        AMPLC=0.D0
         DO I=1,NPOIN
-        UC%R(I)=AMPLC
-        VC%R(I)=AMPLC
+          UC%R(I)=AMPLC
+          VC%R(I)=AMPLC
         ENDDO
       ENDIF
 !

@@ -1,13 +1,56 @@
-!********************************************************************
+!                    ***************
+                     SUBROUTINE BORH
+!                    ***************
 !
-!          ETUDE DU PORT DE BORME LES MIMOSAS
-!********************************************************************
-                        SUBROUTINE BORH
-!                       ***************
 !
 !***********************************************************************
+! ARTEMIS   V7P2                                     Nov 2016
+!***********************************************************************
 !
-!    CE PROGRAMME MARCHE POUR LE MAILLAGE
+!brief    TAKES INTO ACCOUNT USER-SPECIFIED BOUNDARY CONDITIONS.
+!+              THEY ARE GIVEN BY SEGMENT.
+!
+!history  J-M HERVOUET (LNH)
+!+
+!+
+!+   LINKED TO BIEF 5.0
+!
+!history  D. AELBRECHT (LNH)
+!+        21/08/2000
+!+        V5P1
+!+
+!
+!history  C. DENIS (SINETICS)
+!+        18/03/2010
+!+        V6P0
+!+
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
+!
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
+!
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   BORH void for general use now that wave / boundary parameters
+!+   can be read from cli file, and that TETAB is assigned before
+!+   call to BORH for all cases (uni or multidirectional waves)
+!+   The subroutine can still be used for advanced definition of
+!+   boundaries or if the user chooses not to use the cli file, but
+!+   does nothing by default
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+!    This progrma is linked to the mesh
 !        borme_3_cl (et geo)
 !        distance de 3 m entre points de calcul
 !
@@ -18,59 +61,6 @@
 !         0.15   (talus d'enrochements)
 !         1     (bassins du port - mur verticaux)
 !         0.05    (plage et cote basse)
-!
-!***********************************************************************
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   RP           |<-- |  COEFFICIENTS DE REFLEXION DES PAROIS        |
-! |   TETAP        |<-- |  ANGLE D'ATTAQUE DE LA HOULE SUR LES LIMITES |
-! |                |    |  PAS SEULEMENT LES PAROIS, MAIS AUSSI LES    |
-! |                |    |  LES FRONTIERES LIQUIDES                     |
-! |                |    |  (COMPTE PAR RAPPORT A LA NORMALE EXTERIEURE |
-! |                |    |   DANS LE SENS DIRECT)                       |
-! |   ALFAP        |<-- |  DEPHASAGE INDUIT PAR LA PAROI ENTRE L'ONDE  |
-! |                |    |  REFLECHIE ET L'ONDE INCIDENTE (SI ALFAP EST |
-! |                |    |  POSITIF, L'ONDE REFLECHIE EST EN RETARD)    |
-! |   HB           |<-- |  HAUTEUR DE LA HOULE AUX FRONTIERES OUVERTES |
-! |   TETAB        |<-- |  ANGLE D'ATTAQUE DE LA HOULE (FRONT. OUV.)   |
-! |                |    |  (COMPTE PAR RAPPORT A L'AXE DES X DANS LE   |
-! |                |    |   SENS DIRECT)                               |
-! |    H           | -->|  HAUTEUR D'EAU                               |
-! |    K           | -->|  NOMBRE D'ONDE                               |
-! |    C,CG        | -->|  VITESSES DE PHASE ET DE GROUPE              |
-! |    C           | -->|  CELERITE AU TEMPS N                         |
-! |    ZF          | -->|  FOND                                        |
-! |    X,Y         | -->|  COORDONNEES DES POINTS DU MAILLAGE          |
-! |  TRA01,...,3   |<-->|  TABLEAUX DE TRAVAIL                         |
-! | XSGBOR,YSGBOR  | -->|  NORMALES EXTERIEURES AUX SEGMENTS DE BORD   |
-! |   LIHBOR%R       | -->|  CONDITIONS AUX LIMITES SUR H              |
-! |    NBOR        | -->|  ADRESSES DES POINTS DE BORD                 |
-! |   KP1BOR       | -->|  NUMERO DU POINT FRONTIERE SUIVANT           |
-! |   OMEGA        | -->|  PULSATION DE LA HOULE                       |
-! |   PER          | -->|  PERIODE DE LA HOULE                         |
-! |   TETAH        | -->|  ANGLE DE PROPAGATION DE LA HOULE            |
-! |   GRAV         | -->|  GRAVITE                                     |
-! |   NPOIN        | -->|  NOMBRE DE POINTS DU MAILLAGE.               |
-! |   NPTFR        | -->|  NOMBRE DE POINTS FRONTIERE.                 |
-! |   KENT,KLOG    | -->|  CONVENTION POUR LES TYPES DE CONDITIONS AUX |
-! |   KSORT,KINC   |    |  LIMITES                                     |
-! |                |    |  KENT  : ENTREE (VALEUR IMPOSEE)             |
-! |                |    |  KLOG  : PAROI                               |
-! |                |    |  KSORT : SORTIE                              |
-! |                |    |  KINC  : ONDE INCIDENTE                      |
-! |   PRIVE        | -->|  TABLEAU DE TRAVAIL (DIMENSION DANS PRINCI)  |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!
-!-----------------------------------------------------------------------
-!
-! APPELE PAR : ARTEMI
-!
-!***********************************************************************
-!
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
@@ -78,20 +68,55 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
+      DOUBLE PRECISION PI
+!
+      INTRINSIC COS,SIN,ATAN
       INTEGER I,JB
 !
 !-----------------------------------------------------------------------
 !
-! CONDITIONS AUX LIMITES
-! UN SEGMENT EST SOLIDE SI IL EST DE TYPE KLOG.
-! UN SEGMENT EST ONDE INCIDENTE SI IL EST DE TYPE KINC.
-! UN SEGMENT EST UNE ENTREE SI IL EST DE TYPE KENT.
-! UN SEGMENT EST UNE SORTIE SI IL EST DE TYPE KSORT.
+      PI = 4.D0 * ATAN( 1.D0 )
 !
-! TOUS LES ANGLES SONT EN DEGRES
-!                         ------
+!-----------------------------------------------------------------------
+!
+! ALL ANGLES ARE IN  DEGREES
+!                    -------
 ! ---------------------------------------
-! INITIALISATION DES VARIABLES PAR DEFAUT
+! EXAMPLE
+! ---------------------------------------
+!
+!      DO I=1,NPTFR
+!        JB=BOUNDARY_COLOUR%I(I)
+!!       SOLID BOUNDARY
+!        IF(JB.GE.2.AND.JB.LE.139)THEN
+!          RP%R(I) = 1.D0
+!          TETAP%R(I) = 90.D0
+!          ALFAP%R(I) = 0.D0
+!        ENDIF
+!      ENDDO
+!
+! RP     COEFFICIENTS DE REFLEXION DES PAROIS
+!
+! TETAP  ANGLE D'ATTAQUE DE LA HOULE SUR LES LIMITES
+!        PAS SEULEMENT LES PAROIS, MAIS AUSSI LES
+!        LES FRONTIERES LIQUIDES
+!        (COMPTE PAR RAPPORT A LA NORMALE EXTERIEURE
+!         DANS LE SENS DIRECT)
+!
+! ALFAP  DEPHASAGE INDUIT PAR LA PAROI ENTRE L'ONDE
+!        REFLECHIE ET L'ONDE INCIDENTE (SI ALFAP EST
+!        POSITIF, L'ONDE REFLECHIE EST EN RETARD)
+!
+! HB     HAUTEUR DE LA HOULE AUX FRONTIERES OUVERTES
+!
+! TETAB  ANGLE D'ATTAQUE DE LA HOULE (FRONT. OUV.)
+!        (COMPTE PAR RAPPORT A L'AXE DES X DANS LE
+!         SENS DIRECT)
+!
+! TETAH  ANGLE DE PROPAGATION DE LA HOULE
+!
+! NPTFR  NOMBRE DE POINTS FRONTIERE.
+! INITIALIZATION OF VARIABLES TO DEFAULT VALUE
 ! ---------------------------------------
       TETAB%R(:) = TETAH
       HB%R(:)    = 0.D0
@@ -103,7 +128,7 @@
         JB=BOUNDARY_COLOUR%I(I)
 !
 !**************************************************
-! CONDITIONS AUX LIMITES DES FRONTIERES SOLIDES
+! Boundary conditions on solid boundaries
 !**************************************************
 ! limite Nord du modele (h<5m): paroi absorbante
         IF(JB.GE.570.AND.JB.LE.641)THEN
@@ -153,7 +178,7 @@
         ENDIF
 !
 !**************************************************
-! CONDITIONS AUX LIMITES DES FRONTIERES LQUIDES
+! Boundary condition on liquid boundaries
 !**************************************************
 ! limite sud: Onde Incidente
         IF(JB.GE.332.AND.JB.LE.406)THEN

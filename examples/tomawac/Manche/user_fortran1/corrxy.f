@@ -59,27 +59,45 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
+      DOUBLE PRECISION R,TG23P,PI
 !
 !-----------------------------------------------------------------------
 !
-!  EXAMPLE : MULTIPLIES BY A CONSTANT (SCALES THE MESH)
-!            CHANGES THE ORIGIN
+!      EXAMPLE 1: MULTIPLIES BY A CONSTANT (SCALES THE MESH)
+!                 AND CHANGES THE ORIGIN
 !
-      DO I = 1 , NPOIN
-        X(I) = X(I) / 60.D0
-        Y(I) = Y(I) / 10.D0
+!      INTEGER I
+!
+!      DO I = 1 , NPOIN
+!        X(I) = 3.D0 * X(I) + 100.D0
+!        Y(I) = 5.D0 * Y(I) - 50.D0
+!      ENDDO
+!
+!
+!-----------------------------------------------------------------------
+!
+!      EXAMPLE 2: CHANGING LATITUDE-LONGITUDE IN DEGREES TO RADIANS
+!
+!      INTEGER I
+!      DOUBLE PRECISION DEGTORAD
+!      INTRINSIC ACOS
+!
+!      DEGTORAD=ACOS(-1.D0)/180.D0
+!      DO I = 1 , NPOIN
+!        X(I) = X(I) * DEGTORAD
+!        Y(I) = Y(I) * DEGTORAD
+!      ENDDO
+!
+!-----------------------------------------------------------------------
+!
+!
+      PI=3.1415926D0
+      R=6400.D3
+      TG23P=TAN(23.D0*PI/60.D0)
+      DO I=1,NPOIN
+        X(I)=X(I)*180.D0/R/PI
+        Y(I)=360.D0/PI*ATAN(EXP(Y(I)/R)*TG23P)-90.D0
       ENDDO
-!
-!-----------------------------------------------------------------------
-!
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'CORRXY (BIEF) : MODIFICATION DES COORDONNEES'
-        WRITE(LU,*)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*)'CORRXY (BIEF): MODIFICATION OF COORDINATES'
-        WRITE(LU,*)
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !

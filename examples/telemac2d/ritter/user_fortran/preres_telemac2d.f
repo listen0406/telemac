@@ -2,7 +2,6 @@
                      SUBROUTINE PRERES_TELEMAC2D
 !                    ***************************
 !
-!
 !***********************************************************************
 ! TELEMAC2D
 !***********************************************************************
@@ -57,6 +56,19 @@
 !+   dispersion is retrieved from NUXX and NUYY, and KL+PROPNU put in
 !+   T10.
 !
+!history S.E.BOURBAN (HRW)
+!+        11/11/2016
+!+        V7P2
+!+   Adding the DIFFERENTIATORS to the list of updated variables for
+!+   for printing purposes.
+!+   Updating function calls within WRITE statements for NAG compliancy.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -65,20 +77,19 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER LTT,N,IMAX,I
+      INTEGER LTT,N,IMAX,I,J
 !
-      DOUBLE PRECISION COEF,ARG1,XMAX,HHH
+      DOUBLE PRECISION HHH,HIH,HAH,XMAX
+      DOUBLE PRECISION ARG1,COEF
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
-      DOUBLE PRECISION LPRDTIME,RESTE
+      DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
 !
       INTRINSIC MAX,SQRT,CEILING
-!
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL         P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
@@ -107,6 +118,7 @@
           IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
           LTT=(LT/LEOPRD)*LEOPRD
           IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+          IF(ABS(AT-(DUREE+AT0)).LT.1.E-14)LEO=.TRUE.
 !         FOR GRAPHICAL OUTPUTS
           IF(LEO)COMPLEO=COMPLEO+1
         ELSE
@@ -308,14 +320,8 @@
 !                             IELM
         CALL CFLPSI(T9,U,V,DT,11,MESH,MSK,MASKEL)
         CALL MAXI(XMAX,IMAX,T9%R,NPOIN)
-        IF(NCSIZE.GT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,78) P_DMAX(XMAX)
-          IF(LNG.EQ.2) WRITE(LU,79) P_DMAX(XMAX)
-        ELSE
-          IF(LNG.EQ.1) WRITE(LU,78) XMAX
-          IF(LNG.EQ.2) WRITE(LU,79) XMAX
-        ENDIF
-78      FORMAT(1X,'PRERES : NOMBRE DE COURANT MAXIMUM :',G16.7)
+        IF(NCSIZE.GT.1) XMAX = P_DMAX(XMAX)
+        WRITE(LU,79) XMAX
 79      FORMAT(1X,'PRERES: MAXIMUM COURANT NUMBER: ',G16.7)
       ENDIF
 !
@@ -346,6 +352,20 @@
           ENDDO
         ENDIF
       ENDIF
+!
+!=======================================================================
+! UPDATE THE POINTERS TO THE DIFFERENTIATED VARIABLES
+!=======================================================================
+!
+!     TODO: TRY NOT USING THE HARDCODED NUMBER 34
+!
+      J = 34+1+NTRAC+2*NPERIAF+VARCL%N
+      DO I = 1,NADVAR
+        IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
+          CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
+          J = J + 1
+        ENDIF
+      ENDDO
 !
 !=======================================================================
 ! COMPUTE THE EXACT WATER DEPTH
@@ -387,9 +407,13 @@
             DO N=1,NPTS
 !             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
               IF(NCSIZE.GT.1) THEN
-                HHH=0.D0
+                HHH = 0.D0
                 IF(LIST_PTS(N).GT.0) HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
-                WRITE(LU,*) NAME_PTS(N),' : ',P_DMIN(HHH)+P_DMAX(HHH)
+                HIH = HHH
+                HIH = P_DMIN(HIH)
+                HAH = HHH
+                HAH = P_DMAX(HAH)
+                WRITE(LU,*) NAME_PTS(N),' : ',HIH+HAH
               ELSE
                 WRITE(LU,*) NAME_PTS(N),' : ',
      &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))

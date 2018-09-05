@@ -15,10 +15,10 @@
 !+      UCONST=0.D0
 !+      VCONST=0.D0
 !+
-!+      DO 100 IP=1,NPOIN2
+!+      DO IP=1,NPOIN2
 !+        UC(IP)=UCONST
 !+        VC(IP)=VCONST
-!+  100 CONTINUE
+!+    ENDDO ! IP
 !
 !history
 !+        07/06/2001
@@ -51,14 +51,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_ANACOS => ANACOS
       IMPLICIT NONE
 !
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER  NPOIN2
-      DOUBLE PRECISION X (NPOIN2) , Y (NPOIN2)
-      DOUBLE PRECISION UC(NPOIN2) , VC(NPOIN2)
+      INTEGER, INTENT(IN)             ::  NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    ::  X (NPOIN2) , Y (NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) ::  UC(NPOIN2) , VC(NPOIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -81,4 +82,3 @@
 !
       RETURN
       END
-

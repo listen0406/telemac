@@ -83,7 +83,7 @@
       INTEGER IELEM,I1,I2,I3
       DOUBLE PRECISION X1,Y1,X2,Y2,X3,Y3
       DOUBLE PRECISION DETM
-!*********************************************************************** 
+!***********************************************************************
       TYPE(BIEF_OBJ) EcLOC, EpLOC, ETA
       TYPE(BIEF_OBJ) UM, U_2, V_2, UV
       TYPE(BIEF_OBJ) SVIDE
@@ -104,14 +104,14 @@
       CALL BIEF_ALLVEC(1, ETA,'ETA     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, EpLOC,'EpLOC   ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, EcLOC,'EcLOC   ',IELMH, 1,1,MESH)
-     
+
 !     ALLOCATION TABLEAUX ENERGIES CINETIQUES
       CALL BIEF_ALLVEC(1, UM,'UM      ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, U_2,'U_2     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, V_2,'V_2     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, UV,'UV     ',IELMH, 1,1,MESH)
       CALL BIEF_ALLVEC(1, SVIDE,'SVIDE   ',IELMH, 1,1,MESH)
-!     
+!
       ETA%R(:) = 0.
       EpLOC%R(:) = 0.
       EcLOC%R(:) = 0.
@@ -120,7 +120,7 @@
       V_2%R(:) = 0.
       UV%R(:) = 0.
       SVIDE%R(:) = 0.
-      
+
       ETA%TYPE = 2
       EpLOC%TYPE = 2
       EcLOC%TYPE = 2
@@ -129,7 +129,7 @@
       V_2%TYPE = 2
       UV%TYPE = 2
       SVIDE%TYPE = 2
-     
+
 !-----------------------------------------------------------------------
 ! CONSERVATION DE ENERGIE
 !-----------------------------------------------------------------------
@@ -143,22 +143,22 @@
      &        IELMH,
      &        4.905D0,ETA,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
      &        MESH,MSK,MASKEL)
-         
+
 ! CALCUL DE ENERGIE POTENTIELLE TOTALE
          EpTOT = 0.D0
 
          DO I=1,NPOIN
             EpTOT = EpTOT + EpLOC%R(I)
          ENDDO
-      
-!----------------------------     
+
+!----------------------------
 !ENERGIE CINETIQUE
 !----------------------------
-!        
+!
 ! CALCUL : 0.5*int_S H*U^2 PSII PSJ dS
          CALL OS('X=YZ    ' , X=U_2 , Y=U  , Z=U )
          CALL OS('X=YZ    ' , X=V_2 , Y=V  , Z=V )
-         CALL OS('X=Y+Z    ' , X=UV , Y=U_2  , Z=V_2  ) 
+         CALL OS('X=Y+Z    ' , X=UV , Y=U_2  , Z=V_2  )
          CALL OS('X=YZ     ' , X=UM , Y=UV  , Z=H  )
 
          CALL VECTOR(EcLOC,'=     ','MASVEC          ',
@@ -167,23 +167,23 @@
      &        MESH,MSK,MASKEL)
 !----------------------------
 !ENERGIE CINETIQUE TOTALE
-!!----------------------------       
+!!----------------------------
          EcTOT = 0.D0
 
          DO I=1,NPOIN
             EcTOT = EcTOT + EcLOC%R(I)
          ENDDO
-!----------------------------     
+!----------------------------
 !ENERGIE TOTALE
 !----------------------------
          IF(NCSIZE.GT.1) THEN
             EpTOT = P_DSUM(EpTOT)
             EcTOT = P_DSUM(EcTOT)
          ENDIF
-         
+
          ETOT = EpTOT+EcTOT
 
-         
+
          IF(NCSIZE.GT.1) THEN
             IF(IPID.EQ.0) THEN
                IF(LT.EQ.0) THEN
@@ -205,8 +205,8 @@
             WRITE(1846987,1004) AT , EcTOT, EpTOT, ETOT
             CLOSE(1846987)
          ENDIF
-      ENDIF   
-   
+      ENDIF
+
       DEALLOCATE(ETA%R)
       DEALLOCATE(EpLOC%R)
       DEALLOCATE(EcLOC%R)
@@ -215,11 +215,11 @@
       DEALLOCATE(V_2%R)
       DEALLOCATE(UV%R)
       DEALLOCATE(SVIDE%R)
-      
+
       CALL BIEF_DEALLVEC(ETA)
       CALL BIEF_DEALLVEC(EpLOC)
       CALL BIEF_DEALLVEC(EcLOC)
-     
+
 !     ALLOCATION TABLEAUX ENERGIES CINETIQUES
       CALL BIEF_DEALLVEC(UM)
       CALL BIEF_DEALLVEC(U_2)
@@ -228,11 +228,11 @@
       CALL BIEF_DEALLVEC(SVIDE)
 
 !-----------------------------------------------------------------------
-      
+
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-         OPEN(UNIT=561456,FILE="../mass.txt")                
-         !MASS MATRIX CALCULATION  
+         OPEN(UNIT=561456,FILE="../mass.txt")
+         !MASS MATRIX CALCULATION
          DO I=1,MESH%NPOIN
             MESH%M%D%R(I)=0.D0
          ENDDO
@@ -251,12 +251,12 @@
             MESH%M%D%R(I1)=MESH%M%D%R(I1)+DETM
             MESH%M%D%R(I2)=MESH%M%D%R(I2)+DETM
             MESH%M%D%R(I3)=MESH%M%D%R(I3)+DETM
-         ENDDO     
+         ENDDO
          DO I=1,MESH%NPOIN
             WRITE(561456,*) MESH%M%D%R(I)
          ENDDO
          CLOSE(561456)
-         
+
       ENDIF
 !
       IF(IPID.EQ.0) THEN
@@ -269,7 +269,7 @@
             NRFO = T2D_FILES(T2DRFO)%LU
             IF(LT.NE.0) THEN
                WRITE(NRFO,1003) 'TIME',INT(AT),' S = ',MASSE2,' M3'
-            ENDIF           
+            ENDIF
          ENDIF
          IF(LT.EQ.NIT) THEN
             NRFO = T2D_FILES(T2DRFO)%LU
@@ -279,7 +279,7 @@
             WRITE(NRFO,*) "RELATIVE ERROR = ", RELATI
          ENDIF
       ENDIF
-         
+
 !
  1001 FORMAT((A,I3,A,F6.2,A))
  1002 FORMAT((A,F7.1,A))
@@ -290,4 +290,3 @@
 !
       RETURN
       END SUBROUTINE UTIMP_TELEMAC2D
-

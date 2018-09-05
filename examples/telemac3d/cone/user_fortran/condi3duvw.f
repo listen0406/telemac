@@ -52,8 +52,8 @@
           ENDDO
         ENDDO
       ELSE
-        CALL OS( 'X=0     ' , X=U )
-        CALL OS( 'X=0     ' , X=V )
+        CALL OS('X=0     ' , X=U)
+        CALL OS('X=0     ' , X=V)
 ! BEGIN OF PART SPECIFIC TO THIS CASE
         DO I=1,NPOIN3
           U%R(I) = -(Y(I)-10.05D0)
@@ -69,7 +69,7 @@
       ENDDO
 ! END OF PART SPECIFIC TO THIS CASE
 !
-      CALL OS( 'X=0     ' , X=W )
+      CALL OS('X=0     ' , X=W)
 !
 !-----------------------------------------------------------------------
 !

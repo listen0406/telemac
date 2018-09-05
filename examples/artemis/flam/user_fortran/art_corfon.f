@@ -1,36 +1,44 @@
-!                       *****************
-                        SUBROUTINE ART_CORFON
-!                       *****************
+!                    *****************
+                     SUBROUTINE ART_CORFON
+!                    *****************
+!
 !
 !***********************************************************************
-! PROGICIEL : TELEMAC 5.0          01/03/90    J-M HERVOUET
+! ARTEMIS   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!  USER SUBROUTINE ART_CORFON
+!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!  FUNCTION  : MODIFICATION OF THE BOTTOM TOPOGRAPHY
+!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
+!code
+!+  EXAMPLE :
+!+
+!+      DO I = 1,NPOIN
+!+        ZF%R(I) = -1.D0 -0.02D0*Y(I)
+!+        IF (Y(I).GE.700.D0) THEN
+!+           ZF%R(I) = -15.D0
+!+        ENDIF
+!+      ENDDO
 !
+!history  J-M HERVOUET
+!+        01/03/1990
+!+        V5P1
+!+
 !
-!-----------------------------------------------------------------------
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |      ZF        |<-->| FOND A MODIFIER.
-! |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
-! |      A         |<-- | MATRICE
-! |      T1,2      | -->| TABLEAUX DE TRAVAIL (DIMENSION NPOIN)
-! |      W1        | -->| TABLEAU DE TRAVAIL (DIMENSION 3 * NELEM)
-! |      NPOIN     | -->| NOMBRE DE POINTS DU MAILLAGE.
-! |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
-! |      LISFON    | -->| NOMBRE DE LISSAGES DU FOND.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_ARTEMIS
@@ -42,17 +50,33 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       LOGICAL MAS
 !
 !-----------------------------------------------------------------------
 !
-!  LISSAGES EVENTUELS DU FOND
+!  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
       IF(LISFON.GT.0) THEN
+!
         MAS=.TRUE.
         CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
      &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
+!
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!  EXAMPLE :
+!
+!      DO I = 1,NPOIN
+!        ZF%R(I) = -1.D0 -0.02D0*Y(I)
+!        IF (Y(I).GE.700.D0) THEN
+!           ZF%R(I) = -15.D0
+!        ENDIF
+!      ENDDO
 !
 !-----------------------------------------------------------------------
       DO I = 1,NPOIN
@@ -61,4 +85,3 @@
 !
       RETURN
       END
-

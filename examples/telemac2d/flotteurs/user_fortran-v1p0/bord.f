@@ -59,6 +59,12 @@
 !+   Thompson. Correction proposed by HRW (the values of U and V
 !+   are in this case taken as the values at the previous time step).
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| STRING DESCRIBING THE EQUATIONS SOLVED
 !| H              |-->| DEPTH AT TIME N
@@ -112,10 +118,8 @@
 !
       INTEGER, INTENT(IN) :: NPOIN,NPTFR,NDEBIT,NCOTE,NVITES,NTRACE
       INTEGER, INTENT(IN) :: KENT,KENTU,NFRLIQ,NTRAC,NPTFR2
-      INTEGER, INTENT(IN) :: PROVEL(NFRLIQ)
-!##> RK @ BAW: INOUT PROPERTY REQUIRED
+      INTEGER, INTENT(IN) :: PROVEL(*)
       INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LIUBOR(NPTFR2)
-!##< RK @ BAW
       INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NBOR(NPTFR2)
       DOUBLE PRECISION, INTENT(IN) :: TEMPS
       DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN)
@@ -135,7 +139,6 @@
       DOUBLE PRECISION Z,QIMP,ZMIN(MAXFRO)
 !
       LOGICAL YAZMIN
-!
 !
       INTRINSIC MAX
 !
@@ -270,6 +273,13 @@
 !         DEDUCED FROM LOWEST FREE SURFACE OF THE BOUNDARY
           UBOR(K,1)=-XNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
           VBOR(K,1)=-YNEBOR(K)*SQRT(MAX(ZMIN(IFR)-ZF(NBOR(K)),0.D0))
+        ELSE
+          WRITE(LU,*) 'BOUNDARY ',IFR
+          WRITE(LU,*) 'VELOCITY PROFILE ',PROVEL(IFR),
+     &                ' NOT IMPLEMENTED YET'
+          WRITE(LU,*) 'PLEASE GIVE A VALUE BETWEEN 1 AND 5'
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !       ONE DOES NOT SET VELOCITY IF THERE IS NO WATER.
         IF(H%R(NBOR(K)).LT.1.D-3) THEN
@@ -302,21 +312,13 @@
             UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
             VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FRONTIERE ',IFR
-              WRITE(LU,*) 'PROFIL ',PROVEL(IFR),
-     &                    ' DEMANDE AVEC VITESSES IMPOSEES'
-              WRITE(LU,*) 'COMBINAISON ILLOGIQUE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'BOUNDARY ',IFR
-              WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
-     &                    ' ASKED'
-              WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
-            ENDIF
-            CALL PLANTE(1)
-            STOP
+            WRITE(LU,*) 'BOUNDARY ',IFR
+            WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
+     &                  ' ASKED'
+            WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
           ENDIF
+          CALL PLANTE(1)
+          STOP
 !         U AND V INITIALISED WITH THE IMPOSED VALUES
 !         IF NOT IN THOMPSON MODE
           IF(FRTYPE(IFR).NE.2) THEN
@@ -425,4 +427,3 @@
 !
       RETURN
       END
-

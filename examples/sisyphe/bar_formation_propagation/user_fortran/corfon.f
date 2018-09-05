@@ -1,28 +1,19 @@
 !                    *****************
-                     SUBROUTINE ART_CORFON
+                     SUBROUTINE CORFON
 !                    *****************
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
 !brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
-!code
-!+  EXAMPLE :
-!+
-!+      DO I = 1,NPOIN
-!+        ZF%R(I) = -1.D0 -0.02D0*Y(I)
-!+        IF (Y(I).GE.700.D0) THEN
-!+           ZF%R(I) = -15.D0
-!+        ENDIF
-!+      ENDDO
+!warning  USER SUBROUTINE
 !
-!history  J-M HERVOUET
+!history  J-M HERVOUET (LNHE)
 !+        01/03/1990
-!+        V5P1
+!+        V5P2
 !+
 !
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
@@ -41,20 +32,20 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_ARTEMIS
+      USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
+
       INTEGER I
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION ECHEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL MAS
+      REAL YR
 !
 !-----------------------------------------------------------------------
 !
@@ -70,13 +61,26 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO I = 1,NPOIN
-        ZF%R(I) = -0.5D0
+      DO I=1,NPOIN
+        CALL RANDOM_NUMBER(HARVEST=YR)
+        ZF%R(I)=0.531D0-0.00452D0*X(I)+(YR*0.005D0-0.005D0)
       ENDDO
+!
+!     IN PARALLEL, ZF MUST BE THE SAME IN ALL PROCESSORS
+!
+      IF(NCSIZE.GT.1) CALL PARCOM(ZF,3,MESH)
+!
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-
-

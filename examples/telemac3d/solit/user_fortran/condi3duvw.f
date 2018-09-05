@@ -55,11 +55,11 @@
           ENDDO
         ENDDO
       ELSE
-        CALL OS( 'X=0     ' , X=U )
-        CALL OS( 'X=0     ' , X=V )
+        CALL OS('X=0     ' , X=U)
+        CALL OS('X=0     ' , X=V)
       ENDIF
 !
-      CALL OS( 'X=0     ' , X=W )
+      CALL OS('X=0     ' , X=W)
 !
 ! BEGIN OF PART SPECIFIC TO THIS CASE
 ! SOLITARY WAVE INITIAL VELOCITY - ANALYTICAL SOLUTION

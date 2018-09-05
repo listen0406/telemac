@@ -105,22 +105,6 @@
 !
 !---------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) THEN
-!
-      WRITE(LU,*)   'DUREE DU CALCUL : '
-      IF(NDAY.GT.0) THEN
-        WRITE(LU,*) '                  ',NDAY,' JOURS'
-      ENDIF
-      IF(HOURS.GT.0) THEN
-        WRITE(LU,*) '                  ',HOURS,' HEURES'
-      ENDIF
-      IF(MINUTES.GT.0) THEN
-        WRITE(LU,*) '                  ',MINUTES,' MINUTES'
-      ENDIF
-      WRITE(LU,*)   '                  ',INT(TT),' SECONDES'
-!
-      ELSE
-!
       WRITE(LU,*)   'ELAPSE TIME : '
       IF(NDAY.GT.0) THEN
         WRITE(LU,*) '                  ',NDAY,' DAYS'
@@ -133,9 +117,6 @@
       ENDIF
       WRITE(LU,*)   '                  ',INT(TT),' SECONDS'
 !
-      ENDIF
-      
-
       IF(IPID.EQ.0) THEN
          NRFO = T2D_FILES(T2DRFO)%LU
          OPEN(NRFO,FILE=T2D_FILES(T2DRFO)%TELNAME,POSITION="APPEND")

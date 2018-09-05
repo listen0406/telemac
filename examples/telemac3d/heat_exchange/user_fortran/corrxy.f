@@ -99,17 +99,10 @@
 !
 !     THIS SHOULD BE CHANGED IF MODIFICATIONS ARE DONE
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'CORRXY (BIEF) : MODIFICATION DES COORDONNEES'
-        WRITE(LU,*)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*)'CORRXY (BIEF): MODIFICATION OF COORDINATES'
-        WRITE(LU,*)
-      ENDIF
+      WRITE(LU,*)'CORRXY (BIEF): MODIFICATION OF COORDINATES'
+      WRITE(LU,*)
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

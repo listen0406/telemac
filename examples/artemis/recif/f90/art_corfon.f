@@ -62,16 +62,24 @@
 !
 !  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
-!!      IF(LISFON.GT.0) THEN
+      IF(LISFON.GT.0) THEN
 !
-!!        MAS=.TRUE.
-!!        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
-!!     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
+        MAS=.TRUE.
+        CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
+     &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
 !
-!!      ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
+!  EXAMPLE :
+!
+!      DO I = 1,NPOIN
+!        ZF%R(I) = -1.D0 -0.02D0*Y(I)
+!        IF (Y(I).GE.700.D0) THEN
+!           ZF%R(I) = -15.D0
+!        ENDIF
+!      ENDDO
 ! TOPOGRAPHY DATA (m)
 
       D1 = 6.

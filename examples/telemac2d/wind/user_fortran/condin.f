@@ -43,6 +43,11 @@
 !+        V7P3
 !+   Change in the number of arguments when calling CONDI_TPXO
 !
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   initialise ZRL variableReferenz Level for Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -125,12 +130,7 @@
 !  END OF CODE TO BE MODIFIED BY USER
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CONDIN : CONDITION INITIALE NON PREVUE : ',CDTINI
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'CONDIN: INITIAL CONDITION UNKNOWN: ',CDTINI
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -161,6 +161,10 @@
 !
 !-----------------------------------------------------------------------
 !
+!   INITIALISES THE REFERENCE LEVEL FOR NESTOR
+!
+!      CALL OS('X=0     ',X=ZRL)
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-

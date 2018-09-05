@@ -49,6 +49,7 @@
 !
       USE BIEF
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,8 +71,7 @@
 !
 !     DEFAULT VALUE: ZR=ZF-100.D0
 !
-!gl   CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
-      CALL OV('X=Y+C   ',ZR,ZF,ZF, -10.D0,NPOIN)
+      CALL OV('X=Y+C   ', X=ZR, Y=ZF, C=-10.D0, DIM1=NPOIN)
 !
 !------------------
 ! SMOOTHING OPTION
@@ -98,4 +98,3 @@
 !
       RETURN
       END
-

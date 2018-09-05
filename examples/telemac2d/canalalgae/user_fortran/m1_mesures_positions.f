@@ -1,42 +1,42 @@
       MODULE MESURES_POSITIONS
-C**********************************************************************
-C DECLARATION OF VARIABLES USED TO RECORD RESULTS
-C**********************************************************************
-C PARAMETRES USED TO DESCRIBE THE RECORDED CASE
+!**********************************************************************
+! DECLARATION OF VARIABLES USED TO RECORD RESULTS
+!**********************************************************************
+! PARAMETRES USED TO DESCRIBE THE RECORDED CASE
       INTEGER,PARAMETER  :: MESURE=2
       INTEGER,PARAMETER  :: LACHE=2
       INTEGER,PARAMETER  :: VIT=1
-C TO DEFINE THE INITIAL PARTICLE POSITION
+! TO DEFINE THE INITIAL PARTICLE POSITION
       DOUBLE PRECISION:: X_INI
       DOUBLE PRECISION:: Y_INI
-C RESULT FILES
+! RESULT FILES
       CHARACTER (LEN=50) :: F_MES_ALG
       CHARACTER (LEN=50) :: F_PROF_VIT
       LOGICAL :: INIT_MES
       DATA INIT_MES /.TRUE./
       LOGICAL :: INIT_PROF
       DATA INIT_PROF /.TRUE./
-C POSITIONS OF THE QUADRANTS
+! POSITIONS OF THE QUADRANTS
       DOUBLE PRECISION:: X_HD_1
       DOUBLE PRECISION:: X_HD_2
       DOUBLE PRECISION:: Y_HD_1
       DOUBLE PRECISION:: Y_HD_2
-C
+!
       DOUBLE PRECISION:: X_BD_1
       DOUBLE PRECISION:: X_BD_2
       DOUBLE PRECISION:: Y_BD_1
       DOUBLE PRECISION:: Y_BD_2
-C
+!
       DOUBLE PRECISION:: X_HG_1
       DOUBLE PRECISION:: X_HG_2
       DOUBLE PRECISION:: Y_HG_1
       DOUBLE PRECISION:: Y_HG_2
-C
+!
       DOUBLE PRECISION:: X_BG_1
       DOUBLE PRECISION:: X_BG_2
       DOUBLE PRECISION:: Y_BG_1
       DOUBLE PRECISION:: Y_BG_2
-C RECORDED VARIABLES IN EACH QUADRANT
+! RECORDED VARIABLES IN EACH QUADRANT
       INTEGER:: N_HD
       INTEGER:: N_BD
       INTEGER:: N_HG
@@ -47,7 +47,7 @@ C RECORDED VARIABLES IN EACH QUADRANT
       DOUBLE PRECISION:: T_END
       INTEGER:: N_TOT
       LOGICAL:: YES_START
-C VARIABLES USED TO RECORD VELOCITY PROFILES
+! VARIABLES USED TO RECORD VELOCITY PROFILES
       DOUBLE PRECISION                   ::X_PROF
       INTEGER         ,PARAMETER         ::NY=10
       DOUBLE PRECISION                   ::Y_PROF(NY)
@@ -57,48 +57,48 @@ C VARIABLES USED TO RECORD VELOCITY PROFILES
       DOUBLE PRECISION                   ::UY_PROF(NY)
       DOUBLE PRECISION                   ::VX_PROF(NY)
       DOUBLE PRECISION                   ::VY_PROF(NY)
-C VARIABLES USED TO WRITE THE RESULTS
+! VARIABLES USED TO WRITE THE RESULTS
       INTEGER                            ::N_WRI(NY)
       DOUBLE PRECISION                   ::UX_WRI(NY)
       DOUBLE PRECISION                   ::UY_WRI(NY)
       DOUBLE PRECISION                   ::VX_WRI(NY)
       DOUBLE PRECISION                   ::VY_WRI(NY)
-      END MODULE
 
-C                       **********************
+      CONTAINS
+
+!                       **********************
                         SUBROUTINE MESURES_ALG
-C                       **********************
-C
+!                       **********************
+!
      &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID)
-C
-C***********************************************************************
-C  ANTOINE JOLY
-C
-C***********************************************************************
-C
-C SUBROUTINE USED TO RECORD PARTICLE POSITIONS
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________.
-C |      NOM       |MODE|                   ROLE                       |
-C |________________|____|______________________________________________|
-C |________________|____|______________________________________________|
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C
-C-----------------------------------------------------------------------
-C
-C APPELE PAR : TELMAC
-C
-C SOUS-PROGRAMME APPELE : NEANT
-C
-C***********************************************************************
-C
-      USE MESURES_POSITIONS
-C
+!
+!***********************************************************************
+!  ANTOINE JOLY
+!
+!***********************************************************************
+!
+! SUBROUTINE USED TO RECORD PARTICLE POSITIONS
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________.
+! |      NOM       |MODE|                   ROLE                       |
+! |________________|____|______________________________________________|
+! |________________|____|______________________________________________|
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!
+!-----------------------------------------------------------------------
+!
+! APPELE PAR : TELMAC
+!
+! SOUS-PROGRAMME APPELE : NEANT
+!
+!***********************************************************************
+!
+!
 
       IMPLICIT NONE
-C INPUT VARIABLES
+! INPUT VARIABLES
       INTEGER         ,INTENT(IN)     :: NP_TOT,N_A,NCSIZE,IPID
       DOUBLE PRECISION,INTENT(IN)     :: X_A(NP_TOT)
       DOUBLE PRECISION,INTENT(IN)     :: Y_A(NP_TOT)
@@ -106,10 +106,10 @@ C INPUT VARIABLES
       INTEGER         ,INTENT(IN)     :: LT
       DOUBLE PRECISION,INTENT(IN)     :: DT
       DOUBLE PRECISION,INTENT(IN)     :: DTREAL
-C VARIABLES FOR LOOPS
+! VARIABLES FOR LOOPS
       INTEGER                         :: I_A
       INTEGER                         :: I_Q
-C VARIABLES USED TO WRITE RESULT FILES
+! VARIABLES USED TO WRITE RESULT FILES
       DOUBLE PRECISION:: T_START_W
       DOUBLE PRECISION:: T_END_W
       INTEGER:: N_TOT_W
@@ -131,19 +131,19 @@ C VARIABLES USED TO WRITE RESULT FILES
       DOUBLE PRECISION:: SUM_RSD
       DOUBLE PRECISION:: MAX_N
       DOUBLE PRECISION:: MAX_RSD
-C VARIABLES USED IN PARALLEL
+! VARIABLES USED IN PARALLEL
       INTEGER  P_ISUM,P_IMAX
       DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
       EXTERNAL P_ISUM,P_IMAX,P_DSUM,P_DMIN,P_DMAX
 
-C
-C-----------------------------------------------------------------------
-C DEFINE THE QUARTERS
-C-----------------------------------------------------------------------
-C AT THE FIRST TIME STEP
+!
+!-----------------------------------------------------------------------
+! DEFINE THE QUARTERS
+!-----------------------------------------------------------------------
+! AT THE FIRST TIME STEP
       IF(INIT_MES)THEN
         INIT_MES=.FALSE.
-C DEFINE RELEASE POINT
+! DEFINE RELEASE POINT
         IF(LACHE.EQ.1)THEN
           X_INI=-1.3D0
           Y_INI=0.19D0
@@ -157,71 +157,71 @@ C DEFINE RELEASE POINT
           X_INI=0.98D0
           Y_INI=0.55D0
         END IF
-C DEFINE THE WINDOW OF MEASUREMENT
+! DEFINE THE WINDOW OF MEASUREMENT
         IF(MESURE.EQ.1)THEN
           X_HG_1=-1.05D0
           X_HG_2=-0.55D0
           Y_HG_1=0.5D0
           Y_HG_2=1.0D0
-C
+!
           X_BG_1=-1.05D0
           X_BG_2=-0.55D0
           Y_BG_1=0.D0
           Y_BG_2=0.5D0
-C
+!
           X_HD_1=-0.55D0
           X_HD_2=-0.05D0
           Y_HD_1=0.5D0
           Y_HD_2=1.0D0
-C
+!
           X_BD_1=-0.55D0
           X_BD_2=-0.05D0
           Y_BD_1=0.D0
           Y_BD_2=0.5D0
-C
+!
         ELSEIF(MESURE.EQ.2)THEN
           X_HG_1=0.225D0
           X_HG_2=0.725D0
           Y_HG_1=0.5D0
           Y_HG_2=1.0D0
-C
+!
           X_BG_1=0.225D0
           X_BG_2=0.725D0
           Y_BG_1=0.D0
           Y_BG_2=0.5D0
-C
+!
           X_HD_1=0.725D0
           X_HD_2=1.225D0
           Y_HD_1=0.5D0
           Y_HD_2=1.0D0
-C
+!
           X_BD_1=0.725D0
           X_BD_2=1.225D0
           Y_BD_1=0.D0
           Y_BD_2=0.5D0
-C
+!
         ELSEIF(MESURE.EQ.3)THEN
           X_HG_1=1.4D0
           X_HG_2=1.9D0
           Y_HG_1=0.5D0
           Y_HG_2=1.0D0
-C
+!
           X_BG_1=1.4D0
           X_BG_2=1.9D0
           Y_BG_1=0.D0
           Y_BG_2=0.5D0
-C
+!
           X_HD_1=1.9D0
           X_HD_2=2.4D0
           Y_HD_1=0.5D0
           Y_HD_2=1.0D0
-C
+!
           X_BD_1=1.9D0
           X_BD_2=2.4D0
           Y_BD_1=0.D0
           Y_BD_2=0.5D0
         END IF
-C OPEN RESULT FILE
+! OPEN RESULT FILE
         IF(MESURE.EQ.1.AND.LACHE.EQ.1)THEN
           F_MES_ALG='../mesure1_lache1_Tel2d.txt'
         ELSEIF(MESURE.EQ.2.AND.LACHE.EQ.2)THEN
@@ -233,7 +233,7 @@ C OPEN RESULT FILE
         ELSEIF(MESURE.EQ.3.AND.LACHE.EQ.4)THEN
           F_MES_ALG='../mesure3_lache4_Tel2d.txt'
         END IF
-C INITIALISE THE VARIABLES
+! INITIALISE THE VARIABLES
         N_HD=0
         N_BD=0
         N_HG=0
@@ -251,17 +251,17 @@ C INITIALISE THE VARIABLES
         DO I_Q=1,4
           RESID(I_Q)=0.D0
         END DO
-C
+!
         YES_START=.TRUE.
         T_START=1.D10
         T_END=0.D0
       END IF
-C-----------------------------------------------------------------------
-C CALCULATE THE VARIABLES FOR EACH QUARTER
-C-----------------------------------------------------------------------
-C
+!-----------------------------------------------------------------------
+! CALCULATE THE VARIABLES FOR EACH QUARTER
+!-----------------------------------------------------------------------
+!
       N_TOT=0
-C
+!
       DO I_A=1,N_A
         IF(X_A(I_A).GE.X_HD_1.AND.X_A(I_A).LE.X_HD_2.AND.
      &     Y_A(I_A).GE.Y_HD_1.AND.Y_A(I_A).LE.Y_HD_2)THEN
@@ -277,7 +277,7 @@ C
           END IF
           IF(LT*DTREAL.GT.T_END)T_END=LT*DTREAL
         END IF
-C
+!
         IF(X_A(I_A).GE.X_BD_1.AND.X_A(I_A).LE.X_BD_2.AND.
      &     Y_A(I_A).GE.Y_BD_1.AND.Y_A(I_A).LE.Y_BD_2)THEN
           IF(PRESENCE(TAG(I_A),2).EQ.0)THEN
@@ -292,7 +292,7 @@ C
           END IF
           IF(LT*DTREAL.GT.T_END)T_END=LT*DTREAL
         END IF
-C
+!
         IF(X_A(I_A).GE.X_HG_1.AND.X_A(I_A).LE.X_HG_2.AND.
      &     Y_A(I_A).GE.Y_HG_1.AND.Y_A(I_A).LE.Y_HG_2)THEN
           IF(PRESENCE(TAG(I_A),3).EQ.0)THEN
@@ -307,7 +307,7 @@ C
           END IF
           IF(LT*DTREAL.GT.T_END)T_END=LT*DTREAL
         END IF
-C
+!
         IF(X_A(I_A).GE.X_BG_1.AND.X_A(I_A).LE.X_BG_2.AND.
      &     Y_A(I_A).GE.Y_BG_1.AND.Y_A(I_A).LE.Y_BG_2)THEN
           IF(PRESENCE(TAG(I_A),4).EQ.0)THEN
@@ -323,18 +323,18 @@ C
           IF(LT*DTREAL.GT.T_END)T_END=LT*DTREAL
         END IF
       END DO
-C
-C-----------------------------------------------------------------------
-C COMMUNICATE RESULTS FOUND IN EACH PROCESSOR
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+! COMMUNICATE RESULTS FOUND IN EACH PROCESSOR
+!-----------------------------------------------------------------------
+!
       IF(NCSIZE.GT.0)THEN
         DO I_A=1,NP_TOT
           PRESENCE(I_A,1)=P_IMAX(PRESENCE(I_A,1))
           PRESENCE(I_A,2)=P_IMAX(PRESENCE(I_A,2))
           PRESENCE(I_A,3)=P_IMAX(PRESENCE(I_A,3))
           PRESENCE(I_A,4)=P_IMAX(PRESENCE(I_A,4))
-C
+!
           IF(PRESENCE(I_A,1).GT.0.OR.PRESENCE(I_A,2).GT.0.OR.
      &       PRESENCE(I_A,3).GT.0.OR.PRESENCE(I_A,4).GT.0)THEN
             N_TOT=N_TOT+1
@@ -349,10 +349,10 @@ C
         END DO
       END IF
 !
-C-----------------------------------------------------------------------
-C CALCULATE THE VARIABLES USED FOR THE RESULT FILE
-C-----------------------------------------------------------------------
-C IN PARRALLEL
+!-----------------------------------------------------------------------
+! CALCULATE THE VARIABLES USED FOR THE RESULT FILE
+!-----------------------------------------------------------------------
+! IN PARRALLEL
       IF(NCSIZE.GT.0)THEN
         T_START_W=P_DMIN(T_START)
         T_END_W=P_DMAX(T_END)
@@ -367,7 +367,7 @@ C IN PARRALLEL
         RESID_W(4)=P_DSUM(RESID(4))
 
         IF(IPID.EQ.0)THEN
-C DEFINE THE COORDINATES OF THE QUARTERS
+! DEFINE THE COORDINATES OF THE QUARTERS
           X_DEC(1)=X_BG_1
           Y_DEC(1)=Y_BG_1
           X_DEC(2)=X_BD_2
@@ -388,10 +388,10 @@ C DEFINE THE COORDINATES OF THE QUARTERS
           Y_DEC(9)=Y_HG_1
           X_DEC(10)=X_HD_2
           Y_DEC(10)=Y_HD_1
-C CALCULATE THE SUMS
+! CALCULATE THE SUMS
           SUM_N=N_HD_W+N_BD_W+N_HG_W+N_BG_W
           SUM_RSD=RESID_W(1)+RESID_W(2)+RESID_W(3)+RESID_W(4)
-C CALCULATE THE NON-DIMENSIONNAL PROPORTION AND TIME OF RESIDENCE
+! CALCULATE THE NON-DIMENSIONNAL PROPORTION AND TIME OF RESIDENCE
           IF(SUM_N.NE.0)THEN
             N_BG_N=REAL(N_BG_W)/REAL(SUM_N)
             N_HG_N=REAL(N_HG_W)/REAL(SUM_N)
@@ -432,9 +432,9 @@ C CALCULATE THE NON-DIMENSIONNAL PROPORTION AND TIME OF RESIDENCE
             RSD_BD_N=0.D0
           END IF
         END IF
-C IN SEQUENTIAL
+! IN SEQUENTIAL
       ELSE
-C DEFINE THE COORDINATES OF THE QUARTERS
+! DEFINE THE COORDINATES OF THE QUARTERS
         X_DEC(1)=X_BG_1
         Y_DEC(1)=Y_BG_1
         X_DEC(2)=X_BD_2
@@ -455,10 +455,10 @@ C DEFINE THE COORDINATES OF THE QUARTERS
         Y_DEC(9)=Y_HG_1
         X_DEC(10)=X_HD_2
         Y_DEC(10)=Y_HD_1
-C CALCULATE THE SUMS
+! CALCULATE THE SUMS
         SUM_N=N_HD+N_BD+N_HG+N_BG
         SUM_RSD=RESID(1)+RESID(2)+RESID(3)+RESID(4)
-C CALCULATE THE NON-DIMENSIONNAL PROPORTION AND TIME OF RESIDENCE
+! CALCULATE THE NON-DIMENSIONNAL PROPORTION AND TIME OF RESIDENCE
         IF(SUM_N.NE.0)THEN
           N_BG_N=REAL(N_BG)/REAL(SUM_N)
           N_HG_N=REAL(N_HG)/REAL(SUM_N)
@@ -499,14 +499,14 @@ C CALCULATE THE NON-DIMENSIONNAL PROPORTION AND TIME OF RESIDENCE
           RSD_BD_N=0.D0
         END IF
       END IF
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 ! WRITE RESULTS
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
       IF(IPID.EQ.0)THEN
-C DEFINE THE SCALLING FACTORS
+! DEFINE THE SCALLING FACTORS
           MAX_N=0.5D0
           MAX_RSD=2.5D0
-C
+!
  9401 FORMAT(A,1X,A,1X,A,1X,A,1X,A,1X,A,1X,A,1X,A)
         OPEN(9994,FILE=F_MES_ALG)
         WRITE(9994,'(A)')'# canal_chatou.f'
@@ -518,7 +518,7 @@ C
      *        MAX(N_BG_N,N_HG_N,N_HD_N,N_BD_N)
         WRITE(9994,'(A,F5.3)')'# Max t_resid = ',
      *        MAX(RSD_BG_N,RSD_HG_N,RSD_HD_N,RSD_BD_N)
-C 
+!
         WRITE(9994,9401) 'x_decoup','y_decoup','x_np',
      &        'y_np','x_rsd','y_rsd','x_rel','y_rel'
         WRITE(9994,'(8F12.5)') X_DEC(1),Y_DEC(1),
@@ -554,48 +554,47 @@ C
         WRITE(9994,'(2F12.5)') X_DEC(10),Y_DEC(10)
         CLOSE(9994)
       END IF
-C
+!
       RETURN
       END SUBROUTINE MESURES_ALG
 
 
-C                       ***************************
+!                       ***************************
                         SUBROUTINE MESURES_PROF_VIT
-C                       ***************************
-C
+!                       ***************************
+!
      &(NCSIZE,IPID,NP_TOT,N_A,X_A,Y_A,DX,DY,V_X,V_Y,V_X_0,V_Y_0,U_X,
      & U_Y,U_X_0,U_Y_0)
-C
-C***********************************************************************
-C  ANTOINE JOLY
-C
-C***********************************************************************
-C
-C SUBROUTINE USED TO RECORD THE PARTICLE VELOCITY PROFILES
-C
-C-----------------------------------------------------------------------
-C                             ARGUMENTS
-C .________________.____.______________________________________________.
-C |      NOM       |MODE|                   ROLE                       |
-C |________________|____|______________________________________________|
-C |________________|____|______________________________________________|
-C MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-C
-C-----------------------------------------------------------------------
-C
-C APPELE PAR : TELMAC
-C
-C SOUS-PROGRAMME APPELE : NEANT
-C
-C***********************************************************************
-C
-      USE MESURES_POSITIONS
-C
+!
+!***********************************************************************
+!  ANTOINE JOLY
+!
+!***********************************************************************
+!
+! SUBROUTINE USED TO RECORD THE PARTICLE VELOCITY PROFILES
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________.
+! |      NOM       |MODE|                   ROLE                       |
+! |________________|____|______________________________________________|
+! |________________|____|______________________________________________|
+! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!
+!-----------------------------------------------------------------------
+!
+! APPELE PAR : TELMAC
+!
+! SOUS-PROGRAMME APPELE : NEANT
+!
+!***********************************************************************
+!
+!
 
       IMPLICIT NONE
-C INPUT VARIABLES
+! INPUT VARIABLES
       INTEGER         ,INTENT(IN)        ::NCSIZE,IPID
-C INPUT VARIABLES FOR THE BODIES
+! INPUT VARIABLES FOR THE BODIES
       INTEGER         ,INTENT(IN)        ::NP_TOT
       INTEGER         ,INTENT(IN)        ::N_A
       DOUBLE PRECISION,INTENT(IN)        ::X_A(NP_TOT)
@@ -612,31 +611,31 @@ C INPUT VARIABLES FOR THE BODIES
       DOUBLE PRECISION,INTENT(IN)        ::U_Y(NP_TOT)
       DOUBLE PRECISION,INTENT(IN)        ::U_X_0(NP_TOT)
       DOUBLE PRECISION,INTENT(IN)        ::U_Y_0(NP_TOT)
-C VARIABLES USED IN LOOPS
+! VARIABLES USED IN LOOPS
       INTEGER                         :: I_A
       INTEGER                         :: I_Y
-C VARIABLES USED TO RECORD THE PROFILES
+! VARIABLES USED TO RECORD THE PROFILES
       DOUBLE PRECISION                   ::X_MULT
       INTEGER:: SUM_N
-C VARIABLES USED IN PARALLEL
+! VARIABLES USED IN PARALLEL
       INTEGER  P_ISUM
       DOUBLE PRECISION P_DSUM
       EXTERNAL P_ISUM,P_DSUM
-C-----------------------------------------------------------------------
-C DEFINE THE VARIABLES FOR THE VELOCITY PROFILES
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+! DEFINE THE VARIABLES FOR THE VELOCITY PROFILES
+!-----------------------------------------------------------------------
       IF(INIT_PROF)THEN
         INIT_PROF=.FALSE.
-C
+!
         IF(VIT.EQ.1)THEN
           X_PROF=0.55D0
         END IF
-C
+!
         DY_PROF=2.D0/REAL(NY)
-C
+!
         DO I_Y=1,NY
           Y_PROF(I_Y)=REAL(I_Y)*DY_PROF-DY_PROF/2.D0
-C
+!
           N_PROF(I_Y)=0
           UX_PROF(I_Y)=0.D0
           UY_PROF(I_Y)=0.D0
@@ -644,9 +643,9 @@ C
           VY_PROF(I_Y)=0.D0
         END DO
       END IF
-C-----------------------------------------------------------------------
-C CALCULATE THE VELOCITY PROFILES
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+! CALCULATE THE VELOCITY PROFILES
+!-----------------------------------------------------------------------
 
       DO I_A=1,N_A
         X_A_0=X_A(I_A)-DX(I_A)
@@ -658,7 +657,7 @@ C-----------------------------------------------------------------------
           ELSE
             X_MULT=(X_PROF-X_A_0)/(X_A(I_A)-X_A_0)
           END IF
-C
+!
           DO I_Y=1,NY
             IF(Y_PROF(I_Y)-DY_PROF/2.D0.LT.
      &         Y_A_0+X_MULT*(Y_A(I_A)-Y_A_0).AND.
@@ -666,7 +665,7 @@ C
      &         Y_A_0+X_MULT*(Y_A(I_A)-Y_A_0))THEN
 
               N_PROF(I_Y)=N_PROF(I_Y)+1
-C
+!
               IF(U_X_0(I_A).GE.1000000.D0)THEN
               ! THE PARTICLE WAS IN ANOTHER PROCESSOR AT TIME LT_0 (OBSOLESCENT)
                 UX_PROF(I_Y)=UX_PROF(I_Y)+U_X(I_A)
@@ -689,9 +688,9 @@ C
         END IF
       END DO
 
-C-----------------------------------------------------------------------
-C SEND THESE INFORMATION TO PROCESSOR 0
-C-----------------------------------------------------------------------
+!-----------------------------------------------------------------------
+! SEND THESE INFORMATION TO PROCESSOR 0
+!-----------------------------------------------------------------------
       IF(NCSIZE.GT.1) THEN
         SUM_N=0
         DO I_Y=1,NY
@@ -715,7 +714,7 @@ C-----------------------------------------------------------------------
           SUM_N=SUM_N+N_WRI(I_Y)
         END DO
       END IF
-C IGNORE VALUES THAT ARE TO LOW (NUMERICAL NOISE)
+! IGNORE VALUES THAT ARE TO LOW (NUMERICAL NOISE)
       DO I_Y=1,NY
         IF(SUM_N.NE.0)THEN
           IF(N_WRI(I_Y)/REAL(SUM_N).LE.0.001)THEN
@@ -727,17 +726,17 @@ C IGNORE VALUES THAT ARE TO LOW (NUMERICAL NOISE)
           END IF
         END IF
       END DO
-C
-C-----------------------------------------------------------------------
-C WRITE THE RESULTS
-C-----------------------------------------------------------------------
-C
+!
+!-----------------------------------------------------------------------
+! WRITE THE RESULTS
+!-----------------------------------------------------------------------
+!
       IF(IPID.EQ.0)THEN
         WRITE(F_PROF_VIT,'(A,I1,A)')
      &           '../prof_vit_',VIT,'.txt'
  9401   FORMAT(A)
  9402   FORMAT(6F16.8)
-C
+!
         OPEN(9994,FILE=F_PROF_VIT)
         WRITE(9994,9401) '#canal_chatou.f'
         WRITE(9994,'(A,F5.3)') '#Velocity profil at x =',X_PROF
@@ -748,17 +747,18 @@ C
             WRITE(9994,9402) Y_PROF(I_Y),REAL(N_WRI(I_Y))/REAL(SUM_N),
      &       UX_WRI(I_Y)/REAL(N_WRI(I_Y)),UY_WRI(I_Y)/REAL(N_WRI(I_Y)),
      &       VX_WRI(I_Y)/REAL(N_WRI(I_Y)),VY_WRI(I_Y)/REAL(N_WRI(I_Y))
-     &       
+     &
           ELSE
             WRITE(9994,9402) Y_PROF(I_Y),0.D0,0.D0,0.D0,0.D0,0.D0
           END IF
         END DO
-C
+!
         CLOSE(9994)
-C
+!
       END IF
-C
+!
       RETURN
       END
-C
+!
 
+      END MODULE

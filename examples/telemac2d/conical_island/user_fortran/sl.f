@@ -1,38 +1,49 @@
-!                       ****************************
-                        DOUBLE PRECISION FUNCTION SL
-!                       ****************************
-!
+!                    ****************************
+                     DOUBLE PRECISION FUNCTION SL
+!                    ****************************
 !
      &( I , N )
 !
 !***********************************************************************
-!  TELEMAC 2D VERSION 7.1
+! TELEMAC2D   V6P2                                   08/11/2011
 !***********************************************************************
 !
-! FONCTION  : DONNE LA VALEUR DE LA COTE DE LA SURFACE LIBRE POUR TOUTES
-!             LES ENTREES A COTE IMPOSEE.
+!brief    PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL IMPOSED
+!+                LIQUID BOUNDARIES.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   I            | -->| RANG DE LA FRONTIERE A COTE IMPOSEE
-! |                |    | (1 S'IL N'Y EN A QU'UNE)
-! |   N            | -->| NUMERO GLOBAL DU POINT
-! |________________|____|_______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!history  J-M HERVOUET (LNHE)
+!+        17/08/1994
+!+        V6P0
+!+
 !
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!  APPELE PAR : BORD
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-!***********************************************************************
+!history  C. COULET (ARTELIA GROUP)
+!+        08/11/2011
+!+        V6P2
+!+   Modification size FCT due to modification of TRACER numbering
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I              |-->| NUMBER OF LIQUID BOUNDARY
+!| N              |-->| GLOBAL NUMBER OF POINT
+!|                |   | IN PARALLEL NUMBER IN THE ORIGINAL MESH
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_TELEMAC2D, EX_SL => SL
 !
       IMPLICIT NONE
       DOUBLE PRECISION A,WPLG,PER, PI, T0, WH, WD, K, C, G
@@ -48,22 +59,24 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF FILE OF LIQUID BOUNDARIES EXISTING, ATTEMPT TO FIND
-!     THE VALUE IN IT. IF YES, OK REMAINS TO .TRUE. FOR NEXT CALLS
-!                      IF  NO, OK SET     TO .FALSE.
+!     IF THE LIQUID BOUNDARY FILE EXISTS, ATTEMPTS TO FIND
+!     THE VALUE IN IT. IF YES, OKSL REMAINS TO .TRUE. FOR NEXT CALLS
+!                      IF  NO, OKSL IS SET  TO .FALSE.
 !
       IF(OKSL(I).AND.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ') THEN
 !
 !       FCT WILL BE SL(1), SL(2), ETC, SL(99), DEPENDING ON I
-        FCT(1:3)='SL('
+        FCT='SL(      '
         IF(I.LT.10) THEN
           WRITE(FCT(4:4),FMT='(I1)') I
-          FCT(5:8)=')   '
+          FCT(5:5)=')'
         ELSEIF(I.LT.100) THEN
           WRITE(FCT(4:5),FMT='(I2)') I
-          FCT(6:8)=')  '
+          FCT(6:6)=')'
         ELSE
-          STOP 'SL NOT PROGRAMMED FOR MORE THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'SL NOT PROGRAMMED FOR MORE THAN 99 BOUNDARIES'
+          CALL PLANTE(1)
+          STOP
         ENDIF
         CALL READ_FIC_FRLIQ(SL,FCT,AT,T2D_FILES(T2DIMP)%LU,
      &                      ENTET,OKSL(I))
@@ -73,7 +86,7 @@
       IF(.NOT.OKSL(I).OR.T2D_FILES(T2DIMP)%NAME(1:1).EQ.' ') THEN
 !
 !     PROGRAMMABLE PART
-!     SL IS TAKEN IN THE PARAMETER FILE, BUT MAY BE CHANGED
+!     SL IS READ FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         PI = 3.141592653589D0
         T0 = 10.D0
@@ -91,4 +104,3 @@
 !
       RETURN
       END
-
