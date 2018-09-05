@@ -58,6 +58,7 @@
          legend.ncol="1"
          legend.borderaxespad="-5"
    -->
+<!-- Commented tentatively since the plot is not working
    <deco xref="figure2">
       <look xlabel='Time $[s]$' ylabel='Temperature $[oC]$'
          ylim='(0.9, 1.9)' axes.grid="True" aspect='auto'
@@ -74,6 +75,6 @@
       <layer vars="TEMP:line" target="vnv/ref_crissp2d.prn" deco="dots"/>
       <layer vars="temperature:line" extract="95" target="1:T2DRES" deco="line"/>
    </plot>
-
+-->
 
 </validation>
