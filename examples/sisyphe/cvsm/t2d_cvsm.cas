@@ -1,4 +1,3 @@
-/PARALLEL PROCESSORS = 20
 /----------------------------------------------------------------------
 / experiment of Yen 180 bend
 / CVSM example
@@ -24,7 +23,6 @@ PREVIOUS COMPUTATION FILE        :  ini_yen-exp.slf
 TITLE : '1st try Yen-Versuch '
 /
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W'
-/VARIABLES TO BE PRINTED                     : 'U,V,S,B,H,Q,M,W'
 TIME STEP : 0.1
 /
 / FULL EXPERIMENT 5H 

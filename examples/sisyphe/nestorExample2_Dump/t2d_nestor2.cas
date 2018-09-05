@@ -21,7 +21,7 @@
 /------------------------------------------------------------------------------
 /                           Sisyphe
 /------------------------------------------------------------------------------
- COUPLING WITH                     = 'INTER-SISYPHE'
+ COUPLING WITH                     = 'SISYPHE'
  COUPLING PERIOD FOR SISYPHE       = 1
  SISYPHE STEERING FILE             = sis_nestor2.cas
 /------------------------------------------------------------------------------
@@ -32,12 +32,13 @@
 /                   Gliederung der Ausgabe-Daten
 /------------------------------------------------------------------------------
 / NUMBER OF PRIVATE ARRAYS = 1    / korrespondiert mit N folgender Zeile
- VARIABLES FOR GRAPHIC PRINTOUTS                 = U,V,B,H,S,Q,M,W,L,F,K,E,D
+/VARIABLES FOR GRAPHIC PRINTOUTS   = U,V,B,H,S,Q,M,W,L,F,K,E,D
+ VARIABLES FOR GRAPHIC PRINTOUTS   = U,V,B,H,S
 /NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS =  100
 
  NUMBER OF TIME STEPS               =    150
- GRAPHIC PRINTOUT PERIOD            =     10
- LISTING PRINTOUT PERIOD            =      5
+ GRAPHIC PRINTOUT PERIOD            =     25
+ LISTING PRINTOUT PERIOD            =     25
  /
  MASS-BALANCE                                    = YES
 /------------------------------------------------------------------------------

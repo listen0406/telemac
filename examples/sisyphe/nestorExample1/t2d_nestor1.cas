@@ -20,7 +20,7 @@
 /------------------------------------------------------------------------------
 /                           Sisyphe
 /------------------------------------------------------------------------------
- COUPLING WITH                     = 'INTER-SISYPHE'
+ COUPLING WITH                     = 'SISYPHE'
  COUPLING PERIOD FOR SISYPHE       = 1
  SISYPHE STEERING FILE             = sis_nestor1.cas
 /------------------------------------------------------------------------------
@@ -36,8 +36,8 @@ U,V,B,H,S,Q,M,W,L,F,K,E,D,N
 /NUMBER OF FIRST TIME STEP FOR GRAPHIC PRINTOUTS =  100
 / NUMBER OF TIME STEPS               =  50000
  NUMBER OF TIME STEPS               =  250
- GRAPHIC PRINTOUT PERIOD            =  25
- LISTING PRINTOUT PERIOD            =  5
+ GRAPHIC PRINTOUT PERIOD            =  50
+ LISTING PRINTOUT PERIOD            =  10
 /
  MASS-BALANCE                                    = YES
 /------------------------------------------------------------------------------

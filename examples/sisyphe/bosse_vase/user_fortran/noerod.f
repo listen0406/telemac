@@ -71,7 +71,11 @@
 !
 !     DEFAULT VALUE: ZR=ZF-100.D0
 !
+<<<<<<< HEAD
       CALL OV( 'X=C       ', X=ZR, C=-1.D0, DIM1=NPOIN)
+=======
+      CALL OV( 'X=C       ',ZR,ZF,ZF,-50.D0,NPOIN)
+>>>>>>> [V&V] Update of reference files for several test cases in Sisyphe. Further corrections, polishing, make-up and improvements
 !
 !------------------
 ! SMOOTHING OPTION
