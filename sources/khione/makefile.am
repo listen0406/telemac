@@ -3,7 +3,6 @@
 
 SRCS= \
 declarations_khione.f \
-declarations_ice2d.f \
 meteo_khione.f \
 thermal_khione.f \
 freezeup_khione.f \

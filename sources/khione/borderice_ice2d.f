@@ -26,7 +26,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_WAQTEL, ONLY : TAIR
-      USE DECLARATIONS_ICE2D , ONLY : RHOAIR,RHOW,HWA,ANMAXBORDER,
+      USE DECLARATIONS_KHIONE, ONLY : RHOAIR,RHOW,HWA,ANMAXBORDER,
      &                                HI0,HWA,VCRBOM,XLATEN,TC,VCRBOR
       IMPLICIT NONE
 !

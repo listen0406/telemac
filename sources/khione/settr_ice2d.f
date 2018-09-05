@@ -1,21 +1,51 @@
-!                    *****************
+!                 ***********************
                   SUBROUTINE SETTR_ICE2D
-!                    *****************
+!                 ***********************
 !
      & (TR,VWXFLX,VWYFLX,SLPB,ITBDF,IQBJB,ANFLX,ISEED)
+!
+!
+!***********************************************************************
+! TELEMAC2D   V8P0
+!***********************************************************************
+!
+!brief    
+!+
+!history  F. HUANG
+!+        10/08/2018
+!+        V8P0
+!
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| TR             |-->| 
+!| VWXFLX         |-->| 
+!| VWYFLX         |-->| 
+!| SLPB           |-->| 
+!| ITBDF          |-->| 
+!| IQBJB          |-->| 
+!| ANFLX          |-->| 
+!| ISEED          |-->| 
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-       USE DECLARATIONS_RICE2D, ONLY: RHOICE,THI0,HPI0,PMI0,TIMICE,DLFLX
+       USE DECLARATIONS_KHIONE, ONLY: RHOICE,THI0,HPI0,PMI0,TIMICE,DLFLX
        IMPLICIT NONE
-
-       INTEGER, INTENT(IN) :: IQBJB,ITBDF
-       INTEGER, INTENT(INOUT) :: ISEED
-       DOUBLE PRECISION, INTENT(IN) :: VWXFLX(*),VWYFLX(*),SLPB(*),
-     &                                ANFLX(*)
-       DOUBLE PRECISION, INTENT(OUT) :: TR(*)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+       INTEGER, INTENT(IN)            :: IQBJB,ITBDF
+       INTEGER, INTENT(INOUT)         :: ISEED
+       DOUBLE PRECISION, INTENT(IN)   :: VWXFLX(*),VWYFLX(*),SLPB(*)
+       DOUBLE PRECISION, INTENT(IN)   :: ANFLX(*)
+       DOUBLE PRECISION, INTENT(INOUT):: TR(*)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
        INTEGER I
-       DOUBLE PRECISION :: VWXP,VWYP,ALPHA1,ALPHA2,SNX,SNY,VWN,QI,
-     &                     DTR,RDM,VSM
-
+       DOUBLE PRECISION    VWXP,VWYP,ALPHA1,ALPHA2,SNX,SNY,VWN,QI
+       DOUBLE PRECISION   DTR,RDM,VSM
+!
+!-----------------------------------------------------------------------
+!
       VSM = 1.0E-10
 
       DO 10 I=1,ITBDF
@@ -36,7 +66,7 @@
          ELSE
           TR(I)=1.0E10
          ENDIF
-10	    CONTINUE
+10    CONTINUE
 
        RETURN
        END SUBROUTINE SETTR_ICE2D

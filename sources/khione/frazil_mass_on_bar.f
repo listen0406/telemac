@@ -26,7 +26,7 @@
 !| RFR0,RFR1      |<--| 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_ICE2D, ONLY : RHOICE,EF0
+      USE DECLARATIONS_KHIONE, ONLY : RHOICE,EF0
 !
       IMPLICIT NONE
 !

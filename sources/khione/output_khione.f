@@ -2,7 +2,7 @@
                       SUBROUTINE OUTPUT_KHIONE
 !                     ************************
 !
-     &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,TIME,ISHEAD,ISMESH,ISVARS)
+     &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -40,7 +40,7 @@
       TYPE(BIEF_MESH),       INTENT(IN) :: MESH
       TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR
       INTEGER, DIMENSION(3), INTENT(IN) :: DATE
-      INTEGER, DIMENSION(3), INTENT(IN) :: TIME
+      INTEGER, DIMENSION(3), INTENT(IN) :: MARTIM
       DOUBLE PRECISION,      INTENT(IN) :: AT
       INTEGER,               INTENT(IN) :: LT,NPOIN
       LOGICAL,               INTENT(IN) :: ISHEAD,ISMESH,ISVARS
@@ -74,7 +74,7 @@
      &    MESH,
      &    1,                      ! NUMBER OF PLANES /NA/
      &    DATE,                   ! START DATE
-     &    TIME,                   ! START TIME
+     &    MARTIM,                 ! START TIME
      &    T1,T2)                  ! TEMPORARY ARRAYS
 !
       ENDIF

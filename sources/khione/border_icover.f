@@ -57,12 +57,12 @@
       USE DECLARATIONS_KHIONE, ONLY:ICEPROCESS,ANFEM,THIFEMF,THIFEMS,
      &                              DWB,ANFEM0,THIFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
-     &                              LH_ICE,LIN_WATAIR
-      USE METEO_KHIONE       ,ONLY:SYNC_METEO, WINDX,WINDY,TAIR
-      USE DECLARATIONS_ICE2D ,ONLY:RHOAIR,RHOW,HWA,TC, XP0,XP,UPX,UPY,
-     &                             XFEM,YFEM,ISBANK,ISBORDER,JAMFEM,
+     &                              LH_ICE,LIN_WATAIR,
+     &                              RHOAIR,RHOW,HWA,TC, XP0,XP,UPX,UPY,
+     &                              XFEM,YFEM,ISBANK,ISBORDER,JAMFEM,
      &                             ICEREGION,LINKED,MAXLNK,MAXNOD,NODE1,
-     &                             NODE2,NODE3, KNP,NPARELM
+     &                              NODE2,NODE3, KNP,NPARELM
+      USE METEO_KHIONE       ,ONLY:SYNC_METEO, WINDX,WINDY,TAIR
        IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

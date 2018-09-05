@@ -32,10 +32,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : CV0,AF
-      USE DECLARATIONS_ICE2D,  ONLY : FRVM0,FRVM1,WFV0,WFV1,WFT0,WFT1,
-     &                                NCLOG,ICLG,EF0,RHOICE,LIFCG,
-     &                                HBAR
+      USE DECLARATIONS_KHIONE, ONLY : CV0,AF,HBAR,
+     &                                FRVM0,FRVM1,WFV0,WFV1,WFT0,WFT1,
+     &                                NCLOG,ICLG,EF0,RHOICE,LIFCG
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
