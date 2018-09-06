@@ -596,7 +596,6 @@ files: hash_table.f
 path: <root>|sources|khione
 files: declarations_khione.f
   meteo_khione.f
-  declarations_ice2d.f
   ad_get_khione.F
   point_khione.f
   freezeup_khione.f

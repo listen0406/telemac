@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles hermes parallel bief waqtel nestor ad sisyphe tomawac khione telemac2d gretel partel artemis telemac3d api
+liborder: special damocles hermes parallel bief waqtel nestor ad tomawac sisyphe khione telemac2d gretel partel artemis telemac3d api
 name: api
 
 [ad]
@@ -685,7 +685,6 @@ files: interface_hermes.f
 path: <root>|sources|khione
 files: declarations_khione.f
   nametrac_khione.f
-  declarations_ice2d.f
   freezeup_khione.f
   borice.f
   preres_khione.f
