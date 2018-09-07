@@ -45,13 +45,18 @@ def set_param_unique(axe, param, label, elem, index=None):
                         deco[item['name']] = item['val'][index]
                     else:
                         deco[item['name']] = item['val']
+        # param is a structure defined in axe.py
+        # here the result is the value of the given parameter's name
         if index is not None:
             res = getattr(axe, param[label]['name'])(param[label]['val'][index],
                                                      **deco)
         else:
-            res = getattr(axe, param[label]['name'])(param[label]['val'],
-                                                     **deco)
-
+            if label == "legend":
+                res = getattr(axe, param[label]['name'])(handles=param[label]['val'],
+                                                         **deco)
+            else:
+                res = getattr(axe, param[label]['name'])(param[label]['val'],
+                                                         **deco)
     return res
 
 def put_in_list(param, nb_val):
