@@ -18,20 +18,6 @@ point_khione.f \
 preres_khione.f \
 source_frazil.f
 
-# File not compiling and not called
-# clog_ice2d.f \
-# ad_set_khione.F \
-# borderice_ice2d.f \
-# characterice.f \
-# crandu_ice2d.f \
-# frazil_mass_on_bar.f \
-# friction_khione.f \
-# initialibd_ice2d.f \
-# preborderice_ice2d.f \
-# seticebdflx_ice2d.f \
-# settr_ice2d.f \
-# source_icover.f \
-# source_khione.f \
 LIBS= \
 			$(DEST)/lib/libbief.a \
 			$(DEST)/lib/libhermes.a \

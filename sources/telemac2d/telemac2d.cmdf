@@ -598,6 +598,8 @@ files: declarations_khione.f
   meteo_khione.f
   ad_get_khione.F
   point_khione.f
+  friction_khione.f
+  source_icover.f
   freezeup_khione.f
   borice.f
   preres_khione.f

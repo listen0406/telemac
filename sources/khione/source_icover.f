@@ -65,11 +65,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                     :: I
-      DOUBLE PRECISION            :: SP_ICE,SP_EAU,SP_DWI,DWIX,DWIY, 
-      DOUBLE PRECISION            :: CNIP,COEF,APPI,CWP,DARCY,DEDX1,
+      DOUBLE PRECISION            :: SP_ICE,SP_EAU,SP_DWI,DWIX,DWIY 
+      DOUBLE PRECISION            :: CNIP,COEF,APPI,CWP,DARCY,DEDX1
       DOUBLE PRECISION            :: DEDY1, QWX,QWY,QIX,QIY,QT,QL,DH
       DOUBLE PRECISION            :: VMAG,WMAG,B,CD,CSTAR,CWSTAR,VZ31
-      DOUBLE PRECISION            :  VZ32,UNTIER,UNSIX
+      DOUBLE PRECISION            :: VZ32,UNTIER,UNSIX
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -238,7 +238,7 @@
             IF( SP_EAU .LT. 1.D-12 ) THEN
               COEF = 1.D0
             ELSE
-!  >>> RA
+! >>> RA
 !   why these two lines ? 
 ! >>>> RA
               COEF = ( ICESTR%R(I) / MAX(CHESTR%R(I),1.D-6) )**2

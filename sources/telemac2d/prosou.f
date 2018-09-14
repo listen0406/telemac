@@ -190,11 +190,11 @@
       USE DECLARATIONS_TELEMAC
 !     FOR SEEING OTHER VARIABLES IN DECLARATIONS_TELEMAC2D:
       USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,
-     &                                   RAIN_HDUR,
+     &                                   RAIN_HDUR,CHESTR,KARMAN,
      &                                   SECCURRENTS,NTRAC,SEC_R,CN,
      &                                   SEC_TAU,T2,T3,T7,ROEAU,CF,S,
      &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
-     &                                   T2DFO2,ZF,ZFSLOP
+     &                                   T2DFO2,ZF,ZFSLOP,PATMOS
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
@@ -733,6 +733,18 @@
         CALL OS('X=X+Y   ',X=FV,Y=FYWAVE)
 !
       ENDIF
+!
+!=======================================================================
+!
+!     ICE PROCESSES
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,ZF,T1,T2,T3,S,MESH,MSK,
+     &                     MASKEL,UNSV2D,GRAV,KARMAN,CHESTR,CF,WINDX,
+     &                     WINDY,PLUIE,PATMOS,DT,AT )
+      ENDIF
+!
+!=======================================================================
 !
 !-----------------------------------------------------------------------
 !

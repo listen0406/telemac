@@ -1616,14 +1616,14 @@
         CALL BORDER_ICOVER(U,V,CHESTR,
      &    T%ADR(IND_T)%P,T%ADR(IND_F)%P, ROEAU, DT, MESH )
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORDER_ICOVER'
-!        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DYNAMIC_ICE2D'
-!        FBH 2017-10
+!        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING DYNAMICE'
+!        THIS IS LAGARNGIAN PART- TO BE INTRODUCED SOON
 !        CALL DYNAMICE(UCONV%R,VCONV%R,H%R,AT,MESH%X%R,MESH%Y%R,
 !     &                LT,IELM,UCONV%ELM,NPOIN,NELEM,NELMAX,
 !     &                MESH,ZF%R,CHESTR%R,WINDX%R,WINDY%R,T,
 !     &                IND_T,MARDAT,MARTIM,
 !     &                PLUIE%R)
-!        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DYNAMIC_ICE2D'
+!        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DYNAMICE'
       ENDIF
 !
 !=======================================================================

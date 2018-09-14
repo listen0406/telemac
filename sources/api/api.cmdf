@@ -685,12 +685,14 @@ files: interface_hermes.f
 path: <root>|sources|khione
 files: declarations_khione.f
   nametrac_khione.f
+  meteo_khione.f
+  friction_khione.f
+  source_icover.f
   freezeup_khione.f
   borice.f
   preres_khione.f
   output_khione.f
   condice.f
-  meteo_khione.f
   thermal_khione.f
   source_frazil.f
   border_icover.f
