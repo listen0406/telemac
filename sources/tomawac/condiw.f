@@ -83,7 +83,7 @@
      &     DEPTH, INDIV, INDIM, INDIC, TRA01, NF, TETA, TETA1,
      &     TETA2, SPRED1, SPRED2, XLAMDA, SIGMAB, SIGMAA, NPLAN,
      &     HM0, GRAVIT, FREQ, GAMMA, FREMAX, FRABI, FPIC, FETCH, F,
-     &     E2FMIN, ALPHIL, DZHDT
+     &     E2FMIN, ALPHIL, DZHDT, WAC_CPL_INIT
       USE INTERFACE_TOMAWAC, EX_CONDIW=> CONDIW
       USE BIEF
 !
@@ -122,7 +122,8 @@
 !
 !       JMH 16/11/2012 : formatted file suppressed
 !
-        IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' ') THEN
+         IF(WAC_FILES(WACCOB)%NAME(1:1).EQ.' '.AND.
+     &       WAC_FILES(WACMAB)%NAME(1:1).EQ.' ') THEN
           WRITE(LU,*) ' '
           WRITE(LU,*)'USE OF TIDAL CURRENT VELOCITIES'
           WRITE(LU,*)'BUT NO CURRENT FILE (NEITHER TELEMAC DATA FILE)'
@@ -131,7 +132,7 @@
           WRITE(LU,*) ' '
           CALL ANAMAR(UC,VC,TRA31,ZM1,ZM2,DZHDT,X,Y,
      &                NPOIN2,AT,DDC,LT)
-        ELSE
+        ELSEIF(WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
 !
 !         READS IN THE CURRENTS FROM BINARY FILE, AND POSSIBLY THE DEPTH
 !
@@ -219,7 +220,7 @@
         CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
       ENDIF
 !
-      IF(PART.EQ.0) THEN
+      IF(PART.EQ.WAC_CPL_INIT) THEN
         CALL OS('X=Y     ', X=SDEPTH, Y=H_TEL)
         CALL OV('X=Y     ', X=UC, Y=U_TEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=V_TEL%R, DIM1=NPOIN2)

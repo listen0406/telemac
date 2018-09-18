@@ -72,7 +72,8 @@
      &             SDUX, SDUY, SDVX, SDVY, ST0, T0, DZX, DZY, DUX, DVX,
      &             DUY, DVY, WACMAF, WACMAB, UNITMAB, TEXMAB,
      &             SDEPTH, SVC, SUC, PROINF, PHASMAB, NPTFR, NBOR, MESH,
-     &             INDIM, IELM2, DT, ST1
+     &             INDIM, IELM2, DT, ST1, WAC_FULL_RUN,
+     &             WAC_CPL_RUN, WAC_API_INIT
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
       USE DECLARATIONS_SPECIAL
@@ -124,21 +125,22 @@
           CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
         ENDIF
 !
-      ELSEIF (PART.EQ.-1.OR.PART.GE.2) THEN
+      ELSEIF ((PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT).AND.
+     &    (WAC_FILES(WACMAB)%NAME(1:1).EQ.' ')) THEN
 !
         CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
      &              DZHDT, X, Y, NPOIN2, AT, DDC, LT)
 !
       ENDIF
 !
-      IF(PART.EQ.1) THEN
+      IF(PART.EQ.WAC_CPL_RUN) THEN
         CALL OV('X=Y     ', X=UC, Y=U_TEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=V_TEL%R, DIM1=NPOIN2)
       ENDIF
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE
 !
-      IF(.NOT.TROUVE(3)) THEN
+!      IF(.NOT.TROUVE(3)) THEN
       IF(WAC_FILES(WACMAB)%NAME(1:1).NE.' '.OR.
      &   WAC_FILES(WACMAF)%NAME(1:1).NE.' ') THEN
 !
@@ -160,7 +162,7 @@
         CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
         CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TM2-TM1), DIM1=NPOIN2)
 !
-      ELSEIF (PART.EQ.-1.OR.PART.GE.2) THEN
+      ELSEIF (PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT) THEN
 !
         IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' '.OR.
      &     WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
@@ -169,9 +171,9 @@
         ENDIF
 !
       ENDIF
-      ENDIF
+!      ENDIF
 !
-      IF(PART.EQ.1) THEN
+      IF(PART.EQ.WAC_CPL_RUN) THEN
 !       water depth time gradient is updated
 !       SDEPTH has still water depth values of the previous time step)
         DO IP=1,NPOIN2

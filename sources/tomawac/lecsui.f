@@ -113,11 +113,6 @@
 !
       INTEGER NVA3
       CHARACTER(LEN=16),ALLOCATABLE :: VAR_NAME(:),VAR_UNIT(:)
-!, VAR_UNIT(:)
-!      INTEGER, PARAMETER :: NFMAX = 200
-!      CHARACTER(LEN=32) TEXTE(NFMAX+2)
-!
-      DOUBLE PRECISION Z(1)
 !
 !***********************************************************************
 !
