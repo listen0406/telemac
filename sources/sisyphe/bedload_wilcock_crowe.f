@@ -81,7 +81,7 @@
        TORI = TORM*((DM/ACLADM%R(I))**COEFB)
        TORATIO = TOB%R(I)*MU%R(I)/TORI
        IF (TORATIO.LT.1.35D0) THEN
-          WI = 2.D-3*(TORATIO**7.5D0)
+         WI = 2.D-3*(TORATIO**7.5D0)
        ELSE
           WI = 14.D0*((1.D0-0.894D0/SQRT(TORATIO))**4.5D0)
        ENDIF
@@ -89,8 +89,8 @@
      & /XMVE)**1.5D0)/((XMVS/XMVE-1.D0)*GRAV)
 
 ! IF VERY LOW TRANSPORT WE IMPOSE QB = 0 (TO AVOID NUMERICAL ARTIFACTS)
-       IF (QSC%R(I).LT.1.D-13)THEN
-         QSC%R(I)=0.0D0
+       IF (QSC%R(I).LT.1.D-13) THEN
+        QSC%R(I)=0.0D0
        ENDIF
       ENDDO
 !

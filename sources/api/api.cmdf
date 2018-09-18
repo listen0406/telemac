@@ -118,23 +118,23 @@ files: bief_def.f
   jultim.f
   gregtim.f
   streamline.f
-  cpstvc.f
   bief_nbpts.f
   paraco.f
   parcom2.f
   parcom2_seg.f
   parcom.f
-  ov.f
-  bief_nbmpts.f
-  bief_allvec.f
+  cpstvc.f
   twosum.f
   twoprod.f
   ov_comp.f
   ovd.f
   cmpobj.f
   ovd_2.f
+  ov.f
   ov_2.f
   os.f
+  bief_nbmpts.f
+  bief_allvec.f
   bief_deallvec.f
   bief_deallmat.f
   deallblo.f
@@ -811,6 +811,7 @@ files: declarations_sisyphe.f
   bedload_interact.f
   bedload_bailard.f
   bedload_engel_cc.f
+  bedload_wilcock_crowe.f
   bedload_hunz_meyer.f
   bedload_meyer.f
   bedload_soulsby.f

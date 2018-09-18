@@ -714,6 +714,7 @@ files: declarations_sisyphe.f
   bedload_interact.f
   bedload_bailard.f
   bedload_engel_cc.f
+  bedload_wilcock_crowe.f
   bedload_hunz_meyer.f
   bedload_meyer.f
   bedload_soulsby.f
