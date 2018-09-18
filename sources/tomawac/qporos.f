@@ -2,7 +2,7 @@
                      SUBROUTINE QPOROS
 !                    *****************
 
-     &( TSTOT , TSDER , F , CG,  LT,
+     &( TSTOT , TSDER , F , CG,  LT,XK, 
      &  NF    , NPLAN  , NPOIN2   , AMORP )
 
 !***********************************************************************
@@ -25,6 +25,7 @@
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
+!| XK             |<--| WAVE NUMBER 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 
@@ -38,6 +39,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CG(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       
@@ -51,7 +53,7 @@
       COMPLEX(KIND(1.D0)) LPRIM,INVLPRIM,LSECOND,LTIERCE
       COMPLEX(KIND(1.D0)) TEMP
       COMPLEX(KIND(1.D0)) FPRIM,FSECOND
-      DOUBLE PRECISION TAU,COEFF,CA,S
+      DOUBLE PRECISION TAU,COEFF,CA,S,HW
       INTEGER IP,JF,JP
       IF (LT.EQ.1) THEN
 !     TAUX DE POROSITE
@@ -72,6 +74,7 @@
      &       .AND.Y(IP).GE.4.D0 .AND.Y(IP).LE.5.D0)
      &          THEN
             ALPHA=0.8D0
+            HW=(1-ALPHA)*DEPTH(IP)
             DO JF=1,NF
               GAMMA=(DEUPI*FREQ(JF))**2*DEPTH(IP)/GRAVIT
               INIT=1.D0
@@ -90,6 +93,15 @@
               X2=-INVLPRIM*(0.5D0*LSECOND*X1**2+(FPRIM-LPRIM)*X1)
               X3=-INVLPRIM*(LSECOND*X1*X2+(FPRIM-LPRIM)*X2
      &           +0.5D0*(FSECOND-LSECOND)*X1**2+1.D0/6.D0*X1**3*LTIERCE)
+!     CALCULATION OF CELERITY FOR THE REAL WATER DEPTH
+              GAMMA=(DEUPI*FREQ(JF))**2*HW/GRAVIT
+              INIT=DEUPI*FREQ(JF)*HW/SQRT(GRAVIT*HW)
+              DO N=1,50
+                INIT=GAMMA/TANH(INIT)
+              ENDDO
+              CG(IP,JF)=0.5*(1+2*INIT/sinh(2*INIT))
+     &             *DEUPI*FREQ(JF)*HW/INIT
+              XK(IP,JF)=INIT/DEPTH(IP)
               
               AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
             ENDDO
